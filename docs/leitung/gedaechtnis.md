@@ -32,4 +32,4 @@
 
 ## Übergabe
 
-- 28.11., 22:20, `7A8V2u` (308 Tsd.): t301 geschlossen; 1589.4 erst grün nach main (2065, 2071, 2064 offen); 2046/2066 steckt fest 1 entschieden; Wache Sonnet …77T5AC; Alter Ego …75ieiP, Disponent …79APNA. Letzte Antwort: 22:20. Nachfolger: Sokrates – Leitung.
+- 29.11., 00:17, `7A8V2u` (402 Tsd.): t301 zu; 1589.4 erst grün (2065 → 1588 → 2071; 2064 offen); 1589 wartet 1589.6/.5; 1535 Plan (1) bei Frieda, Halt 45 $; 2066 auf main. Offen beim Chef: 2072, 2073 (Werkzeug jetzt?). Wache …77T5AC, Alter Ego …75ieiP, Disponent …79APNA. Letzte Antwort: 00:17. Nachfolger: Sokrates – Leitung.
