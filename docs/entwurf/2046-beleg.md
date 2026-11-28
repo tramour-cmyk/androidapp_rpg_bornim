@@ -159,3 +159,68 @@ STEHEN973 0
   GOBLINS Seed 4: Tod ja, 0 Bilder mit Bewegung ohne Grund 
 STEHEN973 0
 ```
+
+## Nachlieferung zu 2046-Ü25 und 2064-Ü2 (Ingo, Kampf, 28.11., 22:43–22:44)
+
+Am Rechner mit Kaufmodellen (`bau_am_rechner.py --cache --laden`, alle 5 Blöcke Treffer im Kaufcache), Befehle und grep aus `.github/workflows/godot.yml` :718 (ausholen_1000) und :771 (ausweichen_546). Zweig `claude/moritz-1589.2` an e91fcc7c1; main an d41bb908f (Arbeitskopie mit denselben gebauten Kaufmodellen).
+
+### ausholen_1000, Zweig e91fcc7c1, 28.11., 22:43
+
+```
+gut Ansagen 4, Schläge daraus 2
+gut von der Ansage bis zum Schlag immer ausgeholt (0 Bilder ohne)
+gut Axt oben: rechte Faust über dem Kopf in 857 von 857 Bildern mit ganzer Haltung
+gut Axt in der rechten Faust: höchstens 0.053 m von ihrer Lage in der Faust (43.20 s Stehen, Haltung 0.57)
+gut linke Faust am Stiel bei ganzer Haltung: höchstens 0.050 m daneben
+gut auf dem Weg zum Ziel ausgeholt: 32 Bilder
+gut Hieb beginnt oben: erste Stelle in „Hieb“ [0.34330317381889, 0.3181220736751]
+gut aus dem Tritt: Axt nach 0,6 s unten (0 Bilder noch oben)
+gut nach dem Schlag ohne neue Ansage keine Haltung (0 Bilder)
+AUSHOLEN1000 gut
+exit 0
+```
+
+### ausweichen_546, Zweig e91fcc7c1, 28.11., 22:43
+
+```
+AUSWEICHEN_546 Kampf wartet nach 5.8 s
+ok     wolf1: Satz 1.31 m in 0.37 s (3.59 m/s, Drehung bis 0° je Bild), danach 0.01 m bewegt, 1.32 m vom Platz
+ok     wolf2: Satz 1.31 m in 0.37 s (3.59 m/s, Drehung bis 0° je Bild), danach 0.01 m bewegt, 1.32 m vom Platz
+FEHLER wolf3: Satz 0.00 m in -1.00 s (0.00 m/s, Drehung bis 0° je Bild), danach 0.00 m bewegt, 0.00 m vom Platz
+AUSWEICHEN_546 1 Fehler
+exit 1
+```
+
+### ausweichen_546, main d41bb908f, 28.11., 22:44
+
+```
+AUSWEICHEN_546 Kampf wartet nach 13.8 s
+ok     wolf1: Satz 1.31 m in 0.37 s (3.59 m/s, Drehung bis 0° je Bild), danach 0.01 m bewegt, 1.32 m vom Platz
+ok     wolf2: Satz 1.31 m in 0.37 s (3.59 m/s, Drehung bis 0° je Bild), danach 0.01 m bewegt, 1.32 m vom Platz
+ok     wolf3: Satz 1.31 m in 0.37 s (3.59 m/s, Drehung bis 0° je Bild), danach 0.01 m bewegt, 1.32 m vom Platz
+AUSWEICHEN_546 0 Fehler
+exit 0
+```
+
+Fund (nicht behoben, Spielcode 1589.4): am Zweig springt wolf3 nicht aus (Satz 0,00 m), an main ja.
+
+### Gegenprobe ausholen_1000 (lokal, nicht committet)
+
+`godot/kampf/figur.gd:2802` in `_hieb` beim Losgehen `ausholen(false)` (Grak löst auf dem Weg die Haltung); dazu lokal eine Zählzeile im Fenster Würfelzeile bis Hieb:
+
+```
+gut Ansagen 4, Schläge daraus 2
+FEHLER von der Ansage bis zum Schlag immer ausgeholt (17 Bilder ohne)
+gut Axt oben: rechte Faust über dem Kopf in 840 von 840 Bildern mit ganzer Haltung
+gut Axt in der rechten Faust: höchstens 0.053 m von ihrer Lage in der Faust (43.20 s Stehen, Haltung 0.57)
+gut linke Faust am Stiel bei ganzer Haltung: höchstens 0.050 m daneben
+gut auf dem Weg zum Ziel ausgeholt: 15 Bilder
+FEHLER Hieb beginnt oben: erste Stelle in „Hieb“ [0.34330317381889, 0.0]
+gut aus dem Tritt: Axt nach 0,6 s unten (0 Bilder noch oben)
+gut nach dem Schlag ohne neue Ansage keine Haltung (0 Bilder)
+ZAEHL Fenster Würfelzeile bis Hieb: 32 Bilder, davon ohne Haltung 17
+AUSHOLEN1000 FALSCH 2
+exit 1
+```
+
+Ohne Eingriff, gleiche Zählzeile: `ZAEHL Fenster Würfelzeile bis Hieb: 32 Bilder, davon ohne Haltung 0`, AUSHOLEN1000 gut. Derselbe Eingriff mit dem Test von 767fc8794: `gut von der Ansage bis zum Schlag immer ausgeholt (0 Bilder ohne)`, AUSHOLEN1000 FALSCH 1 (nur über „Hieb beginnt oben“): die Lücke vor e91fcc7c1.
