@@ -23,6 +23,6 @@ Geprüft an: Zweig claude/tom-1535-gruss e6ae87d47, Rückmeldungen Frieda 28.11.
 - **B:** Neuer Rahmen von 15 $ für die Abstimmung je Figur, dann Bilder an dich. Kosten: bis 15 $, Erfolg wahrscheinlich, nicht sicher.
 - **Stärkstes Gegenargument gegen A:** Die Arbeit ist fast fertig, ein Bau könnte reichen; A wirft 9 von 29 gelösten Fehlern weg und fängt Garricks Flanke neu an.
 
-**Folgerungen:** A: Disponent schließt 1535 mit Grund, Arbeitsplaner legt den Flanken-Vorgang an, 1655 und 2028 starten. B: Frieda oder Nachfolger baut Plan (1), Halt bei Rahmen.
+**Folgerungen:** Übergabe der Fachkraft mit Plan (1): docs/vorgang/1535.md, Rückmeldung 29.11., 00:15. A: Disponent schließt 1535 mit Grund, Arbeitsplaner legt den Flanken-Vorgang an, 1655 und 2028 starten. B: Frieda oder Nachfolger baut Plan (1), Halt bei Rahmen.
 
 Antwort: …
