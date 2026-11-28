@@ -16,7 +16,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 513 | Ein Figurenstand für alle Zweige | 3 | E Figuren | M | – | – | claude/figurenstand-513 | *ruht, bis nach dem Durchspielen (Chef 04.11., 13:18 „513a nach dem Durchspielen“; Sokrates 23.11., 10:02)* | *–* | *0* | *15,28 $* |
 | 2065 | Von Werkzeug (1334): Wiederholrot dreh_1072: 2× rot in 48 h (Läufe 600, 599); Ursache nachstellen, beheben · wiederholt | 2 | E Kampf | M | 1589.4 | – | – | *startbar* | *–* | *0* | *13,64 $* |
 | 2064 | Von Werkzeug (1334): Wiederholrot ausholen_1000: 2× rot in 48 h (Läufe 600, 599); Ursache nachstellen, beheben · wiederholt | 2 | E Kampf | M | 1589.4 | – | – | *startbar* | *–* | *0* | *5,91 $* |
-| 1589 | Motor des Kampfs: Gegnerverhalten nach Regeln … | 2 | E Kampf | M | 1589.6, 1589.5 | 1589.1, 1526, 1589.4, 1532 | – | *wartet, Sammelvorgang: Teile 1589.6, 1589.5 (Arbeitsplaner 23:40)* | *–* | *0* | *–* |
+| 1589 | Motor des Kampfs: Gegnerverhalten nach Regeln … | 2 | E Kampf | M | 1589.6, 1589.5 | 1589.1, 1526, 1589.4, 1532 | – | *wartet, Sammelvorgang: Teile 1589.6, 1589.5 (Arbeitsplaner 23:40)* | *–* | *0* | *1,14 $* |
 | 1627 | Trefferbild je Angriff: Kontaktpunkt, Zucken, Treffer/Abwehr/Fehlschlag unterscheidbar, Kerntest über alle Angreifer | 2 | E Kampf | M | 1589.4 | 1589 | – | *wartet, nur 1589.4 am Kampf (Chef 11:58)* | *–* | *0* | *–* |
 | 1535 | Kleidung hängt bei NPCs in der Ruhebewegung an einer Hand | 3 | E Figuren | Jetzt | 28.11. 20:00 | 1515 | claude/tom-1535-gruss | *zu testen, ohne Rückmeldung t301* | *–* | *0* | *22,36 $* |
 | 1570 | Umhang einmal grundsätzlich lösen statt Einzelflicken: 12 frühere Vorgänge (1006, 1052, 1002, 431g, 1268.1 …), offen … | 3 | E Figuren | M | 28.11. | 1006, 1052, 1002, 431g, 1268.1, 1569, 1651, 1676, 861 | – | *ruht, drittes steckt fest 09:31, bis nach Reset Sa 28.11. ohne neue Frage (Chef 07:08)* | *–* | *0* | *28,90 $* |
@@ -309,7 +309,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2063 | lauf.py --ohne Sokrates: Zweig 1763 C (lauf.py 1360–1362) schreibt START und ARCHIVIERE der ruhenden Leitung; Filter 1964 (2399) tauscht nur START, ARCHIVIERE bleibt (Takte 12:03, 13:03) | 7 | B Werkzeuge | M | 28.11. 20:00 | – | – | *startbar* | *–* | *0* | *–* |
 | 1625 | feste Startprompts je Rolle statt Startlektüre | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 25.11.* | *–* | *0* | *38,14 $* |
 | 1734 | Forschung und Entwicklung bei Sokrates, wöchentlich oder auf Bedarf: wie arbeiten andere … | 7 | B Steuerung | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1278,35 $* |
+| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1283,42 $* |
 | 102 | Dokumente BornWire TCS nachziehen | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 111 | `DESIGN-BLENDE.md` kürzen (nach 24.6) | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 262 | API-Credits im Plan: wofür nutzen? (Chef 20.10.) | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
