@@ -85,3 +85,5 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 22:04 28.11.: Startsperre 22:04 Start Disponent (Nachfolger, Disponent)
 - 22:07 28.11.: Startsperre 22:07 Start Arbeitsplaner, Klang, Story, Technik, Arbeitsplaner (lauf.py, Arbeitsplaner 1589 Ida, Klang 1753 Jonas, Story 2040 Karla, Technik 1270.7 Lena, Arbeitsplaner 1627 Marta)
 - 22:34 28.11.: Startsperre 22:34 Start Werkzeug, Arbeitsplaner, Arbeitsplaner (lauf.py, Werkzeug 2067 Lena, Arbeitsplaner 1627 Marta, Arbeitsplaner 709 Nora)
+- 22:38 28.11.: Startsperre 22:38 Start Klang, Story, Technik (lauf.py, Klang 1753 Nora, Story 2040 Olga, Technik 1270.7 Paula)
+- 22:39 28.11.: Startsperre 22:39 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 1627 Olga, Arbeitsplaner 709 Paula)
