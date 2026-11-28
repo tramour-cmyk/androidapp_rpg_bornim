@@ -1409,7 +1409,11 @@ func _play_say(e: Dictionary) -> void:
 			figures[id].ausholen(true)     # 1000: ab der Ansage holt er aus und hält die Axt oben
 	for id in figures:
 		if not e.intents.has(id):
-			figures[id].announce(null)
+			# 2065 (dreh_1072 Flanke, dreh_2065: „X setzt … ein“ kam ohne seine Ansage, das Ziel war weg, er drehte daheim zur Achse
+			# des Kampforts, Rumpf bis 132° neben dem, den er eben angriff; jede Art): die Meldung ohne Ansage nimmt das Ziel nicht,
+			# solange es steht; die nächste Ansage setzt das neue
+			var alt = figures[id].aim
+			figures[id].announce(null, alt if alt != null and is_instance_valid(alt) and not alt.down and alt.dead_at < 0 else null)
 			# 1000: „Schwerer Hieb!“ nimmt die Ansage weg, die Axt bleibt oben bis zum Hieb (auch über den Ring); ist die Ansage
 			# ohne Hieb weg (aus dem Tritt), senkt er sie
 			if figures[id].ausgeholt():

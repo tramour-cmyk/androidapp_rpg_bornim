@@ -238,7 +238,11 @@ func _kampf(foe: String) -> void:
 			elif greift.is_empty():
 				s.weicht = 0.0
 			# ruecken: entfernt sich vom Helden, Blick über 90° vom Helden weg
-			if weg_vom and absf(rad_to_deg(blick.angle_to(zu))) > 90.0 and not o.gang in ["anlauf", "hin"]:
+			# 2065: die Strecke dieses Bilds gehört zum Gang an seinem Anfang (der letzte Schritt des Anlaufs endet im Bild, in dem
+			# gang „hieb“ wird; gemessen am Schamanen: Hieb 0,00 m, Anlauf 0,16 m im letzten Bild)
+			var gang_vor: String = s.get("gang", o.gang)
+			s.gang = o.gang
+			if weg_vom and absf(rad_to_deg(blick.angle_to(zu))) > 90.0 and not gang_vor in ["anlauf", "hin"]:
 				s.rueck += d.length()
 				if s.rueck > RUECKEN_M and s.rueck - d.length() <= RUECKEN_M:
 					befund.ruecken += 1

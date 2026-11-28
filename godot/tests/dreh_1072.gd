@@ -83,6 +83,8 @@ func _durchgang() -> Array:
 	var gebissen := {}
 	var letzte = null
 	var seit := {}     # Kennung -> [Bild der Ansage, Ziel]
+	var hatte := {}    # 2065: Kennungen mit Ansage in der vorigen Meldung; seit kampfort das Ziel über die Meldung ohne Ansage
+	                   # hält, ist eine neue Ansage auf dasselbe Ziel kein Zielwechsel mehr, sie zählt trotzdem neu
 	var n := 0
 	var ring_seit := -1
 	while n < int(FPS) * int(_env("SEKUNDEN", "120")):
@@ -90,6 +92,11 @@ func _durchgang() -> Array:
 		n += 1
 		if not is_same(kf.shown, letzte) and kf.shown is Dictionary:
 			letzte = kf.shown
+			var jetzt: Dictionary = kf.shown.get("intents", {})
+			for k in jetzt:
+				if not hatte.has(k):
+					seit.erase(k)
+			hatte = jetzt
 			var a = kf.shown.get("actor")
 			if a != null and String(a).begins_with("wolf") and kf.shown.get("roll") != null and kf.shown.get("target") != null:
 				gebissen[String(a)] = n
