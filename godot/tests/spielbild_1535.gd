@@ -45,6 +45,9 @@ func _person(tag: String, w: Array) -> bool:
 		print("BILD1535 ohne AnimationPlayer ", w[0]); return false
 	# leute.gd _process spielt sonst seine Pause weiter und dreht die Person zum Helden: Blick zur Kamera (DOWN), Pause = Bewegung
 	p.blick = 0.0; p.blick_vorher = 0.0; p.rotation.y = 0.0; p.ruhe_bis = 1.0e9
+	# 1535 (Bild 28.11., 22:21, Jorin Zeitpunkt 4: fern Rücken, nah Seite, Arm anders): schaut_her drehte die Person zwischen zwei
+	# Aufnahmen zum nahen Helden und setzte danach die Ruhe neu; ohne Helden bleibt die Pose zwischen fern und nah und alt und neu gleich
+	p.held = null; p.schaut = false; p.zugewandt_bis = 0
 	# Kamera.ziel nimmt position (Raum des Helden): ein Punkt in spiel an der Stelle der Person
 	var z := Node3D.new()
 	spiel.add_child(z)

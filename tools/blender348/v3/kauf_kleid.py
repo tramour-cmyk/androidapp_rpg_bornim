@@ -393,20 +393,45 @@ if _trennen:
     _bv_ruhe = BVHTree.FromPolygons([Vector(v) for v in _QR], QF)
 _ARM_Q = [k for k, nm in enumerate(Q_KN) if nm.startswith(('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]
 _n_tr = 0
+# 1535 Pim (Bild 28.11., 22:21: Ärmel am Ellbogen aufgerissen, Zipfel an der Schulter; Messung 22:52, 249 Ecken stark geändert): die
+# Suche in der T-Haltung zog auch Ecken am Rumpf AN den Arm (sleeves/chain spine_03 -> upperarm, z 1,3-1,4), weil unsere Gewichte sie
+# beim Zurückrechnen mit dem Arm hoben. Sie soll nur vom Arm trennen: ihr Ergebnis gilt nur, wenn es den Armanteil senkt (ARM_NUR_WEG=0:
+# jedes Ergebnis wie 4fd7055c8)
+_nur_weg = os.environ.get('ARM_NUR_WEG', '1') != '0'
+_getrennt = []
 for i in np.where(ENG_K)[0]:
     c, _, fi, _ = qbvh.find_nearest(Vector(VK2[i]))
     if fi is None: continue
     ecken = list(QF[fi]); d = np.linalg.norm(QV[ecken] - np.array(c), axis=1)
     w = 1.0 / np.maximum(d, 1e-4); w_alt = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
+    w_neu = None
     if _trennen:
         p_ = (np.linalg.inv(np.tensordot(WKq[i], SA, axes=1)) @ np.r_[VK2[i], 1.0])[:3]
         c, _, fi, _ = _bv_ruhe.find_nearest(Vector(p_))
         if fi is not None:
             ecken = list(QF[fi]); d = np.linalg.norm(_QR[ecken] - np.array(c), axis=1)
-            w = 1.0 / np.maximum(d, 1e-4); WKq[i] = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
-            if w_alt[_ARM_Q].sum() - WKq[i, _ARM_Q].sum() > 0.3: _n_tr += 1
-            continue
-    WKq[i] = w_alt
+            w = 1.0 / np.maximum(d, 1e-4); w_neu = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
+            if _nur_weg and w_neu[_ARM_Q].sum() >= w_alt[_ARM_Q].sum(): w_neu = None
+    WKq[i] = w_alt if w_neu is None else w_neu
+    if w_neu is not None: _getrennt.append(int(i))
+    if w_neu is not None and w_alt[_ARM_Q].sum() - w_neu[_ARM_Q].sum() > 0.3: _n_tr += 1
+# 1535 Zug (Messung 22:59: Borin, Bram, Gwenna, Jorin mehr gezogene Dreiecke): zwischen getrennter Ecke (Rumpf) und Nachbar (Arm) springt das
+# Gewicht; ARM_GLAETTEN Runden mitteln getrennte Ecken und ihre eng anliegenden Nachbarn mit den Nachbarn, damit der Stoff übergeht statt reißt
+_gl = int(os.environ.get('ARM_GLAETTEN', '2'))
+if _gl and _getrennt:
+    _nbk = [set() for _ in range(len(VK2))]
+    for f_ in KF:
+        for a_ in f_:
+            if ENG_K[a_]: _nbk[a_].update(b_ for b_ in f_ if b_ != a_ and ENG_K[b_])
+    _zone = set(_getrennt)
+    for _ in range(int(os.environ.get('ARM_RING', '1'))):
+        _zone = _zone.union(*[_nbk[i] for i in _zone])
+    for _ in range(_gl):
+        _w = WKq.copy()
+        for i in _zone:
+            if _nbk[i]: _w[i] = 0.5 * WKq[i] + 0.5 * WKq[list(_nbk[i])].mean(0)
+        WKq = _w
+    print('ARM GLAETTEN 1535', len(_zone), 'Ecken,', _gl, 'Runden')
 print('ARM GETRENNT 1535', _n_tr, 'eng anliegende Ecken nicht mehr am Arm (Armanteil um mehr als 0,3 kleiner)')
 leer = WKq.sum(1) == 0
 WKq[leer, Q_KN.index('pelvis')] = 1.0
