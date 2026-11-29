@@ -1,6 +1,8 @@
 # 1655 · Sitzt Morwens Kapuze jetzt über dem Kopf, ohne dass der Schädel durchsticht?
 Disponent · 29.11., 10:22 · E Figur · Ja des Prüfers Heike 10:20 zu 1655-Ü4
 
+[Bild von 29.11., 11:48](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/29-1148-1655-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Vorher trat bei Morwen der Schädel oben und hinten durch die Kapuze (nah deutlich, fern sichtbar); am Zweig ist der Kopf ganz bedeckt, Gesichtsrand wie vorher, keine Lücke.
 
 **Frage:** Sieht Morwens Kapuze so richtig aus (alt links, neu rechts, Spielkamera 1080x2340, Stehen 15 % und 65 %, nah und fern)?
