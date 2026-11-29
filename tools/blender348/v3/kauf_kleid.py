@@ -387,7 +387,22 @@ for j, n in enumerate(R_KN):
 # Armen liegt neben der Flanke die Innenseite des Oberarms naeher als der Rumpf (beim kraeftigen Koerper beruehren sie sich). Darum sucht
 # jede Ecke in der Ruhelage der Kauffigur (T-Haltung, Arme weit vom Rumpf): mit unseren Gewichten dorthin zurueckgerechnet, dort die
 # naechste Koerperflaeche. ARM_TRENNEN=0: wie vorher (Messung Garrick, gedehnte Flaeche Ruhe_Trinken 0,13 -> 0,03 m2, Stehen_2 0,21 -> 0,07)
-_trennen = os.environ.get('ARM_TRENNEN', '1') != '0'
+# 1535 je Figur (Sokrates 29.11., 00:14, Variante 1: keine Regel hielt alle Figuren ≤ main; Grund je Zeile ist die Messung durchstich_1631
+# 28.11./29.11., durch/Zug je Pose gegen main): „stark“ = nur Ecken, die der Arm um mehr als 0,3 verliert, glätten; „nachbarn“ = jede vom Arm
+# getrennte Ecke mit Nachbarn glätten; alle anderen Figuren (auch jeder Held): aus, wie main (ohne T-Haltung, Dehnregel Oberarm, Umhang Rumpf).
+ARM_JE_FIGUR = {
+    'L_garrick': 'stark',    # Flanke (Chef 18.11.); Stehen_2 durch 37->32, Zug 66->60, Ruhe_Trinken Zug 26->23
+    # Pim, Morwen aus: „nachbarn“ Pim durch 14->17..22 (Ärmel, Schulter), Morwen Zug 9->17; „stark“ im vollen Bau 29.11., 00:55 noch je
+    # eine Zeile über main (Pim Ruhe_Greifen durch 14->15, Morwen Ruhe_Greifen durch 57->58, Zug 7->9)
+    'L_jorin': 'nachbarn',   # „stark“ Zug Stehen 0->4; „nachbarn“ 0, Stehen_2 Zug 6->4
+    'L_bram': 'nachbarn',    # „stark“ Ruhe_Greifen Zug 11->13; „nachbarn“ 0
+    'L_borin': 'nachbarn',   # „stark“ Zug 15->20; „nachbarn“ 8, Ruhe_Trinken 21->15
+    'L_gwenna': 'nachbarn',  # „stark“ Ruhe_Weinen Zug 54->72; „nachbarn“ 49
+}
+_fig = KENNUNG[5:].rsplit('_', 1)[0] if KENNUNG.startswith('held_') else KENNUNG
+_art = os.environ.get('ARM_ART') or ARM_JE_FIGUR.get(_fig, 'aus')
+print('ARM ART 1535', _fig, _art)
+_trennen = _art != 'aus' and os.environ.get('ARM_TRENNEN', '1') != '0'
 if _trennen:
     _QR = np.array([(np.linalg.inv(np.tensordot(WQ[k], SA, axes=1)) @ np.r_[QV[k], 1.0])[:3] for k in range(len(QV))])
     _bv_ruhe = BVHTree.FromPolygons([Vector(v) for v in _QR], QF)
@@ -398,6 +413,10 @@ _n_tr = 0
 # beim Zurückrechnen mit dem Arm hoben. Sie soll nur vom Arm trennen: ihr Ergebnis gilt nur, wenn es den Armanteil senkt (ARM_NUR_WEG=0:
 # jedes Ergebnis wie 4fd7055c8)
 _nur_weg = os.environ.get('ARM_NUR_WEG', '1') != '0'
+# „stark“ trennt nur unter dem Oberarmgelenk minus 5 cm (ARM_UNTER): getrennte Ecken auf der Schulter gaben bei Pim den Zipfel (Messung 23:49)
+_arm_z = 1e9
+if _art == 'stark' and all(n in QP_MAT for n in ('upperarm_l', 'upperarm_r')):
+    _arm_z = min(QP_MAT[n].translation.z for n in ('upperarm_l', 'upperarm_r')) - float(os.environ.get('ARM_UNTER', '0.05'))
 _getrennt = []
 for i in np.where(ENG_K)[0]:
     c, _, fi, _ = qbvh.find_nearest(Vector(VK2[i]))
@@ -405,7 +424,7 @@ for i in np.where(ENG_K)[0]:
     ecken = list(QF[fi]); d = np.linalg.norm(QV[ecken] - np.array(c), axis=1)
     w = 1.0 / np.maximum(d, 1e-4); w_alt = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
     w_neu = None
-    if _trennen:
+    if _trennen and VK2[i, 2] < _arm_z:
         p_ = (np.linalg.inv(np.tensordot(WKq[i], SA, axes=1)) @ np.r_[VK2[i], 1.0])[:3]
         c, _, fi, _ = _bv_ruhe.find_nearest(Vector(p_))
         if fi is not None:
@@ -413,8 +432,9 @@ for i in np.where(ENG_K)[0]:
             w = 1.0 / np.maximum(d, 1e-4); w_neu = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
             if _nur_weg and w_neu[_ARM_Q].sum() >= w_alt[_ARM_Q].sum(): w_neu = None
     WKq[i] = w_alt if w_neu is None else w_neu
-    if w_neu is not None: _getrennt.append(int(i))
-    if w_neu is not None and w_alt[_ARM_Q].sum() - w_neu[_ARM_Q].sum() > 0.3: _n_tr += 1
+    _stark = w_neu is not None and w_alt[_ARM_Q].sum() - w_neu[_ARM_Q].sum() > 0.3
+    if _stark: _n_tr += 1
+    if w_neu is not None and (_stark or _art == 'nachbarn'): _getrennt.append(int(i))
 # 1535 Zug (Messung 22:59: Borin, Bram, Gwenna, Jorin mehr gezogene Dreiecke): zwischen getrennter Ecke (Rumpf) und Nachbar (Arm) springt das
 # Gewicht; ARM_GLAETTEN Runden mitteln getrennte Ecken und ihre eng anliegenden Nachbarn mit den Nachbarn, damit der Stoff übergeht statt reißt
 _gl = int(os.environ.get('ARM_GLAETTEN', '2'))
@@ -552,12 +572,12 @@ if 'cloak' in TID and os.environ.get('UMHANG_ARM', '') != '1':
         # (spine_03), von der Schulter bis UMHANG_RUMPF darunter allmaehlich
         _br = sorted(n for n in Q_KN if n.lower().startswith('spine'))
         _jr = Q_KN.index(_br[-1]) if _br else _js
-        _rb = float(os.environ.get('UMHANG_RUMPF', '0.25'))
+        _rb = float(os.environ.get('UMHANG_RUMPF', '0.25')) if _trennen else 0.0
         for i in np.where(LTk == _ic)[0]:
             w_arm = float(WKq[i, _arm].sum())
             if w_arm < 1e-4: continue
             k_ = float(np.clip((_sz - VK2[i, 2]) / max(_bis, 1e-3), 0.0, 1.0))   # 0 auf der Schulter, 1 ab _bis darunter
-            r_ = float(np.clip((_sz - VK2[i, 2] - _bis) / max(_rb, 1e-3), 0.0, 1.0))   # Anteil Rumpf statt Schluesselbein
+            r_ = float(np.clip((_sz - VK2[i, 2] - _bis) / max(_rb, 1e-3), 0.0, 1.0)) if _rb > 0 else 0.0   # Anteil Rumpf statt Schluesselbein
             WKq[i, _js] += w_arm * k_ * (1.0 - r_); WKq[i, _jr] += w_arm * k_ * r_; WKq[i, _arm] *= (1.0 - k_); _n_arm += 1
     WKq = WKq / WKq.sum(1, keepdims=True)
     print('UMHANG OHNE ARM', _n_arm, 'Ecken (Armgewichte an das Schluesselbein)')
@@ -575,7 +595,7 @@ DEHN_MAX = float(os.environ.get('DEHN_MAX', '0.12')); DEHN_FAKTOR = float(os.env
 _fing = ('thumb', 'index', 'middle', 'ring', 'pinky')
 # 1535 (Messung Tom 22:46, Garrick Stehen_2 gedehnte Flaeche 0,16 -> 0,08 m2): auch Ecken am Oberarm, deren Kante in der Ruhelage reisst
 # (Achselecken, die mit dem Oberarm in die T-Haltung gedreht wurden); DEHN_OBERARM=0 wie vorher
-_armk = [k for k, nm in enumerate(Q_KN) if nm.startswith(('lowerarm_', 'hand_') + _fing + (('upperarm_',) if os.environ.get('DEHN_OBERARM', '1') == '1' else ()))]
+_armk = [k for k, nm in enumerate(Q_KN) if nm.startswith(('lowerarm_', 'hand_') + _fing + (('upperarm_',) if _trennen and os.environ.get('DEHN_OBERARM', '1') == '1' else ()))]
 _nb = [set() for _ in range(len(VK2))]
 for f_ in KF:
     for j_ in range(len(f_)):
