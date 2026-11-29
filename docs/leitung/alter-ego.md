@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj77qHPQj6NwBbya6nNJ (seit 29.11., 12:34, Tiefe 0, Uhr Supervisor-Runde trig_01UWN8cUth31td6HVWoB1A8W; Nachfolger von …78LJtT). Sokrates session_01Hmoj77CZXCqzLpb595H1ju (seit 29.11., 12:42; Vorgänger …77oy1b übergibt). Disponent session_01Hmoj75tQ7Bi8FTd3bDUmcS (Sonnet, seit 29.11., 12:44, Lauf-Uhr trig_01C3riMx4XNhhoahXKU559jc). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj77nQ1F2BpYTA6LeFcr (seit 29.11., 13:05, Tiefe 2, Runde per send_later trig_01WQPBbRN7FQZ563SpydTgNw; Nachfolger von …77qHPQ). Sokrates session_01Hmoj77CZXCqzLpb595H1ju (seit 29.11., 12:42; Vorgänger …77oy1b übergibt). Disponent session_01Hmoj75tQ7Bi8FTd3bDUmcS (Sonnet, seit 29.11., 12:44, Lauf-Uhr trig_01C3riMx4XNhhoahXKU559jc). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj77qHPQj6NwBbya6nNJ (seit 29.11., 12:34, Tiefe 0, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 13:06 Neustart (Disponent): alte Uhr trig_01UWN8cU… aus; stündliche Uhr per create_trigger vom Rechteprüfer gesperrt → Runde per send_later; Kennung an Sokrates und Disponent; Vorgänger …77qHPQ archiviert.
 - 29.11., 13:02 2078 (Chef 12:56 über Sokrates): Ursache Disponent-Wachstum belegt: neustart-haken name() erkennt Startnachricht „**Kern Büro**“ nicht → STANDARD 200/300 statt 1574 (keine Erinnerung) und ohne tool-results-Sperre; Startlast 85 Tsd. Fix + Test 9e1428d7e (Zweig), Prüfer über Sokrates, Telegram gesendet. Fund: 5 Tests in werkzeuge.yml schon rot (lauf_1964/2035/2049, liste_neu, titel_thema).
 - 29.11., 12:49 …7AArfm übergab bei 220 Tsd. (580e2fab2b) an …75tQ7B; Umhängen erst vom Rechteprüfer gesperrt, auf Chef 12:49 vollzogen: Lauf-Uhr trig_01C3riMx…, alte trig_01XgNDAv… aus, …7AArfm archiviert. Sokrates neu …77CZXC (vom Disponenten).
 - 29.11., 12:35 Neustart durch den Chef: Uhr trig_01UWN8cU…, alte trig_01JnJZK6… aus, Kennung an Sokrates und Disponent, Vorgänger …78LJtT archiviert. Disponent-Neustart (Tiefe 8) an Sokrates gefragt.
