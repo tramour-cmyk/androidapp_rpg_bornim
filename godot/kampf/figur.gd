@@ -4092,7 +4092,14 @@ func klingen_kapseln() -> Array:
 		var kh := klinge_halt(at)
 		if kh.is_empty():
 			continue
-		out.append(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, kh], Transform3D.IDENTITY))
+		# Griff bis Spitze, Halbmesser die halbe Breite des Kastens (mit Parierstange), so wie wolf_mess_438 die Klinge misst
+		var k: Array = _strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, kh], Transform3D.IDENTITY)
+		var ka = kh.get("kasten")
+		if ka is AABB:
+			var mass := [ka.size.x, ka.size.y, ka.size.z]
+			mass.sort()
+			k[2] = mass[1] * 0.5 * absf((at.get_child(0) as Node3D).global_transform.basis.get_scale().x)
+		out.append(k)
 	return out
 
 
