@@ -48,6 +48,8 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 29.11., 
 | erledigt | 2 | 9 | 78 | 1493 |
 | neu | 8 | 6 | 103 | 1609 |
 | **netto** (erledigt − neu) | **−6** | **+3** | **−25** | **−116** |
+| Aufträge fertig | 6 | 10 | 134 | 146 |
+| Aufträge mit Prüfer-Ja | 3 | 3 | 89 | 95 |
 
 Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vorgänge sind dort nicht zählbar.
 
@@ -55,7 +57,7 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2040](entscheiden/2040-frisur-bart.md) entscheiden; dann 1 weitere |
+| **Chef** | [2040](entscheiden/2040-frisur-bart.md) entscheiden; dann 2 weitere |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2071 (Besetzung); 2064 Wiederholrot ausholen_1000: 2× rot in 48 h; Ursache nachste… (Muss); dann 9 weitere |
@@ -114,6 +116,7 @@ Nichts offen.
 
 | Nr. | Was | Wer | Seit |
 |---|---|---|---|
+| [1708](ansehen/1708-blut-beleg.md) | Blut am Treffpunkt: Film alt gegen neu ansehen, 👍 passt oder 👎 falsch | Kampf | 26.11., 11:41 |
 | [2071](ansehen/2071-wolf3-drehung.md) | Wolf 3: Flanke oder Rücken? (Filme) | – | 29.11., 13:26 |
 
 ## Zu tun

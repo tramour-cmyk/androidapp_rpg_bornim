@@ -1,4 +1,6 @@
-# 1708 Blut am Treffpunkt: Beleg (Berit, 25.11.)
+# 1708 · Blut am Treffpunkt: Film alt gegen neu ansehen, 👍 passt oder 👎 falsch · Kampf · 26.11., 11:41
+
+Beleg von Berit (25.11.), aus `docs/entwurf/` hierher verschoben (2039, Ulla 29.11.), damit er in der Chefsache steht. Sag „passt“ oder was anders sein soll.
 
 [Bild von 26.11., 11:41](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/26-1141-1708-Tanja.png) (eingetragen von meldung.sh, Tanja)
 
