@@ -1,5 +1,8 @@
 # 2033 · Thessas Faust: dunkle Stelle so lassen (A), Tusche ändern (B) oder Pose ändern (C)?
 Sokrates · 29.11., 23:10 · E Technik · Frage der Fachkraft Technik (Knut) 22:58
+
+[Bild von 29.11., 23:09](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/29-2309-2033-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Das schwarze Loch in Thessas rechter Faust ist eine echte kleine Öffnung der Hand, die Tusche malt sie nach; Votum A, so lassen.
 Beim Chef, weil: Aussehen
 
