@@ -118,3 +118,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 12:14 29.11.: Startsperre 12:14 Start Arbeitsplaner Conrad (2074) (Chef 12:12 über Sokrates: Arbeitsplaner nie gesperrt)
 - 12:15 29.11.: Startsperre 12:15 Start Disponent (Neustart-Haken …766mjy)
 - 12:16 29.11.: Startsperre 12:16 Start Figur, Klang, Story, Technik, Werkzeug, Tagesbericht (lauf.py, Figur 1570 Frieda, Klang 1753 Gerda, Story 2040 Hugo, Technik 1270.7 Ida, Werkzeug 1520 Jana, Tagesbericht 448)
+- 12:37 29.11.: Startsperre 12:37 Start Figur, Klang, Story, Technik, Werkzeug, Arbeitsplaner, Tagesbericht (lauf.py, Figur 1570 Marta, Klang 1753 Nora, Story 2040 Olga, Technik 1270.7 Pit, Werkzeug 1520 Rita, Arbeitsplaner 709.1 Sabine, Tagesbericht 448)
