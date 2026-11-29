@@ -52,9 +52,9 @@ func _lauf() -> void:
 	spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)   # betritt das Dorf am Brunnen: Ladezeit kalt
 	var dorf_kalt := float(Messung.laden.get("village", -1.0))
-	var t3 := Time.get_ticks_usec()
+	var td := Time.get_ticks_usec()
 	for i in 3: await process_frame
-	var dorf_bilder3 := (Time.get_ticks_usec() - t3) / 1000.0
+	var dorf_bilder3 := (Time.get_ticks_usec() - td) / 1000.0
 	for i in 2: await process_frame
 	spiel.zustand.minuten = 10 * 60
 	spiel.licht_nach_uhr(true)
@@ -67,7 +67,7 @@ func _lauf() -> void:
 		spiel.betrete(String(o[1]), o[2], "DOWN")
 		var t3 := Time.get_ticks_usec()
 		for i in 3: await process_frame
-		var bilder3 := (Time.get_ticks_usec() - t3) / 1000.0   # Shader und Pipelines beim ersten Zeichnen (beim Dorf nicht kalt)
+		var bilder3 := (Time.get_ticks_usec() - t3) / 1000.0   # Shader und Pipelines beim ersten Zeichnen (das Dorf: nach dem Start)
 		var kalt := dorf_kalt if o[0] == "dorf" else float(Messung.laden.get(String(o[1]), -1.0))
 		if spiel.herde: spiel.herde.aus = true
 		for i in 80:
