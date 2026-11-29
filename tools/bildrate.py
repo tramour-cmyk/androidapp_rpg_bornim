@@ -81,24 +81,34 @@ def bericht(m, g):
 
 
 def vergleich_zeilen(a, b, na="alt", nb="neu"):
-    """Tabelle zweier Messungen nebeneinander, je Ort Ladezeit, Bilder/s, langsamstes 1 %; Zeiten nur vergleichbar auf demselben Prozessor."""
+    """Tabelle zweier Messungen nebeneinander, je Ort Ladezeit, Bilder/s, langsamstes 1 %; Zeiten nur vergleichbar auf demselben Prozessor.
+    1484: dazu Zeichenaufrufe, Dreiecke und Grafikzeit (gpu_ms), wenn gemessen; Orte über ORTE hinaus und Namen aus „namen“ der Messung
+    (tests/geraete_1484.gd)."""
     gleich = a.get("cpu") == b.get("cpu") and a.get("kerne") == b.get("kerne")
+    namen = dict(ORTE) | a.get("namen", {}) | b.get("namen", {})
+    orte = [k for k, _ in ORTE] + [k for k in list(a.get("orte", {})) + list(b.get("orte", {})) if k not in dict(ORTE)]
+    orte = list(dict.fromkeys(orte))
+    spalten = [("laden_ms", "Laden ms"), ("fps", "Bilder/s"), ("eins_ms", "1 % ms")]
+    alle = list(a.get("orte", {}).values()) + list(b.get("orte", {}).values())
+    spalten += [(s, n) for s, n in (("gpu_ms", "Grafikzeit ms"), ("zeichen", "Zeichenaufrufe"), ("dreiecke", "Dreiecke k")) if any(s in w for w in alle)]
     z = [f"### Ladezeit und Bildrate je Ort (1426): {na} gegen {nb}", ""]
     if not gleich:
         z += [f"Andere Prozessoren ({a.get('cpu', '?')} / {b.get('cpu', '?')}): Zeiten nicht vergleichbar.", ""]
-    z += [f"| Ort | Laden ms {na} | Laden ms {nb} | Bilder/s {na} | Bilder/s {nb} | 1 % ms {na} | 1 % ms {nb} |", "|---|---|---|---|---|---|---|"]
+    z += ["| Ort | " + " | ".join(f"{n} {na} | {n} {nb}" for _, n in spalten) + " |", "|---|" + "---|---|" * len(spalten)]
     warn = []
-    for k, name in ORTE:
+    for k in orte:
         x, y = a.get("orte", {}).get(k, {}), b.get("orte", {}).get(k, {})
         werte = []
-        for sch in ("laden_ms", "fps", "eins_ms"):
+        for sch, _ in spalten:
             for w in (x.get(sch), y.get(sch)):
-                werte.append("–" if w is None else (f"{w:.1f}" if sch == "fps" else f"{w:.0f}"))
-        z.append(f"| {name} | " + " | ".join(werte) + " |")
+                if w is not None and sch == "dreiecke":
+                    w = w / 1000.0
+                werte.append("–" if w is None else (f"{w:.1f}" if sch in ("fps", "gpu_ms") else f"{w:.0f}"))
+        z.append(f"| {namen.get(k, k)} | " + " | ".join(werte) + " |")
         if gleich:
             for sch, sname, r, f, ab, _ in GRENZEN:
                 if abfall(y.get(sch), x.get(sch), r, f, ab):
-                    warn.append(f"{name}: {sname} {y.get(sch):g} statt {x.get(sch):g}")
+                    warn.append(f"{namen.get(k, k)}: {sname} {y.get(sch):g} statt {x.get(sch):g}")
     return z + [""] + ([f"Abfall: {w}" for w in warn] or (["Kein Abfall."] if gleich else [])), warn
 
 
@@ -178,6 +188,10 @@ def selbsttest():
     z, w = vergleich_zeilen(a, b, "290", "291")
     pruefe(w == ["Höhle: Ladezeit 2500 statt 1000"], "Vergleich: Höhle langsamer gemeldet (%s)" % w)
     pruefe(any(x.startswith("| Höhle | 1000 | 2500 |") for x in z), "Vergleich: Ladezeiten nebeneinander")
+    b["orte"]["tiefwald"] = {"laden_ms": 900, "fps": 9.0, "gpu_ms": 80.0, "dreiecke": 2997000}   # 1484: Ort über ORTE hinaus, Grafikzeit
+    b["namen"] = {"tiefwald": "Wald 9/12"}
+    z = vergleich_zeilen(a, b, "286", "main")[0]
+    pruefe(any(x.startswith("| Wald 9/12 | – | 900 | – | 9.0 |") and "| – | 80.0 |" in x and x.endswith("| – | 2997 |") for x in z), "Vergleich: Ort und Spalten aus 1484 (%s)" % [x for x in z if "9/12" in x])
     b["cpu"] = "B"
     pruefe(vergleich_zeilen(a, b)[1] == [], "Vergleich: anderer Prozessor ohne Abfall")
     t = "\n".join(bericht(a, g)[0])
