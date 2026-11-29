@@ -151,3 +151,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R138 | E Klang | 1753 | geschlossen | Chef 👍 19:07 auf Hörprobe (5180, 5181), Prüfer ja 18:55; Zweig claude/ingo-1753 (c39c3531b) nach main gemischt (Sokrates 20:14) | 29.11., 20:15 | offen |
 | R139 | B Werkzeuge | 2078 | Chef 20:19: Votum war längst entschieden | reaktionen.py nur mit tail gelesen, Abschnitt ‚offen‘ oben übersehen; ganze Ausgabe lesen | 29.11., 20:19 | offen |
 | R140 | E Oberfläche | 2089 | geschlossen | Chef 👍 20:59 (Nachricht 5188), Prüfer ja 20:55; claude/karla-2089-sprache (53c92a25e6) nach main (Sokrates 21:09) | 29.11., 21:10 | offen |
+| R141 | Q QS | 1955 | geschlossen | Prüfer ja 20:34, nur Text; claude/1955-rollennamen (05046b79c) nach main (Sokrates 21:11); Hinweis Ü5 als Folgevorgang | 29.11., 21:10 | offen |
