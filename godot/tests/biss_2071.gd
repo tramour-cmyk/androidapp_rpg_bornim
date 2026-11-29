@@ -1,0 +1,124 @@
+# 2071 (Systemfrage zu wolf_mess_438 „Wolf im Körper, Schild oder Klinge“, Sokrates 29.11., 09:52): beißt ein Tier in die Klinge in
+# der Hand eines Menschen? Alle Probekämpfe wie wege_15894 (jede Art Kapitel 1, gemischte Gruppen), Held und Söldner mit Klinge
+# (FIGHTER Langschwert, ROGUE Dolch), Autopilot, 40 s Spielzeit. Je Bild jedes Tier im Biss (Bewegung Biss, Sprungbiss, Bisskette,
+# Hauer): seine Kapseln (figur.kapseln) gegen den Kasten jeder Klinge (figur.traegt, ohne Schild, Bogen, Stab), gemessen wie
+# wolf_mess_438 (KOERPER_M). Exit 0 = kein Tier tiefer als KOERPER_M in einer Klinge. Aufruf: godot --headless --path godot
+# --fixed-fps 30 -s res://tests/biss_2071.gd   (BISS=WOLVES,RATS nur diese)
+extends SceneTree
+
+const Probe = preload("res://kampf/probe.gd")
+const KAEMPFE := ["RATS", "WOLVES", "RUDEL", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
+	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
+const BISSE := ["Biss", "Sprungbiss", "Bisskette", "Hauer"]
+const KOERPER_M := 0.03     # wie wolf_mess_438
+const SPIEL_S := 40.0
+const ZEIT := 3.0
+const KEINE_KLINGE := ["shield", "bow", "staff", "quarterstaff"]
+
+var fehler := 0
+var arten := {}      # Art der Beißer -> Bilder im Biss gegen einen Menschen mit Klinge
+
+
+func _initialize() -> void:
+	Engine.time_scale = ZEIT
+	_lauf.call_deferred()
+
+
+func _lauf() -> void:
+	var nur := OS.get_environment("BISS")
+	var n := 0
+	for k in KAEMPFE:
+		if nur != "" and not k in nur.split(","):
+			continue
+		n += 1
+		await _kampf(k)
+	print("BISS2071 %d Kämpfe, Beißer %s, %s" % [n, arten, "0 Fehler" if fehler == 0 else "%d FEHLER" % fehler])
+	quit(1 if fehler > 0 else 0)
+
+
+func _klinge(was: String) -> bool:
+	if was == "":
+		return false
+	for k in KEINE_KLINGE:
+		if was.contains(k):
+			return false
+	return true
+
+
+func _kampf(foe: String) -> void:
+	var p = Probe.new()
+	p.hero_cls = "FIGHTER"
+	p.merc_cls = "ROGUE"
+	p.foe = foe
+	root.add_child(p)
+	await process_frame
+	p._start(7)
+	for i in 6:
+		await process_frame
+	var kf = p.fight
+	if kf == null:
+		fehler += 1
+		print("FEHLER 2071 %s: kein Kampfort" % foe)
+		return
+	for i in 15:
+		await process_frame
+	var mars = kf.mars
+	for f in mars.fighters():
+		if f.side == "PARTY":
+			f.auto = true
+	mars.set_autopilot(true)
+	if not kf.busy:
+		kf.go_on()
+	var befund := {}     # Tier→Mensch Klinge -> [Bilder, tiefste, erstes Bild]
+	var bild := 0
+	var bilder := int(SPIEL_S * 30.0 / ZEIT)
+	while bild < bilder and mars.outcome == "ONGOING":
+		await process_frame
+		bild += 1
+		for f in mars.fighters():
+			if f.side == "PARTY" and f.hp > 0:
+				f.hp = maxi(f.hp, f.max_hp)
+		if not mars.autopilot:
+			mars.set_autopilot(true)
+			if not kf.busy:
+				kf.go_on()
+		for a in kf.figures.values():
+			if a.fighter.monster == null or not a.visible or a.down or a.anim == null:
+				continue
+			if not String(a.anim.current_animation) in BISSE:
+				continue
+			var wk: Array = a.kapseln()
+			for b in kf.figures.values():
+				if b.fighter.monster != null or not b.visible or b.down:
+					continue
+				var hat := false
+				for g in b.traegt():
+					if not _klinge(String(g[2])):
+						continue
+					hat = true
+					var inv: Transform3D = (g[0] as Transform3D).affine_inverse()
+					var box: AABB = g[1]
+					var sc: float = absf((g[0] as Transform3D).basis.get_scale().x)
+					var tief := -INF
+					for c in wk:
+						for j in 5:
+							var q: Vector3 = inv * (c[0] as Vector3).lerp(c[1], j / 4.0)
+							var dx := maxf(box.position.x - q.x, q.x - box.end.x)
+							var dy := maxf(box.position.y - q.y, q.y - box.end.y)
+							var dz := maxf(box.position.z - q.z, q.z - box.end.z)
+							var t: float = c[2] - (maxf(dx, maxf(dy, dz)) if dx <= 0 and dy <= 0 and dz <= 0 else Vector3(maxf(dx, 0), maxf(dy, 0), maxf(dz, 0)).length()) * sc
+							tief = maxf(tief, t)
+					if tief > KOERPER_M:
+						var key := "%s/%s→%s %s" % [foe, a.fighter.id, b.fighter.id, g[2]]
+						var e: Array = befund.get(key, [0, -INF, bild])
+						befund[key] = [e[0] + 1, maxf(e[1], tief), e[2]]
+				if hat:
+					var art := "%s:%s" % [foe, String(a.fighter.monster.get("id", "?"))]
+					arten[art] = int(arten.get(art, 0)) + 1
+	for key in befund:
+		var e: Array = befund[key]
+		print("FEHLER 2071 Biss in Klinge %s: ab Bild %d, %d Bilder, tiefste %.3f m" % [key, e[2], e[0], e[1]])
+		fehler += 1
+	print("BISS2071 %s: %.1f s, %s, %d Befunde" % [foe, bild * ZEIT / 30.0, mars.outcome, befund.size()])
+	p.queue_free()
+	await process_frame
