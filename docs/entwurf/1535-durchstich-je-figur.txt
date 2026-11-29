@@ -1,4 +1,4 @@
-# 1535 Stand 29.11., 01:00: durchstich_1631 am Kaufbau mit Regel je Figur (kauf_kleid.py ARM_JE_FIGUR; Pim, Morwen danach einzeln auf „aus“ gebaut), gegen main e3227d0f4
+# 1535 Stand 29.11., 01:44: durchstich_1631 am Kaufbau zum Stand a85eeaa96 (Regel je Figur, kauf_kleid.py ARM_JE_FIGUR; Block klassen 80c48ec64745e34318e3), gegen main e3227d0f4
 # Lauf: DURCH1631 0 Fehler. Je Figur und Pose alt -> neu (alle 73 Zeilen):
 BAUER_M            Stehen        durch    0 ->    0   Zug   28 ->   28
 BAUER_M            Stehen_2      durch    0 ->    0   Zug   28 ->   28
@@ -14,8 +14,8 @@ KLOSTER_M+Umhang   Stehen        durch   22 ->   22   Zug   79 ->   79
 KLOSTER_M+Umhang   Stehen_2      durch   19 ->   19   Zug  103 ->  103
 KLOSTER_W          Stehen        durch    3 ->    3   Zug    0 ->    0
 KLOSTER_W          Stehen_2      durch    2 ->    2   Zug    0 ->    0
-KLOSTER_W+Umhang   Stehen        durch   18 ->   18   Zug   87 ->   87
-KLOSTER_W+Umhang   Stehen_2      durch   34 ->   34   Zug   87 ->   87
+KLOSTER_W+Umhang   Stehen        durch   18 ->   17   Zug   87 ->   87
+KLOSTER_W+Umhang   Stehen_2      durch   34 ->   33   Zug   87 ->   87
 L_aldric           Gesten        durch    3 ->    3   Zug    9 ->    9
 L_aldric           Stehen        durch    5 ->    5   Zug   11 ->   11
 L_aldric           Stehen_2      durch    7 ->    7   Zug   52 ->   52
@@ -55,8 +55,8 @@ L_thessa           Ruhe_Tresen   durch   15 ->   15   Zug    2 ->    2
 L_thessa           Stehen        durch   19 ->   19   Zug    0 ->    0
 ROBE_M             Stehen        durch    1 ->    1   Zug  285 ->  285
 ROBE_M             Stehen_2      durch    2 ->    2   Zug  274 ->  274
-ROBE_M+Umhang      Stehen        durch   25 ->   25   Zug  330 ->  330
-ROBE_M+Umhang      Stehen_2      durch   31 ->   31   Zug  322 ->  322
+ROBE_M+Umhang      Stehen        durch   25 ->   24   Zug  330 ->  330
+ROBE_M+Umhang      Stehen_2      durch   31 ->   30   Zug  322 ->  322
 ROBE_W             Stehen        durch    2 ->    2   Zug  261 ->  261
 ROBE_W             Stehen_2      durch    2 ->    2   Zug  232 ->  232
 ROBE_W+Umhang      Stehen        durch   50 ->   50   Zug  345 ->  345
@@ -67,7 +67,7 @@ WACHE_W            Stehen        durch   76 ->   76   Zug  128 ->  128
 WACHE_W            Stehen_2      durch   97 ->   97   Zug  132 ->  132
 WALD_M             Stehen        durch   45 ->   45   Zug   10 ->   10
 WALD_M             Stehen_2      durch   46 ->   46   Zug   62 ->   62
-WALD_M+Umhang      Stehen        durch   98 ->   96   Zug   81 ->   81
+WALD_M+Umhang      Stehen        durch   98 ->   98   Zug   81 ->   81
 WALD_M+Umhang      Stehen_2      durch  111 ->  111   Zug  116 ->  116
 WALD_W             Stehen        durch   13 ->   13   Zug    0 ->    0
 WALD_W             Stehen_2      durch   13 ->   13   Zug    2 ->    2
