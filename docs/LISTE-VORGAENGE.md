@@ -37,7 +37,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2005 | lauf.py startet Planer für ruhende Vorgänge (513 am 23.11. 18-mal) | 7 | B Werkzeuge | M | Sokrates | – | – | *ruht, Daten 513 berichtigt 24.11., kein Start mehr* | *–* | *0* | *1,12 $* |
 | 506.2 | Grabhund-Biss reicht sichtbar bis zum Helden, nicht nur knapp an den Schild (von Sokrates, 506; Chef 10.11., 19:26) | 2 | E Kampf | M | 709.1, 1589.4 | 506 | – | *ruht, Block 2 (1605)* | *–* | *0* | *–* |
 | 709 | Kampf: Angriffe treffen den Gegner sichtbar (Waffe am Körper, kein Luftschlag), alle Angreifer prüfen … | 2 | E Kampf | M | 1589.4 | – | claude/jerry-709-treffen | *ruht, Block 2 (1605)* | *–* | *0* | *66,37 $* |
-| 709.1 | Wolf und Grimmzahn beißen den Helden mit Schild sichtbar … | 2 | E Kampf | M | 1589.4 | 709 | claude/jerry-709-1-wolfsbiss-c | *ruht, Block 2 (1605)* | *–* | *0* | *83,22 $* |
+| 709.1 | Wolf und Grimmzahn beißen den Helden mit Schild sichtbar … | 2 | E Kampf | M | 709 | 709 | claude/jerry-709-1-wolfsbiss-c | *ruht, Block 2 (1605)* | *–* | *0* | *83,22 $* |
 | 760 | Kampf: Wolf springt beim „Anspringen“ nicht, er beißt nur | 2 | E Kampf | M | 1589.4 | – | claude/jerry-760-biss | *ruht, nach Arena (1714), t300.11 Fail* | *–* | *0* | *37,07 $* |
 | 931 | Wolf vorn – „Anspringen!“ steht, während er sich duckt (keine eigene Pause), Sprung bis Biss 0,6 s, Absetzen 0,8 s … | 2 | E Kampf | M | 760, 1589.4 | 784, 863 | – | *ruht, Block 2 (1605)* | *–* | *0* | *–* |
 | 1032 | nach dem eigenen Angriff taumelt ein Wachsoldat getroffen, im Bericht steht ein Angriff, aber der Angreifer macht keine … | 2 | E Kampf | M | 760, 1589.4 | – | claude/jerry-1032-treffer | *ruht, Block 2 (1605)* | *–* | *0* | *–* |
@@ -75,7 +75,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1720 | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | 6 | E Technik | M | 1871 | – | claude/spike-1720-vordergrund | *ruht, bis nach dem Umschalten* | *–* | *0* | *0,67 $* |
 | 2019 | Wochenzählung in Betrieb bis Mo 30.11.: Profil anlegen, Wochentermin ohne --sperre anlegen und starten, Laufsperre frei; Probelauf zählt Woche 16.–23.11. nach (Chef 12:29, 12:30) | 7 | B Abläufe | M | – | – | – | *ruht* | *–* | *0* | *4,74 $* |
 | 1414 | Warnung bei Vorgangsnummer ohne Wort dazu in Vorlagen der Chefsache und in meldung.sh … | 7 | B Werkzeuge | M | – | – | – | *gebaut, Geprüft an: 5307f68d3* | *–* | *0* | *2,44 $* |
-| 1520 | An den Läufen sparen | 7 | B Steuerung | M | – | – | – | *startbar, Rückläufer Sokrates 18:12: Startlast und Dauer neu messen* | *–* | *0* | *29,69 $* |
+| 1520 | An den Läufen sparen | 7 | B Steuerung | M | 2078 | – | – | *startbar, Rückläufer Sokrates 18:12: Startlast und Dauer neu messen* | *–* | *0* | *29,69 $* |
 | 1572 | Ford hing ab 16:04 zwei Stunden (Rebase-Abbruch abgelehnt), keiner startete, kein Telegram | 7 | B Abläufe | M | 1610 | – | – | *gebaut, Geprüft an: 239b6745a* | *–* | *0* | *1,38 $* |
 | 1715 | Laufzahl täglich im Tagesbericht Perikles: Läufe der Build-Zweige grün, rot, abgebrochen mit verlorener Bauzeit | 7 | B Abläufe | M | – | – | – | *gebaut, Geprüft an: a3fe7a452* | *–* | *0* | *0,72 $* |
 | 1725 | Ablauf als Flussdiagramm: wer am Spiel arbeitet, wer Verfahren und Regeln hält … | 7 | B Abläufe | M | – | – | – | *ruht, bis Sa 28.11. (Sokrates 14:31, Chef 12:48)* | *–* | *0* | *1,21 $* |
