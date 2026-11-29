@@ -43,4 +43,33 @@ soll("Besetzung gelesen", sorted(u.besetzt(probe)), ["1561", "297.11"])
 soll("in Arbeit zählt Besetzung", u.in_arbeit({"wort": "startbar", "nr": "1561"}, {"1561"}), True)
 soll("gebaut zählt nicht als in Arbeit", u.in_arbeit({"wort": "gebaut", "nr": "1561"}, {"1561"}), False)
 soll("Stand in den 20 aus Besetzung", u.kurzstand({"wort": "startbar", "nr": "1561", "stand": ""}, None, {"1561"}), "in Arbeit")
+# 2039 Teil 3 (Chef 25.11., 19:53 „Aufträge zählen, nicht nur Vorgänge“): nur aus Übergabezeilen in docs/vorgang/*.md und archiv/*.md
+# (Zeilen wandern ins Archiv, Dateien werden nie gelöscht: git log --diff-filter=D leer, 29.11.); jede Kennung NR-Ün einmal
+au = u.auftraege()
+soll("Bestand gelesen (Dateien, Zeilen, Kennungen > 0)", au["dateien"] > 0 and au["zeilen"] > 0 and len(au["je"]) > 0, True)
+print("     Bestand: %d Dateien, %d Übergabezeilen, %d Kennungen, davon fertig %d, Prüfer-Ja %d" % (
+    au["dateien"], au["zeilen"], len(au["je"]), sum(a == "fertig" for a, _ in au["je"].values()), sum(a == "ja" for a, _ in au["je"].values())))
+bis = datetime.datetime(2026, 11, 25, 19, 57)   # Prüffälle Alter Ego 19:47, Stand des Auftrags 19:57
+def fall(nr, bis=bis):
+    je = [a for k, (a, t) in au["je"].items() if k.rsplit("-Ü", 1)[0] == nr and t <= bis]
+    return je.count("fertig"), je.count("ja")
+soll("2028 bis 25.11., 19:57: fertig 2, Prüfer-Ja 0 (Ü2, Ü4; beide nein)", fall("2028"), (2, 0))
+soll("1589.4 bis 25.11., 19:57: 0, 0 (Rückmeldungen gingen als Frage)", fall("1589.4"), (0, 0))
+soll("Stummelzeile „von Figur“ im Archiv zählt nicht doppelt", sorted(k for k, (a, t) in au["je"].items() if k.startswith("2028-") and a == "fertig" and t <= bis), ["2028-Ü2", "2028-Ü4"])
+z = u.art_der_zeile
+soll("Zeile „prüfen: „fertig““ an Prüfer = fertig", z("Prüfer", "prüfen: „fertig“ (Rückmeldung 25.11., 15:11 von Figur): „fertig.“ (1739)"), "fertig")
+soll("„fertig“ an Disponent (ohne Commit) zählt nicht", z("Disponent", "„fertig“ ohne Commit (Rückmeldung …): nicht annehmen"), None)
+soll("Laufanforderung freigegeben = Prüfer-Ja", z("Disponent", "Laufanforderung freigegeben (ja, Lauf frei des Prüfers, …)"), "ja")
+soll("ja, Lauf frei = Prüfer-Ja", z("Disponent", "ja, Lauf frei (Rückmeldung …) ohne offene Laufanforderung"), "ja")
+import rueckmeldung as rm
+for sp in ("ja: passt", "Ja, passt", "ja passt"):
+    an, was = rm.weitergabe(rm.worte(sp), None, "29.11., 13:00", "Prüfer", sp, "# 2039 · x\n")
+    soll("Schreibung „%s“ ergibt eine Zeile Prüfer-Ja" % sp, z(an, was), "ja")
+# Spaltenzahlen gleich einer Handzählung (Stichtag gestern bis heute 0:00 aus den Zeilen selbst)
+mo = u.morgen()
+soll("Zeilen „Aufträge fertig“ und „Aufträge mit Prüfer-Ja“ im Überblick", mo is not None and "| Aufträge fertig |" in mo[1] and "| Aufträge mit Prüfer-Ja |" in mo[1], (mo or ["", ""])[1][-400:])
+n0n = n0.replace(tzinfo=None)
+hand = sum(a == "fertig" and n0n <= t for a, t in au["je"].values())
+zeile = next((l for l in (mo or ["", ""])[1].splitlines() if l.startswith("| Aufträge fertig |")), "")
+soll("Aufträge fertig heute = Handzählung (%d)" % hand, zeile.split("|")[2].strip() if zeile else None, str(hand))
 sys.exit(1 if fehl else 0)
