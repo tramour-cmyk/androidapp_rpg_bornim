@@ -1,5 +1,8 @@
 # 1270.7 · Ferne Blattkarten weiter ausschneiden, damit der Wald gleich aussieht?
 Clara · 29.11., 14:31 · E Technik · aus deinem Wort 18.11., 13:06 „1270.5 A“ (Texturen und Laub nur mit Vergleichsbild)
+
+[Bild von 29.11., 14:31](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/29-1431-1270.7-Clara.jpg) (eingetragen von meldung.sh, Clara)
+
 Kurz: Texturen gepackt ohne Unterschied; ferne Blattkarten deckend machen tote Äste heller, A schneidet sie weiter aus.
 Beim Chef, weil: Aussehen
 
