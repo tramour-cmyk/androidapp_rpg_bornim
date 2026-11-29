@@ -38,6 +38,7 @@ Anregungen ohne Bereich und Startwünsche (eine Zeile, Datum, Absender). Ford te
 ## Protokoll
 Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streichen (Verlauf in Git, 117). Marken von `lauf.py` (Startsperre, Marke, Warnung) bleiben bis zur Aufräumung durch das Werkzeug. Startsperren bleiben mindestens bis zum Archivieren der Sitzung (`rufname.py` ordnet Rufnamen darüber der Rolle zu, 1957).
 
+- 15:11 29.11.: Startsperre 15:11 Start Sokrates (selbst, Alter Ego, Neustart 407 Tsd.)
 - 11:35 29.11.: Startsperre 11:35 Start Wache (Sonnet, Neustart-Haken 200 Tsd., Alter Ego …7A4YAK)
 - 11:22 29.11.: Startsperre 11:22 Start Kampf (lauf.py, Kampf 2046 Paula)
 - 07:09 29.11.: Startsperre 07:09 Start Disponent (lauf.py, Neustart-Haken)
