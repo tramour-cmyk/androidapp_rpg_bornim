@@ -76,6 +76,8 @@ for c in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "t
 heute = [sitzung(100 + i, created_at="2026-11-29T%02d:00:00.000000Z" % (8 + i), updated_at="2026-11-29T%02d:10:00.000000Z" % (8 + i),
                  titel="%s – in Arbeit – 90%02d – Probe" % (n, i)) for i, n in enumerate(["Berta", "Carl", "Dora"])]
 heute.append(sitzung(200, created_at="2026-11-28T20:00:00.000000Z", updated_at="2026-11-28T20:00:00.000000Z", titel="Erich – in Arbeit – 9010 – alt"))
+heute += [sitzung(300 + i, created_at="2026-11-29T0%d:00:00.000000Z" % (i + 1), updated_at="2026-11-29T0%d:30:00.000000Z" % (i + 1),
+                  titel="Sokrates – Leitung (29.11.)", external_metadata={"usage": {"cost_usd": 2.5 + i}}) for i in range(2)]  # ältere: ARCHIVIERE
 takt = rahmen({"data": heute, "has_more": False})
 roh = os.path.join(d, "roh.txt"); open(roh, "w", encoding="utf-8").write(takt)
 k = ersetzt("list_sessions", takt, "toolu_takt"); m2 = re.match(r"SEITE (\S+) \|", k)
@@ -94,6 +96,7 @@ if m2:
     r2, t2 = lauf_takt(m2.group(1))
     soll("(1) Takt mit Datei des Hakens ohne Absturz", r2.returncode == 0, r2.stderr[-800:])
     soll("(1) dieselben START, ARCHIVIERE, WEITER, BUCHE, ÜBERTRAGE", t1 == t2, (t1, t2))
+    soll("(1) Takt archiviert die ältere Leitung", any(x.startswith("ARCHIVIERE " + heute[-2]["id"]) for x in t1), t1)
     print("TAKT Taten: %d (%s)" % (len(t1), ", ".join(sorted(set(x.split()[0] for x in t1)))))
 else: soll("(1) Haken legt die Takt-Seite ab", False, k[:200])
 

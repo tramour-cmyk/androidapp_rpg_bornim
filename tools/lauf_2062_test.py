@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """2062 (Chef 27.11., 11:07; „Startblock ja, V7 genauso“ 22.11., 11:09): jede START-Zeile trägt wieder Ladetext (Kern, Fachprofil,
-Querprofile) und Auftrag wörtlich, im Takt und bei `lauf.py --start`; keine einzelne Rollenzeile mehr in der Nachricht.
+Querprofile) wörtlich, den Auftrag seit 2078 (Chef 29.11., 20:01) als Verweis, im Takt und bei `lauf.py --start`; keine einzelne Rollenzeile mehr in der Nachricht.
 Der Disponent sieht auf der Konsole weiter die gekürzte Zeile (KURZ_TAT plus „… (voll: sed -n Np <Restdatei>)“), die Restdatei
 trägt die Zeile ungekürzt; aus ihr kommt der Text für create_session. Ohne Netz, ohne Push. Aufruf: python3 tools/lauf_2062_test.py"""
 import glob, os, re, shutil, subprocess, sys, tempfile
@@ -24,7 +24,8 @@ def pruefe_start(was, st, rolle, nr, docs):
     k, auftrag = lauf._block(rolle, nr, docs)
     soll("%s: Ladetext (Kern, Profil, Querprofile) wörtlich" % was, k and k in msg, msg[:300])
     for n, _ in lauf.startblock(rolle, nr, docs)[0]: soll("%s: Teil **%s**" % (was, n), "**%s**\n" % n in msg, msg[:300])
-    soll("%s: Auftrag wörtlich aus docs/vorgang/%s.md" % (was, nr), auftrag and AUFTRAG in auftrag and auftrag in msg, msg[-600:])
+    soll("%s: Auftrag als Verweis auf docs/vorgang/%s.md, nicht wörtlich (2078, Chef 29.11., 20:01)" % (was, nr),
+         auftrag and AUFTRAG in auftrag and "WOERTLICH-2062" not in msg and lauf.verweis(nr) in msg, msg[-600:])
     soll("%s: kein Kurzaufruf --startblock" % was, not re.search(r"(?m)^python3 tools/lauf\.py --startblock .*, Ausgabe ist dein Auftrag\.$", msg), msg[:300])
     soll("%s: keine einzelne Rollenzeile „%s“" % (was, rolle), not re.search(r"(?m)^%s$" % rolle, msg), msg)
     soll("%s: Kaufrepo-Satz bleibt" % was, "add_repo" in msg, msg[-300:])
