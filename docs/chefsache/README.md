@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 29.11., 16:23, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 29.11., 16:28, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -48,7 +48,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 29.11., 
 | erledigt | 3 | 9 | 79 | 1494 |
 | neu | 12 | 6 | 107 | 1613 |
 | **netto** (erledigt − neu) | **−9** | **+3** | **−28** | **−119** |
-| Aufträge fertig | 12 | 10 | 140 | 152 |
+| Aufträge fertig | 13 | 10 | 141 | 153 |
 | Aufträge mit Prüfer-Ja | 10 | 3 | 96 | 102 |
 
 Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vorgänge sind dort nicht zählbar.
@@ -57,7 +57,7 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [1694](entscheiden/1694-griff.md) entscheiden, hält 4 Zeilen; dann 1 weitere |
+| **Chef** | [1694](entscheiden/1694-griff.md) entscheiden, hält 4 Zeilen; dann 4 weitere |
 | Arbeitsplaner | läuft: 1676 (Besetzung); 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2071 (Besetzung); 2064 Wiederholrot ausholen_1000: 2× rot in 48 h; Ursache nachste… (Muss); dann 4 weitere |
@@ -104,8 +104,10 @@ Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Kl
 
 | Nr. | Vorrang | Bereich | Seit | Was | Wer |
 |---|---|---|---|---|---|
+| [2071](entscheiden/2071-arena.md) | **Muss** | E Kampf | 29.11., 16:30 | Jede Figur bleibt jetzt im Bild, der Platztausch geht nacheinander; fünf Rückschritte kosten mehr als der Halt 45 $; Vorschlag: Stand bleibt auf dem Zweig, ein neuer Vorgang behebt die Rückschritte, nach main erst ohne Rückschritt und nach Film an dich. | Sokrates |
 | [1694](entscheiden/1694-griff.md) | **Muss** | E Figuren | 29.11., 16:15 | Die Schätzung für die 12 übrigen Waffen liegt vor, der Prüfer hat sie verworfen; Vorschlag: 1694 ruht, Stand bleibt auf dem Zweig, kein Geld jetzt. | Sokrates |
 | [2029](entscheiden/2029-helm.md) | **Muss** | E Figuren | 29.11., 16:15 | Helm fertig mit eigenem grauen Bild; Nackenschirm B hat zweimal einen Gitterfleck; Empfehlung: Variante A nehmen, B fallen lassen, Netz wie beim Zopf als CC0. | Sokrates |
+| [2078](entscheiden/2078-vordergrund.md) | Jetzt | B Steuerung | 29.11., 16:30 | Profil „Sparsam“ wirkt nicht (264 Tsd. nach 55 Minuten); Hauptursache sind Hintergrundbefehle, deren Fertig-Meldungen den Disponenten 10 von 11 Malen wecken. | Sokrates |
 
 ## Zu billigen
 
@@ -113,7 +115,11 @@ Nichts offen.
 
 ## Anzusehen
 
-Nichts offen.
+**Bilder** (ansehen und im Gespräch „ja“ oder was anders sein soll):
+
+| Nr. | Was | Wer | Seit |
+|---|---|---|---|
+| [458.3](ansehen/4583-dorffilm.md) | Waffenstaffel im Dorf: Film ansehen, 👍 passt oder 👎 falsch | Kataloge | 29.11., 16:27 |
 
 ## Zu tun
 
@@ -531,6 +537,12 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 29.11.; „star
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
+## Lücken
+
+Vom Werkzeug gefunden (D21.3): steht in der Vorgangsliste, hat hier keine Datei.
+
+Ohne Bild oder Film (450: `meldung.sh --bild/--film` trägt den Link selbst ein; sonst `[Film](bilder:<pfad>)` von Hand): ansehen/4583-dorffilm.md
+
 ## So geht's
 
 - Je Punkt eine Datei: `entscheiden/<nr>-<stichwort>.md` (Nummer ohne Punkt, z. B. `72s1-gefaehrte-kapitel2.md`) oder `ansehen/t<build>-<stichwort>.md`. Erledigt heißt Datei löschen.
