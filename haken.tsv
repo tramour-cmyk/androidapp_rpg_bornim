@@ -1516,3 +1516,4 @@
 2026-11-29 16:22:15	probelauf	1129 A 3b: `MESS=` gilt nur für eigene Mess- und Testläufe ohne Bild und Film. Für ein Bild oder einen Film `PROBE=<Nr>`; die Laufbremse (1766) gilt nur dafür.	claude/kataloge-4583-dorffilm
 2026-11-29 18:15:23	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/ingo-1753
 2026-11-29 18:15:48	probelauf	Laufbremse (1766, Chef 19.11., 13:02: je Runde ein Bild- oder Filmlauf): für 1570 schon 1 Lauf seit der Freigabe 2026-11-29 15:32:00. Den nächsten gibt der Prüfer frei: seine Rückmeldung („ja“, „nein“	claude/dana-1570-umhang
+2026-11-29 18:25:03	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	HEAD
