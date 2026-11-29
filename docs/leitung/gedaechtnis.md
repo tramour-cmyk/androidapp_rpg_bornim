@@ -32,4 +32,4 @@
 
 ## Übergabe
 
-- 29.11., 00:17, `7A8V2u` (402 Tsd.): t301 zu; 1589.4 erst grün (2065 → 1588 → 2071; 2064 offen); 1589 wartet 1589.6/.5; 1535 Plan (1) bei Frieda, Halt 45 $; 2066 auf main. Offen beim Chef: 2072, 2073 (Werkzeug jetzt?). Wache …77T5AC, Alter Ego …75ieiP, Disponent …79APNA. Letzte Antwort: 00:17. Nachfolger: Sokrates – Leitung.
+- 29.11., 00:17, `7A8V2u` (402 Tsd.): t301 zu; 1589.4 erst grün (2065 → 1588 → 2071; 2064 offen); 1589 wartet 1589.6/.5; 1535 Plan (1) bei Frieda, Halt 45 $; 2066 auf main. Offen beim Chef: 2072, 2073 (Werkzeug jetzt?). Wache …77T5AC, Alter Ego …75ieiP, Disponent …77qZWN (Lauf-Uhr trig_01Bzuq). Letzte Antwort: 00:17. Nachfolger: Sokrates – Leitung.
