@@ -29,15 +29,19 @@ def _abgerechnet(sekunden):
     return int(math.ceil(sekunden / 60)) if sekunden > 0 else 0  # GitHub rechnet je Job auf volle Minuten auf
 
 
-def simuliere_neu(pushes, takt=TAKT, laufzeit=30, abstand=ABSTAND, kappe=KAPPE):
+def simuliere_neu(pushes, takt=TAKT, laufzeit=30, abstand=ABSTAND, kappe=KAPPE, versionen=()):
     """Nachrechnung der neuen Regel an Pushzeiten (Unixzeit, sortiert); jeder Push gilt als echte Änderung (ungünstigster Fall).
     Auslöser: jeder Push und alle `takt` Sekunden die Herzschlag-Kette (kein Zeitplan). Ein Lauf je Auslöser; was während eines
-    Laufs ankommt, wird ein wartender Lauf (der neueste ersetzt ältere). Liefert (Commitzeiten, größte Verspätung in s,
+    Laufs ankommt, wird ein wartender Lauf (der neueste ersetzt ältere). `versionen`: Anlagezeiten der Godot-Läufe; jeder startet
+    einen Versionslauf (workflow_run, eigene Gruppe, ungedrosselt), der nach `laufzeit` immer schreibt (ungünstigster Fall) und als
+    letzter Übersicht-Commit für den Abstand zählt. Liefert (Commitzeiten, größte Verspätung in s,
     Runner-Minuten, Wartesekunden)."""
     kette = [pushes[0] + k * takt for k in range(int((pushes[-1] - pushes[0]) / takt) + 3)]
     verlauf = pushes
     pushes = ausloeser = sorted(pushes + kette)  # auch der Kettenlauf ändert etwas („Offen je Rolle“, ungünstigster Fall)
-    commits, staende, minuten, gewartet = [], [], 0, 0
+    versionen = sorted(versionen)
+    vcommits = [v + laufzeit for v in versionen]
+    commits, staende, minuten, gewartet = [], [], len(versionen) * _abgerechnet(laufzeit), 0
     stand, zuletzt, frei, j, n = float("-inf"), None, float("-inf"), 0, len(ausloeser)
     while j < n:
         start = max(ausloeser[j], frei)
@@ -47,6 +51,9 @@ def simuliere_neu(pushes, takt=TAKT, laufzeit=30, abstand=ABSTAND, kappe=KAPPE):
         while True:
             pull = t
             t += laufzeit                       # git pull und zug-index.py
+            k = bisect.bisect_right(vcommits, pull)  # Versionslauf vor diesem pull: jüngerer Übersicht-Commit, neuerer Stand
+            if k and (zuletzt is None or vcommits[k - 1] > zuletzt):
+                zuletzt, stand = vcommits[k - 1], max(stand, versionen[k - 1])
             neuester = pushes[max(0, bisect.bisect_right(pushes, pull) - 1)]
             if neuester <= stand or neuester > pull:
                 break                           # nichts Neues: Ende ohne Commit
@@ -63,17 +70,22 @@ def simuliere_neu(pushes, takt=TAKT, laufzeit=30, abstand=ABSTAND, kappe=KAPPE):
             break
         minuten += _abgerechnet(t - start)
         frei = t
+    paare = sorted(zip(staende + list(versionen), commits + vcommits))
+    staende = [s for s, _ in paare]
+    frueh = [c for _, c in paare]
+    for i in range(len(frueh) - 2, -1, -1):     # frühester Commit, dessen pull mindestens diesen Stand hat
+        frueh[i] = min(frueh[i], frueh[i + 1])
     verspaetung = 0
     for p in verlauf:                           # Verspätung: Push bis zum ersten Commit, dessen pull ihn enthält
         k = bisect.bisect_left(staende, p)
-        verspaetung = max(verspaetung, (commits[k] - p) if k < len(commits) else float("inf"))
-    return commits, verspaetung, minuten, gewartet
+        verspaetung = max(verspaetung, (frueh[k] - p) if k < len(frueh) else float("inf"))
+    return sorted(commits + vcommits), verspaetung, minuten, gewartet
 
 
-def simuliere_alt(pushes, laufzeit=30, pause=60):
+def simuliere_alt(pushes, laufzeit=30, pause=60, versionen=()):
     """Heutige Regel (4ab0c0655): jeder Push startet einen Lauf, der 60 s wartet; ein neuer Push bricht ihn ab (cancel-in-progress).
     Liefert (Commitzeiten, Runner-Minuten)."""
-    commits, minuten = [], 0
+    commits, minuten = [v + laufzeit for v in versionen], len(versionen) * _abgerechnet(laufzeit)
     for k, p in enumerate(pushes):
         ende = p + pause + laufzeit
         naechster = pushes[k + 1] if k + 1 < len(pushes) else None
@@ -82,7 +94,7 @@ def simuliere_alt(pushes, laufzeit=30, pause=60):
         else:
             minuten += _abgerechnet(ende - p)
             commits.append(ende)
-    return commits, minuten
+    return sorted(commits), minuten
 
 
 if __name__ == "__main__":
