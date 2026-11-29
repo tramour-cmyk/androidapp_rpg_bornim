@@ -450,7 +450,9 @@ func _toon_all(n: Node) -> void:
 			var m := ShaderMaterial.new()
 			var rn: String = src.resource_name if src else ""
 			# ferne Bäume ohne Tuschelinie: Schablone 1 wie Blüten (kampfort_wald.py FERN)
+			# 1270.7 Nr. 3: Kampfort ohne Loch, Ausblenden und Schnitt, darum ohne discard (DECKEND_FERN=0: alt)
 			m.shader = _inkless_toon() if rn.ends_with("_fern") else load("res://kampf/toon.gdshader")
+			if OS.get_environment("DECKEND_FERN") != "0": m.shader = Gebiet.deckend(m.shader)
 			if src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
 				m.set_shader_parameter("tex", (src as BaseMaterial3D).albedo_texture)
 			else:

@@ -139,10 +139,15 @@ void fragment() {
 	ALPHA = weg > 0.5 ? durch_a : 1.0 - (cut_weit > 1.0 ? 0.95 : 0.85) * durch;
 #endif
 #else
+#ifndef DECKEND
 	if (loch > 0.5 && !IN_SHADOW_PASS) discard;
 #endif
+#endif
 	vec4 bild_px = texture(tex, UV);
+	// 1270.7 Nr. 3 (Rang 3, frühes Verwerfen): DECKEND (Gebiet.deckend_fern) ohne discard, für Stoffe ohne Loch und Schnitt fern
+#ifndef DECKEND
 	if (schnitt > 0.0 && bild_px.a < schnitt) discard;
+#endif
 	ALBEDO = bild_px.rgb * eckfarbe(COLOR.rgb);
 	if (toen_hell > 0.0) {   // 376.1: Zeichnung des Bildes, Farbe des Tons, dazu ein Teil der Farbschwankung des Bildes (toen_farbe)
 		float hl = dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722));

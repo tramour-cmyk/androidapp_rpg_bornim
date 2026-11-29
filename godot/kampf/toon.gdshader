@@ -72,11 +72,18 @@ void fragment() {
 	ALPHA = 1.0 - 0.85 * durch;
 #endif
 #else
+#ifndef DECKEND
 	if (loch > 0.5 && !IN_SHADOW_PASS) discard;
 #endif
+#endif
+	// 1270.7 Nr. 3 (frühes Verwerfen): DECKEND (Kampfort._toon_all, Kampfort ohne Loch, Ausblenden und Schnitt) ohne discard
+#ifndef DECKEND
 	if (weg > 0.0 && fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453) < weg) discard;
+#endif
 	vec4 t = texture(tex, UV);
+#ifndef DECKEND
 	if (schnitt > 0.0 && t.a < schnitt) discard;
+#endif
 	ALBEDO = t.rgb * eckfarbe(COLOR.rgb);
 	// 1141 (Probebild 13.11.: gespiegelte Tote aus 596 fast schwarz): der Renderer Compatibility hält bei gespiegeltem Modell (scale.z < 0)
 	// die Vorderseiten für Rückseiten und dreht ihre Normale nach innen; dann zeigt sie von der Kamera weg und wird zurückgedreht

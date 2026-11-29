@@ -21,6 +21,21 @@ static func melde(weg: String, t: Texture2D) -> void:
 	var n := "ASTC" if f == Image.FORMAT_ASTC_4x4 else ("ETC2" if f in [Image.FORMAT_ETC2_RGB8, Image.FORMAT_ETC2_RGBA8] else "roh")
 	if not stand.has(weg): stand[weg] = {}
 	stand[weg][n] = int(stand[weg].get(n, 0)) + 1
+	# Bildspeicher, wie das Gerät ihn hält: gepackt wie geladen, roh mit Mipmaps (Gebiet.mip, Gebiet.bild ergänzen sie)
+	# Byte je Bildpunkt: ASTC 4×4 und ETC2 RGBA 1, ETC2 RGB 0,5, L8/R8 1, RG8 2, sonst 4 (RGB8 liegt als RGBA8 im Grafikspeicher: Vulkan
+	# tastet kein RGB8 ab, Godot wandelt beim Hochladen); Mipmaps ×4/3
+	var bp := {Image.FORMAT_ASTC_4x4: 1.0, Image.FORMAT_ETC2_RGBA8: 1.0, Image.FORMAT_ETC2_RGB8: 0.5, Image.FORMAT_L8: 1.0, Image.FORMAT_R8: 1.0, Image.FORMAT_RG8: 2.0}
+	var b := int(t.get_width() * t.get_height() * float(bp.get(f, 4.0)) * 4.0 / 3.0)
+	byte[n] = int(byte.get(n, 0)) + b
+
+static var byte := {}   # Formatname -> Byte (Beleglauf 1270.7)
+static func byte_text() -> String:
+	var summe := 0
+	var teile: Array[String] = []
+	for k in byte:
+		summe += int(byte[k])
+		teile.append("%s %.0f MB" % [k, byte[k] / 1048576.0])
+	return "%.0f MB (%s)" % [summe / 1048576.0, ", ".join(teile)]
 
 
 ## im Bau (Editor): ein Bild mit Mipmaps nach ASTC 4×4

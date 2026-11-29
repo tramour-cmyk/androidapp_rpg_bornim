@@ -94,6 +94,7 @@ func _ready() -> void:
 	if kraut_netz: male(kraut_netz, null, 1)   # Schablone 1 wie Blueten: ohne Bildschirmlinie
 	baue_gruppen(netz)
 	baue_zellen(netz)
+	deckend_fern(netz)
 	schlagbaum(karte.flaggen.has("barrier_open"))
 	var wiese := MeshInstance3D.new()          # Waldboden ausserhalb der Karte: Bodenmaske am Rand fortgesetzt
 	var pm := PlaneMesh.new()
@@ -588,6 +589,56 @@ func baue_zellen(n: Node) -> void:
 			zellen.append(z)
 			zelle_setzen(z, false)
 	for c in n.get_children(): baue_zellen(c)
+
+# 1270.7 Nr. 3 (1270.5 A, LISTE-TECHNIK-PRAXIS Rang 3): ein Stoff mit discard schaltet das fruehe Verwerfen (Tiefe vor dem Faerben)
+# ab. Was fern nichts verwirft, bekommt die Variante DECKEND (toon.gdshader ohne discard): alle toon-Stoffe ausser der Durchsicht nahe
+# (laub), den Gruppen (weg) und ausgeschnittenen Stoffen ausserhalb des Laubs; die deckenden Zwillinge der Blattkarten (831) fern ohne
+# Schnitt. Was weiter verwirft, bekommt eine Schablone: Godot mobile zeichnet Stoffe mit Schablone nach allen ohne
+# (render_forward_mobile.h SortByKeyAndStencil, Godot 4.5-stable, gelesen 29.11.), render_priority wirkt im Deckenden nicht.
+# DECKEND_FERN=0 schaltet ab (Vergleich alt, Beleglauf)
+static var deckend_shader := {}   # Shader -> Variante DECKEND
+static var schablone_shader := {} # Shader -> derselbe mit Schablone (ohne Wirkung: immer, nichts schreiben)
+static func deckend(sh: Shader) -> Shader:
+	if not deckend_shader.has(sh):
+		var d := Shader.new()
+		d.code = sh.code.replace("shader_type spatial;", "shader_type spatial;\n#define DECKEND")
+		deckend_shader[sh] = d
+	return deckend_shader[sh]
+
+static func mit_schablone(sh: Shader) -> Shader:
+	if sh.code.contains("stencil_mode"): return sh
+	if not schablone_shader.has(sh):
+		var d := Shader.new()
+		d.code = sh.code.replace("specular_disabled;", "specular_disabled;\nstencil_mode compare_always, 0;")
+		schablone_shader[sh] = d
+	return schablone_shader[sh]
+
+func deckend_fern(n: Node) -> void:
+	if OS.get_environment("DECKEND_FERN") == "0": return
+	var bleibt := {}   # Stoffe, die verwerfen muessen
+	for m in laub: bleibt[m] = true
+	for key in gruppen:
+		for e in gruppen[key]["mats"]: if e["m"]: bleibt[e["m"]] = true
+	var fertig := {}
+	var zw := {}
+	for d in zwilling.values(): zw[d] = true
+	for mi in ([n] + n.find_children("*", "MeshInstance3D", true, false)):
+		if not mi is MeshInstance3D: continue
+		for i in (mi as MeshInstance3D).mesh.get_surface_count():
+			var m := (mi as MeshInstance3D).get_surface_override_material(i) as ShaderMaterial
+			if m == null or fertig.has(m) or m.shader == null or not m.shader.code.contains("uniform float schnitt"): continue
+			fertig[m] = true
+			var schnitt := float(m.get_shader_parameter("schnitt") if m.get_shader_parameter("schnitt") != null else 0.0)
+			if zw.has(m): m.set_shader_parameter("schnitt", 0.0)   # Blattkarte fern deckend
+			elif bleibt.has(m) or schnitt > 0.0:
+				m.shader = mit_schablone(m.shader)
+				continue
+			m.shader = deckend(m.shader)
+	# Durchsicht nahe: auch in Zellen, die gerade fern sind (z["durch"])
+	for m in laub:
+		if not fertig.has(m) and m.shader and m.shader.code.contains("uniform float schnitt"):
+			fertig[m] = true
+			m.shader = mit_schablone(m.shader)
 
 func zelle_setzen(z: Dictionary, an: bool) -> void:
 	if z["nah"] == an: return
