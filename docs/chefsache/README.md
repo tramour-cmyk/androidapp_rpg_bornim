@@ -48,7 +48,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 29.11., 
 | erledigt | 2 | 9 | 78 | 1493 |
 | neu | 8 | 6 | 103 | 1609 |
 | **netto** (erledigt − neu) | **−6** | **+3** | **−25** | **−116** |
-| Aufträge fertig | 6 | 10 | 134 | 146 |
+| Aufträge fertig | 7 | 10 | 135 | 147 |
 | Aufträge mit Prüfer-Ja | 3 | 3 | 89 | 95 |
 
 Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vorgänge sind dort nicht zählbar.
