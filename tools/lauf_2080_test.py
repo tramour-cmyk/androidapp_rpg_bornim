@@ -6,6 +6,8 @@ docs/, ohne Netz, ohne Push), Testdeckel wie lauf_2066_test D:
 (B) 2 Eilt Kampf, dieselben Muss, Deckel 3 → 2 START Kampf, dann Muss Regeln (Blockrang vor Welt), Welt nicht.
 (C) Doppelstart derselben Nummer bleibt gesperrt (2049): 3 Eilt Kampf, Sitzung „Kampf – 9401 …“ arbeitet → START Kampf 9402 und
     9403, kein START 9401; in keinem Fall eine Nummer zweimal.
+(D) wie C, dazu arbeitet eine Sitzung einer anderen Rolle an 9402 (Beleglauf 30.11., 00:23: Kampf startete 1708, an der „Dana – in
+    Arbeit – 1708“ arbeitete) → weiterer START Kampf nur 9403.
 Aufruf: python3 tools/lauf_2080_test.py"""
 import glob, os, re, shutil, subprocess, sys, tempfile
 H = os.path.dirname(os.path.abspath(__file__)); W = os.path.dirname(H)
@@ -82,6 +84,10 @@ try:
     soll("C: Sitzung arbeitet an 9401 → kein zweiter START 9401", not any(n == "9401" for _, n in fach), (fach, zeig(zl)))
     soll("C: übrige Eilt der Rolle starten: Kampf 9402, 9403, dann Muss Regeln, Welt", fach == [("Kampf", "9402"), ("Kampf", "9403"), ("Regeln", "9412"), ("Welt", "9411")], (fach, zeig(zl)))
     soll("C: keine Nummer zweimal", len({n for _, n in fach}) == len(fach), fach)
+
+    kurz += "session_test2080planer | working | 2026-11-28T19:58:00Z | Arbeitsplaner – 9402 offene Übergabe | 1.0 | 2026-11-28T19:40:00Z\n"
+    zl, fach = lauf("D", KAMPF[:3] + MUSS, 5, kurz)
+    soll("D: Nummer in Arbeit bei einer anderen Rolle (Planer 9402) → kein weiterer START dazu", fach[:1] == [("Kampf", "9403")] and not any(n in ("9401", "9402") for _, n in fach), (fach, zeig(zl)))
 finally:
     shutil.rmtree(d, ignore_errors=True)
 
