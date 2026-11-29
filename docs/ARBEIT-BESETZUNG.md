@@ -11,6 +11,8 @@
 | Prüfer | [Dana – Prüfer – frei](https://claude.ai/code/session_01Hmoj79SvHQHPnLLeEpyKRC) | Betrieb | – | 29.11., 16:01 |
 | Figur | [Heike – in Arbeit – 1570 – Umhang einmal grundsätzlich lösen …](https://claude.ai/code/session_01Hmoj78PMC3PDkuiq6cjguw) | 1570 | – | 29.11., 18:05 |
 | Klang | [Ingo – in Arbeit – 1753 – Streicherspur …](https://claude.ai/code/session_01Hmoj78qqeqcvcpXnYrTN3V) | 1753 | – | 29.11., 18:05 |
+| Story | [Jana – frei – 2040 – Wörter für Frisur und Bart …](https://claude.ai/code/session_01Hmoj77dQkwVkgkqVF8Z6gY) | 2040 | – | 29.11., 18:05 |
 | Technik | [Karla – in Arbeit – 1270.6 – Messbuild Technik: Schalter 3D-Auflösung …](https://claude.ai/code/session_01Hmoj79mr55vDbryNSVGvTJ) | 1270.6 | claude/spike-1270.6-messbuild | 29.11., 18:05 |
+| Werkzeug | [Lena – in Arbeit – 1933 – Abgleich aller Rollendateien gegen Kerne …](https://claude.ai/code/session_01Hmoj75SgHXrSjhupVPYSeC) | 1933 | – | 29.11., 18:05 |
 | Disponent | [Disponent – Büro (29.11., 18:25)](https://claude.ai/code/session_01Hmoj76WR3F8RN2VhzTeGHC) | Betrieb | – | 29.11., 18:25 |
 | Arbeitsplaner | [Jonas – Auftrag 1189: Erledigtes, Überholtes, Hängendes nachhalten … (29.11., 18:27)](https://claude.ai/code/session_01Hmoj75SoU6roZmzpR6rGg3) | 1189 | – | 29.11., 18:28 |
