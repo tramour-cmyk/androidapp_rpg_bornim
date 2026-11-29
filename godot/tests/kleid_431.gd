@@ -3,6 +3,7 @@ extends SceneTree
 # schrank). Je Herkunft und Geschlecht: (1) mit der Startausruestung (welt.start) sind die Teile jedes belegten Platzes zu sehen, der Leib
 # dort nicht, und die Startausruestung belegt Oberkoerper, Arme (ausser Zauberlehrling: Robe mit Aermeln) und Beine; (2) ohne Kleidung kein Teil der Tracht, alle acht Leibstuecke
 # sichtbar, kein „unter_“ an; (3) nur der Oberkoerper leer: Leibstuecke nach „leib“, Kleidung unter dem Oberkoerper („unter“) da.
+# 2045: traegt der Gegenstand ein MakeHuman-Teil (Kutte), gilt dessen Platz und „deckt“ als verdeckt, der Leib nach seinem „leib“.
 # Braucht daten/held_*.bin mit „teile“ (Bau nach 431h); sonst „KLEID431 ohne Daten“.
 # godot --headless --path godot -s res://tests/kleid_431.gd   -> „KLEID431 0 Fehler“, Ende 0/1
 
@@ -56,17 +57,25 @@ func _init() -> void:
 				# Stufe 2: Robe ohne Rock zeigt die Hose aus dem Kleiderschrank (kleid_stufe2_431 prueft das)
 				var rock := String(info["trachten"][modell].get("rock", ""))
 				var hose := rock != "" and info.has("schrank") and not (aus.get(rock) is Dictionary) and aus.get("LEGS") is Dictionary
+				# 2045: MakeHuman-Teil des Gegenstands (HeldFigur.MH_GEGENSTAND, Kutte): deckt seinen Platz und „deckt“, Leib nach „leib“
+				var mhk := HeldFigur.mh_teil(String(aus["CHEST"].get("base", "")) if aus.get("CHEST") is Dictionary else "", g.to_upper())
+				var mh_weg := []; var mh_leib := []
+				if mhk != "":
+					mh_weg = [String(HeldFigur.MH_SCHRANK[mhk]["platz"])] + Array(HeldFigur.MH_SCHRANK[mhk].get("deckt", []))
+					mh_leib = Array(HeldFigur.MH_SCHRANK[mhk]["leib"])
+					for nm in HeldFigur.MH_SCHRANK[mhk]["netze"]:
+						pruefe(n.has(nm) and (n[nm] as MeshInstance3D).visible, "%s: %s fehlt oder unsichtbar" % [wo, nm])
 				for p in teile:
 					for nm in teile[p]:
 						pruefe(n.has(nm), "%s: Netz %s fehlt" % [wo, nm])
-						if n.has(nm): pruefe((n[nm] as MeshInstance3D).visible == (aus.get(p) is Dictionary and not (hose and p == "LEGS")), "%s: %s (%s) sichtbar %s" % [wo, nm, p, (n[nm] as MeshInstance3D).visible])
+						if n.has(nm): pruefe((n[nm] as MeshInstance3D).visible == (aus.get(p) is Dictionary and not (hose and p == "LEGS") and not (p in mh_weg)), "%s: %s (%s) sichtbar %s" % [wo, nm, p, (n[nm] as MeshInstance3D).visible])
 				# Leib: jedes Stueck da, wenn kein gezeigter Platz es deckt; ausgezogen alle acht da, kein unter_ an; Start: Rumpf weg
 				var leib: Dictionary = info["trachten"][modell].get("leib", {})
 				pruefe(leib.size() == 8, "%s: %d Leibstuecke statt 8" % [modell, leib.size()])
 				for ln in leib:
 					pruefe(n.has(ln), "%s: %s fehlt" % [wo, ln])
 					if not n.has(ln) or hose: continue
-					var soll := not Array(leib[ln]).any(func(p): return aus.get(p) is Dictionary)
+					var soll: bool = not Array(leib[ln]).any(func(p): return aus.get(p) is Dictionary and not (p in mh_weg)) and not (ln in mh_leib)
 					pruefe((n[ln] as MeshInstance3D).visible == soll, "%s: %s sichtbar %s statt %s" % [wo, ln, (n[ln] as MeshInstance3D).visible, soll])
 					if f == "nackt":
 						pruefe((n[ln] as MeshInstance3D).visible, "%s: %s ausgezogen nicht da" % [wo, ln])

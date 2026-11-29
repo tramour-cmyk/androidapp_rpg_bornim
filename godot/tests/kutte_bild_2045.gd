@@ -1,7 +1,8 @@
 extends SceneTree
 # 2045 Beleg: Kutte MH_KUTTE fest an novice_habit, alt gegen neu, Renderer wie am Handy (mobile), Bildschirm 540x1170 (aus 2031).
 #   <fall>_spiel.png: die echte Erschaffung (ErschaffungBrs), Klosterschueler, Held angehalten (Drehung 25 Grad, „Stehen“ 0,4 s)
-#   <fall>_vorn.png, _seite.png, _hieb.png: Ganzfigur (Spielfigur, Toon-Licht, Tusche, Schatten)
+#   <fall>_vorn.png, _seite.png, _hieb.png: Ganzfigur (Spielfigur, Toon-Licht, Tusche, Schatten); _stehen2.png: Ruhe „Stehen_2“
+#   (Bild 1/6, meiste gezogene Dreiecke in durchstich_1631), _umhang.png: mit Umhang von hinten seitlich („Stehen_2“ 3/6)
 #   MARKE-Zeilen: Mitte des Stuecks im Bildschirm (Pfeil neben der Figur, kutte_bild_2045.sh), DREIECKE-Zeilen: sichtbare Dreiecke
 # kutte_alt: Mensch Mann, Rueckfall wie ohne Datei (HeldFigur.mh_fehlt) = Novizenkutte wie main; kutte_neu: Mensch Mann, Kutte;
 # traeger_<volk>_<g>: 5 Voelker x Mann/Frau mit Kutte, vorn
@@ -16,7 +17,7 @@ func _initialize() -> void: _lauf.call_deferred()
 func faelle() -> Array:
 	var l := []
 	for wie in [["alt", true], ["neu", false]]:
-		l.append({"name": "kutte_" + wie[0], "volk": "Mensch", "g": "m", "ohne": wie[1], "ansichten": ["vorn", "seite", "hieb"], "marke": "spine_02"})
+		l.append({"name": "kutte_" + wie[0], "volk": "Mensch", "g": "m", "ohne": wie[1], "ansichten": ["vorn", "seite", "hieb", "stehen2", "umhang"], "marke": "spine_02"})
 	for v in [["Mensch", "HUMAN"], ["Elf", "ELF"], ["Zwerg", "DWARF"], ["Hügelvolk", "HALFLING"], ["Orkblütiger", "HALF_ORC"]]:
 		for g in ["m", "w"]:
 			l.append({"name": "traeger_%s_%s" % [v[1], g], "volk": v[0], "g": g, "ohne": false, "ansichten": ["vorn"], "marke": "spine_02"})
@@ -125,6 +126,9 @@ func _ausschnitt(w: Dictionary, f: Dictionary, ansicht: String) -> void:
 	sv.add_child(boden)
 	_schalter(f)
 	var mats := []
+	if ansicht == "umhang":   # durchstich_1631 misst Kutte mit Umhang: gleicher Umhang, von hinten seitlich
+		w = w.duplicate(true)
+		w["ausruestung"]["CLOAK"] = {"base": "cloak"}
 	var m := HeldFigur.baue(w, mats)
 	for x in mats:
 		(x as ShaderMaterial).set_shader_parameter("metall", 1.0)
@@ -134,13 +138,18 @@ func _ausschnitt(w: Dictionary, f: Dictionary, ansicht: String) -> void:
 	if hieb: Pruef.hieb_dazu(m)
 	if ap:
 		if hieb and ap.has_animation("Hieb"): ap.play("Hieb")
+		elif ansicht in ["stehen2", "umhang"] and ap.has_animation("Stehen_2"): ap.play("Stehen_2")
 		elif ap.has_animation("Stehen"): ap.play("Stehen")
 	sv.add_child(m)
 	if ansicht == "seite": m.rotation.y = PI / 2.0   # Blick nach rechts im Bild
-	if hieb: m.rotation.y = deg_to_rad(35.0)
+	if hieb or ansicht == "stehen2": m.rotation.y = deg_to_rad(35.0)
+	if ansicht == "umhang": m.rotation.y = deg_to_rad(145.0)
 	for k in 3: await process_frame
 	if hieb and ap and ap.has_animation("Hieb"):
 		ap.seek(ap.get_animation("Hieb").length * 0.999, true)
+		ap.pause()
+	elif ansicht in ["stehen2", "umhang"] and ap and ap.has_animation("Stehen_2"):   # Bild 1/6 bzw. 3/6 wie durchstich_1631 (meiste Zuege)
+		ap.seek(ap.get_animation("Stehen_2").length * (1.0 if ansicht == "stehen2" else 3.0) / 6.0, true)
 		ap.pause()
 	else: _pose(sv)
 	for k in 3: await process_frame

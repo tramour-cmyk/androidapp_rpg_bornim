@@ -27,13 +27,14 @@ spalte() {   # Fall, Titel, Mindesthoehe, Ansichten..., Ausgabe ist $T/sp_<fall>
   local teile=($T/a_$f.png)
   for an in "$@"; do
     convert $R/${f}_${an}.png -resize 270x $T/v.png
-    schild $T/v.png "$an" $T/b_${f}_$an.png
+    case $an in hieb) lt="Hieb-Endbild";; stehen2) lt="Ruhe Stehen_2 (Bild 1/6)";; umhang) lt="mit Umhang, hinten seitlich";; seite) lt="Seite";; *) lt="$an";; esac
+    schild $T/v.png "$lt" $T/b_${f}_$an.png
     teile+=($T/b_${f}_$an.png)
   done
   convert "${teile[@]}" -background black -gravity north -append $T/sp_$f.png
 }
-spalte kutte_alt "Mensch Mann Klosterschueler; alt: Novizenkutte (wie main)" 110 vorn seite hieb
-spalte kutte_neu "Mensch Mann Klosterschueler; neu: Kutte MH_KUTTE (suits02 donitz_monk_robe + _hood)" 110 vorn seite hieb
+spalte kutte_alt "Mensch Mann Klosterschueler; alt: Novizenkutte (wie main)" 110 vorn seite hieb stehen2 umhang
+spalte kutte_neu "Mensch Mann Klosterschueler; neu: Kutte MH_KUTTE (suits02 donitz_monk_robe + _hood)" 110 vorn seite hieb stehen2 umhang
 convert $T/sp_kutte_alt.png $T/sp_kutte_neu.png -background black -gravity north +append $T/oben.png
 unten=()
 for v in "HUMAN Mensch" "ELF Elf" "DWARF Zwerg" "HALFLING Huegelvolk" "HALF_ORC Orkbluetiger"; do
@@ -49,7 +50,7 @@ convert $T/oben.png $T/u1.png $T/u2.png -background black -gravity center -appen
 w=$(identify -format %w $T/g0.png)
 convert -background black -fill "$GOLD" -pointsize 13 -size $((w - 12))x -gravity west caption:"neu: Kutte 3.000 Dreiecke, Bild 1024x1024; Figur mit Kutte $(dreieck kutte_neu) Dreiecke sichtbar, alt Novizenkutte $(dreieck kutte_alt): Abweichung Modellregel 6 (hoechstens 6.000), kein Ausduennen (Pruefer 25.11., 18:08). Haar unter der Kapuze, Beine unter dem Rock, Arme der Tracht verdeckt. Unten alle Traeger von novice_habit, 5 Voelker x Mann/Frau, vorn. Pruefung kutte_2045: ${K_PRUEF:-?}. Lizenz CC0 (Donitz; Seite, Paketdatei, .mhclo). Commit neu $C, alt wie main $M" -bordercolor black -border 6x6 $T/fuss.png
 convert $T/g0.png $T/fuss.png -background black -append $T/g1.png
-schild $T/g1.png "2045 Kutte am Gegenstand novice_habit (Klosterschueler): oben Mensch Mann, links alt, rechts neu, vorn, Seite, Hieb-Endbild; unten neu fuer 5 Voelker x Mann/Frau; Spiel-Shader mit Tusche und Schatten" $T/g2.png
+schild $T/g1.png "2045 Kutte am Gegenstand novice_habit (Klosterschueler): oben Mensch Mann, links alt, rechts neu, vorn, Seite, Hieb-Endbild, Ruhe Stehen_2, mit Umhang; unten neu fuer 5 Voelker x Mann/Frau; Spiel-Shader mit Tusche und Schatten" $T/g2.png
 convert $T/g2.png -bordercolor black -border 6 $Z/2045-kutte.png
 echo "BILD $Z/2045-kutte.png $(identify -format %wx%h $Z/2045-kutte.png)"
 rm -rf $T
