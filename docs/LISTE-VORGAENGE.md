@@ -58,7 +58,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1297 | Schildgröße je Körper, beim Halbling ist der Schild so groß wie er | 3 | E Figuren | M | 431 | 431 | – | *wartet, Schildlage in bewaffne ist auf Menschenmaß gemessen (499, 406); Größe je Körper erst mit den Volkskörpern im Spiel* | *–* | *0* | *–* |
 | 1649 | Zweihandwaffe im Stand: keine Haltung (Stehen_axt fehlt), linke Faust reicht nicht an den Schaft | 3 | E Figuren | M | 1694 | 1621 | – | *startbar* | *–* | *0* | *0,84 $* |
 | 1650 | Durchstechprüfung: Hosen stechen durch den Stiefelschaft (0,4 m, 90–144 Ecken) bei Borin, Bram, Garrick, Jorin, Pim … | 3 | E Figuren | M | 1535 | 1631 | claude/tom-1650-stiefel | *zu testen, ohne Rückmeldung t301* | *–* | *0* | *17,24 $* |
-| 458.3 | Gegenstandskatalog: Netze, Modelle, Läden (Chef 01.11., 458) | 4 | E Kataloge | M | Sokrates | 458 | claude/spike-458-3-katalog | *zu testen, steckt fest* | *–* | *0* | *27,43 $* |
+| 458.3 | Gegenstandskatalog: Netze, Modelle, Läden (Chef 01.11., 458) | 4 | E Kataloge | M | – | 458 | claude/spike-458-3-katalog | *zu testen, steckt fest* | *–* | *0* | *27,43 $* |
 | 649 | Figurenkatalog: alle Figuren an einer Stelle (Monster, Bewohner, Gefährten), Bestiarium geht darin auf | 4 | E Kataloge | M | 649.2, 644.1, 644.5 | – | – | *ruht, Block 2 (1605)* | *–* | *0* | *9,91 $* |
 | 649.2 | Figurenkatalog Schritt 2: Werkzeug figuren.py und tools/figuren/figuren.json … | 4 | E Kataloge | M | 1331 | 649 | – | *ruht, Teil A fertig (figuren.py), Teil B nach 1605* | *–* | *0* | *5,34 $* |
 | 1205 | Wiesen und Blumenfelder mit mehr Pflanzen aus dem Grass & Wind Kit … | 5 | E Welt | M | – | – | claude/tom-1205-wiese | *erledigt, t301 bestanden* | *–* | *0* | *8,30 $* |
