@@ -221,7 +221,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 447.4.1 | Bau Lehrmeister, Meisterschaften, Ruf Kapitel 1 (447.4) | 13 | G Story | K | 508 | 447.4 | – | *wartet* | *–* | *0* | *–* |
 | 839 | Erklärtexte der Grundwerte im Reiter Held nach BRS einbauen, Texte STORY-MENUE.md [817.…] | 13 | G Story | K | – | 817 | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 2033 | Thessa: fast schwarzes Loch in der rechten Faust, Tusche zieht die Faustöffnung nach (Rest aus 2028, Prüfer 25.11., 17:00) | 6 | E Technik | M | Chef | – | – | *wartet, Chefsache 2033 A/B/C, Telegram 23:09* | *–* | *0* | *–* |
-| 2085 | Von Sokrates (1484-Ü2, Marta 17:35): Pipelines unter der Blende vorwärmen (alle Stoffe des Orts einmal zeichnen, bevor die Blende aufgeht); Dorf kalt 12,5 s, davon erste 3 Bilder 8,2 s (66 %) | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *1,05 $* |
+| 2085 | Von Sokrates (1484-Ü2, Marta 17:35): Pipelines unter der Blende vorwärmen (alle Stoffe des Orts einmal zeichnen, bevor die Blende aufgeht); Dorf kalt 12,5 s, davon erste 3 Bilder 8,2 s (66 %) | 6 | E Technik | M | – | – | – | *erledigt* | *–* | *0* | *1,05 $* |
 | 26.1 | Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klasse, neuer Bogen auf Godot (Chef 24.10., 16:56) | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 30 | Abstürze beim Testen | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 186.3 | Ausgefüllte Prüfbögen auswerten | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
@@ -234,6 +234,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1396 | lauf.py startet Tuffy auf Zeile 1393, die Jerry schon in seiner Sitzung baut (Stand „wartet auf 1394“ war veraltet) | 6 | E Technik | K | – | 1394 | – | *gebaut, Geprüft an: fd2637cd5* | *–* | *0* | *–* |
 | 1711 | Systemlösung? Messung meldet passt, Bild zeigt Fehler: 1694 (Faust, anderer Knoten/Pose), 760 … | 6 | E Technik | K | – | 1694, 760, 1535 | – | *startbar* | *–* | *0* | *6,23 $* |
 | 1738 | Wie spielt eine Sitzung ohne Handy Kapitel 1 durch (Tester der Abnahme)? Godot ohne Bildschirm mit Skriptsteuerung … | 6 | Q QS | K | – | 1727 | – | *startbar* | *–* | *0* | *–* |
+| 2097 | Blendenuhr (Orts- und Kampfblende) zählt das lange erste Bild mit (ms += dt), Worte laufen kalt in einem Bild ab: Uhr erst nach dem ersten fertigen Bild starten (Fund Carla 2085, 30.11., 00:37, b986f42fc) | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2082 | Prüfung 1950 in rueckmeldung.py hält einen Commit im Zweig bilder für fehlend auf main (Fund Erna 2039-Ü9, Belege liegen absichtlich im Zweig bilder) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1790 | rueckmeldung.py:89 gibt „ja“ des Prüfers bei einem Werkzeug als Testbitte an den Chef weiter | 7 | B Werkzeuge | M | – | 1727, 1311 | claude/spike-1871-umschalten | *gebaut, Geprüft an: d526b0a68* | *–* | *0* | *–* |
 | 142.3 | Tester öffentlich suchen (Chef 27.10., 19:32) | 8 | M Veröffentlichung | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
