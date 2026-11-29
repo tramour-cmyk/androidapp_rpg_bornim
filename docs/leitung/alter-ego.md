@@ -25,6 +25,7 @@ Sitzung session_01Hmoj76Ed2Cd4DvHCCp9bGT (seit 29.11., 20:13, Tiefe 0, Chef per 
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 21:25 Runde: Disponent …76qeS2 267 Tsd. nach 47 Min., Sokrates 315; Uhren ✓; Zeilen-Probe unverändert (Entscheid Sokrates offen). 2078 A Messung neu: Start 85 Tsd., +182 danach; Bash-Ergebnisse 37 %, list_sessions 19 % (2 Aufrufe), create_session-Eingaben 15 %, 93 % belegt → an Sokrates.
 - 29.11., 20:25 Runde: Disponent …76WR3F 320 Tsd. → Übergabe a94bfcaa26, Nachfolger …76qeS2 aus mir (Tiefe 0; Entarchivieren der Wurzel sperrt der Rechteprüfer); Lauf-Uhr trig_019qFfWq… an ihn, trig_014TyYTh… aus. 2078 A Messung 19:15–20:15: +47 Tsd., Bash 37 %, archive_session/list_sessions/ReadNotifications 43 %, create_session 11 %, 87 % belegt → an Sokrates. Zeilen an unklare Halter (1589.4-Ü58, 1627-Ü1, 709-Ü1, 2071-Ü5/7/16) an Sokrates.
 - 29.11., 20:14 Nachfolger …76Ed2C (Chef per Hand): Uhr trig_01FU3yYF… an mich, trig_01LohYAy… aus; Kennung an Sokrates …79Htp1 (Startauftrag nannte archivierten …78ZeZa) und Disponent …76WR3F; Vorgänger …79WQsK archiviert.
 - 29.11., 19:23 Runde: Disponent …76WR3F 262 Tsd. nach 58 Min. → 2078 A Vordergrund verfehlt (Ziel <199), an Sokrates …79Htp1; Neustart bei 300 aus der Wurzel. Ich 249 Tsd., Nachfolger beim Chef.
