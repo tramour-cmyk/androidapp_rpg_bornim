@@ -48,8 +48,8 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 29.11., 
 | erledigt | 8 | 9 | 84 | 1499 |
 | neu | 20 | 6 | 115 | 1621 |
 | **netto** (erledigt − neu) | **−12** | **+3** | **−31** | **−122** |
-| Aufträge fertig | 20 | 10 | 148 | 160 |
-| Aufträge mit Prüfer-Ja | 16 | 3 | 102 | 108 |
+| Aufträge fertig | 21 | 10 | 149 | 161 |
+| Aufträge mit Prüfer-Ja | 17 | 3 | 103 | 109 |
 
 Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vorgänge sind dort nicht zählbar.
 
@@ -57,7 +57,7 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [1387.md](entscheiden/1387.md) entscheiden |
+| **Chef** | [1387.md](entscheiden/1387.md) entscheiden; dann 1 weitere |
 | Arbeitsplaner | läuft: 2091 (Besetzung); 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 1627 (Besetzung); 709 Kampf: Angriffe treffen den Gegner sichtbar, alle Angreifer… (Muss); dann 1 weitere |
@@ -112,7 +112,11 @@ Nichts offen.
 
 ## Anzusehen
 
-Nichts offen.
+**Bilder** (ansehen und im Gespräch „ja“ oder was anders sein soll):
+
+| Nr. | Was | Wer | Seit |
+|---|---|---|---|
+| [2089](ansehen/2089-schlagbaum-sprache.md) | Dorf: Schlagbaum-Text deutsch statt englisch | Oberfläche | 29.11., 20:57 |
 
 ## Zu tun
 
