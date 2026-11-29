@@ -2,7 +2,7 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 30.11., 00:15 (lauf.py)
+**Stand:** 30.11., 00:17 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
@@ -17,3 +17,4 @@
 | Technik | [Carla – in Arbeit – 2085 – Pipelines unter der Blende vorwärmen](https://claude.ai/code/session_01Hmoj76npXESEkEHvuNyDZz) | 2085 | – | 30.11., 00:12 |
 | Arbeitsplaner | [Dana – in Arbeit – 1708 – offene Übergabe](https://claude.ai/code/session_01Hmoj76amyCpghy1vLR9buT) | 1708 | – | 30.11., 00:12 |
 | Arbeitsplaner | [Dirk – Auftrag 1642: Änderung 1 Rollenspiegel (30.11., 00:13)](https://claude.ai/code/session_01Hmoj78W5FpnRfve5Rq8Yiu) | 1642 | – | 30.11., 00:14 |
+| Werkzeug | [Elke – in Arbeit – 2080 – lauf.py: Plätze nach Stufe über alle Bereiche …](https://claude.ai/code/session_01Hmoj7876e8XC4ycgKSiaK1) | 2080 | – | 30.11., 00:16 |
