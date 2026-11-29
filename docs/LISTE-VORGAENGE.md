@@ -122,7 +122,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1563 | Teich in der Höhle am Ufer noch eckig und kantig | 5 | G Stil | K | 1564 | 1155, 623.9 | – | *startbar* | *–* | *0* | *10,06 $* |
 | 1630 | alle Lichtquellen der Höhle (Fackeln, Glut, Funken) nach Dunkelheit am Ort statt Uhrzeit, Erweiterung von 1211 … | 5 | E Welt | K | – | 1211 | claude/spike-1630-hoehlenlicht | *zu testen, ohne Rückmeldung t300* | *–* | *0* | *–* |
 | 1534 | Gegnerkunde: Reiter „Gegner“ in der Chronik, füllt sich mit eigener Erfahrung (Angriffe, Schwäche, Stärke), im Kampf … | 12 | E Oberfläche | K | – | – | – | *ruht, Vorlage nach Test Kerbensystem (zur Kenntnis 10:51)* | *–* | *0* | *–* |
-| 2040 | Wörter für Frisur und Bart aus 2029 (Elf Mann Haar_MH01, Zwerg Mann Bart_Breit und Bart_Wikinger mit Schnurrbart), Vorschlag de/en an den Chef | 13 | G Story | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2040 | Wörter für Frisur und Bart aus 2029 (Elf Mann Haar_MH01, Zwerg Mann Bart_Breit und Bart_Wikinger mit Schnurrbart), Vorschlag de/en an den Chef | 13 | G Story | M | – | – | – | *erledigt* | *–* | *0* | *–* |
 | 1628 | Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kräutern einen Trank für den Bosskampf … | 13 | G Story | K | – | 100, 1486 | – | *startbar* | *–* | *0* | *0,31 $* |
 | 1636 | Gnade: schwer verwundeter Goblin allein, verschonen oder töten | 13 | G Story | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1637 | Lyras Fährte zwischen Wald und Höhle (Saum, Gebetsperlen, Schleifspur), wer sie liest, findet einen verborgenen zweiten … | 13 | G Story | K | – | – | – | *startbar* | *–* | *0* | *–* |
