@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 18:05 Sokrates 18:04: Disponent-Neustart nur aus Wurzel …dzi51R (entarchivieren, Startnachricht aus lauf.py --start Disponent schicken, wieder archivieren) durch Alter Ego; Disponent startet nicht selbst (ihm gemeldet). Gilt auch für eigenen Nachfolger.
 - 29.11., 18:02 Gegenprüfung 2087 an Sokrates: Nein (Tiefe Disponent 5, mit Arbeitsplaner Prüfer = 8 = Grenze; Wecker „Auftrag steht“ gibt es schon). Fund: Disponent-Neustarts in der Kette (4 heute, Wurzel dzi51R 12:33) gegen „Neustarts nur aus der Wurzel“ 26.11.; nächster Neustart bricht Prüferstarts.
 - 29.11., 17:53 Chef 17:31 2078 A (Befehle im Vordergrund, bb9a3e6c2a); Disponent neu …79PfKm: Lauf-Uhr trig_01LifTvH… an ihn, trig_018hr2s2… aus. Messung 18:52.
 - 29.11., 17:23 Disponent neu …75qKYz: Lauf-Uhr trig_018hr2s2… an ihn, trig_01TEcD18… aus; 2078 C (Startauftrag als Verweis) beim Chef (Telegram 16:29).
