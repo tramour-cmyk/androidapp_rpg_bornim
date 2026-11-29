@@ -17,6 +17,7 @@ uniform float breite_m = 3.4;      // 348.13: Bildbreite in Metern (Kamera.size)
 uniform float zoomdick = 1.0;      // 348.13: 1 Schattenseite weiter weg duenner (Wurzel aus Nah/Bildbreite, hoechstens 0,6-fach), 0 wie 832ad3959
 uniform float hinten_ab = 0.25;   // 348.13: Meter, ab denen die hintere Seite einer Stufe keine Tusche bekommt (Boden hinter dem Umriss)
 uniform float knick = 0.06;        // Meter: Krümmung der Tiefe, ab der eine Linie entsteht
+uniform float luecke = 0.0;        // 2033 Versuch (nur Bild, Wahl des Chefs): Lücke schmaler als luecke * e zieht keine Linie; 0 = aus
 uniform vec3 ink : source_color = vec3(0.07, 0.05, 0.04);
 // 348.13b (Chef 28.10., 08:09): Tusche auch nach Laterne, Fenster, Fackel; je Licht Lage (Welt) und Reichweite (m), Kraft;
 // nachts verliert die Sonne (Mond) an Gewicht, nahe einer Flamme zeigt die Lichtseite zu ihr. Kamera.gd waehlt die naechsten 8 (TUSCHE_LAMPEN)
@@ -98,6 +99,15 @@ void fragment() {
 	vec2 e = e1 * f;
 	float zl = lz(SCREEN_UV - vec2(e.x, 0), INV_PROJECTION_MATRIX), zr = lz(SCREEN_UV + vec2(e.x, 0), INV_PROJECTION_MATRIX);
 	float zd = lz(SCREEN_UV - vec2(0, e.y), INV_PROJECTION_MATRIX), zu = lz(SCREEN_UV + vec2(0, e.y), INV_PROJECTION_MATRIX);
+	if (luecke > 0.0) {   // 2033: dahinter im Abstand luecke * e wieder vorn (kleine Öffnung, etwa in der Faust): keine Linie zu ihr
+		vec2 e2 = e * luecke;
+		float zl2 = lz(SCREEN_UV - vec2(e2.x, 0), INV_PROJECTION_MATRIX), zr2 = lz(SCREEN_UV + vec2(e2.x, 0), INV_PROJECTION_MATRIX);
+		float zd2 = lz(SCREEN_UV - vec2(0, e2.y), INV_PROJECTION_MATRIX), zu2 = lz(SCREEN_UV + vec2(0, e2.y), INV_PROJECTION_MATRIX);
+		zl = (zl - z > knick && zl2 - z < (zl - z) * 0.5) ? z : zl;
+		zr = (zr - z > knick && zr2 - z < (zr - z) * 0.5) ? z : zr;
+		zd = (zd - z > knick && zd2 - z < (zd - z) * 0.5) ? z : zd;
+		zu = (zu - z > knick && zu2 - z < (zu - z) * 0.5) ? z : zu;
+	}
 	float lap = abs(zl + zr + zd + zu - 4.0 * z);
 	float hinten = smoothstep(hinten_ab, hinten_ab * 1.6, z - min(min(zl, zr), min(zd, zu))) * innen * step(0.5, richtung);   // hinter der Kante: Boden
 	float edge = smoothstep(knick, knick * 2.5, lap);

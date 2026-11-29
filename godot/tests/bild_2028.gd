@@ -53,6 +53,14 @@ func _lauf() -> void:
 		for m in k.tusche_mats: m.set_shader_parameter("px", 0.0)
 	# 2028-Ü3: --lagen: Haut grün, Kleid blau, Rückseiten von Haut magenta, von Kleid gelb, unbeleuchtet, ohne Tusche;
 	# --farbe: Bildfarbe (Textur mal Eckfarbe) unbeleuchtet, ohne Tusche; beide mit rueck wie toon.gdshader (heldfigur RUECK 0,04)
+	# 2033: --luecke=<f>: Tusche-Variante Lückenfilter (tusche.gdshader luecke); --daumen=<Grad>: Daumen weiter zur Faust (faust_2033 Beuge)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--luecke="):
+			for m in k.tusche_mats: m.set_shader_parameter("luecke", float(a.substr(9)))
+		if a.begins_with("--daumen="):
+			var bg = load("res://tests/faust_2033.gd").Beuge.new()
+			bg.daumen = float(a.substr(9))
+			(Gebiet.finde(wer, "Skeleton3D") as Skeleton3D).add_child(bg)
 	var modus := ""
 	for a in OS.get_cmdline_user_args():
 		if a in ["--lagen", "--farbe"]: modus = a.substr(2)
