@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 16:22 Runde: Disponent …78cB7R 264 Tsd. nach 55 Min. (Sparsam wirkt nicht; Vorgänger 199/60 Min.), Sokrates 205; Uhren ✓; Zeilen an archivierte Halter 1589.4-Ü58, 1627-Ü1, 709-Ü1; Blockierte Zeno 2071, Olga 1676, Xaver 2045 → an Sokrates.
 - 29.11., 15:26 Disponent neu …78cB7R (Sokrates 15:27): Lauf-Uhr trig_01TEcD18… an ihn, trig_01WJPTS9… aus; Token-Messung für 2078 A in den Runden 16:22/17:22.
 - 29.11., 15:25 Chef 15:25 „kümmere dich, Stundenuhr“: Supervisor-Runde trig_01LohYAy… (:22) angelegt; Lauf-Uhr neu trig_01WJPTS9… an …75qt3d, alte trig_01C3riMx… und Brücke trig_01NCdrxo… aus. Archivieren leerer …77oo5o gesperrt (harmlos, keine Uhr mehr dort).
 - 29.11., 15:15 Neustart (Notstart): Titel, alte Uhr trig_01HoMUGm… aus; create_trigger (stündlich :22) und send_later vom Rechteprüfer gesperrt → Freigabe beim Chef; Kennung an Sokrates und Disponent; Vorgänger …77nQ1F archiviert.
