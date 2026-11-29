@@ -179,8 +179,10 @@ static func maske_bild(id: String) -> Image:
 static func lade_glb(p: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var err := doc.append_from_buffer(entschluessele(FileAccess.get_file_as_bytes(p), p), "", state)
+	var roh := FileAccess.get_file_as_bytes(p)
+	var err := doc.append_from_buffer(entschluessele(roh, p), "", state)
 	if err != OK: push_error("glTF %s: %d" % [p, err])
+	Bildlager.gltf(state, p, roh.size(), "Gebiet.lade_glb")   # 1270.7: gepackte Bilder aus dem Bau
 	return doc.generate_scene(state) as Node3D
 
 # 348.12i: gekaufte Modelle liegen verschluesselt im APK (tools/blender348/verschluesseln.sh: „BKV1“, IV, AES-256-CBC mit PKCS7)
@@ -291,13 +293,13 @@ static func finde(n: Node, cls: String) -> Node:
 
 static func bild(name: String) -> ImageTexture:
 	if texcache.has(name): return texcache[name]
-	var img := Image.new()
 	var p := "res://daten/%s.bild" % name
-	if not FileAccess.file_exists(p) or img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)) != OK:   # 574: fehlt es, weiss statt Fehler
+	var t := Bildlager.png(p, "Gebiet.bild")   # 1270.7: gepackt aus dem Bau, sonst roh mit Mipmaps
+	if t == null:   # 574: fehlt es, weiss statt Fehler
 		push_warning("Gebiet.bild: %s fehlt" % p)
-		img = Image.create(4, 4, false, Image.FORMAT_RGBA8); img.fill(Color.WHITE)
-	if not img.has_mipmaps(): img.generate_mipmaps()
-	var t := ImageTexture.create_from_image(img)
+		var img := Image.create(4, 4, false, Image.FORMAT_RGBA8); img.fill(Color.WHITE)
+		img.generate_mipmaps()
+		t = ImageTexture.create_from_image(img)
 	texcache[name] = t
 	return t
 
@@ -310,6 +312,7 @@ static var mipcache := {}   # Kennung des glTF-Bilds -> WeakRef auf das Bild mit
 static func mip(t: Texture2D) -> Texture2D:
 	# Bilder aus dem glTF bekommen Mipmaps (sonst flimmern Muster in der Ferne)
 	if t == null: return null
+	if t.has_meta("bildlager"): return t   # 1270.7: gepackt aus dem Bau, Mipmaps dabei; nicht auspacken
 	var id := t.get_instance_id()
 	if mipcache.has(id):
 		var alt = (mipcache[id] as WeakRef).get_ref()

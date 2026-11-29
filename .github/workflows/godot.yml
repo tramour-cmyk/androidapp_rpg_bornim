@@ -639,6 +639,13 @@ jobs:
           [ -d templates ] || { curl -sSL --retry 5 --retry-delay 10 --retry-all-errors -o t.tpz $base/Godot_v$GODOT-stable_export_templates.tpz && unzip -q t.tpz && rm t.tpz; }
           mkdir -p ~/.local/share/godot/export_templates/$GODOT.stable
           cp templates/android_debug.apk templates/android_release.apk templates/version.txt ~/.local/share/godot/export_templates/$GODOT.stable/
+      # 1270.7 (1270.5 A, Nr. 2): 3D-Bilder nach ASTC 4×4 packen (Bildlager, nur im Editor möglich), nach dem Verschlüsseln (gekaufte
+      # gepackt ebenso verschlüsselt), vor den Tests und dem Export; Zeile PACKEN mit Grafikspeicher roh gegen gepackt
+      - name: Bilder packen (1270.7)
+        run: |
+          cd godot
+          ~/godot/godot --headless --import --path . > /dev/null 2>&1 || true
+          timeout 1500 ~/godot/godot --headless --path . -s res://tests/bilder_packen_1270_7.gd 2>&1 | grep -E "PACKEN|SCRIPT ERROR"
       # 918 (Chef 11.11., 09:53 „1 ja“): ein roter Test bricht den Schritt nicht mehr ab (vorher bash -e: jeder Lauf zeigte höchstens
       # einen Fehler, ohne APK). Jede Zeile, die unter -e abgebrochen hätte, schreibt die Falle ERR nach rot.txt (Stufe, Test, Zeile);
       # am Ende rot, wenn rot.txt etwas enthält. Stufe „start“ = Start- und Absturztests (Import, Spiel startet, alle Skripte laden):

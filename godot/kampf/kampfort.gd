@@ -473,13 +473,8 @@ func _inkless_toon() -> Shader:
 
 ## A painted picture from tex.py (or the mask), stored as .bild so Godot does not import it.
 func _picture(name: String, fallback: Color) -> Texture2D:
-	var p := "res://kampf/daten/%s.bild" % name
-	if FileAccess.file_exists(p):
-		var img := Image.new()
-		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)) == OK:
-			img.generate_mipmaps()
-			return ImageTexture.create_from_image(img)
-	return _plain(fallback)
+	var t := Bildlager.png("res://kampf/daten/%s.bild" % name, "Kampfort._picture")   # 1270.7: gepackt aus dem Bau, sonst roh mit Mipmaps
+	return t if t else _plain(fallback)
 
 
 ## Grasbüschel wie Toms gebiet.gd (halm.gdshader), nur wo die Kamera hinsieht und nicht auf dem Weg.

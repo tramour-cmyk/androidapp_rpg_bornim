@@ -41,9 +41,11 @@ static func lade_neu(p: String, spuren_kuerzen := true) -> Node3D:
 		return null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
-	if doc.append_from_buffer(Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p), "", st) != OK:
+	var roh := FileAccess.get_file_as_bytes(p)
+	if doc.append_from_buffer(Gebiet.entschluessele(roh, p), "", st) != OK:
 		push_error("glTF %s nicht lesbar" % p)
 		return null
+	Bildlager.gltf(st, p, roh.size(), "ModellSpeicher.lade_neu")   # 1270.7: gepackte Bilder aus dem Bau
 	gebaut += 1
 	return doc.generate_scene(st, 30.0, false, spuren_kuerzen) as Node3D
 

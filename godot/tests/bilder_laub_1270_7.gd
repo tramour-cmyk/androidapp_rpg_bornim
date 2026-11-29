@@ -18,10 +18,11 @@ func pruefe(was: String, ist, soll) -> void:
 
 const MUSTER := "load_png_from_buffer|load_jpg_from_buffer|load_webp_from_buffer|GLTFDocument\\.new\\(\\)|ImageTexture\\.create_from_image"
 # Datei:Funktion -> Art. 3D: Bild auf einem 3D-Stoff aus einer Datei (muss gepackt kommen); 2D: Oberfläche (bleibt roh);
-# Daten: im Code erzeugt oder nur für den Prozessor (Maske, Felder, Füllfarbe; exakt, nie gepackt); Probe: Prüfszene, nicht im Spiel
+# Bau: nur im Bauschritt (Editor); Daten: im Code erzeugt oder nur für den Prozessor (Maske, Felder, Füllfarbe; exakt, nie gepackt); Probe: Prüfszene, nicht im Spiel
 const EINORDNUNG := {
 	"skripte/gebiet.gd:bild": "3D", "skripte/gebiet.gd:lade_glb": "3D", "skripte/gebiet.gd:mip": "3D",
-	"skripte/modellspeicher.gd:lade_neu": "3D", "kampf/kampfort.gd:_picture": "3D",
+	"skripte/modellspeicher.gd:lade_neu": "3D", "skripte/bildlager.gd:png": "3D",   # png: Gebiet.bild, Kampfort._picture
+	"skripte/bildlager.gd:packe": "Bau",
 	"skripte/hauptmenue.gd:bild": "2D", "skripte/hauptmenue.gd:logo": "2D", "skripte/kartenreiter.gd:bild": "2D",
 	"skripte/kartenreiter.gd:nebelblatt": "2D", "skripte/zwischenbild.gd:_lade": "2D", "skripte/zwischenbild.gd:_dunkel": "2D",
 	"skripte/gebiet.gd:maske_bild": "Daten", "kampf/kampfort.gd:_grass": "Daten", "kampf/kampfort.gd:_plain": "Daten",
