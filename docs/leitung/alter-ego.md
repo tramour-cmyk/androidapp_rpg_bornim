@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Supervisor-Runde trig_01LohYAyRnCjioykteP4vpBV; Nachfolger von …77nQ1F). Sokrates session_01Hmoj79Htp1zkfUFtHbbv6F (seit 29.11., 18:35, Tiefe 1 aus Wurzel). Disponent session_01Hmoj76WR3F8RN2VhzTeGHC (Sonnet, seit 29.11., 18:25, Tiefe 1 aus Wurzel; Lauf-Uhr trig_014TyYThLQ65xFk7avuvuiZB). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj76Ed2Cd4DvHCCp9bGT (seit 29.11., 20:13, Tiefe 0, Chef per Hand, Uhr Supervisor-Runde trig_01FU3yYFCUaQAhHNS4Z4PLkK; Nachfolger von …79WQsK). Sokrates session_01Hmoj79Htp1zkfUFtHbbv6F (seit 29.11., 18:35, Tiefe 1 aus Wurzel). Disponent session_01Hmoj76WR3F8RN2VhzTeGHC (Sonnet, seit 29.11., 18:25, Tiefe 1 aus Wurzel; Lauf-Uhr trig_014TyYThLQ65xFk7avuvuiZB). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 20:14 Nachfolger …76Ed2C (Chef per Hand): Uhr trig_01FU3yYF… an mich, trig_01LohYAy… aus; Kennung an Sokrates …79Htp1 (Startauftrag nannte archivierten …78ZeZa) und Disponent …76WR3F; Vorgänger …79WQsK archiviert.
 - 29.11., 19:23 Runde: Disponent …76WR3F 262 Tsd. nach 58 Min. → 2078 A Vordergrund verfehlt (Ziel <199), an Sokrates …79Htp1; Neustart bei 300 aus der Wurzel. Ich 249 Tsd., Nachfolger beim Chef.
 - 29.11., 18:36 Sokrates …78ZeZa (357 Tsd.) → aus Wurzel neu …79Htp1 (Übergabe 6237f14b04); Wurzel wieder archiviert. Alter-Ego-Nachfolger: Chef per Hand (Codeblock).
 - 29.11., 18:26 Wurzel …7AArfm startete Disponent …76WR3F (Tiefe 1); Lauf-Uhr trig_014TyYTh… an ihn, trig_01LifTvH… aus; Wurzel wieder archiviert. Alter-Ego-Start aus der Wurzel vom Rechteprüfer gesperrt → Chef startet per Hand.
