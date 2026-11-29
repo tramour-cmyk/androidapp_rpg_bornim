@@ -97,3 +97,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 05:35 29.11.: Startsperre 05:35 Start Wache (Sonnet, Neustart-Haken 207 Tsd., Alter Ego …75ieiP)
 - 07:04 29.11.: Startsperre 07:04 Start Kampf (lauf.py, Kampf 2065 Britta; Anna 1627 und Carla 709.1 von Hand zurückgestellt: nach 1589, Übergabe 02:01)
 - 07:06 29.11.: Startsperre 07:06 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2071 Carla; Britta 2065 07:05 archiviert, 2065 wartet auf 2071, Sokrates 07:05)
+- 07:11 29.11.: Disponent …77SZ9Y übernimmt; Takt: nichts gestartet (Chefwort 21:51: nur Kampf plus Eilt; Kampf-Platz Carla 2071), Startvorschläge Figur, Klang, Story, Technik, Werkzeug, Planer 1627 übergangen
