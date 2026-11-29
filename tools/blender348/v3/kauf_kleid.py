@@ -430,76 +430,44 @@ def _ursache(W, tag):
     print('ARM URSACHE 2074 %s %s: %d eng anliegende Ecken mit Armanteil > 0,5, deren nächste Körperfläche über 35 Grad gegen die Kleidnormale zeigt '
           '(Arm-Innenseite statt Rumpf), davon unter dem Oberarmgelenk %d; Nähte %d, davon mit verschiedenen Gewichten (> 0,05) %d'
           % (tag, KENNUNG, len(gegen), sum(1 for i in gegen if VK2[i, 2] < min(QP_MAT[n].translation.z for n in ('upperarm_l', 'upperarm_r') if n in QP_MAT)), len(_naht), offen))
-# 1535 je Figur (Sokrates 29.11., 00:14, Variante 1: keine Regel hielt alle Figuren ≤ main; Grund je Zeile ist die Messung durchstich_1631
-# 28.11./29.11., durch/Zug je Pose gegen main): „stark“ = nur Ecken, die der Arm um mehr als 0,3 verliert, glätten; „nachbarn“ = jede vom Arm
-# getrennte Ecke mit Nachbarn glätten; alle anderen Figuren (auch jeder Held): aus, wie main (ohne T-Haltung, Dehnregel Oberarm, Umhang Rumpf).
-ARM_JE_FIGUR = {
-    'L_garrick': 'stark',    # Flanke (Chef 18.11.); Stehen_2 durch 37->32, Zug 66->60, Ruhe_Trinken Zug 26->23
-    # Pim, Morwen aus: „nachbarn“ Pim durch 14->17..22 (Ärmel, Schulter), Morwen Zug 9->17; „stark“ im vollen Bau 29.11., 00:55 noch je
-    # eine Zeile über main (Pim Ruhe_Greifen durch 14->15, Morwen Ruhe_Greifen durch 57->58, Zug 7->9)
-    'L_jorin': 'nachbarn',   # „stark“ Zug Stehen 0->4; „nachbarn“ 0, Stehen_2 Zug 6->4
-    'L_bram': 'nachbarn',    # „stark“ Ruhe_Greifen Zug 11->13; „nachbarn“ 0
-    'L_borin': 'nachbarn',   # „stark“ Zug 15->20; „nachbarn“ 8, Ruhe_Trinken 21->15
-    'L_gwenna': 'nachbarn',  # „stark“ Ruhe_Weinen Zug 54->72; „nachbarn“ 49
-}
-_fig = KENNUNG[5:].rsplit('_', 1)[0] if KENNUNG.startswith('held_') else KENNUNG
-_art = os.environ.get('ARM_ART') or ARM_JE_FIGUR.get(_fig, 'aus')
-print('ARM ART 1535', _fig, _art)
-_trennen = _art != 'aus' and os.environ.get('ARM_TRENNEN', '1') != '0'
-if _trennen:
-    _QR = np.array([(np.linalg.inv(np.tensordot(WQ[k], SA, axes=1)) @ np.r_[QV[k], 1.0])[:3] for k in range(len(QV))])
-    _bv_ruhe = BVHTree.FromPolygons([Vector(v) for v in _QR], QF)
+# 2074 Weg für alle (Chef 29.11., 12:11). Quelle: Abdrashitov u. a., „Robust Skin Weights Transfer via Weight Inpainting“, SIGGRAPH Asia
+# 2023 Technical Communications (12.12.2023), S. 4: beim Übertragen von der nächsten Fläche „the vertices in the armpit area are split between
+# being influenced by the torso bones and the arm bones“, beim Armheben reißt der Stoff; S. 2 Abschn. 3.1: Übertragung nur, wo Abstand und
+# Normale passen, Abschn. 3.4: Bereiche per Maske eigens behandeln. Hier gemessen (ARM URSACHE): an der Flanke ist die nächste
+# Fläche die Innenseite des hängenden Arms. Darum nimmt Kleid, das kein Armkleid ist (alles außer ARMKLEID), keine Gewichte von Armhaut:
+# liegt seine nächste Körperfläche überwiegend am Arm (Armanteil der Fläche über ARM_HAUT), gilt die nächste Rumpffläche (Armanteil darunter).
+# Ecken an gleicher Stelle (Nähte, Übergang Kittel/Ärmel) nehmen danach ihr Mittel, damit nichts klafft. KLEID_GEWICHT=naechste: wie main.
+# Ersetzt die Regel je Figur aus 1535 (ARM_JE_FIGUR, T-Haltung) für alle Figuren.
+_trennen = False   # 1535-Zusätze (Umhang am Rumpf, Dehnregel Oberarm) aus wie main
 _ARM_Q = [k for k, nm in enumerate(Q_KN) if nm.startswith(('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]
-_n_tr = 0
-# 1535 Pim (Bild 28.11., 22:21: Ärmel am Ellbogen aufgerissen, Zipfel an der Schulter; Messung 22:52, 249 Ecken stark geändert): die
-# Suche in der T-Haltung zog auch Ecken am Rumpf AN den Arm (sleeves/chain spine_03 -> upperarm, z 1,3-1,4), weil unsere Gewichte sie
-# beim Zurückrechnen mit dem Arm hoben. Sie soll nur vom Arm trennen: ihr Ergebnis gilt nur, wenn es den Armanteil senkt (ARM_NUR_WEG=0:
-# jedes Ergebnis wie 4fd7055c8)
-_nur_weg = os.environ.get('ARM_NUR_WEG', '1') != '0'
-# „stark“ trennt nur unter dem Oberarmgelenk minus 5 cm (ARM_UNTER): getrennte Ecken auf der Schulter gaben bei Pim den Zipfel (Messung 23:49)
-_arm_z = 1e9
-if _art == 'stark' and all(n in QP_MAT for n in ('upperarm_l', 'upperarm_r')):
-    _arm_z = min(QP_MAT[n].translation.z for n in ('upperarm_l', 'upperarm_r')) - float(os.environ.get('ARM_UNTER', '0.05'))
-_getrennt = []
-_WKm = WKq.copy()   # 2074: Gewichte wie main (nur naechste Flaeche)
-for i in np.where(ENG_K)[0]:
+ARMKLEID = ('sleeves', 'cuff')
+ARM_HAUT = float(os.environ.get('ARM_HAUT', '0.5'))
+_robust = os.environ.get('KLEID_GEWICHT', 'rumpf') != 'naechste'
+_armw = WQ[:, _ARM_Q].sum(1)
+_rf = [f_ for f_ in QF if _armw[list(f_)].mean() <= ARM_HAUT]
+_bv_rumpf = BVHTree.FromPolygons([Vector(v) for v in QV], _rf)
+_teil8 = np.array([TEILNAMEN[int(t)] for t in tl[ist_kleid]])
+_WKm = WKq.copy()   # Gewichte wie main (nur naechste Flaeche)
+_n_rumpf = 0
+for i in _ENG_I:
     c, _, fi, _ = qbvh.find_nearest(Vector(VK2[i]))
     if fi is None: continue
     ecken = list(QF[fi]); d = np.linalg.norm(QV[ecken] - np.array(c), axis=1)
-    w = 1.0 / np.maximum(d, 1e-4); w_alt = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
-    w_neu = None
-    if _trennen and VK2[i, 2] < _arm_z:
-        p_ = (np.linalg.inv(np.tensordot(WKq[i], SA, axes=1)) @ np.r_[VK2[i], 1.0])[:3]
-        c, _, fi, _ = _bv_ruhe.find_nearest(Vector(p_))
-        if fi is not None:
-            ecken = list(QF[fi]); d = np.linalg.norm(_QR[ecken] - np.array(c), axis=1)
-            w = 1.0 / np.maximum(d, 1e-4); w_neu = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
-            if _nur_weg and w_neu[_ARM_Q].sum() >= w_alt[_ARM_Q].sum(): w_neu = None
-    WKq[i] = w_alt if w_neu is None else w_neu
-    _WKm[i] = w_alt
-    _stark = w_neu is not None and w_alt[_ARM_Q].sum() - w_neu[_ARM_Q].sum() > 0.3
-    if _stark: _n_tr += 1
-    if w_neu is not None and (_stark or _art == 'nachbarn'): _getrennt.append(int(i))
-# 1535 Zug (Messung 22:59: Borin, Bram, Gwenna, Jorin mehr gezogene Dreiecke): zwischen getrennter Ecke (Rumpf) und Nachbar (Arm) springt das
-# Gewicht; ARM_GLAETTEN Runden mitteln getrennte Ecken und ihre eng anliegenden Nachbarn mit den Nachbarn, damit der Stoff übergeht statt reißt
-_gl = int(os.environ.get('ARM_GLAETTEN', '2'))
-if _gl and _getrennt:
-    _nbk = [set() for _ in range(len(VK2))]
-    for f_ in KF:
-        for a_ in f_:
-            if ENG_K[a_]: _nbk[a_].update(b_ for b_ in f_ if b_ != a_ and ENG_K[b_])
-    _zone = set(_getrennt)
-    for _ in range(int(os.environ.get('ARM_RING', '1'))):
-        _zone = _zone.union(*[_nbk[i] for i in _zone])
-    for _ in range(_gl):
-        _w = WKq.copy()
-        for i in _zone:
-            if _nbk[i]: _w[i] = 0.5 * WKq[i] + 0.5 * WKq[list(_nbk[i])].mean(0)
-        WKq = _w
-    print('ARM GLAETTEN 1535', len(_zone), 'Ecken,', _gl, 'Runden')
+    w = 1.0 / np.maximum(d, 1e-4); _WKm[i] = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
+    WKq[i] = _WKm[i]
+    if _robust and _teil8[i] not in ARMKLEID and _armw[ecken].mean() > ARM_HAUT:
+        c, _, fi, _ = _bv_rumpf.find_nearest(Vector(VK2[i]))
+        if fi is None: continue
+        ecken = list(_rf[fi]); d = np.linalg.norm(QV[ecken] - np.array(c), axis=1)
+        w = 1.0 / np.maximum(d, 1e-4); WKq[i] = (w[:, None] * WQ[ecken]).sum(0) / w.sum(); _n_rumpf += 1
+_n_naht = 0
+if _robust:
+    for g_ in _naht:
+        if np.abs(WKq[g_] - WKq[g_[0]]).sum(1).max() > 1e-6:
+            WKq[g_] = WKq[g_].mean(0); _n_naht += 1
+print('ARM RUMPF 2074 %d eng anliegende Ecken (kein Armkleid) nehmen die nächste Rumpffläche statt Armhaut; %d Nähte gemittelt' % (_n_rumpf, _n_naht))
 _ursache(_WKm, 'main')
 _ursache(WKq, 'Zweig')
-print('ARM GETRENNT 1535', _n_tr, 'eng anliegende Ecken nicht mehr am Arm (Armanteil um mehr als 0,3 kleiner)')
 leer = WKq.sum(1) == 0
 WKq[leer, Q_KN.index('pelvis')] = 1.0
 WKq /= WKq.sum(1, keepdims=True)
@@ -722,6 +690,40 @@ def _flanke8(V, W, tag):
             r[0] += 1; r[1] += float(W[i, _ARM_Q].sum()); r[2] = max(r[2], float(ueber))
     print('ARM URSACHE 2074 %s %s Flanke Ruhelage: %s' % (tag, KENNUNG, ', '.join('%s %d Ecken über 3 cm über der Haut (bis %.1f cm, Armanteil im Mittel %.2f)'
           % (t, r[0], r[2] * 100, r[1] / r[0]) for t, r in sorted(raus.items())) or 'keine Ecke über 3 cm'))
+_flanke8(VK3, WKq, 'vorher')
+# 2074 Flanke in der Ruhelage (Messung: Kittel nach dem Gewichtswechsel noch 3-14 cm seitlich über der Rumpfhaut, Garrick 141, Bram 152
+# Ecken): in unserer Haltung füllt unser Hemd den Raum zwischen Rumpf und hängendem Arm (dort vom Arm verdeckt); mit Rumpfgewichten bleibt
+# es beim Armheben als Wulst an der Seite stehen. Eng anliegendes Kleid, das kein Armkleid ist und überwiegend am Rumpf hängt, rückt in der
+# Ruhelage (Arme weit weg) zwischen Hüfte + 8 cm und Oberarmgelenk - 7 cm seitlich auf höchstens FLANKE_LUFT über die Rumpfhaut derselben
+# Höhe und Seite; bis 4 cm darüber weich auslaufend (Übergang zum Ärmel). FLANKE_LUFT=0: aus
+FLANKE_LUFT = float(os.environ.get('FLANKE_LUFT', '0.015'))
+FLANKE_TEILE = tuple(os.environ.get('FLANKE_TEILE', 'chain').split(','))   # Rumpfkleid (Kittel, Kettenhemd); Gürtel und Hose bleiben
+_n_fl = 0; _gel8 = _zo8 + 0.06   # Oberarmgelenk
+if _robust and FLANKE_LUFT > 0:
+    # gestaucht statt abgeschnitten (abgeschnitten legten sich Vorder- und Rückseite übereinander, Innenseite sichtbar): je Höhe (±2 cm) und
+    # Seite wird der seitliche Abstand zwischen 70 % der Hautbreite und dem äußersten Kleid linear auf 70 % bis Haut + FLANKE_LUFT abgebildet
+    _kan = np.where(ENG_K & np.isin(_teil8, FLANKE_TEILE) & (VK3[:, 2] > _zu8) & (VK3[:, 2] < _gel8 - 0.03) & (WKq[:, _ARM_Q].sum(1) < 0.5))[0]
+    # Haut- und Kleidbreite je cm Höhe und Seite, über ±FLANKE_GLATT gemittelt (sprang die Abbildung von Höhe zu Höhe, klappten Dreiecke um)
+    _neu8 = VK3.copy(); _gl8 = float(os.environ.get('FLANKE_GLATT', '0.05'))
+    _zz = np.arange(_zu8 - 0.1, _gel8 + 0.1, 0.01)
+    for sd in (-1.0, 1.0):
+        _ks = _kan[np.sign(VK3[_kan, 0] - _mx8) == sd]
+        _hs = _rumpf8 & (np.sign(_QR8[:, 0] - _mx8) == sd)
+        h_z = np.array([np.abs(_QR8[_hs & (np.abs(_QR8[:, 2] - z) < 0.02), 0] - _mx8).max(initial=-1.0) for z in _zz])
+        a_z = np.array([np.abs(VK3[_ks[np.abs(VK3[_ks, 2] - z) < 0.02], 0] - _mx8).max(initial=-1.0) for z in _zz])
+        glatt = lambda y: np.array([np.nanmean(y[np.abs(_zz - z) <= _gl8]) if np.isfinite(y[np.abs(_zz - z) <= _gl8]).any() else np.nan for z in _zz])
+        h_z[h_z < 0] = np.nan; a_z[a_z < 0] = np.nan
+        h_z = glatt(h_z); a_z = glatt(a_z)
+        for i in _ks:
+            haut_ = np.interp(VK3[i, 2], _zz, h_z); aussen = np.interp(VK3[i, 2], _zz, a_z)
+            if not (np.isfinite(haut_) and np.isfinite(aussen)): continue
+            grenze = haut_ + FLANKE_LUFT; ab = 0.7 * haut_; x_ = abs(VK3[i, 0] - _mx8)
+            if aussen <= grenze or x_ <= ab: continue
+            k_ = float(np.clip((_gel8 - 0.03 - VK3[i, 2]) / 0.04, 0.0, 1.0))   # 1 bis Oberarmgelenk - 7 cm, 0 bei - 3 cm
+            x_neu = ab + (x_ - ab) * (grenze - ab) / (aussen - ab)
+            _neu8[i, 0] = _mx8 + sd * (x_ + (x_neu - x_) * k_); _n_fl += 1
+    VK3 = _neu8
+print('ARM FLANKE 2074 %d Ecken in der Ruhelage auf die Rumpfhaut (+%.1f cm)' % (_n_fl, FLANKE_LUFT * 100))
 _flanke8(VK3, WKq, 'Zweig')
 kme.vertices.foreach_set('co', VK3.ravel())
 # 1515 (Chef 17.11., 07:32, Hauptmenü: „weißes Etwas“ vor dem Schild der Wachsoldatin): lange Flächen des Kettenhemds spannten in der

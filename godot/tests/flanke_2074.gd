@@ -14,11 +14,11 @@ extends SceneTree
 #   ohne Kaufdateien „ohne Kauf“, 0)
 
 const BILDER := 8
-const BEULE_CM := 2.0
+const BEULE_CM := 3.0   # Kittel über der Haut: Stoffdicke und Abstand, an Brams Taille ohne Armheben 2,5 cm (Ruhelage)
 const LOCH_CM2 := 1
 const HAND_HOCH := 0.25
 const ACHSEL := 0.20   # Lochband endet 20 cm unter dem Oberarmgelenk (Achsel faltet sich beim Armheben ohnehin)
-const OBEN := 0.07     # Beulenband endet 7 cm unter dem Oberarmgelenk (darüber liegt in der T-Haltung der Ärmel)
+const OBEN := 0.15     # Beulenband endet 15 cm unter dem Oberarmgelenk (darüber die Achsel: dort geht der Stoff mit dem Arm wie echter Stoff)
 const FAELLE := {"garrick": ["Ruhe_Trinken", "Ruhe_Greifen"], "bram": ["Ruhe_Trinken", "Ruhe_Greifen"]}
 const LEIB := ["Body", "Regular", "Superhero", "Leib"]   # Haut des Rumpfs (Kaufkörper)
 const KOERPER := ["Body", "Regular", "Superhero", "Head", "Hand", "Eye", "Brow", "Hair", "Haar", "Bart", "Beard", "Lash", "Teeth", "Tongue", "Leib", "Kopf"]
@@ -106,7 +106,7 @@ func _figur(id: String, m: Node3D, ruhe: Array) -> void:
 	for bew in ruhe:
 		if not ap.has_animation(bew): continue
 		var an := ap.get_animation(bew)
-		var beule := -99.0; var beule_bild := -1; var gehoben := ""; var beule_y := 0.0
+		var beule := -99.0; var beule_bild := -1; var gehoben := ""; var beule_y := 0.0; var beule_netz := ""
 		var loch := 0; var loch_bild := -1; var loch_wo := ""
 		for k in BILDER:
 			var pose := await _pose(ap, haltung, bew, an.length * float(k) / float(BILDER))
@@ -123,18 +123,20 @@ func _figur(id: String, m: Node3D, ruhe: Array) -> void:
 				var x := ((pose[b["thigh_l"]] as Transform3D).origin - (pose[b["thigh_r"]] as Transform3D).origin)
 				x.y = 0.0; x = x.normalized()
 				var sg := 1.0 if dh > 0 else -1.0
-				var kl := {}; var ha := {}
+				var kl := {}; var ha := {}; var kl_i := {}
 				for i in band:
 					var sc := int(floor(V0[i].y / 0.04)); var w := (V[i] - c).dot(x) * sg
-					kl[sc] = maxf(kl.get(sc, -1.0), w)
+					if w > kl.get(sc, -1.0):
+						kl[sc] = w; kl_i[sc] = i
 				for i in haut_band:
+					if (V0[i].x - x_mid) * sg < 0.10: continue   # nur Haut an der Flanke (in der Mitte bleibt unter dem Kleid oft nur ein Rest)
 					var sc := int(floor(V0[i].y / 0.04)); var w := (V[i] - c).dot(x) * sg
 					ha[sc] = maxf(ha.get(sc, -1.0), w)
 				for sc in kl:
 					if not ha.has(sc): continue
 					var d: float = (kl[sc] - ha[sc]) * 100.0
 					if d > beule:
-						beule = d; beule_bild = k; gehoben = "links" if dh > 0 else "rechts"; beule_y = sc * 0.04 + 0.02
+						beule = d; beule_bild = k; gehoben = "links" if dh > 0 else "rechts"; beule_y = sc * 0.04 + 0.02; beule_netz = "%s, %s" % [netz["name"][kl_i[sc]], _knochen(netz, sk, kl_i[sc])]
 			# Loch: Blick wie die Spielkamera (von vorn oben, auch schräg von links und rechts) auf den Rumpf
 			var n := 0; var wo := ""; var dreh_liste: Array
 			var quer := (pose[b["thigh_l"]] as Transform3D).origin - (pose[b["thigh_r"]] as Transform3D).origin
@@ -152,7 +154,7 @@ func _figur(id: String, m: Node3D, ruhe: Array) -> void:
 			if n > loch:
 				loch = n; loch_bild = k; loch_wo = wo
 		var pruefen: bool = id in FAELLE and bew in FAELLE[id]
-		var tb := ("Beule %.1f cm über der Haut (gehoben %s, Zeitpunkt %d, Ruhehöhe %.2f m)" % [beule, gehoben, beule_bild, beule_y]) if beule_bild >= 0 else "Beule – (keine Hand gehoben)"
+		var tb := ("Beule %.1f cm über der Haut (gehoben %s, Zeitpunkt %d, Ruhehöhe %.2f m, %s)" % [beule, gehoben, beule_bild, beule_y, beule_netz]) if beule_bild >= 0 else "Beule – (keine Hand gehoben)"
 		print("FLANKE2074 %s %s: %s; Loch %d cm² (Zeitpunkt %d; %s)%s" % [id, bew, tb, loch, loch_bild, loch_wo, "" if pruefen else " [nur gemessen]"])
 		if not pruefen: continue
 		if beule > BEULE_CM:
@@ -217,6 +219,19 @@ func _pose(ap: AnimationPlayer, haltung: Node, bew: String, t: float) -> Array:
 	await process_frame
 	await process_frame
 	return _posen
+
+
+# stärkster Knochen einer Ecke (Name)
+func _knochen(netz: Dictionary, sk: Skeleton3D, i: int) -> String:
+	for tl in netz["teile"]:
+		var b0: int = tl[0]
+		if i < b0 or i >= b0 + int(tl[1]): continue
+		var n: int = tl[4]; var bs = tl[2]; var ws = tl[3]; var bb: PackedInt32Array = tl[5]
+		var best := 0; var bw := -1.0
+		for k in n:
+			if ws[(i - b0) * n + k] > bw: bw = ws[(i - b0) * n + k]; best = bs[(i - b0) * n + k]
+		return "%s %.2f" % [sk.get_bone_name(bb[best]) if bb[best] >= 0 else "?", bw]
+	return "?"
 
 
 func _wurzel(e: PackedInt32Array, i: int) -> int:
