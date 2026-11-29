@@ -23,7 +23,7 @@
 ## Offene Fäden
 
 - delete_trigger gesperrt (27.11.).
-- Uhren hängt Alter Ego um (Chef 27.11., 15:43).
+- Uhren hängt Alter Ego um.
 - Neustart vom Daddy (Chef 28.11., 10:08): neues Alter Ego startet Disponent und Sokrates neu.
 - Wache …79yaFm (Sonnet), Uhr trig_01RitUX (:33; Chef 20:09).
 - Starttexte als Codeblock.
