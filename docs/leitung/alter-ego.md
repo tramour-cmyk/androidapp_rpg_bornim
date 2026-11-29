@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj78LJtTEuhzDJJ54SPp (seit 29.11., 11:35, Tiefe 8 = Grenze: keine eigene Uhr, keine Starts; Nachfolger von …7A4YAK). Sokrates session_01Hmoj77oy1bcBXvAz1BqwTY (seit 29.11., 00:18). Disponent session_01Hmoj766mjyXjTJuyJGLNiu (seit 29.11., 11:23, Lauf-Uhr trig_01Q9YKU7kWpFDw4v2AZaTQnq). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj77qHPQj6NwBbya6nNJ (seit 29.11., 12:34, Tiefe 0, Uhr Supervisor-Runde trig_01UWN8cUth31td6HVWoB1A8W; Nachfolger von …78LJtT). Sokrates session_01Hmoj77oy1bcBXvAz1BqwTY (seit 29.11., 00:18). Disponent session_01Hmoj797JKpDMyH26GgpEDo (seit 29.11., 12:15, Tiefe 8, Neustart offen). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj78LJtTEuhzDJJ54SPp (seit 29.11., 11:35, Tiefe 8 = Grenze: 
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 12:35 Neustart durch den Chef: Uhr trig_01UWN8cU…, alte trig_01JnJZK6… aus, Kennung an Sokrates und Disponent, Vorgänger …78LJtT archiviert. Disponent-Neustart (Tiefe 8) an Sokrates gefragt.
 - 28.11., 17:08 Übergabe (242 Tsd.), Nachfolger selbst gestartet.
 - 28.11., 17:06 Disponent …79taNc bat bei 207 Tsd. um Neustart → in Vertretung angenommen (frisch vor Laststart 20:00); Nachfolger …75SkkgctU (sonnet, Startsperre a1dc8d087), Lauf-Uhr trig_01M1mf99…, alte trig_016Mhs4a… aus, Vorgänger archiviert (Übergabe 1836d9752); Archivzeile an Sokrates.
 - 28.11., 16:43 Runde 16:42: Herzschlag 16:03 ✓; Disponent 198 Tsd. (+6/h), Sokrates 162 Tsd.; keine Funde.
