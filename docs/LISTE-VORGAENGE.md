@@ -54,7 +54,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1297 | Schildgröße je Körper, beim Halbling ist der Schild so groß wie er | 3 | E Figuren | M | 431 | 431 | – | *wartet, Schildlage in bewaffne ist auf Menschenmaß gemessen (499, 406); Größe je Körper erst mit den Volkskörpern im Spiel* | *–* | *0* | *–* |
 | 1649 | Zweihandwaffe im Stand: keine Haltung (Stehen_axt fehlt), linke Faust reicht nicht an den Schaft | 3 | E Figuren | M | 1694 | 1621 | – | *startbar* | *–* | *0* | *0,84 $* |
 | 1650 | Durchstechprüfung: Hosen stechen durch den Stiefelschaft (0,4 m, 90–144 Ecken) bei Borin, Bram, Garrick, Jorin, Pim … | 3 | E Figuren | M | 1535 | 1631 | claude/tom-1650-stiefel | *zu testen, ohne Rückmeldung t301* | *–* | *0* | *17,24 $* |
-| 1655 | Durchstechprüfung: Morwen Kapuze schneidet in den Kopf (1,7 m, bis 135 Ecken) | 3 | E Figuren | Jetzt | Chef | 1631 | claude/tom-1655-kapuze | *wartet* | *–* | *0* | *5,33 $* |
+| 1655 | Durchstechprüfung: Morwen Kapuze schneidet in den Kopf (1,7 m, bis 135 Ecken) | 3 | E Figuren | Jetzt | Chef | 1631 | claude/tom-1655-kapuze | *wartet* | *–* | *0* | *6,54 $* |
 | 1657 | Durchstechprüfung: Held Robe M/W Hände durch die Robe (0,9–1,0 m) und 230–285 gezogene Dreiecke | 3 | E Figuren | M | 1694 | 1631 | – | *startbar, Robe gilt; Stab durch die Knöchel (Chef 16:56)* | *–* | *0* | *–* |
 | 458.3 | Gegenstandskatalog: Netze, Modelle, Läden (Chef 01.11., 458) | 4 | E Kataloge | M | – | 458 | claude/spike-458-3-katalog | *zu testen, ohne Rückmeldung t301* | *–* | *0* | *27,43 $* |
 | 649 | Figurenkatalog: alle Figuren an einer Stelle (Monster, Bewohner, Gefährten), Bestiarium geht darin auf | 4 | E Kataloge | M | 649.2, 644.1, 644.5 | – | – | *ruht, Block 2 (1605)* | *–* | *0* | *9,91 $* |
