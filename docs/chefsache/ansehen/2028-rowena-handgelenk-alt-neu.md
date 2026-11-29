@@ -1,6 +1,8 @@
 # 2028 · Sind Rowenas Handgelenke jetzt ohne fast schwarze Flecken?
 Disponent · 29.11., 10:35 · E Figuren · Ja des Prüfers 10:32 zu 2028-Ü10
 
+[Bild von 29.11., 10:33](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/29-1033-2028-Disponent.webp) (eingetragen von meldung.sh, Disponent)
+
 Kurz: Vorher hatte Rowena (und Thessa) an beiden Handgelenken fast schwarze Flecken; am Zweig sind sie weg, Hautfarbe, Ärmel und Tusche sonst gleich.
 
 **Frage:** Sehen Rowenas Handgelenke so richtig aus (alt oben, neu unten, Spielkamera in Handygröße, Stehen von vorn, Ausschnitte 3-fach)?
