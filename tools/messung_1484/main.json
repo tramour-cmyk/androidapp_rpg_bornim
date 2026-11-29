@@ -1,0 +1,75 @@
+{
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "grafik": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "kerne": 4,
+  "namen": {
+    "dorf": "Dorf 23/7",
+    "hoehle": "Höhle 10/18",
+    "kampf": "Kampf Ratte",
+    "tiefwald": "Wald 9/12",
+    "wald": "Wald 11/19"
+  },
+  "orte": {
+    "dorf": {
+      "bilder": 19,
+      "bilder3_ms": 8144.0,
+      "dreiecke": 890112,
+      "eins_ms": 253.0,
+      "fps": 4.6,
+      "gpu_ms": 211.0,
+      "laden_ms": 3973.0,
+      "laengste_ms": 253.0,
+      "ueber50": 19,
+      "zeichen": 542
+    },
+    "hoehle": {
+      "bilder": 53,
+      "bilder3_ms": 3228.0,
+      "dreiecke": 108710,
+      "eins_ms": 118.0,
+      "fps": 13.2,
+      "gpu_ms": 65.5,
+      "laden_ms": 1808.0,
+      "laengste_ms": 118.0,
+      "ueber50": 53,
+      "zeichen": 261
+    },
+    "kampf": {
+      "bilder": 51,
+      "dreiecke": 86005,
+      "eins_ms": 109.0,
+      "fps": 12.6,
+      "gpu_ms": 70.0,
+      "laden_ms": 2113.0,
+      "laengste_ms": 109.0,
+      "ueber50": 51,
+      "zeichen": 133
+    },
+    "tiefwald": {
+      "bilder": 9,
+      "bilder3_ms": 2425.0,
+      "dreiecke": 2425377,
+      "eins_ms": 519.0,
+      "fps": 2.2,
+      "gpu_ms": 410.9,
+      "laden_ms": 3156.0,
+      "laengste_ms": 519.0,
+      "ueber50": 9,
+      "zeichen": 472
+    },
+    "wald": {
+      "bilder": 15,
+      "bilder3_ms": 1001.0,
+      "dreiecke": 1139387,
+      "eins_ms": 293.0,
+      "fps": 3.7,
+      "gpu_ms": 251.4,
+      "laden_ms": 2328.0,
+      "laengste_ms": 293.0,
+      "ueber50": 15,
+      "zeichen": 430
+    }
+  },
+  "renderer": "gl_compatibility",
+  "stufe": "Niedrig"
+}

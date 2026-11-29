@@ -1,0 +1,55 @@
+== alt 7de2c78984 1484: geraete_1484 wie Zweig claude/technik-1484-geraete
+LADEN1484 Erste 3 Bilder (Shader, Pipelines)      8340 ms  67.5 %
+LADEN1484 Leute, Tiere                            1894 ms  15.3 %
+LADEN1484 Netz (glTF)                              888 ms   7.2 %
+LADEN1484 Held                                     724 ms   5.9 %
+LADEN1484 Stoffe                                   221 ms   1.8 %
+LADEN1484 Gruppen, Zellen                          208 ms   1.7 %
+LADEN1484 Lampen, Leben, Effekte                    55 ms   0.4 %
+LADEN1484 Herde, Nebel, Klang, Rest                 10 ms   0.1 %
+LADEN1484 Karte, Licht                              10 ms   0.1 %
+LADEN1484 Gebiet, Rest                               0 ms   0.0 %
+LADEN1484 aufräumen                                  0 ms   0.0 %
+LADEN1484 Wartezeit 12351 ms: Laden (Messung.laden, „Dorf laden“ am Gerät) 4012 ms, danach erste 3 Bilder 8340 ms
+LADEN1484 teuerster Schritt: Erste 3 Bilder (Shader, Pipelines) (68 %); 1 Fehler
+dorf_laden_1484 Exit 1
+GERAETE1484 dorf village/23/7 {"bilder":9,"bilder3_ms":7990.0,"dreiecke":2182954,"eins_ms":481.0,"fps":2.2,"gpu_ms":455.6,"laden_ms":3740.0,"laengste_ms":481.0,"ueber50":9,"zeichen":364}
+GERAETE1484 tiefwald deep_forest/9/12 {"bilder":5,"bilder3_ms":4044.0,"dreiecke":6860822,"eins_ms":1036.0,"fps":1.1,"gpu_ms":927.2,"laden_ms":3313.0,"laengste_ms":1036.0,"ueber50":5,"zeichen":226}
+GERAETE1484 wald forest/11/19 {"bilder":8,"bilder3_ms":1766.0,"dreiecke":2595514,"eins_ms":581.0,"fps":1.9,"gpu_ms":534.4,"laden_ms":1910.0,"laengste_ms":581.0,"ueber50":8,"zeichen":256}
+GERAETE1484 hoehle cave/10/18 {"bilder":26,"bilder3_ms":3908.0,"dreiecke":147520,"eins_ms":194.0,"fps":6.5,"gpu_ms":146.9,"laden_ms":1869.0,"laengste_ms":194.0,"ueber50":26,"zeichen":361}
+GERAETE1484 kampf Ratte {"bilder":25,"dreiecke":126223,"eins_ms":182.0,"fps":6.0,"gpu_ms":156.7,"laden_ms":2774.0,"laengste_ms":182.0,"ueber50":25,"zeichen":125}
+GERAETE1484 fertig /tmp/claude-0/m1484/beleg_alt.json (ohne Stufen, 5 Orte)
+== neu ebe61fe421 1484: geraete_1484 Lesefehler (t3 doppelt) behoben
+LADEN1484 Erste 3 Bilder (Shader, Pipelines)      8242 ms  66.2 %
+LADEN1484 Leute, Tiere                            1912 ms  15.3 %
+LADEN1484 Held                                     911 ms   7.3 %
+LADEN1484 Netz (glTF)                              876 ms   7.0 %
+LADEN1484 Stoffe                                   242 ms   1.9 %
+LADEN1484 Gruppen, Zellen                          184 ms   1.5 %
+LADEN1484 Lampen, Leben, Effekte                    71 ms   0.6 %
+LADEN1484 Herde, Nebel, Klang, Rest                 12 ms   0.1 %
+LADEN1484 Karte, Licht                               8 ms   0.1 %
+LADEN1484 aufräumen                                  0 ms   0.0 %
+LADEN1484 Gebiet, Rest                               0 ms   0.0 %
+LADEN1484 Wartezeit 12458 ms: Laden (Messung.laden, „Dorf laden“ am Gerät) 4216 ms, danach erste 3 Bilder 8242 ms
+LADEN1484 teuerster Schritt: Erste 3 Bilder (Shader, Pipelines) (66 %); 1 Fehler
+dorf_laden_1484 Exit 1
+GERAETE1484 dorf village/23/7 {"bilder":19,"bilder3_ms":8144.0,"dreiecke":890112,"eins_ms":253.0,"fps":4.6,"gpu_ms":211.0,"laden_ms":3973.0,"laengste_ms":253.0,"ueber50":19,"zeichen":542}
+GERAETE1484 tiefwald deep_forest/9/12 {"bilder":9,"bilder3_ms":2425.0,"dreiecke":2425377,"eins_ms":519.0,"fps":2.2,"gpu_ms":410.9,"laden_ms":3156.0,"laengste_ms":519.0,"ueber50":9,"zeichen":472}
+GERAETE1484 wald forest/11/19 {"bilder":15,"bilder3_ms":1001.0,"dreiecke":1139387,"eins_ms":293.0,"fps":3.7,"gpu_ms":251.4,"laden_ms":2328.0,"laengste_ms":293.0,"ueber50":15,"zeichen":430}
+GERAETE1484 hoehle cave/10/18 {"bilder":53,"bilder3_ms":3228.0,"dreiecke":108710,"eins_ms":118.0,"fps":13.2,"gpu_ms":65.5,"laden_ms":1808.0,"laengste_ms":118.0,"ueber50":53,"zeichen":261}
+GERAETE1484 kampf Ratte {"bilder":51,"dreiecke":86005,"eins_ms":109.0,"fps":12.6,"gpu_ms":70.0,"laden_ms":2113.0,"laengste_ms":109.0,"ueber50":51,"zeichen":133}
+GERAETE1484 fertig /tmp/claude-0/m1484/beleg_neu.json (Niedrig, 5 Orte)
+### Ladezeit und Bildrate je Ort (1426): beleg_alt.json gegen beleg_neu.json
+
+| Ort | Laden ms beleg_alt.json | Laden ms beleg_neu.json | Bilder/s beleg_alt.json | Bilder/s beleg_neu.json | 1 % ms beleg_alt.json | 1 % ms beleg_neu.json | Erste 3 Bilder ms beleg_alt.json | Erste 3 Bilder ms beleg_neu.json | Grafikzeit ms beleg_alt.json | Grafikzeit ms beleg_neu.json | Zeichenaufrufe beleg_alt.json | Zeichenaufrufe beleg_neu.json | Dreiecke k beleg_alt.json | Dreiecke k beleg_neu.json |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Dorf 23/7 | 3740 | 3973 | 2.2 | 4.6 | 481 | 253 | 7990 | 8144 | 455.6 | 211.0 | 364 | 542 | 2183 | 890 |
+| Wald 11/19 | 1910 | 2328 | 1.9 | 3.7 | 581 | 293 | 1766 | 1001 | 534.4 | 251.4 | 256 | 430 | 2596 | 1139 |
+| Höhle 10/18 | 1869 | 1808 | 6.5 | 13.2 | 194 | 118 | 3908 | 3228 | 146.9 | 65.5 | 361 | 261 | 148 | 109 |
+| Kampf Ratte | 2774 | 2113 | 6.0 | 12.6 | 182 | 109 | – | – | 156.7 | 70.0 | 125 | 133 | 126 | 86 |
+| Wald 9/12 | 3313 | 3156 | 1.1 | 2.2 | 1036 | 519 | 4044 | 2425 | 927.2 | 410.9 | 226 | 472 | 6861 | 2425 |
+
+Abfall: Dorf 23/7: Zeichenaufrufe 542 statt 364
+Abfall: Wald 11/19: Zeichenaufrufe 430 statt 256
+Abfall: Wald 9/12: Zeichenaufrufe 472 statt 226
