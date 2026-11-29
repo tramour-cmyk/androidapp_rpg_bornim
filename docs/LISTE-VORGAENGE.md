@@ -11,6 +11,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 
 | Nr. | Titel | Block | Bereich | Kl. | wartet auf | Bezug | Zweig | *Stand* | *Sitzung* | *Runde* | *Kosten* |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 2080 | lauf.py: Plätze nach Stufe über alle Bereiche, mehrere je Block (Chef 29.11., 13:21: „wenn ein Themenblock 5 alt [Eilt] hat, dann sind das die 5 alt, die gebaut werden“); heute höchstens ein Start je Rolle (lauf.py startfolge 812–815, 2066 A 27.11., 22:03 „eine Fachkraft je Block“) | 7 | B Werkzeuge | Jetzt | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2078 | Disponent wächst wieder: 8 Sitzungen seit 02:01, zuletzt 201 Tsd. in 11 Min.; Alter Ego sieht nach und behebt ohne neues Werkzeug (Chef 29.11., 12:56: „Kannst du nicht jetzt einfach nachgucken? Oder gib Alter Ego den Auftrag. Der soll sich darum kümmern.“) | 7 | B Werkzeuge | Jetzt | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2066 | lauf.py vergibt Plätze Stufe vor Block über alle Bereiche: 1 systemkritisch, 2 Chefwort, 3 Eilt, 4 Muss, 5 Kür, gleiche Stufe nach Themenblock; eine Fachkraft je Block (Chef 27.11., 21:57, 22:03) | 7 | B Werkzeuge | Eilt | – | – | – | *erledigt* | *–* | *0* | *–* |
 | 2067 | lauf.py voller Lauf ab 7 Uhr: nur 48 Stunden zurücklesen statt alle Seiten (list_sessions endet nie); mit 2066 bauen (Chef 28.11., 09:29) | 7 | B Werkzeuge | Eilt | – | – | – | *erledigt* | *–* | *0* | *2,99 $* |
@@ -316,6 +317,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2072 | lauf.py --start: START-Zeile mit vollem Starttext nur in Datei schreiben, Ausgabe nur Kennung und Pfad (Disponent 3 Neustarts 21:05, 22:04, 22:35; Befund Sokrates 22:09) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2073 | herzschlag.py --wache: Fehlalarm zwischen zwei Stundentakten (23:25–23:34 „lief nicht“), Wache startete zweiten Disponenten; Lauf-Uhr last_fired_at statt Zeitmarke prüfen (Fund Alter Ego 29.11., 00:05) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2075 | Wochentermin 29.11.: Ideenlauf (Routine, Auftrag docs/entwurf/1727-muster/routine-ideenlauf.md Teil A) (719) | 7 | B Abläufe | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2079 | Fund 2078 (Alter Ego 13:02): werkzeuge.yml 5 Tests rot schon ohne Änderung: lauf_1964, lauf_2035, lauf_2049, liste_neu, titel_thema | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1625 | feste Startprompts je Rolle statt Startlektüre | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 25.11.* | *–* | *0* | *38,14 $* |
 | 1734 | Forschung und Entwicklung bei Sokrates, wöchentlich oder auf Bedarf: wie arbeiten andere … | 7 | B Steuerung | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1314,50 $* |
@@ -328,8 +330,8 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 383.2 | Kosten: dieselbe Aufgabe frisch gegen groß messen (Chef 27.10., 19:24) | 7 | B Werkzeuge | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 423.1 | Spielerhandbuch BRS als Seite im Spiel, Platzhalter aus der Datendatei (Archiv 423) | 7 | B Werkzeuge | K | – | 423 | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 620 | Stärken ausbauen, Schwächen verkleinern: nachhalten, Lagebild und Wiederholquote je Build (Chef 07.11.) | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *79,98 $* |
-| 654 | Mitdenken vor dem Bauen: Systemfrage je Fund („kommt das wieder?“), Wiederholungswächter, wöchentliche Runde über die … | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *60,67 $* |
 | 2018 | Wochentermin 23.11.: Wochenzählung (Routine, Auftrag docs/entwurf/1727-muster/routine-wochenzaehlung.md) (719) | 7 | Q QM | M | – | – | – | *ruht* | *–* | *0* | *–* |
+| 654 | Mitdenken vor dem Bauen: Systemfrage je Fund („kommt das wieder?“), Wiederholungswächter, wöchentliche Runde über die … | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *60,67 $* |
 | 1100 | Ford-Lauf verbraucht 80–130 Tsd. Token je Stunde | 7 | B Abläufe | K | 1125 | 1098 | – | *gebaut, Geprüft an: 70a4467fe* | *–* | *0* | *10,55 $* |
 | 1188 | Wächter gegen still veraltete Zeilen: ruhende oder alte Kür ohne Bewegung einmal dem Besitzer zum Urteil gilt/schließen … | 7 | B Abläufe | K | – | 1186 | – | *gebaut, Geprüft an: 24b01a1d5* | *–* | *0* | *6,25 $* |
 | 1469 | chefsache/bilder/415-strahlen-gl.webp und 415-strahlen-mobile.webp über 60 KB seit 04.11. | 7 | B Abläufe | K | – | 1463, 108, 415 | – | *startbar* | *–* | *0* | *–* |
@@ -357,4 +359,3 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2069 | Von Tagesbericht (28.11., 20:38): tagesbericht.py fertig() prüft den Stand mit re.match ohne die Sternchen der Kursivschrift („*erledigt, t301 bestanden*“), darum Zeile 2 „erledigt 24 h 0“ statt 7 (1619, 1674, 1205b, 1589.2, 1589.4, 1603, 1205 seit 066fbe167) und Zeile 10 „– Läufe je erledigtem Spielvorgang“ | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2070 | Von Tagesbericht (28.11., 20:38): ansehen/1973-zweihaender-waffe-in-der-hand.md liegt noch in der Chefsache (Zeile 4 „1 anzusehen“, Profil Chef „1973 ansehen“), obwohl der Chef 26.11., 11:29 Nein sagte (Vorgangsarchiv „1973 Chef-Nein Griff“); kein Werkzeug räumt die Datei nach einem Chef-Nein weg | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
-| 2079 | Fund 2078 (Alter Ego 13:02): werkzeuge.yml 5 Tests rot schon ohne Änderung: lauf_1964, lauf_2035, lauf_2049, liste_neu, titel_thema | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
