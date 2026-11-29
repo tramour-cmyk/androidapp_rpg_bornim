@@ -7,7 +7,7 @@
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Bedingungssatz erst auf „umsetzen“; Stand im selben Commit (1727j, 1566).
 - Vorlage: Vorgang und Chefsache nach MUSTER, vorher Prüfung Alter Ego bis nichts Neues, Prompts an festen echten Fällen, Votum mit Gegenargument, Telegram mit Verweis; nie nur Chat (24.11., 08:00).
 - Vor jedem „offen beim Chef“ `tools/reaktionen.py` laufen lassen; jede Frage auch per Telegram (1570; Chef 26.11., 16:27: kein Vorgang dafür).
-- Bild selbst ansehen, Spielkamera (1650, 1621).
+- Bild selbst ansehen, Spielkamera (1650, 1621); Aussehen mit Chef-Jetzt nie selbst schließen, Bild an den Chef (1535, 29.11.).
 - Umbau nur von der alten Datei aus, jede Übernahme prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle (D205.3, 1931).
 - Befund, der den Auftrag erledigt, vorher nennen (1638); Ablauf als Raster Einheit × Auslöser, „komplett“ per grep.
 - Keine Regel gegen Praktisches vorschieben.
@@ -32,4 +32,4 @@
 
 ## Übergabe
 
-- 29.11., 07:08, `77oy1b`: 2065 wartet auf 2071 (2071 vor 1588); 1535 Variante (4), Rest 2074 (ruht); 2046 A (Chef 09:15), Profil Kampf 1.874 B. Offen beim Chef: 2072, 2073. Wache …79yaFm, Alter Ego …7A4YAK, Disponent …77SZ9Y. Letzte Antwort: 09:16. Nachfolger: Sokrates – Leitung.
+- 29.11., 07:08, `77oy1b`: 2065 wartet auf 2071 (2071 vor 1588); 1535 Variante (4), Rest 2074 (ruht); 2046 A (Chef 09:15), Profil Kampf 1.874 B. Offen beim Chef: 1535 (Telegram 09:18), 2072, 2073; 1655/2028 an Disponent 09:18. Wache …79yaFm, Alter Ego …7A4YAK, Disponent …77SZ9Y. Letzte Antwort: 09:16. Nachfolger: Sokrates – Leitung.
