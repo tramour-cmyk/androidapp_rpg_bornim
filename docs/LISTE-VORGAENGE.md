@@ -234,7 +234,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 531a | Rückfrage: Bewegungspaket „Campfire“ für Garrick und Rast kaufen? (Chef 04.11., 19:27) | 12 | E Oberfläche | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 568 | Ernten als Handlung statt Einsaugen | 12 | E Oberfläche | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 954a.12 | Erschaffung: nicht wählbare Fertigkeiten … | 12 | E Oberfläche | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| 2089 | Dorf: englischer Schrankentext, Spieltext nicht aus der Quelle (Fund 458.3-Ü10, kein Filmlauf nötig) | 12 | E Oberfläche | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2089 | Dorf: englischer Schrankentext, Spieltext nicht aus der Quelle (Fund 458.3-Ü10, kein Filmlauf nötig) | 12 | E Oberfläche | M | – | – | – | *startbar* | *–* | *0* | *1,31 $* |
 | 1638 | Leuchtfunke vorschicken: außerhalb des Kampfs werfen als Köder und Sicht voraus, im Kampf Blenden als Zauber des … | 13 | G Story | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 41.2 | Ansel fährt nach N3 auch nachts (Prüfpunkt 6.4) | 13 | G Story | K | 1235 | – | – | *wartet* | *–* | *0* | *–* |
 | 447.4.1 | Bau Lehrmeister, Meisterschaften, Ruf Kapitel 1 (447.4) | 13 | G Story | K | 508 | 447.4 | – | *wartet* | *–* | *0* | *–* |
