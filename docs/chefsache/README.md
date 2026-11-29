@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 29.11., 16:09, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 29.11., 16:13, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -57,7 +57,7 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | nichts offen in der Chefsache |
+| **Chef** | [1694](entscheiden/1694-griff.md) entscheiden, hält 4 Zeilen; dann 1 weitere |
 | Arbeitsplaner | läuft: 1676 (Besetzung); 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2071 (Besetzung); 2064 Wiederholrot ausholen_1000: 2× rot in 48 h; Ursache nachste… (Muss); dann 4 weitere |
@@ -69,7 +69,7 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 | Story | 2040 Wörter für Frisur und Bart aus 2029, Vorschlag de/en an den… (Muss) |
 | Technik | läuft: 1484 (Besetzung); 1270.6 Messbuild Technik: Schalter 3D-Auflösung 50 % im Testmenü,… (Muss); dann 3 weitere |
 | Werkzeug | 1933 Abgleich aller Rollendateien gegen Kerne, Profile, Sockel:… (Muss); dann 25 weitere |
-| Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
+| Prüfer | läuft: 2071 (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
 **Die nächsten 20**
@@ -100,7 +100,12 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 Danach 202 weitere offen. Bei dir zum Testen (vorgelegt): 3. Gebaut, fährt mit dem nächsten Build: 8. Werkzeug gebaut, Prüfung Diogenes: 25. Ruhend oder nach dem Meilenstein: 82.
 ## Zu entscheiden
 
-Nichts offen.
+Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
+
+| Nr. | Vorrang | Bereich | Seit | Was | Wer |
+|---|---|---|---|---|---|
+| [1694](entscheiden/1694-griff.md) | **Muss** | E Figuren | 29.11., 16:15 | Die Schätzung für die 12 übrigen Waffen liegt vor, der Prüfer hat sie verworfen; Vorschlag: 1694 ruht, Stand bleibt auf dem Zweig, kein Geld jetzt. | Sokrates |
+| [2029](entscheiden/2029-helm.md) | **Muss** | E Figuren | 29.11., 16:15 | Helm fertig mit eigenem grauen Bild; Nackenschirm B hat zweimal einen Gitterfleck; Empfehlung: Variante A nehmen, B fallen lassen, Netz wie beim Zopf als CC0. | Sokrates |
 
 ## Zu billigen
 
