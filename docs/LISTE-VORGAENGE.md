@@ -62,7 +62,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 649 | Figurenkatalog: alle Figuren an einer Stelle (Monster, Bewohner, Gefährten), Bestiarium geht darin auf | 4 | E Kataloge | M | 649.2, 644.1, 644.5 | – | – | *ruht, Block 2 (1605)* | *–* | *0* | *9,91 $* |
 | 649.2 | Figurenkatalog Schritt 2: Werkzeug figuren.py und tools/figuren/figuren.json … | 4 | E Kataloge | M | 1331 | 649 | – | *ruht, Teil A fertig (figuren.py), Teil B nach 1605* | *–* | *0* | *5,34 $* |
 | 1205 | Wiesen und Blumenfelder mit mehr Pflanzen aus dem Grass & Wind Kit … | 5 | E Welt | M | – | – | claude/tom-1205-wiese | *erledigt, t301 bestanden* | *–* | *0* | *8,30 $* |
-| 1753 | Streicherspur nach 120 bauen, nur bei Jägern (1752) | 11 | E Klang | M | – | 936, 1281, 120, 1752 | – | *startbar* | *–* | *0* | *8,00 $* |
+| 1753 | Streicherspur nach 120 bauen, nur bei Jägern (1752) | 11 | E Klang | M | – | 936, 1281, 120, 1752 | – | *erledigt* | *–* | *0* | *8,00 $* |
 | 1270.6 | Messbuild Technik: Schalter 3D-Auflösung 50 % im Testmenü, Überzeichnungs-Ansicht vorher am Rechner, Bildrate fest 30 … · zurück t301 | 6 | E Technik | M | – | 1270.5, 1645 | claude/spike-1270.6-messbuild | *startbar, Fund t301.1* | *–* | *0* | *4,13 $* |
 | 1270.7 | nach Messung 1270.6: Texturen komprimiert (Nr. 2) und Laub ohne Durchsicht fern (Nr. 3, auf 1484a), je Vergleichsbild … | 6 | E Technik | M | Chef | 1270.5, 1270.6, 1484a | – | *wartet, entscheiden/12707-blattkarten-fern.md (A/B)* | *–* | *0* | *13,90 $* |
 | 1331 | Sammelbuild: alle fertigen Zweige beider Teams, Nummern siehe „Zu 1331“ | 6 | E Technik | M | – | 774 | – | *zu testen, Build 290 Lauf 506* | *–* | *0* | *15,96 $* |
