@@ -1059,6 +1059,7 @@ UMHANG_AUF = 0.006    # m: ueber der Haut
 # Stelle, so weit ihre eigenen am Rumpf haengen (UMHANG_RUMPF; Arm und Bein bleiben, sonst steht die Hose still), zwei Ringe Uebergang.
 # Godot zeigt die Kopie statt des Netzes, wenn ein fremder Umhang haengt (heldfigur.gd kleide); ohne Umhang bleibt das Netz wie vorher
 UMHANG_RUMPF = ('pelvis', 'spine', 'neck', 'clavicle', 'head')
+UMHANG_SCHULTER = ('upperarm',)   # 1570: Aermelgewicht an der Schulter, nur neben einem Rumpfgewicht (am_umhang)
 
 
 def _gewichte(o):
@@ -1070,9 +1071,21 @@ def am_umhang(o, unter, um):
     if not unter.any(): return None
     G = _gewichte(o)
     f = np.zeros(len(G))
+    z = {'rumpf': 0, 'schulter': 0, 'arm': 0, 'kopf': 0}   # Zaehlung 1570: Ecken unter dem Umhang mit Arm- oder Kopfgewicht
     for i in np.where(unter)[0]:
         s_ = sum(G[i].values())
-        if s_ > 0: f[i] = sum(w for b, w in G[i].items() if b.lower().startswith(UMHANG_RUMPF)) / s_
+        if s_ <= 0: continue
+        r_ = sum(w for b, w in G[i].items() if b.lower().startswith(UMHANG_RUMPF))
+        a_ = sum(w for b, w in G[i].items() if b.lower().startswith(UMHANG_SCHULTER))
+        if any(b.lower().startswith(('head', 'neck')) for b in G[i]): z['kopf'] += 1
+        if a_ and r_: z['schulter'] += 1
+        elif a_: z['arm'] += 1
+        else: z['rumpf'] += 1
+        # 1570 (Auftrag 29.11.): Aermel an der Schulter (Oberarm- neben Rumpfgewicht) haengt ganz am Umhang; reiner Oberarm und
+        # Unterarm bleiben eigene (Arm frei, 1676)
+        f[i] = (r_ + (a_ if r_ else 0.0)) / s_
+    print('UMHANG ZAEHLT', o.name, 'unter dem Umhang: nur Rumpf', z['rumpf'], 'Schulter (Arm und Rumpf)', z['schulter'],
+          'nur Arm', z['arm'], 'mit Kopf/Hals', z['kopf'])
     if f.max() < 0.01: return None
     nb = [[] for _ in G]
     for e in o.data.edges:

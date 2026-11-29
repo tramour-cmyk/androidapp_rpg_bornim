@@ -71,7 +71,8 @@ func _welt() -> void:
 	await _bilder(1)
 	var ap := Gebiet.finde(h, "AnimationPlayer") as AnimationPlayer
 	if ap: ap.pause()
-	h.halt()
+	# 1570 (Rückmeldung 23.11., 09:31): halt() ließ den Helden in den Stand fallen; mitten im Schritt einfrieren, ohne Weg-Ende
+	h.process_mode = Node.PROCESS_MODE_DISABLED
 	await _bilder(2)
 	var sk := Gebiet.finde(h, "Skeleton3D") as Skeleton3D
 	var cam := root.get_camera_3d()
