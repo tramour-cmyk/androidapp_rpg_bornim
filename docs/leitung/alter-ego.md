@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj76Ed2Cd4DvHCCp9bGT (seit 29.11., 20:13, Tiefe 0, Chef per Hand, Uhr Supervisor-Runde trig_01FU3yYFCUaQAhHNS4Z4PLkK; Nachfolger von …79WQsK). Sokrates session_01Hmoj79Htp1zkfUFtHbbv6F (seit 29.11., 18:35, Tiefe 1 aus Wurzel). Disponent session_01Hmoj76VF6kiYUTLNznJ81p (Sonnet, seit 29.11., 22:24, Tiefe 1 aus Alter Ego; Lauf-Uhr trig_014oeWtRmie7Fjr3UQNK3ci9). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj76Ed2Cd4DvHCCp9bGT (seit 29.11., 20:13, Tiefe 0, Chef per Hand, Uhr Supervisor-Runde trig_01FU3yYFCUaQAhHNS4Z4PLkK; Nachfolger von …79WQsK). Sokrates session_01Hmoj79gS8YqQ6yZFFMqKpE (seit 29.11., 22:26, Tiefe 1 aus Alter Ego). Disponent session_01Hmoj76VF6kiYUTLNznJ81p (Sonnet, seit 29.11., 22:24, Tiefe 1 aus Alter Ego; Lauf-Uhr trig_014oeWtRmie7Fjr3UQNK3ci9). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj76Ed2Cd4DvHCCp9bGT (seit 29.11., 20:13, Tiefe 0, Chef per 
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 22:26 Sokrates …79Htp1 (325 Tsd., Übergabe 76f5b10181) → Nachfolger …79gS8Y aus mir; Startsperre 22:26 nötig (Haken 750 A); Gedächtnis im Startblock als Verweis.
 - 29.11., 22:24 Runde: Disponent …76qeS2 350 Tsd. → Übergabe 109682de39, Nachfolger …76VF6k aus mir; Lauf-Uhr trig_014oeWtR… an ihn, trig_019qFfWq… aus. Sokrates 325. An Sokrates: Startblock Disponent widerspricht 2092 (Nachfolger selbst), Zeilen-Probe weiter offen.
 - 29.11., 21:25 Runde: Disponent …76qeS2 267 Tsd. nach 47 Min., Sokrates 315; Uhren ✓; Zeilen-Probe unverändert (Entscheid Sokrates offen). 2078 A Messung neu: Start 85 Tsd., +182 danach; Bash-Ergebnisse 37 %, list_sessions 19 % (2 Aufrufe), create_session-Eingaben 15 %, 93 % belegt → an Sokrates.
 - 29.11., 20:25 Runde: Disponent …76WR3F 320 Tsd. → Übergabe a94bfcaa26, Nachfolger …76qeS2 aus mir (Tiefe 0; Entarchivieren der Wurzel sperrt der Rechteprüfer); Lauf-Uhr trig_019qFfWq… an ihn, trig_014TyYTh… aus. 2078 A Messung 19:15–20:15: +47 Tsd., Bash 37 %, archive_session/list_sessions/ReadNotifications 43 %, create_session 11 %, 87 % belegt → an Sokrates. Zeilen an unklare Halter (1589.4-Ü58, 1627-Ü1, 709-Ü1, 2071-Ü5/7/16) an Sokrates.
