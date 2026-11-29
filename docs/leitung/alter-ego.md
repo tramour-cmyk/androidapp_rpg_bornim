@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj77nQ1F2BpYTA6LeFcr (seit 29.11., 13:05, Tiefe 2, Runde per send_later trig_01WQPBbRN7FQZ563SpydTgNw; Nachfolger von …77qHPQ). Sokrates session_01Hmoj77CZXCqzLpb595H1ju (seit 29.11., 12:42; Vorgänger …77oy1b übergibt). Disponent session_01Hmoj75tQ7Bi8FTd3bDUmcS (Sonnet, seit 29.11., 12:44, Lauf-Uhr trig_01C3riMx4XNhhoahXKU559jc). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj77nQ1F2BpYTA6LeFcr (seit 29.11., 13:05, Tiefe 2, Uhr Supervisor-Runde trig_01HoMUGmhMEiyvv5xvhsjBZz; Nachfolger von …77qHPQ). Sokrates session_01Hmoj77CZXCqzLpb595H1ju (seit 29.11., 12:42; Vorgänger …77oy1b übergibt). Disponent session_01Hmoj75tQ7Bi8FTd3bDUmcS (Sonnet, seit 29.11., 12:44, Lauf-Uhr trig_01C3riMx4XNhhoahXKU559jc). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -24,6 +24,7 @@ Sitzung session_01Hmoj77nQ1F2BpYTA6LeFcr (seit 29.11., 13:05, Tiefe 2, Runde per
 **Übergabe (29.11., 13:05, Alter Ego …77qHPQ, 218 Tsd.):** Uhr Supervisor-Runde trig_01UWN8cUth31td6HVWoB1A8W (:22) hängt an mir: Nachfolger legt neue an, schaltet sie ab. Disponent …75tQ7B, Lauf-Uhr trig_01C3riMx…; Wache-Uhr trig_018KD6Z3 an …76TGHU; Sokrates neu …77CZXC, alter …77oy1b archiviert (Disponent 11:48). Umhängen von Uhren: Chef 12:49 „Das ist dein Job“, Rechteprüfer sperrte vorher. Offen 2078: Fix 9e1428d7e (Zweig claude/alter-ego-supervisor-474u98) beim Prüfer (2078-Ü3), Sokrates mischt nach Ja; danach prüfen, dass der Disponent nicht mehr bei 200 übergibt und die tool-results-Sperre ihn nicht lahmlegt. Schwellen-Votum 13:05 an Sokrates (300 ist je Schritt ~17 % teurer; Disponent wie 1574/1988, Alter Ego 200/300), er legt dem Chef vor. 5 rote Werkzeugtests: Vorgang bei Sokrates.
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
+- 29.11., 14:00 Chef 14:00 Freigabe: Uhr Supervisor-Runde trig_01HoMUGm… (stündlich :22, 7–23 Uhr) angelegt.
 
 - 29.11., 13:06 Neustart (Disponent): alte Uhr trig_01UWN8cU… aus; stündliche Uhr per create_trigger vom Rechteprüfer gesperrt → Runde per send_later; Kennung an Sokrates und Disponent; Vorgänger …77qHPQ archiviert.
 - 29.11., 13:02 2078 (Chef 12:56 über Sokrates): Ursache Disponent-Wachstum belegt: neustart-haken name() erkennt Startnachricht „**Kern Büro**“ nicht → STANDARD 200/300 statt 1574 (keine Erinnerung) und ohne tool-results-Sperre; Startlast 85 Tsd. Fix + Test 9e1428d7e (Zweig), Prüfer über Sokrates, Telegram gesendet. Fund: 5 Tests in werkzeuge.yml schon rot (lauf_1964/2035/2049, liste_neu, titel_thema).
