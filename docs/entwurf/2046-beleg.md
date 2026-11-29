@@ -457,3 +457,103 @@ test tests/schild_406.gd: nebenher, Ende 124
 test tests/wolf_mess_438.gd: nebenher, Ende 1
 ```
 dreh_2065, schild_406 (Ende 124, Zeitgrenze), wolf_mess_438: nicht von 2046 geändert, Fund außerhalb des Auftrags.
+
+## 2046 Ankunft (Lena, Kampf, 29.11., 23:08–23:24; Auftrag 13:48 nach Chef 13:40)
+
+Zweig claude/kampf-2046-fenster nach Merge origin/claude/kampf-2071-arena 792476e9d (vorlaufend). Geändert nur godot/tests/dreh_1072.gd: geprüft wird jede Ankunft nach einem Weg (unter RUHE, kein Tween, nicht unterwegs(); auch nach Angriff), ab 1 s bis zum nächsten Weg/Angriff jedes Bild Rumpf höchstens DREH_MAX (30°) zum Gegner (Ziel der Ansage, sonst nächster Feind); ausgenommen Flucht (flieht), bedroht (900), Fledermaus (wie dreh_2065). Rücken/quer/Dreh je Ansage nur Auskunft (Zeile „  Ansage …“). DREH_MAX, RUHE, Seeds unverändert.
+
+Systemfrage: dreh_1072 maß vorher nur das Wolfsrudel (GEGNER=WOLVES, 1 Probekampf, 1 Art). dreh_2065 misst 23 Probekämpfe (Probe.FOES), aber nur nachgestellt am Gegner, nicht die Ankunft nach einem Weg; deckt also nicht dasselbe. dreh_1072 nimmt jetzt dieselbe Liste: 23 Probekämpfe; mit Ankunft gemessen 17 Arten (monster id: wolf, dire_wolf, giant_rat, goblin, goblin_archer, goblin_shaman, hobgoblin_captain, kobold, bugbear, boar, giant_centipede, stirge, ochre_jelly, giant_spider, skeleton, zombie, ghoul); BATS/FLEDERMAUS ausgenommen (Rumpf zur Kamera).
+
+### vorher (alter dreh_1072 an 792476e9d), ohne Kaufmodelle, Befehl godot.yml:699
+```
+DREH1072 Flanke: 0 Fehler bei 8 Stellungen
+exit F 0
+DREH1072 Seed 7: 12 Fehler bei 30 Ansagen am eigenen Platz; 9 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 7 12
+DREH1072 Seed 9: 1 Fehler bei 25 Ansagen am eigenen Platz; 4 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 9 1
+```
+
+### nachher, ohne Kaufmodelle (alle 23 Probekämpfe, SEKUNDEN=90, DURCHGAENGE=2; 149 s und 160 s am Rechner)
+```
+DREH1072 Seed 7: 52 Fehler bei 326 Ankünften (17 Arten in 23 Probekämpfen); 437 Ansagen, 18 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 52
+Fehler je Probekampf/Art:
+ 2 GOBLINS goblin; 6 GRABHUNDE ghoul; 2 GRAK hobgoblin_captain; 2 GRIMM dire_wolf; 7 GRIMM wolf; 3 KOBOLDS kobold; 3 RATS giant_rat; 1 SHAMANS goblin_shaman; 2 SKELETONS skeleton; 2 SLUGS ochre_jelly; 1 SPIDER giant_spider; 4 SPIDER wolf; 8 WIEDERGAENGER3 zombie; 9 WOLVES wolf;
+DREH1072 Seed 9: 29 Fehler bei 320 Ankünften (16 Arten in 23 Probekämpfen); 432 Ansagen, 15 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 29
+Fehler je Probekampf/Art:
+ 2 GOBLINS goblin; 1 GRABHUNDE ghoul; 1 GRAK goblin; 3 GRAK hobgoblin_captain; 1 GRIMM dire_wolf; 6 GRIMM wolf; 1 KOBOLDS kobold; 2 RATS giant_rat; 3 RUDEL wolf; 3 SHAMANS goblin_shaman; 2 SKELETONS skeleton; 1 SLUGS ochre_jelly; 2 WIEDERGAENGER3 zombie; 1 WOLVES wolf;
+FEHLER 1072 nicht zurückgedreht: WOLVES wolf1 (wolf) angekommen Bild 265 (8.8 s), bis Bild 786 (Weg): 491 Bilder gemessen, Rumpf höchstens 44° neben hero (Bild 728)
+FEHLER 1072 nicht zurückgedreht: WOLVES wolf3 (wolf) angekommen Bild 434 (14.5 s), bis Bild 922 (Weg): 458 Bilder gemessen, Rumpf höchstens 40° neben hero (Bild 728)
+FEHLER 1072 nicht zurückgedreht: WOLVES wolf1 (wolf) angekommen Bild 816 (27.2 s), bis Bild 1416 (Weg): 570 Bilder gemessen, Rumpf höchstens 40° neben hero (Bild 1279)
+```
+
+### Gegenprobe grün: FLANKE=1 ohne Kaufwolf (Ankünfte mit Rumpf zum Gegner)
+```
+  wolf1 +30° neben der Achse: Rumpf 0° neben dem Helden (steht nach 2.0 s, Rand 0.22 m)
+  wolf1 -30° neben der Achse: Rumpf 23° neben dem Helden (steht nach 2.0 s, Rand 2.99 m)
+  Ankunft WOLVES wolf1 (wolf) angekommen Bild 62 (2.1 s), bis Bild 121 (Weg): 29 Bilder gemessen, Rumpf höchstens 23° neben hero (Bild 92)
+  wolf1 +60° neben der Achse: Rumpf 0° neben dem Helden (steht nach 2.0 s, Rand 1.76 m)
+  Ankunft WOLVES wolf1 (wolf) angekommen Bild 122 (4.1 s), bis Bild 181 (Weg): 29 Bilder gemessen, Rumpf höchstens 0° neben hero (Bild 152)
+  Ankunft WOLVES wolf1 (wolf) angekommen Bild 182 (6.1 s), bis Bild 235 (Weg): 23 Bilder gemessen, Rumpf höchstens 0° neben hero (Bild 212)
+  wolf1 -60° neben der Achse: Rumpf 0° neben dem Helden (steht nach 2.8 s, Rand 1.63 m)
+  wolf1 +90° neben der Achse: Rumpf 0° neben dem Helden (steht nach 2.0 s, Rand 1.93 m)
+  Ankunft WOLVES wolf1 (wolf) angekommen Bild 267 (8.9 s), bis Bild 326 (Weg): 29 Bilder gemessen, Rumpf höchstens 0° neben hero (Bild 297)
+  wolf1 -90° neben der Achse: Rumpf 0° neben dem Helden (steht nach 2.0 s, Rand 1.93 m)
+  Ankunft WOLVES wolf1 (wolf) angekommen Bild 327 (10.9 s), bis Bild 386 (Weg): 29 Bilder gemessen, Rumpf höchstens 0° neben hero (Bild 357)
+  wolf1 +120° neben der Achse: Rumpf 0° neben dem Helden (steht nach 2.0 s, Rand 1.76 m)
+  Ankunft WOLVES wolf1 (wolf) angekommen Bild 387 (12.9 s), bis Bild 446 (Weg): 29 Bilder gemessen, Rumpf höchstens 0° neben hero (Bild 417)
+  wolf1 -120° neben der Achse: Rumpf 0° neben dem Helden (steht nach 2.0 s, Rand 1.76 m)
+  Ankunft WOLVES wolf1 (wolf) angekommen Bild 447 (14.9 s), bis Bild 505 (Ende): 29 Bilder gemessen, Rumpf höchstens 0° neben hero (Bild 477)
+DREH1072 Flanke: 0 Fehler bei 8 Stellungen, 8 Ankünfte
+```
+
+### Mit Kaufmodellen, nur WOLVES, an 792476e9d: alt / neu
+```
+[alt F]
+DREH1072 Flanke: 0 Fehler bei 8 Stellungen
+[alt 7]
+DREH1072 Seed 7: 0 Fehler bei 23 Ansagen am eigenen Platz; 1 Bisse ohne Platz am Gegner (nur Auskunft)
+[alt 9]
+FEHLER 1072 Dreh: wolf1 18.2–41.8 s an hero, 708 Bilder: Rücken höchstens 50° (Bild 1060), quer höchstens 0.00 m (Bild -1), am Gegner stehend 655 Bilder, Rumpf höchstens 50° neben dem Ziel (Bild 1061)
+FEHLER 1072 Rücken: wolf3 54.8–75.8 s an hero, 631 Bilder: Rücken höchstens 97° (Bild 1974), quer höchstens 0.00 m (Bild -1), am Gegner stehend 481 Bilder, Rumpf höchstens 1° neben dem Ziel (Bild 2089)
+DREH1072 Seed 9: 2 Fehler bei 23 Ansagen am eigenen Platz; 1 Bisse ohne Platz am Gegner (nur Auskunft)
+[dreh_1072 F]
+DREH1072 Flanke: 0 Fehler bei 8 Stellungen, 11 Ankünfte
+[dreh_1072 7]
+DREH1072 Seed 7: 0 Fehler bei 37 Ankünften (1 Arten in 1 Probekämpfen); 23 Ansagen, 1 Bisse ohne Platz am Gegner (nur Auskunft)
+[dreh_1072 9]
+FEHLER 1072 nicht zurückgedreht: WOLVES wolf1 (wolf) angekommen Bild 1061 (35.4 s), bis Bild 1253 (Weg): 162 Bilder gemessen, Rumpf höchstens 50° neben hero (Bild 1091)
+DREH1072 Seed 9: 1 Fehler bei 33 Ankünften (1 Arten in 1 Probekämpfen); 23 Ansagen, 1 Bisse ohne Platz am Gegner (nur Auskunft)
+```
+Der Fall des Chefs (wolf3 Seed 9 Bild 1922, Seed 7 Bild 2345, Lauf 603 an d59fecc1b) tritt an 792476e9d nicht mehr auf: wolf3 steht nach jeder Ankunft mit 0–1° zum Helden (Spielcode 2071). Darum Gegenprobe rot am Spielcode von d59fecc1b.
+
+### Gegenprobe rot: Spielcode figur.gd, kampfort.gd, arena.gd von d59fecc1b (nur am Rechner, zurückgesetzt), Kaufmodelle, WOLVES
+```
+[alt 7]
+FEHLER 1072 Rücken: wolf3 76.9–90.0 s an hero, 395 Bilder: Rücken höchstens 121° (Bild 2480), quer höchstens 0.00 m (Bild -1), am Gegner stehend 365 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 2480)
+FEHLER 1072 Dreh: wolf3 76.9–90.0 s an hero, 395 Bilder: Rücken höchstens 121° (Bild 2480), quer höchstens 0.00 m (Bild -1), am Gegner stehend 365 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 2480)
+DREH1072 Seed 7: 2 Fehler bei 22 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+[alt 9]
+FEHLER 1072 Rücken: wolf3 69.5–90.0 s an hero, 617 Bilder: Rücken höchstens 105° (Bild 2367), quer höchstens 0.00 m (Bild -1), am Gegner stehend 451 Bilder, Rumpf höchstens 1° neben dem Ziel (Bild 2555)
+FEHLER 1072 Rücken: wolf3 58.9–78.8 s an hero, 596 Bilder: Rücken höchstens 123° (Bild 1974), quer höchstens 0.00 m (Bild -1), am Gegner stehend 464 Bilder, Rumpf höchstens 108° neben dem Ziel (Bild 1976)
+FEHLER 1072 Dreh: wolf3 58.9–78.8 s an hero, 596 Bilder: Rücken höchstens 123° (Bild 1974), quer höchstens 0.00 m (Bild -1), am Gegner stehend 464 Bilder, Rumpf höchstens 108° neben dem Ziel (Bild 1976)
+DREH1072 Seed 9: 3 Fehler bei 21 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+[dreh_1072 7]
+FEHLER 1072 nicht zurückgedreht: WOLVES wolf3 (wolf) angekommen Bild 2324 (77.5 s), bis Bild 2700 (Ende): 265 Bilder gemessen, Rumpf höchstens 121° neben hero (Bild 2561), 82 Bilder bedroht
+DREH1072 Seed 7: 1 Fehler bei 34 Ankünften (1 Arten in 1 Probekämpfen); 22 Ansagen, 0 Bisse ohne Platz am Gegner (nur Auskunft)
+[dreh_1072 9]
+FEHLER 1072 nicht zurückgedreht: WOLVES wolf3 (wolf) angekommen Bild 1976 (65.9 s), bis Bild 2033 (Weg): 27 Bilder gemessen, Rumpf höchstens 108° neben hero (Bild 2006)
+DREH1072 Seed 9: 1 Fehler bei 37 Ankünften (1 Arten in 1 Probekämpfen); 21 Ansagen, 0 Bisse ohne Platz am Gegner (nur Auskunft)
+```
+Bildnummern am Rechner weichen von Lauf 603 ab (Seed 7: 2480 statt 2345; Seed 9: 1974/1976 statt 1985/1922), Fall gleich: wolf3 am Helden 121° bzw. 108°. Seed 9 wolf3 69,5–90 s (alt „Rücken“ 105° im Weg, stehend 1°) ist neu kein Fehler: Weg frei.
+
+### tools/t logik ohne Kaufmodelle (Worktree ohne Kaufdaten), vorher 792476e9d / nachher
+```
+    WEGE15894 19 Kämpfe, 13 Rudeltiere geprüft (hinten 43-mal, weicht 0 Bilder), { "durch": 0, "quer": 2, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 34, "weicht": 0 }, 5 FEHLER
+LOGIK 194 gut, 1 rot (218 s)
+    WEGE15894 19 Kämpfe, 13 Rudeltiere geprüft (hinten 43-mal, weicht 0 Bilder), { "durch": 0, "quer": 2, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 34, "weicht": 0 }, 5 FEHLER
+LOGIK 194 gut, 1 rot (210 s)
+```
+Gleich; wege_15894 schon vorher rot (Fund außerhalb des Auftrags). dreh_1072 steht nicht in logik.txt.
