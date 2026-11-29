@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 19:23 Runde: Disponent …76WR3F 262 Tsd. nach 58 Min. → 2078 A Vordergrund verfehlt (Ziel <199), an Sokrates …79Htp1; Neustart bei 300 aus der Wurzel. Ich 249 Tsd., Nachfolger beim Chef.
 - 29.11., 18:36 Sokrates …78ZeZa (357 Tsd.) → aus Wurzel neu …79Htp1 (Übergabe 6237f14b04); Wurzel wieder archiviert. Alter-Ego-Nachfolger: Chef per Hand (Codeblock).
 - 29.11., 18:26 Wurzel …7AArfm startete Disponent …76WR3F (Tiefe 1); Lauf-Uhr trig_014TyYTh… an ihn, trig_01LifTvH… aus; Wurzel wieder archiviert. Alter-Ego-Start aus der Wurzel vom Rechteprüfer gesperrt → Chef startet per Hand.
 - 29.11., 18:25 Runde: Disponent …79PfKm 233 Tsd. nach 30 Min. → Übergabe 4b6345e7b, Neustart aus Wurzel …7AArfm (entarchiviert) zusammen mit eigenem Nachfolger (224 Tsd.). Übergabe hier.
