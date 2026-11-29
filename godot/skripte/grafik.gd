@@ -56,6 +56,7 @@ static var _ruckel := 0
 static var _gemessen := false                  # Grafikzeit wird am Viewport gemessen
 static var zwang := -1                         # Bildlauf --grafik698: diese Stufe, gleich welche Wahl
 static var probe := false                      # Test grafik_698: Automatisch auch ohne Bildschirm, ohne Speichern
+static var messquelle := Callable()            # Test grafik_698 (1270.6): func(stufe, bild) -> Vector2(Grafikzeit ms, Bildzeit ms) statt Gerät
 
 static func lade() -> void:
 	if wahl != "": return
@@ -178,7 +179,12 @@ static func messen(tree: SceneTree) -> void:
 			await tree.process_frame
 			var jetzt := Time.get_ticks_usec()
 			i += 1
-			if i > MESS_VOR: summe += zeit_ms(vp, (jetzt - t) / 1000.0); n += 1
+			var dt_ms := (jetzt - t) / 1000.0
+			if messquelle.is_valid():
+				var w: Vector2 = messquelle.call(s, i)
+				dt_ms = w.y
+				if i > MESS_VOR: summe += w.x if w.x > 0.0 else w.y; n += 1
+			elif i > MESS_VOR: summe += zeit_ms(vp, dt_ms); n += 1
 			t = jetzt
 		var ms := summe / maxi(n, 1)
 		print("GRAFIK698 Anfang %s: %.1f ms (%d Bilder)" % [STUFE_NAME[s], ms, n])
@@ -201,6 +207,9 @@ static func bild(tree: SceneTree, dt: float) -> void:
 		RenderingServer.viewport_set_measure_render_time(vp, true)
 		_gemessen = true
 	var g := RenderingServer.viewport_get_measured_render_time_gpu(vp)
+	if messquelle.is_valid():
+		var w: Vector2 = messquelle.call(aktiv, -1)
+		g = w.x; dt = w.y / 1000.0
 	# ohne Zeitstempel die Zeit von Bild zu Bild; mit Takt liegt die immer knapp ueber einem Takt, daher 10 % Spiel (1270.6)
 	_sek_ms += g if g > 0.0 else dt * 1000.0 / 1.1
 	_sek_bilder += 1

@@ -161,6 +161,75 @@ func _lauf() -> void:
 	Grafik.wahl = ""; Grafik.lade()
 	pruefe("Messung mit Takt 30 und jetziger Luft gilt", Grafik.auto_stufe == Grafik.NIEDRIG)
 	pruefe("Luft 10 %: Hoch bei 29,5 ms zugelassen (t300.4)", 29.5 <= Grafik.ziel_ms() * Grafik.LUFT if Engine.max_fps == 30 else 29.5 <= 1000.0 / 30.0 * Grafik.LUFT)
+	await _wege_zu_niedrig()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Grafik.DATEI))
 	Grafik.probe = false
 	quit(1 if fehler else 0)
+
+# 1270.6 Fund t301.1 (Chef 28.11., 14:09: „Bilder 30, aber Stufe niedrig“): jeder Weg zu Niedrig mit den Zeiten des Chefs am A56.
+# Belegt: Wald Niedrig mit Takt 30: Grafikzeit 28,8 ms bei 30 Bildern/s (18.11., 22:54); Wald Mittel ohne Takt: 36 Bilder/s (27,8 ms
+# je Bild), Grafikzeit 28,9 ms (23:03) – die Grafikzeit liegt dort über dem Abstand der Bilder; Höhle Hoch mit Takt: 29,5 ms bei
+# 30 Bildern/s (23:07). Annahme (nicht gemessen): Wald Hoch ohne Takt 31,5 ms je Bild; die ersten 12 Bilder nach dem Umschalten 60 ms
+# (Shader-Aufbau); mit Takt zeigt die Grafikzeit wie in t300.3 4 % über dem Abstand der Bilder (34,7 ms), solange 30 Bilder/s halten.
+var lage := {"ort": "wald", "last": false}
+func _a56(s: int, i: int) -> Vector2:
+	var wald: bool = lage["ort"] == "wald"
+	if i >= 0:                                   # Einmessen, ohne Takt
+		if i <= 12: return Vector2(60.0, 60.0)
+		if not wald: return Vector2(26.0, 25.0)
+		return Vector2(33.0, 31.5) if s == Grafik.HOCH else Vector2(28.9, 27.8)
+	if not wald: return Vector2(29.5, 33.3)     # mit Takt 30
+	if s == Grafik.NIEDRIG: return Vector2(28.8, 33.3)
+	if lage["last"]: return Vector2(40.0, 40.0)  # die Stufe hält 30 Bilder/s nicht: 25 Bilder/s
+	return Vector2(34.7, 33.3)
+
+func _weg(name: String, gut: bool, wie := "") -> void:
+	print("WEG %s: %s %s" % [name, "GRÜN" if gut else "ROT", wie])
+	pruefe("1270.6 Weg " + name, gut, wie)
+
+func _wege_zu_niedrig() -> void:
+	Testmodus.takt_setzen(Testmodus.TAKT_SPIEL)
+	Grafik.messquelle = _a56
+	# Weg 1: Einmessen (Weiter mit Spielstand, erster Ort Flüsterwald 9/12)
+	lage["ort"] = "wald"
+	Grafik.wahl = "auto"; Grafik.auto_stufe = -1; Grafik.gesenkt = false
+	await Grafik.messen(self)
+	_weg("Einmessen Wald (Mittel 27,8 ms, Shader-Aufbau)", Grafik.auto_stufe >= Grafik.MITTEL, Grafik.STUFE_NAME[Grafik.auto_stufe])
+	lage["ort"] = "hoehle"
+	Grafik.auto_stufe = -1
+	await Grafik.messen(self)
+	_weg("Einmessen Höhle", Grafik.auto_stufe == Grafik.HOCH, Grafik.STUFE_NAME[Grafik.auto_stufe])
+	# Weg 2: Senken im Lauf, Wald mit Takt 30
+	lage["ort"] = "wald"
+	for st in [Grafik.MITTEL, Grafik.HOCH]:
+		Grafik.auto_stufe = st; Grafik.gesenkt = false
+		Grafik.ladepunkt(self)
+		for i in 15 * 30: Grafik.bild(self, 1.0 / 30.0)
+		_weg("Senken Wald %s bei 30 Bildern/s, Grafikzeit 34,7 ms" % Grafik.STUFE_NAME[st], not Grafik.gesenkt, "gesenkt" if Grafik.gesenkt else "bleibt")
+	Grafik.auto_stufe = Grafik.HOCH; Grafik.gesenkt = false
+	Grafik.ladepunkt(self)
+	lage["last"] = true
+	for i in 11 * 30: Grafik.bild(self, 1.0 / 30.0)
+	_weg("Senken Wald Hoch bei 25 Bildern/s (Last, soll senken)", Grafik.gesenkt and Grafik.auto_stufe == Grafik.MITTEL)
+	lage["last"] = false
+	lage["ort"] = "hoehle"
+	Grafik.auto_stufe = Grafik.HOCH; Grafik.gesenkt = false
+	Grafik.ladepunkt(self)
+	for i in 15 * 30: Grafik.bild(self, 1.0 / 30.0)
+	_weg("Senken Höhle Hoch 29,5 ms", not Grafik.gesenkt)
+	# Weg 3: gespeichertes Niedrig aus Build 300/301 (Takt 30, Luft 0,9)
+	Grafik.probe = false
+	var c := ConfigFile.new()
+	c.set_value("grafik", "wahl", "auto"); c.set_value("grafik", "auto", Grafik.NIEDRIG)
+	c.set_value("grafik", "takt", 30); c.set_value("grafik", "luft", 0.9)
+	c.save(Grafik.DATEI)
+	Grafik.wahl = ""; Grafik.lade()
+	Grafik.probe = true
+	_weg("gespeichertes Niedrig aus Build 301", Grafik.auto_stufe == -1, "neu einmessen" if Grafik.auto_stufe == -1 else "bleibt Niedrig")
+	# Messzeile „Kopieren“: Einmesszeiten je Stufe und Grund der Stufe
+	var gi = Grafik.new()
+	var b := String(gi.call("bericht")) if gi.has_method("bericht") else ""
+	pruefe("1270.6 Messzeile: Einmessen und Grund", b.contains("Einmessen") and b.contains("Grund"), b)
+	pruefe("1270.6 Messzeile in Geräteangaben", FileAccess.get_file_as_string("res://skripte/messung.gd").contains("Grafik.bericht()"))
+	Grafik.messquelle = Callable()
+	Testmodus.takt_setzen(0)
