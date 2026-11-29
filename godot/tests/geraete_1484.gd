@@ -3,7 +3,7 @@ extends SceneTree
 # Grafikstufe Niedrig): je Ort Ladezeit kalt (erster Besuch der Karte im Lauf; das Dorf lädt beim Start), Bilder/s, langsamstes 1 %,
 # Grafikzeit, Zeichenaufrufe, Dreiecke. Schreibt die Messung im Format von spiel.gd --bildrate (tools/bildrate.py --vergleich).
 # Läuft auch auf Ständen ohne Grafikstufen (vor 698, Build 286): dann ohne Stufe. Lavapipe rechnet auf dem Prozessor: nur Verhältnisse.
-# Aufruf im Ordner godot (Renderer des Handys):
+# Kalt wie am Gerät nach dem Einspielen: vorher rm -rf ~/.cache/mesa_shader_cache (Ablage des Treibers). Aufruf im Ordner godot:
 #   xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/geraete_1484.gd -- --geraete1484=<datei.json>
 
 const RUHE := 1.5
@@ -52,7 +52,10 @@ func _lauf() -> void:
 	spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)   # betritt das Dorf am Brunnen: Ladezeit kalt
 	var dorf_kalt := float(Messung.laden.get("village", -1.0))
-	for i in 5: await process_frame
+	var t3 := Time.get_ticks_usec()
+	for i in 3: await process_frame
+	var dorf_bilder3 := (Time.get_ticks_usec() - t3) / 1000.0
+	for i in 2: await process_frame
 	spiel.zustand.minuten = 10 * 60
 	spiel.licht_nach_uhr(true)
 	Herde.beachten_nicht = true
@@ -62,6 +65,9 @@ func _lauf() -> void:
 	for o in [["dorf", "village", Vector2i(23, 7)], ["tiefwald", "deep_forest", Vector2i(9, 12)], ["wald", "forest", Vector2i(11, 19)],
 			["hoehle", "cave", Vector2i(10, 18)]]:
 		spiel.betrete(String(o[1]), o[2], "DOWN")
+		var t3 := Time.get_ticks_usec()
+		for i in 3: await process_frame
+		var bilder3 := (Time.get_ticks_usec() - t3) / 1000.0   # Shader und Pipelines beim ersten Zeichnen (beim Dorf nicht kalt)
 		var kalt := dorf_kalt if o[0] == "dorf" else float(Messung.laden.get(String(o[1]), -1.0))
 		if spiel.herde: spiel.herde.aus = true
 		for i in 80:
@@ -71,6 +77,7 @@ func _lauf() -> void:
 		await create_timer(RUHE).timeout
 		var w := await _fenster(vp)
 		w["laden_ms"] = roundf(kalt)
+		w["bilder3_ms"] = roundf(dorf_bilder3 if o[0] == "dorf" else bilder3)
 		orte[o[0]] = w
 		print("GERAETE1484 %s %s/%d/%d %s" % [o[0], o[1], o[2].x, o[2].y, JSON.stringify(w)])
 	# Kampf Ratte auf der Lichtung des Walds (Tablet 16.11.: „Kampf (Ratte, Lichtung)“)
@@ -83,7 +90,7 @@ func _lauf() -> void:
 	if spiel.kampf != null:
 		await create_timer(RUHE).timeout
 		var w := await _fenster(vp)
-		w["laden_ms"] = roundf(Messung.kampf_ms)
+		w["laden_ms"] = roundf(Messung.kampf_ms)   # Kampfort bereit: mit den ersten Bildern unter der Blende
 		orte["kampf"] = w
 		print("GERAETE1484 kampf Ratte %s" % JSON.stringify(w))
 	else: print("FEHLER GERAETE1484 kein Kampfort nach 60 s")
