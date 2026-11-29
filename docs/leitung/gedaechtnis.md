@@ -26,9 +26,8 @@
 - Uhren: Alter Ego.
 - Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). AE …76Ed2C (Uhr trig_01FU3y), Disp. …76qeS2 (Tiefe 1, aus AE).
 - Starttexte als Codeblock.
-- Profil Werkzeug Z. 9 „sofort nach main“ gegen CLAUDE.md 8: Chef vorlegen.
 - 2045 Kutte: Prüfer Viola …75nwBh (18:41); bei ja Vorlage an Chef.
 
 ## Übergabe
 
-- 29.11., 18:34, `78ZeZa` (357 Tsd.): 2029 A, 2071 B (Kamera zieht auf), 2078 A, 1694 D, 2087 nein, 458.3 👎 (Chef). Offen beim Chef (Telegram): 2071 Rahmen 15 $ (49,41 $), 1589.6 Reihen-Rest eigener Vorgang, Votum Disponent nach Geld statt Token (Chat 18:28), Werkzeugsperre Disponent startet keinen Nachfolger; Alter-Ego-Start per Hand (Datei 18:27). Fehlerlehre: reaktionen.py vor jedem „offen“. Letzte Antwort: 18:28. Nachfolger: Sokrates – Leitung.
+- 29.11., 22:26, `79Htp1` (325 Tsd.): Chef 1570 A, 2071 Rahmen nach Bedarf, 2078 A (Messung 93 %, Werkzeugauftrag 3 Posten), 1387 A (eine Nachbesserung), 2092 A Sperre; gemischt 1753, 2089, 1955. Offen beim Chef (Telegram 22:09): Profil Werkzeug Z. 9 gegen CLAUDE.md 8, Votum A. Wartet auf Prüfer: 2045 (Viola), 1189 (Greta). Letzte Antwort: 22:09. Nachfolger: Sokrates – Leitung.
