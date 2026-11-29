@@ -317,6 +317,16 @@ static func setze_feld(ecken: Array, innen: Vector2) -> void:
 		feld.append([n, n.dot(a)])
 
 
+## 2071 A: [p] so weit ins Feld geschoben, dass ein Umriss mit Radius [rr] darin liegt (je Grenze senkrecht zu ihr); ohne Feld [p]
+static func ins_feld(p: Vector2, rr: float) -> Vector2:
+	for h: Array in feld:
+		var n: Vector2 = h[0]
+		var t := n.dot(p) - float(h[1])
+		if t < rr:
+			p += n * (rr - t)
+	return p
+
+
 ## wie tief [p] im Feld liegt (Meter bis zur nächsten Grenze; negativ: draußen); ohne Feld unendlich
 static func feld_tiefe(p: Vector2) -> float:
 	var t := INF

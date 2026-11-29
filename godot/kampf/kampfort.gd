@@ -989,7 +989,13 @@ func _spot_pos(f, spot: Vector2i) -> Vector3:
 	stelle_fest[f.id] = [spot, ab]
 	if not stelle_platz.has(schluessel):
 		stelle_platz[schluessel] = ab
-	return _ground(ab.x, ab.y)
+	# 2071 A: auch der Platz der Aufstellung liegt im Feld (am Rechner GRIMM: Wolf 2 stand vom Start an 0,87 m draußen)
+	var g := _ground(ab.x, ab.y)
+	var fig = figures.get(f.id)
+	if fig != null and not Arena.feld.is_empty():
+		var q := Arena.ins_feld(Vector2(g.x, g.z), fig.umriss_r() + 0.5 * fig.weg_laenge())
+		g = Vector3(q.x, g.y, q.y)
+	return g
 
 
 ## 1072 Schritt 2 (1349; Chef 13.11., 23:24: „es wird ja die Angriffsposition eingehalten und vielleicht nur ein Hops zurück“;
