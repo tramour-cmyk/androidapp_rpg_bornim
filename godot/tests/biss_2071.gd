@@ -2,7 +2,8 @@
 # der Hand eines Menschen? Alle Probekämpfe wie wege_15894 (jede Art Kapitel 1, gemischte Gruppen), Held und Söldner mit Klinge
 # (FIGHTER Langschwert, ROGUE Dolch), Autopilot, 40 s Spielzeit. Je Bild jedes Tier im Biss (Bewegung Biss, Sprungbiss, Bisskette,
 # Hauer): seine Kapseln (figur.kapseln) gegen den Kasten jeder Klinge (figur.traegt, ohne Schild, Bogen, Stab), gemessen wie
-# wolf_mess_438 (KOERPER_M). Exit 0 = kein Tier tiefer als KOERPER_M in einer Klinge. Aufruf: godot --headless --path godot
+# wolf_mess_438 (KOERPER_M); dazu Kopf, Kiefer, Zunge gegen den Körper (KOPF_TIEF, wie wolf_mess_438 „Kopf im Getroffenen“).
+# Exit 0 = kein Tier tiefer als KOERPER_M in einer Klinge; Kopf tiefer als KOPF_TIEF im Körper nur Auskunft (AUSKUNFT). Aufruf: godot --headless --path godot
 # --fixed-fps 30 -s res://tests/biss_2071.gd   (BISS=WOLVES,RATS nur diese)
 extends SceneTree
 
@@ -11,6 +12,10 @@ const KAEMPFE := ["RATS", "WOLVES", "RUDEL", "GRIMM", "SPIDER", "SCOUT", "GOBLIN
 	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
 const BISSE := ["Biss", "Sprungbiss", "Bisskette", "Hauer"]
 const KOERPER_M := 0.03     # wie wolf_mess_438
+## Kopf im Getroffenen (wolf_mess_438 KOPF_M −0,03 = Kiefer 0,04 − BISS_TIEF): Kopf, Kiefer, Zunge eines Beißers (Kapsel) höchstens
+## so tief im Körper eines Menschen (figur.kapseln, wie das Ziel in _bite_plan)
+const KOPF_TIEF := 0.01
+const BISS_TEILE := ["head", "jaw", "tongue", "kopf", "fang", "mouth", "maul", "schnauze", "beak"]
 const SPIEL_S := 40.0
 const ZEIT := 3.0
 const KEINE_KLINGE := ["shield", "bow", "staff", "quarterstaff"]
@@ -91,6 +96,18 @@ func _kampf(foe: String) -> void:
 			for b in kf.figures.values():
 				if b.fighter.monster != null or not b.visible or b.down:
 					continue
+				var kt := -INF
+				for c in wk:
+					var nm := String(c[3]).to_lower() if c.size() > 3 else ""
+					if not BISS_TEILE.any(func(x): return nm.contains(x)):
+						continue
+					for m in b.kapseln():
+						var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(c[0], c[1], m[0], m[1])
+						kt = maxf(kt, float(c[2]) + float(m[2]) - pq[0].distance_to(pq[1]))
+				if kt > KOPF_TIEF:
+					var kk := "%s/%s→%s Kopf im Körper" % [foe, a.fighter.id, b.fighter.id]
+					var ke: Array = befund.get(kk, [0, -INF, bild])
+					befund[kk] = [ke[0] + 1, maxf(ke[1], kt), ke[2]]
 				var hat := false
 				for g in b.traegt():
 					if not _klinge(String(g[2])):
@@ -109,7 +126,7 @@ func _kampf(foe: String) -> void:
 							var t: float = c[2] - (maxf(dx, maxf(dy, dz)) if dx <= 0 and dy <= 0 and dz <= 0 else Vector3(maxf(dx, 0), maxf(dy, 0), maxf(dz, 0)).length()) * sc
 							tief = maxf(tief, t)
 					if tief > KOERPER_M:
-						var key := "%s/%s→%s %s" % [foe, a.fighter.id, b.fighter.id, g[2]]
+						var key := "%s/%s→%s Biss in Klinge %s" % [foe, a.fighter.id, b.fighter.id, g[2]]
 						var e: Array = befund.get(key, [0, -INF, bild])
 						befund[key] = [e[0] + 1, maxf(e[1], tief), e[2]]
 				if hat:
@@ -117,8 +134,11 @@ func _kampf(foe: String) -> void:
 					arten[art] = int(arten.get(art, 0)) + 1
 	for key in befund:
 		var e: Array = befund[key]
-		print("FEHLER 2071 Biss in Klinge %s: ab Bild %d, %d Bilder, tiefste %.3f m" % [key, e[2], e[0], e[1]])
-		fehler += 1
+		# Kopf im Körper nur Auskunft (2071: andere Ursachen als die Klinge, Rückmeldung)
+		var nur_auskunft: bool = String(key).ends_with("Kopf im Körper")
+		print("%s 2071 %s: ab Bild %d, %d Bilder, tiefste %.3f m" % ["AUSKUNFT" if nur_auskunft else "FEHLER", key, e[2], e[0], e[1]])
+		if not nur_auskunft:
+			fehler += 1
 	print("BISS2071 %s: %.1f s, %s, %d Befunde" % [foe, bild * ZEIT / 30.0, mars.outcome, befund.size()])
 	p.queue_free()
 	await process_frame
