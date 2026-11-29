@@ -224,3 +224,211 @@ exit 1
 ```
 
 Ohne Eingriff, gleiche Zählzeile: `ZAEHL Fenster Würfelzeile bis Hieb: 32 Bilder, davon ohne Haltung 0`, AUSHOLEN1000 gut. Derselbe Eingriff mit dem Test von 767fc8794: `gut von der Ansage bis zum Schlag immer ausgeholt (0 Bilder ohne)`, AUSHOLEN1000 FALSCH 1 (nur über „Hieb beginnt oben“): die Lücke vor e91fcc7c1.
+
+## 2046 A (Paula, Kampf, 29.11., 11:24–11:56): drei Tests im ganzen Fenster, Gegenprobe je Test
+
+Basis claude/kampf-2071-arena 8e11b8510 (Sokrates 29.11., 11:22), Zweig claude/kampf-2046-fenster. Vorher = Test an 8e11b8510, nachher = 22be6ea3b (tausch_1041), 75431488a (dreh_1072), d59fecc1b (stehen_973); Befehle wie `godot.yml` :699, :706, :728. Mit Kaufmodellen: `bau_am_rechner.py --cache --laden` (Kaufrepo 0010f9a). Ohne: Daten nur „Karten und Texte“, „Klang“ wie `setup-session.sh --warm`. Gegenprobe: Spielcode am Rechner gebrochen, nicht committet, danach `git checkout kampf/figur.gd` (`git diff 8e11b8510 -- godot/kampf godot/regeln` leer).
+
+### Liste aus Feld 2 (`git log d346e889e..d3c8600e9 -- godot/tests`, von 2046 angepasst)
+
+| Test | Regel, Quelle | Fenster | deckt ganz |
+|---|---|---|---|
+| ausholen_1000 | 1000, F5 | Würfelzeile bis Hieb, jedes Bild (e91fcc7c1) | ja (Fritz 23:23) |
+| biss_1284 | 1284, DESIGN-GEGNER.md 11.3 | jedes Bild des Bisses; 2046 nahm nur den Zugriff auf entfallenes biss_verdeckt heraus (6431969db, 711f2be7f), Fenster unverändert | ja |
+| tausch_1041 | DESIGN-GEGNER.md 5 Platztausch | vorher 200 Bilder, jetzt Befehl bis beide an home | jetzt ja |
+| dreh_1072 | DESIGN-GEGNER.md 5, F7 | vorher ein Bild je Ansage, jetzt jedes Bild Ansage bis Angriff | jetzt ja |
+| stehen_973 | DESIGN-GEGNER.md 5 Seitschritt | vorher jeder Eigene, jetzt nur der Vordere im Weg | jetzt ja |
+| wege_15894 | 1589.4 | 2046 nur Zeile in logik.txt (7a825cd50); Testcode von 1589.4 (2f2a21fb0, d34b3fce9), nicht von 2046 angepasst | – |
+
+Kein vierter Test mit „nein“.
+
+### tausch_1041 mit Kaufmodellen, vorher
+```
+hero: los Bild 49, an Bild 70 (0.73 s), Weg 1.50 m, 2.05 m/s, Tempo höchstens 1.00-fach der Schritte, Knick höchstens 0°
+merc: los Bild 3, an Bild 144 (4.73 s), Weg 2.29 m, 0.48 m/s, Tempo höchstens 1.57-fach der Schritte, Knick höchstens 0°
+Abstand Held–Söldner kleinster 0.60 m
+TAUSCH1041 0 Fehler
+exit 0
+```
+### tausch_1041 mit Kaufmodellen, nachher
+```
+FEHLER zugleich ab Bild 49: Held (-0.932464, 0.0, -12.64412), Söldner (-1.104736, 0.0, -11.09368)
+hero: los Bild 49, an Bild 70 (0.73 s), Weg 1.50 m, 2.05 m/s, Tempo höchstens 1.00-fach der Schritte, Knick höchstens 0°
+merc: los Bild 3, an Bild 144 (4.73 s), Weg 2.29 m, 0.48 m/s, Tempo höchstens 1.57-fach der Schritte, Knick höchstens 0°
+beide an: Bild 144 (4.80 s); zugleich 7 Bilder; hinterer im Weg des vorderen 0 Bilder, kleinster Abstand zur Strecke 0.63 m
+FEHLER nicht nacheinander (7 Bilder beide unterwegs)
+Abstand Held–Söldner kleinster 0.60 m
+TAUSCH1041 1 Fehler
+exit 1
+```
+### tausch_1041 ohne Kaufmodelle, nachher (Ersatzheld ohne Gehbewegung gleitet, schon vorher rot: 3 Fehler)
+```
+FEHLER zugleich ab Bild 1: Held (-0.909669, 0.0, -12.6836), Söldner (-1.634113, 0.0, -11.42883)
+FEHLER im Weg ab Bild 1: Söldner 0.00 m neben der Strecke des Helden ((-0.909669, 0.0, -12.6836) -> (-1.646891, 0.0, -11.40669))
+hero: los Bild 1, an Bild 12 (0.40 s), Weg 1.50 m, 3.75 m/s, Tempo höchstens inf-fach der Schritte, Knick höchstens 0°
+FEHLER hero gleitet
+merc: los Bild 1, an Bild 12 (0.40 s), Weg 1.50 m, 3.75 m/s, Tempo höchstens inf-fach der Schritte, Knick höchstens 0°
+FEHLER merc gleitet
+beide an: Bild 12 (0.40 s); zugleich 12 Bilder; hinterer im Weg des vorderen 7 Bilder, kleinster Abstand zur Strecke 0.00 m
+FEHLER nicht nacheinander (12 Bilder beide unterwegs)
+FEHLER hinterer wartet nicht seitlich (7 Bilder)
+Abstand Held–Söldner kleinster 0.00 m
+FEHLER zu nah (unter 0.60 m)
+TAUSCH1041 5 Fehler
+exit 1
+```
+### tausch_1041 Gegenprobe A1: `1676:	if false and not _strecke_frei(position, home) and n < WARTE_MAX * 2:` (beide gehen zugleich), neu / alt
+```
+FEHLER zugleich ab Bild 1: Held (-0.932464, 0.0, -12.64412), Söldner (-1.635335, 0.0, -11.42671)
+hero: los Bild 1, an Bild 22 (0.73 s), Weg 1.50 m, 2.05 m/s, Tempo höchstens 1.00-fach der Schritte, Knick höchstens 0°
+merc: los Bild 1, an Bild 65 (2.17 s), Weg 1.50 m, 0.69 m/s, Tempo höchstens 1.00-fach der Schritte, Knick höchstens 0°
+beide an: Bild 65 (2.17 s); zugleich 22 Bilder; hinterer im Weg des vorderen 0 Bilder, kleinster Abstand zur Strecke inf m
+FEHLER nicht nacheinander (22 Bilder beide unterwegs)
+Abstand Held–Söldner kleinster 0.01 m
+FEHLER zu nah (unter 0.60 m)
+TAUSCH1041 2 Fehler
+exit 1
+--- alt
+hero: los Bild 1, an Bild 22 (0.73 s), Weg 1.50 m, 2.05 m/s, Tempo höchstens 1.00-fach der Schritte, Knick höchstens 0°
+merc: los Bild 1, an Bild 65 (2.17 s), Weg 1.50 m, 0.69 m/s, Tempo höchstens 1.00-fach der Schritte, Knick höchstens 0°
+Abstand Held–Söldner kleinster 0.01 m
+FEHLER zu nah (unter 0.60 m)
+TAUSCH1041 1 Fehler
+exit 1
+```
+### tausch_1041 Gegenprobe A2: `1677:		if false and n == 0 and not rueck:` (der hintere tritt nicht zur Seite)
+```
+FEHLER zugleich ab Bild 129: Held (-0.932464, 0.0, -12.64412), Söldner (-1.635335, 0.0, -11.42671)
+FEHLER im Weg ab Bild 129: Söldner 0.00 m neben der Strecke des Helden ((-0.932464, 0.0, -12.64412) -> (-1.646891, 0.0, -11.40669))
+hero: los Bild 129, an Bild 150 (0.73 s), Weg 1.50 m, 2.05 m/s, Tempo höchstens 1.00-fach der Schritte, Knick höchstens 0°
+merc: los Bild 129, an Bild 193 (2.17 s), Weg 1.50 m, 0.69 m/s, Tempo höchstens 1.00-fach der Schritte, Knick höchstens 0°
+beide an: Bild 193 (6.43 s); zugleich 22 Bilder; hinterer im Weg des vorderen 22 Bilder, kleinster Abstand zur Strecke 0.00 m
+FEHLER nicht nacheinander (22 Bilder beide unterwegs)
+FEHLER hinterer wartet nicht seitlich (22 Bilder)
+Abstand Held–Söldner kleinster 0.01 m
+FEHLER zu nah (unter 0.60 m)
+TAUSCH1041 3 Fehler
+exit 1
+```
+
+### dreh_1072 mit Kaufmodellen, vorher (F, 7, 9)
+```
+DREH1072 Flanke: 0 Fehler bei 8 Stellungen
+exit 0
+FEHLER 1072 Dreh: wolf3 77.9 s: Rumpf 121° neben hero (am Gegner, Rand 2.65 m)
+DREH1072 Seed 7: 1 Fehler bei 22 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 1
+DREH1072 Seed 9: 0 Fehler bei 21 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 0
+```
+### dreh_1072 mit Kaufmodellen, nachher (F, 7, 9)
+```
+DREH1072 Flanke: 0 Fehler bei 8 Stellungen
+exit 0
+FEHLER 1072 Rücken: wolf3 76.9–90.0 s an hero, 395 Bilder: Rücken höchstens 121° (Bild 2480), quer höchstens 0.00 m (Bild -1), am Gegner stehend 365 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 2480)
+FEHLER 1072 Dreh: wolf3 76.9–90.0 s an hero, 395 Bilder: Rücken höchstens 121° (Bild 2480), quer höchstens 0.00 m (Bild -1), am Gegner stehend 365 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 2480)
+DREH1072 Seed 7: 2 Fehler bei 22 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 2
+FEHLER 1072 Rücken: wolf3 69.5–90.0 s an hero, 617 Bilder: Rücken höchstens 105° (Bild 2367), quer höchstens 0.00 m (Bild -1), am Gegner stehend 451 Bilder, Rumpf höchstens 1° neben dem Ziel (Bild 2555)
+FEHLER 1072 Rücken: wolf3 58.9–78.8 s an hero, 596 Bilder: Rücken höchstens 123° (Bild 1974), quer höchstens 0.00 m (Bild -1), am Gegner stehend 464 Bilder, Rumpf höchstens 108° neben dem Ziel (Bild 1976)
+FEHLER 1072 Dreh: wolf3 58.9–78.8 s an hero, 596 Bilder: Rücken höchstens 123° (Bild 1974), quer höchstens 0.00 m (Bild -1), am Gegner stehend 464 Bilder, Rumpf höchstens 108° neben dem Ziel (Bild 1976)
+DREH1072 Seed 9: 3 Fehler bei 21 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 3
+```
+Seed 9, Bilder mit Rücken über 90° (Messlauf mit Zeile je Bild): 1959–2034 wolf3 rennt heim (gang heim, Rennen, 5,4 m/s) 104°, steht danach in Hocke 108°, Rand 2,63 m; 2068–2085 rennt heim 97°; 2357–2368 rennt heim 91–105°.
+### dreh_1072 ohne Kaufmodelle, vorher / nachher
+```
+FEHLER 1072 Dreh: wolf1 +30° neben der Achse: Rumpf 60° neben dem Helden (steht nach 2.0 s, Rand 1.65 m)
+FEHLER 1072 Dreh: wolf1 -30° neben der Achse: Rumpf 120° neben dem Helden (steht nach 2.0 s, Rand 1.65 m)
+FEHLER 1072 Dreh: wolf1 -90° neben der Achse: Rumpf 125° neben dem Helden (steht nach 2.0 s, Rand 1.46 m)
+FEHLER 1072 Dreh: wolf1 -120° neben der Achse: Rumpf 95° neben dem Helden (steht nach 2.0 s, Rand 1.46 m)
+DREH1072 Flanke: 4 Fehler bei 8 Stellungen
+exit 4
+FEHLER 1072 Dreh: wolf1 1.0 s: Rumpf 82° neben hero (am Gegner, Rand 1.65 m)
+FEHLER 1072 Dreh: wolf3 1.1 s: Rumpf 121° neben hero (am Gegner, Rand 1.52 m)
+FEHLER 1072 Dreh: wolf1 1.0 s: Rumpf 82° neben hero (am Gegner, Rand 1.65 m)
+FEHLER 1072 Dreh: wolf3 1.1 s: Rumpf 121° neben hero (am Gegner, Rand 1.52 m)
+DREH1072 Seed 7: 4 Fehler bei 29 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 4
+FEHLER 1072 Dreh: wolf1 1.0 s: Rumpf 82° neben hero (am Gegner, Rand 1.65 m)
+FEHLER 1072 Dreh: wolf3 1.1 s: Rumpf 121° neben hero (am Gegner, Rand 1.52 m)
+FEHLER 1072 Dreh: wolf1 1.0 s: Rumpf 82° neben hero (am Gegner, Rand 1.65 m)
+FEHLER 1072 Dreh: wolf3 1.1 s: Rumpf 121° neben hero (am Gegner, Rand 1.52 m)
+DREH1072 Seed 9: 4 Fehler bei 25 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 4
+--- nachher
+FEHLER 1072 Dreh: wolf1 +30° neben der Achse: Rumpf 60° neben dem Helden (steht nach 2.0 s, Rand 1.65 m)
+FEHLER 1072 Dreh: wolf1 -30° neben der Achse: Rumpf 120° neben dem Helden (steht nach 2.0 s, Rand 1.65 m)
+FEHLER 1072 Dreh: wolf1 -90° neben der Achse: Rumpf 125° neben dem Helden (steht nach 2.0 s, Rand 1.46 m)
+FEHLER 1072 Dreh: wolf1 -120° neben der Achse: Rumpf 95° neben dem Helden (steht nach 2.0 s, Rand 1.46 m)
+DREH1072 Flanke: 4 Fehler bei 8 Stellungen
+exit 4
+FEHLER 1072 Dreh: wolf1 0.0–7.8 s an hero, 234 Bilder: Rücken höchstens 82° (Bild 9), quer höchstens 0.00 m (Bild -1), am Gegner stehend 204 Bilder, Rumpf höchstens 82° neben dem Ziel (Bild 31)
+FEHLER 1072 Rücken: wolf3 0.0–12.4 s an hero, 370 Bilder: Rücken höchstens 121° (Bild 9), quer höchstens 0.00 m (Bild -1), am Gegner stehend 340 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 31)
+FEHLER 1072 Dreh: wolf3 0.0–12.4 s an hero, 370 Bilder: Rücken höchstens 121° (Bild 9), quer höchstens 0.00 m (Bild -1), am Gegner stehend 340 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 31)
+FEHLER 1072 Dreh: wolf1 0.0–14.8 s an hero, 444 Bilder: Rücken höchstens 82° (Bild 8), quer höchstens 0.00 m (Bild -1), am Gegner stehend 414 Bilder, Rumpf höchstens 82° neben dem Ziel (Bild 31)
+FEHLER 1072 Rücken: wolf3 0.0–24.5 s an hero, 733 Bilder: Rücken höchstens 136° (Bild 597), quer höchstens 0.00 m (Bild -1), am Gegner stehend 703 Bilder, Rumpf höchstens 136° neben dem Ziel (Bild 597)
+FEHLER 1072 Dreh: wolf3 0.0–24.5 s an hero, 733 Bilder: Rücken höchstens 136° (Bild 597), quer höchstens 0.00 m (Bild -1), am Gegner stehend 703 Bilder, Rumpf höchstens 136° neben dem Ziel (Bild 597)
+DREH1072 Seed 7: 6 Fehler bei 30 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 6
+FEHLER 1072 Rücken: wolf3 0.0–7.8 s an hero, 234 Bilder: Rücken höchstens 121° (Bild 9), quer höchstens 0.00 m (Bild -1), am Gegner stehend 204 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 31)
+FEHLER 1072 Dreh: wolf3 0.0–7.8 s an hero, 234 Bilder: Rücken höchstens 121° (Bild 9), quer höchstens 0.00 m (Bild -1), am Gegner stehend 204 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 31)
+FEHLER 1072 Dreh: wolf1 0.0–12.4 s an hero, 370 Bilder: Rücken höchstens 82° (Bild 9), quer höchstens 0.00 m (Bild -1), am Gegner stehend 340 Bilder, Rumpf höchstens 82° neben dem Ziel (Bild 31)
+FEHLER 1072 Dreh: wolf1 0.0–14.8 s an hero, 444 Bilder: Rücken höchstens 82° (Bild 8), quer höchstens 0.00 m (Bild -1), am Gegner stehend 414 Bilder, Rumpf höchstens 82° neben dem Ziel (Bild 31)
+FEHLER 1072 Rücken: wolf3 0.0–24.5 s an hero, 733 Bilder: Rücken höchstens 136° (Bild 597), quer höchstens 0.00 m (Bild -1), am Gegner stehend 703 Bilder, Rumpf höchstens 136° neben dem Ziel (Bild 597)
+FEHLER 1072 Dreh: wolf3 0.0–24.5 s an hero, 733 Bilder: Rücken höchstens 136° (Bild 597), quer höchstens 0.00 m (Bild -1), am Gegner stehend 703 Bilder, Rumpf höchstens 136° neben dem Ziel (Bild 597)
+DREH1072 Seed 9: 6 Fehler bei 25 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 6
+```
+### dreh_1072 Gegenprobe C: figur.gd:1851 `var t := 0.0` statt `_turn(…)` in _gerade (nicht zum Weg drehen), Seed 7, neu / alt
+```
+FEHLER 1072 quer: wolf3 76.9–90.0 s an hero, 395 Bilder: Rücken höchstens 55° (Bild 2315), quer höchstens 0.73 m (Bild 2314), am Gegner stehend 351 Bilder, Rumpf höchstens 0° neben dem Ziel (Bild 2542)
+FEHLER 1072 quer: wolf1 46.2–64.1 s an hero, 537 Bilder: Rücken höchstens 15° (Bild 1651), quer höchstens 0.87 m (Bild 1735), am Gegner stehend 438 Bilder, Rumpf höchstens 0° neben dem Ziel (Bild 1490)
+DREH1072 Seed 7: 2 Fehler bei 23 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 2
+--- alt
+DREH1072 Seed 7: 0 Fehler bei 22 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+exit 0
+```
+
+### stehen_973 mit Kaufmodellen, vorher / nachher
+```
+STEHEN973 0
+exit 0
+--- nachher
+STEHEN973 0 (Seitschritt eines Vorderen erlaubt: 1)
+exit 0
+```
+### stehen_973 ohne Kaufmodelle, vorher / nachher (GOBLINS Seed 4 schon vorher rot, 1,76 m, kein Seitschritt)
+```
+  GOBLINS Seed 4: Tod ja, 1 Bilder mit Bewegung ohne Grund bei 17.8 s: gob3 rückt 1.76 m ohne neuen Platz ((0, 1)), Meldung <null> von hero: Ansgar trifft Goblin 3: 14 Schaden.
+STEHEN973 1
+exit 1
+--- nachher
+  GOBLINS Seed 4: Tod ja, 1 Bilder mit Bewegung ohne Grund bei 17.8 s: gob3 rückt 1.76 m ohne neuen Platz ((0, 1)), Meldung <null> von hero: Ansgar trifft Goblin 3: 14 Schaden.
+STEHEN973 1 (Seitschritt eines Vorderen erlaubt: 0)
+exit 1
+```
+### stehen_973 Gegenprobe B2: `1935:		var p := Vector2(0.4, 0.0) + c if Arena.strecke_frei(a, b, weg_laenge(), umriss_r(), [ok], zk) else Arena.beiseite(a, b, weg_laenge()…` (wer nicht im Weg steht, tritt 0,4 m beiseite), neu / alt
+```
+  WOLVES Seed 1: Tod ja, 1 Bilder mit Bewegung ohne Grund bei 46.4 s: wolf3 rückt 0.40 m ohne neuen Platz ((1, 0)), Meldung <null> von wolf1: Wolf 1 reißt an Ansgar: 2 Schaden.
+  WOLVES Seed 2: Tod ja, 1 Bilder mit Bewegung ohne Grund bei 50.3 s: wolf1 rückt 0.40 m ohne neuen Platz ((1, 0)), Meldung <null> von wolf2: Wolf 2 beißt Ansgar: 3 Schaden.
+  WOLVES Seed 3: Tod ja, 2 Bilder mit Bewegung ohne Grund bei 34.8 s: wolf3 rückt 0.40 m ohne neuen Platz ((1, 0)), Meldung <null> von wolf1: Wolf 1 schnappt nach Ansgar und verfehlt.
+  WOLVES Seed 4: Tod ja, 1 Bilder mit Bewegung ohne Grund bei 16.6 s: wolf3 rückt 0.40 m ohne neuen Platz ((1, 0)), Meldung <null> von wolf1: Wolf 1 beißt daneben.
+  GOBLINS Seed 1: Tod ja, 2 Bilder mit Bewegung ohne Grund bei 40.3 s: gob2 rückt 0.40 m ohne neuen Platz ((0, 1)), Meldung <null> von gob3: Goblin 3 trifft Ansgar: 2 Schaden.
+  GOBLINS Seed 3: Tod ja, 1 Bilder mit Bewegung ohne Grund bei 39.0 s: gob3 rückt 0.40 m ohne neuen Platz ((1, 0)), Meldung <null> von gob1: Goblin 1 erwischt Hilde: 3 Schaden.
+  GOBLINS Seed 4: Tod ja, 4 Bilder mit Bewegung ohne Grund bei 16.1 s: gob3 rückt 0.40 m ohne neuen Platz ((1, 0)), Meldung <null> von gob2: Goblin 2 verfehlt Ansgar.
+STEHEN973 7 (Seitschritt eines Vorderen erlaubt: 6)
+exit 1
+--- alt
+  GOBLINS Seed 4: Tod ja, 1 Bilder mit Bewegung ohne Grund bei 18.5 s: gob3 rückt 0.40 m ohne neuen Platz ((1, 0)), Meldung <null> von gob2: Goblin 2 verfehlt Ansgar.
+STEHEN973 1
+exit 1
+```
+(Gegenprobe B1, nur `continue` nach strecke_frei weg, figur.gd:1935: neu und alt 0, Arena.beiseite gibt für freien Weg den eigenen Platz zurück; darum B2.)
+
+### tools/t logik ohne Kaufmodelle, nachher
+```
+LOGIK 195 gut, 0 rot (176 s)
+(176 s, fertig 29.11., 11:55)
+```
