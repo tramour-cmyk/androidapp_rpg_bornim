@@ -683,7 +683,8 @@ func _fit_camera() -> void:
 
 ## 2071 A (Chef 29.11., 12:45 „Zu Vorgang 2071 Votum A“): die Arena endet am sichtbaren Boden der festen Kampfkamera (Grundstellung,
 ## ohne Zoom des Schlags) mit einem Rand von Figur.IM_BILD_DP; die Kamera ist waagrecht (aufrechte Dinge bleiben aufrecht), darum
-## hält eine Figur, deren Grundriss im Feld liegt, auch mit dem Kopf die Seiten. Ferner Rand nur, wenn der Boden oben im Bild endet
+## hält eine Figur, deren Grundriss im Feld liegt, auch mit dem Kopf die Seiten. Ferner Rand nur, wenn der Boden oben im Bild endet;
+## vorn keiner
 func _feld_setzen() -> void:
 	var vs := get_viewport().get_visible_rect().size
 	var sr := scene_rect()
@@ -698,6 +699,10 @@ func _feld_setzen() -> void:
 	Arena.setze_feld(ecken, boden.call(cx, (unten + oben) / 2.0))
 	if rand <= horizon_y:     # der Boden reicht bis zum Horizont: oben keine Grenze
 		Arena.feld = Arena.feld.filter(func(h: Array) -> bool: return (h[0] as Vector2).y < 0.99)
+	# vorn (unten im Bild) keine Grenze: die Eigenen stehen dort mit den Füßen über dem Bedienfeld und ragen ins Bild, gemessen wird
+	# wie Figur._im_bild und rand_2071 links, rechts und oben (reihe_1305 Seed 7: Held und Söldner standen 1,3 und 2,6 m „draußen“,
+	# kein Wolf fand mehr den Weg an den Helden und blieb 5,7 m weg)
+	Arena.feld = Arena.feld.filter(func(h: Array) -> bool: return (h[0] as Vector2).y > -0.99)
 
 
 ## 249: Zoom und Ruck des Schlags in [hit] wie im alten MARS: in 110 ms (tödlich 220) heran, so lange der Halt dauert
