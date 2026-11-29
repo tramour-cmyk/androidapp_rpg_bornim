@@ -62,3 +62,35 @@ ausweichen_546 dann wolf2 statt wolf3 ohne Satz (Kampf anders). Ohne Messung üb
 
 Kein Test, keine Grenze, kein Seed geändert: `git diff 8ee50d7f2 e2d2adce2 --stat` nur `regeln/arena.gd`, neuer Test
 `tests/tausch_2071.gd`, eine Zeile `godot.yml`. Beleglauf noch nicht verbraucht.
+
+## Nachtrag nach Antwort Sokrates 09:52 (Britta, 29.11., 11:02)
+
+Gebaut an der Zweigspitze 3e29d77fb9 (alles am Rechner mit Kaufmodellen):
+
+| Commit | was | Messung vorher → nachher |
+|---|---|---|
+| 7ffc1e70ff rot | biss_2071: Tier im Biss in der Klinge, 19 Probekämpfe, 11 mit Beißern (Ratte, Wolf, Grimmzahn, Wildschwein, Hundertfüßer, Egel, Schnecke, Fledermaus, Grabhund) | 1 FEHLER (WOLVES wolf2→hero Langschwert 0,039 m) |
+| bed7721515 | `_bite_plan`: Klinge (klingen_kapseln) mit im Hindernis | biss_2071 1 → 0; wolf_mess Klinge ohne Treffer 5 → 0, Körper/Klinge 2 → 1 |
+| a197590d3e | `_shake`: Zittern nie zum Angreifer (hurt bekommt angriff_von) | wolf_mess Kopf 1 → 0 (Probe ohne Zittern vorher: 0) |
+| 9328a850e7 | klingen_kapseln mit halber Kastenbreite (Langschwert 0,10 m), wie wolf_mess misst | wolf_mess Körper/Klinge 1 → 0 |
+| 3e29d77fb9 | biss_2071 meldet Kopf im Körper über alle Beißer als Auskunft | vor und nach gleich 2 (siehe Fund) |
+
+Erster Versuch zur Trefferbewegung (Körper und Klinge in SS_GetHitLightFront als Ziel und Hindernis) änderte nichts und ist
+nicht drin: die Ursache war das Zittern (Kopf) und die Breite der Klinge (Körper).
+
+| Test | main | Spitze 8ee50d7f2 | Zweig 3e29d77fb9 |
+|---|---|---|---|
+| tausch_1041 | 0,70 m, 0 | 0,56 m, 1 | 0,60 m, 0 |
+| tausch_2071 | – | 32 von 32 rot | 0 von 32, 0,60 m |
+| biss_2071 | – | (an 7ffc1e70ff) 1 FEHLER | 0 FEHLER |
+| ausweichen_546 | 0 | 1 (wolf3) | 1 (wolf3), nur Bildrand |
+| wolf_mess_438 | Befunde 0 | Befunde 4 | Befunde 1: nur Bildrand (FIGHTER/wolf1 ab 71,4 s, 749 Bilder, bis 140 px draußen; CLERIC/wolf3 ab 1,7 s, 85 Bilder, bis 86 px) |
+
+Nur Bildrand: ausweichen_546 wolf3 steht am Rudelplatz mit dem Umriss von x −7 bis 265 px (Bild 1080 px, Rand IM_BILD_DP 52 px),
+also 7 px außerhalb des Bilds und 59 px im Rand; `_im_bild` ist am Platz falsch, jeder Satz wird verweigert.
+
+Liste Beachte 4 an 3e29d77fb9 gleich wie an 8ee50d7f2: reihe_1305 0/0, dreh_1072 F/7/9 0/1/0, dreh_2065 2 bei 176 (GRAK, SLUGS),
+wege_15894 0 (19 Kämpfe), stehen_973 0, ausholen_1000 gut, logik 194 gut, 1 rot (wolf_mess_438, nur Bildrand).
+
+Fund außerhalb (Auskunft biss_2071, vor und nach gleich): BATS Fledermaus „wolf1“→hero Kopf 0,12 m im Körper, 7 Bilder; SPIDER
+wolf1→hero 0,012 m, 1 Bild. Nicht behoben.
