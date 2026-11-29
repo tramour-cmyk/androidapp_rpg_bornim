@@ -242,15 +242,15 @@ func _waehle(sz: String, l: Array) -> String:
 
 
 func _stueck(sz: String, lauf: int, ein_ms: int) -> AudioStreamPlayer:
+	if not SpurS.mit_spur(sz):     # 1753: Kampf, Sieg, Dorf beginnen offen und ohne Spur (die alte Musik ist schon aus)
+		spur.zuruecksetzen()
+		_spur_stellen()
 	if not musik_an:
 		return null
 	var n := _waehle(sz, _stuecke(sz))
 	var s: AudioStream = _strom("music/" + n) if n != "" else null
 	if s == null:
 		return null
-	if not SpurS.mit_spur(sz):     # 1753: Kampf, Sieg, Dorf beginnen offen und ohne Spur (die alte Musik ist schon aus)
-		spur.zuruecksetzen()
-		_spur_stellen()
 	if s is AudioStreamOggVorbis:
 		(s as AudioStreamOggVorbis).loop = sz in SCHLEIFE
 	var p: AudioStreamPlayer = _spieler[0] if not _spieler[0].playing else _spieler[1]
