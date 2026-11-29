@@ -2,7 +2,7 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 29.11., 20:25 (lauf.py)
+**Stand:** 29.11., 20:30 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
@@ -14,3 +14,7 @@
 | Oberfläche | [Rudi – in Arbeit – 2089 – Dorf: englischer Schrankentext, Spieltext nicht …](https://claude.ai/code/session_01Hmoj76df7RFMP4H3ewDr7d) | 2089 | – | 29.11., 20:06 |
 | Alter Ego | [Alter Ego – Supervisor (29.11.)](https://claude.ai/code/session_01Hmoj76Ed2Cd4DvHCCp9bGT) | Betrieb | – | 29.11., 20:13 |
 | Disponent | [Disponent – Büro (29.11., 20:23)](https://claude.ai/code/session_01Hmoj76qeS2SbvDCTYwFLpG) | Betrieb | – | 29.11., 20:24 |
+| Arbeitsplaner | [Jonas – Auftrag 2091: Bewegung Treffer für Goblin, Goblin-Späher … (29.11., 20:25)](https://claude.ai/code/session_01Hmoj794qFMY3aTkYuZuwsE) | 2091 | – | 29.11., 20:27 |
+| Werkzeug | [Ilse – in Arbeit – 1387 – Übersicht-Commits 15.11. …](https://claude.ai/code/session_01Hmoj774gGNo4jKC4qt26PG) | 1387 | – | 29.11., 20:27 |
+| Technik | [Hugo – in Arbeit – 1955 – LISTE-CHECK-BUILD-TEST Punkt 3 und 8 nennen …](https://claude.ai/code/session_01Hmoj79Khh44WsM5gPMAZyV) | 1955 | – | 29.11., 20:27 |
+| Figur | [Gerda – in Arbeit – 1694 – Griff einmal für alle gehaltenen Dinge](https://claude.ai/code/session_01Hmoj79JX1LU76BZrQw4ueY) | 1694 | – | 29.11., 20:27 |
