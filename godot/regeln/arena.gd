@@ -352,11 +352,27 @@ static func seitlich(von: Vector2, nach: Vector2, laenge: float, r: float, ander
 	if w.length() < GLEICH:
 		return von
 	var r2 := r
+	var kommt := []
 	for x: Array in andere:
 		if punkt_kapsel(nach, x) < float(x[2]) + r:
 			r2 = r + float(x[2])
+			kommt = schieb(x, von - ((x[0] as Vector2) + (x[1] as Vector2)) * 0.5)
 	var quer := Vector2(-w.y, w.x).normalized()
 	var start := kapsel(von, quer, laenge, r)
+	# 2071 (tausch_1041 0,56 m < 0,60): steht der Kommende danach auf [von], muss auch der eigene gerade Weg von dort nach [nach] an
+	# ihm vorbeigehen; der Seitschritt nur so weit wie dafür nötig (Halbierung)
+	if not kommt.is_empty():
+		var frei_nach := func(d: float) -> bool: return kapsel_abstand(weg_kapsel(von + quer * d, nach, laenge, r), kommt) >= 0.0
+		var hi := r2 + w.length()
+		if not frei_nach.call(r2) and frei_nach.call(hi):
+			var lo := r2
+			for i in 14:
+				var m := 0.5 * (lo + hi)
+				if frei_nach.call(m):
+					hi = m
+				else:
+					lo = m
+			r2 = hi + GLEICH
 	for sg: float in [1.0, -1.0]:
 		var p := von + quer * sg * r2
 		if strecke_frei(von, p, laenge, r, andere.filter(func(x: Array) -> bool: return kapsel_abstand(start, x) >= -GLEICH)):
