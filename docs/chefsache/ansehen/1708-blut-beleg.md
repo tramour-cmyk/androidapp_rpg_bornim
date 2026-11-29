@@ -1,5 +1,7 @@
 # 1708 · Blut am Treffpunkt: Film alt gegen neu ansehen, 👍 passt oder 👎 falsch · Kampf · 26.11., 11:41
 
+[Film von 29.11., 13:35](https://cdn.jsdelivr.net/gh/tramour-cmyk/androidapp_rpg_bornim@film/20261129-133524-1708/2026-11/29-1334-1708-Ulla.mp4) (eingetragen von meldung.sh, Ulla)
+
 Beleg von Berit (25.11.), aus `docs/entwurf/` hierher verschoben (2039, Ulla 29.11.), damit er in der Chefsache steht. Sag „passt“ oder was anders sein soll.
 
 [Bild von 26.11., 11:41](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/26-1141-1708-Tanja.png) (eingetragen von meldung.sh, Tanja)
