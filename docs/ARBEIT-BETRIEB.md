@@ -79,8 +79,6 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 10:05 28.11.: Startsperre 10:05 Start Alter Ego (Alter Ego …78YZ5U)
 - 10:36 28.11.: Startsperre 10:36 Start Disponent (Alter Ego …79eptr)
 - 10:37 28.11.: Startsperre 10:37 Start Sokrates (Alter Ego …79eptr)
-- 17:06 28.11.: Startsperre 17:06 Start Disponent (Alter Ego …79eptr)
-- 17:08 28.11.: Startsperre 17:08 Start Alter Ego (Alter Ego …79eptr)
 - 20:02 28.11.: Startsperre 20:02 Start Wache (Alter Ego …75X1)
 - 20:03 28.11.: Startsperre 20:03 Start Arbeitsplaner (Anna, 2065 plus Eilt), Kampf (Britta, 2046); übrige START-Zeilen nicht: Chefwort 21:51, nur Kampf plus Eilt (Disponent)
 - 20:10 28.11.: Startsperre 20:10 Start Wache (Alter Ego …75X1, Sonnet, Chef 20:09)
@@ -145,3 +143,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 16:04 29.11.: Startsperre 16:04 Start Figur, Werkzeug, Arbeitsplaner, Sokrates (lauf.py, Figur 2024 Heike, Werkzeug 1933 Ingo, Arbeitsplaner 1709 Jana, Sokrates 1270.7)
 - 16:08 29.11.: Startsperre 16:08 Start Arbeitsplaner (lauf.py, Arbeitsplaner 458.3 Gerda)
 - 16:12 29.11.: Startsperre 16:12 Start Kataloge, Arbeitsplaner (lauf.py, Kataloge 458.3 Gerda, Arbeitsplaner 1270.6 Hugo)
+- 17:05 29.11.: Startsperre 17:05 Start Arbeitsplaner, Figur, Arbeitsplaner (lauf.py, Arbeitsplaner 1676 Dirk, Figur 2031 Elke, Arbeitsplaner 1709 Frieda)
