@@ -1,5 +1,7 @@
 # 1753 · Streicherspur vor dem nahenden Jäger: Hörprobe und Film anhören, 👍 passt oder 👎 falsch · Klang · 29.11., 18:44
 
+[Bild von 29.11., 18:45](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/29-1843-1753-Ingo.ogg) (eingetragen von meldung.sh, Ingo)
+
 Im Wald und in der Höhle wächst unter der Ortsmusik eine dunkle Streicherspur, wenn ein Jäger näher kommt, der den Helden noch nicht bemerkt hat; die Musik wird dabei leiser und dumpfer. Dreht er ab, weicht alles in 2 s. Bemerkt er den Helden, schweigen Musik und Spur in 0,4 s bis zur Kampfmusik. Im Dorf nie, bei Lauerern und Wanderern nie. Sag 👍 oder was anders klingen soll.
 
 - Stand: Zweig `claude/ingo-1753`, Commit `c39c3531b` (Spielcode, nicht auf main). Skript `godot/tests/spur_film_1753.gd`, ein Lauf.
