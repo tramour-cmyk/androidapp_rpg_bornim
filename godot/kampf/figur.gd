@@ -1857,9 +1857,7 @@ func _walk_home(skip = null) -> float:
 ## Stelle zum Weg drehen und vorwärts (Gehen, weiter als RUN_FROM Rennen); [heim]: daheim zum Gegner drehen. Gibt die Dauer zurück
 func _gerade(tw: Tween, von: Vector3, nach: Vector3, heim: bool) -> float:
 	var w := Vector2(nach.x - von.x, nach.z - von.z)
-	# 2071 (dreh_1072 nach 2046, Sokrates 29.11., 12:47: F7 gilt, Heimweg mit Gesicht zum Helden): rückwärts, wenn der Weg vom Ziel der
-	# Ansage wegführt (aim), sonst vom nächsten Feind; vorher nur der nächste Feind (Wolf 3 rannte vom Helden weg, weil der Söldner näher stand)
-	var rueck := fighter.monster != null and Arena.rueckwaerts(w, _zum_ziel(von))
+	var rueck := fighter.monster != null and Arena.rueckwaerts(w, _zum_feind(von))
 	var b := Arena.blick_beim_gehen(w, rueck)
 	var t := _turn(tw, atan2(b.x, b.y), false)
 	if rueck:
@@ -1886,13 +1884,6 @@ func _am_ziel_vorbei(s: Vector3, other) -> bool:
 
 
 ## 1589.4: Richtung (x, z) vom Punkt [p] zum nächsten stehenden Feind; Nullvektor ohne Feind
-## 2071: Richtung zum Ziel der Ansage (aim), ohne Ziel zum nächsten Feind
-func _zum_ziel(p: Vector3) -> Vector2:
-	if aim != null and is_instance_valid(aim) and aim.visible and not aim.down and aim.dead_at < 0:
-		return Vector2(aim.position.x - p.x, aim.position.z - p.z)
-	return _zum_feind(p)
-
-
 func _zum_feind(p: Vector3) -> Vector2:
 	var best := Vector2.ZERO
 	for o in kampfort.figures.values():
