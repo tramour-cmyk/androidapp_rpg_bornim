@@ -371,3 +371,4 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2088 | lauf.py/probelauf.py: Planer-Starts ohne Spur (760-Ü2), 1709 trotz Ruhen mehrfach gestartet (1709-Ü3), urteil() liest Chefbilligung 18.11. wegen Vorentscheid falsch (458.3-Ü4) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2090 | Claude Skills gegen Ablaufproblem und große Sitzungen, Rollen als Skills? (Chef 29.11., 19:56) | 7 | B Abläufe | M | – | – | – | *in Arbeit, Sokrates recherchiert* | *–* | *0* | *–* |
 | 2092 | Werkzeugsperre: Disponent startet keinen eigenen Nachfolger (Haken gegen create_session), Neustart nur aus der Wurzel (Chef 29.11., 20:24) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2093 | Von Werkzeug (Startwarnung Größe, 1642, seit 29.11., 14:30): docs/ARBEIT-BETRIEB.md hat 45950 Bytes (Grenze 30000), Erledigtes streichen | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *–* |
