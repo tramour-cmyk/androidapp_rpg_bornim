@@ -1673,7 +1673,9 @@ func _held_wechsel() -> bool:
 func _wechsel_gehen(rueck: bool, n: int) -> void:
 	if down or not is_inside_tree():
 		return
-	if not _strecke_frei(position, home) and n < WARTE_MAX * 2:
+	# 2071 (tausch_1041 nach 2046: der Held ging zurück, während der Söldner seinen Seitschritt noch ausrollte, 7 Bilder zugleich;
+	# DESIGN-GEGNER.md 5 „nacheinander“): gegangen wird erst, wenn kein Eigener mehr im Seitschritt beiseite ist
+	if (not _strecke_frei(position, home) or _eigener_tritt_beiseite()) and n < WARTE_MAX * 2:
 		if n == 0 and not rueck:
 			var sp := Arena.seitlich(Vector2(position.x, position.z), Vector2(home.x, home.z), weg_laenge(), umriss_r(), _kreise())
 			if sp != Vector2(position.x, position.z):
@@ -1683,8 +1685,10 @@ func _wechsel_gehen(rueck: bool, n: int) -> void:
 				var v := _wechsel_mps(true) * WECHSEL_LANGSAM
 				var nm := _gang_ss("Gehen")
 				tween = create_tween()
+				tritt_beiseite = true
 				tween.tween_callback(func(): anim.play(nm, 0.15, WECHSEL_LANGSAM))
 				_lauf_gerade(tween, position, nach, position.distance_to(nach) / maxf(v, 0.1))
+				tween.tween_callback(func(): tritt_beiseite = false)
 				tween.tween_callback(_idle)
 				tween.tween_interval(WARTE_S)
 				tween.tween_callback(func(): _wechsel_gehen(rueck, n + 1))
@@ -1714,6 +1718,13 @@ func _wechsel_gehen(rueck: bool, n: int) -> void:
 	tween.tween_callback(func(): anim.play(nm, 0.12, 1.0))
 	tween.tween_property(self, "position", home, dauer)
 	tween.tween_callback(func(): _face(); _idle())
+
+
+## 2071: im Seitschritt beim Platzwechsel (_wechsel_gehen), bis er steht
+var tritt_beiseite := false
+
+func _eigener_tritt_beiseite() -> bool:
+	return kampfort.figures.values().any(func(o): return o != self and o.fighter.side == fighter.side and o.visible and not o.down and o.tritt_beiseite)
 
 
 ## 1041: Tempo (m/s) der Schritte beim Platzwechsel, vorwärts oder rückwärts; 0, wenn die Figur keine Gehbewegung dafür hat
