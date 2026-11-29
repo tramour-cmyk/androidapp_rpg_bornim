@@ -1528,3 +1528,4 @@
 2026-11-29 20:36:26	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/karla-2089-sprache
 2026-11-29 20:55:00	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	HEAD
 2026-11-29 21:56:16	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/figur-1694-faust
+2026-11-29 21:56:23	probelauf	1702: Bild oder Film an den Chef nur aus dem gepushten Stand; nicht committet: godot/skripte/tragen.gd, godot/tests/faust_1694.gd, godot/tests/netz_mess.gd. Erst committen und pushen; eigene Messläufe	claude/figur-1694-faust
