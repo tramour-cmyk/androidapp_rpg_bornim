@@ -154,3 +154,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R141 | Q QS | 1955 | geschlossen | Prüfer ja 20:34, nur Text; claude/1955-rollennamen (05046b79c) nach main (Sokrates 21:11); Hinweis Ü5 als Folgevorgang | 29.11., 21:10 | offen |
 | R142 | B Abläufe | 1388 | geschlossen | Zählung 16.–22.11. 40,9 %, ab 23.11. 39,1 %, rot auf main 0; kein Bau (Sokrates 21:12) | 29.11., 21:11 | offen |
 | R143 | B Steuerung | Betrieb | create_trigger in Sitzung cse_01Hmoj79gS8YqQ6yZFFMqKpE: [Destructive or Unwanted Actions] | create_trigger abgelehnt (PermissionDenied) | 30.11., 00:07 | offen |
+| R144 | B Steuerung | Betrieb | lauf.py: WARNUNG-LAUT Start Arbeitsplaner nicht angekommen: Startsperre 30.11., 00:04, keine Sitzung Arbeitsplaner seither; Disponent: START ausführen oder mit --ohne NR:Grund ausschließen (837) | Start Arbeitsplaner nicht angekommen: Startsperre ohne Sitzung (Neustart gescheitert) | 30.11., 00:11 | offen |
