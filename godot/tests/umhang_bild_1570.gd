@@ -23,7 +23,10 @@ func _bilder(n: int) -> void:
 
 func _speichern(stelle: Vector2) -> void:
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(aus)
+	var bild := root.get_texture().get_image()
+	bild.save_png(aus)
+	# 1570 (29.11.): unproject_position rechnet im Ansichtsmaß (1080x2340, stretch canvas_items), das Bild hat Fenstergröße (540x1170)
+	stelle *= Vector2(bild.get_size()) / root.get_visible_rect().size
 	print("STELLE1570 %s %d %d" % [fall, int(stelle.x), int(stelle.y)])
 	print("BILD ", aus)
 	quit(0)
@@ -58,7 +61,9 @@ func _welt() -> void:
 	# Zweihändergang (tragen.gd GANG_ZWEI -> „axt“); ein Zweihändermodell ist im Bau von main nicht (daten/waffen), darum der Gang allein
 	if not kl and h.waffengang == "" and h.anim and h.anim.has_animation("Gehen_axt"):
 		h.waffengang = "axt"; h.gang_w = HeldFigur.TAKT_GEHEN; h.renn_w = HeldFigur.TAKT_RENNEN
-	h.setze(Vector2i(19, 15), "DOWN")
+	# 1570 (29.11.): von 19,15 nach Nordosten lief der Wachsoldat unter ein Hausdach (Bild main 18:13, verdeckt); vom freien Platz,
+	# auf dem die Klosterschülerin endet, nach Nordosten
+	h.setze(Vector2i(19, 15) if kl else Vector2i(16, 12), "DOWN")
 	spiel.kamera.nah = true
 	spiel.kamera.zoom = spiel.kamera.NAH
 	spiel.kamera.springe()
@@ -102,12 +107,12 @@ func _kampf() -> void:
 	while kf.playing and Time.get_ticks_msec() < bis:
 		await process_frame
 	kf.playing = true
-	var fg = null
+	# 1570 (29.11.): der Held heißt „hero“ (probe.gd _start); die erste Nicht-Monster-Figur war im Bild main 18:13 die Begleiterin mit Stab
+	var fg = kf.figures.get("hero")
 	for id in kf.figures:
 		var f = kf.figures[id]
 		f.set_process(false)
-		if f.fighter.monster == null and fg == null: fg = f
-		else: f.visible = false
+		if f != fg: f.visible = false
 	var sk := Gebiet.finde(fg, "Skeleton3D") as Skeleton3D
 	var mitte: Vector3 = kf._ground(0, 0)
 	var cam: Camera3D = kf.cam
@@ -134,6 +139,12 @@ func _kampf() -> void:
 	if not Signatur.wache(kf, self, "Bild 1570"):
 		return
 	await _bilder(10)
+	# 1570 (29.11., Bild main 18:13: Bedienung sichtbar, Ausschnitt nicht vergrößert): Bedienung ganz aus, Ausschnitt nach dem Warten neu
+	for n in kf.find_children("*", "CanvasLayer", true, false): n.visible = false
+	if kf.ui != null: kf.ui.visible = false
+	cam.size = kf.base_size
+	cam.frustum_offset = kf.base_off
+	await _bilder(2)
 	print("KAMPF1570 Haltung %s, Waffe %s" % [halt, fg._waffe_id()])
 	# linke Flanke: neben spine_02 auf Höhe der Achsel, nach links (Figur +X)
 	var fl := sk.global_transform * (sk.get_bone_global_pose(sk.find_bone("spine_02")).origin + Vector3(0.22, 0.0, 0.0))
