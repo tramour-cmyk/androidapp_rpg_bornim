@@ -29,4 +29,4 @@
 
 ## Übergabe
 
-- 29.11., 15:09, `77CZXC` (407 Tsd.): 2071 A, 2040 A, 1270.7 A, 2078 A (Profil Disponent „Sparsam“), andere Bereiche an (13:19), 2080 Jetzt. Offen: Chefsache 2029 (Deckel, Helm B Gitter, Lizenz hats02) und 1694-Ü53/54 anlegen; Wache Punkt 1 meldet BLOCKED-Sitzungen mit Frage an Sokrates als „wartet auf dich“: Votum Profil-Satz „nur Freigabe-Dialog, nie needs_action“, an Chef; Uhr Disponent-Lauf hängt an …77oo5o, Alter Ego wartet auf Chef-Freigabe; 2078 Grenze 200/300 offen. AE …77nQ1F, Disp. …75qt3d. Letzte Antwort: 15:09. Nachfolger: Sokrates – Leitung.
+- 29.11., 18:34, `78ZeZa` (357 Tsd.): 2029 A, 2071 B (Kamera zieht auf), 2078 A, 1694 D, 2087 nein, 458.3 👎 (Chef). Offen beim Chef (Telegram): 2071 Rahmen 15 $ (49,41 $), 1589.6 Reihen-Rest eigener Vorgang, Votum Disponent nach Geld statt Token (Chat 18:28), Werkzeugsperre Disponent startet keinen Nachfolger; Alter-Ego-Start per Hand (Datei 18:27). Fehlerlehre: reaktionen.py vor jedem „offen“. Letzte Antwort: 18:28. Nachfolger: Sokrates – Leitung.
