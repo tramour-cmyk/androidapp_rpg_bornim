@@ -32,4 +32,4 @@
 
 ## Übergabe
 
-- 29.11., 07:08, `77oy1b`: 2065 wartet auf 2071 (2071 vor 1588); 1535 Variante (4), Rest 2074 (ruht); 2046 Chefsache (Obergrenze A, Telegram 07:08). Offen beim Chef: 2046, 2072, 2073. Wache …79yaFm, Alter Ego …7A4YAK, Disponent …77SZ9Y. Letzte Antwort: 07:08. Nachfolger: Sokrates – Leitung.
+- 29.11., 07:08, `77oy1b`: 2065 wartet auf 2071 (2071 vor 1588); 1535 Variante (4), Rest 2074 (ruht); 2046 A (Chef 09:15), Profil Kampf 1.874 B. Offen beim Chef: 2072, 2073. Wache …79yaFm, Alter Ego …7A4YAK, Disponent …77SZ9Y. Letzte Antwort: 09:16. Nachfolger: Sokrates – Leitung.
