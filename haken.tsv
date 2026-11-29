@@ -1508,3 +1508,4 @@
 2026-11-29 14:24:41	probelauf	1129 A 3b: `MESS=` gilt nur für eigene Mess- und Testläufe ohne Bild und Film. Für ein Bild oder einen Film `PROBE=<Nr>`; die Laufbremse (1766) gilt nur dafür.	claude/figur-2045-kutte
 2026-11-29 14:25:50	probelauf	1702: die Modelle am Rechner sind zum Stand 5a000419d gebaut, die Bauskripte haben sich seither geändert; erst `python3 tools/godot/bau_am_rechner.py --cache --laden`, dann der Lauf.	claude/figur-2045-kutte
 2026-11-29 14:29:17	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	HEAD
+2026-11-29 15:10:33	startsperre	Startsperre fehlt (750 A): für Sokrates steht in den letzten 10 Minuten keine „Startsperre … Start Sokrates“ auf main (letzte 29.11., 12:42). Ford: erst `python3 tools/lauf.py --sperre --besetzung`, p	HEAD
