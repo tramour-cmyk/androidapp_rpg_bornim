@@ -4,8 +4,8 @@
 # Vorher einmal: add_repo bornim-kaufmodelle, nach /home/user/bornim-kaufmodelle klonen (die Anhänge holt dieses Skript),
 # Blender als Modul: python3 -m venv ~/bl && ~/bl/bin/pip install bpy==5.2.3 numpy pillow; ln -s ~/bl bl (im Repo, nicht committen).
 # Aufruf im Repo: python3 tools/godot/bau_am_rechner.py [--laden] [--cache] [Schritt-Anfang …]
-#   ohne Schritte: Karten und Texte, CC0, Modelle, Held je Klasse, Kampfort (am Rechner mit 4 Kernen etwa 35 Minuten)
-#   --cache (854): ohne Schritte erst Karten und Texte, dann je Block (figur, dorf, klassen, leute, kampf) die gebauten Modelle aus dem
+#   ohne Schritte: Karten und Texte, private Schritte aus godot.yml (1970), CC0, Modelle, Held je Klasse, Kampfort (am Rechner mit 4 Kernen etwa 35 Minuten)
+#   --cache (854): ohne Schritte erst Karten und Texte, die privaten Schritte (1970), dann je Block (figur, dorf, klassen, leute, kampf) die gebauten Modelle aus dem
 #   Kaufrepo (kauf_cache.py, wenige Minuten); nur was fehlt --laden und Bau, danach ablegen, damit die nächste Sitzung nicht bei Null
 #   anfängt
 #   danach: cd godot && ~/godot/godot --headless --import --path . ; dann die Tests wie im Prüfschritt
@@ -18,7 +18,14 @@ KAUF = os.environ.get('KAUF', '/home/user/bornim-kaufmodelle')
 RT = os.environ.get('RUNNER_TEMP', '/home/user/rt')
 # 854 (Tom 10.11., 14:55): „Leute bauen“ wie auf dem Bauserver vor „Kampfort bauen“ (daten/leute, daten/waffen; Kampfort liest
 # daten/waffen, die Kaufschilde ersetzen dort shield und round_shield)
-SCHRITTE = ['Karten und Texte', 'CC0-Pakete', 'Modelle bauen', 'Held je Klasse', 'Leute bauen', 'Kampfort bauen',
+# 1970 (Emil 22.11. zu 1566: Bilder am Rechner zeigten still unser Wasser statt R10): eine Regel für alle privaten Schritte
+# aus godot.yml („… privat)“: Gras-Kit, Effekte, Beams, Geschosse, Pfeil, Wasser …), in der Reihenfolge des Bauservers. Ausgelassen
+# nur „Gekaufte Modelle (privat)“: das ist kauf_laden.sh mit gh, am Rechner laden() (--laden)
+def privat():
+    steps = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']['steps']
+    return [s['name'] for s in steps if 'privat' in s.get('name', '') and 'kauf_laden.sh' not in s.get('run', '')]
+
+SCHRITTE = ['Karten und Texte'] + privat() + ['CC0-Pakete', 'Modelle bauen', 'Held je Klasse', 'Leute bauen', 'Kampfort bauen',
             'Held in den Kampfort']   # 1114
 
 def laden():
@@ -76,8 +83,10 @@ def cache(mit_laden):
     e = os.path.join(RT, 'kauf_env'); os.makedirs(RT, exist_ok=True); open(e, 'w').close()
     subprocess.run(kc + ['pruefen', '--env', e], cwd=REPO)
     os.environ.update(dict(z.strip().split('=', 1) for z in open(e) if '=' in z))
-    if os.environ['KAUF_ALLES'] != 'treffer' and mit_laden:
+    # 1970: die privaten Schritte brauchen die Anhänge (stufe1) auch, wenn alle Blöcke trafen; laden() holt nur, was fehlt
+    if mit_laden:
         laden()
+    schritte(privat())
     if os.environ['KAUF_ALLES'] != 'treffer':
         schritte(['Modelle bauen'])
     if os.environ['KAUF_KLASSEN'] != 'treffer':
