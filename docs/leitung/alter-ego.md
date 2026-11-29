@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 16:26 2078 Ursache …78cB7R an Sokrates: Start 85 Tsd., erster Zug +69; Ausgaben 213 KB (list_sessions 49, ReadNotifications 31, archive_session 26 roh); 43 KB Startaufträge inline; 15 Auto-Hintergrund-Bash → 10 Zusatzzüge. Vorschlag: Startauftrag als Verweis <500 Byte; Sitzungs-Werkzeug mit Ein-Zeilen-Ausgabe. Zeilen 1589.4-Ü58/1627-Ü1/709-Ü1 an Disponent (Vertretung); Xaver auf 2045 hingewiesen.
 - 29.11., 16:22 Runde: Disponent …78cB7R 264 Tsd. nach 55 Min. (Sparsam wirkt nicht; Vorgänger 199/60 Min.), Sokrates 205; Uhren ✓; Zeilen an archivierte Halter 1589.4-Ü58, 1627-Ü1, 709-Ü1; Blockierte Zeno 2071, Olga 1676, Xaver 2045 → an Sokrates.
 - 29.11., 15:26 Disponent neu …78cB7R (Sokrates 15:27): Lauf-Uhr trig_01TEcD18… an ihn, trig_01WJPTS9… aus; Token-Messung für 2078 A in den Runden 16:22/17:22.
 - 29.11., 15:25 Chef 15:25 „kümmere dich, Stundenuhr“: Supervisor-Runde trig_01LohYAy… (:22) angelegt; Lauf-Uhr neu trig_01WJPTS9… an …75qt3d, alte trig_01C3riMx… und Brücke trig_01NCdrxo… aus. Archivieren leerer …77oo5o gesperrt (harmlos, keine Uhr mehr dort).
