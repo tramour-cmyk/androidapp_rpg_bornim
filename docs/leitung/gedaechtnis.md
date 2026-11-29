@@ -27,7 +27,7 @@
 - Neustart vom Daddy (Chef 28.11., 10:08): neues Alter Ego startet Disponent und Sokrates neu.
 - Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09).
 - Starttexte als Codeblock.
-- Ab 20:00: Bilder 1535/1655/2028 Eilt; 301 ohne 1270.6, grün nach main.
+- 301 ohne 1270.6, grün nach main.
 - 1694-Ü53/54, 2029-Ü33/34 (Figuren) ruhen unter „nur Kampf“ bis Chefwort Figuren.
 
 ## Übergabe
