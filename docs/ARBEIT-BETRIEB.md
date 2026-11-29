@@ -128,3 +128,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 13:24 29.11.: Startsperre 13:24 Start Figur (lauf.py, Figur 2074 Volker)
 - 13:25 29.11.: Startsperre 13:25 Start Figur (lauf.py, Figur 2045 Wiebke)
 - 13:28 29.11.: Startsperre 13:28 Start Kampf (lauf.py, Kampf 2071 Zeno)
+- 13:37 29.11.: Startsperre 13:37 Start Prüfer (lauf.py, Prüfer 2039 Arne)
