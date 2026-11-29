@@ -28,7 +28,7 @@
 - Starttexte als Codeblock.
 - 2045 Kutte: Prüfer Viola …75nwBh (18:41); bei ja Vorlage an Chef.
 
-- 29.11. Sokrates `79gS8Y`: 709 B (ruht bis Arena in main). 2033 beim Chef (Telegram 23:09, Votum A). 1694-Ü59: Chefsache nach Kostenmeldung Gerda (Patch docs/entwurf/1694-faust-d.patch). 1189: Prüfer, dann mischen.
+- 29.11. `79gS8Y`: 709 B ruht. 2033 beim Chef (23:09). 1694-Ü59 Chefsache nach Kosten Gerda. 1189 nach Prüfer mischen.
 
 ## Übergabe
 
