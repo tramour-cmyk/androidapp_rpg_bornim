@@ -278,10 +278,14 @@ static func weg_kapsel(a: Vector2, b: Vector2, laenge: float, r: float) -> Array
 ## keinem näher kommen, als sie ihm am Start steht
 static func strecke_frei(a: Vector2, b: Vector2, laenge: float, r: float, andere: Array, ende := []) -> bool:
 	# 2071 A (Chef 29.11., 12:45): kein Weg endet außerhalb des Felds, wer schon draußen steht, darf nur hinein
+	# (Kapseln wie sie gehen und am Ziel stehen, nicht der Kreis um die ganze Länge: ein Wolf hielt sonst quer zur Grenze 1,19 m statt
+	# seiner Breite; wege_15894 4 -> 3 Fehler)
 	if not feld.is_empty():
-		var rr := r + 0.5 * laenge
-		var tb := feld_tiefe(b) - rr
-		if tb < -GLEICH and tb < feld_tiefe(a) - rr - GLEICH:
+		var kreis := func(p: Vector2) -> Array: return [[p, p, r + 0.5 * laenge]]
+		var ka: Array = [kapsel(a, b - a, laenge, r)] if a.distance_to(b) > GLEICH else kreis.call(a)
+		var kb: Array = kapseln(ende) if not ende.is_empty() else ([kapsel(b, b - a, laenge, r)] if a.distance_to(b) > GLEICH else kreis.call(b))
+		var tb := feld_tiefe_kapseln(kb)
+		if tb < -GLEICH and tb < feld_tiefe_kapseln(ka) - GLEICH:
 			return false
 	var weg := weg_kapsel(a, b, laenge, r)
 	var start := weg_kapsel(a, a + (b - a) * GLEICH, laenge, r) if a.distance_to(b) > GLEICH else weg
@@ -332,6 +336,14 @@ static func feld_tiefe(p: Vector2) -> float:
 	var t := INF
 	for h: Array in feld:
 		t = minf(t, (h[0] as Vector2).dot(p) - float(h[1]))
+	return t
+
+
+## 2071 A: wie tief Kapseln [ks] ([p, q, r]) mindestens im Feld liegen (das Feld ist konvex: beide Enden mit Dicke genügen)
+static func feld_tiefe_kapseln(ks: Array) -> float:
+	var t := INF
+	for c: Array in ks:
+		t = minf(t, minf(feld_tiefe(c[0]), feld_tiefe(c[1])) - float(c[2]))
 	return t
 
 
