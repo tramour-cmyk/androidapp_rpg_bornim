@@ -24,12 +24,9 @@
 
 - delete_trigger gesperrt (27.11.).
 - Uhren hängt Alter Ego um.
-- Neustart vom Daddy (Chef 28.11., 10:08): neues Alter Ego startet Disponent und Sokrates neu.
 - Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). AE …77nQ1F, Disp. …75tQ7B.
-- Beim Chef: 2078 Grenze (13:04), Bereiche (12:53), dreh_1072 am Film.
 - Starttexte als Codeblock.
-- 1694-Ü53/54, 2029-Ü33/34 (Figuren) ruhen unter „nur Kampf“ bis Chefwort Figuren.
 
 ## Übergabe
 
-- 29.11., 12:41, `77oy1b` (325 Tsd.): 1655, 2028 auf main; 1535 ruht im Deckel, Rest 2074; 2046 A läuft auf 2071-Zweig; 2071 Bildrand beim Chef (Telegram 11:04, Votum Arena endet am Boden). Kamera 1402 ruht (Chef 12:43). Wache …76TGHU, Alter Ego …77qHPQ, Disponent …7AArfm. Letzte Antwort: 12:40. Nachfolger: Sokrates – Leitung.
+- 29.11., 15:09, `77CZXC` (407 Tsd.): 2071 A, 2040 A, 1270.7 A, 2078 A (Profil Disponent „Sparsam“), andere Bereiche an (13:19), 2080 Jetzt. Offen: Chefsache 2029 (Deckel, Helm B Gitter, Lizenz hats02) und 1694-Ü53/54 anlegen; Wache Punkt 1 meldet BLOCKED-Sitzungen mit Frage an Sokrates als „wartet auf dich“: Votum Profil-Satz „nur Freigabe-Dialog, nie needs_action“, an Chef; Uhr Disponent-Lauf hängt an …77oo5o, Alter Ego wartet auf Chef-Freigabe; 2078 Grenze 200/300 offen. AE …77nQ1F, Disp. …75qt3d. Letzte Antwort: 15:09. Nachfolger: Sokrates – Leitung.
