@@ -153,3 +153,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R140 | E Oberfläche | 2089 | geschlossen | Chef 👍 20:59 (Nachricht 5188), Prüfer ja 20:55; claude/karla-2089-sprache (53c92a25e6) nach main (Sokrates 21:09) | 29.11., 21:10 | offen |
 | R141 | Q QS | 1955 | geschlossen | Prüfer ja 20:34, nur Text; claude/1955-rollennamen (05046b79c) nach main (Sokrates 21:11); Hinweis Ü5 als Folgevorgang | 29.11., 21:10 | offen |
 | R142 | B Abläufe | 1388 | geschlossen | Zählung 16.–22.11. 40,9 %, ab 23.11. 39,1 %, rot auf main 0; kein Bau (Sokrates 21:12) | 29.11., 21:11 | offen |
+| R143 | B Steuerung | Betrieb | create_trigger in Sitzung cse_01Hmoj79gS8YqQ6yZFFMqKpE: [Destructive or Unwanted Actions] | create_trigger abgelehnt (PermissionDenied) | 30.11., 00:07 | offen |
