@@ -126,6 +126,7 @@ var halt = null         # pfotenhalt.gd am Skelett (Tiere mit Wurzelweg): Pfoten
 var fidget_at := 0      # Chef 08:57 (8): in Ruhe ab und zu Lefzen zeigen oder scharren (ms)
 var paws: Array = []    # Runde 14: Kontaktschatten je Pfote [Knochen, Länge, Fleck]
 var hurt_at := -1.0      # 249: seit wann (kampfort.clock_ms) der Getroffene zittert
+var zittern_von := Vector3.INF     # 2071: von wo der Treffer kam (Welt), das Zittern geht nie dorthin
 var model_rest := Vector3.ZERO
 var gob_h := 0.0        # Goblin: Scheitel in Modellmetern (goblin-info.json), für Namen und Ansage (head())
 ## 348.12f (Chef 27.10., 18:01, Archiv: „Bewegungen mit Ortswechsel im Kampfort, nicht auf der Stelle“): Wurzelweg je Bewegung
@@ -1436,7 +1437,16 @@ func _shake() -> void:
 		model.position = model_rest + taumel_off
 		return
 	var dx: float = sin(kampfort.clock_ms / 30.0) * 4.0 * h * kampfort.m_per_dp(global_position)
-	model.position = model_rest + inv * Vector3(dx + sway, 0, 0)
+	# 2071 (wolf_mess_438: der Kiefer des Wolfs 1 Bild −0,028 m im Becken, weil das Zittern den Helden 1–2 cm in den Biss schob): nie
+	# zum Angreifer hin, nur quer und von ihm weg
+	var v := Vector3(dx, 0, 0)
+	if zittern_von != Vector3.INF:
+		var d := Vector3(zittern_von.x - global_position.x, 0.0, zittern_von.z - global_position.z)
+		if d.length() > 0.01:
+			d = d.normalized()
+			if v.dot(d) > 0.0:
+				v -= d * v.dot(d)
+	model.position = model_rest + inv * (v + Vector3(sway, 0, 0))
 
 
 ## 1036 (alt BattleScreen: „stunned: the body sways, dazed“, sin(t / 380 ms) · 3,5 dp): wer betäubt ist, schwankt seitlich, weich
@@ -4658,7 +4668,7 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 	get_tree().create_timer(maxf(0.1, rest - 0.1)).timeout.connect(func() -> void: if String(anim.current_animation) == nm: _idle_wenn_frei())
 
 
-func hurt(after_ms: int, dies: bool, schwer := false, art := "") -> void:
+func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.INF) -> void:
 	# 406: mit Schild erst die Abwehr (vor dem Aufschlag), die nicht hält: beim Aufschlag Treffer mit dem Schild oben. 709 (Chef
 	# 08.11., 21:36: die Angriffe sollen den Gegner treffen; t269.21, Chef 16:06: „Schild immer gehoben“): im Nahkampf nur noch gegen
 	# Geschosse; Biss und Hieb, die treffen, kommen am Schild vorbei an den Körper (Figur._bite_plan, _held_schlag)
@@ -4669,6 +4679,7 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "") -> void:
 		model_rest = model.position - taumel_off     # 1036: ohne das Schwanken des Betäubten
 	# 249: wie im alten MARS nur Zittern und Blut; das orange Aufleuchten wirkte als greller Scherenschnitt (Prüfer 26.10.)
 	hurt_at = kampfort.clock_ms
+	zittern_von = von
 	_schnaufen(0.8)
 	if dies:
 		die()
