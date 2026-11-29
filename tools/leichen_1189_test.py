@@ -33,7 +33,9 @@ schreib("LISTE-VORGAENGE.md", "# Liste\n\n" + KOPF + zeile("9101", "Chef") + zei
 schreib("LISTE-VORGAENGE-ARCHIV.md", "| Nr. | Titel | Besitzer | Kl. | Bereich | Kosten | Vorrat | Stand |\n|---|---|---|---|---|---|---|---|\n"
         "| 9103 | Alt | Tom | M | Q QM | – | – | erledigt 20.11. |\n")
 # Vorgangsarchiv: Urteil 29.11., 10:00 nennt 9105 (ohne Zeile, ohne Archiv: K), 9102 (erledigt) und 9103 (Archiv): kein Fund
-schreib("VORGANGSARCHIV.md", "# Archiv\n\n- **9105, 9102, 9103 A** (29.11., 10:00, Chef): ja\n- **9109 A** (25.11., 10:00, Chef): alt\n")
+schreib("VORGANGSARCHIV.md", "# Archiv\n\n- **9105, 9102, 9103 A** (29.11., 10:00, Chef): ja\n- **9109 A** (25.11., 10:00, Chef): alt\n"
+        "- **9300.4 bestanden** (29.11., 11:00, Chef an Sokrates): Prüfpunkt 4 von t9300\n")
+schreib("vorgang/B9300.md", "# B9300 · Prüfliste t9300\n")  # 1189-Ü6 (Prüfer 22:20): 301.6–301.10 waren Buildpunkte von t301
 def chefwort(nr, zeit): schreib("vorgang/%s.md" % nr, "# %s · Test\n\n## Chefworte\n\n- **%s**, Chef in Sitzung X (`session_t`):\n> ja\n" % (nr, zeit))
 chefwort("9101", "29.11., 18:00")  # Zeile wartet auf Chef, älter als das Wort: K
 chefwort("9104", "29.11., 12:00")  # Zeile nach dem Wort geändert (neue Frage): kein Fund (R39)
@@ -65,6 +67,7 @@ kn = lambda: [n for n, _ in K]
 soll("K aus Vorgangsarchiv: 9105 ohne Zeile und ohne Archiv", lambda: ("9105" in kn(), K))
 soll("K aus ## Chefworte: 9101 wartet auf Chef, Wort jünger als die Zeile", lambda: ("9101" in kn(), K))
 soll("erledigte (9102) und archivierte (9103) Nummer: kein Fund", lambda: ("9102" not in kn() and "9103" not in kn(), K))
+soll("Buildpunkt 9300.4 (docs/vorgang/B9300.md): kein Fund (1189-Ü6, R39)", lambda: ("9300.4" not in kn(), K))
 soll("Zeile nach dem Wort geändert (9104), Wort älter 48 h (9107), Chef nicht in ## Chefworte (9108): kein Fund",
      lambda: (not {"9104", "9107", "9108", "9109"} & set(kn()), K))
 
