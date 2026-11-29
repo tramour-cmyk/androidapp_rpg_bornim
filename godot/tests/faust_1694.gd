@@ -1,0 +1,59 @@
+extends SceneTree
+# 1694 D (Chef 29.11., 17:40, Telegram 5174: feste Faust je Griffart, Waffe am festen Haltepunkt; Probe Langschwert Stufe 5 und 11,
+# Großaxt Stufe 1): jeder Held-Körper (Tracht je Geschlecht mal Volk, wie Halt.KORREKTUR) mit der Waffe wie im Spiel (HeldFigur.bewaffne,
+# Tragen) in „Stehen“ und „Gehen_<gang>“; gemessen am gezeichneten Netz in der Endpose (NetzMess.griff im Signal skeleton_updated):
+# Handfläche und jedes Glied zum Griff (cm, negativ: im Holz), Umschlingung; gut nach NetzMess.griff_gut. Großaxt: beide Hände.
+#   xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 540x1170 -s res://tests/faust_1694.gd   (Exit 1 bei Fehler; NUR=<Körper>)
+const WAFFEN := [["longsword", 5, "UNCOMMON"], ["longsword", 11, "RARE"], ["greataxe", 1, "COMMON"]]
+const VOELKER := ["HUMAN", "DWARF", "ELF", "HALFLING", "HALF_ORC"]
+
+func _initialize() -> void:
+	_lauf.call_deferred()
+
+func _lauf() -> void:
+	var faelle := 0; var fehler := 0
+	var trachten: Array = HeldFigur.lade_info().get("trachten", {}).keys()
+	for vo in VOELKER:
+		for tr in trachten:
+			var t := String(tr)
+			if not FileAccess.file_exists("res://daten/held_%s.bin" % t): continue
+			var name := t if vo == "HUMAN" else "%s_%s" % [vo, t]
+			if OS.get_environment("NUR") != "" and not name.contains(OS.get_environment("NUR")): continue
+			for wf in WAFFEN:
+				var m := HeldFigur.baue({"klasse": "", "modell": t, "aussehen": {"geschlecht": t.right(1).to_lower()}, "volk": vo}, [])
+				if m == null: continue
+				root.add_child(m)
+				var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
+				var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
+				var g := {"uid": 1, "base": wf[0], "rarity": wf[2], "ilvl": wf[1], "guete": 0, "rolls": [], "unique": null, "name_seed": 1}
+				HeldFigur.bewaffne(m, sk, {"MAIN_HAND": g})
+				var tg: Tragen = null
+				for c in sk.get_children(): if c is Tragen and c.gang != "schildarm": tg = c
+				if tg == null or ap == null:
+					print("FAUST1694 FEHLER %s %s %d: nicht in der Hand" % [name, wf[0], wf[1]]); fehler += 1; m.free(); continue
+				var seiten := ["r", "l"] if tg.gang == "axt" else ["r"]
+				for bew in ["Stehen", "Gehen_" + tg.gang]:
+					if not ap.has_animation(bew): continue
+					ap.play(bew, 0.0)
+					for f in 10: await process_frame
+					for s in seiten:
+						var werte := []
+						var cb := func(): werte.append(NetzMess.griff(sk, s, tg.waffe, tg.halt))
+						sk.skeleton_updated.connect(cb)
+						for f in 6: await process_frame
+						sk.skeleton_updated.disconnect(cb)
+						var gl := werte.filter(func(e): return e.ecken > 0 and not e.has("leer"))
+						faelle += 1
+						if gl.is_empty():
+							print("FAUST1694 FEHLER %s %s %d %s %s: nicht in der Hand (kein Netz am Griff)" % [name, wf[0], wf[1], bew, s]); fehler += 1; continue
+						var w: Dictionary = NetzMess.median(gl)
+						var gut := NetzMess.griff_gut(w)
+						var gf := NetzMess.glieder_fehler(w)
+						print("FAUST1694 %s %s %-10s %d %-15s %s Griff %.1f cm, Handfläche %.1f, Umschlingung %d°, Glieder min %.1f, Kuppen %.1f%s%s" % [
+							"gut   " if gut else "FEHLER", name, wf[0], wf[1], bew, s, 2.0 * float(w.radius), w.kontakt, int(w.umschl), w.tief, w.kuppe,
+							("; " + ", ".join(gf)) if not gf.is_empty() else "", "" if gut else ""])
+						if not gut: fehler += 1
+				m.queue_free()
+				await process_frame
+	print("FAUST1694 %d Fälle, %d Fehler" % [faelle, fehler])
+	quit(1 if fehler > 0 or faelle == 0 else 0)

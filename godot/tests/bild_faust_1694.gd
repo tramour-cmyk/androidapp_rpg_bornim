@@ -1,0 +1,64 @@
+extends SceneTree
+# 1694 D: Prüfbild Langschwert Stufe 5, 11, Großaxt Stufe 1 im Dorf wie der Dorffilm 458.3 (spiel.tscn, Spielkamera nah, Spielshader),
+# Held in „Stehen“ an fester Stelle der Bewegung; je Waffe die Spielkamera (ganzes Bild) und die rechte Hand nah von vorn und von der
+# Seite (eigene Kamera in derselben Welt, gleicher Shader). Bilder nach BILDER=<ordner>/<waffe>-<stufe>-{spiel,vorn,seite}.png.
+#   BILDER=/tmp/x xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 540x1170 -s res://tests/bild_faust_1694.gd
+const WAFFEN := [["longsword", 5, "UNCOMMON"], ["longsword", 11, "RARE"], ["greataxe", 1, "COMMON"]]
+
+func _initialize() -> void:
+	_lauf.call_deferred()
+
+func _bild(pfad: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(pfad)
+
+func _lauf() -> void:
+	var ordner := OS.get_environment("BILDER")
+	var spiel = load("res://spiel.tscn").instantiate()
+	root.add_child(spiel)
+	for i in 5: await process_frame
+	spiel.zustand.minuten = 15 * 60
+	spiel.betrete("village", Vector2i(17, 5), "UP")
+	for i in 5: await process_frame
+	spiel.licht.ziel = 0.0
+	spiel.licht.stelle(0.0)
+	for n in ["mess", "oben", "leiste", "textfeld"]:
+		var k = spiel.ui.get(n)
+		if k: k.visible = false
+	var hw = spiel.held_werte()
+	hw.ausruestung.erase("OFF_HAND")
+	var nah := Camera3D.new()
+	nah.fov = 20.0
+	root.add_child(nah)
+	for i in WAFFEN.size():
+		var e: Array = WAFFEN[i]
+		hw.ausruestung["MAIN_HAND"] = {"uid": 9100 + i, "base": e[0], "rarity": e[2], "ilvl": e[1], "guete": 0, "rolls": [], "unique": null, "name_seed": 1}
+		spiel.held_figur_neu("")
+		spiel.held.richtung = Vector3.ZERO
+		spiel.kamera.zoom = spiel.kamera.NAH
+		spiel.kamera.springe()
+		spiel.kamera.drehe(50.0)
+		for f in 40: await process_frame
+		var ap := Gebiet.finde(spiel.held.modell, "AnimationPlayer") as AnimationPlayer
+		ap.play("Stehen", 0.0); ap.seek(0.5, true); ap.speed_scale = 0.0
+		for f in 5: await process_frame
+		var sk := Gebiet.finde(spiel.held.modell, "Skeleton3D") as Skeleton3D
+		var tag := "%s-%d" % [e[0], e[1]]
+		var kam := root.get_viewport().get_camera_3d()
+		await _bild("%s/%s-spiel.png" % [ordner, tag])
+		var hand := sk.global_transform * (sk.get_bone_global_pose(sk.find_bone("middle_01_r")).origin)
+		# Markierung im Spielbild: Lage der Hand in Bildpunkten
+		var px := kam.unproject_position(hand)
+		print("BILD1694 %s Hand im Spielbild bei %d, %d" % [tag, int(px.x), int(px.y)])
+		var vorn: Vector3 = spiel.held.modell.global_basis * Vector3.BACK
+		var links: Vector3 = spiel.held.modell.global_basis * Vector3.RIGHT
+		for blick in [["vorn", vorn], ["seite", -links]]:
+			nah.global_position = hand + (blick[1] as Vector3).normalized() * 0.55 + Vector3.UP * 0.05
+			nah.look_at(hand, Vector3.UP)
+			nah.make_current()
+			for f in 2: await process_frame
+			await _bild("%s/%s-%s.png" % [ordner, tag, blick[0]])
+			var pn := nah.unproject_position(hand)
+			print("BILD1694 %s %s Hand bei %d, %d" % [tag, blick[0], int(pn.x), int(pn.y)])
+		kam.make_current()
+	quit(0)
