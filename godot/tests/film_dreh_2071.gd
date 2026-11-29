@@ -71,11 +71,16 @@ func _auto() -> void:
 
 func _durchgang(d: int, bis: int) -> void:
 	var n := 0
+	# Bilder vor FILM_AB (im letzten Durchgang) werden nicht gezeichnet (schneller; der Ablauf hängt nicht am Zeichnen)
+	var ab := int(_env("FILM_AB", "0")) if d == int(_env("BIS_D", "1")) else 1 << 30
+	RenderingServer.render_loop_enabled = ab <= 0
 	var ring_seit := -1
 	var id := _env("FIGUR", "wolf3")
 	while n < bis:
 		await process_frame
 		n += 1
+		if n == ab:
+			RenderingServer.render_loop_enabled = true
 		if kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and kf.beats.is_empty():
 			break
 		if kf.ring_open:
