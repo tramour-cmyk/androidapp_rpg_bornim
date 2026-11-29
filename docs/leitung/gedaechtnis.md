@@ -26,6 +26,7 @@
 - Uhren hängt Alter Ego um.
 - Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). AE …79WQsK, Disp. …76WR3F (Tiefe 1).
 - Starttexte als Codeblock.
+- 2045 Kutte: Prüfer Viola …75nwBh (18:41); bei ja Vorlage an Chef (Bild, durchstich_1631 rot nennen).
 
 ## Übergabe
 
