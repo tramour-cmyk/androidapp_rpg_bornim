@@ -165,3 +165,13 @@ dreh_2065, stehen_973, wolf_mess_438. dreh_2065 und stehen_973 kamen mit 9499028
 reihe_1305 Seed 7: Wolf 3 bleibt am Start (0,92, −9,90) stehen, `Arena.rudel_platz` findet keinen Platz mehr; vor der Grenze stand
 er an (−2,49, −4,94), dort 0,53 m im Feld, sein Drehkreis (1,19 m) ragte hinaus. Nicht behoben (Halt Kosten).
 Offen: `tools/t logik`, Filme an der Spitze, Beleglauf. Kein Test, keine Grenze, kein Seed geändert (`git diff d64757eaa --stat -- godot/tests`: leer).
+
+### Nach Sokrates 15:05 (Zeno, 15:13)
+
+9499028a0 und d86ce62e1 zurückgenommen (8f9641c26, 8676c9e9b); `godot/` gleich b17ab9764 (`git diff b17ab9764 -- godot` leer).
+Befund, nicht gebaut: das Feld endet auch vorn (unten im Bild), dort standen in reihe_1305 Held 1,3 m und Söldner 2,6 m „draußen“;
+ohne die vordere Grenze reihe_1305 Seed 9 1 → 0, biss_2071 1 → 0 (GRIMM 0,085 m), wege_15894 5 → 4, aber dreh_2065 0 → 3,
+stehen_973 0 → 1. Liste 13:46 an b17ab9764 (= Spitze): tausch_1041 0, tausch_2071 0 von 32, biss_2071 1 (GRIMM grimm→hero
+Langschwert 0,085 m, 1 Bild; an d64757eaa gleich), ausweichen_546 0, wolf_mess_438 Befunde 3 (an d64757eaa 3), rand_2071 0 von 81.
+`tools/t logik` (mit Kaufmodellen am Rechner): 193 gut, 2 rot (wolf_mess_438, wege_15894; Ü4: 194 gut, 1 rot wolf_mess_438;
+wege_15894 an d64757eaa mit Kaufmodellen auch 5 FEHLER, kommt mit der Grenze 5023eed66).
