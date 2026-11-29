@@ -48,6 +48,16 @@ static func blende(an: bool) -> void:
 
 static func geladen(karte: String, ms: float) -> void: laden[karte] = ms
 
+# 1484 (b): Ladeschritte des letzten Ortswechsels (betrete, Gebiet._ready) in ms; schritt("") beginnt neu, sonst zählt die Zeit seit
+# dem vorigen Aufruf zum genannten Schritt. Liest tests/dorf_laden_1484.gd
+static var schritte := {}
+static var _schritt_t := 0
+static func schritt(name: String) -> void:
+	var n := Time.get_ticks_usec()
+	if name == "": schritte = {}
+	else: schritte[name] = float(schritte.get(name, 0.0)) + (n - _schritt_t) / 1000.0
+	_schritt_t = n
+
 static func kampf_beginn(wo: String) -> void:
 	kampf_wo = wo; kampf_bilder = []; kampf_spitze = {"zeichen": 0, "dreiecke": 0, "grafik": 0.0}
 

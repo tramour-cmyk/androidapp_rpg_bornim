@@ -201,12 +201,14 @@ func licht_nach_uhr(sofort := false) -> void:
 
 func betrete(id: String, t: Vector2i, blick: String) -> void:
 	var t0 := Time.get_ticks_usec()   # 399.1 Gerät: Ladezeit je Ort
+	Messung.schritt("")   # 1484 (b): Ladeschritte
 	if gebiet: gebiet.queue_free()
 	if held: held.queue_free()
 	if leute: leute.queue_free()
 	if herde: herde.queue_free()
 	herde = null
 	if nebel: nebel.queue_free()
+	Messung.schritt("aufräumen")
 	karte = Karte.lade(id, zustand.flaggen)   # 390: Schlagbaum, Tor, Ausgaenge und Wege lesen den Spielstand
 	zustand.setze("besucht:" + id)   # 399.1 Chronik „Die Blutzahnhöhle“ (alt GameState.explored)
 	licht.innen = String(karte.daten.get("art", "")) in ["INTERIOR", "CAVE"]   # 399.1 Grundriss; 492 die Hoehle wie ein Grundriss
@@ -215,10 +217,13 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	licht.herd = "".join(karte.zeilen).contains("Z")   # 399.5 wie alt hasHearth
 	licht.stelle(licht.nacht)
 	licht_nach_uhr(true)   # 555: auch nach dem Laden eines Spielstands um Mitternacht gleich Nacht
+	Messung.schritt("Karte, Licht")
 	gebiet = Gebiet.new(karte)
 	add_child(gebiet)
+	Messung.schritt("Gebiet, Rest")
 	held = Held.new(karte, figur_wahl())   # 376.1 Klasse, Aussehen, Ausruestung; 1168 innen ohne Waffe
 	add_child(held)
+	Messung.schritt("Held")
 	held.setze(t, blick)
 	fackel_neu()   # 399.1 Light.burns
 	held.steht_auf.connect(_betritt)
@@ -229,6 +234,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	for l in Leute.alle(karte, held): leute.add_child(l)
 	for l in Leute.dorftiere(karte, held): leute.add_child(l)   # 348.6 Dorftiere (Chefrunde 28.10., 08:09)
 	held.leute = leute.get_children()
+	Messung.schritt("Leute, Tiere")
 	# 490: Monster auf der Karte und Ueberfall im hohen Gras (Encounters), Heilkraeuter auf den Blumenwiesen des Walds
 	if karte.daten.has("begegnungen"):
 		herde = Herde.new(karte, self)
@@ -259,6 +265,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	_steht_auf(t)
 	spiele(Geschichte.betreten(id, zustand))   # 390: MapDef.onEnter
 	speichere()   # 399: wie alt beim Kartenwechsel
+	Messung.schritt("Herde, Nebel, Klang, Rest")
 	Messung.geladen(id, (Time.get_ticks_usec() - t0) / 1000.0)
 
 func speichere() -> void:
