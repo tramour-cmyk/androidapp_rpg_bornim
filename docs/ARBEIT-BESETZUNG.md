@@ -2,7 +2,7 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 29.11., 16:07 (lauf.py)
+**Stand:** 29.11., 16:08 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
@@ -16,4 +16,3 @@
 | Arbeitsplaner | [Olga – Auftrag 1676: angelegter Umhang des Helden deckt den rechten … (29.11., 15:27)](https://claude.ai/code/session_01Hmoj76RPAiuTyxPKiBpf3W) | 1676 | – | 29.11., 15:30 |
 | Prüfer | [Dana – Prüfer – in Arbeit – 2071 – Spielcode Arena: tausch_1041 Held–Söldner …](https://claude.ai/code/session_01Hmoj79SvHQHPnLLeEpyKRC) | 2071 | – | 29.11., 16:01 |
 | Figur | [Heike – in Arbeit – 2024 – Krogg schlägt beim Prankenhieb mit der freien …](https://claude.ai/code/session_01Hmoj75WQ2CSvetC8bK4tWc) | 2024 | – | 29.11., 16:05 |
-| Arbeitsplaner | [Jana – Auftrag 1709: Blender-Probe gemeinsam am PC des Chefs … (29.11., 16:04)](https://claude.ai/code/session_01Hmoj79nWW4QEU7a6fkBRN8) | 1709 | – | 29.11., 16:05 |
