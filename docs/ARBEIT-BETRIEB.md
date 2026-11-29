@@ -116,3 +116,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 11:36 29.11.: Startsperre 11:36 Start Alter Ego (Neustart-Haken …7A4YAK, Disponent)
 - 12:10 29.11.: Startsperre 12:10 Start Arbeitsplaner Fritz (1627), Lena (709) (Chef 12:09: Arbeitsplaner nicht gesperrt)
 - 12:14 29.11.: Startsperre 12:14 Start Arbeitsplaner Conrad (2074) (Chef 12:12 über Sokrates: Arbeitsplaner nie gesperrt)
+- 12:15 29.11.: Startsperre 12:15 Start Disponent (Neustart-Haken …766mjy)
