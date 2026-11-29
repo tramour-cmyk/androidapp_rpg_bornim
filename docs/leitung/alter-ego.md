@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Supervisor-Runde trig_01LohYAyRnCjioykteP4vpBV; Nachfolger von …77nQ1F). Sokrates session_01Hmoj78ZeZat3YzDyBduqnG (seit 29.11., 15:11, von Alter Ego; Vorgänger …77CZXC). Disponent session_01Hmoj75qt3d6VM1mezRAw8S (Sonnet, seit 29.11., 14:25; Lauf-Uhr trig_01WJPTS9FKTVLiVrB6ykxLQP). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Supervisor-Runde trig_01LohYAyRnCjioykteP4vpBV; Nachfolger von …77nQ1F). Sokrates session_01Hmoj78ZeZat3YzDyBduqnG (seit 29.11., 15:11, von Alter Ego; Vorgänger …77CZXC). Disponent session_01Hmoj78cB7Ryv41Ty9rPXQz (Sonnet, seit 29.11., 15:25, Profil Sparsam; Lauf-Uhr trig_01TEcD18y9Rfji1yJtp1wgoC). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 15:26 Disponent neu …78cB7R (Sokrates 15:27): Lauf-Uhr trig_01TEcD18… an ihn, trig_01WJPTS9… aus; Token-Messung für 2078 A in den Runden 16:22/17:22.
 - 29.11., 15:25 Chef 15:25 „kümmere dich, Stundenuhr“: Supervisor-Runde trig_01LohYAy… (:22) angelegt; Lauf-Uhr neu trig_01WJPTS9… an …75qt3d, alte trig_01C3riMx… und Brücke trig_01NCdrxo… aus. Archivieren leerer …77oo5o gesperrt (harmlos, keine Uhr mehr dort).
 - 29.11., 15:15 Neustart (Notstart): Titel, alte Uhr trig_01HoMUGm… aus; create_trigger (stündlich :22) und send_later vom Rechteprüfer gesperrt → Freigabe beim Chef; Kennung an Sokrates und Disponent; Vorgänger …77nQ1F archiviert.
 - 29.11., 15:13 Übergabe (212 Tsd., Neustart-Haken Erinnerung 2), Startfelder an Disponent.
