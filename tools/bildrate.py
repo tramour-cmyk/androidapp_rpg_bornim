@@ -82,7 +82,7 @@ def bericht(m, g):
 
 def vergleich_zeilen(a, b, na="alt", nb="neu"):
     """Tabelle zweier Messungen nebeneinander, je Ort Ladezeit, Bilder/s, langsamstes 1 %; Zeiten nur vergleichbar auf demselben Prozessor.
-    1484: dazu Zeichenaufrufe, Dreiecke und Grafikzeit (gpu_ms), wenn gemessen; Orte über ORTE hinaus und Namen aus „namen“ der Messung
+    1484: dazu erste 3 Bilder nach dem Laden (bilder3_ms), Zeichenaufrufe, Dreiecke und Grafikzeit (gpu_ms), wenn gemessen; Orte über ORTE hinaus und Namen aus „namen“ der Messung
     (tests/geraete_1484.gd)."""
     gleich = a.get("cpu") == b.get("cpu") and a.get("kerne") == b.get("kerne")
     namen = dict(ORTE) | a.get("namen", {}) | b.get("namen", {})
@@ -90,7 +90,7 @@ def vergleich_zeilen(a, b, na="alt", nb="neu"):
     orte = list(dict.fromkeys(orte))
     spalten = [("laden_ms", "Laden ms"), ("fps", "Bilder/s"), ("eins_ms", "1 % ms")]
     alle = list(a.get("orte", {}).values()) + list(b.get("orte", {}).values())
-    spalten += [(s, n) for s, n in (("gpu_ms", "Grafikzeit ms"), ("zeichen", "Zeichenaufrufe"), ("dreiecke", "Dreiecke k")) if any(s in w for w in alle)]
+    spalten += [(s, n) for s, n in (("bilder3_ms", "Erste 3 Bilder ms"), ("gpu_ms", "Grafikzeit ms"), ("zeichen", "Zeichenaufrufe"), ("dreiecke", "Dreiecke k")) if any(s in w for w in alle)]
     z = [f"### Ladezeit und Bildrate je Ort (1426): {na} gegen {nb}", ""]
     if not gleich:
         z += [f"Andere Prozessoren ({a.get('cpu', '?')} / {b.get('cpu', '?')}): Zeiten nicht vergleichbar.", ""]
