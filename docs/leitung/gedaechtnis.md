@@ -32,4 +32,4 @@
 
 ## Übergabe
 
-- 29.11., 12:41, `77oy1b` (325 Tsd.): 1655, 2028 auf main; 1535 ruht im Deckel, Rest 2074; 2046 A läuft auf 2071-Zweig; 2071 Bildrand beim Chef (Telegram 11:04, Votum Arena endet am Boden). Kamera 1402 ruht (Chef 12:43), Votum in 1402.md. Wache …76TGHU, Alter Ego …77qHPQ, Disponent …7AArfm. Letzte Antwort: 12:40. Nachfolger: Sokrates – Leitung.
+- 29.11., 12:41, `77oy1b` (325 Tsd.): 1655, 2028 auf main; 1535 ruht im Deckel, Rest 2074; 2046 A läuft auf 2071-Zweig; 2071 Bildrand beim Chef (Telegram 11:04, Votum Arena endet am Boden). Kamera 1402 ruht (Chef 12:43). Wache …76TGHU, Alter Ego …77qHPQ, Disponent …7AArfm. Letzte Antwort: 12:40. Nachfolger: Sokrates – Leitung.
