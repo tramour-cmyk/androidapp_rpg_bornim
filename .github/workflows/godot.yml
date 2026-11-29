@@ -774,6 +774,7 @@ jobs:
           # 1286 Strahlprobe verlassen: nach „Zurück“ kein Fehler der Probe (Lauf 510: data.tree null, create_timer auf null, Kampfort frei)
           nebenher strahl_zurueck_1286 'set -o pipefail; timeout 180 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/strahl_zurueck_1286.gd 2>&1 | tee sz1286.log | grep -E "ZURUECK1286|SCRIPT ERROR|ERROR: .*(null|freed|previously)|at: .*strahlprobe" | cut -c1-300; ! grep -qE "at: .*strahlprobe|data.tree. is null" sz1286.log'
           timeout 120 ~/godot/godot --headless --path . -s res://tests/klang_test.gd 2>&1 | grep -E "^(gut|FALSCH)|KLANG|SCRIPT ERROR"   # 399.3
+          set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/spur_1753.gd 2>&1 | grep -E "^FALSCH|SPUR1753|SCRIPT ERROR"   # 1753 Streicherspur nur bei Jägern, Wald und Höhle
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/klang_994.gd 2>&1 | grep -E "^FALSCH|KLANG994|SCRIPT ERROR"   # 994 kein stummer Tierlaut, Wiederholung als eine Zeile
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/staub_990.gd 2>&1 | grep -E "^FALSCH|STAUB990|SCRIPT ERROR"   # 990 Staub im Licht bleibt im Raum
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/parade_seite_662.gd 2>&1 | grep -E "PARADE662|FEHLER|SCRIPT ERROR"   # 662 Parade nach der Seite des Angreifers (Jerry)

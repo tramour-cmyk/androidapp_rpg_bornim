@@ -9,11 +9,12 @@ extends Node
 # Kleines Leben und ferne Laute wie WildSound.kt (517): Vögel am Tag, Grillen und Eule nachts, im Tiefen Wald fernes Wolfsheulen,
 # in der Höhle Grollen im Berg.
 # Noch nicht hier (Folgeschritte 399.3): Leute (Tassen, Stühle, D1.10), Teich, Hühner, pickende Vögel, Regen (gibt es in Godot noch nicht),
-# Bemerkgrenze (Threat).
+# 1753: Bemerkgrenze (Threat) mit Streicherspur in spur.gd.
 # Schwarzblende wie Hush.kt und VeilGate (Music.kt): solange sie steht, schweigen die Effekte (außer Klick und Tür), danach
 # kommen sie in 400 ms wieder; neue Musik und der Höhlenteppich erst nach der Blende und 500 ms Ruhe.
 
 const ORDNER := "res://daten/klang/"
+const SpurS = preload("res://klang/spur.gd")
 
 # Music.kt MusicDirector
 const PLACE_FADE_MS := 2000
@@ -83,6 +84,12 @@ var _leben_ms := 0.0                             # 517: nächstes kleines Leben 
 var _fern_ms := 0.0                              # 517: nächster ferner Laut (WildSound.far)
 var _fern: AudioStreamPlayer                     # 517: von einer Seite, über den Bus „Fern“ mit Panner
 var _ort_k := 1.0                                # 1750: Faktor der Lage (Karte 1, Kampf 0,5) für die Dorftiere
+# 1753: Streicherspur vor dem nahenden Jäger (spur.gd); die Spieler der Musik laufen über den Bus „Ortsmusik“ (unter „Musik“,
+# leiser und mit Tiefpass), die Spur über „Musik“ (folgt Regler und „Musik aus“)
+var spur = SpurS.new()
+var spur_lage: Dictionary = SpurS.KEINE
+var _spur: AudioStreamPlayer
+var _spur_tiefpass: AudioEffectLowPassFilter
 
 
 func _ready() -> void:
@@ -100,9 +107,21 @@ func _ready() -> void:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	if AudioServer.get_bus_index("Ortsmusik") < 0:     # 1753
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.bus_count - 1, "Ortsmusik")
+		AudioServer.set_bus_send(AudioServer.bus_count - 1, "Musik")
+		AudioServer.add_bus_effect(AudioServer.bus_count - 1, AudioEffectLowPassFilter.new())
+	var ob := AudioServer.get_bus_index("Ortsmusik")
+	_spur_tiefpass = AudioServer.get_bus_effect(ob, 0) as AudioEffectLowPassFilter
+	AudioServer.set_bus_effect_enabled(ob, 0, false)
+	spur.zufall.randomize()
+	_spur = AudioStreamPlayer.new()
+	_spur.bus = "Musik"
+	add_child(_spur)
 	for i in 3:
 		var p := AudioStreamPlayer.new()
-		p.bus = "Musik"
+		p.bus = "Ortsmusik"
 		add_child(p)
 		_spieler.append(p)
 	_teppich = _spieler.pop_back()
@@ -223,6 +242,9 @@ func _waehle(sz: String, l: Array) -> String:
 
 
 func _stueck(sz: String, lauf: int, ein_ms: int) -> AudioStreamPlayer:
+	if not SpurS.mit_spur(sz):     # 1753: Kampf, Sieg, Dorf beginnen offen und ohne Spur (die alte Musik ist schon aus)
+		spur.zuruecksetzen()
+		_spur_stellen()
 	if not musik_an:
 		return null
 	var n := _waehle(sz, _stuecke(sz))
@@ -543,6 +565,8 @@ func _process(dt: float) -> void:
 	if _ort_takt >= ORT_TAKT_S:     # WorldScreen.kt: alle 100 ms
 		_ortsklang(_ort_takt * 1000.0)
 		_ort_takt = 0.0
+		spur_lage = _lage_jetzt()
+	_spur_takt(dt * 1000.0)
 	# Footsteps.Feet: ein Schritt, wenn ein Fuß aufsetzt; Gehen und Rennen beginnen mit dem rechten Fuß vorn (held.gd), also bei
 	# 0 und der Hälfte der Runde
 	if _held == null or not is_instance_valid(_held) or _karte == null or not schritte_an or not effekte_an:
@@ -561,6 +585,63 @@ func _process(dt: float) -> void:
 		effekt(schritt_klang(String(_karte.daten.get("art", "")), _karte.id, boden),
 			(SCHRITT_RENNEN if rennt else SCHRITT) * (SCHRITT_TEPPICH if boden == "RUG" else 1.0))
 	_phase = f
+
+
+# ---------------------------------------------------------------- 1753 Streicherspur (Music.kt shade, MusicPlayer.kt layer)
+
+## Die Lage aus der Herde der Karte, auf der der Held steht (spiel.gd herde), nur in Wald und Höhle
+func _lage_jetzt() -> Dictionary:
+	if not SpurS.mit_spur(szene) or _held == null or not is_instance_valid(_held) or _held.get_parent() == null:
+		return SpurS.KEINE
+	return SpurS.aus_herde(_held.get_parent().get("herde"), szene)
+
+
+## Ein Bild: in Wald und Höhle folgt alles der Lage; sonst schweigt die Spur sofort, Musik und Tiefpass bleiben, bis das neue
+## Stück beginnt (_stueck), damit die alte Musik nach „bemerkt“ nicht wieder auftaucht
+func _spur_takt(dt_ms: float) -> void:
+	if SpurS.mit_spur(szene):
+		spur.schritt(dt_ms, spur_lage)
+	else:
+		spur.spur = 0.0
+		spur.name = ""
+	_spur_stellen()
+
+
+func _spur_stellen() -> void:
+	var ob := AudioServer.get_bus_index("Ortsmusik")
+	AudioServer.set_bus_volume_db(ob, linear_to_db(maxf(spur.musik, 0.0001)))
+	AudioServer.set_bus_effect_enabled(ob, 0, spur.dumpf > 0.001)
+	if _spur_tiefpass != null:
+		_spur_tiefpass.cutoff_hz = SpurS.grenze_hz(spur.dumpf)
+	var n: String = spur.name if musik_an else ""
+	if n == "":
+		if _spur.playing and spur.spur <= 0.001:
+			_spur.stop()
+		elif _spur.playing:
+			_spur.volume_db = linear_to_db(maxf(spur.spur * _spur_pegel(), 0.0001))
+		return
+	if _spur.stream == null or _spur.stream.resource_path.get_file().get_basename() != n or not _spur.playing:
+		var s := _strom("music/" + n)
+		if s == null:
+			return
+		if s is AudioStreamOggVorbis:
+			(s as AudioStreamOggVorbis).loop = true
+		if _spur.stream != s or not _spur.playing:
+			_spur.stream = s
+			_spur.volume_db = linear_to_db(0.0001)
+			_spur.play()
+	_spur.volume_db = linear_to_db(maxf(spur.spur * _spur_pegel(), 0.0001))
+
+
+## MusicPlayer.kt: die Spur so laut gegen die Musik wie in Probe 1, in der Höhle so viel leiser wie die Musik dort
+func _spur_pegel() -> float:
+	return PEGEL_HOEHLE if szene == "CAVE" else PEGEL
+
+
+## Für Test und Beleg: läuft die Spur, welche, wie laut (linear), und Musikfaktor und Tiefpass
+func spur_stand() -> Dictionary:
+	return {"name": spur.name, "spielt": _spur.playing, "pegel": spur.spur * _spur_pegel(), "musik": spur.musik,
+		"hz": SpurS.grenze_hz(spur.dumpf) if spur.dumpf > 0.001 else 0.0}
 
 
 # ---------------------------------------------------------------- Keuchen (Panting.kt, 95; Chef 28.10., Test 139.8)
