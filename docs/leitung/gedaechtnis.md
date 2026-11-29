@@ -32,4 +32,4 @@
 
 ## Übergabe
 
-- 29.11., 07:08, `77oy1b`: 2065 wartet auf 2071 (2071 vor 1588); 1535 Variante (4), Rest 2074 (ruht); 2046 A (Chef 09:15), Profil Kampf 1.874 B. Offen beim Chef: 1535 (09:18), 2071 Bildrand (11:04), 2072, 2073; 2046 läuft auf 2071-Zweig;. Wache …76TGHU, Alter Ego …77qHPQ (Tiefe 0, Uhr trig_01UWN8), Disponent …7AArfm. Letzte Antwort: 11:26. Nachfolger: Sokrates – Leitung.
+- 29.11., 12:41, `77oy1b` (325 Tsd.): 1655, 2028 auf main; 1535 ruht im Deckel, Rest 2074 (Planer Conrad); 2046 A läuft auf 2071-Zweig; 2071 Bildrand beim Chef (Telegram 11:04, Votum Arena endet am Boden). Kamera 1402 im Gespräch: Votum Grundsicht mit zwei Fingern + Spiel inszeniert großen Schlag, Vorlage mit Probefilmen auf Chefwort. Planer 1627, 709 laufen, 1708 nächster. Wache …76TGHU, Alter Ego …77qHPQ, Disponent …7AArfm. Letzte Antwort: 12:40. Nachfolger: Sokrates – Leitung.
