@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj77nQ1F2BpYTA6LeFcr (seit 29.11., 13:05, Tiefe 2, Uhr Supervisor-Runde trig_01HoMUGmhMEiyvv5xvhsjBZz; Nachfolger von …77qHPQ). Sokrates session_01Hmoj77CZXCqzLpb595H1ju (seit 29.11., 12:42; Vorgänger …77oy1b übergibt). Disponent session_01Hmoj75tQ7Bi8FTd3bDUmcS (Sonnet, seit 29.11., 12:44, Lauf-Uhr trig_01C3riMx4XNhhoahXKU559jc). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj77nQ1F2BpYTA6LeFcr (seit 29.11., 13:05, Tiefe 2, Uhr Supervisor-Runde trig_01HoMUGmhMEiyvv5xvhsjBZz; Nachfolger von …77qHPQ). Sokrates session_01Hmoj78ZeZat3YzDyBduqnG (seit 29.11., 15:11, von Alter Ego; Vorgänger …77CZXC). Disponent session_01Hmoj75qt3d6VM1mezRAw8S (Sonnet, seit 29.11., 14:25; Lauf-Uhr trig_01C3riMx… hängt an leerer cse_…77oo5o, Umhängen gesperrt, beim Chef). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj77nQ1F2BpYTA6LeFcr (seit 29.11., 13:05, Tiefe 2, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 15:11 Sokrates …77CZXC bat bei 407 Tsd. um Nachfolger → …78ZeZa gestartet (lauf.py --start, Notfall-Startsperre, da --sperre im Detached-Stand nicht pusht).
 - 29.11., 14:55 2078: Ursache belegt (142 Aufrufe/h × 1,5 Tsd.; Neustart-Zweischritt in lauf.py übergangen), Bericht an Chef und Sokrates; Chef 👍 14:35 2078 A: Disponent-Token je Runde, ab 300 Neustart; Profil „Sparsam“ ede00d4358. Disponent neu …75qt3d (14:25); Umhängen der Lauf-Uhr vom Rechteprüfer gesperrt, Freigabe beim Chef.
 - 29.11., 14:00 Chef 14:00 Freigabe: Uhr Supervisor-Runde trig_01HoMUGm… (stündlich :22, 7–23 Uhr) angelegt.
 - 29.11., 13:06 Neustart (Disponent): alte Uhr trig_01UWN8cU… aus; stündliche Uhr per create_trigger vom Rechteprüfer gesperrt → Runde per send_later; Kennung an Sokrates und Disponent; Vorgänger …77qHPQ archiviert.
