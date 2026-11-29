@@ -132,3 +132,36 @@ Abstand Held–Söldner kleinster 0.60 m
 TAUSCH1041 0 Fehler
 ```
 dreh_1072: Behebung c8ac96225 nach Chef 12:48 zurückgenommen (c48e3bc04), nur Film.
+
+## 2071 (Zeno, Kampf, 29.11., 13:29–15:02): Rest der Grenze, Gegenliste Ü4
+
+Am Rechner mit Kaufmodellen (Kaufrepo 0010f9a), Liste je Lauf parallel (4 Kerne), Befehle wie `godot.yml`.
+
+| Commit | was | Messung |
+|---|---|---|
+| b300b8457 | Ausweichen am Ort: ragt eine Haltung aus dem Feld, erst ein Schritt nach innen (`figur.gd _ausweich_feld`) | rand_2071 2 → 0 (rot an 16418e123: GOBLINS, SHAMANS merc 18 px) |
+| b17ab9764 | Platztausch: kann der Kommende nicht beiseite (Seitschritt ginge aus dem Feld), tritt der Zurückgehende beiseite (`figur.gd _kommender_kann_nicht_beiseite`) | tausch_2071 24 → 0 von 32 (rot an d64757eaa, Ursache Grenze 5023eed66) |
+| 9499028a0 | Feld vorn (unten im Bild) ohne Grenze, wie `_im_bild` und rand_2071 (Held 1,3 m, Söldner 2,6 m standen „draußen“) | reihe_1305 Seed 9 1 → 0, biss_2071 1 → 0, wege_15894 5 → 4 |
+| d86ce62e1 | Grenze prüft die Kapsel statt des Kreises um die ganze Länge (`arena.gd feld_tiefe_kapseln`) | wege_15894 4 → 3 |
+
+### Liste Ü4: 3e29d77fb9 (vor der Grenze, hier nachgestellt) / d64757eaa (Übergabe Paula) / d86ce62e1 (Spitze)
+
+| Test | 3e29d77fb9 | d64757eaa | d86ce62e1 |
+|---|---|---|---|
+| rand_2071 | (6 an 8c0fa30b1) | 2 | **0** (81 Figuren, 19 Kämpfe) |
+| tausch_1041 | – | 0 | 0 |
+| tausch_2071 | 0 (Britta) | 24 von 32 | 0 von 32, 0,60 m |
+| biss_2071 | 0 | 1 (GRIMM 0,085 m) | 0 |
+| reihe_1305 Seed 7/9 | 0/0 | 2/1 | **2**/0 |
+| wege_15894 | 0 | 5 | **3** (hinten 5, weicht 2, ruecken 1) |
+| dreh_2065 | 0 (Ü4) | 0 | **3** (RUDEL wolf1 58°, 63°; GRAK 103°) |
+| stehen_973 | 0 (Ü4) | 0 | **1** (WOLVES Seed 1 wolf1 rückt 0,79 m) |
+| wolf_mess_438 | 1 (Bildrand) | 3 | **3** (Bildrand 0; Wolf im Körper/Klinge 4, Klinge ohne Treffer 5 Bilder, Würfelzeile ohne Biss 2) |
+| dreh_1072 F/7/9 | –/–/3 (hier) | 0/0/2 | 0/0/2 (wolf3 124° Bild 1917) |
+| ausweichen_546, ausholen_1000 | 0, gut | 0, gut | 0, gut |
+
+Nicht schlechter als vor der Grenze sind rand, tausch, biss, ausweichen, ausholen; schlechter bleiben reihe_1305 Seed 7, wege_15894,
+dreh_2065, stehen_973, wolf_mess_438. dreh_2065 und stehen_973 kamen mit 9499028a0/d86ce62e1 (an b17ab9764 je 0).
+reihe_1305 Seed 7: Wolf 3 bleibt am Start (0,92, −9,90) stehen, `Arena.rudel_platz` findet keinen Platz mehr; vor der Grenze stand
+er an (−2,49, −4,94), dort 0,53 m im Feld, sein Drehkreis (1,19 m) ragte hinaus. Nicht behoben (Halt Kosten).
+Offen: `tools/t logik`, Filme an der Spitze, Beleglauf. Kein Test, keine Grenze, kein Seed geändert (`git diff d64757eaa --stat -- godot/tests`: leer).
