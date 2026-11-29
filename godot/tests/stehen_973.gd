@@ -10,6 +10,9 @@
 # höchstens Figur.ZUR_SEITE_M ändern (beiseite, figur.gd _gasse; GOBLINS Seed 4: gob2 0,49 m für gob3); jede weitere Änderung im
 # selben Zug ist ein Befund (Prüfer Wanda 26.11., 12:03). Eine Rückkehr gibt es nicht: _gasse setzt den Platz des Gegners auf den
 # Seitschritt, der des Helden bleibt
+# 2046 (Prüfer Fritz 28.11., 23:23; DESIGN-GEGNER.md 5 „wenn ein Vorderer Platz macht“): erlaubt ist der Seitschritt nur dem
+# Vorderen, der dem Eigenen am Zug im Weg steht: näher an dessen Ziel (aim) als er und quer zu seiner Strecke zum Ziel nicht weiter
+# als beider Umriss (umriss_r) plus seine halbe Weglänge (weg_laenge, wie Arena.strecke_frei); jeder andere Seitschritt ist ein Befund
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -25,6 +28,7 @@ func _lauf() -> void:
 	var liste := OS.get_environment("GEGNER") if OS.get_environment("GEGNER") != "" else "WOLVES,GOBLINS"
 	var bis := int(OS.get_environment("SEEDS")) if OS.get_environment("SEEDS") != "" else 4
 	var befunde := 0
+	var vorderer := 0     # 2046: so oft trat ein Vorderer beiseite (erlaubt)
 	var tode := 0
 	for gegner in liste.split(","):
 		for s in range(1, bis + 1):
@@ -82,9 +86,11 @@ func _lauf() -> void:
 						rueckt = false
 					var wer = kf.figures.get(str(kf.shown.get("actor", "")))
 					if rueckt and wer != null and wer != f and wer.fighter.side == f.fighter.side \
-							and rel.distance_to(heim[id]) <= f.ZUR_SEITE_M * f._scale() + 0.01 and beiseite.get(id, -1) != zug_nr:
+							and rel.distance_to(heim[id]) <= f.ZUR_SEITE_M * f._scale() + 0.01 and beiseite.get(id, -1) != zug_nr \
+							and _vorderer(wer, heim[id] + boden, f):
 						rueckt = false     # 2046: ein Seitschritt beiseite je Zug eines Eigenen (DESIGN-GEGNER.md 5); ein zweiter zählt
 						beiseite[id] = zug_nr
+						vorderer += 1
 					if rueckt and offen.get(id, false):
 						offen[id] = false
 					elif tot and rueckt and not f.fighter.fled:
@@ -104,5 +110,20 @@ func _lauf() -> void:
 	if tode == 0:
 		print("  kein Tod gemessen")
 		befunde += 1
-	print("STEHEN973 %d" % befunde)
+	print("STEHEN973 %d (Seitschritt eines Vorderen erlaubt: %d)" % [befunde, vorderer])
 	quit(1 if befunde > 0 else 0)
+
+
+## 2046 (DESIGN-GEGNER.md 5 „wenn ein Vorderer Platz macht“): stand f am Platz [vor] dem Eigenen [wer] auf dem Weg zu dessen Ziel im
+## Weg? Vorn: näher am Ziel als wer; im Weg: quer zur Strecke höchstens beider Umriss plus wers halbe Weglänge
+func _vorderer(wer, vor: Vector3, f) -> bool:
+	var ziel = wer.aim
+	if ziel == null or not is_instance_valid(ziel):
+		return false
+	var a := Vector2(wer.position.x, wer.position.z)
+	var b := Vector2(ziel.position.x, ziel.position.z)
+	var c := Vector2(vor.x, vor.z)
+	if c.distance_to(b) >= a.distance_to(b):
+		return false
+	var nah: Vector2 = Geometry2D.get_closest_point_to_segment(c, a, b)
+	return c.distance_to(nah) <= wer.umriss_r() + f.umriss_r() + wer.weg_laenge() * 0.5
