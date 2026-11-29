@@ -10,8 +10,8 @@ extends RefCounted
 #   Niedrig: Sonnenschatten 1024 px hart, ohne Innenschatten (Kamin, Fackel, Tageslicht), Tusche nur nach Helligkeit, 3D 70 %,
 #            ohne Kits (unser eigenes Gras, unser Rauch und die Lichtinseln)
 # Automatisch (Vorgabe): misst beim ersten Start hinter der Einmess-Blende (spiel.gd einmessen, Chef 06:55, Worte Homer 1365) kurz
-# die Grafikzeit je Stufe am ersten Ort und nimmt die hoechste, die mit Luft reicht (Stellungnahme Sokrates: nicht „beginnend bei Hoch“). Danach misst es mit; braucht die Grafik
-# zehn Sekunden am Stueck mehr als ein Bild bei 60 Hz, geht es eine Stufe herunter, aber erst am naechsten Ladepunkt (Ortswechsel,
+# die Bildzeit je Stufe am ersten Ort und nimmt die hoechste, die mit Luft reicht (Stellungnahme Sokrates: nicht „beginnend bei Hoch“). Danach misst es mit; braucht ein Bild
+# zehn Sekunden am Stueck laenger als der Takt (1270.6: Bildzeit, nicht Grafikzeit), geht es eine Stufe herunter, aber erst am naechsten Ladepunkt (Ortswechsel,
 # Kampfort), nie mitten in der Szene, und sagt es dort einmal („Grafik: Mittel“). Herauf nie von selbst.
 # Gespeichert in user://bild.cfg (Abschnitt „grafik“) neben der Helligkeit. In Laeufen mit Argumenten gilt Hoch wie bisher,
 # ausser --grafik=hoch|mittel|niedrig; ebenso ohne Bildschirm (Tests mit -s).
@@ -42,6 +42,12 @@ const ZIEL_MS := 1000.0 / 60.0                 # ein Bild bei 60 Hz (ohne Takt)
 # 10 % Luft (30 ms) lässt Hoch zu; reicht es an einem schweren Ort nicht, senkt bild() nach RUCKEL_SEK eine Stufe (dafür gebaut)
 const LUFT := 0.9                              # Anfangsmessung: die Stufe muss mit 10 % Luft reichen
 const RUCKEL_SEK := 10                         # so viele Sekunden am Stueck ueber ZIEL_MS, dann eine Stufe herunter
+# 1270.6 Fund t301.1 (Chef 28.11., 14:09: „Bilder 30, aber Stufe niedrig“): die Grafikzeit des A56 liegt über dem Abstand der Bilder
+# (t300.3: 36 Bilder/s = 27,8 ms, Grafikzeit 28,9 ms) und mit Takt nahe am Takt; sie sagt nicht, ob 30 Bilder/s halten. Darum zählt
+# die Bildzeit (wie Unity Adaptive Performance: Ziel-Bildrate erreicht oder nicht), beim Einmessen der Median (Shader-Aufbau nach dem
+# Umschalten zählt nicht) und je Stufe eine eigene Frist. Messungen der Art vorher (Build 300/301) gelten nicht
+const MASS := 2                                # Art der Messung, gespeichert; anders: neu einmessen
+const MESS_FRIST_MS := 3000                    # je Stufe
 const MESS_VOR := 8                            # Anfangsmessung: Bilder nach dem Umschalten, die nicht zaehlen
 const MESS_BILDER := 30                        # und die gemessenen
 
@@ -50,6 +56,9 @@ static var auto_stufe := -1                    # Automatisch: gewaehlte Stufe, -
 static var aktiv := HOCH                       # die Stufe, die gerade gilt (am letzten Ladepunkt gesetzt)
 static var gesenkt := false                    # Automatisch hat gesenkt, gilt am naechsten Ladepunkt (dann die Meldung)
 static var _sek_ms := 0.0
+static var _sek_g := 0.0
+static var grund := ""                         # 1270.6 Messzeile: warum die Stufe gilt
+static var einmess := ""                       # 1270.6 Messzeile: Einmesszeiten je Stufe
 static var _sek_bilder := 0
 static var _sek_dauer := 0.0
 static var _ruckel := 0
@@ -69,6 +78,11 @@ static func lade() -> void:
 	if auto_stufe >= 0 and int(c.get_value("grafik", "takt", 0)) != int(Testmodus.TAKTE[Testmodus.TAKT_SPIEL]): auto_stufe = -1
 	# Fund t300.1: eine Messung mit anderer Luft (vorher 0,8) gilt nicht, sonst bliebe das gespeicherte Niedrig stehen
 	if auto_stufe >= 0 and absf(float(c.get_value("grafik", "luft", 0.8)) - LUFT) > 0.001: auto_stufe = -1
+	# Fund t301.1: Messung nach Grafikzeit (vor MASS 2) gilt nicht, sonst bliebe das in Build 300/301 gespeicherte Niedrig stehen
+	if auto_stufe >= 0 and int(c.get_value("grafik", "mass", 1)) != MASS: auto_stufe = -1
+	if ok and auto_stufe >= 0:
+		grund = "gespeichert (%s)" % String(c.get_value("grafik", "grund", "–"))
+		einmess = String(c.get_value("grafik", "einmess", ""))
 	aktiv = stufe()
 
 static func speichere() -> void:
@@ -79,6 +93,9 @@ static func speichere() -> void:
 	c.set_value("grafik", "auto", auto_stufe)
 	c.set_value("grafik", "takt", int(Testmodus.TAKTE[Testmodus.TAKT_SPIEL]))   # 1270.6: Ziel, mit dem gemessen wurde
 	c.set_value("grafik", "luft", LUFT)                                          # Fund t300.1: Luft, mit der gemessen wurde
+	c.set_value("grafik", "mass", MASS)                                          # Fund t301.1: Art der Messung
+	c.set_value("grafik", "grund", grund)
+	c.set_value("grafik", "einmess", einmess)
 	c.save(DATEI)
 
 ## Laeufe mit Argumenten: Hoch wie bisher, oder die Stufe aus --grafik=
@@ -132,7 +149,7 @@ static func sonne_px() -> int: return SONNE_PX[aktiv]     # 1645: Kampfort liest
 ## Automatisch gesenkt hat („Grafik: Mittel“), sonst ""
 static func ladepunkt(tree: SceneTree, de := true) -> String:
 	lade()
-	_ruckel = 0; _sek_bilder = 0; _sek_ms = 0.0; _sek_dauer = 0.0
+	_ruckel = 0; _sek_bilder = 0; _sek_ms = 0.0; _sek_g = 0.0; _sek_dauer = 0.0
 	var s := stufe()
 	var meldung := ""
 	if gesenkt and automatisch() and s < aktiv: meldung = ("Grafik: %s" if de else "Graphics: %s") % name_stufe(s, de)
@@ -168,36 +185,43 @@ static func messen(tree: SceneTree) -> void:
 	var ziel := ziel_ms()
 	var takt := Engine.max_fps
 	Engine.max_fps = 0                         # frei messen; mit Takt waere die Zeit von Bild zu Bild immer ein Takt
-	var bis := Time.get_ticks_msec() + 4000
+	var teile := []
 	for s in [HOCH, MITTEL]:
 		setze(tree, s)
-		var summe := 0.0
-		var n := 0
+		var bild_ms := []
+		var gpu_ms := []
 		var i := 0
+		var bis := Time.get_ticks_msec() + MESS_FRIST_MS
 		var t := Time.get_ticks_usec()
-		while n < MESS_BILDER and Time.get_ticks_msec() < bis:
+		while bild_ms.size() < MESS_BILDER and Time.get_ticks_msec() < bis:
 			await tree.process_frame
 			var jetzt := Time.get_ticks_usec()
 			i += 1
-			var dt_ms := (jetzt - t) / 1000.0
-			if messquelle.is_valid():
-				var w: Vector2 = messquelle.call(s, i)
-				dt_ms = w.y
-				if i > MESS_VOR: summe += w.x if w.x > 0.0 else w.y; n += 1
-			elif i > MESS_VOR: summe += zeit_ms(vp, dt_ms); n += 1
+			var w := Vector2(RenderingServer.viewport_get_measured_render_time_gpu(vp), (jetzt - t) / 1000.0)
+			if messquelle.is_valid(): w = messquelle.call(s, i)
 			t = jetzt
-		var ms := summe / maxi(n, 1)
-		print("GRAFIK698 Anfang %s: %.1f ms (%d Bilder)" % [STUFE_NAME[s], ms, n])
-		if n > 0 and ms <= ziel * LUFT: wahl_ = s; break
+			if i > MESS_VOR: bild_ms.append(w.y); gpu_ms.append(w.x)
+		var ms := _median(bild_ms)
+		teile.append("%s %.1f ms (Grafik %.1f, %d Bilder)" % [name_stufe(s, true), ms, _median(gpu_ms), bild_ms.size()])
+		print("GRAFIK698 Anfang %s: %.1f ms je Bild, Grafik %.1f ms (%d Bilder)" % [STUFE_NAME[s], ms, _median(gpu_ms), bild_ms.size()])
+		if not bild_ms.is_empty() and ms <= ziel * LUFT: wahl_ = s; break
 	Engine.max_fps = takt
 	auto_stufe = wahl_
+	einmess = ", ".join(PackedStringArray(teile)) + ", Ziel %.1f ms" % (ziel * LUFT)
+	grund = "eingemessen in %s" % (Messung.ort if Messung.ort != "" else "–")
 	speichere()
 	setze(tree, wahl_)
 
-## Grafikzeit eines Bilds; ohne Messung am Viewport (Renderer ohne Zeitstempel) die Zeit von Bild zu Bild
-static func zeit_ms(vp: RID, dt_ms: float) -> float:
-	var g := RenderingServer.viewport_get_measured_render_time_gpu(vp)
-	return g if g > 0.0 else dt_ms
+static func _median(a: Array) -> float:
+	if a.is_empty(): return 0.0
+	var b := a.duplicate(); b.sort()
+	return float(b[b.size() / 2])
+
+## 1270.6 Messzeile („Kopieren“): Einmesszeiten je Stufe und Grund der Stufe
+static func bericht() -> String:
+	lade()
+	if not automatisch(): return "Grafik Grund: Wahl %s" % name_wahl(true)
+	return "Grafik Einmessen: %s; Grund: %s" % [einmess if einmess != "" else "–", grund if grund != "" else "–"]
 
 ## jedes Bild der Welt (spiel.gd _process), ausser unter der Blende: Automatisch misst mit und merkt sich das Senken
 static func bild(tree: SceneTree, dt: float) -> void:
@@ -210,15 +234,19 @@ static func bild(tree: SceneTree, dt: float) -> void:
 	if messquelle.is_valid():
 		var w: Vector2 = messquelle.call(aktiv, -1)
 		g = w.x; dt = w.y / 1000.0
-	# ohne Zeitstempel die Zeit von Bild zu Bild; mit Takt liegt die immer knapp ueber einem Takt, daher 10 % Spiel (1270.6)
-	_sek_ms += g if g > 0.0 else dt * 1000.0 / 1.1
+	# Fund t301.1: es zaehlt die Bildzeit, nicht die Grafikzeit; mit Takt liegt sie knapp ueber einem Takt, daher 10 % Spiel (1270.6)
+	_sek_ms += dt * 1000.0 / 1.1
+	_sek_g += g
 	_sek_bilder += 1
 	_sek_dauer += dt
 	if _sek_dauer < 1.0: return
 	_ruckel = _ruckel + 1 if _sek_ms / _sek_bilder > ziel_ms() else 0
-	_sek_ms = 0.0; _sek_bilder = 0; _sek_dauer = 0.0
+	var fps := _sek_bilder / _sek_dauer
+	var gpu := _sek_g / _sek_bilder
+	_sek_ms = 0.0; _sek_g = 0.0; _sek_bilder = 0; _sek_dauer = 0.0
 	if _ruckel >= RUCKEL_SEK:
 		auto_stufe = aktiv - 1
 		gesenkt = true
+		grund = "gesenkt von %s in %s bei %.0f Bildern/s, Grafik %.1f ms" % [name_stufe(aktiv, true), Messung.ort if Messung.ort != "" else "–", fps, gpu]
 		speichere()
 		print("GRAFIK698 gesenkt auf %s" % STUFE_NAME[auto_stufe])

@@ -128,6 +128,7 @@ static func zeilen(vp: Viewport = null) -> Array:
 	z.append_array(Bausteine806.zeilen)   # 806: „Kampf messen“, je Baustein Bild / Grafik / Zeichnen
 	z.append("Grafikstufe: %s (Wahl %s), Sonnenschatten %d px, 3D %.0f %%" % [Grafik.name_stufe(Grafik.aktiv, true), Grafik.name_wahl(true),
 		Grafik.SONNE_PX[Grafik.aktiv], Grafik.SCHAERFE[Grafik.aktiv] * 100.0])   # 698
+	z.append(Grafik.bericht())   # 1270.6 Fund t301.1: Einmesszeiten je Stufe und Grund der Stufe
 	z.append("Grafikspeicher: %.0f MB, Zeichenaufrufe: %d, Dreiecke: %dk" % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0)])
 	if vp: z.append("Rand oben (Kamera): %.0f, beim Start %.0f; sichere Fläche %s, Fenster %s, Ausschnitt %s" % [Rand.oben(vp), Rand.beim_start,
