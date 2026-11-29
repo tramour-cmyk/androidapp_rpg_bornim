@@ -25,11 +25,11 @@
 - delete_trigger gesperrt (27.11.).
 - Uhren hängt Alter Ego um.
 - Neustart vom Daddy (Chef 28.11., 10:08): neues Alter Ego startet Disponent und Sokrates neu.
-- Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). Alter Ego …77nQ1F (Runde per send_later), Disponent …75tQ7B.
-- Beim Chef (Telegram): Grenze Disponent/Alter Ego (2078, 13:04); andere Bereiche starten (12:53); dreh_1072-Grenze am Film 2071-Ü7.
+- Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). Alter Ego …77nQ1F, Disponent …75tQ7B.
+- Beim Chef: 2078 Grenze (13:04), Bereiche (12:53), dreh_1072 am Film.
 - Starttexte als Codeblock.
 - 1694-Ü53/54, 2029-Ü33/34 (Figuren) ruhen unter „nur Kampf“ bis Chefwort Figuren.
 
 ## Übergabe
 
-- 29.11., 12:41, `77oy1b` (325 Tsd.): 1655, 2028 auf main; 1535 ruht im Deckel, Rest 2074; 2046 A läuft auf 2071-Zweig; 2071 Bildrand beim Chef (Telegram 11:04, Votum Arena endet am Boden). Kamera 1402 im Gespräch: Votum Grundsicht mit zwei Fingern + Spiel inszeniert großen Schlag, Vorlage mit Probefilmen auf Chefwort. Wache …76TGHU, Alter Ego …77qHPQ, Disponent …7AArfm. Letzte Antwort: 12:40. Nachfolger: Sokrates – Leitung.
+- 29.11., 12:41, `77oy1b` (325 Tsd.): 1655, 2028 auf main; 1535 ruht im Deckel, Rest 2074; 2046 A läuft auf 2071-Zweig; 2071 Bildrand beim Chef (Telegram 11:04, Votum Arena endet am Boden). Kamera 1402 ruht (Chef 12:43), Votum in 1402.md. Wache …76TGHU, Alter Ego …77qHPQ, Disponent …7AArfm. Letzte Antwort: 12:40. Nachfolger: Sokrates – Leitung.
