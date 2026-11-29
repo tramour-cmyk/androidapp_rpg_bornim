@@ -2,9 +2,11 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 25.11., 13:04 (lauf.py)
+**Stand:** 29.11., 09:03 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
-| Wache | [Wache – Betrieb (24.11., 07:01)](https://claude.ai/code/session_01Hmoj77JCMhf2hwMABWtXB4) | Betrieb | – | 24.11., 07:01 |
-| Prüfer | [Jonas – 2017: offene Übergabe (24.11., 12:03)](https://claude.ai/code/session_01Hmoj75ccpjw8MMm8o1SzZ7) | 2017 | – | 24.11., 12:06 |
+| Wache | [Wache – Betrieb (29.11., 05:35)](https://claude.ai/code/session_01Hmoj79yaFmmtrGJb6kjnRN) | Betrieb | – | 29.11., 05:35 |
+| Disponent | [Disponent – Büro (29.11., 07:09)](https://claude.ai/code/session_01Hmoj77SZ9Yd1TEcxhzF7Y2) | Betrieb | – | 29.11., 07:10 |
+| Alter Ego | [Alter Ego – Supervisor (29.11., 07:12)](https://claude.ai/code/session_01Hmoj7A4YAKase5A9HknHGg) | Betrieb | – | 29.11., 07:13 |
+| Kampf | [Britta – in Arbeit – 2071 – Spielcode Arena: tausch_1041 Held–Söldner …](https://claude.ai/code/session_01Hmoj781wqEV6bRHncc6dRH) | 2071 | – | 29.11., 08:05 |

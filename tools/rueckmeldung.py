@@ -74,6 +74,136 @@ KATALOG = [
 PRUEFER, DISPONENT = "Prüfer", "Disponent"  # 1739: neue Profile; lauf.py setzt bis tools/1727-SCHARF Diogenes, Ford ein
 COMMIT = re.compile(r"\b[0-9a-f]{7,40}\b")
 BLOCK = re.compile(r"(?m)^- \*\*(?P<zeit>[^*]+)\*\*, (?P<wer>[^\n]*?)(?: \(`(?P<sid>[^`]*)`\))?:\n> (?P<text>.*)$")
+KURZ_MAX = 400  # 2042 (1), Chef-Ja 26.11., 09:42: Rückmeldung höchstens 400 Zeichen in der Datei, voller Text im Archiv
+VOLL = re.compile(r" … \(voll: (archiv/[^)\s]+\.md)\)$")
+
+
+def archivpfad(nr): return ue.archivpfad(nr)
+
+
+def kuerzen(text, nr):
+    """2042 (1): TEXT unverändert bis KURZ_MAX Zeichen, sonst eine Zeile mit Schnitt und Verweis „ … (voll: archiv/NR.md)“."""
+    if len(text) <= KURZ_MAX: return text
+    v = " … (voll: archiv/%s.md)" % nr
+    return " ".join(text.split())[:KURZ_MAX - len(v)].rstrip() + v
+
+
+_ARCHIV = {}
+
+_STEMPEL = {}
+_GITDIR = {}
+
+def _stempel(p):
+    """2060: Stand der Quellen eines Archivtexts (lokale Datei, Ref origin/main); ändert er sich, wird neu gelesen. Nur stat, kein git."""
+    if ue.WURZEL not in _GITDIR:
+        import subprocess
+        r = subprocess.run(["git", "-C", ue.WURZEL, "rev-parse", "--path-format=absolute", "--git-common-dir"], capture_output=True, text=True)
+        _GITDIR[ue.WURZEL] = r.stdout.strip() if r.returncode == 0 else ""
+    g = _GITDIR[ue.WURZEL]
+    def st(x):
+        try: s = os.stat(x); return (s.st_mtime_ns, s.st_size)
+        except OSError: return None
+    return (st(p),) + tuple(st(os.path.join(g, x)) for x in ("refs/remotes/origin/main", "packed-refs")) if g else (st(p),)
+
+def archiv_setzen(rel, text):
+    """2060: Archivtext REL für Zählungen festlegen (Schreibvorgang, Probe); Rückgabe der alte Zustand für archiv_zurueck."""
+    alt = (_ARCHIV.get(rel), _STEMPEL.get(rel))
+    _ARCHIV[rel] = text or ""; _STEMPEL.pop(rel, None)
+    return alt
+
+def archiv_zurueck(rel, alt):
+    for d, v in zip((_ARCHIV, _STEMPEL), alt):
+        if v is None: d.pop(rel, None)
+        else: d[rel] = v
+
+def _archiv(rel):
+    """Archivtext (docs/vorgang/REL): lokal, dazu origin/main (die lokale Kopie kann nachhinken). 2060: neu gelesen, wenn sich eine
+    Quelle geändert hat (das Archiv zählt mit); von Hand gesetzte Werte (Schreibvorgang, Probe) gelten bis zum Zurücksetzen."""
+    p = os.path.join(ue.WURZEL, ue.ORDNER, rel)
+    if rel in _ARCHIV and (rel not in _STEMPEL or _STEMPEL[rel] == _stempel(p)): return _ARCHIV[rel]
+    t = open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+    import subprocess
+    r = subprocess.run(["git", "-C", ue.WURZEL, "show", "origin/main:%s/%s" % (ue.ORDNER, rel)], capture_output=True, text=True)
+    _ARCHIV[rel] = t + "\n" + (r.stdout if r.returncode == 0 else "")
+    _STEMPEL[rel] = _stempel(p)
+    return _ARCHIV[rel]
+
+
+def voll(abschnitt):
+    """2042 (4): gekürzte Rückmeldungen (Verweis VOLL) durch den vollen Block aus dem Archiv ersetzen; fehlt er dort, bleibt die Kurzform."""
+    def f(m):
+        v = VOLL.search(m.group("text"))
+        if not v: return m.group(0)
+        kopf = m.group(0)[:m.start("text") - m.start(0)]  # „- **Zeit**, wer (`sid`):\n> “
+        a = _archiv(v.group(1))
+        anfang = m.group("text")[:v.start()].rstrip(" …")
+        i = a.find("\n" + kopf)
+        while i >= 0:  # gleicher Kopf zweimal (Minute, Sitzung): der Block, dessen Text so beginnt
+            z = a[i + 1:].split("\n")
+            n = 1
+            while n < len(z) and z[n].startswith("> "): n += 1
+            if " ".join(" ".join(l[2:] for l in z[1:n]).split()).startswith(anfang) and not VOLL.search(z[n - 1]): return "\n".join(z[:n])
+            i = a.find("\n" + kopf, i + 1)
+        _ARCHIV.pop(v.group(1), None)
+        return m.group(0)
+    return BLOCK.sub(f, abschnitt or "")
+
+
+ARCHIV_MARKE = re.compile(r"(?m)^Ältere Rückmeldungen wörtlich in (archiv/[^\s)]+\.md)")  # 2060: Datei nennt ihr Archiv
+
+def _archiv_von(text):
+    """Archiv zur Vorgangsdatei TEXT: Marke „Ältere Rückmeldungen wörtlich in archiv/NR.md“ (2060), sonst ein Verweis „(voll: archiv/…)“,
+    sonst die Nummer aus der Kopfzeile „# NR · …“ oder „# Vorgang NR“; sonst ""."""
+    t = text or ""
+    k = ARCHIV_MARKE.search(t) or VOLL_IRGENDWO.search(t)
+    if k: return _archiv(k.group(1))
+    k = re.match(r"#\s*(?:Vorgang\s+)?(B?\d+(?:\.\d+)*[a-z]?)\b", t)
+    return _archiv("archiv/%s.md" % k.group(1)) if k else ""
+
+VOLL_IRGENDWO = re.compile(r" … \(voll: (archiv/[^)\s]+\.md)\)")
+_RBLOCK = re.compile(r"(?m)^- \*\*[^*\n]+\*\*, [^\n]*:\n(?:> [^\n]*(?:\n|$))+")
+
+def _archiv_bloecke(a):
+    """Rückmeldungsblöcke aus allen Abschnitten „## Rückmeldungen“ des Archivtexts A (ohne Doppel)."""
+    aus, s = [], set()
+    for m in re.finditer(r"(?m)^## Rückmeldungen\n", a or ""):
+        n = a.find("\n## ", m.end()); teil = a[m.end():n if n >= 0 else len(a)]
+        for b in _RBLOCK.finditer(teil):
+            k = b.group(0).rstrip("\n")
+            if k not in s: s.add(k); aus.append(k)
+    return aus
+
+def archiv_rueck(text):
+    """2060: die ins Archiv verschobenen Rückmeldungsblöcke der Datei TEXT (Marke ARCHIV_MARKE), die nicht mehr in TEXT stehen, als Text;
+    für Leser, die den rohen Dateitext durchsuchen (guthaben.fertige_sitzungen)."""
+    k = ARCHIV_MARKE.search(text or "")
+    if not k: return ""
+    return "".join("\n" + b + "\n" for b in _archiv_bloecke(_archiv(k.group(1))) if b not in text and not VOLL.search(b))
+
+def rueck(text):
+    """Abschnitt „Rückmeldungen“ mit vollem Text (Datei + Archiv, 2042 (4)); für jeden Leser, der zählt oder Worte liest.
+    2060: auch die ins Archiv verschobenen Blöcke (zeitlich einsortiert, ohne Doppel), so bleibt jede Zählung nach dem Verschieben gleich."""
+    d = voll(ue.abschnitt(text or "", "Rückmeldungen"))
+    k = ARCHIV_MARKE.search(text or "")  # nur das Archiv, das die Datei selbst nennt (Kopf „# 1520 ·“ in 1520-messung.md träfe fremdes)
+    a = _archiv_bloecke(_archiv(k.group(1))) if k else []
+    if not a: return d
+    datei = [b.group(0).rstrip("\n") for b in _RBLOCK.finditer(d)]
+    da = set(datei)
+    def kopf(b): return b.split("\n", 1)[0]
+    def anfang(b): return " ".join(" ".join(l[2:] for l in b.split("\n")[1:]).split())
+    def doppelt(b, andere):  # Kurzform (… voll: archiv/…) neben dem vollen Block mit gleichem Kopf
+        v = VOLL.search(b.rstrip("\n"))
+        if not v: return False
+        an = anfang(b[:len(b) - len(v.group(0))]).rstrip(" …")
+        return any(x is not b and kopf(x) == kopf(b) and not VOLL.search(x) and anfang(x).startswith(an) for x in andere)
+    extra = [b for b in a if b not in da]
+    alle = extra + datei
+    extra = [b for b in extra if not doppelt(b, alle)]
+    if not extra: return d
+    alle = [b for b in extra + datei if not doppelt(b, extra + datei)]
+    alle = [b for _, b in sorted(enumerate(alle), key=lambda p: (_zeit(kopf(p[1])) or (0, 0, 0, 0), p[0]))]
+    i = _RBLOCK.search(d)
+    return (d[:i.start()] if i else d.rstrip("\n") + "\n\n") + "\n\n".join(alle) + "\n"
 
 
 def worte(text):
@@ -115,9 +245,9 @@ def _zeit(s):
 def beleg_als_nein(text):
     """1926: „Beleg fehlt“ des Prüfers zählt je Auftrag (Rückmeldungen ab dem jüngsten Abschnitt „## Auftrag (TT.MM., HH:MM)“ davor);
     jedes dritte gilt als „nein“ und zählt so für Laufbremse und Obergrenze A. Zahl solcher „nein“ in der Datei."""
-    auftraege = sorted(t for t in (_zeit(m.group(0)) for m in re.finditer(r"(?m)^## Auftrag \([^)]*\)", text or "")) if t)
+    auftraege = sorted(t for t in (_zeit(m.group(0)) for m in re.finditer(r"(?m)^## Auftrag \([^)]*\)", (text or "") + "\n" + _archiv_von(text))) if t)  # 2042 (4): ältere im Archiv
     je = {}
-    for m in BLOCK.finditer(ue.abschnitt(text, "Rückmeldungen")):
+    for m in BLOCK.finditer(rueck(text)):
         if "Beleg fehlt" not in worte(m.group("text")): continue
         t = _zeit(m.group("zeit"))
         a = max((x for x in auftraege if t and x <= t), default=None)
@@ -132,7 +262,7 @@ def zaehlen(text):
     ein Versuch der Fachkraft, beim nächsten Nein „steckt fest“ an Sokrates."""
     z = {"nein, Auftrag": 0, "nein": 0, "steckt fest": 0, "Laufanforderung": 0}
     zuletzt = None  # 1952: jüngste Meldung der Fachkraft (fertig/Laufanforderung mit Commit)
-    for m in re.finditer(r"(?m)^- \*\*[^*]+\*\*, [^\n]*:\n> (.*)$", ue.abschnitt(text, "Rückmeldungen")):
+    for m in re.finditer(r"(?m)^- \*\*[^*]+\*\*, [^\n]*:\n> (.*)$", rueck(text)):
         ws = worte(m.group(1))
         if "Laufanforderung" in ws and not COMMIT.search(m.group(1)): continue  # 1952: ohne Commit zurückgewiesen, zählt nicht
         if ws & {"fertig", "Laufanforderung"} and COMMIT.search(m.group(1)): zuletzt = "Laufanforderung" if "Laufanforderung" in ws else "fertig"
@@ -214,7 +344,7 @@ def macher(text, nr=None):
     """1739: wer zuletzt „fertig“ meldete (Rückmeldungen der Datei, ohne die gerade eingetragene); None, wenn keiner.
     1888 (Lauf 3 Prüfer-1 L9): steht dort „unbekannt“ (Sitzung ohne Besetzungszeile), die Rolle ihrer Sitzung aus der Besetzung
     von jetzt, sonst der Besitzer des Vorgangs in der Liste (Nummer aus der Kopfzeile „# NR · …“); erst dann None (Disponent)."""
-    ms = [m for m in BLOCK.finditer(ue.abschnitt(text, "Rückmeldungen")) if worte(m.group("text")) & {"fertig", "Laufanforderung"}]
+    ms = [m for m in BLOCK.finditer(rueck(text)) if worte(m.group("text")) & {"fertig", "Laufanforderung"}]
     if not ms: return None
     w = ms[-1].group("wer").strip()
     if w and w != "unbekannt": return w
@@ -337,6 +467,18 @@ def hinweis_weitergabe(nr, text, zeit, wer, vorher):
     return [(DISPONENT, "Hinweis (%s): wie einen Eingang behandeln (1739)" % von)]
 
 
+def ohne_sitzung_an_rolle(m, vorher):
+    """2041 b (Fälle 2024-Ü6 an Selma, 2031-Ü3 an Inge): ist der Macher ein Rufname ohne lebende Sitzung (ARBEIT-BESETZUNG.md), geht der
+    Rückläufer an die Rolle des Vorgangs (Besitzer in der Liste); ohne Besitzer bleibt der Macher."""
+    try:
+        import rufname
+        if not m or m not in rufname.ALLE or ue.besetzung(m): return m
+    except Exception:
+        return m
+    k = re.match(r"#\s*(\d+(?:\.\d+)?[a-z]?)\b", vorher or "")
+    return (_listen_besitzer(k.group(1)) if k else None) or m
+
+
 def weitergabe(w, t, zeit, wer, text, vorher, routine=False, werkzeug=False):
     """1739 (3.3 Nr. 5): Empfänger und Zeile für „fertig“, „nein“, „Beleg fehlt“, „ja“, „Hinweis“; (None, None) sonst."""
     satz = ue._rein(text)[:160]
@@ -344,6 +486,7 @@ def weitergabe(w, t, zeit, wer, text, vorher, routine=False, werkzeug=False):
     if w & {"nein", "Beleg fehlt"}:
         m = macher(vorher)
         wort = "nein" if "nein" in w else "Beleg fehlt"
+        m = ohne_sitzung_an_rolle(m, vorher)  # 2041 b
         if m: return m, "Rückläufer (%s des Prüfers, %s): „%s“; nachbessern, dann `vorgang.py rueckmeldung` „fertig“ mit Commit (1739)" % (wort, von, satz)
         return DISPONENT, "Rückläufer (%s, %s), Fachkraft unbekannt (kein „fertig“ in der Vorgangsdatei): an dieselbe Fachkraft zurückgeben (1739)" % (wort, von)
     if "fertig" in w:
@@ -365,9 +508,50 @@ def weitergabe(w, t, zeit, wer, text, vorher, routine=False, werkzeug=False):
     return None, None
 
 
+def macher_sid(text):
+    """2041 d: Kennung der Sitzung, die zuletzt „fertig“ oder „Laufanforderung“ meldete (Rückmeldungen der Datei); None ohne."""
+    ms = [m for m in BLOCK.finditer(rueck(text)) if worte(m.group("text")) & {"fertig", "Laufanforderung"}]
+    return (ms[-1].group("sid") or None) if ms else None
+
+
+ANHALTEN = re.compile(r"\b(warte|halte an|angehalten|bis zur Antwort)\b", re.I)  # 2042 Teil 6: „wartet“ nur, wenn die Sitzung anhält
+
+
+def titel_zeilen(nr, text, vorher, sid, wer):
+    """2041 d, Lesart A (Sokrates 25.11., 21:01): Zeilen „TITEL …“ nach einer Rückmeldung. Eigene Sitzung: „fertig“ mit Commit →
+    „beim Prüfer“; „Laufanforderung“, „steckt fest“ → „wartet“; „Frage“ → „wartet“ nur mit ANHALTEN, sonst „in Arbeit“ (2042). Prüfer: „ja“ → Fachkraft „frei“, „nein“/„Beleg fehlt“ →
+    „in Arbeit“, als „TITEL <Kennung> <Titel>“ für die Sitzung des letzten „fertig“. Sitzungen in rufname.BEHALTEN bekommen keine."""
+    import rufname
+    w = worte(text)
+    aus = []
+    if w & {"ja", "nein", "Beleg fehlt"}:
+        if "Lauf frei" in w or "nein, Auftrag" in w: return []
+        m = macher_sid(vorher)
+        z = rufname.titel_zeile(m, nr, "frei" if "ja" in w else "in Arbeit", fuer=True) if m and m != sid else None
+        e = rufname.titel_zeile(sid, nr, "frei", rolle="Prüfer") if sid else None  # 2042 Teil 7: Prüfer nach ja/nein „frei“
+        return [x for x in (z, e) if x and x.startswith("TITEL")]
+    if "fertig" in w and COMMIT.search(text or ""): st = "beim Prüfer"
+    elif w & {"Laufanforderung", "steckt fest"}: st = "wartet"
+    elif "Frage" in w: st = "wartet" if ANHALTEN.search(text or "") else "in Arbeit"  # 2042 Teil 6 (Carla 22:46: fragt und baut weiter)
+    else: return []
+    z = rufname.titel_zeile(sid, nr, st, rolle=wer if wer not in (None, "", "unbekannt") else None) if sid else None
+    return [z] if z else []
+
+
+def titel_aus(nr, text, vorher, sid, wer, grund):
+    """2041 d: TITEL-Zeilen ausgeben, mit Hinweis set_session_title; nie bei doppeltem Eintrag; Fehler halten nichts an."""
+    if grund == "schon eingetragen": return
+    try:
+        import rufname
+        for z in titel_zeilen(nr, text, vorher, sid, wer):
+            print(z); print(rufname.TITEL_HINWEIS)
+    except Exception as e:
+        print("TITEL nicht gebaut (%s)" % e)
+
+
 def lauf_offen(text):
     """1952: die jüngste Meldung der Fachkraft („fertig“ oder „Laufanforderung“ mit Commit) ist eine Laufanforderung."""
-    ms = [worte(m.group("text")) for m in BLOCK.finditer(ue.abschnitt(text, "Rückmeldungen"))
+    ms = [worte(m.group("text")) for m in BLOCK.finditer(rueck(text))
           if worte(m.group("text")) & {"fertig", "Laufanforderung"} and COMMIT.search(m.group("text"))]
     return bool(ms) and "Laufanforderung" in ms[-1]
 
@@ -402,11 +586,13 @@ def eintragen(nr, text, wer, sid=""):
     text = (text or "").strip()
     if not text: raise ue.Fehler("Text nötig")
     zeit = ue.fmt(ue.jetzt())
-    block = "- **%s**, %s%s:\n%s\n" % (zeit, wer or "unbekannt", (" (`%s`)" % sid) if sid else "", "\n".join("> " + z for z in text.splitlines()))
+    kopf = "- **%s**, %s%s:\n" % (zeit, wer or "unbekannt", (" (`%s`)" % sid) if sid else "")
+    block = kopf + "\n".join("> " + z for z in text.splitlines()) + "\n"
+    kurz = kopf + "\n".join("> " + z for z in kuerzen(text, nr).splitlines()) + "\n"  # 2042 (1): so in die Datei, block ins Archiv
     w = worte(text)
     def f(alt):
         t = ue._mit_abschnitt(alt, nr)
-        if block in t: return alt, (None, "schon eingetragen")
+        if kurz in t: return alt, (None, "schon eingetragen")
         schon = ruht(ue.abschnitt(t, "Rückmeldungen"))
         vorher = t
         t = ue.anhaengen(t, "Rückmeldungen", "Wörtlich, mit Zeit; trägt `vorgang.py rueckmeldung` ein (1763).", block)
@@ -463,9 +649,8 @@ def eintragen(nr, text, wer, sid=""):
             t, _ = ue.schliessen_text(t, nr, ue.START_ARTEN, "%s, Rückmeldung %s von %s" % (abschluss[0], zeit, wer or "unbekannt"))
         if not an: return t, (None, "eingetragen, zurückgewiesen (1952; Vorgang ruht)" if schon else "eingetragen, zurückgewiesen (1952)"
                               if unbekannt(text, wer) else "eingetragen, kein Signalwort zum Weitergeben")
-        ks = [int(x["k"].rsplit("Ü", 1)[1]) for x in ue.zeilen(t)]
-        start = max(ks, default=0) + 1
-        k = "%s-Ü%d" % (nr, start)
+        k = ue.naechste_k(nr, t, _archiv("archiv/%s.md" % nr))  # 2060: Archiv mitzählen
+        start = int(k.rsplit("Ü", 1)[1])
         t = t.rstrip("\n") + "\n"
         for j, (a2, w2) in enumerate(aus or [(an, was)]):
             t += "| %s-Ü%d | %s | %s | %s | offen |\n" % (nr, start + j, a2, ue._rein(w2), zeit)
@@ -473,7 +658,13 @@ def eintragen(nr, text, wer, sid=""):
             h = re.search(r"hinweis:\s*(.*)", text, re.I | re.S)
             t += "| %s-Ü%d | %s | %s | %s | offen |\n" % (nr, start + len(aus or [1]), DISPONENT, ue._rein("Hinweis (Rückmeldung %s von %s): „%s“; wie einen Eingang behandeln (1797)" % (zeit, wer or "unbekannt", ue._rein(h.group(1))[:160] if h else "")), zeit)
         return t, (k, grund or (RUHT_SCHON if schon else ""))
-    return ue.atomar(nr, f, "Rückmeldung %s von %s (1763)" % (nr, wer or "unbekannt"))
+    pfad, apfad = ue._pfad(nr), archivpfad(nr)
+    def f2(alt):  # 2042 (1): Logik am vollen Text, Datei bekommt die Kurzform, das Archiv den vollen Block (ein Commit)
+        t, e = f(alt[pfad])
+        if kurz == block or block not in t: return {pfad: t}, e
+        a = alt[apfad] if block in alt[apfad] else ue.archiv_dazu(alt[apfad], nr, "Rückmeldungen", block)
+        return {pfad: t.replace(block, kurz, 1), apfad: a}, e
+    return ue.atomar_dateien([pfad, apfad], f2, "Rückmeldung %s von %s (1763)" % (nr, wer or "unbekannt"))
 
 
 def liste_atomar(nr, stand, warte_dazu=(), nachricht=""):
@@ -519,10 +710,9 @@ def fest_an_sokrates(nr, kennung, an, grund):
     marke = "Übergabe %s an " % kennung
     was = ue._rein("steckt fest: Übergabe %s an %s zweimal ohne Ergebnis (%s; 1782, 1904); gelöst: `vorgang.py warte %s –`" % (kennung, an, grund, nr))
     def f(alt):
-        if any(z["an"] == SOKRATES and marke in z["was"] for z in ue.zeilen(alt[vp])): return {}, None
+        if marke in ue.zeilen_was(alt[vp], _archiv_von(alt[vp]) + _archiv("archiv/%s.md" % nr), SOKRATES): return {}, None  # 2042 (2): auch schlanke erledigte Zeilen (Archiv)
         t = ue._mit_abschnitt(alt[vp], nr)
-        ks = [int(z["k"].rsplit("Ü", 1)[1]) for z in ue.zeilen(t)]
-        k = "%s-Ü%d" % (nr, max(ks, default=0) + 1)
+        k = ue.naechste_k(nr, t, _archiv("archiv/%s.md" % nr))  # 2060: Archiv mitzählen
         aus = {vp: t.rstrip("\n") + "\n| %s | %s | %s | %s | offen |\n" % (k, SOKRATES, was, ue.fmt(ue.jetzt()))}
         L = alt[lp]; d = next((x for x in startbar.vorgangsliste(L) if x["nr"] == nr), None) if L.strip() else None
         if d:
@@ -579,6 +769,7 @@ def haupt(a):
     sid = ""
     try: sid = ue.sitzung()
     except ue.Fehler: pass
+    vorher = _datei(a[0])  # 2041 d: macher_sid vor dem Eintrag
     if wer is None:
         import chefwort
         wer = chefwort._rolle_aus_besetzung(sid) or "unbekannt"
@@ -596,9 +787,11 @@ def haupt(a):
     if not k:
         print("EINGETRAGEN %s: %s" % (a[0], grund))
         if grund != "schon eingetragen": nein_waechter(a[0], a[1])
+        titel_aus(a[0], a[1], vorher, sid, wer, grund)
         u = unbekannt(a[1], wer) if grund != "schon eingetragen" else None
         if u: sys.exit("vorgang.py rueckmeldung %s: ZURÜCKGEWIESEN, %s" % (a[0], u))
         return
+    titel_aus(a[0], a[1], vorher, sid, wer, grund)
     zeile = [x for x in ue.zeilen(_datei(a[0])) if x["k"] == k]
     an = zeile[0]["an"] if zeile else "?"
     if grund == RUHT_SCHON:  # 1976: Liste bleibt „ruht“ (kein liste_fest), keine zweite Obergrenze
