@@ -94,3 +94,41 @@ wege_15894 0 (19 Kämpfe), stehen_973 0, ausholen_1000 gut, logik 194 gut, 1 rot
 
 Fund außerhalb (Auskunft biss_2071, vor und nach gleich): BATS Fledermaus „wolf1“→hero Kopf 0,12 m im Körper, 7 Bilder; SPIDER
 wolf1→hero 0,012 m, 1 Bild. Nicht behoben.
+
+## 2071-Ü5/Ü7 (Paula, Kampf, 29.11., 12:50–13:20): Arena-Grenze und Platztausch nacheinander
+
+Am Rechner mit Kaufmodellen (Kaufrepo 0010f9a). Tests aus claude/kampf-2046-fenster per Fast-Forward (8c0fa30b1).
+
+### rand_2071 (Systemfrage: 19 Probekämpfe, alle Gegnerarten Kapitel 1, 81–82 Figuren), vorher an 8c0fa30b1 (rot, 67336c8dc)
+```
+FEHLER 2071 RATS/wolf3: ab Bild 578 (57.8 s), 23 Bilder draußen, bis 66 px
+FEHLER 2071 GRIMM/wolf1: ab Bild 435 (43.5 s), 40 Bilder draußen, bis 16 px
+FEHLER 2071 SPIDER/wolf1: ab Bild 119 (11.9 s), 398 Bilder draußen, bis 64 px
+FEHLER 2071 GOBLINS/merc: ab Bild 96 (9.6 s), 1 Bilder draußen, bis 18 px
+FEHLER 2071 SHAMANS/merc: ab Bild 99 (9.9 s), 1 Bilder draußen, bis 18 px
+FEHLER 2071 SHAMANS/gob3: ab Bild 404 (40.4 s), 28 Bilder draußen, bis 134 px
+RAND2071 19 Kämpfe, 81 Figuren geprüft, 6 FEHLER
+```
+### rand_2071 an origin/main (Messlatte)
+```
+FEHLER 2071 GRIMM/wolf2: ab Bild 449 (44.9 s), 44 Bilder draußen, bis 21 px
+FEHLER 2071 SPIDER/spider: ab Bild 139 (13.9 s), 1 Bilder draußen, bis 7 px
+FEHLER 2071 GOBLINS/merc: ab Bild 100 (10.0 s), 1 Bilder draußen, bis 18 px
+RAND2071 19 Kämpfe, 82 Figuren geprüft, 3 FEHLER
+```
+### rand_2071 nach Grenze (5023eed66) und Aufstellung im Feld (16418e123)
+```
+FEHLER 2071 GOBLINS/merc: ab Bild 96 (9.6 s), 1 Bilder draußen, bis 18 px
+FEHLER 2071 SHAMANS/merc: ab Bild 99 (9.9 s), 1 Bilder draußen, bis 18 px
+RAND2071 19 Kämpfe, 82 Figuren geprüft, 2 FEHLER
+```
+Übrig: Söldner beim Ausweichen je 1 Bild 18 px (GOBLINS, SHAMANS); auf main gleich (GOBLINS 18 px). Grenze: Arena.feld aus der Kamera (kampfort.gd _feld_setzen, Rand Figur.IM_BILD_DP), geprüft in Arena.strecke_frei; Aufstellung kampfort.gd _spot_pos (GRIMM wolf2 stand vom Start an 0,87 m draußen).
+
+### tausch_1041: vorher (Lauf 603) 7 Bilder zugleich ab Bild 49; Ursache figur.gd _wechsel_gehen: der Held geht, sobald seine Strecke frei ist, der Söldner rollt seinen Seitschritt noch aus (unterwegs() kennt den Seitschritt nicht, bahn leer). Behoben 6dcdc0860:
+```
+hero: los Bild 65, an Bild 86; merc: los Bild 3, an Bild 160
+beide an: Bild 160 (5.33 s); zugleich 0 Bilder; hinterer im Weg des vorderen 0 Bilder, kleinster Abstand zur Strecke 0.66 m
+Abstand Held–Söldner kleinster 0.60 m
+TAUSCH1041 0 Fehler
+```
+dreh_1072: Behebung c8ac96225 nach Chef 12:48 zurückgenommen (c48e3bc04), nur Film.
