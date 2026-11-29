@@ -250,6 +250,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1396 | lauf.py startet Tuffy auf Zeile 1393, die Jerry schon in seiner Sitzung baut (Stand „wartet auf 1394“ war veraltet) | 6 | E Technik | K | – | 1394 | – | *gebaut, Geprüft an: fd2637cd5* | *–* | *0* | *–* |
 | 1711 | Systemlösung? Messung meldet passt, Bild zeigt Fehler: 1694 (Faust, anderer Knoten/Pose), 760 … | 6 | E Technik | K | – | 1694, 760, 1535 | – | *startbar* | *–* | *0* | *6,23 $* |
 | 1738 | Wie spielt eine Sitzung ohne Handy Kapitel 1 durch (Tester der Abnahme)? Godot ohne Bildschirm mit Skriptsteuerung … | 6 | Q QS | K | – | 1727 | – | *startbar* | *–* | *0* | *–* |
+| 2081 | Knopf 👍/👎 in Telegram sofort beantworten statt erst beim nächsten Abholen (Hinweis Prüfer Arne zu 2039-Ü7) | 6 | E Technik | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 142.3 | Tester öffentlich suchen (Chef 27.10., 19:32) | 8 | M Veröffentlichung | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 142.4 | Rückfrage: D-U-N-S jetzt, Organisationskonto statt Pflichttest (Chef 07.11.) | 8 | M Veröffentlichung | K | – | – | – | *startbar, gelöst 25.11.: 24.11.* | *–* | *0* | *–* |
 | 253 | BornWire (vorher WireStorm): Firmensachen BornWire TCS in eigener Sitzung, Kosten hierauf (Chef 20.10.) | 8 | M Markt | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
@@ -307,7 +308,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2020 | Gebilligtes geht über GitHub nach main: Ablauf führt Zweig nach main bei 👍 des Chefs, Ja des Prüfers und grünen Tests am Mischstand (Chef 12:45) | 7 | B Abläufe | M | – | – | – | *ruht* | *–* | *0* | *–* |
 | 2021 | Rundblick und Ideenlauf starten nie: rundblick_zeilen verlangt Besitzer Sokrates, neue Liste gibt Blockbesitzer (Fund Anna 2019, 24.11., 12:48); dazu lauf_1964_test, lauf_2006_test, lauf_kern_test rot | 7 | B Abläufe | M | – | – | – | *ruht* | *–* | *0* | *–* |
 | 2036 | Rufnamen: Fachkräfte weiblich, alle anderen Rollen männlich; Sokrates und Alter Ego bleiben (Chef 25.11., 18:04) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *3,72 $* |
-| 2039 | Chefsache: nichts zum Angucken; Filme auf Telegram ohne Abstimmschaltfläche (Chef 25.11., 19:25) | 7 | B Werkzeuge | M | – | – | – | *startbar, Eilt (Chef 25.11., 19:37)* | *–* | *0* | *11,79 $* |
+| 2039 | Chefsache: nichts zum Angucken; Filme auf Telegram ohne Abstimmschaltfläche (Chef 25.11., 19:25) | 7 | B Werkzeuge | M | – | – | – | *startbar, Eilt (Chef 25.11., 19:37)* | *–* | *0* | *17,90 $* |
 | 2043 | titel_thema_test rot auf main (Fall Doris → Welt); liegt.py nennt noch Diogenes und Ford | 7 | B Steuerung | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2054 | Werkzeugtests (1775) auf main 7× rot seit 10:18 (12:28, 12:47, 13:07; Lauf 45816794073); Ursache klären und beheben | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2058 | Arbeitsplaner, der noch läuft, nimmt weitere Aufträge, bis zu drei, dann archivieren; 2 Planer zugleich und 200 Tsd. bleiben (Chef 👍 26.11., 16:05 auf Votum A 16:00) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
