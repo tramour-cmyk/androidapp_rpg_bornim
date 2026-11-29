@@ -408,6 +408,28 @@ for j, n in enumerate(R_KN):
 # Armen liegt neben der Flanke die Innenseite des Oberarms naeher als der Rumpf (beim kraeftigen Koerper beruehren sie sich). Darum sucht
 # jede Ecke in der Ruhelage der Kauffigur (T-Haltung, Arme weit vom Rumpf): mit unseren Gewichten dorthin zurueckgerechnet, dort die
 # naechste Koerperflaeche. ARM_TRENNEN=0: wie vorher (Messung Garrick, gedehnte Flaeche Ruhe_Trinken 0,13 -> 0,03 m2, Stehen_2 0,21 -> 0,07)
+# 2074 Ursache messen (Chef 18.11., 21:47 Flanke; Bild 29.11.: Loch/Schlitz am hängenden Arm, Bram, Garrick): je eng anliegender Ecke
+# die nächste Körperfläche in unserer Haltung, ihre Normale (Ecken-Normalen qn) gegen die des Kleids; Nähte = Ecken an gleicher Stelle
+kme.vertices.foreach_set('co', VK2.ravel()); kme.update()
+_NK8 = np.empty(len(VK2) * 3); kme.vertices.foreach_get('normal', _NK8); _NK8 = _NK8.reshape(-1, 3)
+_ENG_I = np.where(ENG_K)[0]
+_naht = {}
+for i in _ENG_I: _naht.setdefault(tuple(np.round(VK2[i] * 1e4).astype(int)), []).append(int(i))
+_naht = [g for g in _naht.values() if len(g) > 1]
+def _naechste(i):
+    c, _, fi, d0 = qbvh.find_nearest(Vector(VK2[i]))
+    if fi is None: return None, 0.0, 1e9
+    ecken = list(QF[fi]); d = np.linalg.norm(QV[ecken] - np.array(c), axis=1)
+    w = 1.0 / np.maximum(d, 1e-4); w = w / w.sum()
+    nq = (w[:, None] * qn[ecken]).sum(0); nq /= max(np.linalg.norm(nq), 1e-9)
+    return (w[:, None] * WQ[ecken]).sum(0), float(np.dot(nq, _NK8[i])), d0
+def _ursache(W, tag):
+    arm = W[:, _ARM_Q].sum(1)
+    gegen = [i for i in _ENG_I if arm[i] > 0.5 and (_naechste(i)[1] < np.cos(np.radians(35)))]
+    offen = sum(1 for g in _naht if np.abs(W[g] - W[g[0]]).sum(1).max() > 0.05)
+    print('ARM URSACHE 2074 %s %s: %d eng anliegende Ecken mit Armanteil > 0,5, deren nächste Körperfläche über 35 Grad gegen die Kleidnormale zeigt '
+          '(Arm-Innenseite statt Rumpf), davon unter dem Oberarmgelenk %d; Nähte %d, davon mit verschiedenen Gewichten (> 0,05) %d'
+          % (tag, KENNUNG, len(gegen), sum(1 for i in gegen if VK2[i, 2] < min(QP_MAT[n].translation.z for n in ('upperarm_l', 'upperarm_r') if n in QP_MAT)), len(_naht), offen))
 # 1535 je Figur (Sokrates 29.11., 00:14, Variante 1: keine Regel hielt alle Figuren ≤ main; Grund je Zeile ist die Messung durchstich_1631
 # 28.11./29.11., durch/Zug je Pose gegen main): „stark“ = nur Ecken, die der Arm um mehr als 0,3 verliert, glätten; „nachbarn“ = jede vom Arm
 # getrennte Ecke mit Nachbarn glätten; alle anderen Figuren (auch jeder Held): aus, wie main (ohne T-Haltung, Dehnregel Oberarm, Umhang Rumpf).
@@ -439,6 +461,7 @@ _arm_z = 1e9
 if _art == 'stark' and all(n in QP_MAT for n in ('upperarm_l', 'upperarm_r')):
     _arm_z = min(QP_MAT[n].translation.z for n in ('upperarm_l', 'upperarm_r')) - float(os.environ.get('ARM_UNTER', '0.05'))
 _getrennt = []
+_WKm = WKq.copy()   # 2074: Gewichte wie main (nur naechste Flaeche)
 for i in np.where(ENG_K)[0]:
     c, _, fi, _ = qbvh.find_nearest(Vector(VK2[i]))
     if fi is None: continue
@@ -453,6 +476,7 @@ for i in np.where(ENG_K)[0]:
             w = 1.0 / np.maximum(d, 1e-4); w_neu = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
             if _nur_weg and w_neu[_ARM_Q].sum() >= w_alt[_ARM_Q].sum(): w_neu = None
     WKq[i] = w_alt if w_neu is None else w_neu
+    _WKm[i] = w_alt
     _stark = w_neu is not None and w_alt[_ARM_Q].sum() - w_neu[_ARM_Q].sum() > 0.3
     if _stark: _n_tr += 1
     if w_neu is not None and (_stark or _art == 'nachbarn'): _getrennt.append(int(i))
@@ -473,6 +497,8 @@ if _gl and _getrennt:
             if _nbk[i]: _w[i] = 0.5 * WKq[i] + 0.5 * WKq[list(_nbk[i])].mean(0)
         WKq = _w
     print('ARM GLAETTEN 1535', len(_zone), 'Ecken,', _gl, 'Runden')
+_ursache(_WKm, 'main')
+_ursache(WKq, 'Zweig')
 print('ARM GETRENNT 1535', _n_tr, 'eng anliegende Ecken nicht mehr am Arm (Armanteil um mehr als 0,3 kleiner)')
 leer = WKq.sum(1) == 0
 WKq[leer, Q_KN.index('pelvis')] = 1.0
@@ -678,6 +704,25 @@ if UA > 0 and 'cloak' in TEILNAMEN:
     VK3[m] += NR[m] * UA * np.clip((VK3[m, 2:3] - (cz - 0.05)) / 0.1, 0, 1)
     print('UMHANG AUF', int(m.sum()), 'Ecken')
 umhang_dbg(VK3, 'Ende')
+# 2074 Ursache Flanke (Messung flanke_2074.gd am Stand 646af8316: Kleid in der Ruhelage 6-9 cm seitlich über der Rumpfhaut): eng
+# anliegende Ecken im Rumpfband der Ruhelage (Hüfte + 8 cm bis Oberarmgelenk - 6 cm, ohne Umhang), die seitlich mehr als 3 cm über der
+# Haut des Kaufkörpers liegen; je Teil Zahl, mittlerer Armanteil, und wie viele davon in unserer Haltung (Arme hängend) näher am Arm als am Rumpf lagen
+_QR8 = np.array([(np.linalg.inv(np.tensordot(WQ[k], SA, axes=1)) @ np.r_[QV[k], 1.0])[:3] for k in range(len(QV))])   # Kaufkörper vor dem Abbau, in Ruhelage
+_rumpf8 = WQ[:, [k for k, nm in enumerate(Q_KN) if nm.startswith(('spine', 'pelvis'))]].sum(1) > 0.5
+_mx8 = 0.5 * (QP_MAT['upperarm_l'].translation.x + QP_MAT['upperarm_r'].translation.x)
+_zo8 = min(QP_MAT[n].translation.z for n in ('upperarm_l', 'upperarm_r')) - 0.06; _zu8 = QP_MAT['pelvis'].translation.z + 0.08
+def _flanke8(V, W, tag):
+    raus = {}
+    for i in np.where(ENG_K & (V[:, 2] > _zu8) & (V[:, 2] < _zo8))[0]:
+        sch = (_QR8[:, 2] > V[i, 2] - 0.02) & (_QR8[:, 2] < V[i, 2] + 0.02) & _rumpf8 & (np.sign(_QR8[:, 0] - _mx8) == np.sign(V[i, 0] - _mx8))
+        if not sch.any(): continue
+        ueber = abs(V[i, 0] - _mx8) - np.abs(_QR8[sch, 0] - _mx8).max()
+        if ueber > 0.03:
+            r = raus.setdefault(TEILNAMEN[int(LT[i])], [0, 0.0, 0.0])
+            r[0] += 1; r[1] += float(W[i, _ARM_Q].sum()); r[2] = max(r[2], float(ueber))
+    print('ARM URSACHE 2074 %s %s Flanke Ruhelage: %s' % (tag, KENNUNG, ', '.join('%s %d Ecken über 3 cm über der Haut (bis %.1f cm, Armanteil im Mittel %.2f)'
+          % (t, r[0], r[2] * 100, r[1] / r[0]) for t, r in sorted(raus.items())) or 'keine Ecke über 3 cm'))
+_flanke8(VK3, WKq, 'Zweig')
 kme.vertices.foreach_set('co', VK3.ravel())
 # 1515 (Chef 17.11., 07:32, Hauptmenü: „weißes Etwas“ vor dem Schild der Wachsoldatin): lange Flächen des Kettenhemds spannten in der
 # Ruhe der Kauffigur (T-Haltung) vom Ärmelsaum am Ellbogen bis an die Seite des Rumpfs (Messung tests/achsel_1515.gd: Dreiecke mit Ecken
