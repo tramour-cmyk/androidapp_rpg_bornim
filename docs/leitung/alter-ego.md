@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj76Ed2Cd4DvHCCp9bGT (seit 29.11., 20:13, Tiefe 0, Chef per Hand, Uhr Supervisor-Runde trig_01FU3yYFCUaQAhHNS4Z4PLkK; Nachfolger von …79WQsK). Sokrates session_01Hmoj79Htp1zkfUFtHbbv6F (seit 29.11., 18:35, Tiefe 1 aus Wurzel). Disponent session_01Hmoj76WR3F8RN2VhzTeGHC (Sonnet, seit 29.11., 18:25, Tiefe 1 aus Wurzel; Lauf-Uhr trig_014TyYThLQ65xFk7avuvuiZB). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj76Ed2Cd4DvHCCp9bGT (seit 29.11., 20:13, Tiefe 0, Chef per Hand, Uhr Supervisor-Runde trig_01FU3yYFCUaQAhHNS4Z4PLkK; Nachfolger von …79WQsK). Sokrates session_01Hmoj79Htp1zkfUFtHbbv6F (seit 29.11., 18:35, Tiefe 1 aus Wurzel). Disponent session_01Hmoj76qeS2SbvDCTYwFLpG (Sonnet, seit 29.11., 20:24, Tiefe 1 aus Alter Ego; Lauf-Uhr trig_019qFfWqhxbf5XSzbutdVxRJ). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj76Ed2Cd4DvHCCp9bGT (seit 29.11., 20:13, Tiefe 0, Chef per 
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 20:25 Runde: Disponent …76WR3F 320 Tsd. → Übergabe a94bfcaa26, Nachfolger …76qeS2 aus mir (Tiefe 0; Entarchivieren der Wurzel sperrt der Rechteprüfer); Lauf-Uhr trig_019qFfWq… an ihn, trig_014TyYTh… aus. 2078 A Messung 19:15–20:15: +47 Tsd., Bash 37 %, archive_session/list_sessions/ReadNotifications 43 %, create_session 11 %, 87 % belegt → an Sokrates. Zeilen an unklare Halter (1589.4-Ü58, 1627-Ü1, 709-Ü1, 2071-Ü5/7/16) an Sokrates.
 - 29.11., 20:14 Nachfolger …76Ed2C (Chef per Hand): Uhr trig_01FU3yYF… an mich, trig_01LohYAy… aus; Kennung an Sokrates …79Htp1 (Startauftrag nannte archivierten …78ZeZa) und Disponent …76WR3F; Vorgänger …79WQsK archiviert.
 - 29.11., 19:23 Runde: Disponent …76WR3F 262 Tsd. nach 58 Min. → 2078 A Vordergrund verfehlt (Ziel <199), an Sokrates …79Htp1; Neustart bei 300 aus der Wurzel. Ich 249 Tsd., Nachfolger beim Chef.
 - 29.11., 18:36 Sokrates …78ZeZa (357 Tsd.) → aus Wurzel neu …79Htp1 (Übergabe 6237f14b04); Wurzel wieder archiviert. Alter-Ego-Nachfolger: Chef per Hand (Codeblock).
