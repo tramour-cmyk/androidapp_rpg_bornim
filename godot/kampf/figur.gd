@@ -4985,7 +4985,21 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "") -> void:
 	if dies:
 		die()
 	elif not weg.is_empty() and lunging():
-		pass     # 438: unterwegs nur das Zittern; vorher spielte es Treffer, dann Stehen und glitt so 1 m weiter
+		# 438: unterwegs spielte es Treffer, dann Stehen und glitt so 1 m weiter; 1627 (trefferbild_1627: im Gehen getroffen nur das
+		# Zittern, kein Zucken): der Weg hält an, solange es zuckt, dann geht es mit derselben Bewegung weiter
+		var tn := "Treffer" if anim and (anim.has_animation("Treffer") or anim.has_animation(ALIAS.get("Treffer", ""))) else ""
+		if tn != "":
+			var tw := tween
+			var gn := String(anim.current_animation)
+			var gs := anim.get_playing_speed()
+			tw.pause()
+			anim.speed_scale = 1.0     # _schritt_sync bremst sonst das Zucken wie den Gang (bis 0,15)
+			_play(tn, 0.05)
+			get_tree().create_timer(_zuck_s()).timeout.connect(func() -> void:
+				if is_same(tween, tw) and tw.is_valid() and not down:
+					if gn != "" and anim.has_animation(gn):
+						anim.play(gn, 0.1, gs)
+					tw.play())
 	elif _ss() and not down:
 		var tn := "SS_GetHitHeavyFront" if schwer else "SS_GetHitLightFront"
 		if anim.has_animation(tn):
@@ -4994,7 +5008,15 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "") -> void:
 			get_tree().create_timer(anim.get_animation(tn).length - 0.1).timeout.connect(func() -> void: _schild_halten(false); _idle_wenn_frei())
 	else:
 		_play("Treffer", 0.05)
-		get_tree().create_timer(0.45).timeout.connect(_idle_wenn_frei)
+		get_tree().create_timer(_zuck_s()).timeout.connect(func() -> void: if String(anim.current_animation) in ["Treffer", ALIAS.get("Treffer", "")]: _idle_wenn_frei())
+
+
+## 1627 (trefferbild_1627: „Treffer“ brach nach 0,45 s ab, bei 0,53–1,29 s Länge): so lange, wie die Bewegung dauert, wie die Abwehr
+## (SS_GetHit…: Länge − 0,1 s), mindestens die alten 0,45 s
+func _zuck_s() -> float:
+	if anim == null or String(anim.current_animation) == "":
+		return 0.45
+	return maxf(0.45, anim.current_animation_length / maxf(0.01, absf(anim.get_playing_speed())) - 0.1)
 
 
 func dodge(after_ms: int, nm := "") -> void:
@@ -5124,6 +5146,20 @@ func dodge(after_ms: int, nm := "") -> void:
 	# knapp daneben biss): reicht ein Ding in der Hand beim Ausweichen bis an einen nahen Gegner, weicht der Held einen Schritt zurück
 	if fighter.monster == null and _ausweichen_zurueck_held():
 		return
+	# 1627 (F5, F10; trefferbild_1627: Held und Söldner ohne Schild wichen am Ort aus, Goblins, Kobolde und Fledermäuse gar nicht oder
+	# am Ort): Ausweichen mit Ortswechsel, der Held mit dem Schritt zurück (1321), Gegner ohne eigenen Satz rasch rückwärts (717)
+	if fighter.monster == null and _ausweichen_zurueck_held(true):
+		return
+	# 1627 (F10 „Abwehr (Schild oder Waffe)“): ist hinten und zur Seite kein Platz (eng umstellt, am Bildrand), fängt der Held ohne Schild
+	# mit der Waffe ab (Bewegung „Abwehr“, kampf.py)
+	if fighter.monster == null and anim and anim.has_animation("Abwehr") and not down:
+		_face_sanft()
+		_play("Abwehr", 0.08)
+		get_tree().create_timer(maxf(0.45, anim.get_animation("Abwehr").length / maxf(0.01, float(tempo.get("Abwehr", 1.0))))).timeout.connect(func() -> void: if String(anim.current_animation) == "Abwehr": _idle_wenn_frei())
+		return
+	if fighter.monster != null and anim and anim.has_animation("Gehen") and not down and not lunging() and not flieht \
+			and _ausweichen_rueckwaerts("Ausweichen" if anim.has_animation("Ausweichen") and not weg.has("Gehen") else "", true):
+		return
 	_reichweite_merken("Ausweichen")
 	_play("Ausweichen", 0.05)
 	get_tree().create_timer(0.45).timeout.connect(_idle_wenn_frei)
@@ -5152,8 +5188,8 @@ func _ausweich_tiefe(o: Variant, an := Vector3.INF) -> float:
 	return tief
 
 
-func _ausweichen_zurueck_held() -> bool:
-	if down or anim == null or kampfort == null or not anim.has_animation("Ausweichen"):
+func _ausweichen_zurueck_held(immer := false) -> bool:
+	if down or anim == null or kampfort == null or (not immer and not anim.has_animation("Ausweichen")):
 		return false
 	var nah: Variant = null
 	var tief := -INF
@@ -5168,9 +5204,11 @@ func _ausweichen_zurueck_held() -> bool:
 			nah = o
 	if OS.get_environment("SCHAU_1321") != "":
 		print("438 DIAG 1321 %s prüft: nah %s, Ding beim Ausweichen %.2f m im Gegner (Grenze −%.2f)" % [fighter.id, nah.fighter.id if nah != null else "-", tief, AUSWEICH_LUFT_M])
-	if nah == null or tief < -AUSWEICH_LUFT_M:
+	if not immer and (nah == null or tief < -AUSWEICH_LUFT_M):
 		return false
-	var weg_von := Vector3(position.x - nah.position.x, 0.0, position.z - nah.position.z)
+	# 1627: ohne nahen Gegner (Pfeil, Zauber) gerade zurück, gegen die Blickrichtung; im Gang zurück schwingt kein Ding nach vorn, die
+	# Tiefe der Bewegung „Ausweichen“ zählt dann nicht
+	var weg_von := Vector3(position.x - nah.position.x, 0.0, position.z - nah.position.z) if nah != null else -Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 	if weg_von.length() < 0.01:
 		return false
 	# 1321 (Lauf 503, am Rechner nachgestellt: Held mit Stab am linken Rand, der Schritt gerade zurück führte aus dem Bild, er wich am Ort
@@ -5181,9 +5219,9 @@ func _ausweichen_zurueck_held() -> bool:
 	for w: float in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0]:
 		for k: float in [1.0, 0.7]:
 			var q: Vector3 = position + weg_von.normalized().rotated(Vector3.UP, deg_to_rad(w)) * AUSWEICH_SCHRITT_M * k * _scale()
-			var ok: bool = _stand_frei(q, null) and _im_bild(q, blick) and _ausweich_tiefe(nah, Vector3(q.x, global_position.y, q.z)) < -AUSWEICH_LUFT_M
+			var ok: bool = (_stand_frei(q, null) or immer and _nicht_naeher(q)) and _im_bild(q, blick) and (immer or _ausweich_tiefe(nah, Vector3(q.x, global_position.y, q.z)) < -AUSWEICH_LUFT_M)
 			if OS.get_environment("SCHAU_1321") != "":
-				print("438 DIAG 1321 %s Schritt %.0f° ×%.1f nach %s: %s" % [fighter.id, w, k, q, "ja" if ok else "nein"])
+				print("438 DIAG 1321 %s Schritt %.0f° ×%.1f nach %s: %s (frei %s, im Bild %s)" % [fighter.id, w, k, q, "ja" if ok else "nein", _stand_frei(q, null), _im_bild(q, blick)])
 			if ok:
 				ziel = q
 				break
@@ -5207,6 +5245,15 @@ func _ausweichen_zurueck_held() -> bool:
 	tween.tween_callback(func() -> void: _guard(false); _idle())
 	tween.tween_interval(0.25)
 	tween.tween_callback(func() -> void: _held_heim_vor())
+	return true
+
+
+## 1627: eng umstellt (der Angreifer steht schon näher als HERO_R + HELD_LUFT): der Schritt zählt als frei, wenn er keinem näher kommt
+## als jetzt, wie das Ausweichen der Gegner (_ausweichen_rueckwaerts: nicht enger als der Start)
+func _nicht_naeher(p: Vector3) -> bool:
+	for o in kampfort.figures.values():
+		if o != self and o.visible and not o.down and o.dead_at < 0 and o.clearance(p) < minf(o.clearance(position), HERO_R + HELD_LUFT):
+			return false
 	return true
 
 
@@ -5269,7 +5316,10 @@ const AUSWEICH_BLEIB_MAX := 2.5     # m (Modellmeter × Skala) vom Platz
 func _nach_ausweichen() -> void:
 	var d := Vector2(home.x - position.x, home.z - position.z).length()
 	if d > AUSWEICH_BLEIB_MAX * _scale() or not _im_bild(position, Vector3(sin(rotation.y), 0.0, cos(rotation.y))):
-		_walk_home()
+		if fighter.monster != null and not weg.has("Gehen"):     # 1627: ohne Wurzelweg wie zurueck_in_reihe (983)
+			_tier_heim(maxf(HERO_BACK_S, d / WALK_MPS), null, false)
+		else:
+			_walk_home()
 		return
 	if OS.get_environment("SCHAU_MESS") != "":
 		print("Ausweichen %s bleibt %.2f m vom Platz" % [fighter.id, d])
@@ -5342,19 +5392,33 @@ func _absetzen_rasch() -> bool:
 const AUSWEICH_RUECK_M := 1.0      # Modellmeter (× Größe): so weit zurück wie der alte Satz zur Seite in der Breite
 const AUSWEICH_SATZ_TEMPO := 2.4   # × Gehen rückwärts: Schrittfolge im Satz
 const AUSWEICH_SATZ_MPS := 3.4     # m/s im Mittel, über SATZ_MPS 3,0 (546: „Schlaftabletten“)
-func _ausweichen_rueckwaerts() -> bool:
+const AUSWEICH_ENG_M := 0.05     # 1627 [kurz]: eng umstellt darf der Satz so viel näher kommen als der Start (treffen_709 LUFT_M)
+func _ausweichen_rueckwaerts(mit := "", kurz := false) -> bool:
 	var g0 := minf(_rumpf_luft(position, rotation.y), PLATZ_LUFT)
 	var fz := Vector3(basis.z.x, 0.0, basis.z.z).normalized()
 	var blick := Vector3(sin(rotation.y), 0.0, cos(rotation.y))
-	var weit := AUSWEICH_RUECK_M * _scale()
 	var seiten: Array = [0.0, 35.0, -35.0, 60.0, -60.0] if (ausweich_nr + hash(String(fighter.id))) % 2 == 0 else [0.0, -35.0, 35.0, -60.0, 60.0]
-	for w in seiten:
+	# 1627 [kurz]: geht kein voller Satz, auch zur Seite (F5) und der kürzere (0,6 wie 438 beim Satz im Lauf)
+	if kurz:
+		seiten += [90.0, -90.0] if (ausweich_nr + hash(String(fighter.id))) % 2 == 0 else [-90.0, 90.0]
+	# 1627: steht er schon am Rand außerhalb des Bilds (die Linse ging nach seinem letzten Satz weiter), zählt beim Satz zur Seite das Bild
+	# nicht (der Satz bleibt so weit vorn wie er)
+	var drin := _im_bild(position, blick)
+	var wege: Array = []
+	for k in ([1.0, 0.6] if kurz else [1.0]):
+		for w in seiten:
+			wege.append([w, AUSWEICH_RUECK_M * _scale() * k])
+	for wk in wege:
+		var w: float = wk[0]
+		var weit: float = wk[1]
 		var ziel := position - fz.rotated(Vector3.UP, deg_to_rad(w)) * weit
 		var frei := true
 		for i in range(1, 6):
 			var p := position.lerp(ziel, i / 5.0)
-			if _rumpf_luft(p, rotation.y) < g0 or not _im_bild(p, blick):
+			if _rumpf_luft(p, rotation.y) < g0 - (AUSWEICH_ENG_M if kurz else 0.0) or not _im_bild(p, blick) and not (kurz and not drin and absf(w) >= 90.0):
 				frei = false
+				if kurz and OS.get_environment("SCHAU_MESS") != "":
+					print("Ausweichen %s %.0f° %.2f m nein: Rumpf %.2f (Start %.2f), im Bild %s" % [fighter.id, w, weit, _rumpf_luft(p, rotation.y), g0, _im_bild(p, blick)])
 				break
 		if not frei:
 			continue
@@ -5362,7 +5426,11 @@ func _ausweichen_rueckwaerts() -> bool:
 		tween = create_tween()
 		# 778 (wolf_mess_438 Build 272: „Gehen zu schnell“ 0,73 m, je im ersten Bild des Satzes, Tempo 1,0, Rumpf 0,18 m): der Satz
 		# beginnt mit seinem grössten Tempo (Sinus, auslaufend), _schritt_sync holt das erst ein Bild später ein; gleich im Höchsttempo los
-		tween.tween_callback(func(): anim.play("Gehen", 0.08, -float(tempo.get("Gehen", 1.0)) * AUSWEICH_SATZ_TEMPO); anim.speed_scale = 1.6)
+		# 1627: wer eine eigene Ausweichbewegung am Ort hat (Fledermaus), macht sie im Satz; sonst Gehen rückwärts
+		if mit != "":
+			tween.tween_callback(func(): _play(mit, 0.05))
+		else:
+			tween.tween_callback(func(): anim.play("Gehen", 0.08, -float(tempo.get("Gehen", 1.0)) * AUSWEICH_SATZ_TEMPO); anim.speed_scale = 1.6)
 		# ein Satz: rasch los, sanft auslaufen (_lauf fuhr gleichmäßig an und brauchte 0,73 s für 1,3 m)
 		tween.tween_property(self, "position", ziel, weit / AUSWEICH_SATZ_MPS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tween.tween_callback(_nach_ausweichen)

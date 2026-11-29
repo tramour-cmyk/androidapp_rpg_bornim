@@ -3,12 +3,12 @@
 # Bild am echten Kampfort, Autopilot, alle Gegnerarten aus probe.gd FOES, Held und Söldner reihum je Klasse.
 # Je Angriff (Meldung mit Angreifer und Ziel über die Seiten, kampfort.gd _play_say): Angreifer, Ziel, Art (nah, sprung, fern,
 # zauber), Ausgang aus dem Ereignis (Leben des Ziels sinkt: Treffer; Fehlwurf sonst), ab dem Aufschlag (shown = e, kampfort.gd lands)
-# die Bewegung des Ziels: Zucken (Treffer, SS_GetHit…, Sturz, Tod), Abwehr (SS_Block…, SS_Parry…) im Fenster ±FENSTER Bilder um den
+# die Bewegung des Ziels: Zucken (Treffer, SS_GetHit…, Sturz, Tod), Abwehr (SS_Block…, SS_Parry…, Abwehr mit der Waffe) im Fenster ±FENSTER Bilder um den
 # Aufschlag, Ortswechsel (Platz des Ziels weiter als STEH_M vom Platz bei der Meldung, bis WEG_S nach dem Aufschlag).
 # Befund: Treffer ohne Zucken; Zucken vor ZUCK_ANTEIL seiner Länge abgebrochen (zucken_6011); Fehlwurf ohne Abwehr und ohne
 # Ortswechsel (F10); Ausweichbewegung ohne Ortswechsel (F5); Fehlwurf mit Zucken oder Treffer nur mit Abwehr/Ortswechsel (zwei Ausgänge
 # mit derselben Bewegung). Lücke Waffe–Körper beim Aufschlag wie treffen_709 (nur Nahkampf und Sprung): ausgewiesen, kein Befund (709).
-# Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/trefferbild_1627.gd   (GEGNER=WOLVES,GRAK …, SEED, LOG=1)
+# Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/trefferbild_1627.gd   (GEGNER=WOLVES,GRAK …, KLASSE, SOELDNER, SEED, LOG=1)
 # Exit 0 = kein Befund. Ohne Kaufmodelle laufen die Ersatzmodelle (dann nur bedingt aussagekräftig).
 extends SceneTree
 
@@ -43,8 +43,8 @@ func _run() -> void:
 	var sd := int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else 7
 	var i := 0
 	for g in gegner:
-		var k: String = KLASSEN[i % KLASSEN.size()]
-		var m: String = KLASSEN[(i + 1) % KLASSEN.size()]
+		var k: String = OS.get_environment("KLASSE") if OS.get_environment("KLASSE") != "" else KLASSEN[i % KLASSEN.size()]
+		var m: String = OS.get_environment("SOELDNER") if OS.get_environment("SOELDNER") != "" else KLASSEN[(i + 1) % KLASSEN.size()]
 		i += 1
 		seed(sd)
 		var p = Probe.new()
@@ -127,7 +127,7 @@ static func zucken(nm: String) -> bool:
 
 
 static func abwehr(nm: String) -> bool:
-	return nm.begins_with("SS_Block") or nm.begins_with("SS_Parry")
+	return nm.begins_with("SS_Block") or nm.begins_with("SS_Parry") or nm == "Abwehr"
 
 
 func _bild(kf, n: int, kampf: String) -> void:
