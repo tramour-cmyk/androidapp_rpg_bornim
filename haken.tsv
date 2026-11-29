@@ -1491,3 +1491,4 @@
 2026-11-29 00:05:25	commit-pruefung	docs/leitung/alter-ego.md: Uhrzeit 07:00 liegt nach jetzt (00:05)	main
 2026-11-29 00:06:33	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	HEAD
 2026-11-29 01:06:31	probelauf	1702: die Modelle am Rechner sind zum Stand e6ae87d47 gebaut, die Bauskripte haben sich seither geändert; erst `python3 tools/godot/bau_am_rechner.py --cache --laden`, dann der Lauf.	claude/tom-1535-gruss
+2026-11-29 08:16:23	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	HEAD
