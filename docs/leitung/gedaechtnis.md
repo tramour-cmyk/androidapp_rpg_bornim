@@ -23,7 +23,7 @@
 ## Offene Fäden
 
 - delete_trigger gesperrt (27.11.).
-- Uhren hängt Alter Ego um.
+- Uhren: Alter Ego.
 - Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). AE …79WQsK, Disp. …76WR3F (Tiefe 1).
 - Starttexte als Codeblock.
 - Disponent bei 300 Tsd.: Neustart aus Wurzel …7AArfm (alter-ego.md), fehlt AE (19:23).
