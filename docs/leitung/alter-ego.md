@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Supervisor-Runde trig_01LohYAyRnCjioykteP4vpBV; Nachfolger von …77nQ1F). Sokrates session_01Hmoj78ZeZat3YzDyBduqnG (seit 29.11., 15:11, von Alter Ego; Vorgänger …77CZXC). Disponent session_01Hmoj75qKYzxrKNe1KYtkfm (Sonnet, seit 29.11., 17:25; Lauf-Uhr trig_018hr2s23k25m9tewBW22Tac). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Supervisor-Runde trig_01LohYAyRnCjioykteP4vpBV; Nachfolger von …77nQ1F). Sokrates session_01Hmoj78ZeZat3YzDyBduqnG (seit 29.11., 15:11, von Alter Ego; Vorgänger …77CZXC). Disponent session_01Hmoj79PfKmfnehtE6Hjudp (Sonnet, seit 29.11., 17:52, Profil bb9a3e6c2a „Vordergrund“; Lauf-Uhr trig_01LifTvHFGg56Lhg2xRpA58q; Messung 18:52, Erfolg <199 Tsd.). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 17:53 Chef 17:31 2078 A (Befehle im Vordergrund, bb9a3e6c2a); Disponent neu …79PfKm: Lauf-Uhr trig_01LifTvH… an ihn, trig_018hr2s2… aus. Messung 18:52.
 - 29.11., 17:23 Disponent neu …75qKYz: Lauf-Uhr trig_018hr2s2… an ihn, trig_01TEcD18… aus; 2078 C (Startauftrag als Verweis) beim Chef (Telegram 16:29).
 - 29.11., 17:22 Runde: Disponent …78cB7R 300 Tsd. → Neustart verlangt (2078 A), Uhr-Umhängen bei mir; seine Chef-Frage 2045 auf Sokrates 16:07 verwiesen; Sokrates 258; Uhren ✓.
 - 29.11., 16:26 2078 Ursache …78cB7R an Sokrates: Start 85 Tsd., erster Zug +69; Ausgaben 213 KB (list_sessions 49, ReadNotifications 31, archive_session 26 roh); 43 KB Startaufträge inline; 15 Auto-Hintergrund-Bash → 10 Zusatzzüge. Vorschlag: Startauftrag als Verweis <500 Byte; Sitzungs-Werkzeug mit Ein-Zeilen-Ausgabe. Zeilen 1589.4-Ü58/1627-Ü1/709-Ü1 an Disponent (Vertretung); Xaver auf 2045 hingewiesen.
