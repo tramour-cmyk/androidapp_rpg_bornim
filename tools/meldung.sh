@@ -168,12 +168,15 @@ print("Punkt %s steht nicht in %s" % (p, os.path.relpath(fs[0], d))); sys.exit(1
   # 374 (373 Punkt 2, 228): Bilder an den Chef nur mit Datei docs/chefsache/ansehen/<Nummer ohne Punkt>-….md; auch die Vorlage
   # entscheiden/<Nr>.md (Tom 13.11.) und der Entwurf einer Prüfliste docs/entwurf/t<n>-….md, die erst mit den Bildern nach ansehen/ darf (1199, 1208)
   docs="$(dirname "$(realpath "$0")")/../docs"
-  orte="chefsache/ansehen entwurf chefsache/entscheiden"
   k=$(printf '%s' "$nr" | tr -d . | tr 'A-Z' 'a-z'); punkt=""
   # 1208: „t284.2a: …“ = Punkt 284.2a der Prüfliste t284-….md; der Link kommt in seine Zeile (die Commit-Prüfung verlangt ihn dort)
   if [[ "$nr" =~ ^[tT]([0-9]+)\.([0-9]+[a-z]?(\.[0-9]+[a-z]?)*)$ ]]; then k="t${BASH_REMATCH[1]}"; punkt="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"; fi
+  # 2039 (Chef 25.11., 19:25 „meiner Chefsache ist nichts zum Angucken“): entwurf/ nur für Prüflisten t<Build> (1199, 1208);
+  # jede andere Nummer nur mit ansehen/ oder entscheiden/, sonst sieht der Chef den Beleg in der Chefsache nie (1708, 2024)
+  orte="chefsache/ansehen chefsache/entscheiden"
+  case "$k" in t[0-9]*) orte="chefsache/ansehen entwurf chefsache/entscheiden" ;; esac
   if ! (for o in $orte; do ls "$docs/$o" 2>/dev/null; done) | tr 'A-Z' 'a-z' | grep -qE "^$k(-.*)?\.md$"; then
-    echo "meldung: zu $nr liegt keine Datei docs/chefsache/ansehen/$k-….md (oder docs/entwurf/, entscheiden/$k.md), nichts gesendet (374); erst die Datei anlegen und pushen" >&2; exit 2
+    echo "meldung: zu $nr liegt keine Datei docs/chefsache/ansehen/$k-….md (oder entscheiden/$k-….md; docs/entwurf/ nur für Prüflisten t<Build>), nichts gesendet (374, 2039); erst die Datei in ansehen/ anlegen (Zeile 1 „# $nr · <Thema> · <Team> · <TT.MM.>, <HH:MM>“) und pushen" >&2; exit 2
   fi
   if [ $probe = 0 ] && [ "$art" = video ] && [ "$(stat -c %s "$bild")" -gt 20971520 ]; then
     echo "meldung: Film über 20 MB, nicht im Zweig bilder abgelegt (Repo klein halten; 381), nur Telegram" >&2
@@ -318,11 +321,15 @@ t = re.sub(r"(?m)^(\s*(?:⚠\s*)?)<b>([^<:]+):</b>", lambda m: m.group(1) + ("<a
 n = "<b>" + html.escape(os.environ["NAME"]) + "</b>"
 if os.environ["SITZUNG"]: n = "<a href=\"" + os.environ["SITZUNG"] + "\">" + n + "</a>"
 print(n + " <b>" + os.environ["ZEIT"] + "</b>\n" + t)')
-[ $probe = 1 ] && { [ -n "$art" ] && echo "($art: $bild)"; echo "$zeile"; printf '%b' "${text#⚠ }" | sed -nE 's/^[[:space:]]*(⚠[[:space:]]*)?\[?([A-Za-z]?[0-9]+[a-z]?(\.[0-9]+[a-z]?)*)[]:( ].*/\2/p' | sort -u | paste -sd, - | sed 's/^/(Protokoll 383: /;s/$/)/'; exit 0; }
+# 2039 Teil 2 B (Chef 25.11., 19:25 „ohne Abstellbeschaltfläche“; Sokrates 19:34): unter jedem Bild und Film mit Nummer 👍 👎 als
+# Schaltflächen (InlineKeyboardMarkup, callback_data 1–64 Byte, core.telegram.org/bots/api gelesen 29.11.2026); reaktionen.py holt
+# das Tippen (callback_query), beantwortet es und legt es wie eine Reaktion in reaktionen.tsv ab
+knoepfe='{"inline_keyboard":[[{"text":"👍","callback_data":"👍"},{"text":"👎","callback_data":"👎"}]]}'
+[ $probe = 1 ] && { [ -n "$art" ] && echo "($art: $bild)"; echo "$zeile"; [ -n "$art" ] && echo "(Schaltflächen: 👍 👎)"; printf '%b' "${text#⚠ }" | sed -nE 's/^[[:space:]]*(⚠[[:space:]]*)?\[?([A-Za-z]?[0-9]+[a-z]?(\.[0-9]+[a-z]?)*)[]:( ].*/\2/p' | sort -u | paste -sd, - | sed 's/^/(Protokoll 383: /;s/$/)/'; exit 0; }
 if [ -n "$art" ]; then
   methode=sendPhoto; [ $art = document ] && methode=sendDocument; [ $art = video ] && methode=sendVideo
   antwort=$(curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/$methode" \
-    -F "chat_id=8965432899" -F "disable_notification=$still" -F "$art=@$bild" --form-string "caption=$zeile" -F "parse_mode=HTML" \
+    -F "chat_id=8965432899" -F "disable_notification=$still" -F "$art=@$bild" --form-string "caption=$zeile" -F "parse_mode=HTML" --form-string "reply_markup=$knoepfe" \
     $([ $art = video ] && echo "-F supports_streaming=true") 2>&1)
 else
   antwort=$(curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \

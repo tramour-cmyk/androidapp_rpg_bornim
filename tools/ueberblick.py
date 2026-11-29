@@ -276,6 +276,43 @@ def _bilanz(alt, neu_st):
     return len({n for n in (alt[1] | neu) if n not in neu_st[1] and n not in s.SONDER}), len(neu)
 
 
+# 2039 Teil 3 (Chef 25.11., 19:53 „Ja, Aufträge zählen, nicht nur Vorgänge.“; Sokrates 19:53): nur aus den Übergabezeilen, nie aus Freitext.
+# fertig = Zeile an Prüfer „prüfen: „fertig““; Prüfer-Ja = Zeile an Disponent „ja des Prüfers“, „Laufanforderung freigegeben“ oder
+# „ja, Lauf frei“ (rueckmeldung.weitergabe schreibt sie aus jedem Ja, gleich ob „ja“, „Ja,“ oder „ja:“); Zeit = Spalte „seit“ (ohne Jahr:
+# laufendes Jahr). Zeilen wandern nach docs/vorgang/archiv/, dort auch als Stummel „von X“; jede Kennung NR-Ün zählt einmal.
+UE_ZEILE = re.compile(r"^\|\s*(\S+-Ü\d+)\s*\|")
+UE_SEIT = re.compile(r"^(\d{1,2})\.(\d{1,2})\.,? (\d{1,2}):(\d{2})$")
+
+
+def art_der_zeile(an, was):
+    """„fertig“, „ja“ oder None für eine Übergabezeile (Empfänger an, Spalte was)."""
+    was = (was or "").strip()
+    if an == "Prüfer" and was.startswith("prüfen: „fertig“"): return "fertig"
+    if an == "Disponent" and was.startswith(("ja des Prüfers", "Laufanforderung freigegeben", "ja, Lauf frei")): return "ja"
+    return None
+
+
+def auftraege(ordner=None, jahr=None):
+    """{dateien, zeilen, je: {Kennung: (fertig|ja, datetime)}} aus docs/vorgang/*.md und archiv/*.md."""
+    import glob
+    ordner = ordner or os.path.join(s.DOCS, "vorgang")
+    jahr = jahr or datetime.datetime.now().year
+    dateien = sorted(glob.glob(os.path.join(ordner, "*.md")) + glob.glob(os.path.join(ordner, "archiv", "*.md")))
+    zeilen, je = 0, {}
+    for f in dateien:
+        for z in open(f, encoding="utf-8"):
+            m = UE_ZEILE.match(z)
+            if not m: continue
+            zeilen += 1
+            c = [x.strip() for x in z.strip().strip("|").split("|")]
+            if len(c) < 5: continue
+            art = art_der_zeile(c[1], "|".join(c[2:-2]))
+            st = UE_SEIT.match(c[-2])
+            if art and st and m.group(1) not in je:
+                je[m.group(1)] = (art, datetime.datetime(jahr, int(st.group(2)), int(st.group(1)), int(st.group(3)), int(st.group(4))))
+    return {"dateien": len(dateien), "zeilen": zeilen, "je": je}
+
+
 def morgen(jetzt=None):
     """1495 (Chef 16.11., 22:12 „jetzt“, ersetzt 1412 mit 6:00): erledigt und neu auf Kalendertage bis 24 Uhr Berliner Zeit,
     für heute (seit 0:00), gestern (Stand 0:00 gestern gegen 0:00 heute), Woche (seit Montag 0:00), Monat (seit dem 1., 0:00);
@@ -319,6 +356,13 @@ def morgen(jetzt=None):
               "| neu | " + " | ".join(str(zahlen[k][1]) for k in grenzen) + " |",
               # 1496 (Chef 16.11., 22:17 „die beiden Werte voneinander abziehen … netto, wo man steht“): plus = weniger offen
               "| **netto** (erledigt − neu) | " + " | ".join(("**%+d**" % (zahlen[k][0] - zahlen[k][1])).replace("-", "−") for k in grenzen) + " |"]
+    # 2039 Teil 3: Aufträge aus den Übergabezeilen, gleiche Spalten und Grenzen (Bestand ab 21.11.)
+    au = auftraege(jahr=jetzt.year)["je"].values()
+    roh = {k: g.replace(tzinfo=None) for k, g in grenzen.items()}
+    def zahl(art, k):
+        return sum(a == art and roh[k] <= t < (roh["heute"] if k == "gestern" else datetime.datetime.max) for a, t in au)
+    zeilen += ["| Aufträge fertig | " + " | ".join(str(zahl("fertig", k)) for k in grenzen) + " |",
+               "| Aufträge mit Prüfer-Ja | " + " | ".join(str(zahl("ja", k)) for k in grenzen) + " |"]
     # 1496 (Chef 16.11., 22:20 „damit das sich erklärt“): warum ein Zeitraum später beginnt
     for k in grenzen:
         if seit[k]:

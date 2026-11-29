@@ -688,3 +688,8 @@ EN: You thrust the burning torch: 1 fire damage. A beast that cannot stand the f
 - `frisur:Hair_Ponytail_2` Hoher Zopf / EN: High ponytail (bleibt).
 - `frisur:Hair_Bob` Pagenkopf / EN: Bob (bleibt; kinnlang, hinten gerade Kante).
 - `frisur:Hair_Buns` Zwei Knoten / EN: Twin buns (statt „Knoten“: zwei Knoten oben links und rechts).
+
+`[2040.frisur]` Drei Kopfteile aus 2029 (Entwurf bis zum Wort des Chefs, Vorlage `chefsache/entscheiden/2040-frisur-bart.md`), Wörter nach dem Bild `2029-haar` und `2029-bart` (rechts „neu“, links „alt“), nicht nach dem Dateinamen; Bedingung: Knopf in der Erschaffung, Zeile Frisur bzw. Bart, nur bei diesem Volk und Geschlecht. Je Kennung Empfehlung zuerst, `(EN?)` = englisch unsicher:
+- `frisur:Haar_MH01` (Elf Mann, neben Schulterlang und Mähne; Bild `2029-haar` rechts: glatte, feine Strähnen bis über die Brust, offen) 1 Wallend / EN: Flowing · 2 Lang offen / EN: Long and loose (EN?) · 3 Lange Strähnen / EN: Long strands (EN?).
+- `bart:Bart_Breit,Hair_Moustache` (Zwerg Mann; Bild `2029-bart` links: breiter Bart, spitz zulaufend bis aufs Brustbein, mit Schnauzbart) 1 Langbart / EN: Long beard · 2 Brustbart / EN: Chest-length beard (EN?) · 3 Spitzbart lang / EN: Long pointed beard (EN?; „Spitzbart“ allein heißt meist Kinnbart, darum nur mit „lang“).
+- `bart:Bart_Wikinger,Hair_Moustache` (Zwerg Mann; Bild `2029-bart` rechts: kürzer, struppig, Strähnen bis zum Hals, mit Schnauzbart) 1 Struppbart / EN: Shaggy beard · 2 Zottelbart / EN: Scraggly beard (EN?) · 3 Kurzbart / EN: Short beard.
