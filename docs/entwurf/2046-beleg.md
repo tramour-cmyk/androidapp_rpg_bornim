@@ -557,3 +557,100 @@ LOGIK 194 gut, 1 rot (218 s)
 LOGIK 194 gut, 1 rot (210 s)
 ```
 Gleich; wege_15894 schon vorher rot (Fund außerhalb des Auftrags). dreh_1072 steht nicht in logik.txt.
+
+### Beleglauf 608 (46317718608) an b17ea1c154 (Zweigspitze), bild=nein, mit Kaufmodellen: rot, dreh_1072 an der Zeitgrenze
+
+Schritt „Skripte pruefen“ rot (ROT: 11 Zeilen). dreh_1072: Flanke 22:38:12 fertig; Seed 7 bis 22:44:52 (400 s, timeout, abgebrochen nach KROGG Durchgang 1, 13 von 23 Probekämpfen), Seed 9 bis 22:51:32 (400 s, abgebrochen nach SKELETONS, 21 von 23; WIEDERGAENGER3, GRABHUNDE fehlen). Keine Schlusszeile DREH1072 je Seed. Am Bauserver etwa 2,5-mal langsamer als am Rechner (150–160 s). Zeilen wörtlich (Zeitstempel weg):
+```
+DREH1072 Flanke: 0 Fehler bei 8 Stellungen, 11 Ankünfte
+Durchgang 1 WOLVES: 9 Bisse, 1 danach zurück in die Aufstellung, 24 Ankünfte
+Durchgang 2 WOLVES: 8 Bisse, 0 danach zurück in die Aufstellung, 13 Ankünfte
+Durchgang 1 RUDEL: 1 Bisse, 0 danach zurück in die Aufstellung, 5 Ankünfte
+Durchgang 2 RUDEL: 1 Bisse, 0 danach zurück in die Aufstellung, 4 Ankünfte
+Durchgang 1 GRAK: 0 Bisse, 0 danach zurück in die Aufstellung, 8 Ankünfte
+Durchgang 2 GRAK: 0 Bisse, 0 danach zurück in die Aufstellung, 7 Ankünfte
+Durchgang 1 SPIDER: 2 Bisse, 0 danach zurück in die Aufstellung, 8 Ankünfte
+Durchgang 2 SPIDER: 1 Bisse, 0 danach zurück in die Aufstellung, 13 Ankünfte
+Durchgang 1 SCOUT: 0 Bisse, 0 danach zurück in die Aufstellung, 2 Ankünfte
+Durchgang 2 SCOUT: 0 Bisse, 0 danach zurück in die Aufstellung, 1 Ankünfte
+FEHLER 1072 nicht zurückgedreht: RATS wolf1 (giant_rat) angekommen Bild 1594 (53.1 s), bis Bild 2188 (Weg): 564 Bilder gemessen, Rumpf höchstens 92° neben hero (Bild 1979)
+Durchgang 1 RATS: 10 Bisse, 1 danach zurück in die Aufstellung, 22 Ankünfte
+Durchgang 2 RATS: 4 Bisse, 0 danach zurück in die Aufstellung, 7 Ankünfte
+Durchgang 1 BATS: 15 Bisse, 4 danach zurück in die Aufstellung, 0 Ankünfte
+Durchgang 2 BATS: 15 Bisse, 3 danach zurück in die Aufstellung, 0 Ankünfte
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 158 (5.3 s), bis Bild 882 (Weg): 694 Bilder gemessen, Rumpf höchstens 58° neben hero (Bild 188)
+Durchgang 1 GRIMM: 5 Bisse, 1 danach zurück in die Aufstellung, 15 Ankünfte
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 2634 (87.8 s), bis Bild 2700 (Ende): 37 Bilder gemessen, Rumpf höchstens 51° neben hero (Bild 2664)
+Durchgang 2 GRIMM: 6 Bisse, 0 danach zurück in die Aufstellung, 14 Ankünfte
+Durchgang 1 GOBLINS: 0 Bisse, 0 danach zurück in die Aufstellung, 7 Ankünfte
+Durchgang 2 GOBLINS: 0 Bisse, 0 danach zurück in die Aufstellung, 9 Ankünfte
+Durchgang 1 SCOUTS: 0 Bisse, 0 danach zurück in die Aufstellung, 0 Ankünfte
+Durchgang 2 SCOUTS: 0 Bisse, 0 danach zurück in die Aufstellung, 0 Ankünfte
+Durchgang 1 SHAMANS: 0 Bisse, 0 danach zurück in die Aufstellung, 17 Ankünfte
+Durchgang 2 SHAMANS: 0 Bisse, 0 danach zurück in die Aufstellung, 6 Ankünfte
+Durchgang 1 KOBOLDS: 0 Bisse, 0 danach zurück in die Aufstellung, 36 Ankünfte
+Durchgang 2 KOBOLDS: 0 Bisse, 0 danach zurück in die Aufstellung, 13 Ankünfte
+Durchgang 1 BOARS: 0 Bisse, 0 danach zurück in die Aufstellung, 2 Ankünfte
+Durchgang 2 BOARS: 0 Bisse, 0 danach zurück in die Aufstellung, 1 Ankünfte
+Durchgang 1 CENTIPEDES: 0 Bisse, 0 danach zurück in die Aufstellung, 4 Ankünfte
+Durchgang 2 CENTIPEDES: 0 Bisse, 0 danach zurück in die Aufstellung, 2 Ankünfte
+Durchgang 1 KROGG: 0 Bisse, 0 danach zurück in die Aufstellung, 4 Ankünfte
+##[error]918 rot (test) tests/dreh_1072.gd
+FEHLER 1072 nicht zurückgedreht: WOLVES wolf1 (wolf) angekommen Bild 1041 (34.7 s), bis Bild 1233 (Weg): 162 Bilder gemessen, Rumpf höchstens 49° neben hero (Bild 1071)
+Durchgang 1 WOLVES: 9 Bisse, 1 danach zurück in die Aufstellung, 18 Ankünfte
+Durchgang 2 WOLVES: 7 Bisse, 0 danach zurück in die Aufstellung, 14 Ankünfte
+FEHLER 1072 nicht zurückgedreht: RUDEL cub1 (wolf) angekommen Bild 33 (1.1 s), bis Bild 1306 (aus dem Kampf): 1206 Bilder gemessen, Rumpf höchstens 47° neben hero (Bild 116), 37 Bilder bedroht
+FEHLER 1072 nicht zurückgedreht: RUDEL cub2 (wolf) angekommen Bild 811 (27.0 s), bis Bild 1575 (aus dem Kampf): 697 Bilder gemessen, Rumpf höchstens 52° neben hero (Bild 1275), 37 Bilder bedroht
+Durchgang 1 RUDEL: 2 Bisse, 0 danach zurück in die Aufstellung, 8 Ankünfte
+Durchgang 2 RUDEL: 2 Bisse, 0 danach zurück in die Aufstellung, 10 Ankünfte
+Durchgang 1 GRAK: 0 Bisse, 0 danach zurück in die Aufstellung, 7 Ankünfte
+Durchgang 2 GRAK: 0 Bisse, 0 danach zurück in die Aufstellung, 6 Ankünfte
+Durchgang 1 SPIDER: 2 Bisse, 0 danach zurück in die Aufstellung, 10 Ankünfte
+Durchgang 2 SPIDER: 1 Bisse, 0 danach zurück in die Aufstellung, 10 Ankünfte
+Durchgang 1 SCOUT: 0 Bisse, 0 danach zurück in die Aufstellung, 1 Ankünfte
+Durchgang 2 SCOUT: 0 Bisse, 0 danach zurück in die Aufstellung, 1 Ankünfte
+FEHLER 1072 nicht zurückgedreht: RATS wolf2 (giant_rat) angekommen Bild 2411 (80.4 s), bis Bild 2700 (Ende): 88 Bilder gemessen, Rumpf höchstens 34° neben hero (Bild 2696), 172 Bilder bedroht
+FEHLER 1072 nicht zurückgedreht: RATS wolf3 (giant_rat) angekommen Bild 2525 (84.2 s), bis Bild 2700 (Ende): 146 Bilder gemessen, Rumpf höchstens 121° neben hero (Bild 2634)
+Durchgang 1 RATS: 10 Bisse, 2 danach zurück in die Aufstellung, 20 Ankünfte
+Durchgang 2 RATS: 10 Bisse, 0 danach zurück in die Aufstellung, 19 Ankünfte
+Durchgang 1 BATS: 15 Bisse, 5 danach zurück in die Aufstellung, 0 Ankünfte
+Durchgang 2 BATS: 16 Bisse, 4 danach zurück in die Aufstellung, 0 Ankünfte
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 174 (5.8 s), bis Bild 998 (Weg): 794 Bilder gemessen, Rumpf höchstens 58° neben hero (Bild 204)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf2 (wolf) angekommen Bild 2407 (80.2 s), bis Bild 2700 (Ende): 264 Bilder gemessen, Rumpf höchstens 74° neben hero (Bild 2700)
+Durchgang 1 GRIMM: 4 Bisse, 2 danach zurück in die Aufstellung, 13 Ankünfte
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 465 (15.5 s), bis Bild 1777 (Weg): 1282 Bilder gemessen, Rumpf höchstens 121° neben hero (Bild 670)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 1919 (64.0 s), bis Bild 2700 (Ende): 752 Bilder gemessen, Rumpf höchstens 119° neben hero (Bild 2121)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf2 (wolf) angekommen Bild 1661 (55.4 s), bis Bild 2700 (Ende): 950 Bilder gemessen, Rumpf höchstens 100° neben hero (Bild 2110)
+Durchgang 2 GRIMM: 4 Bisse, 0 danach zurück in die Aufstellung, 13 Ankünfte
+Durchgang 1 GOBLINS: 0 Bisse, 0 danach zurück in die Aufstellung, 10 Ankünfte
+Durchgang 2 GOBLINS: 0 Bisse, 0 danach zurück in die Aufstellung, 6 Ankünfte
+Durchgang 1 SCOUTS: 0 Bisse, 0 danach zurück in die Aufstellung, 0 Ankünfte
+Durchgang 2 SCOUTS: 0 Bisse, 0 danach zurück in die Aufstellung, 0 Ankünfte
+FEHLER 1072 nicht zurückgedreht: SHAMANS gob3 (goblin_shaman) angekommen Bild 2543 (84.8 s), bis Bild 2700 (Ende): 108 Bilder gemessen, Rumpf höchstens 36° neben merc (Bild 2585), 3 Bilder bedroht
+Durchgang 1 SHAMANS: 0 Bisse, 0 danach zurück in die Aufstellung, 14 Ankünfte
+Durchgang 2 SHAMANS: 0 Bisse, 0 danach zurück in die Aufstellung, 10 Ankünfte
+Durchgang 1 KOBOLDS: 0 Bisse, 0 danach zurück in die Aufstellung, 19 Ankünfte
+Durchgang 2 KOBOLDS: 0 Bisse, 0 danach zurück in die Aufstellung, 12 Ankünfte
+FEHLER 1072 nicht zurückgedreht: BOARS boar (boar) angekommen Bild 190 (6.3 s), bis Bild 511 (Weg): 208 Bilder gemessen, Rumpf höchstens 31° neben hero (Bild 423), 83 Bilder bedroht
+Durchgang 1 BOARS: 0 Bisse, 0 danach zurück in die Aufstellung, 3 Ankünfte
+Durchgang 2 BOARS: 0 Bisse, 0 danach zurück in die Aufstellung, 3 Ankünfte
+Durchgang 1 CENTIPEDES: 0 Bisse, 0 danach zurück in die Aufstellung, 1 Ankünfte
+Durchgang 2 CENTIPEDES: 0 Bisse, 0 danach zurück in die Aufstellung, 4 Ankünfte
+Durchgang 1 KROGG: 0 Bisse, 0 danach zurück in die Aufstellung, 5 Ankünfte
+Durchgang 2 KROGG: 0 Bisse, 0 danach zurück in die Aufstellung, 9 Ankünfte
+Durchgang 1 LEECHES: 0 Bisse, 0 danach zurück in die Aufstellung, 1 Ankünfte
+Durchgang 2 LEECHES: 0 Bisse, 0 danach zurück in die Aufstellung, 2 Ankünfte
+Durchgang 1 SLUGS: 0 Bisse, 0 danach zurück in die Aufstellung, 5 Ankünfte
+FEHLER 1072 nicht zurückgedreht: SLUGS slug (ochre_jelly) angekommen Bild 687 (22.9 s), bis Bild 1291 (Weg): 516 Bilder gemessen, Rumpf höchstens 81° neben hero (Bild 950), 58 Bilder bedroht
+Durchgang 2 SLUGS: 0 Bisse, 0 danach zurück in die Aufstellung, 7 Ankünfte
+Durchgang 1 RATTE: 0 Bisse, 0 danach zurück in die Aufstellung, 1 Ankünfte
+Durchgang 2 RATTE: 0 Bisse, 0 danach zurück in die Aufstellung, 4 Ankünfte
+Durchgang 1 FLEDERMAUS: 0 Bisse, 0 danach zurück in die Aufstellung, 0 Ankünfte
+Durchgang 2 FLEDERMAUS: 0 Bisse, 0 danach zurück in die Aufstellung, 0 Ankünfte
+Durchgang 1 SPINNE: 0 Bisse, 0 danach zurück in die Aufstellung, 10 Ankünfte
+Durchgang 2 SPINNE: 0 Bisse, 0 danach zurück in die Aufstellung, 4 Ankünfte
+Durchgang 1 SKELETONS: 0 Bisse, 0 danach zurück in die Aufstellung, 13 Ankünfte
+Durchgang 2 SKELETONS: 0 Bisse, 0 danach zurück in die Aufstellung, 11 Ankünfte
+##[error]918 rot (test) tests/dreh_1072.gd
+```
+16 Fehler „nicht zurückgedreht“ (Seed 7, bis zum Abbruch: RATS giant_rat 92°, GRIMM wolf 58°/51°; Seed 9: WOLVES wolf1 49°, RUDEL cub1 47°/cub2 52°, RATS 34°/121°, GRIMM wolf1 58°/121°/119°, wolf2 74°/100°, SHAMANS gob3 36°, BOARS 31°, SLUGS 81°); Fall des Chefs (wolf3 WOLVES) nicht dabei. Übrige Rote im Lauf (reihe_1305, dreh_2065, wolf_mess_438, biss_2071, wege_15894) nicht von 2046 geändert.
