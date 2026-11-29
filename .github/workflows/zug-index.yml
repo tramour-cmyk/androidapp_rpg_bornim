@@ -33,7 +33,8 @@ permissions:
 # mindestens 30 min alt ist; fehlen höchstens 10 min, wartet er und rechnet neu, sonst endet er ohne Commit und den Rest holt der
 # nächste Push oder die Herzschlag-Kette (stößt diesen Workflow etwa alle 56 min an, kein Zeitplan) nach (tools/zug_index_takt.py,
 # nachgerechnet in tools/zug_index_takt_test.py). Kein Lauf bricht einen anderen ab: GitHub hält je Gruppe einen laufenden und
-# einen wartenden Lauf, ein neuer wartender ersetzt den älteren. Der Versionslauf (workflow_run, 894) hat eine eigene Gruppe;
+# einen wartenden Lauf, ein neuer wartender ersetzt den älteren. Der Versionslauf (workflow_run, 894) hat eine eigene Gruppe und
+# wird nicht gedrosselt (schreibt sofort, zählt aber als letzte Übersicht für den Abstand);
 # Konflikte beider fängt die Push-Schleife (pull --rebase, vier Versuche), der Abstand gilt nach jedem pull neu.
 concurrency:
   group: zug-index-${{ github.event_name == 'workflow_run' && 'version' || 'index' }}
@@ -66,7 +67,8 @@ jobs:
             git diff --quiet docs/chefsache/ && exit 0
             # 1387: nur der Stempel „Vorgangsliste vom …“ geändert (56 von 250 Commits) → kein Commit
             if [ -z "$(git diff -U0 docs/chefsache/ | grep '^[-+][^-+]' | grep -v 'Vorgangsliste vom ')" ]; then git checkout -q docs/chefsache/; exit 0; fi
-            WARTEN=$(python3 tools/zug_index_takt.py "$(git log -1 --format=%ct --grep='^Chefsache: Übersicht' -- docs/chefsache/README.md)")
+            # 1387 (Prüfer 29.11., 20:40): der Versionslauf (workflow_run, 894) wird nie gedrosselt, Version 0.348.<n> sofort in die Prüflisten
+            WARTEN=0; [ "${{ github.event_name }}" = workflow_run ] || WARTEN=$(python3 tools/zug_index_takt.py "$(git log -1 --format=%ct --grep='^Chefsache: Übersicht' -- docs/chefsache/README.md)")
             if [ "$WARTEN" = nein ]; then echo "1387: letzte Übersicht jünger als 20 min, kein Commit (nächster Push oder Kette holt nach)"; git checkout -q docs/chefsache/; exit 0; fi
             if [ "$WARTEN" -gt 0 ]; then echo "1387: warte $WARTEN s bis 30 min nach der letzten Übersicht"; git checkout -q docs/chefsache/; sleep "$WARTEN"; continue; fi
             git commit -qm "Chefsache: Übersicht$([ $ROLLEN = 1 ] && echo ' mit Rollen')" docs/chefsache/
