@@ -10,7 +10,7 @@
 - Bild selbst ansehen, Spielkamera (1650, 1621); Aussehen nie selbst schließen (1535).
 - Umbau nur von der alten Datei aus, jede Übernahme prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle (D205.3, 1931).
 - Befund, der den Auftrag erledigt, vorher nennen (1638); Ablauf als Raster Einheit × Auslöser, „komplett“ per grep.
-- Keine Regel gegen Praktisches vorschieben.
+- Keine Regel gegen Praktisches vorschieben; Arbeitsplaner nie sperren (Chef 29.11., 12:12).
 - Neueres Chefwort gilt; widerspricht es Älterem, Chef darauf hinweisen, er löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
 - Gegenlesen: erst die Art jeder Zeile, dann Inhalt; nur gegen gültige Texte prüfen.
