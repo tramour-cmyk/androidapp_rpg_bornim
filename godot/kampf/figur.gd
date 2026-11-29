@@ -2373,7 +2373,9 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 		if not bb.is_empty():
 			haupt = true
 			var ziel: Array = other.koerper()
-			var hind: Array = other.schild_kapseln()
+			# 2071 (wolf_mess_438 an 8ee50d7f2: Kiefer und Schädel bis 0,07 m in der Klinge des Söldners, dessen Hieb dann ohne
+			# Treffer durch den Wolf fuhr): auch die Klinge in der Hand steht dem Biss im Weg, nicht nur der Schild
+			var hind: Array = other.schild_kapseln() + other.klingen_kapseln()
 			other.footprint()     # misst schild_unten (ohne Schild INF)
 			# 1589.4 Variante a (Alter Ego 25.11., 20:21 in Vertretung, Chef 17:52; F10): am Schild schräg bis BISS_SCHILD_GRAD heran,
 			# der Biss an der Seite; geradewegs nur am Anfang des Wegs, der Schild fährt beim Treffer nicht vor (kein ABWEHR_VOR)
@@ -4067,6 +4069,20 @@ func schild_kapseln() -> Array:
 			continue
 		for mm in at.find_children("*", "MeshInstance3D", true, false):
 			out.append_array(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY, true))
+	return out
+
+
+## 2071: Klingen in der Hand (Anhänger außer Schild, Bogen, Stab) als Strecken [a, b, r] im Raum, wie schild_kapseln
+func klingen_kapseln() -> Array:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	var out: Array = []
+	if sk == null:
+		return out
+	for at in find_children("*", "BoneAttachment3D", true, false):
+		var kh := klinge_halt(at)
+		if kh.is_empty():
+			continue
+		out.append(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, kh], Transform3D.IDENTITY))
 	return out
 
 
