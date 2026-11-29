@@ -25,7 +25,8 @@
 - delete_trigger gesperrt (27.11.).
 - Uhren hängt Alter Ego um.
 - Neustart vom Daddy (Chef 28.11., 10:08): neues Alter Ego startet Disponent und Sokrates neu.
-- Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09).
+- Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). Alter Ego …77nQ1F (Runde per send_later), Disponent …75tQ7B.
+- Beim Chef (Telegram): Grenze Disponent/Alter Ego (2078, 13:04); andere Bereiche starten (12:53); dreh_1072-Grenze am Film 2071-Ü7.
 - Starttexte als Codeblock.
 - 1694-Ü53/54, 2029-Ü33/34 (Figuren) ruhen unter „nur Kampf“ bis Chefwort Figuren.
 
