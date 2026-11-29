@@ -48,7 +48,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 29.11., 
 | erledigt | 5 | 9 | 81 | 1496 |
 | neu | 17 | 6 | 112 | 1618 |
 | **netto** (erledigt − neu) | **−12** | **+3** | **−31** | **−122** |
-| Aufträge fertig | 16 | 10 | 144 | 156 |
+| Aufträge fertig | 17 | 10 | 145 | 157 |
 | Aufträge mit Prüfer-Ja | 13 | 3 | 99 | 105 |
 
 Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vorgänge sind dort nicht zählbar.
@@ -540,7 +540,7 @@ Vom Werkzeug gefunden (D21.3): steht in der Vorgangsliste, hat hier keine Datei.
 
 Beantwortet, Datei noch da (383.3: der Absender löscht sofort): ansehen/4583-dorffilm.md (Antwort 458.3, 29.11., 17:33)
 
-Ohne Bild oder Film (450: `meldung.sh --bild/--film` trägt den Link selbst ein; sonst `[Film](bilder:<pfad>)` von Hand): ansehen/1753-streicherspur.md, ansehen/4583-dorffilm.md
+Ohne Bild oder Film (450: `meldung.sh --bild/--film` trägt den Link selbst ein; sonst `[Film](bilder:<pfad>)` von Hand): ansehen/4583-dorffilm.md
 
 ## So geht's
 
