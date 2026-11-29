@@ -11,7 +11,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 
 | Nr. | Titel | Block | Bereich | Kl. | wartet auf | Bezug | Zweig | *Stand* | *Sitzung* | *Runde* | *Kosten* |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2080 | lauf.py: Plätze nach Stufe über alle Bereiche, mehrere je Block (Chef 29.11., 13:21: „wenn ein Themenblock 5 alt [Eilt] hat, dann sind das die 5 alt, die gebaut werden“); heute höchstens ein Start je Rolle (lauf.py startfolge 812–815, 2066 A 27.11., 22:03 „eine Fachkraft je Block“) | 7 | B Werkzeuge | Jetzt | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2080 | lauf.py: Plätze nach Stufe über alle Bereiche, mehrere je Block (Chef 29.11., 13:21: „wenn ein Themenblock 5 alt [Eilt] hat, dann sind das die 5 alt, die gebaut werden“); heute höchstens ein Start je Rolle (lauf.py startfolge 812–815, 2066 A 27.11., 22:03 „eine Fachkraft je Block“) | 7 | B Werkzeuge | Jetzt | Chef | – | – | *wartet, Höchstzahl Fachkräfte ohne Laufsperre (Chefsache 2080, 00:40)* | *–* | *0* | *–* |
 | 1535 | Kleidung hängt bei NPCs in der Ruhebewegung an einer Hand | 3 | E Figuren | Jetzt | – | 1515 | claude/tom-1535-gruss | *ruht, Deckel: 42,56 $, Flanke nicht behoben (Chef 12:11); main unverändert, Rest in 2074* | *–* | *0* | *42,56 $* |
 | 2065 | Von Werkzeug (1334): Wiederholrot dreh_1072: 2× rot in 48 h (Läufe 600, 599); Ursache nachstellen, beheben · wiederholt | 2 | E Kampf | M | 2071, 2046 | – | – | *wartet, wolf_mess_438 Biss/Treffer (Sokrates 07:03)* | *–* | *0* | *20,33 $* |
 | 2064 | Von Werkzeug (1334): Wiederholrot ausholen_1000: 2× rot in 48 h (Läufe 600, 599); Ursache nachstellen, beheben · wiederholt | 2 | E Kampf | M | 2071 | – | – | *startbar* | *–* | *0* | *7,18 $* |
