@@ -1525,3 +1525,4 @@
 2026-11-29 20:28:56	commit-pruefung	docs/chefsache/ansehen/t999-probe.md: 1 Handypunkt(e), Testbitte erst ab 4 (1524, 783 W2; Bild, Film, Test, „ohne dich“ zählen nicht): Punkte ohne dich nach grünem Lauf ohne Testbitte auf main einspie	HEAD
 2026-11-29 20:28:58	commit-pruefung	docs/chefsache/ansehen/t999-probe.md: 1 Handypunkt(e), Testbitte erst ab 4 (1524, 783 W2; Bild, Film, Test, „ohne dich“ zählen nicht): Punkte ohne dich nach grünem Lauf ohne Testbitte auf main einspie	HEAD
 2026-11-29 20:28:58	commit-pruefung	docs/chefsache/ansehen/t999-probe.md: gegengelesen vom eigenen Team (Ida, Zeile 1: Technik); eine Sitzung außerhalb des Teams liest gegen (881)	HEAD
+2026-11-29 20:36:26	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/karla-2089-sprache
