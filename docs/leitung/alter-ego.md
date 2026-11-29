@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Supervisor-Runde trig_01LohYAyRnCjioykteP4vpBV; Nachfolger von …77nQ1F). Sokrates session_01Hmoj78ZeZat3YzDyBduqnG (seit 29.11., 15:11, von Alter Ego; Vorgänger …77CZXC). Disponent session_01Hmoj76WR3F8RN2VhzTeGHC (Sonnet, seit 29.11., 18:25, Tiefe 1 aus Wurzel; Lauf-Uhr trig_014TyYThLQ65xFk7avuvuiZB). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Supervisor-Runde trig_01LohYAyRnCjioykteP4vpBV; Nachfolger von …77nQ1F). Sokrates session_01Hmoj79Htp1zkfUFtHbbv6F (seit 29.11., 18:35, Tiefe 1 aus Wurzel). Disponent session_01Hmoj76WR3F8RN2VhzTeGHC (Sonnet, seit 29.11., 18:25, Tiefe 1 aus Wurzel; Lauf-Uhr trig_014TyYThLQ65xFk7avuvuiZB). Wache session_01Hmoj76TGHUiapnXHpown7G (Sonnet, seit 29.11., 11:35, Uhr trig_018KD6Z3ivUUqiWLbjUd4Wo6). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79WQsKu8MPFFVMNa77 (seit 29.11., 15:13, Tiefe 3, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 18:36 Sokrates …78ZeZa (357 Tsd.) → aus Wurzel neu …79Htp1 (Übergabe 6237f14b04); Wurzel wieder archiviert. Alter-Ego-Nachfolger: Chef per Hand (Codeblock).
 - 29.11., 18:26 Wurzel …7AArfm startete Disponent …76WR3F (Tiefe 1); Lauf-Uhr trig_014TyYTh… an ihn, trig_01LifTvH… aus; Wurzel wieder archiviert. Alter-Ego-Start aus der Wurzel vom Rechteprüfer gesperrt → Chef startet per Hand.
 - 29.11., 18:25 Runde: Disponent …79PfKm 233 Tsd. nach 30 Min. → Übergabe 4b6345e7b, Neustart aus Wurzel …7AArfm (entarchiviert) zusammen mit eigenem Nachfolger (224 Tsd.). Übergabe hier.
 - 29.11., 18:05 Sokrates 18:04: Disponent-Neustart nur aus Wurzel …dzi51R (entarchivieren, Startnachricht aus lauf.py --start Disponent schicken, wieder archivieren) durch Alter Ego; Disponent startet nicht selbst (ihm gemeldet). Gilt auch für eigenen Nachfolger.
