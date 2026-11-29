@@ -85,6 +85,7 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 00:10 30.11.: Marke Archiv session_01Hmoj769yxrrrGMRyiurFvT (lauf.py)
 - 00:10 30.11.: Marke Archiv session_01Hmoj79JX1LU76BZrQw4ueY (lauf.py)
 - 00:10 30.11.: Marke Archiv session_01Hmoj76Qy7qJABKMn6Hx44M (lauf.py)
+- 00:13 30.11.: Startsperre 00:13 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1642 Dirk)
 - 11:22 29.11.: Startsperre 11:22 Start Kampf (lauf.py, Kampf 2046 Paula)
 - 07:04 29.11.: Startsperre 07:04 Start Kampf (lauf.py, Kampf 2065 Britta; Anna 1627 und Carla 709.1 von Hand zurückgestellt: nach 1589, Übergabe 02:01)
 - 07:06 29.11.: Startsperre 07:06 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2071 Carla; Britta 2065 07:05 archiviert, 2065 wartet auf 2071, Sokrates 07:05)
@@ -135,4 +136,3 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 20:30 29.11.: Startsperre 20:30 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1189 Jutta)
 - 20:34 29.11.: Startsperre 20:34 Start Oberfläche (lauf.py, Oberfläche 2089 Karla)
 - 21:03 29.11.: Startsperre 21:03 Start Arbeitsplaner, Technik, Werkzeug, Arbeitsplaner (lauf.py, Arbeitsplaner 1709 Knut, Technik 1955 Katja, Werkzeug 1388 Lena, Arbeitsplaner 1189 Marta)
-- 00:13 30.11.: Startsperre 00:13 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1642 Dirk)
