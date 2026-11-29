@@ -432,3 +432,28 @@ exit 1
 LOGIK 195 gut, 0 rot (176 s)
 (176 s, fertig 29.11., 11:55)
 ```
+
+### Beleglauf 603 (46254817786) an d59fecc1b, bild=nein, mit Kaufmodellen: rot, ROT 6 Zeilen
+```
+DREH1072 Flanke: 0 Fehler bei 8 Stellungen
+FEHLER 1072 Rücken: wolf3 77.6–90.0 s an hero, 373 Bilder: Rücken höchstens 121° (Bild 2345), quer höchstens 0.00 m (Bild -1), am Gegner stehend 343 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 2358)
+FEHLER 1072 Dreh: wolf3 77.6–90.0 s an hero, 373 Bilder: Rücken höchstens 121° (Bild 2345), quer höchstens 0.00 m (Bild -1), am Gegner stehend 343 Bilder, Rumpf höchstens 121° neben dem Ziel (Bild 2358)
+DREH1072 Seed 7: 2 Fehler bei 22 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+FEHLER 1072 Rücken: wolf3 70.2–90.0 s an hero, 594 Bilder: Rücken höchstens 92° (Bild 2377), quer höchstens 0.00 m (Bild -1), am Gegner stehend 442 Bilder, Rumpf höchstens 1° neben dem Ziel (Bild 2556)
+FEHLER 1072 Rücken: wolf3 57.1–77.3 s an hero, 605 Bilder: Rücken höchstens 179° (Bild 1985), quer höchstens 0.00 m (Bild -1), am Gegner stehend 472 Bilder, Rumpf höchstens 123° neben dem Ziel (Bild 1922)
+FEHLER 1072 Dreh: wolf3 57.1–77.3 s an hero, 605 Bilder: Rücken höchstens 179° (Bild 1985), quer höchstens 0.00 m (Bild -1), am Gegner stehend 472 Bilder, Rumpf höchstens 123° neben dem Ziel (Bild 1922)
+DREH1072 Seed 9: 3 Fehler bei 21 Ansagen am eigenen Platz; 0 Bisse ohne Platz am Gegner (nur Auskunft)
+STEHEN973 0 (Seitschritt eines Vorderen erlaubt: 1)
+FEHLER zugleich ab Bild 49: Held (-0.932464, 0.0, -12.64412), Söldner (-1.104736, 0.0, -11.09368)
+FEHLER nicht nacheinander (7 Bilder beide unterwegs)
+TAUSCH1041 1 Fehler
+TAUSCH2071 0 Fehler bei 32 Fällen, kleinster Abstand 0.60 m
+WEGE15894 19 Kämpfe, 13 Rudeltiere geprüft (hinten 33-mal, weicht 5 Bilder), { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }, 0 Fehler
+test tests/dreh_1072.gd: set -o pipefail; for s in F 7 9; do 
+test tests/dreh_1072.gd: set -o pipefail; for s in F 7 9; do 
+test tests/tausch_1041.gd: set -o pipefail; timeout 400 ~/god
+test tests/dreh_2065.gd: nebenher, Ende 2
+test tests/schild_406.gd: nebenher, Ende 124
+test tests/wolf_mess_438.gd: nebenher, Ende 1
+```
+dreh_2065, schild_406 (Ende 124, Zeitgrenze), wolf_mess_438: nicht von 2046 geändert, Fund außerhalb des Auftrags.
