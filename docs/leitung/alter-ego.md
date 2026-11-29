@@ -25,6 +25,7 @@ Sitzung session_01Hmoj77qHPQj6NwBbya6nNJ (seit 29.11., 12:34, Tiefe 0, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 29.11., 13:02 2078 (Chef 12:56 über Sokrates): Ursache Disponent-Wachstum belegt: neustart-haken name() erkennt Startnachricht „**Kern Büro**“ nicht → STANDARD 200/300 statt 1574 (keine Erinnerung) und ohne tool-results-Sperre; Startlast 85 Tsd. Fix + Test 9e1428d7e (Zweig), Prüfer über Sokrates, Telegram gesendet. Fund: 5 Tests in werkzeuge.yml schon rot (lauf_1964/2035/2049, liste_neu, titel_thema).
 - 29.11., 12:49 …7AArfm übergab bei 220 Tsd. (580e2fab2b) an …75tQ7B; Umhängen erst vom Rechteprüfer gesperrt, auf Chef 12:49 vollzogen: Lauf-Uhr trig_01C3riMx…, alte trig_01XgNDAv… aus, …7AArfm archiviert. Sokrates neu …77CZXC (vom Disponenten).
 - 29.11., 12:35 Neustart durch den Chef: Uhr trig_01UWN8cU…, alte trig_01JnJZK6… aus, Kennung an Sokrates und Disponent, Vorgänger …78LJtT archiviert. Disponent-Neustart (Tiefe 8) an Sokrates gefragt.
 - 29.11., 12:38 Sokrates 12:36: Ja, Alter Ego startet Disponent; 1708 freigegeben 12:15 (Übergabe „ruht“ veraltet). Mein Start …77z9Rv (12:37) war doppelt: Chef hatte 12:33 …7AArfm gestartet, …797JKp archiviert. …77z9Rv vor dem ersten Schritt archiviert. Lehre: vor jedem Start list_sessions/list_triggers.
