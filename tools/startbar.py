@@ -522,10 +522,14 @@ def _wartet_auf_chef(d):
 def urteil_fehlfaelle(stunden=48, jetzt=None, text=None, ordner=None, zeiten=None):
     """1189 K: [(Nr, Grund)] aus Chefurteilen im Vorgangsarchiv (urteile) und Chefworten der Vorgangsdateien (chefworte) der letzten
     n Stunden: Nummer ohne Zeile und ohne Archiv, oder Zeile wartet noch auf „Chef“, obwohl das Wort jünger ist als die letzte
-    Änderung der Zeile (ohne Git-Zeit zählt sie als Fund). Erledigt oder Archiv ist kein Fund (R109); Oberzeile erledigt auch nicht."""
+    Änderung der Zeile (ohne Git-Zeit zählt sie als Fund). Erledigt oder Archiv ist kein Fund (R109); Oberzeile erledigt und
+    Buildpunkt N.k mit Prüfliste docs/vorgang/BN.md auch nicht (1189-Ü6)."""
     jetzt = (jetzt or JETZT).replace(tzinfo=None)
     zs = zeilen_liste(); je = {d["nr"]: d for d in zs}; arch = archiv()
     zeiten = _zeilen_seit(zs, jetzt) if zeiten is None else zeiten
+    vo = ordner or os.path.join(DOCS, "vorgang")
+    # 1189-Ü6 (Prüfer 22:20): N.k mit Prüfliste docs/vorgang/BN.md ist Prüfpunkt k von Build N, kein Vorgang (301.6–301.10 von t301)
+    buildpunkt = lambda n: bool(re.fullmatch(r"\d+\.\d+", n)) and os.path.isfile(os.path.join(vo, "B%s.md" % n.split(".")[0]))
     worte = [(w, "Urteil", [n for n, _, _ in nrs]) for w, _, nrs in urteile(stunden, jetzt, text)]
     worte += [(w, "Chefwort", [n]) for w, n in chefworte(stunden, jetzt, ordner)]
     aus, schon = [], set()
@@ -535,7 +539,7 @@ def urteil_fehlfaelle(stunden=48, jetzt=None, text=None, ordner=None, zeiten=Non
             d = je.get(n); wann = "%s %s" % (quelle, w.strftime("%d.%m., %H:%M"))
             if d is None:
                 ober = n.rsplit(".", 1)[0] if "." in n else ""
-                if n in arch or (ober and re.match(r"(fertig|erledigt)\b", blank(VORG.get(ober, "")), re.I)): continue
+                if n in arch or buildpunkt(n) or (ober and re.match(r"(fertig|erledigt)\b", blank(VORG.get(ober, "")), re.I)): continue
                 aus.append((n, "ohne Zeile (%s)" % wann))
             elif d["wort"] in ("erledigt", "aufgeteilt") or not _wartet_auf_chef(d): continue
             elif zeiten.get(n) is None or zeiten[n] < w: aus.append((n, "wartet auf Chef (%s)" % wann))
