@@ -11,6 +11,7 @@
 # Koerper unter dem Stoff: im Spiel ueber die Leib-Liste des Schrankteils (heldfigur.gd MH_SCHRANK), nicht hier.
 # Aufruf: HELD=<held_KLOSTER_M.bin> HM08=<mpfb/data/3dobjs/base.obj> STUECKE=<a.mhclo>,<b.mhclo> G=M ZIEL=<ordner> [KENNUNG=MH_KUTTE]
 #         [DATEI=mh_kutte] [ZIEL_DREIECKE=3000] bl/bin/python -I kleid_mh.py
+# Danach Schritt 8 (2045): kleid_mh_umhang.py legt den Formschluessel unter_CLOAK an (Kutte unter dem Umhang).
 import bpy, bmesh, os, sys
 import numpy as np
 from mathutils import Vector, Matrix
