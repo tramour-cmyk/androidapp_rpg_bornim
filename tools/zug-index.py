@@ -38,7 +38,13 @@ def seit_text(m, pfad):
             return f"{tag}, {uhr}"
     return m.group(0)
 BEREICH = re.compile(r"^[A-Z] [A-ZÄÖÜ]\w+$")  # D77: alle Bereichsbuchstaben der Vorgangsliste (C Kampf, F Firma …)
-WER = re.compile(r"^(?:Team )?(?:Tom|Jerry|Spike|Tuffy|Homer|Sokrates|Perikles|Diogenes|Ford)(?:\b.*)?$")
+ROLLEN_ALT = ("Tom", "Jerry", "Spike", "Tuffy", "Homer", "Sokrates", "Perikles", "Diogenes", "Ford")
+try:  # 1871: nach dem Umschalten schreiben Profile („Disponent · 22.11.“, „Build-Macher · Build 301“); Profile aus themenbloecke.md
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import startbar as _sbp
+    PROFILE = tuple(_sbp.profile())
+except Exception: PROFILE = ()
+NAMEN = ROLLEN_ALT + tuple(p for p in PROFILE if p not in ROLLEN_ALT) + ("Build-Macher",)
+WER = re.compile(r"^(?:Team )?(?:%s)(?:\b.*)?$" % "|".join(re.escape(n) for n in sorted(NAMEN, key=len, reverse=True)))
 
 
 def anlage_zeit(pfad):
@@ -186,8 +192,42 @@ def tafel_ansehen():
                      + "\n".join(f"| {i} | [{v}](ansehen/{n}) | {b or '–'} | {w} | {wer} | {seit} |" for i, (_, v, b, w, n, wer, seit) in enumerate(apks, 1)) + "\n")
     return "\n".join(teile)
 
+def letzter_testbuild():
+    """Chef 18.11., 19:25 („letzten Testbuild immer dabei, nicht ein Release“; Tablet neu laden, ohne nachzufragen): APK-Link aus
+    Zeile 2 der höchsten Prüfliste ansehen/t<n>-….md, offen oder schon getestet (gelöscht, aus Git). Entwürfe zählen nicht."""
+    pfad = os.path.join(ZUG, "ansehen")
+    wurzel = os.path.join(ZUG, "..", "..")
+    kandidaten = {}  # n -> (Text-Lieferant, getestet?)
+    for n in (os.listdir(pfad) if os.path.isdir(pfad) else []):
+        if (m := re.match(r"t(\d+)-.*\.md$", n)):
+            p = os.path.join(pfad, n)
+            kandidaten[int(m.group(1))] = (lambda p=p: open(p, encoding="utf-8").read(), False)
+    try:
+        log = subprocess.run(["git", "log", "--diff-filter=D", "--format=@%H", "--name-only", "--", "docs/chefsache/ansehen/"],
+                             cwd=wurzel, capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        log = ""
+    commit = ""
+    for z in log.splitlines():
+        z = z.strip()
+        if z.startswith("@"): commit = z[1:]; continue
+        if (m := re.match(r"docs/chefsache/ansehen/t(\d+)-.*\.md$", z)) and int(m.group(1)) not in kandidaten:
+            kandidaten[int(m.group(1))] = (lambda c=commit, f=z: subprocess.run(["git", "show", f"{c}^:{f}"], cwd=wurzel,
+                                                                              capture_output=True, text=True, timeout=60).stdout, True)
+    for n in sorted(kandidaten, reverse=True):
+        lesen, getestet = kandidaten[n]
+        zeilen = [z for z in lesen().splitlines() if z.strip()]
+        if len(zeilen) < 2 or not re.search(rf"\bBuild {n}\b", zeilen[0]): continue  # t3485 u. ä.: alte Namen ohne Buildnummer
+        link = re.search(r"\[APK[^\]]*\]\((https://[^)]+)\)", zeilen[1])
+        if not link: continue
+        v = re.search(r"\b0\.348\.\d+\b", zeilen[0]) or VERSION.search(zeilen[0])
+        wann = re.search(r"\b\d\d\.\d\d\., \d\d:\d\d\b", zeilen[1])
+        return (f"**Letzter Testbuild:** [Build {n}{' · ' + v.group(0) if v else ''} (APK)]({link.group(1)})"
+                f"{' · ' + wann.group(0) if wann else ''} · {'getestet' if getestet else 'zum Testen'} · Release dagegen nur auf Zuruf\n")
+    return ""
+
 DOCS = os.path.join(ZUG, "..")
-TEAMS = ("Tom", "Jerry", "Spike", "Tuffy", "Homer", "Perikles", "Sokrates", "Diogenes", "Ford")
+TEAMS = NAMEN  # 1871: auch Profile und Build-Macher
 
 def formfehler():
     """Testdateien in ansehen/ mit t<Build>-Namen: Team in Zeile 1, Bereichszeile („E Kampf · Team · TT.MM.“) als Zeile 2, Tabelle mit Spalten # | Nr. | Wo und wie | Passt | Falsch (1033; alte Listen „Richtig“)."""
@@ -317,7 +357,26 @@ def zustaendig():
         if wer == "Sokrates": was = re.sub(r";.*$", "", was)
         zeilen.append("- **%s:** %s" % (wer, was))
         if wer == "Jerry": zeilen.append("- **Tuffy:** Aushilfe bei Jerry, nimmt dessen Muss-Zeilen auf anderem Zweig")
+    if not zeilen:  # 1871: Rollentabelle fällt mit dem Umschalten; dann aus Kern Büro und themenbloecke.md (werkzeuge.md :46)
+        zeilen = zustaendig_profile()
     return ("## Wer wofür\n\n" + "\n".join(zeilen)) if zeilen else ""
+
+def zustaendig_profile():
+    """1871: „Wer wofür“ nach dem Umschalten: Leitung, Büro, Abnahme fest (Kern Büro), Fachprofile je Themenblock aus themenbloecke.md."""
+    try: bloecke = open(os.path.join(ZUG, "themenbloecke.md"), encoding="utf-8").read()
+    except OSError: return []
+    je = {}
+    for z in bloecke.splitlines():
+        c = [x.strip() for x in z.strip().strip("|").split(" | ")] if re.match(r"\| \d+ \|", z) else []
+        if len(c) < 3 or c[2] in ("", "–"): continue
+        m = re.search(r"\((.*)\)$", c[1]); je.setdefault(c[2], []).append(m.group(1) if m else c[1])
+    if not je: return []
+    z = ["- **Sokrates:** Leitung mit dir, bringt deine Worte als Aufträge",
+         "- **Büro:** Disponent (Takt, Eingang, Guthaben) und Arbeitsplaner (aus dem Vorgang ein Auftrag)",
+         "- **Abnahme:** Prüfer (prüft einen Auftrag) und Tester (testet ein Ganzes)"]
+    z += ["- **%s:** %s" % (p, ", ".join(b)) for p, b in je.items()]
+    z.append("- **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte")
+    return z
 
 def ueberblick():
     """1313 (Chef 15.11., 19:37: „Das muss auf Chefsache direkt sichtbar stehen.“): Themenblöcke und die nächsten 20, bei jedem Lauf
@@ -422,7 +481,7 @@ def bilderlinks():
 
 versionen_nachtragen()
 bilderlinks()
-neu = "\n".join([t for t in [KOPF, zustaendig(), ueberblick(), tafel("entscheiden", "Zu entscheiden"), tafel("billigen", "Zu billigen", "Schon entschieden und umgesetzt (Vorentscheid, 194.1); hält keine Arbeit an. Antwort „gebilligt“ oder „zurück“ im Gespräch mit Sokrates; „zurück“ legt den Rückbau als Muss in den Vorrat des Besitzers."), tafel_ansehen(), tafel("tun", "Zu tun", "Was nur du tun kannst (Satz in einer Sitzung, Freigabe, Kauf; 275). Erledigt: Datei löschen."), offen_je_rolle(), luecken(), REGELN] if t])
+neu = "\n".join([t for t in [KOPF, letzter_testbuild(), zustaendig(), ueberblick(), tafel("entscheiden", "Zu entscheiden"), tafel("billigen", "Zu billigen", "Schon entschieden und umgesetzt (Vorentscheid, 194.1); hält keine Arbeit an. Antwort „gebilligt“ oder „zurück“ im Gespräch mit Sokrates; „zurück“ legt den Rückbau als Muss in den Vorrat des Besitzers."), tafel_ansehen(), tafel("tun", "Zu tun", "Was nur du tun kannst (Satz in einer Sitzung, Freigabe, Kauf; 275). Erledigt: Datei löschen."), offen_je_rolle(), luecken(), REGELN] if t])
 ziel = os.path.join(ZUG, "README.md")
 alt = open(ziel, encoding="utf-8").read() if os.path.exists(ziel) else ""
 if neu != alt:

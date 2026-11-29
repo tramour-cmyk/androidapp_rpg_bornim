@@ -27,6 +27,7 @@ Zwei Teile:
 """
 import argparse
 import json
+import math
 import os
 import random
 import statistics
@@ -421,6 +422,8 @@ def kampf(W, held, mon, rng, lernen=False, wirt=None, tier_zuerst=False, beutel=
             zb = z["Wundsegen"]
             mana -= zb["kosten"]
             heil = zauber_grund(W, held, zb) * (1 + held.f(zb["schule"]) / 100.0)
+            st_ = W["kampf"].get("streuung", 0.0)
+            heil *= rng.uniform(1 - st_, 1 + st_)   # 1478 (1411 A): gestreut wie der Waffenschaden
             leben = min(lmax, leben + round(heil))
             if lernen:
                 held.uebe(zb["schule"], mon["stufe"])
@@ -1084,6 +1087,8 @@ def fortschritt_rast(W, herkunft, rng, regel, je_tag):
         r = kampf(W, held, mon, rng, lernen=True, wirt=wirt, leben0=st["leben"], mana0=st["mana"])
         if r["sieg"]:
             st["leben"], st["mana"] = r["leben_abs"], r["mana"]
+            # 1478 (1411 A): nach dem Sieg Mana + Wille x 0,5, aufgerundet, hoechstens voll (wie spiel.gd)
+            st["mana"] = min(held.mana_max(), st["mana"] + math.ceil(held.werte["wille"] * W["held"].get("mana_nach_sieg_je_wille", 0.0)))
             held.gib_ep(ep_fuer(W, held, mon), "kampf")
             held.nach_sieg(r["benutzt"], mon["stufe"])
             if wirt.beute(name, mon, rng) and regel != "alt" and ra["fleisch_essen"]:
@@ -1149,7 +1154,7 @@ def bericht_rast(W, rr, laeufe):
     a(f"- **R1:** Kurze Erholung ohne Leben. Unter {round(100 * ra['heilen_unter'])} % Leben: Verband ({vb['grund']} + {zahl(vb['je_heilkunde'])} je Punkt Heilkunde, {W['wirtschaft']['preise']['Verband']} Gold, im Dorf bis {ra['verband_vorrat']}), dann Braten ({W['welt']['heilung']['roast_meat']} Leben, Fleisch aus dem Zerlegen von Ratte, Wolf, Wildschwein), dann Langes Ausruhen am Feuer, wenn heute noch nicht ({ra['lang_minuten'] // 60} Stunden, alles voll); im Dorf das Zimmer ({ra['zimmer_preis']} Gold), wenn Leben oder Mana unter der Hälfte. Sonst kämpft er geschwächt.")
     a(f"- **Beide:** Heiltränke wie Abschnitt 5 (im Kampf unter 35 %, im Dorf bis 3); Niederlage: Leben und Mana voll, {ra['niederlage_minuten'] // 60} Stunden vergehen, kein Gold weg (spiel.gd). "
       f"Spielbeginn {ra['start_minuten'] // 60} Uhr; Kämpfe je Spieltag {', '.join(str(x) for x in ra['kaempfe_je_tag'])} (eine Spielminute je Sekunde auf der Karte, ein Spieltag sind 24 Minuten Spiel).")
-    a("- **Nicht gerechnet:** Blutung (den Helden trifft sie in Kapitel 1 nur durch den Blutflügler, 30 % je Treffer, zwei Runden, endet mit Zähigkeit über 5 früher), Kräuter sammeln, Quests, Söldner; Kurze Erholungen nur, um die Uhr zum nächsten Tag zu drehen.\n")
+    a("- **Nicht gerechnet:** Blutung (den Helden trifft sie in Kapitel 1 nur durch den Riesenegel, 30 % je Treffer, zwei Runden, endet mit Zähigkeit über 5 früher), Kräuter sammeln, Quests, Söldner; Kurze Erholungen nur, um die Uhr zum nächsten Tag zu drehen.\n")
     a("| Herkunft | Regel | Kämpfe/Tag | Kämpfe bis 6 | Niederl. % | geschwächt % | Spieltage | Lange Rast | Zimmer | Kurze (alt) | Verbände | Braten | Tränke getr. | Gold Heilung | Gold am Ende (p10) | Heilkunde |")
     a("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for (hk, regel, jt), e in rr.items():

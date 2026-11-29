@@ -982,7 +982,7 @@
    "stufe": 1,
    "preis": 5,
    "netz": "Umhang (Wachsoldat)",
-   "teil": [],
+   "teil": ["UMHANG"],
    "material": "Stoff",
    "zeichen": "Farbe",
    "modell": "unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1)",
@@ -2502,7 +2502,7 @@
    "stufe": 4,
    "preis": 0,
    "netz": "Umhang (Wachsoldat)",
-   "teil": [],
+   "teil": ["UMHANG"],
    "material": "Stoff",
    "zeichen": "Runen",
    "modell": "unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1)",
@@ -2535,7 +2535,7 @@
    "stufe": 1,
    "preis": 0,
    "netz": "Umhang (Wachsoldat)",
-   "teil": [],
+   "teil": ["UMHANG"],
    "material": "Fell",
    "zeichen": "Farbe",
    "modell": "unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1)",
@@ -2626,7 +2626,7 @@
     },
     {
      "weg": "beute",
-     "wo": "Blutflügler"
+     "wo": "Riesenegel"
     },
     {
      "weg": "beute",
@@ -2650,7 +2650,7 @@
     },
     {
      "weg": "beute",
-     "wo": "Zombie"
+     "wo": "Wiedergänger"
     }
    ],
    "zustand": false,
@@ -2706,11 +2706,11 @@
     },
     {
      "weg": "beute",
-     "wo": "Ghul"
+     "wo": "Grabhund"
     },
     {
      "weg": "beute",
-     "wo": "Ockerschleim"
+     "wo": "Säureschnecke"
     },
     {
      "weg": "beute",
@@ -2978,11 +2978,11 @@
     },
     {
      "weg": "beute",
-     "wo": "Zombie"
+     "wo": "Wiedergänger"
     },
     {
      "weg": "beute",
-     "wo": "Ghul"
+     "wo": "Grabhund"
     }
    ],
    "zustand": false,

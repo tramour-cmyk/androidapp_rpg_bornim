@@ -686,7 +686,7 @@ def kaempfer(k, g, figur='', fuesse='', stiefel_bis=0.0, liste='trachten.json', 
     env['OHNE_TEIL'] = ','.join(ohne)
     if SCHRANK and liste == 'trachten.json': env['UNTER_MARKE'] = '1'   # 431h: Kleidung unter anderen Teilen markieren statt weg
     r = subprocess.run([sys.executable, '-I', os.path.join(HIER, 'kauf_kleid.py')], env=env, capture_output=True, text=True)
-    print('\n'.join(l for l in r.stdout.splitlines() if l.startswith(('KAUFKLEID', 'KLEIDUNG', 'HALS', 'UMHANG', 'SCHALE', 'RUECKBAHN', 'LAGEN', 'UNTER WEG', 'ACHSEL'))))
+    print('\n'.join(l for l in r.stdout.splitlines() if l.startswith(('KAUFKLEID', 'KLEIDUNG', 'HALS', 'UMHANG', 'SCHALE', 'RUECKBAHN', 'LAGEN', 'UNTER WEG', 'ACHSEL', 'HAND'))))
     if r.returncode: print(r.stdout[-3000:], r.stderr[-3000:]); raise SystemExit('kauf_kleid.py %d' % r.returncode)
     bpy.ops.wm.open_mainfile(filepath=os.path.join(roh, 'held_%s.blend' % k))
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
@@ -1062,20 +1062,86 @@ def unter_schluessel(leiber, netze, plaetze, deckung):
             print('UNTER', lo.name, p, n, 'Ecken eingezogen')
 
 
+UMHANG_SUCH = 0.05    # m: Kleidung so weit unter dem Umhang (entlang der Normale) zieht unter_CLOAK ein
+UMHANG_DURCH = 0.06   # m: Kleidung, die so weit durch den Umhang sticht, zieht unter_CLOAK hinter ihn
+UMHANG_LUFT = 0.008   # m: Abstand hinter dem Umhang
+# 1569 Bild 2 (Chef 21:42 👍 „Flecken beheben“): am Zauberlehrling stach die Robe unten am Ruecken grossflaechig durch den Umhang, am
+# Jaegerkind das Schulterstueck. Gemessen (Robe M, Stehen): in der Ruhelage 40 Ecken hinter dem Umhang hervor, in der Haltung 269 (z 0,4 bis
+# 1,4 m); der weite Rock folgt den Beinen, der Umhang dem Becken, ein Abstand nur in der Ruhelage haelt nicht. Darum legt unter_CLOAK jede
+# Ecke auf der Rueckseite, hinter der (bis UMHANG_HINTEN) der Umhang liegt, auf den Koerper (naechster Punkt des Leibs plus UMHANG_AUF)
+UMHANG_HINTEN = 0.5   # m: so weit hinter der Ecke darf der Umhang liegen, dann deckt er sie
+UMHANG_AUF = 0.006    # m: ueber der Haut
+
+
+def umhang_unter(arm, netze, k, plaetze, leiber=()):
+    # 1569 (Chef 17.11., 16:12, t297.18): Trachten ohne eigenen Umhang tragen das Schrankteil UMHANG der Wachtracht; ihre Kleidung
+    # (Guertel, Schulterstueck, Robe) stach hinten durch (Probebild 1569). Formschluessel unter_CLOAK an jedem Kleidungsnetz: Ecken unter
+    # dem Umhang oder bis UMHANG_DURCH davor ruecken hinter ihn (UMHANG_LUFT); Godot setzt ihn, wenn ein fremdes Umhangteil haengt
+    # (Kauf-Cache: bau/klassen-05a39df078a151311245 ist ohne diesen Schluessel gebaut, darum diese Zeile, neue Kennung)
+    t, g = k.rsplit('_', 1)
+    p = os.path.join(ZIEL, 'teil_UMHANG_%s.glb' % g)
+    if not SCHRANK or not os.path.exists(p): print('UMHANG UNTER FEHLT', k, p); return
+    ob = QT.importiere(p)
+    a2 = next((o for o in ob if o.type == 'ARMATURE'), None)
+    vs = (QT.kopf_pos(arm) - QT.kopf_pos(a2)) if a2 and 'Head' in a2.data.bones else Vector()
+    um = [o for o in ob if o.type == 'MESH' and not o.name.startswith('Icosphere')]   # 1569: die Hilfskugel des Kaufpakets (1 m) ist kein Umhang
+    netze_import = [o for o in ob if o.type == 'MESH']
+    QT.an_geruest(ob, arm, vs)
+    bv = _bvh(um)
+    kleid = set(n for p_, ns in plaetze.items() for n in ns)
+    bl = _bvh(list(leiber)) if leiber else None
+    mitte_y = float(np.mean(np.concatenate([KO._welt(lo)[:, 1] for lo in leiber]))) if leiber else 0.0
+    hinten = 1.0 if bv is not None and float(np.mean(np.concatenate([KO._welt(o)[:, 1] for o in um]))) > mitte_y else -1.0
+    for o in netze:
+        if bv is None or o.name not in kleid or o.type != 'MESH': continue
+        W, N = _normalen(o)
+        D = np.zeros_like(W); n = 0
+        for i in range(len(W)):
+            w = Vector(W[i]); nv = Vector(N[i])
+            h = bv.ray_cast(w + nv * 0.0005, nv, UMHANG_SUCH)   # Umhang ueber der Ecke: um den Abstand bis kurz davor zurueck
+            if h[0] is not None and h[3] < UMHANG_LUFT: D[i] = -N[i] * (UMHANG_LUFT - h[3]); n += 1; continue
+            if h[0] is not None: continue
+            h = bv.ray_cast(w - nv * 0.0005, -nv, UMHANG_DURCH)   # Ecke vor dem Umhang: hinter ihn
+            if h[0] is not None: D[i] = -N[i] * (h[3] + UMHANG_LUFT); n += 1
+        n_auf = 0
+        if bl is not None:
+            for i in range(len(W)):
+                w = Vector(W[i])
+                if (W[i, 1] - mitte_y) * hinten <= 0: continue   # Vorderseite
+                if bv.ray_cast(w, Vector((0, hinten, 0)), UMHANG_HINTEN)[0] is None and bv.ray_cast(w, Vector((0, -hinten, 0)), UMHANG_HINTEN)[0] is None:
+                    continue   # weder dahinter noch davor ein Umhang (Messung: 145 von 270 Durchstechern lagen schon in Ruhe hinter dem Umhang)
+                h = bl.find_nearest(w)
+                if h[0] is None: continue
+                ziel = np.array(h[0] + h[1].normalized() * UMHANG_AUF)
+                if np.linalg.norm(ziel - W[i]) > np.linalg.norm(D[i]): D[i] = ziel - W[i]; n_auf += 1
+        n += n_auf
+        if not n: continue
+        if not o.data.shape_keys: o.shape_key_add(name='Basis', from_mix=False)
+        B = np.empty(len(W) * 3); o.data.shape_keys.key_blocks['Basis'].data.foreach_get('co', B)
+        Mi = np.array(o.matrix_world.inverted())
+        sk = o.shape_key_add(name='unter_CLOAK', from_mix=False)
+        sk.data.foreach_set('co', (B.reshape(-1, 3) + D @ Mi[:3, :3].T).ravel())
+        print('UMHANG UNTER', k, o.name, n, 'Ecken, davon auf den Koerper', n_auf)
+    for o in netze_import: bpy.data.objects.remove(o)   # das Geruest des Imports entfernt an_geruest
+
+
 def schrank(arm, netze, k, g, teilnamen=None):
     # 431h: Teile je Platz und Leib; vor statur() (Formschluessel auch am Leib), unter_* nach statur() (schrank_fertig)
     if not SCHRANK: return netze, None
     netze, plaetze, unter = teile_je_platz(netze, k, teilnamen)
     leiber = leib(arm, g)
-    return netze + leiber, (plaetze, unter, leiber)
+    return netze + leiber, (plaetze, unter, leiber, arm)
 
 
 def schrank_fertig(netze, k, sch):
     # nach statur(): Deckung und unter_*; Eintrag fuer held-klassen.json (heldfigur.gd kleide)
     if not sch: return
-    plaetze, unter, leiber = sch
+    plaetze, unter, leiber, arm = sch
     deckung = leib_deckung(leiber, netze, plaetze, k)
     unter_schluessel(leiber, netze, plaetze, deckung)
+    if 'CLOAK' not in plaetze:   # Geruest der fertigen Netze (kaempfer tauscht es nach schrank() aus, ROBE)
+        arm = next((m.object for o in netze if o.type == 'MESH' for m in o.modifiers if m.type == 'ARMATURE' and m.object), None)
+        if arm: umhang_unter(arm, netze, k, plaetze, leiber)
     SCHRANK_INFO[k] = {'teile': plaetze, 'unter': unter, 'leib': deckung}
 
 
@@ -1107,10 +1173,13 @@ SCHRANK_TEILE = {   # Kennung -> (Kauftracht oder Tracht unseres Baus, Netzname 
     'NOBLE_CROWN': ('{v}_Noble', ('_Head_Crown',), 'HEAD'),
     'NOBLE_GORGET': ('{v}_Noble', ('_Acc_Gorget',), 'CHEST'),
     'KETTE': ('WACHE', (), 'CHEST'),
+    # 1569 (Chef 17.11., 16:12, t297.18: angelegter Umhang in der Welt nie zu sehen): nur die Wachtracht hat einen Umhang (unsere
+    # Kleidung, kauf_kleid.py); die Kauftrachten keinen. Ihr Umhang (Kleid_CLOAK: Umhang und Spange) haengt bei den anderen Trachten
+    'UMHANG': ('WACHE', (), 'CLOAK'),
     'ROBE': ('ROBE', (), 'CHEST'),
 }
 # Teile, die eine Tracht selbst traegt (dann zeigt sie ihr eigenes Teil, wie Stufe 1); dazu die Startstuecke ihrer Herkuenfte
-EIGEN_TEILE = {'WACHE': ['KETTE'], 'ROBE': ['ROBE'], 'KLOSTER': ['CLOTH_BODY', 'CLOTH_ARMS'],
+EIGEN_TEILE = {'WACHE': ['KETTE', 'UMHANG'], 'ROBE': ['ROBE'], 'KLOSTER': ['CLOTH_BODY', 'CLOTH_ARMS'],
                'WALD': ['RANGER_HOOD', 'RANGER_BODY', 'RANGER_ARMS', 'RANGER_LEGS'], 'BAUER': ['PEASANT_BODY', 'PEASANT_ARMS', 'PEASANT_LEGS']}
 SCHRANK_DECKT = {'ROBE': ['Leib_BECKEN', 'Leib_OBERSCHENKEL', 'Leib_UNTERSCHENKEL']}   # wie DECKT_JE ROBE
 
@@ -1135,15 +1204,47 @@ def eigen_stuecke(t):
     return sorted(aus)
 
 
+# 1569.1 (Sokrates 18.11., Bild 3: dunkler Keil an der rechten Schulter, grüner Rand Jägerkind): in „Stehen“ drückt der hängende Oberarm
+# die Seitenbahn des Umhangs nach außen, man sieht ihre Rückseite und den Ärmel davor. Gemessen (Blender, Blick von hinten wie der Teller):
+# Seiten 4 cm nach außen, Rückseite 30 → 10 Treffer, Kleidung an Schulter und Oberarm 617 → 374. Nur das Schrankteil, nicht die Wachtracht
+UMHANG_WEIT = 0.04    # m: Umhang an den Seiten (|x| ab UMHANG_SEITE) zwischen Hüfte und Schulter so weit entlang der Normale nach außen
+UMHANG_SEITE = (0.08, 0.16)            # m: |x| von – bis (weicher Übergang)
+UMHANG_HOEHE = (0.90, 1.00, 1.50, 1.60)  # m: z ein, voll, voll, aus
+
+
+def _stufe(x, a, b):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def umhang_weiten(ms):
+    for o in ms:
+        n = len(o.data.vertices)
+        W, N = _normalen(o)
+        h = UMHANG_HOEHE
+        g = _stufe(np.abs(W[:, 0]), *UMHANG_SEITE) * _stufe(W[:, 2], h[0], h[1]) * (1 - _stufe(W[:, 2], h[2], h[3]))
+        D = N * (UMHANG_WEIT * g)[:, None] @ np.array(o.matrix_world.inverted())[:3, :3].T
+        B = np.empty(n * 3); o.data.vertices.foreach_get('co', B)
+        o.data.vertices.foreach_set('co', (B.reshape(-1, 3) + D).ravel())
+        if o.data.shape_keys:
+            for kb in o.data.shape_keys.key_blocks:
+                kb.data.foreach_get('co', B); kb.data.foreach_set('co', (B.reshape(-1, 3) + D).ravel())
+        o.data.update()
+        print('UMHANG WEIT', o.name, int((g > 0.01).sum()), 'Ecken')
+
+
 def teil_ablegen(k, netze, arm):
-    # 431h Stufe 2: Kleid_CHEST der Trachten WACHE (Kettenhemd) und ROBE fuer den Kleiderschrank der anderen Trachten
+    # 431h Stufe 2: Kleid_<PLATZ> der Trachten WACHE (Kettenhemd, 1569 Umhang) und ROBE fuer den Kleiderschrank der anderen Trachten
     t, g = k.rsplit('_', 1)
-    kenn = next((n for n, v in SCHRANK_TEILE.items() if v[0] == t), None)
-    if not kenn or not SCHRANK: return
-    ms = [o for o in netze if o.name.split('.')[0].startswith('Kleid_CHEST')]   # mit dem Teil unter dem Umhang (Kleid_CHEST_unter_CLOAK)
-    if not ms: print('TEIL FEHLT', k, 'Kleid_CHEST'); return
-    exportiere(os.path.join(ZIEL, 'teil_%s_%s.glb' % (kenn, g)), [arm] + ms, farbe=True)
-    print('TEIL ABGELEGT', kenn, g, sum(len(o.data.polygons) for o in ms), 'Flaechen')
+    if not SCHRANK: return
+    for kenn, (quelle, _, platz) in SCHRANK_TEILE.items():
+        if quelle != t: continue
+        # Kleid_CHEST mit dem Teil unter dem Umhang (Kleid_CHEST_unter_CLOAK); Kleid_CLOAK ohne fremde Teile darunter
+        ms = [o for o in netze if o.name.split('.')[0].startswith('Kleid_' + platz)]
+        if not ms: print('TEIL FEHLT', k, 'Kleid_' + platz); continue
+        if kenn == 'UMHANG': umhang_weiten(ms)
+        exportiere(os.path.join(ZIEL, 'teil_%s_%s.glb' % (kenn, g)), [arm] + ms, farbe=True)
+        print('TEIL ABGELEGT', kenn, g, sum(len(o.data.polygons) for o in ms), 'Flaechen')
 
 
 def schrank_datei(g):
@@ -1411,6 +1512,11 @@ WENDE = [('Drehen_L', 'Turn90_L'), ('Drehen_R', 'Turn90_R')]
 # 1406 (Chef 16.11. zu 1386/1416: „den 180-Degree Root Motion Turn … wie sich Figuren vernünftig auf der Stelle drehen können“):
 # Wende ab 135 Grad in einem Zug statt zwei Turn90; Bewegung aus UAL2.glb (Wurzel steht), Drehung je Bild aus UAL2_RM.glb
 WENDE180 = [('Drehen180_L', 'Turn180_L'), ('Drehen180_R', 'Turn180_R')]
+# 1589.3 (Perikles 1600, DESIGN-GEGNER.md 5 und 11.2, Tom 17.11.): rueckwaerts gerade und schraeg, Seitschritt, das Gesicht bleibt vorn;
+# Bewegung aus UAL2.glb (Wurzel steht) wie WENDE180; Tempo und Richtung je Bewegung am Standfuss (schritt_vektor) -> held-klassen.json
+# richtung.<Name> (m_je_s, grad gegen den Uhrzeigersinn von oben, 0 = vorn); heldfigur.gd gang_wahl waehlt je Richtung
+RICHTUNGEN = [('Rueckwaerts', 'Walk_Bwd'), ('Rueckwaerts_L', 'Walk_Bwd_L'), ('Rueckwaerts_R', 'Walk_Bwd_R'),
+              ('Seitschritt_L', 'Walk_L'), ('Seitschritt_R', 'Walk_R')]
 
 
 def ual2(rm=False):
@@ -1439,6 +1545,30 @@ def schritt_tempo(arm, a, fuesse=('foot_l', 'foot_r'), toleranz=0.02):
             if h[j] < tief + toleranz and h[j + 1] < tief + toleranz: vs.append((d[j] - d[j + 1]) * fps)
     vs.sort()
     return round(max(vs[len(vs) // 2], 0.0), 3) if vs else 0.0
+
+
+def schritt_vektor(arm, a, fuesse=('ball_l', 'ball_r'), toleranz=0.03):
+    # 1589.3: wie schritt_tempo, aber in jede Richtung: der Koerper kommt entgegen dem gleitenden Standfuss voran; je Achse der Median
+    # (Blick -Y, links +X). Ergebnis {m_je_s, grad}, grad gegen den Uhrzeigersinn von oben, 0 = vorn, 90 = links
+    import math
+    arm.animation_data_create(); arm.animation_data.action = a
+    if hasattr(arm.animation_data, 'action_slot') and a.slots: arm.animation_data.action_slot = a.slots[0]
+    f0, f1 = int(a.frame_range[0]), int(a.frame_range[1])
+    fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
+    vor, links = [], []
+    for fu in fuesse:
+        ps = []
+        for fr in range(f0, f1 + 1):
+            bpy.context.scene.frame_set(fr)
+            ps.append((arm.matrix_world @ arm.pose.bones[fu].head).copy())
+        tief = min(p.z for p in ps)
+        for j in range(len(ps) - 1):
+            if ps[j].z < tief + toleranz and ps[j + 1].z < tief + toleranz:
+                vor.append((ps[j + 1].y - ps[j].y) * fps); links.append((ps[j].x - ps[j + 1].x) * fps)
+    if not vor: return {'m_je_s': 0.0, 'grad': 0.0}
+    vor.sort(); links.sort()
+    v, l = vor[len(vor) // 2], links[len(links) // 2]
+    return {'m_je_s': round(math.hypot(v, l), 3), 'grad': round(math.degrees(math.atan2(l, v)), 1)}
 
 
 def bewegungen():
@@ -1475,12 +1605,14 @@ def bewegungen():
         vorher, vor_a = set(bpy.data.objects), set(bpy.data.actions)
         bpy.ops.import_scene.gltf(filepath=u2)
         for o in [o for o in bpy.data.objects if o not in vorher]: bpy.data.objects.remove(o)
-        quell = dict((q, n) for n, q in WENDE180)
+        quell = dict((q, n) for n, q in WENDE180 + RICHTUNGEN)   # 1589.3: dazu Rueckwaerts, Seitschritt
         for a in [a for a in bpy.data.actions if a not in vor_a]:
             q = next((k for k in quell if a.name in (k, k + '_Loop')), None)
             if q and quell[q] not in bpy.data.actions: a.name = quell[q]; a.use_fake_user = True
             else: bpy.data.actions.remove(a)
     print('WENDE180', u2, [n for n, _ in WENDE180 if n in bpy.data.actions])
+    richtung = {n: schritt_vektor(arm, bpy.data.actions[n]) for n, _ in RICHTUNGEN if n in bpy.data.actions}
+    print('RICHTUNGEN', richtung, 'fehlt', [n for n, _ in RICHTUNGEN if n not in richtung])
     tempo = {n: schritt_tempo(arm, bpy.data.actions[n]) for n in ('Gehen', 'Rennen') if n in bpy.data.actions}
     for a in bpy.data.actions:
         if a.name.startswith(('Gehen_', 'Rennen_')): tempo[a.name] = schritt_tempo(arm, a, ('ball_l', 'ball_r'), 0.03)
@@ -1490,7 +1622,7 @@ def bewegungen():
                               export_animation_mode='ACTIONS', export_skins=True, export_force_sampling=True)
     arten = sorted({n.split('_', 1)[1] for n in tempo if '_' in n})
     wende = wende_gier(pro)
-    return {'wende': wende,'gang': {k: {'gehen_m_je_s': tempo.get('Gehen_' + k, 0.0), 'rennen_m_je_s': tempo.get('Rennen_' + k, 0.0)} for k in arten},
+    return {'wende': wende, 'richtung': richtung, 'gang': {k: {'gehen_m_je_s': tempo.get('Gehen_' + k, 0.0), 'rennen_m_je_s': tempo.get('Rennen_' + k, 0.0)} for k in arten},
             'gehen_m_je_s': tempo.get('Gehen', 0.0), 'rennen_m_je_s': tempo.get('Rennen', 0.0), 'becken_m': round(arm.data.bones['pelvis'].head_local.z, 4),
             'bewegungen': sorted(a.name for a in bpy.data.actions), 'ual': os.path.basename(pro) if pro else 'UAL1_Standard.glb', 'gekauft': bool(pro)}
 
@@ -1570,6 +1702,32 @@ if LEUTE_KAUF:
     print('LEUTE KAUF OK', sorted(lk['trachten']))
     raise SystemExit(0)
 
+# 431 (Chef 12.11., 17:37; Deckel 24.11., 10:26): der Held auf dem Koerper seines Volkes (held_voelker.py), je Tracht und Geschlecht
+# held_<VOLK>_<TRACHT>_<G>.glb; VOELKER leer: ohne. VOELKER_NUR=1 am Rechner: nur die Voelker (held_<TRACHT>_<G>.glb und held-klassen.json liegen)
+VOELKER = [s for s in os.environ.get('VOELKER', 'elf,zwerg,huegel,ork').split(',') if s]
+if os.environ.get('VOELKER_NUR') == '1':
+    import held_voelker as HV
+    info = json.load(open(os.path.join(ZIEL, 'held-klassen.json')))
+    neu_v = [HV.KENNUNG[v] for v in VOELKER]
+    for k, t in list(info['trachten'].items()):
+        if k.count('_') > 1:   # Volksmodelle: die neu gebauten Voelker fallen weg, die anderen bleiben
+            mk = k.split('_', 1)[1] if not k.startswith('HALF_ORC_') else k[len('HALF_ORC_'):]
+            if t.get('volk') in neu_v and not (NUR and mk.rsplit('_', 1)[0] not in NUR or NUR_G and mk[-1] not in NUR_G): del info['trachten'][k]
+            continue
+        if NUR and k.rsplit('_', 1)[0] not in NUR or NUR_G and k[-1] not in NUR_G: continue
+        if 'teile' in t: SCHRANK_INFO[k] = {'teile': t['teile'], 'unter': t.get('unter', {}), 'leib': t.get('leib', {})}
+    nur = {k: t for k, t in info['trachten'].items() if k.count('_') == 1 and not (NUR and k.rsplit('_', 1)[0] not in NUR or NUR_G and k[-1] not in NUR_G)}
+    teil = dict(info, trachten=nur)
+    HV.alle_voelker(teil, sys.modules[__name__], ZIEL, VOELKER)
+    info['trachten'].update(teil['trachten']); info.setdefault('voelker', {}).update(teil['voelker'])
+    json.dump(info, open(os.path.join(ZIEL, 'held-klassen.json'), 'w'), indent=1, ensure_ascii=False)
+    raise SystemExit(0)
+if os.environ.get('BEWEGUNGEN_NUR') == '1':   # 1589.3 am Rechner: nur bewegungen.glb und ihre Eintraege neu (held-klassen.json liegt)
+    info = json.load(open(os.path.join(ZIEL, 'held-klassen.json')))
+    info.update(bewegungen())
+    json.dump(info, open(os.path.join(ZIEL, 'held-klassen.json'), 'w'), indent=1, ensure_ascii=False)
+    print('BEWEGUNGEN OK', info['bewegungen'])
+    raise SystemExit(0)
 if os.environ.get('SCHRANK_NUR') == '1':   # 431h Stufe 2 am Rechner: nur den Kleiderschrank neu (teil_*.glb und held-klassen.json liegen)
     info = json.load(open(os.path.join(ZIEL, 'held-klassen.json')))
     info['schrank'] = {g: schrank_datei(g) for g in GESCHLECHTER if not NUR_G or g in NUR_G}
@@ -1592,6 +1750,9 @@ for t, f in TRACHTEN.items():
             info['trachten'][k]['eigen'] = eigen_stuecke(t)   # 431h Stufe 2: Stuecke, die das eigene Teil zeigt
             if t == 'ROBE': info['trachten'][k]['rock'] = 'CHEST'   # Beine richten sich nach der Robe (heldfigur.gd kleide)
         print('TRACHT', k, info['trachten'][k]['dreiecke'], 'Dreiecke', info['trachten'][k]['kleid'], info['trachten'][k].get('eigen'))
+if VOELKER and not FREI:   # 431: nach den Trachten (SCHRANK_INFO), vor Schrank und Haaren (die laden neu)
+    import held_voelker as HV
+    HV.alle_voelker(info, sys.modules[__name__], ZIEL, VOELKER)
 # 431h Stufe 2: Kleiderschrank je Geschlecht (nach den Trachten: Kettenhemd und Robe aus ihren Bauten); SCHRANK_DATEI=0 ohne
 if SCHRANK and os.environ.get('SCHRANK_DATEI', '1') != '0' and not FREI:
     info['schrank'] = {}

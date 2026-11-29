@@ -2,12 +2,11 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 18.11., 14:05 (lauf.py)
+**Stand:** 29.11., 09:03 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
-| Sonstige | [Ford-Wache (17.11., 18:42)](https://claude.ai/code/session_01Hmoj76ew1cGKY7mCBVHUFx) | Betrieb | – | 17.11., 18:41 |
-| Ford | [Ford – Betriebsleiter (18.11., 08:50)](https://claude.ai/code/session_01Hmoj78M61cNk8nkWNPfU9N) | Betrieb | – | 18.11., 08:50 |
-| Sokrates | [Sokrates – 1270.5 Vorlage und 1625 Rollendatei (18.11., 10:45)](https://claude.ai/code/session_01Hmoj77GoX27eEcyH3qjc8v) | 1270.5 | – | 18.11., 10:45 |
-| Spike | [Spike – 1645: Sonnenschatten nach Kampfort, dann 1595 ab 13:00 (18.11., 11:04)](https://claude.ai/code/session_01Hmoj79DaMd5Y4vJQUNUP6v) | 1645 | claude/spike-1645-schatten | 18.11., 11:04 |
-| Diogenes | [Diogenes – 1658 (18.11., 13:07)](https://claude.ai/code/session_01Hmoj76rBBYAGPiGMVm2GaU) | 1658 | – | 18.11., 13:07 |
+| Wache | [Wache – Betrieb (29.11., 05:35)](https://claude.ai/code/session_01Hmoj79yaFmmtrGJb6kjnRN) | Betrieb | – | 29.11., 05:35 |
+| Disponent | [Disponent – Büro (29.11., 07:09)](https://claude.ai/code/session_01Hmoj77SZ9Yd1TEcxhzF7Y2) | Betrieb | – | 29.11., 07:10 |
+| Alter Ego | [Alter Ego – Supervisor (29.11., 07:12)](https://claude.ai/code/session_01Hmoj7A4YAKase5A9HknHGg) | Betrieb | – | 29.11., 07:13 |
+| Kampf | [Britta – in Arbeit – 2071 – Spielcode Arena: tausch_1041 Held–Söldner …](https://claude.ai/code/session_01Hmoj781wqEV6bRHncc6dRH) | 2071 | – | 29.11., 08:05 |
