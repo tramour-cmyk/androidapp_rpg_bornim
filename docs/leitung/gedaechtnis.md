@@ -24,7 +24,7 @@
 
 - delete_trigger gesperrt (27.11.).
 - Uhren hängt Alter Ego um.
-- Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). AE …79WQsK, Disp. …78cB7R.
+- Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). AE …79WQsK, Disp. …75qKYz.
 - Starttexte als Codeblock.
 
 ## Übergabe
