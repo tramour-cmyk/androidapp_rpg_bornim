@@ -2,7 +2,7 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 29.11., 16:17 (lauf.py)
+**Stand:** 29.11., 17:04 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
@@ -12,6 +12,4 @@
 | Alter Ego | [Alter Ego – Supervisor (29.11.)](https://claude.ai/code/session_01Hmoj79WQsKu8MPFFVMNa77) | Betrieb | – | 29.11., 15:13 |
 | Disponent | [Disponent – Büro (29.11., 15:25)](https://claude.ai/code/session_01Hmoj78cB7Ryv41Ty9rPXQz) | Betrieb | – | 29.11., 15:26 |
 | Technik | [Marta – in Arbeit – 1484 – Geräte Tablet/A22](https://claude.ai/code/session_01Hmoj77FSuk7VeKupVLqJ2z) | 1484 | – | 29.11., 15:29 |
-| Arbeitsplaner | [Olga – Auftrag 1676: angelegter Umhang des Helden deckt den rechten … (29.11., 15:27)](https://claude.ai/code/session_01Hmoj76RPAiuTyxPKiBpf3W) | 1676 | – | 29.11., 15:30 |
-| Prüfer | [Dana – Prüfer – in Arbeit – 2071 – Spielcode Arena: tausch_1041 Held–Söldner …](https://claude.ai/code/session_01Hmoj79SvHQHPnLLeEpyKRC) | 2071 | – | 29.11., 16:01 |
-| Figur | [Heike – in Arbeit – 2024 – Krogg schlägt beim Prankenhieb mit der freien …](https://claude.ai/code/session_01Hmoj75WQ2CSvetC8bK4tWc) | 2024 | – | 29.11., 16:05 |
+| Prüfer | [Dana – Prüfer – frei](https://claude.ai/code/session_01Hmoj79SvHQHPnLLeEpyKRC) | Betrieb | – | 29.11., 16:01 |
