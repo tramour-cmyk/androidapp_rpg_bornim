@@ -219,7 +219,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 447.4.1 | Bau Lehrmeister, Meisterschaften, Ruf Kapitel 1 (447.4) | 13 | G Story | K | 508 | 447.4 | – | *wartet* | *–* | *0* | *–* |
 | 839 | Erklärtexte der Grundwerte im Reiter Held nach BRS einbauen, Texte STORY-MENUE.md [817.…] | 13 | G Story | K | – | 817 | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 2033 | Thessa: fast schwarzes Loch in der rechten Faust, Tusche zieht die Faustöffnung nach (Rest aus 2028, Prüfer 25.11., 17:00) | 6 | E Technik | M | – | – | – | *erledigt* | *–* | *0* | *7,29 $* |
-| 2097 | Blendenuhr (Orts- und Kampfblende) zählt das lange erste Bild mit (ms += dt), Worte laufen kalt in einem Bild ab: Uhr erst nach dem ersten fertigen Bild starten (Fund Carla 2085, 30.11., 00:37, b986f42fc) | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2097 | Blendenuhr (Orts- und Kampfblende) zählt das lange erste Bild mit (ms += dt), Worte laufen kalt in einem Bild ab: Uhr erst nach dem ersten fertigen Bild starten (Fund Carla 2085, 30.11., 00:37, b986f42fc) | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *1,34 $* |
 | 26.1 | Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klasse, neuer Bogen auf Godot (Chef 24.10., 16:56) | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 30 | Abstürze beim Testen | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 186.3 | Ausgefüllte Prüfbögen auswerten | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
@@ -290,7 +290,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2010 | Alter Ego (Supervisor): Kosten der Sitzungen; Werkzeug kennt die Rolle nicht (zählt als Fachkraft, kein Archivieren der Vorgängersitzung, keine Buchung) | 7 | B Abläufe | M | – | – | – | *startbar* | *–* | *0* | *39,32 $* |
 | 2020 | Gebilligtes geht über GitHub nach main: Ablauf führt Zweig nach main bei 👍 des Chefs, Ja des Prüfers und grünen Tests am Mischstand (Chef 12:45) | 7 | B Abläufe | M | – | – | – | *ruht* | *–* | *0* | *–* |
 | 2021 | Rundblick und Ideenlauf starten nie: rundblick_zeilen verlangt Besitzer Sokrates, neue Liste gibt Blockbesitzer (Fund Anna 2019, 24.11., 12:48); dazu lauf_1964_test, lauf_2006_test, lauf_kern_test rot | 7 | B Abläufe | M | – | – | – | *ruht* | *–* | *0* | *–* |
-| 2036 | Rufnamen: Fachkräfte weiblich, alle anderen Rollen männlich; Sokrates und Alter Ego bleiben (Chef 25.11., 18:04) | 7 | B Werkzeuge | M | – | – | – | *erledigt* | *–* | *0* | *3,72 $* |
+| 2036 | Rufnamen: Fachkräfte weiblich, alle anderen Rollen männlich; Sokrates und Alter Ego bleiben (Chef 25.11., 18:04) | 7 | B Werkzeuge | M | – | – | – | *erledigt* | *–* | *0* | *7,02 $* |
 | 2054 | Werkzeugtests (1775) auf main 7× rot seit 10:18 (12:28, 12:47, 13:07; Lauf 45816794073); Ursache klären und beheben | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2058 | Arbeitsplaner, der noch läuft, nimmt weitere Aufträge, bis zu drei, dann archivieren; 2 Planer zugleich und 200 Tsd. bleiben (Chef 👍 26.11., 16:05 auf Votum A 16:00) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2059 | Erledigte Übergaben ganz ins Archiv, in der Datei nur offene; nächste Kennung aus Datei und Archiv (Chef 👍 26.11., 16:17 auf Votum A 16:15) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
