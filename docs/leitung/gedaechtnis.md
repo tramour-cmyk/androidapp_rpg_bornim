@@ -29,4 +29,4 @@
 
 ## Übergabe
 
-- 30.11., 07:35, `5gkH` (413 Tsd.): 2071 A, 1694 13 $, 2080 = 6, 1270.7 Bild eingetragen; 1642 gemischt; 2031, 2033 zu; Wache geprüft; neu 2098–2103; Sperre Fragenliste offen (07:33); Ungelesen an Nachfolger: 2071-Ü33, 1694-Ü66. 1570 zu (Chef 07:42 breit bleibt); 1676 neu prüfen. 2045: Prüfer-Nein 18:45 (Ü8) anstoßen. Letzte Antwort: 07:35. Nachfolger: Sokrates – Leitung.
+- 30.11., 07:35, `5gkH` (413 Tsd.): 2071 A, 1694 13 $, 2080 = 6, 1270.7 Bild eingetragen; 1642 gemischt; 2031, 2033 zu; Wache geprüft; neu 2098–2103; Sperre Fragenliste offen (07:33); Ungelesen an Nachfolger: 2071-Ü33, 1694-Ü66. 1570 zu (Chef 07:42 breit bleibt); 1676 neu prüfen. 2045 läuft (Clara). Chef 08:01: alle hängenden Vorgänge prüfen; Bericht schreibe ich nach docs/entwurf/haengend-30-11.md, sonst selbst prüfen. Letzte Antwort: 07:35. Nachfolger: Sokrates – Leitung.
