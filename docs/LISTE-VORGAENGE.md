@@ -399,3 +399,4 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2138 | Eine Rollentabelle statt 18 fest verdrahteter Rollenlisten in tools/*.py (Vorschlag Rundblick 30.11., Einzelheiten 2111-Ü3) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2141 | Von Werkzeug (Startwarnung 969, 1642, seit 30.11., 10:15): docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen | 7 | B Abläufe | K | – | – | – | *erledigt* | *–* | *0* | *–* |
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
+| 2149 | Bildlauf-Haken hält auch ls und cat auf Dateien an, die Bildbefehle enthalten; Fund Clara aus 2126, Sokrates 21:15 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
