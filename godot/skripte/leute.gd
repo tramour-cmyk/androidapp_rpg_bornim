@@ -291,6 +291,12 @@ func plan_jetzt() -> Array:
 	return st
 
 func _ready() -> void:
+	Messung.teil("")   # 2086 (a): Bauzeit je Figur
+	_bau()
+	Messung.teil("Leute-Rest")
+	Messung.figur(String(daten.get("id", "")))
+
+func _bau() -> void:
 	var datei := String(daten.get("datei", "res://daten/leute/%s.bin" % daten["id"]))
 	var aus := "res://daten/leute/%s.bin" % String(daten.get("aussehen", ""))   # 492: Lyra (lyra_cave, lyra_temple) als Figur „lyra“
 	if not daten.has("datei") and not FileAccess.file_exists(datei) and FileAccess.file_exists(aus): datei = aus
@@ -321,7 +327,9 @@ func _ready() -> void:
 	if (not daten.has("datei") or daten.has("person")) and baue_kauf(p):   # 635: Lyra (lyra_temple, lyra_cave) als Person „lyra“
 		setze_sitzen()
 		return
+	Messung.teil("Vorlauf")
 	modell = Gebiet.lade_glb(datei)
+	Messung.teil("Lesen, glTF-Bau (Tier/alt)")
 	add_child(modell)
 	Gebiet.male(modell, null, 2, mats)
 	if daten.has("info") and FileAccess.file_exists(String(daten["info"])):

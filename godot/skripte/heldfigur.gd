@@ -238,6 +238,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	kapuze(m, t["kapuze"])
 	var kl := kleide(m, w, String(t["modell"]))   # 431h: was in den Plaetzen steht; Kapuze nur mit Stueck auf dem Kopf
 	if kl.has("kapuze"): t["kapuze"] = kl["kapuze"]
+	Messung.teil("Kleiden")   # 2086
 	if t["kapuze"]: a["frisur"] = ""   # langes Haar unter der Kapuze verborgen (Archiv 376.1)
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 	if sk == null:   # 680: Datei ohne Skelett (verschluesselt ohne Schluessel, beschaedigt): nichts liegen lassen, alte Figur
@@ -249,15 +250,19 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	for x in mats:   # 463: Kleidung geschlossen (Innenseiten und Aermel verlieren in der Tiefe; toon.gdshader rueck, nach)
 		(x as ShaderMaterial).set_shader_parameter("rueck", RUECK)
 		(x as ShaderMaterial).set_shader_parameter("nach", NACH)
+	Messung.teil("Haltung, Stoffe")
 	haare(m, sk, String(t["modell"]), a, mats)
+	Messung.teil("Haare")
 	form(m, String(a["form"]))
 	statur(m, String(a.get("statur", "normal")))
 	toene(m, a, String(w.get("volk", "HUMAN")))
+	Messung.teil("Form, Töne")
 	var f := bewegungen(m, sk, String(w.get("rennen", RENNEN)), String(w.get("waffen_rennen", WAFFEN_RENNEN)))
 	m.set_meta("massstab", f)                 # Figur gegen die Bewegungsdatei (Becken)
 	m.set_meta("gehen_m_je_s", TAKT_GEHEN)   # 416.4: umgetaktet (bewegungen)
 	m.set_meta("rennen_m_je_s", TAKT_RENNEN if float(info.get("rennen_m_je_s", 0.0)) > 0.01 else 0.0)
 	m.set_meta("faust_L", faust(sk, "l"))
+	Messung.teil("Bew. Rest")
 	bewaffne(m, sk, w.get("ausruestung", {}))
 	# 1140 (Chef 13.11., 14:26: Fackel ausgerüstet, im Menü nicht am Helden): mit „fackel_zeigen“ (Ausrüstung, Drehteller) hält die
 	# Figur eine Fackel aus der Nebenhand in der linken Faust wie in der Welt (fackel.gd), steht in „Stehen_Fackel“; die Welt (held.gd)
@@ -275,6 +280,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	if not g.is_empty():
 		m.set_meta("gang_gehen_m_je_s", TAKT_GEHEN if float(g.get("gehen_m_je_s", 0.0)) > 0.01 else 0.0)
 		m.set_meta("gang_rennen_m_je_s", TAKT_RENNEN if float(g.get("rennen_m_je_s", 0.0)) > 0.01 else 0.0)
+	Messung.teil("Waffe, Rest")
 	return m
 
 # 431 (Chef 12.11., 17:37 „431 jetzt“): der Held auf dem Koerper seines Volkes (held_klassen.py VOELKER, held_voelker.py):
@@ -348,6 +354,7 @@ static func im_raum(m: Node, n: Node) -> Transform3D:
 
 # ---------------------------------------------------------------- Bewegungen (UAL, nur Drehungen; Becken im Verhaeltnis der Beckenhoehe)
 static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen := WAFFEN_RENNEN) -> float:
+	Messung.teil("Bew. Rest")
 	if bew_lib == null:
 		var sc := Gebiet.lade_glb("res://daten/bewegungen.bin")
 		var ap0 := Gebiet.finde(sc, "AnimationPlayer") as AnimationPlayer
@@ -359,6 +366,7 @@ static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen :
 		sk0.get_parent().remove_child(sk0)
 		bew_sk = sk0
 		sc.free()
+		Messung.teil("Bew. Datei (einmal)")
 	if not RENNEN_ARTEN.has(art): art = RENNEN
 	if art != "heute" and not renn_lib.has(art) and bew_lib.has_animation("Rennen"):
 		var o: Dictionary = RENNEN_ARTEN[art]
@@ -395,19 +403,24 @@ static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen :
 			var v := v0
 			if v0 > 0.01 and "--takt_alt" not in OS.get_cmdline_user_args():
 				var tk := "%s|%s|%s|%.4f|%.4f|%s" % [n, art, m.get_meta("tracht", ""), f, _beinlaenge(sk), mix]
+				Messung.teil("Bew. kopieren")
 				if not stand_cache.has(tk): stand_cache[tk] = stand_tempo(an, sk, im_raum(m, sk))
+				Messung.teil("Bew. Tempo messen")
 				if float(stand_cache[tk]) > 0.01: v = float(stand_cache[tk])
 			an.set_meta("v_quelle", v0); an.set_meta("v_figur", v)
 			var ziel: float = TAKT_RENNEN if n.begins_with("Rennen") else TAKT_GEHEN
 			if v > 0.01: umtakten(an, v / ziel)
 		if n in RICHTUNG_NEU:   # 1589.3: Tempo und Richtung ohne Gleiten an dieser Figur, nicht umgetaktet (Schrittfolge der Quelle)
 			var rk := "%s|%s|%.4f|%.4f" % [n, m.get_meta("tracht", ""), f, _beinlaenge(sk)]
+			Messung.teil("Bew. kopieren")
 			if not stand_cache.has(rk): stand_cache[rk] = stand_vektor(an, sk, im_raum(m, sk))
 			var sv: Vector2 = stand_cache[rk]
 			var v := gleich_takten(an, sk, im_raum(m, sk), sv.normalized()) if sv.length() > 0.01 else 0.0
+			Messung.teil("Bew. Tempo messen")
 			an.set_meta("m_je_s", v)
 			an.set_meta("grad", rad_to_deg(atan2(sv.x, sv.y)))
 		lib.add_animation(n, an)
+	Messung.teil("Bew. kopieren")
 	ruhe_spuren(lib, sk)
 	var ap := AnimationPlayer.new()
 	ap.name = "AnimationPlayer"
@@ -1922,9 +1935,11 @@ static func person(id: String, mats: Array) -> Node3D:
 	if kopf in ["helm", "tuch", "kapuze"]: a["frisur"] = ""   # unter Helm, Kopftuch, Kapuze kein Haar (wie Archiv 376.1)
 	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN",
 		"ausruestung": {"MAIN_HAND": String(p["traegt"])} if String(p.get("traegt", "")) != "" else {}}
+	Messung.teil("Vorlauf")
 	var m := baue(w, mats)
 	if m == null: return null
 	gesicht(m, ka.get("gesicht", {}))
+	Messung.teil("Gesicht")
 	m.name = "Person_" + id
 	m.scale = Vector3.ONE * float(ka.get("groesse", p.get("groesse", 1.0)))
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
@@ -1941,6 +1956,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	if String(p.get("traegt", "")) != "": h.arme["R"] = "traegt"   # die Faust haelt das Ding (leute.gd baue_ding), nicht stellen
 	h.anim = m.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	sk.add_child(h)
+	Messung.teil("Haltung")
 	return m
 
 # 475 (Chef 04.11., 13:26: „Borik, Bran und Ostik sehen sich aus, als ob sie eineiige Zwillinge wären … ein Gesicht definiert sich über die

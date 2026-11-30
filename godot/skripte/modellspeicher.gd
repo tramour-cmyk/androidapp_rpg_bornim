@@ -32,20 +32,29 @@ static func kopie(p: String, spuren_kuerzen := true) -> Node3D:
 	_folge.erase(k)
 	_folge.append(k)
 	kopiert += 1
-	return _eigen(_vorlagen[k].duplicate() as Node3D)
+	Messung.teil("Vorlauf")
+	var kp := _eigen(_vorlagen[k].duplicate() as Node3D)
+	Messung.teil("Kopie")
+	return kp
 
 
 ## wie bisher: lesen, entschlüsseln, bauen (jedes Mal neu, nichts geteilt)
 static func lade_neu(p: String, spuren_kuerzen := true) -> Node3D:
 	if not FileAccess.file_exists(p):
 		return null
+	Messung.teil("Vorlauf")   # 2086
+	var roh := Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p)
+	Messung.teil("Lesen")
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
-	if doc.append_from_buffer(Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p), "", st) != OK:
+	if doc.append_from_buffer(roh, "", st) != OK:
 		push_error("glTF %s nicht lesbar" % p)
 		return null
+	Messung.teil("glTF lesen")
 	gebaut += 1
-	return doc.generate_scene(st, 30.0, false, spuren_kuerzen) as Node3D
+	var sz := doc.generate_scene(st, 30.0, false, spuren_kuerzen) as Node3D
+	Messung.teil("glTF-Bau")
+	return sz
 
 
 ## jede Kopie mit eigenen Bewegungen (Animation je Figur kopiert, Bibliothek neu)
