@@ -28,11 +28,9 @@ Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA.
 
 ## Offene Fäden
 
-- Uhren hängt AE um (29.11.); erst Archiv, dann fragen.
 - Wache …797dRZ, AE …78445m (11:58), Disp. …sgSdrD (11:44);
-- Beim Chef: Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09). 2029 nach Prüfer: Bild+Lizenz.
-- Warten auf 2071: 709, 2046, 1589.6/.5; 1708 auf 760; 2096 auf 1589.6; 2084, 1189 auf main (AE 49d6677b7); 2045 Prüfer Viola.
+- Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760.
 
 ## Übergabe
 
-- 30.11., 10:27, `HZ`: Chef 08:40 Läufe AE/Sokrates; 08:56 2029, 1694 A; 09:54 2034 A. 2071 beim Prüfer. Rang: 2112, 1694, 2097. Offen: 2113, 2114, 2118, Leichen. Letzte Antwort: 10:24. Nachfolger: Sokrates – Leitung.
+- 30.11., 12:25, `…773kSw` (389 Tsd.): 1694 Bild 👍 10:42, aber faust_1694 auf main-Stand rot → Figur 1694-Ü75 (Zweig claude/figur-1694-main), Push erst nach grün und Chefwort im Chat. Beim Chef: 2071, 2045, 2034, 2074 (A/B AE), 2032, Werkzeug Z. 9 (22:09). Chef 12:0x: 2126 Umhang Fable, hoch, 50 $ (Planer Walter). Neu 2123–2125. Letzte Antwort: 12:08. Nachfolger: Sokrates – Leitung.
