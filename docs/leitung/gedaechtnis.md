@@ -23,11 +23,11 @@
 ## Offene Fäden
 
 - delete_/create_trigger gesperrt; Uhren: AE. Disponent-Uhr legt AE beim Neustart an.
-- Wache …797dRZ, AE …77ESsr, Disp. …76m5r1 (07:27); Starttexte als Codeblock.
+- Wache …797dRZ, AE …77ESsr, Disp. …76m5r1 (07:27);
 - Beim Chef: Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09). 2029 nach Prüfer: Bild+Lizenz.
 - Warten auf 2071: 709, 2046, 1589.6/.5; 1708 auf 760; 2096 auf 1589.6; 2084+1189 gemischt auf claude/misch-2084-1189 (6d8aaa7bc), Push nach main blockiert, Chefwort fragen; 2045 Prüfer Viola.
 
 ## Übergabe
 
 - 30.11., 08:20, `HZ`: 2071, 1694 beim Chef (08:09); 2104, 2018, 2019, 2027 zu; Heike archiviert, 2097 frei; Bericht haengend-30-11.md: 1, 3 (2032, 1716, 1725), 2 (431) offen.
-- 30.11., 07:35, `5gkH`: Chef 08:01 alle hängenden Vorgänge prüfen (docs/entwurf/haengend-30-11.md); 1676 neu prüfen; 2045 läuft (Clara). Letzte Antwort: 08:20. Nachfolger: Sokrates – Leitung.
+- 30.11., 07:35, `5gkH`: Chef 08:01 alle hängenden Vorgänge prüfen (docs/entwurf/haengend-30-11.md). Letzte Antwort: 08:20. Nachfolger: Sokrates – Leitung.
