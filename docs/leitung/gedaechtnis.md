@@ -31,7 +31,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 ## Offene Fäden
 
 - AE …77W4Er, Disp. …75ZnuC.
-- Beim Chef: 709 Messung 15 $ B/C (17:17).
+- Beim Chef: nichts offen (17:46).
 - Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B, ab 30.11.).
 - Läuft: 2126 Petra (Fable, bis 100 $); 2086, 2091, 2099, 2124, 1720 je ein Lauf, danach Prüfer.
 
