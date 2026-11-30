@@ -163,6 +163,14 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 	for n in ["pelvis", "spine_01", "spine_02", "spine_03"]:
 		if name_bind.has(n): kette.append([(ref[sk_.find_bone(n)] as Transform3D).origin.y, name_bind[n]])
 	kette.sort_custom(func(x, y): return x[0] < y[0])
+	# unter dem Becken der Oberschenkel der Seite (ab seiner Mitte voll): im breiten Stand trägt das Bein die Bahn, statt durchzustechen
+	var ketten := {}
+	for sd_ in ["l", "r"]:
+		var kk := kette.duplicate()
+		if name_bind.has("thigh_" + sd_):
+			var ym: float = ((ref[sk_.find_bone("thigh_" + sd_)] as Transform3D).origin.y + (ref[sk_.find_bone("calf_" + sd_)] as Transform3D).origin.y) * 0.5
+			if ym < float(kk[0][0]) - 0.001: kk.push_front([ym, name_bind["thigh_" + sd_]])
+		ketten[sd_] = kk
 	var bein_seite := PackedInt32Array()   # je Bindung: 0 linkes Bein, 1 rechtes, -1 sonst
 	for bn in bname:
 		var ist: bool = BEIN.any(func(x): return String(bn).begins_with(x))
@@ -302,11 +310,12 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 				var kc: int = name_bind["clavicle_" + sd_]
 				g[kc] = g.get(kc, 0.0) + schl[sd_] * k_top
 				var rest_ := float(schl[sd_]) * (1.0 - k_top)
+				var kt: Array = ketten[sd_]
 				var ku := 0
-				while ku < kette.size() - 2 and p.y > float(kette[ku + 1][0]): ku += 1
-				var tk := clampf((p.y - float(kette[ku][0])) / maxf(float(kette[ku + 1][0]) - float(kette[ku][0]), 0.001), 0.0, 1.0)
-				g[kette[ku][1]] = g.get(kette[ku][1], 0.0) + rest_ * (1.0 - tk)
-				g[kette[ku + 1][1]] = g.get(kette[ku + 1][1], 0.0) + rest_ * tk
+				while ku < kt.size() - 2 and p.y > float(kt[ku + 1][0]): ku += 1
+				var tk := clampf((p.y - float(kt[ku][0])) / maxf(float(kt[ku + 1][0]) - float(kt[ku][0]), 0.001), 0.0, 1.0)
+				g[kt[ku][1]] = g.get(kt[ku][1], 0.0) + rest_ * (1.0 - tk)
+				g[kt[ku + 1][1]] = g.get(kt[ku + 1][1], 0.0) + rest_ * tk
 			var ord := g.keys()
 			ord.sort_custom(func(x, y): return g[x] > g[y])
 			var sum := 0.0
