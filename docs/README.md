@@ -65,6 +65,7 @@ Arbeitslisten; du musst sie nicht lesen.
 - [Technik gegen fremde Praxis](LISTE-TECHNIK-PRAXIS.md): wie andere Handyspiele rendern und Effekte bauen, was wir davon nutzen, Rangfolge der Vorschläge (1270.5).
 - [Glossar](LISTE-GLOSSAR.md): unsere Begriffe und Abkürzungen von A bis Z.
 - [Rollenspiegel](LISTE-ROLLENSPIEGEL.md): mittwochs je Rolle, was sie tun soll und was sie getan hat.
+- [Lehrenbuch](LISTE-LEHREN.md): Lehren aus Fehlern je Bereich; nie laden, nur durchsuchen (`vorgang.py lehre suche <Wort>`).
 - Handwerk: [Bauen und Testen](LISTE-BAUEN-TESTEN.md) · [Checkliste Build und Test](LISTE-CHECK-BUILD-TEST.md) · [Betrieb](LISTE-BETRIEB.md) · [Prüfen](LISTE-PRUEFUNG.md) · [Auswertung Prüfbögen](LISTE-AUSWERTUNG-PRUEFBOGEN.md) · [Release und Neustart](LISTE-RELEASE-NEUSTART.md) · [Regeltreue](LISTE-REGELTREUE.md).
 
 ## Firma
