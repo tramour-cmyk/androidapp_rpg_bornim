@@ -1,576 +1,356 @@
-# 709 Beleg: Treffer am Körper, Messung aller Fälle (Ida, 29.11.)
+# 709 Beleg: Messung an main nach der Arena, Ursachen rot (Kampf, 30.11.)
 
-Auftrag: `docs/vorgang/709.md` (29.11., 12:14). Messung `godot/tests/treffen_709.gd` mit Kaufmodellen (`bau_am_rechner.py --cache --laden`,
-Kaufrepo 0010f9a), Grenzen unverändert (`LUFT_M` 0,05, `TIEF_M` −0,06), Seeds 7, 1, 2, `KLASSEN=FIGHTER,CLERIC,WIZARD,ROGUE`,
-`GEGNER` = alle 23 Arten aus `godot/kampf/probe.gd` FOES, `TREFF_LOG=1`. Geprüfte Fälle: 23 × 4 × 3 = 276 Kämpfe (alle gelaufen).
-Luft: kleinste Lücke im Fenster ±3 Bilder über 0,05 m (auch Schild statt Körper); zu tief: unter −0,06 m (ohne `SS_`-Hiebe).
-Bild = Bildnummer im Messlauf (`TREFF_LOG`), Kampf Art/Klasse, Seed.
+Auftrag: `docs/vorgang/709.md` (30.11., 17:48, Messteil bis 15 $, Chef 👍 17:28). Kein Spielcode. Zweig `claude/kampf-709b`.
+Ida (29.11., `claude/ida-709`) maß main 76f8242ac vor 2071; ihr Stand steht unten als Vergleich, ihr alter Text liegt in Git (Commit 7d319efd6c dieses Zweigs: Abschrift von 144ab072dd).
 
 ## Quelle (Umsetzen 1)
 
-Epic Games, „Motion Warping in Unreal Engine“, Dokumentation Unreal Engine 5.9 (Seite ohne Datum, abgerufen 29.11.2026,
-dev.epicgames.com/documentation/en-us/unreal-engine/motion-warping-in-unreal-engine): die Wurzelbewegung des Angreifers wird in einem
-Fenster der Animation so angepasst, dass er am Ende des Fensters am Zielpunkt steht (Warp Target). Was passt: der Zielpunkt muss der
-Körper des Ziels zum Aufschlag sein, geprüft nach allen Anpassungen des Platzes; heute plant jeder Angriffsweg den Stand einmal und
-verschiebt ihn danach ohne neue Prüfung (Ursachen B, C, D unten).
+Epic Games, „Motion Warping in Unreal Engine“, Dokumentation Unreal Engine 5.9, Seite ohne Datum, neu abgerufen 30.11.2026, 18:00
+(dev.epicgames.com/documentation/en-us/unreal-engine/motion-warping-in-unreal-engine): „a feature where you can dynamically adjust a
+character's root motion to align to targets“; ein benanntes Ziel (Warp Target) wird zur Laufzeit gesetzt, in einem Fenster der
+Angriffsbewegung bis zum Trefferzeitpunkt wird die Wurzelbewegung (Lage und Drehung getrennt) so verzogen, dass die Figur am Ende des
+Fensters an Ort und Blick des Ziels steht. Passt für die Arena an main: ja, als Grundsatz „ein Treffpunkt je Angriff, Lage und Blick
+zusammen, gesetzt nach allen Platzanpassungen“; heute rechnet jeder Angriffsweg den Stand einmal und verschiebt ihn danach ohne neuen
+Blick und ohne neue Prüfung (Gruppen blick, platz unten).
 
-## Stand vor der Arbeit: origin/main 76f8242ac
+## Messung (Umsetzen 2) an origin/main 6facb711a9
 
-Summe: 1659 Treffer, 594 Luft, 25 zu tief.
+`godot/tests/treffen_709.gd` (Stand 5857abb14b: nur Ausgabe in mm, Abstand, Gruppe; Grenzen `LUFT_M` 0,05 und `TIEF_M` −0,06 und
+Fenster ±3 unverändert), Kaufmodelle am Rechner (`bau_am_rechner.py --cache --laden`, Kaufrepo 0010f9a), alle 23 Arten aus
+`probe.gd` FOES × `KLASSEN=FIGHTER,CLERIC,WIZARD,ROGUE` × Seeds 7, 1, 2, `TREFF_LOG=1`: **276 Kämpfe, alle gelaufen**
+(Seed 7: 92, Seed 1: 92, Seed 2: 92; Ende 49/53/49 gewonnen, 10/8/5 verloren, Rest nach 2700 Bildern offen).
 
-| Angreifer | Treffer | Luft | zu tief | größte Lücke m | Bild |
-|---|---|---|---|---|---|
-| merc | 489 | 106 | 0 | 1.61 | GRABHUNDE/CLERIC S7 B1407 merc→hound3 |
-| hero | 331 | 95 | 1 | 1.13 | GRIMM/WIZARD S2 B470 hero→grimm |
-| wolf | 238 | 77 | 2 | 0.45 | GRIMM/FIGHTER S2 B2279 wolf1→hero |
-| hound | 76 | 72 | 0 | 0.73 | GRABHUNDE/CLERIC S1 B904 hound1→merc |
-| gob | 205 | 50 | 18 | 0.38 | GOBLINS/FIGHTER S1 B1305 gob3→hero |
-| skel | 45 | 45 | 0 | 1.13 | SKELETONS/CLERIC S1 B2373 skel3→hero |
-| zombie | 37 | 37 | 0 | 1.15 | WIEDERGAENGER3/CLERIC S2 B949 zombie1→hero |
-| krogg | 53 | 25 | 0 | 0.20 | KROGG/ROGUE S2 B1812 krogg→merc |
-| spider | 24 | 24 | 0 | 0.58 | SPIDER/FIGHTER S1 B1552 spider→merc |
-| grimm | 24 | 21 | 0 | 0.58 | GRIMM/CLERIC S1 B1148 grimm→merc |
-| boar | 14 | 14 | 0 | 0.56 | BOARS/ROGUE S1 B1223 boar→merc |
-| slugb | 23 | 10 | 3 | 0.29 | SLUGS/CLERIC S2 B1678 slugb→merc |
-| centipede | 8 | 8 | 0 | 0.20 | CENTIPEDES/CLERIC S1 B331 centipede→hero |
-| leech | 4 | 4 | 0 | 0.49 | LEECHES/FIGHTER S1 B274 leech→hero |
-| grak | 21 | 3 | 0 | 0.14 | GRAK/FIGHTER S1 B776 grak→hero |
-| slug | 29 | 2 | 0 | 0.37 | SLUGS/CLERIC S2 B1964 slug→merc |
-| cub | 2 | 1 | 0 | 0.50 | RUDEL/FIGHTER S7 B402 cub1→hero |
-| bat | 33 | 0 | 1 | 0.04 | FLEDERMAUS/CLERIC S1 B78 bat→hero |
-| rat | 3 | 0 | 0 | 0.03 | RATTE/ROGUE S1 B242 rat→hero |
+**Summe nach dem Test: 1787 Treffer, 719 Luft, 35 zu tief** (Seed 7: 619/261 Befunde, Seed 1: 605/269, Seed 2: 563/224).
+Ida an 76f8242ac: 1659 Treffer, 594 Luft, 25 zu tief. Die Zeilen unten sind aus den Treffer-Zeilen (mm gerundet: 718 Luft,
+33 zu tief). Zwei Läufe derselben Seeds weichen um 1–3 Treffer je Seed ab (Bildfolge nicht ganz gleich).
+„wolf“ im Kampf BATS ist die Fledermaus (Kennung wolf1–3 im Kampf Fledermäuse).
+
+| Angreifer | Treffer | Luft | zu tief | größte Lücke m | Bild | Ida 76f8242ac (Treffer/Luft/tief) |
+|---|---|---|---|---|---|---|
+| merc | 537 | 160 | 0 | 4.29 | SKELETONS/FIGHTER S1 B717 merc→skel2 | 489/106/0 |
+| hero | 311 | 114 | 3 | 3.99 | SHAMANS/ROGUE S2 B629 hero→gob1 | 331/95/1 |
+| skel | 83 | 83 | 0 | 1.06 | SKELETONS/CLERIC S1 B2668 skel3→hero | 45/45/0 |
+| zombie | 76 | 76 | 0 | 1.09 | WIEDERGAENGER3/CLERIC S7 B182 zombie1→hero | 37/37/0 |
+| hound | 83 | 75 | 0 | 6.72 | GRABHUNDE/WIZARD S1 B275 hound3→hero | 76/72/0 |
+| wolf | 248 | 70 | 9 | 5.08 | BATS/CLERIC S2 B314 wolf3→hero | 238/77/2 |
+| krogg | 54 | 19 | 0 | 0.14 | KROGG/ROGUE S1 B662 krogg→merc | 53/25/0 |
+| bat | 34 | 18 | 1 | 0.08 | FLEDERMAUS/CLERIC S2 B305 bat→hero | 33/0/1 |
+| slugb | 18 | 18 | 0 | 0.23 | SLUGS/FIGHTER S7 B993 slugb→hero | 23/10/3 |
+| spider | 18 | 18 | 0 | 5.24 | SPIDER/CLERIC S7 B1921 spider→hero | 24/24/0 |
+| boar | 15 | 15 | 0 | 0.51 | BOARS/FIGHTER S7 B518 boar→hero | 14/14/0 |
+| slug | 31 | 14 | 0 | 0.23 | SLUGS/FIGHTER S7 B787 slug→hero | 29/2/0 |
+| grimm | 24 | 13 | 0 | 6.20 | GRIMM/CLERIC S7 B1799 grimm→merc | 24/21/0 |
+| gob | 217 | 8 | 20 | 0.36 | GOBLINS/FIGHTER S7 B1334 gob3→hero | 205/50/18 |
+| centipede | 5 | 5 | 0 | 0.14 | CENTIPEDES/FIGHTER S1 B312 centipede→hero | 8/8/0 |
+| cub | 4 | 4 | 0 | 0.58 | RUDEL/CLERIC S7 B534 cub1→merc | 2/1/0 |
+| grak | 22 | 4 | 0 | 0.38 | GRAK/FIGHTER S2 B1606 grak→merc | 21/3/0 |
+| leech | 4 | 4 | 0 | 0.50 | LEECHES/FIGHTER S1 B284 leech→hero | 4/4/0 |
+| rat | 3 | 0 | 0 | 0.04 | RATTE/ROGUE S1 B252 rat→hero | 3/0/0 |
 
 ### Tabelle Art × Klasse × Angreifer (Seeds 7, 1, 2 zusammen)
 
-| Kampf | Klasse | Angreifer | Treffer | Luft | zu tief | größte Lücke m | Bild (Seed, Bild, Angreifer→Ziel) |
+| Kampf | Klasse | Angreifer | Treffer | Luft | zu tief | größte Lücke m | Bild |
 |---|---|---|---|---|---|---|---|
-| BATS | CLERIC | hero | 1 | 0 | 0 | 0.05 | S2 B2522 hero→wolf3 |
-| BATS | CLERIC | merc | 8 | 3 | 0 | 0.23 | S2 B1143 merc→wolf2 |
-| BATS | CLERIC | wolf | 26 | 1 | 0 | 0.08 | S1 B533 wolf2→merc |
-| BATS | FIGHTER | hero | 8 | 2 | 0 | 0.16 | S7 B1941 hero→wolf2 |
-| BATS | FIGHTER | wolf | 29 | 2 | 0 | 0.09 | S2 B416 wolf2→hero |
-| BATS | ROGUE | hero | 11 | 4 | 0 | 0.42 | S1 B709 hero→wolf2 |
-| BATS | ROGUE | merc | 8 | 4 | 0 | 0.11 | S7 B2159 merc→wolf3 |
-| BATS | ROGUE | wolf | 18 | 0 | 0 | 0.05 | S1 B284 wolf1→merc |
-| BATS | WIZARD | merc | 6 | 2 | 0 | 0.15 | S2 B2058 merc→wolf2 |
-| BATS | WIZARD | wolf | 27 | 1 | 1 | 0.09 | S1 B1485 wolf2→merc |
-| BOARS | CLERIC | boar | 4 | 4 | 0 | 0.26 | S1 B871 boar→hero |
-| BOARS | CLERIC | merc | 6 | 1 | 0 | 0.14 | S1 B380 merc→boar |
-| BOARS | FIGHTER | boar | 4 | 4 | 0 | 0.50 | S2 B390 boar→hero |
-| BOARS | FIGHTER | hero | 4 | 3 | 0 | 0.25 | S1 B517 hero→boar |
-| BOARS | ROGUE | boar | 5 | 5 | 0 | 0.56 | S1 B1223 boar→merc |
-| BOARS | ROGUE | hero | 5 | 1 | 0 | 0.10 | S2 B647 hero→boar |
-| BOARS | ROGUE | merc | 9 | 2 | 0 | 0.17 | S1 B1029 merc→boar |
-| BOARS | WIZARD | boar | 1 | 1 | 0 | 0.27 | S1 B257 boar→hero |
-| BOARS | WIZARD | merc | 5 | 2 | 0 | 0.17 | S2 B556 merc→boar |
-| CENTIPEDES | CLERIC | centipede | 2 | 2 | 0 | 0.20 | S1 B331 centipede→hero |
-| CENTIPEDES | CLERIC | hero | 2 | 0 | 0 | -0.02 | S1 B157 hero→centipede |
-| CENTIPEDES | CLERIC | merc | 4 | 1 | 0 | 0.09 | S1 B1701 merc→centipede |
-| CENTIPEDES | FIGHTER | centipede | 1 | 1 | 0 | 0.12 | S1 B319 centipede→hero |
-| CENTIPEDES | FIGHTER | hero | 4 | 1 | 0 | 0.08 | S2 B377 hero→centipede |
-| CENTIPEDES | FIGHTER | merc | 2 | 1 | 0 | 0.12 | S1 B851 merc→centipede |
-| CENTIPEDES | ROGUE | centipede | 2 | 2 | 0 | 0.12 | S1 B298 centipede→hero |
-| CENTIPEDES | ROGUE | hero | 2 | 1 | 0 | 0.06 | S2 B284 hero→centipede |
-| CENTIPEDES | ROGUE | merc | 4 | 2 | 0 | 0.14 | S7 B755 merc→centipede |
-| CENTIPEDES | WIZARD | centipede | 3 | 3 | 0 | 0.17 | S1 B228 centipede→hero |
-| CENTIPEDES | WIZARD | merc | 4 | 0 | 0 | 0.03 | S2 B124 merc→centipede |
-| FLEDERMAUS | CLERIC | bat | 7 | 0 | 0 | 0.04 | S1 B78 bat→hero |
-| FLEDERMAUS | CLERIC | merc | 6 | 1 | 0 | 0.10 | S7 B171 merc→bat |
-| FLEDERMAUS | FIGHTER | bat | 6 | 0 | 0 | -0.01 | S7 B77 bat→hero |
-| FLEDERMAUS | FIGHTER | hero | 5 | 2 | 0 | 0.19 | S1 B342 hero→bat |
-| FLEDERMAUS | ROGUE | bat | 13 | 0 | 1 | 0.03 | S1 B192 bat→hero |
-| FLEDERMAUS | ROGUE | hero | 9 | 0 | 0 | 0.05 | S1 B1296 hero→bat |
-| FLEDERMAUS | ROGUE | merc | 6 | 2 | 0 | 0.20 | S7 B429 merc→bat |
-| FLEDERMAUS | WIZARD | bat | 7 | 0 | 0 | 0.02 | S1 B146 bat→hero |
-| FLEDERMAUS | WIZARD | merc | 3 | 2 | 0 | 0.14 | S1 B718 merc→bat |
-| GOBLINS | CLERIC | gob | 16 | 4 | 0 | 0.21 | S1 B2119 gob2→merc |
-| GOBLINS | CLERIC | merc | 10 | 1 | 0 | 0.85 | S7 B1883 merc→gob3 |
-| GOBLINS | FIGHTER | gob | 12 | 2 | 0 | 0.38 | S1 B1305 gob3→hero |
-| GOBLINS | FIGHTER | hero | 11 | 4 | 0 | 0.30 | S2 B570 hero→gob2 |
-| GOBLINS | ROGUE | gob | 17 | 5 | 1 | 0.21 | S1 B2196 gob2→merc |
-| GOBLINS | ROGUE | hero | 10 | 0 | 0 | 0.05 | S1 B209 hero→gob1 |
-| GOBLINS | ROGUE | merc | 9 | 1 | 0 | 0.07 | S1 B1987 merc→gob1 |
-| GOBLINS | WIZARD | gob | 10 | 2 | 0 | 0.16 | S1 B807 gob2→merc |
-| GOBLINS | WIZARD | merc | 10 | 2 | 0 | 0.85 | S7 B1883 merc→gob3 |
-| GRABHUNDE | CLERIC | hero | 1 | 1 | 0 | 0.37 | S7 B2171 hero→hound2 |
-| GRABHUNDE | CLERIC | hound | 22 | 22 | 0 | 0.73 | S1 B904 hound1→merc |
-| GRABHUNDE | CLERIC | merc | 7 | 2 | 0 | 1.61 | S7 B1407 merc→hound3 |
-| GRABHUNDE | FIGHTER | hero | 6 | 4 | 0 | 0.77 | S1 B1196 hero→hound2 |
-| GRABHUNDE | FIGHTER | hound | 16 | 16 | 0 | 0.72 | S7 B159 hound1→hero |
-| GRABHUNDE | ROGUE | hero | 5 | 1 | 0 | 1.09 | S2 B2042 hero→hound2 |
-| GRABHUNDE | ROGUE | hound | 17 | 13 | 0 | 0.70 | S1 B292 hound1→merc |
-| GRABHUNDE | ROGUE | merc | 8 | 2 | 0 | 1.53 | S7 B1412 merc→hound3 |
-| GRABHUNDE | WIZARD | hero | 2 | 1 | 1 | 0.37 | S7 B2171 hero→hound2 |
-| GRABHUNDE | WIZARD | hound | 21 | 21 | 0 | 0.73 | S1 B904 hound1→merc |
-| GRABHUNDE | WIZARD | merc | 4 | 2 | 0 | 1.61 | S7 B1407 merc→hound3 |
-| GRAK | CLERIC | gob | 4 | 2 | 0 | 0.15 | S1 B1511 gob1→merc |
-| GRAK | CLERIC | grak | 3 | 0 | 0 | -0.02 | S2 B1786 grak→merc |
-| GRAK | CLERIC | hero | 4 | 2 | 0 | 0.41 | S1 B2286 hero→grak |
-| GRAK | CLERIC | merc | 8 | 2 | 0 | 0.07 | S2 B151 merc→grak |
-| GRAK | FIGHTER | gob | 3 | 1 | 0 | 0.20 | S7 B2395 gob1→hero |
-| GRAK | FIGHTER | grak | 6 | 3 | 0 | 0.14 | S1 B776 grak→hero |
-| GRAK | FIGHTER | hero | 4 | 0 | 0 | 0.05 | S2 B269 hero→grak |
-| GRAK | ROGUE | gob | 4 | 2 | 0 | 0.16 | S2 B1985 gob1→merc |
-| GRAK | ROGUE | grak | 8 | 0 | 0 | -0.02 | S1 B1863 grak→merc |
-| GRAK | ROGUE | merc | 6 | 2 | 0 | 0.09 | S1 B1652 merc→gob1 |
-| GRAK | WIZARD | gob | 4 | 2 | 0 | 0.15 | S1 B1594 gob1→merc |
-| GRAK | WIZARD | grak | 4 | 0 | 0 | -0.02 | S1 B2018 grak→merc |
-| GRAK | WIZARD | hero | 4 | 2 | 0 | 0.41 | S1 B2367 hero→grak |
-| GRAK | WIZARD | merc | 8 | 2 | 0 | 0.07 | S2 B151 merc→grak |
-| GRIMM | CLERIC | grimm | 5 | 4 | 0 | 0.58 | S1 B1148 grimm→merc |
-| GRIMM | CLERIC | hero | 6 | 5 | 0 | 1.12 | S2 B471 hero→grimm |
-| GRIMM | CLERIC | merc | 3 | 1 | 0 | 0.11 | S7 B1562 merc→grimm |
-| GRIMM | CLERIC | wolf | 9 | 6 | 0 | 0.43 | S2 B1595 wolf1→merc |
-| GRIMM | FIGHTER | grimm | 8 | 8 | 0 | 0.56 | S7 B723 grimm→hero |
-| GRIMM | FIGHTER | hero | 6 | 5 | 0 | 0.66 | S7 B1409 hero→grimm |
-| GRIMM | FIGHTER | wolf | 8 | 8 | 0 | 0.45 | S1 B2000 wolf1→hero |
-| GRIMM | ROGUE | grimm | 6 | 5 | 0 | 0.55 | S2 B975 grimm→merc |
-| GRIMM | ROGUE | merc | 5 | 3 | 0 | 1.06 | S1 B2594 merc→grimm |
-| GRIMM | ROGUE | wolf | 6 | 3 | 1 | 0.41 | S7 B2390 wolf2→merc |
-| GRIMM | WIZARD | grimm | 5 | 4 | 0 | 0.58 | S1 B1148 grimm→merc |
-| GRIMM | WIZARD | hero | 6 | 5 | 0 | 1.13 | S2 B470 hero→grimm |
-| GRIMM | WIZARD | merc | 3 | 1 | 0 | 0.11 | S7 B1563 merc→grimm |
-| GRIMM | WIZARD | wolf | 9 | 6 | 0 | 0.43 | S2 B1595 wolf1→merc |
-| KOBOLDS | CLERIC | gob | 11 | 0 | 1 | 0.01 | S2 B1490 gob3→hero |
-| KOBOLDS | CLERIC | merc | 10 | 1 | 0 | 0.21 | S7 B643 merc→gob2 |
-| KOBOLDS | FIGHTER | gob | 12 | 0 | 0 | -0.01 | S7 B2069 gob2→hero |
-| KOBOLDS | FIGHTER | hero | 6 | 1 | 0 | 0.06 | S2 B1997 hero→gob3 |
-| KOBOLDS | ROGUE | gob | 7 | 0 | 0 | -0.01 | S7 B1975 gob3→hero |
-| KOBOLDS | ROGUE | hero | 11 | 11 | 0 | 0.41 | S2 B1099 hero→gob2 |
-| KOBOLDS | ROGUE | merc | 10 | 2 | 0 | 0.23 | S1 B1587 merc→gob2 |
-| KOBOLDS | WIZARD | gob | 10 | 0 | 1 | 0.01 | S2 B2059 gob3→hero |
-| KOBOLDS | WIZARD | merc | 9 | 2 | 0 | 0.24 | S2 B1581 merc→gob2 |
-| KROGG | CLERIC | hero | 3 | 1 | 0 | 0.07 | S7 B821 hero→krogg |
-| KROGG | CLERIC | krogg | 12 | 3 | 0 | 0.14 | S1 B752 krogg→merc |
-| KROGG | CLERIC | merc | 12 | 0 | 0 | 0.02 | S7 B2473 merc→krogg |
-| KROGG | FIGHTER | hero | 9 | 0 | 0 | -0.01 | S1 B1449 hero→krogg |
-| KROGG | FIGHTER | krogg | 15 | 15 | 0 | 0.08 | S1 B147 krogg→hero |
-| KROGG | ROGUE | krogg | 14 | 4 | 0 | 0.20 | S2 B1812 krogg→merc |
-| KROGG | ROGUE | merc | 8 | 0 | 0 | 0.01 | S7 B275 merc→krogg |
-| KROGG | WIZARD | hero | 4 | 2 | 0 | 0.09 | S7 B2077 hero→krogg |
-| KROGG | WIZARD | krogg | 12 | 3 | 0 | 0.14 | S1 B752 krogg→merc |
-| KROGG | WIZARD | merc | 12 | 0 | 0 | 0.02 | S1 B1270 merc→krogg |
-| LEECHES | CLERIC | leech | 1 | 1 | 0 | 0.37 | S1 B247 leech→hero |
-| LEECHES | CLERIC | merc | 4 | 1 | 0 | 0.08 | S1 B438 merc→leech |
-| LEECHES | FIGHTER | hero | 3 | 1 | 0 | 0.11 | S1 B110 hero→leech |
-| LEECHES | FIGHTER | leech | 1 | 1 | 0 | 0.49 | S1 B274 leech→hero |
-| LEECHES | ROGUE | hero | 2 | 2 | 0 | 0.45 | S2 B274 hero→leech |
-| LEECHES | ROGUE | leech | 1 | 1 | 0 | 0.25 | S1 B328 leech→hero |
-| LEECHES | ROGUE | merc | 4 | 2 | 0 | 0.11 | S7 B762 merc→leech |
-| LEECHES | WIZARD | leech | 1 | 1 | 0 | 0.38 | S1 B279 leech→hero |
-| LEECHES | WIZARD | merc | 3 | 0 | 0 | 0.04 | S7 B716 merc→leech |
-| RATS | CLERIC | merc | 8 | 1 | 0 | 0.32 | S2 B958 merc→wolf3 |
-| RATS | CLERIC | wolf | 9 | 1 | 0 | 0.08 | S1 B1513 wolf2→hero |
-| RATS | FIGHTER | hero | 8 | 0 | 0 | 0.05 | S1 B928 hero→wolf3 |
-| RATS | FIGHTER | wolf | 9 | 0 | 0 | -0.01 | S1 B361 wolf1→hero |
-| RATS | ROGUE | hero | 7 | 2 | 0 | 0.41 | S7 B1976 hero→wolf1 |
-| RATS | ROGUE | merc | 8 | 1 | 0 | 0.08 | S2 B952 merc→wolf2 |
-| RATS | ROGUE | wolf | 4 | 2 | 0 | 0.07 | S1 B1744 wolf2→hero |
-| RATS | WIZARD | merc | 9 | 0 | 0 | 0.01 | S1 B2426 merc→wolf1 |
-| RATS | WIZARD | wolf | 10 | 2 | 0 | 0.08 | S1 B1513 wolf2→hero |
-| RATTE | CLERIC | merc | 4 | 0 | 0 | -0.01 | S7 B594 merc→rat |
-| RATTE | CLERIC | rat | 1 | 0 | 0 | -0.01 | S1 B172 rat→hero |
-| RATTE | FIGHTER | hero | 3 | 0 | 0 | 0.05 | S2 B156 hero→rat |
-| RATTE | FIGHTER | rat | 1 | 0 | 0 | -0.01 | S1 B278 rat→hero |
-| RATTE | ROGUE | hero | 2 | 0 | 0 | 0.02 | S1 B110 hero→rat |
-| RATTE | ROGUE | merc | 4 | 0 | 0 | 0.01 | S1 B389 merc→rat |
-| RATTE | ROGUE | rat | 1 | 0 | 0 | 0.03 | S1 B242 rat→hero |
-| RATTE | WIZARD | merc | 3 | 0 | 0 | -0.01 | S7 B594 merc→rat |
-| RUDEL | CLERIC | merc | 3 | 1 | 0 | 0.06 | S2 B164 merc→wolf1 |
-| RUDEL | CLERIC | wolf | 2 | 0 | 0 | -0.01 | S1 B651 wolf1→hero |
-| RUDEL | FIGHTER | cub | 1 | 1 | 0 | 0.50 | S7 B402 cub1→hero |
-| RUDEL | FIGHTER | hero | 5 | 1 | 0 | 0.23 | S1 B1231 hero→wolf1 |
-| RUDEL | FIGHTER | wolf | 2 | 2 | 0 | 0.36 | S1 B347 wolf1→hero |
-| RUDEL | ROGUE | cub | 1 | 0 | 0 | -0.03 | S7 B1012 cub1→hero |
-| RUDEL | ROGUE | hero | 5 | 1 | 0 | 0.06 | S7 B1201 hero→wolf1 |
-| RUDEL | ROGUE | merc | 4 | 2 | 0 | 0.26 | S1 B1354 merc→wolf1 |
-| RUDEL | ROGUE | wolf | 3 | 1 | 0 | 0.40 | S1 B1151 wolf1→merc |
-| RUDEL | WIZARD | merc | 3 | 2 | 0 | 0.22 | S1 B444 merc→wolf1 |
-| RUDEL | WIZARD | wolf | 2 | 1 | 0 | 0.44 | S1 B241 wolf1→merc |
-| SCOUT | CLERIC | merc | 5 | 0 | 0 | 0.03 | S1 B1700 merc→scout |
-| SCOUT | FIGHTER | gob | 3 | 3 | 0 | 0.16 | S1 B349 gob1→hero |
-| SCOUT | FIGHTER | hero | 6 | 0 | 0 | 0.02 | S7 B1005 hero→scout |
-| SCOUT | ROGUE | gob | 1 | 0 | 0 | -0.06 | S7 B778 gob1→merc |
-| SCOUT | ROGUE | hero | 8 | 0 | 0 | 0.01 | S1 B240 hero→gob1 |
-| SCOUT | ROGUE | merc | 6 | 1 | 0 | 0.06 | S7 B1333 merc→scout |
-| SCOUT | WIZARD | gob | 1 | 0 | 0 | -0.06 | S1 B337 gob1→merc |
-| SCOUT | WIZARD | merc | 7 | 0 | 0 | 0.03 | S2 B1896 merc→scout |
-| SCOUTS | CLERIC | merc | 9 | 1 | 0 | 0.12 | S2 B1449 merc→gob2 |
-| SCOUTS | FIGHTER | hero | 7 | 2 | 0 | 0.12 | S7 B2026 hero→gob2 |
-| SCOUTS | ROGUE | hero | 6 | 0 | 0 | -0.01 | S7 B948 hero→gob1 |
-| SCOUTS | ROGUE | merc | 9 | 2 | 0 | 0.16 | S2 B2491 merc→gob3 |
-| SCOUTS | WIZARD | merc | 8 | 0 | 0 | 0.01 | S1 B2305 merc→gob3 |
-| SHAMANS | CLERIC | gob | 29 | 9 | 6 | 0.20 | S1 B1515 gob1→merc |
-| SHAMANS | CLERIC | merc | 9 | 3 | 0 | 0.67 | S1 B2315 merc→gob2 |
-| SHAMANS | FIGHTER | gob | 16 | 4 | 0 | 0.16 | S2 B969 gob1→hero |
-| SHAMANS | FIGHTER | hero | 10 | 2 | 0 | 0.33 | S7 B2274 hero→gob2 |
-| SHAMANS | ROGUE | gob | 23 | 8 | 2 | 0.22 | S1 B384 gob1→merc |
-| SHAMANS | ROGUE | hero | 10 | 4 | 0 | 0.87 | S1 B1667 hero→gob2 |
-| SHAMANS | ROGUE | merc | 9 | 3 | 0 | 0.66 | S2 B1164 merc→gob1 |
-| SHAMANS | WIZARD | gob | 22 | 6 | 7 | 0.16 | S1 B415 gob1→merc |
-| SHAMANS | WIZARD | hero | 9 | 3 | 0 | 0.63 | S1 B1751 hero→gob2 |
-| SHAMANS | WIZARD | merc | 9 | 6 | 0 | 0.67 | S7 B2494 merc→gob2 |
-| SKELETONS | CLERIC | hero | 7 | 1 | 0 | 0.84 | S7 B2283 hero→skel3 |
-| SKELETONS | CLERIC | merc | 9 | 1 | 0 | 0.10 | S7 B2157 merc→skel3 |
-| SKELETONS | CLERIC | skel | 10 | 10 | 0 | 1.13 | S1 B2373 skel3→hero |
-| SKELETONS | FIGHTER | hero | 6 | 0 | 0 | -0.01 | S7 B2489 hero→skel2 |
-| SKELETONS | FIGHTER | merc | 4 | 1 | 0 | 0.10 | S2 B2685 merc→skel1 |
-| SKELETONS | FIGHTER | skel | 11 | 11 | 0 | 0.72 | S1 B1899 skel2→hero |
-| SKELETONS | ROGUE | hero | 7 | 1 | 0 | 0.33 | S7 B2194 hero→skel3 |
-| SKELETONS | ROGUE | merc | 8 | 2 | 0 | 0.87 | S2 B2086 merc→skel1 |
-| SKELETONS | ROGUE | skel | 9 | 9 | 0 | 0.96 | S2 B473 skel3→hero |
-| SKELETONS | WIZARD | merc | 9 | 0 | 0 | -0.01 | S2 B204 merc→skel1 |
-| SKELETONS | WIZARD | skel | 15 | 15 | 0 | 1.13 | S1 B2012 skel3→hero |
-| SLUGS | CLERIC | merc | 7 | 0 | 0 | -0.02 | S1 B374 merc→slug |
-| SLUGS | CLERIC | slug | 8 | 1 | 0 | 0.37 | S2 B1964 slug→merc |
-| SLUGS | CLERIC | slugb | 8 | 5 | 2 | 0.29 | S2 B1678 slugb→merc |
-| SLUGS | FIGHTER | hero | 9 | 3 | 0 | 0.59 | S7 B651 hero→slugb |
-| SLUGS | FIGHTER | merc | 1 | 1 | 0 | 0.14 | S7 B2604 merc→slug |
-| SLUGS | FIGHTER | slug | 9 | 0 | 0 | -0.01 | S7 B1619 slug→hero |
-| SLUGS | FIGHTER | slugb | 5 | 0 | 0 | -0.01 | S2 B1455 slugb→hero |
-| SLUGS | ROGUE | hero | 5 | 1 | 0 | 0.06 | S1 B972 hero→slug |
-| SLUGS | ROGUE | merc | 7 | 2 | 0 | 0.35 | S1 B1492 merc→slug |
-| SLUGS | ROGUE | slug | 5 | 0 | 0 | -0.01 | S1 B564 slug→hero |
-| SLUGS | ROGUE | slugb | 5 | 1 | 0 | 0.28 | S7 B1451 slugb→merc |
-| SLUGS | WIZARD | merc | 7 | 0 | 0 | -0.00 | S7 B1780 merc→slugb |
-| SLUGS | WIZARD | slug | 7 | 1 | 0 | 0.37 | S2 B1964 slug→merc |
-| SLUGS | WIZARD | slugb | 5 | 4 | 1 | 0.29 | S2 B1678 slugb→merc |
-| SPIDER | CLERIC | hero | 3 | 1 | 0 | 0.15 | S7 B1793 hero→wolf1 |
-| SPIDER | CLERIC | merc | 7 | 2 | 0 | 0.17 | S2 B1023 merc→wolf1 |
-| SPIDER | CLERIC | spider | 4 | 4 | 0 | 0.57 | S1 B2104 spider→merc |
-| SPIDER | CLERIC | wolf | 3 | 2 | 0 | 0.27 | S7 B2469 wolf1→merc |
-| SPIDER | FIGHTER | hero | 8 | 1 | 0 | 0.08 | S1 B287 hero→wolf1 |
-| SPIDER | FIGHTER | spider | 5 | 5 | 0 | 0.58 | S1 B1552 spider→merc |
-| SPIDER | FIGHTER | wolf | 5 | 5 | 0 | 0.30 | S1 B1808 wolf1→hero |
-| SPIDER | ROGUE | hero | 4 | 2 | 0 | 0.13 | S1 B305 hero→wolf1 |
-| SPIDER | ROGUE | merc | 6 | 0 | 0 | 0.03 | S2 B2595 merc→spider |
-| SPIDER | ROGUE | spider | 5 | 5 | 0 | 0.57 | S7 B2385 spider→merc |
-| SPIDER | ROGUE | wolf | 2 | 0 | 0 | -0.01 | S1 B2329 wolf1→hero |
-| SPIDER | WIZARD | hero | 3 | 0 | 0 | 0.00 | S1 B2157 hero→spider |
-| SPIDER | WIZARD | merc | 9 | 1 | 0 | 0.06 | S1 B1107 merc→spider |
-| SPIDER | WIZARD | spider | 3 | 3 | 0 | 0.56 | S7 B541 spider→merc |
-| SPIDER | WIZARD | wolf | 3 | 1 | 0 | 0.30 | S1 B390 wolf1→merc |
-| SPINNE | CLERIC | hero | 1 | 0 | 0 | -0.04 | S1 B1428 hero→spider |
-| SPINNE | CLERIC | merc | 9 | 1 | 0 | 0.11 | S7 B2219 merc→spider |
-| SPINNE | CLERIC | spider | 2 | 2 | 0 | 0.54 | S2 B1160 spider→merc |
-| SPINNE | FIGHTER | hero | 7 | 0 | 0 | 0.05 | S2 B559 hero→spider |
-| SPINNE | FIGHTER | spider | 2 | 2 | 0 | 0.56 | S2 B1058 spider→hero |
-| SPINNE | ROGUE | hero | 6 | 0 | 0 | 0.01 | S1 B535 hero→spider |
-| SPINNE | ROGUE | merc | 8 | 0 | 0 | 0.03 | S7 B1878 merc→spider |
-| SPINNE | ROGUE | spider | 2 | 2 | 0 | 0.54 | S2 B1248 spider→merc |
-| SPINNE | WIZARD | hero | 2 | 0 | 0 | -0.04 | S1 B1485 hero→spider |
-| SPINNE | WIZARD | merc | 8 | 1 | 0 | 0.08 | S1 B1605 merc→spider |
-| SPINNE | WIZARD | spider | 1 | 1 | 0 | 0.54 | S2 B1159 spider→merc |
-| WIEDERGAENGER3 | CLERIC | merc | 8 | 2 | 0 | 0.17 | S2 B2123 merc→zombie1 |
-| WIEDERGAENGER3 | CLERIC | zombie | 7 | 7 | 0 | 1.15 | S2 B949 zombie1→hero |
-| WIEDERGAENGER3 | FIGHTER | hero | 4 | 2 | 0 | 0.15 | S1 B1934 hero→zombie2 |
-| WIEDERGAENGER3 | FIGHTER | zombie | 12 | 12 | 0 | 0.76 | S7 B2346 zombie2→hero |
-| WIEDERGAENGER3 | ROGUE | hero | 4 | 1 | 0 | 0.19 | S2 B2563 hero→zombie2 |
-| WIEDERGAENGER3 | ROGUE | merc | 8 | 1 | 0 | 0.07 | S7 B1586 merc→zombie2 |
-| WIEDERGAENGER3 | ROGUE | zombie | 7 | 7 | 0 | 0.87 | S2 B413 zombie3→hero |
-| WIEDERGAENGER3 | WIZARD | merc | 8 | 2 | 0 | 0.13 | S1 B1598 merc→zombie2 |
-| WIEDERGAENGER3 | WIZARD | zombie | 11 | 11 | 0 | 1.08 | S1 B2433 zombie3→hero |
-| WOLVES | CLERIC | merc | 8 | 5 | 0 | 1.19 | S2 B2435 merc→wolf3 |
-| WOLVES | CLERIC | wolf | 12 | 6 | 0 | 0.44 | S1 B377 wolf1→merc |
-| WOLVES | FIGHTER | hero | 8 | 2 | 0 | 0.18 | S1 B1099 hero→wolf2 |
-| WOLVES | FIGHTER | wolf | 13 | 13 | 0 | 0.44 | S1 B688 wolf3→hero |
-| WOLVES | ROGUE | hero | 7 | 3 | 0 | 0.90 | S1 B1228 hero→wolf2 |
-| WOLVES | ROGUE | merc | 7 | 4 | 0 | 0.42 | S2 B1083 merc→wolf3 |
-| WOLVES | ROGUE | wolf | 13 | 8 | 0 | 0.43 | S1 B436 wolf1→merc |
-| WOLVES | WIZARD | merc | 10 | 5 | 0 | 0.88 | S2 B2599 merc→wolf3 |
-| WOLVES | WIZARD | wolf | 14 | 6 | 0 | 0.44 | S1 B377 wolf1→merc |
+| BATS | CLERIC | hero | 1 | 1 | 0 | 1.74 | BATS/CLERIC S7 B2353 hero→wolf3 |
+| BATS | CLERIC | merc | 10 | 1 | 0 | 0.09 | BATS/CLERIC S2 B170 merc→wolf2 |
+| BATS | CLERIC | wolf | 26 | 11 | 0 | 5.08 | BATS/CLERIC S2 B314 wolf3→hero |
+| BATS | FIGHTER | hero | 8 | 7 | 0 | 2.31 | BATS/FIGHTER S7 B2668 hero→wolf3 |
+| BATS | FIGHTER | wolf | 28 | 16 | 2 | 2.79 | BATS/FIGHTER S2 B1697 wolf3→hero |
+| BATS | ROGUE | hero | 5 | 2 | 0 | 2.32 | BATS/ROGUE S2 B2554 hero→wolf3 |
+| BATS | ROGUE | merc | 11 | 3 | 0 | 0.15 | BATS/ROGUE S2 B2069 merc→wolf1 |
+| BATS | ROGUE | wolf | 28 | 14 | 3 | 4.96 | BATS/ROGUE S2 B314 wolf3→hero |
+| BATS | WIZARD | hero | 3 | 3 | 0 | 0.74 | BATS/WIZARD S7 B2419 hero→wolf2 |
+| BATS | WIZARD | merc | 9 | 1 | 0 | 0.09 | BATS/WIZARD S2 B170 merc→wolf2 |
+| BATS | WIZARD | wolf | 27 | 13 | 0 | 5.08 | BATS/WIZARD S2 B314 wolf3→hero |
+| BOARS | CLERIC | boar | 3 | 3 | 0 | 0.13 | BOARS/CLERIC S7 B835 boar→hero |
+| BOARS | CLERIC | merc | 5 | 2 | 0 | 0.17 | BOARS/CLERIC S1 B392 merc→boar |
+| BOARS | FIGHTER | boar | 4 | 4 | 0 | 0.51 | BOARS/FIGHTER S7 B518 boar→hero |
+| BOARS | FIGHTER | hero | 4 | 2 | 0 | 0.22 | BOARS/FIGHTER S1 B527 hero→boar |
+| BOARS | ROGUE | boar | 5 | 5 | 0 | 0.14 | BOARS/ROGUE S1 B949 boar→hero |
+| BOARS | ROGUE | hero | 4 | 1 | 0 | 0.06 | BOARS/ROGUE S7 B719 hero→boar |
+| BOARS | ROGUE | merc | 9 | 2 | 0 | 0.10 | BOARS/ROGUE S7 B319 merc→boar |
+| BOARS | WIZARD | boar | 3 | 3 | 0 | 0.13 | BOARS/WIZARD S7 B869 boar→hero |
+| BOARS | WIZARD | merc | 4 | 2 | 0 | 0.18 | BOARS/WIZARD S1 B426 merc→boar |
+| CENTIPEDES | CLERIC | centipede | 2 | 2 | 0 | 0.10 | CENTIPEDES/CLERIC S7 B576 centipede→hero |
+| CENTIPEDES | CLERIC | hero | 3 | 1 | 0 | 0.28 | CENTIPEDES/CLERIC S1 B523 hero→centipede |
+| CENTIPEDES | CLERIC | merc | 3 | 1 | 0 | 0.08 | CENTIPEDES/CLERIC S1 B404 merc→centipede |
+| CENTIPEDES | FIGHTER | centipede | 1 | 1 | 0 | 0.14 | CENTIPEDES/FIGHTER S1 B312 centipede→hero |
+| CENTIPEDES | FIGHTER | hero | 4 | 1 | 0 | 0.07 | CENTIPEDES/FIGHTER S2 B205 hero→centipede |
+| CENTIPEDES | FIGHTER | merc | 2 | 2 | 0 | 3.96 | CENTIPEDES/FIGHTER S2 B121 merc→centipede |
+| CENTIPEDES | ROGUE | centipede | 1 | 1 | 0 | 0.13 | CENTIPEDES/ROGUE S2 B449 centipede→hero |
+| CENTIPEDES | ROGUE | hero | 3 | 1 | 0 | 0.09 | CENTIPEDES/ROGUE S1 B502 hero→centipede |
+| CENTIPEDES | ROGUE | merc | 4 | 2 | 0 | 0.09 | CENTIPEDES/ROGUE S7 B290 merc→centipede |
+| CENTIPEDES | WIZARD | centipede | 1 | 1 | 0 | 0.11 | CENTIPEDES/WIZARD S1 B240 centipede→hero |
+| CENTIPEDES | WIZARD | merc | 3 | 1 | 0 | 0.09 | CENTIPEDES/WIZARD S7 B294 merc→centipede |
+| FLEDERMAUS | CLERIC | bat | 9 | 9 | 0 | 0.08 | FLEDERMAUS/CLERIC S2 B305 bat→hero |
+| FLEDERMAUS | CLERIC | merc | 9 | 4 | 0 | 0.14 | FLEDERMAUS/CLERIC S7 B660 merc→bat |
+| FLEDERMAUS | FIGHTER | bat | 6 | 0 | 1 | -0.01 | FLEDERMAUS/FIGHTER S7 B77 bat→hero |
+| FLEDERMAUS | FIGHTER | hero | 5 | 3 | 0 | 0.10 | FLEDERMAUS/FIGHTER S7 B473 hero→bat |
+| FLEDERMAUS | ROGUE | bat | 10 | 0 | 0 | 0.03 | FLEDERMAUS/ROGUE S7 B77 bat→hero |
+| FLEDERMAUS | ROGUE | hero | 2 | 2 | 0 | 0.07 | FLEDERMAUS/ROGUE S7 B695 hero→bat |
+| FLEDERMAUS | ROGUE | merc | 10 | 3 | 0 | 0.15 | FLEDERMAUS/ROGUE S1 B1679 merc→bat |
+| FLEDERMAUS | WIZARD | bat | 9 | 9 | 0 | 0.08 | FLEDERMAUS/WIZARD S2 B305 bat→hero |
+| FLEDERMAUS | WIZARD | merc | 9 | 3 | 0 | 0.14 | FLEDERMAUS/WIZARD S7 B660 merc→bat |
+| GOBLINS | CLERIC | gob | 13 | 0 | 0 | 0.01 | GOBLINS/CLERIC S7 B1903 gob1→hero |
+| GOBLINS | CLERIC | merc | 12 | 1 | 0 | 2.78 | GOBLINS/CLERIC S1 B1780 merc→gob1 |
+| GOBLINS | FIGHTER | gob | 12 | 2 | 0 | 0.36 | GOBLINS/FIGHTER S7 B1334 gob3→hero |
+| GOBLINS | FIGHTER | hero | 11 | 3 | 0 | 0.27 | GOBLINS/FIGHTER S7 B917 hero→gob2 |
+| GOBLINS | ROGUE | gob | 10 | 0 | 3 | -0.01 | GOBLINS/ROGUE S2 B1704 gob3→hero |
+| GOBLINS | ROGUE | hero | 6 | 1 | 0 | 0.74 | GOBLINS/ROGUE S2 B601 hero→gob2 |
+| GOBLINS | ROGUE | merc | 10 | 3 | 0 | 2.58 | GOBLINS/ROGUE S2 B1021 merc→gob1 |
+| GOBLINS | WIZARD | gob | 15 | 0 | 1 | 0.00 | GOBLINS/WIZARD S1 B299 gob1→hero |
+| GOBLINS | WIZARD | merc | 8 | 2 | 0 | 2.49 | GOBLINS/WIZARD S1 B1323 merc→gob3 |
+| GRABHUNDE | CLERIC | hero | 1 | 1 | 0 | 1.61 | GRABHUNDE/CLERIC S1 B1372 hero→hound2 |
+| GRABHUNDE | CLERIC | hound | 23 | 23 | 0 | 6.71 | GRABHUNDE/CLERIC S7 B311 hound3→hero |
+| GRABHUNDE | CLERIC | merc | 6 | 2 | 0 | 4.14 | GRABHUNDE/CLERIC S7 B1498 merc→hound3 |
+| GRABHUNDE | FIGHTER | hero | 6 | 4 | 0 | 3.85 | GRABHUNDE/FIGHTER S7 B1542 hero→hound3 |
+| GRABHUNDE | FIGHTER | hound | 19 | 19 | 0 | 6.62 | GRABHUNDE/FIGHTER S7 B310 hound3→hero |
+| GRABHUNDE | FIGHTER | merc | 1 | 0 | 0 | -0.04 | GRABHUNDE/FIGHTER S1 B2626 merc→hound1 |
+| GRABHUNDE | ROGUE | hero | 4 | 3 | 0 | 3.38 | GRABHUNDE/ROGUE S7 B652 hero→hound3 |
+| GRABHUNDE | ROGUE | hound | 21 | 13 | 0 | 6.60 | GRABHUNDE/ROGUE S7 B314 hound3→hero |
+| GRABHUNDE | ROGUE | merc | 10 | 0 | 0 | 0.03 | GRABHUNDE/ROGUE S1 B1605 merc→hound2 |
+| GRABHUNDE | WIZARD | hound | 20 | 20 | 0 | 6.72 | GRABHUNDE/WIZARD S1 B275 hound3→hero |
+| GRABHUNDE | WIZARD | merc | 6 | 3 | 0 | 3.58 | GRABHUNDE/WIZARD S7 B1429 merc→hound3 |
+| GRAK | CLERIC | gob | 4 | 0 | 0 | 0.00 | GRAK/CLERIC S7 B1044 gob1→hero |
+| GRAK | CLERIC | grak | 5 | 0 | 0 | -0.00 | GRAK/CLERIC S2 B2588 grak→merc |
+| GRAK | CLERIC | hero | 4 | 3 | 0 | 0.21 | GRAK/CLERIC S7 B666 hero→grak |
+| GRAK | CLERIC | merc | 7 | 3 | 0 | 1.37 | GRAK/CLERIC S2 B1783 merc→gob1 |
+| GRAK | FIGHTER | gob | 3 | 1 | 0 | 0.28 | GRAK/FIGHTER S7 B1972 gob1→hero |
+| GRAK | FIGHTER | grak | 8 | 4 | 0 | 0.38 | GRAK/FIGHTER S2 B1606 grak→merc |
+| GRAK | FIGHTER | hero | 4 | 3 | 0 | 2.91 | GRAK/FIGHTER S7 B2179 hero→grak |
+| GRAK | ROGUE | gob | 3 | 0 | 0 | -0.00 | GRAK/ROGUE S2 B1492 gob1→hero |
+| GRAK | ROGUE | grak | 5 | 0 | 0 | -0.02 | GRAK/ROGUE S7 B780 grak→merc |
+| GRAK | ROGUE | merc | 9 | 2 | 0 | 0.44 | GRAK/ROGUE S7 B1071 merc→gob1 |
+| GRAK | WIZARD | gob | 4 | 0 | 0 | 0.00 | GRAK/WIZARD S7 B1045 gob1→hero |
+| GRAK | WIZARD | grak | 4 | 0 | 0 | -0.00 | GRAK/WIZARD S2 B2447 grak→merc |
+| GRAK | WIZARD | hero | 4 | 2 | 0 | 0.24 | GRAK/WIZARD S7 B667 hero→grak |
+| GRAK | WIZARD | merc | 8 | 3 | 0 | 1.40 | GRAK/WIZARD S2 B1641 merc→gob1 |
+| GRIMM | CLERIC | grimm | 4 | 2 | 0 | 6.20 | GRIMM/CLERIC S7 B1799 grimm→merc |
+| GRIMM | CLERIC | hero | 3 | 1 | 0 | 0.62 | GRIMM/CLERIC S1 B1384 hero→grimm |
+| GRIMM | CLERIC | merc | 3 | 1 | 0 | 0.27 | GRIMM/CLERIC S2 B170 merc→grimm |
+| GRIMM | CLERIC | wolf | 5 | 0 | 1 | -0.01 | GRIMM/CLERIC S1 B599 wolf2→merc |
+| GRIMM | FIGHTER | grimm | 8 | 6 | 0 | 0.57 | GRIMM/FIGHTER S2 B1485 grimm→hero |
+| GRIMM | FIGHTER | hero | 6 | 5 | 0 | 0.24 | GRIMM/FIGHTER S1 B979 hero→grimm |
+| GRIMM | FIGHTER | wolf | 8 | 0 | 0 | -0.01 | GRIMM/FIGHTER S7 B1695 wolf2→hero |
+| GRIMM | ROGUE | grimm | 8 | 3 | 0 | 0.56 | GRIMM/ROGUE S1 B344 grimm→merc |
+| GRIMM | ROGUE | merc | 6 | 4 | 0 | 0.39 | GRIMM/ROGUE S2 B1220 merc→grimm |
+| GRIMM | ROGUE | wolf | 6 | 0 | 0 | -0.01 | GRIMM/ROGUE S1 B603 wolf2→merc |
+| GRIMM | WIZARD | grimm | 4 | 2 | 0 | 6.20 | GRIMM/WIZARD S7 B1799 grimm→merc |
+| GRIMM | WIZARD | hero | 3 | 1 | 0 | 0.62 | GRIMM/WIZARD S1 B1384 hero→grimm |
+| GRIMM | WIZARD | merc | 3 | 1 | 0 | 0.27 | GRIMM/WIZARD S2 B170 merc→grimm |
+| GRIMM | WIZARD | wolf | 5 | 0 | 1 | -0.01 | GRIMM/WIZARD S1 B599 wolf2→merc |
+| KOBOLDS | CLERIC | gob | 14 | 0 | 0 | -0.02 | KOBOLDS/CLERIC S7 B197 gob1→hero |
+| KOBOLDS | CLERIC | merc | 11 | 5 | 0 | 2.78 | KOBOLDS/CLERIC S1 B486 merc→gob3 |
+| KOBOLDS | FIGHTER | gob | 15 | 0 | 1 | -0.02 | KOBOLDS/FIGHTER S7 B196 gob1→hero |
+| KOBOLDS | FIGHTER | hero | 7 | 0 | 0 | 0.03 | KOBOLDS/FIGHTER S1 B1202 hero→gob2 |
+| KOBOLDS | FIGHTER | merc | 1 | 1 | 0 | 2.71 | KOBOLDS/FIGHTER S2 B2585 merc→gob2 |
+| KOBOLDS | ROGUE | gob | 23 | 0 | 0 | -0.02 | KOBOLDS/ROGUE S7 B197 gob1→hero |
+| KOBOLDS | ROGUE | hero | 9 | 9 | 0 | 1.90 | KOBOLDS/ROGUE S1 B1691 hero→gob2 |
+| KOBOLDS | ROGUE | merc | 13 | 7 | 0 | 2.94 | KOBOLDS/ROGUE S1 B491 merc→gob3 |
+| KOBOLDS | WIZARD | gob | 15 | 0 | 1 | -0.02 | KOBOLDS/WIZARD S7 B197 gob1→hero |
+| KOBOLDS | WIZARD | merc | 9 | 5 | 0 | 2.83 | KOBOLDS/WIZARD S7 B2035 merc→gob3 |
+| KROGG | CLERIC | hero | 3 | 0 | 1 | -0.02 | KROGG/CLERIC S7 B581 hero→krogg |
+| KROGG | CLERIC | krogg | 12 | 3 | 0 | 0.10 | KROGG/CLERIC S7 B1268 krogg→merc |
+| KROGG | CLERIC | merc | 12 | 0 | 0 | 0.04 | KROGG/CLERIC S2 B1568 merc→krogg |
+| KROGG | FIGHTER | hero | 9 | 0 | 0 | -0.00 | KROGG/FIGHTER S7 B343 hero→krogg |
+| KROGG | FIGHTER | krogg | 16 | 9 | 0 | 0.11 | KROGG/FIGHTER S2 B2276 krogg→hero |
+| KROGG | ROGUE | krogg | 14 | 4 | 0 | 0.14 | KROGG/ROGUE S1 B662 krogg→merc |
+| KROGG | ROGUE | merc | 8 | 0 | 0 | -0.00 | KROGG/ROGUE S1 B559 merc→krogg |
+| KROGG | WIZARD | hero | 4 | 0 | 1 | 0.05 | KROGG/WIZARD S2 B1653 hero→krogg |
+| KROGG | WIZARD | krogg | 12 | 3 | 0 | 0.10 | KROGG/WIZARD S7 B1268 krogg→merc |
+| KROGG | WIZARD | merc | 12 | 0 | 0 | 0.04 | KROGG/WIZARD S2 B1568 merc→krogg |
+| LEECHES | CLERIC | leech | 2 | 2 | 0 | 0.25 | LEECHES/CLERIC S1 B262 leech→hero |
+| LEECHES | CLERIC | merc | 3 | 0 | 0 | 0.05 | LEECHES/CLERIC S7 B352 merc→leech |
+| LEECHES | FIGHTER | hero | 3 | 1 | 0 | 0.11 | LEECHES/FIGHTER S1 B110 hero→leech |
+| LEECHES | FIGHTER | leech | 1 | 1 | 0 | 0.50 | LEECHES/FIGHTER S1 B284 leech→hero |
+| LEECHES | ROGUE | hero | 3 | 3 | 0 | 0.22 | LEECHES/ROGUE S1 B583 hero→leech |
+| LEECHES | ROGUE | merc | 3 | 1 | 0 | 0.05 | LEECHES/ROGUE S1 B488 merc→leech |
+| LEECHES | WIZARD | leech | 1 | 1 | 0 | 0.25 | LEECHES/WIZARD S1 B296 leech→hero |
+| LEECHES | WIZARD | merc | 3 | 0 | 0 | 0.02 | LEECHES/WIZARD S1 B455 merc→leech |
+| RATS | CLERIC | merc | 10 | 3 | 0 | 0.85 | RATS/CLERIC S7 B1900 merc→wolf3 |
+| RATS | CLERIC | wolf | 9 | 0 | 0 | -0.01 | RATS/CLERIC S2 B1048 wolf2→merc |
+| RATS | FIGHTER | hero | 8 | 0 | 0 | 0.01 | RATS/FIGHTER S7 B1869 hero→wolf3 |
+| RATS | FIGHTER | wolf | 9 | 0 | 0 | -0.01 | RATS/FIGHTER S7 B800 wolf1→hero |
+| RATS | ROGUE | hero | 7 | 4 | 0 | 0.55 | RATS/ROGUE S7 B1431 hero→wolf2 |
+| RATS | ROGUE | merc | 8 | 1 | 0 | 0.37 | RATS/ROGUE S7 B1933 merc→wolf3 |
+| RATS | ROGUE | wolf | 15 | 4 | 0 | 0.11 | RATS/ROGUE S2 B442 wolf3→hero |
+| RATS | WIZARD | merc | 6 | 1 | 0 | 0.21 | RATS/WIZARD S1 B551 merc→wolf3 |
+| RATS | WIZARD | wolf | 10 | 0 | 0 | -0.01 | RATS/WIZARD S7 B1784 wolf3→hero |
+| RATTE | CLERIC | merc | 3 | 0 | 0 | -0.02 | RATTE/CLERIC S2 B95 merc→rat |
+| RATTE | CLERIC | rat | 1 | 0 | 0 | 0.00 | RATTE/CLERIC S1 B183 rat→hero |
+| RATTE | FIGHTER | hero | 3 | 0 | 0 | 0.04 | RATTE/FIGHTER S2 B156 hero→rat |
+| RATTE | FIGHTER | rat | 1 | 0 | 0 | -0.01 | RATTE/FIGHTER S1 B288 rat→hero |
+| RATTE | ROGUE | hero | 3 | 0 | 0 | 0.02 | RATTE/ROGUE S1 B110 hero→rat |
+| RATTE | ROGUE | merc | 3 | 0 | 0 | -0.02 | RATTE/ROGUE S2 B95 merc→rat |
+| RATTE | ROGUE | rat | 1 | 0 | 0 | 0.04 | RATTE/ROGUE S1 B252 rat→hero |
+| RATTE | WIZARD | merc | 2 | 0 | 0 | -0.02 | RATTE/WIZARD S2 B95 merc→rat |
+| RUDEL | CLERIC | cub | 1 | 1 | 0 | 0.58 | RUDEL/CLERIC S7 B534 cub1→merc |
+| RUDEL | CLERIC | merc | 3 | 3 | 0 | 0.15 | RUDEL/CLERIC S7 B390 merc→wolf1 |
+| RUDEL | CLERIC | wolf | 2 | 0 | 0 | -0.01 | RUDEL/CLERIC S1 B247 wolf1→hero |
+| RUDEL | FIGHTER | cub | 1 | 1 | 0 | 0.52 | RUDEL/FIGHTER S7 B407 cub1→hero |
+| RUDEL | FIGHTER | hero | 6 | 6 | 0 | 0.18 | RUDEL/FIGHTER S2 B691 hero→wolf1 |
+| RUDEL | FIGHTER | wolf | 2 | 0 | 0 | -0.01 | RUDEL/FIGHTER S1 B270 wolf1→hero |
+| RUDEL | ROGUE | cub | 1 | 1 | 0 | 0.57 | RUDEL/ROGUE S7 B535 cub1→merc |
+| RUDEL | ROGUE | hero | 6 | 5 | 0 | 0.16 | RUDEL/ROGUE S1 B1106 hero→cub1 |
+| RUDEL | ROGUE | merc | 4 | 3 | 0 | 0.14 | RUDEL/ROGUE S1 B907 merc→wolf1 |
+| RUDEL | ROGUE | wolf | 3 | 0 | 0 | -0.01 | RUDEL/ROGUE S1 B285 wolf1→hero |
+| RUDEL | WIZARD | cub | 1 | 1 | 0 | 0.58 | RUDEL/WIZARD S7 B534 cub1→merc |
+| RUDEL | WIZARD | merc | 4 | 2 | 0 | 0.21 | RUDEL/WIZARD S1 B1433 merc→cub1 |
+| RUDEL | WIZARD | wolf | 3 | 0 | 0 | -0.01 | RUDEL/WIZARD S1 B247 wolf1→hero |
+| SCOUT | CLERIC | gob | 3 | 0 | 0 | 0.00 | SCOUT/CLERIC S1 B323 gob1→hero |
+| SCOUT | CLERIC | hero | 2 | 1 | 0 | 0.44 | SCOUT/CLERIC S7 B1471 hero→gob1 |
+| SCOUT | CLERIC | merc | 6 | 1 | 0 | 0.06 | SCOUT/CLERIC S7 B804 merc→gob1 |
+| SCOUT | FIGHTER | gob | 4 | 4 | 0 | 0.16 | SCOUT/FIGHTER S1 B348 gob1→hero |
+| SCOUT | FIGHTER | hero | 7 | 2 | 0 | 0.08 | SCOUT/FIGHTER S1 B1612 hero→scout |
+| SCOUT | ROGUE | gob | 4 | 0 | 0 | 0.01 | SCOUT/ROGUE S7 B1708 gob1→hero |
+| SCOUT | ROGUE | hero | 5 | 0 | 0 | -0.01 | SCOUT/ROGUE S1 B768 hero→gob1 |
+| SCOUT | ROGUE | merc | 7 | 0 | 0 | 0.03 | SCOUT/ROGUE S2 B1208 merc→scout |
+| SCOUT | WIZARD | gob | 5 | 0 | 0 | 0.01 | SCOUT/WIZARD S7 B1576 gob1→hero |
+| SCOUT | WIZARD | hero | 1 | 1 | 0 | 0.44 | SCOUT/WIZARD S7 B1471 hero→gob1 |
+| SCOUT | WIZARD | merc | 6 | 1 | 0 | 0.06 | SCOUT/WIZARD S7 B804 merc→gob1 |
+| SCOUTS | CLERIC | hero | 1 | 0 | 0 | 0.00 | SCOUTS/CLERIC S2 B2212 hero→gob2 |
+| SCOUTS | CLERIC | merc | 9 | 1 | 0 | 0.09 | SCOUTS/CLERIC S1 B1810 merc→gob3 |
+| SCOUTS | FIGHTER | hero | 7 | 1 | 0 | 0.13 | SCOUTS/FIGHTER S7 B2147 hero→gob2 |
+| SCOUTS | ROGUE | hero | 7 | 0 | 0 | -0.01 | SCOUTS/ROGUE S7 B1629 hero→gob1 |
+| SCOUTS | ROGUE | merc | 10 | 2 | 0 | 0.13 | SCOUTS/ROGUE S2 B1017 merc→gob2 |
+| SCOUTS | WIZARD | hero | 1 | 0 | 0 | 0.04 | SCOUTS/WIZARD S7 B2220 hero→gob2 |
+| SCOUTS | WIZARD | merc | 8 | 1 | 0 | 0.15 | SCOUTS/WIZARD S2 B2356 merc→gob2 |
+| SHAMANS | CLERIC | gob | 17 | 0 | 3 | -0.02 | SHAMANS/CLERIC S7 B1651 gob3→hero |
+| SHAMANS | CLERIC | merc | 12 | 4 | 0 | 2.19 | SHAMANS/CLERIC S7 B1883 merc→gob1 |
+| SHAMANS | FIGHTER | gob | 16 | 1 | 2 | 0.20 | SHAMANS/FIGHTER S2 B965 gob1→hero |
+| SHAMANS | FIGHTER | hero | 10 | 4 | 0 | 0.78 | SHAMANS/FIGHTER S7 B933 hero→gob1 |
+| SHAMANS | ROGUE | gob | 18 | 0 | 2 | -0.01 | SHAMANS/ROGUE S7 B1678 gob3→hero |
+| SHAMANS | ROGUE | hero | 7 | 1 | 0 | 3.99 | SHAMANS/ROGUE S2 B629 hero→gob1 |
+| SHAMANS | ROGUE | merc | 8 | 3 | 0 | 2.51 | SHAMANS/ROGUE S1 B1313 merc→gob1 |
+| SHAMANS | WIZARD | gob | 19 | 0 | 7 | -0.02 | SHAMANS/WIZARD S7 B1663 gob3→hero |
+| SHAMANS | WIZARD | hero | 8 | 1 | 0 | 0.42 | SHAMANS/WIZARD S2 B666 hero→gob1 |
+| SHAMANS | WIZARD | merc | 9 | 2 | 0 | 2.18 | SHAMANS/WIZARD S7 B1923 merc→gob1 |
+| SKELETONS | CLERIC | hero | 4 | 4 | 0 | 0.58 | SKELETONS/CLERIC S2 B2154 hero→skel2 |
+| SKELETONS | CLERIC | merc | 9 | 1 | 0 | 2.33 | SKELETONS/CLERIC S2 B2418 merc→skel1 |
+| SKELETONS | CLERIC | skel | 21 | 21 | 0 | 1.06 | SKELETONS/CLERIC S1 B2668 skel3→hero |
+| SKELETONS | FIGHTER | hero | 9 | 1 | 0 | 0.69 | SKELETONS/FIGHTER S2 B647 hero→skel2 |
+| SKELETONS | FIGHTER | merc | 8 | 7 | 0 | 4.29 | SKELETONS/FIGHTER S1 B717 merc→skel2 |
+| SKELETONS | FIGHTER | skel | 19 | 19 | 0 | 0.80 | SKELETONS/FIGHTER S7 B1128 skel2→hero |
+| SKELETONS | ROGUE | hero | 5 | 4 | 0 | 2.58 | SKELETONS/ROGUE S2 B2119 hero→skel2 |
+| SKELETONS | ROGUE | merc | 10 | 3 | 0 | 2.65 | SKELETONS/ROGUE S1 B2639 merc→skel3 |
+| SKELETONS | ROGUE | skel | 24 | 24 | 0 | 0.97 | SKELETONS/ROGUE S7 B1474 skel3→hero |
+| SKELETONS | WIZARD | hero | 1 | 0 | 0 | -0.01 | SKELETONS/WIZARD S1 B2636 hero→skel1 |
+| SKELETONS | WIZARD | merc | 14 | 1 | 0 | 2.46 | SKELETONS/WIZARD S2 B1392 merc→skel1 |
+| SKELETONS | WIZARD | skel | 19 | 19 | 0 | 1.06 | SKELETONS/WIZARD S7 B1469 skel3→hero |
+| SLUGS | CLERIC | merc | 8 | 1 | 0 | 0.08 | SLUGS/CLERIC S1 B565 merc→slug |
+| SLUGS | CLERIC | slug | 7 | 0 | 0 | -0.01 | SLUGS/CLERIC S7 B1122 slug→hero |
+| SLUGS | CLERIC | slugb | 6 | 6 | 0 | 0.21 | SLUGS/CLERIC S7 B1363 slugb→merc |
+| SLUGS | FIGHTER | hero | 9 | 3 | 0 | 0.41 | SLUGS/FIGHTER S2 B2080 hero→slug |
+| SLUGS | FIGHTER | merc | 2 | 2 | 0 | 0.34 | SLUGS/FIGHTER S7 B2453 merc→slug |
+| SLUGS | FIGHTER | slug | 9 | 8 | 0 | 0.23 | SLUGS/FIGHTER S7 B787 slug→hero |
+| SLUGS | FIGHTER | slugb | 5 | 5 | 0 | 0.23 | SLUGS/FIGHTER S7 B993 slugb→hero |
+| SLUGS | ROGUE | hero | 2 | 1 | 0 | 0.18 | SLUGS/ROGUE S2 B315 hero→slugb |
+| SLUGS | ROGUE | merc | 11 | 1 | 0 | 0.08 | SLUGS/ROGUE S1 B525 merc→slug |
+| SLUGS | ROGUE | slug | 11 | 6 | 0 | 0.16 | SLUGS/ROGUE S7 B792 slug→hero |
+| SLUGS | ROGUE | slugb | 7 | 7 | 0 | 0.21 | SLUGS/ROGUE S7 B992 slugb→merc |
+| SLUGS | WIZARD | merc | 6 | 0 | 0 | -0.01 | SLUGS/WIZARD S7 B890 merc→slug |
+| SLUGS | WIZARD | slug | 4 | 0 | 0 | -0.01 | SLUGS/WIZARD S7 B572 slug→hero |
+| SPIDER | CLERIC | hero | 3 | 0 | 0 | 0.05 | SPIDER/CLERIC S2 B570 hero→spider |
+| SPIDER | CLERIC | merc | 7 | 1 | 0 | 0.05 | SPIDER/CLERIC S2 B1021 merc→wolf1 |
+| SPIDER | CLERIC | spider | 4 | 4 | 0 | 5.24 | SPIDER/CLERIC S7 B1921 spider→hero |
+| SPIDER | CLERIC | wolf | 4 | 0 | 0 | -0.01 | SPIDER/CLERIC S7 B1715 wolf1→hero |
+| SPIDER | FIGHTER | hero | 8 | 2 | 0 | 0.18 | SPIDER/FIGHTER S2 B1072 hero→wolf1 |
+| SPIDER | FIGHTER | merc | 2 | 0 | 0 | -0.01 | SPIDER/FIGHTER S2 B2496 merc→spider |
+| SPIDER | FIGHTER | spider | 4 | 4 | 0 | 0.80 | SPIDER/FIGHTER S7 B1976 spider→hero |
+| SPIDER | FIGHTER | wolf | 4 | 0 | 0 | -0.01 | SPIDER/FIGHTER S7 B308 wolf1→hero |
+| SPIDER | ROGUE | hero | 1 | 0 | 0 | 0.03 | SPIDER/ROGUE S1 B1682 hero→spider |
+| SPIDER | ROGUE | merc | 5 | 1 | 0 | 2.74 | SPIDER/ROGUE S1 B1994 merc→wolf1 |
+| SPIDER | ROGUE | spider | 3 | 3 | 0 | 5.11 | SPIDER/ROGUE S7 B2029 spider→hero |
+| SPIDER | ROGUE | wolf | 5 | 0 | 0 | -0.01 | SPIDER/ROGUE S7 B1824 wolf1→hero |
+| SPIDER | WIZARD | hero | 4 | 0 | 0 | 0.00 | SPIDER/WIZARD S2 B922 hero→wolf1 |
+| SPIDER | WIZARD | merc | 5 | 0 | 0 | 0.03 | SPIDER/WIZARD S1 B569 merc→wolf1 |
+| SPIDER | WIZARD | spider | 3 | 3 | 0 | 5.18 | SPIDER/WIZARD S1 B1526 spider→hero |
+| SPIDER | WIZARD | wolf | 4 | 0 | 0 | -0.01 | SPIDER/WIZARD S1 B406 wolf1→hero |
+| SPINNE | CLERIC | hero | 1 | 1 | 0 | 0.06 | SPINNE/CLERIC S1 B2443 hero→spider |
+| SPINNE | CLERIC | merc | 7 | 3 | 0 | 0.10 | SPINNE/CLERIC S2 B496 merc→spider |
+| SPINNE | CLERIC | spider | 2 | 2 | 0 | 0.26 | SPINNE/CLERIC S1 B232 spider→hero |
+| SPINNE | FIGHTER | hero | 6 | 1 | 0 | 0.05 | SPINNE/FIGHTER S7 B1983 hero→spider |
+| SPINNE | FIGHTER | spider | 1 | 1 | 0 | 0.56 | SPINNE/FIGHTER S1 B225 spider→hero |
+| SPINNE | ROGUE | hero | 5 | 0 | 0 | 0.03 | SPINNE/ROGUE S7 B1421 hero→spider |
+| SPINNE | ROGUE | merc | 8 | 2 | 0 | 0.07 | SPINNE/ROGUE S1 B1535 merc→spider |
+| SPINNE | WIZARD | hero | 1 | 1 | 0 | 0.06 | SPINNE/WIZARD S2 B721 hero→spider |
+| SPINNE | WIZARD | merc | 8 | 4 | 0 | 0.11 | SPINNE/WIZARD S7 B2000 merc→spider |
+| SPINNE | WIZARD | spider | 1 | 1 | 0 | 0.26 | SPINNE/WIZARD S1 B232 spider→hero |
+| WIEDERGAENGER3 | CLERIC | merc | 9 | 4 | 0 | 2.67 | WIEDERGAENGER3/CLERIC S2 B1930 merc→zombie1 |
+| WIEDERGAENGER3 | CLERIC | zombie | 19 | 19 | 0 | 1.09 | WIEDERGAENGER3/CLERIC S7 B182 zombie1→hero |
+| WIEDERGAENGER3 | FIGHTER | hero | 8 | 1 | 0 | 0.05 | WIEDERGAENGER3/FIGHTER S2 B1612 hero→zombie2 |
+| WIEDERGAENGER3 | FIGHTER | zombie | 21 | 21 | 0 | 0.80 | WIEDERGAENGER3/FIGHTER S7 B1634 zombie2→hero |
+| WIEDERGAENGER3 | ROGUE | hero | 8 | 2 | 1 | 0.08 | WIEDERGAENGER3/ROGUE S1 B1984 hero→zombie3 |
+| WIEDERGAENGER3 | ROGUE | merc | 10 | 8 | 0 | 2.56 | WIEDERGAENGER3/ROGUE S1 B2663 merc→zombie3 |
+| WIEDERGAENGER3 | ROGUE | zombie | 19 | 19 | 0 | 0.92 | WIEDERGAENGER3/ROGUE S7 B182 zombie1→hero |
+| WIEDERGAENGER3 | WIZARD | merc | 12 | 3 | 0 | 2.62 | WIEDERGAENGER3/WIZARD S2 B1499 merc→zombie1 |
+| WIEDERGAENGER3 | WIZARD | zombie | 17 | 17 | 0 | 1.09 | WIEDERGAENGER3/WIZARD S7 B182 zombie1→hero |
+| WOLVES | CLERIC | merc | 10 | 7 | 0 | 2.60 | WOLVES/CLERIC S7 B2147 merc→wolf3 |
+| WOLVES | CLERIC | wolf | 13 | 1 | 1 | 0.18 | WOLVES/CLERIC S7 B805 wolf2→merc |
+| WOLVES | FIGHTER | hero | 7 | 0 | 0 | 0.03 | WOLVES/FIGHTER S1 B2326 hero→wolf3 |
+| WOLVES | FIGHTER | wolf | 11 | 5 | 0 | 0.17 | WOLVES/FIGHTER S7 B691 wolf2→hero |
+| WOLVES | ROGUE | hero | 8 | 3 | 0 | 0.07 | WOLVES/ROGUE S7 B1022 hero→wolf2 |
+| WOLVES | ROGUE | merc | 9 | 6 | 0 | 3.09 | WOLVES/ROGUE S1 B2229 merc→wolf3 |
+| WOLVES | ROGUE | wolf | 9 | 3 | 0 | 0.18 | WOLVES/ROGUE S7 B797 wolf2→merc |
+| WOLVES | WIZARD | merc | 7 | 6 | 0 | 2.95 | WOLVES/WIZARD S1 B1716 merc→wolf3 |
+| WOLVES | WIZARD | wolf | 12 | 3 | 1 | 0.18 | WOLVES/WIZARD S7 B805 wolf2→merc |
 
 
-## Ursachen an main (Umsetzen 3), je Gruppe rot mit Bild
+## Ursachen an main (Umsetzen 3), je Gruppe rot
 
-Nachgestellt am Rechner mit Kaufmodellen, Seed 7, an main 76f8242ac. Schalter: `SCHAU_709=1` (Plan), `DIAG709=1` (Teile und Blick beim
-Aufschlag, Blick neu in `treffen_709`), `SPUR709=1` (Lücke Bild für Bild).
+Jeder Treffer mit Luft oder zu tief trägt im Test eine Gruppe nach dem Zustand des Angreifers beim Aufschlag (`_ursache`,
+`GRUPPE=…` zählt nur diese). Verteilung der 754 Befunde (Messung oben):
 
-| Gruppe | Angreifer (Luft an main) | rot | Ursache | Stelle |
-|---|---|---|---|---|
-| A | Wolf, Grimmzahn (98) am Schildträger | WOLVES/FIGHTER Bild 716 wolf2 → hero: Schnauze 0,24 m vor dem Körper, 0,10 m vor dem Schild | Nur von der Seite (−60°) erreicht die Schnauze den Körper; dieser Platz fällt durch, weil der Umriss 0,07 m Luft hat und 0,13 m verlangt sind (`BISS_UMRISS` + `ABWEHR_VOR` für die Abwehrhaltung, auch beim Treffer). Gerade und bis ±40° hält der Schild die Schnauze auf (`voll` falsch); genommen wird der beste Teilplatz | `godot/kampf/figur.gd:2851`, `:2867` (Filter), `:2895` (Teilplatz) |
-| B | Spinne (Bisskette), Jungwolf (Sprung) | SPIDER/ROGUE Seed 7 Bild 2385 spider → merc 0,57 m | Der Weg „Schnauze an den Körper“ gilt nur für „Biss“; Bisskette und Sprungbiss behalten den alten Abstand aus dem Rand | `godot/kampf/figur.gd:2773` |
-| C | Held, Söldner (201) | GRAK/CLERIC Bild 1387 hero → grak: Stab 0,27 m vor dem Körper; Blick 139,9°, Ziel liegt bei 64,9° | Ist der Schlagplatz besetzt, tritt der Held um bis zu 75° um das Ziel herum (717 C), der Blick bleibt aber der alte (vorher gerechnet) | `godot/kampf/figur.gd:3771` (Blick) vor `:3777` (Versatz) |
-| D | Skelett (45), Wiedergänger (37) | SKELETONS/WIZARD Bild 842 skel2 → hero: Hand 0,97 m vor dem Körper | Ohne Waffe in `traegt()` gibt es keinen Plan; Stand nach festem Maß aus dem Modell (`hieb[0]`) | `godot/kampf/figur.gd:3282` |
-| E | Grabhund (72) | GRABHUNDE/WIZARD Bild 508 hound2 → hero 0,60 m | Am Bissplatz (Schnauze am Körper, 1,12 m) liegt der Umriss an jedem Winkel −0,18 bis −0,75 m in anderen; kein Platz gilt, Rückfall auf den alten Abstand 1,76 m. Gegen die Regel „kein Angriff ohne Reichweite: wer keinen freien Platz hat, wartet“ (Sokrates 25.11., 16:57) | `godot/kampf/figur.gd:2867`, Rückfall `:2918` ff. |
-| F | Söldner mit Schwert (schnelle Hiebe) | WOLVES/CLERIC Bild 1541 merc → wolf2: 0,11 m bei −1 Bild, 0,67 m beim Aufschlag | Plan, Platz und Blick stimmen; SS_SwordAttack3 fährt 0,4–0,6 m je Bild (30 fps), die Klinge läuft zwischen zwei Bildern am Körper vorbei, kein Bild zeigt die Berührung | `hieb_plan` `godot/kampf/figur.gd:4544` (Ziel −2 cm in nur einem Abtastpunkt) |
-| G | Goblin, Krogg, Grak mit Waffe am Schildträger | GOBLINS/FIGHTER Bild 803 gob2 → hero: Waffe 0,01 m am Schild, 0,19 m vor dem Körper | Treffer landet im Schild: der Plan stellt den Stand auch dann, wenn der Schild die Waffe aufhält (kein Platz am Schild vorbei) | `godot/kampf/figur.gd:3284`–`3289` |
-| H | zu tief (25, meist Goblin) | GRIMM/ROGUE Bild 2002 wolf1 → merc −0,22 m | nicht untersucht | offen |
-
-Gruppe A gemessen mit einer Ausgabezeile vor `figur.gd:2867` (nur am Rechner, nicht im Zweig): `709 Filter wolf2 -60°: l2 1.22/0.10 w2
-0.72/0.05 r2 0.07/0.13 h2 0.98 bild true voll true`; alle anderen Winkel `voll false` oder Luft unter null.
-
-## Stand Arena: claude/moritz-1589.2 d3c8600e9 (1589.4, nicht in main)
-
-Die Arena aus 1589.4 liegt nicht in main (71 Commits voraus, `figur.gd` 1715 Zeilen anders, `wege_15894` fehlt in main; Archiv 28.11.,
-20:54 „1589.4 erst grün nach main“). Gleich gemessen (Kaufmodelle aus derselben Ablage, 276 Kämpfe, alle gelaufen):
-Summe 1790 Treffer, 837 Luft, 27 zu tief; davon 223 Treffer aus über 1 m.
-
-Befund I (nur Arena): wer keinen freien Platz nach den Kapseln findet, wartet ohne Angriff (`figur.gd:2545` `ohne_biss`, `:3339`
-`ohne_hieb`, spielt Knurren oder Stehen), der Treffer der Regeln fällt trotzdem (`kampfort.gd:1497` `hurt`). Rot: WOLVES/CLERIC Seed 7
-Bild 472 wolf3 → hero 6,43 m, Bewegung „Knurren“. Die Ursachen C (Blick vor dem Versatz, Arena `figur.gd:3321`), D (Skelett ohne Plan,
-`:2756`) und B (`:2370`) stehen dort unverändert.
-
-| Angreifer | Treffer | Luft | zu tief | größte Lücke m | Bild |
+| Gruppe | Befunde | Angreifer | größte Lücke | Ursache | Stelle (main 6facb711a9) |
 |---|---|---|---|---|---|
-| merc | 527 | 171 | 0 | 9.59 | GRIMM/ROGUE S1 B2561 merc→grimm |
-| hero | 356 | 148 | 0 | 6.61 | SPIDER/FIGHTER S2 B1627 hero→wolf1 |
-| wolf | 238 | 113 | 7 | 6.98 | RATS/CLERIC S2 B376 wolf3→hero |
-| hound | 89 | 88 | 0 | 6.81 | GRABHUNDE/CLERIC S1 B313 hound3→merc |
-| skel | 63 | 63 | 0 | 1.10 | SKELETONS/CLERIC S2 B465 skel3→hero |
-| gob | 209 | 60 | 15 | 0.37 | GOBLINS/FIGHTER S7 B1340 gob3→hero |
-| zombie | 60 | 60 | 0 | 1.13 | WIEDERGAENGER3/CLERIC S2 B807 zombie1→hero |
-| krogg | 54 | 24 | 0 | 0.13 | KROGG/CLERIC S2 B744 krogg→merc |
-| spider | 24 | 24 | 0 | 5.53 | SPIDER/CLERIC S1 B1365 spider→merc |
-| slugb | 23 | 21 | 0 | 1.82 | SLUGS/CLERIC S2 B625 slugb→hero |
-| grimm | 24 | 14 | 0 | 8.59 | GRIMM/ROGUE S1 B2256 grimm→hero |
-| boar | 14 | 14 | 0 | 0.59 | BOARS/ROGUE S1 B1263 boar→merc |
-| slug | 30 | 14 | 0 | 0.70 | SLUGS/ROGUE S2 B1661 slug→merc |
-| centipede | 8 | 8 | 0 | 0.18 | CENTIPEDES/CLERIC S1 B341 centipede→hero |
-| grak | 26 | 5 | 2 | 0.15 | GRAK/ROGUE S7 B2231 grak→merc |
-| leech | 4 | 4 | 0 | 0.50 | LEECHES/FIGHTER S1 B286 leech→hero |
-| bat | 33 | 3 | 3 | 0.08 | FLEDERMAUS/WIZARD S1 B146 bat→hero |
-| cub | 5 | 3 | 0 | 0.52 | RUDEL/FIGHTER S7 B423 cub1→hero |
-| rat | 3 | 0 | 0 | 0.03 | RATTE/ROGUE S1 B252 rat→hero |
+| ruhe | 104 | Söldner 56, Held 17, Grabhund 21, Spinne 8, Grimmzahn 2 | 6,72 m GRABHUNDE/WIZARD S1 B275 hound3 → hero, „Stehen“ | Kein freier Platz: die Figur wartet ohne Angriff (Knurren, Stehen, Kampfhaltung), die Regeln haben den Treffer aber schon gewürfelt, er fällt trotzdem | Warten: `kampf/figur.gd:2568` (ohne_biss), `:3115` und `:3362` (ohne_hieb); Treffer fällt: `kampf/kampfort.gd:1509` (hurt, ohne Rückfrage an die Figur) |
+| platz ohne Reichweite | 299 | Söldner 64, Held 50, Fledermaus 64, Grabhund 53, Wildschwein 15, Grimmzahn 11, Spinne 10, übrige 32 | 5,08 m BATS/CLERIC S2 B314 Fledermaus → hero | Es gibt keinen Platz, an dem die Waffe den Körper erreicht und der eigene Körper frei bleibt; jeder Weg fällt auf einen Rückfallplatz zurück und greift von dort an. Fledermaus: „so weit heran, wie es frei ist“, dann Biss aus 1,95 m (Ausgabe „1589.4 Ausfall wolf3 … wolf1 ende 0.26“: der Platz am Helden ist besetzt). Grabhund: an allen 7 Winkeln braucht die Schnauze 1,16–1,26 m, der eigene Körper vor Schild und Klinge 1,26–1,91 m (`SCHAU_709`: „Stand 1.82 (Schnauze 1.17, Körper 1.82)“), genommen wird der Teilplatz, Schnauze 0,41 m davor. Held/Söldner: schnelle Schwerthiebe zwischen zwei Bildern (Ida F) und Rückfall | Fledermaus `kampf/figur.gd:3143`–`3155`; Biss-Rückfall `:2494`, `:2504`–`2508` (teil) und `:2532`ff.; Plan `hieb_plan` `:4188` |
+| ohnewaffe | 159 | Skelett 83, Wiedergänger 76 | 1,09 m WIEDERGAENGER3/CLERIC S7 B182 zombie1 → hero | Gegner auf zwei Beinen ohne Waffe in der Hand: `_hieb` plant nur mit Waffe (`traegt()`), sonst Stand nach festem Maß `hieb[0]`; die Hand bleibt 0,6–1,1 m vor dem Körper | `kampf/figur.gd:2779` (Plan nur mit Waffe), `:2773` (festes Maß) |
+| blick | 85 | Held 47, Söldner 38 | 1,49 m GOBLINS/WIZARD S1 B1735 merc → gob3 | Ist der Schlagplatz besetzt, tritt er um 25–75° um das Ziel herum, der Blick bleibt der vorher gerechnete (`DIAG709`: „Drehung −166,7°, zum Ziel −91,7°“), die Klinge schlägt 75° neben das Ziel | `kampf/figur.gd:3344` (Blick) vor `:3365`–`3373` (Versatz), benutzt `:3438` |
+| platz am Schild | 71 | Krogg 19, Säureschnecken 20, Wolf 11, Goblin 8, Fledermaus 8, übrige 5 | 0,39 m GRABHUNDE/FIGHTER S1 B772 hound1 → hero | Schild davor: der Plan findet keinen Platz am Schild vorbei und nimmt den besten Teilplatz, Waffe oder Maul enden am Schild (Wolf am Schildträger: Schnauze 0,17 m vor dem Körper, am Schild) | `kampf/figur.gd:2494`, `:2504`–`2508` (teil), `_hieb` ohne Prüfung `:2781`–`2786` |
+| zu tief | 35 | Goblin 20, Fledermaus 6, Wolf 4, Held 3, übrige 2 | −0,16 m | nicht untersucht (wie Ida H) | offen |
 
-### Tabelle Arena Art × Klasse × Angreifer
+**Rot gezeigt** (Commit 5857abb14b, Kaufmodelle, Ausgabe „TREFFEN709 … (Gruppe …)“, Exit 1 = rot):
 
-| Kampf | Klasse | Angreifer | Treffer | Luft | zu tief | größte Lücke m | Bild (Seed, Bild, Angreifer→Ziel) |
-|---|---|---|---|---|---|---|---|
-| BATS | CLERIC | hero | 1 | 1 | 0 | 1.52 | S2 B2506 hero→wolf3 |
-| BATS | CLERIC | merc | 8 | 5 | 0 | 2.30 | S7 B462 merc→wolf2 |
-| BATS | CLERIC | wolf | 24 | 14 | 2 | 5.07 | S2 B314 wolf3→hero |
-| BATS | FIGHTER | hero | 8 | 7 | 0 | 2.47 | S7 B978 hero→wolf2 |
-| BATS | FIGHTER | wolf | 28 | 18 | 3 | 2.79 | S2 B1616 wolf3→hero |
-| BATS | ROGUE | hero | 11 | 9 | 0 | 3.38 | S1 B1274 hero→wolf2 |
-| BATS | ROGUE | merc | 8 | 7 | 0 | 3.12 | S1 B1533 merc→wolf2 |
-| BATS | ROGUE | wolf | 18 | 10 | 0 | 4.96 | S2 B314 wolf3→hero |
-| BATS | WIZARD | merc | 6 | 5 | 0 | 2.30 | S7 B462 merc→wolf2 |
-| BATS | WIZARD | wolf | 26 | 17 | 2 | 5.07 | S2 B314 wolf3→hero |
-| BOARS | CLERIC | boar | 4 | 4 | 0 | 0.26 | S1 B903 boar→hero |
-| BOARS | CLERIC | merc | 6 | 1 | 0 | 0.14 | S1 B390 merc→boar |
-| BOARS | FIGHTER | boar | 4 | 4 | 0 | 0.51 | S2 B401 boar→hero |
-| BOARS | FIGHTER | hero | 4 | 2 | 0 | 0.22 | S1 B527 hero→boar |
-| BOARS | ROGUE | boar | 5 | 5 | 0 | 0.59 | S1 B1263 boar→merc |
-| BOARS | ROGUE | hero | 5 | 1 | 0 | 0.11 | S2 B658 hero→boar |
-| BOARS | ROGUE | merc | 9 | 2 | 0 | 0.15 | S1 B1062 merc→boar |
-| BOARS | WIZARD | boar | 1 | 1 | 0 | 0.22 | S1 B267 boar→hero |
-| BOARS | WIZARD | merc | 5 | 2 | 0 | 0.16 | S2 B567 merc→boar |
-| CENTIPEDES | CLERIC | centipede | 2 | 2 | 0 | 0.18 | S1 B341 centipede→hero |
-| CENTIPEDES | CLERIC | hero | 2 | 0 | 0 | -0.02 | S1 B157 hero→centipede |
-| CENTIPEDES | CLERIC | merc | 4 | 1 | 0 | 0.10 | S1 B1692 merc→centipede |
-| CENTIPEDES | FIGHTER | centipede | 1 | 1 | 0 | 0.14 | S1 B312 centipede→hero |
-| CENTIPEDES | FIGHTER | hero | 4 | 2 | 0 | 0.09 | S2 B381 hero→centipede |
-| CENTIPEDES | FIGHTER | merc | 2 | 2 | 0 | 1.22 | S2 B195 merc→centipede |
-| CENTIPEDES | ROGUE | centipede | 2 | 2 | 0 | 0.13 | S1 B308 centipede→hero |
-| CENTIPEDES | ROGUE | hero | 2 | 1 | 0 | 0.06 | S2 B284 hero→centipede |
-| CENTIPEDES | ROGUE | merc | 4 | 1 | 0 | 0.09 | S7 B651 merc→centipede |
-| CENTIPEDES | WIZARD | centipede | 3 | 3 | 0 | 0.17 | S1 B590 centipede→merc |
-| CENTIPEDES | WIZARD | merc | 4 | 1 | 0 | 0.09 | S1 B1126 merc→centipede |
-| FLEDERMAUS | CLERIC | bat | 7 | 1 | 0 | 0.07 | S1 B79 bat→hero |
-| FLEDERMAUS | CLERIC | merc | 6 | 2 | 0 | 0.10 | S7 B171 merc→bat |
-| FLEDERMAUS | FIGHTER | bat | 6 | 0 | 0 | -0.01 | S7 B77 bat→hero |
-| FLEDERMAUS | FIGHTER | hero | 5 | 2 | 0 | 0.19 | S1 B342 hero→bat |
-| FLEDERMAUS | ROGUE | bat | 13 | 0 | 2 | 0.03 | S1 B192 bat→hero |
-| FLEDERMAUS | ROGUE | hero | 9 | 5 | 0 | 0.22 | S2 B1607 hero→bat |
-| FLEDERMAUS | ROGUE | merc | 6 | 2 | 0 | 0.20 | S7 B429 merc→bat |
-| FLEDERMAUS | WIZARD | bat | 7 | 2 | 1 | 0.08 | S1 B146 bat→hero |
-| FLEDERMAUS | WIZARD | merc | 3 | 2 | 0 | 0.10 | S7 B171 merc→bat |
-| GOBLINS | CLERIC | gob | 16 | 5 | 1 | 0.24 | S2 B1240 gob2→merc |
-| GOBLINS | CLERIC | merc | 10 | 4 | 0 | 2.67 | S1 B1288 merc→gob3 |
-| GOBLINS | FIGHTER | gob | 12 | 2 | 0 | 0.37 | S7 B1340 gob3→hero |
-| GOBLINS | FIGHTER | hero | 11 | 3 | 0 | 0.47 | S7 B1593 hero→gob3 |
-| GOBLINS | ROGUE | gob | 17 | 4 | 1 | 0.17 | S1 B2455 gob2→merc |
-| GOBLINS | ROGUE | hero | 10 | 2 | 0 | 1.75 | S2 B1742 hero→gob3 |
-| GOBLINS | ROGUE | merc | 10 | 4 | 0 | 2.15 | S7 B1806 merc→gob3 |
-| GOBLINS | WIZARD | gob | 10 | 2 | 1 | 0.16 | S1 B904 gob2→merc |
-| GOBLINS | WIZARD | merc | 10 | 2 | 0 | 2.12 | S7 B1730 merc→gob3 |
-| GRABHUNDE | CLERIC | hero | 2 | 2 | 0 | 2.63 | S7 B1593 hero→hound2 |
-| GRABHUNDE | CLERIC | hound | 26 | 26 | 0 | 6.81 | S1 B313 hound3→merc |
-| GRABHUNDE | CLERIC | merc | 7 | 6 | 0 | 4.13 | S7 B502 merc→hound3 |
-| GRABHUNDE | FIGHTER | hero | 6 | 3 | 0 | 3.84 | S7 B1077 hero→hound3 |
-| GRABHUNDE | FIGHTER | hound | 20 | 20 | 0 | 6.62 | S1 B272 hound3→hero |
-| GRABHUNDE | ROGUE | hero | 5 | 3 | 0 | 3.25 | S7 B1937 hero→hound2 |
-| GRABHUNDE | ROGUE | hound | 19 | 18 | 0 | 6.60 | S2 B321 hound3→hero |
-| GRABHUNDE | ROGUE | merc | 8 | 4 | 0 | 4.13 | S7 B502 merc→hound3 |
-| GRABHUNDE | WIZARD | hero | 2 | 2 | 0 | 2.64 | S7 B1592 hero→hound2 |
-| GRABHUNDE | WIZARD | hound | 24 | 24 | 0 | 6.81 | S1 B313 hound3→merc |
-| GRABHUNDE | WIZARD | merc | 5 | 4 | 0 | 4.13 | S7 B502 merc→hound3 |
-| GRAK | CLERIC | gob | 4 | 3 | 0 | 0.16 | S1 B1562 gob1→merc |
-| GRAK | CLERIC | grak | 5 | 0 | 2 | -0.01 | S2 B1593 grak→merc |
-| GRAK | CLERIC | hero | 5 | 0 | 0 | -0.02 | S2 B2557 hero→grak |
-| GRAK | CLERIC | merc | 9 | 3 | 0 | 0.15 | S7 B2585 merc→grak |
-| GRAK | FIGHTER | gob | 3 | 1 | 0 | 0.27 | S7 B2022 gob1→hero |
-| GRAK | FIGHTER | grak | 7 | 2 | 0 | 0.13 | S1 B883 grak→hero |
-| GRAK | FIGHTER | hero | 4 | 1 | 0 | 0.11 | S7 B2271 hero→grak |
-| GRAK | ROGUE | gob | 4 | 3 | 0 | 0.28 | S7 B1395 gob1→merc |
-| GRAK | ROGUE | grak | 9 | 3 | 0 | 0.15 | S7 B2231 grak→merc |
-| GRAK | ROGUE | merc | 7 | 2 | 0 | 0.15 | S7 B2646 merc→grak |
-| GRAK | WIZARD | gob | 4 | 3 | 0 | 0.16 | S1 B1596 gob1→merc |
-| GRAK | WIZARD | grak | 5 | 0 | 0 | -0.01 | S2 B1593 grak→merc |
-| GRAK | WIZARD | hero | 5 | 0 | 0 | 0.01 | S7 B1806 hero→grak |
-| GRAK | WIZARD | merc | 9 | 2 | 0 | 0.13 | S7 B2676 merc→grak |
-| GRIMM | CLERIC | grimm | 5 | 3 | 0 | 7.50 | S7 B2284 grimm→hero |
-| GRIMM | CLERIC | hero | 6 | 6 | 0 | 6.38 | S1 B2104 hero→grimm |
-| GRIMM | CLERIC | merc | 3 | 2 | 0 | 0.40 | S1 B2376 merc→grimm |
-| GRIMM | CLERIC | wolf | 9 | 6 | 0 | 5.52 | S2 B1505 wolf1→merc |
-| GRIMM | FIGHTER | grimm | 8 | 4 | 0 | 0.56 | S2 B2412 grimm→hero |
-| GRIMM | FIGHTER | hero | 6 | 6 | 0 | 0.42 | S7 B1390 hero→grimm |
-| GRIMM | FIGHTER | wolf | 9 | 1 | 0 | 0.21 | S7 B1658 wolf2→hero |
-| GRIMM | ROGUE | grimm | 6 | 4 | 0 | 8.59 | S1 B2256 grimm→hero |
-| GRIMM | ROGUE | merc | 5 | 4 | 0 | 9.59 | S1 B2561 merc→grimm |
-| GRIMM | ROGUE | wolf | 7 | 4 | 0 | 0.44 | S7 B2693 wolf1→merc |
-| GRIMM | WIZARD | grimm | 5 | 3 | 0 | 7.51 | S7 B2283 grimm→hero |
-| GRIMM | WIZARD | hero | 6 | 6 | 0 | 6.38 | S1 B2104 hero→grimm |
-| GRIMM | WIZARD | merc | 3 | 2 | 0 | 0.40 | S1 B2376 merc→grimm |
-| GRIMM | WIZARD | wolf | 9 | 6 | 0 | 5.52 | S2 B1505 wolf1→merc |
-| KOBOLDS | CLERIC | gob | 11 | 0 | 1 | 0.05 | S7 B2156 gob1→hero |
-| KOBOLDS | CLERIC | merc | 10 | 4 | 0 | 2.49 | S1 B2058 merc→gob3 |
-| KOBOLDS | FIGHTER | gob | 13 | 0 | 0 | -0.02 | S7 B1968 gob2→hero |
-| KOBOLDS | FIGHTER | hero | 6 | 1 | 0 | 0.70 | S1 B1036 hero→gob3 |
-| KOBOLDS | ROGUE | gob | 7 | 0 | 0 | -0.01 | S7 B1670 gob3→hero |
-| KOBOLDS | ROGUE | hero | 12 | 12 | 0 | 1.91 | S7 B957 hero→gob2 |
-| KOBOLDS | ROGUE | merc | 10 | 1 | 0 | 0.22 | S7 B636 merc→gob2 |
-| KOBOLDS | WIZARD | gob | 10 | 0 | 0 | -0.02 | S2 B1888 gob3→hero |
-| KOBOLDS | WIZARD | merc | 9 | 4 | 0 | 2.49 | S1 B2058 merc→gob3 |
-| KROGG | CLERIC | hero | 3 | 1 | 0 | 0.07 | S7 B692 hero→krogg |
-| KROGG | CLERIC | krogg | 12 | 3 | 0 | 0.13 | S1 B711 krogg→merc |
-| KROGG | CLERIC | merc | 12 | 0 | 0 | 0.03 | S2 B1543 merc→krogg |
-| KROGG | FIGHTER | hero | 9 | 0 | 0 | -0.01 | S1 B746 hero→krogg |
-| KROGG | FIGHTER | krogg | 16 | 14 | 0 | 0.08 | S1 B147 krogg→hero |
-| KROGG | ROGUE | krogg | 14 | 4 | 0 | 0.12 | S1 B684 krogg→merc |
-| KROGG | ROGUE | merc | 8 | 0 | 0 | -0.00 | S1 B545 merc→krogg |
-| KROGG | WIZARD | hero | 4 | 1 | 0 | 0.06 | S7 B691 hero→krogg |
-| KROGG | WIZARD | krogg | 12 | 3 | 0 | 0.13 | S1 B711 krogg→merc |
-| KROGG | WIZARD | merc | 12 | 0 | 0 | 0.03 | S2 B1543 merc→krogg |
-| LEECHES | CLERIC | leech | 1 | 1 | 0 | 0.35 | S1 B257 leech→hero |
-| LEECHES | CLERIC | merc | 4 | 1 | 0 | 0.07 | S7 B728 merc→leech |
-| LEECHES | FIGHTER | hero | 3 | 1 | 0 | 0.11 | S1 B110 hero→leech |
-| LEECHES | FIGHTER | leech | 1 | 1 | 0 | 0.50 | S1 B286 leech→hero |
-| LEECHES | ROGUE | hero | 2 | 2 | 0 | 0.18 | S1 B142 hero→leech |
-| LEECHES | ROGUE | leech | 1 | 1 | 0 | 0.24 | S1 B329 leech→hero |
-| LEECHES | ROGUE | merc | 4 | 2 | 0 | 0.10 | S1 B520 merc→leech |
-| LEECHES | WIZARD | leech | 1 | 1 | 0 | 0.37 | S1 B290 leech→hero |
-| LEECHES | WIZARD | merc | 3 | 1 | 0 | 0.07 | S7 B728 merc→leech |
-| RATS | CLERIC | merc | 8 | 3 | 0 | 3.12 | S7 B507 merc→wolf2 |
-| RATS | CLERIC | wolf | 9 | 1 | 0 | 6.98 | S2 B376 wolf3→hero |
-| RATS | FIGHTER | hero | 8 | 1 | 0 | 0.49 | S1 B893 hero→wolf3 |
-| RATS | FIGHTER | wolf | 9 | 1 | 0 | 5.60 | S7 B1225 wolf2→hero |
-| RATS | ROGUE | hero | 8 | 4 | 0 | 0.32 | S7 B1349 hero→wolf3 |
-| RATS | ROGUE | merc | 9 | 1 | 0 | 3.12 | S7 B507 merc→wolf2 |
-| RATS | ROGUE | wolf | 5 | 2 | 0 | 0.11 | S1 B1518 wolf2→hero |
-| RATS | WIZARD | merc | 9 | 2 | 0 | 3.12 | S7 B507 merc→wolf2 |
-| RATS | WIZARD | wolf | 10 | 1 | 0 | 6.98 | S2 B376 wolf3→hero |
-| RATTE | CLERIC | merc | 4 | 0 | 0 | 0.00 | S7 B611 merc→rat |
-| RATTE | CLERIC | rat | 1 | 0 | 0 | -0.01 | S1 B183 rat→hero |
-| RATTE | FIGHTER | hero | 3 | 0 | 0 | 0.05 | S2 B156 hero→rat |
-| RATTE | FIGHTER | rat | 1 | 0 | 0 | -0.01 | S1 B288 rat→hero |
-| RATTE | ROGUE | hero | 2 | 0 | 0 | 0.02 | S1 B110 hero→rat |
-| RATTE | ROGUE | merc | 4 | 0 | 0 | 0.01 | S1 B399 merc→rat |
-| RATTE | ROGUE | rat | 1 | 0 | 0 | 0.03 | S1 B252 rat→hero |
-| RATTE | WIZARD | merc | 3 | 0 | 0 | 0.00 | S7 B611 merc→rat |
-| RUDEL | CLERIC | cub | 1 | 1 | 0 | 0.40 | S7 B933 cub1→hero |
-| RUDEL | CLERIC | merc | 4 | 2 | 0 | 0.10 | S1 B1126 merc→cub1 |
-| RUDEL | CLERIC | wolf | 2 | 0 | 0 | -0.01 | S2 B483 wolf1→hero |
-| RUDEL | FIGHTER | cub | 2 | 2 | 0 | 0.52 | S7 B423 cub1→hero |
-| RUDEL | FIGHTER | hero | 7 | 1 | 0 | 0.17 | S1 B1261 hero→wolf1 |
-| RUDEL | FIGHTER | wolf | 2 | 0 | 0 | -0.03 | S1 B333 wolf1→hero |
-| RUDEL | ROGUE | cub | 2 | 0 | 0 | -0.03 | S7 B1045 cub1→hero |
-| RUDEL | ROGUE | hero | 8 | 0 | 0 | 0.05 | S1 B1061 hero→wolf1 |
-| RUDEL | ROGUE | merc | 6 | 2 | 0 | 0.17 | S1 B1398 merc→wolf1 |
-| RUDEL | ROGUE | wolf | 3 | 1 | 0 | 0.31 | S1 B1201 wolf1→merc |
-| RUDEL | WIZARD | merc | 6 | 4 | 0 | 0.26 | S7 B747 merc→cub1 |
-| RUDEL | WIZARD | wolf | 2 | 1 | 0 | 0.37 | S1 B254 wolf1→merc |
-| SCOUT | CLERIC | merc | 5 | 0 | 0 | 0.03 | S1 B1700 merc→scout |
-| SCOUT | FIGHTER | gob | 3 | 3 | 0 | 0.16 | S1 B349 gob1→hero |
-| SCOUT | FIGHTER | hero | 6 | 0 | 0 | 0.02 | S7 B1005 hero→scout |
-| SCOUT | ROGUE | gob | 1 | 0 | 0 | -0.06 | S7 B778 gob1→merc |
-| SCOUT | ROGUE | hero | 8 | 0 | 0 | 0.01 | S1 B240 hero→gob1 |
-| SCOUT | ROGUE | merc | 6 | 1 | 0 | 0.06 | S7 B1333 merc→scout |
-| SCOUT | WIZARD | gob | 1 | 0 | 0 | -0.06 | S1 B337 gob1→merc |
-| SCOUT | WIZARD | merc | 7 | 0 | 0 | 0.03 | S2 B1896 merc→scout |
-| SCOUTS | CLERIC | merc | 9 | 1 | 0 | 0.12 | S2 B1449 merc→gob2 |
-| SCOUTS | FIGHTER | hero | 7 | 2 | 0 | 0.12 | S7 B2026 hero→gob2 |
-| SCOUTS | ROGUE | hero | 6 | 0 | 0 | -0.01 | S7 B948 hero→gob1 |
-| SCOUTS | ROGUE | merc | 9 | 2 | 0 | 0.16 | S2 B2491 merc→gob3 |
-| SCOUTS | WIZARD | merc | 8 | 0 | 0 | 0.01 | S1 B2305 merc→gob3 |
-| SHAMANS | CLERIC | gob | 29 | 14 | 4 | 0.19 | S1 B1471 gob1→merc |
-| SHAMANS | CLERIC | merc | 9 | 5 | 0 | 2.95 | S2 B1033 merc→gob1 |
-| SHAMANS | FIGHTER | gob | 16 | 1 | 1 | 0.22 | S2 B951 gob1→hero |
-| SHAMANS | FIGHTER | hero | 10 | 5 | 0 | 0.75 | S7 B934 hero→gob1 |
-| SHAMANS | ROGUE | gob | 24 | 8 | 0 | 0.22 | S1 B384 gob1→merc |
-| SHAMANS | ROGUE | hero | 10 | 7 | 0 | 3.99 | S2 B629 hero→gob1 |
-| SHAMANS | ROGUE | merc | 10 | 4 | 0 | 3.07 | S2 B1031 merc→gob1 |
-| SHAMANS | WIZARD | gob | 24 | 11 | 6 | 0.16 | S1 B415 gob1→merc |
-| SHAMANS | WIZARD | hero | 10 | 6 | 0 | 3.34 | S2 B603 hero→gob1 |
-| SHAMANS | WIZARD | merc | 10 | 5 | 0 | 2.93 | S2 B1021 merc→gob1 |
-| SKELETONS | CLERIC | hero | 10 | 3 | 0 | 1.02 | S2 B1843 hero→skel3 |
-| SKELETONS | CLERIC | merc | 11 | 0 | 0 | 0.03 | S7 B1666 merc→skel3 |
-| SKELETONS | CLERIC | skel | 12 | 12 | 0 | 1.10 | S2 B465 skel3→hero |
-| SKELETONS | FIGHTER | hero | 9 | 2 | 0 | 0.69 | S2 B647 hero→skel2 |
-| SKELETONS | FIGHTER | merc | 8 | 7 | 0 | 4.30 | S1 B718 merc→skel2 |
-| SKELETONS | FIGHTER | skel | 19 | 19 | 0 | 0.76 | S1 B1352 skel2→hero |
-| SKELETONS | ROGUE | hero | 10 | 5 | 0 | 1.91 | S1 B2403 hero→skel2 |
-| SKELETONS | ROGUE | merc | 12 | 1 | 0 | 2.42 | S2 B1010 merc→skel1 |
-| SKELETONS | ROGUE | skel | 14 | 14 | 0 | 0.89 | S2 B465 skel3→hero |
-| SKELETONS | WIZARD | merc | 12 | 1 | 0 | 2.46 | S2 B937 merc→skel1 |
-| SKELETONS | WIZARD | skel | 18 | 18 | 0 | 1.10 | S2 B465 skel3→hero |
-| SLUGS | CLERIC | merc | 8 | 0 | 0 | 0.05 | S1 B2606 merc→slugb |
-| SLUGS | CLERIC | slug | 8 | 2 | 0 | 0.37 | S2 B1548 slug→merc |
-| SLUGS | CLERIC | slugb | 8 | 7 | 0 | 1.82 | S2 B625 slugb→hero |
-| SLUGS | FIGHTER | hero | 9 | 4 | 0 | 0.41 | S2 B2209 hero→slug |
-| SLUGS | FIGHTER | merc | 1 | 1 | 0 | 0.36 | S7 B2491 merc→slug |
-| SLUGS | FIGHTER | slug | 9 | 8 | 0 | 0.23 | S2 B1137 slug→hero |
-| SLUGS | FIGHTER | slugb | 5 | 5 | 0 | 0.23 | S2 B1340 slugb→hero |
-| SLUGS | ROGUE | hero | 5 | 3 | 0 | 0.62 | S1 B1491 hero→slugb |
-| SLUGS | ROGUE | merc | 8 | 0 | 0 | 0.05 | S2 B2694 merc→slugb |
-| SLUGS | ROGUE | slug | 6 | 2 | 0 | 0.70 | S2 B1661 slug→merc |
-| SLUGS | ROGUE | slugb | 5 | 4 | 0 | 0.98 | S2 B1377 slugb→merc |
-| SLUGS | WIZARD | merc | 8 | 0 | 0 | 0.01 | S7 B1664 merc→slugb |
-| SLUGS | WIZARD | slug | 7 | 2 | 0 | 0.37 | S2 B1548 slug→merc |
-| SLUGS | WIZARD | slugb | 5 | 5 | 0 | 1.82 | S2 B625 slugb→hero |
-| SPIDER | CLERIC | hero | 3 | 3 | 0 | 5.96 | S1 B1494 hero→spider |
-| SPIDER | CLERIC | merc | 6 | 2 | 0 | 0.09 | S7 B768 merc→spider |
-| SPIDER | CLERIC | spider | 4 | 4 | 0 | 5.53 | S1 B1365 spider→merc |
-| SPIDER | CLERIC | wolf | 3 | 2 | 0 | 0.45 | S7 B1556 wolf1→merc |
-| SPIDER | FIGHTER | hero | 9 | 2 | 0 | 6.61 | S2 B1627 hero→wolf1 |
-| SPIDER | FIGHTER | spider | 5 | 5 | 0 | 4.36 | S1 B1413 spider→merc |
-| SPIDER | FIGHTER | wolf | 5 | 0 | 0 | -0.01 | S1 B1768 wolf1→hero |
-| SPIDER | ROGUE | hero | 4 | 3 | 0 | 0.27 | S7 B2006 hero→spider |
-| SPIDER | ROGUE | merc | 6 | 2 | 0 | 0.11 | S2 B864 merc→wolf1 |
-| SPIDER | ROGUE | spider | 5 | 5 | 0 | 5.08 | S2 B448 spider→hero |
-| SPIDER | ROGUE | wolf | 3 | 1 | 0 | 0.41 | S7 B2701 wolf1→merc |
-| SPIDER | WIZARD | hero | 3 | 0 | 0 | 0.02 | S1 B2162 hero→spider |
-| SPIDER | WIZARD | merc | 9 | 2 | 0 | 0.09 | S7 B768 merc→spider |
-| SPIDER | WIZARD | spider | 3 | 3 | 0 | 5.17 | S2 B517 spider→hero |
-| SPIDER | WIZARD | wolf | 3 | 1 | 0 | 0.21 | S1 B397 wolf1→merc |
-| SPINNE | CLERIC | hero | 1 | 0 | 0 | -0.05 | S1 B1452 hero→spider |
-| SPINNE | CLERIC | merc | 9 | 3 | 0 | 0.16 | S7 B2269 merc→spider |
-| SPINNE | CLERIC | spider | 2 | 2 | 0 | 0.53 | S2 B1192 spider→merc |
-| SPINNE | FIGHTER | hero | 7 | 1 | 0 | 0.07 | S1 B1964 hero→spider |
-| SPINNE | FIGHTER | spider | 2 | 2 | 0 | 0.50 | S1 B1128 spider→hero |
-| SPINNE | ROGUE | hero | 6 | 1 | 0 | 0.30 | S1 B1616 hero→spider |
-| SPINNE | ROGUE | merc | 8 | 2 | 0 | 0.07 | S1 B777 merc→spider |
-| SPINNE | ROGUE | spider | 2 | 2 | 0 | 0.53 | S2 B1279 spider→merc |
-| SPINNE | WIZARD | hero | 2 | 0 | 0 | -0.04 | S1 B1497 hero→spider |
-| SPINNE | WIZARD | merc | 8 | 3 | 0 | 0.09 | S7 B1960 merc→spider |
-| SPINNE | WIZARD | spider | 1 | 1 | 0 | 0.53 | S2 B1192 spider→merc |
-| WIEDERGAENGER3 | CLERIC | merc | 11 | 4 | 0 | 2.39 | S2 B910 merc→zombie1 |
-| WIEDERGAENGER3 | CLERIC | zombie | 12 | 12 | 0 | 1.13 | S2 B807 zombie1→hero |
-| WIEDERGAENGER3 | FIGHTER | hero | 8 | 0 | 0 | 0.03 | S2 B2264 hero→zombie3 |
-| WIEDERGAENGER3 | FIGHTER | zombie | 21 | 21 | 0 | 0.80 | S7 B1651 zombie2→hero |
-| WIEDERGAENGER3 | ROGUE | hero | 5 | 2 | 0 | 0.61 | S7 B2330 hero→zombie3 |
-| WIEDERGAENGER3 | ROGUE | merc | 10 | 7 | 0 | 2.40 | S2 B965 merc→zombie1 |
-| WIEDERGAENGER3 | ROGUE | zombie | 12 | 12 | 0 | 0.87 | S2 B387 zombie3→hero |
-| WIEDERGAENGER3 | WIZARD | merc | 11 | 2 | 0 | 2.39 | S2 B944 merc→zombie1 |
-| WIEDERGAENGER3 | WIZARD | zombie | 15 | 15 | 0 | 1.08 | S2 B387 zombie3→hero |
-| WOLVES | CLERIC | merc | 9 | 6 | 0 | 3.18 | S7 B1486 merc→wolf2 |
-| WOLVES | CLERIC | wolf | 14 | 8 | 0 | 6.43 | S2 B418 wolf3→hero |
-| WOLVES | FIGHTER | hero | 7 | 7 | 0 | 1.31 | S2 B1587 hero→wolf3 |
-| WOLVES | FIGHTER | wolf | 11 | 1 | 0 | 0.31 | S1 B689 wolf3→hero |
-| WOLVES | ROGUE | hero | 7 | 4 | 0 | 1.53 | S1 B1160 hero→wolf2 |
-| WOLVES | ROGUE | merc | 8 | 4 | 0 | 0.61 | S7 B1480 merc→wolf2 |
-| WOLVES | ROGUE | wolf | 13 | 11 | 0 | 6.30 | S7 B472 wolf3→hero |
-| WOLVES | WIZARD | merc | 9 | 7 | 0 | 3.18 | S7 B1486 merc→wolf2 |
-| WOLVES | WIZARD | wolf | 14 | 6 | 0 | 6.43 | S2 B418 wolf3→hero |
+- `GRUPPE=ruhe GEGNER=GRABHUNDE KLASSEN=FIGHTER SEED=2`: exit 1, 1 Befund (B1129 hound1 → hero 3,39 m, „Stehen“, Abstand 4,79 m).
+- `GRUPPE=platz GEGNER=GRABHUNDE KLASSEN=FIGHTER SEED=2`: exit 1, 5 Befunde (B1028 hound2 → hero 0,41 m, Schild 0,09 m).
+- `GRUPPE=ohnewaffe GEGNER=SKELETONS KLASSEN=CLERIC SEED=1`: exit 1, 9 Befunde (B1185 skel3 → hero 1,05 m).
+- `GRUPPE=blick GEGNER=GOBLINS KLASSEN=WIZARD SEED=1`: exit 1, 1 Befund (B1735 merc → gob3 1,49 m).
+- Gegenprobe (Ursache fehlt, derselbe Test grün): `GRUPPE=ruhe|blick|platz GEGNER=RATTE KLASSEN=ROGUE SEED=1` exit 0 (0/1/2 Treffer
+  der Gruppe, 0 Befunde); `GRUPPE=ohnewaffe GEGNER=GOBLINS KLASSEN=WIZARD SEED=1` exit 0 (Goblins tragen Waffen, 0 Treffer der Gruppe).
+- Nicht in `tools/t logik`: ohne Kaufmodelle misst `treffen_709` nichts Gültiges (Auftrag 4).
 
+## Tafel (Umsetzen 4)
+
+`docs/entwurf/bilder/709b-ruhe.webp`: Gruppe ruhe, GOBLINS/WIZARD Seed 1 Bild 1339, Söldner Brakka → Goblin 3, Klinge 2,51 m vor dem
+Körper, er steht still, der Kampftext meldet „Brakka landet einen Treffer bei Goblin 3: 14 Schaden“; Spielkamera 1080 × 2340, gelb
+Klinge, rot Körper. Die Lücke liegt in die Tiefe des Bildes und ist aus dieser Kamera kaum zu sehen (Kamera 1402).
+Die übrigen Bilder (ohnewaffe, blick, platz, Schild) fehlen: `tools/probelauf.py` (1702) hält jeden Bildlauf an, weil
+`godot/project.godot` nicht committet ist; die Datei ändert der Bau der Kaufmodelle selbst (Gras-Kit, wie `godot.yml:148`–`151`),
+committen darf ich sie nicht. Fund außerhalb des Auftrags, nicht behoben.
+
+## Weg mit Kosten (Umsetzen 5)
+
+**Gemeinsame Stelle: teils.** Gemeinsam sind schon Aufschlagszeit (jeder Weg gibt Zeit bis zum Aufschlag / 0,42 zurück,
+`kampf/kampfort.gd:1452`; kein Befund) und der Plan der Waffe gegen den Körper (`hieb_plan` `kampf/figur.gd:4188` mit `_hieb_bahn`
+`:3944`, benutzt von Biss `:2418`, Gegnerhieb `:2781`, Heldenhieb `:4179`). Nicht gemeinsam: die Suche des Platzes um das Ziel steht
+fünfmal einzeln (Biss `:2532`ff., Gegnerhieb `:2790`, Tierausfall `:3132`, Held ohne Kaufmodell `:3115`, Held `:3362`), jede schiebt
+den Stand nach dem Plan ohne neuen Plan und ohne neuen Blick; und die Regeln würfeln den Treffer, bevor die Arena weiß, ob es einen
+Treffpunkt gibt (`kampfort.gd:1509`).
+
+**Vorschlag (neues System an mehreren Orten = 1236, nur vorgeschlagen):**
+1. Ein Treffpunkt je Angriff in `figur.gd`: für jeden freien Platz um das Ziel (Arena-Kapseln) `hieb_plan` an diesem Platz, Blick
+   aus diesem Platz, Aufschlag aus der Bahn; Ergebnis Platz + Blick + Zeit oder „keiner“. Biss, Gegnerhieb, Tierausfall und Held rufen
+   nur ihn; die fünf Platzschleifen fallen weg. Deckt blick, platz, am Schild; für ohnewaffe die Hand als Waffe (`_hieb_bahn` über
+   die Hand wie beim Tier den Kopf).
+2. Kein Treffer ohne Treffpunkt: findet die Figur keinen, wartet sie und die Regeln würfeln diesen Angriff nicht (Sokrates 25.11.,
+   16:57 „wer keinen freien Platz hat, wartet ohne Angriff“); dazu fragt die Kampfsteuerung vor dem Würfeln die Figur. Würfel,
+   Trefferquote und Schaden bleiben. Berührt die Regeln (mars.gd, Zugwahl): Entscheid Sokrates/Chef vor dem Bau.
+3. Schnelle Hiebe: Treffpunkt prüft die Bahn zwischen zwei Bildern, nicht nur die Bildpunkte.
+4. Danach dieselbe Tabelle (Ziel 0 Luft, 0 zu tief), `wege_15894`, `dreh_1072`, `wolf_mess_438` gleich oder besser, Tafel, Film.
+
+**Aufwand:** 2–3 Sitzungen, 45–70 $ (Schritt 1: 20–30 $, Schritt 2: 10–15 $, Schritte 3–4 mit Beleglauf und Film: 15–25 $).
+**Halt-Punkt:** nach Schritt 1 an Biss und Heldenhieb dieselbe Tabelle; sinken blick, platz und am Schild nicht um mindestens die
+Hälfte (heute 455 Befunde), anhalten und Frage. zu tief (35) bleibt offen bis dahin.
+
+**Kosten dieses Messteils:** siehe Rückmeldung.
