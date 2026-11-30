@@ -12,11 +12,11 @@ def soll(name, ok, zeige=""):
 leer = tempfile.mkdtemp()  # Docs ohne Figuren: nur alte Rollen gesperrt
 J = datetime.datetime(2026, 11, 21, 21, 30, tzinfo=rn.BERLIN)
 
-soll("erster des Tages: A", rn.naechster([], leer) == "Anna", rn.naechster([], leer))
-soll("zweiter: B", rn.naechster(["Anna"], leer) == "Britta")
-soll("dritter: C", rn.naechster(["Anna", "Britta"], leer) == "Carla")
-soll("nach Z wieder A, zweiter Name", rn.naechster(["Anna", "Britta"] + ["X%d" % i for i in range(21)], leer) == "Arne",
-     rn.naechster(["Anna", "Britta"] + ["X%d" % i for i in range(21)], leer))
+soll("erster des Tages: A", rn.naechster([], leer, weiblich=True) == "Anna", rn.naechster([], leer, weiblich=True))
+soll("zweiter: B", rn.naechster(["Anna"], leer, weiblich=True) == "Britta")
+soll("dritter: C", rn.naechster(["Anna", "Britta"], leer, weiblich=True) == "Carla")
+soll("nach Z wieder A, zweiter Name", rn.naechster(["Anna", "Britta"] + ["X%d" % i for i in range(21)], leer, weiblich=True) == "Alma",
+     rn.naechster(["Anna", "Britta"] + ["X%d" % i for i in range(21)], leer, weiblich=True))
 alle = [n for ns in rn.NAMEN.values() for n in ns]
 soll("Liste voll: None", rn.naechster(alle, leer) is None)
 soll("keine alte Rolle in der Liste", not (rn.ALLE & rn.ALTE_ROLLEN))
@@ -25,7 +25,7 @@ fig = tempfile.mkdtemp()
 open(os.path.join(fig, "LISTE-FIGUREN.md"), "w").write("| Anna die Müllerin | … |\n")
 open(os.path.join(fig, "STORY-K9.md"), "w").write("„Arne kommt nicht.“ Annabell bleibt.\n")
 soll("Spielfigur gesperrt (LISTE-FIGUREN, STORY-*)", rn.sperrliste(fig) == {"Anna", "Arne"}, rn.sperrliste(fig))
-soll("gesperrter Name übersprungen", rn.naechster([], fig) == "Alma")
+soll("gesperrter Name übersprungen", rn.naechster([], fig, weiblich=True) == "Alma")
 soll("Teilwort sperrt nicht (Annabell)", "Alma" not in rn.sperrliste(fig))
 
 soll("aus_titel Rufname", rn.aus_titel("Anna – 1739: Werkzeuge (21.11., 21:30)") == "Anna")
@@ -39,7 +39,7 @@ S = [("Anna – 1: a", "2026-11-21T06:00:00Z"), ("Spike – 2: b", "2026-11-21T0
      ("Carla – 4: d", "2026-11-21T23:01:00Z"),    # 00:01 Berlin am 22.11.
      ("Dana – 5: e", "2026-11-20T22:30:00Z")]     # 23:30 Berlin am 20.11.
 soll("heute nach Berliner Tag, Startfolge", rn.heute_vergeben(S, J) == ["Anna", "Britta"], rn.heute_vergeben(S, J))
-soll("nächster nach Anna, Britta: C", rn.naechster(rn.heute_vergeben(S, J), leer) == "Carla")
+soll("nächster nach Anna, Britta: C", rn.naechster(rn.heute_vergeben(S, J), leer, weiblich=True) == "Carla")
 
 Z = [{"nr": "1739", "besitzer": "Spike"}, {"nr": "1694", "besitzer": "Tom"}]
 soll("Bereich = Besitzer des Vorgangs", rn.bereich("Anna – 1739: Werkzeuge (21.11., 21:30)", Z) == "Spike")
@@ -59,12 +59,12 @@ aus = lauf.mit_rufnamen([
     "WEITER session_X | Tom | 1694 | y",
     "START Tom | opus | env | repo | main | Tom – 1694: Griff (21.11., 21:30) | Tom"],
     [{"title": "Anna – 1: a", "created_at": "2026-11-21T06:00:00Z"}], J)
-soll("lauf: erster START bekommt B", aus[0].split(" | ")[5] == "Britta – 1739: Werkzeuge (21.11., 21:30)", aus[0])
+soll("lauf: erster START bekommt B (alte Rolle: männlich, 2036)", aus[0].split(" | ")[5] == "Benno – 1739: Werkzeuge (21.11., 21:30)", aus[0])
 soll("lauf: Rolle bleibt im ersten Feld", aus[0].startswith("START Spike | "))
-soll("lauf: Nachricht nennt Rufnamen", aus[0].split(" | ")[6].startswith("Dein Rufname: Britta"))
+soll("lauf: Nachricht nennt Rufnamen", aus[0].split(" | ")[6].startswith("Dein Rufname: Benno"))
 soll("lauf: Sokrates unverändert", "Sokrates – 1763 C" in aus[1] and "Rufname" not in aus[1])
 soll("lauf: WEITER unverändert", aus[2] == "WEITER session_X | Tom | 1694 | y")
-soll("lauf: zweiter START bekommt C", aus[3].split(" | ")[5].startswith("Carla – 1694"), aus[3])
+soll("lauf: zweiter START bekommt C", aus[3].split(" | ")[5].startswith("Conrad – 1694"), aus[3])
 
 # kosten.rolle: alter Titel wie bisher, Rufname über den Vorgang
 import kosten
@@ -125,7 +125,7 @@ def vergabe(rollen, sitz=()):
     aus = lauf.mit_rufnamen([start(r) for r in rollen], list(sitz), J)
     return [rn.aus_titel(z.split(" | ")[5]) for z in aus if z.startswith("START ")]
 import uebergabe as _ue
-soll("2036 rot: START Prüfer bekommt heute einen Männernamen", vergabe(["Prüfer"])[0] in M, vergabe(["Prüfer"]))
+soll("2036: START Prüfer bekommt heute einen Männernamen", vergabe(["Prüfer"])[0] in M, vergabe(["Prüfer"]))
 for r in _ue.FACHPROFILE:
     n = vergabe([r])[0]; soll("2036 Fachkraft %s weiblich" % r, n in W, n)
 for r in ["Arbeitsplaner", "Prüfer", "Tester", "Gärtner"]:
