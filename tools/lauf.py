@@ -977,6 +977,22 @@ def thema(t):
         if _worte(mit) >= THEMA_WORTE and _worte(mit) > _worte(_kuerze(kopf)) or _worte(_kuerze(stueck)) < THEMA_WORTE: return mit
     return _kuerze(stueck)
 
+def thema_fehler(t):
+    """1960/2134: Grund, warum ein Thema (lauf.thema) nicht in einen START-Titel taugt, sonst None. Eine Regel für Test
+    (titel_thema_test, titel_2134_test) und Schreibweg (vorgang.py neu, setze titel=, pruefen)."""
+    if not t: return "Thema leer (führende Zahl, nur Vorspann oder nur Anführung?)"
+    if len(t) > 50: return "Thema über 50 Zeichen"
+    if re.search(r"[|\n]| – |\bAuftrag \d", t): return "Thema mit „|“, Zeilenumbruch, „ – “ oder „Auftrag <Zahl>“"
+    if t.count("„") != t.count("“"): return "Thema mit offener Anführung"
+    if t[-1] in ",;:(–-": return "Thema endet auf „%s“" % t[-1]
+    if nummern_aus_titel("X – 1: %s (22.11., 16:56)" % t) != "1": return "Thema trägt eine Vorgangsnummer"
+    return None
+
+def titel_fehler(titel):
+    """2134: Grund, warum ein Vorgangstitel abgewiesen wird („Titel: …, Thema „…“), sonst None; Thema aus lauf.thema."""
+    th = thema(titel); f = thema_fehler(th)
+    return "Titel taugt nicht für den Sitzungstitel: %s (Thema „%s“, 1960/2134)" % (f, th) if f else None
+
 def start_titel(kopf, nr):
     """1960: START-Titel „<Kopf>: <Thema> (TT.MM., HH:MM)“ (Fachkraft, Planer, zweiter Planer), Thema aus dem Vorgangstitel von nr;
     ohne tools/1727-SCHARF oder ohne Zeile wie bisher „<Kopf> (…)“. mit_rufnamen setzt danach den Rufnamen statt der Rolle."""
