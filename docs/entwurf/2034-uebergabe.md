@@ -45,3 +45,8 @@ Weiter: Pakete neu laden und `abzug_mh.py` wie Nachtrag 20:42 (Skript `lade.sh`-
 
 Lauf `PROBE=2034 SIGNATUR=1 NUR=M36-05,M57-09,M29-04` 22:06–22:07 (Freigabe Archiv „2034, Lauf frei“ 22:05), OpenGL 3 nach Vulkan-Fehlschlag, Tonemap 2 (Filmic) aus `Sig.einrichten`. Bilder `probe/<Nr>.webp`, `<Nr>_abzug.webp`, `<Nr>_licht_schatten.webp`, alt (Probe 3) gegen neu `<Nr>_alt_neu4.webp`, Messung `probe/messung-1806d5665.json`, Lauf `probe/marke-1806d5665.txt`.
 Befund: Tusche gelingt (Linie Schattenseite 1,69 / 1,82 / 1,80 px gegen Lichtseite 1,00 / 1,11 / 1,00 px bei Robe, Stiefel, Helm). Toon-Stufen nicht behoben: weißes Prüfstück jetzt überall 1,00 (vorher 0,98), Stufenmessung leer (NaN); Helm im Bild heller und flacher als in Probe 3; an Stiefel und Robe Licht-Schatten-Grenze sichtbar. Ursache offen (Filmic/Kontrast aus `Sig.einrichten` übersteuert Weiß, Belichtung der Bühne fehlt?). Kein weiterer Lauf ohne Freigabe.
+
+## Nachtrag 30.11., 09:16 (Bettina): Ursache belegt, Behebung 87d2294eff
+
+Messlauf (godot/tests/mess_2034.gd, Ausgabe docs/entwurf/2034-mess.txt): Probe 3/4 zeichneten in Compatibility (Vulkan-Fehlschlag), Umgebung hebt den Schatten; in Mobile/Vulkan 3 Stufen. Bühne zeichnet jetzt nur Mobile/Vulkan. Laufbremse 2034: 1 von 1 (Messlauf als PROBE). Offen: Lauf 5 nach Prüfer-Ja (Vorgang ruht, Obergrenze B, 2034-Ü26 an Sokrates).
+Nachfolger: Figur – 2034 Lauf 5
