@@ -27,7 +27,7 @@
 ## Offene Fäden
 
 - delete_/create_trigger gesperrt; Uhren: AE.
-- Wache …797dRZ, AE …77ESsr, Disp. …Q2Yf1x (09:24);
+- Wache …797dRZ, AE …79itDF, Disp. …Q2Yf1x (09:24);
 - Beim Chef: Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09). 2029 nach Prüfer: Bild+Lizenz.
 - Warten auf 2071: 709, 2046, 1589.6/.5; 1708 auf 760; 2096 auf 1589.6; 2084, 1189 auf main (AE 49d6677b7); 2045 Prüfer Viola.
 
