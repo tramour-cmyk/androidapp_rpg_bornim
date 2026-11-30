@@ -1,0 +1,110 @@
+DURCH1631 WACHE_M Stehen: durch 41 (Grenze 106), Zug 140 (Grenze 101)  Leib_HAND#1>Kleid_CHEST#1 1.0 m: 52, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1 0.4 m: 42, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0 0.4 m: 36, Leib_HAND#0>Kleid_CHEST#1 0.9 m: 25
+FEHLER WACHE_M Stehen: 140 Dreiecke gezogen (Grenze 101 + 3)
+DURCH1631 WACHE_M Stehen_2: durch 47 (Grenze 130), Zug 132 (Grenze 120)  Kleid_LEGS#0>Male_Ranger_Feet_Boots#1 0.4 m: 42, Leib_HAND#0>Kleid_CHEST#1 0.9 m: 37, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0 0.4 m: 36, Leib_HAND#1>Kleid_CHEST#1 1.0 m: 19
+FEHLER WACHE_M Stehen_2: 132 Dreiecke gezogen (Grenze 120 + 3)
+DURCH1631 WACHE_W Stehen: durch 28 (Grenze 76), Zug 157 (Grenze 128)  Kleid_LEGS#0>Female_Ranger_Feet#40 0.4 m: 24, Kleid_LEGS#1>Female_Ranger_Feet#17 0.4 m: 18, Female_Ranger_Feet#21>Kleid_LEGS#1 0.2 m: 12, Female_Ranger_Feet#44>Kleid_LEGS#0 0.2 m: 12
+FEHLER WACHE_W Stehen: 157 Dreiecke gezogen (Grenze 128 + 3)
+DURCH1631 WACHE_W Stehen_2: durch 31 (Grenze 97), Zug 145 (Grenze 132)  Kleid_LEGS#0>Female_Ranger_Feet#40 0.4 m: 24, Kleid_LEGS#1>Female_Ranger_Feet#17 0.4 m: 18, Leib_HAND#0>Kleid_CHEST#1 0.9 m: 12, Female_Ranger_Feet#21>Kleid_LEGS#1 0.2 m: 12
+FEHLER WACHE_W Stehen_2: 145 Dreiecke gezogen (Grenze 132 + 3)
+DURCH1631 ROBE_M Stehen: durch 1 (Grenze 1), Zug 285 (Grenze 285)  Kleid_CHEST#1>Kleid_CHEST#8 0.9 m: 6
+DURCH1631 ROBE_M Stehen_2: durch 2 (Grenze 2), Zug 274 (Grenze 274)  Kleid_CHEST#1>Kleid_CHEST#8 0.9 m: 7
+DURCH1631 ROBE_M+Umhang Stehen: durch 20 (Grenze 25), Zug 370 (Grenze 330)  Teil_UMHANG#0>Kleid_CHEST#1 0.4 m: 54, Teil_UMHANG#2>Kleid_CHEST#1 1.5 m: 32, Kleid_CHEST#1>Teil_UMHANG#0 1.4 m: 12, Kleid_CHEST#2>Kleid_CHEST#1 1.3 m: 6
+FEHLER ROBE_M+Umhang Stehen: 370 Dreiecke gezogen (Grenze 330 + 7)
+DURCH1631 ROBE_M+Umhang Stehen_2: durch 19 (Grenze 31), Zug 349 (Grenze 322)  Teil_UMHANG#0>Kleid_CHEST#1 0.4 m: 45, Teil_UMHANG#2>Kleid_CHEST#1 1.5 m: 31, Teil_UMHANG#1>Kleid_CHEST#1 1.5 m: 6, Kleid_CHEST#1>Teil_UMHANG#0 1.4 m: 5
+FEHLER ROBE_M+Umhang Stehen_2: 349 Dreiecke gezogen (Grenze 322 + 7)
+DURCH1631 ROBE_W Stehen: durch 2 (Grenze 2), Zug 261 (Grenze 261)  Kleid_CHEST#1>Kleid_CHEST#8 0.9 m: 12
+DURCH1631 ROBE_W Stehen_2: durch 2 (Grenze 2), Zug 232 (Grenze 232)  Kleid_CHEST#1>Kleid_CHEST#8 0.9 m: 9
+DURCH1631 ROBE_W+Umhang Stehen: durch 24 (Grenze 50), Zug 376 (Grenze 345)  Teil_UMHANG#0>Kleid_CHEST#7 0.4 m: 70, Kleid_CHEST#1>Teil_UMHANG#0 1.4 m: 18, Kleid_CHEST#7>Teil_UMHANG#0 0.6 m: 12, Kleid_CHEST#1>Kleid_CHEST#7 0.9 m: 6
+FEHLER ROBE_W+Umhang Stehen: 376 Dreiecke gezogen (Grenze 345 + 7)
+DURCH1631 ROBE_W+Umhang Stehen_2: durch 23 (Grenze 62), Zug 334 (Grenze 310)  Teil_UMHANG#0>Kleid_CHEST#7 0.4 m: 68, Kleid_CHEST#1>Teil_UMHANG#0 1.4 m: 13, Kleid_CHEST#7>Teil_UMHANG#0 0.6 m: 12, Kleid_CHEST#1>Kleid_CHEST#7 0.9 m: 6
+FEHLER ROBE_W+Umhang Stehen_2: 334 Dreiecke gezogen (Grenze 310 + 7)
+DURCH1631 WALD_M Stehen: durch 45 (Grenze 45), Zug 10 (Grenze 10)  Male_Ranger_Body#0>Male_Ranger_Head_Hood 1.5 m: 147, Male_Ranger_Body#2>Male_Ranger_Body#0 1.3 m: 18, Male_Ranger_Body#5>Male_Ranger_Body#0 1.3 m: 18, Male_Ranger_Arms.0#1>Male_Ranger_Body#0 1.4 m: 12
+DURCH1631 WALD_M Stehen_2: durch 46 (Grenze 46), Zug 62 (Grenze 62)  Male_Ranger_Body#0>Male_Ranger_Head_Hood 1.5 m: 137, Male_Ranger_Body#5>Male_Ranger_Body#0 1.3 m: 18, Male_Ranger_Body#2>Male_Ranger_Body#0 1.3 m: 12, RegularMale_001>Male_Ranger_Head_Hood 1.5 m: 11
+DURCH1631 WALD_M+Umhang Stehen: durch 66 (Grenze 98), Zug 122 (Grenze 81)  Male_Ranger_Acc_Pauldron#0>Teil_UMHANG#0 1.4 m: 168, Male_Ranger_Body#0>Teil_UMHANG#0 1.4 m: 38, Male_Ranger_Body#0>Male_Ranger_Head_Hood 1.5 m: 22, Male_Ranger_Body#5>Male_Ranger_Body#0 1.3 m: 18
+FEHLER WALD_M+Umhang Stehen: 122 Dreiecke gezogen (Grenze 81 + 2)
+DURCH1631 WALD_M+Umhang Stehen_2: durch 75 (Grenze 111), Zug 146 (Grenze 116)  Male_Ranger_Acc_Pauldron#0>Teil_UMHANG#0 1.4 m: 124, Male_Ranger_Body#0>Male_Ranger_Head_Hood 1.5 m: 54, Male_Ranger_Acc_Pauldron#0>Teil_UMHANG#0 1.3 m: 41, Male_Ranger_Body#0>Teil_UMHANG#0 1.4 m: 30
+FEHLER WALD_M+Umhang Stehen_2: 146 Dreiecke gezogen (Grenze 116 + 3)
+DURCH1631 WALD_W Stehen: durch 13 (Grenze 13), Zug 0 (Grenze 0)  Female_Ranger_Feet#45>Female_Ranger_Feet#44 0.4 m: 10, Female_Ranger_Body#0>Female_Ranger_Head_Hood 1.5 m: 8, Female_Ranger_Body_Belt_1#4>Female_Ranger_Body_Belt_1#0 1.1 m: 6, Female_Ranger_Body_Belt_2#4>Female_Ranger_Body_Belt_2#0 1.1 m: 6
+DURCH1631 WALD_W Stehen_2: durch 13 (Grenze 13), Zug 2 (Grenze 2)  Female_Ranger_Feet#45>Female_Ranger_Feet#44 0.4 m: 12, Female_Ranger_Body_Belt_1#4>Female_Ranger_Body_Belt_1#0 1.1 m: 6, Female_Ranger_Body_Belt_2#4>Female_Ranger_Body_Belt_2#0 1.1 m: 6, Female_Ranger_Feet#30>Female_Ranger_Feet#34 0.3 m: 6
+DURCH1631 WALD_W+Umhang Stehen: durch 60 (Grenze 99), Zug 118 (Grenze 89)  Teil_UMHANG#0>Female_Ranger_Head_Hood 1.5 m: 114, Female_Ranger_Body#0>Female_Ranger_Head_Hood 1.5 m: 52, Female_Ranger_Body#0>Teil_UMHANG#0 1.4 m: 30, Female_Ranger_Acc_Pauldrons#0>Teil_UMHANG#0 1.4 m: 23
+FEHLER WALD_W+Umhang Stehen: 118 Dreiecke gezogen (Grenze 89 + 2)
+DURCH1631 WALD_W+Umhang Stehen_2: durch 62 (Grenze 111), Zug 110 (Grenze 87)  Teil_UMHANG#0>Female_Ranger_Head_Hood 1.5 m: 100, Female_Ranger_Body#0>Female_Ranger_Head_Hood 1.5 m: 57, Female_Ranger_Body#0>Teil_UMHANG#0 1.4 m: 33, Female_Ranger_Acc_Pauldrons#0>Teil_UMHANG#0 1.4 m: 21
+FEHLER WALD_W+Umhang Stehen_2: 110 Dreiecke gezogen (Grenze 87 + 2)
+DURCH1631 KLOSTER_M Stehen: durch 8 (Grenze 8), Zug 11 (Grenze 11)  Male_Knight_Arms#4>Male_Knight_Arms#3 1.0 m: 22, Male_Knight_Legs_Armor#0>Male_Knight_Legs_Armor#3 0.5 m: 12, Male_Knight_Arms#0>Male_Knight_Body_Cloth#0 1.4 m: 6, Male_Knight_Legs_Armor#3>Male_Knight_Legs_Armor#0 0.6 m: 1
+DURCH1631 KLOSTER_M Stehen_2: durch 8 (Grenze 8), Zug 23 (Grenze 23)  Male_Knight_Arms#4>Male_Knight_Arms#3 1.0 m: 10, Male_Knight_Legs_Armor#0>Male_Knight_Legs_Armor#3 0.5 m: 7, Male_Knight_Legs_Armor#3>Male_Knight_Legs_Armor#0 0.6 m: 6, Male_Knight_Arms#0>Male_Knight_Body_Cloth#0 1.4 m: 2
+DURCH1631 KLOSTER_M+Umhang Stehen: durch 20 (Grenze 22), Zug 119 (Grenze 79)  Male_Knight_Legs_Armor#0>Male_Knight_Legs_Armor#2 0.6 m: 24, Male_Knight_Legs_Armor#0>Male_Knight_Legs_Armor#3 0.5 m: 24, Male_Knight_Arms#4>Male_Knight_Arms#3 1.0 m: 22, Male_Knight_Arms#5>Teil_UMHANG#0 1.4 m: 12
+FEHLER KLOSTER_M+Umhang Stehen: 119 Dreiecke gezogen (Grenze 79 + 2)
+DURCH1631 KLOSTER_M+Umhang Stehen_2: durch 21 (Grenze 19), Zug 109 (Grenze 103)  Male_Knight_Legs_Armor#0>Male_Knight_Legs_Armor#3 0.5 m: 19, Male_Knight_Acc_Pauldron_Spike#2>Teil_UMHANG#0 1.4 m: 17, Male_Knight_Legs_Armor#0>Male_Knight_Legs_Armor#2 0.6 m: 16, Male_Knight_Arms#4>Male_Knight_Arms#3 1.0 m: 10
+FEHLER KLOSTER_M+Umhang Stehen_2: 109 Dreiecke gezogen (Grenze 103 + 3)
+DURCH1631 KLOSTER_W Stehen: durch 3 (Grenze 3), Zug 0 (Grenze 0)  Female_Knight_Body_Cloth#0>Female_Knight_Arms#0 1.3 m: 12, Female_Knight_Legs_Armor#3>Female_Knight_Legs_Armor#0 0.6 m: 4
+DURCH1631 KLOSTER_W Stehen_2: durch 2 (Grenze 2), Zug 0 (Grenze 0)  Female_Knight_Legs_Armor#3>Female_Knight_Legs_Armor#0 0.6 m: 4, Female_Knight_Body_Cloth#0>Female_Knight_Arms#0 1.3 m: 2, Female_Knight_Legs_Armor#4>Female_Knight_Legs_Armor#2 0.6 m: 1
+DURCH1631 KLOSTER_W+Umhang Stehen: durch 23 (Grenze 19), Zug 118 (Grenze 87)  Female_Knight_Body_Cloth#2>Teil_UMHANG#0 1.4 m: 30, Teil_UMHANG#0>Female_Knight_Feet_Armor#0 0.4 m: 15, Female_Knight_Acc_Pauldrons_Spike#1>Teil_UMHANG#0 1.4 m: 14, Female_Knight_Arms#1>Teil_UMHANG#0 1.4 m: 10
+FEHLER KLOSTER_W+Umhang Stehen: 23 Ecken stechen durch die Lage darüber (Grenze 19 + 2)
+FEHLER KLOSTER_W+Umhang Stehen: 118 Dreiecke gezogen (Grenze 87 + 2)
+DURCH1631 KLOSTER_W+Umhang Stehen_2: durch 29 (Grenze 35), Zug 108 (Grenze 87)  Teil_UMHANG#0>Female_Knight_Feet_Armor#0 0.4 m: 40, Female_Knight_Body_Cloth#2>Teil_UMHANG#0 1.4 m: 31, Female_Knight_Acc_Pauldrons_Spike#1>Teil_UMHANG#0 1.4 m: 13, Female_Knight_Arms#1>Teil_UMHANG#0 1.4 m: 9
+FEHLER KLOSTER_W+Umhang Stehen_2: 108 Dreiecke gezogen (Grenze 87 + 2)
+DURCH1631 BAUER_M Stehen: durch 0 (Grenze 0), Zug 28 (Grenze 28)  
+DURCH1631 BAUER_M Stehen_2: durch 0 (Grenze 0), Zug 28 (Grenze 28)  
+DURCH1631 BAUER_M+Umhang Stehen: durch 6 (Grenze 29), Zug 132 (Grenze 93)  Male_Peasant_Body#2>Male_Peasant_Body#0 1.4 m: 12, Male_Peasant_Arms.0#1>Teil_UMHANG#0 1.4 m: 10, Male_Peasant_Body#1>Male_Peasant_Body#0 1.4 m: 6, Male_Peasant_Body#0>Teil_UMHANG#0 1.4 m: 4
+FEHLER BAUER_M+Umhang Stehen: 132 Dreiecke gezogen (Grenze 93 + 2)
+DURCH1631 BAUER_M+Umhang Stehen_2: durch 8 (Grenze 38), Zug 119 (Grenze 109)  Male_Peasant_Body#2>Male_Peasant_Body#0 1.4 m: 8, Male_Peasant_Arms.0#1>Teil_UMHANG#0 1.4 m: 7, Male_Peasant_Body#0>Teil_UMHANG#0 1.4 m: 4, Male_Peasant_Body#1>Male_Peasant_Body#0 1.4 m: 4
+FEHLER BAUER_M+Umhang Stehen_2: 119 Dreiecke gezogen (Grenze 109 + 3)
+DURCH1631 BAUER_W Stehen: durch 0 (Grenze 0), Zug 0 (Grenze 0)  
+DURCH1631 BAUER_W Stehen_2: durch 0 (Grenze 0), Zug 0 (Grenze 0)  
+DURCH1631 BAUER_W+Umhang Stehen: durch 13 (Grenze 15), Zug 118 (Grenze 89)  Teil_UMHANG#0>Female_Peasant_Feet#1 0.4 m: 30, Female_Peasant_Body>Teil_UMHANG#0 1.4 m: 24, Female_Peasant_Feet#1>Teil_UMHANG#0 0.4 m: 9, Female_Peasant_Arms#1>Teil_UMHANG#0 1.4 m: 4
+FEHLER BAUER_W+Umhang Stehen: 118 Dreiecke gezogen (Grenze 89 + 2)
+DURCH1631 BAUER_W+Umhang Stehen_2: durch 14 (Grenze 30), Zug 108 (Grenze 87)  Teil_UMHANG#0>Female_Peasant_Feet#1 0.4 m: 23, Female_Peasant_Body>Teil_UMHANG#0 1.4 m: 20, Female_Peasant_Feet#3>Teil_UMHANG#0 0.4 m: 7, Female_Peasant_Arms#1>Teil_UMHANG#0 1.4 m: 6
+FEHLER BAUER_W+Umhang Stehen_2: 108 Dreiecke gezogen (Grenze 87 + 2)
+DURCH1631 L_aldric Stehen: durch 2 (Grenze 5), Zug 80 (Grenze 11)  Kleid#18>Kleid#17 1.5 m: 6, Kleid#19>Kleid#17 1.5 m: 6
+FEHLER L_aldric Stehen: 80 Dreiecke gezogen (Grenze 11 + 2)
+DURCH1631 L_aldric Stehen_2: durch 7 (Grenze 7), Zug 78 (Grenze 52)  Kleid#18>Kleid#17 1.5 m: 6, Kleid#19>Kleid#17 1.5 m: 6, Kleid#0>Kleid#17 1.4 m: 5, Kleid#0>Kleid#17 1.5 m: 4
+FEHLER L_aldric Stehen_2: 78 Dreiecke gezogen (Grenze 52 + 2)
+DURCH1631 L_aldric Gesten: durch 3 (Grenze 3), Zug 81 (Grenze 9)  Kleid#18>Kleid#17 1.5 m: 6, Kleid#19>Kleid#17 1.5 m: 6, Kleid#0>Kleid#17 1.4 m: 4
+FEHLER L_aldric Gesten: 81 Dreiecke gezogen (Grenze 9 + 2)
+DURCH1631 L_borin Stehen: durch 26 (Grenze 74), Zug 15 (Grenze 15)  Kleid#0>Kleid#12 0.8 m: 50, Kleid#0>Kleid#13 0.8 m: 12, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 12, Male_Ranger_Feet_Boots#21>Male_Ranger_Feet_Boots#25 0.3 m: 12
+DURCH1631 L_borin Ruhe_Trinken: durch 25 (Grenze 52), Zug 21 (Grenze 21)  Kleid#0>Kleid#12 0.8 m: 20, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 12, Male_Ranger_Feet_Boots#21>Male_Ranger_Feet_Boots#25 0.3 m: 12, Male_Ranger_Feet_Boots#36>Male_Ranger_Feet_Boots#40 0.3 m: 12
+DURCH1631 L_bram Stehen: durch 25 (Grenze 25), Zug 4 (Grenze 4)  Kleid#9>Male_Ranger_Feet_Boots#0 0.4 m: 36, Kleid#8>Male_Ranger_Feet_Boots#1 0.4 m: 30, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 12, Male_Ranger_Feet_Boots#21>Male_Ranger_Feet_Boots#25 0.3 m: 12
+DURCH1631 L_bram Ruhe_Greifen: durch 31 (Grenze 31), Zug 11 (Grenze 11)  Kleid#9>Male_Ranger_Feet_Boots#0 0.4 m: 36, Kleid#8>Male_Ranger_Feet_Boots#1 0.4 m: 30, Kleid#1>Kleid#0 1.2 m: 18, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 12
+DURCH1631 L_bram Ruhe_Trinken: durch 29 (Grenze 29), Zug 24 (Grenze 24)  Kleid#9>Male_Ranger_Feet_Boots#0 0.4 m: 36, Kleid#8>Male_Ranger_Feet_Boots#1 0.4 m: 30, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 12, Male_Ranger_Feet_Boots#21>Male_Ranger_Feet_Boots#25 0.3 m: 12
+DURCH1631 L_garrick Stehen: durch 25 (Grenze 27), Zug 75 (Grenze 17)  Kleid#16>Male_Ranger_Feet_Boots#1 0.4 m: 36, Kleid#17>Male_Ranger_Feet_Boots#0 0.4 m: 36, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 12, Male_Ranger_Feet_Boots#21>Male_Ranger_Feet_Boots#25 0.3 m: 12
+FEHLER L_garrick Stehen: 75 Dreiecke gezogen (Grenze 17 + 2)
+DURCH1631 L_garrick Stehen_2: durch 36 (Grenze 37), Zug 79 (Grenze 66)  Kleid#16>Male_Ranger_Feet_Boots#1 0.4 m: 36, Kleid#17>Male_Ranger_Feet_Boots#0 0.4 m: 36, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 20, RegularMale#0>Male_Ranger_Head_Hood#0 1.5 m: 13
+FEHLER L_garrick Stehen_2: 79 Dreiecke gezogen (Grenze 66 + 2)
+DURCH1631 L_garrick Ruhe_Greifen: durch 25 (Grenze 28), Zug 88 (Grenze 24)  Kleid#16>Male_Ranger_Feet_Boots#1 0.4 m: 36, Kleid#17>Male_Ranger_Feet_Boots#0 0.4 m: 36, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 12, Male_Ranger_Feet_Boots#21>Male_Ranger_Feet_Boots#25 0.3 m: 12
+FEHLER L_garrick Ruhe_Greifen: 88 Dreiecke gezogen (Grenze 24 + 2)
+DURCH1631 L_garrick Ruhe_Trinken: durch 25 (Grenze 27), Zug 63 (Grenze 26)  Kleid#16>Male_Ranger_Feet_Boots#1 0.4 m: 36, Kleid#17>Male_Ranger_Feet_Boots#0 0.4 m: 36, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 12, Male_Ranger_Feet_Boots#21>Male_Ranger_Feet_Boots#25 0.3 m: 12
+FEHLER L_garrick Ruhe_Trinken: 63 Dreiecke gezogen (Grenze 26 + 2)
+DURCH1631 L_gwenna Stehen: durch 1 (Grenze 0), Zug 12 (Grenze 18)  Female_Regular#1>Kleid#1 1.4 m: 6
+DURCH1631 L_gwenna Stehen_2: durch 3 (Grenze 0), Zug 20 (Grenze 24)  Female_Regular#1>Kleid#1 1.4 m: 5, Female_Regular#1>Kleid#1 1.3 m: 3
+FEHLER L_gwenna Stehen_2: 3 Ecken stechen durch die Lage darüber (Grenze 0 + 2)
+DURCH1631 L_gwenna Ruhe_Weinen: durch 0 (Grenze 0), Zug 49 (Grenze 54)  
+DURCH1631 L_jorin Stehen: durch 26 (Grenze 26), Zug 0 (Grenze 0)  Kleid#9>Male_Ranger_Feet_Boots#1 0.4 m: 36, Kleid#10>Male_Ranger_Feet_Boots#0 0.4 m: 36, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 12, Male_Ranger_Feet_Boots#21>Male_Ranger_Feet_Boots#25 0.3 m: 12
+DURCH1631 L_jorin Stehen_2: durch 36 (Grenze 36), Zug 6 (Grenze 6)  Kleid#9>Male_Ranger_Feet_Boots#1 0.4 m: 36, Kleid#10>Male_Ranger_Feet_Boots#0 0.4 m: 36, Male_Ranger_Feet_Boots#11>Male_Ranger_Feet_Boots#10 0.4 m: 20, Kleid#2>Kleid#0 1.2 m: 13
+DURCH1631 L_liska Stehen: durch 0 (Grenze 0), Zug 0 (Grenze 0)  
+DURCH1631 L_liska Gesten: durch 0 (Grenze 0), Zug 0 (Grenze 0)  
+DURCH1631 L_lyra Stehen: durch 5 (Grenze 5), Zug 0 (Grenze 0)  Female_Ranger_Feet#4>Kleid#10 0.2 m: 10, Female_Ranger_Feet#5>Kleid#10 0.2 m: 6, Female_Ranger_Feet#9>Female_Ranger_Feet#7 0.1 m: 6, Female_Ranger_Feet#14>Kleid#10 0.2 m: 6
+DURCH1631 L_lyra Stehen_2: durch 14 (Grenze 14), Zug 0 (Grenze 0)  Female_Ranger_Feet#4>Kleid#10 0.2 m: 10, Female_Ranger_Feet#5>Kleid#10 0.2 m: 7, Female_Ranger_Feet#9>Female_Ranger_Feet#7 0.1 m: 6, Female_Ranger_Feet#14>Kleid#10 0.2 m: 5
+DURCH1631 L_morwen Stehen: durch 8 (Grenze 61), Zug 93 (Grenze 9)  Kleid#1>Kleid#16 1.3 m: 28, Kleid#3>Kleid#1 1.2 m: 10, Kleid#1>Kleid#16 1.4 m: 8
+FEHLER L_morwen Stehen: 93 Dreiecke gezogen (Grenze 9 + 2)
+DURCH1631 L_morwen Ruhe_Greifen: durch 6 (Grenze 57), Zug 99 (Grenze 7)  Kleid#1>Kleid#16 1.4 m: 13, Kleid#1>Kleid#16 1.3 m: 7, Kleid#16>Kleid#1 1.3 m: 1
+FEHLER L_morwen Ruhe_Greifen: 99 Dreiecke gezogen (Grenze 7 + 2)
+DURCH1631 L_osric Stehen: durch 177 (Grenze 177), Zug 24 (Grenze 24)  Kleid#35>Kleid#1 1.2 m: 246, Kleid#29>Kleid#1 1.2 m: 218, Kleid#10>Kleid#1 1.2 m: 124, Kleid#28>Kleid#1 1.2 m: 76
+DURCH1631 L_osric Ruhe_Greifen: durch 171 (Grenze 171), Zug 30 (Grenze 30)  Kleid#35>Kleid#1 1.2 m: 246, Kleid#29>Kleid#1 1.2 m: 217, Kleid#10>Kleid#1 1.2 m: 124, Kleid#28>Kleid#1 1.2 m: 77
+DURCH1631 L_osric Stehen_2: durch 200 (Grenze 200), Zug 36 (Grenze 36)  Kleid#29>Kleid#1 1.2 m: 267, Kleid#32>Kleid#1 1.2 m: 121, Kleid#10>Kleid#1 1.2 m: 116, Kleid#35>Kleid#1 1.2 m: 85
+DURCH1631 L_pim Stehen: durch 14 (Grenze 14), Zug 0 (Grenze 0)  Kleid#7>Male_Ranger_Feet_Boots#1 0.4 m: 30, Kleid#8>Male_Ranger_Feet_Boots#0 0.4 m: 24, Male_Ranger_Feet_Boots#5>Kleid#8 0.3 m: 12, Male_Ranger_Feet_Boots#10>Kleid#7 0.3 m: 12
+DURCH1631 L_pim Ruhe_Greifen: durch 14 (Grenze 14), Zug 6 (Grenze 6)  Kleid#7>Male_Ranger_Feet_Boots#1 0.4 m: 30, Kleid#8>Male_Ranger_Feet_Boots#0 0.4 m: 24, Male_Ranger_Feet_Boots#5>Kleid#8 0.3 m: 12, Male_Ranger_Feet_Boots#10>Kleid#7 0.3 m: 12
+DURCH1631 L_pim Gesten: durch 14 (Grenze 14), Zug 4 (Grenze 4)  Kleid#7>Male_Ranger_Feet_Boots#1 0.4 m: 30, Kleid#8>Male_Ranger_Feet_Boots#0 0.4 m: 24, Male_Ranger_Feet_Boots#5>Kleid#8 0.3 m: 12, Male_Ranger_Feet_Boots#10>Kleid#7 0.3 m: 12
+DURCH1631 L_pim Stehen_2: durch 18 (Grenze 18), Zug 0 (Grenze 0)  Kleid#7>Male_Ranger_Feet_Boots#1 0.4 m: 30, Kleid#8>Male_Ranger_Feet_Boots#0 0.4 m: 24, Male_Ranger_Feet_Boots#5>Kleid#8 0.3 m: 12, Male_Ranger_Feet_Boots#10>Kleid#7 0.3 m: 12
+DURCH1631 L_rowena Stehen: durch 5 (Grenze 5), Zug 23 (Grenze 23)  Female_Ranger_Feet#9>Female_Ranger_Feet#8 0.2 m: 6, Female_Ranger_Feet#19>Female_Ranger_Feet#18 0.2 m: 6, Female_Regular#7>Kleid#1 1.4 m: 4, Kleid#0>Kleid#11 1.0 m: 4
+DURCH1631 L_rowena Ruhe_Tresen: durch 9 (Grenze 9), Zug 4 (Grenze 4)  Female_Regular#7>Kleid#1 1.4 m: 27, Kleid#0>Kleid#9 0.9 m: 10, Female_Ranger_Feet#9>Female_Ranger_Feet#8 0.2 m: 6, Female_Ranger_Feet#19>Female_Ranger_Feet#18 0.2 m: 6
+DURCH1631 L_rowena Gesten: durch 9 (Grenze 9), Zug 18 (Grenze 18)  Female_Regular#7>Kleid#1 1.3 m: 20, Female_Ranger_Feet#9>Female_Ranger_Feet#8 0.2 m: 6, Female_Ranger_Feet#19>Female_Ranger_Feet#18 0.2 m: 6, Kleid#0>Kleid#11 1.0 m: 4
+DURCH1631 L_thessa Stehen: durch 20 (Grenze 19), Zug 50 (Grenze 0)  Kleid#10>Female_Ranger_Feet#40 0.4 m: 24, Kleid#11>Female_Ranger_Feet#17 0.4 m: 18, Female_Ranger_Feet#45>Female_Ranger_Feet#44 0.4 m: 14, Female_Ranger_Feet#21>Kleid#11 0.2 m: 12
+FEHLER L_thessa Stehen: 50 Dreiecke gezogen (Grenze 0 + 2)
+DURCH1631 L_thessa Ruhe_Tresen: durch 15 (Grenze 15), Zug 26 (Grenze 2)  Kleid#10>Female_Ranger_Feet#40 0.5 m: 24, Kleid#11>Female_Ranger_Feet#17 0.5 m: 18, Female_Ranger_Feet#21>Kleid#11 0.3 m: 12, Female_Ranger_Feet#44>Kleid#10 0.3 m: 12
+FEHLER L_thessa Ruhe_Tresen: 26 Dreiecke gezogen (Grenze 2 + 2)
+DURCH1631 L_thessa Gesten: durch 21 (Grenze 21), Zug 50 (Grenze 1)  Kleid#10>Female_Ranger_Feet#40 0.4 m: 24, Kleid#11>Female_Ranger_Feet#17 0.4 m: 18, Female_Ranger_Feet#45>Female_Ranger_Feet#44 0.4 m: 16, Female_Ranger_Feet#21>Kleid#11 0.2 m: 12
+FEHLER L_thessa Gesten: 50 Dreiecke gezogen (Grenze 1 + 2)
+DURCH1631 L_thessa Ruhe_Greifen: durch 17 (Grenze 20), Zug 57 (Grenze 4)  Kleid#10>Female_Ranger_Feet#40 0.4 m: 24, Kleid#11>Female_Ranger_Feet#17 0.4 m: 18, Female_Ranger_Feet#45>Female_Ranger_Feet#44 0.4 m: 16, Female_Ranger_Feet#21>Kleid#11 0.2 m: 12
+FEHLER L_thessa Ruhe_Greifen: 57 Dreiecke gezogen (Grenze 4 + 2)
+DURCH1631 142 s
+DURCH1631 35 Fehler
