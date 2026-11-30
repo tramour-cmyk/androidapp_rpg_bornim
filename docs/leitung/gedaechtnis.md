@@ -23,8 +23,8 @@
 ## Offene Fäden
 
 - delete_trigger, create_trigger gesperrt; Uhren: Alter Ego. Disponent-Uhr fehlt: alte aus, Brücke send_later bis AE 07:22.
-- Wache …76TGHU, AE …76Ed2C, Disp. …7A56eS.
-- Beim Chef (Telegram, Votum A): 2033 (23:09), 1694 (23:11), 2080 Höchstzahl (00:37), 1270.7 Äste, Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09; bis dahin gilt CLAUDE.md 8).
+- Wache …76TGHU, AE …76Ed2C, Disp. …7A56eS. Starttexte als Codeblock.
+- Beim Chef (Telegram, Votum A): 2033 (23:09), 1694 (23:11), 2080 Höchstzahl (00:37), 1270.7 Äste, Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09).
 - Warten: 709 und 2046 auf 2071 (Arena, Spielcode, nach Chef am Film); 2096 auf 1589.6; 1189 auf Prüfer, dann mischen; 2045 Prüfer Viola.
 - Offen an Sokrates: 2071-Ü26 (Frieda, Frage 01:53), ungelesen.
 
