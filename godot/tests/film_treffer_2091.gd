@@ -11,7 +11,7 @@ extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const Signatur = preload("res://kampf/signatur.gd")
 const BLENDE_BILDER := 6
-const ABSTAND_M := 3.6     # Kamera zum Gegner, für alle Arten gleich (wahre Größe)
+const ABSTAND_M := 4.5     # Kamera zum Gegner, für alle Arten gleich (wahre Größe); 3,6 m zeigte im Hochformat nur ±0,6 m (G1, s. u.)
 
 var schwarz: ColorRect
 var lb: Label
@@ -110,8 +110,9 @@ func _treffer(g: String) -> void:
 	var zu: Vector3 = held.position - gob.position
 	zu.y = 0.0
 	var quer := zu.normalized().cross(Vector3.UP)
-	# Lauf 46419381416: mit 0,25 m zum Helden hin schnitt der linke Bildrand Schamane und Kobold im Ruck ab (G1); jetzt mittig
-	var ziel: Vector3 = gob.position + Vector3(0, 0.55, 0)
+	# G1: bei 3,6 m schnitt mit 0,25 m zum Helden hin der linke Rand Schamane und Kobold im Ruck ab (Lauf 46419381416), mittig der
+	# rechte Rand Kopf und Schild des Goblins in der Lauer (Lauf 46435232569); bei 4,5 m sind es ±0,76 m, 0,15 m zum Helden hin
+	var ziel: Vector3 = gob.position + zu.normalized() * 0.15 + Vector3(0, 0.55, 0)
 	cam.position = ziel + quer * ABSTAND_M * cos(deg_to_rad(12.0)) + Vector3(0, ABSTAND_M * sin(deg_to_rad(12.0)), 0)
 	cam.look_at(ziel)
 	kf.ink_ziel = ziel
