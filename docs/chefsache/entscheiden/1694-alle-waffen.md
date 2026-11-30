@@ -20,8 +20,9 @@ Geprüft an: [Bild Langschwert 5, gebilligt 10:42](../bilder/1694-langschwert5-f
 - Schätzung Arbeitsplaner 13:12: Teil 1 dünnere Stiele und 458.3 auf den Zweig 3–6 $; Teil 2 feste Faust auf alle 18 Waffenarten und ein Bildlauf 10–23 $; Teil 3 Film reparieren und Dorffilm 3–7 $; Büro 6–12 $. Summe 22–48 $, Mitte 32 $.
 
 **Auswertung:**
-- **A (Empfehlung):** Teil 1 und 2 jetzt, Deckel 30 $ einschließlich Planung und Prüfung (dort Halt und Meldung an dich; Schätzung dafür 17–37 $). Ergebnis ist ein Bild aller Waffen in der Hand, Spielkamera, Handygröße. Erst nach deinem Wort dazu Teil 3 (Film, etwa 5–10 $ mit Büro) und dann nach main.
+- **A (Empfehlung):** Teil 1 und 2 jetzt, Deckel 30 $ einschließlich Planung und Prüfung (dort Halt und Meldung an dich; Schätzung dafür 17–37 $; bei Halt: Teil 1 fertig und Bild der Waffen, die schon greifen). Ergebnis ist ein Bild aller Waffen in der Hand im Stehen, Gehen und Hieb, Spielkamera, Handygröße; Langschwert 5 ist bisher nur im Stehen belegt. Erst nach deinem Wort dazu Teil 3 (Film, etwa 5–10 $ mit Büro) und dann nach main.
 - **B:** nicht übertragen. 1694 und 458.3 bleiben auf dem Zweig, im Spiel hält der Held die Waffen weiter wie heute; Kosten 0 $.
+- **Nur Teil 1 (C) nicht angeboten:** die neuen Waffenmodelle ohne feste Faust würden falsch gehalten; das hast du am 29.11., 17:33 abgelehnt.
 - **Stärkstes Gegenargument gegen A:** 1694 hat schon 120 $ gekostet und steckte 7-mal fest; die Probe an 3 Waffen blieb am 29.11. stecken. Entkräftet durch den Deckel von 30 $ mit Halt, die Teilung und das Bild vor jedem Film: Scheitert Teil 2, sind höchstens 30 $ weg, und du entscheidest neu.
 
 **Folgerungen:** A: Arbeitsplaner schreibt Auftrag Teil 1 und 2, Disponent startet eine Fachkraft Figur, Sokrates legt dir das Bild vor. B: 1694 und 458.3 ruhen, Zweig bleibt.
