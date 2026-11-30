@@ -29,4 +29,4 @@
 
 ## Übergabe
 
-- 30.11., 07:35, `5gkH` (413 Tsd.): 2071 A, 1694 13 $, 2080 = 6, 1270.7 Bild eingetragen; 1642 gemischt; 2031, 2033 zu; Wache geprüft (Uhr seit 07:33 da); neu 2098–2103; Sperre Fragenliste vorgeschlagen (07:33, offen); Ungelesen an Nachfolger: 2071-Ü33, 1694-Ü66. Chef 07:35 fragte zu 1570 nur nach (kein Entscheid). Letzte Antwort: 07:35. Nachfolger: Sokrates – Leitung.
+- 30.11., 07:35, `5gkH` (413 Tsd.): 2071 A, 1694 13 $, 2080 = 6, 1270.7 Bild eingetragen; 1642 gemischt; 2031, 2033 zu; Wache geprüft; neu 2098–2103; Sperre Fragenliste vorgeschlagen (07:33, offen); Ungelesen an Nachfolger: 2071-Ü33, 1694-Ü66. 1570: Chef 07:35 nur Frage. Letzte Antwort: 07:35. Nachfolger: Sokrates – Leitung.
