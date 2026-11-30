@@ -64,7 +64,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1331 | Sammelbuild: alle fertigen Zweige beider Teams, Nummern siehe „Zu 1331“ | 6 | E Technik | M | – | 774 | – | *zu testen, Build 290 Lauf 506* | *–* | *0* | *15,96 $* |
 | 1484 | Welt und Kampf 9–10 Bilder/s (A56 gleicher Build 24–25, Kampf 12–18), Dorf laden 10,6 s kalt | 6 | E Technik | M | t302 | 619, 292, 698 | – | *startbar* | *–* | *0* | *1,37 $* |
 | 1583 | rotbuch.py --anlegen legt einen Wiederholer neu an, sobald sein Vorgang erledigt ist, aus roten Läufen vor der … | 6 | E Technik | M | – | 1578, 1561, 518, 524 | – | *gebaut, Geprüft an: 787f8c27b* | *–* | *0* | *1,38 $* |
-| 1700 | Wiederholrot durchstich_1631: 6× rot in 48 h (Läufe 570, 568, 567, 566, 564, 561) | 6 | E Technik | M | – | 1334 | claude/tom-1700-durchstich | *gebaut, Geprüft an: Lauf 573 (auf main ebe0e3153)* | *–* | *0* | *2,56 $* |
+| 1700 | Wiederholrot durchstich_1631: 6× rot in 48 h (Läufe 570, 568, 567, 566, 564, 561) | 6 | E Technik | M | – | 1334 | claude/tom-1700-durchstich | *zu testen* | *–* | *0* | *2,56 $* |
 | 1701 | alte Notizkopie trat wieder auf (Sokrates 20:29: 60 eigene, 341 fehlende Commits, Stand 03:39) | 6 | E Technik | M | – | 341 | – | *gebaut, Geprüft an: 9f6e4c4a8* | *–* | *0* | *–* |
 | 1702 | vier Läufe zu 1655 an einem Tag, zuletzt alte Fassung des Bildskripts am Rechner | 6 | E Technik | M | – | 1655 | – | *gebaut, Geprüft an: fbf1063d1* | *–* | *0* | *–* |
 | 1719 | Buildzweige 24 h 3 grün, 4 rot, 3 abgebrochen (70 min Bauzeit verloren), rot über grün | 6 | E Technik | M | – | 1715 | – | *gebaut, Geprüft an: e09973f76* | *–* | *0* | *–* |
