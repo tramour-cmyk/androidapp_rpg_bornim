@@ -10,7 +10,7 @@
 # Schwelle: durchstich_1631.json (Sperrklinke wie typen_1268.json): je Figur und Bewegung höchstens der gespeicherte Wert; fehlt er, 0.
 # Rot (Ende 1), wenn ein Wert über Grenze plus Spielraum liegt (spielraum(), 1700); ohne Eintrag nur gemessen (NEU1631). Ohne die Datei nur Messung (Ende 0); die Werte des Laufs stehen in der Zeile SCHWELLE1631
 # (erste Schwelle aus dem Lauf des Bauservers am Stand von main, nicht am Rechner: der Kaufbau dort ist der des Spiels). Neu messen und Schwelle schreiben: -- --schreiben (nur nach Befund, nie um rot zu umgehen).
-# Run: godot --headless --path godot -s res://tests/durchstich_1631.gd [-- --nur=<Figur>]   (ohne Kaufdateien „ohne Kauf“, 0)
+# Run: godot --headless --path godot -s res://tests/durchstich_1631.gd [-- --raster --nur=<Figur> --volk=<Volk>|Leute --teil=<k>/<n> --alt]   (ohne Kaufdateien „ohne Kauf“, 0)
 extends SceneTree
 
 const WEIT := 0.08
@@ -22,6 +22,8 @@ const ZUG_LANG := 0.06
 const BILDER := 6
 const ZELLE := 0.04
 const SCHWELLE := "res://tests/durchstich_1631.json"
+const VOELKER := ["Mensch", "Elf", "Zwerg", "Hügelvolk", "Orkblütiger"]   # wie voelker_431.gd
+const UMHANG_FORM := ["umhang_weicht_l", "umhang_weicht_r"]   # skripte/umhang_hang.gd FORM (2126)
 const AUSSER := ["Eye", "Brow", "Hair", "Haar", "Bart", "Beard", "Lash", "Teeth", "Tongue"]
 
 var fehler := 0
@@ -46,31 +48,50 @@ func _lauf() -> void:
 	if FileAccess.file_exists(SCHWELLE):
 		var j = JSON.parse_string(FileAccess.get_file_as_string(SCHWELLE))
 		if j is Dictionary: alt = j
-	var nur := ""
+	var nur := ""; var nur_volk := ""; var teil := 0; var teile := 1; var raster := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--nur="): nur = a.substr(6)
+		if a.begins_with("--volk="): nur_volk = a.substr(7)
+		if a == "--raster": raster = true   # 2126: alle Völker und Staturen (lang); ohne: Mensch normal wie bisher (Bauserver)
+		# 2126 Vergleich: Umhang wie main (ohne skripte/umhang_hang.gd); am Stand main ohne Wirkung
+		if a == "--alt" and ResourceLoader.exists("res://skripte/umhang_hang.gd"): load("res://skripte/umhang_hang.gd").set("aus", true)
+		if a.begins_with("--teil="): teil = int(a.substr(7).get_slice("/", 0)); teile = maxi(1, int(a.substr(7).get_slice("/", 1)))
 	var t0 := Time.get_ticks_msec()
-	# Helden je Tracht und Geschlecht, mit Startausrüstung und einmal mit Umhang (1569)
-	for h in ["Wachsoldat", "Zauberlehrling", "Jägerkind", "Klosterschüler", "Wanderer"]:
-		for g in ["m", "w"]:
-			if not HeldFigur.da(h, g): continue
-			var hw := BrsHeld.fuer_spiel("Test", "Mensch", h)
-			var modell := String(HeldFigur.tracht({"herkunft": h, "aussehen": {"geschlecht": g}})["modell"])
-			var start_netze := ""
-			for um in [false, true]:
-				var aus := hw.ausruestung.duplicate()
-				if um: aus["CLOAK"] = {"base": "cloak"}
-				var name := modell + ("+Umhang" if um else "")
-				if nur != "" and not name.begins_with(nur): continue
-				var m := HeldFigur.baue({"herkunft": h, "volk": "HUMAN", "aussehen": {"geschlecht": g}, "ausruestung": aus}, [])
-				if m == null: continue
-				# ohne Umhangteil im Bau (Stück ohne Schrankteil) sieht der Held mit Umhang aus wie ohne: nicht doppelt messen
-				var sicht := ",".join(m.find_children("*", "MeshInstance3D", true, false).filter(func(x): return (x as MeshInstance3D).visible).map(func(x): return String(x.name)))
-				if um and sicht == start_netze:
-					m.free()
-					continue
-				start_netze = sicht
-				await _figur(name, m, Gebiet.RUHE)
+	# Helden je Volk, Tracht, Geschlecht und Statur (2126: 5 Völker x M/W x 3 Staturen x 5 Herkünfte, wie voelker_431.gd), mit
+	# Startausrüstung und einmal mit Umhang (1569). Name: Mensch normal wie bisher (Tracht), sonst Volksmodell und „:Statur“
+	var nr := -1
+	for v in VOELKER:
+		if nur_volk != "" and not v.begins_with(nur_volk): continue
+		if not raster and v != "Mensch": continue
+		var vm := HeldFigur.volk_modell(v)
+		for h in ["Wachsoldat", "Zauberlehrling", "Jägerkind", "Klosterschüler", "Wanderer"]:
+			for g in ["m", "w"]:
+				if not HeldFigur.da(h, g): continue
+				for st in HeldFigur.STATUREN:
+					if not raster and st != "normal": continue
+					nr += 1
+					if nr % teile != teil: continue
+					var hw := BrsHeld.fuer_spiel("Test", v, h)
+					var aus_sehen := HeldFigur.vorgabe(h, g, vm) if (vm != "HUMAN" or st != "normal") else {"geschlecht": g}
+					aus_sehen["statur"] = st
+					var modell := String(HeldFigur.tracht({"herkunft": h, "aussehen": {"geschlecht": g}})["modell"])
+					if vm != "HUMAN": modell = vm + "_" + modell
+					if st != "normal": modell += ":" + st
+					var start_netze := ""
+					for um in [false, true]:
+						var aus := hw.ausruestung.duplicate()
+						if um: aus["CLOAK"] = {"base": "cloak"}
+						var name := modell + ("+Umhang" if um else "")
+						if nur != "" and not name.begins_with(nur): continue
+						var m := HeldFigur.baue({"herkunft": h, "volk": vm, "aussehen": aus_sehen, "ausruestung": aus}, [])
+						if m == null: continue
+						# ohne Umhangteil im Bau (Stück ohne Schrankteil) sieht der Held mit Umhang aus wie ohne: nicht doppelt messen
+						var sicht := ",".join(m.find_children("*", "MeshInstance3D", true, false).filter(func(x): return (x as MeshInstance3D).visible).map(func(x): return String(x.name)))
+						if um and sicht == start_netze:
+							m.free()
+							continue
+						start_netze = sicht
+						await _figur(name, m, Gebiet.RUHE)
 	# Leute und Gefährten auf dem Kaufkörper (475)
 	var d := DirAccess.open("res://daten")
 	if d:
@@ -79,6 +100,9 @@ func _lauf() -> void:
 			var id := f.trim_prefix("held_L_").get_slice("_", 0)
 			var name := "L_" + id
 			if nur != "" and not name.begins_with(nur): continue
+			if nur_volk != "" and nur_volk != "Leute": continue
+			nr += 1
+			if nr % teile != teil: continue
 			var m := HeldFigur.person(id, [])
 			if m == null: continue
 			var ruhe := []
@@ -149,6 +173,7 @@ func _figur(name: String, m: Node3D, ruhe: Array) -> void:
 			await process_frame
 			await process_frame
 			if _posen.is_empty(): continue
+			_dyn(netz)
 			var lage := _haut(netz, _posen)
 			var V: PackedVector3Array = lage[0]
 			var N: PackedVector3Array = lage[1]
@@ -200,6 +225,7 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 	var teile := []   # je Netz: [erste Ecke, Anzahl, Knochen, Gewichte, je Ecke, Bindung (Knochen), Bindung (Lage)]
 	var lname := []
 	var rand := PackedInt32Array()
+	var dyn := []
 	for me_ in sk.find_children("*", "MeshInstance3D", true, false):
 		var me := me_ as MeshInstance3D
 		if me.skin == null or me.mesh == null or not me.is_visible_in_tree(): continue
@@ -220,19 +246,27 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 				ix = PackedInt32Array(range(vs.size()))
 			# Formschlüssel, wie sie an der Figur stehen (unter_CLOAK, Gesicht, Statur; Godot hält die Formen absolut): fest für die Ruhe
 			var formen := me.mesh.surface_get_blend_shape_arrays(s)
+			var dyn_hier := []
 			if not formen.is_empty():
 				vs = vs.duplicate(); ns = (ns as PackedVector3Array).duplicate()
 				var basis_v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var basis_n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 				for fi in formen.size():
+					var fv: PackedVector3Array = formen[fi][Mesh.ARRAY_VERTEX]
+					# 2126: die Korrekturformen des Umhangs (skripte/umhang_hang.gd FORM) setzt das Spiel je Bild; hier merken, _dyn setzt sie je Bild
+					if String((me.mesh as ArrayMesh).get_blend_shape_name(fi)) in UMHANG_FORM:
+						var dl := PackedVector3Array(); dl.resize(vs.size())
+						for i in vs.size(): dl[i] = fv[i] - basis_v[i]
+						dyn_hier.append([fi, dl])
+						continue
 					var w := me.get_blend_shape_value(fi)
 					if absf(w) < 0.001: continue
-					var fv: PackedVector3Array = formen[fi][Mesh.ARRAY_VERTEX]
 					var fn = formen[fi][Mesh.ARRAY_NORMAL]
 					for i in vs.size():
 						vs[i] += (fv[i] - basis_v[i]) * w
 						if fn is PackedVector3Array and not (fn as PackedVector3Array).is_empty(): ns[i] += (fn[i] - basis_n[i]) * w
 			var b0 := V.size()
 			V.append_array(vs); N.append_array(ns)
+			if not dyn_hier.is_empty(): dyn.append([me, b0, dyn_hier])
 			# Stücke: Ecken mit gleichem Ort verschweißt (Nähte der Textur), dann zusammenhängend
 			var schweiss := {}
 			var wid := PackedInt32Array(); wid.resize(vs.size())
@@ -270,7 +304,22 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 				if am_rand.has(wid[i]): rand.append(b0 + i)
 			teile.append([b0, vs.size(), bs, ws, int(bs.size() / vs.size()), bb, bp])
 	if V.is_empty(): return {}
-	return {"V": V, "N": N, "tri": tri, "lage": lage, "teile": teile, "lname": lname, "rand": rand}
+	return {"dyn": dyn, "V_basis": V.duplicate(), "V": V, "N": N, "tri": tri, "lage": lage, "teile": teile, "lname": lname, "rand": rand}
+
+# 2126: Ecken der Netze mit Korrekturform des Umhangs zum Wert dieses Bildes (gemessen wird, was das Spiel zeichnet)
+func _dyn(netz: Dictionary) -> void:
+	if (netz["dyn"] as Array).is_empty(): return
+	var V: PackedVector3Array = netz["V"]; var B: PackedVector3Array = netz["V_basis"]
+	for dn in netz["dyn"]:
+		var me := dn[0] as MeshInstance3D; var b0: int = dn[1]
+		var n := (dn[2][0][1] as PackedVector3Array).size()
+		for i in n: V[b0 + i] = B[b0 + i]
+		for f in dn[2]:
+			var w := me.get_blend_shape_value(int(f[0]))
+			if absf(w) < 0.0005: continue
+			var dl: PackedVector3Array = f[1]
+			for i in n: V[b0 + i] += dl[i] * w
+	netz["V"] = V
 
 func _wurzel(e: PackedInt32Array, i: int) -> int:
 	while e[i] != i:
