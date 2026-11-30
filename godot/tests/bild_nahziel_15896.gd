@@ -1,7 +1,7 @@
 # 1589.6 (Chef 29.11., 17:50): Bild der offenen Zielwahl im Probekampf Wolfsrudel, sobald alle Wölfe am Helden stehen und einer
 # davon auf einem hinteren Platz (Regeln): wählbare Ziele tragen den hellen Ring (kampf_ui.gd _draw_overlay, _waehlbare).
 # Spielt wie reihe_1305 (Held greift das erste erlaubte Ziel an, Söldner Autopilot), Bild in Handygröße.
-# Aufruf: BILD=/pfad.png [SEED=7] [WAHL=erste Wahl, die zählt] [NAH=Meter statt Angriffsplatz] godot --path godot --fixed-fps 30 --resolution 540x1170 -s res://tests/bild_nahziel_15896.gd
+# Aufruf: BILD=/pfad.png [SEED=7] [WAHL=erste Wahl, die zählt] [ZEIT=Engine.time_scale bis zum Bild] [NAH=Meter statt Angriffsplatz] godot --path godot --fixed-fps 30 --resolution 540x1170 -s res://tests/bild_nahziel_15896.gd
 # Zeile BILD15896 mit Platz, Abstand im Bild und wählbar je Wolf; Exit 1, wenn kein solcher Augenblick kam.
 extends SceneTree
 
@@ -73,6 +73,7 @@ func _lauf() -> void:
 	kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / FPS)
 	while kf.verhuellt:
 		await process_frame
+	Engine.time_scale = float(_env("ZEIT", "1"))     # 2147: am Rechner (Software-OpenGL) schneller bis zum Augenblick, Bild bei 1
 	var ring_seit := -1
 	var n := 0
 	var wahlen := 0
@@ -106,6 +107,7 @@ func _lauf() -> void:
 		# wie kampfort._rudel_plaetze), gemessen an den Figuren, gleich für alt und neu; NAH > 0 setzt stattdessen eine feste Tiefe
 		var alle_nah: bool = woelfe.size() >= 2 and woelfe.all(func(x): return _am_helden(x.id, c.id, nah))
 		if wahlen >= int(_env("WAHL", "1")) and alle_nah and woelfe.any(func(x): return x.place.x == Mars.BACK):
+			Engine.time_scale = 1.0
 			kf.ui._set_pick("target")
 			kf.ui.refresh()
 			_schilder(woelfe, ts, c)
