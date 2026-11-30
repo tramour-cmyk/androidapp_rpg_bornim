@@ -188,3 +188,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R175 | E Figuren | 2032 | geschlossen | Chef 👍 30.11., 11:50 (Nachricht 5225): 2032 A, Stand lassen, nichts nach main | 30.11., 16:27 | offen |
 | R176 | E Figuren | 2137 | geschlossen | nein, Sokrates 30.11., 16:40 (Archiv) | 30.11., 16:31 | offen |
 | R177 | E Technik | 2140 | geschlossen | doppelt zu 1720: Szene bild_2127 als siebte Stelle in 1720 (Sokrates 18:10) | 30.11., 18:09 | offen |
+| R178 | B Abläufe | 2141 | geschlossen | Startwarnung behoben: LISTE-REGELWERTE.md neu erzeugt (86d1afe2b2) | 30.11., 18:29 | offen |
