@@ -4,6 +4,7 @@
 # Kerne gleichmäßig voll sind. Neuer Test: in godot.yml (sperrend) und, wenn er ohne Modelle prüft und schnell ist, hier.
 brs_kampf_478
 wege_15894
+punkte_2147
 probekampf_1034
 ziege_4162
 am_zug_565
