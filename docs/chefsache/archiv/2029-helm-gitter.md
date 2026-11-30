@@ -29,4 +29,4 @@ Geprüft an: Zweig claude/figur-2029-kopfteile 999a976ca, Bild 2029-nachweis (Pr
 
 **Folgerungen:** Arbeitsplaner beauftragt Figur; danach Prüfer, dann Bild an dich.
 
-Antwort: …
+Antwort: Chef 30.11., 08:56 „Beide A.“
