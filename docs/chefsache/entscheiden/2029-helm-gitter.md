@@ -1,5 +1,8 @@
 # 2029 · Helm ein letztes Mal reparieren, und gelten Haar und Bart wie der Helm als frei nutzbar?
 Sokrates · 30.11., 08:50 · E Figuren · Obergrenze A (dritter abgelehnter Auftrag), Prüfer Lutz 08:46
+
+[Bild von 30.11., 08:50](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-0850-2029-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Templerhelm zum dritten Mal mit Punktgitter abgelehnt; Haar und Bart haben einen widersprüchlichen Lizenzkopf.
 Beim Chef, weil: Obergrenze A und Lizenz
 
