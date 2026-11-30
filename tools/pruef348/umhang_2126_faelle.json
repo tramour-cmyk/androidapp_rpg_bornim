@@ -1,0 +1,96 @@
+{
+ "welt": [
+  {
+   "volk": "Mensch",
+   "herkunft": "Jägerkind",
+   "g": "m",
+   "statur": "schlank",
+   "seite": "r",
+   "stelle": "arm_r",
+   "wert": "Unterarm unter Umhang links 467, rechts 590 Ecken"
+  },
+  {
+   "volk": "Orkblütiger",
+   "herkunft": "Jägerkind",
+   "g": "w",
+   "statur": "kraeftig",
+   "seite": "r",
+   "stelle": "arm_r",
+   "wert": "Unterarm unter Umhang links 337, rechts 458 Ecken"
+  },
+  {
+   "volk": "Zwerg",
+   "herkunft": "Jägerkind",
+   "g": "w",
+   "statur": "schlank",
+   "seite": "r",
+   "stelle": "arm_r",
+   "wert": "Unterarm unter Umhang links 442, rechts 506 Ecken"
+  },
+  {
+   "volk": "Hügelvolk",
+   "herkunft": "Jägerkind",
+   "g": "w",
+   "statur": "schlank",
+   "seite": "r",
+   "stelle": "arm_r",
+   "wert": "Unterarm unter Umhang links 437, rechts 533 Ecken"
+  },
+  {
+   "volk": "Elf",
+   "herkunft": "Jägerkind",
+   "g": "m",
+   "statur": "normal",
+   "seite": "r",
+   "stelle": "arm_r",
+   "wert": "Unterarm unter Umhang links 482, rechts 579 Ecken"
+  }
+ ],
+ "kampf": [
+  {
+   "volk": "Mensch",
+   "herkunft": "Zauberlehrling",
+   "g": "w",
+   "statur": "kraeftig",
+   "seite": "r",
+   "stelle": "0.6",
+   "wert": "Durchstechen 96 Ecken"
+  },
+  {
+   "volk": "Orkblütiger",
+   "herkunft": "Zauberlehrling",
+   "g": "w",
+   "statur": "kraeftig",
+   "seite": "r",
+   "stelle": "0.5",
+   "wert": "Durchstechen 83 Ecken"
+  },
+  {
+   "volk": "Zwerg",
+   "herkunft": "Wanderer",
+   "g": "w",
+   "statur": "kraeftig",
+   "seite": "r",
+   "stelle": "0.8",
+   "wert": "Durchstechen 33 Ecken"
+  },
+  {
+   "volk": "Hügelvolk",
+   "herkunft": "Zauberlehrling",
+   "g": "m",
+   "statur": "kraeftig",
+   "seite": "r",
+   "stelle": "0.1",
+   "wert": "Durchstechen 37 Ecken"
+  },
+  {
+   "volk": "Elf",
+   "herkunft": "Zauberlehrling",
+   "g": "w",
+   "statur": "kraeftig",
+   "seite": "r",
+   "stelle": "0.5",
+   "wert": "Durchstechen 116 Ecken"
+  }
+ ]
+}
