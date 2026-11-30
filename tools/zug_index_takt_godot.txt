@@ -1,0 +1,22 @@
+# 1387: Godot-Läufe (godot.yml) 22.–26.11. (Berliner Zeit, Anlage des Laufs) mit Laufnummer; jeder startet einen Versionslauf
+# von zug-index.yml (workflow_run, 894; 18 Läufe, gleiche Zahl dort mit event=workflow_run). Erzeugt 29.11. aus:
+# curl -s 'https://api.github.com/repos/tramour-cmyk/androidapp_rpg_bornim/actions/workflows/godot.yml/runs?per_page=100&created=2026-11-21T23:00:00Z..2026-11-26T22:59:59Z'
+# (created_at nach Europe/Berlin, total_count 18)
+2026-11-22 20:13:42 583
+2026-11-23 07:45:14 584
+2026-11-23 08:14:02 585
+2026-11-23 19:10:30 586
+2026-11-23 22:29:53 587
+2026-11-23 22:44:05 588
+2026-11-24 07:33:04 589
+2026-11-24 11:20:01 590
+2026-11-24 12:24:59 591
+2026-11-24 12:45:49 592
+2026-11-24 14:34:56 593
+2026-11-24 16:08:44 594
+2026-11-25 08:37:59 595
+2026-11-25 10:56:22 596
+2026-11-25 13:11:54 597
+2026-11-26 08:05:14 598
+2026-11-26 16:25:35 599
+2026-11-26 20:56:31 600

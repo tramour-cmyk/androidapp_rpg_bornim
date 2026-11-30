@@ -47,6 +47,7 @@ jobs:
           python3 tools/buildzweig-haken.py --test
           python3 tools/gepusht-haken.py --test # 1739 Stop-Haken alles gepusht
           python3 tools/notizkopie_test.py      # 1963 Notizkopie räumt veralteten vorgemerkten Stand selbst auf
+          python3 tools/startwarnung_test.py    # 1642 Besitzer als Profil, Übergabe nach Push
           python3 tools/rufname_test.py         # 1739 Rufnamen (lauf.py nur scharf, kosten.py)
           python3 tools/rufname_rolle_test.py   # 1957 Rufname → Startrolle aus der Startsperre
           python3 tools/titel_thema_test.py     # 1960 START-Titel mit Thema aus dem Vorgangstitel
@@ -79,6 +80,7 @@ jobs:
           python3 tools/handstart_test.py       # 1989 lauf.py --start mit Startblock, Werkzeugsperre im Startsperre-Haken
           python3 tools/lauf_2049_test.py       # 2049 Start der Leitung ohne Nummer, feste Titel, Alter-Ego-Block, Hinweis statt Doppelstart
           python3 tools/lauf_2052_test.py       # 2052 Kür ruht, solange irgendwo Muss/Eilt startbar ist (lauf.py, Rollenzeile, vorgang.py --rolle)
+          python3 tools/zug_index_takt_test.py  # 1387 Übersicht-Commits gedrosselt (30 min Abstand), Nachrechnung 22.–26.11.
           python3 tools/lauf_2066_test.py       # 2066 Stufe vor Block: ein Schlüssel startbar.rang (Krit, Jetzt, Eilt, Muss, Kür), alle Folgen und Start
           python3 tools/lauf_2080_test.py       # 2080 Startplätze streng nach Stufe über alle Bereiche, mehrere je Fachrolle, Doppelstart derselben Nummer gesperrt
           python3 tools/lauf_2067_test.py       # 2067 erster Lauf ab 7 Uhr: list_sessions nur 48 h zurück (VOLL_STUNDEN), Älteres über die Besetzung (GET_SESSION)

@@ -448,7 +448,7 @@ def mit_rufnamen(ausgabe, sitzungen, jetzt=None, namen=None):
         teile = l.split(" | ", 6)
         if not l.startswith("START ") or len(teile) < 7 or teile[0][6:].strip() in OHNE_RUFNAMEN | ROUTINE_ROLLEN:
             aus.append(l); continue
-        n = rufname.naechster(belegt, laufend=laufend)
+        n = rufname.naechster(belegt, laufend=laufend, weiblich=rufname.fachkraft(teile[0][6:]))  # 2036 (Chef 25.11., 18:04)
         if not n:
             aus.append(l); aus.append("WARNUNG Rufname: alle Namen heute vergeben, Titel mit Rolle (1739)"); continue
         belegt.append(n)

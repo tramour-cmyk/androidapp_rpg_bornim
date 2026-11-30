@@ -6,7 +6,7 @@
 - Fremdes an der Quelle prüfen, Ungeprüftes kennzeichnen; Vorrang nur aus dem Archiv.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Bedingungssatz erst auf „umsetzen“; Stand im selben Commit (1727j, 1566).
 - Vorlage: Vorgang und Chefsache nach MUSTER, vorher Prüfung Alter Ego bis nichts Neues, Prompts an festen echten Fällen, Votum mit Gegenargument, Telegram mit Verweis; nie nur Chat (24.11., 08:00).
-- Vor jedem „offen beim Chef“ `tools/reaktionen.py` laufen lassen; jede Frage auch per Telegram (1570).
+- Vor jedem „offen beim Chef“ `tools/reaktionen.py` laufen lassen, bei Fehler erneut; jede Frage auch per Telegram (1570, R157).
 - Bild selbst ansehen, Spielkamera (1650, 1621); Aussehen nie selbst schließen (1535).
 - Umbau nur von der alten Datei aus, jede Übernahme prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle (D205.3, 1931).
 - Befund, der den Auftrag erledigt, vorher nennen (1638); Ablauf als Raster Einheit × Auslöser, „komplett“ per grep.
@@ -22,14 +22,11 @@
 
 ## Offene Fäden
 
-- delete_trigger gesperrt (27.11.).
-- Uhren: Alter Ego.
-- Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). AE …76Ed2C (Uhr trig_01FU3y), Disp. …76qeS2 (Tiefe 1, aus AE).
-- Starttexte als Codeblock.
-- 2045 Kutte: Prüfer Viola …75nwBh (18:41); bei ja Vorlage an Chef.
-
-- 29.11. `79gS8Y`: 709 B ruht. 2033 beim Chef (23:09). 1694-Ü59 Chefsache nach Kosten Gerda. 1189 nach Prüfer mischen.
+- delete_/create_trigger gesperrt; Uhren: AE. Disponent-Uhr legt AE beim Neustart an.
+- Wache …797dRZ, AE …77ESsr, Disp. …76m5r1 (07:27); Starttexte als Codeblock.
+- Beim Chef: Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09). 2029 nach Prüfer: Bild+Lizenz.
+- Warten auf 2071: 709, 2046, 1589.6/.5; 1708 auf 760; 2096 auf 1589.6; 1189 auf Prüfer, dann mischen; 2045 Prüfer Viola.
 
 ## Übergabe
 
-- 29.11., 22:26, `79Htp1` (325 Tsd.): Chef 1570 A, 2071 Rahmen nach Bedarf, 2078 A (Messung 93 %, Werkzeugauftrag 3 Posten), 1387 A (eine Nachbesserung), 2092 A Sperre; gemischt 1753, 2089, 1955. Offen beim Chef (Telegram 22:09): Profil Werkzeug Z. 9 gegen CLAUDE.md 8, Votum A. Wartet auf Prüfer: 2045 (Viola), 1189 (Greta). Letzte Antwort: 22:09. Nachfolger: Sokrates – Leitung.
+- 30.11., 07:35, `5gkH` (413 Tsd.): Chef-👍 06:31–07:29 eingetragen; 1642 gemischt; 2031, 2033 zu; Wache geprüft; neu 2098–2103; Sperre Fragenliste offen; Ungelesen an Nachfolger: 2071-Ü33, 1694-Ü66. 1570 zu (Chef 07:42 breit bleibt); 1676 neu prüfen. 2045 läuft (Clara). Chef 08:01: alle hängenden Vorgänge prüfen; Bericht schreibe ich nach docs/entwurf/haengend-30-11.md, sonst selbst prüfen. Letzte Antwort: 07:35. Nachfolger: Sokrates – Leitung.
