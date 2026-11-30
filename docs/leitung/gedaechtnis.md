@@ -31,7 +31,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 ## Offene Fäden
 
 - AE …77W4Er, Disp. …75ZnuC.
-- Beim Chef: 1720 A/B, Vorlage bei AE zur Prüfung, Telegram danach (18:16).
+- Beim Chef: 1720 A/B (Telegram 18:18).
 - Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B, ab 30.11.).
 - Läuft: 2126 Petra (Fable, bis 100 $); 2091, 2099, 2124 je ein Lauf; 2086 beim Prüfer, dann Chef; 709 Messung 15 $.
 
