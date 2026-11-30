@@ -175,3 +175,18 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 20:30 29.11.: Startsperre 20:30 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1189 Jutta)
 - 20:34 29.11.: Startsperre 20:34 Start Oberfläche (lauf.py, Oberfläche 2089 Karla)
 - 21:03 29.11.: Startsperre 21:03 Start Arbeitsplaner, Technik, Werkzeug, Arbeitsplaner (lauf.py, Arbeitsplaner 1709 Knut, Technik 1955 Katja, Werkzeug 1388 Lena, Arbeitsplaner 1189 Marta)
+- 05:30 30.11.: Startsperre 05:30 Start Kampf, Figur, Werkzeug, Arbeitsplaner, Welt (lauf.py, Kampf 1708 Olga, Figur 2029 Paula, Werkzeug 2082 Rudi, Arbeitsplaner 1977 Sabine, Welt 1998 Tanja)
+
+- 05:30 30.11.: Marke Ohne-Rolle session_01Hmoj78mmpDD8NfGFaM1KKe (lauf.py)
+
+- 05:30 30.11.: Marke Freigabe session_01Hmoj767Uf5x4X8Wp2j5gkH 2026-11-30T03:49 (lauf.py)
+
+- 05:30 30.11.: Marke Start-fehlt Arbeitsplaner 30.11.-04:42 (lauf.py)
+
+- 05:30 30.11.: Marke Start-fehlt Figur 30.11.-04:42 (lauf.py)
+
+- 05:30 30.11.: Marke Start-fehlt Kampf 30.11.-04:42 (lauf.py)
+
+- 05:30 30.11.: Marke Start-fehlt Welt 30.11.-04:42 (lauf.py)
+
+- 05:30 30.11.: Marke Start-fehlt Werkzeug 30.11.-04:42 (lauf.py)
