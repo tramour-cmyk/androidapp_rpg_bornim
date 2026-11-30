@@ -1,0 +1,625 @@
+diff --git a/godot/kampf/figur.gd b/godot/kampf/figur.gd
+index 351ad45151..a54e544c8f 100644
+--- a/godot/kampf/figur.gd
++++ b/godot/kampf/figur.gd
+@@ -2388,8 +2388,9 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
+ 	# Weg nur beim Treffer galt und daneben VERFEHLT_M auf den alten Abstand kam; für die kurze Ratte ein Biss in die Luft): daneben
+ 	# derselbe Weg, die Zähne schnappen BISS_DANEBEN vor Körper oder Schild zu; nur für Tiere unter BISS_KLEIN_M (Ratte, Spinne,
+ 	# Schnecke): Wolf und Grimmzahn bleiben daneben VERFEHLT_M weiter weg (wolf_mess_438 sonst: Wolf bis 0,14 m in Schild und Stab)
+-	if nm == "Biss" and other.fighter.monster == null and (weiter <= 0.0 or hoehe_oben() < BISS_KLEIN_M):
+-		var soll: float = -BISS_TIEF if weiter <= 0.0 else BISS_DANEBEN
++	# 709 Schritt 1: jeder Biss am Helden über den einen Treffpunkt (daneben bleibt der Große VERFEHLT_M davor, der Kleine BISS_DANEBEN)
++	if nm == "Biss" and other.fighter.monster == null:
++		var soll: float = -BISS_TIEF if weiter <= 0.0 else (BISS_DANEBEN if hoehe_oben() < BISS_KLEIN_M else weiter)
+ 		var bb: Array = _hieb_bahn(nm, deg_to_rad(bite[nm][2]))
+ 		if not bb.is_empty():
+ 			haupt = true
+@@ -2402,7 +2403,6 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
+ 			# der Biss an der Seite; geradewegs nur am Anfang des Wegs, der Schild fährt beim Treffer nicht vor (kein ABWEHR_VOR)
+ 			var unter_schild: bool = other.schild_unten < INF and hoehe_oben() < other.schild_unten
+ 			var am_schild: bool = other.schild_unten < INF and not unter_schild
+-			var teil := []     # bester freier Platz, an dem die Schnauze nicht ganz hinreicht: [Lücke, Platz, Richtung, Stand, t]
+ 			# 1284 (Chef 15.11., 14:54, Film Rattenbiss: „man sieht nicht, ob sie trifft oder nicht, weil da steht ja genau der Held dann
+ 			# davor … die steht ja neben ihm, als sie zubeißt“; biss_1284: 10 von 11 Bissen lagen die Zähne ganz hinter dem Ziel, die
+ 			# Kamera blickt über die Helden auf die Gegner): wer klein ist, nimmt den ersten Platz, an dem seine Zähne im Bild nicht hinter
+@@ -2413,99 +2413,28 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
+ 			# F10 (Chef 25.11., 17:02, kein Biss daneben): am Schild vorbei bis 60° um das Ziel (alt 709), solange der Weg geradewegs heran
+ 			# führt (Arena.geradewegs prüft Anfang und Ende des Wegs, unten)
+ 			var winkel := [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0].filter(func(x: float) -> bool: return Arena.bissplatz_winkel(x, false, true))
+-			for w: float in winkel:
+-				var d2 := dir.rotated(Vector3.UP, deg_to_rad(w))
++			var blockt: bool = other.has_method("blockt") and other.blockt()
++			# der Plan aus jeder Richtung; wer mit dem Schild abwehrt (406), stößt ihn vor (438: ABWEHR_VOR), wer unter ihm bleibt nicht
++			var planer := func(d2: Vector3) -> Array:
+ 				var pl: Array = hieb_plan(bb, ziel, other.position, d2, soll, BISS_LUFT, hind)
+-				# 1284 (treffen_709 Ratten: der Biss an Osgar fasste 8 cm tief statt 1 cm, er drehte sich beim Biss zur Ratte, der Körper
+-				# ging ihr entgegen): wer klein ist, plant auch gegen das zu ihm gedrehte Ziel und steht dann so weit weg wie das verlangt
++				# 1284 (treffen_709 Ratten: der Biss an Osgar fasste 8 cm tief statt 1 cm, er drehte sich beim Biss zur Ratte): wer klein ist,
++				# plant auch gegen das zu ihm gedrehte Ziel und steht dann so weit weg wie das verlangt
+ 				if klein and other.schild_unten == INF:
+ 					var pl2: Array = hieb_plan(bb, _koerper_zu(other, other.position - d2), other.position, d2, soll, BISS_LUFT, hind)
+ 					if float(pl2[2]) > 0.0 and float(pl2[0]) > float(pl[0]):
+ 						pl = pl2
+ 				if OS.get_environment("SCHAU_709") != "":
+-					print("709 Biss %s an %s, %.0f°: Stand %.2f (Schnauze %.2f, Körper %.2f), vorher %.2f" % [fighter.id, other.fighter.id, w, pl[0], pl[2], pl[3], stand])
+-				if pl[2] <= 0.0:
+-					continue
+-				var voll: bool = pl[2] >= pl[3] - 0.02
+-				# 709 (wolf_mess_438 rot mit 9b5472b15: der versetzte Platz umging die Platzprüfung, Wolf in Wolf, Kopf im Helden):
+-				# nur ein Platz, der frei ist, frei erreichbar und im Bild; sonst der Biss wie bisher (438 sucht dann den Platz)
+-				# wer mit dem Schild abwehrt (406), stößt ihn vor (438: ABWEHR_VOR); der Weg misst die Ruhehaltung
+-				# reicht die Schnauze nicht ganz hin, steht der Schild davor; er fährt bei der Abwehr (Ring) vor, also gleich ABWEHR_VOR
+-				# Abstand (wolf_mess_438 Kleriker 71,9 s: Schild 9 cm im Wolf)
+-				# 709 (treffen_709 Ratten: 8 cm vor dem Helden): wer unter dem Schild bleibt, dem stößt er nicht entgegen
+-				var st2: float = float(pl[0]) + (ABWEHR_VOR if not unter_schild and not am_schild and (not voll or other.has_method("blockt") and other.blockt()) else 0.0)
+-				var s2 := Vector3(other.position.x, position.y, other.position.z) - d2 * st2
+-				if not Arena.geradewegs(Vector2(position.x, position.z), Vector2(s2.x, s2.z), Vector2(other.position.x, other.position.z), 0.15, am_schild):
+-					continue     # 1589.4: nur ein Platz, zu dem der Weg geradewegs heran führt
+-				var l2 := _platz_luft(s2, d2, other)
+-				var w2 := _weg_luft(position, s2, other) if s2.distance_to(position) > 0.15 else INF
+-				# 709 (wolf_mess_438 Kämpfer: um 40° versetzt lag der Umriss des Wolfs bis 0,24 m im Helden, während die Schnauze
+-				# traf): auch der eigene Umriss in Bisshaltung (Schnauze zum Ziel gedreht) bleibt vor dem Ziel, wie der Test misst
+-				# und beim Drehen zum Heimweg (wolf_mess_438: der lange Rumpf schwenkte 0,17 m durch den Helden): Bisshaltung, halb und
+-				# ganz zum Heim gedreht; die Haltung im Biss reicht weiter als der Umriss in Ruhe (BISS_UMRISS als Luft)
+-				var y0 := atan2(d2.x, d2.z) + deg_to_rad(bite[nm][2])
+-				var hv := home - s2
+-				var y1 := y0 + wrapf(atan2(hv.x, hv.z) + PI - y0, -PI, PI) if _bleib_717() or weg.has("Zurück") else atan2(hv.x, hv.z)
+-				# 709 (treffen_709 Ratten: an jedem Bissplatz lag der Umriss 0,16–0,34 m im Helden, die Schnauze blieb 0,6–0,8 m vor ihm):
+-				# Kopf und Kiefer gehören beim Biss ans Ziel, hieb_plan prüft sie räumlich gegen Körper und Schild; gegen das Ziel zählt in
+-				# Bisshaltung nur der Rumpf hinter dem Kopf (bei der Ratte liegt der Kopf am Boden im Umriss, beim Wolf darüber)
+-				# (nur wer unter dem Schild bleibt: Ratte, Spinne, Schnecke; Wolf und Grimmzahn reichen höher, ihr Kopf zählt mit, 709a)
+-				# 1284 (biss_1284, Osgar mit Stab, ohne Schild: an jedem Platz lag der Kopf der Ratte im Umriss, kein Platz galt, sie biss
+-				# 1,35 m vom Ziel und blieb 0,39 m davor): wer klein ist, dessen Kopf liegt auch ohne Schild unter dem Körper des Ziels
+-				var rumpf := _rumpf_ohne_kopf() if unter_schild or (klein and other.schild_unten == INF) else footprint()
+-				# auch beim Drehen zum Heimweg: der Kopf löst sich dabei vom Ziel
+-				var r2 := minf(_rumpf_luft(s2, y0, other), _rumpf_luft(s2, y0, null, other, rumpf))
+-				# 1284a (biss_1284 Seed 7, Held mit Schild: von der Seite, -75°, lag der Rumpf erst halb zum Heim gedreht 0,04 m am Helden, der Heimweg
+-				# 0,12 m in ihm; vorn verdeckt der Held die Zähne, rechts steht der Schild davor oder der Platz liegt aus dem Bild): gedreht wird
+-				# erst nach dem Absetzen (Ausweichen zurück oder Schritte rückwärts, 863, 717 C); ist der Weg dorthin frei, zählen Drehung und
+-				# Heimweg von dort
+-				var dreh_bei := s2
+-				var ab2: Vector3 = s2 - d2 * ABSETZEN * _scale()
+-				if (bleib717 or weg.has("Ausweichen zurück") or weg.has("Gehen")) and _seg_gap(s2, ab2, other) >= 0.0 \
+-						and _rumpf_luft(ab2, y0, null, other) >= r2:
+-					dreh_bei = ab2
+-				for yw: float in [lerp_angle(y0, y1, 0.5), y1]:
+-					r2 = minf(r2, minf(_rumpf_luft(dreh_bei, yw, other), _rumpf_luft(dreh_bei, yw, null, other, rumpf if dreh_bei == s2 else AABB())))
+-				# der Heimweg geht am Ziel vorbei (_walk_home lässt das Ziel aus): auch er bleibt vor dessen Umriss
+-				var h2 := INF
+-				var fb := footprint()
+-				for i in range(1, 9):
+-					h2 = minf(h2, other.clearance(dreh_bei.lerp(home, i / 8.0)) - (fb.end.x - fb.position.x) * 0.5)
+-				if OS.get_environment("SCHAU_709") != "":
+-					print("709 Bissplatz %s, %.0f°: Luft %.2f Weg %.2f Umriss %.2f Heim %.2f im Bild %s" % [fighter.id, w, l2, w2, r2, h2, _im_bild(s2, d2)])
+-				# wer mit Schild kämpft, hält ihn bei der Abwehr vor sich (footprint), um ABWEHR_VOR weiter (wolf_mess_438 Kämpfer: 0,11 m)
+-				var r_soll: float = BISS_UMRISS + (ABWEHR_VOR if other.kauf and other._ss() and not unter_schild and not am_schild else 0.0)
+-				# und der Held dreht sich getroffen oder abwehrend zum Wolf (_face_sanft), den Schild mit (footprint): sein Umriss auch so
+-				if other.kauf and other._ss() and not am_schild:     # Variante a: von der Seite (treffen_709, wolf_mess_438 25.11.)
+-					var fb2 := rumpf
+-					var tr2 := Transform3D(Basis(Vector3.UP, y0), s2)
+-					var zum: Vector3 = s2 - other.position
+-					for i in 7:
+-						for j in 3:
+-							var q := tr2 * Vector3(lerpf(fb2.position.x, fb2.end.x, j / 2.0), 0.0, lerpf(fb2.position.z, fb2.end.z, i / 6.0))
+-							r2 = minf(r2, other.clearance(q, Vector3.INF, atan2(zum.x, zum.z), hoehe_oben()))
+-				if OS.get_environment("SCHAU_709") != "" and voll:
+-					print("709 Platz %s %.0f°: luft %.2f weg %.2f rumpf %.2f/%.2f heim %.2f arena %s" % [fighter.id, w, l2, w2, r2, r_soll, h2, _arena_biss(s2, d2, other)])
+-				if l2 < PLATZ_LUFT or w2 < WEG_LUFT or r2 < r_soll or h2 < -BISS_UMRISS or not _arena_biss(s2, d2, other):
+-					continue
+-				var bt := float(pl[1]) / maxf(float(tempo.get(nm, 1.0)), 0.1) + HIEB_VERZUG
+-				if not voll:     # die Schnauze bliebe pl[0] − pl[2] davor (Schild oder eigener Körper im Weg); näher als bisher
+-					if absf(w) <= 60.0 and st2 - float(pl[2]) < (teil[0] if not teil.is_empty() else stand - float(pl[2])):
+-						teil = [st2 - float(pl[2]), s2, d2, st2, bt]
+-					continue
+-				biss_von = s2
+-				dir = d2
+-				stand = st2
+-				biss_t = bt
+-				if OS.get_environment("SCHAU_1284") != "":
+-					print("1284 gewählt %s an %s: %.0f°, Platz %s" % [fighter.id, other.fighter.id, w, s2])
++					print("709 Biss %s an %s: Stand %.2f (Schnauze %.2f, Körper %.2f), vorher %.2f" % [fighter.id, other.fighter.id, pl[0], pl[2], pl[3], stand])
++				pl = pl.duplicate()
++				pl[0] = float(pl[0]) + (ABWEHR_VOR if not unter_schild and not am_schild and blockt else 0.0)
++				return pl
++			var tp := treffpunkt(planer, other.position, dir, winkel, func(s2: Vector3, d2: Vector3, w: float) -> bool: return _bissplatz_frei(s2, d2, w, other, nm, klein, unter_schild, am_schild, bleib717))
++			if not tp.is_empty():
++				biss_von = tp["platz"]
++				dir = tp["dir"]
++				stand = tp["stand"]
++				biss_t = float(tp["t"]) / maxf(float(tempo.get(nm, 1.0)), 0.1) + HIEB_VERZUG
+ 				sauber = true
+-				break
+-			if biss_von == Vector3.INF and not teil.is_empty():
+-				biss_von = teil[1]
+-				dir = teil[2]
+-				stand = teil[3]
+-				biss_t = teil[4]
+ 	var jump := _weg_len(nm) if nm == "Sprungbiss" else 0.0
+ 	var k := 1.0
+ 	var gap := flat.length() - stand
+@@ -2529,43 +2458,30 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
+ 		print("Bissplatz %s an %s: start %s Luft %.2f Weg %.2f Arena %s %s" % [fighter.id, other.fighter.id, start, luft, weg0, _arena_biss(start, dir, other), _wer_sperrt(start, dir, other)])
+ 	var ar0 := _arena_biss(start, dir, other)     # 1589.4: Weg und Bisshaltung frei nach den Kapseln der Arena
+ 	var frei_ende := luft >= PLATZ_LUFT and weg0 >= WEG_LUFT and ar0     # 1284a
+-	if luft < PLATZ_LUFT or weg0 < WEG_LUFT or not ar0:
++	# 709 Schritt 1: ohne Weg der Schnauze (Sprungbiss, Ziel ein Gegner, ohne Gerüst) derselbe Treffpunkt mit dem festen Stand nach dem
++	# Rand des Ziels in jeder Richtung (438: auf der Schildseite weiter vorn), dazu der Satz; geradewegs heran (1589.4), frei nach
++	# Kapseln, Weg und Satzbahn. Mit Weg der Schnauze gibt es keinen Ersatzplatz: ohne Treffpunkt wartet er (unten, ohne_biss)
++	if not haupt and not frei_ende:
+ 		var tg := Vector3(other.position.x, position.y, other.position.z)
+-		var r0 := Vector2(tg.x - start.x, tg.z - start.z).length()
+-		var best := [minf(luft, weg0) - (0.0 if ar0 else 1.0), dir, start, luft]
+-		var r_satz := r0 - stand     # was über den Bissabstand hinaus zum Satz gehört
+-		for w in [15.0, -15.0, 30.0, -30.0, 45.0, -45.0, 60.0, -60.0].filter(func(x: float) -> bool: return Arena.bissplatz_winkel(x)):
+-			var d2 := dir.rotated(Vector3.UP, deg_to_rad(w))
+-			# 438 (wolf_mess_438, Kleriker 43,8 s: um das Ziel herum gedreht stand der Wolf 0,31 m im Helden und 4 cm im Schild):
+-			# der Rand des Ziels gilt in der neuen Richtung (auf der Schildseite weiter vorn), nicht der alte Abstand
+-			var st2: float = stand + other.vorne(-d2, ZUNGE.has(art()), hoehe_oben()) - other.vorne(-dir, ZUNGE.has(art()), hoehe_oben())
+-			var s2 := tg - d2 * (st2 + r_satz)
+-			if not Arena.geradewegs(Vector2(position.x, position.z), Vector2(s2.x, s2.z), Vector2(tg.x, tg.z)):
+-				continue     # 1589.4: geradewegs heran
+-			var l2 := minf(_platz_luft(s2, d2, other), _seg_gap(s2, s2 + d2 * jump, other) if jump > 0.0 else INF)
+-			var w2 := _weg_luft(position, s2, other) if s2.distance_to(position) > 0.15 else INF
+-			# 438 (wolf_mess_438, Kleriker 66 s: Wolf 1 lief zu einem Bissplatz am rechten Rand, 20 px aus dem Bild): ein Platz
+-			# aus dem Bild nur, wenn keiner im Bild frei ist
+-			var drin := _arena_biss(s2, d2, other)     # 1589.4: Regeln in der Arena (Kapseln), nie im Bild
+-			var wert2 := minf(l2, w2) - (0.0 if drin else 1.0)
+-			if wert2 > best[0]:
+-				best = [wert2, d2, s2, l2]
+-			if l2 >= PLATZ_LUFT and w2 >= WEG_LUFT and drin:
+-				frei_ende = true
+-				break
+-		dir = best[1]
+-		start = best[2]
+-		if best[3] < PLATZ_LUFT and jump > 0.0:
+-			# kurzer Satz aus der Nähe: er läuft (mit Umweg) bis knapp vor das Ziel und springt erst dort
+-			var kurz := minf(jump, 0.2 * _weg_len(nm))
+-			k = kurz / _weg_len(nm)
+-			var rb := Vector2(tg.x - start.x, tg.z - start.z).length()     # 438: Abstand des gewählten Platzes
+-			start = tg - dir * (rb - jump + kurz)
+-			jump = kurz
++		var r_satz := Vector2(tg.x - start.x, tg.z - start.z).length() - stand     # was über den Bissabstand hinaus zum Satz gehört
++		var d0 := dir
++		var fest := func(d2: Vector3) -> Array:
++			return [stand + other.vorne(-d2, ZUNGE.has(art()), hoehe_oben()) - other.vorne(-d0, ZUNGE.has(art()), hoehe_oben()) + r_satz, biss_t, 1.0, 0.0]
++		var von2 := Vector2(position.x, position.z)
++		var tp := treffpunkt(fest, other.position, dir, TREFF_WINKEL.filter(func(x: float) -> bool: return absf(x) <= 60.0 and Arena.bissplatz_winkel(x)),
++				func(s2: Vector3, d2: Vector3, _w: float) -> bool:
++					return Arena.geradewegs(von2, Vector2(s2.x, s2.z), Vector2(tg.x, tg.z)) \
++							and minf(_platz_luft(s2, d2, other), _seg_gap(s2, s2 + d2 * jump, other) if jump > 0.0 else INF) >= PLATZ_LUFT \
++							and (_weg_luft(position, s2, other) if s2.distance_to(position) > 0.15 else INF) >= WEG_LUFT and _arena_biss(s2, d2, other))
++		if not tp.is_empty():
++			dir = tp["dir"]
++			start = tp["platz"]
++			frei_ende = true
+ 		flat = dir * flat.length()
+ 	# 1589.4 (F1; Sokrates 25.11., 16:57 zu Ü22, Chef 16:54 „dass der Wolf jetzt wieder in die Luft beißt“): kein freier Platz nach
+-	# den Kapseln der Arena: er wartet ohne Biss, wo er steht (kein Lauf durch einen anderen, kein Biss ohne Reichweite)
+-	ohne_biss = not frei_ende and not sauber and not _arena_biss(start, dir, other)
++	# den Kapseln der Arena: er wartet ohne Biss, wo er steht (kein Lauf durch einen anderen, kein Biss ohne Reichweite). 709 Schritt 1:
++	# mit Weg der Schnauze zählt nur der Treffpunkt
++	ohne_biss = not sauber if haupt else (not frei_ende and not _arena_biss(start, dir, other))
+ 	if ohne_biss:
+ 		start = position
+ 		jump = 0.0
+@@ -2664,6 +2580,49 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
+ 	return int((t_run + biss_t) * 1000.0 / 0.42)
+ 
+ 
++## 709 Schritt 1: ist der Bissplatz [s2] (Blick [d2] zum Ziel [other], Winkel [w]) frei, frei erreichbar und bleibt der eigene Umriss
++## in Bisshaltung, beim Drehen und auf dem Heimweg vor dem Ziel? (die Prüfungen der alten Bissplatzschleife, 438, 709, 1284a, 1589.4)
++func _bissplatz_frei(s2: Vector3, d2: Vector3, w: float, other, nm: String, klein: bool, unter_schild: bool, am_schild: bool, bleib717: bool) -> bool:
++	if not Arena.geradewegs(Vector2(position.x, position.z), Vector2(s2.x, s2.z), Vector2(other.position.x, other.position.z), 0.15, am_schild):
++		return false     # 1589.4: nur ein Platz, zu dem der Weg geradewegs heran führt
++	var l2 := _platz_luft(s2, d2, other)
++	var w2 := _weg_luft(position, s2, other) if s2.distance_to(position) > 0.15 else INF
++	if l2 < PLATZ_LUFT or w2 < WEG_LUFT or not _arena_biss(s2, d2, other):
++		return false
++	# 709 (wolf_mess_438 Kämpfer: um 40° versetzt lag der Umriss des Wolfs bis 0,24 m im Helden): auch der eigene Umriss in Bisshaltung,
++	# halb und ganz zum Heim gedreht, bleibt vor dem Ziel; gegen das Ziel zählt bei Kleinen nur der Rumpf hinter dem Kopf (1284)
++	var y0 := atan2(d2.x, d2.z) + deg_to_rad(bite[nm][2])
++	var hv := home - s2
++	var y1 := y0 + wrapf(atan2(hv.x, hv.z) + PI - y0, -PI, PI) if _bleib_717() or weg.has("Zurück") else atan2(hv.x, hv.z)
++	var rumpf := _rumpf_ohne_kopf() if unter_schild or (klein and other.schild_unten == INF) else footprint()
++	var r2 := minf(_rumpf_luft(s2, y0, other), _rumpf_luft(s2, y0, null, other, rumpf))
++	# 1284a: gedreht wird erst nach dem Absetzen; ist der Weg dorthin frei, zählen Drehung und Heimweg von dort
++	var dreh_bei := s2
++	var ab2: Vector3 = s2 - d2 * ABSETZEN * _scale()
++	if (bleib717 or weg.has("Ausweichen zurück") or weg.has("Gehen")) and _seg_gap(s2, ab2, other) >= 0.0 \
++			and _rumpf_luft(ab2, y0, null, other) >= r2:
++		dreh_bei = ab2
++	for yw: float in [lerp_angle(y0, y1, 0.5), y1]:
++		r2 = minf(r2, minf(_rumpf_luft(dreh_bei, yw, other), _rumpf_luft(dreh_bei, yw, null, other, rumpf if dreh_bei == s2 else AABB())))
++	# der Heimweg geht am Ziel vorbei: auch er bleibt vor dessen Umriss
++	var h2 := INF
++	var fb := footprint()
++	for i in range(1, 9):
++		h2 = minf(h2, other.clearance(dreh_bei.lerp(home, i / 8.0)) - (fb.end.x - fb.position.x) * 0.5)
++	var r_soll: float = BISS_UMRISS + (ABWEHR_VOR if other.kauf and other._ss() and not unter_schild and not am_schild else 0.0)
++	# der Held dreht sich getroffen oder abwehrend zum Wolf (_face_sanft), den Schild mit: sein Umriss auch so
++	if other.kauf and other._ss() and not am_schild:
++		var tr2 := Transform3D(Basis(Vector3.UP, y0), s2)
++		var zum: Vector3 = s2 - other.position
++		for i in 7:
++			for j in 3:
++				var q := tr2 * Vector3(lerpf(rumpf.position.x, rumpf.end.x, j / 2.0), 0.0, lerpf(rumpf.position.z, rumpf.end.z, i / 6.0))
++				r2 = minf(r2, other.clearance(q, Vector3.INF, atan2(zum.x, zum.z), hoehe_oben()))
++	if OS.get_environment("SCHAU_709") != "":
++		print("709 Bissplatz %s %.0f°: luft %.2f weg %.2f rumpf %.2f/%.2f heim %.2f" % [fighter.id, w, l2, w2, r2, r_soll, h2])
++	return r2 >= r_soll and h2 >= -BISS_UMRISS
++
++
+ ## 438: so viel Luft (m) hätte der Rumpf, stünde das Tier an [p] mit Blick [d], zu allen außer [skip] (auch auf deren Bahn)
+ const PLATZ_LUFT := 0.1
+ ## 438: Luft auf dem Weg von [von] nach [nach], mit dem Umweg, den _detour() wählt
+@@ -2775,28 +2734,39 @@ func _hieb(other, weiter := 0.0) -> int:
+ 	# Waffe durch den Hieb gegen den Körper des Ziels (HIEB_TIEF darin, daneben [weiter] davor), Aufschlag im nächsten Punkt; der
+ 	# eigene Körper bleibt HIEB_KOERPER_LUFT vor Körper und Schild. Ohne gemessenen Weg wie bisher (info „hieb“)
+ 	var auf: float = float(hieb[1])
+-	# nur mit Waffe in der Hand (_hold); Krogg trägt sie im Modell, dann wäre der Kopf die Waffe (_hieb_bahn beim Tier)
+-	var bb: Array = _hieb_bahn("Hieb", deg_to_rad(float(hieb[2]))) if traegt().any(func(g): return g[2] != "" and not String(g[2]).to_lower().contains("shield")) else []
++	# 709 Schritt 1: der Treffpunkt (Platz, Blick, Aufschlag) aus dem Weg der Waffe, ohne Waffe in der Hand der Hand (_hieb_bahn);
++	# um das Ziel herum, so weit geradewegs heran (1589.4, Arena.bissplatz_winkel); ist keiner frei, der gerade Platz, an dem die
++	# Waffe trifft (der Vordere macht Platz, _gasse, F1); erreicht sie das Ziel von nirgends, wartet er ohne Hieb (wie ohne_biss)
++	var bb: Array = _hieb_bahn("Hieb", deg_to_rad(float(hieb[2])))
++	var ohne_hieb := false
+ 	if not bb.is_empty():
+-		var pl: Array = hieb_plan(bb, other.koerper(), other.position, dir, weiter if weiter > 0.0 else -HIEB_TIEF, HIEB_KOERPER_LUFT, other.schild_kapseln())
+-		if OS.get_environment("SCHAU_709") != "":
+-			print("709 Hieb %s an %s: Stand %.2f (Waffe %.2f, Körper %.2f), vorher %.2f" % [fighter.id, other.fighter.id, pl[0], pl[2], pl[3], stand])
+-		if pl[2] > 0.0:
+-			stand = pl[0]
+-			auf = float(pl[1]) / maxf(float(tempo.get("Hieb", 1.0)), 0.1) + HIEB_VERZUG
+-	var start := position + dir * (flat.length() - stand)
+-	# 1589.4 (F1; Chef 25.11., 09:55): steht vor dem Ziel schon ein anderer (Kapseln der Arena), ein Platz um das Ziel herum, so weit
+-	# geradewegs heran (Arena.bissplatz_winkel, geradewegs); sonst der Platz vor dem Ziel (der Vordere macht Platz, _gasse)
+-	if not _arena_biss(start, dir, other):
+-		var tg := Vector3(other.position.x, position.y, other.position.z)
+-		for w in [15.0, -15.0, 30.0, -30.0, 45.0, -45.0]:
+-			var d2 := dir.rotated(Vector3.UP, deg_to_rad(w))
+-			var s2 := tg - d2 * stand
+-			if Arena.bissplatz_winkel(w) and Arena.geradewegs(Vector2(position.x, position.z), Vector2(s2.x, s2.z), Vector2(tg.x, tg.z)) \
+-					and _arena_biss(s2, d2, other):
+-				start = s2
+-				dir = d2
+-				break
++		var ziel: Array = other.koerper()
++		var hind: Array = other.schild_kapseln()
++		var soll: float = weiter if weiter > 0.0 else -HIEB_TIEF
++		var planer := func(d2: Vector3) -> Array: return hieb_plan(bb, ziel, other.position, d2, soll, HIEB_KOERPER_LUFT, hind)
++		var von2 := Vector2(position.x, position.z)
++		var tg2 := Vector2(other.position.x, other.position.z)
++		var tp := treffpunkt(planer, other.position, dir, TREFF_WINKEL.filter(func(x: float) -> bool: return Arena.bissplatz_winkel(x)),
++				func(s2: Vector3, d2: Vector3, _w: float) -> bool: return Arena.geradewegs(von2, Vector2(s2.x, s2.z), tg2) and _arena_biss(s2, d2, other))
++		if tp.is_empty():
++			tp = treffpunkt(planer, other.position, dir, [0.0], func(_s2: Vector3, _d2: Vector3, _w: float) -> bool: return true)
++		if tp.is_empty():
++			ohne_hieb = true
++		else:
++			stand = tp["stand"]
++			dir = tp["dir"]
++			auf = float(tp["t"]) / maxf(float(tempo.get("Hieb", 1.0)), 0.1) + HIEB_VERZUG
++	var start := Vector3(other.position.x, position.y, other.position.z) - dir * stand if not ohne_hieb else position
++	# 1589.4 (DESIGN-GEGNER.md 5, wege_15894 stur): Untote und Krogg setzen sich nicht ab; liegt der Treffpunkt weiter vom Ziel, schlagen
++	# sie von hier (Rest an Schritt 3)
++	if not ohne_hieb and not Arena.setzt_ab(String(fighter.monster.get("id", ""))) \
++			and Vector2(start.x - other.position.x, start.z - other.position.z).length() > flat.length():
++		start = position
++		dir = flat.normalized()
++	if ohne_hieb:
++		dir = flat.normalized()
++	if OS.get_environment("SCHAU_709") != "":
++		print("709 Hieb %s an %s: Stand %.2f, ohne Hieb %s, Waffe %s" % [fighter.id, other.fighter.id, stand, ohne_hieb, not bb.is_empty()])
+ 	var schlag := atan2(dir.x, dir.z) + deg_to_rad(float(hieb[2]))
+ 	angriff_von = start     # die Schneide, nicht die Körperachse zum Ziel
+ 	var t_gasse := _gasse(position, start, other) if start.distance_to(position) > 0.12 else 0.0     # 1589.4: ein Eigener im Weg geht beiseite
+@@ -2809,7 +2779,7 @@ func _hieb(other, weiter := 0.0) -> int:
+ 	var yaw := rotation.y
+ 	var t_run := 0.0
+ 	var run := start.distance_to(position)
+-	if run > 0.12 and flat.length() > stand:
++	if run > 0.12 and Vector2(start.x - other.position.x, start.z - other.position.z).length() < flat.length():     # 709: der Platz liegt näher am Ziel
+ 		# 399.2: um die anderen herum wie die Heldin
+ 		var via := position     # 1589.4: gerade Strecke, kein Umweg
+ 		var pts := [start] if via == position else [via, start]
+@@ -2837,15 +2807,17 @@ func _hieb(other, weiter := 0.0) -> int:
+ 	t_run += d2[0]
+ 	var bl: float = anim.get_animation("Hieb").length if anim and anim.has_animation("Hieb") else 0.9
+ 	# 1000: aus der gehaltenen Lage beginnt der Hieb an der Stelle, die sie zeigt (die Axt ist schon oben), ohne zweites Ausholen
+-	var oben := ausgeholt()
++	var oben := ausgeholt() and not ohne_hieb
+ 	var t0: float = ausholer.stelle() if oben else 0.0
+ 	if oben:
+ 		ausholer.fest = true
+ 		auf = maxf(0.0, auf - t0 / maxf(float(tempo.get("Hieb", 1.0)), 0.1))
+ 		bl -= t0
+ 	tween.tween_callback(func():
+-		gang = "hieb"
+-		if oben and ausholer != null and ausholer.an:
++		gang = "hieb" if not ohne_hieb else ""
++		if ohne_hieb:     # 709 Schritt 1: kein Treffpunkt, er wartet (das Würfeln bleibt bis Schritt 2)
++			_play("Stehen", 0.1)
++		elif oben and ausholer != null and ausholer.an:
+ 			_play("Hieb", 0.0)
+ 			anim.seek(t0, true)
+ 			ausholer.aus_sofort()
+@@ -3109,51 +3081,45 @@ func strike(other, e: Dictionary) -> int:
+ 		hold = ms * (STEP_BACK - STEP_HOLD) / 1000.0
+ 		back = clampf(reach.length() / HERO_BACK_MPS, HERO_BACK_S, HERO_BACK_MAX_S)
+ 	var there := position + reach
+-	# 2046 (wege_15894 ohne Kaufmodelle, SKELETONS: der Söldner ging zum Hieb 0,21 m durch den Helden): ohne Kaufmodell dieselbe Arena
+-	# wie _held_schlag (Sokrates 25.11., 23:22 zu Ü28 (1), F10): Platz am Ziel frei, sonst ein Platz um das Ziel, sonst wartet er
+-	# ohne Hieb, wo er steht
++	var tg := Vector3(to.x, position.y, to.z)
+ 	var ohne_hieb := false
+-	if hero and reach.length() > 0.01 and not (_stand_frei(there, other) and _arena_biss(there, reach.normalized(), other) \
+-			and _am_ziel_vorbei(there, other)):
+-		ohne_hieb = true
+-		var off := there - to
+-		for w in [25.0, -25.0, 50.0, -50.0, 75.0, -75.0]:
+-			var p2 := to + off.rotated(Vector3.UP, deg_to_rad(w))
+-			var y2 := atan2((to - p2).x, (to - p2).z)
+-			if _stand_frei(p2, other) and _arena_biss(p2, (to - p2).normalized(), other) \
+-					and Arena.kapsel_abstand(kapsel_bei(Vector2(p2.x, p2.z), y2), other.umriss_kapsel()) >= 0.0 and _am_ziel_vorbei(p2, other):
+-				there = p2
+-				ohne_hieb = false
+-				break
+-		if ohne_hieb:
+-			there = position
+-	# 1589.4 (F1; Chef 25.11., 09:55, Fledermaus nach der Kapsel): ist der Platz am Ziel nach den Kapseln der Arena besetzt, ein Platz
+-	# um das Ziel herum, so weit geradewegs heran (wie _hieb); sonst der Platz vor dem Ziel (der Vordere macht Platz, _gasse)
+-	if not hero and reach.length() > 0.12 and not _arena_biss(there, reach.normalized(), other):
+-		var tg := Vector3(to.x, position.y, to.z)
+-		var vor := tg - there     # vom Platz zum Ziel, gleicher Abstand
+-		for w in [15.0, -15.0, 30.0, -30.0, 45.0, -45.0, 60.0, -60.0, 75.0, -75.0, 90.0, -90.0]:
+-			var s2 := tg - vor.rotated(Vector3.UP, deg_to_rad(w))
+-			if Arena.bissplatz_winkel(w, not weg.has("Gehen")) and Arena.geradewegs(Vector2(position.x, position.z), Vector2(s2.x, s2.z), Vector2(tg.x, tg.z)) \
+-					and _arena_biss(s2, (tg - s2).normalized(), other):
+-				there = s2
+-				break
+-		# Flieger ohne freien Platz (Sokrates 15:26 zu Ü21: er wartet mit dem Biss, bis einer frei wird): wer vor dem Ziel steht, geht
+-		# erst in seinem eigenen Zug (717.1); so weit heran, wie es frei ist, und dort warten (kein Flug durch einen anderen)
+-		if not weg.has("Gehen") and not _arena_biss(there, (tg - there).normalized(), other):
+-			var lo := 0.0
+-			var hi := 1.0
+-			for i in 10:
+-				var m := 0.5 * (lo + hi)
+-				var q := position.lerp(there, m)
+-				if _arena_biss(q, (tg - q).normalized(), other):
+-					lo = m
+-				else:
+-					hi = m
+-			there = position.lerp(there, lo)
++	var aus_bahn := false
++	# 709 Schritt 1: der eine Treffpunkt auch hier. 2046: der Held ohne Kaufmodell (dieselbe Arena wie _held_schlag, Sokrates 25.11.,
++	# 23:22 zu Ü28 (1), F10): der Platz am Ziel frei, sonst einer um das Ziel, sonst wartet er ohne Hieb, wo er steht
++	if hero and reach.length() > 0.01:
++		var st_h: float = Vector2(tg.x - there.x, tg.z - there.z).length()
++		var tp_h := treffpunkt(func(_d2: Vector3) -> Array: return [st_h, 0.0, 1.0, 0.0], to, reach.normalized(), TREFF_WINKEL,
++				func(p2: Vector3, d2: Vector3, _w: float) -> bool: return _heldplatz_frei(p2, d2, other))
++		ohne_hieb = tp_h.is_empty()
++		there = position if ohne_hieb else tp_h["platz"]
++	# 1589.4 (F1; Chef 25.11., 09:55, Fledermaus nach der Kapsel), 709 Schritt 1: der Ausfall des Tiers zum Treffpunkt aus dem Weg seines
++	# Kopfs im Biss (_hieb_bahn), um das Ziel herum, so weit geradewegs heran; ohne Weg der Stand von eben. Flieger ohne freien Platz
++	# (Sokrates 15:26 zu Ü21: er wartet mit dem Biss, bis einer frei wird) und jeder ohne Treffpunkt wartet, wo er steht
++	elif not hero and not leap:
++		var bb: Array = _hieb_bahn("Biss") if anim and anim.has_animation("Biss") else []
++		var daneben: bool = e.get("roll") != null and Mars.ist_angriff(e.roll) and not e.roll[4]
++		var planer: Callable
++		if not bb.is_empty():
++			aus_bahn = true
++			var ziel: Array = other.koerper()
++			var hind: Array = other.schild_kapseln() + other.klingen_kapseln()
++			var soll: float = BISS_DANEBEN if daneben else -BISS_TIEF
++			planer = func(d2: Vector3) -> Array: return hieb_plan(bb, ziel, to, d2, soll, BISS_LUFT, hind)
++		else:
++			var st_t: float = Vector2(tg.x - there.x, tg.z - there.z).length()
++			planer = func(_d2: Vector3) -> Array: return [st_t, 0.0, 1.0, 0.0]
++		var von2 := Vector2(position.x, position.z)
++		var flieger: bool = not weg.has("Gehen")
++		var tp_t := treffpunkt(planer, to, (tg - position).normalized() if (tg - position).length() > 0.01 else basis.z, TREFF_WINKEL,
++				func(s2: Vector3, d2: Vector3, w: float) -> bool:
++					return Arena.bissplatz_winkel(w, flieger) and Arena.geradewegs(von2, Vector2(s2.x, s2.z), Vector2(tg.x, tg.z)) and _arena_biss(s2, d2, other))
++		ohne_hieb = tp_t.is_empty()
++		there = position if ohne_hieb else tp_t["platz"]
++		if aus_bahn and not ohne_hieb:
++			ms = int(maxf(0.15, float(tp_t["t"]) / maxf(float(tempo.get("Biss", 1.0)), 0.1) + HIEB_VERZUG) * 1000.0 / STEP_HOLD)
+ 	# 1589.4 (wege_15894 25.11.: die Fledermaus biss mit ihrer Mitte bis an den Rand des Helden): die eigene Mitte bleibt vor dem Umriss
+ 	# des Ziels; sonst so weit zurück, wie nötig
+-	if not hero and there.distance_to(position) > 0.01:
++	if not hero and not aus_bahn and there.distance_to(position) > 0.01:
+ 		var zk: Array = other.umriss_kapsel()
+ 		var yb := atan2((to - there).x, (to - there).z)
+ 		var kb: Array = kapsel_bei(Vector2(there.x, there.z), yb)
+@@ -3167,7 +3133,7 @@ func strike(other, e: Dictionary) -> int:
+ 	# 2046: der Held ohne Kaufmodell geht mit Blick zum Weg wie _held_schlag (wege_15894 quer 59° zum Platz neben dem Ziel), am Ziel
+ 	# dreht er zum Ziel
+ 	var seitlich: bool = hero and there.distance_to(position) > 0.12
+-	_face(there - position if seitlich else to - position)
++	_face(there - position if seitlich else (tg - there if not hero and not ohne_hieb and there.distance_to(tg) > 0.01 else to - position))
+ 	_play("Stehen" if ohne_hieb else ("Sprung" if leap else ("Biss" if fighter.monster != null else "Hieb")), 0.05)
+ 	if tween and tween.is_running():
+ 		tween.kill()
+@@ -3302,7 +3268,10 @@ func _held_schlag(other, weiter := 0.0) -> int:
+ 	# den Hieb gegen den Körper des Ziels; beim Treffer dringt sie HIEB_TIEF ein, daneben bleibt sie [weiter] davor. Der Aufschlag
+ 	# ist der Augenblick, in dem sie ihm am nächsten ist. Körper und Schild in Ruhe bleiben HIEB_KOERPER_LUFT vor dem Umriss; ein
+ 	# Hieb, der das Ziel von dort nicht erreicht (flach über die Schnecke), wird nicht gewählt, solange ein anderer es erreicht
++	var tp := {}     # 709 Schritt 1: der Treffpunkt
++	var hat_plan := false
+ 	if flat.length() > 0.01 and not _hieb_bahn(hn).is_empty():
++		hat_plan = true
+ 		var us := Time.get_ticks_usec()
+ 		var d := flat.normalized()
+ 		var ziel: Array = other.koerper_ruhe() if other.has_method("koerper_ruhe") else other.koerper()
+@@ -3339,41 +3308,32 @@ func _held_schlag(other, weiter := 0.0) -> int:
+ 		if OS.get_environment("SCHAU_709") != "":
+ 			print("709 Ziel %s: pos %s glob %s heim %s; gang %s, tween %s, bahn %d, heim %.2f m weg" % [other.fighter.id, other.position, other.global_position, other.home, other.gang, other.tween != null and other.tween.is_running(), other.bahn.size(), Vector2(other.home.x - other.position.x, other.home.z - other.position.z).length()])
+ 			print("709 Hieb %s %s an %s: Stand %.2f (Klinge %.2f, Körper %.2f), Abstand jetzt %.2f, Aufschlag %.2f s, %d µs, Pläne %d" % [fighter.id, hn, other.fighter.id, plan[0], plan[2], plan[3], flat.length(), auf, Time.get_ticks_usec() - us, plaene.size()])
+-	var start := position + flat.normalized() * maxf(0.0, flat.length() - stand) if flat.length() > 0.01 else position
+-	# 595: seitlich so weit, dass der tiefste Punkt der Klinge auf die Mitte des niedrigen Ziels fällt; der Blick bleibt zum Ziel parallel
+-	var blick: Vector3 = to - start
+-	if seit != 0.0 and flat.length() > 0.01:
+-		blick = flat.normalized()
+-		start -= Basis(Vector3.UP, atan2(blick.x, blick.z)) * Vector3(seit, 0.0, 0.0)
+-	# 717 C (wolf_mess_438: der abgesetzte Wolf stand dort, wo der Held zum Hieb auf einen anderen hintrat, 22 cm ineinander): steht am
+-	# Platz des Hiebs ein anderer, tritt der Held seitlich versetzt an das Ziel heran
+-	# 1589.4 (Chef 25.11., 09:55): der Held steht nicht im Umriss seines Ziels (Kapsel; seitlich versetzt am niedrigen, langen Ziel
+-	# stand er sonst bis 0,39 m in der Säureschnecke): so weit zurück, bis die Kapseln frei sind
+-	if flat.length() > 0.01:
+-		var zk: Array = other.umriss_kapsel()
+-		var zur := flat.normalized()
+-		for i in 40:
+-			if Arena.kapsel_abstand(kapsel_bei(Vector2(start.x, start.z), rotation.y), zk) >= 0.0:
+-				break
+-			start -= zur * 0.05
+-	# 1589.4 (F1, Versperren): auch der Weg dorthin frei nach den Kapseln der Arena (nicht durch einen anderen hindurch)
+-	# 1589.4 (Sokrates 25.11., 23:22 zu Ü28 (1), F10): findet er auch dort keinen freien Platz, wartet er ohne Hieb, wo er steht, wie der
+-	# Wolf (ohne_biss); nie durch einen Körper, nie zu kurz
++		# 709 Schritt 1: der eine Treffpunkt mit dem gewählten Hieb, um das Ziel herum; Blick aus dem Platz (Ursache blick: der Blick blieb
++		# der vor dem Versatz gerechnete), Stand aus dem Plan in dieser Richtung (Ursache platz: der Versatz behielt den alten Abstand)
++		var hn_t := hn
++		var seit_t := seit
++		var planer := func(d2: Vector3) -> Array: return _hieb_plan_merk(hn_t, other, ziel, to, d2, soll, seit_t)
++		tp = treffpunkt(planer, to, d, TREFF_WINKEL, func(p2: Vector3, d2: Vector3, _w: float) -> bool: return _heldplatz_frei(p2, d2, other), seit)
++		if not tp.is_empty():
++			stand_voll = tp["stand"]
++			auf = float(tp["t"]) / maxf(float(tempo.get(hn, 1.0)), 0.1) + HIEB_VERZUG
++	var start := position
++	var blick: Vector3 = to - position
+ 	var ohne_hieb := false
+-	if flat.length() > 0.01 and not (_stand_frei(start, other) and _arena_biss(start, flat.normalized(), other) and _am_ziel_vorbei(start, other)):
+-		ohne_hieb = true
+-		var off := start - to
+-		for w in [25.0, -25.0, 50.0, -50.0, 75.0, -75.0]:
+-			var p2 := to + off.rotated(Vector3.UP, deg_to_rad(w))
+-			# auch dort nicht im Umriss des Ziels (wege_15894 25.11.: um die Mitte der langen Säureschnecke gedreht stand er 0,39 m darin)
+-			var y2 := atan2((to - p2).x, (to - p2).z)
+-			if _stand_frei(p2, other) and _arena_biss(p2, (to - p2).normalized(), other) \
+-					and Arena.kapsel_abstand(kapsel_bei(Vector2(p2.x, p2.z), y2), other.umriss_kapsel()) >= 0.0 and _am_ziel_vorbei(p2, other):
+-				start = p2
+-				ohne_hieb = false
+-				break
+-		if ohne_hieb:
+-			start = position
++	if hat_plan:
++		# 709 Schritt 1: ohne Treffpunkt wartet er ohne Hieb, wo er steht (wie ohne_biss; das Würfeln bleibt bis Schritt 2)
++		ohne_hieb = tp.is_empty()
++		if not ohne_hieb:
++			start = tp["platz"]
++			blick = tp["dir"]
++	elif flat.length() > 0.01:
++		# ohne gemessenen Weg der Klinge: der Stand nach dem Rand des Ziels, geradeaus oder um das Ziel gedreht, über denselben Treffpunkt
++		var fest := func(_d2: Vector3) -> Array: return [stand, auf, 1.0, 0.0]
++		tp = treffpunkt(fest, to, flat.normalized(), TREFF_WINKEL, func(p2: Vector3, d2: Vector3, _w: float) -> bool: return _heldplatz_frei(p2, d2, other))
++		ohne_hieb = tp.is_empty()
++		if not ohne_hieb:
++			start = tp["platz"]
++			blick = tp["dir"]
+ 	if OS.get_environment("SCHAU_HIEB") != "":
+ 		print("1589.4 Hieb %s an %s: von %s nach %s, vorbei %s, ohne Hieb %s, Ziel-Kapsel %s, andere %s" % [fighter.id, other.fighter.id, position, start, _am_ziel_vorbei(start, other), ohne_hieb, other.umriss_kapsel(), _kreise(other)])
+ 	if tween and tween.is_running():
+@@ -3402,14 +3362,21 @@ func _held_schlag(other, weiter := 0.0) -> int:
+ 			gn = "SS_WalkForward"
+ 			gf = ANGRIFF_GANG
+ 		var von := position
++		# 709 Schritt 1: liegt der Treffpunkt weiter vom Ziel als er steht, geht er rückwärts hin, das Gesicht zum Ziel
++		var rueck: bool = Vector2(start.x - to.x, start.z - to.z).length() > flat.length()
++		if rueck:
++			gn = "SS_WalkBackwards" if anim.has_animation("SS_WalkBackwards") else "Gehen"
++			gf = 1.0
+ 		for q in pts:
+ 			var a: Vector3 = q - von
+ 			tween.tween_callback(func():
+-				_face(a)
++				_face(blick if rueck else a)
+ 				_play(gn, 0.12)
+-				if gf != 1.0:
++				if rueck and gn == "Gehen":
++					anim.play(gn, 0.12, -1.0)
++				elif gf != 1.0:
+ 					anim.play(gn, 0.12, float(tempo.get(gn, 1.0)) * gf))
+-			var t: float = von.distance_to(q) / (_held_mps(gn) * gf)
++			var t: float = von.distance_to(q) / (maxf(_held_mps(gn), 0.3) * gf)
+ 			tween.tween_property(self, "position", q, t)
+ 			t_run += t
+ 			von = q
+@@ -3455,6 +3422,13 @@ func _held_schlag(other, weiter := 0.0) -> int:
+ 	return int((t_run + auf) * 1000.0 / 0.42)
+ 
+ 
++## 709 Schritt 1: Platz [p2] für den Hieb (Blick [d2]) frei? Kein anderer zu nah, Weg und Stand frei nach der Arena, nicht im Umriss
++## des Ziels, der Weg nicht durch es (1589.4, wege_15894)
++func _heldplatz_frei(p2: Vector3, d2: Vector3, other) -> bool:
++	return _stand_frei(p2, other) and _arena_biss(p2, d2, other) \
++			and Arena.kapsel_abstand(kapsel_bei(Vector2(p2.x, p2.z), atan2(d2.x, d2.z)), other.umriss_kapsel()) >= 0.0 and _am_ziel_vorbei(p2, other)
++
++
+ ## Rückweg der Heldin: rückwärts, ohne Umdrehen (beim Umdrehen sah man Brust und Schildinnenseite: „andere Ausrüstung“, Helfer
+ ## Lauf 126), mit Gehen rückwärts statt Gleiten (Prüfer Runde 3b), um die anderen herum
+ func _back_home(back: float, skip) -> void:
+@@ -3940,6 +3914,7 @@ func _landepunkt(hn: String) -> Vector3:
+ 
+ 
+ const BISS_TEILE := ["head", "jaw", "tongue", "kopf", "fang", "mouth", "maul", "schnauze", "beak"]
++const HAND_TEILE := ["hand", "wrist", "palm", "fist", "finger", "claw", "-wr"]
+ var hieb_bahn := {}
+ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
+ 	if hieb_bahn.has(hn):
+@@ -3965,6 +3940,9 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
+ 		for mm in at.find_children("*", "MeshInstance3D", true, false):
+ 			(schild if was.contains("shield") else klinge).append([at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()])
+ 	var tier: bool = fighter.monster != null and klinge.is_empty()
++	# 709 Schritt 1 (Gruppe ohnewaffe: Skelett und Wiedergänger schlugen mit der Hand 0,6–1,1 m vor dem Körper): wer auf zwei Beinen
++	# ohne Waffe schlägt, dessen Hand ist die Waffe, wie beim Tier der Kopf
++	var teile: Array = HAND_TEILE if tier and _zweibeiner() else BISS_TEILE
+ 	if klinge.is_empty() and not tier:
+ 		return out
+ 	var vor := String(anim.current_animation)
+@@ -3984,13 +3962,14 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
+ 			for c in ks:
+ 				var nm := String(c[3]).to_lower() if c.size() > 3 else ""
+ 				var waffe := false
+-				for w in BISS_TEILE:
++				for w in teile:
+ 					if nm.contains(w):
+ 						waffe = true
+ 						break
+ 				if waffe:
+ 					kl.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), c[2]])
+-				elif float(c[2]) >= 0.04 and not (nm.contains("neck") or nm.contains("hals")):     # 709: der Hals folgt dem Kopf
++				elif float(c[2]) >= 0.04 and not (nm.contains("neck") or nm.contains("hals")) \
++						and not (teile == HAND_TEILE and (nm.contains("arm") or nm.contains("elbow"))):     # 709: der Hals folgt dem Kopf, der Arm der Hand
+ 					kp.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), c[2]])
+ 		else:
+ 			for g in klinge:
+@@ -4162,6 +4141,30 @@ static func _strecke(sk: Skeleton3D, g: Array, inv: Transform3D, flach := false)
+ 	return out if flach else out[0]
+ 
+ 
++## 709 Schritt 1 (Chef 30.11., 20:21, Vorlage 709 A; Vorbild Epic „Motion Warping“: ein Zielpunkt je Angriff): der eine Treffpunkt
++## für Biss, Gegnerhieb, Tierausfall und Heldenhieb. Je Winkel [winkel] (Grad, um das Ziel von [dir] aus) der Plan der Waffe aus
++## diesem Platz ([planer]: Richtung -> hieb_plan), der Platz in seinem Abstand vor [to], [seit] m seitlich (595), geprüft mit [frei]
++## (Platz, Richtung, Winkel) -> bool. Gilt nur, wo die Waffe den Körper erreicht, ohne dass Körper oder Schild hineingehen (kein
++## Teilplatz). Ergebnis {platz, dir: Blick zum Ziel aus dem Platz, t: Aufschlag im Clip (s), stand, plan, w} oder {} (keiner)
++const TREFF_WINKEL := [0.0, 15.0, -15.0, 30.0, -30.0, 45.0, -45.0, 60.0, -60.0, 75.0, -75.0, 90.0, -90.0]
++func treffpunkt(planer: Callable, to: Vector3, dir: Vector3, winkel: Array, frei: Callable, seit := 0.0) -> Dictionary:
++	var tg := Vector3(to.x, position.y, to.z)
++	for w: float in winkel:
++		var d2 := dir.rotated(Vector3.UP, deg_to_rad(w))
++		var pl: Array = planer.call(d2)
++		if pl.is_empty() or float(pl[2]) <= 0.0 or float(pl[2]) < float(pl[3]) - 0.02:
++			continue
++		var s2: Vector3 = tg - d2 * float(pl[0])
++		if seit != 0.0:
++			s2 -= Basis(Vector3.UP, atan2(d2.x, d2.z)) * Vector3(seit, 0.0, 0.0)
++		if not frei.call(s2, d2, w):
++			continue
++		if OS.get_environment("SCHAU_709") != "":
++			print("709 Treffpunkt %s: %.0f°, Stand %.2f, Aufschlag %.2f s" % [fighter.id, w, pl[0], pl[1]])
++		return {"platz": s2, "dir": d2, "t": float(pl[1]), "stand": float(pl[0]), "plan": pl, "w": w}
++	return {}
++
++
+ ## 709: hieb_plan, gemerkt je Hieb, Art des Ziels, Treffer oder daneben und Blickwinkel des Ziels zur Figur (15°-Stufen): das
+ ## Ziel steht dabei in seiner Ruhe, der Plan gilt wieder (gegen die flache Schnecke kostet er sonst bis 0,1 s)
+ static var hieb_plaene := {}
