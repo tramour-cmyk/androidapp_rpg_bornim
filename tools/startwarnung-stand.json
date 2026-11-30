@@ -11,6 +11,11 @@
   "text": "Inhaltsverzeichnis docs/README.md, ohne Zeile im Inhaltsverzeichnis: LISTE-LEHREN.md",
   "vorgang": "1977"
  },
+ "969": {
+  "besitzer": "Arbeitsplaner",
+  "seit": "2026-11-30T09:07+01:00",
+  "text": "docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen"
+ },
  "regel:startbar.py:UNLESBAR N: Besitzer „Wochenzählung“ (nu": {
   "besitzer": "Disponent",
   "seit": "2026-11-24T18:41+01:00",
