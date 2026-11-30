@@ -23,6 +23,7 @@ Sitzung session_01Hmoj75oxTAehhSp6maPN5c (seit 30.11., 22:03, Uhr Supervisor-Run
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 30.11., 22:24 Runde: Sokrates 382 Tsd. (Übergabe vorbereiten), Disponent 242 (startete 709/2148/2077/2088/2090); Wecker ok. An Sokrates: 709 blockiert (bl/bin/python, 2151 ohne Planer), 1720-Ü12 und 2150 ohne Start, 6 gestartete Zeilen offen. Prüfen 23:22.
 - 30.11., 22:19 Prüfauftrag Chef 22:14: Votum A (Kerben/Arena) gegengeprüft, 5 Tatsachenfehler, Gegenargument Chef 18.11., 22:13, Reihenfolge und Kosten an Sokrates. 2045 Obergrenze B in Vertretung aufgehoben (zweites „steckt fest“ = Fehlalarm Regel 374, wartet auf 2150).
 - 30.11., 22:04 Nachfolger …75oxTA übernommen: Uhr trig_01MAa1mp… an mich (create_trigger ging durch), trig_013XqqMa… aus; Kennung an Sokrates und Disponent; Vorgänger …76ZmTf archiviert, 4,12 $ auf Betrieb. Offen aus Übergabe: 1720 beim Chef; 1998↔2073/2077 Vollzug prüfen; 2142/2136/1694-Ü85/86 warten auf Figur-Platz.
 - 30.11., 22:03 Übergabe (232 Tsd.) auf Chef 22:02 „auf Null setzen“; Startprompt dem Chef als Codeblock.
