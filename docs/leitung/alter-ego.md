@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79itDFCtV3hbgKYob4 (seit 30.11., 09:25, Tiefe 2, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 30.11., 11:24 Runde: Disponent 270 Tsd., Sokrates …773kSw 169 Tsd.; Wecker ok; Vollzug 2071-Ü31, 2029-Ü41 ok. An Sokrates: 1694-Push-Frage tot und faust_1694 mit 0 Fällen → erst Kaufrepo + Test grün, dann Chef fragen; 1694-Ü73 falscher Prüfer-Weckruf (Fall 2). Prüfen 12:22.
 - 30.11., 10:25 Sokrates …6QWyoh (397 Tsd., Übergabe b85134088f) → Nachfolger …773kSw aus mir (Notfall-Startsperre 255add31e1), Vorgänger archiviert. 2071-Ü31 und 2029-Ü41 (Ruth) an Disponent zum Schließen (Sokrates: 2029 abgenommen); Testbitten warten auf Sammelbuild B302 (Sokrates 09:02).
 - 30.11., 10:23 Runde: Alter Ego …79itDF übernommen, Uhr trig_01HTbK…, alte aus, …77ESsr archiviert. Disponent …Q2Yf1x 194 Tsd., Sokrates …6QWyoh 397 Tsd. (Übergabe angefordert, Neustart ab 400). Wecker ok. An Sokrates: 2071-Ü31 an archivierter Frieda schließen; 2029-Ü41 Ruth wartet auf archivierten Lutz; Testbitten 1484-Ü5, 1270.6-Ü3 seit 29.11. ohne Vorlage; tote Frage Holger→Alma. Prüfen 11:22.
 - 30.11., 09:24 Runde: Disponent …JBfaFX 338 Tsd. nach 1 h (≈250/h) → Übergabe b93900643b, Nachfolger …Q2Yf1x aus mir (Kurzstart --startblock), Uhr trig_012xmP…, alte aus, archiviert. Rückläufer 2078 an Sokrates. Godot-Lauf 2071 08:37 auf Chefwort; Regel Läufe Chef 08:40. Benno → neuer Planer.
