@@ -56,6 +56,12 @@ const GLUEHEN_SCHWELLE := 0.9     # Abgleich am Rechner: 1,0 zeigt im Renderer m
 const GLUEHEN_KRAFT := 1.3
 static var gluehen_zwang := -2    # -2 Argumente noch nicht gelesen, -1 nach der Grafikstufe, 0/1 Bildlauf
 
+## 2127: beleuchtetes Standardmaterial matt nach Lambert; Burley (Vorgabe) bekommt im Renderer mobile (lavapipe) von Sonne und Mond
+## kein Licht (Godot 4.7.2 scene_forward_lights_inc.glsl Z. 232–238), nach der Formel ist es hier gleich Lambert
+static func matt(m: StandardMaterial3D) -> StandardMaterial3D:
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
+	return m
+
 static func gluehen_an() -> bool:
 	if gluehen_zwang == -2:
 		gluehen_zwang = -1

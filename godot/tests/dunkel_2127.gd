@@ -68,7 +68,7 @@ func _lauf() -> void:
 					sm.set_shader_parameter("toenung", c)   # linear (wie heldfigur.gd)
 					m = sm
 				else:
-					var st := StandardMaterial3D.new()
+					var st := Licht.matt(StandardMaterial3D.new())   # 2127 Behebung: wie das Spiel (fackel.gd, kampf_ui.gd)
 					st.albedo_color = Color(c.x, c.y, c.z).linear_to_srgb()
 					st.roughness = 1.0
 					st.metallic_specular = 0.0

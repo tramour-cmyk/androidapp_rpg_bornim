@@ -1884,7 +1884,7 @@ static func pfeil_koerper(lang: float) -> Node3D:
 			n.set_meta("quelle", "avr")
 			return n
 	# eigener: dunkler Schaft, Eisenspitze, drei graubraune Federn (wie zauber.gd _arrow)
-	var mat := StandardMaterial3D.new()
+	var mat := Licht.matt(StandardMaterial3D.new())   # 2127
 	mat.albedo_color = Color("6a5038")
 	var schaft := MeshInstance3D.new()
 	var zy := CylinderMesh.new()
@@ -1896,7 +1896,7 @@ static func pfeil_koerper(lang: float) -> Node3D:
 	schaft.material_override = mat
 	schaft.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0, -lang * 0.45))
 	n.add_child(schaft)
-	var eisen := StandardMaterial3D.new()
+	var eisen := Licht.matt(StandardMaterial3D.new())
 	eisen.albedo_color = Color("3a3a3c")
 	var sp := MeshInstance3D.new()
 	var ke := CylinderMesh.new()
@@ -1908,7 +1908,7 @@ static func pfeil_koerper(lang: float) -> Node3D:
 	sp.material_override = eisen
 	sp.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0, -lang * 0.95))
 	n.add_child(sp)
-	var feder := StandardMaterial3D.new()
+	var feder := Licht.matt(StandardMaterial3D.new())
 	feder.albedo_color = Color("a08c6c")
 	feder.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for i in 3:
