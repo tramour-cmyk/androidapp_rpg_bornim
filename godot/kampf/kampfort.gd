@@ -21,6 +21,8 @@ const Signatur = preload("res://kampf/signatur.gd")
 const PITCH := 25.0
 const LENS := 1.5
 const MID := 0.64
+## 2071 B: um so viel zieht die Grundstellung der Kampfkamera auf (_fit_camera)
+const AUFZUG := 1.0
 const AXIS := 30.0
 const FRONT_M := 1.4
 const BACK_M := 2.9
@@ -654,6 +656,12 @@ func _fit_camera() -> void:
 	cam.rotation = Vector3.ZERO
 	cam.size = cam.near * vs.y / f_px
 	cam.frustum_offset = Vector2(0, (horizon_y - vs.y / 2.0) * cam.near / f_px)
+	# 2071 B (Chef 29.11., 17:53: „Die Kamera zieht so weit auf, dass die ganze Arena im Bild ist“; vorläufig bis 1402): die Grundstellung
+	# zieht um die Mitte der Szene auf (wie _rand_anwenden mit rand_z = 1 / AUFZUG); Maß aus probe/aufzug_2071.gd, docs/entwurf/2071-beleg.md
+	var per := cam.size / vs.y
+	var mitte := Vector2(cam.frustum_offset.x + (w / 2.0 - vs.x / 2.0) * per, cam.frustum_offset.y - (h / 2.0 - vs.y / 2.0) * per)
+	cam.size *= AUFZUG
+	cam.frustum_offset = mitte + (cam.frustum_offset - mitte) * AUFZUG
 	base_size = cam.size
 	base_off = cam.frustum_offset
 	if forest:
