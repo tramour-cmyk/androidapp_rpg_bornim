@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 15:51, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 16:12, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -31,14 +31,14 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
 | ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 68 (66) | 22 | 1 | 1 | 23 | 1404 (Kampf) Machbarkeitsstudie Kampf mit zwei Waffen, ohne Sp… |
-| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (40) | 25 | 5 | 3 | 9 | 1709 (Figur) Blender-Probe gemeinsam am PC des Chefs, Sonntag… |
+| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 41 (40) | 24 | 3 | 3 | 10 | 1709 (Figur) Blender-Probe gemeinsam am PC des Chefs, Sonntag… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 29 (29) | 0 | 0 | 1 | 5 | 145 (Welt) Karten je Kapitel zum Drucken |
 | ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 0 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
 | ↳ **12** Bedienung und Oberfläche | 6 (6) | 0 | 0 | 0 | 3 | 531a (Oberfläche) Rückfrage: Bewegungspaket „Campfire“ für Garrick… |
 | ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 2 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
-| ↳ **6** Technik, Leistung, Build | 24 (24) | 12 | 2 | 2 | 0 | 1720 (Technik) Vordergrund deckt bis zur halben Bildfläche schwa… |
-| **7** Firma: Werkzeuge und Abläufe | 114 (135) | 66 | 3 | 0 | 26 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
+| ↳ **6** Technik, Leistung, Build | 24 (24) | 12 | 0 | 2 | 0 | 1720 (Technik) Vordergrund deckt bis zur halben Bildfläche schwa… |
+| **7** Firma: Werkzeuge und Abläufe | 115 (135) | 66 | 2 | 0 | 26 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
 | **8** Marktstart | 10 (10) | 0 | 0 | 0 | 5 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
 | **9** Übriges | 1 (0) | 1 | 0 | 0 | 0 | 2128 (Arbeitsplaner) Film 458.3 taugt nicht als Beleg: Held nackt stat… |
 
@@ -46,11 +46,11 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 
 
 | | heute | gestern | Woche | Monat (seit 07.11.) |
 |---|---|---|---|---|
-| erledigt | 53 | 13 | 53 | 1557 |
-| neu | 37 | 22 | 37 | 1660 |
+| erledigt | 54 | 13 | 54 | 1558 |
+| neu | 38 | 22 | 38 | 1661 |
 | **netto** (erledigt − neu) | **+16** | **−9** | **+16** | **−103** |
-| Aufträge fertig | 35 | 27 | 35 | 202 |
-| Aufträge mit Prüfer-Ja | 31 | 20 | 31 | 143 |
+| Aufträge fertig | 37 | 27 | 37 | 204 |
+| Aufträge mit Prüfer-Ja | 32 | 20 | 32 | 144 |
 
 Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vorgänge sind dort nicht zählbar.
 
@@ -59,18 +59,18 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 | Profil | als Nächstes |
 |---|---|
 | **Chef** | [2071](entscheiden/2071-arena-main.md) entscheiden, hält 14 Zeilen; dann 5 weitere |
-| Arbeitsplaner | läuft: 1720 (Besetzung); 2128 Film 458.3 taugt nicht als Beleg: Held nackt statt Tracht,… (Muss) |
+| Arbeitsplaner | läuft: 2072 (Besetzung); 2128 Film 458.3 taugt nicht als Beleg: Held nackt statt Tracht,… (Muss) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2071 (Besetzung); 1404 Machbarkeitsstudie Kampf mit zwei Waffen, ohne Spielcode: B… (Kür) |
-| Figur | läuft: 2086 (Besetzung); 1709 Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ei… (Muss); dann 5 weitere |
+| Figur | läuft: 2086 (Besetzung); 1709 Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ei… (Muss); dann 4 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 145 Karten je Kapitel zum Drucken (Kür) |
 | Klang | 598 Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige W… (Kür) |
 | Oberfläche | 531a Rückfrage: Bewegungspaket „Campfire“ für Garrick und Rast k… (Kür) |
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
-| Technik | läuft: 302 (Besetzung); 1720 Vordergrund deckt bis zur halben Bildfläche schwarz ab (Muss); dann 2 weitere |
-| Werkzeug | läuft: 2129 (Besetzung); 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 30 weitere |
-| Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
+| Technik | 1720 Vordergrund deckt bis zur halben Bildfläche schwarz ab (Muss); dann 2 weitere |
+| Werkzeug | läuft: 2111 (Besetzung); 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 30 weitere |
+| Prüfer | läuft: 2125 (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
 **Die nächsten 20**
@@ -79,26 +79,26 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 |---|---|---|---|---|---|---|
 | 1 | 1709 | Figur | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell, Ziel vorhe… | M | 3 Figuren und Kleidung | startbar |
 | 2 | 2086 | Figur | Leute schneller bauen; Leute und Tiere 1,9 s = 46 % von Dorf laden | M | 3 Figuren und Kleidung | in Arbeit |
-| 3 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | in Arbeit |
-| 4 | 2125 | Figur | Person am Brunnen im Dorf nackt | M | 3 Figuren und Kleidung | in Arbeit |
-| 5 | 2126 | Figur | Umhang hängt an jedem Körper ohne Buckel: eine tragfähige Lösung für alle Völke… | M | 3 Figuren und Kleidung | in Arbeit |
-| 6 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
-| 7 | 1720 | Technik | Vordergrund deckt bis zur halben Bildfläche schwarz ab | M | 6 Technik, Leistung, Build | in Arbeit |
-| 8 | 2124 | Technik | Bildszenen schwarz: spiel.gd --leute und Dorfbild tiefschwarz | M | 6 Technik, Leistung, Build | startbar |
-| 9 | 2127 | Technik | Dunkle Grundfarben unter etwa 0,1 linear fallen beleuchtet im Renderer mobile a… | M | 6 Technik, Leistung, Build | in Arbeit |
-| 10 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
-| 11 | 2058 | Werkzeug | Arbeitsplaner, der noch läuft, nimmt weitere Aufträge, bis zu drei, dann archiv… | M | 7 Firma | in Arbeit |
-| 12 | 2073 | Werkzeug | herzschlag.py --wache: Fehlalarm zwischen zwei Stundentakten, Wache startete zw… | M | 7 Firma | startbar |
-| 13 | 1773 | Werkzeug | Nachträge zu 1767 F3: Disponent „Fertig“ ohne Ausnahme 1311, Werkzeugfehler-Sat… | M | 7 Firma | startbar |
-| 14 | 1774 | Werkzeug | Werte für Höchstdauer je Auftrag und Laufbremse festlegen | M | 7 Firma | startbar |
-| 15 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
-| 16 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
-| 17 | 1966 | Werkzeug | Vorlage KISS im neuen Ablauf: kleiner Werkzeugfehler mit klarem Befund ohne Pla… | M | 7 Firma | startbar |
-| 18 | 1983 | Werkzeug | Prüfer nimmt bis drei Aufträge: Profil Prüfer und Disponent, lauf.py gibt freie… | M | 7 Firma | startbar |
-| 19 | 2010 | Werkzeug | Alter Ego: Kosten der Sitzungen; Werkzeug kennt die Rolle nicht | M | 7 Firma | startbar |
-| 20 | 2059 | Werkzeug | Erledigte Übergaben ganz ins Archiv, in der Datei nur offene; nächste Kennung a… | M | 7 Firma | startbar |
+| 3 | 2125 | Figur | Person am Brunnen im Dorf nackt | M | 3 Figuren und Kleidung | in Arbeit |
+| 4 | 2126 | Figur | Umhang hängt an jedem Körper ohne Buckel: eine tragfähige Lösung für alle Völke… | M | 3 Figuren und Kleidung | in Arbeit |
+| 5 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
+| 6 | 1720 | Technik | Vordergrund deckt bis zur halben Bildfläche schwarz ab | M | 6 Technik, Leistung, Build | startbar |
+| 7 | 2124 | Technik | Bildszenen schwarz: spiel.gd --leute und Dorfbild tiefschwarz | M | 6 Technik, Leistung, Build | startbar |
+| 8 | 2127 | Technik | Dunkle Grundfarben unter etwa 0,1 linear fallen beleuchtet im Renderer mobile a… | M | 6 Technik, Leistung, Build | startbar |
+| 9 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
+| 10 | 2058 | Werkzeug | Arbeitsplaner, der noch läuft, nimmt weitere Aufträge, bis zu drei, dann archiv… | M | 7 Firma | startbar |
+| 11 | 2073 | Werkzeug | herzschlag.py --wache: Fehlalarm zwischen zwei Stundentakten, Wache startete zw… | M | 7 Firma | startbar |
+| 12 | 1773 | Werkzeug | Nachträge zu 1767 F3: Disponent „Fertig“ ohne Ausnahme 1311, Werkzeugfehler-Sat… | M | 7 Firma | startbar |
+| 13 | 1774 | Werkzeug | Werte für Höchstdauer je Auftrag und Laufbremse festlegen | M | 7 Firma | startbar |
+| 14 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
+| 15 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
+| 16 | 1966 | Werkzeug | Vorlage KISS im neuen Ablauf: kleiner Werkzeugfehler mit klarem Befund ohne Pla… | M | 7 Firma | startbar |
+| 17 | 1983 | Werkzeug | Prüfer nimmt bis drei Aufträge: Profil Prüfer und Disponent, lauf.py gibt freie… | M | 7 Firma | startbar |
+| 18 | 2010 | Werkzeug | Alter Ego: Kosten der Sitzungen; Werkzeug kennt die Rolle nicht | M | 7 Firma | startbar |
+| 19 | 2059 | Werkzeug | Erledigte Übergaben ganz ins Archiv, in der Datei nur offene; nächste Kennung a… | M | 7 Firma | startbar |
+| 20 | 2063 | Werkzeug | lauf.py --ohne Sokrates: Zweig 1763 C schreibt START und ARCHIVIERE der ruhende… | M | 7 Firma | startbar |
 
-Danach 197 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 9. Werkzeug gebaut, Prüfung Diogenes: 10. Ruhend oder nach dem Meilenstein: 81.
+Danach 196 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 9. Werkzeug gebaut, Prüfung Diogenes: 10. Ruhend oder nach dem Meilenstein: 82.
 ## Zu entscheiden
 
 Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
