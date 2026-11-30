@@ -1,0 +1,125 @@
+== alt 76ce496d58 2086 (a): Messpunkte aus 1484 (Messung.schritt) übernommen, Bauzeit je Figur zerlegt (Me
+Vulkan 1.4.318 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)
+LEUTE2086 == village: Laden 4793 ms, Leute, Tiere 2082 ms = 43.4 %, Held 814 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held               814         6       170        28        20         0         0        68       213       308
+LEUTE2086 jorin              389         3       209        24         3         0         0        65        69        17
+LEUTE2086 pim                305         2       158        21         2         0         0        48        61        13
+LEUTE2086 bram               283         2       149        20         2         0         0        47        51        13
+LEUTE2086 liska              442         1       151        15         2         0         0        48        51       173
+LEUTE2086 gwenna             312         2       152        14         2         0         0        51        60        32
+LEUTE2086 huhn1               39         0         0        22         0         0         0         0         0        16
+LEUTE2086 huhn2               42         0         0        27         0         0         0         0         0        15
+LEUTE2086 huhn3               37         0         0        22         0         0         0         0         0        15
+LEUTE2086 huhn4               36         0         0        22         0         0         0         0         0        14
+LEUTE2086 huhn5               38         0         0        23         0         0         0         0         0        15
+LEUTE2086 huhn6               37         0         0        21         0         0         0         0         0        15
+LEUTE2086 ziege1              45         0         0        29         0         0         0         0         0        16
+LEUTE2086 kaninchen1          37         0         0        23         0         0         0         0         0        14
+LEUTE2086 kaninchen2          37         0         0        22         0         0         0         0         0        15
+LEUTE2086 == inn: Laden 916 ms, Leute, Tiere 625 ms = 68.2 %, Held 65 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                65         0         0         0         4         0         0         0        30        31
+LEUTE2086 rowena             300         2       151        21         2         0         0        45        66        13
+LEUTE2086 borin              325         2       157        20         2         0         0        49        78        18
+LEUTE2086 == shop: Laden 652 ms, Leute, Tiere 318 ms = 48.7 %, Held 74 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                74         0         0         0         5         0         0         0        36        33
+LEUTE2086 thessa             317         2       164        22         2         0         0        46        66        15
+LEUTE2086 == elder: Laden 618 ms, Leute, Tiere 294 ms = 47.6 %, Held 102 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held               102         0         0         0         6         0         0         0        55        41
+LEUTE2086 aldric             294         1       148        12         2         0         0        48        58        24
+LEUTE2086 == temple: Laden 885 ms, Leute, Tiere 635 ms = 71.8 %, Held 73 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                73         0         0         0         7         0         0         0        36        30
+LEUTE2086 osric              296         1       142        14         3         0         0        54        68        13
+LEUTE2086 lyra_temple        339         1       155        17         2         0         0        64        84        14
+LEUTE2086 == forest: Laden 2129 ms, Leute, Tiere 708 ms = 33.2 %, Held 81 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                81         0         0         0         5         0         0         0        33        43
+LEUTE2086 garrick            707         2       137        17         2         0         0       468        61        20
+LEUTE2086 == deep_forest: Laden 2896 ms, Leute, Tiere 411 ms = 14.2 %, Held 73 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                73         0         0         0         7         0         0         0        32        33
+LEUTE2086 morwen             297         2       147        17         3         0         0        57        60        13
+LEUTE2086 grimfang           107         2        37        20        29         0         0         0         0        19
+LEUTE2086 == cave: Laden 1618 ms, Leute, Tiere 790 ms = 48.8 %, Held 101 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held               101         0         0         0         8         0         0         2        52        39
+LEUTE2086 krogg              317         8       249        16        31         0         0         0         0        14
+LEUTE2086 grak               406         7       322        40        21         0         0         0         0        18
+LEUTE2086 lyra_cave           54         0         0         0         2         0         0         0        37        14
+LEUTE2086 34 Figuren (mit Held je Ort) an 8 Orten; Dorf: Leute, Tiere 43.4 % von Messung.laden (Grenze 25 %); 1 Fehler
+leute_laden_2086 Exit 1
+== neu c97278bbcd 2086 (d): leute_laden_2086 ohne Bild zwischen den Orten (Beleglauf 1 lief in die Zeitgren
+Vulkan 1.4.318 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)
+LEUTE2086 == village: Laden 4367 ms, Leute, Tiere 1481 ms = 33.9 %, Held 875 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held               875         4       178        19        20         0         0        65       276       314
+LEUTE2086 jorin              269         4       164        19         4         0         0        42        20        16
+LEUTE2086 pim                171         2       102        21         2         0         0        13        19        12
+LEUTE2086 bram               163         2        97        21         2         0         0        12        17        12
+LEUTE2086 liska              439         2       126        21         2         0         0        39        77       172
+LEUTE2086 gwenna             175         2        82        15         3         0         0        20        17        36
+LEUTE2086 huhn1               39         0        18         3         3         0         0         0         0        15
+LEUTE2086 huhn2               38         0        17         3         2         0         0         0         0        15
+LEUTE2086 huhn3               40         0        17         3         2         0         0         0         0        17
+LEUTE2086 huhn4                4         0         0         0         2         0         0         0         0         2
+LEUTE2086 huhn5                4         0         0         0         2         0         0         0         0         2
+LEUTE2086 huhn6                4         0         0         0         2         0         0         0         0         2
+LEUTE2086 ziege1              48         0        21         6         5         0         0         0         0        17
+LEUTE2086 kaninchen1          39         0        19         3         2         0         0         0         0        15
+LEUTE2086 kaninchen2          47         0        20         3         4         0         0         0         0        20
+LEUTE2086 == inn: Laden 651 ms, Leute, Tiere 355 ms = 54.6 %, Held 55 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                55         0         0         0         5         0         0         0        18        31
+LEUTE2086 rowena             180         2       100        25         4         0         0        13        21        15
+LEUTE2086 borin              174         2        99        23         2         0         0        13        20        15
+LEUTE2086 == shop: Laden 530 ms, Leute, Tiere 167 ms = 31.5 %, Held 76 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                76         0         0         0         7         0         0         0        26        43
+LEUTE2086 thessa             167         2        89        22         2         0         0        14        24        13
+LEUTE2086 == elder: Laden 422 ms, Leute, Tiere 161 ms = 38.1 %, Held 55 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                55         0         0         0         5         0         0         0        18        31
+LEUTE2086 aldric             161         2        81        11         2         0         0        18        20        26
+LEUTE2086 == temple: Laden 539 ms, Leute, Tiere 298 ms = 55.2 %, Held 53 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                53         0         0         0         8         0         0         0        17        28
+LEUTE2086 osric              153         3        81        15         3         0         0        18        20        13
+LEUTE2086 lyra_temple        144         2        80        14         2         0         0        18        17        12
+LEUTE2086 == forest: Laden 2133 ms, Leute, Tiere 530 ms = 24.9 %, Held 71 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                71         0         0         0         8         0         0         0        18        44
+LEUTE2086 garrick            530         2       107        16         2         0         0       371        16        15
+LEUTE2086 == deep_forest: Laden 2650 ms, Leute, Tiere 288 ms = 10.9 %, Held 62 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                62         0         0         0         8         0         0         0        17        37
+LEUTE2086 morwen             175         2       109        16         2         0         0        16        18        11
+LEUTE2086 grimfang           105         1        36        20        33         0         0         0         0        16
+LEUTE2086 == cave: Laden 1468 ms, Leute, Tiere 747 ms = 50.9 %, Held 69 ms
+LEUTE2086 Figur             ganz     Lesen  glTF les  glTF-Bau     Kopie   Kleiden   Gesicht   Haltung  Bewegung     Sonst
+LEUTE2086 Held                69         0         0         0         9         0         0         0        14        46
+LEUTE2086 krogg              287         4       235        12        22         0         0         0         0        14
+LEUTE2086 grak               416         3       344        34        17         0         0         0         0        18
+LEUTE2086 lyra_cave           32         0         0         0         2         0         0         0        18        11
+LEUTE2086 34 Figuren (mit Held je Ort) an 8 Orten; Dorf: Leute, Tiere 33.9 % von Messung.laden (Grenze 25 %); 1 Fehler
+leute_laden_2086 Exit 1
+GLEICH2086 jorin         42 Teile, 0 Abweichungen
+GLEICH2086 pim           41 Teile, 0 Abweichungen
+GLEICH2086 bram          42 Teile, 0 Abweichungen
+GLEICH2086 liska         41 Teile, 0 Abweichungen
+GLEICH2086 gwenna        41 Teile, 0 Abweichungen
+GLEICH2086 rowena        41 Teile, 0 Abweichungen
+GLEICH2086 borin         42 Teile, 0 Abweichungen
+GLEICH2086 thessa        41 Teile, 0 Abweichungen
+GLEICH2086 aldric        42 Teile, 0 Abweichungen
+GLEICH2086 osric         41 Teile, 0 Abweichungen
+GLEICH2086 lyra          41 Teile, 0 Abweichungen
+GLEICH2086 garrick       46 Teile, 0 Abweichungen
+GLEICH2086 morwen        41 Teile, 0 Abweichungen
+GLEICH2086 kauf_huhn-braun   6 Teile, 0 Abweichungen
+GLEICH2086 kauf_ziege-natur   8 Teile, 0 Abweichungen
+GLEICH2086 15 Figuren verglichen; 0 Fehler
+leute_gleich_2086 Exit 0
