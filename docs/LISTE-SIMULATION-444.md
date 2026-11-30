@@ -502,3 +502,122 @@ Fortschritt wie Abschnitt 5 („kämpft“, 21 Punkte), aber Leben und Mana gehe
 | Wanderer | R1 | 12 | 20 | 2 | 3 | 3 | 1,0 | 0,5 | 0,0 | 3,1 | 2,9 | 5,9 | 138 | 31 (6) | 1 |
 
 
+
+## 8. Nahkampfziele aus der Arena (1589.6)
+
+**Befund (Kampf, 30.11., 19:00; nur Zahlen, Endwert entscheidet der Chef; Code `claude/kampf-1589.6` `59186dfee1`):**
+
+1. **`fern_nah_ungunst` −25 und 0 geben dieselbe Tabelle, Zeichen für Zeichen** (beide Ringfälle; `diff` leer). Grund im Code, nicht im Zufall: `Arena.ungunst` (`arena.gd` :188) hat keinen Aufrufer in `mars.gd`, und auf den Stellplätzen steht keiner nah (`arena_15892` „Stellplatz vorn gegen vorn ist fern“; `mars.arena_punkte` setzt nur ein Test). Ein Endwert der Ungunst lässt sich mit 444 heute nicht messen.
+2. **Jägerkind ohne Nahwaffe** (Bogen, `sim444_870.gd` GRUNDFORM): erreicht als Schütze alle, die Ungunst trifft ihn nie (1.). Gegen Grak bleibt er schwach: Stufe 6 55 % ohne Ring (444: 80 %), 95 % mit gutem Ring. Ob er eine Nahwaffe braucht, zeigt diese Rechnung nicht, solange die Ungunst nicht greift.
+3. **Wirkung der neuen Zielwahl:** nur das Rudel ändert sich (Jungwölfe hinten jetzt erreichbar, wenn frei): Sieg ohne Ring +0 bis +5 Punkte je Zelle gegen `main` `e71fa054e2` (Kräutersammler Stufe 1 21 → 26, Stufe 3 89 → 94); Krogg, Grimmzahn, Grak gleich (ein Gegner bzw. Leibwache nicht angreifbar).
+
+Aufruf (im Ordner `godot`, Commit `59186dfee1`, 30.11., 18:22; `daten/werte.json` je Lauf auf −25 bzw. 0, danach zurück, `cmp` gleich `tools/sim444/werte.json`):
+`python3 tools/sim444/sim.py --ohne-wirtschaft --json sim.json`, dann
+`SIM=sim.json N=200 [RING=gut] godot --headless -s res://tests/sim444_870.gd`. Ohne Söldner, ohne Tränke, Spieler Autopilot.
+
+### 8.1 Ring aus, `fern_nah_ungunst` −25 (0: gleich)
+
+```
+Ring: NONE, je Zelle 200 Kämpfe; Zelle Sieg % (Simulation 444 %) · Züge · Leben am Ende %
+RUDEL (Simulation: Rudel)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat         96 (99) · 6.2 · 64     99 (100) · 4.9 · 76   100 (100) · 4.7 · 81   100 (100) · 4.5 · 87   100 (100) · 4.4 · 90   100 (100) · 4.2 · 93  
+Jägerkind          80 (87) · 5.5 · 55     96 (98) · 4.7 · 67    100 (100) · 4.6 · 77   100 (100) · 4.2 · 84   100 (100) · 4.2 · 87   100 (100) · 3.9 · 93  
+Zauberlehrling     61 (94) · 5.0 · 42     86 (99) · 5.0 · 54     97 (100) · 4.9 · 63   100 (100) · 4.6 · 74   100 (100) · 4.5 · 81   100 (100) · 4.5 · 85  
+Klosterschüler     78 (100) · 8.0 · 62    98 (100) · 6.6 · 68    99 (100) · 5.6 · 72    99 (100) · 4.9 · 79   100 (100) · 5.1 · 80   100 (100) · 4.7 · 87  
+Kräutersammler     26 (37) · 7.5 · 36     76 (82) · 6.9 · 47     94 (97) · 6.8 · 60     99 (99) · 5.9 · 73    100 (100) · 5.3 · 81   100 (100) · 4.9 · 88  
+Schmiedelehrling   72 (84) · 5.8 · 51     95 (97) · 5.0 · 64     99 (100) · 4.8 · 73   100 (100) · 4.5 · 81   100 (100) · 4.4 · 85   100 (100) · 4.2 · 90  
+Herumtreiber       74 (81) · 6.0 · 55     94 (95) · 5.2 · 63     99 (100) · 4.9 · 75   100 (100) · 4.5 · 83   100 (100) · 4.3 · 87   100 (100) · 4.2 · 92  
+Wanderer           82 (90) · 5.5 · 55     93 (99) · 4.7 · 67    100 (100) · 4.8 · 74   100 (100) · 4.4 · 82   100 (100) · 4.1 · 87   100 (100) · 3.9 · 92  
+KROGG (Simulation: Krogg)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          2 (0) · 9.0 · 28      27 (10) · 9.0 · 21     82 (54) · 8.7 · 32     98 (93) · 7.7 · 52    100 (100) · 6.5 · 64   100 (100) · 5.8 · 70  
+Jägerkind           0 (0) · – · –          2 (0) · 8.2 · 18      15 (7) · 6.7 · 19      62 (32) · 6.6 · 26     95 (80) · 6.2 · 44    100 (96) · 5.9 · 57   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          3 (3) · 6.6 · 20      36 (24) · 6.7 · 18     77 (64) · 6.4 · 34     96 (91) · 6.2 · 46   
+Klosterschüler      0 (1) · – · –          3 (20) · 11.3 · 18    12 (69) · 10.4 · 27    59 (97) · 10.3 · 39    94 (100) · 10.0 · 52  100 (100) · 8.6 · 57  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          7 (5) · 9.6 · 15      51 (29) · 9.1 · 28     92 (75) · 9.0 · 37   
+Schmiedelehrling    0 (0) · – · –          0 (0) · – · –         10 (4) · 7.0 · 20      61 (30) · 7.0 · 27     92 (74) · 6.8 · 42    100 (97) · 6.4 · 54   
+Herumtreiber        0 (0) · – · –          0 (0) · – · –          5 (3) · 8.2 · 17      49 (27) · 7.5 · 26     89 (65) · 6.9 · 42    100 (93) · 6.5 · 55   
+Wanderer            0 (0) · – · –          2 (1) · 7.2 · 8       19 (12) · 6.8 · 18     67 (40) · 6.5 · 30     92 (83) · 6.4 · 45    100 (97) · 5.7 · 58   
+GRIMM (Simulation: Grimmzahn)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          2 (0) · 12.8 · 26     23 (2) · 12.2 · 27     66 (20) · 11.5 · 38    91 (60) · 10.3 · 52    99 (90) · 9.6 · 60    100 (99) · 8.2 · 70   
+Jägerkind           0 (0) · – · –          4 (0) · 9.9 · 36      35 (2) · 9.7 · 31      68 (19) · 8.7 · 42     94 (55) · 8.3 · 52     98 (86) · 7.2 · 61   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          9 (1) · 8.8 · 19      30 (13) · 8.2 · 32     64 (45) · 8.0 · 41     82 (79) · 7.5 · 50   
+Klosterschüler      0 (0) · – · –          2 (0) · 14.2 · 21     20 (8) · 14.8 · 34     48 (48) · 13.9 · 43    81 (87) · 12.8 · 51    94 (99) · 11.0 · 57  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          1 (0) · 13.5 · 24     13 (1) · 12.8 · 25     51 (12) · 12.8 · 30    79 (42) · 11.5 · 43  
+Schmiedelehrling    0 (0) · – · –          4 (0) · 10.6 · 17     22 (2) · 10.1 · 28     59 (17) · 8.9 · 38     83 (48) · 9.0 · 46     96 (79) · 8.0 · 56   
+Herumtreiber        0 (0) · – · –          1 (0) · 12.0 · 29     20 (1) · 11.0 · 31     58 (11) · 9.9 · 39     86 (44) · 9.5 · 47     95 (77) · 8.9 · 57   
+Wanderer            0 (0) · – · –          7 (0) · 9.9 · 28      36 (4) · 9.6 · 32      68 (25) · 9.0 · 43     92 (62) · 8.3 · 51     97 (88) · 7.8 · 60   
+GRAK (Simulation: Grak)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          0 (0) · – · –          0 (0) · – · –          0 (9) · – · –          2 (53) · 10.2 · 22    29 (90) · 10.2 · 36    77 (99) · 10.1 · 47  
+Jägerkind           0 (0) · – · –          0 (0) · – · –          0 (1) · – · –          2 (10) · 8.0 · 49     18 (42) · 9.0 · 34     55 (80) · 8.6 · 44   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          1 (4) · 9.7 · 32       7 (27) · 7.9 · 35     32 (73) · 8.6 · 41   
+Klosterschüler      0 (0) · – · –          0 (0) · – · –          0 (5) · – · –          0 (38) · – · –         0 (85) · – · –         6 (99) · 13.0 · 42  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          0 (4) · – · –          0 (22) · – · –      
+Schmiedelehrling    0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          1 (6) · 9.0 · 27      11 (33) · 9.0 · 27     43 (72) · 9.1 · 38   
+Herumtreiber        0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          0 (5) · – · –          6 (25) · 12.3 · 19    30 (61) · 9.7 · 38   
+Wanderer            0 (0) · – · –          0 (0) · – · –          0 (2) · – · –          2 (12) · 8.8 · 19     20 (47) · 8.9 · 41     59 (79) · 9.1 · 47   
+```
+
+### 8.2 Ring gut, `fern_nah_ungunst` −25 (0: gleich)
+
+```
+Ring: GOOD, je Zelle 200 Kämpfe; Zelle Sieg % (Simulation 444 %) · Züge · Leben am Ende %
+RUDEL (Simulation: Rudel)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat         96 (99) · 6.2 · 64     99 (100) · 4.9 · 76   100 (100) · 4.7 · 81   100 (100) · 4.5 · 87   100 (100) · 4.4 · 90   100 (100) · 4.2 · 93  
+Jägerkind          80 (87) · 5.5 · 55     96 (98) · 4.7 · 67    100 (100) · 4.6 · 77   100 (100) · 4.2 · 84   100 (100) · 4.2 · 87   100 (100) · 3.9 · 93  
+Zauberlehrling     61 (94) · 5.0 · 42     86 (99) · 5.0 · 54     97 (100) · 4.9 · 63   100 (100) · 4.6 · 74   100 (100) · 4.5 · 81   100 (100) · 4.5 · 85  
+Klosterschüler     78 (100) · 8.0 · 62    98 (100) · 6.6 · 68    99 (100) · 5.6 · 72    99 (100) · 4.9 · 79   100 (100) · 5.1 · 80   100 (100) · 4.7 · 87  
+Kräutersammler     26 (37) · 7.5 · 36     76 (82) · 6.9 · 47     94 (97) · 6.8 · 60     99 (99) · 5.9 · 73    100 (100) · 5.3 · 81   100 (100) · 4.9 · 88  
+Schmiedelehrling   72 (84) · 5.8 · 51     95 (97) · 5.0 · 64     99 (100) · 4.8 · 73   100 (100) · 4.5 · 81   100 (100) · 4.4 · 85   100 (100) · 4.2 · 90  
+Herumtreiber       74 (81) · 6.0 · 55     94 (95) · 5.2 · 63     99 (100) · 4.9 · 75   100 (100) · 4.5 · 83   100 (100) · 4.3 · 87   100 (100) · 4.2 · 92  
+Wanderer           82 (90) · 5.5 · 55     93 (99) · 4.7 · 67    100 (100) · 4.8 · 74   100 (100) · 4.4 · 82   100 (100) · 4.1 · 87   100 (100) · 3.9 · 92  
+KROGG (Simulation: Krogg)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          2 (0) · 9.0 · 28      27 (10) · 9.0 · 21     82 (54) · 8.7 · 32     98 (93) · 7.7 · 52    100 (100) · 6.5 · 64   100 (100) · 5.8 · 70  
+Jägerkind           0 (0) · – · –          2 (0) · 8.2 · 18      15 (7) · 6.7 · 19      62 (32) · 6.6 · 26     95 (80) · 6.2 · 44    100 (96) · 5.9 · 57   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          3 (3) · 6.6 · 20      36 (24) · 6.7 · 18     77 (64) · 6.4 · 34     96 (91) · 6.2 · 46   
+Klosterschüler      0 (1) · – · –          3 (20) · 11.3 · 18    12 (69) · 10.4 · 27    59 (97) · 10.3 · 39    94 (100) · 10.0 · 52  100 (100) · 8.6 · 57  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          7 (5) · 9.6 · 15      51 (29) · 9.1 · 28     92 (75) · 9.0 · 37   
+Schmiedelehrling    0 (0) · – · –          0 (0) · – · –         10 (4) · 7.0 · 20      61 (30) · 7.0 · 27     92 (74) · 6.8 · 42    100 (97) · 6.4 · 54   
+Herumtreiber        0 (0) · – · –          0 (0) · – · –          5 (3) · 8.2 · 17      49 (27) · 7.5 · 26     89 (65) · 6.9 · 42    100 (93) · 6.5 · 55   
+Wanderer            0 (0) · – · –          2 (1) · 7.2 · 8       19 (12) · 6.8 · 18     67 (40) · 6.5 · 30     92 (83) · 6.4 · 45    100 (97) · 5.7 · 58   
+GRIMM (Simulation: Grimmzahn)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          2 (0) · 12.8 · 26     23 (2) · 12.2 · 27     66 (20) · 11.5 · 38    91 (60) · 10.3 · 52    99 (90) · 9.6 · 60    100 (99) · 8.2 · 70   
+Jägerkind           0 (0) · – · –          4 (0) · 9.9 · 36      35 (2) · 9.7 · 31      68 (19) · 8.7 · 42     94 (55) · 8.3 · 52     98 (86) · 7.2 · 61   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          9 (1) · 8.8 · 19      30 (13) · 8.2 · 32     64 (45) · 8.0 · 41     82 (79) · 7.5 · 50   
+Klosterschüler      0 (0) · – · –          2 (0) · 14.2 · 21     20 (8) · 14.8 · 34     48 (48) · 13.9 · 43    81 (87) · 12.8 · 51    94 (99) · 11.0 · 57  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          1 (0) · 13.5 · 24     13 (1) · 12.8 · 25     51 (12) · 12.8 · 30    79 (42) · 11.5 · 43  
+Schmiedelehrling    0 (0) · – · –          4 (0) · 10.6 · 17     22 (2) · 10.1 · 28     59 (17) · 8.9 · 38     83 (48) · 9.0 · 46     96 (79) · 8.0 · 56   
+Herumtreiber        0 (0) · – · –          1 (0) · 12.0 · 29     20 (1) · 11.0 · 31     58 (11) · 9.9 · 39     86 (44) · 9.5 · 47     95 (77) · 8.9 · 57   
+Wanderer            0 (0) · – · –          7 (0) · 9.9 · 28      36 (4) · 9.6 · 32      68 (25) · 9.0 · 43     92 (62) · 8.3 · 51     97 (88) · 7.8 · 60   
+GRAK (Simulation: Grak)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          0 (0) · – · –          0 (0) · – · –          1 (9) · 10.0 · 18     29 (53) · 13.4 · 27    84 (90) · 12.7 · 50   100 (99) · 11.0 · 66  
+Jägerkind           0 (0) · – · –          0 (0) · – · –          0 (1) · – · –         12 (10) · 10.6 · 34    65 (42) · 10.7 · 41    95 (80) · 9.7 · 58   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          1 (4) · 9.3 · 37      31 (27) · 9.3 · 37     64 (73) · 9.2 · 55   
+Klosterschüler      0 (0) · – · –          0 (0) · – · –          0 (5) · – · –          0 (38) · – · –        12 (85) · 15.2 · 24    62 (99) · 16.6 · 43  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          1 (4) · 11.7 · 17      6 (22) · 13.8 · 15  
+Schmiedelehrling    0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          6 (6) · 10.8 · 29     49 (33) · 11.1 · 35    91 (72) · 10.8 · 52  
+Herumtreiber        0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          2 (5) · 12.4 · 18     40 (25) · 12.2 · 33    85 (61) · 11.6 · 49  
+Wanderer            0 (0) · – · –          0 (0) · – · –          0 (2) · – · –         23 (12) · 10.7 · 33    72 (47) · 10.7 · 45    96 (79) · 10.1 · 60  
+```
+
+### 8.3 Vergleich: Rudel ohne Ring an `main` `e71fa054e2` (vor 1589.6)
+
+```
+RUDEL (Simulation: Rudel)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat         97 (99) · 6.1 · 62     99 (100) · 4.8 · 76   100 (100) · 4.6 · 80   100 (100) · 4.3 · 86   100 (100) · 4.3 · 89   100 (100) · 4.1 · 93  
+Jägerkind          80 (87) · 5.5 · 55     96 (98) · 4.7 · 67    100 (100) · 4.6 · 77   100 (100) · 4.2 · 84   100 (100) · 4.2 · 87   100 (100) · 3.9 · 93  
+Zauberlehrling     61 (94) · 5.0 · 42     86 (99) · 5.0 · 54     97 (100) · 4.9 · 63   100 (100) · 4.6 · 74   100 (100) · 4.5 · 81   100 (100) · 4.5 · 85  
+Klosterschüler     75 (100) · 7.8 · 63    98 (100) · 6.6 · 67    99 (100) · 5.7 · 72    99 (100) · 4.9 · 79   100 (100) · 5.1 · 80   100 (100) · 4.7 · 87  
+Kräutersammler     21 (37) · 7.0 · 36     73 (82) · 6.7 · 47     89 (97) · 6.5 · 57     99 (99) · 5.8 · 71    100 (100) · 5.2 · 80   100 (100) · 4.7 · 87  
+Schmiedelehrling   70 (84) · 5.7 · 51     94 (97) · 4.9 · 63     99 (100) · 4.7 · 70   100 (100) · 4.3 · 79   100 (100) · 4.3 · 85   100 (100) · 4.1 · 89  
+Herumtreiber       70 (81) · 6.0 · 54     90 (95) · 5.0 · 62    100 (100) · 4.9 · 72   100 (100) · 4.3 · 81   100 (100) · 4.3 · 86   100 (100) · 4.2 · 91  
+Wanderer           80 (90) · 5.5 · 53     93 (99) · 4.6 · 66    100 (100) · 4.7 · 73   100 (100) · 4.2 · 81   100 (100) · 4.1 · 86   100 (100) · 3.8 · 92  
+```
