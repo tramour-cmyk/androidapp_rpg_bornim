@@ -1676,10 +1676,7 @@ func _wechsel_gehen(rueck: bool, n: int) -> void:
 	# 2071 (tausch_1041 nach 2046: der Held ging zurück, während der Söldner seinen Seitschritt noch ausrollte, 7 Bilder zugleich;
 	# DESIGN-GEGNER.md 5 „nacheinander“): gegangen wird erst, wenn kein Eigener mehr im Seitschritt beiseite ist
 	if (not _strecke_frei(position, home) or _eigener_tritt_beiseite()) and n < WARTE_MAX * 2:
-		# 2071 A (tausch_2071 nach der Grenze: der Söldner vorn links stand 0,09 m tiefer im Feld als sein Umriss, sein Seitschritt ging
-		# hinaus, keiner trat beiseite und beide gingen nach WARTE_MAX zugleich, 0,07 m): kann der Kommende nicht beiseite, tritt der
-		# Zurückgehende beiseite
-		if n == 0 and (not rueck or _kommender_kann_nicht_beiseite()):
+		if n == 0 and not rueck:
 			var sp := Arena.seitlich(Vector2(position.x, position.z), Vector2(home.x, home.z), weg_laenge(), umriss_r(), _kreise())
 			if sp != Vector2(position.x, position.z):
 				var nach := Vector3(sp.x, position.y, sp.y)
@@ -1725,18 +1722,6 @@ func _wechsel_gehen(rueck: bool, n: int) -> void:
 
 ## 2071: im Seitschritt beim Platzwechsel (_wechsel_gehen), bis er steht
 var tritt_beiseite := false
-
-## 2071 A: der Eigene auf meinem neuen Platz, der auf meinen kommt (nach vorn), findet keinen Seitschritt (Arena.seitlich wie in
-## _wechsel_gehen)
-func _kommender_kann_nicht_beiseite() -> bool:
-	for o in kampfort.figures.values():
-		if o == self or o.fighter.side != fighter.side or not o.visible or o.down:
-			continue
-		if Vector2(o.position.x - home.x, o.position.z - home.z).length() > 0.3:     # er steht auf meinem neuen Platz
-			continue
-		var von := Vector2(o.position.x, o.position.z)
-		return Arena.seitlich(von, Vector2(position.x, position.z), o.weg_laenge(), o.umriss_r(), o._kreise()) == von
-	return false
 
 func _eigener_tritt_beiseite() -> bool:
 	return kampfort.figures.values().any(func(o): return o != self and o.fighter.side == fighter.side and o.visible and not o.down and o.tritt_beiseite)
