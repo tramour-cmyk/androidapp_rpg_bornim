@@ -4811,21 +4811,6 @@ func _ausweich_tiefe(o: Variant, an := Vector3.INF) -> float:
 	return tief
 
 
-## 2071 A: wie tief die Haltungen der Bewegung „Ausweichen“ (Figur.reichweite, mit Dicke), an [an] gestellt, mindestens im Feld der
-## Arena liegen (Meter; negativ: eine ragt hinaus); ohne Feld oder Haltungen unendlich
-func _ausweich_feld(an: Vector3) -> float:
-	if Arena.feld.is_empty():
-		return INF
-	_reichweite_merken("Ausweichen")
-	var nm := "Ausweichen" if anim.has_animation("Ausweichen") else String(ALIAS.get("Ausweichen", "Ausweichen"))
-	var tr := Transform3D(global_transform.basis, an)
-	var t := INF
-	for e: Array in reichweite.get(nm, []):
-		var q: Vector3 = tr * (e[0] as Vector3)
-		t = minf(t, Arena.feld_tiefe(Vector2(q.x, q.z)) - float(e[1]))
-	return t
-
-
 func _ausweichen_zurueck_held() -> bool:
 	if down or anim == null or kampfort == null or not anim.has_animation("Ausweichen"):
 		return false
@@ -4842,16 +4827,9 @@ func _ausweichen_zurueck_held() -> bool:
 			nah = o
 	if OS.get_environment("SCHAU_1321") != "":
 		print("438 DIAG 1321 %s prüft: nah %s, Ding beim Ausweichen %.2f m im Gegner (Grenze −%.2f)" % [fighter.id, nah.fighter.id if nah != null else "-", tief, AUSWEICH_LUFT_M])
-	# 2071 A (rand_2071 GOBLINS, SHAMANS: der Söldner neigte sich beim Ausweichen am Ort 18 px über den Bildrand): auch wenn eine
-	# Haltung der Bewegung aus dem Feld der Arena ragt (Arena.feld, die eine Grenze aus der Kamera), tritt er erst einen Schritt
-	var raus := _ausweich_feld(global_position) < 0.0
-	if (nah == null or tief < -AUSWEICH_LUFT_M) and not raus:
+	if nah == null or tief < -AUSWEICH_LUFT_M:
 		return false
-	var weg_von := Vector3(position.x - nah.position.x, 0.0, position.z - nah.position.z) if nah != null else Vector3.ZERO
-	if raus:     # nach innen, quer zu den Grenzen, über die er ragt (die Winkel unten, nie näher an den Gegner)
-		var p2 := Vector2(position.x, position.z)
-		var m := Arena.ins_feld(p2, Arena.feld_tiefe(p2) - _ausweich_feld(global_position) + 0.05) - p2
-		weg_von = Vector3(m.x, 0.0, m.y)
+	var weg_von := Vector3(position.x - nah.position.x, 0.0, position.z - nah.position.z)
 	if weg_von.length() < 0.01:
 		return false
 	# 1321 (Lauf 503, am Rechner nachgestellt: Held mit Stab am linken Rand, der Schritt gerade zurück führte aus dem Bild, er wich am Ort
@@ -4862,11 +4840,7 @@ func _ausweichen_zurueck_held() -> bool:
 	for w: float in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0]:
 		for k: float in [1.0, 0.7]:
 			var q: Vector3 = position + weg_von.normalized().rotated(Vector3.UP, deg_to_rad(w)) * AUSWEICH_SCHRITT_M * k * _scale()
-			var qg := Vector3(q.x, global_position.y, q.z)
-			var ok: bool = _stand_frei(q, null) and _im_bild(q, blick) and (nah == null or _ausweich_tiefe(nah, qg) < -AUSWEICH_LUFT_M) \
-				and _ausweich_feld(qg) >= 0.0
-			if raus and nah != null and ok:     # nie näher an den Gegner (wie _ausweichen_rueckwaerts)
-				ok = Vector2(q.x - nah.position.x, q.z - nah.position.z).length() >= Vector2(position.x - nah.position.x, position.z - nah.position.z).length() - 0.01
+			var ok: bool = _stand_frei(q, null) and _im_bild(q, blick) and _ausweich_tiefe(nah, Vector3(q.x, global_position.y, q.z)) < -AUSWEICH_LUFT_M
 			if OS.get_environment("SCHAU_1321") != "":
 				print("438 DIAG 1321 %s Schritt %.0f° ×%.1f nach %s: %s" % [fighter.id, w, k, q, "ja" if ok else "nein"])
 			if ok:
@@ -4877,7 +4851,7 @@ func _ausweichen_zurueck_held() -> bool:
 	if ziel == Vector3.INF:
 		return false
 	if OS.get_environment("SCHAU_1321") != "":
-		print("438 DIAG 1321 %s weicht zurück vor %s%s" % [fighter.id, nah.fighter.id if nah != null else "-", " (Feld)" if raus else ""])
+		print("438 DIAG 1321 %s weicht zurück vor %s" % [fighter.id, nah.fighter.id])
 	_dreh_ab()
 	var nm := _gang_ss("Zurück")
 	if nm == "Zurück":
