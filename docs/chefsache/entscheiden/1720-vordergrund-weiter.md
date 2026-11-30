@@ -1,6 +1,8 @@
 # 1720 · Schwarze Flächen im Vordergrund: noch ein Versuch mit Probe am Rechner vor dem Lauf, oder ruhen lassen?
 Sokrates · 30.11., 18:16 · E Technik · zweites Feststecken, Prüfer Florian 18:12 nein (Entscheid Alter Ego 17:47: dann an den Chef)
 
+[Bild von 30.11., 18:34](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1833-1720-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
+
 [Bild von 30.11., 18:33](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1832-1720-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
 
 [Bild von 30.11., 18:14](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1814-1720-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
