@@ -32,7 +32,7 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj.
 - AE …77anVw, Disp. …79LP8k (Tiefe 7), ich 8: Neustarts nur über Wurzel …dzi51R (AE, 22:45).
 - 1773, 1966 Rundblick.
 - 2126 Clara fertig (41,80 $); Vorlage 2126 A bei AE (Chef-Lesung 22:40); Arne 1 Fehler gegen Clara 0 vor Bildlauf klären.
-- Werkzeugtest rufname/lebendes Protokoll: Vorgang über Planer, nach 2151/2150 (Archiv 22:36).
+- Werkzeugtest rufname: Vorgang nach 2151/2150 (22:36).
 - 1694 Halt, Vorlage an Chef. 2045 wartet 2150; 709 wartet 2151.
 
 ## Übergabe
