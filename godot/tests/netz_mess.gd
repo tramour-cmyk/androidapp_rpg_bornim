@@ -82,6 +82,7 @@ static func griff(skel: Skeleton3D, s: String, ding: Node3D, halt: Dictionary) -
 	var faust := G * ((skel.get_bone_global_pose(skel.find_bone("index_01_" + s)).origin + skel.get_bone_global_pose(skel.find_bone("pinky_01_" + s)).origin) * 0.5)
 	var qf := Wi * faust
 	if Vector2(qf.x, qf.z).length() * k > 0.08 or qf.y < float(sch.lo) - 0.06 or qf.y > float(sch.hi) + 0.06:
+		if OS.get_environment("LEERDEBUG") != "": print("LEER qf %s lo %.3f hi %.3f k %.3f" % [qf, float(sch.lo), float(sch.hi), k])
 		return {"leer": true, "ecken": 1, "kontakt": 0.0, "umschl": 0.0, "tief": 0.0, "kuppe": 0.0, "radius": 0.0}
 	var nm := NetzMess.new(skel)
 	nm.knochen_unter("hand_" + s)
