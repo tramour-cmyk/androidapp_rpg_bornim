@@ -1,5 +1,7 @@
 # Gedächtnis der Leitung · Fassung 5 (24.11.); ältere Fassungen in Git
 
+Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA (seit 30.11., 10:28; Vorgänger …6QWyoh, archiviert Alter Ego).
+
 ## Geltende Lehren
 
 - Nachsehen statt behaupten: vor „steht nirgends, läuft, fertig“ Quelle, Code, Archiv, Git; Stand mit Datum; „startbar“ nie nach Klasse allein, Stand prüfen (1423a, 513).
