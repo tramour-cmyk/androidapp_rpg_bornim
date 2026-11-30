@@ -8,6 +8,8 @@ Testzeilen ohne Auftrag (also Auftragszeilen für den Planer), ohne Netz, ohne P
 (B) 3 Aufträge → kein WEITER, START Arbeitsplaner und ARCHIVIERE der alten Sitzung.
 (C) 250 Tsd. Token, 1 Auftrag → kein WEITER, START.
 (D) wie A, 12 Zeilen ohne Auftrag (über ZWEITER_PLANER_AB) → WEITER an den ersten und START zweiter Planer (zwei Planer zugleich).
+(E) Planer ruht erst 7 Min. (unter SPERRE_MIN, belegt die Rolle), 12 Zeilen → WEITER an ihn (Beleglauf 30.11., 15:34: frischer
+    zweiter Planer statt WEITER) und START zweiter Planer; (F) dasselbe mit 3 Aufträgen → kein WEITER, START.
 Aufruf: python3 tools/lauf_2058_test.py"""
 import glob, os, re, shutil, subprocess, sys, tempfile
 H = os.path.dirname(os.path.abspath(__file__)); W = os.path.dirname(H)
@@ -56,7 +58,7 @@ try:
             open(os.path.join(V, "archiv", n + ".md"), "w", encoding="utf-8").write(t)  # Archivkopie
         open(os.path.join(V, "9790.md"), "w", encoding="utf-8").write(vdatei("9790", rueck("session_andere", "Auftrag steht"), rueck(SID, "fertig")))
 
-    def lauf(fall, nrs, tok, zahl):
+    def lauf(fall, nrs, tok, zahl, ruht="2026-11-28T19:30:00Z"):
         open(b, "w", encoding="utf-8").write(betrieb)
         open(li, "w", encoding="utf-8").write(kopf + SEP + "".join(zeile(n) for n in nrs) + rest)
         open(ENV["BORNIM_MELDUNGEN"], "w").close()
@@ -64,7 +66,7 @@ try:
         for c in (["add", "-A"], ["commit", "-q", "-m", "Test 2058 " + fall]):
             subprocess.run(["git"] + c, cwd=A, env=ENV, capture_output=True)
         seite = os.path.join(d, "seite-%s.txt" % fall)
-        open(seite, "w", encoding="utf-8").write("# has_more: nein\n%s | idle | 2026-11-28T19:30:00Z | Arbeitsplaner – Auftrag 9690 (28.11., 20:00) | 1.0 | 2026-11-28T19:00:00Z | %d\n" % (SID, tok))
+        open(seite, "w", encoding="utf-8").write("# has_more: nein\n%s | idle | %s | Arbeitsplaner – Auftrag 9690 (28.11., 20:00) | 1.0 | 2026-11-28T19:00:00Z | %d\n" % (SID, ruht, tok))
         prog = ("import datetime, sys; sys.path.insert(0, 'tools'); sys.argv = ['lauf.py', '--ohne-pull', %r]\n"
                 "import lauf\nlauf.JETZT = datetime.datetime(2026, 11, 28, 21, 0, tzinfo=lauf.BERLIN)\n"
                 "lauf.protokoll_pushen = lambda f, n: True\nlauf.herzschlag_pushen = lambda leb: None\n"
@@ -105,6 +107,12 @@ try:
     soll("D: 12 Zeilen ohne Auftrag → WEITER an den ersten Planer", len(w) == 1, zeig(zl))
     soll("D: und START zweiter Planer (1932) zu einem anderen Auftrag", len(s) == 1 and "zweiter Planer (1932" in s[0]
          and bool(w) and re.search(r"Auftrag (\d+)", w[0]).group(1) not in s[0].split(" | ")[6], zeig(zl))
+
+    zl, w, s, a = lauf("E", NR12, 50000, 1, "2026-11-28T19:53:00Z")
+    soll("E: ruht 7 Min. (unter SPERRE_MIN, belegt), 12 Zeilen → WEITER an ihn statt frischem zweiten Planer", len(w) == 1, zeig(zl))
+    soll("E: dazu START zweiter Planer zu einem anderen Auftrag (2 zugleich)", len(s) == 1 and bool(w) and re.search(r"Auftrag (\d+)", w[0]).group(1) not in s[0].split(" | ")[6], zeig(zl))
+    zl, w, s, a = lauf("F", NR12, 50000, 3, "2026-11-28T19:53:00Z")
+    soll("F: ruht 7 Min., 3 Aufträge, 12 Zeilen → kein WEITER, START zweiter Planer", not w and len(s) == 1, zeig(zl))
 finally:
     shutil.rmtree(d, ignore_errors=True)
 
