@@ -590,6 +590,11 @@ jobs:
           name: todprobe
           path: todprobe
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && github.event.inputs.film == '2091' }}
+        with:
+          name: treffer2091
+          path: bilder/treffer2091
+      - uses: actions/upload-artifact@v4
         with:
           name: kampf348-apk
           path: kampf348.apk
