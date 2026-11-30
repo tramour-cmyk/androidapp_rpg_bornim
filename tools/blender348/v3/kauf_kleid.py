@@ -377,6 +377,31 @@ for i, v in enumerate(QV):
     if verdeckt[i] or not any(Q_KN[int(WQ[i].argmax())].lower().startswith(r) for r in RUMPF): continue
     if kbvh.find_nearest(Vector(v), NAH)[0] is not None: verdeckt[i] = True; nah += 1
 print('KOERPER NAH VERDECKT', nah)
+# 2131 (Fund Karla 2121, 30.11.: Bram im Dorf, grauer Saum der Hemd-Innenseite rund um den Hals; kragen_2131.gd: L_bram 611 Punkte
+# Innenseite am Hals, davon 563 ohne etwas dahinter): Haut an Schultern und Nacken unter dem Kragen traf der Strahl entlang der Normale
+# im Hemd (verdeckt) und fiel weg; durch die Kragenoeffnung sah die Spielkamera dann am Hals vorbei auf die Innenseite des Rueckens.
+# Nach VERDECKT_NAH (das nahm Schulterhaut dicht am Kragen sonst wieder weg). Haut binnen KRAGEN_R um den Halsansatz, die eine Kamera von schraeg oben (KRAGEN_BLICK Grad Neigung, jede Richtung) an der Kleidung
+# vorbei sieht, bleibt darum (wie bei echter Kleidung: in den Kragen sieht man auf Hals und Schultern). Nur mit KRAGEN_OFFEN=1
+# (held_klassen.py: Leute des Dorfs ohne Kaufkapuze; die Kapuze deckt den Hals, die Haut stach durch sie, durchstich_1631 Garrick,
+# Morwen; der Held trägt am Leib Stücke aus held_klassen.py leib, die der Kleiderschrank ganz ausblendet, dort wirkt das nicht)
+import math
+KRAGEN_R = float(os.environ.get('KRAGEN_R', '0.22'))
+KRAGEN_BLICK = (20.0, 30.0, 45.0)
+KRAGEN_NAH = float(os.environ.get('KRAGEN_NAH', '0.03')); KRAGEN_ZIEH = float(os.environ.get('KRAGEN_ZIEH', '0.012'))   # wie UNTER_ZIEH (held_klassen.py)
+_ansatz = Vector((0.0, hals_y, basis))
+_blicke = [Vector((math.cos(math.radians(e)) * math.sin(math.radians(a)), -math.cos(math.radians(e)) * math.cos(math.radians(a)), math.sin(math.radians(e))))
+           for e in KRAGEN_BLICK for a in range(0, 360, 30)]
+_offen = 0; _zieh = 0
+for i, v in enumerate(QV if os.environ.get('KRAGEN_OFFEN') == '1' else []):
+    if not verdeckt[i] or (Vector(v) - _ansatz).length > KRAGEN_R: continue
+    n = Vector(qn[i]).normalized()
+    if any(b.dot(n) > 0.0 and kbvh.ray_cast(Vector(v) + n * 0.001, b, 1.0)[0] is None for b in _blicke):
+        verdeckt[i] = False; _offen += 1
+        # liegt sie dicht unter dem Stoff, KRAGEN_ZIEH nach innen (durchstich_1631: sonst sticht sie in Bewegung durch den Kragen)
+        if kbvh.find_nearest(Vector(v), KRAGEN_NAH)[0] is not None:
+            A = np.tensordot(WQ[i], SA, axes=1)[:3, :3]
+            qkoerper.data.vertices[i].co += Vector(qmi @ (np.linalg.inv(A) @ (-np.array(n) * KRAGEN_ZIEH))); _zieh += 1
+print('KRAGEN OFFEN 2131', _offen, 'Ecken am Halsansatz sieht die Kamera an der Kleidung vorbei (bleiben), davon', _zieh, 'nach innen')
 bm = bmesh.new(); bm.from_mesh(qkoerper.data); bm.faces.ensure_lookup_table()
 # Pruefer 21:0x (Vergleich k01-k04): am gestauchten Kragen liegen Halshaut und Kette gleich tief, Flaechen ab einer verdeckten Ecke
 # weg gab Zinnen; am Hals (Kopf- und Halsgewicht) darum nur ganz verdeckte Flaechen weg, sonst WEG_AB
