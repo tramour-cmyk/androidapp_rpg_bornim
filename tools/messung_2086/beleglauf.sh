@@ -12,9 +12,11 @@ lauf() {
   rm -rf ~/.cache/mesa_shader_cache
   (cd godot && timeout 580 xvfb-run -a $GB --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/leute_laden_2086.gd -- --leute2086 --roh 2>&1 | grep -E "^LEUTE2086|SCRIPT ERROR|^Vulkan"; echo "leute_laden_2086 $1 Exit ${PIPESTATUS[0]}")
 }
-git checkout $ALT -- godot/skripte
+# Lauf 46439002391: checkout setzte schluessel.gd zurück (KAUF leer), Kaufmodelle unlesbar; Schlüssel sichern und wieder einsetzen
+S=godot/skripte/schluessel.gd; cp $S /tmp/schluessel_2086.gd
+git checkout $ALT -- godot/skripte; cp /tmp/schluessel_2086.gd $S
 lauf alt $ALT
-git checkout HEAD -- godot/skripte
+git checkout HEAD -- godot/skripte; cp /tmp/schluessel_2086.gd $S
 lauf neu HEAD
 for f in "" --falsch_farbe --falsch_haltung; do
   echo "== leute_gleich_2086 ${f:-am Stand}"

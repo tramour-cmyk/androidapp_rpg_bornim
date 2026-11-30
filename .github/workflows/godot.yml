@@ -1110,8 +1110,9 @@ jobs:
           sudo apt-get install -y -q mesa-vulkan-drivers xvfb > /dev/null
           git fetch -q --depth 50 origin ${{ github.ref_name }} || true
           git cat-file -e 76ce496d5^{commit} 2>/dev/null || git fetch -q origin 76ce496d584cf769eda06d08d560b67a3ad071aa || true
+          cp godot/skripte/schluessel.gd $RUNNER_TEMP/schluessel_2086.gd
           MESS=2086 timeout 1800 bash tools/messung_2086/beleglauf.sh || true
-          git checkout HEAD -- godot/skripte
+          git checkout HEAD -- godot/skripte; cp $RUNNER_TEMP/schluessel_2086.gd godot/skripte/schluessel.gd   # Schlüssel der Kaufmodelle behalten
       # 531 (Chef 04.11., 19:27): Film Garrick am Feuer (Fackel Tag und Nacht, Ruhe aus dem Bestand), Spielkamera, mobile (Vulkan) wie am Handy
       - name: Kamine 501 (nur von Hand mit kamin=ja)
         if: ${{ !cancelled() && github.event.inputs.kamin == 'ja' }}
