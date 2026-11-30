@@ -31,5 +31,4 @@
 
 ## Übergabe
 
-- 30.11., 08:20, `HZ`: 2071 Lauf AE 08:37; 1694 beim Chef (08:09); 2104, 2018, 2019, 2027 zu; Heike archiviert, 2097 frei; Bericht haengend-30-11.md: 1, 3 (2032, 1716, 1725), 2 (431) offen.
-- 30.11., 07:35, `5gkH`: Chef 08:01 alle hängenden Vorgänge prüfen (docs/entwurf/haengend-30-11.md). Letzte Antwort: 08:20. Nachfolger: Sokrates – Leitung.
+- 30.11., 08:20, `HZ`: 2071 Lauf AE 08:37; 1694 beim Chef (08:09); 2104, 2018, 2019, 2027 zu; Heike archiviert, 2097 frei; Bericht haengend-30-11.md: 1, 3 (2032, 1716, 1725), 2 (431) offen. Letzte Antwort: 08:41.
