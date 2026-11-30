@@ -353,3 +353,4 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2095 | Prüfer-Hinweise 2078: Takt-Konsole 2236 Byte bei 22 Taten statt 2 KB; Docstring sitzung-haken.py nennt falschen Test; lauf.py:44–45 SEITE (Hanna 30.11., 00:04) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
 | 2102 | lauf.py liest die Rolle aus dem Sitzungstitel: „Rudi … 2082 – Prüfung …“ galt als Prüfer, Wecker gingen an Werkzeug statt Prüfer; Fund Disponent 30.11., 06:45 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2103 | Weiter-Haken (Stop-Hook Thema 54) verlangt von der Wache eine Vorgangsliste, vorgang.py --rolle kennt Wache nicht (stop hook problem 30.11., 04:39); Wache vom Haken ausnehmen | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
