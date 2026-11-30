@@ -19,7 +19,7 @@ Offen (Reihenfolge):
 1. `wege_15894` ohne Kaufmodelle: an origin/main 0 Fehler, hier `stur` 4 (SKELETONS skel3 18,0 s „gang zurück“ zum Platz 2,9 m
    weg; WIEDERGAENGER3 ebenso). `SCHAU_709=1` zeigt beim Skelett „Treffpunkt 0°, Stand 0.69, Aufschlag 0.00 s“: die Hand-Bahn
    (Knochennamen des Skeletts gegen `HAND_TEILE`) prüfen, und warum der Untote nach dem Hieb heim geht (`_hieb` Rückweg, `_bleib_717`).
-2. Kaufmodelle: `bau_am_rechner.py --cache --laden` lief in dieser Sitzung im Hintergrund (Kaufrepo per add_repo frei).
+2. Kaufmodelle: `bau_am_rechner.py --cache --laden` brach ab in „Modelle bauen (Held, Dorf)“, Exit 1: `bl/bin/python: No such file or directory` (Blender-Umgebung fehlt; Fund Werkzeug, nicht behoben). Ohne Kaufmodelle misst `treffen_709` nichts Gültiges.
 3. Gruppentests blick, platz, ohnewaffe + Gegenproben (Befehle in `709-beleg.md`), `dreh_1072`, `wolf_mess_438` beide Stände
    (Grundstand: `figur.gd` aus origin/main einkopieren, Rest gleich).
 4. Ein Messlauf 276 Kämpfe (Seeds 7, 1, 2), Tabelle neu gegen 19:12, Halt-Rechnung (455; Luft Biss und Heldenhieb vorher/nachher).
