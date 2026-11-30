@@ -14,3 +14,6 @@ loch_aus  hoehle_10_9       9/13      0/0      9/9
 loch_aus  dorf_12_12        0/46      0/0      0/0
 nebel_aus: unbrauchbar (Sichtlinie aus von Anfang an, sichtbare Monster kamen heran, Kampf statt Bild; Stellen 4-6 fehlen).
 Ganzes Bild fast schwarz (Protokoll, richtig gerechnet): wald 79 %, tiefwald 94 %, hoehle_krogg 92 %, hoehle_10_9 96 %, dorf 60 %, dorf_blatt 66 %.
+Ungültig (nein Florian 18:12): die gespeicherten Punkte sind schon im Bild des Projekts auf x<540, y<1170 beschnitten, halbiert also
+nur das obere linke Viertel (x<270, y<585); die kameraseitige Fläche unter dem Helden fehlt. Die Tabelle oben trägt keinen Schluss.
+Der Test an 29bfa5c04c rechnet erst um und prüft dann die Grenzen im Bild 540x1170, Umkreis 6.
