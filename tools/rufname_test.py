@@ -110,5 +110,41 @@ soll("Übergabe: an Bereich", ue.besetzung("Spike") == ["session_01AAA"])
 soll("Übergabe: anderer Name leer", ue.besetzung("Britta") == [])
 ue.WURZEL = alt
 
+# 2036 (Chef 25.11., 18:04): Fachkräfte (uebergabe.FACHPROFILE) Frauennamen, alle anderen Rollen Männernamen;
+# Sokrates, Alter Ego, Disponent, Wache (lauf.OHNE_RUFNAMEN, 2041 d) und Routinen ohne Rufnamen.
+W = set(getattr(rn, "WEIBLICH", {}) and [n for ns in rn.WEIBLICH.values() for n in ns])
+M = set(getattr(rn, "MAENNLICH", {}) and [n for ns in rn.MAENNLICH.values() for n in ns])
+def nx(*a, **k):
+    try: return rn.naechster(*a, **k)
+    except TypeError as e: return "TypeError: %s" % e
+alt_bes = rn.BESETZUNG; rn.BESETZUNG = os.path.join(leer, "fehlt.md")  # keine laufenden Sitzungen aus echten Docs
+rn._SPERRE[rn.DOCS] = set()
+def start(rolle, nr="2036", thema="Rufnamen"):
+    return "START %s | opus | env | repo | main | %s – %s: %s (25.11., 18:00) | %s\\n\\nAuftrag: x" % (rolle, rolle, nr, thema, rolle)
+def vergabe(rollen, sitz=()):
+    aus = lauf.mit_rufnamen([start(r) for r in rollen], list(sitz), J)
+    return [rn.aus_titel(z.split(" | ")[5]) for z in aus if z.startswith("START ")]
+import uebergabe as _ue
+soll("2036 rot: START Prüfer bekommt heute einen Männernamen", vergabe(["Prüfer"])[0] in M, vergabe(["Prüfer"]))
+for r in _ue.FACHPROFILE:
+    n = vergabe([r])[0]; soll("2036 Fachkraft %s weiblich" % r, n in W, n)
+for r in ["Arbeitsplaner", "Prüfer", "Tester", "Gärtner"]:
+    n = vergabe([r])[0]; soll("2036 %s männlich" % r, n in M, n)
+for r in ["Sokrates", "Alter Ego", "Disponent", "Wache"] + sorted(lauf.ROUTINE_ROLLEN):
+    n = vergabe([r])[0]; soll("2036 %s ohne Rufnamen" % r, n is None, n)
+soll("2036 Alphabet gemischt: Figur, Prüfer, Figur → A w, B m, C w",
+     vergabe(["Figur", "Prüfer", "Figur"]) == ["Anna", "Benno", "Carla"], vergabe(["Figur", "Prüfer", "Figur"]))
+soll("2036 naechster weiblich=True: A weiblich", nx([], leer, weiblich=True) == "Anna", nx([], leer, weiblich=True))
+soll("2036 naechster Standard männlich", nx([], leer) == "Arne", nx([], leer))
+a_m = list(getattr(rn, "MAENNLICH", {}).get("A", []))
+soll("2036 A männlich erschöpft → B männlich", a_m and nx([], leer, laufend=a_m) == "Benno", nx([], leer, laufend=a_m))
+soll("2036 A weiblich erschöpft → B weiblich", nx([], leer, weiblich=True, laufend=["Anna", "Alma"]) == "Britta",
+     nx([], leer, weiblich=True, laufend=["Anna", "Alma"]))
+soll("2036 je Buchstabe ≥ 2 weiblich, ≥ 3 männlich", all(len(rn.WEIBLICH.get(b, [])) >= 2 and len(rn.MAENNLICH.get(b, [])) >= 3
+     for b in rn.BUCHSTABEN) if W else False)
+soll("2036 ALLE = WEIBLICH ∪ MAENNLICH ∪ Bestand", W and M and (W | M) <= rn.ALLE and not (W & M))
+soll("2036 kein neuer Name alte Rolle", not ((W | M) & rn.ALTE_ROLLEN))
+rn.BESETZUNG = alt_bes
+
 print("rufname_test: %s" % ("grün" if not fehl else "%d rot" % fehl))
 sys.exit(1 if fehl else 0)
