@@ -30,7 +30,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 - Wache …797dRZ, AE …77W4Er, Disp. …gYVCj1 (13:24);
 - Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760.
-- Beim Chef: 2029 Deckel/Merge A/B (15:28); 1694 alle Waffen A/B (13:17); 9 Werkzeug-Vorgänge schließen 👍/👎 (13:52).
+- Beim Chef: 1694 alle Waffen A/B (13:17); 9 Werkzeug-Vorgänge schließen 👍/👎 (13:52).
 - Läuft: 2126 Petra (Fable, bis 100 $ gesamt, Halt an Sokrates); 2127 Befund 2; 2099 haar im Handy-Renderer.
 
 ## Übergabe
