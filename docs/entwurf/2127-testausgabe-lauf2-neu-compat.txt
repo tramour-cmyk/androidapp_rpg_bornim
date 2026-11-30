@@ -1,0 +1,14 @@
+DUNKEL2127 Renderer gl_compatibility, llvmpipe (LLVM 20.1.2, 256 bits)
+DUNKEL2127 gl_compatibility tag spiel toon R: [0, 0, 0, 0, 0, 7, 18, 46]  FEHLER 0.010→0, 0.020→0, 0.035→0, 0.050→0
+DUNKEL2127 gl_compatibility tag spiel toon G: [0, 0, 0, 0, 0, 6, 18, 46]  FEHLER 0.010→0, 0.020→0, 0.035→0, 0.050→0
+DUNKEL2127 gl_compatibility tag spiel toon B: [0, 0, 0, 0, 0, 2, 17, 41]  FEHLER 0.010→0, 0.020→0, 0.035→0, 0.050→0
+DUNKEL2127 gl_compatibility tag spiel standard R: [0, 17, 43, 60, 73, 89, 106, 128]  gut
+DUNKEL2127 gl_compatibility tag spiel standard G: [0, 15, 42, 59, 71, 88, 104, 126]  gut
+DUNKEL2127 gl_compatibility tag spiel standard B: [0, 9, 36, 55, 67, 82, 99, 121]  gut
+DUNKEL2127 gl_compatibility hoehle spiel toon R: [0, 0, 0, 0, 0, 0, 4, 12]  FEHLER 0.010→0, 0.020→0, 0.035→0, 0.050→0, 0.070→0
+DUNKEL2127 gl_compatibility hoehle spiel toon G: [0, 0, 0, 0, 0, 0, 1, 7]  FEHLER 0.010→0, 0.020→0, 0.035→0, 0.050→0, 0.070→0
+DUNKEL2127 gl_compatibility hoehle spiel toon B: [0, 0, 0, 0, 0, 0, 0, 0]  FEHLER 0.010→0, 0.020→0, 0.035→0, 0.050→0, 0.070→0, 0.100→0, 0.150→0
+DUNKEL2127 gl_compatibility hoehle spiel standard R: [0, 20, 44, 68, 84, 95, 103, 111]  gut
+DUNKEL2127 gl_compatibility hoehle spiel standard G: [0, 8, 26, 45, 57, 66, 74, 83]  gut
+DUNKEL2127 gl_compatibility hoehle spiel standard B: [0, 0, 6, 17, 24, 29, 35, 42]  FEHLER 0.010→0
+DUNKEL2127 ERGEBNIS 84 Faelle, 30 Fehler (gl_compatibility)

@@ -324,3 +324,21 @@ Testausgabe wörtlich (Beleglauf 16:42): `docs/entwurf/2127-testausgabe-alt.txt`
 `-neu.txt` (961ddfe510). Blau 0,01 in der Höhle → 0 ist nicht belegt natürlich: Testfackel B/R = 0,45, Toon R 0,01 gibt 6, also wären
 etwa 3 zu erwarten; Standard B 0,02/0,035 = 7/19 läuft linear verlängert bei 0,01 auf etwa −1, also wird vorher etwas abgezogen oder
 unter einer halben 8-Bit-Stufe gerundet (vermutet: Stimmung der Höhle nach dem Tonemapping, nicht belegt). Braucht einen Lauf.
+
+## Lauf nach Prüfer-Ja 17:05 (Thea, 30.11., 17:18)
+
+`PROBE=2127` am Rechner (lavapipe, 540x1170), Testausgabe wörtlich `docs/entwurf/2127-testausgabe-lauf2-*.txt`:
+mobile alt (main fded9ff290) 84 Fälle 7 Fehler; mobile neu (c0e1a5dd5b) 84 Fälle 2 Fehler (Höhle Blau 0,01 → 0, Toon und Standard);
+Compatibility neu 84 Fälle 30 Fehler (Doppelverdunkelung, nur Rechner, Befund 13:43, nicht behoben).
+Einzelschalter Höhle Blau 0,01: Debanding, neutral, Tonemapping linear, Belichtung ×4, hdr_2d: überall 0 → nicht Nachbearbeitung.
+
+Ursache Blau 0,01 → 0: 3D-Puffer des Renderers mobile. Godot 4.7.2-stable (gelesen 30.11.):
+`render_forward_mobile.cpp` `_render_buffers_get_preferred_color_format()` → `DATA_FORMAT_A2B10G10R10_UNORM_PACK32`;
+`render_scene_buffers_rd.cpp` `get_luminance_multiplier()`: „scale HDR values by two to fit 0-2 range color values into a UNORM buffer“,
+also eine Stufe = 2/1023 = 0,00196 linear (sRGB 12,92 × 0,00196 × 255 ≈ 6,5, gemessen 7: Blau 0,02 → 7 in jedem Schalter).
+Doku Renderer (stable, 30.11.): Mobile „RGB10A2. Medium dynamic range, low precision.“ Blau 0,01 unter der Fackel (B 0,45) liegt bei etwa
+halber Leuchte von 0,02, also unter einer halben Stufe (0,00098) und wird 0 gerundet. Am Handy gleich (gleicher Puffer). Nicht behoben
+(ändert das Gesamtbild; Weg wäre Belichtung wie 1303); Test fasst es: 0 gilt nicht als Fehler, wenn die doppelte Grundfarbe im Renderer
+mobile erst die erste Stufe (≤ 8) gibt. Nachgerechnet an der Ausgabe dieses Laufs: mobile neu 84 Fälle, 0 Fehler (nicht neu gelaufen).
+Haar ohne Fackel (Bild, Ausschnitt 250–292 × 470–515): Helligkeit P10/P50/P90 23/36/80, Mitte 41/35/29: schwarz mit Strähnen; alt = neu
+bildpunktgleich (Held-Bild 0 Punkte verschieden); mit Fackel nur der Stiel (1427 Punkte, x 295–348, y 589–726).
