@@ -2236,6 +2236,7 @@ func gang_film() -> void:
 	ui.mess.visible = false
 	ui.oben.visible = false
 	ui.leiste.visible = false   # 399.1: Vergleichsbilder ohne Leiste
+	blatt_ohne_nebel()
 	held.setze(Vector2i(25, 9), "DOWN")
 	for l in leute.get_children():   # nur die Leute
 		if l.daten.has("tier"): l.free()
@@ -2261,6 +2262,12 @@ func gang_film() -> void:
 		await get_tree().create_timer(0.1).timeout
 	get_tree().quit()
 
+# 2124: die Blaetter --leute und --gang stellen die Kamera auf Kachel 19/15, der Held steht auf 25/9; seit dem Nebel im Dorf (505 Lauf 2,
+# 6dc89c11ec) lag 19/15 im Nebel: Flaeche schwarz und jede Person ausser Sicht unsichtbar (_process, nebel.zeigt). Pruefgegenstand sind
+# die Figuren, nicht der Nebel: wie das Testmenue „Sichtlinie aus“ (555)
+func blatt_ohne_nebel() -> void:
+	Testmodus.alles_sichtbar = true
+
 # 348.6 Leute (Diogenes: naechstes Blatt im Spiel-Licht): --leute=<ordner> stellt alle Figuren aus daten/leute in zwei Reihen
 # auf den Dorfplatz, in Ruhehaltung zur Kamera; Bilder in der Grundansicht und nah, je vorn und hinten, Mittag und Nacht
 func leute_blatt() -> void:
@@ -2272,6 +2279,7 @@ func leute_blatt() -> void:
 	ui.mess.visible = false
 	ui.oben.visible = false
 	ui.leiste.visible = false   # 399.1: Vergleichsbilder ohne Leiste
+	blatt_ohne_nebel()
 	for l in leute.get_children(): l.free()
 	var ids: Array = []
 	for f in DirAccess.get_files_at("res://daten/leute"):
@@ -2359,14 +2367,23 @@ const GESICHT_NAME := 50              # Punkte fuer den Namen unter dem Quadrat 
 # 475 Spur (c) (Tom 04.11., 22:3x): bei 0,55 m Bildbreite traf tusche.gdshader „knick“ (0,06 m Tiefenkruemmung ueber 1–2 Bildpunkte) kaum
 # eine Kante, nur der Umriss blieb; ausschnitt = Spielgroesse: Kamera auf weit × 0,55 m (NAH 3,4 m), aus dem Bild nur die 0,55 m um den Kopf,
 # ohne Glaetten vergroessert (so gross wie am Handy, jeder Bildpunkt sichtbar)
+# 2124 Lauf 2 (Pruefer 30.11., 16:20: Aldric nur Haar, Morwen nur Kapuze): -12 Grad liegt knapp ueber der Grenze 0,2 rad von
+# kamera.am_rand (505c Kartenrand); der Rand verkleinerte den Ausschnitt bis 0,3 x 0,55 m und schob den Blickpunkt. Im Blatt ohne Rand
+func gesicht_kamera(weit: float) -> Array:
+	var vorher := [kamera.neigung, kamera.zoom, kamera.rand_weit]
+	kamera.neigung = -12.0
+	kamera.zoom = GESICHT_BREITE * weit
+	kamera.rand_weit = 0.0
+	return vorher
+
+func gesicht_kamera_zurueck(vorher: Array) -> void:
+	kamera.neigung = vorher[0]; kamera.zoom = vorher[1]; kamera.rand_weit = vorher[2]
+
 func gesichter(dir: String, nah := false, datei := "leute_gesichter.png", weit := 1.0, ausschnitt := false) -> void:
 	var alle: Array = leute.get_children().filter(func(x): return x is Leute and not x.is_queued_for_deletion())
 	var mk := Node3D.new()
 	leute.add_child(mk)
-	var neig_vorher: float = kamera.neigung
-	var zoom_vorher: float = kamera.zoom
-	kamera.neigung = -12.0
-	kamera.zoom = GESICHT_BREITE * weit
+	var kam_vorher := gesicht_kamera(weit)
 	# Lauf 258 (Pruefer 05:16: fuenf von zwoelf Bildern zeigten nur Dachziegel): die Kamera steht 40 m zurueck (kamera.gd folge), Haeuser
 	# davor verdeckten den Kopf; die Nahebene kurz vor die Person, was davor steht, faellt weg
 	var near_vorher: float = kamera.near
@@ -2397,7 +2414,7 @@ func gesichter(dir: String, nah := false, datei := "leute_gesichter.png", weit :
 	var kacheln: Array[Image] = []
 	for l in alle:
 		if l == mk: continue
-		for x in alle: x.visible = x == l
+		for x in alle: x.visible = x == l; x.da = x == l   # 2124: _process setzt visible je Bild aus da (ohne Nebel sonst alle sichtbar)
 		var kopf: Vector3 = l.global_position + Vector3.UP * (l.kopfhoehe() - 0.13)
 		var sk := Gebiet.finde(l.modell, "Skeleton3D") as Skeleton3D
 		if sk and sk.find_bone("Head") >= 0:
@@ -2444,9 +2461,8 @@ func gesichter(dir: String, nah := false, datei := "leute_gesichter.png", weit :
 	ebene.queue_free()
 	mk.queue_free()
 	kamera.near = near_vorher
-	for x in alle: x.visible = true
-	kamera.neigung = neig_vorher
-	kamera.zoom = zoom_vorher
+	for x in alle: x.visible = true; x.da = true
+	gesicht_kamera_zurueck(kam_vorher)
 
 # 348.6 Held (Chef 18:06/18:20 zur Dorf-APK): --held=<ordner> Brunnen und Marktstand, Gehen in Rennen (Bild je 1/15 s),
 # Rennen seitlich nah, nachts Stehen, Gehen, Rennen mit der Fackel
