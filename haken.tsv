@@ -1538,3 +1538,4 @@
 2026-11-30 01:42:11	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/technik-1270.7-texturen-laub
 2026-11-30 02:16:11	commit-pruefung	VORGANGSARCHIV.md: neuer Eintrag „2071 Frage Ü26“ trifft ältere Einträge ohne „ersetzt durch“ (1570 A, 2071 Rahmen nach Bedarf; 2071 Rahmen 15 $, 1589.6 Reihen-Rest eigener Vorga; 2071 B; 2071 steckt 	main
 2026-11-30 02:19:31	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/dana-1570-umhang
+2026-11-30 02:29:14	commit-pruefung	docs/chefsache/entscheiden/2071-film-aufzug.md: Zeile „Geprüft an: <Link auf Film, Bild, Lauf oder Commit>“ fehlt (340.4); ein Link, kein Wort	main
