@@ -1,5 +1,8 @@
 # 1694 · Feste Faust (Probe D) annehmen und Langschwert 5 einmal nachfotografieren?
 Sokrates · 30.11., 08:09 · E Figuren · aus deinem 👍 06:55 (ein Bildlauf, Rahmen 13 $)
+
+[Bild von 30.11., 08:09](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-0809-1694-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Probe feste Faust gelungen bei Langschwert 11 und Großaxt; Langschwert 5 im Bild verdeckt.
 Beim Chef, weil: Aussehen
 
