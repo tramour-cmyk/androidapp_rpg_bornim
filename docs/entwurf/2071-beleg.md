@@ -273,3 +273,27 @@ Bild 190 alt gegen neu groß.
 - Links (alt 792476e9d) steht das Rudel näher und größer; in Bild 190 sind dort alle ganz drin.
 Nicht jedes der 81 Bilder 150–230 einzeln angesehen, sondern jedes fünfte; dazwischen bewegt sich kein Tier mehr als einen Schritt
 (Hocke, Knurren, Ansage), und rand_2071 misst jedes Bild jedes Kampfs (0 Fehler).
+
+### Beleglauf 610 (Ulla, Kampf, 30.11., 09:20)
+
+Lauf 610 (Run 46375170991) `godot.yml` an 21e1b12c6 = Zweigspitze, mit Kaufmodellen (stufe1), gestartet 08:37 von Alter Ego (Chef 06:57, 08:40),
+Ende `failure` durch 5 bekannte rote Zeilen (reihe_1305, dreh_1072 ×2, dreh_2065, wege_15894); Code dfb4a2eda (danach nur Beleg).
+
+| Test | Lauf 603 | Lauf 610 |
+|---|---|---|
+| rand_2071 | – (Lauf 605: 0 mit Feld) | **0 Fehler, 19 Kämpfe, 82 Figuren**, je Kampf 0 draußen |
+| tausch_1041 | 1 Fehler | 0 Fehler |
+| tausch_2071 | 0 von 32 | 0 von 32, 0,60 m |
+| ausweichen_546 | 1 Fehler (wolf3 Satz 0,00 m) | 1 Fehler (**wolf1** Satz 0,00 m; wolf2, wolf3 je 1,31 m) |
+| wolf_mess_438 | Befunde 1 | Befunde 0 (Bildrand angeschnitten 0) |
+| biss_2071 | 0 | 0 Befunde in Kämpfen mit Klinge; SPIDER 1, BATS 1 (Auskunft wie vorher) |
+| biss_1284 Seed 7/9/13 | 0/0/0 | 0/0/0 |
+| wege_15894 | 0 | **1 FEHLER** (GRABHUNDE stur 1; offen in 2098) |
+| stehen_973 | 0 | 0 |
+| ausholen_1000 | gut | gut |
+| dreh_2065 | 2 bei 176 | 1 bei 177 (GRAK grak 118°) |
+| dreh_1072 F/7/9 (nur Zahl) | 0/2/3 | 0/2/3 |
+| reihe_1305 Seed 7/9 (nur Zahl) | 0/0 | 1/0 |
+
+Abweichung vom Rechner: ausweichen_546 am Rechner 0, im Lauf 1 (wolf1 springt nicht zurück); Zahl gleich Lauf 603, Ursache nicht untersucht
+(kein weiterer Lauf frei). `SCRIPT ERROR … 'mars' on Nil` in ring_halt_1094 (3 Zeilen) steht gleich in Lauf 603.
