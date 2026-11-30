@@ -16,7 +16,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 - Neueres Chefwort gilt; widerspricht es Älterem, Chef darauf hinweisen, er löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
 - Gegenlesen: Art je Zeile, dann Inhalt.
-- Meldung nur an einen, der handelt.
+- Kampf/Arena: erst DESIGN-GEGNER.md und DESIGN-GLUT.md lesen (Chef 30.11., 22:06).
 - Laufende Arbeit nie für neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen (Chef 24.11.).
 - Notizkopie nur über `tools/notiz.sh`; keine Team- oder Organisations-Einstellungen; vor Vorschlag zum Kaufrepo Archiv und Git nach Versuchen absuchen; Geschäftsmodell nie ins Repo ([Modell](https://claude.ai/artifact/4rQZnKQ2XV9W2p91HncvCj)).
@@ -24,7 +24,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 - Vom Chef freigegebene Läufe starten AE oder Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (Chef 30.11., 08:40).
 
-- Obergrenze A/B nie selbst aufheben: AE oder Chef (16:37).
+- Obergrenze A/B hebt nur AE oder Chef auf (16:37).
 
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (Chef 08:48).
 
