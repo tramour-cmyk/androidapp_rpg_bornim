@@ -30,11 +30,11 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 ## Offene Fäden
 
-- Wache …797dRZ, AE …77W4Er, Disp. …75ZnuC (13:24);
-- 1708 wartet auf 760; 2045 Mischung nach Prüfer.
+- AE …77W4Er, Disp. …75ZnuC.
 - Beim Chef: 709 Messung 15 $ B/C (17:17).
-- Läuft: 2126 Petra (Fable, bis 100 $, Halt an Sokrates); 2127 Lambert; 2099, 2091, 2086, 2124 je ein Lauf.
+- Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B, ab 30.11.).
+- Läuft: 2126 Petra (Fable, bis 100 $); 2086, 2091, 2099, 2124, 1720 je ein Lauf, danach Prüfer.
 
 ## Übergabe
 
-- 30.11., 15:03, `…75fL3Y` (~360 Tsd.): Entscheide oben im Archiv (12:36–15:02); Werkzeug-Sichtung docs/entwurf/werkzeug-*.md. Lauf frei nur als Archivkopf „NR, Lauf frei“. Letzte Antwort: 14:27. Nachfolger: Sokrates – Leitung.
+- 30.11., 17:25, `…76Rze9` (~305 Tsd.): 15:03–17:21 im Archiv; 7 vergessene 👍 nachgetragen, gemischt 2029, 2071, 2129, 2125, 2127. Letzte Antwort: 17:19. Nachfolger: Sokrates – Leitung.
