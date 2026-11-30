@@ -276,3 +276,26 @@ Betroffene Flächen: Weltflächen (Bausatz, Bäume, Fels, Boden, Wasser) bekomme
 immer Toon-, Boden- oder Wasser-Shader; 1720 (Baumkronen, Felswand), 2124 und 2128 (Vordergrund) sind damit kein Standardmaterial.
 Beleuchtetes Standardmaterial gibt es nur in Kleinteilen: heldfigur.gd Z. 1231 `_leder()` (dunkles Leder 3A2618), fackel.gd Z. 42
 (Griff), kampf_ui.gd Z. 1887–1911 (Schaft, Eisen, Feder). raumlicht.gd Z. 57 wirft nur Schatten.
+
+## Befund 2, Einzelschalter (Thea, 30.11., 15:30)
+
+Lauf 4 (`PROBE=2127 … -- --diag2`, am Rechner, mobile: Vulkan Forward Mobile, lavapipe, 540x1170) an 553b1e61fa, Tag, Standard R:
+
+| Schalter | 0 | 0,01 | 0,02 | 0,035 | 0,05 | 0,07 | 0,1 | 0,15 |
+|---|---|---|---|---|---|---|---|---|
+| Spiel | 0 | 0 | 0 | 10 | 20 | 28 | 34 | 47 |
+| Sonne ohne Schatten | 0 | 0 | 0 | 10 | 20 | 28 | 34 | 47 |
+| Umgebung 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Sonne 0 | 0 | 0 | 0 | 10 | 20 | 28 | 34 | 47 |
+| Diffus Lambert | 0 | 20 | 34 | 50 | 59 | 69 | 80 | 97 |
+| cull_disabled | 0 | 0 | 0 | 10 | 20 | 28 | 34 | 47 |
+| Toon (Vergleich) | 0 | 20 | 40 | 52 | 63 | 72 | 86 | 103 |
+
+Ursache: Standardmaterial mit Diffusmodus Burley (Vorgabe von `StandardMaterial3D.diffuse_mode`) bekommt im Renderer mobile vom
+gerichteten Licht (Sonne, Mond) nichts; Lambert bekommt das volle Licht, Schatten und Rückseiten spielen keine Rolle. Unter dem Punktlicht
+(Fackel) arbeitet Burley. Quelltext Godot 4.7.2 (Commit ed1daf0bf, gelesen 30.11.):
+`servers/rendering/renderer_rd/shaders/scene_forward_lights_inc.glsl` Z. 232–238 (Burley, alles in `half`) gegen Z. 240–241 (Lambert);
+gerichtetes Licht ruft `light_compute` in `forward_mobile/scene_forward_mobile.glsl` Z. 2137. Nach der Formel ist Burley hier gleich
+Lambert (FdV = 1, FdL ≈ 1); die 0 ist also ein Rechenfehler im Treiber oder in der Halbgenauigkeit, nicht die Formel. Belegt nur für
+lavapipe (Rechner und Läufe auf GitHub); ob der Grafikchip des A56 betroffen ist, ist offen. Godot-Fehlerliste: kein passender Eintrag
+gefunden (Suche „burley mobile“, „burley black“, 30.11.).
