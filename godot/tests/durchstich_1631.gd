@@ -23,7 +23,7 @@ const BILDER := 6
 const ZELLE := 0.04
 const SCHWELLE := "res://tests/durchstich_1631.json"
 const VOELKER := ["Mensch", "Elf", "Zwerg", "Hügelvolk", "Orkblütiger"]   # wie voelker_431.gd
-const UMHANG_FORM := ["umhang_weicht_l", "umhang_weicht_r"]   # skripte/umhang_hang.gd FORM (2126)
+const UMHANG_FORM := ["umhang_weicht_", "umhang_bein_"]   # skripte/umhang_hang.gd FORM, FORM_BEIN (2126): Namensanfang
 const AUSSER := ["Eye", "Brow", "Hair", "Haar", "Bart", "Beard", "Lash", "Teeth", "Tongue"]
 
 var fehler := 0
@@ -137,6 +137,7 @@ func _figur(name: String, m: Node3D, ruhe: Array) -> void:
 		m.queue_free()
 		return
 	netz_lage = netz["lage"]
+	zug_namen = netz["lname"]
 	# Ruhelage des Skeletts (ohne Bewegung, ohne Haltung)
 	var rest := []
 	for i in sk.get_bone_count(): rest.append(sk.get_bone_global_rest(i))
@@ -254,7 +255,7 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 				for fi in formen.size():
 					var fv: PackedVector3Array = formen[fi][Mesh.ARRAY_VERTEX]
 					# 2126: die Korrekturformen des Umhangs (skripte/umhang_hang.gd FORM) setzt das Spiel je Bild; hier merken, _dyn setzt sie je Bild
-					if String((me.mesh as ArrayMesh).get_blend_shape_name(fi)) in UMHANG_FORM:
+					if UMHANG_FORM.any(func(x): return String((me.mesh as ArrayMesh).get_blend_shape_name(fi)).begins_with(x)):
 						var dl := PackedVector3Array(); dl.resize(vs.size())
 						for i in vs.size(): dl[i] = fv[i] - basis_v[i]
 						dyn_hier.append([fi, dl])
@@ -468,6 +469,7 @@ func _nah_rand(g: Dictionary, V: PackedVector3Array, p: Vector3, l: int) -> bool
 	return false
 
 var netz_lage := PackedInt32Array()
+var zug_namen := []
 
 func _kanten(V: PackedVector3Array, tri: PackedInt32Array) -> PackedFloat32Array:
 	var L := PackedFloat32Array(); L.resize(tri.size() / 3)
@@ -481,5 +483,7 @@ func _zug(V: PackedVector3Array, tri: PackedInt32Array, L0: PackedFloat32Array) 
 	for t in range(0, tri.size(), 3):
 		var a := V[tri[t]]; var b := V[tri[t + 1]]; var c := V[tri[t + 2]]
 		var l := maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a)))
-		if l > ZUG_LANG and l > L0[t / 3] * ZUG_FAKTOR: n += 1
+		if l > ZUG_LANG and l > L0[t / 3] * ZUG_FAKTOR:
+			n += 1
+			if OS.has_environment("ZUGWO"): print("ZUGWO %s %.2f %.2f %.2f  %.3f>%.3f" % [zug_namen[netz_lage[tri[t]]], (a.x+b.x+c.x)/3, (a.y+b.y+c.y)/3, (a.z+b.z+c.z)/3, l, L0[t / 3]])
 	return n

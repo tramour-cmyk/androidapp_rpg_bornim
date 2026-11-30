@@ -20,6 +20,9 @@ extends Node
 # Gemessen: tests/umhang_1570.gd, tests/durchstich_1631.gd (beide lesen die Korrekturform je Bild).
 
 const FORM := ["umhang_weicht_l", "umhang_weicht_r"]
+const FORM_BEIN := ["umhang_bein_l1", "umhang_bein_l2", "umhang_bein_r1", "umhang_bein_r2"]   # je Seite und Stufe
+const STUFEN := [30.0, 60.0]         # Grad: Schwung des Oberschenkels nach vorn, den die Bahn nicht mitgeht (zwei Stufen: die Form ist je Stufe gerade, der Saum hebt sich dazwischen höchstens 3 %)
+const GELENK := 0.15                 # Oberarmlängen ab der Angel, über die der Drehwinkel anwächst (Falte statt Knick)
 const ARM := ["upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky"]
 const BEIN := ["thigh", "calf", "foot", "ball"]
 const RUMPF := ["pelvis", "spine", "neck", "clavicle", "upperarm"]
@@ -29,11 +32,9 @@ const ACHSEL := Vector2(0.45, 0.9)  # Oberarmlängen um das Schultergelenk: Ober
 const MITTE := Vector2(0.1, 0.4)     # Schulterbreiten (halbe) von der Mitte: Schlüsselbein aus – voll
 const SEITE := Vector2(0.8, 1.3)     # Schulterbreiten: Bein voll – Becken voll
 const ANGEL := 0.5                   # Schulterbreiten: ab hier weicht die Bahn aus
-const RAMPE := 0.6                   # Anteil des Wegs von der Angel zum Rand, ab dem die Bahn ganz mitgeht
 const FEST := 0.3                    # Zellen mit kleinerem Anteil (Kappe, an der Angel) gelten als fest
-const KAPPE := Vector2(0.9, 0.3)     # Oberarmlängen unter dem Schultergelenk: Ausweichen voll – aus (Schulterkappe bleibt liegen)
-const WEG := 0.5                     # Oberarmlängen: weitester Weg des Rands nach hinten (mehr bläht den Umhang auf; der Arm bleibt dann darunter)
-const INNEN := 0.27                  # der Rand geht beim Ausweichen so viel seines Wegs zur Mitte (wie eine Tür um die Angel): nie breiter als vorher
+const KAPPE := Vector2(1.2, 0.6)     # Oberarmlängen unter dem Schultergelenk: Ausweichen voll – aus (Schulterkappe bleibt liegen)
+const WEG := 0.7                     # Oberarmlängen: weitester Weg des Rands nach hinten (mehr bläht den Umhang auf; der Arm bleibt dann darunter)
 const LUFT := 0.07                   # Oberarmlängen hinter der Rückseite des Arms
 const BAND := 0.12                   # Oberarmlängen je Band
 const SPALTEN := 8
@@ -44,7 +45,7 @@ static var spur := false             # Ursachensuche: nennt die Zelle, die das A
 static var aus := false              # Vergleich alt (Test, Bild): Umhang wie main
 
 var sk: Skeleton3D
-var netze: Array = []                # [MeshInstance3D, Form links, Form rechts]
+var netze: Array = []                # [MeshInstance3D, [Formen: weicht l, r, Bein l1, l2, r1, r2]]
 var d: Dictionary = {}
 
 static func ist_umhang(n: String) -> bool:
@@ -60,7 +61,7 @@ static func haenge(m: Node3D, sk_: Skeleton3D) -> void:
 		var mi := x as MeshInstance3D
 		if mi.visible and mi.skin != null and mi.mesh is ArrayMesh and ist_umhang(String(mi.name)): caps.append(mi)
 	if caps.is_empty(): return
-	for n in ["pelvis", "spine_03", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r"]:
+	for n in ["pelvis", "spine_03", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "thigh_l", "thigh_r", "calf_l", "calf_r"]:
 		if sk_.find_bone(n) < 0: return
 	var modell := String(m.get_meta("tracht", m.name))
 	var ref := _stehen(ap.get_animation("Stehen"), sk_)
@@ -88,7 +89,7 @@ static func haenge(m: Node3D, sk_: Skeleton3D) -> void:
 		var neu := mi.mesh as ArrayMesh
 		for i in neu.get_blend_shape_count(): mi.set_blend_shape_value(i, float(werte.get(String(neu.get_blend_shape_name(i)), 0.0)))
 		for s in ueber.size(): mi.set_surface_override_material(s, ueber[s])
-		h.netze.append([mi, mi.find_blend_shape_by_name(FORM[0]), mi.find_blend_shape_by_name(FORM[1])])
+		h.netze.append([mi, (FORM + FORM_BEIN).map(func(fn): return mi.find_blend_shape_by_name(fn))])
 		if h.d.is_empty(): h.d = r
 	if h.netze.is_empty():
 		h.free()
@@ -101,7 +102,7 @@ static func haenge(m: Node3D, sk_: Skeleton3D) -> void:
 	sk_.add_child(h)
 	sk_.skeleton_updated.connect(h._setze)
 
-# Knochenlagen im Raum des Skeletts in „Stehen“, Bild 0 (Eltern vor Kindern), Beine gerade
+# Knochenlagen im Raum des Skeletts in „Stehen“, Bild 0 (Eltern vor Kindern)
 static func _stehen(an: Animation, sk_: Skeleton3D) -> Array:
 	var sp := HeldFigur._spuren(an)
 	var ref := []
@@ -109,9 +110,7 @@ static func _stehen(an: Animation, sk_: Skeleton3D) -> Array:
 	for b in sk_.get_bone_count():
 		var rest := sk_.get_bone_rest(b)
 		var bn := sk_.get_bone_name(b)
-		# Beine in der Ruhelage des Skeletts (gerade, geschlossen): im breiten Stand von „Stehen“ spreizen die Bahnen, die an main dem
-		# Oberschenkel folgen; diese Spreizung bliebe sonst in jeder Bewegung stehen
-		var s: Dictionary = {} if BEIN.any(func(x): return bn.begins_with(x)) else sp.get(bn, {})
+		var s: Dictionary = sp.get(bn, {})
 		var q: Quaternion = an.rotation_track_interpolate(s["rot"], 0.0) if s.has("rot") else rest.basis.get_rotation_quaternion()
 		var p: Vector3 = an.position_track_interpolate(s["pos"], 0.0) if s.has("pos") else rest.origin
 		var pa := sk_.get_bone_parent(b)
@@ -124,7 +123,11 @@ static func _land(sk_: Skeleton3D, ref: Array) -> Dictionary:
 	var sl: Vector3 = (ref[sk_.find_bone("upperarm_l")] as Transform3D).origin
 	var sr: Vector3 = (ref[sk_.find_bone("upperarm_r")] as Transform3D).origin
 	var el: Vector3 = (ref[sk_.find_bone("lowerarm_l")] as Transform3D).origin
-	return {"sl": sl, "sr": sr, "u": sl.distance_to(el), "xs": absf(sl.x - sr.x) * 0.5, "xm": (sl.x + sr.x) * 0.5, "ys": (sl.y + sr.y) * 0.5,
+	var hl: Vector3 = (ref[sk_.find_bone("thigh_l")] as Transform3D).origin
+	var hr: Vector3 = (ref[sk_.find_bone("thigh_r")] as Transform3D).origin
+	var kl: Vector3 = (ref[sk_.find_bone("calf_l")] as Transform3D).origin - hl
+	var kr: Vector3 = (ref[sk_.find_bone("calf_r")] as Transform3D).origin - hr
+	return {"h": [hl, hr], "bein0": [atan2(kl.z, -kl.y), atan2(kr.z, -kr.y)], "sl": sl, "sr": sr, "u": sl.distance_to(el), "xs": absf(sl.x - sr.x) * 0.5, "xm": (sl.x + sr.x) * 0.5, "ys": (sl.y + sr.y) * 0.5,
 		"yh": (ref[sk_.find_bone("pelvis")] as Transform3D).origin.y, "y3": (ref[sk_.find_bone("spine_03")] as Transform3D).origin.y}
 
 static func _seite(n: String) -> String:
@@ -155,11 +158,20 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 		M.append((ref[b] as Transform3D) * mi.skin.get_bind_pose(k) if b >= 0 else Transform3D.IDENTITY)
 	for n in ["pelvis", "spine_03", "clavicle_l", "clavicle_r"]:
 		if not name_bind.has(n): return {}
+	# Rumpfkette (Becken bis spine_03) nach Höhe in „Stehen“: abgegebenes Armgewicht geht an den Rumpf in der Höhe der Ecke
+	var kette := []   # [Höhe, Bindung]
+	for n in ["pelvis", "spine_01", "spine_02", "spine_03"]:
+		if name_bind.has(n): kette.append([(ref[sk_.find_bone(n)] as Transform3D).origin.y, name_bind[n]])
+	kette.sort_custom(func(x, y): return x[0] < y[0])
+	var bein_seite := PackedInt32Array()   # je Bindung: 0 linkes Bein, 1 rechtes, -1 sonst
+	for bn in bname:
+		var ist: bool = BEIN.any(func(x): return String(bn).begins_with(x))
+		bein_seite.append((0 if _seite(bn) == "l" else (1 if _seite(bn) == "r" else -1)) if ist else -1)
 	var neu := ArrayMesh.new()
 	neu.resource_name = alt.resource_name
 	neu.blend_shape_mode = alt.blend_shape_mode
 	for i in alt.get_blend_shape_count(): neu.add_blend_shape(alt.get_blend_shape_name(i))
-	for f in FORM: neu.add_blend_shape(f)
+	for f in FORM + FORM_BEIN: neu.add_blend_shape(f)
 	# Ecken in „Stehen“ (alle Flächen), danach Bänder: Rand der Bahn je Band und Seite
 	var teile := []
 	var y_min := INF
@@ -234,6 +246,21 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 		zvorn[sd].resize(baender * SPALTEN); zvorn[sd].fill(-INF)
 		zug[sd].resize(baender * SPALTEN); zug[sd].fill(0.0)
 	var weg := WEG * u
+	# Ausweichen als Drehung der Bahn um eine senkrechte Angel (x_h, z_angel) nach hinten: Kanten bleiben lang wie sie sind
+	var winkel := [0.0, 0.0]; var z_angel := [0.0, 0.0]
+	for sd in 2:
+		var bm := 0.0
+		for k in baender: bm = maxf(bm, float(rand[sd][k]) - x_h)
+		if bm > 0.02 * u: winkel[sd] = asin(clampf(weg / bm, 0.0, 0.87))
+		var zs := 0.0; var zn := 0
+		for tl in teile:
+			for p in (tl[3] as PackedVector3Array):
+				if (p.x >= xm) == (sd == 0) and absf(absf(p.x - xm) - x_h) < 0.15 * xs and p.y >= float(land["yh"]) and p.y <= ys - KAPPE.x * u:
+					zs += p.z; zn += 1
+		if zn == 0: winkel[sd] = 0.0
+		else: z_angel[sd] = zs / zn
+	var stufen := []
+	for st in STUFEN: stufen.append(Basis(Vector3.RIGHT, -deg_to_rad(st)))
 	for s in alt.get_surface_count():
 		var tl: Array = teile[s]
 		var a: Array = tl[0]; var nb: int = tl[1]; var A: Array = tl[2]; var S: PackedVector3Array = tl[3]
@@ -248,6 +275,8 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 		var n_formen := []
 		for f in formen: n_formen.append((f as Array).duplicate(true))
 		var weicht := [vs.duplicate(), vs.duplicate()]
+		var bein := []
+		for fb in FORM_BEIN: bein.append(vs.duplicate())
 		for i in vs.size():
 			var p := S[i]
 			var ax := absf(p.x - xm)
@@ -265,17 +294,19 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 					var bleibt := (1.0 - smoothstep(ACHSEL.x * u, ACHSEL.y * u, p.distance_to(land["s" + sd_]))) if bn.begins_with("upperarm") else 0.0
 					schl[sd_] += w * (1.0 - bleibt)
 					if bleibt > 0.0: g[bi] = g.get(bi, 0.0) + w * bleibt
-				elif BEIN.any(func(x): return bn.begins_with(x)):
-					g[bi] = g.get(bi, 0.0) + w * (1.0 - s_)
-					g[name_bind["pelvis"]] = g.get(name_bind["pelvis"], 0.0) + w * s_
 				else:
 					g[bi] = g.get(bi, 0.0) + w
 			var k_top := smoothstep(ys - OBEN.x * u, ys - OBEN.y * u, p.y) * smoothstep(MITTE.x * xs, MITTE.y * xs, ax)
 			for sd_ in ["l", "r"]:
 				if schl[sd_] <= 0.0: continue
-				var kc: int = name_bind["clavicle_" + sd_]; var k3: int = name_bind["spine_03"]
+				var kc: int = name_bind["clavicle_" + sd_]
 				g[kc] = g.get(kc, 0.0) + schl[sd_] * k_top
-				g[k3] = g.get(k3, 0.0) + schl[sd_] * (1.0 - k_top)
+				var rest_ := float(schl[sd_]) * (1.0 - k_top)
+				var ku := 0
+				while ku < kette.size() - 2 and p.y > float(kette[ku + 1][0]): ku += 1
+				var tk := clampf((p.y - float(kette[ku][0])) / maxf(float(kette[ku + 1][0]) - float(kette[ku][0]), 0.001), 0.0, 1.0)
+				g[kette[ku][1]] = g.get(kette[ku][1], 0.0) + rest_ * (1.0 - tk)
+				g[kette[ku + 1][1]] = g.get(kette[ku + 1][1], 0.0) + rest_ * tk
 			var ord := g.keys()
 			ord.sort_custom(func(x, y): return g[x] > g[y])
 			var sum := 0.0
@@ -302,19 +333,49 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 				if axf > x_h: pf.x = xm + (x_h + (axf - x_h) * float(f_form[fi][sdf])) * signf(pf.x - xm)
 				fv[i] = Ai * pf
 				n_formen[fi][Mesh.ARRAY_VERTEX] = fv
-			# (2) Ausweichen: Anteil (Rampe ab der Angel bis zum Rand des Bands, über der Kappe aus)
+			# (2) Ausweichen: Drehung um die Angel, Winkel wächst ab der Angel über GELENK, über der Kappe aus
 			var k_ := clampi(int((p.y - y_min) / hb), 0, baender - 1)
 			var sd := 0 if p.x >= xm else 1
-			var bahn := float(rand[sd][k_]) - x_h
-			var anteil := clampf((ax - x_h) / (bahn * RAMPE), 0.0, 1.0) if bahn > 0.02 * u else 0.0
-			anteil *= 1.0 - smoothstep(ys - KAPPE.x * u, ys - KAPPE.y * u, p.y)
+			var dxh := ax - x_h
+			var s_k := clampf(dxh / (GELENK * u), 0.0, 1.0) * (1.0 - smoothstep(ys - KAPPE.x * u, ys - KAPPE.y * u, p.y))
 			weicht[0][i] = n_vs[i]; weicht[1][i] = n_vs[i]
-			if anteil > 0.0:
-				weicht[sd][i] = n_vs[i] + Ai.basis * Vector3((-1.0 if sd == 0 else 1.0) * INNEN * weg * anteil, 0.0, -weg * anteil)
-				var j := clampi(int((ax - x_h) / sb), 0, SPALTEN - 1)
-				var z := k_ * SPALTEN + j
-				zvorn[sd][z] = maxf(zvorn[sd][z], p.z)
-				zug[sd][z] = maxf(zug[sd][z], anteil)
+			if s_k > 0.0 and float(winkel[sd]) > 0.0:
+				var phi: float = float(winkel[sd]) * s_k
+				var dz: float = p.z - float(z_angel[sd])
+				var nx := dxh * cos(phi) + minf(dz, 0.0) * sin(phi)   # Stücke vor der Angel (um die Flanke) drehen nicht nach außen: nie breiter als vorher
+				var ver := Vector3((nx - dxh) * (1.0 if sd == 0 else -1.0), 0.0, dz * cos(phi) - dxh * sin(phi) - dz)
+				weicht[sd][i] = n_vs[i] + Ai.basis * ver
+				var anteil := -ver.z / weg
+				if anteil > 0.0:
+					var j := clampi(int(dxh / sb), 0, SPALTEN - 1)
+					var z := k_ * SPALTEN + j
+					zvorn[sd][z] = maxf(zvorn[sd][z], p.z)
+					zug[sd][z] = maxf(zug[sd][z], anteil)
+			# (3) BEIN: an den Seitenbahnen (s_) je Seite und Stufe eine Form, die den Schwung des Oberschenkels nach vorn zurückdreht
+			# (um das Hüftgelenk): die Bahn schwingt nicht vor den Unterarm (1676), folgt dem Bein aber nach hinten und zur Seite wie an main
+			for fb in bein.size(): bein[fb][i] = n_vs[i]
+			# nur hinter dem Bein: was seitlich vor der Beinachse liegt, schiebt der Oberschenkel wie an main mit (sonst sticht er durch)
+			var s_b := s_ * (1.0 - smoothstep(-0.25 * u, 0.25 * u, p.z - (land["h"][sd] as Vector3).z))
+			if s_b > 0.0:
+				for sd2 in 2:
+					var lx := Vector3.ZERO; var ly := Vector3.ZERO; var lz := Vector3.ZERO; var lq := Vector3.ZERO; var wt := 0.0
+					for k in nb:
+						var w: float = n_ws[i * nb + k]
+						if w <= 0.0 or bein_seite[n_bs[i * nb + k]] != sd2: continue
+						var t: Transform3D = M[n_bs[i * nb + k]]
+						lx += t.basis.x * w; ly += t.basis.y * w; lz += t.basis.z * w; lq += (t * n_vs[i]) * w; wt += w
+					if wt < 0.01: continue
+					var arm_: Vector3 = lq / wt - (land["h"][sd2] as Vector3)
+					var lb := Basis(lx, ly, lz)
+					var vor := Vector3.ZERO
+					for st in stufen.size():
+						var R: Basis = stufen[st]
+						var rl := R * lb
+						var B := Basis(An.basis.x - lx + rl.x, An.basis.y - ly + rl.y, An.basis.z - lz + rl.z)
+						if absf(B.determinant()) < 1e-6: break
+						var dl: Vector3 = B.inverse() * ((arm_ - R * arm_) * wt)
+						bein[sd2 * 2 + st][i] = n_vs[i] + (dl - vor) * s_b
+						vor = dl
 		a[Mesh.ARRAY_VERTEX] = n_vs
 		a[Mesh.ARRAY_NORMAL] = n_ns
 		a[Mesh.ARRAY_BONES] = n_bs
@@ -323,6 +384,13 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 			var fa := []
 			fa.resize(3)   # Ecke, Normale, Tangente
 			fa[Mesh.ARRAY_VERTEX] = weicht[sd]
+			fa[Mesh.ARRAY_NORMAL] = n_ns
+			fa[Mesh.ARRAY_TANGENT] = a[Mesh.ARRAY_TANGENT]
+			n_formen.append(fa)
+		for fb in bein.size():
+			var fa := []
+			fa.resize(3)
+			fa[Mesh.ARRAY_VERTEX] = bein[fb]
 			fa[Mesh.ARRAY_NORMAL] = n_ns
 			fa[Mesh.ARRAY_TANGENT] = a[Mesh.ARRAY_TANGENT]
 			n_formen.append(fa)
@@ -397,9 +465,12 @@ static func _radien(sk_: Skeleton3D, ref: Array, land: Dictionary) -> Dictionary
 var proben := [[], []]
 var b_becken := -1
 var b_brust := -1
+var b_huefte := [-1, -1]
+var b_knie := [-1, -1]
 
 func _proben() -> void:
 	b_becken = sk.find_bone("pelvis"); b_brust = sk.find_bone("spine_03")
+	b_huefte = [sk.find_bone("thigh_l"), sk.find_bone("thigh_r")]; b_knie = [sk.find_bone("calf_l"), sk.find_bone("calf_r")]
 	var u: float = d["land"]["u"]
 	var ro: float = maxf(float(d["radien"]["upperarm"]), 0.1 * u)
 	var ru: float = maxf(float(d["radien"]["lowerarm"]), 0.1 * u)
@@ -418,10 +489,25 @@ func _proben() -> void:
 func _setze() -> void:
 	if netze.is_empty() or not (netze[0][0] as MeshInstance3D).is_visible_in_tree(): return
 	var w := weichen()
+	var werte := [w.x, w.y] + beine()
 	for nz in netze:
 		var mi := nz[0] as MeshInstance3D
-		if int(nz[1]) >= 0: mi.set_blend_shape_value(int(nz[1]), w.x)
-		if int(nz[2]) >= 0: mi.set_blend_shape_value(int(nz[2]), w.y)
+		for k in werte.size():
+			if int(nz[1][k]) >= 0: mi.set_blend_shape_value(int(nz[1][k]), float(werte[k]))
+
+## Anteil der Beinformen [l1, l2, r1, r2] zur Lage des Skeletts jetzt: Schwung des Oberschenkels nach vorn gegen „Stehen“, im Becken gemessen
+func beine() -> Array:
+	var zu_b: Basis = (d["ref"][0] as Transform3D).basis * sk.get_bone_global_pose(b_becken).basis.inverse()
+	var aus_ := []
+	for sd in 2:
+		var kn: Vector3 = zu_b * (sk.get_bone_global_pose(b_knie[sd]).origin - sk.get_bone_global_pose(b_huefte[sd]).origin)
+		var a := rad_to_deg(angle_difference(float(d["land"]["bein0"][sd]), atan2(kn.z, -kn.y)))
+		var vor := 0.0
+		for st in STUFEN:
+			var da: float = deg_to_rad(st - vor); var x := deg_to_rad(clampf(a - vor, 0.0, st - vor))
+			aus_.append(1.0 if x >= da else sin(x) / maxf(sin(x) + sin(da - x), 1e-6))   # Saum bleibt auf der Senkrechten
+			vor = st
+	return aus_
 
 ## Anteil der Korrekturform links und rechts (0 bis 1) zur Lage des Skeletts jetzt
 func weichen() -> Vector2:

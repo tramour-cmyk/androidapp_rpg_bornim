@@ -26,7 +26,7 @@ const RAND_WEIT := 0.03
 const BEULE_MARGE := 0.05     # m über die Körperbreite (Stofflage, Falte)
 const GRENZE_ARM := 0         # Ecken von Unterarm/Hand unter dem Umhang (Welt, Blick von vorn bis seitlich)
 const MAIN_DURCH := "res://tests/umhang_1570.json"   # je „Herkunft G Ort Bewegung“: durch am Stand vor 1570
-const UMHANG_FORM := ["umhang_weicht_l", "umhang_weicht_r"]   # skripte/umhang_hang.gd FORM (2126)
+const UMHANG_FORM := ["umhang_weicht_", "umhang_bein_"]   # skripte/umhang_hang.gd FORM, FORM_BEIN (2126): Namensanfang
 const AUSSER := ["Eye", "Brow", "Hair", "Haar", "Bart", "Beard", "Lash", "Teeth", "Tongue"]
 const HERKUENFTE := ["Wachsoldat", "Zauberlehrling", "Jägerkind", "Klosterschüler", "Wanderer"]
 const VOELKER := ["Mensch", "Elf", "Zwerg", "Hügelvolk", "Orkblütiger"]   # wie voelker_431.gd
@@ -446,7 +446,7 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 				for fi in formen.size():
 					var fv: PackedVector3Array = formen[fi][Mesh.ARRAY_VERTEX]
 					# 2126: die Korrekturformen des Umhangs (skripte/umhang_hang.gd FORM) setzt das Spiel je Bild; hier merken, _dyn setzt sie je Bild
-					if String((me.mesh as ArrayMesh).get_blend_shape_name(fi)) in UMHANG_FORM:
+					if UMHANG_FORM.any(func(x): return String((me.mesh as ArrayMesh).get_blend_shape_name(fi)).begins_with(x)):
 						var dl := PackedVector3Array(); dl.resize(vs.size())
 						for i in vs.size(): dl[i] = fv[i] - basis_v[i]
 						dyn_hier.append([fi, dl])
