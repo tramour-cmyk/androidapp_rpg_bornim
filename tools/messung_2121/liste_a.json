@@ -1,0 +1,1900 @@
+[
+ {
+  "k": "L_aldric_M",
+  "g": "M",
+  "mb": 6.45,
+  "haut": [
+   "RegularMale"
+  ],
+  "ecken_haut": 3798,
+  "md5_haut": "4a821e33",
+  "regler": 23,
+  "kleid": [
+   "Kleid",
+   "Male_Ranger_Feet_Boots"
+  ],
+  "ecken_kleid": 12019,
+  "eigen_kb": 917,
+  "geteilt_kb": 2372,
+  "bilder": 5,
+  "frisur": "Hair_Long",
+  "bart": "Bart_Lang",
+  "statur": "schlank",
+  "kopf": "haar",
+  "hemd": "kittel",
+  "rock": "robe",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Kleid": {
+    "ecken": 8019,
+    "regler": 2,
+    "md5": "af873d57"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 4000,
+    "regler": 2,
+    "md5": "1d6f3b09"
+   },
+   "RegularMale": {
+    "ecken": 3798,
+    "regler": 23,
+    "md5": "4a821e33"
+   }
+  }
+ },
+ {
+  "k": "L_borin_M",
+  "g": "M",
+  "mb": 7.93,
+  "haut": [
+   "RegularMale"
+  ],
+  "ecken_haut": 4199,
+  "md5_haut": "8b330b43",
+  "regler": 23,
+  "kleid": [
+   "Kleid",
+   "Male_Ranger_Feet_Boots"
+  ],
+  "ecken_kleid": 23793,
+  "eigen_kb": 866,
+  "geteilt_kb": 2372,
+  "bilder": 5,
+  "frisur": "Hair_Dreads",
+  "bart": "Bart_Breit",
+  "statur": "kraeftig",
+  "kopf": "haar",
+  "hemd": "kittel",
+  "rock": "keiner",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Kleid": {
+    "ecken": 12947,
+    "regler": 2,
+    "md5": "019f8c1d"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 10846,
+    "regler": 2,
+    "md5": "d6f4dfae"
+   },
+   "RegularMale": {
+    "ecken": 4199,
+    "regler": 23,
+    "md5": "8b330b43"
+   }
+  }
+ },
+ {
+  "k": "L_bram_M",
+  "g": "M",
+  "mb": 6.87,
+  "haut": [
+   "RegularMale"
+  ],
+  "ecken_haut": 3992,
+  "md5_haut": "ddec4ede",
+  "regler": 23,
+  "kleid": [
+   "Kleid",
+   "Male_Ranger_Feet_Boots"
+  ],
+  "ecken_kleid": 15654,
+  "eigen_kb": 872,
+  "geteilt_kb": 2372,
+  "bilder": 5,
+  "frisur": "Hair_Balding",
+  "bart": "Hair_MuttonChops",
+  "statur": "kraeftig",
+  "kopf": "haar",
+  "hemd": "kittel",
+  "rock": "keiner",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Kleid": {
+    "ecken": 4808,
+    "regler": 2,
+    "md5": "2b257a67"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 10846,
+    "regler": 2,
+    "md5": "d6f4dfae"
+   },
+   "RegularMale": {
+    "ecken": 3992,
+    "regler": 23,
+    "md5": "ddec4ede"
+   }
+  }
+ },
+ {
+  "k": "L_garrick_M",
+  "g": "M",
+  "mb": 7.39,
+  "haut": [
+   "RegularMale"
+  ],
+  "ecken_haut": 3909,
+  "md5_haut": "26bad265",
+  "regler": 23,
+  "kleid": [
+   "Kleid",
+   "Male_Ranger_Feet_Boots",
+   "Male_Ranger_Head_Hood"
+  ],
+  "ecken_kleid": 18270,
+  "eigen_kb": 874,
+  "geteilt_kb": 2372,
+  "bilder": 5,
+  "frisur": "",
+  "bart": "Bart_Kurz",
+  "statur": "kraeftig",
+  "kopf": "kapuze",
+  "hemd": "kittel",
+  "rock": "keiner",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Kleid": {
+    "ecken": 6184,
+    "regler": 2,
+    "md5": "f947e354"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 10846,
+    "regler": 2,
+    "md5": "d6f4dfae"
+   },
+   "Male_Ranger_Head_Hood": {
+    "ecken": 1240,
+    "regler": 23,
+    "md5": "9281ea64"
+   },
+   "RegularMale": {
+    "ecken": 3909,
+    "regler": 23,
+    "md5": "26bad265"
+   }
+  }
+ },
+ {
+  "k": "L_gwenna_W",
+  "g": "W",
+  "mb": 6.64,
+  "haut": [],
+  "ecken_haut": 0,
+  "md5_haut": "",
+  "regler": 0,
+  "kleid": [
+   "Female_Ranger_Feet",
+   "Female_Regular",
+   "Kleid"
+  ],
+  "ecken_kleid": 15005,
+  "eigen_kb": 923,
+  "geteilt_kb": 2484,
+  "bilder": 5,
+  "frisur": "Hair_LongDreads",
+  "bart": "",
+  "statur": "normal",
+  "kopf": "haar",
+  "hemd": "kittel",
+  "rock": "robe",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Ranger_Feet": {
+    "ecken": 3902,
+    "regler": 2,
+    "md5": "c36eee4a"
+   },
+   "Female_Regular": {
+    "ecken": 3658,
+    "regler": 23,
+    "md5": "3d5f114c"
+   },
+   "Kleid": {
+    "ecken": 7445,
+    "regler": 2,
+    "md5": "4ecc324b"
+   }
+  }
+ },
+ {
+  "k": "L_jorin_M",
+  "g": "M",
+  "mb": 9.33,
+  "haut": [
+   "RegularMale"
+  ],
+  "ecken_haut": 3878,
+  "md5_haut": "2404d96a",
+  "regler": 23,
+  "kleid": [
+   "Kleid",
+   "Male_Knight_Head_Armet",
+   "Male_Ranger_Feet_Boots"
+  ],
+  "ecken_kleid": 20426,
+  "eigen_kb": 2493,
+  "geteilt_kb": 2372,
+  "bilder": 6,
+  "frisur": "Hair_Buzzed",
+  "bart": "Hair_Moustache",
+  "statur": "kraeftig",
+  "kopf": "helm",
+  "hemd": "kette",
+  "rock": "wappen",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Kleid": {
+    "ecken": 8329,
+    "regler": 2,
+    "md5": "2b6fac56"
+   },
+   "Male_Knight_Head_Armet": {
+    "ecken": 1251,
+    "regler": 23,
+    "md5": "f43c386b"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 10846,
+    "regler": 2,
+    "md5": "d6f4dfae"
+   },
+   "RegularMale": {
+    "ecken": 3878,
+    "regler": 23,
+    "md5": "2404d96a"
+   }
+  }
+ },
+ {
+  "k": "L_liska_W",
+  "g": "W",
+  "mb": 6.79,
+  "haut": [],
+  "ecken_haut": 0,
+  "md5_haut": "",
+  "regler": 0,
+  "kleid": [
+   "Female_Ranger_Feet",
+   "Female_Regular",
+   "Kleid",
+   "tuch.001"
+  ],
+  "ecken_kleid": 14266,
+  "eigen_kb": 969,
+  "geteilt_kb": 2484,
+  "bilder": 5,
+  "frisur": "",
+  "bart": "",
+  "statur": "schlank",
+  "kopf": "tuch",
+  "hemd": "kittel",
+  "rock": "robe",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Ranger_Feet": {
+    "ecken": 3902,
+    "regler": 2,
+    "md5": "c36eee4a"
+   },
+   "Female_Regular": {
+    "ecken": 3755,
+    "regler": 23,
+    "md5": "32ed0f06"
+   },
+   "Kleid": {
+    "ecken": 5786,
+    "regler": 2,
+    "md5": "61455311"
+   },
+   "tuch.001": {
+    "ecken": 823,
+    "regler": 23,
+    "md5": "0aa9a662"
+   }
+  }
+ },
+ {
+  "k": "L_lyra_W",
+  "g": "W",
+  "mb": 6.63,
+  "haut": [],
+  "ecken_haut": 0,
+  "md5_haut": "",
+  "regler": 0,
+  "kleid": [
+   "Female_Ranger_Feet",
+   "Female_Regular",
+   "Kleid"
+  ],
+  "ecken_kleid": 14410,
+  "eigen_kb": 978,
+  "geteilt_kb": 2484,
+  "bilder": 5,
+  "frisur": "Hair_Long",
+  "bart": "",
+  "statur": "schlank",
+  "kopf": "haar",
+  "hemd": "kittel",
+  "rock": "robe",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Ranger_Feet": {
+    "ecken": 3902,
+    "regler": 2,
+    "md5": "c36eee4a"
+   },
+   "Female_Regular": {
+    "ecken": 3725,
+    "regler": 23,
+    "md5": "99a22754"
+   },
+   "Kleid": {
+    "ecken": 6783,
+    "regler": 2,
+    "md5": "671df2a4"
+   }
+  }
+ },
+ {
+  "k": "L_morwen_W",
+  "g": "W",
+  "mb": 7.01,
+  "haut": [],
+  "ecken_haut": 0,
+  "md5_haut": "",
+  "regler": 0,
+  "kleid": [
+   "Female_Ranger_Feet",
+   "Female_Ranger_Head_Hood",
+   "Female_Regular",
+   "Kleid"
+  ],
+  "ecken_kleid": 16190,
+  "eigen_kb": 907,
+  "geteilt_kb": 2484,
+  "bilder": 5,
+  "frisur": "",
+  "bart": "",
+  "statur": "schlank",
+  "kopf": "kapuze",
+  "hemd": "kittel",
+  "rock": "robe",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Ranger_Feet": {
+    "ecken": 3902,
+    "regler": 2,
+    "md5": "c36eee4a"
+   },
+   "Female_Ranger_Head_Hood": {
+    "ecken": 1240,
+    "regler": 23,
+    "md5": "14442a5a"
+   },
+   "Female_Regular": {
+    "ecken": 3744,
+    "regler": 23,
+    "md5": "ad0150e4"
+   },
+   "Kleid": {
+    "ecken": 7304,
+    "regler": 2,
+    "md5": "bbb30aa3"
+   }
+  }
+ },
+ {
+  "k": "L_osric_M",
+  "g": "M",
+  "mb": 6.67,
+  "haut": [
+   "RegularMale"
+  ],
+  "ecken_haut": 3863,
+  "md5_haut": "9e8efd5e",
+  "regler": 23,
+  "kleid": [
+   "Kleid",
+   "Male_Ranger_Feet_Boots"
+  ],
+  "ecken_kleid": 12661,
+  "eigen_kb": 1045,
+  "geteilt_kb": 2372,
+  "bilder": 5,
+  "frisur": "",
+  "bart": "Bart_Kinn",
+  "statur": "normal",
+  "kopf": "glatze",
+  "hemd": "kittel",
+  "rock": "robe",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Kleid": {
+    "ecken": 8661,
+    "regler": 2,
+    "md5": "85314c3c"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 4000,
+    "regler": 2,
+    "md5": "1d6f3b09"
+   },
+   "RegularMale": {
+    "ecken": 3863,
+    "regler": 23,
+    "md5": "9e8efd5e"
+   }
+  }
+ },
+ {
+  "k": "L_pim_M",
+  "g": "M",
+  "mb": 7.25,
+  "haut": [
+   "RegularMale"
+  ],
+  "ecken_haut": 3792,
+  "md5_haut": "451d6567",
+  "regler": 23,
+  "kleid": [
+   "Kleid",
+   "Male_Ranger_Feet_Boots"
+  ],
+  "ecken_kleid": 18581,
+  "eigen_kb": 933,
+  "geteilt_kb": 2372,
+  "bilder": 5,
+  "frisur": "Hair_SlickBack",
+  "bart": "",
+  "statur": "schlank",
+  "kopf": "haar",
+  "hemd": "kittel",
+  "rock": "kittel",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Kleid": {
+    "ecken": 7735,
+    "regler": 2,
+    "md5": "3c064f50"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 10846,
+    "regler": 2,
+    "md5": "d6f4dfae"
+   },
+   "RegularMale": {
+    "ecken": 3792,
+    "regler": 23,
+    "md5": "451d6567"
+   }
+  }
+ },
+ {
+  "k": "L_rowena_W",
+  "g": "W",
+  "mb": 7.39,
+  "haut": [],
+  "ecken_haut": 0,
+  "md5_haut": "",
+  "regler": 0,
+  "kleid": [
+   "Female_Ranger_Feet",
+   "Female_Regular",
+   "Kleid"
+  ],
+  "ecken_kleid": 21159,
+  "eigen_kb": 892,
+  "geteilt_kb": 2484,
+  "bilder": 5,
+  "frisur": "Hair_Ponytail_2",
+  "bart": "",
+  "statur": "kraeftig",
+  "kopf": "haar",
+  "hemd": "kittel",
+  "rock": "robe",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Ranger_Feet": {
+    "ecken": 3902,
+    "regler": 2,
+    "md5": "c36eee4a"
+   },
+   "Female_Regular": {
+    "ecken": 3771,
+    "regler": 23,
+    "md5": "de8d2d63"
+   },
+   "Kleid": {
+    "ecken": 13486,
+    "regler": 2,
+    "md5": "7c26beac"
+   }
+  }
+ },
+ {
+  "k": "L_thessa_W",
+  "g": "W",
+  "mb": 7.51,
+  "haut": [],
+  "ecken_haut": 0,
+  "md5_haut": "",
+  "regler": 0,
+  "kleid": [
+   "Female_Ranger_Feet",
+   "Female_Regular",
+   "Kleid"
+  ],
+  "ecken_kleid": 22076,
+  "eigen_kb": 896,
+  "geteilt_kb": 2484,
+  "bilder": 5,
+  "frisur": "Hair_Buns",
+  "bart": "",
+  "statur": "normal",
+  "kopf": "haar",
+  "hemd": "kittel",
+  "rock": "keiner",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Ranger_Feet": {
+    "ecken": 10892,
+    "regler": 2,
+    "md5": "233a7749"
+   },
+   "Female_Regular": {
+    "ecken": 3641,
+    "regler": 23,
+    "md5": "a170608c"
+   },
+   "Kleid": {
+    "ecken": 7543,
+    "regler": 2,
+    "md5": "ea9cbaf1"
+   }
+  }
+ },
+ {
+  "k": "WACHE_M",
+  "g": "M",
+  "mb": 8.99,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL",
+   "RegularMale"
+  ],
+  "ecken_haut": 7467,
+  "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,43a97231",
+  "regler": 23,
+  "kleid": [
+   "Kleid_CHEST",
+   "Kleid_CHEST_unter_CLOAK",
+   "Kleid_CLOAK",
+   "Kleid_LEGS",
+   "Kleid_LEGS_unter_CHEST",
+   "Kleid_LEGS_unter_CLOAK",
+   "Male_Ranger_Feet_Boots"
+  ],
+  "ecken_kleid": 23440,
+  "eigen_kb": 1048,
+  "geteilt_kb": 2976,
+  "bilder": 6,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Kleid_CHEST": {
+    "ecken": 6467,
+    "regler": 2,
+    "md5": "4a099bef"
+   },
+   "Kleid_CHEST_unter_CLOAK": {
+    "ecken": 990,
+    "regler": 2,
+    "md5": "7e99329c"
+   },
+   "Kleid_CLOAK": {
+    "ecken": 2725,
+    "regler": 2,
+    "md5": "f2b1bf69"
+   },
+   "Kleid_LEGS": {
+    "ecken": 2378,
+    "regler": 2,
+    "md5": "e1134c3c"
+   },
+   "Kleid_LEGS_unter_CHEST": {
+    "ecken": 14,
+    "regler": 2,
+    "md5": "d03155f8"
+   },
+   "Kleid_LEGS_unter_CLOAK": {
+    "ecken": 20,
+    "regler": 2,
+    "md5": "a3aba0ab"
+   },
+   "Leib_BECKEN": {
+    "ecken": 275,
+    "regler": 3,
+    "md5": "32d95df6"
+   },
+   "Leib_FUSS": {
+    "ecken": 870,
+    "regler": 3,
+    "md5": "88f03c9a"
+   },
+   "Leib_HAND": {
+    "ecken": 2196,
+    "regler": 3,
+    "md5": "c57a5ed2"
+   },
+   "Leib_OBERARM": {
+    "ecken": 370,
+    "regler": 3,
+    "md5": "cd44b217"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 525,
+    "regler": 4,
+    "md5": "a8c6e2b7"
+   },
+   "Leib_RUMPF": {
+    "ecken": 819,
+    "regler": 3,
+    "md5": "dad004e0"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 364,
+    "regler": 2,
+    "md5": "dbae0799"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 516,
+    "regler": 3,
+    "md5": "2435ffe3"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 10846,
+    "regler": 2,
+    "md5": "d6f4dfae"
+   },
+   "RegularMale": {
+    "ecken": 1532,
+    "regler": 23,
+    "md5": "43a97231"
+   }
+  }
+ },
+ {
+  "k": "WACHE_W",
+  "g": "W",
+  "mb": 9.49,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL"
+  ],
+  "ecken_haut": 6156,
+  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 4,
+  "kleid": [
+   "Female_Ranger_Feet",
+   "Female_Regular",
+   "Kleid_CHEST",
+   "Kleid_CHEST_unter_CLOAK",
+   "Kleid_CLOAK",
+   "Kleid_LEGS",
+   "Kleid_LEGS_unter_CHEST",
+   "Kleid_LEGS_unter_CLOAK"
+  ],
+  "ecken_kleid": 25994,
+  "eigen_kb": 1059,
+  "geteilt_kb": 3112,
+  "bilder": 6,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Ranger_Feet": {
+    "ecken": 10892,
+    "regler": 2,
+    "md5": "233a7749"
+   },
+   "Female_Regular": {
+    "ecken": 1680,
+    "regler": 23,
+    "md5": "4776256b"
+   },
+   "Kleid_CHEST": {
+    "ecken": 7047,
+    "regler": 2,
+    "md5": "f5e8840b"
+   },
+   "Kleid_CHEST_unter_CLOAK": {
+    "ecken": 1231,
+    "regler": 2,
+    "md5": "1b9803b9"
+   },
+   "Kleid_CLOAK": {
+    "ecken": 2730,
+    "regler": 2,
+    "md5": "707a3dee"
+   },
+   "Kleid_LEGS": {
+    "ecken": 2328,
+    "regler": 2,
+    "md5": "8fbfbb50"
+   },
+   "Kleid_LEGS_unter_CHEST": {
+    "ecken": 10,
+    "regler": 2,
+    "md5": "a71f17b2"
+   },
+   "Kleid_LEGS_unter_CLOAK": {
+    "ecken": 76,
+    "regler": 2,
+    "md5": "b5c44abc"
+   },
+   "Leib_BECKEN": {
+    "ecken": 401,
+    "regler": 3,
+    "md5": "9ea07af5"
+   },
+   "Leib_FUSS": {
+    "ecken": 740,
+    "regler": 3,
+    "md5": "cc7cdd44"
+   },
+   "Leib_HAND": {
+    "ecken": 1948,
+    "regler": 3,
+    "md5": "5398663d"
+   },
+   "Leib_OBERARM": {
+    "ecken": 362,
+    "regler": 3,
+    "md5": "78773e3c"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 528,
+    "regler": 4,
+    "md5": "c5675bb8"
+   },
+   "Leib_RUMPF": {
+    "ecken": 1009,
+    "regler": 3,
+    "md5": "775376a9"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 522,
+    "regler": 2,
+    "md5": "d4f2d686"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 646,
+    "regler": 4,
+    "md5": "79406b22"
+   }
+  }
+ },
+ {
+  "k": "ROBE_M",
+  "g": "M",
+  "mb": 7.33,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL",
+   "RegularMale"
+  ],
+  "ecken_haut": 7467,
+  "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,c2e6f6bd",
+  "regler": 23,
+  "kleid": [
+   "Kleid_CHEST",
+   "Male_Ranger_Feet_Boots"
+  ],
+  "ecken_kleid": 9621,
+  "eigen_kb": 1049,
+  "geteilt_kb": 2976,
+  "bilder": 6,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Kleid_CHEST": {
+    "ecken": 5621,
+    "regler": 3,
+    "md5": "9ce369e6"
+   },
+   "Leib_BECKEN": {
+    "ecken": 275,
+    "regler": 2,
+    "md5": "32d95df6"
+   },
+   "Leib_FUSS": {
+    "ecken": 870,
+    "regler": 3,
+    "md5": "88f03c9a"
+   },
+   "Leib_HAND": {
+    "ecken": 2196,
+    "regler": 3,
+    "md5": "c57a5ed2"
+   },
+   "Leib_OBERARM": {
+    "ecken": 370,
+    "regler": 2,
+    "md5": "cd44b217"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 525,
+    "regler": 2,
+    "md5": "a8c6e2b7"
+   },
+   "Leib_RUMPF": {
+    "ecken": 819,
+    "regler": 2,
+    "md5": "dad004e0"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 364,
+    "regler": 2,
+    "md5": "dbae0799"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 516,
+    "regler": 3,
+    "md5": "2435ffe3"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 4000,
+    "regler": 2,
+    "md5": "1d6f3b09"
+   },
+   "RegularMale": {
+    "ecken": 1532,
+    "regler": 23,
+    "md5": "c2e6f6bd"
+   }
+  }
+ },
+ {
+  "k": "ROBE_W",
+  "g": "W",
+  "mb": 7.67,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL"
+  ],
+  "ecken_haut": 6156,
+  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 3,
+  "kleid": [
+   "Female_Ranger_Feet",
+   "Female_Regular",
+   "Kleid_CHEST"
+  ],
+  "ecken_kleid": 11438,
+  "eigen_kb": 1041,
+  "geteilt_kb": 3112,
+  "bilder": 6,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Ranger_Feet": {
+    "ecken": 3902,
+    "regler": 2,
+    "md5": "c36eee4a"
+   },
+   "Female_Regular": {
+    "ecken": 1680,
+    "regler": 23,
+    "md5": "fc0a38c9"
+   },
+   "Kleid_CHEST": {
+    "ecken": 5856,
+    "regler": 3,
+    "md5": "694f055a"
+   },
+   "Leib_BECKEN": {
+    "ecken": 401,
+    "regler": 2,
+    "md5": "9ea07af5"
+   },
+   "Leib_FUSS": {
+    "ecken": 740,
+    "regler": 3,
+    "md5": "cc7cdd44"
+   },
+   "Leib_HAND": {
+    "ecken": 1948,
+    "regler": 3,
+    "md5": "5398663d"
+   },
+   "Leib_OBERARM": {
+    "ecken": 362,
+    "regler": 2,
+    "md5": "78773e3c"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 528,
+    "regler": 2,
+    "md5": "c5675bb8"
+   },
+   "Leib_RUMPF": {
+    "ecken": 1009,
+    "regler": 2,
+    "md5": "775376a9"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 522,
+    "regler": 2,
+    "md5": "d4f2d686"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 646,
+    "regler": 3,
+    "md5": "79406b22"
+   }
+  }
+ },
+ {
+  "k": "KLOSTER_M",
+  "g": "M",
+  "mb": 9.45,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL",
+   "RegularMale.001"
+  ],
+  "ecken_haut": 7642,
+  "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,29dbcd0c",
+  "regler": 23,
+  "kleid": [
+   "Male_Knight_Acc_Pauldron_Spike",
+   "Male_Knight_Arms",
+   "Male_Knight_Body_Cloth",
+   "Male_Knight_Feet_Armor",
+   "Male_Knight_Legs_Armor"
+  ],
+  "ecken_kleid": 14142,
+  "eigen_kb": 1463,
+  "geteilt_kb": 4413,
+  "bilder": 7,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Leib_BECKEN": {
+    "ecken": 275,
+    "regler": 3,
+    "md5": "32d95df6"
+   },
+   "Leib_FUSS": {
+    "ecken": 870,
+    "regler": 2,
+    "md5": "88f03c9a"
+   },
+   "Leib_HAND": {
+    "ecken": 2196,
+    "regler": 2,
+    "md5": "c57a5ed2"
+   },
+   "Leib_OBERARM": {
+    "ecken": 370,
+    "regler": 3,
+    "md5": "cd44b217"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 525,
+    "regler": 3,
+    "md5": "a8c6e2b7"
+   },
+   "Leib_RUMPF": {
+    "ecken": 819,
+    "regler": 4,
+    "md5": "dad004e0"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 364,
+    "regler": 2,
+    "md5": "dbae0799"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 516,
+    "regler": 2,
+    "md5": "2435ffe3"
+   },
+   "Male_Knight_Acc_Pauldron_Spike": {
+    "ecken": 672,
+    "regler": 3,
+    "md5": "704f5aef"
+   },
+   "Male_Knight_Arms": {
+    "ecken": 7156,
+    "regler": 3,
+    "md5": "0e61fcf5"
+   },
+   "Male_Knight_Body_Cloth": {
+    "ecken": 1701,
+    "regler": 3,
+    "md5": "0cc8f4b4"
+   },
+   "Male_Knight_Feet_Armor": {
+    "ecken": 2034,
+    "regler": 3,
+    "md5": "2eadd93e"
+   },
+   "Male_Knight_Legs_Armor": {
+    "ecken": 2579,
+    "regler": 3,
+    "md5": "09dd0c59"
+   },
+   "RegularMale.001": {
+    "ecken": 1707,
+    "regler": 23,
+    "md5": "29dbcd0c"
+   }
+  }
+ },
+ {
+  "k": "KLOSTER_W",
+  "g": "W",
+  "mb": 9.56,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL"
+  ],
+  "ecken_haut": 6156,
+  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 4,
+  "kleid": [
+   "Female_Knight_Acc_Pauldrons_Spike",
+   "Female_Knight_Arms",
+   "Female_Knight_Body_Cloth",
+   "Female_Knight_Feet_Armor",
+   "Female_Knight_Legs_Armor",
+   "Female_Regular.001"
+  ],
+  "ecken_kleid": 13289,
+  "eigen_kb": 1461,
+  "geteilt_kb": 4549,
+  "bilder": 7,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Knight_Acc_Pauldrons_Spike": {
+    "ecken": 672,
+    "regler": 3,
+    "md5": "f223b05e"
+   },
+   "Female_Knight_Arms": {
+    "ecken": 4910,
+    "regler": 3,
+    "md5": "fe679c1a"
+   },
+   "Female_Knight_Body_Cloth": {
+    "ecken": 1735,
+    "regler": 3,
+    "md5": "25cde93e"
+   },
+   "Female_Knight_Feet_Armor": {
+    "ecken": 1970,
+    "regler": 3,
+    "md5": "e0a3843f"
+   },
+   "Female_Knight_Legs_Armor": {
+    "ecken": 2197,
+    "regler": 3,
+    "md5": "a1340a38"
+   },
+   "Female_Regular.001": {
+    "ecken": 1805,
+    "regler": 23,
+    "md5": "beff32c0"
+   },
+   "Leib_BECKEN": {
+    "ecken": 401,
+    "regler": 3,
+    "md5": "9ea07af5"
+   },
+   "Leib_FUSS": {
+    "ecken": 740,
+    "regler": 2,
+    "md5": "cc7cdd44"
+   },
+   "Leib_HAND": {
+    "ecken": 1948,
+    "regler": 2,
+    "md5": "5398663d"
+   },
+   "Leib_OBERARM": {
+    "ecken": 362,
+    "regler": 3,
+    "md5": "78773e3c"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 528,
+    "regler": 2,
+    "md5": "c5675bb8"
+   },
+   "Leib_RUMPF": {
+    "ecken": 1009,
+    "regler": 4,
+    "md5": "775376a9"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 522,
+    "regler": 2,
+    "md5": "d4f2d686"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 646,
+    "regler": 2,
+    "md5": "79406b22"
+   }
+  }
+ },
+ {
+  "k": "WALD_M",
+  "g": "M",
+  "mb": 9.18,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL",
+   "RegularMale.001"
+  ],
+  "ecken_haut": 7642,
+  "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,29dbcd0c",
+  "regler": 23,
+  "kleid": [
+   "Male_Ranger_Acc_Pauldron",
+   "Male_Ranger_Arms",
+   "Male_Ranger_Arms_Bracer",
+   "Male_Ranger_Body",
+   "Male_Ranger_Body_Belt_1",
+   "Male_Ranger_Body_Belt_2",
+   "Male_Ranger_Feet_Boots",
+   "Male_Ranger_Head_Hood",
+   "Male_Ranger_Legs"
+  ],
+  "ecken_kleid": 27199,
+  "eigen_kb": 0,
+  "geteilt_kb": 4226,
+  "bilder": 7,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Leib_BECKEN": {
+    "ecken": 275,
+    "regler": 2,
+    "md5": "32d95df6"
+   },
+   "Leib_FUSS": {
+    "ecken": 870,
+    "regler": 2,
+    "md5": "88f03c9a"
+   },
+   "Leib_HAND": {
+    "ecken": 2196,
+    "regler": 2,
+    "md5": "c57a5ed2"
+   },
+   "Leib_OBERARM": {
+    "ecken": 370,
+    "regler": 3,
+    "md5": "cd44b217"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 525,
+    "regler": 3,
+    "md5": "a8c6e2b7"
+   },
+   "Leib_RUMPF": {
+    "ecken": 819,
+    "regler": 5,
+    "md5": "dad004e0"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 364,
+    "regler": 2,
+    "md5": "dbae0799"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 516,
+    "regler": 2,
+    "md5": "2435ffe3"
+   },
+   "Male_Ranger_Acc_Pauldron": {
+    "ecken": 1120,
+    "regler": 3,
+    "md5": "6dcf5d3b"
+   },
+   "Male_Ranger_Arms": {
+    "ecken": 3042,
+    "regler": 3,
+    "md5": "f2d19896"
+   },
+   "Male_Ranger_Arms_Bracer": {
+    "ecken": 4619,
+    "regler": 2,
+    "md5": "3f90327b"
+   },
+   "Male_Ranger_Body": {
+    "ecken": 3002,
+    "regler": 3,
+    "md5": "49633f1c"
+   },
+   "Male_Ranger_Body_Belt_1": {
+    "ecken": 1337,
+    "regler": 3,
+    "md5": "7567a781"
+   },
+   "Male_Ranger_Body_Belt_2": {
+    "ecken": 1349,
+    "regler": 3,
+    "md5": "03f6e04d"
+   },
+   "Male_Ranger_Feet_Boots": {
+    "ecken": 10846,
+    "regler": 3,
+    "md5": "d6f4dfae"
+   },
+   "Male_Ranger_Head_Hood": {
+    "ecken": 1240,
+    "regler": 3,
+    "md5": "386fe76e"
+   },
+   "Male_Ranger_Legs": {
+    "ecken": 644,
+    "regler": 3,
+    "md5": "8090b194"
+   },
+   "RegularMale.001": {
+    "ecken": 1707,
+    "regler": 23,
+    "md5": "29dbcd0c"
+   }
+  }
+ },
+ {
+  "k": "WALD_W",
+  "g": "W",
+  "mb": 9.55,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL"
+  ],
+  "ecken_haut": 6156,
+  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 4,
+  "kleid": [
+   "Female_Ranger_Acc_Pauldrons",
+   "Female_Ranger_Arms",
+   "Female_Ranger_Arms_Bracer",
+   "Female_Ranger_Body",
+   "Female_Ranger_Body_Belt_1",
+   "Female_Ranger_Body_Belt_2",
+   "Female_Ranger_Feet",
+   "Female_Ranger_Head_Hood",
+   "Female_Ranger_Legs",
+   "Female_Regular.001"
+  ],
+  "ecken_kleid": 28640,
+  "eigen_kb": 622,
+  "geteilt_kb": 3760,
+  "bilder": 7,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Ranger_Acc_Pauldrons": {
+    "ecken": 1121,
+    "regler": 3,
+    "md5": "2e9af49a"
+   },
+   "Female_Ranger_Arms": {
+    "ecken": 2976,
+    "regler": 3,
+    "md5": "a7400908"
+   },
+   "Female_Ranger_Arms_Bracer": {
+    "ecken": 4616,
+    "regler": 2,
+    "md5": "5f1917ca"
+   },
+   "Female_Ranger_Body": {
+    "ecken": 2980,
+    "regler": 3,
+    "md5": "cdb7c198"
+   },
+   "Female_Ranger_Body_Belt_1": {
+    "ecken": 1221,
+    "regler": 3,
+    "md5": "598cfaed"
+   },
+   "Female_Ranger_Body_Belt_2": {
+    "ecken": 1104,
+    "regler": 3,
+    "md5": "dd9648be"
+   },
+   "Female_Ranger_Feet": {
+    "ecken": 10892,
+    "regler": 3,
+    "md5": "233a7749"
+   },
+   "Female_Ranger_Head_Hood": {
+    "ecken": 1240,
+    "regler": 3,
+    "md5": "79d9d671"
+   },
+   "Female_Ranger_Legs": {
+    "ecken": 685,
+    "regler": 3,
+    "md5": "e0f133d0"
+   },
+   "Female_Regular.001": {
+    "ecken": 1805,
+    "regler": 23,
+    "md5": "beff32c0"
+   },
+   "Leib_BECKEN": {
+    "ecken": 401,
+    "regler": 2,
+    "md5": "9ea07af5"
+   },
+   "Leib_FUSS": {
+    "ecken": 740,
+    "regler": 2,
+    "md5": "cc7cdd44"
+   },
+   "Leib_HAND": {
+    "ecken": 1948,
+    "regler": 2,
+    "md5": "5398663d"
+   },
+   "Leib_OBERARM": {
+    "ecken": 362,
+    "regler": 3,
+    "md5": "78773e3c"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 528,
+    "regler": 3,
+    "md5": "c5675bb8"
+   },
+   "Leib_RUMPF": {
+    "ecken": 1009,
+    "regler": 4,
+    "md5": "775376a9"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 522,
+    "regler": 2,
+    "md5": "d4f2d686"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 646,
+    "regler": 2,
+    "md5": "79406b22"
+   }
+  }
+ },
+ {
+  "k": "BAUER_M",
+  "g": "M",
+  "mb": 6.33,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL",
+   "RegularMale.001"
+  ],
+  "ecken_haut": 7642,
+  "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,29dbcd0c",
+  "regler": 23,
+  "kleid": [
+   "Male_Peasant_Arms",
+   "Male_Peasant_Body",
+   "Male_Peasant_Feet",
+   "Male_Peasant_Legs"
+  ],
+  "ecken_kleid": 8877,
+  "eigen_kb": 0,
+  "geteilt_kb": 3397,
+  "bilder": 6,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 646,
+    "regler": 23,
+    "md5": "b9e930a6"
+   },
+   "Eyes": {
+    "ecken": 556,
+    "regler": 23,
+    "md5": "9c85e6a0"
+   },
+   "Leib_BECKEN": {
+    "ecken": 275,
+    "regler": 2,
+    "md5": "32d95df6"
+   },
+   "Leib_FUSS": {
+    "ecken": 870,
+    "regler": 2,
+    "md5": "88f03c9a"
+   },
+   "Leib_HAND": {
+    "ecken": 2196,
+    "regler": 2,
+    "md5": "c57a5ed2"
+   },
+   "Leib_OBERARM": {
+    "ecken": 370,
+    "regler": 2,
+    "md5": "cd44b217"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 525,
+    "regler": 3,
+    "md5": "a8c6e2b7"
+   },
+   "Leib_RUMPF": {
+    "ecken": 819,
+    "regler": 4,
+    "md5": "dad004e0"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 364,
+    "regler": 2,
+    "md5": "dbae0799"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 516,
+    "regler": 2,
+    "md5": "2435ffe3"
+   },
+   "Male_Peasant_Arms": {
+    "ecken": 3315,
+    "regler": 3,
+    "md5": "8d88b6e2"
+   },
+   "Male_Peasant_Body": {
+    "ecken": 3028,
+    "regler": 3,
+    "md5": "270a01ab"
+   },
+   "Male_Peasant_Feet": {
+    "ecken": 1878,
+    "regler": 3,
+    "md5": "d7f05d86"
+   },
+   "Male_Peasant_Legs": {
+    "ecken": 656,
+    "regler": 3,
+    "md5": "3c4c1625"
+   },
+   "RegularMale.001": {
+    "ecken": 1707,
+    "regler": 23,
+    "md5": "29dbcd0c"
+   }
+  }
+ },
+ {
+  "k": "BAUER_W",
+  "g": "W",
+  "mb": 6.3,
+  "haut": [
+   "Leib_BECKEN",
+   "Leib_FUSS",
+   "Leib_HAND",
+   "Leib_OBERARM",
+   "Leib_OBERSCHENKEL",
+   "Leib_RUMPF",
+   "Leib_UNTERARM",
+   "Leib_UNTERSCHENKEL"
+  ],
+  "ecken_haut": 6156,
+  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 4,
+  "kleid": [
+   "Female_Peasant_Arms",
+   "Female_Peasant_Body",
+   "Female_Peasant_Feet",
+   "Female_Peasant_Legs",
+   "Female_Regular.001"
+  ],
+  "ecken_kleid": 12404,
+  "eigen_kb": 0,
+  "geteilt_kb": 2931,
+  "bilder": 5,
+  "frisur": "–",
+  "bart": "",
+  "statur": "",
+  "kopf": "",
+  "hemd": "",
+  "rock": "",
+  "netze": {
+   "Eyebrows": {
+    "ecken": 912,
+    "regler": 23,
+    "md5": "023082b6"
+   },
+   "Eyes": {
+    "ecken": 590,
+    "regler": 23,
+    "md5": "ad695b4b"
+   },
+   "Female_Peasant_Arms": {
+    "ecken": 5821,
+    "regler": 3,
+    "md5": "c71340f1"
+   },
+   "Female_Peasant_Body": {
+    "ecken": 1760,
+    "regler": 3,
+    "md5": "b06c61aa"
+   },
+   "Female_Peasant_Feet": {
+    "ecken": 1892,
+    "regler": 3,
+    "md5": "61ea8342"
+   },
+   "Female_Peasant_Legs": {
+    "ecken": 1126,
+    "regler": 3,
+    "md5": "dc4d7a2f"
+   },
+   "Female_Regular.001": {
+    "ecken": 1805,
+    "regler": 23,
+    "md5": "beff32c0"
+   },
+   "Leib_BECKEN": {
+    "ecken": 401,
+    "regler": 3,
+    "md5": "9ea07af5"
+   },
+   "Leib_FUSS": {
+    "ecken": 740,
+    "regler": 2,
+    "md5": "cc7cdd44"
+   },
+   "Leib_HAND": {
+    "ecken": 1948,
+    "regler": 2,
+    "md5": "5398663d"
+   },
+   "Leib_OBERARM": {
+    "ecken": 362,
+    "regler": 3,
+    "md5": "78773e3c"
+   },
+   "Leib_OBERSCHENKEL": {
+    "ecken": 528,
+    "regler": 2,
+    "md5": "c5675bb8"
+   },
+   "Leib_RUMPF": {
+    "ecken": 1009,
+    "regler": 4,
+    "md5": "775376a9"
+   },
+   "Leib_UNTERARM": {
+    "ecken": 522,
+    "regler": 2,
+    "md5": "d4f2d686"
+   },
+   "Leib_UNTERSCHENKEL": {
+    "ecken": 646,
+    "regler": 2,
+    "md5": "79406b22"
+   }
+  }
+ }
+]
