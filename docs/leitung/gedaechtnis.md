@@ -30,9 +30,9 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 - Wache …797dRZ, AE …78445m, Disp. …gYVCj1 (13:24);
 - Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760.
-- Beim Chef (Telegram): 1694 alle Waffen A/B (13:17); 9 Werkzeug-Vorgänge schließen 👍/👎 (13:52).
-- Läuft: 2126 Petra (Fable, bis 100 $ gesamt, Halt an Sokrates); 2127 Befund 2; 2099 haar im Handy-Renderer; 2086/2091 Lauf frei.
+- Beim Chef: 1694 alle Waffen A/B (13:17); 9 Werkzeug-Vorgänge schließen 👍/👎 (13:52).
+- Läuft: 2126 Petra (Fable, bis 100 $ gesamt, Halt an Sokrates); 2127 Befund 2; 2099 haar im Handy-Renderer.
 
 ## Übergabe
 
-- 30.11., 15:03, `…75fL3Y` (~360 Tsd.): entschieden 2123, 2099→2127, 1694 Halt+Vorlage, 2097 zu, 2121 B (Chef zur Kenntnis), 2126 bis 100 $ (Chef 13:43), Werkzeug-Sichtung 16 zu + Muss 50→39, Rang 2129, 2114, 2058, 2061 (Chef 14:12), Läufe frei 2099, 2086, 2091, 2127; neu 2127–2131; 1720 geweckt. Lehre: Lauf frei nur als Archivkopf „NR, Lauf frei“. Letzte Antwort: 14:27. Nachfolger: Sokrates – Leitung.
+- 30.11., 15:03, `…75fL3Y` (~360 Tsd.): Entscheide oben im Archiv (12:36–15:02); Werkzeug-Sichtung docs/entwurf/werkzeug-*.md. Lauf frei nur als Archivkopf „NR, Lauf frei“. Letzte Antwort: 14:27. Nachfolger: Sokrates – Leitung.
