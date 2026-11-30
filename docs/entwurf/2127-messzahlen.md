@@ -317,3 +317,10 @@ Beleglauf (`PROBE=2127`, am Rechner, mobile: Vulkan Forward Mobile, lavapipe, 54
 Die 2 Restfehler: Blau 0,01 in der Höhle (Toon und Standard) → 0 unter der warmen Fackel, wie Lauf 2 (natürlich, kein Fehler im Sinn des
 Auftrags; der Test zählt ihn mit). Bild `docs/chefsache/bilder/2127-lambert-alt-neu.webp`: alt und neu unterscheiden sich nur im Fackelstiel
 (Bildpunkte mit Abstand > 6 nur in x 295–348, y 589–726; unten im Stiel 52/35/21 → 78/53/30); alles andere bildpunktgleich, Haar unverändert.
+
+## Nachbesserung zu nein Conrad 16:56 (Thea, 30.11., 17:04)
+
+Testausgabe wörtlich (Beleglauf 16:42): `docs/entwurf/2127-testausgabe-alt.txt` (main fded9ff290, Test an 8f03646e64) und
+`-neu.txt` (961ddfe510). Blau 0,01 in der Höhle → 0 ist nicht belegt natürlich: Testfackel B/R = 0,45, Toon R 0,01 gibt 6, also wären
+etwa 3 zu erwarten; Standard B 0,02/0,035 = 7/19 läuft linear verlängert bei 0,01 auf etwa −1, also wird vorher etwas abgezogen oder
+unter einer halben 8-Bit-Stufe gerundet (vermutet: Stimmung der Höhle nach dem Tonemapping, nicht belegt). Braucht einen Lauf.

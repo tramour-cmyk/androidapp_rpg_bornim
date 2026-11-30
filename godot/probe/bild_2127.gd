@@ -1,7 +1,7 @@
 extends SceneTree
 # 2127 Beleg (Sokrates 30.11., 16:15): Spielbild Dorf, Mittag, Spielkamera nah, Handy 540x1170, Zauberlehrling W (Haar Schwarz) von hinten,
 # daneben eine Fackel in der Sonne (Stiel: beleuchtetes Standardmaterial, fackel.gd). Legt <aus>/<name>.png ab; alt (main) gegen neu
-# setzt tools/bild_2127.sh zusammen. Werkzeug ohne Spielinhalt.
+# (dazu <name>-held.png ohne Fackel) setzt der Aufrufer zusammen. Werkzeug ohne Spielinhalt.
 # Aufruf: xvfb-run -a godot --path godot --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 --fixed-fps 30
 #   -s res://probe/bild_2127.gd -- --aus=<ordner> --name=<alt|neu>
 
@@ -49,6 +49,10 @@ func _lauf() -> void:
 		ap.seek(0.0, true)
 		ap.pause()
 	h.process_mode = Node.PROCESS_MODE_DISABLED
+	# Prüfer 16:56 (2127-Ü9): erst der Held ohne Fackel (Haar nur in der Sonne), dann mit Fackel
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/%s-held.png" % [aus, nm])
 	# Fackel rechts neben dem Helden, schräg in den Boden gesteckt (Stiel 42 cm, dreifach, damit er im Bild lesbar ist)
 	var f := Fackel.new()
 	Fackel.teile(f)
