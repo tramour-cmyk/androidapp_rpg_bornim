@@ -210,7 +210,7 @@ def setzen(nr, paare, rolle=None, wer=None):
             n[k] = v
         elif k == "build": n[k] = v.lstrip("t") or "–"
         elif k == "kl": n["eilt"] = False; n.pop("stufe", None); n[k] = v.strip() or "–"  # 2066: kl=M nimmt Krit, Jetzt, Eilt weg
-        elif k == "titel" and (tf := titel_fehler(v)): sys.exit("vorgang.py: " + tf)  # 2134
+        elif k == "titel" and (tf := titel_fehler(v)) and not titel_fehler(d["titel"]): sys.exit("vorgang.py: " + tf)  # 2134: guter Titel wird nicht schlecht (alter schlechter bleibt änderbar, Marke 827 A; pruefen meldet ihn)
         elif k == "bereich" and not bereiche.gueltig(v): sys.exit("vorgang.py: Bereich aus der festen Liste (651), Vorschlag „%s“:\n%s" % (bereiche.einordnen(v), bereiche.liste_text()))
         else: n[k] = v.strip() or "–"
     if n["besitzer"] != d["besitzer"]:  # neuer Besitzer: Zeile ans Ende seiner Zeilen
