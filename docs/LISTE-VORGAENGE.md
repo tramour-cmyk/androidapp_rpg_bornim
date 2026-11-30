@@ -11,8 +11,8 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 
 | Nr. | Titel | Block | Bereich | Kl. | wartet auf | Bezug | Zweig | *Stand* | *Sitzung* | *Runde* | *Kosten* |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2112 | Übergaben einer beendeten (archivierten) Sitzung automatisch freigeben und neu vergeben (Chef 30.11., 08:48 A; 7 Fälle am 30.11.: 2046-Ü46, 1694-Ü61, 2068-Ü2, 2100-Ü1, 1627-Ü3, 2045-Ü3, 2045-Ü6) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
-| 2080 | lauf.py: Plätze nach Stufe über alle Bereiche, mehrere je Block (Chef 29.11., 13:21: „wenn ein Themenblock 5 alt [Eilt] hat, dann sind das die 5 alt, die gebaut werden“); heute höchstens ein Start je Rolle (lauf.py startfolge 812–815, 2066 A 27.11., 22:03 „eine Fachkraft je Block“) | 7 | B Werkzeuge | Jetzt | – | – | – | *erledigt* | *–* | *0* | *4,46 $* |
+| 2112 | Übergaben einer beendeten (archivierten) Sitzung automatisch freigeben und neu vergeben (Chef 30.11., 08:48 A; 7 Fälle am 30.11.: 2046-Ü46, 1694-Ü61, 2068-Ü2, 2100-Ü1, 1627-Ü3, 2045-Ü3, 2045-Ü6) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *1,35 $* |
+| 2080 | lauf.py: Plätze nach Stufe über alle Bereiche, mehrere je Block (Chef 29.11., 13:21: „wenn ein Themenblock 5 alt [Eilt] hat, dann sind das die 5 alt, die gebaut werden“); heute höchstens ein Start je Rolle (lauf.py startfolge 812–815, 2066 A 27.11., 22:03 „eine Fachkraft je Block“) | 7 | B Werkzeuge | Jetzt | – | – | – | *erledigt* | *–* | *0* | *8,76 $* |
 | 1535 | Kleidung hängt bei NPCs in der Ruhebewegung an einer Hand | 3 | E Figuren | Jetzt | – | 1515 | claude/tom-1535-gruss | *ruht, Deckel: 42,56 $, Flanke nicht behoben (Chef 12:11); main unverändert, Rest in 2074* | *–* | *0* | *42,56 $* |
 | 2065 | Von Werkzeug (1334): Wiederholrot dreh_1072: 2× rot in 48 h (Läufe 600, 599); Ursache nachstellen, beheben · wiederholt | 2 | E Kampf | M | 2071, 2046 | – | – | *wartet, wolf_mess_438 Biss/Treffer (Sokrates 07:03)* | *–* | *0* | *20,33 $* |
 | 2064 | Von Werkzeug (1334): Wiederholrot ausholen_1000: 2× rot in 48 h (Läufe 600, 599); Ursache nachstellen, beheben · wiederholt | 2 | E Kampf | M | 2071 | – | – | *startbar* | *–* | *0* | *7,18 $* |
@@ -80,7 +80,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1537 | Neustart-Haken zusätzlich an jeden Werkzeugaufruf (PreToolUse/PostToolUse): ab 200 Tsd. Erinnerung, ab 300 Tsd. Sperre … | 7 | B Steuerung | M | – | 1520, 400, 865 | – | *gebaut, Geprüft an: efa589bde* | *–* | *0* | *1,68 $* |
 | 1610 | D305.1 von Diogenes (1572): Hängeralarm kam 15 bis 75 statt 15 Minuten nach dem Hängen … | 7 | B Abläufe | M | – | 1572 | – | *erledigt* | *–* | *0* | *5,73 $* |
 | 1662 | lauf.py startete Jerry für Nachfolger 1595 (Schlussbuild 299), obwohl die Zeile seit 1633 Spike gehört | 7 | B Abläufe | M | – | 1595, 299, 1633 | – | *gebaut, Geprüft an: b74f9d0f6* | *–* | *0* | *0,49 $* |
-| 1728 | Teilprojekte im Projektplan durch Verweis auf chefsache/themenbloecke.md ersetzen (eine Quelle für Themenblöcke) | 7 | B Abläufe | M | – | 1727 | – | *startbar* | *–* | *0* | *–* |
+| 1728 | Teilprojekte im Projektplan durch Verweis auf chefsache/themenbloecke.md ersetzen (eine Quelle für Themenblöcke) | 7 | B Abläufe | M | – | 1727 | – | *startbar* | *–* | *0* | *0,91 $* |
 | 1739 | Werkzeuge der Bauliste ab 21.11., 20:00 bauen … | 7 | B Werkzeuge | M | Sokrates | 1727, 1765 | – | *startbar* | *–* | *0* | *36,69 $* |
 | 1762 | Haken D trägt Chefwort aus fremder Sitzung in die Vorgangsdatei (Freigabe, Antwort auf Frage) | 7 | B Werkzeuge | M | – | 1727 | – | *gebaut, Geprüft an: 34de71832* | *–* | *0* | *3,15 $* |
 | 1763 | lauf.py startet Sokrates bei „steckt fest“, „Frage“, „wirkt nein“ (C) | 7 | B Werkzeuge | M | – | 1727 | – | *gebaut, Geprüft an: 17623dce7* | *–* | *0* | *3,15 $* |
