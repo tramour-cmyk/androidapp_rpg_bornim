@@ -174,3 +174,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R161 | B Abläufe | 1977 | geschlossen | LISTE-LEHREN.md ins Inhaltsverzeichnis docs/README.md, ea5b0e0f70; inhalt.py --kurz vorher 1 Zeile, nachher leer (Ingolf 30.11., 15:02) | 30.11., 15:02 | offen |
 | R162 | E Figuren | 2029 | Fachkraft gestartet, obwohl der Vorgang schon über dem Deckel stand (51,50 $ vor Start, Prüfer Michael 30.11., 15:21) | Start prüfte die Kosten nicht gegen den Deckel 50 $; Satz: vor jedem Start Kosten gegen Deckel, darüber kein Start | 30.11., 15:26 | offen |
 | R163 | B Werkzeuge | 2072 | geschlossen | keine Ersparnis ohne Aufheben von 2062 (Alter Ego in Vertretung 30.11., 15:48) | 30.11., 15:46 | offen |
+| R164 | B Abläufe | 2132 | geschlossen | ARBEIT-BETRIEB.md auf 22,5 KB aufgeräumt (30.11., 16:15) | 30.11., 16:15 | offen |
