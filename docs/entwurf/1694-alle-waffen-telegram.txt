@@ -1,4 +1,4 @@
-1694 · Feste Faust auf alle 18 Waffenarten übertragen?
+1694 (Griff für alle Waffen) · Feste Faust auf alle 18 Waffenarten übertragen?
 
 Die feste Faust (Finger schließen um den Griff) sitzt bisher nur beim Langschwert 5, das du um 10:42 gebilligt hast. Auf main ist sie noch nicht: Dort fehlen die neuen Waffenmodelle (Vorgang 458.3: Großaxt, neues Langschwert, Läden). Zusammen mit ihnen gebaut greift die Großaxt nicht sauber (Finger bis 2,6 cm im Stiel), das Langschwert 11 an keinem der 50 Körper.
 
