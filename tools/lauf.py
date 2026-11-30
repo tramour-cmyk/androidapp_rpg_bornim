@@ -791,6 +791,21 @@ def auftrag_einreihen(planer, auftraege):
 AUFTRAG_PLANER = 1  # 1893; 1932 (Archiv 1727j Frage 16, Chef 22.11., 12:06): ein Planer, zweiter zugleich ab ZWEITER_PLANER_AB
 ZWEITER_PLANER_AB = 10  # 1932: zweiter Planer, solange mehr als 10 Eilt-, Fund- oder Muss-Zeilen ohne gültigen Auftrag sind (Schwelle Sokrates)
 MAX_PLANER = 2  # 1932: „bis zu 2 Planern“ (Chef 22.11., 12:06)
+BIS_AUFTRAEGE = {"Arbeitsplaner": 3}  # 2058 (Chef 26.11., 16:05 👍 auf Votum A): laufender Planer nimmt per WEITER weitere Aufträge, bis drei; dann ARCHIVIERE und START
+ZAEHL_WORTE = {"Arbeitsplaner": ("Auftrag steht", "Frage")}  # 2058: Prüfer ohne Eintrag, seine Zählung ist nicht gebaut (Fund 2058)
+RUECK_RE = re.compile(r"^- \*\*[^*\n]+\*\*, [^\n]*\(`(session_\w+)`\):\n> ([^\n]*)", re.M)
+
+def auftraege_der_sitzung(sid, rolle="Arbeitsplaner"):
+    """2058 Zählweise: ein Auftrag = ein Vorgang, zu dem die Sitzung SID mindestens eine Rückmeldung mit einem Wort aus ZAEHL_WORTE[rolle]
+    (Planer: „Auftrag steht“ oder „Frage“) eingetragen hat (vorgang.py rueckmeldung, docs/vorgang/*.md und archiv/*.md); mehrere
+    Rückmeldungen zu demselben Vorgang (neue Fassung, Frage und Auftrag, Archivkopie) zählen einmal."""
+    worte = ZAEHL_WORTE.get(rolle, ()); nrs = set()
+    for p in glob.glob(os.path.join(DOCS, "vorgang", "*.md")) + glob.glob(os.path.join(DOCS, "vorgang", "archiv", "*.md")):
+        try: t = open(p, encoding="utf-8").read()
+        except OSError: continue
+        if sid not in t: continue
+        if any(m.group(1) == sid and m.group(2).startswith(worte) for m in RUECK_RE.finditer(t)): nrs.add(os.path.basename(p)[:-3])
+    return len(nrs) if worte else 10 ** 6
 AUFTRAG_IN_ARBEIT = set()  # 1932: Nummern, deren Auftrag eine laufende Planer-Sitzung gerade schreibt (Titel „… Auftrag <Nr> …“), main() füllt sie
 
 def _liegezeiten():
@@ -2313,8 +2328,16 @@ def main():
         if nacht_halt(r, zaehl_nr, ausgabe, morgen): continue
         # 261.5 (3): neue Arbeit in der alten Sitzung weiter, wenn sie unter WEITER_TOKEN Token liegt und unter 60 Minuten ruht
         mo, satz, hoch = modell(r, nr)
-        alte = [] if hoch or mo == startbar.STARK_MODELL or nr == "Auftrag" else [s for s in je_rolle.get(r, []) if not s["_info"][1] and s["_info"][2] < WEITER_MIN and s["id"] not in archiviert and not s.get("_frage_alt")
-                and (s.get("context_usage", {}).get("used_tokens") or s.get("external_metadata", {}).get("context_usage", {}).get("used_tokens") or 10**9) < WEITER_TOKEN]
+        # 2058: Auftragszeile per WEITER nur an einen Planer mit weniger als BIS_AUFTRAEGE Aufträgen (sonst vorher 1893 „frisch je Auftrag“)
+        alte = [] if hoch or mo == startbar.STARK_MODELL or nr == "Auftrag" and r not in BIS_AUFTRAEGE else [s for s in je_rolle.get(r, []) if not s["_info"][1] and s["_info"][2] < WEITER_MIN and s["id"] not in archiviert and not s.get("_frage_alt")
+                and (s.get("context_usage", {}).get("used_tokens") or s.get("external_metadata", {}).get("context_usage", {}).get("used_tokens") or 10**9) < WEITER_TOKEN
+                and (nr != "Auftrag" or auftraege_der_sitzung(s["id"], r) < BIS_AUFTRAEGE[r])]
+        if alte and nr == "Auftrag":
+            s = max(alte, key=lambda x: z(x["updated_at"]))
+            ausgabe.append("WEITER %s | %s | %s | Weiter: Auftrag %s: %s; schreibe den Auftrag (Auftrag %d von %d dieser Sitzung, 2058), pushe und melde zurück; wird send_message abgelehnt, stattdessen START" % (
+                s["id"], r, zaehl_nr, zaehl_nr, thema, auftraege_der_sitzung(s["id"], r) + 1, BIS_AUFTRAEGE[r]))
+            sperr_dazu(sperren, sperr_nr, r, zaehl_nr)
+            continue
         if alte:
             s = max(alte, key=lambda x: z(x["updated_at"]))
             ausgabe.append("WEITER %s | %s | %s | Weiter: %s (%s) aus der Vorgangsliste (vorgang.py --rolle %s); wird send_message abgelehnt, stattdessen START" % (s["id"], r, nr, nr, "Muss" if kl == "M" else "nach dem Meilenstein" if kl == "N" else "Kür", r))
