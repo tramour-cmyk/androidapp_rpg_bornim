@@ -3,7 +3,8 @@
 # (FIGHTER Langschwert, ROGUE Dolch), Autopilot, 40 s Spielzeit. Je Bild jedes Tier im Biss (Bewegung Biss, Sprungbiss, Bisskette,
 # Hauer): seine Kapseln (figur.kapseln) gegen den Kasten jeder Klinge (figur.traegt, ohne Schild, Bogen, Stab), gemessen wie
 # wolf_mess_438 (KOERPER_M); dazu Kopf, Kiefer, Zunge gegen den Körper (KOPF_TIEF, wie wolf_mess_438 „Kopf im Getroffenen“).
-# Exit 0 = kein Tier tiefer als KOERPER_M in einer Klinge; Kopf tiefer als KOPF_TIEF im Körper nur Auskunft (AUSKUNFT). Aufruf: godot --headless --path godot
+# Exit 0 = kein Tier tiefer als KOERPER_M in einer Klinge und kein Kopf tiefer als KOPF_TIEF im Körper (2077: zählt als FEHLER, in
+# jedem Bild des Bisses, nicht nur beim Aufschlag). Aufruf: godot --headless --path godot
 # --fixed-fps 30 -s res://tests/biss_2071.gd   (BISS=WOLVES,RATS nur diese)
 extends SceneTree
 
@@ -134,11 +135,14 @@ func _kampf(foe: String) -> void:
 					arten[art] = int(arten.get(art, 0)) + 1
 	for key in befund:
 		var e: Array = befund[key]
-		# Kopf im Körper nur Auskunft (2071: andere Ursachen als die Klinge, Rückmeldung)
-		var nur_auskunft: bool = String(key).ends_with("Kopf im Körper")
-		print("%s 2071 %s: ab Bild %d, %d Bilder, tiefste %.3f m" % ["AUSKUNFT" if nur_auskunft else "FEHLER", key, e[2], e[0], e[1]])
-		if not nur_auskunft:
-			fehler += 1
+		# 2077 (Fund 2071: Fledermaus 0,12 m im Helden): auch Kopf im Körper ist ein Fehler, Tier (Art) benannt
+		var wer := String(key).get_slice("/", 1).get_slice("→", 0)
+		var tier := "?"
+		for a in kf.figures.values():
+			if String(a.fighter.id) == wer and a.fighter.monster != null:
+				tier = String(a.fighter.monster.get("id", "?"))
+		print("FEHLER 2071 %s (%s): ab Bild %d, %d Bilder, tiefste %.3f m" % [key, tier, e[2], e[0], e[1]])
+		fehler += 1
 	print("BISS2071 %s: %.1f s, %s, %d Befunde" % [foe, bild * ZEIT / 30.0, mars.outcome, befund.size()])
 	p.queue_free()
 	await process_frame
