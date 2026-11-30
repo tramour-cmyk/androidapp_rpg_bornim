@@ -24,6 +24,8 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 - Vom Chef freigegebene Läufe starten AE oder Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (Chef 30.11., 08:40).
 
+- Obergrenze A/B nie selbst aufheben: Alter Ego in Vertretung oder Chef (16:37).
+
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (Chef 08:48).
 
 ## Offene Fäden
