@@ -6,11 +6,11 @@
 - Fremdes an der Quelle prüfen, Ungeprüftes kennzeichnen; Vorrang nur aus dem Archiv.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Bedingungssatz erst auf „umsetzen“; Stand im selben Commit (1727j, 1566).
 - Vorlage: Vorgang und Chefsache nach MUSTER, vorher Prüfung Alter Ego bis nichts Neues, Prompts an festen echten Fällen, Votum mit Gegenargument, Telegram mit Verweis; nie nur Chat (24.11., 08:00).
-- Vor jedem „offen beim Chef“ `tools/reaktionen.py` laufen lassen; jede Frage auch per Telegram (1570; Chef 26.11., 16:27: kein Vorgang dafür).
+- Vor jedem „offen beim Chef“ `tools/reaktionen.py` laufen lassen, bei Fehler erneut; jede Frage auch per Telegram (1570, R157).
 - Bild selbst ansehen, Spielkamera (1650, 1621); Aussehen nie selbst schließen (1535).
 - Umbau nur von der alten Datei aus, jede Übernahme prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle (D205.3, 1931).
 - Befund, der den Auftrag erledigt, vorher nennen (1638); Ablauf als Raster Einheit × Auslöser, „komplett“ per grep.
-- Keine Regel gegen Praktisches vorschieben; Arbeitsplaner nie sperren (Chef 29.11., 12:12).
+- Keine Regel gegen Praktisches vorschieben; Arbeitsplaner nie sperren (12:12).
 - Neueres Chefwort gilt; widerspricht es Älterem, Chef darauf hinweisen, er löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
 - Gegenlesen: erst die Art jeder Zeile, dann Inhalt; nur gegen gültige Texte prüfen.
@@ -20,16 +20,17 @@
 - Notizkopie nur über `tools/notiz.sh`; keine Team- oder Organisations-Einstellungen; vor Vorschlag zum Kaufrepo Archiv und Git nach Versuchen absuchen; Geschäftsmodell nie ins Repo ([Modell](https://claude.ai/artifact/4rQZnKQ2XV9W2p91HncvCj)).
 - Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (Chef 25.11.; 27.11.).
 
+- Vom Chef freigegebene Läufe starten AE oder Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (Chef 30.11., 08:40).
+
+- Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (Chef 08:48).
+
 ## Offene Fäden
 
-- delete_trigger gesperrt (27.11.).
-- Uhren hängt Alter Ego um.
-- Neustart vom Daddy (Chef 28.11., 10:08): neues Alter Ego startet Disponent und Sokrates neu.
-- Wache …76TGHU, Uhr trig_018KD6 (Chef 20:09). AE …77nQ1F, Disp. …75tQ7B.
-- Beim Chef: 2078 Grenze (13:04), Bereiche (12:53), dreh_1072 am Film.
-- Starttexte als Codeblock.
-- 1694-Ü53/54, 2029-Ü33/34 (Figuren) ruhen unter „nur Kampf“ bis Chefwort Figuren.
+- delete_/create_trigger gesperrt; Uhren: AE.
+- Wache …797dRZ, AE …77ESsr, Disp. …79JBfa (08:24);
+- Beim Chef: Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09). 2029 nach Prüfer: Bild+Lizenz.
+- Warten auf 2071: 709, 2046, 1589.6/.5; 1708 auf 760; 2096 auf 1589.6; 2084, 1189 auf main (AE 49d6677b7); 2045 Prüfer Viola.
 
 ## Übergabe
 
-- 29.11., 12:41, `77oy1b` (325 Tsd.): 1655, 2028 auf main; 1535 ruht im Deckel, Rest 2074; 2046 A läuft auf 2071-Zweig; 2071 Bildrand beim Chef (Telegram 11:04, Votum Arena endet am Boden). Kamera 1402 ruht (Chef 12:43). Wache …76TGHU, Alter Ego …77qHPQ, Disponent …7AArfm. Letzte Antwort: 12:40. Nachfolger: Sokrates – Leitung.
+- 30.11., 08:20, `HZ`: 2071 Lauf AE 08:37; 1694 beim Chef (08:09); 2104, 2018, 2019, 2027 zu; Heike archiviert, 2097 frei; Bericht haengend-30-11.md: 1, 3 (2032, 1716, 1725), 2 (431) offen. Letzte Antwort: 08:41.
