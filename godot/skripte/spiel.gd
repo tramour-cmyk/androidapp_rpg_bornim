@@ -2223,6 +2223,7 @@ func gang_film() -> void:
 	ui.mess.visible = false
 	ui.oben.visible = false
 	ui.leiste.visible = false   # 399.1: Vergleichsbilder ohne Leiste
+	blatt_ohne_nebel()
 	held.setze(Vector2i(25, 9), "DOWN")
 	for l in leute.get_children():   # nur die Leute
 		if l.daten.has("tier"): l.free()
@@ -2248,6 +2249,12 @@ func gang_film() -> void:
 		await get_tree().create_timer(0.1).timeout
 	get_tree().quit()
 
+# 2124: die Blaetter --leute und --gang stellen die Kamera auf Kachel 19/15, der Held steht auf 25/9; seit dem Nebel im Dorf (505 Lauf 2,
+# 6dc89c11ec) lag 19/15 im Nebel: Flaeche schwarz und jede Person ausser Sicht unsichtbar (_process, nebel.zeigt). Pruefgegenstand sind
+# die Figuren, nicht der Nebel: wie das Testmenue „Sichtlinie aus“ (555)
+func blatt_ohne_nebel() -> void:
+	Testmodus.alles_sichtbar = true
+
 # 348.6 Leute (Diogenes: naechstes Blatt im Spiel-Licht): --leute=<ordner> stellt alle Figuren aus daten/leute in zwei Reihen
 # auf den Dorfplatz, in Ruhehaltung zur Kamera; Bilder in der Grundansicht und nah, je vorn und hinten, Mittag und Nacht
 func leute_blatt() -> void:
@@ -2259,6 +2266,7 @@ func leute_blatt() -> void:
 	ui.mess.visible = false
 	ui.oben.visible = false
 	ui.leiste.visible = false   # 399.1: Vergleichsbilder ohne Leiste
+	blatt_ohne_nebel()
 	for l in leute.get_children(): l.free()
 	var ids: Array = []
 	for f in DirAccess.get_files_at("res://daten/leute"):
@@ -2384,7 +2392,7 @@ func gesichter(dir: String, nah := false, datei := "leute_gesichter.png", weit :
 	var kacheln: Array[Image] = []
 	for l in alle:
 		if l == mk: continue
-		for x in alle: x.visible = x == l
+		for x in alle: x.visible = x == l; x.da = x == l   # 2124: _process setzt visible je Bild aus da (ohne Nebel sonst alle sichtbar)
 		var kopf: Vector3 = l.global_position + Vector3.UP * (l.kopfhoehe() - 0.13)
 		var sk := Gebiet.finde(l.modell, "Skeleton3D") as Skeleton3D
 		if sk and sk.find_bone("Head") >= 0:
@@ -2431,7 +2439,7 @@ func gesichter(dir: String, nah := false, datei := "leute_gesichter.png", weit :
 	ebene.queue_free()
 	mk.queue_free()
 	kamera.near = near_vorher
-	for x in alle: x.visible = true
+	for x in alle: x.visible = true; x.da = true
 	kamera.neigung = neig_vorher
 	kamera.zoom = zoom_vorher
 
