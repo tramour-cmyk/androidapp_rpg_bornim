@@ -23,7 +23,7 @@
 ## Offene Fäden
 
 - delete_/create_trigger gesperrt; Uhren: AE. Disponent-Uhr legt AE beim Neustart an.
-- Wache …797dRZ, AE …77ESsr, Disp. …76m5r1 (07:27);
+- Wache …797dRZ, AE …77ESsr, Disp. …79JBfa (08:24);
 - Beim Chef: Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09). 2029 nach Prüfer: Bild+Lizenz.
 - Warten auf 2071: 709, 2046, 1589.6/.5; 1708 auf 760; 2096 auf 1589.6; 2084, 1189 auf main (AE 49d6677b7); 2110 rote Tests; 2045 Prüfer Viola.
 
