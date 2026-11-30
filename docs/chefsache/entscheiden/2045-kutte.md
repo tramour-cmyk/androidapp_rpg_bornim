@@ -1,5 +1,8 @@
 # 2045 · Kutte für den Klosterschüler: passt das Bild, dann nach main?
 Sokrates · 30.11., 12:20 · E Figuren · aus deinem Wort 25.11. („Die Kutte passt ja 100x besser als die Robe“); Prüfer-Ja Dieter 09:46
+
+[Bild von 30.11., 12:02](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1202-2045-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Der Klosterschüler trägt die MakeHuman-Kutte mit Kapuze statt der Novizenkutte, alle 5 Völker, Mann und Frau; Prüfer ja.
 Beim Chef, weil: Code auf main; Aussehen
 
