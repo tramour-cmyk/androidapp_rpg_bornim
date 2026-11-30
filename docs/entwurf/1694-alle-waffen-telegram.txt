@@ -1,0 +1,14 @@
+1694 · Feste Faust auf alle 18 Waffenarten übertragen?
+
+Die feste Faust (Finger schließen um den Griff) sitzt bisher nur beim Langschwert 5, das du um 10:42 gebilligt hast. Auf main ist sie noch nicht: Dort fehlen die neuen Waffenmodelle (Vorgang 458.3: Großaxt, neues Langschwert, Läden). Zusammen mit ihnen gebaut greift die Großaxt nicht sauber (Finger bis 2,6 cm im Stiel), das Langschwert 11 an keinem der 50 Körper.
+
+Kosten (Schätzung Planung): Teil 1 dünnere Stiele und neue Waffenmodelle 3–6 $; Teil 2 feste Faust auf alle Waffen, ein Bild 10–23 $; Teil 3 Dorffilm 3–7 $; Planung und Prüfung 6–12 $. Zusammen 22–48 $. 1694 hat bisher 120,44 $ gekostet; 7-mal scheiterte ein Schritt.
+
+A (Votum): Teil 1 und 2 jetzt, Deckel 30 $ einschließlich Planung und Prüfung, dort Halt und Meldung an dich. Dann Bild aller Waffen in der Hand an dich; Teil 3 Film erst nach deinem Wort.
+B: nichts übertragen, 0 $. Folge: neue Waffenmodelle und Dorffilm bleiben gesperrt, im Spiel hält der Held die Waffen weiter wie heute.
+
+Stärkstes Gegenargument: 120 $ und 7 gescheiterte Schritte. Dagegen: Deckel mit Halt, Bild vor jedem Film.
+
+Vorlage: docs/chefsache/entscheiden/1694-alle-waffen.md
+
+👍 = A (übertragen, bis 30 $), 👎 = B (nicht übertragen, 0 $)
