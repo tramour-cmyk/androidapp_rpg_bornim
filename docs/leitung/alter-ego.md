@@ -25,6 +25,7 @@ Sitzung session_01Hmoj77ESsrQit9fNhRudsU (seit 30.11., 07:27, Tiefe 1, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 30.11., 08:22 Runde: Disponent …76m5r1 287 Tsd. (Start 07:26, ≈200 Tsd./h) → Übergabe angefordert; Sokrates …5gkH 444 → Nachfolger …6QWyoh aus mir (08:04), Heike + …5gkH archiviert; 2084+1189 nach main (49d6677b7, in Vertretung); Funde an Sokrates (Frieda 2071 blockiert, 4 Zeilen an archiviertem Halter). Uhr trig_01Mji2 ✓. Ich ≈150 Tsd.
 - 30.11., 07:27 Runde: Disponent …A56eSg 566 Tsd., seit 00:07 ohne Lauf-Uhr → Übergabe bd40d435db, Nachfolger …76m5r1 aus mir, Lauf-Uhr trig_013GimZt… an ihn, Brücke trig_01DpyRxv… aus. Wache-Uhr von „⚡ Wache“ …7817UY (archiviert) auf …797dRZ (trig_01AoK8rT…, Sokrates 07:26). Sokrates …5gkH 353. Eigene Übergabe (235 Tsd.), Nachfolger aus mir.
 - 29.11., 23:23 Runde: Disponent …76VF6k 210 Tsd./1 h (Grenze ≈00:10, nachts keine Runde → an Sokrates), Sokrates …79gS8Y 181; Uhren ✓; 709-Ü1, 2071-Ü5 Vollzug offen. Ich 201 Tsd.
 - 29.11., 22:26 Sokrates …79Htp1 (325 Tsd., Übergabe 76f5b10181) → Nachfolger …79gS8Y aus mir; Startsperre 22:26 nötig (Haken 750 A); Gedächtnis im Startblock als Verweis.
