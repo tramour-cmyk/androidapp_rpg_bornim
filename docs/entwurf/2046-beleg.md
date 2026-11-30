@@ -654,3 +654,31 @@ Durchgang 2 SKELETONS: 0 Bisse, 0 danach zurück in die Aufstellung, 11 Ankünft
 ##[error]918 rot (test) tests/dreh_1072.gd
 ```
 16 Fehler „nicht zurückgedreht“ (Seed 7, bis zum Abbruch: RATS giant_rat 92°, GRIMM wolf 58°/51°; Seed 9: WOLVES wolf1 49°, RUDEL cub1 47°/cub2 52°, RATS 34°/121°, GRIMM wolf1 58°/121°/119°, wolf2 74°/100°, SHAMANS gob3 36°, BOARS 31°, SLUGS 81°); Fall des Chefs (wolf3 WOLVES) nicht dabei. Übrige Rote im Lauf (reihe_1305, dreh_2065, wolf_mess_438, biss_2071, wege_15894) nicht von 2046 geändert.
+
+### Beleglauf 609 (46323126558) an 76a14b241c (Zweigspitze), bild=nein, mit Kaufmodellen, timeout 1100 s (Sokrates 30.11., 00:22): dreh_1072 vollständig, rot = Spielfehler
+
+Laufzeit am Bauserver: Flanke bis 23:42:22, Seed 7 bis 23:57:48 (926 s von 1100), Seed 9 bis 00:09:00 (672 s). Alle 23 Probekämpfe je Seed fertig. Zeilen wörtlich (ohne Zeitstempel):
+```
+DREH1072 Flanke: 0 Fehler bei 8 Stellungen, 11 Ankünfte
+FEHLER 1072 nicht zurückgedreht: RATS wolf1 (giant_rat) angekommen Bild 1594 (53.1 s), bis Bild 2188 (Weg): 564 Bilder gemessen, Rumpf höchstens 92° neben hero (Bild 1979)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 158 (5.3 s), bis Bild 882 (Weg): 694 Bilder gemessen, Rumpf höchstens 58° neben hero (Bild 188)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 2634 (87.8 s), bis Bild 2700 (Ende): 37 Bilder gemessen, Rumpf höchstens 51° neben hero (Bild 2664)
+FEHLER 1072 nicht zurückgedreht: SLUGS slug (ochre_jelly) angekommen Bild 284 (9.5 s), bis Bild 750 (Weg): 370 Bilder gemessen, Rumpf höchstens 98° neben hero (Bild 557), 66 Bilder bedroht
+FEHLER 1072 nicht zurückgedreht: SLUGS slug (ochre_jelly) angekommen Bild 807 (26.9 s), bis Bild 1364 (Weg): 527 Bilder gemessen, Rumpf höchstens 141° neben hero (Bild 1139)
+DREH1072 Seed 7: 5 Fehler bei 357 Ankünften (16 Arten in 23 Probekämpfen); 382 Ansagen, 10 Bisse ohne Platz am Gegner (nur Auskunft)
+FEHLER 1072 nicht zurückgedreht: WOLVES wolf1 (wolf) angekommen Bild 1041 (34.7 s), bis Bild 1233 (Weg): 162 Bilder gemessen, Rumpf höchstens 49° neben hero (Bild 1071)
+FEHLER 1072 nicht zurückgedreht: RUDEL cub1 (wolf) angekommen Bild 33 (1.1 s), bis Bild 1306 (aus dem Kampf): 1206 Bilder gemessen, Rumpf höchstens 47° neben hero (Bild 116), 37 Bilder bedroht
+FEHLER 1072 nicht zurückgedreht: RUDEL cub2 (wolf) angekommen Bild 811 (27.0 s), bis Bild 1575 (aus dem Kampf): 697 Bilder gemessen, Rumpf höchstens 52° neben hero (Bild 1275), 37 Bilder bedroht
+FEHLER 1072 nicht zurückgedreht: RATS wolf2 (giant_rat) angekommen Bild 2411 (80.4 s), bis Bild 2700 (Ende): 88 Bilder gemessen, Rumpf höchstens 34° neben hero (Bild 2696), 172 Bilder bedroht
+FEHLER 1072 nicht zurückgedreht: RATS wolf3 (giant_rat) angekommen Bild 2525 (84.2 s), bis Bild 2700 (Ende): 146 Bilder gemessen, Rumpf höchstens 121° neben hero (Bild 2634)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 174 (5.8 s), bis Bild 998 (Weg): 794 Bilder gemessen, Rumpf höchstens 58° neben hero (Bild 204)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf2 (wolf) angekommen Bild 2407 (80.2 s), bis Bild 2700 (Ende): 264 Bilder gemessen, Rumpf höchstens 74° neben hero (Bild 2700)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 465 (15.5 s), bis Bild 1777 (Weg): 1282 Bilder gemessen, Rumpf höchstens 121° neben hero (Bild 670)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf1 (wolf) angekommen Bild 1919 (64.0 s), bis Bild 2700 (Ende): 752 Bilder gemessen, Rumpf höchstens 119° neben hero (Bild 2121)
+FEHLER 1072 nicht zurückgedreht: GRIMM wolf2 (wolf) angekommen Bild 1661 (55.4 s), bis Bild 2700 (Ende): 950 Bilder gemessen, Rumpf höchstens 100° neben hero (Bild 2110)
+FEHLER 1072 nicht zurückgedreht: SHAMANS gob3 (goblin_shaman) angekommen Bild 2543 (84.8 s), bis Bild 2700 (Ende): 108 Bilder gemessen, Rumpf höchstens 36° neben merc (Bild 2585), 3 Bilder bedroht
+FEHLER 1072 nicht zurückgedreht: BOARS boar (boar) angekommen Bild 190 (6.3 s), bis Bild 511 (Weg): 208 Bilder gemessen, Rumpf höchstens 31° neben hero (Bild 423), 83 Bilder bedroht
+FEHLER 1072 nicht zurückgedreht: SLUGS slug (ochre_jelly) angekommen Bild 687 (22.9 s), bis Bild 1291 (Weg): 516 Bilder gemessen, Rumpf höchstens 81° neben hero (Bild 950), 58 Bilder bedroht
+DREH1072 Seed 9: 13 Fehler bei 358 Ankünften (16 Arten in 23 Probekämpfen); 382 Ansagen, 14 Bisse ohne Platz am Gegner (nur Auskunft)
+```
+Seed 7: 5 Fehler bei 357 Ankünften, Seed 9: 13 bei 358, je 16 Arten. Rot geht als Prüftest an 2065 (Ratte, Grimmzahn mit Wölfen, Schnecke, Jungwölfe, Wolfsrudel wolf1 49°, Schamane, Keiler). Fall des Chefs (wolf3 WOLVES) nicht dabei: an der 2071-Spitze behoben. Übrige Rote (reihe_1305, biss_1284, dreh_2065, wolf_mess_438, biss_2071, wege_15894) nicht von 2046 geändert.
