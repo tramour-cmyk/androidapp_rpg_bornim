@@ -15,6 +15,7 @@ Geprüft an: https://github.com/tramour-cmyk/androidapp_rpg_bornim/commit/c22736
 
 **Sachverhalt:**
 - Bau Gerda als Patch, eingetragen von Fenja als 915b6ff4d (gepusht, nicht main); Bildlauf 06:38: 18 Bilder, alle Hauptmenü; Ursache: Aufruf ohne Argument hinter „--“, darum öffnet das Spiel das Hauptmenü (spiel.gd Z. 105); behoben in c22736070 (Fenja 06:40).
+- Prüfer Fritz 06:45: „ja, Lauf frei … Die Ursache trägt“; der zweite Lauf nur mit deiner Freigabe (Rahmen).
 - Kosten 1694 D: Gerda 7,84 $ (get_session 23:10) + Fenja 1,98 $ = 9,82 $ von 10 $ (Disponent 06:45). Ein Bildlauf mit Prüfung kostet etwa 1,5–2,5 $ (Fenja: 1,98 $ samt Eintragen).
 - Vorgang 1694 gesamt bisher 109,39 $ (Vorgangsliste), über viele Fassungen seit 21.11.
 
