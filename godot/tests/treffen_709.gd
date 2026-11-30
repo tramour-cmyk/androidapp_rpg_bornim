@@ -61,7 +61,8 @@ func _run() -> void:
 			hurt_vor.clear()
 			verlauf.clear()
 			var n := 0
-			while n < DAUER_BILDER:
+			var bis := int(OS.get_environment("BIS709")) if OS.get_environment("BIS709") != "" else DAUER_BILDER     # 709b Tafel: früher enden
+			while n < bis:
 				await process_frame
 				n += 1
 				_bild(kf, n, kampf)
@@ -195,7 +196,9 @@ func _bild(kf, n: int, kampf: String) -> void:
 			var actor = e.get("actor")
 			var fx = kf._fx_of(e, kf.mars.find(actor) if actor != null else null, kf.mars.find(id), true) if actor != null and kf.has_method("_fx_of") else null
 			if actor != null and kf.figures.has(actor) and actor != id and fx == null and e.get("spell") == null:
-				offen.append([n, kampf, actor, id, str(e.get("cue", ""))])
+				offen.append([n, kampf, actor, id, str(e.get("cue", "")), _ursache(kf.figures[actor], b)])
+				if OS.get_environment("BILD709") != "" and actor == OS.get_environment("BILD_ACTOR"):
+					_bild_speichern(kf, kf.figures[actor], b, n, kampf)
 				if OS.get_environment("DIAG709") != "":
 					var af = kf.figures[actor]
 					for w in _waffe(af):
@@ -261,11 +264,54 @@ func _bild(kf, n: int, kampf: String) -> void:
 				beim = x[1]
 				bew = x[2]
 				abst = x[5]
+		# 709b: Ursachengruppe (GRUPPE=…: nur diese Treffer zählen als Befund); ruhe aus der Bewegung beim Aufschlag
+		var gr: String = "ruhe" if bew in RUHE else String(o[5])
 		var art: String = kf.figures[o[2]].fighter.monster.id if kf.figures.has(o[2]) and kf.figures[o[2]].fighter.monster != null else "Held " + kampf.get_slice("/", 1)
-		treffer.append([kampf, o[2], art, o[3], beim, klein, bew, klein_s])
+		if gruppe == "" or gr == gruppe:
+			treffer.append([kampf, o[2], art, o[3], beim, klein, bew, klein_s])
 		if log_an or klein > LUFT_M:
-			print("Treffer Bild %d %s: %s → %s, Lücke beim Aufschlag %.3f m, kleinste ±%d %.3f m (Schild %.3f) bei %+d Bildern, %s (%s) Abstand %.2f%s" % [o[0], kampf, o[2], o[3], beim, FENSTER, klein, klein_s, wo, bew, o[4], abst, spur])
+			print("Treffer Bild %d %s: %s → %s, Lücke beim Aufschlag %.3f m, kleinste ±%d %.3f m (Schild %.3f) bei %+d Bildern, %s (%s) Abstand %.2f Gruppe %s%s" % [o[0], kampf, o[2], o[3], beim, FENSTER, klein, klein_s, wo, bew, o[4], abst, gr, spur])
 	offen = rest
+
+
+## 709b (Ursachen an main, docs/entwurf/709-beleg.md): Gruppe des Treffers nach dem Zustand des Angreifers beim Aufschlag.
+## ruhe: er spielt keine Angriffsbewegung (kein freier Platz, wartet; der Treffer fällt trotzdem). ohnewaffe: Gegner auf zwei Beinen ohne
+## Waffe in der Hand (_hieb ohne Weg der Waffe, Stand nach festem Maß). blick: Held oder Söldner schlägt mehr als BLICK_MAX neben
+## das Ziel (Blick vor dem Versatz um das Ziel gerechnet). platz: sonst (Platz ohne Reichweite, Schild davor, schnelle Hiebe)
+const RUHE := ["SS_IdleCombat", "Stehen", "Knurren", "Gehen", ""]
+const BLICK_MAX := 10.0
+var gruppe := OS.get_environment("GRUPPE")
+func _ursache(af, b) -> String:
+	if af.fighter.monster != null and af._zweibeiner() and not af.traegt().any(func(g): return String(g[2]) != "" and not String(g[2]).to_lower().contains("shield")):
+		return "ohnewaffe"
+	if af.fighter.monster == null:
+		var zu: Vector3 = b.position - af.position
+		if absf(rad_to_deg(wrapf(af.rotation.y - atan2(zu.x, zu.z), -PI, PI))) > BLICK_MAX:
+			return "blick"
+	return "platz"
+
+
+## 709b Tafel: Bild des Aufschlags (Spielkamera, Fenstergröße) und die zwei nächsten Punkte Waffe/Körper im Bild (json daneben)
+func _bild_speichern(kf, a, b, n: int, kampf: String) -> void:
+	await RenderingServer.frame_post_draw
+	var best := INF
+	var pw := Vector3.ZERO
+	var pb := Vector3.ZERO
+	for w in _waffe(a):
+		for c in b.koerper():
+			var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
+			var d: float = pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2])
+			if d < best:
+				best = d
+				pw = pq[0]
+				pb = pq[1]
+	var cam: Camera3D = kf.get_viewport().get_camera_3d()
+	var dir := OS.get_environment("BILD709")
+	var nm := "%s/%s_%s_B%d" % [dir, kampf.replace("/", "_"), a.fighter.id, n]
+	kf.get_viewport().get_texture().get_image().save_png(nm + ".png")
+	var f := FileAccess.open(nm + ".json", FileAccess.WRITE)
+	f.store_string(JSON.stringify({"waffe": [cam.unproject_position(pw).x, cam.unproject_position(pw).y], "koerper": [cam.unproject_position(pb).x, cam.unproject_position(pb).y], "luecke": best, "ziel": b.fighter.id, "bild": n}))
+	f.close()
 
 
 func _bilanz() -> void:
@@ -288,4 +334,4 @@ func _bilanz() -> void:
 		var e: Array = je[art]
 		print("Angreifer %s: %d Treffer, %d mit Luft über %.0f cm (davon %d am Schild), größte Lücke %.2f m, %d zu tief (tiefste %.2f m)%s" % [art, e[0], e[1], LUFT_M * 100.0, e[4], e[2], e[5], e[6], ("; " + e[3]) if e[3] != "" else ""])
 		befund += e[1] + e[5]
-	print("TREFFEN709 %d Treffer, %d Luftschläge" % [treffer.size(), befund])
+	print("TREFFEN709 %d Treffer, %d Luftschläge%s" % [treffer.size(), befund, (" (Gruppe %s)" % gruppe) if gruppe != "" else ""])
