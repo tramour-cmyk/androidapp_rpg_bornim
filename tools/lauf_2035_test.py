@@ -4,7 +4,7 @@
 Aufruf: python3 tools/lauf_2035_test.py"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import kosten, lauf
+import kosten, lauf, rufname, tempfile
 
 fehl = 0
 def soll(name, ok, zeige=""):
@@ -16,6 +16,10 @@ TITEL = {  # Bestand list_sessions 25.11., 19:48 (2035 Auftrag 3.)
     "session_WACHE": "Wache – Disponent (24.11., 07:01)",
     "session_SABINE": "Sabine – 2035: rote lauf-Tests (25.11., 19:04)",
 }
+# 2129: feste Testdaten statt lebender Notizen (2035 seit 8f254fe949 im Archiv, rufname.bereich fand den Besitzer nicht mehr)
+rufname._ZEILEN["liste"] = [{"nr": "2035", "besitzer": "Werkzeug"}]
+rufname.BETRIEB = os.path.join(tempfile.mkdtemp(prefix="lauf-2035-"), "ARBEIT-BETRIEB.md")
+open(rufname.BETRIEB, "w", encoding="utf-8").write("# Betrieb\n")  # keine Startsperre: Rolle aus dem Besitzer
 leb = [{"id": k, "title": t, "created_at": "2026-11-25T17:47:00Z"} for k, t in TITEL.items()]
 for s in leb: s["_info"] = (kosten.rolle(s["title"], s["created_at"]), True, 1, [])
 t = lauf.besetzung_text("| Rolle | Sitzung | Vorgang | Zweig | seit |\n|---|---|---|---|---|\n", leb)

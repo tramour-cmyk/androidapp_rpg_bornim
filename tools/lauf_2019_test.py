@@ -23,6 +23,7 @@ open(os.path.join(docs, "chefsache", "themenbloecke.md"), "w", encoding="utf-8")
 open(os.path.join(docs, "LISTE-VORGAENGE.md"), "w", encoding="utf-8").write("# Liste\n\n" + KOPF)
 open(os.path.join(docs, "LISTE-VORGAENGE-ARCHIV.md"), "w", encoding="utf-8").write("")
 alt_docs = startbar.DOCS; startbar.DOCS = docs
+startbar._LISTE = None  # 2129: nicht die beim Import geladene lebende Liste (2018 dort erledigt, 839a9697d3), sondern die Testdaten
 
 # 1. Zeile 2018 trägt die Rolle der Routine, nicht den Blockbesitzer
 zl = startbar.vorgangsliste("# Liste\n\n" + KOPF + Z2018)

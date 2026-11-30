@@ -40,6 +40,7 @@ jobs:
           python3 tools/reaktionen_2039_test.py       # 2039 Tippen auf 👍/👎 wie eine Reaktion
           python3 tools/ueberblick_test.py            # 1313, 2039 Überblick, Aufträge fertig und mit Prüfer-Ja
           python3 tools/auftrag_test.py
+          python3 tools/auftrag_kopf_2129_test.py  # 2129 Commit-Prüfung hält Auftragskopf mit Name hinter der Zeit an
           python3 tools/zug_haken_test.py       # 1732 Votum ohne Gegengeprüft
           python3 tools/neustart-haken_test.py  # 1520 Schwellen je Rolle, Ford und Übergabe frei
           python3 tools/zweig_doppelt_test.py   # 1776
