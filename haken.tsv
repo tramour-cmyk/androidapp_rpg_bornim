@@ -1552,3 +1552,4 @@
 2026-11-30 06:43:52	commit-pruefung	docs/chefsache/entscheiden/1694-deckel.md: Archiv hat 16 Treffer zu „hauptmenü“; Stichworte enger fassen (höchstens 8) (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg 1098 A zurück)	main
 2026-11-30 06:45:18	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	HEAD
 2026-11-30 07:26:38	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	claude/alter-ego-supervisor-dv0ukj
+2026-11-30 07:31:52	commit-pruefung	VORGANGSARCHIV.md: neuer Eintrag „2080 höchstens 6“ trifft ältere Einträge ohne „ersetzt durch“ (2080 A, Zahl offen); dort „→ ersetzt durch <Nr., Datum>“ anhängen oder „ersetzt nichts“ in den neuen Ei	main
