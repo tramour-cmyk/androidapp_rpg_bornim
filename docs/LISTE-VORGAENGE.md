@@ -41,7 +41,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1589.5 | Stufe 4 Gegnerverhalten, Reihenfolge der Bosse Grimmzahn, Krogg, Grak (Plan) mit Homer, Zahlen aus 444 … | 2 | E Kampf | M | 1589.6 | 1600, 1589.1, 444 | – | *startbar (1589.4 erledigt t301; Sokrates 23:42)* | *–* | *0* | *2,32 $* |
 | 1589.6 | Rechnung 444 in die Arena: sim444 rechnet mit arena.gd (Punkt, Umriss, Reichweite) statt nah, fern, weit | 2 | E Kampf | M | 2071 | 1589.2, 444, 1589.1, 1486 | – | *wartet* | *–* | *0* | *0,90 $* |
 | 1708 | Blut beim Biss fliegt bis etwa 1,5 Körperhöhen weg statt an den Zähnen zu bleiben (kampf_ui.gd _draw_blood) | 2 | E Kampf | M | 760 | 760 | – | *wartet* | *–* | *0* | *34,57 $* |
-| 1694 | Griff einmal für alle gehaltenen Dinge: fester Griffpunkt in der Faustmitte je Hand, Finger schließen um den Schaft | 3 | E Figuren | M | – | 1621, 1657 | – | *startbar, Chef 06:55: Rahmen 13 $, ein Bildlauf* | *–* | *0* | *109,39 $* |
+| 1694 | Griff einmal für alle gehaltenen Dinge: fester Griffpunkt in der Faustmitte je Hand, Finger schließen um den Schaft | 3 | E Figuren | M | – | 1621, 1657 | – | *startbar, Chef 06:55: Rahmen 13 $, ein Bildlauf* | *–* | *0* | *112,60 $* |
 | 1709 | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell (Garricks Flanke, 1535), Ziel vorher fest | 3 | E Figuren | M | – | 1535 | – | *startbar, gelöst 30.11.: 28.11.* | *–* | *0* | *1,67 $* |
 | 431 | Völker als Modelle: erst Bibliothek sichten (408), Kandidaten drehend im Film vorlegen, dann Körperbau je Volk … | 3 | E Figuren | M | – | 408 | claude/wiebke-431-volkskoerper | *zu testen, auf main db71f9f0f (Chef 👍 12:37), Testbuild Sa* | *–* | *0* | *180,92 $* |
 | 1297 | Schildgröße je Körper, beim Halbling ist der Schild so groß wie er | 3 | E Figuren | M | 431 | 431 | – | *wartet, Schildlage in bewaffne ist auf Menschenmaß gemessen (499, 406); Größe je Körper erst mit den Volkskörpern im Spiel* | *–* | *0* | *–* |
@@ -157,7 +157,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2074 | Von Sokrates (1535 Variante 4): Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm (Bram, Garrick), ab Zweig claude/tom-1535-gruss 646af8316 mit Messliste docs/entwurf/1535-durchstich-je-figur.txt | 3 | E Figuren | M | – | – | – | *startbar, steckt fest* | *–* | *0* | *14,29 $* |
 | 2086 | Von Sokrates (1484-Ü2, Marta 17:35): Leute schneller bauen (Kaufperson einmal je Modell, dann kleiden); Leute und Tiere 1,9 s = 46 % von Dorf laden | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *1,06 $* |
 | 2091 | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-Treffer (v3/kampf.py), für 1627 | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *1,18 $* |
-| 2099 | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung (alt und neu gleich); Fund 1570 (Arne 30.11., 02:20) | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2099 | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung (alt und neu gleich); Fund 1570 (Arne 30.11., 02:20) | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *1,42 $* |
 | 1632 | Gangprüfung im Bautest: Fußgleiten je Bodenkontakt und Schrittzahl gegen Gehtempo, je Waffe und Gangart (1619) | 3 | E Figuren | K | – | 1619 | claude/spike-1619-gang-main | *zu testen, ohne Rückmeldung t301* | *–* | *0* | *–* |
 | 134 | Leute mit Neuem: Ausrufezeichen und Mikrogesten (Idee Chef) | 3 | E Figuren | K | – | – | – | *aufgeteilt* | *–* | *0* | *1,06 $* |
 | 417.1 | Restmängel Tragart nach „417 passt“ (Schildabstand, Rumpfdrehen, Fußrutschen, Kornfeld, Stabgang) | 3 | E Figuren | K | – | 417 | claude/tom-417-tragart | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
@@ -311,7 +311,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2081 | Knopf 👍/👎 in Telegram sofort beantworten statt erst beim nächsten Abholen (Hinweis Prüfer Arne zu 2039-Ü7) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1625 | feste Startprompts je Rolle statt Startlektüre | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 25.11.* | *–* | *0* | *38,14 $* |
 | 1734 | Forschung und Entwicklung bei Sokrates, wöchentlich oder auf Bedarf: wie arbeiten andere … | 7 | B Steuerung | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1355,21 $* |
+| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1363,40 $* |
 | 2018 | Wochentermin 23.11.: Wochenzählung (Routine, Auftrag docs/entwurf/1727-muster/routine-wochenzaehlung.md) (719) | 7 | Q QM | M | – | – | – | *ruht* | *–* | *0* | *–* |
 | 102 | Dokumente BornWire TCS nachziehen | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 111 | `DESIGN-BLENDE.md` kürzen (nach 24.6) | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
