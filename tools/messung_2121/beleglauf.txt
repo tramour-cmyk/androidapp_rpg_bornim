@@ -1,0 +1,11 @@
+== Stand 874ef012fd 2121 (b): Probe modular (zerlege.py: Grundkörper je Geschlecht mit g
+MODULAR2121 alt warm ["pim", "liska"] 1580 ms
+MODULAR2121 alt bram ganz 252 ms {"Bew. Rest":0.139,"Bew. kopieren":26.977,"Form, Töne":0.281,"Gesicht":0.193,"Haare":10.687,"Haltung":0.066,"Haltung, Stoffe":37.797,"Kleiden":0.072,"Kopie":3.0,"Lesen":1.656,"Vorlauf":1.978,"Waffe, Rest":10.284,"glTF lesen":137.982,"glTF-Bau":21.251}
+MODULAR2121 alt gwenna ganz 216 ms {"Bew. Rest":0.11,"Bew. kopieren":20.492,"Form, Töne":0.316,"Gesicht":0.105,"Haare":13.774,"Haltung":0.061,"Haltung, Stoffe":22.704,"Kleiden":0.061,"Kopie":2.6,"Lesen":1.977,"Vorlauf":1.682,"Waffe, Rest":6.46,"glTF lesen":126.923,"glTF-Bau":18.989}
+modular_2121 alt Exit 0
+MODULAR2121 modular warm ["pim", "liska"] 1573 ms
+MODULAR2121 modular grund_M {"Kopie":2.112,"Lesen":1.048,"Vorlauf":2.188,"glTF lesen":59.496,"glTF-Bau":9.165}
+MODULAR2121 modular grund_W {"Kopie":2.039,"Lesen":1.289,"Vorlauf":2.228,"glTF lesen":64.222,"glTF-Bau":9.886}
+MODULAR2121 modular bram ganz 123 ms {"Bew. Rest":0.09,"Bew. kopieren":19.996,"Form, Töne":0.333,"Gesicht":0.13,"Haare":7.324,"Haltung":0.048,"Haltung, Stoffe":27.143,"Kleiden":0.044,"Kopie":3.377,"Lesen":1.574,"Vorlauf":1.946,"Waffe, Rest":5.364,"Zusammenbau":0.389,"glTF lesen":49.423,"glTF-Bau":5.415}
+MODULAR2121 modular gwenna ganz 129 ms {"Bew. Rest":0.096,"Bew. kopieren":19.999,"Form, Töne":0.362,"Gesicht":0.136,"Haare":14.964,"Haltung":0.047,"Haltung, Stoffe":31.036,"Kleiden":0.062,"Kopie":4.949,"Lesen":1.508,"Vorlauf":2.473,"Waffe, Rest":4.724,"Zusammenbau":0.392,"glTF lesen":42.902,"glTF-Bau":5.071}
+modular_2121 modular Exit 0

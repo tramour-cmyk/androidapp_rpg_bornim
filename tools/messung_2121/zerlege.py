@@ -71,6 +71,7 @@ for g in sorted({k[-1] for k in PERSONEN}):
     hals.name = 'Leib_HALS'; hals.data.name = 'Leib_HALS'
     print('KOPF', g, len(baeume), 'Personen: gemeinsam', len(kopf.data.vertices), 'Ecken, Hals', len(hals.data.vertices))
     leib = {o.name: welt(o) for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Leib_')}
+    leib['_kopf'] = welt(kopf)
     behalten = [o.name for o in bpy.data.objects if o.type == 'MESH' and (o.name.startswith(('Leib_',) + HAUT + GLEICH))]
     info['grund'][g] = sorted(behalten)
     np.savez(os.path.join(AUS, 'leib_%s.npz' % g), **leib)
@@ -88,37 +89,30 @@ for k in PERSONEN:
     leib = dict(np.load(os.path.join(AUS, 'leib_%s.npz' % g)))
     deckt = {}
     for n, W in leib.items():
+        if n.startswith('_'): continue
         fehlt = np.mean([kd.find(w)[2] > 0.002 for w in W])
         deckt[n] = round(float(fehlt), 3)
     kauf = [o.name for o in ms if o.name.startswith(('Male_', 'Female_')) and not o.name.startswith(HAUT)]
     kleid = [o.name for o in ms if o.name not in kauf and o is not haut and not o.name.startswith(GLEICH) and o.name != 'Icosphere']
-    # Zuschnitt: Leibstücke, die die Kleidung nur zum Teil deckt, je Person aus dem Grundkörper geschnitten (nur die Ecken, die in
-    # ihrer Haut liegen), am Skelett der Person; das ganze Stück im Grundkörper bleibt dann aus
-    arm = next(o for o in objs if o.type == 'ARMATURE')
-    vor = set(bpy.data.objects.keys())
-    bpy.ops.import_scene.gltf(filepath=os.path.join(AUS, 'grund_%s.glb' % g))
-    neu = [bpy.data.objects[n] for n in set(bpy.data.objects.keys()) - vor]
+    # Eigene Haut: die zugeschnittene Haut der Person ohne die Flächen, die der Grundkörper genau so hat (gemeinsamer Kopf, ganze
+    # Leibstücke wie die Hand; Ecken bis 0,5 mm gleich). Was bleibt (Hals, Nacken, sichtbare Arme, Brust), trägt die Datei der Person
+    # mit ihren eigenen Ecken; die übrigen Leibstücke und der Hals des Grundkörpers bleiben aus
     import bmesh
-    zu = []
-    for o in neu:
-        if o.type != 'MESH' or o.name.split('.')[0] not in leib: continue
-        f = deckt_vorab = np.mean([kd.find(w)[2] > 0.002 for w in welt(o)])
-        if not (0.02 < f < 0.98): continue
-        W = welt(o)
-        bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
-        bmesh.ops.delete(bm, geom=[bm.verts[i] for i, w in enumerate(W) if kd.find(w)[2] > 0.002], context='VERTS')
-        bm.to_mesh(o.data); bm.free()
-        n = 'Zuschnitt_' + o.name.split('.')[0][5:]
-        o.name = n; o.data.name = n
-        mw = o.matrix_world.copy(); o.parent = arm; o.matrix_world = mw
-        for m in o.modifiers:
-            if m.type == 'ARMATURE': m.object = arm
-        zu.append(n)
-    for o in neu:
-        if o.name not in zu and o.name in bpy.data.objects: bpy.data.objects.remove(o)
-    kleid += zu
+    ganz = [n for n, f in deckt.items() if f <= 0.02 and n != 'Leib_HALS']
+    G = np.concatenate([leib['_kopf']] + [leib[n] for n in ganz])
+    kg = KDTree(len(G))
+    for i, w in enumerate(G): kg.insert(w, i)
+    kg.balance()
+    gleich = np.array([kg.find(w)[2] <= 0.0005 for w in H])
+    bm = bmesh.new(); bm.from_mesh(haut.data); bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(gleich[v.index] for v in f.verts)], context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(haut.data); bm.free()
+    haut.name = 'Haut_eigen'; haut.data.name = 'Haut_eigen'
+    print('HAUT EIGEN', k, len(haut.data.vertices), 'von', len(H), 'Ecken; vom Grundkörper', ganz)
+    kleid += ['Haut_eigen']
     info['personen'][k] = {'kleid': kleid, 'teile': kauf, 'leib_fehlt': deckt,
-                           'leib_weg': sorted(n for n, f in deckt.items() if f > 0.02)}
+                           'leib_weg': sorted(n for n in deckt if n not in ganz)}
     print('LEIB', k, deckt)
     speichere(os.path.join(AUS, 'kleid_%s.glb' % k), kleid)
     for t in kauf:

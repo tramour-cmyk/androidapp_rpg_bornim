@@ -9,11 +9,14 @@
   "ecken_haut": 3798,
   "md5_haut": "4a821e33",
   "regler": 23,
-  "kleid": [
-   "Kleid",
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Ranger_Feet_Boots"
   ],
-  "ecken_kleid": 12019,
+  "kleid": [
+   "Kleid"
+  ],
+  "ecken_kleid": 8019,
   "eigen_kb": 917,
   "geteilt_kb": 2372,
   "bilder": 5,
@@ -61,11 +64,14 @@
   "ecken_haut": 4199,
   "md5_haut": "8b330b43",
   "regler": 23,
-  "kleid": [
-   "Kleid",
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Ranger_Feet_Boots"
   ],
-  "ecken_kleid": 23793,
+  "kleid": [
+   "Kleid"
+  ],
+  "ecken_kleid": 12947,
   "eigen_kb": 866,
   "geteilt_kb": 2372,
   "bilder": 5,
@@ -113,11 +119,14 @@
   "ecken_haut": 3992,
   "md5_haut": "ddec4ede",
   "regler": 23,
-  "kleid": [
-   "Kleid",
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Ranger_Feet_Boots"
   ],
-  "ecken_kleid": 15654,
+  "kleid": [
+   "Kleid"
+  ],
+  "ecken_kleid": 4808,
   "eigen_kb": 872,
   "geteilt_kb": 2372,
   "bilder": 5,
@@ -165,12 +174,15 @@
   "ecken_haut": 3909,
   "md5_haut": "26bad265",
   "regler": 23,
-  "kleid": [
-   "Kleid",
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Ranger_Feet_Boots",
    "Male_Ranger_Head_Hood"
   ],
-  "ecken_kleid": 18270,
+  "kleid": [
+   "Kleid"
+  ],
+  "ecken_kleid": 6184,
   "eigen_kb": 874,
   "geteilt_kb": 2372,
   "bilder": 5,
@@ -217,16 +229,20 @@
   "k": "L_gwenna_W",
   "g": "W",
   "mb": 6.64,
-  "haut": [],
-  "ecken_haut": 0,
-  "md5_haut": "",
-  "regler": 0,
+  "haut": [
+   "Female_Regular"
+  ],
+  "ecken_haut": 3658,
+  "md5_haut": "3d5f114c",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
+   "Female_Ranger_Feet"
+  ],
   "kleid": [
-   "Female_Ranger_Feet",
-   "Female_Regular",
    "Kleid"
   ],
-  "ecken_kleid": 15005,
+  "ecken_kleid": 7445,
   "eigen_kb": 923,
   "geteilt_kb": 2484,
   "bilder": 5,
@@ -274,12 +290,15 @@
   "ecken_haut": 3878,
   "md5_haut": "2404d96a",
   "regler": 23,
-  "kleid": [
-   "Kleid",
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Knight_Head_Armet",
    "Male_Ranger_Feet_Boots"
   ],
-  "ecken_kleid": 20426,
+  "kleid": [
+   "Kleid"
+  ],
+  "ecken_kleid": 8329,
   "eigen_kb": 2493,
   "geteilt_kb": 2372,
   "bilder": 6,
@@ -326,17 +345,21 @@
   "k": "L_liska_W",
   "g": "W",
   "mb": 6.79,
-  "haut": [],
-  "ecken_haut": 0,
-  "md5_haut": "",
-  "regler": 0,
+  "haut": [
+   "Female_Regular"
+  ],
+  "ecken_haut": 3755,
+  "md5_haut": "32ed0f06",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
+   "Female_Ranger_Feet"
+  ],
   "kleid": [
-   "Female_Ranger_Feet",
-   "Female_Regular",
    "Kleid",
    "tuch.001"
   ],
-  "ecken_kleid": 14266,
+  "ecken_kleid": 6609,
   "eigen_kb": 969,
   "geteilt_kb": 2484,
   "bilder": 5,
@@ -383,16 +406,20 @@
   "k": "L_lyra_W",
   "g": "W",
   "mb": 6.63,
-  "haut": [],
-  "ecken_haut": 0,
-  "md5_haut": "",
-  "regler": 0,
+  "haut": [
+   "Female_Regular"
+  ],
+  "ecken_haut": 3725,
+  "md5_haut": "99a22754",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
+   "Female_Ranger_Feet"
+  ],
   "kleid": [
-   "Female_Ranger_Feet",
-   "Female_Regular",
    "Kleid"
   ],
-  "ecken_kleid": 14410,
+  "ecken_kleid": 6783,
   "eigen_kb": 978,
   "geteilt_kb": 2484,
   "bilder": 5,
@@ -434,17 +461,21 @@
   "k": "L_morwen_W",
   "g": "W",
   "mb": 7.01,
-  "haut": [],
-  "ecken_haut": 0,
-  "md5_haut": "",
-  "regler": 0,
-  "kleid": [
+  "haut": [
+   "Female_Regular"
+  ],
+  "ecken_haut": 3744,
+  "md5_haut": "ad0150e4",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
    "Female_Ranger_Feet",
-   "Female_Ranger_Head_Hood",
-   "Female_Regular",
+   "Female_Ranger_Head_Hood"
+  ],
+  "kleid": [
    "Kleid"
   ],
-  "ecken_kleid": 16190,
+  "ecken_kleid": 7304,
   "eigen_kb": 907,
   "geteilt_kb": 2484,
   "bilder": 5,
@@ -497,11 +528,14 @@
   "ecken_haut": 3863,
   "md5_haut": "9e8efd5e",
   "regler": 23,
-  "kleid": [
-   "Kleid",
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Ranger_Feet_Boots"
   ],
-  "ecken_kleid": 12661,
+  "kleid": [
+   "Kleid"
+  ],
+  "ecken_kleid": 8661,
   "eigen_kb": 1045,
   "geteilt_kb": 2372,
   "bilder": 5,
@@ -549,11 +583,14 @@
   "ecken_haut": 3792,
   "md5_haut": "451d6567",
   "regler": 23,
-  "kleid": [
-   "Kleid",
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Ranger_Feet_Boots"
   ],
-  "ecken_kleid": 18581,
+  "kleid": [
+   "Kleid"
+  ],
+  "ecken_kleid": 7735,
   "eigen_kb": 933,
   "geteilt_kb": 2372,
   "bilder": 5,
@@ -595,16 +632,20 @@
   "k": "L_rowena_W",
   "g": "W",
   "mb": 7.39,
-  "haut": [],
-  "ecken_haut": 0,
-  "md5_haut": "",
-  "regler": 0,
+  "haut": [
+   "Female_Regular"
+  ],
+  "ecken_haut": 3771,
+  "md5_haut": "de8d2d63",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
+   "Female_Ranger_Feet"
+  ],
   "kleid": [
-   "Female_Ranger_Feet",
-   "Female_Regular",
    "Kleid"
   ],
-  "ecken_kleid": 21159,
+  "ecken_kleid": 13486,
   "eigen_kb": 892,
   "geteilt_kb": 2484,
   "bilder": 5,
@@ -646,16 +687,20 @@
   "k": "L_thessa_W",
   "g": "W",
   "mb": 7.51,
-  "haut": [],
-  "ecken_haut": 0,
-  "md5_haut": "",
-  "regler": 0,
+  "haut": [
+   "Female_Regular"
+  ],
+  "ecken_haut": 3641,
+  "md5_haut": "a170608c",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
+   "Female_Ranger_Feet"
+  ],
   "kleid": [
-   "Female_Ranger_Feet",
-   "Female_Regular",
    "Kleid"
   ],
-  "ecken_kleid": 22076,
+  "ecken_kleid": 7543,
   "eigen_kb": 896,
   "geteilt_kb": 2484,
   "bilder": 5,
@@ -711,16 +756,19 @@
   "ecken_haut": 7467,
   "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,43a97231",
   "regler": 23,
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
+   "Male_Ranger_Feet_Boots"
+  ],
   "kleid": [
    "Kleid_CHEST",
    "Kleid_CHEST_unter_CLOAK",
    "Kleid_CLOAK",
    "Kleid_LEGS",
    "Kleid_LEGS_unter_CHEST",
-   "Kleid_LEGS_unter_CLOAK",
-   "Male_Ranger_Feet_Boots"
+   "Kleid_LEGS_unter_CLOAK"
   ],
-  "ecken_kleid": 23440,
+  "ecken_kleid": 12594,
   "eigen_kb": 1048,
   "geteilt_kb": 2976,
   "bilder": 6,
@@ -828,6 +876,7 @@
   "g": "W",
   "mb": 9.49,
   "haut": [
+   "Female_Regular",
    "Leib_BECKEN",
    "Leib_FUSS",
    "Leib_HAND",
@@ -837,12 +886,14 @@
    "Leib_UNTERARM",
    "Leib_UNTERSCHENKEL"
   ],
-  "ecken_haut": 6156,
-  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
-  "regler": 4,
+  "ecken_haut": 7836,
+  "md5_haut": "4776256b,9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
+   "Female_Ranger_Feet"
+  ],
   "kleid": [
-   "Female_Ranger_Feet",
-   "Female_Regular",
    "Kleid_CHEST",
    "Kleid_CHEST_unter_CLOAK",
    "Kleid_CLOAK",
@@ -850,7 +901,7 @@
    "Kleid_LEGS_unter_CHEST",
    "Kleid_LEGS_unter_CLOAK"
   ],
-  "ecken_kleid": 25994,
+  "ecken_kleid": 13422,
   "eigen_kb": 1059,
   "geteilt_kb": 3112,
   "bilder": 6,
@@ -971,11 +1022,14 @@
   "ecken_haut": 7467,
   "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,c2e6f6bd",
   "regler": 23,
-  "kleid": [
-   "Kleid_CHEST",
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Ranger_Feet_Boots"
   ],
-  "ecken_kleid": 9621,
+  "kleid": [
+   "Kleid_CHEST"
+  ],
+  "ecken_kleid": 5621,
   "eigen_kb": 1049,
   "geteilt_kb": 2976,
   "bilder": 6,
@@ -1058,6 +1112,7 @@
   "g": "W",
   "mb": 7.67,
   "haut": [
+   "Female_Regular",
    "Leib_BECKEN",
    "Leib_FUSS",
    "Leib_HAND",
@@ -1067,15 +1122,17 @@
    "Leib_UNTERARM",
    "Leib_UNTERSCHENKEL"
   ],
-  "ecken_haut": 6156,
-  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
-  "regler": 3,
+  "ecken_haut": 7836,
+  "md5_haut": "fc0a38c9,9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
+   "Female_Ranger_Feet"
+  ],
   "kleid": [
-   "Female_Ranger_Feet",
-   "Female_Regular",
    "Kleid_CHEST"
   ],
-  "ecken_kleid": 11438,
+  "ecken_kleid": 5856,
   "eigen_kb": 1041,
   "geteilt_kb": 3112,
   "bilder": 6,
@@ -1171,14 +1228,16 @@
   "ecken_haut": 7642,
   "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,29dbcd0c",
   "regler": 23,
-  "kleid": [
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Knight_Acc_Pauldron_Spike",
    "Male_Knight_Arms",
    "Male_Knight_Body_Cloth",
    "Male_Knight_Feet_Armor",
    "Male_Knight_Legs_Armor"
   ],
-  "ecken_kleid": 14142,
+  "kleid": [],
+  "ecken_kleid": 0,
   "eigen_kb": 1463,
   "geteilt_kb": 4413,
   "bilder": 7,
@@ -1276,6 +1335,7 @@
   "g": "W",
   "mb": 9.56,
   "haut": [
+   "Female_Regular.001",
    "Leib_BECKEN",
    "Leib_FUSS",
    "Leib_HAND",
@@ -1285,18 +1345,19 @@
    "Leib_UNTERARM",
    "Leib_UNTERSCHENKEL"
   ],
-  "ecken_haut": 6156,
-  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
-  "regler": 4,
-  "kleid": [
+  "ecken_haut": 7961,
+  "md5_haut": "beff32c0,9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
    "Female_Knight_Acc_Pauldrons_Spike",
    "Female_Knight_Arms",
    "Female_Knight_Body_Cloth",
    "Female_Knight_Feet_Armor",
-   "Female_Knight_Legs_Armor",
-   "Female_Regular.001"
+   "Female_Knight_Legs_Armor"
   ],
-  "ecken_kleid": 13289,
+  "kleid": [],
+  "ecken_kleid": 0,
   "eigen_kb": 1461,
   "geteilt_kb": 4549,
   "bilder": 7,
@@ -1407,7 +1468,8 @@
   "ecken_haut": 7642,
   "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,29dbcd0c",
   "regler": 23,
-  "kleid": [
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Ranger_Acc_Pauldron",
    "Male_Ranger_Arms",
    "Male_Ranger_Arms_Bracer",
@@ -1418,7 +1480,8 @@
    "Male_Ranger_Head_Hood",
    "Male_Ranger_Legs"
   ],
-  "ecken_kleid": 27199,
+  "kleid": [],
+  "ecken_kleid": 0,
   "eigen_kb": 0,
   "geteilt_kb": 4226,
   "bilder": 7,
@@ -1536,6 +1599,7 @@
   "g": "W",
   "mb": 9.55,
   "haut": [
+   "Female_Regular.001",
    "Leib_BECKEN",
    "Leib_FUSS",
    "Leib_HAND",
@@ -1545,10 +1609,11 @@
    "Leib_UNTERARM",
    "Leib_UNTERSCHENKEL"
   ],
-  "ecken_haut": 6156,
-  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
-  "regler": 4,
-  "kleid": [
+  "ecken_haut": 7961,
+  "md5_haut": "beff32c0,9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
    "Female_Ranger_Acc_Pauldrons",
    "Female_Ranger_Arms",
    "Female_Ranger_Arms_Bracer",
@@ -1557,10 +1622,10 @@
    "Female_Ranger_Body_Belt_2",
    "Female_Ranger_Feet",
    "Female_Ranger_Head_Hood",
-   "Female_Ranger_Legs",
-   "Female_Regular.001"
+   "Female_Ranger_Legs"
   ],
-  "ecken_kleid": 28640,
+  "kleid": [],
+  "ecken_kleid": 0,
   "eigen_kb": 622,
   "geteilt_kb": 3760,
   "bilder": 7,
@@ -1691,13 +1756,15 @@
   "ecken_haut": 7642,
   "md5_haut": "32d95df6,88f03c9a,c57a5ed2,cd44b217,a8c6e2b7,dad004e0,dbae0799,2435ffe3,29dbcd0c",
   "regler": 23,
-  "kleid": [
+  "gleich": "Eyebrows b9e930a6,Eyes 9c85e6a0",
+  "kaufteil": [
    "Male_Peasant_Arms",
    "Male_Peasant_Body",
    "Male_Peasant_Feet",
    "Male_Peasant_Legs"
   ],
-  "ecken_kleid": 8877,
+  "kleid": [],
+  "ecken_kleid": 0,
   "eigen_kb": 0,
   "geteilt_kb": 3397,
   "bilder": 6,
@@ -1790,6 +1857,7 @@
   "g": "W",
   "mb": 6.3,
   "haut": [
+   "Female_Regular.001",
    "Leib_BECKEN",
    "Leib_FUSS",
    "Leib_HAND",
@@ -1799,17 +1867,18 @@
    "Leib_UNTERARM",
    "Leib_UNTERSCHENKEL"
   ],
-  "ecken_haut": 6156,
-  "md5_haut": "9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
-  "regler": 4,
-  "kleid": [
+  "ecken_haut": 7961,
+  "md5_haut": "beff32c0,9ea07af5,cc7cdd44,5398663d,78773e3c,c5675bb8,775376a9,d4f2d686,79406b22",
+  "regler": 23,
+  "gleich": "Eyebrows 023082b6,Eyes ad695b4b",
+  "kaufteil": [
    "Female_Peasant_Arms",
    "Female_Peasant_Body",
    "Female_Peasant_Feet",
-   "Female_Peasant_Legs",
-   "Female_Regular.001"
+   "Female_Peasant_Legs"
   ],
-  "ecken_kleid": 12404,
+  "kleid": [],
+  "ecken_kleid": 0,
   "eigen_kb": 0,
   "geteilt_kb": 2931,
   "bilder": 5,
