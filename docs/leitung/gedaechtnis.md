@@ -1,6 +1,6 @@
-# Gedächtnis der Leitung · Fassung 5 (24.11.); ältere Fassungen in Git
+# Gedächtnis der Leitung (ältere Fassungen in Git)
 
-Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA (ab 30.11., 10:28).
+Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA.
 
 ## Geltende Lehren
 
