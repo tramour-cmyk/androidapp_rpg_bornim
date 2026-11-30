@@ -187,3 +187,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R174 | B Werkzeuge | 383.2 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:27 | offen |
 | R175 | E Figuren | 2032 | geschlossen | Chef 👍 30.11., 11:50 (Nachricht 5225): 2032 A, Stand lassen, nichts nach main | 30.11., 16:27 | offen |
 | R176 | E Figuren | 2137 | geschlossen | nein, Sokrates 30.11., 16:40 (Archiv) | 30.11., 16:31 | offen |
+| R177 | E Technik | 2140 | geschlossen | doppelt zu 1720: Szene bild_2127 als siebte Stelle in 1720 (Sokrates 18:10) | 30.11., 18:09 | offen |
