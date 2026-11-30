@@ -68,7 +68,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1701 | alte Notizkopie trat wieder auf (Sokrates 20:29: 60 eigene, 341 fehlende Commits, Stand 03:39) | 6 | E Technik | M | – | 341 | – | *gebaut, Geprüft an: 9f6e4c4a8* | *–* | *0* | *–* |
 | 1702 | vier Läufe zu 1655 an einem Tag, zuletzt alte Fassung des Bildskripts am Rechner | 6 | E Technik | M | – | 1655 | – | *gebaut, Geprüft an: fbf1063d1* | *–* | *0* | *–* |
 | 1719 | Buildzweige 24 h 3 grün, 4 rot, 3 abgebrochen (70 min Bauzeit verloren), rot über grün | 6 | E Technik | M | – | 1715 | – | *gebaut, Geprüft an: e09973f76* | *–* | *0* | *–* |
-| 1720 | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | 6 | E Technik | M | Sokrates | – | claude/spike-1720-vordergrund | *startbar, steckt fest* | *–* | *0* | *1,94 $* |
+| 1720 | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | 6 | E Technik | M | Prüfer | – | claude/spike-1720-vordergrund | *wartet, 815ab6a339, bei Ja Lauf frei (Sokrates 16:42)* | *–* | *0* | *1,94 $* |
 | 2019 | Wochenzählung in Betrieb bis Mo 30.11.: Profil anlegen, Wochentermin ohne --sperre anlegen und starten, Laufsperre frei; Probelauf zählt Woche 16.–23.11. nach (Chef 12:29, 12:30) | 7 | B Abläufe | M | – | – | – | *erledigt* | *–* | *0* | *4,74 $* |
 | 1414 | Warnung bei Vorgangsnummer ohne Wort dazu in Vorlagen der Chefsache und in meldung.sh … | 7 | B Werkzeuge | M | – | – | – | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *2,44 $* |
 | 1572 | Ford hing ab 16:04 zwei Stunden (Rebase-Abbruch abgelehnt), keiner startete, kein Telegram | 7 | B Abläufe | M | – | – | – | *erledigt* | *–* | *0* | *1,38 $* |
