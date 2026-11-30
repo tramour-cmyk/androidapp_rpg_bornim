@@ -27,6 +27,25 @@ func _tiefe(id: String) -> float:
 	return Vector2(f.position.x - h.position.x, f.position.z - h.position.z).length()
 
 
+## 2147: je Wolf ein Schild über dem Kopf: Kennung, Abstand der Arena zum Helden (nah, fern, weit) und wählbar
+func _schilder(woelfe: Array, ts: Array, c) -> void:
+	var ebene := CanvasLayer.new()
+	ebene.layer = 120
+	root.add_child(ebene)
+	for x in woelfe:
+		var l := Label.new()
+		l.text = "%s %s\n%s" % [x.id, Arena.abstand(kf.mars, c, x), "wählbar" if ts.has(x) else "nicht wählbar"]
+		l.add_theme_font_size_override("font_size", 22)
+		l.add_theme_color_override("font_color", Color(1, 0.85, 0.3) if ts.has(x) else Color(0.75, 0.75, 0.8))
+		l.add_theme_color_override("font_outline_color", Color.BLACK)
+		l.add_theme_constant_override("outline_size", 6)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ebene.add_child(l)
+		var sp: Vector2 = kf.screen_of(kf.figures[x.id].position + Vector3(0, 1.3, 0))
+		l.position = sp - Vector2(70, 50)
+		l.size = Vector2(140, 50)
+
+
 func _lauf() -> void:
 	var s := int(_env("SEED", "7"))
 	var nah := float(_env("NAH", "2.2"))
@@ -78,6 +97,7 @@ func _lauf() -> void:
 		if alle_nah and woelfe.any(func(x): return x.place.x == Mars.BACK):
 			kf.ui._set_pick("target")
 			kf.ui.refresh()
+			_schilder(woelfe, ts, c)
 			for i in 15:
 				await process_frame
 			var img: Image = root.get_texture().get_image()

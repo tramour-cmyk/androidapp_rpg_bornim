@@ -1,7 +1,7 @@
 # 2147 (DESIGN-GEGNER.md 1, Chef 17.11., 22:33: „die Regeln rechnen mit den Punkten in der Arena“; Stufe 3 „Figuren in die Arena“,
 # Abschnitt 11, 1589.4; Chef 29.11., 17:50: „Ich konnte eben den Wolf nicht angreifen, den einen, obwohl er an mir dran stand.“):
 # Arena.punkt jeder lebenden Figur beider Seiten ist ihr Standort im Kampfort (a längs, b quer; Umkehrung von kampfort._ground),
-# nicht ihr Stellplatz. Geprüft nach der Aufstellung und vor jeder Wahl (nach jedem Zug, bevor die Regeln wieder rechnen), im
+# nicht ihr Stellplatz. Geprüft nach der Aufstellung und bei jedem Befehl (nach jedem Zug, wenn die Regeln wieder rechnen), im
 # Probekampf Wolfsrudel Seed 7 wie bild_nahziel_15896 (Held greift das erste erlaubte Ziel an, Söldner Autopilot) und an jeder
 # Gegnerart Kapitel 1 und den gemischten Gruppen (probe.gd FOES, wie wege_15894), dort die ersten WAHLEN Wahlen.
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/punkte_2147.gd (Exit 0 = gut); PUNKTE=WOLVES nur diese.
@@ -105,12 +105,15 @@ func _kampf(foe: String) -> void:
 			continue
 		if kf.mars.pilot_next():
 			kf.go_on()
+			if kf.busy:
+				_pruefe(kf, "%s Autopilot (%.1f s)" % [foe, n / FPS])
 			continue
 		wahlen += 1
-		_pruefe(kf, "%s Wahl %d (%.1f s)" % [foe, wahlen, n / FPS])
 		var c = kf.mars.current()
 		var ts: Array = kf.mars.targets(c)
 		kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
+		# im selben Bild wie der Befehl: so stehen die Figuren, wenn die Regeln den Zug rechnen (kampfort._run)
+		_pruefe(kf, "%s Wahl %d (%.1f s)" % [foe, wahlen, n / FPS])
 	if wahlen == 0:
 		fehler += 1
 		print("FEHLER %s: keine Wahl" % foe)

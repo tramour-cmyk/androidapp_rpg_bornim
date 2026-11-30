@@ -933,6 +933,27 @@ func _ground(a: float, b: float) -> Vector3:
 	return Vector3(a * ax + b * ad, 0, -(d0 + a * ad - b * ax))
 
 
+## 2147: Umkehrung von _ground: wo der Weltpunkt [p] in der Arena liegt (a längs, b quer, Meter)
+func _arena(p: Vector3) -> Vector2:
+	var ax := sin(deg_to_rad(AXIS))
+	var ad := cos(deg_to_rad(AXIS))
+	var t := -p.z - d0
+	return Vector2(p.x * ax + t * ad, p.x * ad - t * ax)
+
+
+## 2147 (DESIGN-GEGNER.md 1, Chef 17.11., 22:33: „die Regeln rechnen mit den Punkten in der Arena“; Stufe 3, 1589.4): je lebender
+## Figur ihr Standort als Punkt der Arena (mars.arena_punkte), statt des Stellplatzes ihres Platzes. Nur, solange die Regeln nicht
+## rechnen (kein Zug im Hintergrund, _run), damit derselbe Seed dasselbe ergibt
+func arena_punkte_setzen() -> void:
+	if worker and worker.is_alive():
+		return
+	var neu := {}
+	for f in mars.fighters():
+		if f.hp > 0 and figures.has(f.id):
+			neu[f.id] = _arena(figures[f.id].position)
+	mars.arena_punkte = neu
+
+
 ## The way a figure of [foe] faces, in the world.
 func facing(foe: bool) -> Vector3:
 	var ax := sin(deg_to_rad(AXIS))
@@ -1229,6 +1250,7 @@ func _run(block: Callable) -> void:
 	ui.refresh()
 	if worker and worker.is_started():
 		worker.wait_to_finish()
+	arena_punkte_setzen()     # 2147: vor dem Zug der Regeln die Standorte
 	worker = Thread.new()
 	worker.start(func():
 		block.call()
@@ -1343,6 +1365,8 @@ func _process(_dt: float) -> void:
 	_grass_spots()
 	if ring_open and _ring_uhr() > ring_start + int((RING_MS + GOOD_MS) * ring_faktor) + 60:
 		_answer_ring(Mars.NONE)
+	if not busy and mars != null:
+		arena_punkte_setzen()     # 2147: ohne Zug im Hintergrund jedes Bild die Standorte (Zielwahl des Spielers, auch wer noch geht)
 	if playing or verhuellt or messpause:     # 402: unter der Blende warten Worte und Züge; 806: ebenso beim Messen
 		return
 	if end_asked != null:

@@ -1910,24 +1910,26 @@ jobs:
             ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 \
             -s res://tests/hauptmenue_bild_867.gd -- --aus=$GITHUB_WORKSPACE/bilder/menue867 2>&1 | grep -E "SCRIPT ERROR|^BILD|^MENU867" | cut -c1-400 || true
           ls -l $GITHUB_WORKSPACE/bilder/menue867
-      # 1589.6 (Chef 29.11., 17:50): offene Zielwahl im Probekampf Wolfsrudel, alle Wölfe am Helden, einer hinten; links alt (targets()
-      # von main e71fa054e2, Nahkampf nur vordere Reihe), rechts neu (Zweig, Arena.erreichbar); nur von Hand (bilder=15896)
+      # 1589.6 (Chef 29.11., 17:50): offene Zielwahl im Probekampf Wolfsrudel, alle Wölfe am Helden, einer hinten; 2147: links alt
+      # (kampfort.gd von aecd3cb29c, Arena mit Stellplätzen), rechts neu (Zweig, Arena mit den Standorten der Figuren); je Wolf ein
+      # Schild mit Abstand der Arena (nah, fern) und wählbar; nur von Hand (bilder=15896)
       - name: Nahkampfziele alt gegen neu (1589.6)
         if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, '15896') }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/nahziel15896; mkdir -p $A
           C=$(git rev-parse --short=10 HEAD)
-          git fetch -q --depth=1 origin e71fa054e2 && git show FETCH_HEAD:godot/regeln/mars.gd > $RUNNER_TEMP/mars_alt.gd
+          git fetch -q --depth=1 origin aecd3cb29c && git show FETCH_HEAD:godot/kampf/kampfort.gd > $RUNNER_TEMP/kampfort_alt.gd
           cd godot
           bild() { BILD=$A/$1.png VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 900 xvfb-run -a -s "-screen 0 1080x2340x24" \
             ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --fixed-fps 30 --resolution 540x1170 \
             -s res://tests/bild_nahziel_15896.gd 2>&1 | grep -E "SCRIPT ERROR|^BILD15896|^Wahl" | cut -c1-400 | tee $A/$1.txt || true; }
           bild neu
-          cp regeln/mars.gd $RUNNER_TEMP/mars_neu.gd && cp $RUNNER_TEMP/mars_alt.gd regeln/mars.gd
+          cp kampf/kampfort.gd $RUNNER_TEMP/kampfort_neu.gd && cp $RUNNER_TEMP/kampfort_alt.gd kampf/kampfort.gd
           bild alt
-          cp $RUNNER_TEMP/mars_neu.gd regeln/mars.gd
-          cd $A && montage -label "alt: main e71fa054e2 (Wachsoldat)" alt.png -label "neu: $C (Wachsoldat)" neu.png \
+          cp $RUNNER_TEMP/kampfort_neu.gd kampf/kampfort.gd
+          H=$(grep -o "Held [a-z]*" $A/neu.txt | head -1)
+          cd $A && montage -label "alt: aecd3cb29c ($H, Wachsoldat)" alt.png -label "neu: $C ($H, Wachsoldat)" neu.png \
             -tile 2x -geometry +4+4 -pointsize 22 -background black -fill white nahziel15896.png || true
           ls -l $A
       # 1417 (Chef 16.11., 12:37): Wachsoldatin des Hauptmenues, Schild vorher/nachher in einem Bild; nur von Hand (bilder=1417)
