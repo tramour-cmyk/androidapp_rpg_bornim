@@ -15,7 +15,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 - Keine Regel gegen Praktisches vorschieben; Arbeitsplaner nie sperren (12:12).
 - Neueres Chefwort gilt; widerspricht es Älterem, Chef darauf hinweisen, er löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Gegenlesen: erst die Art jeder Zeile, dann Inhalt; nur gegen gültige Texte prüfen.
+- Gegenlesen: Art jeder Zeile, dann Inhalt.
 - Meldung nur mit Empfänger, der handelt.
 - Laufende Arbeit nie für eine neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen (Chef 24.11.).
@@ -24,15 +24,18 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 - Vom Chef freigegebene Läufe starten AE oder Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (Chef 30.11., 08:40).
 
+- Obergrenze A/B nie selbst aufheben: AE oder Chef (16:37).
+
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (Chef 08:48).
 
 ## Offene Fäden
 
-- Wache …797dRZ, AE …77W4Er, Disp. …gYVCj1 (13:24);
-- Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760.
-- Beim Chef: 2029 Deckel/Merge A/B (15:28); 1694 alle Waffen A/B (13:17); 9 Werkzeug-Vorgänge schließen 👍/👎 (13:52).
-- Läuft: 2126 Petra (Fable, bis 100 $ gesamt, Halt an Sokrates); 2127 Befund 2; 2099 haar im Handy-Renderer.
+- AE …76ZmTf, Disp. …77TzDK.
+- Beim Chef: 1720 A/B (Telegram 18:34); 709 A/B (Telegram 19:16).
+- 2024 Ruth (Deckel 50 $).
+- Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B, ab 30.11.).
+- Läuft: 2126 Clara (Fable, 30 $, Halt 90 $); 2091, 2099, 2124 je ein Lauf; 2086 beim Prüfer, dann Chef;.
 
 ## Übergabe
 
-- 30.11., 15:03, `…75fL3Y` (~360 Tsd.): Entscheide oben im Archiv (12:36–15:02); Werkzeug-Sichtung docs/entwurf/werkzeug-*.md. Lauf frei nur als Archivkopf „NR, Lauf frei“. Letzte Antwort: 14:27. Nachfolger: Sokrates – Leitung.
+- 30.11., 18:16, `…76Rze9` (~390 Tsd.): 15:03–18:10 im Archiv; 7 vergessene 👍 nachgetragen, gemischt 2029, 2071, 2129, 2125, 2127. Letzte Antwort: 18:09. Nachfolger: Sokrates – Leitung.

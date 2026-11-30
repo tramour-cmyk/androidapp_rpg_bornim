@@ -53,9 +53,9 @@ rc, out = lauf(sys.executable, HS, "--wache", "--jetzt", "23.11.2026 14:33")
 soll("(a) zweiter Lauf: keine weitere Zeile", len(betrieb("Herzschlag-ALARM")) == 1, out + buch())
 rc, out = lauf(sys.executable, HS, "--wache", "--jetzt", "23.11.2026 15:10", "--geweckt", "23.11.2026 14:00")
 soll("(a) NEUSTART → eigene Zeile", rc == 3 and len(betrieb("Herzschlag-NEUSTART")) == 1, out + buch())
-schreibe("docs/ARBEIT-BESETZUNG.md", "**Stand:** 23.11., 13:59 (lauf.py)\n")
+frisch = os.path.join(d, "besetzung-frisch.md"); open(frisch, "w").write("**Stand:** 23.11., 13:59 (lauf.py)\n")  # 2073: ohne --datei zählt nur origin/main
 vorher = buch()
-rc, out = lauf(sys.executable, HS, "--wache", "--jetzt", "23.11.2026 14:10")
+rc, out = lauf(sys.executable, HS, "--wache", "--datei", frisch, "--jetzt", "23.11.2026 14:10")
 soll("(a) WACHE ok schreibt nichts", rc == 0 and buch() == vorher, out)
 
 # (b, c) abgelehntes create_trigger / create_session über neustart-haken.py (PermissionDenied, PostToolUseFailure, PostToolUse)

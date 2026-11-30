@@ -25,7 +25,7 @@ def versuch(f, *a, **k):
 
 TAG = lauf.JETZT.strftime("%d.%m.")
 SOLL = {"Sokrates": "Sokrates – Leitung (%s)" % TAG, "Alter Ego": "Alter Ego – Supervisor (%s)" % TAG}
-AE = open(os.path.join(H, "..", "docs", "leitung", "alter-ego.md"), encoding="utf-8").read().split("\n")
+AE = open(os.path.join(lauf.DOCS, "leitung", "alter-ego.md"), encoding="utf-8").read().split("\n")  # 2129: dieselbe Datei wie lauf.py (mit ../bornim-main dessen Notizen)
 AE_TEXT = "\n".join(AE[1:next(k for k, z in enumerate(AE) if z.startswith("## Protokoll"))]).strip()
 u = (lauf.JETZT - datetime.timedelta(minutes=5)).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 

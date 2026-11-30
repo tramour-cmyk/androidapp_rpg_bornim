@@ -174,3 +174,19 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R161 | B Abläufe | 1977 | geschlossen | LISTE-LEHREN.md ins Inhaltsverzeichnis docs/README.md, ea5b0e0f70; inhalt.py --kurz vorher 1 Zeile, nachher leer (Ingolf 30.11., 15:02) | 30.11., 15:02 | offen |
 | R162 | E Figuren | 2029 | Fachkraft gestartet, obwohl der Vorgang schon über dem Deckel stand (51,50 $ vor Start, Prüfer Michael 30.11., 15:21) | Start prüfte die Kosten nicht gegen den Deckel 50 $; Satz: vor jedem Start Kosten gegen Deckel, darüber kein Start | 30.11., 15:26 | offen |
 | R163 | B Werkzeuge | 2072 | geschlossen | keine Ersparnis ohne Aufheben von 2062 (Alter Ego in Vertretung 30.11., 15:48) | 30.11., 15:46 | offen |
+| R164 | B Abläufe | 2132 | geschlossen | ARBEIT-BETRIEB.md auf 22,5 KB aufgeräumt (30.11., 16:15) | 30.11., 16:15 | offen |
+| R165 | B Werkzeuge | 2058 | Werkzeug-Sitzung auf 2058 gestartet, obwohl Prüfer-Ja und Merge schon da (30.11., 16:14) | Start prüfte nicht, ob der Zweig schon auf main ist; vor Start merge-base prüfen | 30.11., 16:16 | offen |
+| R166 | B Abläufe | 2111 | geschlossen | Vorschläge als Vorgänge 2136, 2137, 2138 angelegt (30.11., 16:19) | 30.11., 16:19 | offen |
+| R167 | B Werkzeuge | 1781 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:25 | offen |
+| R168 | B Werkzeuge | 1961 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R169 | B Werkzeuge | 1716 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R170 | B Werkzeuge | 2059 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R171 | B Werkzeuge | 2083 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R172 | B Werkzeuge | 2003 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R173 | B Werkzeuge | 1965 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R174 | B Werkzeuge | 383.2 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:27 | offen |
+| R175 | E Figuren | 2032 | geschlossen | Chef 👍 30.11., 11:50 (Nachricht 5225): 2032 A, Stand lassen, nichts nach main | 30.11., 16:27 | offen |
+| R176 | E Figuren | 2137 | geschlossen | nein, Sokrates 30.11., 16:40 (Archiv) | 30.11., 16:31 | offen |
+| R177 | E Technik | 2140 | geschlossen | doppelt zu 1720: Szene bild_2127 als siebte Stelle in 1720 (Sokrates 18:10) | 30.11., 18:09 | offen |
+| R178 | B Abläufe | 2141 | geschlossen | Startwarnung behoben: LISTE-REGELWERTE.md neu erzeugt (86d1afe2b2) | 30.11., 18:29 | offen |
+| R179 | B Werkzeuge | 2143 | Werkzeugtests main rot 19:40 und 20:13 (titel_thema_test, Wache 20:34) | Ursache: Titel von 2143 begann mit einer Ziffer („11 Werkzeuge“), Thema leer. Satz: Titel von Vorgängen beginnen mit einem Wort, nie mit einer Zahl; behoben durch „Elf“ (Disponent, 20:36). | 30.11., 20:34 | offen |

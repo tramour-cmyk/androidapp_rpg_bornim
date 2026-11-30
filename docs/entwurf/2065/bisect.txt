@@ -1,0 +1,19 @@
+# bad: [767fc8794a10667498255a35180453e315191ea3] 2046: ausholen_1000 zählt den Weg zum Ziel ab Graks Würfelzeile bis zum Hieb (DESIGN-KAMPF.md F5)
+# good: [b1723ca1e92ec2532c50c873e7348c2496509d91] Herzschlag: Zeitmarke 20:05 (lauf.py, 1997)
+git bisect start '767fc8794' 'b1723ca1e92ec2532c50c873e7348c2496509d91'
+# good: [cfbcf5ed64c2f8aea205e454dc28220cedd7d6ee] 1589.4 Probe Ü27: Varianten am Schild umschaltbar (SCHILD_WEG=a|b2|c), nur für den Film an den Chef; ohne Variable wie bisher
+git bisect good cfbcf5ed64c2f8aea205e454dc28220cedd7d6ee
+# good: [55feee19214148e20f765b2732deda01bd694433] 2046: stehen_973 zählt einen neuen Zug nur bei einem anderen, nicht leeren actor (Hinweis Wanda 12:06); mit Kaufmodellen STEHEN973 0
+git bisect good 55feee19214148e20f765b2732deda01bd694433
+# bad: [dd98433f59e92a5b751d3d91e2011c9a0d94cddc] 1589.4 biss_1284: Ausweichen am Ort prüft auch den Körper in der Bewegung (Kleriker mit Stab schob sich 0,24 m in die Zähne der Ratte; Seeds 7, 9, 13 jetzt 0 Fehler)
+git bisect bad dd98433f59e92a5b751d3d91e2011c9a0d94cddc
+# good: [3d0df8187b5f6b1930bb73721864c4f8e3ef7fab] Merge remote-tracking branch 'origin/claude/moritz-1589.2' into claude/moritz-1589.2
+git bisect good 3d0df8187b5f6b1930bb73721864c4f8e3ef7fab
+# bad: [2d399ffa180ea6fefa7c78a8f3e9f2bb00984775] Merge remote-tracking branch 'origin/main' into claude/moritz-1589.2
+git bisect bad 2d399ffa180ea6fefa7c78a8f3e9f2bb00984775
+# bad: [d34b3fce9bab6e6f985cde407564d18f6cae6477] 1589.4 Rudel: Wartende an ihrem Angriffsplatz um das Ziel mit eigener Gasse (Arena.rudel_platz, DESIGN-GEGNER.md 4, Chef 26.11., 10:29); F6-Seitschritt höchstens ein halber Schritt mit Seitschritt-Bewegung; Ausweichseite nur mit freiem Weg
+git bisect bad d34b3fce9bab6e6f985cde407564d18f6cae6477
+# first bad commit: [d34b3fce9bab6e6f985cde407564d18f6cae6477] 1589.4 Rudel: Wartende an ihrem Angriffsplatz um das Ziel mit eigener Gasse (Arena.rudel_platz, DESIGN-GEGNER.md 4, Chef 26.11., 10:29); F6-Seitschritt höchstens ein halber Schritt mit Seitschritt-Bewegung; Ausweichseite nur mit freiem Weg
+d34b3fce9bab6e6f985cde407564d18f6cae6477 is the first bad commit
+commit d34b3fce9bab6e6f985cde407564d18f6cae6477
+Date:   Thu Nov 26 13:06:54 2026 +0100
