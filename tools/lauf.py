@@ -2202,6 +2202,7 @@ def main():
     bekannt = warnungen_bekannt()
     def vorgaenger(r):
         # 261.5 (Chef 18:25): startet ein Nachfolger, archiviert Ford die alten Sitzungen der Rolle gleich danach, nicht erst im nächsten Lauf
+        if r in ohne_rollen or lauf_laeuft(r): return  # 2063: wie Z. 2119 (1148), für jeden Rufer (1763 C, 194.2); der Schlussfilter 1964 ersetzt nur START
         for s in je_rolle.get(r, []):
             if s["id"] in archiviert or s["id"] in schutz or s["_info"][1] or s["_info"][2] < schutz_min(): continue  # 340.10 (c): 60 s Ruhe, scharf 15 Min. (1739)  (1531: geschützte nie)
             archiviert.add(s["id"])
