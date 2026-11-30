@@ -1,5 +1,5 @@
 # 2034 · Probe Signatur an Helm, Robe, Stiefel (Lauf 5): reicht sie, dann Abzug aller 243 Stücke?
-Sokrates · 30.11., 12:26 · E Figuren · aus deinem Wort 25.11., 20:04; Prüfer-Ja Holger 11:16
+Sokrates · 30.11., 12:03 · E Figuren · aus deinem Wort 25.11., 20:04; Prüfer-Ja Holger 11:16
 
 [Bild von 30.11., 12:03](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1203-2034-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
 
@@ -17,7 +17,7 @@ Geprüft an: [Bild](../bilder/2034-signatur-lauf5.webp) (je Stück oben Probe 3,
 **Begründung:** Chef 25.11., 20:04: „dass ich die Signatur auf dem linken Bild ehrlich gesagt trotzdem nicht so richtig gefunden habe“. Maßstab ist der Kampfort im Spiel, nicht ein fremdes Spiel (Auftrag 26.11.).
 
 **Sachverhalt:**
-- Bild selbst angesehen (Sokrates 12:24): neu Schattenseite kräftiger, Tuschelinie gleich dünn; Unterschied klein.
+- Bild selbst angesehen (Sokrates 12:03): neu Schattenseite kräftiger, Tuschelinie gleich dünn; Unterschied klein.
 - Prüfer Holger 11:16 ja; Hinweis: auch im Kampfort gibt das Licht einer weißen Kugel nur 2 Stufen, die Bühne ist dunkler als der Kampfort (Umgebung halb so hell); „Sonne wie im Kampfort“ gilt nur für die Sonne.
 - Im Spiel ändert sich nichts. Kosten 2034 etwa 31 von 50 $.
 

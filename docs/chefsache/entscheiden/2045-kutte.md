@@ -1,5 +1,5 @@
 # 2045 · Kutte für den Klosterschüler: passt das Bild, dann nach main?
-Sokrates · 30.11., 12:20 · E Figuren · aus deinem Wort 25.11. („Die Kutte passt ja 100x besser als die Robe“); Prüfer-Ja Dieter 09:46
+Sokrates · 30.11., 12:02 · E Figuren · aus deinem Wort 25.11. („Die Kutte passt ja 100x besser als die Robe“); Prüfer-Ja Dieter 09:46
 
 [Bild von 30.11., 12:02](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1202-2045-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
 
@@ -17,7 +17,7 @@ Geprüft an: [Bild alt/neu](../bilder/2045-kutte-alt-neu.webp), [Bild mit Umhang
 **Begründung:** Chef 25.11. an Greta: „Die Kutte passt ja 100x besser als die Robe“. CC0 (MakeHuman suits02 donitz_monk_robe_hood).
 
 **Sachverhalt:**
-- Bilder selbst angesehen (Sokrates 12:18): neu Kutte mit Kapuze, Haar verborgen; mit Umhang kein Strick vor dem Umhang.
+- Bilder selbst angesehen (Sokrates 12:01): neu Kutte mit Kapuze, Haar verborgen; mit Umhang kein Strick vor dem Umhang.
 - Prüfer Dieter 09:46: ja, Mängel von 08:25 behoben.
 - Figur mit Kutte 13.821 Dreiecke statt 24.819.
 - Mit Umhang wölbt sich der Rücken weiter wie heute; das löst 2126 für alle Umhänge.

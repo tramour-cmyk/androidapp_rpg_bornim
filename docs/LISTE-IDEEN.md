@@ -8,7 +8,7 @@ Ideen, die noch **nicht umgesetzt** sind, nach Bereichen (124). Hierher gehört 
 
 ## Reif (Übersicht für Perikles)
 
-- **Fable für den Umhang** (Chef 30.11., 12:03: „Überleg mal, ob es nicht Sinn macht, Fable für den Umhang einzusetzen.“; Bestand: 827.1, Chef 13.11.: bei „brutal harter Knacknuss“ Fable ausprobieren): Umhang-Buckel mit Fable statt Opus, ein Versuch im Deckel; Votum Sokrates 12:04 beim Chef.
+- **Fable für den Umhang** (Chef 30.11., 11:5x: „Überleg mal, ob es nicht Sinn macht, Fable für den Umhang einzusetzen.“; Bestand: 827.1, Chef 13.11.: bei „brutal harter Knacknuss“ Fable ausprobieren): Umhang-Buckel mit Fable statt Opus, ein Versuch im Deckel; Votum Sokrates 11:56 beim Chef.
 - **Kür nach Abhängigen ordnen** (Chef 23.11., 11:14: „Sachen, wo viele andere dran hängen“; nach Sofort, Halt, Muss): Kür mit vielen wartenden Vorgängen zuerst; Bestand: Engpass-Regel 1129 A 4 (Kopf `LISTE-VORGAENGE.md`, nur Muss, ab 10) steht nur im Text, kein Werkzeug rechnet sie (grep `tools/` 23.11., 11:15). Votum Sokrates: in `vorgang.py ordnen` umsetzen.
 - **Funken für verzauberte Klingen** (Chef 18.11., 13:09): Funken aus 1613 nur für Statuseffekte auf der Waffe, je Art eigene Farbe und Form (vergiftet, unter Strom, Wasser …); hängt an Verzauberung (Runenkunde, Runenmeister) und Giften (Alchemie) im Regelwerk, beide „später auf deiner Reise“ (954a.12) → nach dem Meilenstein, Spike (Effekt), Homer (Arten).
 
