@@ -62,6 +62,7 @@ jobs:
           python3 tools/tagesbericht_test.py    # 1739 Tagesbericht: Wo stehen wir, Fristen
           python3 tools/herzschlag.py --test    # 1788 (1764) Herzschlag, 1997 Wache-Fälle
           python3 tools/lauf_herzschlag_test.py # 1997 jeder Lauf ohne Schalter pusht die Zeitmarke
+          python3 tools/herzschlag_2073_test.py # 2073 Marke von origin/main, ohne origin kein Wecken
           python3 tools/ladesumme_test.py       # 1739 Größen und Ladesumme
           python3 tools/lauf_1964_test.py       # 1964 Wache im Titel, --ohne jede Rolle/Routine, Kopfregel Auftrag, Rückläufer hält START
           python3 tools/lauf_2006_test.py       # 2006 offene Ü an den Arbeitsplaner hält jeden Fachkraft-Start (Zeilenregel, WEITER, Nachfolger, ue_start, plan)
