@@ -7,7 +7,7 @@
 # Haare (HeldFigur.toene toent Materialien mit „Hair“), nie linear aufgehellt (Fehler 431: Gamma 0,4, halb gespannt); Helm in seinem
 # eigenen Eisengrau, matt (kein Glanz, Signatur 302.3). Je Stueck zwei Netze <Kennung>_M und <Kennung>_W (Kopf Mann, Frau).
 # Aufruf: bl/bin/python -I tools/blender348/v3/kopfteil_mh.py <stueck> <paketordner> <base.obj> <ausgabe.glb>
-#   <stueck>: haar | bart | helm | helm_b (STUECKE unten; helm_b: Helm mit Nackenschirm, NACKEN); <paketordner>: Ordner mit hair01/, bodyparts05/, hats02/ (ausgepackte *_cc0.zip von
+#   <stueck>: haar | bart | helm (STUECKE unten); <paketordner>: Ordner mit hair01/, bodyparts05/, hats02/ (ausgepackte *_cc0.zip von
 #   https://static.makehumancommunity.org/assets/assetpacks/<paket>.html); <base.obj>: makehuman/data/3dobjs/base.obj (CC0, Repo
 #   makehumancommunity/makehuman)
 # 2029 Bildherkunft (Auftrag 26.11., 08:59): das Helmbild casco.jpg des Pakets traegt die Marke einer Tapetenseite
@@ -26,13 +26,12 @@ STUECKE = {
     'bart': ('Bart_Wikinger', 'bodyparts05/clothes/rehmanpolanski_beard_viking', 'beardviking.obj', 'BeardViking.png', 'Hair_Bart_Wikinger', True),
     'helm': ('Helm_Templer', 'hats02/clothes/javherre_casco_caballero_templario_templar_knight_helmet', 'casco_templario.obj', 'casco.jpg', 'Helm_Templer', False),
 }
-STUECKE['helm_b'] = ('Helm_Templer_B',) + STUECKE['helm'][1:]
 DREIECKE, BILD = 800, 1024
 EIGEN = os.environ.get('HELMBILD', 'eigen') != 'paket'
 # Eigenes Helmbild: Groesse wie das alte (casco.jpg 1600x1100 auf 1024 verkleinert), Grundgrau, Rand (Kante des offenen Netzes,
 # Band in Paketeinheiten, 1 Einheit = 1 dm: bis „kern“ ganz dunkel, bis „band“ gleitend; im Bild liegen die Ringe am Rand dicht,
-# ein schmaleres Band verschwindet dort). „schirm“: Streifen links, in dem der Nackenschirm B liegt (FREI); sein unterer Rand liegt
-# bei FREI + Fensterbreite (298 Mann, 321 Frau), dort ebenso dunkel wie der Rand des Helms (x von, ganz dunkel ab, bis)) und Nasenschutz (vorn in der Mitte unter der Stirn) dunkler
+# ein schmaleres Band verschwindet dort). „schirm“: dunkler Streifen links (x von, ganz dunkel ab, bis),
+# ausserhalb der Bildkoordinaten des Helms; stammt vom entfallenen Nackenschirm B und bleibt, damit das gebilligte Bild A gleich bleibt) und Nasenschutz (vorn in der Mitte unter der Stirn) dunkler
 HELM_BILD = dict(b=1024, h=704, grau=0.34, rand=0.62, kern=0.08, band=0.3, nase=0.68, rauschen=0.05, korn=0.025,
                  schirm=(245, 285, 330))
 # Unser Kopf in der Ruhelage der Bezugsfigur (Mensch Wachsoldat, Haut RegularMale / Female_Regular und Eyes, gemessen 25.11. am
@@ -47,29 +46,7 @@ KOPF = {
 # mit Kappe gebaut, auf unserem Kopf rundum 2 bis 3 cm Luft (Beleglauf 25.11., 13:41: Helm schwebte, Stirn frei). 0,85 = kleinster
 # Massstab, bei dem jede Ecke der Kopfhaut ueber der Stirnlinie mindestens 3 mm innerhalb des Helms bleibt (Strahl aus der Kopfmitte,
 # Mann 0,85, Frau 0,84); der Rand liegt dann vorn auf den Brauen
-SITZ = {'helm': 0.85, 'helm_b': 0.85}
-# 2029 Teil 2 Variante B (Nackenschirm): der Rand hinten wird bis zum Haaransatz („nacken“) nach unten gezogen. Je Richtung um die
-# Kopfachse (Winkel, 24 Stufen, dazwischen gleitend) liegt der Rand auf anderer Hoehe; unter der Stirnlinie wird jede Ecke so gestreckt,
-# dass der Rand dieser Richtung auf „nacken“ faellt. Gewicht gleitend nach der Tiefe (z ueber Z_VORN gar nicht, unter Z_HINTEN ganz);
-# gleiche Dreiecke (Verschiebung nach dem Ausduennen, an den Ecken des Helms ohne Schirm). EIN: Schirm unten um diesen Anteil zur Nackenmitte gezogen (liegt am Nacken an)
-NACKEN = {'helm_b': dict(z_vorn=0.04, z_hinten=-0.02, ein=0.25)}
-
-def nackenschirm(W, k, n):
-    W = W.copy()
-    wz = np.clip((n['z_vorn'] - W[:, 2]) / (n['z_vorn'] - n['z_hinten']), 0, 1)
-    wz = wz * wz * (3 - 2 * wz)
-    mz = 0.5 * (k['hinten'] + k['nase'])
-    win = np.arctan2(W[:, 0], W[:, 2] - mz)
-    st = np.linspace(-np.pi, np.pi, 25)
-    rand = np.array([W[(win >= a) & (win < b), 1].min() if ((win >= a) & (win < b)).any() else k['stirn'] for a, b in zip(st[:-1], st[1:])])
-    mitte = 0.5 * (st[:-1] + st[1:])
-    r = np.interp(win, mitte, rand, period=2 * np.pi)
-    f = (k['stirn'] - k['nacken']) / np.maximum(k['stirn'] - r, 0.005)
-    d = np.maximum(k['stirn'] - W[:, 1], 0)
-    t = wz * np.clip(d / np.maximum(k['stirn'] - r, 0.005), 0, 1)
-    W[:, 1] = np.where(W[:, 1] < k['stirn'], k['stirn'] - d * (1 + wz * (f - 1)), W[:, 1])
-    W[:, 2] -= t * t * n['ein'] * (W[:, 2] - k['hinten'] * 0.5)
-    return W
+SITZ = {'helm': 0.85}
 
 def lies_obj(p):
     V, VT, F, G, g = [], [], [], {}, None
@@ -122,54 +99,6 @@ def kopf_grundnetz(B, G):
         if len(s) and s[:, 2].max() < hinten + 0.5 * (nase - hinten): break
         kinn = y
     return dict(top=top, eye=eye, kinn=kinn, w=w, hinten=hinten, nase=nase)
-
-# 2029-Ü14 (Pruefer 18:43: Schirm zeigt gestreckte Streifen): die Flaechen des Schirms (jedes Dreieck mit einer gezogenen Ecke) bekommen
-# eigene Bildkoordinaten, abgewickelt um die Kopfachse (Bogen x Hoehe) in derselben Bilddichte wie der uebrige Helm, aus der ruhigsten
-# Stelle des Helmbilds (Fenster in Schirmgroesse, Helligkeit nahe dem Mittel des Helms, kleinste Streuung); sonst streckt der Schirm das
-# schmale Randband des Bilds ueber den ganzen Nacken
-def schirm_uv(me, X0, X, k, im, frei=None):
-    uv = me.uv_layers.active.data
-    zug = np.linalg.norm(X - X0, axis=1) > 0.001
-    L = np.asarray(im.convert('L')).astype(float) / 255
-    H, B = L.shape
-    sch, rest = [], []
-    for p in me.polygons: (sch if zug[list(p.vertices)].any() else rest).append(p)
-    def flaeche(a, b, c): return 0.5 * np.linalg.norm(np.cross(b - a, c - a))
-    fu = f3 = 0.0
-    m = []
-    for p in rest:
-        t = [np.array(uv[li].uv) * [B, H] for li in p.loop_indices]
-        v = [X[i] for i in p.vertices]
-        fu += flaeche(np.append(t[0], 0), np.append(t[1], 0), np.append(t[2], 0)); f3 += flaeche(*v)
-        for q in t: m.append(L[int(np.clip((1 - q[1] / H) * H, 0, H - 1)), int(np.clip(q[0], 0, B - 1))])
-    dichte = np.sqrt(fu / f3)   # Bildpunkte je Meter
-    mz = 0.5 * (k['hinten'] + k['nase'])
-    ecken = sorted({i for p in sch for i in p.vertices})
-    rad = np.hypot(X[ecken, 0], X[ecken, 2] - mz).mean()
-    def ab(i): return np.array([np.arctan2(X[i, 0], -(X[i, 2] - mz)) * rad, X[i, 1]]) * dichte
-    A = np.array([ab(i) for i in ecken])
-    lo, hi = A.min(0), A.max(0)
-    gw, gh = int(min(B - 2, hi[0] - lo[0] + 1)), int(min(H - 2, hi[1] - lo[1] + 1))
-    ziel, best = np.mean(m), None
-    for y in range(0, H - gh, 8):
-        for x in range(0, B - gw, 8):
-            w = L[y:y + gh, x:x + gw]
-            g = abs(w.mean() - ziel) + w.std()
-            if best is None or g < best[0]: best = (g, x, y)
-    _, x0, y0 = best
-    for p in sch:
-        for li, i in zip(p.loop_indices, p.vertices):
-            q = ab(i) - lo
-            if frei is None: uv[li].uv = ((x0 + q[0]) / B, 1 - (y0 + gh - q[1]) / H)
-            # eigenes Bild: das Netz des Helms liegt im Bild mitten ueber der Breite des Fensters (Nasenschutz, Rand dunkel); das Fenster
-            # liegt darum quer im freien Streifen links (Bogen nach unten, Hoehe nach rechts, gleiche Bilddichte; Bild wiederholt sich oben
-            # und unten wie beim Helm selbst)
-            else: uv[li].uv = ((frei + gh - q[1]) / B, 1 - q[0] / H)
-    if frei is not None: x0, y0, gw, gh = frei, 0, gh, gw
-    n0 = np.array([np.cross(X0[p.vertices[1]] - X0[p.vertices[0]], X0[p.vertices[2]] - X0[p.vertices[0]]) for p in me.polygons])
-    n1 = np.array([np.cross(X[p.vertices[1]] - X[p.vertices[0]], X[p.vertices[2]] - X[p.vertices[0]]) for p in me.polygons])
-    print('KOPFTEIL Schirm: %d Dreiecke, %d Ecken gezogen, Bilddichte %.0f px/m, Fenster %dx%d bei %d,%d (Mittel %.3f, Helm %.3f), umgeklappt %d' % (
-        len(sch), zug.sum(), dichte, gw, gh, x0, y0, L[y0:y0 + gh, x0:x0 + gw].mean(), ziel, int(((n0 * n1).sum(1) < 0).sum())))
 
 def abbilden(P, b, k):
     W = np.empty_like(P)
@@ -246,7 +175,6 @@ def eigen_bild(V, VT, F, q):
     return np.clip(a, 0, 1)
 
 eigen = EIGEN and not grau
-FREI = 40   # eigenes Bild: linker Rand des freien Streifens fuer den Schirm (Netz des Helms beginnt bei 365 px)
 if eigen: a = eigen_bild(V, VT, F, HELM_BILD)
 else: a = np.asarray(Image.open(os.path.join(ordner, bildn)).convert('RGBA')).astype(float) / 255
 if grau:
@@ -313,11 +241,6 @@ for gs, k in KOPF.items():
     tm = ob.modifiers.new('tri', 'TRIANGULATE')
     bpy.ops.object.modifier_apply(modifier='tri')
     nach = len(me.polygons)
-    if STUECK in NACKEN:   # nach dem Ausduennen: oben derselbe Helm wie ohne Schirm (gleiche Ecken, gleiche Dreiecke), nur der Rand gezogen
-        X0 = np.array([(v.co.x, v.co.z, -v.co.y) for v in me.vertices])
-        X = nackenschirm(X0, k, NACKEN[STUECK])
-        for v, (x, y, z) in zip(me.vertices, X): v.co = (x, -z, y)
-        schirm_uv(me, X0, X, k, im, FREI if EIGEN else None)
     print('KOPFTEIL %s: Dreiecke %d -> %d, Bild %dx%d, Hoehe %.3f..%.3f m, Breite %.3f m, Tiefe %.3f..%.3f m' % (
         name, vor, nach, im.size[0], im.size[1], W[:, 1].min(), W[:, 1].max(), np.ptp(W[:, 0]), W[:, 2].min(), W[:, 2].max()))
     assert nach <= DREIECKE

@@ -6,7 +6,7 @@ extends SceneTree
 # haar: Elf Mann, alt Hair_Long, neu Haar_MH01; bart: Zwerg Mann, alt Bart_Breit,Hair_Moustache, neu Bart_Wikinger,Hair_Moustache;
 # helm: Mensch Mann, alt great_helm (Schrankteil KNIGHT_HELM), neu helmet mit Helm_Templer (aussehen „helm“)
 # nacken (2029 Teil 2, ARTEN=nacken): Mensch Mann mit helmet (Helm_Templer), alt (ohne Frisur unter dem Helm wie 685a45298, Schalter
-#   HeldFigur.nacken „alt“), A (kurze Frisur darunter, Vorgabe), B (Nackenschirm); Held von hinten schraeg (DREH_NACKEN), Ausschnitte
+#   HeldFigur.nacken „alt“), A (kurze Frisur darunter, Chef 29.11. „2029 A“); Held von hinten schraeg (DREH_NACKEN), Ausschnitte
 #   vorn, Seite, hinten; MARKE nacken: Nacken im Bild (Kopfknochen + 3 cm, hinten) fuer den Pfeil
 # Aufruf: [ARTEN=haar,bart,helm,nacken] AUS=<ordner> godot --path . --rendering-method mobile --resolution 540x1170 -s res://tests/kopfteil_bild_2029.gd
 const DREH := 25.0
@@ -15,7 +15,7 @@ const FAELLE := {
 	"haar": {"volk": "Elf", "g": "m", "alt": {"frisur": "Hair_Long"}, "neu": {"frisur": "Haar_MH01"}},
 	"bart": {"volk": "Zwerg", "g": "m", "alt": {"bart": "Bart_Breit,Hair_Moustache"}, "neu": {"bart": "Bart_Wikinger,Hair_Moustache"}},
 	"helm": {"volk": "Mensch", "g": "m", "alt": {"kopf": "great_helm"}, "neu": {"kopf": "helmet", "helm": "Helm_Templer"}},
-	"nacken": {"volk": "Mensch", "g": "m", "alt": {"kopf": "helmet", "nacken": "alt"}, "A": {"kopf": "helmet", "nacken": "A"}, "B": {"kopf": "helmet", "nacken": "B"}},
+	"nacken": {"volk": "Mensch", "g": "m", "alt": {"kopf": "helmet", "nacken": "alt"}, "A": {"kopf": "helmet", "nacken": "A"}},
 }
 const DREH_NACKEN := 150.0
 var aus := OS.get_environment("AUS")
@@ -29,7 +29,7 @@ func _lauf() -> void:
 	Sprache.lang = "de"
 	var arten := OS.get_environment("ARTEN").split(",", false) if OS.get_environment("ARTEN") != "" else PackedStringArray(["haar", "bart", "helm"])
 	for art in arten:
-		for wie in (["alt", "A", "B"] if art == "nacken" else ["alt", "neu"]):
+		for wie in (["alt", "A"] if art == "nacken" else ["alt", "neu"]):
 			var f: Dictionary = FAELLE[art]
 			HeldFigur.nacken = String((f[wie] as Dictionary).get("nacken", "A"))
 			var e := ErschaffungBrs.new()

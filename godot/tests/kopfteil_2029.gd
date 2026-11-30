@@ -9,8 +9,8 @@ extends SceneTree
 #         (Strahl aus der Kopfmitte, aeusserste Helmflaeche); Haar unter dem Helm weg (keine Frisur am Kopf)
 #   Bart: keine Ecke im Gesicht ueber der Oberlippe (Oberkante Hair_Moustache, |x| < 3 cm)
 #   Stueck: Dreiecke <= 800, Bild <= 1024 px, Bildmittel >= 0,15, Flecken (wie zopf_431) < 5 %
-# 2029 Teil 2 (Auftrag 25.11., 17:16): Helm je Fall in beiden Nackenvarianten (HeldFigur.nacken „A“ kurze Frisur darunter, „B“
-# Nackenschirm Helm_Templer_B), also 10 Haar + 5 Bart + 2 x 10 Helm = 35 Faelle, dazu je Helmfall:
+# 2029 Teil 2 (Auftrag 25.11., 17:16; Chef 29.11., 17:27 „2029 A“, Nackenschirm B entfaellt): Helm je Fall mit kurzer Frisur darunter
+# (HeldFigur.nacken „A“), also 10 Haar + 5 Bart + 10 Helm = 25 Faelle, dazu je Helmfall:
 #   Nacken: Ecken der Kopfhaut hinten (Tiefe unter NACKEN_Z, ueberwiegend am Kopf; Kopfhaut = was die kuerzeste Frisur Hair_Buzzed an
 #           derselben Figur deckt), die weder Helm noch Frisur deckt (Strahl waagrecht aus der Kopfachse) = 0, Ruhe und Hieb
 #   A: Ecken der Frisur unter dem Helm ausserhalb der aeussersten Helmflaeche (Durchstechen) = 0
@@ -50,7 +50,7 @@ func pose(sk: Skeleton3D, i: int) -> Transform3D:
 func _initialize() -> void: _lauf.call_deferred()
 
 func _lauf() -> void:
-	for n in ["Haar_MH01", "Bart_Wikinger", "Helm_Templer", "Helm_Templer_B"]:
+	for n in ["Haar_MH01", "Bart_Wikinger", "Helm_Templer"]:
 		for g in ["M", "W"]:
 			stueck_ok[n + "_" + g] = stueck(n, g)
 	if not HeldFigur.da():
@@ -62,8 +62,8 @@ func _lauf() -> void:
 	for art in ["haar", "helm", "bart"]:
 		for v in VOELKER:
 			for g in (["m"] if art == "bart" else ["m", "w"]):
-				# NACKEN=alt,A,B: Varianten (alt = ohne Frisur unter dem Helm wie 685a45298, zum Gegenbeweis); Vorgabe A und B
-				for nv in (Array(OS.get_environment("NACKEN").split(",", false)) if OS.get_environment("NACKEN") != "" else ["A", "B"]) if art == "helm" else ["A"]:
+				# NACKEN=alt,A: Varianten (alt = ohne Frisur unter dem Helm wie 685a45298, zum Gegenbeweis); Vorgabe A
+				for nv in (Array(OS.get_environment("NACKEN").split(",", false)) if OS.get_environment("NACKEN") != "" else ["A"]) if art == "helm" else ["A"]:
 					if OS.get_environment("NUR") != "" and OS.get_environment("NUR") != "%s %s %s" % [art, v, g]: continue   # ein Fall (Suche)
 					n += 1
 					HeldFigur.nacken = nv
@@ -118,9 +118,7 @@ func fall(art: String, v: String, g: String, hieb: Animation) -> String:
 	match art:
 		"haar": a["frisur"] = kenn
 		"bart": a["bart"] = "Bart_Wikinger,Hair_Moustache"
-		"helm":
-			a["helm"] = kenn
-			if HeldFigur.nacken == "B": kenn += "_B"
+		"helm": a["helm"] = kenn
 	var ansatz: Dictionary = await haaransatz_von(v, g, b) if art == "helm" else {}
 	var m := HeldFigur.baue({"herkunft": "Wachsoldat", "volk": vm, "aussehen": a, "ausruestung": b.ausruestung}, [])
 	if m == null: return "!, FALSCH: keine Figur"

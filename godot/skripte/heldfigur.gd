@@ -97,6 +97,9 @@ const WORTE := {
 	# Frauenhaar (Archiv 376.1 Frisuren, Chef 29.10., 11:43 „Alle bleiben“; Woerter Homer STORY-SPIEL [409.frisur])
 	"frisur:Hair_Long": ["Schulterlang", "Shoulder-length"], "frisur:Hair_LongDreads": ["Mähne", "Mane"],
 	"frisur:Hair_Ponytail_2": ["Hoher Zopf", "High ponytail"], "frisur:Hair_Bob": ["Pagenkopf", "Bob"], "frisur:Hair_Buns": ["Zwei Knoten", "Twin buns"],
+	# Kopfteile aus 2029 (Chef 29.11., 14:16 „2040 A“; STORY-SPIEL [2040.frisur])
+	"frisur:Haar_MH01": ["Wallend", "Flowing"],
+	"bart:Bart_Breit,Hair_Moustache": ["Langbart", "Long beard"], "bart:Bart_Wikinger,Hair_Moustache": ["Struppbart", "Shaggy beard"],
 	# wie alt (Appearance.kt Sex, Build)
 	"geschlecht:m": ["Männlich", "Male"], "geschlecht:w": ["Weiblich", "Female"],
 	"statur:schlank": ["Schlank", "Slim"], "statur:normal": ["Normal", "Average"], "statur:kraeftig": ["Kräftig", "Sturdy"],
@@ -610,20 +613,15 @@ const KOPFTEILE := {
 	"Haar_MH01": "res://figuren/haar_mh01.glb",          # hair01 culturalibre_hair_01
 	"Bart_Wikinger": "res://figuren/bart_wikinger.glb",  # bodyparts05 rehmanpolanski_beard_viking
 	"Helm_Templer": "res://figuren/helm_templer.glb",    # hats02 javherre templar_knight_helmet
-	"Helm_Templer_B": "res://figuren/helm_templer_b.glb",  # 2029 Teil 2 Variante B: Rand hinten bis zum Haaransatz (Nackenschirm)
 }
 # 2029 Teil 2 (Sokrates 25.11., 17:11; Auftrag 2029 Feld 2): unter einem starren Helm nie Glatze im Nacken, eine Regel fuer alle Helme.
-# „A“ (Vorgabe): statt keiner Frisur die kuerzeste aus haare.bin, die nicht durch den Helm sticht (Hair_Buzzed, tests/kopfteil_2029.gd);
-# „B“: Helm mit Nackenschirm (<Kennung>_B, kopfteil_mh.py helm_b), ohne Frisur; nur fuer den Beleg, bis der Chef am Bild waehlt
+# „A“ (Chef 29.11., 17:27 „2029 A“): statt keiner Frisur die kuerzeste aus haare.bin, die nicht durch den Helm sticht (Hair_Buzzed,
+# tests/kopfteil_2029.gd); der Nackenschirm B entfaellt
 const UNTER_HELM := "Hair_Buzzed"
 const UNTER_HELM_MASS := 0.98
 static var nacken := "A"
 static func nacken_unter_helm(a: Dictionary) -> void:
-	var h := String(a["helm"])
-	if nacken == "B" and KOPFTEILE.has(h + "_B"):
-		a["helm"] = h + "_B"
-		a["frisur"] = ""
-	elif nacken != "alt":   # „alt“: wie vor Teil 2 (ohne Frisur), nur fuer Vergleich und Pruefung
+	if nacken != "alt":   # „alt“: wie vor Teil 2 (ohne Frisur), nur fuer Vergleich und Pruefung
 		a["frisur"] = UNTER_HELM
 static var kopfteil_szenen := {}
 # 2029: Helm seitlich weiter fuer Voelker mit Ohren ueber der Stirnlinie (Spitzohren der Elfen, Ohren von Huegelvolk und Orkbluetigen

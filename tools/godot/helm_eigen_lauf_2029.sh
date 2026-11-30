@@ -7,7 +7,7 @@ set -e
 ALT=$1; Z=$2; DV=$3
 G=${GODOT:-$HOME/godot/godot}
 T=$(mktemp -d)
-F="godot/figuren/helm_templer.glb godot/figuren/helm_templer__Helm_Templer.jpg godot/figuren/helm_templer_b.glb godot/figuren/helm_templer_b__Helm_Templer_B.jpg"
+F="godot/figuren/helm_templer.glb godot/figuren/helm_templer__Helm_Templer.jpg"
 roh() {   # Ausgabeordner
   (cd godot && $G --headless --import >/dev/null 2>&1)
   (cd godot && ARTEN=nacken AUS=$1 xvfb-run -a -s "-screen 0 540x1170x24" $G --path . --rendering-method mobile --resolution 540x1170 \

@@ -43,17 +43,17 @@ for a in haar bart helm; do
   convert $T/g.png -bordercolor black -border 6 $Z/2029-$a.png
   echo "BILD $Z/2029-$a.png"
 done
-# 2029 Teil 2: Nacken unter dem Helm, drei Spalten alt, A, B (Spielkamera von hinten schraeg, Ausschnitt, Kopf vorn, Seite, hinten);
+# 2029 Teil 2: Nacken unter dem Helm, zwei Spalten alt, A (Spielkamera von hinten schraeg, Ausschnitt, Kopf vorn, Seite, hinten);
 # roter Pfeil von rechts unten neben den Nacken (MARKE nacken). Aufruf wie oben, fuenftes Argument: Dreiecke je Variante als Text
 pfeil() {   # Bild, x, y, Ausgabe: Pfeil von rechts unten, Spitze 14 px rechts neben der Stelle
   local x=$2 y=$3
   convert "$1" -stroke red -strokewidth 3 -draw "line $((x+70)),$((y+40)) $((x+22)),$((y+6))" \
     -fill red -draw "polygon $((x+14)),$((y+1)) $((x+30)),$((y+2)) $((x+20)),$((y+16))" "$4"
 }
-declare -A NWO=([alt]="alt: ohne Frisur unter dem Helm (Stand 685a45298)" [A]="A (Vorgabe): Hair_Buzzed unter dem Helm" [B]="B: Helm mit Nackenschirm")
+declare -A NWO=([alt]="alt: ohne Frisur unter dem Helm (Stand 685a45298)" [A]="A (Vorgabe): Hair_Buzzed unter dem Helm")
 if [ -f $R/nacken_alt_spiel.png ]; then
   sp=(); au=(); vo=(); se=(); hi=()
-  for w in alt A B; do
+  for w in alt A; do
     set -- $(grep -a "^MARKE nacken_${w}_spiel.png nacken " $R/marken.txt | tail -1); nx=$4; ny=$5
     pfeil $R/nacken_${w}_spiel.png $nx $ny $T/p.png
     convert $T/p.png -resize 50% $T/k.png; schild $T/k.png "Spielkamera (Handy 540x1170) ${NWO[$w]}, $C" $T/sp_$w.png 60
@@ -71,9 +71,9 @@ if [ -f $R/nacken_alt_spiel.png ]; then
   for r in sp au vo se hi; do eval "convert \"\${$r[@]}\" -background black -gravity north +append $T/z_$r.png"; done
   convert $T/z_sp.png $T/z_au.png $T/z_vo.png $T/z_se.png $T/z_hi.png -background black -append $T/ganz0.png
   w=$(identify -format %w $T/ganz0.png)
-  convert -background black -fill "$GOLD" -pointsize 14 -size $((w - 12))x -gravity west caption:"Gegenstand helmet (Helm_Templer, MakeHuman hats02, CC0). alt: Helm ohne Frisur darunter, Nacken kahl (Stand 685a45298, hier mit Schalter nacken=alt nachgestellt). A: Helm_Templer und darunter Hair_Buzzed (kuerzeste Frisur aus haare.bin, um 2 %% eingezogen). B: Helm_Templer_B (Rand hinten bis zum Haaransatz gezogen), ohne Frisur; der Schirm hat eigene Bildkoordinaten aus einer ruhigen Stelle des Helmbilds (vorher Randband gestreckt). Dreiecke: $DV. Stand $C" -bordercolor black -border 6x6 $T/fuss.png
+  convert -background black -fill "$GOLD" -pointsize 14 -size $((w - 12))x -gravity west caption:"Gegenstand helmet (Helm_Templer, MakeHuman hats02, CC0). alt: Helm ohne Frisur darunter, Nacken kahl (Stand 685a45298, hier mit Schalter nacken=alt nachgestellt). A: Helm_Templer und darunter Hair_Buzzed (kuerzeste Frisur aus haare.bin, um 2 %% eingezogen). Dreiecke: $DV. Stand $C" -bordercolor black -border 6x6 $T/fuss.png
   convert $T/ganz0.png $T/fuss.png -background black -append $T/ganz.png
-  schild $T/ganz.png "2029 Nacken unter dem Helm: Mensch Mann, Wachsoldat; links alt, Mitte A, rechts B; Spiel-Shader mit Tusche" $T/g.png
+  schild $T/ganz.png "2029 Nacken unter dem Helm: Mensch Mann, Wachsoldat; links alt, rechts A; Spiel-Shader mit Tusche" $T/g.png
   convert $T/g.png -bordercolor black -border 6 $Z/2029-helm-nacken.png
   echo "BILD $Z/2029-helm-nacken.png"
 fi

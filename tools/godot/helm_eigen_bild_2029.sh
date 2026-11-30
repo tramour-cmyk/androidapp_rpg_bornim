@@ -1,6 +1,6 @@
 #!/bin/bash
 # 2029 Bildherkunft (Auftrag 26.11., 08:59): Bild 2029-helm-eigen aus zwei Rohlaeufen von godot/tests/kopfteil_bild_2029.gd (ARTEN=nacken),
-# einer mit den Helmen des alten Stands (Bild casco.jpg), einer mit dem eigenen Bild. Spalten: alt A, neu A, neu B (Nackenschirm);
+# einer mit den Helmen des alten Stands (Bild casco.jpg), einer mit dem eigenen Bild. Spalten: alt A, neu A (B entfiel, Chef 29.11. „2029 A“);
 # Zeilen: Spielkamera (Handy 540x1170, halb, von hinten schraeg), Ausschnitt Helm (3-fach), Kopf vorn, Seite, hinten. Pfeil neben dem Helm.
 # Aufruf: tools/godot/helm_eigen_bild_2029.sh <roh alt> <roh neu> <ziel> <commit> <commit alt> <Text Dreiecke und Bild>
 set -e
@@ -20,7 +20,7 @@ pfeil() {   # Bild, x, y, Ausgabe: Pfeil von rechts oben, Spitze 16 px rechts ne
 }
 marke() { grep -a "^MARKE $2 kopf " $1/marken.txt | tail -1 | awk '{print $4, $5}'; }
 sp=(); au=(); vo=(); se=(); hi=()
-for s in "alt A:$RA:A:alt: Bild casco.jpg (Paket), $M" "neu A:$RN:A:neu: eigenes Bild, $C" "neu B:$RN:B:neu B (Nackenschirm): eigenes Bild, $C"; do
+for s in "alt A:$RA:A:alt: Bild casco.jpg (Paket), $M" "neu A:$RN:A:neu: eigenes Bild, $C"; do
   n=${s%%:*}; r=$(echo "$s" | cut -d: -f2); w=$(echo "$s" | cut -d: -f3); txt=$(echo "$s" | cut -d: -f4-)
   k=$(echo $n | tr ' ' _)
   read kx ky < <(marke $r nacken_${w}_spiel.png)

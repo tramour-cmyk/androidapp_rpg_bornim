@@ -32,3 +32,18 @@ Die Marke ist das CC0-Zeichen von MakeHuman selbst, keine fremde Seite; sie lieg
 ## Prüfung
 
 `tools/kopfteil_marke_2029_test.py`: Fingerabdruck (dHash 256 Bit) jedes Paketbilds, verglichen mit jedem Bild in `godot/figuren` und in den .glb dort. Gegenbeweis: altes Helmbild 08510eeb4 zu casco.jpg Abstand 8 (FALSCH), eigenes Bild 134; Spielbilder zum eigenen Paketbild 3 bis 11, zu fremden ≥ 104.
+
+## Lizenz im Dateikopf je Netz (Auftrag 29.11., 18:09, Punkt 2)
+
+Gelesen 30.11.2026, 04:48 (Ruth, Figur), Pakete frisch von `files.makehumancommunity.org/asset_packs/<paket>/<paket>_cc0.zip` (hats02 24.018.546 Byte, bodyparts05 6.616.507, hair01 227.775.853; Last-Modified 14.04.2024; hair01 nur Kopf und Einträge per Bereichsabruf). Netz = die `.obj`, die `kopfteil_mh.py` liest; `.mhclo` ist die Passdatei dazu.
+
+| Netz im Spiel | Datei im Paket | Kopfzeile wörtlich | Paketdatei `packs/<paket>.json` | Urteil |
+|---|---|---|---|---|
+| `Helm_Templer` (hats02) | `casco_templario.obj` | `# author Unknown` / `# license AGPL3 (see also http://www.makehuman.org/doc/node/external_tools_license.html)` | `"license": "CC0"`, author javherre | **CC0** (Chef 29.11., 17:27 „2029 A“: Helmform gilt als CC0) |
+| | `javherre_casco_….mhclo` | `# author Unknown` / `# license AGPL3 (see also …external_tools_license.html)` | | |
+| `Haar_MH01` (hair01) | `fhair01.obj` | `# author Unknown` / `# license AGPL3 (see also http://www.makehuman.org/node/320)` | `"license": "CC0"`, author culturalibre, „Female hair from an old Makehuman assets 2015.“ | **Frage** |
+| | `culturalibre_hair_01.mhclo` | `# author Unknown` / `# license AGPL3 (see also http://www.makehuman.org/node/320)` | | |
+| `Bart_Wikinger` (bodyparts05) | `beardviking.obj` | `# author Rehman Polanski` / `# license AGPL3 (see also http://www.makehuman.org/doc/node/external_tools_license.html)` | `"license": "CC0"`, author RehmanPolanski | **Frage** |
+| | `rehmanpolanski_beard_viking.mhclo` | `# author Rehman Polanski` / `# license CC0` | | |
+
+Frage (an Chef, über Sokrates): Haar `Haar_MH01` und Bart `Bart_Wikinger` tragen im Kopf ihres Netzes (`.obj`) „license AGPL3“, die Paketseite und `packs/*.json` sagen CC0 (beim Bart auch die `.mhclo`). Gelten sie wie Helm und Zopf als CC0? Bis dahin nicht nach main.
