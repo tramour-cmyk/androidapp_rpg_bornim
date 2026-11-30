@@ -548,8 +548,12 @@ func durchsicht(m: ShaderMaterial, mark := 0) -> void:
 		laub.append(x)
 		x = x.next_pass as ShaderMaterial
 
+# 1720 Messschalter (tests/vordergrund_1720.gd --loch=aus): kein Loch im Laub und in der Felswand, Ursache belegen; im Spiel aus
+static var ohne_loch := false
+# 1720: Vordergrund vor der Ebene des Helden; "" wie bisher, "A" dunkel durchscheinend, "B" ausgeblendet (Chef waehlt)
+static var vorn := ""
 func nah(_an: bool, held_pos: Vector3) -> void:
-	for m in laub: m.set_shader_parameter("cut_pos", held_pos + Vector3(0, 0.9, 0))
+	for m in laub: m.set_shader_parameter("cut_pos", Vector3(0, -1.0e6, 0) if ohne_loch else held_pos + Vector3(0, 0.9, 0))
 	zellen_nah(held_pos)
 
 # 1484a: Name ohne Zelle („Dorf_Netz_Z3_-2“ -> „Dorf_Netz“), sonst leer
@@ -664,7 +668,7 @@ func _physics_process(_dt: float) -> void:
 				treffer[gk] = treffer.get(gk, 0) + 1
 				aus.append(r["rid"])
 	# erst ab 4 von 9 Strahlen: ein Pfahl vor dem Helden laesst ihn sichtbar und wird nicht zum grauen Schleier (Helfer an drehen, Laterne)
-	for key in gruppen: gruppen[key]["ziel"] = DURCH_A if treffer.get(key, 0) >= 4 else 1.0
+	for key in gruppen: gruppen[key]["ziel"] = DURCH_A if treffer.get(key, 0) >= 4 and not (ohne_loch and gruppen[key]["loch"]) else 1.0
 
 func blende_gruppen(dt: float) -> void:
 	for key in gruppen:
