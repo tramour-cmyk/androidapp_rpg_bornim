@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 16:19, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 16:29, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,15 +30,15 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 68 (66) | 22 | 1 | 1 | 23 | 1404 (Kampf) Machbarkeitsstudie Kampf mit zwei Waffen, ohne Sp… |
-| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 44 (40) | 27 | 3 | 3 | 10 | 1709 (Figur) Blender-Probe gemeinsam am PC des Chefs, Sonntag… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 67 (66) | 21 | 0 | 1 | 23 | 2064 (Kampf) Wiederholrot ausholen_1000: 2× rot in 48 h; Ursac… |
+| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 43 (40) | 26 | 2 | 3 | 4 | 1694 (Figur) Griff einmal für alle gehaltenen Dinge: fester Gr… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 29 (29) | 0 | 0 | 1 | 5 | 145 (Welt) Karten je Kapitel zum Drucken |
 | ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 0 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
 | ↳ **12** Bedienung und Oberfläche | 6 (6) | 0 | 0 | 0 | 3 | 531a (Oberfläche) Rückfrage: Bewegungspaket „Campfire“ für Garrick… |
 | ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 2 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
 | ↳ **6** Technik, Leistung, Build | 24 (24) | 12 | 2 | 3 | 0 | 1720 (Technik) Vordergrund deckt bis zur halben Bildfläche schwa… |
-| **7** Firma: Werkzeuge und Abläufe | 114 (135) | 63 | 3 | 0 | 26 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
+| **7** Firma: Werkzeuge und Abläufe | 105 (135) | 55 | 2 | 0 | 23 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
 | **8** Marktstart | 10 (10) | 0 | 0 | 0 | 5 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
 | **9** Übriges | 1 (0) | 1 | 0 | 0 | 0 | 2128 (Arbeitsplaner) Film 458.3 taugt nicht als Beleg: Held nackt stat… |
 
@@ -46,9 +46,9 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 
 
 | | heute | gestern | Woche | Monat (seit 07.11.) |
 |---|---|---|---|---|
-| erledigt | 58 | 13 | 58 | 1562 |
+| erledigt | 69 | 13 | 69 | 1573 |
 | neu | 44 | 22 | 44 | 1667 |
-| **netto** (erledigt − neu) | **+14** | **−9** | **+14** | **−105** |
+| **netto** (erledigt − neu) | **+25** | **−9** | **+25** | **−94** |
 | Aufträge fertig | 37 | 27 | 37 | 204 |
 | Aufträge mit Prüfer-Ja | 33 | 20 | 33 | 145 |
 
@@ -58,18 +58,18 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2071](entscheiden/2071-arena-main.md) entscheiden, hält 14 Zeilen; dann 6 weitere |
-| Arbeitsplaner | läuft: 2073 (Besetzung); 2128 Film 458.3 taugt nicht als Beleg: Held nackt statt Tracht,… (Muss) |
+| **Chef** | [2125](ansehen/2125-brunnen-held.md) ansehen |
+| Arbeitsplaner | läuft: 1773 (Besetzung); 2128 Film 458.3 taugt nicht als Beleg: Held nackt statt Tracht,… (Muss) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | läuft: 2071 (Besetzung); 1404 Machbarkeitsstudie Kampf mit zwei Waffen, ohne Spielcode: B… (Kür) |
-| Figur | läuft: 2086 (Besetzung); 1709 Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ei… (Muss); dann 7 weitere |
+| Kampf | läuft: 2071 (Besetzung); 2064 Wiederholrot ausholen_1000: 2× rot in 48 h; Ursache nachste… (Muss); dann 4 weitere |
+| Figur | läuft: 2126 (Besetzung); 1694 Griff einmal für alle gehaltenen Dinge: fester Griffpunkt i… (Muss); dann 13 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 145 Karten je Kapitel zum Drucken (Kür) |
 | Klang | 598 Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige W… (Kür) |
 | Oberfläche | 531a Rückfrage: Bewegungspaket „Campfire“ für Garrick und Rast k… (Kür) |
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
 | Technik | läuft: 2124 (Besetzung); 1720 Vordergrund deckt bis zur halben Bildfläche schwarz ab (Muss); dann 2 weitere |
-| Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 28 weitere |
+| Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 26 weitere |
 | Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
@@ -77,40 +77,31 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 
 | # | Nr. | Wer | Worum | Kl. | Block | Stand |
 |---|---|---|---|---|---|---|
-| 1 | 1709 | Figur | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell, Ziel vorhe… | M | 3 Figuren und Kleidung | startbar |
-| 2 | 2086 | Figur | Leute schneller bauen; Leute und Tiere 1,9 s = 46 % von Dorf laden | M | 3 Figuren und Kleidung | in Arbeit |
-| 3 | 2125 | Figur | Person am Brunnen im Dorf nackt | M | 3 Figuren und Kleidung | startbar |
-| 4 | 2126 | Figur | Umhang hängt an jedem Körper ohne Buckel: eine tragfähige Lösung für alle Völke… | M | 3 Figuren und Kleidung | in Arbeit |
-| 5 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | in Arbeit |
-| 6 | 2135 | Figur | Rotes Leuchten rechts an der Schulter des Helden, in alt und neu gleich, Herkun… | M | 3 Figuren und Kleidung | startbar |
-| 7 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
-| 8 | 2137 | Figur | Entscheidung: Bild statt Messung als Prüfmaß für Figuren und Kampfposen, Refere… | M | 3 Figuren und Kleidung | startbar |
-| 9 | 1720 | Technik | Vordergrund deckt bis zur halben Bildfläche schwarz ab | M | 6 Technik, Leistung, Build | startbar |
-| 10 | 2124 | Technik | Bildszenen schwarz: spiel.gd --leute und Dorfbild tiefschwarz | M | 6 Technik, Leistung, Build | in Arbeit |
-| 11 | 2127 | Technik | Dunkle Grundfarben unter etwa 0,1 linear fallen beleuchtet im Renderer mobile a… | M | 6 Technik, Leistung, Build | in Arbeit |
-| 12 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
-| 13 | 2073 | Werkzeug | herzschlag.py --wache: Fehlalarm zwischen zwei Stundentakten, Wache startete zw… | M | 7 Firma | in Arbeit |
-| 14 | 1773 | Werkzeug | Nachträge zu 1767 F3: Disponent „Fertig“ ohne Ausnahme 1311, Werkzeugfehler-Sat… | M | 7 Firma | in Arbeit |
-| 15 | 1774 | Werkzeug | Werte für Höchstdauer je Auftrag und Laufbremse festlegen | M | 7 Firma | startbar |
-| 16 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
-| 17 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
-| 18 | 1966 | Werkzeug | Vorlage KISS im neuen Ablauf: kleiner Werkzeugfehler mit klarem Befund ohne Pla… | M | 7 Firma | startbar |
-| 19 | 1983 | Werkzeug | Prüfer nimmt bis drei Aufträge: Profil Prüfer und Disponent, lauf.py gibt freie… | M | 7 Firma | startbar |
-| 20 | 2010 | Werkzeug | Alter Ego: Kosten der Sitzungen; Werkzeug kennt die Rolle nicht | M | 7 Firma | startbar |
+| 1 | 2064 | Kampf | Wiederholrot ausholen_1000: 2× rot in 48 h; Ursache nachstellen, beheben · wied… | M | 2 Kampf | startbar |
+| 2 | 709 | Kampf | Kampf: Angriffe treffen den Gegner sichtbar, alle Angreifer prüfen … | M | 2 Kampf | startbar |
+| 3 | 1589.6 | Kampf | Rechnung 444 in die Arena: sim444 rechnet mit arena.gd statt nah, fern, weit | M | 2 Kampf | startbar |
+| 4 | 2077 | Kampf | Fledermaus→Held Kopf 0,12 m im Körper 7 Bilder, Spinne→Held 0,012 m | M | 2 Kampf | startbar |
+| 5 | 2098 | Kampf | Spielcode Heimweg: GRABHUNDE hound1 entfernt sich auf dem Heimweg über 0,2 m vo… | M | 2 Kampf | startbar |
+| 6 | 1694 | Figur | Griff einmal für alle gehaltenen Dinge: fester Griffpunkt in der Faustmitte je… | M | 3 Figuren und Kleidung | startbar |
+| 7 | 1709 | Figur | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell, Ziel vorhe… | M | 3 Figuren und Kleidung | startbar |
+| 8 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
+| 9 | 2045 | Figur | Kutte für Klosterschüler einbauen, nach Chef-👍 26.11., 00:06 auf Frage 2031 | M | 3 Figuren und Kleidung | startbar |
+| 10 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
+| 11 | 2086 | Figur | Leute schneller bauen; Leute und Tiere 1,9 s = 46 % von Dorf laden | M | 3 Figuren und Kleidung | startbar |
+| 12 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
+| 13 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
+| 14 | 2125 | Figur | Person am Brunnen im Dorf nackt | M | 3 Figuren und Kleidung | startbar |
+| 15 | 2126 | Figur | Umhang hängt an jedem Körper ohne Buckel: eine tragfähige Lösung für alle Völke… | M | 3 Figuren und Kleidung | in Arbeit |
+| 16 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | in Arbeit |
+| 17 | 2135 | Figur | Rotes Leuchten rechts an der Schulter des Helden, in alt und neu gleich, Herkun… | M | 3 Figuren und Kleidung | startbar |
+| 18 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
+| 19 | 2137 | Figur | Entscheidung: Bild statt Messung als Prüfmaß für Figuren und Kampfposen, Refere… | M | 3 Figuren und Kleidung | startbar |
+| 20 | 1720 | Technik | Vordergrund deckt bis zur halben Bildfläche schwarz ab | M | 6 Technik, Leistung, Build | startbar |
 
-Danach 199 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 8. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 82.
+Danach 197 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 8. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 73.
 ## Zu entscheiden
 
-Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
-
-| Nr. | Vorrang | Bereich | Seit | Was | Wer |
-|---|---|---|---|---|---|
-| [1694](entscheiden/1694-alle-waffen.md) | **Muss** | E Figuren | 30.11., 13:15 | Die feste Faust sitzt bisher nur beim Langschwert 5 (dein 👍 10:42); Übertragen auf alle 18 Waffenarten kostet geschätzt 22–48 $. | Sokrates |
-| [2034](entscheiden/2034-signatur-probe.md) | **Muss** | E Figuren | 30.11., 12:03 | Die Bühne für die Abzugsbilder zeichnet jetzt wie das Handy (Vulkan); Unterschied zu vorher klein; Frage: Abzug frei? | Sokrates |
-| [2045](entscheiden/2045-kutte.md) | **Muss** | E Figuren | 30.11., 12:02 | Der Klosterschüler trägt die MakeHuman-Kutte mit Kapuze statt der Novizenkutte, alle 5 Völker, Mann und Frau; Prüfer ja. | Sokrates |
-| [2071](entscheiden/2071-arena-main.md) | **Muss** | E Kampf | 30.11., 11:52 | Die unsichtbare Arena (Punkt, Umriss, Reichweite je Figur) läuft auf dem Zweig, Film und Prüfer ja; main fehlt noch. | Sokrates |
-| [2032](entscheiden/2032-shader-ende.md) | **Muss** | E Figuren | 30.11., 11:38 | Der eine Shader-Versuch ändert das Spielbild nicht; Votum: Stand lassen, nichts nach main. | Sokrates |
-| [2074](entscheiden/2074-flanke-weg.md) | **Muss** | E Figuren | 30.11., 11:38 | Stauchen nimmt die Beule beim gehobenen Arm, reißt aber Kerbe und Loch am hängenden Arm; Vorschlag: eine eigene Form nur für den gehobenen Arm. | Sokrates |
+Nichts offen.
 
 ## Zu billigen
 
