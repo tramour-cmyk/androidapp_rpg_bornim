@@ -10,7 +10,7 @@ Sokrates · 30.11., 18:16 · E Technik · zweites Feststecken, Prüfer Florian 1
 Kurz: Baumkronen, Felswände und Dachkanten decken bis zur halben Bildfläche schwarz ab; zwei Messläufe haben die Ursache nicht belegt.
 Beim Chef: Obergrenze B
 
-Geprüft an: docs/vorgang/1720.md, Rückmeldung Prüfer 30.11., 18:12; Lauf 46455054431 an 815ab6a339; Bild tools/messung_1720/lauf-46455054431-alt.webp (Zweig claude/fenja-1720-vordergrund)
+Geprüft an: [Lauf 46455054431](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/46455054431) an 815ab6a339; Rückmeldung Prüfer 30.11., 18:12 in docs/vorgang/1720.md; Bild tools/messung_1720/lauf-46455054431-alt.webp (Zweig claude/fenja-1720-vordergrund)
 
 **Frage:** Im Spielbild liegen vor dem Helden große schwarze Flächen (Wald, Dorf, Höhle; auch das schwarze Dreieck rechts unten im Dorfbild, 2140). Technik sollte zuerst messen, wo und warum. Beide Läufe heute trugen nicht: Der Test rechnete die Bodenpunkte im falschen Bildmaß und maß so gerade die verdeckte Fläche nicht; der Schalter „Nebel aus“ geriet in einen Kampf. Der Prüfer sieht im Bild schwarze Flächen im Wald und im Dorf, ob Nebel, Licht oder Vordergrund, belegt kein Schalter. Soll Technik einen letzten Versuch machen, bei dem die Messung vorher am Rechner an einem lokalen Bild geprüft wird?
 
@@ -21,7 +21,7 @@ Geprüft an: docs/vorgang/1720.md, Rückmeldung Prüfer 30.11., 18:12; Lauf 4645
 **Begründung:** Die Flächen sind im Spielbild sichtbar und groß; das oberste Ziel verlangt, dass das Spiel grafisch überzeugt. Die Fehler heute lagen im Messwerkzeug, nicht in der Frage.
 
 **Sachverhalt:**
-- Kosten: 1,94 $ in der Liste, dazu Fenja seit 16:06 (zwei Läufe), ungebucht; der Betrag folgt vom Disponenten.
+- Kosten: 1,94 $ in der Liste, dazu Fenja seit 16:06 (zwei Läufe), ungebucht; Betrag erst nach Archivieren lesbar, davon etwa 60 % für 1720 (Fenja 18:34); Betrag folgt vom Disponenten.
 - Prüfer 18:12: Bodenpunkte nur im oberen linken Bildviertel (Bildmaß), nebel_aus im Kampf, loch_aus ohne zwei Stellen; Handwerksregel Technik „Fehler erst nachstellen“ wurde vor dem Lauf nicht befolgt.
 
 **Auswertung:**
