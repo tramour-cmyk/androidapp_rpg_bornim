@@ -13,13 +13,16 @@ func _initialize() -> void:
 func _lauf() -> void:
 	var faelle := 0; var fehler := 0
 	var trachten: Array = HeldFigur.lade_info().get("trachten", {}).keys()
-	for vo in VOELKER:
-		for tr in trachten:
-			var t := String(tr)
-			if not FileAccess.file_exists("res://daten/held_%s.bin" % t): continue
-			var name := t if vo == "HUMAN" else "%s_%s" % [vo, t]
+	for tr in trachten:
+		var t := String(tr)
+		var vo := "HUMAN"
+		for v in VOELKER: if t.begins_with(v + "_"): vo = v
+		if not FileAccess.file_exists("res://daten/held_%s.bin" % t): continue
+		var name := t
+		if true:
 			if OS.get_environment("NUR") != "" and not name.contains(OS.get_environment("NUR")): continue
 			for wf in WAFFEN:
+				if OS.get_environment("WAFFE") != "" and "%s%d" % [wf[0], wf[1]] != OS.get_environment("WAFFE"): continue
 				var m := HeldFigur.baue({"klasse": "", "modell": t, "aussehen": {"geschlecht": t.right(1).to_lower()}, "volk": vo}, [])
 				if m == null: continue
 				root.add_child(m)
@@ -31,11 +34,13 @@ func _lauf() -> void:
 				for c in sk.get_children(): if c is Tragen and c.gang != "schildarm": tg = c
 				if tg == null or ap == null:
 					print("FAUST1694 FEHLER %s %s %d: nicht in der Hand" % [name, wf[0], wf[1]]); fehler += 1; m.free(); continue
+				if OS.get_environment("KINDER") != "": print("KINDER ", sk.get_children().map(func(c): return "%s:%s" % [c.name, c.get_class()]))
 				var seiten := ["r", "l"] if tg.gang == "axt" else ["r"]
 				for bew in ["Stehen", "Gehen_" + tg.gang]:
-					if not ap.has_animation(bew): continue
+					if not ap.has_animation(bew) or (OS.get_environment("BEW") != "" and bew != OS.get_environment("BEW")): continue
 					ap.play(bew, 0.0)
 					for f in 10: await process_frame
+					if OS.get_environment("STILL") != "": ap.speed_scale = 0.0
 					for s in seiten:
 						var werte := []
 						var cb := func(): werte.append(NetzMess.griff(sk, s, tg.waffe, tg.halt))
