@@ -115,7 +115,10 @@ func _zeit() -> void:
 	if art == "modular":
 		for g in ["M", "W"]:   # Grundkörper je Geschlecht einmal je Spielstart (die erste Person des Geschlechts trägt das)
 			Messung.teil("")
-			ModellSpeicher.kopie(DIR + "grund_%s.glb" % g).free()
+			var gk := ModellSpeicher.kopie(DIR + "grund_%s.glb" % g)
+			Gebiet.male(gk, null, 2, [])   # Mipmaps der Bilder des Grundkörpers (Gebiet.mip, einmal je Bild); bei den warmen Personen schon geschehen
+			Messung.teil("Stoffe, Mipmaps")
+			gk.free()
 			print("MODULAR2121 modular grund_%s %s" % [g, JSON.stringify(Messung.teile)])
 		# Bewegungen gelten je Skelett (2086): beim vollen Bau tragen alle Personen das Skelett des Grundkörpers. Die Skelette sind gleich
 		# (--skelett: Ruhelagen bis 0,00001 m), nur die Kennung (Text der Zahlen) nicht; darum die schon gebauten Bewegungen der warmen
