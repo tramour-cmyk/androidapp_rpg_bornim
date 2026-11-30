@@ -184,3 +184,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 19:30 30.11.: Startsperre 19:30 Start Technik, Werkzeug, Arbeitsplaner, Welt (lauf.py, Technik 2124 Rita, Werkzeug 1773 Vera, Arbeitsplaner 1983 Gustav, Welt 1998 Wiebke)
 - 19:32 30.11.: Startsperre 19:32 Start Figur (lauf.py, 2131)
 - 19:43 30.11.: Startsperre 19:43 Start Kampf, Kampf (lauf.py, Kampf 2077 Zora, Kampf 2147)
+- 20:03 30.11.: Startsperre 20:03 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2010 Hugo)
