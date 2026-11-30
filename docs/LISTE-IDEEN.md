@@ -227,3 +227,4 @@ Ruhende Kür ohne Zweig (`LISTE-VORGAENGE.md`); die Zeilen bleiben beim Besitzer
 - **515 Truhen** (Tom): **reif, zu 2.8** (Truhen mit Dietrich): steht in der Abnahmeliste, also Muss statt Kür.
 - **568 Ernten als Handlung, Angeln** (Tom, Chef „ja, A“): **reif, zu 3.4** (Kräuter, Fisch): ebenso Muss.
 - **423.1 Spielerhandbuch im Spiel** (Tom): **später:** erst wenn die BRS-Texte für Kapitel 1 fest sind (Stufe 3).
+- **2121 App kleiner durch Figurteile** (Sokrates 30.11., aus Vorlage 2121): Grundkörper je Geschlecht und Kleider als Teile sparen 47–63 MB Rohdaten (93,8 → 31–47 MB), kosten 30–45 $; **vor Release** neu prüfen, wenn die App-Größe zählt (Probe claude/figur-2121-modular).
