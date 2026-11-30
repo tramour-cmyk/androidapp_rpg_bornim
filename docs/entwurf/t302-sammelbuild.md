@@ -1,4 +1,4 @@
-# Technik, Tom, Jerry und Spike · Build 302 · Version folgt · Sammelbuild: Wald leichter (gepackte Bilder, Blattkarten), Kräutertrank-Meldung, Gangprüfung · PR folgt
+# Technik, Tom, Jerry und Spike · Build 302 · Version folgt · Sammelbuild: Wald leichter (gepackte Bilder, Blattkarten), Kräutertrank-Meldung, Gangprüfung · [PR #223](https://github.com/tramour-cmyk/androidapp_rpg_bornim/pull/223)
 E Technik · Technik (Handy 1270.7), Jerry (ohne Prüfpunkt 1319), Spike (ohne Prüfpunkt 1632) · 30.11., 10:25 · APK folgt
 
 Gegengelesen: Holger (Prüfer) 30.11., 10:22 (B302, „ja“ an a03d54a89: je Zeile Messzeile, Takt-Weg und Grenzen am Code geprüft, nicht prüfbar 0 von 2).
