@@ -22,7 +22,7 @@ const PITCH := 25.0
 const LENS := 1.5
 const MID := 0.64
 ## 2071 B: um so viel zieht die Grundstellung der Kampfkamera auf (_fit_camera)
-const AUFZUG := 1.0
+const AUFZUG := 1.65
 const AXIS := 30.0
 const FRONT_M := 1.4
 const BACK_M := 2.9
