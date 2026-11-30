@@ -31,9 +31,9 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 ## Offene Fäden
 
 - AE …75oxTA, Disp. …79LP8k.
-- 1720 A, 709 A (Chef 20:19/20:21): Aufträge beim Arbeitsplaner. 2086 gemischt. 1773 (5 Profilfragen) und 1966 in den Rundblick.
+- 1720, 709 A: Aufträge stehen/beim Planer. 1773, 1966 in den Rundblick.
 - 2126 Clara hält, Raster bis ~00:45; dann Vorlage; Arne sah 1 Fehler durchstich_1631 am Zweig (2145-Ü6), Clara 0: klären.
-- Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B).
+- Arena-Votum A (Chat 22:14) bei AE zur Prüfung, dann Chef. 2124 nach Prüfer-Ja mischen. 1694 Halt, Vorlage nach Kosten (Ü88). 2045 wartet 2150, AE Obergrenze B (Ü19).
 - Läuft: 2024 Ruth; 2091, 2099, 2124 je ein Lauf.
 
 ## Übergabe
