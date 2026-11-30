@@ -1,5 +1,8 @@
 # 709 · Angriffe treffen sichtbar: Soll jeder Angriff einen festen Treffpunkt bekommen, damit kein Hieb mehr in die Luft geht, für 45 bis 70 $?
 Sokrates · 30.11., 19:18 · E Kampf · aus deinem 👍 17:28 zu 709 B (Messung bis 15 $, dann Vorlage mit Weg und Kosten)
+
+[Bild von 30.11., 19:16](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1916-709-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: An main gehen zwei von fünf Treffern sichtbar ins Leere, Schaden fällt trotzdem; Ursachen belegt, Bau 45–70 $.
 Beim Chef, weil: Geld
 
