@@ -2,7 +2,7 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 30.11., 01:10 (lauf.py)
+**Stand:** 30.11., 01:13 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
@@ -13,4 +13,6 @@
 | Prüfer | [Hanna – Prüfer – frei](https://claude.ai/code/session_01Hmoj77Qzt6rVS7kV35EFmX) | Betrieb | – | 29.11., 22:42 |
 | Disponent | [Disponent – Büro (30.11., 00:06)](https://claude.ai/code/session_01Hmoj7A56eSgT3GPYdFoATW) | Betrieb | – | 30.11., 00:06 |
 | Arbeitsplaner | [Dana – in Arbeit – 1708 – offene Übergabe](https://claude.ai/code/session_01Hmoj76amyCpghy1vLR9buT) | 1708 | – | 30.11., 00:12 |
-| Werkzeug | [Elke – in Arbeit – 2080 – lauf.py: Plätze nach Stufe über alle Bereiche …](https://claude.ai/code/session_01Hmoj7876e8XC4ycgKSiaK1) | 2080 | – | 30.11., 00:16 |
+| Kampf | [Frieda – in Arbeit – 2071 – Spielcode Arena: tausch_1041 Held–Söldner …](https://claude.ai/code/session_01Hmoj75gAtSFDWCifYV9Pkb) | 2071 | – | 30.11., 01:12 |
+| Figur | [Gustav – in Arbeit – 1570 – Umhang einmal grundsätzlich lösen …](https://claude.ai/code/session_01Hmoj78hS8eivjkCYLRT2h2) | 1570 | – | 30.11., 01:12 |
+| Technik | [Heike – in Arbeit – 1270.7 – Texturen komprimiert (Nr. 2) und Laub …](https://claude.ai/code/session_01Hmoj76VSzsRb7kuaP7p6xt) | 1270.7 | – | 30.11., 01:12 |
