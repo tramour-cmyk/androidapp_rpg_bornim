@@ -15,7 +15,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 - Keine Regel gegen Praktisches vorschieben; Arbeitsplaner nie sperren (12:12).
 - Neueres Chefwort gilt; widerspricht es Älterem, Chef darauf hinweisen, er löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Gegenlesen: erst die Art jeder Zeile, dann Inhalt; nur gegen gültige Texte prüfen.
+- Gegenlesen: erst Art jeder Zeile, dann Inhalt, gegen gültige Texte.
 - Meldung nur mit Empfänger, der handelt.
 - Laufende Arbeit nie für eine neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen (Chef 24.11.).
@@ -24,7 +24,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 - Vom Chef freigegebene Läufe starten AE oder Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (Chef 30.11., 08:40).
 
-- Obergrenze A/B nie selbst aufheben: Alter Ego in Vertretung oder Chef (16:37).
+- Obergrenze A/B nie selbst aufheben: AE oder Chef (16:37).
 
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (Chef 08:48).
 
