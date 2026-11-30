@@ -1,0 +1,146 @@
+{
+ "M36-05": {
+  "umriss_px": 5962,
+  "umriss_tusche": 0.564,
+  "umriss_sichtbar": 0.53,
+  "kontrast_grund": 0.282,
+  "kontrast_stueck": 0.056,
+  "grund_hell": 0.345,
+  "kanten_innen_px": 860,
+  "stufen": 3,
+  "stufen_hell": [
+   0.116,
+   0.131,
+   0.168
+  ],
+  "streuung": [
+   0.035,
+   0.034,
+   0.048
+  ],
+  "stufen_gegen_bild": 0.4,
+  "hellster": 0.714,
+  "glanz_px": 0,
+  "licht_stufen": [
+   0.888,
+   0.947,
+   0.995
+  ],
+  "satz": "Messung (vorn): Umriss 5962 px, davon 56 % mit Tusche, 53 % sichtbar (Linie gegen Grund und Stück je mindestens 0.05 dunkler; Median Linie gegen Grund 0.28, gegen Stück 0.06, Grund 0.34); Kanten innen 860 px Tusche; Tonstufen 3 (Helligkeit 0.12, 0.13, 0.17); Lichtstufen weiß 0.89, 0.95, 0.99; Stufen gegen Bild 0.40 (kleinster Stufenabstand / Streuung des Bildes); hellster Pixel 0.714; Pixel über Glanzgrenze (heller als weißes mattes Stück) 0",
+  "seiten": {
+   "licht": {
+    "punkte": 1078,
+    "deckung": 0.847,
+    "breite_px": 1.08,
+    "tiefe": 0.116
+   },
+   "schatten": {
+    "punkte": 1127,
+    "deckung": 0.825,
+    "breite_px": 1.57,
+    "tiefe": 0.086
+   }
+  },
+  "sonne_bild": [
+   0.579,
+   0.707
+  ],
+  "seiten_satz": "Tusche nach Licht (vorn, Umriss; Sonne im Bild rechts oben): Lichtseite 1078 Punkte, Linie an 85 %, Breite 1.1 px, Tiefe 0.12; Schattenseite 1127 Punkte, Linie an 82 %, Breite 1.6 px, Tiefe 0.09; Schatten gegen Licht: Breite 1.5-fach, Tiefe 0.7-fach"
+ },
+ "M57-09": {
+  "umriss_px": 10433,
+  "umriss_tusche": 0.521,
+  "umriss_sichtbar": 0.546,
+  "kontrast_grund": 0.195,
+  "kontrast_stueck": 0.07,
+  "grund_hell": 0.345,
+  "kanten_innen_px": 460,
+  "stufen": 3,
+  "stufen_hell": [
+   0.137,
+   0.161,
+   0.204
+  ],
+  "streuung": [
+   0.023,
+   0.03,
+   0.034
+  ],
+  "stufen_gegen_bild": 0.81,
+  "hellster": 0.629,
+  "glanz_px": 0,
+  "licht_stufen": [
+   0.888,
+   0.947,
+   0.996
+  ],
+  "satz": "Messung (vorn): Umriss 10433 px, davon 52 % mit Tusche, 55 % sichtbar (Linie gegen Grund und Stück je mindestens 0.05 dunkler; Median Linie gegen Grund 0.20, gegen Stück 0.07, Grund 0.34); Kanten innen 460 px Tusche; Tonstufen 3 (Helligkeit 0.14, 0.16, 0.20); Lichtstufen weiß 0.89, 0.95, 1.00; Stufen gegen Bild 0.81 (kleinster Stufenabstand / Streuung des Bildes); hellster Pixel 0.629; Pixel über Glanzgrenze (heller als weißes mattes Stück) 0",
+  "seiten": {
+   "licht": {
+    "punkte": 2018,
+    "deckung": 0.883,
+    "breite_px": 1.08,
+    "tiefe": 0.194
+   },
+   "schatten": {
+    "punkte": 2121,
+    "deckung": 0.865,
+    "breite_px": 1.54,
+    "tiefe": 0.099
+   }
+  },
+  "sonne_bild": [
+   0.579,
+   0.707
+  ],
+  "seiten_satz": "Tusche nach Licht (vorn, Umriss; Sonne im Bild rechts oben): Lichtseite 2018 Punkte, Linie an 88 %, Breite 1.1 px, Tiefe 0.19; Schattenseite 2121 Punkte, Linie an 86 %, Breite 1.5 px, Tiefe 0.10; Schatten gegen Licht: Breite 1.4-fach, Tiefe 0.5-fach"
+ },
+ "M29-04": {
+  "umriss_px": 5042,
+  "umriss_tusche": 0.702,
+  "umriss_sichtbar": 0.568,
+  "kontrast_grund": 0.114,
+  "kontrast_stueck": 0.309,
+  "grund_hell": 0.345,
+  "kanten_innen_px": 2273,
+  "stufen": 3,
+  "stufen_hell": [
+   0.377,
+   0.474,
+   0.6
+  ],
+  "streuung": [
+   0.042,
+   0.055,
+   0.062
+  ],
+  "stufen_gegen_bild": 1.84,
+  "hellster": 0.821,
+  "glanz_px": 0,
+  "licht_stufen": [
+   0.888,
+   0.947,
+   0.995
+  ],
+  "satz": "Messung (vorn): Umriss 5042 px, davon 70 % mit Tusche, 57 % sichtbar (Linie gegen Grund und Stück je mindestens 0.05 dunkler; Median Linie gegen Grund 0.11, gegen Stück 0.31, Grund 0.34); Kanten innen 2273 px Tusche; Tonstufen 3 (Helligkeit 0.38, 0.47, 0.60); Lichtstufen weiß 0.89, 0.95, 0.99; Stufen gegen Bild 1.84 (kleinster Stufenabstand / Streuung des Bildes); hellster Pixel 0.821; Pixel über Glanzgrenze (heller als weißes mattes Stück) 0",
+  "seiten": {
+   "licht": {
+    "punkte": 1020,
+    "deckung": 0.945,
+    "breite_px": 1.0,
+    "tiefe": 0.407
+   },
+   "schatten": {
+    "punkte": 896,
+    "deckung": 0.998,
+    "breite_px": 1.8,
+    "tiefe": 0.275
+   }
+  },
+  "sonne_bild": [
+   0.579,
+   0.707
+  ],
+  "seiten_satz": "Tusche nach Licht (vorn, Umriss; Sonne im Bild rechts oben): Lichtseite 1020 Punkte, Linie an 94 %, Breite 1.0 px, Tiefe 0.41; Schattenseite 896 Punkte, Linie an 100 %, Breite 1.8 px, Tiefe 0.28; Schatten gegen Licht: Breite 1.8-fach, Tiefe 0.7-fach"
+ }
+}

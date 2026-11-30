@@ -50,3 +50,7 @@ Befund: Tusche gelingt (Linie Schattenseite 1,69 / 1,82 / 1,80 px gegen Lichtsei
 
 Messlauf (godot/tests/mess_2034.gd, Ausgabe docs/entwurf/2034-mess.txt): Probe 3/4 zeichneten in Compatibility (Vulkan-Fehlschlag), Umgebung hebt den Schatten; in Mobile/Vulkan 3 Stufen. Bühne zeichnet jetzt nur Mobile/Vulkan. Laufbremse 2034: 1 von 1 (Messlauf als PROBE). Offen: Lauf 5 nach Prüfer-Ja (Vorgang ruht, Obergrenze B, 2034-Ü26 an Sokrates).
 Nachfolger: Figur – 2034 Lauf 5
+
+## Nachtrag 30.11., 11:13 (Heike): Lauf 5 an 87d2294eff
+
+Lauf `PROBE=2034 SIGNATUR=1 NUR=M36-05,M57-09,M29-04` 11:10 (Freigabe Prüfer Ivo 10:15), Forward Mobile auf Vulkan (Lavapipe), Kugel im selben Lauf: `docs/entwurf/2034-mess-lauf5.txt` (Bühne B: 3 Stufen, Schatten sRGB 0,888 unter hell 1,000, grün). Bilder `probe/<Nr>.webp`, `<Nr>_abzug.webp`, `<Nr>_licht_schatten.webp`, alt (Probe 3, Probe 4) gegen neu `<Nr>_alt_neu5.webp`; Messung `probe/messung-87d2294eff.json`, Lauf `probe/marke-87d2294eff.txt`. Pakete hats02_cc0, suits02_cc0, shoes03_ccby neu geladen (HTTP 200). Laufbremse 2034: 1 von 1.
