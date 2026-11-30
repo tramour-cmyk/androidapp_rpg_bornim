@@ -21,10 +21,11 @@ Sitzung session_01Hmoj76ZmTfFgy2jAT4ek5n (seit 30.11., 18:32, Uhr Supervisor-Run
 - Erste Nachricht, ein Codeblock mit allem (Chef 26.11., 10:31 „Nicht mit 2 Zeilen“): „Du bist Alter Ego, das zweite Paar Augen des Chefs, kein zweiter Sokrates. Lies docs/leitung/alter-ego.md und arbeite danach. Zuerst: Benenne diese Sitzung ‚Alter Ego – Supervisor (TT.MM.)‘, lege die Uhr ‚Supervisor-Runde‘ per send_later 60 Min. an, schalte die alte Uhr <trig> ab (enabled=false), melde Sokrates (<Kennung>) deine Sitzungskennung und archiviere danach den Vorgänger <Kennung>. Starttexte an den Chef immer als ein Codeblock.“ Modell und Umgebung wählt der Chef beim Anlegen.
 
 
-**Offen aus Übergabe 18:25:** 1998 wartet auf 2073, 2077 auf 1998; 1720 und 709 beim Chef (Telegram); Disponent-Neustart 21:24 vollzogen.
+**Übergabe (30.11., 22:03, Alter Ego …76ZmTf, 232 Tsd., auf Chef-Frage 22:02):** Uhr Supervisor-Runde trig_013XqqMa9v1mU4m48xKoYwdj (:22, 7–23, an mir): Nachfolger legt neue an (create_trigger CRON_TZ=Europe/Berlin 22 7-23 * * *; sperrt der Rechteprüfer: Chef um ein Wort bitten), schaltet diese ab, archiviert mich, bucht meine Kosten (lauf.py --kosten Betrieb <$> <Kennung>). Umhängen = neue Uhr mit persistent_session_id, alte enabled=false (Disponent-Lauf umhängen ging 21:24 ohne Sperre). Disponent …79LP8k seit 21:24 (Neustart ab 300 Tsd.), Sokrates …76uniW 275 Tsd. um 21:22 (Neustart ab 400). Beim Chef: 1720 (Telegram 18:34). 709 A entschieden (Chef 20:21), Bauauftrag beim Arbeitsplaner (709-Ü6). 2142/2136/1694-Ü85/86 warten auf Figur-Platz (kein Hänger). 1998 wartet auf 2073, 2077 auf 1998: Vollzug prüfen. Testbitten B302-Ü35, 2098-Ü4 legt der Disponent per Telegram vor (Sokrates 20:25).
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 30.11., 22:03 Übergabe (232 Tsd.) auf Chef 22:02 „auf Null setzen“; Startprompt dem Chef als Codeblock.
 - 30.11., 21:25 Disponent …77TzDK (356 Tsd.) startete Nachfolger …79LP8k selbst; Lauf-Uhr trig_01KBvB84… an ihn (create_trigger ging durch), alte aus, Vorgänger archiviert, 6,90 $ auf Betrieb.
 - 30.11., 21:24 Runde: Disponent …77TzDK 344 Tsd. → Neustart in Vertretung (startet Nachfolger selbst, Uhr hänge ich um), Sokrates 275; Wecker ok; 709 A (Chef 20:21) beim Arbeitsplaner. Ich 212 Tsd.
 - 30.11., 20:24 Runde: Disponent 284 Tsd. (Neustart nach Lauf 21:03), Sokrates 243; Wecker ok; 2142/2136/1694-Ü85/86 warten auf Figur-Platz (6/6), kein Hänger; Testbitten B302-Ü35/2098-Ü4 an Sokrates. Ich 205 Tsd. Prüfen 21:22.
