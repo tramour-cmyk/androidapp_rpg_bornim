@@ -299,3 +299,21 @@ gerichtetes Licht ruft `light_compute` in `forward_mobile/scene_forward_mobile.g
 Lambert (FdV = 1, FdL ≈ 1); die 0 ist also ein Rechenfehler im Treiber oder in der Halbgenauigkeit, nicht die Formel. Belegt nur für
 lavapipe (Rechner und Läufe auf GitHub); ob der Grafikchip des A56 betroffen ist, ist offen. Godot-Fehlerliste: kein passender Eintrag
 gefunden (Suche „burley mobile“, „burley black“, 30.11.).
+
+## Behebung und Beleg (Thea, Technik, 30.11., 16:45; Sokrates 16:15, 2127-Ü7)
+
+Behebung an 6b55fd1a21: `Licht.matt()` (godot/skripte/licht.gd) setzt `diffuse_mode` Lambert; genutzt in fackel.gd Z. 42 (Stiel) und
+kampf_ui.gd Z. 1887–1911 (eigener Pfeil: Schaft, Eisen, Feder; nur ohne Kaufpfeil PFEIL_AVR). Leder des Helden (heldfigur.gd `_leder()`)
+nicht geändert: beide Teile (Gurt Z. 1189, Schlaufe Z. 1222) gehen durch `Gebiet.male()`, das das Standardmaterial durch Toon ersetzt
+(gebiet.gd Z. 398–462), sie sind also nicht betroffen. Test dunkel_2127 nimmt `Licht.matt()` wie das Spiel.
+
+Beleglauf (`PROBE=2127`, am Rechner, mobile: Vulkan Forward Mobile, lavapipe, 540x1170), alt = main fded9ff290 (Merge-Basis), neu = 961ddfe510:
+
+| | Fälle | Fehler | Standard Tag R (0 … 0,15) |
+|---|---|---|---|
+| alt | 84 | 7 | 0/0/0/10/20/28/34/47 |
+| neu | 84 | 2 | 0/20/34/50/59/69/80/97 |
+
+Die 2 Restfehler: Blau 0,01 in der Höhle (Toon und Standard) → 0 unter der warmen Fackel, wie Lauf 2 (natürlich, kein Fehler im Sinn des
+Auftrags; der Test zählt ihn mit). Bild `docs/chefsache/bilder/2127-lambert-alt-neu.webp`: alt und neu unterscheiden sich nur im Fackelstiel
+(Bildpunkte mit Abstand > 6 nur in x 295–348, y 589–726; unten im Stiel 52/35/21 → 78/53/30); alles andere bildpunktgleich, Haar unverändert.
