@@ -353,8 +353,43 @@ static func im_raum(m: Node, n: Node) -> Transform3D:
 	return t
 
 # ---------------------------------------------------------------- Bewegungen (UAL, nur Drehungen; Becken im Verhaeltnis der Beckenhoehe)
+# 2086 (c) (leute_laden_2086, Stand 76ce496d5: Bewegungen 50–65 ms je Person, davon Tempo messen 26–34): alle Kaufpersonen eines
+# Geschlechts haben dasselbe Skelett (Ruhelagen gleich, 13 Personen geprüft); die Bewegungen hängen nur am Skelett, dem Pfad zu ihm,
+# seiner Lage in der Figur, Art und Waffenrennen. Darum einmal je solcher Kennung gebaut (_bewegungen_bau, wie bisher) und als
+# Vorlage gehalten; jede Figur bekommt eigene Kopien (Figuren bauen ihre Bewegungen um). BEWEGUNGEN_TEILEN=0 baut jedes Mal neu.
+static var bew_vorlagen := {}             # Kennung -> [f, AnimationLibrary]
 static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen := WAFFEN_RENNEN) -> float:
 	Messung.teil("Bew. Rest")
+	var pfad := String(m.get_path_to(sk)) if sk.is_inside_tree() else str(_pfad(m, sk))
+	var k := "%s|%s|%s|%s|%s|%s" % [skelett_kennung(sk), pfad, im_raum(m, sk), art, waffen_rennen, "--takt_alt" in OS.get_cmdline_user_args()]
+	var teilen := OS.get_environment("BEWEGUNGEN_TEILEN") != "0"
+	if not teilen or not bew_vorlagen.has(k):
+		var neu := _bewegungen_bau(m, sk, art, waffen_rennen)
+		if not teilen:
+			_spieler(m, neu[1])
+			return neu[0]
+		bew_vorlagen[k] = neu
+	var vl: Array = bew_vorlagen[k]
+	var lib := AnimationLibrary.new()
+	for n in (vl[1] as AnimationLibrary).get_animation_list(): lib.add_animation(n, (vl[1] as AnimationLibrary).get_animation(n).duplicate(true))
+	Messung.teil("Bew. kopieren")
+	_spieler(m, lib)
+	return vl[0]
+
+static func _spieler(m: Node3D, lib: AnimationLibrary) -> void:
+	var ap := AnimationPlayer.new()
+	ap.name = "AnimationPlayer"
+	m.add_child(ap)
+	ap.root_node = NodePath("..")
+	ap.add_animation_library("", lib)
+
+## 2086: Kennung eines Skeletts (Namen und Ruhelagen aller Knochen)
+static func skelett_kennung(sk: Skeleton3D) -> String:
+	var t := PackedStringArray()
+	for b in sk.get_bone_count(): t.append("%s %s %d" % [sk.get_bone_name(b), sk.get_bone_rest(b), sk.get_bone_parent(b)])
+	return "|".join(t).md5_text()
+
+static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_rennen: String) -> Array:
 	if bew_lib == null:
 		var sc := Gebiet.lade_glb("res://daten/bewegungen.bin")
 		var ap0 := Gebiet.finde(sc, "AnimationPlayer") as AnimationPlayer
@@ -422,12 +457,7 @@ static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen :
 		lib.add_animation(n, an)
 	Messung.teil("Bew. kopieren")
 	ruhe_spuren(lib, sk)
-	var ap := AnimationPlayer.new()
-	ap.name = "AnimationPlayer"
-	m.add_child(ap)
-	ap.root_node = NodePath("..")
-	ap.add_animation_library("", lib)
-	return f
+	return [f, lib]
 
 # 417 (Pruefer Film 03:39: bei 1,0 s schnellt die Figur aus etwa 40 Grad gebueckt auf; Lauf 41387533240): der AnimationPlayer mischt
 # nicht deterministisch, ein Knochen ohne Spur in der laufenden Bewegung behaelt die Pose der vorigen. Die Pakete richten im Gehen und

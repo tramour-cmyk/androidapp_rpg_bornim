@@ -38,6 +38,7 @@ func _tabelle(ort: String, figuren: Array, schritte: Dictionary, laden: float) -
 		var ganz := 0.0
 		for s in sp: ganz += float(sp[s])
 		print("LEUTE2086 %-14s %7.0f  %s" % [f[0], ganz, "  ".join(SPALTEN.map(func(s): return "%8.0f" % float(sp[s])))])
+		if "--roh" in OS.get_cmdline_user_args(): print("LEUTE2086ROH %s %s" % [f[0], JSON.stringify(f[1])])
 	return anteil
 
 

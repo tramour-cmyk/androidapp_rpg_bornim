@@ -328,7 +328,8 @@ func _bau() -> void:
 		setze_sitzen()
 		return
 	Messung.teil("Vorlauf")
-	modell = Gebiet.lade_glb(datei)
+	# 2086 (c): Dorftiere gleichen Fells (sechs Hühner in drei Fellen) einmal gelesen, danach Kopie (ModellSpeicher, eigene Bewegungen)
+	modell = ModellSpeicher.kopie(datei) if daten.has("tier") else Gebiet.lade_glb(datei)
 	Messung.teil("Lesen, glTF-Bau (Tier/alt)")
 	add_child(modell)
 	Gebiet.male(modell, null, 2, mats)
