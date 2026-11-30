@@ -8,7 +8,11 @@ extends SceneTree
 #     <nr>_vorn_maske.png (Hintergrund durchsichtig, ohne Tusche: Umriss), ebenso _seite_*
 #   MARKE <nr> <ansicht> px_je_m <wert>: Bildpunkte je Meter (Massstab im Rand, tools/godot/abzug_2034.sh)
 #   LICHT <nr> <ansicht> x y: Richtung zur Sonne im Bild (Lichtseite fuer abzug_2034_signatur.py); TUSCHE: Werte der Linie im Lauf
-# Aufruf: LISTE=<liste.json> GLB=<ordner> AUS=<ordner> [NUR=M29-04,...] [SIGNATUR=1] godot --path . --rendering-method mobile -s res://tests/abzug_2034.gd
+# Aufruf: LISTE=<liste.json> GLB=<ordner> AUS=<ordner> [NUR=M29-04,...] [SIGNATUR=1] VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json
+#   godot --path . --rendering-driver vulkan --rendering-method mobile -s res://tests/abzug_2034.gd
+# 2034 Messlauf 30.11. (docs/entwurf/2034-mess.txt, tests/mess_2034.gd): Probe 3 und 4 liefen ohne Vulkan-Treiber in Compatibility
+# (OpenGL 3 nach Vulkan-Fehlschlag, project.godot fallback_to_opengl3); dort hebt die Umgebung die weisse Kugel im Schatten auf
+# 0,98 linear statt 0,59 (Stufen 2, mit Filmic 1). Das Spiel am Handy zeichnet Forward Mobile auf Vulkan: die Buehne zeichnet nur so.
 # 2034-Ue14 (5): je Ansicht 2048 breit gerendert; tools/godot/abzug_2034.sh schneidet nach der Breite des Stuecks zu und teilt die
 # 2048 Bildpunkte nach Bedarf auf (breites Stueck mehr Platz), damit auch breite Stuecke die Hoehe fuellen
 const B := 2048
@@ -35,6 +39,13 @@ var weiss: ImageTexture
 func _initialize() -> void: _lauf.call_deferred()
 
 func _lauf() -> void:
+	var rm := RenderingServer.get_current_rendering_method()
+	var rd := RenderingServer.get_current_rendering_driver_name()
+	print("RENDERER %s %s %s" % [rm, rd, RenderingServer.get_video_adapter_name()])
+	if rm != "mobile" or rd != "vulkan":   # Messlauf 2034: nicht wie das Spiel am Handy, Toon-Stufen verwaschen
+		printerr("FEHLER Renderer %s/%s statt mobile/vulkan (Aufruf im Kopf, VK_ICD_FILENAMES)" % [rm, rd])
+		quit(3)
+		return
 	var liste: Array = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("LISTE")))
 	var glb := OS.get_environment("GLB")
 	var nur := OS.get_environment("NUR").split(",", false)

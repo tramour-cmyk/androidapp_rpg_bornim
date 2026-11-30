@@ -7,7 +7,7 @@ extends SceneTree
 #   A0, B0 wie A, B ohne Umgebung (nur Sonne): trennt Sonne von Umgebung
 # Stufe je Pixel aus n.l (Kugel analytisch, Kamera orthogonal): hell l > 0,55 (b = 1), Stufe 2 0,16 < l < 0,34 (b = 0,55),
 # Schatten l < 0 (b = fill 0,42); toon.gdshader light(): DIFFUSE += b * LIGHT_COLOR / PI, LIGHT_COLOR = Farbe x Energie x PI.
-# Soll je Stufe linear = b x 1,3 x (1, 0,94, 0,82) + Umgebung x Energie, dann Tonemap (linear: abschneiden; Filmic weiss 1 wie
+# Soll je Stufe linear = b x 1,3 x (1, 0,94, 0,82) + Umgebung x Energie (Farben sRGB -> linear), dann Tonemap (linear: abschneiden; Filmic weiss 1 wie
 # Godot tonemap.glsl), sRGB, Kontrast und Saettigung (Godot apply_bcs). Rot: Schatten ueber Soll und weniger als 3 Stufen.
 # Aufruf: godot --path godot --rendering-method mobile -s res://tests/mess_2034.gd (Renderer steht in der Ausgabe)
 const Sig := preload("res://kampf/signatur.gd")
@@ -97,7 +97,8 @@ func _fall(name: String, umg: Color, umg_e: float, filmic: bool, ueber_sig: bool
 			var l := Vector3(x, y, sqrt(1.0 - r2)).dot(licht)
 			var s := "hell" if l > 0.55 else ("stufe2" if l > 0.16 and l < 0.34 else ("schatten" if l < 0.0 else ""))
 			if s != "": stufen[s].append(im.get_pixel(px, py))
-	var sun_c := sonne.light_color * sonne.light_energy
+	var sun_c := sonne.light_color.srgb_to_linear() * sonne.light_energy     # Godot nimmt Licht- und Umgebungsfarbe als sRGB (Messlauf 30.11.)
+	var umg_l := umg.srgb_to_linear()
 	var mess := {}
 	var zeile := "MESS2034 %s umgebung %.2f/%.2f/%.2f x %.2f tonemap %d saett %.2f kontrast %.2f sonne %s energie %.2f" % [name, umg.r, umg.g, umg.b, umg_e, env.tonemap_mode, env.adjustment_saturation if env.adjustment_enabled else 1.0, env.adjustment_contrast if env.adjustment_enabled else 1.0, sonne.rotation_degrees, sonne.light_energy]
 	print(zeile)
@@ -106,7 +107,7 @@ func _fall(name: String, umg: Color, umg_e: float, filmic: bool, ueber_sig: bool
 		var px: Array = stufen[s]
 		var med := _median(px)
 		mess[s] = med
-		var hdr := Color(b * sun_c.r + umg.r * umg_e, b * sun_c.g + umg.g * umg_e, b * sun_c.b + umg.b * umg_e)
+		var hdr := Color(b * sun_c.r + umg_l.r * umg_e, b * sun_c.g + umg_l.g * umg_e, b * sun_c.b + umg_l.b * umg_e)
 		var soll := _soll(hdr, env)
 		print("MESS2034 %s %-8s punkte %6d  ist sRGB %.3f %.3f %.3f (hell %.3f) linear %.3f %.3f %.3f  |  soll HDR linear %.3f %.3f %.3f -> sRGB %.3f %.3f %.3f (hell %.3f) linear %.3f %.3f %.3f" % [name, s, px.size(), med.r, med.g, med.b, _hl(med), med.srgb_to_linear().r, med.srgb_to_linear().g, med.srgb_to_linear().b, hdr.r, hdr.g, hdr.b, soll.r, soll.g, soll.b, _hl(soll), soll.srgb_to_linear().r, soll.srgb_to_linear().g, soll.srgb_to_linear().b])
 		mess[s + "_soll"] = soll
