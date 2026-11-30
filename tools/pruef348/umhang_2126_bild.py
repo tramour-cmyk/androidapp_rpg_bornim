@@ -151,7 +151,30 @@ def setzen(ordner, commit):
     webp(b, os.path.join(ordner, '2126-kampf.webp'))
 
 
+def zahlen(o_alt, o_neu):
+    """je Volk und je Bewegung: Fälle, Beule, Unterarm, Durchstechen alt (wie main) gegen neu; nur Fälle, die beide Läufe haben"""
+    import math
+    a, n = lies(o_alt), lies(o_neu)
+    for titel, idx in (('Volk', 0), ('Bewegung', 5)):
+        gr = {}
+        for s in a:
+            if s not in n:
+                continue
+            x, y = a[s], n[s]
+            g = gr.setdefault(s[idx], dict(n=0, ba=0, bn=0, aa=0, an=0, ea=0, en=0, ue=0, da=0, dn=0))
+            g['n'] += 1; g['ba'] += x['beule'] > 0; g['bn'] += y['beule'] > 0
+            g['aa'] += (x['l'] + x['r']) > 0; g['an'] += (y['l'] + y['r']) > 0
+            g['ea'] += x['l'] + x['r']; g['en'] += y['l'] + y['r']
+            g['ue'] += y['durch'] > x['durch'] + max(2, math.ceil(x['durch'] * 0.02)); g['da'] += x['durch']; g['dn'] += y['durch']
+        for k, g in gr.items():
+            print('%s %s: %d Fälle; Beule alt %d neu %d; Unterarm Fälle alt %d neu %d, Ecken alt %d neu %d; Durchstechen über main %d, Ecken alt %d neu %d'
+                  % (titel, k, g['n'], g['ba'], g['bn'], g['aa'], g['an'], g['ea'], g['en'], g['ue'], g['da'], g['dn']))
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--zahlen']:
+        zahlen(sys.argv[2], sys.argv[3])
+        sys.exit(0)
     if sys.argv[1:2] == ['--faelle']:
         faelle(sys.argv[2])
     elif sys.argv[1:2] == ['--befehle']:
