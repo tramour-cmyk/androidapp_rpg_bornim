@@ -260,3 +260,19 @@ DUNKEL2127 mobile hoehle belichtung4 standard G: [0, 14, 31, 44, 56, 66, 72, 80]
 DUNKEL2127 mobile hoehle belichtung4 standard B: [0, 0, 7, 19, 22, 26, 33, 38]
 DUNKEL2127 ERGEBNIS 84 Faelle, 7 Fehler (mobile)
 ```
+
+## Befund 2, Standardmaterial in der Sonne (Thea, Technik, 30.11., 15:10)
+
+Lauf 3 (`PROBE=2127`, am Rechner, mobile: Vulkan Forward Mobile, lavapipe, 540x1170), Test unverändert an 669d901bb9: 84 Fälle, 7 Fehler,
+Zahlen gleich Lauf 2 (Standard Tag R 0/0/0/10/20/28/34/47, Toon 0/20/40/52/63/72/86/103; Höhle mit Fackel Standard gut).
+
+Rechnung (Licht nach Godot: LIGHT_COLOR enthält ×PI, Lambert ÷PI): Toon erhält Sonne 0,455 (b = 1) plus Umgebung R 0,62 × 0,275 = 0,17,
+zusammen 0,63; Standard bei voller Sonne 0,455 × cos 31° = 0,39 plus 0,17 = 0,56. Gemessen bekommt Standard nur etwa 0,1 bis 0,12
+(gleicher Bildwert wie Toon bei 15–19 % der Grundfarbe), also höchstens das Umgebungslicht: das direkte Sonnenlicht fehlt dem
+Standardmaterial in mobile (in Compatibility nicht: Standard 0,1 → 100). Unter der Fackel (Punktlicht) fehlt nichts. Ursache (Schatten,
+Abschwächung, Diffusmodell) damit nicht belegt.
+
+Betroffene Flächen: Weltflächen (Bausatz, Bäume, Fels, Boden, Wasser) bekommen in `Gebiet.male()` (godot/skripte/gebiet.gd Z. 395–452)
+immer Toon-, Boden- oder Wasser-Shader; 1720 (Baumkronen, Felswand), 2124 und 2128 (Vordergrund) sind damit kein Standardmaterial.
+Beleuchtetes Standardmaterial gibt es nur in Kleinteilen: heldfigur.gd Z. 1231 `_leder()` (dunkles Leder 3A2618), fackel.gd Z. 42
+(Griff), kampf_ui.gd Z. 1887–1911 (Schaft, Eisen, Feder). raumlicht.gd Z. 57 wirft nur Schatten.
