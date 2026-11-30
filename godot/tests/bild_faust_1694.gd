@@ -2,7 +2,8 @@ extends SceneTree
 # 1694 D: Prüfbild Langschwert Stufe 5, 11, Großaxt Stufe 1 im Dorf wie der Dorffilm 458.3 (spiel.tscn, Spielkamera nah, Spielshader),
 # Held in „Stehen“ an fester Stelle der Bewegung; je Waffe die Spielkamera (ganzes Bild) und die rechte Hand nah von vorn und von der
 # Seite (eigene Kamera in derselben Welt, gleicher Shader). Bilder nach BILDER=<ordner>/<waffe>-<stufe>-{spiel,vorn,seite}.png.
-#   BILDER=/tmp/x xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 540x1170 -s res://tests/bild_faust_1694.gd
+#   BILDER=/tmp/x xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 540x1170 -s res://tests/bild_faust_1694.gd -- bild1694
+#   (ohne Argument hinter „--“ liegt das Hauptmenü über der Welt, spiel.gd Z. 105; Lauf 30.11., 06:38)
 const WAFFEN := [["longsword", 5, "UNCOMMON"], ["longsword", 11, "RARE"], ["greataxe", 1, "COMMON"]]
 
 func _initialize() -> void:
