@@ -308,7 +308,6 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2090 | Claude Skills gegen Ablaufproblem und große Sitzungen, Rollen als Skills? (Chef 29.11., 19:56) | 7 | B Abläufe | M | – | – | – | *in Arbeit, Sokrates recherchiert* | *–* | *0* | *–* |
 | 2092 | Werkzeugsperre: Disponent startet keinen eigenen Nachfolger (Haken gegen create_session), Neustart nur aus der Wurzel (Chef 29.11., 20:24) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2094 | bau_am_rechner.py lässt godot/project.godot am Rechner geändert (Gras-Kit-Autoload, shader_globals); Gefahr: wird mitcommittet, fehlt am Runner (Fund aus 1970) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
-| 2094 | bau_am_rechner.py lässt godot/project.godot am Rechner geändert (Gras-Kit-Autoload, shader_globals); Gefahr: wird mitcommittet, fehlt am Runner (Fund aus 1970) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2081 | Knopf 👍/👎 in Telegram sofort beantworten statt erst beim nächsten Abholen (Hinweis Prüfer Arne zu 2039-Ü7) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1625 | feste Startprompts je Rolle statt Startlektüre | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 25.11.* | *–* | *0* | *38,14 $* |
 | 1734 | Forschung und Entwicklung bei Sokrates, wöchentlich oder auf Bedarf: wie arbeiten andere … | 7 | B Steuerung | K | – | – | – | *startbar* | *–* | *0* | *–* |
