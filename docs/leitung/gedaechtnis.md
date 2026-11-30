@@ -1,6 +1,6 @@
 # Gedächtnis der Leitung · Fassung 5 (24.11.); ältere Fassungen in Git
 
-Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA (seit 30.11., 10:28; Vorgänger …6QWyoh, archiviert Alter Ego).
+Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA (ab 30.11., 10:28).
 
 ## Geltende Lehren
 
