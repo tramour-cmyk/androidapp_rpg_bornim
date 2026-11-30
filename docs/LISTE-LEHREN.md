@@ -185,3 +185,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R172 | B Werkzeuge | 2003 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
 | R173 | B Werkzeuge | 1965 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
 | R174 | B Werkzeuge | 383.2 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:27 | offen |
+| R175 | E Figuren | 2032 | geschlossen | Chef 👍 30.11., 11:50 (Nachricht 5225): 2032 A, Stand lassen, nichts nach main | 30.11., 16:27 | offen |
