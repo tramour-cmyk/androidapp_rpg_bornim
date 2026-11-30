@@ -1635,3 +1635,4 @@
 2026-11-30 18:31:05	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	HEAD
 2026-11-30 18:35:33	commit-pruefung	VORGANGSARCHIV.md: neuer Eintrag „2064 erledigt“ trifft ältere Einträge ohne „ersetzt durch“ (1000, Graks Axt gebilligt; 760, 1000, Block stärkstes Modell); dort „→ ersetzt durch <Nr., Datum>“ anhänge	main
 2026-11-30 18:37:02	commit-pruefung	docs/chefsache/entscheiden/1720-vordergrund-weiter.md: Zeile „Geprüft an: <Link auf Film, Bild, Lauf oder Commit>“ fehlt (340.4); ein Link, kein Wort	main
+2026-11-30 18:45:26	probelauf	1702: origin/main hat 1 Commits, die der Arbeitskopie fehlen (jemand hat nachgelegt); erst `git merge origin/main`, dann der Lauf.	claude/figur-2126-umhang
