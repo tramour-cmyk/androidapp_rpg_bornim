@@ -23,12 +23,12 @@
 ## Offene Fäden
 
 - delete_trigger, create_trigger gesperrt; Uhren: Alter Ego. Disponent-Uhr fehlt: alte trig_014oe aus (00:07), Disponent …7A56eS baut Brücke mit send_later bis AE 07:22.
-- Wache …76TGHU (trig_018KD6). AE …76Ed2C. Disponent …7A56eS (seit 00:06, Sokrates).
+- Wache …76TGHU, AE …76Ed2C, Disp. …7A56eS.
 - Starttexte als Codeblock.
-- Beim Chef (Telegram, Votum A): 2033 (23:09), 1694 (23:11), 2080 Höchstzahl (00:37), 1270.7 Äste (Heike 01:47, Stellungnahme da), Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09; bis dahin gilt CLAUDE.md 8).
+- Beim Chef (Telegram, Votum A): 2033 (23:09), 1694 (23:11), 2080 Höchstzahl (00:37), 1270.7 Äste, Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09; bis dahin gilt CLAUDE.md 8).
 - Warten: 709 und 2046 auf 2071 (Arena, Spielcode, nach Chef am Film); 2096 auf 1589.6; 1189 auf Prüfer, dann mischen; 2045 Prüfer Viola.
 - Offen an Sokrates: 2071-Ü26 (Frieda, Frage 01:53), ungelesen.
 
 ## Übergabe
 
-- 30.11., 02:11, `79gS8Y` (321 Tsd.): Entschieden 709 B, 2096 wartet, 2046 b (timeout), 2085 zu (neu 2097), 1520 zu, 2046 nicht allein nach main; Deckel 2080/2082 je 15 $; gemischt 2078, 1387; Disponent neu gestartet. Letzte Antwort: 02:01. Nachfolger: Sokrates – Leitung.
+- 30.11., 02:11, `79gS8Y` (321 Tsd.): Entschieden 709 B, 2096 wartet, 2046 b (timeout), 2085 zu (neu 2097), 1520 zu, 2046 nicht allein nach main; Deckel 2080/2082 je 15 $; gemischt 2078, 1387. Letzte Antwort: 02:01. Nachfolger: Sokrates – Leitung.
