@@ -1,5 +1,8 @@
 # 1694 · Langschwert 5 in fester Faust: passt das Bild, dann nach main?
 Sokrates · 30.11., 10:36 · E Figuren · aus deinem „Beide A.“ 08:56 (zweiter Bildlauf nur Langschwert 5)
+
+[Bild von 30.11., 10:35](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1035-1694-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Zweiter Bildlauf da; Langschwert 5 alt gegen neu, Kosten 6,15 von 13 $.
 Beim Chef, weil: Aussehen; Obergrenze A (4. Prüfer-Nein in 1694, nur Formfehler)
 
