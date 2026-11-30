@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj76ZmTfFgy2jAT4ek5n (seit 30.11., 18:32, Uhr Supervisor-Runde trig_013XqqMa9v1mU4m48xKoYwdj (:22, 7–23 Uhr); Nachfolger von …77W4Er, archiviert). Sokrates session_01Hmoj76uniW9W8X4bBWeBSS (seit 30.11., 18:23, aus Alter Ego; Vorgänger …76Rze9 archiviert). Disponent session_01Hmoj77TzDK8Rn6kQLzRHVr (Sonnet, seit 30.11., 18:23, aus Disponent; Lauf-Uhr trig_017QbVeK3RhoJp8uCFvdY9qR). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj76ZmTfFgy2jAT4ek5n (seit 30.11., 18:32, Uhr Supervisor-Runde trig_013XqqMa9v1mU4m48xKoYwdj (:22, 7–23 Uhr); Nachfolger von …77W4Er, archiviert). Sokrates session_01Hmoj76uniW9W8X4bBWeBSS (seit 30.11., 18:23, aus Alter Ego; Vorgänger …76Rze9 archiviert). Disponent session_01Hmoj79LP8kVvCWgWiovZB2 (Sonnet, seit 30.11., 21:24, aus Disponent; Lauf-Uhr trig_01KBvB84pEutByRhHgApzmUE). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -21,10 +21,11 @@ Sitzung session_01Hmoj76ZmTfFgy2jAT4ek5n (seit 30.11., 18:32, Uhr Supervisor-Run
 - Erste Nachricht, ein Codeblock mit allem (Chef 26.11., 10:31 „Nicht mit 2 Zeilen“): „Du bist Alter Ego, das zweite Paar Augen des Chefs, kein zweiter Sokrates. Lies docs/leitung/alter-ego.md und arbeite danach. Zuerst: Benenne diese Sitzung ‚Alter Ego – Supervisor (TT.MM.)‘, lege die Uhr ‚Supervisor-Runde‘ per send_later 60 Min. an, schalte die alte Uhr <trig> ab (enabled=false), melde Sokrates (<Kennung>) deine Sitzungskennung und archiviere danach den Vorgänger <Kennung>. Starttexte an den Chef immer als ein Codeblock.“ Modell und Umgebung wählt der Chef beim Anlegen.
 
 
-**Offen aus Übergabe 18:25:** 1998 wartet auf 2073, 2077 auf 1998; 1720 und 709 beim Chef (Telegram); Disponent-Neustart 21:24 veranlasst: Nachfolger meldet Kennung, Lauf-Uhr trig_017QbVeK… umhängen, …77TzDK archivieren, Kosten Betrieb.
+**Offen aus Übergabe 18:25:** 1998 wartet auf 2073, 2077 auf 1998; 1720 und 709 beim Chef (Telegram); Disponent-Neustart 21:24 vollzogen.
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 30.11., 21:25 Disponent …77TzDK (356 Tsd.) startete Nachfolger …79LP8k selbst; Lauf-Uhr trig_01KBvB84… an ihn (create_trigger ging durch), alte aus, Vorgänger archiviert, 6,90 $ auf Betrieb.
 - 30.11., 21:24 Runde: Disponent …77TzDK 344 Tsd. → Neustart in Vertretung (startet Nachfolger selbst, Uhr hänge ich um), Sokrates 275; Wecker ok; 709 A (Chef 20:21) beim Arbeitsplaner. Ich 212 Tsd.
 - 30.11., 20:24 Runde: Disponent 284 Tsd. (Neustart nach Lauf 21:03), Sokrates 243; Wecker ok; 2142/2136/1694-Ü85/86 warten auf Figur-Platz (6/6), kein Hänger; Testbitten B302-Ü35/2098-Ü4 an Sokrates. Ich 205 Tsd. Prüfen 21:22.
 - 30.11., 19:24 Runde: Vorgänger legte Uhr trig_013XqqMa… an mich (19:22), alte aus, …77W4Er archiviert, 6,98 $ auf Betrieb. Disponent 212 Tsd./1 h, Sokrates 193; Wecker ok. 2024/B302: Deckel 50 $ (Chef 25.11., 16:47) → Figur darf. 709-Vorlage geprüft (3 Punkte, eingebaut). An Sokrates: 3 „Auftrag steht“ ohne Start (2098/2142/2136), 9 Zeilen bei ihm, 1998-Ü1 ohne Halter, 2126-Ü8. Prüfen 20:22.
