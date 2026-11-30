@@ -30,7 +30,7 @@ Die übrigen drei sind Vorgänge (1634, 1636, 1637); gegen den Bestand: Gegner f
 
 ## Verworfen (der Chef holt zurück)
 
-Zuletzt verworfen (Oda 30.11., 2075): Fable für den Umhang (= 2126, Chef 12:30 „Fable“, Deckel 50 $); Kür nach Abhängigen ordnen (= 1995, Kür bei Sokrates); Zustand im Sitzungsnamen (erledigt mit 2042, 26.11.: Titel „Name – beim Prüfer – Nr – Betreff“, `guthaben.py`:182, `lauf_2042b_test.py`:27). Wortlaut in Git.
+Zuletzt verworfen (Oda 30.11., 2075): Fable für den Umhang (= 2126, Chef 12:0x „Modell Fable“, Deckel 50 $); Kür nach Abhängigen ordnen (= 1995, Kür bei Sokrates); Zustand im Sitzungsnamen (erledigt mit 2042, 26.11.: Titel „Name – beim Prüfer – Nr – Betreff“, `guthaben.py`:182, `lauf_2042b_test.py`:27). Wortlaut in Git.
 
 Verworfen vom Chef 22.11., 12:10: feinere Dringlichkeitsstufen statt Eilt, Muss, Kür („Das haben wir schon mehrfach durchdiskutiert. Nicht nochmal.“). Zuletzt verworfen (Homer 22.11., 1900): Rollenspiegel 18.11. (1461): sechs Vorschläge sind Vorgänge 1627–1632, der Text wandert mit der Zeile (Wortlaut in Git); Homers Glossar-Kerntest (Chef 09:00 „kann man knicken“). Leuchtfunke vorschicken (= 1638), Festklammern (= 1639), Höhle weiß, wie du kommst (= 1634), Gnade (= 1636), Lyras Fährte (= 1637). Zugleiste aus MARS im klassischen Kampf (Chef 20.10. „noch nicht“; der klassische Kampf wird abgelöst, 1605). 289 MARS „halber Zug“ (nicht mehr in der Vorgangsliste; Chef 21.10. „zurückstellen“, Entwürfe zuerst, im Archiv).
 
@@ -227,3 +227,4 @@ Ruhende Kür ohne Zweig (`LISTE-VORGAENGE.md`); die Zeilen bleiben beim Besitzer
 - **515 Truhen** (Tom): **reif, zu 2.8** (Truhen mit Dietrich): steht in der Abnahmeliste, also Muss statt Kür.
 - **568 Ernten als Handlung, Angeln** (Tom, Chef „ja, A“): **reif, zu 3.4** (Kräuter, Fisch): ebenso Muss.
 - **423.1 Spielerhandbuch im Spiel** (Tom): **später:** erst wenn die BRS-Texte für Kapitel 1 fest sind (Stufe 3).
+- **2121 App kleiner durch Figurteile** (Sokrates 30.11., aus Vorlage 2121): Grundkörper je Geschlecht und Kleider als Teile sparen 47–63 MB Rohdaten (93,8 → 31–47 MB), kosten 30–45 $; **vor Release** neu prüfen, wenn die App-Größe zählt (Probe claude/figur-2121-modular).

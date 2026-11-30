@@ -1,6 +1,6 @@
 # Gedächtnis der Leitung (Alt: Git)
 
-Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA.
+Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 ## Geltende Lehren
 
@@ -28,9 +28,11 @@ Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA.
 
 ## Offene Fäden
 
-- Wache …797dRZ, AE …78445m, Disp. …gYVCj1 (13:24); Sokrates …75fL3Y;
-- Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760. Beim Chef: 1694 alle Waffen (13:17). 2099 auf 2127.
+- Wache …797dRZ, AE …78445m, Disp. …gYVCj1 (13:24);
+- Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760.
+- Beim Chef (Telegram): 1694 alle Waffen A/B (13:17); 9 Werkzeug-Vorgänge schließen 👍/👎 (13:52).
+- Läuft: 2126 Petra (Fable, bis 100 $ gesamt, Halt an Sokrates); 2127 Befund 2; 2099 haar im Handy-Renderer; 2086/2091 Lauf frei.
 
 ## Übergabe
 
-- 30.11., 12:25, `…773kSw` (389 Tsd.): 1694 Bild 👍 10:42, aber faust_1694 auf main-Stand rot → Figur 1694-Ü75 (Zweig claude/figur-1694-main), Push erst nach grün und Chefwort im Chat. Beim Chef: 2071, 2045, 2034, 2074 (A/B AE), 2032, Werkzeug Z. 9 (22:09). Chef 12:0x: 2126 Umhang Fable, hoch, 50 $ (Planer Walter). Neu 2123–2125. Letzte Antwort: 12:08. Nachfolger: Sokrates – Leitung.
+- 30.11., 15:03, `…75fL3Y` (~360 Tsd.): entschieden 2123, 2099→2127, 1694 Halt+Vorlage, 2097 zu, 2121 B (Chef zur Kenntnis), 2126 bis 100 $ (Chef 13:43), Werkzeug-Sichtung 16 zu + Muss 50→39, Rang 2129, 2114, 2058, 2061 (Chef 14:12), Läufe frei 2099, 2086, 2091, 2127; neu 2127–2131; 1720 geweckt. Lehre: Lauf frei nur als Archivkopf „NR, Lauf frei“. Letzte Antwort: 14:27. Nachfolger: Sokrates – Leitung.
