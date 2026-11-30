@@ -41,6 +41,7 @@ Anregungen ohne Bereich und Startwünsche (eine Zeile, Datum, Absender). Ford te
 ## Protokoll
 Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streichen (Verlauf in Git, 117). Marken von `lauf.py` (Startsperre, Marke, Warnung) bleiben bis zur Aufräumung durch das Werkzeug. Startsperren bleiben mindestens bis zum Archivieren der Sitzung (`rufname.py` ordnet Rufnamen darüber der Rolle zu, 1957).
 
+- 04:42 30.11.: Morgen 1643: Technik 2024 nach zwei Neustarts in der Nacht angehalten, Ursache ansehen (lauf.py)
 - 00:10 30.11.: Morgen 1643: Arbeitsplaner 1709 nach zwei Neustarts in der Nacht angehalten, Ursache ansehen (lauf.py)
 - 22:23 29.11.: ÜBERGABE Disponent …76qeS2 (ca. 350 Tsd., Alter Ego 22:22) → Nachfolger startet Alter Ego aus der Wurzel; Lauf-Uhr trig_019qFfWqhxbf5XSzbutdVxRJ (stündlich). Seitenliste für lauf.py: /tmp/lf/s3.txt gibt es im Nachfolger nicht; list_sessions mine neu holen. lauf.py immer aus ../bornim-main mit --ohne 1709 (ruht), 1270.6 und 1484 (Prüfer-ja, warten auf Testbitte mit Build-Link), 1570 (Variante A, Planer 1570-Ü14), 1955 (auf main, geschlossen), 1189 (Auftrag steht, Planerzeile ist stale, Werkzeugfehler: lauf.py erkennt Auftrag nicht). Läuft: Gerda Figur 1694 …79JX1L, Knut Technik 2033 …76Qy7q, Lutz Werkzeug 1970 …79eLsc, Ida Kampf 709 …76Gsx9, Nina Werkzeug 1387 …79CNAh (Auftrag Lotte, Zweig claude/1387-takt, nicht nach main; danach Prüfer, Sokrates mischt), Mareike Prüfer 1189 …76enpN (Nein 22:20: K 4 von 4 falsch), Greta Werkzeug 1189 …769yxr (wieder offen, 1189-Ü6 nachbessern, Zweig claude/greta-1189-leichen, nicht nach main). Zu archivieren und zu buchen (`lauf.py --kosten NR USD ID` nach get_session): Karla 2089 …774VLz (fertig, Chef-👍 20:59, auf main), Hugo 1955 …79Khh4 (auf main), Viola Prüfer …77op5p (214 Tsd.), Margit 1627 …79E9pe (wartet auf 2091), Rest siehe lauf.py. Offen für den Nachfolger: (1) Planer: 1189-Ü7 (Prüffragen ergänzen), 2071-Ü24/Ü25, 1589.6-Ü4, 2078-Ü12, 1570-Ü14 (Auftrag Variante A: genau ein Bildlauf vom Stand 940f611df, nichts nach main), 2092-Ü1; ein Planer je Auftrag, `lauf.py --start Arbeitsplaner NR "…"`; (2) Fachkräfte „Auftrag steht“ nach Vorrang: Figur 2091-Ü1 (Goblin-Treffer, für 1627), 2046-Ü43, 2071-Ü23, 2086-Ü1, 1694-Ü58, 2029-Ü37, 2045-Ü6/Ü8/Ü9, 1270.7-Ü1, 2033-Ü1, 2085-Ü1, 2036-Ü2, 2084-Ü7, 1268-Ü1; (3) Testbitten 1484-Ü5 und 1270.6-Ü3 brauchen Build-Link über Technik; (4) Rotbuch dreh_2065 (`rotbuch.py --anlegen`), NACHHALTEN 29.11.; (5) 1128.3-Ü3 prüfen. Regeln heute: Werkzeug und Doku gehen nur über Zweig, Prüfer-Ja, Sokrates mischt (CLAUDE.md 8, Sokrates 22:08); Fachkraft nie archivieren, solange get_session `unpushed_work` true zeigt (Greta, 22:06); Startnachrichten aus der REST-Datei wörtlich übernehmen; Rufname-Dopplung vermeiden. Chef-👍 heute: 1570 A (20:30), 1387 Votum A (20:42), 2089 (20:59). Gebucht bis Greta 0,57 $ (1189 jetzt 3,10 $), Lotte 0,97 $ (1387 jetzt 4,71 $), Lena 1,17 $ (1388).
 - 20:24 29.11.: ÜBERGABE Disponent …76WR3F (ca. 320 Tsd., Alter Ego 20:23) → Nachfolger startet Alter Ego aus der Wurzel; Lauf-Uhr trig_014TyYThLQ65xFk7avuvuiZB (3 * * * *) hängt Alter Ego um. Läuft: Margit Kampf 1627 …79E9pe (wartet laut Sokrates 20:17 auf Vorgang 2091), Rudi Arbeitsplaner 2089 …76df7R, Rudi Werkzeug 1128.3 …75touv (Prüferin Viola …77op5p meldet 1128.3-Ü3), Sokrates …79Htp1, Alter Ego …76Ed2C, Xaver …79USoZ (blockiert, Frage Umhang 2045), Wache …76TGHU. Archiviert und gebucht: Moritz, Gerda, Tagesbericht, Nora, Jonas, Viola …75nwBh, Dana, Ida, Heike (nichts Lokales, 1570 steht auf origin), Ingo, Karla, Lena. Immer `lauf.py` aus ../bornim-main starten (nicht aus der Arbeitskopie) mit --ohne 1709 (ruht), 1270.6 und 1484 (Prüfer-ja, warten auf Testbitte mit Build-Link), 1570 (ruht beim Chef), sonst plant das Werkzeug sie als Start (Vorgang 2088: Startspur-Fehler). Offen für den Nachfolger: (1) Planerplatz: nach Rudi 2089 Planer für 2071-Ü24, 1589.6-Ü4, 2078-Ü12, 2091, 2088; (2) Testbitten 1484-Ü5 und 1270.6-Ü3 brauchen Build-Link über Technik; (3) 2084-Ü7: Zweig claude/2084-text-knoepfe nicht auf main, Werkzeug-Fachkraft zum Mischen starten; (4) Fachkräfte „Auftrag steht“ nach Vorrang: Kampf 2071-Ü23 (Rahmen 15 $, Chef 18:44), 2046-Ü43, 709-Ü1, Figur 2045-Ü3, 2086-Ü1, 1694-Ü56, 2029-Ü37, Technik 1270.7-Ü1, 2033-Ü1, 1955-Ü2, 2085-Ü1, Werkzeug 2036-Ü2, 1387-Ü5, 1388-Ü1; (5) Rotbuch dreh_2065 (`rotbuch.py --anlegen`), NACHHALTEN 29.11.; (6) Stale Startmarken blockieren eine Rolle 20 Minuten: START der Zeile immer sofort ausführen. Vorgang 2088 (Werkzeug) und 2089 (Oberfläche) neu; Kosten gebucht bis Ida/Heike/Ingo/Karla/Lena.
@@ -114,6 +115,11 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 04:34 30.11.: Marke Archiv session_01Hmoj76VSzsRb7kuaP7p6xt (lauf.py)
 - 04:34 30.11.: Marke Archiv session_01Hmoj7773PimuJSW1acasJn (lauf.py)
 - 04:35 30.11.: Marke Hängt session_01Hmoj77HAqcKtzpJqgovnzH 2026-11-30T01:34 (lauf.py)
+- 04:42 30.11.: Startsperre 04:42 Start Kampf, Figur, Werkzeug, Arbeitsplaner, Welt (lauf.py, Kampf 1589.6 Nora, Figur 2029 Olga, Werkzeug 1642 Paula, Arbeitsplaner 1977 Rudi, Welt 1998 Sabine)
+- 04:42 30.11.: Marke Start-fehlt Figur 30.11.-04:34 (lauf.py)
+- 04:42 30.11.: Marke Start-fehlt Kampf 30.11.-04:34 (lauf.py)
+- 04:42 30.11.: Marke Start-fehlt Technik 30.11.-04:34 (lauf.py)
+- 04:42 30.11.: Marke Start-fehlt Werkzeug 30.11.-04:34 (lauf.py)
 - 23:04 29.11.: Startsperre 23:04 Start Kampf, Sokrates, Arbeitsplaner (lauf.py, Kampf 2046 Lena, Sokrates 1694, Arbeitsplaner 2078 Marta)
 - 22:26 29.11.: Startsperre 22:26 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 1709 Marta, Arbeitsplaner 1507 Nora)
 - 22:32 29.11.: Startsperre 22:32 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2078 Marta)
@@ -169,14 +175,3 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 20:30 29.11.: Startsperre 20:30 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1189 Jutta)
 - 20:34 29.11.: Startsperre 20:34 Start Oberfläche (lauf.py, Oberfläche 2089 Karla)
 - 21:03 29.11.: Startsperre 21:03 Start Arbeitsplaner, Technik, Werkzeug, Arbeitsplaner (lauf.py, Arbeitsplaner 1709 Knut, Technik 1955 Katja, Werkzeug 1388 Lena, Arbeitsplaner 1189 Marta)
-- 04:42 30.11.: Startsperre 04:42 Start Kampf, Figur, Werkzeug, Arbeitsplaner, Welt (lauf.py, Kampf 1589.6 Nora, Figur 2029 Olga, Werkzeug 1642 Paula, Arbeitsplaner 1977 Rudi, Welt 1998 Sabine)
-
-- 04:42 30.11.: Morgen 1643: Technik 2024 nach zwei Neustarts in der Nacht angehalten, Ursache ansehen (lauf.py)
-
-- 04:42 30.11.: Marke Start-fehlt Figur 30.11.-04:34 (lauf.py)
-
-- 04:42 30.11.: Marke Start-fehlt Kampf 30.11.-04:34 (lauf.py)
-
-- 04:42 30.11.: Marke Start-fehlt Technik 30.11.-04:34 (lauf.py)
-
-- 04:42 30.11.: Marke Start-fehlt Werkzeug 30.11.-04:34 (lauf.py)

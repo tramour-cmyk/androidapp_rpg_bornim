@@ -2267,3 +2267,4 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2085 | Von Sokrates (1484-Ü2, Marta 17:35): Pipelines unter der Blende vorwärmen (alle Stoffe des Orts einmal zeichnen, bevor die Blende aufgeht); Dorf kalt 12,5 s, davon erste 3 Bilder 8,2 s (66 %) | E Technik | M | 4,14 $ | Technik | erledigt |
 | 1520 | An den Läufen sparen | B Steuerung | M | 29,69 $ | Werkzeug | erledigt |
 | 1387 | Übersicht-Commits 15.11. 193 (14.11.: 37), Ursache 1313 | B Werkzeuge | M | 11,60 $ | Werkzeug | erledigt |
+| 2043 | titel_thema_test rot auf main (Fall Doris → Welt); liegt.py nennt noch Diogenes und Ford | B Steuerung | M | – | Werkzeug | erledigt |
