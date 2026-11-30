@@ -1652,3 +1652,4 @@
 2026-11-30 20:24:16	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/figur-2131-kragen
 2026-11-30 20:24:20	probelauf	1129 A 3b: `MESS=` gilt nur für eigene Mess- und Testläufe ohne Bild und Film. Für ein Bild oder einen Film `PROBE=<Nr>`; die Laufbremse (1766) gilt nur dafür.	claude/figur-2131-kragen
 2026-11-30 21:11:54	commit-pruefung	VORGANGSARCHIV.md: neuer Eintrag „1720 A, letzter Versuch mit Probe am Rechner, Deck“ trifft ältere Einträge ohne „ersetzt durch“ (2140 in 1720; 1720 kein weiterer Lauf; 1720 Lauf nach Prüfer-Ja frei)	main
+2026-11-30 21:11:54	commit-pruefung	VORGANGSARCHIV.md: neuer Eintrag „2086 Leute schneller nach main“ trifft ältere Einträge ohne „ersetzt durch“ (2086 und 2124, je ein Lauf frei; 2029 A, nach main; 2086 ruht nicht mehr, Lauf frei; 2086	main
