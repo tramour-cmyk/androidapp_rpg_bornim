@@ -31,10 +31,10 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 ## Offene Fäden
 
 - AE …76ZmTf, Disp. …77TzDK.
-- Beim Chef: 1720 A/B (Telegram 18:34); 709 A/B (Telegram 19:16).
+- 1720 A, 709 A (Chef 20:19/20:21): Aufträge beim Arbeitsplaner. 2086 gemischt. 1773 (5 Profilfragen) und 1966 in den Rundblick.
 - 2024 Ruth (Deckel 50 $).
 - Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B, ab 30.11.).
-- Läuft: 2126 Clara (Fable, 30 $, Halt 90 $); 2091, 2099, 2124 je ein Lauf; 2086 beim Prüfer, dann Chef;.
+- Läuft: 2126 Clara (Fable, 30 $, Halt 90 $); 2091, 2099, 2124 je ein Lauf;.
 
 ## Übergabe
 
