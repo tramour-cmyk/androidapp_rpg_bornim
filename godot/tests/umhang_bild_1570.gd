@@ -1,21 +1,28 @@
 extends SceneTree
-# 1570: Prüfbild Umhang in der Spielkamera (Handy 540x1170, Spielshader, Tusche, Schatten wie im Spiel), je Aufruf ein Stand:
-#   welt:  Wachsoldat geht im Dorf mit Zweihänder (Gehen_axt), Kamera des Spiels nah, rechte Seite zur Kamera; Stelle: rechter Unterarm
-#   kampf: Kämpfer (Wachsoldat) im Probekampf mit Handaxt und Schild, Rücken zur Kampfkamera, Kampfhaltung; Stelle: linke Flanke
-#   kloster: Klosterschülerin geht im Dorf ohne Waffe, Rücken zur Kamera (Auftrag 1570, 23.11.); Stelle: linkes Schulterblatt
-# Gibt je Bild die Bildstelle aus (STELLE1570 <fall> x y), das Markieren und Zusammensetzen alt gegen neu macht der Aufrufer.
+# 1570: Prüfbild Umhang in der Spielkamera (Handy 540x1170, Spielshader, Tusche, Schatten wie im Spiel), je Aufruf ein Bild:
+#   stehen_ruecken: Held (Herkunft, M/W) mit Umhang steht im Dorf ohne Waffe, Rücken zur Spielkamera (nah)
+#   stehen_seite:   ebenso, rechte Seite zur Spielkamera
+#   kampf:          Held im Probekampf mit Handaxt und Schild, Rücken zur Kampfkamera, Kampfhaltung (SS_IdleCombat)
+# Stelle (30.11., Auftrag 1570 A): Höhe in m (Skelettraum wie umhang_1570) des Falls mit dem größten Durchstechen; das Skript legt sie
+# auf die Körpermitte (Becken bis Kopf) und gibt sie als Bildpunkt aus (STELLE1570 <fall> x y); Markieren und Zusammensetzen macht der Aufrufer.
 # Aufruf: PROBE=1570 xvfb-run -a godot --path godot --rendering-driver opengl3 --resolution 540x1170 --fixed-fps 30
-#   -s res://tests/umhang_bild_1570.gd -- --bild=1570 --fall=welt|kampf|kloster --aus=<datei.png>
+#   -s res://tests/umhang_bild_1570.gd -- --fall=stehen_ruecken|stehen_seite|kampf --herkunft=Wachsoldat --g=m|w --stelle_h=1.4 --aus=<datei.png>
 const Probe = preload("res://kampf/probe.gd")
 const Signatur = preload("res://kampf/signatur.gd")
 
-var fall := "welt"
+var fall := "stehen_ruecken"
 var aus := ""
+var herkunft := "Wachsoldat"
+var g := "m"
+var stelle_h := 1.4
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--fall="): fall = a.substr(7)
 		if a.begins_with("--aus="): aus = a.substr(6)
+		if a.begins_with("--herkunft="): herkunft = a.substr(11)
+		if a.begins_with("--g="): g = a.substr(4)
+		if a.begins_with("--stelle_h="): stelle_h = float(a.substr(11))
 	(_kampf if fall == "kampf" else _welt).call_deferred()
 
 func _bilder(n: int) -> void:
@@ -34,7 +41,20 @@ func _speichern(stelle: Vector2) -> void:
 func _knochen(sk: Skeleton3D, n: String) -> Vector3:
 	return sk.global_transform * sk.get_bone_global_pose(sk.find_bone(n)).origin
 
-# ---- Welt ----
+# Stelle in Höhe h (Skelettraum) auf der Körpermitte: Becken, Rücken, Hals, Kopf
+func _stelle(sk: Skeleton3D, h: float) -> Vector3:
+	var kette := []
+	for n in ["pelvis", "spine_02", "spine_03", "neck_01", "head"]:
+		if sk.find_bone(n) >= 0: kette.append(sk.get_bone_global_pose(sk.find_bone(n)).origin)
+	var p: Vector3 = kette[0]
+	if h <= p.y: p = Vector3(p.x, h, p.z)
+	for i in range(1, kette.size()):
+		var a: Vector3 = kette[i - 1]; var b: Vector3 = kette[i]
+		if h > a.y and h <= b.y: p = a.lerp(b, (h - a.y) / maxf(b.y - a.y, 1e-4))
+		elif h > b.y and i == kette.size() - 1: p = Vector3(b.x, h, b.z)
+	return sk.global_transform * p
+
+# ---- Welt: Stehen ----
 func _welt() -> void:
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
@@ -42,14 +62,12 @@ func _welt() -> void:
 	spiel.zustand.minuten = 12 * 60
 	spiel.licht.ziel = 0.0
 	spiel.licht.stelle(0.0)
-	var kl := fall == "kloster"
-	var w := BrsHeld.fuer_spiel("Test", "Mensch", "Klosterschüler" if kl else "Wachsoldat")
+	var w := BrsHeld.fuer_spiel("Test", "Mensch", herkunft)
 	spiel.werte = w
-	if kl: spiel.zustand.aussehen = HeldFigur.vorgabe("Klosterschüler", "w")
-	if kl: w.ausruestung.erase("MAIN_HAND")
-	else: w.ausruestung["MAIN_HAND"] = {"base": "greatsword"}
-	w.ausruestung["CLOAK"] = {"base": "cloak"}
+	spiel.zustand.aussehen = HeldFigur.vorgabe(herkunft, g)
+	w.ausruestung.erase("MAIN_HAND")
 	w.ausruestung.erase("OFF_HAND")
+	w.ausruestung["CLOAK"] = {"base": "cloak"}
 	spiel.held_figur_neu("")
 	for n in ["mess", "oben", "leiste", "textfeld"]:
 		var k = spiel.ui.get(n)
@@ -58,33 +76,31 @@ func _welt() -> void:
 		spiel.herde.aus = true
 		spiel.herde.process_mode = Node.PROCESS_MODE_DISABLED
 	var h = spiel.held
-	# Zweihändergang (tragen.gd GANG_ZWEI -> „axt“); ein Zweihändermodell ist im Bau von main nicht (daten/waffen), darum der Gang allein
-	if not kl and h.waffengang == "" and h.anim and h.anim.has_animation("Gehen_axt"):
-		h.waffengang = "axt"; h.gang_w = HeldFigur.TAKT_GEHEN; h.renn_w = HeldFigur.TAKT_RENNEN
-	# 1570 (29.11.): von 19,15 nach Nordosten lief der Wachsoldat unter ein Hausdach (Bild main 18:13, verdeckt); vom freien Platz,
-	# auf dem die Klosterschülerin endet, nach Nordosten
-	h.setze(Vector2i(19, 15) if kl else Vector2i(16, 12), "DOWN")
+	# 1570 (29.11.): freier Platz ohne Hausdach (19,15; dort endete die Klosterschülerin im Bild vom 23.11.)
+	h.setze(Vector2i(19, 15), "DOWN")
 	spiel.kamera.nah = true
 	spiel.kamera.zoom = spiel.kamera.NAH
 	spiel.kamera.springe()
 	await _bilder(20)
-	# nach Nordosten: Kamera blickt nach Nordwesten, die rechte Seite des Helden zeigt zu ihr
-	# kloster: nach Nordwesten, von der Kamera weg (Rücken zu ihr)
-	h.geh_zu(h.global_position + (Vector3(-3.0, 0.0, -3.0) if kl else Vector3(3.0, 0.0, -3.0)))
-	await _bilder(int(OS.get_environment("BILD1570_WELT")) if OS.get_environment("BILD1570_WELT") != "" else 26)
+	var cam := root.get_camera_3d()
+	var f := -cam.global_transform.basis.z
+	f.y = 0.0
+	f = f.normalized()
+	# Rücken: Blick wie die Kamera; Seite: rechte Seite (Figur -X) zur Kamera, Blick (-f.z, f.x)
+	var d := f if fall == "stehen_ruecken" else Vector3(-f.z, 0.0, f.x)
+	h.rotation.y = atan2(d.x, d.z)
 	spiel.kamera.springe()
-	await _bilder(1)
+	await _bilder(30)
 	var ap := Gebiet.finde(h, "AnimationPlayer") as AnimationPlayer
-	if ap: ap.pause()
-	# 1570 (Rückmeldung 23.11., 09:31): halt() ließ den Helden in den Stand fallen; mitten im Schritt einfrieren, ohne Weg-Ende
+	var bew := ap.current_animation if ap else "?"
+	if ap and ap.current_animation != "":
+		ap.seek(0.5, true)
+		ap.pause()
 	h.process_mode = Node.PROCESS_MODE_DISABLED
 	await _bilder(2)
 	var sk := Gebiet.finde(h, "Skeleton3D") as Skeleton3D
-	var cam := root.get_camera_3d()
-	var p := (_knochen(sk, "lowerarm_r") + _knochen(sk, "hand_r")) * 0.5
-	if kl: p = (_knochen(sk, "spine_03") * 2.0 + _knochen(sk, "clavicle_l") + _knochen(sk, "upperarm_l")) * 0.25   # linkes Schulterblatt
-	print("WELT1570 Bewegung %s" % (ap.current_animation if ap else "?"))
-	await _speichern(cam.unproject_position(p))
+	print("WELT1570 %s %s %s Bewegung %s Umhang %s" % [herkunft, g, fall, bew, w.ausruestung.has("CLOAK")])
+	await _speichern(cam.unproject_position(_stelle(sk, stelle_h)))
 
 # ---- Kampf ----
 func _kampf() -> void:
@@ -99,6 +115,12 @@ func _kampf() -> void:
 	var main: Dictionary = (blatt["main"] as Dictionary).duplicate()
 	main["id"] = "handaxe"
 	blatt["main"] = main
+	# 1570 (30.11.): Herkunft und Geschlecht wie umhang_1570 Kampf (Tracht ganz, dazu der Umhang)
+	blatt["herkunft"] = herkunft
+	blatt["look"] = HeldFigur.vorgabe(herkunft, g)
+	var kl := BrsHeld.fuer_spiel("Test", "Mensch", herkunft).ausruestung.duplicate()
+	kl["CLOAK"] = {"base": "cloak"}
+	blatt["kleid"] = kl
 	p._start(7)
 	await _bilder(4)
 	var kf = p.fight
@@ -145,7 +167,5 @@ func _kampf() -> void:
 	cam.size = kf.base_size
 	cam.frustum_offset = kf.base_off
 	await _bilder(2)
-	print("KAMPF1570 Haltung %s, Waffe %s" % [halt, fg._waffe_id()])
-	# linke Flanke: neben spine_02 auf Höhe der Achsel, nach links (Figur +X)
-	var fl := sk.global_transform * (sk.get_bone_global_pose(sk.find_bone("spine_02")).origin + Vector3(0.22, 0.0, 0.0))
-	await _speichern(cam.unproject_position(fl))
+	print("KAMPF1570 %s %s Haltung %s, Waffe %s, Herkunft %s" % [herkunft, g, halt, fg._waffe_id(), fg._herkunft()])
+	await _speichern(cam.unproject_position(_stelle(sk, stelle_h)))
