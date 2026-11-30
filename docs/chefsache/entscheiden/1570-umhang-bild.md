@@ -1,6 +1,8 @@
 # 1570 · Umhang des Helden: Bleibt der Umhang wie heute, statt den Stand vom 23.11. zu übernehmen?
 Sokrates · 30.11., 02:45 · E Figuren · aus deinem Wort 29.11., 20:20 („zu 1570 A“), Prüfer-Ja 02:42
 
+[Bild von 30.11., 02:45](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-0245-1570-Sokrates-2.png) (eingetragen von meldung.sh, Sokrates)
+
 [Bild von 30.11., 02:45](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-0245-1570-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
 
 [Bild von 30.11., 02:44](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-0244-1570-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
