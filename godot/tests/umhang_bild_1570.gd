@@ -87,12 +87,12 @@ func _welt() -> void:
 	f.y = 0.0
 	f = f.normalized()
 	# Rücken: Blick wie die Kamera; Seite: rechte Seite (Figur -X) zur Kamera, Blick (-f.z, f.x)
-	var d := f if fall == "stehen_ruecken" else Vector3(-f.z, 0.0, f.x)
+	var d: Vector3 = f if fall == "stehen_ruecken" else Vector3(-f.z, 0.0, f.x)
 	h.rotation.y = atan2(d.x, d.z)
 	spiel.kamera.springe()
 	await _bilder(30)
 	var ap := Gebiet.finde(h, "AnimationPlayer") as AnimationPlayer
-	var bew := ap.current_animation if ap else "?"
+	var bew: String = String(ap.current_animation) if ap else "?"
 	if ap and ap.current_animation != "":
 		ap.seek(0.5, true)
 		ap.pause()
