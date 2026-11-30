@@ -35,6 +35,7 @@ jobs:
           python3 tools/meldung_regel_test.py
           python3 tools/meldung_bild_2044_test.py     # 2044 Bildzeile unter die Absenderzeile der Vorlage
           python3 tools/meldung_2039_test.py          # 2039 Bild/Film nur mit ansehen/ oder entscheiden/, Schaltflächen 👍 👎
+          python3 tools/meldung_2084_test.py          # 2084 Schaltflächen 👍 👎 auch unter Textvorlagen mit „👍 = A, 👎 = B“
           python3 tools/reaktionen_2039_test.py       # 2039 Tippen auf 👍/👎 wie eine Reaktion
           python3 tools/ueberblick_test.py            # 1313, 2039 Überblick, Aufträge fertig und mit Prüfer-Ja
           python3 tools/auftrag_test.py
@@ -64,6 +65,7 @@ jobs:
           python3 tools/lauf_2006_test.py       # 2006 offene Ü an den Arbeitsplaner hält jeden Fachkraft-Start (Zeilenregel, WEITER, Nachfolger, ue_start, plan)
           python3 tools/lauf_2012_test.py       # 2012 Auftrag steht/Nachfolger zu, sobald die Fachkraft angekommen ist
           python3 tools/lauf_2019_test.py       # 2019 Wochenzählung: Termin ohne --sperre, Rolle der Routine, frei unter der Laufsperre
+          python3 tools/leichen_1189_test.py    # 1189 Leichenprüfung alle 48 h an den Disponenten (K vor G, 800 Zeichen, Rückstufung)
           python3 tools/lauf_2035_test.py       # 2035 Besetzung trägt den Disponenten am Titel „Rufname – Disponent – …“
           python3 tools/lauf_2042_test.py       # 2042 Disponent klein: sonnet, TITEL, Zeitgrenze list_sessions, Wecker gebündelt
           python3 tools/lauf_2042b_test.py      # 2042 Teil 6 Wecker an Vorgangssitzung, Titel aus Startnachricht, Startrolle; Teil 9 LIEGT kurz
