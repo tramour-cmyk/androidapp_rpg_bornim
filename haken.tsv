@@ -1617,3 +1617,4 @@
 2026-11-30 15:25:06	probelauf	1702: Bild oder Film an den Chef nur aus dem gepushten Stand; nicht committet: godot/tests/dunkel_2127.gd. Erst committen und pushen; eigene Messläufe ohne Bild mit `MESS=`.	claude/technik-2127-dunkel
 2026-11-30 15:25:11	probelauf	1702: Bild oder Film an den Chef nur aus dem gepushten Stand; nicht committet: godot/tests/dunkel_2127.gd. Erst committen und pushen; eigene Messläufe ohne Bild mit `MESS=`.	claude/technik-2127-dunkel
 2026-11-30 16:14:07	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/fenja-1720-vordergrund
+2026-11-30 16:17:06	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/technik-2127-dunkel
