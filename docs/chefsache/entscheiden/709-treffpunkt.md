@@ -1,12 +1,12 @@
 # 709 · Angriffe treffen sichtbar: Soll jeder Angriff einen festen Treffpunkt bekommen, damit kein Hieb mehr in die Luft geht, für 45 bis 70 $?
-Sokrates · 30.11., 19:14 · E Kampf · aus deinem 👍 17:28 zu 709 B (Messung bis 15 $, dann Vorlage mit Weg und Kosten)
-Kurz: An main geht gut jeder vierte Angriff sichtbar ins Leere, Schaden fällt trotzdem; Ursachen belegt, Bau 45–70 $.
+Sokrates · 30.11., 19:18 · E Kampf · aus deinem 👍 17:28 zu 709 B (Messung bis 15 $, dann Vorlage mit Weg und Kosten)
+Kurz: An main gehen zwei von fünf Treffern sichtbar ins Leere, Schaden fällt trotzdem; Ursachen belegt, Bau 45–70 $.
 Beim Chef, weil: Geld
 
 Geprüft an: [Beleg 709 auf Zweig claude/kampf-709b](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/claude/kampf-709b/docs/entwurf/709-beleg.md) an f0da638795, Messung an main 6facb711a9 mit Kaufmodellen
 Bild: `docs/chefsache/bilder/709-ruhe.webp` (Spielkamera 450 × 733, mit Tusche wie im Spiel, gelb Klinge, rot Körper des Ziels)
 
-**Frage:** Im Kampf schlagen Held, Söldner und Gegner oft sichtbar daneben: die Waffe endet weit vor dem Körper des Ziels, der Text meldet trotzdem Treffer und Schaden. Im Bild steht der Söldner 2,51 m vom Goblin weg, still, und der Bericht sagt „landet einen Treffer … 14 Schaden“. Die Messung von heute (Auftrag aus deinem 👍 17:28) zählt an main in 276 Kämpfen (23 Gegnerarten, 4 Klassen, 3 Würfelfolgen) 1787 Treffer, 719 in die Luft und 35 zu tief. Das ist mehr als vor der Arena (Ida 29.11.: 594 in die Luft). Jede Ursache ist als roter Test belegt. Sollen wir es beheben, für 45 bis 70 $ zusätzlich?
+**Frage:** Im Kampf schlagen Held, Söldner und Gegner oft sichtbar daneben: die Waffe endet weit vor dem Körper des Ziels, der Text meldet trotzdem Treffer und Schaden. Im Bild endet die Klinge des Söldners 2,51 m vor dem Körper des Goblins, er steht still, und der Bericht sagt „landet einen Treffer … 14 Schaden“. Die Messung von heute (Auftrag aus deinem 👍 17:28) zählt an main in 276 Kämpfen (23 Gegnerarten, 4 Klassen, 3 Würfelfolgen) 1787 Treffer; davon gingen 719 in die Luft und 35 zu tief, zusammen 42 %. Das ist mehr als vor der Arena (Ida 29.11.: von 1659 Treffern 594 in die Luft). Jede Ursache ist als roter Test belegt. Sollen wir es beheben, für 45 bis 70 $ zusätzlich?
 
 **Votum:** „709 A“: Treffpunkt je Angriff bauen, Deckel 70 $ zusätzlich, Halt nach Schritt 1, wenn die Luftschläge bei Biss und Heldenhieb nicht mindestens halbiert sind.
 
@@ -23,7 +23,7 @@ Bild: `docs/chefsache/bilder/709-ruhe.webp` (Spielkamera 450 × 733, mit Tusche 
 **Auswertung:**
 - **A (Empfehlung):** (1) ein Treffpunkt je Angriff (Platz, Blick, Zeit nach allen Anpassungen) für jeden Angreifer; (2) kein Treffer ohne Treffpunkt: kommt die Figur nicht hin, würfelt die Regel nicht, sie geht erst hin; (3) Hiebe auch zwischen zwei Bildern prüfen; (4) Tabelle, alte Tests, Film an dich. 2–3 Sitzungen, 45–70 $. Halt nach (1), wenn Luftschläge bei Biss und Heldenhieb nicht mindestens halbiert sind.
 - **B:** 709 ruht; Angriffe ins Leere bleiben im Spiel.
-- **Stärkstes Gegenargument gegen A:** 709 hat schon 73 $ gekostet, und ein Umbau im Kampfkern kann neue Fehler bringen (2071 brachte fünf Rückschritte). Entkräftet: Heute liegt jede Ursache als roter Test vor, Halt nach Schritt 1 begrenzt den Verlust auf etwa 20 $, und alte Tests laufen mit.
+- **Stärkstes Gegenargument gegen A:** 709 hat schon 73 $ gekostet, und ein Umbau im Kampfkern kann neue Fehler bringen (2071 brachte fünf Rückschritte). Entkräftet: Heute liegt jede Ursache als roter Test vor, der Halt nach Schritt 1 begrenzt den Verlust auf eine von 2–3 Sitzungen, und alte Tests laufen mit.
 
 **Folgerungen:** A: Arbeitsplaner schreibt den Bauauftrag, Kampf baut auf claude/kampf-709b, Prüfer nach jedem Schritt, Film an dich. B: 709 ruht, Zweig bleibt.
 
