@@ -9,14 +9,18 @@ extends Node
 # Distance, Backstop); Kleidung über einen Käfig an jeden Körper gelegt (Roblox Creator Hub „Layered accessories“, 2026).
 # Hier ohne Simulation (Leistung am Handy, gleiches Bild in jedem Lauf):
 #  (1) GEWICHTE: Der Umhang hängt am Rumpf. Arm- und Fingergewichte gehen an das Schlüsselbein der Seite; das Schlüsselbein trägt
-#      nur die Schulterkappe um den Oberarm (bis OBEN unter dem Schultergelenk, nicht in der Rückenmitte), darunter spine_03: der
-#      gehobene Arm hebt keine Flanke (861, 656). Beingewichte an den Seitenbahnen gehen an das Becken: die Bahn schwingt nicht mit dem Oberschenkel
-#      vor den Unterarm (1676). Die Ecken werden so zurückgerechnet, dass die Form in „Stehen“ gleich bleibt.
+#      nur die Schulterkappe um den Oberarm (bis OBEN unter dem Schultergelenk, nicht in der Rückenmitte), darunter den Rumpf in
+#      der Höhe der Ecke (Becken bis spine_03, unter dem Becken der Oberschenkel der Seite): der gehobene Arm hebt keine Flanke
+#      (861, 656), und der Stoff bleibt an dem Körperteil, über dem er liegt. Beingewichte bleiben wie an main (das Bein schiebt die
+#      Bahn nach hinten und zur Seite), nur in Hüfthöhe gehen sie an den Seitenbahnen ans Becken. Die Ecken werden so
+#      zurückgerechnet, dass die Form in „Stehen“ gleich bleibt.
 #      PASSEN: ragt der Umhang in „Stehen“ zwischen Hüfte und Achsel weiter als UEBER über Schulter und Oberarm dieser Figur (am
-#      Netz gemessen), rückt die Seite so weit zur Mitte (Zwerg an main: Wulst an der Hüfte).
-#  (2) AUSWEICHEN: je Seite eine Korrekturform (FORM), die das Ende der Bahn (ab ANGEL nach außen zunehmend) nach hinten führt. Je
-#      Bild so weit gesetzt, dass kein Stück Bahn vor der Rückseite von Oberarm, Unterarm und Hand derselben Seite liegt (Arm als
-#      Kapseln, Dicke am Netz der Figur gemessen): der Arm liegt vor dem Umhang, sticht nicht durch und bleibt von der Seite frei.
+#      Netz gemessen), rückt die Seite so weit zur Mitte (Zwerg an main: Wulst an der Hüfte); an der Schulter nicht (PASS_OBEN).
+#  (2) AUSWEICHEN: je Seite eine Korrekturform (FORM), die die Bahn wie eine Tür um eine senkrechte Angel (ANGEL) nach hinten dreht
+#      (Kanten behalten ihre Länge, nichts wird gezogen). Je Bild so weit gesetzt, dass kein Stück Bahn vor der Rückseite von
+#      Unterarm und Hand derselben Seite liegt (Arm als Kapseln, Dicke am Netz der Figur gemessen).
+#  (3) BEIN: je Seite und Stufe eine Korrekturform (FORM_BEIN), die an den Seitenbahnen hinter dem Bein den Schwung des
+#      Oberschenkels nach vorn zurückdreht: die Bahn schwingt nicht vor den Unterarm (1676).
 # Gemessen: tests/umhang_1570.gd, tests/durchstich_1631.gd (beide lesen die Korrekturform je Bild).
 
 const FORM := ["umhang_weicht_l", "umhang_weicht_r"]
@@ -27,6 +31,7 @@ const ARM := ["upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring"
 const BEIN := ["thigh", "calf", "foot", "ball"]
 const RUMPF := ["pelvis", "spine", "neck", "clavicle", "upperarm"]
 const UEBER := 0.18                  # Oberarmlängen: so weit ragt der Umhang in „Stehen“ höchstens über Schulter und Oberarm (Mensch an main: 0,11 links, 0,22 rechts; Zwerg 0,26 und 0,33)
+const PASS_OBEN := Vector2(0.6, 0.45) # Oberarmlängen unter dem Schultergelenk: Passen voll – aus (an der Schulter liegt der Umhang auf der Kleidung, Stauchen sticht dort durch)
 const OBEN := Vector2(1.3, 0.9)      # Oberarmlängen unter dem Schultergelenk: Schlüsselbein aus – voll (die Kappe um den Oberarm folgt ihm wie an main, sonst sticht der Ärmel durch)
 const ACHSEL := Vector2(0.45, 0.9)  # Oberarmlängen um das Schultergelenk: Oberarmgewicht bleibt voll – geht ans Schlüsselbein (Schulterstück und Ärmel heben die Kappe mit, sonst stechen sie durch)
 const MITTE := Vector2(0.1, 0.4)     # Schulterbreiten (halbe) von der Mitte: Schlüsselbein aus – voll
@@ -229,7 +234,7 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 			var S: PackedVector3Array = tl[3]
 			for i in S.size():
 				var ax := absf(S[i].x - xm)
-				if (S[i].x >= xm) == (sd == 0) and ax > x_h: S[i].x = xm + (x_h + (ax - x_h) * f) * (1.0 if sd == 0 else -1.0)
+				if (S[i].x >= xm) == (sd == 0) and ax > x_h: S[i].x = xm + (x_h + (ax - x_h) * lerpf(f, 1.0, smoothstep(ys - PASS_OBEN.x * u, ys - PASS_OBEN.y * u, S[i].y))) * (1.0 if sd == 0 else -1.0)
 			tl[3] = S
 	var rand := [PackedFloat32Array(), PackedFloat32Array()]   # je Seite (0 links +X, 1 rechts) und Band: größter Abstand von der Mitte
 	for sd in 2:
@@ -302,6 +307,11 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 					var bleibt := (1.0 - smoothstep(ACHSEL.x * u, ACHSEL.y * u, p.distance_to(land["s" + sd_]))) if bn.begins_with("upperarm") else 0.0
 					schl[sd_] += w * (1.0 - bleibt)
 					if bleibt > 0.0: g[bi] = g.get(bi, 0.0) + w * bleibt
+				elif BEIN.any(func(x): return bn.begins_with(x)):
+					# an den Seitenbahnen in Hüfthöhe (über dem Hüftgelenk) ans Becken: im breiten Stand hebt der Oberschenkel dort keine Wulst
+					var sh := s_ * smoothstep((land["h"][0] as Vector3).y - 0.5 * u, (land["h"][0] as Vector3).y, p.y)
+					g[bi] = g.get(bi, 0.0) + w * (1.0 - sh)
+					g[name_bind["pelvis"]] = g.get(name_bind["pelvis"], 0.0) + w * sh
 				else:
 					g[bi] = g.get(bi, 0.0) + w
 			var k_top := smoothstep(ys - OBEN.x * u, ys - OBEN.y * u, p.y) * smoothstep(MITTE.x * xs, MITTE.y * xs, ax)
@@ -339,7 +349,7 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 				var pf: Vector3 = S0[i] + (A[i] as Transform3D).basis * (fv[i] - vs[i])
 				var axf := absf(pf.x - xm)
 				var sdf := 0 if S0[i].x >= xm else 1
-				if axf > x_h: pf.x = xm + (x_h + (axf - x_h) * float(f_form[fi][sdf])) * signf(pf.x - xm)
+				if axf > x_h: pf.x = xm + (x_h + (axf - x_h) * lerpf(float(f_form[fi][sdf]), 1.0, smoothstep(ys - PASS_OBEN.x * u, ys - PASS_OBEN.y * u, pf.y))) * signf(pf.x - xm)
 				fv[i] = Ai * pf
 				n_formen[fi][Mesh.ARRAY_VERTEX] = fv
 			# (2) Ausweichen: Drehung um die Angel, Winkel wächst ab der Angel über GELENK, über der Kappe aus
