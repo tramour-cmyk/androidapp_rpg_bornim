@@ -33,9 +33,9 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 - AE …76ZmTf, Disp. …77TzDK.
 - 1720 A, 709 A (Chef 20:19/20:21): Aufträge beim Arbeitsplaner. 2086 gemischt. 1773 (5 Profilfragen) und 1966 in den Rundblick.
 - 2126 Clara hält, Raster bis ~00:45; dann Vorlage; Arne sah 1 Fehler durchstich_1631 am Zweig (2145-Ü6), Clara 0: klären.
-- Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B, ab 30.11.).
+- Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B).
 - Läuft: 2024 Ruth; 2091, 2099, 2124 je ein Lauf.
 
 ## Übergabe
 
-- 30.11., 18:16, `…76Rze9` (~390 Tsd.): 15:03–18:10 im Archiv; 7 vergessene 👍 nachgetragen, gemischt 2029, 2071, 2129, 2125, 2127. Letzte Antwort: 18:09. Nachfolger: Sokrates – Leitung.
+- 30.11., 18:16, `…76Rze9` (~390 Tsd.): 15:03–18:10 im Archiv; gemischt 2029, 2071, 2129, 2125, 2127. Letzte Antwort: 18:09. Nachfolger: Sokrates – Leitung.
