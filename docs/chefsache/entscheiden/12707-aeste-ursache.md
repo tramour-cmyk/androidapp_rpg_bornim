@@ -1,6 +1,8 @@
 # 1270.7 · Sollen die übrigen Stoffe fern wieder wie früher gezeichnet werden, damit die fernen Äste im Tiefwald wie alt aussehen?
 Heike · 30.11., 01:46 · E Technik · aus deinem Wort 29.11., 14:37 („1270.7 A“)
 
+[Bild von 30.11., 01:52](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-0152-1270.7-Heike.webp) (eingetragen von meldung.sh, Heike)
+
 [Bild von 30.11., 01:47](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-0146-1270.7-Heike.webp) (eingetragen von meldung.sh, Heike)
 
 Kurz: Helle, dicke Äste im Tiefwald kommen nicht von den Blattkarten, sondern von den übrigen fern deckenden Stoffen.
