@@ -3,8 +3,8 @@
 # auf den Netzen des Spiels (HeldFigur.baue wie die Welt), Gehen (Ausrüstung der Tracht) und Gehen mit Zweihänder (Gehen_axt):
 #  UNTERARM: sichtbare Ecken von Unterarm und Hand (Gewicht lowerarm/hand/Finger), deren Strahl zur Spielkamera zuerst den Umhang trifft
 #    (Blick 30 Grad von oben, von vorn, schräg vorn und von der Seite des Arms), links und rechts getrennt gezählt (größte Zahl der Bilder).
-#  BREITE: größte Breite des Umhangs quer zum Körper (Achse Oberarm links-rechts, waagerecht) je Fall über alle Bilder, in cm (gegen main).
-# Rot (Ende 1), wenn links oder rechts eine Ecke unter dem Umhang liegt.
+#  BREITE: größte Breite des Umhangs quer zum Körper (Achse Hüftgelenk links-rechts, waagerecht) je Fall über alle Bilder, in cm (gegen main).
+# Rot (Ende 1), wenn links oder rechts eine Ecke unter dem Umhang liegt (Zählung wie umhang_1570 daneben ausgegeben, siehe _arm_bedeckt).
 # Run: godot --headless --path godot -s res://tests/unterarm_1676.gd [-- --nur=<Tracht>]   (ohne Kaufdateien „ohne Kauf“, 0)
 extends SceneTree
 
@@ -37,7 +37,7 @@ func _lauf() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--nur="): nur = a.substr(6)
 	var t0 := Time.get_ticks_msec()
-	var summe := {"l": 0, "r": 0}
+	var summe := {"l": 0, "r": 0, "la": 0, "ra": 0}
 	for h in HERKUENFTE:
 		if nur != "" and not h.begins_with(nur): continue
 		for g in ["m", "w"]:
@@ -54,7 +54,7 @@ func _lauf() -> void:
 			var mz := HeldFigur.baue({"herkunft": h, "volk": "HUMAN", "aussehen": {"geschlecht": g}, "ausruestung": az}, [])
 			if mz != null: await _figur("%s %s" % [h, g.to_upper()], mz, "Gehen_axt", summe)
 	for z in zeilen: print(z)
-	print("UNTERARM1676 %d Fälle, Ecken unter Umhang links %d rechts %d, %d s" % [faelle, summe["l"], summe["r"], (Time.get_ticks_msec() - t0) / 1000])
+	print("UNTERARM1676 %d Fälle, Ecken unter Umhang links %d rechts %d (wie umhang_1570 links %d rechts %d), %d s" % [faelle, summe["l"], summe["r"], summe["la"], summe["ra"], (Time.get_ticks_msec() - t0) / 1000])
 	print("UNTERARM1676 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 
@@ -83,7 +83,7 @@ func _figur(name: String, m: Node3D, bew: String, summe: Dictionary) -> void:
 		if c is HeldFigur.Haltung: haltung = c
 	ap.speed_scale = 0.0
 	var an := ap.get_animation(bew)
-	var arm := {"l": 0, "r": 0}; var arm_bild := {"l": -1, "r": -1}
+	var arm := {"l": 0, "r": 0}; var arm_bild := {"l": -1, "r": -1}; var arm_alt := {"l": 0, "r": 0}
 	var breit := 0.0
 	for b in BILDER:
 		ap.play(bew, 0.0)
@@ -100,12 +100,13 @@ func _figur(name: String, m: Node3D, bew: String, summe: Dictionary) -> void:
 		var N: PackedVector3Array = lage[1]
 		var gitter := _gitter(V, netz["tri"])
 		for s in ["l", "r"]:
-			var n := _arm_bedeckt(netz, V, N, gitter, s)
-			if n > arm[s]: arm[s] = n; arm_bild[s] = b
+			var nn := _arm_bedeckt(netz, V, N, gitter, s)
+			if nn[0] > arm[s]: arm[s] = nn[0]; arm_bild[s] = b
+			arm_alt[s] = maxi(arm_alt[s], nn[1])
 		breit = maxf(breit, _breite(netz, V, _posen, sk))
 	faelle += 1
-	summe["l"] += arm["l"]; summe["r"] += arm["r"]
-	var z := "UNTERARM1676 %s %s: Unterarm unter Umhang links %d rechts %d (Bild %d/%d), Umhang breit %.1f cm" % [name, bew, arm["l"], arm["r"], arm_bild["l"], arm_bild["r"], breit * 100.0]
+	summe["l"] += arm["l"]; summe["r"] += arm["r"]; summe["la"] += arm_alt["l"]; summe["ra"] += arm_alt["r"]
+	var z := "UNTERARM1676 %s %s: Unterarm unter Umhang links %d rechts %d (Bild %d/%d; wie umhang_1570 links %d rechts %d), Umhang breit %.1f cm" % [name, bew, arm["l"], arm["r"], arm_bild["l"], arm_bild["r"], arm_alt["l"], arm_alt["r"], breit * 100.0]
 	zeilen.append(z)
 	print(z)
 	if arm["l"] > GRENZE_ARM or arm["r"] > GRENZE_ARM:
@@ -115,9 +116,9 @@ func _figur(name: String, m: Node3D, bew: String, summe: Dictionary) -> void:
 	m.queue_free()
 	await process_frame
 
-# größte Breite des Umhangs quer zum Körper: Achse Oberarm links-rechts, waagerecht
+# größte Breite des Umhangs quer zum Körper (von hinten): Achse Hüftgelenk links-rechts, waagerecht
 func _breite(netz: Dictionary, V: PackedVector3Array, posen: Array, sk: Skeleton3D) -> float:
-	var bl := sk.find_bone("upperarm_l"); var br := sk.find_bone("upperarm_r")
+	var bl := sk.find_bone("thigh_l"); var br := sk.find_bone("thigh_r")
 	if bl < 0 or br < 0: return 0.0
 	var quer := ((posen[bl] as Transform3D).origin - (posen[br] as Transform3D).origin)
 	quer.y = 0.0
@@ -138,28 +139,33 @@ func _nach_update(sk: Skeleton3D) -> void:
 
 # Unterarm: sichtbare Ecken (Normale zur Kamera) von Unterarm/Hand der Seite s, deren Strahl zur Kamera zuerst den Umhang trifft;
 # Blick der Spielkamera der Welt (30 Grad von oben) von vorn, schräg vorn und von der Seite dieses Arms (von der anderen Seite und von
-# hinten deckt der Umhang den Arm zu Recht); größte Zahl
-func _arm_bedeckt(netz: Dictionary, V: PackedVector3Array, N: PackedVector3Array, g: Dictionary, s: String) -> int:
+# hinten deckt der Umhang den Arm zu Recht); größte Zahl -> [gezählt, wie umhang_1570]
+# 1676: umhang_1570 übersprang die ganze eigene Lage (Körper samt Schulter und Oberarm ist ein Netzstück mit dem Unterarm); dann zählte
+# ein Unterarm, den von der Seite die eigene Schulter verdeckt (Zweihänder vor der Brust, Strahl 18-58 cm durch Schulter und Oberarm),
+# als „unter dem Umhang“. Jetzt sperrt der eigene Körper, nur Unterarm und Hand dieser Seite nicht (gezählt wird, was man sieht)
+func _arm_bedeckt(netz: Dictionary, V: PackedVector3Array, N: PackedVector3Array, g: Dictionary, s: String) -> Array:
 	var art: PackedByteArray = netz["art"]
 	var soll := 3 if s == "l" else 4
-	var best := 0
+	var best := 0; var best_alt := 0
 	var vz := 1.0 if s == "l" else -1.0   # linke Seite +X
 	for gier in [0.0, 45.0 * vz, 90.0 * vz]:
 		# zur Kamera: Figur blickt nach +Z; Kamera vorn oben, um gier um die Hochachse gedreht
 		var zur := Vector3(0, sin(deg_to_rad(30.0)), cos(deg_to_rad(30.0))).rotated(Vector3.UP, deg_to_rad(gier))
-		var n := 0
+		var n := 0; var n_alt := 0
 		for i in V.size():
 			if art[i] != soll or N[i].dot(zur) < 0.2: continue
-			var h := _strahl_jede(V, netz, g, V[i] + N[i] * 0.002, zur, 0.6, netz["lage"][i])
-			if h >= 0 and (netz["umhang"] as Dictionary).get(h, false): n += 1
-		best = maxi(best, n)
-	return best
+			var h: Array = _strahl_jede(V, netz, g, V[i] + N[i] * 0.002, zur, 0.6, netz["lage"][i], soll)
+			if h[0] >= 0 and (netz["umhang"] as Dictionary).get(h[0], false): n += 1
+			if h[1] >= 0 and (netz["umhang"] as Dictionary).get(h[1], false): n_alt += 1
+		best = maxi(best, n); best_alt = maxi(best_alt, n_alt)
+	return [best, best_alt]
 
-# erster Treffer einer anderen Lage (gleich welche Seite) -> Lage oder -1
-func _strahl_jede(V: PackedVector3Array, netz: Dictionary, g: Dictionary, von: Vector3, dir: Vector3, weit: float, l: int) -> int:
-	var tri: PackedInt32Array = netz["tri"]; var lage: PackedInt32Array = netz["lage"]
+# erster Treffer außer Unterarm/Hand dieser Seite (art soll) -> [Lage oder -1, wie umhang_1570: erster Treffer einer anderen Lage]
+func _strahl_jede(V: PackedVector3Array, netz: Dictionary, g: Dictionary, von: Vector3, dir: Vector3, weit: float, l: int, soll: int) -> Array:
+	var tri: PackedInt32Array = netz["tri"]; var lage: PackedInt32Array = netz["lage"]; var art: PackedByteArray = netz["art"]
 	var bis := von + dir * weit
 	var best := INF; var bl := -1
+	var best_alt := INF; var bl_alt := -1
 	var schritte := int(ceil(weit / (ZELLE * 0.5)))
 	var gesehen := {}
 	var zellen := {}
@@ -175,12 +181,14 @@ func _strahl_jede(V: PackedVector3Array, netz: Dictionary, g: Dictionary, von: V
 						if gesehen.has(t): continue
 						gesehen[t] = true
 						var lt := lage[tri[t]]
-						if lt == l: continue
+						var eigen := lt == l and (art[tri[t]] == soll or art[tri[t + 1]] == soll or art[tri[t + 2]] == soll)
+						if eigen: continue
 						var hit = Geometry3D.segment_intersects_triangle(von, bis, V[tri[t]], V[tri[t + 1]], V[tri[t + 2]])
 						if hit == null: continue
 						var d := von.distance_to(hit)
 						if d < best: best = d; bl = lt
-	return bl
+						if lt != l and d < best_alt: best_alt = d; bl_alt = lt
+	return [bl, bl_alt]
 
 func _sammle(sk: Skeleton3D) -> Dictionary:
 	var V := PackedVector3Array(); var N := PackedVector3Array()
