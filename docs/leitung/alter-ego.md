@@ -21,10 +21,11 @@ Sitzung session_01Hmoj76ZmTfFgy2jAT4ek5n (seit 30.11., 18:32, Uhr Supervisor-Run
 - Erste Nachricht, ein Codeblock mit allem (Chef 26.11., 10:31 „Nicht mit 2 Zeilen“): „Du bist Alter Ego, das zweite Paar Augen des Chefs, kein zweiter Sokrates. Lies docs/leitung/alter-ego.md und arbeite danach. Zuerst: Benenne diese Sitzung ‚Alter Ego – Supervisor (TT.MM.)‘, lege die Uhr ‚Supervisor-Runde‘ per send_later 60 Min. an, schalte die alte Uhr <trig> ab (enabled=false), melde Sokrates (<Kennung>) deine Sitzungskennung und archiviere danach den Vorgänger <Kennung>. Starttexte an den Chef immer als ein Codeblock.“ Modell und Umgebung wählt der Chef beim Anlegen.
 
 
-**Offen aus Übergabe 18:25:** 1998 wartet auf 2073, 2077 auf 1998; 1720 und 709 beim Chef (Telegram); Disponent bei 284 Tsd. (20:22), Neustart ab 300.
+**Offen aus Übergabe 18:25:** 1998 wartet auf 2073, 2077 auf 1998; 1720 und 709 beim Chef (Telegram); Disponent-Neustart 21:24 veranlasst: Nachfolger meldet Kennung, Lauf-Uhr trig_017QbVeK… umhängen, …77TzDK archivieren, Kosten Betrieb.
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 30.11., 21:24 Runde: Disponent …77TzDK 344 Tsd. → Neustart in Vertretung (startet Nachfolger selbst, Uhr hänge ich um), Sokrates 275; Wecker ok; 709 A (Chef 20:21) beim Arbeitsplaner. Ich 212 Tsd.
 - 30.11., 20:24 Runde: Disponent 284 Tsd. (Neustart nach Lauf 21:03), Sokrates 243; Wecker ok; 2142/2136/1694-Ü85/86 warten auf Figur-Platz (6/6), kein Hänger; Testbitten B302-Ü35/2098-Ü4 an Sokrates. Ich 205 Tsd. Prüfen 21:22.
 - 30.11., 19:24 Runde: Vorgänger legte Uhr trig_013XqqMa… an mich (19:22), alte aus, …77W4Er archiviert, 6,98 $ auf Betrieb. Disponent 212 Tsd./1 h, Sokrates 193; Wecker ok. 2024/B302: Deckel 50 $ (Chef 25.11., 16:47) → Figur darf. 709-Vorlage geprüft (3 Punkte, eingebaut). An Sokrates: 3 „Auftrag steht“ ohne Start (2098/2142/2136), 9 Zeilen bei ihm, 1998-Ü1 ohne Halter, 2126-Ü8. Prüfen 20:22.
 - 30.11., 18:35 Nachfolger …76ZmTf übernommen (Titel stand); create_trigger Supervisor-Runde vom Rechteprüfer gesperrt → Chef-Wort angefragt; alte Uhr bleibt an, Vorgänger nicht archiviert bis neue Uhr steht; Kennung an Sokrates und Disponent.
