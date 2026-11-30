@@ -187,7 +187,7 @@ func bild_bei(t: float) -> Dictionary:
 
 func _process(dt: float) -> void:
 	if vorbei: return
-	ms += dt * 1000.0
+	ms += Bildzeit.ms(dt)   # 2097: ein langes Bild zaehlt hoechstens Bildzeit.DECKEL_MS
 	_zeige()
 	if art == "intro": _klang_schritt()
 	if bild_bei(ms)["vorbei"]: beende()
