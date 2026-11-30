@@ -1448,7 +1448,9 @@ func _shake() -> void:
 		hurt_at = -1.0
 		model.position = model_rest + taumel_off
 		return
-	var dx: float = sin(kampfort.clock_ms / 30.0) * 4.0 * h * kampfort.m_per_dp(global_position)
+	# B302-Ü31 (aufschlag_2024: Kopf bewegt +0,13 s nach dem Aufschlag): das Zittern beginnt beim Treffer (Stelle ab hurt_at) und
+	# schlägt zuerst vom Angreifer weg; vorher lief es nach der Uhr, und begann es zum Angreifer hin, nahm 2071 die erste Halbwelle weg
+	var dx: float = sin((kampfort.clock_ms - hurt_at) / 30.0) * 4.0 * h * kampfort.m_per_dp(global_position)
 	# 2071 (wolf_mess_438: der Kiefer des Wolfs 1 Bild −0,028 m im Becken, weil das Zittern den Helden 1–2 cm in den Biss schob): nie
 	# zum Angreifer hin, nur quer und von ihm weg
 	var v := Vector3(dx, 0, 0)
@@ -1456,6 +1458,8 @@ func _shake() -> void:
 		var d := Vector3(zittern_von.x - global_position.x, 0.0, zittern_von.z - global_position.z)
 		if d.length() > 0.01:
 			d = d.normalized()
+			if d.x > 0.0:
+				v = -v
 			if v.dot(d) > 0.0:
 				v -= d * v.dot(d)
 	model.position = model_rest + inv * (v + Vector3(sway, 0, 0))
@@ -2791,6 +2795,12 @@ func _hieb(other, weiter := 0.0, nm := "Hieb") -> int:
 	# Waffe durch den Hieb gegen den Körper des Ziels (HIEB_TIEF darin, daneben [weiter] davor), Aufschlag im nächsten Punkt; der
 	# eigene Körper bleibt HIEB_KOERPER_LUFT vor Körper und Schild. Ohne gemessenen Weg wie bisher (info „hieb“)
 	var auf: float = float(h[1]) / maxf(float(tempo.get(nm, 1.0)), 0.1) + HIEB_VERZUG if nm == "Prankenhieb" else float(h[1])
+	# B302-Ü31 (aufschlag_2024 an Mischstand mit main: Reaktion −0,03 s): das Bild zeigt die Pranke am Ziel erst im ersten Bild, dessen
+	# Stelle in der Bewegung den Aufschlag erreicht; bei 30 Bildern/s lag Stelle 0,40 s vor dem Aufschlag 0,417 s (Pranke 0,58 m statt
+	# 0,43 m am Ziel), der Held zuckte ein Bild zu früh. Darum die Zeit bis zum Aufschlag auf ganze Bilder aufgerundet
+	if nm == "Prankenhieb":
+		var dt := maxf(get_process_delta_time(), 1.0 / 120.0)
+		auf = ceilf((auf - HIEB_VERZUG) / dt - 0.01) * dt + HIEB_VERZUG
 	# nur mit Waffe in der Hand (_hold); Krogg trägt sie im Modell, dann wäre der Kopf die Waffe (_hieb_bahn beim Tier)
 	var bb: Array = _hieb_bahn("Hieb", deg_to_rad(float(hieb[2]))) if nm == "Hieb" and traegt().any(func(g): return g[2] != "" and not String(g[2]).to_lower().contains("shield")) else []
 	if not bb.is_empty():
