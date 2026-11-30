@@ -1,6 +1,8 @@
 # 1270.7 · Ferne Äste wieder wie früher: Passt dir das Bild, kommt es in den nächsten Testbuild?
 Sokrates · 30.11., 07:08 · E Technik · nach deinem 👍 06:09 („1270.7 A“), Prüfer-Ja 07:03
 
+[Bild von 30.11., 07:06](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-0706-1270.7-Sokrates-2.png) (eingetragen von meldung.sh, Sokrates)
+
 [Bild von 30.11., 07:06](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-0706-1270.7-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
 
 Kurz: Nach deinem 1270.7 A sehen die fernen Äste im Tiefwald wieder aus wie früher, der Texturspeicher bleibt rund ein Viertel; Votum A: Bild passt, in den nächsten Testbuild, ins Spiel nach deinem Test am Handy.
