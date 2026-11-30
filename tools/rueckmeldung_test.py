@@ -8,7 +8,7 @@ def g(*a, cwd=None): return subprocess.run(["git"] + list(a), cwd=cwd, check=Tru
 g("init", "-q", "--bare", "-b", "main", o)
 g("clone", "-q", o, A); g("config", "user.email", "t@t", cwd=A); g("config", "user.name", "t", cwd=A); g("checkout", "-q", "-b", "main", cwd=A)
 os.makedirs(os.path.join(A, "docs")); os.makedirs(os.path.join(A, "tools"))
-for f in ("rueckmeldung.py", "chefwort.py", "uebergabe.py", "startbar.py", "bereiche.py", "vorgang.py"):
+for f in ("rueckmeldung.py", "chefwort.py", "uebergabe.py", "startbar.py", "bereiche.py", "vorgang.py", "liegt.py"):
     os.symlink(os.path.join(HIER, f), os.path.join(A, "tools", f))
 open(os.path.join(A, "docs", "LISTE-VORGAENGE.md"), "w").write(
     "# Vorgangsliste\n\n| Nr. | Titel | Besitzer | Kl. | Stand | wartet auf | Zweig | Build | Bereich | Kosten |\n|---|---|---|---|---|---|---|---|---|---|\n"
@@ -24,7 +24,10 @@ open(os.path.join(A, "docs", "LISTE-VORGAENGE.md"), "w").write(
     "| 9015 | Fackel im Keller | Jerry | K | startbar | – | – | – | E Welt | – |\n"
     "| 9016 | Tür im Keller | Tom | K | startbar | – | – | – | E Welt | – |\n"
     "| 9017 | Tor im Hof | Tom | K | startbar | – | – | – | E Welt | – |\n"
-    "| 9018 | Tür im Turm | Tom | K | startbar | – | – | – | E Welt | – |\n")
+    "| 9018 | Tür im Turm | Tom | K | startbar | – | – | – | E Welt | – |\n"
+    "| 9021 | Beleg im Zweig bilder | Spike | M | startbar | – | – | – | B Werkzeuge | – |\n"
+    "| 9022 | Werkzeug fehlt auf main | Spike | M | startbar | – | – | – | B Werkzeuge | – |\n"
+    "| 9023 | Werkzeug per cherry-pick | Spike | M | startbar | – | – | – | B Werkzeuge | – |\n")
 open(os.path.join(A, "docs", "ARBEIT-BETRIEB.md"), "w").write("**Nächste freie Vorgangsnummer: 9100**\n")
 open(os.path.join(A, "docs", "ARBEIT-BESETZUNG.md"), "w").write(
     "| Rolle | Sitzung | Vorgang | Zweig | seit |\n|---|---|---|---|---|\n| Prüfer | [P](https://claude.ai/code/session_PR1) | – | – | 21.11. |\n")
@@ -484,6 +487,40 @@ rc, out = rm_lauf("rueckmeldung", "9017", "fertig: kurz, Commit 1a2b3c4", zeit="
 # 2060: ältere Rückmeldungen gehen jetzt ins Archiv (es entsteht); die kurze bleibt als letzte unverändert in der Datei
 soll("2042: kurze Rückmeldung unverändert (2060: als letzte in der Datei)", "> fertig: kurz, Commit 1a2b3c4\n" in datei("9017")
      and "> fertig: kurz, Commit 1a2b3c4\n" not in g("show", "origin/main:docs/vorgang/archiv/9017.md", cwd=A), out)
+
+# 2082 (Erna 2039-Ü9, 2084-Ü6, 2078): Zeile „auf main, Vollzug mit Commit“ zu einem Werkzeug nur, wenn der Commit auf main gehört und
+# dort fehlt: (a) Commit nur im Zweig bilder → keine Zeile; (b) erst nach dem Ja des Prüfers (CLAUDE.md 8), nicht bei „fertig“;
+# (c) cherry-pick mit neuem Hash gilt als auf main (patch-id); echter Fehlfall nach Prüfer-Ja → Zeile bleibt
+import liegt
+B = os.path.join(d, "b"); g("clone", "-q", o, B); g("config", "user.email", "t@t", cwd=B); g("config", "user.name", "t", cwd=B)
+def neu_commit(zweig, datei_, basis="origin/main"):
+    g("checkout", "-q", "-B", zweig, basis, cwd=B)
+    open(os.path.join(B, datei_), "w").write(zweig + datei_ + "\n"); g("add", "-A", cwd=B); g("commit", "-q", "-m", datei_, cwd=B)
+    return g("rev-parse", "HEAD", cwd=B).strip()
+g("fetch", "-q", "origin", cwd=B)
+c_bild = neu_commit("bilder", "beleg.txt"); g("push", "-q", "origin", "bilder", cwd=B)
+c_werk = neu_commit("werk-9022", "tools_werk.txt"); g("push", "-q", "origin", "werk-9022", cwd=B)
+c_pick = neu_commit("werk-9023", "tools_pick.txt"); g("push", "-q", "origin", "werk-9023", cwd=B)
+g("fetch", "-q", "origin", cwd=B); neu_commit("main", "anderes.txt")
+g("cherry-pick", c_pick, cwd=B); c_pick_main = g("rev-parse", "HEAD", cwd=B).strip(); g("push", "-q", "origin", "main", cwd=B)
+g("fetch", "-q", "origin", cwd=A)
+soll("2082 Probe: cherry-pick hat neuen Hash", c_pick != c_pick_main, (c_pick, c_pick_main))
+soll("2082 liegt.auf_main: cherry-pick mit neuem Hash → True (patch-id)", liegt.auf_main(c_pick[:9], A) is True, liegt.auf_main(c_pick[:9], A))
+soll("2082 liegt.auf_main: Commit nur im Zweig bilder → False", liegt.auf_main(c_bild[:9], A) is False, liegt.auf_main(c_bild[:9], A))
+soll("2082 liegt.auf_main: Commit nur im Werkzeugzweig → False", liegt.auf_main(c_werk[:9], A) is False, liegt.auf_main(c_werk[:9], A))
+soll("2082 liegt.auf_main: unbekannter Commit → None", liegt.auf_main("deadbee", A) is None, liegt.auf_main("deadbee", A))
+VOLL = "auf main, Vollzug mit Commit"
+for nr, c, fall in (("9021", c_bild, "a bilder"), ("9022", c_werk, "Fehlfall"), ("9023", c_pick, "c cherry-pick")):
+    rc, out = rm_lauf("rueckmeldung", nr, "fertig: Werkzeug gebaut, Test grün, Commit %s" % c[:9], "--sitzung", "Spike", zeit="21.11., 22:10")
+    t = datei(nr)
+    soll("2082 (%s, b): „fertig“ vor Prüfer-Ja → keine Zeile „%s“" % (fall, VOLL), rc == 0 and VOLL not in t and "Prüfer" in t, (rc, out, t[-700:]))
+    rc, out = rm_lauf("rueckmeldung", nr, "ja, geprüft an %s" % c[:9], "--sitzung", "Prüfer", zeit="21.11., 22:20")
+    t = datei(nr)
+    if nr == "9022":
+        soll("2082 (Fehlfall): nach Prüfer-Ja, Commit nicht auf main → Zeile „%s“ an die Fachkraft" % VOLL,
+             rc == 0 and re.search(r"\| 9022-Ü\d+ \| Spike \| %s: %s steht nicht auf origin/main[^|]*\| 21\.11\., 22:20 \|" % (VOLL, c[:9]), t), (rc, out, t[-700:]))
+    else:
+        soll("2082 (%s): nach Prüfer-Ja keine Zeile „%s“" % (fall, VOLL), rc == 0 and VOLL not in t and "ja des Prüfers" in t, (rc, out, t[-700:]))
 
 print("rueckmeldung_test: %s" % ("alles grün" if not fehl else "%d FEHL" % fehl))
 sys.exit(1 if fehl else 0)
