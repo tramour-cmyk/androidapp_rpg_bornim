@@ -3378,6 +3378,23 @@ func laub_bilder() -> void:
 		var gpu: Array = []
 		var w := await _bildrate_fenster(func(): gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp)))
 		var gw := Messung.werte(gpu)
+		# 1270.7 A: Blattkarten (Stoffe mit schnitt > 0, Durchsicht und Zwilling fern), davon deckend ohne Ausschnitt (DECKEND oder schnitt 0)
+		var karten := {}
+		var karten_deckend := 0
+		for mi in gebiet.find_children("*", "MeshInstance3D", true, false):
+			for i in (mi as MeshInstance3D).mesh.get_surface_count():
+				var m := (mi as MeshInstance3D).get_surface_override_material(i) as ShaderMaterial
+				if m: karten[m] = true
+		for d in gebiet.zwilling.keys() + gebiet.zwilling.values(): karten[d] = true
+		var n_karten := 0
+		for m: ShaderMaterial in karten:
+			var orig = gebiet.zwilling.find_key(m)
+			var ist: float = float(m.get_shader_parameter("schnitt")) if m.get_shader_parameter("schnitt") != null else 0.0
+			var war: float = float(orig.get_shader_parameter("schnitt")) if orig and orig.get_shader_parameter("schnitt") != null else 0.0
+			if ist <= 0.0 and war <= 0.0: continue
+			n_karten += 1
+			if ist <= 0.0 or m.shader.code.contains("#define DECKEND"): karten_deckend += 1
+		print("LAUB1270_7 %s: Blattkarten %d, davon deckend ohne Ausschnitt %d" % [o[0], n_karten, karten_deckend])
 		print("LAUB1270_7 %s: Grafikzeit %.1f ms je Bild, Bilder/s %.1f, Zeichenaufrufe %d, Grafikspeicher %.0f MB (Bilder %.0f MB), 3D-Bilder gerechnet %s, Bildlager %s, Deckend fern %s" % [o[0],
 			1000.0 / maxf(float(gw.get("fps", 0.0)), 0.001) if not gw.is_empty() else -1.0, float(w["fps"]), int(w["zeichen"]),
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,

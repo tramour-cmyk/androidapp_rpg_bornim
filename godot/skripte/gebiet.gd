@@ -592,8 +592,8 @@ func baue_zellen(n: Node) -> void:
 
 # 1270.7 Nr. 3 (1270.5 A, LISTE-TECHNIK-PRAXIS Rang 3): ein Stoff mit discard schaltet das fruehe Verwerfen (Tiefe vor dem Faerben)
 # ab. Was fern nichts verwirft, bekommt die Variante DECKEND (toon.gdshader ohne discard): alle toon-Stoffe ausser der Durchsicht nahe
-# (laub), den Gruppen (weg) und ausgeschnittenen Stoffen ausserhalb des Laubs; die deckenden Zwillinge der Blattkarten (831) fern ohne
-# Schnitt. Was weiter verwirft, bekommt eine Schablone: Godot mobile zeichnet Stoffe mit Schablone nach allen ohne
+# (laub), den Gruppen (weg) und ausgeschnittenen Stoffen (auch die Zwillinge der Blattkarten 831 fern, 1270.7 A). Was weiter
+# verwirft, bekommt eine Schablone: Godot mobile zeichnet Stoffe mit Schablone nach allen ohne
 # (render_forward_mobile.h SortByKeyAndStencil, Godot 4.5-stable, gelesen 29.11.), render_priority wirkt im Deckenden nicht.
 # DECKEND_FERN=0 schaltet ab (Vergleich alt, Beleglauf)
 static var deckend_shader := {}   # Shader -> Variante DECKEND
@@ -620,8 +620,6 @@ func deckend_fern(n: Node) -> void:
 	for key in gruppen:
 		for e in gruppen[key]["mats"]: if e["m"]: bleibt[e["m"]] = true
 	var fertig := {}
-	var zw := {}
-	for d in zwilling.values(): zw[d] = true
 	for mi in ([n] + n.find_children("*", "MeshInstance3D", true, false)):
 		if not mi is MeshInstance3D: continue
 		for i in (mi as MeshInstance3D).mesh.get_surface_count():
@@ -629,8 +627,9 @@ func deckend_fern(n: Node) -> void:
 			if m == null or fertig.has(m) or m.shader == null or not m.shader.code.contains("uniform float schnitt"): continue
 			fertig[m] = true
 			var schnitt := float(m.get_shader_parameter("schnitt") if m.get_shader_parameter("schnitt") != null else 0.0)
-			if zw.has(m): m.set_shader_parameter("schnitt", 0.0)   # Blattkarte fern deckend
-			elif bleibt.has(m) or schnitt > 0.0:
+			# 1270.7 A (Chef 29.11., 14:37): Blattkarten fern (Zwilling mit schnitt > 0) schneiden weiter aus, mit Schablone; deckend
+			# zeigte schnitt 0 die Farbe der durchsichtigen Kartenteile (ferne Aeste hell und dick)
+			if bleibt.has(m) or schnitt > 0.0:
 				m.shader = mit_schablone(m.shader)
 				continue
 			m.shader = deckend(m.shader)
