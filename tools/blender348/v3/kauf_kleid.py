@@ -448,18 +448,45 @@ _rf = [f_ for f_ in QF if _armw[list(f_)].mean() <= ARM_HAUT]
 _bv_rumpf = BVHTree.FromPolygons([Vector(v) for v in QV], _rf)
 _teil8 = np.array([TEILNAMEN[int(t)] for t in tl[ist_kleid]])
 _WKm = WKq.copy()   # Gewichte wie main (nur naechste Flaeche)
-_n_rumpf = 0
+# Übergang zur Achsel (Kerbe am Ärmelansatz, Bild Wiebke 29.11., 15:22): voll Rumpf bis Oberarmgelenk - RUMPF_VOLL, darüber bis
+# - RUMPF_NULL gleitend zu den Gewichten der nächsten Fläche (in der Achsel geht der Stoff mit dem Arm, Quelle S. 4)
+_gel2 = min(QP_MAT[n].translation.z for n in ('upperarm_l', 'upperarm_r'))
+_ru1 = float(os.environ.get('RUMPF_VOLL', '0')); _ru0 = float(os.environ.get('RUMPF_NULL', '-1'))
+_n_rumpf = 0; _umg = []
+# Nur wo die Armfläche gegen das Kleid zeigt (Winkel der Normalen über ARM_WINKEL, Quelle S. 2 Abschn. 3.1: 35 Grad); vorn an der
+# Brust zeigt die Vorderseite des Oberarms wie das Kleid, dort bleibt die nächste Fläche (sonst Stufe quer über die Brust)
+ARM_WINKEL = float(os.environ.get('ARM_WINKEL', '0'))
 for i in _ENG_I:
-    c, _, fi, _ = qbvh.find_nearest(Vector(VK2[i]))
+    c, fn_, fi, _ = qbvh.find_nearest(Vector(VK2[i]))
     if fi is None: continue
     ecken = list(QF[fi]); d = np.linalg.norm(QV[ecken] - np.array(c), axis=1)
     w = 1.0 / np.maximum(d, 1e-4); _WKm[i] = (w[:, None] * WQ[ecken]).sum(0) / w.sum()
     WKq[i] = _WKm[i]
-    if _robust and _teil8[i] not in ARMKLEID and _armw[ecken].mean() > ARM_HAUT:
+    _gegen = ARM_WINKEL <= 0 or float(np.dot(_NK8[i], np.array(fn_))) < np.cos(np.radians(ARM_WINKEL))
+    _t = float(np.clip((_gel2 - _ru0 - VK2[i, 2]) / max(_ru1 - _ru0, 1e-3), 0.0, 1.0)) if _ru1 > 0 else 1.0
+    if _robust and _teil8[i] not in ARMKLEID and ((_armw[ecken].mean() > ARM_HAUT and _gegen) or (_ru1 > 0 and 0.0 < _t < 1.0)):
         c, _, fi, _ = _bv_rumpf.find_nearest(Vector(VK2[i]))
         if fi is None: continue
         ecken = list(_rf[fi]); d = np.linalg.norm(QV[ecken] - np.array(c), axis=1)
-        w = 1.0 / np.maximum(d, 1e-4); WKq[i] = (w[:, None] * WQ[ecken]).sum(0) / w.sum(); _n_rumpf += 1
+        w = 1.0 / np.maximum(d, 1e-4)
+        WKq[i] = _t * (w[:, None] * WQ[ecken]).sum(0) / w.sum() + (1.0 - _t) * _WKm[i]; _n_rumpf += 1; _umg.append(int(i))
+# Kerbe am Ärmelansatz (Bild Wiebke 29.11., 15:22; Messbild 30.11.: Stufe quer über die Brust, oben Kleid mit Oberarmanteil von der
+# Schulterhaut, darunter umgestellte Ecken ohne): zwischen umgestellten Ecken und ihren eng anliegenden Nachbarn (RUMPF_RING Ringe)
+# RUMPF_GLATT Runden Nachbarmittel, damit das Gewicht übergeht statt springt (Quelle S. 2, Abschn. 3.3: Gewichte glätten statt springen)
+_gl2 = int(os.environ.get('RUMPF_GLATT', '0'))
+if _robust and _gl2 and _n_rumpf:
+    _nb2 = [set() for _ in range(len(VK2))]
+    for f_ in KF:
+        for a_ in f_:
+            if ENG_K[a_] and _teil8[a_] not in ARMKLEID: _nb2[a_].update(b_ for b_ in f_ if b_ != a_ and ENG_K[b_] and _teil8[b_] not in ARMKLEID)
+    _zone2 = set(_umg)
+    for _ in range(int(os.environ.get('RUMPF_RING', '3'))): _zone2 = _zone2.union(*[_nb2[i] for i in _zone2])
+    for _ in range(_gl2):
+        _w = WKq.copy()
+        for i in _zone2:
+            if _nb2[i]: _w[i] = 0.5 * WKq[i] + 0.5 * WKq[list(_nb2[i])].mean(0)
+        WKq = _w
+    print('ARM RUMPF GLATT 2074 %d Ecken, %d Runden' % (len(_zone2), _gl2))
 _n_naht = 0
 if _robust:
     for g_ in _naht:
@@ -698,11 +725,14 @@ _flanke8(VK3, WKq, 'vorher')
 # Höhe und Seite; bis 4 cm darüber weich auslaufend (Übergang zum Ärmel). FLANKE_LUFT=0: aus
 FLANKE_LUFT = float(os.environ.get('FLANKE_LUFT', '0.015'))
 FLANKE_TEILE = tuple(os.environ.get('FLANKE_TEILE', 'chain').split(','))   # Rumpfkleid (Kittel, Kettenhemd); Gürtel und Hose bleiben
-_n_fl = 0; _gel8 = _zo8 + 0.06   # Oberarmgelenk
+_n_fl = 0; _n_ae = 0; _gel8 = _zo8 + 0.06
+_fl1 = float(os.environ.get('FLANKE_VOLL', '0.07')); _fl0 = float(os.environ.get('FLANKE_NULL', '0.03'))   # Stauchen voll bis Oberarmgelenk - _fl1, aus ab - _fl0   # Oberarmgelenk
 if _robust and FLANKE_LUFT > 0:
     # gestaucht statt abgeschnitten (abgeschnitten legten sich Vorder- und Rückseite übereinander, Innenseite sichtbar): je Höhe (±2 cm) und
     # Seite wird der seitliche Abstand zwischen 70 % der Hautbreite und dem äußersten Kleid linear auf 70 % bis Haut + FLANKE_LUFT abgebildet
-    _kan = np.where(ENG_K & np.isin(_teil8, FLANKE_TEILE) & (VK3[:, 2] > _zu8) & (VK3[:, 2] < _gel8 - 0.03) & (WKq[:, _ARM_Q].sum(1) < 0.5))[0]
+    FLANKE_AERMEL = float(os.environ.get('FLANKE_AERMEL', '0'))
+    _kae = np.where(np.isin(_teil8, ARMKLEID) & (VK3[:, 2] > _zu8) & (VK3[:, 2] < _gel8 - _fl0))[0] if FLANKE_AERMEL > 0 else np.array([], int)
+    _kan = np.where(ENG_K & np.isin(_teil8, FLANKE_TEILE) & (VK3[:, 2] > _zu8) & (VK3[:, 2] < _gel8 - _fl0) & (WKq[:, _ARM_Q].sum(1) < float(os.environ.get('FLANKE_ARM', '0.5'))))[0]
     # Haut- und Kleidbreite je cm Höhe und Seite, über ±FLANKE_GLATT gemittelt (sprang die Abbildung von Höhe zu Höhe, klappten Dreiecke um)
     _neu8 = VK3.copy(); _gl8 = float(os.environ.get('FLANKE_GLATT', '0.05'))
     _zz = np.arange(_zu8 - 0.1, _gel8 + 0.1, 0.01)
@@ -719,11 +749,35 @@ if _robust and FLANKE_LUFT > 0:
             if not (np.isfinite(haut_) and np.isfinite(aussen)): continue
             grenze = haut_ + FLANKE_LUFT; ab = 0.7 * haut_; x_ = abs(VK3[i, 0] - _mx8)
             if aussen <= grenze or x_ <= ab: continue
-            k_ = float(np.clip((_gel8 - 0.03 - VK3[i, 2]) / 0.04, 0.0, 1.0))   # 1 bis Oberarmgelenk - 7 cm, 0 bei - 3 cm
+            k_ = float(np.clip((_gel8 - _fl0 - VK3[i, 2]) / (_fl1 - _fl0), 0.0, 1.0))   # 1 bis Oberarmgelenk - 7 cm, 0 bei - 3 cm
             x_neu = ab + (x_ - ab) * (grenze - ab) / (aussen - ab)
             _neu8[i, 0] = _mx8 + sd * (x_ + (x_neu - x_) * k_); _n_fl += 1
+        # 2074 Ärmelansatz (Sokrates 29.11., 16:05; Bild Wiebke 15:22: Kerbe im Kittel neben dem hängenden Oberarm, Bram): der Ärmel
+        # setzt in der Ruhelage am alten Rand des Kittels an; rückt nur der Kittel, klafft unter der Achsel die Kerbe. Ärmelecken derselben
+        # Höhe und Seite bis FLANKE_AERMEL außerhalb des alten Kittelrands rücken um denselben Weg wie der Rand, nach außen auslaufend
+        for i in _kae[np.sign(VK3[_kae, 0] - _mx8) == sd]:
+            haut_ = np.interp(VK3[i, 2], _zz, h_z); aussen = np.interp(VK3[i, 2], _zz, a_z)
+            if not (np.isfinite(haut_) and np.isfinite(aussen)): continue
+            grenze = haut_ + FLANKE_LUFT; ab = 0.7 * haut_; x_ = abs(VK3[i, 0] - _mx8)
+            if aussen <= grenze or x_ <= ab or x_ >= aussen + FLANKE_AERMEL: continue
+            k_ = float(np.clip((_gel8 - _fl0 - VK3[i, 2]) / (_fl1 - _fl0), 0.0, 1.0))
+            ab_ = float(np.clip((aussen + FLANKE_AERMEL - x_) / FLANKE_AERMEL, 0.0, 1.0))
+            x_neu = ab + (min(x_, aussen) - ab) * (grenze - ab) / (aussen - ab) if x_ < aussen else grenze
+            weg = (x_neu - min(x_, aussen)) * (1.0 if x_ < aussen else ab_)
+            _neu8[i, 0] = _mx8 + sd * (x_ + weg * k_); _n_ae += 1
+    if os.environ.get('FLANKE_DBG'):
+        _d = np.linalg.norm(_neu8 - VK3, axis=1); _st = {}
+        for f_ in KF:
+            for j_ in range(len(f_)):
+                a_, b_ = f_[j_], f_[(j_ + 1) % len(f_)]
+                dd = abs(_d[a_] - _d[b_]); l_ = float(np.linalg.norm(VK3[a_] - VK3[b_]))
+                if dd > 0.02:
+                    key = (str(_teil8[a_]), str(_teil8[b_]), int(round((VK3[a_, 2] - _gel8) * 100 / 2)) * 2)
+                    r = _st.setdefault(key, [0, 0.0]); r[0] += 1; r[1] = max(r[1], dd)
+        for k_ in sorted(_st): print('FLANKE DBG', k_, _st[k_])
+        np.savez(os.environ['FLANKE_DBG'] + '/' + KENNUNG + '.npz', alt=VK3, neu=_neu8, teil=_teil8, arm=WKq[:, _ARM_Q].sum(1), eng=ENG_K, kf=np.array([f_[:3] for f_ in KF]), qr=_QR8, rumpf=_rumpf8, mx=_mx8, gel=_gel8, zu=_zu8)
     VK3 = _neu8
-print('ARM FLANKE 2074 %d Ecken in der Ruhelage auf die Rumpfhaut (+%.1f cm)' % (_n_fl, FLANKE_LUFT * 100))
+print('ARM FLANKE 2074 %d Ecken in der Ruhelage auf die Rumpfhaut (+%.1f cm), %d Ärmelecken am Ansatz mit' % (_n_fl, FLANKE_LUFT * 100, _n_ae))
 _flanke8(VK3, WKq, 'Zweig')
 kme.vertices.foreach_set('co', VK3.ravel())
 # 1515 (Chef 17.11., 07:32, Hauptmenü: „weißes Etwas“ vor dem Schild der Wachsoldatin): lange Flächen des Kettenhemds spannten in der

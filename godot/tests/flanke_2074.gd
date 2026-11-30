@@ -26,6 +26,7 @@ const KOERPER := ["Body", "Regular", "Superhero", "Head", "Hand", "Eye", "Brow",
 var fehler := 0
 var _posen: Array = []
 var _warte := false
+var _dbg_t: Array = []
 
 
 func _initialize() -> void:
@@ -107,7 +108,7 @@ func _figur(id: String, m: Node3D, ruhe: Array) -> void:
 		if not ap.has_animation(bew): continue
 		var an := ap.get_animation(bew)
 		var beule := -99.0; var beule_bild := -1; var gehoben := ""; var beule_y := 0.0; var beule_netz := ""
-		var loch := 0; var loch_bild := -1; var loch_wo := ""
+		var loch := 0; var loch_bild := -1; var loch_wo := ""; var dbg_best: Array = []
 		for k in BILDER:
 			var pose := await _pose(ap, haltung, bew, an.length * float(k) / float(BILDER))
 			if pose.is_empty(): continue
@@ -148,11 +149,31 @@ func _figur(id: String, m: Node3D, ruhe: Array) -> void:
 			var haengt := -quer.normalized() * signf(dh)   # Seite des hängenden Arms
 			for dreh in dreh_liste:
 				var blick := -(vorn.rotated(Vector3.UP, deg_to_rad(dreh)) * cos(deg_to_rad(35.0)) + Vector3.UP * sin(deg_to_rad(35.0))).normalized()
+				_dbg_t = []
 				var r := _sicht(V, NN, T, art, blick, mitte_r, haengt)
+				if OS.has_environment("FLANKE_K") and k == int(OS.get_environment("FLANKE_K")) and int(dreh) == int(OS.get_environment("FLANKE_DREH")):
+					var f := FileAccess.open(OS.get_environment("FLANKE_DUMP") + "/%s_%s.json" % [id, bew], FileAccess.WRITE)
+					var vv := []; var nn := []
+					for q in V: vv.append([q.x, q.y, q.z])
+					for q in NN: nn.append([q.x, q.y, q.z])
+					f.store_string(JSON.stringify({"V": vv, "N": nn, "T": Array(T), "art": Array(art), "blick": [blick.x, blick.y, blick.z], "rm": [mitte_r.x, mitte_r.y, mitte_r.z], "seite": [haengt.x, haengt.y, haengt.z], "innen": _dbg_t, "kleid": netz["kleid"], "arm": _armanteil(netz, sk), "V0": Array(V0).map(func(q): return [q.x, q.y, q.z])}))
+					f.close()
 				if r[0] > n:
 					n = r[0]; wo = "Blick %+.0f Grad: %s" % [dreh, r[1]]
+					if r[0] > loch:
+						dbg_best = _dbg_t.duplicate()
+						if OS.has_environment("FLANKE_DUMP") and not OS.has_environment("FLANKE_K"):
+							var f := FileAccess.open(OS.get_environment("FLANKE_DUMP") + "/%s_%s.json" % [id, bew], FileAccess.WRITE)
+							var vv := []; var nn := []
+							for q in V: vv.append([q.x, q.y, q.z])
+							for q in NN: nn.append([q.x, q.y, q.z])
+							f.store_string(JSON.stringify({"V": vv, "N": nn, "T": Array(T), "art": Array(art), "blick": [blick.x, blick.y, blick.z], "rm": [mitte_r.x, mitte_r.y, mitte_r.z], "seite": [haengt.x, haengt.y, haengt.z], "innen": _dbg_t, "kleid": netz["kleid"], "V0": Array(V0).map(func(q): return [q.x, q.y, q.z])}))
+							f.close()
 			if n > loch:
 				loch = n; loch_bild = k; loch_wo = wo
+		for bt in dbg_best:
+			var ii: int = T[bt]
+			print("DBG2074 %s %s %s rest %s knochen %s" % [id, bew, netz["name"][ii], V0[ii], _knochen(netz, sk, ii)])
 		var pruefen: bool = id in FAELLE and bew in FAELLE[id]
 		var tb := ("Beule %.1f cm über der Haut (gehoben %s, Zeitpunkt %d, Ruhehöhe %.2f m, %s)" % [beule, gehoben, beule_bild, beule_y, beule_netz]) if beule_bild >= 0 else "Beule – (keine Hand gehoben)"
 		print("FLANKE2074 %s %s: %s; Loch %d cm² (Zeitpunkt %d; %s)%s" % [id, bew, tb, loch, loch_bild, loch_wo, "" if pruefen else " [nur gemessen]"])
@@ -193,6 +214,7 @@ func _sicht(V: PackedVector3Array, N: PackedVector3Array, T: PackedInt32Array, a
 			n += 1; haut += 1; hoch = (mitte + blick * best).y
 		elif (N[T[bt]] + N[T[bt + 1]] + N[T[bt + 2]]).dot(blick) > 0.0:
 			n += 1; innen += 1; hoch = (mitte + blick * best).y
+			if OS.has_environment("FLANKE_DBG"): _dbg_t.append(bt)
 	return [n, "Innenseite %d, Haut %d, zuletzt y %.2f" % [innen, haut, hoch]]
 
 
@@ -232,6 +254,19 @@ func _knochen(netz: Dictionary, sk: Skeleton3D, i: int) -> String:
 			if ws[(i - b0) * n + k] > bw: bw = ws[(i - b0) * n + k]; best = bs[(i - b0) * n + k]
 		return "%s %.2f" % [sk.get_bone_name(bb[best]) if bb[best] >= 0 else "?", bw]
 	return "?"
+
+
+func _armanteil(netz: Dictionary, sk: Skeleton3D) -> Array:
+	var r := []
+	for tl in netz["teile"]:
+		var n: int = tl[4]; var bs = tl[2]; var ws = tl[3]; var bb: PackedInt32Array = tl[5]
+		for i in int(tl[1]):
+			var a := 0.0
+			for k in n:
+				var bi: int = bb[bs[i * n + k]]
+				if bi >= 0 and String(sk.get_bone_name(bi)).begins_with("upperarm"): a += ws[i * n + k]
+			r.append(a)
+	return r
 
 
 func _wurzel(e: PackedInt32Array, i: int) -> int:
