@@ -79,9 +79,14 @@ static func luecke(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> float:
 	return punkt(mars, f).distance_to(punkt(mars, t)) - umriss(f) - umriss(t)
 
 
-## Abschnitt 1: nah, wer die eigene Reichweite erreicht oder in der des anderen steht; fern bis zur Schussweite; weit darüber.
+## Abschnitt 1: nah, wer die eigene Reichweite erreicht oder in der des anderen steht oder als Gegner an seinem Angriffsplatz
+## (mars.arena_angriffsplatz, 2147); fern bis zur Schussweite; weit darüber.
 ## [schussweite] < 0: aus werte.json (null: keiner ist weit)
 static func abstand(mars: Mars, f: Mars.Fighter, t: Mars.Fighter, schussweite := -1.0) -> String:
+	# 2147 (Sokrates 30.11., 21:47; Chef 29.11., 17:50 „obwohl er an mir dran stand“): nah ist auch, wer an seinem Angriffsplatz steht
+	var platz: Variant = mars.arena_angriffsplatz.get(f.id + "|" + t.id, mars.arena_angriffsplatz.get(t.id + "|" + f.id, null))
+	if platz != null and punkt(mars, f).distance_to(punkt(mars, t)) <= float(platz) + GLEICH:
+		return "nah"
 	var l := luecke(mars, f, t)
 	if l <= maxf(reichweite_nah(f), reichweite_nah(t)) + GLEICH:
 		return "nah"

@@ -453,6 +453,9 @@ var retargeted := {}
 ## gesetzte Punkte (Tests, ab Stufe 3 die Wege), das Ziel je Gegner aus seiner letzten Ansage (Trägheit), der Grund seiner Flucht
 var arena_an := true
 var arena_punkte := {}
+## 2147 (Sokrates 30.11., 21:47, 2147-Ü2): „Gegner|Ziel“ → Meter Mitte zu Mitte, bis zu denen der Gegner an seinem Angriffsplatz
+## steht (kampfort.gd, aus figur.angriffsplatz_m); leer ohne Figuren (Tests, Simulation)
+var arena_angriffsplatz := {}
 var arena_ziel := {}
 var flucht_grund := {}
 ## 1589.2 (Prüfer 22.11., 19:42; DESIGN-GEGNER.md 6 „einen Zug vorher“): je Fliehendem der Zählerstand der Ansage und wer der Gruppe

@@ -1,13 +1,14 @@
 # 1589.6 (Chef 29.11., 17:50): Bild der offenen Zielwahl im Probekampf Wolfsrudel, sobald alle Wölfe am Helden stehen und einer
 # davon auf einem hinteren Platz (Regeln): wählbare Ziele tragen den hellen Ring (kampf_ui.gd _draw_overlay, _waehlbare).
 # Spielt wie reihe_1305 (Held greift das erste erlaubte Ziel an, Söldner Autopilot), Bild in Handygröße.
-# Aufruf: BILD=/pfad.png [SEED=7] [NAH=2.2] godot --path godot --fixed-fps 30 --resolution 540x1170 -s res://tests/bild_nahziel_15896.gd
+# Aufruf: BILD=/pfad.png [SEED=7] [WAHL=erste Wahl, die zählt] [NAH=Meter statt Angriffsplatz] godot --path godot --fixed-fps 30 --resolution 540x1170 -s res://tests/bild_nahziel_15896.gd
 # Zeile BILD15896 mit Platz, Abstand im Bild und wählbar je Wolf; Exit 1, wenn kein solcher Augenblick kam.
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
 const Arena = preload("res://regeln/arena.gd")
+const Figur = preload("res://kampf/figur.gd")
 const FPS := 30.0
 
 var kf
@@ -25,6 +26,14 @@ func _tiefe(id: String) -> float:
 	var h = kf.figures["hero"]
 	var f = kf.figures[id]
 	return Vector2(f.position.x - h.position.x, f.position.z - h.position.z).length()
+
+
+func _am_helden(id: String, held: String, nah: float) -> bool:
+	if nah > 0.0:
+		return _tiefe(id) <= nah
+	var f = kf.figures[id]
+	var h = kf.figures[held]
+	return Vector2(f.position.x - h.position.x, f.position.z - h.position.z).length() <= f.angriffsplatz_m(h) + Figur.ZUR_SEITE_M * f._scale()
 
 
 ## 2147: je Wolf ein Schild über dem Kopf: Kennung, Abstand der Arena zum Helden (nah, fern, weit) und wählbar
@@ -48,7 +57,7 @@ func _schilder(woelfe: Array, ts: Array, c) -> void:
 
 func _lauf() -> void:
 	var s := int(_env("SEED", "7"))
-	var nah := float(_env("NAH", "2.2"))
+	var nah := float(_env("NAH", "0"))
 	seed(s)
 	var p = Probe.new()
 	p.hero_cls = _env("KLASSE", "FIGHTER")
@@ -93,8 +102,10 @@ func _lauf() -> void:
 			zeile.append("%s %s %.1f m %s (Arena %s, Weg %s)" % [x.id, "vorn" if x.place.x == Mars.FRONT else "hinten", _tiefe(x.id),
 				"wählbar" if ts.has(x) else "nicht wählbar", Arena.abstand(kf.mars, c, x), "frei" if Arena.frei(kf.mars, c, x) else "versperrt"])
 		print("Wahl %d (%.1f s): %s" % [wahlen, n / FPS, ", ".join(zeile)])
-		var alle_nah: bool = woelfe.size() >= 2 and woelfe.all(func(x): return _tiefe(x.id) <= nah)
-		if alle_nah and woelfe.any(func(x): return x.place.x == Mars.BACK):
+		# 2147 (Sokrates 30.11., 21:47): am Helden heißt an seinem Angriffsplatz (figur.angriffsplatz_m mit Absetzen plus halber Schritt,
+		# wie kampfort._rudel_plaetze), gemessen an den Figuren, gleich für alt und neu; NAH > 0 setzt stattdessen eine feste Tiefe
+		var alle_nah: bool = woelfe.size() >= 2 and woelfe.all(func(x): return _am_helden(x.id, c.id, nah))
+		if wahlen >= int(_env("WAHL", "1")) and alle_nah and woelfe.any(func(x): return x.place.x == Mars.BACK):
 			kf.ui._set_pick("target")
 			kf.ui.refresh()
 			_schilder(woelfe, ts, c)
@@ -106,5 +117,5 @@ func _lauf() -> void:
 			quit(0)
 			return
 		kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
-	print("BILD15896 Seed %d: kein Augenblick mit allen Wölfen am Helden (≤ %.1f m) und einem hinten" % [s, nah])
+	print("BILD15896 Seed %d: kein Augenblick mit allen Wölfen am Helden (am Angriffsplatz) und einem hinten" % s)
 	quit(1)
