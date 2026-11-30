@@ -65,7 +65,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1719 | Buildzweige 24 h 3 grün, 4 rot, 3 abgebrochen (70 min Bauzeit verloren), rot über grün | 6 | E Technik | M | – | 1715 | – | *gebaut, Geprüft an: e09973f76* | *–* | *0* | *–* |
 | 1720 | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | 6 | E Technik | M | – | – | claude/spike-1720-vordergrund | *ruht, bis nach dem Umschalten* | *–* | *0* | *0,67 $* |
 | 2019 | Wochenzählung in Betrieb bis Mo 30.11.: Profil anlegen, Wochentermin ohne --sperre anlegen und starten, Laufsperre frei; Probelauf zählt Woche 16.–23.11. nach (Chef 12:29, 12:30) | 7 | B Abläufe | M | – | – | – | *erledigt* | *–* | *0* | *4,74 $* |
-| 1414 | Warnung bei Vorgangsnummer ohne Wort dazu in Vorlagen der Chefsache und in meldung.sh … | 7 | B Werkzeuge | M | – | – | – | *gebaut, Geprüft an: 5307f68d3* | *–* | *0* | *2,44 $* |
+| 1414 | Warnung bei Vorgangsnummer ohne Wort dazu in Vorlagen der Chefsache und in meldung.sh … | 7 | B Werkzeuge | M | – | – | – | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *2,44 $* |
 | 1572 | Ford hing ab 16:04 zwei Stunden (Rebase-Abbruch abgelehnt), keiner startete, kein Telegram | 7 | B Abläufe | M | – | – | – | *erledigt* | *–* | *0* | *1,38 $* |
 | 1715 | Laufzahl täglich im Tagesbericht Perikles: Läufe der Build-Zweige grün, rot, abgebrochen mit verlorener Bauzeit | 7 | B Abläufe | M | – | – | – | *gebaut, Geprüft an: a3fe7a452* | *–* | *0* | *0,72 $* |
 | 1725 | Ablauf als Flussdiagramm: wer am Spiel arbeitet, wer Verfahren und Regeln hält … | 7 | B Abläufe | M | – | – | – | *ruht, Werkzeug-Schnitt bis Rundblick (Sokrates 30.11., 08:45; Chef kann vorziehen)* | *–* | *0* | *1,21 $* |
@@ -77,7 +77,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1172 | montags zählen: Kleinkram-Punkte ohne Chef auf main, davon vom Chef zurückgeholt, Rückschritte | 7 | Q QM | M | – | – | – | *ruht, bis es einen Weg ‚ja, klein‘ nach main gibt; heute nichts zu zählen (Sokrates 16:30 auf Frage Planer 16:26)* | *–* | *0* | *2,35 $* |
 | 1173 | Regel Kleinkram ohne Chef auf main … | 7 | B Abläufe | M | – | 1128 | – | *gebaut, Geprüft an: 3eb8bf088* | *–* | *0* | *0,36 $* |
 | 1189 | Leichenprüfung der Vorgangsliste alle 48 h (Diogenes?): Erledigtes, Überholtes, Hängendes nachhalten … | 7 | B Abläufe | M | – | 1186 | – | *erledigt* | *–* | *0* | *3,10 $* |
-| 1400 | D261.1 von Diogenes: „Geprüft an“ nennt Commits, die es nicht gibt: 1392 c28c2e3d9 (echt 23cba5e17), 654.2 48bb6c487 … | 7 | B Werkzeuge | M | – | 1392, 654.2 | – | *gebaut, Geprüft an: 795ae6325* | *–* | *0* | *–* |
+| 1400 | D261.1 von Diogenes: „Geprüft an“ nennt Commits, die es nicht gibt: 1392 c28c2e3d9 (echt 23cba5e17), 654.2 48bb6c487 … | 7 | B Werkzeuge | M | – | 1392, 654.2 | – | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *–* |
 | 1462 | Liegengebliebenes in derselben Sitzung als Vorgang beim Besitzer, eigenes Hindernis sofort melden | 7 | B Abläufe | M | – | 1463 | – | *gebaut, Geprüft an: 592d5840f* | *–* | *0* | *–* |
 | 1506 | startbar.py zeigt Kür am Aussehen als startbar, obwohl 488 sie einfriert … | 7 | B Abläufe | M | – | 488, 816, 507 | – | *gebaut, Geprüft an: 43582e9b0* | *–* | *0* | *3,68 $* |
 | 1537 | Neustart-Haken zusätzlich an jeden Werkzeugaufruf (PreToolUse/PostToolUse): ab 200 Tsd. Erinnerung, ab 300 Tsd. Sperre … | 7 | B Steuerung | M | – | 1520, 400, 865 | – | *gebaut, Geprüft an: efa589bde* | *–* | *0* | *1,68 $* |
@@ -85,8 +85,8 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1662 | lauf.py startete Jerry für Nachfolger 1595 (Schlussbuild 299), obwohl die Zeile seit 1633 Spike gehört | 7 | B Abläufe | M | – | 1595, 299, 1633 | – | *gebaut, Geprüft an: b74f9d0f6* | *–* | *0* | *0,49 $* |
 | 1728 | Teilprojekte im Projektplan durch Verweis auf chefsache/themenbloecke.md ersetzen (eine Quelle für Themenblöcke) | 7 | B Abläufe | M | – | 1727 | – | *ruht, nach Rang* | *–* | *0* | *0,91 $* |
 | 1739 | Werkzeuge der Bauliste ab 21.11., 20:00 bauen … | 7 | B Werkzeuge | M | Sokrates | 1727, 1765 | – | *startbar* | *–* | *0* | *36,69 $* |
-| 1762 | Haken D trägt Chefwort aus fremder Sitzung in die Vorgangsdatei (Freigabe, Antwort auf Frage) | 7 | B Werkzeuge | M | – | 1727 | – | *gebaut, Geprüft an: 34de71832* | *–* | *0* | *3,15 $* |
-| 1763 | lauf.py startet Sokrates bei „steckt fest“, „Frage“, „wirkt nein“ (C) | 7 | B Werkzeuge | M | – | 1727 | – | *gebaut, Geprüft an: 17623dce7* | *–* | *0* | *3,15 $* |
+| 1762 | Haken D trägt Chefwort aus fremder Sitzung in die Vorgangsdatei (Freigabe, Antwort auf Frage) | 7 | B Werkzeuge | M | – | 1727 | – | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *3,15 $* |
+| 1763 | lauf.py startet Sokrates bei „steckt fest“, „Frage“, „wirkt nein“ (C) | 7 | B Werkzeuge | M | – | 1727 | – | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *3,15 $* |
 | 1764 | Herzschlag und Wache des Disponenten (Ausfall, Nachfolger ohne Vorräte) | 7 | B Werkzeuge | M | – | 1727 | – | *erledigt* | *–* | *0* | *2,27 $* |
 | 1765 | Build-Werkzeug … | 7 | B Werkzeuge | M | 1739 | 1727, 1566, 1739 | – | *wartet* | *–* | *0* | *5,72 $* |
 | 1766 | Laufbremse und Höchstdauer je Auftrag in lauf.py, auch bei working (prozesspruefung-21-11.md Nr. 4) | 7 | B Werkzeuge | M | – | 1727 | – | *erledigt* | *–* | *0* | *2,01 $* |
@@ -242,7 +242,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2124 | Bildszenen schwarz: spiel.gd --leute (Lauf 46375170991 an 21e1b12c69) und Dorfbild tiefschwarz (Funde Knut/Jana 30.11.) | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2127 | Dunkle Grundfarben unter etwa 0,1 linear fallen beleuchtet im Renderer mobile auf 0 oder eine Pufferstufe (Haar Schwarz 0/0/0, Braun 11/0/0, fill 1 überall 17); Ursache Puffer oder Licht/Belichtung des ganzen Spiels klären; Fund Nora 2099, 30.11., 13:05 | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *1,10 $* |
 | 2082 | Prüfung 1950 in rueckmeldung.py hält einen Commit im Zweig bilder für fehlend auf main (Fund Erna 2039-Ü9, Belege liegen absichtlich im Zweig bilder) | 7 | B Werkzeuge | M | – | – | – | *erledigt* | *–* | *0* | *2,69 $* |
-| 1790 | rueckmeldung.py:89 gibt „ja“ des Prüfers bei einem Werkzeug als Testbitte an den Chef weiter | 7 | B Werkzeuge | M | – | 1727, 1311 | claude/spike-1871-umschalten | *gebaut, Geprüft an: d526b0a68* | *–* | *0* | *–* |
+| 1790 | rueckmeldung.py:89 gibt „ja“ des Prüfers bei einem Werkzeug als Testbitte an den Chef weiter | 7 | B Werkzeuge | M | – | 1727, 1311 | claude/spike-1871-umschalten | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *–* |
 | 142.3 | Tester öffentlich suchen (Chef 27.10., 19:32) | 8 | M Veröffentlichung | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 142.4 | Rückfrage: D-U-N-S jetzt, Organisationskonto statt Pflichttest (Chef 07.11.) | 8 | M Veröffentlichung | K | – | – | – | *startbar, gelöst 25.11.: 24.11.* | *–* | *0* | *–* |
 | 253 | BornWire (vorher WireStorm): Firmensachen BornWire TCS in eigener Sitzung, Kosten hierauf (Chef 20.10.) | 8 | M Markt | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
@@ -267,7 +267,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 327 | Zweites Spiel: Marktsichtung Denkspiele, Modell ohne Werbung … | 8 | M Markt | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–; +1,26 $* |
 | 622 | Godot-Build als AAB für Play: dieselbe App `de.bornim.game`, mit dem Upload-Schlüssel des alten AAB, höhere … | 8 | M Veröffentlichung | K | – | 142.4 | – | *nach Meilenstein* | *–* | *0* | *2,91 $* |
 | 2128 | Film 458.3 (film_staffel_4583.gd) taugt nicht als Beleg: Held nackt statt Tracht, tiefschwarze Flächen im Vordergrund, Waffen hinter Fahne/Dach, Dialogkästen im Bild; Fund Sabine 1694, 30.11., 13:05 (Standbilder claude/figur-1694-4583 docs/entwurf/1694-main/film4583-standbilder.webp) | 9 | E Kataloge | M | – | – | – | *startbar* | *–* | *0* | *–* |
-| 1793 | startbar.py:196–198 Feld „nach“ legt den Rundblick nur an, wenn die Wochenzählung am selben Montag erledigt ist | 7 | B Werkzeuge | M | – | 1727 | claude/spike-1871-umschalten | *gebaut, Geprüft an: 69abfefa0* | *–* | *0* | *–* |
+| 1793 | startbar.py:196–198 Feld „nach“ legt den Rundblick nur an, wenn die Wochenzählung am selben Montag erledigt ist | 7 | B Werkzeuge | M | – | 1727 | claude/spike-1871-umschalten | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *–* |
 | 1794 | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Ausnahmen fehlen: Werkzeug nach grünem Lauf … | 7 | B Abläufe | M | – | 1773, 1311, 1789 | – | *startbar* | *–* | *0* | *–* |
 | 1858 | Testbitte-Schreiber: Testbitte aus dem Build-Auftrag als chefsache/ansehen/t<n>.md und Telegram auf Grundlage … | 7 | B Werkzeuge | M | Sokrates | 1739 | – | *startbar* | *–* | *0* | *–* |
 | 1859 | .claude/settings.json: Haken weiter-haken, zug-haken, autoMode-Sätze (ARBEIT-*, Ford archiviert, startet) auf neue … | 7 | B Werkzeuge | M | – | 1739, 797, 222, 235 | – | *erledigt* | *–* | *0* | *2,67 $* |
@@ -275,7 +275,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1894 | herzschlag.yml prüft nur bei Push auf docs/ (nachts fast nur von Ford) und per Zeitplan (seit 21.11., 20:50 nur 1 Lauf) | 7 | B Werkzeuge | M | – | 1764 | – | *erledigt* | *–* | *0* | *–* |
 | 1937 | Probelauf-Haken bleibt | 7 | B Werkzeuge | M | 1871 | 1727k, 513, 799, 647, 464, 748, 822 | – | *wartet, Rest im Umschalt-Commit* | *–* | *1* | *12,55 $* |
 | 1852 | Quelle Protokoll ARBEIT-BETRIEB.md ersetzen in startsperre-haken.py, startwarnung.py (auch Vorgangszähler) … | 7 | B Werkzeuge | M | Sokrates | 1739 | – | *startbar* | *–* | *0* | *–* |
-| 1853 | tagesbericht.py nach routine-tagesbericht.md F3 (:22–28): „Wo stehen wir“ statt „Rest geschätzt“, Aufruf … | 7 | B Werkzeuge | M | Sokrates | 1739 | – | *startbar* | *–* | *0* | *–* |
+| 1853 | tagesbericht.py nach routine-tagesbericht.md F3 (:22–28): „Wo stehen wir“ statt „Rest geschätzt“, Aufruf … | 7 | B Werkzeuge | M | Sokrates | 1739 | – | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *–* |
 | 1856 | Ende-Haken statt weiter-haken.py: meldet am Ende jeder Fachkraft-, Prüfer-, Arbeitsplaner-Sitzung dem Büro, auch nach … | 7 | B Werkzeuge | M | Sokrates | 1739, 121, 111 | – | *startbar* | *–* | *0* | *–* |
 | 1857 | zug-index.yml Auslöser docs/ARBEIT-*.md (:18) und „Offen je Rolle“ auf Vorgangsdateien umstellen (G:502, Vorschlag) | 7 | B Werkzeuge | M | Sokrates | 1739, 502 | – | *startbar* | *–* | *0* | *–* |
 | 1863 | werkzeuge.yml Rest: alle tools/*_test.py statt Auswahl, Auslöser auch Unterordner tools/** | 7 | B Werkzeuge | M | Sokrates | 1739 | – | *startbar* | *–* | *0* | *–* |
@@ -344,7 +344,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 340 | Rollenspiegel: zehn Fragen Ist-Soll an alle Rollen, Antwort am Sitzungsende mit Beleg (Chef 23.10., 09:34) | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 26.11.: 26.11.* | *–* | *0* | *6,39 $* |
 | 341 | Zielvereinbarung Perikles bis zum Marktstart: sechs messbare Ziele, geprüft von Werkzeug und Diogenes … | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 09.11.: 09.11.* | *–* | *0* | *–* |
 | 383.2 | Kosten: dieselbe Aufgabe frisch gegen groß messen (Chef 27.10., 19:24) | 7 | B Werkzeuge | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
-| 423.1 | Spielerhandbuch BRS als Seite im Spiel, Platzhalter aus der Datendatei (Archiv 423) | 7 | B Werkzeuge | K | – | 423 | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
+| 423.1 | Spielerhandbuch BRS als Seite im Spiel, Platzhalter aus der Datendatei (Archiv 423) | 7 | B Werkzeuge | K | – | 423 | – | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *–* |
 | 620 | Stärken ausbauen, Schwächen verkleinern: nachhalten, Lagebild und Wiederholquote je Build (Chef 07.11.) | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *79,98 $* |
 | 654 | Mitdenken vor dem Bauen: Systemfrage je Fund („kommt das wieder?“), Wiederholungswächter, wöchentliche Runde über die … | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *60,67 $* |
 | 1100 | Ford-Lauf verbraucht 80–130 Tsd. Token je Stunde | 7 | B Abläufe | K | – | 1098 | – | *erledigt* | *–* | *0* | *10,55 $* |
@@ -358,7 +358,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1749 | Präfix je Katalog für die Wortschlüssel ja oder nein | 7 | B Werkzeuge | K | Sokrates | – | – | *ruht, Werkzeug-Schnitt 24.11. (Chefwort 07:07): Chefwunsch, ruht bis Rundblick; Chef kann vorziehen* | *–* | *0* | *–* |
 | 1770 | Profil Release als Auftrag schreiben, sobald 622 (Godot-AAB) steht | 7 | B Abläufe | K | 622 | 1767, 622 | – | *ruht* | *–* | *0* | *–* |
 | 1802 | ARBEIT-TEAM-JERRY.md: Übergabe über 700 Zeichen (nur Getanes und Nachfolger, Stand gehört in den Vorrat, 121; 165 Tag 2) | 7 | B Abläufe | K | – | 1642, 700, 121, 165 | – | *startbar* | *–* | *0* | *–* |
-| 1870 | PreToolUse-Sperre Keystore, Zugangsdaten, Force-Push, Spielcode auf main | 7 | B Werkzeuge | K | Sokrates | 1739, 908 | – | *startbar* | *–* | *0* | *–* |
+| 1870 | PreToolUse-Sperre Keystore, Zugangsdaten, Force-Push, Spielcode auf main | 7 | B Werkzeuge | K | Sokrates | 1739, 908 | – | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *–* |
 | 1939 | ARBEIT-TEAM-JERRY.md: 1 „Zu“ zu Erledigtem (1776), beim Übergeben streichen | 7 | B Abläufe | K | – | 1425, 1642, 1776 | – | *startbar* | *–* | *0* | *–* |
 | 1940 | ARBEIT-PROJEKT.md: 2 „Zu“ zu Erledigtem (1624, 1605), beim Übergeben streichen | 7 | B Abläufe | K | – | 1425, 1642, 1624, 1605 | – | *startbar* | *–* | *0* | *–* |
 | 1977 | Von Werkzeug (Startwarnung 650.2, 1642, seit 22.11., 18:32): Inhaltsverzeichnis docs/README.md, ohne Zeile im Inhaltsverzeichnis: LISTE-LEHREN.md | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *–* |
