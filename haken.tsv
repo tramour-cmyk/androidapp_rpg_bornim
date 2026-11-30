@@ -1598,3 +1598,4 @@
 2026-11-30 12:18:48	probelauf	`PROBEBILD=` fiel mit dem Umschalten (1937, 783 W1, Sokrates 22.11., 12:48). Bild oder Film mit `PROBE=2091` (Laufbremse 1766); `MESS=` nur ohne Bild und Film (1129 A 3b).	claude/figur-2091
 2026-11-30 12:58:45	probelauf	Laufbremse (1766, Chef 19.11., 13:02: je Runde ein Bild- oder Filmlauf): für 2099 schon 1 Lauf seit der Freigabe 2026-11-30 12:33:59. Den nächsten gibt der Prüfer frei: seine Rückmeldung („ja“, „nein“	claude/figur-2099-haar
 2026-11-30 13:07:13	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	HEAD
+2026-11-30 13:09:01	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	arbeit
