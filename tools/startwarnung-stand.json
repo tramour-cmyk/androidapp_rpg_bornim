@@ -11,10 +11,15 @@
   "text": "Inhaltsverzeichnis docs/README.md, ohne Zeile im Inhaltsverzeichnis: LISTE-LEHREN.md",
   "vorgang": "1977"
  },
+ "969": {
+  "besitzer": "Arbeitsplaner",
+  "seit": "2026-11-30T02:14+01:00",
+  "text": "docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen"
+ },
  "groesse:docs/ARBEIT-BETRIEB.md": {
   "besitzer": "Disponent",
   "seit": "2026-11-29T14:30+01:00",
-  "text": "docs/ARBEIT-BETRIEB.md hat 48447 Bytes (Grenze 30000), Erledigtes streichen",
+  "text": "docs/ARBEIT-BETRIEB.md hat 48766 Bytes (Grenze 30000), Erledigtes streichen",
   "vorgang": "2093"
  },
  "regel:startbar.py:UNLESBAR N: Besitzer „Wochenzählung“ (nu": {
@@ -28,9 +33,9 @@
   "seit": "2026-11-30T00:20+01:00",
   "text": "startbar.py: UNLESBAR 2094: doppelt"
  },
- "regel:startbar.py:Werkzeug: Muss N Leichenprüfung der Vorg": {
+ "regel:startbar.py:Werkzeug: Muss N Systemprüfung blinde Fl": {
   "besitzer": "Disponent",
-  "seit": "2026-11-30T01:51+01:00",
-  "text": "startbar.py: Werkzeug: Muss 1189 Leichenprüfung der Vorgangsliste alle 48 h (Diogenes?): Erledigtes, Üb | Kür: 31 ruht  UNLESBAR (Liste): 2094"
+  "seit": "2026-11-30T02:14+01:00",
+  "text": "startbar.py: Werkzeug: Muss 1129 Systemprüfung blinde Flecken mit Perikles: Regeln, Abläufe, Werkzeuge, | Kür: 31 ruht  UNLESBAR (Liste): 2094"
  }
 }
