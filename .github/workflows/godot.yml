@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       kampf:
-        description: "Kampfort-Filme: ja (453 r3, 453.1 Vergleich), 461 (Grundstand-Film Kampfort), 4531 (Heldenatem Feld 2 gegen neu), 2963 (Siegerposen), 784 (Sollbild Wolfsrudel, eine Runde), 1036 (Zustände an den Figuren), 1039 (Zielring), 1040 (Grimmzahn wendet mit Tritten), 949 (perfekter Ring gegen Grak: Schlag, Ausweichen, Gegenschlag), 9307 (Kerbbedienung: Wachsoldat gegen zwei Wölfe, drei Runden) oder 656 (Umhang: Film; mit film=nein Bilder vorher/nachher), 935 (Wurf Brandflasche und Weihwasser), 1000 (Grak holt aus: Ansage bis Schwerer Hieb, von der Seite), 760 (Wolf springt an und Grak holt aus, beide von der Seite)"
+        description: "Kampfort-Filme: ja (453 r3, 453.1 Vergleich), 461 (Grundstand-Film Kampfort), 4531 (Heldenatem Feld 2 gegen neu), 2963 (Siegerposen), 784 (Sollbild Wolfsrudel, eine Runde), 1036 (Zustände an den Figuren), 1039 (Zielring), 1040 (Grimmzahn wendet mit Tritten), 949 (perfekter Ring gegen Grak: Schlag, Ausweichen, Gegenschlag), 9307 (Kerbbedienung: Wachsoldat gegen zwei Wölfe, drei Runden) oder 656 (Umhang: Film; mit film=nein Bilder vorher/nachher), 2091 (Goblins zucken getroffen zurück: Film und Bild alt gegen neu), 935 (Wurf Brandflasche und Weihwasser), 1000 (Grak holt aus: Ansage bis Schwerer Hieb, von der Seite), 760 (Wolf springt an und Grak holt aus, beide von der Seite)"
         default: ""
       dorf:
         description: "Dorf-Film Grundstand (461.1): ja; 10401 = Lyra in der Höhle schaut dem gehenden Helden nach (Wendeschritte, Spike)"
@@ -1450,6 +1450,45 @@ jobs:
             timeout 300 ~/godot/godot --headless --path . -s res://tests/hieb_844.gd 2>&1 | grep -E "HIEB844|SCRIPT ERROR" || true
             for g in GOBLINS KOBOLDS SHAMANS; do film 844-$(echo $g | tr A-Z a-z) film_hieb_844 GEGNER=$g; grep -E "^Film 844" $B/844-$(echo $g | tr A-Z a-z).log || true; done
             ls -l $B; exit 0
+          fi
+          # 2091 (Marta; Frage Kampf 1627, Sokrates 29.11., 20:17 „A“): kampf=2091 Goblin, Späher, Schamane, Kobold zucken getroffen mit
+          # „Treffer“ zurück. Prüfungen ohne Bild (treffer_2091, hieb_844, tod_1141), dann der Film (je Art ein Treffer des Helden von der
+          # Seite, jeder Moment Echtzeit und zweimal halb so schnell, beschriftet mit Art, Kit, Commit) und das Bild alt (die vier Arten
+          # mit rig.py von main gebaut) gegen neu im Ruck, nebeneinander in wahrer Größe. godot-kampf.yml startet den Kampfort nicht mehr
+          # (Lauf 46408845620: „kein Kampfort“, Daten aus „Karten und Texte“ fehlen), darum hier wie 844
+          if [ "${{ github.event.inputs.kampf }}" = "2091" ]; then
+            C=$(git rev-parse --short=10 HEAD); echo "Commit $C"; mkdir -p $B/alt $B/neu
+            for t in treffer_2091 hieb_844 tod_1141; do timeout 300 ~/godot/godot --headless --path . -s res://tests/$t.gd 2>&1 | grep -E "TREFFER2091|HIEB844|TOD1141 (gut|FALSCH)|SCRIPT ERROR" || true; done | tee $B/2091-tests.txt
+            (cd .. && git fetch -q --depth 1 origin main && mkdir -p $RUNNER_TEMP/v3alt && git show FETCH_HEAD:tools/blender348/v3_kampf/rig.py > $RUNNER_TEMP/v3alt/rig.py \
+              && cp tools/blender348/v3_kampf/held3.py $RUNNER_TEMP/v3alt/ \
+              && for a in goblin goblin_archer goblin_shaman kobold; do OUT=$RUNNER_TEMP/alt ART=$a V3=$RUNNER_TEMP/v3alt bl/bin/python -I tools/blender348/goblin.py > $RUNNER_TEMP/alt-$a.log 2>&1 || tail -20 $RUNNER_TEMP/alt-$a.log; done)
+            mkdir -p $RUNNER_TEMP/neu; cp kampf/daten/goblin*-*.bin kampf/daten/kobold-*.bin $RUNNER_TEMP/neu/
+            film 2091-neu film_treffer_2091 COMMIT=$C BILDER=$B/neu
+            for f in $RUNNER_TEMP/alt/*.glb; do cp $f kampf/daten/$(basename $f .glb).bin; done
+            film 2091-alt film_treffer_2091 COMMIT=$C BILDER=$B/alt
+            cp $RUNNER_TEMP/neu/*.bin kampf/daten/
+            grep -hE "^Film 2091|^BILD 2091|^Signatur" $B/2091-neu.log $B/2091-alt.log || true
+            ARGS=""; FC=""; i=0
+            while read -r _ _ g m _ _ c _; do
+              s=$(awk -v c=$c 'BEGIN { printf "%.3f", (c - 6) / 30 }')
+              for v in 1 2 2; do
+                t=$([ $v = 1 ] && echo "Echtzeit" || echo "halb so schnell")
+                ARGS="$ARGS -ss $s -t 0.7 -i $RUNNER_TEMP/2091-neu.avi"
+                FC="$FC[$i:v]setpts=$v*(PTS-STARTPTS),drawtext=fontfile=$F:text='$t':fontsize=30:fontcolor=white:box=1:boxcolor=black@0.6:x=(w-tw)/2:y=h-70[v$i];"
+                i=$((i+1))
+              done
+            done < <(grep -E "^Film 2091 [A-Z]+ [a-z_]+-[a-z]+: Aufschlag" $B/2091-neu.log | sed 's/[:,]/ /g')
+            L=""; for j in $(seq 0 $((i-1))); do L="$L[v$j]"; done
+            [ $i -gt 0 ] && $FT -loglevel error -y $ARGS -filter_complex "${FC}${L}concat=n=$i:v=1:a=0[v]" -map "[v]" -c:v libx264 -pix_fmt yuv420p -crf 24 -preset veryfast $B/2091-treffer.mp4 || true
+            echo "alt (main) gleich nach dem Treffer: nur Zittern" > $RUNNER_TEMP/titel-alt.txt
+            echo "neu ($C) im Ruck (Halt 0,08–0,14 s): Treffer" > $RUNNER_TEMP/titel-neu.txt
+            for r in alt neu; do
+              I=""; n=0
+              for g in goblins scouts shamans kobolds; do [ -f $B/$r/2091-$g.png ] && { I="$I -i $B/$r/2091-$g.png"; n=$((n+1)); }; done
+              [ $n -gt 0 ] && $FT -loglevel error -y $I -filter_complex "$(for j in $(seq 0 $((n-1))); do echo -n "[$j]crop=540:760:0:200[c$j];"; done)$(for j in $(seq 0 $((n-1))); do echo -n "[c$j]"; done)hstack=inputs=$n,drawtext=fontfile=$F:textfile=$RUNNER_TEMP/titel-$r.txt:fontsize=34:fontcolor=white:box=1:boxcolor=black@0.6:x=20:y=20" $B/2091-reihe-$r.png || true
+            done
+            [ -f $B/2091-reihe-alt.png ] && [ -f $B/2091-reihe-neu.png ] && $FT -loglevel error -y -i $B/2091-reihe-alt.png -i $B/2091-reihe-neu.png -filter_complex vstack=inputs=2 $B/2091-alt-neu.png || true
+            rm -f $B/2091-alt.mp4; ls -l $B $B/alt $B/neu; exit 0
           fi
           if [ "${{ github.event.inputs.kampf }}" = "784" ]; then
             film sollbild784 sollbild_784 RUNDEN=1 ZEILEN=1
