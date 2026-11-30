@@ -632,6 +632,8 @@ def main():
     ge = git("diff", "--cached", "--name-status", "--no-renames").splitlines()
     dat = [(l.split("\t")[0], l.split("\t")[1]) for l in ge if "\t" in l]
     video = [p for s, p in dat if s != "D" and p.lower().endswith((".mp4", ".webm"))]
+    if video and git("rev-parse", "-q", "--verify", "MERGE_HEAD").strip():  # 2150: Video unverändert von der anderen Seite ist nicht neu (Maß wie Z. 32–33)
+        video = [p for p in video if git("rev-parse", "-q", "--verify", ":" + p).strip() != git("rev-parse", "-q", "--verify", "MERGE_HEAD:" + p).strip()]
     if video:  # 374 (373 b): Videos gehören auf den Zweig „bilder“ (meldung.sh legt sie dort ab), nie auf main
         print("Commit-Prüfung HÄLT AN: Video auf main (%s); auf den Zweig „bilder“ (374)" % ", ".join(video), file=sys.stderr); return 1
     try:  # 1765: Spielcode auf main nur über einen Buildzweig
