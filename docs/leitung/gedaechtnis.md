@@ -1,4 +1,4 @@
-# Gedächtnis der Leitung (ältere Fassungen in Git)
+# Gedächtnis der Leitung (Alt: Git)
 
 Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA.
 
