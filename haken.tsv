@@ -1553,3 +1553,4 @@
 2026-11-30 06:45:18	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	HEAD
 2026-11-30 07:26:38	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	claude/alter-ego-supervisor-dv0ukj
 2026-11-30 07:31:52	commit-pruefung	VORGANGSARCHIV.md: neuer Eintrag „2080 höchstens 6“ trifft ältere Einträge ohne „ersetzt durch“ (2080 A, Zahl offen); dort „→ ersetzt durch <Nr., Datum>“ anhängen oder „ersetzt nichts“ in den neuen Ei	main
+2026-11-30 08:01:46	startsperre	Startsperre fehlt (750 A): für Sokrates steht in den letzten 10 Minuten keine „Startsperre … Start Sokrates“ auf main (letzte 30.11., 02:09). Ford: erst `python3 tools/lauf.py --sperre --besetzung`, p	HEAD
