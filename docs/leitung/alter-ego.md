@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj77W4Erswq9w7uWHm7E (seit 30.11., 15:05, Uhr Supervisor-Runde trig_01TNQLkREqvyiPqnZyafh8cb (:22, 7–23 Uhr); Nachfolger von …78445m, archiviert). Sokrates session_01Hmoj76uniW9W8X4bBWeBSS (seit 30.11., 18:23, aus Alter Ego; Vorgänger …76Rze9 archiviert). Disponent session_01Hmoj77TzDK8Rn6kQLzRHVr (Sonnet, seit 30.11., 18:23, aus Disponent; Lauf-Uhr trig_017QbVeK3RhoJp8uCFvdY9qR). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj76ZmTfFgy2jAT4ek5n (seit 30.11., 18:32; Uhr Supervisor-Runde noch trig_01TNQLkREqvyiPqnZyafh8cb an Vorgänger …77W4Er, neue Uhr wartet auf Chef-Wort). Sokrates session_01Hmoj76uniW9W8X4bBWeBSS (seit 30.11., 18:23, aus Alter Ego; Vorgänger …76Rze9 archiviert). Disponent session_01Hmoj77TzDK8Rn6kQLzRHVr (Sonnet, seit 30.11., 18:23, aus Disponent; Lauf-Uhr trig_017QbVeK3RhoJp8uCFvdY9qR). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj77W4Erswq9w7uWHm7E (seit 30.11., 15:05, Uhr Supervisor-Run
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 30.11., 18:35 Nachfolger …76ZmTf übernommen (Titel stand); create_trigger Supervisor-Runde vom Rechteprüfer gesperrt → Chef-Wort angefragt; alte Uhr bleibt an, Vorgänger nicht archiviert bis neue Uhr steht; Kennung an Sokrates und Disponent.
 - 30.11., 11:46 Disponent …zbiWpc (311 Tsd.) startete Nachfolger …sgSdrD selbst (Übergabe 25a31445ef); Lauf-Uhr trig_0145MR… an ihn, alte aus, Vorgänger archiviert, 5 $ auf Betrieb. Wache-„Neustart“ des Disponenten gestoppt (keine neue Wache). 2032/2074 gegengeprüft. Übergabe Alter Ego bei 205 Tsd.
 - 30.11., 11:24 Runde: Disponent 270 Tsd., Sokrates …773kSw 169 Tsd.; Wecker ok; Vollzug 2071-Ü31, 2029-Ü41 ok. An Sokrates: 1694-Push-Frage tot und faust_1694 mit 0 Fällen → erst Kaufrepo + Test grün, dann Chef fragen; 1694-Ü73 falscher Prüfer-Weckruf (Fall 2). Prüfen 12:22.
 - 30.11., 10:25 Sokrates …6QWyoh (397 Tsd., Übergabe b85134088f) → Nachfolger …773kSw aus mir (Notfall-Startsperre 255add31e1), Vorgänger archiviert. 2071-Ü31 und 2029-Ü41 (Ruth) an Disponent zum Schließen (Sokrates: 2029 abgenommen); Testbitten warten auf Sammelbuild B302 (Sokrates 09:02).
