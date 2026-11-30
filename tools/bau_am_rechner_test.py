@@ -46,6 +46,7 @@ ohne = [n for n in getattr(bar, 'SCHRITTE', []) if 'privat' in n]
 if ohne != privat:
     fehler.append('Lauf ohne Schritte: private Schritte %s statt %s' % (ohne, privat))
 shutil.rmtree(t)
+subprocess.run = real_run   # oben ersetzt (gilt für das ganze Modul subprocess)
 
 # 2151 (Fund Kampf 709, 30.11., 22:15): in einer frischen Sitzung fehlt bl/bin/python; vor dem ersten Schritt, der es aufruft,
 # legt das Werkzeug die Umgebung an wie godot.yml („Blender als Python-Modul“: bpy==5.2.3 numpy pillow, Python 3.13), mit uv
