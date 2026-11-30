@@ -358,4 +358,5 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2106 | Wochentermin 30.11.: Urteil alte Zeilen Werkzeug, je Nr. gilt (neuer Termin im Feld „wartet auf“) oder schließen; Unternummern alle erledigt: 1129, 464, 296, 340, 341, 620, 654, 1100 (1188) | 7 | B Abläufe | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2107 | Wochentermin 30.11.: Urteil alte Zeilen Regeln, je Nr. gilt (neuer Termin im Feld „wartet auf“) oder schließen; Unternummern alle erledigt: 59e (1188) | 7 | B Abläufe | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2108 | Wochentermin 30.11.: Urteil alte Zeilen Welt, je Nr. gilt (neuer Termin im Feld „wartet auf“) oder schließen; Unternummern alle erledigt: 508 (1188) | 7 | B Abläufe | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2109 | Wochentermin Wochenzählung nicht mehr anlegen (Chef 24.11., 12:49 „Lass es einfach weg.“; 719; Sokrates 08:13) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2104 | Wochentermin 30.11.: Wochenzählung (Routine, Auftrag docs/entwurf/1727-muster/routine-wochenzaehlung.md) (719) | 7 | Q QM | M | – | – | – | *erledigt* | *–* | *0* | *–* |
