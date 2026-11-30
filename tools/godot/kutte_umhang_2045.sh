@@ -25,9 +25,9 @@ convert $T/alt_bild.png -crop 400x600+806+766 +repage $T/vorher_w.png
 for g in m w; do
   G=$([ $g = m ] && echo Mann || echo Frau)
   # Pfeil auf die Stelle des Pruefers 30.11., 08:25: Mann Punkte am oberen Ruecken, Frau Balken und Keil vorn unten am Umhangrand
-  if [ $g = m ]; then px=150; py=168; st="Punkte am oberen Ruecken"; else px=146; py=388; st="Balken und Keil unten am Umhangrand"; fi
+  if [ $g = m ]; then px=118; py=168; st="Punkte am oberen Ruecken"; else px=128; py=388; st="Balken und Keil unten am Umhangrand"; fi
   pfeil $R/umhang_alt_${g}_umhang.png $px $py $T/a.png;  schild $T/a.png "Mensch $G Klosterschueler, alt: Novizenkutte + Umhang; wie main $M" $T/1.png
-  pfeil $T/vorher_$g.png $px $py $T/v.png;               schild $T/v.png "Mensch $G, vorher: Kutte + Umhang ($CV, Bild $BV); $st" $T/2.png
+  pfeil $T/vorher_$g.png $px $py $T/v.png;               schild $T/v.png "Mensch $G, vorher: Kutte + Umhang ($CV, Bild $BV); $st; zweiter Pfeil aus dem Bild vorher" $T/2.png
   pfeil $R/umhang_neu_${g}_umhang.png $px $py $T/n.png;  schild $T/n.png "Mensch $G, neu: Kutte + Umhang, Ecken aus der Messliste unter der Haut; $C" $T/3.png
   pfeil $R/umhang_alt_${g}_umhangnah.png 124 307 $T/an.png; schild $T/an.png "Mensch $G, alt, nah: Ruecken auf Guertelhoehe; $M" $T/4.png
   pfeil $R/umhang_neu_${g}_umhangnah.png 124 307 $T/nn.png; schild $T/nn.png "Mensch $G, neu, nah: Ruecken auf Guertelhoehe, kein Strick vor dem Umhang; $C" $T/5.png
@@ -37,7 +37,7 @@ convert $T/z_m.png $T/z_w.png -background black -append $T/g0.png
 w=$(identify -format %w $T/g0.png)
 convert -background black -fill "$GOLD" -pointsize 13 -size $((w - 12))x -gravity west caption:"Spielkamera wie Bild 2045-kutte (400x600 je Feld, Spiel-Shader mit Tusche und Schatten), Ruhe Stehen_2 3/6, hinten seitlich 145 Grad; nah: gleiche Richtung, 1,5 m, Mitte 1,0 m. Kutte 2.999 Dreiecke (unveraendert, nur Formschluessel unter_CLOAK neu: Strick hinten unter die Kutte; Ecken, die in Stehen, Stehen_2, Gehen vor dem Umhang lagen, unter die Haut: M 97, W 99); Figur ohne Umhang 13.821 neu gegen 24.819 alt (Bild 2045-kutte). Commit neu $C, alt wie main $M" -bordercolor black -border 6x6 $T/fuss.png
 convert $T/g0.png $T/fuss.png -background black -append $T/g1.png
-convert -background black -fill "$GOLD" -pointsize 15 -size $((w - 12))x -gravity center caption:"2045-Ue8 Kutte mit Umhang: oben Mensch Mann, unten Mensch Frau; alt, vorher, neu, dazu nah am Ruecken alt und neu; Pfeil oben: Stelle des Pruefers 30.11., 08:25, Pfeil nah: Strick" -bordercolor black -border 6x6 $T/kopf.png
+convert -background black -fill "$GOLD" -pointsize 15 -size $((w - 12))x -gravity center caption:"2045-Ue12 Kutte mit Umhang: oben Mensch Mann, unten Mensch Frau; alt, vorher, neu, dazu nah am Ruecken alt und neu; Pfeil oben: Stelle des Pruefers 30.11., 08:25, Pfeil nah: Strick" -bordercolor black -border 6x6 $T/kopf.png
 convert $T/kopf.png $T/g1.png -background black -append -bordercolor black -border 6 $Z/2045-kutte-umhang.png
 echo "BILD $Z/2045-kutte-umhang.png $(identify -format %wx%h $Z/2045-kutte-umhang.png)"
 rm -rf $T
