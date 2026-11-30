@@ -22,6 +22,8 @@ var knips := -1                     # 2097: Bildschirmfoto im zweiten Bild nach 
 var knips_ort := ""
 var knips_lang := 0.0
 var art := "kalt"
+var blende_art := ""
+var blende_soll := -1.0
 
 
 func _initialize() -> void:
@@ -34,7 +36,8 @@ func _initialize() -> void:
 func _bild_unter_blende() -> void:
 	if blende == null or not is_instance_valid(blende): return
 	var t := Time.get_ticks_usec() / 1000.0
-	var w := blende.worte
+	var w: Control = blende.worte
+	blende_art = String(blende.art_name); blende_soll = maxf(float(blende.art["mind_ms"]), float(blende.lesen))
 	bilder.append([t, float(w.modulate.a) if is_instance_valid(w) else 0.0, float(blende.ms)])
 	var n := bilder.size()
 	if n >= 2:
@@ -58,12 +61,13 @@ func _worte(w: Dictionary) -> void:
 	var steht := 0.0
 	for i in range(nach, bilder.size() - 1):
 		if bilder[i][1] > 0.5: steht += bilder[i + 1][0] - bilder[i][0]
+	w["um_langes"] = bilder.slice(maxi(0, nach - 3), nach + 4).map(func(b): return [roundf(b[0] - bilder[0][0]), snappedf(b[1], 0.01), roundf(b[2])])
 	w["laengstes_in_blende_ms"] = roundf(lang)
 	w["uhr_nach_langem_ms"] = roundf(bilder[nach][2])
 	w["worte_ms"] = roundf(steht)
-	w["soll_ms"] = roundf(maxf(float(blende.art["mind_ms"]), float(blende.lesen))) if is_instance_valid(blende) else w.get("soll_ms", -1)
+	w["soll_ms"] = roundf(blende_soll)
 	w["blende_ms"] = roundf(bilder[-1][0] - bilder[0][0])
-	w["art"] = String(blende.art_name) if is_instance_valid(blende) else ""
+	w["art"] = blende_art
 
 
 func _neu(ort: String) -> void:
