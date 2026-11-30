@@ -890,6 +890,7 @@ jobs:
           timeout 120 ~/godot/godot --headless --path . -s res://tests/fertigkeiten_762.gd 2>&1 | tee fert762.log | grep -E "FEHLER|FERTIGKEITEN762|SCRIPT ERROR"; grep -q "^FERTIGKEITEN762 0 Fehler" fert762.log   # 762 Fertigkeiten nach BRS im Heldenreiter
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/doppeltipp_605.gd 2>&1 | grep -E "^FALSCH|DOPPELTIPP605|SCRIPT ERROR"   # 605, 617 ein Tipp loest einmal aus, ein Wisch nie
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/blende_619.gd 2>&1 | grep -E "^FALSCH|BLENDE619|SCRIPT ERROR"   # 619 der Tipp auf den Aktionsknopf beendet die Blende nicht
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/blendenuhr_2097.gd 2>&1 | grep -E "^FALSCH|BLENDENUHR2097|SCRIPT ERROR"   # 2097 ein langes Bild unter der Blende nimmt den Worten die Lesezeit nicht
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/obergrenze_605.gd 2>&1 | grep -E "^FALSCH|OBERGRENZE605|SCRIPT ERROR"   # 605 Obergrenze auf leerem Feld
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/obergrenze_701.gd 2>&1 | grep -E "^FALSCH|OBERGRENZE701|SCRIPT ERROR"   # 701 Obergrenze einmal, nicht je Attribut (Tom)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ring_vergleich_557.gd 2>&1 | grep -E "^FALSCH|RINGVERGLEICH557|SCRIPT ERROR"   # 557, 701 jede Aenderung eines Attributs sichtbar

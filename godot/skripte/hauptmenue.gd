@@ -154,7 +154,7 @@ func stelle_vorspann() -> void:
 
 func _process(dt: float) -> void:
 	if vorspann.is_empty(): return
-	vorspann_ms += dt * 1000.0
+	vorspann_ms += Bildzeit.ms(dt)   # 2097: ein langes Bild zaehlt hoechstens Bildzeit.DECKEL_MS
 	if vorspann_ms >= float(vorspann["name_ms"]): spiele_titel()
 	if vorspann_ms >= float(vorspann["ende_ms"]): ende_vorspann()
 	else: stelle_vorspann()
