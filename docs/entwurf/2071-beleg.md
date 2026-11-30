@@ -297,3 +297,21 @@ Ende `failure` durch 5 bekannte rote Zeilen (reihe_1305, dreh_1072 ×2, dreh_206
 
 Abweichung vom Rechner: ausweichen_546 am Rechner 0, im Lauf 1 (wolf1 springt nicht zurück); Zahl gleich Lauf 603, Ursache nicht untersucht
 (kein weiterer Lauf frei). `SCRIPT ERROR … 'mars' on Nil` in ring_halt_1094 (3 Zeilen) steht gleich in Lauf 603.
+
+### Film neu geschnitten (Gerda, Kampf, 30.11., 11:10, Auftrag 10:08)
+
+Rohfilme `alt.avi`/`neu.avi` gibt es in dieser Sitzung nicht (lokal in einer früheren Sitzung, weder im Repo noch als Ablauf-Datei).
+Darum aus dem bisherigen `2071-alt-neu.mp4` geschnitten; Bild und Inhalt gleich (Bild 120–330, dann 150–230 zweimal), kein Godot-Lauf,
+kein Code (`git diff dfb4a2eda.. -- godot`: nur `godot/probe/aufzug_2071.gd.uid`, eine Zeile, aus bbcafe607).
+- Beschriftungen gegen das Bild geprüft (Bilder 0, 60, 150, 210, 230, 260, 320, 369 groß, dazu jedes 15.): wolf3 (braun, Testzeile
+  „wolf3 …“, Ansage „Wolf 3 kündigt an“) steht **links (alt) oben Mitte** auf dem Pfad, **rechts (neu) in der Bildmitte links**.
+  „linker Rand (gelb)“ stimmte damit auf keiner Seite: die gelben Streifen trennen nur die Hälften. Neu: gelber Rahmen um wolf3 je
+  Seite (in jedem geprüften Bild liegt wolf3 im Rahmen), Text „wolf3 (gelber Rahmen): Rudelplatz, oben Mitte“ bzw. „…, Bildmitte links“;
+  rechts Commit „NEU bbcafe607 = Code dfb4a2eda (2071 B, Aufzug 1,65)“; Unterzeile „(Moment dreimal)“ statt „Moment am Rand“.
+  Die Beschriftung steht auf schwarzem Grund unten (deckt die letzte, schon vorher überschriebene Knopfreihe).
+- Länge: das Bild war schon 12,33 s; die 15,17 s kamen vom Ton (15,166 s). Ton auf Bildlänge gekürzt.
+  `ffprobe`: `video 1440×1560 duration=12.333333 nb_frames=370; audio duration=12.333000; format duration=12.333333`.
+- Testzeile oben links („Durchgang 1 Bild …“, „wolf3 Rumpf … neben hero“) bleibt: sie liegt über der Gegnerleiste, Entfernen ginge nur
+  mit Abdecken der Leiste oder neuem Godot-Lauf.
+- Zwei ffmpeg-Läufe zum Film statt einem: der erste schnitt die rechte Beschriftung ab (Aufzug fehlte im Bild); dazu Einzelbild-Auszüge
+  zur Prüfung. Offen wie vorher: `wege_15894` 0 → 1 (Vorgang 2098).
