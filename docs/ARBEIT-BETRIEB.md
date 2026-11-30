@@ -175,3 +175,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 18:23 30.11.: Startsperre 18:23 Start Sokrates (selbst): Neustart durch Alter Ego (359 Tsd., Übergabe 7f1c1306da)
 - 18:27 30.11.: Startsperre 18:27 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1774 Dirk)
 - 18:29 30.11.: Startsperre 18:29 Start Kampf, Arbeitsplaner (lauf.py, Kampf 2064 Carla, Arbeitsplaner 1794 Emil)
+- 18:30 30.11.: Startsperre 18:30 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1937 Christoph)
