@@ -173,12 +173,15 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 			var t := _misch(M, bs, ws, i, nb)
 			A[i] = t; S[i] = t * vs[i]
 			y_min = minf(y_min, S[i].y)
-		teile.append([a, nb, A, S])
+		teile.append([a, nb, A, S, S.duplicate(), alt.surface_get_blend_shape_arrays(s)])
 	var hb := BAND * u
 	var baender := maxi(1, int(ceil((ys - y_min) / hb)))
 	var x_h := ANGEL * xs
 	# PASSEN: größte Breite zwischen Hüfte und Achsel gegen Schulter und Oberarm der Figur
 	var breit: Array = land.get("breit", [0.0, 0.0])
+	# je Form des Netzes (Statur …) und Seite: Stauchung, mit der auch die Form bei vollem Wert in der Grenze bleibt (1 = keine)
+	var f_form := []
+	for fi in alt.get_blend_shape_count(): f_form.append([1.0, 1.0])
 	for sd in 2:
 		if float(breit[sd]) <= 0.0: continue
 		var weit := 0.0
@@ -186,6 +189,17 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 			for p in (tl[3] as PackedVector3Array):
 				if (p.x >= xm) == (sd == 0) and p.y >= float(land["yh"]) and p.y <= ys - OBEN.y * u: weit = maxf(weit, absf(p.x - xm))
 		var grenze := float(breit[sd]) + UEBER * u
+		for fi in alt.get_blend_shape_count():
+			var weit_f := 0.0
+			for tl in teile:
+				var vs0: PackedVector3Array = tl[0][Mesh.ARRAY_VERTEX]; var S0: PackedVector3Array = tl[4]
+				var fv0: PackedVector3Array = tl[5][fi][Mesh.ARRAY_VERTEX]
+				for i in S0.size():
+					if (S0[i].x >= xm) != (sd == 0): continue
+					var pf: Vector3 = S0[i] + (tl[2][i] as Transform3D).basis * (fv0[i] - vs0[i])
+					if pf.y >= float(land["yh"]) and pf.y <= ys - OBEN.y * u: weit_f = maxf(weit_f, absf(pf.x - xm))
+			if weit_f > grenze and weit_f - x_h >= 0.01: f_form[fi][sd] = (grenze - x_h) / (weit_f - x_h)
+			if spur: print("SPUR PASSEN Seite %d Form %s: %.3f m, Stauchung %.2f" % [sd, alt.get_blend_shape_name(fi), weit_f, f_form[fi][sd]])
 		if spur: print("SPUR PASSEN Seite %d: Umhang %.3f m, Körper %.3f m, Oberarmlänge %.3f m, über %.2f Oberarmlängen" % [sd, weit, float(breit[sd]), u, (weit - float(breit[sd])) / u])
 		if weit <= grenze or weit - x_h < 0.01: continue
 		var f := (grenze - x_h) / (weit - x_h)
@@ -224,7 +238,8 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var ns = a[Mesh.ARRAY_NORMAL]
 		var bs = a[Mesh.ARRAY_BONES]; var ws = a[Mesh.ARRAY_WEIGHTS]
-		var formen := alt.surface_get_blend_shape_arrays(s)
+		var formen: Array = tl[5]
+		var S0: PackedVector3Array = tl[4]
 		var n_bs = (bs as Variant).duplicate(); var n_ws = (ws as Variant).duplicate()
 		var n_vs := vs.duplicate()
 		var n_ns = (ns as PackedVector3Array).duplicate() if ns is PackedVector3Array else ns
@@ -276,7 +291,12 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 			if n_ns is PackedVector3Array: n_ns[i] = (um.basis * (ns[i] as Vector3)).normalized()
 			for fi in formen.size():
 				var fv: PackedVector3Array = n_formen[fi][Mesh.ARRAY_VERTEX]
-				fv[i] = n_vs[i] + um.basis * (fv[i] - vs[i])
+				# Form in „Stehen“ (vor PASSEN) mit ihrer eigenen Stauchung zur Mitte, dann zurückgerechnet
+				var pf: Vector3 = S0[i] + (A[i] as Transform3D).basis * (fv[i] - vs[i])
+				var axf := absf(pf.x - xm)
+				var sdf := 0 if S0[i].x >= xm else 1
+				if axf > x_h: pf.x = xm + (x_h + (axf - x_h) * float(f_form[fi][sdf])) * signf(pf.x - xm)
+				fv[i] = Ai * pf
 				n_formen[fi][Mesh.ARRAY_VERTEX] = fv
 			# (2) Ausweichen: Anteil (Rampe ab der Angel bis zum Rand des Bands, über der Kappe aus)
 			var k_ := clampi(int((p.y - y_min) / hb), 0, baender - 1)
