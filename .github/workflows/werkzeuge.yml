@@ -66,6 +66,7 @@ jobs:
           python3 tools/herzschlag_2073_test.py # 2073 Marke von origin/main, ohne origin kein Wecken
           python3 tools/ladesumme_test.py       # 1739 Größen und Ladesumme
           python3 tools/lauf_1964_test.py       # 1964 Wache im Titel, --ohne jede Rolle/Routine, Kopfregel Auftrag, Rückläufer hält START
+          python3 tools/lauf_2063_test.py       # 2063 --ohne <Rolle>: auch kein ARCHIVIERE/ÜBERTRAGE aus vorgaenger (1763 C, 194.2), Gegenprobe 261.5
           python3 tools/lauf_2006_test.py       # 2006 offene Ü an den Arbeitsplaner hält jeden Fachkraft-Start (Zeilenregel, WEITER, Nachfolger, ue_start, plan)
           python3 tools/lauf_2012_test.py       # 2012 Auftrag steht/Nachfolger zu, sobald die Fachkraft angekommen ist
           python3 tools/lauf_2019_test.py       # 2019 Wochenzählung: Termin ohne --sperre, Rolle der Routine, frei unter der Laufsperre
