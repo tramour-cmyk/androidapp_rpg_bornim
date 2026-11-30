@@ -17,7 +17,7 @@ Geprüft an: Zweig `claude/technik-1270.7-texturen-laub`, Spitze `a6c60aab8`; Be
 **Begründung:** Ziel laut Auftrag: leichter am A56, ohne dass du einen Unterschied siehst. Der Unterschied kommt aus dem deckenden Zeichnen fern; der große Gewinn (Speicher) kommt aus den gepackten Texturen.
 
 **Sachverhalt:**
-- Bild `bilder/12707-tiefwald-a.webp`: oben alt gegen neu (`a6c60aab8`), ferne Äste neu hell und dick; unten links nur gepackte Texturen (wie alt), unten rechts nur deckend fern (helle Äste).
+- Bild `bilder/12707-tiefwald-a.webp`: oben alt gegen neu (`a6c60aab8`), ferne Äste neu hell und dick; Zeile 2 nur gepackte Texturen (wie alt), Zeile 3 nur deckend fern (helle Äste), jede Zeile links alt.
 - Bild `bilder/12707-wald-a.webp`: Wald 11/19 alt gegen neu gleich, Unterschied nur ein Tier, das sich bewegt.
 - Blattkarten je Gebiet (Beleglauf): Wald 2, Tiefwald 2 (Karte und deckender Zwilling); deckend ohne Ausschnitt: `39ddf9b06` je 1, neu 0. Kampfort 0 (dort setzt niemand `schnitt`).
 - Texturspeicher aus den Formaten gerechnet, alt / `39ddf9b06` / neu: Wald 392 / 104 / 104 MB, Tiefwald 547 / 151 / 152 MB. Godot-Grafikspeicher (Lavapipe packt ASTC aus): Wald 529 / 469 / 470, Tiefwald 718 / 682 / 688 MB.
