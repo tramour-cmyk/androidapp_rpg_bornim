@@ -1912,14 +1912,14 @@ jobs:
             ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 \
             -s res://tests/schild_bild_1417.gd -- --aus=$GITHUB_WORKSPACE/bilder/schild1417 2>&1 | grep -E "SCRIPT ERROR|^BILD|^SCHILDBILD1417" | cut -c1-400 || true
           ls -l $GITHUB_WORKSPACE/bilder/schild1417
-      # 1720 (Chef 18.11., 23:14): Vordergrund deckt schwarz ab; je Schalter alle 6 Stellen (wie im Spiel, Sichtlinie aus, Loch aus),
+      # 1720 (Chef 18.11., 23:14): Vordergrund deckt schwarz ab; je Schalter alle 6 Stellen (wie im Spiel, Sichtlinie aus, Loch aus, A, B),
       # Zahlen VORN1720 im Protokoll, Bilder und Bodenpunkte in bilder/vorn1720/<schalter>; nur von Hand mit bilder=1720
       - name: Vordergrund (1720)
         if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, '1720') }}
         continue-on-error: true
         run: |
           cd godot
-          for s in alt:"" nebel_aus:--nebel=aus loch_aus:--loch=aus; do
+          for s in alt:"" nebel_aus:--nebel=aus loch_aus:--loch=aus vorn_A:--vorn=A vorn_B:--vorn=B; do
             n=${s%%:*}; a=${s#*:}; mkdir -p $GITHUB_WORKSPACE/bilder/vorn1720/$n
             echo "== VORN1720 Schalter $n"
             VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 900 xvfb-run -a -s "-screen 0 1080x2340x24" \
