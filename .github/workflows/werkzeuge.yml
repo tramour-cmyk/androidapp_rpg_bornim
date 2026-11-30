@@ -44,6 +44,7 @@ jobs:
           python3 tools/zug_haken_test.py       # 1732 Votum ohne Gegengeprüft
           python3 tools/neustart-haken_test.py  # 1520 Schwellen je Rolle, Ford und Übergabe frei
           python3 tools/zweig_doppelt_test.py   # 1776
+          python3 tools/commit_pruefung_2150_test.py  # 2150 Regel 374 Video im Zusammenführen unverändert von MERGE_HEAD
           python3 tools/laufbremse_test.py      # 1777 (Spike, 1766)
           python3 tools/sperre-haken.py --test  # 1739 Sperre Force-Push, Keystore
           python3 tools/vorpush.py --test       # 1937 pre-push (647, 464, 748, 1719)
