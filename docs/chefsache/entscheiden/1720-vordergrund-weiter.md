@@ -14,7 +14,7 @@ Geprüft an: docs/vorgang/1720.md, Rückmeldung Prüfer 30.11., 18:12; Lauf 4645
 **Begründung:** Die Flächen sind im Spielbild sichtbar und groß; das oberste Ziel verlangt, dass das Spiel grafisch überzeugt. Die Fehler heute lagen im Messwerkzeug, nicht in der Frage.
 
 **Sachverhalt:**
-- Kosten in der Liste 1,94 $; die Sitzungen von Fenja heute sind noch nicht gebucht.
+- Kosten: 1,94 $ in der Liste, dazu Fenja seit 16:06 (zwei Läufe), ungebucht; der Betrag folgt vom Disponenten.
 - Prüfer 18:12: Bodenpunkte nur im oberen linken Bildviertel (Bildmaß), nebel_aus im Kampf, loch_aus ohne zwei Stellen; Handwerksregel Technik „Fehler erst nachstellen“ wurde vor dem Lauf nicht befolgt.
 
 **Auswertung:**
