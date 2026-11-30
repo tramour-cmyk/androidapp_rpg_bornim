@@ -11,14 +11,14 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 - Vor jedem „offen beim Chef“ `tools/reaktionen.py` laufen lassen, bei Fehler erneut; jede Frage auch per Telegram (1570, R157).
 - Bild selbst ansehen, Spielkamera (1650, 1621); Aussehen nie selbst schließen (1535).
 - Umbau von der alten Datei aus, Übernahmen prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle (D205.3, 1931).
-- Befund, der den Auftrag erledigt, vorher nennen (1638); Ablauf als Raster Einheit × Auslöser, „komplett“ per grep.
+- Befund, der den Auftrag erledigt, vorher nennen (1638); „komplett“ per grep.
 - Keine Regel gegen Praktisches; Arbeitsplaner nie sperren (12:12).
 - Neueres Chefwort gilt; Widerspruch zu Älterem: Chef löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
 - Gegenlesen: Art je Zeile, dann Inhalt.
 - Kampf: erst DESIGN-GEGNER.md, DESIGN-GLUT.md lesen (Chef 22:06).
 - Laufende Arbeit nie für neue Regel anhalten (1960).
-- Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen (Chef 24.11.).
+- Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
 - Notizkopie nur über `tools/notiz.sh`; keine Team- oder Organisations-Einstellungen; vor Vorschlag zum Kaufrepo Archiv und Git nach Versuchen absuchen; Geschäftsmodell nie ins Repo ([Modell](https://claude.ai/artifact/4rQZnKQ2XV9W2p91HncvCj)).
 - Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (Chef 25.11.; 27.11.).
 
@@ -34,7 +34,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 - 1720, 709 A: Aufträge stehen/beim Planer. 1773, 1966 in den Rundblick.
 - 2126 Clara hält, Raster bis ~00:45; dann Vorlage; Arne sah 1 Fehler durchstich_1631 am Zweig (2145-Ü6), Clara 0: klären.
 - Arena-Votum A (Chat 22:14) bei AE zur Prüfung, dann Chef. 2124 nach Prüfer-Ja mischen. 1694 Halt, Vorlage nach Kosten (Ü88). 2045 wartet 2150, AE Obergrenze B (Ü19).
-- Läuft: 2024 Ruth; 2091, 2099, 2124 je ein Lauf.
+- Läuft: 2024 Ruth; 2091, 2099 je ein Lauf.
 
 ## Übergabe
 
