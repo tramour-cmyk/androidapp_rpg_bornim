@@ -30,4 +30,4 @@
 ## Übergabe
 
 - 30.11., 08:20, `HZ`: 2071, 1694 beim Chef (08:09); 2104, 2018, 2019, 2027 zu; Heike archiviert, 2097 frei; Bericht haengend-30-11.md: 1, 3 (2032, 1716, 1725), 2 (431) offen.
-- 30.11., 07:35, `5gkH` (413 Tsd.): Chef-👍 06:31–07:29 eingetragen; 1642 gemischt; 2031, 2033 zu; Wache geprüft; neu 2098–2103; Sperre Fragenliste offen; Ungelesen an Nachfolger: 2071-Ü33, 1694-Ü66. 1570 zu (Chef 07:42 breit bleibt); 1676 neu prüfen. 2045 läuft (Clara). Chef 08:01: alle hängenden Vorgänge prüfen; Bericht schreibe ich nach docs/entwurf/haengend-30-11.md, sonst selbst prüfen. Letzte Antwort: 07:35. Nachfolger: Sokrates – Leitung.
+- 30.11., 07:35, `5gkH`: Chef 08:01 alle hängenden Vorgänge prüfen (docs/entwurf/haengend-30-11.md); 1676 neu prüfen; 2045 läuft (Clara). Letzte Antwort: 08:20. Nachfolger: Sokrates – Leitung.
