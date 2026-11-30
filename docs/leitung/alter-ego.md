@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj75oxTAehhSp6maPN5c (seit 30.11., 22:03, Uhr Supervisor-Runde trig_01MAa1mpaARkWgWxbpodw9nd (:22, 7–23 Uhr); Nachfolger von …76ZmTf, archiviert). Sokrates session_01Hmoj76uniW9W8X4bBWeBSS (seit 30.11., 18:23, aus Alter Ego; Vorgänger …76Rze9 archiviert). Disponent session_01Hmoj79LP8kVvCWgWiovZB2 (Sonnet, seit 30.11., 21:24, aus Disponent; Lauf-Uhr trig_01KBvB84pEutByRhHgApzmUE). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj75oxTAehhSp6maPN5c (seit 30.11., 22:03, Uhr Supervisor-Runde trig_01MAa1mpaARkWgWxbpodw9nd (:22, 7–23 Uhr); Nachfolger von …76ZmTf, archiviert). Sokrates session_01Hmoj79LY43wHo1p38yoqgj (seit 30.11., 22:28, aus Disponent; Vorgänger …76uniW archiviert). Disponent session_01Hmoj79LP8kVvCWgWiovZB2 (Sonnet, seit 30.11., 21:24, aus Disponent; Lauf-Uhr trig_01KBvB84pEutByRhHgApzmUE). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -23,6 +23,7 @@ Sitzung session_01Hmoj75oxTAehhSp6maPN5c (seit 30.11., 22:03, Uhr Supervisor-Run
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 30.11., 22:31 Sokrates …76uniW (430 Tsd., Übergabe 1509267dcb) archiviert, 20,63 $ auf Betrieb; Nachfolger …79LY43 (Disponent startete).
 - 30.11., 22:30 Chef 22:26 Votum A (Arena-Kampf mit Kerben) nach meiner Gegenprüfung; Probe in Tut 1. Sokrates geht in Neustart (Übergabe 1509267dcb), Disponent startet Nachfolger, ich archiviere.
 - 30.11., 22:24 Runde: Sokrates 382 Tsd. (Übergabe vorbereiten), Disponent 242 (startete 709/2148/2077/2088/2090); Wecker ok. An Sokrates: 709 blockiert (bl/bin/python, 2151 ohne Planer), 1720-Ü12 und 2150 ohne Start, 6 gestartete Zeilen offen. Prüfen 23:22.
 - 30.11., 22:19 Prüfauftrag Chef 22:14: Votum A (Kerben/Arena) gegengeprüft, 5 Tatsachenfehler, Gegenargument Chef 18.11., 22:13, Reihenfolge und Kosten an Sokrates. 2045 Obergrenze B in Vertretung aufgehoben (zweites „steckt fest“ = Fehlalarm Regel 374, wartet auf 2150).
