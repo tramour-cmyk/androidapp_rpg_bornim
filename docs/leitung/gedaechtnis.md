@@ -38,4 +38,4 @@ Sitzung session_01Hmoj76uniW9W8X4bBWeBSS.
 
 ## Übergabe
 
-- 30.11., 22:26, `…76uniW` (~415 Tsd.): 18:24–22:24 im Archiv; gemischt 2086, 2124, 2127-Nachbesserung; an den Chef 1720 A, 709 A (gebilligt). Offen beim Chef: Arena-Votum A/B (Kerben in Kapitel 1, Chat 22:24), AE prüft Fassung 2 (22:25). Letzte Antwort: 22:25. Nachfolger: Sokrates – Leitung.
+- 30.11., 22:26, `…76uniW` (~415 Tsd.): 18:24–22:24 im Archiv; gemischt 2086, 2124, 2127-Nachbesserung; an den Chef 1720 A, 709 A (gebilligt). Chef 22:26 A (Arena mit Kerben, Archiv), 2152 neu; nachts 2 Fachkräfte. Letzte Antwort: 22:28. Nachfolger: Sokrates – Leitung.
