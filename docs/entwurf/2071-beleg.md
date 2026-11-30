@@ -175,3 +175,80 @@ stehen_973 0 → 1. Liste 13:46 an b17ab9764 (= Spitze): tausch_1041 0, tausch_2
 Langschwert 0,085 m, 1 Bild; an d64757eaa gleich), ausweichen_546 0, wolf_mess_438 Befunde 3 (an d64757eaa 3), rand_2071 0 von 81.
 `tools/t logik` (mit Kaufmodellen am Rechner): 193 gut, 2 rot (wolf_mess_438, wege_15894; Ü4: 194 gut, 1 rot wolf_mess_438;
 wege_15894 an d64757eaa mit Kaufmodellen auch 5 FEHLER, kommt mit der Grenze 5023eed66).
+
+## 2071 B (Frieda, Kampf, 30.11., 01:12–01:55): Kamera zieht auf, Arena behält ihre Größe
+
+Am Rechner mit Kaufmodellen (Kaufrepo 0010f9a, `bau_am_rechner.py --cache --laden`), Befehle wie `godot.yml`.
+Zweig ab 792476e9d: Reverts 3063ebaa6 (b17ab9764), ae3d2daf4 (b300b8457), 71a0aeefc (16418e123), 92765c871 (5023eed66);
+`git grep -n "Arena.feld\|feld_tiefe\|ins_feld" -- godot` leer; `git diff 792476e9d.. -- godot/tests` leer.
+Aufzug an einer Stelle: `kampfort.gd` `const AUFZUG := 1.65`, in `_fit_camera` um die Mitte der Szene (wie `_rand_anwenden`
+mit rand_z = 1/AUFZUG); `_hit_camera`, `_rand_kamera`, Grenzen, Seeds, Drehcode unverändert.
+
+### Messung (`godot/probe/aufzug_2071.gd`, Ablauf wie rand_2071: 19 Kämpfe, 82 Figuren, Seed 7, 1080 × 2340)
+
+Je Bild jede Figur: Kapseln mit Dicke und Waffenpunkte in der Grundstellung (rand_z = 1, kein Schlag-Zoom). Nötiger Aufzug je Punkt
+A = (|d| + r) / (c − m), d Abstand zur Mitte c der Szene, m = Figur.IM_BILD_DP = 20 dp. A ≤ 1 heißt: drin mit 20 dp Rand.
+
+| Kampf | vorher größtes A (Figur, Seite) | nachher Rest bei 1,65 |
+|---|---|---|
+| RATS | 1.352 (wolf3, links) | 0.990 (wolf2, rechts) |
+| WOLVES | 1.241 (wolf3, links) | 0.768 (wolf3, links) |
+| RUDEL | 0.977 (merc, links) | 0.604 (merc, links) |
+| GRIMM | 1.456 (wolf1, links) | 0.868 (wolf1, links) |
+| SPIDER | 1.526 (wolf1, links) | 0.922 (wolf1, links) |
+| SCOUT | 0.973 (merc, links) | 0.601 (merc, links) |
+| GOBLINS | 1.305 (gob3, links) | 0.791 (gob3, links) |
+| KOBOLDS | 0.977 (merc, links) | 0.604 (merc, links) |
+| SHAMANS | 1.520 (gob3, links) | 0.921 (gob3, links) |
+| BOARS | 0.967 (merc, links) | 0.597 (merc, links) |
+| CENTIPEDES | 0.967 (merc, links) | 0.615 (merc, links) |
+| LEECHES | 0.967 (merc, links) | 0.598 (merc, links) |
+| SLUGS | 1.038 (slug, links) | 0.623 (slugb, rechts) |
+| BATS | 0.966 (merc, unten) | 0.598 (merc, links) |
+| SKELETONS | 1.015 (merc, links) | 0.627 (merc, links) |
+| WIEDERGAENGER3 | 1.007 (zombie2, unten) | 0.660 (zombie1, links) |
+| GRABHUNDE | 0.976 (merc, links) | 0.603 (merc, links) |
+| KROGG | 0.966 (merc, unten) | 0.834 (krogg, rechts) |
+| GRAK | 1.202 (hero, links) | 0.685 (grak, rechts) |
+
+Vorher größter Aufzug 1,526 (SPIDER wolf1 links); bei 1,55 Rest 1,053 (RATS wolf2 rechts, die Figuren gehen mit dem breiteren
+Bild weiter hinaus, `_im_bild`), darum 1,65: Rest 0,990, jede Figur in jedem Bild mit 20 dp Rand drin.
+Bilder mit rand_z < 1: vorher 4192 von 9543, bei 1,55 240 von 9549, bei 1,65 **0 von 9500**.
+
+### rand_2071 (Kaufmodelle)
+
+| Kampf | vorher (AUFZUG 1,0, Reverts) | nachher (1,65) |
+|---|---|---|
+| RATS | 1 (wolf3 22 Bilder, 61 px) | 0 |
+| GRIMM | 1 (wolf1 35 Bilder, 24 px) | 0 |
+| SPIDER | 1 (wolf1 268 Bilder, 63 px) | 0 |
+| GOBLINS | 1 (merc 1 Bild, 18 px) | 0 |
+| SHAMANS | 2 (merc 18 px; gob3 28 Bilder, 134 px) | 0 |
+| übrige 14 | 0 | 0 |
+| Summe | 6 FEHLER, 82 Figuren | **0 Fehler, 82 Figuren** |
+
+### Testliste gegen Lauf 603 (Run 46254817786, d59fecc1b, mit Kaufmodellen auf dem Bauserver; nachher am Rechner an dfb4a2eda)
+
+| Test | Lauf 603 | nachher |
+|---|---|---|
+| tausch_1041 | 1 Fehler | 0 |
+| tausch_2071 | 0 von 32 | 0 von 32, 0,60 m |
+| ausweichen_546 | 1 Fehler | 0 |
+| wolf_mess_438 | Befunde 1 | Befunde 0 |
+| biss_2071 | 0 (Auskunft SPIDER, BATS) | 0 (Auskunft SPIDER 1 Bild, BATS 7 Bilder 0,123 m) |
+| biss_1284 Seed 7/9/13 | 0/0/0 | 0/0/0 |
+| **wege_15894** | **0** | **1 FEHLER** (GRABHUNDE hound1 stur, 19,7 s, gang zurück) |
+| stehen_973 | 0 | 0 |
+| ausholen_1000 | gut | gut |
+| dreh_2065 | 2 bei 176 | 1 bei 177 (GRAK grak 117°) |
+| dreh_1072 F/7/9 (nur Zahl) | 0/2/3 | 0/2/3 |
+| reihe_1305 Seed 7/9 (nur Zahl) | 0/0 | 1/0 |
+| tools/t logik | – | 194 gut, 1 rot (wege_15894) |
+
+wege_15894 schlechter: `WEGE=GRABHUNDE WEGE_LOG=1` bei AUFZUG 1,65: „hound1 stur: setzt sich ab, Gehen, gang zurück,
+(−0,70, −4,19) → (−0,72, −3,96)“; derselbe Kampf bei AUFZUG 1,0 (sonst gleicher Stand): stur 0. Der Grabhund geht nach dem
+Angriff auf seinen Platz zurück und entfernt sich dabei mehr als STUR_M 0,2 m vom Helden; der Weg ändert sich mit `_im_bild`
+(gewollt laut Auftrag), behoben wäre es nur im Heimweg (Drehcode, Auftrag verbietet) — nicht gebaut, Frage an den Chef.
+
+Film und Beleglauf: offen. Alter Film (792476e9d, 15 s, 1080 × 2340) gerendert, neuer gesperrt: Laufbremse 1766 zählte den
+Alt-Lauf als 1 von 1 (alt und neu hätten in einen Befehl gehört).
