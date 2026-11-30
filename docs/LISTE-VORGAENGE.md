@@ -378,5 +378,5 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
 | 2120 | Wiederholrot (1334) legt neuen Vorgang an für rote Läufe auf Arbeitszweigen, deren Rote ein offener Vorgang schon als bekannt führt (Fall 2115 = 2065); nur main oder unbekannte Rote zählen; Fund Volker 30.11., 10:10 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2122 | bau_am_rechner.py --cache baut keine Dorftiere (Schritt fehlt); Fund Doris 2086, 30.11., 10:18 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
-| 2123 | Neustart-Haken: Wache aus der Token-Schwelle nehmen (sie läuft ohne Neustart, Archiv 23.11., 15:30; Fund Alter Ego 11:36, Übergabe 465b1b03e8 bei 220 Tsd.) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *1,11 $* |
+| 2123 | Neustart-Haken: Wache aus der Token-Schwelle nehmen (sie läuft ohne Neustart, Archiv 23.11., 15:30; Fund Alter Ego 11:36, Übergabe 465b1b03e8 bei 220 Tsd.) | 7 | B Werkzeuge | M | – | – | – | *erledigt* | *–* | *0* | *1,11 $* |
 | 2104 | Wochentermin 30.11.: Wochenzählung (Routine, Auftrag docs/entwurf/1727-muster/routine-wochenzaehlung.md) (719) | 7 | Q QM | M | – | – | – | *erledigt* | *–* | *0* | *–* |
