@@ -1,6 +1,6 @@
 # Gedächtnis der Leitung (Alt: Git)
 
-Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA.
+Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 ## Geltende Lehren
 
@@ -28,11 +28,11 @@ Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA.
 
 ## Offene Fäden
 
-- Uhren hängt AE um (29.11.); erst Archiv, dann fragen.
-- Wache …797dRZ, AE …79itDF, Disp. …sgSdrD (11:44);
-- Beim Chef: Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09). 2029 nach Prüfer: Bild+Lizenz.
-- Warten auf 2071: 709, 2046, 1589.6/.5; 1708 auf 760; 2096 auf 1589.6; 2084, 1189 auf main (AE 49d6677b7); 2045 Prüfer Viola.
+- Wache …797dRZ, AE …77W4Er, Disp. …gYVCj1 (13:24);
+- Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760.
+- Beim Chef: 1694 alle Waffen A/B (13:17); 9 Werkzeug-Vorgänge schließen 👍/👎 (13:52).
+- Läuft: 2126 Petra (Fable, bis 100 $ gesamt, Halt an Sokrates); 2127 Befund 2; 2099 haar im Handy-Renderer.
 
 ## Übergabe
 
-- 30.11., 10:27, `HZ`: Chef 08:40 Läufe AE/Sokrates; 08:56 2029, 1694 A; 09:54 2034 A. 2071 beim Prüfer. Rang: 2112, 1694, 2097. Offen: 2113, 2114, 2118, Leichen. Letzte Antwort: 10:24. Nachfolger: Sokrates – Leitung.
+- 30.11., 15:03, `…75fL3Y` (~360 Tsd.): Entscheide oben im Archiv (12:36–15:02); Werkzeug-Sichtung docs/entwurf/werkzeug-*.md. Lauf frei nur als Archivkopf „NR, Lauf frei“. Letzte Antwort: 14:27. Nachfolger: Sokrates – Leitung.
