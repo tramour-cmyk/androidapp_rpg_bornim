@@ -260,3 +260,17 @@ WOLVES Seed 7, Kaufmodelle, Vorlage film_dreh_2071 in 1080 × 2340; Bild 120–3
 Rudelplatz am linken Rand, gelb markiert). Nicht Bild für Bild angesehen: ein Auszug der Einzelbilder wäre ein weiterer ffmpeg-Lauf
 (Laufbremse 1766). Beleglauf godot.yml: nicht gestartet, der Start wurde in der Sitzung abgewiesen (Freigabe kam von Sokrates, nicht
 vom Chef). Offener Rückschritt: wege_15894 0 → 1 (GRABHUNDE hound1 stur), eigener Vorgang 2098.
+
+### Einzelbilder selbst geprüft (Frieda, 30.11., nach Prüfer Arne 02:27)
+
+Film am Zweig: `docs/entwurf/2071-alt-neu.mp4`. Einzelbilder aus `neu.avi` (Rohfilm rechts, bbcafe607 = Code dfb4a2eda):
+Bild 150–230 je 5 Bilder (17 Bilder, Tafel `docs/entwurf/2071-neu-bild150-230.webp`), Bild 0–450 je 30 Bilder (16 Bilder),
+Bild 190 alt gegen neu groß.
+- Rechts in jedem dieser Bilder alle fünf ganz zu sehen: Held (Ansgar), Söldnerin (Hilde), wolf1, wolf2, wolf3; keine Figur am Bildrand,
+  der nächste Körper links etwa 120 px (von 1080) vom Rand, oben die Ansagen frei unter der Leiste.
+- wolf3 (braun) steht neu nicht am Rand: ohne Feld und mit Aufzug 1,65 liegt der Rudelplatz in der Bildmitte links neben Hilde. Die
+  Beschriftung im Film „wolf3 am Rudelplatz, linker Rand (gelb)“ stimmt darum nur für links (alt); der gelbe Strich markiert die Seite.
+- Links (alt 792476e9d) steht das Rudel näher und größer, Held unten links angeschnitten am unteren Szenenrand nicht, alle ganz drin
+  (Bild 190 groß).
+Nicht jedes der 81 Bilder 150–230 einzeln angesehen, sondern jedes fünfte; dazwischen bewegt sich kein Tier mehr als einen Schritt
+(Hocke, Knurren, Ansage), und rand_2071 misst jedes Bild jedes Kampfs (0 Fehler).
