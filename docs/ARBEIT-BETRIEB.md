@@ -6,7 +6,7 @@ Fords Vorrat (`ROLLE-BETRIEB.md`). Oben Zähler, Stellung und Kennungen; darunte
 
 Jede Startnachricht für Figur, Bild oder Film: „`LISTE-HANDWERK-FIGUR-PRUEFBILD.md` vor dem Lauf lesen und das Bild danach dagegen prüfen“ (1625, Sokrates 07:20).
 
-**Nächste freie Vorgangsnummer: 2119** (zuletzt 2118 Werkzeug 30.11. 09:50:09 59d7) (wer einen Vorgang anlegt, zählt hier hoch, trägt ihn in `LISTE-VORGAENGE.md` mit Bereich und Klasse ein, pusht und nennt dann die Nummer)
+**Nächste freie Vorgangsnummer: 2123** (zuletzt 2122 Werkzeug 30.11. 10:19:11 9acf) (wer einen Vorgang anlegt, zählt hier hoch, trägt ihn in `LISTE-VORGAENGE.md` mit Bereich und Klasse ein, pusht und nennt dann die Nummer)
 
 **Niederlassung ruht seit 17.10., 19:58** (Schalter, 159; Chef: „Habe Pro gekündigt, steht nur noch auf Free“): Ford 2 entfällt (650.1, Chef 08.11., 13:36; Regeln in `alt/LISTE-FORD2.md`), Niederlassung bleibt als Gedanke; Guthaben nur Max. Wiedereinschalten = Zeile streichen, Einrichtung aus Git (`LISTE-NIEDERLASSUNG.md` bis `f3ec7200`)
 
@@ -195,3 +195,5 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 09:23 30.11.: Startsperre 09:23 Start Disponent (lauf.py, 2078)
 - 09:26 30.11.: Startsperre 09:26 Start Figur (lauf.py, Figur 2091 Ute)
 - 10:04 30.11.: Startsperre 10:04 Start Arbeitsplaner, Figur, Figur, Arbeitsplaner (lauf.py, Arbeitsplaner 2115 Volker, Figur 1694 Wanda, Figur 2032 Zita, Arbeitsplaner 2071 Axel)
+- 10:25 30.11.: Startsperre 10:25 Start Sokrates (selbst, Alter Ego; 397 Tsd., Übergabe b85134088f)
+- 11:04 30.11.: Startsperre 11:04 Start Werkzeug, Kampf, Arbeitsplaner, Figur, Figur, Figur, Arbeitsplaner, Sokrates (lauf.py, Werkzeug 2112 Erna, Kampf 2071 Gerda, Arbeitsplaner 1709 Georg, Figur 2034 Heike, Figur 2045 Ida, Figur 2086 Jana, Arbeitsplaner 2121 Knut, Sokrates 2032)

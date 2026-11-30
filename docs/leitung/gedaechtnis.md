@@ -1,4 +1,6 @@
-# Gedächtnis der Leitung · Fassung 5 (24.11.); ältere Fassungen in Git
+# Gedächtnis der Leitung (Alt: Git)
+
+Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA.
 
 ## Geltende Lehren
 
@@ -26,11 +28,11 @@
 
 ## Offene Fäden
 
-- delete_/create_trigger gesperrt; Uhren: AE.
+- Uhren hängt AE um (29.11.); erst Archiv, dann fragen.
 - Wache …797dRZ, AE …79itDF, Disp. …Q2Yf1x (09:24);
 - Beim Chef: Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09). 2029 nach Prüfer: Bild+Lizenz.
 - Warten auf 2071: 709, 2046, 1589.6/.5; 1708 auf 760; 2096 auf 1589.6; 2084, 1189 auf main (AE 49d6677b7); 2045 Prüfer Viola.
 
 ## Übergabe
 
-- 30.11., 08:20, `HZ`: 2071 Lauf AE 08:37; 1694 beim Chef (08:09); 2104, 2018, 2019, 2027 zu; Heike archiviert, 2097 frei; Bericht haengend-30-11.md: 1, 3 (2032, 1716, 1725), 2 (431) offen. Letzte Antwort: 08:41.
+- 30.11., 10:27, `HZ`: Chef 08:40 Läufe AE/Sokrates; 08:56 2029, 1694 A; 09:54 2034 A. 2071 beim Prüfer. Rang: 2112, 1694, 2097. Offen: 2113, 2114, 2118, Leichen. Letzte Antwort: 10:24. Nachfolger: Sokrates – Leitung.
