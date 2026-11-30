@@ -216,6 +216,9 @@ func _bild(kf, n: int, kampf: String) -> void:
 							m = maxf(m, dz.dot((g[0] as Transform3D) * (g[1] as AABB).get_endpoint(i) - b.position))
 						teile += ", %s %.2f" % [g[2], m]
 					print("DIAG709 vorne je Teil (beim Aufschlag): " + teile)
+					# 709 (Ida 29.11.): Blick des Angreifers gegen die Richtung zum Ziel beim Aufschlag (Ursache C, 717 C ohne neuen Blick)
+					var zu: Vector3 = b.position - af.position
+					print("DIAG709 Blick %s: Drehung %.1f°, zum Ziel %.1f°, Bewegung %s @%.2f" % [actor, rad_to_deg(af.rotation.y), rad_to_deg(atan2(zu.x, zu.z)), String(af.anim.current_animation) if af.anim else "", af.anim.current_animation_position if af.anim and af.anim.current_animation != "" else -1.0])
 					print("DIAG709 Abstand Ursprung %.2f, body_r Ziel %.2f, Ziel vorne %.2f" % [Vector2(af.position.x - b.position.x, af.position.z - b.position.z).length(), b.body_r(), b.vorne(af.position - b.position)])
 					# 845 (Krogg 0,65 m hinter seinem Platz?): Mitte der Kapseln gegen Ursprung und Platz (home), waagerecht
 					var mitte := Vector3.ZERO
