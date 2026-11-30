@@ -2266,3 +2266,4 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2078 | Disponent wächst wieder: 8 Sitzungen seit 02:01, zuletzt 201 Tsd. in 11 Min.; Alter Ego sieht nach und behebt ohne neues Werkzeug (Chef 29.11., 12:56: „Kannst du nicht jetzt einfach nachgucken? Oder gib Alter Ego den Auftrag. Der soll sich darum kümmern.“) | B Werkzeuge | M | 7,27 $ | Werkzeug | erledigt |
 | 2085 | Von Sokrates (1484-Ü2, Marta 17:35): Pipelines unter der Blende vorwärmen (alle Stoffe des Orts einmal zeichnen, bevor die Blende aufgeht); Dorf kalt 12,5 s, davon erste 3 Bilder 8,2 s (66 %) | E Technik | M | 4,14 $ | Technik | erledigt |
 | 1520 | An den Läufen sparen | B Steuerung | M | 29,69 $ | Werkzeug | erledigt |
+| 1387 | Übersicht-Commits 15.11. 193 (14.11.: 37), Ursache 1313 | B Werkzeuge | M | 10,96 $ | Werkzeug | erledigt |
