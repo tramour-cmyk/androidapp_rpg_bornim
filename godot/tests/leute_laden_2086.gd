@@ -59,8 +59,7 @@ func _lauf() -> void:
 		spiel.betrete(ort, Vector2i(int(l[0]["x"]), int(l[0]["y"]) + 1), "DOWN")
 		_tabelle(ort, Messung.figuren.duplicate(), Messung.schritte.duplicate(), float(Messung.laden.get(ort, -1.0)))
 		personen += Messung.figuren.size()
-		orte += 1
-		await process_frame
+		orte += 1   # ohne Bild dazwischen: Lavapipe brauchte je Bild Minuten (Beleglauf 1: Zeitgrenze 580 s, Exit 124)
 	var fehler := 1 if anteil > GRENZE or personen < 10 else 0
 	print("LEUTE2086 %d Figuren (mit Held je Ort) an %d Orten; Dorf: Leute, Tiere %.1f %% von Messung.laden (Grenze %.0f %%); %d Fehler" % [personen, orte, anteil * 100.0, GRENZE * 100.0, fehler])
 	quit(fehler)
