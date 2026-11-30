@@ -5,7 +5,7 @@
 # Aufruf im Hauptordner: bash tools/godot/kopfteil_fertig_2029.sh <ziel> "<Text Dreiecke und Bildgroesse>"
 set -e
 Z=$1; DV=$2
-G=${GODOT:-$(command -v godot)}
+G=${GODOT:-$HOME/godot/godot}
 C=$(git rev-parse --short=9 HEAD)
 R=$(mktemp -d); T=$(mktemp -d)
 mkdir -p $Z
