@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj77ESsrQit9fNhRudsU (seit 30.11., 07:27, Tiefe 1, Uhr Supervisor-Runde trig_01Mji2ztPZmUFQkZfLWx8Cct (:22, 7–23 Uhr); Nachfolger von …76Ed2C). Sokrates session_01Hmoj767Uf5x4X8Wp2j5gkH (seit 30.11., 02:12, Tiefe 3). Disponent session_01Hmoj76m5r1GfDHd4hPJBtW (Sonnet, seit 30.11., 07:26, Tiefe 1 aus Alter Ego; Lauf-Uhr trig_013GimZtymVEoDQpvGntuW8u). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj77ESsrQit9fNhRudsU (seit 30.11., 07:27, Tiefe 1, Uhr Supervisor-Runde trig_01Mji2ztPZmUFQkZfLWx8Cct (:22, 7–23 Uhr); Nachfolger von …76Ed2C). Sokrates session_01Hmoj7A6QWyoh32AJyyjmHZ (seit 30.11., 08:04, aus Alter Ego; Vorgänger …5gkH archivieren). Disponent session_01Hmoj76m5r1GfDHd4hPJBtW (Sonnet, seit 30.11., 07:26, Tiefe 1 aus Alter Ego; Lauf-Uhr trig_013GimZtymVEoDQpvGntuW8u). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
