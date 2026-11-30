@@ -277,12 +277,6 @@ static func weg_kapsel(a: Vector2, b: Vector2, laenge: float, r: float) -> Array
 ## [ende]: ihre Kapsel am Ziel (oder mehrere: Bisshaltung, dann Ruhe), wie sie dort steht (die Kapsel dreht mit; leer: nicht geprüft); auch sie darf
 ## keinem näher kommen, als sie ihm am Start steht
 static func strecke_frei(a: Vector2, b: Vector2, laenge: float, r: float, andere: Array, ende := []) -> bool:
-	# 2071 A (Chef 29.11., 12:45): kein Weg endet außerhalb des Felds, wer schon draußen steht, darf nur hinein
-	if not feld.is_empty():
-		var rr := r + 0.5 * laenge
-		var tb := feld_tiefe(b) - rr
-		if tb < -GLEICH and tb < feld_tiefe(a) - rr - GLEICH:
-			return false
 	var weg := weg_kapsel(a, b, laenge, r)
 	var start := weg_kapsel(a, a + (b - a) * GLEICH, laenge, r) if a.distance_to(b) > GLEICH else weg
 	for x: Array in andere:
@@ -295,34 +289,6 @@ static func strecke_frei(a: Vector2, b: Vector2, laenge: float, r: float, andere
 			if am_ziel < -GLEICH and am_ziel < vorher - GLEICH:
 				return false
 	return true
-
-
-## 2071 A (Chef 29.11., 12:45 „Zu Vorgang 2071 Votum A“): die Arena endet am sichtbaren Boden der festen Kampfkamera mit Rand.
-## [feld]: Halbebenen [Normale nach innen (Einheit), Wert]; innen gilt Normale · p >= Wert. Leer: ohne Grenze (Rechnung ohne Kampfort).
-## Setzt kampfort.gd _feld_setzen aus der Kamera; strecke_frei prüft es, so hält jeder Platz und Weg der Arena die Grenze (eine Stelle)
-static var feld: Array = []
-
-
-## Ecken [ecken] (Vector2, Umlauf) des sichtbaren Bodens; [innen] ein Punkt darin
-static func setze_feld(ecken: Array, innen: Vector2) -> void:
-	feld = []
-	for i in ecken.size():
-		var a: Vector2 = ecken[i]
-		var b: Vector2 = ecken[(i + 1) % ecken.size()]
-		if a.distance_to(b) <= GLEICH:
-			continue
-		var n := (b - a).orthogonal().normalized()
-		if n.dot(innen - a) < 0.0:
-			n = -n
-		feld.append([n, n.dot(a)])
-
-
-## wie tief [p] im Feld liegt (Meter bis zur nächsten Grenze; negativ: draußen); ohne Feld unendlich
-static func feld_tiefe(p: Vector2) -> float:
-	var t := INF
-	for h: Array in feld:
-		t = minf(t, (h[0] as Vector2).dot(p) - float(h[1]))
-	return t
 
 
 ## eine Kapsel [p, q, r] oder eine Liste von Kapseln als Liste

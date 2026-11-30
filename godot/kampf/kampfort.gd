@@ -287,7 +287,6 @@ const SCHATTENKARTE := 2048     # 806; Projekt 4096
 static func schattenkarte() -> int: return mini(SCHATTENKARTE, Grafik.sonne_px())
 
 func _exit_tree() -> void:
-	Arena.feld = []     # 2071 A: das Feld gilt nur in diesem Kampfort
 	RenderingServer.directional_shadow_atlas_set_size(Grafik.sonne_px(), true)     # 806, 1645: zurück auf die Grafikstufe, nicht fest 4096
 	if _tempo_an:
 		Engine.time_scale = 1.0
@@ -657,7 +656,6 @@ func _fit_camera() -> void:
 	cam.frustum_offset = Vector2(0, (horizon_y - vs.y / 2.0) * cam.near / f_px)
 	base_size = cam.size
 	base_off = cam.frustum_offset
-	_feld_setzen()
 	if forest:
 		forest.position = _ground(0, 0)
 	for fig in figures.values():
@@ -679,25 +677,6 @@ func _fit_camera() -> void:
 		_hit_camera()
 	elif rand_z < 1.0:
 		_rand_anwenden()
-
-
-## 2071 A (Chef 29.11., 12:45 „Zu Vorgang 2071 Votum A“): die Arena endet am sichtbaren Boden der festen Kampfkamera (Grundstellung,
-## ohne Zoom des Schlags) mit einem Rand von Figur.IM_BILD_DP; die Kamera ist waagrecht (aufrechte Dinge bleiben aufrecht), darum
-## hält eine Figur, deren Grundriss im Feld liegt, auch mit dem Kopf die Seiten. Ferner Rand nur, wenn der Boden oben im Bild endet
-func _feld_setzen() -> void:
-	var vs := get_viewport().get_visible_rect().size
-	var sr := scene_rect()
-	var rand: float = Figur.IM_BILD_DP * sr.size.x / 412.0
-	var cx := vs.x / 2.0
-	var boden := func(sx: float, sy: float) -> Vector2:
-		var t: float = eye * f_px / maxf(sy - horizon_y, 0.001)
-		return Vector2((sx - cx) * t / f_px, -t)
-	var unten := sr.size.y - rand
-	var oben := maxf(rand, horizon_y + 0.05 * (unten - horizon_y))
-	var ecken := [boden.call(rand, unten), boden.call(sr.size.x - rand, unten), boden.call(sr.size.x - rand, oben), boden.call(rand, oben)]
-	Arena.setze_feld(ecken, boden.call(cx, (unten + oben) / 2.0))
-	if rand <= horizon_y:     # der Boden reicht bis zum Horizont: oben keine Grenze
-		Arena.feld = Arena.feld.filter(func(h: Array) -> bool: return (h[0] as Vector2).y < 0.99)
 
 
 ## 249: Zoom und Ruck des Schlags in [hit] wie im alten MARS: in 110 ms (tödlich 220) heran, so lange der Halt dauert
