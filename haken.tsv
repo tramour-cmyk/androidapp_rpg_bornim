@@ -1540,3 +1540,4 @@
 2026-11-30 02:19:31	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/dana-1570-umhang
 2026-11-30 02:29:14	commit-pruefung	docs/chefsache/entscheiden/2071-film-aufzug.md: Zeile „Geprüft an: <Link auf Film, Bild, Lauf oder Commit>“ fehlt (340.4); ein Link, kein Wort	main
 2026-11-30 02:29:14	commit-pruefung	docs/chefsache/entscheiden/2071-film-aufzug.md: Abschnitt „## Abgleich“ fehlt: Ausgabe von `vorgang.py lehre suche <Stichworte>` und Archivtreffer zu denselben Stichworten (1999, R6: Vorlage 23.11., 1	main
+2026-11-30 02:29:35	commit-pruefung	docs/chefsache/entscheiden/2071-film-aufzug.md: Abgleich ohne Zeile „Archiv kamera: …“ (Archivtreffer zu denselben Stichworten) (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg 1098 A zurüc	main
