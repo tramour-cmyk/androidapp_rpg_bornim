@@ -6,7 +6,7 @@ name: Werkzeugtests (1775)
 on:
   push:
     branches: ["main"]
-    paths: ["tools/*.py", "tools/*.sh", "tools/*.txt", "tools/umstellung1727/*.py", "tools/godot/bau_am_rechner.py", ".github/workflows/werkzeuge.yml", ".github/workflows/herzschlag.yml", ".github/workflows/herzschlag-kette.yml", "docs/profile/*.md", "docs/entwurf/1727-muster/routine-*.md"]  # Profile und Routinen: 1507
+    paths: ["tools/*.py", "tools/*.sh", "tools/*.txt", "tools/umstellung1727/*.py", "tools/godot/bau_am_rechner.py", ".github/workflows/godot.yml", ".github/workflows/werkzeuge.yml", ".github/workflows/herzschlag.yml", ".github/workflows/herzschlag-kette.yml", "docs/profile/*.md", "docs/entwurf/1727-muster/routine-*.md"]  # Profile und Routinen: 1507
   workflow_dispatch:
 
 concurrency:
@@ -105,4 +105,5 @@ jobs:
           python3 tools/takt_test.py            # 1978 lauf.py jeden Takt, nur START ruht; Alarm nennt Disponent
           python3 tools/umstellung1727_test.py  # 1739 Umstellung Vorgangsliste (an Kopie)
           python3 tools/bau_am_rechner_test.py  # 1970 private Schritte aus godot.yml (R10 Wasser) auch am Rechner
+          python3 tools/probelauf_2146_test.py  # 2146 Bildlauf: Gras-Kit-Änderung des Baus an project.godot hält nicht an
           python3 tools/regelcheck_namen_test.py  # 870 Namenswächter liest Quellen der Kopien nach godot/
