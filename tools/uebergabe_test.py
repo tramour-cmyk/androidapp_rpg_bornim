@@ -24,6 +24,10 @@ def lauf(kopie, sid, zeit, *a):
     return p.returncode, p.stdout + p.stderr
 def datei():
     g("fetch", "-q", "origin", cwd=A); return g("show", "origin/main:docs/vorgang/9001.md", cwd=A)
+def archiv():  # 2060: erledigte Zeilen stehen nur im Archiv
+    g("fetch", "-q", "origin", cwd=A)
+    try: return g("show", "origin/main:docs/vorgang/archiv/9001.md", cwd=A)
+    except subprocess.CalledProcessError: return ""
 def sitzungen(**st):
     p = os.path.join(d, "s.txt")
     open(p, "w").write("".join("%s | %s | 2026-11-21T19:00:00Z | x | - |\n" % (k, v) for k, v in st.items()) + "# has_more: nein\n")
@@ -48,7 +52,7 @@ soll("genau eine Quittung in der Datei", datei().count("angenommen session_NEU")
 rc, t = lauf(A, "session_TOM1", "21.11., 20:13", "erledigt", "9001-Ü1")
 soll("erledigt nur der Halter", "NICHT DEINE" in t and "erledigt" not in datei().split("9001-Ü1")[1].split("\n")[0], t)
 rc, t = lauf(B, "session_NEU", "21.11., 20:20", "erledigt", "9001-Ü1")
-soll("Halter meldet erledigt", t.startswith("ERLEDIGT") and "erledigt 21.11., 20:20 session_NEU" in datei(), t)
+soll("Halter meldet erledigt", t.startswith("ERLEDIGT") and "erledigt 21.11., 20:20 session_NEU" in archiv() and "| 9001-Ü1 |" not in datei(), t)
 rc, t = lauf(B, "session_NEU", "21.11., 20:21", "erledigt", "9001-Ü1")
 soll("zweites erledigt: nichts", t.startswith("SCHON ERLEDIGT"), t)
 rc, t = lauf(A, "session_X", "21.11., 20:22", "annehmen", "9001-Ü1")
@@ -160,7 +164,7 @@ import uebergabe as ue_mod; importlib.reload(ue_mod)
 g("pull", "-q", "origin", "main", cwd=B)
 r2 = ue_mod.abgebrochen("9001", "session_ABB2")
 soll("Rückmeldung „abgebrochen“ zum zweiten Mal → steckt fest", r2 == [(k3, "steckt fest (abgebrochen 22.11., 00:39, session_ABB2)")] and "| steckt fest (abgebrochen 22.11., 00:39, session_ABB2) |" in datei(), (r2, datei()))
-# 1796 Büro-Folge (Archiv 21.11., 20:51): Eilt, Fund des Chefs, Themenblock, Eingangszeit; alte und neue Liste
+# 1796 Büro-Folge (Archiv 21.11., 20:51), 2066: Stufe, Themenblock, Eingangszeit; alte und neue Liste
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import uebergabe as UE
 for neu_liste in (False, True):
@@ -186,9 +190,10 @@ for neu_liste in (False, True):
                ("1", "frühere Zeile", "21.11., 19:00"), ("6", "Auftrag bauen", "21.11., 23:50"), ("7", "Auftrag bauen", "21.11., 18:00"),
                ("8", "Auftrag bauen", "21.11., 17:00")]
     folge = [z[0] + " " + z[2][-5:] for z in sorted(zeilen_, key=lambda z: r(*z))]
-    # 1967 (Chef 22.11., 17:46): Klasse (Eilt, Fund, Muss, Kür), dann Block, dann Eingang: Eilt aus Block 2 vor Eilt-Fund aus Block 7, Muss vor Kür
-    soll("1796/1967 Büro-Folge Klasse, Block, Eingang (%s Liste)" % ("neue" if neu_liste else "alte"),
-         folge == ["6 23:50", "8 17:00", "4 23:00", "3 22:00", "5 23:30", "2 21:00", "1 19:00", "1 20:00", "7 18:00"], folge)
+    # 2066 (Chef 27.11., 22:03, 22:08; ersetzt 1967): Stufe (Eilt, Muss, Kür; Fund keine eigene Stufe), dann Block, dann Eingang:
+    # Eilt aus Block 2 vor Eilt aus Block 7, Muss aus Block 2 vor Muss aus Block 7 (auch Fund 3), Zeile 5 ohne Listenzeile (Block 9) zuletzt im Muss
+    soll("1796/2066 Büro-Folge Stufe, Block, Eingang (%s Liste)" % ("neue" if neu_liste else "alte"),
+         folge == ["6 23:50", "8 17:00", "4 23:00", "2 21:00", "1 19:00", "1 20:00", "3 22:00", "5 23:30", "7 18:00"], folge)
 lauf_txt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lauf.py"), encoding="utf-8").read()
 soll("1796 lauf.py ordnet offene Zeilen nach buero_rang", "_ue.buero_rang(" in lauf_txt)
 

@@ -514,7 +514,7 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 446 | Wächter Lizenzhinweis SRD: `regelcheck` meldet, solange SRD-Abgeleitetes im Spiel ist; Hinweis fällt erst bei leerer Inventur (Chef 01.11., 09:41, 413a) | B Werkzeuge | M | 2,86 $ | Perikles | erledigt |
 | 449 | Commit-Haken weist gekaufte Rohdateien ab (aus 416.4a, 01.11.) | B Werkzeuge | M | 5,10 $ | Perikles | erledigt |
 | 450 | Jedes Blatt in der Chefsache mit Link auf Bild und Film; `meldung.sh` trägt ihn selbst ein (Chef 01.11., 10:55) | B Werkzeuge | M | 0,78 $ | Perikles | erledigt |
-| 448 | Tagesbericht mit Zahlen statt Ampeln (Chef 01.11., 10:46) | B Abläufe | M | 83,71 $ | Sokrates | erledigt |
+| 448 | Tagesbericht mit Zahlen statt Ampeln (Chef 01.11., 10:46) | B Abläufe | M | 86,74 $ | Sokrates | erledigt |
 | 448.1 | Erster Tagesbericht jetzt, mit Zahlen und den Meilensteinen (Chef 01.11., 10:59, „jetzt“) | B Abläufe | M | – | Perikles | erledigt |
 | 448.2 | Tagesbericht dauerhaft mit Werkzeug, ersetzt Stand zum Marktstart (Chef 01.11., 11:09) | B Werkzeuge | M | 5,10 $ | Perikles | erledigt |
 | 455 | Ausrüstung am Modell als Baukasten (Netz × Material × Zeichen), nur sichtbare Plätze mit Netz (Chef 01.11., 11:15) | E Figuren | M | – | Sokrates | erledigt |
@@ -2236,3 +2236,36 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 887 | Archivieren und Kaufrepo ohne Nachfrage: Probe Sitzungsmodus statt Auto-Modus … | B Werkzeuge | M | 32,48 $ | Werkzeug | erledigt |
 | 2052 | Nur die wichtigen Dinger: Kür aus der Sicht des Disponenten, solange Muss da ist (Chef 26.11., 12:33) | B Werkzeuge | M | 0,82 $ | Werkzeug | erledigt |
 | 1137 | Vollzugsmeldung je Entscheid (Chef 13.11., 14:00/14:03): Folgeaufträge melden Vollzug auf Telegram, Stichtag beim … | B Abläufe | M | 62,67 $ | Werkzeug | erledigt |
+| 2042 | Wieso werden die Disponenten so schnell groß: Token je Takt messen (Start, lauf.py-Ausgabe, list_sessions, vorgang.py offen, Nachrichten), Ergebnis mit Vorschlag an den Chef (Chef 21:50 an Alter Ego, nur über Alter Ego 21:52) | B Werkzeuge | M | 74,53 $ | Werkzeug | erledigt |
+| 1851 | neustart-haken.py umbauen: Bremse nur Sperre ohne Erinnerungstext, auch Folgeaufträge, Fachkraft etwa 100 Tsd., Grenzen … | B Werkzeuge | M | – | Werkzeug | erledigt |
+| 2055 | Große Vorgänge sollen aufgeteilt werden, wenn es sinnvoll machbar ist (Chef 26.11., 16:05): Satz für Arbeitsplaner, Wortlaut legt Sokrates vor | B Steuerung | M | – | Werkzeug | erledigt |
+| 2060 | Vorgangsdatei schlank beim Eintragen: nur Auftrag, Chefworte, offene Übergaben, letzte Rückmeldung; Rest sofort ins Archiv (Chef 27.11., 09:32) | B Werkzeuge | M | 15,09 $ | Werkzeug | erledigt |
+| 2062 | Startnachricht wieder wörtlich (Kern, Profile, Auftrag) wie Chef 22.11., 11:09 „Startblock ja“; Disponent sieht weiter die gekürzte Zeile (Chef 27.11., 11:07) | B Werkzeuge | M | 4,49 $ | Werkzeug | erledigt |
+| 2066 | lauf.py vergibt Plätze Stufe vor Block über alle Bereiche: 1 systemkritisch, 2 Chefwort, 3 Eilt, 4 Muss, 5 Kür, gleiche Stufe nach Themenblock; eine Fachkraft je Block (Chef 27.11., 21:57, 22:03) | B Werkzeuge | M | – | Werkzeug | erledigt |
+| 2067 | lauf.py voller Lauf ab 7 Uhr: nur 48 Stunden zurücklesen statt alle Seiten (list_sessions endet nie); mit 2066 bauen (Chef 28.11., 09:29) | B Werkzeuge | M | 2,99 $ | Werkzeug | erledigt |
+| 1655 | Durchstechprüfung: Morwen Kapuze schneidet in den Kopf (1,7 m, bis 135 Ecken) | E Figuren | M | 9,99 $ | Figur | erledigt |
+| 2028 | Rowena: fast schwarze Flecken an beiden Handgelenken, alt wie neu (Fund Prüfer 1654-Ü11, 25.11., 12:32) | E Figuren | M | 22,66 $ | Figur | erledigt |
+| 1619 | Held stakst im Film 458.3, sieht nicht nach Gehen aus („vielleicht Tempo“) | E Figuren | M | 10,74 $ | Figur | erledigt, t301 bestanden |
+| 1674 | Bewohner (Kittel, Dorfplatz am Brunnen) hängt rund 2 Minuten an der Bank fest, kommt nicht vorbei, erst Wegschubsen … | E Figuren | M | 3,72 $ | Figur | erledigt, t301 bestanden |
+| 1205b | in Grafik Niedrig nur die Blumen des Kits, Kleckse überall weg, Gras in Niedrig unser altes | E Welt | M | 1,64 $ | Welt | erledigt, t301 bestanden |
+| 1589.2 | Stufe 1 Gegnerverhalten, Arena unsichtbar: arena.gd, Zielwahl je Denkweise mit Trägheit und Versperren, Flucht … | E Kampf | M | 22,66 $ | Kampf | erledigt, t301 bestanden |
+| 1589.4 | Stufe 3 Gegnerverhalten, Figuren in die Arena: figur.gd nur Wege der Arena, Beinarbeit nach Abschnitt 5 mit 1526, alte … | E Kampf | M | 112,92 $ | Kampf | erledigt, t301 bestanden |
+| 1603 | Besonderheiten fehlen im MARS ohne Kerben: Krogg Prankenhieb, Grimmzahn Umreißen nur in kerbe.gd | E Kampf | M | 41,74 $ | Kampf | erledigt, t301 bestanden |
+| 1205 | Wiesen und Blumenfelder mit mehr Pflanzen aus dem Grass & Wind Kit … | E Welt | M | 8,30 $ | Welt | erledigt, t301 bestanden |
+| 1753 | Streicherspur nach 120 bauen, nur bei Jägern (1752) | E Klang | M | 8,00 $ | Klang | erledigt |
+| 1933 | Abgleich aller Rollendateien gegen Kerne, Profile, Sockel: geht jede Rolle halbwegs auf, fehlt etwas, das Fehler … | B Abläufe | M | 7,79 $ | Werkzeug | erledigt |
+| 1128.3 | ab Build 283 Funde und Rückschritte je Prüfart zählen, Bautests „ohne dich“ am Lauf bestätigen … | Q QM | M | 6,89 $ | Werkzeug | erledigt |
+| 1388 | D257.1 von Diogenes (464): rote Godot-Läufe 09.–15.11. 93 von 159 (58 %) gegen 52 von 185 (28 %) der Messwoche | B Abläufe | M | 2,29 $ | Werkzeug | erledigt |
+| 1507 | Satz „Fertiges lautlos … mit 👍/👎-Zeile“ nur in Starts von Tom, Jerry, Spike, Tuffy, nicht Diogenes, Perikles, Homer | B Abläufe | M | 5,50 $ | Werkzeug | erledigt |
+| 2040 | Wörter für Frisur und Bart aus 2029 (Elf Mann Haar_MH01, Zwerg Mann Bart_Breit und Bart_Wikinger mit Schnurrbart), Vorschlag de/en an den Chef | G Story | M | – | Story | erledigt |
+| 2089 | Dorf: englischer Schrankentext, Spieltext nicht aus der Quelle (Fund 458.3-Ü10, kein Filmlauf nötig) | E Oberfläche | M | 1,31 $ | Oberfläche | erledigt |
+| 1955 | Von Spike (1871): LISTE-CHECK-BUILD-TEST Punkt 3 und 8 nennen noch Spike und „Tom liest Jerrys Liste“; auf Build-Macher und Prüfer umstellen; werkzeuge.md :74 veraltet (1858) | Q QS | M | 2,96 $ | Technik | erledigt |
+| 1970 | Von Welt (Emil 22.11., 17:43, zu 1566; Sokrates 18:07): tools/godot/bau_am_rechner.py holt das R10-Wasserkit nicht | B Werkzeuge | M | 3,08 $ | Werkzeug | erledigt |
+| 2039 | Chefsache: nichts zum Angucken; Filme auf Telegram ohne Abstimmschaltfläche (Chef 25.11., 19:25) | B Werkzeuge | M | 19,98 $ | Werkzeug | erledigt |
+| 2087 | Von Chef (29.11., 18:00): Arbeitsplaner startet die Fachkraft nach „Auftrag steht“ selbst (lauf.py --start), Disponent prüft nur Vergessenes; erst Ebenen prüfen, Gegenprüfung durch Alter Ego | B Steuerung | M | – | Werkzeug | erledigt |
+| 2078 | Disponent wächst wieder: 8 Sitzungen seit 02:01, zuletzt 201 Tsd. in 11 Min.; Alter Ego sieht nach und behebt ohne neues Werkzeug (Chef 29.11., 12:56: „Kannst du nicht jetzt einfach nachgucken? Oder gib Alter Ego den Auftrag. Der soll sich darum kümmern.“) | B Werkzeuge | M | 7,27 $ | Werkzeug | erledigt |
+| 2085 | Von Sokrates (1484-Ü2, Marta 17:35): Pipelines unter der Blende vorwärmen (alle Stoffe des Orts einmal zeichnen, bevor die Blende aufgeht); Dorf kalt 12,5 s, davon erste 3 Bilder 8,2 s (66 %) | E Technik | M | 4,14 $ | Technik | erledigt |
+| 1520 | An den Läufen sparen | B Steuerung | M | 30,91 $ | Werkzeug | erledigt |
+| 1387 | Übersicht-Commits 15.11. 193 (14.11.: 37), Ursache 1313 | B Werkzeuge | M | 11,60 $ | Werkzeug | erledigt |
+| 2043 | titel_thema_test rot auf main (Fall Doris → Welt); liegt.py nennt noch Diogenes und Ford | B Steuerung | M | – | Werkzeug | erledigt |
+| 1642 | Änderung 1 Rollenspiegel: jede Startwarnung mit festem Besitzer im Werkzeug, nach 6 h legt das Werkzeug selbst einen … | B Abläufe | M | 8,04 $ | Werkzeug | erledigt |

@@ -5,32 +5,32 @@ Ein Bericht am Morgen (448, Chef 01.11., 11:09: „448 mach es so“), ersetzt d
 ## Zehn Zeilen
 
 <!-- zahlen -->
-**Stand 26.11., 09:00** (Werkzeug `tools/tagesbericht.py`)
+**Stand 29.11., 18:10** (Werkzeug `tools/tagesbericht.py`)
 
 | # | Kennzahl | heute | Bemerkung |
 |---|---|---|---|
 | 1 | Stufe | **Stufe 1 Kern spielbar**: 2 von 4 abgenommen, 2 gebaut, 0 in Arbeit | 41 Punkte in 6 Stufen: 3 abgenommen, 2 gebaut, 7 in Arbeit, 29 offen |
-| 2 | Seit gestern | abgenommen **0**, gebaut **0**, von dir zurück **0** | Vorgänge erledigt 24 h / 7 Tage: 124 / 189, davon Spiel (Entwicklung, Gestaltung, Texte, Design) 14 / 24; neu 22 / 279 |
-| 3 | Wo stehen wir | Oberster Block 10 Regeln hat kein Muss, der erste Block mit Muss ist 2 Kampf (19 Muss), dort liegt 1589.4 (Arena) „Stufe 3 Gegnerverhalten, Figuren in die Arena“ seit heute 08:50 bei dir zum Ansehen (Wege der Arena); seit dem letzten Bericht (24.11., 07:54) ist nichts … (ganz unter „Eingaben“) | Themenblock oben, seit gestern abgenommen, als Nächstes (Routine Tagesbericht) |
-| 4 | Wartet auf dich | **1 anzusehen** | ältestes: 1589.4 seit 26.11., 08:50; [Chefsache](chefsache/README.md) |
+| 2 | Seit gestern | abgenommen **0**, gebaut **0**, von dir zurück **0** | Vorgänge erledigt 24 h / 7 Tage: 0 / 144, davon Spiel (Entwicklung, Gestaltung, Texte, Design) 0 / 17; neu 20 / 116 |
+| 3 | Wo stehen wir | Oben in deiner Reihenfolge steht weiter 2 Kampf, seit 29.11., 13:19 laufen daneben wieder Figur, Klang, Story, Technik und Werkzeug („Zu deiner Nummer 1 … A“); seit dem letzten Bericht (28.11., 20:40) hast du 1655 (Morwens Kapuze) und 2028 (Rowenas Handgelenke) per 👍 … (ganz unter „Eingaben“) | Themenblock oben, seit gestern abgenommen, als Nächstes (Routine Tagesbericht) |
+| 4 | Wartet auf dich | **1 anzusehen** | ältestes: 458.3 seit 29.11., 16:27; [Chefsache](chefsache/README.md) |
 | 5 | Builds | Änderungen warten auf deinen Test: **0** (Tom 0, Jerry 0); wie wirksam die Läufe sind: Zeile 10 | bei dir zum Testen: kein Build; ein Build nimmt alle fertigen Zweige (317) |
 | 6 | Fehler | **6** offen, davon 2 älter als drei Tage | offene Vorgänge des Spiels mit Fehler oder Befund im Titel, dazu jeder mit Build-Nummer (D55.3) |
-| 7 | Geld | Woche unbekannt; gestern 687 $ Rechenwert, Spiel 34 %; **Bitte Bild der Nutzung** (Anteil der Woche in Prozent; solange die Niederlassung ruht, nur vom Account Max) | Rechenwert = Listenpreis der Sitzungen, kein echtes Geld (Abo pauschal) |
-| 8 | Von dir zuerst gefunden | 2024, 25.11., 16:03: „Blut muss am Trefferpunkt entstehen, nicht im Raum“ (Krogg); 1708 (Wolfsbiss), 25.11., 19:22: „irgendein Wolfsbiss sah mal wieder aus, als ob er ins Schild geht und dann Blut spritzt“ (Blut bei Schildabwehr, Nebenfund zu B) (Vorgangsarchiv). | Woche, zählt Diogenes montags |
-| 9 | Größtes Risiko | 1694 Griff hat die Frist Sa 28.11. und seit 25.11., 20:36 einen Auftrag (Deckel 20 $, bisher 89,17 $), steht aber nicht unter den nächsten 20, Figur nimmt zuerst 1785 (Weg aus einem alten Commit, ohne Frist); der Griff gilt für alle gehaltenen Dinge (Vorgangsliste, Überblick 26.11., 08:46). |  |
-| 10 | Läufe | 24 h **98 % grün** (763 von 777), **103 min in roten Läufen** (6 % der Laufzeit), **55,5 Läufe je erledigtem Spielvorgang** (weiter unter der Tabelle) | alle Bau- und Testläufe ohne abgebrochene; je Spielvorgang = Läufe geteilt durch erledigte oder abgenommene Vorgänge des Spiels, ohne verworfene (1659) |
-| 11 | Fristen | Testbitten über 5 Tage **0**; Fragen an dich ohne Antwort **0**; Vorgänge ohne Auftrag über 1 Tag **324** (26.1, 30, 39, 41.2, 45 …); unter „Unveröffentlicht“ **151** Einträge; letztes Release v0.1.867 vor **39 Tagen** | Testbitte 5 Tage (A13), Vorgang ohne Auftrag 1 Tag (A3, erst nach der Umstellung), Frage an dich ohne Frist (L-O16); Release nur auf dein Wort |
+| 7 | Geld | Woche unbekannt; gestern 259 $ Rechenwert, Spiel 65 %; **Bitte Bild der Nutzung** (Anteil der Woche in Prozent; solange die Niederlassung ruht, nur vom Account Max) | Rechenwert = Listenpreis der Sitzungen, kein echtes Geld (Abo pauschal) |
+| 8 | Von dir zuerst gefunden | 1535, 29.11., 12:11: „auf dem Foto sehe ich die immer noch“ (Beule an Garricks Flanke, Rest in 2074); 2065, 13:40: „… sich wieder zum Gegner drehen. (ganz unter „Eingaben“) | Woche, zählt Diogenes montags |
+| 9 | Größtes Risiko | 1694 Griff steht bei 101,55 $ (alter Deckel 20 $, neue Probe 10 $), und an ihm hängen 458.3 (Katalogfilm abgelehnt), 1973 (Zweihänder) und 1657; daneben 2071 bei 49,41 $ gegen „höchstens 50 $“ aus 2071 A, für 2071 B ist kein neuer Deckel eingetragen (Vorgangsliste 29.11., 18:08; Vorgangsarchiv 29.11., 15:05, 17:30, 17:53). |  |
+| 10 | Läufe | 24 h **99 % grün** (856 von 864), **143 min in roten Läufen** (8 % der Laufzeit), **– Läufe je erledigtem Spielvorgang** (weiter unter der Tabelle) | alle Bau- und Testläufe ohne abgebrochene; je Spielvorgang = Läufe geteilt durch erledigte oder abgenommene Vorgänge des Spiels, ohne verworfene (1659) |
+| 11 | Fristen | Testbitten über 5 Tage **0**; Fragen an dich ohne Antwort **0**; Vorgänge ohne Auftrag über 1 Tag **317** (26.1, 30, 39, 41.2, 45 …); unter „Unveröffentlicht“ **151** Einträge; letztes Release v0.1.867 vor **42 Tagen** | Testbitte 5 Tage (A13), Vorgang ohne Auftrag 1 Tag (A3, erst nach der Umstellung), Frage an dich ohne Frist (L-O16); Release nur auf dein Wort |
 | 12 | Ausführlich | [Abnahmeliste und Stand](PROJEKTPLAN.md) |  |
 
-- Zeile 10 (Läufe), weiter: 7 Tage 97 % grün (975 von 1010), 230 min in roten Läufen (4 % der Laufzeit), 42,1 Läufe je erledigtem Spielvorgang; rot 24 h nach Team: sonstige 14; Buildzweige 24 h: keine Läufe; rote Tests 48 h: wolf_mess_438 1×, tausch_1041 1×, stehen_973 1×, biss_1284 1×, reihe_1305 1×, halt_653 1×; APK-Läufe 24 h: **3**, Ø **27 min** (min 4, max 39), vorgerendert **3 von 3**
+- Zeile 10 (Läufe), weiter: 7 Tage 96 % grün (1196 von 1251), 458 min in roten Läufen (4 % der Laufzeit), 73,6 Läufe je erledigtem Spielvorgang; rot 24 h nach Team: sonstige 8; Buildzweige 24 h: keine Läufe; rote Tests 48 h: wolf_mess_438 4×, dreh_1072 4×, tausch_1041 3×, dreh_2065 2×, wege_15894 1×, biss_2071 1×; APK-Läufe 24 h: **5**, Ø **29 min** (min 5, max 44), vorgerendert **5 von 5**
 
 | Rolle | offen | davon Muss | startbar | erledigt 24 h | erledigt 7 Tage |
 |---|---|---|---|---|---|
-| Tom | 0 | 0 | 0 | 0 | 1 |
-| Jerry | 0 | 0 | 0 | 0 | 11 |
-| Homer | 0 | 0 | 0 | 0 | 11 |
-| Sokrates | 0 | 0 | 0 | 0 | 11 |
-| Perikles | 0 | 0 | 0 | 0 | 1 |
+| Tom | 0 | 0 | 0 | 0 | 0 |
+| Jerry | 0 | 0 | 0 | 0 | 0 |
+| Homer | 0 | 0 | 0 | 0 | 0 |
+| Sokrates | 0 | 0 | 0 | 0 | 0 |
+| Perikles | 0 | 0 | 0 | 0 | 0 |
 | Diogenes | 0 | 0 | 0 | 0 | 0 |
 <!-- /zahlen -->
 
@@ -73,6 +73,7 @@ Ein Bericht am Morgen (448, Chef 01.11., 11:09: „448 mach es so“), ersetzt d
 
 Von Hand (Tagesbericht-Routine, 448), das Werkzeug übernimmt sie in die Zeilen 3, 8, 9.
 
-- Wo stehen wir: Oberster Block 10 Regeln hat kein Muss, der erste Block mit Muss ist 2 Kampf (19 Muss), dort liegt 1589.4 (Arena) „Stufe 3 Gegnerverhalten, Figuren in die Arena“ seit heute 08:50 bei dir zum Ansehen (Wege der Arena); seit dem letzten Bericht (24.11., 07:54) ist nichts abgenommen, gebilligt hast du zwei Aufträge in Block 3: 1694 Griff „A beheben“ (25.11., 19:55, Nachricht 5015) und die Kutte für Klosterschüler 2045 (26.11., 00:06, Nachricht 5027) (Überblick `chefsache/README.md`, 26.11., 08:46; Vorgangsarchiv).
-- Von dir zuerst gefunden: 2024, 25.11., 16:03: „Blut muss am Trefferpunkt entstehen, nicht im Raum“ (Krogg); 1708 (Wolfsbiss), 25.11., 19:22: „irgendein Wolfsbiss sah mal wieder aus, als ob er ins Schild geht und dann Blut spritzt“ (Blut bei Schildabwehr, Nebenfund zu B) (Vorgangsarchiv).
-- Größtes Risiko: 1694 Griff hat die Frist Sa 28.11. und seit 25.11., 20:36 einen Auftrag (Deckel 20 $, bisher 89,17 $), steht aber nicht unter den nächsten 20, Figur nimmt zuerst 1785 (Weg aus einem alten Commit, ohne Frist); der Griff gilt für alle gehaltenen Dinge (Vorgangsliste, Überblick 26.11., 08:46).
+- Wo stehen wir: Oben in deiner Reihenfolge steht weiter 2 Kampf, seit 29.11., 13:19 laufen daneben wieder Figur, Klang, Story, Technik und Werkzeug („Zu deiner Nummer 1 … A“); seit dem letzten Bericht (28.11., 20:40) hast du 1655 (Morwens Kapuze) und 2028 (Rowenas Handgelenke) per 👍 auf `main` genommen (29.11., 11:50/11:51), den Dorffilm 458.3 dagegen abgelehnt (17:33); als Nächstes 2071 B (Kamera zieht auf, ganze Arena im Bild, Film an dich, 17:53), 1694 D (feste Faust je Griffart, Probe Langschwert 5/11 und Großaxt, Bild, Deckel 10 $, 17:40) und 1589.6 (jeder Wolf in Reichweite wählbar) (Vorgangsarchiv 29.11.).
+- Von dir zuerst gefunden: 1535, 29.11., 12:11: „auf dem Foto sehe ich die immer noch“ (Beule an Garricks Flanke, Rest in 2074); 2065, 13:40: „… sich wieder zum Gegner drehen. Das fehlt doch komplett.“ (Wolf am Ziel); 458.3/1694, 17:33: „das hält er auf jeden Fall nicht richtig. … Also, Fail.“ (Langschwert Stufe 5 und 11); 1589.6, 17:50: „Ich konnte eben den Wolf nicht angreifen, … obwohl er an mir dran stand.“ (bestätigt t301.6) (Vorgangsarchiv 29.11.).
+- Größtes Risiko: 1694 Griff steht bei 101,55 $ (alter Deckel 20 $, neue Probe 10 $), und an ihm hängen 458.3 (Katalogfilm abgelehnt), 1973 (Zweihänder) und 1657; daneben 2071 bei 49,41 $ gegen „höchstens 50 $“ aus 2071 A, für 2071 B ist kein neuer Deckel eingetragen (Vorgangsliste 29.11., 18:08; Vorgangsarchiv 29.11., 15:05, 17:30, 17:53).
+- Fehlt (29.11., 18:09): Zeile 7 Woche, weil kein Bild der Nutzung vorliegt; Zeile 10 Läufe je Spielvorgang, weil Zeile 2 die erledigten 1655 und 2028 (29.11., 11:50/11:51) nicht zählt, bekannt als 2016.
