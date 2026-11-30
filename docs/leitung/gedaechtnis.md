@@ -13,10 +13,10 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 - Umbau von der alten Datei aus, Übernahmen prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle (D205.3, 1931).
 - Befund, der den Auftrag erledigt, vorher nennen (1638); Ablauf als Raster Einheit × Auslöser, „komplett“ per grep.
 - Keine Regel gegen Praktisches; Arbeitsplaner nie sperren (12:12).
-- Neueres Chefwort gilt; widerspricht es Älterem, Chef darauf hinweisen, er löst (17:54).
+- Neueres Chefwort gilt; Widerspruch zu Älterem: Chef löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
 - Gegenlesen: Art je Zeile, dann Inhalt.
-- Kampf/Arena: erst DESIGN-GEGNER.md und DESIGN-GLUT.md lesen (Chef 30.11., 22:06).
+- Kampf: erst DESIGN-GEGNER.md, DESIGN-GLUT.md lesen (Chef 22:06).
 - Laufende Arbeit nie für neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen (Chef 24.11.).
 - Notizkopie nur über `tools/notiz.sh`; keine Team- oder Organisations-Einstellungen; vor Vorschlag zum Kaufrepo Archiv und Git nach Versuchen absuchen; Geschäftsmodell nie ins Repo ([Modell](https://claude.ai/artifact/4rQZnKQ2XV9W2p91HncvCj)).
