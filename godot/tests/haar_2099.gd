@@ -17,6 +17,8 @@ var nur := ""
 var messung := {}   # "<volk> <g> <frisur> <farbe> <ansicht>" -> Spanne
 var marke: StandardMaterial3D
 var diag2 := false  # --diag2 (Sokrates 30.11., 12:38, Messlauf 2): nur Stufen (a)-(e) am Haar der Zauberlehrlingin, dann Ende
+var diag3 := false  # --diag3 (Sokrates 30.11., 12:51, Messlauf 3): an Stufe (b) je einzeln (f)-(k)
+var umgebung := -1.0
 var diag := ""      # --diag=<ordner>: Ursache (je Stufe ohne Tusche, ohne Heldtusche, ohne Tonemapping) und Ausschnitte als PNG dorthin
 const DIAG := [["HUMAN", "w", "Hair_Long"], ["HUMAN", "w", "Hair_Buns"], ["HUMAN", "m", "Hair_SlickBack"], ["HUMAN", "w", "Hair_Bob"]]
 
@@ -25,6 +27,7 @@ func _initialize() -> void:
 		if a.begins_with("--nur="): nur = a.substr(6)
 		if a.begins_with("--diag="): diag = a.substr(7)
 		if a == "--diag2": diag2 = true
+		if a == "--diag3": diag3 = true
 	marke = StandardMaterial3D.new()
 	marke.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	marke.albedo_color = Color(1, 0, 1)
@@ -55,6 +58,15 @@ func _lauf() -> void:
 	spiel.kamera.zoom = spiel.kamera.NAH
 	spiel.kamera.springe()
 	await _bilder(10)
+	if diag3:
+		for fa in ["Schwarz", "Braun"]:
+			for st in ["b_weiss", "f_ohne_sonne", "g_ohne_umgebung", "h_ohne_schatten", "i_fill1", "j_normalen"]:
+				await _miss("HUMAN", "w", "Hair_Long", fa, st)
+				_stufe("normal")
+			await _miss("DWARF", "w", "Zopf_Zwergin", fa, "k_zopf")
+			_stufe("normal")
+		quit(0)
+		return
 	if diag2:
 		for fa in ["Schwarz", "Braun"]:
 			for st in ["normal", "a_unbeleuchtet", "b_weiss", "c_metall0", "d_eckfarbe", "e_ohne_stimmung"]:
@@ -117,6 +129,10 @@ func _stufe(st: String) -> void:
 	for n in spiel.licht.find_children("*", "ColorRect", true, false):
 		if (n as ColorRect).material == spiel.licht.stimmung: n.visible = st != "e_ohne_stimmung"
 	var env: Environment = spiel.licht.env
+	if umgebung < 0.0: umgebung = env.ambient_light_energy
+	spiel.licht.sonne.visible = st != "f_ohne_sonne"
+	spiel.licht.sonne.shadow_enabled = st != "h_ohne_schatten"
+	env.ambient_light_energy = 0.0 if st == "g_ohne_umgebung" else umgebung
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR if st == "linear" else Environment.TONE_MAPPER_FILMIC
 	if st == "linear": env.adjustment_enabled = false
 	else: env.adjustment_enabled = true
@@ -150,6 +166,19 @@ func _miss(volk: String, g: String, frisur: String, farbe: String, stufe := "") 
 	var ueber: Material = null
 	for mi in haar:
 		var q := mi as MeshInstance3D
+		_netz(q, stufe)
+		if stufe == "j_normalen":   # (j) Normalen des Haarnetzes neu berechnet
+			var alt := []
+			for i in q.mesh.get_surface_count(): alt.append(q.get_surface_override_material(i))
+			var neu := ArrayMesh.new()
+			for i in q.mesh.get_surface_count():
+				var st := SurfaceTool.new()
+				st.create_from(q.mesh, i)
+				st.generate_normals()
+				st.commit(neu)
+			q.mesh = neu
+			for i in alt.size(): q.set_surface_override_material(i, alt[i])
+			_netz(q, "j_neu")
 		if stufe == "d_eckfarbe":   # (d) Haarnetz mit Eckfarbe weiss (das Kaufnetz hat keine)
 			var alt := []
 			for i in q.mesh.get_surface_count(): alt.append(q.get_surface_override_material(i))
@@ -166,10 +195,11 @@ func _miss(volk: String, g: String, frisur: String, farbe: String, stufe := "") 
 		for i in q.mesh.get_surface_count():
 			var sm := q.get_surface_override_material(i) as ShaderMaterial
 			if sm == null: continue
-			if stufe == "b_weiss":   # (b) weisses Bild, Faktor toenung statt Bildhelligkeit
+			if stufe in ["b_weiss", "f_ohne_sonne", "g_ohne_umgebung", "h_ohne_schatten", "i_fill1", "j_normalen", "k_zopf"]:   # (b) weisses Bild, Faktor toenung statt Bildhelligkeit
 				sm.set_shader_parameter("tex", Gebiet.bild("weiss"))
 				sm.set_shader_parameter("toen_hell", 0.0)
 			if stufe == "c_metall0": sm.set_shader_parameter("metall", 0.0)
+			if stufe == "i_fill1": sm.set_shader_parameter("fill", 1.0)
 			print("HAAR2099 DIAGWERT %s %s %s/%d toenung %s toen_hell %s metall %s fill %s" % [stufe, farbe, q.name, i, sm.get_shader_parameter("toenung"),
 				sm.get_shader_parameter("toen_hell"), sm.get_shader_parameter("metall"), sm.get_shader_parameter("fill")])
 	if stufe == "a_unbeleuchtet":   # (a) ungeschattet in der Zielfarbe
@@ -214,6 +244,22 @@ func _miss(volk: String, g: String, frisur: String, farbe: String, stufe := "") 
 		for v in werte: if v < 5.0: schwarz += 1
 		if stufe == "": messung[k] = p90 - p10
 		print("HAAR2099 %s Punkte %d, Mittel %.1f, P10 %.1f, P90 %.1f, Spanne %.1f, unter 5: %.0f %%, RGB %s" % [k, werte.size(), summe / werte.size(), p10, p90, p90 - p10, 100.0 * schwarz / werte.size(), kan / werte.size()])
+
+# Netzdaten ohne Bild: Format, Formschluessel, Laenge der Normalen, Lage zur Kamera (Messlauf 3)
+func _netz(q: MeshInstance3D, stufe: String) -> void:
+	for i in q.mesh.get_surface_count():
+		var arr := q.mesh.surface_get_arrays(i)
+		var nn: PackedVector3Array = arr[Mesh.ARRAY_NORMAL] if arr[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+		var lo := 9.0; var hi := 0.0; var null_n := 0
+		for n in nn:
+			var l := n.length()
+			lo = minf(lo, l); hi = maxf(hi, l)
+			if l < 0.5: null_n += 1
+		var fmt: int = q.mesh.surface_get_format(i) if q.mesh is ArrayMesh else -1
+		print("HAAR2099 NETZ %s %s/%d Ecken %d Normalen %d (Laenge %.3f bis %.3f, unter 0,5: %d) Format %d Formschluessel %d Tangenten %s Eckfarbe %s Klasse %s Skalierung %s" % [
+			stufe, q.name, i, (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), nn.size(), lo, hi, null_n, fmt,
+			q.mesh.get_blend_shape_count() if q.mesh is ArrayMesh else -1, arr[Mesh.ARRAY_TANGENT] != null, arr[Mesh.ARRAY_COLOR] != null,
+			q.mesh.get_class(), q.global_transform.basis.get_scale()])
 
 func _kopf(h: Node3D) -> Vector3:
 	var sk := Gebiet.finde(h, "Skeleton3D") as Skeleton3D
