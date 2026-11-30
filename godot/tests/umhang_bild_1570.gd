@@ -15,6 +15,8 @@ var aus := ""
 var herkunft := "Wachsoldat"
 var g := "m"
 var stelle_h := 1.4
+var bewegung := ""     # Kampf: Bewegung des Falls mit dem größten Durchstechen (umhang_1570), sonst Kampfhaltung
+var zeit := 0.0        # Kampf: Zeitpunkt in der Bewegung (s), Bild mit dem größten Durchstechen
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -23,6 +25,8 @@ func _initialize() -> void:
 		if a.begins_with("--herkunft="): herkunft = a.substr(11)
 		if a.begins_with("--g="): g = a.substr(4)
 		if a.begins_with("--stelle_h="): stelle_h = float(a.substr(11))
+		if a.begins_with("--bewegung="): bewegung = a.substr(11)
+		if a.begins_with("--zeit="): zeit = float(a.substr(7))
 	(_kampf if fall == "kampf" else _welt).call_deferred()
 
 func _bilder(n: int) -> void:
@@ -93,13 +97,14 @@ func _welt() -> void:
 	await _bilder(30)
 	var ap := Gebiet.finde(h, "AnimationPlayer") as AnimationPlayer
 	var bew: String = String(ap.current_animation) if ap else "?"
+	# 1570 (Sokrates 30.11., 02:19 „Stehbild aus echtem Stehen“): Standbewegung am Anfang, nicht mitten in der Gewichtsverlagerung
 	if ap and ap.current_animation != "":
-		ap.seek(0.5, true)
+		ap.seek(0.0, true)
 		ap.pause()
 	h.process_mode = Node.PROCESS_MODE_DISABLED
 	await _bilder(2)
 	var sk := Gebiet.finde(h, "Skeleton3D") as Skeleton3D
-	print("WELT1570 %s %s %s Bewegung %s Umhang %s" % [herkunft, g, fall, bew, w.ausruestung.has("CLOAK")])
+	print("WELT1570 %s %s %s Bewegung %s bei 0,0 s, Umhang %s" % [herkunft, g, fall, bew, w.ausruestung.has("CLOAK")])
 	await _speichern(cam.unproject_position(_stelle(sk, stelle_h)))
 
 # ---- Kampf ----
@@ -144,8 +149,10 @@ func _kampf() -> void:
 	fg.position = mitte
 	fg.rotation = Vector3(0, atan2(vorn.x, vorn.z) + PI, 0)   # Rücken zur Kamera
 	var halt := "SS_IdleCombat" if fg.anim.has_animation("SS_IdleCombat") else "Kampfstehen"
+	# 1570 (Sokrates 30.11., 02:19): Haltung des Falls mit dem größten Durchstechen (Hieb, Abwehr …) zu dessen Zeitpunkt
+	if bewegung != "" and fg.anim.has_animation(bewegung): halt = bewegung
 	fg.anim.play(halt, 0.0)
-	fg.anim.seek(0.0, true)
+	fg.anim.seek(zeit if halt == bewegung else 0.0, true)
 	fg.anim.pause()
 	await process_frame
 	var vs: Vector2 = root.get_visible_rect().size
@@ -167,5 +174,5 @@ func _kampf() -> void:
 	cam.size = kf.base_size
 	cam.frustum_offset = kf.base_off
 	await _bilder(2)
-	print("KAMPF1570 %s %s Haltung %s, Waffe %s, Herkunft %s" % [herkunft, g, halt, fg._waffe_id(), fg._herkunft()])
+	print("KAMPF1570 %s %s Haltung %s bei %.3f s, Waffe %s, Herkunft %s" % [herkunft, g, halt, fg.anim.current_animation_position, fg._waffe_id(), fg._herkunft()])
 	await _speichern(cam.unproject_position(_stelle(sk, stelle_h)))
