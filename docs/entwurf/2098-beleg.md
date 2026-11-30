@@ -2,7 +2,7 @@
 
 Zweig `claude/kampf-2098-heimweg`, Spitze 7bd36443d2 (von `origin/main` ec0e0d9574). Am Rechner mit Kaufmodellen
 (`bau_am_rechner.py --cache --laden`, dann `--import`), Befehle wie `godot.yml`. Beleglauf: Lauf 628 (Run 46485725644, 7bd36443d2,
-Messlauf `bild=nein`), Zahlen unten.
+Messlauf `bild=nein`, Ergebnis „failure“ wie Lauf 610 durch die übrigen roten Prüfsätze), Zahlen unten.
 
 ## (1) Rot an main und Stelle
 
@@ -43,27 +43,41 @@ hound1 3 (1 × `_absetzen_rasch`, 2 × `_ausweichen_rueckwaerts`), skel2 3, zomb
 
 | Kampf | Lauf 610 | main ec0e0d9574, Rechner, Kauf | neu, Rechner, Kauf | neu, Rechner, ohne Kauf | Lauf 628 |
 |---|---|---|---|---|---|
-| SKELETONS | 0 | – | 0 | 0 | |
-| WIEDERGAENGER3 | 0 | – | 0 | 0 | |
-| **GRABHUNDE** | **stur 1** | **stur 1** (19,7 s hound1) | **0** | 0 | |
-| KROGG | 0 | – | 0 | 0 | |
-| übrige 15 | je 0 | – | je 0 | je 0 | |
-| Summe | 1 FEHLER | – | 0 Fehler, 13 Rudeltiere (hinten 33, weicht 5) | 0 Fehler, 13 Rudeltiere (hinten 43, weicht 0) | |
+| SKELETONS | 0 | – | 0 | 0 | 0 |
+| WIEDERGAENGER3 | 0 | – | 0 | 0 | 0 |
+| **GRABHUNDE** | **stur 1** | **stur 1** (19,7 s hound1) | **0** | 0 | **0** |
+| KROGG | 0 | – | 0 | 0 | 0 |
+| übrige 15 | je 0 | – | je 0 | je 0 | je 0 |
+| Summe | 1 FEHLER | – | 0 Fehler, 13 Rudeltiere (hinten 33, weicht 5) | 0 Fehler, 13 Rudeltiere (hinten 43, weicht 0) | **0 Fehler**, 13 Rudeltiere (hinten 33, weicht 5) |
 
 ## (4) Testliste gegen Lauf 610 (Run 46375170991, 21e1b12c69)
 
 | Test | Lauf 610 | neu, Rechner, Kauf | Lauf 628 |
 |---|---|---|---|
-| rand_2071 | 0 Fehler, 82 Figuren | 0 Fehler, 82 Figuren | |
-| tausch_1041 | 0 Fehler | 0 Fehler | |
-| tausch_2071 | 0 von 32, 0,60 m | 0 von 32, 0,60 m | |
-| ausweichen_546 | 1 Fehler (wolf1 ohne Satz) | 0 Fehler | |
-| wolf_mess_438 | Befunde 0 | Befunde 1 (wolf3→CLERIC Unterarm 66,8 s, 0,05 m); **an main am Rechner gleich** (Befunde 1, dieselbe Zeile) | |
-| biss_2071 | 0 Fehler (Auskunft SPIDER 1 Bild, BATS 7 Bilder 0,123 m) | 0 Fehler (Auskunft SPIDER 1 Bild, BATS 5 Bilder 0,116 m) | |
-| biss_1284 Seed 7/9/13 | 0/0/0 | 0/0/0 | |
-| stehen_973 | 0 | 0 | |
-| ausholen_1000 | gut | gut | |
-| dreh_2065 | 1 bei 177 (GRAK grak 118°) | 1 (GRAK grak 118°, dieselbe Zeile) | |
-| dreh_1072 F/7/9 | 0/2/3 | 0/2/3 (dieselben Zeilen) | |
-| reihe_1305 Seed 7/9 | 1/0 | 1/0 (dieselbe Zeile) | |
-| tools/t logik | – (2071: 194 gut, 1 rot) | 197 gut, 0 rot (ohne Kauf, 19:32) | |
+| rand_2071 | 0 Fehler, 82 Figuren | 0 Fehler, 82 Figuren | 0 Fehler, 82 Figuren |
+| tausch_1041 | 0 Fehler | 0 Fehler | 0 Fehler |
+| tausch_2071 | 0 von 32, 0,60 m | 0 von 32, 0,60 m | 0 von 32, 0,60 m |
+| ausweichen_546 | 1 Fehler (wolf1 ohne Satz) | 0 Fehler | 0 Fehler |
+| wolf_mess_438 | Befunde 0 | Befunde 1 (wolf3→CLERIC Unterarm 66,8 s, 0,05 m); **an main am Rechner gleich** (Befunde 1, dieselbe Zeile) | **Befunde 1** (dieselbe Zeile); siehe unten |
+| biss_2071 | 0 Fehler (Auskunft SPIDER 1 Bild, BATS 7 Bilder 0,123 m) | 0 Fehler (Auskunft SPIDER 1 Bild, BATS 5 Bilder 0,116 m) | 0 Fehler (Auskunft SPIDER 1 Bild, BATS 5 Bilder 0,116 m) |
+| biss_1284 Seed 7/9/13 | 0/0/0 | 0/0/0 | 0/0/0 |
+| stehen_973 | 0 | 0 | 0 |
+| ausholen_1000 | gut | gut | gut |
+| dreh_2065 | 1 bei 177 (GRAK grak 118°) | 1 (GRAK grak 118°, dieselbe Zeile) | 1 bei 177 (dieselbe Zeile) |
+| dreh_1072 F/7/9 | 0/2/3 | 0/2/3 (dieselben Zeilen) | 0/2/3 |
+| reihe_1305 Seed 7/9 | 1/0 | 1/0 (dieselbe Zeile) | 1/0 |
+| tools/t logik | – (2071: 194 gut, 1 rot) | 197 gut, 0 rot (ohne Kauf, 19:32) | – (nur am Rechner) |
+
+## wolf_mess_438: Befunde 0 → 1 kommt nicht aus 2098
+
+Am Rechner mit Kaufmodellen, `wolf_mess_438.gd` wie godot.yml, nur `godot/` auf den Stand gesetzt:
+
+| Stand | Befunde |
+|---|---|
+| 21e1b12c69 (Lauf 610, Zweig 2071) | 0 |
+| a303afdc38 (2071 in main) | 1: CLERIC/wolf3→CLERIC/hero Unterarm, 66,8 s, 1 Bild, 0,05 m |
+| ec0e0d9574 (origin/main, Abzweig 2098) | 1, dieselbe Zeile |
+| 7bd36443d2 (2098) | 1, dieselbe Zeile; Lauf 628 ebenso |
+
+Der Befund entsteht mit dem Zusammenführen von 2071 in main (a303afdc38), vor 2098; `_stur_2098` greift nur bei Sturen, im Kampf
+WOLVES nie. Fund außerhalb des Auftrags, nicht behoben.
