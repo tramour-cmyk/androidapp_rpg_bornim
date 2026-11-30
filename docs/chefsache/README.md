@@ -48,7 +48,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 
 | erledigt | 3 | 13 | 3 | 1507 |
 | neu | 3 | 22 | 3 | 1626 |
 | **netto** (erledigt − neu) | **+0** | **−9** | **+0** | **−119** |
-| Aufträge fertig | 1 | 27 | 1 | 168 |
+| Aufträge fertig | 2 | 27 | 2 | 169 |
 | Aufträge mit Prüfer-Ja | 3 | 20 | 3 | 115 |
 
 Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vorgänge sind dort nicht zählbar.
@@ -57,7 +57,7 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [1694](entscheiden/1694-faust-commit.md) entscheiden, hält 7 Zeilen; dann 2 weitere |
+| **Chef** | [1694](entscheiden/1694-faust-commit.md) entscheiden, hält 7 Zeilen; dann 3 weitere |
 | Arbeitsplaner | läuft: 1708 (Besetzung); 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2071 (Besetzung); 2071 Spielcode Arena: tausch_1041 Held–Söldner 0,56 m unter 0,60… (Muss); dann 3 weitere |
@@ -104,6 +104,7 @@ Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Kl
 
 | Nr. | Vorrang | Bereich | Seit | Was | Wer |
 |---|---|---|---|---|---|
+| [1270.7](entscheiden/12707-aeste-ursache.md) | **Muss** | E Technik | 30.11., 01:46 | Helle, dicke Äste im Tiefwald kommen nicht von den Blattkarten, sondern von den übrigen fern deckenden Stoffen. |  |
 | [1694](entscheiden/1694-faust-commit.md) | **Muss** | E Figuren | 29.11., 23:12 | Faust D ist gebaut und gemessen, aber die Commit-Prüfung hält an wegen drei roter Tests aus anderen Vorgängen; ohne Commit kein Bildlauf; Votum A, auf dem Zweig eintragen und Bild machen. | Sokrates |
 | [2033](entscheiden/2033-thessa-faust.md) | **Muss** | E Technik | 29.11., 23:10 | Das schwarze Loch in Thessas rechter Faust ist eine echte kleine Öffnung der Hand, die Tusche malt sie nach; Votum A, so lassen. | Sokrates |
 | [2080](entscheiden/2080-startgrenze.md) | Jetzt | B Werkzeuge | 30.11., 00:40 | Der Umbau nach deinem Wort 13:21 startet ohne Laufsperre 15 Fachkräfte auf einmal; Votum A: du nennst eine feste Höchstzahl, bis dahin nicht nach main. | Sokrates |
@@ -534,6 +535,12 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 30.11.; „star
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
+## Lücken
+
+Vom Werkzeug gefunden (D21.3): steht in der Vorgangsliste, hat hier keine Datei.
+
+Format (Muster: „So geht's“ unten): entscheiden/12707-aeste-ursache.md: kein Absender (Zeile 1 „· <Rolle> ·“ oder Zeile 2)
+
 ## So geht's
 
 - Je Punkt eine Datei: `entscheiden/<nr>-<stichwort>.md` (Nummer ohne Punkt, z. B. `72s1-gefaehrte-kapitel2.md`) oder `ansehen/t<build>-<stichwort>.md`. Erledigt heißt Datei löschen.
