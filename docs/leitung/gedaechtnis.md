@@ -22,7 +22,7 @@
 
 ## Offene Fäden
 
-- delete_trigger, create_trigger gesperrt; Uhren: AE. Disponent-Uhr fehlt: alte aus, Brücke send_later bis AE 07:22.
+- delete_/create_trigger gesperrt; Uhren: AE. Disponent-Uhr fehlt: alte aus, Brücke send_later bis AE 07:22.
 - Wache …76TGHU, AE …76Ed2C, Disp. …7A56eS; Starttexte als Codeblock.
 - Beim Chef (Votum A): 1270.7 Bild (07:06), 1694 +3 $ (06:46), 2080 Zahl (Frage 06:31, 👍 = 6), Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09), 2071 Film (02:31), 1570 Umhang (02:45, 👍 = bleibt). 2029 nach Prüfer: Bild+Lizenz.
 - Warten auf 2071: 709, 2046, 1589.6/.5; 1708 auf 760; 2096 auf 1589.6; 1189 auf Prüfer, dann mischen; 2045 Prüfer Viola.
