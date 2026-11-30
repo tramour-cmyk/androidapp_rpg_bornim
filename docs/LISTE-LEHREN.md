@@ -176,3 +176,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R163 | B Werkzeuge | 2072 | geschlossen | keine Ersparnis ohne Aufheben von 2062 (Alter Ego in Vertretung 30.11., 15:48) | 30.11., 15:46 | offen |
 | R164 | B Abläufe | 2132 | geschlossen | ARBEIT-BETRIEB.md auf 22,5 KB aufgeräumt (30.11., 16:15) | 30.11., 16:15 | offen |
 | R165 | B Werkzeuge | 2058 | Werkzeug-Sitzung auf 2058 gestartet, obwohl Prüfer-Ja und Merge schon da (30.11., 16:14) | Start prüfte nicht, ob der Zweig schon auf main ist; vor Start merge-base prüfen | 30.11., 16:16 | offen |
+| R166 | B Abläufe | 2111 | geschlossen | Vorschläge als Vorgänge 2136, 2137, 2138 angelegt (30.11., 16:19) | 30.11., 16:19 | offen |
