@@ -15,7 +15,6 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj.
 - Keine Regel gegen Praktisches; Arbeitsplaner nie sperren (12:12).
 - Neueres Chefwort gilt; Widerspruch zu Älterem: Chef löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Gegenlesen: Art je Zeile, dann Inhalt.
 - Kampf: erst DESIGN-GEGNER.md, DESIGN-GLUT.md lesen (Chef 22:06).
 - Laufende Arbeit nie für neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
@@ -30,8 +29,8 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj.
 
 ## Offene Fäden
 
-- AE …77anVw, Disp. …79LP8k (Tiefe 7), ich 8: Neustarts nur über Wurzel …dzi51R (AE führt aus, 22:45).
-- 1773, 1966 in den Rundblick.
+- AE …77anVw, Disp. …79LP8k (Tiefe 7), ich 8: Neustarts nur über Wurzel …dzi51R (AE, 22:45).
+- 1773, 1966 Rundblick.
 - 2126 Clara fertig (41,80 $); Vorlage 2126 A bei AE (Chef-Lesung 22:40); Arne 1 Fehler gegen Clara 0 vor Bildlauf klären.
 - Werkzeugtest rufname/lebendes Protokoll: Vorgang über Planer, nach 2151/2150 (Archiv 22:36).
 - 1694 Halt, Vorlage an Chef. 2045 wartet 2150; 709 wartet 2151.
