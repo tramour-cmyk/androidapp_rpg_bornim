@@ -1,6 +1,6 @@
 # Gedächtnis der Leitung (Alt: Git)
 
-Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
+Sitzung session_01Hmoj76uniW9W8X4bBWeBSS.
 
 ## Geltende Lehren
 
@@ -31,11 +31,11 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 ## Offene Fäden
 
 - AE …75oxTA, Disp. …79LP8k.
-- 1720, 709 A: Aufträge stehen/beim Planer. 1773, 1966 in den Rundblick.
+- 1773, 1966 in den Rundblick.
 - 2126 Clara hält, Raster bis ~00:45; dann Vorlage; Arne sah 1 Fehler durchstich_1631 am Zweig (2145-Ü6), Clara 0: klären.
-- Arena-Votum A (Chat 22:14) bei AE zur Prüfung, dann Chef. 2124 nach Prüfer-Ja mischen. 1694 Halt, Vorlage nach Kosten (Ü88). 2045 wartet 2150, AE Obergrenze B (Ü19).
+- 1694 Halt, Vorlage an Chef (Ü88, Sitzung 4,13 $; Teil 2 13/590 gut). 2045 wartet 2150; 709 wartet 2151 (Eilt, neuer Planer nötig).
 - Läuft: 2024 Ruth; 2091, 2099 je ein Lauf.
 
 ## Übergabe
 
-- 30.11., 18:16, `…76Rze9` (~390 Tsd.): 15:03–18:10 im Archiv; gemischt 2029, 2071, 2129, 2125, 2127. Letzte Antwort: 18:09. Nachfolger: Sokrates – Leitung.
+- 30.11., 22:26, `…76uniW` (~415 Tsd.): 18:24–22:24 im Archiv; gemischt 2086, 2124, 2127-Nachbesserung; an den Chef 1720 A, 709 A (gebilligt). Offen beim Chef: Arena-Votum A/B (Kerben in Kapitel 1, Chat 22:24), AE prüft Fassung 2 (22:25). Letzte Antwort: 22:25. Nachfolger: Sokrates – Leitung.
