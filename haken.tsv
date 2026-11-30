@@ -1549,3 +1549,4 @@
 2026-11-30 06:30:09	commit-pruefung	docs/chefsache/entscheiden/2080-startgrenze.md: Chef hat 2080 beantwortet (30.11., 06:09), die Vorlage bleibt stehen; im selben Commit löschen (383.3), bleibt die Frage offen: Zeit in Zeile 1 oder 2 d	main
 2026-11-30 06:30:25	commit-pruefung	docs/chefsache/entscheiden/2080-startgrenze.md: Zeile „Geprüft an: <Link auf Film, Bild, Lauf oder Commit>“ fehlt (340.4); ein Link, kein Wort	main
 2026-11-30 06:32:39	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/figur-1694-faust
+2026-11-30 06:43:52	commit-pruefung	docs/chefsache/entscheiden/1694-deckel.md: Archiv hat 16 Treffer zu „hauptmenü“; Stichworte enger fassen (höchstens 8) (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg 1098 A zurück)	main
