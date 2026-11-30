@@ -2415,11 +2415,11 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 			var winkel := [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0].filter(func(x: float) -> bool: return Arena.bissplatz_winkel(x, false, true))
 			for w: float in winkel:
 				var d2 := dir.rotated(Vector3.UP, deg_to_rad(w))
-				var pl: Array = hieb_plan(bb, ziel, other.position, d2, soll, BISS_LUFT, hind)
+				var pl: Array = hieb_plan(bb, ziel, other.position, d2, soll, BISS_LUFT, hind, true)
 				# 1284 (treffen_709 Ratten: der Biss an Osgar fasste 8 cm tief statt 1 cm, er drehte sich beim Biss zur Ratte, der Körper
 				# ging ihr entgegen): wer klein ist, plant auch gegen das zu ihm gedrehte Ziel und steht dann so weit weg wie das verlangt
 				if klein and other.schild_unten == INF:
-					var pl2: Array = hieb_plan(bb, _koerper_zu(other, other.position - d2), other.position, d2, soll, BISS_LUFT, hind)
+					var pl2: Array = hieb_plan(bb, _koerper_zu(other, other.position - d2), other.position, d2, soll, BISS_LUFT, hind, true)
 					if float(pl2[2]) > 0.0 and float(pl2[0]) > float(pl[0]):
 						pl = pl2
 				if OS.get_environment("SCHAU_709") != "":
@@ -3098,9 +3098,16 @@ func strike(other, e: Dictionary) -> int:
 			reach = dn * maxf(0.0, fl.length() - st)
 			# im Raum: Kopf und Kiefer jetzt, so weit verschoben, bis sie den Körper des Ziels erreichen (die Fledermaus fliegt höher
 			# oder tiefer als der Rand am Boden sagt; treffen_709: so blieb sie 0,3–0,5 m davor)
-			var m := _schnauze_bis(other.koerper(), dn, fl.length())
-			if m >= 0.0:
-				reach = dn * m
+			# 2077 (biss_2071 BATS: Kopf der Fledermaus bis 0,12 m im Helden; gemessen war die Haltung vor dem Biss, im Biss stößt der
+			# Kopf weiter vor): wie _bite_plan der Weg von Kopf und Kiefer durch den ganzen Biss (hieb_plan), BISS_TIEF im Körper
+			var bb: Array = _hieb_bahn("Biss")
+			var pl: Array = hieb_plan(bb, other.koerper(), other.position, dn, -BISS_TIEF, BISS_LUFT, [], true) if not bb.is_empty() else []
+			if not pl.is_empty() and float(pl[2]) > 0.0:
+				reach = dn * maxf(0.0, fl.length() - float(pl[2]))
+			else:
+				var m := _schnauze_bis(other.koerper(), dn, fl.length())
+				if m >= 0.0:
+					reach = dn * m
 	if hero:
 		# 348.7 (Prüfer 26.10.: die Heldin schlug aus etwa zwei Wolfslängen): nur bis in Waffenreichweite vor den Rand des Ziels
 		var flat := Vector3(to.x - position.x, 0.0, to.z - position.z)
@@ -4185,7 +4192,7 @@ func _hieb_plan_merk(hn: String, other, ziel: Array, to: Vector3, d: Vector3, so
 ## Körper bis [soll] nahe (< 0: so tief darin), Körper und Schild der Figur bleiben während des ganzen Angriffs [luft] vor Körper
 ## und [hindernis] des Ziels (sein Schild), die Waffe ebenso vor [hindernis]. Die Waffe sucht von weit nach nah (aus der Nähe
 ## schwingt sie über ein flaches Ziel hinweg); Waffe 0: sie erreicht es von nirgends
-static func hieb_plan(bahn: Array, ziel: Array, to: Vector3, d: Vector3, soll: float, luft: float, hindernis: Array = []) -> Array:
+static func hieb_plan(bahn: Array, ziel: Array, to: Vector3, d: Vector3, soll: float, luft: float, hindernis: Array = [], biss := false) -> Array:
 	if bahn.is_empty() or ziel.is_empty():
 		return [0.0, 0.0, 0.0, 0.0]
 	var inv := Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), to).affine_inverse()
@@ -4205,13 +4212,15 @@ static func hieb_plan(bahn: Array, ziel: Array, to: Vector3, d: Vector3, soll: f
 	while x > maxf(0.15, x0 - 1.6):
 		if float(_klinge_luecke(bahn, zl, x)[0]) < soll:
 			var lo := x
-			for i in 5:
+			# 2077 (biss_2071 SPIDER: Kopf des Wolfs 0,012 m im Helden, geplant 0,0121 statt BISS_TIEF): beim Biss auf 0,1 mm genau und
+			# die Seite, an der Kopf und Kiefer nicht tiefer fassen als soll (5 Schritte und lo fassten bis 3 mm tiefer); Hiebe wie bisher
+			for i in (10 if biss else 5):
 				var mid := (lo + hi) * 0.5
 				if float(_klinge_luecke(bahn, zl, mid)[0]) < soll:
 					lo = mid
 				else:
 					hi = mid
-			xk = lo
+			xk = hi if biss else lo
 			break
 		hi = x
 		x -= 0.1
