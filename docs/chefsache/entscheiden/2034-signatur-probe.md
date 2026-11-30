@@ -1,5 +1,8 @@
 # 2034 · Probe Signatur an Helm, Robe, Stiefel (Lauf 5): reicht sie, dann Abzug aller 243 Stücke?
 Sokrates · 30.11., 12:26 · E Figuren · aus deinem Wort 25.11., 20:04; Prüfer-Ja Holger 11:16
+
+[Bild von 30.11., 12:03](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1203-2034-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Die Bühne für die Abzugsbilder zeichnet jetzt wie das Handy (Vulkan); Unterschied zu vorher klein; Frage: Abzug frei?
 Beim Chef, weil: Aussehen
 
