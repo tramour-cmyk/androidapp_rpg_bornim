@@ -1,4 +1,14 @@
 {
+ "969": {
+  "besitzer": "Arbeitsplaner",
+  "seit": "2026-11-30T21:30+01:00",
+  "text": "docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen"
+ },
+ "groesse:docs/ARBEIT-BETRIEB.md": {
+  "besitzer": "Disponent",
+  "seit": "2026-11-30T21:30+01:00",
+  "text": "docs/ARBEIT-BETRIEB.md hat 30310 Bytes (Grenze 30000), Erledigtes streichen"
+ },
  "regel:startbar.py:Figur: Muss N Griff einmal für alle geha": {
   "besitzer": "Disponent",
   "seit": "2026-11-30T18:48+01:00",
