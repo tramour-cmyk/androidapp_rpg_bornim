@@ -1,7 +1,8 @@
 # 2147 (DESIGN-GEGNER.md 1, Chef 17.11., 22:33: „die Regeln rechnen mit den Punkten in der Arena“; Stufe 3 „Figuren in die Arena“,
 # Abschnitt 11, 1589.4; Chef 29.11., 17:50: „Ich konnte eben den Wolf nicht angreifen, den einen, obwohl er an mir dran stand.“):
 # Arena.punkt jeder lebenden Figur beider Seiten ist ihr Standort im Kampfort (a längs, b quer; Umkehrung von kampfort._ground),
-# nicht ihr Stellplatz. Geprüft nach der Aufstellung und bei jedem Befehl (nach jedem Zug, wenn die Regeln wieder rechnen), im
+# nicht ihr Stellplatz. Geprüft nach der Aufstellung, vor jeder Wahl des Spielers (Zielwahl) und bei jedem Befehl (wenn die Regeln
+# den nächsten Zug rechnen), im
 # Probekampf Wolfsrudel Seed 7 wie bild_nahziel_15896 (Held greift das erste erlaubte Ziel an, Söldner Autopilot) und an jeder
 # Gegnerart Kapitel 1 und den gemischten Gruppen (probe.gd FOES, wie wege_15894), dort die ersten WAHLEN Wahlen.
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/punkte_2147.gd (Exit 0 = gut); PUNKTE=WOLVES nur diese.
@@ -36,7 +37,9 @@ func _standort(kf, p: Vector3) -> Vector2:
 	return Vector2(p.x * ax + t * ad, p.x * ad - t * ax)
 
 
-func _pruefe(kf, wann: String) -> void:
+## [spiel]: so weit ging jede Figur in den letzten zwei Bildern (vor der Wahl rechnet kampfort._process die Punkte im Bild davor,
+## vor den Figuren, die nach ihm an der Reihe sind); beim Befehl 0, da setzt kampfort._run sie im selben Augenblick
+func _pruefe(kf, wann: String, spiel := {}) -> void:
 	for f in kf.mars.fighters():
 		if f.hp <= 0 or not kf.figures.has(f.id):
 			continue
@@ -49,7 +52,7 @@ func _pruefe(kf, wann: String) -> void:
 		var a: Vector2 = Arena.punkt(kf.mars, f)
 		proben += 1
 		figuren[wann.get_slice(" ", 0) + ":" + f.id] = true
-		if a.distance_to(s) > GENAU:
+		if a.distance_to(s) > GENAU + float(spiel.get(f.id, 0.0)):
 			fehler += 1
 			print("FEHLER %s %s: Arena.punkt (%.2f, %.2f), Standort (%.2f, %.2f), %.2f m daneben" % [wann, f.id, a.x, a.y, s.x, s.y, a.distance_to(s)])
 
@@ -86,12 +89,20 @@ func _kampf(foe: String) -> void:
 	while kf.verhuellt:
 		await process_frame
 	var ring_seit := -1
+	var vorher := [{}, {}]     # Standorte der letzten zwei Bilder
 	var n := 0
 	var wahlen := 0
 	var max_wahlen := 1000 if foe == "WOLVES" else WAHLEN
 	while n < int(FPS) * 400 and wahlen < max_wahlen:
 		await process_frame
 		n += 1
+		var jetzt := {}
+		var spiel := {}
+		for id in kf.figures:
+			jetzt[id] = kf.figures[id].position
+			if vorher[1].has(id):
+				spiel[id] = Vector2(jetzt[id].x, jetzt[id].z).distance_to(Vector2(vorher[1][id].x, vorher[1][id].z))
+		vorher = [jetzt, vorher[0]]
 		if kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and kf.beats.is_empty():
 			break
 		if kf.ring_open:
@@ -109,6 +120,7 @@ func _kampf(foe: String) -> void:
 				_pruefe(kf, "%s Autopilot (%.1f s)" % [foe, n / FPS])
 			continue
 		wahlen += 1
+		_pruefe(kf, "%s vor Wahl %d (%.1f s)" % [foe, wahlen, n / FPS], spiel)     # was der Spieler zur Wahl sieht (kampf_ui: mars.targets)
 		var c = kf.mars.current()
 		var ts: Array = kf.mars.targets(c)
 		kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])

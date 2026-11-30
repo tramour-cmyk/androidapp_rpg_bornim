@@ -1879,6 +1879,9 @@ var zuege := 0     # 709: fertige Züge (kampf_ui.panel_passt)
 func _done() -> void:
 	shown.queue = mars.queue()
 	busy = false
+	if worker and worker.is_started():
+		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
+	arena_punkte_setzen()     # 2147: die Standorte nach dem Zug, bevor ui.refresh die Ziele zeigt
 	zuege += 1
 	if end_asked != null and mars.outcome == "ONGOING":
 		test_end(bool(end_asked))
