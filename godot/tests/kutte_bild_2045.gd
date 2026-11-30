@@ -7,7 +7,8 @@ extends SceneTree
 # kutte_alt: Mensch Mann, Rueckfall wie ohne Datei (HeldFigur.mh_fehlt) = Novizenkutte wie main; kutte_neu: Mensch Mann, Kutte;
 # traeger_<volk>_<g>: 5 Voelker x Mann/Frau mit Kutte, vorn
 # NUR=umhang (Pruefer 29.11., 18:45): nur Mensch Mann und Frau, alt und Kutte, mit Umhang hinten seitlich und nah am Ruecken
-#   (Guertelhoehe, Strick), ohne Erschaffung; fuer 2045-kutte-umhang.png (kutte_umhang_2045.sh)
+#   (Guertelhoehe, Strick), ohne Erschaffung; fuer 2045-kutte-umhang.png (kutte_umhang_2045.sh); NUR=alle: beides in einem Lauf
+#   (Sokrates 30.11., 08:27: beide Bilder am selben Commit)
 # Aufruf: [NUR=umhang] AUS=<ordner> godot --path . --rendering-method mobile --resolution 540x1170 -s res://tests/kutte_bild_2045.gd
 const DREH := 25.0
 const ZEIT := 0.4
@@ -18,11 +19,12 @@ func _initialize() -> void: _lauf.call_deferred()
 
 func faelle() -> Array:
 	var l := []
-	if OS.get_environment("NUR") == "umhang":
+	var nur := OS.get_environment("NUR")
+	if nur in ["umhang", "alle"]:
 		for g in ["m", "w"]:
 			for wie in [["alt", true], ["neu", false]]:
 				l.append({"name": "umhang_%s_%s" % [wie[0], g], "volk": "Mensch", "g": g, "ohne": wie[1], "ansichten": ["umhang", "umhangnah"], "nur": true})
-		return l
+		if nur == "umhang": return l
 	for wie in [["alt", true], ["neu", false]]:
 		l.append({"name": "kutte_" + wie[0], "volk": "Mensch", "g": "m", "ohne": wie[1], "ansichten": ["vorn", "seite", "hieb", "stehen2", "umhang"], "marke": "spine_02"})
 	for v in [["Mensch", "HUMAN"], ["Elf", "ELF"], ["Zwerg", "DWARF"], ["Hügelvolk", "HALFLING"], ["Orkblütiger", "HALF_ORC"]]:

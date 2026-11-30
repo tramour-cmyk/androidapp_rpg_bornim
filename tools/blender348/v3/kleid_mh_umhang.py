@@ -7,10 +7,13 @@
 #      Kapuze (Gewicht an Kopf und Hals): sie bleibt ueber dem Kopf, sonst faellt sie auf die Schultern
 #  (c) Strick (Ecken im Bildstreifen des Stricks, STRICK_UV) auf der Rueckseite wie (b), aber unter die Kutte (STRICK_AUF unter der
 #      Haut): mit UMHANG_AUF lag er 1-4 mm unter dem Umhang und stach in Stehen_2 am Ruecken durch (Pruefer 29.11., 18:45)
+#  (d) Ecken aus der Messliste LISTE (umhang_kutte_2045.gd LISTE=1: in Stehen, Stehen_2, Gehen vor dem Umhang, Pruefer 30.11., 08:25:
+#      Frau Saum hinten unten, Mann oberer Ruecken; der Schluessel galt nur in der Ruhelage): bis LISTE_VOR vorstehend, nicht Kapuze,
+#      nicht vorn: unter die Haut (LISTE_AUF, tiefer um das Vorstehen, hoechstens bis vor die Knochenachse), Leib ist unter der Kutte ausgeblendet
 # Umhang: Schrankteil UMHANG des Spiels (godot/daten/schrank_<G>_UMHANG.bin), Kopfknochen auf den der Kutte wie umhang_unter.
 # Werte wie held_klassen.py; Messung 2045 (Punkte Kleidung vor dem Umhang, hinten seitlich, Stehen/Stehen_2): ohne Schluessel
 # M 257/302, W 503/502; so 74/111, 112/112; alt Novizenkutte 68/88, 48/49; DURCH 0,10, LUFT 0,015, KAPUZE_GEWICHT 0,7 nicht besser.
-# Aufruf: KUTTE=<mh_kutte_M.glb> HELD=<held_KLOSTER_M.bin> UMHANG=<schrank_M_UMHANG.bin> [AUS=<datei>] bl/bin/python -I kleid_mh_umhang.py
+# Aufruf: KUTTE=<mh_kutte_M.glb> HELD=<held_KLOSTER_M.bin> UMHANG=<schrank_M_UMHANG.bin> [LISTE=kutte_umhang_M.txt] [AUS=<datei>] bl/bin/python -I kleid_mh_umhang.py
 import bpy, os
 import numpy as np
 from mathutils import Vector
@@ -28,6 +31,10 @@ UMHANG_AUF = float(os.environ.get('UMHANG_AUF', '0.006'))
 KAPUZE = ('Head', 'neck_01')
 STRICK_UV = tuple(float(x) for x in os.environ.get('STRICK_UV', '0,0.94,0.48,1').split(','))   # u0,v0,u1,v1 (Bild 2045 tex)
 STRICK_AUF = float(os.environ.get('STRICK_AUF', '-0.005'))
+LISTE = os.environ.get('LISTE', '')
+LISTE_VOR = float(os.environ.get('LISTE_VOR', '0.10'))
+LISTE_AUF = float(os.environ.get('LISTE_AUF', '-0.01'))
+LISTE_VORN = float(os.environ.get('LISTE_VORN', '0.02'))   # so weit vor der Mitte (Richtung vorn) gilt die Ecke noch als hinten
 KAPUZE_GEWICHT = float(os.environ.get('KAPUZE_GEWICHT', '0.3'))   # so viel Gewicht an Kopf und Hals: Ecke gehoert zur Kapuze, (b) laesst sie stehen
 
 
@@ -101,12 +108,28 @@ for i in range(len(W)):
     if strick[i]: D[i] = np.array(h[0] + h[1].normalized() * STRICK_AUF) - W[i]; n_c += 1; continue
     ziel = np.array(h[0] + h[1].normalized() * UMHANG_AUF)
     if np.linalg.norm(ziel - W[i]) > np.linalg.norm(D[i]): D[i] = ziel - W[i]; n_b += 1
+n_d = 0
+if LISTE and os.path.exists(LISTE):
+    for l in open(LISTE):
+        if not l.strip() or l.startswith('#'): continue
+        i, vor = int(l.split()[0]), float(l.split()[1])
+        if vor > LISTE_VOR or kap[i] or (W[i, 1] - mitte_y) * hinten < -LISTE_VORN: continue
+        h = bl.find_nearest(Vector(W[i]))
+        if h[0] is None: continue
+        # so tief unter die Haut, wie die Ecke vorstand (+ 1 cm), hoechstens bis 5 mm vor die Knochenachse (Umhang schneidet in den Oberarm)
+        gw = max(((g.weight, kl.vertex_groups[g.group].name) for g in kl.data.vertices[i].groups), default=(0, ''))[1]
+        tief = -LISTE_AUF
+        if gw in arm.data.bones:
+            bo = arm.data.bones[gw]; a = arm.matrix_world @ bo.head_local; b = arm.matrix_world @ bo.tail_local
+            t = max(0.0, min(1.0, (h[0] - a).dot(b - a) / max((b - a).length_squared, 1e-9)))
+            tief = max(tief, min(vor + 0.01, (h[0] - (a + (b - a) * t)).length - 0.005))
+        D[i] = np.array(h[0] - h[1].normalized() * tief) - W[i]; n_d += 1
 if not kl.data.shape_keys: kl.shape_key_add(name='Basis', from_mix=False)
 B = np.empty(len(W) * 3); kl.data.shape_keys.key_blocks['Basis'].data.foreach_get('co', B)
 Mi = np.array(kl.matrix_world.inverted())
 sk = kl.shape_key_add(name='unter_CLOAK', from_mix=False)
 sk.data.foreach_set('co', (B.reshape(-1, 3) + D @ Mi[:3, :3].T).ravel())
-print('UMHANG UNTER', kl.name, n_a + n_b + n_c, 'Ecken, davon auf den Koerper', n_b, 'Strick unter die Kutte', n_c, 'von', int(strick.sum()), 'Kapuze ausgenommen', int(kap.sum()), 'Versatz Kopf', tuple(round(x, 3) for x in vs))
+print('UMHANG UNTER', kl.name, n_a + n_b + n_c + n_d, 'Ecken, davon auf den Koerper', n_b, 'Strick unter die Kutte', n_c, 'Messliste unter die Haut', n_d, 'von', int(strick.sum()), 'Kapuze ausgenommen', int(kap.sum()), 'Versatz Kopf', tuple(round(x, 3) for x in vs))
 for o in he + um: bpy.data.objects.remove(o)
 bpy.ops.object.select_all(action='DESELECT'); kl.select_set(True); arm.select_set(True)
 bpy.ops.export_scene.gltf(filepath=AUS, export_format='GLB', use_selection=True, export_animations=False, export_apply=False, export_skins=True, export_morph=True)
