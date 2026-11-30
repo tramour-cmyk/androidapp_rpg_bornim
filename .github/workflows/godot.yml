@@ -639,6 +639,13 @@ jobs:
           [ -d templates ] || { curl -sSL --retry 5 --retry-delay 10 --retry-all-errors -o t.tpz $base/Godot_v$GODOT-stable_export_templates.tpz && unzip -q t.tpz && rm t.tpz; }
           mkdir -p ~/.local/share/godot/export_templates/$GODOT.stable
           cp templates/android_debug.apk templates/android_release.apk templates/version.txt ~/.local/share/godot/export_templates/$GODOT.stable/
+      # 1270.7 (1270.5 A, Nr. 2): 3D-Bilder nach ASTC 4×4 packen (Bildlager, nur im Editor möglich), nach dem Verschlüsseln (gekaufte
+      # gepackt ebenso verschlüsselt), vor den Tests und dem Export; Zeile PACKEN mit Grafikspeicher roh gegen gepackt
+      - name: Bilder packen (1270.7)
+        run: |
+          cd godot
+          ~/godot/godot --headless --import --path . > /dev/null 2>&1 || true
+          timeout 1500 ~/godot/godot --headless --path . -s res://tests/bilder_packen_1270_7.gd 2>&1 | tee $RUNNER_TEMP/packen.log | grep -E "^FEHLER|PACKEN|SCRIPT ERROR" | head -40 || true   # rot erst in „Skripte pruefen“ (918: APK kommt trotzdem)
       # 918 (Chef 11.11., 09:53 „1 ja“): ein roter Test bricht den Schritt nicht mehr ab (vorher bash -e: jeder Lauf zeigte höchstens
       # einen Fehler, ohne APK). Jede Zeile, die unter -e abgebrochen hätte, schreibt die Falle ERR nach rot.txt (Stufe, Test, Zeile);
       # am Ende rot, wenn rot.txt etwas enthält. Stufe „start“ = Start- und Absturztests (Import, Spiel startet, alle Skripte laden):
@@ -664,6 +671,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/scheide_mass_1149.gd 2>&1 | grep -E "^FEHLER|SCHEIDE1149|SCRIPT ERROR"   # 1149 Scheide aus der Klinge des Dolchs gerechnet (Chef 14.11., 10:12)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/takt_1145.gd 2>&1 | grep -E "^FEHLER|TAKT1145|SCRIPT ERROR"   # 1145 Takt im Testmenü (Test 285)
           STUFE=test
+          grep -E "^FEHLER|PACKEN|SCRIPT ERROR" $RUNNER_TEMP/packen.log | head -20 || :; grep -qE "^PACKEN .* 0 Fehler$" $RUNNER_TEMP/packen.log   # B302-Ü7 1270.7 Bilder gepackt (tests/bilder_packen_1270_7.gd im Schritt „Bilder packen“)
           set -o pipefail; python3 ../tools/godot/typen.py 2>&1 | grep -E "^(FEHLER|HINWEIS|TYPEN1268)"   # 1268.3 Sperrklinke Typen in regeln/ und kampf/: je Datei nicht mehr Stellen ohne Typ als in tests/typen_1268.json, neue Dateien 0
           # 909 (Chef 11.11., 08:52): die vier längsten Messungen laufen nebenher (Lauf 353: schild_406 491 s, wolf_mess_438 138 s,
           # zustaende_563 85 s, strahl_mess_415 66 s von 1405 s); Befehl unverändert, Ausgabe und Ende kommen gesammelt vor „918: Ende“,
@@ -820,6 +828,7 @@ jobs:
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/ruhe_kauf_595.gd 2>&1 | grep -E "^(ok|FEHLER|RUHE595)|SCRIPT ERROR"   # 595 Ruhebewegungen Egel, Schnecke
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/stufe_538.gd 2>&1 | grep -E "FEHLER|STUFE|SCRIPT ERROR"   # 538 Stufengrenze Kapitel 1, Stufe in Gespraechen
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/licht_539.gd 2>&1 | grep -E "FEHLER|LICHT|SCRIPT ERROR"   # 539 Licht folgt der Uhr
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/bilder_laub_1270_7.gd 2>&1 | grep -E "FEHLER|BILDLAUB|SCRIPT ERROR"   # 1270.7 Bilder gepackt, Laub fern deckend
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/klopfen_611.gd 2>&1 | grep -E "^FALSCH|KLOPFEN611|SCRIPT ERROR"   # 611 Klopfen hoerbar (Tom)
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/schreib_78519.gd 2>&1 | grep -E "^FEHLER|SCHREIB78519|SCRIPT ERROR"   # 785.19 Text Zeichen für Zeichen (Tom)
           set -o pipefail; timeout 60 ~/godot/godot --headless --path . -s res://tests/klopfen_629.gd 2>&1 | grep -E "^FALSCH|KLOPFEN629|SCRIPT ERROR"   # 629.1 Sprechernamen beim Klopfen (Tom)

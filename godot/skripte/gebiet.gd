@@ -94,6 +94,7 @@ func _ready() -> void:
 	if kraut_netz: male(kraut_netz, null, 1)   # Schablone 1 wie Blueten: ohne Bildschirmlinie
 	baue_gruppen(netz)
 	baue_zellen(netz)
+	deckend_fern(netz)
 	schlagbaum(karte.flaggen.has("barrier_open"))
 	var wiese := MeshInstance3D.new()          # Waldboden ausserhalb der Karte: Bodenmaske am Rand fortgesetzt
 	var pm := PlaneMesh.new()
@@ -179,8 +180,10 @@ static func maske_bild(id: String) -> Image:
 static func lade_glb(p: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	var err := doc.append_from_buffer(entschluessele(FileAccess.get_file_as_bytes(p), p), "", state)
+	var roh := FileAccess.get_file_as_bytes(p)
+	var err := doc.append_from_buffer(entschluessele(roh, p), "", state)
 	if err != OK: push_error("glTF %s: %d" % [p, err])
+	Bildlager.gltf(state, p, roh.size(), "Gebiet.lade_glb")   # 1270.7: gepackte Bilder aus dem Bau
 	return doc.generate_scene(state) as Node3D
 
 # 348.12i: gekaufte Modelle liegen verschluesselt im APK (tools/blender348/verschluesseln.sh: „BKV1“, IV, AES-256-CBC mit PKCS7)
@@ -291,13 +294,13 @@ static func finde(n: Node, cls: String) -> Node:
 
 static func bild(name: String) -> ImageTexture:
 	if texcache.has(name): return texcache[name]
-	var img := Image.new()
 	var p := "res://daten/%s.bild" % name
-	if not FileAccess.file_exists(p) or img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)) != OK:   # 574: fehlt es, weiss statt Fehler
+	var t := Bildlager.png(p, "Gebiet.bild")   # 1270.7: gepackt aus dem Bau, sonst roh mit Mipmaps
+	if t == null:   # 574: fehlt es, weiss statt Fehler
 		push_warning("Gebiet.bild: %s fehlt" % p)
-		img = Image.create(4, 4, false, Image.FORMAT_RGBA8); img.fill(Color.WHITE)
-	if not img.has_mipmaps(): img.generate_mipmaps()
-	var t := ImageTexture.create_from_image(img)
+		var img := Image.create(4, 4, false, Image.FORMAT_RGBA8); img.fill(Color.WHITE)
+		img.generate_mipmaps()
+		t = ImageTexture.create_from_image(img)
 	texcache[name] = t
 	return t
 
@@ -310,6 +313,7 @@ static var mipcache := {}   # Kennung des glTF-Bilds -> WeakRef auf das Bild mit
 static func mip(t: Texture2D) -> Texture2D:
 	# Bilder aus dem glTF bekommen Mipmaps (sonst flimmern Muster in der Ferne)
 	if t == null: return null
+	if t.has_meta("bildlager"): return t   # 1270.7: gepackt aus dem Bau, Mipmaps dabei; nicht auspacken
 	var id := t.get_instance_id()
 	if mipcache.has(id):
 		var alt = (mipcache[id] as WeakRef).get_ref()
@@ -585,6 +589,56 @@ func baue_zellen(n: Node) -> void:
 			zellen.append(z)
 			zelle_setzen(z, false)
 	for c in n.get_children(): baue_zellen(c)
+
+# 1270.7 Nr. 3 (1270.5 A, LISTE-TECHNIK-PRAXIS Rang 3): ein Stoff mit discard schaltet das fruehe Verwerfen (Tiefe vor dem Faerben)
+# ab. Was fern nichts verwirft, bekommt die Variante DECKEND (toon.gdshader ohne discard): alle toon-Stoffe ausser der Durchsicht nahe
+# (laub), den Gruppen (weg) und ausgeschnittenen Stoffen (auch die Zwillinge der Blattkarten 831 fern, 1270.7 A). Was weiter
+# verwirft, bekommt eine Schablone: Godot mobile zeichnet Stoffe mit Schablone nach allen ohne
+# (render_forward_mobile.h SortByKeyAndStencil, Godot 4.5-stable, gelesen 29.11.), render_priority wirkt im Deckenden nicht.
+# 1270.7 A (Chef 30.11., 06:09): aus, ferne Aeste im Tiefwald wurden damit heller und dicker (Bild 12707-tiefwald-a); nur mit
+# DECKEND_FERN=1 an (Messung)
+static var deckend_shader := {}   # Shader -> Variante DECKEND
+static var schablone_shader := {} # Shader -> derselbe mit Schablone (ohne Wirkung: immer, nichts schreiben)
+static func deckend(sh: Shader) -> Shader:
+	if not deckend_shader.has(sh):
+		var d := Shader.new()
+		d.code = sh.code.replace("shader_type spatial;", "shader_type spatial;\n#define DECKEND")
+		deckend_shader[sh] = d
+	return deckend_shader[sh]
+
+static func mit_schablone(sh: Shader) -> Shader:
+	if sh.code.contains("stencil_mode"): return sh
+	if not schablone_shader.has(sh):
+		var d := Shader.new()
+		d.code = sh.code.replace("specular_disabled;", "specular_disabled;\nstencil_mode compare_always, 0;")
+		schablone_shader[sh] = d
+	return schablone_shader[sh]
+
+func deckend_fern(n: Node) -> void:
+	if OS.get_environment("DECKEND_FERN") != "1": return
+	var bleibt := {}   # Stoffe, die verwerfen muessen
+	for m in laub: bleibt[m] = true
+	for key in gruppen:
+		for e in gruppen[key]["mats"]: if e["m"]: bleibt[e["m"]] = true
+	var fertig := {}
+	for mi in ([n] + n.find_children("*", "MeshInstance3D", true, false)):
+		if not mi is MeshInstance3D: continue
+		for i in (mi as MeshInstance3D).mesh.get_surface_count():
+			var m := (mi as MeshInstance3D).get_surface_override_material(i) as ShaderMaterial
+			if m == null or fertig.has(m) or m.shader == null or not m.shader.code.contains("uniform float schnitt"): continue
+			fertig[m] = true
+			var schnitt := float(m.get_shader_parameter("schnitt") if m.get_shader_parameter("schnitt") != null else 0.0)
+			# 1270.7 A (Chef 29.11., 14:37): Blattkarten fern (Zwilling mit schnitt > 0) schneiden weiter aus, mit Schablone; deckend
+			# zeigte schnitt 0 die Farbe der durchsichtigen Kartenteile (ferne Aeste hell und dick)
+			if bleibt.has(m) or schnitt > 0.0:
+				m.shader = mit_schablone(m.shader)
+				continue
+			m.shader = deckend(m.shader)
+	# Durchsicht nahe: auch in Zellen, die gerade fern sind (z["durch"])
+	for m in laub:
+		if not fertig.has(m) and m.shader and m.shader.code.contains("uniform float schnitt"):
+			fertig[m] = true
+			m.shader = mit_schablone(m.shader)
 
 func zelle_setzen(z: Dictionary, an: bool) -> void:
 	if z["nah"] == an: return

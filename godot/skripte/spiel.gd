@@ -146,6 +146,7 @@ func _ready() -> void:
 	bildrate_lauf()
 	grafik_bilder()
 	ueberzeichnung_bilder()
+	laub_bilder()
 	if FigurenProbe.an(): add_child(FigurenProbe.new(self))   # 376.1 Probeblatt Quaternius-Figuren (figurenprobe.gd)
 
 # 399: Spielbeginn aus dem Hauptmenue: geladen an den gespeicherten Ort, sonst ein neues Spiel mit frischem Zustand (Test 139: das neue
@@ -3348,6 +3349,59 @@ func ueberzeichnung_bilder() -> void:
 		get_viewport().debug_draw = Viewport.DEBUG_DRAW_DISABLED
 	Grafik.zwang = -1
 	print("UEBERZ1270 fertig")
+	get_tree().quit()
+
+# 1270.7 Beleglauf (Nr. 2 Texturen gepackt, Nr. 3 Laub fern deckend): --laub1270_7=<ordner> wie --grafik698 (540×1170, mobile), Wald
+# 11/19 und Tiefer Flüsterwald 9/12 um 12 Uhr, Stufe Niedrig (wie 1270.6); Zeilen LAUB1270_7 mit Grafikzeit, Grafikspeicher (Godot)
+# und dem Bildspeicher der 3D-Ladewege, aus den Formaten gerechnet (Bildlager.byte; am Rechner packt Godot ASTC beim Hochladen aus,
+# darum zählt Godot dort roh). Alt: BILDLAGER=0; DECKEND_FERN=1 schaltet das deckende Zeichnen fern zur Messung an (seit 1270.7 A aus)
+func laub_bilder() -> void:
+	var dir := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--laub1270_7="): dir = a.substr(13)
+	if dir == "": return
+	DirAccess.make_dir_recursive_absolute(dir)
+	ui.mess.visible = false
+	ui.oben.visible = false
+	ui.leiste.visible = false
+	zustand.minuten = 12 * 60
+	licht_nach_uhr(true)
+	Grafik.zwang = Grafik.NIEDRIG
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	for o in [["wald", "forest", Vector2i(11, 19)], ["tiefwald", "deep_forest", Vector2i(9, 12)]]:
+		betrete(String(o[1]), o[2], "DOWN")
+		if herde: herde.aus = true
+		kamera.springe()
+		await get_tree().create_timer(BILDRATE_RUHE).timeout
+		ui.textfeld.visible = false
+		var gpu: Array = []
+		var w := await _bildrate_fenster(func(): gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp)))
+		var gw := Messung.werte(gpu)
+		# 1270.7 A: Blattkarten (Stoffe mit schnitt > 0, Durchsicht und Zwilling fern), davon deckend ohne Ausschnitt (DECKEND oder schnitt 0)
+		var karten := {}
+		var karten_deckend := 0
+		for mi in gebiet.find_children("*", "MeshInstance3D", true, false):
+			for i in (mi as MeshInstance3D).mesh.get_surface_count():
+				var m := (mi as MeshInstance3D).get_surface_override_material(i) as ShaderMaterial
+				if m: karten[m] = true
+		for d in gebiet.zwilling.keys() + gebiet.zwilling.values(): karten[d] = true
+		var n_karten := 0
+		for m: ShaderMaterial in karten:
+			var orig = gebiet.zwilling.find_key(m)
+			var ist: float = float(m.get_shader_parameter("schnitt")) if m.get_shader_parameter("schnitt") != null else 0.0
+			var war: float = float(orig.get_shader_parameter("schnitt")) if orig and orig.get_shader_parameter("schnitt") != null else 0.0
+			if ist <= 0.0 and war <= 0.0: continue
+			n_karten += 1
+			if ist <= 0.0 or m.shader.code.contains("#define DECKEND"): karten_deckend += 1
+		print("LAUB1270_7 %s: Blattkarten %d, davon deckend ohne Ausschnitt %d" % [o[0], n_karten, karten_deckend])
+		print("LAUB1270_7 %s: Grafikzeit %.1f ms je Bild, Bilder/s %.1f, Zeichenaufrufe %d, Grafikspeicher %.0f MB (Bilder %.0f MB), 3D-Bilder gerechnet %s, Bildlager %s, Deckend fern %s" % [o[0],
+			1000.0 / maxf(float(gw.get("fps", 0.0)), 0.001) if not gw.is_empty() else -1.0, float(w["fps"]), int(w["zeichen"]),
+			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
+			Bildlager.byte_text(), "aus" if Bildlager.aus else "an", "an" if OS.get_environment("DECKEND_FERN") == "1" else "aus"])
+		await knips("%s/%s.png" % [dir, o[0]])
+	Grafik.zwang = -1
+	print("LAUB1270_7 fertig")
 	get_tree().quit()
 
 # 558 Robe am Rechner (Chef 04.11., 11:31, Bild Build 257 im Tiefen Fluesterwald): --robe558=<ordner> knipst den Magier wie im Spiel,

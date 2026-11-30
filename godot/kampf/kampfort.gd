@@ -450,7 +450,9 @@ func _toon_all(n: Node) -> void:
 			var m := ShaderMaterial.new()
 			var rn: String = src.resource_name if src else ""
 			# ferne Bäume ohne Tuschelinie: Schablone 1 wie Blüten (kampfort_wald.py FERN)
+			# 1270.7 Nr. 3: Kampfort ohne Loch, Ausblenden und Schnitt, darum ohne discard; seit 1270.7 A (30.11.) nur mit DECKEND_FERN=1
 			m.shader = _inkless_toon() if rn.ends_with("_fern") else load("res://kampf/toon.gdshader")
+			if OS.get_environment("DECKEND_FERN") == "1": m.shader = Gebiet.deckend(m.shader)
 			if src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
 				m.set_shader_parameter("tex", (src as BaseMaterial3D).albedo_texture)
 			else:
@@ -473,13 +475,8 @@ func _inkless_toon() -> Shader:
 
 ## A painted picture from tex.py (or the mask), stored as .bild so Godot does not import it.
 func _picture(name: String, fallback: Color) -> Texture2D:
-	var p := "res://kampf/daten/%s.bild" % name
-	if FileAccess.file_exists(p):
-		var img := Image.new()
-		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)) == OK:
-			img.generate_mipmaps()
-			return ImageTexture.create_from_image(img)
-	return _plain(fallback)
+	var t := Bildlager.png("res://kampf/daten/%s.bild" % name, "Kampfort._picture")   # 1270.7: gepackt aus dem Bau, sonst roh mit Mipmaps
+	return t if t else _plain(fallback)
 
 
 ## Grasbüschel wie Toms gebiet.gd (halm.gdshader), nur wo die Kamera hinsieht und nicht auf dem Weg.
