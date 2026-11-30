@@ -1,6 +1,6 @@
 # Gedächtnis der Leitung (Alt: Git)
 
-Sitzung session_01Hmoj76uniW9W8X4bBWeBSS.
+Sitzung session_01Hmoj79LY43wHo1p38yoqgj.
 
 ## Geltende Lehren
 
@@ -32,9 +32,10 @@ Sitzung session_01Hmoj76uniW9W8X4bBWeBSS.
 
 - AE …75oxTA, Disp. …79LP8k.
 - 1773, 1966 in den Rundblick.
-- 2126 Clara hält, Raster bis ~00:45; dann Vorlage; Arne sah 1 Fehler durchstich_1631 am Zweig (2145-Ü6), Clara 0: klären.
+- 2126 Clara fertig (41,80 $); Vorlage 2126 A (ruhen, Bildlauf nach Arena) bei AE zur Chef-Lesung 22:40; Arne 1 Fehler gegen Clara 0 vor Bildlauf klären.
+- Werkzeugtest rufname/lebendes Protokoll: Vorgang über Planer, nach 2151/2150 (Archiv 22:36).
 - 1694 Halt, Vorlage an Chef (Ü88, Sitzung 4,13 $; Teil 2 13/590 gut). 2045 wartet 2150; 709 wartet 2151 (Eilt, neuer Planer nötig).
-- Läuft: 2024 Ruth; 2091, 2099 je ein Lauf.
+- Läuft 22:38: Werkzeug 2150, Kampf 2148.
 
 ## Übergabe
 
