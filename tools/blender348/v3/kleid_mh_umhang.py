@@ -5,6 +5,8 @@
 #  (a) Ecke unter dem Umhang (entlang der Normale bis UMHANG_SUCH) oder bis UMHANG_DURCH davor: hinter ihn (UMHANG_LUFT)
 #  (b) Ecke auf der Rueckseite, hinter oder vor der (bis UMHANG_HINTEN) der Umhang liegt: auf den Kaufkoerper (UMHANG_AUF), ausser der
 #      Kapuze (Gewicht an Kopf und Hals): sie bleibt ueber dem Kopf, sonst faellt sie auf die Schultern
+#  (c) Strick (Ecken im Bildstreifen des Stricks, STRICK_UV) auf der Rueckseite wie (b), aber unter die Kutte (STRICK_AUF unter der
+#      Haut): mit UMHANG_AUF lag er 1-4 mm unter dem Umhang und stach in Stehen_2 am Ruecken durch (Pruefer 29.11., 18:45)
 # Umhang: Schrankteil UMHANG des Spiels (godot/daten/schrank_<G>_UMHANG.bin), Kopfknochen auf den der Kutte wie umhang_unter.
 # Werte wie held_klassen.py; Messung 2045 (Punkte Kleidung vor dem Umhang, hinten seitlich, Stehen/Stehen_2): ohne Schluessel
 # M 257/302, W 503/502; so 74/111, 112/112; alt Novizenkutte 68/88, 48/49; DURCH 0,10, LUFT 0,015, KAPUZE_GEWICHT 0,7 nicht besser.
@@ -24,6 +26,8 @@ UMHANG_LUFT = float(os.environ.get('UMHANG_LUFT', '0.008'))
 UMHANG_HINTEN = float(os.environ.get('UMHANG_HINTEN', '0.5'))
 UMHANG_AUF = float(os.environ.get('UMHANG_AUF', '0.006'))
 KAPUZE = ('Head', 'neck_01')
+STRICK_UV = tuple(float(x) for x in os.environ.get('STRICK_UV', '0,0.94,0.48,1').split(','))   # u0,v0,u1,v1 (Bild 2045 tex)
+STRICK_AUF = float(os.environ.get('STRICK_AUF', '-0.005'))
 KAPUZE_GEWICHT = float(os.environ.get('KAPUZE_GEWICHT', '0.3'))   # so viel Gewicht an Kopf und Hals: Ecke gehoert zur Kapuze, (b) laesst sie stehen
 
 
@@ -73,7 +77,13 @@ N = np.array([v.normal for v in kl.data.vertices]) @ Mn.T
 N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
 gi = {kl.vertex_groups[n].index for n in KAPUZE if n in kl.vertex_groups}
 kap = np.array([sum(g.weight for g in v.groups if g.group in gi) >= KAPUZE_GEWICHT for v in kl.data.vertices])
-D = np.zeros_like(W); n_a = 0; n_b = 0
+D = np.zeros_like(W); n_a = 0; n_b = 0; n_c = 0
+uvl = kl.data.uv_layers.active.data
+strick = np.zeros(len(W), bool)
+for p in kl.data.polygons:
+    for li, vi in zip(p.loop_indices, p.vertices):
+        u, v = uvl[li].uv
+        if STRICK_UV[0] <= u <= STRICK_UV[2] and STRICK_UV[1] <= v <= STRICK_UV[3]: strick[vi] = True
 for i in range(len(W)):
     w = Vector(W[i]); nv = Vector(N[i])
     h = bv.ray_cast(w + nv * 0.0005, nv, UMHANG_SUCH)
@@ -88,6 +98,7 @@ for i in range(len(W)):
         continue
     h = bl.find_nearest(w)
     if h[0] is None: continue
+    if strick[i]: D[i] = np.array(h[0] + h[1].normalized() * STRICK_AUF) - W[i]; n_c += 1; continue
     ziel = np.array(h[0] + h[1].normalized() * UMHANG_AUF)
     if np.linalg.norm(ziel - W[i]) > np.linalg.norm(D[i]): D[i] = ziel - W[i]; n_b += 1
 if not kl.data.shape_keys: kl.shape_key_add(name='Basis', from_mix=False)
@@ -95,7 +106,7 @@ B = np.empty(len(W) * 3); kl.data.shape_keys.key_blocks['Basis'].data.foreach_ge
 Mi = np.array(kl.matrix_world.inverted())
 sk = kl.shape_key_add(name='unter_CLOAK', from_mix=False)
 sk.data.foreach_set('co', (B.reshape(-1, 3) + D @ Mi[:3, :3].T).ravel())
-print('UMHANG UNTER', kl.name, n_a + n_b, 'Ecken, davon auf den Koerper', n_b, 'Kapuze ausgenommen', int(kap.sum()), 'Versatz Kopf', tuple(round(x, 3) for x in vs))
+print('UMHANG UNTER', kl.name, n_a + n_b + n_c, 'Ecken, davon auf den Koerper', n_b, 'Strick unter die Kutte', n_c, 'von', int(strick.sum()), 'Kapuze ausgenommen', int(kap.sum()), 'Versatz Kopf', tuple(round(x, 3) for x in vs))
 for o in he + um: bpy.data.objects.remove(o)
 bpy.ops.object.select_all(action='DESELECT'); kl.select_set(True); arm.select_set(True)
 bpy.ops.export_scene.gltf(filepath=AUS, export_format='GLB', use_selection=True, export_animations=False, export_apply=False, export_skins=True, export_morph=True)

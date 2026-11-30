@@ -6,7 +6,9 @@ extends SceneTree
 #   MARKE-Zeilen: Mitte des Stuecks im Bildschirm (Pfeil neben der Figur, kutte_bild_2045.sh), DREIECKE-Zeilen: sichtbare Dreiecke
 # kutte_alt: Mensch Mann, Rueckfall wie ohne Datei (HeldFigur.mh_fehlt) = Novizenkutte wie main; kutte_neu: Mensch Mann, Kutte;
 # traeger_<volk>_<g>: 5 Voelker x Mann/Frau mit Kutte, vorn
-# Aufruf: AUS=<ordner> godot --path . --rendering-method mobile --resolution 540x1170 -s res://tests/kutte_bild_2045.gd
+# NUR=umhang (Pruefer 29.11., 18:45): nur Mensch Mann und Frau, alt und Kutte, mit Umhang hinten seitlich und nah am Ruecken
+#   (Guertelhoehe, Strick), ohne Erschaffung; fuer 2045-kutte-umhang.png (kutte_umhang_2045.sh)
+# Aufruf: [NUR=umhang] AUS=<ordner> godot --path . --rendering-method mobile --resolution 540x1170 -s res://tests/kutte_bild_2045.gd
 const DREH := 25.0
 const ZEIT := 0.4
 const Pruef = preload("res://tests/kutte_2045.gd")
@@ -16,6 +18,11 @@ func _initialize() -> void: _lauf.call_deferred()
 
 func faelle() -> Array:
 	var l := []
+	if OS.get_environment("NUR") == "umhang":
+		for g in ["m", "w"]:
+			for wie in [["alt", true], ["neu", false]]:
+				l.append({"name": "umhang_%s_%s" % [wie[0], g], "volk": "Mensch", "g": g, "ohne": wie[1], "ansichten": ["umhang", "umhangnah"], "nur": true})
+		return l
 	for wie in [["alt", true], ["neu", false]]:
 		l.append({"name": "kutte_" + wie[0], "volk": "Mensch", "g": "m", "ohne": wie[1], "ansichten": ["vorn", "seite", "hieb", "stehen2", "umhang"], "marke": "spine_02"})
 	for v in [["Mensch", "HUMAN"], ["Elf", "ELF"], ["Zwerg", "DWARF"], ["Hügelvolk", "HALFLING"], ["Orkblütiger", "HALF_ORC"]]:
@@ -30,6 +37,13 @@ func _lauf() -> void:
 	Sprache.lang = "de"
 	for f in faelle():
 		_schalter(f)
+		if f.get("nur", false):
+			var wn := {"herkunft": "Klosterschüler", "volk": {"Mensch": "HUMAN"}[f["volk"]], "aussehen": {"geschlecht": f["g"]},
+				"ausruestung": BrsHeld.fuer_spiel("Test", "Mensch", "Klosterschüler").ausruestung.duplicate(true)}
+			for ansicht in f["ansichten"]:
+				await _ausschnitt(wn, f, ansicht)
+			HeldFigur.mh_fehlt = false
+			continue
 		var e := ErschaffungBrs.new()
 		root.add_child(e)
 		await process_frame
@@ -126,6 +140,8 @@ func _ausschnitt(w: Dictionary, f: Dictionary, ansicht: String) -> void:
 	sv.add_child(boden)
 	_schalter(f)
 	var mats := []
+	var nah := ansicht == "umhangnah"
+	if nah: ansicht = "umhang"
 	if ansicht == "umhang":   # durchstich_1631 misst Kutte mit Umhang: gleicher Umhang, von hinten seitlich
 		w = w.duplicate(true)
 		w["ausruestung"]["CLOAK"] = {"base": "cloak"}
@@ -157,11 +173,14 @@ func _ausschnitt(w: Dictionary, f: Dictionary, ansicht: String) -> void:
 	var mitte := Vector3(0, 0.88, 0)
 	kam.fov = 30.0
 	kam.position = mitte + Vector3(0, 0.25, 4.2)
+	if nah:   # Ruecken auf Guertelhoehe, gleiche Blickrichtung, naeher
+		mitte = Vector3(0, 1.0, 0)
+		kam.position = mitte + Vector3(0, 0.1, 1.5)
 	sv.add_child(kam)
 	kam.look_at(mitte, Vector3.UP)
 	for k in 4: await process_frame
 	await RenderingServer.frame_post_draw
-	var p := aus.path_join("%s_%s.png" % [f["name"], ansicht])
+	var p := aus.path_join("%s_%s.png" % [f["name"], "umhangnah" if nah else ansicht])
 	sv.get_texture().get_image().save_png(p)
 	print("BILD ", p)
 	sv.queue_free()
