@@ -126,9 +126,11 @@ func _gruppen() -> void:
 			_ok(f in t, "%s: %s (Platz %s) am Helden wählbar (targets %s)" % [g, f.id, f.place, _ids(t)])
 		_ok(hinten > 0 or g == "GRIMM", "%s: mindestens einer auf hinterem Platz" % g)     # Grimmzahn: Leibwache greift, nur er angreifbar (870.5)
 		# der Söldner erreicht dieselben, die frei vor ihm liegen (eine Regel für jeden Nahkämpfer der Gruppe)
+		# (steht keiner frei, erreicht er alle: Arena.erreichbar „leer nie, solange einer steht“)
 		var merc = m.by_id("merc")
+		var keiner_frei: bool = not m.feinde(merc).any(func(f): return A.frei(m, merc, f))
 		for f in m.feinde(merc):
-			_ok((f in m.targets(merc)) == A.frei(m, merc, f), "%s: Söldner gegen %s wie die Arena" % [g, f.id])
+			_ok((f in m.targets(merc)) == (A.frei(m, merc, f) or keiner_frei), "%s: Söldner gegen %s wie die Arena" % [g, f.id])
 
 
 # --- Nahkämpfer der Gegner: die hintere Reihe der Gruppe am Gegner ------------------------------------------------------------
