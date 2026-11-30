@@ -30,8 +30,9 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 ## Offene Fäden
 
-- AE …77W4Er, Disp. …75ZnuC.
-- Beim Chef: 1720 A/B (Telegram 18:18); Kosten Fenja nachsenden.
+- AE …76ZmTf, Disp. …77TzDK.
+- Beim Chef: 1720 A/B (Telegram 18:34, Kosten Fenja folgen vom Disponenten).
+- 2024 (B302-Ü31): Deckel 22 $ (Chef 25.11.) bei 26,57 $; Frage an AE 18:37, Figur hält.
 - Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B, ab 30.11.).
 - Läuft: 2126 Petra (Fable, bis 100 $); 2091, 2099, 2124 je ein Lauf; 2086 beim Prüfer, dann Chef; 709 Messung 15 $.
 
