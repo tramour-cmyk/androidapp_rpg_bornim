@@ -53,6 +53,15 @@ r = probelauf.stand_abweichung(d)
 pruefe("(c) geänderte .gd", r, False)
 if r and "project.godot" in r:
     print("FEHL (c) nennt project.godot als nicht committet: " + r); fehler += 1
+# (d) Hinweis Prüfer 2146 (20:12): die Regel kommt aus godot.yml am Stand HEAD, nicht aus der Arbeitskopie; eine lokal geänderte
+# godot.yml darf keine weitere Zeile frei machen
+y = os.path.join(d, ".github/workflows/godot.yml")
+yml = open(y).read()
+assert "open(p, 'w').write(s)" in yml
+open(y, "w").write(yml.replace("open(p, 'w').write(s)", "s += '[extra]\\n'\n          open(p, 'w').write(s)", 1))
+open(os.path.join(d, "godot/skripte/spiel.gd"), "w").write("extends Node\n")
+open(os.path.join(d, "godot/project.godot"), "w").write(GRAS + "[extra]\n")
+pruefe("(d) lokal geänderte godot.yml", probelauf.stand_abweichung(d), False)
 shutil.rmtree(d)
 print("PROBELAUF2146 %d Fehler" % fehler)
 sys.exit(1 if fehler else 0)

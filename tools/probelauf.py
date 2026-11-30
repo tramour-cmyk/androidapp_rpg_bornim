@@ -726,7 +726,11 @@ def bau_aenderung(wurzel, pfad):
     import tempfile, shutil
     try:
         import yaml
-        steps = yaml.safe_load(open(os.path.join(wurzel, ".github/workflows/godot.yml")))["jobs"]["apk"]["steps"]
+        # Regel aus godot.yml am Stand HEAD, nicht aus der Arbeitskopie (Hinweis Prüfer 2146, 30.11., 20:12)
+        yml = git("show", "HEAD:.github/workflows/godot.yml", cwd=wurzel)
+        if yml.returncode != 0:
+            return False
+        steps = yaml.safe_load(yml.stdout)["jobs"]["apk"]["steps"]
         bloecke = [m.group(2) for s in steps if "privat" in str(s.get("name", ""))
                    for m in re.finditer(r"python3 - <<\s*'?(\w+)'?\n(.*?)^\1\s*$", str(s.get("run", "")), re.S | re.M)
                    if pfad in m.group(2)]
