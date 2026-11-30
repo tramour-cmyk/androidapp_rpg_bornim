@@ -1,0 +1,12 @@
+FALSCH Ortsblende FULL (FULL): nach dem langen Bild stehen die Worte 160 ms, ohne langes Bild 1856 ms; maxf(mind_ms, lesen) 1900 ms; Blende 800 ms
+FALSCH Ortsblende NAME (NAME): nach dem langen Bild stehen die Worte 128 ms, ohne langes Bild 1264 ms; maxf(mind_ms, lesen) 1240 ms; Blende 672 ms
+FALSCH Kampfblende FIGHT (FIGHT): nach dem langen Bild stehen die Worte 160 ms, ohne langes Bild 2064 ms; maxf(mind_ms, lesen) 2080 ms; Blende 656 ms
+FALSCH Kampfblende FIGHT_SHORT (FIGHT_SHORT): nach dem langen Bild stehen die Worte 112 ms, ohne langes Bild 2528 ms; maxf(mind_ms, lesen) 2520 ms; Blende 496 ms
+FALSCH Kampfblende AMBUSH (AMBUSH): nach dem langen Bild stehen die Worte 128 ms, ohne langes Bild 2432 ms; maxf(mind_ms, lesen) 2320 ms; Blende 480 ms
+FALSCH Kampfblende BOSS (BOSS): nach dem langen Bild stehen die Worte 208 ms, ohne langes Bild 2752 ms; maxf(mind_ms, lesen) 2800 ms; Blende 880 ms
+gut  Hinterhalt: Worte im ersten Bild voll da (1.00)
+gut  Ortsblende: Tipp beendet sie im naechsten Bild (verlassen 28000, Uhr 28016)
+gut  Kampfblende: Tipp beendet sie im naechsten Bild (verlassen 28000, Uhr 28016)
+FALSCH Zwischensequenz: nach dem langen Bild noch Bild 1 (Uhr 28000 ms)
+FALSCH Vorspann: nach dem langen Bild noch vor dem Namen (Uhr 28000 ms)
+BLENDENUHR2097 8 Fehler
