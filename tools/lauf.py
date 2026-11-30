@@ -806,6 +806,20 @@ def auftraege_der_sitzung(sid, rolle="Arbeitsplaner"):
         if sid not in t: continue
         if any(m.group(1) == sid and m.group(2).startswith(worte) for m in RUECK_RE.finditer(t)): nrs.add(os.path.basename(p)[:-3])
     return len(nrs) if worte else 10 ** 6
+
+def weiter_tok(s):
+    return s.get("context_usage", {}).get("used_tokens") or s.get("external_metadata", {}).get("context_usage", {}).get("used_tokens") or 10**9
+
+def planer_weiter_ok(s, r=None):
+    """2058: ruhende Planer-Sitzung S darf den nächsten Auftrag per WEITER bekommen: ruht unter WEITER_MIN, unter WEITER_TOKEN, keine
+    offene Frage, weniger als BIS_AUFTRAEGE Aufträge (auftraege_der_sitzung)."""
+    r = r or PLANER
+    return (not s["_info"][1] and s["_info"][2] < WEITER_MIN and not s.get("_frage_alt") and weiter_tok(s) < WEITER_TOKEN
+            and r in BIS_AUFTRAEGE and auftraege_der_sitzung(s["id"], r) < BIS_AUFTRAEGE[r])
+
+def planer_weiter_zeile(s, r, fn, thema):
+    return "WEITER %s | %s | %s | Weiter: Auftrag %s: %s; schreibe den Auftrag (Auftrag %d von %d dieser Sitzung, 2058), pushe und melde zurück; wird send_message abgelehnt, stattdessen START" % (
+        s["id"], r, fn, fn, re.sub(r"\*\*|`", "", thema), auftraege_der_sitzung(s["id"], r) + 1, BIS_AUFTRAEGE[r])
 AUFTRAG_IN_ARBEIT = set()  # 1932: Nummern, deren Auftrag eine laufende Planer-Sitzung gerade schreibt (Titel „… Auftrag <Nr> …“), main() füllt sie
 
 def _liegezeiten():
@@ -898,7 +912,7 @@ def auftrag_zeilen(st, n=None, ohne=None):
     Aufträge, die eine laufende Planer-Sitzung schreibt (AUFTRAG_IN_ARBEIT), fallen weg; den zweiten Planer startet main() (1932)."""
     aus = []
     for _, _, nr, r, titel, g, kl in auftrag_offen(st, AUFTRAG_IN_ARBEIT if ohne is None else ohne):
-        aus.append(("Auftrag", kl, "Auftrag schreiben für %s (%s, %s): %s (`vorgang.py auftrag %s`; 3.3 Nr. 4, ein Auftrag je Sitzung)" % (nr, r, g, titel, nr), {"auftrag_fuer": nr}))
+        aus.append(("Auftrag", kl, "Auftrag schreiben für %s (%s, %s): %s (`vorgang.py auftrag %s`; bis drei Aufträge je Sitzung, 2058)" % (nr, r, g, titel, nr), {"auftrag_fuer": nr}))
     return aus[:AUFTRAG_PLANER if n is None else n]
 
 THEMA_MAX = 50  # 1960: Zeichen des Themas im START-Titel, mit „…“
@@ -1005,7 +1019,8 @@ def zweiter_planer(ausgabe, st, je_rolle, archiviert, ausschluss, bremse, sperre
     if not (NEU_LISTE and ist_scharf() and PLANER in st): return
     laufend = [s for s in je_rolle.get(PLANER, []) if s["id"] not in archiviert and (s["_info"][1] or s["_info"][2] < SPERRE_MIN)]
     start1 = [l for l in ausgabe if l.startswith("START %s |" % PLANER) or (l.startswith("WEITER ") and " | %s | " % PLANER in l)]
-    zahl = len(laufend) + len(start1)
+    gew = {l.split(" ")[1] for l in start1 if l.startswith("WEITER ")}  # 2058: Sitzung mit WEITER zählt einmal
+    zahl = len([s for s in laufend if s["id"] not in gew]) + len(start1)
     if zahl == 0 or zahl >= MAX_PLANER: return
     in_arbeit = set(AUFTRAG_IN_ARBEIT) | {n for l in start1 if (n := auftrag_aus_titel(l))}
     if planer_zahl(st, in_arbeit) < MAX_PLANER: return
@@ -1018,6 +1033,13 @@ def zweiter_planer(ausgabe, st, je_rolle, archiviert, ausschluss, bremse, sperre
     if nacht_halt(PLANER, fn, ausgabe, morgen): return
     if bremse: bremse.zaehle(PLANER, wahl[3])
     mo, satz, hoch = modell(PLANER, "Auftrag")
+    # 2058 (Beleglauf 30.11., 15:34): ruht der erste Planer erst unter SPERRE_MIN (belegt) und darf weiter, bekommt er diesen Auftrag per
+    # WEITER statt eines frischen zweiten; danach darf ein zweiter frisch starten (MAX_PLANER bleibt)
+    ruhend = [s for s in laufend if s["id"] not in gew and not hoch and mo != startbar.STARK_MODELL and planer_weiter_ok(s, PLANER)]
+    if ruhend:
+        ausgabe.append(planer_weiter_zeile(max(ruhend, key=lambda x: z(x["updated_at"])), PLANER, fn, wahl[2]))
+        sperr_dazu(sperren, sperr_nr, PLANER, fn)
+        return zweiter_planer(ausgabe, st, je_rolle, archiviert, ausschluss, bremse, sperren, sperr_nr, morgen)
     titel = start_titel("%s 2 – Auftrag %s" % (PLANER, fn), fn)  # 1960
     msg = "%s\n\n%s; zweiter Planer (1932, über %d Eilt, Funde, Muss ohne Auftrag); zuerst Start nach deinem Ladetext, dann %s, den Auftrag schreiben, pushen und enden.%s" % (
         PLANER, re.sub(r"\*\*|`", "", wahl[2]), ZWEITER_PLANER_AB, vorrat_hinweis(PLANER, fn), satz)
@@ -2330,12 +2352,10 @@ def main():
         mo, satz, hoch = modell(r, nr)
         # 2058: Auftragszeile per WEITER nur an einen Planer mit weniger als BIS_AUFTRAEGE Aufträgen (sonst vorher 1893 „frisch je Auftrag“)
         alte = [] if hoch or mo == startbar.STARK_MODELL or nr == "Auftrag" and r not in BIS_AUFTRAEGE else [s for s in je_rolle.get(r, []) if not s["_info"][1] and s["_info"][2] < WEITER_MIN and s["id"] not in archiviert and not s.get("_frage_alt")
-                and (s.get("context_usage", {}).get("used_tokens") or s.get("external_metadata", {}).get("context_usage", {}).get("used_tokens") or 10**9) < WEITER_TOKEN
-                and (nr != "Auftrag" or auftraege_der_sitzung(s["id"], r) < BIS_AUFTRAEGE[r])]
+                and weiter_tok(s) < WEITER_TOKEN and (nr != "Auftrag" or planer_weiter_ok(s, r))]
         if alte and nr == "Auftrag":
             s = max(alte, key=lambda x: z(x["updated_at"]))
-            ausgabe.append("WEITER %s | %s | %s | Weiter: Auftrag %s: %s; schreibe den Auftrag (Auftrag %d von %d dieser Sitzung, 2058), pushe und melde zurück; wird send_message abgelehnt, stattdessen START" % (
-                s["id"], r, zaehl_nr, zaehl_nr, thema, auftraege_der_sitzung(s["id"], r) + 1, BIS_AUFTRAEGE[r]))
+            ausgabe.append(planer_weiter_zeile(s, r, zaehl_nr, thema))
             sperr_dazu(sperren, sperr_nr, r, zaehl_nr)
             continue
         if alte:
