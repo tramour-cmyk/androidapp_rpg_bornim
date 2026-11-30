@@ -177,3 +177,12 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R164 | B Abläufe | 2132 | geschlossen | ARBEIT-BETRIEB.md auf 22,5 KB aufgeräumt (30.11., 16:15) | 30.11., 16:15 | offen |
 | R165 | B Werkzeuge | 2058 | Werkzeug-Sitzung auf 2058 gestartet, obwohl Prüfer-Ja und Merge schon da (30.11., 16:14) | Start prüfte nicht, ob der Zweig schon auf main ist; vor Start merge-base prüfen | 30.11., 16:16 | offen |
 | R166 | B Abläufe | 2111 | geschlossen | Vorschläge als Vorgänge 2136, 2137, 2138 angelegt (30.11., 16:19) | 30.11., 16:19 | offen |
+| R167 | B Werkzeuge | 1781 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:25 | offen |
+| R168 | B Werkzeuge | 1961 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R169 | B Werkzeuge | 1716 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R170 | B Werkzeuge | 2059 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R171 | B Werkzeuge | 2083 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R172 | B Werkzeuge | 2003 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R173 | B Werkzeuge | 1965 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:26 | offen |
+| R174 | B Werkzeuge | 383.2 | geschlossen | Chef 👍 30.11., 13:57 (Telegram, Nachricht 5237) auf Sichtung Sokrates 13:52: erledigt oder überholt (docs/entwurf/werkzeug-sichtung-30-11.md) | 30.11., 16:27 | offen |
+| R175 | E Figuren | 2032 | geschlossen | Chef 👍 30.11., 11:50 (Nachricht 5225): 2032 A, Stand lassen, nichts nach main | 30.11., 16:27 | offen |
