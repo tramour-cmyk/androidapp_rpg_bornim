@@ -187,7 +187,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2025 | Systemlösung? Axt: 3 frühere Vorgänge (280.2, 348.12j, 1314), neu 1694; einmal grundsätzlich lösen? (654) | 3 | E Figuren | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2037 | Systemlösung? Haar: 2 frühere Vorgänge (1423b, 2026), neu 2029; einmal grundsätzlich lösen? (654) | 3 | E Figuren | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2076 | Fern-Ansichten Bildskript spielbild_1655: links am Feuer nackt wirkende Figur, Fund aus 1655-Ü5, prüfen ob Spielfehler oder nur Skript | 3 | E Figuren | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| 2131 | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen graue Flecken der Hemd-Innenseite (sichtbar im Dorf); Fund Karla 2121, 30.11., 14:05 (Bilder docs/chefsache/bilder/2121-bram-*.webp, Stand alt) | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *1,26 $* |
+| 2131 | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen graue Flecken der Hemd-Innenseite (sichtbar im Dorf); Fund Karla 2121, 30.11., 14:05 (Bilder docs/chefsache/bilder/2121-bram-*.webp, Stand alt) | 3 | E Figuren | M | Sokrates | – | – | *startbar, steckt fest* | *–* | *0* | *1,26 $* |
 | 2135 | Rotes Leuchten rechts an der Schulter des Helden, in alt und neu gleich, Herkunft unbekannt (Marke oder Licht?); Fund Prüfer Michael 30.11., 16:01 aus 2125 | 3 | E Figuren | M | – | – | – | *erledigt* | *–* | *0* | *–* |
 | 2136 | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit Bindung, Delete-Gruppe, Körpergewichten und einem Griffpunkt je Hand (Vorschlag Rundblick 30.11., Einzelheiten 2111-Ü1) | 3 | E Figuren | M | – | – | – | *startbar, Befund Import mhclo, Deckel 5 $ (Sokrates 16:40)* | *–* | *0* | *–* |
 | 2137 | Entscheidung: Bild statt Messung als Prüfmaß für Figuren und Kampfposen, Referenzbild je Pose (Vorschlag Rundblick 30.11., Einzelheiten 2111-Ü2) | 3 | E Figuren | M | – | – | – | *erledigt* | *–* | *0* | *–* |
@@ -348,7 +348,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2081 | Knopf 👍/👎 in Telegram sofort beantworten statt erst beim nächsten Abholen (Hinweis Prüfer Arne zu 2039-Ü7) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1625 | feste Startprompts je Rolle statt Startlektüre | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 25.11.* | *–* | *0* | *38,14 $* |
 | 1734 | Forschung und Entwicklung bei Sokrates, wöchentlich oder auf Bedarf: wie arbeiten andere … | 7 | B Steuerung | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1417,37 $* |
+| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1440,53 $* |
 | 102 | Dokumente BornWire TCS nachziehen | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 111 | `DESIGN-BLENDE.md` kürzen (nach 24.6) | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 262 | API-Credits im Plan: wofür nutzen? (Chef 20.10.) | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
