@@ -15,7 +15,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 - Keine Regel gegen Praktisches vorschieben; Arbeitsplaner nie sperren (12:12).
 - Neueres Chefwort gilt; widerspricht es Älterem, Chef darauf hinweisen, er löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Gegenlesen: erst Art jeder Zeile, dann Inhalt, gegen gültige Texte.
+- Gegenlesen: Art jeder Zeile, dann Inhalt.
 - Meldung nur mit Empfänger, der handelt.
 - Laufende Arbeit nie für eine neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen (Chef 24.11.).
@@ -31,8 +31,8 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 ## Offene Fäden
 
 - AE …76ZmTf, Disp. …77TzDK.
-- Beim Chef: 1720 A/B (Telegram 18:34, Kosten Fenja folgen vom Disponenten).
-- 2024 (B302-Ü31): Deckel 22 $ (Chef 25.11.) bei 26,57 $; Frage an AE 18:37, Figur hält.
+- Beim Chef: 1720 A/B (Telegram 18:34).
+- 2024: Deckel 22 $ < 26,57 $; Frage AE 18:37.
 - Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B, ab 30.11.).
 - Läuft: 2126 Petra (Fable, bis 100 $); 2091, 2099, 2124 je ein Lauf; 2086 beim Prüfer, dann Chef; 709 Messung 15 $.
 
