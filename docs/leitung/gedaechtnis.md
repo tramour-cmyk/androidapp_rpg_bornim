@@ -26,9 +26,9 @@
 - Wache …76TGHU, AE …76Ed2C, Disp. …7A56eS. Starttexte als Codeblock.
 - Beim Chef (Telegram, Votum A): 2033 (23:09), 1694 (23:11), 2080 Höchstzahl (00:37), 1270.7 Äste, Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09).
 - Warten: 709 und 2046 auf 2071 (Arena, Spielcode, nach Chef am Film); 2096 auf 1589.6; 1189 auf Prüfer, dann mischen; 2045 Prüfer Viola.
-- 2071: Ü26 beantwortet 02:16 (Film+1 Beleglauf frei, wege_15894 → 2098); Film kommt über Sokrates an den Chef.
+- 2071: Ü26 02:16: Film+1 Beleglauf frei, wege_15894 → 2098.
 
 ## Übergabe
 
-- 30.11., 02:11, `79gS8Y` (321 Tsd.): Entschieden 709 B, 2096 wartet, 2046 b (timeout), 2085 zu (neu 2097), 1520 zu, 2046 nicht allein nach main; Deckel 2080/2082 je 15 $; gemischt 2078, 1387. Letzte Antwort: 02:01. Nachfolger: Sokrates – Leitung.
+- 30.11., 02:11, `79gS8Y`: Entschieden 709 B, 2096 wartet, 2046 b (timeout), 1520 zu, 2046 nicht allein nach main; Deckel 2080/2082 je 15 $.
 - 30.11., 02:17, `5gkH`: 2071-Ü26 beantwortet, 2098 neu. Letzte Antwort: 02:17. Nachfolger: Sokrates – Leitung.
