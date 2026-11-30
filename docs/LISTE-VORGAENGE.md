@@ -94,7 +94,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1764 | Herzschlag und Wache des Disponenten (Ausfall, Nachfolger ohne Vorräte) | 7 | B Werkzeuge | M | – | 1727 | – | *erledigt* | *–* | *0* | *2,27 $* |
 | 1766 | Laufbremse und Höchstdauer je Auftrag in lauf.py, auch bei working (prozesspruefung-21-11.md Nr. 4) | 7 | B Werkzeuge | M | – | 1727 | – | *erledigt* | *–* | *0* | *2,01 $* |
 | 1767 | Profile Büro 3.2 (Disponent, Release, Kosten), Routinen Tagesbericht, Wache, Wochenzählung 6d | 7 | B Abläufe | M | – | 1727 | – | *erledigt* | *–* | *0* | *9,25 $* |
-| 1773 | Nachträge zu 1767 F3: Disponent „Fertig“ ohne Ausnahme 1311, Werkzeugfehler-Satz nur Kern Büro, Rundblick in … | 7 | B Steuerung | M | – | 1727, 1767, 1311 | – | *startbar* | *–* | *0* | *–* |
+| 1773 | Nachträge zu 1767 F3: Disponent „Fertig“ ohne Ausnahme 1311, Werkzeugfehler-Satz nur Kern Büro, Rundblick in … | 7 | B Steuerung | M | – | 1727, 1767, 1311 | – | *ruht, fünf offene Punkte (3, 5, 8, 14, R4) in den nächsten Rundblick (Sokrates 19:44)* | *–* | *0* | *–* |
 | 1774 | Werte für Höchstdauer je Auftrag (auch bei working) und Laufbremse (Läufe je Auftrag) festlegen | 7 | B Abläufe | M | – | 1766 | – | *erledigt* | *–* | *0* | *0,53 $* |
 | 1781 | nach der Umstellung trägt jeder Start (Fachkraft, Build-Macher, Tester, auch aus auftrag.py) den Satz KAUFREPO … | 7 | B Werkzeuge | M | – | 1727, 134 | – | *erledigt* | *–* | *0* | *6,33 $* |
 | 2082 | Prüfung 1950 in rueckmeldung.py hält einen Commit im Zweig bilder für fehlend auf main (Fund Erna 2039-Ü9, Belege liegen absichtlich im Zweig bilder) | 7 | B Werkzeuge | M | – | – | – | *erledigt* | *–* | *0* | *2,69 $* |
