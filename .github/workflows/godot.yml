@@ -1912,6 +1912,21 @@ jobs:
             ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 \
             -s res://tests/schild_bild_1417.gd -- --aus=$GITHUB_WORKSPACE/bilder/schild1417 2>&1 | grep -E "SCRIPT ERROR|^BILD|^SCHILDBILD1417" | cut -c1-400 || true
           ls -l $GITHUB_WORKSPACE/bilder/schild1417
+      # 1720 (Chef 18.11., 23:14): Vordergrund deckt schwarz ab; je Schalter alle 6 Stellen (wie im Spiel, Sichtlinie aus, Loch aus),
+      # Zahlen VORN1720 im Protokoll, Bilder und Bodenpunkte in bilder/vorn1720/<schalter>; nur von Hand mit bilder=1720
+      - name: Vordergrund (1720)
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, '1720') }}
+        continue-on-error: true
+        run: |
+          cd godot
+          for s in alt:"" nebel_aus:--nebel=aus loch_aus:--loch=aus; do
+            n=${s%%:*}; a=${s#*:}; mkdir -p $GITHUB_WORKSPACE/bilder/vorn1720/$n
+            echo "== VORN1720 Schalter $n"
+            VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 900 xvfb-run -a -s "-screen 0 1080x2340x24" \
+              ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 \
+              -s res://tests/vordergrund_1720.gd -- --aus=$GITHUB_WORKSPACE/bilder/vorn1720/$n $a 2>&1 | grep -E "SCRIPT ERROR|^VORN1720" | cut -c1-400 || true
+          done
+          ls -l $GITHUB_WORKSPACE/bilder/vorn1720/*
       # 1090 (Vorentscheid Sokrates 13.11., 02:46, „1090 A“): ohne Hose unter der Robe; alle sieben mit Robe nah im Stehen und im Gehen
       # (Luecke Saum/Schuh?); nur von Hand auf claude/tom-1090-…
       - name: Rock ohne Hose (1090)

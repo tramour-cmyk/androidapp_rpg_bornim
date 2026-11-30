@@ -3,6 +3,8 @@ extends SceneTree
 # Felswand); Spielflaeche bleibt sichtbar“. Misst je Stelle in der Spielkamera (540 x 1170 wie am Handy, mittags, ohne Bedienleiste),
 # wie viel der gesehenen Spielflaeche um den Helden fast schwarz erscheint: Bodenpunkte (3 x 3 je Kachel) auf jeder begehbaren Kachel
 # im Umkreis von 3 Kacheln, die der Held gerade sieht (Nebel 2 = in Sicht: dort malt der Nebel nichts), auf das Bild gerechnet.
+# Getrennt gezaehlt (nur zur Auskunft, nicht fuer Rot): Bodenpunkte auf gesehenen Kacheln ausser Sicht (Nebel 1) und auf nie gesehenen
+# (Nebel 0, bleibt nach der Spielregel schwarz). Mitte ist die Kachel des Helden, bei dorf_blatt_19_15 die Kachel der Kamera (19/15).
 # Fast schwarz: hellster Farbkanal unter 20 von 255. Begruendung: der Nebel malt Schwarz, das die Anpassung der Umgebung zum dunkelsten
 # Ton des Spiels hebt (nebel.gdshader: 14,14,14 wie Tusche und Randdunkel, Hoehle 0); beleuchteter Boden liegt mittags weit darueber
 # (gemessen 1720, Rueckmeldung). Rot, wenn an einer Stelle mehr als GRENZE der Bodenpunkte fast schwarz sind.
@@ -66,13 +68,13 @@ func _lauf() -> void:
 			spiel.kamera.springe()
 		for i in 60: await process_frame
 		var img: Image = root.get_texture().get_image()
-		var m := _messen(spiel, img)
+		var m := _messen(spiel, img, Vector2i(19, 15) if s[0] == "dorf_blatt_19_15" else spiel.held.kachel)
 		var draw := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		var ist_rot: bool = m[1] > 0 and float(m[0]) / m[1] > GRENZE
 		if m[1] > 0: gezaehlt += 1
 		if ist_rot: rot += 1
-		print("VORN1720 %s karte=%s held=%s schwarz=%d/%d (%.0f %%) bild_schwarz=%.0f %% aufrufe=%d %s" % [s[0], spiel.karte.id,
-			spiel.held.kachel, m[0], m[1], 100.0 * m[0] / maxi(m[1], 1), 100.0 * m[2], draw,
+		print("VORN1720 %s karte=%s held=%s sicht_schwarz=%d/%d (%.0f %%) gesehen_schwarz=%d/%d nie_schwarz=%d/%d bild_schwarz=%.0f %% aufrufe=%d %s" % [
+			s[0], spiel.karte.id, spiel.held.kachel, m[0], m[1], 100.0 * m[0] / maxi(m[1], 1), m[4], m[5], m[6], m[7], 100.0 * m[2], draw,
 			"ROT" if ist_rot else ("ohne Bodenpunkt im Bild" if m[1] == 0 else "gut")])
 		if aus != "":
 			img.save_png("%s/%s.png" % [aus, s[0]])
@@ -82,19 +84,19 @@ func _lauf() -> void:
 	quit(1 if rot > 0 else 0)
 
 
-# [fast schwarze Bodenpunkte, Bodenpunkte im Bild, Anteil fast schwarzer Bildpunkte im ganzen Bild, Liste "x,y,0|1"]
-func _messen(spiel, img: Image) -> Array:
+# [fast schwarze Bodenpunkte in Sicht, Bodenpunkte in Sicht im Bild, Anteil fast schwarzer Bildpunkte im ganzen Bild,
+#  Liste "x,y,Nebel,0|1", schwarz/alle gesehen ausser Sicht, schwarz/alle nie gesehen]
+func _messen(spiel, img: Image, h: Vector2i) -> Array:
 	var cam: Camera3D = root.get_viewport().get_camera_3d()
-	var h: Vector2i = spiel.held.kachel
 	var y0: float = spiel.held.global_position.y
-	var n := 0
-	var schwarz := 0
+	var n := [0, 0, 0]          # je Nebelwert 0 nie gesehen, 1 gesehen, 2 in Sicht
+	var schwarz := [0, 0, 0]
 	var punkte: Array = []
 	for dy in range(-UMKREIS, UMKREIS + 1):
 		for dx in range(-UMKREIS, UMKREIS + 1):
 			var t := h + Vector2i(dx, dy)
 			if dx * dx + dy * dy > UMKREIS * UMKREIS or not spiel.karte.begehbar(t): continue
-			if spiel.nebel.an and spiel.nebel.nebel(t.x, t.y) != 2: continue
+			var nb: int = spiel.nebel.nebel(t.x, t.y) if spiel.nebel.an and not Testmodus.alles_sichtbar else 2
 			var c: Vector3 = spiel.karte.kachel_pos(t)
 			for j in 3:
 				for i in 3:
@@ -105,12 +107,12 @@ func _messen(spiel, img: Image) -> Array:
 					if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height(): continue
 					var col := img.get_pixel(x, y)
 					var d := maxf(col.r, maxf(col.g, col.b)) * 255.0 < DUNKEL
-					n += 1
-					if d: schwarz += 1
-					punkte.append("%d,%d,%d" % [x, y, 1 if d else 0])
+					n[nb] += 1
+					if d: schwarz[nb] += 1
+					punkte.append("%d,%d,%d,%d" % [x, y, nb, 1 if d else 0])
 	var ganz := 0
 	for y in range(0, img.get_height(), 4):
 		for x in range(0, img.get_width(), 4):
 			var col := img.get_pixel(x, y)
 			if maxf(col.r, maxf(col.g, col.b)) * 255.0 < DUNKEL: ganz += 1
-	return [schwarz, n, float(ganz) / ((img.get_height() / 4) * (img.get_width() / 4)), punkte]
+	return [schwarz[2], n[2], float(ganz) / ((img.get_height() / 4) * (img.get_width() / 4)), punkte, schwarz[1], n[1], schwarz[0], n[0]]
