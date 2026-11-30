@@ -1,9 +1,9 @@
-# 2080 · Startplätze nach Stufe: Wie viele Fachkräfte dürfen höchstens gleichzeitig arbeiten, wenn keine Laufsperre gilt?
-Sokrates · 30.11., 00:40 · B Werkzeuge · Frage der Fachkraft Werkzeug (Elke) 00:34
+# 2080 · Startplätze nach Stufe: A ist gebilligt (06:09), welche Höchstzahl gleichzeitig arbeitender Fachkräfte gilt?
+Sokrates · 30.11., 06:31 (neu gesetzt; zuerst 00:40) · B Werkzeuge · Frage der Fachkraft Werkzeug (Elke) 00:34
 Kurz: Der Umbau nach deinem Wort 13:21 startet ohne Laufsperre 15 Fachkräfte auf einmal; Votum A: du nennst eine feste Höchstzahl, bis dahin nicht nach main.
 Beim Chef, weil: Geld
 
-Geprüft an: Zweig claude/werkzeug-2080-plaetze, rot 7e4b8c0c7, grün 0bc3def49; Beleglauf ohne Push an main c30f0e1bf (Elke 00:34, docs/vorgang/2080.md)
+Geprüft an: https://github.com/tramour-cmyk/androidapp_rpg_bornim/commit/0bc3def49 (Zweig claude/werkzeug-2080-plaetze, rot 7e4b8c0c7, grün 0bc3def49; Beleglauf ohne Push an main c30f0e1bf (Elke 00:34, docs/vorgang/2080.md)
 
 **Frage:** Du hast am 29.11., 13:21 gesagt: erst alle Jetzt, dann Eilt, dann Muss, „und nicht wieder jeder Themenblock kriegt 1“. Elke hat das gebaut. Bisher war „einer je Themenblock“ aber die einzige Bremse, weil seit Sa 28.11., 20:00 keine Laufsperre mehr gilt. Am heutigen Stand würde der neue Takt sofort 15 Fachkräfte starten (bisher 1). Wie viele dürfen höchstens gleichzeitig arbeiten?
 

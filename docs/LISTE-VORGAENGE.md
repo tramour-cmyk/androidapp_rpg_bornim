@@ -41,7 +41,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1589.5 | Stufe 4 Gegnerverhalten, Reihenfolge der Bosse Grimmzahn, Krogg, Grak (Plan) mit Homer, Zahlen aus 444 … | 2 | E Kampf | M | 1589.6 | 1600, 1589.1, 444 | – | *startbar (1589.4 erledigt t301; Sokrates 23:42)* | *–* | *0* | *2,32 $* |
 | 1589.6 | Rechnung 444 in die Arena: sim444 rechnet mit arena.gd (Punkt, Umriss, Reichweite) statt nah, fern, weit | 2 | E Kampf | M | 2071 | 1589.2, 444, 1589.1, 1486 | – | *wartet* | *–* | *0* | *0,90 $* |
 | 1708 | Blut beim Biss fliegt bis etwa 1,5 Körperhöhen weg statt an den Zähnen zu bleiben (kampf_ui.gd _draw_blood) | 2 | E Kampf | M | 760 | 760 | – | *wartet* | *–* | *0* | *34,57 $* |
-| 1694 | Griff einmal für alle gehaltenen Dinge: fester Griffpunkt in der Faustmitte je Hand, Finger schließen um den Schaft | 3 | E Figuren | M | – | 1621, 1657 | – | *ruht, beim Chef (Obergrenze B)* | *–* | *0* | *109,39 $* |
+| 1694 | Griff einmal für alle gehaltenen Dinge: fester Griffpunkt in der Faustmitte je Hand, Finger schließen um den Schaft | 3 | E Figuren | M | – | 1621, 1657 | – | *startbar, 1694 A Chef 30.11., 06:09: Patch auf Zweig, ein Bildlauf* | *–* | *0* | *109,39 $* |
 | 1709 | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell (Garricks Flanke, 1535), Ziel vorher fest | 3 | E Figuren | M | – | 1535 | – | *startbar, gelöst 30.11.: 28.11.* | *–* | *0* | *1,67 $* |
 | 431 | Völker als Modelle: erst Bibliothek sichten (408), Kandidaten drehend im Film vorlegen, dann Körperbau je Volk … | 3 | E Figuren | M | – | 408 | claude/wiebke-431-volkskoerper | *zu testen, auf main db71f9f0f (Chef 👍 12:37), Testbuild Sa* | *–* | *0* | *180,92 $* |
 | 1297 | Schildgröße je Körper, beim Halbling ist der Schild so groß wie er | 3 | E Figuren | M | 431 | 431 | – | *wartet, Schildlage in bewaffne ist auf Menschenmaß gemessen (499, 406); Größe je Körper erst mit den Volkskörpern im Spiel* | *–* | *0* | *–* |
@@ -218,7 +218,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 41.2 | Ansel fährt nach N3 auch nachts (Prüfpunkt 6.4) | 13 | G Story | K | 1235 | – | – | *wartet* | *–* | *0* | *–* |
 | 447.4.1 | Bau Lehrmeister, Meisterschaften, Ruf Kapitel 1 (447.4) | 13 | G Story | K | 508 | 447.4 | – | *wartet* | *–* | *0* | *–* |
 | 839 | Erklärtexte der Grundwerte im Reiter Held nach BRS einbauen, Texte STORY-MENUE.md [817.…] | 13 | G Story | K | – | 817 | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
-| 2033 | Thessa: fast schwarzes Loch in der rechten Faust, Tusche zieht die Faustöffnung nach (Rest aus 2028, Prüfer 25.11., 17:00) | 6 | E Technik | M | Chef | – | – | *wartet, Chefsache 2033 A/B/C, Telegram 23:09* | *–* | *0* | *7,29 $* |
+| 2033 | Thessa: fast schwarzes Loch in der rechten Faust, Tusche zieht die Faustöffnung nach (Rest aus 2028, Prüfer 25.11., 17:00) | 6 | E Technik | M | – | – | – | *erledigt* | *–* | *0* | *7,29 $* |
 | 2097 | Blendenuhr (Orts- und Kampfblende) zählt das lange erste Bild mit (ms += dt), Worte laufen kalt in einem Bild ab: Uhr erst nach dem ersten fertigen Bild starten (Fund Carla 2085, 30.11., 00:37, b986f42fc) | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 26.1 | Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klasse, neuer Bogen auf Godot (Chef 24.10., 16:56) | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 30 | Abstürze beim Testen | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
