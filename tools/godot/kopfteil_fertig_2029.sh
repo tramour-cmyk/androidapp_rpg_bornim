@@ -7,9 +7,10 @@ set -e
 Z=$1; DV=$2
 G=${GODOT:-$HOME/godot/godot}
 C=$(git rev-parse --short=9 HEAD)
-R=$(mktemp -d); T=$(mktemp -d)
+R=${ROH:-$(mktemp -d)}; T=$(mktemp -d)
 mkdir -p $Z
 GOLD='#D4AF6A'
+if [ -z "$ROH" ]; then   # ROH=<ordner>: nur neu zusammensetzen
 (cd godot && $G --headless --import >/dev/null 2>&1) || true
 lauf() {   # Skript, Ausgabe-Log, weitere Umgebung
   (cd godot && env AUS=$R $3 xvfb-run -a -s "-screen 0 540x1170x24" $G --path . --rendering-method mobile --resolution 540x1170 \
@@ -18,9 +19,10 @@ lauf() {   # Skript, Ausgabe-Log, weitere Umgebung
 }
 lauf kopfteil_fertig_2029.gd knopf ""
 lauf kopfteil_bild_2029.gd nacken ARTEN=nacken
+fi
 schild() {   # Bild, Text, Ausgabe
   local w; w=$(identify -format %w "$1")
-  convert -background black -fill "$GOLD" -pointsize 15 -size $((w - 12))x -gravity center caption:"$2" -bordercolor black -border 6x5 $T/cap.png
+  convert -font DejaVu-Sans -background black -fill "$GOLD" -pointsize 15 -size $((w - 12))x -gravity center caption:"$2" -bordercolor black -border 6x5 $T/cap.png
   convert $T/cap.png "$1" -background black -gravity center -append "$3"
 }
 pfeil() {   # Bild, x, y (Spitze), Ausgabe: Pfeil von rechts unten
@@ -48,7 +50,7 @@ convert "${oben[@]}" -background black -gravity north +append $T/z1.png
 convert "${unten[@]}" -background black -gravity north +append $T/z2.png
 convert $T/z1.png $T/z2.png -background black -gravity center -append $T/ganz0.png
 w=$(identify -format %w $T/ganz0.png)
-convert -background black -fill "$GOLD" -pointsize 14 -size $((w - 12))x -gravity west caption:"Oben: Knopftext aus STORY-SPIEL [2040.frisur] Vorschlag 1 (Chef 29.11., 14:16 „2040 A“), Kopfteil gewaehlt. Unten: Gegenstand helmet = Helm_Templer (Netz MakeHuman hats02, CC0 nach Chef 29.11., 17:27 „2029 A“; Bild eigen), darunter kurze Haarkappe Hair_Buzzed. $DV. Stand $C" -bordercolor black -border 6x6 $T/fuss.png
+convert -font DejaVu-Sans -background black -fill "$GOLD" -pointsize 14 -size $((w - 12))x -gravity west caption:"Oben: Knopftext aus STORY-SPIEL [2040.frisur] Vorschlag 1 (Chef 29.11., 14:16 „2040 A“), Kopfteil gewaehlt. Unten: Gegenstand helmet = Helm_Templer (Netz MakeHuman hats02, CC0 nach Chef 29.11., 17:27 „2029 A“; Bild eigen), darunter kurze Haarkappe Hair_Buzzed. $DV. Stand $C" -bordercolor black -border 6x6 $T/fuss.png
 convert $T/ganz0.png $T/fuss.png -background black -append $T/ganz.png
 schild $T/ganz.png "2029 fertig: drei Kopfteile mit Wort, Templerhelm mit Haarkappe; Spiel-Shader mit Tusche" $T/g.png
 convert $T/g.png -bordercolor black -border 6 $Z/2029-fertig.png

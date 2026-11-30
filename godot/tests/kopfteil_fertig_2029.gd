@@ -49,7 +49,7 @@ func _lauf() -> void:
 		await RenderingServer.frame_post_draw
 		var p := aus.path_join("%s_spiel.png" % f[0])
 		root.get_texture().get_image().save_png(p)
-		var r := knopf.get_global_rect()
+		var r := knopf.get_viewport().get_final_transform() * knopf.get_global_rect()   # Bildschirm (Inhalt ist skaliert)
 		print("MARKE %s knopf %d %d %d %d" % [p.get_file(), r.position.x, r.position.y, r.size.x, r.size.y])
 		print("WORT %s %s gewaehlt=%s Kopf %s" % [f[0], wort, knopf.get_meta("gewaehlt", false), _kopf(t.teller.get_child(0))])
 		e.queue_free()
