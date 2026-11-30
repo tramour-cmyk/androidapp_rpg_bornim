@@ -31,10 +31,10 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 ## Offene Fäden
 
 - AE …77W4Er, Disp. …75ZnuC.
-- Beim Chef: nichts offen (17:46).
+- Beim Chef: 1720 A/B, Vorlage bei AE zur Prüfung, Telegram danach (18:16).
 - Wartet: 2045 Prüfer, dann mischen; 2136 Befund 5 $; 2139 Auftrag (B, ab 30.11.).
 - Läuft: 2126 Petra (Fable, bis 100 $); 2086, 2091, 2099, 2124, 1720 je ein Lauf, danach Prüfer.
 
 ## Übergabe
 
-- 30.11., 17:25, `…76Rze9` (~305 Tsd.): 15:03–17:21 im Archiv; 7 vergessene 👍 nachgetragen, gemischt 2029, 2071, 2129, 2125, 2127. Letzte Antwort: 17:19. Nachfolger: Sokrates – Leitung.
+- 30.11., 18:16, `…76Rze9` (~390 Tsd.): 15:03–18:10 im Archiv; 7 vergessene 👍 nachgetragen, gemischt 2029, 2071, 2129, 2125, 2127. Letzte Antwort: 18:09. Nachfolger: Sokrates – Leitung.
