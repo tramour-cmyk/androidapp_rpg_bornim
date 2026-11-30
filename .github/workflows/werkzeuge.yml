@@ -65,6 +65,7 @@ jobs:
           python3 tools/lauf_2006_test.py       # 2006 offene Ü an den Arbeitsplaner hält jeden Fachkraft-Start (Zeilenregel, WEITER, Nachfolger, ue_start, plan)
           python3 tools/lauf_2012_test.py       # 2012 Auftrag steht/Nachfolger zu, sobald die Fachkraft angekommen ist
           python3 tools/lauf_2019_test.py       # 2019 Wochenzählung: Termin ohne --sperre, Rolle der Routine, frei unter der Laufsperre
+          python3 tools/leichen_1189_test.py    # 1189 Leichenprüfung alle 48 h an den Disponenten (K vor G, 800 Zeichen, Rückstufung)
           python3 tools/lauf_2035_test.py       # 2035 Besetzung trägt den Disponenten am Titel „Rufname – Disponent – …“
           python3 tools/lauf_2042_test.py       # 2042 Disponent klein: sonnet, TITEL, Zeitgrenze list_sessions, Wecker gebündelt
           python3 tools/lauf_2042b_test.py      # 2042 Teil 6 Wecker an Vorgangssitzung, Titel aus Startnachricht, Startrolle; Teil 9 LIEGT kurz
