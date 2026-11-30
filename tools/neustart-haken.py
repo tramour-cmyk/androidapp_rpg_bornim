@@ -440,9 +440,14 @@ def kern(sitzung):
             pass
 
 
-BESITZER_VORRAT = {"ARBEIT-KREATIV.md": "Homer", "ARBEIT-TEAM-TOM.md": "Tom", "ARBEIT-TEAM-JERRY.md": "Jerry", "ARBEIT-TEAM-SPIKE.md": "Spike",
-                   "ARBEIT-PROJEKT.md": "Perikles", "ARBEIT-PRUEFUNG.md": "Diogenes", "ARBEIT-BERATUNG.md": "Sokrates", "ARBEIT-BETRIEB.md": "Ford",
-                   "ARBEIT-BESETZUNG.md": "Ford", "ARBEIT-TAGESBERICHT.md": "Perikles"}
+def besitzer_vorrat(name):
+    """1642: Besitzer aus startwarnung.datei_besitzer (eine Quelle, Profil)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import startwarnung
+        return startwarnung.datei_besitzer("docs/" + name)
+    except Exception as e:
+        return "? (startwarnung: %s)" % e
 
 
 def start(eingabe):
@@ -458,7 +463,7 @@ def start(eingabe):
             continue
         n = os.path.getsize(os.path.join(docs, name))
         if n > OFFEN_MAX:
-            wer = BESITZER_VORRAT.get(name, "Perikles")  # 1642: jede Startwarnung mit festem Besitzer (wie startwarnung.py)
+            wer = besitzer_vorrat(name)  # 1642: jede Startwarnung mit festem Besitzer
             print(f"Bornim: docs/{name} ist {round(n / 1000)} KB groß (Grenze {round(OFFEN_MAX / 1000)} KB; Besitzer {wer}, nach 6 h Vorgang durchs Werkzeug). "
                   "Nach der Regel „Vorräte klein halten“ in CLAUDE.md aufräumen (Erledigtes ins Archiv bzw. in die Änderungshistorie).")
 
