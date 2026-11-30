@@ -29,7 +29,7 @@ Geprüft an: Zweig `claude/technik-1270.7-texturen-laub`, Spitze `a6c60aab8`; Be
 - **B:** erst den Stoff suchen, der die hellen Äste macht, und nur ihn zurücknehmen; mehr Gewinn, aber eigener Auftrag mit Suche.
 - **Stärkstes Gegenargument gegen A:** Der Zeichengewinn wurde nie am A56 gemessen; vielleicht wäre er groß, dann lohnt B.
 
-**Stellungnahme Sokrates (30.11., 01:52):** stimmt, A. Stärkstes Gegenargument: der Zeichengewinn ist nur auf dem Rechner geschätzt, nie am Handy gemessen; B lohnt erst, wenn das Handy ihn zeigt. Widerspruch zu Entschiedenem: keiner (dein „1270.7 A“ vom 29.11. betraf nur die Blattkarten). Kosten: ein Commit, ein Beleglauf. Mangel im Bild: die Zeilen 2 und 3 unten tragen keine Beschriftung; Heike reicht das Bild beschriftet nach. Empfehlung: A, Bild wie alt, Speichergewinn (Wald 392 → 104 MB) bleibt.
+**Stellungnahme Sokrates (30.11., 01:52):** stimmt, A. Stärkstes Gegenargument: der Zeichengewinn ist nur auf dem Rechner geschätzt, nie am Handy gemessen; B lohnt erst, wenn das Handy ihn zeigt. Widerspruch zu Entschiedenem: keiner (dein „1270.7 A“ vom 29.11. betraf nur die Blattkarten). Kosten: ein Commit, ein Beleglauf. Bild beschriftet nachgereicht (01:52), selbst angesehen: Zeile 2 (nur gepackte Texturen) wie alt, Zeile 3 (nur deckend fern) helle Äste; das stützt A. Empfehlung: A, Bild wie alt, Speichergewinn (Wald 392 → 104 MB) bleibt.
 
 **Folgerungen:** Nach A: Technik nimmt Nr. 3 fern zurück, ein Beleglauf, Bild an dich, dann Sammelbuild mit Handypunkt. Nach B: neuer Auftrag Technik.
 
