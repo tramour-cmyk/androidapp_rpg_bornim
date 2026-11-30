@@ -1,6 +1,8 @@
 # 2071 · Kampfkamera weiter draußen: Ist dir das Bild so recht, und darf der Beleglauf starten?
 Sokrates · 30.11., 02:30 · E Kampf · Laufanforderung Frieda (Kampf) 02:25, dritte Meldung ohne Abschluss (Obergrenze B)
 
+[Film von 30.11., 02:31](https://cdn.jsdelivr.net/gh/tramour-cmyk/androidapp_rpg_bornim@film/20261130-023108-2071/2026-11/30-0231-2071-Sokrates.mp4) (eingetragen von meldung.sh, Sokrates)
+
 [Film von 30.11., 02:30](https://cdn.jsdelivr.net/gh/tramour-cmyk/androidapp_rpg_bornim@film/20261130-023049-2071/2026-11/30-0230-2071-Sokrates.mp4) (eingetragen von meldung.sh, Sokrates)
 
 Kurz: Die Kamera zieht nach deinem Wort 29.11., 17:53 auf das 1,65-Fache auf, jede Figur bleibt ganz im Bild, aber alle Figuren sind rund 40 % kleiner; Votum A: Bild so billigen, Beleglauf frei.
