@@ -1484,6 +1484,33 @@ def wochentermine_anlegen(ausgabe, scharf=None):
             ausgabe.append("WARNUNG Wochentermin „%s“ nicht angelegt: %s (719, Perikles)" % (t, e))
 
 
+def leichenpruefung_anlegen(ausgabe, probe=False):
+    """1189 (Auftrag 29.11., 20:33; Sokrates 18:39 b): in jedem Lauf neben wochentermine_anlegen; ist die Leichenprüfung fällig
+    (startbar.leichenpruefung_faellig, Fälligkeit aus 1189.md und archiv/1189.md), genau eine Übergabezeile an den Disponenten,
+    beim vierten Lauf zusätzlich die Rückstufungsprüfung an Sokrates. Schreibt nur uebergabe.uebergabe; probe: nur drucken."""
+    try:
+        was = startbar.leichenpruefung_faellig(JETZT)
+        if not was:
+            if probe: ausgabe.append("PROBE nicht fällig: letzte Leichenprüfung jünger als %d h (1189)" % startbar.LEICHEN_STUNDEN)
+            return
+        ru = startbar.rueckstufung_faellig(was, JETZT)
+        if probe:
+            ausgabe.append("PROBE Disponent (%d Zeichen): %s" % (len(was), was))
+            if ru: ausgabe.append("PROBE Sokrates: %s" % ru)
+            return
+        import uebergabe, io, contextlib
+        alt = uebergabe.WURZEL; uebergabe.WURZEL = os.path.normpath(os.path.join(startbar.DOCS, ".."))  # wie fristen_runde: Repo der Notizen
+        try:
+            with contextlib.redirect_stdout(io.StringIO()): k = uebergabe.uebergabe(startbar.LEICHEN_NR, "Disponent", was)
+            ausgabe.append("NICHTS Disponent: Leichenprüfung %s angelegt" % k)
+            if ru:
+                with contextlib.redirect_stdout(io.StringIO()): k = uebergabe.uebergabe(startbar.LEICHEN_NR, "Sokrates", ru)
+                ausgabe.append("NICHTS Sokrates: Rückstufungsprüfung %s angelegt" % k)
+        finally: uebergabe.WURZEL = alt
+    except (Exception, SystemExit) as e:
+        ausgabe.append("WARNUNG Leichenprüfung 1189 nicht angelegt: %s (1189, Werkzeug)" % e)
+
+
 def tagesbericht_start(heute, zusatz="", wurzel=None):
     """1871 (werkzeuge.md Stilllegung C: „TAGESBERICHT an Perikles“ fällt mit der Rolle; G:486 „an Routine“;
     routine-tagesbericht.md: Sockel und Auftrag, ohne Kern, Start täglich 7:30, Sa/So 9:30 wie bisher): mit tools/1727-SCHARF
@@ -1885,6 +1912,9 @@ def main():
         if not _block(r[0], r[1] if len(r) > 1 else None)[0]: t = ""  # Hinweis Gustav 12:17: ohne Ladetext kein Startblock, nur Verweis reicht nicht
         if not t: sys.exit("lauf.py --startblock: kein Ladetext für %s (docs/profile/%s.md fehlt?)" % (r[0], r[0]))
         return print(t)
+    if a[:1] == ["--leichenpruefung"]:  # 1189 (e): Beleglauf am Bestand, mit --probe nur drucken
+        aus = []; leichenpruefung_anlegen(aus, probe="--probe" in a)
+        return print("\n".join(aus))
     if "--ohne-pull" not in a and not notizen_frisch(): sys.exit(1)
     if a[:1] == ["--start"]:  # 1989: Handstart mit Startblock; mit --sperre schreibt und pusht lauf.py die Startsperre selbst
         r = start_argumente([x for x in a[1:] if x != "--sperre" and x != "--ohne-pull"])
@@ -1958,6 +1988,7 @@ def main():
     for name, tg, nach in startbar.nach_ausgefallen(JETZT):  # 1793: Routine mit „nach“ in der Nachholfrist nicht angelegt
         ausgabe.append("WARNUNG Wochentermin %s „%s“ ausgefallen: „%s“ war bis zum Folgetag nicht erledigt (1793; Sokrates, von Hand anlegen oder auslassen)" % (tg, name[:60], nach))
     wochentermine_anlegen(ausgabe)  # 719 A: vor dem Plan, damit der neue Vorgang im selben Lauf startet; 2019: auch ohne --sperre
+    leichenpruefung_anlegen(ausgabe)  # 1189: spätestens alle 48 h eine Übergabezeile an den Disponenten
     sb = startbar.sammelbuild_faellig()  # 774: gemeinsamer Build nie verwaist
     if sb and not sperre:
         ausgabe.append("NICHTS %s: Sammelbuild fällig, der Lauf mit --sperre legt ihn an (774)" % sb[2])
