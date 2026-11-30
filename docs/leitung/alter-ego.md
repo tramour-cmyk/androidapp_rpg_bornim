@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj78445mn26AMz4FXbT3 (seit 30.11., 11:57, Uhr Supervisor-Runde fehlt: create_trigger gesperrt, Chef gefragt; alte trig_01HTbKvevTJmkDvi7JHAb41G aus; Nachfolger von …79itDF). Sokrates session_01Hmoj773kSwRAaC7KhQQ6zA (seit 30.11., 10:25, aus Alter Ego; Vorgänger …6QWyoh archiviert). Disponent session_01Hmoj75sgSdrDLp113bAErv (Sonnet, seit 30.11., 11:43, aus Disponent; Lauf-Uhr trig_0145MR5RAXXw8hc2ncnWbKWi). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj78445mn26AMz4FXbT3 (seit 30.11., 11:57, Uhr Supervisor-Runde trig_01CAdcM44bMAQAxqBWDyopGo (:22, 7–23 Uhr); Nachfolger von …79itDF). Sokrates session_01Hmoj773kSwRAaC7KhQQ6zA (seit 30.11., 10:25, aus Alter Ego; Vorgänger …6QWyoh archiviert). Disponent session_01Hmoj75sgSdrDLp113bAErv (Sonnet, seit 30.11., 11:43, aus Disponent; Lauf-Uhr trig_0145MR5RAXXw8hc2ncnWbKWi). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
