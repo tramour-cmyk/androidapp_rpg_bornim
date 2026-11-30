@@ -1,6 +1,6 @@
 # 1960 (Chef 22.11., 16:52): START-Titel tragen das Thema aus dem Vorgangstitel, „<Rufname> – <Nr>: <Thema> (TT.MM., HH:MM)“,
 # Planer „<Rufname> – Auftrag <Nr>: <Thema> (…)“. Zuordnung (Nummer, Kosten, Rolle, Belegung) mit Thema wie ohne.
-# Aufruf: python3 tools/titel_thema_test.py [--alle]   (--alle: Thema jeder offenen Zeile der Vorgangsliste ausgeben)
+# Aufruf: python3 tools/titel_thema_test.py   (echte Titel der Liste: python3 tools/vorgang.py pruefen, 2134)
 import datetime, os, re, shutil, sys, tempfile
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
@@ -97,17 +97,13 @@ shutil.rmtree(D, ignore_errors=True)
 lauf.ist_scharf = lambda: False
 soll("ohne SCHARF Titel wie bisher", titel("Werkzeug – 1960", "1960") == "Werkzeug – 1960 (22.11., 16:56)", titel("Werkzeug – 1960", "1960"))
 
-# alle offenen Zeilen der Vorgangsliste: kein leeres oder verstümmeltes Thema
-startbar._LISTE = None
-offen = [d for d in startbar.zeilen_liste() if not d["stand"].startswith("erledigt")]
-schlecht = []
-for d in offen:
-    t = th(d["titel"])
-    if "--alle" in sys.argv: print("  %-7s %s" % (d["nr"], t))
-    if (not t or len(t) > 50 or re.search(r"[|\n]| – |\bAuftrag \d", t) or t.count("„") != t.count("“") or t[-1] in ",;:(–-"
-            or lauf.nummern_aus_titel("X – 1: %s (22.11., 16:56)" % t) != "1"):
-        schlecht.append((d["nr"], t))
-soll("alle %d offenen Zeilen: Thema da und lesbar" % len(offen), offen and not schlecht, schlecht[:10])
+# 2134 (Prüfer Fritz 30.11., 14:57; Fall 2143): Regel an festen Fällen statt an der lebenden Vorgangsliste; echte Titel prüft der
+# Schreibweg (vorgang.py neu, setze titel=) und `vorgang.py pruefen`, beide mit lauf.titel_fehler
+tf = getattr(lauf, "titel_fehler", None) or (lambda t: None)
+for t in [d["titel"] for d in ZEILEN] + ["Kampf: Wolf springt beim „Anspringen“ nicht, er beißt nur", "Elf Werkzeuge lesen die lebende Liste"]:
+    soll("Titel „%s“: Thema da und lesbar" % t[:40], tf(t) is None, tf(t))
+for t in ("11 Werkzeuge lesen die lebende Liste", "", "„offen bleibt alles"):
+    soll("Titel %r: abgewiesen" % t, tf(t), tf(t))
 
 print("titel_thema_test: %s" % ("grün" if not fehl else "%d rot" % fehl))
 sys.exit(1 if fehl else 0)
