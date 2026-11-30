@@ -2,12 +2,12 @@
 
 Auftrag: 1767 (Sokrates, Chef 21.11., 20:09). Raster `ein-ausgang.md`, schließt L-O9; L-T1 nur zur Hälfte (unten). **Nur Anschauung, nicht in Betrieb;** bis zur Umstellung trägt Ford mit der Wache-Uhr :33 (`LISTE-BETRIEB.md`:64, `ARBEIT-BETRIEB.md`:27).
 
-Quellen: Gesamtbild 4.4 Zeile Ford (G:474–475), `signale.md` S12, S18 (:26, 2 h), `ablauf.md` A18 (:24, 2 h), `ROLLE-BETRIEB.md`:35 (rote Läufe, 464), `LISTE-BETRIEB.md`:60 (1572, Freigabe-Haken 1610), :62 (eine Sitzung, Neustart-Haken), :64 (Wache: blocked ab 15 Minuten oder `updated_at` über 70 Minuten), :66 (Routinen-Sitzungen ohne `list_sessions`, `send_message`, Probe D); `tools/freigabe-haken.py`:2–6.
+Quellen: Gesamtbild 4.4 Zeile Ford (G:474–475), `signale.md` S12, S18 (:26, 2 h), `ablauf.md` A18 (:24, 2 h), `ROLLE-BETRIEB.md`:35 (rote Läufe, 464), `LISTE-BETRIEB.md`:60 (1572, Freigabe-Haken 1610), :61 (eine Sitzung, Neustart-Haken), :64 (Wache: blocked ab 15 Minuten oder `updated_at` über 70 Minuten), :65 (Routinen-Sitzungen ohne `list_sessions`, `send_message`, Probe D); `tools/freigabe-haken.py`:2–6.
 
 ## Aufbau: drei Schichten
 
 1. **Freigabe-Haken (1610, gebaut):** zeigt eine Sitzung eine Freigabe-Frage, geht sofort ein Telegram an den Chef (`freigabe-haken.py`:2–6). Ob er in Cloud-Sitzungen feuert, prüft Diogenes am 23.11. („greift“); bis dahin ist er nicht die einzige Stufe.
-2. **Wache = dauerhafte Sitzung, von ihrer Uhr geweckt** (wie heute die Ford-Wache, `LISTE-BETRIEB.md`:64), Sockel + dieser Auftrag, keine Gruppe; Neustartgrenze wie jede Sitzung mit Neustart-Haken (:62). Keine frisch gestartete Routine je Lauf: der fehlt `list_sessions` und `send_message` (:66, Probe D). Gestartet einmal vom Disponenten, danach weckt sie ihre Uhr (darum vom „nur du startest“ des Disponenten ausgenommen).
+2. **Wache = dauerhafte Sitzung, von ihrer Uhr geweckt** (wie heute die Ford-Wache, `LISTE-BETRIEB.md`:64), Sockel + dieser Auftrag, keine Gruppe; Neustartgrenze wie jede Sitzung mit Neustart-Haken (:61). Grund: Chefwort 21.11., 20:50 (Archiv „Wache bleibt“), nicht Probe D. Gestartet einmal vom Disponenten, danach weckt sie ihre Uhr (darum vom „nur du startest“ des Disponenten ausgenommen).
 3. **Herzschlag = GitHub-Zeitplan ohne Modell** (kein Sprachmodell, nur ein Skript), wacht über Wache und Büro: Zeitmarke des letzten `lauf.py` oder des letzten Wache-Laufs zu alt → Telegram an den Chef.
 
 ## Text (Wache)
@@ -50,7 +50,7 @@ Der Herzschlag merkt, dass der Disponent ausfällt. Offen bleiben: wer den **Nac
 
 ## Stärkstes Gegenargument
 
-Eine dauerhafte Wache kostet Gesprächslänge und braucht selbst Nachfolger. **Dagegen:** so läuft sie heute (Ford-Wache, kleines Modell); eine frische Routine je Lauf kann `list_sessions` nicht (Probe D). Bleibt die Wache stündlich und greift der Haken nicht, Fall 1 ehrlich „bis 75 Minuten“ nennen.
+Eine dauerhafte Wache kostet Gesprächslänge und braucht selbst Nachfolger. **Dagegen:** so läuft sie heute (Ford-Wache, kleines Modell); Grund: Chefwort 21.11., 20:50 (Archiv „Wache bleibt“). Bleibt die Wache stündlich und greift der Haken nicht, Fall 1 ehrlich „bis 75 Minuten“ nennen.
 
 ## Nachprüfung Sokrates 20:27, mein Wort
 

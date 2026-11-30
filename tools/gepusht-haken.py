@@ -13,6 +13,10 @@ das sie schreibt (SCHREIBER). Jede andere geänderte Datei heißt „fremd, nich
 der Fremdes zurücksetzen würde); steht ihr Inhalt schon in der Geschichte der Datei, mit „Rückschritt“. Muster: aider committet nur
 Dateien, die es selbst bearbeitet hat; die Prüfpunkte von Claude Code verfolgen nur Dateien aus Edit/Write. Ohne lesbaren Verlauf
 zählt alles als eigen (wie vorher).
+2139 (Chef 👍 16:53, Auslegung Sokrates 17:21): beginnt die letzte Antwort mit „**Sokrates** [“ oder „**Alter Ego** [“ (Kopf wie
+SOKRATES_KOPF in zug-haken.py), hält er auch an, solange ein 👍 des Chefs auf eine Meldung mit Vorgangsnummer ab 30.11. nicht im
+Vorgangsarchiv steht (reaktionen.offen_liste(), ohne Zeitgrenze). Netzfehler, jede andere Rolle und jeder Fehler lassen durch;
+höchstens 10 s, dann durch. Muster: Claude-Code-Stop-Hook mit Exit 2 und stop_hook_active (code.claude.com, „Hooks“).
 """
 import json, os, re, subprocess, sys
 
@@ -135,6 +139,55 @@ def befund(wege, spur=None, art=None):
     return teile
 
 
+LEITUNG_KOPF = re.compile(r"^\W*\*\*(?:Sokrates|Alter Ego)\*\*\s*\[")
+DAUMEN_AB = "2026-11-30"  # 2139 B: Meldungen vor dem 30.11. zählen nicht (kein Altbestand, der ewig hält)
+
+
+def leitung(pfad):
+    """2139: True, wenn die letzte Antwort im Verlauf mit dem Kopf von Sokrates oder Alter Ego beginnt."""
+    letzte = ""
+    try:
+        for z in open(pfad, encoding="utf-8", errors="replace"):
+            if '"assistant"' not in z: continue
+            try: e = json.loads(z)
+            except ValueError: continue
+            if e.get("type") != "assistant" or e.get("isSidechain"): continue
+            c = (e.get("message") or {}).get("content")
+            t = "\n".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text").strip() if isinstance(c, list) else ""
+            if t: letzte = t
+    except (OSError, TypeError):
+        return False
+    return bool(LEITUNG_KOPF.match(letzte))
+
+
+def offene_daumen():
+    """2139: Zeilen zu offenen 👍 des Chefs auf Meldungen mit Vorgangsnummer ab DAUMEN_AB (reaktionen.offen_liste())."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import reaktionen
+    offen, _, kennung = reaktionen.offen_liste()
+    aus = []
+    for z in sorted(offen, key=lambda z: z[1]):
+        mwann, nrn, name = kennung[z[4]]
+        if "👍" not in z[3] or "👎" in z[3]: continue
+        if not re.search(r"(?:^|,)\s*\d", nrn) or mwann[:10] < DAUMEN_AB: continue
+        aus.append("%s.%s., %s 👍 auf Meldung %s %s zu %s, Nachricht %s" % (z[1][8:10], z[1][5:7], z[1][11:16], name, mwann[11:16], nrn, z[4]))
+    return aus
+
+
+def daumen_meldung(pfad, frist=10):
+    """2139: Text zum Anhalten oder None; nur für Sokrates und Alter Ego, jeder Fehler und Zeitablauf lassen durch."""
+    if not pfad or not leitung(pfad): return None
+    import threading
+    erg = []
+    def holen():
+        try: erg.append(offene_daumen())
+        except Exception: pass
+    t = threading.Thread(target=holen, daemon=True); t.start(); t.join(frist)
+    if not erg or not erg[0]: return None
+    return ("Offene 👍 des Chefs (2139): %s. Ins Vorgangsarchiv eintragen, mit „Nachricht <Kennung>“ (1228), dann noch einmal beenden."
+            % "; ".join(erg[0]))
+
+
 def main():
     try:
         e = json.load(sys.stdin)
@@ -148,10 +201,9 @@ def main():
         except Exception:
             pass
         t = befund(orte(), verlauf(e.get("transcript_path")), art)
-        if not t: return 0
-        m = meldung(t, art)
+        m = [x for x in (meldung(t, art) if t else None, daumen_meldung(e.get("transcript_path"))) if x]
         if not m: return 0
-        print(m, file=sys.stderr)
+        print("\n".join(m), file=sys.stderr)
         return 2
     except Exception:
         return 0

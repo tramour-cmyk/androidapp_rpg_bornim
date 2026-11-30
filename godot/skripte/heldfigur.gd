@@ -102,6 +102,9 @@ const WORTE := {
 	# Frauenhaar (Archiv 376.1 Frisuren, Chef 29.10., 11:43 „Alle bleiben“; Woerter Homer STORY-SPIEL [409.frisur])
 	"frisur:Hair_Long": ["Schulterlang", "Shoulder-length"], "frisur:Hair_LongDreads": ["Mähne", "Mane"],
 	"frisur:Hair_Ponytail_2": ["Hoher Zopf", "High ponytail"], "frisur:Hair_Bob": ["Pagenkopf", "Bob"], "frisur:Hair_Buns": ["Zwei Knoten", "Twin buns"],
+	# Kopfteile aus 2029 (Chef 29.11., 14:16 „2040 A“; STORY-SPIEL [2040.frisur])
+	"frisur:Haar_MH01": ["Wallend", "Flowing"],
+	"bart:Bart_Breit,Hair_Moustache": ["Langbart", "Long beard"], "bart:Bart_Wikinger,Hair_Moustache": ["Struppbart", "Shaggy beard"],
 	# wie alt (Appearance.kt Sex, Build)
 	"geschlecht:m": ["Männlich", "Male"], "geschlecht:w": ["Weiblich", "Female"],
 	"statur:schlank": ["Schlank", "Slim"], "statur:normal": ["Normal", "Average"], "statur:kraeftig": ["Kräftig", "Sturdy"],
@@ -120,8 +123,8 @@ static func baerte(g := "m", volk := "HUMAN") -> Array: return _volk_filter([""]
 # Elf langes Haar, nie Bart; Zwerg Vollbart bis aufs Brustbein mit Schnauzbart (held_klassen.py Bart_Breit, Hair_Moustache), Zwergin ohne
 # Bart, zwei Zoepfe von den Schlaefen bis auf die Brust (ZOPF); Huegelvolk hoechstens kurzer Bart
 const VOLK_KOPF := {
-	"ELF": {"m": {"frisur": ["Hair_Long", "Hair_LongDreads"], "bart": [""]}, "w": {"frisur": ["Hair_Long", "Hair_LongDreads"], "bart": [""]}},
-	"DWARF": {"m": {"bart": ["Bart_Breit,Hair_Moustache"]}, "w": {"frisur": ["Zopf_Zwergin"], "bart": [""]}},
+	"ELF": {"m": {"frisur": ["Hair_Long", "Hair_LongDreads", "Haar_MH01"], "bart": [""]}, "w": {"frisur": ["Hair_Long", "Hair_LongDreads"], "bart": [""]}},
+	"DWARF": {"m": {"bart": ["Bart_Breit,Hair_Moustache", "Bart_Wikinger,Hair_Moustache"]}, "w": {"frisur": ["Zopf_Zwergin"], "bart": [""]}},
 	"HALFLING": {"m": {"bart": ["", "Hair_Moustache"]}},
 }
 static func _volk_filter(l: Array, volk: String, g: String, teil: String) -> Array:
@@ -132,8 +135,15 @@ static func volk_kopf(a: Dictionary, volk: String) -> Dictionary:
 	var g := String(a.get("geschlecht", "m")).to_lower()
 	for teil in ["frisur", "bart"]:
 		var erlaubt: Array = VOLK_KOPF.get(volk_modell(volk), {}).get(g, {}).get(teil, [])
-		if not erlaubt.is_empty() and String(a.get(teil, "")) not in erlaubt: a[teil] = erlaubt[0]
+		if not erlaubt.is_empty() and String(a.get(teil, "")) not in erlaubt and not _probe_teil(String(a.get(teil, ""))): a[teil] = erlaubt[0]
 	return a
+
+# 2029: starre Kopfteile (KOPFTEILE ausser dem Zopf) ohne Eintrag in der Liste dieses Volks und Geschlechts (Teil 2: Haar_MH01 Elf Mann,
+# Bart_Wikinger Zwerg Mann) stehen in keiner Wahl; gesetzt (Probe, Beleg, tests/kopfteil_2029.gd) bleiben sie
+static func _probe_teil(v: String) -> bool:
+	for n in v.split(",", false):
+		if KOPFTEILE.has(n) and KOPFTEILE[n] != ZOPF: return true
+	return false
 
 # Angaben zum Kopf des Geschlechts (held_klassen.py haare): kopf, haut_bild, haar_bild, haare, baerte; ohne „geschlechter“ wie bisher oben
 static func geschlecht_info(g: String) -> Dictionary:
@@ -243,7 +253,11 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	kapuze(m, t["kapuze"])
 	var kl := kleide(m, w, String(t["modell"]))   # 431h: was in den Plaetzen steht; Kapuze nur mit Stueck auf dem Kopf
 	if kl.has("kapuze"): t["kapuze"] = kl["kapuze"]
+	if kl.has("helm") and String(a.get("helm", "")) == "": a["helm"] = kl["helm"]   # 2029 Teil 2: Gegenstand mit starrem Helm (helmet)
+	if String(a.get("helm", "")) != "": t["kapuze"] = true   # 2029: starrer Helm (KOPFTEILE) deckt das Haar wie KNIGHT_HELM
+	Messung.teil("Kleiden")   # 2086
 	if t["kapuze"]: a["frisur"] = ""   # langes Haar unter der Kapuze verborgen (Archiv 376.1)
+	if String(a.get("helm", "")) != "": nacken_unter_helm(a)
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 	if sk == null:   # 680: Datei ohne Skelett (verschluesselt ohne Schluessel, beschaedigt): nichts liegen lassen, alte Figur
 		m.free()
@@ -254,15 +268,19 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	for x in mats:   # 463: Kleidung geschlossen (Innenseiten und Aermel verlieren in der Tiefe; toon.gdshader rueck, nach)
 		(x as ShaderMaterial).set_shader_parameter("rueck", RUECK)
 		(x as ShaderMaterial).set_shader_parameter("nach", NACH)
+	Messung.teil("Haltung, Stoffe")
 	haare(m, sk, String(t["modell"]), a, mats)
+	Messung.teil("Haare")
 	form(m, String(a["form"]))
 	statur(m, String(a.get("statur", "normal")))
 	toene(m, a, String(w.get("volk", "HUMAN")))
+	Messung.teil("Form, Töne")
 	var f := bewegungen(m, sk, String(w.get("rennen", RENNEN)), String(w.get("waffen_rennen", WAFFEN_RENNEN)))
 	m.set_meta("massstab", f)                 # Figur gegen die Bewegungsdatei (Becken)
 	m.set_meta("gehen_m_je_s", TAKT_GEHEN)   # 416.4: umgetaktet (bewegungen)
 	m.set_meta("rennen_m_je_s", TAKT_RENNEN if float(info.get("rennen_m_je_s", 0.0)) > 0.01 else 0.0)
 	m.set_meta("faust_L", faust(sk, "l"))
+	Messung.teil("Bew. Rest")
 	bewaffne(m, sk, w.get("ausruestung", {}))
 	# 1140 (Chef 13.11., 14:26: Fackel ausgerüstet, im Menü nicht am Helden): mit „fackel_zeigen“ (Ausrüstung, Drehteller) hält die
 	# Figur eine Fackel aus der Nebenhand in der linken Faust wie in der Welt (fackel.gd), steht in „Stehen_Fackel“; die Welt (held.gd)
@@ -280,6 +298,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	if not g.is_empty():
 		m.set_meta("gang_gehen_m_je_s", TAKT_GEHEN if float(g.get("gehen_m_je_s", 0.0)) > 0.01 else 0.0)
 		m.set_meta("gang_rennen_m_je_s", TAKT_RENNEN if float(g.get("rennen_m_je_s", 0.0)) > 0.01 else 0.0)
+	Messung.teil("Waffe, Rest")
 	return m
 
 # 431 (Chef 12.11., 17:37 „431 jetzt“): der Held auf dem Koerper seines Volkes (held_klassen.py VOELKER, held_voelker.py):
@@ -352,7 +371,43 @@ static func im_raum(m: Node, n: Node) -> Transform3D:
 	return t
 
 # ---------------------------------------------------------------- Bewegungen (UAL, nur Drehungen; Becken im Verhaeltnis der Beckenhoehe)
+# 2086 (c) (leute_laden_2086, Stand 76ce496d5: Bewegungen 50–65 ms je Person, davon Tempo messen 26–34): alle Kaufpersonen eines
+# Geschlechts haben dasselbe Skelett (Ruhelagen gleich, 13 Personen geprüft); die Bewegungen hängen nur am Skelett, dem Pfad zu ihm,
+# seiner Lage in der Figur, Art und Waffenrennen. Darum einmal je solcher Kennung gebaut (_bewegungen_bau, wie bisher) und als
+# Vorlage gehalten; jede Figur bekommt eigene Kopien (Figuren bauen ihre Bewegungen um). BEWEGUNGEN_TEILEN=0 baut jedes Mal neu.
+static var bew_vorlagen := {}             # Kennung -> [f, AnimationLibrary]
 static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen := WAFFEN_RENNEN) -> float:
+	Messung.teil("Bew. Rest")
+	var pfad := String(m.get_path_to(sk)) if sk.is_inside_tree() else str(_pfad(m, sk))
+	var k := "%s|%s|%s|%s|%s|%s" % [skelett_kennung(sk), pfad, im_raum(m, sk), art, waffen_rennen, "--takt_alt" in OS.get_cmdline_user_args()]
+	var teilen := OS.get_environment("BEWEGUNGEN_TEILEN") != "0"
+	if not teilen or not bew_vorlagen.has(k):
+		var neu := _bewegungen_bau(m, sk, art, waffen_rennen)
+		if not teilen:
+			_spieler(m, neu[1])
+			return neu[0]
+		bew_vorlagen[k] = neu
+	var vl: Array = bew_vorlagen[k]
+	var lib := AnimationLibrary.new()
+	for n in (vl[1] as AnimationLibrary).get_animation_list(): lib.add_animation(n, (vl[1] as AnimationLibrary).get_animation(n).duplicate(true))
+	Messung.teil("Bew. kopieren")
+	_spieler(m, lib)
+	return vl[0]
+
+static func _spieler(m: Node3D, lib: AnimationLibrary) -> void:
+	var ap := AnimationPlayer.new()
+	ap.name = "AnimationPlayer"
+	m.add_child(ap)
+	ap.root_node = NodePath("..")
+	ap.add_animation_library("", lib)
+
+## 2086: Kennung eines Skeletts (Namen und Ruhelagen aller Knochen)
+static func skelett_kennung(sk: Skeleton3D) -> String:
+	var t := PackedStringArray()
+	for b in sk.get_bone_count(): t.append("%s %s %d" % [sk.get_bone_name(b), sk.get_bone_rest(b), sk.get_bone_parent(b)])
+	return "|".join(t).md5_text()
+
+static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_rennen: String) -> Array:
 	if bew_lib == null:
 		var sc := Gebiet.lade_glb("res://daten/bewegungen.bin")
 		var ap0 := Gebiet.finde(sc, "AnimationPlayer") as AnimationPlayer
@@ -364,6 +419,7 @@ static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen :
 		sk0.get_parent().remove_child(sk0)
 		bew_sk = sk0
 		sc.free()
+		Messung.teil("Bew. Datei (einmal)")
 	if not RENNEN_ARTEN.has(art): art = RENNEN
 	if art != "heute" and not renn_lib.has(art) and bew_lib.has_animation("Rennen"):
 		var o: Dictionary = RENNEN_ARTEN[art]
@@ -403,26 +459,26 @@ static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen :
 			var v := v0
 			if v0 > 0.01 and "--takt_alt" not in OS.get_cmdline_user_args():
 				var tk := "%s|%s|%s|%.4f|%.4f|%s" % [n, art, m.get_meta("tracht", ""), f, _beinlaenge(sk), str(mix) + str(gmix)]
+				Messung.teil("Bew. kopieren")
 				if not stand_cache.has(tk): stand_cache[tk] = stand_tempo(an, sk, im_raum(m, sk))
+				Messung.teil("Bew. Tempo messen")
 				if float(stand_cache[tk]) > 0.01: v = float(stand_cache[tk])
 			an.set_meta("v_quelle", v0); an.set_meta("v_figur", v)
 			var ziel: float = TAKT_RENNEN if n.begins_with("Rennen") else TAKT_GEHEN
 			if v > 0.01: umtakten(an, v / ziel)
 		if n in RICHTUNG_NEU:   # 1589.3: Tempo und Richtung ohne Gleiten an dieser Figur, nicht umgetaktet (Schrittfolge der Quelle)
 			var rk := "%s|%s|%.4f|%.4f" % [n, m.get_meta("tracht", ""), f, _beinlaenge(sk)]
+			Messung.teil("Bew. kopieren")
 			if not stand_cache.has(rk): stand_cache[rk] = stand_vektor(an, sk, im_raum(m, sk))
 			var sv: Vector2 = stand_cache[rk]
 			var v := gleich_takten(an, sk, im_raum(m, sk), sv.normalized()) if sv.length() > 0.01 else 0.0
+			Messung.teil("Bew. Tempo messen")
 			an.set_meta("m_je_s", v)
 			an.set_meta("grad", rad_to_deg(atan2(sv.x, sv.y)))
 		lib.add_animation(n, an)
+	Messung.teil("Bew. kopieren")
 	ruhe_spuren(lib, sk)
-	var ap := AnimationPlayer.new()
-	ap.name = "AnimationPlayer"
-	m.add_child(ap)
-	ap.root_node = NodePath("..")
-	ap.add_animation_library("", lib)
-	return f
+	return [f, lib]
 
 # 417 (Pruefer Film 03:39: bei 1,0 s schnellt die Figur aus etwa 40 Grad gebueckt auf; Lauf 41387533240): der AnimationPlayer mischt
 # nicht deterministisch, ein Knochen ohne Spur in der laufenden Bewegung behaelt die Pose der vorigen. Die Pakete richten im Gehen und
@@ -496,9 +552,17 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 	var eigen: Array = tr.get("eigen", [])
 	var sch: Dictionary = lade_info().get("schrank", {}).get(String(tr.get("geschlecht", "M")), {})
 	var fremd := []   # Kennungen der Schrankteile
+	var helm := String((w.get("aussehen", {}) as Dictionary).get("helm", ""))   # 2029: starrer Helm (KOPFTEILE) statt Teil am Kopf
+	var hk = aus.get("HEAD")   # 2029 Teil 2: Stueck auf dem Kopf, dessen Teil ein starrer Helm ist (helmet: Helm_Templer)
+	if helm == "" and hk is Dictionary:
+		for tl in teil_von(String(hk.get("base", ""))):
+			if KOPFTEILE.has(tl): helm = String(tl)
 	for p in KLEID_PLAETZE:
 		var st = aus.get(p)
 		zeig[p] = st is Dictionary and teile.has(p)
+		if p == "HEAD" and helm != "":
+			zeig[p] = false
+			continue
 		if not (st is Dictionary) or eigen.is_empty() or w.get("stufe1", false): continue   # „stufe1“: Vergleichsfilm alt
 		var b := String(st.get("base", ""))
 		# Robe (held-klassen.json „rock“: CHEST): unter dem eigenen Rock bleiben die eigenen Beine (sonst stechen fremde Hosen durch);
@@ -543,7 +607,7 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 			for i in me.get_blend_shape_count():
 				var bn := String(me.get_blend_shape_name(i))
 				if bn.begins_with("unter_"): x.set_blend_shape_value(i, 1.0 if fremd_platz.has(bn.substr(6)) else 0.0)
-	return {"kapuze": kap}
+	return {"kapuze": kap, "helm": helm} if helm != "" else {"kapuze": kap}
 
 # 431h Stufe 2: Teile eines Stuecks (Grundform; Einzelstuecke ueber ihre Grundform); leer (Mantel, Umhang): kleide zeigt das Teil der
 # eigenen Tracht (1569)
@@ -592,7 +656,40 @@ static func kapuze(m: Node3D, an: bool) -> void:
 
 # 431 (Sokrates 25.11., 08:08): Doppelzopf aus MakeHuman hair01 „elvs_double_mh_braid“ (Elvaerwyn, CC0), tools/blender348/v3/zopf_mh.py
 const ZOPF := "res://figuren/zopf_zwergin.glb"
-static var zopf_szene: Node3D
+# 2029 (Systemfrage): starre Kopfteile aus eigenen Dateien (MakeHuman-Pakete, CC0; tools/blender348/v3/kopfteil_mh.py), Kennung -> Datei.
+# Kennung als frisur, bart (auch in der Kommaliste) oder helm (aussehen „helm“, deckt das Haar). Netz „<Kennung>_<M|W>“ in der Ruhelage
+# der Bezugsfigur des Geschlechts, sonst „<Kennung>“ (Zopf). Fehlt die Datei, bleibt der Kopf ohne das Teil (Held laedt weiter)
+const KOPFTEILE := {
+	"Zopf_Zwergin": ZOPF,
+	"Haar_MH01": "res://figuren/haar_mh01.glb",          # hair01 culturalibre_hair_01
+	"Bart_Wikinger": "res://figuren/bart_wikinger.glb",  # bodyparts05 rehmanpolanski_beard_viking
+	"Helm_Templer": "res://figuren/helm_templer.glb",    # hats02 javherre templar_knight_helmet
+}
+# 2029 Teil 2 (Sokrates 25.11., 17:11; Auftrag 2029 Feld 2): unter einem starren Helm nie Glatze im Nacken, eine Regel fuer alle Helme.
+# „A“ (Chef 29.11., 17:27 „2029 A“): statt keiner Frisur die kuerzeste aus haare.bin, die nicht durch den Helm sticht (Hair_Buzzed,
+# tests/kopfteil_2029.gd); der Nackenschirm B entfaellt
+const UNTER_HELM := "Hair_Buzzed"
+const UNTER_HELM_MASS := 0.98
+static var nacken := "A"
+static func nacken_unter_helm(a: Dictionary) -> void:
+	if nacken != "alt":   # „alt“: wie vor Teil 2 (ohne Frisur), nur fuer Vergleich und Pruefung
+		a["frisur"] = UNTER_HELM
+static var kopfteil_szenen := {}
+# 2029: Helm seitlich weiter fuer Voelker mit Ohren ueber der Stirnlinie (Spitzohren der Elfen, Ohren von Huegelvolk und Orkbluetigen
+# stachen seitlich durch den Helm; tests/kopfteil_2029.gd). Kennung -> Volk des Modells -> Geschlecht -> [Breite, Hoehe, Tiefe] gegen den Menschen
+static var kopfteil_breite := {
+	"Helm_Templer": {"ELF": {"M": [1.35, 1.0, 1.0], "W": [1.2, 1.0, 1.0]}, "HALFLING": {"M": [1.15, 1.0, 1.0]}, "HALF_ORC": {"M": [1.15, 1.0, 1.0]}},
+}
+static func kopfteil(n: String, g: String) -> MeshInstance3D:
+	var datei := String(KOPFTEILE.get(n, ""))
+	if datei == "" or not ResourceLoader.exists(datei): return null
+	if not kopfteil_szenen.has(datei):
+		var ps := load(datei) as PackedScene
+		kopfteil_szenen[datei] = ps.instantiate() as Node3D if ps else null
+	var s: Node3D = kopfteil_szenen[datei]
+	if s == null: return null
+	var q := s.find_child("%s_%s" % [n, g.to_upper()], true, false) as MeshInstance3D
+	return q if q else s.find_child(n, true, false) as MeshInstance3D
 static func haare(m: Node3D, sk: Skeleton3D, k: String, a: Dictionary, mats: Array) -> void:
 	var g := String(a.get("geschlecht", "m")).to_lower()
 	var datei := "res://daten/haare.bin" if g == "m" else "res://daten/haare_%s.bin" % g
@@ -610,14 +707,13 @@ static func haare(m: Node3D, sk: Skeleton3D, k: String, a: Dictionary, mats: Arr
 	var vers := Vector3(ich[0] - ref[0], ich[1] - ref[1], ich[2] - ref[2])
 	var ruhe := im_raum(m, sk) * sk.get_bone_global_rest(kb)
 	# 475 Lauf 2: Bart auch als Liste mit Komma (Schnauzer und Kinnbart), weitere Formen aus held_klassen.py baerte_mehr
-	for n in [String(a.get("frisur", ""))] + Array(String(a.get("bart", "")).split(",", false)):
+	for n in [String(a.get("frisur", ""))] + Array(String(a.get("bart", "")).split(",", false)) + [String(a.get("helm", ""))]:
 		if n == "": continue
 		var q := hs.find_child(n, true, false) as MeshInstance3D
 		var qs := hs
-		if q == null and ResourceLoader.exists(ZOPF):   # 431: Zoepfe der Zwergin (eigene Datei, CC0, Ruhelage wie haare_w.bin; importiert, im APK)
-			if zopf_szene == null: zopf_szene = (load(ZOPF) as PackedScene).instantiate() as Node3D
-			qs = zopf_szene
-			q = zopf_szene.find_child(n, true, false) as MeshInstance3D if zopf_szene else null
+		if q == null:   # 2029: starre Kopfteile (eigene Dateien, Ruhelage wie haare*.bin; importiert, im APK)
+			q = kopfteil(n, g)
+			qs = kopfteil_szenen.get(String(KOPFTEILE.get(n, "")))
 		if q == null: continue
 		var ba := BoneAttachment3D.new()
 		ba.name = "Haar_" + n
@@ -627,6 +723,17 @@ static func haare(m: Node3D, sk: Skeleton3D, k: String, a: Dictionary, mats: Arr
 		mi.name = n
 		mi.mesh = q.mesh
 		mi.transform = ruhe.affine_inverse() * gk * Transform3D(Basis(), vers) * im_raum(qs, q)
+		var br: Dictionary = kopfteil_breite.get(n.trim_suffix("_B"), {})
+		for vo in br:   # Modell der Figur beginnt mit dem Volk (ELF_WACHE_M), Geschlecht am Ende
+			if k.begins_with(String(vo) + "_") and (br[vo] as Dictionary).has(k.right(1)):
+				var f: Array = br[vo][k.right(1)]   # Breite, Hoehe, Tiefe; um die Mittellinie des Kopfes auf Hoehe der Unterkante des Stuecks
+				var qa := kopfteil(n.trim_suffix("_B"), g) if n.ends_with("_B") else q   # B um denselben Punkt wie der Helm ohne Schirm
+				var u := Vector3(0, (qa if qa else q).mesh.get_aabb().position.y, 0)
+				mi.transform = mi.transform * Transform3D(Basis(), u) * Transform3D(Basis.from_scale(Vector3(float(f[0]), float(f[1]), float(f[2]))), Vector3.ZERO) * Transform3D(Basis(), -u)
+		if n == UNTER_HELM and String(a.get("helm", "")) != "":   # 2029 Teil 2 A: unter dem Helm um den Haaransatz eingezogen (stach oben 0,7 mm durch)
+			var ab := q.mesh.get_aabb()
+			var u := Vector3(0, ab.position.y, ab.get_center().z)
+			mi.transform = mi.transform * Transform3D(Basis(), u) * Transform3D(Basis.from_scale(Vector3.ONE * UNTER_HELM_MASS), Vector3.ZERO) * Transform3D(Basis(), -u)
 		ba.add_child(mi)
 		Gebiet.male(mi, null, 2, mats)
 
@@ -1930,9 +2037,11 @@ static func person(id: String, mats: Array) -> Node3D:
 	if kopf in ["helm", "tuch", "kapuze"]: a["frisur"] = ""   # unter Helm, Kopftuch, Kapuze kein Haar (wie Archiv 376.1)
 	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN",
 		"ausruestung": {"MAIN_HAND": String(p["traegt"])} if String(p.get("traegt", "")) != "" else {}}
+	Messung.teil("Vorlauf")
 	var m := baue(w, mats)
 	if m == null: return null
 	gesicht(m, ka.get("gesicht", {}))
+	Messung.teil("Gesicht")
 	m.name = "Person_" + id
 	m.scale = Vector3.ONE * float(ka.get("groesse", p.get("groesse", 1.0)))
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
@@ -1949,6 +2058,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	if String(p.get("traegt", "")) != "": h.arme["R"] = "traegt"   # die Faust haelt das Ding (leute.gd baue_ding), nicht stellen
 	h.anim = m.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	sk.add_child(h)
+	Messung.teil("Haltung")
 	return m
 
 # 475 (Chef 04.11., 13:26: „Borik, Bran und Ostik sehen sich aus, als ob sie eineiige Zwillinge wären … ein Gesicht definiert sich über die

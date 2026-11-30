@@ -7,11 +7,23 @@
 # DURCHGAENGE=2: danach „Nochmal“ und derselbe Kampf noch einmal; je Durchgang die Bisse, nach denen ein Wolf zurück in die
 # Aufstellung ging, Fund t293.1 a, nur Auskunft).
 # Exit = Zahl der Fehler (Drehung; die Bisse ohne Platz am Gegner zählen nicht mit).
+# 2046: „am eigenen Platz“ heißt in der Arena „am Gegner“ (Rand des Ziels bis zur eigenen Mitte höchstens kampfort.KONTAKT_M,
+# wie figur.gd _face), nicht mehr kampfort.platz_eigen der Reihen: Wartende gehen an ihren Angriffsplatz (Arena.rudel_platz,
+# DESIGN-GEGNER.md 4, Chef 26.11., 10:29, 1589.4 d34b3fce9), dabei zum Weg drehen, vorwärts gehen, am Ziel zurückdrehen
+# (DESIGN-GEGNER.md 5). Flanke misst darum erst, wenn der Wolf steht (höchstens RUHE_S nach der Ansage), nicht im Gehen.
+# 2046 (Prüfer Fritz 28.11., 23:23; DESIGN-GEGNER.md 5, F7): im Kampf misst der Test jedes Bild von der Ansage bis zum Angriff
+# (gang anlauf, hin, hieb) oder bis die Ansage weg ist, nicht ein Bild je Ansage: nie der Rücken zum Ziel (Rumpf über 90° neben
+# ihm, F7); geht er, dann vorwärts (Weg und Rumpf höchstens Arena.QUER_GRAD auseinander) oder rückwärts mit dem Gesicht zum Ziel
+# (Absetzen, F7), quer nur ein einzelner Seitschritt bis Figur.ZUR_SEITE_M (F4); steht er am Gegner, ab einer Sekunde nach der
+# Ansage in jedem Bild der Rumpf höchstens DREH_MAX neben dem Ziel. Eine Zeile „FEHLER 1072 …“ je Ansage und Art.
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
+const Arena = preload("res://regeln/arena.gd")
 const FPS := 30.0
+const RUHE_S := 8.0       # 2046: so lange wartet die Flanke, bis der Wolf nach der Ansage steht (DESIGN-GEGNER.md 5)
+const RUHE := 0.05        # m/s: darunter steht er (wie tausch_1041)
 const DREH_MAX := 30.0     # Rumpf bis so weit neben dem Ziel gilt als zum Ziel gedreht (Ruhe halb seitlich: 12°)
 
 var kf
@@ -77,7 +89,10 @@ func _durchgang() -> Array:
 	var zurueck := 0
 	var gebissen := {}
 	var letzte = null
-	var seit := {}     # Kennung -> [Bild der Ansage, Ziel]
+	var seit := {}     # Kennung -> Fenster der Ansage (_fenster)
+	var vor := {}      # Kennung -> Platz im vorigen Bild
+	var hatte := {}    # 2065: Kennungen mit Ansage in der vorigen Meldung; seit kampfort das Ziel über die Meldung ohne Ansage
+	                   # hält, ist eine neue Ansage auf dasselbe Ziel kein Zielwechsel mehr, sie zählt trotzdem neu
 	var n := 0
 	var ring_seit := -1
 	while n < int(FPS) * int(_env("SEKUNDEN", "120")):
@@ -85,6 +100,11 @@ func _durchgang() -> Array:
 		n += 1
 		if not is_same(kf.shown, letzte) and kf.shown is Dictionary:
 			letzte = kf.shown
+			var jetzt: Dictionary = kf.shown.get("intents", {})
+			for k in jetzt:
+				if not hatte.has(k):
+					seit.erase(k)
+			hatte = jetzt
 			var a = kf.shown.get("actor")
 			if a != null and String(a).begins_with("wolf") and kf.shown.get("roll") != null and kf.shown.get("target") != null:
 				gebissen[String(a)] = n
@@ -118,28 +138,74 @@ func _durchgang() -> Array:
 			kf.go_on()
 		for id in kf.figures:
 			var f = kf.figures[id]
+			var p2 := Vector2(f.position.x, f.position.z)
+			var d: Vector2 = p2 - vor.get(id, p2)
+			vor[id] = p2
 			if f.fighter.side != "FOES" or f.down or f.dead_at >= 0:
+				if seit.has(id):
+					_schluss(id, seit[id], n)
+					seit.erase(id)
 				continue
 			var ziel = f.aim
-			if f.angesagt == null or ziel == null or not is_instance_valid(ziel) or not kf.platz_eigen.has(id):
+			var greift: bool = f.gang in ["anlauf", "hin", "hieb"]
+			if f.angesagt == null or ziel == null or not is_instance_valid(ziel) or greift:
+				if seit.has(id):
+					_schluss(id, seit[id], n)
+					seit.erase(id)
+				continue
+			if seit.has(id) and seit[id].ziel != ziel:
+				_schluss(id, seit[id], n)
 				seit.erase(id)
+			if not seit.has(id):
+				seit[id] = {"n": n, "ziel": ziel, "rueck": 0.0, "rueck_n": -1, "quer": 0.0, "quer_max": 0.0, "quer_n": -1, "dreh": 0.0, "dreh_n": -1, "stand": 0, "bilder": 0}
+			var fe: Dictionary = seit[id]
+			fe.bilder += 1
+			var vorn := Vector2(sin(f.rotation.y), cos(f.rotation.y))
+			var zu := Vector2(ziel.position.x, ziel.position.z) - p2
+			var w := rad_to_deg(absf(vorn.angle_to(zu)))
+			if w > fe.rueck:     # F7: nie der Rücken zum Ziel
+				fe.rueck = w
+				fe.rueck_n = n
+			if d.length() * FPS > RUHE:     # geht: vorwärts, rückwärts mit Gesicht zum Ziel oder ein Seitschritt
+				var q := rad_to_deg(absf(vorn.angle_to(d)))
+				if q > Arena.QUER_GRAD and q < 180.0 - Arena.QUER_GRAD:
+					fe.quer += d.length()
+					if fe.quer > fe.quer_max:
+						fe.quer_max = fe.quer
+						fe.quer_n = n
+				else:
+					fe.quer = 0.0
 				continue
-			if not seit.has(id) or seit[id][1] != ziel:
-				seit[id] = [n, ziel, false]
-			if seit[id][2] or n - seit[id][0] < int(FPS) or f.unterwegs() or (f.tween and f.tween.is_running()):
+			fe.quer = 0.0
+			if n - fe.n < int(FPS) or f.unterwegs() or (f.tween and f.tween.is_running()) or ziel.clearance(f.position) > kf.KONTAKT_M * f._scale():
 				continue
-			seit[id][2] = true
-			geprueft += 1
-			var vor := Vector3(sin(f.rotation.y), 0.0, cos(f.rotation.y))
-			var zu := Vector3(ziel.position.x - f.position.x, 0.0, ziel.position.z - f.position.z)
-			var w := rad_to_deg(absf(vor.signed_angle_to(zu, Vector3.UP)))
-			var zeile := "%s %.1f s: Rumpf %.0f° neben %s (Platz am Gegner, Reihe %s)" % [id, n / FPS, w, ziel.fighter.id, kf.platz_eigen[id]]
-			if w > DREH_MAX:
-				fehler += 1
-				print("FEHLER 1072 Dreh: " + zeile)
-			else:
-				print("  " + zeile)
+			fe.stand += 1     # steht am Gegner: Rumpf zum Ziel
+			if w > fe.dreh:
+				fe.dreh = w
+				fe.dreh_n = n
+	for id in seit:
+		_schluss(id, seit[id], n)
 	return [bisse, zurueck]
+
+
+## 2046: Ende eines Fensters (Angriff, Ansage weg, Zielwechsel, Ende): eine Zeile je Ansage, ein Fehler je verletzter Regel
+func _schluss(id, fe: Dictionary, n: int) -> void:
+	var f = kf.figures.get(id)
+	var seite: float = f.ZUR_SEITE_M * f._scale() if f != null and is_instance_valid(f) else 0.5
+	geprueft += 1
+	var zeile := "%s %.1f–%.1f s an %s, %d Bilder: Rücken höchstens %.0f° (Bild %d), quer höchstens %.2f m (Bild %d), am Gegner stehend %d Bilder, Rumpf höchstens %.0f° neben dem Ziel (Bild %d)" % [id, fe.n / FPS, n / FPS, fe.ziel.fighter.id if is_instance_valid(fe.ziel) else "?", fe.bilder, fe.rueck, fe.rueck_n, fe.quer_max, fe.quer_n, fe.stand, fe.dreh, fe.dreh_n]
+	var gut := true
+	if fe.rueck > 90.0:
+		fehler += 1; gut = false
+		print("FEHLER 1072 Rücken: " + zeile)
+	if fe.quer_max > seite + 0.01:
+		fehler += 1; gut = false
+		print("FEHLER 1072 quer: " + zeile)
+	if fe.dreh > DREH_MAX:
+		fehler += 1; gut = false
+		print("FEHLER 1072 Dreh: " + zeile)
+	if gut:
+		print("  " + zeile)
 
 
 ## FLANKE=1: der Fall des Chefs ohne Kaufwolf nachgestellt (am Rechner stehen die Ersatzwölfe nach dem Biss fast vorn): Wolf 1 hält
@@ -163,11 +229,15 @@ func _flanke() -> void:
 			f.announce(f.angesagt, h)
 			for i in int(FPS * 2.0):
 				await process_frame
+			var warte := 0     # 2046: geht er an seinen Angriffsplatz (DESIGN-GEGNER.md 4, 5), gilt die Drehung erst im Stehen
+			while (f.unterwegs() or (f.tween and f.tween.is_running())) and warte < int(FPS * (RUHE_S - 2.0)):
+				await process_frame
+				warte += 1
 			geprueft += 1
 			var vor := Vector3(sin(f.rotation.y), 0.0, cos(f.rotation.y))
 			var zu := Vector3(h.position.x - f.position.x, 0.0, h.position.z - f.position.z)
 			var g := rad_to_deg(absf(vor.signed_angle_to(zu, Vector3.UP)))
-			var zeile := "wolf1 %+.0f° neben der Achse: Rumpf %.0f° neben dem Helden" % [w * seite, g]
+			var zeile := "wolf1 %+.0f° neben der Achse: Rumpf %.0f° neben dem Helden (steht nach %.1f s, Rand %.2f m)" % [w * seite, g, 2.0 + warte / FPS, h.clearance(f.position)]
 			if g > DREH_MAX:
 				fehler += 1
 				print("FEHLER 1072 Dreh: " + zeile)

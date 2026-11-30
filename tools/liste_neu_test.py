@@ -46,6 +46,7 @@ soll("Schleife je Besitzer: Profile ohne Vorrat", [r for _, r in startbar.besitz
 soll("Tafel liest die neue Liste (Archiv-Leser)", [t["nr"] for t in startbar.tafel_zeilen(neu)] == ["1484", "513", "458.3", "45"])
 
 import lauf  # 1893: lauf.py an der neuen Liste
+lauf.DOCS = startbar.DOCS = A  # 2129: lauf.py nimmt ../bornim-main/docs, wenn es die Notizkopie gibt; der Test braucht seine Testdaten
 startbar.vorgangsliste(neu)
 soll("lauf: Start je Profil ohne Disponent, Planer Arbeitsplaner", lauf.neue_liste() and "Technik" in lauf.START_REIHE
      and "Disponent" not in lauf.START_REIHE and lauf.PLANER == "Arbeitsplaner" and lauf.MIT_KUER == set(lauf.START_REIHE), lauf.START_REIHE)

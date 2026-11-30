@@ -81,6 +81,7 @@ import startbar
 startbar.DOCS = docs; startbar.urteil_faellig = lambda j, d: []; startbar.leichenpruefung_faellig = lambda j, d: []
 open(os.path.join(docs, "LISTE-VORGAENGE.md"), "w").write("| 9100 | Wochentermin 23.11.: Wochenziel (719) | Perikles |\n")
 open(os.path.join(docs, "LISTE-VORGAENGE-ARCHIV.md"), "w").write("")
+startbar._LISTE = None  # 2129: Testliste statt der zwischengespeicherten lebenden (dort 2018 erledigt, 839a9697d3)
 mo = datetime.datetime(2026, 11, 23, 9, 0)
 titel = lambda sch: [t for t, _, _ in startbar.wochentermine_faellig(mo, scharf=sch)]
 soll("ohne Schalter: alte Wochenzählung, kein Rundblick", any("Wochenzählung (Kennzahlen" in t for t in titel(False)) and not any("Rundblick" in t for t in titel(False)), titel(False))

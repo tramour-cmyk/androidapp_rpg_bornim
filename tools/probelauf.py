@@ -717,6 +717,43 @@ def arbeitskopie(befehl, cwd):
 MODELL_PFADE = ("tools/blender348/", "tools/gegenstaende/")
 
 
+def bau_aenderung(wurzel, pfad):
+    """2146 (Fund 709, Sokrates 30.11., 19:15): True, wenn die Änderung an pfad genau die ist, die der Bau der Kaufmodelle selbst
+    schreibt (bau_am_rechner.py führt die privaten Schritte aus godot.yml aus; Gras-Kit 804 ergänzt godot/project.godot um das
+    Autoload GrassWind und [shader_globals] gw_*). Abgeleitet aus demselben Code: jeder Python-Block (`python3 - << 'PY'`) eines
+    privaten Schritts, der pfad nennt, läuft auf dem Stand von HEAD in einem leeren Ordner; gleicht das Ergebnis der Arbeitskopie,
+    ist die Änderung frei. Sonst (auch ohne yaml oder ohne solchen Block) False: 1702 hält an."""
+    import tempfile, shutil
+    try:
+        import yaml
+        # Regel aus godot.yml am Stand HEAD, nicht aus der Arbeitskopie (Hinweis Prüfer 2146, 30.11., 20:12)
+        yml = git("show", "HEAD:.github/workflows/godot.yml", cwd=wurzel)
+        if yml.returncode != 0:
+            return False
+        steps = yaml.safe_load(yml.stdout)["jobs"]["apk"]["steps"]
+        bloecke = [m.group(2) for s in steps if "privat" in str(s.get("name", ""))
+                   for m in re.finditer(r"python3 - <<\s*'?(\w+)'?\n(.*?)^\1\s*$", str(s.get("run", "")), re.S | re.M)
+                   if pfad in m.group(2)]
+        if not bloecke:
+            return False
+        alt = git("show", "HEAD:" + pfad, cwd=wurzel)
+        if alt.returncode != 0:
+            return False
+        tmp = tempfile.mkdtemp()
+        try:
+            os.makedirs(os.path.join(tmp, os.path.dirname(pfad)), exist_ok=True)
+            with open(os.path.join(tmp, pfad), "w") as f:
+                f.write(alt.stdout)
+            for b in bloecke:
+                if subprocess.run([sys.executable, "-I", "-c", b], cwd=tmp, capture_output=True, timeout=30).returncode != 0:
+                    return False
+            return open(os.path.join(tmp, pfad)).read() == open(os.path.join(wurzel, pfad)).read()
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    except Exception:
+        return False
+
+
 def stand_abweichung(wo):
     """1702 (Sokrates 18.11., 20:59: vier Läufe zu 1655, zuletzt mit alter Fassung des Bildskripts am Rechner): ein Bild oder Film
     an den Chef (`PROBE=`) kommt nur aus dem Stand, der auf dem Zweig liegt. Anhalten, wenn (1) Spielcode oder Tests unter godot/
@@ -727,6 +764,7 @@ def stand_abweichung(wo):
         return None
     offen = [z[3:] for z in git("status", "--porcelain", "--", "godot", *MODELL_PFADE, cwd=wurzel).stdout.splitlines()
              if not z.startswith("??") and "/.godot/" not in z and not z.endswith(".uid")]
+    offen = [p for p in offen if not bau_aenderung(wurzel, p)]
     if offen:
         return ("1702: Bild oder Film an den Chef nur aus dem gepushten Stand; nicht committet: " + ", ".join(offen[:5]) +
                 ". Erst committen und pushen; eigene Messläufe ohne Bild mit `MESS=`.")

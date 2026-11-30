@@ -6,7 +6,7 @@ name: Werkzeugtests (1775)
 on:
   push:
     branches: ["main"]
-    paths: ["tools/*.py", "tools/*.sh", "tools/*.txt", "tools/umstellung1727/*.py", "tools/godot/bau_am_rechner.py", ".github/workflows/werkzeuge.yml", ".github/workflows/herzschlag.yml", ".github/workflows/herzschlag-kette.yml", "docs/profile/*.md", "docs/entwurf/1727-muster/routine-*.md"]  # Profile und Routinen: 1507
+    paths: ["tools/*.py", "tools/*.sh", "tools/*.txt", "tools/umstellung1727/*.py", "tools/godot/bau_am_rechner.py", ".github/workflows/godot.yml", ".github/workflows/werkzeuge.yml", ".github/workflows/herzschlag.yml", ".github/workflows/herzschlag-kette.yml", "docs/profile/*.md", "docs/entwurf/1727-muster/routine-*.md"]  # Profile und Routinen: 1507
   workflow_dispatch:
 
 concurrency:
@@ -40,6 +40,7 @@ jobs:
           python3 tools/reaktionen_2039_test.py       # 2039 Tippen auf 👍/👎 wie eine Reaktion
           python3 tools/ueberblick_test.py            # 1313, 2039 Überblick, Aufträge fertig und mit Prüfer-Ja
           python3 tools/auftrag_test.py
+          python3 tools/auftrag_kopf_2129_test.py  # 2129 Commit-Prüfung hält Auftragskopf mit Name hinter der Zeit an
           python3 tools/zug_haken_test.py       # 1732 Votum ohne Gegengeprüft
           python3 tools/neustart-haken_test.py  # 1520 Schwellen je Rolle, Ford und Übergabe frei
           python3 tools/zweig_doppelt_test.py   # 1776
@@ -48,6 +49,7 @@ jobs:
           python3 tools/vorpush.py --test       # 1937 pre-push (647, 464, 748, 1719)
           python3 tools/buildzweig-haken.py --test
           python3 tools/gepusht-haken.py --test # 1739 Stop-Haken alles gepusht
+          python3 tools/reaktionen_sperre_2139_test.py # 2139 Stop-Haken offene 👍 Sokrates, Alter Ego
           python3 tools/notizkopie_test.py      # 1963 Notizkopie räumt veralteten vorgemerkten Stand selbst auf
           python3 tools/startwarnung_test.py    # 1642 Besitzer als Profil, Übergabe nach Push
           python3 tools/rufname_test.py         # 1739 Rufnamen (lauf.py nur scharf, kosten.py)
@@ -61,8 +63,10 @@ jobs:
           python3 tools/tagesbericht_test.py    # 1739 Tagesbericht: Wo stehen wir, Fristen
           python3 tools/herzschlag.py --test    # 1788 (1764) Herzschlag, 1997 Wache-Fälle
           python3 tools/lauf_herzschlag_test.py # 1997 jeder Lauf ohne Schalter pusht die Zeitmarke
+          python3 tools/herzschlag_2073_test.py # 2073 Marke von origin/main, ohne origin kein Wecken
           python3 tools/ladesumme_test.py       # 1739 Größen und Ladesumme
           python3 tools/lauf_1964_test.py       # 1964 Wache im Titel, --ohne jede Rolle/Routine, Kopfregel Auftrag, Rückläufer hält START
+          python3 tools/lauf_2063_test.py       # 2063 --ohne <Rolle>: auch kein ARCHIVIERE/ÜBERTRAGE aus vorgaenger (1763 C, 194.2), Gegenprobe 261.5
           python3 tools/lauf_2006_test.py       # 2006 offene Ü an den Arbeitsplaner hält jeden Fachkraft-Start (Zeilenregel, WEITER, Nachfolger, ue_start, plan)
           python3 tools/lauf_2012_test.py       # 2012 Auftrag steht/Nachfolger zu, sobald die Fachkraft angekommen ist
           python3 tools/lauf_2019_test.py       # 2019 Wochenzählung: Termin ohne --sperre, Rolle der Routine, frei unter der Laufsperre
@@ -86,6 +90,7 @@ jobs:
           python3 tools/zug_index_takt_test.py  # 1387 Übersicht-Commits gedrosselt (30 min Abstand), Nachrechnung 22.–26.11.
           python3 tools/lauf_2066_test.py       # 2066 Stufe vor Block: ein Schlüssel startbar.rang (Krit, Jetzt, Eilt, Muss, Kür), alle Folgen und Start
           python3 tools/lauf_2080_test.py       # 2080 Startplätze streng nach Stufe über alle Bereiche, mehrere je Fachrolle, Doppelstart derselben Nummer gesperrt
+          python3 tools/lauf_2058_test.py       # 2058 laufender Planer nimmt per WEITER weitere Aufträge, bis drei, dann ARCHIVIERE und START
           python3 tools/lauf_2067_test.py       # 2067 erster Lauf ab 7 Uhr: list_sessions nur 48 h zurück (VOLL_STUNDEN), Älteres über die Besetzung (GET_SESSION)
           python3 tools/lauf_2042c_test.py      # 2042 (c) lauf.py --startblock zum Nachlesen, Haken; 2062 Startnachricht wieder wörtlich
           python3 tools/lauf_2062_test.py       # 2062 START wörtlich (Ladetext, Auftrag) im Takt und bei --start, Konsole gekürzt, Restdatei voll
@@ -101,4 +106,5 @@ jobs:
           python3 tools/takt_test.py            # 1978 lauf.py jeden Takt, nur START ruht; Alarm nennt Disponent
           python3 tools/umstellung1727_test.py  # 1739 Umstellung Vorgangsliste (an Kopie)
           python3 tools/bau_am_rechner_test.py  # 1970 private Schritte aus godot.yml (R10 Wasser) auch am Rechner
+          python3 tools/probelauf_2146_test.py  # 2146 Bildlauf: Gras-Kit-Änderung des Baus an project.godot hält nicht an
           python3 tools/regelcheck_namen_test.py  # 870 Namenswächter liest Quellen der Kopien nach godot/
