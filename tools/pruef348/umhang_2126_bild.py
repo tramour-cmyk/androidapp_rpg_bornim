@@ -104,7 +104,7 @@ def text(z, xy, t, f):
 
 
 def webp(b, ziel):
-    for q in range(82, 20, -4):
+    for q in range(82, 4, -4):
         b.save(ziel, 'WEBP', quality=q, method=6)
         if os.path.getsize(ziel) <= 60000:
             break
@@ -120,8 +120,8 @@ def setzen(ordner, commit):
     d = json.load(open(FAELLE, encoding='utf-8'))
     f9, f10 = schrift(10), schrift(11)
     # Bild 1 Welt: je Volk eine Reihe, Rücken alt | Rücken neu | Seite alt | Seite neu
-    K, BW, BH = 22, 200, 155
-    b = Image.new('RGB', (800, K + BH * len(d['welt'])), (20, 20, 24))
+    K, BW, BH = 22, 150, 155
+    b = Image.new("RGB", (4 * BW, K + BH * len(d["welt"])), (20, 20, 24))
     z = ImageDraw.Draw(b)
     for i, t in enumerate(('Rücken: alt (wie main)', 'Rücken: neu (%s)' % commit, 'Seite: alt (wie main)', 'Seite: neu (%s)' % commit)):
         z.text((i * BW + 6, 5), t, font=f10, fill=(255, 255, 255))
