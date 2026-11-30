@@ -95,7 +95,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1766 | Laufbremse und Höchstdauer je Auftrag in lauf.py, auch bei working (prozesspruefung-21-11.md Nr. 4) | 7 | B Werkzeuge | M | – | 1727 | – | *erledigt* | *–* | *0* | *2,01 $* |
 | 1767 | Profile Büro 3.2 (Disponent, Release, Kosten), Routinen Tagesbericht, Wache, Wochenzählung 6d | 7 | B Abläufe | M | – | 1727 | – | *erledigt* | *–* | *0* | *9,25 $* |
 | 1773 | Nachträge zu 1767 F3: Disponent „Fertig“ ohne Ausnahme 1311, Werkzeugfehler-Satz nur Kern Büro, Rundblick in … | 7 | B Steuerung | M | – | 1727, 1767, 1311 | – | *startbar* | *–* | *0* | *–* |
-| 1774 | Werte für Höchstdauer je Auftrag (auch bei working) und Laufbremse (Läufe je Auftrag) festlegen | 7 | B Abläufe | M | – | 1766 | – | *startbar* | *–* | *0* | *–* |
+| 1774 | Werte für Höchstdauer je Auftrag (auch bei working) und Laufbremse (Läufe je Auftrag) festlegen | 7 | B Abläufe | M | – | 1766 | – | *startbar* | *–* | *0* | *0,53 $* |
 | 1781 | nach der Umstellung trägt jeder Start (Fachkraft, Build-Macher, Tester, auch aus auftrag.py) den Satz KAUFREPO … | 7 | B Werkzeuge | M | – | 1727, 134 | – | *erledigt* | *–* | *0* | *6,33 $* |
 | 2082 | Prüfung 1950 in rueckmeldung.py hält einen Commit im Zweig bilder für fehlend auf main (Fund Erna 2039-Ü9, Belege liegen absichtlich im Zweig bilder) | 7 | B Werkzeuge | M | – | – | – | *erledigt* | *–* | *0* | *2,69 $* |
 | 1790 | rueckmeldung.py:89 gibt „ja“ des Prüfers bei einem Werkzeug als Testbitte an den Chef weiter | 7 | B Werkzeuge | M | – | 1727, 1311 | claude/spike-1871-umschalten | *erledigt, Sichtung Sokrates 30.11. (Code auf main, docs/entwurf/werkzeug-sichtung-30-11.md)* | *–* | *0* | *–* |
@@ -348,7 +348,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2081 | Knopf 👍/👎 in Telegram sofort beantworten statt erst beim nächsten Abholen (Hinweis Prüfer Arne zu 2039-Ü7) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1625 | feste Startprompts je Rolle statt Startlektüre | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 25.11.* | *–* | *0* | *38,14 $* |
 | 1734 | Forschung und Entwicklung bei Sokrates, wöchentlich oder auf Bedarf: wie arbeiten andere … | 7 | B Steuerung | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1441,42 $* |
+| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1443,65 $* |
 | 102 | Dokumente BornWire TCS nachziehen | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 111 | `DESIGN-BLENDE.md` kürzen (nach 24.6) | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 262 | API-Credits im Plan: wofür nutzen? (Chef 20.10.) | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
