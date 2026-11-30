@@ -15,7 +15,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 - Keine Regel gegen Praktisches; Arbeitsplaner nie sperren (12:12).
 - Neueres Chefwort gilt; widerspricht es Älterem, Chef darauf hinweisen, er löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Gegenlesen: Art jeder Zeile, dann Inhalt.
+- Gegenlesen: Art je Zeile, dann Inhalt.
 - Meldung nur an einen, der handelt.
 - Laufende Arbeit nie für neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen (Chef 24.11.).
