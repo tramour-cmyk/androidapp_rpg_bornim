@@ -7,6 +7,14 @@ extends SceneTree
 # Run: godot --headless --path godot -s res://tests/sicht_2124.gd   (Exit 0 = gut)
 
 var fehler := 0
+var kleinst := 99.0   # kleinster Kameraausschnitt waehrend gesichter() (m)
+var klein_mal := 0    # Bilder mit verkleinertem Ausschnitt (kamera.rand_klein, 505c Kartenrand)
+var spiel_ref = null
+
+func miss() -> void:
+	if spiel_ref == null or spiel_ref.kamera == null: return
+	kleinst = minf(kleinst, spiel_ref.kamera.size)
+	if spiel_ref.kamera.rand_klein: klein_mal += 1
 
 func pruefe(ok: bool, was: String) -> void:
 	print(("gut   " if ok else "FEHLER ") + was)
@@ -45,5 +53,16 @@ func _lauf() -> void:
 	for x in alle: x.visible = x == alle[1]; x.da = x == alle[1]
 	for i in 5: await process_frame
 	pruefe(not alle[0].visible and alle[1].visible, "Gesichterblatt: nur die gewaehlte Person sichtbar (%s, %s)" % [alle[0].visible, alle[1].visible])
+	# 2124 Lauf 2 (Pruefer 30.11., 16:20: Aldric nur Haar, Morwen nur Kapuze): gesichter() neigt die Kamera auf -12 Grad, knapp ueber
+	# der Grenze 0,2 rad von kamera.am_rand (505c); der Kartenrand verkleinerte den Ausschnitt bis auf 0,3 x 0,55 m und schob den Blickpunkt.
+	# Prueft: waehrend des Blatts bleibt der Ausschnitt GESICHT_BREITE (0,55 m), nie verkleinert
+	for x in alle: x.visible = true; x.da = true
+	spiel_ref = spiel
+	process_frame.connect(miss)
+	var dir := OS.get_user_data_dir() + "/sicht_2124"
+	DirAccess.make_dir_recursive_absolute(dir)
+	await spiel.gesichter(dir)
+	process_frame.disconnect(miss)
+	pruefe(kleinst > spiel.GESICHT_BREITE - 0.01 and klein_mal == 0, "Gesichterblatt: Ausschnitt bleibt %.2f m (kleinster %.3f m, verkleinert in %d Bildern)" % [spiel.GESICHT_BREITE, kleinst, klein_mal])
 	print("SICHT2124 %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
