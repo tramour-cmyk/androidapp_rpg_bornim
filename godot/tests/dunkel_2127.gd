@@ -16,6 +16,7 @@ const DIAG := ["debanding", "hdr2d", "neutral", "linear", "belichtung4"]
 # 2127 Befund 2 (Sokrates 30.11., 15:25): Einzelschalter fürs Standardmaterial in der Sonne (--diag2, nur Tag)
 const DIAG2 := ["ohne_schatten", "umgebung0", "sonne0", "lambert", "cull_aus", "ohne_schatten_umgebung0", "umgebung0_lambert_cull_aus"]
 const ZELLE := 1.0
+const STUFE1 := 8   # Bildwert (sRGB) der ersten Stufe des 3D-Puffers im Renderer mobile (gemessen 7, Lauf 30.11., 17:10)
 
 var licht: Licht
 var kamera: Camera3D
@@ -169,8 +170,12 @@ func _miss(ort: String, stufe: String, urteil: bool) -> void:
 		var w: Array = werte[k]
 		var schlecht := []
 		for i in w.size():
-			if i > 0 and STUFEN[i] > 0.0 and w[i] == 0: schlecht.append("%.3f→0" % STUFEN[i])
-			elif i > 0 and w[i] == w[i - 1]: schlecht.append("%.3f=%.3f" % [STUFEN[i - 1], STUFEN[i]])
+			# 2127 (nein Conrad 16:56): im Renderer mobile hat der 3D-Puffer 10 Bit; gibt die doppelte Grundfarbe erst die erste Stufe
+			# (Bildwert bis STUFE1), liegt die einfache unter einer halben Stufe und wird 0 gerundet: kein Fehler (Höhle Blau 0,01)
+			var gerundet: bool = renderer == "mobile" and i + 1 < w.size() and absf(STUFEN[i + 1] - 2.0 * STUFEN[i]) < 0.001 \
+				and w[i + 1] > 0 and w[i + 1] <= STUFE1
+			if i > 0 and STUFEN[i] > 0.0 and w[i] == 0 and not gerundet: schlecht.append("%.3f→0" % STUFEN[i])
+			elif i > 0 and w[i] == w[i - 1] and not gerundet: schlecht.append("%.3f=%.3f" % [STUFEN[i - 1], STUFEN[i]])
 		var txt := "DUNKEL2127 %s %s %s %s: %s" % [renderer, ort, stufe, k, str(w)]
 		if urteil:
 			faelle += w.size() - 1
