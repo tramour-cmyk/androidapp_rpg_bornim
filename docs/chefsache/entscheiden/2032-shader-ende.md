@@ -1,5 +1,8 @@
 # 2032 · Kleid-Innenseite an Rowenas Hand: Versuch gescheitert, Stand lassen und 2032 schließen?
 Sokrates · 30.11., 11:38 · E Figuren · aus Entscheid Alter Ego in Vertretung 26.11., 01:10 („scheitert er: Chefsache mit Bild“)
+
+[Bild von 30.11., 11:38](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1138-2032-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Der eine Shader-Versuch ändert das Spielbild nicht; Votum: Stand lassen, nichts nach main.
 Beim Chef, weil: Aussehen; Obergrenze B (4. „steckt fest“ in 2032)
 
