@@ -382,4 +382,4 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2095 | Prüfer-Hinweise 2078: Takt-Konsole 2236 Byte bei 22 Taten statt 2 KB; Docstring sitzung-haken.py nennt falschen Test; lauf.py:44–45 SEITE (Hanna 30.11., 00:04) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
 | 2104 | Wochentermin 30.11.: Wochenzählung (Routine, Auftrag docs/entwurf/1727-muster/routine-wochenzaehlung.md) (719) | 7 | Q QM | M | – | – | – | *erledigt* | *–* | *0* | *–* |
-| 2132 | Von Werkzeug (Startwarnung Größe, 1642, seit 30.11., 10:06): docs/ARBEIT-BETRIEB.md hat 41515 Bytes (Grenze 30000), Erledigtes streichen | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2132 | Von Werkzeug (Startwarnung Größe, 1642, seit 30.11., 10:06): docs/ARBEIT-BETRIEB.md hat 41515 Bytes (Grenze 30000), Erledigtes streichen | 7 | B Abläufe | K | – | – | – | *erledigt* | *–* | *0* | *–* |
