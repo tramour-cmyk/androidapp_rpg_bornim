@@ -252,3 +252,11 @@ Angriff auf seinen Platz zurück und entfernt sich dabei mehr als STUR_M 0,2 m v
 
 Film und Beleglauf: offen. Alter Film (792476e9d, 15 s, 1080 × 2340) gerendert, neuer gesperrt: Laufbremse 1766 zählte den
 Alt-Lauf als 1 von 1 (alt und neu hätten in einen Befehl gehört).
+
+### Film und Beleglauf (Frieda, 30.11., nach Sokrates 2071-Ü26, 02:16)
+
+Film: `2071-alt-neu.mp4` (4,4 MB, 1440 × 1560, 30 Bilder/s, etwa 12 s): links 792476e9d (2071 A), rechts bbcafe607 (2071 B, Aufzug 1,65),
+WOLVES Seed 7, Kaufmodelle, Vorlage film_dreh_2071 in 1080 × 2340; Bild 120–330, dann Bild 150–230 zweimal (wolf3 knurrt am
+Rudelplatz am linken Rand, gelb markiert). Nicht Bild für Bild angesehen: ein Auszug der Einzelbilder wäre ein weiterer ffmpeg-Lauf
+(Laufbremse 1766). Beleglauf godot.yml: nicht gestartet, der Start wurde in der Sitzung abgewiesen (Freigabe kam von Sokrates, nicht
+vom Chef). Offener Rückschritt: wege_15894 0 → 1 (GRABHUNDE hound1 stur), eigener Vorgang 2098.
