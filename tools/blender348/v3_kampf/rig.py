@@ -483,6 +483,86 @@ if HIEB_ART and os.environ.get('HIEB', '1') != '0':
     # ohne Wurzelweg ging er mit WALK_MPS (1,4 m/s) bei gleitenden Füßen; jetzt im Tempo seiner Schritte, darum der Gang schneller
     # gespielt (Goblin 0,67 m/s → 1,4; Kobold 0,47 → 1,03, höchstens 2,2-fach), so bleibt der Kampf so flott wie vorher
     INFO['tempo'] = {'Gehen': round(min(2.2, max(1.0, 1.4 / (INFO['Gehen_cm_je_bild'] * FPS / 100.0))), 2)}
+# 2091 (Frage Kampf 1627, Sokrates 29.11., 20:17 „A“): figur.gd hurt fand kein „Treffer“, getroffen zitterten die vier Arten nur.
+# Jetzt der Treffer des Helden (v3/kampf.py getroffen, Zeitfolge 'Treffer'): Ruck 0,08 s (aus), Halt bis 0,14, zurück bis 0,45
+# (weich); Becken (-3, 16, -5) cm, vor -6, dreh -10; Rumpf vor -24, dreh -16, seit 8 auf drei Glieder; rechter Fuß einen halben
+# Schritt (-2, 18) cm zurück, gehoben wie fuesse_setzen; Kopf wie blick(0,4) (Hals 0,2, Kopf 0,4 zum alten Blick, also Hals -0,2
+# und Kopf -0,32 der Rumpfdrehung) und 8° zurück. Wege im Verhältnis der Körperhöhe (goblin.py H_GOB zu v3/held3.py H 175 cm),
+# Winkel und Zeiten wie beim Helden. Die Arme behalten ihren Griff aus der Lauer und gehen mit dem Rumpf; die Beine stellt eine
+# kleine Rechnung (Hüfte, Knie, Knöchel) so, dass Knöchel und Ballen am Fußort stehen. Grad um die Weltachsen wie kampf.py
+# (Blick -Y, links +X, oben +Z: vor um X, seit um -Y, dreh um Z).
+T_HELD_CM = 175.0                                              # v3/held3.py H
+T_ART_CM = 80.0 if FIGUR.startswith('kobold') else 108.0       # goblin.py H_GOB (Doll: goblin 108 cm, kobold 80 cm)
+TK = T_ART_CM / T_HELD_CM
+T_BECKEN = (-3.0 * TK, 16.0 * TK, -5.0 * TK)                   # kampf.py becken((-0.03, 0.16, -0.05)) in cm
+T_FUSS_R = (-2.0 * TK, 18.0 * TK)                              # kampf.py fuesse({'r': … + (-0.02, 0.18, 0)})
+T_DREH = {'pelvis-waist': (-6.0, 0.0, -10.0)}                  # becken(vor=-6, dreh=-10)
+for _b in ('waist-belly', 'belly-chest', 'chest-chestTop'):
+    T_DREH[_b] = (-24.0 / 3, -8.0 / 3, -16.0 / 3)              # rumpf(dreh=-16, vor=-24, seit=8), je ein Drittel
+_T = (-30.0, -8.0, -26.0)                                      # Rumpf gesamt (Becken und Rumpf)
+T_DREH['chestTop-neck'] = tuple(-0.2 * v for v in _T)
+T_DREH['neck-neckTop'] = tuple(-0.32 * v + (-8.0 if i == 0 else 0.0) for i, v in enumerate(_T))   # pu.drehe('Head', 'X', -8)
+def treffer_anteil(t):
+    if t <= 0.08: u = t / 0.08; return 1 - (1 - u) ** 2       # ease 'aus'
+    if t <= 0.14: return 1.0
+    return 1.0 - _glatt(min(1.0, (t - 0.14) / 0.31))           # ease 'weich'
+def treffer_fuss(t):
+    """Weg des rechten Fußes (x, y, z cm) wie kampf.py fuesse_setzen: erst heben, dann in den mittleren 70 % der Zeit, dann setzen"""
+    w = math.hypot(*T_FUSS_R); lift = min(9.0 * TK, max(4.0 * TK, 0.4 * w))
+    for t0, t1, a, b in ((0.0, 0.08, 0.0, 1.0), (0.14, 0.45, 1.0, 0.0)):
+        if t0 <= t <= t1:
+            u = (t - t0) / (t1 - t0); k = _glatt(min(1.0, max(0.0, (u - 0.15) / 0.7))); m = a + (b - a) * k
+            return (T_FUSS_R[0] * m, T_FUSS_R[1] * m, lift * math.sin(math.pi * u))
+    m = 1.0 if 0.08 < t < 0.14 else 0.0
+    return (T_FUSS_R[0] * m, T_FUSS_R[1] * m, 0.0)
+def _bein(s, z_kn, z_ba):
+    """Hüfte (vor, seit), Knie und Knöchel so, dass Knöchel und Ballen von Bein s an z_kn, z_ba stehen; liefert den Rest (cm)"""
+    nb = ['hip%s-thigh%s' % (s, s), 'knee%s-calf%s' % (s, s), 'ankle%s-heel%s' % (s, s), 'ankle%s-ball%s' % (s, s)]
+    q0 = {b: PB[b].rotation_quaternion.copy() for b in nb}
+    def stelle(x):
+        PB[nb[0]].rotation_quaternion = _q(nb[0], (x[0], x[1], 0)) @ q0[nb[0]]
+        PB[nb[1]].rotation_quaternion = _q(nb[1], (x[2], 0, 0)) @ q0[nb[1]]
+        for b in nb[2:]: PB[b].rotation_quaternion = _q(b, (x[3], 0, 0)) @ q0[b]
+        bpy.context.view_layer.update()
+        kn = rig.matrix_world @ PB['calf%s-ankle%s' % (s, s)].tail; ba = rig.matrix_world @ PB['ankle%s-ball%s' % (s, s)].tail
+        return np.array(list(kn - z_kn) + list(ba - z_ba))
+    x = np.zeros(4)
+    for _ in range(15):
+        r = stelle(x)
+        if np.linalg.norm(r) < 0.01: break
+        Jm = np.stack([(stelle(x + np.eye(4)[i] * 0.3) - r) / 0.3 for i in range(4)], 1)
+        x = x - np.linalg.lstsq(Jm, r, rcond=None)[0]
+    return float(np.linalg.norm(stelle(x)))
+def bake_treffer(name):
+    act = bpy.data.actions.new(name); act.use_fake_user = True
+    rig.animation_data_create()
+    for t_ in rig.animation_data.nla_tracks: t_.mute = True
+    rig.animation_data.action = act
+    md.show_viewport = False     # nur das Gerüst rechnen (die Beinrechnung fragt es oft ab)
+    clear(); RUHE0(0.0); _, low = ground()
+    Mr = arm.bones['root'].matrix_local.to_3x3().inverted()
+    ziel = {s: (rig.matrix_world @ PB['calf%s-ankle%s' % (s, s)].tail, rig.matrix_world @ PB['ankle%s-ball%s' % (s, s)].tail) for s in 'RL'}
+    becken0 = (rig.matrix_world @ PB['pelvis-waist'].head).copy()
+    n = int(round(0.45 * FPS)); rest = 0.0; zur = 0.0
+    for f in range(n + 1):
+        t = f / FPS; a = treffer_anteil(t)
+        clear(); RUHE0(0.0)
+        for b, d in T_DREH.items(): PB[b].rotation_quaternion = _q(b, tuple(a * v for v in d)) @ PB[b].rotation_quaternion
+        PB['root'].location = Mr @ Vector((a * T_BECKEN[0], a * T_BECKEN[1], -low + a * T_BECKEN[2]))
+        bpy.context.view_layer.update()
+        fr = Vector(treffer_fuss(t))
+        rest = max(rest, _bein('L', *ziel['L']), _bein('R', ziel['R'][0] + fr, ziel['R'][1] + fr))
+        zur = max(zur, (rig.matrix_world @ PB['pelvis-waist'].head).y - becken0.y)
+        for pb in PB:
+            pb.keyframe_insert('rotation_quaternion', frame=f); pb.keyframe_insert('location', frame=f)
+    md.show_viewport = True
+    for t_ in rig.animation_data.nla_tracks: t_.mute = False
+    spur = rig.animation_data.nla_tracks.new(); spur.name = name; spur.strips.new(name, 0, act)   # ab Bild 0: im glTF beginnt der Ruck bei 0 s, nicht 1/30 s später
+    rig.animation_data.action = None
+    INFO[name + '_s'] = n / FPS
+    INFO['treffer'] = {'becken_zurueck_cm': round(zur, 1), 'soll_cm': round(T_BECKEN[1], 1), 'fuss_rest_cm': round(rest, 2)}
+if FIGUR != 'held' and os.environ.get('TREFFER', '1') != '0':
+    bake_treffer('Treffer')
 clear(); bpy.ops.object.mode_set(mode='OBJECT')
 INFO['gehen_m_je_s'] = INFO['Gehen_cm_je_bild'] * FPS / 100.0
 INFO['fps'] = FPS; INFO['ecken'] = len(held.data.vertices)

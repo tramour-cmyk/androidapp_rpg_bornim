@@ -249,6 +249,52 @@ jobs:
           timeout 600 ~/godot/godot --headless --path . --export-debug "Android" $GITHUB_WORKSPACE/kampf348.apk 2>&1 | tail -30
           ls -l $GITHUB_WORKSPACE/kampf348.apk
           unzip -l $GITHUB_WORKSPACE/kampf348.apk | grep -E "daten|\.pck" || { echo "Daten fehlen im APK"; exit 1; }
+      # 2091 (Frage Kampf 1627, Sokrates 29.11., 20:17 „A“): Goblin, Späher, Schamane, Kobold zucken getroffen mit „Treffer“ zurück.
+      # Nur von Hand mit film=2091: erst die Prüfungen ohne Bild (treffer_2091 an allen 12 Modellen, hieb_844, tod_1141), dann der Film
+      # (je Art ein Treffer des Helden von der Seite, jeder Moment Echtzeit und zweimal halb so schnell, beschriftet mit Art, Kit, Commit)
+      # und das Bild alt (Goblins mit rig.py von main gebaut) gegen neu im Ruck, vier Arten nebeneinander in wahrer Größe
+      - name: 2091 Treffer der Goblins (nur von Hand mit film=2091)
+        if: ${{ !cancelled() && github.event.inputs.film == '2091' }}
+        run: |
+          B=$GITHUB_WORKSPACE/bilder/treffer2091; mkdir -p $B/alt $B/neu
+          C=$(git rev-parse --short=10 HEAD); echo "Commit $C"
+          (cd godot && for t in treffer_2091 hieb_844 tod_1141; do timeout 300 ~/godot/godot --headless --path . -s res://tests/$t.gd 2>&1 | grep -E "TREFFER2091|HIEB844|TOD1141 (gut|FALSCH)|SCRIPT ERROR" || true; done) | tee $B/tests.txt
+          # alt: die vier Arten mit rig.py von main (ohne Treffer)
+          git fetch -q --depth 1 origin main && mkdir -p $RUNNER_TEMP/v3alt && git show FETCH_HEAD:tools/blender348/v3_kampf/rig.py > $RUNNER_TEMP/v3alt/rig.py
+          cp tools/blender348/v3_kampf/held3.py $RUNNER_TEMP/v3alt/
+          for a in goblin goblin_archer goblin_shaman kobold; do OUT=$RUNNER_TEMP/alt ART=$a V3=$RUNNER_TEMP/v3alt bl/bin/python -I tools/blender348/goblin.py > $RUNNER_TEMP/alt-$a.log 2>&1 || tail -20 $RUNNER_TEMP/alt-$a.log; done
+          sudo apt-get install -y -qq libgl1-mesa-dri mesa-vulkan-drivers xvfb fonts-dejavu-core ffmpeg > /dev/null || true
+          cd godot; mkdir -p $RUNNER_TEMP/neu; cp kampf/daten/goblin*-*.bin kampf/daten/kobold-*.bin $RUNNER_TEMP/neu/
+          lauf() { b=$1; shift; COMMIT=$C BILDER=$b timeout 900 xvfb-run -a -s "-screen 0 540x1170x24" ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 --fixed-fps 30 "$@" -s res://tests/film_treffer_2091.gd; }
+          lauf $B/neu --write-movie $RUNNER_TEMP/t2091.avi > $B/neu.log 2>&1 || true
+          for f in $RUNNER_TEMP/alt/*.glb; do cp $f kampf/daten/$(basename $f .glb).bin; done
+          lauf $B/alt > $B/alt.log 2>&1 || true
+          cp $RUNNER_TEMP/neu/*.bin kampf/daten/
+          grep -hE "^Film|^BILD|^Signatur|SCRIPT ERROR|FEHLER" $B/neu.log $B/alt.log || true
+          F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          # Film: je Art 0,2 s vor bis 0,5 s nach dem Aufschlag, Echtzeit und zweimal halb so schnell
+          ARGS=""; FC=""; i=0
+          while read -r _ _ g m _ _ c _; do
+            s=$(awk -v c=$c 'BEGIN { printf "%.3f", (c - 6) / 30 }')
+            for v in 1 2 2; do
+              t=$([ $v = 1 ] && echo "Echtzeit" || echo "halb so schnell")
+              ARGS="$ARGS -ss $s -t 0.7 -i $RUNNER_TEMP/t2091.avi"
+              FC="$FC[$i:v]setpts=$v*(PTS-STARTPTS),drawtext=fontfile=$F:text='$t':fontsize=30:fontcolor=white:box=1:boxcolor=black@0.6:x=(w-tw)/2:y=h-70[v$i];"
+              i=$((i+1))
+            done
+          done < <(grep -E "^Film 2091 [A-Z]+ [a-z_]+-[a-z]+: Aufschlag" $B/neu.log | sed 's/[:,]/ /g')
+          L=""; for j in $(seq 0 $((i-1))); do L="$L[v$j]"; done
+          [ $i -gt 0 ] && ffmpeg -loglevel error -y $ARGS -filter_complex "${FC}${L}concat=n=$i:v=1:a=0[v]" -map "[v]" -c:v libx264 -pix_fmt yuv420p -crf 24 -preset veryfast $B/2091-treffer.mp4 || true
+          # Bild: oben alt (main), unten neu, je Art ein Ausschnitt um den Gegner (gleiche Kamera, wahre Größe)
+          echo "alt (main) gleich nach dem Treffer: nur Zittern" > $RUNNER_TEMP/titel-alt.txt
+          echo "neu ($C) im Ruck (Halt 0,08–0,14 s): Treffer" > $RUNNER_TEMP/titel-neu.txt
+          for r in alt neu; do
+            I=""; n=0
+            for g in goblins scouts shamans kobolds; do [ -f $B/$r/2091-$g.png ] && { I="$I -i $B/$r/2091-$g.png"; n=$((n+1)); }; done
+            [ $n -gt 0 ] && ffmpeg -loglevel error -y $I -filter_complex "$(for j in $(seq 0 $((n-1))); do echo -n "[$j]crop=540:760:0:200[c$j];"; done)$(for j in $(seq 0 $((n-1))); do echo -n "[c$j]"; done)hstack=inputs=$n,drawtext=fontfile=$F:textfile=$RUNNER_TEMP/titel-$r.txt:fontsize=34:fontcolor=white:box=1:boxcolor=black@0.6:x=20:y=20" $B/reihe-$r.png || true
+          done
+          [ -f $B/reihe-alt.png ] && [ -f $B/reihe-neu.png ] && ffmpeg -loglevel error -y -i $B/reihe-alt.png -i $B/reihe-neu.png -filter_complex vstack=inputs=2 $B/2091-alt-neu.png || true
+          ls -l $B
       # 399.2 (Chef 28.10., 16:10: „dann läuft der hintere Wolf durch den vorderen“): mit dem gekauften Wolf und dem Schlüssel des
       # Laufs; erst mit figur.gd und kampfort.gd vor 399.2 (73c804fa8, Fehler nachgestellt), dann mit den neuen (muss 0 sein)
       - name: 399.2 Wölfe laufen umeinander herum (vorher und nachher)

@@ -74,8 +74,7 @@ func _modell(a: String, k: String) -> int:
 		bild.append(_lage(ap, sk, "Treffer", minf(t, l)))
 		t += 1.0 / 30.0
 	var lauer: Dictionary = _lage(ap, sk, "Stehen", 0.0)
-	var i8 := int(round(0.08 * 30.0))
-	var zur := _zurueck(bild[0], bild[i8])
+	var zur := _zurueck(bild[0], _lage(ap, sk, "Treffer", 0.08))     # im Ruck (v3/kampf.py Zeitfolge 0,08 s)
 	var gleit := 0.0
 	var stand := 0.0
 	var tief := {}
@@ -125,14 +124,9 @@ func _lage(ap: AnimationPlayer, sk: Skeleton3D, an: String, t: float) -> Diction
 	return d
 
 
-## Weg des Beckens nach hinten: gegen die Blickrichtung, die von den Fersen zu den Ballen in Bild 0 zeigt (waagerecht)
+## Weg des Beckens nach hinten im Raum des Modells (Blender −Y vorn wird im glTF +Z vorn; zurück ist −Z)
 func _zurueck(a: Dictionary, b: Dictionary) -> float:
-	var vor := Vector3.ZERO
-	for s in ["L", "R"]:
-		vor += (a["ball%s-toe%s" % [s, s]] as Vector3) - (a["ankle%s-ball%s" % [s, s]] as Vector3)
-	vor.y = 0.0
-	vor = vor.normalized()
-	return -((b["pelvis-waist"] as Vector3) - (a["pelvis-waist"] as Vector3)).dot(vor)
+	return -((b["pelvis-waist"] as Vector3) - (a["pelvis-waist"] as Vector3)).z
 
 
 func _abstand(a: Dictionary, b: Dictionary) -> float:
@@ -176,21 +170,35 @@ func _waffe(nm: String, fig) -> void:
 		f += 1
 		return
 	var bahn: Array = fig._hieb_bahn("Treffer")
+	var sk := fig._find(fig.model, "Skeleton3D") as Skeleton3D
+	var inv := Transform3D(Basis(Vector3.UP, fig.rotation.y), fig.global_position).affine_inverse()
 	var ohne := 0
 	var koerper := INF
 	var k0 := INF
+	fig.anim.play("Treffer", 0.0)
 	for b in bahn:
 		if (b[1] as Array).is_empty():
 			ohne += 1
-		for w in b[1]:
-			for c in b[2]:
-				var pq := Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
-				var d: float = pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2])
-				koerper = minf(koerper, d)
-				if float(b[0]) == 0.0:
-					k0 = minf(k0, d)
+		# Körper ohne die Arme (Schulter bis Handgelenk): die Hand hält die Waffe, der Unterarm liegt an ihr
+		fig.anim.seek(float(b[0]), true)
+		sk.force_update_all_bone_transforms()
+		var kb := INF
+		for c in fig.koerper():
+			var kn := String(c[3]) if c.size() > 3 else ""
+			var erst := kn.get_slice("-", 0).left(2)
+			if erst in ["sh", "up", "el", "fo", "wr"] or kn.contains("-sh"):
+				continue
+			for w in b[1]:
+				var pq := Geometry3D.get_closest_points_between_segments(w[0], w[1], inv * (c[0] as Vector3), inv * (c[1] as Vector3))
+				kb = minf(kb, pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2]))
+		koerper = minf(koerper, kb)
+		if float(b[0]) == 0.0:
+			k0 = kb
+		if log_an and not (b[1] as Array).is_empty():
+			var w0: Array = b[1][0]
+			print("  %s %.3f s: Griff (%.2f, %.2f, %.2f), zum Körper %.3f m" % [nm, b[0], w0[0].x, w0[0].y, w0[0].z, kb])
 	var gut: bool = not bahn.is_empty() and ohne == 0 and koerper >= KOERPER_M
-	print("TREFFER2091 %s %s im Kampfort: Waffe in %d von %d Bildern an der Hand, zum eigenen Körper %.3f m (Lauer %.3f m)" % [
+	print("TREFFER2091 %s %s im Kampfort: Waffe in %d von %d Bildern an der Hand, zum eigenen Körper ohne Arme %.3f m (Lauer %.3f m)" % [
 		"ok" if gut else "FALSCH", nm, bahn.size() - ohne, bahn.size(), koerper, k0])
 	if not gut:
 		f += 1
