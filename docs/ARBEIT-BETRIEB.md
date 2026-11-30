@@ -60,7 +60,6 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 05:05 28.11.: ÜBERGABE Disponent …79GCrFff5PJ3KYGW5r (ca. 200 Tsd., Neustart-Haken) → Nachfolger: Disponent – Büro (28.11., 05:05), startet Alter Ego (Wurzel, Chefwort/Alter Ego 15:44 27.11.), nicht der Disponent selbst. Chefentscheid 17:18 gilt weiter: Laufsperre bis Sa 28.11., 20:00, keine Starts. Danach laut „Zu Chefwort 21:51“ (oben): nur Kampf plus 2066 (Eilt, Chef 22:08), Werkzeug-Zeilen einzeln per Nummer `--ohne`. Takt: list_sessions (mine, limit 100) in Datei, per Skript in Kurzform mit `# bis:`, `lauf.py --besetzung --ohne Figur/Werkzeug/Arbeitsplaner/Kampf/Sokrates/Tagesbericht … --token <eigene>=0`; ARCHIVIERE für Sokrates …75hFdXf2B1TFDpFwk5 NICHT ausführen (2063). Alter Ego neu: …77HEZut1EsX8Dq7C61 (10:06, Nachfolger von …78YZ5U) (lauf.py meldet fälschlich „Start Alter nicht angekommen“, Zweiwort-Rolle, still lassen). WARNUNG-LAUT „wartet auf Freigabe“: einmal per meldung.sh --laut. Lauf-Uhr trig_01S5Hf1sAPJgHpZivpwLqap5 beim Nachfolger neu einhängen lassen (Alter Ego). Neu 09:30: 2067 Eilt ab Sa 20:00 (siehe Zu-Zeile). Neu 07:06 (Sokrates): Zeile VOLLER LAUF (lauf.py ab 7 Uhr) bis Sa 20:00 übergehen, keine Seiten mehr holen (2067); in diesem Takt reichen 100 Sitzungen mit `# bis:`. Offen: nichts.
 - 15:07 27.11.: ÜBERGABE Disponent …78cg8khw2wLQE5sUsG (ca. 200 Tsd., Neustart-Haken) → Nachfolger: Disponent – Büro (27.11., 15:07). Chefentscheid 17:18 gilt weiter (Laufsperre bis Sa 28.11., 20:00, keine Starts außer Ausnahmen des Chefs, die Sokrates meldet). Takt: lauf.py braucht Kurzform mit `# bis:` (Zeitmarke 11:14 gesetzt); list_sessions (mine, limit 100) Datei durch Skript in Kurzform wandeln. `--ohne Figur/Werkzeug/Arbeitsplaner/Kampf/Sokrates/Tagesbericht`; ARCHIVIERE für Sokrates NICHT ausführen (2063, Sokrates 13:17). Tagesbericht, Stillstände, Abgleich-Warnungen ruhen bis Sa 20:00 (Sokrates 11:16). Alter Ego …76togH, Sokrates …75hFdXf2B1TFDpFwk5. Lauf-Uhr trig_01W3gjtykvecdhBbiWnV3AEn feuert in diese Sitzung: Alter Ego bitten, sie auf den Nachfolger umzuhängen (Auto-Modus sperrt, Chefwort nötig). Offen: nichts.
 - 10:21 27.11.: ÜBERGABE Disponent …77Prg659CQn3HAfQqX (ca. 205 Tsd.) → Nachfolger: Disponent – Büro (27.11., 10:20). Chefentscheid 17:18 gilt weiter (Laufsperre bis Sa 28.11., 20:00): KEINE Starts außer Ausnahmen des Chefs, die Sokrates meldet (2060 Eilt 09:32). Lauf-Uhr trig_01PC34cFcnDJLtwK93YbYyW4 hängt an …77Prg659 (Chef 09:12 „Ja, häng um“): Alter Ego bitten, sie auf dich umzuhängen. lauf.py: `# has_more`-Seiten nur erste Seite; „VOLLER LAUF“ verlangt alle Seiten (nicht geholt); --ohne Figur, Werkzeug (außer 2060), Arbeitsplaner, Kampf, Sokrates (lebt; ARCHIVIERE-Vorschlag ignorieren). Offen: Anna session_01Hmoj761PYCs4Tr4u8o9NVH (2060 fertig 5d719271e): erst archivieren und Kosten auf 2060 buchen, wenn Prüfer Carla session_01Hmoj75ZW3obNyn9PqgGxJT Ja sagt (bei Nein braucht Anna den Kontext); Sokrates führt 2060-Ü2/Ü3/Ü6 selbst. Kosten …77aaqc 4,25 $ gebucht. Notizen: nur benannte Dateien committen.
-- 22:04 29.11.: Startsperre 22:04 Start Kampf, Arbeitsplaner, Technik, Werkzeug, Arbeitsplaner (lauf.py, Kampf 709 Ida, Arbeitsplaner 1709 Jonas, Technik 2033 Knut, Werkzeug 1970 Lutz, Arbeitsplaner 1189 Marta)
 - 22:26 29.11.: Startsperre 22:26 Start Sokrates (selbst, Alter Ego, Neustart 325 Tsd., Übergabe 76f5b10181)
 - 22:26 29.11.: Startsperre 22:26 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 1709 Marta, Arbeitsplaner 1507 Nora)
 - 22:32 29.11.: Startsperre 22:32 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2078 Marta)
@@ -89,6 +88,17 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 00:15 30.11.: Startsperre 00:15 Start Werkzeug (lauf.py, Werkzeug 2080 Elke)
 - 00:15 30.11.: Marke Mehrfach Arbeitsplaner (lauf.py)
 - 00:15 30.11.: Marke Start-fehlt Werkzeug 30.11.-00:10 (lauf.py)
+- 01:10 30.11.: Startsperre 01:10 Start Kampf, Figur, Technik (lauf.py, Kampf 2071 Frieda, Figur 1570 Gustav, Technik 1270.7 Heike)
+- 01:10 30.11.: Marke Archiv session_01Hmoj78W5FpnRfve5Rq8Yiu (lauf.py)
+- 01:10 30.11.: Marke Archiv-Warnung session_01Hmoj76Gsx9cVvCkKHj3Kp5 (lauf.py)
+- 01:10 30.11.: Marke Archiv session_01Hmoj79xCuKT73yh8U1LWh1 (lauf.py)
+- 01:10 30.11.: Marke Archiv-Warnung session_01Hmoj76Qy7qJABKMn6Hx44M (lauf.py)
+- 01:10 30.11.: Marke Archiv-Warnung session_01Hmoj769yxrrrGMRyiurFvT (lauf.py)
+- 01:10 30.11.: Marke Freigabe session_01Hmoj7876e8XC4ycgKSiaK1 2026-11-29T23:36 (lauf.py)
+- 01:10 30.11.: Marke Start-fehlt Figur 30.11.-00:10 (lauf.py)
+- 01:10 30.11.: Marke Archiv session_01Hmoj79ZxguTKJWdGQF2XCU (lauf.py)
+- 01:10 30.11.: Marke Archiv session_01Hmoj76npXESEkEHvuNyDZz (lauf.py)
+- 22:04 29.11.: Startsperre 22:04 Start Kampf, Arbeitsplaner, Technik, Werkzeug, Arbeitsplaner (lauf.py, Kampf 709 Ida, Arbeitsplaner 1709 Jonas, Technik 2033 Knut, Werkzeug 1970 Lutz, Arbeitsplaner 1189 Marta)
 - 11:22 29.11.: Startsperre 11:22 Start Kampf (lauf.py, Kampf 2046 Paula)
 - 07:04 29.11.: Startsperre 07:04 Start Kampf (lauf.py, Kampf 2065 Britta; Anna 1627 und Carla 709.1 von Hand zurückgestellt: nach 1589, Übergabe 02:01)
 - 07:06 29.11.: Startsperre 07:06 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2071 Carla; Britta 2065 07:05 archiviert, 2065 wartet auf 2071, Sokrates 07:05)
@@ -139,22 +149,3 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 20:30 29.11.: Startsperre 20:30 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1189 Jutta)
 - 20:34 29.11.: Startsperre 20:34 Start Oberfläche (lauf.py, Oberfläche 2089 Karla)
 - 21:03 29.11.: Startsperre 21:03 Start Arbeitsplaner, Technik, Werkzeug, Arbeitsplaner (lauf.py, Arbeitsplaner 1709 Knut, Technik 1955 Katja, Werkzeug 1388 Lena, Arbeitsplaner 1189 Marta)
-- 01:10 30.11.: Startsperre 01:10 Start Kampf, Figur, Technik (lauf.py, Kampf 2071 Frieda, Figur 1570 Gustav, Technik 1270.7 Heike)
-
-- 01:10 30.11.: Marke Archiv session_01Hmoj78W5FpnRfve5Rq8Yiu (lauf.py)
-
-- 01:10 30.11.: Marke Archiv-Warnung session_01Hmoj76Gsx9cVvCkKHj3Kp5 (lauf.py)
-
-- 01:10 30.11.: Marke Archiv session_01Hmoj79xCuKT73yh8U1LWh1 (lauf.py)
-
-- 01:10 30.11.: Marke Archiv-Warnung session_01Hmoj76Qy7qJABKMn6Hx44M (lauf.py)
-
-- 01:10 30.11.: Marke Archiv-Warnung session_01Hmoj769yxrrrGMRyiurFvT (lauf.py)
-
-- 01:10 30.11.: Marke Freigabe session_01Hmoj7876e8XC4ycgKSiaK1 2026-11-29T23:36 (lauf.py)
-
-- 01:10 30.11.: Marke Start-fehlt Figur 30.11.-00:10 (lauf.py)
-
-- 01:10 30.11.: Marke Archiv session_01Hmoj79ZxguTKJWdGQF2XCU (lauf.py)
-
-- 01:10 30.11.: Marke Archiv session_01Hmoj76npXESEkEHvuNyDZz (lauf.py)
