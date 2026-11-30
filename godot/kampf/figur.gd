@@ -4978,8 +4978,17 @@ func _weg_frei(nm: String) -> bool:
 	return _seg_gap(position, ende, null) >= 0.25 and _im_bild(ende, Vector3(sin(rotation.y), 0.0, cos(rotation.y)))
 
 
+## 2098 (wege_15894 GRABHUNDE hound1 19,7 s: seit AUFZUG 1,65 liegt der Punkt hinten im Bild, der Grabhund wich 0,6 m rückwärts im
+## Gang vom Helden weg; DESIGN-GEGNER.md 2/5: Stur weicht nie, Untote und Krogg setzen sich nicht ab): Sture weichen nicht rückwärts im
+## Gang (_absetzen_rasch, _ausweichen_rueckwaerts), sondern mit ihrem Satz oder am Ort und drehen sich danach zum Gegner (_nach_ausweichen)
+func _stur_2098() -> bool:
+	return fighter.monster != null and not Arena.setzt_ab(String(fighter.monster.get("id", "")))
+
+
 ## 593: rasch rückwärts absetzen (ABSETZEN), Gesicht zum Gegner, dann heim; false, wenn hinten kein Platz ist oder es aus dem Bild ginge
 func _absetzen_rasch() -> bool:
+	if _stur_2098():
+		return false
 	var rn := "Zurück" if weg.has("Zurück") and anim.has_animation("Zurück") else "Gehen"
 	if not weg.has(rn) or not anim.has_animation(rn):
 		return false
@@ -5002,6 +5011,8 @@ const AUSWEICH_RUECK_M := 1.0      # Modellmeter (× Größe): so weit zurück w
 const AUSWEICH_SATZ_TEMPO := 2.4   # × Gehen rückwärts: Schrittfolge im Satz
 const AUSWEICH_SATZ_MPS := 3.4     # m/s im Mittel, über SATZ_MPS 3,0 (546: „Schlaftabletten“)
 func _ausweichen_rueckwaerts() -> bool:
+	if _stur_2098():
+		return false
 	var g0 := minf(_rumpf_luft(position, rotation.y), PLATZ_LUFT)
 	var fz := Vector3(basis.z.x, 0.0, basis.z.z).normalized()
 	var blick := Vector3(sin(rotation.y), 0.0, cos(rotation.y))
