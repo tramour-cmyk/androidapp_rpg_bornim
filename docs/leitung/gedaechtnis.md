@@ -32,7 +32,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 - Wache …797dRZ, AE …77W4Er, Disp. …75ZnuC (13:24);
 - 1708 wartet auf 760; 2045 Mischung nach Prüfer.
-- Beim Chef: nichts offen (17:15).
+- Beim Chef: 709 Messung 15 $ B/C (17:17).
 - Läuft: 2126 Petra (Fable, bis 100 $, Halt an Sokrates); 2127 Lambert; 2099, 2091, 2086, 2124 je ein Lauf.
 
 ## Übergabe
