@@ -11,6 +11,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 
 | Nr. | Titel | Block | Bereich | Kl. | wartet auf | Bezug | Zweig | *Stand* | *Sitzung* | *Runde* | *Kosten* |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 2129 | Werkzeugtests auf origin/main rot (lauf_1964, lauf_2019, lauf_2035, lauf_2042b, lauf_2062, laufbremse, titel_thema): grün machen, damit „grüner Test vor main“ wieder trägt; Fund Oskar 2123, 30.11., 13:08 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2080 | lauf.py: Plätze nach Stufe über alle Bereiche, mehrere je Block (Chef 29.11., 13:21: „wenn ein Themenblock 5 alt [Eilt] hat, dann sind das die 5 alt, die gebaut werden“); heute höchstens ein Start je Rolle (lauf.py startfolge 812–815, 2066 A 27.11., 22:03 „eine Fachkraft je Block“) | 7 | B Werkzeuge | Jetzt | – | – | – | *erledigt* | *–* | *0* | *8,76 $* |
 | 2112 | Übergaben einer beendeten (archivierten) Sitzung automatisch freigeben und neu vergeben (Chef 30.11., 08:48 A; 7 Fälle am 30.11.: 2046-Ü46, 1694-Ü61, 2068-Ü2, 2100-Ü1, 1627-Ü3, 2045-Ü3, 2045-Ü6) | 7 | B Werkzeuge | Eilt | – | – | – | *erledigt* | *–* | *0* | *1,82 $* |
 | 2114 | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde (…JBfaFX 08:25→09:23 auf 338 Tsd.; …76m5r1 ≈200/h), stündlicher Neustart; Ursache je Schritt messen (welcher Befehl, welche Ausgabe bringt die Token), dann kürzen; Fund Alter Ego 09:22 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
@@ -225,7 +226,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 447.4.1 | Bau Lehrmeister, Meisterschaften, Ruf Kapitel 1 (447.4) | 13 | G Story | K | 508 | 447.4 | – | *wartet* | *–* | *0* | *–* |
 | 839 | Erklärtexte der Grundwerte im Reiter Held nach BRS einbauen, Texte STORY-MENUE.md [817.…] | 13 | G Story | K | – | 817 | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 2033 | Thessa: fast schwarzes Loch in der rechten Faust, Tusche zieht die Faustöffnung nach (Rest aus 2028, Prüfer 25.11., 17:00) | 6 | E Technik | M | – | – | – | *erledigt* | *–* | *0* | *7,29 $* |
-| 2097 | Blendenuhr (Orts- und Kampfblende) zählt das lange erste Bild mit (ms += dt), Worte laufen kalt in einem Bild ab: Uhr erst nach dem ersten fertigen Bild starten (Fund Carla 2085, 30.11., 00:37, b986f42fc) | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *1,34 $* |
+| 2097 | Blendenuhr (Orts- und Kampfblende) zählt das lange erste Bild mit (ms += dt), Worte laufen kalt in einem Bild ab: Uhr erst nach dem ersten fertigen Bild starten (Fund Carla 2085, 30.11., 00:37, b986f42fc) | 6 | E Technik | M | – | – | – | *erledigt* | *–* | *0* | *1,34 $* |
 | 26.1 | Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klasse, neuer Bogen auf Godot (Chef 24.10., 16:56) | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 30 | Abstürze beim Testen | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 186.3 | Ausgefüllte Prüfbögen auswerten | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
