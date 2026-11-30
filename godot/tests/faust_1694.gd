@@ -4,7 +4,16 @@ extends SceneTree
 # Tragen) in „Stehen“ und „Gehen_<gang>“; gemessen am gezeichneten Netz in der Endpose (NetzMess.griff im Signal skeleton_updated):
 # Handfläche und jedes Glied zum Griff (cm, negativ: im Holz), Umschlingung; gut nach NetzMess.griff_gut. Großaxt: beide Hände.
 #   xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 540x1170 -s res://tests/faust_1694.gd   (Exit 1 bei Fehler; NUR=<Körper>)
-const WAFFEN := [["longsword", 5, "UNCOMMON"], ["longsword", 11, "RARE"], ["greataxe", 1, "COMMON"]]
+# 1694 Teil 2 (Auftrag 30.11., 19:32): alle Arten und Formen aus daten/waffen/staffel.json (Form ab ihrer Stufe, COMMON); ERSTE=1 nur
+# die erste Form je Art; WAFFE=<art><stufe> eine
+func _waffen() -> Array:
+	var aus := []
+	var w: Dictionary = Staffel.daten().get("waffen", {})
+	for a in w:
+		for i in (w[a] as Array).size():
+			if OS.get_environment("ERSTE") != "" and i > 0: break
+			aus.append([String(a), int(w[a][i]["ab"]), "COMMON", String(w[a][i]["datei"])])
+	return aus
 const VOELKER := ["HUMAN", "DWARF", "ELF", "HALFLING", "HALF_ORC"]
 
 func _initialize() -> void:
@@ -12,6 +21,8 @@ func _initialize() -> void:
 
 func _lauf() -> void:
 	var faelle := 0; var fehler := 0
+	var je_art := {}   # Art -> [Fälle, gut]
+	var WAFFEN := _waffen()
 	var trachten: Array = HeldFigur.lade_info().get("trachten", {}).keys()
 	for tr in trachten:
 		var t := String(tr)
@@ -35,8 +46,8 @@ func _lauf() -> void:
 				if tg == null or ap == null:
 					print("FAUST1694 FEHLER %s %s %d: nicht in der Hand" % [name, wf[0], wf[1]]); fehler += 1; m.free(); continue
 				if OS.get_environment("KINDER") != "": print("KINDER ", sk.get_children().map(func(c): return "%s:%s" % [c.name, c.get_class()]))
-				var seiten := ["r", "l"] if tg.gang == "axt" else ["r"]
-				for bew in ["Stehen", "Gehen_" + tg.gang]:
+				var seiten := ["r", "l"] if tg.gang == "axt" else [tg.seite]
+				for bew in ["Stehen", ("Gehen_" + tg.gang) if tg.gang != "" else "Gehen"]:
 					if not ap.has_animation(bew) or (OS.get_environment("BEW") != "" and bew != OS.get_environment("BEW")): continue
 					ap.play(bew, 0.0)
 					for f in 10: await process_frame
@@ -49,6 +60,8 @@ func _lauf() -> void:
 						sk.skeleton_updated.disconnect(cb)
 						var gl := werte.filter(func(e): return e.ecken > 0 and not e.has("leer"))
 						faelle += 1
+						if not je_art.has(wf[0]): je_art[wf[0]] = [0, 0]
+						je_art[wf[0]][0] += 1
 						if gl.is_empty():
 							print("FAUST1694 FEHLER %s %s %d %s %s: nicht in der Hand (kein Netz am Griff)" % [name, wf[0], wf[1], bew, s]); fehler += 1; continue
 						var w: Dictionary = NetzMess.median(gl)
@@ -58,7 +71,9 @@ func _lauf() -> void:
 							"gut   " if gut else "FEHLER", name, wf[0], wf[1], bew, s, 2.0 * float(w.radius), w.kontakt, int(w.umschl), w.tief, w.kuppe,
 							("; " + ", ".join(gf)) if not gf.is_empty() else "", "" if gut else ""])
 						if not gut: fehler += 1
+						else: je_art[wf[0]][1] += 1
 				m.queue_free()
 				await process_frame
+	for a in je_art: print("FAUST1694 ART %-12s %3d Fälle, %3d gut, %3d Fehler" % [a, je_art[a][0], je_art[a][1], je_art[a][0] - je_art[a][1]])
 	print("FAUST1694 %d Fälle, %d Fehler" % [faelle, fehler])
 	quit(1 if fehler > 0 or faelle == 0 else 0)
