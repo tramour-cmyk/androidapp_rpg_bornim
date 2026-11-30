@@ -1,9 +1,9 @@
 # 2121 · Figuren modular bauen?
 Karla (Figur) · 30.11., 14:05 · E Figuren · aus Frage Doris 30.11., 10:18 zu 2086 und Entscheid Sokrates 10:22 („eigener Vorgang, später Vorlage mit Kosten und Bild“)
-Kurz: Modular sehen Bram und Gwenna gleich aus und laden je Person etwa ein Viertel schneller, das Dorf aber nur 3 % schneller (Leute 33,9 → 31,7 % der Ladezeit, Ziel 25 % nicht erreicht); voller Bau geschätzt 30–45 $.
+Kurz: Modular sehen Bram und Gwenna gleich aus und bauen je Person 22–31 % schneller, das Dorf lädt aber praktisch nicht schneller (Leute 33,9 → 33,8 % der Ladezeit, Ziel 25 %), Gasthaus und Tempel etwa 15 %; voller Bau geschätzt 30–45 $.
 Beim Chef, weil: Code auf `main` (neues System an mehreren Orten, 1236), Geld, Aussehen
 
-Geprüft an: Zweig `claude/figur-2121-modular`, alt `92fd32ddf7` (heutiger Bau), modular `23b8e8efd7` (Probe), Beleglauf `17474a2b08` (`tools/messung_2121/beleglauf.txt`); Bilder unten
+Geprüft an: Zweig `claude/figur-2121-modular`, alt `92fd32ddf7` (heutiger Bau), modular: Aussehen `23b8e8efd7` (Probe), Zeit `17474a2b08` (Beleglauf, `tools/messung_2121/beleglauf.txt`; gleiche Teile, nur Messung des Grundkörpers mit Mipmaps); Bilder unten
 
 ![Bram vorn](../bilder/2121-bram-vorn.webp)
 ![Bram Arme gehoben](../bilder/2121-bram-arm.webp)
@@ -18,7 +18,7 @@ Geprüft an: Zweig `claude/figur-2121-modular`, alt `92fd32ddf7` (heutiger Bau),
 
 **Berührt:** 2086 (Ladezeit Leute, Zweig `claude/figur-2086-leute`, noch nicht auf main), 475 (Leute auf dem Kaufkörper), 431h (Kleiderschrank des Helden), Tests `durchstich_1631`, `handgelenk_2028`, `leute_gleich_2086`; Figur, Technik.
 
-**Begründung:** Ziel aus 2086: „Leute, Tiere“ im Dorf unter 25 % der Ladezeit. Modular senkt das nur von 33,9 auf etwa 31,7 %. Der größte Rest je Person bleibt ihr eigenes Kleidbild (872–923 KB PNG je Person), das modular genauso gelesen wird; sein Zeitanteil ist nicht einzeln gemessen.
+**Begründung:** Ziel aus 2086: „Leute, Tiere“ im Dorf unter 25 % der Ladezeit. Modular senkt das nur von 33,9 auf etwa 33,8 %: Der Grundkörper kostet im Dorf einmal so viel, wie die fünf Personen dort sparen. Der größte Rest je Person bleibt ihr eigenes Kleidbild (872–923 KB PNG je Person), das modular genauso gelesen wird; sein Zeitanteil ist nicht einzeln gemessen.
 
 **Sachverhalt:**
 - Andere Spiele: Unreal Engine „Working with Modular Characters“ (dev.epicgames.com, ohne Datum, abgerufen 30.11.2026) nennt drei Wege: Leader Pose (Teile folgen dem Skelett des Hauptnetzes, billig im Spielablauf, teurer beim Zeichnen), Copy Pose (jedes Teil eigene Bewegung, teuerster Weg), Skeletal Mesh Merge (zur Laufzeit ein Netz, wenige Zeichenaufrufe, „not being able to utilize a character's morph targets“, also ohne Formregler). Godot 4.7 `MeshInstance3D.skeleton` (docs.godotengine.org, abgerufen 30.11.2026): „NodePath to the Skeleton3D associated with the instance“, also mehrere Netze an einem Skelett, je Teil ein MeshInstance3D mit eigener Haut. Diesen Weg nimmt die Probe; er ist schon im Spiel: Kleiderschrank des Helden (`heldfigur.gd` `schrank_an`, 431h). Bestand geprüft: `schrank_an` genommen.
@@ -27,35 +27,37 @@ Geprüft an: Zweig `claude/figur-2121-modular`, alt `92fd32ddf7` (heutiger Bau),
 - Bild (Spielkamera, Dorf, oben): alt und modular selbst angesehen, gleich in Gesicht, Haut, Haar, Kleid, Größe, Haltung, mit Spielshader, Tusche und Schatten. Abweichung rot markiert: Bram am Kragen unter dem Kinn 37–38 Bildpunkte (Ursache die Statur-Regler am gemeinsamen Kopf, siehe oben); Gwenna an den Handgelenken 17–19 Bildpunkte. Keine Haut durch Stoff, auch nicht mit gehobenen Armen.
 - Beleglauf (Rechner, Lavapipe, nur das Verhältnis zählt; kalt, je Art ein frischer Prozess; vorher zwei Probe-Läufe, verworfen, weil die Probe noch Hals-Flecken zeigte und die Mipmaps des Grundkörpers der ersten Person angerechnet waren):
 
-| Bauzeit je Person, ms | alt `92fd32ddf7` | modular `23b8e8efd7` |
+| Bauzeit je Person, ms | alt `92fd32ddf7` | modular (Teile `23b8e8efd7`, Lauf `17474a2b08`) |
 |---|---|---|
 | Bram ganz | 195 | 135 |
 | Bram glTF lesen und bauen | 126 | 60 |
 | Gwenna ganz | 170 | 133 |
 | Gwenna glTF lesen und bauen | 111 | 53 |
-| Grundkörper Mann, einmal je Spielstart | – | 88 |
-| Grundkörper Frau, einmal je Spielstart | – | 104 |
+| Grundkörper Mann, einmal je Spielstart (glTF 67, Stoffe und Mipmaps 16) | – | 88 |
+| Grundkörper Frau, einmal je Spielstart (glTF 82, Stoffe und Mipmaps 17) | – | 104 |
 
-- Hochrechnung auf alle Orte (`tools/messung_2121/hochrechnung.txt`; je Kaufperson glTF-Zeit aus 2086 mal 0,48, Grundkörper einmal im Dorf; Werte aus 2086 Beleglauf 2):
+  Modular braucht je Person mehr für Stoffe, Kopie und Bewegungen (Gwenna „Haltung, Stoffe“ 18 → 31 ms); darum spart die Ganzzeit nur 60 (Bram) und 37 ms (Gwenna), weniger als glTF allein (66 und 58).
+
+- Hochrechnung auf alle Orte (`tools/messung_2121/hochrechnung.txt`): Gewinn je Kaufperson aus der Ganzzeit, 0,41 ihrer alten glTF-Zeit aus 2086 (Beleglauf 2); der ganze Grundkörper einmal im Dorf (0,70 und 0,94 der glTF-Zeit einer Person):
 
 | Ort | heute: Laden / Leute, Tiere / Anteil | modular geschätzt |
 |---|---|---|
-| Dorf | 4 367 / 1 481 ms / 33,9 % | 4 224 / 1 338 ms / 31,7 % |
-| Gasthaus | 651 / 355 / 54,5 % | 522 / 226 / 43,3 % |
-| Laden | 530 / 167 / 31,5 % | 472 / 109 / 23,1 % |
-| Ältester | 422 / 161 / 38,2 % | 374 / 113 / 30,2 % |
-| Tempel | 539 / 298 / 55,3 % | 440 / 199 / 45,2 % |
-| Wald | 2 133 / 530 / 24,8 % | 2 069 / 466 / 22,5 % |
-| Tiefer Wald | 2 650 / 288 / 10,9 % | 2 585 / 223 / 8,6 % |
+| Dorf | 4 367 / 1 481 ms / 33,9 % | 4 356 / 1 470 ms / 33,8 % |
+| Gasthaus | 651 / 355 / 54,5 % | 549 / 253 / 46,0 % |
+| Laden | 530 / 167 / 31,5 % | 484 / 121 / 25,0 % |
+| Ältester | 422 / 161 / 38,2 % | 384 / 123 / 32,0 % |
+| Tempel | 539 / 298 / 55,3 % | 460 / 219 / 47,6 % |
+| Wald | 2 133 / 530 / 24,8 % | 2 082 / 479 / 23,0 % |
+| Tiefer Wald | 2 650 / 288 / 10,9 % | 2 598 / 236 / 9,1 % |
 | Höhle | 1 468 / 747 / 50,9 % | unverändert (keine Kaufperson neu gebaut) |
 
 - App-Größe (geschätzt, Rohdaten der Leute): heute 13 Dateien 93,8 MB; modular 2 Grundkörper, 4 Stiefel, 13 Kleider etwa 31–47 MB (je nachdem, ob die doppelten Hautbilder in den Kleidern wegfallen).
-- Kosten dieses Vorgangs bisher: in der Vorgangsliste 0 $ eingetragen, Sitzungskosten hier nicht lesbar; Disponent trägt nach.
+- Kosten dieses Vorgangs bisher: 12,07 $ (Probe, Messung, Bild und Vorlage 10,14 $ bis 14:09, Auftrag 1,93 $; Disponent 14:10).
 
 **Auswertung:**
-- **A:** voller Bau. `held_klassen.py` legt je Geschlecht den Grundkörper, 4 Stiefel und je Person Kleid mit eigener Haut ab (19 Dateien statt 13), Statur-Regler am Kopf nur vom Körper (Kragen dann bei allen gleich); `heldfigur.gd person` setzt zusammen wie `schrank_an`; Tests 1631, 2028, 2086 umstellen; Bild aller 13 Personen alt gegen modular an dich. Kosten geschätzt 30–45 $ (Grundlage: 2086 bisher 10,59 $ für Messung und Teilbau; A sind 3–4 solche Abschnitte: Bauwerkzeug, Spielweg, Tests, Bild und Bauserverlauf). Gewinn: Dorf etwa 3 % kürzer, kleine Orte 11–20 % kürzer, App etwa 47–63 MB Rohdaten kleiner.
+- **A:** voller Bau. `held_klassen.py` legt je Geschlecht den Grundkörper, 4 Stiefel und je Person Kleid mit eigener Haut ab (19 Dateien statt 13), Statur-Regler am Kopf nur vom Körper (Kragen dann bei allen gleich); `heldfigur.gd person` setzt zusammen wie `schrank_an`; Tests 1631, 2028, 2086 umstellen; Bild aller 13 Personen alt gegen modular an dich. Kosten geschätzt 30–45 $ (Grundlage: 2086 bisher 10,59 $ für Messung und Teilbau; A sind 3–4 solche Abschnitte: Bauwerkzeug, Spielweg, Tests, Bild und Bauserverlauf). Gewinn: Dorf praktisch keiner (11 ms von 4 367), Gasthaus und Tempel etwa 15 % kürzer, Laden und Ältester etwa 9 %, Wald 2 %; App etwa 47–63 MB Rohdaten kleiner.
 - **B (Empfehlung):** lassen; der Stand aus 2086 bleibt. Kosten 0 $. Für das 25-%-Ziel im Dorf wäre der nächste Hebel das Kleidbild je Person (eigener Vorgang, erst messen).
-- **Stärkstes Gegenargument gegen B:** Gasthaus und Tempel würden um ein Fünftel schneller, und die App würde deutlich kleiner; das spürt man bei jedem Betreten. Dagegen: Das Dorf mit 4,4 s ist der längste Ortswechsel mit Leuten, dort bringt A nur 3 %, und die Zahlen sind vom Rechner, nicht vom Gerät.
+- **Stärkstes Gegenargument gegen B:** Gasthaus und Tempel würden etwa 15 % schneller, und die App würde deutlich kleiner. Dagegen: Das Dorf mit 4,4 s ist der längste Ortswechsel mit Leuten, dort bringt A nichts, und die Zahlen sind vom Rechner, nicht vom Gerät.
 
 **Folgerungen:** B: Zweig `claude/figur-2121-modular` bleibt als Probe, 2121 erledigt. A: Arbeitsplaner schreibt den Bauauftrag, Disponent startet Figur, Bild aller Personen vor `main`.
 

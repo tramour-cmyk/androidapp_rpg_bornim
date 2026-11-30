@@ -3,14 +3,14 @@ Beleglauf (ms, Lavapipe): | Person | alt ganz | modular ganz | alt glTF lesen+Ba
 | gwenna | 170 | 133 | 111 | 53 |
 | Grundkörper M (einmal je Spielstart) | – | 88 | – | 67 |
 | Grundkörper W (einmal je Spielstart) | – | 104 | – | 82 |
-Faktor glTF modular/alt 0.478; Grundkörper M 0.53, W 0.74 einer alten Person
+Gewinn ganz je Person = 0.414 ihrer alten glTF-Zeit; Grundkörper ganz M 0.70, W 0.94 davon
 | Ort | heute (92fd32ddf7) Laden / Leute, Tiere / Anteil | modular geschätzt Laden / Leute, Tiere / Anteil |
 |---|---|---|
-| village | 4367 / 1481 / 33.9 % | 4224 / 1338 / 31.7 % |
-| inn | 651 / 355 / 54.5 % | 522 / 226 / 43.3 % |
-| shop | 530 / 167 / 31.5 % | 472 / 109 / 23.1 % |
-| elder | 422 / 161 / 38.2 % | 374 / 113 / 30.2 % |
-| temple | 539 / 298 / 55.3 % | 440 / 199 / 45.2 % |
-| forest | 2133 / 530 / 24.8 % | 2069 / 466 / 22.5 % |
-| deep_forest | 2650 / 288 / 10.9 % | 2585 / 223 / 8.6 % |
+| village | 4367 / 1481 / 33.9 % | 4356 / 1470 / 33.8 % |
+| inn | 651 / 355 / 54.5 % | 549 / 253 / 46.0 % |
+| shop | 530 / 167 / 31.5 % | 484 / 121 / 25.0 % |
+| elder | 422 / 161 / 38.2 % | 384 / 123 / 32.0 % |
+| temple | 539 / 298 / 55.3 % | 460 / 219 / 47.6 % |
+| forest | 2133 / 530 / 24.8 % | 2082 / 479 / 23.0 % |
+| deep_forest | 2650 / 288 / 10.9 % | 2598 / 236 / 9.1 % |
 | cave | 1468 / 747 / 50.9 % | 1468 / 747 / 50.9 % |
