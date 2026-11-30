@@ -22,6 +22,8 @@
 
 - Vom Chef freigegebene Läufe starten AE oder Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (Chef 30.11., 08:40).
 
+- Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (Chef 08:48).
+
 ## Offene Fäden
 
 - delete_/create_trigger gesperrt; Uhren: AE. Disponent-Uhr legt AE beim Neustart an.
