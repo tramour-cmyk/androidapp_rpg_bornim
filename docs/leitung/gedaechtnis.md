@@ -24,11 +24,10 @@
 
 - delete_trigger, create_trigger gesperrt; Uhren: AE. Disponent-Uhr fehlt: alte aus, Brücke send_later bis AE 07:22.
 - Wache …76TGHU, AE …76Ed2C, Disp. …7A56eS; Starttexte als Codeblock.
-- Beim Chef (Votum A): 2033 (23:09), 1694 (23:11), 2080 Höchstzahl (00:37), 1270.7 Äste, Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09), 2071 Film (02:31).
+- Beim Chef (Votum A): 2033 (23:09), 1694 (23:11), 2080 Höchstzahl (00:37), 1270.7 Äste, Profil Werkzeug Z. 9 vs. CLAUDE.md 8 (22:09), 2071 Film (02:31), 1570 Umhang (02:45, 👍 = bleibt).
 - Warten: 709 und 2046 auf 2071 (Arena, Spielcode, nach Chef am Film); 2096 auf 1589.6; 1189 auf Prüfer, dann mischen; 2045 Prüfer Viola.
-- 1570-Bild nach Ü20+Prüfer.
 
 ## Übergabe
 
 - 30.11., 02:11, `79gS8Y`: Entschieden 709 B, 2096 wartet, 2046 b (timeout), 1520 zu, 2046 nicht allein nach main; Deckel 2080/2082 je 15 $.
-- 30.11., 02:31, `5gkH`: 2071-Ü26, Ü30 (Chefsache), Arne 2046/1570; neu 2098–2100. Letzte Antwort: 02:31. Nachfolger: Sokrates – Leitung.
+- 30.11., 02:31, `5gkH`: 2071-Ü26, Ü30 (Chefsache), Arne 2046/1570; neu 2098–2100. Letzte Antwort: 02:45. Nachfolger: Sokrates – Leitung.
