@@ -5,7 +5,7 @@
                              seit dem Start gewachsen ist, und erinnert ab der Schwelle an einen Neustart,
                              erst selten, dann immer öfter, je länger der Nutzer weiterarbeitet.
   neustart-haken.py vor|nach an jedem Werkzeugaufruf (PreToolUse/PostToolUse, 1537): Erinnerung und Sperre je Rolle (SCHWELLEN, 1520; sonst 200/300 Tsd.)
-                             außer Übergabe, Push, Nachricht an den Disponenten (Kaufrepo +200 Tsd., 818; Sokrates 400/500 Tsd., 1643; nie im Test des Chefs; nie bei Ford, 1574).
+                             außer Übergabe, Push, Nachricht an den Disponenten (Kaufrepo +200 Tsd., 818; Sokrates 400/500 Tsd., 1643; nie im Test des Chefs; nie bei Ford und Wache, 1574, 2123).
                              1762: ruft chefwort.haken() (Haken D, Chefwort aus fremder Sitzung).
   neustart-haken.py abgelehnt  (1999) PermissionDenied/PostToolUseFailure: abgelehntes create_trigger/create_session → Lehrenbuch;
                              „nach“ und „vor“ prüfen es ebenso
@@ -75,6 +75,14 @@ def text(stufe, plus, gesamt, ab=AB, ford=False):
 
 
 ROLLEN = r"(Perikles|Homer|Sokrates|Diogenes|Disponent|Tom|Jerry|Spike|Tuffy)( \d)?"
+ROLLEN_W = r"(Perikles|Homer|Sokrates|Diogenes|Disponent|Wache|Tom|Jerry|Spike|Tuffy)( \d)?"  # 2123: Wache nur in den Startformen, nicht am Anfang („Wache – Disponent (…)“ ist kein Fall)
+NIE_NEUSTART = {"Disponent", "Wache"}  # 1574, 2123 (Chef 23.11., 15:30): Einzelrollen, die eine Sitzung bleiben: weder Erinnerung noch Sperre
+
+
+def nie_neustart(pfad, sitzung):
+    """1574, 2123: Rolle aus name() ohne Ziffer in NIE_NEUSTART."""
+    import re
+    return re.sub(r" \d$", "", name(pfad, sitzung)) in NIE_NEUSTART
 
 
 def name(pfad, sitzung):
@@ -104,9 +112,11 @@ def name(pfad, sitzung):
             m = re.match(r"\W*" + ROLLEN + r"(?![\w-])", inhalt.strip())  # 2035: nicht „Disponent-Starter“
             m = m or re.match(r"\w+ – (Disponent)() – ", inhalt.strip())  # 2035: Titel „Detlef – Disponent – Betrieb“ (uebergabe.DISPONENT_TITEL), nie „Wache – Disponent (…)“
             # 1683: Startnachricht mit Kern beginnt mit „## Kern … Du bist **Spike**“, nicht mit dem Namen (Haken grüßten mit „Tom“)
-            m = m or re.search(r"Du bist \*\*" + ROLLEN + r"\*\*", inhalt[:2000])
-            m = m or re.search(r"^Dein Rufname: \w+ \(Rolle " + ROLLEN + r"\b", inhalt.strip())  # 1739 (lauf.mit_rufnamen)
-            m = m or (re.search(r"\n\n\*\*" + ROLLEN + r"\*\*\n", inhalt[:6000]) if inhalt.lstrip().startswith("**Kern ") else None)  # 2078: lauf.py --start: „**Kern Büro** … **Disponent**“
+            m = m or re.search(r"Du bist \*\*" + ROLLEN_W + r"\*\*", inhalt[:2000])
+            m = m or re.search(r"^Dein Rufname: \w+ \(Rolle " + ROLLEN_W + r"\b", inhalt.strip())  # 1739 (lauf.mit_rufnamen)
+            m = m or (re.search(r"\n\n\*\*" + ROLLEN_W + r"\*\*\n", inhalt[:6000]) if inhalt.lstrip().startswith("**Kern ") else None)  # 2078: lauf.py --start: „**Kern Büro** … **Disponent**“
+            m = m or re.match(r"\*\*(Wache)()\*\*\n", inhalt.strip())  # 2123: lauf.py --start Wache ohne Kern: Block „**Wache**“ zuerst
+            m = m or re.match(r"Auftrag: (Wache)() \(Profil docs/profile/Wache\.md\)", inhalt.strip())  # 2123: Handstart kopiertexte-uhren.md C
             gefunden = (m.group(1) + (m.group(2) or "")) if m else ""
             break
     if gefunden:
@@ -208,8 +218,8 @@ def prompt(eingabe):
         z = {}
     ab = schwellen(rolle(pfad, sitzung), kauf())[0]  # 1520: je Rolle (818 Kaufrepo, 1643 Sokrates)
     ford = False
-    try:  # 1574 (Chef 17.11., 18:31): der Disponent bleibt eine Sitzung, kein Selbstneustart; die Verdichtung hält sein Gespräch klein, keine Erinnerung
-        if name(pfad, sitzung).startswith("Disponent"):
+    try:  # 1574 (Chef 17.11., 18:31): der Disponent bleibt eine Sitzung, kein Selbstneustart; die Verdichtung hält sein Gespräch klein, keine Erinnerung; 2123 ebenso die Wache
+        if nie_neustart(pfad, sitzung):
             return
     except Exception:
         pass
@@ -250,7 +260,7 @@ FREI_BASH = (r"^\s*(do\s+|then\s+)?(cd \S+\s*$|git( -C \S+)? (add|commit|push|pu
 
 # 1520 (Chef 22.11., 13:34 „nicht ständig neue Sitzungen … nicht ewig lang“): Erinnerung und Sperre je Rolle in Token, aus der Erneuerungsrechnung
 # (Startlast gegen wachsenden Verlauf, Messung 22.11. in docs/vorgang/1520.md): günstigste Sperre aus 300/450/600 Tsd., Erinnerung bei 2/3.
-# Fehlt die Rolle, gilt STANDARD. Ausnahmen nach Chefentscheid, nicht aus der Rechnung: Sokrates (1643), Kaufrepo +200 Tsd. (818); Ford nie (1574).
+# Fehlt die Rolle, gilt STANDARD. Ausnahmen nach Chefentscheid, nicht aus der Rechnung: Sokrates (1643), Kaufrepo +200 Tsd. (818); nie bei Ford und Wache (1574, 2123; NIE_NEUSTART).
 # Je Rolle: Kosten je Schritt bei Sperre 300/450/600 Tsd. (Opus 5.5, 1h-Cache 8 $, Lesen 0,20 $, Ausgabe 20 $ je MTok; 76 Sitzungen 22.11. ab 07:00).
 STANDARD = (AB, SPERRE_AB)
 FEST_2711 = (300000, 450000)  # Chef 27.11., 10:57: 300/450 Tsd. dauerhaft für Werkzeug, Prüfer, Arbeitsplaner, Diogenes. Nicht ändern ohne Messung Kosten je fertigem Vorgang (Vorgang 2061) und Chefwort; Begründung Archiv „Neustart-Grenzen fest“. (Vorher UEBERGANG_2042, Chef 25.11., 22:45.)
@@ -260,7 +270,7 @@ SCHWELLEN = {
     "Arbeitsplaner": FEST_2711,  # 9: 6,92 / 8,17 / 9,57 ct, Minimum 197 Tsd.
     "Werkzeug": FEST_2711,      # 3: 7,29 / 8,55 / 9,94 ct, Minimum 197 Tsd.
     "Prüfer": FEST_2711,        # 2: 7,18 / 8,41 / 9,79 ct, Minimum 204 Tsd.
-    "Wache": STANDARD,         # 2: 9,51 / 10,44 / 11,70 ct, Minimum 256 Tsd.
+    "Wache": STANDARD,         # wirkt nicht: nie bei Ford und Wache, 2123 (NIE_NEUSTART). 2: 9,51 / 10,44 / 11,70 ct, Minimum 256 Tsd.
     "Homer": STANDARD,         # 1: 7,34 / 8,59 / 9,99 ct
     "Tagesbericht": STANDARD,  # 1: 6,39 / 7,70 / 9,12 ct
     "Welt": STANDARD,          # 1: 5,74 / 7,11 / 8,55 ct
@@ -377,7 +387,7 @@ def werkzeug(eingabe, art):
     if geschuetzt():
         return 0
     gesamt = letzte_groesse(pfad)
-    if ford:  # 1574: der Disponent bleibt eine Sitzung, weder Erinnerung noch Sperre
+    if ford or nie_neustart(pfad, sitzung):  # 1574, 2123: Disponent und Wache bleiben eine Sitzung, weder Erinnerung noch Sperre
         return 0
     ab, sperre = schwellen(rolle(pfad, sitzung), kauf())  # 1520: Tabelle je Rolle (818 Kaufrepo, 1643 Sokrates)
     if gesamt < ab:

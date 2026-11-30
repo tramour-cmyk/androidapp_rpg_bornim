@@ -48,7 +48,7 @@ Ausgabe, Zeile für Zeile auszuführen:
                                                                      create_session aus der Restdatei holen (sed -n Np aus dem Verweis)
   NACHRICHT <Rolle> | <session_id|-> | <Text>                        → (1739) send_message <Text> an die Sitzung; bei - (Ford) tut Ford es selbst
   TITEL <session_id> <Titel>                                        → (2042) laufende Einzelrolle (Disponent, Wache) mit altem Titel: set_session_title
-  (1739) offene Übergabezeile an eine Rolle ohne Sitzung → START dieser Rolle (Titel „<Rolle> – <Nr>: offene Übergabe“) oder angehängt an ihre START-Zeile; mit --sperre gibt der Lauf abgelaufene Fristen ruhender Halter frei (Zeile „NICHTS Übergabe: …“, schon gepusht)
+  (1739) offene Übergabezeile an eine Rolle ohne Sitzung → START dieser Rolle (Titel „<Rolle> – <Nr>: offene Übergabe“) oder angehängt an ihre START-Zeile; jeder Lauf gibt abgelaufene Fristen ruhender und Zeilen abgebrochener oder archivierter Halter frei (2112) (Zeile „NICHTS Übergabe: …“, schon gepusht)
   HÖCHSTDAUER <session_id> | <Rolle> | <Nr> | <Text>                → (1766, erst mit tools/1727-SCHARF und Wert in HOECHSTDAUER_MIN) interrupt_session, dann `vorgang.py rueckmeldung <Nr> "<Text>" --sitzung Ford`, pushen
   GUTHABEN … / LAUFSPERRE …                                         → (1804, erst mit tools/1727-SCHARF; tools/guthaben.py) Stufe nach 287 und Laufsperre aus Chefwort; lauf.py hält die Starts selbst an („NICHTS <Rolle>: Guthaben …“), Disponent startet nicht von Hand vorbei; lauf.py jeden Takt, nur START-Zeilen ruhen (1978)
   NACHHALTEN TT.MM.: …                                              → Ford führt LISTE-BETRIEB.md Schritt 8 aus (einmal am Tag ab 8 Uhr, 927)
@@ -1526,8 +1526,8 @@ def tagesbericht_start(heute, zusatz="", wurzel=None):
 
 
 def fristen_runde(ausgabe, seiten, docs=None):
-    """1739 (Befund 1, werkzeuge.md A): in jedem Lauf mit --sperre `vorgang.py offen --sitzungen` (still): eine angenommene Zeile mit
-    abgelaufener Frist, deren Halter nicht arbeitet, wird wieder offen (atomar auf origin/main, lokal nachgezogen), damit
+    """1739 (Befund 1, werkzeuge.md A), 2112: in jedem Lauf, auch ohne --sperre, `vorgang.py offen --sitzungen` (still): eine angenommene
+    Zeile mit abgelaufener Frist, deren Halter nicht arbeitet, oder deren Halter abgebrochen oder archiviert ist, wird wieder offen (atomar auf origin/main, lokal nachgezogen), damit
     uebergabe_zeilen sie im selben Lauf weitergibt. Arbeitet der Halter, wird gewartet. Rückgabe: Kennungen, die wieder offen sind."""
     try:
         import uebergabe as _ue
@@ -1537,7 +1537,7 @@ def fristen_runde(ausgabe, seiten, docs=None):
     except Exception as e:
         ausgabe.append("WARNUNG Fristen der Übergabezeilen nicht geprüft: %s (1739)" % e); return []
     frei = [z["k"] for z, _nr, wie in liste if wie.startswith("wieder offen")]
-    if frei: ausgabe.append("NICHTS Übergabe: %s wieder offen (Frist abgelaufen oder Halter abgebrochen; 1739, 1782: ein Neustart), schon auf origin/main" % ", ".join(frei))
+    if frei: ausgabe.append("NICHTS Übergabe: %s wieder offen (Frist abgelaufen oder Halter abgebrochen/archiviert; 1739, 1782, 2112: ein Neustart), schon auf origin/main" % ", ".join(frei))
     for z, nr, wie in liste:  # 1782 (3.3 Nr. 3), 1904 (D340.2): jede Zeile „steckt fest“ (frisch oder schon geschrieben) → Zeile an Sokrates nachholen
         if not (wie.startswith(_ue.FEST + " (zweites Mal") or z["z"].startswith(_ue.FEST)): continue
         if wie.startswith(_ue.FEST + " (zweites Mal"): grund = wie.split(": ", 1)[-1].rstrip(")").split(";")[0]
@@ -2443,7 +2443,7 @@ def main():
     def _so_sperre(nr):  # 1801
         if "Sokrates" not in sperren: sperren.append("Sokrates")
         sperr_nr["Sokrates"] = nr
-    if sperre: fristen_runde(ausgabe, seiten)  # 1739 Befund 1: abgelaufene Fristen je Lauf; 1782: vor Sokrates, damit „steckt fest“ im selben Lauf ankommt
+    fristen_runde(ausgabe, seiten)  # 2112: jeder Lauf (der Takt läuft ohne --sperre, 30.11. 00:53–08:33 nichts frei); 1739 Befund 1: abgelaufene Fristen je Lauf; 1782: vor Sokrates, damit „steckt fest“ im selben Lauf ankommt
     sokrates_zeilen(ausgabe, je_rolle, archiviert, vorgaenger, sperre=_so_sperre)  # 1763 C
     for rt in ("Rundblick", "Ideenlauf", "Wochenzählung"):  # 1907: Ideenlauf wie Rundblick; 2019: Wochenzählung
         try:

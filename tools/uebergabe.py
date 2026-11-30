@@ -13,7 +13,7 @@ Aufruf über vorgang.py (oder direkt):
                                               (list_sessions-Seiten oder Kurzform wie lauf.py) wird jede abgelaufene Frist eines Halters, der
                                               nicht working ist, wieder offen (Stundenrunde, verlorene Wecker); working: es wird gewartet.
                                               1782 (3.3 Nr. 3, 1727d L-S2/L-U8): beim ersten Mal „offen (wieder 1)“ (ein Neustart), beim
-                                              zweiten Mal „steckt fest“; ebenso, ohne die Frist abzuwarten, wenn der Halter abgebrochen ist
+                                              zweiten Mal „steckt fest“; ebenso, ohne die Frist abzuwarten, wenn der Halter abgebrochen oder archiviert ist (2112)
 
 Empfänger AN (1946): die Profile der Themenblöcke und das Büro (startbar.profile(): Arbeitsplaner, Regeln, Kampf, Figur, Kataloge,
 Welt, Klang, Oberfläche, Story, Technik, Werkzeug, Disponent, Prüfer, Tester), dazu Sokrates und „Fachkraft“ (= Fachprofil des
@@ -21,7 +21,8 @@ Themenblocks, lauf.py setzt es ein). Alte Rollennamen gelten nur bis zur Umschal
 Diogenes → Prüfer, Ford → Disponent, Perikles → Arbeitsplaner, Tom und Jerry → Fachkraft, Homer → Story; danach hält das Werkzeug an.
 
 Muster (erst nachsehen, wie andere es lösen): Warteschlange mit Sichtbarkeitsfrist (Amazon SQS visibility timeout, Celery acks_late):
-mindestens einmal zustellen, Quittung mit Frist statt „nie zweimal“, feste Kennung macht doppeltes Wecken harmlos. Zwei Schreiber: wie
+mindestens einmal zustellen; stirbt der Halter (abgebrochen, archiviert), sofort zurück in die Schlange wie Celery
+task_reject_on_worker_lost (2112), sonst Warten auf die Frist, Quittung mit Frist statt „nie zweimal“, feste Kennung macht doppeltes Wecken harmlos. Zwei Schreiber: wie
 der Zähler (940) ein Commit nur mit dieser einen Datei, auf origin/main gebaut (commit-tree), Push; abgewiesen → neu holen und neu
 anwenden. Darum gilt eine Quittung erst, wenn sie auf origin/main steht; zwei gleichzeitige „annehmen“ ergeben genau ein ANGENOMMEN.
 Ohne Netz oder außerhalb von main: Fehler, nichts geschrieben (eine Quittung, die keiner sieht, schützt nicht).
@@ -771,6 +772,8 @@ def freigeben():
         atomar(nr, f, "Übergaben %s freigegeben (1760)" % nr); n += 1
     print("FREIGEGEBEN: %d Vorgangsdatei(en); die Nachfolgesitzung liest `vorgang.py offen`" % n)
 
+BEENDET = ("abgebrochen", "archiviert")  # 1782, 2112 (Celery task_reject_on_worker_lost): Halter kommt nicht wieder → frei vor der Frist
+
 def _status(dateien):
     if not dateien: return None
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -779,7 +782,8 @@ def _status(dateien):
     for p in dateien:
         for s in kosten.sitzungen(p, []):
             b = s.get("status_bucket", "") + " " + s.get("session_status", "") + " " + s.get("_status", "")
-            st[s["id"]] = "working" if re.search(r"WORKING|RUNNING|working", b) else "abgebrochen" if re.search(r"failed|FAILED|abgebrochen", b) else "ruht"
+            st[s["id"]] = "working" if re.search(r"WORKING|RUNNING|working", b) else "abgebrochen" if re.search(r"failed|FAILED|abgebrochen", b) \
+                else "archiviert" if re.search(r"ARCHIVED|archived", b) else "ruht"  # 2112: archiviert kommt nie wieder, frei wie abgebrochen
     return st
 
 
@@ -845,12 +849,12 @@ def zeigen(liste, an=None, alle=False):
 
 def offen(an=None, sitzungen_dateien=(), still=False, alle=False):
     """still: nichts drucken (lauf.py ruft es je Lauf, 1739 Befund 1); Rückgabe [(Zeile, Nr, wie)].
-    1782: Frist abgelaufen und Halter ruht, oder Halter abgebrochen (auch vor der Frist) → beim ersten Mal „offen (wieder 1)“,
+    1782: Frist abgelaufen und Halter ruht, oder Halter abgebrochen oder archiviert (2112; auch vor der Frist) → beim ersten Mal „offen (wieder 1)“,
     beim zweiten Mal „steckt fest“ (wie „wieder offen …“ bzw. „steckt fest …“ in wie; lauf.py gibt es an Sokrates)."""
     st = _status(list(sitzungen_dateien)); jz = jetzt(); liste = []
     def frei_ab(z, m):
         h = (st or {}).get(m.group("sid"), "unbekannt" if st is None else "ruht")
-        if h == "abgebrochen": return h
+        if h in BEENDET: return h  # 1782, 2112: ohne die Frist abzuwarten
         if _zeit(m.group("bis"), jz.year) > jz: return None
         return h
     _main_zeilen_schliessen()  # 2041 c
@@ -859,7 +863,7 @@ def offen(an=None, sitzungen_dateien=(), still=False, alle=False):
         for z in zeilen(t):
             m = ANG.match(z["z"])
             h = frei_ab(z, m) if m else None
-            if h in ("ruht", "abgebrochen"): frei[z["k"]] = h
+            if h == "ruht" or h in BEENDET: frei[z["k"]] = h
             elif h:
                 liste.append((z, nr, "Frist abgelaufen, Halter %s%s" % (m.group("sid"), " arbeitet (warten)" if h == "working" else ", Status unbekannt (mit --sitzungen prüfen)")))
             elif ist_offen(z["z"]): liste.append((z, nr, "offen"))
@@ -868,13 +872,13 @@ def offen(an=None, sitzungen_dateien=(), still=False, alle=False):
             def f(alt, frei=frei):
                 for z in reversed(zeilen(alt)):
                     m = ANG.match(z["z"])
-                    if z["k"] in frei and m and frei_ab(z, m) in ("ruht", "abgebrochen"):
-                        alt = _ersetzen(alt, z, zurueck(z["z"], "abgebrochen" if frei[z["k"]] == "abgebrochen" else "Frist abgelaufen", jz, m.group("sid")))
+                    if z["k"] in frei and m and (frei_ab(z, m) == "ruht" or frei_ab(z, m) in BEENDET):
+                        alt = _ersetzen(alt, z, zurueck(z["z"], frei[z["k"]] if frei[z["k"]] in BEENDET else "Frist abgelaufen", jz, m.group("sid")))
                 return alt, None
-            atomar(nr, f, "Übergaben %s: Frist abgelaufen oder Halter abgebrochen (1760, 1782)" % ", ".join(sorted(frei)))
+            atomar(nr, f, "Übergaben %s: Frist abgelaufen oder Halter abgebrochen/archiviert (1760, 1782, 2112)" % ", ".join(sorted(frei)))
             for k, h in sorted(frei.items()):
                 z = next(x for x in zeilen(t) if x["k"] == k)
-                grund = "Halter abgebrochen" if h == "abgebrochen" else "Frist abgelaufen, Halter ruht"
+                grund = "Halter %s" % h if h in BEENDET else "Frist abgelaufen, Halter ruht"
                 liste.append((z, nr, ("wieder offen (%s)" % grund) if wieder(z["z"]) == 0 else "%s (zweites Mal: %s; 1782)" % (FEST, grund)))
     if an: liste = [x for x in liste if x[0]["an"].lower() == an.lower()]
     r = buero_rang()
