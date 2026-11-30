@@ -1546,3 +1546,4 @@
 2026-11-30 02:30:14	commit-pruefung	docs/chefsache/entscheiden/2071-film-aufzug.md: Abgleich nennt Archivtreffer nicht: 1284b D, Rattenbiss verdeckt; 1284a A, Biss sichtbar (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg 109	main
 2026-11-30 04:59:31	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/figur-2029-kopfteile
 2026-11-30 05:08:41	probelauf	1129 A 3b: `MESS=` gilt nur für eigene Mess- und Testläufe ohne Bild und Film. Für ein Bild oder einen Film `PROBE=<Nr>`; die Laufbremse (1766) gilt nur dafür.	claude/figur-2029-kopfteile
+2026-11-30 06:30:09	commit-pruefung	docs/chefsache/entscheiden/2080-startgrenze.md: Chef hat 2080 beantwortet (30.11., 06:09), die Vorlage bleibt stehen; im selben Commit löschen (383.3), bleibt die Frage offen: Zeit in Zeile 1 oder 2 d	main
