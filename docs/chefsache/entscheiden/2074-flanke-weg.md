@@ -1,5 +1,8 @@
 # 2074 · Beule an Garricks Flanke: neuen Weg „Korrekturform je Armwinkel“ als Probe bauen?
 Sokrates · 30.11., 11:38 · E Figuren · aus deinem Wort 29.11., 12:11 zur Beule unter dem Arm
+
+[Bild von 30.11., 11:38](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1138-2074-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Stauchen nimmt die Beule beim gehobenen Arm, reißt aber Kerbe und Loch am hängenden Arm; Vorschlag: eine eigene Form nur für den gehobenen Arm.
 Beim Chef, weil: Obergrenze B (2. „steckt fest“ in 2074); neue Richtung (Form im Spiel nach Armwinkel)
 
