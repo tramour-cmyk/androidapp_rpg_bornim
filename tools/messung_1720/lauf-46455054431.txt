@@ -1,0 +1,16 @@
+1720 Lauf 46455054431 (godot.yml bilder=1720, Stand 815ab6a339 = main 77d11b508f + Test, 30.11., 16:51-17:35)
+Protokoll VORN1720: Bodenpunkte falsch auf das Bild gerechnet (unproject_position im Bild des Projekts 1080x2340, Bild 540x1170),
+darum dort 59/59 usw. Nachgerechnet aus den Rohbildern und Bodenpunkten des Artefakts (Punkte halbiert), Umkreis 3, fast schwarz < 20:
+Schalter  Stelle            in Sicht  gesehen  nie gesehen
+alt       wald_11_19        4/59      0/0      0/0
+alt       tiefwald_9_12     0/0       0/0      3/3
+alt       hoehle_krogg      35/46     0/0      0/0
+alt       hoehle_10_9       9/13      0/0      9/9
+alt       dorf_12_12        0/46      0/0      0/0
+alt       dorf_blatt_19_15  0/0       9/58     0/0
+loch_aus  wald_11_19        18/59     0/0      0/0
+loch_aus  hoehle_krogg      40/46     0/0      0/0
+loch_aus  hoehle_10_9       9/13      0/0      9/9
+loch_aus  dorf_12_12        0/46      0/0      0/0
+nebel_aus: unbrauchbar (Sichtlinie aus von Anfang an, sichtbare Monster kamen heran, Kampf statt Bild; Stellen 4-6 fehlen).
+Ganzes Bild fast schwarz (Protokoll, richtig gerechnet): wald 79 %, tiefwald 94 %, hoehle_krogg 92 %, hoehle_10_9 96 %, dorf 60 %, dorf_blatt 66 %.

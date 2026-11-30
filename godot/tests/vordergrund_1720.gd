@@ -2,7 +2,7 @@ extends SceneTree
 # 1720 (Chef 18.11., 23:14, Bilder t300.3 Wald, t300.4 Hoehle): „Vordergrund deckt bis zur halben Bildflaeche schwarz ab (Baumkronen,
 # Felswand); Spielflaeche bleibt sichtbar“. Misst je Stelle in der Spielkamera (540 x 1170 wie am Handy, mittags, ohne Bedienleiste),
 # wie viel der gesehenen Spielflaeche um den Helden fast schwarz erscheint: Bodenpunkte (3 x 3 je Kachel) auf jeder begehbaren Kachel
-# im Umkreis von 3 Kacheln, die der Held gerade sieht (Nebel 2 = in Sicht: dort malt der Nebel nichts), auf das Bild gerechnet.
+# im Umkreis von 6 Kacheln, die der Held gerade sieht (Nebel 2 = in Sicht: dort malt der Nebel nichts), auf das Bild gerechnet.
 # Getrennt gezaehlt (nur zur Auskunft, nicht fuer Rot): Bodenpunkte auf gesehenen Kacheln ausser Sicht (Nebel 1) und auf nie gesehenen
 # (Nebel 0, bleibt nach der Spielregel schwarz). Mitte ist die Kachel des Helden, bei dorf_blatt_19_15 die Kachel der Kamera (19/15).
 # Fast schwarz: hellster Farbkanal unter 20 von 255. Begruendung: der Nebel malt Schwarz, das die Anpassung der Umgebung zum dunkelsten
@@ -15,7 +15,7 @@ extends SceneTree
 
 const DUNKEL := 20          # hellster Kanal darunter: fast schwarz (siehe Kopf)
 const GRENZE := 0.10        # Anteil fast schwarzer Bodenpunkte, ab dem die Stelle rot ist
-const UMKREIS := 3          # Kacheln um den Helden
+const UMKREIS := 6          # Kacheln um den Helden (Sicht am Tag 5,2, Fackel 6,5: nebel.gd)
 # Stellen des Auftrags 1720 (5. Umsetzen): Wald 11/19 und 9/12, Hoehle Krogg, Hoehle 10/9 mit Fackel, Dorf 12/12, Dorf mit Kamera der
 # Pruefblaetter (spiel.gd leute_blatt: Kamera auf Kachel 19/15, Held 25/9; 2124 Teil 2)
 const STELLEN := [["wald_11_19", "forest", Vector2i(11, 19)], ["tiefwald_9_12", "deep_forest", Vector2i(9, 12)],
@@ -35,7 +35,6 @@ func _arg(k: String, d := "") -> String:
 func _lauf() -> void:
 	var aus := _arg("aus")
 	if aus != "": DirAccess.make_dir_recursive_absolute(aus)
-	Testmodus.alles_sichtbar = _arg("nebel") == "aus"
 	Gebiet.ohne_loch = _arg("loch") == "aus"
 	Gebiet.vorn = _arg("vorn")
 	var spiel = load("res://spiel.tscn").instantiate()
@@ -60,6 +59,8 @@ func _lauf() -> void:
 		spiel.ui.mess.visible = false
 		spiel.ui.oben.visible = false
 		spiel.ui.leiste.visible = false
+		# Sichtlinie aus erst jetzt (Lauf 46455054431: vorher kamen sichtbare Monster heran, Kampf statt Bild)
+		Testmodus.alles_sichtbar = _arg("nebel") == "aus"
 		if s[0] == "dorf_blatt_19_15":   # wie leute_blatt: Kamera auf 19/15, der Held bleibt auf 25/9
 			var ziel := Node3D.new()
 			spiel.add_child(ziel)
@@ -102,7 +103,8 @@ func _messen(spiel, img: Image, h: Vector2i) -> Array:
 				for i in 3:
 					var p := Vector3(c.x + (i - 1) * 0.3 * Karte.TS, y0, c.z + (j - 1) * 0.3 * Karte.TS)
 					if cam.is_position_behind(p): continue
-					var q := cam.unproject_position(p)
+					# Lauf 46455054431: unproject_position rechnet im Bild des Projekts (1080x2340, canvas_items), das Bild ist 540x1170
+					var q := cam.unproject_position(p) * Vector2(img.get_size()) / cam.get_viewport().get_visible_rect().size
 					var x := int(q.x); var y := int(q.y)
 					if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height(): continue
 					var col := img.get_pixel(x, y)
