@@ -171,7 +171,7 @@ func _figur(name: String, volk: String, m: Node3D, bewegungen: Array, kampf: boo
 	var um: Dictionary = netz["umhang"]   # Lage -> ist Umhang
 	var rest := []
 	for i in sk.get_bone_count(): rest.append(sk.get_bone_global_rest(i))
-	var lage0 := _haut(netz, rest)
+	var lage0 := _ruhelage(netz, rest)
 	var V0: PackedVector3Array = lage0[0]
 	var N0: PackedVector3Array = lage0[1]
 	var gitter0 := _gitter(V0, netz["tri"])
@@ -417,6 +417,7 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 	var umhang := {}
 	var rand := PackedInt32Array()
 	var dyn := []
+	var ruhe := []
 	var knochen := {}
 	for i in sk.get_bone_count(): knochen[i] = sk.get_bone_name(i)
 	for me_ in sk.find_children("*", "MeshInstance3D", true, false):
@@ -459,6 +460,27 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 			var b0 := V.size()
 			V.append_array(vs); N.append_array(ns)
 			if not dyn_hier.is_empty(): dyn.append([me, b0, dyn_hier])
+			# 2126: Ruhebezug (was deckt was, Kantenlängen) eines umgehängten Umhangs ist das Netz vor dem Umhängen (Meta umhang_alt,
+			# skripte/umhang_hang.gd): gleiche Ecken und Dreiecke, Bezug damit derselbe wie an main; je Bild zählt das gezeichnete Netz
+			if me.has_meta("umhang_alt") and "--ruhe-neu" not in OS.get_cmdline_user_args():
+				var am := me.get_meta("umhang_alt") as ArrayMesh
+				if am != null and s < am.get_surface_count():
+					var aa := am.surface_get_arrays(s)
+					var avs: PackedVector3Array = (aa[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+					var ans: PackedVector3Array = (aa[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
+					if avs.size() == vs.size() and aa[Mesh.ARRAY_BONES] != null:
+						var af := am.surface_get_blend_shape_arrays(s)
+						var av0: PackedVector3Array = aa[Mesh.ARRAY_VERTEX]; var an0: PackedVector3Array = aa[Mesh.ARRAY_NORMAL]
+						for fi in af.size():
+							var fj := me.find_blend_shape_by_name(am.get_blend_shape_name(fi))
+							var w := me.get_blend_shape_value(fj) if fj >= 0 else 0.0
+							if absf(w) < 0.001: continue
+							var fv: PackedVector3Array = af[fi][Mesh.ARRAY_VERTEX]
+							var fn = af[fi][Mesh.ARRAY_NORMAL]
+							for i in avs.size():
+								avs[i] += (fv[i] - av0[i]) * w
+								if fn is PackedVector3Array and not (fn as PackedVector3Array).is_empty(): ans[i] += (fn[i] - an0[i]) * w
+						ruhe.append([b0, avs, ans, aa[Mesh.ARRAY_BONES], aa[Mesh.ARRAY_WEIGHTS], int(aa[Mesh.ARRAY_BONES].size() / avs.size()), bb, bp])
 			var nb := int(bs.size() / vs.size())
 			var cloak := ist_umhang(nm)
 			# Art je Ecke: Umhang; sonst Unterarm/Hand je Seite, Rumpf/Oberarm (größtes Gewicht)
@@ -513,7 +535,7 @@ func _sammle(sk: Skeleton3D) -> Dictionary:
 				if am_rand.has(wid[i]): rand.append(b0 + i)
 			teile.append([b0, vs.size(), bs, ws, nb, bb, bp])
 	if V.is_empty(): return {}
-	return {"dyn": dyn, "V_basis": V.duplicate(), "V": V, "N": N, "tri": tri, "lage": lage, "teile": teile, "lname": lname, "rand": rand, "art": art, "umhang": umhang}
+	return {"ruhe": ruhe, "dyn": dyn, "V_basis": V.duplicate(), "V": V, "N": N, "tri": tri, "lage": lage, "teile": teile, "lname": lname, "rand": rand, "art": art, "umhang": umhang}
 
 # 2126: Ecken der Netze mit Korrekturform des Umhangs zum Wert dieses Bildes (gemessen wird, was das Spiel zeichnet)
 func _dyn(netz: Dictionary) -> void:
@@ -554,6 +576,27 @@ func _haut(netz: Dictionary, posen: Array) -> Array:
 				var t: Transform3D = M[bs[i * n + k]]
 				p += (t * v) * w
 				q += (t.basis * nn) * w
+			V[b0 + i] = p
+			N[b0 + i] = q.normalized()
+	return [V, N]
+
+# 2126: Ruhelage; Netze mit Ruhebezug (umgehängter Umhang) aus dem Netz vor dem Umhängen
+func _ruhelage(netz: Dictionary, rest: Array) -> Array:
+	var l := _haut(netz, rest)
+	var V: PackedVector3Array = l[0]; var N: PackedVector3Array = l[1]
+	for r in netz["ruhe"]:
+		var b0: int = r[0]; var vs: PackedVector3Array = r[1]; var ns: PackedVector3Array = r[2]
+		var bs = r[3]; var ws = r[4]; var n: int = r[5]; var bb: PackedInt32Array = r[6]; var bp: Array = r[7]
+		var M := []
+		for k in bb.size(): M.append((rest[bb[k]] as Transform3D) * (bp[k] as Transform3D) if bb[k] >= 0 else Transform3D.IDENTITY)
+		for i in vs.size():
+			var p := Vector3.ZERO; var q := Vector3.ZERO
+			for k in n:
+				var w: float = ws[i * n + k]
+				if w <= 0.0: continue
+				var t: Transform3D = M[bs[i * n + k]]
+				p += (t * vs[i]) * w
+				q += (t.basis * ns[i]) * w
 			V[b0 + i] = p
 			N[b0 + i] = q.normalized()
 	return [V, N]
