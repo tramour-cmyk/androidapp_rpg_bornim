@@ -4,10 +4,10 @@ extends SceneTree
 #     ohne Einordnung ist rot
 #  2. jeder 3D-Ladeweg liefert ein komprimiertes Bild (ASTC/ETC2), wenn der Bauschritt (Bildlager.packe) gelaufen ist; meldet je Weg
 #     das Format (vorher roh = rot)
-#  3. discard-Stoffe fern: nach dem Aufbau einer Probekarte (Zellen wie 1484a) verwirft fern nur noch die Blattkarte (Stoff mit
-#     schnitt > 0 und ihr Zwilling, 1270.7 A Chef 29.11., 14:37: fern deckend ohne Ausschnitt = Fehler, ferne Äste hell und dick), mit
-#     Schablone; was nah verwirft, hat eine Schablone (Godot mobile zeichnet Stoffe mit Schablone nach allen ohne: „nach dem Deckenden“)
-#  4. Kampfort: Blattkarten (schnitt > 0) nach Kampfort._toon_all zählen; jede schneidet aus, mit Schablone
+#  3. Stoffe fern auf einer Probekarte (Zellen wie 1484a) wie früher: kein Stoff in der Variante DECKEND (1270.7 A, Chef 30.11., 06:09:
+#     deckend fern machte ferne Äste im Tiefwald heller und dicker, Bild 12707-tiefwald-a); jede Blattkarte (schnitt > 0 und ihr
+#     Zwilling) schneidet fern aus (Chef 29.11., 14:37); nah bleibt die Durchsicht
+#  4. Kampfort: Blattkarten (schnitt > 0) nach Kampfort._toon_all zählen; kein Stoff DECKEND
 # Aufruf: im Ordner godot mit -s res://tests/bilder_laub_1270_7.gd -> „BILDLAUB n Fehler“
 
 func _initialize() -> void: _lauf.call_deferred()
@@ -53,6 +53,10 @@ static func verwirft(m: Material) -> bool:
 	var sm := m as ShaderMaterial
 	if sm == null or sm.shader == null: return false
 	return sm.shader.code.contains("discard") and not sm.shader.code.contains("#define DECKEND")
+
+static func deckend(m: Material) -> bool:
+	var sm := m as ShaderMaterial
+	return sm != null and sm.shader != null and sm.shader.code.contains("#define DECKEND")
 
 static func schnitt_von(m: ShaderMaterial) -> float:
 	if m == null: return 0.0
@@ -171,11 +175,10 @@ func _lauf() -> void:
 	g.baue_gruppen(netz)
 	g.baue_zellen(netz)
 	if g.has_method("deckend_fern"): g.deckend_fern(netz)
-	var fern := 0
+	var deck := 0
 	var gesamt := 0
 	var karten := 0
 	var karten_deckend := 0
-	var karten_ohne := 0
 	for z in netz.get_children():
 		var mz := z as MeshInstance3D
 		for i in mz.mesh.get_surface_count():
@@ -185,26 +188,19 @@ func _lauf() -> void:
 			if blattkarte(m, g.zwilling):
 				karten += 1
 				if not verwirft(m) or schnitt_von(m) <= 0.0: karten_deckend += 1; print("  Blattkarte fern deckend ohne Ausschnitt: %s %s" % [mz.name, name])
-				elif not m.shader.code.contains("stencil_mode"): karten_ohne += 1; print("  Blattkarte fern ohne Schablone: %s %s" % [mz.name, name])
-			elif verwirft(m): fern += 1; print("  fern verwirft: %s %s" % [mz.name, name])
-	print("BILDLAUB discard-Stoffe fern ausser Blattkarten: %d von %d; Blattkarten Welt (Probekarte Wald) fern %d" % [fern, gesamt, karten])
-	pruefe("fern verwirft kein Stoff ausser den Blattkarten", fern, 0)
+			if deckend(m): deck += 1; print("  fern DECKEND: %s %s" % [mz.name, name])
+	print("BILDLAUB Stoffe fern DECKEND: %d von %d; Blattkarten Welt (Probekarte Wald) fern %d" % [deck, gesamt, karten])
+	pruefe("fern kein Stoff DECKEND (wie früher)", deck, 0)
 	pruefe("Blattkarten fern da (Probekarte)", karten > 0, true)
 	pruefe("Blattkarte fern deckend ohne Ausschnitt", karten_deckend, 0)
-	pruefe("Blattkarte fern schneidet mit Schablone (nach dem Deckenden)", karten_ohne, 0)
-	# nah: Durchsicht wie bisher, aber jeder verwerfende Stoff mit Schablone (nach dem Deckenden gezeichnet)
+	# nah: Durchsicht wie bisher
 	for z in g.zellen: g.zelle_setzen(z, true)
-	var nah_ohne := 0
 	var nah := 0
 	for z in netz.get_children():
 		var mz := z as MeshInstance3D
 		for i in mz.mesh.get_surface_count():
-			var m := mz.get_surface_override_material(i)
-			if verwirft(m):
-				nah += 1
-				if not (m as ShaderMaterial).shader.code.contains("stencil_mode"): nah_ohne += 1; print("  nah verwirft ohne Schablone: %s %d" % [mz.name, i])
-	print("BILDLAUB discard-Stoffe nah: %d, davon ohne Schablone %d" % [nah, nah_ohne])
-	pruefe("nah verwirft nur mit Schablone (nach dem Deckenden)", nah_ohne, 0)
+			if verwirft(mz.get_surface_override_material(i)): nah += 1
+	print("BILDLAUB discard-Stoffe nah: %d" % nah)
 	pruefe("nah bleibt die Durchsicht (Laub, Rinde verwerfen)", nah > 0, true)
 	netz.free()
 	g.free()
@@ -222,14 +218,13 @@ func _lauf() -> void:
 	var ko = load("res://kampf/kampfort.gd").new()
 	ko._toon_all(kw)
 	var kk := 0
-	var kk_falsch := 0
+	var kdeck := 0
 	for i in kmi.mesh.get_surface_count():
 		var m := kmi.get_surface_override_material(i) as ShaderMaterial
-		if schnitt_von(m) > 0.0:
-			kk += 1
-			if not verwirft(m) or not m.shader.code.contains("stencil_mode"): kk_falsch += 1
+		if schnitt_von(m) > 0.0: kk += 1
+		if deckend(m): kdeck += 1
 	print("BILDLAUB Blattkarten Kampfort (schnitt > 0 nach _toon_all): %d" % kk)
-	pruefe("Kampfort: Blattkarte schneidet mit Schablone", kk_falsch, 0)
+	pruefe("Kampfort: kein Stoff DECKEND (wie früher)", kdeck, 0)
 	ko.free()
 	kw.free()
 	print("BILDLAUB %d Fehler" % fehler)

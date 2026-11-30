@@ -3354,7 +3354,7 @@ func ueberzeichnung_bilder() -> void:
 # 1270.7 Beleglauf (Nr. 2 Texturen gepackt, Nr. 3 Laub fern deckend): --laub1270_7=<ordner> wie --grafik698 (540×1170, mobile), Wald
 # 11/19 und Tiefer Flüsterwald 9/12 um 12 Uhr, Stufe Niedrig (wie 1270.6); Zeilen LAUB1270_7 mit Grafikzeit, Grafikspeicher (Godot)
 # und dem Bildspeicher der 3D-Ladewege, aus den Formaten gerechnet (Bildlager.byte; am Rechner packt Godot ASTC beim Hochladen aus,
-# darum zählt Godot dort roh). Alt: BILDLAGER=0 DECKEND_FERN=0
+# darum zählt Godot dort roh). Alt: BILDLAGER=0; DECKEND_FERN=1 schaltet das deckende Zeichnen fern zur Messung an (seit 1270.7 A aus)
 func laub_bilder() -> void:
 	var dir := ""
 	for a in OS.get_cmdline_user_args():
@@ -3398,7 +3398,7 @@ func laub_bilder() -> void:
 		print("LAUB1270_7 %s: Grafikzeit %.1f ms je Bild, Bilder/s %.1f, Zeichenaufrufe %d, Grafikspeicher %.0f MB (Bilder %.0f MB), 3D-Bilder gerechnet %s, Bildlager %s, Deckend fern %s" % [o[0],
 			1000.0 / maxf(float(gw.get("fps", 0.0)), 0.001) if not gw.is_empty() else -1.0, float(w["fps"]), int(w["zeichen"]),
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
-			Bildlager.byte_text(), "aus" if Bildlager.aus else "an", "aus" if OS.get_environment("DECKEND_FERN") == "0" else "an"])
+			Bildlager.byte_text(), "aus" if Bildlager.aus else "an", "an" if OS.get_environment("DECKEND_FERN") == "1" else "aus"])
 		await knips("%s/%s.png" % [dir, o[0]])
 	Grafik.zwang = -1
 	print("LAUB1270_7 fertig")

@@ -595,7 +595,8 @@ func baue_zellen(n: Node) -> void:
 # (laub), den Gruppen (weg) und ausgeschnittenen Stoffen (auch die Zwillinge der Blattkarten 831 fern, 1270.7 A). Was weiter
 # verwirft, bekommt eine Schablone: Godot mobile zeichnet Stoffe mit Schablone nach allen ohne
 # (render_forward_mobile.h SortByKeyAndStencil, Godot 4.5-stable, gelesen 29.11.), render_priority wirkt im Deckenden nicht.
-# DECKEND_FERN=0 schaltet ab (Vergleich alt, Beleglauf)
+# 1270.7 A (Chef 30.11., 06:09): aus, ferne Aeste im Tiefwald wurden damit heller und dicker (Bild 12707-tiefwald-a); nur mit
+# DECKEND_FERN=1 an (Messung)
 static var deckend_shader := {}   # Shader -> Variante DECKEND
 static var schablone_shader := {} # Shader -> derselbe mit Schablone (ohne Wirkung: immer, nichts schreiben)
 static func deckend(sh: Shader) -> Shader:
@@ -614,7 +615,7 @@ static func mit_schablone(sh: Shader) -> Shader:
 	return schablone_shader[sh]
 
 func deckend_fern(n: Node) -> void:
-	if OS.get_environment("DECKEND_FERN") == "0": return
+	if OS.get_environment("DECKEND_FERN") != "1": return
 	var bleibt := {}   # Stoffe, die verwerfen muessen
 	for m in laub: bleibt[m] = true
 	for key in gruppen:
