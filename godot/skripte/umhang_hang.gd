@@ -25,6 +25,7 @@ const BEIN := ["thigh", "calf", "foot", "ball"]
 const RUMPF := ["pelvis", "spine", "neck", "clavicle", "upperarm"]
 const UEBER := 0.18                  # Oberarmlängen: so weit ragt der Umhang in „Stehen“ höchstens über Schulter und Oberarm (Mensch an main: 0,11 links, 0,22 rechts; Zwerg 0,26 und 0,33)
 const OBEN := Vector2(1.3, 0.9)      # Oberarmlängen unter dem Schultergelenk: Schlüsselbein aus – voll (die Kappe um den Oberarm folgt ihm wie an main, sonst sticht der Ärmel durch)
+const ACHSEL := Vector2(0.45, 0.9)  # Oberarmlängen um das Schultergelenk: Oberarmgewicht bleibt voll – geht ans Schlüsselbein (Schulterstück und Ärmel heben die Kappe mit, sonst stechen sie durch)
 const MITTE := Vector2(0.1, 0.4)     # Schulterbreiten (halbe) von der Mitte: Schlüsselbein aus – voll
 const SEITE := Vector2(0.8, 1.3)     # Schulterbreiten: Bein voll – Becken voll
 const ANGEL := 0.5                   # Schulterbreiten: ab hier weicht die Bahn aus
@@ -122,7 +123,7 @@ static func _land(sk_: Skeleton3D, ref: Array) -> Dictionary:
 	var sl: Vector3 = (ref[sk_.find_bone("upperarm_l")] as Transform3D).origin
 	var sr: Vector3 = (ref[sk_.find_bone("upperarm_r")] as Transform3D).origin
 	var el: Vector3 = (ref[sk_.find_bone("lowerarm_l")] as Transform3D).origin
-	return {"u": sl.distance_to(el), "xs": absf(sl.x - sr.x) * 0.5, "xm": (sl.x + sr.x) * 0.5, "ys": (sl.y + sr.y) * 0.5,
+	return {"sl": sl, "sr": sr, "u": sl.distance_to(el), "xs": absf(sl.x - sr.x) * 0.5, "xm": (sl.x + sr.x) * 0.5, "ys": (sl.y + sr.y) * 0.5,
 		"yh": (ref[sk_.find_bone("pelvis")] as Transform3D).origin.y, "y3": (ref[sk_.find_bone("spine_03")] as Transform3D).origin.y}
 
 static func _seite(n: String) -> String:
@@ -260,7 +261,9 @@ static func _bau(mi: MeshInstance3D, sk_: Skeleton3D, ref: Array, land: Dictiona
 				var bn: String = bname[bi]
 				var sd_ := _seite(bn)
 				if sd_ != "" and (bn.begins_with("clavicle") or ARM.any(func(x): return bn.begins_with(x))) and name_bind.has("clavicle_" + sd_):
-					schl[sd_] += w
+					var bleibt := (1.0 - smoothstep(ACHSEL.x * u, ACHSEL.y * u, p.distance_to(land["s" + sd_]))) if bn.begins_with("upperarm") else 0.0
+					schl[sd_] += w * (1.0 - bleibt)
+					if bleibt > 0.0: g[bi] = g.get(bi, 0.0) + w * bleibt
 				elif BEIN.any(func(x): return bn.begins_with(x)):
 					g[bi] = g.get(bi, 0.0) + w * (1.0 - s_)
 					g[name_bind["pelvis"]] = g.get(name_bind["pelvis"], 0.0) + w * s_
