@@ -2,7 +2,7 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 30.11., 02:19 (lauf.py)
+**Stand:** 30.11., 02:24 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
@@ -15,3 +15,5 @@
 | Technik | [Technik · Heike · 1270.7 Frage (Ursache helle Äste)](https://claude.ai/code/session_01Hmoj76VSzsRb7kuaP7p6xt) | 1270.7 | – | 30.11., 01:12 |
 | Prüfer | [Arne – Prüfer – frei](https://claude.ai/code/session_01Hmoj77WmQi8eWofMF7B1o2) | Betrieb | – | 30.11., 01:50 |
 | Sokrates | [Sokrates – Leitung (30.11.)](https://claude.ai/code/session_01Hmoj767Uf5x4X8Wp2j5gkH) | Betrieb | – | 30.11., 02:12 |
+| Werkzeug | [Jonas – in Arbeit – 1642 – Änderung 1 Rollenspiegel](https://claude.ai/code/session_01Hmoj77HAqcKtzpJqgovnzH) | 1642 | – | 30.11., 02:20 |
+| Werkzeug | [Emil – in Arbeit – 2100 – Formprüfung vorgang.py pruefen kennt Besitzer …](https://claude.ai/code/session_01Hmoj7773PimuJSW1acasJn) | 2100 | – | 30.11., 02:20 |
