@@ -13,6 +13,8 @@ extends SceneTree
 const STUFEN := [0.0, 0.01, 0.02, 0.035, 0.05, 0.07, 0.1, 0.15]
 const KANAELE := ["R", "G", "B"]
 const DIAG := ["debanding", "hdr2d", "neutral", "linear", "belichtung4"]
+# 2127 Befund 2 (Sokrates 30.11., 15:25): Einzelschalter fürs Standardmaterial in der Sonne (--diag2, nur Tag)
+const DIAG2 := ["ohne_schatten", "umgebung0", "sonne0", "lambert", "cull_aus", "ohne_schatten_umgebung0", "umgebung0_lambert_cull_aus"]
 const ZELLE := 1.0
 
 var licht: Licht
@@ -79,6 +81,11 @@ func _lauf() -> void:
 				root.add_child(n)
 				flaechen.append([mats[mi], ki, si, n])
 	var diag := OS.get_cmdline_user_args().has("--diag")
+	if OS.get_cmdline_user_args().has("--diag2"):
+		for st in ["spiel"] + DIAG2:
+			await _ort("tag")
+			_diag2(st)
+			await _miss("tag", st, false)
 	for ort in ["tag", "hoehle"]:
 		await _ort(ort)
 		await _miss(ort, "spiel", true)
@@ -91,6 +98,7 @@ func _lauf() -> void:
 	quit(1 if fehler > 0 or faelle == 0 else 0)
 
 func _ort(ort: String) -> void:
+	licht.sonne.shadow_enabled = true
 	root.use_debanding = false
 	root.use_hdr_2d = false
 	Licht.setze_gluehen(licht.env)
@@ -113,6 +121,16 @@ func _ort(ort: String) -> void:
 		licht.get_node("Fackel2127").visible = true
 	elif licht.has_node("Fackel2127"):
 		licht.get_node("Fackel2127").visible = false
+
+func _diag2(st: String) -> void:
+	for f in flaechen:
+		if f[0] != "standard": continue
+		var m: StandardMaterial3D = (f[3] as MeshInstance3D).material_override
+		m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT if st.contains("lambert") else BaseMaterial3D.DIFFUSE_BURLEY
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED if st.contains("cull_aus") else BaseMaterial3D.CULL_BACK
+	licht.sonne.shadow_enabled = not st.contains("ohne_schatten")
+	if st.contains("umgebung0"): licht.env.ambient_light_energy = 0.0
+	if st == "sonne0": licht.sonne.light_energy = 0.0
 
 func _diag(st: String) -> void:
 	match st:
