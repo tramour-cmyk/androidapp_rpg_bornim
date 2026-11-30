@@ -5,19 +5,21 @@
 import re, sys
 from PIL import Image, ImageDraw, ImageFont
 quelle, log, wer, ziel, ca, cn = sys.argv[1:7]
+ARTEN = (sys.argv[7] if len(sys.argv) > 7 else 'alt,neu').split(',')
+NAME = {'alt': 'alt = main %s' % ca, 'neu': 'neu = Zweig %s' % cn, 'lagen': 'neu, Rückseiten magenta (Lagen)'}
 PX = 1080 / 3.4   # Bildpunkte je Meter (Kamera.NAH, KEEP_WIDTH)
 try: F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 15)
 except OSError: F = ImageFont.load_default()
 GOLD = (235, 220, 170)
 pos = {}
 for z in open(log):
-    m = re.match(r'BILD2131 (\w+) \S+_(alt|neu)\.png Kopf (-?\d+) (-?\d+) Hals (-?\d+) (-?\d+) Fuss (-?\d+) (-?\d+)', z)
+    m = re.match(r'BILD2131 (\w+) \S+_(alt|neu|lagen)\.png Kopf (-?\d+) (-?\d+) Hals (-?\d+) (-?\d+) Fuss (-?\d+) (-?\d+)', z)
     if m and m.group(1) == wer: pos[m.group(2)] = [int(x) for x in m.groups()[2:]]
 W = 400
 bild = Image.new('RGB', (2 * W, 900), (20, 18, 16)); d = ImageDraw.Draw(bild)
 d.text((8, 6), '%s, vorn, Stehen - Spielkamera Handy (1080x2340), Dorf' % wer.capitalize(), font=F, fill=GOLD)
 y_unten = 0
-for s, (art, c) in enumerate([('alt', 'alt = main %s' % ca), ('neu', 'neu = Zweig %s' % cn)]):
+for s, (art, c) in enumerate([(a, NAME[a]) for a in ARTEN]):
     img = Image.open('%s/%s_%s.png' % (quelle, wer, art)).convert('RGB')
     kx, ky, hx, hy, fx, fy = pos[art]
     kasten = (hx - int(0.13 * PX), ky, hx + int(0.13 * PX), hy + int(0.10 * PX))

@@ -23,6 +23,10 @@ uniform float glanz_kette = 0.5;
 uniform float kette_lampe = 1.0;   // 348.6 Kette nachts (held.gd): Metall unter Lampe und Fackel, Anteil Streulicht
 uniform float kette_umgebung = 1.0;   // dazu Anteil der Umgebung an der Kette (nachts 0,7)
 uniform float rueckseite = 0.0;    // 376.1 Halszacken (Helfer 22:3x: Innenseite des Kettenkragens): 1 Rueckseiten magenta (Messen), 2 Rueckseiten im Schatten ohne fill
+// 2131 (Fund Karla 2121: Bram, grauer Saum der Hemd-Innenseite am Hals): Innenseiten der Kleidung (Rueckseiten) liegen im Schatten des
+// eigenen Koerpers, von der Sonne abgewandt, und zeigten den Stoff grau; mit 1 Licht wie eine Flaeche zur Kamera, ohne Schatten (Stofffarbe,
+// wie Epic TwoSidedSign: Rueckseite eigens faerben). heldfigur.gd baue setzt es an Held und Leuten
+uniform float innen_hell = 0.0;
 uniform float kette_aus = 0.0;     // nur zum Messen (376.1 Halszacken): Kette (Eckfarbe alpha 0,25-0,7) so viele Meter laengs der Normale hinaus
 uniform vec3 toenung = vec3(1.0);   // 376.1 Held: Haut und Haar getoent (heldfigur.gd): Zielton linear
 uniform float toen_hell = 0.0;     // > 0: Helligkeit des Bildes am Zielton (Bildhelligkeit / toen_hell), sonst Faktor toenung
@@ -78,6 +82,7 @@ varying vec3 wpos;
 varying float v_eisen;
 varying float v_kette;
 varying float v_hinten;
+varying float v_innen;
 void vertex() {
 	if (kette_aus > 0.0 && COLOR.a >= 0.25 && COLOR.a < 0.7) VERTEX += NORMAL * kette_aus;
 	// 1675 (Chef 18.11., 15:57: Schild vor dem Koerper, nichts scheint durch; Quelle godotshaders.com „Depth adjustment for Clipping
@@ -169,6 +174,10 @@ void fragment() {
 	float rl = rand_licht(rand_boden(wpos, -INV_VIEW_MATRIX[2].xyz), INV_VIEW_MATRIX);
 	ALBEDO *= rl; EMISSION *= rl;
 	v_hinten = (rueckseite > 1.5 && !FRONT_FACING) ? 1.0 : 0.0;
+	v_innen = (innen_hell > 0.5 && !FRONT_FACING) ? 1.0 : 0.0;
+	// 2131 Ü3 (Bild 20:59, ba7c4e7ebf: grau blieb): die umgedrehte Normale der Innenseite zeigt am Kragen nach unten-vorn, weg von der
+	// Sonne (Dorf mittags zur Sonne -0,17/0,86/0,49, dazu fast senkrecht); die Innenseite bekommt darum Licht wie eine Flaeche zur Kamera
+	if (v_innen > 0.5) NORMAL = VIEW;
 	if (rueckseite > 0.5 && rueckseite < 1.5 && !FRONT_FACING) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(1.0, 0.0, 1.0);
@@ -180,7 +189,7 @@ void fragment() {
 }
 void light() {
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	float l = ndl * ATTENUATION;
+	float l = ndl * mix(ATTENUATION, 1.0, LIGHT_IS_DIRECTIONAL ? v_innen : 0.0);   // 2131: Innenseite ohne Schatten der Sonne
 	float b;
 	if (LIGHT_IS_DIRECTIONAL) b = smoothstep(0.38, 0.5, l) * 0.45 + smoothstep(0.04, 0.12, l) * 0.55;   // Sonne, Mond: drei Stufen, weiche Kante
 	else b = ndl * smoothstep(0.0, 1.0, ATTENUATION) * mix(1.0, kette_lampe, v_kette + v_eisen);              // Lampen, Fackel: weicher Schein
