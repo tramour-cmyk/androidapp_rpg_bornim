@@ -4,19 +4,20 @@ extends SceneTree
 # gerechnet (Laufbremse 1766): die Netze des Spiels (HeldFigur.person/baue, gehäutet wie durchstich_1631) werden wie die Dorfkamera
 # gesehen (orthogonal, Neigung 30 Grad, Bildbreite Kamera.NAH auf 1080 Punkte) und je Bildpunkt mit Tiefe gezeichnet; Rückseiten gehen
 # wie in toon.gdshader (rueck, HeldFigur.RUECK) längs des Blicks zurück. Innenseite = Dreieck eines Kleidnetzes, dessen Normale vom Blick
-# weg zeigt. Kasten Hals: Kopfknochen bis HALS_UNTEN unter neck_01, HALS_BREIT je Seite. Fehler ist der Blick ins Kleid: Innenseite,
-# hinter der nichts mehr liegt (Bram: Rückenstoff innen, wo Schulter- und Nackenhaut fehlt); Innenseite vor dem eigenen Stoff (Kragen,
-# der nach außen fällt, Gwennas Kapuzenrand) zählt nur in der Spalte gesamt.
-# Sperrklinke kragen_2131.json (wie durchstich_1631.json): je Figur höchstens der gespeicherte Wert Blick ins Kleid, fehlt er, GRENZE.
-# Rot (Ende 1), wenn eine Figur darüber liegt. Neu schreiben (nur nach Befund, nie um rot zu umgehen): -- --schreiben.
+# weg zeigt. Kasten Hals: Kopfknochen bis HALS_UNTEN unter neck_01, HALS_BREIT je Seite. Ursache des grauen Saums (2131 Ü3): die
+# Innenseite liegt im Schatten des eigenen Körpers, das Spiel zeigte sie grau (toon.gdshader light, ATTENUATION). Fehler (grau) ist jede
+# sichtbare Innenseite am Hals, deren Material innen_hell nicht setzt; mit innen_hell bekommt sie Licht wie die Außenseite (Stofffarbe).
+# Rot (Ende 1), wenn eine Figur über GRENZE liegt. Spalten gesamt und Blick ins Kleid (nichts dahinter) nur zur Auskunft.
+# --karte: Lagenbild (o Haut/anderes, = Kleid außen, # graue Innenseite vor Haut/Kleid, % graue Innenseite ohne etwas dahinter,
+# + Innenseite in Stofffarbe, S Haut dichter als HAUT_SPALT vor Kleid außen).
 # Ohne Kaufdateien „ohne Kauf“, Ende 0.
 # Aufruf: godot --headless --path godot -s res://tests/kragen_2131.gd [-- --nur=L_bram --karte]
 const GRENZE := 0
 const HALS_UNTEN := 0.10
 const HALS_BREIT := 0.13
 const NEIGUNG := 30.0
-const SCHWELLE := "res://tests/kragen_2131.json"
 const PUNKT := Kamera.NAH / 1080.0   # Meter je Bildpunkt (KEEP_WIDTH, Handy 1080 breit)
+const HAUT_SPALT := 0.03   # Haut, die weniger als das vor einer Kleid-Außenseite liegt, sticht durch
 const AUSSER := ["Eye", "Brow", "Lash", "Teeth", "Tongue"]   # liegen im Kopf, decken den Hals nicht
 
 var nur := ""
@@ -50,9 +51,6 @@ func _lauf() -> void:
 	for h in ["Wachsoldat", "Zauberlehrling", "Jägerkind", "Klosterschüler", "Wanderer"]:
 		for g in ["m", "w"]:
 			if HeldFigur.da(h, g): faelle.append([String(HeldFigur.tracht({"herkunft": h, "aussehen": {"geschlecht": g}})["modell"]), [h, g]])
-	var alt := {}
-	if FileAccess.file_exists(SCHWELLE): alt = JSON.parse_string(FileAccess.get_file_as_string(SCHWELLE))
-	var neu := {}
 	var rot := 0
 	var zeilen: Array = []
 	for fall in faelle:
@@ -65,15 +63,11 @@ func _lauf() -> void:
 		if m == null:
 			print("KRAGEN2131 FEHLER %s nicht gebaut" % fall[0]); rot += 1; continue
 		var e: Array = await _figur(String(fall[0]), m)
-		var gr := int(alt.get(String(fall[0]), GRENZE))
+		var gr := GRENZE
 		var ok: bool = e[0] >= 0 and e[0] <= gr
 		if not ok: rot += 1
-		neu[String(fall[0])] = e[0]
-		zeilen.append("| %s | %d | %d | %d | %s |" % [fall[0], e[0], gr, e[1], "gut" if ok else "ROT"])
-	print("KRAGEN2131 TABELLE\n| Figur | Blick ins Kleid (Punkte) | Grenze | Innenseite am Hals gesamt | Urteil |\n|---|---|---|---|---|\n" + "\n".join(zeilen))
-	if "--schreiben" in OS.get_cmdline_user_args():
-		FileAccess.open(SCHWELLE, FileAccess.WRITE).store_string(JSON.stringify(neu, "\t", true) + "\n")
-		print("KRAGEN2131 Schwelle geschrieben")
+		zeilen.append("| %s | %d | %d | %d | %d | %s |" % [fall[0], e[0], gr, e[1], e[2], "gut" if ok else "ROT"])
+	print("KRAGEN2131 TABELLE\n| Figur | graue Innenseite am Hals (Punkte) | Grenze | Innenseite am Hals gesamt | davon Blick ins Kleid | Urteil |\n|---|---|---|---|---|---|\n" + "\n".join(zeilen))
 	print("KRAGEN2131 ENDE %d Figuren, %d rot" % [zeilen.size(), rot])
 	quit(1 if rot > 0 else 0)
 
@@ -125,6 +119,8 @@ func _figur(name: String, m: Node3D) -> Array:
 	var roh := PackedFloat32Array(); roh.resize(bw * bh)
 	var tiefe2 := PackedFloat32Array(); tiefe2.resize(bw * bh); tiefe2.fill(INF)
 	var art2 := PackedByteArray(); art2.resize(bw * bh); art2.fill(0)   # dasselbe ohne Kleid-Innenseiten: was läge dahinter
+	var tiefe3 := PackedFloat32Array(); tiefe3.resize(bw * bh); tiefe3.fill(INF)   # vorderste Kleid-Außenseite
+	var grau := PackedByteArray(); grau.resize(bw * bh); grau.fill(0)   # Innenseite, die das Spiel im Schatten zeigt (innen_hell aus)
 	var netze := PackedStringArray()
 	for me_ in sk.find_children("*", "MeshInstance3D", true, false):
 		var me := me_ as MeshInstance3D
@@ -139,6 +135,9 @@ func _figur(name: String, m: Node3D) -> Array:
 			var bi := sk.find_bone(bn) if bn != "" else me.skin.get_bind_bone(k)
 			M.append((_posen[bi] as Transform3D) * me.skin.get_bind_pose(k) if bi >= 0 else Transform3D.IDENTITY)
 		for s in me.mesh.get_surface_count():
+			var mat_ = me.get_active_material(s)
+			var ih = (mat_ as ShaderMaterial).get_shader_parameter("innen_hell") if mat_ is ShaderMaterial else null
+			var hell: bool = ih != null and float(ih) > 0.5
 			var a := me.mesh.surface_get_arrays(s)
 			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 			var ns = a[Mesh.ARRAY_NORMAL]; var bs = a[Mesh.ARRAY_BONES]; var ws = a[Mesh.ARRAY_WEIGHTS]; var ix = a[Mesh.ARRAY_INDEX]
@@ -185,13 +184,17 @@ func _figur(name: String, m: Node3D) -> Array:
 						if l1 < 0.0 or l2 < 0.0 or l3 < 0.0: continue
 						var z := l1 * A.z + l2 * B.z + l3 * C.z + zur
 						var j := py * bw + px
+						if kl and not innen and z < tiefe3[j]: tiefe3[j] = z
 						if not (kl and innen) and z < tiefe2[j]:
 							tiefe2[j] = z; art2[j] = 1 if kl else 3
 						if z >= tiefe[j]: continue
 						tiefe[j] = z
 						roh[j] = z - zur
 						art[j] = (2 if innen else 1) if kl else 3
+						grau[j] = 1 if kl and innen and not hell else 0
 	var innen := 0
+	var g := 0
+	for j in grau.size(): g += grau[j]
 	var hinter := [0, 0, 0, 0]
 	for j in art.size():
 		if art[j] == 2:
@@ -202,15 +205,20 @@ func _figur(name: String, m: Node3D) -> Array:
 		for j in art.size(): if art[j] == 2 and art2[j] == 3: spalt.append(snappedf(tiefe2[j] - roh[j], 0.005))
 		spalt.sort()
 		print("KRAGEN2131 %s Abstand Innenseite bis Haut dahinter (m), sortiert: %s" % [name, spalt.slice(0, 200, 10)])
-	print("KRAGEN2131 %s: Blick ins Kleid %d Punkte (Innenseite am Hals %d, dahinter Kleid außen %d, Haut/anderes %d; Kasten %dx%d, Netze %s; * Kleid)" % [
-		name, n, innen, hinter[1], hinter[3], bw, bh, ",".join(netze)])
+	print("KRAGEN2131 %s: grau %d, Blick ins Kleid %d Punkte (Innenseite am Hals %d, dahinter Kleid außen %d, Haut/anderes %d; Kasten %dx%d, Netze %s; * Kleid)" % [
+		name, g, n, innen, hinter[1], hinter[3], bw, bh, ",".join(netze)])
 	if karte:   # Bild von oben nach unten: # Innenseite, = Kleid außen, o Haut/anderes, . nichts
 		var z := PackedStringArray()
 		for py in range(bh - 1, -1, -1):
 			var s := ""
-			for px in bw: s += ".=#o"[art[py * bw + px]]
+			for px in bw:
+				var j := py * bw + px
+				if art[j] == 3 and tiefe3[j] - tiefe[j] < HAUT_SPALT: s += "S"   # Haut dicht vor Kleid-Außenseite: Haut durch Stoff
+				elif art[j] == 2 and grau[j] == 0: s += "+"   # Innenseite in Stofffarbe (innen_hell)
+				elif art[j] == 2: s += "%" if art2[j] == 0 else "#"   # % Blick ins Kleid (nichts dahinter), # Innenseite vor Haut/Kleid
+				else: s += ".=#o"[art[j]]
 			z.append(s)
 		print("\n".join(z))
 	m.queue_free()
 	await process_frame
-	return [n, innen]
+	return [g, innen, n]
