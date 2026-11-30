@@ -1,0 +1,16 @@
+Beleglauf (ms, Lavapipe): | Person | alt ganz | modular ganz | alt glTF lesen+Bau | modular glTF lesen+Bau |
+| bram | 195 | 135 | 126 | 60 |
+| gwenna | 170 | 133 | 111 | 53 |
+| Grundkörper M (einmal je Spielstart) | – | 88 | – | 67 |
+| Grundkörper W (einmal je Spielstart) | – | 104 | – | 82 |
+Faktor glTF modular/alt 0.478; Grundkörper M 0.53, W 0.74 einer alten Person
+| Ort | heute (92fd32ddf7) Laden / Leute, Tiere / Anteil | modular geschätzt Laden / Leute, Tiere / Anteil |
+|---|---|---|
+| village | 4367 / 1481 / 33.9 % | 4224 / 1338 / 31.7 % |
+| inn | 651 / 355 / 54.5 % | 522 / 226 / 43.3 % |
+| shop | 530 / 167 / 31.5 % | 472 / 109 / 23.1 % |
+| elder | 422 / 161 / 38.2 % | 374 / 113 / 30.2 % |
+| temple | 539 / 298 / 55.3 % | 440 / 199 / 45.2 % |
+| forest | 2133 / 530 / 24.8 % | 2069 / 466 / 22.5 % |
+| deep_forest | 2650 / 288 / 10.9 % | 2585 / 223 / 8.6 % |
+| cave | 1468 / 747 / 50.9 % | 1468 / 747 / 50.9 % |
