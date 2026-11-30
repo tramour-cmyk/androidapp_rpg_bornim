@@ -600,6 +600,32 @@ if UA > 0 and 'cloak' in TEILNAMEN:
     m = np.isin(LT, [TEILNAMEN.index(t) for t in ('cloak', 'clasp') if t in TEILNAMEN]) & (VK3[:, 2] > cz - 0.05)
     VK3[m] += NR[m] * UA * np.clip((VK3[m, 2:3] - (cz - 0.05)) / 0.1, 0, 1)
     print('UMHANG AUF', int(m.sum()), 'Ecken')
+# 1676 (Chef 18.11., 15:56, t299.4: „auf der rechten Armseite, wenn der Umhang dran ist, überdeckt er“; Bild 1621 Gehen mit Zweihänder):
+# gemessen (tests/unterarm_1676.gd, Netz der Welt, Wache M, Gehen): der Unterarm schwingt zurück in den Raum zwischen Rumpf und
+# Seitenbahn (Arm |x| 0,14-0,27 m, Bahn bis 0,36 m, 3-17 cm vor dem Arm); die deckenden Ecken hängen am Schlüsselbein (1,0, aus 656)
+# oder am Rumpf, nicht am Oberschenkel. Im Gehen mit Zweihänder wirft das vorgeschobene Schlüsselbein die Bahn unter der Schulter
+# nach vorn über den Unterarm. Links wie rechts gleich. Darum, ohne die Breite (x) zu ändern: (1) Seitenbahn ab |x| 0,11-0,19 m zwischen
+# Hüfte und Achsel in der Tiefe hinter den Weg des Unterarms (y' = 0,23 + 0,167 y, Blender +y hinten; Reihenfolge der Lagen bleibt), (2) unter der
+# Schulter hängt die Bahn statt am Schlüsselbein an spine_03. UNTERARM_FREI=0: wie vorher
+if os.environ.get('UNTERARM_FREI', '1') != '0' and 'cloak' in TEILNAMEN:
+    def _st(x, a, b):
+        t = np.clip((x - a) / (b - a), 0.0, 1.0); return t * t * (3 - 2 * t)
+    _m = np.isin(LT, [TEILNAMEN.index(t) for t in ('cloak', 'clasp') if t in TEILNAMEN])
+    _ax = np.abs(VK3[:, 0]); _z = VK3[:, 2]
+    _s = _st(_ax, 0.11, 0.19) * _st(_z, 0.60, 0.75) * (1 - _st(_z, 1.38, 1.50)) * _m
+    _yn = 0.23 + 0.167 * VK3[:, 1]
+    _neu = (_s > 0) & (_yn > VK3[:, 1])
+    _dy = np.where(_neu, (_yn - VK3[:, 1]) * _s, 0.0)
+    VK3[:, 1] += _dy
+    _f = (1 - _st(_z, 1.35, 1.50)) * _st(_ax, 0.10, 0.18) * _m
+    _n_w = 0
+    if 'spine_03' in Q_KN:
+        _js = Q_KN.index('spine_03')
+        for _sch in ('clavicle_l', 'clavicle_r'):
+            if _sch not in Q_KN: continue
+            _jc = Q_KN.index(_sch); _w = WKq[:, _jc] * _f
+            WKq[:, _js] += _w; WKq[:, _jc] -= _w; _n_w += int((_w > 1e-4).sum())
+    print('UNTERARM FREI 1676', int(_neu.sum()), 'Ecken nach hinten (bis %.1f cm),' % (float(_dy.max()) * 100), _n_w, 'Ecken Schluesselbein -> spine_03; Becken', tuple(round(float(x), 3) for x in QR_MAT['pelvis'].translation))
 umhang_dbg(VK3, 'Ende')
 kme.vertices.foreach_set('co', VK3.ravel())
 # 1515 (Chef 17.11., 07:32, Hauptmenü: „weißes Etwas“ vor dem Schild der Wachsoldatin): lange Flächen des Kettenhemds spannten in der
