@@ -27,6 +27,8 @@ Läuft = lauf.py „Laufend“ (working/blocked, updated_at unter 60 Minuten, Ko
 dieses Laufs zählt dazu. Frei, zählt nicht (eigene Menge FREI_OBER): Arbeitsplaner, Prüfer, Tester, Wache, Sokrates, Tagesbericht, Wochenzählung (und
 Routinen Sokrates', Disponent, Ford). Ohne „spätestens“ STANDARD_STUNDEN mit Warnung; ohne „Chef“ in der Klammer keine. Beispiel 287:
 „→ **Laufsperre: höchstens drei Fachkräfte zugleich, nur Spiel, nachts 23–07 keine, spätestens 28.11., 20:00**“.
+2080-Ü5 (Chef 30.11., 06:31 👍): gilt keine solche Zeile, höchstens HOECHSTZAHL (6) Fachkräfte zugleich, ohne Ende (dauergrenze);
+darunter startet lauf.py streng nach Stufe, Eilt/Jetzt eine mehr (2002 B). Eine Zeile aus Chefwort geht vor.
 
 Vorbild (erst nachsehen, wie andere es lösen): Budget-Aktionen in Cloud-Konten (Schwellen 80/100 % lösen gestufte Aktionen aus, bis
 zum Sperren neuer Starts) und Ausgabegrenzen von CI-Diensten (bei 100 % keine neuen Läufe); beide werten einen Messwert nur in
@@ -48,6 +50,7 @@ FREI_OBER = {"Arbeitsplaner", "Planer", "Perikles", "Prüfer", "Diogenes", "Wach
 FREI_TITEL = re.compile(r"^(Alter Ego) –")  # 2013: Leitung ohne Rufnamen, nach festem Titelanfang frei; 2041: Disponent-Starter gestrichen
 SPIEL = ("G Regeln", "E Kampf", "E Figuren", "E Welt")  # 2001 (Archiv 287, 22.11., 19:57: „nur Spiel (Regeln, Kampf, Figur, Welt)“)
 ZAHLWORT = dict(nachtstarts.ZAHLWORT, keine=0, null=0, keinen=0)
+HOECHSTZAHL = 6  # 2080-Ü5 (Chef 30.11., 06:31 👍, Telegram 5208): höchstens 6 Fachkräfte zugleich, wenn keine Laufsperre aus Chefwort gilt; Eilt/Jetzt eine mehr (2002 B)
 
 
 def letzter_reset(jetzt):
@@ -164,6 +167,11 @@ def obergrenze(jetzt, archiv=None):
     """2001: geltende Obergrenze (die jüngste) oder None."""
     g = [a for a in obergrenzen(nachtstarts.archiv() if archiv is None else archiv, jetzt.year) if a["ab"] <= jetzt <= a["bis"]]
     return max(g, key=lambda a: a["ab"]) if g else None
+
+
+def dauergrenze():
+    """2080-Ü5: Obergrenze ohne Chefwort-Zeile im Archiv: HOECHSTZAHL Fachkräfte zugleich, ohne Ende, alle Bereiche, auch nachts."""
+    return dict(n=HOECHSTZAHL, ab=datetime.datetime(2026, 11, 30, 6, 31, tzinfo=BERLIN), bis=None, ende=True, bereiche=None, nacht=None, quelle="Höchstzahl 2080")
 
 
 def fachkraft(rolle):
@@ -304,7 +312,7 @@ class Bremse:
         if archiv is None: archiv = nachtstarts.archiv()
         self.jetzt = jetzt
         self.sperre = laufsperre(jetzt, archiv)
-        self.ober = obergrenze(jetzt, archiv)  # 2001
+        self.ober = obergrenze(jetzt, archiv) or dauergrenze()  # 2001; 2080-Ü5: sonst die Höchstzahl
         self.laufend = laufend  # 2001: laufende Fachkräfte (lauf.py setzt es nach der Sitzungsliste); None = unbekannt
         self.namen = None  # 2001-Ü10: wer gezählt ist (lauf.py), für die Zeile LAUFSPERRE
         self.rest = None
@@ -327,7 +335,7 @@ class Bremse:
             aus.append("LAUFSPERRE %s (Chef %s): höchstens %d Fachkräfte zugleich, %s%s%s, bis %s; frei: Arbeitsplaner, Prüfer, Tester, Wache, Sokrates, Tagesbericht, Wochenzählung (2001, 2019)%s" % (
                 o["quelle"], o["ab"].strftime("%d.%m., %H:%M"), o["n"], "? laufen" if self.laufend is None else "%d laufen%s" % (self.laufend, " (%s)" % ", ".join(self.namen) if self.namen else ""),
                 ", nur %s und Eilt" % self.ber_text() if o["bereiche"] else "", ", nachts %02d–%02d keine" % o["nacht"] if o["nacht"] else "",
-                o["bis"].strftime("%d.%m., %H:%M"), "" if o["ende"] else "; WARNUNG Ende fehlt, gilt %d h, Sokrates setzt „spätestens TT.MM., HH:MM“" % STANDARD_STUNDEN))
+                o["bis"].strftime("%d.%m., %H:%M") if o["bis"] else "auf Weiteres", "" if o["ende"] else "; WARNUNG Ende fehlt, gilt %d h, Sokrates setzt „spätestens TT.MM., HH:MM“" % STANDARD_STUNDEN))
         return aus
 
     def ber_text(self):
@@ -344,7 +352,7 @@ class Bremse:
         """2001: None oder Grund, warum die Obergrenze diesen Start einer Fachkraft anhält."""
         o = self.ober
         if not o or not fachkraft(rolle): return None
-        q = "Laufsperre %s (bis %s)" % (o["quelle"], o["bis"].strftime("%d.%m., %H:%M"))
+        q = "Laufsperre %s (bis %s)" % (o["quelle"], o["bis"].strftime("%d.%m., %H:%M") if o["bis"] else "auf Weiteres")
         if self.nachts(): return "%s: nachts %02d–%02d keine Fachkräfte" % ((q,) + o["nacht"])
         if isinstance(o["bereiche"], str): return "%s: Bereich %s, Zeile unklar, kein Start" % (q, o["bereiche"])
         if o["bereiche"] and not eilt(zeile) and (not isinstance(zeile, dict) or zeile.get("bereich") not in o["bereiche"]):

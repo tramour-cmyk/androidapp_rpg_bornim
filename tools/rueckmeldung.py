@@ -429,21 +429,29 @@ def ist_werkzeug(nr):
 
 
 def nicht_auf_main(text, nr, zeit, wer):
-    """1950 (Falltest Lauf 4 D3; Chef 19.11., 22:16 Anhalt 5 Minuten): „fertig“ mit Commit zu einem Werkzeug (Bereich B, nach grünem Lauf
-    sofort auf main, 1311): steht der Commit nicht auf origin/main, im selben Commit eine Zeile an die Fachkraft (wer meldete; unbekannt:
-    Disponent) „auf main, Vollzug mit Commit“; (an, was) oder None, wenn er dort steht."""
+    """1950 (Falltest Lauf 4 D3; Chef 19.11., 22:16 Anhalt 5 Minuten): Werkzeug (Bereich B) mit Commit: steht er nicht auf origin/main,
+    eine Zeile an die Fachkraft (wer; unbekannt: Disponent) „auf main, Vollzug mit Commit“; (an, was) oder None, wenn er dort steht.
+    2082: gerufen erst beim Ja des Prüfers (CLAUDE.md 8: Werkzeug auf main „nach grünem Test und Ja des Prüfers“), mit dem Text des
+    letzten „fertig“; Commits im Zweig bilder gehören nie auf main und zählen nicht; gleicher Inhalt auf main (cherry-pick) zählt als dort."""
     import liegt
-    try: ue._git("fetch", "-q", "origin", "main")
-    except Exception: pass
+    for zw in ("main", "bilder"):
+        try: ue._git("fetch", "-q", "origin", zw)
+        except Exception: pass
     for c in COMMIT.findall(text or ""):
         r = liegt.auf_main(c, ue.WURZEL)
         if r is True: return None
-        if r is False or r is None:
-            an = re.sub(r" \d+$", "", wer or "")
-            an = an if an and an not in ("unbekannt", DISPONENT, "Ford") else DISPONENT
-            grund = "steht nicht auf origin/main" if r is False else "ist auf origin nicht bekannt (nicht gepusht?)"
-            return an, "auf main, Vollzug mit Commit: %s %s (Prüfung beim Eintrag %s, 1950); Werkzeug nach grünem Lauf sofort auf main (1311), dann `vorgang.py rueckmeldung %s` „fertig“ mit dem Commit auf main" % (c, grund, zeit, nr)
+        if r is False and liegt.auf_zweig(c, "bilder", ue.WURZEL): continue  # 2082 (a): Beleg-Commit, gehört in bilder
+        an = re.sub(r" \d+$", "", wer or "")
+        an = an if an and an not in ("unbekannt", DISPONENT, "Ford") else DISPONENT
+        grund = "steht nicht auf origin/main" if r is False else "ist nicht prüfbar (auf origin unbekannt, nicht gepusht?)"
+        return an, "auf main, Vollzug mit Commit: %s %s (Prüfung beim Ja des Prüfers %s, 1950, 2082); Werkzeug nach grünem Test und Ja des Prüfers auf main (CLAUDE.md 8), dann `vorgang.py rueckmeldung %s` „fertig“ mit dem Commit auf main" % (c, grund, zeit, nr)
     return None
+
+
+def fertig_text(vorher):
+    """2082: Text der letzten Rückmeldung mit „fertig“ (voll, mit Archiv); "" ohne."""
+    ms = [m for m in BLOCK.finditer(rueck(vorher)) if "fertig" in worte(m.group("text"))]
+    return ms[-1].group("text") if ms else ""
 
 
 PRUEFFRAGE_FEHLT = re.compile(r"(?i)^\W*hinweis\W+pr(ü|ue)ffrage\w*\s+fehl")
@@ -638,9 +646,11 @@ def eintragen(nr, text, wer, sid=""):
         elif "Laufanforderung" in w:
             an, was = PRUEFER, "Laufanforderung prüfen (Rückmeldung %s von %s): „%s“; Ursache und Commit der Behebung ansehen: „ja“ gibt den erneuten Lauf frei, „nein“ mit Satz zurück an die Fachkraft (1952)" % (zeit, wer or "unbekannt", ue._rein(text)[:160])
         else:
-            an, was = weitergabe(w, t, zeit, wer, text, vorher, "fertig" in w and ist_routine(nr, wer), "ja" in w and ist_werkzeug(nr))
-            if "fertig" in w and an == PRUEFER and ist_werkzeug(nr):  # 1950: Werkzeug sofort auf main prüfen, nicht beim nächsten Wecker
-                z2 = nicht_auf_main(text, nr, zeit, wer)
+            wz = "ja" in w and ist_werkzeug(nr)
+            an, was = weitergabe(w, t, zeit, wer, text, vorher, "fertig" in w and ist_routine(nr, wer), wz)
+            if wz and an == DISPONENT and (was or "").startswith("ja des Prüfers"):  # 1950, 2082: erst beim Ja des Prüfers (CLAUDE.md 8)
+                ft = fertig_text(vorher)
+                z2 = nicht_auf_main(ft if COMMIT.search(ft) else text, nr, zeit, macher(vorher, nr))
                 if z2: aus = [(an, was), z2]
         # 2012 (3): „fertig“, Laufanforderung mit Commit, „steckt fest“ → die Fachkraft hat gearbeitet: „Auftrag steht“ und „Nachfolger“
         # der Nummer zu (Fall 1068 Ü10/Ü11), vor den neuen Zeilen; Hinweise und Rückläufer bleiben bis vorgang.py fertig (4)

@@ -8,7 +8,8 @@ Schlüssel für jede Folge: Stufe (1 Krit, 2 Jetzt, 3 Eilt, 4 Muss, 5 Kür) vor 
 (C) uebergabe.buero_rang und lauf.auftrag_offen: Stufe vor Block, Fund ohne eigene Stufe.
 (D) lauf.py an einer Liste nur aus Testzeilen (Kopie von tools/ und docs/, 28.11., 21:00, ohne Netz, ohne Push), Deckel 4 Fachkräfte:
     START in der Folge Krit (Story, Block 13), Jetzt (Technik, 6), Eilt (Kampf, 2), Muss (Regeln, 10); Muss Welt (5) nicht mehr
-    (gleiche Stufe nach Block, Deckel voll); zweites Muss Regeln startet nicht (eine Fachkraft je Block); Kür ruht; Kl. „Xyz“ →
+    (gleiche Stufe nach Block, Deckel voll); zweites Muss Regeln startet nicht (Deckel voll; 2080 ersetzt „eine Fachkraft je Block“,
+    mehrere je Block prüft lauf_2080_test); Kür ruht; Kl. „Xyz“ →
     WARNUNG-LAUT, kein START.
 Aufruf: python3 tools/lauf_2066_test.py"""
 import glob, os, re, shutil, subprocess, sys, tempfile
@@ -146,8 +147,8 @@ print("JSON " + json.dumps(aus, ensure_ascii=False))
     zeig = [l[:160] for l in zl if l.startswith(("START", "NICHTS", "NUR MUSS", "WARNUNG-LAUT"))]
     soll("D: START-Folge Krit Story, Jetzt Technik, Eilt Kampf, Muss Regeln", fach == [("Story", "9306"), ("Technik", "9305"), ("Kampf", "9304"), ("Regeln", "9302")], zeig)
     soll("D: Muss Welt 9303 nach Muss Regeln, Deckel voll: kein START", not any(n == "9303" for _, n in starts), zeig)
-    soll("D: zweites Muss im Block Regeln (9307) startet nicht", not any(n == "9307" for _, n in starts), zeig)
-    soll("D: je Block höchstens eine Fachkraft", len({r_ for r_, _ in fach}) == len(fach), fach)
+    soll("D: zweites Muss im Block Regeln (9307) startet nicht (Deckel voll)", not any(n == "9307" for _, n in starts), zeig)
+    soll("D: Deckel 4: genau 4 Fachkräfte, keine Nummer zweimal (2080: nicht mehr eine je Block)", len(fach) == 4 and len({n for _, n in fach}) == len(fach), fach)
     soll("D: Kür 9301 startet nicht", not any(n == "9301" for _, n in starts), zeig)
     soll("D: Kl. „Xyz“ 9308 laut, kein START", any(l.startswith("WARNUNG-LAUT") and "9308" in l and "Xyz" in l for l in zl) and not any(n == "9308" for _, n in starts), zeig)
 finally:

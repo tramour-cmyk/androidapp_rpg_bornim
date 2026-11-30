@@ -23,6 +23,7 @@ jobs:
         run: |
           git config --global user.email "ci@bornim" && git config --global user.name "ci"
           python3 tools/uebergabe_test.py
+          python3 tools/uebergabe_2112_test.py  # 2112 archivierter Halter gibt frei wie abgebrochen; Fristenrunde ohne --sperre
           python3 tools/uebergabe_schliessen_test.py  # 2012 offene Zeilen schließen (Start, Rückmeldung, fertig)
           python3 tools/streichen_test.py
           python3 tools/chefwort_test.py
@@ -35,6 +36,7 @@ jobs:
           python3 tools/meldung_regel_test.py
           python3 tools/meldung_bild_2044_test.py     # 2044 Bildzeile unter die Absenderzeile der Vorlage
           python3 tools/meldung_2039_test.py          # 2039 Bild/Film nur mit ansehen/ oder entscheiden/, Schaltflächen 👍 👎
+          python3 tools/meldung_2084_test.py          # 2084 Schaltflächen 👍 👎 auch unter Textvorlagen mit „👍 = A, 👎 = B“
           python3 tools/reaktionen_2039_test.py       # 2039 Tippen auf 👍/👎 wie eine Reaktion
           python3 tools/ueberblick_test.py            # 1313, 2039 Überblick, Aufträge fertig und mit Prüfer-Ja
           python3 tools/auftrag_test.py
@@ -64,6 +66,7 @@ jobs:
           python3 tools/lauf_2006_test.py       # 2006 offene Ü an den Arbeitsplaner hält jeden Fachkraft-Start (Zeilenregel, WEITER, Nachfolger, ue_start, plan)
           python3 tools/lauf_2012_test.py       # 2012 Auftrag steht/Nachfolger zu, sobald die Fachkraft angekommen ist
           python3 tools/lauf_2019_test.py       # 2019 Wochenzählung: Termin ohne --sperre, Rolle der Routine, frei unter der Laufsperre
+          python3 tools/leichen_1189_test.py    # 1189 Leichenprüfung alle 48 h an den Disponenten (K vor G, 800 Zeichen, Rückstufung)
           python3 tools/lauf_2035_test.py       # 2035 Besetzung trägt den Disponenten am Titel „Rufname – Disponent – …“
           python3 tools/lauf_2042_test.py       # 2042 Disponent klein: sonnet, TITEL, Zeitgrenze list_sessions, Wecker gebündelt
           python3 tools/lauf_2042b_test.py      # 2042 Teil 6 Wecker an Vorgangssitzung, Titel aus Startnachricht, Startrolle; Teil 9 LIEGT kurz
@@ -82,6 +85,7 @@ jobs:
           python3 tools/lauf_2052_test.py       # 2052 Kür ruht, solange irgendwo Muss/Eilt startbar ist (lauf.py, Rollenzeile, vorgang.py --rolle)
           python3 tools/zug_index_takt_test.py  # 1387 Übersicht-Commits gedrosselt (30 min Abstand), Nachrechnung 22.–26.11.
           python3 tools/lauf_2066_test.py       # 2066 Stufe vor Block: ein Schlüssel startbar.rang (Krit, Jetzt, Eilt, Muss, Kür), alle Folgen und Start
+          python3 tools/lauf_2080_test.py       # 2080 Startplätze streng nach Stufe über alle Bereiche, mehrere je Fachrolle, Doppelstart derselben Nummer gesperrt
           python3 tools/lauf_2067_test.py       # 2067 erster Lauf ab 7 Uhr: list_sessions nur 48 h zurück (VOLL_STUNDEN), Älteres über die Besetzung (GET_SESSION)
           python3 tools/lauf_2042c_test.py      # 2042 (c) lauf.py --startblock zum Nachlesen, Haken; 2062 Startnachricht wieder wörtlich
           python3 tools/lauf_2062_test.py       # 2062 START wörtlich (Ladetext, Auftrag) im Takt und bei --start, Konsole gekürzt, Restdatei voll

@@ -61,16 +61,16 @@ soll("Planer-Titel mit Thema", p == "Arbeitsplaner – Auftrag 1675: Wachsoldati
 soll("zweiter Planer mit Thema", p2 == "Arbeitsplaner 2 – Auftrag 1621: Zweihandwaffen kürzer Großaxt … (22.11., 16:56)", p2)
 soll("Nummer ohne Zeile: Titel ohne Thema", titel("Werkzeug – 9999", "9999") == "Werkzeug – 9999 (22.11., 16:56)", titel("Werkzeug – 9999", "9999"))
 
-# Rufnamen und Zuordnung mit Thema wie ohne
+# Rufnamen und Zuordnung mit Thema wie ohne (2036: Planer männlich, Fachkraft weiblich)
 rufname._SPERRE[rufname.DOCS] = set()
 aus = lauf.mit_rufnamen(["START Werkzeug | o | e | r | main | %s | Werkzeug" % f, "START Arbeitsplaner | o | e | r | main | %s | Arbeitsplaner" % p,
                          "START Arbeitsplaner | o | e | r | main | %s | Arbeitsplaner" % p2], [], J)
 rf, rp, rp2 = [l.split(" | ")[5] for l in aus]
 soll("mit_rufnamen: Rufname vor Thema", rf == "Anna – in Arbeit – 1960 – Sitzungstitel ohne Thema"  # 2042 Teil 6 (2): START setzt gleich „Name – in Arbeit – Nr – Betreff“
-     and rp.startswith("Britta – in Arbeit – 1675 – Wachsoldatin"), (rf, rp))  # 2042 (5) Eilt (b): Planer ebenso
-alt = {"rf": "Anna – 1960 (22.11., 16:56)", "rp": "Britta – Auftrag 1675 (22.11., 16:56)", "rp2": "Carla – Auftrag 1621 (22.11., 16:56)"}
+     and rp.startswith("Benno – in Arbeit – 1675 – Wachsoldatin"), (rf, rp))  # 2042 (5) Eilt (b): Planer ebenso
+alt = {"rf": "Anna – 1960 (22.11., 16:56)", "rp": "Benno – Auftrag 1675 (22.11., 16:56)", "rp2": "Conrad – Auftrag 1621 (22.11., 16:56)"}
 D = tempfile.mkdtemp(); B = os.path.join(D, "ARBEIT-BETRIEB.md")
-open(B, "w", encoding="utf-8").write("# Betrieb\n\n- 16:56 22.11.: Startsperre 16:56 Start Werkzeug, Arbeitsplaner, Arbeitsplaner (lauf.py, Werkzeug 1960 Anna, Arbeitsplaner 1675 Britta, Arbeitsplaner 1621 Carla)\n")
+open(B, "w", encoding="utf-8").write("# Betrieb\n\n- 16:56 22.11.: Startsperre 16:56 Start Werkzeug, Arbeitsplaner, Arbeitsplaner (lauf.py, Werkzeug 1960 Anna, Arbeitsplaner 1675 Benno, Arbeitsplaner 1621 Conrad)\n")
 rufname.BETRIEB = B
 C = "2026-11-22T15:56:30Z"
 _bereich = lambda t: rufname.bereich(t, ZEILEN); _kr = lambda t: kosten.rolle(t)
