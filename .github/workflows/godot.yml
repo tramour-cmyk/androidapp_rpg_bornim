@@ -1911,8 +1911,7 @@ jobs:
             -s res://tests/hauptmenue_bild_867.gd -- --aus=$GITHUB_WORKSPACE/bilder/menue867 2>&1 | grep -E "SCRIPT ERROR|^BILD|^MENU867" | cut -c1-400 || true
           ls -l $GITHUB_WORKSPACE/bilder/menue867
       # 1589.6 (Chef 29.11., 17:50): offene Zielwahl im Probekampf Wolfsrudel, alle Wölfe am Helden, einer hinten; 2147: links alt
-      # (kampfort.gd, arena.gd, mars.gd von aecd3cb29c: Arena mit Stellplätzen), rechts neu (Zweig: Standorte der Figuren, nah am
-      # Angriffsplatz, Sokrates 30.11., 21:47); ab Wahl 6 (Seed 7: wolf1 hinten); je Wolf ein Schild mit nah/fern und wählbar; nur von Hand (bilder=15896)
+      # (kampfort.gd, arena.gd, mars.gd von aecd3cb29c: Arena mit Stellplätzen), rechts neu (Zweig: Standorte der Figuren); ab Wahl 6 (Seed 7: wolf1 hinten); je Wolf ein Schild mit nah/fern und wählbar; nur von Hand (bilder=15896)
       - name: Nahkampfziele alt gegen neu (1589.6)
         if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, '15896') }}
         continue-on-error: true

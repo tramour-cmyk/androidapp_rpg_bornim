@@ -944,9 +944,7 @@ func _arena(p: Vector3) -> Vector2:
 ## 2147 (DESIGN-GEGNER.md 1, Chef 17.11., 22:33: „die Regeln rechnen mit den Punkten in der Arena“; Stufe 3, 1589.4): je lebender
 ## Figur ihr Standort als Punkt der Arena (mars.arena_punkte), statt des Stellplatzes ihres Platzes. Nur, solange die Regeln nicht
 ## rechnen (kein Zug im Hintergrund, _run), damit derselbe Seed dasselbe ergibt
-## [mit_platz]: dazu je Gegner und Ziel der Angriffsplatz (Sokrates 30.11., 21:47, 2147-Ü2: wer dort steht, ist nah), Mitte zu Mitte
-## aus figur.angriffsplatz_m mit Absetzen, plus der halbe Schritt, den _rudel_plaetze dort stehen lässt (Figur.ZUR_SEITE_M)
-func arena_punkte_setzen(mit_platz := false) -> void:
+func arena_punkte_setzen() -> void:
 	if worker and worker.is_alive():
 		return
 	var neu := {}
@@ -954,19 +952,6 @@ func arena_punkte_setzen(mit_platz := false) -> void:
 		if f.hp > 0 and figures.has(f.id):
 			neu[f.id] = _arena(figures[f.id].position)
 	mars.arena_punkte = neu
-	if not mit_platz:
-		return
-	var plaetze := {}
-	for f in mars.fighters():
-		if f.side != "FOES" or f.hp <= 0 or f.monster == null or not figures.has(f.id) or not figures[f.id].visible:
-			continue
-		var fig: Variant = figures[f.id]
-		for t in mars.fighters():
-			if t.side == "PARTY" and t.hp > 0 and figures.has(t.id):
-				var w: float = fig.angriffsplatz_m(figures[t.id])
-				if w < INF:
-					plaetze[f.id + "|" + t.id] = w + Figur.ZUR_SEITE_M * fig._scale()
-	mars.arena_angriffsplatz = plaetze
 
 
 ## The way a figure of [foe] faces, in the world.
@@ -1265,7 +1250,7 @@ func _run(block: Callable) -> void:
 	ui.refresh()
 	if worker and worker.is_started():
 		worker.wait_to_finish()
-	arena_punkte_setzen(true)     # 2147: vor dem Zug der Regeln die Standorte und Angriffsplätze
+	arena_punkte_setzen()     # 2147: vor dem Zug der Regeln die Standorte
 	worker = Thread.new()
 	worker.start(func():
 		block.call()
@@ -1896,7 +1881,7 @@ func _done() -> void:
 	busy = false
 	if worker and worker.is_started():
 		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
-	arena_punkte_setzen(true)     # 2147: die Standorte und Angriffsplätze nach dem Zug, bevor ui.refresh die Ziele zeigt
+	arena_punkte_setzen()     # 2147: die Standorte nach dem Zug, bevor ui.refresh die Ziele zeigt
 	zuege += 1
 	if end_asked != null and mars.outcome == "ONGOING":
 		test_end(bool(end_asked))

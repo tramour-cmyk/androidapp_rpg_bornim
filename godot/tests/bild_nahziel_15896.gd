@@ -103,8 +103,9 @@ func _lauf() -> void:
 			zeile.append("%s %s %.1f m %s (Arena %s, Weg %s)" % [x.id, "vorn" if x.place.x == Mars.FRONT else "hinten", _tiefe(x.id),
 				"wählbar" if ts.has(x) else "nicht wählbar", Arena.abstand(kf.mars, c, x), "frei" if Arena.frei(kf.mars, c, x) else "versperrt"])
 		print("Wahl %d (%.1f s): %s" % [wahlen, n / FPS, ", ".join(zeile)])
-		# 2147 (Sokrates 30.11., 21:47): am Helden heißt an seinem Angriffsplatz (figur.angriffsplatz_m mit Absetzen plus halber Schritt,
-		# wie kampfort._rudel_plaetze), gemessen an den Figuren, gleich für alt und neu; NAH > 0 setzt stattdessen eine feste Tiefe
+		# 2147: der Augenblick, wenn jeder Wolf an seinem Angriffsplatz wartet (figur.angriffsplatz_m mit Absetzen plus halber Schritt,
+		# wie kampfort._rudel_plaetze), gemessen an den Figuren, gleich für alt und neu; geprüft wird „wählbar“, das Schild zeigt dazu
+		# den Abstand der Arena nach DESIGN-GEGNER.md 1 (Sokrates 30.11., 22:10); NAH > 0 setzt stattdessen eine feste Tiefe
 		var alle_nah: bool = woelfe.size() >= 2 and woelfe.all(func(x): return _am_helden(x.id, c.id, nah))
 		if wahlen >= int(_env("WAHL", "1")) and alle_nah and woelfe.any(func(x): return x.place.x == Mars.BACK):
 			Engine.time_scale = 1.0
