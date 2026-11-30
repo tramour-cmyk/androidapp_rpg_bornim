@@ -190,7 +190,7 @@ func _kampf() -> void:
 	await process_frame
 	var vs: Vector2 = root.get_visible_rect().size
 	var fuss := cam.unproject_position(mitte)
-	var kopf := cam.unproject_position(mitte + Vector3(0, 1.85, 0)   # gleiche Kamera für jedes Volk: Größe wahr (R46))
+	var kopf := cam.unproject_position(mitte + Vector3(0, 1.85, 0))   # gleiche Kamera für jedes Volk: Größe wahr (R46)
 	var z := clampf(vs.y * 0.40 / maxf(fuss.y - kopf.y, 1.0), 1.0, 6.0)
 	var c := Vector2(fuss.x, (fuss.y + kopf.y) * 0.5 + (fuss.y - kopf.y) * 0.05)
 	var per: float = kf.base_size / vs.y
