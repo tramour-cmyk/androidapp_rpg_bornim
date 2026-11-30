@@ -59,16 +59,16 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1701 | alte Notizkopie trat wieder auf (Sokrates 20:29: 60 eigene, 341 fehlende Commits, Stand 03:39) | 6 | E Technik | M | – | 341 | – | *gebaut, Geprüft an: 9f6e4c4a8* | *–* | *0* | *–* |
 | 1702 | vier Läufe zu 1655 an einem Tag, zuletzt alte Fassung des Bildskripts am Rechner | 6 | E Technik | M | – | 1655 | – | *gebaut, Geprüft an: fbf1063d1* | *–* | *0* | *–* |
 | 1719 | Buildzweige 24 h 3 grün, 4 rot, 3 abgebrochen (70 min Bauzeit verloren), rot über grün | 6 | E Technik | M | – | 1715 | – | *gebaut, Geprüft an: e09973f76* | *–* | *0* | *–* |
-| 1720 | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | 6 | E Technik | M | 1871 | – | claude/spike-1720-vordergrund | *ruht, bis nach dem Umschalten* | *–* | *0* | *0,67 $* |
+| 1720 | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | 6 | E Technik | M | – | – | claude/spike-1720-vordergrund | *ruht, bis nach dem Umschalten* | *–* | *0* | *0,67 $* |
 | 2019 | Wochenzählung in Betrieb bis Mo 30.11.: Profil anlegen, Wochentermin ohne --sperre anlegen und starten, Laufsperre frei; Probelauf zählt Woche 16.–23.11. nach (Chef 12:29, 12:30) | 7 | B Abläufe | M | – | – | – | *erledigt* | *–* | *0* | *4,74 $* |
 | 1414 | Warnung bei Vorgangsnummer ohne Wort dazu in Vorlagen der Chefsache und in meldung.sh … | 7 | B Werkzeuge | M | – | – | – | *gebaut, Geprüft an: 5307f68d3* | *–* | *0* | *2,44 $* |
-| 1572 | Ford hing ab 16:04 zwei Stunden (Rebase-Abbruch abgelehnt), keiner startete, kein Telegram | 7 | B Abläufe | M | 1610 | – | – | *gebaut, Geprüft an: 239b6745a* | *–* | *0* | *1,38 $* |
+| 1572 | Ford hing ab 16:04 zwei Stunden (Rebase-Abbruch abgelehnt), keiner startete, kein Telegram | 7 | B Abläufe | M | – | – | – | *erledigt* | *–* | *0* | *1,38 $* |
 | 1715 | Laufzahl täglich im Tagesbericht Perikles: Läufe der Build-Zweige grün, rot, abgebrochen mit verlorener Bauzeit | 7 | B Abläufe | M | – | – | – | *gebaut, Geprüft an: a3fe7a452* | *–* | *0* | *0,72 $* |
 | 1725 | Ablauf als Flussdiagramm: wer am Spiel arbeitet, wer Verfahren und Regeln hält … | 7 | B Abläufe | M | – | – | – | *ruht, Werkzeug-Schnitt bis Rundblick (Sokrates 30.11., 08:45; Chef kann vorziehen)* | *–* | *0* | *1,21 $* |
 | 1954 | Chefsache-README als kurzes Dashboard: laufende Sitzungen, wer woran, als Nächstes, Quoten netto Vorgänge und Aufträge … | 7 | B Werkzeuge | M | Sokrates | – | – | *startbar* | *–* | *0* | *–* |
 | D75 | Filmsperre 511 zählte Film-Pushes 572 nicht (D75.1) | 7 | B Werkzeuge | M | – | 511, 572 | – | *Dauer, bis zum nächsten echten Film (D75.1 gebaut, D75.2 dann prüfen)* | *–* | *0* | *–* |
 | 464 | Rote Läufe senken: Haken vor jedem Push, der baut (Skriptprüfung, Tests lokal grün), Zählung im Tagesbericht … | 7 | B Abläufe | M | – | – | – | *gebaut, Geprüft an: fcf9ab215* | *–* | *0* | *–* |
-| 1125 | D195.1 von Diogenes (1100.1): Ford-Lauf nach 1100 nicht billiger: Uhrläufe 9 Schritte wie vorher (8), LEERLAUF nie … | 7 | B Abläufe | M | – | 1100.1, 1100 | – | *gebaut, Geprüft an: 377a1a533* | *–* | *0* | *–* |
+| 1125 | D195.1 von Diogenes (1100.1): Ford-Lauf nach 1100 nicht billiger: Uhrläufe 9 Schritte wie vorher (8), LEERLAUF nie … | 7 | B Abläufe | M | – | 1100.1, 1100 | – | *erledigt* | *–* | *0* | *–* |
 | 1148 | lauf.py startet/archiviert Spike 882.1 wiederholt, obwohl dessen Render-Lauf in der idle Sitzung läuft | 7 | B Abläufe | M | – | 882.1 | – | *gebaut, Geprüft an: 304660d8e* | *–* | *0* | *4,15 $* |
 | 1172 | montags zählen: Kleinkram-Punkte ohne Chef auf main, davon vom Chef zurückgeholt, Rückschritte | 7 | Q QM | M | – | – | – | *ruht, bis es einen Weg ‚ja, klein‘ nach main gibt; heute nichts zu zählen (Sokrates 16:30 auf Frage Planer 16:26)* | *–* | *0* | *2,35 $* |
 | 1173 | Regel Kleinkram ohne Chef auf main … | 7 | B Abläufe | M | – | 1128 | – | *gebaut, Geprüft an: 3eb8bf088* | *–* | *0* | *0,36 $* |
@@ -77,16 +77,16 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1462 | Liegengebliebenes in derselben Sitzung als Vorgang beim Besitzer, eigenes Hindernis sofort melden | 7 | B Abläufe | M | – | 1463 | – | *gebaut, Geprüft an: 592d5840f* | *–* | *0* | *–* |
 | 1506 | startbar.py zeigt Kür am Aussehen als startbar, obwohl 488 sie einfriert … | 7 | B Abläufe | M | – | 488, 816, 507 | – | *gebaut, Geprüft an: 43582e9b0* | *–* | *0* | *3,68 $* |
 | 1537 | Neustart-Haken zusätzlich an jeden Werkzeugaufruf (PreToolUse/PostToolUse): ab 200 Tsd. Erinnerung, ab 300 Tsd. Sperre … | 7 | B Steuerung | M | – | 1520, 400, 865 | – | *gebaut, Geprüft an: efa589bde* | *–* | *0* | *1,68 $* |
-| 1610 | D305.1 von Diogenes (1572): Hängeralarm kam 15 bis 75 statt 15 Minuten nach dem Hängen … | 7 | B Abläufe | M | – | 1572 | – | *gebaut, Geprüft an: fa6d0a289* | *–* | *0* | *5,73 $* |
+| 1610 | D305.1 von Diogenes (1572): Hängeralarm kam 15 bis 75 statt 15 Minuten nach dem Hängen … | 7 | B Abläufe | M | – | 1572 | – | *erledigt* | *–* | *0* | *5,73 $* |
 | 1662 | lauf.py startete Jerry für Nachfolger 1595 (Schlussbuild 299), obwohl die Zeile seit 1633 Spike gehört | 7 | B Abläufe | M | – | 1595, 299, 1633 | – | *gebaut, Geprüft an: b74f9d0f6* | *–* | *0* | *0,49 $* |
 | 1728 | Teilprojekte im Projektplan durch Verweis auf chefsache/themenbloecke.md ersetzen (eine Quelle für Themenblöcke) | 7 | B Abläufe | M | – | 1727 | – | *startbar* | *–* | *0* | *–* |
 | 1739 | Werkzeuge der Bauliste ab 21.11., 20:00 bauen … | 7 | B Werkzeuge | M | Sokrates | 1727, 1765 | – | *startbar* | *–* | *0* | *36,69 $* |
 | 1762 | Haken D trägt Chefwort aus fremder Sitzung in die Vorgangsdatei (Freigabe, Antwort auf Frage) | 7 | B Werkzeuge | M | – | 1727 | – | *gebaut, Geprüft an: 34de71832* | *–* | *0* | *3,15 $* |
 | 1763 | lauf.py startet Sokrates bei „steckt fest“, „Frage“, „wirkt nein“ (C) | 7 | B Werkzeuge | M | – | 1727 | – | *gebaut, Geprüft an: 17623dce7* | *–* | *0* | *3,15 $* |
-| 1764 | Herzschlag und Wache des Disponenten (Ausfall, Nachfolger ohne Vorräte) | 7 | B Werkzeuge | M | 1894 | 1727 | – | *gebaut, Geprüft an: c526199e2* | *–* | *0* | *2,27 $* |
+| 1764 | Herzschlag und Wache des Disponenten (Ausfall, Nachfolger ohne Vorräte) | 7 | B Werkzeuge | M | – | 1727 | – | *erledigt* | *–* | *0* | *2,27 $* |
 | 1765 | Build-Werkzeug … | 7 | B Werkzeuge | M | 1739 | 1727, 1566, 1739 | – | *wartet* | *–* | *0* | *5,72 $* |
-| 1766 | Laufbremse und Höchstdauer je Auftrag in lauf.py, auch bei working (prozesspruefung-21-11.md Nr. 4) | 7 | B Werkzeuge | M | 1774 | 1727 | – | *gebaut, Geprüft an: 19bf8c8d4* | *–* | *0* | *2,01 $* |
-| 1767 | Profile Büro 3.2 (Disponent, Release, Kosten), Routinen Tagesbericht, Wache, Wochenzählung 6d | 7 | B Abläufe | M | Sokrates | 1727 | – | *gebaut, Geprüft an: c32f3fe84* | *–* | *0* | *9,25 $* |
+| 1766 | Laufbremse und Höchstdauer je Auftrag in lauf.py, auch bei working (prozesspruefung-21-11.md Nr. 4) | 7 | B Werkzeuge | M | – | 1727 | – | *erledigt* | *–* | *0* | *2,01 $* |
+| 1767 | Profile Büro 3.2 (Disponent, Release, Kosten), Routinen Tagesbericht, Wache, Wochenzählung 6d | 7 | B Abläufe | M | – | 1727 | – | *erledigt* | *–* | *0* | *9,25 $* |
 | 1773 | Nachträge zu 1767 F3: Disponent „Fertig“ ohne Ausnahme 1311, Werkzeugfehler-Satz nur Kern Büro, Rundblick in … | 7 | B Steuerung | M | – | 1727, 1767, 1311 | – | *startbar* | *–* | *0* | *–* |
 | 1774 | Werte für Höchstdauer je Auftrag (auch bei working) und Laufbremse (Läufe je Auftrag) festlegen | 7 | B Abläufe | M | – | 1766 | – | *startbar* | *–* | *0* | *–* |
 | 1781 | nach der Umstellung trägt jeder Start (Fachkraft, Build-Macher, Tester, auch aus auftrag.py) den Satz KAUFREPO … | 7 | B Werkzeuge | M | Sokrates | 1727, 134 | – | *startbar, umgeschaltet 1871* | *–* | *0* | *6,33 $* |
@@ -260,9 +260,9 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1793 | startbar.py:196–198 Feld „nach“ legt den Rundblick nur an, wenn die Wochenzählung am selben Montag erledigt ist | 7 | B Werkzeuge | M | – | 1727 | claude/spike-1871-umschalten | *gebaut, Geprüft an: 69abfefa0* | *–* | *0* | *–* |
 | 1794 | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Ausnahmen fehlen: Werkzeug nach grünem Lauf … | 7 | B Abläufe | M | – | 1773, 1311, 1789 | – | *startbar* | *–* | *0* | *–* |
 | 1858 | Testbitte-Schreiber: Testbitte aus dem Build-Auftrag als chefsache/ansehen/t<n>.md und Telegram auf Grundlage … | 7 | B Werkzeuge | M | Sokrates | 1739 | – | *startbar* | *–* | *0* | *–* |
-| 1859 | .claude/settings.json: Haken weiter-haken, zug-haken, autoMode-Sätze (ARBEIT-*, Ford archiviert, startet) auf neue … | 7 | B Werkzeuge | M | 1871 | 1739, 797, 222, 235 | – | *gebaut, Geprüft an: e47128837* | *–* | *0* | *2,67 $* |
-| 1871 | Umschalt-Commit (werkzeuge.md Schritt 8) samt Umzug „Zu <Nr>“ in Vorgangsdateien (aus 1865) an einer Kopie bauen und … | 7 | B Werkzeuge | M | – | 1727, 1865, 1739 | – | *gebaut, Geprüft an: d8956b678* | *–* | *0* | *23,21 $* |
-| 1894 | herzschlag.yml prüft nur bei Push auf docs/ (nachts fast nur von Ford) und per Zeitplan (seit 21.11., 20:50 nur 1 Lauf) | 7 | B Werkzeuge | M | 1871 | 1764 | – | *gebaut, Geprüft an: 85966407c* | *–* | *0* | *–* |
+| 1859 | .claude/settings.json: Haken weiter-haken, zug-haken, autoMode-Sätze (ARBEIT-*, Ford archiviert, startet) auf neue … | 7 | B Werkzeuge | M | – | 1739, 797, 222, 235 | – | *erledigt* | *–* | *0* | *2,67 $* |
+| 1871 | Umschalt-Commit (werkzeuge.md Schritt 8) samt Umzug „Zu <Nr>“ in Vorgangsdateien (aus 1865) an einer Kopie bauen und … | 7 | B Werkzeuge | M | – | 1727, 1865, 1739 | – | *erledigt* | *–* | *0* | *23,21 $* |
+| 1894 | herzschlag.yml prüft nur bei Push auf docs/ (nachts fast nur von Ford) und per Zeitplan (seit 21.11., 20:50 nur 1 Lauf) | 7 | B Werkzeuge | M | – | 1764 | – | *erledigt* | *–* | *0* | *–* |
 | 1937 | Probelauf-Haken bleibt | 7 | B Werkzeuge | M | 1871 | 1727k, 513, 799, 647, 464, 748, 822 | – | *wartet, Rest im Umschalt-Commit* | *–* | *1* | *12,55 $* |
 | 1852 | Quelle Protokoll ARBEIT-BETRIEB.md ersetzen in startsperre-haken.py, startwarnung.py (auch Vorgangszähler) … | 7 | B Werkzeuge | M | Sokrates | 1739 | – | *startbar* | *–* | *0* | *–* |
 | 1853 | tagesbericht.py nach routine-tagesbericht.md F3 (:22–28): „Wo stehen wir“ statt „Rest geschätzt“, Aufruf … | 7 | B Werkzeuge | M | Sokrates | 1739 | – | *startbar* | *–* | *0* | *–* |
@@ -323,7 +323,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 423.1 | Spielerhandbuch BRS als Seite im Spiel, Platzhalter aus der Datendatei (Archiv 423) | 7 | B Werkzeuge | K | – | 423 | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 620 | Stärken ausbauen, Schwächen verkleinern: nachhalten, Lagebild und Wiederholquote je Build (Chef 07.11.) | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *79,98 $* |
 | 654 | Mitdenken vor dem Bauen: Systemfrage je Fund („kommt das wieder?“), Wiederholungswächter, wöchentliche Runde über die … | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *60,67 $* |
-| 1100 | Ford-Lauf verbraucht 80–130 Tsd. Token je Stunde | 7 | B Abläufe | K | 1125 | 1098 | – | *gebaut, Geprüft an: 70a4467fe* | *–* | *0* | *10,55 $* |
+| 1100 | Ford-Lauf verbraucht 80–130 Tsd. Token je Stunde | 7 | B Abläufe | K | – | 1098 | – | *erledigt* | *–* | *0* | *10,55 $* |
 | 1188 | Wächter gegen still veraltete Zeilen: ruhende oder alte Kür ohne Bewegung einmal dem Besitzer zum Urteil gilt/schließen … | 7 | B Abläufe | K | – | 1186 | – | *gebaut, Geprüft an: 24b01a1d5* | *–* | *0* | *6,25 $* |
 | 1469 | chefsache/bilder/415-strahlen-gl.webp und 415-strahlen-mobile.webp über 60 KB seit 04.11. | 7 | B Abläufe | K | – | 1463, 108, 415 | – | *startbar* | *–* | *0* | *–* |
 | 1666 | bau_am_rechner.py --cache bricht ohne Blender ab, sobald nur Block klassen fehlt (Leute brauchen ihn) | 7 | B Werkzeuge | K | – | 1652 | claude/spike-1666-ohne-blender | *gebaut, Geprüft an: 542827cdb* | *–* | *0* | *–* |
