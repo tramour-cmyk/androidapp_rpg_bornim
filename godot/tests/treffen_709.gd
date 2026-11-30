@@ -246,6 +246,7 @@ func _bild(kf, n: int, kampf: String) -> void:
 		var wo := 0
 		var spur := ""
 		var k0 := INF
+		var abst := INF     # 709b: Abstand Ursprung Angreifer–Ziel beim Aufschlag (waagerecht)
 		for x in r:
 			if absi(x[0] - o[0]) <= FENSTER and x[1] < k0:
 				k0 = x[1]
@@ -259,10 +260,11 @@ func _bild(kf, n: int, kampf: String) -> void:
 			if x[0] == o[0]:
 				beim = x[1]
 				bew = x[2]
+				abst = x[5]
 		var art: String = kf.figures[o[2]].fighter.monster.id if kf.figures.has(o[2]) and kf.figures[o[2]].fighter.monster != null else "Held " + kampf.get_slice("/", 1)
 		treffer.append([kampf, o[2], art, o[3], beim, klein, bew, klein_s])
 		if log_an or klein > LUFT_M:
-			print("Treffer Bild %d %s: %s → %s, Lücke beim Aufschlag %.2f m, kleinste ±%d %.2f m (Schild %.2f) bei %+d Bildern, %s (%s)%s" % [o[0], kampf, o[2], o[3], beim, FENSTER, klein, klein_s, wo, bew, o[4], spur])
+			print("Treffer Bild %d %s: %s → %s, Lücke beim Aufschlag %.3f m, kleinste ±%d %.3f m (Schild %.3f) bei %+d Bildern, %s (%s) Abstand %.2f%s" % [o[0], kampf, o[2], o[3], beim, FENSTER, klein, klein_s, wo, bew, o[4], abst, spur])
 	offen = rest
 
 
