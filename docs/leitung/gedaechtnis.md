@@ -28,8 +28,8 @@ Sitzung session_01Hmoj773kSwRAaC7KhQQ6zA.
 
 ## Offene Fäden
 
-- Wache …797dRZ, AE …78445m (11:58), Disp. …sgSdrD (11:44);
-- Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760.
+- Wache …797dRZ, AE …78445m, Disp. …gYVCj1 (13:24); Sokrates …75fL3Y;
+- Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760. Beim Chef: 1694 alle Waffen (13:17). 2099 auf 2127.
 
 ## Übergabe
 
