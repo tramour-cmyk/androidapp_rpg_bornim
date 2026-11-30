@@ -15,7 +15,7 @@ Geprüft an: docs/vorgang/709.md, Rückmeldung 30.11., 17:08; Vorgangsarchiv „
 
 **Sachverhalt:**
 - Schätzung für den Bau (Treffpunkt-System): 40–80 $ (Kampf 17:08).
-- Älterer Rahmen „709 bis 80 $“ (Perikles 17.11.) ist bis auf etwa 13,6 $ verbraucht.
+- Ein Rahmen „709 bis 80 $“ in ARBEIT-PROJEKT.md ist von Perikles, kein Chefwort; er gilt nicht, dein Deckel 50 $ je Vorgang (25.11.) ist neuer.
 
 **Auswertung:**
 - **A:** Bau gleich frei, 80 $ dazu, Halt bei 40 $ mit Zwischenstand.
