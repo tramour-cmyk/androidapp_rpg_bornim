@@ -2354,14 +2354,23 @@ const GESICHT_NAME := 50              # Punkte fuer den Namen unter dem Quadrat 
 # 475 Spur (c) (Tom 04.11., 22:3x): bei 0,55 m Bildbreite traf tusche.gdshader „knick“ (0,06 m Tiefenkruemmung ueber 1–2 Bildpunkte) kaum
 # eine Kante, nur der Umriss blieb; ausschnitt = Spielgroesse: Kamera auf weit × 0,55 m (NAH 3,4 m), aus dem Bild nur die 0,55 m um den Kopf,
 # ohne Glaetten vergroessert (so gross wie am Handy, jeder Bildpunkt sichtbar)
+# 2124 Lauf 2 (Pruefer 30.11., 16:20: Aldric nur Haar, Morwen nur Kapuze): -12 Grad liegt knapp ueber der Grenze 0,2 rad von
+# kamera.am_rand (505c Kartenrand); der Rand verkleinerte den Ausschnitt bis 0,3 x 0,55 m und schob den Blickpunkt. Im Blatt ohne Rand
+func gesicht_kamera(weit: float) -> Array:
+	var vorher := [kamera.neigung, kamera.zoom, kamera.rand_weit]
+	kamera.neigung = -12.0
+	kamera.zoom = GESICHT_BREITE * weit
+	kamera.rand_weit = 0.0
+	return vorher
+
+func gesicht_kamera_zurueck(vorher: Array) -> void:
+	kamera.neigung = vorher[0]; kamera.zoom = vorher[1]; kamera.rand_weit = vorher[2]
+
 func gesichter(dir: String, nah := false, datei := "leute_gesichter.png", weit := 1.0, ausschnitt := false) -> void:
 	var alle: Array = leute.get_children().filter(func(x): return x is Leute and not x.is_queued_for_deletion())
 	var mk := Node3D.new()
 	leute.add_child(mk)
-	var neig_vorher: float = kamera.neigung
-	var zoom_vorher: float = kamera.zoom
-	kamera.neigung = -12.0
-	kamera.zoom = GESICHT_BREITE * weit
+	var kam_vorher := gesicht_kamera(weit)
 	# Lauf 258 (Pruefer 05:16: fuenf von zwoelf Bildern zeigten nur Dachziegel): die Kamera steht 40 m zurueck (kamera.gd folge), Haeuser
 	# davor verdeckten den Kopf; die Nahebene kurz vor die Person, was davor steht, faellt weg
 	var near_vorher: float = kamera.near
@@ -2440,8 +2449,7 @@ func gesichter(dir: String, nah := false, datei := "leute_gesichter.png", weit :
 	mk.queue_free()
 	kamera.near = near_vorher
 	for x in alle: x.visible = true; x.da = true
-	kamera.neigung = neig_vorher
-	kamera.zoom = zoom_vorher
+	gesicht_kamera_zurueck(kam_vorher)
 
 # 348.6 Held (Chef 18:06/18:20 zur Dorf-APK): --held=<ordner> Brunnen und Marktstand, Gehen in Rennen (Bild je 1/15 s),
 # Rennen seitlich nah, nachts Stehen, Gehen, Rennen mit der Fackel
