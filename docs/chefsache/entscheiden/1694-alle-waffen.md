@@ -1,5 +1,8 @@
 # 1694 · Feste Faust jetzt auf alle Waffen übertragen, Deckel 30 $?
 Sokrates · 30.11., 13:15 · E Figuren · aus deinem Wort 08:56 („Übertragen auf alle Waffen danach als eigene Vorlage mit Kosten“)
+
+[Bild von 30.11., 13:16](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-11/30-1316-1694-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Die feste Faust sitzt bisher nur beim Langschwert 5 (dein 👍 10:42); Übertragen auf alle 18 Waffenarten kostet geschätzt 22–48 $.
 Beim Chef, weil: Geld
 
