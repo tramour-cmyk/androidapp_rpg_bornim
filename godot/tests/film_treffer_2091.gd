@@ -110,7 +110,8 @@ func _treffer(g: String) -> void:
 	var zu: Vector3 = held.position - gob.position
 	zu.y = 0.0
 	var quer := zu.normalized().cross(Vector3.UP)
-	var ziel: Vector3 = gob.position + zu.normalized() * 0.25 + Vector3(0, 0.55, 0)
+	# Lauf 46419381416: mit 0,25 m zum Helden hin schnitt der linke Bildrand Schamane und Kobold im Ruck ab (G1); jetzt mittig
+	var ziel: Vector3 = gob.position + Vector3(0, 0.55, 0)
 	cam.position = ziel + quer * ABSTAND_M * cos(deg_to_rad(12.0)) + Vector3(0, ABSTAND_M * sin(deg_to_rad(12.0)), 0)
 	cam.look_at(ziel)
 	kf.ink_ziel = ziel
