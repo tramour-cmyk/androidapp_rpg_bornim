@@ -179,6 +179,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2037 | Systemlösung? Haar: 2 frühere Vorgänge (1423b, 2026), neu 2029; einmal grundsätzlich lösen? (654) | 3 | E Figuren | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2076 | Fern-Ansichten Bildskript spielbild_1655: links am Feuer nackt wirkende Figur, Fund aus 1655-Ü5, prüfen ob Spielfehler oder nur Skript | 3 | E Figuren | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2121 | Figuren modular: Grundkörper je Geschlecht einmal, Kleidung als eigene Teile auf demselben Skelett, damit Leute und Held beim Ortswechsel schneller laden (Weg A aus 2086, Doris 30.11., 10:18; Quelle Unreal Modular Characters, Godot MeshInstance3D.skeleton); vor Bau Vorlage mit Kosten und Bild | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2125 | Person am Brunnen im Dorf nackt (Fund Jana 30.11., 11:44) | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 644 | Alle Gegenstände an einer Stelle: Katalog 458 mit BRS-Werten, Voraussetzungen, Seltenheit, Bild je Stück, ohne Würfel … | 4 | E Kataloge | K | 644.1, 644.2, 644.4 | 458 | – | *wartet, entschieden A B C (Chef 14:28)* | *–* | *0* | *32,25 $* |
 | 644.1 | Gegenstandskatalog: Werkzeug mit Spalten, Teil Rezepte und Prüfungen (644 A), zusammen mit 649.2 | 4 | E Kataloge | K | 649.2 | 644, 649.2 | – | *wartet, Build 3 nach 649b A* | *–* | *0* | *–* |
 | 644.2 | Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pflicht-Nachteil (Chef 14:32), C2 Seltenheitsdecke je Kapitel in … | 4 | E Kataloge | K | – | 644, 644a | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
@@ -236,6 +237,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1396 | lauf.py startet Tuffy auf Zeile 1393, die Jerry schon in seiner Sitzung baut (Stand „wartet auf 1394“ war veraltet) | 6 | E Technik | K | – | 1394 | – | *gebaut, Geprüft an: fd2637cd5* | *–* | *0* | *–* |
 | 1711 | Systemlösung? Messung meldet passt, Bild zeigt Fehler: 1694 (Faust, anderer Knoten/Pose), 760 … | 6 | E Technik | K | – | 1694, 760, 1535 | – | *startbar* | *–* | *0* | *6,23 $* |
 | 1738 | Wie spielt eine Sitzung ohne Handy Kapitel 1 durch (Tester der Abnahme)? Godot ohne Bildschirm mit Skriptsteuerung … | 6 | Q QS | K | – | 1727 | – | *startbar* | *–* | *0* | *–* |
+| 2124 | Bildszenen schwarz: spiel.gd --leute (Lauf 46375170991 an 21e1b12c69) und Dorfbild tiefschwarz (Funde Knut/Jana 30.11.) | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2082 | Prüfung 1950 in rueckmeldung.py hält einen Commit im Zweig bilder für fehlend auf main (Fund Erna 2039-Ü9, Belege liegen absichtlich im Zweig bilder) | 7 | B Werkzeuge | M | – | – | – | *erledigt* | *–* | *0* | *2,69 $* |
 | 1790 | rueckmeldung.py:89 gibt „ja“ des Prüfers bei einem Werkzeug als Testbitte an den Chef weiter | 7 | B Werkzeuge | M | – | 1727, 1311 | claude/spike-1871-umschalten | *gebaut, Geprüft an: d526b0a68* | *–* | *0* | *–* |
 | 142.3 | Tester öffentlich suchen (Chef 27.10., 19:32) | 8 | M Veröffentlichung | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
