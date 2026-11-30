@@ -78,6 +78,12 @@ varying vec3 wpos;
 varying float v_eisen;
 varying float v_kette;
 varying float v_hinten;
+// 2032 (Entscheid 26.11., 01:10 „Die Rückseite des Kleids zeichnet der Shader in Kleidfarbe“; Quelle VRChat-Feedback „Toon Standard
+// incorrect/unexpected backface lighting“, 26.05.2025: Rück- und Vorderseite gleich beleuchtet, wie Poiyomi, Option in lilToon): an
+// Figurenkleidung (heldfigur.gd setzt stoff_rueck an Netzen „Kleid…“) zeichnet die Innenseite Textur und Licht wie eine Vorderseite zur
+// Kamera; ohne das bekam sie ihre nach innen gedrehte Normale und den Schatten des Kleids selbst (dunkle Sprenkel neben Rowenas Faust)
+uniform float stoff_rueck = 0.0;
+varying float v_stoff;
 void vertex() {
 	if (kette_aus > 0.0 && COLOR.a >= 0.25 && COLOR.a < 0.7) VERTEX += NORMAL * kette_aus;
 	// 1675 (Chef 18.11., 15:57: Schild vor dem Koerper, nichts scheint durch; Quelle godotshaders.com „Depth adjustment for Clipping
@@ -141,6 +147,8 @@ void fragment() {
 #else
 	if (loch > 0.5 && !IN_SHADOW_PASS) discard;
 #endif
+	v_stoff = (stoff_rueck > 0.5 && !FRONT_FACING) ? 1.0 : 0.0;
+	if (v_stoff > 0.5) NORMAL = VIEW;   // 2032: Innenseite wie eine Vorderseite zur Kamera
 	vec4 bild_px = texture(tex, UV);
 	if (schnitt > 0.0 && bild_px.a < schnitt) discard;
 	ALBEDO = bild_px.rgb * eckfarbe(COLOR.rgb);
@@ -180,7 +188,7 @@ void fragment() {
 }
 void light() {
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	float l = ndl * ATTENUATION;
+	float l = ndl * (LIGHT_IS_DIRECTIONAL && v_stoff > 0.5 ? 1.0 : ATTENUATION);   // 2032: Innenseite ohne Schatten des eigenen Kleids (Sonne, Mond)
 	float b;
 	if (LIGHT_IS_DIRECTIONAL) b = smoothstep(0.38, 0.5, l) * 0.45 + smoothstep(0.04, 0.12, l) * 0.55;   // Sonne, Mond: drei Stufen, weiche Kante
 	else b = ndl * smoothstep(0.0, 1.0, ATTENUATION) * mix(1.0, kette_lampe, v_kette + v_eisen);              // Lampen, Fackel: weicher Schein

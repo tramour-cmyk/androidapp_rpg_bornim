@@ -17,6 +17,12 @@ uniform float weg = 0.0;           // 348.7: Ausblenden des Toten (0 da, 1 weg),
 uniform float schnitt = 0.0;       // 506 Grabhund: Haarkarten (glTF MASK) unter diesem Alpha ausgeschnitten, auch im Schatten
 uniform float glow_tex = 0.0;      // 995 Grabhund: Augen leuchten in ihrer gemalten Farbe (Pupille bleibt schwarz), im Schatten lesbar
 varying vec3 wpos;
+// 2032 (Entscheid 26.11., 01:10 „Die Rückseite des Kleids zeichnet der Shader in Kleidfarbe“; Quelle VRChat-Feedback „Toon Standard
+// incorrect/unexpected backface lighting“, 26.05.2025: Rück- und Vorderseite gleich beleuchtet, wie Poiyomi, Option in lilToon): an
+// Figurenkleidung (heldfigur.gd setzt stoff_rueck an Netzen „Kleid…“) zeichnet die Innenseite Textur und Licht wie eine Vorderseite zur
+// Kamera; ohne das bekam sie ihre nach innen gedrehte Normale und den Schatten des Kleids selbst (dunkle Sprenkel neben Rowenas Faust)
+uniform float stoff_rueck = 0.0;
+varying float v_stoff;
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (sway > 0.0) {
@@ -81,6 +87,8 @@ void fragment() {
 	// 1141 (Probebild 13.11.: gespiegelte Tote aus 596 fast schwarz): der Renderer Compatibility hält bei gespiegeltem Modell (scale.z < 0)
 	// die Vorderseiten für Rückseiten und dreht ihre Normale nach innen; dann zeigt sie von der Kamera weg und wird zurückgedreht
 	if (determinant(mat3(MODEL_MATRIX)) < 0.0 && dot(NORMAL, VIEW) < 0.0) NORMAL = -NORMAL;
+	v_stoff = (stoff_rueck > 0.5 && !FRONT_FACING) ? 1.0 : 0.0;
+	if (v_stoff > 0.5) NORMAL = VIEW;   // 2032: Innenseite wie eine Vorderseite zur Kamera
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;      // kein Glanz aus der Umgebung (sonst Plastik)
 	METALLIC = 0.0;
@@ -88,7 +96,7 @@ void fragment() {
 }
 void light() {
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	float l = ndl * ATTENUATION;
+	float l = ndl * (LIGHT_IS_DIRECTIONAL && v_stoff > 0.5 ? 1.0 : ATTENUATION);   // 2032: Innenseite ohne Schatten des eigenen Kleids (Sonne, Mond)
 	float b;
 	if (LIGHT_IS_DIRECTIONAL) b = smoothstep(0.38, 0.5, l) * 0.45 + smoothstep(0.04, 0.12, l) * 0.55;   // Sonne, Mond: drei Stufen, weiche Kante
 	else b = ndl * smoothstep(0.0, 1.0, ATTENUATION);                                                     // Lampen, Fackel: weicher Schein

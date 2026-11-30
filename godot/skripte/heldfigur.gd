@@ -224,6 +224,13 @@ static func tritte(an: Animation, sk: Skeleton3D, raum: Transform3D) -> Vector2:
 # 463 (Chef 01.11., 20:3x „Umhang … durchschimmert“, Robe): Rueckseiten und Aermel in der Tiefe zurueck, Werte nach pruef_flecken RUECK
 const RUECK := 0.04   # Laeufe 41427986678, 41449210697: mit Unterlagen weg (kauf_kleid UNTER_WEG) Wache Mann 11404 -> 5831, Frau 14284 -> 4788 Flecken
 const NACH := 0.0
+# 2032 (Entscheid 26.11., 01:10): Innenseite jedes Kleidstücks (Netze „Kleid…“, alle Kaufkleid-Figuren in Gebiet, Kampf, Hauptmenü)
+# in Kleidfarbe: toon.gdshader stoff_rueck
+static func stoff_innen(m: Node) -> void:
+	for mi in m.find_children("Kleid*", "MeshInstance3D", true, false):
+		for i in (mi as MeshInstance3D).mesh.get_surface_count():
+			var sm := (mi as MeshInstance3D).get_surface_override_material(i) as ShaderMaterial
+			if sm: sm.set_shader_parameter("stoff_rueck", 1.0)
 static func baue(w: Dictionary, mats: Array) -> Node3D:
 	var k := String(w.get("herkunft", ""))   # leer (Leute des Dorfs mit „modell“): ohne Beispielkopf
 	var a := aussehen_voll(w.get("aussehen", {}), k, String(w.get("volk", "HUMAN")))
@@ -249,6 +256,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	for x in mats:   # 463: Kleidung geschlossen (Innenseiten und Aermel verlieren in der Tiefe; toon.gdshader rueck, nach)
 		(x as ShaderMaterial).set_shader_parameter("rueck", RUECK)
 		(x as ShaderMaterial).set_shader_parameter("nach", NACH)
+	stoff_innen(m)
 	haare(m, sk, String(t["modell"]), a, mats)
 	form(m, String(a["form"]))
 	statur(m, String(a.get("statur", "normal")))
