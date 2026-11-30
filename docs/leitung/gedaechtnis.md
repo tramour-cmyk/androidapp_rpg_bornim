@@ -30,7 +30,7 @@ Sitzung session_01Hmoj75fL3YbHGPr36o2rYa.
 
 - Wache …797dRZ, AE …77W4Er, Disp. …75ZnuC (13:24);
 - Warten auf 2071: 709, 2046, 1589.6/.5, 2096; 1708 auf 760.
-- Beim Chef: nichts offen (16:27).
+- Beim Chef: 2139 Sperre offene 👍 A/B (16:32).
 - Läuft: 2126 Petra (Fable, bis 100 $ gesamt, Halt an Sokrates); 2127 Befund 2; 2099 haar im Handy-Renderer.
 
 ## Übergabe
