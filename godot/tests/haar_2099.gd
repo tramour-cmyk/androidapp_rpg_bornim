@@ -6,7 +6,8 @@ extends SceneTree
 # Fehler: Spanne des Schwarz unter der Haelfte der Spanne derselben Frisur (gleiches Geschlecht, gleiche Ansicht) in Braun (Auftrag 2099
 # Punkt 5); Bezug Braun des Volks, sonst Mensch Braun (Elf, Orkbluetiger haben kein Braun). Dazu je anderer Haarfarbe ein Vergleich (ohne Urteil).
 # Aufruf (Kaufmodelle in godot/daten, bau_am_rechner.py --cache --laden):
-#   xvfb-run -a godot --path godot --rendering-driver opengl3 --resolution 540x1170 --fixed-fps 30 -s res://tests/haar_2099.gd [-- --nur=HUMAN]
+#   xvfb-run -a godot --path godot --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 --fixed-fps 30 -s res://tests/haar_2099.gd -- --alle [--nur=HUMAN]
+#   (Renderer des Handys, 1290; ohne Argument hinter "--" startet spiel.gd das Hauptmenue, dann fehlt der Held: Abbruch mit FEHLER)
 # Ausgabe: HAAR2099 <Volk> <g> <Frisur> <Farbe> <Ansicht> Punkte n, Mittel m, P10 a, P90 b, Spanne s; am Ende HAAR2099 ERGEBNIS Faelle, Fehler
 
 const VOELKER := {"HUMAN": "Mensch", "ELF": "Elf", "DWARF": "Zwerg", "HALFLING": "Hügelvolk", "HALF_ORC": "Orkblütiger"}
@@ -53,6 +54,10 @@ func _lauf() -> void:
 	if spiel.herde:
 		spiel.herde.aus = true
 		spiel.herde.process_mode = Node.PROCESS_MODE_DISABLED
+	if spiel.held == null:
+		print("HAAR2099 FEHLER kein Held (Hauptmenue? Argument hinter -- fehlt)")
+		quit(1)
+		return
 	spiel.held.setze(Vector2i(19, 15), "DOWN")
 	spiel.kamera.nah = true
 	spiel.kamera.zoom = spiel.kamera.NAH
