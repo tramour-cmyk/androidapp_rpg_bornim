@@ -83,6 +83,7 @@ static func haenge(m: Node3D, sk_: Skeleton3D) -> void:
 		for i in alt.get_blend_shape_count(): werte[String(alt.get_blend_shape_name(i))] = mi.get_blend_shape_value(i)
 		var ueber := []
 		for s in alt.get_surface_count(): ueber.append(mi.get_surface_override_material(s))
+		mi.set_meta("umhang_alt", alt)   # Ruhebezug der Tests (durchstich_1631, umhang_1570): Netz vor dem Umhängen
 		mi.mesh = r["netz"]
 		var neu := mi.mesh as ArrayMesh
 		for i in neu.get_blend_shape_count(): mi.set_blend_shape_value(i, float(werte.get(String(neu.get_blend_shape_name(i)), 0.0)))
