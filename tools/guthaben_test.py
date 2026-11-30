@@ -26,15 +26,16 @@ R2 = {"titel": "x", "stand": "startbar, Rückläufer 👎 16:50: Faust"}
 R3 = {"titel": "Von Chef (18.11., 14:34, Fund, Build 298/299): Streitkolben", "stand": "startbar"}
 soll("Rückläufer: Marke zurück t, Stand, Fund des Chefs", all(guthaben.ruecklaeufer(d) for d in (R1, R2, R3)) and not guthaben.ruecklaeufer(M))
 
-b = guthaben.Bremse(J, betrieb(85), archiv="")
+b = guthaben.Bremse(J, betrieb(85), archiv="", laufend=0)
 soll("85 %: Kür angehalten", b.erlaubt("Tom", "K", M) and "nur Muss" in b.erlaubt("Tom", "K", M), b.erlaubt("Tom", "K", M))
 soll("85 %: Muss frei", b.erlaubt("Tom", "M", M) is None and b.nur_muss())
-b = guthaben.Bremse(J, betrieb(96), archiv="")
+b = guthaben.Bremse(J, betrieb(96), archiv="", laufend=0)
 soll("96 %: Muss angehalten, Rückläufer frei", b.erlaubt("Tom", "M", M) and b.erlaubt("Jerry", "M", R2) is None)
 b = guthaben.Bremse(J, betrieb(100), archiv="")
 soll("100 %: alles steht, auch Rückläufer und Sokrates", b.erlaubt("Tom", "M", R1) and b.erlaubt("Sokrates", "M", M))
-b = guthaben.Bremse(J, betrieb(50), archiv="")
-soll("50 %: frei, keine Laufsperre", b.erlaubt("Tom", "K", M) is None and not b.nur_muss() and b.zeilen() == ["GUTHABEN 50 % (Chef 22.11., 09:00): Stufe frei (287)"], b.zeilen())
+b = guthaben.Bremse(J, betrieb(50), archiv="", laufend=0)
+soll("50 %: frei, keine Chefwort-Laufsperre, nur die Höchstzahl (2080-Ü5)", b.erlaubt("Tom", "K", M) is None and not b.nur_muss() and b.zeilen()[0] == "GUTHABEN 50 % (Chef 22.11., 09:00): Stufe frei (287)"
+     and len(b.zeilen()) == 2 and "Höchstzahl 2080" in b.zeilen()[1], b.zeilen())
 
 # Laufsperre
 A = "- **1900, Laufsperre** (22.11., 10:30, Chef an Sokrates: „weniger laufen“) → **Laufsperre: höchstens zwei Starts, spätestens 18:00** (Umfang Sokrates)\n"
@@ -49,7 +50,7 @@ soll("nach dem Ende nicht mehr", guthaben.laufsperre(J.replace(hour=18, minute=1
 soll("vor dem Chefwort nicht", guthaben.laufsperre(J.replace(hour=10, minute=0), A) is None)
 soll("ohne Chef in der Klammer keine", guthaben.laufsperre(J, A.replace("Chef an", "Ford an")) is None)
 soll("gezählt: Tom ja, Sokrates frei, vor Beginn nicht, Rückläufer frei → 1", guthaben.gezaehlt(s, J, P, rueck) == 1, guthaben.gezaehlt(s, J, P, rueck))
-b = guthaben.Bremse(J, betrieb(50), archiv=A, protokoll=P, rueck=rueck)
+b = guthaben.Bremse(J, betrieb(50), archiv=A, protokoll=P, rueck=rueck, laufend=0)
 soll("noch 1 von 2", b.rest == 1 and "noch 1 von 2 Starts bis 22.11., 18:00" in b.zeilen()[1], b.zeilen())
 soll("erster Start erlaubt", b.erlaubt("Tom", "M", M) is None); b.zaehle("Tom", M)
 soll("zweiter angehalten", b.erlaubt("Spike", "M", M) and "Laufsperre 1900" in b.erlaubt("Spike", "M", M), b.erlaubt("Spike", "M", M))
@@ -179,22 +180,32 @@ def f_d3():
         guthaben.ZEILEN = None
 fall("d3", f_d3)
 
-# (d4) 2013 (Sokrates 24.11., 00:16): Alter Ego (vertritt die Leitung) und Disponent-Starter (Büro) sind frei, nach festem Titelanfang
+# (d4) 2013 (Sokrates 24.11., 00:16): Alter Ego (vertritt die Leitung) ist frei, nach festem Titelanfang; 2041: „Disponent-Starter“
+# ist gestrichen (archiviert seit 23.11., 13:54), sein Titel zählt wie jeder unbekannte (2001-Ü12)
 def f_d4():
     ae, ds = "Alter Ego – Supervisor (23.11.)", "Disponent-Starter (23.11., 10:13)"  # echte Titel, kosten.rolle → Sonstige
-    soll("2013 (d4): echte Titel zählen nicht", not guthaben.fachkraft(guthaben.ober_rolle("Sonstige", ae)) and not guthaben.fachkraft(guthaben.ober_rolle("Sonstige", ds)),
-         [guthaben.ober_rolle("Sonstige", t) for t in (ae, ds)])
-    soll("2013 (d4): Wortteil zählt weiter (Alter Hans, Alter Ego ohne Strich, Disponent-Startern)",
-         all(guthaben.fachkraft(guthaben.ober_rolle("Sonstige", t)) for t in ("Alter Hans räumt auf", "Alter Ego räumt auf", "Disponent-Startern")))
-    je = {"Sonstige": [sitz("Sonstige", titel=ae), sitz("Sonstige", titel=ds)], "Werkzeug": [sitz("Werkzeug", titel="Fenja – 2001: Handstart (23.11., 15:33)")]}
+    soll("2013 (d4): Alter Ego zählt nicht", not guthaben.fachkraft(guthaben.ober_rolle("Sonstige", ae)), guthaben.ober_rolle("Sonstige", ae))
+    soll("2041: Disponent-Starter gestrichen, zählt wie unbekannt", guthaben.fachkraft(guthaben.ober_rolle("Sonstige", ds)) and "Disponent-Starter" not in guthaben.FREI_OBER,
+         guthaben.ober_rolle("Sonstige", ds))
+    soll("2013 (d4): Wortteil zählt weiter (Alter Hans, Alter Ego ohne Strich)",
+         all(guthaben.fachkraft(guthaben.ober_rolle("Sonstige", t)) for t in ("Alter Hans räumt auf", "Alter Ego räumt auf")))
+    je = {"Sonstige": [sitz("Sonstige", titel=ae)], "Werkzeug": [sitz("Werkzeug", titel="Fenja – 2001: Handstart (23.11., 15:33)")]}
     n = guthaben.laufende_fachkraefte(je)
-    soll("2013 (d4): Alter Ego, Disponent-Starter, Fenja → 1", n == 1, n)
+    soll("2013 (d4): Alter Ego, Fenja → 1", n == 1, n)
 fall("d4", f_d4)
 
 # (e) nach Ende frei
 def f_e():
     global b
-    soll("2001 (e): nach „spätestens“ frei", guthaben.Bremse(datetime.datetime(2026, 11, 28, 20, 1, tzinfo=B), betrieb(50), archiv=O, protokoll=[], laufend=9).erlaubt("Werkzeug", "M", WZ) is None)
+    nach = datetime.datetime(2026, 11, 28, 20, 1, tzinfo=B)  # 2080-Ü5: danach gilt die Höchstzahl 6 statt nichts
+    soll("2001 (e): nach „spätestens“ frei bis zur Höchstzahl (5 laufen)", guthaben.Bremse(nach, betrieb(50), archiv=O, protokoll=[], laufend=5).erlaubt("Werkzeug", "M", WZ) is None)
+    g = guthaben.Bremse(nach, betrieb(50), archiv=O, protokoll=[], laufend=6)
+    soll("2080-Ü5: ohne Chefwort-Laufsperre höchstens 6 (6 laufen → Muss hält, Eilt eine mehr)", guthaben.HOECHSTZAHL == 6 and g.ober["n"] == 6 and g.erlaubt("Werkzeug", "M", WZ)
+         and "höchstens 6 Fachkräfte" in g.erlaubt("Werkzeug", "M", WZ) and g.erlaubt("Werkzeug", "M", dict(WZ, eilt=True)) is None, (g.ober, g.erlaubt("Werkzeug", "M", WZ)))
+    g.laufend = 7
+    soll("2080-Ü5: Eilt höchstens 7", g.erlaubt("Werkzeug", "M", dict(WZ, eilt=True)) is not None, g.erlaubt("Werkzeug", "M", dict(WZ, eilt=True)))
+    soll("2080-Ü5: Zeile LAUFSPERRE Höchstzahl ohne Ende", any("höchstens 6 Fachkräfte zugleich" in z and "auf Weiteres" in z and "Ende fehlt" not in z for z in g.zeilen()), g.zeilen())
+    soll("2080-Ü5: Chefwort-Laufsperre geht vor (3 statt 6)", guthaben.Bremse(J, betrieb(50), archiv=O, protokoll=[], laufend=0).ober["n"] == 3)
     soll("2001 (e): vor dem Chefwort frei", guthaben.obergrenze(J.replace(hour=10), O) is None)
     b = guthaben.Bremse(J, betrieb(50), archiv=ober("zwei", ""), protokoll=[], laufend=0)
     soll("2001 (e): ohne Ende 24 h mit Warnung", b.ober["bis"] == b.ober["ab"] + datetime.timedelta(hours=24) and any("Ende fehlt" in z for z in b.zeilen()), b.zeilen())

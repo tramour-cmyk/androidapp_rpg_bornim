@@ -697,6 +697,10 @@ def main():
                 continue  # 1243 (Ford, Lauf 00:03): „ab 14.11., 20:00“ ist ein Termin, kein Zeitstempel
             if jetzt.replace(hour=int(m.group(1)), minute=int(m.group(2))) > jetzt + datetime.timedelta(minutes=5):
                 stop.append("%s: Uhrzeit %s:%s liegt nach jetzt (%s)" % (datei, m.group(1), m.group(2), jetzt.strftime("%H:%M"))); break
+        if re.match(r"docs/vorgang/[^/]+\.md$", datei) and re.match(r"## Auftrag \([^)\n]*\d\d\.\d\d\.,? \d\d:\d\d", t):
+            import lauf  # 2129 (1189 von Hand, 3a2c57090e): ein Kopf, den lauf.py nicht liest, macht den Auftrag unsichtbar
+            if not lauf.AUFTRAG_KOPF.match(t):
+                stop.append("%s: Kopf „%s“ gilt nicht als Auftrag; Form „## Auftrag ([Name, [Rolle, ]]TT.MM., HH:MM)“ (lauf.AUFTRAG_KOPF, 1964, 2129)" % (datei, t))
         mm = re.match(r"\| ([^|]+?) \| (M\?|M|K|–|-) \|", t)
         if mm and re.match(r"docs/ARBEIT-(KREATIV|TEAM|PROJEKT|PRUEFUNG|BERATUNG)", datei) and not git("rev-parse", "-q", "--verify", "MERGE_HEAD").strip():
             # 275.2 (Chef 07.11., 21:5x): Vorräte haben keine Tabelle mehr, jeder Vorgang steht nur in der Liste

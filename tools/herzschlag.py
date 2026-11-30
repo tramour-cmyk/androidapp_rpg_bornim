@@ -10,10 +10,13 @@ Aufruf: python3 tools/herzschlag.py [--datei PFAD] [--jetzt "TT.MM.JJJJ HH:MM"] 
   WACHE ok                  Herzschlag lebt
   WACHE WECKEN Disponent    ALARM (oder Marke fehlt), nicht oder vor diesem Ausfall geweckt → Disponent wecken, Zeit merken (Exit 2)
   WACHE WARTEN Disponent    geweckt vor unter 60 Min., Marke seither gleich → nichts tun, Weckzeit behalten (Exit 2)
-  WACHE NEUSTART Disponent  geweckt vor 60 Min. oder mehr, Marke seither gleich → Starter „Disponent-Neustart“, laut an den Chef (Exit 3)
+  WACHE NEUSTART Disponent  geweckt vor 60 Min. oder mehr, Marke seither gleich → Wache startet den Nachfolger des Disponenten, laut an den Chef (Exit 3, 2041)
 Ausgabe eine Zeile; Exit 0 = lebt, 2 = ALARM (über 2 h; einmal je Ausfall meldet herzschlag.yml über den Cache-Schlüssel
-`--marke`), 1 = Zeitmarke fehlt."""
-import datetime as dt, os, re, sys
+`--marke`), 1 = Zeitmarke fehlt oder origin/main nicht erreichbar.
+Ohne --datei holt es origin/main und liest die Marke von dort, nie aus der Arbeitskopie (2073: die Wache las ihren Startstand und
+startete einen zweiten Disponenten); geht das nicht: „WACHE unbekannt: origin/main nicht erreichbar …“ (Exit 1), nie WECKEN/NEUSTART.
+--datei PFAD liest die Datei ohne Fetch."""
+import datetime as dt, os, re, subprocess, sys
 from zoneinfo import ZoneInfo
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -43,6 +46,20 @@ def pruefen(text, jetzt):
     return 2, "ALARM Herzschlag: lauf.py lief seit %s nicht mehr (%d Std. %d Min.); Disponent hängt oder fehlt, keine Starts. Disponent neu starten (1764, 1978)" % (zeit, alter // 60, alter % 60)
 
 
+def text_origin():
+    """2073: (Text von docs/ARBEIT-BESETZUNG.md auf origin/main nach Fetch, None) oder (None, Fehler)."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    try:
+        f = subprocess.run(["git", "-C", WURZEL, "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main"],
+                           capture_output=True, text=True, timeout=30, env=env)
+        if f.returncode: return None, "git fetch: " + ((f.stderr.strip().splitlines() or ["Exit %d" % f.returncode])[0])[:160]
+        s = subprocess.run(["git", "-C", WURZEL, "show", "origin/main:docs/ARBEIT-BESETZUNG.md"], capture_output=True, text=True, timeout=10, env=env)
+        if s.returncode: return None, "git show: " + ((s.stderr.strip().splitlines() or ["Exit %d" % s.returncode])[0])[:160]
+        return s.stdout, None
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return None, "git: %s" % e
+
+
 NEUSTART_MIN = 60  # 1997 B: ein Wachtakt (Uhr „Wache“ stündlich :33)
 
 
@@ -54,7 +71,7 @@ def wache(text, jetzt, geweckt=None):
     if geweckt is not None and (d is None or d <= geweckt):  # seit dem Wecken kein Lauf
         n = int((jetzt - geweckt).total_seconds() // 60)
         if n >= NEUSTART_MIN:
-            return 3, "WACHE NEUSTART Disponent: geweckt %s (vor %d Min.), Marke gleich; dem Starter „Disponent-Neustart“ senden, `meldung.sh --laut` an den Chef (1997). %s" % (geweckt.strftime("%d.%m., %H:%M"), n, z)
+            return 3, "WACHE NEUSTART Disponent: geweckt %s (vor %d Min.), Marke gleich; Nachfolger des Disponenten starten (START-Zeile aus `lauf.py --start Disponent`, Wache Punkt 7, 2041), `meldung.sh --laut` an den Chef (1997). %s" % (geweckt.strftime("%d.%m., %H:%M"), n, z)
         return 2, "WACHE WARTEN Disponent: geweckt %s (vor %d Min.), Neustart ab %s; nichts tun, Weckzeit behalten (1997)" % (geweckt.strftime("%d.%m., %H:%M"), n, (geweckt + dt.timedelta(minutes=NEUSTART_MIN)).strftime("%H:%M"))
     return 2, "WACHE WECKEN Disponent: send_message „Herzschlag-Alarm: tools/lauf.py ausführen“, Weckzeit %s merken (1997). %s" % (jetzt.strftime("%d.%m.%Y %H:%M"), z)
 
@@ -124,12 +141,17 @@ def haupt(a):
         try: m = re.search(r"\*\*Stand:\*\* ([^(\n]*) \(lauf\.py\)", open(os.path.join(WURZEL, "docs", "ARBEIT-BESETZUNG.md"), encoding="utf-8").read())
         except OSError: m = None
         print(re.sub(r"\W+", "-", m.group(1)).strip("-") if m else "keine"); return 0
-    p = os.path.join(WURZEL, "docs", "ARBEIT-BESETZUNG.md")
-    if "--datei" in a: p = a[a.index("--datei") + 1]
     jetzt = dt.datetime.now(BERLIN)
     if "--jetzt" in a: jetzt = dt.datetime.strptime(a[a.index("--jetzt") + 1], "%d.%m.%Y %H:%M").replace(tzinfo=BERLIN)
-    try: text = open(p, encoding="utf-8").read()
-    except OSError: text = ""
+    if "--datei" in a:
+        try: text = open(a[a.index("--datei") + 1], encoding="utf-8").read()
+        except OSError: text = ""
+    else:  # 2073: Marke von origin/main, nie aus der Arbeitskopie; ohne origin kein Wecken, kein Neustart
+        text, fehler = text_origin()
+        if text is None:
+            print("%s unbekannt: origin/main nicht erreichbar (%s); alter Stand der Arbeitskopie ist kein Beleg, nichts tun (2073)"
+                  % ("WACHE" if "--wache" in a else "HERZSCHLAG", fehler))
+            return 1
     if "--wache" in a:
         geweckt = None
         if "--geweckt" in a: geweckt = dt.datetime.strptime(a[a.index("--geweckt") + 1], "%d.%m.%Y %H:%M").replace(tzinfo=BERLIN)

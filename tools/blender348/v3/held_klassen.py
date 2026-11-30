@@ -155,6 +155,25 @@ def kopfsitz(netze, haut, p, gesicht=None):
     return teile
 
 
+# 1655 (Durchstich 1631, Bild 18.11., 17:05: Morwens Kopf oben und hinten durch die Kapuze): gemessen am Spielnetz Female_Ranger_Head_Hood,
+# in den oberen 15 cm hingen 14 % der Gewichte an spine_03 und den Schlüsselbeinen; nickt der Kopf in der Ruhebewegung, bleibt die Kapuze
+# zurück und der Schädel tritt aus. Über dem Kinn ganz an Head, darunter bis 6 cm weich zurück zu den Gewichten des Kaufs (Kragen auf den
+# Schultern bleibt am Rumpf)
+def kapuze_am_kopf(o, p):
+    hk = o.vertex_groups.get('Head') or o.vertex_groups.new(name='Head')
+    mw = o.matrix_world; z0 = p['kinn_z'] - 0.06; n = 0
+    for v in o.data.vertices:
+        t = min(1.0, max(0.0, ((mw @ v.co).z - z0) / 0.06))
+        if t <= 0.0: continue
+        alt = {g.group: g.weight for g in v.groups}
+        summe = sum(alt.values()) or 1.0
+        for gi, w in alt.items():
+            if gi != hk.index: o.vertex_groups[gi].add([v.index], w / summe * (1.0 - t), 'REPLACE')
+        hk.add([v.index], alt.get(hk.index, 0.0) / summe * (1.0 - t) + t, 'REPLACE')
+        n += 1
+    print('KAPUZE AM KOPF', o.name, n, 'Ecken über dem Kinn an Head')
+
+
 # 531 (Chef 16.11., 12:26, Bild Garrick im Profil: „Garrick ist … klein und die Kapuze ist wie für einen Riesen gemacht“): gemessen am
 # Kaufbau held_L_garrick_M (16.11.): die Ranger-Kapuze sitzt wie beim Helden (Jaegerkind) unverändert aus dem Kauf, Kopf bis z 1,81, Kapuze
 # bis 1,865, hinten 11 cm und über der Stirn 8 cm vor dem Kopf (Kopf 12 cm tief, Kapuze 32 cm). Die Leute tragen sie enger: der Abstand
@@ -706,7 +725,9 @@ def kaempfer(k, g, figur='', fuesse='', stiefel_bis=0.0, liste='trachten.json', 
         netze += kopf_frei(netze, haut, p, ge, os.path.join(env['OUT'], 'teile.json'))
     kopfteile = kopfsitz(netze, haut, p, ge) if liste != 'trachten.json' else []
     for o in kopfteile:
-        if 'hood' in o.name.lower(): kragen_unter_kapuze(o, netze, haut, p, ge)
+        if 'hood' in o.name.lower():
+            kapuze_am_kopf(o, p)
+            kragen_unter_kapuze(o, netze, haut, p, ge)
     if liste != 'trachten.json': wange_messen(netze, haut, p, ge)
     schluessel(([haut, augen] if augen else [haut]) + brauen + kopfteile, p, augen)
     sch = None
@@ -1681,6 +1702,26 @@ if LEUTE_KAUF:
     print('LEUTE KAUF OK', sorted(lk['trachten']))
     raise SystemExit(0)
 
+# 431 (Chef 12.11., 17:37; Deckel 24.11., 10:26): der Held auf dem Koerper seines Volkes (held_voelker.py), je Tracht und Geschlecht
+# held_<VOLK>_<TRACHT>_<G>.glb; VOELKER leer: ohne. VOELKER_NUR=1 am Rechner: nur die Voelker (held_<TRACHT>_<G>.glb und held-klassen.json liegen)
+VOELKER = [s for s in os.environ.get('VOELKER', 'elf,zwerg,huegel,ork').split(',') if s]
+if os.environ.get('VOELKER_NUR') == '1':
+    import held_voelker as HV
+    info = json.load(open(os.path.join(ZIEL, 'held-klassen.json')))
+    neu_v = [HV.KENNUNG[v] for v in VOELKER]
+    for k, t in list(info['trachten'].items()):
+        if k.count('_') > 1:   # Volksmodelle: die neu gebauten Voelker fallen weg, die anderen bleiben
+            mk = k.split('_', 1)[1] if not k.startswith('HALF_ORC_') else k[len('HALF_ORC_'):]
+            if t.get('volk') in neu_v and not (NUR and mk.rsplit('_', 1)[0] not in NUR or NUR_G and mk[-1] not in NUR_G): del info['trachten'][k]
+            continue
+        if NUR and k.rsplit('_', 1)[0] not in NUR or NUR_G and k[-1] not in NUR_G: continue
+        if 'teile' in t: SCHRANK_INFO[k] = {'teile': t['teile'], 'unter': t.get('unter', {}), 'leib': t.get('leib', {})}
+    nur = {k: t for k, t in info['trachten'].items() if k.count('_') == 1 and not (NUR and k.rsplit('_', 1)[0] not in NUR or NUR_G and k[-1] not in NUR_G)}
+    teil = dict(info, trachten=nur)
+    HV.alle_voelker(teil, sys.modules[__name__], ZIEL, VOELKER)
+    info['trachten'].update(teil['trachten']); info.setdefault('voelker', {}).update(teil['voelker'])
+    json.dump(info, open(os.path.join(ZIEL, 'held-klassen.json'), 'w'), indent=1, ensure_ascii=False)
+    raise SystemExit(0)
 if os.environ.get('BEWEGUNGEN_NUR') == '1':   # 1589.3 am Rechner: nur bewegungen.glb und ihre Eintraege neu (held-klassen.json liegt)
     info = json.load(open(os.path.join(ZIEL, 'held-klassen.json')))
     info.update(bewegungen())
@@ -1709,6 +1750,9 @@ for t, f in TRACHTEN.items():
             info['trachten'][k]['eigen'] = eigen_stuecke(t)   # 431h Stufe 2: Stuecke, die das eigene Teil zeigt
             if t == 'ROBE': info['trachten'][k]['rock'] = 'CHEST'   # Beine richten sich nach der Robe (heldfigur.gd kleide)
         print('TRACHT', k, info['trachten'][k]['dreiecke'], 'Dreiecke', info['trachten'][k]['kleid'], info['trachten'][k].get('eigen'))
+if VOELKER and not FREI:   # 431: nach den Trachten (SCHRANK_INFO), vor Schrank und Haaren (die laden neu)
+    import held_voelker as HV
+    HV.alle_voelker(info, sys.modules[__name__], ZIEL, VOELKER)
 # 431h Stufe 2: Kleiderschrank je Geschlecht (nach den Trachten: Kettenhemd und Robe aus ihren Bauten); SCHRANK_DATEI=0 ohne
 if SCHRANK and os.environ.get('SCHRANK_DATEI', '1') != '0' and not FREI:
     info['schrank'] = {}

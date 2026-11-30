@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """658 (Chef 08.11., 15:00): Reaktionen des Chefs auf Telegram-Meldungen auslesen.
 
-  tools/reaktionen.py            holt neue Reaktionen und Nachrichten (getUpdates), legt sie im Zweig „reaktionen“ ab
+  tools/reaktionen.py            holt neue Reaktionen, Nachrichten und Tippen auf 👍/👎 unter Bild und Film (callback_query, 2039; getUpdates), legt sie im Zweig „reaktionen“ ab
                                  (reaktionen.tsv), bestätigt dann bei Telegram und zeigt die der letzten 120 Minuten
   tools/reaktionen.py --minuten N   Zeitraum der Anzeige
   tools/reaktionen.py --still    nur holen und ablegen, nichts zeigen
@@ -71,8 +71,13 @@ def zeit(sek):
 def zeilen_aus(updates, kennung):
     aus = []
     for u in updates:
-        r = u.get("message_reaction"); n = u.get("message")
-        if r and r.get("chat", {}).get("id") == CHAT:
+        r = u.get("message_reaction"); n = u.get("message"); q = u.get("callback_query")
+        if q and ((q.get("message") or {}).get("chat") or {}).get("id") == CHAT and q.get("data") in KNOEPFE:
+            # 2039 Teil 2 B: Tippen auf 👍/👎 unter Bild oder Film = Reaktion (Zeit: Abholung, Telegram nennt keine Tippzeit)
+            mid = str(q["message"].get("message_id"))
+            wann, nrn, name = kennung.get(mid, ("", "", ""))
+            aus.append([str(u["update_id"]), zeit(time.time()), "reaktion", q["data"], mid, nrn, name, wann])
+        elif r and r.get("chat", {}).get("id") == CHAT:
             emo = "".join(x.get("emoji", "?") for x in r.get("new_reaction", [])) or "(zurückgenommen)"
             mid = str(r.get("message_id"))
             wann, nrn, name = kennung.get(mid, ("", "", ""))
@@ -83,6 +88,29 @@ def zeilen_aus(updates, kennung):
             wann, nrn, name = kennung.get(str(bezug), ("", "", "")) if bezug else ("", "", "")
             aus.append([str(u["update_id"]), zeit(n.get("date", 0)), "nachricht", text, str(bezug or ""), nrn, name, wann])
     return aus
+
+
+KNOEPFE = ("👍", "👎")   # 2039: callback_data der Schaltflächen aus meldung.sh
+
+
+def knopfleiste(wahl=None):
+    """2039: Schaltflächen 👍 👎; die gewählte trägt „ ✓“, beide bleiben wählbar (umentscheiden)."""
+    return json.dumps({"inline_keyboard": [[{"text": k + (" ✓" if k == wahl else ""), "callback_data": k} for k in KNOEPFE]]})
+
+
+def antworten(updates):
+    """2039: jedes Tippen beantworten (answerCallbackQuery, sonst dreht der Knopf beim Chef weiter); beim Chef zeigt der Knopf die Wahl
+    (editMessageReplyMarkup). Fehler (Anfrage zu alt, Nachricht weg) halten nichts an."""
+    for u in updates:
+        q = u.get("callback_query")
+        if not q: continue
+        m = q.get("message") or {}
+        chef = (m.get("chat") or {}).get("id") == CHAT and q.get("data") in KNOEPFE
+        try: telegram("answerCallbackQuery", callback_query_id=q.get("id"), text=("%s gezählt" % q["data"]) if chef else "")
+        except Exception: pass
+        if chef and m.get("message_id"):
+            try: telegram("editMessageReplyMarkup", chat_id=CHAT, message_id=m["message_id"], reply_markup=knopfleiste(q["data"]))
+            except Exception: pass
 
 
 def ablegen(neu):
@@ -244,9 +272,10 @@ def main(a):
     if "--minuten" in a: minuten = int(a[a.index("--minuten") + 1])
     if os.environ.get("TELEGRAM_BOT_TOKEN"):
         try:
-            ups = telegram("getUpdates", timeout=0, allowed_updates=json.dumps(["message", "message_reaction"]))
+            ups = telegram("getUpdates", timeout=0, allowed_updates=json.dumps(["message", "message_reaction", "callback_query"]))
             if ups:
                 if ablegen(zeilen_aus(ups, meldungen_je_kennung(streng=True))):
+                    antworten(ups)
                     telegram("getUpdates", timeout=0, offset=max(u["update_id"] for u in ups) + 1, limit=1)
         except Exception as e:
             if "--still" not in a: print("reaktionen: nicht geholt (%s)" % str(e)[:120], file=sys.stderr)

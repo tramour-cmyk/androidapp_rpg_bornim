@@ -5,6 +5,7 @@ import datetime, os, shutil, sys, tempfile
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import rufname, kosten, lauf
+rufname.BESETZUNG = os.devnull  # 2041 d: laufende Sitzungen aus der echten Besetzung zählen im Test nicht
 
 fehl = 0
 def soll(name, ok, zeige=""):
@@ -80,8 +81,8 @@ rufname._SPERRE[rufname.DOCS] = set()
 try: z = lauf.startsperre_zeile(sperren, sperr_nr, J, rufnamen=namen)
 except TypeError: z = lauf.startsperre_zeile(sperren, sperr_nr, J)
 soll("Startsperre: zwei Planer, zwei Nummern, Rufnamen",
-     z == "- 16:33 22.11.: Startsperre 16:33 Start Arbeitsplaner, Arbeitsplaner, Tagesbericht (lauf.py, Arbeitsplaner 1727 Anna, Arbeitsplaner 1570 Britta, Tagesbericht 448)", z)
-soll("Titel bleibt „Rufname statt Rolle“", aus[1].split(" | ")[5] == "Britta – Auftrag 1570 (22.11., 16:18)", aus[1])
+     z == "- 16:33 22.11.: Startsperre 16:33 Start Arbeitsplaner, Arbeitsplaner, Tagesbericht (lauf.py, Arbeitsplaner 1727 Arne, Arbeitsplaner 1570 Benno, Tagesbericht 448)", z)  # 2036: Planer männlich
+soll("Titel bleibt „Rufname statt Rolle“", aus[1].split(" | ")[5] == "Benno – Auftrag 1570 (22.11., 16:18)", aus[1])
 soll("Startsperre ohne Rufnamen wie bisher (eine Rolle)", lauf.startsperre_zeile(["Homer"], {"Homer": "1900"}, J) == "- 16:33 22.11.: Startsperre 16:33 Start Homer (lauf.py, 1900)")
 soll("Startsperre ohne Rufnamen wie bisher (zwei Rollen)", lauf.startsperre_zeile(["Tom", "Jerry"], {"Tom": "1", "Jerry": "2"}, J).endswith("(lauf.py, Tom 1, Jerry 2)"))
 # neue Zeile wird von startsperren() (Rollen) und von rufname.rolle (Namen) gelesen

@@ -11,9 +11,18 @@ static var texte := {}
 static func aktiv() -> String:
 	if lang == "":
 		var c := ConfigFile.new()
-		if c.load(DATEI) == OK: lang = String(c.get_value("spiel", "sprache", ""))
-		if lang != "de" and lang != "en": lang = "de" if OS.get_locale_language() == "de" else "en"
+		var gespeichert := String(c.get_value("spiel", "sprache", "")) if c.load(DATEI) == OK else ""
+		lang = waehle(gespeichert, OS.get_locale_language(), OS.get_cmdline_args(), OS.get_cmdline_user_args(), Engine.get_write_movie_path())
 	return lang
+
+# 2089 (Dorffilm 458.3 am Schlagbaum englisch): ein Testlauf (-s-Skript oder Film) ist deutsch, ausser --sprache=en; sonst (Handy)
+# wie 390: gespeicherte Wahl, sonst Deutsch nur auf deutschem Geraet
+static func waehle(gespeichert: String, geraet: String, args: PackedStringArray, user_args: PackedStringArray, film: String) -> String:
+	for a in user_args:
+		if a == "--sprache=de" or a == "--sprache=en": return a.substr(10)
+	if args.has("-s") or args.has("--script") or film != "": return "de"
+	if gespeichert == "de" or gespeichert == "en": return gespeichert
+	return "de" if geraet == "de" else "en"
 
 static func setze(l: String) -> void:
 	lang = l

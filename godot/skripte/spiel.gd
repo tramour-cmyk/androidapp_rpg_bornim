@@ -1754,6 +1754,9 @@ func held_werte() -> BrsHeld:
 	if werte == null:
 		werte = BrsHeld.aus_daten(zustand.brs) if not zustand.brs.is_empty() else BrsHeld.neu()
 		werte.name = zustand.name
+		# 2125 (Fund Jana 30.11.: Held am Brunnen nackt): ohne starte() (Bildskripte, Filme) mit der Startausruestung wie ein neues Spiel;
+		# seit 431h zeigt ein leerer Platz den Leib
+		if zustand.brs.is_empty(): werte.ausstatten(zustand.neue_uid)
 		werte.voll()
 	if not zustand.fert.is_empty(): werte.geuebt = zustand.fert["werte"]   # 471: was er seither geuebt hat
 	return werte

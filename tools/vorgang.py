@@ -4,7 +4,8 @@
 Lesen:
   vorgang.py NR [NR …]                 je Nummer: Zeile der Liste (Felder, Grund), Archivzeile, Absätze „Zu NR“ und „Alt NR“ in den Vorräten,
                                        Einträge im Vorgangsarchiv, Chefsache-Dateien, Zeilen, die auf NR warten
-  vorgang.py --rolle ROLLE [--startbar] eigene Zeilen in Vorrangfolge, dann fremde, die auf ROLLE warten (statt den Vorrat zu lesen)
+  vorgang.py --rolle ROLLE [--startbar] [--alle] eigene Zeilen in Vorrangfolge, dann fremde, die auf ROLLE warten (statt den Vorrat zu lesen);
+    Kür nur als Zahl, solange irgendwo Muss/Eilt startbar ist (2052), --alle zeigt sie
   vorgang.py pruefen                    Formprüfung der ganzen Liste (Exit 1 bei Fehlern)
 Schreiben (Chef 27.10., 15:20: nur über dieses Werkzeug; danach committen und pushen):
   vorgang.py neu "Titel" "Bereich" KL "Besitzer" [--nr NR] [--oben]   neue Zeile (Stand startbar); ohne --nr die nächste freie Nummer
@@ -13,9 +14,10 @@ Schreiben (Chef 27.10., 15:20: nur über dieses Werkzeug; danach committen und p
                                        (340.4); „wartet auf X[: …]“ setzt Wort „wartet“ und das Feld
   vorgang.py warte NR "X, Y" | –       Feld „wartet auf“: Nummer, Rolle, Datum TT.MM.[ HH:MM], t<Build> oder Chef[ <Datei>] (Automatik A)
   vorgang.py setze NR feld=wert …      titel, besitzer, kl, stand, warte, zweig, build, bereich
-  vorgang.py klasse NR M|K             M?-Entscheid (190.8)
+  vorgang.py klasse NR Krit|Jetzt|Eilt|M|K [--sitzung ROLLE]   M?-Entscheid (190.8); Stufe 2066: Krit vor Jetzt (nur Sokrates mit
+                                       `--sitzung Sokrates` und „jetzt“ unter „## Chefworte“, auch für setze kl=Jetzt) vor Eilt
   vorgang.py rang NR oben|unten|vor NR2|nach NR2   Vorrang unter den Zeilen desselben Besitzers
-  vorgang.py ordnen                    Muss vor M? vor Kür vor „nach Meilenstein“ je Besitzer, Folge innerhalb bleibt (1543; auch nach
+  vorgang.py ordnen                    je Besitzer nach startbar.rang (2066: Krit, Jetzt, Eilt, Muss, M?, Kür, „nach Meilenstein“, dann Block), Folge innerhalb bleibt (1543; auch nach
                                        „klasse“ und in jedem Lauf von lauf.py --aufraeumen/--sperre)
   vorgang.py fertig NR                 Stand „erledigt“ (ins Archiv schiebt lauf.py --aufraeumen); nennt Absätze „Zu NR“
   vorgang.py greift NR LAUF            Diogenes nach „greift“ im Bereich B: „erledigt, greift Lauf N“ (724 A, 755)
@@ -38,8 +40,8 @@ Schreiben (Chef 27.10., 15:20: nur über dieses Werkzeug; danach committen und p
                                        (Spike = Technik, Diogenes = Prüfer, Ford = Disponent …) nur bis zur Umschaltung
 Build-Aufträge und Testmeldungen (1949): Nummer B<n> für Build n (B300, nie 300: das ist ein anderer Vorgang); auftrag, rueckmeldung,
   uebergabe nehmen B<n> ohne Zeile in der Vorgangsliste, Datei docs/vorgang/B<n>.md; Empfänger des Build-Auftrags: Technik
-  vorgang.py annehmen KENNUNG [--frist MIN] · verlaengern KENNUNG [--frist MIN] · erledigt KENNUNG · freigeben (vor „Nachfolger:“)
-  vorgang.py offen [AN] [--sitzungen DATEI …]   offene Zeilen; abgelaufene Frist eines ruhenden Halters wird wieder offen
+  vorgang.py annehmen KENNUNG [--frist MIN] · verlaengern KENNUNG [--frist MIN] · erledigt KENNUNG [SITZUNG: Pflicht bei „Fachkraft starten“, 2042] · freigeben (vor „Nachfolger:“)
+  vorgang.py offen [AN] [--alle] [--sitzungen DATEI …]   offene Zeilen (höchstens 5 Zeilen Ausgabe ohne --alle, 2042 e); abgelaufene Frist eines ruhenden Halters wird wieder offen
                                        (Einzelheiten: tools/uebergabe.py)
   vorgang.py chefwort NR "Wortlaut" [--zeit "TT.MM., HH:MM"] [--sitzung ROLLE]   Chefwort wörtlich in docs/vorgang/NR.md und
                                        offene Zeile an den Arbeitsplaner (1762 Haken D; Einzelheiten: tools/chefwort.py)
@@ -47,8 +49,9 @@ Build-Aufträge und Testmeldungen (1949): Nummer B<n> für Build n (B300, nie 30
                                        „wirkt nein“ → Zeile an Sokrates, „nein, Auftrag“ → Arbeitsplaner; Obergrenzen A, B → ruht, beim
                                        Chef (1763; Einzelheiten: tools/rueckmeldung.py)
 Auftrag und Schließen (1739, Bauliste 1727 Gesamtbild 7.1; Einzelheiten: tools/auftrag.py):
-  vorgang.py auftrag NR [--datei PFAD|- [--pruefen]]   ohne Datei die Vorlage mit den sieben Feldern; mit Datei prüfen (Felder,
-                                       „Zurück“) und als „## Auftrag“ in docs/vorgang/NR.md eintragen (gepusht); NR muss in
+  vorgang.py auftrag NR [--datei PFAD|- [--pruefen]]   ohne Datei den neuesten Auftrag (ohne Auftrag die Vorlage),
+                                       fünf Lehren voll, Rest als Nummer; mit Datei prüfen (Felder, „Zurück“) und als „## Auftrag“
+                                       in docs/vorgang/NR.md eintragen, ältere Fassungen und erledigte Rückmeldungen ins Archiv (gepusht); NR muss in
                                        der Liste oder im Archiv stehen, auch mit --pruefen (1944), oder B<n> sein (1949)
   vorgang.py schliessen NR "Grund"     Stand „erledigt“ wie fertig, Grund als Zeile „Geschlossen“ in docs/vorgang/NR.md
 Lehrenbuch docs/LISTE-LEHREN.md (1739, Archiv „Lehrenbuch“ 21.11., 14:19; Einzelheiten: tools/lehren.py):
@@ -59,7 +62,7 @@ Lehrenbuch docs/LISTE-LEHREN.md (1739, Archiv „Lehrenbuch“ 21.11., 14:19; Ei
   vorgang.py --hilfe                   diese Hilfe
   --rolle ROLLE ist Pflicht, wo eine Nummer mehrfach steht (nur Pflege).
 """
-import os, re, sys, subprocess
+import difflib, os, re, sys, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import startbar
 import bereiche  # 651
@@ -93,10 +96,12 @@ def fehler_oder(d, alt=None):
                 f.append("„wartet auf %s“ ohne Datei in docs/chefsache/ (erst die Datei anlegen, 275.2)" % t)
     if f: sys.exit("vorgang.py: %s nicht geschrieben: %s" % (d["nr"], "; ".join(f)))
 
-def ersetzen(alt, neu):
+def ersetzen(alt, neu, wer=None):
     if startbar.NEU:  # 1893: Eilt ist Kl. der neuen Liste (nur Wort des Chefs); Block und Besitzer folgen dem Bereich; Build in die Vorgangsdatei
-        if neu.get("kl") == "Eilt": neu["kl"] = "M"; neu["eilt"] = True
-        elif neu.get("kl") != alt.get("kl"): neu["eilt"] = False
+        if neu.get("kl") in startbar.VORRANG_KL:  # 2066: Krit, Jetzt, Eilt zählen als Muss, die Kl. bleibt in d["stufe"]
+            if neu["kl"] == "Jetzt" and (alt.get("stufe") != "Jetzt" or not alt.get("eilt")): jetzt_pruefen(neu["nr"], wer)
+            neu["stufe"] = neu["kl"]; neu["kl"] = "M"; neu["eilt"] = True
+        elif neu.get("kl") != alt.get("kl"): neu["eilt"] = False; neu.pop("stufe", None)
         if neu.get("bereich") != alt.get("bereich") or not neu.get("block"):
             neu["block"] = startbar.block_von(neu["nr"], neu["bereich"])
         neu["besitzer"] = startbar.themenbloecke()[0].get(neu["block"], "Arbeitsplaner")
@@ -148,6 +153,22 @@ def stand_pruefen(stand, nr):
     if len(startbar.zusatz_von(stand)) > 120: sys.exit("vorgang.py: Zusatz über 120 Zeichen; Einzelheiten als „Zu %s“ in den Vorrat" % nr)
     return w
 
+COMMIT_GEPRUEFT = re.compile(r"Geprüft an:?\s*`?([0-9a-f]{7,40})`?(?![\w/])")
+
+def pruefer_bei_gebaut(nr, alt, neu, text=None):
+    """2041 a (Chef 25.11., 20:48): Stand wird „gebaut“ mit Commit → sofort eine Zeile an den Prüfer (bisher fing liegt.py erst nach
+    24 h, Fälle 1301, 1387, 1642, 1643); nicht, wenn der Stand schon „gebaut“ war oder eine Prüferzeile der Nummer offen ist. Kennung oder None."""
+    if startbar.wort_von(neu) != "gebaut" or startbar.wort_von(alt or "") == "gebaut": return None
+    m = COMMIT_GEPRUEFT.search(neu)
+    if not m: return None
+    if text is None:
+        try: text = open(os.path.join(DOCS, "vorgang", nr + ".md"), encoding="utf-8").read()
+        except OSError: text = ""
+    if any(z["an"] == "Prüfer" and (uebergabe.ist_offen(z["z"]) or z["z"].startswith("angenommen")) for z in uebergabe.zeilen(text)): return None
+    try: return uebergabe.uebergabe(nr, "Prüfer", "prüfen: Stand „gebaut“, Geprüft an %s (vorgang.py stand, 2041 a)" % m.group(1))
+    except uebergabe.Fehler as e:
+        print("WARNUNG Prüferzeile %s nicht angelegt: %s (2041 a; von Hand: vorgang.py uebergabe %s Prüfer „prüfen: …“)" % (nr, e, nr)); return None
+
 def stand_setzen(nr, stand, rolle=None):
     d = finden(nr, rolle)
     n = dict(d)
@@ -160,6 +181,7 @@ def stand_setzen(nr, stand, rolle=None):
     ersetzen(d, n)
     print("vorgang.py: %s (%s) Stand „%s“%s" % (nr, d["besitzer"], stand, (", wartet auf " + ", ".join(n["warte"])) if n["warte"] else ""))
     if stand_pruefen(stand, nr) == "erledigt": uebergaben_schliessen(nr, "Vorgang %s erledigt (vorgang.py stand)" % nr)  # 2012 (4)
+    pruefer_bei_gebaut(nr, d["stand"], stand)  # 2041 a
 
 def warte_setzen(nr, feld, rolle=None):
     d = finden(nr, rolle)
@@ -170,7 +192,7 @@ def warte_setzen(nr, feld, rolle=None):
 FELDER = {"titel": "titel", "besitzer": "besitzer", "kl": "kl", "klasse": "kl", "stand": "stand", "warte": "warte", "wartet": "warte",
           "zweig": "zweig", "build": "build", "bereich": "bereich"}
 
-def setzen(nr, paare, rolle=None):
+def setzen(nr, paare, rolle=None, wer=None):
     d = finden(nr, rolle); n = dict(d)
     for p in paare:
         k, _, v = p.partition("=")
@@ -182,36 +204,48 @@ def setzen(nr, paare, rolle=None):
             if stand_pruefen(v, nr) == "erledigt" and (sp := rest_sperre(nr, d)): sys.exit("vorgang.py: " + sp)   # 1153
             n[k] = v
         elif k == "build": n[k] = v.lstrip("t") or "–"
+        elif k == "kl": n["eilt"] = False; n.pop("stufe", None); n[k] = v.strip() or "–"  # 2066: kl=M nimmt Krit, Jetzt, Eilt weg
         elif k == "bereich" and not bereiche.gueltig(v): sys.exit("vorgang.py: Bereich aus der festen Liste (651), Vorschlag „%s“:\n%s" % (bereiche.einordnen(v), bereiche.liste_text()))
         else: n[k] = v.strip() or "–"
     if n["besitzer"] != d["besitzer"]:  # neuer Besitzer: Zeile ans Ende seiner Zeilen
-        ersetzen(d, n); rang(nr, "unten", None, n["besitzer"])
+        ersetzen(d, n, wer); rang(nr, "unten", None, n["besitzer"])
     else:
-        ersetzen(d, n)
+        ersetzen(d, n, wer)
     print("vorgang.py: %s gesetzt: %s" % (nr, ", ".join(paare)))
     if n["stand"] != d["stand"] and stand_pruefen(n["stand"], nr) == "erledigt": uebergaben_schliessen(nr, "Vorgang %s erledigt (vorgang.py setze)" % nr)  # 2012 (4)
+    pruefer_bei_gebaut(nr, d["stand"], n["stand"])  # 2041 a
 
-def klasse(nr, kl, rolle=None):
-    if kl not in ("M", "K"): sys.exit("vorgang.py: Klasse M oder K")
-    setzen(nr, ["kl=" + kl], rolle)
+def jetzt_pruefen(nr, wer=None):
+    """2066 (Chef 27.11., 22:08): Kl. „Jetzt“ nur auf ausdrückliches „jetzt erledigen“ des Chefs, Sokrates setzt mit Wortlaut: ohne
+    „jetzt“ im Abschnitt „## Chefworte“ von docs/vorgang/NR.md oder ohne `--sitzung Sokrates` bricht das Setzen ab (2066-Ü9,
+    Sokrates 28.11., 22:05; Prüfer setzte 22:04 Jetzt ohne Abbruch)."""
+    if (wer or "").capitalize() != "Sokrates":
+        sys.exit("vorgang.py: Kl. „Jetzt“ für %s setzt nur Sokrates (`--sitzung Sokrates`), nicht %s (2066)" % (nr, wer or "ohne --sitzung"))
+    try: t = open(os.path.join(DOCS, "vorgang", "%s.md" % nr), encoding="utf-8").read()
+    except OSError: t = ""
+    if not re.search(r"\bjetzt\b", uebergabe.abschnitt(t, "Chefworte"), re.I):
+        sys.exit("vorgang.py: Kl. „Jetzt“ für %s nur mit Wortlaut des Chefs („jetzt“) unter „## Chefworte“ in docs/vorgang/%s.md (`vorgang.py chefwort`, Sokrates; 2066)" % (nr, nr))
+
+def klasse(nr, kl, rolle=None, wer=None):
+    if kl not in ("M", "K") + startbar.VORRANG_KL: sys.exit("vorgang.py: Klasse %s, M oder K (2066)" % ", ".join(startbar.VORRANG_KL))
+    setzen(nr, ["kl=" + kl], rolle, wer)
     n = ordnen()
     if n: print("vorgang.py: %d Zeilen nach Klasse geordnet (1543)" % n)
 
-def stufe(d):
-    """1543: Rang der Klasse für ordnen()."""
-    if d.get("stand", "").startswith("nach"): return 3
-    if d.get("eilt"): return -1  # 1893: Eilt vor Muss
-    return {"M": 0, "M?": 1}.get(d.get("kl", "").strip(), 2)
-
 def muss_vorn(text):
-    """1543 (Chef 17.11., 10:46: „viele Muss im Kampf … warum Jerry Kürvorgänge in den Top 20 hat ohne Ende“): je Besitzer Muss vor M?
-    vor Kür vor „nach Meilenstein“; innerhalb einer Klasse bleibt die Folge (stabil), jede Zeile bleibt auf einem Platz ihres Besitzers.
+    """1543 (Chef 17.11., 10:46: „viele Muss im Kampf … warum Jerry Kürvorgänge in den Top 20 hat ohne Ende“): je Besitzer nach dem
+    Schlüssel startbar.rang (2066: Krit, Jetzt, Eilt, Muss, M?, Kür, „nach Meilenstein“, gleiche Stufe nach Block); innerhalb bleibt die
+    Folge (stabil), jede Zeile bleibt auf einem Platz ihres Besitzers. Unbekannte Kl.: Zeilen dieses Besitzers bleiben, WARNUNG-LAUT.
     Gibt (neuer Text, Zahl der verschobenen Zeilen) zurück."""
-    L = text.split("\n"); zs = startbar.vorgangsliste(text); neu = list(L)
+    L = text.split("\n"); zs = startbar.vorgangsliste(text); neu = list(L); folge = startbar.blockfolge()
     for b in dict.fromkeys(d["besitzer"] for d in zs):
         eigen = [d for d in zs if d["besitzer"] == b]
-        for i, d in zip([d["i"] for d in eigen], sorted(eigen, key=stufe)): neu[i] = d["zeile"]
-    return "\n".join(neu), sum(1 for a, b in zip(L, neu) if a != b)
+        try: reihe = sorted(eigen, key=lambda d: startbar.rang(d, folge=folge))
+        except startbar.UnbekannteKlasse as e:
+            print("WARNUNG-LAUT vorgang.py ordnen: %s; Zeilen von %s nicht geordnet" % (e, b)); continue
+        for i, d in zip([d["i"] for d in eigen], reihe): neu[i] = d["zeile"]
+    gleich = sum(m.size for m in difflib.SequenceMatcher(None, L, neu, autojunk=False).get_matching_blocks())
+    return "\n".join(neu), len(L) - gleich  # 2066-Ü9 c: verschobene Zeilen wie git diff, nicht Plätze mit anderer Zeile (192 statt 18)
 
 def ordnen():
     t, n = muss_vorn(text_liste())
@@ -811,15 +845,19 @@ def treffer(nr):
         if nr in d["warte"]: aus.append("Wartet darauf: %s (%s, %s)" % (d["nr"], d["besitzer"], d["stand"]))
     return aus
 
-def ansicht(rolle, nur_startbar=False):
+def ansicht(rolle, nur_startbar=False, alle=False):
     zs = startbar.plan(rolle)
+    ruht = 0 if alle else startbar.kuer_ruht()  # 2052: solange irgendwo Muss/Eilt startbar ist, Kür nur als Zahl
     p = startbar.pause(startbar.lesen(startbar.VORRAT.get(rolle, "")))
     print("%s: %d offen, %d Muss, %d startbar%s (Reihenfolge = Vorrang; „für X“: X wartet auf dich)" % (
         rolle, len(zs), sum(1 for z in zs if z[1] == "M"), sum(1 for z in zs if not z[4]), (", PAUSE bis " + p) if p else ""))
+    kuer = 0
     for nr, kl, titel, d, g in zs:
         if nur_startbar and g: continue
+        if ruht and kl not in ("M", "M?"): kuer += 1; continue
         print("%s | %s | %s%s | %s | %s" % (nr, kl, d["stand"][:60], (" | wartet auf " + ", ".join(d["warte"])) if d["warte"] else "",
                                          re.sub(r"\*\*|`", "", titel)[:110], g or "startbar"))
+    if kuer: print("Kür: %d ruht, %d Muss/Eilt startbar (2052; `--alle` zeigt sie)" % (kuer, ruht))
     if rolle == "Sokrates":  # 1236: große Vorhaben vor dem ersten Code-Commit, gebündelt in der Chefrunde
         for d in startbar.zeilen_liste():
             if "Chef Gespräch" in startbar.offen_warte(d): print("GESPRÄCH %s (%s): %s" % (d["nr"], d["besitzer"], re.sub(r"\*\*|`", "", d["titel"])[:110]))
@@ -857,7 +895,8 @@ def haupt(a):
         if i + 1 >= len(a) or a[i + 1].capitalize() not in ROLLEN:
             sys.exit("vorgang.py: --rolle braucht eine von: " + ", ".join(ROLLEN))
         rolle = a[i + 1].capitalize(); del a[i:i + 2]
-        if not a or a[0] == "--startbar": return ansicht(rolle, bool(a))
+        rest = [x for x in a if x != "--alle"]  # 2052: --alle zeigt die Kür
+        if not rest or rest == ["--startbar"]: return ansicht(rolle, bool(rest), "--alle" in a)
     if not a: print(__doc__); sys.exit(2)
     b = a[0]
     if b in ("--hilfe", "-h", "--help", "hilfe"):  # 1739 (Bauliste 7.1): fand „nichts“
@@ -877,10 +916,15 @@ def haupt(a):
         for nr, x in f: print("%s: %s" % (nr, x))
         print("vorgang.py pruefen: %s" % ("%d Fehler" % len(f) if f else "ohne Fehler")); sys.exit(1 if f else 0)
     if b == "archivbereich": return archivbereich(a[1:])
+    wer = None
+    if b in ("setze", "klasse") and "--sitzung" in a:  # 2066-Ü9: wer setzt (Kl. Jetzt nur Sokrates)
+        i = a.index("--sitzung")
+        if i + 1 >= len(a): sys.exit("vorgang.py: --sitzung braucht eine Rolle")
+        wer = a[i + 1]; del a[i:i + 2]
     if b == "stand" and len(a) == 3: return stand_setzen(a[1], a[2], rolle)
     if b == "warte" and len(a) == 3: return warte_setzen(a[1], a[2], rolle)
-    if b == "setze" and len(a) >= 3: return setzen(a[1], a[2:], rolle)
-    if b == "klasse" and len(a) == 3: return klasse(a[1], a[2], rolle)
+    if b == "setze" and len(a) >= 3: return setzen(a[1], a[2:], rolle, wer)
+    if b == "klasse" and len(a) == 3: return klasse(a[1], a[2], rolle, wer)
     if b == "fertig" and len(a) == 2: return fertig(a[1], rolle)
     if b == "greift" and len(a) == 3: return greift(a[1], a[2], rolle)
     if b == "bautest" and len(a) == 3: return bautest(a[1], a[2], rolle)

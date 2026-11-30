@@ -27,6 +27,8 @@ Läuft = lauf.py „Laufend“ (working/blocked, updated_at unter 60 Minuten, Ko
 dieses Laufs zählt dazu. Frei, zählt nicht (eigene Menge FREI_OBER): Arbeitsplaner, Prüfer, Tester, Wache, Sokrates, Tagesbericht, Wochenzählung (und
 Routinen Sokrates', Disponent, Ford). Ohne „spätestens“ STANDARD_STUNDEN mit Warnung; ohne „Chef“ in der Klammer keine. Beispiel 287:
 „→ **Laufsperre: höchstens drei Fachkräfte zugleich, nur Spiel, nachts 23–07 keine, spätestens 28.11., 20:00**“.
+2080-Ü5 (Chef 30.11., 06:31 👍): gilt keine solche Zeile, höchstens HOECHSTZAHL (6) Fachkräfte zugleich, ohne Ende (dauergrenze);
+darunter startet lauf.py streng nach Stufe, Eilt/Jetzt eine mehr (2002 B). Eine Zeile aus Chefwort geht vor.
 
 Vorbild (erst nachsehen, wie andere es lösen): Budget-Aktionen in Cloud-Konten (Schwellen 80/100 % lösen gestufte Aktionen aus, bis
 zum Sperren neuer Starts) und Ausgabegrenzen von CI-Diensten (bei 100 % keine neuen Läufe); beide werten einen Messwert nur in
@@ -44,10 +46,11 @@ STUFEN = ((100, "Stillstand"), (95, "nur Rückläufer"), (80, "nur Muss"))
 FREI_ROLLEN = {"Sokrates", "Rundblick", "Ideenlauf", "Wache", "Ford"}  # 1907: Ideenlauf ist Sokrates
 STANDARD_STUNDEN = 24
 FREI_OBER = {"Arbeitsplaner", "Planer", "Perikles", "Prüfer", "Diogenes", "Wache", "Sokrates", "Rundblick", "Ideenlauf", "Tagesbericht",
-             "Wochenzählung", "Disponent", "Ford", "Tester", "Alter Ego", "Disponent-Starter"}  # 2019: Routine Wochenzählung; 2001; Tester: 2001-Ü10: frei unter der Obergrenze; FREI_ROLLEN der alten Form bleibt
-FREI_TITEL = re.compile(r"^(Alter Ego) –|^(Disponent-Starter)(?![\w-])")  # 2013: Leitung und Büro ohne Rufnamen, nach festem Titelanfang frei
+             "Wochenzählung", "Disponent", "Ford", "Tester", "Alter Ego"}  # 2041: „Disponent-Starter“ gestrichen (archiviert 23.11., 13:54); 2019: Routine Wochenzählung; 2001; Tester: 2001-Ü10: frei unter der Obergrenze; FREI_ROLLEN der alten Form bleibt
+FREI_TITEL = re.compile(r"^(Alter Ego) –")  # 2013: Leitung ohne Rufnamen, nach festem Titelanfang frei; 2041: Disponent-Starter gestrichen
 SPIEL = ("G Regeln", "E Kampf", "E Figuren", "E Welt")  # 2001 (Archiv 287, 22.11., 19:57: „nur Spiel (Regeln, Kampf, Figur, Welt)“)
 ZAHLWORT = dict(nachtstarts.ZAHLWORT, keine=0, null=0, keinen=0)
+HOECHSTZAHL = 6  # 2080-Ü5 (Chef 30.11., 06:31 👍, Telegram 5208): höchstens 6 Fachkräfte zugleich, wenn keine Laufsperre aus Chefwort gilt; Eilt/Jetzt eine mehr (2002 B)
 
 
 def letzter_reset(jetzt):
@@ -166,21 +169,27 @@ def obergrenze(jetzt, archiv=None):
     return max(g, key=lambda a: a["ab"]) if g else None
 
 
+def dauergrenze():
+    """2080-Ü5: Obergrenze ohne Chefwort-Zeile im Archiv: HOECHSTZAHL Fachkräfte zugleich, ohne Ende, alle Bereiche, auch nachts."""
+    return dict(n=HOECHSTZAHL, ab=datetime.datetime(2026, 11, 30, 6, 31, tzinfo=BERLIN), bis=None, ende=True, bereiche=None, nacht=None, quelle="Höchstzahl 2080")
+
+
 def fachkraft(rolle):
     """2001-Ü12 (Entscheid 16:57): unbekannt („Sonstige“) zählt nie als frei."""
     return re.sub(r" \d+$", "", rolle or "") not in FREI_OBER
 
 
-TITEL_ROLLE = re.compile(r" – \d[0-9a-zA-Z.]*: (Prüfung|Test(?:er)?)\b")
+TITEL_ROLLE = re.compile(r" – \d[0-9a-zA-Z.]*(?::| –) (Prüfung|Test(?:er)?)\b")  # 2041 d: auch „Ralf – beim Prüfer – 2035 – Prüfung …“
 
 
 def ober_rolle(rolle, titel):
     """2001-Ü10 (Prüfer 23.11., 15:54): Titel „<Rufname> – <Nr>: Prüfung …“ → Prüfer, „…: Test …“ → Tester, vor der Rolle aus dem
     Vorgang oder einer doppelten Rufnamen-Sperre (kosten.rolle gab für „Hanna – 1675: Prüfung“ Figur); sonst die Rolle."""
+    if re.match(r"\s*[A-ZÄÖÜ][a-zäöüß]+ – Prüfer – ", titel or ""): return "Prüfer"  # 2042 Teil 7 (Chef 22:43): „Name – Prüfer – …“
     m = TITEL_ROLLE.search(titel or "")
     if m: return "Prüfer" if m.group(1) == "Prüfung" else "Tester"
     f = FREI_TITEL.match(titel or "") if rolle in (None, "", "Sonstige") else None
-    if f: return f.group(1) or f.group(2)
+    if f: return f.group(1)
     return vorgang_rolle(titel) or rolle if rolle in (None, "", "Sonstige") else rolle
 
 
@@ -220,6 +229,7 @@ def fertige_sitzungen(texte):
     2002-Ü4). Ergebnis {Sitzung: (Monat, Tag, Std, Min) des „fertig“} für wieder_taetig. Nie aus ARBEIT-BESETZUNG.md."""
     import rueckmeldung
     letzte = {}
+    texte = [(t or "") + rueckmeldung.archiv_rueck(t) for t in texte]  # 2060: verschobene Rückmeldungen zählen mit
     for i, t in enumerate(texte):
         for m in RUECK.finditer(t or ""):
             k = (int(m.group(2)), int(m.group(1)), int(m.group(3)), int(m.group(4)))
@@ -302,7 +312,7 @@ class Bremse:
         if archiv is None: archiv = nachtstarts.archiv()
         self.jetzt = jetzt
         self.sperre = laufsperre(jetzt, archiv)
-        self.ober = obergrenze(jetzt, archiv)  # 2001
+        self.ober = obergrenze(jetzt, archiv) or dauergrenze()  # 2001; 2080-Ü5: sonst die Höchstzahl
         self.laufend = laufend  # 2001: laufende Fachkräfte (lauf.py setzt es nach der Sitzungsliste); None = unbekannt
         self.namen = None  # 2001-Ü10: wer gezählt ist (lauf.py), für die Zeile LAUFSPERRE
         self.rest = None
@@ -325,7 +335,7 @@ class Bremse:
             aus.append("LAUFSPERRE %s (Chef %s): höchstens %d Fachkräfte zugleich, %s%s%s, bis %s; frei: Arbeitsplaner, Prüfer, Tester, Wache, Sokrates, Tagesbericht, Wochenzählung (2001, 2019)%s" % (
                 o["quelle"], o["ab"].strftime("%d.%m., %H:%M"), o["n"], "? laufen" if self.laufend is None else "%d laufen%s" % (self.laufend, " (%s)" % ", ".join(self.namen) if self.namen else ""),
                 ", nur %s und Eilt" % self.ber_text() if o["bereiche"] else "", ", nachts %02d–%02d keine" % o["nacht"] if o["nacht"] else "",
-                o["bis"].strftime("%d.%m., %H:%M"), "" if o["ende"] else "; WARNUNG Ende fehlt, gilt %d h, Sokrates setzt „spätestens TT.MM., HH:MM“" % STANDARD_STUNDEN))
+                o["bis"].strftime("%d.%m., %H:%M") if o["bis"] else "auf Weiteres", "" if o["ende"] else "; WARNUNG Ende fehlt, gilt %d h, Sokrates setzt „spätestens TT.MM., HH:MM“" % STANDARD_STUNDEN))
         return aus
 
     def ber_text(self):
@@ -342,7 +352,7 @@ class Bremse:
         """2001: None oder Grund, warum die Obergrenze diesen Start einer Fachkraft anhält."""
         o = self.ober
         if not o or not fachkraft(rolle): return None
-        q = "Laufsperre %s (bis %s)" % (o["quelle"], o["bis"].strftime("%d.%m., %H:%M"))
+        q = "Laufsperre %s (bis %s)" % (o["quelle"], o["bis"].strftime("%d.%m., %H:%M") if o["bis"] else "auf Weiteres")
         if self.nachts(): return "%s: nachts %02d–%02d keine Fachkräfte" % ((q,) + o["nacht"])
         if isinstance(o["bereiche"], str): return "%s: Bereich %s, Zeile unklar, kein Start" % (q, o["bereiche"])
         if o["bereiche"] and not eilt(zeile) and (not isinstance(zeile, dict) or zeile.get("bereich") not in o["bereiche"]):

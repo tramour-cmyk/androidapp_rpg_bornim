@@ -5,21 +5,16 @@
   "text": "Datei über 60 KB: docs/chefsache/bilder/1566-hoehlenwasser-drehungen.webp; verkleinern (800 px, WebP) oder über Telegram (--datei)",
   "vorgang": "1998"
  },
- "650.2:LISTE-LEHREN.md": {
+ "969": {
   "besitzer": "Arbeitsplaner",
-  "seit": "2026-11-22T18:32+01:00",
-  "text": "Inhaltsverzeichnis docs/README.md, ohne Zeile im Inhaltsverzeichnis: LISTE-LEHREN.md",
-  "vorgang": "1977"
+  "seit": "2026-11-30T10:15+01:00",
+  "text": "docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen",
+  "vorgang": "2141"
  },
- "groesse:docs/ARBEIT-BETRIEB.md": {
+ "regel:startbar.py:UNLESBAR N: Besitzer „Wochenzählung“ (nu": {
   "besitzer": "Disponent",
-  "seit": "2026-11-24T07:50+01:00",
-  "text": "docs/ARBEIT-BETRIEB.md hat 31808 Bytes (Grenze 30000), Erledigtes streichen"
- },
- "regel:ARBEIT-TEAM-JERRY.md:Übergabe über N Zeichen (nur Getanes und": {
-  "besitzer": "Arbeitsplaner",
-  "seit": "2026-11-21T22:18+01:00",
-  "text": "ARBEIT-TEAM-JERRY.md: Übergabe über 700 Zeichen (nur Getanes und Nachfolger, Stand gehört in den Vorrat, 121; 165 Tag 2)",
-  "vorgang": "1802"
+  "seit": "2026-11-24T18:41+01:00",
+  "text": "startbar.py: UNLESBAR 2018: Besitzer „Wochenzählung“ (nur Homer, Tom, Jerry, Spike, Perikles, Diogenes, Sokrates, Ford, Ideen, Arbeitsplaner, Regeln, Kampf, Figur, Kataloge, Welt, Klang, Oberfläche, Story, Technik",
+  "vorgang": "2027"
  }
 }
