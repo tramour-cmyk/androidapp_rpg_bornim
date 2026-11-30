@@ -94,10 +94,10 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2046 | 1589.4 grün: alte Reihen-Tests (reihe_1305, tausch_1041, stehen_973, biss_1284) und wolf_mess_438 an die Arena anpassen, wege_15894 ohne Kaufmodelle (Ersatzweg) reparieren und in logik.txt | 2 | E Kampf | M | 2071 | – | – | *gebaut, Geprüft an: Lauf 609* | *–* | *0* | *33,47 $* |
 | 2077 | Von Kampf (2071, biss_2071 Auskunft, main und Zweig gleich): Fledermaus→Held Kopf 0,12 m im Körper 7 Bilder, Spinne→Held 0,012 m | 2 | E Kampf | M | 2071 | – | – | *startbar* | *–* | *0* | *1,47 $* |
 | 2096 | Reihenregeln im Kampf außer Nahkampfziel (Zauber je Reihe, Absicht reihe, Anzeige Reihe vorn/hinten): gilt keine Reihe, nur nah/mittel/fern? | 2 | E Kampf | M | 1589.6 | – | – | *wartet, danach Chefsache Reihen bei Zauber, Absicht, Anzeige (Sokrates 30.11., 00:18)* | *–* | *0* | *–* |
+| 2098 | Spielcode Heimweg: GRABHUNDE hound1 entfernt sich auf dem Heimweg über 0,2 m vom Helden (wege_15894 0→1, stur 19,7 s) seit Aufzug 1,65 in 2071 (_im_bild); Fund 2071 (Frieda 30.11., 01:52) | 2 | E Kampf | M | 2071 | – | – | *startbar* | *–* | *0* | *–* |
 | 1402 | Kamera im Kampf: Spieler dreht frei oder das Spiel wechselt den Blickwinkel | 2 | E Kampf | K | – | 1284a, 1236, 673 | – | *ruht, Chef 29.11., 12:43: Kamera zurückgestellt* | *–* | *0* | *–* |
 | 1404 | Machbarkeitsstudie Kampf mit zwei Waffen, ohne Spielcode: Bestand Bewegungen UAL2/Protofactor (Spike), Waffe links an … | 2 | E Kampf | K | – | 1291a, 444, 1236 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 1526 | vorderer Wolf weicht nach Angriff eines hinteren ganz nach hinten und läuft als Nächster wieder ganz vor … | 2 | E Kampf | K | – | 1072 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
-| 1532 | Hinterhalt mit dem Rücken: Held steht abgewandt, dreht sich nach dem ersten Gegnerzug um | 2 | E Kampf | K | – | – | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 1657 | Durchstechprüfung: Held Robe M/W Hände durch die Robe (0,9–1,0 m) und 230–285 gezogene Dreiecke | 3 | E Figuren | M | 1694 | 1631 | – | *startbar, Robe gilt; Stab durch die Knöchel (Chef 16:56)* | *–* | *0* | *–* |
 | 1519 | vier Helden im Hauptmenü mit Ruhebewegung (Atmen, Umsehen), Hände bleiben, wo sie sind | 5 | G Stil | K | 431 | 431 | – | *startbar* | *–* | *0* | *1,89 $* |
 | 1563 | Teich in der Höhle am Ufer noch eckig und kantig | 5 | G Stil | K | 1564 | 1155, 623.9 | – | *startbar* | *–* | *0* | *10,06 $* |
@@ -112,6 +112,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 954a.11 | Jagd: Tiere geben öfter Fell, Fleisch, Hauer (tabellen.json), Aufträge Thessa und Borin nehmen es ab | 10 | G Balance | K | – | – | – | *ruht, Block 2 (1605)* | *–* | *0* | *–* |
 | 1486 | bei gleicher Stufe gewinnen Wachsoldat und Klosterschüler 100 % in allen 12 Begegnungen bis Grak, Grak 92–100 % außer … | 10 | G Balance | K | Sokrates | 1411.1, 1403 | claude/jerry-1486-bosse | *ruht, Block 2 (1605)* | *–* | *0* | *–* |
 | 1487 | Heiler wächst in Kapitel 1 nie im Willen (Heilmagie 12/13 am Kapitelende, übt Stumpfe Waffen) | 10 | G Balance | K | – | 1411.1 | – | *startbar, gelöst 21.11.: 21.11. 20:00* | *–* | *0* | *–* |
+| 1532 | Hinterhalt mit dem Rücken: Held steht abgewandt, dreht sich nach dem ersten Gegnerzug um | 2 | E Kampf | K | – | – | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 1533 | Gegner ohne Zahlen: Zustand und Stärke in Worten nach Lesestufe, keine Stufe des Gegners | 2 | E Kampf | K | – | – | claude/sokrates-1529-ausdauer | *ruht, Vorlage nach Test Kerbensystem (zur Kenntnis 10:51)* | *–* | *0* | *–* |
 | 1634 | Höhle weiß, wie du kommst: entkommt ein Späher oder Kampf laut am Eingang, ist die Höhle gewarnt … | 2 | E Kampf | K | – | – | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 1639 | Festklammern: ab drei Goblins klammert einer den Helden, die anderen treffen leichter, Lösen 1 Glut oder Kraftprobe | 2 | E Kampf | K | – | 1589 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
@@ -147,7 +148,6 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1509 | Systemlösung? Nebel: 6 frühere Vorgänge (502, 505, 1091, 785.7, 1145 …), neu 623.9 | 2 | E Kampf | K | – | 502, 505, 1091, 785.7, 1145, 623.9, 654 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 1510 | Systemlösung? Teich: 5 frühere Vorgänge (1155, 509, 507, 509a, 493), neu 623.9 | 2 | E Kampf | K | – | 1155, 509, 507, 509a, 493, 623.9, 654 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 1521 | Figurenkatalog Build 3 (Rest aus 649, 649b A; Perikles 17.11.: Muss 649 schließt nach Build 2) | 2 | E Kampf | K | 649.3, 644.4, 649 | 649, 649b | – | *ruht, Block 2 (1605)* | *–* | *0* | *–* |
-| 1529.1 | Ausdauer im Kampf bauen nach DESIGN-GLUT.md 12.5 … | 2 | E Kampf | K | – | 1529 | – | *ruht, bis Test Kerbensystem im Build* | *–* | *0* | *–* |
 | 1973 | Von Figur (Dana 22.11., 18:49, zu 1570): kein Zweihändermodell in daten/waffen – Gang mit Zweihänder läuft ohne Waffe; Zwischenstände der Rechnerbauten liegen im Kaufrepo (Zweige bau/teil/klassen-…) | 3 | E Figuren | M | 1694 | – | – | *startbar, steckt fest* | *–* | *0* | *–* |
 | 2024 | Krogg schlägt beim Prankenhieb mit der freien Pranke, Morgenstern bleibt in der Hand (schwebt heute daneben) | 3 | E Figuren | M | – | – | – | *startbar, wartet auf Testbuild Fr 27.11. 17:30 (Chef 14:00 A, Prüfer Doris ja 14:16), Blut in 1708* | *–* | *0* | *25,52 $* |
 | 2029 | Kopfteile aus MakeHuman-Paketen: Haare, Bärte, Helme je ein Stück als Probe in der Spielkamera (2026 A) | 3 | E Figuren | M | – | – | – | *startbar, Chefwort 29.11., 17:27* | *–* | *0* | *39,56 $* |
@@ -158,6 +158,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2074 | Von Sokrates (1535 Variante 4): Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm (Bram, Garrick), ab Zweig claude/tom-1535-gruss 646af8316 mit Messliste docs/entwurf/1535-durchstich-je-figur.txt | 3 | E Figuren | M | – | – | – | *startbar, steckt fest* | *–* | *0* | *14,29 $* |
 | 2086 | Von Sokrates (1484-Ü2, Marta 17:35): Leute schneller bauen (Kaufperson einmal je Modell, dann kleiden); Leute und Tiere 1,9 s = 46 % von Dorf laden | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *1,06 $* |
 | 2091 | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-Treffer (v3/kampf.py), für 1627 | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *1,18 $* |
+| 2099 | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung (alt und neu gleich); Fund 1570 (Arne 30.11., 02:20) | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1632 | Gangprüfung im Bautest: Fußgleiten je Bodenkontakt und Schrittzahl gegen Gehtempo, je Waffe und Gangart (1619) | 3 | E Figuren | K | – | 1619 | claude/spike-1619-gang-main | *zu testen, ohne Rückmeldung t301* | *–* | *0* | *–* |
 | 134 | Leute mit Neuem: Ausrufezeichen und Mikrogesten (Idee Chef) | 3 | E Figuren | K | – | – | – | *aufgeteilt* | *–* | *0* | *1,06 $* |
 | 417.1 | Restmängel Tragart nach „417 passt“ (Schildabstand, Rumpfdrehen, Fußrutschen, Kornfeld, Stabgang) | 3 | E Figuren | K | – | 417 | claude/tom-417-tragart | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
@@ -175,7 +176,6 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2025 | Systemlösung? Axt: 3 frühere Vorgänge (280.2, 348.12j, 1314), neu 1694; einmal grundsätzlich lösen? (654) | 3 | E Figuren | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2037 | Systemlösung? Haar: 2 frühere Vorgänge (1423b, 2026), neu 2029; einmal grundsätzlich lösen? (654) | 3 | E Figuren | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2076 | Fern-Ansichten Bildskript spielbild_1655: links am Feuer nackt wirkende Figur, Fund aus 1655-Ü5, prüfen ob Spielfehler oder nur Skript | 3 | E Figuren | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| 2099 | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung (alt und neu gleich); Fund 1570 (Arne 30.11., 02:20) | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 644 | Alle Gegenstände an einer Stelle: Katalog 458 mit BRS-Werten, Voraussetzungen, Seltenheit, Bild je Stück, ohne Würfel … | 4 | E Kataloge | K | 644.1, 644.2, 644.4 | 458 | – | *wartet, entschieden A B C (Chef 14:28)* | *–* | *0* | *32,25 $* |
 | 644.1 | Gegenstandskatalog: Werkzeug mit Spalten, Teil Rezepte und Prüfungen (644 A), zusammen mit 649.2 | 4 | E Kataloge | K | 649.2 | 644, 649.2 | – | *wartet, Build 3 nach 649b A* | *–* | *0* | *–* |
 | 644.2 | Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pflicht-Nachteil (Chef 14:32), C2 Seltenheitsdecke je Kapitel in … | 4 | E Kataloge | K | – | 644, 644a | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
@@ -241,13 +241,13 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 366 | bornwire.de: Abschnitt „Stand“ und „Tester gesucht“ (Chef 25.10., 18:39) | 8 | M Markt | K | – | – | – | *startbar, gelöst 25.11.: 24.11.* | *–* | *0* | *–; +25,65 $* |
 | 780 | Unity-Asset-Store-EULA 2.2.1 (keine Assets als Eingabe für KI-Programme): gilt sie für unsere gekauften … | 8 | M Veröffentlichung | K | – | 623.1 | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 1979 | Randlinie am Höhlenwasser außer Sicht (türkis, je Drehung, 270° hellster 58), Rest aus 1566 (Chef 23.11., 06:40 B) | 5 | G Stil | K | – | – | – | *startbar* | *–* | *0* | *–* |
+| 1529.1 | Ausdauer im Kampf bauen nach DESIGN-GLUT.md 12.5 … | 2 | E Kampf | K | – | 1529 | – | *ruht, bis Test Kerbensystem im Build* | *–* | *0* | *–* |
 | 1536 | drei Merkmalsnamen je Tiermerkmal einbauen, im Kampf ein Name je Merkmal, von Kampf zu Kampf gezogen, nie zweimal … | 2 | E Kampf | K | – | 1525, 1489 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 1607 | Rest von 1266, noch 92 Stellen „glut“ in 34 Dateien unter godot/, dazu DESIGN-GLUT.md, glut2.py | 2 | E Kampf | K | – | 1266, 1589.2 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *2,62 $* |
 | 1635 | Systemlösung? Bogen: 2 frühere Vorgänge (26.1, 1041), neu 1634 | 2 | E Kampf | K | – | 1041, 1634, 654 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 2056 | Systemlösung? Klinge: 2 frühere Vorgänge (900, 1515), neu 1589.4; einmal grundsätzlich lösen? (654) | 2 | E Kampf | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2057 | Systemlösung? Drehung: 4 frühere Vorgänge (1588, 1979, 1998, 245), neu 1589.4; einmal grundsätzlich lösen? (654) | 2 | E Kampf | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 72c | Brainstorming Wunden bis zur Rast (Zeichen, Heilung mit Verband oder Tempel, schwere Wunden) | 2 | E Kampf | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
-| 2098 | Spielcode Heimweg: GRABHUNDE hound1 entfernt sich auf dem Heimweg über 0,2 m vom Helden (wege_15894 0→1, stur 19,7 s) seit Aufzug 1,65 in 2071 (_im_bild); Fund 2071 (Frieda 30.11., 01:52) | 2 | E Kampf | M | 2071 | – | – | *startbar* | *–* | *0* | *–* |
 | 1629 | epische Beute (höchste Stufe) zeigt beim Fund einmal Glanz und Funken am Fundort, kurz, ohne Lichtsäule | 5 | E Welt | K | – | 1613 | – | *nach Meilenstein, episch erst ab Kap. 3 (Spike: werte.json decke_besonders, 644 C2)* | *–* | *0* | *1,03 $* |
 | 1280 | Funde und Abgleich alt, Team Tom (1271a A, Chef 15.11., 11:23): 569, 570, 589, 590, 665, 668, 678, 687, 613.2, 713 … | 5 | E Welt | K | – | 1271a, 569, 570, 589, 590, 665, 668, 678, 687, 613.2, 713, 1023, 1164, 614, 637, 638, 639, 640 | – | *nach Meilenstein* | *–* | *0* | *–* |
 | 1281 | Funde und Abgleich alt, Team Jerry (1271a A, Chef 15.11., 11:23): 551, 289, 628, 634, 936, 937, 938, 1002 | 5 | E Kampf | K | – | 1271a, 551, 289, 628, 634, 936, 937, 938, 1002 | – | *nach Meilenstein* | *–* | *0* | *–* |
@@ -308,13 +308,14 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2090 | Claude Skills gegen Ablaufproblem und große Sitzungen, Rollen als Skills? (Chef 29.11., 19:56) | 7 | B Abläufe | M | – | – | – | *in Arbeit, Sokrates recherchiert* | *–* | *0* | *–* |
 | 2092 | Werkzeugsperre: Disponent startet keinen eigenen Nachfolger (Haken gegen create_session), Neustart nur aus der Wurzel (Chef 29.11., 20:24) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2094 | bau_am_rechner.py lässt godot/project.godot am Rechner geändert (Gras-Kit-Autoload, shader_globals); Gefahr: wird mitcommittet, fehlt am Runner (Fund aus 1970) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2100 | Formprüfung vorgang.py pruefen kennt Besitzer aus startbar.py ROUTINE_BESITZER nicht (2018 „Wochenzählung“ falsch rot); Fund Disponent 30.11., 02:20 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2081 | Knopf 👍/👎 in Telegram sofort beantworten statt erst beim nächsten Abholen (Hinweis Prüfer Arne zu 2039-Ü7) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1625 | feste Startprompts je Rolle statt Startlektüre | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 25.11.* | *–* | *0* | *38,14 $* |
 | 1734 | Forschung und Entwicklung bei Sokrates, wöchentlich oder auf Bedarf: wie arbeiten andere … | 7 | B Steuerung | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1355,21 $* |
 | 102 | Dokumente BornWire TCS nachziehen | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
-| 111 | `DESIGN-BLENDE.md` kürzen (nach 24.6) | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 2018 | Wochentermin 23.11.: Wochenzählung (Routine, Auftrag docs/entwurf/1727-muster/routine-wochenzaehlung.md) (719) | 7 | Q QM | M | – | – | – | *ruht* | *–* | *0* | *–* |
+| 111 | `DESIGN-BLENDE.md` kürzen (nach 24.6) | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 262 | API-Credits im Plan: wofür nutzen? (Chef 20.10.) | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 296 | Checkliste je großem System (MARS zuerst): umgesetzt, offen, was zwischen klassisch und MARS fehlt (Chef 22.10., 07:50) | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *6,19 $* |
 | 340 | Rollenspiegel: zehn Fragen Ist-Soll an alle Rollen, Antwort am Sitzungsende mit Beleg (Chef 23.10., 09:34) | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 26.11.: 26.11.* | *–* | *0* | *6,39 $* |
@@ -352,4 +353,3 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2093 | Von Werkzeug (Startwarnung Größe, 1642, seit 29.11., 14:30): docs/ARBEIT-BETRIEB.md hat 45950 Bytes (Grenze 30000), Erledigtes streichen | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2095 | Prüfer-Hinweise 2078: Takt-Konsole 2236 Byte bei 22 Taten statt 2 KB; Docstring sitzung-haken.py nennt falschen Test; lauf.py:44–45 SEITE (Hanna 30.11., 00:04) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
-| 2100 | Formprüfung vorgang.py pruefen kennt Besitzer aus startbar.py ROUTINE_BESITZER nicht (2018 „Wochenzählung“ falsch rot); Fund Disponent 30.11., 02:20 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
