@@ -20,6 +20,7 @@ ZEILEN = [
     {"nr": "1566", "titel": "Höhlenwasser leuchtet hinter Wänden im Dunkeln, obwohl nicht in Sicht und ohne Licht", "besitzer": "Welt"},
 ]
 startbar._LISTE = ZEILEN
+rufname._ZEILEN["liste"] = ZEILEN  # 2129: rufname.bereich ohne zeilen las die lebende Liste (1566 seit 48580668ef im Archiv)
 th = getattr(lauf, "thema", lambda t: "")
 st = getattr(lauf, "start_titel", None)
 def titel(kopf, nr):  # vor 1960: Titel ohne Thema wie in lauf.py Z. 1550/1557/585
