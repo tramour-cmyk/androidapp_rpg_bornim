@@ -25,6 +25,7 @@ Sitzung session_01Hmoj79itDFCtV3hbgKYob4 (seit 30.11., 09:25, Tiefe 2, Uhr Super
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 30.11., 10:23 Runde: Alter Ego …79itDF übernommen, Uhr trig_01HTbK…, alte aus, …77ESsr archiviert. Disponent …Q2Yf1x 194 Tsd., Sokrates …6QWyoh 397 Tsd. (Übergabe angefordert, Neustart ab 400). Wecker ok. An Sokrates: 2071-Ü31 an archivierter Frieda schließen; 2029-Ü41 Ruth wartet auf archivierten Lutz; Testbitten 1484-Ü5, 1270.6-Ü3 seit 29.11. ohne Vorlage; tote Frage Holger→Alma. Prüfen 11:22.
 - 30.11., 09:24 Runde: Disponent …JBfaFX 338 Tsd. nach 1 h (≈250/h) → Übergabe b93900643b, Nachfolger …Q2Yf1x aus mir (Kurzstart --startblock), Uhr trig_012xmP…, alte aus, archiviert. Rückläufer 2078 an Sokrates. Godot-Lauf 2071 08:37 auf Chefwort; Regel Läufe Chef 08:40. Benno → neuer Planer.
 - 30.11., 08:25 Disponent …76m5r1 (287 Tsd., Übergabe 6e3c411b19) → Nachfolger …JBfaFX aus mir, Lauf-Uhr trig_01BtWs… an ihn, alte trig_013Gim… aus, Vorgänger archiviert.
 - 30.11., 08:22 Runde: Disponent …76m5r1 287 Tsd. (Start 07:26, ≈200 Tsd./h) → Übergabe angefordert; Sokrates …5gkH 444 → Nachfolger …6QWyoh aus mir (08:04), Heike + …5gkH archiviert; 2084+1189 nach main (49d6677b7, in Vertretung); Funde an Sokrates (Frieda 2071 blockiert, 4 Zeilen an archiviertem Halter). Uhr trig_01Mji2 ✓. Ich ≈150 Tsd.
