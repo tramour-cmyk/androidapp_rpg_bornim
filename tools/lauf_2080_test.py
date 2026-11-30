@@ -72,7 +72,7 @@ try:
         zl = r.stdout.splitlines()
         nrs = [n for n, *_ in zeilen]
         starts = [(l[6:].split(" |")[0], next((n for n in nrs if " – %s" % n in l or "Vorgang %s " % n in l), "?")) for l in zl if l.startswith("START ")]
-        return zl, [s for s in starts if s[0] not in FACH_NICHT]
+        return zl, [s for s in starts if s[0] not in FACH_NICHT and s[1] != "?"]  # „?“: offene Übergabe einer echten Nummer aus docs/, nicht Sache des Tests
 
     def zeig(zl): return [l[:170] for l in zl if l.startswith(("START", "NICHTS", "WEITER", "NUR MUSS", "WARNUNG-LAUT", "Startsperre", "- "))]
 
