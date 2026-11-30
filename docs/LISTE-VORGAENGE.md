@@ -308,7 +308,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2090 | Claude Skills gegen Ablaufproblem und große Sitzungen, Rollen als Skills? (Chef 29.11., 19:56) | 7 | B Abläufe | M | – | – | – | *in Arbeit, Sokrates recherchiert* | *–* | *0* | *–* |
 | 2092 | Werkzeugsperre: Disponent startet keinen eigenen Nachfolger (Haken gegen create_session), Neustart nur aus der Wurzel (Chef 29.11., 20:24) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2094 | bau_am_rechner.py lässt godot/project.godot am Rechner geändert (Gras-Kit-Autoload, shader_globals); Gefahr: wird mitcommittet, fehlt am Runner (Fund aus 1970) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
-| 2100 | Formprüfung vorgang.py pruefen kennt Besitzer aus startbar.py ROUTINE_BESITZER nicht (2018 „Wochenzählung“ falsch rot); Fund Disponent 30.11., 02:20 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2100 | Formprüfung vorgang.py pruefen kennt Besitzer aus startbar.py ROUTINE_BESITZER nicht (2018 „Wochenzählung“ falsch rot); Fund Disponent 30.11., 02:20 | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *0,81 $* |
 | 2101 | notiz.sh Z. 90 schickt Ausgabe von startwarnung.py --pflegen nach /dev/null: WECKER- und Fehlschlagzeilen gehen verloren; Fund 1642 (Jonas 30.11., 02:28) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2081 | Knopf 👍/👎 in Telegram sofort beantworten statt erst beim nächsten Abholen (Hinweis Prüfer Arne zu 2039-Ü7) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1625 | feste Startprompts je Rolle statt Startlektüre | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 25.11.* | *–* | *0* | *38,14 $* |
