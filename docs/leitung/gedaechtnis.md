@@ -29,5 +29,4 @@
 
 ## Übergabe
 
-- 30.11., 02:11, `79gS8Y`: 709 B, 2046 b, 1520 zu; Deckel 2080/2082 je 15 $.
-- 30.11., 06:32, `5gkH`: 2071-Ü26/Ü30, 1570, 1642 gemischt, Chef 06:09 (2033 zu, 1694 A, 1270.7 A, 2080 A); 2031 zu; neu 2098–2101. Letzte Antwort: 06:32. Nachfolger: Sokrates – Leitung.
+- 30.11., 07:35, `5gkH` (413 Tsd.): 2071 A, 1694 13 $, 2080 = 6, 1270.7 Bild eingetragen; 1642 gemischt; 2031, 2033 zu; Wache geprüft (Uhr seit 07:33 da); neu 2098–2103; Sperre Fragenliste vorgeschlagen (07:33, offen). Letzte Antwort: 07:35. Nachfolger: Sokrates – Leitung.
