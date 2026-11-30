@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 16:34, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 16:42, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -49,8 +49,8 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 30.11., 
 | erledigt | 70 | 13 | 70 | 1574 |
 | neu | 45 | 22 | 45 | 1668 |
 | **netto** (erledigt − neu) | **+25** | **−9** | **+25** | **−94** |
-| Aufträge fertig | 37 | 27 | 37 | 204 |
-| Aufträge mit Prüfer-Ja | 33 | 20 | 33 | 145 |
+| Aufträge fertig | 38 | 27 | 38 | 205 |
+| Aufträge mit Prüfer-Ja | 34 | 20 | 34 | 146 |
 
 Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vorgänge sind dort nicht zählbar.
 
@@ -58,7 +58,7 @@ Monat erst ab 07.11.: vorher hatte die Vorgangsliste kein Feld Stand, offene Vor
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2139](entscheiden/2139-reaktionen-sperre.md) entscheiden; dann 1 weitere |
+| **Chef** | [2139](entscheiden/2139-reaktionen-sperre.md) entscheiden; dann 2 weitere |
 | Arbeitsplaner | läuft: 1773 (Besetzung); 2128 Film 458.3 taugt nicht als Beleg: Held nackt statt Tracht,… (Muss) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2071 (Besetzung); 2064 Wiederholrot ausholen_1000: 2× rot in 48 h; Ursache nachste… (Muss); dann 4 weitere |
@@ -118,6 +118,7 @@ Nichts offen.
 | Nr. | Was | Wer | Seit |
 |---|---|---|---|
 | [2125](ansehen/2125-brunnen-held.md) | Dorf, Person am Brunnen: der Held trägt jetzt seine Kleidung | – | 30.11., 16:23 |
+| [2127](ansehen/2127-fackelstiel-lambert.md) | Fackelstiel in der Sonne zu dunkel: Holz wieder braun | Technik | 30.11., 16:46 |
 
 ## Zu tun
 
