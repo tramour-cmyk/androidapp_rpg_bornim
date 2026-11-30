@@ -30,7 +30,7 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj.
 
 ## Offene Fäden
 
-- AE …75oxTA, Disp. …79LP8k.
+- AE …77anVw, Disp. …79LP8k.
 - 1773, 1966 in den Rundblick.
 - 2126 Clara fertig (41,80 $); Vorlage 2126 A bei AE (Chef-Lesung 22:40); Arne 1 Fehler gegen Clara 0 vor Bildlauf klären.
 - Werkzeugtest rufname/lebendes Protokoll: Vorgang über Planer, nach 2151/2150 (Archiv 22:36).
