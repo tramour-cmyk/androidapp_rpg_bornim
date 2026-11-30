@@ -286,7 +286,7 @@ Ende `failure` durch 5 bekannte rote Zeilen (reihe_1305, dreh_1072 ×2, dreh_206
 | tausch_2071 | 0 von 32 | 0 von 32, 0,60 m |
 | ausweichen_546 | 1 Fehler (wolf3 Satz 0,00 m) | 1 Fehler (**wolf1** Satz 0,00 m; wolf2, wolf3 je 1,31 m) |
 | wolf_mess_438 | Befunde 1 | Befunde 0 (Bildrand angeschnitten 0) |
-| biss_2071 | 0 | 0 Befunde in Kämpfen mit Klinge; SPIDER 1, BATS 1 (Auskunft wie vorher) |
+| biss_2071 | 0 Fehler (Auskunft SPIDER, BATS) | 0 Fehler (Auskunft SPIDER 1 Bild, BATS 7 Bilder, wie vorher) |
 | biss_1284 Seed 7/9/13 | 0/0/0 | 0/0/0 |
 | wege_15894 | 0 | **1 FEHLER** (GRABHUNDE stur 1; offen in 2098) |
 | stehen_973 | 0 | 0 |
