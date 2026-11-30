@@ -16,6 +16,7 @@ var spiel
 var nur := ""
 var messung := {}   # "<volk> <g> <frisur> <farbe> <ansicht>" -> Spanne
 var marke: StandardMaterial3D
+var diag2 := false  # --diag2 (Sokrates 30.11., 12:38, Messlauf 2): nur Stufen (a)-(e) am Haar der Zauberlehrlingin, dann Ende
 var diag := ""      # --diag=<ordner>: Ursache (je Stufe ohne Tusche, ohne Heldtusche, ohne Tonemapping) und Ausschnitte als PNG dorthin
 const DIAG := [["HUMAN", "w", "Hair_Long"], ["HUMAN", "w", "Hair_Buns"], ["HUMAN", "m", "Hair_SlickBack"], ["HUMAN", "w", "Hair_Bob"]]
 
@@ -23,6 +24,7 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--nur="): nur = a.substr(6)
 		if a.begins_with("--diag="): diag = a.substr(7)
+		if a == "--diag2": diag2 = true
 	marke = StandardMaterial3D.new()
 	marke.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	marke.albedo_color = Color(1, 0, 1)
@@ -53,6 +55,13 @@ func _lauf() -> void:
 	spiel.kamera.zoom = spiel.kamera.NAH
 	spiel.kamera.springe()
 	await _bilder(10)
+	if diag2:
+		for fa in ["Schwarz", "Braun"]:
+			for st in ["normal", "a_unbeleuchtet", "b_weiss", "c_metall0", "d_eckfarbe", "e_ohne_stimmung"]:
+				await _miss("HUMAN", "w", "Hair_Long", fa, st)
+				_stufe("normal")
+		quit(0)
+		return
 	if diag != "":
 		for d in DIAG:
 			for fa in ["Schwarz", "Braun"]:
@@ -105,6 +114,8 @@ func _stufe(st: String) -> void:
 		for n in k.find_children("*", "MeshInstance3D", false, false):
 			if (n as MeshInstance3D).material_override == k.tusche_mats[i]:
 				n.visible = not (st == "ohne_tusche" or (st == "ohne_heldtusche" and i == 1))
+	for n in spiel.licht.find_children("*", "ColorRect", true, false):
+		if (n as ColorRect).material == spiel.licht.stimmung: n.visible = st != "e_ohne_stimmung"
 	var env: Environment = spiel.licht.env
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR if st == "linear" else Environment.TONE_MAPPER_FILMIC
 	if st == "linear": env.adjustment_enabled = false
@@ -136,6 +147,37 @@ func _miss(volk: String, g: String, frisur: String, farbe: String, stufe := "") 
 		if String(mi.name) == frisur or (frisur.begins_with("Zopf") and String(mi.name).begins_with("Zopf")): haar.append(mi)
 	if haar.is_empty(): print("HAAR2099 FEHLT Netz %s %s %s" % [volk, g, frisur]); return
 	if stufe != "": _stufe(stufe)
+	var ueber: Material = null
+	for mi in haar:
+		var q := mi as MeshInstance3D
+		if stufe == "d_eckfarbe":   # (d) Haarnetz mit Eckfarbe weiss (das Kaufnetz hat keine)
+			var alt := []
+			for i in q.mesh.get_surface_count(): alt.append(q.get_surface_override_material(i))
+			var neu := ArrayMesh.new()
+			for i in q.mesh.get_surface_count():
+				var arr := q.mesh.surface_get_arrays(i)
+				var c := PackedColorArray()
+				c.resize((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+				c.fill(Color(1, 1, 1, 1))
+				arr[Mesh.ARRAY_COLOR] = c
+				neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			q.mesh = neu
+			for i in alt.size(): q.set_surface_override_material(i, alt[i])
+		for i in q.mesh.get_surface_count():
+			var sm := q.get_surface_override_material(i) as ShaderMaterial
+			if sm == null: continue
+			if stufe == "b_weiss":   # (b) weisses Bild, Faktor toenung statt Bildhelligkeit
+				sm.set_shader_parameter("tex", Gebiet.bild("weiss"))
+				sm.set_shader_parameter("toen_hell", 0.0)
+			if stufe == "c_metall0": sm.set_shader_parameter("metall", 0.0)
+			print("HAAR2099 DIAGWERT %s %s %s/%d toenung %s toen_hell %s metall %s fill %s" % [stufe, farbe, q.name, i, sm.get_shader_parameter("toenung"),
+				sm.get_shader_parameter("toen_hell"), sm.get_shader_parameter("metall"), sm.get_shader_parameter("fill")])
+	if stufe == "a_unbeleuchtet":   # (a) ungeschattet in der Zielfarbe
+		var um := StandardMaterial3D.new()
+		um.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		um.albedo_color = HeldFigur.ton(volk, "haar", HeldFigur.haar_nummer(volk, [farbe]))
+		ueber = um
+		for mi in haar: (mi as MeshInstance3D).material_override = um
 	for ans in ANSICHTEN:
 		var d: Vector3 = f if ans == "hinten" else -f
 		h.rotation.y = atan2(d.x, d.z)
@@ -145,8 +187,9 @@ func _miss(volk: String, g: String, frisur: String, farbe: String, stufe := "") 
 		for mi in haar: (mi as MeshInstance3D).material_override = marke
 		await _bilder(2)
 		var maske := await _bild()
-		for mi in haar: (mi as MeshInstance3D).material_override = null
+		for mi in haar: (mi as MeshInstance3D).material_override = ueber
 		var werte := PackedFloat32Array()
+		var kan := Vector3.ZERO
 		var sw := spielbild.get_width(); var sh := spielbild.get_height()
 		var kp := cam.unproject_position(_kopf(h)) * Vector2(sw, sh) / root.get_visible_rect().size
 		var x0 := clampi(int(kp.x) - 110, 1, sw - 2); var x1 := clampi(int(kp.x) + 110, 1, sw - 2)
@@ -156,6 +199,7 @@ func _miss(volk: String, g: String, frisur: String, farbe: String, stufe := "") 
 				if not (_magenta(maske, x, y) and _magenta(maske, x - 1, y) and _magenta(maske, x + 1, y) and _magenta(maske, x, y - 1) and _magenta(maske, x, y + 1)): continue
 				var c := spielbild.get_pixel(x, y)
 				werte.append(255.0 * (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b))
+				kan += Vector3(c.r, c.g, c.b) * 255.0
 		var k := "%s %s %s %s %s" % [volk, g, frisur, farbe, ans]
 		if stufe != "":
 			k = "DIAG %s %s" % [stufe, k]
@@ -169,7 +213,7 @@ func _miss(volk: String, g: String, frisur: String, farbe: String, stufe := "") 
 		var schwarz := 0
 		for v in werte: if v < 5.0: schwarz += 1
 		if stufe == "": messung[k] = p90 - p10
-		print("HAAR2099 %s Punkte %d, Mittel %.1f, P10 %.1f, P90 %.1f, Spanne %.1f, unter 5: %.0f %%" % [k, werte.size(), summe / werte.size(), p10, p90, p90 - p10, 100.0 * schwarz / werte.size()])
+		print("HAAR2099 %s Punkte %d, Mittel %.1f, P10 %.1f, P90 %.1f, Spanne %.1f, unter 5: %.0f %%, RGB %s" % [k, werte.size(), summe / werte.size(), p10, p90, p90 - p10, 100.0 * schwarz / werte.size(), kan / werte.size()])
 
 func _kopf(h: Node3D) -> Vector3:
 	var sk := Gebiet.finde(h, "Skeleton3D") as Skeleton3D
