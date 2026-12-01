@@ -39,7 +39,7 @@ Schlag kommt, steht offen: Gunst (−ungunst), Schaden mal OFFEN_FAKTOR; Wehr ge
 
 2157 (Nachzug der geltenden Regeln aus dem Wortlaut, Fund 2156; je Regel Datei und Zeile am Code): (a) Flucht der Gegner
 DESIGN-GEGNER.md 6; (b) Taumeln DESIGN-GLUT.md 19; (c) Merkmale je Exemplar DESIGN-BRS.md 7;
-(d) Abbruch DESIGN-GLUT.md 8; (e) Netz verbrennen DESIGN-GLUT.md 19.
+(d) Abbruch DESIGN-GLUT.md 8; (e) Netz verbrennen DESIGN-GLUT.md 19; (f) Grimmzahns Rudel flieht vor Feuer DESIGN-GEGNER.md 6.
 """
 import os, random, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -68,6 +68,10 @@ NIE_FLUCHT = {"Skelett", "Wiedergänger", "Grabhund", "Säureschnecke"}
 # jeder Schaden zählt; nur bei angesagten großen Schlägen“; der Schlag geht „ins Leere“ (die Kerben sind geschlagen, kein Treffer)
 # Option taumeln_klein: Lesart des Spiels (kerbe.gd: nach dem Bruch ein kleiner Schlag bzw. das Netz wird Annähern und Biss), Frage 2157
 TAUMELN_ANTEIL = 0.2
+# 2157 (f) DESIGN-GEGNER.md 6 (Z. 68): „Bei Grimmzahn gilt außerdem: Fällt er unter die Hälfte, flieht das Rudel vor Feuer (915).“
+# Nur Grimmzahn (Wortlaut); er selbst bleibt („Bosse fliehen nie“); Ablauf der Flucht wie Z. 69 (angesagt, nach dem nächsten Zug fort)
+FEUER_LEIT = {"Grimmzahn"}
+FEUER_HAELFTE = 0.5
 GEGENWERT = {"Riesenratte": 1, "Wolf": 1, "Jungwolf": 1, "Wildschwein": 1, "Riesen-Hundertfüßer": 1, "Riesenspinne": 1,
              "Riesenfledermaus": 1, "Riesenegel": 1, "Goblin": 3, "Goblin-Späher": 3, "Goblin-Schamane": 3, "Kobold": 3,
              "Skelett": 4, "Wiedergänger": 4, "Grabhund": 4, "Säureschnecke": 2, "Krogg": 6, "Grimmzahn": 6, "Grak": 8}
@@ -121,7 +125,7 @@ def kampf(W, H, held, mon_name, rng, opt):
         g.lauert = 0; g.glut_bereit = 0; g.lauerte = False
         g.lmax = g.leben; g.offen = False; g.kraft = False
         g.plan = None
-        g.fort = False; g.flucht = None                     # 2157 (a): fort = geflohen; flucht = Zug des Helden bei der Ansage
+        g.fort = False; g.flucht = None; g.vor_feuer = False                     # 2157 (a): fort = geflohen; flucht = Zug des Helden bei der Ansage
         nm = g.koerper if g.herr else g.name
         g.stufe_lesen = opt.get("lesestufe", lesestufe(held, nm, g.boss, opt.get("spaehen")))
         if g.name == "Goblin-Späher" and g.ab > 0 and opt.get("spaeher_weit", True):
@@ -134,7 +138,8 @@ def kampf(W, H, held, mon_name, rng, opt):
          "bereit": 0, "haltung": None, "minus": 0, "funke_da": held.stufe >= 4, "funke_jetzt": False, "ringe": 0}
     lmax = s["leben"]
     st = {"zuege": 0, "gegenschlag": 0, "wachschuss": 0, "wehr": 0, "verfallen": 0, "nachgelegt": 0, "funke": 0,
-          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0, "geflohen": 0, "getaumelt": 0, "netz_verbrannt": 0}
+          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0, "geflohen": 0, "getaumelt": 0, "netz_verbrannt": 0,
+          "vor_feuer": 0}
     pol = opt.get("politik", "schlag_haltung")
 
     def ring(wehr):
@@ -206,6 +211,8 @@ def kampf(W, H, held, mon_name, rng, opt):
             if typ == "feuer" and ziel.name == "Riesenspinne" and ziel.plan and ziel.plan["art"] == "netz" and ziel.leben > 0:
                 brechen(ziel); st["netz_verbrannt"] += 1           # 2157 (e) DESIGN-GLUT.md 19 (Z. 68): Netz verbrennen
             taumeln(ziel, d)
+            if typ == "feuer":
+                feuer_flucht(ziel)
             if ziel.leben <= 0:
                 fallen(ziel)
             flucht_pruefen()
@@ -231,11 +238,22 @@ def kampf(W, H, held, mon_name, rng, opt):
         if g.verlust >= TAUMELN_ANTEIL * g.lmax:
             brechen(g); st["getaumelt"] += 1
 
+    def feuer_flucht(ziel):
+        """2157 (f), DESIGN-GEGNER.md 6 Z. 68: Feuer trifft Grimmzahns Rudel, er steht unter der Hälfte: sein Rudel flieht."""
+        leit = ziel.herr or ziel
+        if leit.name not in FEUER_LEIT or leit.leben <= 0 or leit.leben >= FEUER_HAELFTE * leit.lmax:
+            return
+        for m in feld:
+            if m.herr is leit and m.leben > 0 and not m.fort and not m.vor_feuer:
+                m.vor_feuer = True; st["vor_feuer"] += 1
+
     def flucht_grund(g):
         """2157 (a), DESIGN-GEGNER.md 6 Z. 68: warum g jetzt flieht, oder None."""
         nm = g.koerper if g.herr else g.name
         if g.boss or nm in NIE_FLUCHT:                             # „Untote, Säureschnecke und Bosse fliehen nie“
             return None
+        if g.vor_feuer:
+            return "feuer"                                         # (f) Z. 68: Grimmzahns Rudel vor Feuer
         if g.herr is not None and g.herr.leben <= 0:               # „wenn der Anführer gefallen ist und die Hälfte besiegt ist“
             rud = [g.herr] + [m for m in feld if m.herr is g.herr]
             if sum(1 for m in rud if m.leben <= 0 or m.fort) >= RUDEL_BESIEGT * len(rud):
@@ -534,7 +552,7 @@ def kampf(W, H, held, mon_name, rng, opt):
 
 
 KEYS = ("zuege", "gegenschlag", "wachschuss", "wehr", "verfallen", "nachgelegt", "funke", "ringe_gekappt", "getaeuscht",
-        "netz", "prankenhieb", "geflohen", "getaumelt", "netz_verbrannt")
+        "netz", "prankenhieb", "geflohen", "getaumelt", "netz_verbrannt", "vor_feuer")
 
 
 def messe(W, H, held, gegner, n, rng, opt):
