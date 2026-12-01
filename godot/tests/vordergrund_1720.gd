@@ -9,8 +9,9 @@ extends SceneTree
 # Boden liegt mittags weit darueber). Rot, wenn an einer Stelle mehr als GRENZE der Bodenpunkte in Sicht (Nebel 2) fast schwarz sind.
 # Ohne Kampf: die Herde ruht (Herde.aus, angehalten) vor dem ersten Bild; je Stelle stehen Kampf und Zahl der Monster im Protokoll.
 # Aufruf im Ordner godot: xvfb-run -a -s "-screen 0 1080x2340x24" godot --path . --rendering-method mobile --resolution 540x1170
-#   -s res://tests/vordergrund_1720.gd -- [--aus=<ordner>] [--nebel=aus] [--licht=mittag] [--loch=aus] [--vorn=A|B] [--stelle=<name>]
-# Schalter (je Lauf eines Godot-Prozesses): --nebel=aus Testmodus.alles_sichtbar (kein Nebel, keine Sichtlinie); --licht=mittag Hoehle
+#   -s res://tests/vordergrund_1720.gd -- [--aus=<ordner>] [--sicht=aus] [--licht=mittag] [--loch=aus] [--vorn=A|B] [--stelle=<name>]
+# Schalter (je Lauf eines Godot-Prozesses): --sicht=aus Testmodus.alles_sichtbar (kein Nebel, keine Sichtlinie; nicht --nebel=: das
+# startet den Bildlauf spiel.gd 505c, der den Helden zu den Ausgaengen fuehrt, Lauf 46455054431 und lokal 01.12.); --licht=mittag Hoehle
 # und Grundriss wie draussen am Mittag; --loch=aus kein Loch im Laub und in der Felswand; --vorn Gebiet.vorn (A dunkel durchscheinend,
 # B ausgeblendet; ohne: wie im Spiel). --aus: Bild und Bodenpunkte je Stelle (<stelle>.png, <stelle>.txt: Kopf, dann x,y,Nebel,schwarz).
 
@@ -74,7 +75,7 @@ func _lauf() -> void:
 		for n in ["mess", "oben", "leiste", "textfeld"]:
 			var k = spiel.ui.get(n)
 			if k: k.visible = false
-		Testmodus.alles_sichtbar = _arg("nebel") == "aus"
+		Testmodus.alles_sichtbar = _arg("sicht") == "aus"
 		var mitte: Vector2i = spiel.held.kachel
 		if s[0] == "dorf_blatt_19_15":   # wie leute_blatt: Kamera auf 19/15, der Held bleibt auf 25/9
 			var ziel := Node3D.new()
