@@ -37,7 +37,7 @@ func _am_helden(id: String, held: String, nah: float) -> bool:
 
 
 ## 2147: je Wolf ein Schild über dem Kopf: Kennung, Abstand der Arena zum Helden (nah, fern, weit) und wählbar
-func _schilder(woelfe: Array, ts: Array, c) -> void:
+func _schilder(woelfe: Array, ts: Array, c) -> CanvasLayer:
 	var ebene := CanvasLayer.new()
 	ebene.layer = 120
 	root.add_child(ebene)
@@ -53,6 +53,7 @@ func _schilder(woelfe: Array, ts: Array, c) -> void:
 		var sp: Vector2 = kf.screen_of(kf.figures[x.id].position + Vector3(0, 1.3, 0))
 		l.position = sp - Vector2(70, 50)
 		l.size = Vector2(140, 50)
+	return ebene
 
 
 func _lauf() -> void:
@@ -111,12 +112,26 @@ func _lauf() -> void:
 			Engine.time_scale = 1.0
 			kf.ui._set_pick("target")
 			kf.ui.refresh()
-			_schilder(woelfe, ts, c)
+			var ebene := _schilder(woelfe, ts, c)
 			for i in 15:
 				await process_frame
 			var img: Image = root.get_texture().get_image()
 			img.save_png(_env("BILD", "/tmp/bild_15896.png"))
 			print("BILD15896 Seed %d Wahl %d (%.1f s), Held %s: %s" % [s, wahlen, n / FPS, c.id, ", ".join(zeile)])
+			# 1589.6: BILD_ALT = derselbe Augenblick mit der alten Wahl (arena_an false: targets() nur vordere Reihe, solange dort
+			# einer steht, wie main); nur die Wahl ändert sich, Stellung und Ansagen bleiben
+			if _env("BILD_ALT", "") != "":
+				kf.mars.arena_an = false
+				var ts_alt: Array = kf.mars.targets(c)
+				ebene.queue_free()
+				kf.ui._set_pick("target")
+				kf.ui.refresh()
+				_schilder(woelfe, ts_alt, c)
+				for i in 15:
+					await process_frame
+				root.get_texture().get_image().save_png(_env("BILD_ALT", ""))
+				print("BILD15896 alt (Reihe): %s" % ", ".join(woelfe.map(func(x): return "%s %s" % [x.id, "wählbar" if ts_alt.has(x) else "nicht wählbar"])))
+				kf.mars.arena_an = true
 			quit(0)
 			return
 		kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
