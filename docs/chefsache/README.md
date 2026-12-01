@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 11:07, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 11:21, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,7 +30,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 74 (70) | 28 | 2 | 1 | 25 | 2154 (Kampf) Wiederholrot dreh_2065: 2× rot in 48 h; Ursache n… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 74 (70) | 28 | 1 | 1 | 26 | 2154 (Kampf) Wiederholrot dreh_2065: 2× rot in 48 h; Ursache n… |
 | ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 40 (40) | 23 | 0 | 3 | 6 | 1694 (Figur) Griff einmal für alle gehaltenen Dinge: fester Gr… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 29 (29) | 0 | 0 | 1 | 5 | 145 (Welt) Karten je Kapitel zum Drucken |
@@ -49,14 +49,14 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 | erledigt | 5 | 89 | 94 | 5 |
 | neu | 14 | 60 | 74 | 14 |
 | **netto** (erledigt − neu) | **−9** | **+29** | **+20** | **−9** |
-| Aufträge fertig | 11 | 62 | 73 | 11 |
-| Aufträge mit Prüfer-Ja | 7 | 59 | 66 | 7 |
+| Aufträge fertig | 13 | 62 | 75 | 13 |
+| Aufträge mit Prüfer-Ja | 8 | 59 | 67 | 8 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2166](entscheiden/2166-kampfregeln.md) entscheiden |
+| **Chef** | [2166](entscheiden/2166-abstaende.md) entscheiden |
 | Arbeitsplaner | 2128 Film 458.3 taugt nicht als Beleg: Held nackt statt Tracht,… (Muss) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 1588 (Besetzung); 2154 Wiederholrot dreh_2065: 2× rot in 48 h; Ursache nachstellen… (Muss); dann 4 weitere |
@@ -96,14 +96,14 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 | 19 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
 | 20 | 1983 | Werkzeug | Prüfer nimmt bis drei Aufträge: Profil Prüfer und Disponent, lauf.py gibt freie… | M | 7 Firma | startbar |
 
-Danach 190 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 14. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 79.
+Danach 189 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 14. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 80.
 ## Zu entscheiden
 
 Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
 
 | Nr. | Vorrang | Bereich | Seit | Was | Wer |
 |---|---|---|---|---|---|
-| [2166](entscheiden/2166-kampfregeln.md) | **Muss** | E Kampf | 01.12., 11:05 | 11 Chefworte beißen sich (Absetzen, Rückweg, Platztausch, Stillstehen, Bogen, Blickrichtung, Täuschen, Ring, Flucht); Votum: alle nach Vorschlag, Abgeleitetes 12–26 entscheide ich. | Sokrates |
+| [2166](entscheiden/2166-abstaende.md) | **Muss** | E Kampf | 01.12., 11:22 | Abstand aus 2D-Lage, Umriss, Reichweite je Angriff und Weg je Zug; Wörter wie du sie sagst: nah, mittel, fern, dazu Griff als Zustand. | Sokrates |
 
 ## Zu billigen
 
@@ -148,7 +148,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 01.12.; „star
 | 1486 | K | bei gleicher Stufe gewinnen Wachsoldat und Klosterschüler 100 % in allen 12 Begegnungen bi | wartet auf Sokrates |
 | 1487 | K | Heiler wächst in Kapitel 1 nie im Willen (Heilmagie 12/13 am Kapitelende, übt Stumpfe Waff | startbar |
 
-**Kampf** – offen 74, Muss 28, startbar 35
+**Kampf** – offen 74, Muss 28, startbar 34
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
@@ -179,7 +179,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 01.12.; „star
 | 2152 | M | Kerben auf die Arena: freier Schritt nach Tempo und weiterer Weg in Metern der Arena, nah/ | wartet auf Test/Build (gebaut) |
 | 2156 | M | Kerbenrechnung weicht schon vor 2152 von glut2.py ab (Sieg über 3 Punkte in 11–12 von 192 | wartet auf Test/Build (gebaut) |
 | 2165 | M | Spiel weicht von entschiedenen Regeln ab: Taumeln trifft klein statt ins Leere (Regel 19, | ruht |
-| 2166 | M | Kampfregeln lesen: sinnfreie oder sich widersprechende Sachen in DESIGN-GEGNER, DESIGN-GLU | startbar |
+| 2166 | M | Kampfregeln lesen: sinnfreie oder sich widersprechende Sachen in DESIGN-GEGNER, DESIGN-GLU | ruht |
 | 1402 | K | Kamera im Kampf: Spieler dreht frei oder das Spiel wechselt den Blickwinkel | ruht |
 | 1404 | K | Machbarkeitsstudie Kampf mit zwei Waffen, ohne Spielcode: Bestand Bewegungen UAL2/Protofac | startbar |
 | 1526 | K | vorderer Wolf weicht nach Angriff eines hinteren ganz nach hinten und läuft als Nächster w | startbar |
@@ -384,10 +384,11 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 01.12.; „star
 | 1738 | K | Wie spielt eine Sitzung ohne Handy Kapitel 1 durch (Tester der Abnahme)? Godot ohne Bildsc | startbar |
 | 2144 | K | dunkel_2127 steht in keinem Lauf (godot.yml, logik.txt); einbinden nur mit --rendering-met | startbar |
 
-**Werkzeug** – offen 104, Muss 56, startbar 53
+**Werkzeug** – offen 106, Muss 58, startbar 56
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
+| 2168 | M | Zwei Plätze voll nutzen: lauf.py zählt Startsperren nur für wirklich gestartete Fachkräfte | startbar |
 | 1148 | M | lauf.py startet/archiviert Spike 882.1 wiederholt, obwohl dessen Render-Lauf in der idle S | wartet auf Diogenes (greift?) |
 | 2114 | M | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde (…JBfaFX 08:25→09:23 au | startbar |
 | 2061 | M | Neustart-Grenzen messen: Kosten je fertigem Vorgang, Wochen ab 22.11. (200/300) gegen ab 2 | Termin 27.12. |
@@ -420,7 +421,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 01.12.; „star
 | 2004 | M | meldung.sh schreibt die Lehrenbuch-Zeile der lauten Wache vor dem Senden und je Text statt | wartet auf Sokrates |
 | 2020 | M | Gebilligtes geht über GitHub nach main: Ablauf führt Zweig nach main bei 👍 des Chefs, Ja d | ruht |
 | 2021 | M | Rundblick und Ideenlauf starten nie: rundblick_zeilen verlangt Besitzer Sokrates, neue Lis | ruht |
-| 2068 | M | lauf.py --start Wache startet mit Opus, Kopiertext C sagt Sonnet (Fund Alter Ego 28.11., 2 | wartet auf 2130 (startbar) |
+| 2068 | M | Wache billig und richtig (Chef 01.12., 10:52 A): lauf.py --start Wache mit Sonnet (Chef 28 | startbar |
 | 2088 | M | lauf.py/probelauf.py: Planer-Starts ohne Spur (760-Ü2), 1709 trotz Ruhen mehrfach gestarte | startbar |
 | 2090 | M | Claude Skills gegen Ablaufproblem und große Sitzungen, Rollen als Skills? (Chef 29.11., 19 | startbar |
 | 2092 | M | Werkzeugsperre: Disponent startet keinen eigenen Nachfolger (Haken gegen create_session), | wartet auf 2130 (startbar) |
@@ -444,6 +445,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 01.12.; „star
 | 2153 | M | Werkzeugtest rufname.rolle liest lebendes Protokoll: Test gegen feste Fälle statt ARBEIT-B | startbar |
 | 2162 | M | probelauf.py --stand zählt einen Lauf nicht, der über run_in_background startet (Haken sie | startbar |
 | 2164 | M | Prüfer-Ja ohne Weg nach main setzt den Stand selbst auf „gebaut, wartet Testbuild“ (Fall 2 | ruht |
+| 2167 | M | Alter Ego abschaffen: Runde (Token, Hänger, Zeilen-Probe) in den Lauf des Disponenten, Ver | startbar |
 | 2100 | K | Formprüfung vorgang.py pruefen kennt Besitzer aus startbar.py ROUTINE_BESITZER nicht (2018 | wartet auf 2130 (startbar) |
 | 1996 | K | Weckruf-Sperre: Haken am Zugende prüft, dass jeder WECKER aus vorgang.py als Nachricht ver | wartet auf Sokrates |
 | 1995 | K | Kür nach Abhängigen ordnen: nach Eilt, Halt, Muss Kür mit vielen offenen wartenden Vorgäng | wartet auf Sokrates |
