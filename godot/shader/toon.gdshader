@@ -11,6 +11,7 @@ uniform float cut_weit = 1.0;      // 491 (353a, Tiefer Wald: Held halb unter La
 uniform float cut_ab = 0.0;        // Rinde: erst ab dieser Hoehe (Stamm in der Krone), Laub: ganz
 uniform float vorn_ab = -1.0;      // 1720 (Chef 18.11., 23:14): Vordergrund ab so vielen Metern vor dem Helden (waagrecht zur Kamera); < 0 aus
 uniform float vorn_a = 0.5;        // 1720: Deckkraft dort (Variante A dunkel durchscheinend; B ausgeblendet: 0)
+uniform float vorn_r = 3.0;        // 1720 (Ingolf, Sokrates 02.12., 00:12): nur was den Boden naeher als so viele Meter am Helden verdeckt
 uniform float weg = 0.0;           // Durchsicht als Ganzes (gebiet.gd, Gruppe: Haus, Stand, Laterne verdeckt den Helden): deckend aus, nur DURCH
 uniform float durch_a = 0.5;       // dabei Deckkraft (alt WorldScreen: zusammen halb)
 uniform vec3 glow_col : source_color = vec3(1.0, 0.72, 0.38);          // Glas: nachts leuchtend
@@ -138,9 +139,14 @@ void fragment() {
 	// TIEFE und DURCH malen es wie das Loch mit Deckkraft vorn_a; weich ueber 1,2 m, Rand deckend gegen die Tusche. Schatten bleibt.
 	if (vorn_ab >= 0.0) {
 		float vor = dot(wpos.xz - cut_pos.xz, normalize(CAMERA_DIRECTION_WORLD.xz + vec2(1.0e-5)));
-		vorn = smoothstep(vorn_ab, vorn_ab + 1.2, vor);
-		loch = max(loch, step(vorn_ab + 0.05, vor));
-		deck = max(deck, step(vorn_ab - 0.3, vor));
+		// nur Verdecker zwischen Kamera und Held: der Sehstrahl durch diesen Bildpunkt trifft den Boden (Hoehe des Helden) naeher als
+		// vorn_r am Helden; Brunnen, Stand und Baum weiter weg bleiben (nein Ingolf 02.12., 00:12, dorf_12_12)
+		vec3 strahl = wpos - CAMERA_POSITION_WORLD;
+		vec2 boden = CAMERA_POSITION_WORLD.xz + strahl.xz * ((cut_pos.y - 0.9 - CAMERA_POSITION_WORLD.y) / min(strahl.y, -1.0e-4));
+		float weit = length(boden - cut_pos.xz);
+		vorn = smoothstep(vorn_ab, vorn_ab + 1.2, vor) * (1.0 - smoothstep(vorn_r, vorn_r + 0.6, weit));
+		loch = max(loch, step(vorn_ab + 0.05, vor) * step(weit, vorn_r + 0.3));
+		deck = max(deck, step(vorn_ab - 0.3, vor) * step(weit, vorn_r + 0.9));
 	}
 	if (weg > 0.5) { loch = 1.0; deck = 1.0; }
 #ifdef DURCH
