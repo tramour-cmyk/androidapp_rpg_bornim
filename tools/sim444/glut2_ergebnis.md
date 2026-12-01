@@ -2,6 +2,31 @@
 
 Tuffy, 14.11. `python3 tools/sim444/glut2.py --kaempfe 400` (unten „Unterstufe 0“) und `--unterstufe 1` (Held eine Stufe unter dem Gegner); Zufall fest (1411). Neu gegen Fassung 2 (Sokrates, `a74d7f5e3`): Kobold, Riesenspinne, Riesenfledermaus, gemischte Begegnungen (Wolf+Goblin-Späher, Kobold+Goblin-Schamane), Ansage mit Lesestufe, Täuschen, Krogg-Prankenhieb; Einzelheiten im Kopf von `glut2.py`. Spalten der Haupttabellen: heute / S (Schlag+Haltung nach Ansage, Vorschlag der Bedienung) / W (Warten) / nur Wehr / Nachlegen 15, 20, 25 %.
 
+## 2157: Nachzug der geltenden Regeln (Oda, 01.12., 07:47; Zwischenstand, Nachfolger: Oda – 2157: glut2.py Nachzug, Messung und Fragen)
+
+**Regelabgleich** (DESIGN-GLUT.md 3–4, DESIGN-GEGNER.md 6 gegen glut2.py an afcd905337): hat 1, 2, 4, 7, 9, 12, 14–17, 20; teilweise 3 (Lösen nur von Langsamen, Nachsetzen nie), 8 (Abbruch nur bei Tod); fehlt im Vorschlag ohne Wirkung 5, 6 (schwere Tun), 10, 11, 13; fehlt auch im Spiel 18 (DESIGN-GEGNER.md 9 Abgleich), 19 Zurückdrängen; fehlt und nachgezogen: (a) Flucht DESIGN-GEGNER.md 6 (8c5ef9878f), (b) Taumeln 19 (f36e8f9fa4), (c) Merkmale DESIGN-BRS.md 7 (a5f132df6e, Nachtrag 6b33feb493), (d) Regel 8 Abbruch (526d0cfed4), (e) Netz verbrennen 19 (3da85555c9, Nachtrag eea0f46a24); Grimmzahns Rudel flieht vor Feuer (DESIGN-GEGNER.md 6) fehlt, nicht gebaut.
+
+**Rot:** kerbe_rechnung_930.gd gegen glut2.py an afcd905337 (glut2 3000, Spiel N=1000): 41 von 96 Zeilen, 54 von 192 Halbzellen FALSCH. Nach (a): 48 Zeilen, 57 Halbzellen (Rudel S jetzt in der Grenze, Rudel N 6 von 8 außerhalb; neu außerhalb vor allem Kobold+Goblin-Schamane). Nach (b) bis (e): Messung lief beim Neustart, Nachfolger misst neu (Befehl unten).
+
+**Fragen (Spiel weicht vom Wortlaut ab oder Wortlaut offen):**
+1. Taumeln, DESIGN-GLUT.md 68 „ins Leere“: glut2.py rechnet den gebrochenen Schlag ohne Treffer (Kerben geschlagen). Das Spiel (kerbe.gd gegner_zug) macht daraus einen kleinen Schlag, ein gebrochenes Netz wird Annähern und Biss. Jägerkind, 2000 Kämpfe: Krogg Wortlaut 93 Siege, Lesart Spiel 84, Spiel 83, ohne Taumeln 87; Spinne 5,45 / 5,01 / 4,7 Runden. Im Spiel senkt Taumeln die Siege. Option `--taumeln-klein` rechnet die Lesart des Spiels.
+2. Flucht, DESIGN-GEGNER.md 69 „Steht der Fliehende nah, setzt der Held nach“: Wirkung offen, im Spiel nicht gebaut; glut2.py lässt es aus.
+3. Grimmzahns Leibwache ist nicht angreifbar (werte.json „rudel“ 870.5); Wortlaut „Hälfte besiegt“ kann sie nie erfüllen; glut2.py lässt sie wie bisher mit ihm fliehen (Spiel ebenso, mars.gd _pack_flees).
+4. Regel 8 nennt nur den Gegenschlag; das Spiel bricht auch nach einem Wachschuss ab, der taumeln lässt (kerbe.gd _gegner_stueck). glut2.py folgt dem Wortlaut.
+5. „Allein übrig“ (Goblin, Kobold): gilt auch für den, der allein begann? glut2.py wie das Spiel: ja.
+
+**Stufe 0** (`glut2.py --kaempfe 300`, alt = afcd905337, neu = e1468222d3 Wortlaut, klein = neu mit `--taumeln-klein`):
+
+| Ziel | alt | neu | klein |
+|---|---|---|---|
+| keine Herkunft unter 15 gegen Krogg | ja (kleinste 63) | ja (61) | ja (62) |
+| keine feste Spielweise in mehr als 24 von 96 Zellen 3 Punkte vorn | 15 %: nein (S 30); 20 %: ja (S 22); 25 %: ja (S 12) | 15 %: ja (S 20); 20 %: ja; 25 %: ja (N 15) | 15 %: nein (S 25); 20 %: ja; 25 %: ja (N 19) |
+| Runden höchstens wie heute | nein, 1 Zelle (Klosterschüler/Späher 4,12 statt 3,97) | nein, 3 Zellen (Rudel: Jägerkind 4,74 statt 3,82, Zauberlehrling 4,92 statt 3,88, Wanderer 4,06 statt 3,77) | nein, 4 Zellen (Rudel) |
+
+Befund: die Rudelflucht macht Rudelkämpfe fast eine Runde länger als heute; Vertiefen hat das Spiel mit 25 % (werte.json).
+
+**Messen (Nachfolger):** je Commit `git show <c>:tools/sim444/glut2.py > tools/sim444/_g.py`, `python3 tools/sim444/_g.py --kaempfe 3000 --json /tmp/k.json [--taumeln-klein]`, dann im Ordner godot je Gegner parallel `KERBE=/tmp/k.json N=1000 NUR=<Gegner> ~/godot/godot --headless -s res://tests/kerbe_rechnung_930.gd` (NUR: Rudel, Kobold, Wiedergänger, Goblin-Späher, Skelett, Riesenfledermaus, Riesenspinne, Krogg, Grimmzahn, Grak; deckt alle 12 Fälle), Zeilen mit FALSCH zählen. Bei a5f132df6e und 526d0cfed4 vorher in _g.py `for k, f in gr` → `for wk, wf in gr` (Fehler, behoben in 6b33feb493). Offen: Zahl nach (b), (c), (d), (e), (e) mit `--taumeln-klein`; Rückmeldung 2157. Kosten bisher etwa 6 $ von 15 $.
+
 ## Prüfpunkt (DESIGN-GLUT.md 10, Stufe 0)
 
 | Maß | Unterstufe 0 | Unterstufe 1 | Urteil |
