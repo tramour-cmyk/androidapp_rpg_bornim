@@ -4621,10 +4621,13 @@ func angriffsplatz_m(other, mit_absetzen := true) -> float:
 		return INF
 	var zu := Vector3(position.x - other.position.x, 0.0, position.z - other.position.z)
 	var stand := INF
-	if _zweibeiner() and weg.has("Gehen") and hieb.size() >= 3:
-		stand = other.body_r() - AXT_IM_RAND + float(hieb[0]) * model.scale.x
+	# 2174 (2024 mit 1589.4): hat er den Prankenhieb angesagt, steht er wie in _hieb nach den Maßen der Pranke, ohne Weg der Waffe
+	var pr: bool = angesagt is Dictionary and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim != null and anim.has_animation("Prankenhieb")
+	var h: Array = pranke if pr else hieb
+	if _zweibeiner() and weg.has("Gehen") and h.size() >= 3:
+		stand = other.body_r() - AXT_IM_RAND + float(h[0]) * model.scale.x
 		# wie _hieb: der Stand nach dem Weg der Waffe gegen den Körper des Ziels
-		var bb: Array = _hieb_bahn("Hieb", deg_to_rad(float(hieb[2]))) if traegt().any(func(g): return g[2] != "" and not String(g[2]).to_lower().contains("shield")) else []
+		var bb: Array = _hieb_bahn("Hieb", deg_to_rad(float(hieb[2]))) if not pr and traegt().any(func(g): return g[2] != "" and not String(g[2]).to_lower().contains("shield")) else []
 		if not bb.is_empty() and zu.length() > 0.01:
 			var pl: Array = hieb_plan(bb, other.koerper(), other.position, -zu.normalized(), -HIEB_TIEF, HIEB_KOERPER_LUFT, other.schild_kapseln())
 			if float(pl[2]) > 0.0:

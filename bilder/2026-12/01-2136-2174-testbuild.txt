@@ -224,3 +224,20 @@ Kampf SCOUTS/CLERIC: ONGOING nach 2704 Bildern | Pfeile 8, davon Treffer 5
 Goblin-Späher zusammen: 20 Schüsse, 12 Treffer.
 
 Zum Hinweis Ingolf 21:52 (Krogg am Ring): im Probekampf treffen_709 (eigene Schleife wie der Kampfort, Ring schließt nach kampfort.gd:1378) greift Krogg an: bugbear 9 Treffer, KROGG/CLERIC WON; der Stillstand zeigt sich nur in wege_15894 (Engine.time_scale 3).
+
+## 2174-Ü5 (a): Ring im Spiel (Entscheid Sokrates 21:55), Messlauf zz_ring_2174.gd (Probe FIGHTER/CLERIC, Seed 7, Automatik, Ring unbeantwortet, _process läuft)
+Der Ring schließt nach kampfort.gd:1378 nach RING_MS + GOOD_MS = 1360 ms auf der Uhr kampf_ui.uhr = Time.get_ticks_msec (Wanduhr). Mit --fixed-fps 30 läuft der Kampf schneller als die Wanduhr:
+KROGG --fixed-fps 30: erster Anlauf Bild 1703 = 56,8 s Spielzeit, Wanduhr 4028 → 5606 ms (1,6 s); Prankenhieb 58,0 s
+GRAK  --fixed-fps 30: erster Anlauf Bild 1335 = 44,5 s Spielzeit, Wanduhr 4449 → 6086 ms (1,6 s); Hieb 45,5 s
+KROGG Echtzeit (--max-fps 30): Anlauf 5,5 s, Prankenhieb 6,7 s
+GRAK  Echtzeit (--max-fps 30): Anlauf 6,6 s, Hieb 7,6 s
+time_scale 3 wie wege_15894 (60 s Spielzeit): Ring nach 600 Bildern noch offen, kein Angriff (Krogg und Grak).
+Schluss: im Spiel kein Hängen (Ring schließt nach 1,36 s Echtzeit, erster Angriff nach 5,5–6,6 s); wege_15894 endet nach 40 s Spielzeit, bevor 1,36 s Wanduhr vergehen.
+
+## 2174-Ü5 (b): figur.gd angriffsplatz_m mit Pranke (Zusammenstoß 1589.4 mit 2024)
+Messlauf wie oben, im ersten Bild mit gang „hieb“ (Stand beim Aufschlag), Krogg an den Helden:
+vorher (f6ff82435c): Mitte zu Mitte 1,82 m, angriffsplatz_m ohne Absetzen 2,31 m, angesagt paw
+nachher:            Mitte zu Mitte 1,82 m, angriffsplatz_m ohne Absetzen 1,82 m, angesagt paw
+Morgenstern (nachher): Mitte zu Mitte 2,31 m, angriffsplatz_m 2,31 m (unverändert wie vorher).
+angriffsplatz_m rufen nur Rudeltiere (kampfort.gd:1680/1688); Krogg ist keins, im Spiel ändert sich nichts.
+tools/t logik nachher: 201 gut, 1 rot = wolf_mess_438 (jetzt mit Kaufmodellen gebaut im Logiksatz): Befunde 1, CLERIC/wolf3→CLERIC/hero Unterarm 0,05 m, gleich wie an main und allen Einzelzweigen (oben).
