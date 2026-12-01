@@ -20,7 +20,7 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 - Laufende Arbeit nie für neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
 - Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo (Modell: Artifact 4rQZnK).
-- Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (Chef 25.11.; 27.11.).
+- Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (25.11.).
 
 - Vom Chef freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (30.11.).
 
@@ -28,7 +28,7 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 - Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
 
-- Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (Chef 08:48).
+- Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
 
 ## Offene Fäden
 
