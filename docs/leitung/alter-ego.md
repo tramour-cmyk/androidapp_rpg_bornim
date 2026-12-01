@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj79EzSAagWwD6dL22GE (seit 01.12., 10:24, aus Disponent; Uhr Supervisor-Runde trig_01AiswfUxCTsr53SSU58YUSr, :22, 7–23; Nachfolger von …77QWN2, archiviert). Sokrates session_01Hmoj787YBJH6fpWGXXqj34 (seit 01.12., 10:26, Handstart Chef; Vorgänger …79MBk3). Disponent session_01Hmoj768JmV63ZbZ7bb4Yyb (Sonnet, Modus Auto, seit 01.12., 07:59, aus Disponent; Lauf-Uhr trig_01Lx4hiBdMRkZE1bDEwnsWhP). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj79EzSAagWwD6dL22GE (seit 01.12., 10:24, aus Disponent; Uhr Supervisor-Runde trig_01AiswfUxCTsr53SSU58YUSr, :22, 7–23; Nachfolger von …77QWN2, archiviert). Sokrates session_01Hmoj787YBJH6fpWGXXqj34 (seit 01.12., 10:26, Handstart Chef; Vorgänger …79MBk3 archiviert). Disponent session_01Hmoj768JmV63ZbZ7bb4Yyb (Sonnet, Modus Auto, seit 01.12., 07:59, aus Disponent; Lauf-Uhr trig_01Lx4hiBdMRkZE1bDEwnsWhP). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -21,10 +21,11 @@ Sitzung session_01Hmoj79EzSAagWwD6dL22GE (seit 01.12., 10:24, aus Disponent; Uhr
 - Erste Nachricht, ein Codeblock mit allem (Chef 26.11., 10:31 „Nicht mit 2 Zeilen“): „Du bist Alter Ego, das zweite Paar Augen des Chefs, kein zweiter Sokrates. Lies docs/leitung/alter-ego.md und arbeite danach. Zuerst: Benenne diese Sitzung ‚Alter Ego – Supervisor (TT.MM.)‘, lege die Uhr ‚Supervisor-Runde‘ per send_later 60 Min. an, schalte die alte Uhr <trig> ab (enabled=false), melde Sokrates (<Kennung>) deine Sitzungskennung und archiviere danach den Vorgänger <Kennung>. Starttexte an den Chef immer als ein Codeblock.“ Modell, Umgebung und Modus „Auto“ wählt der Chef beim Anlegen; jeden Starttext an den Chef (auch Disponent, Sokrates) mit „Modus: Auto“, nach jedem Handstart permission_mode per get_session prüfen (Fund Sokrates 01.12., 06:39: Disponent …76bCmp ohne Modus, Kinder erben, Chef gab ~10× frei; R185).
 
 
-**Offen (01.12., 10:28):** Sokrates-Vorgänger …79MBk3 nach Meldung des Nachfolgers …787YBJ archivieren und buchen (Chefwort 05:52). Vorlage 709 (ca6e6052e4) mit Einwand Kaufmodell-Rückschritte – Vollzug prüfen, ehe sie beim Chef liegt. Votum A/B Werkzeug Freigabe-Status beim Chef (Tut 3: drei Fälle belegt?).
+**Offen (01.12., 10:28):** Vorlage 709 (ca6e6052e4) mit Einwand Kaufmodell-Rückschritte – Vollzug prüfen, ehe sie beim Chef liegt. Votum A/B Werkzeug Freigabe-Status beim Chef (Tut 3: drei Fälle belegt?).
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 01.12., 10:29 Sokrates …79MBk3 (407 Tsd., Übergabe 079f314429) archiviert, 16,87 $ auf Betrieb; Nachfolger …787YBJ (Handstart Chef, Modus auto ✓).
 - 01.12., 10:28 Nachfolger …79EzSA (aus Disponent) übernommen: Uhr trig_01AiswfU… an mich, trig_01HJMj94… aus; Kennung an Sokrates …787YBJ und Disponent; Vorgänger …77QWN2 archiviert, 7,69 $ auf Betrieb.
 - 01.12., 10:24 Runde: Sokrates 395 Tsd. → Übergabe angefordert; Disponent 213; mein Neustart liegt beim Chef (Rechteprüfer sperrt Auftrag an Disponent). Ich 264 Tsd.
 - 01.12., 09:23 Runde: Disponent 166 Tsd., Sokrates 372; Uhren ✓. Übergabe (256 Tsd.), Neustart an Disponent.
