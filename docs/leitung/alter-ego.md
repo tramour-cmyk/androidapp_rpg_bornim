@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj77QWN2Bz5wnUZ6WEg6 (seit 01.12., 05:44, Handstart Chef; Uhr Supervisor-Runde trig_01HJMj9471yFSSus2DD9cxdp, :22, 7–23; Nachfolger von …77anVwe, archiviert). Sokrates session_01Hmoj79MBk358u6HnEF4v6i (seit 01.12., 05:48, Handstart Chef; Vorgänger …79LY43 archiviert). Disponent session_01Hmoj76bCmpAZ1x7TX81X6X (Sonnet, seit 01.12., 05:47, Handstart Chef; Lauf-Uhr trig_018g8kc9b8WPUqRSJQGwvthV). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj77QWN2Bz5wnUZ6WEg6 (seit 01.12., 05:44, Handstart Chef; Uhr Supervisor-Runde trig_01HJMj9471yFSSus2DD9cxdp, :22, 7–23; Nachfolger von …77anVwe, archiviert). Sokrates session_01Hmoj79MBk358u6HnEF4v6i (seit 01.12., 05:48, Handstart Chef; Vorgänger …79LY43 archiviert). Disponent session_01Hmoj78erbToUVzeZQ6kbke (Sonnet, Modus Auto, seit 01.12., 07:28, aus Alter Ego; Lauf-Uhr trig_018H6vi6Tot9iPJbhkEgbEa6). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj77QWN2Bz5wnUZ6WEg6 (seit 01.12., 05:44, Handstart Chef; Uh
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 01.12., 07:29 Chef 07:28 „mach du mal“ (Handy stellt keinen Modus um): Disponent …78erbT aus mir (Modus auto ✓), Uhr trig_018H6vi6… an ihn, trig_018g8kc9… aus; …76bCmp unterbrochen, archiviert, 2,04 $ auf Betrieb. Bettina 1588 und Zeno 2156 fragen weiter bis Ende.
 - 01.12., 07:24 Runde: Disponent …76bCmp 213 Tsd., hängt seit 06:04 an Freigabe (Archive Session, ohne Modus Auto); Ersatz aus mir (create_session, Modus auto) vom Rechteprüfer gesperrt → Chef. Sokrates …79MBk3 249 Tsd.; Uhren ✓ (disponent() = …76bCmp).
 - 01.12., 06:40 Fund Sokrates: Disponent …76bCmp ohne permission_mode (Handstart), Kinder fragen; Starttext-Regel „Modus: Auto“ ergänzt.
 - 01.12., 05:54 Disponent …79LP8k (620 Tsd.) archiviert, 23,38 $ auf Betrieb; Lauf-Uhr trig_018g8kc9… an …76bCmp (Chefwort 05:53 „alle Uhren“), trig_01KBvB84… aus; Titel gesetzt. Neuer Disponent bekam keine Startnachricht, wartete auf Chef-Ja.
