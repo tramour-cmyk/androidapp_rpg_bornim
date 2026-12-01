@@ -256,7 +256,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2004 | meldung.sh schreibt die Lehrenbuch-Zeile der lauten Wache vor dem Senden und je Text statt je Tag einmal: R13 und R14 doppelt, eine Meldung abgewiesen (1999 e) | 7 | B Werkzeuge | M | Sokrates | – | – | *startbar* | *–* | *0* | *–* |
 | 2020 | Gebilligtes geht über GitHub nach main: Ablauf führt Zweig nach main bei 👍 des Chefs, Ja des Prüfers und grünen Tests am Mischstand (Chef 12:45) | 7 | B Abläufe | M | – | – | – | *ruht* | *–* | *0* | *–* |
 | 2021 | Rundblick und Ideenlauf starten nie: rundblick_zeilen verlangt Besitzer Sokrates, neue Liste gibt Blockbesitzer (Fund Anna 2019, 24.11., 12:48); dazu lauf_1964_test, lauf_2006_test, lauf_kern_test rot | 7 | B Abläufe | M | – | – | – | *ruht* | *–* | *0* | *–* |
-| 2068 | lauf.py --start Wache startet mit Opus, Kopiertext C sagt Sonnet (Fund Alter Ego 28.11., 20:04) | 7 | B Werkzeuge | M | 2130 | – | – | *ruht, nach Rang* | *–* | *0* | *–* |
+| 2068 | Wache billig und richtig (Chef 01.12., 10:52 A): lauf.py --start Wache mit Sonnet (Chef 28.11., 20:09); Wache liest alle Sitzungen (1615); Weckzeit und Stand in Datei auf main, dann Uhr als frische Sitzung je Wecken (create_new_session_on_fire), Profil Wache.md nur diese Stellen | 7 | B Werkzeuge | M | – | – | – | *startbar, vor 709 Schritt 2 (Chef 01.12., 10:52)* | *–* | *0* | *–* |
 | 2088 | lauf.py/probelauf.py: Planer-Starts ohne Spur (760-Ü2), 1709 trotz Ruhen mehrfach gestartet (1709-Ü3), urteil() liest Chefbilligung 18.11. wegen Vorentscheid falsch (458.3-Ü4) | 7 | B Werkzeuge | M | – | – | – | *startbar* | *–* | *0* | *3,54 $* |
 | 2090 | Claude Skills gegen Ablaufproblem und große Sitzungen, Rollen als Skills? (Chef 29.11., 19:56) | 7 | B Abläufe | M | – | – | – | *in Arbeit, Sokrates recherchiert* | *–* | *0* | *3,14 $* |
 | 2092 | Werkzeugsperre: Disponent startet keinen eigenen Nachfolger (Haken gegen create_session), Neustart nur aus der Wurzel (Chef 29.11., 20:24) | 7 | B Werkzeuge | M | 2130 | – | – | *ruht, nach Rang* | *–* | *0* | *–* |
@@ -294,7 +294,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2081 | Knopf 👍/👎 in Telegram sofort beantworten statt erst beim nächsten Abholen (Hinweis Prüfer Arne zu 2039-Ü7) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 1625 | feste Startprompts je Rolle statt Startlektüre | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 25.11.* | *–* | *0* | *38,14 $* |
 | 1734 | Forschung und Entwicklung bei Sokrates, wöchentlich oder auf Bedarf: wie arbeiten andere … | 7 | B Steuerung | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1586,39 $* |
+| Betrieb | Läufe von Ford und Ford 2 | 7 | B Steuerung | – | – | – | – | *Dauer* | *–* | *0* | *Ford 80,45 $ (Sitzungen je in KOSTEN-GEBUCHT.tsv), Perikles 3,42 $ (Vorratsdurchsicht, Spiegel), Sokrates 9,53 $ (18.10., t282 13.11.), Ford 2 16,79 $; +1602,48 $* |
 | 102 | Dokumente BornWire TCS nachziehen | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 111 | `DESIGN-BLENDE.md` kürzen (nach 24.6) | 7 | B Abläufe | K | – | – | – | *Idee* | *–* | *0* | *–* |
 | 262 | API-Credits im Plan: wofür nutzen? (Chef 20.10.) | 7 | B Abläufe | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
