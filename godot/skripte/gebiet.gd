@@ -582,7 +582,7 @@ func gruppen_vorn(held_pos: Vector3) -> void:
 	var cam := kamera if kamera else get_viewport().get_camera_3d()
 	if cam == null: return
 	var mitte := held_pos + Vector3(0, 0.9, 0)
-	var ebene := cam.get_frustum()
+	var ebene: Array = cam.get_frustum()
 	var vw := vorn_werte()
 	for key in gruppen:
 		var g: Dictionary = gruppen[key]
@@ -658,7 +658,7 @@ func zellen_nah(held_pos: Vector3) -> void:
 	var mitte := held_pos + Vector3(0, 0.9, 0)
 	var a := mitte - zur * 1.2
 	var b := mitte + zur * (25.0 / maxf(zur.y, 0.2))
-	var ebene := cam.get_frustum() if vorn != "" else []
+	var ebene: Array = cam.get_frustum() if vorn != "" else []
 	for z in zellen:
 		var box := z["box"] as AABB
 		zelle_setzen(z, box.grow(ZELL_RAND).intersects_segment(a, b) != null or (vorn != "" and zelle_vorn(box, mitte, zur, ebene)))
