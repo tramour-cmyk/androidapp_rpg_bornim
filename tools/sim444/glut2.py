@@ -38,7 +38,7 @@ Schlag kommt, steht offen: Gunst (−ungunst), Schaden mal OFFEN_FAKTOR; Wehr ge
 (Wortlaut 1288b: „nur um 15 statt 25 Punkte“; glut2_lesen.py rechnete 10).
 
 2157 (Nachzug der geltenden Regeln aus dem Wortlaut, Fund 2156; je Regel Datei und Zeile am Code): (a) Flucht der Gegner
-DESIGN-GEGNER.md 6; (b) Taumeln DESIGN-GLUT.md 19.
+DESIGN-GEGNER.md 6; (b) Taumeln DESIGN-GLUT.md 19; (c) Merkmale je Exemplar DESIGN-BRS.md 7.
 """
 import os, random, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -104,6 +104,15 @@ def kampf(W, H, held, mon_name, rng, opt):
                 g.schwaeche = kp.get("schwaeche", {})
                 g.leben = max(1, round(kp["leben"] * rud.get("leben_anteil", 1.0)))
     leit = feld[0]
+    E = W["merkmale"]["exemplar"]
+    for g in feld:                                         # 2157 (c) Merkmale je Exemplar, DESIGN-BRS.md 7 (Z. 261, 1411b A): höchstens
+        art = "Wolf" if g.name == "Rudel" else (g.koerper if g.herr else g.name)     # eins, etwa die Hälfte gewöhnlich, Bosse fest;
+        gr = next((x for x in E["gruppen"].values() if art in x["arten"]), None)     # Faktoren werte.json „exemplar“ = Wortlaut Z. 261
+        if g.boss or gr is None or rng.random() < E["gewoehnlich"]:
+            continue
+        for k, f in gr["merkmale"][rng.choice(sorted(gr["merkmale"]))].items():
+            setattr(g, k, getattr(g, k) * f)
+        g.leben = max(1, round(g.leben))
     start = 0 if leit.ueb else 1
     for g in feld:
         g.ab = start
