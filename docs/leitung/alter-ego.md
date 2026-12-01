@@ -1,6 +1,6 @@
 # Alter Ego
 
-Sitzung session_01Hmoj77anVwe88qwhiEctR6 (seit 30.11., 22:42, Abstammungstiefe 8: create_trigger, send_later, create_session gesperrt; Uhr Supervisor-Runde fehlt, alte trig_01MAa1mpaARkWgWxbpodw9nd aus; Nachfolger von …75oxTA, archiviert). Sokrates session_01Hmoj79LY43wHo1p38yoqgj (seit 30.11., 22:28, aus Disponent; Vorgänger …76uniW archiviert). Disponent session_01Hmoj79LP8kVvCWgWiovZB2 (Sonnet, seit 30.11., 21:24, aus Disponent; Lauf-Uhr trig_01KBvB84pEutByRhHgApzmUE). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
+Sitzung session_01Hmoj77QWN2Bz5wnUZ6WEg6 (seit 01.12., 05:44, Handstart Chef; Uhr Supervisor-Runde trig_01HJMj9471yFSSus2DD9cxdp, :22, 7–23; Nachfolger von …77anVwe, archiviert). Sokrates session_01Hmoj79LY43wHo1p38yoqgj (seit 30.11., 22:28, aus Disponent; Vorgänger …76uniW archiviert). Disponent session_01Hmoj79LP8kVvCWgWiovZB2 (Sonnet, seit 30.11., 21:24, aus Disponent; Lauf-Uhr trig_01KBvB84pEutByRhHgApzmUE). Wache session_01Hmoj797dRZsUFca6JPmkfa (seit 30.11., 04:37, Uhr trig_01AoK8rTZqfLKpp1nEqS75HV). Ältere Fassung und Protokoll in Git.
 
 **Wozu (Chef 24.11., 08:57: „nicht ein zweiter Sokrates, den habe ich schon“):** Sokrates leitet: Aufträge, Archiv, Vorgänge. Alter Ego schaut mit den Augen des Chefs auf den Betrieb und fragt nur: Bringt das das Spiel voran? Brauchen wir das? Wo hängt es?
 
@@ -25,6 +25,7 @@ Sitzung session_01Hmoj77anVwe88qwhiEctR6 (seit 30.11., 22:42, Abstammungstiefe 8
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 01.12., 05:45 Nachfolger …77QWN2 (Handstart Chef) übernommen: Uhr trig_01HJMj94… an mich; Kennung an Sokrates und Disponent; Vorgänger …77anVwe (Tiefe 8, ohne Uhr) archiviert, 1,76 $ auf Betrieb.
 - 30.11., 22:43 Vorlage 2126 geprüft (4 Einwände, eingebaut a6b66b08e9). Übergabe (219 Tsd., Neustart-Haken), Startfelder an Disponent.
 - 30.11., 22:31 Sokrates …76uniW (430 Tsd., Übergabe 1509267dcb) archiviert, 20,63 $ auf Betrieb; Nachfolger …79LY43 (Disponent startete).
 - 30.11., 22:30 Chef 22:26 Votum A (Arena-Kampf mit Kerben) nach meiner Gegenprüfung; Probe in Tut 1. Sokrates geht in Neustart (Übergabe 1509267dcb), Disponent startet Nachfolger, ich archiviere.
