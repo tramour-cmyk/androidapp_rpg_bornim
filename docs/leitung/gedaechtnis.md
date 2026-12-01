@@ -32,7 +32,7 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj.
 - AE …77anVw, Disp. …79LP8k (Tiefe 7), ich 8: Neustarts nur über Wurzel …dzi51R (AE, 22:45).
 - 1773, 1966 Rundblick.
 - 2126 Clara fertig (41,80 $); Vorlage 2126 A bei AE (Chef-Lesung 22:40); Arne 1 Fehler gegen Clara 0 vor Bildlauf klären.
-- Fund 2152: glut2 ±3 am Startstand 164c7696c5 verfehlt (12/192 Zellen); vor Testbuild klären.
+- Fund 2152: glut2 ±3 am Startstand 164c7696c5 verfehlt, vor Testbuild klären.
 - 1694 Halt, Vorlage an Chef. 2045 wartet 2150; 709 wartet 2151.
 
 ## Übergabe
