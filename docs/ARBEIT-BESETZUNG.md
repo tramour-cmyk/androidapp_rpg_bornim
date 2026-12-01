@@ -2,13 +2,14 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 01.12., 05:04 (lauf.py)
+**Stand:** 01.12., 05:56 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
 | Wache | [Wache – Betrieb (30.11., 04:37)](https://claude.ai/code/session_01Hmoj797dRZsUFca6JPmkfa) | Betrieb | – | 30.11., 04:38 |
-| Disponent | [Disponent – Büro (30.11., 21:23)](https://claude.ai/code/session_01Hmoj79LP8kVvCWgWiovZB2) | Betrieb | – | 30.11., 21:24 |
-| Alter Ego | [Alter Ego – Supervisor (30.11.)](https://claude.ai/code/session_01Hmoj77anVwe88qwhiEctR6) | Betrieb | – | 30.11., 22:41 |
 | Prüfer | [Patrick – Prüfer – frei](https://claude.ai/code/session_01Hmoj78d1iPVMZGHYbYeRTk) | Betrieb | – | 30.11., 23:16 |
-| Kampf | [Hanna – in Arbeit – 2065 – Wiederholrot dreh_1072: 2× rot …](https://claude.ai/code/session_01Hmoj78gSMR1H3a33bh14ca) | 2065 | – | 01.12., 04:17 |
 | Kampf | [Margit – in Arbeit – 2156 – Ursache finden, vor dem Testbuild Kampf](https://claude.ai/code/session_01Hmoj785fZeASaWaT2veufM) | 2156 | – | 01.12., 04:30 |
+| Arbeitsplaner | [Pit – in Arbeit – 1588 – Wolf am eigenen Platz dreht nicht zum Ziel …](https://claude.ai/code/session_01Hmoj78mXSse8g5AQEsSy7E) | 1588 | – | 01.12., 05:29 |
+| Alter Ego | [Alter Ego – Supervisor (30.11.)](https://claude.ai/code/session_01Hmoj77QWN2Bz5wnUZ6WEg6) | Betrieb | – | 01.12., 05:44 |
+| Disponent | [Disponent – Büro (01.12., 05:47)](https://claude.ai/code/session_01Hmoj76bCmpAZ1x7TX81X6X) | Betrieb | – | 01.12., 05:47 |
+| Sokrates | [Sokrates – Leitung (01.12.)](https://claude.ai/code/session_01Hmoj79MBk358u6HnEF4v6i) | Betrieb | – | 01.12., 05:48 |
