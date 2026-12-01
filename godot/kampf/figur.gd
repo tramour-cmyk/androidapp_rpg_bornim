@@ -2424,7 +2424,7 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 					if float(pl2[2]) > 0.0 and float(pl2[0]) > float(pl[0]):
 						pl = pl2
 				if OS.get_environment("SCHAU_709") != "":
-					print("709 Biss %s an %s: Stand %.2f (Schnauze %.2f, Körper %.2f), vorher %.2f" % [fighter.id, other.fighter.id, pl[0], pl[2], pl[3], stand])
+					print("709 Biss %s an %s: Stand %.2f (Schnauze %.2f, Körper %.2f), vorher %.2f %s" % [fighter.id, other.fighter.id, pl[0], pl[2], pl[3], stand, plan_grund(bb, ziel, other.position, d2, hind, pl[2])])
 				pl = pl.duplicate()
 				pl[0] = float(pl[0]) + (ABWEHR_VOR if not unter_schild and not am_schild and blockt else 0.0)
 				return pl
@@ -2595,15 +2595,19 @@ func _bissplatz_frei(s2: Vector3, d2: Vector3, w: float, other, nm: String, klei
 	var hv := home - s2
 	var y1 := y0 + wrapf(atan2(hv.x, hv.z) + PI - y0, -PI, PI) if _bleib_717() or weg.has("Zurück") else atan2(hv.x, hv.z)
 	var rumpf := _rumpf_ohne_kopf() if unter_schild or (klein and other.schild_unten == INF) else footprint()
-	var r2 := minf(_rumpf_luft(s2, y0, other), _rumpf_luft(s2, y0, null, other, rumpf))
+	# 709 A (Chef 01.12., 17:16): der Jungwolf hält am Bissplatz Abstand zum Körper des Ziels (Kapseln), nicht zu seinem Umriss
+	var jung: bool = fighter.monster is Dictionary and String(fighter.monster.get("rudel", "")) == "Jungwolf"
+	var zum_ziel := func(p: Vector3, yw: float, box: AABB) -> float:
+		return _rumpf_koerper_luft(p, yw, other, box) if jung else _rumpf_luft(p, yw, null, other, box)
+	var r2 := minf(_rumpf_luft(s2, y0, other), zum_ziel.call(s2, y0, rumpf))
 	# 1284a: gedreht wird erst nach dem Absetzen; ist der Weg dorthin frei, zählen Drehung und Heimweg von dort
 	var dreh_bei := s2
 	var ab2: Vector3 = s2 - d2 * ABSETZEN * _scale()
 	if (bleib717 or weg.has("Ausweichen zurück") or weg.has("Gehen")) and _seg_gap(s2, ab2, other) >= 0.0 \
-			and _rumpf_luft(ab2, y0, null, other) >= r2:
+			and zum_ziel.call(ab2, y0, AABB()) >= r2:
 		dreh_bei = ab2
 	for yw: float in [lerp_angle(y0, y1, 0.5), y1]:
-		r2 = minf(r2, minf(_rumpf_luft(dreh_bei, yw, other), _rumpf_luft(dreh_bei, yw, null, other, rumpf if dreh_bei == s2 else AABB())))
+		r2 = minf(r2, minf(_rumpf_luft(dreh_bei, yw, other), zum_ziel.call(dreh_bei, yw, rumpf if dreh_bei == s2 else AABB())))
 	# der Heimweg geht am Ziel vorbei: auch er bleibt vor dessen Umriss
 	var h2 := INF
 	var fb := footprint()
@@ -2611,7 +2615,7 @@ func _bissplatz_frei(s2: Vector3, d2: Vector3, w: float, other, nm: String, klei
 		h2 = minf(h2, other.clearance(dreh_bei.lerp(home, i / 8.0)) - (fb.end.x - fb.position.x) * 0.5)
 	var r_soll: float = BISS_UMRISS + (ABWEHR_VOR if other.kauf and other._ss() and not unter_schild and not am_schild else 0.0)
 	# der Held dreht sich getroffen oder abwehrend zum Wolf (_face_sanft), den Schild mit: sein Umriss auch so
-	if other.kauf and other._ss() and not am_schild:
+	if other.kauf and other._ss() and not am_schild and not jung:
 		var tr2 := Transform3D(Basis(Vector3.UP, y0), s2)
 		var zum: Vector3 = s2 - other.position
 		for i in 7:
@@ -2660,6 +2664,27 @@ func _rumpf_luft(p: Vector3, yaw: float, skip = null, nur = null, box := AABB())
 		if not is_nan(o.dreh_ziel) and o.tween and o.tween.is_running():
 			for q in pts:
 				g = minf(g, o.clearance(q, Vector3.INF, o.dreh_ziel, hoch))
+	return g
+
+
+## 709 A: wie _rumpf_luft gegen [other], aber zu dessen Körper (Kapseln von oben, unter der eigenen Höhe) statt zu seinem Umriss
+func _rumpf_koerper_luft(p: Vector3, yaw: float, other, box := AABB()) -> float:
+	if box.size == Vector3.ZERO:
+		box = footprint()
+	var hoch: float = hoehe_oben() + other.global_position.y
+	var tr := Transform3D(Basis(Vector3.UP, yaw), p)
+	var g := INF
+	var ks: Array = other.koerper()
+	for i in 7:
+		for j in 3:
+			var q: Vector3 = tr * Vector3(lerpf(box.position.x, box.end.x, j / 2.0), 0.0, lerpf(box.position.z, box.end.z, i / 6.0))
+			var q2 := Vector2(q.x, q.z)
+			for c in ks:
+				if minf((c[0] as Vector3).y, (c[1] as Vector3).y) - float(c[2]) > hoch:
+					continue
+				var a := Vector2(c[0].x, c[0].z)
+				var b := Vector2(c[1].x, c[1].z)
+				g = minf(g, q2.distance_to(Geometry2D.get_closest_point_to_segment(q2, a, b)) - float(c[2]))
 	return g
 
 
@@ -3008,6 +3033,8 @@ func treffpunkt_da(other) -> bool:
 			ja = _biss_frage(other, leap, weiter)
 		else:
 			ja = not bool(_ausfall(other, {"roll": ["BRS", 0, 0, 0, weiter <= 0.0]}, leap)["ohne_hieb"])
+		if OS.get_environment("SCHAU_709") != "":
+			print("709 Frage %s an %s weiter %.2f: %s (kauf %s, zwei %s, gehen %s)" % [fighter.id, other.fighter.id, weiter, ja, kauf, _zweibeiner(), weg.has("Gehen")])
 		if not ja:
 			return false
 	return true
@@ -3223,7 +3250,11 @@ func _ausfall(other, e: Dictionary, leap: bool) -> Dictionary:
 			var ziel: Array = other.koerper()
 			var hind: Array = other.schild_kapseln() + other.klingen_kapseln()
 			var soll: float = BISS_DANEBEN if daneben else -BISS_TIEF
-			planer = func(d2: Vector3) -> Array: return hieb_plan(bb, ziel, to, d2, soll, BISS_LUFT, hind)
+			planer = func(d2: Vector3) -> Array:
+				var pl: Array = hieb_plan(bb, ziel, to, d2, soll, BISS_LUFT, hind)
+				if OS.get_environment("SCHAU_709") != "":
+					print("709 Ausfall %s an %s: Stand %.2f (Schnauze %.2f, Körper %.2f) %s" % [fighter.id, other.fighter.id, pl[0], pl[2], pl[3], plan_grund(bb, ziel, to, d2, hind, pl[2])])
+				return pl
 		else:
 			var st_t: float = Vector2(tg.x - there.x, tg.z - there.z).length()
 			planer = func(_d2: Vector3) -> Array: return [st_t, 0.0, 1.0, 0.0]
@@ -4012,7 +4043,42 @@ func _landepunkt(hn: String) -> Vector3:
 	return best
 
 
-const BISS_TEILE := ["head", "jaw", "tongue", "kopf", "fang", "mouth", "maul", "schnauze", "beak"]
+const BISS_TEILE := ["head", "jaw", "tongue", "kopf", "kiefer", "fang", "mouth", "maul", "schnauze", "beak", "chelicer", "mandib"]
+## 709 A (Chef 01.12., 17:16): Beine, Flügel, Brust dürfen beim Biss bis GLIED_TIEF in den Körper des Ziels (nicht in Schild und
+## Klinge); Zähne und Körper sonst bleiben BISS_LUFT davor
+const GLIEDER := ["leg", "arm", "hand", "finger", "daumen", "schenkel", "fuss", "foot", "thigh", "calf", "horselink", "clavicle",
+	"pfote", "wing", "fluegel", "brust", "chest"]
+const GLIED_TIEF := 0.08
+## 709 A: das Maul nach dem Namen (BISS_TEILE), sonst der vorderste Knochen (Riesenegel: Bone003 … Bone008); Namen klein, einmal je Figur
+var _mund := {}
+const MUND_SPANNE := 0.05     # 709 A: ohne Namen gehört zum Maul jeder Knochen, dessen Mitte so nah an der vordersten Mitte liegt (m)
+func _ist_mund(nm: String) -> bool:
+	if _mund.is_empty():
+		var vorn: Array = []     # [z vorn, Name]
+		var inv := global_transform.affine_inverse()
+		for c in kapseln():
+			var n := String(c[3]).to_lower() if c.size() > 3 else ""
+			for w in BISS_TEILE:
+				if n.contains(w):
+					_mund[n] = true
+					break
+			vorn.append([(inv * (((c[0] as Vector3) + (c[1] as Vector3)) * 0.5)).z, n])
+		if _mund.is_empty() and not vorn.is_empty():
+			var z0 := -INF
+			for v in vorn:
+				z0 = maxf(z0, float(v[0]))
+			for v in vorn:
+				if float(v[0]) >= z0 - MUND_SPANNE:
+					_mund[v[1]] = true
+	return _mund.has(nm)
+
+
+static func _ist_glied(nm: String) -> bool:
+	for w in GLIEDER:
+		if nm.contains(w):
+			return true
+	return false
+
 const HAND_TEILE := ["hand", "wrist", "palm", "fist", "finger", "claw", "-wr"]
 var hieb_bahn := {}
 func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
@@ -4056,20 +4122,28 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 		sk.force_update_all_bone_transforms()
 		var kl: Array = []
 		var kp: Array = []
+		var kg: Array = []     # 709 A: Glieder (Beine, Flügel, Brust) beim Biss
+		var kv: Array = []     # 709 A: was von der Waffe vor Schild und Klinge bleibt (595: die Zunge der Schnecke nicht)
 		var ks: Array = kapseln()
 		if tier:
 			for c in ks:
 				var nm := String(c[3]).to_lower() if c.size() > 3 else ""
 				var waffe := false
-				for w in teile:
-					if nm.contains(w):
-						waffe = true
-						break
+				if teile == HAND_TEILE:
+					for w in teile:
+						if nm.contains(w):
+							waffe = true
+							break
+				else:
+					waffe = _ist_mund(nm)
+				var k3 := [inv * (c[0] as Vector3), inv * (c[1] as Vector3), c[2], nm]
 				if waffe:
-					kl.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), c[2]])
-				elif float(c[2]) >= 0.04 and not (nm.contains("neck") or nm.contains("hals")) \
-						and not (teile == HAND_TEILE and (nm.contains("arm") or nm.contains("elbow"))):     # 709: der Hals folgt dem Kopf, der Arm der Hand
-					kp.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), c[2]])
+					kl.append(k3)
+					if not (ZUNGE.has(art()) and nm.contains("tongue")):
+						kv.append(k3)
+				elif float(c[2]) >= 0.04 and not (nm.contains("neck") or nm.contains("hals") or teile == BISS_TEILE and (nm.contains("ear") or nm.begins_with("ohr"))) \
+						and not (teile == HAND_TEILE and (nm.contains("arm") or nm.contains("elbow"))):     # 709: der Hals (709 A: und die Ohren) folgt dem Kopf, der Arm der Hand
+					(kg if teile == BISS_TEILE and _ist_glied(nm) else kp).append(k3)
 		else:
 			for g in klinge:
 				kl.append(_strecke(sk, g, inv))
@@ -4084,7 +4158,7 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 						kp.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), c[2]])
 			for g in schild:
 				kp.append_array(_strecke(sk, g, inv, true))
-		out.append([t, kl, kp])
+		out.append([t, kl, kp, kg, kv] if tier else [t, kl, kp])
 		t += 1.0 / 30.0
 	if vor != "":
 		anim.play(vor, 0.0, vor_v)
@@ -4098,10 +4172,8 @@ func _schnauze_vorn() -> float:
 	var inv := global_transform.affine_inverse()
 	for c in kapseln():
 		var nm := String(c[3]).to_lower() if c.size() > 3 else ""
-		for w in BISS_TEILE:
-			if nm.contains(w):
-				vorn = maxf(vorn, maxf((inv * (c[0] as Vector3)).z, (inv * (c[1] as Vector3)).z) * absf(scale.z) + float(c[2]))
-				break
+		if _ist_mund(nm):
+			vorn = maxf(vorn, maxf((inv * (c[0] as Vector3)).z, (inv * (c[1] as Vector3)).z) * absf(scale.z) + float(c[2]))
 	return vorn if vorn > -INF else footprint().end.z * absf(scale.z)
 
 
@@ -4123,10 +4195,8 @@ func _rumpf_ohne_kopf() -> AABB:
 	var inv := global_transform.affine_inverse()
 	for c in kapseln():
 		var nm := String(c[3]).to_lower() if c.size() > 3 else ""
-		for w in BISS_TEILE:
-			if nm.contains(w):
-				hinten = minf(hinten, minf((inv * (c[0] as Vector3)).z, (inv * (c[1] as Vector3)).z) - float(c[2]) / maxf(absf(scale.z), 0.01))
-				break
+		if _ist_mund(nm):
+			hinten = minf(hinten, minf((inv * (c[0] as Vector3)).z, (inv * (c[1] as Vector3)).z) - float(c[2]) / maxf(absf(scale.z), 0.01))
 	if hinten < box.end.z and hinten > box.position.z:
 		box.size.z = hinten - box.position.z
 	return box
@@ -4139,10 +4209,8 @@ func _schnauze_bis(ziel: Array, dn: Vector3, bis: float) -> float:
 	var kopf: Array = []
 	for c in kapseln():
 		var nm := String(c[3]).to_lower() if c.size() > 3 else ""
-		for w in BISS_TEILE:
-			if nm.contains(w):
-				kopf.append(c)
-				break
+		if _ist_mund(nm):
+			kopf.append(c)
 	if kopf.is_empty() or ziel.is_empty():
 		return -1.0
 	var m := 0.0
@@ -4318,12 +4386,41 @@ static func hieb_plan(bahn: Array, ziel: Array, to: Vector3, d: Vector3, soll: f
 		hi = x
 		x -= 0.1
 	var xb := maxf(xk, 0.2)
-	while xb < 4.0 and minf(_koerper_luecke(bahn, zl + hl, xb, 2), _koerper_luecke(bahn, hl, xb, 1, 1)) < luft:
+	# 709 A: Glieder [3] bis GLIED_TIEF in den Körper, nicht in [hindernis]; die Waffe vor [hindernis] ohne die Zunge der Schnecke [4]
+	var wv := 4 if bahn[0].size() > 4 else 1
+	while xb < 4.0 and (minf(minf(_koerper_luecke(bahn, zl + hl, xb, 2), _koerper_luecke(bahn, hl, xb, 1, wv)), _koerper_luecke(bahn, hl, xb, 2, 3)) < luft
+			or _koerper_luecke(bahn, zl, xb, 2, 3) < -GLIED_TIEF):
 		xb += 0.05
 	var xs := maxf(xk, xb)
 	var tk := float(_klinge_luecke(bahn, zl, xs)[1])
 	# 709: [4] die kleinste Lücke danach (ab NACH_T nach dem Aufschlag): ein Hieb mit zweitem Schwung fährt dort noch einmal durch
 	return [xs, tk, xk, xb, float(_klinge_luecke(bahn, zl, xs, tk + NACH_T)[0])]
+
+
+## 709 A (nur SCHAU_709): Lücken je Teil, steht die Figur [x] zurück: [Körper–Ziel, Körper–Hindernis, Waffe–Hindernis, Glied–Ziel, Glied–Hindernis]
+static func plan_grund(bahn: Array, ziel: Array, to: Vector3, d: Vector3, hindernis: Array, x: float) -> String:
+	if bahn.is_empty():
+		return ""
+	var inv := Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), to).affine_inverse()
+	var zl: Array = _im_raum(ziel, inv)
+	var hl: Array = _im_raum(hindernis, inv)
+	var wv := 4 if bahn[0].size() > 4 else 1
+	var wer := ""
+	var g := INF
+	var v := Vector3(0.0, 0.0, x)
+	for k in bahn.size():
+		for tl in [2, 3]:
+			if tl >= bahn[k].size():
+				continue
+			for e in bahn[k][tl]:
+				for c in zl:
+					var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(e[0], e[1], c[0] + v, c[1] + v)
+					var gg: float = pq[0].distance_to(pq[1]) - float(e[2]) - float(c[2]) + (GLIED_TIEF if tl == 3 else 0.0)
+					if gg < g and e.size() > 3:
+						g = gg
+						wer = "%s %.2f" % [e[3], gg - (GLIED_TIEF if tl == 3 else 0.0)]
+	return wer + " bei %.2f: Körper–Ziel %.2f, Körper–Hind %.2f, Waffe–Hind %.2f, Glied–Ziel %.2f, Glied–Hind %.2f" % [x, _koerper_luecke(bahn, zl, x, 1), \
+		_koerper_luecke(bahn, hl, x, 1), _koerper_luecke(bahn, hl, x, 1, wv), _koerper_luecke(bahn, zl, x, 1, 3), _koerper_luecke(bahn, hl, x, 1, 3)]
 
 
 static func _im_raum(kaps: Array, inv: Transform3D) -> Array:
@@ -4367,6 +4464,8 @@ static func _koerper_luecke(bahn: Array, zl: Array, x: float, schritt := 2, teil
 		return best
 	var v := Vector3(0.0, 0.0, x)
 	for k in range(0, bahn.size(), schritt):
+		if teil >= bahn[k].size():
+			continue
 		for e in bahn[k][teil]:
 			var m: Vector3 = ((e[0] as Vector3) + (e[1] as Vector3)) * 0.5
 			var hm: float = (e[0] as Vector3).distance_to(e[1]) * 0.5 + float(e[2])
