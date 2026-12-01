@@ -662,3 +662,16 @@ Wanderer           80 (90) · 5.5 · 53     93 (99) · 4.6 · 66    100 (100) ·
 | `mars.gd` :20, :2207 | Gegner | Nah | erzwungener Testzug „reihe“ (Reiter Test) |
 | `kampf_ui.gd` :1012, :1203 | Anzeige | – | Text „vorn/hinten“, „Reihe vorn/hinten“ |
 | `kampf_ui.gd` :1601 | Anzeige | – | Raster der vier Plätze (Einblendung, `DESIGN-GEGNER.md` 1) |
+
+### 8.5 Nachrechnung an `812cac2762` (Tanja, 01.12., 01:21–01:3x)
+
+Gleicher Spielcode wie `59186dfee1` (`git diff 59186dfee1 812cac2762 -- godot/regeln godot/tests/sim444_870.gd` leer; dazwischen nur `kampfort.gd` aus 2147, der Standorte nur im laufenden Kampfort setzt; `sim444_870` rechnet ohne Kampfort, die Tabellen sind gleich). Aufruf im Ordner `godot`: `python3 ../tools/sim444/sim.py --ohne-wirtschaft --json sim.json`, dann je Lauf `arena.fern_nah_ungunst` in `daten/werte.json` auf −25 bzw. 0, `SIM=sim.json N=200 [RING=gut] godot --headless -s res://tests/sim444_870.gd`; danach `daten/werte.json` zurück (`cmp` gleich `tools/sim444/werte.json`).
+
+| Lauf | Ergebnis |
+|---|---|
+| −25, Ring aus | Exit 0; Tabelle Zeichen für Zeichen gleich 8.1 (`diff` leer) |
+| −25, Ring gut | Exit 0; gleich 8.2 (`diff` leer) |
+| 0, Ring aus | Exit 0; gleich −25, Ring aus (`diff` leer) |
+| 0, Ring gut | AUSSTEHEND |
+
+Grund für −25 = 0: `Arena.ungunst` (`arena.gd` :188) hat im Spielcode keinen Aufrufer (`grep -rn "ungunst(" godot --include=*.gd` außer Tests: nur die Funktion selbst). **Befund Jägerkind:** wie 8 Punkt 2; ob es eine Nahwaffe braucht, misst 444 erst, wenn die Ungunst im Angriff wirkt. Das ist nicht „wer erreicht wen“ und gehört in einen eigenen Auftrag (Frage an Sokrates).
