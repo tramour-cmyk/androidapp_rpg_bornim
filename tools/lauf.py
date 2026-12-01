@@ -22,7 +22,7 @@ Ausgabe, Zeile für Zeile auszuführen:
   LEERLAUF: …                                                       → (1100 A 6) nichts zu starten, melden, pushen: Ford endet sofort, nur Chatzeile, kein Telegram, kein Push
   STELLUNG aus | Co-Pilot: …                                        → (1100 A 1) aus: Ford endet; Co-Pilot: START nicht ausführen (LISTE-BETRIEB.md „Stellung“)
   WARNUNG Abgleich: n Zeilen „gebaut“ oder „zu testen“ ohne Build   → (1100 A 5) Zahl statt der Einzelzeilen; ganz einmal am Tag im ersten Lauf ab 8 Uhr (Marke „Abgleich ganz TT.MM.“)
-  (2042 Fassung 5, Chef 👍 26.11., 16:28) Konsole nur Taten, höchstens 3 KB: WARNUNG und AUSGESCHLOSSEN gekürzt auf eine Zeile, zu lange Taten mit
+  (2042 Fassung 5, Chef 👍 26.11., 16:28; 2078: 2 KB) Konsole nur Taten, höchstens 2 KB: WARNUNG und AUSGESCHLOSSEN gekürzt auf eine Zeile, zu lange Taten mit
                                                                      „… (voll: sed -n Np <Restdatei>)“; NICHTS, SITZUNG, LIEGT, HINWEIS, GUTHABEN, LAUFSPERRE, NUR MUSS nur in der
                                                                      Restdatei (alle Zeilen, BORNIM_LAUF_REST, Vorgabe /tmp/bornim-lauf-rest.txt); letzte Zeile „REST <Pfad>: Zahl je Art“
   WARNUNG …                                                         → Ford meldet es lautlos
@@ -44,11 +44,11 @@ Ausgabe, Zeile für Zeile auszuführen:
   SITZUNG …<6> | <Titel> | <Status> | <n Tsd.|->                    → (2042 d) je lebende Sitzung eine Zeile (nur lesen); SEITE ist die Datei aus
                                                                      „saved to <Pfad>“ von list_sessions, ungelesen; Tokens: --token ID=N (get_session)
   (2042 c) lauf.py --startblock ROLLE [NR]: Ladetext und Verweis auf den Auftrag, nur zum Nachlesen; jede START-Nachricht trägt
-                                                                     Ladetext und Auftrag wörtlich (2062, Chef 27.11., 11:07); den Text für
+                                                                     Ladetext wörtlich (2062) und den Auftrag als Verweis (2078, Chef 29.11., 20:01); den Text für
                                                                      create_session aus der Restdatei holen (sed -n Np aus dem Verweis)
   NACHRICHT <Rolle> | <session_id|-> | <Text>                        → (1739) send_message <Text> an die Sitzung; bei - (Ford) tut Ford es selbst
   TITEL <session_id> <Titel>                                        → (2042) laufende Einzelrolle (Disponent, Wache) mit altem Titel: set_session_title
-  (1739) offene Übergabezeile an eine Rolle ohne Sitzung → START dieser Rolle (Titel „<Rolle> – <Nr>: offene Übergabe“) oder angehängt an ihre START-Zeile; mit --sperre gibt der Lauf abgelaufene Fristen ruhender Halter frei (Zeile „NICHTS Übergabe: …“, schon gepusht)
+  (1739) offene Übergabezeile an eine Rolle ohne Sitzung → START dieser Rolle (Titel „<Rolle> – <Nr>: offene Übergabe“) oder angehängt an ihre START-Zeile; jeder Lauf gibt abgelaufene Fristen ruhender und Zeilen abgebrochener oder archivierter Halter frei (2112) (Zeile „NICHTS Übergabe: …“, schon gepusht)
   HÖCHSTDAUER <session_id> | <Rolle> | <Nr> | <Text>                → (1766, erst mit tools/1727-SCHARF und Wert in HOECHSTDAUER_MIN) interrupt_session, dann `vorgang.py rueckmeldung <Nr> "<Text>" --sitzung Ford`, pushen
   GUTHABEN … / LAUFSPERRE …                                         → (1804, erst mit tools/1727-SCHARF; tools/guthaben.py) Stufe nach 287 und Laufsperre aus Chefwort; lauf.py hält die Starts selbst an („NICHTS <Rolle>: Guthaben …“), Disponent startet nicht von Hand vorbei; lauf.py jeden Takt, nur START-Zeilen ruhen (1978)
   NACHHALTEN TT.MM.: …                                              → Ford führt LISTE-BETRIEB.md Schritt 8 aus (einmal am Tag ab 8 Uhr, 927)
@@ -96,7 +96,7 @@ Prüfung des Ergebnisses: steht dieselbe Sitzung im nächsten Lauf wieder auf AR
 gibt WARNUNG-LAUT (Marke „Mehrfach <Rolle>“). Marken schreibt nur --sperre.
 Startprüfung (837): gibt es 5 Minuten nach der jüngsten Startsperre einer Rolle keine Sitzung dieser Rolle (neu angelegt oder, bei WEITER, danach tätig),
 steht WARNUNG-LAUT „Start <Rolle> nicht angekommen“ (einmal, Marke „Start-fehlt <Rolle> <Zeit>“; START ausgelassen ohne --ohne oder gescheitert), und die Sperre belegt die Rolle nicht mehr.
-Laufend = Status working/blocked und updated_at jünger als 60 Minuten, oder offener Weckruf (--wecker, 916) (Start-Sperre und Belegung 20 Minuten). Laufend oder jünger als 20 Minuten: Rolle belegt, kein zweiter Start.
+Laufend = Status working/blocked und updated_at jünger als 60 Minuten, oder offener Weckruf (--wecker, 916) (Start-Sperre und Belegung 20 Minuten). Laufend oder jünger als 20 Minuten: Rolle belegt, kein zweiter Start; 2080: einer Fachrolle starten weitere Zeilen mit anderer Nummer nach zeile_rang, solange jede belegende Sitzung ihre Nummer im Titel trägt.
 Nicht Sache des Werkzeugs: „Neustart <Name>, <Commit>“ (Nachricht), Eingang, Leermeldung eines Teams (bleiben bei Ford, LISTE-BETRIEB.md „Jeder Lauf“).
 """
 import glob, json, os, re, sys, datetime, zoneinfo, subprocess
@@ -272,7 +272,7 @@ def mit_kern(l, docs=None):
         if not m:  # 1912 (D344.1): Zahl nach „Build“ oder „t“ (t312) ist der Build, nicht der Vorgang
             m = next((x for x in re.finditer(r"(?<![\d.:,])(\d{3,4}(?:\.\d+)?)\b", msg) if not re.search(r"(?i)(?:\bBuilds?\s*|\bt)$", msg[:x.start()])), None)
         msg += "\\n\\nMeldung: `vorgang.py rueckmeldung %s \"Befunde: n …\" --sitzung Tester` (1795)." % (m.group(1) if m else "<Nr>")
-    if auftrag: msg = "%s\n\n%s" % (auftrag, msg.replace("\\n", "\n"))  # 1923, wieder 2062 (Chef 27.11., 11:07): Auftrag wörtlich vor der Nachricht
+    if auftrag: msg = "%s\n\n%s" % (verweis(nr_aus_titel(kopf)), msg.replace("\\n", "\n"))  # 2078 (Chef 29.11., 20:01, hebt 2062 für den Auftrag auf): Verweis statt Auftrag wörtlich
     msg = msg.replace("\n", "\\n")
     if not k: return "%s | %s" % (kopf, ("Auftrag: " + msg) if auftrag else msg)
     return "%s | %s\\n\\nAuftrag: %s" % (kopf, k.replace("\n", "\\n"), msg)
@@ -309,7 +309,7 @@ def vorn(zeilen):
 
 # 2042 Fassung 5 (2): Konsole nur Taten, höchstens 3 KB; jede Zeile vollständig in der Restdatei, deren Pfad die letzte Zeile nennt
 REST_DATEI = os.environ.get("BORNIM_LAUF_REST", "/tmp/bornim-lauf-rest.txt")
-KONSOLE_MAX = 3072      # Byte für die ganze Ausgabe eines Takts
+KONSOLE_MAX = 2048      # Byte für die ganze Ausgabe eines Takts (2078: 2 KB je Aufruf, Sokrates 29.11., 21:26)
 KONSOLE_NACH = 600      # Reserve für die Zeilen nach der Schleife (STARTSPERRE, GELÖST, HERZSCHLAG …)
 KURZ_TAT = 200          # zu lange Tat-Zeilen: so viele Zeichen, dann Verweis auf die volle Zeile
 KURZ_WARNUNG = 100      # Chef 👍 16:28 (2042 A): WARNUNG und AUSGESCHLOSSEN gekürzt in der Konsole, eine Zeile je Warnung
@@ -448,7 +448,7 @@ def mit_rufnamen(ausgabe, sitzungen, jetzt=None, namen=None):
         teile = l.split(" | ", 6)
         if not l.startswith("START ") or len(teile) < 7 or teile[0][6:].strip() in OHNE_RUFNAMEN | ROUTINE_ROLLEN:
             aus.append(l); continue
-        n = rufname.naechster(belegt, laufend=laufend)
+        n = rufname.naechster(belegt, laufend=laufend, weiblich=rufname.fachkraft(teile[0][6:]))  # 2036 (Chef 25.11., 18:04)
         if not n:
             aus.append(l); aus.append("WARNUNG Rufname: alle Namen heute vergeben, Titel mit Rolle (1739)"); continue
         belegt.append(n)
@@ -791,6 +791,35 @@ def auftrag_einreihen(planer, auftraege):
 AUFTRAG_PLANER = 1  # 1893; 1932 (Archiv 1727j Frage 16, Chef 22.11., 12:06): ein Planer, zweiter zugleich ab ZWEITER_PLANER_AB
 ZWEITER_PLANER_AB = 10  # 1932: zweiter Planer, solange mehr als 10 Eilt-, Fund- oder Muss-Zeilen ohne gültigen Auftrag sind (Schwelle Sokrates)
 MAX_PLANER = 2  # 1932: „bis zu 2 Planern“ (Chef 22.11., 12:06)
+BIS_AUFTRAEGE = {"Arbeitsplaner": 3}  # 2058 (Chef 26.11., 16:05 👍 auf Votum A): laufender Planer nimmt per WEITER weitere Aufträge, bis drei; dann ARCHIVIERE und START
+ZAEHL_WORTE = {"Arbeitsplaner": ("Auftrag steht", "Frage")}  # 2058: Prüfer ohne Eintrag, seine Zählung ist nicht gebaut (Fund 2058)
+RUECK_RE = re.compile(r"^- \*\*[^*\n]+\*\*, [^\n]*\(`(session_\w+)`\):\n> ([^\n]*)", re.M)
+
+def auftraege_der_sitzung(sid, rolle="Arbeitsplaner"):
+    """2058 Zählweise: ein Auftrag = ein Vorgang, zu dem die Sitzung SID mindestens eine Rückmeldung mit einem Wort aus ZAEHL_WORTE[rolle]
+    (Planer: „Auftrag steht“ oder „Frage“) eingetragen hat (vorgang.py rueckmeldung, docs/vorgang/*.md und archiv/*.md); mehrere
+    Rückmeldungen zu demselben Vorgang (neue Fassung, Frage und Auftrag, Archivkopie) zählen einmal."""
+    worte = ZAEHL_WORTE.get(rolle, ()); nrs = set()
+    for p in glob.glob(os.path.join(DOCS, "vorgang", "*.md")) + glob.glob(os.path.join(DOCS, "vorgang", "archiv", "*.md")):
+        try: t = open(p, encoding="utf-8").read()
+        except OSError: continue
+        if sid not in t: continue
+        if any(m.group(1) == sid and m.group(2).startswith(worte) for m in RUECK_RE.finditer(t)): nrs.add(os.path.basename(p)[:-3])
+    return len(nrs) if worte else 10 ** 6
+
+def weiter_tok(s):
+    return s.get("context_usage", {}).get("used_tokens") or s.get("external_metadata", {}).get("context_usage", {}).get("used_tokens") or 10**9
+
+def planer_weiter_ok(s, r=None):
+    """2058: ruhende Planer-Sitzung S darf den nächsten Auftrag per WEITER bekommen: ruht unter WEITER_MIN, unter WEITER_TOKEN, keine
+    offene Frage, weniger als BIS_AUFTRAEGE Aufträge (auftraege_der_sitzung)."""
+    r = r or PLANER
+    return (not s["_info"][1] and s["_info"][2] < WEITER_MIN and not s.get("_frage_alt") and weiter_tok(s) < WEITER_TOKEN
+            and r in BIS_AUFTRAEGE and auftraege_der_sitzung(s["id"], r) < BIS_AUFTRAEGE[r])
+
+def planer_weiter_zeile(s, r, fn, thema):
+    return "WEITER %s | %s | %s | Weiter: Auftrag %s: %s; schreibe den Auftrag (Auftrag %d von %d dieser Sitzung, 2058), pushe und melde zurück; wird send_message abgelehnt, stattdessen START" % (
+        s["id"], r, fn, fn, re.sub(r"\*\*|`", "", thema), auftraege_der_sitzung(s["id"], r) + 1, BIS_AUFTRAEGE[r])
 AUFTRAG_IN_ARBEIT = set()  # 1932: Nummern, deren Auftrag eine laufende Planer-Sitzung gerade schreibt (Titel „… Auftrag <Nr> …“), main() füllt sie
 
 def _liegezeiten():
@@ -810,17 +839,39 @@ def zeile_rang(x):
     if x[1] == "N": d.update(kl="N", eilt=False)
     return startbar.rang(d)
 
+def start_schluessel(st, r, ausschluss=(), bremse=None, weg=()):
+    """2066: zeile_rang der ersten startbaren Zeile der Rolle (--ohne, Auftrag scharf, Laufsperre davor); keine Zeile → (99, 0).
+    2080: weg = Nummern, die in diesem Lauf schon starten oder in einer Sitzung der Rolle arbeiten."""
+    scharf = ist_scharf()
+    x = next((x for x in st.get(r, ([], []))[0] + st.get(r, ([], []))[1] if x[0] not in ausschluss and x[0] not in weg
+              and not (scharf and auftrag_fehlt(x[0])) and not (bremse and bremse.erlaubt(r, x[1], x[3]))), None)
+    try: return zeile_rang(x) if x else (99, 0)
+    except startbar.UnbekannteKlasse: return (99, 0)
+
 def startfolge(st, reihe, ausschluss=(), bremse=None):
     """2066 (Chef 27.11., 22:03): Rollen in Folge ihrer ersten startbaren Zeile nach zeile_rang, Stufe vor Block über alle Bereiche;
-    --ohne, Auftrag (scharf) und Laufsperre (bremse.erlaubt) wirken davor; Rollen ohne Zeile danach in alter Folge (stabil). Je
-    Rolle (= Block) höchstens ein Start je Lauf."""
-    scharf = ist_scharf()
-    def k(r):
-        x = next((x for x in st.get(r, ([], []))[0] + st.get(r, ([], []))[1] if x[0] not in ausschluss
-                  and not (scharf and auftrag_fehlt(x[0])) and not (bremse and bremse.erlaubt(r, x[1], x[3]))), None)
-        try: return zeile_rang(x) if x else (99, 0)
-        except startbar.UnbekannteKlasse: return (99, 0)
-    return sorted(reihe, key=k)
+    --ohne, Auftrag (scharf) und Laufsperre (bremse.erlaubt) wirken davor; Rollen ohne Zeile danach in alter Folge (stabil).
+    2080 (Chef 29.11., 13:21, ersetzt „eine Fachkraft je Block“): das ist die Folge der ersten Besuche; weitere Starts einer
+    Fachrolle reiht besuche() nach demselben Rang ein."""
+    return sorted(reihe, key=lambda r: start_schluessel(st, r, ausschluss, bremse))
+
+def besuche(st, reihe, ausschluss, bremse, weiter, in_arbeit=()):
+    """2080 (Chef 29.11., 13:21: „wenn ein Themenblock 5 alt hat, dann sind das die 5 alt, die gebaut werden“): (Rolle, zweiter)
+    in strenger Folge nach zeile_rang über alle Bereiche. Erst jede Rolle einmal in startfolge (zweiter False); weiter[Rolle] =
+    Nummern, die schon starten oder arbeiten, macht die Rolle bereit für einen weiteren Start (zweiter True), sobald ihre nächste
+    Zeile vor der ersten Zeile der nächsten unbesuchten Rolle liegt. Bei Gleichstand geht die unbesuchte Rolle vor. in_arbeit =
+    Nummern, an denen irgendeine Sitzung arbeitet (kein weiterer Start dazu)."""
+    rest = [(start_schluessel(st, r, ausschluss, bremse), r) for r in startfolge(st, reihe, ausschluss, bremse)]
+    while True:
+        kand = [(start_schluessel(st, r, ausschluss, bremse, set(w) | set(in_arbeit)), r) for r, w in weiter.items()]
+        kand = [x for x in kand if x[0][0] < 99]
+        best = min(kand, key=lambda x: x[0]) if kand else None
+        if best and (not rest or best[0] < rest[0][0]):
+            yield best[1], True
+        elif rest:
+            yield rest.pop(0)[1], False
+        else:
+            return
 
 def auftrag_offen(st, ohne=()):
     """1932: [(Rang, Folge, Nr, Profil, Titel, Grund, Klasse)] der startbaren Zeilen ohne gültigen „## Auftrag“. 2066 (Chef 27.11.,
@@ -861,7 +912,7 @@ def auftrag_zeilen(st, n=None, ohne=None):
     Aufträge, die eine laufende Planer-Sitzung schreibt (AUFTRAG_IN_ARBEIT), fallen weg; den zweiten Planer startet main() (1932)."""
     aus = []
     for _, _, nr, r, titel, g, kl in auftrag_offen(st, AUFTRAG_IN_ARBEIT if ohne is None else ohne):
-        aus.append(("Auftrag", kl, "Auftrag schreiben für %s (%s, %s): %s (`vorgang.py auftrag %s`; 3.3 Nr. 4, ein Auftrag je Sitzung)" % (nr, r, g, titel, nr), {"auftrag_fuer": nr}))
+        aus.append(("Auftrag", kl, "Auftrag schreiben für %s (%s, %s): %s (`vorgang.py auftrag %s`; bis drei Aufträge je Sitzung, 2058)" % (nr, r, g, titel, nr), {"auftrag_fuer": nr}))
     return aus[:AUFTRAG_PLANER if n is None else n]
 
 THEMA_MAX = 50  # 1960: Zeichen des Themas im START-Titel, mit „…“
@@ -926,6 +977,22 @@ def thema(t):
         if _worte(mit) >= THEMA_WORTE and _worte(mit) > _worte(_kuerze(kopf)) or _worte(_kuerze(stueck)) < THEMA_WORTE: return mit
     return _kuerze(stueck)
 
+def thema_fehler(t):
+    """1960/2134: Grund, warum ein Thema (lauf.thema) nicht in einen START-Titel taugt, sonst None. Eine Regel für Test
+    (titel_thema_test, titel_2134_test) und Schreibweg (vorgang.py neu, setze titel=, pruefen)."""
+    if not t: return "Thema leer (führende Zahl, nur Vorspann oder nur Anführung?)"
+    if len(t) > 50: return "Thema über 50 Zeichen"
+    if re.search(r"[|\n]| – |\bAuftrag \d", t): return "Thema mit „|“, Zeilenumbruch, „ – “ oder „Auftrag <Zahl>“"
+    if t.count("„") != t.count("“"): return "Thema mit offener Anführung"
+    if t[-1] in ",;:(–-": return "Thema endet auf „%s“" % t[-1]
+    if nummern_aus_titel("X – 1: %s (22.11., 16:56)" % t) != "1": return "Thema trägt eine Vorgangsnummer"
+    return None
+
+def titel_fehler(titel):
+    """2134: Grund, warum ein Vorgangstitel abgewiesen wird („Titel: …, Thema „…“), sonst None; Thema aus lauf.thema."""
+    th = thema(titel); f = thema_fehler(th)
+    return "Titel taugt nicht für den Sitzungstitel: %s (Thema „%s“, 1960/2134)" % (f, th) if f else None
+
 def start_titel(kopf, nr):
     """1960: START-Titel „<Kopf>: <Thema> (TT.MM., HH:MM)“ (Fachkraft, Planer, zweiter Planer), Thema aus dem Vorgangstitel von nr;
     ohne tools/1727-SCHARF oder ohne Zeile wie bisher „<Kopf> (…)“. mit_rufnamen setzt danach den Rufnamen statt der Rolle."""
@@ -968,7 +1035,8 @@ def zweiter_planer(ausgabe, st, je_rolle, archiviert, ausschluss, bremse, sperre
     if not (NEU_LISTE and ist_scharf() and PLANER in st): return
     laufend = [s for s in je_rolle.get(PLANER, []) if s["id"] not in archiviert and (s["_info"][1] or s["_info"][2] < SPERRE_MIN)]
     start1 = [l for l in ausgabe if l.startswith("START %s |" % PLANER) or (l.startswith("WEITER ") and " | %s | " % PLANER in l)]
-    zahl = len(laufend) + len(start1)
+    gew = {l.split(" ")[1] for l in start1 if l.startswith("WEITER ")}  # 2058: Sitzung mit WEITER zählt einmal
+    zahl = len([s for s in laufend if s["id"] not in gew]) + len(start1)
     if zahl == 0 or zahl >= MAX_PLANER: return
     in_arbeit = set(AUFTRAG_IN_ARBEIT) | {n for l in start1 if (n := auftrag_aus_titel(l))}
     if planer_zahl(st, in_arbeit) < MAX_PLANER: return
@@ -981,6 +1049,13 @@ def zweiter_planer(ausgabe, st, je_rolle, archiviert, ausschluss, bremse, sperre
     if nacht_halt(PLANER, fn, ausgabe, morgen): return
     if bremse: bremse.zaehle(PLANER, wahl[3])
     mo, satz, hoch = modell(PLANER, "Auftrag")
+    # 2058 (Beleglauf 30.11., 15:34): ruht der erste Planer erst unter SPERRE_MIN (belegt) und darf weiter, bekommt er diesen Auftrag per
+    # WEITER statt eines frischen zweiten; danach darf ein zweiter frisch starten (MAX_PLANER bleibt)
+    ruhend = [s for s in laufend if s["id"] not in gew and not hoch and mo != startbar.STARK_MODELL and planer_weiter_ok(s, PLANER)]
+    if ruhend:
+        ausgabe.append(planer_weiter_zeile(max(ruhend, key=lambda x: z(x["updated_at"])), PLANER, fn, wahl[2]))
+        sperr_dazu(sperren, sperr_nr, PLANER, fn)
+        return zweiter_planer(ausgabe, st, je_rolle, archiviert, ausschluss, bremse, sperren, sperr_nr, morgen)
     titel = start_titel("%s 2 – Auftrag %s" % (PLANER, fn), fn)  # 1960
     msg = "%s\n\n%s; zweiter Planer (1932, über %d Eilt, Funde, Muss ohne Auftrag); zuerst Start nach deinem Ladetext, dann %s, den Auftrag schreiben, pushen und enden.%s" % (
         PLANER, re.sub(r"\*\*|`", "", wahl[2]), ZWEITER_PLANER_AB, vorrat_hinweis(PLANER, fn), satz)
@@ -1462,6 +1537,33 @@ def wochentermine_anlegen(ausgabe, scharf=None):
             ausgabe.append("WARNUNG Wochentermin „%s“ nicht angelegt: %s (719, Perikles)" % (t, e))
 
 
+def leichenpruefung_anlegen(ausgabe, probe=False):
+    """1189 (Auftrag 29.11., 20:33; Sokrates 18:39 b): in jedem Lauf neben wochentermine_anlegen; ist die Leichenprüfung fällig
+    (startbar.leichenpruefung_faellig, Fälligkeit aus 1189.md und archiv/1189.md), genau eine Übergabezeile an den Disponenten,
+    beim vierten Lauf zusätzlich die Rückstufungsprüfung an Sokrates. Schreibt nur uebergabe.uebergabe; probe: nur drucken."""
+    try:
+        was = startbar.leichenpruefung_faellig(JETZT)
+        if not was:
+            if probe: ausgabe.append("PROBE nicht fällig: letzte Leichenprüfung jünger als %d h (1189)" % startbar.LEICHEN_STUNDEN)
+            return
+        ru = startbar.rueckstufung_faellig(was, JETZT)
+        if probe:
+            ausgabe.append("PROBE Disponent (%d Zeichen): %s" % (len(was), was))
+            if ru: ausgabe.append("PROBE Sokrates: %s" % ru)
+            return
+        import uebergabe, io, contextlib
+        alt = uebergabe.WURZEL; uebergabe.WURZEL = os.path.normpath(os.path.join(startbar.DOCS, ".."))  # wie fristen_runde: Repo der Notizen
+        try:
+            with contextlib.redirect_stdout(io.StringIO()): k = uebergabe.uebergabe(startbar.LEICHEN_NR, "Disponent", was)
+            ausgabe.append("NICHTS Disponent: Leichenprüfung %s angelegt" % k)
+            if ru:
+                with contextlib.redirect_stdout(io.StringIO()): k = uebergabe.uebergabe(startbar.LEICHEN_NR, "Sokrates", ru)
+                ausgabe.append("NICHTS Sokrates: Rückstufungsprüfung %s angelegt" % k)
+        finally: uebergabe.WURZEL = alt
+    except (Exception, SystemExit) as e:
+        ausgabe.append("WARNUNG Leichenprüfung 1189 nicht angelegt: %s (1189, Werkzeug)" % e)
+
+
 def tagesbericht_start(heute, zusatz="", wurzel=None):
     """1871 (werkzeuge.md Stilllegung C: „TAGESBERICHT an Perikles“ fällt mit der Rolle; G:486 „an Routine“;
     routine-tagesbericht.md: Sockel und Auftrag, ohne Kern, Start täglich 7:30, Sa/So 9:30 wie bisher): mit tools/1727-SCHARF
@@ -1477,8 +1579,8 @@ def tagesbericht_start(heute, zusatz="", wurzel=None):
 
 
 def fristen_runde(ausgabe, seiten, docs=None):
-    """1739 (Befund 1, werkzeuge.md A): in jedem Lauf mit --sperre `vorgang.py offen --sitzungen` (still): eine angenommene Zeile mit
-    abgelaufener Frist, deren Halter nicht arbeitet, wird wieder offen (atomar auf origin/main, lokal nachgezogen), damit
+    """1739 (Befund 1, werkzeuge.md A), 2112: in jedem Lauf, auch ohne --sperre, `vorgang.py offen --sitzungen` (still): eine angenommene
+    Zeile mit abgelaufener Frist, deren Halter nicht arbeitet, oder deren Halter abgebrochen oder archiviert ist, wird wieder offen (atomar auf origin/main, lokal nachgezogen), damit
     uebergabe_zeilen sie im selben Lauf weitergibt. Arbeitet der Halter, wird gewartet. Rückgabe: Kennungen, die wieder offen sind."""
     try:
         import uebergabe as _ue
@@ -1488,7 +1590,7 @@ def fristen_runde(ausgabe, seiten, docs=None):
     except Exception as e:
         ausgabe.append("WARNUNG Fristen der Übergabezeilen nicht geprüft: %s (1739)" % e); return []
     frei = [z["k"] for z, _nr, wie in liste if wie.startswith("wieder offen")]
-    if frei: ausgabe.append("NICHTS Übergabe: %s wieder offen (Frist abgelaufen oder Halter abgebrochen; 1739, 1782: ein Neustart), schon auf origin/main" % ", ".join(frei))
+    if frei: ausgabe.append("NICHTS Übergabe: %s wieder offen (Frist abgelaufen oder Halter abgebrochen/archiviert; 1739, 1782, 2112: ein Neustart), schon auf origin/main" % ", ".join(frei))
     for z, nr, wie in liste:  # 1782 (3.3 Nr. 3), 1904 (D340.2): jede Zeile „steckt fest“ (frisch oder schon geschrieben) → Zeile an Sokrates nachholen
         if not (wie.startswith(_ue.FEST + " (zweites Mal") or z["z"].startswith(_ue.FEST)): continue
         if wie.startswith(_ue.FEST + " (zweites Mal"): grund = wie.split(": ", 1)[-1].rstrip(")").split(";")[0]
@@ -1863,6 +1965,9 @@ def main():
         if not _block(r[0], r[1] if len(r) > 1 else None)[0]: t = ""  # Hinweis Gustav 12:17: ohne Ladetext kein Startblock, nur Verweis reicht nicht
         if not t: sys.exit("lauf.py --startblock: kein Ladetext für %s (docs/profile/%s.md fehlt?)" % (r[0], r[0]))
         return print(t)
+    if a[:1] == ["--leichenpruefung"]:  # 1189 (e): Beleglauf am Bestand, mit --probe nur drucken
+        aus = []; leichenpruefung_anlegen(aus, probe="--probe" in a)
+        return print("\n".join(aus))
     if "--ohne-pull" not in a and not notizen_frisch(): sys.exit(1)
     if a[:1] == ["--start"]:  # 1989: Handstart mit Startblock; mit --sperre schreibt und pusht lauf.py die Startsperre selbst
         r = start_argumente([x for x in a[1:] if x != "--sperre" and x != "--ohne-pull"])
@@ -1936,6 +2041,7 @@ def main():
     for name, tg, nach in startbar.nach_ausgefallen(JETZT):  # 1793: Routine mit „nach“ in der Nachholfrist nicht angelegt
         ausgabe.append("WARNUNG Wochentermin %s „%s“ ausgefallen: „%s“ war bis zum Folgetag nicht erledigt (1793; Sokrates, von Hand anlegen oder auslassen)" % (tg, name[:60], nach))
     wochentermine_anlegen(ausgabe)  # 719 A: vor dem Plan, damit der neue Vorgang im selben Lauf startet; 2019: auch ohne --sperre
+    leichenpruefung_anlegen(ausgabe)  # 1189: spätestens alle 48 h eine Übergabezeile an den Disponenten
     sb = startbar.sammelbuild_faellig()  # 774: gemeinsamer Build nie verwaist
     if sb and not sperre:
         ausgabe.append("NICHTS %s: Sammelbuild fällig, der Lauf mit --sperre legt ihn an (774)" % sb[2])
@@ -2112,6 +2218,7 @@ def main():
     bekannt = warnungen_bekannt()
     def vorgaenger(r):
         # 261.5 (Chef 18:25): startet ein Nachfolger, archiviert Ford die alten Sitzungen der Rolle gleich danach, nicht erst im nächsten Lauf
+        if r in ohne_rollen or lauf_laeuft(r): return  # 2063: wie Z. 2119 (1148), für jeden Rufer (1763 C, 194.2); der Schlussfilter 1964 ersetzt nur START
         for s in je_rolle.get(r, []):
             if s["id"] in archiviert or s["id"] in schutz or s["_info"][1] or s["_info"][2] < schutz_min(): continue  # 340.10 (c): 60 s Ruhe, scharf 15 Min. (1739)  (1531: geschützte nie)
             archiviert.add(s["id"])
@@ -2128,7 +2235,42 @@ def main():
     if still and not [d for d in marke_zeit("Stillstand") if (JETZT - d).total_seconds() < 3 * 3600]:
         ausgabe.append("STILLSTAND-LÖSEN (1246): " + still + "; je Ursache lösen (Zeile freigeben, Fachkraft starten, hängt es an einer Entscheidung: Zeile an Sokrates), nicht nur melden")
         neue_marken.append("Stillstand")
-    for r in startfolge(st, START_REIHE, ausschluss, bremse):  # 2066: Stufe vor Block über alle Bereiche; --ohne und Laufsperre wirken davor (Rolle, Zeile)
+    weiter = {}  # 2080: Fachrolle → Nummern, die in diesem Lauf starten oder in ihren Sitzungen arbeiten; bereit für weitere Starts
+    # 2080 (Beleglauf 30.11., 00:23: Kampf startete 1708, an der der Planer „Dana – in Arbeit – 1708“ arbeitete): Nummern in Arbeit bei
+    # irgendeiner Sitzung (laufend oder jünger als SPERRE_MIN) bekommen keinen weiteren Start
+    in_arbeit_nr = set(AUFTRAG_IN_ARBEIT) | {n for ss in je_rolle.values() for s in ss if s["id"] not in archiviert and (s["_info"][1] or s["_info"][2] < SPERRE_MIN)
+                                             for n in nummern_aus_titel(s.get("title", "")).split(",") if n}
+    def noch_einer(r):
+        """2080: weiterer START der Fachrolle r zur nächsten Zeile nach zeile_rang (andere Nummer, Doppelstart gesperrt, 2049); frisch, kein WEITER."""
+        w = weiter.pop(r) | in_arbeit_nr
+        muss, kuer = st.get(r, ([], []))[:2]
+        scharf = ist_scharf()
+        x = next((x for x in muss + kuer if x[0] not in ausschluss and x[0] not in w and not (scharf and auftrag_fehlt(x[0]))
+                  and not (bremse and bremse.erlaubt(r, x[1], x[3]))), None)
+        if not x or x[0] == "Auftrag" or (x in kuer and (r not in MIT_KUER or nur_muss)): return
+        nr = x[0]; zaehl_nr = sperr_nummer(nr, x[3])
+        if nacht_halt(r, zaehl_nr, ausgabe, morgen): return
+        if bremse: bremse.zaehle(r, x[3])
+        mo, satz, hoch = modell(r, nr)
+        ausgabe.append(start_zeile(r, x, mo, satz, hoch))
+        sperr_dazu(sperren, sperr_nr, r, zaehl_nr); weiter[r] = w | {nr, zaehl_nr}
+    def start_zeile(r, wahl, mo, satz, hoch):
+        nr, kl, thema, _ = wahl
+        thema = re.sub(r"\*\*|`", "", thema)
+        titel = start_titel("%s – %s" % (r, nr), nr)  # 1960
+        fuer = wahl[3].get("fuer") if isinstance(wahl[3], dict) else None
+        msg = "%s\n\nArbeite Vorgang %s (%s) aus der Vorgangsliste (`python3 tools/vorgang.py --rolle %s`, Einzelheiten `vorgang.py %s`)%s; zuerst Start nach deiner Rollendatei, dann den Vorgang lesen und %s." % (
+            r, nr, "Muss" if kl == "M" else "nach dem Meilenstein" if kl == "N" else "Kür", r, nr,
+            (", Zeile von %s, die auf dich wartet; fertig: `vorgang.py warte %s –` oder das Feld kürzen" % (fuer, nr)) if fuer else "", vorrat_hinweis(r, nr))
+        if nr == "Auftrag":  # 1893 (Sokrates 22.11., 08:33): frisch je Auftrag, nie WEITER
+            fn = wahl[3].get("auftrag_fuer")
+            titel = start_titel("%s – Auftrag %s" % (r, fn), fn)  # 1960
+            msg = "%s\n\n%s; zuerst Start nach deinem Ladetext, dann %s, den Auftrag schreiben, pushen und enden." % (r, thema, vorrat_hinweis(r, fn))
+        msg += satz
+        return "START %s | %s%s | %s | %s | %s | %s | %s" % (r, mo, aufwand(hoch), umgebung(r, hoch), REPO, REVISION, titel, msg.replace("\n", "\\n"))
+    for r, zweiter in besuche(st, START_REIHE, ausschluss, bremse, weiter, in_arbeit_nr):  # 2066: Stufe vor Block über alle Bereiche; --ohne und Laufsperre wirken davor (Rolle, Zeile); 2080: mehrere je Fachrolle
+        if zweiter:
+            noch_einer(r); continue
         for stueck, grund in lauf_marke_falsch(r):  # 1161: sonst archiviert der Lauf die Sitzung mitten im Hintergrundlauf
             ausgabe.append("%s Marke „%s“ in %s zählt nicht (%s): Sitzung gilt als fertig; richtig „Lauf läuft bis TT.MM., HH:MM“, höchstens 12 h, "
                            "(1148, 1369)" % (laut_nachts(), stueck, VORRAT[r], grund))
@@ -2148,7 +2290,12 @@ def main():
         if pause and not offen_nf:
             ausgabe.append("NICHTS %s: Pause bis %s" % (r, pause))
             continue
-        if belegt: ausgabe.append("NICHTS %s: belegt durch %s" % (r, belegt[0].get("title", belegt[0]["id"]))); continue
+        if belegt:
+            ausgabe.append("NICHTS %s: belegt durch %s" % (r, belegt[0].get("title", belegt[0]["id"])))
+            # 2080: arbeitet jede belegende Sitzung an einer Nummer im Titel, bekommen die übrigen Zeilen der Fachrolle eigene Starts
+            bn = [nummern_aus_titel(s.get("title", "")) for s in belegt]
+            if r in FACH_TITEL and not offen_nf and all(bn): weiter[r] = {n for x in bn for n in x.split(",")}
+            continue
         if r in marken and (JETZT - marken[r]).total_seconds() < SPERRE_MIN * 60:
             ausgabe.append("NICHTS %s: Startmarke %s jünger als %d Minuten" % (r, marken[r].strftime("%H:%M"), SPERRE_MIN)); continue
         if offen_nf and titel_datum(offen_nf):
@@ -2191,7 +2338,9 @@ def main():
             mo, satz, hoch = modell(r, nf_nr.group(1) if nf_nr else None, offen_nf)
             msg = "%s\n\nNachfolger laut Übergabe in %s: %s. Zuerst Start nach deiner Rollendatei, dann die Übergabe lesen und dort weiterarbeiten; steht dort „Letzte Antwort:“, nennt die Startmeldung sie (859).%s" % (r, VORRAT[r], offen_nf, satz)
             ausgabe.append("START %s | %s%s | %s | %s | %s | %s | %s" % (r, mo, aufwand(hoch), umgebung(r, hoch), REPO, REVISION, titel, msg.replace("\n", "\\n")))
-            vorgaenger(r); sperren.append(r); sperr_nr[r] = nf_nr.group(1) if nf_nr else None; continue
+            vorgaenger(r); sperren.append(r); sperr_nr[r] = nf_nr.group(1) if nf_nr else None
+            if r in FACH_TITEL and nf_nr: weiter[r] = {nf_nr.group(1)}  # 2080
+            continue
         if pause:
             ausgabe.append("NICHTS %s: Pause bis %s" % (r, pause)); continue
         muss = [x for x in muss if x[0] not in ausschluss]; kuer = [x for x in kuer if x[0] not in ausschluss]
@@ -2218,24 +2367,23 @@ def main():
         if nacht_halt(r, zaehl_nr, ausgabe, morgen): continue
         # 261.5 (3): neue Arbeit in der alten Sitzung weiter, wenn sie unter WEITER_TOKEN Token liegt und unter 60 Minuten ruht
         mo, satz, hoch = modell(r, nr)
-        alte = [] if hoch or mo == startbar.STARK_MODELL or nr == "Auftrag" else [s for s in je_rolle.get(r, []) if not s["_info"][1] and s["_info"][2] < WEITER_MIN and s["id"] not in archiviert and not s.get("_frage_alt")
-                and (s.get("context_usage", {}).get("used_tokens") or s.get("external_metadata", {}).get("context_usage", {}).get("used_tokens") or 10**9) < WEITER_TOKEN]
+        # 2058: Auftragszeile per WEITER nur an einen Planer mit weniger als BIS_AUFTRAEGE Aufträgen (sonst vorher 1893 „frisch je Auftrag“)
+        alte = [] if hoch or mo == startbar.STARK_MODELL or nr == "Auftrag" and r not in BIS_AUFTRAEGE else [s for s in je_rolle.get(r, []) if not s["_info"][1] and s["_info"][2] < WEITER_MIN and s["id"] not in archiviert and not s.get("_frage_alt")
+                and weiter_tok(s) < WEITER_TOKEN and (nr != "Auftrag" or planer_weiter_ok(s, r))]
+        if alte and nr == "Auftrag":
+            s = max(alte, key=lambda x: z(x["updated_at"]))
+            ausgabe.append(planer_weiter_zeile(s, r, zaehl_nr, thema))
+            sperr_dazu(sperren, sperr_nr, r, zaehl_nr)
+            continue
         if alte:
             s = max(alte, key=lambda x: z(x["updated_at"]))
             ausgabe.append("WEITER %s | %s | %s | Weiter: %s (%s) aus der Vorgangsliste (vorgang.py --rolle %s); wird send_message abgelehnt, stattdessen START" % (s["id"], r, nr, nr, "Muss" if kl == "M" else "nach dem Meilenstein" if kl == "N" else "Kür", r))
-            sperren.append(r); continue
-        titel = start_titel("%s – %s" % (r, nr), nr)  # 1960
-        fuer = wahl[3].get("fuer") if isinstance(wahl[3], dict) else None
-        msg = "%s\n\nArbeite Vorgang %s (%s) aus der Vorgangsliste (`python3 tools/vorgang.py --rolle %s`, Einzelheiten `vorgang.py %s`)%s; zuerst Start nach deiner Rollendatei, dann den Vorgang lesen und %s." % (
-            r, nr, "Muss" if kl == "M" else "nach dem Meilenstein" if kl == "N" else "Kür", r, nr,
-            (", Zeile von %s, die auf dich wartet; fertig: `vorgang.py warte %s –` oder das Feld kürzen" % (fuer, nr)) if fuer else "", vorrat_hinweis(r, nr))
-        if nr == "Auftrag":  # 1893 (Sokrates 22.11., 08:33): frisch je Auftrag, nie WEITER
-            fn = wahl[3].get("auftrag_fuer")
-            titel = start_titel("%s – Auftrag %s" % (r, fn), fn)  # 1960
-            msg = "%s\n\n%s; zuerst Start nach deinem Ladetext, dann %s, den Auftrag schreiben, pushen und enden." % (r, thema, vorrat_hinweis(r, fn))
-        msg += satz
-        ausgabe.append("START %s | %s%s | %s | %s | %s | %s | %s" % (r, mo, aufwand(hoch), umgebung(r, hoch), REPO, REVISION, titel, msg.replace("\n", "\\n")))
+            sperren.append(r)
+            if r in FACH_TITEL: weiter[r] = {nr, zaehl_nr}  # 2080
+            continue
+        ausgabe.append(start_zeile(r, wahl, mo, satz, hoch))
         vorgaenger(r); sperren.append(r); sperr_nr[r] = zaehl_nr
+        if r in FACH_TITEL: weiter[r] = {nr, zaehl_nr}  # 2080
     zweiter_planer(ausgabe, st, je_rolle, archiviert, ausschluss, bremse, sperren, sperr_nr, morgen)  # 1932
     # 433 Zusatzentwickler fällt (1871 Stilllegung C; Disponent teilt jeden Auftrag zu, G:128, G:130).
     vorentscheid_marken = []
@@ -2355,7 +2503,7 @@ def main():
     def _so_sperre(nr):  # 1801
         if "Sokrates" not in sperren: sperren.append("Sokrates")
         sperr_nr["Sokrates"] = nr
-    if sperre: fristen_runde(ausgabe, seiten)  # 1739 Befund 1: abgelaufene Fristen je Lauf; 1782: vor Sokrates, damit „steckt fest“ im selben Lauf ankommt
+    fristen_runde(ausgabe, seiten)  # 2112: jeder Lauf (der Takt läuft ohne --sperre, 30.11. 00:53–08:33 nichts frei); 1739 Befund 1: abgelaufene Fristen je Lauf; 1782: vor Sokrates, damit „steckt fest“ im selben Lauf ankommt
     sokrates_zeilen(ausgabe, je_rolle, archiviert, vorgaenger, sperre=_so_sperre)  # 1763 C
     for rt in ("Rundblick", "Ideenlauf", "Wochenzählung"):  # 1907: Ideenlauf wie Rundblick; 2019: Wochenzählung
         try:

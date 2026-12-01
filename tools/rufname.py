@@ -3,6 +3,8 @@
 
 Jede Sitzung bekommt beim Start einen Vornamen aus fester Liste: je Tag (Berliner Zeit) in Startreihenfolge A, B, C …,
 nie doppelt am Tag, nie der Name einer Spielfigur oder einer alten Rolle (Sperrliste, RF:13). Sokrates behält seinen Namen.
+2036 (Chef 25.11., 18:04 „alle Fachkräfte haben Frauennamen und alle anderen Rollen … Männernamen“): Rolle in uebergabe.FACHPROFILE
+→ Name aus WEIBLICH, jede andere (auch unbekannte) → MAENNLICH; Buchstabe weiter nach Zahl aller heute vergebenen Namen.
 Vergeben wird von einem Werkzeug (`lauf.py`), nicht von einer Sitzung (P20:12).
 
 Titelform START: „<Rufname> – <Nr>: <Thema> (TT.MM., HH:MM)“ (wie 436); 2041 d: „<Rufname> – <Status> – <Nr> – <Betreff>“
@@ -10,8 +12,8 @@ Titelform START: „<Rufname> – <Nr>: <Thema> (TT.MM., HH:MM)“ (wie 436); 20
 einer Rufnamen-Sitzung ist der Besitzer des ersten Vorgangs im Titel (`bereich()`); so bleiben Kosten und Besetzung
 ohne eigenes Verzeichnis zählbar.
 
-    python3 tools/rufname.py [Sitzungsdatei]   # nächster freier Rufname; Datei im Format der lauf.py-Eingabe (sonst stdin)
-    python3 tools/rufname.py --pruefen         # Namensliste gegen die Sperrliste; Exit 1, wenn ein Buchstabe keinen freien Namen hat
+    python3 tools/rufname.py [--rolle R] [Sitzungsdatei]   # nächster freier Rufname für Rolle R; Datei im Format der lauf.py-Eingabe (sonst stdin)
+    python3 tools/rufname.py --pruefen         # Namensliste gegen die Sperrliste; Exit 1, wenn ein Buchstabe für ein Geschlecht keinen freien Namen hat
     python3 tools/rufname.py --titel "<Titel>" # Rufname und Bereich eines Titels
 
 Rückwärtsverträglich: Titel mit altem Rollennamen liefern `aus_titel() is None`; Aufrufer behandeln sie wie bisher.
@@ -30,16 +32,25 @@ DOCS = os.path.join(HIER, "..", "docs")
 
 # Feste Liste, je Buchstabe in Vergabefolge (ohne Q, X, Y). Bürovornamen, keine Fantasynamen, damit sie nie mit
 # Spielfiguren verwechselt werden; die Sperrliste prüft das trotzdem bei jeder Vergabe.
-NAMEN = {
-    "A": ["Anna", "Arne", "Alma"], "B": ["Britta", "Benno", "Bettina"], "C": ["Carla", "Conrad", "Clara"],
-    "D": ["Dana", "Dirk", "Doris"], "E": ["Elke", "Emil", "Erna"], "F": ["Frieda", "Fritz", "Fenja"],
-    "G": ["Gerda", "Gustav", "Greta"], "H": ["Heike", "Hugo", "Hanna"], "I": ["Ida", "Ingo", "Ilse"],
-    "J": ["Jana", "Jonas", "Jutta"], "K": ["Karla", "Knut", "Katja"], "L": ["Lena", "Lutz", "Lotte"],
-    "M": ["Marta", "Moritz", "Margit"], "N": ["Nora", "Nils", "Nadine"], "O": ["Olga", "Otto", "Oda"],
-    "P": ["Paula", "Pit", "Petra"], "R": ["Rita", "Rudi", "Ruth"], "S": ["Sabine", "Sven", "Silke"],
-    "T": ["Tanja", "Timo", "Thea"], "U": ["Ulla", "Uwe", "Ute"], "V": ["Vera", "Volker", "Viola"],
-    "W": ["Wiebke", "Werner", "Wanda"], "Z": ["Zora", "Zeno", "Zita"],
+# 2036: getrennt nach Geschlecht; MAENNLICH je Buchstabe der alte Name und zwei neue.
+WEIBLICH = {
+    "A": ["Anna", "Alma"], "B": ["Britta", "Bettina"], "C": ["Carla", "Clara"], "D": ["Dana", "Doris"], "E": ["Elke", "Erna"],
+    "F": ["Frieda", "Fenja"], "G": ["Gerda", "Greta"], "H": ["Heike", "Hanna"], "I": ["Ida", "Ilse"], "J": ["Jana", "Jutta"],
+    "K": ["Karla", "Katja"], "L": ["Lena", "Lotte"], "M": ["Marta", "Margit"], "N": ["Nora", "Nadine"], "O": ["Olga", "Oda"],
+    "P": ["Paula", "Petra"], "R": ["Rita", "Ruth"], "S": ["Sabine", "Silke"], "T": ["Tanja", "Thea"], "U": ["Ulla", "Ute"],
+    "V": ["Vera", "Viola"], "W": ["Wiebke", "Wanda"], "Z": ["Zora", "Zita"],
 }
+MAENNLICH = {
+    "A": ["Arne", "Axel", "Alfred"], "B": ["Benno", "Bodo", "Burkhard"], "C": ["Conrad", "Clemens", "Christoph"],
+    "D": ["Dirk", "Dieter", "Dennis"], "E": ["Emil", "Erik", "Egon"], "F": ["Fritz", "Frank", "Florian"],
+    "G": ["Gustav", "Georg", "Günter"], "H": ["Hugo", "Holger", "Heiko"], "I": ["Ingo", "Ivo", "Ingolf"],
+    "J": ["Jonas", "Jens", "Jürgen"], "K": ["Knut", "Klaus", "Kurt"], "L": ["Lutz", "Lars", "Lothar"],
+    "M": ["Moritz", "Markus", "Michael"], "N": ["Nils", "Norbert", "Niklas"], "O": ["Otto", "Olaf", "Oskar"],
+    "P": ["Pit", "Peter", "Patrick"], "R": ["Rudi", "Rolf", "Roland"], "S": ["Sven", "Stefan", "Steffen"],
+    "T": ["Timo", "Thomas", "Torsten"], "U": ["Uwe", "Ulf", "Udo"], "V": ["Volker", "Viktor", "Valentin"],
+    "W": ["Werner", "Walter", "Wolfgang"], "Z": ["Zeno", "Zacharias", "Zoltan"],
+}
+NAMEN = {b: WEIBLICH[b] + MAENNLICH[b] for b in WEIBLICH}  # beide Geschlechter; Erkennung (ALLE), Sperrliste
 BUCHSTABEN = list(NAMEN)
 ALLE = {n for ns in NAMEN.values() for n in ns} | {"Edda", "Ines", "Selma", "Inge", "Tilda", "Detlef", "Ralf", "Mira"}  # 2041: Mira; 2035: im Bestand vergeben, nicht in NAMEN; nur Erkennung, keine Vergabe
 
@@ -94,14 +105,23 @@ def laufende(pfad=None):
     return {n for z in t.splitlines() for f in [[x.strip() for x in z.split("|")]] if len(f) > 3 for n in [aus_titel(f[2].lstrip("["))] if n}
 
 
-def naechster(vergeben, docs=None, laufend=()):
-    """Nächster Rufname: Buchstabe nach Zahl der heute vergebenen (A, B, C …, nach Z wieder A), erster freier Name dort;
-    ist der Buchstabe erschöpft oder gesperrt, der nächste Buchstabe. None nur, wenn die ganze Liste vergeben ist."""
+def fachkraft(rolle):
+    """2036: Fachkraft = Rolle in uebergabe.FACHPROFILE (bekommt einen Frauennamen); jede andere Rolle, auch unbekannt, nicht."""
+    sys.path.insert(0, HIER)
+    import uebergabe
+    return (rolle or "").strip() in uebergabe.FACHPROFILE
+
+
+def naechster(vergeben, docs=None, laufend=(), weiblich=False):
+    """Nächster Rufname: Buchstabe nach Zahl der heute vergebenen (A, B, C …, nach Z wieder A), erster freier Name dort
+    aus WEIBLICH (weiblich=True) oder MAENNLICH (2036); ist der Buchstabe für dieses Geschlecht erschöpft oder gesperrt,
+    der nächste Buchstabe. None nur, wenn die ganze Liste dieses Geschlechts vergeben ist."""
     belegt = set(vergeben) | set(laufend)  # 2041 d: nie der Name einer laufenden Sitzung
     gesperrt = sperrliste(docs)
+    liste = WEIBLICH if weiblich else MAENNLICH
     start = len(vergeben) % len(BUCHSTABEN)
     for i in range(len(BUCHSTABEN)):
-        for n in NAMEN[BUCHSTABEN[(start + i) % len(BUCHSTABEN)]]:
+        for n in liste[BUCHSTABEN[(start + i) % len(BUCHSTABEN)]]:
             if n not in belegt and n not in gesperrt: return n
     return None
 
@@ -303,16 +323,21 @@ def lies_sitzungen(text):
 def main(a):
     if a[:1] == ["--pruefen"]:
         g = sperrliste()
-        leer = [b for b in BUCHSTABEN if all(n in g for n in NAMEN[b])]
+        frei = {b: (sum(n not in g for n in WEIBLICH[b]), sum(n not in g for n in MAENNLICH[b])) for b in BUCHSTABEN}
+        leer = ["%s %s" % (b, "weiblich" if w == 0 else "männlich") for b, (w, m) in frei.items() for z in (w, m) if z == 0]
         for n in sorted(g): print("gesperrt: %s" % n)
+        print("frei je Buchstabe (weiblich/männlich): " + ", ".join("%s %d/%d" % (b, w, m) for b, (w, m) in frei.items()))
         if leer: print("rufname.py: Buchstabe ohne freien Namen: %s" % ", ".join(leer)); return 1
-        print("rufname.py: %d Namen, %d gesperrt, jeder Buchstabe hat einen freien" % (len(ALLE), len(g)))
+        print("rufname.py: %d Namen (%d weiblich, %d männlich in der Vergabe), %d gesperrt, jeder Buchstabe hat je Geschlecht einen freien"
+              % (len(ALLE), sum(map(len, WEIBLICH.values())), sum(map(len, MAENNLICH.values())), len(g)))
         return 0
     if a[:1] == ["--titel"] and len(a) > 1:
         print("Rufname: %s · Bereich: %s" % (aus_titel(a[1]) or "-", bereich(a[1]) or "-"))
         return 0
+    r = None
+    if a[:1] == ["--rolle"] and len(a) > 1: r, a = a[1], a[2:]  # 2036: Rolle mitgeben; ohne gilt sie als unbekannt (männlich)
     text = open(a[0], encoding="utf-8").read() if a else sys.stdin.read()
-    n = naechster(heute_vergeben(lies_sitzungen(text)))
+    n = naechster(heute_vergeben(lies_sitzungen(text)), weiblich=fachkraft(r))
     if not n: print("rufname.py: alle Namen heute vergeben"); return 1
     print(n)
     return 0

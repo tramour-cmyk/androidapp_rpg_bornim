@@ -71,6 +71,9 @@ a3_ziel = GUT.replace("Der Zwerg steht auf dem Tisch, nicht darin.", "Ziel und H
 soll("1879: Fehlwörter im Ziel halten an (A3)", any("Feld 1" in x and "fehlt" in x for x in au.pruefen(a3_ziel)), au.pruefen(a3_ziel))
 a3_zur = GUT.replace("an das Büro, erstes Wort", "`vorgang.py rueckmeldung <Nr> \"fertig …\"` an das Büro, erstes Wort")
 soll("1879: Platzhalter <Nr> in Zurück hält an (A3)", any("Platzhalter <Nr>" in x for x in au.pruefen(a3_zur)), au.pruefen(a3_zur))
+# 2129 (R136; 1728: 30e5c4b792 eigene Kopfzeile, 1677a561db Werkzeugkopf davor, zwei Köpfe): Auftragstext ohne eigene Zeile „## Auftrag“
+kopf = "## Auftrag (30.11., 08:55, Zacharias)\n\n" + GUT
+soll("2129: eigene Kopfzeile „## Auftrag“ im Text hält an", any("## Auftrag" in x for x in au.pruefen(kopf)), au.pruefen(kopf))
 pfad = GUT.replace("Stellfläche aus dem Netz lesen.", "Stellfläche aus dem Netz lesen, Muster `docs/vorgang/<Nr>.md` und docs/profil/<Name>.md.")
 soll("1879: Platzhalter in Pfaden zählt nicht", au.pruefen(pfad) == [], au.pruefen(pfad))
 zitat = GUT.replace("Höhe fest eingetragen", "Chef: „steht <wieder> drin“, Ursache unbekannt, Quelle fehlt; Höhe fest eingetragen")

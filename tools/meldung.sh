@@ -325,7 +325,10 @@ print(n + " <b>" + os.environ["ZEIT"] + "</b>\n" + t)')
 # Schaltflächen (InlineKeyboardMarkup, callback_data 1–64 Byte, core.telegram.org/bots/api gelesen 29.11.2026); reaktionen.py holt
 # das Tippen (callback_query), beantwortet es und legt es wie eine Reaktion in reaktionen.tsv ab
 knoepfe='{"inline_keyboard":[[{"text":"👍","callback_data":"👍"},{"text":"👎","callback_data":"👎"}]]}'
-[ $probe = 1 ] && { [ -n "$art" ] && echo "($art: $bild)"; echo "$zeile"; [ -n "$art" ] && echo "(Schaltflächen: 👍 👎)"; printf '%b' "${text#⚠ }" | sed -nE 's/^[[:space:]]*(⚠[[:space:]]*)?\[?([A-Za-z]?[0-9]+[a-z]?(\.[0-9]+[a-z]?)*)[]:( ].*/\2/p' | sort -u | paste -sd, - | sed 's/^/(Protokoll 383: /;s/$/)/'; exit 0; }
+# 2084 (Chef 29.11., 14:13 „Vorlage auf Telegram … aber dafür keine Abstimmungsschaltflächen?“): Text mit Abstimmzeile „👍 = A, 👎 = B“
+# trägt dieselben Schaltflächen (sendMessage nimmt reply_markup wie sendPhoto, core.telegram.org/bots/api gelesen 29.11.2026); Text ohne nicht
+abst=(); printf '%b' "$text" | grep -q '👍 *=' && abst=(--data-urlencode "reply_markup=$knoepfe")
+[ $probe = 1 ] && { [ -n "$art" ] && echo "($art: $bild)"; echo "$zeile"; { [ -n "$art" ] || [ ${#abst[@]} -gt 0 ]; } && echo "(Schaltflächen: 👍 👎)"; printf '%b' "${text#⚠ }" | sed -nE 's/^[[:space:]]*(⚠[[:space:]]*)?\[?([A-Za-z]?[0-9]+[a-z]?(\.[0-9]+[a-z]?)*)[]:( ].*/\2/p' | sort -u | paste -sd, - | sed 's/^/(Protokoll 383: /;s/$/)/'; exit 0; }
 if [ -n "$art" ]; then
   methode=sendPhoto; [ $art = document ] && methode=sendDocument; [ $art = video ] && methode=sendVideo
   antwort=$(curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/$methode" \
@@ -335,7 +338,7 @@ else
   antwort=$(curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
     --data-urlencode "chat_id=8965432899" --data-urlencode "disable_notification=$still" \
     --data-urlencode "text=$zeile" --data-urlencode "parse_mode=HTML" \
-    --data-urlencode "link_preview_options={\"is_disabled\":true}" "${antw[@]}" 2>&1)  # keine Vorschaukarten (Nutzer 15.10.)
+    --data-urlencode "link_preview_options={\"is_disabled\":true}" "${antw[@]}" "${abst[@]}" 2>&1)  # keine Vorschaukarten (Nutzer 15.10.)
 fi
 case "$antwort" in *'"ok":true'*) echo "meldung: gesendet" ;; *) echo "meldung: Fehler: ${antwort:0:200}" >&2; exit 1 ;; esac
 # 658: Telegram-Kennung der Nachricht als fünfte Spalte, damit tools/reaktionen.py eine Reaktion des Chefs dem Vorgang zuordnet

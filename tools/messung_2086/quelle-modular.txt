@@ -1,0 +1,13 @@
+2086 Systemfrage (Auftrag Punkt 2): modulare Figuren in anderen Engines, nachgesehen 30.11.2026, 14:13 (Hanna).
+
+- Epic, „Working with Modular Characters in Unreal Engine“, https://dev.epicgames.com/documentation/en-us/unreal-engine/working-with-modular-characters-in-unreal-engine
+  Drei Wege: Leader Pose Component (Kleidungsteile folgen der Pose eines Grundnetzes, nur das Grundnetz rechnet Bewegung; geringste
+  Aufbaukosten, höchste Kosten beim Zeichnen), Copy Pose from Mesh, Skeletal Mesh Merge (zur Laufzeit zu einem Netz verschmolzen;
+  höchste Aufbaukosten, ein Zeichenaufruf).
+- Godot 4, „Retargeting 3D Skeletons“, https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/retargeting_3d_skeletons.html
+  Bewegungen teilen setzt gleiche Knochennamen und gleiche Ruhelagen voraus. Kein offizielles Rezept für Kleidung auf einem geteilten
+  Skeleton3D zur Laufzeit; Forenberichte (forum.godotengine.org, Godot 4.4) melden, dass skeleton_path an fremden GLB-Netzen erst
+  greift, wenn das Teil schon beim Export an ein gleiches Skelett gebunden ist.
+
+Bezug 2086: die Bewegungen je Skelett-Kennung einmal bauen (782701c93d) entspricht der Godot-Regel (gleiche Namen und Ruhelagen,
+13 Personen geprüft). Kleidung als eigene Teile auf ein Grundskelett wäre ein eigener Umbau des Kaufbaus (held_klassen.py), nicht 2086.

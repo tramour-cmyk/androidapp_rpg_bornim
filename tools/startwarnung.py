@@ -24,13 +24,15 @@ LISTE = "docs/LISTE-VORGAENGE.md"
 FRIST_H = 6
 GRENZE = 30000  # CLAUDE.md „Vorräte klein halten“, wie neustart-haken.py (1641)
 
-# Fester Besitzer je Datei (1642): Vorrat → Rolle; Rollendatei → Rolle; Story → Homer; sonst Perikles (Abläufe, Listen)
-VORRAT = {"ARBEIT-KREATIV.md": "Homer", "ARBEIT-TEAM-TOM.md": "Tom", "ARBEIT-TEAM-JERRY.md": "Jerry", "ARBEIT-TEAM-SPIKE.md": "Spike",
-          "ARBEIT-PROJEKT.md": "Perikles", "ARBEIT-PRUEFUNG.md": "Diogenes", "ARBEIT-BERATUNG.md": "Sokrates", "ARBEIT-BETRIEB.md": "Ford",
-          "ARBEIT-BESETZUNG.md": "Ford", "ARBEIT-TAGESBERICHT.md": "Perikles"}
-ROLLE = {"ROLLE-KREATIV.md": "Homer", "ROLLE-ENTWICKLUNG.md": "Perikles", "ROLLE-PROJEKT.md": "Perikles", "ROLLE-PRUEFUNG.md": "Diogenes",
-         "ROLLE-BERATUNG.md": "Sokrates", "ROLLE-BETRIEB.md": "Ford"}
-FREMD = {"CLAUDE.md": "Perikles", "LISTE-VORGAENGE.md": "Perikles", "Block": "Perikles", "Testbuilds": "Ford", "startbar.py": "Ford"}
+# Fester Besitzer je Datei (1642), ein Verzeichnis für startwarnung.py und den Start-Haken (neustart-haken.py), Werte sind Profile
+# (startbar.profile): Betrieb → Disponent, Prüfung → Prüfer, Story → Story, sonst Arbeitsplaner (Abläufe, Listen)
+STORY, SONST = "Story", "Arbeitsplaner"
+VORRAT = {"ARBEIT-KREATIV.md": STORY, "ARBEIT-TEAM-TOM.md": SONST, "ARBEIT-TEAM-JERRY.md": SONST, "ARBEIT-TEAM-SPIKE.md": SONST,
+          "ARBEIT-PROJEKT.md": SONST, "ARBEIT-PRUEFUNG.md": "Prüfer", "ARBEIT-BERATUNG.md": SONST, "ARBEIT-BETRIEB.md": "Disponent",
+          "ARBEIT-BESETZUNG.md": "Disponent", "ARBEIT-TAGESBERICHT.md": SONST}
+ROLLE = {"ROLLE-KREATIV.md": STORY, "ROLLE-ENTWICKLUNG.md": SONST, "ROLLE-PROJEKT.md": SONST, "ROLLE-PRUEFUNG.md": "Prüfer",
+         "ROLLE-BERATUNG.md": SONST, "ROLLE-BETRIEB.md": "Disponent"}
+FREMD = {"CLAUDE.md": SONST, "LISTE-VORGAENGE.md": SONST, "Block": SONST, "Testbuilds": "Disponent", "startbar.py": "Disponent"}
 TAGLICH = ("groesse", "regel", "vorrat")  # nur mit --alle (einmal am Tag, 1129 A 7)
 
 
@@ -90,9 +92,9 @@ def datei_besitzer(pfad, liste="", archiv=""):
     if "/chefsache/" in "/" + pfad:
         m = re.match(r"t?(\d+(?:\.\d+)?)", name)
         b = besitzer_nr(m.group(1), liste, archiv) if m else None
-        if b and b not in ("Chef", "Ideen"): return {"Team Tom": "Tom", "Team Jerry": "Jerry"}.get(b, b)
-    if name.startswith("STORY-"): return "Homer"
-    return "Perikles"
+        if b and b not in ("Chef", "Ideen"): return profil(b)
+    if name.startswith("STORY-"): return STORY
+    return SONST
 
 
 def zeige(ref, pfad):
@@ -118,7 +120,7 @@ def sammeln(ref="origin/main", taeglich=True):
     for code, muster, ohne in (("77", alt77, None), ("98", alt98, None)):
         for d in dateien:
             if re.fullmatch(r"docs/(%s)\.md" % muster, d):
-                neu(f"{code}-datei:{d}", "Perikles", code, f"alte Notizdatei wieder da: {d}; Inhalt in die neue Datei, alte löschen")
+                neu(f"{code}-datei:{d}", SONST, code, f"alte Notizdatei wieder da: {d}; Inhalt in die neue Datei, alte löschen")
         rx = r"(?<![\w-])(%s)\.md" % muster if code == "77" else r"(%s)\.md" % muster
         r = git("grep", "-l", "-P" if code == "77" else "-E", rx, ref, "--", "CLAUDE.md", "docs", "tools", ".claude",
                 *[":!" + v for v in VERLAUF], ":!docs/alt", ":!tools/notiz.sh", ":!tools/startwarnung.py")
@@ -134,7 +136,7 @@ def sammeln(ref="origin/main", taeglich=True):
     # 969: Regelwerte veraltet (Team Jerry)
     if os.path.isfile(os.path.join(ROOT, "tools/regelwerte.py")):
         if subprocess.run([sys.executable, os.path.join(ROOT, "tools/regelwerte.py"), "--pruefen"], capture_output=True).returncode:
-            neu("969", "Jerry", "969", "docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen")
+            neu("969", SONST, "969", "docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen")
     # 650.2: Inhaltsverzeichnis docs/README.md
     if os.path.isfile(os.path.join(ROOT, "tools/inhalt.py")):
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/inhalt.py"), "--kurz"], capture_output=True, text=True)
@@ -143,7 +145,7 @@ def sammeln(ref="origin/main", taeglich=True):
             if m:
                 neu(f"650.2:{m.group(2)}", datei_besitzer(m.group(2)), "650.2", f"Inhaltsverzeichnis docs/README.md, {m.group(1)}: {m.group(2)}")
             elif z.strip().startswith("- "):
-                neu("650.2:" + z.strip()[2:60], "Perikles", "650.2", "Inhaltsverzeichnis docs/README.md: " + z.strip()[2:])
+                neu("650.2:" + z.strip()[2:60], SONST, "650.2", "Inhaltsverzeichnis docs/README.md: " + z.strip()[2:])
     if not taeglich:
         return aus_einmal(aus)
     # Größe der Vorräte (30 KB)
@@ -289,19 +291,51 @@ def anhang():
     return "\n".join(x for x in (co, cs) if x)
 
 
+def uebergabe_rufen(nr, an, was):
+    """1642: die eine Übergabe (Datei und Zeile atomar auf origin/main, Wecker); im Test ersetzt."""
+    import uebergabe
+    return uebergabe.uebergabe(nr, an, was)
+
+
+def uebergaben(ref="origin/main"):
+    """1642: jeder offene Werkzeug-Vorgang („Von Werkzeug (Startwarnung“) ohne docs/vorgang/<Nr>.md auf REF bekommt eine Übergabe an
+    den Besitzer der Warnung (Stand), sonst an das Profil der Zeile; danach hat er die Datei, also je Vorgang einmal. Scheitert eine,
+    steht es in der Ausgabe und das Ergebnis ist False."""
+    import startbar
+    wer = {s["vorgang"]: s.get("besitzer") for s in stand_laden(ref).values() if s.get("vorgang")}
+    ok = True
+    for d in startbar.vorgangsliste(zeige(ref, LISTE)):
+        if "Von Werkzeug (Startwarnung" not in d["titel"] or d["wort"] == "erledigt": continue
+        if zeige(ref, "docs/vorgang/%s.md" % d["nr"]): continue
+        an = wer.get(d["nr"]) or d["besitzer"]
+        an = an if an in startbar.profile() else profil(an)
+        was = "Startwarnung beheben, dann Vorgang schließen (1642): " + d["titel"].split("): ", 1)[-1][:200]
+        try:
+            uebergabe_rufen(d["nr"], an, was)
+            print("startwarnung: Übergabe %s an %s" % (d["nr"], an))
+        except (Exception, SystemExit) as e:
+            print("startwarnung: Übergabe %s fehlgeschlagen: %s" % (d["nr"], e))
+            ok = False
+    return ok
+
+
 def pflegen(probe):
+    """→ True, wenn alles geschrieben ist (auch: nichts zu tun)."""
     warnungen = sammeln("origin/main") if probe else None
     for versuch in range(3):
         if git("fetch", "-q", "origin", "main").returncode:
-            return
+            print("startwarnung: origin/main nicht erreichbar")
+            return False
         basis = git("rev-parse", "FETCH_HEAD").stdout.strip()
         if warnungen is None or versuch:
             warnungen = sammeln(basis)
         aenderung, meldungen = berechnen(basis, warnungen, jetzt())
-        if probe or not aenderung:
+        if probe:
             for x in meldungen: print("startwarnung:", x)
             for p in aenderung: print("startwarnung: ändert", p)
-            return
+            return True
+        if not aenderung:
+            return uebergaben(basis)
         with tempfile.TemporaryDirectory() as t:
             env = dict(os.environ, GIT_INDEX_FILE=os.path.join(t, "index"))
             git("read-tree", basis, env=env)
@@ -315,12 +349,14 @@ def pflegen(probe):
         c = git("commit-tree", baum, "-p", basis, "-m", kopf + ("\n\n" + a if a else "")).stdout.strip()
         if c and git("push", "-q", "origin", f"{c}:refs/heads/main").returncode == 0:
             for x in meldungen: print("startwarnung:", x)
-            return
+            return uebergaben(c)  # 1642: erst nach dem gelungenen Push
+    print("startwarnung: Push dreimal abgelehnt")
+    return False
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     if "--pflegen" in a:
-        pflegen("--probe" in a)
+        sys.exit(0 if pflegen("--probe" in a) else 1)
     else:
         zeigen("--alle" in a)

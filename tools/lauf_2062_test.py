@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """2062 (Chef 27.11., 11:07; „Startblock ja, V7 genauso“ 22.11., 11:09): jede START-Zeile trägt wieder Ladetext (Kern, Fachprofil,
-Querprofile) und Auftrag wörtlich, im Takt und bei `lauf.py --start`; keine einzelne Rollenzeile mehr in der Nachricht.
+Querprofile) wörtlich, den Auftrag seit 2078 (Chef 29.11., 20:01) als Verweis, im Takt und bei `lauf.py --start`; keine einzelne Rollenzeile mehr in der Nachricht.
 Der Disponent sieht auf der Konsole weiter die gekürzte Zeile (KURZ_TAT plus „… (voll: sed -n Np <Restdatei>)“), die Restdatei
 trägt die Zeile ungekürzt; aus ihr kommt der Text für create_session. Ohne Netz, ohne Push. Aufruf: python3 tools/lauf_2062_test.py"""
 import glob, os, re, shutil, subprocess, sys, tempfile
@@ -24,7 +24,8 @@ def pruefe_start(was, st, rolle, nr, docs):
     k, auftrag = lauf._block(rolle, nr, docs)
     soll("%s: Ladetext (Kern, Profil, Querprofile) wörtlich" % was, k and k in msg, msg[:300])
     for n, _ in lauf.startblock(rolle, nr, docs)[0]: soll("%s: Teil **%s**" % (was, n), "**%s**\n" % n in msg, msg[:300])
-    soll("%s: Auftrag wörtlich aus docs/vorgang/%s.md" % (was, nr), auftrag and AUFTRAG in auftrag and auftrag in msg, msg[-600:])
+    soll("%s: Auftrag als Verweis auf docs/vorgang/%s.md, nicht wörtlich (2078, Chef 29.11., 20:01)" % (was, nr),
+         auftrag and AUFTRAG in auftrag and "WOERTLICH-2062" not in msg and lauf.verweis(nr) in msg, msg[-600:])
     soll("%s: kein Kurzaufruf --startblock" % was, not re.search(r"(?m)^python3 tools/lauf\.py --startblock .*, Ausgabe ist dein Auftrag\.$", msg), msg[:300])
     soll("%s: keine einzelne Rollenzeile „%s“" % (was, rolle), not re.search(r"(?m)^%s$" % rolle, msg), msg)
     soll("%s: Kaufrepo-Satz bleibt" % was, "add_repo" in msg, msg[-300:])
@@ -56,6 +57,10 @@ try:
     kopf, rest = open(li, encoding="utf-8").read().split(SEP, 1)
     rest = re.sub(r"\A(\|[^\n]*\n)+", "", rest)
     open(li, "w", encoding="utf-8").write(kopf + SEP + "| 9302 | Test 2062 9302 | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *–* |\n" + rest)
+    # 2129: ohne lebende Vorgangsdateien und Rotbuch (offene Übergaben und rote Godot-Läufe brachten weitere Taten; über dem
+    # 2-KB-Budget, 0d016534d0, kürzt konsole() START auf 100 Zeichen, die Nr fehlt dann)
+    for v in glob.glob(os.path.join(A, "docs", "vorgang", "*.md")): os.remove(v)
+    open(os.path.join(A, "tools", "rotbuch.py"), "w").write("")  # 2129: rotbuch.py fragt die GitHub-API (ROTBUCH-Zeilen je nach Tag)
     open(os.path.join(A, "docs", "vorgang", "9302.md"), "w", encoding="utf-8").write(datei("9302"))
     rd = os.path.join(d, "rest.txt")
     ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t", BORNIM_OHNE_PUSH="1",

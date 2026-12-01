@@ -21,6 +21,8 @@ const Signatur = preload("res://kampf/signatur.gd")
 const PITCH := 25.0
 const LENS := 1.5
 const MID := 0.64
+## 2071 B: um so viel zieht die Grundstellung der Kampfkamera auf (_fit_camera)
+const AUFZUG := 1.65
 const AXIS := 30.0
 const FRONT_M := 1.4
 const BACK_M := 2.9
@@ -287,7 +289,6 @@ const SCHATTENKARTE := 2048     # 806; Projekt 4096
 static func schattenkarte() -> int: return mini(SCHATTENKARTE, Grafik.sonne_px())
 
 func _exit_tree() -> void:
-	Arena.feld = []     # 2071 A: das Feld gilt nur in diesem Kampfort
 	RenderingServer.directional_shadow_atlas_set_size(Grafik.sonne_px(), true)     # 806, 1645: zurück auf die Grafikstufe, nicht fest 4096
 	if _tempo_an:
 		Engine.time_scale = 1.0
@@ -655,9 +656,14 @@ func _fit_camera() -> void:
 	cam.rotation = Vector3.ZERO
 	cam.size = cam.near * vs.y / f_px
 	cam.frustum_offset = Vector2(0, (horizon_y - vs.y / 2.0) * cam.near / f_px)
+	# 2071 B (Chef 29.11., 17:53: „Die Kamera zieht so weit auf, dass die ganze Arena im Bild ist“; vorläufig bis 1402): die Grundstellung
+	# zieht um die Mitte der Szene auf (wie _rand_anwenden mit rand_z = 1 / AUFZUG); Maß aus probe/aufzug_2071.gd, docs/entwurf/2071-beleg.md
+	var per := cam.size / vs.y
+	var mitte := Vector2(cam.frustum_offset.x + (w / 2.0 - vs.x / 2.0) * per, cam.frustum_offset.y - (h / 2.0 - vs.y / 2.0) * per)
+	cam.size *= AUFZUG
+	cam.frustum_offset = mitte + (cam.frustum_offset - mitte) * AUFZUG
 	base_size = cam.size
 	base_off = cam.frustum_offset
-	_feld_setzen()
 	if forest:
 		forest.position = _ground(0, 0)
 	for fig in figures.values():
@@ -679,25 +685,6 @@ func _fit_camera() -> void:
 		_hit_camera()
 	elif rand_z < 1.0:
 		_rand_anwenden()
-
-
-## 2071 A (Chef 29.11., 12:45 „Zu Vorgang 2071 Votum A“): die Arena endet am sichtbaren Boden der festen Kampfkamera (Grundstellung,
-## ohne Zoom des Schlags) mit einem Rand von Figur.IM_BILD_DP; die Kamera ist waagrecht (aufrechte Dinge bleiben aufrecht), darum
-## hält eine Figur, deren Grundriss im Feld liegt, auch mit dem Kopf die Seiten. Ferner Rand nur, wenn der Boden oben im Bild endet
-func _feld_setzen() -> void:
-	var vs := get_viewport().get_visible_rect().size
-	var sr := scene_rect()
-	var rand: float = Figur.IM_BILD_DP * sr.size.x / 412.0
-	var cx := vs.x / 2.0
-	var boden := func(sx: float, sy: float) -> Vector2:
-		var t: float = eye * f_px / maxf(sy - horizon_y, 0.001)
-		return Vector2((sx - cx) * t / f_px, -t)
-	var unten := sr.size.y - rand
-	var oben := maxf(rand, horizon_y + 0.05 * (unten - horizon_y))
-	var ecken := [boden.call(rand, unten), boden.call(sr.size.x - rand, unten), boden.call(sr.size.x - rand, oben), boden.call(rand, oben)]
-	Arena.setze_feld(ecken, boden.call(cx, (unten + oben) / 2.0))
-	if rand <= horizon_y:     # der Boden reicht bis zum Horizont: oben keine Grenze
-		Arena.feld = Arena.feld.filter(func(h: Array) -> bool: return (h[0] as Vector2).y < 0.99)
 
 
 ## 249: Zoom und Ruck des Schlags in [hit] wie im alten MARS: in 110 ms (tödlich 220) heran, so lange der Halt dauert
@@ -989,13 +976,7 @@ func _spot_pos(f, spot: Vector2i) -> Vector3:
 	stelle_fest[f.id] = [spot, ab]
 	if not stelle_platz.has(schluessel):
 		stelle_platz[schluessel] = ab
-	# 2071 A: auch der Platz der Aufstellung liegt im Feld (am Rechner GRIMM: Wolf 2 stand vom Start an 0,87 m draußen)
-	var g := _ground(ab.x, ab.y)
-	var fig = figures.get(f.id)
-	if fig != null and not Arena.feld.is_empty():
-		var q := Arena.ins_feld(Vector2(g.x, g.z), fig.umriss_r() + 0.5 * fig.weg_laenge())
-		g = Vector3(q.x, g.y, q.y)
-	return g
+	return _ground(ab.x, ab.y)
 
 
 ## 1072 Schritt 2 (1349; Chef 13.11., 23:24: „es wird ja die Angriffsposition eingehalten und vielleicht nur ein Hops zurück“;

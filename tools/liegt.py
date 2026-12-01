@@ -41,10 +41,21 @@ def alter_text(s):
 
 
 def auf_main(commit, wurzel=None):
-    """True/False, ob der Commit auf origin/main steht; None, wenn Git ihn nicht kennt."""
+    """True/False, ob der Commit auf origin/main steht; None, wenn Git ihn nicht kennt oder der Vergleich scheitert.
+    2082 (Fall 2078: 9e1428d7e → fe49d4b00c): gleicher Inhalt auf main (git cherry, patch-id) zählt als auf main, etwa nach cherry-pick."""
     g = lambda *a: subprocess.run(["git", "-C", wurzel or HIER] + list(a), capture_output=True, text=True)
     if g("cat-file", "-e", commit + "^{commit}").returncode: return None
-    return g("merge-base", "--is-ancestor", commit, "origin/main").returncode == 0
+    if g("merge-base", "--is-ancestor", commit, "origin/main").returncode == 0: return True
+    voll = g("rev-parse", commit + "^{commit}").stdout.strip()
+    r = g("cherry", "origin/main", voll)
+    if r.returncode: return None
+    return ("- " + voll) in r.stdout.splitlines()
+
+
+def auf_zweig(commit, zweig, wurzel=None):
+    """2082: True, wenn der Commit im Zweig origin/<zweig> steht (etwa Belege im Zweig bilder, nie auf main); sonst False."""
+    g = lambda *a: subprocess.run(["git", "-C", wurzel or HIER] + list(a), capture_output=True, text=True)
+    return g("merge-base", "--is-ancestor", commit, "origin/" + zweig).returncode == 0
 
 
 def ist_werkzeug(d):

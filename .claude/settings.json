@@ -162,6 +162,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "mcp__claude-code-remote__(list_sessions|get_session|archive_session)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=/home/user/bornim-main/tools/sitzung-haken.py; [ -f \"$f\" ] || f=\"$CLAUDE_PROJECT_DIR\"/tools/sitzung-haken.py; command -v python3 >/dev/null && python3 \"$f\" 2>/dev/null; true",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PermissionDenied": [

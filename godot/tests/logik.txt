@@ -12,9 +12,11 @@ spinne_494
 ansage_597
 einschuechtern_841
 uhr_licht_555
+sicht_2124
 kampfklang_939
 wildschwein_494
 klang_test
+spur_1753
 gegenstaende_870
 begriffe_868
 tasche_532
@@ -197,3 +199,4 @@ tipp_78515
 zurueck_kampf_78517
 wasser_kit_1155
 mana_1478
+held_start_2125

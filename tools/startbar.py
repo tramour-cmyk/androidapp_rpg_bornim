@@ -349,7 +349,7 @@ def wochentermine_faellig(jetzt, scharf=None):
             tg = t.strftime("%d.%m.")
             if ("Wochentermin %s: %s" % (tg, name)) in da: continue
             if nach_erledigt("Wochentermin %s: %s" % (tg, nach), archiv): aus.append(("Wochentermin %s: %s (719)" % (tg, name), ber, wer))
-    return aus + urteil_faellig(jetzt, da) + leichenpruefung_faellig(jetzt, da)
+    return aus + urteil_faellig(jetzt, da)  # 1189: Leichenprüfung alle 48 h legt lauf.leichenpruefung_anlegen an
 
 # 1188 (Sokrates zu 1186, Chef 13.11., 16:28 „prüf nochmal alle Vorräte“, 16:44 „warum gibt es da so viele Leichen?“): Zeilen
 # veralten still (99 ruhte seit 17.10. überholt; Chefurteil nie nachgezogen, Arbeit unter Unternummern erledigt, Richtungswechsel).
@@ -391,14 +391,16 @@ def zeilen_zeiten(jetzt=None, pfad=None):
     pfad = pfad or os.path.join(DOCS, LISTE)
     seit = (jetzt - datetime.timedelta(days=60)).strftime("%Y-%m-%d")
     gross = []; c = None
-    for z in _git("log", "--since=" + seit, "--format=@%H", "--numstat", "--", pfad).stdout.splitlines():
+    # 1189: im Repo der Liste (lauf.py liest ../bornim-main/docs; git -C tools/ fand die Datei dort nicht, G „ohne Bewegung“ fehlte)
+    git = lambda *a: _git("-C", os.path.dirname(os.path.abspath(pfad)), *a)
+    for z in git("log", "--since=" + seit, "--format=@%H", "--numstat", "--", pfad).stdout.splitlines():
         if z.startswith("@"): c = z[1:]
         elif c and z.split("\t")[0].isdigit() and int(z.split("\t")[0]) > SAMMEL: gross.append(c)
     import tempfile
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
         f.write("\n".join(gross) + "\n"); ign = f.name
     try:
-        out = _git("blame", "-M", "--ignore-revs-file", ign, "--line-porcelain", "--", pfad).stdout
+        out = git("blame", "-M", "--ignore-revs-file", ign, "--line-porcelain", "--", pfad).stdout
     finally:
         os.unlink(ign)
     zeit, cur = [], None
@@ -464,26 +466,125 @@ def urteil_faellig(jetzt, da=None):
                     % (kopf, "; ".join(teile), " (+%d am nächsten Montag)" % rest if rest > 0 else ""), "B Abläufe", wer))
     return aus
 
-# 1192 (1189 A, Chef 13.11., 17:09): Diogenes prüft alle 48 h auf Leichen. lauf.py --sperre legt die Zeile ab 17.11., 8 Uhr an,
-# wenn die letzte „Leichenprüfung TT.MM.“ (Liste oder Archiv) mindestens zwei Tage alt ist und keine offen ist; fällt ein Tag aus,
-# kommt sie am nächsten, der Abstand bleibt mindestens 48 h. Rückstufung auf montags prüft Sokrates am 27.11.
-LEICHEN_AB = datetime.date(2026, 11, 17)
-LEICHEN_ABSTAND = 2  # Tage
+# 1189 (Auftrag 29.11., 20:33; Sokrates 18:39 b; Chef 13.11., 17:09 „1189 A“, 16.11., 13:59 G und K): lauf.py legt spätestens alle
+# 48 h genau eine Übergabezeile „Leichenprüfung TT.MM., HH:MM, N Funde: …“ in 1189 an den Disponenten (uebergabe.uebergabe).
+# Fällig aus dem Bestand: jüngste solche Zeile in docs/vorgang/1189.md oder archiv/1189.md 48 h oder älter, fehlt sie: sofort;
+# eine offene Zeile sperrt die nächste nicht. K (urteil_fehlfaelle) vor G (leichen, 7 Tage), höchstens 800 Zeichen.
+# Vierter Lauf: zusätzlich Rückstufungsprüfung an Sokrates. (1192 legte die Zeile für Diogenes an; 1425/1871 stellten sie still.)
+LEICHEN_NR = "1189"
+LEICHEN_STUNDEN = 48
+LEICHEN_TAGE = 7
+LEICHEN_MAX = 800
+LEICHEN_RUECKSTUFUNG = 4  # Lauf, nach dem Sokrates die Rückstufung prüft (Sokrates 18:39 (3))
+LP_ZEILE = re.compile(r"^\| (%s-Ü\d+) \| Disponent \| Leichenprüfung (\d{1,2})\.(\d{1,2})\., (\d{1,2}):(\d\d), (\d+) Funde?\b" % LEICHEN_NR, re.M)
 
-def leichenpruefung_faellig(jetzt, da=None):
-    """1192: [(Titel, Bereich, Besitzer)] für Diogenes, wenn die Leichenprüfung fällig ist (siehe oben)."""
-    return []  # 1425 (Chef 16.11., 13:59): entfällt; vorratspruefung.py gestrichen (1871 Stilllegung C)
-    if jetzt.date() < LEICHEN_AB or jetzt.hour < 8: return []
-    da = lesen(LISTE) + lesen("LISTE-VORGAENGE-ARCHIV.md") if da is None else da
-    if any(re.match(r"Leichenprüfung \d", d.get("titel", "")) and d["wort"] not in ("erledigt", "verworfen", "aufgeteilt") for d in zeilen_liste()):
-        return []
-    tage = []
-    for t, m in re.findall(r"\| Leichenprüfung (\d{1,2})\.(\d{1,2})\.", da):
-        try: tage.append(jahr_von(int(t), int(m)))
-        except ValueError: pass
-    if tage and (jetzt.date() - max(tage)).days < LEICHEN_ABSTAND: return []
-    return [("Leichenprüfung %s (1189 A): startbar.py --leichen 7 und --urteile 48 gegen Archiv und Code, Funde als Vorgang beim "
-             "Besitzer, höchstens 10 $ (ROLLE-PRUEFUNG.md, 1192)" % jetzt.strftime("%d.%m."), "Q QM", "Diogenes")]
+def _zeit_bei(tag, monat, h, mi, jetzt):
+    """TT.MM., HH:MM im Jahr von jetzt; liegt es mehr als einen Tag nach jetzt, im Vorjahr (Dezember im Januar)."""
+    t = datetime.datetime(jetzt.year, monat, tag, h, mi)
+    return t.replace(year=t.year - 1) if t > jetzt + datetime.timedelta(days=1) else t
+
+def leichenlaeufe(jetzt, texte=None):
+    """1189: [(Zeit, Funde)] der Leichenprüfungszeilen, älteste zuerst, je Ü-Kennung einmal (Vorgangsdatei und Archiv)."""
+    if texte is None:
+        texte = [lesen(os.path.join("vorgang", LEICHEN_NR + ".md")), lesen(os.path.join("vorgang", "archiv", LEICHEN_NR + ".md"))]
+    je = {}
+    for t in texte:
+        for k, tg, mo, h, mi, n in LP_ZEILE.findall(t):
+            try: je[k] = (_zeit_bei(int(tg), int(mo), int(h), int(mi), jetzt), int(n))
+            except ValueError: pass
+    return sorted(je.values())
+
+def chefworte(stunden=48, jetzt=None, ordner=None):
+    """1189 (Sokrates 18:39 (2)): [(Zeit, Nr)] je Eintrag unter „## Chefworte“ einer docs/vorgang/<Nr>.md der letzten n Stunden."""
+    jetzt = (jetzt or JETZT).replace(tzinfo=None)
+    ordner = ordner or os.path.join(DOCS, "vorgang")
+    aus = []
+    for f in sorted(os.listdir(ordner)) if os.path.isdir(ordner) else []:
+        if not f.endswith(".md"): continue
+        try: t = open(os.path.join(ordner, f), encoding="utf-8").read()
+        except OSError: continue
+        m = re.search(r"(?ms)^## Chefworte\s*$(.*?)(?=^## |\Z)", t)
+        for tg, mo, h, mi in re.findall(r"(?m)^- \*\*(\d{1,2})\.(\d{1,2})\., (\d{1,2}):(\d\d)\*\*, Chef\b", m.group(1) if m else ""):
+            try: w = _zeit_bei(int(tg), int(mo), int(h), int(mi), jetzt)
+            except ValueError: continue
+            if jetzt - datetime.timedelta(hours=stunden) <= w <= jetzt: aus.append((w, f[:-3]))
+    return aus
+
+def _zeilen_seit(zs, jetzt):
+    """Nr → letzte Änderung der Zeile (Berliner Zeit, ohne Zone) nach zeilen_zeiten; leer ohne Git."""
+    import zoneinfo
+    z = zeilen_zeiten(jetzt); b = zoneinfo.ZoneInfo("Europe/Berlin")
+    return {d["nr"]: datetime.datetime.fromtimestamp(z[d["i"]], b).replace(tzinfo=None) for d in zs if d["i"] < len(z) and z[d["i"]]}
+
+def _wartet_auf_chef(d):
+    return d["wort"] == "Chef" or any(re.match(r"Chef\b", w) for w in d.get("warte") or [])
+
+def urteil_fehlfaelle(stunden=48, jetzt=None, text=None, ordner=None, zeiten=None):
+    """1189 K: [(Nr, Grund)] aus Chefurteilen im Vorgangsarchiv (urteile) und Chefworten der Vorgangsdateien (chefworte) der letzten
+    n Stunden: Nummer ohne Zeile und ohne Archiv, oder Zeile wartet noch auf „Chef“, obwohl das Wort jünger ist als die letzte
+    Änderung der Zeile (ohne Git-Zeit zählt sie als Fund). Erledigt oder Archiv ist kein Fund (R109); Oberzeile erledigt und
+    Buildpunkt N.k mit Prüfliste docs/vorgang/BN.md auch nicht (1189-Ü6)."""
+    jetzt = (jetzt or JETZT).replace(tzinfo=None)
+    zs = zeilen_liste(); je = {d["nr"]: d for d in zs}; arch = archiv()
+    zeiten = _zeilen_seit(zs, jetzt) if zeiten is None else zeiten
+    vo = ordner or os.path.join(DOCS, "vorgang")
+    # 1189-Ü6 (Prüfer 22:20): N.k mit Prüfliste docs/vorgang/BN.md ist Prüfpunkt k von Build N, kein Vorgang (301.6–301.10 von t301)
+    buildpunkt = lambda n: bool(re.fullmatch(r"\d+\.\d+", n)) and os.path.isfile(os.path.join(vo, "B%s.md" % n.split(".")[0]))
+    worte = [(w, "Urteil", [n for n, _, _ in nrs]) for w, _, nrs in urteile(stunden, jetzt, text)]
+    worte += [(w, "Chefwort", [n]) for w, n in chefworte(stunden, jetzt, ordner)]
+    aus, schon = [], set()
+    for w, quelle, nrs in sorted(worte, key=lambda x: x[0]):
+        for n in nrs:
+            if n in schon: continue
+            d = je.get(n); wann = "%s %s" % (quelle, w.strftime("%d.%m., %H:%M"))
+            if d is None:
+                ober = n.rsplit(".", 1)[0] if "." in n else ""
+                if n in arch or buildpunkt(n) or (ober and re.match(r"(fertig|erledigt)\b", blank(VORG.get(ober, "")), re.I)): continue
+                aus.append((n, "ohne Zeile (%s)" % wann))
+            elif d["wort"] in ("erledigt", "aufgeteilt") or not _wartet_auf_chef(d): continue
+            elif zeiten.get(n) is None or zeiten[n] < w: aus.append((n, "wartet auf Chef (%s)" % wann))
+            else: continue
+            schon.add(n)
+    return aus
+
+def leichenpruefung_faellig(jetzt, texte=None, k=None, g=None):
+    """1189: Text der Übergabezeile an den Disponenten, wenn die Leichenprüfung fällig ist, sonst None (siehe oben)."""
+    jetzt = jetzt.replace(tzinfo=None)
+    laeufe = leichenlaeufe(jetzt, texte)
+    if laeufe and jetzt - laeufe[-1][0] < datetime.timedelta(hours=LEICHEN_STUNDEN): return None
+    k = urteil_fehlfaelle(LEICHEN_STUNDEN, jetzt) if k is None else k
+    g = leichen(jetzt, tage=LEICHEN_TAGE) if g is None else g
+    schon = set(); teile = []  # (Kopf des Teils, [Nr mit Zusatz])
+    kk = []
+    for n, grund in k:
+        if n not in schon: schon.add(n); kk.append("%s %s" % (n, grund))
+    if kk: teile.append(("K", kk))
+    for wer in sorted(g):
+        for art_, nrn in g[wer].items():
+            nn = [n for n in nrn if n not in schon]; schon.update(nn)
+            if nn: teile.append(("G %s, %s" % (wer, art_), nn))
+    gesamt = sum(len(x) for _, x in teile)
+    kopf = "Leichenprüfung %s, %d Funde: " % (jetzt.strftime("%d.%m., %H:%M"), gesamt)
+    if not gesamt: return kopf + "keine (K: Chefworte %d h, G: startbar.py --leichen %d)" % (LEICHEN_STUNDEN, LEICHEN_TAGE)
+    rest = lambda r: " +%d weitere (`startbar.py --leichen %d`)" % (r, LEICHEN_TAGE) if r else ""
+    gezeigt, text = 0, kopf
+    for name, items in teile:
+        neu = None
+        for i in range(len(items), 0, -1):
+            v = text + ("; " if text != kopf else "") + "%s: %s" % (name, ", ".join(items[:i]))
+            if len(v + rest(gesamt - gezeigt - i)) <= LEICHEN_MAX: neu = (v, i); break
+        if not neu: break
+        text, gezeigt = neu[0], gezeigt + neu[1]
+        if neu[1] < len(items): break
+    return text + rest(gesamt - gezeigt)
+
+def rueckstufung_faellig(was, jetzt, texte=None):
+    """1189 (d): Ist die Zeile was die LEICHEN_RUECKSTUFUNG-te, Text der Zeile an Sokrates, sonst None."""
+    laeufe = leichenlaeufe(jetzt.replace(tzinfo=None), texte)
+    if len(laeufe) != LEICHEN_RUECKSTUFUNG - 1: return None
+    m = re.match(r"Leichenprüfung [^,]+, [^,]+, (\d+) Funde", was)
+    funde = [n for _, n in laeufe] + [int(m.group(1)) if m else 0]
+    return "Rückstufungsprüfung: Funde je Lauf %s; Werkzeugkosten 0 $" % ", ".join(str(n) for n in funde)
 
 def urteile(stunden=48, jetzt=None, text=None):
     """1192: Antworten des Chefs im Vorgangsarchiv der letzten n Stunden (ohne Vorentscheide und Laufzusagen) mit jeder Nummer

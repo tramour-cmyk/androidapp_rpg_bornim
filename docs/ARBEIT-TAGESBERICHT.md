@@ -5,31 +5,32 @@ Ein Bericht am Morgen (448, Chef 01.11., 11:09: „448 mach es so“), ersetzt d
 ## Zehn Zeilen
 
 <!-- zahlen -->
-**Stand 28.11., 20:40** (Werkzeug `tools/tagesbericht.py`)
+**Stand 30.11., 07:38** (Werkzeug `tools/tagesbericht.py`)
 
 | # | Kennzahl | heute | Bemerkung |
 |---|---|---|---|
 | 1 | Stufe | **Stufe 1 Kern spielbar**: 2 von 4 abgenommen, 2 gebaut, 0 in Arbeit | 41 Punkte in 6 Stufen: 3 abgenommen, 2 gebaut, 7 in Arbeit, 29 offen |
-| 2 | Seit gestern | abgenommen **0**, gebaut **0**, von dir zurück **0** | Vorgänge erledigt 24 h / 7 Tage: 0 / 200, davon Spiel (Entwicklung, Gestaltung, Texte, Design) 0 / 23; neu 5 / 258 |
-| 3 | Wo stehen wir | Oben in deiner Reihenfolge steht 2 Kampf („ab Sa 28.11., 20:00 nur Kampf, Reihenfolge A“, 27.11., 21:51); seit dem letzten Bericht (26.11., 09:00) hast du mit t301 (28.11., 14:09–14:16) sieben Vorgänge abgenommen: 1589.2 und 1589.4 (Arena), 1603 (Besonderheiten im … (ganz unter „Eingaben“) | Themenblock oben, seit gestern abgenommen, als Nächstes (Routine Tagesbericht) |
-| 4 | Wartet auf dich | **1 anzusehen** | ältestes: 1973 seit 26.11., 11:28; [Chefsache](chefsache/README.md) |
+| 2 | Seit gestern | abgenommen **0**, gebaut **0**, von dir zurück **0** | Vorgänge erledigt 24 h / 7 Tage: 28 / 172, davon Spiel (Entwicklung, Gestaltung, Texte, Design) 13 / 30; neu 29 / 119 |
+| 3 | Wo stehen wir | Oben in deiner Reihenfolge steht weiter 2 Kampf, daneben laufen Figur, Klang, Story, Technik und Werkzeug (29.11., 13:19); seit dem letzten Bericht (29.11., 18:09) hast du 1753 (Streicherspur, 19:07) und 2089 (deutscher Schlagbaum-Text, 20:59) per 👍 auf `main` … (ganz unter „Eingaben“) | Themenblock oben, seit gestern abgenommen, als Nächstes (Routine Tagesbericht) |
+| 4 | Wartet auf dich | **5 zu entscheiden** | ältestes: 1570 seit 23.11., 00:00; [Chefsache](chefsache/README.md) |
 | 5 | Builds | Änderungen warten auf deinen Test: **0** (Tom 0, Jerry 0); wie wirksam die Läufe sind: Zeile 10 | bei dir zum Testen: kein Build; ein Build nimmt alle fertigen Zweige (317) |
-| 6 | Fehler | **6** offen, davon 2 älter als drei Tage | offene Vorgänge des Spiels mit Fehler oder Befund im Titel, dazu jeder mit Build-Nummer (D55.3) |
-| 7 | Geld | Woche unbekannt; gestern 0 $ Rechenwert, Spiel 0 %; **Bitte Bild der Nutzung** (Anteil der Woche in Prozent; solange die Niederlassung ruht, nur vom Account Max) | Rechenwert = Listenpreis der Sitzungen, kein echtes Geld (Abo pauschal) |
-| 8 | Von dir zuerst gefunden | 1973, 26.11., 11:29: „Da hält keine der beiden Hände das Schwert irgendwo in der Hand.“ (Zweihänder, gegen Prüfer-Ja); 1270.6 (Messbuild Bildrate), 28.11., 14:09: „Bilder 30, aber Stufe niedrig“ (t301.1); 1589.6 (Rechnung in der Arena), 28.11., 14:15: „Macht halt keinen Sinn, wenn alle Wölfe an mir dran … (ganz unter „Eingaben“) | Woche, zählt Diogenes montags |
-| 9 | Größtes Risiko | 1694 Griff: die Frist Sa 28.11. ist heute ohne Ergebnis, Kosten 99,66 $ bei Deckel 20 $; die Kostenschätzung für die 12 übrigen Gegenstände nach deinem A (26.11., 15:14) hat keinen Eintrag im Vorgangsarchiv, und an 1694 hängen 1973 (Zweihänder) und 1657 (Vorgangsliste 28.11., 20:35; Vorgangsarchiv). |  |
-| 10 | Läufe | 24 h **99 % grün** (187 von 188), **0 min in roten Läufen** (0 % der Laufzeit), **– Läufe je erledigtem Spielvorgang** (weiter unter der Tabelle) | alle Bau- und Testläufe ohne abgebrochene; je Spielvorgang = Läufe geteilt durch erledigte oder abgenommene Vorgänge des Spiels, ohne verworfene (1659) |
-| 11 | Fristen | Testbitten über 5 Tage **0**; Fragen an dich ohne Antwort **0**; Vorgänge ohne Auftrag über 1 Tag **324** (26.1, 30, 39, 41.2, 45 …); unter „Unveröffentlicht“ **151** Einträge; letztes Release v0.1.867 vor **41 Tagen** | Testbitte 5 Tage (A13), Vorgang ohne Auftrag 1 Tag (A3, erst nach der Umstellung), Frage an dich ohne Frist (L-O16); Release nur auf dein Wort |
+| 6 | Fehler | **5** offen, davon 2 älter als drei Tage | offene Vorgänge des Spiels mit Fehler oder Befund im Titel, dazu jeder mit Build-Nummer (D55.3) |
+| 7 | Geld | Woche unbekannt; gestern 303 $ Rechenwert, Spiel 54 %; **Bitte Bild der Nutzung** (Anteil der Woche in Prozent; solange die Niederlassung ruht, nur vom Account Max) | Rechenwert = Listenpreis der Sitzungen, kein echtes Geld (Abo pauschal) |
+| 8 | Von dir zuerst gefunden | 2071, 29.11., 20:19: dein Hinweis, dass der Rahmen 15 $ von 18:44 nicht eingetragen war (nachgetragen 20:20); sonst kein neuer Fund am Spiel seit 18:09 (Vorgangsarchiv 29.11., 18:44; Vorgangsliste 30.11., 07:32). | Woche, zählt Diogenes montags |
+| 9 | Größtes Risiko | 1694 (Griff) steht bei 101,55 $ und hat mit dem Rahmen 13 $ genau einen Bildlauf; scheitert er, endet 1694 ohne Bild, und weiter hängen daran: 458.3 (Waffenstaffel), 1973 (Zweihänder), 1657 (Hände durch die Robe) (Vorgang 1694, Kosten 29.11., 22:29; Vorgangsarchiv 30.11., 06:55). |  |
+| 10 | Läufe | 24 h **98 % grün** (806 von 819), **206 min in roten Läufen** (12 % der Laufzeit), **63,0 Läufe je erledigtem Spielvorgang** (weiter unter der Tabelle) | alle Bau- und Testläufe ohne abgebrochene; je Spielvorgang = Läufe geteilt durch erledigte oder abgenommene Vorgänge des Spiels, ohne verworfene (1659) |
+| 11 | Fristen | Testbitten über 5 Tage **0**; Fragen an dich ohne Antwort **1** (älteste 1570-umhang-bild, 0 Tage); Vorgänge ohne Auftrag über 1 Tag **312** (26.1, 30, 39, 41.2, 45 …) (weiter unter der Tabelle) | Testbitte 5 Tage (A13), Vorgang ohne Auftrag 1 Tag (A3, erst nach der Umstellung), Frage an dich ohne Frist (L-O16); Release nur auf dein Wort |
 | 12 | Ausführlich | [Abnahmeliste und Stand](PROJEKTPLAN.md) |  |
 
-- Zeile 10 (Läufe), weiter: 7 Tage 96 % grün (1201 von 1253), 316 min in roten Läufen (3 % der Laufzeit), 54,5 Läufe je erledigtem Spielvorgang; rot 24 h nach Team: sonstige 1; Buildzweige 24 h: keine Läufe; rote Tests 48 h: wolf_mess_438 1×, halt_653 1×, durchstich_1631 1×, tausch_1041 1×, ausholen_1000 1×, dreh_1072 1×; APK-Läufe 24 h: keine Läufe
+- Zeile 10 (Läufe), weiter: 7 Tage 95 % grün (1161 von 1222), 578 min in roten Läufen (5 % der Laufzeit), 40,7 Läufe je erledigtem Spielvorgang; rot 24 h nach Team: sonstige 13; Buildzweige 24 h: keine Läufe; rote Tests 48 h: wolf_mess_438 6×, dreh_1072 6×, dreh_2065 4×, biss_2071 3×, biss_1284 3×, reihe_1305 3×; APK-Läufe 24 h: **7**, Ø **30 min** (min 4, max 71), vorgerendert **7 von 7**
+- Zeile 11 (Fristen), weiter: unter „Unveröffentlicht“ **151** Einträge; letztes Release v0.1.867 vor **43 Tagen**
 
 | Rolle | offen | davon Muss | startbar | erledigt 24 h | erledigt 7 Tage |
 |---|---|---|---|---|---|
-| Tom | 0 | 0 | 0 | 0 | 1 |
-| Jerry | 0 | 0 | 0 | 0 | 10 |
-| Homer | 0 | 0 | 0 | 0 | 9 |
-| Sokrates | 0 | 0 | 0 | 0 | 8 |
+| Tom | 0 | 0 | 0 | 0 | 0 |
+| Jerry | 0 | 0 | 0 | 0 | 0 |
+| Homer | 0 | 0 | 0 | 0 | 0 |
+| Sokrates | 0 | 0 | 0 | 0 | 0 |
 | Perikles | 0 | 0 | 0 | 0 | 0 |
 | Diogenes | 0 | 0 | 0 | 0 | 0 |
 <!-- /zahlen -->
@@ -73,6 +74,7 @@ Ein Bericht am Morgen (448, Chef 01.11., 11:09: „448 mach es so“), ersetzt d
 
 Von Hand (Tagesbericht-Routine, 448), das Werkzeug übernimmt sie in die Zeilen 3, 8, 9.
 
-- Wo stehen wir: Oben in deiner Reihenfolge steht 2 Kampf („ab Sa 28.11., 20:00 nur Kampf, Reihenfolge A“, 27.11., 21:51); seit dem letzten Bericht (26.11., 09:00) hast du mit t301 (28.11., 14:09–14:16) sieben Vorgänge abgenommen: 1589.2 und 1589.4 (Arena), 1603 (Besonderheiten im MARS), 1619 (Held stakst), 1205 und 1205b (Wiesen), 1674 (Bewohner an der Bank); als Nächstes die Wiederholroten 2065 (in Arbeit) und 2064, dann 1589 (Motor des Kampfs) und 1627 (Trefferbild), daneben 2066 (Vorrang in lauf.py, Eilt) und 1535 (Kleidung der Leute), 1655 (Morwens Kapuze), 2028 (Rowenas Handgelenke) als Bild (Jetzt) (Vorgangsarchiv 27.11., 21:51 und 28.11., 14:09–14:20; Überblick 28.11., 20:04).
-- Von dir zuerst gefunden: 1973, 26.11., 11:29: „Da hält keine der beiden Hände das Schwert irgendwo in der Hand.“ (Zweihänder, gegen Prüfer-Ja); 1270.6 (Messbuild Bildrate), 28.11., 14:09: „Bilder 30, aber Stufe niedrig“ (t301.1); 1589.6 (Rechnung in der Arena), 28.11., 14:15: „Macht halt keinen Sinn, wenn alle Wölfe an mir dran stehen, aber ich nur zwei als Ziele wählen kann“ (Zielwahl); 1535 (Kleidung), 1655 (Kapuze), 2028 (Handgelenke), 28.11., 14:16: „Waren nicht im Build.“ (t301.8–301.10) (Vorgangsarchiv).
-- Größtes Risiko: 1694 Griff: die Frist Sa 28.11. ist heute ohne Ergebnis, Kosten 99,66 $ bei Deckel 20 $; die Kostenschätzung für die 12 übrigen Gegenstände nach deinem A (26.11., 15:14) hat keinen Eintrag im Vorgangsarchiv, und an 1694 hängen 1973 (Zweihänder) und 1657 (Vorgangsliste 28.11., 20:35; Vorgangsarchiv).
+- Wo stehen wir: Oben in deiner Reihenfolge steht weiter 2 Kampf, daneben laufen Figur, Klang, Story, Technik und Werkzeug (29.11., 13:19); seit dem letzten Bericht (29.11., 18:09) hast du 1753 (Streicherspur, 19:07) und 2089 (deutscher Schlagbaum-Text, 20:59) per 👍 auf `main` genommen und am Bild 1270.7 (Laub und Texturen, 07:29) und 2071 A (Kamera 1,65, 06:57) gebilligt; als Nächstes der eine Beleglauf 2071 (Start scheitert an der Rechteprüfung, Prüfer 07:35), der letzte Bildlauf 1694 D (Griff) im Rahmen 13 $ und das Umhangbild 1570 nach der Nachbesserung (Vorgangsarchiv 29./30.11.; 2071-Ü32).
+- Von dir zuerst gefunden: 2071, 29.11., 20:19: dein Hinweis, dass der Rahmen 15 $ von 18:44 nicht eingetragen war (nachgetragen 20:20); sonst kein neuer Fund am Spiel seit 18:09 (Vorgangsarchiv 29.11., 18:44; Vorgangsliste 30.11., 07:32).
+- Größtes Risiko: 1694 (Griff) steht bei 101,55 $ und hat mit dem Rahmen 13 $ genau einen Bildlauf; scheitert er, endet 1694 ohne Bild, und weiter hängen daran: 458.3 (Waffenstaffel), 1973 (Zweihänder), 1657 (Hände durch die Robe) (Vorgang 1694, Kosten 29.11., 22:29; Vorgangsarchiv 30.11., 06:55).
+- Fehlt (30.11., 07:37): Zeile 7 Woche, weil kein Bild der Nutzung vorliegt; Zeile 2 zählt abgenommen 0, obwohl du 1753 und 2089 gebilligt hast, bekannt als 2016.

@@ -88,7 +88,7 @@ dd = tempfile.mkdtemp(); os.makedirs(os.path.join(dd, "vorgang")); shutil.copytr
 LANG = "GEHEIMER-LANGTEXT " * 300
 open(os.path.join(dd, "vorgang", "9002.md"), "w").write("# 9002 · Probe\n\n## Auftrag (25.11., 22:00)\n\n1. **Ziel:** %s\n4. **Beachte:** Profil Werkzeug\n\n## Chefworte\n" % LANG)
 st = next((z for z in lauf.start_zeilen("Werkzeug", "9002", "Probe.", [], docs=dd) if z.startswith("START ")), "")
-soll("(5/2062) START Werkzeug: Auftrag wörtlich", LANG.strip() in st, len(st))
+soll("(5/2078) START Werkzeug: Auftrag als Verweis, nicht wörtlich (Chef 29.11., 20:01)", "GEHEIMER-LANGTEXT" not in st and "vorgang.py auftrag 9002" in st, len(st))
 blk = lauf.blocktext("Werkzeug", "9002", dd)  # 2042 (c): --startblock zum Nachlesen (Ladetext, Verweis)
 soll("(5/2062) START Werkzeug: Ladetext statt Aufruf --startblock", lauf._block("Werkzeug", "9002", dd)[0] in st.replace("\\n", "\n")
      and "tools/lauf.py --startblock Werkzeug 9002" not in st and "GEHEIMER-LANGTEXT" not in blk, st[-400:])

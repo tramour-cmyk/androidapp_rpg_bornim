@@ -175,3 +175,143 @@ stehen_973 0 → 1. Liste 13:46 an b17ab9764 (= Spitze): tausch_1041 0, tausch_2
 Langschwert 0,085 m, 1 Bild; an d64757eaa gleich), ausweichen_546 0, wolf_mess_438 Befunde 3 (an d64757eaa 3), rand_2071 0 von 81.
 `tools/t logik` (mit Kaufmodellen am Rechner): 193 gut, 2 rot (wolf_mess_438, wege_15894; Ü4: 194 gut, 1 rot wolf_mess_438;
 wege_15894 an d64757eaa mit Kaufmodellen auch 5 FEHLER, kommt mit der Grenze 5023eed66).
+
+## 2071 B (Frieda, Kampf, 30.11., 01:12–01:55): Kamera zieht auf, Arena behält ihre Größe
+
+Am Rechner mit Kaufmodellen (Kaufrepo 0010f9a, `bau_am_rechner.py --cache --laden`), Befehle wie `godot.yml`.
+Zweig ab 792476e9d: Reverts 3063ebaa6 (b17ab9764), ae3d2daf4 (b300b8457), 71a0aeefc (16418e123), 92765c871 (5023eed66);
+`git grep -n "Arena.feld\|feld_tiefe\|ins_feld" -- godot` leer; `git diff 792476e9d.. -- godot/tests` leer.
+Aufzug an einer Stelle: `kampfort.gd` `const AUFZUG := 1.65`, in `_fit_camera` um die Mitte der Szene (wie `_rand_anwenden`
+mit rand_z = 1/AUFZUG); `_hit_camera`, `_rand_kamera`, Grenzen, Seeds, Drehcode unverändert.
+
+### Messung (`godot/probe/aufzug_2071.gd`, Ablauf wie rand_2071: 19 Kämpfe, 82 Figuren, Seed 7, 1080 × 2340)
+
+Je Bild jede Figur: Kapseln mit Dicke und Waffenpunkte in der Grundstellung (rand_z = 1, kein Schlag-Zoom). Nötiger Aufzug je Punkt
+A = (|d| + r) / (c − m), d Abstand zur Mitte c der Szene, m = Figur.IM_BILD_DP = 20 dp. A ≤ 1 heißt: drin mit 20 dp Rand.
+
+| Kampf | vorher größtes A (Figur, Seite) | nachher Rest bei 1,65 |
+|---|---|---|
+| RATS | 1.352 (wolf3, links) | 0.990 (wolf2, rechts) |
+| WOLVES | 1.241 (wolf3, links) | 0.768 (wolf3, links) |
+| RUDEL | 0.977 (merc, links) | 0.604 (merc, links) |
+| GRIMM | 1.456 (wolf1, links) | 0.868 (wolf1, links) |
+| SPIDER | 1.526 (wolf1, links) | 0.922 (wolf1, links) |
+| SCOUT | 0.973 (merc, links) | 0.601 (merc, links) |
+| GOBLINS | 1.305 (gob3, links) | 0.791 (gob3, links) |
+| KOBOLDS | 0.977 (merc, links) | 0.604 (merc, links) |
+| SHAMANS | 1.520 (gob3, links) | 0.921 (gob3, links) |
+| BOARS | 0.967 (merc, links) | 0.597 (merc, links) |
+| CENTIPEDES | 0.967 (merc, links) | 0.615 (merc, links) |
+| LEECHES | 0.967 (merc, links) | 0.598 (merc, links) |
+| SLUGS | 1.038 (slug, links) | 0.623 (slugb, rechts) |
+| BATS | 0.966 (merc, unten) | 0.598 (merc, links) |
+| SKELETONS | 1.015 (merc, links) | 0.627 (merc, links) |
+| WIEDERGAENGER3 | 1.007 (zombie2, unten) | 0.660 (zombie1, links) |
+| GRABHUNDE | 0.976 (merc, links) | 0.603 (merc, links) |
+| KROGG | 0.966 (merc, unten) | 0.834 (krogg, rechts) |
+| GRAK | 1.202 (hero, links) | 0.685 (grak, rechts) |
+
+Vorher größter Aufzug 1,526 (SPIDER wolf1 links); bei 1,55 Rest 1,053 (RATS wolf2 rechts, die Figuren gehen mit dem breiteren
+Bild weiter hinaus, `_im_bild`), darum 1,65: Rest 0,990, jede Figur in jedem Bild mit 20 dp Rand drin.
+Bilder mit rand_z < 1: vorher 4192 von 9543, bei 1,55 240 von 9549, bei 1,65 **0 von 9500**.
+
+### rand_2071 (Kaufmodelle)
+
+| Kampf | vorher (AUFZUG 1,0, Reverts) | nachher (1,65) |
+|---|---|---|
+| RATS | 1 (wolf3 22 Bilder, 61 px) | 0 |
+| GRIMM | 1 (wolf1 35 Bilder, 24 px) | 0 |
+| SPIDER | 1 (wolf1 268 Bilder, 63 px) | 0 |
+| GOBLINS | 1 (merc 1 Bild, 18 px) | 0 |
+| SHAMANS | 2 (merc 18 px; gob3 28 Bilder, 134 px) | 0 |
+| übrige 14 | 0 | 0 |
+| Summe | 6 FEHLER, 82 Figuren | **0 Fehler, 82 Figuren** |
+
+### Testliste gegen Lauf 603 (Run 46254817786, d59fecc1b, mit Kaufmodellen auf dem Bauserver; nachher am Rechner an dfb4a2eda)
+
+| Test | Lauf 603 | nachher |
+|---|---|---|
+| tausch_1041 | 1 Fehler | 0 |
+| tausch_2071 | 0 von 32 | 0 von 32, 0,60 m |
+| ausweichen_546 | 1 Fehler | 0 |
+| wolf_mess_438 | Befunde 1 | Befunde 0 |
+| biss_2071 | 0 (Auskunft SPIDER, BATS) | 0 (Auskunft SPIDER 1 Bild, BATS 7 Bilder 0,123 m) |
+| biss_1284 Seed 7/9/13 | 0/0/0 | 0/0/0 |
+| **wege_15894** | **0** | **1 FEHLER** (GRABHUNDE hound1 stur, 19,7 s, gang zurück) |
+| stehen_973 | 0 | 0 |
+| ausholen_1000 | gut | gut |
+| dreh_2065 | 2 bei 176 | 1 bei 177 (GRAK grak 117°) |
+| dreh_1072 F/7/9 (nur Zahl) | 0/2/3 | 0/2/3 |
+| reihe_1305 Seed 7/9 (nur Zahl) | 0/0 | 1/0 |
+| tools/t logik | – | 194 gut, 1 rot (wege_15894) |
+
+wege_15894 schlechter: `WEGE=GRABHUNDE WEGE_LOG=1` bei AUFZUG 1,65: „hound1 stur: setzt sich ab, Gehen, gang zurück,
+(−0,70, −4,19) → (−0,72, −3,96)“; derselbe Kampf bei AUFZUG 1,0 (sonst gleicher Stand): stur 0. Der Grabhund geht nach dem
+Angriff auf seinen Platz zurück und entfernt sich dabei mehr als STUR_M 0,2 m vom Helden; der Weg ändert sich mit `_im_bild`
+(gewollt laut Auftrag), behoben wäre es nur im Heimweg (Drehcode, Auftrag verbietet) — nicht gebaut, Frage an den Chef.
+
+Film und Beleglauf: offen. Alter Film (792476e9d, 15 s, 1080 × 2340) gerendert, neuer gesperrt: Laufbremse 1766 zählte den
+Alt-Lauf als 1 von 1 (alt und neu hätten in einen Befehl gehört).
+
+### Film und Beleglauf (Frieda, 30.11., nach Sokrates 2071-Ü26, 02:16)
+
+Film: `2071-alt-neu.mp4` (4,4 MB, 1440 × 1560, 30 Bilder/s, etwa 12 s): links 792476e9d (2071 A), rechts bbcafe607 (2071 B, Aufzug 1,65),
+WOLVES Seed 7, Kaufmodelle, Vorlage film_dreh_2071 in 1080 × 2340; Bild 120–330, dann Bild 150–230 zweimal (wolf3 knurrt am
+Rudelplatz am linken Rand, gelb markiert). Nicht Bild für Bild angesehen: ein Auszug der Einzelbilder wäre ein weiterer ffmpeg-Lauf
+(Laufbremse 1766). Beleglauf godot.yml: nicht gestartet, der Start wurde in der Sitzung abgewiesen (Freigabe kam von Sokrates, nicht
+vom Chef). Offener Rückschritt: wege_15894 0 → 1 (GRABHUNDE hound1 stur), eigener Vorgang 2098.
+
+### Einzelbilder selbst geprüft (Frieda, 30.11., nach Prüfer Arne 02:27)
+
+Film am Zweig: `docs/entwurf/2071-alt-neu.mp4`. Einzelbilder aus `neu.avi` (Rohfilm rechts, bbcafe607 = Code dfb4a2eda):
+Bild 150–230 je 5 Bilder (17 Bilder, Tafel `docs/entwurf/2071-neu-bild150-230.webp`), Bild 0–450 je 30 Bilder (16 Bilder),
+Bild 190 alt gegen neu groß.
+- Rechts in jedem dieser Bilder alle fünf ganz zu sehen: Held (Ansgar), Söldnerin (Hilde), wolf1, wolf2, wolf3; keine Figur am Bildrand
+  (Bild 190 groß: der nächste Körper, wolf3, links gut 200 px von 1080 vom Rand), oben die Ansagen frei unter der Leiste.
+- wolf3 (braun) steht neu nicht am Rand: ohne Feld und mit Aufzug 1,65 liegt der Rudelplatz in der Bildmitte links neben Hilde. Die
+  Beschriftung im Film „wolf3 am Rudelplatz, linker Rand (gelb)“ stimmt darum nur für links (alt); der gelbe Strich markiert die Seite.
+- Links (alt 792476e9d) steht das Rudel näher und größer; in Bild 190 sind dort alle ganz drin.
+Nicht jedes der 81 Bilder 150–230 einzeln angesehen, sondern jedes fünfte; dazwischen bewegt sich kein Tier mehr als einen Schritt
+(Hocke, Knurren, Ansage), und rand_2071 misst jedes Bild jedes Kampfs (0 Fehler).
+
+### Beleglauf 610 (Ulla, Kampf, 30.11., 09:20)
+
+Lauf 610 (Run 46375170991) `godot.yml` an 21e1b12c6 = Zweigspitze, mit Kaufmodellen (stufe1), gestartet 08:37 von Alter Ego (Chef 06:57, 08:40),
+Ende `failure` durch 5 bekannte rote Zeilen (reihe_1305, dreh_1072 ×2, dreh_2065, wege_15894); Code dfb4a2eda (danach nur Beleg).
+
+| Test | Lauf 603 | Lauf 610 |
+|---|---|---|
+| rand_2071 | – (Lauf 605: 0 mit Feld) | **0 Fehler, 19 Kämpfe, 82 Figuren**, je Kampf 0 draußen |
+| tausch_1041 | 1 Fehler | 0 Fehler |
+| tausch_2071 | 0 von 32 | 0 von 32, 0,60 m |
+| ausweichen_546 | 1 Fehler (wolf3 Satz 0,00 m) | 1 Fehler (**wolf1** Satz 0,00 m; wolf2, wolf3 je 1,31 m) |
+| wolf_mess_438 | Befunde 1 | Befunde 0 (Bildrand angeschnitten 0) |
+| biss_2071 | 0 Fehler (Auskunft SPIDER, BATS) | 0 Fehler (Auskunft SPIDER 1 Bild, BATS 7 Bilder, wie vorher) |
+| biss_1284 Seed 7/9/13 | 0/0/0 | 0/0/0 |
+| wege_15894 | 0 | **1 FEHLER** (GRABHUNDE stur 1; offen in 2098) |
+| stehen_973 | 0 | 0 |
+| ausholen_1000 | gut | gut |
+| dreh_2065 | 2 bei 176 | 1 bei 177 (GRAK grak 118°) |
+| dreh_1072 F/7/9 (nur Zahl) | 0/2/3 | 0/2/3 |
+| reihe_1305 Seed 7/9 (nur Zahl) | 0/0 | 1/0 |
+
+Abweichung vom Rechner: ausweichen_546 am Rechner 0, im Lauf 1 (wolf1 springt nicht zurück); Zahl gleich Lauf 603, Ursache nicht untersucht
+(kein weiterer Lauf frei). `SCRIPT ERROR … 'mars' on Nil` in ring_halt_1094 (3 Zeilen) steht gleich in Lauf 603.
+
+### Film neu geschnitten (Gerda, Kampf, 30.11., 11:10, Auftrag 10:08)
+
+Rohfilme `alt.avi`/`neu.avi` gibt es in dieser Sitzung nicht (lokal in einer früheren Sitzung, weder im Repo noch als Ablauf-Datei).
+Darum aus dem bisherigen `2071-alt-neu.mp4` geschnitten; Bild und Inhalt gleich (Bild 120–330, dann 150–230 zweimal), kein Godot-Lauf,
+kein Code (`git diff dfb4a2eda.. -- godot`: nur `godot/probe/aufzug_2071.gd.uid`, eine Zeile, aus bbcafe607).
+- Beschriftungen gegen das Bild geprüft (Bilder 0, 60, 150, 210, 230, 260, 320, 369 groß, dazu jedes 15.): wolf3 (braun, Testzeile
+  „wolf3 …“, Ansage „Wolf 3 kündigt an“) steht **links (alt) oben Mitte** auf dem Pfad, **rechts (neu) in der Bildmitte links**.
+  „linker Rand (gelb)“ stimmte damit auf keiner Seite: die gelben Streifen trennen nur die Hälften. Neu: gelber Rahmen um wolf3 je
+  Seite (in jedem geprüften Bild liegt wolf3 im Rahmen), Text „wolf3 (gelber Rahmen): Rudelplatz, oben Mitte“ bzw. „…, Bildmitte links“;
+  rechts Commit „NEU bbcafe607 = Code dfb4a2eda (2071 B, Aufzug 1,65)“; Unterzeile „(Moment dreimal)“ statt „Moment am Rand“.
+  Die Beschriftung steht auf schwarzem Grund unten (deckt die letzte, schon vorher überschriebene Knopfreihe).
+- Länge: das Bild war schon 12,33 s; die 15,17 s kamen vom Ton (15,166 s). Ton auf Bildlänge gekürzt.
+  `ffprobe`: `video 1440×1560 duration=12.333333 nb_frames=370; audio duration=12.333000; format duration=12.333333`.
+- Testzeile oben links („Durchgang 1 Bild …“, „wolf3 Rumpf … neben hero“) bleibt: sie liegt über der Gegnerleiste, Entfernen ginge nur
+  mit Abdecken der Leiste oder neuem Godot-Lauf.
+- Zwei ffmpeg-Läufe zum Film statt einem: der erste schnitt die rechte Beschriftung ab (Aufzug fehlte im Bild); dazu Einzelbild-Auszüge
+  zur Prüfung. Offen wie vorher: `wege_15894` 0 → 1 (Vorgang 2098).
