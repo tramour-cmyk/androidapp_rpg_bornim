@@ -5,7 +5,8 @@ extends RefCounted
 ## Zahlen aus werte.json „kerbe“, keine im Code.
 ## 2152 (Chef 30.11., 22:26, Votum A Schritt 3; DESIGN-GEGNER.md 1): jeder steht als Punkt in der Arena (mars.arena_punkte, arena.gd);
 ## Abstand (Regel 4: NAH 0, FERN 1, WEIT 2) nur abgeleitet aus arena.abstand (ab()), kein Zähler. Wege gehen in Metern, ein Feld = feld_m()
-## (Sokrates 01.12., 03:10); Gegenschlag, Wachschuss und Lauern lösen im Weg aus (spur hält Stücke und Stellen der Antworten).
+## (Sokrates 01.12., 03:10); Gegenschlag, Wachschuss und Lauern lösen im Weg an der Grenze der Reichweite bzw. Schussweite aus, das
+## Wegstück wird dort geteilt (Sokrates 01.12., 03:45; spur hält Stücke und Stellen der Antworten).
 ## Der Zustand jedes Kämpfers steht in Fighter.gl.
 ## 930.7 (Stufe 2): für jeden der Gruppe die Kerben für das Bild (marken, bild()), der Vorschlag für das Daumenmenü und die
 ## Vorschau der Schlagfolge (vorschau()); gezeichnet in kampf/kerbbild.gd.
@@ -265,6 +266,33 @@ func _stueck_ziel(x, ziel) -> Vector2:
 func _gehe(x, nach: Vector2) -> void:
 	spur.append({"art": "weg", "wer": x.id, "von": Arena.punkt(m, x), "nach": nach})
 	m.arena_punkte[x.id] = nach
+
+
+## Teil eines Stücks: [x] geht bis [nach]; ein Rest unter der Rechengenauigkeit ist kein eigenes Wegstück
+func _teil(x, nach: Vector2) -> void:
+	if Arena.punkt(m, x).distance_to(nach) > Arena.GLEICH:
+		_gehe(x, nach)
+	else:
+		m.arena_punkte[x.id] = nach
+
+
+## 2152 Antwort an der Grenze (Sokrates 01.12., 03:45): Anteil (0 bis 1) des Stücks [von] → [nach] von [x], an dem die Lücke zu [o]
+## (Punkt [po]) zuerst höchstens [grenze] ist (Grenze der Reichweite bzw. Schussweite); dort wird das Stück geteilt. -1: nie
+func _grenze_t(von: Vector2, nach: Vector2, x, po: Vector2, o, grenze: float) -> float:
+	var r := Arena.umriss(x) + Arena.umriss(o) + grenze
+	if von.distance_to(po) <= r + Arena.GLEICH:
+		return 0.0
+	var innen := nach.distance_to(po) <= r + Arena.GLEICH
+	var d := nach - von
+	var a := d.dot(d)
+	var v := von - po
+	var b := 2.0 * v.dot(d)
+	var disk := b * b - 4.0 * a * (v.dot(v) - r * r)
+	if a > 0.0 and disk >= 0.0:
+		var t := (-b - sqrt(disk)) / (2.0 * a)
+		if t >= 0.0 and t <= 1.0:
+			return t
+	return 1.0 if innen else -1.0
 
 
 ## [x] setzt sich von [von] ab, bis die Lücke nah + ein Feld ist (fern), nie näher heran
@@ -821,16 +849,25 @@ func held_zug(f, p: Dictionary) -> void:
 ## 2152 Regel 2, 17: ein Stück des Wegs von [f] zu [t]; vor dem Stück, das ihn in die Reichweite eines Lauernden bringt, schlägt
 ## dieser (wer heranrückt, läuft in den Schlag; auch neben dem Weg). false: der Held fiel oder der Kampf ist aus
 func _held_stueck(f, t) -> bool:
+	var von := Arena.punkt(m, f)
 	var nach := _stueck_ziel(f, t)
+	var halt := []     # [Anteil, Lauernder]: an der Grenze seiner Reichweite (Sokrates 01.12., 03:45), der Reihe nach im Weg
 	for g in gegner():
-		if int(g.gl.lauert) > 0 and int(g.gl.kerben_bereit) > 0 and ab(g, f) > NAH and _luecke_bei(nach, f, Arena.punkt(m, g), g) <= nah_m(f, g) + Arena.GLEICH:
-			g.gl.kerben_bereit -= 1
-			_antwort("lauern", g, f, f, g)
-			m._say("", g.id, f.id, 0, null, true, false, "KERBE_LAUERN")
-			auf_held(g, f)
-			if not f.standing() or m.outcome != "ONGOING":
-				return false
-	_gehe(f, nach)
+		if int(g.gl.lauert) > 0 and int(g.gl.kerben_bereit) > 0 and ab(g, f) > NAH:
+			var tg := _grenze_t(von, nach, f, Arena.punkt(m, g), g, nah_m(f, g))
+			if tg >= 0.0:
+				halt.append([tg, g])
+	halt.sort_custom(func(a, b): return a[0] < b[0])
+	for e in halt:
+		var g = e[1]
+		_teil(f, von.lerp(nach, e[0]))
+		g.gl.kerben_bereit -= 1
+		_antwort("lauern", g, f, f, g)
+		m._say("", g.id, f.id, 0, null, true, false, "KERBE_LAUERN")
+		auf_held(g, f)
+		if not f.standing() or m.outcome != "ONGOING":
+			return false
+	_teil(f, nach)
 	return true
 
 
@@ -994,8 +1031,8 @@ func _fert_von(f, _tun: String) -> String:
 
 
 ## Regel 2: [g] rückt heran, freie Felder zuerst, dann Kerben (eine bleibt fürs Tun), je Stück ein Feld in Metern. 2152 Antwort im
-## Weg: vor jedem Stück in Schussweite der Wachschuss, vor dem Stück in die Reichweite der Gegenschlag (g.gl.gs_im_weg); tötet die
-## Antwort oder lässt sie taumeln (Regel 8, 19), bricht der Weg ab
+## Weg: in jedem Stück in Schussweite der Wachschuss (an der Grenze der Schussweite oder am Anfang des Stücks), an der Grenze der
+## Reichweite der Gegenschlag (g.gl.gs_im_weg); tötet die Antwort oder lässt sie taumeln (Regel 8, 19), bricht der Angriff ab
 func _heran(g, f, kerbe: int, frei_: int) -> int:
 	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
 		if frei_ > 0:
@@ -1007,23 +1044,34 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 	return kerbe
 
 
-## Ein Stück des Wegs von [g] zu [f] mit den Antworten davor; false: der Weg bricht ab
+## Ein Stück des Wegs von [g] zu [f]; das Stück wird an der Grenze der Schussweite bzw. der Reichweite geteilt, dort antwortet der
+## Held (Sokrates 01.12., 03:45). false: der Angriff bricht ab (Regel 8; g.gl.abgebrochen, gegner_zug schlägt dann nicht)
 func _gegner_stueck(g, f) -> bool:
-	var gross_vorher: bool = bool((g.gl.get("plan", {}) as Dictionary).get("gross", false))
-	var abbruch := func() -> bool:
-		return not g.standing() or m.outcome != "ONGOING" or (gross_vorher and String(g.gl.plan.get("art", "")) == "gebrochen")
-	if Arena.luecke(m, g, f) <= schuss_m(g, f) + Arena.GLEICH:
-		_wachschuss(f, g)
-		if abbruch.call():
-			return false
+	var von := Arena.punkt(m, g)
 	var nach := _stueck_ziel(g, f)
-	if _luecke_bei(nach, g, Arena.punkt(m, f), f) <= nah_m(g, f) + Arena.GLEICH and not bool(g.gl.get("gs_im_weg", false)):
-		g.gl.gs_im_weg = true
-		_gegenschlag(f, g)
-		if abbruch.call():
+	var pf := Arena.punkt(m, f)
+	var ts := _grenze_t(von, nach, g, pf, f, schuss_m(g, f))
+	if ts >= 0.0:
+		_teil(g, von.lerp(nach, ts))
+		_wachschuss(f, g)
+		if _abbruch(g):
 			return false
-	_gehe(g, nach)
+	var tn := -1.0 if bool(g.gl.get("gs_im_weg", false)) else _grenze_t(von, nach, g, pf, f, nah_m(g, f))
+	if tn >= 0.0:
+		g.gl.gs_im_weg = true
+		_teil(g, von.lerp(nach, tn))
+		_gegenschlag(f, g)
+		if _abbruch(g):
+			return false
+	_teil(g, nach)
 	return true
+
+
+## Regel 8: hat die Antwort [g] getötet oder taumeln lassen (angesagter großer Schlag gebrochen), ist sein Angriff weg
+func _abbruch(g) -> bool:
+	if not g.standing() or m.outcome != "ONGOING" or (bool(g.gl.get("gross_vorher", false)) and String((g.gl.get("plan", {}) as Dictionary).get("art", "")) == "gebrochen"):
+		g.gl.abgebrochen = true
+	return bool(g.gl.get("abgebrochen", false))
 
 
 func gegner_zug() -> void:
@@ -1040,6 +1088,8 @@ func gegner_zug() -> void:
 			continue
 		var kerbe := int(g.gl.kerben)
 		g.gl.gs_im_weg = false
+		g.gl.abgebrochen = false
+		g.gl.gross_vorher = bool((g.gl.get("plan", {}) as Dictionary).get("gross", false))
 		g.gl.lauert = 0
 		g.gl.kerben_bereit = 0
 		var p: Dictionary = g.gl.plan if not (g.gl.plan as Dictionary).is_empty() else {"gross": false, "art": "schlag"}
@@ -1099,8 +1149,8 @@ func gegner_zug() -> void:
 		if not g.standing() or ab(g, f) > NAH:
 			continue
 		if not bool(g.gl.gs_im_weg):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag
-			_gegenschlag(f, g)     # Regel 8: die Antwort löst keine Antwort aus; fällt er, ist der Angriff weg
-		if not g.standing() or m.outcome != "ONGOING":
+			_gegenschlag(f, g)     # die Antwort löst keine Antwort aus
+		if _abbruch(g):     # Regel 8 (Sokrates 01.12., 03:45): tot oder getaumelt, kein Schlag mehr, auch aus nah
 			continue
 		if p.art == "prankenhieb" and kerbe >= int(P["prankenhieb_kosten"]):     # Krogg: Ring zum Ausweichen, Wehr hilft nicht
 			kerbe -= int(P["prankenhieb_kosten"])

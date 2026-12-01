@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """2152 Bild (Auftrag 5d): Arena von oben aus der JSON von godot/tests/bild_kerbe_2152.gd, je Fall ein Feld nebeneinander.
 Zeichnet Umrisse vorher (hell) und nachher, jedes Wegstück als Pfeil mit Nummer, die Stelle jeder Antwort (Gegenschlag, Wachschuss,
-Lauern) am Punkt des Gegners in diesem Augenblick, dazu die Grenze nah und die Schussweite. Beschriftet mit dem Commit.
+Lauern) am Punkt des Gegners in diesem Augenblick, dazu die Grenze nah und die Schussweite. Jede Antwort steht an der Grenze, das
+Wegstück ist dort geteilt (Sokrates 01.12., 03:45), jedes Teilstück ein eigener Pfeil. Beschriftet mit dem Commit.
 Aufruf: python3 tools/godot/bild_kerbe_2152.py JSON PNG COMMIT
 """
 import json
@@ -23,14 +24,17 @@ def main(quelle, ziel, commit):
     d = json.load(open(quelle))
     F, nah = d["feld_m"], d["nah_m"]
     n = len(d["faelle"])
-    w, h = int(B * SK) * n + RAND * (n + 1), int(H * SK) + 150
+    w, h = int(B * SK) * n + RAND * (n + 1), int(H * SK) + 210
     im = Image.new("RGB", (w, h), (250, 248, 242))
     dr = ImageDraw.Draw(im)
     f14, f12, f18 = ImageFont.truetype(FONT, 14), ImageFont.truetype(FONT, 12), ImageFont.truetype(FONT, 18)
     dr.text((RAND, 8), "2152 Kerben in der Arena, Draufsicht, Commit %s; 1 Feld = %.2f m (Lücke Stellplatz bis nah), nah bis %.2f m Lücke, "
             "Schussweite nah + %d Felder" % (commit, F, nah, d["schuss_felder"]), fill=(0, 0, 0), font=f18)
     for i, fall in enumerate(d["faelle"]):
-        ox, oy = RAND + i * (int(B * SK) + RAND), 60
+        px0, py0 = RAND + i * (int(B * SK) + RAND), 60
+        feld = Image.new("RGB", (int(B * SK) + 1, int(H * SK) + 1), (255, 255, 255))     # je Fall eigenes Feld, Kreise abgeschnitten
+        dr = ImageDraw.Draw(feld)
+        ox, oy = 0, 0
 
         def P(p):
             return (ox + (p[0] - X0) * SK, oy + (p[1] - Y0) * SK)
@@ -75,6 +79,8 @@ def main(quelle, ziel, commit):
             dr.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], outline=col, width=3)
             dr.text((c[0] - r, c[1] + r + 2), f["name"], fill=col, font=f12)
         za = 0
+        liste = []
+        namen = {f["id"]: f["name"] for f in fall["nach"]}
         for e in fall["spur"]:
             if e["art"] in FARBE:
                 za += 1
@@ -84,8 +90,16 @@ def main(quelle, ziel, commit):
                 for dx, dy in [(-9, -9), (9, 9), (-9, 9), (9, -9)]:
                     dr.line([g, (g[0] + dx, g[1] + dy)], fill=col, width=4)
                 lu = math.dist(e["gegner"], e["held"]) - held["r"] - next(f["r"] for f in fall["vor"] if f["id"] in (e["wer"], e["gegen"]) and f["seite"] == "FOES")
-                dr.text((g[0] + 10, g[1] - 22 - 14 * (za % 2)), "%d. %s (Lücke %.2f m)" % (za, WORT[e["art"]], lu), fill=col, font=f12)
-        dr.text((ox + 6, oy + H * SK + 8), "hell: Stand vor dem Zug; Kreuz: Stelle des Gegners bei der Antwort; Nummer = Reihenfolge", fill=(60, 60, 60), font=f12)
+                dr.text((g[0] + 8, g[1] - 22), str(za), fill=col, font=f14)
+                grenze = nah + (d["schuss_felder"] * F if e["art"] == "wachschuss" else 0.0)
+                wo = "an der Grenze" if abs(lu - grenze) < 0.02 else "am Anfang des nächsten Felds in Schussweite"
+                liste.append(("%d. %s gegen %s %s: Lücke %.2f m" % (za, WORT[e["art"]], namen.get(e["wer"] if e["wer"] != held["id"] else e["gegen"], "?"), wo, lu), col))
+        im.paste(feld, (px0, py0))
+        dr = ImageDraw.Draw(im)
+        dr.rectangle([px0, py0, px0 + B * SK, py0 + H * SK], outline=(120, 120, 120))
+        for k, (txt, col) in enumerate(liste):
+            dr.text((px0 + 6, py0 + H * SK + 6 + 15 * k), txt, fill=col, font=f12)
+        dr.text((px0 + 6, py0 + H * SK + 6 + 15 * len(liste)), "hell: Stand vor dem Zug; Kreuz: Stelle des Gegners bei der Antwort", fill=(60, 60, 60), font=f12)
     dr.text((RAND, h - 30), "Daten: godot/tests/bild_kerbe_2152.gd (kerbe.gd spur), Würfel ohne Treffer, damit jeder Weg ganz zu sehen ist", fill=(60, 60, 60), font=f12)
     im.save(ziel)
 

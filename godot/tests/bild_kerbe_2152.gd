@@ -1,7 +1,9 @@
 extends SceneTree
 # 2152 Bild (Auftrag 5d): Arena von oben, je Fall Punkte, Umrisse und kerbe.gd spur (Wegstücke, Stellen der Antworten) als JSON;
-# gezeichnet von tools/godot/bild_kerbe_2152.py. Fälle: Wachsoldat gegen zwei Wölfe mit Gegenschlag, dasselbe mit Bogen und
-# Wachschuss (Wölfe weit), Kobold lauert. Würfel: kein Treffer (Trefferchance 0), damit jeder Weg ganz zu sehen ist.
+# gezeichnet von tools/godot/bild_kerbe_2152.py. Fälle: Wachsoldat gegen zwei Wölfe mit Gegenschlag (ein Wolf fern, einer anderthalb
+# Felder über nah), dasselbe mit Bogen und Wachschuss (Wölfe zweieinhalb Felder über nah, also jenseits der Schussweite), Kobold lauert.
+# Jede Antwort an der Grenze der Reichweite bzw. Schussweite, das Wegstück dort geteilt (Sokrates 01.12., 03:45). Würfel: kein Treffer
+# (Trefferchance 0), damit jeder Weg ganz zu sehen ist.
 # Run: AUS=/tmp/kerbe_2152.json godot --headless --path godot -s res://tests/bild_kerbe_2152.gd
 
 const Mars = preload("res://regeln/mars.gd")
@@ -32,6 +34,7 @@ func _initialize() -> void:
 	# 1: Gegenschlag
 	var h := _held({"werte": {"kraft": 5, "gewandtheit": 4, "zaehigkeit": 5, "verstand": 3, "wille": 4, "wahrnehmung": 4}})
 	var m := _kampf(h, ["wolf", "wolf"], {"nur_einrichten": true})
+	_setze(m, h, m.all[2], 1.5)
 	var vor := _figuren(m)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.GEGENSCHLAG})
@@ -43,14 +46,14 @@ func _initialize() -> void:
 	h = _held({"waffe": "Bogen", "fert": {"Bogen": 10, "Ausweichen": 10}})
 	m = _kampf(h, ["wolf", "wolf"], {"nur_einrichten": true})
 	for g in m.gk.gegner():
-		m.gk.stelle(g, Kerbe.WEIT)
+		_setze(m, h, g, 2.5)
 	vor = _figuren(m)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WACHSCHUSS})
 	for g in m.gk.gegner():
 		_plan(g, false)
 	m.gk.gegner_zug()
-	faelle.append({"titel": "Wachsoldat (Bogen, Wachschuss 3) gegen zwei Wölfe aus weit", "vor": vor, "nach": _figuren(m), "spur": _spur_json(m)})
+	faelle.append({"titel": "Wachsoldat (Bogen, Wachschuss 3) gegen zwei Wölfe, 2,5 Felder über nah", "vor": vor, "nach": _figuren(m), "spur": _spur_json(m)})
 	# 3: Lauern
 	h = _held()
 	m = _kampf(h, ["kobold"], {"nur_einrichten": true})
@@ -67,6 +70,12 @@ func _initialize() -> void:
 	fa.close()
 	print("BILD2152 %d Fälle nach %s" % [faelle.size(), aus])
 	quit(0)
+
+
+## Stellt [g] auf [felder] Felder über nah zum Helden [h], in der Richtung seines Punkts (wie tests/kerbe_arena_2152.gd)
+func _setze(m: Mars, h, g, felder: float) -> void:
+	var d := (Arena.punkt(m, g) - Arena.punkt(m, h)).normalized()
+	m.arena_punkte[g.id] = Arena.punkt(m, h) + d * (Arena.umriss(h) + Arena.umriss(g) + maxf(Arena.reichweite_nah(h), Arena.reichweite_nah(g)) + felder * m.gk.feld_m())
 
 
 func _v(p: Vector2) -> Array:
