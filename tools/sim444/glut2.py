@@ -92,8 +92,16 @@ def kampf(W, H, held, mon_name, rng, opt):
     haupt = [g for g in feld if g.herr is None]
     leit = feld[0]
     start = 0 if leit.ueb else 1
+    # 2170 Stufe 1 (Abstände A): mit opt["abstand"] zählt ab in Schritten statt Feldern (abstand_2170.py); K Schritte je
+    # früherem Feld (Weg je Zug, Glut je Wegstück, Zurückweichen), Start und Fehlweite des Helden je Art gemessen
+    A = opt.get("abstand")
+    K = A["k"] if A else 1
     for g in feld:
         g.ab = start
+        if A and start:
+            g.ab = A["start"][g.koerper]
+        g.fehl = A["fehl"][g.koerper] if A else 0
+        g.dran = False
         g.glut = 3 if g.boss else 2
         g.lauert = 0; g.glut_bereit = 0; g.lauerte = False
         g.lmax = g.leben; g.offen = False; g.kraft = False
@@ -101,7 +109,7 @@ def kampf(W, H, held, mon_name, rng, opt):
         nm = g.koerper if g.herr else g.name
         g.stufe_lesen = opt.get("lesestufe", lesestufe(held, nm, g.boss, opt.get("spaehen")))
         if g.name == "Goblin-Späher" and g.ab > 0 and opt.get("spaeher_weit", True):
-            g.ab = 2                       # bleibt weit
+            g.ab = (g.ab + K) if A else 2  # bleibt weit
     waffe_name = held.waffe
     waffe = W["waffen"][waffe_name]
     fern = waffe["art"] == "fern"
@@ -110,7 +118,8 @@ def kampf(W, H, held, mon_name, rng, opt):
          "bereit": 0, "haltung": None, "minus": 0, "funke_da": held.stufe >= 4, "funke_jetzt": False, "ringe": 0}
     lmax = s["leben"]
     st = {"zuege": 0, "gegenschlag": 0, "wachschuss": 0, "wehr": 0, "verfallen": 0, "nachgelegt": 0, "funke": 0,
-          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0}
+          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0,
+          "lage_nah": 0, "lage_mittel": 0, "lage_fern": 0}
     pol = opt.get("politik", "schlag_haltung")
 
     def ring(wehr):
@@ -292,7 +301,7 @@ def kampf(W, H, held, mon_name, rng, opt):
         glut = max(1, 3 - s["minus"]); s["minus"] = 0
         if s["funke_jetzt"]:
             glut += 1; s["funke_jetzt"] = False
-        frei = FREI[tempo]
+        frei = FREI[tempo] * K
         t = ziel_von()
         fa = aktion_fern()
         if "Bannschild" in held.zauber and runde == 1 and s["mana"] >= z["Bannschild"]["kosten"]:
@@ -304,11 +313,18 @@ def kampf(W, H, held, mon_name, rng, opt):
             s["leben"] = min(lmax, s["leben"] + round(sim.zauber_grund(W, held, zb) * (1 + held.f(zb["schule"]) / 100.0)))
             s["bereit"] = glut - 1; s["haltung"] = haltung_waehlen(); return
         nahe = [g for g in lebend() if g.ab == 0]
+        if t.ab > 0:
+            t.dran = False                                         # 2170: zurückgewichen, der Held muss wieder heran
+        fehl = 0 if (fa or t.dran) else t.fehl
+        if A:                                                      # 2170: Lage zu Zugbeginn aus Sicht des Helden
+            need = t.ab + fehl
+            mit = FREI[tempo] * K + (glut - 1) * K
+            st["lage_" + ("nah" if need == 0 else ("mittel" if need <= mit else "fern"))] += 1
         if fa:
             if nahe and all(g.tempo == "langsam" for g in nahe) and glut >= 2 and frei >= 1:
                 glut -= 1
                 for g in nahe:
-                    g.ab = 1
+                    g.ab = K
             if pol == "warten" and not nahe and t.ab > 0 and t.art == "nah":
                 s["bereit"] = glut; s["haltung"] = "wachschuss"; return
             s["bereit"] = tun(t, glut, fa); s["haltung"] = haltung_waehlen()
@@ -316,12 +332,19 @@ def kampf(W, H, held, mon_name, rng, opt):
         if t.ab > 0:
             if pol == "warten" and t.tempo != "langsam" and t.art == "nah":      # auch gegen Lauernde: kommen lassen
                 s["bereit"] = glut; s["haltung"] = "gegenschlag"; return
+            pass
+        if not fa and (t.ab > 0 or fehl > 0):
+            if t.ab > 0 and pol == "warten" and t.tempo != "langsam" and t.art == "nah":
+                s["bereit"] = glut; s["haltung"] = "gegenschlag"; return
+            t.ab += fehl                                           # 2170: der Held tritt bis in seine Reichweite
             while t.ab > 0 and frei > 0:
                 t.ab -= 1; frei -= 1
             while t.ab > 0 and glut > 1:
-                t.ab -= 1; glut -= 1
+                t.ab = max(0, t.ab - K); glut -= 1
             if t.ab > 0:
+                t.ab -= min(fehl, t.ab)
                 s["bereit"] = glut; s["haltung"] = "wehr"; return
+            t.dran = True
             if t.lauert and t.glut_bereit > 0:
                 t.glut_bereit -= 1
                 auf_held(t)
@@ -346,7 +369,7 @@ def kampf(W, H, held, mon_name, rng, opt):
             if g.leben <= 0:
                 return glut
         while g.ab > 0 and glut > 1:
-            g.ab -= 1; glut -= 1
+            g.ab = max(0, g.ab - K); glut -= 1
             wachschuss(g)
             if g.leben <= 0:
                 return glut
@@ -369,7 +392,7 @@ def kampf(W, H, held, mon_name, rng, opt):
                 st["getaeuscht"] += 1
             if g.name == "Goblin-Schamane":
                 if g.ab == 0 and glut >= 2:
-                    g.ab = 1; glut -= 1
+                    g.ab = K; glut -= 1
                 andere = [m for m in lebend() if m is not g]
                 if p["art"] == "heilen" and andere:
                     m = min(andere, key=lambda m: m.leben / m.lmax)
@@ -383,11 +406,11 @@ def kampf(W, H, held, mon_name, rng, opt):
                 st["netz"] += 1
                 f = auf_held(g, gross=True, schaden=False)
                 if f is not None and f > 0:
-                    g.ab -= 1; s["minus"] = 1
+                    g.ab = max(0, g.ab - K); s["minus"] = 1
                 continue
             if g.art != "nah":
                 if g.ab == 0 and glut >= 2:
-                    g.ab = 1; glut -= 1
+                    g.ab = K; glut -= 1
                 gross = p["gross"] and glut >= 2
                 if rng.random() < g.chance:
                     auf_held(g, GROSS_FAKTOR if gross else 1.0, gross)
@@ -396,7 +419,7 @@ def kampf(W, H, held, mon_name, rng, opt):
                 g.lauert = 1; g.glut_bereit = 1; g.lauerte = True
                 continue
             g.lauerte = False
-            frei = 99 if (hetzt and g.koerper == "Wolf" and g is not leit) else FREI[g.tempo]
+            frei = 99 if (hetzt and g.koerper == "Wolf" and g is not leit) else FREI[g.tempo] * K
             glut = heran(g, glut, frei)
             if g.leben <= 0 or g.ab > 0:
                 continue
@@ -409,7 +432,7 @@ def kampf(W, H, held, mon_name, rng, opt):
                     g.erster = False
                 f = auf_held(g, GROSS_FAKTOR, True, wehr_hilft=False)
                 if f is not None and f > 0:
-                    g.ab = 1
+                    g.ab = K
                 g.offen = True
             elif p["gross"] and glut >= 2:
                 glut -= 2
@@ -427,7 +450,7 @@ def kampf(W, H, held, mon_name, rng, opt):
                     if auf_held(g) is not None and g.umr and rng.random() < g.umr["chance_bei_treffer"]:
                         s["liegt"] = True; s["minus"] = 1
             if g.name == "Riesenfledermaus" and glut >= 1:
-                g.ab = 1; glut -= 1                                # löst sich
+                g.ab = K; glut -= 1                                # löst sich
             elif glut > 0 and g.name in ("Grak", "Kobold"):
                 g.lauert = 1; g.glut_bereit = glut
 
@@ -448,7 +471,7 @@ def kampf(W, H, held, mon_name, rng, opt):
 
 
 KEYS = ("zuege", "gegenschlag", "wachschuss", "wehr", "verfallen", "nachgelegt", "funke", "ringe_gekappt", "getaeuscht",
-        "netz", "prankenhieb")
+        "netz", "prankenhieb", "lage_nah", "lage_mittel", "lage_fern")
 
 
 def messe(W, H, held, gegner, n, rng, opt):

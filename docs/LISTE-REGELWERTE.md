@@ -742,9 +742,213 @@ Gelesen in: Sim.
 | `fern_nah_ungunst` | -25 | 1a: Fernwaffe, waehrend ein Gegner nah steht; Vorschlag die uebliche Ungunst, Endwert 1589.6 (444) | `regeln/arena.gd:193` |
 | `rudel_besiegt` | 0,5 | – | `regeln/arena.gd:209` |
 | `allein_leben` | 0,25 | – | `regeln/arena.gd:215` |
+| `schritt_m` | 0,69 | 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge) | – |
+| `glut_weg_schritte` | 3 | – | – |
 
 - **umriss_gemessen:** 1589.4 (Sokrates 24.11., 20:47 zu F2 und 21:08): Wege rechnen mit figur.gd umriss_r = halbe Diagonale des Kastens der Netze in Ruhe am Boden (footprint; der Kasten liegt ganz im Kreis), am Modell gemessen 24.11. mit Kaufmodellen (Messweg: Probekampf je Art, footprint nach 20 Bildern; Kasten Breite x Laenge in m: Wolf 0,92x1,98, Grimmzahn 1,62x3,46, Riesenratte 0,60x1,70, Keiler 0,67x1,54, Hundertfuesser 0,91x1,35, Spinne 2,20x1,25, Fledermaus 1,68x0,60, Egel 0,66x0,90, Saeureschnecke 0,80x2,68, Goblin 0,98x1,69, Spaeher 1,13x0,95, Schamane 1,02x0,95, Kobold 0,97x1,74, Skelett 1,12x0,60, Wiedergaenger 0,95x0,95, Grabhund 0,87x2,11, Krogg 3,65x1,41, Grak 2,44x1,50). Halbmesser: Wolf 1,09, Grimmzahn 1,91, Riesenratte 0,90, Keiler 0,84, Hundertfuesser 0,81, Spinne 1,27, Fledermaus 0,89, Egel 0,56, Saeureschnecke 1,40, Goblin 0,98, Spaeher 0,74, Schamane 0,70, Kobold 1,00, Skelett 0,64, Wiedergaenger 0,67, Grabhund 1,14, Krogg 1,96, Grak 1,43; Held und Soeldner 0,3 (HERO_R). Die Zahlen oben (Mensch, Vierbeiner) nutzen bis Stufe 4 nur die Regeln der Stufe 1 (Abstand, Versperren)
 - **flucht:** Abschnitt 6: Rudel ohne Anfuehrer ab diesem Anteil Besiegter; Goblin oder Kobold allein unter diesem Anteil Leben
+
+| Eintrag | schnell | normal | langsam | held:FIGHTER:longsword | soeldner:CLERIC:quarterstaff | Riesenratte | held:WIZARD:quarterstaff | soeldner:ROGUE:shortbow | held:ROGUE:shortbow | soeldner:WIZARD:quarterstaff | held:CLERIC:quarterstaff | soeldner:FIGHTER:longsword | Wolf | Grimmzahn | Riesenspinne | Goblin | Goblin-Späher | Kobold | Goblin-Schamane | Wildschwein | Riesen-Hundertfüßer | Riesenegel | Säureschnecke | Riesenfledermaus | Skelett | Wiedergänger | Grabhund | Krogg | Grak | shortbow | goblin_archer | giant_spider_netz | goblin_shaman | Funkenpfeil | Arkanpfeil |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| weg_je_zug_schritte | 6 | 3 | 0 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| kapsel_je_art |  |  |  | r 0,3; laenge 0; achse kreis; vorn 0,3 | r 0,3; laenge 0; achse kreis; vorn 0,3 | r 0,3; laenge 1,1; achse laengs; vorn 0,69 | r 0,3; laenge 0; achse kreis; vorn 0,3 | r 0,3; laenge 0; achse kreis; vorn 0,3 | r 0,3; laenge 0; achse kreis; vorn 0,3 | r 0,3; laenge 0; achse kreis; vorn 0,3 | r 0,3; laenge 0; achse kreis; vorn 0,3 | r 0,3; laenge 0; achse kreis; vorn 0,3 | r 0,46; laenge 1,06; achse laengs; vorn 1,19 | r 0,81; laenge 1,85; achse laengs; vorn 2,08 | r 0,63; laenge 0,95; achse quer; vorn 0,63 | r 0,24; laenge 0,04; achse laengs; vorn 0,36 | r 0,24; laenge 0,04; achse laengs; vorn 0,35 | r 0,24; laenge 0,05; achse laengs; vorn 0,37 | r 0,23; laenge 0,03; achse laengs; vorn 0,33 | r 0,34; laenge 0,86; achse laengs; vorn 0,77 | r 0,46; laenge 0,44; achse laengs; vorn 0,67 | r 0,33; laenge 0,24; achse laengs; vorn 0,45 | r 0,4; laenge 1,89; achse laengs; vorn 1,34 | r 0,3; laenge 1,08; achse quer; vorn 0,31 | r 0,24; laenge 0,11; achse quer; vorn 0,24 | r 0,24; laenge 0,39; achse quer; vorn 0,1 | r 0,43; laenge 1,24; achse laengs; vorn 1,05 | r 0,32; laenge 0,01; achse quer; vorn 0,36 | r 0,27; laenge 0,05; achse laengs; vorn 0,33 |  |  |  |  |  |  |
+| reichweite_art |  |  |  |  |  | 0,06 |  |  |  |  |  |  | 0,39 | 0,65 | 0,15 | 1,03 | – | 0,89 | 0,3 | -0,05 | -1,07 | -0,04 | 0,39 | -0,11 | 0,11 | 0,32 | -0,04 | 2,11 | 1,55 |  |  |  |  |  |  |
+| reichweite_art_quelle |  |  |  |  |  | Biss Trefferbild |  |  |  |  |  |  | Biss Trefferbild | Biss Trefferbild | Biss Stand beim Aufschlag (keine Kopfknochen) | Hieb Trefferbild | kein Nahangriff | Hieb Trefferbild | Hieb Trefferbild | Hauer Trefferbild | Biss Trefferbild | Biss Stand beim Aufschlag (keine Kopfknochen) | Biss Trefferbild | Biss Trefferbild | Hieb Trefferbild | Hieb Trefferbild | Biss Trefferbild | Hieb Trefferbild | Hieb Trefferbild |  |  |  |  |  |  |
+| gang_je_art |  |  |  | gehen 2,13; rennen 4,27 | gehen 2,13; rennen 4,27 | gehen 1,39; rennen 3,56 | gehen 2,13; rennen 4,27 | gehen 2,13; rennen 4,27 | gehen 2,13; rennen 4,27 | gehen 2,13; rennen 4,27 | gehen 2,13; rennen 4,27 | gehen 2,13; rennen 4,27 | gehen 1,31; rennen 5,36 | gehen 2,29; rennen 9,39 | gehen 1,46; rennen 2,2 | gehen 1,85; rennen 0 | gehen 1,4; rennen 0 | gehen 1,37; rennen 0 | gehen 1,7; rennen 0 | gehen 1,04; rennen 1,69 | gehen 0,8; rennen 2 | gehen 0,6; rennen 0,96 | gehen 0,6; rennen 0,84 | gehen 1,4; rennen 0 | gehen 1,64; rennen 4,74 | gehen 0,88; rennen 4,21 | gehen 0,98; rennen 4,52 | gehen 1,6; rennen 8,77 | gehen 1,37; rennen 7,52 |  |  |  |  |  |  |
+| startabstand |  |  |  |  |  | 2,6 |  |  |  |  |  |  | 2,26 | 1,42 | 2,4 | 3,25 | 3,28 | 3,09 | 3,25 | 2,75 | 2,84 | 2,27 | 1,38 | 3,04 | 3,36 | 2,72 | 2,56 | 3,15 | 3,18 |  |  |  |  |  |  |
+| schussweite_je |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | – | – | – | – | – | – |
+
+### arena.reichweite_je_angriff
+
+#### arena.reichweite_je_angriff.held:FIGHTER:longsword
+
+| Eintrag | treffer | weiteste |
+|---|---|---|
+| Hieb | 0,87 | 0,94 |
+| Stich | 1,07 | 1,07 |
+| SS_SwordAttack1 | 0,92 | 1,14 |
+| SS_SwordAttack2 | 1,02 | 1,21 |
+| SS_SwordAttack3 | -0,13 | 0,92 |
+
+#### arena.reichweite_je_angriff.soeldner:CLERIC:quarterstaff
+
+| Eintrag | treffer | weiteste |
+|---|---|---|
+| Hieb | 0,62 | 0,9 |
+| Stich | 0,36 | 0,95 |
+| SS_SwordAttack1 | 0,58 | 1,27 |
+| SS_SwordAttack2 | 0,44 | 1,4 |
+| SS_SwordAttack3 | 0,08 | 1,02 |
+
+#### arena.reichweite_je_angriff.Riesenratte
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Biss | 0,06 | 0,06 | 0,11 |
+| Sprungbiss | 0,09 | 0,09 | 0,14 |
+
+#### arena.reichweite_je_angriff.held:WIZARD:quarterstaff
+
+| Eintrag | treffer | weiteste |
+|---|---|---|
+| Hieb | 0,62 | 0,9 |
+| Stich | 0,36 | 0,95 |
+| SS_SwordAttack1 | 0,58 | 1,27 |
+| SS_SwordAttack2 | 0,44 | 1,4 |
+| SS_SwordAttack3 | 0,08 | 1,02 |
+
+#### arena.reichweite_je_angriff.soeldner:ROGUE:shortbow
+
+| Eintrag | treffer | weiteste |
+|---|---|---|
+| Hieb | -0,22 | -0,03 |
+| Stich | -0,08 | -0,03 |
+| SS_SwordAttack1 | 0,34 | 0,66 |
+| SS_SwordAttack2 | 0,32 | 0,73 |
+| SS_SwordAttack3 | 0,36 | 0,67 |
+
+#### arena.reichweite_je_angriff.held:ROGUE:shortbow
+
+| Eintrag | treffer | weiteste |
+|---|---|---|
+| Hieb | -0,22 | -0,03 |
+| Stich | -0,08 | -0,03 |
+| SS_SwordAttack1 | 0,34 | 0,66 |
+| SS_SwordAttack2 | 0,32 | 0,73 |
+| SS_SwordAttack3 | 0,36 | 0,67 |
+
+#### arena.reichweite_je_angriff.soeldner:WIZARD:quarterstaff
+
+| Eintrag | treffer | weiteste |
+|---|---|---|
+| Hieb | 0,62 | 0,9 |
+| Stich | 0,36 | 0,95 |
+| SS_SwordAttack1 | 0,58 | 1,27 |
+| SS_SwordAttack2 | 0,44 | 1,4 |
+| SS_SwordAttack3 | 0,08 | 1,02 |
+
+#### arena.reichweite_je_angriff.held:CLERIC:quarterstaff
+
+| Eintrag | treffer | weiteste |
+|---|---|---|
+| Hieb | 0,62 | 0,9 |
+| Stich | 0,36 | 0,95 |
+| SS_SwordAttack1 | 0,58 | 1,27 |
+| SS_SwordAttack2 | 0,44 | 1,4 |
+| SS_SwordAttack3 | 0,08 | 1,02 |
+
+#### arena.reichweite_je_angriff.soeldner:FIGHTER:longsword
+
+| Eintrag | treffer | weiteste |
+|---|---|---|
+| Hieb | 0,87 | 0,94 |
+| Stich | 1,07 | 1,07 |
+| SS_SwordAttack1 | 0,92 | 1,14 |
+| SS_SwordAttack2 | 1,02 | 1,21 |
+| SS_SwordAttack3 | -0,13 | 0,92 |
+
+#### arena.reichweite_je_angriff.Wolf
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Biss | 0,39 | 0,4 | 0,3 |
+
+#### arena.reichweite_je_angriff.Grimmzahn
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Biss | 0,65 | 0,67 | 0,48 |
+
+#### arena.reichweite_je_angriff.Riesenspinne
+
+| Eintrag | stand |
+|---|---|
+| Biss | 0,15 |
+| Sprungbiss | 0,18 |
+| Bisskette | 0,16 |
+
+#### arena.reichweite_je_angriff.Goblin
+
+Gelesen in: `regeln/arena.gd:24`, `regeln/arena.gd:212`
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Hieb | 1,03 | 1,17 | 0,32 |
+
+#### arena.reichweite_je_angriff.Kobold
+
+Gelesen in: `regeln/arena.gd:24`
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Hieb | 0,89 | 1,19 | 0,24 |
+
+#### arena.reichweite_je_angriff.Goblin-Schamane
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Hieb | 0,3 | 0,49 | -0,21 |
+
+#### arena.reichweite_je_angriff.Wildschwein
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Hauer | -0,05 | -0,05 | -0,08 |
+
+#### arena.reichweite_je_angriff.Riesen-Hundertfüßer
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Biss | -1,07 | 0,01 | -0,28 |
+
+#### arena.reichweite_je_angriff.Riesenegel
+
+| Eintrag | stand |
+|---|---|
+| Biss | -0,04 |
+
+#### arena.reichweite_je_angriff.Säureschnecke
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Biss | 0,39 | 0,43 | 0,45 |
+
+#### arena.reichweite_je_angriff.Riesenfledermaus
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Biss | -0,11 | -0,09 | 0,47 |
+
+#### arena.reichweite_je_angriff.Skelett
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Hieb | 0,11 | 0,12 | 1,29 |
+
+#### arena.reichweite_je_angriff.Wiedergänger
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Hieb | 0,32 | 1,06 | 1,57 |
+
+#### arena.reichweite_je_angriff.Grabhund
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Biss | -0,04 | -0,01 | 0,17 |
+| Sprungbiss |  | -0,09 |  |
+
+#### arena.reichweite_je_angriff.Krogg
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Hieb | 2,11 | 2,11 | 1,86 |
+
+#### arena.reichweite_je_angriff.Grak
+
+| Eintrag | treffer | weiteste | stand |
+|---|---|---|---|
+| Hieb | 1,55 | 1,55 | 1,23 |
 
 ## merkmale
 
