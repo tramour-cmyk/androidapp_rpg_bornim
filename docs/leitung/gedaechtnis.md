@@ -28,6 +28,7 @@ Sitzung: siehe Übergabe.
 - Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
 
 - Keine Frage ohne Folge (14:50).
+- Telegram-Vorlage mit Nummer am Zeilenanfang, sonst keine Zuordnung; jede Wachrunde reaktionen.py (19:04).
 
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
 
