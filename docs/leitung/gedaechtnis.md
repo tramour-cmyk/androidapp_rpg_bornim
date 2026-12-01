@@ -29,9 +29,13 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 - Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
 
+- Keine Frage, deren Antwort nichts ändert; erst Reihe prüfen (Chef 01.12., 14:50).
+
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
 
 ## Offene Fäden
+
+- Werkzeug-Stopp bis Testbuild Kampf (14:48): nur E Kampf, E Technik; Werkzeugfehler in 2172.
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
 - Disponent …77TfNu (Sonnet, auto); Stundenrunde von Hand bis 2167. Wache …79dvKb.
