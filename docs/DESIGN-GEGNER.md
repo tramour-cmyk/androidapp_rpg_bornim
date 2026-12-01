@@ -1,6 +1,6 @@
 # Gegnerverhalten (Regelblatt 1589.1)
 
-**Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (offen) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
+**Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (entschieden 11:42) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
 
 **Entschieden 1589.1 A, Lohn A (Chef 17.11., 22:33): „Ansonsten folge ich deinem Votum … Mit A und Lohn können wir auch annehmen.“** **Begriffe (Chef 17.11., 23:44, „Ja, so machen.“, `LISTE-GLOSSAR.md` 5):** **Arena** (bisher „Blatt“), **Stellung**, **Beinarbeit**, **Denkweise**; Code `regeln/arena.gd`. In „Ergänzungen“ (Verlauf) steht noch „Blatt“ = Arena.
 

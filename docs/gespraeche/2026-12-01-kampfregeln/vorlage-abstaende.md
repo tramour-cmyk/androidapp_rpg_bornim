@@ -37,4 +37,4 @@ Zahlen (Schrittlänge, Reichweiten, Schussweiten) kommen aus Messung und Rechnun
 
 **Folgerungen:** Bei A: Archiv, 2166 Schritt 2 schreibt es so; neuer Vorgang „Reichweiten und Weg je Zug messen“ nach dem Testbuild Kampf. Bei B: 2166 Schritt 2 wie bisher.
 
-Antwort: …
+Antwort: Abstände A (Chef 01.12., 11:42: „Ja, und dann folge ich jetzt dem Votum.“)
