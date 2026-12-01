@@ -278,3 +278,9 @@ git bisect good ec22eecbb0edef657c79009cd300f1ff16fadccf
 git bisect good 081a60d0485f2da137218516868cbad1633f068e
 git bisect bad 9058ed9208e236cabc45a1e0cb36825cd44cb9a9
 # first bad commit: [9058ed9208e236cabc45a1e0cb36825cd44cb9a9] 1275 (1352a A): Taumeln, ein Fünftel Lebensverlust seit der Ansage lässt den großen Schlag ins Leere gehen
+
+== Nachtrag 01.12., 06:30 (Prüfer Patrick 2156-Ü6): Zauberlehrling–Riesenspinne S in Gegenprobe B
+B mit N=3000 (Rauschen ausgeschlossen, übrige 15 Spinne-Halbzellen auf ±0,1): S 100 (100) · 4.8 (5.3) FALSCH, größte Abweichung Runden 0.51
+B und dazu Netz verbrennen aus (kerbe.gd:934 netz_verbrennt nicht gerufen): S 99 (100) · 5.3 (5.3), Runden 0.06, KERBE930 gut: 0 Abweichungen
+Ursache: Regel 19 Netz verbrennen (Funkenpfeil des Zauberlehrlings bricht das angesagte Netz), eingeführt 8909aba5e9 (1541, 17.11.),
+kerbe.gd:933-934; glut2.py kennt es nicht (kein „verbrenn“ in glut2.py). Vierte Regel für den Nachzug in 2157.
