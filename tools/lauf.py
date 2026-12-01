@@ -626,11 +626,13 @@ def startmarken():
         if name not in aus or d > aus[name]: aus[name] = d
     return aus
 
+SPERR_ROLLEN = r"(?:Alter Ego|\w+)(?:, (?:Alter Ego|\w+))*"  # 2168: „Start Alter Ego, Kampf“ las lauf.py als Rolle „Alter“ (Fachkraft)
+
 def startsperren():
     """Alle (Rolle, Zeitpunkt) aus den Startsperren im Protokoll, auch die von Ford von Hand geschriebenen (837)."""
     aus = []
     for l in lesen(os.path.join(DOCS, "ARBEIT-BETRIEB.md")).splitlines():
-        m = re.search(r"Startsperre (\d\d):(\d\d) Start (\w+(?:, \w+)*)", l)
+        m = re.search(r"Startsperre (\d\d):(\d\d) Start (%s)" % SPERR_ROLLEN, l)
         if not m: continue
         d = JETZT.replace(hour=int(m.group(1)), minute=int(m.group(2)), second=0, microsecond=0)
         k = re.match(r"- \d\d:\d\d (\d\d)\.(\d\d)\.:", l)
@@ -663,7 +665,7 @@ def start_eintraege(text, jahr):
     import rufname
     aus = []
     for l in text.splitlines():
-        m = re.search(r"Startsperre (\d\d):(\d\d) Start (\w+(?:, \w+)*) \(lauf\.py((?:, [^,)]+)*)\)", l)
+        m = re.search(r"Startsperre (\d\d):(\d\d) Start (%s) \(lauf\.py((?:, [^,)]+)*)\)" % SPERR_ROLLEN, l)
         k = re.match(r"- \d\d:\d\d (\d\d)\.(\d\d)\.:", l)
         if not m or not k: continue
         try: d = datetime.datetime(jahr, int(k.group(2)), int(k.group(1)), int(m.group(1)), int(m.group(2)))
@@ -675,6 +677,26 @@ def start_eintraege(text, jahr):
             nr = next((x for x in w if NR_TEIL.fullmatch(x)), None)
             if r and nr: aus.append((d, r, nr, next((x for x in w if x in rufname.ALLE), None)))
     return aus
+
+def marken_fach_weg(marken, alle=None, text=None):
+    """2168 (Sokrates 01.12., 11:01; Fund Disponent 10:38; Nein Volker 12:24): eine Startsperre mit Rufnamen (Fachkraft, startsperre_zeile)
+    nimmt lauf.py aus marken, wenn sie älter als START_PRUEF_MIN ist und keiner ihrer Rufnamen angekommen ist (angekommen_nr): dann war
+    die START-Zeile nur ein Vorschlag, sie sperrt die Rolle nicht und zählt nicht zur Obergrenze. Jüngere bleiben (Sitzung unterwegs),
+    angekommene auch (laufend_setzen zählt dann nur die Sitzung). Sperren ohne Rufnamen (Leitung, Routinen, Ford, Wache) bleiben.
+    alle: Sitzungen (dict id → Sitzung oder Liste, sitzungen_lesen); None = keine bekannt. Rückgabe: Rollen weg."""
+    text = lesen(os.path.join(DOCS, "ARBEIT-BETRIEB.md")) if text is None else text
+    if isinstance(alle, list): alle = {s.get("id", i): s for i, s in enumerate(alle)}
+    alle = alle or {}
+    rufe = {}
+    for d, r, nr, ruf in start_eintraege(text, JETZT.year):
+        if ruf: rufe.setdefault((r, d), []).append(ruf)
+    weg = []
+    for r, d in marken.items():
+        ru = rufe.get((r, d.replace(tzinfo=None)))
+        if not ru or (JETZT - d).total_seconds() < START_PRUEF_MIN * 60: continue
+        if not any(angekommen_nr(r, x, d, alle) for x in ru): weg.append(r)
+    for r in weg: marken.pop(r)
+    return weg
 
 def angekommen_nr(rolle, ruf, d, alle):
     """2012 (2): die Sitzung dieses STARTs ist da: mit Rufname eine Sitzung mit dem Rufnamen im Titel, angelegt ab der Sperre (−5 Min.);
@@ -1980,7 +2002,7 @@ def main():
             import guthaben
             br = guthaben.Bremse(JETZT, lesen(os.path.join(DOCS, "ARBEIT-BETRIEB.md")))
             if br.ober and guthaben.fachkraft(r[0]):
-                if r[3:]: laufend_setzen(br, sitzungen_lesen(r[3:]), startmarken())
+                if r[3:]: mk = startmarken(); lb = sitzungen_lesen(r[3:]); marken_fach_weg(mk, lb); laufend_setzen(br, lb, mk)  # 2168
                 else: print("WARNUNG Handstart ohne Sitzungsliste: Laufende unbekannt, Fachkraft startet nicht; Seiten von list_sessions oder Kurzform anhängen (2002)")
                 for x in br.zeilen(): print(x)
         zs = start_zeilen(r[0], r[1], r[2], ss, bremse=br, zeile=next((d for d in startbar.zeilen_liste() if d["nr"] == r[1]), None) if br and r[1] else None,
@@ -2203,6 +2225,7 @@ def main():
         ausgabe.append("WARNUNG-LAUT Start %s nicht angekommen: Startsperre %s, keine Sitzung %s seither; Disponent: START ausführen oder mit --ohne NR:Grund ausschließen (837)" % (name, d.strftime("%d.%m., %H:%M"), name))
         neue_marken.append(schl)
     for name in nicht_da: marken.pop(name, None)  # (2) zählt nicht als Belegung
+    marken_fach_weg(marken, alle)  # 2168: Fachkraft-Sperre ohne angekommene Sitzung nach START_PRUEF_MIN zählt nicht (Vorschlag)
     if sperre: ausgabe.extend(start_zeilen_schliessen(alle))  # 2012 (2): Auftrag steht/Nachfolger zu, sobald die Fachkraft angekommen ist
     if bremse and bremse.ober:  # 2001: laufende Fachkräfte aus der Sitzungsliste („Laufend“, Kopf), dazu Startsperren unter SPERRE_MIN ohne Sitzung seither
         laufend_setzen(bremse, je_rolle, marken, archiviert=archiviert)
