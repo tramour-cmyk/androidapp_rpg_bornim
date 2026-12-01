@@ -25,6 +25,8 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj (übergibt 05:48).
 
 - Obergrenze A/B hebt nur AE oder Chef auf (16:37).
 
+- Handstart durch den Chef: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (Disponent 01.12., 05:47 ohne Auto, Chef 06:36).
+
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (Chef 08:48).
 
 ## Offene Fäden
