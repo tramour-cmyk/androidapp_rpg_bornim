@@ -7,12 +7,17 @@ Geprüft an: DESIGN-GEGNER.md 10–12, DESIGN-GLUT.md 41–50, DESIGN-KAMPF.md 3
 
 **Frage:** Du hast „Millimeterpapier“ gesagt, damit Figuren mit eigenem Umriss frei zueinander stehen und sich mit ihrem Angriff erreichen. Das ist so gebaut. Offen ist, was „nah“, „mittel“, „fern“ genau heißt. Die Regeltexte sagen heute nah, fern, weit; du sagst nah, mittel, fern. Dazu fehlen im Spiel drei Dinge: Gegner haben keine eigene Reichweite (arena.gd 75: 0), es gibt keine Schussweite (werte.json 318: null, also nie „weit“), und der Weg je Zug steht nur in Feldern (werte.json 18). Wie sollen die Abstände festgelegt werden?
 
-**Votum:** „Abstände A“:
-1. **Griff** (Körper an Körper): kein Abstand, sondern ein Zustand aus „nah“. Gebaut ist er schon (Handlung Griff, Faustkampf ab 25: Gegriffener kann nicht weg).
-2. **Nah:** Mein Angriff erreicht ihn oder seiner mich. Jeder Angriff bekommt seine Reichweite: Faust kurz, Schwert mittel, Speer und vorgestreckter Wolfsbiss lang. Wer die längere Waffe hat, ist zuerst „nah“.
-3. **Mittel:** nicht nah, aber in einem Zug heranzukommen. Das hängt von der Figur ab: Ein Wolf hat mehr „mittel“ als ein Untoter. Wurf, Bogen und Zauber wirken gut.
-4. **Fern:** mehr als ein Zug weg. Nur Bogen und Zauber mit Reichweite; noch weiter heißt fliehen.
-5. „Feld“ verschwindet aus den Regeln; gerechnet wird in der 2D-Lage. Zahlen (Reichweiten, Weg je Zug, Schussweite) kommen aus Messung an den Modellen und der Rechnung 444, nicht geschätzt.
+**Votum:** „Abstände A“ (nach Gutachten 11:30, ersetzt Votum 11:22):
+1. Gemessen wird immer aus Sicht der Figur, die am Zug ist. Der Wolf kann für den Helden „mittel“ sein und der Held für den Wolf „nah“.
+2. **Nah:** mein Nahangriff reicht. Wer die längere Waffe hat, erreicht den anderen zuerst.
+3. **Mittel:** Weg und Schlag gehen noch in diesem Zug. Ein schneller Wolf hat mehr „mittel“ als ein Untoter.
+4. **Fern:** alles darüber; hier wirken Bogen und Zauber bis zu ihrer Schussweite. Fliehen heißt, den Rand der Arena erreichen.
+5. **Gebunden:** ein Zustand statt eines Abstands. Griff, Netz, festgesaugter Egel und Liegen wirken gleich: kein Weg, bis man sich löst.
+6. Der Weg zählt in Schritten fester Länge. So bleiben Kerben ganze Zahlen, und der Wachschuss löst je Schritt aus. Das Wort „Feld“ fällt weg.
+7. Waffenlängen heißen kurz, normal, lang; „mittel“ ist nur noch ein Abstand.
+8. Lange Tiere (Wolf, Krogg) rechnen mit ihrer echten Form, nicht mit einem Kreis.
+9. Am Handy: beim Planen zwei Ringe am Boden um den Helden („Schlag reicht“, „Weg und Schlag reichen“), beim Antippen eines Gegners sein Ring; Bild dazu legen wir dir vor.
+Zahlen (Schrittlänge, Reichweiten, Schussweiten) kommen aus Messung und Rechnung 444; Film vor main.
 
 **Berührt:** 2166 Schritt 2 (Text, wartet darauf), DESIGN-GEGNER 1, DESIGN-GLUT 3 und 20, DESIGN-KAMPF 319, LISTE-GLOSSAR; Code danach: arena.gd (Gegnerreichweite, Schussweite), werte.json (Reichweite je Angriff, Weg je Zug), glut2.py und kerbe.gd (Stufen); 1589.2 (offene Frage Gegnerreichweite).
 
@@ -26,9 +31,9 @@ Geprüft an: DESIGN-GEGNER.md 10–12, DESIGN-GLUT.md 41–50, DESIGN-KAMPF.md 3
 - Kerben und Rechnung (kerbe.gd 17–19, glut2.py) rechnen mit Stufen 0, 1, 2.
 
 **Auswertung:**
-- **A (Empfehlung):** Griff, nah, mittel, fern wie oben; Text in 2166 Schritt 2, Zahlen danach als eigener Vorgang aus Messung und 444, Film vor main.
+- **A (Empfehlung):** wie oben (Gutachten `entwurf/2166/gutachten-abstaende.md`); Text in 2166 Schritt 2, Zahlen danach als eigener Vorgang aus Messung und 444, Film vor main.
 - **B:** Regeltexte bleiben bei nah, fern, weit mit festen Stufen; nur „Feld“ wird „Abstandsstufe“.
-- **Stärkstes Gegenargument gegen A:** „mittel“ je Figur verschieden ist schwerer zu lesen als feste Stufen. Entkräftet: der Spieler sieht nur das Wort über dem Gegner; das Spiel rechnet es aus, und genau so fühlt sich ein schneller Wolf richtig an.
+- **Stärkstes Gegenargument gegen A:** das Wort über dem Gegner kann wechseln, ohne dass sich jemand bewegt (etwa wenn ein Netz den Helden langsamer macht), und Ringe bringen Unruhe ins Hochformat. Entkräftet: der Wechsel ist ehrliche Information, und die Ringe erscheinen nur beim Planen.
 
 **Folgerungen:** Bei A: Archiv, 2166 Schritt 2 schreibt es so; neuer Vorgang „Reichweiten und Weg je Zug messen“ nach dem Testbuild Kampf. Bei B: 2166 Schritt 2 wie bisher.
 
