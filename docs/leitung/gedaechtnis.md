@@ -1,6 +1,6 @@
 # Gedächtnis der Leitung (Alt: Git)
 
-Sitzung session_01Hmoj79LY43wHo1p38yoqgj.
+Sitzung session_01Hmoj79LY43wHo1p38yoqgj (übergibt 05:48).
 
 ## Geltende Lehren
 
@@ -29,12 +29,13 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj.
 
 ## Offene Fäden
 
-- AE …77QWN2 (Tiefe 0, Chef 05:44): startet Disponent und Sokrates neu.
-- 1773, 1966 Rundblick.
-- 2126 Clara fertig (41,80 $); Vorlage 2126 A bei AE (Chef-Lesung 22:40); Arne 1 Fehler gegen Clara 0 vor Bildlauf klären.
-- 2156 (glut2-Abweichung) vor Testbuild Kampf.
-- 1694 Halt, Vorlage an Chef. 2045 wartet 2150; 709 wartet 2151.
+- AE …77QWN2 (Tiefe 0, Chef 05:44). Disponent startet wohl der Chef (05:45).
+- 2126 Vorlage A beim Chef (Telegram 30.11., 22:41); Arne 1 / Clara 0 vor Bildlauf klären.
+- Reihe: 2147, 1589.6, 2152 Prüfer-Ja auf Zweigen; 2065 gekürzt, dann 1588; 2156 läuft (20 $); dann 709, Testbuild Kampf.
+- Warten: 2153, 2045, 1607, Figur.
+- Sperre 2092 erweitern (R181) vorlegen.
+- 1694 Halt, Vorlage an Chef. 1773, 1966 Rundblick.
 
 ## Übergabe
 
-- 30.11., 22:26, `…76uniW` (~415 Tsd.): 18:24–22:24 im Archiv; gemischt 2086, 2124, 2127-Nachbesserung; an den Chef 1720 A, 709 A (gebilligt). Chef 22:26 A (Arena mit Kerben, Archiv), 2152 neu; nachts 2 Fachkräfte. Letzte Antwort: 22:28. Nachfolger: Sokrates – Leitung.
+- 01.12., 05:48, `…79LY43` (~210 Tsd.): Archiv 22:36–05:45; Vorlagen 2126, Neustart-Kette (Handstart 05:44); 2155, 2156 neu. Letzte Antwort: 05:46. Nachfolger: Sokrates – Leitung.
