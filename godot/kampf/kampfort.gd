@@ -1243,13 +1243,12 @@ func _frage_treffpunkt(f, t, plaetze := {}) -> bool:
 func _antwort_treffpunkt(ids: Array) -> void:
 	var a = figures.get(ids[0])
 	var z = figures.get(ids[1])
-	# die Gefährten des Angreifers, die mit dem Angriff den Platz tauschen (863), stehen für die Frage schon am neuen Platz
+	# wer mit dem Angriff den Platz tauscht (863, Mars._trifft gibt nur die neuen Plätze), steht für die Frage schon dort
 	var merk: Array = []
-	var gezeigt: Dictionary = shown.get("places", {}) if shown is Dictionary else {}
 	if a != null and ids.size() > 2:
 		for id in ids[2]:
 			var g = figures.get(id)
-			if g != null and g != a and g.fighter.side == a.fighter.side and gezeigt.get(id) != ids[2][id]:
+			if g != null and g != a:
 				merk.append([g, g.position])
 				g.position = _spot_pos(g.fighter, ids[2][id])
 	treff_answer = a == null or z == null or a.treffpunkt_da(z)

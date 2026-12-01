@@ -2041,7 +2041,8 @@ func _trifft(f: Fighter, t: Fighter) -> bool:
 		_leap_forward(f)
 	var plaetze := {}
 	for x in all:
-		plaetze[x.id] = x.place
+		if x.place != vorher[x.id]:
+			plaetze[x.id] = x.place
 		x.place = vorher[x.id]
 	if treffpunkt_frage.call(f, t, plaetze):
 		return true
