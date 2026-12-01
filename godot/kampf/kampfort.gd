@@ -1228,14 +1228,14 @@ func _react(t, intent) -> String:
 ## 709 Schritt 2 (Chef 01.12., 08:33; F10 „Kein Angriff geht daneben“): die Regeln fragen vor dem Würfeln eines Nahangriffs, ob
 ## [f] an [t] einen Treffpunkt hat (Figur.treffpunkt_da); wie der Ring (_react): ein Takt in beats, das Bild antwortet, wenn alle
 ## früheren gespielt sind (Stellungen aktuell). Vorbild: Animations-Ereignis zum Aufschlag (Unreal AnimNotify, Unity AnimationEvent)
-func _frage_treffpunkt(f, t) -> bool:
+func _frage_treffpunkt(f, t, plaetze := {}) -> bool:
 	if treff_fort:
 		return true
 	if OS.get_thread_caller_id() == OS.get_main_thread_id():     # Regeln ohne Regelfaden (Tests): gleich antworten, sonst hielte er an
-		_antwort_treffpunkt([f.id, t.id])
+		_antwort_treffpunkt([f.id, t.id, plaetze])
 		treff_sem.wait()
 		return treff_answer
-	_post({"treffpunkt": [f.id, t.id]})
+	_post({"treffpunkt": [f.id, t.id, plaetze]})
 	treff_sem.wait()
 	return treff_answer
 
@@ -1243,7 +1243,18 @@ func _frage_treffpunkt(f, t) -> bool:
 func _antwort_treffpunkt(ids: Array) -> void:
 	var a = figures.get(ids[0])
 	var z = figures.get(ids[1])
+	# die Gefährten des Angreifers, die mit dem Angriff den Platz tauschen (863), stehen für die Frage schon am neuen Platz
+	var merk: Array = []
+	var gezeigt: Dictionary = shown.get("places", {}) if shown is Dictionary else {}
+	if a != null and ids.size() > 2:
+		for id in ids[2]:
+			var g = figures.get(id)
+			if g != null and g != a and g.fighter.side == a.fighter.side and gezeigt.get(id) != ids[2][id]:
+				merk.append([g, g.position])
+				g.position = _spot_pos(g.fighter, ids[2][id])
 	treff_answer = a == null or z == null or a.treffpunkt_da(z)
+	for m in merk:
+		m[0].position = m[1]
 	if OS.get_environment("SCHAU_709") != "":
 		print("709 Frage %s an %s: %s" % [ids[0], ids[1], treff_answer])
 	treff_sem.post()

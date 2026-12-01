@@ -107,7 +107,7 @@ const MSG547_STOSS := [["{0} springt {1} an. {1} wird zurückgestoßen.", "{0} l
 	["{0} wirft sich auf {1}. {1} hält dem Gewicht kaum stand.", "{0} throws itself at {1}. {1} barely withstands the weight."]]
 var sturz_zwischentext := true
 ## 709 Schritt 2: das Bild sagt vor dem Würfeln eines Nahangriffs, ob der Angreifer einen Treffpunkt hat (kampfort.gd
-## _frage_treffpunkt: (Angreifer, Ziel) -> bool); ohne Bild leer, dann wird gewürfelt wie bisher
+## _frage_treffpunkt: (Angreifer, Ziel, Plätze) -> bool); ohne Bild leer, dann wird gewürfelt wie bisher
 var treffpunkt_frage := Callable()
 ## 702 C: Aufstehen ohne Zugverlust, Homers Zeilen [702.auf] und [702.auf.sturz] (STORY-SPIEL.md, 712)
 const MSG702_AUF := [["{0} fängt sich wieder.", "{0} recovers."],
@@ -2032,7 +2032,18 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 func _trifft(f: Fighter, t: Fighter) -> bool:
 	if quick_run or not treffpunkt_frage.is_valid() or t == null:
 		return true
-	if treffpunkt_frage.call(f, t):
+	# der Nahkämpfer der Gegner von hinten tauscht beim Angriff nach vorn (863, _strike _leap_forward): gefragt wird mit den Plätzen
+	# danach, getauscht erst, wenn er angreift
+	var vorher := {}
+	for x in all:
+		vorher[x.id] = x.place
+	if f.side == "FOES" and String(f.b.get("art", "nah")) == "nah":
+		_leap_forward(f)
+	var plaetze := {}
+	for x in all:
+		plaetze[x.id] = x.place
+		x.place = vorher[x.id]
+	if treffpunkt_frage.call(f, t, plaetze):
 		return true
 	_say(fmt(pick("MSG72_WAITS"), lang, [f.name(lang)]), f.id)
 	return false
