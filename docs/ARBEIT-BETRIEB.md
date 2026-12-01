@@ -112,3 +112,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 20:32 01.12.: Start Kampf Tanja 2170 Stufe 2 (session_01Hmoj79nVG7c1x7ZY4EV4PU), Deckel 30 $ (Sokrates 20:33); Ulrike 2154 archiviert, 5,09 $ gebucht. Platz 1 Silke 709. 2154 danach auf nächsten freien Platz (Entscheid 20:33).
 - 21:08 01.12.: Notstart Kampf 2174 Ute (Sperrprüfung erkennt Zeile 2174 nicht, Fund für 2172; Sokrates 21:12, Chef 21:04 „Ja, so machen wir das.“). Tanja 2170 archiviert, 4,98 $ gebucht. Silke 709 offen, wartet auf Chef (10,42 $).
 - 21:42 01.12.: Startsperre 21:42 Start Sokrates (selbst; Nachfolger auf Wort Sokrates 21:43, Übergabe gedaechtnis.md 16bba27c8c, Vorgänger …7LF8RUiwhfTpTS6KR 341 Tsd.). Silke 709 (…bsh) archiviert, 10,43 $ auf 709 gebucht; 709 ruht bis nach Testbuild Kampf (A, Chef 👍 21:10, Nachricht 5309).
+- 21:54 01.12.: Startsperre 21:54 Start Technik (lauf.py, Technik 1720 Tanja; Sokrates 21:54, Chef 21:53 „Laufen 2 Fachkräfte.“)
