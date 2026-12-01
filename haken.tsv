@@ -1680,3 +1680,4 @@
 2026-12-01 08:30:27	commit-pruefung	docs/chefsache/entscheiden/709.md: Abgleich nennt Archivtreffer nicht: 709 A, Treffpunkt je Angriff, Deckel 70 $ (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg 1098 A zurück)	main
 2026-12-01 10:52:33	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	ccr-769e28ab-7vxevi
 2026-12-01 14:11:30	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/kampf-709b
+2026-12-01 15:02:39	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/kampf-709b
