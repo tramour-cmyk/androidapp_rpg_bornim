@@ -34,6 +34,8 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
+- Nacht 01./02.12. (Chef 22:43): B303 ohne Testbitte, dann 2170 St. 2, 2154 auf kampf-testbuild; 1720, dann 1694; 709 und Testbitte morgens an den Chef.
+
 - Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand nach meiner Reihe (21:04).
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
