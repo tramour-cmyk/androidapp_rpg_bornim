@@ -15,8 +15,8 @@ Sitzung: siehe Übergabe.
 - Keine Regel gegen Praktisches (12:12).
 - Neueres Chefwort gilt; Widerspruch: Chef löst.
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Kampf: erst DESIGN-GEGNER, -GLUT lesen.
-- Laufendes nie für neue Regel anhalten.
+- Kampf: DESIGN-GEGNER, -GLUT lesen.
+- Laufendes nie für Regel anhalten.
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
 - Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo.
 - Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (25.11.).
@@ -44,4 +44,4 @@ Sitzung: siehe Übergabe.
 
 ## Übergabe
 
-- 01.12., 21:42 `…pTS6KR` (341 Tsd.): Werkzeug-Stopp, Starts von Hand; 2174 Ute führt Kampfzweige zusammen, dann Testbuild ohne 709 (Chef 21:10) an Technik; 709, 2170 St. 2, 2154 ruhen danach. Letzte Antwort: 709 A eingetragen. Nachfolger: Sokrates – Leitung.
+- 01.12., 21:42 `…pTS6KR`: Werkzeug-Stopp, Starts von Hand; 2174 Ute führt Kampfzweige zusammen, dann Testbuild ohne 709 (Chef 21:10) an Technik; 709, 2170 St. 2, 2154 ruhen danach. Letzte Antwort: 709 A eingetragen. Nachfolger: Sokrates – Leitung.
