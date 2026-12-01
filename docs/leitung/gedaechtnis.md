@@ -1,7 +1,5 @@
 Sitzung: siehe Übergabe.
 
-Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
-
 ## Geltende Lehren
 
 - Vorlage erst nach Archivsuche zum Gegenstand (Herkunft, Chefworte, Vorgänge) und frischem Leser; nie aus dem Kopf (Chef 01.12., 10:50).
@@ -39,8 +37,7 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
 - Disponent …77TfNu (Sonnet, auto); Stundenrunde von Hand bis 2167. Wache …79dvKb.
-- Testbuild Kampf wartet auf: 2147, 1589.6, 2152, 2065, 2156, 2024. Läuft 1588 (Film frei). Reihe: 2157 (20 $), 2166 Text, 2168, 2068, 709.
-- 2164 nach Reihe; bis dahin Stand nach Prüfer-Ja von Hand.
+- Testbuild Kampf wartet auf: 2147, 1589.6, 2152, 2065, 2156, 2024. Reihe: 2166, 709, 2170.
 - 2126, 1607 ruhen bis Testbuild; 2167 neu.
 - 2092 (R181), 1694 vorlegen; 1773, 1966 Rundblick.
 
