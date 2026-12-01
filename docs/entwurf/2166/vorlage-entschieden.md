@@ -40,4 +40,4 @@ Antwortform: „2166 A“, „2166 B“ oder je Nummer anders („2166 A, aber 4
 
 **Folgerungen:** Bei A: Archiveintrag, Auftrag an Regeln (Text), 12–26 entscheide ich nach Vorschlag und trage es ein (du kannst zurückdrehen); Code-Vorgänge nach dem Testbuild Kampf. Bei B: ich lege dir die elf einzeln vor.
 
-Antwort: …
+Antwort: 2166 A, alle elf (Chef 01.12., 11:12; Zusätze zu 1 und 5, Archiv)
