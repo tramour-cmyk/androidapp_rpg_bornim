@@ -2,7 +2,7 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 01.12., 05:56 (lauf.py)
+**Stand:** 01.12., 05:59 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
@@ -13,3 +13,5 @@
 | Alter Ego | [Alter Ego – Supervisor (30.11.)](https://claude.ai/code/session_01Hmoj77QWN2Bz5wnUZ6WEg6) | Betrieb | – | 01.12., 05:44 |
 | Disponent | [Disponent – Büro (01.12., 05:47)](https://claude.ai/code/session_01Hmoj76bCmpAZ1x7TX81X6X) | Betrieb | – | 01.12., 05:47 |
 | Sokrates | [Sokrates – Leitung (01.12.)](https://claude.ai/code/session_01Hmoj79MBk358u6HnEF4v6i) | Betrieb | – | 01.12., 05:48 |
+| Kampf | [Olga – in Arbeit – 2154 – Wiederholrot dreh_2065: 2× rot …](https://claude.ai/code/session_01Hmoj79N74NLtG11YbibmvD) | 2154 | – | 01.12., 05:58 |
+| Werkzeug | [Paula – in Arbeit – 2077 – offene Übergabe](https://claude.ai/code/session_01Hmoj78Cc2bettBq1EbfX1Y) | 2077 | – | 01.12., 05:58 |
