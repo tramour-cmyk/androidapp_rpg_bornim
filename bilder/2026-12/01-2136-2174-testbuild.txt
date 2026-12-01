@@ -214,3 +214,13 @@ DREH2065: 0 Fehler bei 173 Stellungen am Gegner, 23 Figurarten in 23 Probekämpf
 
 ## Fund: Krogg und Grak in wege_15894 ohne Angriff
 Testbuild: Krogg sagt Prankenhieb mit Ring an (2024), der Kampf steht danach im Autopilot-Test still (40 s ONGOING); auf main gleich bei Grak (Schwerer Hieb mit Ring). Messlauf mit Meldungen und Gang je Bild: krogg /Stehen bis Ende.
+
+## Nachtrag 2174-Ü3 (01.12., 22:00): Schüsse des Goblin-Spähers, selber Stand, treffen_709 GEGNER=SCOUT,SCOUTS (FIGHTER/CLERIC, Seed 7)
+Gezählt: Zeilen „601 Pfeil“ (kampf_ui.gd:1954, nur Figuren mit Schussbewegung, kampf_ui.gd:1780, also nur der Späher) je Kampf.
+Kampf SCOUT/FIGHTER: WON nach 1952 Bildern | Pfeile 2, davon Treffer 2
+Kampf SCOUT/CLERIC: WON nach 2158 Bildern | Pfeile 3, davon Treffer 3
+Kampf SCOUTS/FIGHTER: ONGOING nach 2704 Bildern | Pfeile 7, davon Treffer 2
+Kampf SCOUTS/CLERIC: ONGOING nach 2704 Bildern | Pfeile 8, davon Treffer 5
+Goblin-Späher zusammen: 20 Schüsse, 12 Treffer.
+
+Zum Hinweis Ingolf 21:52 (Krogg am Ring): im Probekampf treffen_709 (eigene Schleife wie der Kampfort, Ring schließt nach kampfort.gd:1378) greift Krogg an: bugbear 9 Treffer, KROGG/CLERIC WON; der Stillstand zeigt sich nur in wege_15894 (Engine.time_scale 3).
