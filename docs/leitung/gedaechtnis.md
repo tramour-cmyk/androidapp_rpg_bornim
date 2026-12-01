@@ -1,4 +1,4 @@
-# Gedächtnis der Leitung (Alt: Git)
+Sitzung session_01Hmoj787YBJH6fpWGXXqj34 (seit 01.12., 10:27, Handstart Chef, Auto; Vorgänger …79MBk3 archiviert, gebucht von Alter Ego …79EzSA).
 
 Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
