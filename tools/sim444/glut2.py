@@ -111,8 +111,8 @@ def kampf(W, H, held, mon_name, rng, opt):
         gr = next((x for x in E["gruppen"].values() if art in x["arten"]), None)     # Faktoren werte.json „exemplar“ = Wortlaut Z. 261
         if g.boss or gr is None or rng.random() < E["gewoehnlich"]:
             continue
-        for k, f in gr["merkmale"][rng.choice(sorted(gr["merkmale"]))].items():
-            setattr(g, k, getattr(g, k) * f)
+        for wk, wf in gr["merkmale"][rng.choice(sorted(gr["merkmale"]))].items():
+            setattr(g, wk, getattr(g, wk) * wf)
         g.leben = max(1, round(g.leben))
     start = 0 if leit.ueb else 1
     for g in feld:
