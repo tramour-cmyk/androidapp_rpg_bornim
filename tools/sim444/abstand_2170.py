@@ -28,8 +28,8 @@ KAMPF_ART = {"RATS": "giant_rat", "WOLVES": "wolf", "GRIMM": "dire_wolf", "SPIDE
              "GRABHUNDE": "ghoul", "KROGG": "bugbear", "GRAK": "hobgoblin_captain"}
 HAUPT = ["Biss", "Hauer", "Hieb"]
 # Waffe der Herkunft (werte.json herkuenfte) -> gemessene Waffe im Spiel (Hieb ohne Schild); Dolche und Faust nicht gemessen
-WAFFE_MESS = {"Einhänder": "longsword", "Stumpfe Waffen": "quarterstaff"}
-ERSATZ = "quarterstaff"     # für Dolche (nicht gemessen): kürzeste gemessene Waffe, nur für die Rechnung, Frage
+WAFFE_MESS = {"Einhänder": "longsword", "Stumpfe Waffen": "quarterstaff", "Dolche": "dagger"}
+ERSATZ = "quarterstaff"     # Faust (Bogen in der Hand) nicht gemessen; zählt nur ohne Fernaktion, nur für die Rechnung, Frage
 
 
 def lies():
@@ -67,29 +67,64 @@ def lies():
     return m
 
 
+def name(ken, key):
+    """Messschlüssel -> Name: Kennung -> Art (werte.json kennungen), Kit bleibt angehängt (Skelett:speer)."""
+    base, _, kit = key.partition(":")
+    return ken[base] + (":" + kit if kit else "") if base in ken else key
+
+
 def zahlen(m, W):
     ken = {k: v["art"] for k, v in W["kennungen"].items() if isinstance(v, dict)}
     held = "held:FIGHTER:longsword"
     schritt = m["gang"][held]["schritt"]
-    reich, quelle = {}, {}
-    for kid, art in ken.items():
-        a = m["angriff"].get(kid, {})
+    reich, quelle, je = {}, {}, {}
+    for key in m["kapsel"]:
+        if key.split(":")[0] not in ken:
+            continue
+        a = m["angriff"].get(key, {})
         hn = next((h for h in HAUPT if h in a), None)
         if hn is None:
-            reich[art], quelle[art] = None, "kein Nahangriff"
+            je[name(ken, key)] = (None, "kein Nahangriff")
             continue
         e = a[hn]
-        if "treffer" in e:
-            reich[art], quelle[art] = e["treffer"], f"{hn} Trefferbild"
+        je[name(ken, key)] = (e["treffer"], f"{hn} Trefferbild") if "treffer" in e else \
+            (e["stand"], f"{hn} Stand beim Aufschlag (keine Kopfknochen)")
+    for art in ken.values():
+        kits = sorted(x for x in je if x == art or x.startswith(art + ":"))
+        if len(kits) == 1:
+            reich[art], quelle[art] = je[kits[0]]
         else:
-            reich[art], quelle[art] = e["stand"], f"{hn} Stand beim Aufschlag (keine Kopfknochen)"
+            reich[art] = statistics.median(je[x][0] for x in kits)
+            quelle[art] = "Median der Kits %s (%s)" % (", ".join(x.split(":")[1] for x in kits), je[kits[0]][1])
     start = {ken[KAMPF_ART[k]]: v for k, v in m["start"].items()}
     feld = statistics.median(max(0.0, start[a] - max(0.0, reich[a] or 0.0)) for a in start)
     k = max(1, round(feld / schritt))
-    hw = {}
-    for name, (kl, key) in {"longsword": ("FIGHTER", "held:FIGHTER:longsword"), "quarterstaff": ("WIZARD", "held:WIZARD:quarterstaff")}.items():
-        hw[name] = m["angriff"][key]["Hieb"]["treffer"]
-    return {"schritt": schritt, "feld": feld, "k": k, "reich": reich, "quelle": quelle, "start": start, "held_waffe": hw, "ken": ken}
+    hw = {w: m["angriff"][key]["Hieb"]["treffer"] for w, key in
+          {"longsword": "held:FIGHTER:longsword", "quarterstaff": "held:WIZARD:quarterstaff", "dagger": "held:ROGUE:dagger"}.items()}
+    return {"schritt": schritt, "feld": feld, "k": k, "reich": reich, "quelle": quelle, "je": je, "start": start, "held_waffe": hw, "ken": ken}
+
+
+def offene(m, Z):
+    """Arten, deren Hauptwert fraglich ist: unter 0, ohne Spitze (nur Stand), oder Spitze im Trefferbild mehr als 0,3 m vor oder hinter
+    der weitesten im ganzen Angriff (Trefferzeit trifft nicht die Spitze)."""
+    out = {}
+    for key in m["kapsel"]:
+        if key.split(":")[0] not in Z["ken"]:
+            continue
+        nm = name(Z["ken"], key)
+        r, q = Z["je"][nm]
+        a = m["angriff"].get(key, {})
+        hn = next((h for h in HAUPT if h in a), None)
+        g = []
+        if r is not None and r < 0:
+            g.append(f"{r:.2f} m unter 0")
+        if "Stand" in q:
+            g.append("ohne Kopfknochen, nur Stand")
+        if hn and "treffer" in a[hn] and a[hn]["weiteste"] - a[hn]["treffer"] > 0.3:
+            g.append(f"weiteste {a[hn]['weiteste']:.2f} statt {a[hn]['treffer']:.2f} im Trefferbild")
+        if g:
+            out[nm] = ", ".join(g)
+    return out
 
 
 def abstand_opt(Z, H, waffe):
@@ -153,16 +188,20 @@ def schreibe(m, Z, W):
     ar["weg_je_zug_schritte"] = {t: f * Z["k"] for t, f in w["kerbe"]["frei"].items()}
     ar["glut_weg_schritte"] = Z["k"]
     ar["_kapsel_je_art"] = q + ", KAPSEL: Halbmesser r, Länge, Achse (laengs, quer, kreis), Vorderkante vorn (m, vom Punkt der Figur)"
-    ar["kapsel_je_art"] = {Z["ken"].get(k, k): v for k, v in m["kapsel"].items()}
+    ar["kapsel_je_art"] = {name(Z["ken"], k): v for k, v in m["kapsel"].items()}
     ar["_reichweite_je_angriff"] = (q + ", ANGRIFF: m vor der eigenen Vorderkante; treffer = Spitze im Trefferbild, weiteste = im "
                                     "ganzen Angriff, stand = Stand im Spiel beim Aufschlag (bite/hieb [0]); Held und Söldner je Klasse "
                                     "und Waffe; Bogen: Hieb mit Bogen in der Hand (kein Nahangriff). Hauptwert je Art: reichweite_art")
-    ar["reichweite_je_angriff"] = {Z["ken"].get(k, k): v for k, v in m["angriff"].items()}
-    ar["_reichweite_art"] = "Rechnung abstand_2170.py: Hauptangriff (Biss, Hauer, Hieb), Quelle je Art in reichweite_art_quelle"
+    ar["reichweite_je_angriff"] = {name(Z["ken"], k): v for k, v in m["angriff"].items()}
+    offen = offene(m, Z)
+    ar["_reichweite_art"] = ("Rechnung abstand_2170.py: Hauptangriff (Biss, Hauer, Hieb), Quelle je Art in reichweite_art_quelle; "
+                             "OFFEN, Frage 2170 (f): welcher Wert gilt (Spitze im Trefferbild oder Stand im Spiel); fraglich: "
+                             + "; ".join(f"{k} ({v})" for k, v in offen.items()))
+    ar["reichweite_art_offen"] = sorted(offen)
     ar["reichweite_art"] = Z["reich"]
     ar["reichweite_art_quelle"] = Z["quelle"]
     ar["_gang_je_art"] = q + ", GANG: gehen und rennen in m/s (figur._mps)"
-    ar["gang_je_art"] = {Z["ken"].get(k, k): {"gehen": v["gehen"], "rennen": v["rennen"]} for k, v in m["gang"].items()}
+    ar["gang_je_art"] = {name(Z["ken"], k): {"gehen": v["gehen"], "rennen": v["rennen"]} for k, v in m["gang"].items()}
     ar["_startabstand"] = q + ", START: Lücke Kapsel zu Kapsel, nächstes Paar Held/Gegner zu Kampfbeginn (Probekampf, Seed 7)"
     ar["startabstand"] = {Z["ken"][KAMPF_ART[k]]: v for k, v in m["start"].items()}
     ar["_schussweite_je"] = ("2170: am Modell nicht messbar (FERN-Zeilen der Messung); ohne Regel null. Offen: Frage 2170 "
@@ -187,16 +226,21 @@ def ausgabe(m, Z, W, H, herk, faelle, roh, n):
     print("## Zahlen\n")
     print(f"- Schritt {Z['schritt']:.2f} m (Held, Gehen); Feld alt {Z['feld']:.2f} m; K = {Z['k']} Schritte je Feld")
     print(f"- Weg je Zug frei: schnell {2 * Z['k']}, normal {Z['k']}, langsam 0 Schritte; je Glut {Z['k']} Schritte")
-    print(f"- Held Hieb im Trefferbild: Langschwert {Z['held_waffe']['longsword']:.2f} m, Stab {Z['held_waffe']['quarterstaff']:.2f} m "
-          f"(Dolche nicht gemessen, gerechnet wie Stab)\n")
+    print(f"- Held Hieb im Trefferbild: Langschwert {Z['held_waffe']['longsword']:.2f} m, Stab {Z['held_waffe']['quarterstaff']:.2f} m, "
+          f"Dolch {Z['held_waffe']['dagger']:.2f} m (Faust nicht gemessen, nur ohne Fernaktion wie Stab)\n")
     print("| Art | Tempo | Kapsel r | Länge | Achse | Reichweite | Quelle | Start | Gehen m/s |")
     print("|---|---|---|---|---|---|---|---|---|")
-    inv = {v: k for k, v in Z["ken"].items()}
-    for art in Z["ken"].values():
-        kp = m["kapsel"][inv[art]]
-        r = Z["reich"][art]
-        print(f"| {art} | {tg.get(art, '–')} | {kp['r']:.2f} | {kp['laenge']:.2f} | {kp['achse']} | "
-              f"{'–' if r is None else f'{r:.2f}'} | {Z['quelle'][art]} | {Z['start'][art]:.2f} | {m['gang'][inv[art]]['gehen']:.2f} |")
+    for key, kp in m["kapsel"].items():
+        if key.split(":")[0] not in Z["ken"]:
+            continue
+        nm = name(Z["ken"], key)
+        art = nm.split(":")[0]
+        r, q = Z["je"][nm]
+        print(f"| {nm} | {tg.get(art, '–')} | {kp['r']:.2f} | {kp['laenge']:.2f} | {kp['achse']} | "
+              f"{'–' if r is None else f'{r:.2f}'} | {q} | {Z['start'][art]:.2f} | {m['gang'][key]['gehen']:.2f} |")
+    print("\nReichweite je Art für die Rechnung (Kits: Median): " + ", ".join(
+        f"{a} {'–' if r is None else f'{r:.2f}'}" for a, r in Z["reich"].items()))
+    print("\nFraglich (in werte.json „reichweite_art_offen“, Frage 2170 f): " + "; ".join(f"{k}: {v}" for k, v in offene(m, Z).items()))
     print("\n## Lage zu Zugbeginn des Helden (neu, alle Herkünfte, Anteil nah / mittel / fern)\n")
     print("| Fall | nah | mittel | fern | Sieg alt | Sieg neu |")
     print("|---|---|---|---|---|---|")

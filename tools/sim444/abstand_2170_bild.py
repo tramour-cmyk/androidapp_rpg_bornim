@@ -28,23 +28,31 @@ def main(png, commit):
     breit, hoch = 1080, 2340
     img = Image.new("RGB", (breit, hoch), (18, 16, 14))
     d = ImageDraw.Draw(img)
-    f0, f1, f2 = ImageFont.truetype(FB, 34), ImageFont.truetype(FB, 24), ImageFont.truetype(F, 20)
+    f0, f1, f2 = ImageFont.truetype(FB, 32), ImageFont.truetype(FB, 21), ImageFont.truetype(F, 17)
     s, k = A["schritt_m"], A["glut_weg_schritte"]
     d.text((24, 18), f"2170 Abstände je Art von oben · Commit {commit}", font=f0, fill=(230, 200, 120))
-    d.text((24, 62), f"grau Kapsel · gold nah (Reichweite) · rot mittel (Weg je Zug, Glut außer einer) · Schritt {s:.2f} m", font=f2, fill=(200, 200, 200))
+    d.text((24, 62), f"grau Kapsel · gold nah · rot mittel (frei + Glut außer einer, je Glut {k} Schritte) · Schritt {s:.2f} m", font=f2, fill=(200, 200, 200))
+    # Glut je Art nach DESIGN-GLUT.md Regel 15 (Z. 67: „Gewöhnliche Gegner 2 Kerben, Bosse 3“), Held 3 (werte.json kerbe held/gegner/boss);
+    # Boss = werte.json monster rolle „boss“. Große Schläge (Regel 9) ändern den Weg nicht.
+    gl = W["kerbe"]
+    held_w = {"longsword": "Langschwert", "quarterstaff": "Stab", "dagger": "Dolch"}
     zellen = []
     for art, kp in A["kapsel_je_art"].items():
-        if ":" in art:
-            if not art.startswith("held:") or art.endswith("shortbow") or art.split(":")[1] in ("CLERIC", "ROGUE"):
+        if ":" in art and art.split(":")[0] in ("held", "soeldner"):
+            t = art.split(":")
+            if t[0] != "held" or t[2] not in held_w or (t[2] == "quarterstaff" and t[1] != "WIZARD") or (t[2] == "dagger" and t[1] != "ROGUE"):
                 continue
-            w = art.split(":")[2]
             rw = A["reichweite_je_angriff"][art]["Hieb"]["treffer"]
-            tempo, glut, name = "normal", 3, "Held " + {"longsword": "Langschwert", "quarterstaff": "Stab"}[w]
+            tempo, glut, name = "normal", gl["held"], "Held " + held_w[t[2]]
         else:
-            rw = A["reichweite_art"].get(art)
-            tempo, glut, name = TG.get(art, "normal"), 2, art
+            basis = art.split(":")[0]
+            boss = "boss" in W["monster"][basis].get("rolle", [])
+            a = A["reichweite_je_angriff"].get(art, {})
+            hn = next((h for h in ("Biss", "Hauer", "Hieb") if h in a), None)
+            rw = None if hn is None else a[hn].get("treffer", a[hn].get("stand"))
+            tempo, glut, name = TG.get(basis, "normal"), gl["boss" if boss else "gegner"], art + (" (Boss)" if boss else "")
         zellen.append((name, kp, rw, tempo, glut))
-    sp, ze = 4, 5
+    sp, ze = 5, 5
     cw, ch = breit // sp, (hoch - 110) // ze
     for i, (name, kp, rw, tempo, glut) in enumerate(zellen):
         x0, y0 = (i % sp) * cw, 110 + (i // sp) * ch
@@ -53,19 +61,21 @@ def main(png, commit):
         nah = max(0.0, rw or 0.0)
         weg = (A["weg_je_zug_schritte"][tempo] + (glut - 1) * k) * s
         aussen = r + halb + nah + weg
-        px = min(cw, ch - 90) * 0.46 / aussen
-        cx, cy = x0 + cw / 2, y0 + 62 + (ch - 90) / 2
+        px = min(cw, ch - 120) * 0.46 / aussen
+        cx, cy = x0 + cw / 2, y0 + 80 + (ch - 120) / 2
         stadion(d, cx, cy, halb, r + nah + weg, quer, px, (190, 50, 40), 3)
         stadion(d, cx, cy, halb, r + nah, quer, px, (230, 190, 80), 3)
         stadion(d, cx, cy, halb, r, quer, px, (170, 170, 170), 2)
         d.line([(cx, cy), (cx, cy - (r + (0 if quer else halb)) * px)], fill=(170, 170, 170), width=2)     # Blick
-        fn = f1 if d.textlength(name, font=f1) < cw - 24 else ImageFont.truetype(FB, 19)
+        fn = f1 if d.textlength(name, font=f1) < cw - 24 else ImageFont.truetype(FB, 16)
         d.text((x0 + 12, y0 + 10), name, font=fn, fill=(235, 235, 235))
-        d.text((x0 + 12, y0 + 38), f"{tempo} · nah {'–' if rw is None else f'{rw:.2f}'} m", font=f2, fill=(230, 190, 80))
-        d.text((x0 + 12, y0 + ch - 34), f"mittel +{weg:.1f} m", font=f2, fill=(190, 50, 40))
+        d.text((x0 + 12, y0 + 36), f"{tempo} · Glut {glut}", font=f2, fill=(200, 200, 200))
+        d.text((x0 + 12, y0 + 56), f"nah {'–' if rw is None else f'{rw:.2f}'} m", font=f2, fill=(230, 190, 80))
+        d.text((x0 + 12, y0 + ch - 30), f"mittel +{weg:.1f} m", font=f2, fill=(190, 50, 40))
         bx = x0 + cw - 52 - px
-        d.line([(bx, y0 + ch - 22), (bx + px, y0 + ch - 22)], fill=(200, 200, 200), width=3)
-        d.text((bx, y0 + ch - 48), "1 m", font=f2, fill=(200, 200, 200))
+        bx = x0 + cw - 12 - px
+        d.line([(bx, y0 + ch - 44), (bx + px, y0 + ch - 44)], fill=(200, 200, 200), width=3)
+        d.text((bx - 36, y0 + ch - 54), "1 m", font=f2, fill=(200, 200, 200))
     img.save(png)
     print(f"{png}: {len(zellen)} Zellen")
 

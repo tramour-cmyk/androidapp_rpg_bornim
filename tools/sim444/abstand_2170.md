@@ -1,33 +1,41 @@
 # 2170 Stufe 1: Abstände messen und rechnen
 
-Ausgabe von `python3 tools/sim444/abstand_2170.py --kaempfe 300` (Messung `godot/tests/abstand_2170.gd`, 138 Mess-Zeilen (KAPSEL, GANG, START, FERN, ANGRIFF) in `abstand_2170_mess.txt`). Politik S, je Zelle 300 Kämpfe, Seed 2170 alt wie neu.
+Ausgabe von `python3 tools/sim444/abstand_2170.py --kaempfe 300` (Messung `godot/tests/abstand_2170.gd`, 158 Mess-Zeilen (KAPSEL, GANG, START, FERN, ANGRIFF) in `abstand_2170_mess.txt`). Politik S, je Zelle 300 Kämpfe, Seed 2170 alt wie neu.
 
 ## Zahlen
 
-- Schritt 0.69 m (Held, Gehen); Feld alt 2.33 m; K = 3 Schritte je Feld
+- Schritt 0.69 m (Held, Gehen); Feld alt 2.23 m; K = 3 Schritte je Feld
 - Weg je Zug frei: schnell 6, normal 3, langsam 0 Schritte; je Glut 3 Schritte
-- Held Hieb im Trefferbild: Langschwert 0.87 m, Stab 0.62 m (Dolche nicht gemessen, gerechnet wie Stab)
+- Held Hieb im Trefferbild: Langschwert 0.87 m, Stab 0.62 m, Dolch 0.55 m (Faust nicht gemessen, nur ohne Fernaktion wie Stab)
 
 | Art | Tempo | Kapsel r | Länge | Achse | Reichweite | Quelle | Start | Gehen m/s |
 |---|---|---|---|---|---|---|---|---|
-| Riesenratte | schnell | 0.30 | 1.10 | laengs | 0.06 | Biss Trefferbild | 2.60 | 1.39 |
-| Kobold | normal | 0.24 | 0.05 | laengs | 0.89 | Hieb Trefferbild | 3.09 | 1.37 |
-| Riesenegel | schnell | 0.33 | 0.24 | laengs | -0.04 | Biss Stand beim Aufschlag (keine Kopfknochen) | 2.27 | 0.60 |
-| Wolf | schnell | 0.46 | 1.06 | laengs | 0.39 | Biss Trefferbild | 2.26 | 1.31 |
-| Wildschwein | schnell | 0.34 | 0.86 | laengs | -0.05 | Hauer Trefferbild | 2.75 | 1.04 |
-| Riesen-Hundertfüßer | normal | 0.46 | 0.44 | laengs | -1.07 | Biss Trefferbild | 2.84 | 0.80 |
+| Riesenratte | schnell | 0.30 | 1.10 | laengs | 0.06 | Biss Trefferbild | 2.58 | 1.39 |
+| Wolf | schnell | 0.46 | 1.06 | laengs | 0.39 | Biss Trefferbild | 2.25 | 1.31 |
+| Grimmzahn | schnell | 0.81 | 1.85 | laengs | 0.65 | Biss Trefferbild | 1.42 | 2.29 |
+| Riesenspinne | normal | 0.63 | 0.95 | quer | 0.15 | Biss Stand beim Aufschlag (keine Kopfknochen) | 2.40 | 1.46 |
 | Goblin | normal | 0.24 | 0.04 | laengs | 1.03 | Hieb Trefferbild | 3.25 | 1.85 |
 | Goblin-Späher | normal | 0.24 | 0.04 | laengs | – | kein Nahangriff | 3.28 | 1.40 |
-| Skelett | normal | 0.24 | 0.11 | quer | 0.11 | Hieb Trefferbild | 3.36 | 1.64 |
-| Wiedergänger | langsam | 0.24 | 0.39 | quer | 0.32 | Hieb Trefferbild | 2.72 | 0.88 |
-| Riesenfledermaus | schnell | 0.30 | 1.08 | quer | -0.11 | Biss Trefferbild | 3.04 | 1.40 |
+| Kobold | normal | 0.24 | 0.05 | laengs | 0.89 | Hieb Trefferbild | 3.11 | 1.37 |
 | Goblin-Schamane | normal | 0.23 | 0.03 | laengs | 0.30 | Hieb Trefferbild | 3.25 | 1.70 |
-| Riesenspinne | normal | 0.63 | 0.95 | quer | 0.15 | Biss Stand beim Aufschlag (keine Kopfknochen) | 2.40 | 1.46 |
-| Grabhund | normal | 0.43 | 1.24 | laengs | -0.04 | Biss Trefferbild | 2.56 | 0.98 |
+| Wildschwein | schnell | 0.34 | 0.86 | laengs | -0.05 | Hauer Trefferbild | 2.75 | 1.04 |
+| Riesen-Hundertfüßer | normal | 0.46 | 0.44 | laengs | -1.07 | Biss Trefferbild | 2.84 | 0.80 |
+| Riesenegel | schnell | 0.33 | 0.24 | laengs | -0.04 | Biss Stand beim Aufschlag (keine Kopfknochen) | 2.27 | 0.60 |
 | Säureschnecke | langsam | 0.40 | 1.89 | laengs | 0.39 | Biss Trefferbild | 1.38 | 0.60 |
+| Riesenfledermaus | schnell | 0.30 | 1.08 | quer | -0.11 | Biss Trefferbild | 3.04 | 1.40 |
+| Skelett:schwert | normal | 0.24 | 0.11 | quer | 1.38 | Hieb Trefferbild | 3.36 | 1.64 |
+| Skelett:schild | normal | 0.24 | 0.11 | quer | 1.35 | Hieb Trefferbild | 3.36 | 1.60 |
+| Skelett:speer | normal | 0.25 | 0.11 | quer | 1.49 | Hieb Trefferbild | 3.36 | 1.67 |
+| Wiedergänger:lumpen | langsam | 0.24 | 0.39 | quer | 0.64 | Hieb Trefferbild | 2.72 | 0.88 |
+| Wiedergänger:hemd | langsam | 0.23 | 0.38 | quer | 0.61 | Hieb Trefferbild | 2.72 | 0.85 |
+| Wiedergänger:kette | langsam | 0.23 | 0.37 | quer | 0.59 | Hieb Trefferbild | 2.72 | 0.82 |
+| Grabhund | normal | 0.43 | 1.24 | laengs | -0.04 | Biss Trefferbild | 2.56 | 0.98 |
 | Krogg | normal | 0.32 | 0.01 | quer | 2.11 | Hieb Trefferbild | 3.15 | 1.60 |
-| Grimmzahn | schnell | 0.81 | 1.85 | laengs | 0.65 | Biss Trefferbild | 1.42 | 2.29 |
 | Grak | normal | 0.27 | 0.05 | laengs | 1.55 | Hieb Trefferbild | 3.18 | 1.37 |
+
+Reichweite je Art für die Rechnung (Kits: Median): Riesenratte 0.06, Kobold 0.89, Riesenegel -0.04, Wolf 0.39, Wildschwein -0.05, Riesen-Hundertfüßer -1.07, Goblin 1.03, Goblin-Späher –, Skelett 1.38, Wiedergänger 0.61, Riesenfledermaus -0.11, Goblin-Schamane 0.30, Riesenspinne 0.15, Grabhund -0.04, Säureschnecke 0.39, Krogg 2.11, Grimmzahn 0.65, Grak 1.55
+
+Fraglich (in werte.json „reichweite_art_offen“, Frage 2170 f): Riesenspinne: ohne Kopfknochen, nur Stand; Wildschwein: -0.05 m unter 0; Riesen-Hundertfüßer: -1.07 m unter 0, weiteste 0.01 statt -1.07 im Trefferbild; Riesenegel: -0.04 m unter 0, ohne Kopfknochen, nur Stand; Riesenfledermaus: -0.11 m unter 0; Wiedergänger:lumpen: weiteste 1.44 statt 0.64 im Trefferbild; Wiedergänger:hemd: weiteste 1.39 statt 0.61 im Trefferbild; Wiedergänger:kette: weiteste 1.35 statt 0.59 im Trefferbild; Grabhund: -0.04 m unter 0
 
 ## Lage zu Zugbeginn des Helden (neu, alle Herkünfte, Anteil nah / mittel / fern)
 
@@ -63,7 +71,7 @@ Ausgabe von `python3 tools/sim444/abstand_2170.py --kaempfe 300` (Messung `godot
 | Kobold 1 | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 |
 | Wiedergänger 2 | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 |
 | Goblin-Späher 2 | 100/100 | 100/100 | 100/100 | 100/100 | 98/98 | 100/100 | 100/100 | 100/100 |
-| Skelett 2 | 100/100 | 93/94 | 100/100 | 100/100 | 38/38 | 100/100 | 90/90 | 100/100 |
+| Skelett 2 | 100/100 | 93/95 | 100/100 | 100/100 | 38/38 | 100/100 | 90/90 | 100/100 |
 | Wolf+Goblin-Späher 2 | 99/100 | 90/92 | 93/94 | 100/100 | 39/37 | 83/83 | 81/81 | 88/86 |
 | Riesenfledermaus 3 | 100/100 | 100/100 | 94/98 | 100/100 | 98/98 | 97/97 | 100/100 | 99/99 |
 | Kobold+Goblin-Schamane 3 | 100/100 | 100/100 | 99/100 | 100/100 | 100/100 | 100/100 | 100/100 | 100/100 |

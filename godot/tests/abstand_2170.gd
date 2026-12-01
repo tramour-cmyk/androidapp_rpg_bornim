@@ -14,7 +14,10 @@ const Arena = preload("res://regeln/arena.gd")
 const KAEMPFE := ["RATS", "WOLVES", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
 	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
 # Held und Söldner: jede Klasse einmal als Held, einmal als Söldner
-const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"]]
+const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"]]
+# Arten mit Kits (figur.gd SKELETT_KITS, WIEDERGAENGER_KITS): so viele Seeds, bis jedes Kit einmal gemessen ist
+const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
+const Aufruf = preload("res://kampf/aufruf.gd")
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
 	"SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]
 
@@ -32,20 +35,35 @@ func _lauf() -> void:
 	var i := 0
 	for k in KAEMPFE:
 		for pa in (PAARE if i == 0 else [PAARE[0]]):
-			await _kampf(k, pa[0], pa[1])
+			await _kampf(k, pa[0], pa[1], 7, pa[2] if pa.size() > 2 else "")
 		i += 1
+		if KITS.has(k):
+			for sd in range(8, 20):
+				if gesehen.keys().filter(func(x): return String(x).begins_with(_kit_art(k) + ":")).size() >= int(KITS[k]):
+					break
+				await _kampf(k, PAARE[0][0], PAARE[0][1], sd)
 	print("ABSTAND2170 %d Figuren, %d Angriffe, %d ohne Messung" % [n_fig, n_ang, fehlt])
 	quit(0)
 
 
-func _kampf(k: String, held: String, soeldner: String) -> void:
+func _kit_art(k: String) -> String:
+	return "skeleton" if k == "SKELETONS" else "zombie"
+
+
+func _kampf(k: String, held: String, soeldner: String, seed := 7, waffe := "") -> void:
 	var p = Probe.new()
 	p.hero_cls = held
 	p.merc_cls = soeldner
 	p.foe = k
 	root.add_child(p)
 	await process_frame
-	p._start(7)
+	if waffe != "":     # Held mit dieser Waffe (Herkunft der Klasse, Waffe wie aufruf.gd blatt)
+		var h := BrsHeld.fuer_spiel("Probe", "Mensch", String(load("res://regeln/brs_kampf.gd").KLASSE_HERKUNFT[held]))
+		var b2: Dictionary = Aufruf.blatt(h, {"uid": -9, "base": waffe, "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": false})
+		var bl: Dictionary = p.tables.probe[held].hero.hero.duplicate()
+		bl["main"] = b2["second"]
+		p.tables.probe[held].hero.hero = bl
+	p._start(seed)
 	for j in 21:
 		await process_frame
 	var kf = p.fight
@@ -69,7 +87,10 @@ func _kampf(k: String, held: String, soeldner: String) -> void:
 func _art(o) -> String:
 	var f = o.fighter
 	if f.monster != null:
-		return String(f.monster.get("id", ""))
+		var id := String(f.monster.get("id", ""))
+		if id in ["skeleton", "zombie"]:
+			return id + ":" + String(o._model_path()).get_file().get_basename().get_slice("-", 1)
+		return id
 	var w = o._in_hand() if o.has_method("_in_hand") else null
 	return "%s:%s:%s" % ["held" if f.id == "hero" else "soeldner", String(f.hero.get("cls", "")) if f.hero != null else "", String(w.id) if w != null else "-"]
 
@@ -113,6 +134,21 @@ func _figur(art: String, o) -> void:
 		print("FERN %s %s: Schussweite am Modell nicht messbar" % [art, String(rw.id) if rw != null else "Fernangriff"])
 	if o.fighter.hero != null and o.fighter.hero.get("spells") is Array and not (o.fighter.hero.spells as Array).is_empty():
 		print("FERN %s Zauber %s: Schussweite am Modell nicht messbar" % [art, o.fighter.hero.spells])
+	# 2170 (Prüfer 15:49): Waffe im Modell, die figur.gd nicht als Waffe kennt (Skelett SM_Sword, SPEER, SM_Shield): nur hier markiert
+	if o.fighter.monster != null:
+		var mk := 0
+		for at in o.model.find_children("*", "BoneAttachment3D", true, false):
+			if at.has_meta("was"):
+				continue
+			for mm in at.find_children("*", "MeshInstance3D", true, false):
+				var nm := String(mm.name).to_lower()
+				if nm.contains("sword") or nm.contains("speer") or nm.contains("spear") or nm.contains("shield"):
+					at.set_meta("was", "shield-im-modell" if nm.contains("shield") else "waffe-im-modell")
+					mk += 1
+					break
+		if mk > 0:
+			o.hieb_bahn = {}
+			print("WAFFE %s: %d Teile im Modell als Waffe oder Schild markiert" % [art, mk])
 	# Angriffe
 	var hat := false
 	for hn in ANGRIFFE:
@@ -136,7 +172,9 @@ func _figur(art: String, o) -> void:
 			vers = deg_to_rad(float(o.hieb[2]))
 			quelle = "hieb"
 			stand = float(o.hieb[0]) * o.model.scale.x - o.AXT_IM_RAND
-		var bahn: Array = o._hieb_bahn(hn, vers)
+		var bahn: Array = _krallen(o, hn, vers) if art.begins_with("zombie") else o._hieb_bahn(hn, vers)
+		if art.begins_with("zombie"):
+			quelle += ", Krallen (Hand- und Fingerknochen)"
 		var spitze_t := -INF
 		var spitze_max := -INF
 		var t_max := 0.0
@@ -180,3 +218,26 @@ func _start(k: String, kf) -> void:
 		for b in feind:
 			best = minf(best, Arena.kapsel_abstand(a.umriss_kapsel(), b.umriss_kapsel()))
 	print("START %s luecke %.2f m (Kapsel zu Kapsel, nächstes Paar, %d gegen %d)" % [k, best, held.size(), feind.size()])
+
+
+## Wiedergänger (figur.gd 86–88: Krallen statt Waffe): Weg der Hand- und Fingerknochen je Bild wie _hieb_bahn (Kapseln mit Dicke)
+func _krallen(o, hn: String, vers: float) -> Array:
+	var out: Array = []
+	var sk = o._find(o.model, "Skeleton3D")
+	if sk == null or not o.anim.has_animation(hn):
+		return out
+	var inv := Transform3D(Basis(Vector3.UP, o.rotation.y - vers), o.global_position).affine_inverse()
+	var l: float = o.anim.get_animation(hn).length
+	o.anim.play(hn, 0.0)
+	var t := 0.0
+	while t <= l + 0.001:
+		o.anim.seek(t, true)
+		sk.force_update_all_bone_transforms()
+		var kl: Array = []
+		for c in o.kapseln():
+			var nm := String(c[3]).to_lower() if c.size() > 3 else ""
+			if nm.contains("hand") or nm.contains("finger") or nm.contains("claw"):
+				kl.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), c[2]])
+		out.append([t, kl, []])
+		t += 1.0 / 30.0
+	return out
