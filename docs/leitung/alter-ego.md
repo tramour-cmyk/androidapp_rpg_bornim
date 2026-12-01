@@ -25,6 +25,7 @@ Sitzung session_01Hmoj77QWN2Bz5wnUZ6WEg6 (seit 01.12., 05:44, Handstart Chef; Uh
 
 ## Protokoll (eine Zeile je Tat, neueste oben)
 
+- 01.12., 10:24 Runde: Sokrates 395 Tsd. → Übergabe angefordert; Disponent 213; mein Neustart liegt beim Chef (Rechteprüfer sperrt Auftrag an Disponent). Ich 264 Tsd.
 - 01.12., 09:23 Runde: Disponent 166 Tsd., Sokrates 372; Uhren ✓. Übergabe (256 Tsd.), Neustart an Disponent.
 - 01.12., 08:33 Vorlage 709 (ca6e6052e4, Schritt 2 vorziehen) geprüft: trägt; Einwand Kaufmodell-Rückschritte (wege_15894 1→2, wolf_mess_438 1→2) fehlen unter Tests.
 - 01.12., 08:24 Runde: Disponent …768JmV 131 Tsd. (+50 in 24 Min., Takt 08:03 lief), Sokrates …79MBk3 336 Tsd. (Übergabe ab 400); Uhren ✓. Sokrates wartet auf Chef-Votum A/B (Werkzeug Freigabe-Status). Ich 240 Tsd.
