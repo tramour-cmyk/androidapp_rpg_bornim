@@ -3,7 +3,10 @@ extends RefCounted
 ## Schalter Mars.kerbe (werte.json „kerbe“ „an“; aus: der alte Kampf bis zur Abnahme). Rechnet wie tools/sim444/glut2.py (930.5),
 ## Gegenprobe tests/kerbe_rechnung_930.gd (Sieg und Runden je Fall ±3), je Regelnummer ein Kerntest in tests/kerbe_930.gd. Alle
 ## Zahlen aus werte.json „kerbe“, keine im Code.
-## Abstand je Gegner zur Gruppe (Regel 4): 0 nah, 1 fern, 2 weit. Der Zustand jedes Kämpfers steht in Fighter.gl.
+## 2152 (Chef 30.11., 22:26, Votum A Schritt 3; DESIGN-GEGNER.md 1): jeder steht als Punkt in der Arena (mars.arena_punkte, arena.gd);
+## Abstand (Regel 4: NAH 0, FERN 1, WEIT 2) nur abgeleitet aus arena.abstand (ab()), kein Zähler. Wege gehen in Metern, ein Feld = feld_m()
+## (Sokrates 01.12., 03:10); Gegenschlag, Wachschuss und Lauern lösen im Weg aus (spur hält Stücke und Stellen der Antworten).
+## Der Zustand jedes Kämpfers steht in Fighter.gl.
 ## 930.7 (Stufe 2): für jeden der Gruppe die Kerben für das Bild (marken, bild()), der Vorschlag für das Daumenmenü und die
 ## Vorschau der Schlagfolge (vorschau()); gezeichnet in kampf/kerbbild.gd.
 ## Noch nicht hier (Bauplan 10): Bild der Ansage, Mittel der Langsamen (Regel 18), Texte
@@ -11,6 +14,7 @@ extends RefCounted
 ## die Absicht trägt „wehr“ (true: langsamer Ring, Fenster mal „wehr_ring_faktor“).
 
 const Brs = preload("res://regeln/brs.gd")
+const Arena = preload("res://regeln/arena.gd")
 const BrsKampf = preload("res://regeln/brs_kampf.gd")
 const X = preload("res://regeln/mars_texte.gd")
 
@@ -135,6 +139,9 @@ var zaehler := {"zuege": 0, "gegenschlag": 0, "wachschuss": 0, "wehr": 0, "verst
 var max_runden := 60
 ## wer in dieser Runde noch am Zug ist (Gruppe)
 var _wartet: Array = []
+## 2152: Wegstücke {art "weg", wer, von, nach} und Antworten {art gegenschlag | wachschuss | lauern, wer, gegen, held, gegner} in der
+## Reihenfolge des Kampfs, Punkte in Metern der Arena (für Kerntest und Bild)
+var spur: Array = []
 
 
 func _init(kampf) -> void:
@@ -164,12 +171,105 @@ static func art_von(f) -> String:
 	return String(Brs.kennung(String(f.monster.id)).get("art", ""))
 
 
+# ---------------------------------------------------------------- Arena (2152)
+
+## Ein Feld in Metern (Sokrates 01.12., 03:10): Lücke vom Stellplatz bis nah, Held allein gegen einen Vierbeiner vorn allein (arena.gd
+## punkt, umriss, reichweite_nah); aus der Geometrie, keine freie Zahl
+static func feld_m() -> float:
+	var A := Arena.w()
+	var held := Vector2(-Arena.FRONT_M - Arena.NEAR_M, Arena.ALONE_HERO_B)
+	var feind := Vector2(Arena.FRONT_M, 0.0)
+	return held.distance_to(feind) - float(A.get("umriss_mensch", 0.3)) - float(A.get("umriss_vierbeiner", 0.45)) - float(A.get("reichweite_mensch", 0.75))
+
+
+## Lücke, ab der [a] und [b] nah sind (DESIGN-GEGNER.md 1: eigene Reichweite oder die des anderen)
+static func nah_m(a, b) -> float:
+	return maxf(Arena.reichweite_nah(a), Arena.reichweite_nah(b))
+
+
+## Schussweite zwischen [a] und [b] (Reichweite des Wachschusses): nah + schuss_felder Felder (werte.json „kerbe“ „_arena“)
+static func schuss_m(a, b) -> float:
+	return nah_m(a, b) + float(w().get("schuss_felder", 2)) * feld_m()
+
+
+func _luecke_bei(pa: Vector2, a, pb: Vector2, b) -> float:
+	return pa.distance_to(pb) - Arena.umriss(a) - Arena.umriss(b)
+
+
+## Regel 4: Abstand von [g] zu [f] (ohne: der Held) nur aus der Arena: NAH, FERN bis ein Feld über nah, WEIT darüber (Sokrates 03:10)
+func ab(g, f = null) -> int:
+	if f == null:
+		f = _held()
+	if f == null or g == null:
+		return FERN
+	match Arena.abstand(m, g, f, nah_m(g, f) + feld_m() + Arena.GLEICH):     # fern ist ein Feld, weit das zweite (Regel 4)
+		"nah":
+			return NAH
+		"weit":
+			return WEIT
+	return FERN
+
+
+## Stellt [g] in die Stufe [stufe] (Felder über nah) zu [f] (ohne: der Held), in der Richtung seines Punkts; überdeckt er einen schon
+## Gestellten, sucht er den Platz in derselben Lücke seitlich (Schritt Arena.RUDEL_SUCHE_GRAD)
+func stelle(g, stufe: int, f = null) -> void:
+	if f == null:
+		f = _held()
+	if f == null:
+		return
+	var pf := Arena.punkt(m, f)
+	var d := Arena.punkt(m, g) - pf
+	if d.length() < Arena.GLEICH:
+		d = Vector2(1.0 if g.side == "FOES" else -1.0, 0.0)
+	var r := Arena.umriss(f) + Arena.umriss(g) + nah_m(f, g) + float(stufe) * feld_m()
+	var andere: Array = m.all.filter(func(x): return x != g and x != f and x.standing() and m.arena_punkte.has(x.id))
+	var grad := 0.0
+	while grad <= 180.0:
+		for s in ([1.0] if grad == 0.0 else [1.0, -1.0]):
+			var p := pf + d.normalized().rotated(deg_to_rad(grad * s)) * r
+			if andere.all(func(x): return _luecke_bei(p, g, Arena.punkt(m, x), x) > 0.0):
+				m.arena_punkte[g.id] = p
+				return
+		grad += Arena.RUDEL_SUCHE_GRAD
+	m.arena_punkte[g.id] = pf + d.normalized() * r
+
+
+## Ein Stück Weg: [x] geht auf [ziel] zu, höchstens ein Feld, nie näher als nah; der neue Punkt (ohne ihn zu setzen)
+func _stueck_ziel(x, ziel) -> Vector2:
+	var px := Arena.punkt(m, x)
+	var pz := Arena.punkt(m, ziel)
+	var rest := Arena.luecke(m, x, ziel) - nah_m(x, ziel)
+	return px + (pz - px).normalized() * clampf(rest, 0.0, feld_m())
+
+
+func _gehe(x, nach: Vector2) -> void:
+	spur.append({"art": "weg", "wer": x.id, "von": Arena.punkt(m, x), "nach": nach})
+	m.arena_punkte[x.id] = nach
+
+
+## [x] setzt sich von [von] ab, bis die Lücke nah + ein Feld ist (fern), nie näher heran
+func _auf_fern(x, von) -> void:
+	var px := Arena.punkt(m, x)
+	var pv := Arena.punkt(m, von)
+	var d := px - pv
+	if d.length() < Arena.GLEICH:
+		d = Vector2(1.0 if x.side == "FOES" else -1.0, 0.0)
+	var r := maxf(px.distance_to(pv), Arena.umriss(x) + Arena.umriss(von) + nah_m(x, von) + feld_m())
+	_gehe(x, pv + d.normalized() * r)
+
+
+func _antwort(art: String, wer, gegen, held, g) -> void:
+	spur.append({"art": art, "wer": wer.id, "gegen": gegen.id, "held": Arena.punkt(m, held), "gegner": Arena.punkt(m, g)})
+
+
 func _einrichten() -> void:
 	var held = _held()
 	var foes: Array = m.all.filter(func(f): return f.side == "FOES")
 	var leit = foes[0] if not foes.is_empty() else null
 	var ueb_leit: bool = leit != null and bool(leit.b.get("ueberfall", false))
 	var start := NAH if ueb_leit or m.opening == "AMBUSHED" else FERN
+	for f in m.all:     # 2152: jeder bekommt seinen Punkt (Stellplatz), die Gegner stehen danach in ihrer Stufe (stelle)
+		m.arena_punkte[f.id] = Arena.punkt(m, f)
 	for f in m.all:
 		if f.side == "PARTY":
 			f.gl = {"kerben": 0, "frei": 0, "bereit": 0, "haltung": "", "minus": 0, "gold_da": int(f.b.get("stufe", 1)) >= _i("gold_ab_stufe"),
@@ -178,13 +278,16 @@ func _einrichten() -> void:
 		var herr = m.find(f.follows) if f.follows != "" else null
 		var art := art_von(f)
 		var boss: bool = herr == null and bool(f.b.get("boss", false))
-		f.gl = {"art": art, "herr": herr, "boss": boss, "kerben": gegner_kerben(boss), "ab": start, "lauert": 0, "kerben_bereit": 0,
+		f.gl = {"art": art, "herr": herr, "boss": boss, "kerben": gegner_kerben(boss), "lauert": 0, "kerben_bereit": 0,
 			"lauerte": false, "offen": false, "kraft": false, "plan": {}, "taeuscht": false, "erster": true, "tempo": tempo_gegner(art),
 			"chance": float(f.b.get("chance", 1.0)), "anfuehrer": herr == null,
 			"ueb": herr == null and bool(f.b.get("ueberfall", false)), "umr": herr == null and bool(f.b.get("umreissen", false)),
 			"stufe_lesen": lesestufe(held.b, art, boss) if held != null else 2}
-		if art == "Goblin-Späher" and f.gl.ab > NAH and bool(w()["plan"].get("spaeher_weit", true)):
-			f.gl.ab = WEIT     # bleibt weit
+		var stufe := start
+		if art == "Goblin-Späher" and start > NAH and bool(w()["plan"].get("spaeher_weit", true)):
+			stufe = WEIT     # bleibt weit
+		if f.standing():
+			stelle(f, stufe)
 	m.intents.clear()
 
 
@@ -299,7 +402,7 @@ func vorschau(f, p: Dictionary) -> Array:
 		if String(gp.get("art", "")) in ["lauern", "heilen", "kraft"]:
 			continue
 		var nahkampf: bool = String(g.b.get("art", "nah")) == "nah"
-		var ab := int(g.gl.ab)
+		var ab := ab(g, f)
 		if g == t and tun != WARTEN and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern"):
 			ab = NAH     # der Held geht zu ihm
 		if k > 0 and nahkampf and ((h == GEGENSCHLAG) or (h == WACHSCHUSS and ab > NAH)):
@@ -347,10 +450,10 @@ func planen() -> void:
 				p.gross = true
 			else:
 				p.art = "stab"
-		elif art == "Riesenspinne" and int(g.gl.ab) > NAH:
+		elif art == "Riesenspinne" and ab(g) > NAH:
 			p.art = "netz"
 			p.gross = true
-		elif art == "Kobold" and int(g.gl.ab) > NAH and not g.gl.lauerte:
+		elif art == "Kobold" and ab(g) > NAH and not g.gl.lauerte:
 			p.art = "lauern"
 		elif art == "Riesenfledermaus":
 			p.art = "sturz"
@@ -436,10 +539,10 @@ func vorschlag_haltung(f) -> String:
 		var s := gesehen(g)
 		if (s[0] and s[1] != "prankenhieb" and s[1] != "kraft") or g.gl.kraft:
 			return WEHR
-	if gegner().any(func(g): return String(g.b.get("art", "nah")) == "fern" and int(g.gl.ab) > NAH):
+	if gegner().any(func(g): return String(g.b.get("art", "nah")) == "fern" and ab(g, f) > NAH):
 		return WEHR
 	if aktion_fern(f) != "":
-		return WACHSCHUSS if gegner().any(func(g): return int(g.gl.ab) > NAH) else WEHR
+		return WACHSCHUSS if gegner().any(func(g): return ab(g, f) > NAH) else WEHR
 	return GEGENSCHLAG
 
 
@@ -448,7 +551,7 @@ func vorschlag_ziel(f):
 	var l := gegner().filter(func(g): return g.angreifbar())
 	if l.is_empty():
 		return null
-	var nah := l.filter(func(g): return int(g.gl.ab) == NAH)
+	var nah := l.filter(func(g): return ab(g, f) == NAH)
 	if not nah.is_empty():
 		var bn = nah[0]
 		for g in nah:
@@ -460,7 +563,7 @@ func vorschlag_ziel(f):
 		return sch[0]
 	var best = l[0]
 	for g in l:
-		if int(g.gl.ab) < int(best.gl.ab) or (int(g.gl.ab) == int(best.gl.ab) and g.gl.herr == null and best.gl.herr != null):
+		if ab(g, f) < ab(best, f) or (ab(g, f) == ab(best, f) and g.gl.herr == null and best.gl.herr != null):
 			best = g
 	return best
 
@@ -486,7 +589,7 @@ func vorschlag(f, politik := "S") -> Dictionary:
 		return {"tun": WARTEN, "haltung": AUTO}
 	var fa := aktion_fern(f)
 	if fa != "":
-		var nahe := gegner().filter(func(g): return int(g.gl.ab) == NAH)
+		var nahe := gegner().filter(func(g): return ab(g, f) == NAH)
 		var loesen: bool = not nahe.is_empty() and nahe.all(func(g): return g.gl.tempo == "langsam") and int(f.gl.kerben) >= 2 and int(f.gl.frei) >= 1
 		return {"tun": fa, "ziel": t.id, "loesen": loesen, "vertiefen": nl, "haltung": AUTO}
 	return {"tun": WAFFE, "ziel": t.id, "vertiefen": nl, "haltung": AUTO}
@@ -611,9 +714,17 @@ func held_zug(f, p: Dictionary) -> void:
 	if bool(p.get("loesen", false)) and kerbe >= _i("loesen"):     # Regel 3 (1275, Homer 16.11., 00:17: „kostet 1“, auch mit der letzten Kerbe)
 		kerbe -= _i("loesen")
 		_marke(f, M_FREI, M_GESCHLAGEN, _i("loesen"))
-		var nahe := gegner().filter(func(g): return int(g.gl.ab) == NAH)
-		for g in nahe:
-			g.gl.ab = FERN
+		var nahe := gegner().filter(func(g): return ab(g, f) == NAH)
+		if not nahe.is_empty():     # 2152: ein Feld weg von den Nahen (von ihrer Mitte), in Metern der Arena
+			var mitte := Vector2.ZERO
+			for g in nahe:
+				mitte += Arena.punkt(m, g)
+			mitte /= float(nahe.size())
+			var pf := Arena.punkt(m, f)
+			var d := pf - mitte
+			if d.length() < Arena.GLEICH:
+				d = Vector2(-1.0 if f.side == "PARTY" else 1.0, 0.0)
+			_gehe(f, pf + d.normalized() * feld_m())
 		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
 		# 1275 (Regel 3: „außer die Haltung ist Wehr“): auch die vorgeschlagene Wehr (AUTO) schützt, nicht nur die ausdrücklich gewählte
 		_setzt_nach(f, (vorschlag_haltung(f) if h == AUTO else h) == WEHR, nahe)
@@ -649,24 +760,20 @@ func held_zug(f, p: Dictionary) -> void:
 		_setze_haltung(f, kerbe, h)
 		return
 	var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"
-	if not fern and int(t.gl.ab) > NAH:
-		while int(t.gl.ab) > NAH and frei_ > 0:     # Regel 2
-			t.gl.ab -= 1
+	if not fern and ab(t, f) > NAH:
+		while ab(t, f) > NAH and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
 			frei_ -= 1
-		while int(t.gl.ab) > NAH and kerbe > 1:
-			t.gl.ab -= 1
+			if not _held_stueck(f, t):
+				return
+		while ab(t, f) > NAH and kerbe > 1:
 			kerbe -= _i("schritt")
 			_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
+			if not _held_stueck(f, t):
+				return
 		f.gl.frei = frei_
-		if int(t.gl.ab) > NAH:     # nicht heran: der Rest geht in Wehr
+		if ab(t, f) > NAH:     # nicht heran: der Rest geht in Wehr
 			_setze_haltung(f, kerbe, WEHR)
 			return
-		if int(t.gl.lauert) > 0 and int(t.gl.kerben_bereit) > 0:     # Regel 17: wer heranrückt, läuft in den Schlag
-			t.gl.kerben_bereit -= 1
-			m._say("", t.id, f.id, 0, null, true, false, "KERBE_LAUERN")
-			auf_held(t, f)
-			if not f.standing() or m.outcome != "ONGOING":
-				return
 	var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 	if kerbe < kosten:     # zu wenig Kerben für dieses Tun: der Rest geht in die Haltung
 		_setze_haltung(f, kerbe, h)
@@ -691,11 +798,27 @@ func held_zug(f, p: Dictionary) -> void:
 	_setze_haltung(f, kerbe - kosten - nd, h)
 
 
+## 2152 Regel 2, 17: ein Stück des Wegs von [f] zu [t]; vor dem Stück, das ihn in die Reichweite eines Lauernden bringt, schlägt
+## dieser (wer heranrückt, läuft in den Schlag; auch neben dem Weg). false: der Held fiel oder der Kampf ist aus
+func _held_stueck(f, t) -> bool:
+	var nach := _stueck_ziel(f, t)
+	for g in gegner():
+		if int(g.gl.lauert) > 0 and int(g.gl.kerben_bereit) > 0 and ab(g, f) > NAH and _luecke_bei(nach, f, Arena.punkt(m, g), g) <= nah_m(f, g) + Arena.GLEICH:
+			g.gl.kerben_bereit -= 1
+			_antwort("lauern", g, f, f, g)
+			m._say("", g.id, f.id, 0, null, true, false, "KERBE_LAUERN")
+			auf_held(g, f)
+			if not f.standing() or m.outcome != "ONGOING":
+				return false
+	_gehe(f, nach)
+	return true
+
+
 ## Regel 3, 13: ein schneller naher Gegner setzt nach (Schlag mit Ring), außer die Haltung ist Wehr
 func _setzt_nach(f, wehr: bool, von := []) -> void:
 	if wehr:
 		return
-	for g in (von if not von.is_empty() else gegner().filter(func(x): return int(x.gl.ab) == NAH)):
+	for g in (von if not von.is_empty() else gegner().filter(func(x): return ab(x, f) == NAH)):
 		if g.standing() and g.gl.tempo == "schnell" and m.outcome == "ONGOING":
 			auf_held(g, f, 1.0, true)
 
@@ -828,6 +951,7 @@ func _wachschuss(f, g) -> void:
 		f.gl.bereit -= 1
 		_marke(f, M_HALT, M_GESCHLAGEN, 1)
 		zaehler.wachschuss += 1
+		_antwort("wachschuss", f, g, f, g)
 		m._say("", f.id, g.id, 0, null, true, false, "KERBE_WACHSCHUSS")
 		var fa := aktion_fern(f)
 		held_schlag(f, g, fa, 0.0, antwort_faktor(float(f.b.fert.get(_fert_von(f, fa), 0))), true)
@@ -839,6 +963,7 @@ func _gegenschlag(f, g) -> void:
 		f.gl.bereit -= 1
 		_marke(f, M_HALT, M_GESCHLAGEN, 1)
 		zaehler.gegenschlag += 1
+		_antwort("gegenschlag", f, g, f, g)
 		m._say("", f.id, g.id, 0, null, true, false, "KERBE_GEGENSCHLAG")
 		held_schlag(f, g, WAFFE, 0.0, antwort_faktor(float(f.b.fert.get(_fert_von(f, WAFFE), 0))), true)
 
@@ -848,21 +973,37 @@ func _fert_von(f, _tun: String) -> String:
 	return String(_waffe(f).gruppe)
 
 
-## Regel 2: [g] rückt heran, freie Felder zuerst, dann Kerben (eine bleibt fürs Tun); vor jedem Feld der Wachschuss
+## Regel 2: [g] rückt heran, freie Felder zuerst, dann Kerben (eine bleibt fürs Tun), je Stück ein Feld in Metern. 2152 Antwort im
+## Weg: vor jedem Stück in Schussweite der Wachschuss, vor dem Stück in die Reichweite der Gegenschlag (g.gl.gs_im_weg); tötet die
+## Antwort oder lässt sie taumeln (Regel 8, 19), bricht der Weg ab
 func _heran(g, f, kerbe: int, frei_: int) -> int:
-	while int(g.gl.ab) > NAH and frei_ > 0:
-		g.gl.ab -= 1
-		frei_ -= 1
-		_wachschuss(f, g)
-		if not g.standing():
-			return kerbe
-	while int(g.gl.ab) > NAH and kerbe > 1:
-		g.gl.ab -= 1
-		kerbe -= _i("schritt")
-		_wachschuss(f, g)
-		if not g.standing():
+	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
+		if frei_ > 0:
+			frei_ -= 1
+		else:
+			kerbe -= _i("schritt")
+		if not _gegner_stueck(g, f):
 			return kerbe
 	return kerbe
+
+
+## Ein Stück des Wegs von [g] zu [f] mit den Antworten davor; false: der Weg bricht ab
+func _gegner_stueck(g, f) -> bool:
+	var gross_vorher: bool = bool((g.gl.get("plan", {}) as Dictionary).get("gross", false))
+	var abbruch := func() -> bool:
+		return not g.standing() or m.outcome != "ONGOING" or (gross_vorher and String(g.gl.plan.get("art", "")) == "gebrochen")
+	if Arena.luecke(m, g, f) <= schuss_m(g, f) + Arena.GLEICH:
+		_wachschuss(f, g)
+		if abbruch.call():
+			return false
+	var nach := _stueck_ziel(g, f)
+	if _luecke_bei(nach, g, Arena.punkt(m, f), f) <= nah_m(g, f) + Arena.GLEICH and not bool(g.gl.get("gs_im_weg", false)):
+		g.gl.gs_im_weg = true
+		_gegenschlag(f, g)
+		if abbruch.call():
+			return false
+	_gehe(g, nach)
+	return true
 
 
 func gegner_zug() -> void:
@@ -878,6 +1019,7 @@ func gegner_zug() -> void:
 		if not g.standing():
 			continue
 		var kerbe := int(g.gl.kerben)
+		g.gl.gs_im_weg = false
 		g.gl.lauert = 0
 		g.gl.kerben_bereit = 0
 		var p: Dictionary = g.gl.plan if not (g.gl.plan as Dictionary).is_empty() else {"gross": false, "art": "schlag"}
@@ -885,8 +1027,8 @@ func gegner_zug() -> void:
 			zaehler.getaeuscht += 1
 		var art: String = g.gl.art
 		if art == "Goblin-Schamane":
-			if int(g.gl.ab) == NAH and kerbe >= 2:
-				g.gl.ab = FERN
+			if ab(g, f) == NAH and kerbe >= 2:
+				_auf_fern(g, f)
 				kerbe -= _i("schritt")
 			var andere := gegner().filter(func(x): return x != g)
 			if p.art == "heilen" and not andere.is_empty():
@@ -901,7 +1043,7 @@ func gegner_zug() -> void:
 			elif p.art == "kraft" and not andere.is_empty() and kerbe >= 2:
 				var a = andere[0]
 				for x in andere:
-					if int(x.gl.ab) < int(a.gl.ab):
+					if ab(x, f) < ab(a, f):
 						a = x
 				a.gl.kraft = true
 				kerbe -= _i("gross_kosten")
@@ -909,23 +1051,23 @@ func gegner_zug() -> void:
 			if kerbe >= 1 and m.dice.randf() < float(g.gl.chance):
 				auf_held(g, f)
 			continue
-		if art == "Riesenspinne" and p.art == "netz" and int(g.gl.ab) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
+		if art == "Riesenspinne" and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
 			zaehler.netz += 1
 			var r = auf_held(g, f, 1.0, true, 0.0, true, false)
 			if r != null and float(r) > 0.0:
-				g.gl.ab -= 1
+				_gehe(f, _stueck_ziel(f, g))     # 2152: das Netz zieht den Helden ein Feld heran
 				f.gl.minus += 1
 				m._say("", g.id, f.id, 0, null, false, false, "KERBE_NETZ")
 			continue
 		if String(g.b.get("art", "nah")) != "nah":     # Schütze: aus nah zurück, dann Schuss
-			if int(g.gl.ab) == NAH and kerbe >= 2:
-				g.gl.ab = FERN
+			if ab(g, f) == NAH and kerbe >= 2:
+				_auf_fern(g, f)
 				kerbe -= _i("schritt")
 			var gr: bool = p.gross and kerbe >= _i("gross_kosten")
 			if m.dice.randf() < float(g.gl.chance):
 				auf_held(g, f, _f("gross_faktor") if gr else 1.0, gr)
 			continue
-		if p.art == "lauern" and int(g.gl.ab) > NAH:     # Regel 17
+		if p.art == "lauern" and ab(g, f) > NAH:     # Regel 17
 			g.gl.lauert = 1
 			g.gl.kerben_bereit = 1
 			g.gl.lauerte = true
@@ -934,9 +1076,10 @@ func gegner_zug() -> void:
 		g.gl.lauerte = false
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
 		kerbe = _heran(g, f, kerbe, fr)
-		if not g.standing() or int(g.gl.ab) > NAH:
+		if not g.standing() or ab(g, f) > NAH:
 			continue
-		_gegenschlag(f, g)     # Regel 8: die Antwort löst keine Antwort aus; fällt er, ist der Angriff weg
+		if not bool(g.gl.gs_im_weg):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag
+			_gegenschlag(f, g)     # Regel 8: die Antwort löst keine Antwort aus; fällt er, ist der Angriff weg
 		if not g.standing() or m.outcome != "ONGOING":
 			continue
 		if p.art == "prankenhieb" and kerbe >= int(P["prankenhieb_kosten"]):     # Krogg: Ring zum Ausweichen, Wehr hilft nicht
@@ -946,7 +1089,7 @@ func gegner_zug() -> void:
 				g.gl.erster = false
 			var r = auf_held(g, f, _f("gross_faktor"), true, 0.0, false)
 			if r != null and float(r) > 0.0:
-				g.gl.ab = FERN     # schleudert auf fern
+				_auf_fern(f, g)     # schleudert den Helden auf fern
 			g.gl.offen = true
 		elif p.gross and kerbe >= _i("gross_kosten"):     # Regel 16
 			kerbe -= _i("gross_kosten")
@@ -967,7 +1110,7 @@ func gegner_zug() -> void:
 					f.gl.liegt = true
 					f.gl.minus += 1
 		if art == "Riesenfledermaus" and kerbe >= 1:     # löst sich
-			g.gl.ab = FERN
+			_auf_fern(g, f)
 			kerbe -= _i("schritt")
 		elif kerbe > 0 and art in w()["lauern_arten"]:     # Regel 17: übrige Kerben lauert
 			g.gl.lauert = 1

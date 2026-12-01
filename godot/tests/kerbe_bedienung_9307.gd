@@ -82,7 +82,7 @@ func _kampf(h) -> Mars:
 	for f in foes:
 		f.max_hp = 999
 		f.hp = 999
-		f.gl.ab = Kerbe.NAH
+		m.gk.stelle(f, Kerbe.NAH)
 		f.gl.plan = {"gross": false, "art": "schlag", "zeigt_gross": false, "ziel": "hero"}
 	return m
 
