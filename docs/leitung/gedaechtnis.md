@@ -30,7 +30,7 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj (übergibt 05:48).
 ## Offene Fäden
 
 - AE …77QWN2 (Tiefe 0, Chef 05:44). Disponent startet wohl der Chef (05:45).
-- 2126 Vorlage A beim Chef (Telegram 30.11., 22:41); Arne 1 / Clara 0 vor Bildlauf klären.
+- 2126 A gebilligt (05:41): ruht bis Arena frei; Arne 1 / Clara 0 vor Bildlauf klären.
 - Reihe: 2147, 1589.6, 2152 Prüfer-Ja auf Zweigen; 2065 gekürzt, dann 1588; 2156 läuft (20 $); dann 709, Testbuild Kampf.
 - Warten: 2153, 2045, 1607, Figur.
 - Sperre 2092 erweitern (R181) vorlegen.
