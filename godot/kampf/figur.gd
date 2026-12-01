@@ -1589,21 +1589,56 @@ func _face_sanft() -> void:
 		# 1453 (dreh_1072 Seed 9, am Rechner mit Kaufwolf: Wolf 1 stand am Gegner 8 cm im Nachbarn, die Drehung zum Ziel machte es 1 cm
 		# enger und unterblieb, der Rumpf blieb 44° neben dem Ziel): wer schon im anderen steht, dreht, solange es höchstens DREH_ENGER
 		# enger wird und nicht tiefer als DREH_TIEF (wolf_mess_438 zählt Wolf in Wolf ab 0,10 m)
+		# 1588 (dreh_1072 am Rechner mit Kaufwolf, Seed 9 Bild 1937, Seed 7 Bild 2392: „verweigert: dw 122 … halb 0.022“, an vier
+		# Punkten gemessen fuhr das Heck schon nach einem Viertel 0,015–0,024 m in den Nachbarn): der Schwenk wird an vier Punkten
+		# geprüft, nicht nur an der Hälfte; die Grenzen bleiben (wolf_mess_438 am echten Körper: mit Luft 0 statt PLATZ_LUFT
+		# drehte wolf3 0,09 m in wolf1)
 		var jetzt_l := _rumpf_luft(position, r0) if _foot_ok else INF
 		var grenze_d := minf(jetzt_l, PLATZ_LUFT)
 		if jetzt_l < 0.0:
 			grenze_d = maxf(jetzt_l - DREH_ENGER, -DREH_TIEF)
-		if _foot_ok and (_rumpf_luft(position, r0 + dw) < grenze_d or _rumpf_luft(position, r0 + dw * 0.5) < grenze_d) \
-				or not (_dreh_frei(r0, r0 + dw * 0.5) and _dreh_frei(r0, r0 + dw)):     # 1589.4: auch nach den Kapseln (_dreh_frei)
+		var eng := ""
+		if _foot_ok:
+			for f in [0.25, 0.5, 0.75, 1.0]:
+				var l := _rumpf_luft(position, r0 + dw * f)
+				if l < grenze_d:
+					eng = "Luft %.2f: %.3f" % [f, l]
+					break
+		if eng == "":
+			for f in [0.25, 0.5, 0.75, 1.0]:     # 1589.4: auch nach den Kapseln (_dreh_frei)
+				if not _dreh_frei(r0, r0 + dw * f):
+					eng = "Kapsel %.2f" % f
+					break
+		# 1588 (dreh_1072 am Rechner mit Kaufwolf, Seed 9 Bild 1937 und Seed 7 Bild 2392: der Schwenk von 122° fuhr nach einem
+		# Viertel das Heck 0,015–0,024 m in den Nachbarn, die Drehung blieb ganz aus, der Wolf stand mit der Flanke zum Helden;
+		# DESIGN-GEGNER.md 5 „am Ziel zurückdrehen“): dann ein kleiner Tritt beiseite während des Schwenks (DREH_TRITT), weg vom
+		# Feind nie näher, so dass jede Lage frei bleibt; der Platz (home) geht mit
+		# 1588 Ü3 (dreh_1072 Seed 9 SLUGS Bild 689: der Held ging dicht an der Flanke der Schnecke vorbei, die Kapsel seines Wegs und
+		# er selbst sperrten den Schwenk 4 s lang; Sokrates 01.12., 09:33): der Tritt auch bei der Kapsel, bis DREH_TRITT 0,32 (0,24 reichte nicht)
+		var beiseite := Vector3.INF
+		if eng != "" and fighter.monster != null and not flieht and Engine.get_process_frames() >= _tritt_ab:
+			beiseite = _dreh_tritt(r0, dw, grenze_d)
+			if beiseite == Vector3.INF:
+				_tritt_ab = Engine.get_process_frames() + 10     # Suche nicht in jedem Bild (Handy)
 			if OS.get_environment("SCHAU_DREH") != "":
-				print("DREH %s verweigert: dw %.0f Luft ziel %.3f halb %.3f jetzt %.3f" % [fighter.id, rad_to_deg(dw), _rumpf_luft(position, r0 + dw), _rumpf_luft(position, r0 + dw * 0.5), _rumpf_luft(position, r0)])
+				print("DREH %s Tritt beiseite: %s" % [fighter.id, "keiner" if beiseite == Vector3.INF else "%.2f m" % beiseite.length()])
+		if eng != "" and beiseite == Vector3.INF:
+			if OS.get_environment("SCHAU_DREH") != "":
+				print("DREH %s verweigert: dw %.0f %s jetzt %.3f grenze %.3f" % [fighter.id, rad_to_deg(dw), eng, jetzt_l, grenze_d])
 			return
 		gang = "dreh"
 		dreh_ziel = r0 + dw
 		tween = create_tween()
 		# 623.5 (effekt_mess_6235: „Nonexistent function 'an' in base 'Nil'“): auch der Held ohne Pfotenhalt kommt hierher (abwehr)
 		tween.tween_callback(func(): if halt: halt.an())
-		tween.tween_property(self, "rotation:y", r0 + dw, absf(rad_to_deg(dw)) / float(TURN_DPS_ART.get(art(), TURN_DPS_TRITT)))
+		var t_dreh := absf(rad_to_deg(dw)) / float(TURN_DPS_ART.get(art(), TURN_DPS_TRITT))
+		if beiseite != Vector3.INF:
+			if Vector2(home.x - position.x, home.z - position.z).length() < 0.05:
+				home = position + beiseite     # der Platz geht mit, sonst ginge er im nächsten Zug den Tritt zurück
+			tween.set_parallel(true)
+			tween.tween_property(self, "position", position + beiseite, t_dreh * 0.5).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(self, "rotation:y", r0 + dw, t_dreh)
+		tween.set_parallel(false)
 		tween.tween_callback(func():
 			if halt: halt.los(true)
 			gang = "")
@@ -1613,6 +1648,53 @@ func _face_sanft() -> void:
 		# 0,06 m in seine Mitte): die Drehung in Ruhe nur, solange die eigene Kapsel keinem anderen näher kommt als frei
 		if _dreh_frei(r0, neu):
 			rotation.y = neu
+
+
+## 1588: der kleinste Tritt beiseite (bis DREH_TRITT, × Größe), mit dem der Schwenk von [r0] um [dw] in keiner Lage enger als
+## [grenze] wird (Rumpf, Lage alle 15° mit dem Tritt zugleich, wie der Tween: Weg weich, Drehung gleichmäßig) und die Kapsel keinem
+## näher kommt (_dreh_frei); nie näher an den Feind, im Bild; Vector3.INF, wenn keiner reicht. Andere Spiele lassen Einheiten sich
+## leicht überlappen und am Ziel wieder auseinandergehen (Pottinger, „Coordinated Unit Movement“, Game Developer 22.01.1999) oder
+## schieben sie weich auseinander (Separation, howtorts.github.io 03.01.2014); hier ohne Überlappen, als ein Tritt.
+const DREH_TRITT := 0.32
+var _tritt_ab := 0
+## 1588: der Tritt beiseite liegt in der ersten Hälfte des Schwenks (weich, wie der Tween), dort fuhr das Heck in den Nachbarn
+static func _tritt_anteil(f: float) -> float:
+	var x := minf(1.0, 2.0 * f)
+	return 0.5 - 0.5 * cos(PI * x)
+func _dreh_tritt(r0: float, dw: float, grenze: float) -> Vector3:
+	var p0 := position
+	var feind0 := _zum_feind(p0).length()
+	var n := maxi(4, int(ceilf(absf(rad_to_deg(dw)) / 15.0)))
+	var blick := Vector3(sin(r0 + dw), 0.0, cos(r0 + dw))
+	var aus := Vector3.INF
+	for weit: float in [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, DREH_TRITT]:
+		var best := -INF
+		for j in 12:
+			var v := Vector3(sin(j * PI / 6.0), 0.0, cos(j * PI / 6.0)) * weit * _scale()
+			var p1 := p0 + v
+			if feind0 > 0.0 and _zum_feind(p1).length() < feind0 or not _im_bild(p1, blick):
+				continue
+			var g := INF
+			for i in range(1, n + 1):
+				var f := float(i) / n
+				var p := p0 + v * _tritt_anteil(f)
+				g = minf(g, _rumpf_luft(p, r0 + dw * f))
+			if g < grenze or g <= best:
+				continue
+			var frei := true
+			for i in range(1, n + 1):
+				var f := float(i) / n
+				position = p0 + v * _tritt_anteil(f)
+				if not _dreh_frei(r0, r0 + dw * f):
+					frei = false
+					break
+			position = p0
+			if frei:
+				best = g
+				aus = v
+		if aus != Vector3.INF:
+			return aus
+	return aus
 
 
 ## 1589.4: dreht die Figur am Platz von [r0] nach [r1], ohne dass ihre Kapsel in die eines anderen fährt (oder tiefer hinein)?
