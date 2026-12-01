@@ -38,7 +38,8 @@ Schlag kommt, steht offen: Gunst (−ungunst), Schaden mal OFFEN_FAKTOR; Wehr ge
 (Wortlaut 1288b: „nur um 15 statt 25 Punkte“; glut2_lesen.py rechnete 10).
 
 2157 (Nachzug der geltenden Regeln aus dem Wortlaut, Fund 2156; je Regel Datei und Zeile am Code): (a) Flucht der Gegner
-DESIGN-GEGNER.md 6; (b) Taumeln DESIGN-GLUT.md 19; (c) Merkmale je Exemplar DESIGN-BRS.md 7.
+DESIGN-GEGNER.md 6; (b) Taumeln DESIGN-GLUT.md 19; (c) Merkmale je Exemplar DESIGN-BRS.md 7;
+(d) Abbruch DESIGN-GLUT.md 8.
 """
 import os, random, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -476,9 +477,12 @@ def kampf(W, H, held, mon_name, rng, opt):
             glut = heran(g, glut, frei)
             if g.leben <= 0 or g.ab > 0:
                 continue
+            war = p["art"]
             gegenschlag(g)
             if g.leben <= 0:
                 continue
+            if p["art"] == "gebrochen" and war != "gebrochen":
+                continue                                           # 2157 (d) DESIGN-GLUT.md 8 (Z. 54): getaumelt, der Angriff bricht ab
             if p["art"] == "gebrochen" and not opt.get("taumeln_klein"):     # 2157 (b): der große Schlag geht ins Leere, die Kerben sind geschlagen
                 glut -= 3 if p["war"] == "prankenhieb" else 2
                 if p["war"] == "prankenhieb":
