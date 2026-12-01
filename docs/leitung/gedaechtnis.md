@@ -13,10 +13,10 @@ Sitzung: siehe Übergabe.
 - Umbau von der alten Datei aus, Übernahmen prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle.
 - Erledigender Befund vorher nennen; „komplett“ per grep.
 - Keine Regel gegen Praktisches (12:12).
-- Neueres Chefwort gilt; Widerspruch zu Älterem: Chef löst (17:54).
+- Neueres Chefwort gilt; Widerspruch: Chef löst.
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Kampf: erst DESIGN-GEGNER, DESIGN-GLUT lesen (22:06).
-- Laufende Arbeit nie für neue Regel anhalten (1960).
+- Kampf: erst DESIGN-GEGNER, -GLUT lesen.
+- Laufendes nie für neue Regel anhalten.
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
 - Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo.
 - Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (25.11.).
@@ -28,7 +28,7 @@ Sitzung: siehe Übergabe.
 - Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
 
 - Keine Frage ohne Folge (14:50).
-- Telegram-Vorlage mit Nummer am Zeilenanfang, sonst keine Zuordnung; jede Wachrunde reaktionen.py (19:04).
+- Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen (19:04).
 
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
 
@@ -40,7 +40,7 @@ Sitzung: siehe Übergabe.
 - Disponent …79aG3c (16:40); Stundenrunde von Hand bis 2167. Wache …79dvKb.
 - Testbuild Kampf wartet auf: 2147, 1589.6, 2152, 2065, 2156, 2024. Reihe: 2166, 709, 2170.
 - 2126, 1607 ruhen bis Testbuild; 2167 neu.
-- 2092 (R181), 1694 vorlegen; 1773, 1966 Rundblick.
+- 2092, 1694 vorlegen; 1773, 1966 Rundblick.
 
 ## Übergabe
 
