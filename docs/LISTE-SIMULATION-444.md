@@ -663,7 +663,7 @@ Wanderer           80 (90) · 5.5 · 53     93 (99) · 4.6 · 66    100 (100) ·
 | `kampf_ui.gd` :1012, :1203 | Anzeige | – | Text „vorn/hinten“, „Reihe vorn/hinten“ |
 | `kampf_ui.gd` :1601 | Anzeige | – | Raster der vier Plätze (Einblendung, `DESIGN-GEGNER.md` 1) |
 
-### 8.5 Nachrechnung an `812cac2762` (Tanja, 01.12., 01:21–01:3x)
+### 8.5 Nachrechnung an `812cac2762` (Tanja, 01.12., 01:21–01:35)
 
 Gleicher Spielcode wie `59186dfee1` (`git diff 59186dfee1 812cac2762 -- godot/regeln godot/tests/sim444_870.gd` leer; dazwischen nur `kampfort.gd` aus 2147, der Standorte nur im laufenden Kampfort setzt; `sim444_870` rechnet ohne Kampfort, die Tabellen sind gleich). Aufruf im Ordner `godot`: `python3 ../tools/sim444/sim.py --ohne-wirtschaft --json sim.json`, dann je Lauf `arena.fern_nah_ungunst` in `daten/werte.json` auf −25 bzw. 0, `SIM=sim.json N=200 [RING=gut] godot --headless -s res://tests/sim444_870.gd`; danach `daten/werte.json` zurück (`cmp` gleich `tools/sim444/werte.json`).
 
@@ -672,6 +672,16 @@ Gleicher Spielcode wie `59186dfee1` (`git diff 59186dfee1 812cac2762 -- godot/re
 | −25, Ring aus | Exit 0; Tabelle Zeichen für Zeichen gleich 8.1 (`diff` leer) |
 | −25, Ring gut | Exit 0; gleich 8.2 (`diff` leer) |
 | 0, Ring aus | Exit 0; gleich −25, Ring aus (`diff` leer) |
-| 0, Ring gut | AUSSTEHEND |
+| 0, Ring gut | Exit 0; gleich −25, Ring gut (`diff` leer) |
 
 Grund für −25 = 0: `Arena.ungunst` (`arena.gd` :188) hat im Spielcode keinen Aufrufer (`grep -rn "ungunst(" godot --include=*.gd` außer Tests: nur die Funktion selbst). **Befund Jägerkind:** wie 8 Punkt 2; ob es eine Nahwaffe braucht, misst 444 erst, wenn die Ungunst im Angriff wirkt. Das ist nicht „wer erreicht wen“ und gehört in einen eigenen Auftrag (Frage an Sokrates).
+
+**Messungen mit Kaufmodellen** (`bau_am_rechner.py --cache --laden`, Kaufrepo `stufe1`, alle Blöcke Treffer; je Lauf an `812cac2762`, Gegenprobe gleicher Bau mit `mars.gd` von `01a3babcb2`, `wolf_mess_438` dazu an `main` `e71fa054e2`):
+
+| Test | neu | alt (`targets()` Reihe) | main |
+|---|---|---|---|
+| `tausch_1041` | 0 Fehler | – (ohne Kaufmodelle neu und alt je 5, Gleiten ohne Schritte) | – |
+| `wege_15894` | 19 Kämpfe, 1 FEHLER (`stur` 1, Grabhunde) | gleich, 1 FEHLER (`stur` 1, Grabhunde) | Test fehlt dort |
+| `wolf_mess_438` | Befunde 1 (wolf3 im Unterarm des Helden, 66,8 s, 1 Bild, 0,05 m) | gleich | gleich |
+
+Beide Reste kommen nicht von 1589.6 (alt gleich neu); Fund, nicht behoben.
