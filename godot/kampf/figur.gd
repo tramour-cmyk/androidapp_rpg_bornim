@@ -1075,7 +1075,16 @@ func _face(dir := Vector3.ZERO) -> void:
 	# Ziel, den Rest nur der Hals. Am eigenen Platz gilt darum die Richtung zum Ziel als Achse, der Rumpf steht zum Ziel
 	# 1453 (dreh_1072 Flanke +120°, am Rechner mit Kaufwolf: nach hinten getauscht ohne Platz im Bild verlor er den eigenen Platz und
 	# stand bis zu seinem Zug noch neben dem Helden, den Rumpf 112° neben dem Ziel): ebenso, wer angesagt hat und noch am Gegner steht
-	if dir == Vector3.ZERO and aim != null and is_instance_valid(aim) and kampfort and (kampfort.platz_eigen.has(fighter.id) \
+	# 2065 (Chef 29.11., 13:40: „wenn er bei seiner Position, zu der er wollte, … angekommen ist, sich wieder zum Gegner drehen“;
+	# DESIGN-GEGNER.md 5 „am Ziel zurückdrehen“): ein Gegner außer auf der Flucht hat in Ruhe den Gegner als Achse (gegner_ruhe),
+	# nicht die Achse des Kampforts; die galt für die Reihen, an den Plätzen der Arena um das Ziel stand er damit bis 131° daneben.
+	# Jedes Wegende dreht über _face (_turn_home, Ende von _tier_heim, _back_home, …), in Ruhe hält es _process
+	var gg = gegner_ruhe() if dir == Vector3.ZERO else null
+	if gg != null:
+		var zg := Vector3(gg.position.x - position.x, 0.0, gg.position.z - position.z)
+		if zg.length() > 0.01:
+			d = zg.normalized()
+	elif dir == Vector3.ZERO and aim != null and is_instance_valid(aim) and kampfort and (kampfort.platz_eigen.has(fighter.id) \
 			or angesagt != null and aim.clearance(position) <= kampfort.KONTAKT_M * _scale()):
 		var zu := Vector3(aim.position.x - position.x, 0.0, aim.position.z - position.z)
 		if zu.length() > 0.01:
@@ -1104,6 +1113,24 @@ func _face(dir := Vector3.ZERO) -> void:
 	if neck:
 		neck.want = look
 	rotation.y = atan2(d.x, d.z)
+
+
+## 2065: zu wem ein Gegner in Ruhe den Rumpf dreht: das Ziel seiner Ansage, sonst der nächste Feind (Rand bis zur eigenen Mitte, wie
+## kampfort._platz_am_gegner); null für Held und Gefährten, auf der Flucht und ohne Feind
+func gegner_ruhe():
+	if fighter.monster == null or flieht or kampfort == null:
+		return null
+	if aim != null and is_instance_valid(aim) and not aim.down and aim.dead_at < 0:
+		return aim
+	var best = null
+	var rand := INF
+	for o in kampfort.figures.values():
+		if o.fighter.side != fighter.side and o.visible and not o.down and o.dead_at < 0:
+			var r: float = o.clearance(position)
+			if r < rand:
+				rand = r
+				best = o
+	return best
 
 
 ## Runde 16 (Prüfer Runde 15: beim schwarzen kreuzte der gehobene Lauf das Standbein): scharren mit dem Vorderlauf, der der Kamera
@@ -1276,8 +1303,9 @@ func _process(_dt: float) -> void:
 	if not paws.is_empty():
 		_paw_shadow_update()
 	_schritt_sync(_dt)
-	if aim != null and neck and not down and not (tween and tween.is_running()) and not bedroht():
-		if halt != null or TURN_DPS_ART.has(art()):     # 595: die Schnecke dreht langsam, nie in einem Bild
+	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht():
+		# 2065: ohne Ansage zum nächsten Feind, nach und nach wie in Ruhe (_face_sanft), nie in einem Bild
+		if halt != null or TURN_DPS_ART.has(art()) or aim == null:     # 595: die Schnecke dreht langsam, nie in einem Bild
 			_face_sanft()
 		else:
 			_face()
@@ -1645,8 +1673,18 @@ func glide_to(p: Vector3, eigener_zug := false) -> void:
 		return
 	if OS.get_environment("SCHAU_MESS") != "":
 		print("1589.4 %s gleitet %.2f m" % [fighter.id, position.distance_to(p)])
+	# 2065 (wege_15894 ohne Kaufmodelle, SLUGS: seit der Gegner in Ruhe zum Gegner blickt, glitt die Schnecke 1,06 m quer an den
+	# neuen Platz): Blick beim Gleiten wie auf dem Weg ohne Wurzelweg (_tier_heim), am Ziel zurück zum Gegner
+	var bg := Vector2.ZERO
+	if fighter.monster != null and not flieht:
+		var w := Vector2(p.x - position.x, p.z - position.z)
+		bg = Arena.blick_beim_gehen(w, Arena.rueckwaerts(w, _zum_feind(position)))
+		if bg != Vector2.ZERO:
+			_face(Vector3(bg.x, 0.0, bg.y))
 	var t := create_tween()
 	t.tween_property(self, "position", p, GLIDE_S).set_trans(Tween.TRANS_SINE)
+	if bg != Vector2.ZERO:
+		t.tween_callback(func(): _face())
 
 
 ## 950 (Chef 11.11., 13:44, t276: im Probekampf gleitet der Platztausch von Held und Söldner): ein Mensch geht an den neuen Platz,
