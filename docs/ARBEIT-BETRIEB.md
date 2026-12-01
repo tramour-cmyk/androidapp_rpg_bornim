@@ -84,3 +84,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 14:36 01.12.: Marke Archiv session_01Hmoj76P42FzxN72RropcA4 (lauf.py)
 - 08:04 01.12.: Startsperre 08:04 Start Kampf (lauf.py, Kampf 2157 Doris, Ersatz für Oda, Sokrates 08:03)
 - 06:25 01.12.: Startsperre 06:25 Start Kampf (lauf.py, Kampf 2065 Petra, Sokrates mit Vollmacht Chef 06:02, session_01Hmoj78Jdw4Ph7kDQV1nRKy)
+- 14:37 01.12.: Startsperre 14:37 Start Sokrates (lauf.py, 2157)
