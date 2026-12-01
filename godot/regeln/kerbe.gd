@@ -234,12 +234,32 @@ func stelle(g, stufe: int, f = null) -> void:
 	m.arena_punkte[g.id] = pf + d.normalized() * r
 
 
-## Ein Stück Weg: [x] geht auf [ziel] zu, höchstens ein Feld, nie näher als nah; der neue Punkt (ohne ihn zu setzen)
+## Ein Stück Weg: [x] geht auf [ziel] zu, höchstens ein Feld, nie näher als nah; der neue Punkt (ohne ihn zu setzen). Nie in einen
+## anderen hinein (DESIGN-GEGNER.md 5): liegt das Ende in einem Umriss, sucht er in derselben Lücke zum Ziel seitlich einen Platz, der
+## im Feld liegt (Schritt Arena.RUDEL_SUCHE_GRAD, so stellt sich ein Rudel um den Helden), sonst bleibt er davor stehen
 func _stueck_ziel(x, ziel) -> Vector2:
 	var px := Arena.punkt(m, x)
 	var pz := Arena.punkt(m, ziel)
+	var F := feld_m()
 	var rest := Arena.luecke(m, x, ziel) - nah_m(x, ziel)
-	return px + (pz - px).normalized() * clampf(rest, 0.0, feld_m())
+	var nach := px + (pz - px).normalized() * clampf(rest, 0.0, F)
+	var andere: Array = m.all.filter(func(o): return o != x and o != ziel and o.standing())
+	var frei := func(p: Vector2) -> bool:
+		return andere.all(func(o): return _luecke_bei(p, x, Arena.punkt(m, o), o) >= 0.0)
+	if frei.call(nach):
+		return nach
+	var d := nach - pz
+	var grad := Arena.RUDEL_SUCHE_GRAD
+	while grad <= 180.0:
+		for sg in [1.0, -1.0]:
+			var p := pz + d.rotated(deg_to_rad(grad * sg))
+			if p.distance_to(px) <= F + Arena.GLEICH and frei.call(p):
+				return p
+		grad += Arena.RUDEL_SUCHE_GRAD
+	var t := clampf(rest, 0.0, F)
+	while t > 0.0 and not frei.call(px + (pz - px).normalized() * t):
+		t -= Arena.GLEICH * 50.0
+	return px + (pz - px).normalized() * maxf(t, 0.0)
 
 
 func _gehe(x, nach: Vector2) -> void:
