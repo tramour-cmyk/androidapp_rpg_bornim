@@ -1,4 +1,4 @@
-# Kampf · Build 303 · Version folgt · Testbuild Kampf · PR folgt
+# Kampf · Build 303 · Version folgt · Testbuild Kampf · [PR #224](https://github.com/tramour-cmyk/androidapp_rpg_bornim/pull/224)
 E Kampf · Kampf (Handy 1589.6 mit 2147; Film 1588 mit 2065, Film 2024; ohne Prüfpunkt 2157, 2152, 2156, 2098, 2170 Stufe 1, 2046) · 01.12., 22:35 · APK folgt
 
 Testbuild aus `claude/kampf-testbuild` an `b437152120` (2174, Prüfer-Ja Ingolf 01.12., 22:27, 2174-Ü8) mit `main` von 22:28, ohne Konflikt; ohne 709, 2170 Stufe 2, 2154, 2077, 2163 (Sokrates 21:06/21:43). Kaufmodelle: alle 5 Blöcke Cache-Treffer (`kauf_cache.py pruefen`, 01.12., 22:31).
