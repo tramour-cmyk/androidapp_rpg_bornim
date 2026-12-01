@@ -106,4 +106,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 06:25 01.12.: Startsperre 06:25 Start Kampf (lauf.py, Kampf 2065 Petra, Sokrates mit Vollmacht Chef 06:02, session_01Hmoj78Jdw4Ph7kDQV1nRKy)
 - 16:41 01.12.: Disponent-Nachfolger …9zpLRA übernommen (Uhr trig_013RwTUdeHdLWE4GJ4UUjBaH, alte aus, Vorgänger …3tj archiviert, 7,4 $ gebucht). Startvorschläge 16:40 (Kampf 1588, Arbeitsplaner 1709 und 2114) NICHT ausgeführt, nicht in Sokrates' Reihe: keine Startsperre.
 - 16:42 01.12.: Start Arbeitsplaner Benno 2170 Stufe 2 (session_01Hmoj78kh5VG3y4JBKMsjMi), Reihe Sokrates 16:43. Paula 709 (…qz9Tcs, 302 Tsd.) Archivieren vom Auto-Prüfer verweigert, Chef muss freigeben; Kosten Tilda/Moritz/Kurt/Jonas offen (lauf.py BUCHE).
-- 16:42 01.12.: Startsperre 16:42 Start Kampf, Arbeitsplaner, Arbeitsplaner (lauf.py, Kampf 1588 Silke, Arbeitsplaner 1709 Stefan, Arbeitsplaner 2114 Timo)
+- 16:43 01.12.: Phantom-Startsperre 16:42 (Kampf 1588, Arbeitsplaner 1709, 2114) von lauf.py: nicht gestartet, ungültig.
