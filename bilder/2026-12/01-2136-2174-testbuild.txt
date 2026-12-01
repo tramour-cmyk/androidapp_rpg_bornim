@@ -1,0 +1,216 @@
+2174 (Ute, Kampf, 01.12.): Testbuild-Zweig claude/kampf-testbuild, Tests am Merge-Stand f6ff82435c, Kaufmodelle (bau_am_rechner.py --cache --laden), Vergleich je Einzelzweig im eigenen Arbeitsbaum mit denselben gebauten Daten.
+
+## tools/t logik
+WACKELIG abstand_567 (nebeneinander Exit 1, allein grün)
+LOGIK 202 gut, 0 rot (249 s)
+(249 s, fertig 01.12., 21:14)
+
+## kerbe_rechnung_930 (glut2.py --kaempfe 3000 --json, N=1000)
+Wachsoldat         Rudel                    St 1   S 100 (100) ·  4.2 (4.3)   N 100 (100) ·  5.1 (4.5) FALSCH
+Wachsoldat         Kobold                   St 1   S 100 (100) ·  2.6 (2.6)   N 100 (100) ·  2.6 (2.5)
+Wachsoldat         Wiedergänger             St 2   S 100 (100) ·  3.5 (3.7)   N 100 (100) ·  3.6 (3.6)
+Wachsoldat         Goblin-Späher            St 2   S 100 (100) ·  3.0 (2.9)   N 100 (100) ·  2.7 (2.5)
+Wachsoldat         Skelett                  St 2   S 100 (100) ·  3.4 (3.5)   N 100 (100) ·  3.2 (3.2)
+Wachsoldat         Wolf+Goblin-Späher       St 2   S  98 ( 99) ·  6.4 (6.2)   N  99 ( 99) ·  5.2 (5.0)
+Wachsoldat         Riesenfledermaus         St 3   S 100 (100) ·  5.2 (5.2)   N 100 ( 99) ·  6.0 (6.1)
+Wachsoldat         Kobold+Goblin-Schamane   St 3   S 100 (100) ·  6.2 (5.8) FALSCH   N 100 (100) ·  4.8 (4.7)
+Wachsoldat         Riesenspinne             St 4   S 100 (100) ·  4.4 (4.7)   N 100 (100) ·  4.0 (4.0)
+Wachsoldat         Krogg                    St 4   S 100 (100) ·  5.9 (6.0)   N 100 (100) ·  5.0 (4.7)
+Wachsoldat         Grimmzahn                St 5   S 100 (100) ·  6.2 (6.4)   N  98 ( 99) ·  5.5 (5.2)
+Wachsoldat         Grak                     St 6   S 100 (100) ·  6.9 (7.2) FALSCH   N 100 (100) ·  5.7 (5.7)
+Jägerkind          Rudel                    St 1   S  95 ( 97) ·  5.5 (4.7) FALSCH   N  97 ( 97) ·  4.6 (4.2) FALSCH
+Jägerkind          Kobold                   St 1   S 100 (100) ·  2.6 (2.8)   N 100 (100) ·  2.5 (2.3)
+Jägerkind          Wiedergänger             St 2   S 100 (100) ·  3.3 (3.2)   N 100 (100) ·  3.6 (3.6)
+Jägerkind          Goblin-Späher            St 2   S 100 (100) ·  2.8 (2.7)   N 100 (100) ·  2.2 (2.1)
+Jägerkind          Skelett                  St 2   S  91 ( 93) ·  8.0 (8.0)   N  96 ( 97) ·  5.6 (5.6)
+Jägerkind          Wolf+Goblin-Späher       St 2   S  91 ( 93) ·  5.5 (5.6)   N  89 ( 93) ·  4.4 (4.3) FALSCH
+Jägerkind          Riesenfledermaus         St 3   S 100 (100) ·  3.3 (3.3)   N  98 ( 98) ·  3.7 (3.8)
+Jägerkind          Kobold+Goblin-Schamane   St 3   S 100 (100) ·  4.8 (4.7)   N 100 (100) ·  3.6 (3.5)
+Jägerkind          Riesenspinne             St 4   S  98 (100) ·  4.7 (5.2) FALSCH   N  99 (100) ·  3.5 (3.7)
+Jägerkind          Krogg                    St 4   S  82 ( 95) ·  6.4 (6.4) FALSCH   N  93 ( 97) ·  4.2 (4.2) FALSCH
+Jägerkind          Grimmzahn                St 5   S  91 ( 96) ·  6.6 (6.8) FALSCH   N  94 ( 97) ·  4.7 (4.6)
+Jägerkind          Grak                     St 6   S  97 ( 99) ·  7.4 (7.6)   N  97 ( 99) ·  5.2 (5.2)
+Zauberlehrling     Rudel                    St 1   S  97 ( 98) ·  5.4 (5.0) FALSCH   N  99 ( 98) ·  4.7 (4.2) FALSCH
+Zauberlehrling     Kobold                   St 1   S 100 (100) ·  3.9 (3.8)   N 100 (100) ·  3.7 (3.4)
+Zauberlehrling     Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.7 (3.6)
+Zauberlehrling     Goblin-Späher            St 2   S 100 (100) ·  4.0 (4.0)   N 100 (100) ·  3.5 (3.3)
+Zauberlehrling     Skelett                  St 2   S 100 (100) ·  5.4 (5.4)   N 100 (100) ·  4.1 (4.0)
+Zauberlehrling     Wolf+Goblin-Späher       St 2   S  94 ( 96) ·  6.5 (6.5)   N  95 ( 97) ·  5.0 (4.7)
+Zauberlehrling     Riesenfledermaus         St 3   S  97 ( 97) ·  6.1 (6.2)   N  93 ( 93) ·  6.2 (6.2)
+Zauberlehrling     Kobold+Goblin-Schamane   St 3   S  99 (100) · 10.8 (10.2) FALSCH   N 100 (100) ·  8.0 (7.7) FALSCH
+Zauberlehrling     Riesenspinne             St 4   S  99 (100) ·  4.6 (5.0) FALSCH   N 100 (100) ·  3.8 (3.9)
+Zauberlehrling     Krogg                    St 4   S  76 ( 88) ·  7.7 (7.7) FALSCH   N  87 ( 94) ·  5.3 (5.3) FALSCH
+Zauberlehrling     Grimmzahn                St 5   S  82 ( 90) ·  8.3 (8.5) FALSCH   N  89 ( 94) ·  5.9 (6.0) FALSCH
+Zauberlehrling     Grak                     St 6   S  91 ( 93) ·  9.1 (9.2)   N  94 ( 97) ·  6.3 (6.4) FALSCH
+Klosterschüler     Rudel                    St 1   S 100 (100) ·  5.6 (5.5)   N 100 (100) ·  6.4 (5.6) FALSCH
+Klosterschüler     Kobold                   St 1   S 100 (100) ·  3.1 (3.2)   N 100 (100) ·  3.0 (3.0)
+Klosterschüler     Wiedergänger             St 2   S 100 (100) ·  4.2 (4.4)   N 100 (100) ·  4.3 (4.3)
+Klosterschüler     Goblin-Späher            St 2   S 100 (100) ·  4.1 (3.7) FALSCH   N 100 (100) ·  3.2 (2.9)
+Klosterschüler     Skelett                  St 2   S 100 (100) ·  3.0 (3.1)   N 100 (100) ·  3.0 (3.1)
+Klosterschüler     Wolf+Goblin-Späher       St 2   S 100 (100) · 10.1 (9.4) FALSCH   N 100 ( 99) ·  7.8 (7.3) FALSCH
+Klosterschüler     Riesenfledermaus         St 3   S 100 (100) ·  7.0 (6.9)   N 100 (100) ·  8.4 (8.2)
+Klosterschüler     Kobold+Goblin-Schamane   St 3   S 100 (100) ·  7.8 (7.4) FALSCH   N 100 (100) ·  6.1 (6.0)
+Klosterschüler     Riesenspinne             St 4   S 100 (100) ·  6.1 (6.2)   N 100 (100) ·  5.4 (5.2)
+Klosterschüler     Krogg                    St 4   S 100 (100) ·  8.5 (8.4)   N 100 (100) ·  7.5 (6.9) FALSCH
+Klosterschüler     Grimmzahn                St 5   S 100 (100) ·  9.5 (9.5)   N 100 (100) ·  8.9 (8.0) FALSCH
+Klosterschüler     Grak                     St 6   S 100 (100) · 10.2 (10.1)   N 100 (100) ·  8.2 (7.8) FALSCH
+Kräutersammler     Rudel                    St 1   S  72 ( 79) ·  5.9 (5.4) FALSCH   N  70 ( 77) ·  6.7 (5.5) FALSCH
+Kräutersammler     Kobold                   St 1   S 100 (100) ·  3.7 (3.8)   N 100 (100) ·  3.4 (3.3)
+Kräutersammler     Wiedergänger             St 2   S 100 (100) ·  4.9 (5.0)   N 100 (100) ·  5.0 (4.9)
+Kräutersammler     Goblin-Späher            St 2   S  97 ( 99) ·  4.3 (4.2)   N  99 (100) ·  3.2 (3.1)
+Kräutersammler     Skelett                  St 2   S  42 ( 41) · 10.1 (10.2)   N  57 ( 57) ·  8.2 (8.1)
+Kräutersammler     Wolf+Goblin-Späher       St 2   S  40 ( 57) ·  7.8 (7.9) FALSCH   N  56 ( 65) ·  5.4 (5.5) FALSCH
+Kräutersammler     Riesenfledermaus         St 3   S  97 ( 97) ·  5.0 (5.0)   N  88 ( 88) ·  5.3 (5.4)
+Kräutersammler     Kobold+Goblin-Schamane   St 3   S  98 (100) ·  6.8 (6.6)   N 100 ( 99) ·  5.7 (5.4)
+Kräutersammler     Riesenspinne             St 4   S  82 ( 85) ·  6.1 (6.2) FALSCH   N  84 ( 89) ·  4.8 (5.0) FALSCH
+Kräutersammler     Krogg                    St 4   S  62 ( 62) ·  7.9 (7.9)   N  61 ( 83) ·  6.0 (6.1) FALSCH
+Kräutersammler     Grimmzahn                St 5   S  66 ( 66) ·  8.4 (8.4)   N  59 ( 77) ·  6.3 (6.5) FALSCH
+Kräutersammler     Grak                     St 6   S  75 ( 71) ·  9.6 (9.5) FALSCH   N  76 ( 84) ·  6.9 (7.2) FALSCH
+Schmiedelehrling   Rudel                    St 1   S  97 ( 98) ·  4.2 (4.2)   N  95 ( 96) ·  4.8 (4.4) FALSCH
+Schmiedelehrling   Kobold                   St 1   S 100 (100) ·  2.5 (2.6)   N 100 (100) ·  2.6 (2.5)
+Schmiedelehrling   Wiedergänger             St 2   S 100 (100) ·  3.6 (3.7)   N 100 (100) ·  3.6 (3.6)
+Schmiedelehrling   Goblin-Späher            St 2   S 100 (100) ·  3.0 (3.0)   N 100 (100) ·  2.8 (2.5)
+Schmiedelehrling   Skelett                  St 2   S 100 (100) ·  2.6 (2.6)   N 100 (100) ·  2.7 (2.7)
+Schmiedelehrling   Wolf+Goblin-Späher       St 2   S  84 ( 88) ·  5.8 (6.0) FALSCH   N  82 ( 88) ·  4.8 (4.8) FALSCH
+Schmiedelehrling   Riesenfledermaus         St 3   S  99 ( 99) ·  5.2 (5.2)   N  90 ( 90) ·  5.7 (5.7)
+Schmiedelehrling   Kobold+Goblin-Schamane   St 3   S 100 (100) ·  6.3 (5.8) FALSCH   N 100 (100) ·  4.8 (4.8)
+Schmiedelehrling   Riesenspinne             St 4   S  98 ( 99) ·  4.3 (4.6) FALSCH   N  97 ( 97) ·  3.8 (3.9)
+Schmiedelehrling   Krogg                    St 4   S  89 ( 94) ·  5.7 (5.9) FALSCH   N  89 ( 96) ·  4.6 (4.6) FALSCH
+Schmiedelehrling   Grimmzahn                St 5   S  90 ( 94) ·  6.0 (6.4) FALSCH   N  87 ( 92) ·  5.1 (5.0) FALSCH
+Schmiedelehrling   Grak                     St 6   S  95 ( 97) ·  6.8 (7.1) FALSCH   N  93 ( 96) ·  5.4 (5.6)
+Herumtreiber       Rudel                    St 1   S  96 ( 97) ·  4.5 (4.3)   N  95 ( 95) ·  4.9 (4.5) FALSCH
+Herumtreiber       Kobold                   St 1   S 100 (100) ·  2.7 (2.7)   N 100 (100) ·  2.8 (2.6)
+Herumtreiber       Wiedergänger             St 2   S 100 (100) ·  3.8 (3.9)   N 100 (100) ·  3.8 (3.8)
+Herumtreiber       Goblin-Späher            St 2   S 100 (100) ·  3.2 (3.2)   N 100 (100) ·  2.7 (2.5)
+Herumtreiber       Skelett                  St 2   S  87 ( 88) ·  7.6 (7.6)   N  88 ( 91) ·  6.4 (6.5) FALSCH
+Herumtreiber       Wolf+Goblin-Späher       St 2   S  77 ( 84) ·  6.4 (6.4) FALSCH   N  81 ( 86) ·  5.0 (4.9) FALSCH
+Herumtreiber       Riesenfledermaus         St 3   S  99 (100) ·  3.8 (3.8)   N  97 ( 97) ·  4.4 (4.4)
+Herumtreiber       Kobold+Goblin-Schamane   St 3   S 100 (100) ·  5.2 (5.2)   N 100 (100) ·  4.4 (4.3)
+Herumtreiber       Riesenspinne             St 4   S  95 ( 98) ·  4.6 (4.9)   N  96 ( 97) ·  4.1 (4.0)
+Herumtreiber       Krogg                    St 4   S  83 ( 89) ·  6.1 (6.4) FALSCH   N  84 ( 93) ·  5.0 (5.1) FALSCH
+Herumtreiber       Grimmzahn                St 5   S  88 ( 91) ·  6.4 (6.7) FALSCH   N  84 ( 89) ·  5.3 (5.5) FALSCH
+Herumtreiber       Grak                     St 6   S  90 ( 93) ·  7.5 (7.7) FALSCH   N  91 ( 95) ·  5.8 (6.0) FALSCH
+Wanderer           Rudel                    St 1   S  99 ( 99) ·  3.9 (4.0)   N  96 ( 96) ·  4.8 (4.3) FALSCH
+Wanderer           Kobold                   St 1   S 100 (100) ·  2.4 (2.5)   N 100 (100) ·  2.4 (2.3)
+Wanderer           Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.3 (3.3)
+Wanderer           Goblin-Späher            St 2   S 100 (100) ·  2.9 (2.8)   N 100 (100) ·  2.6 (2.4)
+Wanderer           Skelett                  St 2   S 100 (100) ·  3.2 (3.3)   N 100 (100) ·  3.0 (3.0)
+Wanderer           Wolf+Goblin-Späher       St 2   S  89 ( 92) ·  5.7 (5.7)   N  85 ( 90) ·  4.7 (4.6) FALSCH
+Wanderer           Riesenfledermaus         St 3   S  99 ( 99) ·  4.8 (4.8)   N  91 ( 92) ·  5.4 (5.4)
+Wanderer           Kobold+Goblin-Schamane   St 3   S 100 (100) ·  5.8 (5.4) FALSCH   N 100 (100) ·  4.5 (4.4)
+Wanderer           Riesenspinne             St 4   S  99 ( 99) ·  4.0 (4.3)   N  97 ( 98) ·  3.5 (3.5)
+Wanderer           Krogg                    St 4   S  91 ( 96) ·  5.0 (5.5) FALSCH   N  92 ( 96) ·  4.4 (4.3) FALSCH
+Wanderer           Grimmzahn                St 5   S  93 ( 96) ·  5.4 (5.9) FALSCH   N  90 ( 94) ·  4.7 (4.7) FALSCH
+Wanderer           Grak                     St 6   S  98 ( 98) ·  6.1 (6.6) FALSCH   N  97 ( 98) ·  4.9 (4.9)
+größte Abweichung: S Sieg 16.7 Punkte, Runden 0.88; N Sieg 21.9 Punkte, Runden 1.22
+KERBE930 FALSCH: 66 Abweichungen
+
+## wolf_mess_438 (Befunde, je Stand)
+tb: Befunde: 1; CLERIC/wolf3→CLERIC/hero Unterarm: ab 66.8 s (Biss), 1 Bilder, tiefste 0.05 m
+main: Befunde: 1; CLERIC/wolf3→CLERIC/hero Unterarm: ab 66.8 s (Biss), 1 Bilder, tiefste 0.05 m
+k2157: Befunde: 1; CLERIC/wolf3→CLERIC/hero Unterarm: ab 66.8 s (Biss), 1 Bilder, tiefste 0.05 m
+k1588: Befunde: 1; CLERIC/wolf3→CLERIC/hero Unterarm: ab 66.8 s (Biss), 1 Bilder, tiefste 0.05 m
+k2098: Befunde: 1; CLERIC/wolf3→CLERIC/hero Unterarm: ab 66.8 s (Biss), 1 Bilder, tiefste 0.05 m
+k2065: Befunde: 1; CLERIC/wolf3→CLERIC/hero Unterarm: ab 66.8 s (Biss), 1 Bilder, tiefste 0.05 m
+
+## wege_15894 (je Stand Summe; Testbuild ganz)
+main: WEGE15894 19 Kämpfe, 13 Rudeltiere geprüft (hinten 33-mal, weicht 5 Bilder), { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 1, "1526": 0, "hinten": 0, "weicht": 0 }, 1 FEHLER
+k2157: WEGE15894 19 Kämpfe, 13 Rudeltiere geprüft (hinten 33-mal, weicht 5 Bilder), { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 1, "1526": 0, "hinten": 0, "weicht": 0 }, 1 FEHLER
+k1588: WEGE15894 19 Kämpfe, 13 Rudeltiere geprüft (hinten 33-mal, weicht 5 Bilder), { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 1, "1526": 0, "hinten": 0, "weicht": 0 }, 1 FEHLER
+k2098: WEGE15894 19 Kämpfe, 13 Rudeltiere geprüft (hinten 33-mal, weicht 5 Bilder), { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }, 0 Fehler
+k2065: WEGE15894 19 Kämpfe, 13 Rudeltiere geprüft (hinten 33-mal, weicht 5 Bilder), { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 1, "1526": 0, "hinten": 0, "weicht": 0 }, 1 FEHLER
+tb:
+WEGE RATS (FIGHTER/ROGUE): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE WOLVES (CLERIC/FIGHTER): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE RUDEL (FIGHTER/CLERIC): 24.7 s, WON, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE GRIMM (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE SPIDER (ROGUE/WIZARD): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE SCOUT (WIZARD/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE GOBLINS (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE KOBOLDS (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE SHAMANS (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE BOARS (FIGHTER/CLERIC): 17.9 s, WON, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE CENTIPEDES (FIGHTER/CLERIC): 20.2 s, WON, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE LEECHES (FIGHTER/CLERIC): 9.4 s, WON, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE SLUGS (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE BATS (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE SKELETONS (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE WIEDERGAENGER3 (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE GRABHUNDE (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }
+WEGE KROGG (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }, kein Angriff
+WEGE GRAK (FIGHTER/CLERIC): 40.0 s, ONGOING, { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }, kein Angriff
+WEGE15894 19 Kämpfe, 13 Rudeltiere geprüft (hinten 33-mal, weicht 5 Bilder), { "durch": 0, "quer": 0, "heran": 0, "ruecken": 0, "stur": 0, "1526": 0, "hinten": 0, "weicht": 0 }, 0 Fehler
+
+## Probekampf treffen_709 alle 23 Probekämpfe FIGHTER/CLERIC (Treffer je Art; Geschosse und Zauber zählen nicht)
+Kampf WOLVES/FIGHTER: ONGOING nach 2704 Bildern
+Kampf WOLVES/CLERIC: ONGOING nach 2704 Bildern
+Kampf RUDEL/FIGHTER: WON nach 954 Bildern
+Kampf RUDEL/CLERIC: WON nach 1002 Bildern
+Kampf GRAK/FIGHTER: ONGOING nach 2704 Bildern
+Kampf GRAK/CLERIC: ONGOING nach 2704 Bildern
+Kampf SPIDER/FIGHTER: ONGOING nach 2704 Bildern
+Kampf SPIDER/CLERIC: LOST nach 1567 Bildern
+Kampf SCOUT/FIGHTER: WON nach 1952 Bildern
+Kampf SCOUT/CLERIC: WON nach 2158 Bildern
+Kampf RATS/FIGHTER: ONGOING nach 2704 Bildern
+Kampf RATS/CLERIC: WON nach 2670 Bildern
+Kampf BATS/FIGHTER: ONGOING nach 2704 Bildern
+Kampf BATS/CLERIC: LOST nach 2322 Bildern
+Kampf GRIMM/FIGHTER: ONGOING nach 2704 Bildern
+Kampf GRIMM/CLERIC: ONGOING nach 2704 Bildern
+Kampf GOBLINS/FIGHTER: WON nach 2403 Bildern
+Kampf GOBLINS/CLERIC: WON nach 2176 Bildern
+Kampf SCOUTS/FIGHTER: ONGOING nach 2704 Bildern
+Kampf SCOUTS/CLERIC: ONGOING nach 2704 Bildern
+Kampf SHAMANS/FIGHTER: ONGOING nach 2704 Bildern
+Kampf SHAMANS/CLERIC: ONGOING nach 2704 Bildern
+Kampf KOBOLDS/FIGHTER: ONGOING nach 2704 Bildern
+Kampf KOBOLDS/CLERIC: ONGOING nach 2704 Bildern
+Kampf BOARS/FIGHTER: WON nach 722 Bildern
+Kampf BOARS/CLERIC: WON nach 1030 Bildern
+Kampf CENTIPEDES/FIGHTER: WON nach 878 Bildern
+Kampf CENTIPEDES/CLERIC: WON nach 824 Bildern
+Kampf KROGG/FIGHTER: ONGOING nach 2704 Bildern
+Kampf KROGG/CLERIC: WON nach 2303 Bildern
+Kampf LEECHES/FIGHTER: WON nach 538 Bildern
+Kampf LEECHES/CLERIC: WON nach 594 Bildern
+Kampf SLUGS/FIGHTER: WON nach 2579 Bildern
+Kampf SLUGS/CLERIC: WON nach 1741 Bildern
+Kampf RATTE/FIGHTER: WON nach 434 Bildern
+Kampf RATTE/CLERIC: WON nach 878 Bildern
+Kampf FLEDERMAUS/FIGHTER: WON nach 780 Bildern
+Kampf FLEDERMAUS/CLERIC: WON nach 1044 Bildern
+Kampf SPINNE/FIGHTER: WON nach 2158 Bildern
+Kampf SPINNE/CLERIC: WON nach 1585 Bildern
+Kampf SKELETONS/FIGHTER: ONGOING nach 2704 Bildern
+Kampf SKELETONS/CLERIC: ONGOING nach 2704 Bildern
+Kampf WIEDERGAENGER3/FIGHTER: ONGOING nach 2704 Bildern
+Kampf WIEDERGAENGER3/CLERIC: ONGOING nach 2704 Bildern
+Kampf GRABHUNDE/FIGHTER: ONGOING nach 2704 Bildern
+Kampf GRABHUNDE/CLERIC: LOST nach 1836 Bildern
+Angreifer wolf: 19 Treffer, 6 mit Luft über 5 cm (davon 4 am Schild), größte Lücke 0.58 m, 0 zu tief (tiefste -0.05 m); RUDEL/CLERIC cub1 → merc 0.58 m (Biss)
+Angreifer Held FIGHTER: 37 Treffer, 16 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 4.10 m, 0 zu tief (tiefste -0.13 m); GRAK/FIGHTER hero → grak 4.10 m (SS_IdleCombat)
+Angreifer Held CLERIC: 65 Treffer, 25 mit Luft über 5 cm (davon 1 am Schild), größte Lücke 2.81 m, 0 zu tief (tiefste -0.13 m); KOBOLDS/CLERIC merc → gob1 2.81 m (SS_IdleCombat)
+Angreifer hobgoblin_captain: 3 Treffer, 1 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 0.19 m, 0 zu tief (tiefste -0.03 m); GRAK/FIGHTER grak → merc 0.19 m (Hieb)
+Angreifer goblin: 13 Treffer, 4 mit Luft über 5 cm (davon 3 am Schild), größte Lücke 0.36 m, 0 zu tief (tiefste -0.03 m); GOBLINS/FIGHTER gob3 → hero 0.36 m (Hieb)
+Angreifer giant_spider: 2 Treffer, 2 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 5.22 m, 0 zu tief (tiefste 0.74 m); SPIDER/CLERIC spider → hero 5.22 m (Stehen)
+Angreifer giant_rat: 10 Treffer, 0 mit Luft über 5 cm (davon 0 am Schild), größte Lücke -0.01 m, 0 zu tief (tiefste -0.05 m)
+Angreifer giant_bat: 28 Treffer, 14 mit Luft über 5 cm (davon 1 am Schild), größte Lücke 1.64 m, 1 zu tief (tiefste -0.06 m); BATS/FIGHTER wolf2 → hero 1.64 m (Biss)
+Angreifer dire_wolf: 5 Treffer, 3 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 0.56 m, 0 zu tief (tiefste -0.01 m); GRIMM/CLERIC grimm → merc 0.56 m (Biss)
+Angreifer goblin_shaman: 14 Treffer, 0 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 0.02 m, 3 zu tief (tiefste -0.10 m)
+Angreifer kobold: 15 Treffer, 0 mit Luft über 5 cm (davon 0 am Schild), größte Lücke -0.02 m, 1 zu tief (tiefste -0.07 m)
+Angreifer boar: 2 Treffer, 2 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 0.48 m, 0 zu tief (tiefste 0.13 m); BOARS/FIGHTER boar → hero 0.48 m (Hauer)
+Angreifer giant_centipede: 2 Treffer, 2 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 0.11 m, 0 zu tief (tiefste 0.10 m); CENTIPEDES/CLERIC centipede → hero 0.11 m (Biss)
+Angreifer bugbear: 9 Treffer, 3 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 1.25 m, 0 zu tief (tiefste -0.06 m); KROGG/CLERIC krogg → merc 1.25 m (Prankenhieb)
+Angreifer stirge: 1 Treffer, 1 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 0.24 m, 0 zu tief (tiefste 0.24 m); LEECHES/CLERIC leech → hero 0.24 m (Biss)
+Angreifer ochre_jelly: 9 Treffer, 6 mit Luft über 5 cm (davon 5 am Schild), größte Lücke 0.23 m, 0 zu tief (tiefste -0.03 m); SLUGS/FIGHTER slug → hero 0.23 m (Biss)
+Angreifer skeleton: 16 Treffer, 16 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 1.04 m, 0 zu tief (tiefste 0.66 m); SKELETONS/CLERIC skel3 → hero 1.04 m (Hieb)
+Angreifer zombie: 16 Treffer, 16 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 1.10 m, 0 zu tief (tiefste 0.59 m); WIEDERGAENGER3/FIGHTER zombie1 → hero 1.10 m (Hieb)
+Angreifer ghoul: 19 Treffer, 17 mit Luft über 5 cm (davon 0 am Schild), größte Lücke 6.71 m, 0 zu tief (tiefste -0.01 m); GRABHUNDE/CLERIC hound3 → hero 6.71 m (Stehen)
+TREFFEN709 285 Treffer, 139 Luftschläge
+
+## dreh_2065 (Testbuild)
+DREH2065: 0 Fehler bei 173 Stellungen am Gegner, 23 Figurarten in 23 Probekämpfen, 72 nach „setzt ein“
+
+## Fund: Krogg und Grak in wege_15894 ohne Angriff
+Testbuild: Krogg sagt Prankenhieb mit Ring an (2024), der Kampf steht danach im Autopilot-Test still (40 s ONGOING); auf main gleich bei Grak (Schwerer Hieb mit Ring). Messlauf mit Meldungen und Gang je Bild: krogg /Stehen bis Ende.
