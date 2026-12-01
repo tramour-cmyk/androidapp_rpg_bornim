@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 R, Z, TEXT = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(Z, exist_ok=True)
-SCHALTER = [s for s in ['alt', 'nebel_aus', 'licht_mittag', 'loch_aus', 'vorn_A', 'vorn_B'] if os.path.isdir(os.path.join(R, s))]
+SCHALTER = [s for s in ['alt', 'nebel_aus', 'licht_mittag', 'loch_aus', 'vorn_A', 'vorn_B', 'licht_B'] if os.path.isdir(os.path.join(R, s))]
 STELLEN = ['wald_11_19', 'tiefwald_9_12', 'hoehle_krogg', 'hoehle_10_9', 'dorf_12_12', 'dorf_blatt_19_15', 'bild_2127']
 FARBE = {2: (40, 220, 60), 1: (240, 200, 40), 0: (60, 120, 255)}
 try: FONT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)

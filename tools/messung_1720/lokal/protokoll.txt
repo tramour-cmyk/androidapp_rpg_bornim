@@ -1,0 +1,56 @@
+1720 lokal 01.12., 23:07-00:05, Godot 4.7.2 mobile (lavapipe), 540x1170, Kaufmodelle; Stand 2b3b5cca56/6002eefd77 (main 9c447d7e67 + Zweig)
+== alt 22:07
+VORN1720 wald_11_19 karte=forest held=(11, 19) mitte=(11, 19) sicht=115/528 (22 %) gesehen=0/0 nie=615/670 bild_schwarz=79 % aufrufe=180 kampf=false monster=7 ROT
+VORN1720 tiefwald_9_12 karte=deep_forest held=(9, 12) mitte=(9, 12) sicht=33/55 (60 %) gesehen=0/0 nie=860/881 bild_schwarz=94 % aufrufe=128 kampf=false monster=13 ROT
+VORN1720 hoehle_krogg karte=cave held=(16, 10) mitte=(16, 10) sicht=188/286 (66 %) gesehen=0/0 nie=404/406 bild_schwarz=92 % aufrufe=214 kampf=false monster=6 ROT
+VORN1720 hoehle_10_9 karte=cave held=(10, 9) mitte=(10, 9) sicht=165/197 (84 %) gesehen=99/100 nie=400/404 bild_schwarz=96 % aufrufe=169 kampf=false monster=6 ROT
+VORN1720 dorf_12_12 karte=village held=(12, 12) mitte=(12, 12) sicht=26/584 (4 %) gesehen=17/199 nie=932/1023 bild_schwarz=60 % aufrufe=196 kampf=false monster=0 gut
+VORN1720 dorf_blatt_19_15 karte=village held=(25, 9) mitte=(19, 15) sicht=9/13 (69 %) gesehen=188/841 nie=932/1002 bild_schwarz=66 % aufrufe=149 kampf=false monster=0 ROT
+VORN1720 bild_2127 karte=village held=(19, 15) mitte=(19, 15) sicht=39/261 (15 %) gesehen=16/60 nie=0/0 bild_schwarz=20 % aufrufe=121 kampf=false monster=0 ROT
+VORN1720 ENDE rot=6 gezaehlt=7
+== licht_mittag 22:37
+VORN1720 wald_11_19 karte=forest held=(11, 19) mitte=(11, 19) sicht=112/528 (21 %) gesehen=0/0 nie=619/670 bild_schwarz=79 % aufrufe=177 kampf=false monster=7 ROT
+VORN1720 tiefwald_9_12 karte=deep_forest held=(9, 12) mitte=(9, 12) sicht=32/55 (58 %) gesehen=0/0 nie=860/881 bild_schwarz=94 % aufrufe=128 kampf=false monster=13 ROT
+VORN1720 hoehle_krogg karte=cave held=(16, 10) mitte=(16, 10) sicht=64/286 (22 %) gesehen=0/0 nie=364/406 bild_schwarz=81 % aufrufe=214 kampf=false monster=6 ROT
+VORN1720 hoehle_10_9 karte=cave held=(10, 9) mitte=(10, 9) sicht=148/197 (75 %) gesehen=95/100 nie=386/404 bild_schwarz=93 % aufrufe=169 kampf=false monster=6 ROT
+VORN1720 dorf_12_12 karte=village held=(12, 12) mitte=(12, 12) sicht=26/584 (4 %) gesehen=17/199 nie=929/1023 bild_schwarz=60 % aufrufe=196 kampf=false monster=0 gut
+VORN1720 dorf_blatt_19_15 karte=village held=(25, 9) mitte=(19, 15) sicht=9/13 (69 %) gesehen=185/841 nie=931/1002 bild_schwarz=66 % aufrufe=149 kampf=false monster=0 ROT
+VORN1720 bild_2127 karte=village held=(19, 15) mitte=(19, 15) sicht=39/261 (15 %) gesehen=16/60 nie=0/0 bild_schwarz=20 % aufrufe=121 kampf=false monster=0 ROT
+VORN1720 ENDE rot=6 gezaehlt=7
+== loch_aus 22:42
+VORN1720 wald_11_19 karte=forest held=(11, 19) mitte=(11, 19) sicht=209/528 (40 %) gesehen=0/0 nie=620/670 bild_schwarz=83 % aufrufe=177 kampf=false monster=7 ROT
+VORN1720 tiefwald_9_12 karte=deep_forest held=(9, 12) mitte=(9, 12) sicht=36/55 (65 %) gesehen=0/0 nie=861/881 bild_schwarz=94 % aufrufe=128 kampf=false monster=13 ROT
+VORN1720 hoehle_krogg karte=cave held=(16, 10) mitte=(16, 10) sicht=195/286 (68 %) gesehen=0/0 nie=404/406 bild_schwarz=92 % aufrufe=214 kampf=false monster=6 ROT
+VORN1720 hoehle_10_9 karte=cave held=(10, 9) mitte=(10, 9) sicht=165/197 (84 %) gesehen=99/100 nie=400/404 bild_schwarz=96 % aufrufe=172 kampf=false monster=6 ROT
+VORN1720 dorf_12_12 karte=village held=(12, 12) mitte=(12, 12) sicht=27/584 (5 %) gesehen=17/199 nie=931/1023 bild_schwarz=60 % aufrufe=196 kampf=false monster=0 gut
+VORN1720 dorf_blatt_19_15 karte=village held=(25, 9) mitte=(19, 15) sicht=9/13 (69 %) gesehen=189/841 nie=932/1002 bild_schwarz=66 % aufrufe=149 kampf=false monster=0 ROT
+VORN1720 bild_2127 karte=village held=(19, 15) mitte=(19, 15) sicht=39/261 (15 %) gesehen=16/60 nie=0/0 bild_schwarz=20 % aufrufe=121 kampf=false monster=0 ROT
+VORN1720 ENDE rot=6 gezaehlt=7
+== vorn_B 22:47
+VORN1720 wald_11_19 karte=forest held=(11, 19) mitte=(11, 19) sicht=41/528 (8 %) gesehen=0/0 nie=612/670 bild_schwarz=75 % aufrufe=177 kampf=false monster=7 gut
+VORN1720 tiefwald_9_12 karte=deep_forest held=(9, 12) mitte=(9, 12) sicht=1/55 (2 %) gesehen=0/0 nie=847/881 bild_schwarz=92 % aufrufe=128 kampf=false monster=13 gut
+VORN1720 hoehle_krogg karte=cave held=(16, 10) mitte=(16, 10) sicht=181/286 (63 %) gesehen=0/0 nie=404/406 bild_schwarz=92 % aufrufe=214 kampf=false monster=6 ROT
+VORN1720 hoehle_10_9 karte=cave held=(10, 9) mitte=(10, 9) sicht=116/197 (59 %) gesehen=99/100 nie=400/404 bild_schwarz=94 % aufrufe=169 kampf=false monster=6 ROT
+VORN1720 dorf_12_12 karte=village held=(12, 12) mitte=(12, 12) sicht=13/584 (2 %) gesehen=4/199 nie=930/1023 bild_schwarz=59 % aufrufe=196 kampf=false monster=0 gut
+VORN1720 dorf_blatt_19_15 karte=village held=(25, 9) mitte=(19, 15) sicht=1/13 (8 %) gesehen=89/841 nie=922/1002 bild_schwarz=60 % aufrufe=149 kampf=false monster=0 gut
+VORN1720 bild_2127 karte=village held=(19, 15) mitte=(19, 15) sicht=1/261 (0 %) gesehen=15/60 nie=0/0 bild_schwarz=6 % aufrufe=121 kampf=false monster=0 gut
+VORN1720 ENDE rot=2 gezaehlt=7
+== nebel_aus
+VORN1720 wald_11_19 karte=forest held=(11, 19) mitte=(11, 19) sicht=74/528 (14 %) gesehen=0/0 nie=124/670 bild_schwarz=39 % aufrufe=186 kampf=false monster=7 ROT
+VORN1720 tiefwald_9_12 karte=deep_forest held=(9, 12) mitte=(9, 12) sicht=18/55 (33 %) gesehen=0/0 nie=198/881 bild_schwarz=44 % aufrufe=155 kampf=false monster=13 ROT
+VORN1720 hoehle_krogg karte=cave held=(16, 10) mitte=(16, 10) sicht=187/286 (65 %) gesehen=0/0 nie=387/406 bild_schwarz=89 % aufrufe=246 kampf=false monster=6 ROT
+VORN1720 hoehle_10_9 karte=cave held=(10, 9) mitte=(10, 9) sicht=165/197 (84 %) gesehen=84/100 nie=348/404 bild_schwarz=87 % aufrufe=241 kampf=false monster=6 ROT
+VORN1720 dorf_12_12 karte=village held=(12, 12) mitte=(12, 12) sicht=9/584 (2 %) gesehen=0/199 nie=66/1023 bild_schwarz=7 % aufrufe=202 kampf=false monster=0 gut
+VORN1720 dorf_blatt_19_15 karte=village held=(25, 9) mitte=(19, 15) sicht=1/13 (8 %) gesehen=10/841 nie=39/1002 bild_schwarz=4 % aufrufe=175 kampf=false monster=0 gut
+VORN1720 bild_2127 karte=village held=(19, 15) mitte=(19, 15) sicht=4/261 (2 %) gesehen=3/60 nie=0/0 bild_schwarz=2 % aufrufe=127 kampf=false monster=0 gut
+VORN1720 ENDE rot=4 gezaehlt=7
+== licht_B
+VORN1720 wald_11_19 karte=forest held=(11, 19) mitte=(11, 19) sicht=40/528 (8 %) gesehen=0/0 nie=611/670 bild_schwarz=75 % aufrufe=177 kampf=false monster=7 gut
+VORN1720 tiefwald_9_12 karte=deep_forest held=(9, 12) mitte=(9, 12) sicht=1/55 (2 %) gesehen=0/0 nie=847/881 bild_schwarz=92 % aufrufe=128 kampf=false monster=13 gut
+VORN1720 hoehle_krogg karte=cave held=(16, 10) mitte=(16, 10) sicht=51/286 (18 %) gesehen=0/0 nie=364/406 bild_schwarz=80 % aufrufe=214 kampf=false monster=6 ROT
+VORN1720 hoehle_10_9 karte=cave held=(10, 9) mitte=(10, 9) sicht=35/197 (18 %) gesehen=94/100 nie=376/404 bild_schwarz=89 % aufrufe=169 kampf=false monster=6 ROT
+VORN1720 dorf_12_12 karte=village held=(12, 12) mitte=(12, 12) sicht=13/584 (2 %) gesehen=4/199 nie=930/1023 bild_schwarz=59 % aufrufe=196 kampf=false monster=0 gut
+VORN1720 dorf_blatt_19_15 karte=village held=(25, 9) mitte=(19, 15) sicht=1/13 (8 %) gesehen=88/841 nie=922/1002 bild_schwarz=60 % aufrufe=149 kampf=false monster=0 gut
+VORN1720 bild_2127 karte=village held=(19, 15) mitte=(19, 15) sicht=1/261 (0 %) gesehen=16/60 nie=0/0 bild_schwarz=6 % aufrufe=121 kampf=false monster=0 gut
+VORN1720 ENDE rot=2 gezaehlt=7
+
