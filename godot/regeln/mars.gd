@@ -106,6 +106,9 @@ const MSG547_STOSS := [["{0} springt {1} an. {1} wird zurückgestoßen.", "{0} l
 	["{0} prallt gegen {1}. {1} kommt aus dem Gleichgewicht.", "{0} slams into {1}. {1} is knocked off balance."],
 	["{0} wirft sich auf {1}. {1} hält dem Gewicht kaum stand.", "{0} throws itself at {1}. {1} barely withstands the weight."]]
 var sturz_zwischentext := true
+## 709 Schritt 2: das Bild sagt vor dem Würfeln eines Nahangriffs, ob der Angreifer einen Treffpunkt hat (kampfort.gd
+## _frage_treffpunkt: (Angreifer, Ziel) -> bool); ohne Bild leer, dann wird gewürfelt wie bisher
+var treffpunkt_frage := Callable()
 ## 702 C: Aufstehen ohne Zugverlust, Homers Zeilen [702.auf] und [702.auf.sturz] (STORY-SPIEL.md, 712)
 const MSG702_AUF := [["{0} fängt sich wieder.", "{0} recovers."],
 	["{0} atmet durch und steht wieder fest.", "{0} draws a breath and stands firm again."],
@@ -2006,6 +2009,8 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 		if intent.effect == "AIM" and t.waited:
 			_say(fmt(pick("MSG130_DUCKS"), lang, [foe.name(lang), t.name(lang)]), foe.id, t.id, 0, null, false, false, "DUCKED")
 			continue
+		if not _trifft(foe, t):     # 709 Schritt 2: vor Ring und Wurf
+			continue
 		var re := NONE
 		if _verraucht(foe):     # 1222 ([1232.rauch.krogg], Homer): der verrauchte Schlag geht ohnehin ins Leere, kein Ring
 			re = NONE
@@ -2015,11 +2020,22 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 			re = GOOD
 		else:
 			re = _ring(react, t, intent)
-		_strike(foe, t, intent, re, true, retargeted.has(foe.id))
+		_strike(foe, t, intent, re, true, retargeted.has(foe.id), true)
 		if outcome != "ONGOING":
 			return
 	announce(foe)
 	_say_announce(foe)
+
+
+## 709 Schritt 2 (Chef 01.12., 08:33, Vorlage 709 A; DESIGN-KAMPF.md F10): die eine Frage vor jedem Würfeln eines Nahtreffers. Hat
+## [f] im Bild keinen Treffpunkt an [t], würfelt keiner: er wartet (Zeile wie „Warten“). Ohne Bild und im Schnellkampf immer ja
+func _trifft(f: Fighter, t: Fighter) -> bool:
+	if quick_run or not treffpunkt_frage.is_valid() or t == null:
+		return true
+	if treffpunkt_frage.call(f, t):
+		return true
+	_say(fmt(pick("MSG72_WAITS"), lang, [f.name(lang)]), f.id)
+	return false
 
 
 func _ring(react: Callable, t: Fighter, intent: Dictionary) -> String:
@@ -2036,8 +2052,10 @@ func _lineup_attack(foe: Fighter, intent: Dictionary, aimed: Array, react: Calla
 			_strike(foe, r[0], I_STAB, NONE)
 		return
 	if foe.id in t.cover_from:
+		if not _trifft(foe, t):     # 709 Schritt 2
+			return
 		var re := NONE if _verraucht(foe) else (GOOD if _piloted(t) or t.auto else _ring(react, t, intent))     # 1222: kein Ring
-		_strike(foe, t, intent, re, false)
+		_strike(foe, t, intent, re, false, false, true)
 		return
 	if intent.effect == "FLANK":
 		if t.place != aim_spot.get(foe.id):
@@ -2062,17 +2080,24 @@ func _lineup_attack(foe: Fighter, intent: Dictionary, aimed: Array, react: Calla
 		shoved.place = t.place
 		t.place = spot
 		_say(fmt(X.MSG72_BREAKSTHROUGH, lang, [foe.name(lang), shoved.name(lang)]), foe.id, shoved.id)
+	if not _trifft(foe, t):     # 709 Schritt 2
+		return
 	var re2 := GOOD if _piloted(t) or t.auto else _ring(react, t, intent)
-	_strike(foe, t, intent, re2)
+	_strike(foe, t, intent, re2, true, false, true)
 
 
-func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := true, retarget := false) -> void:
+## [gefragt]: die Frage nach dem Treffpunkt (709 Schritt 2, _trifft) kam schon vor dem Ring
+func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := true, retarget := false, gefragt := false) -> void:
 	var m: Dictionary = foe.monster
+	if not gefragt and not _trifft(foe, t):     # 709 Schritt 2
+		return
 	# 870.5 Schildwall: ein Gefährte daneben mit Schildwall fängt den Schlag (einmal, mit seiner Abwehr)
 	for x in all:
 		if x != t and x.side == t.side and x.standing() and x.schildwall and x.place.x == t.place.x and absi(x.place.y - t.place.y) == 1:
 			x.schildwall = false
 			t = x
+			if not _trifft(foe, t):     # 709 Schritt 2: das neue Ziel
+				return
 			break
 	# 870.5 Auf Abstand: wer ihn im Nahkampf angreift, läuft zuerst in die Spitze
 	if t.abstand and t.standing() and t.hero != null and String(foe.b.get("art", "nah")) == "nah":
@@ -2664,6 +2689,8 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var k: Dictionary = W["kampf"]
 	var gruppe := BrsKampf.waffe_held(f.b, wsheet, w != null and w != f.main_weapon())     # 870.2: Haupt- aus dem Kampfblatt
 	var wd: Dictionary = W["waffen"].get(gruppe, W["waffen"]["Faustkampf"])
+	if String(wd.get("art", "nah")) != "fern" and not _trifft(f, t):     # 709 Schritt 2: vor dem Wurf
+		return
 	var gw = wd.get("grundwert")
 	var zweite: bool = w != null and w != f.main_weapon()
 	var grund := float(wd["schaden"]) * (1.0 if zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte

@@ -724,6 +724,8 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		typ = wd.get("typ")
 		if String(wd.get("art", "nah")) == "fern":
 			bonus += float(k["fernkampf_treffer_je_wahrnehmung"]) * float(f.b.werte.get("wahrnehmung", 0))
+		elif not m._trifft(f, t):     # 709 Schritt 2: ohne Treffpunkt kein Wurf
+			return false
 	var fw := float(f.b.fert.get(fert_name, 0))
 	if f.gl.liegt:     # Umreißen: nächster Angriff mit Ungunst
 		bonus += float(W["merkmale"]["umreissen"]["naechster_angriff_treffer"])
@@ -767,6 +769,8 @@ func _gold(f, perfekt := false) -> void:
 ## Ein Schlag von [g] auf [t] wie glut2.py auf_held: Wehr (eine Kerbe, Ungunst), Kraft des Schamanen, großer Schlag mit Ring (höchstens
 ## zwei je Gegnerzug, Regel 9), Schaden nach Abzug. null: verfehlt; sonst der Anteil des Rings (1 ohne Ring)
 func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := true, schaden := true):
+	if not m._trifft(g, t):     # 709 Schritt 2: ohne Treffpunkt kein Wurf
+		return null
 	var W := BrsKampf.w()
 	var wehr := false
 	if wehr_hilft and int(t.gl.bereit) > 0 and t.gl.haltung == WEHR:     # Regel 7: Wehr

@@ -153,6 +153,9 @@ var beats: Array = []
 var beats_lock := Mutex.new()
 var ring_sem := Semaphore.new()
 var ring_answer := Mars.NONE
+var treff_sem := Semaphore.new()     # 709 Schritt 2: die Frage nach dem Treffpunkt (_frage_treffpunkt)
+var treff_answer := true
+var treff_fort := false
 var busy := false
 var playing := false
 var ring_open := false
@@ -185,6 +188,7 @@ func setup(party: Array, foes: Array, p_tables: Dictionary, potions: Dictionary,
 	for k in potions:
 		mars.potions[k] = int(potions[k])
 	mars.listener = func(e): _post({"say": _mit_waffen(e)})
+	mars.treffpunkt_frage = _frage_treffpunkt
 	return true
 
 
@@ -293,8 +297,10 @@ func _exit_tree() -> void:
 	if _tempo_an:
 		Engine.time_scale = 1.0
 		_tempo_an = false
+	treff_fort = true     # 709 Schritt 2: wer noch fragt, bekommt ja (sonst wartete der Regelfaden ewig)
 	if worker and worker.is_started():
 		ring_sem.post()
+		treff_sem.post()
 		worker.wait_to_finish()
 
 
@@ -1219,6 +1225,30 @@ func _react(t, intent) -> String:
 	return ring_answer
 
 
+## 709 Schritt 2 (Chef 01.12., 08:33; F10 „Kein Angriff geht daneben“): die Regeln fragen vor dem Würfeln eines Nahangriffs, ob
+## [f] an [t] einen Treffpunkt hat (Figur.treffpunkt_da); wie der Ring (_react): ein Takt in beats, das Bild antwortet, wenn alle
+## früheren gespielt sind (Stellungen aktuell). Vorbild: Animations-Ereignis zum Aufschlag (Unreal AnimNotify, Unity AnimationEvent)
+func _frage_treffpunkt(f, t) -> bool:
+	if treff_fort:
+		return true
+	if OS.get_thread_caller_id() == OS.get_main_thread_id():     # Regeln ohne Regelfaden (Tests): gleich antworten, sonst hielte er an
+		_antwort_treffpunkt([f.id, t.id])
+		treff_sem.wait()
+		return treff_answer
+	_post({"treffpunkt": [f.id, t.id]})
+	treff_sem.wait()
+	return treff_answer
+
+
+func _antwort_treffpunkt(ids: Array) -> void:
+	var a = figures.get(ids[0])
+	var z = figures.get(ids[1])
+	treff_answer = a == null or z == null or a.treffpunkt_da(z)
+	if OS.get_environment("SCHAU_709") != "":
+		print("709 Frage %s an %s: %s" % [ids[0], ids[1], treff_answer])
+	treff_sem.post()
+
+
 func _run(block: Callable) -> void:
 	busy = true
 	# 399.2 (Test 133, Chef 16:4x: „gar keine Option, eine Tasche oder Flucht oder Abwehr zu klicken … kann anscheinend nur noch
@@ -1277,6 +1307,9 @@ func _skip_beats() -> void:
 		if x.has("ring"):
 			ring_answer = Mars.GOOD
 			ring_sem.post()
+		elif x.has("treffpunkt"):     # 709 Schritt 2: der Regelfaden wartet auf die Antwort
+			treff_answer = true
+			treff_sem.post()
 		elif x.has("done"):
 			_done()
 			return
@@ -1358,6 +1391,8 @@ func _process(_dt: float) -> void:
 		await _play_say(b.say)
 	elif b.has("ring"):
 		await _play_ring(b.ring, b.intent)
+	elif b.has("treffpunkt"):
+		_antwort_treffpunkt(b.treffpunkt)
 	elif b.has("done"):
 		_done()
 	playing = false

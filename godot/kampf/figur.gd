@@ -2756,6 +2756,8 @@ func _hieb(other, weiter := 0.0) -> int:
 			stand = tp["stand"]
 			dir = tp["dir"]
 			auf = float(tp["t"]) / maxf(float(tempo.get("Hieb", 1.0)), 0.1) + HIEB_VERZUG
+	if _nur_fragen:     # 709 Schritt 2 (treffpunkt_da)
+		return 0 if ohne_hieb else 1
 	var start := Vector3(other.position.x, position.y, other.position.z) - dir * stand if not ohne_hieb else position
 	# 1589.4 (DESIGN-GEGNER.md 5, wege_15894 stur): Untote und Krogg setzen sich nicht ab; liegt der Treffpunkt weiter vom Ziel, schlagen
 	# sie von hier (Rest an Schritt 3)
@@ -2981,6 +2983,61 @@ func _schuss_fertig() -> void:
 func spell_oder_fern(e: Dictionary) -> bool:
 	return e.spell != null or fighter.ranged()
 
+## 709 Schritt 2 (Chef 01.12., 08:33, Vorlage 709 A; F10): gibt es für den Nahangriff auf [other] jetzt einen Treffpunkt? Dieselbe
+## Wahl des Wegs wie strike (Kaufheld, Gegnerhieb, Biss, Ausfall), mit dem Plan des Treffers; nichts bewegt sich, kein Zufall. Fern,
+## Netz und Zauber brauchen keinen. Die Regeln fragen das vor dem Würfeln (kampfort.gd _frage_treffpunkt)
+var _nur_fragen := false
+func treffpunkt_da(other) -> bool:
+	if down or other == null or other.down or (fighter.ranged() and not (fighter.monster != null and fighter.monster.id == Mars.SPIDER)):
+		return true
+	if fighter.monster != null and fighter.monster.id == Mars.SPIDER and angesagt != null and angesagt.get("effect", "") == "WEB":
+		return true
+	var leap: bool = fighter.monster != null and pouncing and Mars.koerper_of(fighter.monster) == Mars.WOLF
+	if kauf:
+		_nur_fragen = true
+		var ja := _held_schlag(other) > 0
+		_nur_fragen = false
+		return ja
+	if _zweibeiner() and weg.has("Gehen") and hieb.size() >= 3:
+		_nur_fragen = true
+		var ja := _hieb(other) > 0
+		_nur_fragen = false
+		return ja
+	if fighter.monster != null and weg.has("Gehen"):
+		return _biss_frage(other, leap)
+	var af := _ausfall(other, {"roll": null}, leap)
+	return not bool(af["ohne_hieb"])
+
+
+## 709 Schritt 2: der Biss wie _bite, nur geplant: die Abgesetzten daheim, sonst ein Nachbar des Ziels zur Seite oder ein Gefährte
+## macht Platz (_nachbar_zur_seite, _gefaehrte_macht_platz planen nur)
+func _biss_frage(other, leap: bool) -> bool:
+	var merk: Array = []
+	if _bleib_717():
+		for o in kampfort.figures.values():
+			if o != self and o.visible and not o.down and o.fighter.monster != null and not o.unterwegs() \
+					and Vector2(o.home.x - o.position.x, o.home.z - o.position.z).length() > 0.12:
+				merk.append([o, o.position])
+				o.position = o.home
+	var nr := biss_nr
+	var ob := ohne_biss
+	var pf := _plan_frei
+	_nur_planen = true
+	_bite_plan(other, leap, 0.0, 0.0)
+	_nur_planen = false
+	var ja := not ohne_biss
+	if not ja and kampfort and fighter.monster != null and other.fighter.monster == null:
+		ja = not _nachbar_zur_seite(other, leap, 0.0, 0.0).is_empty()
+	if not ja and _bleib_717() and kampfort and fighter.monster != null:
+		ja = not _gefaehrte_macht_platz(other, leap, 0.0, 0.0).is_empty()
+	biss_nr = nr
+	ohne_biss = ob
+	_plan_frei = pf
+	for m in merk:
+		m[0].position = m[1]
+	return ja
+
+
 func strike(other, e: Dictionary) -> int:
 	# 1340 (tod_ragdoll_1215: ein Angriff, der schon in der Reihe stand, lief nach dem Tod und spielte „Gehen“ und „Hieb“ auf dem
 	# liegenden Körper, die Wurzel sprang zurück): ein Toter schlägt nicht mehr
@@ -3054,6 +3111,64 @@ func strike(other, e: Dictionary) -> int:
 			pouncing = false
 		# 438 (wolf_mess_438: beim Verfehlen wich der Held aus, sein Schild fuhr bis 6 cm um die Schnauze): daneben bleibt der Wolf weiter weg
 		return _bite(other, leap, VERFEHLT_M if e.get("roll") != null and Mars.ist_angriff(e.roll) and not e.roll[4] else 0.0)
+	var af := _ausfall(other, e, leap)
+	var ms: int = af["ms"]
+	var to: Vector3 = af["to"]
+	var reach: Vector3 = af["reach"]
+	var hold: float = af["hold"]
+	var back: float = af["back"]
+	var hero: bool = af["hero"]
+	var there: Vector3 = af["there"]
+	var tg: Vector3 = af["tg"]
+	var ohne_hieb: bool = af["ohne_hieb"]
+	var aus_bahn: bool = af["aus_bahn"]
+	# 1589.4 (wege_15894 25.11.: die Fledermaus biss mit ihrer Mitte bis an den Rand des Helden): die eigene Mitte bleibt vor dem Umriss
+	# des Ziels; sonst so weit zurück, wie nötig
+	if not hero and not aus_bahn and there.distance_to(position) > 0.01:
+		var zk: Array = other.umriss_kapsel()
+		var yb := atan2((to - there).x, (to - there).z)
+		var kb: Array = kapsel_bei(Vector2(there.x, there.z), yb)
+		var mb: Vector2 = ((kb[0] as Vector2) + (kb[1] as Vector2)) * 0.5
+		var tief := float(zk[2]) - Arena.punkt_kapsel(mb, zk)
+		if tief >= 0.0:
+			there -= (there - position).normalized() * minf(tief + Arena.GLEICH, there.distance_to(position))
+	if OS.get_environment("SCHAU_MESS") != "":
+		print("1589.4 Ausfall %s an %s: von %s nach %s frei %s%s" % [fighter.id, other.fighter.id, position, there, _arena_biss(there, (Vector3(to.x, position.y, to.z) - there).normalized(), other), _wer_sperrt(there, (Vector3(to.x, position.y, to.z) - there).normalized(), other)])
+	gang = "hin"
+	# 2046: der Held ohne Kaufmodell geht mit Blick zum Weg wie _held_schlag (wege_15894 quer 59° zum Platz neben dem Ziel), am Ziel
+	# dreht er zum Ziel
+	var seitlich: bool = hero and there.distance_to(position) > 0.12
+	_face(there - position if seitlich else (tg - there if not hero and not ohne_hieb and there.distance_to(tg) > 0.01 else to - position))
+	_play("Stehen" if ohne_hieb else ("Sprung" if leap else ("Biss" if fighter.monster != null else "Hieb")), 0.05)
+	if tween and tween.is_running():
+		tween.kill()
+	tween = create_tween()
+	var out := ms * STEP_HOLD / 1000.0
+	# 1589.4 (F1): gerade hin (alt: Umweg 399.2); ein Eigener im Weg geht beiseite, solange wartet er
+	var t_g := _gasse(position, there, other) if not ohne_hieb else 0.0
+	if t_g > 0.0:
+		tween.tween_interval(t_g)
+	anlauf_ms = 0 if hero else int((t_g + out) * 1000.0)     # 399.2: wer mit dem Tier den Platz tauscht, geht erst, wenn es am Ziel ist
+	tween.tween_property(self, "position", there, out).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if seitlich:
+		tween.tween_callback(func(): _face(to - there))
+	tween.tween_interval(hold)
+	# Rückweg um die anderen herum (lief durch den Nachbarwolf zurück): ein Umweg, wenn die Gerade jemanden streift; die Heldin
+	# rechnet ihn erst, wenn sie losgeht (Prüfer Runde 3b: der Wolf dreht sich unterdessen nach ihr, sein Kopf stand im Weg)
+	if hero:
+		tween.tween_callback(func(): _back_home(back, other))
+		busy_ms = int(ms * STEP_BACK + (back + t_g) * 1000.0)
+		return ms + int(t_g * 1000.0)
+	tween.tween_callback(func(): _tier_heim(back, other))
+	if leap:
+		pouncing = false
+	busy_ms = ms + int(t_g * 1000.0)
+	return ms + int(t_g * 1000.0)
+
+
+## 709 Schritt 2: Ausfall des Tiers ohne Gehen und Hieb des Helden ohne Kaufmodell (aus strike): Platz, Stand und ob es einen
+## Treffpunkt gibt; nichts bewegt sich (strike und treffpunkt_da)
+func _ausfall(other, e: Dictionary, leap: bool) -> Dictionary:
 	var ms := BEAST_LUNGE_MS if fighter.monster != null else BLOW_MS
 	var to: Vector3 = other.position
 	var reach := (to - position) * (0.8 if leap else 0.6)
@@ -3134,48 +3249,8 @@ func strike(other, e: Dictionary) -> int:
 				there = position.lerp(gerade, lo)
 		if aus_bahn and not ohne_hieb:
 			ms = int(maxf(0.15, float(tp_t["t"]) / maxf(float(tempo.get("Biss", 1.0)), 0.1) + HIEB_VERZUG) * 1000.0 / STEP_HOLD)
-	# 1589.4 (wege_15894 25.11.: die Fledermaus biss mit ihrer Mitte bis an den Rand des Helden): die eigene Mitte bleibt vor dem Umriss
-	# des Ziels; sonst so weit zurück, wie nötig
-	if not hero and not aus_bahn and there.distance_to(position) > 0.01:
-		var zk: Array = other.umriss_kapsel()
-		var yb := atan2((to - there).x, (to - there).z)
-		var kb: Array = kapsel_bei(Vector2(there.x, there.z), yb)
-		var mb: Vector2 = ((kb[0] as Vector2) + (kb[1] as Vector2)) * 0.5
-		var tief := float(zk[2]) - Arena.punkt_kapsel(mb, zk)
-		if tief >= 0.0:
-			there -= (there - position).normalized() * minf(tief + Arena.GLEICH, there.distance_to(position))
-	if OS.get_environment("SCHAU_MESS") != "":
-		print("1589.4 Ausfall %s an %s: von %s nach %s frei %s%s" % [fighter.id, other.fighter.id, position, there, _arena_biss(there, (Vector3(to.x, position.y, to.z) - there).normalized(), other), _wer_sperrt(there, (Vector3(to.x, position.y, to.z) - there).normalized(), other)])
-	gang = "hin"
-	# 2046: der Held ohne Kaufmodell geht mit Blick zum Weg wie _held_schlag (wege_15894 quer 59° zum Platz neben dem Ziel), am Ziel
-	# dreht er zum Ziel
-	var seitlich: bool = hero and there.distance_to(position) > 0.12
-	_face(there - position if seitlich else (tg - there if not hero and not ohne_hieb and there.distance_to(tg) > 0.01 else to - position))
-	_play("Stehen" if ohne_hieb else ("Sprung" if leap else ("Biss" if fighter.monster != null else "Hieb")), 0.05)
-	if tween and tween.is_running():
-		tween.kill()
-	tween = create_tween()
-	var out := ms * STEP_HOLD / 1000.0
-	# 1589.4 (F1): gerade hin (alt: Umweg 399.2); ein Eigener im Weg geht beiseite, solange wartet er
-	var t_g := _gasse(position, there, other) if not ohne_hieb else 0.0
-	if t_g > 0.0:
-		tween.tween_interval(t_g)
-	anlauf_ms = 0 if hero else int((t_g + out) * 1000.0)     # 399.2: wer mit dem Tier den Platz tauscht, geht erst, wenn es am Ziel ist
-	tween.tween_property(self, "position", there, out).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	if seitlich:
-		tween.tween_callback(func(): _face(to - there))
-	tween.tween_interval(hold)
-	# Rückweg um die anderen herum (lief durch den Nachbarwolf zurück): ein Umweg, wenn die Gerade jemanden streift; die Heldin
-	# rechnet ihn erst, wenn sie losgeht (Prüfer Runde 3b: der Wolf dreht sich unterdessen nach ihr, sein Kopf stand im Weg)
-	if hero:
-		tween.tween_callback(func(): _back_home(back, other))
-		busy_ms = int(ms * STEP_BACK + (back + t_g) * 1000.0)
-		return ms + int(t_g * 1000.0)
-	tween.tween_callback(func(): _tier_heim(back, other))
-	if leap:
-		pouncing = false
-	busy_ms = ms + int(t_g * 1000.0)
-	return ms + int(t_g * 1000.0)
+	return {"ms": ms, "to": to, "reach": reach, "hold": hold, "back": back, "hero": hero, "there": there, "tg": tg,
+			"ohne_hieb": ohne_hieb, "aus_bahn": aus_bahn}
 
 
 ## 403 (M Perikles: „Held gleitet im Kampf, Fehler“): der Kaufheld geht (weiter als RUN_FROM: rennt) im Tempo seiner Schritte bis
@@ -3253,7 +3328,7 @@ func _held_schlag(other, weiter := 0.0) -> int:
 	if _ss():
 		hiebe = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x): return anim.has_animation(x))
 		if not hiebe.is_empty():
-			hn = hiebe[randi() % hiebe.size()]
+			hn = hiebe[0 if _nur_fragen else randi() % hiebe.size()]
 			auf = float(kampf_info.get("kontakt", {}).get(hn, HELD_AUFSCHLAG))
 	# 595 (Chef 11.11., 20:09, wiederholt: „der eine … kein Schild … steckt ja immer oben drüber … der mit Schwert und Schild schlägt
 	# manchmal von oben nach unten … aber manchmal schlägt er auch einfach drüber“; treffhoehe_595, Egel 0,27 m hoch: tiefster Punkt der
@@ -3277,7 +3352,7 @@ func _held_schlag(other, weiter := 0.0) -> int:
 			alle.sort_custom(func(a1, b1): return _landepunkt(a1).y < _landepunkt(b1).y)
 			tief_genug = alle.slice(0, 1)
 		hiebe = tief_genug
-		hn = hiebe[randi() % hiebe.size()]
+		hn = hiebe[0 if _nur_fragen else randi() % hiebe.size()]
 		auf = float(kampf_info.get("kontakt", {}).get(hn, HELD_AUFSCHLAG))
 		seit = _landepunkt(hn).x
 	# 709 (Chef 08.11., 21:36: „dass die Angriffe so sind, dass sie den Gegner treffen“; treffen_709: die Klinge blieb beim Treffer
@@ -3307,7 +3382,8 @@ func _held_schlag(other, weiter := 0.0) -> int:
 			return minf(pl[2] - pl[3] + 0.02, 0.0) + (0.0 if pl.size() < 5 or pl[4] >= NACH_LUFT else -0.5)
 		if wert.call(plan) < 0.0:
 			var rest: Array = hiebe.filter(func(h): return h != hn)
-			rest.shuffle()
+			if not _nur_fragen:     # 709 Schritt 2: die Frage zieht keinen Zufall
+				rest.shuffle()
 			var best: String = hn
 			for h in rest:
 				plaene[h] = _hieb_plan_merk(h, other, ziel, to, d, soll, _landepunkt(h).x if nied else 0.0)
@@ -3351,6 +3427,8 @@ func _held_schlag(other, weiter := 0.0) -> int:
 		if not ohne_hieb:
 			start = tp["platz"]
 			blick = tp["dir"]
+	if _nur_fragen:     # 709 Schritt 2 (treffpunkt_da)
+		return 0 if ohne_hieb else 1
 	if OS.get_environment("SCHAU_HIEB") != "":
 		print("1589.4 Hieb %s an %s: von %s nach %s, vorbei %s, ohne Hieb %s, Ziel-Kapsel %s, andere %s" % [fighter.id, other.fighter.id, position, start, _am_ziel_vorbei(start, other), ohne_hieb, other.umriss_kapsel(), _kreise(other)])
 	if tween and tween.is_running():
