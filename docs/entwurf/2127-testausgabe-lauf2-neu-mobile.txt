@@ -1,0 +1,74 @@
+DUNKEL2127 Renderer mobile, llvmpipe (LLVM 20.1.2, 256 bits)
+DUNKEL2127 mobile tag spiel toon R: [0, 20, 40, 52, 63, 72, 86, 103]  gut
+DUNKEL2127 mobile tag spiel toon G: [0, 20, 40, 52, 59, 71, 82, 99]  gut
+DUNKEL2127 mobile tag spiel toon B: [0, 20, 34, 46, 56, 64, 76, 92]  gut
+DUNKEL2127 mobile tag spiel standard R: [0, 20, 34, 50, 59, 69, 80, 97]  gut
+DUNKEL2127 mobile tag spiel standard G: [0, 20, 34, 50, 57, 67, 77, 94]  gut
+DUNKEL2127 mobile tag spiel standard B: [0, 20, 34, 46, 54, 62, 73, 88]  gut
+DUNKEL2127 mobile tag debanding toon R: [0, 20, 40, 52, 63, 72, 86, 103]
+DUNKEL2127 mobile tag debanding toon G: [0, 20, 40, 52, 59, 71, 82, 99]
+DUNKEL2127 mobile tag debanding toon B: [0, 20, 34, 46, 56, 64, 76, 92]
+DUNKEL2127 mobile tag debanding standard R: [0, 20, 34, 50, 59, 69, 80, 97]
+DUNKEL2127 mobile tag debanding standard G: [0, 20, 34, 50, 57, 67, 76, 94]
+DUNKEL2127 mobile tag debanding standard B: [0, 20, 34, 46, 54, 62, 73, 88]
+DUNKEL2127 mobile tag hdr2d toon R: [0, 21, 42, 52, 61, 73, 84, 102]
+DUNKEL2127 mobile tag hdr2d toon G: [0, 21, 38, 49, 58, 70, 82, 97]
+DUNKEL2127 mobile tag hdr2d toon B: [0, 12, 33, 46, 55, 63, 77, 91]
+DUNKEL2127 mobile tag hdr2d standard R: [0, 21, 38, 49, 58, 68, 81, 97]
+DUNKEL2127 mobile tag hdr2d standard G: [0, 21, 33, 49, 55, 66, 77, 93]
+DUNKEL2127 mobile tag hdr2d standard B: [0, 12, 28, 46, 52, 61, 73, 88]
+DUNKEL2127 mobile tag neutral toon R: [0, 15, 29, 42, 55, 66, 83, 103]
+DUNKEL2127 mobile tag neutral toon G: [0, 15, 29, 42, 51, 64, 78, 98]
+DUNKEL2127 mobile tag neutral toon B: [0, 15, 25, 36, 47, 57, 71, 89]
+DUNKEL2127 mobile tag neutral standard R: [0, 15, 25, 39, 51, 62, 76, 96]
+DUNKEL2127 mobile tag neutral standard G: [0, 15, 25, 39, 48, 60, 72, 92]
+DUNKEL2127 mobile tag neutral standard B: [0, 15, 25, 36, 44, 54, 67, 85]
+DUNKEL2127 mobile tag linear toon R: [0, 17, 34, 47, 55, 62, 72, 85]
+DUNKEL2127 mobile tag linear toon G: [0, 17, 34, 47, 52, 61, 69, 81]
+DUNKEL2127 mobile tag linear toon B: [0, 17, 29, 42, 49, 56, 65, 76]
+DUNKEL2127 mobile tag linear standard R: [0, 17, 29, 45, 52, 60, 68, 81]
+DUNKEL2127 mobile tag linear standard G: [0, 17, 29, 45, 50, 58, 66, 78]
+DUNKEL2127 mobile tag linear standard B: [0, 17, 29, 42, 48, 54, 62, 73]
+DUNKEL2127 mobile tag belichtung4 toon R: [0, 20, 34, 50, 59, 69, 80, 96]
+DUNKEL2127 mobile tag belichtung4 toon G: [0, 20, 34, 47, 55, 65, 76, 91]
+DUNKEL2127 mobile tag belichtung4 toon B: [0, 10, 28, 40, 49, 56, 66, 81]
+DUNKEL2127 mobile tag belichtung4 standard R: [0, 20, 34, 47, 55, 63, 76, 90]
+DUNKEL2127 mobile tag belichtung4 standard G: [0, 10, 28, 44, 52, 61, 71, 86]
+DUNKEL2127 mobile tag belichtung4 standard B: [0, 10, 20, 40, 46, 54, 62, 75]
+DUNKEL2127 mobile hoehle spiel toon R: [0, 6, 22, 37, 46, 53, 58, 63]  gut
+DUNKEL2127 mobile hoehle spiel toon G: [0, 7, 19, 34, 42, 47, 52, 56]  gut
+DUNKEL2127 mobile hoehle spiel toon B: [0, 0, 7, 19, 22, 26, 30, 35]  FEHLER 0.010→0
+DUNKEL2127 mobile hoehle spiel standard R: [0, 25, 46, 70, 85, 95, 103, 111]  gut
+DUNKEL2127 mobile hoehle spiel standard G: [0, 14, 31, 47, 58, 68, 74, 83]  gut
+DUNKEL2127 mobile hoehle spiel standard B: [0, 0, 7, 19, 26, 30, 35, 43]  FEHLER 0.010→0
+DUNKEL2127 mobile hoehle debanding toon R: [0, 7, 22, 37, 46, 53, 58, 63]
+DUNKEL2127 mobile hoehle debanding toon G: [0, 7, 19, 34, 41, 47, 52, 56]
+DUNKEL2127 mobile hoehle debanding toon B: [0, 0, 7, 19, 22, 27, 30, 35]
+DUNKEL2127 mobile hoehle debanding standard R: [0, 25, 47, 70, 85, 96, 103, 111]
+DUNKEL2127 mobile hoehle debanding standard G: [0, 14, 31, 47, 58, 68, 73, 83]
+DUNKEL2127 mobile hoehle debanding standard B: [0, 0, 7, 19, 26, 30, 35, 44]
+DUNKEL2127 mobile hoehle hdr2d toon R: [0, 12, 21, 38, 49, 55, 61, 66]
+DUNKEL2127 mobile hoehle hdr2d toon G: [0, 0, 21, 33, 42, 46, 52, 55]
+DUNKEL2127 mobile hoehle hdr2d toon B: [0, 0, 0, 12, 21, 28, 28, 33]
+DUNKEL2127 mobile hoehle hdr2d standard R: [0, 21, 46, 73, 88, 99, 107, 116]
+DUNKEL2127 mobile hoehle hdr2d standard G: [0, 12, 28, 46, 58, 68, 75, 82]
+DUNKEL2127 mobile hoehle hdr2d standard B: [0, 0, 12, 21, 21, 28, 38, 42]
+DUNKEL2127 mobile hoehle neutral toon R: [0, 7, 23, 38, 48, 55, 60, 65]
+DUNKEL2127 mobile hoehle neutral toon G: [0, 8, 19, 35, 43, 49, 53, 58]
+DUNKEL2127 mobile hoehle neutral toon B: [0, 0, 7, 19, 23, 27, 31, 36]
+DUNKEL2127 mobile hoehle neutral standard R: [0, 26, 48, 72, 87, 98, 106, 114]
+DUNKEL2127 mobile hoehle neutral standard G: [0, 14, 32, 49, 60, 69, 76, 86]
+DUNKEL2127 mobile hoehle neutral standard B: [0, 0, 7, 19, 27, 31, 36, 45]
+DUNKEL2127 mobile hoehle linear toon R: [0, 5, 19, 32, 39, 44, 47, 52]
+DUNKEL2127 mobile hoehle linear toon G: [0, 6, 16, 29, 36, 40, 43, 46]
+DUNKEL2127 mobile hoehle linear toon B: [0, 0, 6, 16, 20, 22, 25, 30]
+DUNKEL2127 mobile hoehle linear standard R: [0, 22, 39, 56, 66, 75, 80, 86]
+DUNKEL2127 mobile hoehle linear standard G: [0, 12, 26, 40, 47, 55, 60, 65]
+DUNKEL2127 mobile hoehle linear standard B: [0, 0, 6, 16, 22, 25, 30, 36]
+DUNKEL2127 mobile hoehle belichtung4 toon R: [0, 6, 22, 37, 46, 53, 56, 60]
+DUNKEL2127 mobile hoehle belichtung4 toon G: [0, 7, 19, 31, 40, 44, 49, 52]
+DUNKEL2127 mobile hoehle belichtung4 toon B: [0, 0, 7, 13, 22, 22, 26, 26]
+DUNKEL2127 mobile hoehle belichtung4 standard R: [0, 25, 46, 68, 84, 94, 102, 110]
+DUNKEL2127 mobile hoehle belichtung4 standard G: [0, 14, 31, 44, 56, 66, 72, 80]
+DUNKEL2127 mobile hoehle belichtung4 standard B: [0, 0, 7, 19, 22, 26, 33, 38]
+DUNKEL2127 ERGEBNIS 84 Faelle, 2 Fehler (mobile)

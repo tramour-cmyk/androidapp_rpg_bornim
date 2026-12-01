@@ -1,0 +1,42 @@
+diff --git a/godot/kampf/kampfort.gd b/godot/kampf/kampfort.gd
+index 6d1825164..d8b68f700 100644
+--- a/godot/kampf/kampfort.gd
++++ b/godot/kampf/kampfort.gd
+@@ -1409,7 +1409,11 @@ func _play_say(e: Dictionary) -> void:
+ 			figures[id].ausholen(true)     # 1000: ab der Ansage holt er aus und hält die Axt oben
+ 	for id in figures:
+ 		if not e.intents.has(id):
+-			figures[id].announce(null)
++			# 2065 (dreh_1072 Flanke, dreh_2065: „X setzt … ein“ kam ohne seine Ansage, das Ziel war weg, er drehte daheim zur Achse
++			# des Kampforts, Rumpf bis 132° neben dem, den er eben angriff; jede Art): die Meldung ohne Ansage nimmt das Ziel nicht,
++			# solange es steht; die nächste Ansage setzt das neue
++			var alt = figures[id].aim
++			figures[id].announce(null, alt if alt != null and is_instance_valid(alt) and not alt.down and alt.dead_at < 0 else null)
+ 			# 1000: „Schwerer Hieb!“ nimmt die Ansage weg, die Axt bleibt oben bis zum Hieb (auch über den Ring); ist die Ansage
+ 			# ohne Hieb weg (aus dem Tritt), senkt er sie
+ 			if figures[id].ausgeholt():
+diff --git a/godot/tests/dreh_1072.gd b/godot/tests/dreh_1072.gd
+index bc63a3f8e..17f19925d 100644
+--- a/godot/tests/dreh_1072.gd
++++ b/godot/tests/dreh_1072.gd
+@@ -83,6 +83,8 @@ func _durchgang() -> Array:
+ 	var gebissen := {}
+ 	var letzte = null
+ 	var seit := {}     # Kennung -> [Bild der Ansage, Ziel]
++	var hatte := {}    # 2065: Kennungen mit Ansage in der vorigen Meldung; seit kampfort das Ziel über die Meldung ohne Ansage
++	                   # hält, ist eine neue Ansage auf dasselbe Ziel kein Zielwechsel mehr, sie zählt trotzdem neu
+ 	var n := 0
+ 	var ring_seit := -1
+ 	while n < int(FPS) * int(_env("SEKUNDEN", "120")):
+@@ -90,6 +92,11 @@ func _durchgang() -> Array:
+ 		n += 1
+ 		if not is_same(kf.shown, letzte) and kf.shown is Dictionary:
+ 			letzte = kf.shown
++			var jetzt: Dictionary = kf.shown.get("intents", {})
++			for k in jetzt:
++				if not hatte.has(k):
++					seit.erase(k)
++			hatte = jetzt
+ 			var a = kf.shown.get("actor")
+ 			if a != null and String(a).begins_with("wolf") and kf.shown.get("roll") != null and kf.shown.get("target") != null:
+ 				gebissen[String(a)] = n

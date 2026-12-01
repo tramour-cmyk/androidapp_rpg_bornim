@@ -1,5 +1,7 @@
 # Gegnerverhalten (Regelblatt 1589.1)
 
+**Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (entschieden 11:42) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
+
 **Entschieden 1589.1 A, Lohn A (Chef 17.11., 22:33): „Ansonsten folge ich deinem Votum … Mit A und Lohn können wir auch annehmen.“** **Begriffe (Chef 17.11., 23:44, „Ja, so machen.“, `LISTE-GLOSSAR.md` 5):** **Arena** (bisher „Blatt“), **Stellung**, **Beinarbeit**, **Denkweise**; Code `regeln/arena.gd`. In „Ergänzungen“ (Verlauf) steht noch „Blatt“ = Arena.
 
 Das ganze Regelblatt gilt mit den Ergänzungen der vier Gegenleser, eingearbeitet unten. Der Chef ergänzte selbst Abschnitt 1 und 1a („wenn du aus meinen Ergänzungen noch was ableiten kannst, dann mach das“). Gebaut wird in vier Stufen (Abschnitt 11) ab Sa 21.11., 20:00. Der Halt bei Jerry (Chef 18:15) ist aufgehoben. Zahlen kommen aus der Rechnung 444.
@@ -9,15 +11,25 @@ Das ganze Regelblatt gilt mit den Ergänzungen der vier Gegenleser, eingearbeite
 - Intern ist der Kampf eine flache Arena mit X und Y, unsichtbar unter dem Kampfort. 3D ist nur die Umsetzung davon: Figuren gehen aneinander vorbei, halten Abstände, Bisse landen, neue Aufstellungen entstehen (Chef 18:15).
 - **Fein wie Millimeterpapier, nicht grob wie ein Schachbrett** (Chef 22:33: „Ein Schachbrett ist mir zu grob … Millimeterpapier jetzt nicht wörtlich nehmen“). Jede Figur hat einen Punkt in Metern (x, y) und einen Umriss nach seiner Form, gemessen am Modell: Kreis für Menschengestalten, Kapsel oder Ellipse für längliche wie Wölfe, was praktisch passt (Chef 25.11., 09:55). Es gibt keine Felder, an die eine Figur gebunden ist.
 - Die Figuren stehen von oben gesehen maßstabsgetreu in der Arena. Jeder Angriff hat eine Reichweite in Metern, eingetragen in `werte.json`, etwa Klaue, vorgestreckter Biss, Schwert, Speer, Bogen (Chef 18:50).
-- **Abstand wird abgeleitet, nicht gesetzt** (Chef 22:33: „dass eben die Reichweiten da ableitbar sind … wann geht es über von fern in nah“): Nah ist, wer die Reichweite des eigenen Nahangriffs erreicht oder in der des Gegners steht. Fern ist, wer außerhalb davon steht, aber in Schussweite. Weit ist alles darüber. Die drei Stufen aus `DESIGN-GLUT.md` (nah, fern, weit) bleiben als Wörter für den Spieler. Woher sie kommen, entscheidet die Arena.
-- **Die Plätze im MARS sind nicht mehr bindend** (Chef 22:33: „nicht mehr so ganz fix auf die ursprünglichen Gitterpositionen gebunden, die wir ja einblenden können“). Vorn und hinten, die vier Plätze und das Raster bleiben eine Einblendung zum Lesen; die Regeln rechnen mit den Punkten in der Arena.
+- **Abstand wird abgeleitet, nicht gesetzt** (Chef 22:33: „dass eben die Reichweiten da ableitbar sind … wann geht es über von fern in nah“; Chef 29.11., 17:50: „Es gibt nur nah, mittel und fern.“). **Abstände (Chef 01.12., 11:42, „Abstände A“):**
+  1. Gemessen wird immer aus **Sicht** der Figur, die am Zug ist. Der Wolf kann für den Helden „mittel“ sein und der Held für den Wolf „nah“.
+  2. **Nah:** mein Nahangriff reicht. Wer die längere Waffe hat, erreicht den anderen zuerst.
+  3. **Mittel:** Weg und Schlag gehen noch in diesem Zug. Ein schneller Wolf hat mehr „mittel“ als ein Untoter.
+  4. **Fern:** alles darüber; hier wirken Bogen und Zauber bis zu ihrer Schussweite. Fliehen heißt, den Rand der Arena erreichen.
+  5. **Gebunden:** ein Zustand statt eines Abstands. Griff, Netz, festgesaugter Egel und Liegen wirken gleich: kein Weg, bis man sich löst.
+  6. Der Weg zählt in **Schritten** fester Länge. So bleiben Kerben ganze Zahlen, und der Wachschuss löst je Schritt aus. Das Wort „Feld“ fällt weg.
+  7. **Waffenlängen** heißen kurz, normal, lang; „mittel“ ist nur noch ein Abstand.
+  8. Lange Tiere (Wolf, Krogg) rechnen mit ihrer echten Form, nicht mit einem Kreis.
+  9. Am Handy: beim Planen zwei Ringe am Boden um den Helden („Schlag reicht“, „Weg und Schlag reichen“), beim Antippen eines Gegners sein Ring; das Bild wird dem Chef vorgelegt.
+  Zahlen (Schrittlänge, Reichweiten, Schussweiten) kommen aus Messung und Rechnung 444 (Vorgang 2170); Film vor `main`. Wörter: `LISTE-GLOSSAR.md` 5.
+- **Die Plätze im MARS sind nicht mehr bindend** (Chef 22:33: „nicht mehr so ganz fix auf die ursprünglichen Gitterpositionen gebunden, die wir ja einblenden können“). Vorn und hinten, die vier Plätze und das Raster bleiben eine Einblendung zum Lesen; die Regeln rechnen mit den Punkten in der Arena. **Vorn** heißt: näher am Feind als die eigenen Leute (Sokrates 2166).
 - Jede Regel unten wird in der Arena entschieden, nie im Bild. Der Blickwinkel der Kamera ändert keine Regel (Abschnitt 10).
-- Das Blatt gilt im MARS auch ohne Kerben. Ob das Kerbensystem ins Spiel kommt, ist ein eigener Entscheid. Bis dahin heißt „3 Kerben“ in Abschnitt 4 und 9 „großer Schlag, angesagt“ (Jerry, Perikles).
+- Das Blatt gilt im MARS auch ohne Kerben. Ob das Kerbensystem ins Spiel kommt, ist ein eigener Entscheid. Bis dahin sprechen Abschnitt 4 und 9 vom großen Schlag, angesagt, nicht von Kerben (Jerry, Perikles; Sokrates 2166).
 
 ## 1a. Waffe und Abstand (abgeleitet aus Chef 22:33)
 
 - Chef 22:33: „entweder habe ich zum Beispiel einen Bogen, dann kommt einer nah an mich ran, dann muss ich auf die Waffe wechseln, um mich zu verteidigen. Weil ansonsten kriege ich halt einen Malus auf Bogenkampf im Nahkampf … Oder ich greife mit Bogen an und nähere mich und wechsle dann auf Schwert. Und wenn ich das nicht habe, ja, dann habe ich ein Problem, ein taktisches.“
-- **Fernwaffe im Nahkampf mit Ungunst:** Steht ein Gegner nah (nach Abschnitt 1), schießt man mit Bogen, Armbrust oder Wurfwaffe mit Ungunst. Die Höhe rechnet Jerry mit 444; Vorschlag ist die übliche Ungunst (−25). Das ersetzt Regel 7 in `DESIGN-KAMPF.md` („aus dem Handgemenge … ohne Strafe in Kapitel 1“).
+- **Fernwaffe im Nahkampf mit Ungunst:** Steht ein Gegner nah (nach Abschnitt 1), schießt man mit Bogen, Armbrust oder Wurfwaffe mit Ungunst. Die Höhe rechnet Jerry mit 444; Vorschlag ist die übliche Ungunst (−25). Das ersetzt Regel 7 im Verlauf 930 von `DESIGN-KAMPF.md` („aus dem Handgemenge … ohne Strafe in Kapitel 1“; Verweis: Sokrates 2166).
 - **Waffe wechseln** bleibt klein und frei, einmal je Zug (`DESIGN-GLUT.md` Regel 10). Wer Bogen und Nahwaffe trägt, wechselt also, wenn der Gegner heran ist, oder auf dem Weg heran. Das ist die taktische Wahl, die der Chef meint.
 - **Wer keine Nahwaffe hat,** kämpft mit Faustkampf oder schießt mit Ungunst. Prüfen muss Jerry mit 444, ob das Jägerkind allein damit noch durchkommt (der Grund, warum Regel 7 die Strafe einst verwarf). Wenn nicht, bekommt es eine Nahwaffe zum Start, etwa ein Jagdmesser; den Text liefert Homer.
 - Dasselbe gilt für Gegner: Ein Fernkämpfer, der heranrückende Nahkämpfer nah hat, schießt mit Ungunst. Darum weicht er zurück (Abschnitt 4). Der Goblin-Späher hat keine Nahwaffe, der Schamane nur den Stab.
@@ -31,7 +43,7 @@ Jede Gegnerart hat eine von vier Denkweisen, passend zu ihrem Gegenwert:
 | **Instinkt** | Tiere | greift an, was nah oder schwach ist; flieht als Rudel |
 | **List** | Goblins, Kobold | nutzt Lücken, sucht den Schwächsten, bleibt nicht ehrlich stehen |
 | **Stur** | Untote | geht stur auf den Nächsten los, weicht nie, wird nie müde |
-| **Plan** | Bosse | folgt einer festen, lesbaren Reihenfolge |
+| **Plan** | Bosse | folgt einer festen, lesbaren Reihenfolge; wer täuscht, täuscht als fester Teil davon (Sokrates 2166) |
 
 ## 3. Ziel (entschieden: Chef 17.11., 21:58, „Ja, passt so.“)
 
@@ -46,28 +58,31 @@ Jede Gegnerart hat eine von vier Denkweisen, passend zu ihrem Gegenwert:
 
 Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er kämpft (Chefwort 17:45: Nahkampf, Fernkampf, Rudel, Zauber, Boss).
 
-- **Nahkampf:** rückt heran und bleibt im Handgemenge. Steht er vorn, bleibt er vorn.
-- **Fernkampf:** bleibt fern oder weit. Kommt ihm ein Nahkämpfer nah, weicht er einen Schritt zurück, solange hinter ihm Platz ist. Danach schießt er (Späher: „Schuss 1, Schritt zurück 1“). Ein Fernkämpfer rennt nie selbst ins Handgemenge.
-- **Rudel:** handelt als Gruppe. Einer greift an, die anderen stellen sich um den Helden (Einkreisen, Flanke). Steht ein Anführer, folgt das Rudel ihm.
+- **Nahkampf:** rückt heran und bleibt am Gegner dran; zurück geht er nur mit Grund (Abschnitt 5; Chef 01.12., 11:12). Steht er vorn, bleibt er vorn.
+- **Fernkampf:** bleibt fern (Abschnitt 1). Kommt ihm ein Nahkämpfer nah, weicht er einen Schritt zurück, höchstens bis zum Rand der Arena (Sokrates 2166). Danach schießt er (Späher: „Schuss 1, Schritt zurück 1“). Ein Fernkämpfer rennt nie selbst ins Handgemenge.
+- **Rudel:** handelt als Gruppe. Einer greift an, die anderen stellen sich um ihr Ziel (Einkreisen, Flanke; Sokrates 2166). Steht ein Anführer, folgt das Rudel ihm.
 - **Zauber:** steht hinten, stärkt oder heilt andere und greift selbst nur schwach an. Nahkämpfer müssen an der Reihe vorbei (Schamane).
-- **Boss:** 3 Kerben, ein Tun und eine Sonderregel. Der dritte Schlag ist offen angesagt („holt aus“).
+- **Boss:** ein Tun und eine Sonderregel; sein großer Schlag ist angesagt („holt aus“; Sokrates 2166).
 - **Rollenwechsel:** Wer zwei Rollen hat (Riesenspinne: Netz, dann Biss), wechselt, sobald sein Ziel nah ist (Abschnitt 1) oder im Netz hängt (Jerry).
 
 ## 5. Bewegung
 
-- **Vorn bleibt vorn** (Chef 17:45). Platztausch nur aus gutem Grund, etwa wenn ein hinterer Gegner einen großen Schlag hat, oder wenn der vordere wankt. Beim Platztausch gehen die Figuren nacheinander, nie ineinander; der hintere wartet seitlich, bis der Weg frei ist (Tom).
-- Nach einem Angriff setzt sich der Gegner bis zwei Schritte rückwärts oder schräg rückwärts ab, mit dem Gesicht zum Helden (F7). Weitere Wege: auf der Stelle zum Weg drehen, vorwärts gehen, am Ziel zurückdrehen. Er zeigt nie den Rücken, außer auf der Flucht (Tom).
+- **Vorn bleibt vorn** (Chef 17:45). Platztausch nur mit Grund, etwa wenn ein hinterer Gegner einen großen Schlag hat, oder wenn der vordere wankt; nicht jede Runde (Chef 01.12., 11:12, Punkt 4; ersetzt 863, 10.11.). Beim Platztausch gehen die Figuren nacheinander, nie ineinander; der hintere wartet seitlich, bis der Weg frei ist (Tom).
+- **Am Gegner bleiben** (Chef 01.12., 11:12, Punkt 1): Nach seinem Angriff bleibt ein Nahkämpfer am Gegner dran. Zurück geht er nur mit Grund: ein Angriff trifft ihn, ein großer Schlag des Helden ist angesagt, Feuer, ein Zauber, oder er macht Platz. Kein Hin und Her.
+- **Rückweg** (Chef 01.12., 11:12, Punkt 2 und 3): Wer zurückgeht, geht kurz rückwärts oder schräg rückwärts; längere Wege halb gedreht mit Blick zum Gegner. Er zeigt nie den Rücken, außer auf der Flucht. Das gilt für Gegner und Helden gleich.
+- **Blick** (Chef 01.12., 11:12, Punkt 7): Ein Gegner schaut zu seinem Ziel, nicht immer zum Helden (wichtig mit Gefährten).
+- **Lebendige Welt, oberster Grundsatz** (Chef 01.12., 11:12, Punkt 5): Wer wartet, darf sich ein wenig bewegen: zurechtrücken, einkreisen, zurückweichen. Verboten ist nur Herumlaufen ohne Grund.
 - **Ausnahmen** (Homer): Untote setzen sich nicht ab, sie bleiben stehen und drücken nach; nur der Wiedergänger weicht einen Schritt vor Weihwasser oder Licht. Krogg setzt sich nicht ab, er versperrt („an Krogg kommt keiner vorbei“, `[428.krogg]`).
-- **Kein Seitwärtstraben** (Chef 17:45): Wege gehen auf dem kürzesten Weg durch die Arena, ohne Schienen und ohne Bogen. Ein Seitschritt nur als einzelner Ausweichschritt, wenn ein Vorderer Platz macht (Tom).
+- **Natürlich und flüssig** (Chef 17:45; 01.12., 10:35: „es muss halt passen, es muss flüssig ausschauen, es muss aussehen wie ein vernünftiger Kampf“): Verboten ist das Seitwärtsschieben, die Figur gleitet quer ohne passende Schritte (Befund 1589: „Gesicht zum Gegner“ schob die Figuren seitwärts). Erlaubt ist jede Bewegung, die Sinn ergibt: ein kleiner Seitschritt, ein Schritt vor oder zurück, links antäuschen, rechts zuschlagen (Chef 01.12., 10:24 und 10:35). Wege gehen auf dem kürzesten Weg durch die Arena, ohne Schienen. Um eine Figur herumgehen ist erlaubt; verboten ist nur der unnötige Umweg (Chef 01.12., 11:12, Punkt 6).
 - **1526 geht hierin auf:** Ein vorderer Wolf, der für einen hinteren Platz macht, weicht nur auf den frei gewordenen Platz, nicht ganz nach hinten. Er läuft nicht als Nächster wieder ganz vor („ein bisschen sinnlos“, Chef 17.11., 08:12).
 - **Takt:** Drehen und Absetzen fallen in die Takte der Handlung (F9), nicht davor; Maß ist die Runde des Wolfsrudels, 14,6 s (784 A).
 - **Menschengestalten** brauchen dafür Rückwärtsgehen gerade und schräg sowie den Seitschritt aus dem gekauften Paket UAL2 (Tom). Tiere und Untiere prüft Jerry mit ihren eigenen Bewegungen.
 
 ## 6. Flucht (entschieden: Chef 17.11., 22:03; Lohn A 22:33)
 
-- **Selten und lesbar.** Ein Rudel flieht, wenn der Anführer gefallen ist und die Hälfte besiegt ist. Bei Grimmzahn gilt außerdem: Fällt er unter die Hälfte, flieht das Rudel vor Feuer (915). **Fällt Grak, fliehen die Goblins** wie das Rudel ohne Grimmzahn (Homer, `[428.goblin]`). Ein Goblin oder Kobold flieht, wenn er allein übrig ist und weniger als ¼ Leben hat. Die letzte Riesenratte flieht, sobald sie verwundet ist („Allein ist sie feige“, `[428.ratte]`). **Untote, Säureschnecke und Bosse fliehen nie.**
-- **Ablauf** (wie in `DESIGN-KAMPF.md`, Chef 14:23): Der Gegner sagt die Flucht einen Zug vorher an und ist nach seinem nächsten Zug fort. Bis dahin treffen ihn Schuss und Zauber von überall. Ein Nahkämpfer erreicht ihn nur, wenn sein Weg für Weg und Schlag reicht. Steht der Fliehende nah, setzt der Held nach.
-- **Lohn A:** Flieht ein Gegner von selbst, gibt es die volle Erfahrung und die halbe Beute; der Kampf zählt als gewonnen, wer ihn festhält, bekommt alles. Das ersetzt „Beute weg“ in `DESIGN-KAMPF.md`, Zeile 119. **Wer Gegner mit Feuer vertreibt, bekommt weder Beute noch Erfahrung,** wie entschieden (870c 3 A, 915): der Preis des Feuers. Den Unterschied zeigen eigene Ansage und Kampfzeile (705a B).
+- **Selten und lesbar.** Ein Rudel ohne Anführer (gefallen oder keiner dabei) flieht, sobald die Hälfte besiegt ist, angesagt (Chef 01.12., 11:12, Punkt 11). Bei Grimmzahn gilt außerdem: Fällt er unter die Hälfte, flieht das Rudel vor Feuer (915). **Fällt Grak, fliehen die Goblins** wie das Rudel ohne Grimmzahn (Homer, `[428.goblin]`). Ein Goblin oder Kobold, der ohne Rudel kämpft, flieht unter ¼ Leben (Sokrates 2166). Die letzte Riesenratte flieht, sobald sie verwundet ist („Allein ist sie feige“, `[428.ratte]`). **Untote, Säureschnecke und Bosse fliehen nie.**
+- **Ablauf** (wie in `DESIGN-KAMPF.md`, Chef 14:23): Der Gegner sagt die Flucht einen Zug vorher an und ist nach seinem nächsten Zug fort. Fort heißt: am Rand der Arena (Abschnitt 1). Bis dahin treffen ihn Schuss und Zauber in Schussweite. Ein Nahkämpfer erreicht ihn nur, wenn er für ihn nah oder mittel steht (Abschnitt 1). Steht der Fliehende nah, setzt der Held nach (Rand und Schussweite: Chef 01.12., 11:42; Nachsetzen: Sokrates 2166).
+- **Lohn A:** Flieht ein Gegner von selbst, gibt es die volle Erfahrung und die halbe Beute; der Kampf zählt als gewonnen, wer ihn festhält, bekommt alles. Das ersetzt „Beute weg“ in `DESIGN-KAMPF.md`, Baustein 1, Zeile Flucht (Verweis: Sokrates 2166). **Wer Gegner mit Feuer vertreibt, bekommt weder Beute noch Erfahrung,** wie entschieden (870c 3 A, 915): der Preis des Feuers. Den Unterschied zeigen eigene Ansage und Kampfzeile (705a B).
 - **Ansagen und Lohnzeile:** `STORY-BRS-KAMPF.md`, Abschnitt „Flucht und Absprache der Gegner“, Marken `[1601.…]` (Homer 1601).
 
 ## 7. Absprache
@@ -80,10 +95,10 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 
 ## 8. Fairness (fasst Entschiedenes zusammen)
 
-- Jeder große Schlag ist angesagt und hat den Ring (1048 A). **Nie ein unangesagter großer Schlag.**
+- Jeder große Schlag ist angesagt und hat den Ring (1048 A). **Nie ein unangesagter großer Schlag.** Mehr als zwei große Schläge in einer Runde gibt es nicht (Chef 01.12., 11:12, Punkt 9).
 - Wie genau der Spieler die Absicht liest, hängt von der Lesestufe ab (1288b).
-- Täuschen nur auf drei Arten, wie entschieden. Der Hinterhalt mit dem Rücken (1532) ist die angesagte Ausnahme beim Überfall.
-- Eine Flucht des Helden steht immer zur Wahl, gelingt aber nicht sicher, nie vor einem Boss (Chef 12:56).
+- **Täuschen** nur so: großer Schlag angesagt, kleiner geführt; nie umgekehrt (Chef 01.12., 11:12, Punkt 8). Täuschen können nur drei Arten: Goblin-Späher, Grimmzahn, Grak (`DESIGN-GLUT.md` 20; Sokrates 2166). Der Hinterhalt mit dem Rücken (1532) ist die angesagte Ausnahme beim Überfall.
+- Eine Flucht des Helden steht immer zur Wahl, gelingt aber nicht sicher, nie vor einem Boss (Chef 12:56); sie kostet alle übrigen Kerben (Chef 01.12., 11:12, Punkt 10).
 
 ## 9. Je Art (Grundlage Tabelle „Gegner im Glutsystem“ in `DESIGN-AKTIONSPUNKTE.md`; mit `werte.json` abgleichen, Lücken als Einzelvorgang, Perikles)
 
@@ -92,11 +107,11 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 | Riesenratte | Instinkt | Nahkampf, zu dritt Rudel | viele kleine Bisse, zu dritt Gunst |
 | Wolf | Instinkt | Rudel | Anspringen; setzt nach, wenn du dich löst |
 | Grimmzahn | Plan | Boss, Anführer Rudel | hetzt, Umreißen, Einkreisen |
-| Wildschwein | Instinkt | Nahkampf | Ansturm aus fern oder weit |
+| Wildschwein | Instinkt | Nahkampf | Ansturm aus fern (Chef 01.12., 11:42) |
 | Riesen-Hundertfüßer | Instinkt | Nahkampf | Panzer, Wucht bricht ihn |
 | Riesenspinne | Instinkt | Fernkampf (Netz), dann Nahkampf | Netz zieht heran, Gift sammeln |
 | Riesenfledermaus | Instinkt | Nahkampf, flatternd | beißt und löst sich |
-| Blutflügler, Riesenegel | Instinkt | Nahkampf | saugt sich fest |
+| Riesenegel | Instinkt | Nahkampf | saugt sich fest (Name: Sokrates 2166) |
 | Goblin | List | Nahkampf | Schwerer Hieb nur in Graks Nähe |
 | Goblin-Späher | List | Fernkampf | Anlegen, Schritt zurück |
 | Kobold | List | Rudel | lauert mit dem Speer; allein feige, im Rudel stärker (`[428.kobold]`) |
@@ -105,7 +120,7 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 | Skelett | Stur | Nahkampf | – |
 | Grabhund | Stur | Nahkampf | Ziel: der Gelähmte zuerst (`[428.ghul]`) |
 | Säureschnecke | Stur | Nahkampf | flieht nie; spuckt auf Abstand |
-| Krogg | Plan | Boss | Prankenhieb mit 3 Kerben, angesagt |
+| Krogg | Plan | Boss | Prankenhieb, großer Schlag, angesagt (Sokrates 2166) |
 | Hauptmann Grak | Plan | Boss | stärker neben Verbündeten |
 
 Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Homer fest. Grimmzahn bleibt ein Wolf in Bild und Ansage (heult, fletscht, duckt sich), nie ein Stratege; dass er zu klug kämpft, ist der Hinweis auf die roten Augen (Homer). Zahlen kommen aus der Rechnung 444, nicht aus dem Gefühl. Kür, nur wenn der Bau es leicht hergibt: Wildschwein geht auf den, der es zuletzt getroffen hat; Riesenfledermaus auf den, der sich zuletzt bewegt hat (Homer).
@@ -114,7 +129,7 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 
 ## 10. Kamera (nicht Teil dieses Blatts)
 
-- Der Chef möchte den Kampf mit wechselndem Blickwinkel aufpeppen (11.11., 20:11; 17.11., 16:07). Heute gibt es im Kampfort kein Drehen, nur den Zoom beim Schlag (`kampfort.gd` 654–682).
+- Der Chef möchte den Kampf mit wechselndem Blickwinkel aufpeppen (11.11., 20:11; 17.11., 16:07). Heute gibt es im Kampfort kein Drehen, nur den Zoom beim Schlag (`kampfort.gd` `_hit_camera`; Verweis: Sokrates 2166).
 - Die Kamera bleibt ein eigenes großes Vorhaben (1402): erst eine Vorlage, dann das Gespräch, erst dann Code. Weil die Regeln in der Arena gelten (Abschnitt 1), hängt dieses Regelblatt nicht von ihr ab.
 
 ## 11. Bau (Perikles 22:15, entschieden mit 1589.1 A)
@@ -127,7 +142,7 @@ Je Stufe ein Vorgang mit eigenem Build, ab Sa 21.11., 20:00 (vorher Stillstand, 
 
 Nicht auf die Arena warten 760 (Wolf springt beim Anspringen) und 1068 (Ring bei großen Schlägen): beide in den nächsten Build, mit Stufe 3 neu messen. 1532 (Hinterhalt mit dem Rücken) bleibt eigene Kür.
 
-## Ergänzungen (Gegenlesen 17.11., eingearbeitet oben)
+## Ergänzungen (Gegenlesen 17.11., eingearbeitet oben; Verlauf, es gilt der Text oben; Sokrates 2166)
 
 (je Rolle ein Absatz mit Name und Zeit)
 
@@ -175,3 +190,14 @@ Nicht auf die Arena warten 760 (Wolf springt beim Anspringen) und 1068 (Ring bei
 - **Nicht koppeln:** Das Blatt gilt im MARS ohne Kerben (Jerry, Punkt 4). Ob das Kerbensystem ins Spiel kommt, ist ein eigener Entscheid; „3 Kerben“ in Abschnitt 4 und 9 bis dahin als „großer Schlag, angesagt“ lesen.
 - **Was nicht auf das Blatt wartet:** 760 ist gebaut, 1068 hängt nur an Abschnitt 8. Beide nach dem Entscheid in den nächsten Build, mit Stufe 3 neu messen, statt Wochen hinter 1589 zu liegen.
 - **Widersprüche:** (1) Lohn bei Flucht gegen 915 und 870c 3 A wie Homer, Punkt 7; dazu im Code `mars.gd` 343, Text 42 und 2656. (2) Die Zeile 1589 nennt „1561 geht darin auf“; 1561 ist ein erledigtes Wiederholrot (Technik), vermutlich falsche Nummer.
+
+## Code folgt (2166, Chef 01.12., 11:12; je ein Vorgang mit Film nach dem Testbuild Kampf)
+
+- Code folgt: Rückweg (Abschnitt 5) – `arena.gd` 305–307 lässt jeden Weg vom Feind weg ganz rückwärts gehen, auch lange.
+- Code folgt: Umgehen (Abschnitt 5) – `arena.gd` 225 wartet bei versperrtem Weg, statt um die Figur herumzugehen.
+- Code folgt: Platztausch (Abschnitt 5) – `mars.gd` 2098 tauscht jeden Nahkämpfer, der von hinten angreift, jede Runde (863).
+- Code folgt: Rudelflucht (Abschnitt 6) – `mars.gd` 2528 lässt nicht Angreifbare sofort fliehen; `arena.gd` `flucht_grund` kennt kein Rudel, das nie einen Anführer hatte; das baut 2170 Stufe 2 (Sokrates 01.12., 11:52 b).
+- Code folgt: Lesestufe der Bosse (`DESIGN-GLUT.md` 87, Punkt 19) – `kerbe.gd` 117 hebt Bosse auf `mindestens_boss` (`tools/sim444/werte.json` 42); Stufe 0 gilt auch für Bosse (Sokrates 2166).
+- Code folgt: dritter großer Schlag (`DESIGN-GLUT.md` 58, Regel 9) – `kerbe.gd` 801–812 führt einen weiteren großen Schlag ohne Ring aus (`ringe_gekappt`), ebenso beschrieben in `docs/LISTE-REGELWERTE.md` 55 und `tools/sim444/werte.json` 33 („weitere ohne Ring“); einen dritten gibt es nicht (Sokrates 2166).
+- Code folgt: Goblinflucht nach Graks Fall (Abschnitt 6, Regel 11) – `arena.gd` 211–212 lässt die Goblins sofort fliehen; wie das Rudel ab der Hälfte, angesagt (Sokrates 2166).
+- Code folgt: Goblin oder Kobold ohne Rudel (Abschnitt 6) – `arena.gd` 215–216 prüft „als Letzter stehend“ statt „ohne Rudel“ (Sokrates 2166).

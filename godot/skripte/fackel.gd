@@ -39,7 +39,7 @@ static func teile(f: Fackel) -> void:
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.022; cm.bottom_radius = 0.016; cm.height = 0.42
 	stiel.mesh = cm
-	var wm := StandardMaterial3D.new()
+	var wm := Licht.matt(StandardMaterial3D.new())   # 2127
 	wm.albedo_color = Color(0.42, 0.28, 0.16)
 	stiel.material_override = wm
 	stiel.position = Vector3(0, 0.06, 0)

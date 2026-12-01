@@ -1,0 +1,6 @@
+2125 Systemfrage, Quellen nachgesehen 30.11.2026, 15:04 (Silke):
+- SHQ Studio, RPG Inventory, „Setting Up Modular Character“ (https://shq-studio.gitbook.io/rpg-inventory/tutorials/setting-up-modular-character): je Platz ein Standardnetz, das gezeigt wird, wenn nichts angelegt ist; Grundnetz bleibt immer.
+- Hivemind, Modular Character System (https://hiveminddocs.gitbook.io/hivemind/code-systems/modular-character-system/documentation): Unterwäsche als eigenes Netz, „Hide Underwear“ an Hose/Oberteil.
+- Epic, Working with Modular Characters (https://dev.epicgames.com/documentation/unreal-engine/working-with-modular-characters-in-unreal-engine): Grundnetz plus Teile.
+Bei uns (431h A, Chef 16.11., 10:08): leerer Platz zeigt Leib mit Unterwäsche (wie „Hide Underwear“). Die Ursache in 2125 ist nicht
+das Grundmodell, sondern der Startweg: Bildskripte bauen den Helden ohne Startausrüstung.

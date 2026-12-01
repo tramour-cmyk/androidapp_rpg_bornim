@@ -1,0 +1,14 @@
+DUNKEL2127 Renderer mobile, llvmpipe (LLVM 20.1.2, 256 bits)
+DUNKEL2127 mobile tag spiel toon R: [0, 20, 40, 52, 63, 72, 86, 103]  gut
+DUNKEL2127 mobile tag spiel toon G: [0, 20, 40, 52, 59, 71, 82, 99]  gut
+DUNKEL2127 mobile tag spiel toon B: [0, 20, 34, 46, 56, 64, 76, 92]  gut
+DUNKEL2127 mobile tag spiel standard R: [0, 0, 0, 10, 20, 28, 34, 47]  FEHLER 0.010→0, 0.020→0
+DUNKEL2127 mobile tag spiel standard G: [0, 0, 10, 10, 20, 28, 40, 50]  FEHLER 0.010→0, 0.020=0.035
+DUNKEL2127 mobile tag spiel standard B: [0, 0, 10, 20, 28, 40, 46, 56]  FEHLER 0.010→0
+DUNKEL2127 mobile hoehle spiel toon R: [0, 6, 22, 37, 46, 53, 58, 63]  gut
+DUNKEL2127 mobile hoehle spiel toon G: [0, 7, 19, 34, 42, 47, 52, 56]  gut
+DUNKEL2127 mobile hoehle spiel toon B: [0, 0, 7, 19, 22, 26, 30, 35]  FEHLER 0.010→0
+DUNKEL2127 mobile hoehle spiel standard R: [0, 25, 46, 70, 85, 95, 103, 111]  gut
+DUNKEL2127 mobile hoehle spiel standard G: [0, 14, 31, 47, 58, 68, 74, 83]  gut
+DUNKEL2127 mobile hoehle spiel standard B: [0, 0, 7, 19, 26, 30, 35, 43]  FEHLER 0.010→0
+DUNKEL2127 ERGEBNIS 84 Faelle, 7 Fehler (mobile)
