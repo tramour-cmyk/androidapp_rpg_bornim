@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 00:08, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 01:07, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,7 +30,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 69 (70) | 24 | 0 | 1 | 23 | 2154 (Kampf) Wiederholrot dreh_2065: 2× rot in 48 h; Ursache n… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 69 (70) | 24 | 2 | 1 | 23 | 2154 (Kampf) Wiederholrot dreh_2065: 2× rot in 48 h; Ursache n… |
 | ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 40 (40) | 23 | 0 | 3 | 6 | 1694 (Figur) Griff einmal für alle gehaltenen Dinge: fester Gr… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 29 (29) | 0 | 0 | 1 | 5 | 145 (Welt) Karten je Kapitel zum Drucken |
@@ -49,8 +49,8 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 | erledigt | 1 | 89 | 90 | 1 |
 | neu | 0 | 60 | 60 | 0 |
 | **netto** (erledigt − neu) | **+1** | **+29** | **+30** | **+1** |
-| Aufträge fertig | 1 | 62 | 63 | 1 |
-| Aufträge mit Prüfer-Ja | 0 | 59 | 59 | 0 |
+| Aufträge fertig | 2 | 62 | 64 | 2 |
+| Aufträge mit Prüfer-Ja | 1 | 59 | 60 | 1 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
@@ -59,7 +59,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 | **Chef** | [2126.md](entscheiden/2126.md) entscheiden |
 | Arbeitsplaner | 2128 Film 458.3 taugt nicht als Beleg: Held nackt statt Tracht,… (Muss) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | 2154 Wiederholrot dreh_2065: 2× rot in 48 h; Ursache nachstellen… (Muss); dann 5 weitere |
+| Kampf | läuft: 2065 (Besetzung); 2154 Wiederholrot dreh_2065: 2× rot in 48 h; Ursache nachstellen… (Muss); dann 5 weitere |
 | Figur | 1694 Griff einmal für alle gehaltenen Dinge: fester Griffpunkt i… (Muss); dann 9 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 145 Karten je Kapitel zum Drucken (Kür) |
@@ -78,7 +78,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 | 1 | 2154 | Kampf | Wiederholrot dreh_2065: 2× rot in 48 h; Ursache nachstellen, beheben · wiederho… | M | 2 Kampf | startbar |
 | 2 | 709 | Kampf | Kampf: Angriffe treffen den Gegner sichtbar, alle Angreifer prüfen … | M | 2 Kampf | startbar |
 | 3 | 2077 | Kampf | Fledermaus→Held Kopf 0,12 m im Körper 7 Bilder, Spinne→Held 0,012 m | M | 2 Kampf | startbar |
-| 4 | 2147 | Kampf | Figurpunkte in die Arena: Kampfort gibt die Punkte der Figuren in mars.arena_pu… | M | 2 Kampf | startbar |
+| 4 | 2147 | Kampf | Figurpunkte in die Arena: Kampfort gibt die Punkte der Figuren in mars.arena_pu… | M | 2 Kampf | in Arbeit |
 | 5 | 1607 | Kampf | Rest von 1266, noch 92 Stellen „glut“ in 34 Dateien unter godot/, dazu DESIGN-G… | M | 2 Kampf | startbar |
 | 6 | 2152 | Kampf | Kerben auf die Arena: freier Schritt nach Tempo und weiterer Weg in Metern der… | M | 2 Kampf | startbar |
 | 7 | 1694 | Figur | Griff einmal für alle gehaltenen Dinge: fester Griffpunkt in der Faustmitte je… | M | 3 Figuren und Kleidung | startbar |
