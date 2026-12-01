@@ -184,21 +184,21 @@ static func feld_m() -> float:
 
 
 ## Lücke, ab der [a] und [b] nah sind (DESIGN-GEGNER.md 1: eigene Reichweite oder die des anderen)
-static func nah_m(a, b) -> float:
+static func nah_m(a: RefCounted, b: RefCounted) -> float:
 	return maxf(Arena.reichweite_nah(a), Arena.reichweite_nah(b))
 
 
 ## Schussweite zwischen [a] und [b] (Reichweite des Wachschusses): nah + schuss_felder Felder (werte.json „kerbe“ „_arena“)
-static func schuss_m(a, b) -> float:
+static func schuss_m(a: RefCounted, b: RefCounted) -> float:
 	return nah_m(a, b) + float(w().get("schuss_felder", 2)) * feld_m()
 
 
-func _luecke_bei(pa: Vector2, a, pb: Vector2, b) -> float:
+func _luecke_bei(pa: Vector2, a: RefCounted, pb: Vector2, b: RefCounted) -> float:
 	return pa.distance_to(pb) - Arena.umriss(a) - Arena.umriss(b)
 
 
 ## Regel 4: Abstand von [g] zu [f] (ohne: der Held) nur aus der Arena: NAH, FERN bis ein Feld über nah, WEIT darüber (Sokrates 03:10)
-func ab(g, f = null) -> int:
+func ab(g: RefCounted, f: RefCounted = null) -> int:
 	if f == null:
 		f = _held()
 	if f == null or g == null:
@@ -213,7 +213,7 @@ func ab(g, f = null) -> int:
 
 ## Stellt [g] in die Stufe [stufe] (Felder über nah) zu [f] (ohne: der Held), in der Richtung seines Punkts; überdeckt er einen schon
 ## Gestellten, sucht er den Platz in derselben Lücke seitlich (Schritt Arena.RUDEL_SUCHE_GRAD)
-func stelle(g, stufe: int, f = null) -> void:
+func stelle(g: RefCounted, stufe: int, f: RefCounted = null) -> void:
 	if f == null:
 		f = _held()
 	if f == null:
@@ -223,12 +223,12 @@ func stelle(g, stufe: int, f = null) -> void:
 	if d.length() < Arena.GLEICH:
 		d = Vector2(1.0 if g.side == "FOES" else -1.0, 0.0)
 	var r := Arena.umriss(f) + Arena.umriss(g) + nah_m(f, g) + float(stufe) * feld_m()
-	var andere: Array = m.all.filter(func(x): return x != g and x != f and x.standing() and m.arena_punkte.has(x.id))
+	var andere: Array = m.all.filter(func(x: RefCounted) -> bool: return x != g and x != f and x.standing() and m.arena_punkte.has(x.id))
 	var grad := 0.0
 	while grad <= 180.0:
-		for s in ([1.0] if grad == 0.0 else [1.0, -1.0]):
+		for s: float in ([1.0] if grad == 0.0 else [1.0, -1.0]):
 			var p := pf + d.normalized().rotated(deg_to_rad(grad * s)) * r
-			if andere.all(func(x): return _luecke_bei(p, g, Arena.punkt(m, x), x) > 0.0):
+			if andere.all(func(x: RefCounted) -> bool: return _luecke_bei(p, g, Arena.punkt(m, x), x) > 0.0):
 				m.arena_punkte[g.id] = p
 				return
 		grad += Arena.RUDEL_SUCHE_GRAD
@@ -238,21 +238,21 @@ func stelle(g, stufe: int, f = null) -> void:
 ## Ein Stück Weg: [x] geht auf [ziel] zu, höchstens ein Feld, nie näher als nah; der neue Punkt (ohne ihn zu setzen). Nie in einen
 ## anderen hinein (DESIGN-GEGNER.md 5): liegt das Ende in einem Umriss, sucht er in derselben Lücke zum Ziel seitlich einen Platz, der
 ## im Feld liegt (Schritt Arena.RUDEL_SUCHE_GRAD, so stellt sich ein Rudel um den Helden), sonst bleibt er davor stehen
-func _stueck_ziel(x, ziel) -> Vector2:
+func _stueck_ziel(x: RefCounted, ziel: RefCounted) -> Vector2:
 	var px := Arena.punkt(m, x)
 	var pz := Arena.punkt(m, ziel)
 	var F := feld_m()
 	var rest := Arena.luecke(m, x, ziel) - nah_m(x, ziel)
 	var nach := px + (pz - px).normalized() * clampf(rest, 0.0, F)
-	var andere: Array = m.all.filter(func(o): return o != x and o != ziel and o.standing())
+	var andere: Array = m.all.filter(func(o: RefCounted) -> bool: return o != x and o != ziel and o.standing())
 	var frei := func(p: Vector2) -> bool:
-		return andere.all(func(o): return _luecke_bei(p, x, Arena.punkt(m, o), o) >= 0.0)
+		return andere.all(func(o: RefCounted) -> bool: return _luecke_bei(p, x, Arena.punkt(m, o), o) >= 0.0)
 	if frei.call(nach):
 		return nach
 	var d := nach - pz
 	var grad := Arena.RUDEL_SUCHE_GRAD
 	while grad <= 180.0:
-		for sg in [1.0, -1.0]:
+		for sg: float in [1.0, -1.0]:
 			var p := pz + d.rotated(deg_to_rad(grad * sg))
 			if p.distance_to(px) <= F + Arena.GLEICH and frei.call(p):
 				return p
@@ -263,13 +263,13 @@ func _stueck_ziel(x, ziel) -> Vector2:
 	return px + (pz - px).normalized() * maxf(t, 0.0)
 
 
-func _gehe(x, nach: Vector2) -> void:
+func _gehe(x: RefCounted, nach: Vector2) -> void:
 	spur.append({"art": "weg", "wer": x.id, "von": Arena.punkt(m, x), "nach": nach})
 	m.arena_punkte[x.id] = nach
 
 
 ## Teil eines Stücks: [x] geht bis [nach]; ein Rest unter der Rechengenauigkeit ist kein eigenes Wegstück
-func _teil(x, nach: Vector2) -> void:
+func _teil(x: RefCounted, nach: Vector2) -> void:
 	if Arena.punkt(m, x).distance_to(nach) > Arena.GLEICH:
 		_gehe(x, nach)
 	else:
@@ -278,7 +278,7 @@ func _teil(x, nach: Vector2) -> void:
 
 ## 2152 Antwort an der Grenze (Sokrates 01.12., 03:45): Anteil (0 bis 1) des Stücks [von] → [nach] von [x], an dem die Lücke zu [o]
 ## (Punkt [po]) zuerst höchstens [grenze] ist (Grenze der Reichweite bzw. Schussweite); dort wird das Stück geteilt. -1: nie
-func _grenze_t(von: Vector2, nach: Vector2, x, po: Vector2, o, grenze: float) -> float:
+func _grenze_t(von: Vector2, nach: Vector2, x: RefCounted, po: Vector2, o: RefCounted, grenze: float) -> float:
 	var r := Arena.umriss(x) + Arena.umriss(o) + grenze
 	if von.distance_to(po) <= r + Arena.GLEICH:
 		return 0.0
@@ -296,7 +296,7 @@ func _grenze_t(von: Vector2, nach: Vector2, x, po: Vector2, o, grenze: float) ->
 
 
 ## [x] setzt sich von [von] ab, bis die Lücke nah + ein Feld ist (fern), nie näher heran
-func _auf_fern(x, von) -> void:
+func _auf_fern(x: RefCounted, von: RefCounted) -> void:
 	var px := Arena.punkt(m, x)
 	var pv := Arena.punkt(m, von)
 	var d := px - pv
@@ -306,7 +306,7 @@ func _auf_fern(x, von) -> void:
 	_gehe(x, pv + d.normalized() * r)
 
 
-func _antwort(art: String, wer, gegen, held, g) -> void:
+func _antwort(art: String, wer: RefCounted, gegen: RefCounted, held: RefCounted, g: RefCounted) -> void:
 	spur.append({"art": art, "wer": wer.id, "gegen": gegen.id, "held": Arena.punkt(m, held), "gegner": Arena.punkt(m, g)})
 
 
@@ -316,7 +316,7 @@ func _einrichten() -> void:
 	var leit = foes[0] if not foes.is_empty() else null
 	var ueb_leit: bool = leit != null and bool(leit.b.get("ueberfall", false))
 	var start := NAH if ueb_leit or m.opening == "AMBUSHED" else FERN
-	for f in m.all:     # 2152: jeder bekommt seinen Punkt (Stellplatz), die Gegner stehen danach in ihrer Stufe (stelle)
+	for f: RefCounted in m.all:     # 2152: jeder bekommt seinen Punkt (Stellplatz), die Gegner stehen danach in ihrer Stufe (stelle)
 		m.arena_punkte[f.id] = Arena.punkt(m, f)
 	for f in m.all:
 		if f.side == "PARTY":
@@ -587,10 +587,10 @@ func vorschlag_haltung(f) -> String:
 		var s := gesehen(g)
 		if (s[0] and s[1] != "prankenhieb" and s[1] != "kraft") or g.gl.kraft:
 			return WEHR
-	if gegner().any(func(g): return String(g.b.get("art", "nah")) == "fern" and ab(g, f) > NAH):
+	if gegner().any(func(g: RefCounted) -> bool: return String(g.b.get("art", "nah")) == "fern" and ab(g, f) > NAH):
 		return WEHR
 	if aktion_fern(f) != "":
-		return WACHSCHUSS if gegner().any(func(g): return ab(g, f) > NAH) else WEHR
+		return WACHSCHUSS if gegner().any(func(g: RefCounted) -> bool: return ab(g, f) > NAH) else WEHR
 	return GEGENSCHLAG
 
 
@@ -599,7 +599,7 @@ func vorschlag_ziel(f):
 	var l := gegner().filter(func(g): return g.angreifbar())
 	if l.is_empty():
 		return null
-	var nah := l.filter(func(g): return ab(g, f) == NAH)
+	var nah := l.filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH)
 	if not nah.is_empty():
 		var bn = nah[0]
 		for g in nah:
@@ -637,7 +637,7 @@ func vorschlag(f, politik := "S") -> Dictionary:
 		return {"tun": WARTEN, "haltung": AUTO}
 	var fa := aktion_fern(f)
 	if fa != "":
-		var nahe := gegner().filter(func(g): return ab(g, f) == NAH)
+		var nahe := gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH)
 		var loesen: bool = not nahe.is_empty() and nahe.all(func(g): return g.gl.tempo == "langsam") and int(f.gl.kerben) >= 2 and int(f.gl.frei) >= 1
 		return {"tun": fa, "ziel": t.id, "loesen": loesen, "vertiefen": nl, "haltung": AUTO}
 	return {"tun": WAFFE, "ziel": t.id, "vertiefen": nl, "haltung": AUTO}
@@ -762,10 +762,10 @@ func held_zug(f, p: Dictionary) -> void:
 	if bool(p.get("loesen", false)) and kerbe >= _i("loesen"):     # Regel 3 (1275, Homer 16.11., 00:17: „kostet 1“, auch mit der letzten Kerbe)
 		kerbe -= _i("loesen")
 		_marke(f, M_FREI, M_GESCHLAGEN, _i("loesen"))
-		var nahe := gegner().filter(func(g): return ab(g, f) == NAH)
+		var nahe := gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH)
 		if not nahe.is_empty():     # 2152: ein Feld weg von den Nahen (von ihrer Mitte), in Metern der Arena
 			var mitte := Vector2.ZERO
-			for g in nahe:
+			for g: RefCounted in nahe:
 				mitte += Arena.punkt(m, g)
 			mitte /= float(nahe.size())
 			var pf := Arena.punkt(m, f)
@@ -848,18 +848,18 @@ func held_zug(f, p: Dictionary) -> void:
 
 ## 2152 Regel 2, 17: ein Stück des Wegs von [f] zu [t]; vor dem Stück, das ihn in die Reichweite eines Lauernden bringt, schlägt
 ## dieser (wer heranrückt, läuft in den Schlag; auch neben dem Weg). false: der Held fiel oder der Kampf ist aus
-func _held_stueck(f, t) -> bool:
+func _held_stueck(f: RefCounted, t: RefCounted) -> bool:
 	var von := Arena.punkt(m, f)
 	var nach := _stueck_ziel(f, t)
 	var halt := []     # [Anteil, Lauernder]: an der Grenze seiner Reichweite (Sokrates 01.12., 03:45), der Reihe nach im Weg
-	for g in gegner():
+	for g: RefCounted in gegner():
 		if int(g.gl.lauert) > 0 and int(g.gl.kerben_bereit) > 0 and ab(g, f) > NAH:
 			var tg := _grenze_t(von, nach, f, Arena.punkt(m, g), g, nah_m(f, g))
 			if tg >= 0.0:
 				halt.append([tg, g])
-	halt.sort_custom(func(a, b): return a[0] < b[0])
-	for e in halt:
-		var g = e[1]
+	halt.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for e: Array in halt:
+		var g: RefCounted = e[1]
 		_teil(f, von.lerp(nach, e[0]))
 		g.gl.kerben_bereit -= 1
 		_antwort("lauern", g, f, f, g)
@@ -875,7 +875,7 @@ func _held_stueck(f, t) -> bool:
 func _setzt_nach(f, wehr: bool, von := []) -> void:
 	if wehr:
 		return
-	for g in (von if not von.is_empty() else gegner().filter(func(x): return ab(x, f) == NAH)):
+	for g: RefCounted in (von if not von.is_empty() else gegner().filter(func(x: RefCounted) -> bool: return ab(x, f) == NAH)):
 		if g.standing() and g.gl.tempo == "schnell" and m.outcome == "ONGOING":
 			auf_held(g, f, 1.0, true)
 
@@ -1046,7 +1046,7 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 
 ## Ein Stück des Wegs von [g] zu [f]; das Stück wird an der Grenze der Schussweite bzw. der Reichweite geteilt, dort antwortet der
 ## Held (Sokrates 01.12., 03:45). false: der Angriff bricht ab (Regel 8; g.gl.abgebrochen, gegner_zug schlägt dann nicht)
-func _gegner_stueck(g, f) -> bool:
+func _gegner_stueck(g: RefCounted, f: RefCounted) -> bool:
 	var von := Arena.punkt(m, g)
 	var nach := _stueck_ziel(g, f)
 	var pf := Arena.punkt(m, f)
@@ -1068,7 +1068,7 @@ func _gegner_stueck(g, f) -> bool:
 
 
 ## Regel 8: hat die Antwort [g] getötet oder taumeln lassen (angesagter großer Schlag gebrochen), ist sein Angriff weg
-func _abbruch(g) -> bool:
+func _abbruch(g: RefCounted) -> bool:
 	if not g.standing() or m.outcome != "ONGOING" or (bool(g.gl.get("gross_vorher", false)) and String((g.gl.get("plan", {}) as Dictionary).get("art", "")) == "gebrochen"):
 		g.gl.abgebrochen = true
 	return bool(g.gl.get("abgebrochen", false))

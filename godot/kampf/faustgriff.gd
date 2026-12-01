@@ -20,7 +20,7 @@ var _halt := Transform3D()     # Waffe im Raum der rechten Faust
 ## [ap] Bewegungen der Figur, [sk] ihr Skelett; false ohne Waffenknochen oder ohne Stehen
 func einrichten(ap: AnimationPlayer, sk: Skeleton3D) -> bool:
 	anim = ap
-	for k in KNOCHEN:
+	for k: String in KNOCHEN:
 		if sk.find_bone(k) >= 0:
 			_waffe = sk.find_bone(k)
 			break
@@ -49,7 +49,7 @@ func _kette(sk: Skeleton3D, b: int) -> Array:
 ## Lage des letzten Knochens der [kette] im Skelett, wie die Bewegung [a] ihn an der Stelle [t] stellt (ohne Spur: Ruhelage)
 func _lage(sk: Skeleton3D, a: Animation, spuren: Dictionary, kette: Array, t: float) -> Transform3D:
 	var g := Transform3D()
-	for b in kette:
+	for b: int in kette:
 		var nm := sk.get_bone_name(b)
 		var r: Transform3D = sk.get_bone_rest(b)
 		var td: int = spuren.get("%s|%d" % [nm, Animation.TYPE_ROTATION_3D], -1)
