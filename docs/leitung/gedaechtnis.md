@@ -34,6 +34,8 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
+- B303 Testbitte mit 1 Handypunkt: Chef A/B (Telegram 22:41); Build darf bauen (B303-Ü4).
+
 - Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand nach meiner Reihe (21:04).
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
