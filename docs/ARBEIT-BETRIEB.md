@@ -36,6 +36,7 @@ Anregungen ohne Bereich und Startwünsche (eine Zeile, Datum, Absender). Ford te
 ## Protokoll
 Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streichen (Verlauf in Git, 117). Marken von `lauf.py` (Startsperre, Marke, Warnung) bleiben bis zur Aufräumung durch das Werkzeug. Startsperren bleiben mindestens bis zum Archivieren der Sitzung (`rufname.py` ordnet Rufnamen darüber der Rolle zu, 1957).
 
+- 16:06 01.12.: Start Arbeitsplaner 2170 Stufe 2 Tilda und Kampf 2154 Ulrike (Handstart nach Sokrates 16:05 und Reihe Chef 👍 15:01; lauf.py-Vorschläge nicht beachtet)
 - 15:48 01.12.: Start Kampf 709 Paula (Handstart nach Sokrates 15:46/15:50 und Chef 👍 15:01: Reihe 709, 2170, 2154, 2163, 1589.6, 2024; lauf.py-Vorschläge nicht beachtet)
 - 14:56 01.12.: Notstart Kampf 2170 Arne (Phantom-Startsperren Kampf 14:55 und Werkzeug 14:50 für nicht ausgeführte, veraltete Vorschläge 1588/2169/2103; Sokrates 14:55 „2170 startbar“, 14:39 Notstart bei Phantom erlaubt, Chef 10:58)
 - 14:39 01.12.: Notstart Kampf 2166 Sabine (Phantom-Startsperre Werkzeug 14:36 für erledigten Vorgang 2168, Fund 2172; Sokrates 14:39, Chef 10:58)
