@@ -5,6 +5,7 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 ## Geltende Lehren
 
 - Vorlage erst nach Archivsuche zum Gegenstand (Herkunft, Chefworte, Vorgänge) und frischem Leser; nie aus dem Kopf (Chef 01.12., 10:50).
+- Eigene Entscheide dem Chef einzeln melden, nie nur Zahl (11:13).
 - Nachsehen statt behaupten: vor „steht nirgends, läuft, fertig“ Quelle, Code, Archiv, Git; Stand mit Datum; „startbar“ nie nach Klasse allein, Stand prüfen.
 - Fremdes an der Quelle prüfen; Vorrang nur aus dem Archiv.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Bedingungssatz erst auf „umsetzen“; Stand im selben Commit.
@@ -34,9 +35,9 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
 - Disponent …768JmV (auto); macht bis 2167 die Stundenrunde von Hand.
-- Testbuild Kampf wartet auf: 2147, 1589.6, 2152, 2065, 2156, 2024 (Prüfer-Ja). Läuft: 1588 Wiebke (Tritt 0,26 m: ggf. an Chef), 2157 Nachbesserung (Rest 15 $). Dann 709 Schritt 2. 2165 ruht bis Testbuild.
+- Testbuild Kampf wartet auf: 2147, 1589.6, 2152, 2065, 2156, 2024. Läuft 1588 (Film frei). Reihe: 2157 (20 $), 2166 Text, 2168, 2068, 709.
 - 2164 nach Reihe; bis dahin Stand nach Prüfer-Ja von Hand.
-- 2126, 1607 ruhen bis Testbuild. 2166, 2167 neu; Wache-Vorlage beim Chef.
+- 2126, 1607 ruhen bis Testbuild; 2167 neu.
 - 2092 (R181), 1694 vorlegen; 1773, 1966 Rundblick.
 
 ## Übergabe
