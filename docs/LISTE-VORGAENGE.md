@@ -332,5 +332,5 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2095 | Prüfer-Hinweise 2078: Takt-Konsole 2236 Byte bei 22 Taten statt 2 KB; Docstring sitzung-haken.py nennt falschen Test; lauf.py:44–45 SEITE (Hanna 30.11., 00:04) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2133 | Prüfer in die Grenze von drei Aufträgen je Sitzung: ZAEHL_WORTE zählt ihn nicht (Chef 23.11., 07:27; Fund Prüfer Michael 30.11., 15:53 aus 2058) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2138 | Eine Rollentabelle statt 18 fest verdrahteter Rollenlisten in tools/*.py (Vorschlag Rundblick 30.11., Einzelheiten 2111-Ü3) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| 2159 | Von Werkzeug (Startwarnung Größe, 1642, seit 30.11., 21:30): docs/ARBEIT-BETRIEB.md hat 34252 Bytes (Grenze 30000), Erledigtes streichen | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2159 | Von Werkzeug (Startwarnung Größe, 1642, seit 30.11., 21:30): docs/ARBEIT-BETRIEB.md hat 34252 Bytes (Grenze 30000), Erledigtes streichen | 7 | B Abläufe | K | – | – | – | *erledigt, Warnung weg (Werkzeug 1642)* | *–* | *0* | *–* |
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
