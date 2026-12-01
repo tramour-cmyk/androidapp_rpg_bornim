@@ -14,16 +14,14 @@ FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 
 def stadion(d, cx, cy, halb, r, quer, px, farbe, breite):
+    # zwei Halbkreise um die Enden der Strecke, geschlossen (Kapsel mit Halbmesser r)
     pts = []
-    for i in range(73):
-        a = 2 * math.pi * i / 72
-        x, y = math.cos(a) * r, math.sin(a) * r
-        if quer:
-            x += halb if x >= 0 else -halb
-        else:
-            y += halb if y >= 0 else -halb
-        pts.append((cx + x * px, cy + y * px))
-    d.line(pts, fill=farbe, width=breite)
+    for ende, a0 in ((halb, -90), (-halb, 90)):
+        for i in range(37):
+            a = math.radians(a0 + 5 * i)
+            pts.append((ende + math.cos(a) * r, math.sin(a) * r))
+    pts.append(pts[0])
+    d.line([(cx + (x if quer else y) * px, cy + (y if quer else -x) * px) for x, y in pts], fill=farbe, width=breite, joint="curve")
 
 
 def main(png, commit):
@@ -61,10 +59,11 @@ def main(png, commit):
         stadion(d, cx, cy, halb, r + nah, quer, px, (230, 190, 80), 3)
         stadion(d, cx, cy, halb, r, quer, px, (170, 170, 170), 2)
         d.line([(cx, cy), (cx, cy - (r + (0 if quer else halb)) * px)], fill=(170, 170, 170), width=2)     # Blick
-        d.text((x0 + 12, y0 + 10), name, font=f1, fill=(235, 235, 235))
+        fn = f1 if d.textlength(name, font=f1) < cw - 24 else ImageFont.truetype(FB, 19)
+        d.text((x0 + 12, y0 + 10), name, font=fn, fill=(235, 235, 235))
         d.text((x0 + 12, y0 + 38), f"{tempo} · nah {'–' if rw is None else f'{rw:.2f}'} m", font=f2, fill=(230, 190, 80))
         d.text((x0 + 12, y0 + ch - 34), f"mittel +{weg:.1f} m", font=f2, fill=(190, 50, 40))
-        bx = x0 + cw - 16 - px
+        bx = x0 + cw - 52 - px
         d.line([(bx, y0 + ch - 22), (bx + px, y0 + ch - 22)], fill=(200, 200, 200), width=3)
         d.text((bx, y0 + ch - 48), "1 m", font=f2, fill=(200, 200, 200))
     img.save(png)
