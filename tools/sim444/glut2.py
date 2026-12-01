@@ -39,7 +39,7 @@ Schlag kommt, steht offen: Gunst (−ungunst), Schaden mal OFFEN_FAKTOR; Wehr ge
 
 2157 (Nachzug der geltenden Regeln aus dem Wortlaut, Fund 2156; je Regel Datei und Zeile am Code): (a) Flucht der Gegner
 DESIGN-GEGNER.md 6; (b) Taumeln DESIGN-GLUT.md 19; (c) Merkmale je Exemplar DESIGN-BRS.md 7;
-(d) Abbruch DESIGN-GLUT.md 8.
+(d) Abbruch DESIGN-GLUT.md 8; (e) Netz verbrennen DESIGN-GLUT.md 19.
 """
 import os, random, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -134,7 +134,7 @@ def kampf(W, H, held, mon_name, rng, opt):
          "bereit": 0, "haltung": None, "minus": 0, "funke_da": held.stufe >= 4, "funke_jetzt": False, "ringe": 0}
     lmax = s["leben"]
     st = {"zuege": 0, "gegenschlag": 0, "wachschuss": 0, "wehr": 0, "verfallen": 0, "nachgelegt": 0, "funke": 0,
-          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0, "geflohen": 0, "getaumelt": 0}
+          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0, "geflohen": 0, "getaumelt": 0, "netz_verbrannt": 0}
     pol = opt.get("politik", "schlag_haltung")
 
     def ring(wehr):
@@ -204,6 +204,8 @@ def kampf(W, H, held, mon_name, rng, opt):
             d = sim.endschaden(W, sch, ziel.ruestung)
             ziel.leben -= d
             taumeln(ziel, d)
+            if typ == "feuer" and ziel.name == "Riesenspinne" and ziel.plan and ziel.plan["art"] == "netz" and ziel.leben > 0:
+                brechen(ziel); st["netz_verbrannt"] += 1           # 2157 (e) DESIGN-GLUT.md 19 (Z. 68): Netz verbrennen
             if ziel.leben <= 0:
                 fallen(ziel)
             flucht_pruefen()
@@ -532,7 +534,7 @@ def kampf(W, H, held, mon_name, rng, opt):
 
 
 KEYS = ("zuege", "gegenschlag", "wachschuss", "wehr", "verfallen", "nachgelegt", "funke", "ringe_gekappt", "getaeuscht",
-        "netz", "prankenhieb", "geflohen", "getaumelt")
+        "netz", "prankenhieb", "geflohen", "getaumelt", "netz_verbrannt")
 
 
 def messe(W, H, held, gegner, n, rng, opt):
