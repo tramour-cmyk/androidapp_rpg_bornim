@@ -34,11 +34,11 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand: 709, dann 2174 Testbuild-Zweig, dann Testbuild (21:04).
+- Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand nach meiner Reihe (21:04).
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
 - Disponent …79aG3c (16:40); Stundenrunde von Hand bis 2167. Wache …79dvKb.
-- Testbuild Kampf: nur noch 709 Schritt 2 offen; 2174 führt Zweige zusammen.
+- Testbuild Kampf aus 2174 ohne 709 (Chef 21:10); dann Build-Auftrag an Technik.
 - 2126, 1607 ruhen bis Testbuild; 2167 neu.
 - 2092, 1694 vorlegen; 1773, 1966 Rundblick.
 
