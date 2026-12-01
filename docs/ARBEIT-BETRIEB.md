@@ -6,7 +6,7 @@ Fords Vorrat (`ROLLE-BETRIEB.md`). Oben Zähler, Stellung und Kennungen; darunte
 
 Jede Startnachricht für Figur, Bild oder Film: „`LISTE-HANDWERK-FIGUR-PRUEFBILD.md` vor dem Lauf lesen und das Bild danach dagegen prüfen“ (1625, Sokrates 07:20).
 
-**Nächste freie Vorgangsnummer: 2171** (zuletzt 2170 Kampf 01.12. 11:42:41 8d16) (wer einen Vorgang anlegt, zählt hier hoch, trägt ihn in `LISTE-VORGAENGE.md` mit Bereich und Klasse ein, pusht und nennt dann die Nummer)
+**Nächste freie Vorgangsnummer: 2172** (zuletzt 2171 Werkzeug 01.12. 13:22:51 8c08) (wer einen Vorgang anlegt, zählt hier hoch, trägt ihn in `LISTE-VORGAENGE.md` mit Bereich und Klasse ein, pusht und nennt dann die Nummer)
 
 **Niederlassung ruht seit 17.10., 19:58** (Schalter, 159; Chef: „Habe Pro gekündigt, steht nur noch auf Free“): Ford 2 entfällt (650.1, Chef 08.11., 13:36; Regeln in `alt/LISTE-FORD2.md`), Niederlassung bleibt als Gedanke; Guthaben nur Max. Wiedereinschalten = Zeile streichen, Einrichtung aus Git (`LISTE-NIEDERLASSUNG.md` bis `f3ec7200`)
 
@@ -36,8 +36,9 @@ Anregungen ohne Bereich und Startwünsche (eine Zeile, Datum, Absender). Ford te
 ## Protokoll
 Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streichen (Verlauf in Git, 117). Marken von `lauf.py` (Startsperre, Marke, Warnung) bleiben bis zur Aufräumung durch das Werkzeug. Startsperren bleiben mindestens bis zum Archivieren der Sitzung (`rufname.py` ordnet Rufnamen darüber der Rolle zu, 1957).
 
+- 11:08 01.12.: Notstart Kampf 2157 Ulla (Phantom-Startsperre Ruth 10:57, Sokrates 11:07, Chef 10:58)
 - 07:59 01.12.: ÜBERGABE Disponent …nZkbke (240 Tsd., Disponent 07:58) → Nachfolger startet der Disponent selbst (lauf.py --start Disponent). Stand: Sokrates-Reihe 07:30/07:40: höchstens 2 Fachkräfte, bis Chefwort zur Tageshöchstzahl (Telegram 07:39) keine Starts, 1607 nicht starten (Schritt 7), 2154 startbar wartet auf Chefwort. Laufen: Lena 709 (…8CbdXt?), Oda 2157 (session_01Hmoj77unjveoZsTjGWf859, meldet Neustart a515729f3a: ihren Nachfolger „Oda – 2157: glut2.py Nachzug, Messung und Fragen“ als Ersatz, nicht zusätzlich, starten; Sokrates vorher kurz fragen), Planer Ingo (1607, beendet), Peter (2156), Bettina 1588 (ohne Auto, nicht ersetzen), Tagesbericht. Lauf.py braucht echte Sitzungsliste (list_sessions mine, nicht meine /tmp/s.txt, die ist veraltet), Takt: Uhr trig_018H6vi6Tot9iPJbhkEgbEa6 an den Nachfolger (Alter Ego bitten), dann mich archivieren (--kosten Betrieb).
-- 06:25 01.12.: Startsperre 06:25 Start Kampf (lauf.py, Kampf 2065 Petra, Sokrates mit Vollmacht Chef 06:02, session_01Hmoj78Jdw4Ph7kDQV1nRKy)
+- 12:05 01.12.: ÜBERGABE Disponent …Yyb (322 Tsd., Disponent 12:04) → Nachfolger startet der Disponent selbst (lauf.py --start Disponent). Stand: höchstens 2 Fachkräfte zugleich (Chef 08:04), zwei Plätze immer voll (Chef 10:58). Läuft: Sabine Werkzeug 2168 (…cFtrbk), Sabine Kampf 2166 Schritt 2 (…w4ndmR), Prüfer Volker (…s7crnu, 1588-Ü7 Film), Wache …79dvKb, Sokrates …XXqj34. Reihe freie Plätze (Sokrates): 2170 Stufe 1, 2068, 709 Schritt 2; 2157 und 1588 gebaut, warten Testbuild Kampf (keine Testbitte einzeln); 1607 ruht bis Testbuild; 2154, 1709, 2114 nicht starten (lauf.py schlägt sie vor: bei jedem Takt `--ohne 2154:"nicht in der Reihe" --ohne 1709:"nicht starten" --ohne 2114:"nicht in der Reihe"`, sonst Phantom-Startsperre 20 Min., Handstart sonst Notstart-Grund „Phantom-Startsperre (Chef 10:58)“ bis 2168 gebaut). Handstart: `lauf.py --start ROLLE NR "Nachricht" SEITE`, Startblock aus der Ausgabe in create_session, Startsperre selbst in dieses Protokoll schreiben und pushen; Seite immer frisch holen (alte Seite zeigt archivierte als laufend). Alter Ego gibt es nicht mehr (Chef 10:44): Stundenrunde von Hand (Token Disponent und Sokrates, Hänger, offene Zeilen ohne Halter, Funde an Sokrates) bis 2167. Uhr trig_01Lx4hiBdMRkZE1bDEwnsWhP an mir: Nachfolger legt neue an, schaltet diese ab, bucht meine Kosten (lauf.py --kosten Betrieb 6,3 …Yyb) und archiviert mich.
 - 07:31 01.12.: Startsperre 07:31 Start Arbeitsplaner, Kampf, Kampf, Kampf, Kampf, Kampf, Kampf, Arbeitsplaner, Tagesbericht (lauf.py, Arbeitsplaner 1607 Ingo, Kampf 2154 Jana, Kampf 2065 Karla, Kampf 709 Lena, Kampf 2077 Marta, Kampf 2147 Nora, Kampf 2157 Oda, Arbeitsplaner 2156 Peter, Tagesbericht 448)
 - 08:02 01.12.: Startsperre 08:02 Start Kampf, Kampf, Kampf, Arbeitsplaner, Figur, Arbeitsplaner, Prüfer (lauf.py, Kampf 2154 Frieda, Kampf 2077 Gerda, Kampf 1607 Heike, Arbeitsplaner 1709 Ivo, Figur 1694 Jutta, Arbeitsplaner 2114 Knut, Prüfer 2065 Lutz)
 - 08:04 01.12.: Startsperre 08:04 Start Kampf (lauf.py, Kampf 2157 Doris, Ersatz für Oda, Sokrates 08:03)
@@ -53,6 +54,23 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 10:52 01.12.: Startsperre 10:52 Start Wache (lauf.py)
 - 10:57 01.12.: Startsperre 10:57 Start Kampf (lauf.py, Kampf 2166 Ruth)
 - 11:03 01.12.: Startsperre 11:03 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2157 Lutz, Arbeitsplaner 1794 Moritz)
-- 11:08 01.12.: Notstart Kampf 2157 Ulla (Phantom-Startsperre Ruth 10:57, Sokrates 11:07, Chef 10:58)
 - 11:43 01.12.: Startsperre 11:43 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2157 Moritz, Kampf 709 Nadine, Kampf 2077 Olga, Arbeitsplaner 1794 Pit)
 - 11:45 01.12.: Startsperre 11:45 Start Werkzeug, Kampf (lauf.py, Werkzeug 2168 Sabine, Kampf 2166 Sabine)
+- 12:04 01.12.: Startsperre 12:04 Start Disponent (lauf.py, Nachfolger …3tj)
+- 12:07 01.12.: Startsperre 12:07 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2168 Hugo, Kampf 709 Ida, Kampf 1588 Jutta, Arbeitsplaner 2166 Knut)
+- 12:35 01.12.: Startsperre 12:35 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2168 Hugo, Kampf 709 Ida, Kampf 1588 Jutta, Arbeitsplaner 2166 Knut, Sokrates 2157)
+- 12:35 01.12.: Marke Nachhalten 01.12. (lauf.py)
+- 12:35 01.12.: Marke Archiv session_01Hmoj768JmV63ZbZ7bb4Yyb (lauf.py)
+- 12:35 01.12.: Marke Start-fehlt Alter 01.12.-10:24 (lauf.py)
+- 12:35 01.12.: Marke Start-fehlt Arbeitsplaner 01.12.-12:07 (lauf.py)
+- 12:35 01.12.: Marke Start-fehlt Kampf 01.12.-12:07 (lauf.py)
+- 12:35 01.12.: Marke Archiv session_01Hmoj78E9JW9gp7mew4ndmR (lauf.py)
+- 12:35 01.12.: Marke Archiv session_01Hmoj787YBJH6fpWGXXqj34 (lauf.py)
+- 13:23 01.12.: Startsperre 13:23 Start Werkzeug, Arbeitsplaner, Prüfer, Arbeitsplaner (lauf.py, Werkzeug 2168 Katja, Arbeitsplaner 2169 Klaus, Prüfer 2166 Lutz, Arbeitsplaner 1794 Moritz)
+- 13:23 01.12.: Marke Archiv session_01Hmoj78CSMg7EPoocroiZG4 (lauf.py)
+- 13:23 01.12.: Marke Archiv-Warnung session_01Hmoj78E9JW9gp7mew4ndmR (lauf.py)
+- 13:23 01.12.: Marke Archiv session_01Hmoj783h1KBTpoKks7crnu (lauf.py)
+- 13:23 01.12.: Marke Archiv session_01Hmoj79fVpcfQnFRQcFtrbk (lauf.py)
+- 13:23 01.12.: Marke Archiv session_01Hmoj76ygsqn9JBMHoBuoXi (lauf.py)
+- 13:23 01.12.: Marke Archiv session_01Hmoj76NHPXaKcUsyG4L3Wg (lauf.py)
+- 06:25 01.12.: Startsperre 06:25 Start Kampf (lauf.py, Kampf 2065 Petra, Sokrates mit Vollmacht Chef 06:02, session_01Hmoj78Jdw4Ph7kDQV1nRKy)
