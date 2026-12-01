@@ -947,6 +947,18 @@ func _arena(p: Vector3) -> Vector2:
 func arena_punkte_setzen() -> void:
 	if worker and worker.is_alive():
 		return
+	# nur bei Änderung neu bauen, nicht je Bild ein neues Wörterbuch (Disponent 01.12., 00:54)
+	var n := 0
+	var gleich := true
+	for f in mars.fighters():
+		if f.hp > 0 and figures.has(f.id):
+			n += 1
+			var alt: Variant = mars.arena_punkte.get(f.id, null)
+			if not (alt is Vector2) or alt != _arena(figures[f.id].position):
+				gleich = false
+				break
+	if gleich and n == mars.arena_punkte.size():
+		return
 	var neu := {}
 	for f in mars.fighters():
 		if f.hp > 0 and figures.has(f.id):
