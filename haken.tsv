@@ -1673,3 +1673,4 @@
 2026-12-01 08:04:49	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	HEAD
 2026-12-01 08:17:10	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/kampf-709b
 2026-12-01 08:29:33	commit-pruefung	docs/chefsache/entscheiden/709.md: Abschnitt „## Abgleich“ fehlt: Ausgabe von `vorgang.py lehre suche <Stichworte>` und Archivtreffer zu denselben Stichworten (1999, R6: Vorlage 23.11., 10:07 brachte 	main
+2026-12-01 08:29:33	commit-pruefung	docs/chefsache/entscheiden/709.md: Uhrzeit 08:35 liegt nach jetzt (08:29)	main
