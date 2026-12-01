@@ -1613,8 +1613,10 @@ func _face_sanft() -> void:
 		# Viertel das Heck 0,015–0,024 m in den Nachbarn, die Drehung blieb ganz aus, der Wolf stand mit der Flanke zum Helden;
 		# DESIGN-GEGNER.md 5 „am Ziel zurückdrehen“): dann ein kleiner Tritt beiseite während des Schwenks (DREH_TRITT), weg vom
 		# Feind nie näher, so dass jede Lage frei bleibt; der Platz (home) geht mit
+		# 1588 Ü3 (dreh_1072 Seed 9 SLUGS Bild 689: der Held ging dicht an der Flanke der Schnecke vorbei, die Kapsel seines Wegs und
+		# er selbst sperrten den Schwenk 4 s lang; Sokrates 01.12., 09:33): der Tritt auch bei der Kapsel, bis DREH_TRITT 0,32 (0,24 reichte nicht)
 		var beiseite := Vector3.INF
-		if eng.begins_with("Luft") and fighter.monster != null and not flieht and Engine.get_process_frames() >= _tritt_ab:
+		if eng != "" and fighter.monster != null and not flieht and Engine.get_process_frames() >= _tritt_ab:
 			beiseite = _dreh_tritt(r0, dw, grenze_d)
 			if beiseite == Vector3.INF:
 				_tritt_ab = Engine.get_process_frames() + 10     # Suche nicht in jedem Bild (Handy)
@@ -1653,7 +1655,7 @@ func _face_sanft() -> void:
 ## näher kommt (_dreh_frei); nie näher an den Feind, im Bild; Vector3.INF, wenn keiner reicht. Andere Spiele lassen Einheiten sich
 ## leicht überlappen und am Ziel wieder auseinandergehen (Pottinger, „Coordinated Unit Movement“, Game Developer 22.01.1999) oder
 ## schieben sie weich auseinander (Separation, howtorts.github.io 03.01.2014); hier ohne Überlappen, als ein Tritt.
-const DREH_TRITT := 0.24
+const DREH_TRITT := 0.32
 var _tritt_ab := 0
 ## 1588: der Tritt beiseite liegt in der ersten Hälfte des Schwenks (weich, wie der Tween), dort fuhr das Heck in den Nachbarn
 static func _tritt_anteil(f: float) -> float:
@@ -1665,7 +1667,7 @@ func _dreh_tritt(r0: float, dw: float, grenze: float) -> Vector3:
 	var n := maxi(4, int(ceilf(absf(rad_to_deg(dw)) / 15.0)))
 	var blick := Vector3(sin(r0 + dw), 0.0, cos(r0 + dw))
 	var aus := Vector3.INF
-	for weit: float in [0.04, 0.08, 0.12, 0.16, 0.2, DREH_TRITT]:
+	for weit: float in [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, DREH_TRITT]:
 		var best := -INF
 		for j in 12:
 			var v := Vector3(sin(j * PI / 6.0), 0.0, cos(j * PI / 6.0)) * weit * _scale()
