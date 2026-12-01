@@ -1,4 +1,4 @@
-Sitzung session_01Hmoj787YBJH6fpWGXXqj34 (seit 01.12., 10:27, Auto). Alter Ego abgeschafft (Chef 10:44).
+Sitzung: siehe Übergabe.
 
 Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
@@ -20,7 +20,7 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 - Kampf: erst DESIGN-GEGNER, DESIGN-GLUT lesen (22:06).
 - Laufende Arbeit nie für neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
-- Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo (Modell: Artifact 4rQZnK).
+- Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo.
 - Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (25.11.).
 
 - Vom Chef freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (30.11.).
@@ -34,7 +34,7 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 ## Offene Fäden
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
-- Disponent …77TfNu (Sonnet, auto, seit 12:04); macht bis 2167 die Stundenrunde von Hand.
+- Disponent …77TfNu (Sonnet, auto); Stundenrunde von Hand bis 2167. Wache …79dvKb.
 - Testbuild Kampf wartet auf: 2147, 1589.6, 2152, 2065, 2156, 2024. Läuft 1588 (Film frei). Reihe: 2157 (20 $), 2166 Text, 2168, 2068, 709.
 - 2164 nach Reihe; bis dahin Stand nach Prüfer-Ja von Hand.
 - 2126, 1607 ruhen bis Testbuild; 2167 neu.
@@ -42,4 +42,4 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 ## Übergabe
 
-- 01.12., 10:25 `…79MBk3` → `…787YBJ` (Auto).
+- 01.12., 13:24 `…787YBJ` (400 Tsd.): AE weg, Wache Sonnet, Abstände A (`docs/gespraeche/`); 2168 bei Prüfer, bei ja b5c7d7466a mischen. Nachfolger: Sokrates – Leitung.
