@@ -3,7 +3,7 @@ Sokrates · 01.12., 11:05 · E Kampf · aus deinem Wort 10:35
 Kurz: 11 Chefworte beißen sich (Absetzen, Rückweg, Platztausch, Stillstehen, Bogen, Blickrichtung, Täuschen, Ring, Flucht); Votum: alle nach Vorschlag, Abgeleitetes 12–26 entscheide ich.
 Beim Chef, weil: neue Richtung im Spielgefühl (Kampfregeln aus Chefworten)
 
-Geprüft an: `docs/entwurf/2166/fundliste.md` (Ruth 11:03), Stichproben Sokrates an main 11:04 (GEGNER 49, KAMPF F7 und 359, mars.gd 2096–2102 und 2528–2537)
+Geprüft an: `docs/gespraeche/2026-12-01-kampfregeln/fundliste.md` (Ruth 11:03), Stichproben Sokrates an main 11:04 (GEGNER 49, KAMPF F7 und 359, mars.gd 2096–2102 und 2528–2537)
 
 **Frage:** Ruth hat Gegnerregeln, Kerbenregeln und Kampfregeln ganz gelesen und 26 Stellen gefunden, die keinen Sinn ergeben oder sich widersprechen. Elf davon sind deine eigenen Worte aus verschiedenen Tagen, die sich gegenseitig ausschließen oder gegen deinen Maßstab von 10:35 laufen („flüssig, wie ein vernünftiger Kampf“). Die übrigen 15 sind abgeleitet (Zahlen, Felder statt Meter, Namen, alte Verweise). Sollen die elf so aufgelöst werden?
 

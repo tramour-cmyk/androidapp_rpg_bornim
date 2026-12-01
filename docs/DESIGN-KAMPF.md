@@ -1,5 +1,7 @@
 # Kampfsystem neu denken
 
+**Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (offen) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
+
 Stand 14.10.2026. Original seit 16.10. hier (99g); vorher Docs-Dokument „Bornim – Kampfsystem neu denken“ auf Max. Was entschieden ist, steht im Vorgangsarchiv (`VORGANGSARCHIV.md`, 72.x); was zu Waffe, Schild und Kampf im Bild gilt, steht im nächsten Abschnitt.
 
 **Name MARS** (761, Chef 09.11., 15:01): nach dem römischen Kriegsgott (bewusst gewählt, 17.10.), zugleich Abkürzung **M**eisterschaft, **A**bsicht, **R**eaktion, **S**tellung; englisch Mastery, Aim, Reaction, Stance.

@@ -31,7 +31,7 @@ Zahlen (Schrittlänge, Reichweiten, Schussweiten) kommen aus Messung und Rechnun
 - Kerben und Rechnung (kerbe.gd 17–19, glut2.py) rechnen mit Stufen 0, 1, 2.
 
 **Auswertung:**
-- **A (Empfehlung):** wie oben (Gutachten `entwurf/2166/gutachten-abstaende.md`); Text in 2166 Schritt 2, Zahlen danach als eigener Vorgang aus Messung und 444, Film vor main.
+- **A (Empfehlung):** wie oben (Gutachten `gespraeche/2026-12-01-kampfregeln/gutachten-abstaende.md`); Text in 2166 Schritt 2, Zahlen danach als eigener Vorgang aus Messung und 444, Film vor main.
 - **B:** Regeltexte bleiben bei nah, fern, weit mit festen Stufen; nur „Feld“ wird „Abstandsstufe“.
 - **Stärkstes Gegenargument gegen A:** das Wort über dem Gegner kann wechseln, ohne dass sich jemand bewegt (etwa wenn ein Netz den Helden langsamer macht), und Ringe bringen Unruhe ins Hochformat. Entkräftet: der Wechsel ist ehrliche Information, und die Ringe erscheinen nur beim Planen.
 
