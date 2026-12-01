@@ -1589,15 +1589,14 @@ func _face_sanft() -> void:
 		# 1453 (dreh_1072 Seed 9, am Rechner mit Kaufwolf: Wolf 1 stand am Gegner 8 cm im Nachbarn, die Drehung zum Ziel machte es 1 cm
 		# enger und unterblieb, der Rumpf blieb 44° neben dem Ziel): wer schon im anderen steht, dreht, solange es höchstens DREH_ENGER
 		# enger wird und nicht tiefer als DREH_TIEF (wolf_mess_438 zählt Wolf in Wolf ab 0,10 m)
-		# 1588 (Chef 29.11., 13:40: am Ziel „sich wieder zum Gegner drehen. Das ist der ganze Fehler“; dreh_1072 Seed 9 Bild 1937 und
-		# Seed 7 Bild 2392 am Rechner mit Kaufwolf: „DREH wolf3 verweigert: dw 122 Luft ziel 0.220 halb 0.022 jetzt 0.280“, frei, nur
-		# unter PLATZ_LUFT): wer frei steht, dreht, solange der Rumpf auf dem ganzen Schwenk frei bleibt (Luft nicht unter 0), nicht
-		# erst ab PLATZ_LUFT; wer schon tiefer als DREH_TIEF im anderen steht, dreht, solange es nicht tiefer wird. Geprüft an vier
-		# Punkten des Schwenks, nicht nur an der Hälfte
+		# 1588 (dreh_1072 am Rechner mit Kaufwolf, Seed 9 Bild 1937, Seed 7 Bild 2392: „verweigert: dw 122 … halb 0.022“, an vier
+		# Punkten gemessen fuhr das Heck schon nach einem Viertel 0,015–0,024 m in den Nachbarn): der Schwenk wird an vier Punkten
+		# geprüft, nicht nur an der Hälfte; die Grenzen bleiben (wolf_mess_438 am echten Körper: mit Luft 0 statt PLATZ_LUFT
+		# drehte wolf3 0,09 m in wolf1)
 		var jetzt_l := _rumpf_luft(position, r0) if _foot_ok else INF
-		var grenze_d := minf(jetzt_l, 0.0)
+		var grenze_d := minf(jetzt_l, PLATZ_LUFT)
 		if jetzt_l < 0.0:
-			grenze_d = minf(maxf(jetzt_l - DREH_ENGER, -DREH_TIEF), jetzt_l)
+			grenze_d = maxf(jetzt_l - DREH_ENGER, -DREH_TIEF)
 		var eng := ""
 		if _foot_ok:
 			for f in [0.25, 0.5, 0.75, 1.0]:
@@ -1654,7 +1653,7 @@ func _face_sanft() -> void:
 ## näher kommt (_dreh_frei); nie näher an den Feind, im Bild; Vector3.INF, wenn keiner reicht. Andere Spiele lassen Einheiten sich
 ## leicht überlappen und am Ziel wieder auseinandergehen (Pottinger, „Coordinated Unit Movement“, Game Developer 22.01.1999) oder
 ## schieben sie weich auseinander (Separation, howtorts.github.io 03.01.2014); hier ohne Überlappen, als ein Tritt.
-const DREH_TRITT := 0.12
+const DREH_TRITT := 0.24
 var _tritt_ab := 0
 ## 1588: der Tritt beiseite liegt in der ersten Hälfte des Schwenks (weich, wie der Tween), dort fuhr das Heck in den Nachbarn
 static func _tritt_anteil(f: float) -> float:
@@ -1666,7 +1665,7 @@ func _dreh_tritt(r0: float, dw: float, grenze: float) -> Vector3:
 	var n := maxi(4, int(ceilf(absf(rad_to_deg(dw)) / 15.0)))
 	var blick := Vector3(sin(r0 + dw), 0.0, cos(r0 + dw))
 	var aus := Vector3.INF
-	for weit: float in [0.04, 0.08, DREH_TRITT]:
+	for weit: float in [0.04, 0.08, 0.12, 0.16, 0.2, DREH_TRITT]:
 		var best := -INF
 		for j in 12:
 			var v := Vector3(sin(j * PI / 6.0), 0.0, cos(j * PI / 6.0)) * weit * _scale()
