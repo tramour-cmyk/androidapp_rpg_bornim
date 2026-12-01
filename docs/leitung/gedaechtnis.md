@@ -1,6 +1,6 @@
 # Gedächtnis der Leitung (Alt: Git)
 
-Sitzung session_01Hmoj79LY43wHo1p38yoqgj (übergibt 05:48).
+Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 ## Geltende Lehren
 
@@ -31,13 +31,13 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj (übergibt 05:48).
 
 ## Offene Fäden
 
-- AE …77QWN2 (Tiefe 0, Chef 05:44). Disponent startet wohl der Chef (05:45).
-- 2126 A gebilligt (05:41): ruht bis Arena frei; Arne 1 / Clara 0 vor Bildlauf klären.
-- Reihe: 2147, 1589.6, 2152 Prüfer-Ja auf Zweigen; 2065 gekürzt, dann 1588; 2156 läuft (20 $); dann 709, Testbuild Kampf.
-- Warten: 2153, 2045, 1607, Figur.
-- Sperre 2092 erweitern (R181) vorlegen.
-- 1694 Halt, Vorlage an Chef. 1773, 1966 Rundblick.
+- Chef 08:04: höchstens 2 Fachkräfte (Laufsperre im Archiv, guthaben.py zeigt 2, bis 08.12.); Reihe vor allem; Vollmacht Chef 06:02.
+- AE …77QWN2 (264 Tsd., Neustart beim Chef); Disponent …768JmV (auto).
+- Reihe: 2147, 1589.6, 2152, 2065, 2156, 2024 Prüfer-Ja, warten Testbuild Kampf. Läuft: 1588 Wiebke (Schnecke, Tritt 0,26 m gegen GEGNER 5: ggf. Film an Chef), 2157 Nachbesserung (Rest 15 $). Dann 709 Schritt 2 (A 08:33, Auftrag steht). 2165 ruht bis Testbuild.
+- 2164 A (Werkzeug Stand nach Prüfer-Ja) nach Reihe; bis dahin Stand von Hand prüfen.
+- 2126 ruht bis Arena frei. 1607 ruht bis nach Testbuild.
+- Sperre 2092 erweitern (R181) vorlegen; 1694 Vorlage; 1773, 1966 Rundblick.
 
 ## Übergabe
 
-- 01.12., 05:48, `…79LY43` (~210 Tsd.): Archiv 22:36–05:45; Vorlagen 2126, Neustart-Kette (Handstart 05:44); 2155, 2156 neu. Letzte Antwort: 05:46. Nachfolger: Sokrates – Leitung.
+- 01.12., 10:25, `…79MBk3` (~395 Tsd.): Disponent ohne Auto (R185) und über der Sperre korrigiert; Liste Arena berichtigt; 2157, 2164, 2165 neu; 709 A, 2164 A, 2126 A eingetragen. Letzte Antwort: 10:20. Nachfolger: Sokrates – Leitung.
