@@ -121,13 +121,13 @@ Die Bausteine unten gelten für alle drei Richtungen. Wo sie sich unterscheiden,
 | Rudel rufen | Hebt den Kopf, heult | Jetzt den Anführer treffen oder das Rudel mit Feuer vertreiben |
 | Heilen, Kraft sammeln | Zieht sich zurück, leuchtet | Angreifen, bevor es wirkt |
 | Zauber | Hände glühen, Zeichen in der Luft | Unterbrechen oder Bannzauber |
-| Flucht | Blickt sich um, weicht zurück | Ziehen lassen (Beute weg, keine Wunde; heute Lohn A, `DESIGN-GEGNER.md` 6) oder festhalten |
+| Flucht | Blickt sich um, weicht zurück | Ziehen lassen (Beute weg, keine Wunde; heute Lohn A, `DESIGN-GEGNER.md` 6; Sokrates 2166) oder festhalten |
 
 **Was es bringt:** Jede Runde hat einen Grund. „Er holt aus, also wehre ich ab“ ist eine Entscheidung, „Angriff“ ohne Wissen ist keine. Die Monster bekommen dadurch Persönlichkeit: Ein Wolf ruft, ein Ork stürmt, ein Kultist zaubert.
 
 **Was es kostet:** wenig. Das Ausholen gibt es schon, es rückt nur eine Runde nach vorn. Je Monster braucht es zwei bis drei Absichten, und die Haltungen zeichnen wir sowieso schon.
 
-**Gegenargument:** Wer alles vorher weiß, findet bald wieder die eine beste Antwort. Darum zeigt der Gegner auf höherer Schwierigkeit manchmal eine **Finte** (die Haltung lügt; heute nur groß angesagt, klein geführt, `DESIGN-GLUT.md` 20), und erfahrene Gegner haben zwei Absichten zur Wahl, von denen du nur eine siehst.
+**Gegenargument:** Wer alles vorher weiß, findet bald wieder die eine beste Antwort. Darum zeigt der Gegner auf höherer Schwierigkeit manchmal eine **Finte** (die Haltung lügt; heute nur groß angesagt, klein geführt, `DESIGN-GLUT.md` 20; Chef 01.12., 11:12), und erfahrene Gegner haben zwei Absichten zur Wahl, von denen du nur eine siehst.
 
 ## Baustein 2: Aktiv reagieren im Gegnerzug, mit Auto-Schalter
 
@@ -345,7 +345,7 @@ Die Regeln unten folgen einem Modell: **Punkte** (Block I). Die Fassung vom Mitt
 6. **Reichweite der Waffe** (III.4). Jede Waffenfertigkeit hat eine, als ein Wort an der Waffe: **kurz** (Faustkampf, Dolche), **normal** (Einhänder, Stumpfe Waffen; bisher „mittel“, Chef 01.12., 11:42), **lang** (Zweihänder, Stangenwaffen; der Kampfstab des Chefs zählt zu den Stangenwaffen, denn eine eigene Fertigkeit gibt es nicht, `DESIGN-BRS.md` 3).
    - Lange Waffen schlagen im dichten Handgemenge (zwei und mehr Gegner nah) mit Ungunst; ab Geselle drängen sie zurück (Wuchtschlag, Auf Abstand).
    - Kurze Waffen halten fest: Weicht ein naher Gegner zurück oder flieht er, setzt der Held nach (wie in Regel 4). Das ersetzt den Schwung nach Fehlschlag der Mittagsfassung, der den Doppelschlag des Duellanten (`DESIGN-BRS.md` 5) fast zur Grundregel einer Waffe gemacht hätte (Perikles X8).
-   - Normale Waffen haben keine Wirkung über die Reichweite.
+   - Normale Waffen haben keine Wirkung über die Reichweite (Chef 01.12., 11:42).
 7. **Fernkampf und Magie:** Ohne Nachsetzen und ohne Ungunst, von fern und weit; aus dem Handgemenge geht es auch, ohne Strafe in Kapitel 1 (Homer 11 verworfen, denn er träfe das Jägerkind allein zu hart). Der Vorteil auf Abstand ist die gewonnene Zeit, bis der Gegner heran ist.
 8. **Eröffnung** (früher Frage 4, jetzt Regel; Perikles):
    - Ein Kampf beginnt fern.
@@ -369,7 +369,7 @@ Die Regeln unten folgen einem Modell: **Punkte** (Block I). Die Fassung vom Mitt
 - 870a 3: In Kapitel 1 tritt der Schildstoß an die Stelle des Schildwalls (Texte Homer, `STORY-BRS-KOENNEN.md`). Extra-Angriff und Doppelzug, am 10.11. gestrichen, kommen als Schwung zum Teil zurück (I.4).
 - `DESIGN-BRS.md`: neue Kampfgröße Ausdauer im Kampf mit Balken (Regel 3; Perikles X6), Reichweite je Waffenfertigkeit (3), Tempo aus Gewandtheit, Rüstung und Last (2); der Doppelschlag des Duellanten (5) bleibt eigen.
 - 931 und 932 (Jerry, aus 784 A): „geht zügig rückwärts heim“ und „Absetzen 0,8 s“ entfallen mit Regel 2 (IV.2).
-- 959 (Jerry): Der Schmiedelehrling führt in `werte.json` keine Stumpfen Waffen, `DESIGN-BRS.md` sagt ja (461c); das trifft Regel 6 (normale Reichweite) und 444.
+- 959 (Jerry): Der Schmiedelehrling führt in `werte.json` keine Stumpfen Waffen, `DESIGN-BRS.md` sagt ja (461c); das trifft Regel 6 (normale Reichweite; Chef 01.12., 11:42) und 444.
 - Bestiarium: Tempo je Art. Simulation 444: Abstand, Punkte, Tempo und Ausdauer im Kampf kommen neu dazu (Jerry); ohne sie misst 444 diese Regeln nicht.
 
 ### Fragen an den Chef: vier Blöcke (kommen mit Rechnung und Film nach `entscheiden/`)

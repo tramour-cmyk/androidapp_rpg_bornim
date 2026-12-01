@@ -23,7 +23,7 @@ Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Plan
 | Begriff | Bedeutung |
 |---|---|
 | **Kerbe** / Notch | die Währung eines Zugs; drei je Zug, ganze Zahlen; jede Tat schlägt eine Kerbe (1260 D) |
-| **Freier Schritt** | Schritte ohne Kerbe, nach Tempo |
+| **Freier Schritt** | Schritte ohne Kerbe, nach Tempo (Chef 01.12., 11:42) |
 | **Tun** | die eine Handlung je Zug (Schlag, Schuss, Wurf, Zauber, Kampfhandlung) |
 | **Vertiefen** / Deepen | übrige Kerben ins Tun, macht es stärker (im Entwurf „Nachlegen“) |
 | **Haltung** | übrige Kerben für den Gegnerzug: Gegenschlag, Wachschuss oder Wehr |
@@ -84,10 +84,10 @@ Die Ansage zeigt nicht immer alles. Vier Stufen:
 | 2 | Art und **Ziel** | Rand in der Farbe des Angezielten (heute so gebaut) |
 | 3 | dazu die **Kerben** des Gegners und **Täuschung** | rote Kerben, durchgestrichenes Zeichen bei Täuschung |
 
-- **Lesewert des Helden** = Wahrnehmung (Grundwert) und Spähen (Fertigkeit); `DESIGN-BRS.md` sagt schon: „Wahrnehmung verstärkt Spähen beim Entdecken“. **Gegenwert** je Art („undurchschaubar“): Tiere niedrig, Goblins mittel, Bosse hoch. Gerechnet in 930.5: **Lesewert** = Wahrnehmung + Spähen/5; **Gegenwert** Tiere 1, Säureschnecke 2, Goblins und Kobold 3, Untote 4, Krogg und Grimmzahn 6, Grak 8; **Stufe** = 2 + ⌊(Lesewert − Gegenwert)/4⌋, begrenzt auf 0 bis 3, Spähen ab Geselle +1, Bosse mindestens 1 (entfällt nach 1288b A; Sokrates 2166).
+- **Lesewert des Helden** = Wahrnehmung (Grundwert) und Spähen (Fertigkeit); `DESIGN-BRS.md` sagt schon: „Wahrnehmung verstärkt Spähen beim Entdecken“. **Gegenwert** je Art („undurchschaubar“): Tiere niedrig, Goblins mittel, Bosse hoch. Gerechnet in 930.5: **Lesewert** = Wahrnehmung + Spähen/5; **Gegenwert** Tiere 1, Säureschnecke 2, Goblins und Kobold 3, Untote 4, Krogg und Grimmzahn 6, Grak 8; **Stufe** = 2 + ⌊(Lesewert − Gegenwert)/4⌋, begrenzt auf 0 bis 3, Spähen ab Geselle +1 (Sokrates 2166).
 - **Wirkung:** wer mehr sieht, spart Kerben gezielt; wer wenig sieht, legt sie als Versicherung in Wehr. Die Rechnung von Fassung 2 zeigt, dass beides trägt (keine Spielweise immer vorn).
 - **Gewinn für die Herkünfte:** Jägerkind und Kräutersammler (Wahrnehmung und Spähen) lesen besser. **Aber (930.5):** im Autopiloten bringt Lesen nur 2 bis 5 Siege je 100, weil die Ansage allein zwischen Wehr und Gegenschlag entscheidet und die nah beieinander liegen. **Entschieden 1288b A (Chef 16.11., 06:56):** Stufe 0 zeigt nur `!`, auch bei großem Schlag (Größe ab Stufe 1); Gegenschlag gegen großen Schlag steht offen (Gunst 25, ein Viertel mehr Schaden), Wehr wirkt gegen kleine Schläge nur zu 60 %. Gerechnet (`glut2_lesen.py`): Lesen Stufe 3 statt 0 bringt im Mittel 10 Siege je 100 mehr (vorher 1), bis 40; Runden gleich, Siege insgesamt 1 je 100 weniger, Krogg-Maß erfüllt.
-- **Wachsen:** Kräutersammler und Jägerkind beginnen mit Spähen; Geselle (ab 25) erreicht es in Kapitel 1 kaum (444: höchstens 14–21 auf Stufe 6; Sokrates 2166); später Ausrüstung (Späherhaube) und Pfad (Waldläufer liest Tiere immer auf 3).
+- **Wachsen:** Kräutersammler und Jägerkind beginnen mit Spähen; Geselle (ab 25) erreicht es in Kapitel 1 nie (444: höchstens 14–21 auf Stufe 6; Sokrates 2166); später Ausrüstung (Späherhaube) und Pfad (Waldläufer liest Tiere immer auf 3).
 - **Stärkstes Gegenargument:** Stufe 0 fühlt sich wie Strafe an, der Spieler sieht weniger als heute. **Antwort:** Stufe 2 ist heute; der Durchschnittsheld beginnt dort gegen Tiere, nur gegen Bosse und Täuscher sieht er weniger, und genau dort ist das Nicht-Wissen Spannung.
 
 ## 6. Wachsen
@@ -95,10 +95,10 @@ Die Ansage zeigt nicht immer alles. Vier Stufen:
 | Quelle | Was sie ändert | ab |
 |---|---|---|
 | Fertigkeit, Anfänger | Tun, alle drei Haltungen, Antworten halb | Kapitel 1 |
-| Fertigkeit, Geselle | Kampfhandlung (heute gebaut), Antworten voll | Kapitel 1 möglich, selten (444: höchstens 14–21 auf Stufe 6, Geselle ab 25) |
+| Fertigkeit, Geselle | Kampfhandlung (heute gebaut), Antworten voll | nicht in Kapitel 1 (444: höchstens 14–21 auf Stufe 6, Geselle ab 25; Sokrates 2166) |
 | Fertigkeit, Meister | die leichte Handlung wird stärker | Kapitel 2, Pfad |
 | Fertigkeit, Großmeister | Meisterzug einmal je Kampf für 0 | Pfad |
-| Nicht-Waffen, Geselle | Ausweichen: ein freier Schritt mehr; Schild: Schildstoß, Wehr auch für den Nachbarn; Alchemie: ein Trank je Kampf für 0; Leichte Rüstung: Lösen für 0; Schleichen: Abstand zu Beginn wählen; **Spähen: Ansage +1 Stufe** | Kapitel 1 möglich |
+| Nicht-Waffen, Geselle | Ausweichen: ein freier Schritt mehr (Chef 01.12., 11:42); Schild: Schildstoß, Wehr auch für den Nachbarn; Alchemie: ein Trank je Kampf für 0; Leichte Rüstung: Lösen für 0; Schleichen: Abstand zu Beginn wählen; **Spähen: Ansage +1 Stufe** | nicht in Kapitel 1 (wie Fertigkeit, Geselle; Sokrates 2166) |
 | Heldenstufe | Größenordnung (Modell D), Goldkerbe ab 4 | Kapitel 1 |
 | Pfad | bricht genau eine Regel (Tabelle in [Aktionspunkte](DESIGN-AKTIONSPUNKTE.md); geändert: Berserker zweites Tun nach Treffer; Scharfschütze Vertiefen über zwei Züge nur für den Zielschuss, vor dem Bau rechnen) | Kapitel 2 |
 | Ausrüstung, Tränke | Ausnahmen auf Zeit (Stiefel des Läufers, Eiltrank, Trank der Wachheit) | Kapitel 1 nur Eiltrank |
@@ -108,7 +108,7 @@ Die Ansage zeigt nicht immer alles. Vier Stufen:
 
 ## 7. Bedienung (Hochformat)
 
-1. **Ein Tipp auf den Gegner** = Weg und Tun; die übrigen Kerben gehen in die vorgeschlagene Haltung: nah Gegenschlag, fern Wachschuss, gegen einen angesagten großen Schlag **oder einen Gegner, der aus fern schießt**, Wehr (930.5: gegen Wolf mit Späher war Gegenschlag der falsche Vorschlag, Kräutersammler 42 statt 66 Siege je 100 mit Wehr). Wer nichts plant, spielt wie heute mit einem Tipp.
+1. **Ein Tipp auf den Gegner** = Weg und Tun; die übrigen Kerben gehen in die vorgeschlagene Haltung: nah Gegenschlag, fern Wachschuss, gegen einen angesagten großen Schlag **oder einen Gegner, der aus fern schießt** (Chef 01.12., 11:42), Wehr (930.5: gegen Wolf mit Späher war Gegenschlag der falsche Vorschlag, Kräutersammler 42 statt 66 Siege je 100 mit Wehr). Wer nichts plant, spielt wie heute mit einem Tipp.
 2. **Zweiter Tipp** (auf den Helden oder lang drücken): drei Symbole am Daumen (Gegenschlag oder Wachschuss, Wehr, Vertiefen), der Vorschlag vorgewählt; je Tipp auf ein Symbol wandert eine Kerbe dorthin.
 3. **Vorschau** vor dem Bestätigen: Ziffern „1“, „2“ über den Figuren in Schlagfolge.
 4. **Immer sichtbar:** großer Schlag (goldener Rahmen), „lauert“ (Speerspitze); Kerben des Gegners nur auf Stufe 3 und beim Antippen.
@@ -127,7 +127,7 @@ Nach 1260 D (15.11.): Kerbholz statt Feuer, damit die Punkte sich von Glutkugel,
 
 ## 9. Was Kapitel 1 braucht
 
-**Ja:** Regeln 1–14 außer Decken; Gegner 15–21 für die Arten von Kapitel 1 (Riesenratte, Wolf, Grimmzahn, Wildschwein, Hundertfüßer, Spinne, Fledermaus, Riesenegel, Goblin, Späher, Kobold, Schamane, Skelett, Wiedergänger, Grabhund, Schnecke, Krogg, Grak); Ansage lesen Stufe 0–3; Wachsen bis Geselle und Goldkerbe; Bedienung 1–6; Bild und Klang ohne Musikebenen; Eiltrank.
+**Ja:** Regeln 1–14 außer Decken; Gegner 15–21 für die Arten von Kapitel 1 (Riesenratte, Wolf, Grimmzahn, Wildschwein, Hundertfüßer, Spinne, Fledermaus, Riesenegel (Sokrates 2166), Goblin, Späher, Kobold, Schamane, Skelett, Wiedergänger, Grabhund, Schnecke, Krogg, Grak); Ansage lesen Stufe 0–3; Wachsen bis Geselle und Goldkerbe; Bedienung 1–6; Bild und Klang ohne Musikebenen; Eiltrank.
 
 **Später:** Team (Kapitel 2, Garrick), Pfadregeln, Meister und Großmeister, Kampfort-Merkmale mit Kerben-Handlung (Baustein 3), Musik in zwei Ebenen, Pfeilarten und Munition, Feuerwand und Blitz.
 
@@ -145,7 +145,7 @@ Je Stufe ein Prüfpunkt; die nächste beginnt erst, wenn der vorige geprüft ist
 | 5 | **Eingebungen und Texte**: erste Haltung, erstes Lauern, erstes Täuschen, Warten gegen Fernkämpfer; Namen im Spiel | Homer, Einbau Jerry | Texte in `STORY-BRS-KAMPF.md`, Marken wie `[930.glut.haltung]` | 5–10 $ |
 | 6 | **Testbuild** mit Prüfliste: Handyfragen je Gebiet (Wald Wölfe, Höhle Krogg, Graks Halle) | Jerry, Prüfliste gegengelesen Tom | Test des Chefs | Build |
 
-**Zusammen grob 120–190 $.** Was dabei wegfällt oder sich mitändert: 709, 709.1 (Bisse) und 1072 (Plätze und Laufwege) werden auf die Abstände nah, mittel, fern (`DESIGN-GEGNER.md` 1) gebaut, nicht vorher (Halt Chef 13.11., 23:35); 1043 Sprung, 1032 Treffer, 1068 Ring beim eigenen Schlag, 931 Wolf und 1000 Graks Ausholen hängen an Stufe 1 und 3; Simulation 444 bekommt das Kerbensystem als Kampfmodell.
+**Zusammen grob 120–190 $.** Was dabei wegfällt oder sich mitändert: 709, 709.1 (Bisse) und 1072 (Plätze und Laufwege) werden auf die Abstände nah, mittel, fern (`DESIGN-GEGNER.md` 1; Chef 01.12., 11:42) gebaut, nicht vorher (Halt Chef 13.11., 23:35); 1043 Sprung, 1032 Treffer, 1068 Ring beim eigenen Schlag, 931 Wolf und 1000 Graks Ausholen hängen an Stufe 1 und 3; Simulation 444 bekommt das Kerbensystem als Kampfmodell.
 
 ## 11. Schnittstellen im Code (heute, auf `main`)
 

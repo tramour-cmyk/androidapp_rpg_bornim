@@ -81,7 +81,7 @@ Namen im Spiel (Völker, Zauber, Monster, Regelwerte) stehen nicht hier, sondern
 | **Kampfort** | wo gekämpft wird; was der Spieler sieht (Wald, Höhle) | MARS | Bühne | `LISTE-MARS.md`, `CLAUDE.md` „Begriffe“ |
 | **Kerbe** | was der Spieler im Zug tut, drei je Zug | MARS | Glut, Aktionspunkt | `DESIGN-GLUT.md` (1260 D) |
 | **Arena** | unsichtbare flache Ebene unter dem Kampfort: jede Figur mit Punkt, Umriss, Reichweite, frei in X und Y ohne Felder (Millimeterpapier); dort entscheiden die Regeln | MARS → Stellung, Beinarbeit | Blatt, Schachbrett, Brett (= Aushangbrett) | `DESIGN-GEGNER.md` 1 (Chef 17.11., 23:44) |
-| **Stellung** | was man in der Arena einnehmen kann und was es bringt: nah, mittel, fern, gebunden; Seite, Rücken, einkreisen, versperren, Abstand halten | Arena → Sicht, nah, mittel, fern, gebunden | Aufstellung | `DESIGN-GEGNER.md` |
+| **Stellung** | was man in der Arena einnehmen kann und was es bringt: nah, mittel, fern, gebunden; Seite, Rücken, einkreisen, versperren, Abstand halten | Arena → Sicht, nah, mittel, fern, gebunden (Chef 01.12., 11:42) | Aufstellung | `DESIGN-GEGNER.md` |
 | **Sicht** | Abstände misst immer die Figur, die am Zug ist; für den Helden „mittel“ kann für den Wolf „nah“ sein | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
 | **nah** | mein Nahangriff reicht | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
 | **mittel** | Weg und Schlag gehen noch in diesem Zug; nur ein Abstand, keine Waffenlänge | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |

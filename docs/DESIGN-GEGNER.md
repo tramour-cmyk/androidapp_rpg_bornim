@@ -29,7 +29,7 @@ Das ganze Regelblatt gilt mit den Ergänzungen der vier Gegenleser, eingearbeite
 ## 1a. Waffe und Abstand (abgeleitet aus Chef 22:33)
 
 - Chef 22:33: „entweder habe ich zum Beispiel einen Bogen, dann kommt einer nah an mich ran, dann muss ich auf die Waffe wechseln, um mich zu verteidigen. Weil ansonsten kriege ich halt einen Malus auf Bogenkampf im Nahkampf … Oder ich greife mit Bogen an und nähere mich und wechsle dann auf Schwert. Und wenn ich das nicht habe, ja, dann habe ich ein Problem, ein taktisches.“
-- **Fernwaffe im Nahkampf mit Ungunst:** Steht ein Gegner nah (nach Abschnitt 1), schießt man mit Bogen, Armbrust oder Wurfwaffe mit Ungunst. Die Höhe rechnet Jerry mit 444; Vorschlag ist die übliche Ungunst (−25). Das ersetzt Regel 7 im Verlauf 930 von `DESIGN-KAMPF.md` („aus dem Handgemenge … ohne Strafe in Kapitel 1“).
+- **Fernwaffe im Nahkampf mit Ungunst:** Steht ein Gegner nah (nach Abschnitt 1), schießt man mit Bogen, Armbrust oder Wurfwaffe mit Ungunst. Die Höhe rechnet Jerry mit 444; Vorschlag ist die übliche Ungunst (−25). Das ersetzt Regel 7 im Verlauf 930 von `DESIGN-KAMPF.md` („aus dem Handgemenge … ohne Strafe in Kapitel 1“; Verweis: Sokrates 2166).
 - **Waffe wechseln** bleibt klein und frei, einmal je Zug (`DESIGN-GLUT.md` Regel 10). Wer Bogen und Nahwaffe trägt, wechselt also, wenn der Gegner heran ist, oder auf dem Weg heran. Das ist die taktische Wahl, die der Chef meint.
 - **Wer keine Nahwaffe hat,** kämpft mit Faustkampf oder schießt mit Ungunst. Prüfen muss Jerry mit 444, ob das Jägerkind allein damit noch durchkommt (der Grund, warum Regel 7 die Strafe einst verwarf). Wenn nicht, bekommt es eine Nahwaffe zum Start, etwa ein Jagdmesser; den Text liefert Homer.
 - Dasselbe gilt für Gegner: Ein Fernkämpfer, der heranrückende Nahkämpfer nah hat, schießt mit Ungunst. Darum weicht er zurück (Abschnitt 4). Der Goblin-Späher hat keine Nahwaffe, der Schamane nur den Stab.
@@ -58,7 +58,7 @@ Jede Gegnerart hat eine von vier Denkweisen, passend zu ihrem Gegenwert:
 
 Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er kämpft (Chefwort 17:45: Nahkampf, Fernkampf, Rudel, Zauber, Boss).
 
-- **Nahkampf:** rückt heran und bleibt am Gegner dran; zurück geht er nur mit Grund (Abschnitt 5). Steht er vorn, bleibt er vorn.
+- **Nahkampf:** rückt heran und bleibt am Gegner dran; zurück geht er nur mit Grund (Abschnitt 5; Chef 01.12., 11:12). Steht er vorn, bleibt er vorn.
 - **Fernkampf:** bleibt fern (Abschnitt 1). Kommt ihm ein Nahkämpfer nah, weicht er einen Schritt zurück, höchstens bis zum Rand der Arena (Sokrates 2166). Danach schießt er (Späher: „Schuss 1, Schritt zurück 1“). Ein Fernkämpfer rennt nie selbst ins Handgemenge.
 - **Rudel:** handelt als Gruppe. Einer greift an, die anderen stellen sich um ihr Ziel (Einkreisen, Flanke; Sokrates 2166). Steht ein Anführer, folgt das Rudel ihm.
 - **Zauber:** steht hinten, stärkt oder heilt andere und greift selbst nur schwach an. Nahkämpfer müssen an der Reihe vorbei (Schamane).
@@ -82,7 +82,7 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 
 - **Selten und lesbar.** Ein Rudel ohne Anführer (gefallen oder keiner dabei) flieht, sobald die Hälfte besiegt ist, angesagt (Chef 01.12., 11:12, Punkt 11). Bei Grimmzahn gilt außerdem: Fällt er unter die Hälfte, flieht das Rudel vor Feuer (915). **Fällt Grak, fliehen die Goblins** wie das Rudel ohne Grimmzahn (Homer, `[428.goblin]`). Ein Goblin oder Kobold flieht, wenn er allein übrig ist und weniger als ¼ Leben hat. Die letzte Riesenratte flieht, sobald sie verwundet ist („Allein ist sie feige“, `[428.ratte]`). **Untote, Säureschnecke und Bosse fliehen nie.**
 - **Ablauf** (wie in `DESIGN-KAMPF.md`, Chef 14:23): Der Gegner sagt die Flucht einen Zug vorher an und ist nach seinem nächsten Zug fort. Fort heißt: am Rand der Arena (Abschnitt 1). Bis dahin treffen ihn Schuss und Zauber in Schussweite. Ein Nahkämpfer erreicht ihn nur, wenn er für ihn nah oder mittel steht (Abschnitt 1). Steht der Fliehende nah, setzt der Held nach (Rand und Schussweite: Chef 01.12., 11:42; Nachsetzen: Sokrates 2166).
-- **Lohn A:** Flieht ein Gegner von selbst, gibt es die volle Erfahrung und die halbe Beute; der Kampf zählt als gewonnen, wer ihn festhält, bekommt alles. Das ersetzt „Beute weg“ in `DESIGN-KAMPF.md`, Baustein 1, Zeile Flucht. **Wer Gegner mit Feuer vertreibt, bekommt weder Beute noch Erfahrung,** wie entschieden (870c 3 A, 915): der Preis des Feuers. Den Unterschied zeigen eigene Ansage und Kampfzeile (705a B).
+- **Lohn A:** Flieht ein Gegner von selbst, gibt es die volle Erfahrung und die halbe Beute; der Kampf zählt als gewonnen, wer ihn festhält, bekommt alles. Das ersetzt „Beute weg“ in `DESIGN-KAMPF.md`, Baustein 1, Zeile Flucht (Verweis: Sokrates 2166). **Wer Gegner mit Feuer vertreibt, bekommt weder Beute noch Erfahrung,** wie entschieden (870c 3 A, 915): der Preis des Feuers. Den Unterschied zeigen eigene Ansage und Kampfzeile (705a B).
 - **Ansagen und Lohnzeile:** `STORY-BRS-KAMPF.md`, Abschnitt „Flucht und Absprache der Gegner“, Marken `[1601.…]` (Homer 1601).
 
 ## 7. Absprache
@@ -107,11 +107,11 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 | Riesenratte | Instinkt | Nahkampf, zu dritt Rudel | viele kleine Bisse, zu dritt Gunst |
 | Wolf | Instinkt | Rudel | Anspringen; setzt nach, wenn du dich löst |
 | Grimmzahn | Plan | Boss, Anführer Rudel | hetzt, Umreißen, Einkreisen |
-| Wildschwein | Instinkt | Nahkampf | Ansturm aus fern oder weit |
+| Wildschwein | Instinkt | Nahkampf | Ansturm aus fern (Chef 01.12., 11:42) |
 | Riesen-Hundertfüßer | Instinkt | Nahkampf | Panzer, Wucht bricht ihn |
 | Riesenspinne | Instinkt | Fernkampf (Netz), dann Nahkampf | Netz zieht heran, Gift sammeln |
 | Riesenfledermaus | Instinkt | Nahkampf, flatternd | beißt und löst sich |
-| Riesenegel | Instinkt | Nahkampf | saugt sich fest |
+| Riesenegel | Instinkt | Nahkampf | saugt sich fest (Name: Sokrates 2166) |
 | Goblin | List | Nahkampf | Schwerer Hieb nur in Graks Nähe |
 | Goblin-Späher | List | Fernkampf | Anlegen, Schritt zurück |
 | Kobold | List | Rudel | lauert mit dem Speer; allein feige, im Rudel stärker (`[428.kobold]`) |
@@ -120,7 +120,7 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 | Skelett | Stur | Nahkampf | – |
 | Grabhund | Stur | Nahkampf | Ziel: der Gelähmte zuerst (`[428.ghul]`) |
 | Säureschnecke | Stur | Nahkampf | flieht nie; spuckt auf Abstand |
-| Krogg | Plan | Boss | Prankenhieb, großer Schlag, angesagt |
+| Krogg | Plan | Boss | Prankenhieb, großer Schlag, angesagt (Sokrates 2166) |
 | Hauptmann Grak | Plan | Boss | stärker neben Verbündeten |
 
 Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Homer fest. Grimmzahn bleibt ein Wolf in Bild und Ansage (heult, fletscht, duckt sich), nie ein Stratege; dass er zu klug kämpft, ist der Hinweis auf die roten Augen (Homer). Zahlen kommen aus der Rechnung 444, nicht aus dem Gefühl. Kür, nur wenn der Bau es leicht hergibt: Wildschwein geht auf den, der es zuletzt getroffen hat; Riesenfledermaus auf den, der sich zuletzt bewegt hat (Homer).
@@ -129,7 +129,7 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 
 ## 10. Kamera (nicht Teil dieses Blatts)
 
-- Der Chef möchte den Kampf mit wechselndem Blickwinkel aufpeppen (11.11., 20:11; 17.11., 16:07). Heute gibt es im Kampfort kein Drehen, nur den Zoom beim Schlag (`kampfort.gd` `_hit_camera`).
+- Der Chef möchte den Kampf mit wechselndem Blickwinkel aufpeppen (11.11., 20:11; 17.11., 16:07). Heute gibt es im Kampfort kein Drehen, nur den Zoom beim Schlag (`kampfort.gd` `_hit_camera`; Verweis: Sokrates 2166).
 - Die Kamera bleibt ein eigenes großes Vorhaben (1402): erst eine Vorlage, dann das Gespräch, erst dann Code. Weil die Regeln in der Arena gelten (Abschnitt 1), hängt dieses Regelblatt nicht von ihr ab.
 
 ## 11. Bau (Perikles 22:15, entschieden mit 1589.1 A)
@@ -142,7 +142,7 @@ Je Stufe ein Vorgang mit eigenem Build, ab Sa 21.11., 20:00 (vorher Stillstand, 
 
 Nicht auf die Arena warten 760 (Wolf springt beim Anspringen) und 1068 (Ring bei großen Schlägen): beide in den nächsten Build, mit Stufe 3 neu messen. 1532 (Hinterhalt mit dem Rücken) bleibt eigene Kür.
 
-## Ergänzungen (Gegenlesen 17.11., eingearbeitet oben; Verlauf, es gilt der Text oben)
+## Ergänzungen (Gegenlesen 17.11., eingearbeitet oben; Verlauf, es gilt der Text oben; Sokrates 2166)
 
 (je Rolle ein Absatz mit Name und Zeit)
 
@@ -196,4 +196,4 @@ Nicht auf die Arena warten 760 (Wolf springt beim Anspringen) und 1068 (Ring bei
 - Code folgt: Rückweg (Abschnitt 5) – `arena.gd` 305–307 lässt jeden Weg vom Feind weg ganz rückwärts gehen, auch lange.
 - Code folgt: Umgehen (Abschnitt 5) – `arena.gd` 225 wartet bei versperrtem Weg, statt um die Figur herumzugehen.
 - Code folgt: Platztausch (Abschnitt 5) – `mars.gd` 2098 tauscht jeden Nahkämpfer, der von hinten angreift, jede Runde (863).
-- Code folgt: Rudelflucht (Abschnitt 6) – `mars.gd` 2528 lässt nicht Angreifbare sofort fliehen; `arena.gd` `flucht_grund` kennt kein Rudel, das nie einen Anführer hatte.
+- Code folgt: Rudelflucht (Abschnitt 6) – `mars.gd` 2528 lässt nicht Angreifbare sofort fliehen; `arena.gd` `flucht_grund` kennt kein Rudel, das nie einen Anführer hatte; das baut 2170 Stufe 2 (Sokrates 01.12., 11:52 b).
