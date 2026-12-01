@@ -42,4 +42,4 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 ## Übergabe
 
-- 01.12., 13:24 `…787YBJ` (400 Tsd.): AE weg, Wache Sonnet, Abstände A (`docs/gespraeche/`); 2168 bei Prüfer, bei ja b5c7d7466a mischen. Nachfolger: Sokrates – Leitung.
+- 01.12., 13:24 `…787YBJ` (400 Tsd.): AE weg, Wache Sonnet, Abstände A (`docs/gespraeche/`); 2168 gemischt (14:11). 1983 B: Reihe bleibt (13:36). Nachfolger: Sokrates – Leitung.
