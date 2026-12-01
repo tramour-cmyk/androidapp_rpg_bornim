@@ -1678,3 +1678,4 @@
 2026-12-01 08:29:53	commit-pruefung	docs/chefsache/entscheiden/709.md: Abgleich ohne Zeile „Archiv treffpunkt: …“ (Archivtreffer zu denselben Stichworten) (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg 1098 A zurück)	main
 2026-12-01 08:30:10	commit-pruefung	docs/chefsache/entscheiden/709.md: Abgleich nennt Archivtreffer nicht: Nacht: 2147 und 2065 laufen; 2148 (b); 2147 „nah“ = am eigenen Angriffsplatz; 709 A, Treffpunkt je Angriff, Deckel 70 $ (1999, R6	main
 2026-12-01 08:30:27	commit-pruefung	docs/chefsache/entscheiden/709.md: Abgleich nennt Archivtreffer nicht: 709 A, Treffpunkt je Angriff, Deckel 70 $ (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg 1098 A zurück)	main
+2026-12-01 10:52:33	startsperre	Startblock fehlt (1989, Chef 23.11., 09:11): die erste Nachricht trägt nicht den Startblock aus lauf.py (Kopfzeile „**<Profil>**“ und „Auftrag:“). Von Hand nur mit `python3 tools/lauf.py --start ROLLE	ccr-769e28ab-7vxevi
