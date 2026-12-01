@@ -1,5 +1,7 @@
 # Gegnerverhalten (Regelblatt 1589.1)
 
+**Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (entschieden 11:42) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
+
 **Entschieden 1589.1 A, Lohn A (Chef 17.11., 22:33): „Ansonsten folge ich deinem Votum … Mit A und Lohn können wir auch annehmen.“** **Begriffe (Chef 17.11., 23:44, „Ja, so machen.“, `LISTE-GLOSSAR.md` 5):** **Arena** (bisher „Blatt“), **Stellung**, **Beinarbeit**, **Denkweise**; Code `regeln/arena.gd`. In „Ergänzungen“ (Verlauf) steht noch „Blatt“ = Arena.
 
 Das ganze Regelblatt gilt mit den Ergänzungen der vier Gegenleser, eingearbeitet unten. Der Chef ergänzte selbst Abschnitt 1 und 1a („wenn du aus meinen Ergänzungen noch was ableiten kannst, dann mach das“). Gebaut wird in vier Stufen (Abschnitt 11) ab Sa 21.11., 20:00. Der Halt bei Jerry (Chef 18:15) ist aufgehoben. Zahlen kommen aus der Rechnung 444.
@@ -58,7 +60,7 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 - **Vorn bleibt vorn** (Chef 17:45). Platztausch nur aus gutem Grund, etwa wenn ein hinterer Gegner einen großen Schlag hat, oder wenn der vordere wankt. Beim Platztausch gehen die Figuren nacheinander, nie ineinander; der hintere wartet seitlich, bis der Weg frei ist (Tom).
 - Nach einem Angriff setzt sich der Gegner bis zwei Schritte rückwärts oder schräg rückwärts ab, mit dem Gesicht zum Helden (F7). Weitere Wege: auf der Stelle zum Weg drehen, vorwärts gehen, am Ziel zurückdrehen. Er zeigt nie den Rücken, außer auf der Flucht (Tom).
 - **Ausnahmen** (Homer): Untote setzen sich nicht ab, sie bleiben stehen und drücken nach; nur der Wiedergänger weicht einen Schritt vor Weihwasser oder Licht. Krogg setzt sich nicht ab, er versperrt („an Krogg kommt keiner vorbei“, `[428.krogg]`).
-- **Kein Seitwärtstraben** (Chef 17:45): Wege gehen auf dem kürzesten Weg durch die Arena, ohne Schienen und ohne Bogen. Ein Seitschritt nur als einzelner Ausweichschritt, wenn ein Vorderer Platz macht (Tom).
+- **Natürlich und flüssig** (Chef 17:45; 01.12., 10:35: „es muss halt passen, es muss flüssig ausschauen, es muss aussehen wie ein vernünftiger Kampf“): Verboten ist das Seitwärtsschieben, die Figur gleitet quer ohne passende Schritte (Befund 1589: „Gesicht zum Gegner“ schob die Figuren seitwärts). Erlaubt ist jede Bewegung, die Sinn ergibt: ein kleiner Seitschritt, ein Schritt vor oder zurück, links antäuschen, rechts zuschlagen (Chef 01.12., 10:24 und 10:35). Wege gehen auf dem kürzesten Weg durch die Arena, ohne Schienen und ohne Bogen.
 - **1526 geht hierin auf:** Ein vorderer Wolf, der für einen hinteren Platz macht, weicht nur auf den frei gewordenen Platz, nicht ganz nach hinten. Er läuft nicht als Nächster wieder ganz vor („ein bisschen sinnlos“, Chef 17.11., 08:12).
 - **Takt:** Drehen und Absetzen fallen in die Takte der Handlung (F9), nicht davor; Maß ist die Runde des Wolfsrudels, 14,6 s (784 A).
 - **Menschengestalten** brauchen dafür Rückwärtsgehen gerade und schräg sowie den Seitschritt aus dem gekauften Paket UAL2 (Tom). Tiere und Untiere prüft Jerry mit ihren eigenen Bewegungen.

@@ -1,43 +1,45 @@
-# Gedächtnis der Leitung (Alt: Git)
+Sitzung session_01Hmoj787YBJH6fpWGXXqj34 (seit 01.12., 10:27, Auto). Alter Ego abgeschafft (Chef 10:44).
 
-Sitzung session_01Hmoj79LY43wHo1p38yoqgj (übergibt 05:48).
+Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 ## Geltende Lehren
 
-- Nachsehen statt behaupten: vor „steht nirgends, läuft, fertig“ Quelle, Code, Archiv, Git; Stand mit Datum; „startbar“ nie nach Klasse allein, Stand prüfen (1423a, 513).
-- Fremdes an der Quelle prüfen, Ungeprüftes kennzeichnen; Vorrang nur aus dem Archiv.
-- Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Bedingungssatz erst auf „umsetzen“; Stand im selben Commit (1727j, 1566).
-- Vorlage: Vorgang und Chefsache nach MUSTER, vorher Prüfung Alter Ego bis nichts Neues, Prompts an festen echten Fällen, Votum mit Gegenargument, Telegram mit Verweis; nie nur Chat (24.11., 08:00).
+- Vorlage erst nach Archivsuche zum Gegenstand (Herkunft, Chefworte, Vorgänge) und frischem Leser; nie aus dem Kopf (Chef 01.12., 10:50).
+- Eigene Entscheide dem Chef einzeln melden, nie nur Zahl (11:13).
+- Nachsehen statt behaupten: vor „steht nirgends, läuft, fertig“ Quelle, Code, Archiv, Git; Stand mit Datum; „startbar“ nie nach Klasse allein, Stand prüfen.
+- Fremdes an der Quelle prüfen; Vorrang nur aus dem Archiv.
+- Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Bedingungssatz erst auf „umsetzen“; Stand im selben Commit.
+- Vorlage: Vorgang und Chefsache nach MUSTER, vorher Prüfung durch frischen Hilfsagenten bis nichts Neues, Prompts an festen echten Fällen, Votum mit Gegenargument, Telegram mit Verweis; nie nur Chat (24.11., 08:00).
 - Vor jedem „offen beim Chef“ `tools/reaktionen.py` laufen lassen, bei Fehler erneut; jede Frage auch per Telegram (1570, R157).
-- Bild selbst ansehen, Spielkamera (1650, 1621); Aussehen nie selbst schließen (1535).
-- Umbau von der alten Datei aus, Übernahmen prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle (D205.3, 1931).
-- Befund, der den Auftrag erledigt, vorher nennen (1638); „komplett“ per grep.
-- Keine Regel gegen Praktisches; Arbeitsplaner nie sperren (12:12).
+- Bild selbst ansehen; Aussehen nie selbst schließen.
+- Umbau von der alten Datei aus, Übernahmen prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle.
+- Erledigender Befund vorher nennen; „komplett“ per grep.
+- Keine Regel gegen Praktisches (12:12).
 - Neueres Chefwort gilt; Widerspruch zu Älterem: Chef löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Kampf: erst DESIGN-GEGNER.md, DESIGN-GLUT.md lesen (Chef 22:06).
+- Kampf: erst DESIGN-GEGNER, DESIGN-GLUT lesen (22:06).
 - Laufende Arbeit nie für neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
-- Notizkopie nur über `tools/notiz.sh`; keine Team- oder Organisations-Einstellungen; vor Vorschlag zum Kaufrepo Archiv und Git nach Versuchen absuchen; Geschäftsmodell nie ins Repo ([Modell](https://claude.ai/artifact/4rQZnKQ2XV9W2p91HncvCj)).
-- Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (Chef 25.11.; 27.11.).
+- Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo (Modell: Artifact 4rQZnK).
+- Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (25.11.).
 
-- Vom Chef freigegebene Läufe starten AE oder Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (Chef 30.11., 08:40).
+- Vom Chef freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (30.11.).
 
-- Obergrenze A/B hebt nur AE oder Chef auf (16:37).
+- Obergrenze A/B: nur Chef, bis er anders sagt (16:37; AE fällt 10:44).
 
-- Handstart durch den Chef: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (Disponent 01.12., 05:47 ohne Auto, Chef 06:36).
+- Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
 
-- Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (Chef 08:48).
+- Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
 
 ## Offene Fäden
 
-- AE …77QWN2 (Tiefe 0, Chef 05:44). Disponent startet wohl der Chef (05:45).
-- 2126 A gebilligt (05:41): ruht bis Arena frei; Arne 1 / Clara 0 vor Bildlauf klären.
-- Reihe: 2147, 1589.6, 2152 Prüfer-Ja auf Zweigen; 2065 gekürzt, dann 1588; 2156 läuft (20 $); dann 709, Testbuild Kampf.
-- Warten: 2153, 2045, 1607, Figur.
-- Sperre 2092 erweitern (R181) vorlegen.
-- 1694 Halt, Vorlage an Chef. 1773, 1966 Rundblick.
+- Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
+- Disponent …77TfNu (Sonnet, auto, seit 12:04); macht bis 2167 die Stundenrunde von Hand.
+- Testbuild Kampf wartet auf: 2147, 1589.6, 2152, 2065, 2156, 2024. Läuft 1588 (Film frei). Reihe: 2157 (20 $), 2166 Text, 2168, 2068, 709.
+- 2164 nach Reihe; bis dahin Stand nach Prüfer-Ja von Hand.
+- 2126, 1607 ruhen bis Testbuild; 2167 neu.
+- 2092 (R181), 1694 vorlegen; 1773, 1966 Rundblick.
 
 ## Übergabe
 
-- 01.12., 05:48, `…79LY43` (~210 Tsd.): Archiv 22:36–05:45; Vorlagen 2126, Neustart-Kette (Handstart 05:44); 2155, 2156 neu. Letzte Antwort: 05:46. Nachfolger: Sokrates – Leitung.
+- 01.12., 10:25 `…79MBk3` → `…787YBJ` (Auto).
