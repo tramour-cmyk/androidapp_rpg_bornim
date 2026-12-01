@@ -33,7 +33,7 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Werkzeug-Stopp bis Testbuild Kampf (14:48): nur E Kampf, E Technik; Werkzeugfehler in 2172.
+- Werkzeug-Stopp bis Testbuild Kampf (14:48): Werkzeugfehler in 2172; Starts von Hand nach meiner Reihe (15:01).
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
 - Disponent …77TfNu (Sonnet, auto); Stundenrunde von Hand bis 2167. Wache …79dvKb.
