@@ -621,3 +621,44 @@ Schmiedelehrling   70 (84) · 5.7 · 51     94 (97) · 4.9 · 63     99 (100) ·
 Herumtreiber       70 (81) · 6.0 · 54     90 (95) · 5.0 · 62    100 (100) · 4.9 · 72   100 (100) · 4.3 · 81   100 (100) · 4.3 · 86   100 (100) · 4.2 · 91  
 Wanderer           80 (90) · 5.5 · 53     93 (99) · 4.6 · 66    100 (100) · 4.7 · 73   100 (100) · 4.2 · 81   100 (100) · 4.1 · 86   100 (100) · 3.8 · 92  
 ```
+
+### 8.4 Aufrufer und Reihenregeln (Tanja, 01.12.; Stand `claude/kampf-2147` `8a7dd6ae1c`, Zeilen dort)
+
+**Systemfrage, Quelle (abgerufen 01.12.2026):** D&D 5e SRD 5.1 (CC BY 4.0), „Making an Attack“, https://5thsrd.org/combat/making_an_attack/: „Most creatures have a 5-foot reach and can thus attack targets within 5 feet of them when making a melee attack.“ Nahkampfziel = wer in Reichweite steht, keine Reihe. Wesen dazwischen sperren nicht, sondern geben Deckung („Walls, trees, creatures, and other obstacles can provide cover“, https://5thsrd.org/combat/cover/); Pathfinder 2e ebenso: ein Wesen auf der Linie gibt nur „lesser cover“ (+1 RK, https://2e.aonprd.com/Rules.aspx?ID=459). Bei uns sperrt ein Wesen auf dem Weg ganz (`Arena.frei`, `DESIGN-GEGNER.md` 3, entschieden); das ist strenger als die Vorbilder und bleibt so.
+
+**`targets()`** (`mars.gd` :1171; Arena an: `Arena.erreichbar`, Nahkampf wer frei steht, Fernkampf alle; vorher Nahkampf nur vordere Reihe):
+
+| Datei:Zeile | Seite | Wofür |
+|---|---|---|
+| `kampf_ui.gd` :1001 | Gruppe (Spieler) | wählbare Ziele, Ring am Boden (`_waehlbare`) |
+| `kampf_ui.gd` :1100 | Gruppe | Knopf „Angriff“ an/aus, ein Ziel gleich angreifen |
+| `kampf_ui.gd` :1144 | Gruppe | Zielliste „Angriff“ |
+| `kerbbild.gd` :593 | Gruppe | Tipp auf den Gegner (Kerben, im Spiel aus) |
+| `mars.gd` :974, :976, :984 | Gruppe | Ziele von Hinterhalt, Handlung mit Ziel Gegner, Finte/Kraftakt (`aim_at`) |
+| `mars.gd` :1083, :1088, :1090 | Gruppe (Autopilot) | Waffe gegen Zauber, Angriffsziel (Anführer, sonst wenigstes Leben) |
+| `mars.gd` :1542 | beide | Prüfung beim Angriff (`assert`) |
+| `mars.gd` :1559 | beide | Folgeziel, wenn das Ziel fiel (`_again`, Waffe) |
+| `mars.gd` :896 | Gegner | Neuzielen eines angesagten Schlags |
+| `mars.gd` :1975 | Gegner | erstes erreichbares Ziel beim Schlag |
+| `mars.gd` :2037 | Gegner | Ersatzziel beim Durchbruch (`_lineup_attack`) |
+| `mars.gd` :2250 | Gegner | Ziel der Ansage (Durchbruch, Flanke: `_covered`, Reihe) |
+
+**`throw_targets()`** (`mars.gd` :1032; Wurf, jeder stehende Gegner, Weihwasser nur Untote, keine Reihe): `mars.gd` :1027 (`throwable`), :1758 (`assert`), `kampf_ui.gd` :1005, :1258. Zusammen 19 Aufrufstellen, alle über dieselbe Regel.
+
+**Weitere Reihenregeln (nicht geändert, Fund für 2096):**
+
+| Datei:Zeile | Seite | Nah/Fern | Regel heute |
+|---|---|---|---|
+| `mars.gd` :1672 | beide | Nah und Fern | **Ziel hinten, solange vorn einer steht: Nachteil** (`_row_mode`, Deckung). Der hintere Wolf am Helden ist jetzt wählbar, wird aber mit Nachteil geschlagen |
+| `mars.gd` :1675 | beide | Fern | Schütze vorn gegen vorn, mit Gefährte vorn: Nachteil |
+| `mars.gd` :1677, :1693, :1000 | beide | Nah | Nahkämpfer hinten ohne Reichweite, solange vorn einer steht: Nachteil (`from_back`, `_covers`) |
+| `mars.gd` :1005 | Gruppe | Nah | Decken nur vom vorderen Platz (`guardable`) |
+| `mars.gd` :1068, :1103 | Gruppe (Autopilot) | Zauber | Flächenzauber je Reihe (`_reihe_fuer`) |
+| `mars.gd` :1086 | Gruppe (Autopilot) | Fern | Waffe ziehen nur vorn |
+| `mars.gd` :1602 | Gruppe | Zauber | Flammenfächer vordere Reihe, Glutkugel Reihe des Ziels |
+| `mars.gd` :2051, :2055 | Gegner | Nah | Durchbruch: Ziel vorn stemmt sich, Ziel hinten wird geschoben |
+| `mars.gd` :2261 | Gegner | Nah | Durchbruch und Flanke zielen auf die hintere Reihe (`_covered`), Absicht „reihe“ :2357 |
+| `mars.gd` :2269 | Gegner | Nah | Anspringen von hinten nach vorn (`_leap_forward`) |
+| `mars.gd` :20, :2207 | Gegner | Nah | erzwungener Testzug „reihe“ (Reiter Test) |
+| `kampf_ui.gd` :1012, :1203 | Anzeige | – | Text „vorn/hinten“, „Reihe vorn/hinten“ |
+| `kampf_ui.gd` :1601 | Anzeige | – | Raster der vier Plätze (Einblendung, `DESIGN-GEGNER.md` 1) |
