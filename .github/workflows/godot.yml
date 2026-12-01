@@ -932,6 +932,7 @@ jobs:
           timeout 180 ~/godot/godot --headless --path . -s res://tests/brs_held_834.gd 2>&1 | tee brs834.log | grep -E "FALSCH|BRS834|SCRIPT ERROR"; grep -q "^BRS834 0 Fehler" brs834.log   # 834 Testmenue: neues Spiel mit Held nach BRS
           timeout 120 ~/godot/godot --headless --path . -s res://tests/testmenue_555.gd 2>&1 | tee testmenue555.log | grep -E "FEHLER|TESTMENUE555|SCRIPT ERROR"; grep -q "^TESTMENUE555 0 Fehler" testmenue555.log   # 555, 554 Testmenue wie alt und schneller
           timeout 120 ~/godot/godot --headless --path . -s res://tests/notiz_550.gd 2>&1 | tee notiz550.log | grep -E "FEHLER|NOTIZ550|SCRIPT ERROR"; grep -q "^NOTIZ550 0 Fehler" notiz550.log   # 550 Notiz beim ersten Mal so gross wie danach
+          timeout 120 ~/godot/godot --headless --path . -s res://tests/sicht_2124.gd 2>&1 | tee sicht2124.log | grep -E "FEHLER|SICHT2124|SCRIPT ERROR"; grep -q "^SICHT2124 0 Fehler" sicht2124.log   # 2124 Blaetter --leute, --gang ohne Nebel
           timeout 120 ~/godot/godot --headless --path . -s res://tests/uhr_licht_555.gd 2>&1 | tee uhrlicht555.log | grep -E "FEHLER|UHRLICHT555|SCRIPT ERROR"; grep -q "^UHRLICHT555 0 Fehler" uhrlicht555.log   # 555 Licht folgt der Uhr (Chef 17:20)
           timeout 300 ~/godot/godot --headless --path . -s res://tests/modellspeicher_1270.gd 2>&1 | tee modell1270.log | grep -E "FEHLER|MODELL1270|SCRIPT ERROR"; grep -q "^MODELL1270 0 Fehler" modell1270.log   # 1270.2 Modelle einmal je Spielstart gebaut, Kopien gleich und eigen
           timeout 300 ~/godot/godot --headless --path . -s res://tests/leute_gleich_2086.gd 2>&1 | tee gleich2086.log | grep -E "FEHLER|GLEICH2086 .*verglichen|SCRIPT ERROR"; grep -q "^GLEICH2086 .* 0 Fehler" gleich2086.log   # 2086 Leute, Held, Dorftiere geteilt gebaut gleich wie neu gebaut (Bewegungen, Netze, Stofffarben, Haltung)
@@ -1109,6 +1110,7 @@ jobs:
           VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 900 xvfb-run -a -s "-screen 0 1080x2340x24" \
             ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 1080x2340 -- --leute=$GITHUB_WORKSPACE/bilder/leute475 --gesichter --gesichterspiel 2>&1 | grep -E "SCRIPT ERROR|SHADER ERROR|^GESICHT|^LEUTE BLATT" | cut -c1-300 || true
           ls -l $GITHUB_WORKSPACE/bilder/leute475
+          for f in leute_gesichter leute_gesichter_spiel; do python3 ../tools/godot/blatt_hell.py $GITHUB_WORKSPACE/bilder/leute475/$f.png $(ls daten/leute/*.bin | wc -l) | tail -1 | sed "s/^/$f: /" || true; done   # 2124 kein Quadrat schwarz
       # 2086 (d): Leute laden alt (76ce496d5, nur Messpunkte) und neu, kalt, je Figur und Ort zerlegt; leute_gleich_2086 grün am Stand
       # und rot mit absichtlich falscher Farbe und Haltung. Tabelle aus dem Job-Log: python3 tools/messung_2086/tabelle.py <Log>
       - name: Leute laden 2086 (nur von Hand mit leute=ja)
