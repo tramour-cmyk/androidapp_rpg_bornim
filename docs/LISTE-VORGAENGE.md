@@ -333,3 +333,4 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2138 | Eine Rollentabelle statt 18 fest verdrahteter Rollenlisten in tools/*.py (Vorschlag Rundblick 30.11., Einzelheiten 2111-Ü3) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2159 | Von Werkzeug (Startwarnung Größe, 1642, seit 30.11., 21:30): docs/ARBEIT-BETRIEB.md hat 34252 Bytes (Grenze 30000), Erledigtes streichen | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
+| 2171 | Rufname doppelt: lauf.py vergab in einem Lauf (11:45, Werkzeug 2168 und Kampf 2166) zweimal „Sabine“; jeder Start im selben Lauf muss die schon vergebenen Namen mitzählen (rufname.py: nie doppelt am Tag) | 7 | B Steuerung | M | – | – | – | *startbar* | *–* | *0* | *–* |
