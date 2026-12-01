@@ -29,7 +29,7 @@ Sitzung session_01Hmoj79LY43wHo1p38yoqgj.
 
 ## Offene Fäden
 
-- AE …77anVw, Disp. …79LP8k (Tiefe 7), ich 8: Neustarts nur über Wurzel …dzi51R (AE, 22:45).
+- AE …77QWN2 (Tiefe 0, Chef 05:44): startet Disponent und Sokrates neu.
 - 1773, 1966 Rundblick.
 - 2126 Clara fertig (41,80 $); Vorlage 2126 A bei AE (Chef-Lesung 22:40); Arne 1 Fehler gegen Clara 0 vor Bildlauf klären.
 - 2156 (glut2-Abweichung) vor Testbuild Kampf.
