@@ -38,7 +38,7 @@ Schlag kommt, steht offen: Gunst (−ungunst), Schaden mal OFFEN_FAKTOR; Wehr ge
 (Wortlaut 1288b: „nur um 15 statt 25 Punkte“; glut2_lesen.py rechnete 10).
 
 2157 (Nachzug der geltenden Regeln aus dem Wortlaut, Fund 2156; je Regel Datei und Zeile am Code): (a) Flucht der Gegner
-DESIGN-GEGNER.md 6.
+DESIGN-GEGNER.md 6; (b) Taumeln DESIGN-GLUT.md 19.
 """
 import os, random, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -63,6 +63,10 @@ RUDEL_BESIEGT = 0.5
 ALLEIN_LEBEN = 0.25
 GOBLINS = {"Goblin", "Goblin-Späher", "Goblin-Schamane", "Kobold"}
 NIE_FLUCHT = {"Skelett", "Wiedergänger", "Grabhund", "Säureschnecke"}
+# 2157 (b) Taumeln, DESIGN-GLUT.md 19 (Z. 68): „ein Gegner taumelt, wenn er seit seiner Ansage ein Fünftel seines Lebens verloren hat;
+# jeder Schaden zählt; nur bei angesagten großen Schlägen“; der Schlag geht „ins Leere“ (die Kerben sind geschlagen, kein Treffer)
+# Option taumeln_klein: Lesart des Spiels (kerbe.gd: nach dem Bruch ein kleiner Schlag bzw. das Netz wird Annähern und Biss), Frage 2157
+TAUMELN_ANTEIL = 0.2
 GEGENWERT = {"Riesenratte": 1, "Wolf": 1, "Jungwolf": 1, "Wildschwein": 1, "Riesen-Hundertfüßer": 1, "Riesenspinne": 1,
              "Riesenfledermaus": 1, "Riesenegel": 1, "Goblin": 3, "Goblin-Späher": 3, "Goblin-Schamane": 3, "Kobold": 3,
              "Skelett": 4, "Wiedergänger": 4, "Grabhund": 4, "Säureschnecke": 2, "Krogg": 6, "Grimmzahn": 6, "Grak": 8}
@@ -120,7 +124,7 @@ def kampf(W, H, held, mon_name, rng, opt):
          "bereit": 0, "haltung": None, "minus": 0, "funke_da": held.stufe >= 4, "funke_jetzt": False, "ringe": 0}
     lmax = s["leben"]
     st = {"zuege": 0, "gegenschlag": 0, "wachschuss": 0, "wehr": 0, "verfallen": 0, "nachgelegt": 0, "funke": 0,
-          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0, "geflohen": 0}
+          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0, "geflohen": 0, "getaumelt": 0}
     pol = opt.get("politik", "schlag_haltung")
 
     def ring(wehr):
@@ -187,7 +191,9 @@ def kampf(W, H, held, mon_name, rng, opt):
             krit = 0.0 if antwort else sim.krit_prozent(W, held, fert_name, fw)
             sch = sim.schaden_roh(W, grund, fw, held.stufe - ziel.stufe, rng, krit)
             sch *= ziel.schwaeche.get(typ, 1.0) * faktor
-            ziel.leben -= sim.endschaden(W, sch, ziel.ruestung)
+            d = sim.endschaden(W, sch, ziel.ruestung)
+            ziel.leben -= d
+            taumeln(ziel, d)
             if ziel.leben <= 0:
                 fallen(ziel)
             flucht_pruefen()
@@ -198,6 +204,20 @@ def kampf(W, H, held, mon_name, rng, opt):
         for m in feld:
             if m.herr is g and m.rudel_angreifbar is False:
                 m.fort = True                                      # Leibwache (werte.json „rudel“, nicht angreifbar): flieht mit ihm
+
+    def brechen(g):
+        """DESIGN-GLUT.md 19 (Z. 68): der angesagte große Schlag geht ins Leere."""
+        p = g.plan
+        p["war"] = p["art"]; p["art"] = "gebrochen"; p["gross"] = False
+
+    def taumeln(g, d):
+        """2157 (b), DESIGN-GLUT.md 19 (Z. 68): Verlust seit der Ansage, nur bei angesagtem großem Schlag (Kraft sammeln ist kein Schlag)."""
+        p = g.plan
+        if not p or not p["gross"] or p["art"] == "kraft" or g.leben <= 0:
+            return
+        g.verlust += d
+        if g.verlust >= TAUMELN_ANTEIL * g.lmax:
+            brechen(g); st["getaumelt"] += 1
 
     def flucht_grund(g):
         """2157 (a), DESIGN-GEGNER.md 6 Z. 68: warum g jetzt flieht, oder None."""
@@ -284,6 +304,7 @@ def kampf(W, H, held, mon_name, rng, opt):
             if g.name in TAEUSCHER and g.herr is None and p["art"] in ("schlag", "schuss", "anlegen") and rng.random() < P_TAEUSCH:
                 g.taeuscht = True; p["zeigt_gross"] = not p["gross"]
             g.plan = p
+            g.verlust = 0                                          # 2157 (b): Verlust seit dieser Ansage
 
     def gesehen(g):
         """(groß, Art) so, wie der Held die Ansage sieht."""
@@ -421,6 +442,8 @@ def kampf(W, H, held, mon_name, rng, opt):
                 if glut >= 1 and rng.random() < g.chance:
                     auf_held(g)
                 continue
+            if p.get("war") == "netz" and not opt.get("taumeln_klein"):
+                continue                                           # 2157 (b): das Netz geht ins Leere
             if g.name == "Riesenspinne" and p["art"] == "netz" and g.ab > 0:
                 st["netz"] += 1
                 f = auf_held(g, gross=True, schaden=False)
@@ -430,6 +453,8 @@ def kampf(W, H, held, mon_name, rng, opt):
             if g.art != "nah":
                 if g.ab == 0 and glut >= 2:
                     g.ab = 1; glut -= 1
+                if p["art"] == "gebrochen" and not opt.get("taumeln_klein"):
+                    continue                                       # 2157 (b): der große Schuss geht ins Leere
                 gross = p["gross"] and glut >= 2
                 if rng.random() < g.chance:
                     auf_held(g, GROSS_FAKTOR if gross else 1.0, gross)
@@ -445,7 +470,11 @@ def kampf(W, H, held, mon_name, rng, opt):
             gegenschlag(g)
             if g.leben <= 0:
                 continue
-            if p["art"] == "prankenhieb" and glut >= 3:
+            if p["art"] == "gebrochen" and not opt.get("taumeln_klein"):     # 2157 (b): der große Schlag geht ins Leere, die Kerben sind geschlagen
+                glut -= 3 if p["war"] == "prankenhieb" else 2
+                if p["war"] == "prankenhieb":
+                    g.offen = True
+            elif p["art"] == "prankenhieb" and glut >= 3:
                 glut -= 3; st["prankenhieb"] += 1
                 if g.ueb and g.erster:
                     g.erster = False
@@ -490,7 +519,7 @@ def kampf(W, H, held, mon_name, rng, opt):
 
 
 KEYS = ("zuege", "gegenschlag", "wachschuss", "wehr", "verfallen", "nachgelegt", "funke", "ringe_gekappt", "getaeuscht",
-        "netz", "prankenhieb", "geflohen")
+        "netz", "prankenhieb", "geflohen", "getaumelt")
 
 
 def messe(W, H, held, gegner, n, rng, opt):
@@ -539,7 +568,7 @@ def json_ausgabe(W, H, held, herk, n, rng, a):
                               "zauber": list(h.zauber), "leben": h.leben_max(), "mana": h.mana_max(), "tempo": hg.held_tempo(H, h)}}
             for name, o in (("S", {"politik": "schlag_haltung", "wehr_gegen_schuetzen": True}),
                             ("N", {"politik": "nachlegen", "nachlegen_schaden": nl, "wehr_gegen_schuetzen": True})):
-                zelle[name] = messe(W, H, h, gg, n, rng, o)
+                zelle[name] = messe(W, H, h, gg, n, rng, dict(o, taumeln_klein=a.taumeln_klein))
             out["faelle"].append(zelle)
     json.dump(out, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{len(out['faelle'])} Zellen, je {n} Kämpfe -> {a.json}")
@@ -563,6 +592,8 @@ if __name__ == "__main__":
     p.add_argument("--nachlegen", default="0.15,0.20,0.25", help="Prozentsätze für die Dominanzprüfung je Glut")
     p.add_argument("--json", default="", help="930.6: nur S und Nachlegen nach werte.json „glut“ je Zelle mit dem Helden als JSON "
                    "(Gegenprobe des Spiels: godot/tests/glut_rechnung_930.gd)")
+    p.add_argument("--taumeln-klein", action="store_true", help="2157 Frage: Lesart des Spiels (kerbe.gd gegner_zug): der gebrochene große "
+                   "Schlag wird ein kleiner, statt ins Leere zu gehen (DESIGN-GLUT.md 19 Z. 68)")
     a = p.parse_args()
     HIER = os.path.dirname(os.path.abspath(__file__))
     W = sim.lade(os.path.join(HIER, "werte.json"))
