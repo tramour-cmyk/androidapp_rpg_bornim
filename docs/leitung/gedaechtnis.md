@@ -27,7 +27,7 @@ Sitzung: siehe Übergabe.
 
 - Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
 
-- Keine Frage, deren Antwort nichts ändert; erst Reihe prüfen (14:50).
+- Keine Frage ohne Folge (14:50).
 
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
 
