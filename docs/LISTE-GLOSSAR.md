@@ -81,7 +81,15 @@ Namen im Spiel (Völker, Zauber, Monster, Regelwerte) stehen nicht hier, sondern
 | **Kampfort** | wo gekämpft wird; was der Spieler sieht (Wald, Höhle) | MARS | Bühne | `LISTE-MARS.md`, `CLAUDE.md` „Begriffe“ |
 | **Kerbe** | was der Spieler im Zug tut, drei je Zug | MARS | Glut, Aktionspunkt | `DESIGN-GLUT.md` (1260 D) |
 | **Arena** | unsichtbare flache Ebene unter dem Kampfort: jede Figur mit Punkt, Umriss, Reichweite, frei in X und Y ohne Felder (Millimeterpapier); dort entscheiden die Regeln | MARS → Stellung, Beinarbeit | Blatt, Schachbrett, Brett (= Aushangbrett) | `DESIGN-GEGNER.md` 1 (Chef 17.11., 23:44) |
-| **Stellung** | was man in der Arena einnehmen kann und was es bringt: nah, fern, weit; Seite, Rücken, einkreisen, versperren, Abstand halten | Arena | Aufstellung | `DESIGN-GEGNER.md` |
+| **Stellung** | was man in der Arena einnehmen kann und was es bringt: nah, mittel, fern, gebunden; Seite, Rücken, einkreisen, versperren, Abstand halten | Arena → Sicht, nah, mittel, fern, gebunden | Aufstellung | `DESIGN-GEGNER.md` |
+| **Sicht** | Abstände misst immer die Figur, die am Zug ist; für den Helden „mittel“ kann für den Wolf „nah“ sein | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
+| **nah** | mein Nahangriff reicht | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
+| **mittel** | Weg und Schlag gehen noch in diesem Zug; nur ein Abstand, keine Waffenlänge | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
+| **fern** | alles über mittel; Bogen und Zauber wirken bis zu ihrer Schussweite; fliehen heißt, den Rand der Arena erreichen | Stellung | weit (als Abstand) | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
+| **gebunden** | Zustand statt Abstand: Griff, Netz, festgesaugter Egel, Liegen; kein Weg, bis man sich löst | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
+| **Schritt** | Einheit des Wegs im Kampf, feste Länge; das Wort „Feld“ fällt im Kampf weg | Arena | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
+| **Waffenlänge** | kurz, normal, lang | MARS | mittel (als Waffenlänge) | `DESIGN-KAMPF.md` 930 Regel 6 (Chef 01.12., 11:42) |
+| **Taumeln** | ein Gegner hat seit seiner Ansage ein Fünftel seines Lebens verloren; sein angesagter großer Schlag geht ins Leere (Brechen). Nicht dasselbe: der Taumel nach perfektem Ring (Baustein 2) und das Zurücktaumeln durch Schildstoß oder Wuchtschlag (930 Regel 5), beides Verlauf | MARS | – | `DESIGN-GLUT.md` 19 (1352a A; Sokrates 2166) |
 | **Beinarbeit** | wie eine Figur zu ihrer Stellung kommt und das in 3D zeigt: vorwärts, rückwärts, Seitschritt, vorbeigehen | Arena | – | `DESIGN-GEGNER.md` 5 |
 | **Denkweise** | warum ein Gegner so handelt: Instinkt, List, Stur, Plan | MARS | – | `DESIGN-GEGNER.md` 2 |
 | **Aufstellung** | wer zu Kampfbeginn vorn und hinten steht, wer mit wem tauscht | MARS | Stellung | `LISTE-MARS.md` |

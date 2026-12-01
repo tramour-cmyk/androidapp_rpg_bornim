@@ -29,14 +29,16 @@ Was der Chef zu Waffe, Schild und Kampf im Bild entschieden hat, steht nur hier 
 |---|---|---|---|
 | F1 | Schild hebt sich vor dem Biss, nicht danach | 454 (13:1x) | ja |
 | F2 | Biss und Hieb treffen das Ziel | 454, 348.12 (28.10.) | ja |
-| F3 | Reihenfolge Angriff, Treffer, Tod; die Übrigen bleiben stehen: eine Figur bewegt sich nur aus Angriff, Platztausch oder Flucht im eigenen Zug, Ausweichen vor einem Angriff (F5) oder Weichen beim Platztausch (F9) | 439 (31.10.), 930a A (11.11., 16:09) | ja |
+| F3 | Reihenfolge Angriff, Treffer, Tod. Lebendige Welt, oberster Grundsatz: wer wartet, darf sich ein wenig bewegen (zurechtrücken F8, einkreisen, zurückweichen, Ausweichen vor einem Angriff F5, Weichen beim Platztausch F9); verboten ist nur Herumlaufen ohne Grund | 439 (31.10.), 930a A (11.11., 16:09); Chef 01.12., 11:12 (2166, Punkt 5) | ja |
 | F4 | Tod sichtbar als Zusammenbruch, für alle (Helden, Gegner, Tiere): zusammenbrechen, kurz liegen, dann ausblenden, nicht zu schnell weg | 440 (31.10.), 348.12 (28.10.), 461c (01.11., 22:35) | ja |
 | F5 | Ausweichen mit Ortswechsel: rasch zur Seite oder zurück, nur auf einen Angriff hin; danach bleibt er dort stehen und rückt erst mit dem eigenen Zug zurecht | 348.12f (27.10.), 348.12 (01.11., 22:45), 703 A (08.11., 21:36) | ja |
 | F6 | Zauber: der Kegel kommt nicht aus dem Körper des Helden (Seitenschritt; ebenso Schüsse aus der zweiten Reihe); Arkanpfeil (früher „Magisches Geschoss“, BRS 12) ohne Schritt, durch den Helden abgenommen | 348.7b (27.10., 19:49; 28.10., 10:43, 15:28) | ja |
-| F7 | Ein Gegner zeigt dem Helden nie den Rücken, außer auf der Flucht: nach dem Angriff ein bis zwei Schritte rückwärts absetzen und dort stehen; zurück in die Reihe nur mit eigenem Zug, Gesicht zum Helden; keine Schienenbahnen, kein langes Rückwärtsgehen (Ausnahme Platztausch, F9) | 717 C (09.11., 08:58) | ja |
+| F7 | Ein Gegner zeigt nie den Rücken, außer auf der Flucht. Nach dem Angriff bleibt er am Gegner dran; zurück nur mit Grund (ein Angriff trifft ihn, großer Schlag des Helden angesagt, Feuer, ein Zauber, Platz machen). Zurück kurz rückwärts oder schräg rückwärts, längere Wege halb gedreht mit Blick zum Gegner; keine Schienenbahnen. Er schaut zu seinem Ziel, nicht immer zum Helden. Für den Helden gilt dasselbe (`DESIGN-GEGNER.md` 5) | 717 C (09.11., 08:58); Chef 01.12., 11:12 (2166, Punkt 1, 2, 3, 7) | ja |
 | F8 | Zurechtrücken der Gegner beginnt in ihrem eigenen Zug und darf in den Zug des Helden hinein auslaufen (nie erst dort anfangen): seine Knöpfe kommen sofort, beim Losgehen wartet er nur auf sein eigenes Ziel; das Zurechtrücken dauert nie länger als das Wählen | 717.1 A (09.11., 09:03) | ja |
-| F9 | Kampftakt nach dem Sollbild „Wolfsrudel, eine Runde“ (Tempo „Normal“; „Ruhig“ macht alles gleichmäßig langsamer): Runde von Wahl zu Wahl höchstens 14,6 s, davon wartet der Held ohne Knöpfe höchstens 12,2 s. Je Handlung höchstens: **Held 2,4 s** (rennt zum Ziel, schlägt, Zeile beim Aufschlag, geht zügig rückwärts heim; umdrehen nur auf der Flucht); **Söldner 2,0 s** (Schritt zur Seite, Zauber, Zeile beim Aufschlag, zurück); **Wolf vorn 3,4 s** („Anspringen!“ steht, während er sich duckt, keine eigene Pause; Sprung bis zum Biss 0,6 s; Schild oder Ausweichen des Helden vorher, 0,5 s; Absetzen ein, zwei Schritte rückwärts, 0,8 s; dabei die Ansage des nächsten Zugs, zwei Zeilen zu je 1,1 s, ungekürzt); **Wolf hinten 3,4 s** (Platztausch auf dem kürzesten Weg durch die Lücke, kein Bogen; der vordere weicht nach dem Biss rückwärts auf den hinteren Platz, 1 s, darf in die nächste Handlung laufen; zählt als Zug des Springers, Ausnahme zu F7/F8). Angesprungen nach 702 C (Held fällt, steht im eigenen Zug auf und greift gleich an): 3,5 s (Zeile 1,1 s und Angriff 2,4 s). Test `sollbild_784.gd` misst jeden Lauf, hält einen Build erst nach dem ersten grünen Film an den Chef an | 784 A (11.11., 12:15; Held rückwärts 12:09) | ja |
+| F9 | Kampftakt nach dem Sollbild „Wolfsrudel, eine Runde“ (Tempo „Normal“; „Ruhig“ macht alles gleichmäßig langsamer): Runde von Wahl zu Wahl höchstens 14,6 s, davon wartet der Held ohne Knöpfe höchstens 12,2 s. Je Handlung höchstens: **Held 2,4 s** (rennt zum Ziel, schlägt, Zeile beim Aufschlag; zurück nur mit Grund, wie F7); **Söldner 2,0 s** (Schritt zur Seite, Zauber, Zeile beim Aufschlag, zurück); **Wolf vorn 3,4 s** („Anspringen!“ steht, während er sich duckt, keine eigene Pause; Sprung bis zum Biss 0,6 s; Schild oder Ausweichen des Helden vorher, 0,5 s; Absetzen nur mit Grund (F7), ein, zwei Schritte rückwärts, 0,8 s; die Ansage des nächsten Zugs, zwei Zeilen zu je 1,1 s, ungekürzt, darf in die nächste Handlung laufen); **Wolf hinten 3,4 s** (Platztausch nur mit Grund, nicht jede Runde, nacheinander (`DESIGN-GEGNER.md` 5), auf dem kürzesten Weg ohne unnötigen Umweg; der vordere weicht rückwärts auf den hinteren Platz, 1 s, darf in die nächste Handlung laufen; zählt als Zug des Springers, Ausnahme zu F7/F8). Angesprungen nach 702 C (Held fällt, steht im eigenen Zug auf und greift gleich an): 3,5 s (Zeile 1,1 s und Angriff 2,4 s). Test `sollbild_784.gd` misst jeden Lauf, hält einen Build erst nach dem ersten grünen Film an den Chef an | 784 A (11.11., 12:15; Held rückwärts 12:09); Chef 01.12., 11:12 (2166, Punkt 1, 3, 4, 6); Überlappen der Ansage Sokrates 2166 | ja |
 | F10 | Jeder Angriff zielt dorthin, wo das Ziel steht, nie in die Luft; die Trefferquote bleibt, abwehren und ausweichen bleiben möglich: ein Fehlwurf zeigt immer Abwehr (Schild oder Waffe) oder Ausweichen (F5), nie einen Schlag, Biss oder Stich ins Leere; gilt für alle Angreifer, Held wie Gegner | Chef 25.11., 17:00, 17:02 (über Alter Ego), Wortlaut 17:53 (direkt an Alter Ego: „Der Angriff kann natürlich abgewehrt werden … grundsätzlich wird dahin angegriffen, wo halt der Held steht“) | ja |
+
+**Ab hier Verlauf** (Gespräch 14.10. bis 11.11.; Sokrates 2166): es gilt oben E und F, dazu `DESIGN-GEGNER.md` und `DESIGN-GLUT.md`.
 
 ## Kurzfassung
 
@@ -119,13 +121,13 @@ Die Bausteine unten gelten für alle drei Richtungen. Wo sie sich unterscheiden,
 | Rudel rufen | Hebt den Kopf, heult | Jetzt den Anführer treffen oder das Rudel mit Feuer vertreiben |
 | Heilen, Kraft sammeln | Zieht sich zurück, leuchtet | Angreifen, bevor es wirkt |
 | Zauber | Hände glühen, Zeichen in der Luft | Unterbrechen oder Bannzauber |
-| Flucht | Blickt sich um, weicht zurück | Ziehen lassen (Beute weg, keine Wunde) oder festhalten |
+| Flucht | Blickt sich um, weicht zurück | Ziehen lassen (Beute weg, keine Wunde; heute Lohn A, `DESIGN-GEGNER.md` 6) oder festhalten |
 
 **Was es bringt:** Jede Runde hat einen Grund. „Er holt aus, also wehre ich ab“ ist eine Entscheidung, „Angriff“ ohne Wissen ist keine. Die Monster bekommen dadurch Persönlichkeit: Ein Wolf ruft, ein Ork stürmt, ein Kultist zaubert.
 
 **Was es kostet:** wenig. Das Ausholen gibt es schon, es rückt nur eine Runde nach vorn. Je Monster braucht es zwei bis drei Absichten, und die Haltungen zeichnen wir sowieso schon.
 
-**Gegenargument:** Wer alles vorher weiß, findet bald wieder die eine beste Antwort. Darum zeigt der Gegner auf höherer Schwierigkeit manchmal eine **Finte** (die Haltung lügt), und erfahrene Gegner haben zwei Absichten zur Wahl, von denen du nur eine siehst.
+**Gegenargument:** Wer alles vorher weiß, findet bald wieder die eine beste Antwort. Darum zeigt der Gegner auf höherer Schwierigkeit manchmal eine **Finte** (die Haltung lügt; heute nur groß angesagt, klein geführt, `DESIGN-GLUT.md` 20), und erfahrene Gegner haben zwei Absichten zur Wahl, von denen du nur eine siehst.
 
 ## Baustein 2: Aktiv reagieren im Gegnerzug, mit Auto-Schalter
 
@@ -304,7 +306,7 @@ Ob der Kampf abwechslungsreich, zu schwer oder langweilig ist, zeigt erst das Sp
 
 ## Entwurf zur Entscheidung: Handgemenge und Abstand (930)
 
-**Abgelöst als Bauvorschlag durch [Glutsystem](DESIGN-GLUT.md) (14.11.); dieser Abschnitt bleibt als Verlauf.**
+**Abgelöst als Bauvorschlag durch [Glutsystem](DESIGN-GLUT.md) (14.11.); dieser Abschnitt bleibt als Verlauf.** Felder und die Stufen nah, fern, weit hier sind alt; es gelten die Abstände in `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42).
 
 Regelseite Sokrates, 11.11. Sie gilt erst, wenn der Chef entschieden hat. Der Weg dahin: gegenlesen (Perikles 930.2 und 930.4, Homer 930.1 und 962, eingearbeitet), dann Rechnung und Film von Jerry (930.3), dann die Datei in `entscheiden/`. Quellen sind die Wortlaute des Chefs vom 11.11. (12:17–14:46; bis 12:56 in `LISTE-IDEEN.md` unter „Handgemenge“, danach hier), Homers Ideen (ebenda) sowie der Code auf `claude/tom-870-4-held` (`9a34fec2a`). Die Fassung vor 930.4 steht in Git (`04ecc9223`).
 
@@ -340,10 +342,10 @@ Die Regeln unten folgen einem Modell: **Punkte** (Block I). Die Fassung vom Mitt
    - **Wuchtschlag** (Zweihänder): trifft er, taumelt der Gegner auf fern (Homer 6). Anders als der Schild macht er Schaden, kann aber verfehlen.
    - **Auf Abstand** (Stangenwaffen) wird echt: Wer heranrückt, läuft in die Spitze. Den Gegenstoß gibt es schon (`mars.gd` 1700–1702).
    - **Feuer:** Flammenfächer lässt nahe Gegner weichen, Tiere eher (Gegenwirkung 915); statt eines neuen Zaubers „Glutring“ (III.2; Homer 9).
-6. **Reichweite der Waffe** (III.4). Jede Waffenfertigkeit hat eine, als ein Wort an der Waffe: **kurz** (Faustkampf, Dolche), **mittel** (Einhänder, Stumpfe Waffen), **lang** (Zweihänder, Stangenwaffen; der Kampfstab des Chefs zählt zu den Stangenwaffen, denn eine eigene Fertigkeit gibt es nicht, `DESIGN-BRS.md` 3).
+6. **Reichweite der Waffe** (III.4). Jede Waffenfertigkeit hat eine, als ein Wort an der Waffe: **kurz** (Faustkampf, Dolche), **normal** (Einhänder, Stumpfe Waffen; bisher „mittel“, Chef 01.12., 11:42), **lang** (Zweihänder, Stangenwaffen; der Kampfstab des Chefs zählt zu den Stangenwaffen, denn eine eigene Fertigkeit gibt es nicht, `DESIGN-BRS.md` 3).
    - Lange Waffen schlagen im dichten Handgemenge (zwei und mehr Gegner nah) mit Ungunst; ab Geselle drängen sie zurück (Wuchtschlag, Auf Abstand).
    - Kurze Waffen halten fest: Weicht ein naher Gegner zurück oder flieht er, setzt der Held nach (wie in Regel 4). Das ersetzt den Schwung nach Fehlschlag der Mittagsfassung, der den Doppelschlag des Duellanten (`DESIGN-BRS.md` 5) fast zur Grundregel einer Waffe gemacht hätte (Perikles X8).
-   - Mittlere Waffen haben keine Wirkung über die Reichweite.
+   - Normale Waffen haben keine Wirkung über die Reichweite.
 7. **Fernkampf und Magie:** Ohne Nachsetzen und ohne Ungunst, von fern und weit; aus dem Handgemenge geht es auch, ohne Strafe in Kapitel 1 (Homer 11 verworfen, denn er träfe das Jägerkind allein zu hart). Der Vorteil auf Abstand ist die gewonnene Zeit, bis der Gegner heran ist.
 8. **Eröffnung** (früher Frage 4, jetzt Regel; Perikles):
    - Ein Kampf beginnt fern.
@@ -367,7 +369,7 @@ Die Regeln unten folgen einem Modell: **Punkte** (Block I). Die Fassung vom Mitt
 - 870a 3: In Kapitel 1 tritt der Schildstoß an die Stelle des Schildwalls (Texte Homer, `STORY-BRS-KOENNEN.md`). Extra-Angriff und Doppelzug, am 10.11. gestrichen, kommen als Schwung zum Teil zurück (I.4).
 - `DESIGN-BRS.md`: neue Kampfgröße Ausdauer im Kampf mit Balken (Regel 3; Perikles X6), Reichweite je Waffenfertigkeit (3), Tempo aus Gewandtheit, Rüstung und Last (2); der Doppelschlag des Duellanten (5) bleibt eigen.
 - 931 und 932 (Jerry, aus 784 A): „geht zügig rückwärts heim“ und „Absetzen 0,8 s“ entfallen mit Regel 2 (IV.2).
-- 959 (Jerry): Der Schmiedelehrling führt in `werte.json` keine Stumpfen Waffen, `DESIGN-BRS.md` sagt ja (461c); das trifft Regel 6 (mittlere Reichweite) und 444.
+- 959 (Jerry): Der Schmiedelehrling führt in `werte.json` keine Stumpfen Waffen, `DESIGN-BRS.md` sagt ja (461c); das trifft Regel 6 (normale Reichweite) und 444.
 - Bestiarium: Tempo je Art. Simulation 444: Abstand, Punkte, Tempo und Ausdauer im Kampf kommen neu dazu (Jerry); ohne sie misst 444 diese Regeln nicht.
 
 ### Fragen an den Chef: vier Blöcke (kommen mit Rechnung und Film nach `entscheiden/`)

@@ -2,7 +2,7 @@
 
 **Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (entschieden 11:42) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
 
-Sokrates, 14.11., 20:12. Ein Regelwerk für Jerry, Tom, Homer und Diogenes: was gebaut wird, in welcher Reihenfolge, woran man es prüft. Der Gesprächsverlauf mit dem Chef, die Vorbilder, beide Rechnungen und alle verworfenen Wege stehen in [Aktionspunkte](DESIGN-AKTIONSPUNKTE.md); was hier steht, ersetzt die Regelseite 930 in [Kampf](DESIGN-KAMPF.md) („Entwurf zur Entscheidung: Handgemenge und Abstand“). **Stand 16.11.:** Bau Stufe 0 bis 2 entschieden (930 A, 14.11., 20:19) und gebaut (930.5, 930.6, 1266), ab Build 291, im Spiel noch ausgeschaltet (nur in den Proben an), noch nicht auf `main`; einzeln entschieden 1260 D (Name), 1288a A (Verstreichen), 1288b A (Lesen spürbar), alles im Vorgangsarchiv. Die übrigen Zahlen und Regeln hier sind Entwurf, bis der Chef sie am Spiel beurteilt.
+Sokrates, 14.11., 20:12. Ein Regelwerk für Jerry, Tom, Homer und Diogenes: was gebaut wird, in welcher Reihenfolge, woran man es prüft. Der Gesprächsverlauf mit dem Chef, die Vorbilder, beide Rechnungen und alle verworfenen Wege stehen in [Aktionspunkte](DESIGN-AKTIONSPUNKTE.md); was hier steht, ersetzt die Regelseite 930 in [Kampf](DESIGN-KAMPF.md) („Entwurf zur Entscheidung: Handgemenge und Abstand“). **Stand 16.11.:** Bau Stufe 0 bis 2 entschieden (930 A, 14.11., 20:19) und gebaut (930.5, 930.6, 1266), ab Build 291, auf `main`, im Spiel ausgeschaltet (`kerbe.an` aus, nur in den Proben an; Sokrates 2166); einzeln entschieden 1260 D (Name), 1288a A (Verstreichen), 1288b A (Lesen spürbar), alles im Vorgangsarchiv. Die übrigen Zahlen und Regeln hier sind Entwurf, bis der Chef sie am Spiel beurteilt.
 
 Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Planen, Antworten“ gefällt (10:20); Ansage nicht immer mit Ziel, gekoppelt an Werte (11:18). **Name 1260 D** (15.11., 10:07): die Punkte heißen **Kerbe / Notch** (im Entwurf „Glut“); ungeschlagene Kerben **verstreichen** / Lapse (Homer 1265). Dateinamen (`DESIGN-GLUT.md`, `glut2.py`, Code `glut`) bleiben, bis Jerry den Code umbenennt (1266). Im Handbuch nie „Aktionspunkte“ (Chef 14.11., 22:49).
 
@@ -23,7 +23,7 @@ Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Plan
 | Begriff | Bedeutung |
 |---|---|
 | **Kerbe** / Notch | die Währung eines Zugs; drei je Zug, ganze Zahlen; jede Tat schlägt eine Kerbe (1260 D) |
-| **Freier Schritt** | Felder ohne Kerbe, nach Tempo |
+| **Freier Schritt** | Schritte ohne Kerbe, nach Tempo |
 | **Tun** | die eine Handlung je Zug (Schlag, Schuss, Wurf, Zauber, Kampfhandlung) |
 | **Vertiefen** / Deepen | übrige Kerben ins Tun, macht es stärker (im Entwurf „Nachlegen“) |
 | **Haltung** | übrige Kerben für den Gegnerzug: Gegenschlag, Wachschuss oder Wehr |
@@ -33,32 +33,33 @@ Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Plan
 | **Lauern** | Haltung eines Gegners: wer heranrückt, läuft in seinen Schlag |
 | **Ansage lesen** | wie viel der Held von der Ansage sieht (Stufe 0–3) |
 | **Großer Schlag** | Gegnerhandlung für 2 Kerben, immer mit Ring |
-| **Abstand** | nah, fern, weit (930 Regel 1) |
+| **Abstand** | nah, mittel, fern aus Sicht der Figur am Zug; dazu der Zustand **gebunden**; Weg in **Schritten** (`DESIGN-GEGNER.md` 1, Chef 01.12., 11:42) |
+| **Taumeln** | nur nach Regel 19; anderes Taumeln trennt `LISTE-GLOSSAR.md` 5 (Sokrates 2166) |
 
 „Rückschritt“ (Antwort nach perfektem Ring) und „Eilschritt“ (Fertigkeit) sind verworfen, um Zusammenstöße mit Ausweichen und freiem Schritt zu vermeiden.
 
 ## 3. Regeln des Helden
 
 1. **Drei Kerben je Zug.** Nie weniger als 1: Umreißen und Netz nehmen je 1, stapeln aber nicht darunter. Betäubt: Zug fällt aus wie heute.
-2. **Freier Schritt nach Tempo**, einmal je Zug: schnell 2 Felder, normal 1, langsam 0 (Tempo aus Gewandtheit und Last, `DESIGN-BRS.md`). Jedes weitere Feld 1 Kerbe.
+2. **Freier Schritt nach Tempo**, einmal je Zug: schnell 2 Schritte, normal 1, langsam 0 (Tempo aus Gewandtheit und Last, `DESIGN-BRS.md`). Jeder weitere Schritt 1 Kerbe (Chef 01.12., 11:42).
 3. **Lösen** aus nah kostet 1 und gibt keinen neuen freien Schritt; ein noch nicht genutzter darf danach gegangen werden. Ein schneller naher Gegner setzt nach (Schlag mit Ring), außer die Haltung ist Wehr.
-4. **Abstand:** nah, fern, weit; ein Kampf beginnt fern, beim Überfall nah, nach Schleichen wählt der Held (930 Regel 8). **Weit ist die letzte Stufe**; weiter zurück heißt fliehen.
-5. **Platztausch** in der eigenen Reihe kostet den freien Schritt (wie heute der Wechsel).
+4. **Abstand:** nah, mittel, fern (`DESIGN-GEGNER.md` 1); ein Kampf beginnt auf Abstand, beim Überfall nah, nach Schleichen wählt der Held (930 Regel 8). Fliehen heißt, den Rand der Arena erreichen (Chef 01.12., 11:42).
+5. **Platztausch** in der eigenen Reihe kostet den freien Schritt (wie heute der Wechsel); nur mit Grund, nacheinander (Chef 01.12., 11:12, Punkt 4).
 6. **Ein Tun je Zug für 1 Kerbe.** Schwere Handlungen kosten 2 (Tun mit festem Vertiefen, ohne dessen Schadensplus): Glutstrahlen, Flammenfächer, Glutkugel, Wuchtschlag, Schädelstoß, Durchschlag, Zwei auf einmal, Schildstoß.
 7. **Übrige Kerben frei teilen:**
    - **Vertiefen:** je Kerbe +25 % Schaden auf das Tun dieses Zugs (930.5: 15 % zu schwach, 20 und 25 % erfüllen das Maß, 25 % am ausgeglichensten).
    - **Haltung**, eine Art je Zug, Zahl = übrige Kerben, beim Planen gewählt, löst von selbst aus:
      - **Gegenschlag** (Nahkampfwaffe): kommt ein Gegner nah heran oder schlägt ein naher Gegner zu, schlägt der Held vorher.
-     - **Wachschuss** (Fernwaffe, Angriffszauber mit Mana): rückt ein Gegner ein Feld vor, schießt der Held vorher.
+     - **Wachschuss** (Fernwaffe, Angriffszauber mit Mana): rückt ein Gegner einen Schritt vor, schießt der Held vorher (Chef 01.12., 11:42).
      - **Wehr:** je Kerbe ein Schlag gegen den Helden mit Ungunst (−25), bis zum eigenen nächsten Zug; gegen große Schläge läuft dazu der Ring langsamer (perfekt leichter).
    - Gegenschlag und Wachschuss: **halber Schaden, nie kritisch**, ab Geselle der Fertigkeit voll.
    - Haltung verfällt mit dem eigenen nächsten Zug.
 8. **Antworten lösen keine Antworten aus.** Ein Gegenschlag, der tötet oder taumeln lässt, bricht den Angriff ab.
-9. **Höchstens zwei Ringe je Gegnerzug**; weitere große Schläge dieser Runde treffen ohne Ring.
+9. **Höchstens zwei große Schläge je Runde**, jeder mit Ring; einen dritten gibt es nicht (Chef 01.12., 11:12, Punkt 9).
 10. **Kleines frei:** Waffe wechseln, Pfeilart wählen, einmal je Zug. **Trank** trinken oder geben kostet 1 (ist kein Tun: Trank, Schlag und eine Haltung gehen in einem Zug).
 11. **Kraft schöpfen** (einmal je Kampf) kostet 1. Einschüchtern und Hinterhalt zu Beginn kosten nichts.
 12. **Goldkerbe** ab Heldenstufe 4, einmal je Kampf: entsteht durch einen perfekten Ring oder wenn das Leben unter die Hälfte fällt; gibt im nächsten Zug eine vierte Kerbe.
-13. **Fliehen** kostet alle 3 Kerben, Probe wie heute, nie vor einem Boss; ein schneller naher Gegner setzt nach.
+13. **Fliehen** kostet alle übrigen Kerben (Chef 01.12., 11:12, Punkt 10), Probe wie heute, nie vor einem Boss; ein schneller naher Gegner setzt nach.
 14. **Abwehr-Taste entfällt:** alles in Wehr ist die Abwehr. **Decken** wird eine Haltung des Wächters (ab Kapitel 2).
 
 ## 4. Regeln der Gegner
@@ -68,7 +69,7 @@ Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Plan
 17. **Lauern** (übrige Kerben eines Gegners mit Speer oder Kampfgeschick): hält einen Zug; wer heranrückt, läuft in den Schlag; danach greift der Lauernde selbst an. Lauernde ducken sich nicht: **Fernkampf ist die Antwort auf Lauern.**
 18. **Langsame Gegner haben ein Mittel auf Abstand** (Wiedergänger ruft Nachschub, Schnecke spuckt Säure aus fern), damit Abstand halten nie endlos geht.
 19. **Brechen:** Zurückdrängen, Netz verbrennen und Taumeln lassen einen angesagten großen Schlag ins Leere gehen. **Taumeln:** ein Gegner taumelt, wenn er seit seiner Ansage ein Fünftel seines Lebens verloren hat; jeder Schaden zählt; nur bei angesagten großen Schlägen (1352a A, Chef 16.11., 10:15; Urteil im Kampf). Das Feld `breakable` der Ansage gibt es schon (`mars.gd` `_intent`).
-20. **Täuschen:** einzelne Arten (Goblin-Späher, Grimmzahn, Grak) sagen einen großen Schlag an und führen einen kleinen, oder umgekehrt; erkennbar erst mit Ansage lesen Stufe 3.
+20. **Täuschen:** nur drei Arten (Goblin-Späher, Grimmzahn, Grak) sagen einen großen Schlag an und führen einen kleinen; nie umgekehrt (Chef 01.12., 11:12, Punkt 8). Bei Grimmzahn und Grak ist das Täuschen ein fester Teil ihrer Reihenfolge (Sokrates 2166). Erkennbar erst mit Ansage lesen Stufe 3.
 21. **Je Art eine eigene Frage** an den Spieler: Tabelle „Gegner im Glutsystem“ in [Aktionspunkte](DESIGN-AKTIONSPUNKTE.md). Kurz: Wölfe Gegenschlag, Wiedergänger Abstand und Wachschuss, Kobold nicht anrennen, Späher Weg kostet, Spinne Ring, Fledermaus Schlag und Gegenschlag (nicht reines Warten: 930.5, Kräutersammler 39 statt 98 Siege je 100), Krogg ausweichen statt abfangen, Grak Reihenfolge.
 22. **Gemischte Begegnungen** (Wolf mit Späher, Kobold mit Schamane): zwei Rezepte, die sich widersprechen.
 
@@ -78,16 +79,15 @@ Die Ansage zeigt nicht immer alles. Vier Stufen:
 
 | Stufe | Der Spieler sieht | Bild im Chip |
 |---|---|---|
-| 0 | nur, **dass** etwas kommt, und ob groß | `!` oder `!!`, kein Ziel |
+| 0 | nur, **dass** etwas kommt | `!`, kein Ziel (1288b A; Sokrates 2166) |
 | 1 | die **Art** (Biss, Netz, Hieb …) | Zeichen der Art |
 | 2 | Art und **Ziel** | Rand in der Farbe des Angezielten (heute so gebaut) |
 | 3 | dazu die **Kerben** des Gegners und **Täuschung** | rote Kerben, durchgestrichenes Zeichen bei Täuschung |
 
-- **Lesewert des Helden** = Wahrnehmung (Grundwert) und Spähen (Fertigkeit); `DESIGN-BRS.md` sagt schon: „Wahrnehmung verstärkt Spähen beim Entdecken“. **Gegenwert** je Art („undurchschaubar“): Tiere niedrig, Goblins mittel, Bosse hoch. Gerechnet in 930.5: **Lesewert** = Wahrnehmung + Spähen/5; **Gegenwert** Tiere 1, Säureschnecke 2, Goblins und Kobold 3, Untote 4, Krogg und Grimmzahn 6, Grak 8; **Stufe** = 2 + ⌊(Lesewert − Gegenwert)/4⌋, begrenzt auf 0 bis 3, Spähen ab Geselle +1, Bosse mindestens 1.
-- **Bosse und große Schläge** zeigen immer mindestens Stufe 1, damit der Ring nie unfair kommt.
+- **Lesewert des Helden** = Wahrnehmung (Grundwert) und Spähen (Fertigkeit); `DESIGN-BRS.md` sagt schon: „Wahrnehmung verstärkt Spähen beim Entdecken“. **Gegenwert** je Art („undurchschaubar“): Tiere niedrig, Goblins mittel, Bosse hoch. Gerechnet in 930.5: **Lesewert** = Wahrnehmung + Spähen/5; **Gegenwert** Tiere 1, Säureschnecke 2, Goblins und Kobold 3, Untote 4, Krogg und Grimmzahn 6, Grak 8; **Stufe** = 2 + ⌊(Lesewert − Gegenwert)/4⌋, begrenzt auf 0 bis 3, Spähen ab Geselle +1, Bosse mindestens 1 (entfällt nach 1288b A; Sokrates 2166).
 - **Wirkung:** wer mehr sieht, spart Kerben gezielt; wer wenig sieht, legt sie als Versicherung in Wehr. Die Rechnung von Fassung 2 zeigt, dass beides trägt (keine Spielweise immer vorn).
 - **Gewinn für die Herkünfte:** Jägerkind und Kräutersammler (Wahrnehmung und Spähen) lesen besser. **Aber (930.5):** im Autopiloten bringt Lesen nur 2 bis 5 Siege je 100, weil die Ansage allein zwischen Wehr und Gegenschlag entscheidet und die nah beieinander liegen. **Entschieden 1288b A (Chef 16.11., 06:56):** Stufe 0 zeigt nur `!`, auch bei großem Schlag (Größe ab Stufe 1); Gegenschlag gegen großen Schlag steht offen (Gunst 25, ein Viertel mehr Schaden), Wehr wirkt gegen kleine Schläge nur zu 60 %. Gerechnet (`glut2_lesen.py`): Lesen Stufe 3 statt 0 bringt im Mittel 10 Siege je 100 mehr (vorher 1), bis 40; Runden gleich, Siege insgesamt 1 je 100 weniger, Krogg-Maß erfüllt.
-- **Wachsen:** Spähen bis Geselle in Kapitel 1 erreichbar (Kräutersammler, Jägerkind beginnen damit); später Ausrüstung (Späherhaube) und Pfad (Waldläufer liest Tiere immer auf 3).
+- **Wachsen:** Kräutersammler und Jägerkind beginnen mit Spähen; Geselle (ab 25) erreicht es in Kapitel 1 kaum (444: höchstens 14–21 auf Stufe 6; Sokrates 2166); später Ausrüstung (Späherhaube) und Pfad (Waldläufer liest Tiere immer auf 3).
 - **Stärkstes Gegenargument:** Stufe 0 fühlt sich wie Strafe an, der Spieler sieht weniger als heute. **Antwort:** Stufe 2 ist heute; der Durchschnittsheld beginnt dort gegen Tiere, nur gegen Bosse und Täuscher sieht er weniger, und genau dort ist das Nicht-Wissen Spannung.
 
 ## 6. Wachsen
@@ -98,7 +98,7 @@ Die Ansage zeigt nicht immer alles. Vier Stufen:
 | Fertigkeit, Geselle | Kampfhandlung (heute gebaut), Antworten voll | Kapitel 1 möglich, selten (444: höchstens 14–21 auf Stufe 6, Geselle ab 25) |
 | Fertigkeit, Meister | die leichte Handlung wird stärker | Kapitel 2, Pfad |
 | Fertigkeit, Großmeister | Meisterzug einmal je Kampf für 0 | Pfad |
-| Nicht-Waffen, Geselle | Ausweichen: ein freies Feld mehr; Schild: Schildstoß, Wehr auch für den Nachbarn; Alchemie: ein Trank je Kampf für 0; Leichte Rüstung: Lösen für 0; Schleichen: Abstand zu Beginn wählen; **Spähen: Ansage +1 Stufe** | Kapitel 1 möglich |
+| Nicht-Waffen, Geselle | Ausweichen: ein freier Schritt mehr; Schild: Schildstoß, Wehr auch für den Nachbarn; Alchemie: ein Trank je Kampf für 0; Leichte Rüstung: Lösen für 0; Schleichen: Abstand zu Beginn wählen; **Spähen: Ansage +1 Stufe** | Kapitel 1 möglich |
 | Heldenstufe | Größenordnung (Modell D), Goldkerbe ab 4 | Kapitel 1 |
 | Pfad | bricht genau eine Regel (Tabelle in [Aktionspunkte](DESIGN-AKTIONSPUNKTE.md); geändert: Berserker zweites Tun nach Treffer; Scharfschütze Vertiefen über zwei Züge nur für den Zielschuss, vor dem Bau rechnen) | Kapitel 2 |
 | Ausrüstung, Tränke | Ausnahmen auf Zeit (Stiefel des Läufers, Eiltrank, Trank der Wachheit) | Kapitel 1 nur Eiltrank |
@@ -108,7 +108,7 @@ Die Ansage zeigt nicht immer alles. Vier Stufen:
 
 ## 7. Bedienung (Hochformat)
 
-1. **Ein Tipp auf den Gegner** = Weg und Tun; die übrigen Kerben gehen in die vorgeschlagene Haltung: nah Gegenschlag, fern Wachschuss, gegen einen angesagten großen Schlag **oder einen Gegner, der aus fern oder weit schießt**, Wehr (930.5: gegen Wolf mit Späher war Gegenschlag der falsche Vorschlag, Kräutersammler 42 statt 66 Siege je 100 mit Wehr). Wer nichts plant, spielt wie heute mit einem Tipp.
+1. **Ein Tipp auf den Gegner** = Weg und Tun; die übrigen Kerben gehen in die vorgeschlagene Haltung: nah Gegenschlag, fern Wachschuss, gegen einen angesagten großen Schlag **oder einen Gegner, der aus fern schießt**, Wehr (930.5: gegen Wolf mit Späher war Gegenschlag der falsche Vorschlag, Kräutersammler 42 statt 66 Siege je 100 mit Wehr). Wer nichts plant, spielt wie heute mit einem Tipp.
 2. **Zweiter Tipp** (auf den Helden oder lang drücken): drei Symbole am Daumen (Gegenschlag oder Wachschuss, Wehr, Vertiefen), der Vorschlag vorgewählt; je Tipp auf ein Symbol wandert eine Kerbe dorthin.
 3. **Vorschau** vor dem Bestätigen: Ziffern „1“, „2“ über den Figuren in Schlagfolge.
 4. **Immer sichtbar:** großer Schlag (goldener Rahmen), „lauert“ (Speerspitze); Kerben des Gegners nur auf Stufe 3 und beim Antippen.
@@ -127,7 +127,7 @@ Nach 1260 D (15.11.): Kerbholz statt Feuer, damit die Punkte sich von Glutkugel,
 
 ## 9. Was Kapitel 1 braucht
 
-**Ja:** Regeln 1–14 außer Decken; Gegner 15–21 für die Arten von Kapitel 1 (Riesenratte, Wolf, Grimmzahn, Wildschwein, Hundertfüßer, Spinne, Fledermaus, Blutegel, Goblin, Späher, Kobold, Schamane, Skelett, Wiedergänger, Grabhund, Schnecke, Krogg, Grak); Ansage lesen Stufe 0–3; Wachsen bis Geselle und Goldkerbe; Bedienung 1–6; Bild und Klang ohne Musikebenen; Eiltrank.
+**Ja:** Regeln 1–14 außer Decken; Gegner 15–21 für die Arten von Kapitel 1 (Riesenratte, Wolf, Grimmzahn, Wildschwein, Hundertfüßer, Spinne, Fledermaus, Riesenegel, Goblin, Späher, Kobold, Schamane, Skelett, Wiedergänger, Grabhund, Schnecke, Krogg, Grak); Ansage lesen Stufe 0–3; Wachsen bis Geselle und Goldkerbe; Bedienung 1–6; Bild und Klang ohne Musikebenen; Eiltrank.
 
 **Später:** Team (Kapitel 2, Garrick), Pfadregeln, Meister und Großmeister, Kampfort-Merkmale mit Kerben-Handlung (Baustein 3), Musik in zwei Ebenen, Pfeilarten und Munition, Feuerwand und Blitz.
 
@@ -145,7 +145,7 @@ Je Stufe ein Prüfpunkt; die nächste beginnt erst, wenn der vorige geprüft ist
 | 5 | **Eingebungen und Texte**: erste Haltung, erstes Lauern, erstes Täuschen, Warten gegen Fernkämpfer; Namen im Spiel | Homer, Einbau Jerry | Texte in `STORY-BRS-KAMPF.md`, Marken wie `[930.glut.haltung]` | 5–10 $ |
 | 6 | **Testbuild** mit Prüfliste: Handyfragen je Gebiet (Wald Wölfe, Höhle Krogg, Graks Halle) | Jerry, Prüfliste gegengelesen Tom | Test des Chefs | Build |
 
-**Zusammen grob 120–190 $.** Was dabei wegfällt oder sich mitändert: 709, 709.1 (Bisse) und 1072 (Plätze und Laufwege) werden auf die Abstände nah, fern, weit gebaut, nicht vorher (Halt Chef 13.11., 23:35); 1043 Sprung, 1032 Treffer, 1068 Ring beim eigenen Schlag, 931 Wolf und 1000 Graks Ausholen hängen an Stufe 1 und 3; Simulation 444 bekommt das Kerbensystem als Kampfmodell.
+**Zusammen grob 120–190 $.** Was dabei wegfällt oder sich mitändert: 709, 709.1 (Bisse) und 1072 (Plätze und Laufwege) werden auf die Abstände nah, mittel, fern (`DESIGN-GEGNER.md` 1) gebaut, nicht vorher (Halt Chef 13.11., 23:35); 1043 Sprung, 1032 Treffer, 1068 Ring beim eigenen Schlag, 931 Wolf und 1000 Graks Ausholen hängen an Stufe 1 und 3; Simulation 444 bekommt das Kerbensystem als Kampfmodell.
 
 ## 11. Schnittstellen im Code (heute, auf `main`)
 
@@ -160,7 +160,7 @@ Je Stufe ein Prüfpunkt; die nächste beginnt erst, wenn der vorige geprüft ist
 ## 12. Offen beim Chef
 
 1. **Los für Stufe 0 bis 2** (Rechnung, Regelkern hinter Schalter, Film der Bedienung), danach Gespräch über den Film, bevor 3 bis 6 beginnen.
-2. Zahlen sind Vorschläge (Vertiefen 20 %, halbe Antworten, zwei Ringe); sie kommen aus Stufe 0 und am Ende aus seinem Test.
+2. Zahlen sind Vorschläge (Vertiefen 25 %, halbe Antworten, höchstens zwei große Schläge je Runde; Sokrates 2166); sie kommen aus Stufe 0 und am Ende aus seinem Test.
 3. Goldkerbe ab Heldenstufe 4 und nur einmal je Kampf.
 4. **Aus 930.5 fürs Gespräch nach dem Film** (Prüfung Sokrates 14.11., 20:45, nachgerechnet, gleiche Zahlen): Kräutersammler gegen Skelett fällt von 76 auf 39 Siege je 100 (Dolch sticht, Skelett halbiert Stich; dazu gibt Fassung 2 den Ring nur noch auf großen Schlägen, 1048 A); Wolf mit Späher für schwache Herkünfte zu hart (Kräutersammler 42, eine Stufe darunter 4). Beides Balance, nicht Regelkern; Zahlen kommen in `werte.json`, damit sie ohne Umbau zu ändern sind.
 5. **Vorschlag 1529 Ausdauer im Kampf** (Idee Chef 17.11., 08:48; nicht entschieden; beantwortet Frage (1) in [Aktionspunkte](DESIGN-AKTIONSPUNKTE.md) 599). Rechnung `tools/sim444/glut2_ausdauer.py`, Ergebnis `glut2_ausdauer_ergebnis.md` auf `claude/sokrates-1529-ausdauer` (`00158cd8f`), je Zelle 1000 Kämpfe.
