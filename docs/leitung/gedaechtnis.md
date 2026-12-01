@@ -34,7 +34,7 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 ## Offene Fäden
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
-- Disponent …768JmV (auto); macht bis 2167 die Stundenrunde von Hand.
+- Disponent …77TfNu (Sonnet, auto, seit 12:04); macht bis 2167 die Stundenrunde von Hand.
 - Testbuild Kampf wartet auf: 2147, 1589.6, 2152, 2065, 2156, 2024. Läuft 1588 (Film frei). Reihe: 2157 (20 $), 2166 Text, 2168, 2068, 709.
 - 2164 nach Reihe; bis dahin Stand nach Prüfer-Ja von Hand.
 - 2126, 1607 ruhen bis Testbuild; 2167 neu.
