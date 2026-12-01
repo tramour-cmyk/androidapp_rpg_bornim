@@ -40,4 +40,4 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 ## Übergabe
 
-- 01.12., 10:25, `…79MBk3` (~395 Tsd.): Auto-Modus, Sperre 2, Liste; 2157, 2164, 2165 neu. Letzte Antwort: 10:20. Nachfolger: Sokrates – Leitung.
+- 01.12., 10:25 `…79MBk3` → `…787YBJ` (Auto).
