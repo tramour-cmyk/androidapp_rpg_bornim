@@ -1166,8 +1166,11 @@ func feinde(f: Fighter) -> Array:
 	return all.filter(func(x): return x.side != f.side and x.standing() and x.angreifbar())
 
 
-## Whom [f] can strike: melee reaches the front row while anyone stands there, ranged reaches all (72.11).
+## Whom [f] can strike. 1589.6 (Chef 29.11., 17:50; DESIGN-GEGNER.md 1, 3): im Kampf keine Reihe, die Arena entscheidet (wer frei
+## steht, Fernkampf alle; Arena.erreichbar). arena_an false: alte Wahl, Nahkampf nur vordere Reihe, solange dort einer steht (72.11).
 func targets(f: Fighter) -> Array:
+	if arena_an:
+		return Arena.erreichbar(self, f)
 	var other := feinde(f)
 	if f.ranged():
 		return other

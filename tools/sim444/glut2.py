@@ -36,6 +36,10 @@ Politiken: schlag_haltung (S), nachlegen (N), warten (W), nur_wehr.
 Option ohne_1366: (1) Größe der Ansage erst ab Lesestufe GROESSE_AB, darunter nur „!“; (2) wer in Gegenschlag steht, wenn ein großer
 Schlag kommt, steht offen: Gunst (−ungunst), Schaden mal OFFEN_FAKTOR; Wehr gegen kleine Schläge nur WEHR_KLEIN der Ungunst
 (Wortlaut 1288b: „nur um 15 statt 25 Punkte“; glut2_lesen.py rechnete 10).
+
+2157 (Nachzug der geltenden Regeln aus dem Wortlaut, Fund 2156; je Regel Datei und Zeile am Code): (a) Flucht der Gegner
+DESIGN-GEGNER.md 6; (b) Taumeln DESIGN-GLUT.md 19; (c) Merkmale je Exemplar DESIGN-BRS.md 7;
+(d) Abbruch DESIGN-GLUT.md 8; (e) Netz verbrennen DESIGN-GLUT.md 19; (f) Grimmzahns Rudel flieht vor Feuer DESIGN-GEGNER.md 6.
 """
 import os, random, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,6 +58,20 @@ GESELLE = 25
 P_TAEUSCH = 0.3
 TAEUSCHER = {"Goblin-Späher", "Grimmzahn", "Grak"}
 # Gegenwert („undurchschaubar“): Tiere niedrig, Goblins mittel, Untote etwas höher, Bosse hoch (DESIGN-GLUT.md 5)
+# 2157 (a) Flucht der Gegner, DESIGN-GEGNER.md 6 (Z. 68–69): Rudel bei gefallenem Anführer und der Hälfte besiegt, Goblin oder Kobold
+# allein übrig unter ¼ Leben, letzte Riesenratte verwundet, Goblins nach Graks Fall; Untote, Säureschnecke und Bosse nie
+RUDEL_BESIEGT = 0.5
+ALLEIN_LEBEN = 0.25
+GOBLINS = {"Goblin", "Goblin-Späher", "Goblin-Schamane", "Kobold"}
+NIE_FLUCHT = {"Skelett", "Wiedergänger", "Grabhund", "Säureschnecke"}
+# 2157 (b) Taumeln, DESIGN-GLUT.md 19 (Z. 68): „ein Gegner taumelt, wenn er seit seiner Ansage ein Fünftel seines Lebens verloren hat;
+# jeder Schaden zählt; nur bei angesagten großen Schlägen“; der Schlag geht „ins Leere“ (die Kerben sind geschlagen, kein Treffer)
+# Option taumeln_klein: Lesart des Spiels (kerbe.gd: nach dem Bruch ein kleiner Schlag bzw. das Netz wird Annähern und Biss), Frage 2157
+TAUMELN_ANTEIL = 0.2
+# 2157 (f) DESIGN-GEGNER.md 6 (Z. 68): „Bei Grimmzahn gilt außerdem: Fällt er unter die Hälfte, flieht das Rudel vor Feuer (915).“
+# Nur Grimmzahn (Wortlaut); er selbst bleibt („Bosse fliehen nie“); Ablauf der Flucht wie Z. 69 (angesagt, nach dem nächsten Zug fort)
+FEUER_LEIT = {"Grimmzahn"}
+FEUER_HAELFTE = 0.5
 GEGENWERT = {"Riesenratte": 1, "Wolf": 1, "Jungwolf": 1, "Wildschwein": 1, "Riesen-Hundertfüßer": 1, "Riesenspinne": 1,
              "Riesenfledermaus": 1, "Riesenegel": 1, "Goblin": 3, "Goblin-Späher": 3, "Goblin-Schamane": 3, "Kobold": 3,
              "Skelett": 4, "Wiedergänger": 4, "Grabhund": 4, "Säureschnecke": 2, "Krogg": 6, "Grimmzahn": 6, "Grak": 8}
@@ -77,20 +95,29 @@ def kampf(W, H, held, mon_name, rng, opt):
     feld = []
     for nm in namen:
         mon = W["monster"][nm]
-        g0 = hg.Gegner(W, H, mon, nm); g0.herr = None; g0.boss = bool(mon.get("boss")); feld.append(g0)
+        g0 = hg.Gegner(W, H, mon, nm); g0.herr = None; g0.rudel_angreifbar = True; g0.boss = bool(mon.get("boss")); feld.append(g0)
         if mon.get("rudel"):
             rud = W["merkmale"]["rudel"][mon["rudel"]]
             n = rng.randint(*rud["anzahl"]) if isinstance(rud["anzahl"], list) else rud["anzahl"]
             for _ in range(n):
                 g = hg.Gegner(W, H, mon, rud["koerper"], rud); g.herr = g0; g.boss = False; feld.append(g)
+                g.rudel_angreifbar = rud.get("angreifbar", True)
                 # 930.6: wie das Spiel (brs.gd begleiter, werte.json „rudel“ _info): Stufe, Abwehr, Rüstung, Schwäche und Leben
                 # nach dem Körper, nicht nach dem Anführer (vorher trug die Leibwache Grimmzahns Stufe 5 und Abwehr 29)
                 kp = W["monster"][rud["koerper"]]
                 g.stufe, g.abwehr, g.ruestung = kp["stufe"], kp["abwehr"], kp["ruestung"]
                 g.schwaeche = kp.get("schwaeche", {})
                 g.leben = max(1, round(kp["leben"] * rud.get("leben_anteil", 1.0)))
-    haupt = [g for g in feld if g.herr is None]
     leit = feld[0]
+    E = W["merkmale"]["exemplar"]
+    for g in feld:                                         # 2157 (c) Merkmale je Exemplar, DESIGN-BRS.md 7 (Z. 261, 1411b A): höchstens
+        art = "Wolf" if g.name == "Rudel" else (g.koerper if g.herr else g.name)     # eins, etwa die Hälfte gewöhnlich, Bosse fest;
+        gr = next((x for x in E["gruppen"].values() if art in x["arten"]), None)     # Faktoren werte.json „exemplar“ = Wortlaut Z. 261
+        if g.boss or gr is None or rng.random() < E["gewoehnlich"]:
+            continue
+        for wk, wf in gr["merkmale"][rng.choice(sorted(gr["merkmale"]))].items():
+            setattr(g, wk, getattr(g, wk) * wf)
+        g.leben = max(1, round(g.leben))
     start = 0 if leit.ueb else 1
     for g in feld:
         g.ab = start
@@ -98,6 +125,7 @@ def kampf(W, H, held, mon_name, rng, opt):
         g.lauert = 0; g.glut_bereit = 0; g.lauerte = False
         g.lmax = g.leben; g.offen = False; g.kraft = False
         g.plan = None
+        g.fort = False; g.flucht = None; g.vor_feuer = False                     # 2157 (a): fort = geflohen; flucht = Zug des Helden bei der Ansage
         nm = g.koerper if g.herr else g.name
         g.stufe_lesen = opt.get("lesestufe", lesestufe(held, nm, g.boss, opt.get("spaehen")))
         if g.name == "Goblin-Späher" and g.ab > 0 and opt.get("spaeher_weit", True):
@@ -110,7 +138,8 @@ def kampf(W, H, held, mon_name, rng, opt):
          "bereit": 0, "haltung": None, "minus": 0, "funke_da": held.stufe >= 4, "funke_jetzt": False, "ringe": 0}
     lmax = s["leben"]
     st = {"zuege": 0, "gegenschlag": 0, "wachschuss": 0, "wehr": 0, "verfallen": 0, "nachgelegt": 0, "funke": 0,
-          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0}
+          "ringe_gekappt": 0, "getaeuscht": 0, "netz": 0, "prankenhieb": 0, "offen": 0, "geflohen": 0, "getaumelt": 0, "netz_verbrannt": 0,
+          "vor_feuer": 0}
     pol = opt.get("politik", "schlag_haltung")
 
     def ring(wehr):
@@ -177,16 +206,72 @@ def kampf(W, H, held, mon_name, rng, opt):
             krit = 0.0 if antwort else sim.krit_prozent(W, held, fert_name, fw)
             sch = sim.schaden_roh(W, grund, fw, held.stufe - ziel.stufe, rng, krit)
             sch *= ziel.schwaeche.get(typ, 1.0) * faktor
-            ziel.leben -= sim.endschaden(W, sch, ziel.ruestung)
+            d = sim.endschaden(W, sch, ziel.ruestung)
+            ziel.leben -= d
+            if typ == "feuer" and ziel.name == "Riesenspinne" and ziel.plan and ziel.plan["art"] == "netz" and ziel.leben > 0:
+                brechen(ziel); st["netz_verbrannt"] += 1           # 2157 (e) DESIGN-GLUT.md 19 (Z. 68): Netz verbrennen
+            taumeln(ziel, d)
+            if typ == "feuer":
+                feuer_flucht(ziel)
             if ziel.leben <= 0:
                 fallen(ziel)
+            flucht_pruefen()
             return True
         return False
 
     def fallen(g):
         for m in feld:
-            if m.herr is g:
-                m.leben = 0                                        # das Rudel flieht mit dem Anführer
+            if m.herr is g and m.rudel_angreifbar is False:
+                m.fort = True                                      # Leibwache (werte.json „rudel“, nicht angreifbar): flieht mit ihm
+
+    def brechen(g):
+        """DESIGN-GLUT.md 19 (Z. 68): der angesagte große Schlag geht ins Leere."""
+        p = g.plan
+        p["war"] = p["art"]; p["art"] = "gebrochen"; p["gross"] = False
+
+    def taumeln(g, d):
+        """2157 (b), DESIGN-GLUT.md 19 (Z. 68): Verlust seit der Ansage, nur bei angesagtem großem Schlag (Kraft sammeln ist kein Schlag)."""
+        p = g.plan
+        if not p or not p["gross"] or p["art"] == "kraft" or g.leben <= 0:
+            return
+        g.verlust += d
+        if g.verlust >= TAUMELN_ANTEIL * g.lmax:
+            brechen(g); st["getaumelt"] += 1
+
+    def feuer_flucht(ziel):
+        """2157 (f), DESIGN-GEGNER.md 6 Z. 68: Feuer trifft Grimmzahns Rudel, er steht unter der Hälfte: sein Rudel flieht."""
+        leit = ziel.herr or ziel
+        if leit.name not in FEUER_LEIT or leit.leben <= 0 or leit.leben >= FEUER_HAELFTE * leit.lmax:
+            return
+        for m in feld:
+            if m.herr is leit and m.leben > 0 and not m.fort and not m.vor_feuer:
+                m.vor_feuer = True; st["vor_feuer"] += 1
+
+    def flucht_grund(g):
+        """2157 (a), DESIGN-GEGNER.md 6 Z. 68: warum g jetzt flieht, oder None."""
+        nm = g.koerper if g.herr else g.name
+        if g.boss or nm in NIE_FLUCHT:                             # „Untote, Säureschnecke und Bosse fliehen nie“
+            return None
+        if g.vor_feuer:
+            return "feuer"                                         # (f) Z. 68: Grimmzahns Rudel vor Feuer
+        if g.herr is not None and g.herr.leben <= 0:               # „wenn der Anführer gefallen ist und die Hälfte besiegt ist“
+            rud = [g.herr] + [m for m in feld if m.herr is g.herr]
+            if sum(1 for m in rud if m.leben <= 0 or m.fort) >= RUDEL_BESIEGT * len(rud):
+                return "rudel"
+        if nm in GOBLINS and any(m.name == "Grak" and m.leben <= 0 for m in feld):
+            return "grak"                                          # „Fällt Grak, fliehen die Goblins“
+        if nm in GOBLINS and len(lebend()) == 1 and g.leben < ALLEIN_LEBEN * g.lmax:
+            return "allein"                                        # „allein übrig und weniger als ¼ Leben“
+        if nm == "Riesenratte" and g.leben < g.lmax and not any(m is not g and (m.koerper if m.herr else m.name) == "Riesenratte"
+                                                                for m in lebend()):
+            return "ratte"                                         # „die letzte Riesenratte flieht, sobald sie verwundet ist“
+        return None
+
+    def flucht_pruefen():
+        """Z. 69: „sagt die Flucht einen Zug vorher an und ist nach seinem nächsten Zug fort“; bis dahin greift er nicht an."""
+        for g in lebend():
+            if g.flucht is None and flucht_grund(g):
+                g.flucht = st["zuege"]
 
     def aktion_fern():
         if "Funkenpfeil" in held.zauber and s["mana"] >= z["Funkenpfeil"]["kosten"]:
@@ -194,10 +279,10 @@ def kampf(W, H, held, mon_name, rng, opt):
         return "waffe" if fern else None
 
     def lebend():
-        return [g for g in feld if g.leben > 0]
+        return [g for g in feld if g.leben > 0 and not g.fort]
 
     def gewonnen():
-        return all(g.leben <= 0 for g in haupt)
+        return not lebend()                                        # 2157 (a): Lohn A, wer flieht, zählt als besiegt (Z. 70)
 
     def ziel_von():
         l = lebend()
@@ -217,9 +302,12 @@ def kampf(W, H, held, mon_name, rng, opt):
 
     # --- Ansage ---
     def planen():
+        flucht_pruefen()
         for g in lebend():
             g.taeuscht = False
             p = {"gross": False, "art": "schlag"}
+            if g.flucht is not None:
+                g.plan = dict(p, art="flucht", zeigt_gross=False); continue
             gl = g.glut
             if g.name == "Goblin-Schamane":
                 verl = [m for m in lebend() if m is not g and m.leben < 0.6 * m.lmax]
@@ -246,6 +334,7 @@ def kampf(W, H, held, mon_name, rng, opt):
             if g.name in TAEUSCHER and g.herr is None and p["art"] in ("schlag", "schuss", "anlegen") and rng.random() < P_TAEUSCH:
                 g.taeuscht = True; p["zeigt_gross"] = not p["gross"]
             g.plan = p
+            g.verlust = 0                                          # 2157 (b): Verlust seit dieser Ansage
 
     def gesehen(g):
         """(groß, Art) so, wie der Held die Ansage sieht."""
@@ -362,6 +451,10 @@ def kampf(W, H, held, mon_name, rng, opt):
                 continue
             glut = g.glut
             g.lauert = 0; g.glut_bereit = 0
+            if g.flucht is not None:                               # 2157 (a) Z. 69: fort nach seinem Zug, wenn der Held seit der Ansage zog
+                if st["zuege"] > g.flucht:
+                    g.fort = True; st["geflohen"] += 1
+                continue
             p = g.plan or {"gross": False, "art": "schlag"}
             if p["gross"] and g.taeuscht:
                 st["getaeuscht"] += 1
@@ -379,6 +472,8 @@ def kampf(W, H, held, mon_name, rng, opt):
                 if glut >= 1 and rng.random() < g.chance:
                     auf_held(g)
                 continue
+            if p.get("war") == "netz" and not opt.get("taumeln_klein"):
+                continue                                           # 2157 (b): das Netz geht ins Leere
             if g.name == "Riesenspinne" and p["art"] == "netz" and g.ab > 0:
                 st["netz"] += 1
                 f = auf_held(g, gross=True, schaden=False)
@@ -388,6 +483,8 @@ def kampf(W, H, held, mon_name, rng, opt):
             if g.art != "nah":
                 if g.ab == 0 and glut >= 2:
                     g.ab = 1; glut -= 1
+                if p["art"] == "gebrochen" and not opt.get("taumeln_klein"):
+                    continue                                       # 2157 (b): der große Schuss geht ins Leere
                 gross = p["gross"] and glut >= 2
                 if rng.random() < g.chance:
                     auf_held(g, GROSS_FAKTOR if gross else 1.0, gross)
@@ -400,10 +497,17 @@ def kampf(W, H, held, mon_name, rng, opt):
             glut = heran(g, glut, frei)
             if g.leben <= 0 or g.ab > 0:
                 continue
+            war = p["art"]
             gegenschlag(g)
             if g.leben <= 0:
                 continue
-            if p["art"] == "prankenhieb" and glut >= 3:
+            if p["art"] == "gebrochen" and war != "gebrochen":
+                continue                                           # 2157 (d) DESIGN-GLUT.md 8 (Z. 54): getaumelt, der Angriff bricht ab
+            if p["art"] == "gebrochen" and not opt.get("taumeln_klein"):     # 2157 (b): der große Schlag geht ins Leere, die Kerben sind geschlagen
+                glut -= 3 if p["war"] == "prankenhieb" else 2
+                if p["war"] == "prankenhieb":
+                    g.offen = True
+            elif p["art"] == "prankenhieb" and glut >= 3:
                 glut -= 3; st["prankenhieb"] += 1
                 if g.ueb and g.erster:
                     g.erster = False
@@ -448,7 +552,7 @@ def kampf(W, H, held, mon_name, rng, opt):
 
 
 KEYS = ("zuege", "gegenschlag", "wachschuss", "wehr", "verfallen", "nachgelegt", "funke", "ringe_gekappt", "getaeuscht",
-        "netz", "prankenhieb")
+        "netz", "prankenhieb", "geflohen", "getaumelt", "netz_verbrannt", "vor_feuer")
 
 
 def messe(W, H, held, gegner, n, rng, opt):
@@ -497,7 +601,7 @@ def json_ausgabe(W, H, held, herk, n, rng, a):
                               "zauber": list(h.zauber), "leben": h.leben_max(), "mana": h.mana_max(), "tempo": hg.held_tempo(H, h)}}
             for name, o in (("S", {"politik": "schlag_haltung", "wehr_gegen_schuetzen": True}),
                             ("N", {"politik": "nachlegen", "nachlegen_schaden": nl, "wehr_gegen_schuetzen": True})):
-                zelle[name] = messe(W, H, h, gg, n, rng, o)
+                zelle[name] = messe(W, H, h, gg, n, rng, dict(o, taumeln_klein=a.taumeln_klein))
             out["faelle"].append(zelle)
     json.dump(out, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{len(out['faelle'])} Zellen, je {n} Kämpfe -> {a.json}")
@@ -521,6 +625,8 @@ if __name__ == "__main__":
     p.add_argument("--nachlegen", default="0.15,0.20,0.25", help="Prozentsätze für die Dominanzprüfung je Glut")
     p.add_argument("--json", default="", help="930.6: nur S und Nachlegen nach werte.json „glut“ je Zelle mit dem Helden als JSON "
                    "(Gegenprobe des Spiels: godot/tests/glut_rechnung_930.gd)")
+    p.add_argument("--taumeln-klein", action="store_true", help="2157 Frage: Lesart des Spiels (kerbe.gd gegner_zug): der gebrochene große "
+                   "Schlag wird ein kleiner, statt ins Leere zu gehen (DESIGN-GLUT.md 19 Z. 68)")
     a = p.parse_args()
     HIER = os.path.dirname(os.path.abspath(__file__))
     W = sim.lade(os.path.join(HIER, "werte.json"))
@@ -539,6 +645,8 @@ if __name__ == "__main__":
     nl = [float(x) for x in a.nachlegen.split(",")]
     V = [("S", {"politik": "schlag_haltung"}), ("W", {"politik": "warten"}), ("Wehr", {"politik": "nur_wehr"})] + \
         [(f"N{round(x * 100)}", {"politik": "nachlegen", "nachlegen_schaden": x}) for x in nl]
+    for _, o in V:
+        o["taumeln_klein"] = a.taumeln_klein                       # 2157: Lesart des Spiels auch in den Haupttabellen
     roh = {}
     for hk in herk:
         for gg, sf in FAELLE:
