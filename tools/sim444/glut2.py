@@ -627,6 +627,8 @@ if __name__ == "__main__":
     nl = [float(x) for x in a.nachlegen.split(",")]
     V = [("S", {"politik": "schlag_haltung"}), ("W", {"politik": "warten"}), ("Wehr", {"politik": "nur_wehr"})] + \
         [(f"N{round(x * 100)}", {"politik": "nachlegen", "nachlegen_schaden": x}) for x in nl]
+    for _, o in V:
+        o["taumeln_klein"] = a.taumeln_klein                       # 2157: Lesart des Spiels auch in den Haupttabellen
     roh = {}
     for hk in herk:
         for gg, sf in FAELLE:
