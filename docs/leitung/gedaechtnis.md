@@ -4,15 +4,16 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 
 ## Geltende Lehren
 
+- Vorlage erst nach Archivsuche zum Gegenstand (Herkunft, Chefworte, Vorgänge) und frischem Leser; nie aus dem Kopf (Chef 01.12., 10:50).
 - Nachsehen statt behaupten: vor „steht nirgends, läuft, fertig“ Quelle, Code, Archiv, Git; Stand mit Datum; „startbar“ nie nach Klasse allein, Stand prüfen.
-- Fremdes an der Quelle prüfen, Ungeprüftes kennzeichnen; Vorrang nur aus dem Archiv.
+- Fremdes an der Quelle prüfen; Vorrang nur aus dem Archiv.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Bedingungssatz erst auf „umsetzen“; Stand im selben Commit.
 - Vorlage: Vorgang und Chefsache nach MUSTER, vorher Prüfung durch frischen Hilfsagenten bis nichts Neues, Prompts an festen echten Fällen, Votum mit Gegenargument, Telegram mit Verweis; nie nur Chat (24.11., 08:00).
 - Vor jedem „offen beim Chef“ `tools/reaktionen.py` laufen lassen, bei Fehler erneut; jede Frage auch per Telegram (1570, R157).
-- Bild selbst ansehen; Aussehen nie selbst schließen (1535).
+- Bild selbst ansehen; Aussehen nie selbst schließen.
 - Umbau von der alten Datei aus, Übernahmen prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle.
-- Befund, der den Auftrag erledigt, vorher nennen (1638); „komplett“ per grep.
-- Keine Regel gegen Praktisches; Arbeitsplaner nie sperren (12:12).
+- Erledigender Befund vorher nennen; „komplett“ per grep.
+- Keine Regel gegen Praktisches (12:12).
 - Neueres Chefwort gilt; Widerspruch zu Älterem: Chef löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
 - Kampf: erst DESIGN-GEGNER.md, DESIGN-GLUT.md lesen (Chef 22:06).
