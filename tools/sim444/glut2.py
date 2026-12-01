@@ -203,9 +203,9 @@ def kampf(W, H, held, mon_name, rng, opt):
             sch *= ziel.schwaeche.get(typ, 1.0) * faktor
             d = sim.endschaden(W, sch, ziel.ruestung)
             ziel.leben -= d
-            taumeln(ziel, d)
             if typ == "feuer" and ziel.name == "Riesenspinne" and ziel.plan and ziel.plan["art"] == "netz" and ziel.leben > 0:
                 brechen(ziel); st["netz_verbrannt"] += 1           # 2157 (e) DESIGN-GLUT.md 19 (Z. 68): Netz verbrennen
+            taumeln(ziel, d)
             if ziel.leben <= 0:
                 fallen(ziel)
             flucht_pruefen()
