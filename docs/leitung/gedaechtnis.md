@@ -44,4 +44,4 @@ Sitzung: siehe Übergabe.
 
 ## Übergabe
 
-- 01.12., 13:24 `…787YBJ` (400 Tsd.): AE weg, Wache Sonnet, Abstände A (`docs/gespraeche/`); 2168 gemischt (14:11). 1983 B: Reihe bleibt (13:36). Nachfolger: Sokrates – Leitung.
+- 01.12., 21:42 `…pTS6KR` (341 Tsd.): Werkzeug-Stopp, Starts von Hand; 2174 Ute führt Kampfzweige zusammen, dann Testbuild ohne 709 (Chef 21:10) an Technik; 709, 2170 St. 2, 2154 ruhen danach. Letzte Antwort: 709 A eingetragen. Nachfolger: Sokrates – Leitung.
