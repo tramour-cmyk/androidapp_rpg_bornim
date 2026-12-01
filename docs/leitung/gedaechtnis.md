@@ -16,13 +16,13 @@ Sitzung session_01Hmoj79MBk358u6HnEF4v6i (übergibt 10:25).
 - Keine Regel gegen Praktisches (12:12).
 - Neueres Chefwort gilt; Widerspruch zu Älterem: Chef löst (17:54).
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Kampf: erst DESIGN-GEGNER.md, DESIGN-GLUT.md lesen (Chef 22:06).
+- Kampf: erst DESIGN-GEGNER, DESIGN-GLUT lesen (22:06).
 - Laufende Arbeit nie für neue Regel anhalten (1960).
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
 - Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo (Modell: Artifact 4rQZnK).
 - Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (Chef 25.11.; 27.11.).
 
-- Vom Chef freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (Chef 30.11., 08:40).
+- Vom Chef freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (30.11.).
 
 - Obergrenze A/B: nur Chef, bis er anders sagt (16:37; AE fällt 10:44).
 
