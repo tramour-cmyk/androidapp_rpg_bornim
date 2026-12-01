@@ -4141,7 +4141,7 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 					kl.append(k3)
 					if not (ZUNGE.has(art()) and nm.contains("tongue")):
 						kv.append(k3)
-				elif float(c[2]) >= 0.04 and not (nm.contains("neck") or nm.contains("hals") or teile == BISS_TEILE and (nm.contains("ear") or nm.begins_with("ohr"))) \
+				elif float(c[2]) >= 0.04 and not (nm.contains("neck") or nm.contains("hals") or teile == BISS_TEILE and (nm.contains("_ear") or nm.begins_with("ohr"))) \
 						and not (teile == HAND_TEILE and (nm.contains("arm") or nm.contains("elbow"))):     # 709: der Hals (709 A: und die Ohren) folgt dem Kopf, der Arm der Hand
 					(kg if teile == BISS_TEILE and _ist_glied(nm) else kp).append(k3)
 		else:
