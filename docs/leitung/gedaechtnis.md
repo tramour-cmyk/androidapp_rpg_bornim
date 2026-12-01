@@ -28,7 +28,7 @@ Sitzung: siehe Übergabe.
 - Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
 
 - Keine Frage ohne Folge.
-- Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen (19:04).
+- Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen.
 
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
 
