@@ -2993,25 +2993,29 @@ func treffpunkt_da(other) -> bool:
 	if fighter.monster != null and fighter.monster.id == Mars.SPIDER and angesagt != null and angesagt.get("effect", "") == "WEB":
 		return true
 	var leap: bool = fighter.monster != null and pouncing and Mars.koerper_of(fighter.monster) == Mars.WOLF
-	if kauf:
-		_nur_fragen = true
-		var ja := _held_schlag(other) > 0
-		_nur_fragen = false
-		return ja
-	if _zweibeiner() and weg.has("Gehen") and hieb.size() >= 3:
-		_nur_fragen = true
-		var ja := _hieb(other) > 0
-		_nur_fragen = false
-		return ja
-	if fighter.monster != null and weg.has("Gehen"):
-		return _biss_frage(other, leap)
-	var af := _ausfall(other, {"roll": null}, leap)
-	return not bool(af["ohne_hieb"])
+	# gefragt wird vor dem Wurf: der Platz muss für Treffer und Fehlwurf da sein (daneben bleibt er VERFEHLT_M weiter weg, wie strike)
+	for weiter: float in [0.0, VERFEHLT_M]:
+		var ja := true
+		if kauf:
+			_nur_fragen = true
+			ja = _held_schlag(other, weiter) > 0
+			_nur_fragen = false
+		elif _zweibeiner() and weg.has("Gehen") and hieb.size() >= 3:
+			_nur_fragen = true
+			ja = _hieb(other, weiter) > 0
+			_nur_fragen = false
+		elif fighter.monster != null and weg.has("Gehen"):
+			ja = _biss_frage(other, leap, weiter)
+		else:
+			ja = not bool(_ausfall(other, {"roll": ["BRS", 0, 0, 0, weiter <= 0.0]}, leap)["ohne_hieb"])
+		if not ja:
+			return false
+	return true
 
 
 ## 709 Schritt 2: der Biss wie _bite, nur geplant: die Abgesetzten daheim, sonst ein Nachbar des Ziels zur Seite oder ein Gefährte
 ## macht Platz (_nachbar_zur_seite, _gefaehrte_macht_platz planen nur)
-func _biss_frage(other, leap: bool) -> bool:
+func _biss_frage(other, leap: bool, weiter := 0.0) -> bool:
 	var merk: Array = []
 	if _bleib_717():
 		for o in kampfort.figures.values():
@@ -3023,13 +3027,13 @@ func _biss_frage(other, leap: bool) -> bool:
 	var ob := ohne_biss
 	var pf := _plan_frei
 	_nur_planen = true
-	_bite_plan(other, leap, 0.0, 0.0)
+	_bite_plan(other, leap, weiter, 0.0)
 	_nur_planen = false
 	var ja := not ohne_biss
 	if not ja and kampfort and fighter.monster != null and other.fighter.monster == null:
-		ja = not _nachbar_zur_seite(other, leap, 0.0, 0.0).is_empty()
+		ja = not _nachbar_zur_seite(other, leap, weiter, 0.0).is_empty()
 	if not ja and _bleib_717() and kampfort and fighter.monster != null:
-		ja = not _gefaehrte_macht_platz(other, leap, 0.0, 0.0).is_empty()
+		ja = not _gefaehrte_macht_platz(other, leap, weiter, 0.0).is_empty()
 	biss_nr = nr
 	ohne_biss = ob
 	_plan_frei = pf
