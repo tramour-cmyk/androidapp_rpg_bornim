@@ -1,0 +1,280 @@
+2156 Rechnung kerbe_rechnung_930 gegen glut2.py (N=1000 je Zelle, glut2.py --kaempfe 3000), Zweig claude/kampf-2156-rechnung an 00017ed941
+(= Startstand 2152 nach Prüfer-Ja, keine Spieländerung). Zelle: Spiel (glut2) Sieg in Prozent · Runden; FALSCH = über 3 Punkte oder 0,3 Runden.
+Spalte A: Zweig wie er ist (Beleglauf). Spalte B: Gegenprobe, nur im Probestand: Arena aus (Rudelflucht DESIGN-GEGNER 6),
+Merkmale je Exemplar aus (mars.gd _merkmal_ziehen), Taumeln aus (taumeln_anteil 99): die drei Regeln, die glut2.py nicht kennt.
+A: größte Abweichung: S Sieg 8.0 Punkte, Runden 2.39; N Sieg 7.2 Punkte, Runden 2.91; KERBE930 FALSCH 54
+B: größte Abweichung: S Sieg 2.9 Punkte, Runden 0.48; N Sieg 2.1 Punkte, Runden 0.21; KERBE930 FALSCH 1
+
+bisect (NUR je Begegnung, N=1000; Maß je Lauf):
+1) Rudel Runden > 0,5: gut 9058ed9208, schlecht 164c7696c5 -> erster schlechter 8a48e3e0ee (1589.2 Flucht Abschnitt 6)
+   (erster Lauf mit „KERBE930 FALSCH“ als Maß landete auf 9058ed9208 durch eine Siegzelle 3,1 Punkte, Rauschen)
+2) Rudel Runden > 0,27: gut f10cb7f0ce, schlecht 842219956b -> erster schlechter 1c1cb5bf5b (1488 Merkmale je Exemplar)
+3) Riesenspinne Runden > 0,35: gut f10cb7f0ce, schlecht 00017ed941 -> erster schlechter 9058ed9208 (1275 Taumeln, Regel 19)
+
+Wachsoldat         Rudel                    | A  St 1   S 100 (100) ·  4.2 (3.0) FALSCH   N 100 (100) ·  5.1 (2.9) FALSCH
+                                            | B  St 1   S 100 (100) ·  3.0 (3.0)   N 100 (100) ·  2.9 (2.9)
+Wachsoldat         Kobold                   | A  St 1   S 100 (100) ·  2.6 (2.5)   N 100 (100) ·  2.6 (2.7)
+                                            | B  St 1   S 100 (100) ·  2.6 (2.5)   N 100 (100) ·  2.7 (2.7)
+Wachsoldat         Wiedergänger             | A  St 2   S 100 (100) ·  3.5 (3.6)   N 100 (100) ·  3.6 (3.6)
+                                            | B  St 2   S 100 (100) ·  3.7 (3.6)   N 100 (100) ·  3.8 (3.6)
+Wachsoldat         Goblin-Späher            | A  St 2   S 100 (100) ·  3.0 (2.9)   N 100 (100) ·  2.7 (2.8)
+                                            | B  St 2   S 100 (100) ·  2.9 (2.9)   N 100 (100) ·  2.7 (2.8)
+Wachsoldat         Skelett                  | A  St 2   S 100 (100) ·  3.4 (3.5)   N 100 (100) ·  3.2 (3.1)
+                                            | B  St 2   S 100 (100) ·  3.6 (3.5)   N 100 (100) ·  3.1 (3.1)
+Wachsoldat         Wolf+Goblin-Späher       | A  St 2   S  98 ( 99) ·  6.4 (6.3)   N  99 ( 99) ·  5.2 (5.5)
+                                            | B  St 2   S  99 ( 99) ·  6.4 (6.3)   N  99 ( 99) ·  5.5 (5.5)
+Wachsoldat         Riesenfledermaus         | A  St 3   S 100 (100) ·  5.2 (5.4)   N 100 ( 99) ·  6.0 (6.6) FALSCH
+                                            | B  St 3   S 100 (100) ·  5.5 (5.4)   N 100 ( 99) ·  6.4 (6.6)
+Wachsoldat         Kobold+Goblin-Schamane   | A  St 3   S 100 (100) ·  6.2 (6.2)   N 100 (100) ·  4.8 (4.8)
+                                            | B  St 3   S 100 (100) ·  6.2 (6.2)   N 100 (100) ·  4.8 (4.8)
+Wachsoldat         Riesenspinne             | A  St 4   S 100 (100) ·  4.4 (4.8) FALSCH   N 100 (100) ·  4.0 (4.3)
+                                            | B  St 4   S 100 (100) ·  4.8 (4.8)   N 100 (100) ·  4.2 (4.3)
+Wachsoldat         Krogg                    | A  St 4   S 100 (100) ·  5.7 (5.8)   N 100 (100) ·  5.0 (4.7) FALSCH
+                                            | B  St 4   S 100 (100) ·  5.7 (5.8)   N 100 (100) ·  4.8 (4.7)
+Wachsoldat         Grimmzahn                | A  St 5   S 100 (100) ·  6.2 (6.4)   N  98 ( 98) ·  5.5 (5.2)
+                                            | B  St 5   S 100 (100) ·  6.5 (6.4)   N  99 ( 98) ·  5.2 (5.2)
+Wachsoldat         Grak                     | A  St 6   S 100 (100) ·  6.9 (7.2) FALSCH   N 100 (100) ·  5.7 (5.7)
+                                            | B  St 6   S 100 (100) ·  7.1 (7.2)   N  99 (100) ·  5.7 (5.7)
+Jägerkind          Rudel                    | A  St 1   S  95 ( 97) ·  5.5 (3.2) FALSCH   N  97 ( 98) ·  4.6 (2.6) FALSCH
+                                            | B  St 1   S  97 ( 97) ·  3.2 (3.2)   N  98 ( 98) ·  2.6 (2.6)
+Jägerkind          Kobold                   | A  St 1   S 100 (100) ·  2.6 (2.7)   N 100 (100) ·  2.5 (2.6)
+                                            | B  St 1   S 100 (100) ·  2.7 (2.7)   N 100 (100) ·  2.5 (2.6)
+Jägerkind          Wiedergänger             | A  St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.6 (3.7)
+                                            | B  St 2   S 100 (100) ·  3.4 (3.4)   N 100 (100) ·  3.6 (3.7)
+Jägerkind          Goblin-Späher            | A  St 2   S 100 (100) ·  2.8 (2.7)   N 100 (100) ·  2.2 (2.3)
+                                            | B  St 2   S 100 (100) ·  2.7 (2.7)   N 100 (100) ·  2.3 (2.3)
+Jägerkind          Skelett                  | A  St 2   S  91 ( 93) ·  8.0 (8.1)   N  96 ( 96) ·  5.6 (5.5)
+                                            | B  St 2   S  92 ( 93) ·  8.0 (8.1)   N  96 ( 96) ·  5.5 (5.5)
+Jägerkind          Wolf+Goblin-Späher       | A  St 2   S  91 ( 91) ·  5.5 (5.6)   N  89 ( 86) ·  4.4 (4.6)
+                                            | B  St 2   S  93 ( 91) ·  5.6 (5.6)   N  87 ( 86) ·  4.6 (4.6)
+Jägerkind          Riesenfledermaus         | A  St 3   S 100 (100) ·  3.3 (3.4)   N  98 ( 99) ·  3.7 (3.8)
+                                            | B  St 3   S 100 (100) ·  3.4 (3.4)   N  98 ( 99) ·  3.8 (3.8)
+Jägerkind          Kobold+Goblin-Schamane   | A  St 3   S 100 (100) ·  4.8 (4.9)   N 100 (100) ·  3.6 (3.6)
+                                            | B  St 3   S 100 (100) ·  4.9 (4.9)   N 100 (100) ·  3.6 (3.6)
+Jägerkind          Riesenspinne             | A  St 4   S  98 ( 99) ·  4.7 (5.4) FALSCH   N  99 (100) ·  3.5 (3.9) FALSCH
+                                            | B  St 4   S 100 ( 99) ·  5.4 (5.4)   N 100 (100) ·  3.9 (3.9)
+Jägerkind          Krogg                    | A  St 4   S  83 ( 87) ·  6.4 (6.2) FALSCH   N  93 ( 94) ·  4.2 (4.1)
+                                            | B  St 4   S  88 ( 87) ·  6.2 (6.2)   N  95 ( 94) ·  4.1 (4.1)
+Jägerkind          Grimmzahn                | A  St 5   S  91 ( 94) ·  6.6 (6.8) FALSCH   N  94 ( 94) ·  4.7 (4.5)
+                                            | B  St 5   S  95 ( 94) ·  6.8 (6.8)   N  95 ( 94) ·  4.5 (4.5)
+Jägerkind          Grak                     | A  St 6   S  97 ( 98) ·  7.4 (7.5)   N  97 ( 97) ·  5.2 (5.0)
+                                            | B  St 6   S  98 ( 98) ·  7.5 (7.5)   N  96 ( 97) ·  5.1 (5.0)
+Zauberlehrling     Rudel                    | A  St 1   S  97 ( 98) ·  5.4 (3.4) FALSCH   N  99 ( 99) ·  4.7 (2.6) FALSCH
+                                            | B  St 1   S  98 ( 98) ·  3.4 (3.4)   N  99 ( 99) ·  2.6 (2.6)
+Zauberlehrling     Kobold                   | A  St 1   S 100 (100) ·  3.9 (4.0)   N 100 (100) ·  3.7 (3.8)
+                                            | B  St 1   S 100 (100) ·  4.0 (4.0)   N 100 (100) ·  3.8 (3.8)
+Zauberlehrling     Wiedergänger             | A  St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.7 (3.7)
+                                            | B  St 2   S 100 (100) ·  3.4 (3.4)   N 100 (100) ·  3.7 (3.7)
+Zauberlehrling     Goblin-Späher            | A  St 2   S 100 (100) ·  4.0 (4.0)   N 100 (100) ·  3.5 (3.5)
+                                            | B  St 2   S 100 (100) ·  3.9 (4.0)   N 100 (100) ·  3.5 (3.5)
+Zauberlehrling     Skelett                  | A  St 2   S 100 (100) ·  5.4 (5.4)   N 100 (100) ·  4.1 (4.0)
+                                            | B  St 2   S 100 (100) ·  5.5 (5.4)   N 100 (100) ·  4.0 (4.0)
+Zauberlehrling     Wolf+Goblin-Späher       | A  St 2   S  94 ( 94) ·  6.5 (6.6)   N  95 ( 95) ·  5.0 (5.0)
+                                            | B  St 2   S  94 ( 94) ·  6.6 (6.6)   N  96 ( 95) ·  5.0 (5.0)
+Zauberlehrling     Riesenfledermaus         | A  St 3   S  97 ( 96) ·  6.1 (6.5) FALSCH   N  93 ( 92) ·  6.2 (6.5)
+                                            | B  St 3   S  97 ( 96) ·  6.5 (6.5)   N  91 ( 92) ·  6.5 (6.5)
+Zauberlehrling     Kobold+Goblin-Schamane   | A  St 3   S  99 (100) · 10.8 (10.8)   N 100 (100) ·  8.0 (8.0)
+                                            | B  St 3   S 100 (100) · 10.9 (10.8)   N 100 (100) ·  7.9 (8.0)
+Zauberlehrling     Riesenspinne             | A  St 4   S  99 (100) ·  4.6 (5.3) FALSCH   N 100 (100) ·  3.8 (4.0)
+                                            | B  St 4   S 100 (100) ·  4.8 (5.3) FALSCH   N 100 (100) ·  4.0 (4.0)
+Zauberlehrling     Krogg                    | A  St 4   S  73 ( 78) ·  7.8 (7.5) FALSCH   N  86 ( 88) ·  5.3 (5.1)
+                                            | B  St 4   S  78 ( 78) ·  7.4 (7.5)   N  87 ( 88) ·  5.1 (5.1)
+Zauberlehrling     Grimmzahn                | A  St 5   S  82 ( 85) ·  8.3 (8.3) FALSCH   N  89 ( 91) ·  5.9 (5.8)
+                                            | B  St 5   S  87 ( 85) ·  8.2 (8.3)   N  90 ( 91) ·  5.8 (5.8)
+Zauberlehrling     Grak                     | A  St 6   S  91 ( 91) ·  9.1 (9.2)   N  94 ( 95) ·  6.3 (6.2)
+                                            | B  St 6   S  92 ( 91) ·  9.2 (9.2)   N  95 ( 95) ·  6.3 (6.2)
+Klosterschüler     Rudel                    | A  St 1   S 100 (100) ·  5.6 (4.3) FALSCH   N 100 (100) ·  6.4 (3.8) FALSCH
+                                            | B  St 1   S 100 (100) ·  4.3 (4.3)   N 100 (100) ·  3.8 (3.8)
+Klosterschüler     Kobold                   | A  St 1   S 100 (100) ·  3.1 (3.1)   N 100 (100) ·  3.0 (3.0)
+                                            | B  St 1   S 100 (100) ·  3.1 (3.1)   N 100 (100) ·  3.0 (3.0)
+Klosterschüler     Wiedergänger             | A  St 2   S 100 (100) ·  4.2 (4.5)   N 100 (100) ·  4.3 (4.3)
+                                            | B  St 2   S 100 (100) ·  4.4 (4.5)   N 100 (100) ·  4.3 (4.3)
+Klosterschüler     Goblin-Späher            | A  St 2   S 100 (100) ·  4.1 (4.1)   N 100 (100) ·  3.2 (3.1)
+                                            | B  St 2   S 100 (100) ·  4.1 (4.1)   N 100 (100) ·  3.2 (3.1)
+Klosterschüler     Skelett                  | A  St 2   S 100 (100) ·  3.0 (3.1)   N 100 (100) ·  3.0 (3.1)
+                                            | B  St 2   S 100 (100) ·  3.1 (3.1)   N 100 (100) ·  3.0 (3.1)
+Klosterschüler     Wolf+Goblin-Späher       | A  St 2   S 100 (100) · 10.1 (10.5) FALSCH   N 100 ( 99) ·  7.8 (7.7)
+                                            | B  St 2   S 100 (100) · 10.7 (10.5)   N 100 ( 99) ·  7.9 (7.7)
+Klosterschüler     Riesenfledermaus         | A  St 3   S 100 (100) ·  7.0 (7.2)   N 100 (100) ·  8.4 (8.6)
+                                            | B  St 3   S 100 (100) ·  7.4 (7.2)   N 100 (100) ·  8.8 (8.6)
+Klosterschüler     Kobold+Goblin-Schamane   | A  St 3   S 100 (100) ·  7.8 (7.7)   N 100 (100) ·  6.1 (6.0)
+                                            | B  St 3   S 100 (100) ·  7.7 (7.7)   N 100 (100) ·  6.0 (6.0)
+Klosterschüler     Riesenspinne             | A  St 4   S 100 (100) ·  6.1 (6.6) FALSCH   N 100 (100) ·  5.4 (5.6)
+                                            | B  St 4   S 100 (100) ·  6.5 (6.6)   N 100 (100) ·  5.6 (5.6)
+Klosterschüler     Krogg                    | A  St 4   S 100 (100) ·  8.4 (8.4)   N 100 (100) ·  7.6 (7.1) FALSCH
+                                            | B  St 4   S 100 (100) ·  8.4 (8.4)   N 100 (100) ·  7.1 (7.1)
+Klosterschüler     Grimmzahn                | A  St 5   S 100 (100) ·  9.5 (9.9) FALSCH   N 100 (100) ·  8.9 (8.6)
+                                            | B  St 5   S 100 (100) ·  9.8 (9.9)   N 100 (100) ·  8.6 (8.6)
+Klosterschüler     Grak                     | A  St 6   S 100 (100) · 10.2 (10.3)   N 100 (100) ·  8.2 (8.4)
+                                            | B  St 6   S 100 (100) · 10.4 (10.3)   N 100 (100) ·  8.4 (8.4)
+Kräutersammler     Rudel                    | A  St 1   S  72 ( 77) ·  5.9 (4.2) FALSCH   N  70 ( 71) ·  6.7 (3.8) FALSCH
+                                            | B  St 1   S  75 ( 77) ·  4.2 (4.2)   N  72 ( 71) ·  3.7 (3.8)
+Kräutersammler     Kobold                   | A  St 1   S 100 (100) ·  3.7 (3.8)   N 100 (100) ·  3.4 (3.4)
+                                            | B  St 1   S 100 (100) ·  3.8 (3.8)   N 100 (100) ·  3.3 (3.4)
+Kräutersammler     Wiedergänger             | A  St 2   S 100 (100) ·  4.9 (5.1)   N 100 (100) ·  5.0 (5.0)
+                                            | B  St 2   S 100 (100) ·  5.1 (5.1)   N 100 (100) ·  4.9 (5.0)
+Kräutersammler     Goblin-Späher            | A  St 2   S  97 ( 98) ·  4.3 (4.4)   N  99 (100) ·  3.2 (3.1)
+                                            | B  St 2   S  98 ( 98) ·  4.3 (4.4)   N 100 (100) ·  3.1 (3.1)
+Kräutersammler     Skelett                  | A  St 2   S  42 ( 37) · 10.1 (10.3) FALSCH   N  57 ( 53) ·  8.2 (8.1) FALSCH
+                                            | B  St 2   S  37 ( 37) · 10.3 (10.3)   N  55 ( 53) ·  8.1 (8.1)
+Kräutersammler     Wolf+Goblin-Späher       | A  St 2   S  40 ( 39) ·  7.8 (8.0)   N  56 ( 58) ·  5.4 (5.3)
+                                            | B  St 2   S  40 ( 39) ·  7.9 (8.0)   N  57 ( 58) ·  5.4 (5.3)
+Kräutersammler     Riesenfledermaus         | A  St 3   S  97 ( 97) ·  5.0 (5.2)   N  88 ( 85) ·  5.3 (5.6) FALSCH
+                                            | B  St 3   S  97 ( 97) ·  5.2 (5.2)   N  85 ( 85) ·  5.7 (5.6)
+Kräutersammler     Kobold+Goblin-Schamane   | A  St 3   S  98 ( 99) ·  6.8 (6.8)   N 100 ( 99) ·  5.7 (5.7)
+                                            | B  St 3   S  99 ( 99) ·  6.9 (6.8)   N 100 ( 99) ·  5.8 (5.7)
+Kräutersammler     Riesenspinne             | A  St 4   S  82 ( 83) ·  6.1 (6.6) FALSCH   N  84 ( 84) ·  4.8 (5.0)
+                                            | B  St 4   S  83 ( 83) ·  6.6 (6.6)   N  84 ( 84) ·  5.1 (5.0)
+Kräutersammler     Krogg                    | A  St 4   S  60 ( 55) ·  7.9 (7.8) FALSCH   N  61 ( 68) ·  6.0 (5.9) FALSCH
+                                            | B  St 4   S  58 ( 55) ·  7.8 (7.8)   N  69 ( 68) ·  5.9 (5.9)
+Kräutersammler     Grimmzahn                | A  St 5   S  66 ( 59) ·  8.4 (8.3) FALSCH   N  59 ( 65) ·  6.3 (6.1) FALSCH
+                                            | B  St 5   S  60 ( 59) ·  8.3 (8.3)   N  63 ( 65) ·  6.0 (6.1)
+Kräutersammler     Grak                     | A  St 6   S  75 ( 67) ·  9.6 (9.5) FALSCH   N  76 ( 72) ·  6.9 (6.8) FALSCH
+                                            | B  St 6   S  69 ( 67) ·  9.6 (9.5)   N  70 ( 72) ·  6.8 (6.8)
+Schmiedelehrling   Rudel                    | A  St 1   S  97 ( 98) ·  4.2 (2.9) FALSCH   N  95 ( 96) ·  4.8 (2.8) FALSCH
+                                            | B  St 1   S  98 ( 98) ·  2.9 (2.9)   N  95 ( 96) ·  2.7 (2.8)
+Schmiedelehrling   Kobold                   | A  St 1   S 100 (100) ·  2.5 (2.6)   N 100 (100) ·  2.6 (2.7)
+                                            | B  St 1   S 100 (100) ·  2.6 (2.6)   N 100 (100) ·  2.7 (2.7)
+Schmiedelehrling   Wiedergänger             | A  St 2   S 100 (100) ·  3.6 (3.7)   N 100 (100) ·  3.6 (3.7)
+                                            | B  St 2   S 100 (100) ·  3.7 (3.7)   N 100 (100) ·  3.8 (3.7)
+Schmiedelehrling   Goblin-Späher            | A  St 2   S 100 (100) ·  3.0 (2.9)   N 100 (100) ·  2.8 (2.8)
+                                            | B  St 2   S 100 (100) ·  3.0 (2.9)   N 100 (100) ·  2.8 (2.8)
+Schmiedelehrling   Skelett                  | A  St 2   S 100 (100) ·  2.6 (2.6)   N 100 (100) ·  2.7 (2.8)
+                                            | B  St 2   S 100 (100) ·  2.6 (2.6)   N 100 (100) ·  2.8 (2.8)
+Schmiedelehrling   Wolf+Goblin-Späher       | A  St 2   S  84 ( 84) ·  5.8 (6.0)   N  82 ( 80) ·  4.8 (5.1)
+                                            | B  St 2   S  84 ( 84) ·  5.9 (6.0)   N  79 ( 80) ·  5.1 (5.1)
+Schmiedelehrling   Riesenfledermaus         | A  St 3   S  99 ( 99) ·  5.2 (5.4)   N  90 ( 88) ·  5.7 (6.1) FALSCH
+                                            | B  St 3   S  99 ( 99) ·  5.5 (5.4)   N  88 ( 88) ·  6.1 (6.1)
+Schmiedelehrling   Kobold+Goblin-Schamane   | A  St 3   S 100 (100) ·  6.3 (6.3)   N 100 (100) ·  4.8 (4.8)
+                                            | B  St 3   S 100 (100) ·  6.4 (6.3)   N 100 (100) ·  4.8 (4.8)
+Schmiedelehrling   Riesenspinne             | A  St 4   S  98 ( 99) ·  4.3 (4.8) FALSCH   N  97 ( 96) ·  3.8 (4.1)
+                                            | B  St 4   S  98 ( 99) ·  4.8 (4.8)   N  95 ( 96) ·  4.0 (4.1)
+Schmiedelehrling   Krogg                    | A  St 4   S  87 ( 89) ·  5.6 (5.7)   N  89 ( 92) ·  4.5 (4.5)
+                                            | B  St 4   S  90 ( 89) ·  5.6 (5.7)   N  92 ( 92) ·  4.4 (4.5)
+Schmiedelehrling   Grimmzahn                | A  St 5   S  90 ( 91) ·  6.0 (6.2)   N  87 ( 87) ·  5.1 (4.8)
+                                            | B  St 5   S  89 ( 91) ·  6.3 (6.2)   N  88 ( 87) ·  4.9 (4.8)
+Schmiedelehrling   Grak                     | A  St 6   S  95 ( 94) ·  6.8 (7.0)   N  93 ( 92) ·  5.4 (5.3)
+                                            | B  St 6   S  93 ( 94) ·  7.0 (7.0)   N  92 ( 92) ·  5.4 (5.3)
+Herumtreiber       Rudel                    | A  St 1   S  96 ( 97) ·  4.5 (3.2) FALSCH   N  95 ( 95) ·  4.9 (2.7) FALSCH
+                                            | B  St 1   S  96 ( 97) ·  3.2 (3.2)   N  97 ( 95) ·  2.7 (2.7)
+Herumtreiber       Kobold                   | A  St 1   S 100 (100) ·  2.7 (2.7)   N 100 (100) ·  2.8 (2.8)
+                                            | B  St 1   S 100 (100) ·  2.7 (2.7)   N 100 (100) ·  2.8 (2.8)
+Herumtreiber       Wiedergänger             | A  St 2   S 100 (100) ·  3.8 (3.9)   N 100 (100) ·  3.8 (3.9)
+                                            | B  St 2   S 100 (100) ·  3.9 (3.9)   N 100 (100) ·  3.9 (3.9)
+Herumtreiber       Goblin-Späher            | A  St 2   S 100 (100) ·  3.2 (3.2)   N 100 (100) ·  2.7 (2.8)
+                                            | B  St 2   S 100 (100) ·  3.2 (3.2)   N 100 (100) ·  2.8 (2.8)
+Herumtreiber       Skelett                  | A  St 2   S  87 ( 90) ·  7.6 (7.6) FALSCH   N  88 ( 90) ·  6.4 (6.5)
+                                            | B  St 2   S  90 ( 90) ·  7.7 (7.6)   N  89 ( 90) ·  6.5 (6.5)
+Herumtreiber       Wolf+Goblin-Späher       | A  St 2   S  77 ( 76) ·  6.4 (6.5)   N  81 ( 77) ·  5.0 (5.1) FALSCH
+                                            | B  St 2   S  74 ( 76) ·  6.5 (6.5)   N  79 ( 77) ·  5.2 (5.1)
+Herumtreiber       Riesenfledermaus         | A  St 3   S  99 (100) ·  3.8 (4.0)   N  97 ( 97) ·  4.4 (4.3)
+                                            | B  St 3   S  99 (100) ·  4.0 (4.0)   N  97 ( 97) ·  4.3 (4.3)
+Herumtreiber       Kobold+Goblin-Schamane   | A  St 3   S 100 (100) ·  5.2 (5.3)   N 100 (100) ·  4.4 (4.5)
+                                            | B  St 3   S 100 (100) ·  5.2 (5.3)   N 100 (100) ·  4.5 (4.5)
+Herumtreiber       Riesenspinne             | A  St 4   S  95 ( 97) ·  4.6 (5.2) FALSCH   N  96 ( 95) ·  4.1 (4.3)
+                                            | B  St 4   S  97 ( 97) ·  5.2 (5.2)   N  97 ( 95) ·  4.3 (4.3)
+Herumtreiber       Krogg                    | A  St 4   S  81 ( 85) ·  6.1 (6.1) FALSCH   N  84 ( 87) ·  5.1 (4.9)
+                                            | B  St 4   S  83 ( 85) ·  6.1 (6.1)   N  87 ( 87) ·  4.9 (4.9)
+Herumtreiber       Grimmzahn                | A  St 5   S  88 ( 84) ·  6.4 (6.7) FALSCH   N  84 ( 82) ·  5.3 (5.2)
+                                            | B  St 5   S  87 ( 84) ·  6.6 (6.7)   N  83 ( 82) ·  5.1 (5.2)
+Herumtreiber       Grak                     | A  St 6   S  90 ( 90) ·  7.5 (7.6)   N  91 ( 89) ·  5.8 (5.8)
+                                            | B  St 6   S  88 ( 90) ·  7.7 (7.6)   N  89 ( 89) ·  5.8 (5.8)
+Wanderer           Rudel                    | A  St 1   S  99 ( 99) ·  3.9 (2.8) FALSCH   N  96 ( 97) ·  4.8 (2.8) FALSCH
+                                            | B  St 1   S  99 ( 99) ·  2.8 (2.8)   N  96 ( 97) ·  2.8 (2.8)
+Wanderer           Kobold                   | A  St 1   S 100 (100) ·  2.4 (2.4)   N 100 (100) ·  2.4 (2.6)
+                                            | B  St 1   S 100 (100) ·  2.4 (2.4)   N 100 (100) ·  2.5 (2.6)
+Wanderer           Wiedergänger             | A  St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.3 (3.3)
+                                            | B  St 2   S 100 (100) ·  3.5 (3.4)   N 100 (100) ·  3.3 (3.3)
+Wanderer           Goblin-Späher            | A  St 2   S 100 (100) ·  2.9 (2.9)   N 100 (100) ·  2.6 (2.6)
+                                            | B  St 2   S 100 (100) ·  2.8 (2.9)   N 100 (100) ·  2.7 (2.6)
+Wanderer           Skelett                  | A  St 2   S 100 (100) ·  3.2 (3.3)   N 100 (100) ·  3.0 (2.9)
+                                            | B  St 2   S 100 (100) ·  3.3 (3.3)   N 100 (100) ·  3.0 (2.9)
+Wanderer           Wolf+Goblin-Späher       | A  St 2   S  89 ( 90) ·  5.7 (5.6)   N  85 ( 82) ·  4.7 (5.0) FALSCH
+                                            | B  St 2   S  92 ( 90) ·  5.7 (5.6)   N  82 ( 82) ·  5.0 (5.0)
+Wanderer           Riesenfledermaus         | A  St 3   S  99 ( 99) ·  4.8 (5.1)   N  91 ( 91) ·  5.4 (5.8) FALSCH
+                                            | B  St 3   S  99 ( 99) ·  5.1 (5.1)   N  90 ( 91) ·  5.8 (5.8)
+Wanderer           Kobold+Goblin-Schamane   | A  St 3   S 100 (100) ·  5.8 (5.6)   N 100 (100) ·  4.5 (4.6)
+                                            | B  St 3   S 100 (100) ·  5.8 (5.6)   N 100 (100) ·  4.5 (4.6)
+Wanderer           Riesenspinne             | A  St 4   S  99 ( 99) ·  4.0 (4.5) FALSCH   N  97 ( 97) ·  3.5 (3.6)
+                                            | B  St 4   S  99 ( 99) ·  4.4 (4.5)   N  97 ( 97) ·  3.6 (3.6)
+Wanderer           Krogg                    | A  St 4   S  92 ( 93) ·  5.2 (5.2)   N  92 ( 93) ·  4.4 (4.3)
+                                            | B  St 4   S  93 ( 93) ·  5.2 (5.2)   N  93 ( 93) ·  4.2 (4.3)
+Wanderer           Grimmzahn                | A  St 5   S  93 ( 92) ·  5.4 (5.8) FALSCH   N  90 ( 91) ·  4.7 (4.6)
+                                            | B  St 5   S  92 ( 92) ·  5.8 (5.8)   N  91 ( 91) ·  4.6 (4.6)
+Wanderer           Grak                     | A  St 6   S  98 ( 96) ·  6.1 (6.5) FALSCH   N  97 ( 95) ·  4.9 (4.9)
+                                            | B  St 6   S  96 ( 96) ·  6.4 (6.5)   N  96 ( 95) ·  4.8 (4.9)
+
+== git bisect log (bisect-rudel-log.txt)
+git bisect start '164c7696c5' 'f10cb7f0ce'
+git bisect bad 34c34d6fb03ccdad798942ae6fee27a5c1994227
+git bisect bad dc108fb7ad808c447d30dd2bf5f3a22007c31a7f
+git bisect skip 8b793118d9a1bc0f9730bef6591f4fdc4e6d34e3
+git bisect skip 7a35d2b95e55ab21c183542aa72d4c36885c457f
+git bisect good 1f2ba8193e7f284b16f5e438f5551cdede64fc06
+git bisect good e7351f2b9edffe5aa210c1a14c8943aad800478c
+git bisect bad 565f0dcc60e4856eaec3244b8ed92429a04e593b
+git bisect bad 823293fae5783ed27d72a74fece1b124a6e4fe60
+git bisect good 372ff079b7bc48800641f717bbe0c38e7a731c0f
+git bisect bad 6fe80dbd2e9bc7bbed54bd6f8f103bc7d6127303
+git bisect bad b9cdd7e75177eb7d22ea5fb25f424e4a33907e93
+git bisect bad 846acafc2287f06642d65fd67f80000f3d275513
+git bisect good 5c9531482cc0dd0b8257789e829e6a228e11ef1a
+git bisect good ec22eecbb0edef657c79009cd300f1ff16fadccf
+git bisect good 081a60d0485f2da137218516868cbad1633f068e
+git bisect bad 9058ed9208e236cabc45a1e0cb36825cd44cb9a9
+# first bad commit: [9058ed9208e236cabc45a1e0cb36825cd44cb9a9] 1275 (1352a A): Taumeln, ein Fünftel Lebensverlust seit der Ansage lässt den großen Schlag ins Leere gehen
+
+== git bisect log (bisect-runden-log.txt)
+git bisect start '164c7696c5' '9058ed9208'
+git bisect good bfd7f7e1d22036ca17278c9ecfd9a5602dc604fe
+git bisect good 2b050c0bcb3040cbfa91b0481ead146372b77944
+git bisect good 03f6a8ac121aedea1f274ced745ad0d74a314010
+git bisect good 5a5333d7c8604836867228ec27c9930473a27742
+git bisect good e97834e9588e87be67a7742aacf7bc43d98b1fb7
+git bisect bad 17dfca213a88d212b2d0583824ebc16367c5fae0
+git bisect bad 8157c05e4fd47c350bffbadc33128f746ffd62ce
+git bisect bad 4f4ecdaa9c2ebcef33a7dcb9a3092e7a19f37aaf
+git bisect bad baacb418043feb153b7cf3a09d3e4cd361c407dd
+git bisect bad fa0d2ec5d21c07380888ba1ea3932a2dad7959c1
+git bisect bad 46388d073f210eb8249afd3678c1684e955045af
+git bisect bad 0179cdc0cd2c69b392b3074a96c4509d2c4a4dca
+git bisect bad 8a48e3e0ee42ecfe40e2ca9681c05cd6c65842bc
+git bisect good 842219956b32e93d6c2a6a35d98c4f643af79787
+# first bad commit: [8a48e3e0ee42ecfe40e2ca9681c05cd6c65842bc] 1589.2: Arena Stufe 1 unsichtbar (arena.gd), Ziel je Denkweise, Flucht Abschnitt 6, Lohn A
+
+== git bisect log (bisect-runden2-log.txt)
+git bisect start '842219956b' 'f10cb7f0ce'
+git bisect good 21f96234e9d2d030fb68f9b1208e2c8136c139af
+git bisect bad 083e82c3bc929522c716b34464cc8dbbc817e5f0
+git bisect bad aeac8f8b774c541069ce6cfe09c5d731e651a95b
+git bisect bad 6416795264c711eed754a109d44046cb8820bf75
+git bisect bad e1cb1d67a9fb833d0afde75df31e4036f4706f02
+git bisect bad d2552e46ea0d5e8250e33af1586980d88dd1a0f5
+git bisect bad 534f37f4980ea6a65f78642a98e8071355a16b47
+git bisect bad e13f4011fc9502bb040e08e7841e27fa8358d42a
+git bisect bad aaf0a63fb7e7bb107e2bef59c91fe0a36fb0fa32
+git bisect bad fa3822a89c02c586c5be7a74a285ef833437a0ca
+git bisect good c73cff80883753f826c8c7581315d2dea5c88673
+git bisect bad 6883f4199f0679c2d43f8cb473784b41ab7920e0
+git bisect bad 1c1cb5bf5b554ed43d993c5f54f0f9a7946e3737
+# first bad commit: [1c1cb5bf5b554ed43d993c5f54f0f9a7946e3737] 1488: Merkmale je Exemplar – beim Kampfbeginn höchstens ein Merkmal je Gegner, Anzeige am Namen nach Lesestufe
+
+== git bisect log (bisect-spinne-log.txt)
+git bisect start '00017ed941' 'f10cb7f0ce'
+git bisect bad d364668a1f47ac29ff1e78b5a7d2ff7b437ebbc7
+git bisect bad dc108fb7ad808c447d30dd2bf5f3a22007c31a7f
+git bisect skip 8b793118d9a1bc0f9730bef6591f4fdc4e6d34e3
+git bisect skip 7a35d2b95e55ab21c183542aa72d4c36885c457f
+git bisect good 1f2ba8193e7f284b16f5e438f5551cdede64fc06
+git bisect good e7351f2b9edffe5aa210c1a14c8943aad800478c
+git bisect bad 565f0dcc60e4856eaec3244b8ed92429a04e593b
+git bisect bad 823293fae5783ed27d72a74fece1b124a6e4fe60
+git bisect good 372ff079b7bc48800641f717bbe0c38e7a731c0f
+git bisect bad 6fe80dbd2e9bc7bbed54bd6f8f103bc7d6127303
+git bisect bad b9cdd7e75177eb7d22ea5fb25f424e4a33907e93
+git bisect bad 846acafc2287f06642d65fd67f80000f3d275513
+git bisect good 5c9531482cc0dd0b8257789e829e6a228e11ef1a
+git bisect good ec22eecbb0edef657c79009cd300f1ff16fadccf
+git bisect good 081a60d0485f2da137218516868cbad1633f068e
+git bisect bad 9058ed9208e236cabc45a1e0cb36825cd44cb9a9
+# first bad commit: [9058ed9208e236cabc45a1e0cb36825cd44cb9a9] 1275 (1352a A): Taumeln, ein Fünftel Lebensverlust seit der Ansage lässt den großen Schlag ins Leere gehen
