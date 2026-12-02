@@ -1,6 +1,6 @@
-# 2179 Film (Auftrag 2179 Umsetzen 3): Probekampf Wolfsrudel von der Seite (wie sollbild_784 KAMERA=seite); Wolf 1 hat 1 Leben und
+# 2179 Film (Auftrag 2179 Umsetzen 3): Probekampf Wolfsrudel in der Spielansicht; Wolf 1 hat 1 Leben und
 # keine Abwehr, damit der Held ihn mit dem ersten Hieb tötet; danach stehen die anderen Wölfe neben ihm. Gezeigt wird, wohin Held und
-# Söldnerin danach blicken. Ohne Bild (headless) nur die Zeitmarken. FILM_TEXT steht oben im Bild (alt/neu, Commit).
+# Söldnerin danach blicken. Ansicht: die Kampfort-Linse wie im Spiel (Sokrates 10:57 zu 2179-Ü17), keine eigene Kamera. Ohne Bild (headless) nur die Zeitmarken. FILM_TEXT steht oben im Bild (alt/neu, Commit).
 # Aufruf: im Ordner godot, SEED=7, FILM_S=40: --fixed-fps 30 --write-movie x.avi -s res://tests/film_2179.gd
 extends SceneTree
 
@@ -42,7 +42,6 @@ func _lauf() -> void:
 		if not Signatur.wache(kf, self, "Film 2179"):
 			quit(1)
 			return
-		_kamera_seite()
 		var deck := CanvasLayer.new()
 		deck.layer = 100
 		var l := Label.new()
@@ -106,45 +105,3 @@ func _links_stellen() -> void:
 		kf.platz_eigen[id] = Mars.FRONT
 		f._face(Vector3(h.position.x - pos.x, 0.0, h.position.z - pos.z))
 		print("LINKS %s %.0f° links, %.2f m" % [id, winkel[id], abstand])
-	if DisplayServer.get_name() != "headless":
-		_kamera_vorn(vor)
-
-
-## 2179 (Prüfer Sven 10:00: von der Seite stand die Kamera rechts von Ansgar, die Wölfe links dahinter verdeckt): ab dem Zug des
-## Helden schräg von vorn links (45° neben seinem Blick, zwischen Wolf 1 vorn und den Wölfen links), flach (15°), der Held mittig; die Wölfe links stehen neben ihm im Bild
-func _kamera_vorn(vor: Vector3) -> void:
-	var h = kf.figures["hero"]
-	var vs: Vector2 = root.get_visible_rect().size
-	var cam := Camera3D.new()
-	kf.add_child(cam)
-	cam.fov = 40.0
-	var hfov := 2.0 * atan(tan(deg_to_rad(cam.fov) / 2.0) * vs.x / vs.y)
-	var d: float = 3.6 / tan(hfov / 2.0)
-	var z: Vector3 = h.position + Vector3(0, 1.0, 0)
-	var r: Vector3 = vor.rotated(Vector3.UP, deg_to_rad(45.0))
-	cam.position = z + r * d * cos(deg_to_rad(15.0)) + Vector3(0, d * sin(deg_to_rad(15.0)), 0)
-	cam.look_at(z)
-	cam.make_current()
-	kf.ink_ziel = z
-
-
-## wie sollbild_784 _kamera_seite: flach (15°) von der Seite auf Held und ersten Gegner
-func _kamera_seite() -> void:
-	var held = kf.figures.get("hero")
-	var gegner = kf.figures.get("wolf1")
-	if held == null or gegner == null:
-		return
-	var vs: Vector2 = root.get_visible_rect().size
-	var cam := Camera3D.new()
-	kf.add_child(cam)
-	cam.fov = 40.0
-	var zu: Vector3 = gegner.position - held.position
-	zu.y = 0.0
-	var quer := zu.normalized().cross(Vector3.UP)
-	var hfov := 2.0 * atan(tan(deg_to_rad(cam.fov) / 2.0) * vs.x / vs.y)
-	var d: float = 3.2 / tan(hfov / 2.0)     # 2179: der Held mittig, je Seite gut 3 m
-	var z: Vector3 = held.position + Vector3(0, 1.0, 0)
-	cam.position = z + quer * d * cos(deg_to_rad(15.0)) + Vector3(0, d * sin(deg_to_rad(15.0)), 0)
-	cam.look_at(z)
-	cam.make_current()
-	kf.ink_ziel = z
