@@ -1722,3 +1722,4 @@
 2026-12-02 17:38:19	startsperre	Startsperre fehlt (750 A): für Sokrates steht in den letzten 10 Minuten keine „Startsperre … Start Sokrates“ auf main (letzte 02.12., 16:33). Ford: erst `python3 tools/lauf.py --sperre --besetzung`, p	HEAD
 2026-12-02 17:49:11	commit-pruefung	VORGANGSARCHIV.md: Telegram-Nachricht 5356 steht schon im Archiv; eine andere Sitzung hat das Urteil eingetragen, deinen Eintrag weglassen (1228)	main
 2026-12-02 20:22:04	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	HEAD
+2026-12-02 20:22:07	probelauf	725 (D72): Ziel `cd $S/$w/godot` kann der Haken nicht auflösen; Figurenstand (513.1), Parse (464) und Zählung (621 A) liefen sonst im falschen Ordner und ließen durch. Ziel ausschreiben (`cd /home/use	HEAD
