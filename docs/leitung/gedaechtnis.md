@@ -19,13 +19,13 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Chef 17:36: erst Ursache, warum der Meldeweg früher trug und an Tag 3 riss (Hilfsprüfung läuft seit 17:37, Bericht an Sokrates), dann kleinste Regel, gegengeprüft von einem Regelkundigen, dann Vorlage. Ursachen bisher: Uhr aus 12:46–16:38; Besetzung veraltet; Fragen nur im eigenen Chat.
+- Beim Chef: Meldeweg (Telegram 17:49, zweimal gegengeprüft, trägt): 👍 = Weckzeilen-Satz ins Feld Zurück (Arbeitsplaner.md Punkt 7). Ursache: Lauf 13:43–16:33 aus, Disponent und Wache meldeten nicht laut (Kern Büro:3, Wache:7; ihnen gesagt 17:50).
 - Bei jeder Chefnachricht: list_sessions (BLOCKED, needs_action) lesen, nicht nur Übergaben.
 - 2179 gebilligt 16:38, Probemischung rot (abstand_567), Karin bessert nach (2179-Ü35), dann mischt Sokrates (ohne bilder/). 2184 geht mit.
 - 2188.1 Lena fertig, Prüfer Arne (2188.1-Ü4), dann Tafeln an den Chef. Danach 2188.2.
 - Reihe (Chef 17:10): Plätze Lena, Karin; danach 2182, dann 1720 (Auftrag steht, Deckel 15 $ ab 07:34).
 - 2193 A gilt: Werkzeugstopp; Sperre in commit-pruefung beim Arbeitsplaner (2193-Ü1, 5 $).
-- 1564 Bild Höhlenteich beim Chef (16:41). 1709 ruht bis 05.12., 2090 ruht (Chef).
+- 1564 auf main (d9a251d406). 1709 ruht bis 05.12., 2090 ruht (Chef).
 - Wurfmittel-Vorlage (Chef 13:14: trifft Wurf immer?) noch offen.
 - 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build sichten.
 
