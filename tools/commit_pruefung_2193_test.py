@@ -1,6 +1,6 @@
 # 2193 (Chef 02.12., 16:38; Weg c Sokrates 20:14): ein Commit auf main, der tools/*.py und tools/*.sh (oberste Ebene, ohne *_test.py)
 # wachsen lässt, hält an, wenn er nicht im selben Commit eine Chefwort-Zeile mit Zeit unter „## Chefworte“ einer docs/vorgang/NR.md
-# hinzufügt. Aufruf: python3 tools/commit_pruefung_2193_test.py
+# hinzufügt (oder der Commit direkt davor, Weg b Sokrates 21:20). Aufruf: python3 tools/commit_pruefung_2193_test.py
 import os, subprocess, sys, tempfile
 HIER = os.path.dirname(os.path.abspath(__file__))
 PR = os.path.join(HIER, "commit-pruefung.py")

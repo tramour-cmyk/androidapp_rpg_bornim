@@ -260,7 +260,7 @@ def wachstum(dat):
     return aus
 
 # 2193 (Chef 02.12., 16:38; Weg c Sokrates 20:14): Betriebswerkzeuge (tools/*.py, tools/*.sh, oberste Ebene, ohne *_test.py) wachsen
-# auf main, auch im Merge, nur mit einer neuen Chefwort-Zeile mit Zeit unter „## Chefworte“ einer docs/vorgang/NR.md im selben Commit.
+# auf main, auch im Merge, nur mit einer neuen Chefwort-Zeile mit Zeit unter „## Chefworte“ einer docs/vorgang/NR.md im selben Commit. Weg b (21:20): auch im Commit direkt davor.
 BETRIEBSWERKZEUG = re.compile(r"tools/[^/]+\.(py|sh)$")
 CHEFWORT_ZEILE = re.compile(r"- \*\*\d\d\.\d\d\.,? \d\d:\d\d\*\*, Chef\b")
 
@@ -274,9 +274,12 @@ def werkzeug_wachstum(dat):
     w = [(p, git("show", ":" + p).count("\n") - git("show", "HEAD:" + p).count("\n"))
          for s, p in dat if BETRIEBSWERKZEUG.match(p) and not p.endswith("_test.py")]
     if sum(d for _, d in w) <= 0: return None
-    if any(s != "D" and re.match(r"docs/vorgang/[^/]+\.md$", p) and _chefworte(":", p) - _chefworte("HEAD:", p) for s, p in dat): return None
+    vg = lambda ps: [p for p in ps if re.match(r"docs/vorgang/[^/]+\.md$", p)]
+    if any(_chefworte(":", p) - _chefworte("HEAD:", p) for p in vg(p for s, p in dat if s != "D")): return None
+    # Weg b (Sokrates 02.12., 21:20): vorgang.py chefwort committet selbst, darum zählt auch der Commit direkt davor
+    if any(_chefworte("HEAD:", p) - _chefworte("HEAD~1:", p) for p in vg(git("diff", "--name-only", "--no-renames", "HEAD~1", "HEAD").split())): return None
     return ("Betriebswerkzeuge wachsen auf main um %d Zeilen (%s) ohne neue Chefwort-Zeile mit Zeit unter „## Chefworte“ einer "
-            "docs/vorgang/NR.md im selben Commit (`vorgang.py chefwort NR`; 2193, Chef 02.12., 16:38)"
+            "docs/vorgang/NR.md im selben Commit oder im Commit direkt davor (`vorgang.py chefwort NR`; 2193, Chef 02.12., 16:38)"
             % (sum(d for _, d in w), ", ".join("%s %+d" % (p, d) for p, d in w if d)))
 
 # 1765 (Kerntest-Haken, 1727 Bauliste 7.1; CLAUDE.md „vor jedem Code-Commit Kerntests mit Exit-Code“): Code-Commit ohne grünen
