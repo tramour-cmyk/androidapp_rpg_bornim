@@ -739,12 +739,12 @@ Gelesen in: Sim.
 | `umriss_vierbeiner` | 0,45 | – | `regeln/arena.gd:70`, `regeln/kerbe.gd:183` |
 | `reichweite_mensch` | 0,75 | – | `regeln/arena.gd:157`, `regeln/arena.gd:187`, +1 |
 | `schussweite` | – | Grenze fern/weit in Metern; ohne Quelle null (Frage 1589.2): dann ist in der Arena keiner weit | – |
-| `traegheit_m` | 1 | Abschnitt 3 'deutlich besser', Zahlen aus Jerrys Ergaenzung (4) im Regelblatt: 1 m naeher oder ein Viertel weniger Leben; nur Schwelle fuer den Wechsel, 'gleicher Abstand' (Instinkt) heisst gleich (Spanne ohne Quelle, Frage 1589.2) | `regeln/arena.gd:310` |
-| `traegheit_leben` | 0,25 | – | `regeln/arena.gd:313` |
-| `fern_nah_ungunst` | -25 | 1a: Fernwaffe, waehrend ein Gegner nah steht; Vorschlag die uebliche Ungunst, Endwert 1589.6 (444) | `regeln/arena.gd:339` |
-| `rudel_besiegt` | 0,5 | – | `regeln/arena.gd:355` |
-| `allein_leben` | 0,25 | – | `regeln/arena.gd:361` |
-| `schritt_m` | 0,69 | 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge) | `regeln/arena.gd:196` |
+| `traegheit_m` | 1 | Abschnitt 3 'deutlich besser', Zahlen aus Jerrys Ergaenzung (4) im Regelblatt: 1 m naeher oder ein Viertel weniger Leben; nur Schwelle fuer den Wechsel, 'gleicher Abstand' (Instinkt) heisst gleich (Spanne ohne Quelle, Frage 1589.2) | `regeln/arena.gd:315` |
+| `traegheit_leben` | 0,25 | – | `regeln/arena.gd:318` |
+| `fern_nah_ungunst` | -25 | 1a: Fernwaffe, waehrend ein Gegner nah steht; Vorschlag die uebliche Ungunst, Endwert 1589.6 (444) | `regeln/arena.gd:344` |
+| `rudel_besiegt` | 0,5 | – | `regeln/arena.gd:360` |
+| `allein_leben` | 0,25 | – | `regeln/arena.gd:366` |
+| `schritt_m` | 0,69 | 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge) | `regeln/arena.gd:201` |
 | `kerbe_weg_schritte` | 3 | 2170 Stufe 2: Schritte je Kerbe für den Weg (Kerbensystem an), jede Kerbe außer einer (Rechnung Stufe 1); Name nach LISTE-GLOSSAR.md (Kerbe, nicht Glut) | `regeln/arena.gd:111` |
 | `reichweite_wert` | treffer | 2170 Stufe 2: welcher Wert aus reichweite_je_angriff als Reichweite gilt, treffer (Spitze im Trefferbild) oder stand (Stand im Spiel beim Aufschlag); fehlt er, gilt der andere. OFFEN, Frage 2170 (f); Film in beiden Fassungen | `regeln/arena.gd:93` |
 | `reichweite_art_offen` | Grabhund, Riesen-Hundertfüßer, Riesenegel, Riesenfledermaus, Riesenspinne, Wiedergänger:hemd, Wiedergänger:kette, Wiedergänger:lumpen, Wildschwein | – | – |
@@ -885,7 +885,7 @@ Gelesen in: `regeln/arena.gd:96`
 
 #### arena.reichweite_je_angriff.Goblin
 
-Gelesen in: `regeln/arena.gd:25`, `regeln/arena.gd:358`
+Gelesen in: `regeln/arena.gd:25`, `regeln/arena.gd:363`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
