@@ -19,7 +19,7 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Vorlage an den Chef (angekündigt 17:36): Regel in Profilen „Wer fertig ist, fragt oder feststeckt, schreibt es zusätzlich per send_message an den Disponenten“. Ursachen heute: Disponentenuhr aus 12:46–16:38; ARBEIT-BESETZUNG veraltet (Hugo archiviert, Lena/Karin/Arne fehlen); Fragen nur im eigenen Chat (Lena, Axel). Stundenprüfung: create_trigger verweigert, Chef gefragt.
+- Chef 17:36: erst Ursache, warum der Meldeweg früher trug und an Tag 3 riss (Hilfsprüfung läuft seit 17:37, Bericht an Sokrates), dann kleinste Regel, gegengeprüft von einem Regelkundigen, dann Vorlage. Ursachen bisher: Uhr aus 12:46–16:38; Besetzung veraltet; Fragen nur im eigenen Chat.
 - Bei jeder Chefnachricht: list_sessions (BLOCKED, needs_action) lesen, nicht nur Übergaben.
 - 2179 gebilligt 16:38, Probemischung rot (abstand_567), Karin bessert nach (2179-Ü35), dann mischt Sokrates (ohne bilder/). 2184 geht mit.
 - 2188.1 Lena fertig, Prüfer Arne (2188.1-Ü4), dann Tafeln an den Chef. Danach 2188.2.
