@@ -1,6 +1,6 @@
 # 2188 Schritt 1: Regelseite der Ebene (Entwurf)
 
-Stand 02.12., 12:56 (Reichweite je Angriff, Chef 12:55), Entwurf zum Billigen, gegengeprüft (unbeteiligter Prüfer 12:34, eingearbeitet). Grundlage: `DESIGN-GEGNER.md` 11a (Chef 02.12., 12:00, 12:19, 12:22). Drei Schichten: Regeln → Ebene → 3D nur Darstellung (11a). **VORSCHLAG** heißt: noch nicht entschieden, Frage in Abschnitt 9.
+Stand 02.12., 13:20. **Gebilligt** (Chef 13:14, „passt so, 👍“; Reichweite je Angriff Chef 12:55): alle VORSCHLÄGE gelten wie in Abschnitt 9. Gegengeprüft 12:34 und 13:16 (unbeteiligte Prüfer); Funde 13:16 eingearbeitet, Klarstellungen der Leitung mit „Leitung 13:20“. Grundlage: `DESIGN-GEGNER.md` 11a (Chef 02.12., 12:00, 12:19, 12:22). Drei Schichten: Regeln → Ebene → 3D nur Darstellung (11a). **VORSCHLAG** heißt: Vorschlag der Leitung, mit Abschnitt 9 gebilligt.
 
 ## 1. Ebene
 
@@ -13,12 +13,12 @@ Stand 02.12., 12:56 (Reichweite je Angriff, Chef 12:55), Entwurf zum Billigen, g
 
 - **Punkt** (x, y) in Metern; nur die Ebene setzt ihn, 3D liest ihn ab (11a Schritt 2).
 - **Form,** am Modell gemessen: Menschengestalten Kreis r 0,3 m; Tiere und Untiere Kapsel mit Halbmesser r, Länge, Achse (längs, quer) und Vorderkante `vorn` (GEGNER 1, Chef 25.11., 09:55; `werte.json` `kapsel_je_art`, Messung 2170 vom 01.12.).
-- **Höhe** in Metern: Völker aus `LISTE-FIGUREN.md` 153 (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen 7 % kleiner), Goblin 1,08 (`LISTE-FIGUREN.md` 348). Gegnerarten sind nicht gemessen: VORSCHLAG, in Schritt 2 mit derselben Messung wie die Kapsel (`godot/tests/abstand_2170.gd`).
+- **Höhe** in Metern: Völker aus `LISTE-FIGUREN.md` 153 (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen 7 % kleiner), Goblin 1,08 (`LISTE-FIGUREN.md` 348). Gegnerarten sind nicht gemessen: VORSCHLAG, in Schritt 2 zuerst mit derselben Messung wie die Kapsel (`godot/tests/abstand_2170.gd`) und in den Katalog; bis dahin nutzen Tests der Schussbahn feste Testhöhen im Test selbst (Leitung 13:20).
 - **Blickrichtung** als Winkel in der Ebene. Die Vorderkante liegt in Blickrichtung. Ein Gegner schaut zu seinem Ziel (11a Gerüst 2; GEGNER 5 „Blick“).
 - **Sichtfeld** (Chef 02.12., 12:30): Winkel um die Blickrichtung, dazu „Kopf drehen“ (ja/nein, Zusatzwinkel). Manche Tiere sehen mit gedrehtem Kopf mehr, das kostet eine Handlung. Nur als Feld; die Regel kommt später. VORSCHLAG Startwert: 120° für alle, Kopf drehen +90°.
 
 **Ort der Werte** (Chef 02.12., 12:30): Diese Seite legt nur Arten und Regelzahlen fest (Formarten, Angriffsarten mit Reichweite und Form, Schussweiten, Schritt). Die Werte je Figur (Form, Höhe, Sichtfeld, Angriffe) stehen im Figurenkatalog (Vorgang 649, `LISTE-FIGURENKATALOG-649.md`, erzeugte Seite `LISTE-FIGUREN.md`); die Ebene liest nur von dort.
-- **Widerspruch:** Der Katalog sagt in Punkt 6 „Nicht in den Katalog: Modellmaße“ (`LISTE-FIGURENKATALOG-649.md` 14). Das Chefwort vom 02.12., 12:30 ersetzt ihn für Form und Höhe (Frage 9.11).
+- **Widerspruch:** Der Katalog sagt in Punkt 6 „Nicht in den Katalog: Modellmaße“ (`LISTE-FIGURENKATALOG-649.md` 14). Das Chefwort vom 02.12., 12:30 ersetzt ihn für Form und Höhe (Frage 9.7).
 - Was heute doppelt steht: Anhang.
 
 ## 3. Angriffe
@@ -39,8 +39,8 @@ Reichweite und Form je Angriffsart (VORSCHLAG; Winkel und Trefferzeitpunkt ungem
 | Schwerthieb | normal | Bogen −60° bis +60°, Anfang | Held Langschwert 0,87; Goblin 1,03; Skelett 1,35–1,38 | **1,0** | Mitte Held und Goblin; Skelett schlägt im Bild mit Ausfallschritt (Ausreißer nach oben) |
 | Stich (Schwert) | normal | Linie | Held Langschwert 1,07 | **1,1** | gemessen, gerundet |
 | Stab | normal | Bogen −60° bis +60°, Anfang | Held 0,62 (weiteste 0,90); Schamane 0,30 | **1,0** | Länge normal wie das Schwert; die Messung zeigt nur den Griff der Bewegung |
-| Speer | lang | Linie | Skelett-Speer 1,49; Kobold 0,89 (weiteste 1,19) | **1,5** | Skelett; Kobold führt im Bild einen Hieb statt Stoß (Ausreißer nach unten) |
-| große Waffe | lang | Bogen −90° bis +90°, Ende (schwerer Schwung braucht Anlauf) | Grak (Axt) 1,55; Krogg (Morgenstern) 2,11 | **1,5** | Grak; Krogg ist zu lang, weil seine Kapsel zu klein ist (r 0,32 gegen Kasten 3,65 × 1,41 m, `werte.json` `_umriss_gemessen`), Frage 9.8 |
+| Speer | lang | Linie | Skelett-Speer 1,49; Kobold 0,89 (weiteste 1,19) | **1,5** | Skelett; beide sind im Bild als Hieb gemessen, nicht als Stoß (`werte.json` `Skelett:speer` Hieb); der Stoß wird neu gemessen wie Krogg und Grak (Leitung 13:20) |
+| große Waffe | lang | Bogen −90° bis +90°, Ende (schwerer Schwung braucht Anlauf) | Grak (Axt) 1,55; Krogg (Morgenstern) 2,11 | **1,5** | Grak; Krogg ist zu lang, weil seine Kapsel zu klein ist (r 0,32 gegen Kasten 3,65 × 1,41 m, `werte.json` `_umriss_gemessen`), Frage 9.1 |
 
 Schussweite (VORSCHLAG; heute alle `null`, `werte.json` `schussweite_je`): Ein Schuss geht bis zur Schussweite, gemessen ab dem eigenen Punkt.
 
@@ -49,7 +49,7 @@ Schussweite (VORSCHLAG; heute alle `null`, `werte.json` `schussweite_je`): Ein S
 | Bogen, Kurzbogen (Held, Söldner, Späher) | **15** | reicht über den ganzen Kampfort (Diagonale 12,8 m); es begrenzen nur Rand und Schussbahn |
 | Armbrust | **15** | wie Bogen |
 | Zauber (Funkenpfeil, Arkanpfeil, Schamane) | **15** | wie Bogen |
-| Wurf, Netz der Spinne, Säure der Schnecke | **5** | bisherige Regel: nah + 2 Felder (`werte.json` `kerbe` `schuss_felder` 2 × Feld 2,23 m ≈ 4,5 m), gerundet |
+| Wurf, Netz der Spinne, Säure der Schnecke | **5** | angelehnt an die bisherige Regel nah + 2 Felder (`werte.json` `kerbe` `schuss_felder` 2 × Feld 2,23 m ≈ 4,5 m, dort ab der Nahgrenze gezählt); jetzt ab dem eigenen Punkt, gerundet |
 
 Fernwaffe, während ein Gegner nah steht: Ungunst −25 (GEGNER 1a; `werte.json` `fern_nah_ungunst`).
 
@@ -84,16 +84,16 @@ Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `f
 - **Weg je Zug in Schritten** (GEGNER 1, Abstände 6). **Widerspruch:** `DESIGN-GLUT.md` Regel 2 sagt frei schnell 2, normal 1, langsam 0 Schritte, jeder weitere 1 Kerbe. `werte.json` `weg_je_zug_schritte` sagt 6, 3, 0, je Kerbe 3 Schritte (Schritt 0,69 m gemessen, altes Feld 2,23 m, K = 3; `abstand_2170.md`). Regel 2 hat beim Umbenennen „Feld“ zu „Schritt“ die Zahl behalten.
 - **VORSCHLAG:** Schritt 0,7 m; frei schnell 6, normal 3, langsam 0; je Kerbe 3 Schritte; Regel 2 wird so angepasst. **Grund:** gleicher Weg wie bisher (444: Siege alt und neu gleich, `abstand_2170.md`); mit 1 Schritt zu 0,7 m käme ein normaler Gegner bei 2,2 bis 3,4 m Startlücke nie in einem Zug heran; der Wachschuss löst je Schritt feiner aus (GLUT Regel 7), die Zahl der Schüsse bleibt durch die Kerben begrenzt.
 
-- **Ohne Kerben** (bis sie nach Schritt 2 eingeschaltet werden, 11a): VORSCHLAG Weg je Zug = freier Weg + 3 Schritte, also schnell 9, normal 6, langsam 3 Schritte; so kommt jeder Nahkämpfer bei üblicher Startlücke (bis 2,4 m, `abstand_2170.md`) in einem Zug heran, wie heute.
-- **Nah, mittel, fern als Formel** (GEGNER 1, Abstände 1–4): Lücke = Abstand der Formen. Nah: Lücke ≤ eigene Reichweite. Mittel: Lücke ≤ Weg dieses Zugs + Reichweite. Fern: darüber.
+- **Ohne Kerben** (bis sie nach Schritt 2 eingeschaltet werden, 11a): VORSCHLAG Weg je Zug = freier Weg + 3 Schritte, also schnell 9, normal 6, langsam 3 Schritte; die Startlücken liegen heute bei 1,38 bis 3,36 m (`abstand_2170.md`). Leitung 13:20: Langsame kommen mit 3 Schritten (2,1 m) plus Reichweite nicht immer heran (Wiedergänger 2,1 + 0,6 = 2,7 m gegen Start 2,72 m); die Startaufstellung in Schritt 2 stellt Langsame so, dass sie im ersten Zug herankommen.
+- **Nah, mittel, fern als Formel** (GEGNER 1, Abstände 1–4): Lücke = Abstand der Formen. Nah: Lücke ≤ eigene Reichweite. Mittel: Lücke ≤ Weg dieses Zugs + Reichweite. Fern: darüber. Leitung 13:20: Diese Einordnung zählt ohne Richtung; ob der Angriff trifft, entscheidet Abschnitt 3 ab der Vorderkante in Blickrichtung; wer nicht zum Ziel schaut, dreht sich vorher (Kosten des Drehens: Schritt 2).
 - **Für Schritt 2 festzulegen** (Fachkraft schlägt mit Test vor, Leitung entscheidet): Startaufstellung als x/y (auch Überfall), Länge von Absetzen und Lösen in Schritten, Drehen (Kosten, Anstoßen langer Kapseln).
 
 ## 5. Bewegung mit Kollision
 
 - **Schrittweise:** Ein Weg wird Schritt für Schritt gegangen; nach jedem Schritt prüft die Ebene Formen, Hindernisse und Antworten. Der Weg ist unterbrechbar (Wachschuss, später freier Schlag) (11a Gerüst 5).
 - **Durch Feinde kein Weg** (`arena.gd` 6–7, SRD „Movement and Position“; GEGNER 3 „Versperren“).
-- **Verbündete:** nie ineinander, nacheinander; um eine Figur herumgehen ist erlaubt, nur kein unnötiger Umweg (GEGNER 5, Tom, Chef 01.12., 11:12, Punkt 6). Das ersetzt „durch Verbündete schon“ im Kopf von `arena.gd` (Frage 9.6).
-- **Ausweichen statt Warten:** Ist der Weg versperrt, geht die Figur um die Form herum oder ein Verbündeter rückt einen Schritt zur Seite; Stehenbleiben nur, wenn kein freier Weg da ist (11a Schritt 1; GEGNER „Code folgt: Umgehen“, `arena.gd` 225).
+- **Verbündete:** nie ineinander, nacheinander; um eine Figur herumgehen ist erlaubt, nur kein unnötiger Umweg (GEGNER 5, Tom, Chef 01.12., 11:12, Punkt 6). Das ersetzt „durch Verbündete schon“ im Kopf von `arena.gd` (Frage 9.5).
+- **Ausweichen statt Warten:** Ist der Weg versperrt, geht die Figur um die Form herum; Stehenbleiben nur, wenn kein freier Weg da ist. Leitung 13:20 nach Frage 5: Ein Verbündeter, der den Weg sperrt, rückt erst am Ende des fremden Zugs einen Schritt zur Seite, ohne Regelwirkung; während des Zugs bewegt sich nur die Figur am Zug (Abschnitt 4) (11a Schritt 1; GEGNER „Code folgt: Umgehen“, heute `arena.gd` `_median` 221–225).
 - **Heranrücken:** kürzester freier Weg zum Ziel, bis die eigene Reichweite das Ziel erreicht (GEGNER 5 „Natürlich und flüssig“).
 - **Platz finden:** der nächste Punkt am Ziel, an dem die eigene Form keine andere schneidet und die Reichweite reicht (GEGNER 4 „Rudel“, 11a Schritt 2).
 - **Angriff:** trifft nach Abschnitt 3, in Blickrichtung (11a; GEGNER 1).
