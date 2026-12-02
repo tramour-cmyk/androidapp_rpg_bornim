@@ -21,3 +21,10 @@ Als Film auf Telegram: 304.2 (Wölfe drehen am Ziel zum Helden), 304.3 (Kroggs P
 ## Lagen
 
 - 304.1: probe=WOLVES
+
+## Ergebnis
+
+- 304.1 ✓
+- Rest ✓
+
+Chef im Chat 02.12., 07:13: „Build 304 · Ergebnis - 304.1 ✓“; 304.2, 304.3 Chef 👍.
