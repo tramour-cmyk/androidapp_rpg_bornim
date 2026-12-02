@@ -26,7 +26,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1589 | Motor des Kampfs: Gegnerverhalten nach Regeln … | 2 | E Kampf | M | 1589.5 | 1589.1, 1526, 1589.4, 1532 | – | *wartet, Sammelvorgang: Teile 1589.6, 1589.5 (Arbeitsplaner 23:40)* | *–* | *0* | *2,90 $* |
 | 1627 | Trefferbild je Angriff: Kontaktpunkt, Zucken, Treffer/Abwehr/Fehlschlag unterscheidbar, Kerntest über alle Angreifer | 2 | E Kampf | M | 2091 | 1589 | – | *wartet, nur 1589.4 am Kampf (Chef 11:58)* | *–* | *0* | *9,51 $* |
 | 506.2 | Grabhund-Biss reicht sichtbar bis zum Helden, nicht nur knapp an den Schild (von Sokrates, 506; Chef 10.11., 19:26) | 2 | E Kampf | M | 709.1 | 506 | – | *ruht, Block 2 (1605)* | *–* | *0* | *–* |
-| 709 | Kampf: Angriffe treffen den Gegner sichtbar (Waffe am Körper, kein Luftschlag), alle Angreifer prüfen … | 2 | E Kampf | M | – | – | claude/jerry-709-treffen | *startbar* | *–* | *0* | *121,86 $* |
+| 709 | Kampf: Angriffe treffen den Gegner sichtbar (Waffe am Körper, kein Luftschlag), alle Angreifer prüfen … | 2 | E Kampf | M | – | – | claude/jerry-709-treffen | *startbar* | *–* | *0* | *123,48 $* |
 | 709.1 | Wolf und Grimmzahn beißen den Helden mit Schild sichtbar … | 2 | E Kampf | M | 709 | 709 | claude/jerry-709-1-wolfsbiss-c | *ruht, Block 2 (1605)* | *–* | *0* | *83,98 $* |
 | 760 | Kampf: Wolf springt beim „Anspringen“ nicht, er beißt nur | 2 | E Kampf | M | 709 | – | claude/jerry-760-biss | *ruht, nach Arena (1714), t300.11 Fail* | *–* | *0* | *38,29 $* |
 | 931 | Wolf vorn – „Anspringen!“ steht, während er sich duckt (keine eigene Pause), Sprung bis Biss 0,6 s, Absetzen 0,8 s … | 2 | E Kampf | M | 760 | 784, 863 | – | *ruht, Block 2 (1605)* | *–* | *0* | *–* |
