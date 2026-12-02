@@ -162,7 +162,7 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 - Code folgt: Ausweichen sucht je Schritt nur ±80°, kein Wegplan um große Hindernisse; in einer Sackgasse wartet die Figur.
 - Code folgt: Hindernis als Vieleck in der Schussbahn (nur Kreise); Rand je Kampfort vermessen (Rechteck 10 × 8 m).
 - Code folgt: Rechnung 444 auf der Ebene (`tools/sim444/arena.py` rechnet weiter selbst, gleich nach `abstand_2170_code`).
-- Frage: „große Waffe … Ende (nur am Endwinkel)“ (Regelseite 3) widerspricht „ein Gegner schaut zu seinem Ziel“; die Ebene zählt den ganzen Bogen, Ende nur als Zeitpunkt.
+- Code folgt: Zufall mit einem Seed je Kampf (Regelseite 7): die Ebene nimmt den Seed des Kampfwürfels (`ebene.gd` `fuer`), Initiative und Treffer würfelt `mars.gd` weiter mit `dice` (Reihenfolge der Würfe hält `mars_golden`).
 
 **Reihe vom 30.11. (Arena-Kampf mit Kerben) eingeordnet** (Chef 12:22: „Ja, dann machen wir die Reihe so“): erledigt bleibt 2151, 2150, 2148, 2065, 1588; 2147 wird in Schritt 2 umgedreht; 2152, 2156, 2157 gehen in Schritt 2 auf; Kerben einschalten erst nach Schritt 2; Film großer Schlag und Bosse 1589.5 nach Schritt 4; 709 ruht bis Schritt 4; 1607 läuft unabhängig; andere Bereiche nur auf freiem Platz der zwei Fachkräfte.
 

@@ -64,7 +64,7 @@ static func start_punkt(mars: Mars, f: Mars.Fighter) -> Vector2:
 	var p := Vector2(float(S[k][0]), float(S[k][1]))
 	if f.side == "FOES":
 		if f.monster != null and tempo(mars, f) == "langsam":
-			p.x -= float(S["langsam_vor_m"])
+			p.x -= float(S["langsam_vor_m"].get(modell(f).split(":")[0], {}).get(k.trim_prefix("FOES:"), 0.0))
 		if bool(f.b.get("ueberfall", false)):
 			p.x -= float(S["ueberfall_vor_m"])
 	return p

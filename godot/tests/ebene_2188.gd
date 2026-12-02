@@ -29,6 +29,7 @@ func _initialize() -> void:
 	zeilen += _schussbahn()
 	for z: String in zeilen:
 		print(z)
+	_langsame()
 	_durchlauf()
 	print("EBENE2188 %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)
@@ -229,12 +230,51 @@ func _schussbahn() -> Array:
 	var w2 := f.neu("wolf", "FOES", "Wolf", Vector2(2.6, 0.0))
 	f.neu("spaeher", "FOES", "Goblin-Späher", Vector2(0.4, 2.2))
 	f.hindernisse.append({"p": Vector2(1.15, 0.0), "r": 0.3, "weg": true, "schuss": true, "deckung": true, "hoehe": 2.5})
-	f.neu("krieger_o", "PARTY", HELD, Vector2(-3.4, 0.75))
-	f.neu("krieger_u", "PARTY", HELD, Vector2(-3.4, -0.75))
+	f.neu("krieger_o", "PARTY", "soeldner:FIGHTER:longsword", Vector2(-3.4, 0.75))
+	f.neu("krieger_u", "PARTY", "soeldner:FIGHTER:longsword", Vector2(-3.4, -0.75))
 	f.log_start()
 	var t2 := f.schuss(b2, w2)
 	ok("Schussbahn", f.bahn(b2, w2) == "hindernis" and t2 != null and t2 != w2, "Fels (2,5 m) sperrt den Schuss auf den Wolf, Seitschritt zu, anderes Ziel: %s" % ("–" if t2 == null else t2.id))
 	return e.protokoll + u.protokoll + f.protokoll
+
+
+# ------------------------------------------------------------------------------------------------------------- Langsame
+
+## Vorschlag (c) start_je_platz langsam_vor_m (Leitung 13:20, Sokrates 23:58): jede langsame Art (alle Kits) trifft im ersten Zug von
+## jedem der sechs Gegnerplätze gegen drei Aufstellungen der Gruppe. Gegenprobe (EBENE_GEGENPROBE=1): ohne langsam_vor_m, muss rot sein
+func _langsame() -> void:
+	var S: Dictionary = Arena.w()["start_je_platz"]
+	var P := func(k: String) -> Vector2: return Vector2(float(S[k][0]), float(S[k][1]))
+	var gruppen := [["PARTY:vorn:0", "PARTY:vorn:1", "PARTY:hinten:allein"], ["PARTY:vorn:allein"], ["PARTY:vorn:allein", "PARTY:hinten:0", "PARTY:hinten:1"]]
+	var keys := ["held:FIGHTER:longsword", "soeldner:CLERIC:quarterstaff", "soeldner:ROGUE:shortbow"]
+	var arten := []
+	var tempo: Dictionary = Brs.lade()["kerbe"]["tempo_gegner"]
+	for k: String in _arten():
+		if String(tempo.get(k.split(":")[0], "normal")) == "langsam":
+			arten.append(k)
+	var faelle := 0
+	var falsch := []
+	for art: String in arten:
+		for platz: String in ["vorn:0", "vorn:1", "vorn:allein", "hinten:0", "hinten:1", "hinten:allein"]:
+			for g: Array in gruppen:
+				var e := Ebene.new(1)
+				for i in g.size():
+					e.neu("p%d" % i, "PARTY", keys[i], P.call(g[i]))
+				var f := e.neu("g", "FOES", art, P.call("FOES:" + platz))
+				if not gegenprobe:
+					f.p.x -= float(S["langsam_vor_m"][art.split(":")[0]][platz])
+				e.aufstellen(f)
+				var feinde := e.figuren.filter(func(x: Ebene.Figur) -> bool: return x.seite == "PARTY")
+				feinde.sort_custom(func(a: Ebene.Figur, b: Ebene.Figur) -> bool: return f.p.distance_to(a.p) < f.p.distance_to(b.p))
+				var t: Ebene.Figur = feinde[0]
+				var vorher := e.luecke_vorn(f, t)
+				var n := e.heranruecken(f, t, Arena.weg_schritte(f.tempo))
+				faelle += 1
+				if not e.trifft(f, Ebene.bester(f), t) or vorher <= float(Ebene.bester(f)["reichweite"]):
+					falsch.append("%s %s (%d Figuren): Lücke vorher %.2f, nach %d Schritten %.2f, Reichweite %.2f" % [art, platz, g.size(), vorher, n, e.luecke_vorn(f, t), float(Ebene.bester(f)["reichweite"])])
+	for z: String in falsch.slice(0, 6):
+		print("FALSCH Langsame: " + z)
+	ok("Langsame", falsch.is_empty(), "%s treffen im ersten Zug von jedem der sechs Gegnerplätze (je drei Aufstellungen der Gruppe), keiner steht schon in Reichweite: %d Fälle, %d nicht" % [", ".join(arten), faelle, falsch.size()])
 
 
 # ------------------------------------------------------------------------------------------------------------- Durchlauf
@@ -272,7 +312,33 @@ func _durchlauf() -> void:
 			if p1[1] != p2[1]:
 				verstoss += 1
 				print("FALSCH Durchlauf %s Seed %d: gleicher Seed, andere Punkte" % [art, sd])
-	ok("Durchlauf", verstoss == 0, "%d Arten mit Kits × %d Seeds = %d Kämpfe (%d Figuren), je zweimal gerechnet: %d Schritte, %d Treffer, %d fort, %d Verstöße" % [_arten().size(), SEEDS, kaempfe, figuren, schritte, treffer, fort, verstoss])
+	var je := {}
+	for k: String in _gruppen_schluessel():
+		je[k] = 0
+	for sd in range(1, SEEDS + 1):
+		for k: String in _gruppe(sd):
+			je[k] += _arten().size()
+	var zj := []
+	for k: String in je:
+		zj.append("%s %d" % [k, je[k]])
+	print("  Gruppe je Schlüssel (Figuren im Durchlauf): " + ", ".join(zj))
+	ok("Durchlauf", verstoss == 0 and je.values().min() > 0, "%d Arten mit Kits × %d Seeds = %d Kämpfe (%d Figuren), je zweimal gerechnet: %d Schritte, %d Treffer, %d fort, %d Verstöße" % [_arten().size(), SEEDS, kaempfe, figuren, schritte, treffer, fort, verstoss])
+
+
+## Held- und Söldnerschlüssel aus kapsel_je_art, sortiert
+func _gruppen_schluessel() -> Array:
+	var out := []
+	for k: String in Arena.w()["kapsel_je_art"].keys():
+		if k.begins_with("held:") or k.begins_with("soeldner:"):
+			out.append(k)
+	out.sort()
+	return out
+
+
+## drei Schlüssel für Seed [sd]: der Reihe nach, damit alle gleich oft kämpfen
+func _gruppe(sd: int) -> Array:
+	var ks := _gruppen_schluessel()
+	return [ks[(3 * (sd - 1)) % ks.size()], ks[(3 * (sd - 1) + 1) % ks.size()], ks[(3 * (sd - 1) + 2) % ks.size()]]
 
 
 ## ein Kampf nur auf der Ebene: Gruppe gegen drei der Art (Boss mit Begleitung), in Runde 4 flieht einer der zweiten und dritten; gibt [Verstoß oder "", Protokoll, Figuren]
@@ -281,9 +347,11 @@ func _kampf(art: String, sd: int) -> Array:
 	e.fall = "durchlauf"
 	var S: Dictionary = Arena.w()["start_je_platz"]
 	var P := func(k: String) -> Vector2: return Vector2(float(S[k][0]), float(S[k][1]))
-	e.neu("held", "PARTY", HELD, P.call("PARTY:vorn:0"))
-	e.neu("kleriker", "PARTY", "soeldner:CLERIC:quarterstaff", P.call("PARTY:vorn:1"))
-	e.neu("bogen", "PARTY", "soeldner:ROGUE:shortbow", P.call("PARTY:hinten:allein"))
+	# Gruppe wechselt je Seed über alle Held- und Söldnerschlüssel aus kapsel_je_art (Sokrates 23:58, 2188.2-Ü17 (2))
+	var gk := _gruppe(sd)
+	var gp := ["PARTY:vorn:0", "PARTY:vorn:1", "PARTY:hinten:allein"]
+	for i in 3:
+		e.neu(["held", "gefaehrte", "hinten"][i], "PARTY", gk[i], P.call(gp[i]))
 	# Bosse mit ihrer Begleitung (Krogg und Grak mit Goblins, Grimmzahn mit seiner Leibwache aus Wölfen), sonst drei der Art
 	var mit := {"Krogg": "Goblin", "Grak": "Goblin", "Grimmzahn": "Wolf"}
 	var arten := [art, mit[art], mit[art]] if mit.has(art) else [art, art, art]
@@ -291,7 +359,7 @@ func _kampf(art: String, sd: int) -> Array:
 	for i in 3:
 		var f := e.neu("g%d" % i, "FOES", arten[i], P.call(plaetze[i]))
 		if f.tempo == "langsam":
-			f.p.x -= float(S["langsam_vor_m"])
+			f.p.x -= float(S["langsam_vor_m"][arten[i].split(":")[0]][plaetze[i].trim_prefix("FOES:")])
 		e.aufstellen(f)
 	if gegenprobe and art == "Wolf" and sd == 1:
 		e.finde("g0").p = e.finde("held").p

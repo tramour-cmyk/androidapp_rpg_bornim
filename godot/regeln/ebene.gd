@@ -259,8 +259,8 @@ func log_start() -> void:
 
 
 ## Drehen (Vorschlag werte.json drehen): Kosten in Schritten je angefangene 90°; eine Kapsel prüft jede Zwischenstellung (Anstoßen).
-## Gibt die Kosten zurück, -1: stößt an, Blick bleibt
-func drehen(f: Figur, b: float) -> int:
+## Gibt die Kosten zurück, -1: stößt an (oder ragt außer auf der Flucht über den Rand), Blick bleibt
+func drehen(f: Figur, b: float, flucht := false) -> int:
 	var D: Dictionary = W()["drehen"]
 	var d := absf(angle_difference(f.blick, b))
 	if d < deg_to_rad(1.0):
@@ -270,7 +270,8 @@ func drehen(f: Figur, b: float) -> int:
 	if lang:
 		var n := ceili(rad_to_deg(d) / float(D["pruef_grad"]))
 		for i in range(1, n + 1):
-			if not frei_fuer(f, kapsel_bei(f, f.p, lerp_angle(f.blick, b, float(i) / n))):
+			var k := kapsel_bei(f, f.p, lerp_angle(f.blick, b, float(i) / n))
+			if not frei_fuer(f, k) or (not flucht and not im_rand(k)):
 				return -1
 	f.blick = b
 	return ceili(rad_to_deg(d) / 90.0 - GLEICH) * int(D["schritte_je_90"]["kapsel" if lang else "kreis"])
@@ -411,7 +412,7 @@ func flucht(f: Figur) -> bool:
 	for z: Vector2 in ziele:
 		var zz: Vector2 = z
 		var weg_blick := func(q: Vector2) -> float: return (zz - q).angle()
-		drehen(f, weg_blick.call(f.p))
+		drehen(f, weg_blick.call(f.p), true)
 		for i in 200:
 			if not Geometry2D.is_point_in_polygon(f.p, rand) or not im_rand(kapsel(f)):
 				f.fort = true
@@ -496,8 +497,13 @@ var mars: RefCounted = null
 var blicke := {}
 
 
+## Seed der Ebene aus dem Würfel des Kampfs (Regelseite 7: ein Seed je Kampf), ohne Würfel 1
 static func fuer(m: RefCounted) -> RefCounted:
-	var e = load("res://regeln/ebene.gd").new(1)
+	var sd := 1
+	var d = m.get("dice")
+	if d != null and d.get("rng") is RandomNumberGenerator:
+		sd = int(d.rng.seed)
+	var e = load("res://regeln/ebene.gd").new(sd)
 	e.mars = m
 	return e
 

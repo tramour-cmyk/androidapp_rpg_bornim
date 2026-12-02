@@ -7,6 +7,8 @@ Blickpfeil, Reichweite als Bogen ab der Vorderkante; Beschriftung Figur, Handlun
 AUSGABE.txt: Ausgabe von `godot --headless --path godot -s res://tests/ebene_2188.gd`.
 """
 import argparse
+import json
+import sys
 import math
 import os
 import subprocess
@@ -19,10 +21,11 @@ TITEL = {"heranruecken": "Heranrücken (Fels im Weg)", "platz_finden": "Platz fi
          "absetzen": "Absetzen (Fels hinten)", "ausweichen": "Ausweichen statt Warten", "flucht": "Flucht bis zum Rand",
          "schussbahn": "Schussbahn: eigener Mann im Weg", "schussbahn_ueber": "Schussbahn: über Kleine hinweg",
          "schussbahn_fels": "Schussbahn: Fels im Schuss"}
-# Beschriftung in Wörtern statt Kennungen (Hinweis Prüfer 2188.2-Ü6)
-NAME = {"held": "Held", "kleriker": "Kleriker", "wolf": "Wolf", "wolf1": "Wolf 1", "wolf2": "Wolf 2", "goblin": "Goblin",
-        "kobold": "Kobold", "kobold2": "Kobold 2", "skelett": "Skelett", "ratte": "Ratte", "spaeher": "Späher",
-        "bogen": "Bogenschützin", "krieger_o": "Krieger", "krieger_u": "Krieger"}
+# Beschriftung je Figur aus den Spieldaten (R211, Ü8): Name nach Modell wie die Figurentafel (draufsicht_2188.name: Held und Söldner
+# nach Herkunft je Waffe, Gegner nach kennungen), bei gleichen Namen im Feld mit Nummer
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import draufsicht_2188  # noqa: E402
+WERTE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sim444", "werte.json"), encoding="utf-8"))
 TUN = {"heranruecken": "rückt heran", "ausweichen": "weicht aus", "angriff": "greift an", "absetzen": "setzt sich ab",
        "bleibt": "bleibt", "flucht": "flieht", "fort": "fort", "seitschritt": "Seitschritt", "schuss": "schießt",
        "kein_schuss": "schießt nicht", "wartet": "wartet", "unterbrochen": "unterbrochen"}
@@ -102,8 +105,15 @@ def feld(fall, zeilen, w, h, schrift, klein):
         belegt.append((x0 - 3, y0 - 3, x1 + 3, y1 + 3))
         x, y, bl = float(d["x"]), float(d["y"]), math.radians(float(d["blick"]))
         vorn = float(d["vorn"])
-        sp = (x + math.cos(bl) * (vorn + 0.3), y + math.sin(bl) * (vorn + 0.3))
-        g.line([P(x, y), P(*sp)], fill=(0, 0, 0), width=2)
+        # Blickpfeil mit Spitze vor der Vorderkante, außerhalb des Körpers (Hinweis Prüfer 2188.2-Ü11)
+        p0 = P(x + math.cos(bl) * (vorn + 0.08), y + math.sin(bl) * (vorn + 0.08))
+        p1 = P(x + math.cos(bl) * (vorn + 0.5), y + math.sin(bl) * (vorn + 0.5))
+        g.line([p0, p1], fill=(0, 0, 0), width=2)
+        ux, uy = p1[0] - p0[0], p1[1] - p0[1]
+        ln = math.hypot(ux, uy) or 1.0
+        ux, uy = ux / ln, uy / ln
+        g.polygon([p1, (p1[0] - 7 * ux + 4 * uy, p1[1] - 7 * uy - 4 * ux), (p1[0] - 7 * ux - 4 * uy, p1[1] - 7 * uy + 4 * ux)], fill=(0, 0, 0))
+        strich([p0, p1])
         if voll and float(d["reich"]) > 0:
             if d["form"] == "linie":
                 v0 = (x + math.cos(bl) * vorn, y + math.sin(bl) * vorn)
@@ -121,6 +131,12 @@ def feld(fall, zeilen, w, h, schrift, klein):
     for d in zeilen:
         if "figur" in d and d["figur"] not in figuren:
             figuren.append(d["figur"])
+    modell_von = {d["figur"]: d["modell"] for d in zeilen if "figur" in d}
+    roh = {f: draufsicht_2188.name(modell_von[f], WERTE) for f in figuren}
+    NAME = {}
+    for f in figuren:
+        gleich = [x for x in figuren if roh[x] == roh[f]]
+        NAME[f] = roh[f] + (" %d" % (gleich.index(f) + 1) if len(gleich) > 1 else "")
     for i, f in enumerate(figuren):
         fz = [d for d in zeilen if d.get("figur") == f]
         start, ende = fz[0], fz[-1]
@@ -231,7 +247,7 @@ def main():
         tafel.paste(feld(fall, zf, fw - 4, fh - 4, schrift, klein), ((i % 2) * fw + 2, (i // 2) * fh + 2))
     g = ImageDraw.Draw(tafel)
     g.text((fw + 10, 4 * fh + 20), "2188.2 Ebene rechnet allein\nTafel aus den EBENE-Zeilen von\ntests/ebene_2188.gd, Commit %s\n\n"
-           "blau Gruppe, rot Gegner; blass Start,\nvoll Ende, Punkte je Schritt (0,7 m);\nschwarzer Strich = Blick; orange:\n"
+           "blau Gruppe, rot Gegner; blass Start,\nvoll Ende, Punkte je Schritt (0,7 m);\nschwarzer Pfeil = Blick; orange:\n"
            "Reichweite ab Vorderkante, Linie oder\nBogen von–bis des weitesten Angriffs;\nbraun Fels mit Höhe; grau Rand 10 × 8 m;\n"
            "grün Schuss, rot gestrichelt gesperrt" % commit, fill=(0, 0, 0), font=schrift)
     os.makedirs(os.path.dirname(o.aus), exist_ok=True)
