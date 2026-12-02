@@ -61,7 +61,6 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 10:36 02.12.: Marke Archiv-Warnung session_01Hmoj797TzXunDbn2GqdgS4 (lauf.py)
 - 10:36 02.12.: Marke Archiv-Warnung session_01Hmoj7983j4v9UeQXPaH4Zf (lauf.py)
 - 12:43 02.12.: Startsperre 12:43 Start Disponent (lauf.py)
-- 16:40 02.12.: Startsperre 16:40 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2157 Uwe, Kampf 2046 Vera, Kampf 2156 Wanda, Arbeitsplaner 2152 Zacharias)
 - 17:36 02.12.: Startsperre 17:36 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2188 Uwe, Kampf 2188.1 Vera, Arbeitsplaner 2183 Werner)
 - 17:39 02.12.: Startsperre 17:39 Start Sokrates (selbst) Notstart: lauf.py gibt bei laufender Leitung nur HINWEIS; Vorgänger …PD7M 405 Tsd., Wort „Neustart Sokrates, 37ecaee570“ 17:36
 - 17:55 02.12.: Startsperre 17:55 Start Sokrates (selbst) Notstart auf Chefwort 17:54 „Dein Job ist es, eine neue Sokrates-Sitzung aufzumachen. Also mach das jetzt.“
@@ -99,6 +98,8 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 22:39 02.12.: Startsperre 22:39 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2196 Olaf, Arbeitsplaner 2107 Oskar)
 - 22:39 02.12.: Marke Start-fehlt Arbeitsplaner 02.12.-22:18 (lauf.py)
 - 22:39 02.12.: Marke Start-fehlt Werkzeug 02.12.-22:18 (lauf.py)
+- 22:41 02.12.: Startsperre 22:41 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2108 Oskar)
+- 16:40 02.12.: Startsperre 16:40 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2157 Uwe, Kampf 2046 Vera, Kampf 2156 Wanda, Arbeitsplaner 2152 Zacharias)
 - 16:33 02.12.: Startsperre 16:33 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2157 Uwe, Kampf 2046 Vera, Kampf 2156 Wanda, Arbeitsplaner 2152 Zacharias, Sokrates 2188.1)
 - 12:26 02.12.: Startsperre 12:26 Start Prüfer (lauf.py, Prüfer 2179 Hugo)
 - 09:40 02.12.: Startsperre 09:40 Start Kampf, Werkzeug, Arbeitsplaner, Arbeitsplaner, Tagesbericht, Sokrates (lauf.py, Kampf 2184 Ulla, Werkzeug 1983 Vera, Arbeitsplaner 2174 Werner, Arbeitsplaner 2157 Zacharias, Tagesbericht 448, Sokrates 1983)
