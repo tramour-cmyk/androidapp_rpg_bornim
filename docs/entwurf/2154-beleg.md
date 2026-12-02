@@ -87,7 +87,7 @@ Aus dem Lauf in den Stand wie `_turn` (wolf_mess_438: im „Rennen“ ragte der 
   Diesen Gang macht wolf3 an 102e06c512 genauso (Spur Bild 2100–2128, Platz (1, 0) unverändert); dort zählt der Test ihn nicht,
   weil der Platz seit Bild 1987 als offen gilt; neu schließt ein Tritt von 0,03 m bei Bild 2020 den offenen Platz.
 - tools/t logik: alt 199 gut, 3 rot (nur lyra_635 gesichert); neu 201 gut, 1 rot (wolf_mess_438, s. o.).
-- Bild: alt `docs/entwurf/2154-grak-alt.png` (Grak +60° Seed 7, Spielkamera 540 × 1170); neu nicht gemacht (Laufbremse 1766).
+- Bild: `docs/entwurf/2154-grak-alt-neu.png` (alt 102e06c512, neu a9531fe4b5, Spielcode wie 96a82b2226; Grak +60° Seed 7, Spielkamera 540 × 1170, Ring um Grak; der im Test verborgene Söldner nur fürs Bild sichtbar). Einzeln 2154-grak-alt.png, 2154-grak-neu.png. Bildlauf neu: BILD2154 und DREH2065 0 Fehler bei 7.
 
 ## Nachtrag nach nein Fritz 06:10 (Elke, 02.12., 06:15)
 
