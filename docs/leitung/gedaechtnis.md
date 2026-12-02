@@ -1,4 +1,5 @@
-**Gedächtnis**
+# Gedächtnis Leitung
+
 Sitzung: siehe Übergabe.
 
 ## Geltende Lehren
