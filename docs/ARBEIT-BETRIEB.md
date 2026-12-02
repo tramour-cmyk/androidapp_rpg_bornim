@@ -134,3 +134,14 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 19:40 02.12.: Startsperre 19:40 Start Arbeitsplaner, Figur, Figur, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2188 Uwe, Figur 2034 Vera, Figur 2074 Wiebke, Arbeitsplaner 2183 Zacharias, Sokrates 1989)
 - 20:40 02.12.: Startsperre 20:40 Start Arbeitsplaner, Figur, Arbeitsplaner (lauf.py, Arbeitsplaner 2188 Uwe, Figur 2034 Vera, Arbeitsplaner 2183 Werner)
 - 20:55 02.12.: ÜBERGABE Disponent …zSA1gw (Chef 20:51 „frisch auf Ebene 1“, Sokrates 20:53; Nachfolger startet der Chef, nicht ich). Getanes seit 12:43: Stundenuhr trig_01Qw7EyBqBBTe75kiLbigBeN (:39, an …zSA1gw; Nachfolger: neue „Disponent-Lauf“ anlegen, alte abschalten erst NACH der neuen; Lücke 13:43–16:38 war mein Fehler), Vorgänger/Klaus/Dirk/Frieda/Hugo/Arne/Lotte archiviert und gebucht, Aufräumen nach Leichenprüfung, 2191 geschlossen (doppelt zu 2188.1), 2192 angelegt (lauf.py schlägt laufende Leitung zum ARCHIVIERE vor; Besetzung führt Sokrates, Karin, Axel falsch) und 2194 (Eilt, Besetzung). Läuft: Sokrates …ewGCdj (Leitung, ARCHIVIERE-Zeile für ihn nie ausführen), Karin …rijbNJ (2179 fertig, idle), Lena …EMBcp3 (2188.1, zuletzt blocked), Marta …R3ZuHc (Technik 2194 Nachforderung, 2193 Sperre commit-pruefung, Zweig lotte/2194-a b69969778d), Axel …CUbUVu (Arbeitsplaner, 1720-Auftrag steht, idle), Prüfer Dieter …7oxZS1 (2179, danach 2194-Ü5, 145 Tsd.) und Otto …ef2FUrX (2188.1-Ü12). Offen bei mir: 2182-Ü1 und 1720-Ü19 („Fachkraft starten“, erst wenn ein Platz frei: Reihe 2182, dann 1720; höchstens 2 Fachkräfte bis 08.12.; Planer, Prüfer zählen nicht). Chef 20:15 „Los jetzt!“: keine neuen Starts, bis einer fertig ist. Lehren: Zeilen anderer Rollen nie annehmen (außer auf Wort der Leitung), Zeilen „an Sokrates“ immer per send_message an ihn melden (Besetzung erreicht ihn nicht), Starts mit Notstart-Zeile in ARBEIT-BETRIEB.md (10 Minuten), Start-Prompt aus lauf.py-Ausgabe 1:1 (awk auf ' | ', \n zu Zeilenumbruch), Wache-Alarm bei 70 Min. Stille.
+- 20:56 02.12.: Startsperre 20:56 Start Arbeitsplaner, Figur, Figur, Arbeitsplaner (lauf.py, Arbeitsplaner 2188 Lutz, Figur 2034 Margit, Figur 2074 Nora, Arbeitsplaner 2183 Olaf)
+
+- 20:56 02.12.: Marke Archiv session_01Hmoj786zgkcgjswRrijbNJ (lauf.py)
+
+- 20:56 02.12.: Marke Mehrfach Prüfer (lauf.py)
+
+- 20:56 02.12.: Marke Start-fehlt Arbeitsplaner 02.12.-20:40 (lauf.py)
+
+- 20:56 02.12.: Marke Start-fehlt Figur 02.12.-20:40 (lauf.py)
+
+- 20:56 02.12.: Marke Archiv session_01Hmoj79c4wcQX6jGfCUbUVu (lauf.py)
