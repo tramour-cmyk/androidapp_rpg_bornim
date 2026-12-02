@@ -2,7 +2,7 @@
 
 Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystems, mit der das Spiel heute rechnet, je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.
 
-**Stand:** `werte.json` aus Commit `42d51c1f67` auf `main`; 31 Blöcke.
+**Stand:** `werte.json` aus Commit `381010ede5` auf `main`; 31 Blöcke.
 
 - **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); nach dem Mischen auf `main` das Werkzeug laufen lassen und die Seite committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).
 - **Herkunft** je Block: N = Nachschlagewerk DESIGN-BRS.md, B = LISTE-BESTIARIUM.md 'Werte 2.0', A = Annahme (im Nachschlagewerk ohne Zahl, hier gesetzt, damit gerechnet werden kann).
@@ -21,7 +21,7 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 | `fortschritt_laeufe` | 400 | – | Sim. |
 | `stufen` | 1, 2, 3, 4, 5, 6 | – | Sim. |
 | `zufallskeim` | 444 | – | Sim. |
-| `max_runden` | 60 | – | `regeln/kerbe.gd:142`, Sim. |
+| `max_runden` | 60 | – | `regeln/kerbe.gd:150`, Sim. |
 
 ## kerbe
 
@@ -30,95 +30,97 @@ Nachschlagen (969, Chef 11.11., 15:49): jede Zahl des Bornimer Rollenspielsystem
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `an` | nein | – | `regeln/kerbe.gd:44` |
-| `held` | 3 | – | `regeln/kerbe.gd:59` |
-| `gegner` | 2 | Regel 17, 21 (glut2.py planen, gegner_zug): wer lauert (Kobold, solange der Held nicht nah ist, einen Zug; Grak und Kobold mit uebrigen Kerben nach dem Schlag); Wahl der Ansage je Art in Anteilen; Spaeher bleibt weit; Prankenhieb (Krogg, 3 Kerben, Ring, Wehr hilft nicht, schleudert auf fern, danach offen); Netz (Spinne aus fern, Ring, Treffer zieht heran und nimmt eine Kerbe); Schamane heilt um schamane_heilung, sammelt Kraft (naechster Schlag eines anderen gross) | `regeln/kerbe.gd:64` |
-| `boss` | 3 | – | `regeln/kerbe.gd:64`, `regeln/kerbe.gd:180`, +1 |
-| `mindestens` | 1 | – | `regeln/kerbe.gd:59` |
-| `schritt` | 1 | – | `regeln/kerbe.gd:658`, `regeln/kerbe.gd:659`, +4 |
-| `loesen` | 1 | – | `regeln/kerbe.gd:491`, `regeln/kerbe.gd:611`, +2 |
-| `tun` | 1 | – | `regeln/kerbe.gd:33`, `regeln/kerbe.gd:90`, +18 |
-| `tun_schwer` | 2 | – | `regeln/kerbe.gd:90` |
-| `trank` | 1 | – | `regeln/kerbe.gd:505`, `regeln/kerbe.gd:522`, +5 |
-| `kraft_schoepfen` | 1 | – | `regeln/kerbe.gd:641` |
-| `fliehen` | 3 | – | `regeln/kerbe.gd:28` |
-| `schwer` | Glutstrahlen, Flammenfächer, Glutkugel, Wuchtschlag, Schädelstoß, Durchschlag, Zwei auf einmal, Schildstoß | – | `regeln/kerbe.gd:90` |
-| `vertiefen` | 0,25 | Regel 7: je uebrige Kerbe im Tun dieses Zugs Schaden mal (1 + vertiefen); 930.5: 15 % zu schwach, 25 % am ausgeglichensten | `regeln/kerbe.gd:95`, `regeln/kerbe.gd:296`, +3 |
-| `antwort_anteil` | 0,5 | Regel 7, 8: Gegenschlag und Wachschuss mit antwort_anteil des Schadens, nie kritisch, voll ab antwort_voll_ab der Waffenfertigkeit (Geselle); Wehr je Kerbe ein Schlag mit wehr_ungunst, gegen grosse Schlaege der Ring langsamer (Fenster mal wehr_ring_faktor, A) | `regeln/kerbe.gd:100` |
-| `antwort_voll_ab` | 25 | – | `regeln/kerbe.gd:100` |
-| `wehr_ungunst` | -25 | – | `regeln/kerbe.gd:783` |
-| `wehr_ring_faktor` | 1,5 | – | `regeln/kerbe.gd:806` |
-| `offen_faktor` | 1,25 | 1366 (1288b A, Chef 16.11.): wer in Gegenschlag steht, wenn ein grosser Schlag kommt, steht offen: Gunst fuer den Schlag (wie ungunst, umgekehrt), Schaden mal offen_faktor; Wehr gegen kleine Schlaege nur wehr_klein_anteil von wehr_ungunst (15 statt 25 Punkte) | `regeln/kerbe.gd:789` |
-| `wehr_klein_anteil` | 0,6 | – | `regeln/kerbe.gd:783` |
-| `gross_kosten` | 2 | Regel 2, 3, 6, 10, 11, 13: je weiteres Feld, Loesen aus nah, Tun, schweres Tun (festes Vertiefen ohne Schadensplus), Trank, Kraft schoepfen, Fliehen (alle Kerben) | `regeln/kerbe.gd:358`, `regeln/kerbe.gd:361`, +4 |
-| `gross_faktor` | 1,6 | – | `regeln/kerbe.gd:780`, `regeln/kerbe.gd:926`, +2 |
-| `ringe_je_gegnerzug` | 2 | Regel 9, 16: grosser Schlag kostet gross_kosten und kommt mit Ring, Schaden mal gross_faktor; hoechstens ringe_je_gegnerzug Ringe je Gegnerzug, weitere ohne Ring | `regeln/kerbe.gd:801` |
-| `taumeln_anteil` | 0,2 | Regel 19 (1352a A, Chef 16.11.): verliert ein Gegner seit seiner Ansage eines grossen Schlags diesen Anteil seines Lebens (jeder Schaden), geht der Schlag ins Leere | `regeln/kerbe.gd:985` |
-| `gold_ab_stufe` | 4 | Regel 12: ab Heldenstufe, einmal je Kampf, nach perfektem Ring oder Leben unter dem Anteil; vierte Kerbe im naechsten Zug | `regeln/kerbe.gd:175` |
-| `gold_unter_leben` | 0,5 | – | `regeln/kerbe.gd:761` |
-| `ungunst` | -25 | Fledermaus flattert (Tun des Helden mit Ungunst, Antworten ohne); nach dem Prankenhieb ist Krogg offen (naechstes Tun mit Gunst): 25 Punkte wie Umreissen | `regeln/kerbe.gd:732`, `regeln/kerbe.gd:734`, +1 |
-| `lauern_arten` | Kobold, Grak | – | `regeln/kerbe.gd:972` |
+| `an` | nein | – | `regeln/kerbe.gd:49` |
+| `held` | 3 | – | `regeln/kerbe.gd:64`, `regeln/kerbe.gd:321` |
+| `gegner` | 2 | Regel 17, 21 (glut2.py planen, gegner_zug): wer lauert (Kobold, solange der Held nicht nah ist, einen Zug; Grak und Kobold mit uebrigen Kerben nach dem Schlag); Wahl der Ansage je Art in Anteilen; Spaeher bleibt weit; Prankenhieb (Krogg, 3 Kerben, Ring, Wehr hilft nicht, schleudert auf fern, danach offen); Netz (Spinne aus fern, Ring, Treffer zieht heran und nimmt eine Kerbe); Schamane heilt um schamane_heilung, sammelt Kraft (naechster Schlag eines anderen gross) | `regeln/kerbe.gd:69`, `regeln/kerbe.gd:321` |
+| `boss` | 3 | – | `regeln/kerbe.gd:69`, `regeln/kerbe.gd:339`, +1 |
+| `mindestens` | 1 | – | `regeln/kerbe.gd:64` |
+| `schritt` | 1 | – | `regeln/kerbe.gd:828`, `regeln/kerbe.gd:829`, +4 |
+| `schuss_felder` | 2 | – | `regeln/kerbe.gd:193` |
+| `loesen` | 1 | – | `regeln/kerbe.gd:653`, `regeln/kerbe.gd:773`, +2 |
+| `tun` | 1 | – | `regeln/kerbe.gd:38`, `regeln/kerbe.gd:95`, +18 |
+| `tun_schwer` | 2 | – | `regeln/kerbe.gd:95` |
+| `trank` | 1 | – | `regeln/kerbe.gd:667`, `regeln/kerbe.gd:684`, +5 |
+| `kraft_schoepfen` | 1 | – | `regeln/kerbe.gd:811` |
+| `fliehen` | 3 | – | `regeln/kerbe.gd:33` |
+| `schwer` | Glutstrahlen, Flammenfächer, Glutkugel, Wuchtschlag, Schädelstoß, Durchschlag, Zwei auf einmal, Schildstoß | – | `regeln/kerbe.gd:95` |
+| `vertiefen` | 0,25 | Regel 7: je uebrige Kerbe im Tun dieses Zugs Schaden mal (1 + vertiefen); 930.5: 15 % zu schwach, 25 % am ausgeglichensten | `regeln/kerbe.gd:100`, `regeln/kerbe.gd:458`, +3 |
+| `antwort_anteil` | 0,5 | Regel 7, 8: Gegenschlag und Wachschuss mit antwort_anteil des Schadens, nie kritisch, voll ab antwort_voll_ab der Waffenfertigkeit (Geselle); Wehr je Kerbe ein Schlag mit wehr_ungunst, gegen grosse Schlaege der Ring langsamer (Fenster mal wehr_ring_faktor, A) | `regeln/kerbe.gd:105` |
+| `antwort_voll_ab` | 25 | – | `regeln/kerbe.gd:105` |
+| `wehr_ungunst` | -25 | – | `regeln/kerbe.gd:974` |
+| `wehr_ring_faktor` | 1,5 | – | `regeln/kerbe.gd:997` |
+| `offen_faktor` | 1,25 | 1366 (1288b A, Chef 16.11.): wer in Gegenschlag steht, wenn ein grosser Schlag kommt, steht offen: Gunst fuer den Schlag (wie ungunst, umgekehrt), Schaden mal offen_faktor; Wehr gegen kleine Schlaege nur wehr_klein_anteil von wehr_ungunst (15 statt 25 Punkte) | `regeln/kerbe.gd:980` |
+| `wehr_klein_anteil` | 0,6 | – | `regeln/kerbe.gd:974` |
+| `gross_kosten` | 2 | Regel 2, 3, 6, 10, 11, 13: je weiteres Feld, Loesen aus nah, Tun, schweres Tun (festes Vertiefen ohne Schadensplus), Trank, Kraft schoepfen, Fliehen (alle Kerben) | `regeln/kerbe.gd:520`, `regeln/kerbe.gd:523`, +4 |
+| `gross_faktor` | 1,6 | – | `regeln/kerbe.gd:971`, `regeln/kerbe.gd:1149`, +2 |
+| `ringe_je_gegnerzug` | 2 | Regel 9, 16: grosser Schlag kostet gross_kosten und kommt mit Ring, Schaden mal gross_faktor; hoechstens ringe_je_gegnerzug Ringe je Gegnerzug, weitere ohne Ring | `regeln/kerbe.gd:992` |
+| `taumeln_anteil` | 0,2 | Regel 19 (1352a A, Chef 16.11.): verliert ein Gegner seit seiner Ansage eines grossen Schlags diesen Anteil seines Lebens (jeder Schaden), geht der Schlag ins Leere | `regeln/kerbe.gd:1209` |
+| `gold_ab_stufe` | 4 | Regel 12: ab Heldenstufe, einmal je Kampf, nach perfektem Ring oder Leben unter dem Anteil; vierte Kerbe im naechsten Zug | `regeln/kerbe.gd:334` |
+| `gold_unter_leben` | 0,5 | – | `regeln/kerbe.gd:952` |
+| `ungunst` | -25 | Fledermaus flattert (Tun des Helden mit Ungunst, Antworten ohne); nach dem Prankenhieb ist Krogg offen (naechstes Tun mit Gunst): 25 Punkte wie Umreissen | `regeln/kerbe.gd:923`, `regeln/kerbe.gd:925`, +1 |
+| `lauern_arten` | Kobold, Grak | – | `regeln/kerbe.gd:1196` |
 
 - **haushalt:** Regel 1, 15: Kerben je Zug Held, gewoehnlicher Gegner, Boss; nie unter mindestens (Umreissen, Netz nehmen je eine)
+- **arena:** 2152, abgeleitet, vorläufig bis zum Testbuild Kampf (Sokrates 01.12., 03:10 auf 2152-Ü5): ein Feld (freier Schritt, weiteres Feld je Kerbe, Lösen, Netz, Absetzen) ist eine Abstandsstufe in Metern der Arena, Länge = Lücke vom Stellplatz bis nah (Held allein gegen Vierbeiner vorn allein, arena.gd), im Code aus der Geometrie berechnet (kerbe.gd feld_m), keine freie Zahl; Schussweite (Wachschuss, Grenze fern/weit) = nah + schuss_felder Felder; Wachschuss je Kerbe ein Schuss vor jedem Feld in Schussweite
 
 ### kerbe.frei
 
-Gelesen in: `regeln/kerbe.gd:32`, `regeln/kerbe.gd:85`, +2
+Gelesen in: `regeln/kerbe.gd:37`, `regeln/kerbe.gd:90`, +2
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schnell` | 2 | – | `regeln/kerbe.gd:76`, `regeln/kerbe.gd:699` |
-| `normal` | 1 | – | `regeln/kerbe.gd:76`, `regeln/kerbe.gd:80` |
-| `langsam` | 0 | – | `regeln/kerbe.gd:76`, `regeln/kerbe.gd:490` |
+| `schnell` | 2 | – | `regeln/kerbe.gd:81`, `regeln/kerbe.gd:890` |
+| `normal` | 1 | – | `regeln/kerbe.gd:81`, `regeln/kerbe.gd:85` |
+| `langsam` | 0 | – | `regeln/kerbe.gd:81`, `regeln/kerbe.gd:652` |
 
 ### kerbe.held_tempo
 
-Gelesen in: `regeln/kerbe.gd:69`
+Gelesen in: `regeln/kerbe.gd:74`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schnell_ab_gewandtheit` | 6 | – | `regeln/kerbe.gd:72` |
-| `stufe_weniger` | Schwere Rüstung | – | `regeln/kerbe.gd:71` |
+| `schnell_ab_gewandtheit` | 6 | – | `regeln/kerbe.gd:77` |
+| `stufe_weniger` | Schwere Rüstung | – | `regeln/kerbe.gd:76` |
 
 ### kerbe.tempo_gegner
 
-Gelesen in: `regeln/kerbe.gd:80`
+Gelesen in: `regeln/kerbe.gd:85`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `Riesenratte` | schnell | – | – |
-| `Kobold` | normal | – | `regeln/kerbe.gd:353` |
+| `Kobold` | normal | – | `regeln/kerbe.gd:515` |
 | `Riesenegel` | schnell | – | – |
 | `Wolf` | schnell | – | – |
 | `Wildschwein` | schnell | – | – |
 | `Riesen-Hundertfüßer` | normal | – | – |
 | `Goblin` | normal | – | – |
-| `Goblin-Späher` | normal | – | `regeln/kerbe.gd:186` |
+| `Goblin-Späher` | normal | – | `regeln/kerbe.gd:346` |
 | `Skelett` | normal | – | – |
 | `Wiedergänger` | langsam | – | – |
-| `Riesenfledermaus` | schnell | – | `regeln/kerbe.gd:355`, `regeln/kerbe.gd:731`, +1 |
-| `Goblin-Schamane` | normal | – | `regeln/kerbe.gd:341`, `regeln/kerbe.gd:458`, +1 |
-| `Riesenspinne` | normal | – | `regeln/kerbe.gd:350`, `regeln/kerbe.gd:912`, +1 |
+| `Riesenfledermaus` | schnell | – | `regeln/kerbe.gd:517`, `regeln/kerbe.gd:922`, +1 |
+| `Goblin-Schamane` | normal | – | `regeln/kerbe.gd:503`, `regeln/kerbe.gd:620`, +1 |
+| `Riesenspinne` | normal | – | `regeln/kerbe.gd:512`, `regeln/kerbe.gd:1135`, +1 |
 | `Grabhund` | normal | – | – |
 | `Säureschnecke` | langsam | – | – |
-| `Krogg` | normal | – | `regeln/kerbe.gd:363` |
-| `Grimmzahn` | schnell | – | `regeln/kerbe.gd:873` |
+| `Krogg` | normal | – | `regeln/kerbe.gd:525` |
+| `Grimmzahn` | schnell | – | `regeln/kerbe.gd:1093` |
 | `Grak` | normal | – | – |
 
 ### kerbe.lesen
 
-Gelesen in: `regeln/kerbe.gd:105`, `regeln/kerbe.gd:112`, +1
+Gelesen in: `regeln/kerbe.gd:110`, `regeln/kerbe.gd:117`, +1
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `basis` | 2 | – | `regeln/kerbe.gd:115` |
-| `teiler` | 4 | – | `regeln/kerbe.gd:115` |
-| `spaehen_teiler` | 5 | – | `regeln/kerbe.gd:107` |
-| `geselle` | 25 | – | `regeln/kerbe.gd:107` |
-| `geselle_plus` | 1 | – | `regeln/kerbe.gd:115` |
-| `mindestens_boss` | 1 | – | `regeln/kerbe.gd:117` |
-| `groesse_ab` | 1 | – | `regeln/kerbe.gd:402` |
-| `gegenwert_sonst` | 3 | – | `regeln/kerbe.gd:114` |
+| `basis` | 2 | – | `regeln/kerbe.gd:120` |
+| `teiler` | 4 | – | `regeln/kerbe.gd:120` |
+| `spaehen_teiler` | 5 | – | `regeln/kerbe.gd:112` |
+| `geselle` | 25 | – | `regeln/kerbe.gd:112` |
+| `geselle_plus` | 1 | – | `regeln/kerbe.gd:120` |
+| `mindestens_boss` | 1 | – | `regeln/kerbe.gd:122` |
+| `groesse_ab` | 1 | – | `regeln/kerbe.gd:564` |
+| `gegenwert_sonst` | 3 | – | `regeln/kerbe.gd:119` |
 
 | Eintrag | Riesenratte | Wolf | Jungwolf | Wildschwein | Riesen-Hundertfüßer | Riesenspinne | Riesenfledermaus | Riesenegel | Goblin | Goblin-Späher | Goblin-Schamane | Kobold | Skelett | Wiedergänger | Grabhund | Säureschnecke | Krogg | Grimmzahn | Grak |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -126,29 +128,29 @@ Gelesen in: `regeln/kerbe.gd:105`, `regeln/kerbe.gd:112`, +1
 
 ### kerbe.taeuschen
 
-Gelesen in: `regeln/kerbe.gd:334`
+Gelesen in: `regeln/kerbe.gd:496`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `arten` | Goblin-Späher, Grimmzahn, Grak | – | `regeln/kerbe.gd:366` |
-| `anteil` | 0,3 | – | `regeln/kerbe.gd:366` |
+| `arten` | Goblin-Späher, Grimmzahn, Grak | – | `regeln/kerbe.gd:528` |
+| `anteil` | 0,3 | – | `regeln/kerbe.gd:528` |
 
 ### kerbe.plan
 
-Gelesen in: `regeln/kerbe.gd:182`, `regeln/kerbe.gd:186`, +5
+Gelesen in: `regeln/kerbe.gd:341`, `regeln/kerbe.gd:346`, +7
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `gross_nah` | 0,35 | – | `regeln/kerbe.gd:361` |
-| `gross_nah_halb` | 0,5 | – | `regeln/kerbe.gd:362` |
-| `gross_fern` | 0,4 | – | `regeln/kerbe.gd:358` |
-| `prankenhieb` | 0,5 | – | `regeln/kerbe.gd:133`, `regeln/kerbe.gd:363`, +3 |
-| `prankenhieb_kosten` | 3 | – | `regeln/kerbe.gd:363`, `regeln/kerbe.gd:942`, +1 |
-| `schamane_heilen` | 0,6 | – | `regeln/kerbe.gd:343` |
-| `schamane_heilen_unter` | 0,6 | – | `regeln/kerbe.gd:342` |
-| `schamane_kraft` | 0,35 | – | `regeln/kerbe.gd:345` |
-| `schamane_heilung` | 8 | – | `regeln/kerbe.gd:897` |
-| `spaeher_weit` | ja | – | `regeln/kerbe.gd:186` |
+| `gross_nah` | 0,35 | – | `regeln/kerbe.gd:523` |
+| `gross_nah_halb` | 0,5 | – | `regeln/kerbe.gd:524` |
+| `gross_fern` | 0,4 | – | `regeln/kerbe.gd:520` |
+| `prankenhieb` | 0,5 | – | `regeln/kerbe.gd:138`, `regeln/kerbe.gd:525`, +3 |
+| `prankenhieb_kosten` | 3 | – | `regeln/kerbe.gd:525`, `regeln/kerbe.gd:1166`, +1 |
+| `schamane_heilen` | 0,6 | – | `regeln/kerbe.gd:505` |
+| `schamane_heilen_unter` | 0,6 | – | `regeln/kerbe.gd:504` |
+| `schamane_kraft` | 0,35 | – | `regeln/kerbe.gd:507` |
+| `schamane_heilung` | 8 | – | `regeln/kerbe.gd:1120` |
+| `spaeher_weit` | ja | – | `regeln/kerbe.gd:346` |
 
 ### kerbe.rechnung
 
@@ -162,7 +164,7 @@ Gelesen in: `regeln/kerbe.gd:182`, `regeln/kerbe.gd:186`, +5
 - **Regel** (`DESIGN-BRS.md` „2. Der Held“): Abgeleitet: Leben aus Zähigkeit und Stufe, Ausdauer aus Zähigkeit, Wille und Stufe, je Stufe langsamer steigend als das Leben (930 Frage 10, Chef 11.11., 14:45; Zahlen Jerry mit 444), Mana aus Wille (10 + 5 × Wille)
 - **Regel** (`DESIGN-BRS.md` „4. Heldenstufe und Erfahrung“): Leben des Helden – 10 + 5 × Stufe + 2 × Zähigkeit
 - **Herkunft der Zahlen:** N 2 und 4; Startwert Fertigkeit 10 (N 2); Punkte 18 (Entscheidung 64), 21 (Vorschlag 422 a)
-- **Gelesen von:** `regeln/brs.gd`, `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/mars.gd`, `skripte/menue.gd`, `tools/sim444/sim.py`
+- **Gelesen von:** `regeln/arena.gd`, `regeln/brs.gd`, `regeln/brs_fertigkeit.gd`, `regeln/brs_held.gd`, `regeln/brs_kampf.gd`, `regeln/mars.gd`, `skripte/menue.gd`, `tools/sim444/sim.py`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -174,8 +176,8 @@ Gelesen in: `regeln/kerbe.gd:182`, `regeln/kerbe.gd:186`, +5
 | `leben_basis` | 10 | – | `regeln/brs_held.gd:269`, `regeln/brs_kampf.gd:104`, Sim. |
 | `leben_je_stufe` | 5 | – | `regeln/brs_held.gd:269`, `regeln/brs_kampf.gd:104`, Sim. |
 | `leben_je_zaehigkeit` | 2 | – | `regeln/brs_held.gd:269`, `regeln/brs_kampf.gd:104`, +1, Sim. |
-| `mana_basis` | 10 | – | `regeln/brs_held.gd:270`, `regeln/mars.gd:727`, Sim. |
-| `mana_je_wille` | 5 | – | `regeln/brs_held.gd:270`, `regeln/mars.gd:727`, +1, Sim. |
+| `mana_basis` | 10 | – | `regeln/brs_held.gd:270`, `regeln/mars.gd:737`, Sim. |
+| `mana_je_wille` | 5 | – | `regeln/brs_held.gd:270`, `regeln/mars.gd:737`, +1, Sim. |
 | `mana_nach_sieg_je_wille` | 0,5 | 1411 A (Chef 16.11., 19:32): nach jedem gewonnenen Kampf Mana + Wille x 0,5, aufgerundet, hoechstens bis zum Hoechstwert (1478) | `regeln/brs_held.gd:278`, Sim. |
 | `kapitelgrenze` | 6 | – | `regeln/brs.gd:147`, Sim. |
 | `rangdecken_kapitel` | 24, 49 | Kapitel 1: Anfaenger bis 24, Bewaehrungsprobe, dann Geselle bis 49 (N 3, N 5 Tabelle 'Kapitel als Takt') | `regeln/brs_fertigkeit.gd:18`, Sim. |
@@ -198,18 +200,18 @@ Gelesen in: `regeln/kerbe.gd:182`, `regeln/kerbe.gd:186`, +5
 | `ruestungsfertigkeit_im_abzug_je_punkt` | 0,01 | – | `regeln/brs_held.gd:358`, `regeln/brs_kampf.gd:146`, +1, Sim. |
 | `abzug_deckel` | 0,5 | 481.2 A (Chef 15.11., 12:44): Rüstung und Schild ziehen höchstens diesen Anteil eines Treffers ab, für Helden und Gegner | `regeln/brs.gd:100`, Sim. |
 | `glueckstreffer_anteil` | 0,01 | – | `regeln/brs.gd:87`, `regeln/brs_kampf.gd:167`, Sim. |
-| `kritisch_faktor` | 1,5 | 952 D (Chef 11.11., 20:03): kritisch in Prozent = zweiter Grundwert x Fertigkeit / 50, nie der Grundwert des Schadens; welcher Grundwert: 'kritisch' je Waffengruppe und Schule (null = nie kritisch) | `regeln/brs.gd:91`, `regeln/mars.gd:2682`, Sim. |
+| `kritisch_faktor` | 1,5 | 952 D (Chef 11.11., 20:03): kritisch in Prozent = zweiter Grundwert x Fertigkeit / 50, nie der Grundwert des Schadens; welcher Grundwert: 'kritisch' je Waffengruppe und Schule (null = nie kritisch) | `regeln/brs.gd:91`, `regeln/mars.gd:2699`, Sim. |
 | `kritisch_je_punkt` | 1 | – | `regeln/brs_held.gd:302`, Sim. |
 | `kritisch_fertigkeit_teiler` | 50 | – | `regeln/brs_held.gd:302`, Sim. |
 | `ausweichen_je_gewandtheit` | 2 | – | `regeln/brs_kampf.gd:127`, `skripte/menue.gd:477`, Sim. |
-| `fernkampf_treffer_je_wahrnehmung` | 1 | – | `regeln/kerbe.gd:726`, `regeln/mars.gd:2672`, +1, Sim. |
+| `fernkampf_treffer_je_wahrnehmung` | 1 | – | `regeln/kerbe.gd:917`, `regeln/mars.gd:2689`, +1, Sim. |
 | `parieren_anteil_waffenfertigkeit` | 0,5 | – | `regeln/brs_kampf.gd:132`, Sim. |
-| `streuung` | 0,2 | A: Schaden x gleichverteilt 0,8 bis 1,2 ('kleine Streuung') | `regeln/brs.gd:92`, `regeln/mars.gd:1606`, Sim. |
+| `streuung` | 0,2 | A: Schaden x gleichverteilt 0,8 bis 1,2 ('kleine Streuung') | `regeln/brs.gd:92`, `regeln/mars.gd:1619`, Sim. |
 | `held_schlaegt_zuerst` | ja | – | – |
 | `schaden_runden` | ja | – | `regeln/brs.gd:101`, Sim. |
-| `leicht_ab` | 4 | 870.6 (LISTE-UMZUG-BRS.md 5: leichter Gegner nach Stufenunterschied statt Herausforderungsgrad): ab so vielen Heldenstufen ueber dem staerksten Gegner (kein Boss) ist der Kampf leicht; der Held verliert dann nur die Haelfte, ab 'leicht_null_ab' nichts (alt EASY_GAP 4, 7, 10 nach CR, A) | `regeln/mars.gd:510` |
-| `leicht_halb_ab` | 7 | – | `regeln/mars.gd:822` |
-| `leicht_null_ab` | 10 | – | `regeln/mars.gd:822` |
+| `leicht_ab` | 4 | 870.6 (LISTE-UMZUG-BRS.md 5: leichter Gegner nach Stufenunterschied statt Herausforderungsgrad): ab so vielen Heldenstufen ueber dem staerksten Gegner (kein Boss) ist der Kampf leicht; der Held verliert dann nur die Haelfte, ab 'leicht_null_ab' nichts (alt EASY_GAP 4, 7, 10 nach CR, A) | `regeln/mars.gd:520` |
+| `leicht_halb_ab` | 7 | – | `regeln/mars.gd:832` |
+| `leicht_null_ab` | 10 | – | `regeln/mars.gd:832` |
 
 - **erstschlag:** A: Held beginnt jede Runde; Hinterhalt (Schleichen) nicht gerechnet
 
@@ -221,17 +223,17 @@ Gelesen in: `regeln/kerbe.gd:182`, `regeln/kerbe.gd:186`, +5
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `basis` | 50 | – | `regeln/mars.gd:672`, `regeln/mars.gd:702` |
-| `je_punkt` | 5 | – | `regeln/brs_held.gd:367`, `regeln/mars.gd:672`, +2 |
-| `je_stufe` | 5 | – | `regeln/mars.gd:673`, `regeln/mars.gd:692`, +2, Sim. |
-| `min` | 5 | – | `regeln/mars.gd:674`, `regeln/mars.gd:1367`, +1, Sim. |
-| `max` | 95 | – | `regeln/mars.gd:674`, `regeln/mars.gd:1367`, +1, Sim. |
-| `gegner_grundwert` | 5 | – | `regeln/mars.gd:666` |
-| `abwehr_mitte` | 11 | Abwehrprobe gegen einen Zustand mit Zaehigkeit (Gift, Betaeubung, Blindheit), Wille oder Gewandtheit gegen den staerksten stehenden Gegner; je Punkt Schwere des alten Rettungswurfs ueber abwehr_mitte ein Grundwertpunkt mehr dagegen | `regeln/mars.gd:1824` |
-| `initiative_streuung` | 100 | Reihenfolge nach je_punkt x Gewandtheit + je_stufe x Stufe + Zufall 0 bis initiative_streuung; ausser Atem minus initiative_atemlos | `regeln/mars.gd:693` |
-| `initiative_atemlos` | 25 | – | `regeln/mars.gd:695` |
-| `einschuechtern_basis` | 5 | – | `regeln/mars.gd:1365` |
-| `einschuechtern_je_punkt` | 1 | – | `regeln/mars.gd:1365` |
+| `basis` | 50 | – | `regeln/mars.gd:682`, `regeln/mars.gd:712` |
+| `je_punkt` | 5 | – | `regeln/brs_held.gd:367`, `regeln/mars.gd:682`, +2 |
+| `je_stufe` | 5 | – | `regeln/mars.gd:683`, `regeln/mars.gd:702`, +2, Sim. |
+| `min` | 5 | – | `regeln/mars.gd:684`, `regeln/mars.gd:1380`, +1, Sim. |
+| `max` | 95 | – | `regeln/mars.gd:684`, `regeln/mars.gd:1380`, +1, Sim. |
+| `gegner_grundwert` | 5 | – | `regeln/mars.gd:676` |
+| `abwehr_mitte` | 11 | Abwehrprobe gegen einen Zustand mit Zaehigkeit (Gift, Betaeubung, Blindheit), Wille oder Gewandtheit gegen den staerksten stehenden Gegner; je Punkt Schwere des alten Rettungswurfs ueber abwehr_mitte ein Grundwertpunkt mehr dagegen | `regeln/mars.gd:1837` |
+| `initiative_streuung` | 100 | Reihenfolge nach je_punkt x Gewandtheit + je_stufe x Stufe + Zufall 0 bis initiative_streuung; ausser Atem minus initiative_atemlos | `regeln/mars.gd:703` |
+| `initiative_atemlos` | 25 | – | `regeln/mars.gd:705` |
+| `einschuechtern_basis` | 5 | – | `regeln/mars.gd:1378` |
+| `einschuechtern_je_punkt` | 1 | – | `regeln/mars.gd:1378` |
 | `ueberreden_basis` | 5 | – | – |
 | `ueberreden_je_punkt` | 1 | – | – |
 | `tiere_beruhigen_basis` | 5 | – | Sim. |
@@ -255,9 +257,9 @@ Gelesen in: `regeln/kerbe.gd:182`, `regeln/kerbe.gd:186`, +5
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `rasend_schaden` | 1,5 | – | `regeln/mars.gd:2115` |
-| `blut_schaden` | 1,5 | – | `regeln/mars.gd:2117` |
-| `teilen_leben` | 0,5 | – | `regeln/mars.gd:2856` |
+| `rasend_schaden` | 1,5 | – | `regeln/mars.gd:2128` |
+| `blut_schaden` | 1,5 | – | `regeln/mars.gd:2130` |
+| `teilen_leben` | 0,5 | – | `regeln/mars.gd:2873` |
 
 ## erfahrung
 
@@ -353,68 +355,68 @@ Gelesen in: `regeln/kerbe.gd:182`, `regeln/kerbe.gd:186`, +5
 
 ### zauber.Wundsegen
 
-Gelesen in: `regeln/kerbe.gd:483`, `regeln/mars.gd:233`, +3, Sim.
+Gelesen in: `regeln/kerbe.gd:645`, `regeln/mars.gd:235`, +3, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Heilmagie | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:714`, +4, Sim. |
-| `heilung` | 6 | Heilung = (6 + Wille) x (1 + Heilmagie / 100), wenn Leben unter der Haelfte | `regeln/mars.gd:1780`, Sim. |
-| `kosten` | 5 | – | `regeln/kerbe.gd:416`, `regeln/kerbe.gd:481`, +3, Sim. |
-| `heilen_unter` | 0,5 | – | `regeln/kerbe.gd:483`, Sim. |
-| `je_kampf` | 2 | – | `regeln/mars.gd:643`, `regeln/mars.gd:966`, Sim. |
+| `schule` | Heilmagie | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:905`, +4, Sim. |
+| `heilung` | 6 | Heilung = (6 + Wille) x (1 + Heilmagie / 100), wenn Leben unter der Haelfte | `regeln/mars.gd:1793`, Sim. |
+| `kosten` | 5 | – | `regeln/kerbe.gd:578`, `regeln/kerbe.gd:643`, +3, Sim. |
+| `heilen_unter` | 0,5 | – | `regeln/kerbe.gd:645`, Sim. |
+| `je_kampf` | 2 | – | `regeln/mars.gd:653`, `regeln/mars.gd:976`, Sim. |
 
 ### zauber.Bannschild
 
-Gelesen in: `regeln/kerbe.gd:481`, `regeln/mars.gd:233`, +1, Sim.
+Gelesen in: `regeln/kerbe.gd:643`, `regeln/mars.gd:235`, +1, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Schutzmagie | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:714`, +4, Sim. |
+| `schule` | Schutzmagie | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:905`, +4, Sim. |
 | `ruestung` | 2 | – | `regeln/brs_held.gd:513`, `regeln/brs_held.gd:518`, +11, Sim. |
-| `kosten` | 4 | – | `regeln/kerbe.gd:416`, `regeln/kerbe.gd:481`, +3, Sim. |
+| `kosten` | 4 | – | `regeln/kerbe.gd:578`, `regeln/kerbe.gd:643`, +3, Sim. |
 
 - **bannschild:** A: einmal je Kampf in Runde 1, Ruestung +2, Abzug mit Schutzmagie als Fertigkeit
 
 ### zauber.Arkanpfeil
 
-Gelesen in: `regeln/mars.gd:232`, `regeln/mars.gd:236`, Sim.
+Gelesen in: `regeln/mars.gd:234`, `regeln/mars.gd:238`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Evokation | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:714`, +4, Sim. |
+| `schule` | Evokation | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:905`, +4, Sim. |
 | `schaden` | 5 | – | `regeln/brs_held.gd:310`, `regeln/brs_held.gd:547`, +15, Sim. |
-| `kosten` | 3 | – | `regeln/kerbe.gd:416`, `regeln/kerbe.gd:481`, +3, Sim. |
-| `art` | zauber | – | `regeln/brs_held.gd:330`, `regeln/brs_held.gd:342`, +28, Sim. |
-| `typ` | – | – | `regeln/kerbe.gd:716`, `regeln/kerbe.gd:724`, +8, Sim. |
-| `ab` | 10 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +3 |
+| `kosten` | 3 | – | `regeln/kerbe.gd:578`, `regeln/kerbe.gd:643`, +3, Sim. |
+| `art` | zauber | – | `regeln/brs_held.gd:330`, `regeln/brs_held.gd:342`, +31, Sim. |
+| `typ` | – | – | `regeln/kerbe.gd:907`, `regeln/kerbe.gd:915`, +8, Sim. |
+| `ab` | 10 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
 | `ziele` | eins | – | – |
 
 - **arkan:** ohne Schadensart: keine Schwaeche, keine Staerke
 
 ### zauber.Arkanhaut
 
-Gelesen in: `regeln/mars.gd:233`, `regeln/mars.gd:237`, Sim.
+Gelesen in: `regeln/mars.gd:235`, `regeln/mars.gd:239`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Schutzmagie | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:714`, +4, Sim. |
+| `schule` | Schutzmagie | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:905`, +4, Sim. |
 | `ruestung` | 2 | – | `regeln/brs_held.gd:513`, `regeln/brs_held.gd:518`, +11, Sim. |
-| `kosten` | 5 | – | `regeln/kerbe.gd:416`, `regeln/kerbe.gd:481`, +3, Sim. |
-| `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +3 |
+| `kosten` | 5 | – | `regeln/kerbe.gd:578`, `regeln/kerbe.gd:643`, +3, Sim. |
+| `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
 
 - **arkanhaut:** A: bis Kampfende Ruestung +2 (mit Schutzmagie wie Bannschild), zusammen mit Bannschild
 
 ### zauber.Beistand
 
-Gelesen in: `regeln/mars.gd:233`, `regeln/mars.gd:238`, +1, Sim.
+Gelesen in: `regeln/mars.gd:235`, `regeln/mars.gd:240`, +1, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schule` | Heilmagie | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:714`, +4, Sim. |
-| `treffer` | 25 | – | `regeln/brs_kampf.gd:160`, `regeln/mars.gd:1644`, +5, Sim. |
-| `runden` | 4 | – | `regeln/mars.gd:1619`, Sim. |
-| `kosten` | 4 | – | `regeln/kerbe.gd:416`, `regeln/kerbe.gd:481`, +3, Sim. |
-| `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +3 |
+| `schule` | Heilmagie | – | `regeln/brs_held.gd:505`, `regeln/kerbe.gd:905`, +4, Sim. |
+| `treffer` | 25 | – | `regeln/brs_kampf.gd:160`, `regeln/mars.gd:1657`, +5, Sim. |
+| `runden` | 4 | – | `regeln/mars.gd:1632`, Sim. |
+| `kosten` | 4 | – | `regeln/kerbe.gd:578`, `regeln/kerbe.gd:643`, +3, Sim. |
+| `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
 
 - **beistand:** A: eigene Trefferchance +25 Prozentpunkte fuer 4 Runden
 
@@ -426,104 +428,104 @@ Gelesen in: `regeln/mars.gd:233`, `regeln/mars.gd:238`, +1, Sim.
 
 ### handlungen.Wuchtschlag
 
-Gelesen in: `regeln/mars.gd:218`, `regeln/mars.gd:224`, Sim.
+Gelesen in: `regeln/mars.gd:220`, `regeln/mars.gd:226`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Zweihänder | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `schaden_faktor` | 1,5 | – | `regeln/mars.gd:1642`, `regeln/mars.gd:1644`, +2, Sim. |
-| `treffer` | -15 | – | `regeln/mars.gd:1644`, `regeln/mars.gd:1647`, +4, Sim. |
+| `schaden_faktor` | 1,5 | – | `regeln/mars.gd:1655`, `regeln/mars.gd:1657`, +2, Sim. |
+| `treffer` | -15 | – | `regeln/mars.gd:1657`, `regeln/mars.gd:1660`, +4, Sim. |
 
 ### handlungen.Schädelstoß
 
-Gelesen in: `regeln/mars.gd:219`, `regeln/mars.gd:224`, Sim.
+Gelesen in: `regeln/mars.gd:221`, `regeln/mars.gd:226`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Stumpfe Waffen | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `treffer` | -10 | – | `regeln/mars.gd:1644`, `regeln/mars.gd:1647`, +4, Sim. |
-| `betaeubt_chance` | 0,3 | – | `regeln/mars.gd:1651`, Sim. |
-| `betaeubt_zuege` | 1 | – | `regeln/mars.gd:1652`, Sim. |
+| `treffer` | -10 | – | `regeln/mars.gd:1657`, `regeln/mars.gd:1660`, +4, Sim. |
+| `betaeubt_chance` | 0,3 | – | `regeln/mars.gd:1664`, Sim. |
+| `betaeubt_zuege` | 1 | – | `regeln/mars.gd:1665`, Sim. |
 
 ### handlungen.Durchschlag
 
-Gelesen in: `regeln/mars.gd:220`, `regeln/mars.gd:226`, Sim.
+Gelesen in: `regeln/mars.gd:222`, `regeln/mars.gd:228`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Armbrust | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `ruestung_anteil` | 0,5 | – | `regeln/mars.gd:1657`, Sim. |
+| `ruestung_anteil` | 0,5 | – | `regeln/mars.gd:1670`, Sim. |
 
 ### handlungen.Zwei auf einmal
 
-Gelesen in: `regeln/mars.gd:220`, `regeln/mars.gd:226`, Sim.
+Gelesen in: `regeln/mars.gd:222`, `regeln/mars.gd:228`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Wurfwaffen | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `wuerfe` | 2 | – | `regeln/mars.gd:1660`, Sim. |
-| `schaden_faktor` | 0,6 | – | `regeln/mars.gd:1642`, `regeln/mars.gd:1644`, +2, Sim. |
+| `wuerfe` | 2 | – | `regeln/mars.gd:1673`, Sim. |
+| `schaden_faktor` | 0,6 | – | `regeln/mars.gd:1655`, `regeln/mars.gd:1657`, +2, Sim. |
 
 ### handlungen.Kraft schöpfen
 
-Gelesen in: `regeln/mars.gd:218`, `regeln/mars.gd:223`, Sim.
+Gelesen in: `regeln/mars.gd:220`, `regeln/mars.gd:225`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | – | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
-| `alle` | ja | – | `regeln/brs_held.gd:500`, `regeln/mars.gd:640`, Sim. |
+| `alle` | ja | – | `regeln/brs_held.gd:500`, `regeln/mars.gd:650`, Sim. |
 | `ab` | 0 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `je_kampf` | 1 | – | `regeln/mars.gd:643`, `regeln/mars.gd:966`, Sim. |
-| `heilung_anteil` | 0,25 | – | `regeln/mars.gd:1634`, Sim. |
-| `unter` | 0,5 | – | `regeln/mars.gd:1055`, Sim. |
+| `je_kampf` | 1 | – | `regeln/mars.gd:653`, `regeln/mars.gd:976`, Sim. |
+| `heilung_anteil` | 0,25 | – | `regeln/mars.gd:1647`, Sim. |
+| `unter` | 0,5 | – | `regeln/mars.gd:1065`, Sim. |
 
 - **kraft:** einmal je Kampf, ganzer Zug: Leben + 25 % des Hoechstwerts, wenn unter der Haelfte
 
 ### handlungen.Finte
 
-Gelesen in: `regeln/mars.gd:218`, `regeln/mars.gd:223`, Sim.
+Gelesen in: `regeln/mars.gd:220`, `regeln/mars.gd:225`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Einhänder | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `naechster_treffer` | 30 | – | `regeln/mars.gd:1638`, Sim. |
+| `naechster_treffer` | 30 | – | `regeln/mars.gd:1651`, Sim. |
 
 - **finte:** ganzer Zug ohne Schaden, der naechste Schlag +30 Prozentpunkte
 
 ### handlungen.Stich aus dem Hinterhalt
 
-Gelesen in: `regeln/mars.gd:218`, `regeln/mars.gd:223`, Sim.
+Gelesen in: `regeln/mars.gd:220`, `regeln/mars.gd:225`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Dolche | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `schaden_faktor` | 1,5 | – | `regeln/mars.gd:1642`, `regeln/mars.gd:1644`, +2, Sim. |
+| `schaden_faktor` | 1,5 | – | `regeln/mars.gd:1655`, `regeln/mars.gd:1657`, +2, Sim. |
 | `nur_erster` | ja | – | – |
 
 - **hinterhalt:** der erste eigene Schlag im Kampf (oder gegen einen Ueberraschten) x 1,5
 
 ### handlungen.Auf Abstand
 
-Gelesen in: `regeln/mars.gd:219`, `regeln/mars.gd:224`, Sim.
+Gelesen in: `regeln/mars.gd:221`, `regeln/mars.gd:226`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Stangenwaffen | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `treffer` | -10 | – | `regeln/mars.gd:1644`, `regeln/mars.gd:1647`, +4, Sim. |
-| `gegenstoss_faktor` | 0,5 | – | `regeln/mars.gd:2079`, Sim. |
+| `treffer` | -10 | – | `regeln/mars.gd:1657`, `regeln/mars.gd:1660`, +4, Sim. |
+| `gegenstoss_faktor` | 0,5 | – | `regeln/mars.gd:2092`, Sim. |
 
 - **abstand:** Schlag mit -10 Prozentpunkten, dazu Haltung bis zum naechsten Zug: wer den Helden im Nahkampf angreift, laeuft zuerst in die Spitze (Schlag x 0,5)
 
 ### handlungen.Griff
 
-Gelesen in: `regeln/mars.gd:219`, `regeln/mars.gd:225`, Sim.
+Gelesen in: `regeln/mars.gd:221`, `regeln/mars.gd:227`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -534,7 +536,7 @@ Gelesen in: `regeln/mars.gd:219`, `regeln/mars.gd:225`, Sim.
 
 ### handlungen.Schildwall
 
-Gelesen in: `regeln/mars.gd:219`, `regeln/mars.gd:225`, Sim.
+Gelesen in: `regeln/mars.gd:221`, `regeln/mars.gd:227`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -545,13 +547,13 @@ Gelesen in: `regeln/mars.gd:219`, `regeln/mars.gd:225`, Sim.
 
 ### handlungen.Ruhige Hand
 
-Gelesen in: `regeln/mars.gd:220`, `regeln/mars.gd:225`, Sim.
+Gelesen in: `regeln/mars.gd:222`, `regeln/mars.gd:227`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `fertigkeit` | Bogen | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
 | `ab` | 25 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `naechster_treffer` | 30 | – | `regeln/mars.gd:1638`, Sim. |
+| `naechster_treffer` | 30 | – | `regeln/mars.gd:1651`, Sim. |
 
 - **ruhig:** Vorform von Zielschuss (Scharfschuetze): ganzer Zug, der naechste Schuss +30 Prozentpunkte
 
@@ -563,8 +565,8 @@ Gelesen in: Sim.
 |---|---|---|---|
 | `fertigkeit` | – | – | `regeln/brs_held.gd:335`, `regeln/brs_held.gd:359`, +4, Sim. |
 | `ab` | 0 | – | `regeln/brs_held.gd:500`, `regeln/brs_held.gd:505`, +2 |
-| `abwehr` | 15 | Haltung bis zum naechsten Zug: Abwehr +15, eigener Treffer -15 (alte 'Kampfstil Verteidigung'; Homer: nur wenn behalten); 444 Teil 7: ohne Wirkung, darum nicht frei (kein 'alle'), Chef entscheidet | `regeln/brs_held.gd:515`, `regeln/mars.gd:621`, +2, Sim. |
-| `treffer` | -15 | – | `regeln/mars.gd:1644`, `regeln/mars.gd:1647`, +4, Sim. |
+| `abwehr` | 15 | Haltung bis zum naechsten Zug: Abwehr +15, eigener Treffer -15 (alte 'Kampfstil Verteidigung'; Homer: nur wenn behalten); 444 Teil 7: ohne Wirkung, darum nicht frei (kein 'alle'), Chef entscheidet | `regeln/brs_held.gd:515`, `regeln/mars.gd:631`, +2, Sim. |
+| `treffer` | -15 | – | `regeln/mars.gd:1657`, `regeln/mars.gd:1660`, +4, Sim. |
 
 ## ruestungen
 
@@ -733,17 +735,18 @@ Gelesen in: Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `umriss_mensch` | 0,3 | – | `regeln/arena.gd:70` |
-| `umriss_vierbeiner` | 0,45 | – | `regeln/arena.gd:69` |
-| `reichweite_mensch` | 0,75 | – | `regeln/arena.gd:75` |
-| `schussweite` | – | Grenze fern/weit in Metern; ohne Quelle null (Frage 1589.2): dann ist in der Arena keiner weit | `regeln/arena.gd:88` |
-| `traegheit_m` | 1 | Abschnitt 3 'deutlich besser', Zahlen aus Jerrys Ergaenzung (4) im Regelblatt: 1 m naeher oder ein Viertel weniger Leben; nur Schwelle fuer den Wechsel, 'gleicher Abstand' (Instinkt) heisst gleich (Spanne ohne Quelle, Frage 1589.2) | `regeln/arena.gd:164` |
-| `traegheit_leben` | 0,25 | – | `regeln/arena.gd:167` |
-| `fern_nah_ungunst` | -25 | 1a: Fernwaffe, waehrend ein Gegner nah steht; Vorschlag die uebliche Ungunst, Endwert 1589.6 (444) | `regeln/arena.gd:193` |
-| `rudel_besiegt` | 0,5 | – | `regeln/arena.gd:209` |
-| `allein_leben` | 0,25 | – | `regeln/arena.gd:215` |
-| `schritt_m` | 0,69 | 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge) | – |
-| `glut_weg_schritte` | 3 | – | – |
+| `umriss_mensch` | 0,3 | – | `regeln/arena.gd:71`, `regeln/kerbe.gd:183` |
+| `umriss_vierbeiner` | 0,45 | – | `regeln/arena.gd:70`, `regeln/kerbe.gd:183` |
+| `reichweite_mensch` | 0,75 | – | `regeln/arena.gd:157`, `regeln/arena.gd:187`, +1 |
+| `schussweite` | – | Grenze fern/weit in Metern; ohne Quelle null (Frage 1589.2): dann ist in der Arena keiner weit | – |
+| `traegheit_m` | 1 | Abschnitt 3 'deutlich besser', Zahlen aus Jerrys Ergaenzung (4) im Regelblatt: 1 m naeher oder ein Viertel weniger Leben; nur Schwelle fuer den Wechsel, 'gleicher Abstand' (Instinkt) heisst gleich (Spanne ohne Quelle, Frage 1589.2) | `regeln/arena.gd:315` |
+| `traegheit_leben` | 0,25 | – | `regeln/arena.gd:318` |
+| `fern_nah_ungunst` | -25 | 1a: Fernwaffe, waehrend ein Gegner nah steht; Vorschlag die uebliche Ungunst, Endwert 1589.6 (444) | `regeln/arena.gd:344` |
+| `rudel_besiegt` | 0,5 | – | `regeln/arena.gd:360` |
+| `allein_leben` | 0,25 | – | `regeln/arena.gd:366` |
+| `schritt_m` | 0,69 | 2170 Stufe 1: godot/tests/abstand_2170.gd mit Kaufmodellen, Ausgabe tools/sim444/abstand_2170_mess.txt (01.12.), GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge) | `regeln/arena.gd:201` |
+| `kerbe_weg_schritte` | 3 | 2170 Stufe 2: Schritte je Kerbe für den Weg (Kerbensystem an), jede Kerbe außer einer (Rechnung Stufe 1); Name nach LISTE-GLOSSAR.md (Kerbe, nicht Glut) | `regeln/arena.gd:111` |
+| `reichweite_wert` | treffer | 2170 Stufe 2: welcher Wert aus reichweite_je_angriff als Reichweite gilt, treffer (Spitze im Trefferbild) oder stand (Stand im Spiel beim Aufschlag); fehlt er, gilt der andere. OFFEN, Frage 2170 (f); Film in beiden Fassungen | `regeln/arena.gd:93` |
 | `reichweite_art_offen` | Grabhund, Riesen-Hundertfüßer, Riesenegel, Riesenfledermaus, Riesenspinne, Wiedergänger:hemd, Wiedergänger:kette, Wiedergänger:lumpen, Wildschwein | – | – |
 
 - **umriss_gemessen:** 1589.4 (Sokrates 24.11., 20:47 zu F2 und 21:08): Wege rechnen mit figur.gd umriss_r = halbe Diagonale des Kastens der Netze in Ruhe am Boden (footprint; der Kasten liegt ganz im Kreis), am Modell gemessen 24.11. mit Kaufmodellen (Messweg: Probekampf je Art, footprint nach 20 Bildern; Kasten Breite x Laenge in m: Wolf 0,92x1,98, Grimmzahn 1,62x3,46, Riesenratte 0,60x1,70, Keiler 0,67x1,54, Hundertfuesser 0,91x1,35, Spinne 2,20x1,25, Fledermaus 1,68x0,60, Egel 0,66x0,90, Saeureschnecke 0,80x2,68, Goblin 0,98x1,69, Spaeher 1,13x0,95, Schamane 1,02x0,95, Kobold 0,97x1,74, Skelett 1,12x0,60, Wiedergaenger 0,95x0,95, Grabhund 0,87x2,11, Krogg 3,65x1,41, Grak 2,44x1,50). Halbmesser: Wolf 1,09, Grimmzahn 1,91, Riesenratte 0,90, Keiler 0,84, Hundertfuesser 0,81, Spinne 1,27, Fledermaus 0,89, Egel 0,56, Saeureschnecke 1,40, Goblin 0,98, Spaeher 0,74, Schamane 0,70, Kobold 1,00, Skelett 0,64, Wiedergaenger 0,67, Grabhund 1,14, Krogg 1,96, Grak 1,43; Held und Soeldner 0,3 (HERO_R). Die Zahlen oben (Mensch, Vierbeiner) nutzen bis Stufe 4 nur die Regeln der Stufe 1 (Abstand, Versperren)
@@ -760,6 +763,8 @@ Gelesen in: Sim.
 | schussweite_je |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | – | – | – | – | – | – |
 
 ### arena.reichweite_je_angriff
+
+Gelesen in: `regeln/arena.gd:96`
 
 #### arena.reichweite_je_angriff.held:FIGHTER:longsword
 
@@ -880,7 +885,7 @@ Gelesen in: Sim.
 
 #### arena.reichweite_je_angriff.Goblin
 
-Gelesen in: `regeln/arena.gd:24`, `regeln/arena.gd:212`
+Gelesen in: `regeln/arena.gd:25`, `regeln/arena.gd:363`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -888,7 +893,7 @@ Gelesen in: `regeln/arena.gd:24`, `regeln/arena.gd:212`
 
 #### arena.reichweite_je_angriff.Kobold
 
-Gelesen in: `regeln/arena.gd:24`
+Gelesen in: `regeln/arena.gd:25`
 
 | Eintrag | treffer | weiteste | stand |
 |---|---|---|---|
@@ -994,21 +999,21 @@ Gelesen in: `regeln/arena.gd:24`
 
 Herkunft: 1488 (1411b A, Chef 16.11., 20:59; Werte wie Rechnung 1411.1, merkmale_1411.py): je Exemplar hoechstens ein Merkmal, Bosse fest, Säureschnecke ohne; klein (geringer Schaden) nur das Leben der Tiermerkmale (Annahme 1488)
 
-Gelesen in: `regeln/mars.gd:601`, Sim.
+Gelesen in: `regeln/mars.gd:611`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `gewoehnlich` | 0,5 | – | `regeln/mars.gd:613`, Sim. |
+| `gewoehnlich` | 0,5 | – | `regeln/mars.gd:623`, Sim. |
 
 #### merkmale.exemplar.gruppen
 
-Gelesen in: `regeln/mars.gd:606`, Sim.
+Gelesen in: `regeln/mars.gd:616`, Sim.
 
 #### merkmale.exemplar.gruppen.tier
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `arten` | Wolf, Jungwolf, Wildschwein, Riesen-Hundertfüßer, Riesenspinne, Riesenegel | – | `regeln/kerbe.gd:366`, `regeln/mars.gd:607`, Sim. |
+| `arten` | Wolf, Jungwolf, Wildschwein, Riesen-Hundertfüßer, Riesenspinne, Riesenegel | – | `regeln/kerbe.gd:528`, `regeln/mars.gd:617`, Sim. |
 
 | Eintrag | jung | alt | kräftig | angeschlagen |
 |---|---|---|---|---|
@@ -1018,7 +1023,7 @@ Gelesen in: `regeln/mars.gd:606`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `arten` | Riesenratte, Riesenfledermaus | – | `regeln/kerbe.gd:366`, `regeln/mars.gd:607`, Sim. |
+| `arten` | Riesenratte, Riesenfledermaus | – | `regeln/kerbe.gd:528`, `regeln/mars.gd:617`, Sim. |
 
 | Eintrag | jung | alt | kräftig | angeschlagen |
 |---|---|---|---|---|
@@ -1030,7 +1035,7 @@ Gelesen in: `regeln/brs_kampf.gd:86`, `regeln/brs_kampf.gd:88`, +3, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `arten` | Skelett, Wiedergänger, Grabhund, Goblin, Goblin-Späher, Goblin-Schamane, Kobold | – | `regeln/kerbe.gd:366`, `regeln/mars.gd:607`, Sim. |
+| `arten` | Skelett, Wiedergänger, Grabhund, Goblin, Goblin-Späher, Goblin-Schamane, Kobold | – | `regeln/kerbe.gd:528`, `regeln/mars.gd:617`, Sim. |
 
 | Eintrag | rostige Waffe | gute Waffe | brüchig | zäh |
 |---|---|---|---|---|
@@ -1051,10 +1056,10 @@ Herkunft: Packs.kt guard: 2 Woelfe, 55 %, -1 auf W20, 1W4 gegen 2W6+1 des Leitwo
 | `anzahl` | 2 | – | Sim. |
 | `chance` | 0,55 | – | `regeln/brs.gd:56`, `regeln/brs_kampf.gd:160`, +2, Sim. |
 | `angriff_verschiebung` | -10 | – | `regeln/brs.gd:53`, Sim. |
-| `schaden_anteil` | 0,31 | – | `regeln/brs.gd:54`, `regeln/mars.gd:1879`, Sim. |
-| `koerper` | Wolf | – | `regeln/brs.gd:48`, `regeln/kerbe.gd:163`, +2 |
+| `schaden_anteil` | 0,31 | – | `regeln/brs.gd:54`, `regeln/mars.gd:1892`, Sim. |
+| `koerper` | Wolf | – | `regeln/brs.gd:48`, `regeln/kerbe.gd:171`, +2 |
 | `leben_anteil` | 1 | – | `regeln/brs.gd:55` |
-| `angreifbar` | nein | – | `regeln/brs.gd:57`, `regeln/mars.gd:384` |
+| `angreifbar` | nein | – | `regeln/brs.gd:57`, `regeln/mars.gd:394` |
 | `erfahrung_anteil` | 0,25 | vorlaeufig (870.5): wie alt Packs.kt xpShare 0,25 je Wolf der Leibwache; Werte-Vorlage an den Chef vor B1 | `regeln/lohn.gd:48` |
 
 #### merkmale.rudel.Jungwolf
@@ -1068,10 +1073,10 @@ Gelesen in: Sim.
 | `anzahl` | 1, 2 | – | Sim. |
 | `chance` | 0,5 | – | `regeln/brs.gd:56`, `regeln/brs_kampf.gd:160`, +2, Sim. |
 | `angriff_verschiebung` | -10 | – | `regeln/brs.gd:53`, Sim. |
-| `schaden_anteil` | 0,29 | – | `regeln/brs.gd:54`, `regeln/mars.gd:1879`, Sim. |
-| `koerper` | Wolf | – | `regeln/brs.gd:48`, `regeln/kerbe.gd:163`, +2 |
+| `schaden_anteil` | 0,29 | – | `regeln/brs.gd:54`, `regeln/mars.gd:1892`, Sim. |
+| `koerper` | Wolf | – | `regeln/brs.gd:48`, `regeln/kerbe.gd:171`, +2 |
 | `leben_anteil` | 0,5 | – | `regeln/brs.gd:55` |
-| `angreifbar` | ja | – | `regeln/brs.gd:57`, `regeln/mars.gd:384` |
+| `angreifbar` | ja | – | `regeln/brs.gd:57`, `regeln/mars.gd:394` |
 | `erfahrung_anteil` | 0,3 | vorlaeufig (870.5): wie alt Packs.kt xpShare 0,3 je Jungwolf; Werte-Vorlage an den Chef vor B1 | `regeln/lohn.gd:48` |
 
 ### merkmale.umreissen
@@ -1082,21 +1087,21 @@ Gelesen in: `regeln/brs.gd:52`, `regeln/brs_kampf.gd:35`, +3, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `chance_bei_treffer` | 0,5 | – | `regeln/kerbe.gd:966`, Sim. |
-| `naechster_angriff_treffer` | -25 | – | `regeln/brs_kampf.gd:35`, `regeln/kerbe.gd:729`, Sim. |
+| `chance_bei_treffer` | 0,5 | – | `regeln/kerbe.gd:1190`, Sim. |
+| `naechster_angriff_treffer` | -25 | – | `regeln/brs_kampf.gd:35`, `regeln/kerbe.gd:920`, Sim. |
 
 ### merkmale.ueberfall
 
 Herkunft: Monsters.kt SURPRISE_ATTACK, Battle.kt: erster Treffer +2W6 (zu 2W8+2 also x1,6) und betaeubt (Konstitution 12, etwa die Haelfte) fuer einen Zug; Sokrates 02.11., 19:0x: Held beginnt im Nachteil (Gegner zuerst); Morwens Rauch (D4.1): der erste Hieb geht fehl
 
-Gelesen in: `regeln/kerbe.gd:171`, `regeln/kerbe.gd:184`, +3, Sim.
+Gelesen in: `regeln/kerbe.gd:328`, `regeln/kerbe.gd:343`, +3, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `gegner_zuerst` | ja | – | `regeln/kerbe.gd:198`, `regeln/mars.gd:531`, Sim. |
-| `erster_treffer_faktor` | 1,6 | – | `regeln/kerbe.gd:960`, `regeln/mars.gd:2898`, Sim. |
-| `betaeubt_chance` | 0,5 | – | `regeln/kerbe.gd:962`, `regeln/mars.gd:1651`, Sim. |
-| `betaeubt_zuege` | 1 | – | `regeln/kerbe.gd:963`, `regeln/mars.gd:1652`, Sim. |
+| `gegner_zuerst` | ja | – | `regeln/kerbe.gd:360`, `regeln/mars.gd:541`, Sim. |
+| `erster_treffer_faktor` | 1,6 | – | `regeln/kerbe.gd:1184`, `regeln/mars.gd:2915`, Sim. |
+| `betaeubt_chance` | 0,5 | – | `regeln/kerbe.gd:1186`, `regeln/mars.gd:1664`, Sim. |
+| `betaeubt_zuege` | 1 | – | `regeln/kerbe.gd:1187`, `regeln/mars.gd:1665`, Sim. |
 
 ## wirtschaft
 
@@ -1402,21 +1407,30 @@ Gelesen in: `regeln/brs_fertigkeit.gd:127`, `regeln/brs_held.gd:215`, +4
 
 ### absichten.je_art
 
-Gelesen in: `regeln/mars.gd:2328`
+Gelesen in: `regeln/mars.gd:2345`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `giant_rat` | (bite, 1) | – | `regeln/mars.gd:130` |
-| `giant_bat` | (bite, 1) | – | `regeln/mars.gd:131` |
+| `giant_rat` | (bite, 1) | – | `regeln/mars.gd:132` |
+| `giant_bat` | (bite, 1) | – | `regeln/mars.gd:133` |
 | `ghoul` | (bite, 1) | – | – |
-| `zombie` | (claw, 1) | – | `regeln/mars.gd:2765`, `regeln/mars.gd:2801` |
-| `wolf` | (pounce, 2), (circle, 1, rudel) | – | `regeln/mars.gd:124`, `regeln/mars.gd:2761` |
-| `dire_wolf` | wolf | – | `regeln/mars.gd:125` |
-| `giant_spider` | (venom, 1), (web, 1, netz) | – | `regeln/mars.gd:126`, `regeln/mars.gd:373`, +3 |
-| `goblin_archer` | (aim, 1), (aim, 1, nicht_versteckt), (shadow, 1, nicht_versteckt) | – | `regeln/mars.gd:123`, `regeln/mars.gd:373` |
-| `goblin` | (slash, 2), (flank, 1, reihe) | – | `regeln/mars.gd:122` |
-| `goblin_shaman` | goblin | – | `regeln/mars.gd:133` |
-| `hobgoblin_captain` | (heavy, 2), (breakthrough, 1, reihe), (call, 1, ruf), (gather, 1, halbes_leben) | – | `regeln/mars.gd:121` |
+| `zombie` | (claw, 1) | – | `regeln/mars.gd:2782`, `regeln/mars.gd:2818` |
+| `wolf` | (pounce, 2), (circle, 1, rudel) | – | `regeln/mars.gd:126`, `regeln/mars.gd:2778` |
+| `dire_wolf` | wolf | – | `regeln/mars.gd:127` |
+| `giant_spider` | (venom, 1), (web, 1, netz) | – | `regeln/mars.gd:128`, `regeln/mars.gd:383`, +3 |
+| `goblin_archer` | (aim, 1), (aim, 1, nicht_versteckt), (shadow, 1, nicht_versteckt) | – | `regeln/mars.gd:125`, `regeln/mars.gd:383` |
+| `goblin` | (slash, 2), (flank, 1, reihe) | – | `regeln/mars.gd:124` |
+| `goblin_shaman` | goblin | – | `regeln/mars.gd:135` |
+| `hobgoblin_captain` | (heavy, 2), (breakthrough, 1, reihe), (call, 1, ruf), (gather, 1, halbes_leben) | – | `regeln/mars.gd:123` |
+| `bugbear` | (morningstar, 2), (paw, 1) | – | `regeln/mars.gd:455` |
+| `boar` | (tusks, 1) | – | `regeln/mars.gd:2779`, `regeln/mars.gd:2856` |
+| `giant_centipede` | (poison_claws, 1) | – | – |
+| `stirge` | (sucker, 1) | – | `regeln/mars.gd:2129`, `regeln/mars.gd:2781` |
+| `ochre_jelly` | (tongue, 1) | – | `regeln/mars.gd:2783`, `regeln/mars.gd:2859` |
+| `kobold` | (stab, 1) | – | `regeln/mars.gd:134` |
+| `skeleton` | (stab, 1) | – | – |
+
+- **1603:** 1603 (Fund Perikles 17.11.): Grundangriffe je Art nach Homer 1057, Kroggs Prankenhieb [1069.ansage.prankenhieb] im Los 2 : 1 wie Wolf, Goblin, Grak; Kobold und Skelett stechen wirklich; _sonst seitdem leer
 
 ## rast_1046
 
@@ -1431,7 +1445,7 @@ Gelesen in: `regeln/mars.gd:2328`
 | `zimmer_preis` | 5 | – | Sim. |
 | `start_minuten` | 480 | Spielbeginn 8 Uhr am Tag 1; Langes Ausruhen geht einmal je Spieltag (rast.gd lange_erlaubt), am Feuer frei, im Zimmer 5 Gold | Sim. |
 | `kaempfe_je_tag` | 4, 8, 12 | A: Kaempfe je Spieltag (eine Spielminute je Sekunde auf der Karte, zustand.gd uhr: ein Tag sind 24 Minuten Spiel); jede Zahl ein eigener Fall | Sim. |
-| `heilen_unter` | 0,5 | A: vor einem Kampf heilt der Held, wenn Leben oder Mana unter der Haelfte: R1 erst Verband, dann Braten, dann Langes Ausruhen, wenn heute noch nicht; alt Kurze Erholungen bis Leben voll | `regeln/kerbe.gd:483`, Sim. |
+| `heilen_unter` | 0,5 | A: vor einem Kampf heilt der Held, wenn Leben oder Mana unter der Haelfte: R1 erst Verband, dann Braten, dann Langes Ausruhen, wenn heute noch nicht; alt Kurze Erholungen bis Leben voll | `regeln/kerbe.gd:645`, Sim. |
 | `verband_vorrat` | 3 | A: im Dorf nach den Heiltraenken Verbaende bis 3 im Beutel (Preis wirtschaft preise Verband, Wirkung welt verband) | Sim. |
 | `fleisch_essen` | ja | A: das erste Teil von Ratte, Wolf, Wildschwein ist Fleisch; der Held behaelt es als Braten (heilt welt heilung roast_meat) statt es zu verkaufen; der Erloes von 1 bis 2 Gold je Stueck bleibt in der Rechnung | Sim. |
 
@@ -1442,9 +1456,9 @@ Gelesen in: `regeln/mars.gd:2328`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `wirkung_grund` | 0,5 | A: Wirkung = 0,5 + 0,05 x Alchemie (857a A), hoechstens 2: ohne Alchemie 0,5 (halbe Wirkung statt Gift), Startwert 10 = 1, Decke Kapitel 1 (24) = 1,7, ab 30 = 2 | `regeln/mars.gd:1764`, Sim. |
-| `wirkung_je_alchemie` | 0,05 | – | `regeln/mars.gd:1764`, Sim. |
-| `wirkung_max` | 2 | – | `regeln/mars.gd:1764`, Sim. |
+| `wirkung_grund` | 0,5 | A: Wirkung = 0,5 + 0,05 x Alchemie (857a A), hoechstens 2: ohne Alchemie 0,5 (halbe Wirkung statt Gift), Startwert 10 = 1, Decke Kapitel 1 (24) = 1,7, ab 30 = 2 | `regeln/mars.gd:1777`, Sim. |
+| `wirkung_je_alchemie` | 0,05 | – | `regeln/mars.gd:1777`, Sim. |
+| `wirkung_max` | 2 | – | `regeln/mars.gd:1777`, Sim. |
 | `heiltraenke` | 2 | – | Sim. |
 | `proben_alchemie` | 10, 24, 30 | – | Sim. |
 | `alchemie_decke` | 24 | Spalte 'Alch. 24': wer mit Alchemie beginnt, hat sie bis zur Decke von Kapitel 1 geuebt (Sammeln ist nicht gerechnet) | Sim. |
@@ -1461,7 +1475,7 @@ Gelesen in: Sim.
 
 ### kampftraenke.proben
 
-Gelesen in: `regeln/mars.gd:658`, Sim.
+Gelesen in: `regeln/mars.gd:668`, Sim.
 
 | Eintrag | Steinhaut | Berserkertrank | Alchemistenfeuer |
 |---|---|---|---|
@@ -1476,7 +1490,7 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `preis` | 40 | – | Sim. |
-| `runden` | 2 | – | `regeln/mars.gd:1619`, Sim. |
+| `runden` | 2 | – | `regeln/mars.gd:1632`, Sim. |
 | `schutz` | 0,5 | – | Sim. |
 
 - **steinhaut:** A: zwei Runden kommt Schaden x (1 - 0,5 x Wirkung) an; Wirkung 2 = unverwundbar (Chef 18:55)
@@ -1488,7 +1502,7 @@ Gelesen in: Sim.
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `preis` | 40 | – | Sim. |
-| `runden` | 3 | – | `regeln/mars.gd:1619`, Sim. |
+| `runden` | 3 | – | `regeln/mars.gd:1632`, Sim. |
 | `schaden_plus` | 0,5 | – | Sim. |
 
 - **berserker:** A: drei Runden Waffenschaden x (1 + 0,5 x Wirkung); nicht fuer Zauber
@@ -1499,9 +1513,9 @@ Gelesen in: Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schaden` | 10 | – | `regeln/mars.gd:621`, `regeln/mars.gd:1127`, +10, Sim. |
-| `fertigkeit` | Wurfwaffen | – | `regeln/mars.gd:640`, `regeln/mars.gd:766`, Sim. |
-| `typ` | feuer | – | `regeln/mars.gd:1140`, `regeln/mars.gd:1766`, +6, Sim. |
+| `schaden` | 10 | – | `regeln/mars.gd:631`, `regeln/mars.gd:1137`, +10, Sim. |
+| `fertigkeit` | Wurfwaffen | – | `regeln/mars.gd:650`, `regeln/mars.gd:776`, Sim. |
+| `typ` | feuer | – | `regeln/mars.gd:1150`, `regeln/mars.gd:1779`, +6, Sim. |
 
 - **feuer:** A: geworfen (Treffer mit Wurfwaffen und Wahrnehmung), Grundschaden 10 x Wirkung, Feuer; Preis aus 'wirtschaft'; geworfen, wenn sein Grundschaden den der Waffe oder des Zaubers uebersteigt
 
@@ -1509,10 +1523,10 @@ Gelesen in: Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `schaden` | 10 | – | `regeln/mars.gd:621`, `regeln/mars.gd:1127`, +10, Sim. |
-| `fertigkeit` | Wurfwaffen | – | `regeln/mars.gd:640`, `regeln/mars.gd:766`, Sim. |
-| `typ` | licht | – | `regeln/mars.gd:1140`, `regeln/mars.gd:1766`, +6, Sim. |
-| `nur_untote` | ja | – | `regeln/mars.gd:1035` |
+| `schaden` | 10 | – | `regeln/mars.gd:631`, `regeln/mars.gd:1137`, +10, Sim. |
+| `fertigkeit` | Wurfwaffen | – | `regeln/mars.gd:650`, `regeln/mars.gd:776`, Sim. |
+| `typ` | licht | – | `regeln/mars.gd:1150`, `regeln/mars.gd:1779`, +6, Sim. |
+| `nur_untote` | ja | – | `regeln/mars.gd:1045` |
 
 - **weih:** 870.6 A: wie Alchemistenfeuer (alt beide 2W6), Licht, wirkt nur gegen Untote (Homer 870.15); Preis aus 'wirtschaft'
 
@@ -1549,12 +1563,12 @@ Gelesen in: Sim.
 | `hinterhalt_je_wahrnehmung` | 0,075 | – | `regeln/brs_held.gd:387` |
 | `hinterhalt_min` | 0,4 | – | `regeln/brs_held.gd:387` |
 | `sinne_ab` | 3 | A: Monster bemerken den Helden aus bemerken_felder, je Punkt Gewandtheit ueber sinne_ab ein Fuenftelfeld spaeter (abgerundet, Gewandtheit 8: ein Feld), mindestens bemerken_min (alt je zwei Punkte Mod(GES) ein Feld); Hinterhalt je Punkt Wahrnehmung ueber sinne_ab 7,5 % seltener, hoechstens bis 40 %; unter sinne_ab (Volk senkt bis 2, 933) je Punkt 7,5 % haeufiger, Bemerken bleibt durch das Abrunden gleich (alt 15 % je Punkt Mod(WEI)) | `regeln/brs_held.gd:381`, `regeln/brs_held.gd:387`, +1 |
-| `wissen_verstand_ab` | 6 | 870d Vorentscheid Sokrates (11.11., 02:00): Schwaechen und Staerken der Gegner vorher sehen ab Verstand 6 (alt INT 12) | `regeln/brs_held.gd:376`, `regeln/mars.gd:2774` |
+| `wissen_verstand_ab` | 6 | 870d Vorentscheid Sokrates (11.11., 02:00): Schwaechen und Staerken der Gegner vorher sehen ab Verstand 6 (alt INT 12) | `regeln/brs_held.gd:376`, `regeln/mars.gd:2791` |
 | `leiden_zaehigkeit_ab` | 5 | A: Gift und Blutung aus einem Kampf klingen je Punkt Zaehigkeit ueber 5 eine Runde frueher ab (alt Mod(KON)) | `skripte/spiel.gd:872` |
 
 ### welt.heilung
 
-Gelesen in: `regeln/mars.gd:1780`, Sim.
+Gelesen in: `regeln/mars.gd:1793`, Sim.
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
@@ -1581,10 +1595,10 @@ Gelesen in: `regeln/brs_held.gd:366`, `regeln/brs_held.gd:373`, +2
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
 | `sekunden` | 6 | – | `regeln/brs_held.gd:367` |
-| `je_punkt` | 0,5 | – | `regeln/brs_held.gd:367`, `regeln/mars.gd:672`, +2 |
+| `je_punkt` | 0,5 | – | `regeln/brs_held.gd:367`, `regeln/mars.gd:682`, +2 |
 | `mitte` | 10 | – | `regeln/brs_held.gd:367` |
 | `je_zwei_stufen` | 1 | – | `regeln/brs_held.gd:368` |
-| `min` | 2 | – | `regeln/brs_held.gd:369`, `regeln/mars.gd:674`, +1, Sim. |
+| `min` | 2 | – | `regeln/brs_held.gd:369`, `regeln/mars.gd:684`, +1, Sim. |
 | `schwer_kraft` | 7 | – | `regeln/brs_held.gd:373` |
 
 ### welt.gebiet
@@ -1617,45 +1631,45 @@ Gelesen in: `regeln/brs_held.gd:101`, `regeln/brs_held.gd:472`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `sammeln_anteil` | 0,28 | A: Grak heilt sich beim Sammeln um diesen Anteil seines vollen Lebens (alt 2W10 gegen 6W10+6 Trefferpunkte, im Mittel 11 von 39 = 28 %; 0,5 nahm 444 bis 11 Punkte bei Stufe 5, 870.6 Tuffy 11.11.) | `regeln/mars.gd:1969` |
+| `sammeln_anteil` | 0,28 | A: Grak heilt sich beim Sammeln um diesen Anteil seines vollen Lebens (alt 2W10 gegen 6W10+6 Trefferpunkte, im Mittel 11 von 39 = 28 %; 0,5 nahm 444 bis 11 Punkte bei Stufe 5, 870.6 Tuffy 11.11.) | `regeln/mars.gd:1982` |
 
 ### zustaende.schaden_anteil
 
-Gelesen in: `regeln/mars.gd:1879`
+Gelesen in: `regeln/mars.gd:1892`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `POISON` | 0,08 | – | `regeln/mars.gd:154`, `regeln/mars.gd:166`, +8 |
-| `BURN` | 0,1 | – | `regeln/mars.gd:155`, `regeln/mars.gd:167`, +4 |
-| `BLEED` | 0,06 | – | `regeln/mars.gd:156`, `regeln/mars.gd:168`, +6 |
+| `POISON` | 0,08 | – | `regeln/mars.gd:156`, `regeln/mars.gd:168`, +8 |
+| `BURN` | 0,1 | – | `regeln/mars.gd:157`, `regeln/mars.gd:169`, +4 |
+| `BLEED` | 0,06 | – | `regeln/mars.gd:158`, `regeln/mars.gd:170`, +6 |
 
 ### zustaende.treffer
 
-Gelesen in: `regeln/mars.gd:1644`, `regeln/mars.gd:1647`, +4
+Gelesen in: `regeln/mars.gd:1657`, `regeln/mars.gd:1660`, +4
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `SLOW` | -10 | – | `regeln/mars.gd:158`, `regeln/mars.gd:170`, +2 |
-| `WEAK` | -10 | – | `regeln/mars.gd:159`, `regeln/mars.gd:171`, +4 |
-| `satt` | 5 | – | `regeln/mars.gd:2638`, `regeln/mars.gd:2653` |
+| `SLOW` | -10 | – | `regeln/mars.gd:160`, `regeln/mars.gd:172`, +2 |
+| `WEAK` | -10 | – | `regeln/mars.gd:161`, `regeln/mars.gd:173`, +4 |
+| `satt` | 5 | – | `regeln/mars.gd:2655`, `regeln/mars.gd:2670` |
 
 ### zustaende.schaden_faktor
 
-Gelesen in: `regeln/mars.gd:1642`, `regeln/mars.gd:1644`, +2
+Gelesen in: `regeln/mars.gd:1655`, `regeln/mars.gd:1657`, +2
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `WEAK` | 0,8 | – | `regeln/mars.gd:159`, `regeln/mars.gd:171`, +4 |
-| `satt` | 1,1 | – | `regeln/mars.gd:2638`, `regeln/mars.gd:2653` |
+| `WEAK` | 0,8 | – | `regeln/mars.gd:161`, `regeln/mars.gd:173`, +4 |
+| `satt` | 1,1 | – | `regeln/mars.gd:2655`, `regeln/mars.gd:2670` |
 
 ### zustaende.untot_zaeh
 
-Gelesen in: `regeln/mars.gd:701`
+Gelesen in: `regeln/mars.gd:711`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `basis` | 95 | – | `regeln/mars.gd:672`, `regeln/mars.gd:702` |
-| `je_prozent` | 1,1 | – | `regeln/mars.gd:702` |
+| `basis` | 95 | – | `regeln/mars.gd:682`, `regeln/mars.gd:712` |
+| `je_prozent` | 1,1 | – | `regeln/mars.gd:712` |
 
 ## gegenstaende
 
@@ -1955,10 +1969,11 @@ Gelesen in: `skripte/beute.gd:237`, `skripte/beute.gd:330`
 
 | Wert | heute | Formel, Erläuterung | wirkt in |
 |---|---|---|---|
-| `heavy` | 0,82 | – | `regeln/mars.gd:58`, `regeln/mars.gd:260`, +2 |
-| `breakthrough` | 0,41 | – | `regeln/mars.gd:78`, `regeln/mars.gd:278` |
-| `venom` | 0,93 | – | `regeln/mars.gd:80`, `regeln/mars.gd:274`, +1 |
-| `aim` | 0,64 | – | `regeln/mars.gd:82`, `regeln/mars.gd:276` |
+| `heavy` | 0,82 | – | `regeln/mars.gd:58`, `regeln/mars.gd:262`, +2 |
+| `paw` | 0,3 | 1603 C (Sokrates 24.11., 00:07): Zusatz 0,3, Maß Ringannahme halb gut, Grenze 10 Punkte (tools/sim444/rechnung_1603_ergebnis.md) | `regeln/mars.gd:80`, `regeln/mars.gd:279`, +2 |
+| `breakthrough` | 0,41 | – | `regeln/mars.gd:78`, `regeln/mars.gd:288` |
+| `venom` | 0,93 | – | `regeln/mars.gd:82`, `regeln/mars.gd:284`, +1 |
+| `aim` | 0,64 | – | `regeln/mars.gd:84`, `regeln/mars.gd:286` |
 
 ## kennungen
 

@@ -9,7 +9,7 @@ Regeln der Rechnung (Vorschlag, Frage an Sokrates, nicht entschieden):
   - Reichweite der Art = Hauptangriff (Biss, Hauer oder Hieb): Spitze im Trefferbild vor der eigenen Vorderkante; ohne Kopf- oder
     Kieferknochen (Spinne, Egel) der Stand im Spiel beim Aufschlag (bite/hieb [0]) vor der Vorderkante; unter 0 zählt 0.
   - Feld alt in Metern = Median über die Arten von (Startlücke − Reichweite); K = Schritte je Feld (gerundet). Weg je Zug frei =
-    frei alt × K Schritte, jede Glut für den Weg K Schritte (glut2.py opt „abstand“).
+    frei alt × K Schritte, jede Kerbe für den Weg K Schritte (glut2.py opt „abstand“).
   - Start je Art = ⌈(Startlücke − Reichweite der Art) / Schritt⌉; der Held braucht ⌈(Reichweite Art − Reichweite Held) / Schritt⌉
     Schritte mehr, wenn seine Waffe kürzer ist.
 """
@@ -20,6 +20,7 @@ sys.path.insert(0, HIER)
 import sim
 import handgemenge as hg
 import glut2
+import arena
 
 MESS = os.path.join(HIER, "abstand_2170_mess.txt")
 KAMPF_ART = {"RATS": "giant_rat", "WOLVES": "wolf", "GRIMM": "dire_wolf", "SPIDER": "giant_spider", "SCOUT": "goblin_archer",
@@ -140,14 +141,69 @@ def abstand_opt(Z, H, waffe):
     return {"k": Z["k"], "start": st, "fehl": fe}
 
 
+PAARE = os.path.join(HIER, "abstand_2170_paare.txt")
+# Punktabstand der Zeilen: 0,25 bis 10 m in Schritten von 0,25 m (nur Prüfraster, keine Spielzahl)
+RASTER = [0.25 * i for i in range(1, 41)]
+
+
+def modelle(A):
+    """Alle gemessenen Modelle (Held und Söldner je Klasse und Waffe, jede Art, jedes Kit) und die Arten mit Kits ohne Kit."""
+    ks = list(A["kapsel_je_art"])
+    return ks + sorted({k.split(":")[0] for k in ks if ":" in k and not k.startswith(("held:", "soeldner:"))})
+
+
+def tempo_kerben(W, key):
+    """Tempo und Kerben des Modells: Menschengestalt normal (Frage 2170 a: Gefährten mit dem Tempo des Helden; hier ohne Bogen
+    des Helden normal), Kerben des Helden; Gegner nach werte.json kerbe tempo_gegner, Kerben gegner oder boss."""
+    K = W["kerbe"]
+    if key.startswith(("held:", "soeldner:")):
+        return "normal", int(K["held"])
+    art = key.split(":")[0]
+    boss = bool(W["monster"].get(art, {}).get("boss", False))
+    return K["tempo_gegner"].get(art, "normal"), int(K["boss" if boss else "gegner"])
+
+
+def zeile(A, f, t, modus, tempo, kerben):
+    """Eine Zeile je Paar und Sicht: [f] am Zug sieht [t]; modus aus (Kerben aus), an (Kerben an), gebunden."""
+    r = arena.reichweite(A, f)
+    w = arena.weg_schritte(A, tempo, kerben if modus == "an" else 0, modus == "gebunden")
+    s = float(A["schritt_m"])
+    vf, vt = arena.kapsel(A, f)["vorn"], arena.kapsel(A, t)["vorn"]
+    if r is None:
+        bis = "nah_bis – mittel_bis –"
+    else:
+        bis = f"nah_bis {r + vf + vt:.2f} mittel_bis {r + w * s + vf + vt:.2f}"
+    wo = "".join(arena.wort(r, w, s, arena.luecke_gegenueber(A, f, t, d))[0] for d in RASTER)
+    return f"PAAR {f} -> {t} | {modus} | R {'–' if r is None else f'{r:.2f}'} weg {w} | {bis} | {wo}"
+
+
+def paare(W):
+    A = W["arena"]
+    ms = modelle(A)
+    z = []
+    for f in ms:
+        tempo, kerben = tempo_kerben(W, f)
+        for t in ms:
+            if t != f:
+                for modus in ("aus", "an", "gebunden"):
+                    z.append(zeile(A, f, t, modus, tempo, kerben))
+    return z
+
+
 def main():
     import argparse
     p = argparse.ArgumentParser()
     p.add_argument("--kaempfe", type=int, default=300)
     p.add_argument("--laeufe", type=int, default=25)
     p.add_argument("--schreibe", action="store_true")
+    p.add_argument("--paare", action="store_true", help="2170 Stufe 2: eine Zeile je Paar und Sicht nach arena.py, in abstand_2170_paare.txt")
     a = p.parse_args()
     W = sim.lade(os.path.join(HIER, "werte.json"))
+    if a.paare:
+        z = paare(W)
+        open(PAARE, "w", encoding="utf-8").write("\n".join(z) + "\n")
+        print(f"{len(z)} Zeilen in {os.path.relpath(PAARE)}")
+        return
     H = sim.lade(os.path.join(HIER, "handgemenge.json"))
     m = lies()
     Z = zahlen(m, W)
@@ -183,10 +239,10 @@ def schreibe(m, Z, W):
     ar["_schritt_m"] = q + ", GANG held:FIGHTER:longsword „schritt“ (Weg je Gehschleife / 2). Als Regel offen: Frage 2170 (Schrittlänge)"
     ar["schritt_m"] = Z["schritt"]
     ar["_weg_je_zug_schritte"] = ("Rechnung tools/sim444/abstand_2170.py: Feld alt = Median (Startlücke − Reichweite) = %.2f m, "
-                                  "K = %d Schritte je Feld; frei = werte.json kerbe frei × K; jede Glut für den Weg K Schritte. "
+                                  "K = %d Schritte je Feld; frei = werte.json kerbe frei × K; jede Kerbe für den Weg K Schritte. "
                                   "Vorschlag, Frage 2170 (Weg je Zug)" % (Z["feld"], Z["k"]))
     ar["weg_je_zug_schritte"] = {t: f * Z["k"] for t, f in w["kerbe"]["frei"].items()}
-    ar["glut_weg_schritte"] = Z["k"]
+    ar["kerbe_weg_schritte"] = Z["k"]
     ar["_kapsel_je_art"] = q + ", KAPSEL: Halbmesser r, Länge, Achse (laengs, quer, kreis), Vorderkante vorn (m, vom Punkt der Figur)"
     ar["kapsel_je_art"] = {name(Z["ken"], k): v for k, v in m["kapsel"].items()}
     ar["_reichweite_je_angriff"] = (q + ", ANGRIFF: m vor der eigenen Vorderkante; treffer = Spitze im Trefferbild, weiteste = im "
@@ -225,7 +281,7 @@ def ausgabe(m, Z, W, H, herk, faelle, roh, n):
           f"{m["zeilen"]} Mess-Zeilen (KAPSEL, GANG, START, FERN, ANGRIFF) in `abstand_2170_mess.txt`). Politik S, je Zelle {n} Kämpfe, Seed 2170 alt wie neu.\n")
     print("## Zahlen\n")
     print(f"- Schritt {Z['schritt']:.2f} m (Held, Gehen); Feld alt {Z['feld']:.2f} m; K = {Z['k']} Schritte je Feld")
-    print(f"- Weg je Zug frei: schnell {2 * Z['k']}, normal {Z['k']}, langsam 0 Schritte; je Glut {Z['k']} Schritte")
+    print(f"- Weg je Zug frei: schnell {2 * Z['k']}, normal {Z['k']}, langsam 0 Schritte; je Kerbe {Z['k']} Schritte")
     print(f"- Held Hieb im Trefferbild: Langschwert {Z['held_waffe']['longsword']:.2f} m, Stab {Z['held_waffe']['quarterstaff']:.2f} m, "
           f"Dolch {Z['held_waffe']['dagger']:.2f} m (Faust nicht gemessen, nur ohne Fernaktion wie Stab)\n")
     print("| Art | Tempo | Kapsel r | Länge | Achse | Reichweite | Quelle | Start | Gehen m/s |")
@@ -258,7 +314,7 @@ def ausgabe(m, Z, W, H, herk, faelle, roh, n):
     for gg, sf in faelle:
         print(f"| {gg} {sf} | " + " | ".join(f"{100 * roh[(hk, gg)][0]['quote']:.0f}/{100 * roh[(hk, gg)][1]['quote']:.0f}" for hk in herk) + " |")
     print("\nNah, mittel, fern aus Sicht des Helden zu Beginn seines Zugs gegen sein Ziel: nah = 0 Schritte bis zur eigenen Reichweite, "
-          "mittel = mit freiem Weg und aller Glut außer einer erreichbar, sonst fern; Fernwaffe und Zauber zählen ohne Weg.")
+          "mittel = mit freiem Weg und aller Kerben außer einer erreichbar, sonst fern; Fernwaffe und Zauber zählen ohne Weg.")
     print("\n## Vergleich (nur Vergleich, keine Zahlenquelle)\n")
     print("D&D 5e, System Reference Document 5.1 (Wizards of the Coast, CC BY 4.0, Januar 2023), „Movement and Position“ und "
           "„Weapons“: Weg je Zug als Tempo in Fuß (Mensch 30 ft = 6 Felder zu 5 ft), Nahreichweite 5 ft, Waffen mit „Reach“ 10 ft, "

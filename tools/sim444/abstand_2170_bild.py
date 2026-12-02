@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """2170 Stufe 1 (5 d): Blatt in Handygröße (1080 x 2340), je Art von oben: Kapsel (grau), Ring nah (Kapsel + Reichweite, gold),
-Ring mittel (Kapsel + Reichweite + Weg je Zug mit aller Glut außer einer, rot); Zahlen nur aus werte.json „arena“ (2170).
+Ring mittel (Kapsel + Reichweite + Weg je Zug mit allen Kerben außer einer, rot); Zahlen nur aus werte.json „arena“ (2170).
 Blick nach oben. Maßstab je Zelle, Balken 1 m. Aufruf: python3 tools/sim444/abstand_2170_bild.py <png> <commit>"""
 import json, math, os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -29,10 +29,10 @@ def main(png, commit):
     img = Image.new("RGB", (breit, hoch), (18, 16, 14))
     d = ImageDraw.Draw(img)
     f0, f1, f2 = ImageFont.truetype(FB, 32), ImageFont.truetype(FB, 21), ImageFont.truetype(F, 17)
-    s, k = A["schritt_m"], A["glut_weg_schritte"]
+    s, k = A["schritt_m"], A["kerbe_weg_schritte"]
     d.text((24, 18), f"2170 Abstände je Art von oben · Commit {commit}", font=f0, fill=(230, 200, 120))
-    d.text((24, 62), f"grau Kapsel · gold nah · rot mittel (frei + Glut außer einer, je Glut {k} Schritte) · Schritt {s:.2f} m", font=f2, fill=(200, 200, 200))
-    # Glut je Art nach DESIGN-GLUT.md Regel 15 (Z. 67: „Gewöhnliche Gegner 2 Kerben, Bosse 3“), Held 3 (werte.json kerbe held/gegner/boss);
+    d.text((24, 62), f"grau Kapsel · gold nah · rot mittel (frei + Kerben außer einer, je Kerbe {k} Schritte) · Schritt {s:.2f} m", font=f2, fill=(200, 200, 200))
+    # Kerben je Art nach DESIGN-GLUT.md Regel 15 (Z. 67: „Gewöhnliche Gegner 2 Kerben, Bosse 3“), Held 3 (werte.json kerbe held/gegner/boss);
     # Boss = werte.json monster rolle „boss“. Große Schläge (Regel 9) ändern den Weg nicht.
     gl = W["kerbe"]
     held_w = {"longsword": "Langschwert", "quarterstaff": "Stab", "dagger": "Dolch"}
@@ -43,23 +43,23 @@ def main(png, commit):
             if t[0] != "held" or t[2] not in held_w or (t[2] == "quarterstaff" and t[1] != "WIZARD") or (t[2] == "dagger" and t[1] != "ROGUE"):
                 continue
             rw = A["reichweite_je_angriff"][art]["Hieb"]["treffer"]
-            tempo, glut, name = "normal", gl["held"], "Held " + held_w[t[2]]
+            tempo, kerben, name = "normal", gl["held"], "Held " + held_w[t[2]]
         else:
             basis = art.split(":")[0]
             boss = "boss" in W["monster"][basis].get("rolle", [])
             a = A["reichweite_je_angriff"].get(art, {})
             hn = next((h for h in ("Biss", "Hauer", "Hieb") if h in a), None)
             rw = None if hn is None else a[hn].get("treffer", a[hn].get("stand"))
-            tempo, glut, name = TG.get(basis, "normal"), gl["boss" if boss else "gegner"], art + (" (Boss)" if boss else "")
-        zellen.append((name, kp, rw, tempo, glut))
+            tempo, kerben, name = TG.get(basis, "normal"), gl["boss" if boss else "gegner"], art + (" (Boss)" if boss else "")
+        zellen.append((name, kp, rw, tempo, kerben))
     sp, ze = 5, 5
     cw, ch = breit // sp, (hoch - 110) // ze
-    for i, (name, kp, rw, tempo, glut) in enumerate(zellen):
+    for i, (name, kp, rw, tempo, kerben) in enumerate(zellen):
         x0, y0 = (i % sp) * cw, 110 + (i // sp) * ch
         d.rectangle((x0 + 4, y0 + 4, x0 + cw - 4, y0 + ch - 4), outline=(60, 55, 50))
         r, halb, quer = kp["r"], kp["laenge"] / 2, kp["achse"] == "quer"
         nah = max(0.0, rw or 0.0)
-        weg = (A["weg_je_zug_schritte"][tempo] + (glut - 1) * k) * s
+        weg = (A["weg_je_zug_schritte"][tempo] + (kerben - 1) * k) * s
         aussen = r + halb + nah + weg
         px = min(cw, ch - 120) * 0.46 / aussen
         cx, cy = x0 + cw / 2, y0 + 80 + (ch - 120) / 2
@@ -69,7 +69,7 @@ def main(png, commit):
         d.line([(cx, cy), (cx, cy - (r + (0 if quer else halb)) * px)], fill=(170, 170, 170), width=2)     # Blick
         fn = f1 if d.textlength(name, font=f1) < cw - 24 else ImageFont.truetype(FB, 16)
         d.text((x0 + 12, y0 + 10), name, font=fn, fill=(235, 235, 235))
-        d.text((x0 + 12, y0 + 36), f"{tempo} · Glut {glut}", font=f2, fill=(200, 200, 200))
+        d.text((x0 + 12, y0 + 36), f"{tempo} · Kerben {kerben}", font=f2, fill=(200, 200, 200))
         d.text((x0 + 12, y0 + 56), f"nah {'–' if rw is None else f'{rw:.2f}'} m", font=f2, fill=(230, 190, 80))
         d.text((x0 + 12, y0 + ch - 30), f"mittel +{weg:.1f} m", font=f2, fill=(190, 50, 40))
         bx = x0 + cw - 52 - px
