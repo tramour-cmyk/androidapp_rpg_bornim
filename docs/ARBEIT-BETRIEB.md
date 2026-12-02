@@ -112,3 +112,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 10:38 02.12.: Startsperre 10:38 Start Prüfer (lauf.py, Prüfer 2170 Walter)
 - 11:27 02.12.: Startsperre 11:27 Start Prüfer (lauf.py, Prüfer 2179 Dirk)
 - 11:31 02.12.: Disponent: 709 und 2181 starten nicht, bis der Chef „Ein Nahkampf“ beantwortet (Sokrates 11:32, Vorlage auf Telegram); 2184 und alles andere laufen weiter
+- 11:39 02.12.: Disponent: bis zur Chef-Antwort zu „Nahkampf“ (Telegram 11:37, ersetzt 11:30) keine Fachkraft für 709, 2181, 2175, 2178, 2177, 2180, 2185, 2098, Kobold-Weg; 2179, 2183, 2184 (Abschluss) laufen weiter; 2170 (e) Film wird vorgezogen (Sokrates 11:39)
