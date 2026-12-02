@@ -2381,3 +2381,4 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2186 | Filme zeigen nicht, was der Chef sehen will: vor jedem Filmlauf Standbild in Spielkamera prüfen (Chef 02.12., 11:24) | B Abläufe | M | – | Werkzeug | erledigt |
 | 2192 | lauf.py schlägt die laufende Leitung (Sokrates …fbPD7M) zum Archivieren vor | B Werkzeuge | K | – | Werkzeug | erledigt |
 | 2194 | Besetzung führt Notstart-Sokrates und Fachkräfte wie Karin nicht: Wecker gehen ins Leere oder an Lena, lauf.py schlägt die laufende Leitung zum Archivieren vor (Rückfall 2192) | B Werkzeuge | M | 14,81 $ | Werkzeug | erledigt |
+| 2183 | sollbild_784 STRENG=1 an main rot: Wolfsrudel Seed 7 Runde 29,0 s statt 14,6, wolf_zug bis 8,1 s statt 3,4, Warten 24,3 s statt 12,2 (Fund Karin 2179, 02.12., 08:33) | E Kampf | M | – | Kampf | erledigt |
