@@ -50,7 +50,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | neu | 11 | 20 | 91 | 31 |
 | **netto** (erledigt − neu) | **−4** | **−11** | **+14** | **−15** |
 | Aufträge fertig | 8 | 22 | 92 | 30 |
-| Aufträge mit Prüfer-Ja | 10 | 14 | 83 | 24 |
+| Aufträge mit Prüfer-Ja | 12 | 14 | 85 | 26 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
