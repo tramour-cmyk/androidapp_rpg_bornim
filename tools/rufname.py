@@ -242,7 +242,7 @@ TITEL_HINWEIS = "→ Titel setzen: set_session_title mit dem Text nach „TITEL�
 def bereich(titel_, zeilen=None):
     """Bereich einer Rufnamen-Sitzung = Besitzer des ersten Vorgangs im Titel; None ohne Rufname oder ohne Treffer.
     zeilen: Liste von dicts mit „nr“, „besitzer“ (startbar.vorgangsliste); ohne Angabe aus der Vorgangsliste gelesen."""
-    if not aus_titel(titel_): return None
+    if not aus_titel(titel_) and not _NEU.match(titel_ or ""): return None  # 2194: Rufname von Hand außerhalb ALLE (Karin), Titel in neuer Form
     m = re.search(r" – (\d{2,4}[a-zA-Z]?(?:\.\d+[a-z]?)*)\b", titel_)
     if not m: return None
     if zeilen is None:
@@ -257,6 +257,27 @@ def bereich(titel_, zeilen=None):
     for d in zeilen:
         if d.get("nr") == m.group(1): return d.get("besitzer")
     return None
+
+
+_UEB = {}
+def aus_uebergaben(sid, docs=None):
+    """2194: Rolle einer Sitzung aus den Übergaben, die sie erledigt oder angenommen hat (Spalte „an“, Kennung im Zustand), häufigste;
+    None ohne Treffer. Für Hand- und Notstarts ohne Startsperre (Fall Axel …c4wc 02.12.: Arbeitsplaner, Titel „– in Arbeit – 1720“ gab Technik)."""
+    if not sid: return None
+    o = os.path.join(docs or DOCS, "vorgang")
+    if o not in _UEB:
+        sys.path.insert(0, HIER)
+        import uebergabe
+        ok = set(uebergabe.FACHPROFILE) | {"Arbeitsplaner", "Prüfer", "Tester"}; je = {}
+        for f in glob.glob(os.path.join(o, "*.md")) + glob.glob(os.path.join(o, "archiv", "*.md")):
+            try: txt = open(f, encoding="utf-8").read()
+            except OSError: continue
+            for m in uebergabe.ZEILE.finditer(txt):
+                for s in re.findall(r"session_\w+", m.group("z")):
+                    if m.group("an") in ok: je.setdefault(s, []).append(m.group("an"))
+        _UEB.clear(); _UEB[o] = je
+    rs = _UEB[o].get(sid)
+    return max(set(rs), key=rs.count) if rs else None
 
 
 BETRIEB = None  # Pfad zu ARBEIT-BETRIEB.md; lauf.py setzt ihn auf seine DOCS, sonst docs/ neben tools/

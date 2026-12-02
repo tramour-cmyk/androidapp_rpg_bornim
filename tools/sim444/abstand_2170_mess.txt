@@ -1,0 +1,163 @@
+START RATS luecke 2.58 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL held:FIGHTER:longsword r 0.30 laenge 0.00 achse kreis vorn 0.30 massstab 1.00
+GANG held:FIGHTER:longsword gehen 2.13 m/s rennen 4.27 m/s schleife 0.65 s weg_je_schleife 1.38 m schritt 0.69 m
+ANGRIFF held:FIGHTER:longsword Hieb treffer 0.37 s (HELD_AUFSCHLAG) spitze 1.17 reichweite 0.87 | weiteste 1.24 bei 0.33 s reichweite 0.94 | stand -
+ANGRIFF held:FIGHTER:longsword Stich treffer 0.37 s (HELD_AUFSCHLAG) spitze 1.37 reichweite 1.07 | weiteste 1.37 bei 0.37 s reichweite 1.07 | stand -
+ANGRIFF held:FIGHTER:longsword SS_SwordAttack1 treffer 0.23 s (kontakt) spitze 1.22 reichweite 0.92 | weiteste 1.44 bei 0.20 s reichweite 1.14 | stand -
+ANGRIFF held:FIGHTER:longsword SS_SwordAttack2 treffer 0.60 s (kontakt) spitze 1.32 reichweite 1.02 | weiteste 1.51 bei 0.57 s reichweite 1.21 | stand -
+ANGRIFF held:FIGHTER:longsword SS_SwordAttack3 treffer 0.97 s (kontakt) spitze 0.17 reichweite -0.13 | weiteste 1.22 bei 0.90 s reichweite 0.92 | stand -
+KAPSEL soeldner:CLERIC:quarterstaff r 0.30 laenge 0.00 achse kreis vorn 0.30 massstab 1.00
+GANG soeldner:CLERIC:quarterstaff gehen 2.13 m/s rennen 4.27 m/s schleife 0.65 s weg_je_schleife 1.38 m schritt 0.69 m
+ANGRIFF soeldner:CLERIC:quarterstaff Hieb treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.92 reichweite 0.62 | weiteste 1.20 bei 0.57 s reichweite 0.90 | stand -
+ANGRIFF soeldner:CLERIC:quarterstaff Stich treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.66 reichweite 0.36 | weiteste 1.25 bei 0.50 s reichweite 0.95 | stand -
+ANGRIFF soeldner:CLERIC:quarterstaff SS_SwordAttack1 treffer 0.23 s (kontakt) spitze 0.88 reichweite 0.58 | weiteste 1.57 bei 0.17 s reichweite 1.27 | stand -
+ANGRIFF soeldner:CLERIC:quarterstaff SS_SwordAttack2 treffer 0.60 s (kontakt) spitze 0.74 reichweite 0.44 | weiteste 1.70 bei 0.50 s reichweite 1.40 | stand -
+ANGRIFF soeldner:CLERIC:quarterstaff SS_SwordAttack3 treffer 0.97 s (kontakt) spitze 0.38 reichweite 0.08 | weiteste 1.32 bei 0.83 s reichweite 1.02 | stand -
+KAPSEL giant_rat r 0.30 laenge 1.10 achse laengs vorn 0.69 massstab 1.00
+GANG giant_rat gehen 1.39 m/s rennen 3.56 m/s schleife 1.03 s weg_je_schleife 1.44 m schritt 0.72 m
+ANGRIFF giant_rat Biss treffer 0.50 s (bite Biss) spitze 0.75 reichweite 0.06 | weiteste 0.75 bei 0.70 s reichweite 0.06 | stand 0.80 reichweite_stand 0.11
+ANGRIFF giant_rat Sprungbiss treffer 0.60 s (bite Sprungbiss) spitze 0.78 reichweite 0.09 | weiteste 0.78 bei 0.67 s reichweite 0.09 | stand 0.83 reichweite_stand 0.14
+START RATS luecke 2.74 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL held:WIZARD:quarterstaff r 0.30 laenge 0.00 achse kreis vorn 0.30 massstab 1.00
+GANG held:WIZARD:quarterstaff gehen 2.13 m/s rennen 4.27 m/s schleife 0.65 s weg_je_schleife 1.38 m schritt 0.69 m
+ANGRIFF held:WIZARD:quarterstaff Hieb treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.92 reichweite 0.62 | weiteste 1.20 bei 0.57 s reichweite 0.90 | stand -
+ANGRIFF held:WIZARD:quarterstaff Stich treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.66 reichweite 0.36 | weiteste 1.25 bei 0.50 s reichweite 0.95 | stand -
+ANGRIFF held:WIZARD:quarterstaff SS_SwordAttack1 treffer 0.23 s (kontakt) spitze 0.88 reichweite 0.58 | weiteste 1.57 bei 0.17 s reichweite 1.27 | stand -
+ANGRIFF held:WIZARD:quarterstaff SS_SwordAttack2 treffer 0.60 s (kontakt) spitze 0.74 reichweite 0.44 | weiteste 1.70 bei 0.50 s reichweite 1.40 | stand -
+ANGRIFF held:WIZARD:quarterstaff SS_SwordAttack3 treffer 0.97 s (kontakt) spitze 0.38 reichweite 0.08 | weiteste 1.32 bei 0.83 s reichweite 1.02 | stand -
+KAPSEL soeldner:ROGUE:shortbow r 0.30 laenge 0.00 achse kreis vorn 0.30 massstab 1.00
+GANG soeldner:ROGUE:shortbow gehen 2.13 m/s rennen 4.27 m/s schleife 0.65 s weg_je_schleife 1.38 m schritt 0.69 m
+FERN soeldner:ROGUE:shortbow shortbow: Schussweite am Modell nicht messbar
+ANGRIFF soeldner:ROGUE:shortbow Hieb treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.08 reichweite -0.22 | weiteste 0.27 bei 0.00 s reichweite -0.03 | stand -
+ANGRIFF soeldner:ROGUE:shortbow Stich treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.22 reichweite -0.08 | weiteste 0.27 bei 0.00 s reichweite -0.03 | stand -
+ANGRIFF soeldner:ROGUE:shortbow SS_SwordAttack1 treffer 0.23 s (kontakt) spitze 0.64 reichweite 0.34 | weiteste 0.96 bei 0.90 s reichweite 0.66 | stand -
+ANGRIFF soeldner:ROGUE:shortbow SS_SwordAttack2 treffer 0.60 s (kontakt) spitze 0.62 reichweite 0.32 | weiteste 1.03 bei 1.00 s reichweite 0.73 | stand -
+ANGRIFF soeldner:ROGUE:shortbow SS_SwordAttack3 treffer 0.97 s (kontakt) spitze 0.66 reichweite 0.36 | weiteste 0.97 bei 1.20 s reichweite 0.67 | stand -
+START RATS luecke 2.76 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL held:ROGUE:shortbow r 0.30 laenge 0.00 achse kreis vorn 0.30 massstab 1.00
+GANG held:ROGUE:shortbow gehen 2.13 m/s rennen 4.27 m/s schleife 0.65 s weg_je_schleife 1.38 m schritt 0.69 m
+FERN held:ROGUE:shortbow shortbow: Schussweite am Modell nicht messbar
+ANGRIFF held:ROGUE:shortbow Hieb treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.08 reichweite -0.22 | weiteste 0.27 bei 0.00 s reichweite -0.03 | stand -
+ANGRIFF held:ROGUE:shortbow Stich treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.22 reichweite -0.08 | weiteste 0.27 bei 0.00 s reichweite -0.03 | stand -
+ANGRIFF held:ROGUE:shortbow SS_SwordAttack1 treffer 0.23 s (kontakt) spitze 0.64 reichweite 0.34 | weiteste 0.96 bei 0.90 s reichweite 0.66 | stand -
+ANGRIFF held:ROGUE:shortbow SS_SwordAttack2 treffer 0.60 s (kontakt) spitze 0.62 reichweite 0.32 | weiteste 1.03 bei 1.00 s reichweite 0.73 | stand -
+ANGRIFF held:ROGUE:shortbow SS_SwordAttack3 treffer 0.97 s (kontakt) spitze 0.66 reichweite 0.36 | weiteste 0.97 bei 1.20 s reichweite 0.67 | stand -
+KAPSEL soeldner:WIZARD:quarterstaff r 0.30 laenge 0.00 achse kreis vorn 0.30 massstab 1.00
+GANG soeldner:WIZARD:quarterstaff gehen 2.13 m/s rennen 4.27 m/s schleife 0.65 s weg_je_schleife 1.38 m schritt 0.69 m
+ANGRIFF soeldner:WIZARD:quarterstaff Hieb treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.92 reichweite 0.62 | weiteste 1.20 bei 0.57 s reichweite 0.90 | stand -
+ANGRIFF soeldner:WIZARD:quarterstaff Stich treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.66 reichweite 0.36 | weiteste 1.25 bei 0.50 s reichweite 0.95 | stand -
+ANGRIFF soeldner:WIZARD:quarterstaff SS_SwordAttack1 treffer 0.23 s (kontakt) spitze 0.88 reichweite 0.58 | weiteste 1.57 bei 0.17 s reichweite 1.27 | stand -
+ANGRIFF soeldner:WIZARD:quarterstaff SS_SwordAttack2 treffer 0.60 s (kontakt) spitze 0.74 reichweite 0.44 | weiteste 1.70 bei 0.50 s reichweite 1.40 | stand -
+ANGRIFF soeldner:WIZARD:quarterstaff SS_SwordAttack3 treffer 0.97 s (kontakt) spitze 0.38 reichweite 0.08 | weiteste 1.32 bei 0.83 s reichweite 1.02 | stand -
+START RATS luecke 2.82 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL held:CLERIC:quarterstaff r 0.30 laenge 0.00 achse kreis vorn 0.30 massstab 1.00
+GANG held:CLERIC:quarterstaff gehen 2.13 m/s rennen 4.27 m/s schleife 0.65 s weg_je_schleife 1.38 m schritt 0.69 m
+ANGRIFF held:CLERIC:quarterstaff Hieb treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.92 reichweite 0.62 | weiteste 1.20 bei 0.57 s reichweite 0.90 | stand -
+ANGRIFF held:CLERIC:quarterstaff Stich treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.66 reichweite 0.36 | weiteste 1.25 bei 0.50 s reichweite 0.95 | stand -
+ANGRIFF held:CLERIC:quarterstaff SS_SwordAttack1 treffer 0.23 s (kontakt) spitze 0.88 reichweite 0.58 | weiteste 1.57 bei 0.17 s reichweite 1.27 | stand -
+ANGRIFF held:CLERIC:quarterstaff SS_SwordAttack2 treffer 0.60 s (kontakt) spitze 0.74 reichweite 0.44 | weiteste 1.70 bei 0.50 s reichweite 1.40 | stand -
+ANGRIFF held:CLERIC:quarterstaff SS_SwordAttack3 treffer 0.97 s (kontakt) spitze 0.38 reichweite 0.08 | weiteste 1.32 bei 0.83 s reichweite 1.02 | stand -
+KAPSEL soeldner:FIGHTER:longsword r 0.30 laenge 0.00 achse kreis vorn 0.30 massstab 1.00
+GANG soeldner:FIGHTER:longsword gehen 2.13 m/s rennen 4.27 m/s schleife 0.65 s weg_je_schleife 1.38 m schritt 0.69 m
+ANGRIFF soeldner:FIGHTER:longsword Hieb treffer 0.37 s (HELD_AUFSCHLAG) spitze 1.17 reichweite 0.87 | weiteste 1.24 bei 0.33 s reichweite 0.94 | stand -
+ANGRIFF soeldner:FIGHTER:longsword Stich treffer 0.37 s (HELD_AUFSCHLAG) spitze 1.37 reichweite 1.07 | weiteste 1.37 bei 0.37 s reichweite 1.07 | stand -
+ANGRIFF soeldner:FIGHTER:longsword SS_SwordAttack1 treffer 0.23 s (kontakt) spitze 1.22 reichweite 0.92 | weiteste 1.44 bei 0.20 s reichweite 1.14 | stand -
+ANGRIFF soeldner:FIGHTER:longsword SS_SwordAttack2 treffer 0.60 s (kontakt) spitze 1.32 reichweite 1.02 | weiteste 1.51 bei 0.57 s reichweite 1.21 | stand -
+ANGRIFF soeldner:FIGHTER:longsword SS_SwordAttack3 treffer 0.97 s (kontakt) spitze 0.17 reichweite -0.13 | weiteste 1.22 bei 0.90 s reichweite 0.92 | stand -
+START RATS luecke 2.74 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL held:ROGUE:dagger r 0.30 laenge 0.00 achse kreis vorn 0.30 massstab 1.00
+GANG held:ROGUE:dagger gehen 2.13 m/s rennen 4.27 m/s schleife 0.65 s weg_je_schleife 1.38 m schritt 0.69 m
+ANGRIFF held:ROGUE:dagger Hieb treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.85 reichweite 0.55 | weiteste 0.85 bei 0.37 s reichweite 0.55 | stand -
+ANGRIFF held:ROGUE:dagger Stich treffer 0.37 s (HELD_AUFSCHLAG) spitze 0.93 reichweite 0.63 | weiteste 0.93 bei 0.30 s reichweite 0.63 | stand -
+ANGRIFF held:ROGUE:dagger SS_SwordAttack1 treffer 0.23 s (kontakt) spitze 0.84 reichweite 0.54 | weiteste 1.03 bei 0.20 s reichweite 0.73 | stand -
+ANGRIFF held:ROGUE:dagger SS_SwordAttack2 treffer 0.60 s (kontakt) spitze 0.92 reichweite 0.62 | weiteste 1.10 bei 0.53 s reichweite 0.80 | stand -
+ANGRIFF held:ROGUE:dagger SS_SwordAttack3 treffer 0.97 s (kontakt) spitze 0.17 reichweite -0.13 | weiteste 0.80 bei 0.90 s reichweite 0.50 | stand -
+START WOLVES luecke 2.25 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL wolf r 0.46 laenge 1.06 achse laengs vorn 1.19 massstab 1.00
+GANG wolf gehen 1.31 m/s rennen 5.36 m/s schleife 1.00 s weg_je_schleife 1.31 m schritt 0.65 m
+ANGRIFF wolf Biss treffer 0.80 s (bite Biss) spitze 1.58 reichweite 0.39 | weiteste 1.59 bei 1.00 s reichweite 0.40 | stand 1.49 reichweite_stand 0.30
+START GRIMM luecke 1.42 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL dire_wolf r 0.81 laenge 1.85 achse laengs vorn 2.08 massstab 1.00
+GANG dire_wolf gehen 2.29 m/s rennen 9.39 m/s schleife 1.00 s weg_je_schleife 2.29 m schritt 1.14 m
+ANGRIFF dire_wolf Biss treffer 0.80 s (bite Biss) spitze 2.73 reichweite 0.65 | weiteste 2.75 bei 1.00 s reichweite 0.67 | stand 2.56 reichweite_stand 0.48
+START SPIDER luecke 2.40 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 2)
+KAPSEL giant_spider r 0.63 laenge 0.95 achse quer vorn 0.63 massstab 1.00
+GANG giant_spider gehen 1.46 m/s rennen 2.20 m/s schleife 0.70 s weg_je_schleife 1.03 m schritt 0.51 m
+FERN giant_spider Fernangriff: Schussweite am Modell nicht messbar
+ANGRIFF giant_spider Biss treffer 0.50 s (bite Biss) keine Spitze (Bahn 22 Bilder, keine Kopf- oder Kieferknochen) | stand 0.78 reichweite_stand 0.15
+ANGRIFF giant_spider Sprungbiss treffer 0.60 s (bite Sprungbiss) keine Spitze (Bahn 29 Bilder, keine Kopf- oder Kieferknochen) | stand 0.81 reichweite_stand 0.18
+ANGRIFF giant_spider Bisskette treffer 0.50 s (bite Bisskette) keine Spitze (Bahn 52 Bilder, keine Kopf- oder Kieferknochen) | stand 0.78 reichweite_stand 0.16
+START SCOUT luecke 3.28 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 2)
+KAPSEL goblin r 0.24 laenge 0.04 achse laengs vorn 0.36 massstab 1.00
+GANG goblin gehen 1.85 m/s rennen 0.00 m/s schleife 0.40 s weg_je_schleife 0.74 m schritt 0.37 m
+ANGRIFF goblin Hieb treffer 0.50 s (hieb) spitze 1.39 reichweite 1.03 | weiteste 1.53 bei 0.60 s reichweite 1.17 | stand 0.67 reichweite_stand 0.32
+KAPSEL goblin_archer r 0.24 laenge 0.04 achse laengs vorn 0.35 massstab 1.00
+GANG goblin_archer gehen 1.40 m/s rennen 0.00 m/s schleife 0.83 s weg_je_schleife 1.17 m schritt 0.58 m
+FERN goblin_archer Fernangriff: Schussweite am Modell nicht messbar
+ANGRIFF goblin_archer: kein Nahangriff gemessen
+START GOBLINS luecke 3.25 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+START KOBOLDS luecke 3.11 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL kobold r 0.24 laenge 0.05 achse laengs vorn 0.37 massstab 1.00
+GANG kobold gehen 1.37 m/s rennen 0.00 m/s schleife 0.38 s weg_je_schleife 0.52 m schritt 0.26 m
+ANGRIFF kobold Hieb treffer 0.37 s (hieb) spitze 1.26 reichweite 0.89 | weiteste 1.56 bei 0.43 s reichweite 1.19 | stand 0.60 reichweite_stand 0.24
+START SHAMANS luecke 3.25 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL goblin_shaman r 0.23 laenge 0.03 achse laengs vorn 0.33 massstab 1.00
+GANG goblin_shaman gehen 1.70 m/s rennen 0.00 m/s schleife 0.38 s weg_je_schleife 0.64 m schritt 0.32 m
+ANGRIFF goblin_shaman Hieb treffer 0.40 s (hieb) spitze 0.64 reichweite 0.30 | weiteste 0.83 bei 0.43 s reichweite 0.49 | stand 0.13 reichweite_stand -0.21
+START BOARS luecke 2.75 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 1)
+KAPSEL boar r 0.34 laenge 0.86 achse laengs vorn 0.77 massstab 1.00
+GANG boar gehen 1.04 m/s rennen 1.69 m/s schleife 1.00 s weg_je_schleife 1.04 m schritt 0.52 m
+ANGRIFF boar Hauer treffer 0.17 s (bite Biss) spitze 0.72 reichweite -0.05 | weiteste 0.72 bei 0.13 s reichweite -0.05 | stand 0.69 reichweite_stand -0.08
+START CENTIPEDES luecke 2.84 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 1)
+KAPSEL giant_centipede r 0.46 laenge 0.44 achse laengs vorn 0.67 massstab 1.00
+GANG giant_centipede gehen 0.80 m/s rennen 2.00 m/s schleife 0.30 s weg_je_schleife 0.24 m schritt 0.12 m
+ANGRIFF giant_centipede Biss treffer 0.43 s (bite Biss) spitze -0.39 reichweite -1.07 | weiteste 0.69 bei 0.77 s reichweite 0.01 | stand 0.39 reichweite_stand -0.28
+START LEECHES luecke 2.27 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 1)
+KAPSEL stirge r 0.33 laenge 0.24 achse laengs vorn 0.45 massstab 1.00
+GANG stirge gehen 0.60 m/s rennen 0.96 m/s schleife 2.24 s weg_je_schleife 1.35 m schritt 0.67 m
+ANGRIFF stirge Biss treffer 0.23 s (bite Biss) keine Spitze (Bahn 52 Bilder, keine Kopf- oder Kieferknochen) | stand 0.41 reichweite_stand -0.04
+START SLUGS luecke 1.38 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 1)
+KAPSEL ochre_jelly r 0.40 laenge 1.89 achse laengs vorn 1.34 massstab 1.00
+GANG ochre_jelly gehen 0.60 m/s rennen 0.84 m/s schleife 2.03 s weg_je_schleife 1.22 m schritt 0.61 m
+ANGRIFF ochre_jelly Biss treffer 1.50 s (bite Biss) spitze 1.74 reichweite 0.39 | weiteste 1.77 bei 0.07 s reichweite 0.43 | stand 1.79 reichweite_stand 0.45
+START BATS luecke 3.04 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL giant_bat r 0.30 laenge 1.08 achse quer vorn 0.31 massstab 1.00
+GANG giant_bat gehen 1.40 m/s rennen 0.00 m/s schleife 0.70 s weg_je_schleife 0.98 m schritt 0.49 m
+ANGRIFF giant_bat Biss treffer 0.50 s (bite Biss) spitze 0.19 reichweite -0.11 | weiteste 0.22 bei 0.30 s reichweite -0.09 | stand 0.78 reichweite_stand 0.47
+START SKELETONS luecke 3.36 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL skeleton:schwert r 0.24 laenge 0.11 achse quer vorn 0.24 massstab 1.00
+GANG skeleton:schwert gehen 1.64 m/s rennen 4.74 m/s schleife 1.03 s weg_je_schleife 1.70 m schritt 0.85 m
+WAFFE skeleton:schwert: 1 Teile im Modell als Waffe oder Schild markiert
+ANGRIFF skeleton:schwert Hieb treffer 0.53 s (hieb) spitze 1.62 reichweite 1.38 | weiteste 1.63 bei 0.60 s reichweite 1.39 | stand 1.53 reichweite_stand 1.29
+KAPSEL skeleton:schild r 0.24 laenge 0.11 achse quer vorn 0.23 massstab 1.00
+GANG skeleton:schild gehen 1.60 m/s rennen 4.63 m/s schleife 1.03 s weg_je_schleife 1.65 m schritt 0.83 m
+WAFFE skeleton:schild: 2 Teile im Modell als Waffe oder Schild markiert
+ANGRIFF skeleton:schild Hieb treffer 0.53 s (hieb) spitze 1.58 reichweite 1.35 | weiteste 1.58 bei 0.57 s reichweite 1.35 | stand 1.49 reichweite_stand 1.25
+KAPSEL skeleton:speer r 0.25 laenge 0.11 achse quer vorn 0.24 massstab 1.00
+GANG skeleton:speer gehen 1.67 m/s rennen 4.83 m/s schleife 1.03 s weg_je_schleife 1.73 m schritt 0.86 m
+WAFFE skeleton:speer: 1 Teile im Modell als Waffe oder Schild markiert
+ANGRIFF skeleton:speer Hieb treffer 0.53 s (hieb) spitze 1.73 reichweite 1.49 | weiteste 1.74 bei 0.57 s reichweite 1.50 | stand 1.62 reichweite_stand 1.38
+START WIEDERGAENGER3 luecke 2.72 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL zombie:lumpen r 0.24 laenge 0.39 achse quer vorn 0.10 massstab 1.00
+GANG zombie:lumpen gehen 0.88 m/s rennen 4.21 m/s schleife 3.38 s weg_je_schleife 2.96 m schritt 1.48 m
+ANGRIFF zombie:lumpen Hieb treffer 0.37 s (hieb, Krallen (Hand- und Fingerknochen)) spitze 0.73 reichweite 0.64 | weiteste 1.54 bei 0.57 s reichweite 1.44 | stand 1.66 reichweite_stand 1.57
+KAPSEL zombie:hemd r 0.23 laenge 0.38 achse quer vorn 0.10 massstab 1.00
+GANG zombie:hemd gehen 0.85 m/s rennen 4.07 m/s schleife 3.38 s weg_je_schleife 2.86 m schritt 1.43 m
+ANGRIFF zombie:hemd Hieb treffer 0.37 s (hieb, Krallen (Hand- und Fingerknochen)) spitze 0.71 reichweite 0.61 | weiteste 1.49 bei 0.57 s reichweite 1.39 | stand 1.60 reichweite_stand 1.50
+KAPSEL zombie:kette r 0.23 laenge 0.37 achse quer vorn 0.10 massstab 1.00
+GANG zombie:kette gehen 0.82 m/s rennen 3.95 m/s schleife 3.38 s weg_je_schleife 2.78 m schritt 1.39 m
+ANGRIFF zombie:kette Hieb treffer 0.37 s (hieb, Krallen (Hand- und Fingerknochen)) spitze 0.69 reichweite 0.59 | weiteste 1.45 bei 0.57 s reichweite 1.35 | stand 1.56 reichweite_stand 1.45
+START GRABHUNDE luecke 2.56 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 3)
+KAPSEL ghoul r 0.43 laenge 1.24 achse laengs vorn 1.05 massstab 1.00
+GANG ghoul gehen 0.98 m/s rennen 4.52 m/s schleife 1.03 s weg_je_schleife 1.01 m schritt 0.51 m
+ANGRIFF ghoul Biss treffer 0.30 s (bite Biss) spitze 1.01 reichweite -0.04 | weiteste 1.04 bei 0.37 s reichweite -0.01 | stand 1.22 reichweite_stand 0.17
+ANGRIFF ghoul Sprungbiss ohne Trefferzeit | weiteste 0.96 bei 0.50 s reichweite -0.09 | stand -
+START KROGG luecke 3.15 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 1)
+KAPSEL bugbear r 0.32 laenge 0.01 achse quer vorn 0.36 massstab 1.00
+GANG bugbear gehen 1.60 m/s rennen 8.77 m/s schleife 1.33 s weg_je_schleife 2.13 m schritt 1.06 m
+ANGRIFF bugbear Hieb treffer 0.62 s (hieb) spitze 2.47 reichweite 2.11 | weiteste 2.47 bei 0.63 s reichweite 2.11 | stand 2.22 reichweite_stand 1.86
+START GRAK luecke 3.18 m (Kapsel zu Kapsel, nächstes Paar, 2 gegen 1)
+KAPSEL hobgoblin_captain r 0.27 laenge 0.05 achse laengs vorn 0.33 massstab 1.00
+GANG hobgoblin_captain gehen 1.37 m/s rennen 7.52 m/s schleife 1.33 s weg_je_schleife 1.83 m schritt 0.91 m
+ANGRIFF hobgoblin_captain Hieb treffer 0.58 s (hieb) spitze 1.88 reichweite 1.55 | weiteste 1.88 bei 0.57 s reichweite 1.55 | stand 1.57 reichweite_stand 1.23
+ABSTAND2170 31 Figuren, 70 Angriffe, 0 ohne Messung

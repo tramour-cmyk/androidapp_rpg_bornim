@@ -53,7 +53,7 @@ ALLE = {x["id"]: x for x in (
     s("session_zeno", "Zeno – Arbeitsplaner 513 (23.11., 21:01)", "2026-11-23T20:02:00Z"),
     s("session_elke_alt", "Elke – Kampf 1694 (23.11., 07:00)", "2026-11-23T06:00:00Z"),
     s("session_wz", "Werkzeug – 2012", "2026-11-24T07:21:00Z"))}
-lauf.kosten.rolle = lambda titel, created=None: "Werkzeug" if titel.startswith("Werkzeug") else "?"
+lauf.kosten.rolle = lambda titel, created=None, sid=None: "Werkzeug" if titel.startswith("Werkzeug") else "?"
 aufrufe = []
 def schliessen(nr, arten, grund, bis=None):
     aufrufe.append((nr, tuple(arten), bis.strftime("%d.%m., %H:%M"), grund)); return ["%s-Üx" % nr]

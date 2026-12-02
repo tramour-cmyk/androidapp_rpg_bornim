@@ -25,6 +25,7 @@ jobs:
           python3 tools/uebergabe_test.py
           python3 tools/uebergabe_2112_test.py  # 2112 archivierter Halter gibt frei wie abgebrochen; Fristenrunde ohne --sperre
           python3 tools/uebergabe_schliessen_test.py  # 2012 offene Zeilen schließen (Start, Rückmeldung, fertig)
+          python3 tools/uebergabe_1983_test.py  # 1983 Prüfer bis drei Vorgänge, nie dieselbe Nr; Zählung 2058
           python3 tools/streichen_test.py
           python3 tools/chefwort_test.py
           python3 tools/rueckmeldung_test.py
@@ -45,6 +46,7 @@ jobs:
           python3 tools/neustart-haken_test.py  # 1520 Schwellen je Rolle, Ford und Übergabe frei
           python3 tools/zweig_doppelt_test.py   # 1776
           python3 tools/commit_pruefung_2150_test.py  # 2150 Regel 374 Video im Zusammenführen unverändert von MERGE_HEAD
+          python3 tools/commit_pruefung_2193_test.py  # 2193 Betriebswerkzeuge wachsen auf main nur mit Chefwort-Zeile
           python3 tools/laufbremse_test.py      # 1777 (Spike, 1766)
           python3 tools/sperre-haken.py --test  # 1739 Sperre Force-Push, Keystore
           python3 tools/vorpush.py --test       # 1937 pre-push (647, 464, 748, 1719)
@@ -55,6 +57,7 @@ jobs:
           python3 tools/startwarnung_test.py    # 1642 Besitzer als Profil, Übergabe nach Push
           python3 tools/rufname_test.py         # 1739 Rufnamen (lauf.py nur scharf, kosten.py)
           python3 tools/rufname_rolle_test.py   # 1957 Rufname → Startrolle aus der Startsperre
+          python3 tools/besetzung_2194_test.py  # 2194 Besetzung führt Notstart-Sokrates, Rufname von Hand, Planer ohne Startsperre
           python3 tools/titel_thema_test.py     # 1960 START-Titel mit Thema aus dem Vorgangstitel
           python3 tools/titel_2134_test.py      # 2134 Titelform an festen Fällen, Schreibweg (neu, setze titel=) weist schlechten Titel ab, pruefen meldet ihn
           python3 tools/gegengelesen_test.py    # 1783 Gegengelesen mit Rufnamen

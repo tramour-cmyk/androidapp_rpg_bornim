@@ -514,7 +514,7 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 446 | Wächter Lizenzhinweis SRD: `regelcheck` meldet, solange SRD-Abgeleitetes im Spiel ist; Hinweis fällt erst bei leerer Inventur (Chef 01.11., 09:41, 413a) | B Werkzeuge | M | 2,86 $ | Perikles | erledigt |
 | 449 | Commit-Haken weist gekaufte Rohdateien ab (aus 416.4a, 01.11.) | B Werkzeuge | M | 5,10 $ | Perikles | erledigt |
 | 450 | Jedes Blatt in der Chefsache mit Link auf Bild und Film; `meldung.sh` trägt ihn selbst ein (Chef 01.11., 10:55) | B Werkzeuge | M | 0,78 $ | Perikles | erledigt |
-| 448 | Tagesbericht mit Zahlen statt Ampeln (Chef 01.11., 10:46) | B Abläufe | M | 89,07 $ | Sokrates | erledigt |
+| 448 | Tagesbericht mit Zahlen statt Ampeln (Chef 01.11., 10:46) | B Abläufe | M | 90,33 $ | Sokrates | erledigt |
 | 448.1 | Erster Tagesbericht jetzt, mit Zahlen und den Meilensteinen (Chef 01.11., 10:59, „jetzt“) | B Abläufe | M | – | Perikles | erledigt |
 | 448.2 | Tagesbericht dauerhaft mit Werkzeug, ersetzt Stand zum Marktstart (Chef 01.11., 11:09) | B Werkzeuge | M | 5,10 $ | Perikles | erledigt |
 | 455 | Ausrüstung am Modell als Baukasten (Netz × Material × Zeichen), nur sichtbare Plätze mit Netz (Chef 01.11., 11:15) | E Figuren | M | – | Sokrates | erledigt |
@@ -2361,3 +2361,29 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2168 | Zwei Plätze voll nutzen: lauf.py zählt Startsperren nur für wirklich gestartete Fachkräfte (nicht für vorgeschlagene Zeilen 2154, 1709, nicht Alter Ego); freier Platz wird im selben Lauf belegt (Chef 01.12., 10:58) | B Steuerung | M | 6,27 $ | Werkzeug | erledigt |
 | 2169 | Abstände bauen nach Chef 01.12., 11:42 (Abstände A): Stufe 1 messen (Schrittlänge, Reichweite je Angriff auch Gegner, Schussweite, Form als Kapsel) und Rechnung 444; Stufe 2 Code (Sicht je Figur, nah/mittel/fern, gebunden, Abstand je Paar mit Gefährten) mit Film; Stufe 3 Ringe am Handy als Bild an den Chef | E Kampf | M | 1,35 $ | Kampf | erledigt |
 | 2166 | Kampfregeln lesen: sinnfreie oder sich widersprechende Sachen in DESIGN-GEGNER, DESIGN-GLUT, DESIGN-KAMPF finden (Chef 01.12., 10:35) | E Kampf | M | 10,57 $ | Kampf | erledigt |
+| 1983 | Prüfer nimmt bis drei Aufträge (Chef 23.11., 07:27 A): Profil Prüfer und Disponent (Muster 1727, ladesumme), lauf.py gibt freiem Prüfer WEITER statt neuem Start | B Abläufe | M | 4,59 $ | Werkzeug | erledigt |
+| 2065 | Von Werkzeug (1334): Wiederholrot dreh_1072: 2× rot in 48 h (Läufe 600, 599); Ursache nachstellen, beheben · wiederholt | E Kampf | M | 35,11 $ | Kampf | erledigt, t304 bestanden |
+| 1588 | Wolf am eigenen Platz dreht nicht zum Ziel, wenn die Drehung tief in den Nachbarn führt … | E Kampf | M | 21,29 $ | Kampf | erledigt, t304 bestanden |
+| 1589.6 | Rechnung 444 in die Arena: sim444 rechnet mit arena.gd (Punkt, Umriss, Reichweite) statt nah, fern, weit | E Kampf | M | 22,79 $ | Kampf | erledigt, t304 bestanden |
+| 2147 | Figurpunkte in die Arena: Kampfort gibt die Punkte der Figuren in mars.arena_punkte statt Stellplätze (Rest Stufe 3, 1589.4); Fund 1589.6 (Kampf 30.11., 19:14) | E Kampf | M | 9,73 $ | Kampf | erledigt, t304 bestanden |
+| 2024 | Krogg schlägt beim Prankenhieb mit der freien Pranke, Morgenstern bleibt in der Hand (schwebt heute daneben) | E Figuren | M | 30,06 $ | Figur | erledigt, t304 bestanden |
+| 2184 | wege_15894 nach 2179 rot: RATS 18,2 s wolf1 rückt 94° (Gang heim), KOBOLDS 4,0 s gob3 hinten 6,46 m; an main grün; Umriss als Ursache widerlegt (Karin 08:35); Ursache finden (aus 2179) | E Kampf | M | 7,67 $ | Kampf | erledigt, geht mit 2179 |
+| 2191 | Figurenkatalog Kampfteil: Form, Höhe, Sichtfeld, Angriffe je Figur (Regelseite 2188 Abschnitt 2), Teil von 649 | E Kampf | M | – | Kampf | erledigt |
+| 2157 | glut2.py zieht die geltenden Regeln nach: Rudelflucht (DESIGN-GEGNER 6), Taumeln (Regel 19, 1352a A), Merkmale je Exemplar (1411b), Abbruch Regel 8; dann KERBE930 ±3 und Ziele DESIGN-GLUT Stufe 0 neu ausweisen; Fund 2156, 01.12., 06:22 | E Kampf | M | 16,24 $ | Kampf | erledigt |
+| 2154 | Von Werkzeug (1334): Wiederholrot dreh_2065: 2× rot in 48 h (Läufe 631, 628); Ursache nachstellen, beheben · wiederholt | E Kampf | M | 23,63 $ | Kampf | erledigt |
+| 2046 | 1589.4 grün: alte Reihen-Tests (reihe_1305, tausch_1041, stehen_973, biss_1284) und wolf_mess_438 an die Arena anpassen, wege_15894 ohne Kaufmodelle (Ersatzweg) reparieren und in logik.txt | E Kampf | M | 33,47 $ | Kampf | erledigt |
+| 2152 | Kerben auf die Arena: freier Schritt nach Tempo und weiterer Weg in Metern der Arena, nah/fern/weit nur aus der Arena, Gegenschlag, Wachschuss und Lauern greifen im Weg (Chef 30.11., 22:26, Votum A Schritt 3) | E Kampf | M | 3,69 $ | Kampf | erledigt |
+| 2156 | Kerbenrechnung weicht schon vor 2152 von glut2.py ab (Sieg über 3 Punkte in 11–12 von 192 Zellen, Rechnung KERBE930 52 Abweichungen am Startstand 164c7696c5): Ursache finden, vor dem Testbuild Kampf; Fund 2152, 01.12., 03:41 | E Kampf | M | 6,18 $ | Kampf | erledigt |
+| 2170 | Abstände bauen nach Chef 01.12., 11:42 (Abstände A): Stufe 1 messen (Schrittlänge, Reichweite je Angriff auch Gegner, Schussweite, Form als Kapsel) mit Rechnung 444; Stufe 2 Code (Sicht je Figur, nah/mittel/fern, gebunden, Abstand je Paar mit Gefährten); Stufe 3 Ringe am Handy als Bild an den Chef | E Kampf | M | 12,51 $ | Kampf | erledigt |
+| 1564 | Systemlösung? Wasser: 4 frühere Vorgänge (1155, 221, 623.6, 1218), neu 1563 | G Stil | K | 12,92 $ | Welt | erledigt, auf main d9a251d406 (Chef 👍 16:45) |
+| 2189 | Systemlösung? Ebene: 2 frühere Vorgänge (2188, 2087), neu 2188.2; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
+| 2190 | Systemlösung? Kollision: 2 frühere Vorgänge (2188, 151), neu 2188.2; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
+| 2186 | Filme zeigen nicht, was der Chef sehen will: vor jedem Filmlauf Standbild in Spielkamera prüfen (Chef 02.12., 11:24) | B Abläufe | M | – | Werkzeug | erledigt |
+| 2192 | lauf.py schlägt die laufende Leitung (Sokrates …fbPD7M) zum Archivieren vor | B Werkzeuge | K | – | Werkzeug | erledigt |
+| 2194 | Besetzung führt Notstart-Sokrates und Fachkräfte wie Karin nicht: Wecker gehen ins Leere oder an Lena, lauf.py schlägt die laufende Leitung zum Archivieren vor (Rückfall 2192) | B Werkzeuge | M | 14,81 $ | Werkzeug | erledigt |
+| 2183 | sollbild_784 STRENG=1 an main rot: Wolfsrudel Seed 7 Runde 29,0 s statt 14,6, wolf_zug bis 8,1 s statt 3,4, Warten 24,3 s statt 12,2 (Fund Karin 2179, 02.12., 08:33) | E Kampf | M | 0,69 $ | Kampf | erledigt |
+| 2197 | Systemlösung? Ebene: 3 frühere Vorgänge (2188, 2188.2, 2087), neu 2188.3; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
+| 2187 | Gegnerweg: Rudelplatz prüft den Weg nicht, Kobold bleibt stehen (wege_15894 KOBOLDS gob3 hinten 6,46 m, an main mit Held auf 175°/180°; Beleg 2184 Rückmeldung 11:25; Sokrates 11:39 Weg (a)) | E Kampf | M | 0,81 $ | Kampf | erledigt |
+| 2188.1 | 2188 Schritt 2 Teil 1: Kampfteil im Figurenkatalog (Form, Höhe, Sichtfeld, Angriffe je Figur, Regelzahlen der Regelseite, Draufsicht-Tafel) | E Kampf | M | 19,16 $ | Kampf | erledigt |
+| 2195 | Von Werkzeug (Startwarnung 108, 1642, seit 02.12., 10:36): Datei über 60 KB: docs/chefsache/bilder/2154-grak-alt-neu.webp; verkleinern (800 px, WebP) oder über Telegram (--datei) | B Abläufe | K | – | Werkzeug | erledigt |
+| 2057 | Systemlösung? Drehung: 4 frühere Vorgänge (1588, 1979, 1998, 245), neu 1589.4; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |

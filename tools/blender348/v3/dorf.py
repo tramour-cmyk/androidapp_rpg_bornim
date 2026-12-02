@@ -215,32 +215,24 @@ def im_gang(c, r, frei=0.9):
         if abs(u - float(mi)) < float(hb) + frei: return True
     return False
 WATER = set('~h')                    # unter der Bruecke fliesst der Fluss weiter
-def hv(ix, iy, s):
-    n = (ix * 374761393 + iy * 668265263 + s * 1442695041) & 0xFFFFFFFF
-    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-    return ((n ^ (n >> 16)) & 0xFFFFFF) / float(0xFFFFFF)
-def vnn(X, Y, cell, s):
-    fx, fy = X / cell, Y / cell; ix, iy = np.floor(fx).astype(np.int64), np.floor(fy).astype(np.int64)
-    u, v = fx - ix, fy - iy; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v)
-    return (hv(ix, iy, s) * (1 - u) + hv(ix + 1, iy, s) * u) * (1 - v) + (hv(ix, iy + 1, s) * (1 - u) + hv(ix + 1, iy + 1, s) * u) * v
+# 1564: das Wasserfeld steht fuer alle Bauskripte in wasser.py (hoehle.py baut den Teich daraus), hier unveraendert
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wasser
+from wasser import hv, vnn
 WIND = np.array([[1.0 if ROWS[min(max(r, R0), R1)][min(max(c, C0), C1)] in WATER else 0.0 for c in range(C0, C1 + 1)] for r in range(R0, R1 + 1)])
-def wfield(X, Y):
-    """348.6 (Befund 4b): Wasser wie MapGround.waterAt: Kacheln zwischen den Mitten weich verbunden (am Rand fortgesetzt),
-    plus Rauschen (fbm 48 Bildpunkte = 0,75 Kachel, 3 Lagen, Staerke 0,55); ueber 0,5 ist Wasser. X, Y in Kacheln."""
-    X = np.asarray(X, np.float64); Y = np.asarray(Y, np.float64)
-    fx, fy = X - 0.5, Y - 0.5; ix, iy = np.floor(fx).astype(int), np.floor(fy).astype(int)
-    u, v = fx - ix, fy - iy; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v)
-    def at(i, j): return WIND[np.clip(j, 0, NR - 1), np.clip(i, 0, NC - 1)]
-    f = (at(ix, iy) * (1 - u) + at(ix + 1, iy) * u) * (1 - v) + (at(ix, iy + 1) * (1 - u) + at(ix + 1, iy + 1) * u) * v
-    n = (vnn(X, Y, 0.75, 11) + 0.5 * vnn(X, Y, 0.375, 28) + 0.25 * vnn(X, Y, 0.1875, 45)) / 1.75
-    return f + (n - 0.5) * 0.55
+FELD = wasser.Feld(WIND)
+wfield = FELD
 def vh(X, Y):
     """Hoehe des Bodens: Boeschung zum Flussbett (-34 cm), Wasserspiegel -10 cm liegt bei w = 0,5"""
     return -34.0 * ss(0.4, 0.66, float(wfield(X, Y)))
 # 348.6 Runde 10 (Helfer an Lauf 35: Baum an der Kirche stand im Fluss, Schilf lief ueber das Ufer ins Wasser): das Ufer folgt dem
 # Rauschen bis 0,3 Kachel ueber die Kachelgrenze; Dinge entlang des Wasserfelds zum Land schieben, bis w unter der Grenze liegt
 def kx(p): return (p.x - tx(C0)) / TS, -(p.y - ty(R0)) / TS        # Blender (cm) -> Kacheln
+# 1564: Fusspunkte und Stegenden fuer pruef_wasser.py (<karte>-wasser.json; aendert nichts am Bau)
+PRUEF_WASSER = dict(fuesse=[], enden=[])
 def trocken(p, grenze=0.36, rad=0.0):
+    q = trocken_(p, grenze, rad); PRUEF_WASSER['fuesse'].append(('ding', q.x, q.y)); return q
+def trocken_(p, grenze=0.36, rad=0.0):
     """Punkt vom Wasser weg, bis der Boden flach ist (Boeschung ab w = 0,4), auch im Umkreis rad (Kacheln)"""
     q = p.copy()
     ring = [(0.0, 0.0)] + [(rad * math.cos(k * math.pi / 3), rad * math.sin(k * math.pi / 3)) for k in range(6)] if rad else [(0.0, 0.0)]
@@ -253,12 +245,15 @@ def trocken(p, grenze=0.36, rad=0.0):
     else:
         # Helfer an Runde 12 (Baum im Fluss bei kirche, nah): direkt am Fluss findet sich kein Umkreis von 1 Kachel ohne Wasser, der Punkt
         # pendelte am Ufer; dann mit halbem Umkreis weiter, bis der Stamm selbst trocken steht
-        if rad > 0.2: return trocken(q, grenze, rad * 0.5)
-        if rad > 0: return trocken(q, grenze, 0.0)
+        if rad > 0.2: return trocken_(q, grenze, rad * 0.5)
+        if rad > 0: return trocken_(q, grenze, 0.0)
     return q
 def ufer(p):
     """Fuss am Wasserrand, Hoehe auf Boden oder Wasserspiegel"""
-    q = trocken(p, 0.48); X, Y = kx(q)          # Wasserspiegel (-10 cm) bei w = 0,49: Fuss am Rand, nicht im Wasser (Helfer an Runde 10)
+    q = trocken_(p, 0.48); X, Y = kx(q)
+    # 1564 (c): w < 0,48 trocken am Feld, das Bodennetz (Viertelkacheln, dazwischen linear) lag dort bis 10 cm unter dem Spiegel
+    X, Y = FELD.auf_netz_trocken(vh, X, Y, 4, -10.0); q = Vector((tx(C0) + X * TS, ty(R0) - Y * TS, q.z))
+    PRUEF_WASSER['fuesse'].append(('schilf', q.x, q.y))          # Wasserspiegel (-10 cm) bei w = 0,49: Fuss am Rand, nicht im Wasser (Helfer an Runde 10)
     return Vector((q.x, q.y, max(vh(X, Y), -10.0) - 3.0))
 # am Wasser feiner (Viertelkacheln, Ufer folgt dem Rauschen), sonst halbe Kacheln; flach, wo es grob wird: keine Risse
 # 348.6 (Runde 2a: Wasser am Ostrand lag als Platte auf der Wiese): Boden und Wasser 12 Kacheln ueber den Rand; bei 4 stand die
@@ -356,6 +351,7 @@ def reeds(c, r):
     v = int(h1(c, r, 40) * 6); kind = v % 3; rr = random.Random(1020 + v * 37 + c * 7 + r)
     ci = -0.82 if west else -0.3 - h1(c, r, 41) * 0.4; cj = -0.82 if north else -0.3 - h1(c, r, 42) * 0.4
     base = ufer(Vector((tx(c) + (1 + ci) * TS, ty(r) - (1 + cj) * TS, -10)))
+    if float(wfield(*kx(base))) >= 0.48: PRUEF_WASSER["fuesse"].pop(); return   # 1564 (c): kein Ufer in Reichweite (Fluss am Kartenrand fortgesetzt): kein Schilf mitten im Fluss
     with use('bluete_schilf'):
         for b in range(26 + (v // 3) * 10 + kind * 4):
             rad = math.sqrt(rr.random()) * 0.14 * TS; a = rr.random() * 2 * math.pi
@@ -1867,6 +1863,7 @@ def dinge_mehr():
             if sicht.ray_cast(k + Vector((0, 0, 22)) + blick * 30, blick, 1500.0)[0] is None: q = k; break
         if q is None: continue
         print('FELS %d,%d bei %.0f,%.0f Stamm %.0f,%.0f Winkel %d%s' % (c, r, q.x, q.y, st.x, st.y, sg * w, ' allein' if allein else ''))
+        PRUEF_WASSER['fuesse'].append(('fels', q.x, q.y))
         fremd_teil('Rock_Medium_%d' % (1 + int(h1(c, r, 503) * 3)), Matrix.Translation(q + Vector((0, 0, -4)))
                    @ Matrix.Rotation(h1(c, r, 504) * 6.283, 4, 'Z') @ Matrix.Scale(g, 4), farbe=stein)
     # Kisten neben jedem Fass, in der Ecke der Fasskachel zu zwei begehbaren Nachbarn (nicht an der Hauswand), jede zweite mit
@@ -1963,6 +1960,8 @@ for r in range(R0, R1 + 1):
             sued = STEG_AUF if ch(c, r + 1) not in 'h' else 1
             with use('bretter'):
                 box(DORF, (p.x - TS / 2 - 1, p.y - TS / 2 - sued, -6), (p.x + TS / 2 + 1, p.y + TS / 2 + nord, 4), W1)
+            for y_, n_ in ((p.y + TS / 2 + nord, nord), (p.y - TS / 2 - sued, sued)):          # 1564: freie Enden fuer pruef_wasser.py
+                if n_ > 1: PRUEF_WASSER['enden'] += [('steg', p.x + dx, y_) for dx in (-TS / 2, 0.0, TS / 2)]
 
             with use('holz'):
                 for s in (-1, 1):
@@ -2395,6 +2394,7 @@ aussen = lambda c, r: not (C0 <= c <= C1 and R0 <= r <= R1)
 info['rand'] = dict(ring=RING, baeume=sorted([c - C0, r - R0] for c, r in STAMM if aussen(c, r)),
                     niedrig=sorted([c - C0, r - R0] for c, r in RAND_NIEDRIG if aussen(c, r)))
 json.dump(info, open(OUT + '/%s-info.json' % AUSGABE, 'w'), indent=0)
+json.dump(PRUEF_WASSER, open(OUT + '/%s-wasser.json' % KARTE, 'w'))                       # 1564 pruef_wasser.py
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=OUT + '/%s.glb' % AUSGABE, export_format='GLB', use_selection=True, export_vertex_color='ACTIVE',
                           export_yup=True, export_image_format='AUTO')

@@ -41,7 +41,7 @@ Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Plan
 ## 3. Regeln des Helden
 
 1. **Drei Kerben je Zug.** Nie weniger als 1: Umreißen und Netz nehmen je 1, stapeln aber nicht darunter. Betäubt: Zug fällt aus wie heute.
-2. **Freier Schritt nach Tempo**, einmal je Zug: schnell 2 Schritte, normal 1, langsam 0 (Tempo aus Gewandtheit und Last, `DESIGN-BRS.md`). Jeder weitere Schritt 1 Kerbe (Chef 01.12., 11:42).
+2. **Freier Schritt nach Tempo**, einmal je Zug: schnell 6 Schritte, normal 3, langsam 0 (Tempo aus Gewandtheit und Last, `DESIGN-BRS.md`); je Kerbe 3 weitere Schritte; ein Schritt 0,7 m (Chef 01.12., 11:42; Zahlen 2188 Regelseite, Chef 02.12., 13:14; vorher 2/1/0 und 1 Kerbe je Schritt aus der Zeit der Felder).
 3. **Lösen** aus nah kostet 1 und gibt keinen neuen freien Schritt; ein noch nicht genutzter darf danach gegangen werden. Ein schneller naher Gegner setzt nach (Schlag mit Ring), außer die Haltung ist Wehr.
 4. **Abstand:** nah, mittel, fern (`DESIGN-GEGNER.md` 1); ein Kampf beginnt auf Abstand, beim Überfall nah, nach Schleichen wählt der Held (930 Regel 8). Fliehen heißt, den Rand der Arena erreichen (Chef 01.12., 11:42).
 5. **Platztausch** in der eigenen Reihe kostet den freien Schritt (wie heute der Wechsel); nur mit Grund, nacheinander (Chef 01.12., 11:12, Punkt 4).

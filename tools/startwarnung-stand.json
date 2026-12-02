@@ -1,1 +1,7 @@
-{}
+{
+ "969": {
+  "besitzer": "Arbeitsplaner",
+  "seit": "2026-12-02T21:09+01:00",
+  "text": "docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen"
+ }
+}
