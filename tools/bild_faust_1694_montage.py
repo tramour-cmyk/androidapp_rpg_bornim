@@ -21,8 +21,9 @@ def zeilen(ordner):
 
 
 def hand_px(ordner, tag):
-    m = re.search(r'BILD1694 %s Hand im Spielbild bei (\d+), (\d+)' % re.escape(tag), zeilen(ordner))
-    return (int(m.group(1)), int(m.group(2))) if m else None
+    # Lage im Lauf in Punkten von get_texture().get_size() (beim Lauf 270 breit), das gespeicherte Bild ist 540 breit
+    m = re.search(r'BILD1694 %s Hand im Spielbild bei (\d+), (\d+).*Bild (\d+)x' % re.escape(tag), zeilen(ordner))
+    return (int(m.group(1)) * 540 // int(m.group(3)), int(m.group(2)) * 540 // int(m.group(3))) if m else None
 
 
 def seite(ordner, tag):
@@ -35,7 +36,7 @@ def nah(ordner, tag, w):
     p = f'{B}/{ordner}/{tag}-nah.png'
     if not os.path.exists(p): return None
     im = Image.open(p).convert('RGB').crop((0, 315, 540, 855)).resize((w, w), Image.LANCZOS)
-    r = w // 5
+    r = int(w * 0.4)   # Kreis um die ganze Faust, nicht über die Finger
     ImageDraw.Draw(im).ellipse((w // 2 - r, w // 2 - r, w // 2 + r, w // 2 + r), outline=ROT, width=2)
     return im
 
@@ -59,7 +60,7 @@ def leer(w, h, text):
 
 
 ST = json.load(open(f'{REPO}/godot/daten/waffen/staffel.json'))['waffen']
-TW, NH, SH, LH = 132, 126, 112, 26
+TW, NH, SH, LH = 132, 122, 110, 24
 
 
 def blatt(ordner, titel, datei):
@@ -71,7 +72,7 @@ def blatt(ordner, titel, datei):
         b.paste(nah(ordner, tag, NH) or leer(TW, NH, 'kein Bild'), (x + (TW - NH) // 2, y))
         b.paste(spiel(ordner, tag, TW, SH) or leer(TW, SH, 'kein Bild'), (x, y + NH))
         s = seite(ordner, tag)
-        d.text((x + 2, y + NH + SH + 1), f'{n} St.{f["ab"]} ({"li" if s == "l" else "re"}. Hand)', fill=(255, 255, 255), font=F(9))
+        d.text((x + 2, y + NH + SH + 1), f'{n} St.{f["ab"]}' + (' · li. Hand' if s == 'l' else ''), fill=(255, 255, 255), font=F(9))
         d.text((x + 2, y + NH + SH + 13), f['datei'].split('_', 1)[1][:26], fill=(180, 180, 180), font=F(8))
     b.save(f'{O}/{datei}.webp', quality=int(os.environ.get('Q', '50')), method=6)
     print(datei, b.size, os.path.getsize(f'{O}/{datei}.webp'))

@@ -1,0 +1,3 @@
+SICHT1694 greataxe-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 greataxe-1 Hand im Spielbild bei 123, 243, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 greataxe-1 nah Seite r NAH=24.7148,1.1298,10.2792,24.0750,0.8955,11.0112 Treffer nein

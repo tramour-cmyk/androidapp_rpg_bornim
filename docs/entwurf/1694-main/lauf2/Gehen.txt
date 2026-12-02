@@ -1,0 +1,54 @@
+SICHT1694 dagger-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 dagger-1 Hand im Spielbild bei 127, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 dagger-1 nah Seite r NAH=24.8476,1.1715,10.5895,24.0599,0.8943,11.1397 Treffer nein
+SICHT1694 shortsword-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 shortsword-1 Hand im Spielbild bei 127, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 shortsword-1 nah Seite r NAH=24.8435,1.1712,10.5904,24.0553,0.8937,11.1398 Treffer nein
+SICHT1694 scimitar-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 scimitar-1 Hand im Spielbild bei 127, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 scimitar-1 nah Seite r NAH=24.8448,1.1713,10.5901,24.0567,0.8939,11.1397 Treffer nein
+SICHT1694 handaxe-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 handaxe-1 Hand im Spielbild bei 127, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 handaxe-1 nah Seite r NAH=24.8396,1.1709,10.5914,24.0508,0.8932,11.1398 Treffer nein
+SICHT1694 mace-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 mace-1 Hand im Spielbild bei 127, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 mace-1 nah Seite r NAH=24.8387,1.1708,10.5917,24.0498,0.8930,11.1398 Treffer nein
+SICHT1694 spear-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 spear-1 Hand im Spielbild bei 124, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 spear-1 nah Seite r NAH=24.8724,1.1786,10.6942,24.0474,0.8817,11.1750 Treffer nein
+SICHT1694 longsword-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 longsword-1 Hand im Spielbild bei 127, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 longsword-1 nah Seite r NAH=24.8450,1.1713,10.5901,24.0570,0.8939,11.1397 Treffer nein
+SICHT1694 battleaxe-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 battleaxe-1 Hand im Spielbild bei 127, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 battleaxe-1 nah Seite r NAH=24.8370,1.1707,10.5921,24.0478,0.8928,11.1398 Treffer nein
+SICHT1694 morningstar-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 morningstar-1 Hand im Spielbild bei 127, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 morningstar-1 nah Seite r NAH=24.8356,1.1706,10.5925,24.0462,0.8926,11.1398 Treffer nein
+SICHT1694 warhammer-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 warhammer-1 Hand im Spielbild bei 135, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 warhammer-1 nah Seite r NAH=24.7654,1.1531,10.3408,24.0910,0.9116,11.0386 Treffer nein
+SICHT1694 greatsword-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 greatsword-1 Hand im Spielbild bei 124, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 greatsword-1 nah Seite r NAH=24.8697,1.1776,10.6831,24.0482,0.8829,11.1713 Treffer nein
+SICHT1694 greataxe-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 greataxe-1 Hand im Spielbild bei 133, 243, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 greataxe-1 nah Seite r NAH=24.8091,1.1470,10.4104,24.0992,0.8967,11.0688 Treffer nein
+SICHT1694 maul-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 maul-1 Hand im Spielbild bei 133, 243, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 maul-1 nah Seite r NAH=24.8139,1.1482,10.4182,24.1002,0.8969,11.0721 Treffer nein
+SICHT1694 halberd-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 halberd-1 Hand im Spielbild bei 124, 243, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 halberd-1 nah Seite r NAH=24.8748,1.1796,10.7051,24.0463,0.8804,11.1785 Treffer nein
+SICHT1694 staff-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 staff-1 Hand im Spielbild bei 140, 232, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 staff-1 nah Seite r NAH=24.6368,1.2552,10.1903,24.0559,1.0310,10.9728 Treffer nein
+SICHT1694 shortbow-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 shortbow-1 Hand im Spielbild bei 136, 220, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 shortbow-1 nah Seite l NAH=22.8845,1.0910,10.1962,23.4716,0.8659,10.9738 Treffer nein
+SICHT1694 longbow-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 longbow-1 Hand im Spielbild bei 136, 222, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 longbow-1 nah Seite l NAH=22.9368,1.0742,10.1709,23.4955,0.8532,10.9703 Treffer nein
+SICHT1694 light_crossbow-1 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 light_crossbow-1 Hand im Spielbild bei 136, 220, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 light_crossbow-1 nah Seite l NAH=22.8878,1.0903,10.1975,23.4748,0.8652,10.9752 Treffer nein

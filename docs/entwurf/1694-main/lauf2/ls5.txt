@@ -1,0 +1,3 @@
+SICHT1694 longsword-5 Drehung +40°: Körper und Faust frei (16 Strahlen)
+BILD1694 longsword-5 Hand im Spielbild bei 127, 242, Drehung +40 (Ansicht 1080x2340, Bild 270x585)
+BILD1694 longsword-5 nah Seite r NAH=24.8416,1.1710,10.5909,24.0531,0.8934,11.1398 Treffer nein
