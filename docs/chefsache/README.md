@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 20:32, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 03:40, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,15 +30,15 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 74 (70) | 28 | 3 | 1 | 25 | 2154 (Kampf) Wiederholrot dreh_2065: 2× rot in 48 h; Ursache n… |
-| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 40 (40) | 23 | 0 | 3 | 6 | 1694 (Figur) Griff einmal für alle gehaltenen Dinge: fester Gr… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 76 (75) | 29 | 1 | 10 | 30 | 2174 (Kampf) Testbuild-Zweig Kampf: alle geprüften Kampfzweige… |
+| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 41 (40) | 23 | 1 | 3 | 6 | 1694 (Figur) Griff einmal für alle gehaltenen Dinge: fester Gr… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 29 (29) | 0 | 0 | 1 | 5 | 145 (Welt) Karten je Kapitel zum Drucken |
 | ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 0 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
 | ↳ **12** Bedienung und Oberfläche | 6 (6) | 0 | 0 | 0 | 3 | 531a (Oberfläche) Rückfrage: Bewegungspaket „Campfire“ für Garrick… |
 | ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 2 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
 | ↳ **6** Technik, Leistung, Build | 23 (23) | 10 | 0 | 3 | 0 | 1720 (Technik) Vordergrund deckt bis zur halben Bildfläche schwa… |
-| **7** Firma: Werkzeuge und Abläufe | 108 (102) | 60 | 1 | 0 | 28 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
+| **7** Firma: Werkzeuge und Abläufe | 108 (108) | 60 | 1 | 0 | 28 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
 | **8** Marktstart | 10 (10) | 0 | 0 | 0 | 5 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
 | **9** Übriges | 1 (1) | 1 | 0 | 0 | 0 | 2128 (Arbeitsplaner) Film 458.3 taugt nicht als Beleg: Held nackt stat… |
 
@@ -46,11 +46,11 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 
 | | heute | gestern | Woche | Monat |
 |---|---|---|---|---|
-| erledigt | 9 | 89 | 98 | 9 |
-| neu | 19 | 60 | 79 | 19 |
-| **netto** (erledigt − neu) | **−10** | **+29** | **+19** | **−10** |
-| Aufträge fertig | 19 | 62 | 81 | 19 |
-| Aufträge mit Prüfer-Ja | 13 | 59 | 72 | 13 |
+| erledigt | 0 | 9 | 98 | 9 |
+| neu | 2 | 20 | 82 | 22 |
+| **netto** (erledigt − neu) | **−2** | **−11** | **+16** | **−13** |
+| Aufträge fertig | 1 | 22 | 85 | 23 |
+| Aufträge mit Prüfer-Ja | 0 | 14 | 73 | 14 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
@@ -59,8 +59,8 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 | **Chef** | nichts offen in der Chefsache |
 | Arbeitsplaner | 2128 Film 458.3 taugt nicht als Beleg: Held nackt statt Tracht,… (Muss) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | läuft: 709 (Besetzung); 2154 Wiederholrot dreh_2065: 2× rot in 48 h; Ursache nachstellen… (Muss); dann 4 weitere |
-| Figur | 1694 Griff einmal für alle gehaltenen Dinge: fester Griffpunkt i… (Muss); dann 8 weitere |
+| Kampf | läuft: 2174 (Besetzung); 2174 Testbuild-Zweig Kampf: alle geprüften Kampfzweige in claude… (Muss) |
+| Figur | läuft: 1694 (Besetzung); 1694 Griff einmal für alle gehaltenen Dinge: fester Griffpunkt i… (Muss); dann 8 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 145 Karten je Kapitel zum Drucken (Kür) |
 | Klang | 598 Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige W… (Kür) |
@@ -68,35 +68,35 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 01.12., 
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
 | Technik | 1720 Vordergrund deckt bis zur halben Bildfläche schwarz ab (Muss) |
 | Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 26 weitere |
-| Prüfer | leer, weil keine offene Zeile |
+| Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
 **Die nächsten 20**
 
 | # | Nr. | Wer | Worum | Kl. | Block | Stand |
 |---|---|---|---|---|---|---|
-| 1 | 2154 | Kampf | Wiederholrot dreh_2065: 2× rot in 48 h; Ursache nachstellen, beheben · wiederho… | M | 2 Kampf | startbar |
-| 2 | 709 | Kampf | Kampf: Angriffe treffen den Gegner sichtbar, alle Angreifer prüfen … | M | 2 Kampf | in Arbeit |
-| 3 | 1588 | Kampf | Wolf am eigenen Platz dreht nicht zum Ziel, wenn die Drehung tief in den Nachba… | M | 2 Kampf | in Arbeit |
-| 4 | 2077 | Kampf | Fledermaus→Held Kopf 0,12 m im Körper 7 Bilder, Spinne→Held 0,012 m | M | 2 Kampf | startbar |
-| 5 | 2170 | Kampf | Abstände bauen nach Chef 01.12., 11:42: Stufe 1 messen mit Rechnung 444; Stufe… | M | 2 Kampf | in Arbeit |
-| 6 | 1694 | Figur | Griff einmal für alle gehaltenen Dinge: fester Griffpunkt in der Faustmitte je… | M | 3 Figuren und Kleidung | startbar |
-| 7 | 1709 | Figur | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell, Ziel vorhe… | M | 3 Figuren und Kleidung | startbar |
-| 8 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
-| 9 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
-| 10 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
-| 11 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
-| 12 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
-| 13 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
-| 14 | 2142 | Figur | Rotes Leuchten an der rechten Schulter des Helden im Dorfbild, alt wie neu, Her… | M | 3 Figuren und Kleidung | startbar |
-| 15 | 1720 | Technik | Vordergrund deckt bis zur halben Bildfläche schwarz ab | M | 6 Technik, Leistung, Build | startbar |
-| 16 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
-| 17 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
-| 18 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
-| 19 | 1983 | Werkzeug | Prüfer nimmt bis drei Aufträge: Profil Prüfer und Disponent, lauf.py gibt freie… | M | 7 Firma | startbar |
-| 20 | 2068 | Werkzeug | Wache billig und richtig: lauf.py --start Wache mit Sonnet; Wache liest alle Si… | M | 7 Firma | startbar |
+| 1 | 2174 | Kampf | Testbuild-Zweig Kampf: alle geprüften Kampfzweige in claude/kampf-testbuild zus… | M | 2 Kampf | in Arbeit |
+| 2 | 1694 | Figur | Griff einmal für alle gehaltenen Dinge: fester Griffpunkt in der Faustmitte je… | M | 3 Figuren und Kleidung | in Arbeit |
+| 3 | 1709 | Figur | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell, Ziel vorhe… | M | 3 Figuren und Kleidung | startbar |
+| 4 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
+| 5 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
+| 6 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
+| 7 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
+| 8 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
+| 9 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
+| 10 | 2142 | Figur | Rotes Leuchten an der rechten Schulter des Helden im Dorfbild, alt wie neu, Her… | M | 3 Figuren und Kleidung | startbar |
+| 11 | 1720 | Technik | Vordergrund deckt bis zur halben Bildfläche schwarz ab | M | 6 Technik, Leistung, Build | startbar |
+| 12 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
+| 13 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
+| 14 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
+| 15 | 1983 | Werkzeug | Prüfer nimmt bis drei Aufträge: Profil Prüfer und Disponent, lauf.py gibt freie… | M | 7 Firma | startbar |
+| 16 | 2068 | Werkzeug | Wache billig und richtig: lauf.py --start Wache mit Sonnet; Wache liest alle Si… | M | 7 Firma | startbar |
+| 17 | 2088 | Werkzeug | lauf.py/probelauf.py: Planer-Starts ohne Spur, 1709 trotz Ruhen mehrfach gestar… | M | 7 Firma | startbar |
+| 18 | 2090 | Werkzeug | Claude Skills gegen Ablaufproblem und große Sitzungen, Rollen als Skills? | M | 7 Firma | in Arbeit |
+| 19 | 2094 | Werkzeug | bau_am_rechner.py lässt godot/project.godot am Rechner geändert; Gefahr: wird m… | M | 7 Firma | startbar |
+| 20 | 2101 | Werkzeug | notiz.sh Z. 90 schickt Ausgabe von startwarnung.py --pflegen nach /dev/null: WE… | M | 7 Firma | startbar |
 
-Danach 187 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 15. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 82.
+Danach 184 weitere offen. Bei dir zum Testen (vorgelegt): 17. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 87.
 ## Zu entscheiden
 
 Nichts offen.
@@ -115,7 +115,7 @@ Nichts offen.
 
 ## Offen je Rolle
 
-Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 01.12.; „startbar“ heißt: nichts hält die Zeile auf, eine laufende Sitzung kennt das Werkzeug nicht.
+Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 02.12.; „startbar“ heißt: nichts hält die Zeile auf, eine laufende Sitzung kennt das Werkzeug nicht.
 
 **Arbeitsplaner** – offen 11, Muss 1, startbar 6
 
@@ -144,38 +144,40 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 01.12.; „star
 | 1486 | K | bei gleicher Stufe gewinnen Wachsoldat und Klosterschüler 100 % in allen 12 Begegnungen bi | wartet auf Sokrates |
 | 1487 | K | Heiler wächst in Kapitel 1 nie im Willen (Heilmagie 12/13 am Kapitelende, übt Stumpfe Waff | startbar |
 
-**Kampf** – offen 74, Muss 28, startbar 34
+**Kampf** – offen 76, Muss 29, startbar 30
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
-| 2154 | M | Von Werkzeug (1334): Wiederholrot dreh_2065: 2× rot in 48 h (Läufe 631, 628); Ursache nach | startbar |
-| 2065 | M | Von Werkzeug (1334): Wiederholrot dreh_1072: 2× rot in 48 h (Läufe 600, 599); Ursache nach | wartet auf Test/Build (gebaut) |
-| 2157 | M | glut2.py zieht die geltenden Regeln nach: Rudelflucht (DESIGN-GEGNER 6), Taumeln (Regel 19 | wartet auf Test/Build (gebaut) |
-| 1589 | M | Motor des Kampfs: Gegnerverhalten nach Regeln … | wartet auf 1589.6 (gebaut) |
+| 2154 | M | Von Werkzeug (1334): Wiederholrot dreh_2065: 2× rot in 48 h (Läufe 631, 628); Ursache nach | ruht |
+| 2065 | M | Von Werkzeug (1334): Wiederholrot dreh_1072: 2× rot in 48 h (Läufe 600, 599); Ursache nach | wartet auf Test (Build 303) |
+| 2174 | M | Testbuild-Zweig Kampf: alle geprüften Kampfzweige in claude/kampf-testbuild zusammenführen | startbar |
+| 2157 | M | glut2.py zieht die geltenden Regeln nach: Rudelflucht (DESIGN-GEGNER 6), Taumeln (Regel 19 | wartet auf Test (Build) |
+| 1589 | M | Motor des Kampfs: Gegnerverhalten nach Regeln … | wartet auf 1589.6 (zu testen) |
 | 1627 | M | Trefferbild je Angriff: Kontaktpunkt, Zucken, Treffer/Abwehr/Fehlschlag unterscheidbar, Ke | wartet auf 2091 (startbar) |
 | 506.2 | M | Grabhund-Biss reicht sichtbar bis zum Helden, nicht nur knapp an den Schild (von Sokrates, | wartet auf 709.1 (ruht) |
-| 709 | M | Kampf: Angriffe treffen den Gegner sichtbar (Waffe am Körper, kein Luftschlag), alle Angre | startbar |
-| 709.1 | M | Wolf und Grimmzahn beißen den Helden mit Schild sichtbar … | wartet auf 709 (startbar) |
-| 760 | M | Kampf: Wolf springt beim „Anspringen“ nicht, er beißt nur | wartet auf 709 (startbar) |
+| 709 | M | Kampf: Angriffe treffen den Gegner sichtbar (Waffe am Körper, kein Luftschlag), alle Angre | ruht |
+| 709.1 | M | Wolf und Grimmzahn beißen den Helden mit Schild sichtbar … | wartet auf 709 (ruht) |
+| 760 | M | Kampf: Wolf springt beim „Anspringen“ nicht, er beißt nur | wartet auf 709 (ruht) |
 | 931 | M | Wolf vorn – „Anspringen!“ steht, während er sich duckt (keine eigene Pause), Sprung bis Bi | wartet auf 760 (ruht) |
 | 1032 | M | nach dem eigenen Angriff taumelt ein Wachsoldat getroffen, im Bericht steht ein Angriff, a | wartet auf 760 (ruht) |
 | 1043 | M | MARS-Probekampf Wölfe, Klosterschüler, „Ausweichen“ erzwungen: „davon hab ich nix gesehen. | wartet auf 760 (ruht) |
 | 1068 | M | Ring bei jedem großen Schlag der Gegner … | wartet auf Test/Build (gebaut) |
-| 1415 | M | Kampftakt Wolfsrudel, Runde 31,8–34,1 s statt 14,6 (784 A) | wartet auf 709 (startbar) |
-| 1588 | M | Wolf am eigenen Platz dreht nicht zum Ziel, wenn die Drehung tief in den Nachbarn führt … | startbar |
-| 1589.5 | M | Stufe 4 Gegnerverhalten, Reihenfolge der Bosse Grimmzahn, Krogg, Grak (Plan) mit Homer, Za | wartet auf 1589.6 (gebaut) |
-| 1589.6 | M | Rechnung 444 in die Arena: sim444 rechnet mit arena.gd (Punkt, Umriss, Reichweite) statt n | wartet auf 2147 (gebaut) |
+| 1415 | M | Kampftakt Wolfsrudel, Runde 31,8–34,1 s statt 14,6 (784 A) | wartet auf 709 (ruht) |
+| 1588 | M | Wolf am eigenen Platz dreht nicht zum Ziel, wenn die Drehung tief in den Nachbarn führt … | wartet auf Test (Build 303) |
+| 1589.5 | M | Stufe 4 Gegnerverhalten, Reihenfolge der Bosse Grimmzahn, Krogg, Grak (Plan) mit Homer, Za | wartet auf 1589.6 (zu testen) |
+| 1589.6 | M | Rechnung 444 in die Arena: sim444 rechnet mit arena.gd (Punkt, Umriss, Reichweite) statt n | wartet auf 2147 (zu testen) |
 | 1708 | M | Blut beim Biss fliegt bis etwa 1,5 Körperhöhen weg statt an den Zähnen zu bleiben (kampf_u | wartet auf 760 (ruht) |
-| 2046 | M | 1589.4 grün: alte Reihen-Tests (reihe_1305, tausch_1041, stehen_973, biss_1284) und wolf_m | wartet auf Test/Build (gebaut) |
-| 2077 | M | Von Kampf (2071, biss_2071 Auskunft, main und Zweig gleich): Fledermaus→Held Kopf 0,12 m i | startbar |
-| 2096 | M | Reihenregeln im Kampf außer Nahkampfziel (Zauber je Reihe, Absicht reihe, Anzeige Reihe vo | wartet auf 1589.6 (gebaut) |
-| 2098 | M | Spielcode Heimweg: GRABHUNDE hound1 entfernt sich auf dem Heimweg über 0,2 m vom Helden (w | wartet auf Test/Build (gebaut) |
-| 2147 | M | Figurpunkte in die Arena: Kampfort gibt die Punkte der Figuren in mars.arena_punkte statt | wartet auf Test/Build (gebaut) |
+| 2046 | M | 1589.4 grün: alte Reihen-Tests (reihe_1305, tausch_1041, stehen_973, biss_1284) und wolf_m | wartet auf Test (Build 303) |
+| 2077 | M | Von Kampf (2071, biss_2071 Auskunft, main und Zweig gleich): Fledermaus→Held Kopf 0,12 m i | ruht |
+| 2096 | M | Reihenregeln im Kampf außer Nahkampfziel (Zauber je Reihe, Absicht reihe, Anzeige Reihe vo | wartet auf 1589.6 (zu testen) |
+| 2098 | M | Spielcode Heimweg: GRABHUNDE hound1 entfernt sich auf dem Heimweg über 0,2 m vom Helden (w | wartet auf Test (Build 303) |
+| 2147 | M | Figurpunkte in die Arena: Kampfort gibt die Punkte der Figuren in mars.arena_punkte statt | wartet auf Test (Build 303) |
 | 1607 | M | Rest von 1266, noch 92 Stellen „glut“ in 34 Dateien unter godot/, dazu DESIGN-GLUT.md, glu | ruht |
-| 2152 | M | Kerben auf die Arena: freier Schritt nach Tempo und weiterer Weg in Metern der Arena, nah/ | wartet auf Test/Build (gebaut) |
-| 2156 | M | Kerbenrechnung weicht schon vor 2152 von glut2.py ab (Sieg über 3 Punkte in 11–12 von 192 | wartet auf Test/Build (gebaut) |
+| 2152 | M | Kerben auf die Arena: freier Schritt nach Tempo und weiterer Weg in Metern der Arena, nah/ | wartet auf Test (Build 303) |
+| 2156 | M | Kerbenrechnung weicht schon vor 2152 von glut2.py ab (Sieg über 3 Punkte in 11–12 von 192 | wartet auf Test (Build 303) |
 | 2165 | M | Spiel weicht von entschiedenen Regeln ab: Taumeln trifft klein statt ins Leere (Regel 19, | ruht |
-| 2170 | M | Abstände bauen nach Chef 01.12., 11:42 (Abstände A): Stufe 1 messen (Schrittlänge, Reichwe | startbar |
+| 2170 | M | Abstände bauen nach Chef 01.12., 11:42 (Abstände A): Stufe 1 messen (Schrittlänge, Reichwe | ruht |
+| 2175 | M? | Lange Gegner (Schnecke) setzen sich vor dem Schwenk zum anliegenden Ziel ab; dreh_1072 See | startbar |
 | 1402 | K | Kamera im Kampf: Spieler dreht frei oder das Spiel wechselt den Blickwinkel | ruht |
 | 1404 | K | Machbarkeitsstudie Kampf mit zwei Waffen, ohne Spielcode: Bestand Bewegungen UAL2/Protofac | startbar |
 | 1526 | K | vorderer Wolf weicht nach Angriff eines hinteren ganz nach hinten und läuft als Nächster w | startbar |
@@ -220,10 +222,10 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 01.12.; „star
 | 1635 | K | Systemlösung? Bogen: 2 frühere Vorgänge (26.1, 1041), neu 1634 | startbar |
 | 2056 | K | Systemlösung? Klinge: 2 frühere Vorgänge (900, 1515), neu 1589.4; einmal grundsätzlich lös | startbar |
 | 2057 | K | Systemlösung? Drehung: 4 frühere Vorgänge (1588, 1979, 1998, 245), neu 1589.4; einmal grun | startbar |
-| 2163 | K | Kampf: _hieb in figur.gd rundet den Aufschlag mit get_process_delta_time() auf ganze Bilde | startbar |
+| 2163 | K | Kampf: _hieb in figur.gd rundet den Aufschlag mit get_process_delta_time() auf ganze Bilde | ruht |
 | 72c | K | Brainstorming Wunden bis zur Rast (Zeichen, Heilung mit Verband oder Tempel, schwere Wunde | nach dem Meilenstein |
 
-**Figur** – offen 40, Muss 23, startbar 21
+**Figur** – offen 41, Muss 23, startbar 22
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
@@ -250,6 +252,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 01.12.; „star
 | 2131 | M | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen graue Flecken d | startbar |
 | 2136 | M | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit Bindung, Del | startbar |
 | 2142 | M | Rotes Leuchten an der rechten Schulter des Helden im Dorfbild, alt wie neu, Herkunft unbek | startbar |
+| 2176 | M? | Waffen in der Hand ohne Licht: tiefschwarz in Spiel- und Nahkamera (Metall, Holz flach, ke | startbar |
 | 1632 | K | Gangprüfung im Bautest: Fußgleiten je Bodenkontakt und Schrittzahl gegen Gehtempo, je Waff | wartet auf Test (Build 302) |
 | 134 | K | Leute mit Neuem: Ausrufezeichen und Mikrogesten (Idee Chef) | aufgeteilt |
 | 417.1 | K | Restmängel Tragart nach „417 passt“ (Schildabstand, Rumpfdrehen, Fußrutschen, Kornfeld, St | startbar |

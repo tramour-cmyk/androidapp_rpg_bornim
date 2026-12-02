@@ -15,8 +15,8 @@ Sitzung: siehe Übergabe.
 - Keine Regel gegen Praktisches (12:12).
 - Neueres Chefwort gilt; Widerspruch: Chef löst.
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Kampf: erst DESIGN-GEGNER, -GLUT lesen.
-- Laufendes nie für neue Regel anhalten.
+- Kampf: DESIGN-GEGNER, -GLUT lesen.
+- Laufendes nie für Regel anhalten.
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
 - Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo.
 - Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (25.11.).
@@ -27,21 +27,23 @@ Sitzung: siehe Übergabe.
 
 - Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
 
-- Keine Frage ohne Folge (14:50).
-- Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen (19:04).
+- Keine Frage ohne Folge.
+- Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen.
 
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
 
 ## Offene Fäden
 
-- Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand: 709, dann 2174 Testbuild-Zweig, dann Testbuild (21:04).
+- Nacht 01./02.12. (Chef 22:43): B303 ohne Testbitte, dann 2154 auf kampf-testbuild (2170 St. 2 am Deckel, Ü10 Frage kerbe.gd morgens an Chef); 1720, dann 1694; 709, Testbitte, 2170-Ü10, 1720-Ü16 (Aussehen a/b/c), 2175 (M?, Schnecke A/B/C), 1694-Bild morgens an den Chef.
+
+- Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand nach meiner Reihe (21:04).
 
 - Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
 - Disponent …79aG3c (16:40); Stundenrunde von Hand bis 2167. Wache …79dvKb.
-- Testbuild Kampf: nur noch 709 Schritt 2 offen; 2174 führt Zweige zusammen.
+- Testbuild Kampf aus 2174 ohne 709 (Chef 21:10); dann Build-Auftrag an Technik.
 - 2126, 1607 ruhen bis Testbuild; 2167 neu.
 - 2092, 1694 vorlegen; 1773, 1966 Rundblick.
 
 ## Übergabe
 
-- 01.12., 13:24 `…787YBJ` (400 Tsd.): AE weg, Wache Sonnet, Abstände A (`docs/gespraeche/`); 2168 gemischt (14:11). 1983 B: Reihe bleibt (13:36). Nachfolger: Sokrates – Leitung.
+- 01.12., 21:42 `…pTS6KR`: Werkzeug-Stopp, Starts von Hand; 2174 Ute führt Kampfzweige zusammen, dann Testbuild ohne 709 (Chef 21:10) an Technik; 709, 2170 St. 2, 2154 ruhen danach. Letzte Antwort: 709 A eingetragen. Nachfolger: Sokrates – Leitung.
