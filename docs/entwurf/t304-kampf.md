@@ -1,6 +1,6 @@
-# Kampf · Build 304 · Version folgt · Testbuild Kampf · [PR #225](https://github.com/tramour-cmyk/androidapp_rpg_bornim/pull/225)
-E Kampf · Kampf (Handy 1589.6 mit 2147; Film 1588 mit 2065, Film 2024; ohne Prüfpunkt 2157, 2152, 2156, 2098, 2170 Stufe 1, 2046) · 02.12., 04:16 · APK folgt
-Rot, bekannt, nicht melden: dreh_1072 – Seed 9: die Schnecke dreht bei Bild 655 nicht zum Helden zurück, weil das Ziel selbst den Schwenk sperrt (2175); dreh_2065 – GRAK steht +60° neben der Achse, kommt aus 2024, Behebung in 2154; wolf_mess_438 – wolf3 beißt 0,05 m in Ansgars Unterarm, wie auf `main`.
+# Kampf · Build 304 · 0.348.634 · Testbuild Kampf · [PR #225](https://github.com/tramour-cmyk/androidapp_rpg_bornim/pull/225) · Datei bornim-0.348.634-build-304.apk
+E Kampf · Kampf (Handy 1589.6 mit 2147; Film 1588 mit 2065, Film 2024; ohne Prüfpunkt 2157, 2152, 2156, 2098, 2170 Stufe 1, 2046) · 02.12., 04:16 · [APK (Lauf 46803822385, Artefakt bornim-godot-apk-rot)](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/46803822385/artifacts/15569354718)
+Rot, bekannt, nicht melden: dreh_1072 – Seed 9: die Schnecke dreht bei Bild 655 nicht zum Helden zurück, weil das Ziel selbst den Schwenk sperrt (2175); wolf_mess_438 – wolf3 beißt 0,05 m in Ansgars Unterarm, wie auf `main`.
 
 Gegengelesen: Dirk (Prüfer) 02.12., 04:28 (B304-Ü5, „ja“ an 2b250c0ec7: 304.1 Schritte gegen kampf_ui.gd 1102–1146 und 1587–1597, Ziele aus Arena.erreichbar (arena.gd 107), Lage probe=WOLVES mit Testheld Wachsoldat (testmodus.gd 235, 776); 304.2 Film an 82f1dea8cf, godot/ gleich 102e06c512; nicht prüfbar 0 von 3, 304.3 wartet auf Film (B304-Ü2)).
 
