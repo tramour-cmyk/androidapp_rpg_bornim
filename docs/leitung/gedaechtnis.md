@@ -12,6 +12,9 @@ Sitzung: siehe Übergabe.
 - Chefentscheid nie selbst zurücknehmen. Kerne, Profile nur mit Chefwort, nur die Stelle.
 - Kampf: DESIGN-GEGNER 11a zuerst lesen. Werkzeug erst nach drei Fällen und Chef-Ja.
 - Deckel je Vorgang: Halt dort, an den Chef. Höchstens 2 Fachkräfte bis 08.12.
+- Neueres Chefwort gilt; Widerspruch löst der Chef. Fremdes an der Quelle prüfen. Keine Regel gegen Praktisches; Laufendes nie für Regel anhalten; keine Frage ohne Folge.
+- Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten. Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
+- Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen.
 - Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
 
 ## Offene Fäden
