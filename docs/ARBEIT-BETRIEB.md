@@ -114,3 +114,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 11:31 02.12.: Disponent: 709 und 2181 starten nicht, bis der Chef „Ein Nahkampf“ beantwortet (Sokrates 11:32, Vorlage auf Telegram); 2184 und alles andere laufen weiter
 - 11:39 02.12.: Disponent: bis zur Chef-Antwort zu „Nahkampf“ (Telegram 11:37, ersetzt 11:30) keine Fachkraft für 709, 2181, 2175, 2178, 2177, 2180, 2185, 2098, Kobold-Weg; 2179, 2183, 2184 (Abschluss) laufen weiter; 2170 (e) Film wird vorgezogen (Sokrates 11:39)
 - 11:40 02.12.: Startsperre 11:40 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2174 Volker, Kampf 709 Anna, Arbeitsplaner 2157 Zacharias)
+- 11:43 02.12.: Startsperre 11:43 Start Kampf (selbst; Zora 2170 d,e Film; lauf.py zählt Phantom-Startsperre Kampf 11:40 mit, tatsächlich läuft nur Karin, Ulla hat 2184 abgeschlossen; Sokrates 11:44)
