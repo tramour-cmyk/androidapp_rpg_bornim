@@ -9,6 +9,8 @@
 # (c) 2179-Ü45 (Chef 21:33: „Da ist jetzt aber die Drehung auf der Stelle. Dafür haben wir doch die kleinen Drehschritte“): eine
 # Wende (Drehen_L/R, Drehen180_L/R), die in die Grundhaltung zurückgeht, läuft bis zum Ende ihres Drehteils (Kurve bei WENDE_GANZ
 # des Endwinkels); bricht sie vorher ab, dreht der Rumpf ohne die Schritte, Fehler.
+# (d) 2179-Ü50 (Chef 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten“): in der Grundhaltung (kein Weg, keine eigene
+# Bewegung) dreht der Rumpf nie, auch nicht um kleine Winkel; jedes Bild mit Drehung über STEH_DREH_MAX ist ein Fehler.
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/blick_2179.gd (SEED=7; GEGNER=WOLVES,GRAK … sonst alle
 # Probekämpfe Kapitel 1; KLASSE, SOELDNER; BLICK_LOG=1 jede Ruhe). Exit = Zahl der Fehler.
 extends SceneTree
@@ -19,6 +21,7 @@ const FPS := 30.0
 const BLICK_MAX := 30.0      # Auftrag 2179 (6): höchstens 30° nach Ende der Drehung (wie dreh_2065 DREH_MAX)
 const SPRUNG_MAX := 20.0     # Auftrag 2179 (1): kein Bild mit mehr als 20° Drehung auf einmal
 const WENDE_GANZ := 0.95     # (c): so weit muss die Kurve der Wende gelaufen sein
+const STEH_DREH_MAX := 0.05  # (d) Grad je Bild in der Grundhaltung ohne Weg
 const RUHE_S := 1.5          # so lange ruht die Figur, bevor gemessen wird (Ende der Drehung)
 const SPIEL_S := 90.0
 const GRUND := ["SS_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle"]
@@ -31,6 +34,7 @@ var spruenge := 0
 var wende_bilder := 0     # Bilder in der Drehbewegung (Drehen_L/R, Drehen180_L/R)
 var wenden := 0
 var wenden_ab := 0       # (c) vor dem Ende des Drehteils abgebrochen
+var steh_dreh := 0       # (d) Bilder mit Drehung in der Grundhaltung ohne Weg
 var log_an := OS.get_environment("BLICK_LOG") != ""
 
 
@@ -47,7 +51,7 @@ func _lauf() -> void:
 	var arten: Array = Array(_env("GEGNER", ",".join(KAEMPFE)).split(","))
 	for g in arten:
 		await _kampf(g, s)
-	print("BLICK2179: %d Fehler, %d Ruhen gemessen (höchstens %.0f° zum nächsten Feind), %d Bilder mit Drehung über %.0f°, %d Bilder in der Drehbewegung, %d Wenden, %d vor Ende des Drehteils abgebrochen, in %d Probekämpfen" % [fehler, ruhen, BLICK_MAX, spruenge, SPRUNG_MAX, wende_bilder, wenden, wenden_ab, arten.size()])
+	print("BLICK2179: %d Fehler, %d Ruhen gemessen (höchstens %.0f° zum nächsten Feind), %d Bilder mit Drehung über %.0f°, %d Bilder in der Drehbewegung, %d Wenden, %d vor Ende des Drehteils abgebrochen, %d Bilder Drehung ohne Schritte, in %d Probekämpfen" % [fehler, ruhen, BLICK_MAX, spruenge, SPRUNG_MAX, wende_bilder, wenden, wenden_ab, steh_dreh, arten.size()])
 	quit(fehler)
 
 
@@ -87,7 +91,7 @@ func _kampf(g: String, s: int) -> void:
 	var st := {}     # id -> {yaw, pos, ruhe (Bilder), gemessen, angriff}
 	for id in partei:
 		var f = kf.figures[id]
-		st[id] = {"yaw": f.rotation.y, "pos": f.position, "ruhe": 0, "gemessen": false, "angriff": false, "ziel": null, "wn": "", "wpos": 0.0}
+		st[id] = {"yaw": f.rotation.y, "pos": f.position, "ruhe": 0, "gemessen": false, "angriff": false, "ziel": null, "wn": "", "wpos": 0.0, "an_vor": ""}
 	var n := 0
 	while n < int(FPS * SPIEL_S) and kf.mars.outcome == "ONGOING":
 		await process_frame
@@ -125,6 +129,12 @@ func _kampf(g: String, s: int) -> void:
 			if an.begins_with("Drehen"):
 				z.wn = an
 				z.wpos = f.anim.current_animation_position
+			if dw > STEH_DREH_MAX and weg < 0.002 and an in GRUND and z.an_vor in GRUND and not (f.tween and f.tween.is_running()):
+				steh_dreh += 1
+				fehler += 1
+				if steh_dreh <= 20 or log_an:
+					print("FEHLER 2179 ohne Schritte: %s %s Bild %d: Rumpf %.1f° in %s" % [g, id, n, dw, an])
+			z.an_vor = an
 			if dw > SPRUNG_MAX:
 				spruenge += 1
 				fehler += 1
