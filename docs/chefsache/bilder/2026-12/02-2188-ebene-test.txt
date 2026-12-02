@@ -1,0 +1,13 @@
+  ok Heranrücken: Wolf um den Fels (Hindernis im Weg) an den Helden, 7 Schritte ≤ 9, trifft, nie überlappt (Kleriker daneben)
+  ok Heranrücken: Hindernis im Weg umgangen: 4 Schritte Ausweichen
+  ok Platz finden: zweiter Wolf findet neben dem ersten einen freien Platz am Helden (-0.14, 1.46), 4 Schritte, trifft, nie überlappt
+  ok Angriff: Goblin (Schwerthieb 1,0) trifft bei Lücke 0.84; Wolf (Biss 0,4) bei Lücke 1.95 nicht; Held trifft den Kobold bei Lücke 1.98 nicht
+  ok Angriff: Speer des Kobolds hinter dem Goblin: trifft nicht durch den eigenen Mann (Linie, erstes Ziel)
+  ok Absetzen: Wolf setzt sich 1 Schritt schräg am Fels vorbei ab (0.70 m), Blick zum Helden (0° daneben), Skelett bleibt, nie überlappt
+  ok Ausweichen: Goblin geht um den Kobold herum statt zu warten (2 von 5 Schritten Ausweichen), trifft danach, nie überlappt
+  ok Flucht: Ratte flieht ums Hindernis (3 Schritte Ausweichen) bis zum Rand und ist fort: 5 Schritte (Weg je Zug 9 gilt nicht), Wachschuss-Rückruf je Schritt
+  ok Schussbahn: Späher (1,20 m) schießt nicht durch den Goblin (1,10 m, nur 0,10 kleiner): Seitschritt nach (2.90, 0.70), dann frei
+  ok Schussbahn: Bogenschützin (1,75 m) schießt über die Ratte (0,55 m) auf den Wolf
+  ok Schussbahn: Fels (2,5 m) sperrt den Schuss auf den Wolf, Seitschritt zu, anderes Ziel: spaeher
+  ok Durchlauf: 23 Arten mit Kits × 20 Seeds = 460 Kämpfe (2760 Figuren), je zweimal gerechnet: 15534 Schritte, 11678 Treffer, 433 fort, 0 Verstöße
+EBENE2188 12 gut, 0 falsch
