@@ -65,14 +65,16 @@ for fall, wo in (("A", "offene Übergabezeile an Sokrates (1763 C)"), ("B", "Che
     soll("%s --ohne Sokrates, %s: kein ARCHIVIERE/ÜBERTRAGE Sokrates" % (fall, wo), not arch, arch)
     st = [l[:160] for l in z if l.startswith("START Sokrates")]
     soll("%s --ohne Sokrates, %s: kein START Sokrates" % (fall, wo), not st, st)
-    soll("%s --ohne Sokrates: NICHTS Sokrates mit Ausschluss" % fall, any(l.startswith("NICHTS Sokrates: mit --ohne Sokrates ausgeschlossen (Test)") for l in z),
+    soll("%s --ohne Sokrates: NICHTS Sokrates (Ausschluss oder Leitung läuft, 2194 A)" % fall, any(l.startswith("NICHTS Sokrates") for l in z),
          [l[:160] for l in z if "Sokrates" in l])
     r, aus = lauf(fall, False)
     soll("%s Gegenprobe: Lauf ohne Absturz" % fall, r.returncode == 0, r.stderr[-1500:])
     z = aus.splitlines()
-    soll("%s Gegenprobe ohne --ohne, %s: START Sokrates" % (fall, wo), any(l.startswith("START Sokrates") for l in z), [l[:160] for l in z if "Sokrates" in l])
-    soll("%s Gegenprobe ohne --ohne, %s: ARCHIVIERE der ruhenden Sokrates-Sitzung (261.5)" % (fall, wo), any(l.startswith("ARCHIVIERE %s | Sokrates |" % SO) for l in z),
+    # 2194 A (Sokrates 20:34, 2194-Ü4): die Leitung läuft, bis sie archiviert ist; kein START daneben, kein ARCHIVIERE, Zeile per WEITER oder NICHTS
+    soll("%s Gegenprobe ohne --ohne, %s: kein START Sokrates neben der laufenden Leitung (2194 A)" % (fall, wo), not any(l.startswith("START Sokrates") for l in z), [l[:160] for l in z if "Sokrates" in l])
+    soll("%s Gegenprobe ohne --ohne, %s: kein ARCHIVIERE der Leitung (2194 A)" % (fall, wo), not any(l.startswith("ARCHIVIERE %s | Sokrates |" % SO) for l in z),
          [l[:160] for l in z if "Sokrates" in l])
+    soll("%s Gegenprobe ohne --ohne, %s: WEITER oder NICHTS Sokrates" % (fall, wo), any(l.startswith("NICHTS Sokrates") or (l.startswith("WEITER ") and " | Sokrates | " in l) for l in z), [l[:160] for l in z if "Sokrates" in l])
 
 print("lauf_2063_test: %s" % ("alles grün" if not fehl else "%d FEHL" % fehl))
 sys.exit(1 if fehl else 0)
