@@ -1,5 +1,8 @@
 # 1694 · Teilstand des Griffs annehmen oder weiterbauen?
 Sokrates · 02.12., 07:25 · E Figuren · Prüfer Georg nein 04:17, Kostendeckel
+
+[Bild von 02.12., 07:21](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/02-0721-1694-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: 10 von 17 Waffen in der Faust; Rest als neuer Vorgang oder weiter in 1694
 Beim Chef, weil: Aussehen, Geld
 
