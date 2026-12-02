@@ -106,6 +106,26 @@ func _links_stellen() -> void:
 		kf.platz_eigen[id] = Mars.FRONT
 		f._face(Vector3(h.position.x - pos.x, 0.0, h.position.z - pos.z))
 		print("LINKS %s %.0f° links, %.2f m" % [id, winkel[id], abstand])
+	if DisplayServer.get_name() != "headless":
+		_kamera_vorn(vor)
+
+
+## 2179 (Prüfer Sven 10:00: von der Seite stand die Kamera rechts von Ansgar, die Wölfe links dahinter verdeckt): ab dem Zug des
+## Helden schräg von vorn links (45° neben seinem Blick, zwischen Wolf 1 vorn und den Wölfen links), flach (15°), der Held mittig; die Wölfe links stehen neben ihm im Bild
+func _kamera_vorn(vor: Vector3) -> void:
+	var h = kf.figures["hero"]
+	var vs: Vector2 = root.get_visible_rect().size
+	var cam := Camera3D.new()
+	kf.add_child(cam)
+	cam.fov = 40.0
+	var hfov := 2.0 * atan(tan(deg_to_rad(cam.fov) / 2.0) * vs.x / vs.y)
+	var d: float = 3.6 / tan(hfov / 2.0)
+	var z: Vector3 = h.position + Vector3(0, 1.0, 0)
+	var r: Vector3 = vor.rotated(Vector3.UP, deg_to_rad(45.0))
+	cam.position = z + r * d * cos(deg_to_rad(15.0)) + Vector3(0, d * sin(deg_to_rad(15.0)), 0)
+	cam.look_at(z)
+	cam.make_current()
+	kf.ink_ziel = z
 
 
 ## wie sollbild_784 _kamera_seite: flach (15°) von der Seite auf Held und ersten Gegner
