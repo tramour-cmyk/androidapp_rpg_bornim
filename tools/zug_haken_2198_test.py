@@ -12,7 +12,8 @@ def haken(text, zeilen, aktiv=False):
     open(os.path.join(w, "docs", "vorgang", "9.md"), "w").write(KOPF + "".join("| %s |\n" % z for z in zeilen))
     env = dict(os.environ, BORNIM_WURZEL=w, BORNIM_REGELTREUE=os.path.join(w, "z.tsv"), BORNIM_HAKEN63=os.path.join(w, "h.json"), HOME=w)
     e = {"session_id": "session_T2198", "last_assistant_message": text, "stop_hook_active": aktiv}
-    return subprocess.run([sys.executable, HAKEN], input=json.dumps(e), capture_output=True, text=True, env=env).stdout.strip()
+    a = subprocess.run([sys.executable, HAKEN], input=json.dumps(e), capture_output=True, text=True, env=env).stdout.strip()
+    return json.dumps(json.loads(a), ensure_ascii=False) if a else ""
 S = "**Sokrates** [02.12., 21:40] Erledigt."
 OFFEN = "9-Ü1 | Sokrates | Frage Margit lesen | 02.12., 21:10 | offen"
 a = haken(S, [OFFEN])
