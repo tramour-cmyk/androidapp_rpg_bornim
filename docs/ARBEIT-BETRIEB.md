@@ -111,3 +111,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 10:37 02.12.: Startsperre 10:37 Start Sokrates (lauf.py, 1989)
 - 10:38 02.12.: Startsperre 10:38 Start Prüfer (lauf.py, Prüfer 2170 Walter)
 - 11:27 02.12.: Startsperre 11:27 Start Prüfer (lauf.py, Prüfer 2179 Dirk)
+- 11:31 02.12.: Disponent: 709 und 2181 starten nicht, bis der Chef „Ein Nahkampf“ beantwortet (Sokrates 11:32, Vorlage auf Telegram); 2184 und alles andere laufen weiter
