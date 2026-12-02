@@ -34,7 +34,7 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Nacht 01./02.12. (Chef 22:43): B303 ohne Testbitte, dann 2154 auf kampf-testbuild (2170 St. 2 am Deckel, Ü10 Frage kerbe.gd morgens an Chef); 1720, dann 1694; 709, Testbitte, 2170-Ü10, 1720-Ü16 (Aussehen a/b/c), 2175 (M?, Schnecke A/B/C), 1694-Bild morgens an den Chef.
+- Nacht 01./02.12. (Chef 22:43): B303 ohne Testbitte, dann 2154 auf kampf-testbuild (2170 St. 2 am Deckel, Ü10 Frage kerbe.gd morgens an Chef); 1720, dann 1694; 709, Testbitte, 2170-Ü10, 1720-Ü16 (Aussehen a/b/c), 2175 (M?, Schnecke A/B/C), 1694-Bild, 2176, B304-Testbitte, 2128 (Kaufmodelle-Laden abgelehnt, Undermining Oversight) morgens an den Chef.
 
 - Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand nach meiner Reihe (21:04).
 
