@@ -30,7 +30,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (75) | 31 | 1 | 1 | 37 | 2188 (Kampf) Ebene zuerst: Regeln, 2D-Ebene mit Formen, Reichw… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (75) | 31 | 0 | 1 | 37 | 2188 (Kampf) Ebene zuerst: Regeln, 2D-Ebene mit Formen, Reichw… |
 | ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 41 (40) | 24 | 0 | 3 | 7 | 2034 (Figur) Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüs… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 28 (29) | 0 | 0 | 1 | 5 | 1563 (Welt) Teich in der Höhle am Ufer noch eckig und kantig |
@@ -59,7 +59,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | **Chef** | [2128](tun/2128-erlaubnis.md) tun |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | läuft: 2188 (Besetzung); 2188 Ebene zuerst: Regeln, 2D-Ebene mit Formen, Reichweite je An… (Muss); dann 2 weitere |
+| Kampf | läuft: 2188.1 (Besetzung); 2188 Ebene zuerst: Regeln, 2D-Ebene mit Formen, Reichweite je An… (Muss); dann 2 weitere |
 | Figur | 2034 Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Auss… (Muss); dann 8 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 1563 Teich in der Höhle am Ufer noch eckig und kantig (Kür) |
@@ -68,14 +68,14 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
 | Technik | läuft: 1720 (Besetzung); 1720 Vordergrund deckt bis zur halben Bildfläche schwarz ab (Muss) |
 | Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 24 weitere |
-| Prüfer | läuft: 2188.1 (Besetzung); leer, weil keine offene Zeile |
+| Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
 **Die nächsten 20**
 
 | # | Nr. | Wer | Worum | Kl. | Block | Stand |
 |---|---|---|---|---|---|---|
-| 1 | 2188 | Kampf | Ebene zuerst: Regeln, 2D-Ebene mit Formen, Reichweite je Angriff und Kollision,… | M | 2 Kampf | in Arbeit |
+| 1 | 2188 | Kampf | Ebene zuerst: Regeln, 2D-Ebene mit Formen, Reichweite je Angriff und Kollision,… | M | 2 Kampf | startbar |
 | 2 | 2183 | Kampf | sollbild_784 STRENG=1 an main rot: Wolfsrudel Seed 7 Runde 29,0 s statt 14,6, w… | M | 2 Kampf | startbar |
 | 3 | 2187 | Kampf | Gegnerweg: Rudelplatz prüft den Weg nicht, Kobold bleibt stehen (wege_15894 KOB… | M | 2 Kampf | startbar |
 | 4 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
