@@ -1,7 +1,7 @@
 # 2188.1 (d) (Regelseite 2188 gebilligt Chef 02.12., 13:14; Chef 12:30, 12:55): Kampfteil im Figurenkatalog, werte.json „arena“.
 # Geprüft: jeder Schlüssel aus kapsel_je_art hat Nahangriffe oder einen Fernangriff; jede genannte Angriffsart steht in
 # angriffsarten; jeder Fernangriff hat eine Schussweite; jeder Gegner hat eine Höhe; jede Art aus Regelseite 3 „Jede Art aus
-# Kapitel 1“ kommt vor (Skelett und Wiedergänger mit allen drei Kits), mit Angriff und Fernangriff wie dort; Reichweite je Figur
+# Kapitel 1“ kommt vor (Skelett und Wiedergänger mit allen drei Kits, Kobold mit Kit Dolch und Fell über kit_wie), mit Angriff und Fernangriff wie dort; Reichweite je Figur
 # Krogg 1,9, Grak 1,4 (Sokrates 15:48, 2188.1-Ü2); die Angriffsarten
 # und Schussweiten wie Regelseite 3; Sichtfeld, Schritt, Weg ohne Kerben, Rand, Schuss über, Höhe je Volk wie Regelseite 1, 2, 4, 6.
 # Aufruf: godot --headless --path godot -s res://tests/katalog_kampf_2188.gd -> „KATALOG2188 n Figuren, k Fehler“ (Exit 0 = gut)
@@ -16,7 +16,7 @@ const ARTEN := {"Biss": [0.4, "linie"], "Hauer": [0.4, "bogen", -30, 30, "anfang
 const REGELSEITE := {"Riesenratte": [["Biss"], 0], "Wolf": [["Biss"], 0], "Grimmzahn": [["Biss"], 0],
 	"Wildschwein": [["Hauer"], 0], "Riesen-Hundertfüßer": [["Biss"], 0], "Riesenspinne": [["Biss"], 5],
 	"Riesenfledermaus": [["Biss"], 0], "Riesenegel": [["Biss"], 0], "Goblin": [["Schwerthieb"], 0], "Goblin-Späher": [[], 15],
-	"Kobold": [["Speer"], 0], "Goblin-Schamane": [["Stab"], 15], "Wiedergänger:lumpen": [["Klaue"], 0],
+	"Kobold": [["Speer"], 0], "Kobold:fell": [["Dolch"], 0], "Goblin-Schamane": [["Stab"], 15], "Wiedergänger:lumpen": [["Klaue"], 0],
 	"Wiedergänger:hemd": [["Klaue"], 0], "Wiedergänger:kette": [["Klaue"], 0], "Skelett:schwert": [["Schwerthieb"], 0],
 	"Skelett:schild": [["Schwerthieb"], 0], "Skelett:speer": [["Speer"], 0], "Grabhund": [["Biss"], 0],
 	"Säureschnecke": [["Biss"], 5], "Krogg": [["große Waffe"], 0], "Grak": [["große Waffe"], 0]}
@@ -42,6 +42,9 @@ func _initialize() -> void:
 	var hoch: Dictionary = a.get("hoehe_je_art", {})
 	var sw: Dictionary = a.get("schussweite_je", {})
 	var arten: Dictionary = a.get("angriffsarten", {})
+	var kw: Dictionary = a.get("kit_wie", {})
+	_ok(kw.size() == 1 and kw.get("Kobold:fell") == "Kobold", "kit_wie %s statt Kobold:fell wie Kobold" % kw)
+	var figuren: Array = kap.keys() + kw.keys()
 	_ok(kap.size() > 0, "kapsel_je_art leer")
 	# Angriffsarten wie Regelseite 3
 	for n in ARTEN:
@@ -56,7 +59,7 @@ func _initialize() -> void:
 	for n in arten:
 		_ok(ARTEN.has(n), "Angriffsart %s nicht in Regelseite 3" % n)
 	# je Figur
-	for k: String in kap:
+	for k: String in figuren:
 		var al: Array = ang.get(k, [])
 		_ok(ang.has(k), "%s ohne Eintrag in angriffe_je_art" % k)
 		_ok(not al.is_empty() or fern.has(k), "%s ohne Nahangriff und ohne Fernangriff" % k)
@@ -72,9 +75,9 @@ func _initialize() -> void:
 			var fw: float = float(sw.get(fern.get(k, ""), 0)) if fern.has(k) else 0.0
 			_ok(is_equal_approx(fw, float(soll[1])), "%s: Schussweite %.1f statt %.1f" % [k, fw, float(soll[1])])
 		if not held:
-			_ok(float(hoch.get(k, 0.0)) > 0.0, "%s ohne Höhe in hoehe_je_art" % k)
+			_ok(float(hoch.get(kw.get(k, k), 0.0)) > 0.0, "%s ohne Höhe in hoehe_je_art" % k)
 	for k in ang:
-		_ok(kap.has(k), "angriffe_je_art %s ohne Form in kapsel_je_art" % k)
+		_ok(kap.has(kw.get(k, k)), "angriffe_je_art %s ohne Form in kapsel_je_art" % k)
 	var jf: Dictionary = a.get("reichweite_je_figur", {})
 	_ok(jf.size() == JE_FIGUR.size(), "reichweite_je_figur %s statt %s" % [jf, JE_FIGUR])
 	for k in JE_FIGUR:
@@ -82,7 +85,7 @@ func _initialize() -> void:
 			_ok(is_equal_approx(float(jf.get(k, {}).get(x, -1)), JE_FIGUR[k][x]), "%s %s: Reichweite je Figur %s statt %s" % [k, x, jf.get(k, {}).get(x), JE_FIGUR[k][x]])
 			_ok(x in ang.get(k, []), "%s: Reichweite je Figur für %s, den sie nicht hat" % [k, x])
 	for k in REGELSEITE:
-		_ok(kap.has(k), "Art %s aus Regelseite 3 fehlt in kapsel_je_art" % k)
+		_ok(kap.has(kw.get(k, k)), "Art %s aus Regelseite 3 fehlt in kapsel_je_art" % k)
 	# Regelzahlen (Regelseite 1, 2, 4, 6)
 	_ok(int(a.get("sicht_grad", 0)) == 120 and int(a.get("kopf_drehen_grad", 0)) == 90, "Sichtfeld %s, Kopf drehen %s" % [a.get("sicht_grad"), a.get("kopf_drehen_grad")])
 	_ok(is_equal_approx(float(a.get("schritt_m", 0)), 0.7), "Schritt %s statt 0,7" % a.get("schritt_m"))
@@ -94,5 +97,5 @@ func _initialize() -> void:
 	var hv: Dictionary = a.get("hoehe_volk", {})
 	_ok(hv.size() == 5 and is_equal_approx(float(hv.get("Mensch", 0)), 1.75) and is_equal_approx(float(a.get("frau_faktor", 0)), 0.93),
 		"Höhe je Volk %s, Frauen %s" % [hv, a.get("frau_faktor")])
-	print("KATALOG2188 %d Figuren, %d Fehler" % [kap.size(), fehler])
+	print("KATALOG2188 %d Figuren, %d Fehler" % [figuren.size(), fehler])
 	quit(1 if fehler > 0 else 0)

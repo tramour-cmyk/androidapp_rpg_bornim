@@ -207,11 +207,12 @@ def kampf_zeilen(w):
     sicht = "%s°, Kopf drehen +%s°" % (a.get("sicht_grad", "–"), a.get("kopf_drehen_grad", "–"))
     volk = "nach Volk (%s; Frauen × %s)" % (", ".join("%s %s" % (v, zahl(h)) for v, h in hv.items()), zahl(a.get("frau_faktor", 1.0)))
     z = []
-    for k in sorted(kap, key=lambda x: (not x.startswith(("held:", "soeldner:")), x)):
-        f = kap[k]
+    kw = a.get("kit_wie", {})
+    for k in sorted(list(kap) + list(kw), key=lambda x: (not x.startswith(("held:", "soeldner:")), x)):
+        f = kap[kw.get(k, k)]
         form = "Kreis r %s" % m(f["r"]) if f.get("achse") == "kreis" else "Kapsel r %s, Länge %s, %s, vorn %s" % (m(f["r"]), m(f["laenge"]), f.get("achse"), m(f["vorn"]))
         held = k.startswith(("held:", "soeldner:"))
-        h = volk if held else (m(hoch[k]) if k in hoch else "–")
+        h = volk if held else (m(hoch[kw.get(k, k)]) if kw.get(k, k) in hoch else "–")
         al = []
         for x in ang.get(k, []):
             e = arten.get(x, {})

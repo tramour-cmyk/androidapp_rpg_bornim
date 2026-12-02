@@ -6,12 +6,13 @@
 Je Figur: Form maßstäblich (kapsel_je_art; 1 m ist auf der ganzen Tafel gleich lang), Punkt, Blickpfeil (nach oben),
 Sichtkegel sicht_grad (Kopf drehen + kopf_drehen_grad gestrichelt, je Seite die Hälfte), je Nahangriff (angriffe_je_art,
 angriffsarten, reichweite_je_figur) Linie oder Bogen bis Vorderkante + Reichweite mit Marke am Trefferpunkt (Anfang oder Ende), Beschriftung Name,
-Höhe (hoehe_je_art; Held und Söldner hoehe_volk), Fernangriff mit Schussweite (fern_je_art, schussweite_je). Keine eigene Rechnung
+Höhe (hoehe_je_art; Held und Söldner hoehe_volk mit Zahlen), Kits ohne eigene Messung nach kit_wie, Fernangriff mit Schussweite (fern_je_art, schussweite_je). Keine eigene Rechnung
 außer der Lage: Mitte der Kapsel = Vorderkante minus halbe Länge minus r (längs) oder minus r (quer, Kreis).
 Oben auf jeder Tafel der Commit (git rev-parse --short HEAD), aus dem die Daten stammen.
 """
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -45,10 +46,31 @@ def rw(a, k, x):
     return a.get("reichweite_je_figur", {}).get(k, {}).get(x, a["angriffsarten"][x]["reichweite"])
 
 
+HELD = WURZEL / "godot/daten/held.json"
+BRS_KAMPF = WURZEL / "godot/regeln/brs_kampf.gd"
+# Prüfer 17:50 (2188.1-Ü5): deutsche Namen aus dem Spiel. Fernangriff ohne eigenen Namen im Spiel: Regelseite 2188, 3
+FERN_NAME = {"goblin_archer": "Kurzbogen", "giant_spider_netz": "Netz", "goblin_shaman": "Zauber", "ochre_jelly_saeure": "Säure",
+             "wurf": "Wurf"}
+
+
+def herkunft():
+    """Klasse -> Herkunft, wie das Spiel sie nennt (brs_kampf.gd KLASSE_HERKUNFT)."""
+    m = re.search(r"KLASSE_HERKUNFT := \{(.*?)\}", BRS_KAMPF.read_text(encoding="utf-8"))
+    return dict(re.findall(r'"([A-Z]+)": "([^"]+)"', m.group(1))) if m else {}
+
+
+def waffe_de(wa):
+    return json.loads(HELD.read_text(encoding="utf-8"))["grundformen"].get(wa, {}).get("de", wa)
+
+
+def fern_de(fe):
+    return FERN_NAME.get(fe) or waffe_de(fe)
+
+
 def name(k, w):
     if k.startswith(("held:", "soeldner:")):
         wer, kl, wa = k.split(":")
-        return "%s %s %s" % ("Held" if wer == "held" else "Söldner", kl, wa)
+        return "%s %s" % ("Held" if wer == "held" else "Söldner", herkunft().get(kl, kl))
     art, _, kit = k.partition(":")
     de = next((t.get("de") for t in w["kennungen"].values() if isinstance(t, dict) and t.get("art") == art), art)
     return de + (" (Kit %s)" % kit if kit else "")
@@ -57,7 +79,8 @@ def name(k, w):
 def zelle(d, ox, oy, zp, k, w, z_px):
     """Zeichnet Figur k in die Zelle mit linker oberer Ecke (ox, oy); zp = px je m."""
     a = w["arena"]
-    f = a["kapsel_je_art"][k]
+    wie = a.get("kit_wie", {}).get(k, k)       # Kit ohne eigene Messung: Form und Höhe wie diese Figur
+    f = a["kapsel_je_art"][wie]
     held = k.startswith(("held:", "soeldner:"))
     # Punkt der Figur: Mitte der Zelle waagrecht, senkrecht so, dass vorn Platz für 2 m bleibt
     px, py = ox + z_px / 2, oy + PUNKT_M * zp
@@ -119,10 +142,21 @@ def zelle(d, ox, oy, zp, k, w, z_px):
     # Text
     ty = oy + round(ZELLE_H_M * zp) + 2
     d.text((ox + 4, ty), name(k, w), fill=(0, 0, 0), font=schrift(15, True))
-    hoehe = "Höhe nach Volk" if held else ("Höhe %s m" % zahl(a["hoehe_je_art"][k]) if k in a.get("hoehe_je_art", {}) else "Höhe –")
     fe = a.get("fern_je_art", {}).get(k)
-    fern = "Fern %s %s m" % (fe, zahl(a["schussweite_je"][fe])) if fe else "Fern –"
-    d.text((ox + 4, ty + 18), "%s · %s" % (hoehe, fern), fill=(0, 0, 0), font=schrift(12))
+    fern = "Fern %s %s m" % (fern_de(fe), zahl(a["schussweite_je"][fe])) if fe else "Fern –"
+    if held:
+        hv = list(a["hoehe_volk"].items())
+        d.text((ox + 4, ty + 18), "Waffe %s · %s" % (waffe_de(k.split(":")[2]), fern), fill=(0, 0, 0), font=schrift(12))
+        zl = ["Höhe " + " · ".join("%s %s" % (v, zahl(h)) for v, h in hv[:2]),
+              " · ".join("%s %s" % (v, zahl(h)) for v, h in hv[2:4]),
+              " · ".join("%s %s" % (v, zahl(h)) for v, h in hv[4:]) + " m · Frau × %s" % zahl(a["frau_faktor"])]
+        for j, z in enumerate(zl):
+            d.text((ox + 4, ty + 34 + 14 * j), z, fill=(0, 0, 0), font=schrift(11))
+        ty += 44
+    else:
+        hoch = a.get("hoehe_je_art", {})
+        hoehe = "Höhe %s m" % zahl(hoch[wie]) if wie in hoch else "Höhe –"
+        d.text((ox + 4, ty + 18), "%s · %s" % (hoehe, fern), fill=(0, 0, 0), font=schrift(12))
     al = []
     for i, x in enumerate(a["angriffe_je_art"].get(k, [])):
         e = a["angriffsarten"][x]
@@ -140,7 +174,7 @@ def tafel(keys, w, titel, ziel, commit):
     zp = z_px / ZELLE_M
     zeilen = math.ceil(len(keys) / SPALTEN)
     kopf = 92
-    zh = round(ZELLE_H_M * zp) + TEXT_PX
+    zh = round(ZELLE_H_M * zp) + TEXT_PX + (44 if keys[0].startswith(("held:", "soeldner:")) else 0)
     h = kopf + zeilen * zh
     im = Image.new("RGB", (BREITE, h), (250, 248, 242))
     d = ImageDraw.Draw(im)
@@ -168,7 +202,7 @@ def main(argv):
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=WURZEL, capture_output=True, text=True).stdout.strip()
     kap = w["arena"]["kapsel_je_art"]
     held = sorted(k for k in kap if k.startswith(("held:", "soeldner:")))
-    gegner = sorted(k for k in kap if k not in held)
+    gegner = sorted([k for k in kap if k not in held] + list(w["arena"].get("kit_wie", {})))
     tafel(gegner, w, "2188.1 Gegner Kapitel 1", ziel / "2188-draufsicht-gegner.webp", commit)
     tafel(held, w, "2188.1 Held und Söldner je Waffe", ziel / "2188-draufsicht-held.webp", commit)
     return 0
