@@ -1733,3 +1733,4 @@
 2026-12-02 22:08:05	commit-pruefung	docs/chefsache/entscheiden/2179-deckel.md: Abgleich nennt Archivtreffer nicht: 2179: neue Drehung zu Kampfbeginn erst an den Chef; 1694 A: Rest mit Fable; 1720 A, Nebel-Lösung ein Versuch; 2180 bauen,	main
 2026-12-02 22:24:52	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/nadine-2188.2-ebene
 2026-12-02 22:45:42	commit-pruefung	docs/chefsache/entscheiden/2196-hoehen.md: Abgleich nennt Archivtreffer nicht: 2188 Schussbahn mit Höhe; 1051 A, Proben mit Fertigkeit ohne Grundwert; 595, Kaufgegner; 229.3, 242.4, 245.2; 148 (1999, 	main
+2026-12-02 23:32:34	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	HEAD
