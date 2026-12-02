@@ -53,10 +53,21 @@ FERN_NAME = {"goblin_archer": "Kurzbogen", "giant_spider_netz": "Netz", "goblin_
              "wurf": "Wurf"}
 
 
-def herkunft():
-    """Klasse -> Herkunft, wie das Spiel sie nennt (brs_kampf.gd KLASSE_HERKUNFT)."""
-    m = re.search(r"KLASSE_HERKUNFT := \{(.*?)\}", BRS_KAMPF.read_text(encoding="utf-8"))
+FIGUR = WURZEL / "godot/kampf/figur.gd"
+
+
+def klasse_herkunft(datei):
+    m = re.search(r"KLASSE_HERKUNFT := \{(.*?)\}", datei.read_text(encoding="utf-8"))
     return dict(re.findall(r'"([A-Z]+)": "([^"]+)"', m.group(1))) if m else {}
+
+
+def herkunft(w, kl, wa):
+    """Prüfer 18:20, Chef 19:58 (2188.1-Ü10): Name je Figur nach Waffe aus werte.json welt.start (erste Ausrüstung = Waffe);
+    passen mehrere Herkünfte zur Waffe, die der Klasse (KLASSE_HERKUNFT in brs_kampf.gd oder figur.gd)."""
+    kand = [h for h, st in w["welt"]["start"].items() if st and st[0] == wa]
+    klasse = {klasse_herkunft(BRS_KAMPF).get(kl), klasse_herkunft(FIGUR).get(kl)}
+    passt = [h for h in kand if h in klasse]
+    return (passt or kand or [kl])[0]
 
 
 def waffe_de(wa):
@@ -70,7 +81,7 @@ def fern_de(fe):
 def name(k, w):
     if k.startswith(("held:", "soeldner:")):
         wer, kl, wa = k.split(":")
-        return "%s %s" % ("Held" if wer == "held" else "Söldner", herkunft().get(kl, kl))
+        return "%s %s" % ("Held" if wer == "held" else "Söldner", herkunft(w, kl, wa))
     art, _, kit = k.partition(":")
     de = next((t.get("de") for t in w["kennungen"].values() if isinstance(t, dict) and t.get("art") == art), art)
     return de + (" (Kit %s)" % kit if kit else "")
