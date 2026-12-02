@@ -61,11 +61,22 @@ def feld(fall, zeilen, w, h, schrift, klein):
         return ox + x * m, oy - y * m
 
     g.rectangle([P(-RAND[0] / 2, RAND[1] / 2), P(RAND[0] / 2, -RAND[1] / 2)], outline=(120, 120, 120))
+    belegt = []      # Pixelrechtecke von Formen und Schrift; Beschriftungen nur auf freie Stellen (Prüfer 2188.2-Ü4)
+    marken = []      # (Anker x, y, Text, Farbe)
     for d in zeilen:
         if d.get("art") == "hindernis":
             x, y, r = float(d["x"]), float(d["y"]), float(d["r"])
             g.ellipse([P(x - r, y + r), P(x + r, y - r)], fill=(150, 140, 120))
-            g.text(P(x - r, y - r), "Fels %.1f m" % float(d["hoehe"]), fill=(90, 80, 60), font=klein)
+            belegt.append((*P(x - r, y + r), *P(x + r, y - r)))
+            marken.append((*P(x, y - r), "Fels %.1f m" % float(d["hoehe"]), (90, 80, 60)))
+
+    def strich(pts):
+        # Linie als belegte Stellen (alle 4 px ein kleines Rechteck), damit keine Beschriftung auf Weg oder Reichweite liegt
+        for p0, p1 in zip(pts, pts[1:]):
+            n = max(1, int(math.dist(p0, p1) / 4))
+            for i in range(n + 1):
+                q = (p0[0] + (p1[0] - p0[0]) * i / n, p0[1] + (p1[1] - p0[1]) * i / n)
+                belegt.append((q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2))
 
     def form(d, voll):
         a, b, r = kapsel(d)
@@ -77,6 +88,9 @@ def feld(fall, zeilen, w, h, schrift, klein):
             t = i / (n - 1)
             x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
             g.ellipse([P(x - r, y + r), P(x + r, y - r)], fill=col)
+        x0, y0 = P(min(a[0], b[0]) - r, max(a[1], b[1]) + r)
+        x1, y1 = P(max(a[0], b[0]) + r, min(a[1], b[1]) - r)
+        belegt.append((x0, y0, x1, y1))
         x, y, bl = float(d["x"]), float(d["y"]), math.radians(float(d["blick"]))
         vorn = float(d["vorn"])
         sp = (x + math.cos(bl) * (vorn + 0.3), y + math.sin(bl) * (vorn + 0.3))
@@ -86,10 +100,13 @@ def feld(fall, zeilen, w, h, schrift, klein):
                 v0 = (x + math.cos(bl) * vorn, y + math.sin(bl) * vorn)
                 v1 = (v0[0] + math.cos(bl) * float(d["reich"]), v0[1] + math.sin(bl) * float(d["reich"]))
                 g.line([P(*v0), P(*v1)], fill=(230, 160, 0), width=3)
+                strich([P(*v0), P(*v1)])
             else:
                 rr = vorn + float(d["reich"])
                 bb = [P(x - rr, y + rr), P(x + rr, y - rr)]
                 g.arc(bb, -math.degrees(bl) - float(d["bis"]), -math.degrees(bl) - float(d["von"]), fill=(230, 160, 0), width=2)
+                wb = [bl + math.radians(float(d["von"]) + (float(d["bis"]) - float(d["von"])) * i / 12) for i in range(13)]
+                strich([P(x + math.cos(a_) * rr, y + math.sin(a_) * rr) for a_ in wb])
 
     figuren = []
     for d in zeilen:
@@ -104,6 +121,7 @@ def feld(fall, zeilen, w, h, schrift, klein):
         pts = [P(float(d["x"]), float(d["y"])) for d in fz]
         if len(pts) > 1:
             g.line(pts, fill=(0, 0, 0), width=1)
+            strich(pts)
             for p in pts[1:]:
                 g.ellipse([p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2], fill=(0, 0, 0))
         form(ende, True)
@@ -112,8 +130,37 @@ def feld(fall, zeilen, w, h, schrift, klein):
         name = f + (": " + ", ".join(sorted(set(tun), key=tun.index)) if tun else "")
         if any(d.get("treffer") for d in fz):
             name += " (" + "/".join("Treffer" if d["treffer"] == "ja" else "kein Treffer" for d in fz if d.get("treffer")) + ")"
-        g.text((x + 6, y + 4 + 11 * (i % 3)), name, fill=(20, 20, 20), font=klein)
+        marken.append((x, y, name, (20, 20, 20)))
     g.text((6, 4), TITEL[fall], fill=(0, 0, 0), font=schrift)
+    belegt.append(g.textbbox((6, 4), TITEL[fall], font=schrift))
+
+    def frei(r):
+        return r[0] >= 2 and r[2] <= w - 2 and r[1] >= 24 and r[3] <= h - 2 and not any(
+            r[0] < b[2] and b[0] < r[2] and r[1] < b[3] and b[1] < r[3] for b in belegt)
+
+    # Beschriftung: nächste freie Stelle um den Anker (Ring um Ring), sonst die beste mit kleinster Überdeckung; dünner Strich zum Anker
+    for ax, ay, text, col in marken:
+        tb = g.textbbox((0, 0), text, font=klein)
+        tw, th = tb[2] - tb[0], tb[3] - tb[1]
+        wahl = None
+        for ring in range(0, 200, 6):
+            for k in range(16):
+                wi = math.tau * k / 16
+                px = ax + 6 + math.cos(wi) * ring - (tw + 12 if math.cos(wi) < -0.3 else 0)
+                py = ay + 4 + math.sin(wi) * ring
+                r = (px - 1, py - 1, px + tw + 1, py + th + 3)
+                if frei(r):
+                    wahl = (px, py, r)
+                    break
+            if wahl:
+                break
+        if wahl is None:
+            wahl = (ax + 6, ay + 4, (ax + 5, ay + 3, ax + 7 + tw, ay + 7 + th))
+        px, py, r = wahl
+        if math.dist((ax, ay), (px, py)) > 14:
+            g.line([(ax, ay), (px if px > ax else px + tw, py + th / 2)], fill=(150, 150, 150), width=1)
+        g.text((px, py), text, fill=col, font=klein)
+        belegt.append(r)
     return bild
 
 
