@@ -201,7 +201,7 @@ func _luecke_bei(pa: Vector2, a: RefCounted, pb: Vector2, b: RefCounted) -> floa
 ## Abschnitt 1: nah, wer die eigene Reichweite erreicht oder in der des anderen steht; fern bis zur Schussweite; weit darüber.
 ## [schussweite] < 0: aus werte.json (null: keiner ist weit)
 static func abstand_alt(mars: RefCounted, f: RefCounted, t: RefCounted, schussweite := -1.0) -> String:
-	var l := Arena.luecke(mars, f, t)
+	var l := Arena.luecke_alt(mars, f, t)
 	if l <= maxf(Arena.reichweite_nah(f), Arena.reichweite_nah(t)) + Arena.GLEICH:
 		return "nah"
 	var s: Variant = schussweite if schussweite >= 0.0 else Arena.w().get("schussweite", null)
@@ -253,7 +253,7 @@ func _stueck_ziel(x: RefCounted, ziel: RefCounted) -> Vector2:
 	var px := Arena.punkt(m, x)
 	var pz := Arena.punkt(m, ziel)
 	var F := feld_m()
-	var rest := Arena.luecke(m, x, ziel) - nah_m(x, ziel)
+	var rest := Arena.luecke_alt(m, x, ziel) - nah_m(x, ziel)
 	var nach := px + (pz - px).normalized() * clampf(rest, 0.0, F)
 	var andere: Array = m.all.filter(func(o: RefCounted) -> bool: return o != x and o != ziel and o.standing())
 	var frei := func(p: Vector2) -> bool:

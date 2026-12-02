@@ -187,6 +187,11 @@ static func reichweite_nah(f: Mars.Fighter) -> float:
 	return float(w().get("reichweite_mensch", 0.75)) if f.side == "PARTY" else 0.0
 
 
+## Übergang für Kerbe bis 2170 (c): Lücke mit Kreisen wie vor 2170 (Sokrates 09:44, 2170-Ü16)
+static func luecke_alt(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> float:
+	return punkt(mars, f).distance_to(punkt(mars, t)) - umriss(f) - umriss(t)
+
+
 static func luecke(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> float:
 	return luecke_kapsel(punkt(mars, f), kapsel_figur(f), punkt(mars, t), kapsel_figur(t))
 
