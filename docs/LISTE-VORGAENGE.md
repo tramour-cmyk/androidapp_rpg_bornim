@@ -346,4 +346,4 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2138 | Eine Rollentabelle statt 18 fest verdrahteter Rollenlisten in tools/*.py (Vorschlag Rundblick 30.11., Einzelheiten 2111-Ü3) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
 | 2186 | Filme zeigen nicht, was der Chef sehen will: vor jedem Filmlauf Standbild in Spielkamera prüfen (Chef 02.12., 11:24) | 7 | B Abläufe | M | – | – | – | *erledigt* | *–* | *0* | *–* |
-| 2192 | lauf.py schlägt die laufende Leitung (Sokrates …fbPD7M) zum Archivieren vor | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2192 | lauf.py schlägt die laufende Leitung (Sokrates …fbPD7M) zum Archivieren vor | 7 | B Werkzeuge | K | – | – | – | *erledigt* | *–* | *0* | *–* |
