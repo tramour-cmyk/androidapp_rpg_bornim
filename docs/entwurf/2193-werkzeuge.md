@@ -27,3 +27,7 @@ Nebenbei: 3 der Prüfprogramme melden seit heute Morgen einen Fehler. Das Spiel 
 Nebenbefund: Das Profil der Wache sagt, sie starte den Nachfolger des Disponenten; lauf.py sagt, der Disponent starte ihn selbst. Das kläre ich mit dem Disponenten, ohne Werkzeugänderung.
 
 👍 = A, 👎 = B
+
+## Dritte Fassung (15:46, ersetzt 14:46)
+
+Löschen entfällt (bringt kaum etwas). A: Stopp mit Sperre in der Commit-Prüfung, höchstens 5 $. B: nichts ändern. Nutzen: Werkzeug-Vorgänge seit 23.11. kosteten 333 $ (rund 33 $ am Tag).
