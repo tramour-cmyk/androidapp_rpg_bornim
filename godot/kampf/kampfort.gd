@@ -933,6 +933,39 @@ func _ground(a: float, b: float) -> Vector3:
 	return Vector3(a * ax + b * ad, 0, -(d0 + a * ad - b * ax))
 
 
+## 2147: Umkehrung von _ground: wo der Weltpunkt [p] in der Arena liegt (a längs, b quer, Meter)
+func _arena(p: Vector3) -> Vector2:
+	var ax := sin(deg_to_rad(AXIS))
+	var ad := cos(deg_to_rad(AXIS))
+	var t := -p.z - d0
+	return Vector2(p.x * ax + t * ad, p.x * ad - t * ax)
+
+
+## 2147 (DESIGN-GEGNER.md 1, Chef 17.11., 22:33: „die Regeln rechnen mit den Punkten in der Arena“; Stufe 3, 1589.4): je lebender
+## Figur ihr Standort als Punkt der Arena (mars.arena_punkte), statt des Stellplatzes ihres Platzes. Nur, solange die Regeln nicht
+## rechnen (kein Zug im Hintergrund, _run), damit derselbe Seed dasselbe ergibt
+func arena_punkte_setzen() -> void:
+	if worker and worker.is_alive():
+		return
+	# nur bei Änderung neu bauen, nicht je Bild ein neues Wörterbuch (Disponent 01.12., 00:54)
+	var n := 0
+	var gleich := true
+	for f in mars.fighters():
+		if f.hp > 0 and figures.has(f.id):
+			n += 1
+			var alt: Variant = mars.arena_punkte.get(f.id, null)
+			if not (alt is Vector2) or alt != _arena(figures[f.id].position):
+				gleich = false
+				break
+	if gleich and n == mars.arena_punkte.size():
+		return
+	var neu := {}
+	for f in mars.fighters():
+		if f.hp > 0 and figures.has(f.id):
+			neu[f.id] = _arena(figures[f.id].position)
+	mars.arena_punkte = neu
+
+
 ## The way a figure of [foe] faces, in the world.
 func facing(foe: bool) -> Vector3:
 	var ax := sin(deg_to_rad(AXIS))
@@ -1229,6 +1262,7 @@ func _run(block: Callable) -> void:
 	ui.refresh()
 	if worker and worker.is_started():
 		worker.wait_to_finish()
+	arena_punkte_setzen()     # 2147: vor dem Zug der Regeln die Standorte
 	worker = Thread.new()
 	worker.start(func():
 		block.call()
@@ -1343,6 +1377,8 @@ func _process(_dt: float) -> void:
 	_grass_spots()
 	if ring_open and _ring_uhr() > ring_start + int((RING_MS + GOOD_MS) * ring_faktor) + 60:
 		_answer_ring(Mars.NONE)
+	if not busy and mars != null:
+		arena_punkte_setzen()     # 2147: ohne Zug im Hintergrund jedes Bild die Standorte (Zielwahl des Spielers, auch wer noch geht)
 	if playing or verhuellt or messpause:     # 402: unter der Blende warten Worte und Züge; 806: ebenso beim Messen
 		return
 	if end_asked != null:
@@ -1855,6 +1891,9 @@ var zuege := 0     # 709: fertige Züge (kampf_ui.panel_passt)
 func _done() -> void:
 	shown.queue = mars.queue()
 	busy = false
+	if worker and worker.is_started():
+		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
+	arena_punkte_setzen()     # 2147: die Standorte nach dem Zug, bevor ui.refresh die Ziele zeigt
 	zuege += 1
 	if end_asked != null and mars.outcome == "ONGOING":
 		test_end(bool(end_asked))
