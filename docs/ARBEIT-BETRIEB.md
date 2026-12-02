@@ -124,3 +124,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 08:44 02.12.: Startsperre 08:41 Start Disponent (lauf.py, Nachfolger auf NEUSTART-DISPONENT …zpLRA 715 Tsd.; Titel „Disponent – Büro (02.12., 08:44)“, Übergabezeile 08:44). Mona 2184 archiviert (0,69 $).
 - 08:45 02.12.: Startsperre 08:45 Start Kampf, Arbeitsplaner, Arbeitsplaner, Tagesbericht (lauf.py, Kampf 2184 Viola, Arbeitsplaner 2174 Werner, Arbeitsplaner 2157 Zacharias, Tagesbericht 448)
 - 08:50 02.12.: Startsperre 08:50 Start Sokrates (selbst; Neustart auf Wunsch des Vorgängers, lauf.py meldet „läuft schon“)
+- 09:40 02.12.: Startsperre 09:40 Start Kampf, Werkzeug, Arbeitsplaner, Arbeitsplaner, Tagesbericht, Sokrates (lauf.py, Kampf 2184 Ulla, Werkzeug 1983 Vera, Arbeitsplaner 2174 Werner, Arbeitsplaner 2157 Zacharias, Tagesbericht 448, Sokrates 1983)
