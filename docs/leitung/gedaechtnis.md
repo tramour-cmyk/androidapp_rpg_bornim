@@ -37,7 +37,7 @@ Sitzung: siehe Übergabe.
 - Morgens 02.12. an den Chef (je Telegram, Votum): B304-Testbitte mit 1 Handypunkt + 2 Filmen (Dirk ja, Regel 1524); 1694 Teilstand annehmen oder weiter (Georg nein 04:17); 1720 a/b/c (Aussehen, Bild); 2170-Ü10 (Deckel, kerbe.gd); 709-Ü13; 2128-Ü4 (Kaufmodelle-Laden abgelehnt, Undermining Oversight); M? 2175, 2176, 2177, 2178.
 - Laufen: 2154 Elke (Prüfer, dann ein Beleglauf), 1564 Wanda (Kür Welt).
 - Werkzeug-Stopp vorbei (B304 getestet 02.12., 07:13); höchstens 2 Fachkräfte bis 08.12. (Chef 01.12., 08:04). Reihe: 1983, 2179, 2182 (Fable), 1720, 2181, 2170 d/e; 2180 nur Frage; 2128 wartet auf Chef-Erlaubnis (tun/2128); 1564 Bild Schilf an Chef.
-- Disponent …79aG3c weckt Zeilen „an Sokrates“ sofort. Wache …79dvKb.
+- Disponent …79jYuV (ab 02.12., 08:44) weckt Zeilen „an Sokrates“ sofort. Wache …79dvKb.
 - 2126, 1607 ruhen bis Testbuild; 2167 neu; 2092 vorlegen; 1773, 1966 Rundblick.
 
 ## Übergabe
