@@ -48,7 +48,6 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 04:36 02.12.: Notstart Figuren B304-Ü2 Frida (Film 304.3, 2024 am Stand claude/build-304, Toni wartet darauf; Toni idle zählt nicht als arbeitend; Laufsperre lässt E Figuren nicht zu, Chef 22:44 „irgendwas anderes“, Sokrates 04:23 Figur auf ersten freien Platz). Startsperre 04:36 Start Figuren (selbst). Wache-Alarm 04:34: lauf.py lief seit 01:39 nicht (Lücke, nur Nachtmeldungen von Sokrates bedient).
 - 05:08 02.12.: Notstart Kataloge 2128 Katja (Auftrag Bodo 02:23 steht; Laufsperre lässt E Kataloge nicht zu; Chef 22:44 „irgendwas anderes“, Sokrates 05:07 nächstes startbares Muss außerhalb Werkzeug). Startsperre 05:08 Start Kataloge (selbst). Frida B304-Ü2/Ü9 erledigt, archiviert; Toni baut 304 (e56ca0976c, Lauf 46803822385).
 - 06:26 02.12.: Notstart Welt 1564 Wiebke (Nachfolger Wanda, Zeile 1564-Ü3: Kontext voll, Bildlauf Teich alt gegen neu; Wanda …A1PyLh archiviert, 5,72 $ gebucht, 1564 gesamt 7,08 $; Laufsperre lässt E Welt/Kür nicht zu, Chef 22:44, Sokrates 05:54). Startsperre 06:26 Start Welt (selbst). Elke 2154 hat Lauf frei (Dirk 06:25).
-- 09:40 02.12.: Startsperre 09:40 Start Kampf, Werkzeug, Arbeitsplaner, Arbeitsplaner, Tagesbericht, Sokrates (lauf.py, Kampf 2184 Ulla, Werkzeug 1983 Vera, Arbeitsplaner 2174 Werner, Arbeitsplaner 2157 Zacharias, Tagesbericht 448, Sokrates 1983)
 - 09:45 02.12.: Marke Tagesbericht 02.12. (lauf.py)
 - 09:45 02.12.: Marke Nachhalten 02.12. (lauf.py)
 - 09:45 02.12.: Marke Abgleich ganz 02.12. (lauf.py)
@@ -77,6 +76,8 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 20:56 02.12.: Marke Start-fehlt Arbeitsplaner 02.12.-20:40 (lauf.py)
 - 20:56 02.12.: Marke Start-fehlt Figur 02.12.-20:40 (lauf.py)
 - 20:56 02.12.: Marke Archiv session_01Hmoj79c4wcQX6jGfCUbUVu (lauf.py)
+- 20:58 02.12.: Startsperre 20:58 Start Werkzeug (lauf.py, Werkzeug 2193 Margit)
+- 09:40 02.12.: Startsperre 09:40 Start Kampf, Werkzeug, Arbeitsplaner, Arbeitsplaner, Tagesbericht, Sokrates (lauf.py, Kampf 2184 Ulla, Werkzeug 1983 Vera, Arbeitsplaner 2174 Werner, Arbeitsplaner 2157 Zacharias, Tagesbericht 448, Sokrates 1983)
 - 05:54 02.12.: Startsperre 05:54 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1564 Knut; Sokrates 05:54: Kür Welt 1564 auf freien Platz). Katja 2128 archiviert (Kaufmodelle-Befehl zweimal vom Klassifikator abgelehnt, nichts umgangen), 1,69 $ gebucht, 2128 ruht bis Chef-Morgen. Dirk (Prüfer, 220 Tsd.) wartet auf Chef-Wort zur Testbitte B304 mit 1 Handypunkt.
 - 06:04 02.12.: Startsperre 06:04 Start Prüfer (lauf.py, Prüfer 2154 Emil)
 - 07:19 02.12.: Startsperre 07:19 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2180 Rudi; Sokrates 07:18: 2180 nur Auftrag, erst Regel prüfen, Antwort an Sokrates). Reihe freie Plätze: 1983 (nach Wiebke), dann 2179 (nach Elke/2154). Dirk, Jan archiviert und gebucht; voller Lauf 07:16 gepusht.
@@ -126,4 +127,3 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 13:19 02.12.: Startsperre 13:19 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2174 Uwe, Kampf 1589.5 Vera, Arbeitsplaner 2157 Werner)
 - 13:21 02.12.: Startsperre 13:21 Start Figur (lauf.py, Figur 2034 Ute)
 - 13:43 02.12.: Startsperre 13:43 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2191 Uwe, Kampf 2046 Vera, Kampf 2156 Anna, Arbeitsplaner 2157 Zacharias, Sokrates 1989)
-- 20:58 02.12.: Startsperre 20:58 Start Werkzeug (lauf.py, Werkzeug 2193 Margit)
