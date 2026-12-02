@@ -31,4 +31,4 @@ Sitzung: siehe Übergabe.
 
 ## Übergabe
 
-- 02.12., 17:37 `…KfbPD7M`: 2188 Regelseite gebilligt und gegengeprüft, Schritt 2 läuft; 2193 A; 2152, 2046, 2157, 2156 geschlossen; Leichen aufgeräumt; 1564, 2179 vorgelegt. Letzte Antwort: Weg fertig→Prüfer erklärt, drei Bruchstellen, Vorlage zur Melderegel folgt durch den Nachfolger. Nachfolger: Sokrates – Leitung (02.12.).
+- 02.12., 20:52 `…hKewGCdj`: 2179 und 2188.1 beim Prüfer (Dieter, Otto); 2194 (Marta) vor 2193; Sokrates-Runde :47 (trig_01SCQwSeoG5jVXuhzoKqszQP, an alte Sitzung gebunden: neu anlegen, alte löschen). Letzte Antwort: Startblöcke Ebene 1 für Sokrates und Disponent vorbereitet. Nachfolger: Sokrates – Leitung (02.12.).
