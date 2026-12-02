@@ -229,3 +229,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R216 | E Kampf | 2188.3 | Wiederholungswächter legte 2197 an, als der Arbeitsplaner die geplanten Teile 2188.3/2188.4 mit vorgang.py neu anlegte (02.12., 21:07) | Wächter zählt Stichworte (Film, Ebene) auch bei Unternummern desselben Vorgangs; Teilvorgänge NR.k sollten nicht gegen NR zählen. Von Hand geschlossen (Lutz, Arbeitsplaner); dritter Fall nach R89, R205 | 02.12., 21:08 | offen |
 | R217 | E Kampf | 2187 | geschlossen | ruht als Kobold-Weg in DESIGN-GEGNER 11a Punkt 5 bis 2188 Schritt 4; Sokrates 21:20 auf Arbeitsplaner 21:18 | 02.12., 21:19 | offen |
 | R218 | B Abläufe | 2195 | geschlossen | Bild auf 800 px WebP, 57 KB (1116eee572); Startwarnung 108 behoben (Nora, Kampf, 21:30) | 02.12., 21:30 | offen |
+| R219 | E Kampf | 2057 | geschlossen | aufgegangen in 2199 Drehen nur mit Schritten (Chef 02.12., 21:37 grundsätzlich); Sokrates | 02.12., 21:39 | offen |
