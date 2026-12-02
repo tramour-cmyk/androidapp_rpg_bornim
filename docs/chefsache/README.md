@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 08:40, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 08:50, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,7 +30,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 79 (75) | 33 | 0 | 1 | 29 | 2184 (Kampf) wege_15894 nach 2179 rot: RATS 18,2 s wolf1 rückt… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 80 (75) | 34 | 0 | 1 | 29 | 2184 (Kampf) wege_15894 nach 2179 rot: RATS 18,2 s wolf1 rückt… |
 | ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 41 (40) | 24 | 0 | 3 | 7 | 1709 (Figur) Blender-Probe gemeinsam am PC des Chefs, Sonntag… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 29 (29) | 0 | 0 | 1 | 5 | 145 (Welt) Karten je Kapitel zum Drucken |
@@ -47,19 +47,19 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | | heute | gestern | Woche | Monat |
 |---|---|---|---|---|
 | erledigt | 5 | 9 | 103 | 14 |
-| neu | 10 | 20 | 90 | 30 |
-| **netto** (erledigt − neu) | **−5** | **−11** | **+13** | **−16** |
+| neu | 11 | 20 | 91 | 31 |
+| **netto** (erledigt − neu) | **−6** | **−11** | **+12** | **−17** |
 | Aufträge fertig | 7 | 22 | 91 | 29 |
-| Aufträge mit Prüfer-Ja | 7 | 14 | 80 | 21 |
+| Aufträge mit Prüfer-Ja | 9 | 14 | 82 | 23 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [709](entscheiden/709-nachbessern.md) entscheiden, hält 8 Zeilen; dann 1 weitere |
+| **Chef** | [709](entscheiden/709-nachbessern.md) entscheiden, hält 8 Zeilen; dann 2 weitere |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | läuft: 2170 (Besetzung); 2184 wege_15894 nach 2179 rot: RATS 18,2 s wolf1 rückt 94°, KOBO… (Muss); dann 14 weitere |
+| Kampf | 2184 wege_15894 nach 2179 rot: RATS 18,2 s wolf1 rückt 94°, KOBO… (Muss); dann 15 weitere |
 | Figur | 1709 Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ei… (Muss); dann 9 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 145 Karten je Kapitel zum Drucken (Kür) |
@@ -68,7 +68,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
 | Technik | 26.1 Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klass… (Kür) |
 | Werkzeug | 1983 Prüfer nimmt bis drei Aufträge: Profil Prüfer und Disponent… (Muss); dann 26 weitere |
-| Prüfer | läuft: 2154 (Besetzung); leer, weil keine offene Zeile |
+| Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
 **Die nächsten 20**
@@ -90,13 +90,13 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | 13 | 2178 | Kampf | dreh_2065 je Art allein rot: GOBLINS 9 gob1, SCOUTS 9 gob1, SLUGS 7 slug, KOBOL… | M | 2 Kampf | startbar |
 | 14 | 2181 | Kampf | Biss trifft Luft bei Spinne, Hundertfüßer, Egel, Grabhund | M | 2 Kampf | startbar |
 | 15 | 2183 | Kampf | sollbild_784 STRENG=1 an main rot: Wolfsrudel Seed 7 Runde 29,0 s statt 14,6, w… | M | 2 Kampf | startbar |
-| 16 | 1709 | Figur | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell, Ziel vorhe… | M | 3 Figuren und Kleidung | startbar |
-| 17 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
-| 18 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
-| 19 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
-| 20 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
+| 16 | 2185 | Kampf | Grak dreht nach Drehende 7,2° in einem Bild zurück und steht 36 Bilder schief | M | 2 Kampf | startbar |
+| 17 | 1709 | Figur | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell, Ziel vorhe… | M | 3 Figuren und Kleidung | startbar |
+| 18 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
+| 19 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
+| 20 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
 
-Danach 195 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 88.
+Danach 196 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 88.
 ## Zu entscheiden
 
 Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
@@ -111,7 +111,11 @@ Nichts offen.
 
 ## Anzusehen
 
-Nichts offen.
+**Bilder** (ansehen und im Gespräch „ja“ oder was anders sein soll):
+
+| Nr. | Was | Wer | Seit |
+|---|---|---|---|
+| [2154](ansehen/2154-grak-dreht-zu.md) | Gegner dreht dem Söldner den Rumpf zu, nicht die Flanke | Kampf | 02.12., 08:50 |
 
 ## Zu tun
 
@@ -152,11 +156,12 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 02.12.; „star
 | 1486 | K | bei gleicher Stufe gewinnen Wachsoldat und Klosterschüler 100 % in allen 12 Begegnungen bi | wartet auf Sokrates |
 | 1487 | K | Heiler wächst in Kapitel 1 nie im Willen (Heilmagie 12/13 am Kapitelende, übt Stumpfe Waff | startbar |
 
-**Kampf** – offen 77, Muss 31, startbar 41
+**Kampf** – offen 80, Muss 34, startbar 44
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
 | 2179 | M | Held und Gefährten richten sich im Kampf nicht zum Gegner: in Ruhe und nach dem Angriff bl | wartet auf 2179-Ü1 (Arbeitsplaner) |
+| 2184 | M | wege_15894 nach 2179 rot: RATS 18,2 s wolf1 rückt 94° (Gang heim), KOBOLDS 4,0 s gob3 hint | startbar |
 | 2154 | M | Von Werkzeug (1334): Wiederholrot dreh_2065: 2× rot in 48 h (Läufe 631, 628); Ursache nach | ruht |
 | 2174 | M | Testbuild-Zweig Kampf: alle geprüften Kampfzweige in claude/kampf-testbuild zusammenführen | startbar |
 | 2157 | M | glut2.py zieht die geltenden Regeln nach: Rudelflucht (DESIGN-GEGNER 6), Taumeln (Regel 19 | startbar |
@@ -187,6 +192,8 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 02.12.; „star
 | 2177 | M | wolf3 rückt nach einem Tod 0,82 m ohne neuen Platz zurück (wolf_mess_438 Befund 439, alt w | startbar |
 | 2178 | M | dreh_2065 je Art allein rot: GOBLINS 9 gob1, SCOUTS 9 gob1, SLUGS 7 slug, KOBOLDS 9 gob2 s | startbar |
 | 2181 | M | Biss trifft Luft bei Spinne (Heimweg), Hundertfüßer (Bein über 8 cm), Egel (Rumpf zu nah), | startbar |
+| 2183 | M | sollbild_784 STRENG=1 an main rot: Wolfsrudel Seed 7 Runde 29,0 s statt 14,6, wolf_zug bis | startbar |
+| 2185 | M | Grak dreht nach Drehende 7,2° in einem Bild zurück und steht 36 Bilder schief (Ruck, Rumpf | startbar |
 | 1402 | K | Kamera im Kampf: Spieler dreht frei oder das Spiel wechselt den Blickwinkel | ruht |
 | 1404 | K | Machbarkeitsstudie Kampf mit zwei Waffen, ohne Spielcode: Bestand Bewegungen UAL2/Protofac | startbar |
 | 1526 | K | vorderer Wolf weicht nach Angriff eines hinteren ganz nach hinten und läuft als Nächster w | startbar |
