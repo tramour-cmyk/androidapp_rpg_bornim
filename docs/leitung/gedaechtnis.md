@@ -23,7 +23,6 @@ Sitzung: siehe Übergabe.
 - Bei jeder Chefnachricht: list_sessions und `uebergabe.py offen Sokrates` lesen (2188.1-Ü8 18:19–19:50, 2193-Ü6 21:10–21:19 ungesehen; Sperre im Stop-Haken beim Chef, Telegram 21:21).
 - Reihe (Chef 17:10): Plätze Lena, Karin; danach 2182, dann 1720 (Auftrag steht, Deckel 15 $ ab 07:34).
 - 2193 A gilt: Werkzeugstopp; Sperre in commit-pruefung beim Arbeitsplaner (2193-Ü1, 5 $).
-- 1564 auf main (d9a251d406). 1709 ruht bis 05.12., 2090 ruht (Chef).
 - Wurfmittel-Vorlage (Chef 13:14: trifft Wurf immer?) noch offen.
 - 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build sichten.
 
