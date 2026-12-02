@@ -56,7 +56,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2128](tun/2128-erlaubnis.md) tun |
+| **Chef** | [21881](entscheiden/21881-beschriftung.md) entscheiden; dann 1 weitere |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2188.1 (Besetzung); 2188 Ebene zuerst: Regeln, 2D-Ebene mit Formen, Reichweite je An… (Muss); dann 2 weitere |
@@ -99,7 +99,11 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 Danach 168 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 112.
 ## Zu entscheiden
 
-Nichts offen.
+Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
+
+| Nr. | Vorrang | Bereich | Seit | Was | Wer |
+|---|---|---|---|---|---|
+| [2188.1](entscheiden/21881-beschriftung.md) | **Muss** | E Kampf | 02.12., 19:52 | Kampfteil im Figurenkatalog, eine Beschriftung falsch; berichtigen (2 $), dann Tafeln an dich. | Sokrates |
 
 ## Zu billigen
 
