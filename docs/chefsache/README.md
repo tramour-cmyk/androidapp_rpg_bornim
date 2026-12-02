@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 00:27, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 02:40, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,7 +30,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 75 (75) | 29 | 1 | 10 | 30 | 2174 (Kampf) Testbuild-Zweig Kampf: alle geprüften Kampfzweige… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 76 (75) | 29 | 1 | 10 | 30 | 2174 (Kampf) Testbuild-Zweig Kampf: alle geprüften Kampfzweige… |
 | ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 40 (40) | 23 | 1 | 3 | 6 | 1694 (Figur) Griff einmal für alle gehaltenen Dinge: fester Gr… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 29 (29) | 0 | 0 | 1 | 5 | 145 (Welt) Karten je Kapitel zum Drucken |
@@ -47,9 +47,9 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | | heute | gestern | Woche | Monat |
 |---|---|---|---|---|
 | erledigt | 0 | 9 | 98 | 9 |
-| neu | 0 | 20 | 80 | 20 |
-| **netto** (erledigt − neu) | **+0** | **−11** | **+18** | **−11** |
-| Aufträge fertig | 0 | 22 | 84 | 22 |
+| neu | 1 | 20 | 81 | 21 |
+| **netto** (erledigt − neu) | **−1** | **−11** | **+17** | **−12** |
+| Aufträge fertig | 1 | 22 | 85 | 23 |
 | Aufträge mit Prüfer-Ja | 0 | 14 | 73 | 14 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
@@ -96,7 +96,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | 19 | 2094 | Werkzeug | bau_am_rechner.py lässt godot/project.godot am Rechner geändert; Gefahr: wird m… | M | 7 Firma | startbar |
 | 20 | 2101 | Werkzeug | notiz.sh Z. 90 schickt Ausgabe von startwarnung.py --pflegen nach /dev/null: WE… | M | 7 Firma | startbar |
 
-Danach 182 weitere offen. Bei dir zum Testen (vorgelegt): 17. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 87.
+Danach 183 weitere offen. Bei dir zum Testen (vorgelegt): 17. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 87.
 ## Zu entscheiden
 
 Nichts offen.
@@ -144,7 +144,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 02.12.; „star
 | 1486 | K | bei gleicher Stufe gewinnen Wachsoldat und Klosterschüler 100 % in allen 12 Begegnungen bi | wartet auf Sokrates |
 | 1487 | K | Heiler wächst in Kapitel 1 nie im Willen (Heilmagie 12/13 am Kapitelende, übt Stumpfe Waff | startbar |
 
-**Kampf** – offen 75, Muss 29, startbar 29
+**Kampf** – offen 76, Muss 29, startbar 30
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
@@ -177,6 +177,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 02.12.; „star
 | 2156 | M | Kerbenrechnung weicht schon vor 2152 von glut2.py ab (Sieg über 3 Punkte in 11–12 von 192 | wartet auf Test (Build 303) |
 | 2165 | M | Spiel weicht von entschiedenen Regeln ab: Taumeln trifft klein statt ins Leere (Regel 19, | ruht |
 | 2170 | M | Abstände bauen nach Chef 01.12., 11:42 (Abstände A): Stufe 1 messen (Schrittlänge, Reichwe | ruht |
+| 2175 | M? | Lange Gegner (Schnecke) setzen sich vor dem Schwenk zum anliegenden Ziel ab; dreh_1072 See | startbar |
 | 1402 | K | Kamera im Kampf: Spieler dreht frei oder das Spiel wechselt den Blickwinkel | ruht |
 | 1404 | K | Machbarkeitsstudie Kampf mit zwei Waffen, ohne Spielcode: Bestand Bewegungen UAL2/Protofac | startbar |
 | 1526 | K | vorderer Wolf weicht nach Angriff eines hinteren ganz nach hinten und läuft als Nächster w | startbar |
