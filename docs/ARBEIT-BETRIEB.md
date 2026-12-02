@@ -126,3 +126,26 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 08:50 02.12.: Startsperre 08:50 Start Sokrates (selbst; Neustart auf Wunsch des Vorgängers, lauf.py meldet „läuft schon“)
 - 09:40 02.12.: Startsperre 09:40 Start Kampf, Werkzeug, Arbeitsplaner, Arbeitsplaner, Tagesbericht, Sokrates (lauf.py, Kampf 2184 Ulla, Werkzeug 1983 Vera, Arbeitsplaner 2174 Werner, Arbeitsplaner 2157 Zacharias, Tagesbericht 448, Sokrates 1983)
 - 09:44 02.12.: Startsperre 09:44 Start Arbeitsplaner (lauf.py, Arbeitsplaner 709 Nils)
+- 09:45 02.12.: Startsperre 09:45 Start Kampf, Kampf, Tagesbericht, Sokrates (lauf.py, Kampf 2184 Ulla, Kampf 1589.5 Vera, Tagesbericht 448, Sokrates 1989)
+
+- 09:45 02.12.: Marke Tagesbericht 02.12. (lauf.py)
+
+- 09:45 02.12.: Marke Nachhalten 02.12. (lauf.py)
+
+- 09:45 02.12.: Marke Abgleich ganz 02.12. (lauf.py)
+
+- 09:45 02.12.: Marke Archiv session_01Hmoj797TzXunDbn2GqdgS4 (lauf.py)
+
+- 09:45 02.12.: Marke Archiv session_01Hmoj7983j4v9UeQXPaH4Zf (lauf.py)
+
+- 09:45 02.12.: Marke Ohne-Rolle session_01Hmoj786zgkcgjswRrijbNJ (lauf.py)
+
+- 09:45 02.12.: Marke Start-fehlt Kampf 02.12.-09:40 (lauf.py)
+
+- 09:45 02.12.: Marke Start-fehlt Tagesbericht 02.12.-09:40 (lauf.py)
+
+- 09:45 02.12.: Marke Start-fehlt Werkzeug 02.12.-09:40 (lauf.py)
+
+- 09:45 02.12.: Marke Archiv session_01Hmoj79UmQVFBR9TogFx4HE (lauf.py)
+
+- 09:45 02.12.: Marke Archiv session_01Hmoj775DkdHNn4BbLsrMVE (lauf.py)
