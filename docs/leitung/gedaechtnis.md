@@ -34,10 +34,10 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Morgens 02.12. an den Chef (je Telegram, Votum): B304-Testbitte mit 1 Handypunkt + 2 Filmen (Dirk ja 05:47, Liste docs/entwurf/t304-kampf.md, Regel 1524); 1694 Teilstand annehmen oder weiter (Georg nein 04:17, Bilder docs/entwurf/1694-main/); 1720 a/b/c (Aussehen, Bild); 2170-Ü10 (Deckel, kerbe.gd); 709-Ü13; 2128-Ü4 (Kaufmodelle-Laden abgelehnt, Undermining Oversight); M? 2175, 2176, 2177, 2178.
-- Laufen: 2154 Elke (Prüfer Dirk liest, dann ein Beleglauf), 1564 Wanda (Kür Welt).
+- Morgens 02.12. an den Chef (je Telegram, Votum): B304-Testbitte mit 1 Handypunkt + 2 Filmen (Dirk ja, Regel 1524); 1694 Teilstand annehmen oder weiter (Georg nein 04:17); 1720 a/b/c (Aussehen, Bild); 2170-Ü10 (Deckel, kerbe.gd); 709-Ü13; 2128-Ü4 (Kaufmodelle-Laden abgelehnt, Undermining Oversight); M? 2175, 2176, 2177, 2178.
+- Laufen: 2154 Elke (Prüfer, dann ein Beleglauf), 1564 Wanda (Kür Welt).
 - Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand nach meiner Reihe; höchstens 2 Fachkräfte (Chef 08:04, bis 08.12.).
-- Disponent …79aG3c weckt Zeilen „an Sokrates“ sofort (zugesagt 01:21). Wache …79dvKb.
+- Disponent …79aG3c weckt Zeilen „an Sokrates“ sofort. Wache …79dvKb.
 - 2126, 1607 ruhen bis Testbuild; 2167 neu; 2092 vorlegen; 1773, 1966 Rundblick.
 
 ## Übergabe
