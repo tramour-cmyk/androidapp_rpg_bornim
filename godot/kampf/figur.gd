@@ -1266,6 +1266,10 @@ var _schleifen := 0     # 453 r3: wie oft die Grundschleife neu begann (Versatz 
 func _idle() -> void:
 	if down:
 		return
+	# 2179-Ü45 (blick_2179: „steht auf“ und _idle_wenn_frei brachen die Wende des stehenden Helden bei 0,33–0,83 s ab, er drehte ohne
+	# Schritte): die Wende endet selbst in der Grundhaltung (_partei_blick)
+	if wende != "" and anim and anim.current_animation == wende:
+		return
 	if _ss():
 		_play("SS_IdleCombat", 0.2)
 		return
@@ -1661,14 +1665,12 @@ func _partei_blick(dt: float) -> void:
 		if down or anim.current_animation != wende or (tween and tween.is_running()):
 			wende = ""     # eine andere Bewegung (Angriff, Abwehr, Treffer) hat übernommen; sie dreht selbst
 			return
-		var gg0 = gegner_ruhe()
+		# 2179-Ü45 (Chef 02.12., 21:33: „Da ist jetzt aber die Drehung auf der Stelle. Dafür haben wir doch die kleinen Drehschritte“):
+		# die Wende läuft ganz bis zum Ende ihres Drehteils, damit die Schritte zu sehen sind; der Rumpf folgt ihrer Kurve, verkürzt auf
+		# den nötigen Winkel (wende_mass). Vorher brach sie ab, sobald das Ziel erreicht war (Held nach 0,4 s von 1 s, kaum ein Schritt)
 		var t := minf(anim.current_animation_position + dt * anim.speed_scale, anim.current_animation_length)
-		var soll := wende_start + Leute.kurve(k, t)
-		var blick0 := rotation.y if gg0 == null else atan2(gg0.position.x - position.x, gg0.position.z - position.z)
-		var vorbei := signf(angle_difference(soll, blick0)) != signf(k[k.size() - 1])
-		if not vorbei:
-			rotation.y = soll
-		if not vorbei and t < anim.current_animation_length - 0.02:
+		rotation.y = wende_start + Leute.kurve(k, minf(t, wende_ende)) * wende_mass
+		if t < wende_ende and t < anim.current_animation_length - 0.02:
 			return
 		wende = ""
 		_idle()
@@ -1690,14 +1692,28 @@ func _partei_blick(dt: float) -> void:
 	if absf(rest) > Leute.WENDE_AB and _wende_da():
 		var n := _wende_von(rest)
 		if n != "":
+			var k: PackedFloat32Array = _wende_kurve[n]
 			wende = n
 			wende_start = rotation.y
+			wende_mass = clampf(absf(rest) / absf(k[k.size() - 1]), 0.0, 1.0)     # 2179-Ü45
+			wende_ende = _drehteil_ende(n)
 			_ruhe_merken()
 			anim.play(n, Leute.WENDE_BLEND)
 			anim.seek(0.0, true)
 			anim.speed_scale = 1.0
 			return
 	rotation.y = Leute.drehe(rotation.y, blick, Leute.DREH_STEH * dt)
+
+
+## 2179-Ü45: Zeit in der Wende [n], zu der ihre Kurve den Endwinkel erreicht (95 %); danach steht sie nur noch
+var wende_mass := 1.0
+var wende_ende := INF
+func _drehteil_ende(n: String) -> float:
+	var k: PackedFloat32Array = _wende_kurve[n]
+	var i := 0
+	while i < k.size() - 1 and absf(k[i]) < 0.95 * absf(k[k.size() - 1]):
+		i += 1
+	return i / 30.0     # Kurve je 1/30 s (Leute.kurve)
 
 
 ## 2179: Wende zur Seite von [rest] wie Leute.wende_von (ab Leute.WENDE_180 die halbe Drehung, darunter nie)

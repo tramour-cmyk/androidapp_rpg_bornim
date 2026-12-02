@@ -115,12 +115,12 @@ func _kampf(g: String, s: int) -> void:
 					var i := 0
 					while i < k.size() - 1 and absf(k[i]) < WENDE_GANZ * absf(k[k.size() - 1]):
 						i += 1
-					var t_ende: float = f.anim.get_animation(z.wn).length * i / float(k.size() - 1)
+					var t_ende: float = i / 30.0     # Kurve je 1/30 s (Leute.kurve)
 					wenden += 1
 					if z.wpos < t_ende - 0.05:
 						wenden_ab += 1
 						fehler += 1
-						print("FEHLER 2179 Wende: %s %s Bild %d: %s bei %.2f s abgebrochen, Drehteil bis %.2f s (Drehung ohne Schritte)" % [g, id, n, z.wn, z.wpos, t_ende])
+						print("FEHLER 2179 Wende: %s %s Bild %d: %s bei %.2f s abgebrochen, Drehteil bis %.2f s (Drehung ohne Schritte; wende=%s blick_soll=%s)" % [g, id, n, z.wn, z.wpos, t_ende, f.wende, f.blick_soll])
 				z.wn = ""
 			if an.begins_with("Drehen"):
 				z.wn = an
