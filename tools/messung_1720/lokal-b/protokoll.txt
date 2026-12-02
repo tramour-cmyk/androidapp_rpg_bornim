@@ -1,0 +1,30 @@
+== alt
+VORN1720 wald_11_19 karte=forest held=(11, 19) mitte=(11, 19) sicht=115/528 (22 %) gesehen=0/0 nie=621/670 bild_schwarz=79 % aufrufe=180 kampf=false monster=7 ROT
+VORN1720 tiefwald_9_12 karte=deep_forest held=(9, 12) mitte=(9, 12) sicht=32/55 (58 %) gesehen=0/0 nie=860/881 bild_schwarz=94 % aufrufe=128 kampf=false monster=13 ROT
+VORN1720 hoehle_krogg karte=cave held=(16, 10) mitte=(16, 10) sicht=189/286 (66 %) gesehen=0/0 nie=404/406 bild_schwarz=92 % aufrufe=214 kampf=false monster=6 ROT
+VORN1720 hoehle_10_9 karte=cave held=(10, 9) mitte=(10, 9) sicht=165/197 (84 %) gesehen=99/100 nie=400/404 bild_schwarz=96 % aufrufe=169 kampf=false monster=6 ROT
+VORN1720 dorf_12_12 karte=village held=(12, 12) mitte=(12, 12) sicht=27/584 (5 %) gesehen=17/199 nie=931/1023 bild_schwarz=60 % aufrufe=196 kampf=false monster=0 gut
+VORN1720 dorf_blatt_19_15 karte=village held=(25, 9) mitte=(19, 15) sicht=9/13 (69 %) gesehen=186/841 nie=931/1002 bild_schwarz=66 % aufrufe=149 kampf=false monster=0 ROT
+VORN1720 bild_2127 karte=village held=(19, 15) mitte=(19, 15) sicht=39/261 (15 %) gesehen=15/60 nie=0/0 bild_schwarz=20 % aufrufe=121 kampf=false monster=0 ROT
+VORN1720 ENDE rot=6 gezaehlt=7
+ERROR: 2 shaders of type SceneForwardMobileShaderRD were never freed
+== vorn_A
+VORN1720 wald_11_19 karte=forest held=(11, 19) mitte=(11, 19) sicht=63/528 (12 %) gesehen=0/0 nie=621/670 bild_schwarz=77 % aufrufe=177 kampf=false monster=7 ROT
+VORN1720 tiefwald_9_12 karte=deep_forest held=(9, 12) mitte=(9, 12) sicht=2/55 (4 %) gesehen=0/0 nie=859/881 bild_schwarz=93 % aufrufe=128 kampf=false monster=13 gut
+VORN1720 hoehle_krogg karte=cave held=(16, 10) mitte=(16, 10) sicht=189/286 (66 %) gesehen=0/0 nie=404/406 bild_schwarz=92 % aufrufe=214 kampf=false monster=6 ROT
+VORN1720 hoehle_10_9 karte=cave held=(10, 9) mitte=(10, 9) sicht=154/197 (78 %) gesehen=99/100 nie=400/404 bild_schwarz=96 % aufrufe=171 kampf=false monster=6 ROT
+VORN1720 dorf_12_12 karte=village held=(12, 12) mitte=(12, 12) sicht=18/584 (3 %) gesehen=17/199 nie=930/1023 bild_schwarz=60 % aufrufe=196 kampf=false monster=0 gut
+VORN1720 dorf_blatt_19_15 karte=village held=(25, 9) mitte=(19, 15) sicht=1/13 (8 %) gesehen=177/841 nie=930/1002 bild_schwarz=65 % aufrufe=149 kampf=false monster=0 gut
+VORN1720 bild_2127 karte=village held=(19, 15) mitte=(19, 15) sicht=1/261 (0 %) gesehen=16/60 nie=0/0 bild_schwarz=6 % aufrufe=121 kampf=false monster=0 gut
+VORN1720 ENDE rot=3 gezaehlt=7
+ERROR: 3 shaders of type SceneForwardMobileShaderRD were never freed
+== vorn_B
+VORN1720 wald_11_19 karte=forest held=(11, 19) mitte=(11, 19) sicht=62/528 (12 %) gesehen=0/0 nie=619/670 bild_schwarz=76 % aufrufe=177 kampf=false monster=7 ROT
+VORN1720 tiefwald_9_12 karte=deep_forest held=(9, 12) mitte=(9, 12) sicht=1/55 (2 %) gesehen=0/0 nie=858/881 bild_schwarz=93 % aufrufe=128 kampf=false monster=13 gut
+VORN1720 hoehle_krogg karte=cave held=(16, 10) mitte=(16, 10) sicht=188/286 (66 %) gesehen=0/0 nie=404/406 bild_schwarz=92 % aufrufe=214 kampf=false monster=6 ROT
+VORN1720 hoehle_10_9 karte=cave held=(10, 9) mitte=(10, 9) sicht=147/197 (75 %) gesehen=99/100 nie=400/404 bild_schwarz=96 % aufrufe=169 kampf=false monster=6 ROT
+VORN1720 dorf_12_12 karte=village held=(12, 12) mitte=(12, 12) sicht=17/584 (3 %) gesehen=17/199 nie=930/1023 bild_schwarz=60 % aufrufe=196 kampf=false monster=0 gut
+VORN1720 dorf_blatt_19_15 karte=village held=(25, 9) mitte=(19, 15) sicht=1/13 (8 %) gesehen=177/841 nie=930/1002 bild_schwarz=65 % aufrufe=149 kampf=false monster=0 gut
+VORN1720 bild_2127 karte=village held=(19, 15) mitte=(19, 15) sicht=3/261 (1 %) gesehen=16/60 nie=0/0 bild_schwarz=7 % aufrufe=121 kampf=false monster=0 gut
+VORN1720 ENDE rot=3 gezaehlt=7
+ERROR: 2 shaders of type SceneForwardMobileShaderRD were never freed
