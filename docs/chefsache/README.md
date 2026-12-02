@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 22:52, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 23:57, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,15 +30,15 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (75) | 32 | 3 | 1 | 36 | 2179 (Kampf) Held und Gefährten richten sich im Kampf nicht zu… |
-| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (40) | 25 | 0 | 3 | 7 | 2034 (Figur) Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüs… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (77) | 32 | 1 | 1 | 37 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
+| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (42) | 25 | 0 | 3 | 7 | 2034 (Figur) Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüs… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
-| ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 28 (29) | 0 | 0 | 1 | 5 | 1563 (Welt) Teich in der Höhle am Ufer noch eckig und kantig |
+| ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 28 (28) | 0 | 0 | 1 | 5 | 1563 (Welt) Teich in der Höhle am Ufer noch eckig und kantig |
 | ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 0 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
 | ↳ **12** Bedienung und Oberfläche | 6 (6) | 0 | 0 | 0 | 3 | 531a (Oberfläche) Rückfrage: Bewegungspaket „Campfire“ für Garrick… |
 | ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 2 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
-| ↳ **6** Technik, Leistung, Build | 23 (23) | 10 | 0 | 3 | 0 | 1720 (Technik) Vordergrund deckt bis zur halben Bildfläche schwa… |
-| **7** Firma: Werkzeuge und Abläufe | 109 (108) | 61 | 0 | 0 | 44 | 2193 (Werkzeug) Vorlage Werkzeuge: lauf.py vereinfachen statt fli… |
+| ↳ **6** Technik, Leistung, Build | 23 (23) | 10 | 1 | 3 | 0 | 1720 (Technik) Vordergrund deckt bis zur halben Bildfläche schwa… |
+| **7** Firma: Werkzeuge und Abläufe | 107 (107) | 59 | 0 | 0 | 44 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
 | **8** Marktstart | 10 (10) | 0 | 0 | 0 | 5 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
 | **9** Übriges | 1 (1) | 1 | 0 | 0 | 1 | – |
 
@@ -46,57 +46,57 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 
 | | heute | gestern | Woche | Monat |
 |---|---|---|---|---|
-| erledigt | 26 | 9 | 124 | 35 |
-| neu | 30 | 20 | 110 | 50 |
-| **netto** (erledigt − neu) | **−4** | **−11** | **+14** | **−15** |
-| Aufträge fertig | 24 | 22 | 108 | 46 |
-| Aufträge mit Prüfer-Ja | 19 | 14 | 92 | 33 |
+| erledigt | 0 | 28 | 126 | 37 |
+| neu | 0 | 30 | 110 | 50 |
+| **netto** (erledigt − neu) | **+0** | **−2** | **+16** | **−13** |
+| Aufträge fertig | 0 | 26 | 110 | 48 |
+| Aufträge mit Prüfer-Ja | 0 | 20 | 93 | 34 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2196](entscheiden/2196-hoehen.md) entscheiden; dann 2 weitere |
+| **Chef** | [2179](entscheiden/2179-steckt.md) entscheiden; dann 3 weitere |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | läuft: 2188.2 (Besetzung); 2179 Held und Gefährten richten sich im Kampf nicht zum Gegner:… (Muss); dann 1 weitere |
+| Kampf | 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
 | Figur | 2034 Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Auss… (Muss); dann 9 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 1563 Teich in der Höhle am Ufer noch eckig und kantig (Kür) |
 | Klang | 598 Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige W… (Kür) |
 | Oberfläche | 531a Rückfrage: Bewegungspaket „Campfire“ für Garrick und Rast k… (Kür) |
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
-| Technik | 1720 Vordergrund deckt bis zur halben Bildfläche schwarz ab (Muss) |
-| Werkzeug | 2193 Vorlage Werkzeuge: lauf.py vereinfachen statt flicken, Werk… (Muss); dann 26 weitere |
-| Prüfer | läuft: 2179 (Besetzung); leer, weil keine offene Zeile |
+| Technik | läuft: 1720 (Besetzung); 1720 Vordergrund deckt bis zur halben Bildfläche schwarz ab (Muss) |
+| Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 24 weitere |
+| Prüfer | läuft: 2188.2 (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
 **Die nächsten 20**
 
 | # | Nr. | Wer | Worum | Kl. | Block | Stand |
 |---|---|---|---|---|---|---|
-| 1 | 2179 | Kampf | Held und Gefährten richten sich im Kampf nicht zum Gegner: in Ruhe und nach dem… | M | 2 Kampf | in Arbeit |
-| 2 | 2188.2 | Kampf | 2188 Schritt 2 Teil 2: Ebene rechnet allein | M | 2 Kampf | in Arbeit |
-| 3 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
-| 4 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
-| 5 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
-| 6 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
-| 7 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
-| 8 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
-| 9 | 2142 | Figur | Rotes Leuchten an der rechten Schulter des Helden im Dorfbild, alt wie neu, Her… | M | 3 Figuren und Kleidung | startbar |
-| 10 | 2176 | Figur | Tiefschwarz trotz Farbe: Waffen in der Hand und Kroggs Mähne ohne Licht in Spie… | M | 3 Figuren und Kleidung | startbar |
-| 11 | 2182 | Figur | Griff Rest mit Fable: Stab, Speer, Großaxt, Hellebarde, Bögen, Armbrust fest in… | M | 3 Figuren und Kleidung | startbar |
-| 12 | 2196 | Figur | Fund Höhen aus 2188.1: Wolf 1,55, Grimmzahn 2,45, Skelett 2,3–2,4, Wiedergänger… | M | 3 Figuren und Kleidung | startbar |
-| 13 | 1720 | Technik | Vordergrund deckt bis zur halben Bildfläche schwarz ab | M | 6 Technik, Leistung, Build | startbar |
-| 14 | 2193 | Werkzeug | Vorlage Werkzeuge: lauf.py vereinfachen statt flicken, Werkzeuglandschaft prüfen | M | 7 Firma | startbar |
-| 15 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
-| 16 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
-| 17 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
-| 18 | 2068 | Werkzeug | Wache billig und richtig: lauf.py --start Wache mit Sonnet; Wache liest alle Si… | M | 7 Firma | startbar |
-| 19 | 2088 | Werkzeug | lauf.py/probelauf.py: Planer-Starts ohne Spur, 1709 trotz Ruhen mehrfach gestar… | M | 7 Firma | startbar |
-| 20 | 2094 | Werkzeug | bau_am_rechner.py lässt godot/project.godot am Rechner geändert; Gefahr: wird m… | M | 7 Firma | startbar |
+| 1 | 2188.2 | Kampf | 2188 Schritt 2 Teil 2: Ebene rechnet allein | M | 2 Kampf | in Arbeit |
+| 2 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
+| 3 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
+| 4 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
+| 5 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
+| 6 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
+| 7 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
+| 8 | 2142 | Figur | Rotes Leuchten an der rechten Schulter des Helden im Dorfbild, alt wie neu, Her… | M | 3 Figuren und Kleidung | startbar |
+| 9 | 2176 | Figur | Tiefschwarz trotz Farbe: Waffen in der Hand und Kroggs Mähne ohne Licht in Spie… | M | 3 Figuren und Kleidung | startbar |
+| 10 | 2182 | Figur | Griff Rest mit Fable: Stab, Speer, Großaxt, Hellebarde, Bögen, Armbrust fest in… | M | 3 Figuren und Kleidung | startbar |
+| 11 | 2196 | Figur | Fund Höhen aus 2188.1: Wolf 1,55, Grimmzahn 2,45, Skelett 2,3–2,4, Wiedergänger… | M | 3 Figuren und Kleidung | startbar |
+| 12 | 1720 | Technik | Vordergrund deckt bis zur halben Bildfläche schwarz ab | M | 6 Technik, Leistung, Build | in Arbeit |
+| 13 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
+| 14 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
+| 15 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
+| 16 | 2068 | Werkzeug | Wache billig und richtig: lauf.py --start Wache mit Sonnet; Wache liest alle Si… | M | 7 Firma | startbar |
+| 17 | 2088 | Werkzeug | lauf.py/probelauf.py: Planer-Starts ohne Spur, 1709 trotz Ruhen mehrfach gestar… | M | 7 Firma | startbar |
+| 18 | 2094 | Werkzeug | bau_am_rechner.py lässt godot/project.godot am Rechner geändert; Gefahr: wird m… | M | 7 Firma | startbar |
+| 19 | 2101 | Werkzeug | notiz.sh Z. 90 schickt Ausgabe von startwarnung.py --pflegen nach /dev/null: WE… | M | 7 Firma | startbar |
+| 20 | 2102 | Werkzeug | lauf.py liest die Rolle aus dem Sitzungstitel: „Rudi … 2082 – Prüfung …“ galt a… | M | 7 Firma | startbar |
 
-Danach 171 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 111.
+Danach 168 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 112.
 ## Zu entscheiden
 
 Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
@@ -105,6 +105,7 @@ Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Kl
 |---|---|---|---|---|---|
 | [2199](entscheiden/2199-deckel.md) | **Muss** | E Kampf | 02.12., 22:55 | Der Auftrag für Drehschritte bei Gegnern und Dorfleuten steht; der Bau braucht einen Deckel. | Sokrates |
 | [2196](entscheiden/2196-hoehen.md) | **Muss** | E Figuren | 02.12., 22:48 | Gemessene Gegnerhöhen entsprechen deiner Entscheidung 587 A (Gegner 1,32-fach); nur Grimmzahn liegt darüber. | Sokrates |
+| [2179](entscheiden/2179-steckt.md) | Eilt | E Kampf | 02.12., 23:18 | In Ruhe drehen Held und Gefährten jetzt mit Schritten; beim Angreifen, Zaubern und Parieren drehen sie noch steif auf der Stelle. | Sokrates |
 
 ## Zu billigen
 
@@ -124,7 +125,7 @@ Was nur du tun kannst (Satz in einer Sitzung, Freigabe, Kauf; 275). Erledigt: Da
 
 ## Offen je Rolle
 
-Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 02.12.; „startbar“ heißt: nichts hält die Zeile auf, eine laufende Sitzung kennt das Werkzeug nicht.
+Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „startbar“ heißt: nichts hält die Zeile auf, eine laufende Sitzung kennt das Werkzeug nicht.
 
 **Arbeitsplaner** – offen 11, Muss 1, startbar 5
 
@@ -153,11 +154,11 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 02.12.; „star
 | 1486 | K | bei gleicher Stufe gewinnen Wachsoldat und Klosterschüler 100 % in allen 12 Begegnungen bi | wartet auf Sokrates |
 | 1487 | K | Heiler wächst in Kapitel 1 nie im Willen (Heilmagie 12/13 am Kapitelende, übt Stumpfe Waff | startbar |
 
-**Kampf** – offen 77, Muss 32, startbar 29
+**Kampf** – offen 77, Muss 32, startbar 28
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
-| 2179 | M | Held und Gefährten richten sich im Kampf nicht zum Gegner: in Ruhe und nach dem Angriff bl | startbar |
+| 2179 | M | Held und Gefährten richten sich im Kampf nicht zum Gegner: in Ruhe und nach dem Angriff bl | ruht |
 | 2188 | M | Ebene zuerst: Regeln, 2D-Ebene mit Formen, Reichweite je Angriff und Kollision, Draufsicht | wartet auf 2188.4 (startbar) |
 | 2174 | M | Testbuild-Zweig Kampf: alle geprüften Kampfzweige in claude/kampf-testbuild zusammenführen | ruht |
 | 1589 | M | Motor des Kampfs: Gegnerverhalten nach Regeln … | wartet auf 1589.5 (wartet) |
@@ -393,12 +394,11 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 02.12.; „star
 | 1738 | K | Wie spielt eine Sitzung ohne Handy Kapitel 1 durch (Tester der Abnahme)? Godot ohne Bildsc | startbar |
 | 2144 | K | dunkel_2127 steht in keinem Lauf (godot.yml, logik.txt); einbinden nur mit --rendering-met | startbar |
 
-**Werkzeug** – offen 108, Muss 61, startbar 54
+**Werkzeug** – offen 106, Muss 59, startbar 52
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
 | 1148 | M | lauf.py startet/archiviert Spike 882.1 wiederholt, obwohl dessen Render-Lauf in der idle S | wartet auf Diogenes (greift?) |
-| 2193 | M | Vorlage Werkzeuge: lauf.py vereinfachen statt flicken, Werkzeuglandschaft prüfen (Chef 02. | startbar |
 | 2114 | M | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde (…JBfaFX 08:25→09:23 au | startbar |
 | 2061 | M | Neustart-Grenzen messen: Kosten je fertigem Vorgang, Wochen ab 22.11. (200/300) gegen ab 2 | Termin 27.12. |
 | 1852 | M | Quelle Protokoll ARBEIT-BETRIEB.md ersetzen in startsperre-haken.py, startwarnung.py (auch | wartet auf Sokrates |
@@ -457,7 +457,6 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 02.12.; „star
 | 2171 | M | Rufname doppelt: lauf.py vergab in einem Lauf (11:45, Werkzeug 2168 und Kampf 2166) zweima | ruht |
 | 2172 | M | Sammelvorgang Werkzeugfehler bis Testbuild Kampf (Werkzeug-Stopp, Chef 01.12., 14:48), auc | ruht |
 | 2173 | M | lauf.py und Wecker erkennen die Sitzung „Sokrates – Leitung (01.12.)“ nicht als Sokrates: | ruht |
-| 2198 | M | Stop-Haken hält Leitung an, solange eine Übergabe an Sokrates offen ist | startbar |
 | 2100 | K | Formprüfung vorgang.py pruefen kennt Besitzer aus startbar.py ROUTINE_BESITZER nicht (2018 | wartet auf 2130 (startbar) |
 | 1996 | K | Weckruf-Sperre: Haken am Zugende prüft, dass jeder WECKER aus vorgang.py als Nachricht ver | wartet auf Sokrates |
 | 1995 | K | Kür nach Abhängigen ordnen: nach Eilt, Halt, Muss Kür mit vielen offenen wartenden Vorgäng | wartet auf Sokrates |

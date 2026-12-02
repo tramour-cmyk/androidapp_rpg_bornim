@@ -1,4 +1,5 @@
-**Gedächtnis**
+# Gedächtnis Leitung
+
 Sitzung: siehe Übergabe.
 
 ## Geltende Lehren
@@ -25,10 +26,7 @@ Sitzung: siehe Übergabe.
 - Wurfmittel-Vorlage (Chef 13:14: trifft Wurf immer?) noch offen.
 - 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build sichten.
 
-- 2179 Chef 21:33 nein: Drehung mit Schritten (1040.1); Nora bessert nach (Ü, 4 $), neuer Film an Chef.
-- 2193 Sperre a33a1276e4: nach Prüfer-Ja trägt Sokrates Chefwort (👍 16:38, Nachricht 5352) mit vorgang.py chefwort ein und mischt im selben Push.
-
-
+- Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
 - 02.12., 22:50 `…PyDy41` (Vertretung seit 22:33): 2188.1 auf main; 2179 bei Prüfer Pit (7497e5238e, Film 22:45), danach Film an Chef; 2199 Nina auf 2179-Zweig; 2188.2 Nele (t logik Kauf), dann 2188.3→.5→.4; 2193 +2 $ (Chef 22:24) wartet auf Platz; 2198 beim Prüfer; 2196 Vorlage beim Chef. Letzte Antwort: Film 2179 zeigt Schritte, Prüfer zuerst. Nachfolger: Sokrates – Leitung (03.12.).
