@@ -56,7 +56,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1701 | alte Notizkopie trat wieder auf (Sokrates 20:29: 60 eigene, 341 fehlende Commits, Stand 03:39) | 6 | E Technik | M | – | 341 | – | *gebaut, Geprüft an: 9f6e4c4a8* | *–* | *0* | *–* |
 | 1702 | vier Läufe zu 1655 an einem Tag, zuletzt alte Fassung des Bildskripts am Rechner | 6 | E Technik | M | – | 1655 | – | *gebaut, Geprüft an: fbf1063d1* | *–* | *0* | *–* |
 | 1719 | Buildzweige 24 h 3 grün, 4 rot, 3 abgebrochen (70 min Bauzeit verloren), rot über grün | 6 | E Technik | M | – | 1715 | – | *gebaut, Geprüft an: e09973f76* | *–* | *0* | *–* |
-| 1720 | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | 6 | E Technik | M | – | – | claude/spike-1720-vordergrund | *startbar, 1720 A Chef 20:19: Auftrag 21:33, Deckel 15 $ dazu* | *–* | *0* | *25,88 $* |
+| 1720 | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | 6 | E Technik | M | – | – | claude/spike-1720-vordergrund | *startbar, 1720 A Chef 02.12., 07:34: Nebel-Lösung ein Versuch, Deckel 15 $* | *–* | *0* | *25,88 $* |
 | 1852 | Quelle Protokoll ARBEIT-BETRIEB.md ersetzen in startsperre-haken.py, startwarnung.py (auch Vorgangszähler) … | 7 | B Werkzeuge | M | Sokrates | 1739 | – | *startbar* | *–* | *0* | *–* |
 | 1129 | Systemprüfung blinde Flecken mit Perikles: Regeln, Abläufe, Werkzeuge, die schneller, einfacher, ohne Qualitätsverlust … | 7 | B Abläufe | M | 2130 | 1110, 1128 | – | *ruht, nach Rang* | *–* | *0* | *27,90 $* |
 | 2005 | lauf.py startet Planer für ruhende Vorgänge (513 am 23.11. 18-mal) | 7 | B Werkzeuge | M | Sokrates | – | – | *ruht, Daten 513 berichtigt 24.11., kein Start mehr* | *–* | *0* | *1,12 $* |
