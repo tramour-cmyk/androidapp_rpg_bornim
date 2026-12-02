@@ -1689,7 +1689,9 @@ func _partei_blick(dt: float) -> void:
 		return
 	var blick := atan2(zg.x, zg.y)
 	var rest := angle_difference(rotation.y, blick)
-	if absf(rest) > Leute.WENDE_AB and _wende_da():
+	# 2179-Ü50 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“): auch
+	# kleine Wenden unter Leute.WENDE_AB mit der Drehbewegung (verkürzte Kurve); unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
+	if absf(rest) > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da():
 		var n := _wende_von(rest)
 		if n != "":
 			var k: PackedFloat32Array = _wende_kurve[n]
@@ -1702,9 +1704,12 @@ func _partei_blick(dt: float) -> void:
 			anim.seek(0.0, true)
 			anim.speed_scale = 1.0
 			return
-	rotation.y = Leute.drehe(rotation.y, blick, Leute.DREH_STEH * dt)
+	if not _wende_da():
+		rotation.y = Leute.drehe(rotation.y, blick, Leute.DREH_STEH * dt)     # ohne Drehbewegung (Figur ohne Kaufkörper) nach und nach
 
 
+## 2179-Ü50: kleinere Abweichung zum nächsten Feind bleibt stehen (wie DREH_RUHE der Tiere); blick_2179 BLICK_MAX 30°
+const PARTEI_WENDE_MIN := 8.0
 ## 2179-Ü45: Zeit in der Wende [n], zu der ihre Kurve den Endwinkel erreicht (95 %); danach steht sie nur noch
 var wende_mass := 1.0
 var wende_ende := INF
