@@ -13,10 +13,10 @@ Sitzung: siehe Übergabe.
 - Umbau von der alten Datei aus, Übernahmen prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle.
 - Erledigender Befund vorher nennen; „komplett“ per grep.
 - Keine Regel gegen Praktisches (12:12).
-- Neueres Chefwort gilt; Widerspruch zu Älterem: Chef löst (17:54).
+- Neueres Chefwort gilt; Widerspruch: Chef löst.
 - Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Kampf: erst DESIGN-GEGNER, DESIGN-GLUT lesen (22:06).
-- Laufende Arbeit nie für neue Regel anhalten (1960).
+- Kampf: DESIGN-GEGNER, -GLUT lesen.
+- Laufendes nie für Regel anhalten.
 - Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
 - Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo.
 - Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (25.11.).
@@ -27,20 +27,19 @@ Sitzung: siehe Übergabe.
 
 - Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
 
-- Keine Frage, deren Antwort nichts ändert; erst Reihe prüfen (14:50).
+- Keine Frage ohne Folge.
+- Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen.
 
 - Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
 
 ## Offene Fäden
 
-- Werkzeug-Stopp bis Testbuild Kampf (14:48): nur E Kampf, E Technik; Werkzeugfehler in 2172.
-
-- Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
-- Disponent …77TfNu (Sonnet, auto); Stundenrunde von Hand bis 2167. Wache …79dvKb.
-- Testbuild Kampf wartet auf: 2147, 1589.6, 2152, 2065, 2156, 2024. Reihe: 2166, 709, 2170.
-- 2126, 1607 ruhen bis Testbuild; 2167 neu.
-- 2092 (R181), 1694 vorlegen; 1773, 1966 Rundblick.
+- Morgens 02.12. an den Chef (je Telegram, Votum): B304-Testbitte mit 1 Handypunkt + 2 Filmen (Dirk ja, Regel 1524); 1694 Teilstand annehmen oder weiter (Georg nein 04:17); 1720 a/b/c (Aussehen, Bild); 2170-Ü10 (Deckel, kerbe.gd); 709-Ü13; 2128-Ü4 (Kaufmodelle-Laden abgelehnt, Undermining Oversight); M? 2175, 2176, 2177, 2178.
+- Laufen: 2154 Elke (Prüfer, dann ein Beleglauf), 1564 Wanda (Kür Welt).
+- Werkzeug-Stopp vorbei (B304 getestet 02.12., 07:13); höchstens 2 Fachkräfte bis 08.12. (Chef 01.12., 08:04). Reihe: 1983, 2179, 2182 (Fable), 1720, 2181, 2170 d/e; 2180 nur Frage; 2128 wartet auf Chef-Erlaubnis (tun/2128); 1564 Bild Schilf an Chef.
+- Disponent …79aG3c weckt Zeilen „an Sokrates“ sofort. Wache …79dvKb.
+- 2126, 1607 ruhen bis Testbuild; 2167 neu; 2092 vorlegen; 1773, 1966 Rundblick.
 
 ## Übergabe
 
-- 01.12., 13:24 `…787YBJ` (400 Tsd.): AE weg, Wache Sonnet, Abstände A (`docs/gespraeche/`); 2168 gemischt (14:11). 1983 B: Reihe bleibt (13:36). Nachfolger: Sokrates – Leitung.
+- 02.12., 06:45 `…ZuZG17D`: Nachtarbeit (Chef 22:43, 22:44) erledigt; Build 304 (Testbuild Kampf, 2174 an 102e06c512) gebaut, Prüfer ja, nicht gesendet; Nachtrunde gelöscht. Letzte Antwort: Nacht läuft, Morgenfragen folgen. Nachfolger: Sokrates – Leitung.

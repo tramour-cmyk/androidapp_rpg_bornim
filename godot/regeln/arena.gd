@@ -181,6 +181,12 @@ static func kerben(mars: Mars, f: Mars.Fighter) -> int:
 	return int(Kerbe.w()["held"]) if f.side == "PARTY" else Kerbe.gegner_kerben(f.boss())
 
 
+## Übergang für Kerbe bis 2170 (c)
+## Reichweite des eigenen Nahangriffs vor dem eigenen Rand; Gegner ohne Zahl mit Quelle: 0 (Frage 1589.2)
+static func reichweite_nah(f: Mars.Fighter) -> float:
+	return float(w().get("reichweite_mensch", 0.75)) if f.side == "PARTY" else 0.0
+
+
 static func luecke(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> float:
 	return luecke_kapsel(punkt(mars, f), kapsel_figur(f), punkt(mars, t), kapsel_figur(t))
 

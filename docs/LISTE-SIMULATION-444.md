@@ -502,3 +502,186 @@ Fortschritt wie Abschnitt 5 („kämpft“, 21 Punkte), aber Leben und Mana gehe
 | Wanderer | R1 | 12 | 20 | 2 | 3 | 3 | 1,0 | 0,5 | 0,0 | 3,1 | 2,9 | 5,9 | 138 | 31 (6) | 1 |
 
 
+
+## 8. Nahkampfziele aus der Arena (1589.6)
+
+**Befund (Kampf, 30.11., 19:00; nur Zahlen, Endwert entscheidet der Chef; Code `claude/kampf-1589.6` `59186dfee1`):**
+
+1. **`fern_nah_ungunst` −25 und 0 geben dieselbe Tabelle, Zeichen für Zeichen** (beide Ringfälle; `diff` leer). Grund im Code, nicht im Zufall: `Arena.ungunst` (`arena.gd` :188) hat keinen Aufrufer in `mars.gd`, und auf den Stellplätzen steht keiner nah (`arena_15892` „Stellplatz vorn gegen vorn ist fern“; `mars.arena_punkte` setzt nur ein Test). Ein Endwert der Ungunst lässt sich mit 444 heute nicht messen.
+2. **Jägerkind ohne Nahwaffe** (Bogen, `sim444_870.gd` GRUNDFORM): erreicht als Schütze alle, die Ungunst trifft ihn nie (1.). Gegen Grak bleibt er schwach: Stufe 6 55 % ohne Ring (444: 80 %), 95 % mit gutem Ring. Ob er eine Nahwaffe braucht, zeigt diese Rechnung nicht, solange die Ungunst nicht greift.
+3. **Wirkung der neuen Zielwahl:** nur das Rudel ändert sich (Jungwölfe hinten jetzt erreichbar, wenn frei): Sieg ohne Ring +0 bis +5 Punkte je Zelle gegen `main` `e71fa054e2` (Kräutersammler Stufe 1 21 → 26, Stufe 3 89 → 94); Krogg, Grimmzahn, Grak gleich (ein Gegner bzw. Leibwache nicht angreifbar).
+
+Aufruf (im Ordner `godot`, Commit `59186dfee1`, 30.11., 18:22; `daten/werte.json` je Lauf auf −25 bzw. 0, danach zurück, `cmp` gleich `tools/sim444/werte.json`):
+`python3 tools/sim444/sim.py --ohne-wirtschaft --json sim.json`, dann
+`SIM=sim.json N=200 [RING=gut] godot --headless -s res://tests/sim444_870.gd`. Ohne Söldner, ohne Tränke, Spieler Autopilot.
+
+### 8.1 Ring aus, `fern_nah_ungunst` −25 (0: gleich)
+
+```
+Ring: NONE, je Zelle 200 Kämpfe; Zelle Sieg % (Simulation 444 %) · Züge · Leben am Ende %
+RUDEL (Simulation: Rudel)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat         96 (99) · 6.2 · 64     99 (100) · 4.9 · 76   100 (100) · 4.7 · 81   100 (100) · 4.5 · 87   100 (100) · 4.4 · 90   100 (100) · 4.2 · 93  
+Jägerkind          80 (87) · 5.5 · 55     96 (98) · 4.7 · 67    100 (100) · 4.6 · 77   100 (100) · 4.2 · 84   100 (100) · 4.2 · 87   100 (100) · 3.9 · 93  
+Zauberlehrling     61 (94) · 5.0 · 42     86 (99) · 5.0 · 54     97 (100) · 4.9 · 63   100 (100) · 4.6 · 74   100 (100) · 4.5 · 81   100 (100) · 4.5 · 85  
+Klosterschüler     78 (100) · 8.0 · 62    98 (100) · 6.6 · 68    99 (100) · 5.6 · 72    99 (100) · 4.9 · 79   100 (100) · 5.1 · 80   100 (100) · 4.7 · 87  
+Kräutersammler     26 (37) · 7.5 · 36     76 (82) · 6.9 · 47     94 (97) · 6.8 · 60     99 (99) · 5.9 · 73    100 (100) · 5.3 · 81   100 (100) · 4.9 · 88  
+Schmiedelehrling   72 (84) · 5.8 · 51     95 (97) · 5.0 · 64     99 (100) · 4.8 · 73   100 (100) · 4.5 · 81   100 (100) · 4.4 · 85   100 (100) · 4.2 · 90  
+Herumtreiber       74 (81) · 6.0 · 55     94 (95) · 5.2 · 63     99 (100) · 4.9 · 75   100 (100) · 4.5 · 83   100 (100) · 4.3 · 87   100 (100) · 4.2 · 92  
+Wanderer           82 (90) · 5.5 · 55     93 (99) · 4.7 · 67    100 (100) · 4.8 · 74   100 (100) · 4.4 · 82   100 (100) · 4.1 · 87   100 (100) · 3.9 · 92  
+KROGG (Simulation: Krogg)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          2 (0) · 9.0 · 28      27 (10) · 9.0 · 21     82 (54) · 8.7 · 32     98 (93) · 7.7 · 52    100 (100) · 6.5 · 64   100 (100) · 5.8 · 70  
+Jägerkind           0 (0) · – · –          2 (0) · 8.2 · 18      15 (7) · 6.7 · 19      62 (32) · 6.6 · 26     95 (80) · 6.2 · 44    100 (96) · 5.9 · 57   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          3 (3) · 6.6 · 20      36 (24) · 6.7 · 18     77 (64) · 6.4 · 34     96 (91) · 6.2 · 46   
+Klosterschüler      0 (1) · – · –          3 (20) · 11.3 · 18    12 (69) · 10.4 · 27    59 (97) · 10.3 · 39    94 (100) · 10.0 · 52  100 (100) · 8.6 · 57  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          7 (5) · 9.6 · 15      51 (29) · 9.1 · 28     92 (75) · 9.0 · 37   
+Schmiedelehrling    0 (0) · – · –          0 (0) · – · –         10 (4) · 7.0 · 20      61 (30) · 7.0 · 27     92 (74) · 6.8 · 42    100 (97) · 6.4 · 54   
+Herumtreiber        0 (0) · – · –          0 (0) · – · –          5 (3) · 8.2 · 17      49 (27) · 7.5 · 26     89 (65) · 6.9 · 42    100 (93) · 6.5 · 55   
+Wanderer            0 (0) · – · –          2 (1) · 7.2 · 8       19 (12) · 6.8 · 18     67 (40) · 6.5 · 30     92 (83) · 6.4 · 45    100 (97) · 5.7 · 58   
+GRIMM (Simulation: Grimmzahn)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          2 (0) · 12.8 · 26     23 (2) · 12.2 · 27     66 (20) · 11.5 · 38    91 (60) · 10.3 · 52    99 (90) · 9.6 · 60    100 (99) · 8.2 · 70   
+Jägerkind           0 (0) · – · –          4 (0) · 9.9 · 36      35 (2) · 9.7 · 31      68 (19) · 8.7 · 42     94 (55) · 8.3 · 52     98 (86) · 7.2 · 61   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          9 (1) · 8.8 · 19      30 (13) · 8.2 · 32     64 (45) · 8.0 · 41     82 (79) · 7.5 · 50   
+Klosterschüler      0 (0) · – · –          2 (0) · 14.2 · 21     20 (8) · 14.8 · 34     48 (48) · 13.9 · 43    81 (87) · 12.8 · 51    94 (99) · 11.0 · 57  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          1 (0) · 13.5 · 24     13 (1) · 12.8 · 25     51 (12) · 12.8 · 30    79 (42) · 11.5 · 43  
+Schmiedelehrling    0 (0) · – · –          4 (0) · 10.6 · 17     22 (2) · 10.1 · 28     59 (17) · 8.9 · 38     83 (48) · 9.0 · 46     96 (79) · 8.0 · 56   
+Herumtreiber        0 (0) · – · –          1 (0) · 12.0 · 29     20 (1) · 11.0 · 31     58 (11) · 9.9 · 39     86 (44) · 9.5 · 47     95 (77) · 8.9 · 57   
+Wanderer            0 (0) · – · –          7 (0) · 9.9 · 28      36 (4) · 9.6 · 32      68 (25) · 9.0 · 43     92 (62) · 8.3 · 51     97 (88) · 7.8 · 60   
+GRAK (Simulation: Grak)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          0 (0) · – · –          0 (0) · – · –          0 (9) · – · –          2 (53) · 10.2 · 22    29 (90) · 10.2 · 36    77 (99) · 10.1 · 47  
+Jägerkind           0 (0) · – · –          0 (0) · – · –          0 (1) · – · –          2 (10) · 8.0 · 49     18 (42) · 9.0 · 34     55 (80) · 8.6 · 44   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          1 (4) · 9.7 · 32       7 (27) · 7.9 · 35     32 (73) · 8.6 · 41   
+Klosterschüler      0 (0) · – · –          0 (0) · – · –          0 (5) · – · –          0 (38) · – · –         0 (85) · – · –         6 (99) · 13.0 · 42  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          0 (4) · – · –          0 (22) · – · –      
+Schmiedelehrling    0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          1 (6) · 9.0 · 27      11 (33) · 9.0 · 27     43 (72) · 9.1 · 38   
+Herumtreiber        0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          0 (5) · – · –          6 (25) · 12.3 · 19    30 (61) · 9.7 · 38   
+Wanderer            0 (0) · – · –          0 (0) · – · –          0 (2) · – · –          2 (12) · 8.8 · 19     20 (47) · 8.9 · 41     59 (79) · 9.1 · 47   
+```
+
+### 8.2 Ring gut, `fern_nah_ungunst` −25 (0: gleich)
+
+```
+Ring: GOOD, je Zelle 200 Kämpfe; Zelle Sieg % (Simulation 444 %) · Züge · Leben am Ende %
+RUDEL (Simulation: Rudel)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat         96 (99) · 6.2 · 64     99 (100) · 4.9 · 76   100 (100) · 4.7 · 81   100 (100) · 4.5 · 87   100 (100) · 4.4 · 90   100 (100) · 4.2 · 93  
+Jägerkind          80 (87) · 5.5 · 55     96 (98) · 4.7 · 67    100 (100) · 4.6 · 77   100 (100) · 4.2 · 84   100 (100) · 4.2 · 87   100 (100) · 3.9 · 93  
+Zauberlehrling     61 (94) · 5.0 · 42     86 (99) · 5.0 · 54     97 (100) · 4.9 · 63   100 (100) · 4.6 · 74   100 (100) · 4.5 · 81   100 (100) · 4.5 · 85  
+Klosterschüler     78 (100) · 8.0 · 62    98 (100) · 6.6 · 68    99 (100) · 5.6 · 72    99 (100) · 4.9 · 79   100 (100) · 5.1 · 80   100 (100) · 4.7 · 87  
+Kräutersammler     26 (37) · 7.5 · 36     76 (82) · 6.9 · 47     94 (97) · 6.8 · 60     99 (99) · 5.9 · 73    100 (100) · 5.3 · 81   100 (100) · 4.9 · 88  
+Schmiedelehrling   72 (84) · 5.8 · 51     95 (97) · 5.0 · 64     99 (100) · 4.8 · 73   100 (100) · 4.5 · 81   100 (100) · 4.4 · 85   100 (100) · 4.2 · 90  
+Herumtreiber       74 (81) · 6.0 · 55     94 (95) · 5.2 · 63     99 (100) · 4.9 · 75   100 (100) · 4.5 · 83   100 (100) · 4.3 · 87   100 (100) · 4.2 · 92  
+Wanderer           82 (90) · 5.5 · 55     93 (99) · 4.7 · 67    100 (100) · 4.8 · 74   100 (100) · 4.4 · 82   100 (100) · 4.1 · 87   100 (100) · 3.9 · 92  
+KROGG (Simulation: Krogg)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          2 (0) · 9.0 · 28      27 (10) · 9.0 · 21     82 (54) · 8.7 · 32     98 (93) · 7.7 · 52    100 (100) · 6.5 · 64   100 (100) · 5.8 · 70  
+Jägerkind           0 (0) · – · –          2 (0) · 8.2 · 18      15 (7) · 6.7 · 19      62 (32) · 6.6 · 26     95 (80) · 6.2 · 44    100 (96) · 5.9 · 57   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          3 (3) · 6.6 · 20      36 (24) · 6.7 · 18     77 (64) · 6.4 · 34     96 (91) · 6.2 · 46   
+Klosterschüler      0 (1) · – · –          3 (20) · 11.3 · 18    12 (69) · 10.4 · 27    59 (97) · 10.3 · 39    94 (100) · 10.0 · 52  100 (100) · 8.6 · 57  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          7 (5) · 9.6 · 15      51 (29) · 9.1 · 28     92 (75) · 9.0 · 37   
+Schmiedelehrling    0 (0) · – · –          0 (0) · – · –         10 (4) · 7.0 · 20      61 (30) · 7.0 · 27     92 (74) · 6.8 · 42    100 (97) · 6.4 · 54   
+Herumtreiber        0 (0) · – · –          0 (0) · – · –          5 (3) · 8.2 · 17      49 (27) · 7.5 · 26     89 (65) · 6.9 · 42    100 (93) · 6.5 · 55   
+Wanderer            0 (0) · – · –          2 (1) · 7.2 · 8       19 (12) · 6.8 · 18     67 (40) · 6.5 · 30     92 (83) · 6.4 · 45    100 (97) · 5.7 · 58   
+GRIMM (Simulation: Grimmzahn)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          2 (0) · 12.8 · 26     23 (2) · 12.2 · 27     66 (20) · 11.5 · 38    91 (60) · 10.3 · 52    99 (90) · 9.6 · 60    100 (99) · 8.2 · 70   
+Jägerkind           0 (0) · – · –          4 (0) · 9.9 · 36      35 (2) · 9.7 · 31      68 (19) · 8.7 · 42     94 (55) · 8.3 · 52     98 (86) · 7.2 · 61   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          9 (1) · 8.8 · 19      30 (13) · 8.2 · 32     64 (45) · 8.0 · 41     82 (79) · 7.5 · 50   
+Klosterschüler      0 (0) · – · –          2 (0) · 14.2 · 21     20 (8) · 14.8 · 34     48 (48) · 13.9 · 43    81 (87) · 12.8 · 51    94 (99) · 11.0 · 57  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          1 (0) · 13.5 · 24     13 (1) · 12.8 · 25     51 (12) · 12.8 · 30    79 (42) · 11.5 · 43  
+Schmiedelehrling    0 (0) · – · –          4 (0) · 10.6 · 17     22 (2) · 10.1 · 28     59 (17) · 8.9 · 38     83 (48) · 9.0 · 46     96 (79) · 8.0 · 56   
+Herumtreiber        0 (0) · – · –          1 (0) · 12.0 · 29     20 (1) · 11.0 · 31     58 (11) · 9.9 · 39     86 (44) · 9.5 · 47     95 (77) · 8.9 · 57   
+Wanderer            0 (0) · – · –          7 (0) · 9.9 · 28      36 (4) · 9.6 · 32      68 (25) · 9.0 · 43     92 (62) · 8.3 · 51     97 (88) · 7.8 · 60   
+GRAK (Simulation: Grak)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat          0 (0) · – · –          0 (0) · – · –          1 (9) · 10.0 · 18     29 (53) · 13.4 · 27    84 (90) · 12.7 · 50   100 (99) · 11.0 · 66  
+Jägerkind           0 (0) · – · –          0 (0) · – · –          0 (1) · – · –         12 (10) · 10.6 · 34    65 (42) · 10.7 · 41    95 (80) · 9.7 · 58   
+Zauberlehrling      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          1 (4) · 9.3 · 37      31 (27) · 9.3 · 37     64 (73) · 9.2 · 55   
+Klosterschüler      0 (0) · – · –          0 (0) · – · –          0 (5) · – · –          0 (38) · – · –        12 (85) · 15.2 · 24    62 (99) · 16.6 · 43  
+Kräutersammler      0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          1 (4) · 11.7 · 17      6 (22) · 13.8 · 15  
+Schmiedelehrling    0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          6 (6) · 10.8 · 29     49 (33) · 11.1 · 35    91 (72) · 10.8 · 52  
+Herumtreiber        0 (0) · – · –          0 (0) · – · –          0 (0) · – · –          2 (5) · 12.4 · 18     40 (25) · 12.2 · 33    85 (61) · 11.6 · 49  
+Wanderer            0 (0) · – · –          0 (0) · – · –          0 (2) · – · –         23 (12) · 10.7 · 33    72 (47) · 10.7 · 45    96 (79) · 10.1 · 60  
+```
+
+### 8.3 Vergleich: Rudel ohne Ring an `main` `e71fa054e2` (vor 1589.6)
+
+```
+RUDEL (Simulation: Rudel)
+Herkunft          Stufe 1                 Stufe 2                 Stufe 3                 Stufe 4                 Stufe 5                 Stufe 6               
+Wachsoldat         97 (99) · 6.1 · 62     99 (100) · 4.8 · 76   100 (100) · 4.6 · 80   100 (100) · 4.3 · 86   100 (100) · 4.3 · 89   100 (100) · 4.1 · 93  
+Jägerkind          80 (87) · 5.5 · 55     96 (98) · 4.7 · 67    100 (100) · 4.6 · 77   100 (100) · 4.2 · 84   100 (100) · 4.2 · 87   100 (100) · 3.9 · 93  
+Zauberlehrling     61 (94) · 5.0 · 42     86 (99) · 5.0 · 54     97 (100) · 4.9 · 63   100 (100) · 4.6 · 74   100 (100) · 4.5 · 81   100 (100) · 4.5 · 85  
+Klosterschüler     75 (100) · 7.8 · 63    98 (100) · 6.6 · 67    99 (100) · 5.7 · 72    99 (100) · 4.9 · 79   100 (100) · 5.1 · 80   100 (100) · 4.7 · 87  
+Kräutersammler     21 (37) · 7.0 · 36     73 (82) · 6.7 · 47     89 (97) · 6.5 · 57     99 (99) · 5.8 · 71    100 (100) · 5.2 · 80   100 (100) · 4.7 · 87  
+Schmiedelehrling   70 (84) · 5.7 · 51     94 (97) · 4.9 · 63     99 (100) · 4.7 · 70   100 (100) · 4.3 · 79   100 (100) · 4.3 · 85   100 (100) · 4.1 · 89  
+Herumtreiber       70 (81) · 6.0 · 54     90 (95) · 5.0 · 62    100 (100) · 4.9 · 72   100 (100) · 4.3 · 81   100 (100) · 4.3 · 86   100 (100) · 4.2 · 91  
+Wanderer           80 (90) · 5.5 · 53     93 (99) · 4.6 · 66    100 (100) · 4.7 · 73   100 (100) · 4.2 · 81   100 (100) · 4.1 · 86   100 (100) · 3.8 · 92  
+```
+
+### 8.4 Aufrufer und Reihenregeln (Tanja, 01.12.; Stand `claude/kampf-2147` `8a7dd6ae1c`, Zeilen dort)
+
+**Systemfrage, Quelle (abgerufen 01.12.2026):** D&D 5e SRD 5.1 (CC BY 4.0), „Making an Attack“, https://5thsrd.org/combat/making_an_attack/: „Most creatures have a 5-foot reach and can thus attack targets within 5 feet of them when making a melee attack.“ Nahkampfziel = wer in Reichweite steht, keine Reihe. Wesen dazwischen sperren nicht, sondern geben Deckung („Walls, trees, creatures, and other obstacles can provide cover“, https://5thsrd.org/combat/cover/); Pathfinder 2e ebenso: ein Wesen auf der Linie gibt nur „lesser cover“ (+1 RK, https://2e.aonprd.com/Rules.aspx?ID=459). Bei uns sperrt ein Wesen auf dem Weg ganz (`Arena.frei`, `DESIGN-GEGNER.md` 3, entschieden); das ist strenger als die Vorbilder und bleibt so.
+
+**`targets()`** (`mars.gd` :1171; Arena an: `Arena.erreichbar`, Nahkampf wer frei steht, Fernkampf alle; vorher Nahkampf nur vordere Reihe):
+
+| Datei:Zeile | Seite | Wofür |
+|---|---|---|
+| `kampf_ui.gd` :1001 | Gruppe (Spieler) | wählbare Ziele, Ring am Boden (`_waehlbare`) |
+| `kampf_ui.gd` :1100 | Gruppe | Knopf „Angriff“ an/aus, ein Ziel gleich angreifen |
+| `kampf_ui.gd` :1144 | Gruppe | Zielliste „Angriff“ |
+| `kerbbild.gd` :593 | Gruppe | Tipp auf den Gegner (Kerben, im Spiel aus) |
+| `mars.gd` :974, :976, :984 | Gruppe | Ziele von Hinterhalt, Handlung mit Ziel Gegner, Finte/Kraftakt (`aim_at`) |
+| `mars.gd` :1083, :1088, :1090 | Gruppe (Autopilot) | Waffe gegen Zauber, Angriffsziel (Anführer, sonst wenigstes Leben) |
+| `mars.gd` :1542 | beide | Prüfung beim Angriff (`assert`) |
+| `mars.gd` :1559 | beide | Folgeziel, wenn das Ziel fiel (`_again`, Waffe) |
+| `mars.gd` :896 | Gegner | Neuzielen eines angesagten Schlags |
+| `mars.gd` :1975 | Gegner | erstes erreichbares Ziel beim Schlag |
+| `mars.gd` :2037 | Gegner | Ersatzziel beim Durchbruch (`_lineup_attack`) |
+| `mars.gd` :2250 | Gegner | Ziel der Ansage (Durchbruch, Flanke: `_covered`, Reihe) |
+
+**`throw_targets()`** (`mars.gd` :1032; Wurf, jeder stehende Gegner, Weihwasser nur Untote, keine Reihe): `mars.gd` :1027 (`throwable`), :1758 (`assert`), `kampf_ui.gd` :1005, :1258. Zusammen 19 Aufrufstellen, alle über dieselbe Regel.
+
+**Weitere Reihenregeln (nicht geändert, Fund für 2096):**
+
+| Datei:Zeile | Seite | Nah/Fern | Regel heute |
+|---|---|---|---|
+| `mars.gd` :1672 | beide | Nah und Fern | **Ziel hinten, solange vorn einer steht: Nachteil** (`_row_mode`, Deckung). Der hintere Wolf am Helden ist jetzt wählbar, wird aber mit Nachteil geschlagen |
+| `mars.gd` :1675 | beide | Fern | Schütze vorn gegen vorn, mit Gefährte vorn: Nachteil |
+| `mars.gd` :1677, :1693, :1000 | beide | Nah | Nahkämpfer hinten ohne Reichweite, solange vorn einer steht: Nachteil (`from_back`, `_covers`) |
+| `mars.gd` :1005 | Gruppe | Nah | Decken nur vom vorderen Platz (`guardable`) |
+| `mars.gd` :1068, :1103 | Gruppe (Autopilot) | Zauber | Flächenzauber je Reihe (`_reihe_fuer`) |
+| `mars.gd` :1086 | Gruppe (Autopilot) | Fern | Waffe ziehen nur vorn |
+| `mars.gd` :1602 | Gruppe | Zauber | Flammenfächer vordere Reihe, Glutkugel Reihe des Ziels |
+| `mars.gd` :2051, :2055 | Gegner | Nah | Durchbruch: Ziel vorn stemmt sich, Ziel hinten wird geschoben |
+| `mars.gd` :2261 | Gegner | Nah | Durchbruch und Flanke zielen auf die hintere Reihe (`_covered`), Absicht „reihe“ :2357 |
+| `mars.gd` :2269 | Gegner | Nah | Anspringen von hinten nach vorn (`_leap_forward`) |
+| `mars.gd` :20, :2207 | Gegner | Nah | erzwungener Testzug „reihe“ (Reiter Test) |
+| `kampf_ui.gd` :1012, :1203 | Anzeige | – | Text „vorn/hinten“, „Reihe vorn/hinten“ |
+| `kampf_ui.gd` :1601 | Anzeige | – | Raster der vier Plätze (Einblendung, `DESIGN-GEGNER.md` 1) |
+
+### 8.5 Nachrechnung an `812cac2762` (Tanja, 01.12., 01:21–01:35)
+
+Gleicher Spielcode wie `59186dfee1` (`git diff 59186dfee1 812cac2762 -- godot/regeln godot/tests/sim444_870.gd` leer; dazwischen nur `kampfort.gd` aus 2147, der Standorte nur im laufenden Kampfort setzt; `sim444_870` rechnet ohne Kampfort, die Tabellen sind gleich). Aufruf im Ordner `godot`: `python3 ../tools/sim444/sim.py --ohne-wirtschaft --json sim.json`, dann je Lauf `arena.fern_nah_ungunst` in `daten/werte.json` auf −25 bzw. 0, `SIM=sim.json N=200 [RING=gut] godot --headless -s res://tests/sim444_870.gd`; danach `daten/werte.json` zurück (`cmp` gleich `tools/sim444/werte.json`).
+
+| Lauf | Ergebnis |
+|---|---|
+| −25, Ring aus | Exit 0; Tabelle Zeichen für Zeichen gleich 8.1 (`diff` leer) |
+| −25, Ring gut | Exit 0; gleich 8.2 (`diff` leer) |
+| 0, Ring aus | Exit 0; gleich −25, Ring aus (`diff` leer) |
+| 0, Ring gut | Exit 0; gleich −25, Ring gut (`diff` leer) |
+
+Grund für −25 = 0: `Arena.ungunst` (`arena.gd` :188) hat im Spielcode keinen Aufrufer (`grep -rn "ungunst(" godot --include=*.gd` außer Tests: nur die Funktion selbst). **Befund Jägerkind:** wie 8 Punkt 2; ob es eine Nahwaffe braucht, misst 444 erst, wenn die Ungunst im Angriff wirkt. Das ist nicht „wer erreicht wen“ und gehört in einen eigenen Auftrag (Frage an Sokrates).
+
+**Messungen mit Kaufmodellen** (`bau_am_rechner.py --cache --laden`, Kaufrepo `stufe1`, alle Blöcke Treffer; je Lauf an `812cac2762`, Gegenprobe gleicher Bau mit `mars.gd` von `01a3babcb2`, `wolf_mess_438` dazu an `main` `e71fa054e2`):
+
+| Test | neu | alt (`targets()` Reihe) | main |
+|---|---|---|---|
+| `tausch_1041` | 0 Fehler | – (ohne Kaufmodelle neu und alt je 5, Gleiten ohne Schritte) | – |
+| `wege_15894` | 19 Kämpfe, 1 FEHLER (`stur` 1, Grabhunde) | gleich, 1 FEHLER (`stur` 1, Grabhunde) | Test fehlt dort |
+| `wolf_mess_438` | Befunde 1 (wolf3 im Unterarm des Helden, 66,8 s, 1 Bild, 0,05 m) | gleich | gleich |
+
+Beide Reste kommen nicht von 1589.6 (alt gleich neu); Fund, nicht behoben.
