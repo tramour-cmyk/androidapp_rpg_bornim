@@ -1,5 +1,8 @@
 # 2188.1 · Sollen die zwei Draufsicht-Tafeln so gelten, damit 2188.2 beginnt?
 Sokrates · 02.12., 20:56 · E Kampf · nach ja Prüfer Otto 20:53
+
+[Bild von 02.12., 20:54](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/02-2054-2188.1-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Kampfteil im Figurenkatalog fertig; Tafeln Held und Gegner zur Billigung, Höhen als eigener Fund.
 Beim Chef, weil: Aussehen
 
