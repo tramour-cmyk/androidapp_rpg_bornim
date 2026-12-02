@@ -83,7 +83,7 @@ func _setze(m, um) -> void:
 
 
 func _nah_und_frei(m, f, t) -> bool:
-	return A.luecke(m, f, t) <= A.reichweite_nah(f) + 0.001 and A.frei(m, f, t)
+	return A.luecke(m, f, t) <= maxf(0.0, A.reichweite(f)) + 0.001 and A.frei(m, f, t)
 
 
 # --- jede Art Kapitel 1 auf dem hinteren Platz, am Helden, mit einem Goblin vorn --------------------------------------------

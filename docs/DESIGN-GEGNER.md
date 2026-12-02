@@ -152,6 +152,18 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 
 **Später** (eigene Vorgänge nach Schritt 4): Deckung hinter Fels und Baum, Flanke und Rücken, freier Schlag beim Vorbeilaufen, Bodenkosten, Sichtlinie, Flächenangriffe.
 
+**Stand nach 2188.2** (Nadine, 02.12.): `godot/regeln/ebene.gd` rechnet Heranrücken, Platz finden, Angriff, Absetzen, Ausweichen, Flucht, Schussbahn Schritt für Schritt; `mars.gd` ruft Heranrücken und Schuss im Angriff (Gegner in `_strike`, Gruppe in `_attack_action`) und die Flucht in `_fort`, aus bei Kerben an. Noch nicht erfüllt:
+- Code folgt: 3D liest die Punkte ab (2188.5); bis dahin schreibt `kampfort.gd` `arena_punkte` aus dem Bild.
+- Code folgt: Treffer nach der Ebene im MARS; `mars.gd` würfelt wie bisher, auch wenn die Ebene „trifft nicht“ sagt.
+- Code folgt: Absetzen und Lösen im MARS (`ebene.gd` `absetzen` da, `mars.gd` ruft es nicht; `loesen_schritte` nur Wert).
+- Code folgt: Verbündeter rückt am Ende des fremden Zugs einen Schritt beiseite (Regelseite 5); heute weicht der Gehende aus oder wartet.
+- Code folgt: Wachschuss je Schritt (Rückruf `bei_schritt` da, nichts hängt daran) und Kerbensystem auf der Ebene (`kerbe.gd` rechnet eigene Stücke).
+- Code folgt: Sichtfeld und Kopf drehen (nur Werte); Höhe der Helden nach Volk und Frau (Ebene nimmt im Kampf Mensch 1,75).
+- Code folgt: Ausweichen sucht je Schritt nur ±80°, kein Wegplan um große Hindernisse; in einer Sackgasse wartet die Figur.
+- Code folgt: Hindernis als Vieleck in der Schussbahn (nur Kreise); Rand je Kampfort vermessen (Rechteck 10 × 8 m).
+- Code folgt: Rechnung 444 auf der Ebene (`tools/sim444/arena.py` rechnet weiter selbst, gleich nach `abstand_2170_code`).
+- Frage: „große Waffe … Ende (nur am Endwinkel)“ (Regelseite 3) widerspricht „ein Gegner schaut zu seinem Ziel“; die Ebene zählt den ganzen Bogen, Ende nur als Zeitpunkt.
+
 **Reihe vom 30.11. (Arena-Kampf mit Kerben) eingeordnet** (Chef 12:22: „Ja, dann machen wir die Reihe so“): erledigt bleibt 2151, 2150, 2148, 2065, 1588; 2147 wird in Schritt 2 umgedreht; 2152, 2156, 2157 gehen in Schritt 2 auf; Kerben einschalten erst nach Schritt 2; Film großer Schlag und Bosse 1589.5 nach Schritt 4; 709 ruht bis Schritt 4; 1607 läuft unabhängig; andere Bereiche nur auf freiem Platz der zwei Fachkräfte.
 
 ## 11. Bau (Perikles 22:15, entschieden mit 1589.1 A)

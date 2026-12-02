@@ -465,6 +465,9 @@ var arena_an := true
 var arena_punkte := {}
 var arena_ziel := {}
 var flucht_grund := {}
+## 2188.2 (d): die Ebene (regeln/ebene.gd) rückt heran, schießt und flieht im Zug der Figur und schreibt arena_punkte; aus, solange
+## das Kerbensystem an ist (kerbe.gd setzt seine Punkte selbst)
+var ebene: RefCounted = null
 ## 1589.2 (Prüfer 22.11., 19:42; DESIGN-GEGNER.md 6 „einen Zug vorher“): je Fliehendem der Zählerstand der Ansage und wer der Gruppe
 ## seither noch nicht am Zug war; fort erst, wenn jeder Stehende der Gruppe nach der Ansage einen Zug hatte (zuege zählt jedes Zugende)
 var flucht_offen := {}
@@ -1795,6 +1798,8 @@ func _heilung(_t: Fighter, item: String, _def: Dictionary) -> int:
 
 ## The Attack action: one blow (870.5: Extra-Angriff und Zweiwaffenkampf entfallen, 870a 3 A). Returns whom to strike next.
 func _attack_action(f: Fighter, t: Fighter, advantage := false, cover := true):
+	if f.side == "PARTY" and _ebene_an():     # 2188.2 (d): Held und Gefährten beim Angriff
+		_ebene().zug(f, t)
 	_weapon_attack(f, t, advantage, cover)
 	return _again(f, t, true)
 
@@ -2080,6 +2085,8 @@ func _lineup_attack(foe: Fighter, intent: Dictionary, aimed: Array, react: Calla
 
 
 func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := true, retarget := false) -> void:
+	if _ebene_an():     # 2188.2 (d): der Gegner rückt zu seinem Ziel (Arena.ziel) heran oder schießt
+		_ebene().zug(foe, t)
 	var m: Dictionary = foe.monster
 	# 870.5 Schildwall: ein Gefährte daneben mit Schildwall fängt den Schlag (einmal, mit seiner Abwehr)
 	for x in all:
@@ -2577,6 +2584,16 @@ func _flucht_ansagen(foe: Fighter) -> bool:
 	return true
 
 
+func _ebene_an() -> bool:
+	return arena_an and not kerbe
+
+
+func _ebene() -> RefCounted:
+	if ebene == null:
+		ebene = load("res://regeln/ebene.gd").fuer(self)
+	return ebene
+
+
 ## 1589.2: hatte jeder Stehende der Gruppe seit der Ansage von [foe] einen Zug?
 func _flucht_bereit(foe: Fighter) -> bool:
 	return not flucht_offen.has(foe.id) or not flucht_offen[foe.id][1].any(func(id: String) -> bool: return find(id) != null and find(id).standing())
@@ -2593,6 +2610,8 @@ func _fort(foe: Fighter) -> void:
 	var zeile := fmt(MSG1601_RUDEL if grund == "rudel" else (MSG1601_GRAK if grund == "grak" else MSG1601_FORT), lang, [foe.name(lang)])
 	var erst := true
 	for x: Fighter in mit:
+		if _ebene_an():     # 2188.2 (d): Flucht bis zum Rand
+			_ebene().fliehe(x)
 		x.fled = true
 		x.von_selbst = true
 		intents.erase(x.id)

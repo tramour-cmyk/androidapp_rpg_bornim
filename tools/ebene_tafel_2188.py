@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""2188.2 (f): Tafel der sieben Handlungen der Ebene von oben, gezeichnet nur aus den Zeilen „EBENE …“ von godot/tests/ebene_2188.gd
+(keine zweite Rechnung). Je Feld: Start (blass), Weg Schritt für Schritt (Punkte), Ende (voll), Formen maßstäblich als Kapsel,
+Blickpfeil, Reichweite als Bogen ab der Vorderkante; Beschriftung Figur, Handlung, Commit.
+
+  python3 tools/ebene_tafel_2188.py AUSGABE.txt [--aus docs/chefsache/bilder/2026-12/02-2188-ebene-tafel.webp]
+AUSGABE.txt: Ausgabe von `godot --headless --path godot -s res://tests/ebene_2188.gd`.
+"""
+import argparse
+import math
+import os
+import subprocess
+
+from PIL import Image, ImageDraw, ImageFont
+
+FAELLE = ["heranruecken", "platz_finden", "angriff", "absetzen", "ausweichen", "flucht", "schussbahn"]
+TITEL = {"heranruecken": "Heranrücken (Fels im Weg)", "platz_finden": "Platz finden", "angriff": "Angriff",
+         "absetzen": "Absetzen (Fels hinten)", "ausweichen": "Ausweichen statt Warten", "flucht": "Flucht bis zum Rand",
+         "schussbahn": "Schussbahn mit Höhe"}
+RAND = (10.0, 8.0)     # werte.json arena rand_m, nur zum Zeichnen des Rahmens; steht nicht in den EBENE-Zeilen
+FARBE = {"PARTY": (40, 110, 200), "FOES": (190, 50, 40)}
+
+
+def lies(pfad):
+    z = []
+    for zeile in open(pfad, encoding="utf-8"):
+        if not zeile.startswith("EBENE "):
+            continue
+        teile = zeile.split()[1:]
+        d = {}
+        for t in teile:
+            if "=" in t:
+                k, v = t.split("=", 1)
+                d[k] = v
+            else:
+                d["art"] = t
+        z.append(d)
+    return z
+
+
+def kapsel(d):
+    x, y, b = float(d["x"]), float(d["y"]), math.radians(float(d["blick"]))
+    r, l, vorn = float(d["r"]), float(d["laenge"]), float(d["vorn"])
+    u = (math.cos(b), math.sin(b))
+    c = (x + u[0] * (vorn - r), y + u[1] * (vorn - r))
+    if d["achse"] == "laengs":
+        return c, (c[0] - u[0] * l, c[1] - u[1] * l), r
+    if d["achse"] == "quer":
+        v = (-u[1], u[0])
+        return (c[0] + v[0] * l / 2, c[1] + v[1] * l / 2), (c[0] - v[0] * l / 2, c[1] - v[1] * l / 2), r
+    return c, c, r
+
+
+def feld(fall, zeilen, w, h, schrift, klein):
+    bild = Image.new("RGB", (w, h), (250, 248, 242))
+    g = ImageDraw.Draw(bild)
+    m = min((w - 10) / RAND[0], (h - 40) / RAND[1])
+    ox, oy = w / 2, 30 + (h - 34) / 2
+
+    def P(x, y):
+        return ox + x * m, oy - y * m
+
+    g.rectangle([P(-RAND[0] / 2, RAND[1] / 2), P(RAND[0] / 2, -RAND[1] / 2)], outline=(120, 120, 120))
+    for d in zeilen:
+        if d.get("art") == "hindernis":
+            x, y, r = float(d["x"]), float(d["y"]), float(d["r"])
+            g.ellipse([P(x - r, y + r), P(x + r, y - r)], fill=(150, 140, 120))
+            g.text(P(x - r, y - r), "Fels %.1f m" % float(d["hoehe"]), fill=(90, 80, 60), font=klein)
+
+    def form(d, voll):
+        a, b, r = kapsel(d)
+        col = FARBE[d["seite"]]
+        if not voll:
+            col = tuple(int(c * 0.35 + 255 * 0.65) for c in col)
+        n = max(2, int(math.dist(a, b) / 0.1) + 1)
+        for i in range(n):
+            t = i / (n - 1)
+            x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+            g.ellipse([P(x - r, y + r), P(x + r, y - r)], fill=col)
+        x, y, bl = float(d["x"]), float(d["y"]), math.radians(float(d["blick"]))
+        vorn = float(d["vorn"])
+        sp = (x + math.cos(bl) * (vorn + 0.3), y + math.sin(bl) * (vorn + 0.3))
+        g.line([P(x, y), P(*sp)], fill=(0, 0, 0), width=2)
+        if voll and float(d["reich"]) > 0:
+            if d["form"] == "linie":
+                v0 = (x + math.cos(bl) * vorn, y + math.sin(bl) * vorn)
+                v1 = (v0[0] + math.cos(bl) * float(d["reich"]), v0[1] + math.sin(bl) * float(d["reich"]))
+                g.line([P(*v0), P(*v1)], fill=(230, 160, 0), width=3)
+            else:
+                rr = vorn + float(d["reich"])
+                bb = [P(x - rr, y + rr), P(x + rr, y - rr)]
+                g.arc(bb, -math.degrees(bl) - float(d["bis"]), -math.degrees(bl) - float(d["von"]), fill=(230, 160, 0), width=2)
+
+    figuren = []
+    for d in zeilen:
+        if "figur" in d and d["figur"] not in figuren:
+            figuren.append(d["figur"])
+    for i, f in enumerate(figuren):
+        fz = [d for d in zeilen if d.get("figur") == f]
+        start, ende = fz[0], fz[-1]
+        bewegt = any(d["handlung"] not in ("start", "angriff", "schuss", "kein_schuss", "bleibt") for d in fz)
+        if bewegt:
+            form(start, False)
+        pts = [P(float(d["x"]), float(d["y"])) for d in fz]
+        if len(pts) > 1:
+            g.line(pts, fill=(0, 0, 0), width=1)
+            for p in pts[1:]:
+                g.ellipse([p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2], fill=(0, 0, 0))
+        form(ende, True)
+        x, y = P(float(ende["x"]), float(ende["y"]))
+        tun = [d["handlung"] for d in fz if d["handlung"] != "start"]
+        name = f + (": " + ", ".join(sorted(set(tun), key=tun.index)) if tun else "")
+        if any(d.get("treffer") for d in fz):
+            name += " (" + "/".join("Treffer" if d["treffer"] == "ja" else "kein Treffer" for d in fz if d.get("treffer")) + ")"
+        g.text((x + 6, y + 4 + 11 * (i % 3)), name, fill=(20, 20, 20), font=klein)
+    g.text((6, 4), TITEL[fall], fill=(0, 0, 0), font=schrift)
+    return bild
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("ausgabe")
+    a.add_argument("--aus", default="docs/chefsache/bilder/2026-12/02-2188-ebene-tafel.webp")
+    o = a.parse_args()
+    z = lies(o.ausgabe)
+    commit = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], capture_output=True, text=True).stdout.strip()
+    W, H = 800, 1240
+    fw, fh = 400, 300
+    try:
+        schrift = ImageFont.truetype("DejaVuSans.ttf", 14)
+        klein = ImageFont.truetype("DejaVuSans.ttf", 10)
+    except OSError:
+        schrift = klein = ImageFont.load_default()
+    tafel = Image.new("RGB", (W, H), (255, 255, 255))
+    for i, fall in enumerate(FAELLE):
+        zf = [d for d in z if d.get("fall") == fall]
+        tafel.paste(feld(fall, zf, fw - 4, fh - 4, schrift, klein), ((i % 2) * fw + 2, (i // 2) * fh + 2))
+    g = ImageDraw.Draw(tafel)
+    g.text((fw + 10, 3 * fh + 20), "2188.2 Ebene rechnet allein\nTafel aus den EBENE-Zeilen von\ntests/ebene_2188.gd, Commit %s\n\n"
+           "blau Gruppe, rot Gegner; blass Start,\nvoll Ende, Punkte je Schritt (0,7 m);\nschwarzer Strich = Blick; orange:\n"
+           "Reichweite ab Vorderkante, Linie oder\nBogen von–bis des weitesten Angriffs;\nbraun Fels mit Höhe; grau Rand 10 × 8 m" % commit, fill=(0, 0, 0), font=schrift)
+    os.makedirs(os.path.dirname(o.aus), exist_ok=True)
+    tafel.save(o.aus, "WEBP", quality=70)
+    print("TAFEL %s %d Byte, %d EBENE-Zeilen, Commit %s" % (o.aus, os.path.getsize(o.aus), len(z), commit))
+
+
+if __name__ == "__main__":
+    main()
