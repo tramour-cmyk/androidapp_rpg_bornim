@@ -11,7 +11,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 
 | Nr. | Titel | Block | Bereich | Kl. | wartet auf | Bezug | Zweig | *Stand* | *Sitzung* | *Runde* | *Kosten* |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1983 | Prüfer nimmt bis drei Aufträge (Chef 23.11., 07:27 A): Profil Prüfer und Disponent (Muster 1727, ladesumme), lauf.py gibt freiem Prüfer WEITER statt neuem Start | 7 | B Abläufe | Eilt | – | – | – | *startbar* | *–* | *0* | *4,59 $* |
+| 1983 | Prüfer nimmt bis drei Aufträge (Chef 23.11., 07:27 A): Profil Prüfer und Disponent (Muster 1727, ladesumme), lauf.py gibt freiem Prüfer WEITER statt neuem Start | 7 | B Abläufe | Eilt | – | – | – | *erledigt* | *–* | *0* | *4,59 $* |
 | 1535 | Kleidung hängt bei NPCs in der Ruhebewegung an einer Hand | 3 | E Figuren | Jetzt | – | 1515 | claude/tom-1535-gruss | *ruht, Deckel: 42,56 $, Flanke nicht behoben (Chef 12:11); main unverändert, Rest in 2074* | *–* | *0* | *42,56 $* |
 | 2179 | Held und Gefährten richten sich im Kampf nicht zum Gegner: in Ruhe und nach dem Angriff blicken sie zur Achse des Kampforts statt zum nächsten Feind (gegner_ruhe nur für Monster, figur.gd 1133); Fund Chef t304.1 | 2 | E Kampf | Eilt | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2184 | wege_15894 nach 2179 rot: RATS 18,2 s wolf1 rückt 94° (Gang heim), KOBOLDS 4,0 s gob3 hinten 6,46 m; an main grün; Umriss als Ursache widerlegt (Karin 08:35); Ursache finden (aus 2179) | 2 | E Kampf | Eilt | – | – | – | *startbar* | *–* | *0* | *0,69 $* |
