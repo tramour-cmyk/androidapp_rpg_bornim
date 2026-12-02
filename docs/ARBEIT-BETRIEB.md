@@ -61,7 +61,6 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 10:36 02.12.: Marke Archiv-Warnung session_01Hmoj797TzXunDbn2GqdgS4 (lauf.py)
 - 10:36 02.12.: Marke Archiv-Warnung session_01Hmoj7983j4v9UeQXPaH4Zf (lauf.py)
 - 12:43 02.12.: Startsperre 12:43 Start Disponent (lauf.py)
-- 16:33 02.12.: Startsperre 16:33 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2157 Uwe, Kampf 2046 Vera, Kampf 2156 Wanda, Arbeitsplaner 2152 Zacharias, Sokrates 2188.1)
 - 16:40 02.12.: Startsperre 16:40 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2157 Uwe, Kampf 2046 Vera, Kampf 2156 Wanda, Arbeitsplaner 2152 Zacharias)
 - 17:36 02.12.: Startsperre 17:36 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2188 Uwe, Kampf 2188.1 Vera, Arbeitsplaner 2183 Werner)
 - 17:39 02.12.: Startsperre 17:39 Start Sokrates (selbst) Notstart: lauf.py gibt bei laufender Leitung nur HINWEIS; Vorgänger …PD7M 405 Tsd., Wort „Neustart Sokrates, 37ecaee570“ 17:36
@@ -97,6 +96,10 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 22:18 02.12.: Marke Mehrfach Kampf (lauf.py)
 - 22:18 02.12.: Marke Start-fehlt Figur 02.12.-21:47 (lauf.py)
 - 22:18 02.12.: Marke Archiv session_01Hmoj76pGatoCBuP5e1rYLp (lauf.py)
+- 22:39 02.12.: Startsperre 22:39 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2196 Olaf, Arbeitsplaner 2107 Oskar)
+- 22:39 02.12.: Marke Start-fehlt Arbeitsplaner 02.12.-22:18 (lauf.py)
+- 22:39 02.12.: Marke Start-fehlt Werkzeug 02.12.-22:18 (lauf.py)
+- 16:33 02.12.: Startsperre 16:33 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2157 Uwe, Kampf 2046 Vera, Kampf 2156 Wanda, Arbeitsplaner 2152 Zacharias, Sokrates 2188.1)
 - 12:26 02.12.: Startsperre 12:26 Start Prüfer (lauf.py, Prüfer 2179 Hugo)
 - 09:40 02.12.: Startsperre 09:40 Start Kampf, Werkzeug, Arbeitsplaner, Arbeitsplaner, Tagesbericht, Sokrates (lauf.py, Kampf 2184 Ulla, Werkzeug 1983 Vera, Arbeitsplaner 2174 Werner, Arbeitsplaner 2157 Zacharias, Tagesbericht 448, Sokrates 1983)
 - 05:54 02.12.: Startsperre 05:54 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1564 Knut; Sokrates 05:54: Kür Welt 1564 auf freien Platz). Katja 2128 archiviert (Kaufmodelle-Befehl zweimal vom Klassifikator abgelehnt, nichts umgangen), 1,69 $ gebucht, 2128 ruht bis Chef-Morgen. Dirk (Prüfer, 220 Tsd.) wartet auf Chef-Wort zur Testbitte B304 mit 1 Handypunkt.
@@ -148,8 +151,3 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 13:19 02.12.: Startsperre 13:19 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2174 Uwe, Kampf 1589.5 Vera, Arbeitsplaner 2157 Werner)
 - 13:21 02.12.: Startsperre 13:21 Start Figur (lauf.py, Figur 2034 Ute)
 - 13:43 02.12.: Startsperre 13:43 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2191 Uwe, Kampf 2046 Vera, Kampf 2156 Anna, Arbeitsplaner 2157 Zacharias, Sokrates 1989)
-- 22:39 02.12.: Startsperre 22:39 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2196 Olaf, Arbeitsplaner 2107 Oskar)
-
-- 22:39 02.12.: Marke Start-fehlt Arbeitsplaner 02.12.-22:18 (lauf.py)
-
-- 22:39 02.12.: Marke Start-fehlt Werkzeug 02.12.-22:18 (lauf.py)
