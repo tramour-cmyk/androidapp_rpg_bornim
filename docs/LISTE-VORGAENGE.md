@@ -230,7 +230,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1536 | drei Merkmalsnamen je Tiermerkmal einbauen, im Kampf ein Name je Merkmal, von Kampf zu Kampf gezogen, nie zweimal … | 2 | E Kampf | K | – | 1525, 1489 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 1635 | Systemlösung? Bogen: 2 frühere Vorgänge (26.1, 1041), neu 1634 | 2 | E Kampf | K | – | 1041, 1634, 654 | – | *startbar, gelöst 30.11.: 1589.4* | *–* | *0* | *–* |
 | 2056 | Systemlösung? Klinge: 2 frühere Vorgänge (900, 1515), neu 1589.4; einmal grundsätzlich lösen? (654) | 2 | E Kampf | K | – | – | – | *startbar* | *–* | *0* | *–* |
-| 2057 | Systemlösung? Drehung: 4 frühere Vorgänge (1588, 1979, 1998, 245), neu 1589.4; einmal grundsätzlich lösen? (654) | 2 | E Kampf | K | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2057 | Systemlösung? Drehung: 4 frühere Vorgänge (1588, 1979, 1998, 245), neu 1589.4; einmal grundsätzlich lösen? (654) | 2 | E Kampf | K | – | – | – | *erledigt* | *–* | *0* | *–* |
 | 2163 | Kampf: _hieb in figur.gd rundet den Aufschlag mit get_process_delta_time() auf ganze Bilder; am Handy schwankt die Verzögerung je Hieb um bis zu ein Bild, im Test mit 30 Bildern/s nicht sichtbar; Fund B302, Prüfer Arne 30.11., 19:43 | 2 | E Kampf | K | – | – | – | *ruht, nach Testbuild Kampf (Chef 21:04)* | *–* | *0* | *–* |
 | 72c | Brainstorming Wunden bis zur Rast (Zeichen, Heilung mit Verband oder Tempel, schwere Wunden) | 2 | E Kampf | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
 | 2199 | Drehen nur mit Schritten: jede Drehung auf der Stelle aller Figuren (Gegner, Dorfleute) mit Drehanimation, auch unter 25° | 2 | E Kampf | M | – | – | – | *startbar* | *–* | *0* | *–* |
