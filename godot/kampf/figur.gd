@@ -1677,30 +1677,37 @@ var _tritt_ab := 0
 static func _tritt_anteil(f: float) -> float:
 	var x := minf(1.0, 2.0 * f)
 	return 0.5 - 0.5 * cos(PI * x)
-func _dreh_tritt(r0: float, dw: float, grenze: float) -> Vector3:
+## 2154: [erst] = der Tritt kommt ganz vor der Drehung (Heimweg-Ende, _turn_home); geprüft auch der Tritt selbst in der alten Lage
+func _dreh_tritt(r0: float, dw: float, grenze: float, erst := false) -> Vector3:
 	var p0 := position
 	var feind0 := _zum_feind(p0).length()
 	var n := maxi(4, int(ceilf(absf(rad_to_deg(dw)) / 15.0)))
 	var blick := Vector3(sin(r0 + dw), 0.0, cos(r0 + dw))
 	var aus := Vector3.INF
+	# 2154 (dreh_2065 Seed 7 GRAK: der große Grak war schon am Platz mit Blick zum Ziel nicht ganz im Bild, so war kein Tritt
+	# erlaubt und er blieb mit der Flanke zum Ziel): ist die Drehung schon ohne Tritt nicht im Bild, macht der Tritt es nicht schlechter
+	var bild0 := _im_bild(p0, blick)
 	for weit: float in [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, DREH_TRITT]:
 		var best := -INF
 		for j in 12:
 			var v := Vector3(sin(j * PI / 6.0), 0.0, cos(j * PI / 6.0)) * weit * _scale()
 			var p1 := p0 + v
-			if feind0 > 0.0 and _zum_feind(p1).length() < feind0 or not _im_bild(p1, blick):
+			if feind0 > 0.0 and _zum_feind(p1).length() < feind0 or bild0 and not _im_bild(p1, blick):
 				continue
 			var g := INF
+			if erst:
+				for i in range(1, 5):
+					g = minf(g, _rumpf_luft(p0 + v * i / 4.0, r0))
 			for i in range(1, n + 1):
 				var f := float(i) / n
-				var p := p0 + v * _tritt_anteil(f)
+				var p := p0 + v * (1.0 if erst else _tritt_anteil(f))
 				g = minf(g, _rumpf_luft(p, r0 + dw * f))
 			if g < grenze or g <= best:
 				continue
 			var frei := true
 			for i in range(1, n + 1):
 				var f := float(i) / n
-				position = p0 + v * _tritt_anteil(f)
+				position = p0 + v * (1.0 if erst else _tritt_anteil(f))
 				if not _dreh_frei(r0, r0 + dw * f):
 					frei = false
 					break
@@ -2274,6 +2281,39 @@ func _turn_home() -> float:
 		# Ende und Hälfte der Drehung): jede Lage der Drehung muss frei bleiben, in Schritten von 15°
 		while k > 0.0 and _dreh_luft_bogen(r, dw * k) < g0:
 			k -= 0.125
+		# 2154 (dreh_2065 Seed 7 GRAK: am Ende des Heimwegs steckte der Rumpf 0,05 m im Helden, jede Lage der Drehung zu merc führte
+		# tiefer hinein, k fiel auf 0, Grak stand mit der Flanke zu seinem Ziel; Sokrates 01.12., 20:33): statt die Drehung zu kürzen
+		# ein Tritt beiseite während der Drehung (wie _face_sanft, 1588), weg vom Feind, dann ganz zum Ziel
+		# Reicht der Tritt während der Drehung nicht (Grak: der breite Rumpf streift den Helden schon im ersten Viertel des Schwenks),
+		# tritt er erst ganz beiseite und dreht dann
+		if k < 1.0 and not flieht:
+			var erst := false
+			var beiseite := _dreh_tritt(r, dw, g0)
+			if beiseite == Vector3.INF:
+				erst = true
+				beiseite = _dreh_tritt(r, dw, g0, true)
+			if OS.get_environment("SCHAU_DREH") != "":
+				print("DREH %s heim gekürzt k %.3f, Tritt beiseite: %s" % [fighter.id, maxf(k, 0.0), "keiner" if beiseite == Vector3.INF else "%.2f m%s" % [beiseite.length(), " erst" if erst else ""]])
+			if beiseite != Vector3.INF:
+				var t_dreh := absf(rad_to_deg(dw)) / _turn_dps()
+				var t_tritt := maxf(0.3, beiseite.length() / WALK_MPS) if erst else 0.0
+				home = position + beiseite     # der Platz geht mit, sonst ginge er im nächsten Zug den Tritt zurück
+				dreh_ziel = r + dw
+				gang = "dreh"
+				tween = create_tween()
+				tween.tween_callback(func(): if halt: halt.an())
+				if erst:
+					tween.tween_property(self, "position", position + beiseite, t_tritt).set_trans(Tween.TRANS_SINE)
+				else:
+					tween.set_parallel(true)
+					tween.tween_property(self, "position", position + beiseite, t_dreh * 0.5).set_trans(Tween.TRANS_SINE)
+				tween.tween_property(self, "rotation:y", r + dw, t_dreh)
+				tween.set_parallel(false)
+				tween.tween_callback(func():
+					if halt: halt.los(true)
+					gang = "")
+				tween.tween_callback(_idle)
+				return t_tritt + t_dreh
 		goal = r + dw * maxf(k, 0.0)
 	dreh_ziel = goal
 	tween = create_tween()
