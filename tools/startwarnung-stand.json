@@ -8,10 +8,5 @@
   "besitzer": "Arbeitsplaner",
   "seit": "2026-12-02T07:19+01:00",
   "text": "docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen"
- },
- "regel:ARBEIT-TAGESBERICHT.md:Tagesbericht N Stunden alt (höchstens N ": {
-  "besitzer": "Arbeitsplaner",
-  "seit": "2026-12-02T10:36+01:00",
-  "text": "ARBEIT-TAGESBERICHT.md: Tagesbericht 26 Stunden alt (höchstens 26, 341 Z1, 448): Perikles setzt ihn neu"
  }
 }
