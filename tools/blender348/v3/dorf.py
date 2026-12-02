@@ -215,25 +215,13 @@ def im_gang(c, r, frei=0.9):
         if abs(u - float(mi)) < float(hb) + frei: return True
     return False
 WATER = set('~h')                    # unter der Bruecke fliesst der Fluss weiter
-def hv(ix, iy, s):
-    n = (ix * 374761393 + iy * 668265263 + s * 1442695041) & 0xFFFFFFFF
-    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-    return ((n ^ (n >> 16)) & 0xFFFFFF) / float(0xFFFFFF)
-def vnn(X, Y, cell, s):
-    fx, fy = X / cell, Y / cell; ix, iy = np.floor(fx).astype(np.int64), np.floor(fy).astype(np.int64)
-    u, v = fx - ix, fy - iy; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v)
-    return (hv(ix, iy, s) * (1 - u) + hv(ix + 1, iy, s) * u) * (1 - v) + (hv(ix, iy + 1, s) * (1 - u) + hv(ix + 1, iy + 1, s) * u) * v
+# 1564: das Wasserfeld steht fuer alle Bauskripte in wasser.py (hoehle.py baut den Teich daraus), hier unveraendert
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wasser
+from wasser import hv, vnn
 WIND = np.array([[1.0 if ROWS[min(max(r, R0), R1)][min(max(c, C0), C1)] in WATER else 0.0 for c in range(C0, C1 + 1)] for r in range(R0, R1 + 1)])
-def wfield(X, Y):
-    """348.6 (Befund 4b): Wasser wie MapGround.waterAt: Kacheln zwischen den Mitten weich verbunden (am Rand fortgesetzt),
-    plus Rauschen (fbm 48 Bildpunkte = 0,75 Kachel, 3 Lagen, Staerke 0,55); ueber 0,5 ist Wasser. X, Y in Kacheln."""
-    X = np.asarray(X, np.float64); Y = np.asarray(Y, np.float64)
-    fx, fy = X - 0.5, Y - 0.5; ix, iy = np.floor(fx).astype(int), np.floor(fy).astype(int)
-    u, v = fx - ix, fy - iy; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v)
-    def at(i, j): return WIND[np.clip(j, 0, NR - 1), np.clip(i, 0, NC - 1)]
-    f = (at(ix, iy) * (1 - u) + at(ix + 1, iy) * u) * (1 - v) + (at(ix, iy + 1) * (1 - u) + at(ix + 1, iy + 1) * u) * v
-    n = (vnn(X, Y, 0.75, 11) + 0.5 * vnn(X, Y, 0.375, 28) + 0.25 * vnn(X, Y, 0.1875, 45)) / 1.75
-    return f + (n - 0.5) * 0.55
+FELD = wasser.Feld(WIND)
+wfield = FELD
 def vh(X, Y):
     """Hoehe des Bodens: Boeschung zum Flussbett (-34 cm), Wasserspiegel -10 cm liegt bei w = 0,5"""
     return -34.0 * ss(0.4, 0.66, float(wfield(X, Y)))
@@ -262,7 +250,10 @@ def trocken_(p, grenze=0.36, rad=0.0):
     return q
 def ufer(p):
     """Fuss am Wasserrand, Hoehe auf Boden oder Wasserspiegel"""
-    q = trocken_(p, 0.48); X, Y = kx(q); PRUEF_WASSER['fuesse'].append(('schilf', q.x, q.y))          # Wasserspiegel (-10 cm) bei w = 0,49: Fuss am Rand, nicht im Wasser (Helfer an Runde 10)
+    q = trocken_(p, 0.48); X, Y = kx(q)
+    # 1564 (c): w < 0,48 trocken am Feld, das Bodennetz (Viertelkacheln, dazwischen linear) lag dort bis 10 cm unter dem Spiegel
+    X, Y = FELD.auf_netz_trocken(vh, X, Y, 4, -10.0); q = Vector((tx(C0) + X * TS, ty(R0) - Y * TS, q.z))
+    PRUEF_WASSER['fuesse'].append(('schilf', q.x, q.y))          # Wasserspiegel (-10 cm) bei w = 0,49: Fuss am Rand, nicht im Wasser (Helfer an Runde 10)
     return Vector((q.x, q.y, max(vh(X, Y), -10.0) - 3.0))
 # am Wasser feiner (Viertelkacheln, Ufer folgt dem Rauschen), sonst halbe Kacheln; flach, wo es grob wird: keine Risse
 # 348.6 (Runde 2a: Wasser am Ostrand lag als Platte auf der Wiese): Boden und Wasser 12 Kacheln ueber den Rand; bei 4 stand die
@@ -360,6 +351,7 @@ def reeds(c, r):
     v = int(h1(c, r, 40) * 6); kind = v % 3; rr = random.Random(1020 + v * 37 + c * 7 + r)
     ci = -0.82 if west else -0.3 - h1(c, r, 41) * 0.4; cj = -0.82 if north else -0.3 - h1(c, r, 42) * 0.4
     base = ufer(Vector((tx(c) + (1 + ci) * TS, ty(r) - (1 + cj) * TS, -10)))
+    if float(wfield(*kx(base))) >= 0.48: PRUEF_WASSER["fuesse"].pop(); return   # 1564 (c): kein Ufer in Reichweite (Fluss am Kartenrand fortgesetzt): kein Schilf mitten im Fluss
     with use('bluete_schilf'):
         for b in range(26 + (v // 3) * 10 + kind * 4):
             rad = math.sqrt(rr.random()) * 0.14 * TS; a = rr.random() * 2 * math.pi

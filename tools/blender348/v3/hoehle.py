@@ -14,7 +14,9 @@
 # alt; Farben aus MapCave.kt (rock 5E564C, rockDark 3E3832, cap 2E8C88, crystal 6A5296, bone A89A7C, plank 5E4C3A, iron 4A4440).
 # Ausgabe <OUT>/cave.glb (Meter, Kachel 1,16 m), cave-info.json wie raum.py (innen, lichter, waende).
 # Aufruf: OUT=<ordner mit tex/> KARTE=cave KARTEN=<karten.json> python -I hoehle.py   (vorher tex.py mit demselben OUT)
-import bpy, bmesh, math, os, json
+import bpy, bmesh, math, os, json, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wasser                                        # 1564: ein Wasserfeld fuer alle Bauskripte (wie dorf.py)
 from mathutils import Vector, Matrix
 
 OUT = os.environ.get('OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'))
@@ -180,34 +182,50 @@ def boden_z(x, y): return 2.5 * fbm(x / 60, y / 60, 9)                          
 
 TEICH = {(c, r) for r in range(NR) for c in range(NC) if ch(c, r) == '~'}
 SCHACHT = {(c, r) for r in range(NR) for c in range(NC) if ch(c, r) == '*'}
+# 1564 (Chef 17.11., 12:22 „Teich in der Höhle am Ufer noch eckig und kantig“; Profil Welt „Ufer rund“): das Ufer folgt dem Wasserfeld
+# aus wasser.py wie draussen (dorf.py), nicht der Kachelkante. Felskacheln am Teich zaehlen als Wasser: dort bleibt die Felswand die
+# Grenze, das Wasser laeuft unter sie. Boden mit Boeschung ins Teichbett, Wasserflaeche darueber, Sinter am runden Rand, Maske aus dem Feld.
+SPIEGEL = -9.0                                       # Wasser eine Handbreit unter dem Boden
+NAH_TEICH = {(c + i, r + j) for (c, r) in TEICH for i in (-1, 0, 1) for j in (-1, 0, 1)}
+FELD = wasser.Feld([[1.0 if (c, r) in TEICH or (fels(c, r) and any((c + i, r + j) in TEICH for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))))
+                     else 0.0 for c in range(NC)] for r in range(NR)])
+def am_teich(X, Y): return any((math.floor(X + a), math.floor(Y + b)) in NAH_TEICH for a in (-1e-6, 1e-6) for b in (-1e-6, 1e-6))
+def boden_h(X, Y):
+    """Hoehe des Bodens (cm) bei X, Y (Kacheln): kaum uneben, am Teich die Boeschung ins Bett (am Rand von NAH_TEICH ist sie 0)"""
+    return boden_z(X * TS, -Y * TS) + (FELD.boeschung(X, Y) if am_teich(X, Y) else 0.0)
+def trocken(p, rad=0.0):
+    """1564: Fuss am Teich aufs Trockene (w < 0,4: Boden flach, auch im Umkreis rad Kacheln); sonst unveraendert"""
+    if (math.floor(p.x / TS), math.floor(-p.y / TS)) not in NAH_TEICH: return p
+    X, Y = FELD.trocken(p.x / TS, -p.y / TS, grenze=0.4, rad=rad)
+    return Vector((X * TS, -Y * TS, p.z))
 for r in range(NR + AUSSEN):
     for c in range(NC):
         z = ch(c, r)
-        if z in FELS or z == '~': continue
+        if z in FELS: continue
         P = part('Grund_' + stueck(c, min(r, NR - 1)))
-        n = 5                                        # Abgleich: Pfuetzen und Moos brauchen feinere Ecken (3 -> 5)
+        n = 8 if (c, r) in NAH_TEICH else 5          # Abgleich: Pfuetzen und Moos brauchen feinere Ecken (3 -> 5); 1564 am Teich 8
         for i in range(n):
             for j in range(n):
-                x0 = tx(c) + TS * i / n; x1 = tx(c) + TS * (i + 1) / n; y0 = ty(r) - TS * j / n; y1 = ty(r) - TS * (j + 1) / n
-                q = [Vector((x0, y1, 0)), Vector((x1, y1, 0)), Vector((x1, y0, 0)), Vector((x0, y0, 0))]
-                for v in q: v.z = boden_z(v.x, v.y)
+                X0, X1, Y0, Y1 = c + i / n, c + (i + 1) / n, r + j / n, r + (j + 1) / n
+                q = [Vector((X0 * TS, -Y1 * TS, boden_h(X0, Y1))), Vector((X1 * TS, -Y1 * TS, boden_h(X1, Y1))),
+                     Vector((X1 * TS, -Y0 * TS, boden_h(X1, Y0))), Vector((X0 * TS, -Y0 * TS, boden_h(X0, Y0)))]
                 add_face(P, q, boden_ton, 'erde')
 
-# Teich (alt WATER in der Hoehle): Wasser eine Handbreit unter dem Boden, Rand aus Sinter
-for (c, r) in TEICH:
-    P = part('Ding_' + stueck(c, r))
-    w = -9.0
+# Teich (alt WATER in der Hoehle): Wasser eine Handbreit unter dem Boden ueber Teich und begehbaren Nachbarn (der Boden deckt, wo er
+# hoeher liegt), Rand aus Sinter entlang der runden Uferlinie
+for (c, r) in sorted(NAH_TEICH):
+    if fels(c, r): continue
+    w = SPIEGEL
     q = [Vector((tx(c), ty(r + 1), w)), Vector((tx(c + 1), ty(r + 1), w)), Vector((tx(c + 1), ty(r), w)), Vector((tx(c), ty(r), w))]
     # Abgleich (Pruefer Lauf 2: Teich ein schwarzes Loch): Wasser mit Glanz und Stroemung wie im Wald (wasser.gdshader, Maske)
     add_face(part('Wasser_Teich'), q, lambda p, n: sc(lin(0x0C161C), 0.8 + 0.4 * vn(p.x / 50, p.y / 50, 7)), 'weiss')
-    for dc, dr, a, b in ((0, -1, (0, 0), (1, 0)), (0, 1, (0, 1), (1, 1)), (-1, 0, (0, 0), (0, 1)), (1, 0, (1, 0), (1, 1))):
-        if (c + dc, r + dr) in TEICH or fels(c + dc, r + dr): continue
-        pa = Vector((tx(c + a[0]), ty(r + a[1]), 0)); pb = Vector((tx(c + b[0]), ty(r + b[1]), 0))
-        quad(P, pa + Vector((0, 0, w - 2)), pb + Vector((0, 0, w - 2)), pb, pa, lambda p, n: sc(SINTER, 0.6), 'weiss', Vector((-dc, dr, 0)))
-        for k in range(4):                                                                  # Sinterwulst am Ufer
-            t = (k + 0.5) / 4
-            q0 = pa + (pb - pa) * t + Vector((dc, -dr, 0)) * 6
-            klumpen(P, q0, 9 + 6 * h1(c * 4 + k, r, 31), lambda p, n: sc(SINTER, 0.75 + 0.3 * vn(p.x / 9, p.y / 9, 3)), 'weiss', seed=c + k, squash=0.45)
+# Uferlinie: w0, wo die Boeschung den Spiegel schneidet; Sinterwulst je etwa 27 cm, nicht an der Felswand
+W0 = next(0.4 + k * 0.001 for k in range(260) if -34.0 * wasser.ss(0.4, 0.66, 0.4 + k * 0.001) <= SPIEGEL)
+cs = [c for c, r in NAH_TEICH]; rs = [r for c, r in NAH_TEICH]
+for k, (X, Y) in enumerate(FELD.uferpunkte(min(cs), min(rs), max(cs) + 1, max(rs) + 1, W0, 0.23)):
+    if any(fels(math.floor(X + a), math.floor(Y + b)) for a in (-0.12, 0.12) for b in (-0.12, 0.12)): continue
+    klumpen(part('Ding_' + stueck(int(X), int(Y))), Vector((X * TS, -Y * TS, SPIEGEL + 1)), 9 + 6 * h1(int(X * 8), int(Y * 8), 31),
+            lambda p, n: sc(SINTER, 0.75 + 0.3 * vn(p.x / 9, p.y / 9, 3)), 'weiss', seed=k, squash=0.45)
 
 # ---------------------------------------------------------------- Waende
 SEITEN = {   # Nachbar, Linie (von, nach), nach innen (Blender)
@@ -404,10 +422,10 @@ def fuss(art, p): PRUEF_WASSER['fuesse'].append((art, p.x, p.y))
 def tropfstein(c, r):
     """Tropfsteine (STALAGMITE): ein grosser, ein, zwei kleine, rau und gerieft"""
     P = part('Ding_' + stueck(c, r))
-    m = mitte(c, r)
+    m = trocken(mitte(c, r), 0.35)                         # 1564: am Teich aufs Trockene
     for k in range(1 + int(h1(c, r, 51) * 2.5)):
         gross = k == 0
-        p = m + Vector(((h1(c, r + k, 52) - 0.5) * (20 if gross else 70), (h1(c + k, r, 53) - 0.5) * (20 if gross else 70), -2))
+        p = m + Vector(((h1(c, r + k, 52) - 0.5) * (20 if gross else 70), (h1(c + k, r, 53) - 0.5) * (20 if gross else 70), -2)); p = trocken(p)
         fuss('tropfstein', p)
         rb = (34 + 10 * h1(c, r, 54)) if gross else (12 + 8 * h1(c + k, r, 55)); hh = (150 + 50 * h1(c, r, 56)) if gross else (40 + 40 * h1(c, k, 57))
         lagen = 6; seg = 9
@@ -432,14 +450,14 @@ def geroell(c, r):
     P = part('Ding_' + stueck(c, r))
     for k in range(8 + int(h1(c, r, 61) * 5)):
         g = 6 + 20 * h1(c * 13 + k, r, 62) ** 2 * (1.6 if k == 0 else 1.0)
-        p = mitte(c, r) + Vector(((h1(c, r * 7 + k, 63) - 0.5) * 95, (h1(c * 7 + k, r, 64) - 0.5) * 95, 0)); fuss('geroell', p)
+        p = trocken(mitte(c, r) + Vector(((h1(c, r * 7 + k, 63) - 0.5) * 95, (h1(c * 7 + k, r, 64) - 0.5) * 95, 0))); fuss('geroell', p)
         klumpen(P, p, g, lambda q, nn: sc(mixc(ROCK_D, SINTER, vn(q.x / 12, q.y / 12, 65)), 0.95), 'weiss', seed=c * 31 + r + k, squash=0.6, rau=0.35)
         if g > 14: schatten(p, g * 1.6, g * 1.3, 0.45)
 
 def fels_brocken(c, r):
     """Felsbrocken (ROCK, alt MapCave boulder 3 Looks): einer rund, einer vom Frost gespalten, eine Platte von der Decke auf einem Stein"""
     P = part('Ding_' + stueck(c, r))
-    m = mitte(c, r); v = int(h1(c, r, 66) * 3)
+    m = trocken(mitte(c, r), 0.45); v = int(h1(c, r, 66) * 3)
     ton = lambda q, nn: sc(mixc(ROCK_D, ROCK, 0.3 + 0.7 * vn(q.x / 20, q.z / 16, 67)), 0.8 + 0.3 * max(0.0, nn.z))
     if v == 0:
         klumpen(P, m, 48, ton, 'weiss', seed=c + r, squash=0.75, rau=0.3, n=11, lagen=7)
@@ -454,11 +472,11 @@ def fels_brocken(c, r):
 def knochen(c, r):
     """Knochen (BONES): lange Knochen kreuz und quer, Rippen, ein Schaedel"""
     P = part('Ding_' + stueck(c, r))
-    m = mitte(c, r)
+    m = trocken(mitte(c, r), 0.35)
     ton = lambda q, nn: sc(mixc(KNOCHEN_D, KNOCHEN, 0.5 + 0.5 * max(0.0, nn.z)), 0.95)
     for k in range(3 + int(h1(c, r, 71) * 3)):
         a = h1(c, r + k, 72) * math.pi
-        p = m + Vector(((h1(c + k, r, 73) - 0.5) * 70, (h1(c, r + k * 3, 74) - 0.5) * 70, 3)); fuss('knochen', p)
+        p = trocken(m + Vector(((h1(c + k, r, 73) - 0.5) * 70, (h1(c, r + k * 3, 74) - 0.5) * 70, 3))); fuss('knochen', p)
         d = Vector((math.cos(a), math.sin(a), 0)); L_ = 26 + 18 * h1(k, c, 75)
         zylinder(P, p - d * L_ / 2, 2.4, L_, 6, ton, 'weiss', achse=d)
         for sg in (-1, 1): klumpen(P, p + d * sg * L_ / 2 + Vector((0, 0, 0.5)), 4.2, ton, 'weiss', seed=k + sg, squash=0.8, n=6, lagen=4)
@@ -522,8 +540,9 @@ def truhe(c, r):
     P = part('Ding_' + stueck(c, r))
     v = art_alt(c, r)
     a = math.radians(-14 + 28 * h1(c, r, 101))
-    M = Matrix.Translation(mitte(c, r)) @ Matrix.Rotation(a, 4, 'Z')
-    schatten(mitte(c, r), 56, 42, 0.25)                         # alt: weit um die Kiste, damit sie sich vom dunklen Boden abhebt
+    m_ = trocken(mitte(c, r), 0.4)                               # 1564: am Teich aufs Trockene
+    M = Matrix.Translation(m_) @ Matrix.Rotation(a, 4, 'Z')
+    schatten(m_, 56, 42, 0.25)                         # alt: weit um die Kiste, damit sie sich vom dunklen Boden abhebt
     hz = 1.0 if v != 1 else 0.7
     box(P, (-36, -23, 0), (36, 23, 30), lambda q, nn: sc(HOLZ, 1.2 * hz * (0.85 + 0.3 * vn(q.x / 7, q.z / 3, 103))), 'bretter', M=M)
     box(P, (-37, -24, 30), (37, 24, 36), lambda q, nn: sc(HOLZ, 1.3 * hz), 'bretter', M=M)               # Rand des Deckels
@@ -561,7 +580,7 @@ def truhe(c, r):
 def pilze(c, r):
     """Leuchtpilze (GLOWSHROOM): drei bis sechs, Huete tuerkis leuchtend (lichter „schein“ 60E8D8)"""
     P = part('Ding_' + stueck(c, r))
-    m = mitte(c, r); v = int(h1(c, r, 110) * 3)                 # Abgleich: drei Looks wie alt (MapCaveIso 848)
+    m = trocken(mitte(c, r), 0.35); v = int(h1(c, r, 110) * 3)                 # Abgleich: drei Looks wie alt (MapCaveIso 848)
     if v == 2:                                                   # morscher Stumpf, Schwaemme daran
         zylinder(P, m, 20, 44, 9, lambda q, nn: sc(HOLZ_D, 0.55 + 0.25 * vn(q.z / 8, q.x / 8, 116)), 'holz', r2=17)
         for k in range(5):
@@ -569,7 +588,7 @@ def pilze(c, r):
             klumpen(P, m + Vector((math.cos(a) * 21, math.sin(a) * 21, z)), 8 + 4 * h1(c + k, r, 119), lambda q, nn: sc(PILZ_HUT, 1.2), 'leucht_pilz', seed=k, squash=0.3, rau=0.15, n=8, lagen=3)
         schatten(m, 40, 34)
     for k in range(3 + int(h1(c, r, 111) * 4) if v < 2 else 3):
-        p = m + Vector(((h1(c + k, r, 112) - 0.5) * 80, (h1(c, r + k, 113) - 0.5) * 80, 0)); fuss('pilz', p)
+        p = trocken(m + Vector(((h1(c + k, r, 112) - 0.5) * 80, (h1(c, r + k, 113) - 0.5) * 80, 0))); fuss('pilz', p)
         hh = (8 + 18 * h1(c, k, 114)) * (2.2 if v == 1 else 1.0); rr = 5 + 8 * h1(k, r, 115)
         zylinder(P, p, 1.6 + rr * 0.12, hh, 6, PILZ_STIEL, 'weiss', r2=1.2 + rr * 0.1)
         klumpen(P, p + Vector((0, 0, hh)), rr, lambda q, nn: sc(PILZ_HUT, 1.2), 'leucht_pilz', seed=c * 5 + k, squash=0.45, rau=0.1, n=8, lagen=4)
@@ -788,15 +807,11 @@ json.dump(info, open(os.path.join(OUT, ID + '-info.json'), 'w'), indent=0)
 json.dump(PRUEF_WASSER, open(os.path.join(OUT, ID + '-wasser.json'), 'w'))                 # 1564 pruef_wasser.py
 PX = 16                                                                                      # Bildpunkte je Kachel
 img = bpy.data.images.new('maske', NC * PX, NR * PX, alpha=True)
-pix = [0.0] * (NC * PX * NR * PX * 4)
-for y in range(NR * PX):
-    for x in range(NC * PX):
-        c, r = x // PX, y // PX
-        if (c, r) not in TEICH: continue
-        d = min(min(x % PX, PX - 1 - x % PX) if any((c + dc, r) not in TEICH for dc in (-1, 1)) else PX,
-                min(y % PX, PX - 1 - y % PX) if any((c, r + dr) not in TEICH for dr in (-1, 1)) else PX)
-        i = ((NR * PX - 1 - y) * NC * PX + x) * 4                                             # Blender: Zeile 0 unten
-        pix[i + 3] = 0.5 + 0.5 * min(1.0, d / (PX * 0.6))
+# 1564: Alpha = Wasserfeld (Tiefe fuer wasser.gdshader, Wasser ab 0,5) wie dorf.py, vorher nach Abstand zur Kachelkante
+import numpy as np
+yy, xx = np.mgrid[0:NR * PX, 0:NC * PX].astype(np.float64)
+pix = np.zeros((NR * PX, NC * PX, 4), np.float32); pix[..., 3] = FELD.maske((xx + 0.5) / PX, (yy + 0.5) / PX)[::-1]   # Blender: Zeile 0 unten
+pix = pix.ravel().tolist()
 img.pixels = pix
 img.filepath_raw = os.path.join(OUT, ID + '-boden-maske.png'); img.file_format = 'PNG'; img.save()
 # 1270.4 (1270 A, Chef 15.11., 10:51 „vorberechnetes Licht (Innenräume, Höhle)“; 16.11., 17:32 👍 auf den Film): immer an, GEBACKEN=0 aus.
