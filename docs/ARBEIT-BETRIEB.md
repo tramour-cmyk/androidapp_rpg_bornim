@@ -127,3 +127,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 16:33 02.12.: Startsperre 16:33 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2157 Uwe, Kampf 2046 Vera, Kampf 2156 Wanda, Arbeitsplaner 2152 Zacharias, Sokrates 2188.1)
 - 16:38 02.12.: Stundenuhr Disponent-Lauf neu angelegt trig_01Qw7EyBqBBTe75kiLbigBeN (:39, an …zSA1gw, Chef 16:37 „Lege all deine Uhren an, die du brauchst“); alte trig_01MRcM5SoiDFnCrTwNjiLJ2v abgeschaltet.
 - 16:40 02.12.: Startsperre 16:40 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2157 Uwe, Kampf 2046 Vera, Kampf 2156 Wanda, Arbeitsplaner 2152 Zacharias)
+- 17:36 02.12.: Startsperre 17:36 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2188 Uwe, Kampf 2188.1 Vera, Arbeitsplaner 2183 Werner)
