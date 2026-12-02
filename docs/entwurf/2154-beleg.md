@@ -88,3 +88,14 @@ Aus dem Lauf in den Stand wie `_turn` (wolf_mess_438: im „Rennen“ ragte der 
   weil der Platz seit Bild 1987 als offen gilt; neu schließt ein Tritt von 0,03 m bei Bild 2020 den offenen Platz.
 - tools/t logik: alt 199 gut, 3 rot (nur lyra_635 gesichert); neu 201 gut, 1 rot (wolf_mess_438, s. o.).
 - Bild: alt `docs/entwurf/2154-grak-alt.png` (Grak +60° Seed 7, Spielkamera 540 × 1170); neu nicht gemacht (Laufbremse 1766).
+
+## Nachtrag nach nein Fritz 06:10 (Elke, 02.12., 06:15)
+
+Jede Art allein (`GEGNER=<Art>`, Seed 7 und 9, 46 Läufe je Stand, mit Kaufmodellen):
+- 102e06c512: 4 Fehler: GRAK 7 (117° neben merc), GOBLINS 9 gob1 (61° neben hero, Rand −0,05 m), SCOUTS 9 gob1 (138° neben merc,
+  Rand 2,33 m), SLUGS 7 slug (52° neben hero, Rand 0,61 m).
+- 754ee9d578: 3 Fehler: GOBLINS 9, SCOUTS 9, SLUGS 7 wie oben; GRAK behoben. Im Lauf aller Arten zusammen tauchen sie nicht auf.
+- Heimdrehungen ohne Tritt (neu): GOBLINS 9 gob1 k 0,125; SLUGS 7 slug k 0,5; KOBOLDS 9 gob2 viermal (k 0; 0; 0; 0,25).
+  Gründe je Richtung (SCHAU_TRITT, nicht committet): gob2 steckt schon 0,38–0,43 m (zweimal) bzw. 0,08 m in einer Figur, jeder Tritt
+  weg vom Feind bleibt tiefer als jetzt, die übrigen Richtungen gehen näher an den Feind; slug: Luft unter PLATZ_LUFT 0,10 m
+  oder näher am Feind oder nicht im Bild. SCOUTS 9 hat keine gekürzte Heimdrehung: andere Ursache, nicht gesucht.
