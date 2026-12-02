@@ -8,6 +8,7 @@ const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
 const Signatur = preload("res://kampf/signatur.gd")
 const FPS := 30.0
+const WEITER_M := 1.2     # Wolf 2 und 3 so viel weiter weg als ihr Angriffsplatz
 
 var kf
 
@@ -65,6 +66,10 @@ func _lauf() -> void:
 		if not kf.busy and not kf.playing and kf.beats.is_empty() and kf.mars.outcome == "ONGOING" and kf.mars.pilot_next():
 			kf.go_on()
 		# erst im Zug des Helden: Wolf 1 hat 1 Leben, ohne Abwehr, und fällt durch den Helden; Wolf 2 und 3 links neben ihn
+		if OS.get_environment("BLICK_SPUR") != "" and n % 15 == 0 and n > 780:
+			var g = kf.figures["hero"]
+			var ng = g.gegner_ruhe()
+			print("SPUR %.1f s hero %s Rumpf %.0f°, nächster %s %s" % [n / FPS, g.anim.current_animation, rad_to_deg(g.rotation.y), ng.fighter.id if ng else "-", ("%.0f°" % rad_to_deg(atan2(ng.position.x - g.position.x, ng.position.z - g.position.z))) if ng else ""])
 		var c = kf.mars.current()
 		if not schwach and c != null and str(c.id) == "hero":
 			schwach = true
@@ -97,6 +102,7 @@ func _links_stellen() -> void:
 		var abstand: float = f.angriffsplatz_m(h, false)
 		if not is_finite(abstand) or abstand <= 0.0:
 			abstand = 2.4 * f._scale()
+		abstand += WEITER_M     # Prüfer Dirk 11:35: weiter als Wolf 1, so blickt Ansgar bis zu dessen Tod zu Wolf 1, erst dann dreht er
 		if f.tween and f.tween.is_running():
 			f.tween.kill()
 		var pos: Vector3 = h.position + vor.rotated(Vector3.UP, deg_to_rad(winkel[id])) * abstand

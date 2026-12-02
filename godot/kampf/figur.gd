@@ -1099,8 +1099,8 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 		if zg.length() > 0.01:
 			d = zg.normalized()
 		# 2179 (Chef 02.12., 07:18: „nicht wieder Lego-Figuren auf der Stelle drehen“): die Partei dreht in Ruhe mit Schritten
-		if fighter.monster == null and not sofort and _wende_da():
-			return
+		if fighter.monster == null and not sofort:
+			return     # Dreh in _partei_blick: mit Drehen_L/R, ohne Kaufmodell nach und nach (Prüfer Dirk 11:35)
 	elif dir == Vector3.ZERO and aim != null and is_instance_valid(aim) and kampfort and (kampfort.platz_eigen.has(fighter.id) \
 			or angesagt != null and aim.clearance(position) <= kampfort.KONTAKT_M * _scale()):
 		var zu := Vector3(aim.position.x - position.x, 0.0, aim.position.z - position.z)
@@ -1652,7 +1652,7 @@ func _partei_blick(dt: float) -> void:
 				blick_soll = NAN
 				blick_dps = PARTEI_DREH_DPS
 			return
-	if anim == null or not _wende_da():
+	if anim == null:
 		return
 	if wende != "":
 		var k: PackedFloat32Array = _wende_kurve[wende]
@@ -1681,7 +1681,7 @@ func _partei_blick(dt: float) -> void:
 		return
 	var blick := atan2(zg.x, zg.y)
 	var rest := angle_difference(rotation.y, blick)
-	if absf(rest) > Leute.WENDE_AB:
+	if absf(rest) > Leute.WENDE_AB and _wende_da():
 		var n := _wende_von(rest)
 		if n != "":
 			wende = n
@@ -3793,7 +3793,10 @@ func _back_home(back: float, skip) -> void:
 		var bh := Arena.blick_beim_gehen(wh, true)
 		var dz := wrapf(atan2(bh.x, bh.y) - rotation.y, -PI, PI)
 		if absf(rad_to_deg(dz)) > Arena.QUER_GRAD:
-			tween.parallel().tween_property(self, "rotation:y", rotation.y + dz, minf(back, absf(rad_to_deg(dz)) / _turn_dps()))
+			# 2179 (blick_2179 ohne Kaufheld: bei kurzem Heimweg drehte die Söldnerin bis 63° in einem Bild): die Partei nie schneller als
+			# PARTEI_DREH_DPS, auch wenn die Drehung dann länger dauert als der Weg
+			var t_dz := absf(rad_to_deg(dz)) / PARTEI_DREH_DPS if fighter.monster == null else minf(back, absf(rad_to_deg(dz)) / _turn_dps())
+			tween.parallel().tween_property(self, "rotation:y", rotation.y + dz, t_dz)
 	tween.tween_callback(func(): _guard(false); _face(); _idle())
 
 
