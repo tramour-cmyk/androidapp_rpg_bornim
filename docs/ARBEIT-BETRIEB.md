@@ -122,3 +122,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 12:43 02.12.: Startsperre 12:43 Start Disponent (lauf.py)
 - 12:50 02.12.: Startsperre 12:50 Start Sokrates (selbst; Neustart auf Wunsch des Vorgängers …KvJEYUKk… 376 Tsd., lauf.py meldet „läuft schon“; Disponent-Vorgänger)
 - 13:19 02.12.: Startsperre 13:19 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2174 Uwe, Kampf 1589.5 Vera, Arbeitsplaner 2157 Werner)
+- 13:21 02.12.: Startsperre 13:21 Start Figur (lauf.py, Figur 2034 Ute)
