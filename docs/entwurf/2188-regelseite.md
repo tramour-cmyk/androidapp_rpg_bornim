@@ -1,6 +1,6 @@
 # 2188 Schritt 1: Regelseite der Ebene (Entwurf)
 
-Stand 02.12., 12:40, Entwurf zum Billigen, gegengeprüft (unbeteiligter Prüfer 12:34, eingearbeitet). Grundlage: `DESIGN-GEGNER.md` 11a (Chef 02.12., 12:00, 12:19, 12:22). Drei Schichten: Regeln → Ebene → 3D nur Darstellung (11a). **VORSCHLAG** heißt: noch nicht entschieden, Frage in Abschnitt 9.
+Stand 02.12., 12:56 (Reichweite je Angriff, Chef 12:55), Entwurf zum Billigen, gegengeprüft (unbeteiligter Prüfer 12:34, eingearbeitet). Grundlage: `DESIGN-GEGNER.md` 11a (Chef 02.12., 12:00, 12:19, 12:22). Drei Schichten: Regeln → Ebene → 3D nur Darstellung (11a). **VORSCHLAG** heißt: noch nicht entschieden, Frage in Abschnitt 9.
 
 ## 1. Ebene
 
@@ -23,7 +23,7 @@ Stand 02.12., 12:40, Entwurf zum Billigen, gegengeprüft (unbeteiligter Prüfer 
 
 ## 3. Angriffe
 
-**Regel:** Ein Nahangriff trifft, wenn die Lücke von der eigenen Vorderkante bis zur Form des Ziels höchstens die Reichweite ist. Die Reichweite ist eine feste Regelzahl je Angriffsart, nicht aus Bewegungen gemessen (11a Schritt 1). Wer die längere Waffe hat, erreicht den anderen zuerst (GEGNER 1, Abstände 2).
+**Regel:** Ein Nahangriff trifft, wenn die Lücke von der eigenen Vorderkante bis zur Form des Ziels höchstens die Reichweite ist. Die Reichweite ist eine feste Regelzahl je Angriff (Chef 02.12., 12:55): Helden und Gefährten nach ihrer Waffe, nicht nach Volk; Gegner nach ihrer festen Ausstattung, je Angriff eine Zahl (ein Gegner kann mehrere Angriffe haben, etwa Stachel und Zange). Jeder Angriff hat seine Animation; ihr Trefferbild wird einmal gemessen, die gerundete Zahl gilt danach als Regel, und die Animation muss sie treffen (Test „Ebene trifft = Bild trifft“, 11a Schritt 4). Die Tabelle unten gibt die Startwerte je Angriffsart. Wer die längere Waffe hat, erreicht den anderen zuerst (GEGNER 1, Abstände 2).
 
 **Form von oben** (Chef 02.12., 12:30): Ein Angriff hat außer der Reichweite eine Form. **Linie** (Stich, Stoß, Biss): gerade nach vorn in Blickrichtung, trifft das erste Ziel auf der Linie. **Kreisbogen von–bis** (Hieb, Schwung): Winkel von links (−) bis rechts (+) um die Blickrichtung, Halbmesser = Vorderkante + Reichweite; dazu, wann er trifft: **Anfang** (die erste Form, die der Bogen berührt) oder **Ende** (nur am Endwinkel). Ob ein Schwung mehrere trifft, regeln die Flächenangriffe später (Abschnitt 8).
 
@@ -122,7 +122,7 @@ Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `f
 
 ## 9. Fragen an den Chef (je Votum ja)
 
-1. **Angriffe:** Reichweite und Form je Angriffsart wie Tabelle Abschnitt 3; Messwerte unter 0 sind Fehler der Form; Krogg und Grak werden neu gemessen, bevor ihre Reichweite gilt?
+1. **Angriffe:** Reichweite je Angriff (Held nach Waffe, Gegner nach Ausstattung, am Trefferbild gemessen, danach fest; Chef 12:55), Startwerte und Form je Angriffsart wie Tabelle Abschnitt 3; Messwerte unter 0 sind Fehler der Form; Krogg und Grak werden neu gemessen, bevor ihre Reichweite gilt?
 2. **Weg je Zug:** Schritt 0,7 m; frei 6/3/0 Schritte, je Kerbe 3; ohne Kerben 9/6/3; DESIGN-GLUT Regel 2 wird so angepasst?
 3. **Schussweiten:** Bogen, Armbrust, Zauber 15 m (über den ganzen Kampfort); Wurf, Netz, Säure 5 m?
 4. **Schussbahn:** „deutlich kleiner“ = mindestens 0,2 m?
