@@ -132,3 +132,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 17:55 02.12.: Startsperre 17:55 Start Sokrates (selbst) Notstart auf Chefwort 17:54 „Dein Job ist es, eine neue Sokrates-Sitzung aufzumachen. Also mach das jetzt.“
 - 18:40 02.12.: Startsperre 18:40 Start Arbeitsplaner, Figur, Figur, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2188 Uwe, Figur 2034 Vera, Figur 2074 Wiebke, Arbeitsplaner 2183 Zacharias, Sokrates 1989)
 - 19:40 02.12.: Startsperre 19:40 Start Arbeitsplaner, Figur, Figur, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2188 Uwe, Figur 2034 Vera, Figur 2074 Wiebke, Arbeitsplaner 2183 Zacharias, Sokrates 1989)
+- 20:40 02.12.: Startsperre 20:40 Start Arbeitsplaner, Figur, Arbeitsplaner (lauf.py, Arbeitsplaner 2188 Uwe, Figur 2034 Vera, Arbeitsplaner 2183 Werner)
