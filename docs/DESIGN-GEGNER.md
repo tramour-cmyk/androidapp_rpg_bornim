@@ -132,6 +132,26 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 - Der Chef möchte den Kampf mit wechselndem Blickwinkel aufpeppen (11.11., 20:11; 17.11., 16:07). Heute gibt es im Kampfort kein Drehen, nur den Zoom beim Schlag (`kampfort.gd` `_hit_camera`; Verweis: Sokrates 2166).
 - Die Kamera bleibt ein eigenes großes Vorhaben (1402): erst eine Vorlage, dann das Gespräch, erst dann Code. Weil die Regeln in der Arena gelten (Abschnitt 1), hängt dieses Regelblatt nicht von ihr ab.
 
+## 11a. Ebene zuerst (Vorgang 2188; Chef 02.12., 12:00, 12:19, 12:22; gilt vor Abschnitt 11 Stufe 3)
+
+**Chef 02.12., 12:00:** „Also, was du jetzt da geschrieben hast und dein Taktikexperte dazu ausgeführt hat, überzeugt mich auf jeden Fall. Nachhalten, wichtig für die Umsetzung.“ Anlass: Heute entscheiden Regeln (Kreise, Gegner ohne Reichweite) und Bild (Körperform, Bisslänge, `ohne_biss`) getrennt, ob gebissen wird; das verstößt gegen Abschnitt 1 „nie im Bild“.
+
+**Drei Schichten in dieser Reihenfolge:** Regeln → Ebene (x/y, Formen, Reichweite je Angriff, Kollision) → 3D nur Darstellung.
+
+1. **Regelseite** (Sokrates, Chef billigt; Deckel 5 $): Reichweite je Angriffsart als feste Regelzahl (Biss, Klaue, Hauer, Faust, Dolch, Schwerthieb, Stich, Stab, Speer, große Waffe), nicht aus Bewegungen gemessen; Schussweiten; Weg je Zug (Widerspruch `DESIGN-GLUT.md` Regel 2 gegen `werte.json` klären); Zugfolge; Ausweichen statt Warten; Schussbahn.
+2. **Ebene rechnet allein** (Deckel 50 $): Punkte entstehen nur in der Ebene, 3D liest sie ab (2147 wird umgedreht); alte Kreisrechnungen (`luecke_alt`, `reichweite_nah`) raus; je Handlung ein Test mit Kollision: Heranrücken, Platz finden, Angriff, Absetzen, Ausweichen, Flucht, Schussbahn.
+3. **Draufsicht-Film** für den Chef (Deckel 15 $): gezeichnet aus den Punkten der Spiel-Ebene (keine zweite Rechnung), Wolfsrudel und Goblins gegen die Gruppe.
+4. **3D spielt nur ab** (Deckel 50 $): `angriffsplatz_m`, `hieb_plan`, `ohne_biss`/`_arena_biss`, `_rudel_plaetze` fliegen raus oder lesen nur die Ebene; Test „Ebene trifft = Bild trifft“; reicht eine Bewegung nicht, rückt das Modell nach, die Regel bleibt.
+5. **Flicken neu messen:** 709, 2181, 2175, 2177, 2178, 2180, 2185, 2098, Kobold-Weg (2184) ruhen bis Schritt 4.
+
+**Gerüst von Anfang an** (damit spätere Taktik ohne Umbau dazukommt): (1) feste x/y je Kampfort statt „längs zum Gegner“; (2) Blickrichtung jeder Figur; (3) Hindernisse als Formen mit sperrt Weg, sperrt Schuss, gibt Deckung, dazu Höhe; Liste anfangs leer, jede Rechnung fragt sie ab; (4) Rand des Kampforts als Form und Fluchtziel; (5) Wege Schritt für Schritt, unterbrechbar (Wachschuss, später freier Schlag); (6) Zufall nur in der Ebene, ein Seed; (7) Rechnung 444 auf derselben Ebene.
+
+**Schussbahn mit Höhe** (Chef 12:19: „Ja, so machen.“; Anlass 12:08 „so ein langer Elf schießt über einen Halbling oder Zwerg drüber“): Jede Form trägt eine Höhe. Ein Schuss geht über eine deutlich kleinere Figur hinweg (Elf über Zwerg, Hügelvolk, Wolf, Ratte; Krogg über Goblins); wer überschossen wird, gibt keine Deckung. Sonst nicht durch eigene Leute: Seitschritt oder anderes Ziel. Für Helden wie Gegner. Ersetzt im Kopf von `regeln/arena.gd` „Schüsse gehen über Wesen hinweg“.
+
+**Später** (eigene Vorgänge nach Schritt 4): Deckung hinter Fels und Baum, Flanke und Rücken, freier Schlag beim Vorbeilaufen, Bodenkosten, Sichtlinie, Flächenangriffe.
+
+**Reihe vom 30.11. (Arena-Kampf mit Kerben) eingeordnet** (Chef 12:22: „Ja, dann machen wir die Reihe so“): erledigt bleibt 2151, 2150, 2148, 2065, 1588; 2147 wird in Schritt 2 umgedreht; 2152, 2156, 2157 gehen in Schritt 2 auf; Kerben einschalten erst nach Schritt 2; Film großer Schlag und Bosse 1589.5 nach Schritt 4; 709 ruht bis Schritt 4; 1607 läuft unabhängig; andere Bereiche nur auf freiem Platz der zwei Fachkräfte.
+
 ## 11. Bau (Perikles 22:15, entschieden mit 1589.1 A)
 
 Je Stufe ein Vorgang mit eigenem Build, ab Sa 21.11., 20:00 (vorher Stillstand, 1594); nichts davon in Build 299.
