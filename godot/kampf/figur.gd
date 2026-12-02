@@ -1632,7 +1632,6 @@ func _drehe_vor(dir: Vector3, t: float) -> void:
 	if n == "":
 		return
 	var k: PackedFloat32Array = _wende_kurve[n]
-	_ruhe_merken()
 	anim.play(n, Leute.WENDE_BLEND)
 	anim.seek(0.0, true)
 	anim.speed_scale = clampf(anim.get_animation(n).length * blick_dps / absf(rad_to_deg(k[k.size() - 1])), 0.7, 2.0)
@@ -1686,7 +1685,6 @@ func _partei_blick(dt: float) -> void:
 		if n != "":
 			wende = n
 			wende_start = rotation.y
-			_ruhe_merken()
 			anim.play(n, Leute.WENDE_BLEND)
 			anim.seek(0.0, true)
 			anim.speed_scale = 1.0
@@ -1708,35 +1706,6 @@ func _wende_von(rest: float) -> String:
 		if ist_halb or aus == "":
 			aus = n
 	return aus
-
-
-## 2184 (wege_15894 nach 2179: RATS wolf1 „ruecken“, KOBOLDS gob3 „hinten“): die Gegner rechnen ihren Angriffsplatz am Helden
-## (angriffsplatz_m, kampfort._rudel_plaetze) aus seinem Körper und seinen Waffen; in der Haltung der Wende (Drehen_L/R) lag der Rand
-## bis 0,18 m näher als in der Grundhaltung (2,51 statt 2,69 m), die Plätze des Rudels sprangen. Darum gilt während der Wende die
-## Grundhaltung von ihrem Beginn, mit der Figur gedreht (lokal gemerkt): [Kapseln, Waffen]
-var _ruhe_lok := []
-var _ruhe_messen := false
-func _ruhe_merken() -> void:
-	_ruhe_lok = []
-	if anim == null or not (String(anim.current_animation) in PARTEI_GRUND):
-		return
-	var inv := global_transform.affine_inverse()
-	var ks: Array = []
-	for c in kapseln():
-		var c2: Array = c.duplicate()
-		c2[0] = inv * (c[0] as Vector3)
-		c2[1] = inv * (c[1] as Vector3)
-		ks.append(c2)
-	var ws: Array = []
-	for g in traegt():
-		ws.append([inv * (g[0] as Transform3D), g[1], g[2]])
-	_ruhe_lok = [ks, ws]
-
-
-## 2184: misst ein Gegner den Angriffsplatz, steht die Figur in einer Wende, gilt ihre Grundhaltung (an: true); zurück, ob sie gilt
-func ruhe_messen(an: bool) -> bool:
-	_ruhe_messen = an and not _ruhe_lok.is_empty() and anim != null and String(anim.current_animation).begins_with("Drehen")
-	return _ruhe_messen
 
 
 ## 438 (Messung: der Rumpf sprang in Ruhe bis 20° in einem Bild, wenn das Ziel wechselte): in Ruhe dreht ein Tier mit Pfotenhalt
@@ -4138,14 +4107,6 @@ const MENSCH_KAPSELN := [["pelvis", "spine_03", 0.17], ["spine_03", "neck_01", 0
 const TIER_DICKE := [["Tongue", 0.015], ["Jaw", 0.04], ["Ear", 0.02], ["Tail", 0.04], ["pfote", 0.04], ["Knee", 0.04], ["Ankle", 0.035], ["Leg", 0.05],
 	["Spine", 0.16], ["ROOT", 0.16], ["Neck", 0.11], ["kopf", 0.1], ["hals", 0.11], ["Head", 0.08]]
 func kapseln() -> Array:
-	if _ruhe_messen:     # 2184: Grundhaltung vom Beginn der Wende
-		var out_r: Array = []
-		for c in _ruhe_lok[0]:
-			var c2: Array = c.duplicate()
-			c2[0] = global_transform * (c[0] as Vector3)
-			c2[1] = global_transform * (c[1] as Vector3)
-			out_r.append(c2)
-		return out_r
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null:
 		return []
@@ -4630,10 +4591,6 @@ func vorne(zu: Vector3, ohne_waffen := false, bis := INF) -> float:
 ## 438: was die Figur in der Hand trägt (Schild, Klinge) als Kästen [Transform3D, AABB] (Welt), mit Namen
 func traegt() -> Array:
 	var out: Array = []
-	if _ruhe_messen:     # 2184: Grundhaltung vom Beginn der Wende
-		for g in _ruhe_lok[1]:
-			out.append([global_transform * (g[0] as Transform3D), g[1], g[2]])
-		return out
 	for at in find_children("*", "BoneAttachment3D", true, false):
 		for m in at.find_children("*", "MeshInstance3D", true, false):
 			out.append([m.global_transform, m.get_aabb(), String(at.get_meta("was", ""))])
@@ -4802,15 +4759,6 @@ func umriss_kapsel() -> Array:
 func angriffsplatz_m(other, mit_absetzen := true) -> float:
 	if fighter.monster == null or other == null:
 		return INF
-	# 2184: steht das Ziel in einer Wende (Drehen_L/R, 2179), zählt seine Grundhaltung
-	var ruhe: bool = other.has_method("ruhe_messen") and other.ruhe_messen(true)
-	var m := _angriffsplatz_m(other, mit_absetzen)
-	if ruhe:
-		other.ruhe_messen(false)
-	return m
-
-
-func _angriffsplatz_m(other, mit_absetzen: bool) -> float:
 	var zu := Vector3(position.x - other.position.x, 0.0, position.z - other.position.z)
 	var stand := INF
 	# 2174 (2024 mit 1589.4): hat er den Prankenhieb angesagt, steht er wie in _hieb nach den Maßen der Pranke, ohne Weg der Waffe
