@@ -216,7 +216,7 @@ Nicht auf die Arena warten 760 (Wolf springt beim Anspringen) und 1068 (Ring bei
 ## Code folgt (2166, Chef 01.12., 11:12; je ein Vorgang mit Film nach dem Testbuild Kampf)
 
 - Code folgt: Rückweg (Abschnitt 5) – `arena.gd` 305–307 lässt jeden Weg vom Feind weg ganz rückwärts gehen, auch lange.
-- Code folgt: Umgehen (Abschnitt 5) – `arena.gd` `_median` (heute 221–225) wartet bei versperrtem Weg, statt um die Figur herumzugehen.
+- Code folgt: Umgehen (Abschnitt 5) – `arena.gd` 376–377 und 537 wartet bei versperrtem Weg, statt um die Figur herumzugehen.
 - Code folgt: Platztausch (Abschnitt 5) – `mars.gd` 2098 tauscht jeden Nahkämpfer, der von hinten angreift, jede Runde (863).
 - Code folgt: Rudelflucht (Abschnitt 6) – `mars.gd` 2528 lässt nicht Angreifbare sofort fliehen; `arena.gd` `flucht_grund` kennt kein Rudel, das nie einen Anführer hatte; das baut 2170 Stufe 2 (Sokrates 01.12., 11:52 b).
 - Code folgt: Lesestufe der Bosse (`DESIGN-GLUT.md` 87, Punkt 19) – `kerbe.gd` 117 hebt Bosse auf `mindestens_boss` (`tools/sim444/werte.json` 42); Stufe 0 gilt auch für Bosse (Sokrates 2166).
