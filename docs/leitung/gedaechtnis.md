@@ -22,7 +22,7 @@ Sitzung: siehe Übergabe.
 - Beim Chef: Meldeweg (Telegram 17:49, zweimal gegengeprüft, trägt): 👍 = Weckzeilen-Satz ins Feld Zurück (Arbeitsplaner.md Punkt 7). Ursache: Lauf 13:43–16:33 aus, Disponent und Wache meldeten nicht laut (Kern Büro:3, Wache:7; ihnen gesagt 17:50).
 - Bei jeder Chefnachricht: list_sessions und `uebergabe.py offen Sokrates` lesen (2188.1-Ü8 lag 18:19–19:50 ungesehen).
 - 2179 gebilligt 16:38; Arne 18:09 nein (abstand_567 ohne Kaufmodelle rot), Sokrates 18:12: Karin bessert nach (Ü39, 5 $); nächstes steckt fest = Chefsache. Nach ja mischt Sokrates. 2184 geht mit. Fund Chef: Profil Kampf Handwerksregel (2179, 2188.1).
-- 2188.1 beim Chef (Obergrenze B, Telegram 19:52, 👍 = Lena berichtigt Namen 2 $). Danach 2188.2.
+- 2188.1 Chef 👍 19:58: Lena berichtigt Namen (Ü10, 2 $), Prüfer, Tafeln an Chef. Danach 2188.2.
 - Reihe (Chef 17:10): Plätze Lena, Karin; danach 2182, dann 1720 (Auftrag steht, Deckel 15 $ ab 07:34).
 - 2193 A gilt: Werkzeugstopp; Sperre in commit-pruefung beim Arbeitsplaner (2193-Ü1, 5 $).
 - 1564 auf main (d9a251d406). 1709 ruht bis 05.12., 2090 ruht (Chef).
