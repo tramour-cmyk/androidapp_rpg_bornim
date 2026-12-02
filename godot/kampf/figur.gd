@@ -195,7 +195,7 @@ func setup(f, k) -> void:
 		tritt.figur = self
 		skw.add_child(tritt)
 	_atem_an()
-	_face()
+	_face(Vector3.ZERO, true)
 	_idle()
 	_ground_shadow()
 	if art() == "dire_wolf":     # 348.7 Runde 7: Grimmzahns Augen glühen (Prüfer Runde 6: „flache rote Scheibe“)
@@ -1080,7 +1080,9 @@ func _find(n: Node, cls: String) -> Node:
 	return null
 
 
-func _face(dir := Vector3.ZERO) -> void:
+## 2179: [sofort] dreht auch Held und Gefährten in diesem Bild zum Feind (Aufstellung, Rechnung in _face_sanft); sonst drehen sie
+## mit der Drehbewegung in _process (_partei_blick)
+func _face(dir := Vector3.ZERO, sofort := false) -> void:
 	var d: Vector3 = dir if dir != Vector3.ZERO else kampfort.facing(fighter.side == "FOES")
 	# 1072, Fund t293.1 (Chef 16.11., 17:41: „dazu muss der Wolf halt auch in die richtige Richtung gucken … Orientiert sein.“): wer
 	# seinen Platz am Gegner hält, steht oft schräg oder in der Flanke; die Achse des Kampforts drehte den Rumpf dort höchstens 32° zum
@@ -1096,6 +1098,9 @@ func _face(dir := Vector3.ZERO) -> void:
 		var zg := Vector3(gg.position.x - position.x, 0.0, gg.position.z - position.z)
 		if zg.length() > 0.01:
 			d = zg.normalized()
+		# 2179 (Chef 02.12., 07:18: „nicht wieder Lego-Figuren auf der Stelle drehen“): die Partei dreht in Ruhe mit Schritten
+		if fighter.monster == null and not sofort and _wende_da():
+			return
 	elif dir == Vector3.ZERO and aim != null and is_instance_valid(aim) and kampfort and (kampfort.platz_eigen.has(fighter.id) \
 			or angesagt != null and aim.clearance(position) <= kampfort.KONTAKT_M * _scale()):
 		var zu := Vector3(aim.position.x - position.x, 0.0, aim.position.z - position.z)
@@ -1124,13 +1129,22 @@ func _face(dir := Vector3.ZERO) -> void:
 		d = d.rotated(Vector3.UP, deg_to_rad(turn))
 	if neck:
 		neck.want = look
+	# 2179 (blick_2179 am Stand main: Held und Gefährten drehten beim Losgehen, Ausholen und Zurücktreten bis 155° in einem Bild):
+	# die Partei dreht auch dorthin nach und nach (_partei_blick, PARTEI_DREH_DPS), nie in einem Bild
+	if fighter.monster == null and dir != Vector3.ZERO and not sofort:
+		blick_soll = atan2(d.x, d.z)
+		if anim and String(anim.current_animation).begins_with("Drehen"):
+			anim.speed_scale = 1.0     # Tempo der Drehbewegung (_drehe_vor) gilt nicht für die nächste
+		return
 	rotation.y = atan2(d.x, d.z)
 
 
 ## 2065: zu wem ein Gegner in Ruhe den Rumpf dreht: das Ziel seiner Ansage, sonst der nächste Feind (Rand bis zur eigenen Mitte, wie
-## kampfort._platz_am_gegner); null für Held und Gefährten, auf der Flucht und ohne Feind
+## kampfort._platz_am_gegner); null auf der Flucht und ohne Feind
+## 2179 (Chef 02.12., 07:15: „der Held selbst orientiert sich nicht zum Gegner, wenn er abwehren will oder darauf wartet, dass er
+## angegriffen wird“): dieselbe Regel für Held und Gefährten, vorher null für sie (sie blickten zur Achse des Kampforts)
 func gegner_ruhe():
-	if fighter.monster == null or flieht or kampfort == null:
+	if flieht or kampfort == null:
 		return null
 	if aim != null and is_instance_valid(aim) and not aim.down and aim.dead_at < 0:
 		return aim
@@ -1315,6 +1329,8 @@ func _process(_dt: float) -> void:
 	if not paws.is_empty():
 		_paw_shadow_update()
 	_schritt_sync(_dt)
+	if fighter.monster == null:
+		_partei_blick(_dt)
 	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht():
 		# 2065: ohne Ansage zum nächsten Feind, nach und nach wie in Ruhe (_face_sanft), nie in einem Bild
 		if halt != null or TURN_DPS_ART.has(art()) or aim == null:     # 595: die Schnecke dreht langsam, nie in einem Bild
@@ -1589,12 +1605,115 @@ func _schritt_sync(dt: float) -> void:
 	_sync_vor = position
 
 
+## 2179 (Chef 02.12., 07:15 und 07:18; Auftrag 2179): Held und Gefährten drehen in Ruhe zum nächsten Feind (gegner_ruhe) mit der
+## eigenen Drehbewegung wie die Leute im Dorf (leute.gd drehe_stehend, 1040.1, 1406): ab Leute.WENDE_AB ein Wendeschritt Drehen_L/R,
+## ab Leute.WENDE_180 Drehen180_L/R, der Knoten folgt der Kurve der Bewegung; ist das Ziel erreicht, zurück in die Grundhaltung.
+## Kleine Reste nach und nach (Leute.DREH_STEH), nie in einem Bild
+var wende := ""
+var wende_start := 0.0
+var _wende_kurve = null     # Leute.kauf_wende(anim), einmal je Figur
+const PARTEI_GRUND := ["SS_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle"]
+## 2179: Grad je Sekunde, mit denen Held und Gefährten zu einer neuen Richtung drehen (Losgehen, Ausholen): bei 30 Bildern/s 12° je Bild
+const PARTEI_DREH_DPS := 360.0
+## 2179: so schnell dreht die Partei vor dem Losgehen mit der Drehbewegung (Spitze der weichen Wende, drehen_15894: 135°/s)
+const PARTEI_DREH_VOR_DPS := 135.0
+var blick_soll := NAN
+var blick_dps := PARTEI_DREH_DPS
+
+
+## 2179: vor dem Losgehen in [t] s zu [dir] drehen, mit Drehen_L/R (Tempo der Bewegung passend zur Drehung, wie leute.gd)
+func _drehe_vor(dir: Vector3, t: float) -> void:
+	blick_soll = atan2(dir.x, dir.z)
+	var rest := angle_difference(rotation.y, blick_soll)
+	blick_dps = absf(rad_to_deg(rest)) / maxf(t, 0.05)
+	if anim == null or not _wende_da():
+		return
+	var n := _wende_von(rest)
+	if n == "":
+		return
+	var k: PackedFloat32Array = _wende_kurve[n]
+	anim.play(n, Leute.WENDE_BLEND)
+	anim.seek(0.0, true)
+	anim.speed_scale = clampf(anim.get_animation(n).length * blick_dps / absf(rad_to_deg(k[k.size() - 1])), 0.7, 2.0)
+func _wende_da() -> bool:
+	if _wende_kurve == null:
+		_wende_kurve = Leute.kauf_wende(anim) if anim != null else {}
+	return not (_wende_kurve as Dictionary).is_empty()
+
+
+func _partei_blick(dt: float) -> void:
+	if not is_nan(blick_soll):
+		if down:
+			blick_soll = NAN
+		else:
+			rotation.y = Leute.drehe(rotation.y, blick_soll, deg_to_rad(blick_dps) * dt)
+			if absf(angle_difference(rotation.y, blick_soll)) < 0.001:
+				blick_soll = NAN
+				blick_dps = PARTEI_DREH_DPS
+			return
+	if anim == null or not _wende_da():
+		return
+	if wende != "":
+		var k: PackedFloat32Array = _wende_kurve[wende]
+		if down or anim.current_animation != wende or (tween and tween.is_running()):
+			wende = ""     # eine andere Bewegung (Angriff, Abwehr, Treffer) hat übernommen; sie dreht selbst
+			return
+		var gg0 = gegner_ruhe()
+		var t := minf(anim.current_animation_position + dt * anim.speed_scale, anim.current_animation_length)
+		var soll := wende_start + Leute.kurve(k, t)
+		var blick0 := rotation.y if gg0 == null else atan2(gg0.position.x - position.x, gg0.position.z - position.z)
+		var vorbei := signf(angle_difference(soll, blick0)) != signf(k[k.size() - 1])
+		if not vorbei:
+			rotation.y = soll
+		if not vorbei and t < anim.current_animation_length - 0.02:
+			return
+		wende = ""
+		_idle()
+		return
+	if down or dead_at >= 0 or not visible or (tween and tween.is_running()) or not (String(anim.current_animation) in PARTEI_GRUND):
+		return
+	var gg = gegner_ruhe()
+	if gg == null:
+		return
+	var zg := Vector2(gg.position.x - position.x, gg.position.z - position.z)
+	if zg.length() < 0.01:
+		return
+	var blick := atan2(zg.x, zg.y)
+	var rest := angle_difference(rotation.y, blick)
+	if absf(rest) > Leute.WENDE_AB:
+		var n := _wende_von(rest)
+		if n != "":
+			wende = n
+			wende_start = rotation.y
+			anim.play(n, Leute.WENDE_BLEND)
+			anim.seek(0.0, true)
+			anim.speed_scale = 1.0
+			return
+	rotation.y = Leute.drehe(rotation.y, blick, Leute.DREH_STEH * dt)
+
+
+## 2179: Wende zur Seite von [rest] wie Leute.wende_von (ab Leute.WENDE_180 die halbe Drehung, darunter nie)
+func _wende_von(rest: float) -> String:
+	var halb := absf(rest) >= Leute.WENDE_180
+	var aus := ""
+	for n in _wende_kurve:
+		var k: PackedFloat32Array = _wende_kurve[n]
+		if signf(k[k.size() - 1]) != signf(rest) or not anim.has_animation(n):
+			continue
+		var ist_halb := String(n).begins_with("Drehen180")
+		if ist_halb and not halb:
+			continue
+		if ist_halb or aus == "":
+			aus = n
+	return aus
+
+
 ## 438 (Messung: der Rumpf sprang in Ruhe bis 20° in einem Bild, wenn das Ziel wechselte): in Ruhe dreht ein Tier mit Pfotenhalt
 ## mit Tritten zur Blickrichtung von _face(), kleine Winkel nach und nach
 const DREH_RUHE := 8.0
 func _face_sanft() -> void:
 	var r0 := rotation.y
-	_face()
+	_face(Vector3.ZERO, true)
 	var dw := wrapf(rotation.y - r0, -PI, PI)
 	rotation.y = r0
 	if absf(rad_to_deg(dw)) < 0.5:
@@ -3554,8 +3673,19 @@ func _held_schlag(other, weiter := 0.0) -> int:
 			gn = "SS_WalkForward"
 			gf = ANGRIFF_GANG
 		var von := position
+		var blick_vor: float = rotation.y if is_nan(blick_soll) else blick_soll
 		for q in pts:
 			var a: Vector3 = q - von
+			# 2179 (wege_15894 quer: aus der Ruhe zum Feind stand das neue Ziel bis 150° neben dem Blick, im Gehen drehte er zu spät):
+			# erst mit der Drehbewegung zum Weg, im Tempo der weichen Drehung (PARTEI_DREH_VOR_DPS), dann los; die Zeit zählt zum Anlauf
+			var ya := atan2(a.x, a.z)
+			var dz := absf(angle_difference(blick_vor, ya))
+			if dz > deg_to_rad(Arena.QUER_GRAD) * 0.8:
+				var t_d := rad_to_deg(dz) / PARTEI_DREH_VOR_DPS
+				tween.tween_callback(func(): _drehe_vor(a, t_d))
+				tween.tween_interval(t_d)
+				t_run += t_d
+			blick_vor = ya
 			tween.tween_callback(func():
 				_face(a)
 				_play(gn, 0.12)
