@@ -2437,7 +2437,9 @@ func _turn_home() -> float:
 		# ein Tritt beiseite während der Drehung (wie _face_sanft, 1588), weg vom Feind, dann ganz zum Ziel
 		# Reicht der Tritt während der Drehung nicht (Grak: der breite Rumpf streift den Helden schon im ersten Viertel des Schwenks),
 		# tritt er erst ganz beiseite und dreht dann
-		if k < 1.0 and not flieht:
+		# 2179 (wege_15894 SKELETONS nach Mischen mit main: skel3 trat daheim zweimal beiseite, 0,16 und 0,42 m vom Helden weg, „stur“):
+		# Untote und Krogg setzen sich nicht ab (Arena.setzt_ab), auch nicht mit dem Tritt; sie drehen gekürzt wie vor 2154
+		if k < 1.0 and not flieht and Arena.setzt_ab(String(fighter.monster.get("id", ""))):
 			var erst := false
 			var beiseite := _dreh_tritt(r, dw, g0, false, true)
 			if beiseite == Vector3.INF:
