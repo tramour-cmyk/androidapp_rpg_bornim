@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 07:14, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 07:43, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,14 +30,14 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 74 (75) | 25 | 0 | 1 | 29 | 2174 (Kampf) Testbuild-Zweig Kampf: alle geprüften Kampfzweige… |
-| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 40 (40) | 22 | 0 | 3 | 6 | 1694 (Figur) Griff einmal für alle gehaltenen Dinge: fester Gr… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (75) | 31 | 0 | 1 | 29 | 2174 (Kampf) Testbuild-Zweig Kampf: alle geprüften Kampfzweige… |
+| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 41 (40) | 24 | 0 | 3 | 7 | 1709 (Figur) Blender-Probe gemeinsam am PC des Chefs, Sonntag… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 29 (29) | 0 | 1 | 1 | 5 | 145 (Welt) Karten je Kapitel zum Drucken |
 | ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 0 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
 | ↳ **12** Bedienung und Oberfläche | 6 (6) | 0 | 0 | 0 | 3 | 531a (Oberfläche) Rückfrage: Bewegungspaket „Campfire“ für Garrick… |
 | ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 2 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
-| ↳ **6** Technik, Leistung, Build | 23 (23) | 10 | 0 | 3 | 0 | 1720 (Technik) Vordergrund deckt bis zur halben Bildfläche schwa… |
+| ↳ **6** Technik, Leistung, Build | 23 (23) | 10 | 0 | 3 | 0 | 26.1 (Technik) Durchspielbogen auswerten, Rest von 26: Gegenprob… |
 | **7** Firma: Werkzeuge und Abläufe | 108 (108) | 60 | 1 | 0 | 28 | 1983 (Werkzeug) Prüfer nimmt bis drei Aufträge: Profil Prüfer und… |
 | **8** Marktstart | 10 (10) | 0 | 0 | 0 | 5 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
 | **9** Übriges | 1 (1) | 1 | 0 | 0 | 1 | – |
@@ -47,26 +47,26 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | | heute | gestern | Woche | Monat |
 |---|---|---|---|---|
 | erledigt | 5 | 9 | 103 | 14 |
-| neu | 4 | 20 | 84 | 24 |
-| **netto** (erledigt − neu) | **+1** | **−11** | **+19** | **−10** |
-| Aufträge fertig | 3 | 22 | 87 | 25 |
-| Aufträge mit Prüfer-Ja | 4 | 14 | 77 | 18 |
+| neu | 8 | 20 | 88 | 28 |
+| **netto** (erledigt − neu) | **−3** | **−11** | **+15** | **−14** |
+| Aufträge fertig | 5 | 22 | 89 | 27 |
+| Aufträge mit Prüfer-Ja | 6 | 14 | 79 | 20 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | nichts offen in der Chefsache |
+| **Chef** | [2128](tun/2128-erlaubnis.md) tun |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | läuft: 2154 (Besetzung); 2174 Testbuild-Zweig Kampf: alle geprüften Kampfzweige in claude… (Muss); dann 8 weitere |
-| Figur | 1694 Griff einmal für alle gehaltenen Dinge: fester Griffpunkt i… (Muss); dann 8 weitere |
+| Kampf | läuft: 2154 (Besetzung); 2174 Testbuild-Zweig Kampf: alle geprüften Kampfzweige in claude… (Muss); dann 12 weitere |
+| Figur | 1709 Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ei… (Muss); dann 9 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | läuft: 1564 (Besetzung); 145 Karten je Kapitel zum Drucken (Kür) |
 | Klang | 598 Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige W… (Kür) |
 | Oberfläche | 531a Rückfrage: Bewegungspaket „Campfire“ für Garrick und Rast k… (Kür) |
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
-| Technik | 1720 Vordergrund deckt bis zur halben Bildfläche schwarz ab (Muss) |
+| Technik | 26.1 Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klass… (Kür) |
 | Werkzeug | 1983 Prüfer nimmt bis drei Aufträge: Profil Prüfer und Disponent… (Muss); dann 26 weitere |
 | Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
@@ -84,19 +84,19 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 02.12., 
 | 7 | 2152 | Kampf | Kerben auf die Arena: freier Schritt nach Tempo und weiterer Weg in Metern der… | M | 2 Kampf | gebaut, t304 ohne deine Antwort |
 | 8 | 2156 | Kampf | Kerbenrechnung weicht schon vor 2152 von glut2.py ab: Ursache finden, vor dem T… | M | 2 Kampf | gebaut, t304 ohne deine Antwort |
 | 9 | 2170 | Kampf | Abstände bauen nach Chef 01.12., 11:42: Stufe 1 messen mit Rechnung 444; Stufe… | M | 2 Kampf | gebaut, t304 ohne deine Antwort |
-| 10 | 1694 | Figur | Griff einmal für alle gehaltenen Dinge: fester Griffpunkt in der Faustmitte je… | M | 3 Figuren und Kleidung | startbar |
-| 11 | 1709 | Figur | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell, Ziel vorhe… | M | 3 Figuren und Kleidung | startbar |
-| 12 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
-| 13 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
-| 14 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
-| 15 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
-| 16 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
-| 17 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
-| 18 | 2142 | Figur | Rotes Leuchten an der rechten Schulter des Helden im Dorfbild, alt wie neu, Her… | M | 3 Figuren und Kleidung | startbar |
-| 19 | 1720 | Technik | Vordergrund deckt bis zur halben Bildfläche schwarz ab | M | 6 Technik, Leistung, Build | startbar |
-| 20 | 1983 | Werkzeug | Prüfer nimmt bis drei Aufträge: Profil Prüfer und Disponent, lauf.py gibt freie… | M | 7 Firma | startbar |
+| 10 | 2175 | Kampf | Lange Gegner setzen sich vor dem Schwenk zum anliegenden Ziel ab; dreh_1072 See… | M | 2 Kampf | startbar |
+| 11 | 2177 | Kampf | wolf3 rückt nach einem Tod 0,82 m ohne neuen Platz zurück | M | 2 Kampf | startbar |
+| 12 | 2178 | Kampf | dreh_2065 je Art allein rot: GOBLINS 9 gob1, SCOUTS 9 gob1, SLUGS 7 slug, KOBOL… | M | 2 Kampf | startbar |
+| 13 | 2181 | Kampf | Biss trifft Luft bei Spinne, Hundertfüßer, Egel, Grabhund | M | 2 Kampf | startbar |
+| 14 | 1709 | Figur | Blender-Probe gemeinsam am PC des Chefs, Sonntag 22.11.: ein Modell, Ziel vorhe… | M | 3 Figuren und Kleidung | startbar |
+| 15 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
+| 16 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
+| 17 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
+| 18 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
+| 19 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
+| 20 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
 
-Danach 190 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 87.
+Danach 193 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 88.
 ## Zu entscheiden
 
 Nichts offen.
@@ -111,7 +111,11 @@ Nichts offen.
 
 ## Zu tun
 
-Nichts offen.
+Was nur du tun kannst (Satz in einer Sitzung, Freigabe, Kauf; 275). Erledigt: Datei löschen.
+
+| Nr. | Vorrang | Bereich | Seit | Was | Wer |
+|---|---|---|---|---|---|
+| [2128](tun/2128-erlaubnis.md) | **Muss** | B Abläufe | 02.12., 07:37 | Erlaubnis für das Bauwerkzeug in die Projekteinstellungen eintragen | Sokrates |
 
 ## Offen je Rolle
 
