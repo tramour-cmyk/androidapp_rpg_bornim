@@ -110,3 +110,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 02:19 02.12.: Startsperre 02:19 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2128 Bodo; Sokrates 02:20 Platz 2). Vera 1694 archiviert, 11,13 $ gebucht (1694 gesamt 138,42 $); Ingolf prüft 1694. Platz 1 Ulf 2174.
 - 10:37 02.12.: Startsperre 10:37 Start Sokrates (lauf.py, 1989)
 - 10:38 02.12.: Startsperre 10:38 Start Prüfer (lauf.py, Prüfer 2170 Walter)
+- 11:27 02.12.: Startsperre 11:27 Start Prüfer (lauf.py, Prüfer 2179 Dirk)
