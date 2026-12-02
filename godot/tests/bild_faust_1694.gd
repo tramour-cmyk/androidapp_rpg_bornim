@@ -6,6 +6,16 @@ extends SceneTree
 #   BILDER=/tmp/x xvfb-run -a godot --rendering-driver opengl3 --path . --resolution 540x1170 -s res://tests/bild_faust_1694.gd -- bild1694
 #   (ohne Argument hinter „--“ liegt das Hauptmenü über der Welt, spiel.gd Z. 105; Lauf 30.11., 06:38)
 const WAFFEN := [["longsword", 5, "UNCOMMON"]]
+# 1694 Teil 2 (Auftrag 30.11., 19:32; Sokrates 02.12., 01:22): ALLE=1 je Art aus daten/waffen/staffel.json die erste Form (ihre Stufe),
+# BEW=Stehen oder BEW=Gehen (Gehen_<gang> wie tragen.gd), Bewegung bei 0,3 angehalten; NAME=<Kennung> statt Art-Stufe
+func _waffen() -> Array:
+	if OS.get_environment("ALLE") == "": return WAFFEN
+	var aus := []
+	var w: Dictionary = Staffel.daten().get("waffen", {})
+	for a in w:
+		if OS.get_environment("NUR_ART") != "" and String(a) != OS.get_environment("NUR_ART"): continue
+		aus.append([String(a), int(w[a][0]["ab"]), "COMMON"])
+	return aus
 const DREHUNGEN := [50.0, 80.0, 20.0, 110.0, 0.0, 140.0, 170.0, 200.0, 230.0, 260.0, 290.0, 320.0]
 
 # Erster Treffer auf der Strecke von a nach b an allen sichtbaren Netzen außer unter „ohne“ (gezeichnet, nicht Kollision;
@@ -62,8 +72,9 @@ func _lauf() -> void:
 	var nah := Camera3D.new()
 	nah.fov = 20.0
 	root.add_child(nah)
-	for i in WAFFEN.size():
-		var e: Array = WAFFEN[i]
+	var liste := _waffen()
+	for i in liste.size():
+		var e: Array = liste[i]
 		hw.ausruestung["MAIN_HAND"] = {"uid": 9100 + i, "base": e[0], "rarity": e[2], "ilvl": e[1], "guete": 0, "rolls": [], "unique": null, "name_seed": 1}
 		spiel.held_figur_neu("")
 		spiel.held.richtung = Vector3.ZERO
@@ -80,10 +91,21 @@ func _lauf() -> void:
 			spiel.kamera.gieren_ziel = gier0 + dg
 			spiel.kamera.springe()
 			for f in 40: await process_frame
-			ap.play("Stehen", 0.0); ap.seek(0.5, true); ap.speed_scale = 0.0
+			var bew := "Stehen"
+			if OS.get_environment("BEW") == "Gehen":
+				var tg: Tragen = null
+				for c in sk.get_children(): if c is Tragen and c.gang != "schildarm": tg = c
+				bew = ("Gehen_" + tg.gang) if tg and tg.gang != "" else "Gehen"
+			ap.speed_scale = 1.0
+			ap.play(bew, 0.0)
+			if OS.get_environment("ALLE") != "": ap.seek(ap.current_animation_length * 0.3, true)
+			else: ap.seek(0.5, true)
+			ap.speed_scale = 0.0
 			for f in 5: await process_frame
 			kam = root.get_viewport().get_camera_3d()
 			hand = sk.global_transform * (sk.get_bone_global_pose(sk.find_bone("middle_01_r")).origin)
+			if OS.get_environment("ALLE") != "":   # 1694 Teil 2: Mitte der Faust, wie Tragen sie stellt (Endpose), Seite der Waffe
+				for c in sk.get_children(): if c is Tragen and c.gang != "schildarm": hand = (c as Tragen).faust_welt
 			var t := _treffer(kam.global_position, hand, spiel.held)
 			var abst := kam.global_position.distance_to(hand) * 100.0
 			if t.is_empty():
