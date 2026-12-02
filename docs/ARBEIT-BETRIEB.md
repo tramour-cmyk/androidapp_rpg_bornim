@@ -116,3 +116,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 11:40 02.12.: Startsperre 11:40 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2174 Volker, Kampf 709 Anna, Arbeitsplaner 2157 Zacharias)
 - 11:43 02.12.: Startsperre 11:43 Start Kampf (selbst; Zora 2170 d,e Film; lauf.py zählt Phantom-Startsperre Kampf 11:40 mit, tatsächlich läuft nur Karin, Ulla hat 2184 abgeschlossen; Sokrates 11:44)
 - 12:02 02.12.: Disponent (Sokrates 12:02, Chef 12:00 billigt 2188 „Ebene zuerst“): Ruhe bis 2188 Schritt 4 für 709, 2181, 2175, 2177, 2178, 2180, 2185 (Stand gesetzt), 2098, Kobold-Weg; 709 A nachbessern ersetzt; Zora archiviert, Film 2170 (e) entfällt; 2188-Ü1 an Arbeitsplaner nur lesen, kein Auftrag bis Chef die Regelseite billigt; 2179, 2183 laufen weiter
+- 12:26 02.12.: Startsperre 12:26 Start Prüfer (lauf.py, Prüfer 2179 Hugo)
