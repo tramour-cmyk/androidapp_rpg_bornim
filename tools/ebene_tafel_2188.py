@@ -13,10 +13,19 @@ import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
 
-FAELLE = ["heranruecken", "platz_finden", "angriff", "absetzen", "ausweichen", "flucht", "schussbahn"]
+FAELLE = ["heranruecken", "platz_finden", "angriff", "absetzen", "ausweichen", "flucht", "schussbahn", "schussbahn_ueber",
+          "schussbahn_fels"]
 TITEL = {"heranruecken": "Heranrücken (Fels im Weg)", "platz_finden": "Platz finden", "angriff": "Angriff",
          "absetzen": "Absetzen (Fels hinten)", "ausweichen": "Ausweichen statt Warten", "flucht": "Flucht bis zum Rand",
-         "schussbahn": "Schussbahn mit Höhe"}
+         "schussbahn": "Schussbahn: eigener Mann im Weg", "schussbahn_ueber": "Schussbahn: über Kleine hinweg",
+         "schussbahn_fels": "Schussbahn: Fels im Schuss"}
+# Beschriftung in Wörtern statt Kennungen (Hinweis Prüfer 2188.2-Ü6)
+NAME = {"held": "Held", "kleriker": "Kleriker", "wolf": "Wolf", "wolf1": "Wolf 1", "wolf2": "Wolf 2", "goblin": "Goblin",
+        "kobold": "Kobold", "kobold2": "Kobold 2", "skelett": "Skelett", "ratte": "Ratte", "spaeher": "Späher",
+        "bogen": "Bogenschützin", "krieger_o": "Krieger", "krieger_u": "Krieger"}
+TUN = {"heranruecken": "rückt heran", "ausweichen": "weicht aus", "angriff": "greift an", "absetzen": "setzt sich ab",
+       "bleibt": "bleibt", "flucht": "flieht", "fort": "fort", "seitschritt": "Seitschritt", "schuss": "schießt",
+       "kein_schuss": "schießt nicht", "wartet": "wartet", "unterbrochen": "unterbrochen"}
 RAND = (10.0, 8.0)     # werte.json arena rand_m, nur zum Zeichnen des Rahmens; steht nicht in den EBENE-Zeilen
 FARBE = {"PARTY": (40, 110, 200), "FOES": (190, 50, 40)}
 
@@ -90,7 +99,7 @@ def feld(fall, zeilen, w, h, schrift, klein):
             g.ellipse([P(x - r, y + r), P(x + r, y - r)], fill=col)
         x0, y0 = P(min(a[0], b[0]) - r, max(a[1], b[1]) + r)
         x1, y1 = P(max(a[0], b[0]) + r, min(a[1], b[1]) - r)
-        belegt.append((x0, y0, x1, y1))
+        belegt.append((x0 - 3, y0 - 3, x1 + 3, y1 + 3))
         x, y, bl = float(d["x"]), float(d["y"]), math.radians(float(d["blick"]))
         vorn = float(d["vorn"])
         sp = (x + math.cos(bl) * (vorn + 0.3), y + math.sin(bl) * (vorn + 0.3))
@@ -126,11 +135,49 @@ def feld(fall, zeilen, w, h, schrift, klein):
                 g.ellipse([p[0] - 2, p[1] - 2, p[0] + 2, p[1] + 2], fill=(0, 0, 0))
         form(ende, True)
         x, y = P(float(ende["x"]), float(ende["y"]))
-        tun = [d["handlung"] for d in fz if d["handlung"] != "start"]
-        name = f + (": " + ", ".join(sorted(set(tun), key=tun.index)) if tun else "")
+        tun = [TUN.get(d["handlung"], d["handlung"]) for d in fz if d["handlung"] != "start"]
+        name = NAME.get(f, f) + (": " + ", ".join(sorted(set(tun), key=tun.index)) if tun else "")
         if any(d.get("treffer") for d in fz):
             name += " (" + "/".join("Treffer" if d["treffer"] == "ja" else "kein Treffer" for d in fz if d.get("treffer")) + ")"
         marken.append((x, y, name, (20, 20, 20)))
+    # Schüsse (Prüfer 2188.2-Ü6): grüne Linie Schütze → Ziel, überschossene Figur mit Ring, rot gestrichelt der gesperrte Schuss
+    ende_von = {}
+    start_von = {}
+    for d in zeilen:
+        if "figur" in d:
+            ende_von[d["figur"]] = d
+            start_von.setdefault(d["figur"], d)
+    for i, d in enumerate(zeilen):
+        if d.get("handlung") != "schuss":
+            continue
+        von = P(float(d["x"]), float(d["y"]))
+        ziel = ende_von[d["ziel"]]
+        nach = P(float(ziel["x"]), float(ziel["y"]))
+        g.line([von, nach], fill=(30, 140, 60), width=2)
+        strich([von, nach])
+        for u in d.get("ueber", "-").split(","):
+            if u in ende_von:
+                q = P(float(ende_von[u]["x"]), float(ende_von[u]["y"]))
+                rr = float(ende_von[u]["r"]) * m + 5
+                g.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], outline=(30, 140, 60), width=2)
+                marken.append((q[0], q[1] + rr, "überschossen", (30, 140, 60)))
+        gesperrt = d.get("statt")
+        sv = von
+        if not gesperrt and i > 0 and zeilen[i - 1].get("handlung") == "seitschritt":
+            gesperrt = d["ziel"]
+            st = start_von[d["figur"]]
+            sv = P(float(st["x"]), float(st["y"]))
+        if gesperrt and gesperrt in ende_von:
+            z2 = ende_von[gesperrt]
+            q = P(float(z2["x"]), float(z2["y"]))
+            n = max(1, int(math.dist(sv, q) / 8))
+            for j in range(0, n, 2):
+                a_ = (sv[0] + (q[0] - sv[0]) * j / n, sv[1] + (q[1] - sv[1]) * j / n)
+                b_ = (sv[0] + (q[0] - sv[0]) * (j + 1) / n, sv[1] + (q[1] - sv[1]) * (j + 1) / n)
+                g.line([a_, b_], fill=(200, 30, 30), width=2)
+            strich([sv, q])
+            mx, my = (sv[0] + q[0]) / 2, (sv[1] + q[1]) / 2
+            marken.append((mx, my, "gesperrt", (200, 30, 30)))
     g.text((6, 4), TITEL[fall], fill=(0, 0, 0), font=schrift)
     belegt.append(g.textbbox((6, 4), TITEL[fall], font=schrift))
 
@@ -171,7 +218,7 @@ def main():
     o = a.parse_args()
     z = lies(o.ausgabe)
     commit = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], capture_output=True, text=True).stdout.strip()
-    W, H = 800, 1240
+    W, H = 800, 1500
     fw, fh = 400, 300
     try:
         schrift = ImageFont.truetype("DejaVuSans.ttf", 14)
@@ -183,9 +230,10 @@ def main():
         zf = [d for d in z if d.get("fall") == fall]
         tafel.paste(feld(fall, zf, fw - 4, fh - 4, schrift, klein), ((i % 2) * fw + 2, (i // 2) * fh + 2))
     g = ImageDraw.Draw(tafel)
-    g.text((fw + 10, 3 * fh + 20), "2188.2 Ebene rechnet allein\nTafel aus den EBENE-Zeilen von\ntests/ebene_2188.gd, Commit %s\n\n"
+    g.text((fw + 10, 4 * fh + 20), "2188.2 Ebene rechnet allein\nTafel aus den EBENE-Zeilen von\ntests/ebene_2188.gd, Commit %s\n\n"
            "blau Gruppe, rot Gegner; blass Start,\nvoll Ende, Punkte je Schritt (0,7 m);\nschwarzer Strich = Blick; orange:\n"
-           "Reichweite ab Vorderkante, Linie oder\nBogen von–bis des weitesten Angriffs;\nbraun Fels mit Höhe; grau Rand 10 × 8 m" % commit, fill=(0, 0, 0), font=schrift)
+           "Reichweite ab Vorderkante, Linie oder\nBogen von–bis des weitesten Angriffs;\nbraun Fels mit Höhe; grau Rand 10 × 8 m;\n"
+           "grün Schuss, rot gestrichelt gesperrt" % commit, fill=(0, 0, 0), font=schrift)
     os.makedirs(os.path.dirname(o.aus), exist_ok=True)
     tafel.save(o.aus, "WEBP", quality=70)
     print("TAFEL %s %d Byte, %d EBENE-Zeilen, Commit %s" % (o.aus, os.path.getsize(o.aus), len(z), commit))

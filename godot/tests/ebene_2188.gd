@@ -115,12 +115,22 @@ func _angriff() -> Array:
 	var a3 := e.angriff(h, k)
 	ok("Angriff", a1 and not a2 and not a3 and _sauber(e) == "",
 		"Goblin (Schwerthieb 1,0) trifft bei Lücke %.2f; Wolf (Biss 0,4) bei Lücke %.2f nicht; Held trifft den Kobold bei Lücke %.2f nicht" % [e.luecke_vorn(g, h), e.luecke_vorn(w, h), e.luecke_vorn(h, k)])
-	# Linie trifft das erste Ziel: Kobold (Speer 1,5) hinter dem Goblin trifft nicht durch ihn hindurch
-	var k2 := e.neu("kobold2", "FOES", "Kobold", Vector2(1.2, 0.0))
+	# Linie trifft das erste Ziel (Prüfer 2188.2-Ü6): der Kobold steht so nah, dass sein Speer (1,5) den Helden ohne den Goblin träfe;
+	# Gegenprobe dieselbe Stellung ohne Goblin in einer zweiten Ebene (Fall angriff_ohne): trifft
+	var kp := Vector2(0.6, 0.0)
+	var k2 := e.neu("kobold2", "FOES", "Kobold", kp)
 	e.log_start()
 	var a4 := e.angriff(k2, h)
-	ok("Angriff", not a4, "Speer des Kobolds hinter dem Goblin: trifft nicht durch den eigenen Mann (Linie, erstes Ziel)")
-	return e.protokoll
+	var l4 := e.luecke_vorn(k2, h)
+	var r4 := float(Ebene.bester(k2)["reichweite"])
+	var o := _neu("angriff_ohne")
+	var ho := o.neu("held", "PARTY", HELD, Vector2(-1.5, 0.0))
+	var ko := o.neu("kobold2", "FOES", "Kobold", kp)
+	o.log_start()
+	var a5 := o.angriff(ko, ho)
+	ok("Angriff", not a4 and a5 and l4 <= r4 + Ebene.GLEICH and _sauber(e) == "",
+		"Speer des Kobolds (%.1f) bei Lücke %.2f zum Helden: mit dem Goblin dazwischen kein Treffer (Linie, erstes Ziel), ohne Goblin Treffer" % [r4, l4])
+	return e.protokoll + o.protokoll
 
 
 func _absetzen() -> Array:
@@ -132,14 +142,23 @@ func _absetzen() -> Array:
 	var s := e.neu("skelett", "FOES", "Skelett:schwert", Vector2(-1.0, 1.6))
 	s.blick = (h.p - s.p).angle()
 	var hinten := (w.p - h.p).normalized()
-	e.hindernisse.append({"p": w.p + hinten * 1.9 + hinten.orthogonal() * 0.35, "r": 0.35, "weg": true, "schuss": true, "deckung": true, "hoehe": 1.0})
+	var schritt := float(Arena.w()["schritt_m"])
+	# Fels genau hinter dem Wolf (Prüfer 2188.2-Ü6): der gerade Schritt zurück ist gesperrt, der schräge frei
+	var k := Ebene.kapsel(w)
+	var ende: Vector2 = k[1] if (k[1] - h.p).length() > (k[0] - h.p).length() else k[0]
+	var fels_r := 0.35
+	e.hindernisse.append({"p": ende + hinten * (float(k[2]) + fels_r + schritt * 0.5) + hinten.orthogonal() * 0.35, "r": fels_r, "weg": true, "schuss": true, "deckung": true, "hoehe": 1.0})
+	var gerade_frei := e.stellung_frei(w, w.p + hinten * schritt, (h.p - (w.p + hinten * schritt)).angle())
 	e.log_start()
 	var vor := w.p
 	var n := e.absetzen(w, h)
+	var winkel := absf(rad_to_deg(angle_difference((w.p - vor).angle(), hinten.angle())))
 	var bl := absf(rad_to_deg(angle_difference(w.blick, (h.p - w.p).angle())))
 	var ns := e.absetzen(s, h)
-	ok("Absetzen", n == int(Arena.w()["absetzen_schritte"]) and w.p.distance_to(h.p) > vor.distance_to(h.p) and bl < 1.0 and ns == 0 and _sauber(e) == "",
-		"Wolf setzt sich %d Schritt schräg am Fels vorbei ab (%.2f m), Blick zum Helden (%.0f° daneben), Skelett bleibt, nie überlappt" % [n, vor.distance_to(w.p), bl])
+	ok("Absetzen", n == int(Arena.w()["absetzen_schritte"]) and not gerade_frei and winkel > 1.0 and w.p.distance_to(h.p) > vor.distance_to(h.p)
+		and bl < 1.0 and ns == 0 and _sauber(e) == "",
+		"Fels hinter dem Wolf sperrt den geraden Schritt zurück (%s); Wolf setzt sich %d Schritt %.0f° schräg ab (%.2f m), Blick zum Helden (%.0f° daneben), Skelett bleibt, nie überlappt" % [
+			"gesperrt" if not gerade_frei else "frei", n, winkel, vor.distance_to(w.p), bl])
 	return e.protokoll
 
 
@@ -185,6 +204,7 @@ func _flucht() -> Array:
 
 
 func _schussbahn() -> Array:
+	# drei Fälle je eigene Ebene (Prüfer 2188.2-Ü6: getrennt erkennbar): schussbahn, schussbahn_ueber, schussbahn_fels
 	var e := _neu("schussbahn")
 	var h := e.neu("held", "PARTY", HELD, Vector2(-2.4, 0.0))
 	var s := e.neu("spaeher", "FOES", "Goblin-Späher", Vector2(2.9, 0.0))
@@ -195,19 +215,26 @@ func _schussbahn() -> Array:
 	ok("Schussbahn", sperrt == "goblin" and t == h and e.bahn(s, h) == "" and _sauber(e) == "",
 		"Späher (1,20 m) schießt nicht durch den Goblin (1,10 m, nur 0,10 kleiner): Seitschritt nach (%.2f, %.2f), dann frei" % [s.p.x, s.p.y])
 	# deutlich kleiner: Bogenschützin (1,75) über die Ratte (0,55) hinweg
-	var b := e.neu("bogen", "PARTY", "soeldner:ROGUE:shortbow", Vector2(-3.4, -1.5))
-	var r := e.neu("ratte", "FOES", "Riesenratte", Vector2(-0.5, -1.5))
+	var u := _neu("schussbahn_ueber")
+	var b := u.neu("bogen", "PARTY", "soeldner:ROGUE:shortbow", Vector2(-3.4, 0.0))
+	var r := u.neu("ratte", "FOES", "Riesenratte", Vector2(-0.5, 0.0))
 	r.blick = PI
-	var w := e.neu("wolf", "FOES", "Wolf", Vector2(2.6, -1.5))
-	ok("Schussbahn", e.bahn(b, w) == "" and e.schuss(b, w) == w, "Bogenschützin (1,75 m) schießt über die Ratte (0,55 m) auf den Wolf")
+	var w := u.neu("wolf", "FOES", "Wolf", Vector2(2.6, 0.0))
+	u.log_start()
+	ok("Schussbahn", u.bahn(b, w) == "" and u.schuss(b, w) == w and "ueber=ratte" in u.protokoll[-1],
+		"Bogenschützin (1,75 m) schießt über die Ratte (0,55 m) auf den Wolf")
 	# Hindernis im Schuss: hoher Fels vor dem Wolf, Seitschritt gesperrt durch Formen: anderes Ziel
-	e.hindernisse.append({"p": Vector2(1.15, -1.5), "r": 0.3, "weg": true, "schuss": true, "deckung": true, "hoehe": 2.5})
-	e.neu("stein_o", "PARTY", HELD, Vector2(-3.4, -0.75))
-	e.neu("stein_u", "PARTY", HELD, Vector2(-3.4, -2.25))
-	e.log_start()
-	var t2 := e.schuss(b, w)
-	ok("Schussbahn", e.bahn(b, w) == "hindernis" and t2 != null and t2 != w, "Fels (2,5 m) sperrt den Schuss auf den Wolf, Seitschritt zu, anderes Ziel: %s" % ("–" if t2 == null else t2.id))
-	return e.protokoll
+	var f := _neu("schussbahn_fels")
+	var b2 := f.neu("bogen", "PARTY", "soeldner:ROGUE:shortbow", Vector2(-3.4, 0.0))
+	var w2 := f.neu("wolf", "FOES", "Wolf", Vector2(2.6, 0.0))
+	f.neu("spaeher", "FOES", "Goblin-Späher", Vector2(0.4, 2.2))
+	f.hindernisse.append({"p": Vector2(1.15, 0.0), "r": 0.3, "weg": true, "schuss": true, "deckung": true, "hoehe": 2.5})
+	f.neu("krieger_o", "PARTY", HELD, Vector2(-3.4, 0.75))
+	f.neu("krieger_u", "PARTY", HELD, Vector2(-3.4, -0.75))
+	f.log_start()
+	var t2 := f.schuss(b2, w2)
+	ok("Schussbahn", f.bahn(b2, w2) == "hindernis" and t2 != null and t2 != w2, "Fels (2,5 m) sperrt den Schuss auf den Wolf, Seitschritt zu, anderes Ziel: %s" % ("–" if t2 == null else t2.id))
+	return e.protokoll + u.protokoll + f.protokoll
 
 
 # ------------------------------------------------------------------------------------------------------------- Durchlauf

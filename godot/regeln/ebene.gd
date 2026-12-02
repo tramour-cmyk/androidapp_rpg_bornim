@@ -471,7 +471,7 @@ func schuss(f: Figur, t: Figur) -> Figur:
 	for x: Figur in figuren:
 		if x != t and x.seite != f.seite and not x.fort and in_weite.call(x) and bahn(f, x) == "":
 			drehen(f, (x.p - f.p).angle())
-			_log("schuss", f, "ziel=%s anderes_ziel=ja ueber=%s" % [x.id, _ueberschossen(f, x)])
+			_log("schuss", f, "ziel=%s anderes_ziel=ja statt=%s ueber=%s" % [x.id, t.id, _ueberschossen(f, x)])
 			return x
 	_log("kein_schuss", f, "ziel=%s" % t.id)
 	return null
