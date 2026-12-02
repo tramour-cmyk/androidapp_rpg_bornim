@@ -2,6 +2,8 @@
 E Kampf · Kampf (Handy 1589.6 mit 2147; Film 1588 mit 2065, Film 2024; ohne Prüfpunkt 2157, 2152, 2156, 2098, 2170 Stufe 1, 2046) · 02.12., 04:16 · APK folgt
 Rot, bekannt, nicht melden: dreh_1072 – Seed 9: die Schnecke dreht bei Bild 655 nicht zum Helden zurück, weil das Ziel selbst den Schwenk sperrt (2175); dreh_2065 – GRAK steht +60° neben der Achse, kommt aus 2024, Behebung in 2154; wolf_mess_438 – wolf3 beißt 0,05 m in Ansgars Unterarm, wie auf `main`.
 
+Gegengelesen: Dirk (Prüfer) 02.12., 04:28 (B304-Ü5, „ja“ an 2b250c0ec7: 304.1 Schritte gegen kampf_ui.gd 1102–1146 und 1587–1597, Ziele aus Arena.erreichbar (arena.gd 107), Lage probe=WOLVES mit Testheld Wachsoldat (testmodus.gd 235, 776); 304.2 Film an 82f1dea8cf, godot/ gleich 102e06c512; nicht prüfbar 0 von 3, 304.3 wartet auf Film (B304-Ü2)).
+
 Testbuild aus `claude/kampf-testbuild` an `102e06c512` (2174 fertig, Sokrates 02.12., 04:12, 2174-Ü18) mit `main` von 04:12, ohne Konflikt, ohne Änderung an `godot/` durch `main`; ohne 709, 2170 Stufe 2, 2154, 2077, 2163. Kaufmodelle: alle 5 Blöcke Cache-Treffer (`kauf_cache.py pruefen`, 02.12., 04:14). Löst Build 303 ab (rot, ohne Testbitte).
 
 Im Bau geprüft: Kerbenrechnung auf der Arena (2152, 2156, 2157; `kerbe_930`), Grabhund bleibt am Helden (2098; `wege_15894`), Reihen-Tests auf der Arena (2046; `reihe_1305`, `tausch_1041`, `stehen_973`, `biss_1284`), Messwerte der Abstände (2170 Stufe 1; `sim444`). Kerben bleiben hinter dem Schalter `kerbe.an` (aus), im Spiel noch nicht zu sehen.
