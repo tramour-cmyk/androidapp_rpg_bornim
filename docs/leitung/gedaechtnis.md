@@ -33,4 +33,4 @@ Sitzung: siehe Übergabe.
 
 ## Übergabe
 
-- 02.12., 20:52 `…hKewGCdj`: 2179 und 2188.1 beim Prüfer (Dieter, Otto); 2194 (Marta) vor 2193; Sokrates-Runde :47 (trig_01SCQwSeoG5jVXuhzoKqszQP, an alte Sitzung gebunden: neu anlegen, alte löschen). Letzte Antwort: Startblöcke Ebene 1 für Sokrates und Disponent vorbereitet. Nachfolger: Sokrates – Leitung (02.12.).
+- 02.12., 22:50 `…PyDy41` (Vertretung seit 22:33): 2188.1 auf main; 2179 bei Prüfer Pit (7497e5238e, Film 22:45), danach Film an Chef; 2199 Nina auf 2179-Zweig; 2188.2 Nele (t logik Kauf), dann 2188.3→.5→.4; 2193 +2 $ (Chef 22:24) wartet auf Platz; 2198 beim Prüfer; 2196 Vorlage beim Chef. Letzte Antwort: Film 2179 zeigt Schritte, Prüfer zuerst. Nachfolger: Sokrates – Leitung (03.12.).
