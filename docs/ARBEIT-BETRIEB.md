@@ -130,3 +130,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 05:58 02.12.: Notstart Welt 1564 Wanda (Auftrag Knut 05:57 steht; Laufsperre lässt E Welt/Kür nicht zu; Chef 22:44 „irgendwas anderes“, Sokrates 05:54 Kür Welt 1564, ein Platz frei, Elke 2154 der andere). Startsperre 05:58 Start Welt (selbst). Bei Ablehnung von Kaufmodelle-Befehlen: Halt, nichts umgehen.
 - 06:04 02.12.: Startsperre 06:04 Start Prüfer (lauf.py, Prüfer 2154 Emil)
 - 06:26 02.12.: Notstart Welt 1564 Wiebke (Nachfolger Wanda, Zeile 1564-Ü3: Kontext voll, Bildlauf Teich alt gegen neu; Wanda …A1PyLh archiviert, 5,72 $ gebucht, 1564 gesamt 7,08 $; Laufsperre lässt E Welt/Kür nicht zu, Chef 22:44, Sokrates 05:54). Startsperre 06:26 Start Welt (selbst). Elke 2154 hat Lauf frei (Dirk 06:25).
+- 06:43 02.12.: Startsperre 06:43 Start Sokrates (selbst; Nachfolger auf Wort Sokrates 06:45, Übergabe im Gedächtnis, Vorgänger …ZuZG17D 367 Tsd.). Elke 2154, Wiebke 1564 laufen.
