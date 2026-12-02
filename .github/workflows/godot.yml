@@ -293,6 +293,8 @@ jobs:
           # 492 Blutzahnhoehle als Grundriss (hoehle.py KARTE=cave): cave.bin, cave-info.json (innen, hoehle, lichter, waende)
           KARTE=cave bl/bin/python -I tools/blender348/v3/hoehle.py > hoehle.log 2>&1 || { tail -30 hoehle.log; exit 1; }
           grep -h "GLB OK\|^NETZE\|^LICHTER" hoehle.log; cp $OUT/cave.glb $D/cave.bin && cp $OUT/cave-info.json $D/ && cp $OUT/cave-boden-maske.png $D/cave-boden-maske.bild
+          # 1564 Ufer rund, Steg und Dinge auf Land, je Karte mit Wasser (pruef_wasser.py, am gebauten Netz)
+          bl/bin/python -I tools/blender348/v3/pruef_wasser.py $OUT village forest deep_forest cave
           fi
           python3 tools/godot/kauf_cache.py merke dorf
           ls -l $D
