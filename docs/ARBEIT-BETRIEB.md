@@ -128,3 +128,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 16:38 02.12.: Stundenuhr Disponent-Lauf neu angelegt trig_01Qw7EyBqBBTe75kiLbigBeN (:39, an …zSA1gw, Chef 16:37 „Lege all deine Uhren an, die du brauchst“); alte trig_01MRcM5SoiDFnCrTwNjiLJ2v abgeschaltet.
 - 16:40 02.12.: Startsperre 16:40 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2157 Uwe, Kampf 2046 Vera, Kampf 2156 Wanda, Arbeitsplaner 2152 Zacharias)
 - 17:36 02.12.: Startsperre 17:36 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2188 Uwe, Kampf 2188.1 Vera, Arbeitsplaner 2183 Werner)
+- 17:39 02.12.: Startsperre 17:39 Start Sokrates (selbst) Notstart: lauf.py gibt bei laufender Leitung nur HINWEIS; Vorgänger …PD7M 405 Tsd., Wort „Neustart Sokrates, 37ecaee570“ 17:36
