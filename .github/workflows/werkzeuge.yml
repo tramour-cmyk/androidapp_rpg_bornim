@@ -43,6 +43,7 @@ jobs:
           python3 tools/auftrag_test.py
           python3 tools/auftrag_kopf_2129_test.py  # 2129 Commit-Prüfung hält Auftragskopf mit Name hinter der Zeit an
           python3 tools/zug_haken_test.py       # 1732 Votum ohne Gegengeprüft
+          python3 tools/zug_haken_2198_test.py  # 2198 Sokrates endet nicht bei offener Übergabe an Sokrates
           python3 tools/neustart-haken_test.py  # 1520 Schwellen je Rolle, Ford und Übergabe frei
           python3 tools/zweig_doppelt_test.py   # 1776
           python3 tools/commit_pruefung_2150_test.py  # 2150 Regel 374 Video im Zusammenführen unverändert von MERGE_HEAD
