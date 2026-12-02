@@ -564,11 +564,22 @@ static var vorn := ""
 const VORN_AB := 1.0   # Meter: die Reihe des Helden (halbe Kachel 0,58) und der Kronenrand der Nachbarn bleiben deckend
 static func vorn_werte() -> Array: return [VORN_AB if vorn != "" else -1.0, 0.0 if vorn == "B" else DURCH_A]
 var vorn_stand := Vector3(INF, INF, INF)   # 1720: Zellen und Gruppen im Vordergrund nur nach Bewegung neu waehlen
+var nebel_karte: Nebel   # 1720 (b): spiel.gd; toon blendet nur aus, wo dieser Nebel den Verdecker schwarz malt
+var _laub_nebel := false
+# 1720 (b): Nebelkarte und Kartenmass wie nebel.gd an toon (vorn_nebel, vorn_groesse, vorn_teile)
+func vorn_nebel(x: ShaderMaterial) -> void:
+	if nebel_karte == null or nebel_karte.tex == null: return
+	x.set_shader_parameter("vorn_nebel", nebel_karte.tex)
+	x.set_shader_parameter("vorn_groesse", nebel_karte.mat.get_shader_parameter("groesse"))
+	x.set_shader_parameter("vorn_teile", nebel_karte.mat.get_shader_parameter("teile"))
 func nah(_an: bool, held_pos: Vector3) -> void:
 	for m in laub: m.set_shader_parameter("cut_pos", Vector3(0, -1.0e6, 0) if ohne_loch else held_pos + Vector3(0, 0.9, 0))
 	if vorn == "":
 		zellen_nah(held_pos)
 		return
+	if not _laub_nebel and nebel_karte and nebel_karte.tex:
+		_laub_nebel = true
+		for m in laub: vorn_nebel(m)
 	var cam := kamera if kamera else get_viewport().get_camera_3d()
 	var stand := held_pos + (cam.global_transform.basis.z * 1000.0 if cam else Vector3.ZERO)
 	if stand.distance_to(vorn_stand) < 0.05: return
@@ -601,7 +612,9 @@ func gruppen_vorn(held_pos: Vector3) -> void:
 			while x:
 				x.set_shader_parameter("vorn_ab", vw[0] if v else -1.0)
 				x.set_shader_parameter("vorn_a", vw[1])
-				if v: x.set_shader_parameter("cut_pos", mitte)
+				if v:
+					x.set_shader_parameter("cut_pos", mitte)
+					vorn_nebel(x)
 				x = x.next_pass as ShaderMaterial
 		g["vorn"] = v
 
