@@ -240,7 +240,11 @@ def vh(X, Y):
 # 348.6 Runde 10 (Helfer an Lauf 35: Baum an der Kirche stand im Fluss, Schilf lief ueber das Ufer ins Wasser): das Ufer folgt dem
 # Rauschen bis 0,3 Kachel ueber die Kachelgrenze; Dinge entlang des Wasserfelds zum Land schieben, bis w unter der Grenze liegt
 def kx(p): return (p.x - tx(C0)) / TS, -(p.y - ty(R0)) / TS        # Blender (cm) -> Kacheln
+# 1564: Fusspunkte und Stegenden fuer pruef_wasser.py (<karte>-wasser.json; aendert nichts am Bau)
+PRUEF_WASSER = dict(fuesse=[], enden=[])
 def trocken(p, grenze=0.36, rad=0.0):
+    q = trocken_(p, grenze, rad); PRUEF_WASSER['fuesse'].append(('ding', q.x, q.y)); return q
+def trocken_(p, grenze=0.36, rad=0.0):
     """Punkt vom Wasser weg, bis der Boden flach ist (Boeschung ab w = 0,4), auch im Umkreis rad (Kacheln)"""
     q = p.copy()
     ring = [(0.0, 0.0)] + [(rad * math.cos(k * math.pi / 3), rad * math.sin(k * math.pi / 3)) for k in range(6)] if rad else [(0.0, 0.0)]
@@ -253,12 +257,12 @@ def trocken(p, grenze=0.36, rad=0.0):
     else:
         # Helfer an Runde 12 (Baum im Fluss bei kirche, nah): direkt am Fluss findet sich kein Umkreis von 1 Kachel ohne Wasser, der Punkt
         # pendelte am Ufer; dann mit halbem Umkreis weiter, bis der Stamm selbst trocken steht
-        if rad > 0.2: return trocken(q, grenze, rad * 0.5)
-        if rad > 0: return trocken(q, grenze, 0.0)
+        if rad > 0.2: return trocken_(q, grenze, rad * 0.5)
+        if rad > 0: return trocken_(q, grenze, 0.0)
     return q
 def ufer(p):
     """Fuss am Wasserrand, Hoehe auf Boden oder Wasserspiegel"""
-    q = trocken(p, 0.48); X, Y = kx(q)          # Wasserspiegel (-10 cm) bei w = 0,49: Fuss am Rand, nicht im Wasser (Helfer an Runde 10)
+    q = trocken_(p, 0.48); X, Y = kx(q); PRUEF_WASSER['fuesse'].append(('schilf', q.x, q.y))          # Wasserspiegel (-10 cm) bei w = 0,49: Fuss am Rand, nicht im Wasser (Helfer an Runde 10)
     return Vector((q.x, q.y, max(vh(X, Y), -10.0) - 3.0))
 # am Wasser feiner (Viertelkacheln, Ufer folgt dem Rauschen), sonst halbe Kacheln; flach, wo es grob wird: keine Risse
 # 348.6 (Runde 2a: Wasser am Ostrand lag als Platte auf der Wiese): Boden und Wasser 12 Kacheln ueber den Rand; bei 4 stand die
@@ -1867,6 +1871,7 @@ def dinge_mehr():
             if sicht.ray_cast(k + Vector((0, 0, 22)) + blick * 30, blick, 1500.0)[0] is None: q = k; break
         if q is None: continue
         print('FELS %d,%d bei %.0f,%.0f Stamm %.0f,%.0f Winkel %d%s' % (c, r, q.x, q.y, st.x, st.y, sg * w, ' allein' if allein else ''))
+        PRUEF_WASSER['fuesse'].append(('fels', q.x, q.y))
         fremd_teil('Rock_Medium_%d' % (1 + int(h1(c, r, 503) * 3)), Matrix.Translation(q + Vector((0, 0, -4)))
                    @ Matrix.Rotation(h1(c, r, 504) * 6.283, 4, 'Z') @ Matrix.Scale(g, 4), farbe=stein)
     # Kisten neben jedem Fass, in der Ecke der Fasskachel zu zwei begehbaren Nachbarn (nicht an der Hauswand), jede zweite mit
@@ -1963,6 +1968,8 @@ for r in range(R0, R1 + 1):
             sued = STEG_AUF if ch(c, r + 1) not in 'h' else 1
             with use('bretter'):
                 box(DORF, (p.x - TS / 2 - 1, p.y - TS / 2 - sued, -6), (p.x + TS / 2 + 1, p.y + TS / 2 + nord, 4), W1)
+            for y_, n_ in ((p.y + TS / 2 + nord, nord), (p.y - TS / 2 - sued, sued)):          # 1564: freie Enden fuer pruef_wasser.py
+                if n_ > 1: PRUEF_WASSER['enden'] += [('steg', p.x + dx, y_) for dx in (-TS / 2, 0.0, TS / 2)]
 
             with use('holz'):
                 for s in (-1, 1):
@@ -2395,6 +2402,7 @@ aussen = lambda c, r: not (C0 <= c <= C1 and R0 <= r <= R1)
 info['rand'] = dict(ring=RING, baeume=sorted([c - C0, r - R0] for c, r in STAMM if aussen(c, r)),
                     niedrig=sorted([c - C0, r - R0] for c, r in RAND_NIEDRIG if aussen(c, r)))
 json.dump(info, open(OUT + '/%s-info.json' % AUSGABE, 'w'), indent=0)
+json.dump(PRUEF_WASSER, open(OUT + '/%s-wasser.json' % KARTE, 'w'))                       # 1564 pruef_wasser.py
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=OUT + '/%s.glb' % AUSGABE, export_format='GLB', use_selection=True, export_vertex_color='ACTIVE',
                           export_yup=True, export_image_format='AUTO')

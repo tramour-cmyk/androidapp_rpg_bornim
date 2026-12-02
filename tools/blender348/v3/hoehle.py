@@ -399,6 +399,8 @@ def kristalle(c, r):
     LICHTER.append(dict(art='schein', farbe='B088FF', pos=list(p + n * 30), reich=2.6, kraft=0.85, wand=hoch))
 
 # ---------------------------------------------------------------- Dinge auf dem Boden
+PRUEF_WASSER = dict(fuesse=[], enden=[])                     # 1564: Fusspunkte fuer pruef_wasser.py (cave-wasser.json)
+def fuss(art, p): PRUEF_WASSER['fuesse'].append((art, p.x, p.y))
 def tropfstein(c, r):
     """Tropfsteine (STALAGMITE): ein grosser, ein, zwei kleine, rau und gerieft"""
     P = part('Ding_' + stueck(c, r))
@@ -406,6 +408,7 @@ def tropfstein(c, r):
     for k in range(1 + int(h1(c, r, 51) * 2.5)):
         gross = k == 0
         p = m + Vector(((h1(c, r + k, 52) - 0.5) * (20 if gross else 70), (h1(c + k, r, 53) - 0.5) * (20 if gross else 70), -2))
+        fuss('tropfstein', p)
         rb = (34 + 10 * h1(c, r, 54)) if gross else (12 + 8 * h1(c + k, r, 55)); hh = (150 + 50 * h1(c, r, 56)) if gross else (40 + 40 * h1(c, k, 57))
         lagen = 6; seg = 9
         ring = []
@@ -429,7 +432,7 @@ def geroell(c, r):
     P = part('Ding_' + stueck(c, r))
     for k in range(8 + int(h1(c, r, 61) * 5)):
         g = 6 + 20 * h1(c * 13 + k, r, 62) ** 2 * (1.6 if k == 0 else 1.0)
-        p = mitte(c, r) + Vector(((h1(c, r * 7 + k, 63) - 0.5) * 95, (h1(c * 7 + k, r, 64) - 0.5) * 95, 0))
+        p = mitte(c, r) + Vector(((h1(c, r * 7 + k, 63) - 0.5) * 95, (h1(c * 7 + k, r, 64) - 0.5) * 95, 0)); fuss('geroell', p)
         klumpen(P, p, g, lambda q, nn: sc(mixc(ROCK_D, SINTER, vn(q.x / 12, q.y / 12, 65)), 0.95), 'weiss', seed=c * 31 + r + k, squash=0.6, rau=0.35)
         if g > 14: schatten(p, g * 1.6, g * 1.3, 0.45)
 
@@ -455,7 +458,7 @@ def knochen(c, r):
     ton = lambda q, nn: sc(mixc(KNOCHEN_D, KNOCHEN, 0.5 + 0.5 * max(0.0, nn.z)), 0.95)
     for k in range(3 + int(h1(c, r, 71) * 3)):
         a = h1(c, r + k, 72) * math.pi
-        p = m + Vector(((h1(c + k, r, 73) - 0.5) * 70, (h1(c, r + k * 3, 74) - 0.5) * 70, 3))
+        p = m + Vector(((h1(c + k, r, 73) - 0.5) * 70, (h1(c, r + k * 3, 74) - 0.5) * 70, 3)); fuss('knochen', p)
         d = Vector((math.cos(a), math.sin(a), 0)); L_ = 26 + 18 * h1(k, c, 75)
         zylinder(P, p - d * L_ / 2, 2.4, L_, 6, ton, 'weiss', achse=d)
         for sg in (-1, 1): klumpen(P, p + d * sg * L_ / 2 + Vector((0, 0, 0.5)), 4.2, ton, 'weiss', seed=k + sg, squash=0.8, n=6, lagen=4)
@@ -566,7 +569,7 @@ def pilze(c, r):
             klumpen(P, m + Vector((math.cos(a) * 21, math.sin(a) * 21, z)), 8 + 4 * h1(c + k, r, 119), lambda q, nn: sc(PILZ_HUT, 1.2), 'leucht_pilz', seed=k, squash=0.3, rau=0.15, n=8, lagen=3)
         schatten(m, 40, 34)
     for k in range(3 + int(h1(c, r, 111) * 4) if v < 2 else 3):
-        p = m + Vector(((h1(c + k, r, 112) - 0.5) * 80, (h1(c, r + k, 113) - 0.5) * 80, 0))
+        p = m + Vector(((h1(c + k, r, 112) - 0.5) * 80, (h1(c, r + k, 113) - 0.5) * 80, 0)); fuss('pilz', p)
         hh = (8 + 18 * h1(c, k, 114)) * (2.2 if v == 1 else 1.0); rr = 5 + 8 * h1(k, r, 115)
         zylinder(P, p, 1.6 + rr * 0.12, hh, 6, PILZ_STIEL, 'weiss', r2=1.2 + rr * 0.1)
         klumpen(P, p + Vector((0, 0, hh)), rr, lambda q, nn: sc(PILZ_HUT, 1.2), 'leucht_pilz', seed=c * 5 + k, squash=0.45, rau=0.1, n=8, lagen=4)
@@ -723,7 +726,7 @@ DINGE = {'t': fackel, 'G': kristalle, 'i': tropfstein, '%': geroell, 'j': knoche
 for r in range(NR):
     for c in range(NC):
         z = ch(c, r)
-        if z in DINGE: DINGE[z](c, r)
+        if z in DINGE: DINGE[z](c, r); fuss(z, mitte(c, r))
 stuetze(); gitter(); ausgang()
 print('LICHTER', len(LICHTER), 'TEILE', len(PARTS), 'WAENDE', len(WANDLISTE))
 
@@ -782,6 +785,7 @@ info = dict(kachel_m=TS / 100.0, spalten=NC, zeilen=NR, ursprung=dict(spalte=0, 
             lichter=lichter, waende=WANDLISTE,
             hinweis='Meter; Blender: x = Spalte * Kachel, y = -Zeile * Kachel; in glTF/Godot: x gleich, z = +Zeile * Kachel')
 json.dump(info, open(os.path.join(OUT, ID + '-info.json'), 'w'), indent=0)
+json.dump(PRUEF_WASSER, open(os.path.join(OUT, ID + '-wasser.json'), 'w'))                 # 1564 pruef_wasser.py
 PX = 16                                                                                      # Bildpunkte je Kachel
 img = bpy.data.images.new('maske', NC * PX, NR * PX, alpha=True)
 pix = [0.0] * (NC * PX * NR * PX * 4)
