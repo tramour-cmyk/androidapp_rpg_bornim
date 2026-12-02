@@ -12,6 +12,10 @@ Handlungen: „absichten“ „je_art“; Begleiter: „merkmale“ „rudel“;
 daten/klang/sfx (je Anlass die Zahl der Fassungen); Auftritt: karten.json „begegnungen“ (Karte, Tag/Nacht, Anteil);
 Kampfgruppe: aufruf.gd gegner() (Aufstellung je Kartengruppe); Aussehen: Felle aus der Tabelle, Kits aus figur.gd;
 Bewegungen: Animationen der Modelle (Karte: godot/tiere/*.glb; Kampf: --modelle, die Modelle baut erst der Kampfbau).
+Kampf (2188.1, Regelseite 2188, Chef 02.12., 12:30, 13:14): je Figur aus werte.json „arena“ Form (kapsel_je_art), Höhe
+(hoehe_je_art; Held und Söldner hoehe_volk), Sichtfeld (sicht_grad, kopf_drehen_grad), Angriffe (angriffe_je_art, angriffsarten),
+Fernangriff (fern_je_art, schussweite_je); gemessene Reichweite je Figur (reichweite_je_figur) vor dem Startwert; die Ebene
+liest nur dort.
 Ändert nichts im Spiel. Build 2 (Code liest aus der Tabelle) wartet auf das neue Gegnerverhalten (1589, 1605).
 """
 import json
@@ -191,7 +195,35 @@ def luecken(figuren, modelle=False):
     return aus
 
 
-def seite(figuren, modelle=False):
+def m(x):
+    return ("%.2f" % x).rstrip("0").rstrip(".").replace(".", ",") + " m"
+
+
+def kampf_zeilen(w):
+    """2188.1: je Figur (Schlüssel wie kapsel_je_art) Form, Höhe, Sichtfeld, Angriffe mit Form und Reichweite, Fernangriff."""
+    a = w.get("arena", {})
+    kap, ang, fern = a.get("kapsel_je_art", {}), a.get("angriffe_je_art", {}), a.get("fern_je_art", {})
+    arten, sw, hoch, hv = a.get("angriffsarten", {}), a.get("schussweite_je", {}), a.get("hoehe_je_art", {}), a.get("hoehe_volk", {})
+    sicht = "%s°, Kopf drehen +%s°" % (a.get("sicht_grad", "–"), a.get("kopf_drehen_grad", "–"))
+    volk = "nach Volk (%s; Frauen × %s)" % (", ".join("%s %s" % (v, zahl(h)) for v, h in hv.items()), zahl(a.get("frau_faktor", 1.0)))
+    z = []
+    for k in sorted(kap, key=lambda x: (not x.startswith(("held:", "soeldner:")), x)):
+        f = kap[k]
+        form = "Kreis r %s" % m(f["r"]) if f.get("achse") == "kreis" else "Kapsel r %s, Länge %s, %s, vorn %s" % (m(f["r"]), m(f["laenge"]), f.get("achse"), m(f["vorn"]))
+        held = k.startswith(("held:", "soeldner:"))
+        h = volk if held else (m(hoch[k]) if k in hoch else "–")
+        al = []
+        for x in ang.get(k, []):
+            e = arten.get(x, {})
+            fo = "Linie" if e.get("form") == "linie" else "Bogen %s° bis %s°, Treffer %s" % (("%+d" % e.get("von", 0)).replace("-", "−"), "%+d" % e.get("bis", 0), "am Anfang" if e.get("treffer") == "anfang" else "am Ende")
+            rw = a.get("reichweite_je_figur", {}).get(k, {}).get(x, e.get("reichweite", 0))
+            al.append("%s (%s, %s ab Vorderkante)" % (x, fo, m(rw)))
+        fe = "%s %s" % (fern[k], m(sw[fern[k]])) if k in fern and sw.get(fern[k]) is not None else "–"
+        z.append("| `%s` | %s | %s | %s | %s | %s |" % (k, form, h, sicht, "; ".join(al) or "–", fe))
+    return z
+
+
+def seite(figuren, modelle=False, quelle=None):
     z = [ANFANG, "", "## Monster im Spiel (erzeugt, 649.2)", "",
          "Erzeugt von `tools/figuren.py` aus den Quellen, die das Spiel liest (Kopf des Werkzeugs); ändern dort, nicht hier. "
          "Klänge: Zahl der Fassungen je Anlass (Ziel drei). Bewegungen im Kampf stehen erst nach dem Kampfbau fest "
@@ -218,6 +250,12 @@ def seite(figuren, modelle=False):
             f["kennung"], f["stimme"] or "–", kl["angriff"], kl["schmerz"], kl["tod"], kl["idle"], f["treffer"] or "–",
             ", ".join(f["aussehen"]) or "Kaufhäute (erst im Kampfbau)", ", ".join(f["ruhe"] + f["sitz"]) or "–", ", ".join(f["bew_karte"]) or "–",
             (" %s |" % (", ".join(f["bew_kampf"]) or "–")) if modelle else ""))
+    if quelle is not None:
+        z += ["", "### Kampf (2188.1, Regelseite 2188)", "",
+              "Aus `werte.json` „arena“ (Chef 02.12., 12:30, 13:14). Schlüssel wie `kapsel_je_art`; Reichweite ab der eigenen Vorderkante; "
+              "Schussweite ab dem eigenen Punkt.", "",
+              "| Figur | Form von oben | Höhe | Sichtfeld | Nahangriffe (Form, Reichweite) | Fernangriff (Schussweite) |",
+              "|---|---|---|---|---|---|"] + kampf_zeilen(quelle)
     lk = luecken(figuren, modelle)
     z += ["", "### Lücken (%d)" % len(lk), ""]
     z += ["- `%s`: %s" % (k, t) for k, t in lk] or ["- keine"]
@@ -234,7 +272,7 @@ def main(argv):
             print("%s: %s" % (k, t))
         print("%d Lücken bei %d Arten" % (len(lk), len(figuren)))
         return 0
-    text = seite(figuren, bool(modelle))
+    text = seite(figuren, bool(modelle), lade(WERTE))
     if "--pruefen" in argv:
         datei = Path(argv[argv.index("--pruefen") + 1])
         alt = datei.read_text(encoding="utf-8")

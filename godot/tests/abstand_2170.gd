@@ -6,6 +6,9 @@
 # GANG    Gehen und Rennen (m/s, figur._mps), Länge der Gehschleife (s), Weg je Schleife (m), Schritt = Weg je Schleife / 2
 # FERN    wer schießt oder zaubert (fighter.ranged, Zauber): Schussweite am Modell nicht messbar
 # START   Lücke Rand zu Rand zwischen nächstem Paar Held/Gegner zu Kampfbeginn (Arena.luecke)
+# HOEHE   2188.1: höchster Punkt des gezeichneten Netzes (Haut nach Knochen der jetzigen Pose) im Stand über dem Boden (m), mit
+#         und ohne Waffe; KOERPER (Krogg, Grak, Speer): Kasten des Netzes ohne Waffe von oben und Vorderkante daraus, Reichweite
+#         neu = Spitze im Trefferbild minus diese Vorderkante (Regelseite 2188, 3 und 9.1)
 # Aufruf: godot --headless --path godot -s res://tests/abstand_2170.gd   (mit Kaufmodellen; ohne: FEHLT)
 extends SceneTree
 
@@ -21,6 +24,7 @@ const Aufruf = preload("res://kampf/aufruf.gd")
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
 	"SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]
 
+const NEU_MESSEN := ["bugbear", "hobgoblin_captain", "skeleton:speer", "kobold"]     # 2188.1 (c): Krogg, Grak, Speer
 var gesehen := {}
 var n_fig := 0
 var n_ang := 0
@@ -117,6 +121,7 @@ func _figur(art: String, o) -> void:
 	var achse := "kreis" if o.fighter.monster == null else ("quer" if b.size.x >= b.size.z else "laengs")
 	var vorn := _vorn(o)
 	print("KAPSEL %s r %.2f laenge %.2f achse %s vorn %.2f massstab %.2f" % [art, r, l, achse, vorn, s])
+	_hoehe(art, o)
 	# Gang
 	if o.anim != null and o.anim.has_animation("Gehen"):
 		var lz: float = o.anim.get_animation("Gehen").length
@@ -150,6 +155,7 @@ func _figur(art: String, o) -> void:
 			o.hieb_bahn = {}
 			print("WAFFE %s: %d Teile im Modell als Waffe oder Schild markiert" % [art, mk])
 	# Angriffe
+	var vorn_netz := _koerper(art, o) if art in NEU_MESSEN else NAN
 	var hat := false
 	for hn in ANGRIFFE:
 		if o.anim == null or not o.anim.has_animation(hn):
@@ -202,6 +208,8 @@ func _figur(art: String, o) -> void:
 		else:
 			print("ANGRIFF %s %s treffer %.2f s (%s) spitze %.2f reichweite %.2f | weiteste %.2f bei %.2f s reichweite %.2f | %s" % [
 				art, hn, t_hit, quelle, spitze_t, spitze_t - vorn, spitze_max, t_max, spitze_max - vorn, st_txt])
+			if not is_nan(vorn_netz):
+				print("NEU %s %s spitze %.2f vorn_netz %.2f reichweite_neu %.2f (Kapsel: %.2f)" % [art, hn, spitze_t, vorn_netz, spitze_t - vorn_netz, spitze_t - vorn])
 		hat = true
 		n_ang += 1
 	if not hat:
@@ -241,3 +249,76 @@ func _krallen(o, hn: String, vers: float) -> Array:
 		out.append([t, kl, []])
 		t += 1.0 / 30.0
 	return out
+
+
+## 2188.1 (c): Netzpunkte der Figur in der jetzigen Pose im eigenen Raum (Blick +z, Boden y 0); ohne_waffe: ohne Teile an
+## BoneAttachment3D mit Meta „was“ (Waffe, Schild; figur.gd 822, 853)
+func _netz(o, ohne_waffe: bool) -> Array:
+	var out: Array = []
+	var inv: Transform3D = Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
+	for mi in o.model.find_children("*", "MeshInstance3D", true, false):
+		var x := mi as MeshInstance3D
+		if not x.is_visible_in_tree() or x.mesh == null:
+			continue
+		if ohne_waffe:
+			var waffe := false
+			var n: Node = x
+			while n != null and n != o.model:
+				if n is BoneAttachment3D and n.has_meta("was"):
+					waffe = true
+					break
+				n = n.get_parent()
+			if waffe:
+				continue
+		var sk := x.get_node_or_null(x.skeleton) as Skeleton3D if x.skin != null else null
+		var tr := []
+		if sk != null:
+			for i in x.skin.get_bind_count():
+				var bn := String(x.skin.get_bind_name(i))
+				var bi := sk.find_bone(bn) if bn != "" else x.skin.get_bind_bone(i)
+				tr.append(inv * sk.global_transform * sk.get_bone_global_pose(maxi(bi, 0)) * x.skin.get_bind_pose(i))
+		for s in x.mesh.get_surface_count():
+			var a := x.mesh.surface_get_arrays(s)
+			var V: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var B = a[Mesh.ARRAY_BONES]
+			var W = a[Mesh.ARRAY_WEIGHTS]
+			if sk == null or B == null or W == null or tr.is_empty():
+				for v in V:
+					out.append(inv * x.global_transform * v)
+				continue
+			var k := int(B.size() / maxi(V.size(), 1))
+			for j in V.size():
+				var p := Vector3.ZERO
+				var ws := 0.0
+				for e in k:
+					var wt: float = W[j * k + e]
+					if wt <= 0.0:
+						continue
+					p += (tr[B[j * k + e]] as Transform3D) * V[j] * wt
+					ws += wt
+				if ws > 0.0:
+					out.append(p / ws)
+	return out
+
+
+func _hoehe(art: String, o) -> void:
+	var h := -INF
+	var ho := -INF
+	for p in _netz(o, false):
+		h = maxf(h, (p as Vector3).y)
+	for p in _netz(o, true):
+		ho = maxf(ho, (p as Vector3).y)
+	print("HOEHE %s %.2f m (ohne Waffe %.2f m)" % [art, h, ho])
+
+
+## Krogg, Grak, Speer neu (Regelseite 2188, 9.1): Kasten des Netzes ohne Waffe von oben, Vorderkante = weitester Punkt in Blickrichtung
+func _koerper(art: String, o) -> float:
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	for p in _netz(o, true):
+		lo = lo.min(p)
+		hi = hi.max(p)
+	if lo.x == INF:
+		return NAN
+	print("KOERPER %s breite %.2f laenge %.2f vorn_netz %.2f hinten %.2f (Netz ohne Waffe, von oben)" % [art, hi.x - lo.x, hi.z - lo.z, hi.z, lo.z])
+	return hi.z
