@@ -80,6 +80,7 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 21:02 02.12.: Startsperre 21:02 Start Arbeitsplaner, Figur, Arbeitsplaner (lauf.py, Arbeitsplaner 2188 Lutz, Figur 2091 Nora, Arbeitsplaner 2183 Norbert)
 - 21:02 02.12.: Marke Start-fehlt Arbeitsplaner 02.12.-20:56 (lauf.py)
 - 21:02 02.12.: Marke Start-fehlt Figur 02.12.-20:56 (lauf.py)
+- 21:04 02.12.: Marke Mehrfach Arbeitsplaner (lauf.py)
 - 09:40 02.12.: Startsperre 09:40 Start Kampf, Werkzeug, Arbeitsplaner, Arbeitsplaner, Tagesbericht, Sokrates (lauf.py, Kampf 2184 Ulla, Werkzeug 1983 Vera, Arbeitsplaner 2174 Werner, Arbeitsplaner 2157 Zacharias, Tagesbericht 448, Sokrates 1983)
 - 05:54 02.12.: Startsperre 05:54 Start Arbeitsplaner (lauf.py, Arbeitsplaner 1564 Knut; Sokrates 05:54: Kür Welt 1564 auf freien Platz). Katja 2128 archiviert (Kaufmodelle-Befehl zweimal vom Klassifikator abgelehnt, nichts umgangen), 1,69 $ gebucht, 2128 ruht bis Chef-Morgen. Dirk (Prüfer, 220 Tsd.) wartet auf Chef-Wort zur Testbitte B304 mit 1 Handypunkt.
 - 06:04 02.12.: Startsperre 06:04 Start Prüfer (lauf.py, Prüfer 2154 Emil)
