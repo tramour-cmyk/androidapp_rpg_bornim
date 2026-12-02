@@ -219,3 +219,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R206 | B Werkzeuge | 2192 | geschlossen | nicht bauen (Sokrates 14:08 nach Chef 14:07): Vorschlag wird nicht ausgeführt, kein Schaden; kein weiterer Sonderfall in lauf.py | 02.12., 14:08 | offen |
 | R207 | E Kampf | 2157 | geschlossen | Code auf main (Vorfahr ae45011274); Laufnachweis nicht möglich, glut2.py in keinem Ablauf; die Rechnung 444 rechnet nach 2188 Regelseite 7 auf der Ebene, glut2 wird dort ersetzt (Sokrates 17:16 auf Arne 17:14) | 02.12., 17:15 | offen |
 | R208 | E Kampf | 2156 | geschlossen | überholt durch 2188 Regelseite 7: Rechnung 444 auf derselben Ebene, keine zweite Wahrheit; kein Code (Sokrates 17:16 auf Arne 17:14) | 02.12., 17:15 | offen |
+| R209 | B Steuerung | Betrieb | create_session in Sitzung cse_01Hmoj78PVsxkhUTkzzSA1gw: [Destructive or Unwanted Actions] | create_session abgelehnt (PermissionDenied) | 02.12., 17:38 | offen |
