@@ -179,7 +179,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 1157 | Verband herstellen mit dem Rezeptbuch (Heilkräuter und Leinen, Spinnseide stärker; DESIGN-BRS.md 254) | 5 | E Welt | K | 976 | 1038, 254, 976 | – | *wartet, braucht das Rezeptbuch (976, nach dem Umzug); Leinen fehlt im Katalog* | *–* | *0* | *–* |
 | 1158 | Oberflächen für Leder und Metall nach 488 (Stoffschicht gilt für Stoff, Leder, Metall nach 488), nach dem Durchspielen | 5 | G Stil | K | – | 558, 488 | – | *ruht, nach dem Durchspielen (Chef 04.11., 19:48)* | *–* | *0* | *–* |
 | 1210 | Regen wie alt (D3.10) fehlt in Godot | 5 | E Welt | K | – | 598, 416.6 | – | *ruht, nach dem Durchspielen (488)* | *–* | *0* | *–* |
-| 1564 | Systemlösung? Wasser: 4 frühere Vorgänge (1155, 221, 623.6, 1218), neu 1563 | 5 | G Stil | K | – | 1155, 221, 623.6, 1218, 1563, 654 | – | *startbar* | *–* | *0* | *1,36 $* |
+| 1564 | Systemlösung? Wasser: 4 frühere Vorgänge (1155, 221, 623.6, 1218), neu 1563 | 5 | G Stil | K | – | 1155, 221, 623.6, 1218, 1563, 654 | – | *startbar* | *–* | *0* | *7,08 $* |
 | 1705 | Leveldesign Kapitel 1, Bestandsaufnahme: alle Gebietskarten, Anordnung, Übergänge, Grundrisse von Ruinen und Höhlen als … | 5 | E Welt | K | – | 1679 | – | *startbar* | *–* | *0* | *1,03 $* |
 | 1745 | Ausrichtung von Orten bei drehbarer Sicht (kamera.gd) | 5 | G Stil | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 598 | Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige Welt (Chef 05.11., 19:2x; Abnahme 6) | 11 | E Klang | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
