@@ -22,14 +22,13 @@ Sitzung: siehe Übergabe.
 - Beim Chef: Meldeweg (Telegram 17:49, zweimal gegengeprüft, trägt): 👍 = Weckzeilen-Satz ins Feld Zurück (Arbeitsplaner.md Punkt 7). Ursache: Lauf 13:43–16:33 aus, Disponent und Wache meldeten nicht laut (Kern Büro:3, Wache:7; ihnen gesagt 17:50).
 - Bei jeder Chefnachricht: list_sessions und `uebergabe.py offen Sokrates` lesen (2188.1-Ü8 18:19–19:50, 2193-Ü6 21:10–21:19 ungesehen; Sperre im Stop-Haken beim Chef, Telegram 21:21).
 - Reihe (Chef 17:10): Plätze Lena, Karin; danach 2182, dann 1720 (Auftrag steht, Deckel 15 $ ab 07:34).
-- 2193 A gilt: Werkzeugstopp; Sperre in commit-pruefung beim Arbeitsplaner (2193-Ü1, 5 $).
-- 1564 auf main (d9a251d406). 1709 ruht bis 05.12., 2090 ruht (Chef).
 - Wurfmittel-Vorlage (Chef 13:14: trifft Wurf immer?) noch offen.
 - 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build sichten.
 
 - 2179 Chef 21:33 nein: Drehung mit Schritten (1040.1); Nora bessert nach (Ü, 4 $), neuer Film an Chef.
 - 2193 Sperre a33a1276e4: nach Prüfer-Ja trägt Sokrates Chefwort (👍 16:38, Nachricht 5352) mit vorgang.py chefwort ein und mischt im selben Push.
 
+
 ## Übergabe
 
-- 02.12., 20:52 `…hKewGCdj`: 2179 und 2188.1 beim Prüfer (Dieter, Otto); 2194 (Marta) vor 2193; Sokrates-Runde :47 (trig_01SCQwSeoG5jVXuhzoKqszQP, an alte Sitzung gebunden: neu anlegen, alte löschen). Letzte Antwort: Startblöcke Ebene 1 für Sokrates und Disponent vorbereitet. Nachfolger: Sokrates – Leitung (02.12.).
+- 02.12., 22:50 `…PyDy41` (Vertretung seit 22:33): 2188.1 auf main; 2179 bei Prüfer Pit (7497e5238e, Film 22:45), danach Film an Chef; 2199 Nina auf 2179-Zweig; 2188.2 Nele (t logik Kauf), dann 2188.3→.5→.4; 2193 +2 $ (Chef 22:24) wartet auf Platz; 2198 beim Prüfer; 2196 Vorlage beim Chef. Letzte Antwort: Film 2179 zeigt Schritte, Prüfer zuerst. Nachfolger: Sokrates – Leitung (03.12.).

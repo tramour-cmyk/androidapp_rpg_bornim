@@ -259,6 +259,29 @@ def wachstum(dat):
             aus.append("%s: %d Bytes, Obergrenze %d, Commit fügt %d hinzu; im selben Commit ebenso viel streichen (Wachstumsstopp 822, Regelbilanz)" % (p, neu, OBERGRENZE[p], neu - alt))
     return aus
 
+# 2193 (Chef 02.12., 16:38; Weg c Sokrates 20:14): Betriebswerkzeuge (tools/*.py, tools/*.sh, oberste Ebene, ohne *_test.py) wachsen
+# auf main, auch im Merge, nur mit einer neuen Chefwort-Zeile mit Zeit unter „## Chefworte“ einer docs/vorgang/NR.md im selben Commit. Weg b (21:20): auch im Commit direkt davor.
+BETRIEBSWERKZEUG = re.compile(r"tools/[^/]+\.(py|sh)$")
+CHEFWORT_ZEILE = re.compile(r"- \*\*\d\d\.\d\d\.,? \d\d:\d\d\*\*, Chef\b")
+
+def _chefworte(rev, p):
+    m = re.search(r"^## Chefworte\n(.*?)(?=^## |\Z)", git("show", rev + p), re.M | re.S)
+    return {z for z in (m.group(1).splitlines() if m else []) if CHEFWORT_ZEILE.match(z)}
+
+def werkzeug_wachstum(dat):
+    """2193: Halt-Meldung (ein Satz) oder None."""
+    if git("rev-parse", "--abbrev-ref", "HEAD").strip() != "main": return None
+    w = [(p, git("show", ":" + p).count("\n") - git("show", "HEAD:" + p).count("\n"))
+         for s, p in dat if BETRIEBSWERKZEUG.match(p) and not p.endswith("_test.py")]
+    if sum(d for _, d in w) <= 0: return None
+    vg = lambda ps: [p for p in ps if re.match(r"docs/vorgang/[^/]+\.md$", p)]
+    if any(_chefworte(":", p) - _chefworte("HEAD:", p) for p in vg(p for s, p in dat if s != "D")): return None
+    # Weg b (Sokrates 02.12., 21:20): vorgang.py chefwort committet selbst, darum zählt auch der Commit direkt davor
+    if any(_chefworte("HEAD:", p) - _chefworte("HEAD~1:", p) for p in vg(git("diff", "--name-only", "--no-renames", "HEAD~1", "HEAD").split())): return None
+    return ("Betriebswerkzeuge wachsen auf main um %d Zeilen (%s) ohne neue Chefwort-Zeile mit Zeit unter „## Chefworte“ einer "
+            "docs/vorgang/NR.md im selben Commit oder im Commit direkt davor (`vorgang.py chefwort NR`; 2193, Chef 02.12., 16:38)"
+            % (sum(d for _, d in w), ", ".join("%s %+d" % (p, d) for p, d in w if d)))
+
 # 1765 (Kerntest-Haken, 1727 Bauliste 7.1; CLAUDE.md „vor jedem Code-Commit Kerntests mit Exit-Code“): Code-Commit ohne grünen
 # Kerntest hält an, für jede Sitzung mit Code. Die Marke (tools/t logik, voller Lauf, Exit 0) hält den Inhalt jeder Code-Datei unter
 # godot/ fest; der Commit geht nur durch, wenn jede bereitgestellte Code-Datei genau so getestet wurde (vorher nur Warnung nach Uhrzeit).
@@ -674,6 +697,9 @@ def main():
             for s in nf: print("Commit-Prüfung HÄLT AN: " + s + "; Namen anlegen oder Aufruf ändern (1611)", file=sys.stderr)
             return 1
     except Exception as e: print("Commit-Prüfung: 1611 übersprungen (%s)" % e, file=sys.stderr)
+    ww = werkzeug_wachstum(dat)  # 2193: ohne try, ein Fehler hält an statt still durchzulassen
+    if ww:
+        print("Commit-Prüfung HÄLT AN: " + ww, file=sys.stderr); return 1
     if not dat or not all(p.startswith("docs/") or p in ("CLAUDE.md", "CHANGELOG.md") or p.startswith("tools/") for _, p in dat):
         return 0
     stop, warn = [], []

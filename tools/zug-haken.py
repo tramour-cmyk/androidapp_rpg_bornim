@@ -127,6 +127,23 @@ VOTUM = re.compile(r"\bVotum\b")
 GEGENGEPRUEFT = re.compile(r"(?m)^[\W_]*Gegengepr(?:ü|ue)ft\b[^\n]*:")
 
 
+def offen_an_sokrates(t):
+    """2198 (Chef 👍 02.12., 21:26, Nachricht 5367): Antwort von Sokrates, solange uebergabe.py offen Sokrates eine Zeile zeigt
+    (lokal, ohne Netz): Grund zum Anhalten mit den Zeilen; sonst und bei jedem Fehler None. Muster 2139 (gepusht-haken.py)."""
+    if not t or not SOKRATES_KOPF.match(t.lstrip()):
+        return None
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import uebergabe
+        z = uebergabe.offen_lokal("Sokrates")
+    except Exception:
+        return None
+    if not z:
+        return None
+    return ("2198: offene Übergabe an Sokrates (%s%s). Erst annehmen und bearbeiten (`vorgang.py offen Sokrates`), dann noch einmal beenden."
+            % ("; ".join("%s %s" % (k, w[:80]) for k, w in z[:5]), " …" if len(z) > 5 else ""))
+
+
 SCHARF = os.path.join(os.path.dirname(os.path.abspath(__file__)), "1727-SCHARF")
 
 
@@ -241,6 +258,8 @@ def main():
             gruende.append(chef)
         if (vg := votum_ohne_gegenpruefung(t)):  # 1732
             gruende.append(vg)
+        if (os_ := offen_an_sokrates(t)):  # 2198
+            gruende.append(os_)
         st = stand_lesen()  # 383: Stand für die Nachprüfung beim zweiten Beenden; ohne Anhalten alten Stand löschen
         if chef:
             st[str(e.get("session_id", "?"))] = {"nummern": erkennen(t)[1], "zeit": datetime.datetime.now().timestamp()}
