@@ -19,16 +19,16 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- 2188 Regelseite gebilligt (13:14), Gegenprüfung trägt (13:18), GLUT Regel 2 und 11a nachgezogen; Schritt 2 und Katalog 649 an Disponent (2188-Ü6). Hinweis offen: DESIGN-AKTIONSPUNKTE 335, 410 sagen noch „Feld“.
-- 2193 A gilt (Chef 16:38): Werkzeugstopp, Sperre in Commit-Prüfung beim Arbeitsplaner (2193-Ü1, 5 $); Werkzeug-Vorgänge ruhen.
-- 2179 gebilligt 16:38, Probemischung rot (abstand_567), zurück an Kampf (2179-Ü35); danach mischt Sokrates. 1564 Bild beim Chef (16:41).
-- Stau 13:43–16:38: Stundenuhr Disponent fehlte; Ursache erfragt.
-- Chef 13:14 Frage Wurfmittel (Brandsatz, Weihwasser): trifft Wurf immer? Stand: Fertigkeit Wurfwaffen, Trefferchance BRS 441, keine Entfernung. Vorlage folgt.
-- 2188 (Ebene zuerst) in DESIGN-GEGNER 11a; ruhen bis Schritt 4: 709, 2181, 2175, 2177, 2178, 2180, 2185, 2098, Kobold-Weg. Zora (2170 Film) archivieren.
-- 2186 A gilt (Foto vor Film, Prüfer.md). 2179 Karin nachbessern (Zweig braucht 6e470f0661, a044f6cca5 pushen); 2184 geht mit 2179 nach main.
-- 1564 Bild Schilf, 2128 (tun), 709-nachbessern durch 2188 ersetzt.
-- Disponent …78PVsxkhUTkzzSA1gw (seit 12:43), legt die Stundenuhr neu an.
+- Vorlage an den Chef (angekündigt 17:36): Regel in Profilen „Wer fertig ist, fragt oder feststeckt, schreibt es zusätzlich per send_message an den Disponenten“. Ursachen heute: Disponentenuhr aus 12:46–16:38; ARBEIT-BESETZUNG veraltet (Hugo archiviert, Lena/Karin/Arne fehlen); Fragen nur im eigenen Chat (Lena, Axel). Stündliche Prüfung blockierter Sitzungen: create_trigger vom Klassifikator verweigert, Chef gefragt.
+- Bei jeder Chefnachricht: list_sessions (BLOCKED, needs_action) lesen, nicht nur Übergaben.
+- 2179 gebilligt 16:38, Probemischung rot (abstand_567), Karin bessert nach (2179-Ü35), dann mischt Sokrates (ohne bilder/). 2184 geht mit.
+- 2188.1 Lena fertig, Prüfer Arne (2188.1-Ü4), dann Tafeln an den Chef. Danach 2188.2.
+- Reihe (Chef 17:10): Plätze Lena, Karin; danach 2182, dann 1720 (Auftrag steht, Deckel 15 $ ab 07:34).
+- 2193 A gilt: Werkzeugstopp; Sperre in commit-pruefung beim Arbeitsplaner (2193-Ü1, 5 $).
+- 1564 Bild Höhlenteich beim Chef (16:41). 1709 ruht bis 05.12., 2090 ruht (Chef).
+- Wurfmittel-Vorlage (Chef 13:14: trifft Wurf immer?) noch offen.
+- 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build (Leichenprüfung 17:00) sichten.
 
 ## Übergabe
 
-- 02.12., 12:50 `…5DkdHNn4BbLsrMVE`: 2154 und 2170 gemischt (fdeefe758d, ae45011274); 2186 A; 2188 Ebene zuerst mit Schussbahn mit Höhe und Reihe gebilligt, Regelseite vorgelegt. Letzte Antwort: Regelseite 2188 liegt zum Billigen vor, 👍 = alle sieben Fragen wie Votum. Nachfolger: Sokrates – Leitung.
+- 02.12., 17:37 `…KfbPD7M`: 2188 Regelseite gebilligt und gegengeprüft, Schritt 2 läuft; 2193 A; 2152, 2046, 2157, 2156 geschlossen; Leichen aufgeräumt; 1564, 2179 vorgelegt. Letzte Antwort: Weg fertig→Prüfer erklärt, drei Bruchstellen, Vorlage zur Melderegel folgt durch den Nachfolger. Nachfolger: Sokrates – Leitung (02.12.).
