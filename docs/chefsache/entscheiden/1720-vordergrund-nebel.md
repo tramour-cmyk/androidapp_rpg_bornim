@@ -1,6 +1,8 @@
 # 1720 · Vordergrund: Nebel-Lösung versuchen oder 3 m so lassen?
 Sokrates · 02.12., 07:25 · E Technik · Frage Tanja 00:25, Obergrenze B
 
+[Bild von 02.12., 07:27](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/02-0727-1720-Sokrates.jpg) (eingetragen von meldung.sh, Sokrates)
+
 [Bild von 02.12., 07:21](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/02-0721-1720-Sokrates.webp) (eingetragen von meldung.sh, Sokrates)
 
 Kurz: Vordergrund nur abdecken, wo der Nebel ihn schwarz malt, ein Versuch mit Deckel
