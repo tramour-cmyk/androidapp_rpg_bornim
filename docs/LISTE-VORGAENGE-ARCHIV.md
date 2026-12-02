@@ -2383,3 +2383,5 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2194 | Besetzung führt Notstart-Sokrates und Fachkräfte wie Karin nicht: Wecker gehen ins Leere oder an Lena, lauf.py schlägt die laufende Leitung zum Archivieren vor (Rückfall 2192) | B Werkzeuge | M | 14,81 $ | Werkzeug | erledigt |
 | 2183 | sollbild_784 STRENG=1 an main rot: Wolfsrudel Seed 7 Runde 29,0 s statt 14,6, wolf_zug bis 8,1 s statt 3,4, Warten 24,3 s statt 12,2 (Fund Karin 2179, 02.12., 08:33) | E Kampf | M | 0,69 $ | Kampf | erledigt |
 | 2197 | Systemlösung? Ebene: 3 frühere Vorgänge (2188, 2188.2, 2087), neu 2188.3; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
+| 2187 | Gegnerweg: Rudelplatz prüft den Weg nicht, Kobold bleibt stehen (wege_15894 KOBOLDS gob3 hinten 6,46 m, an main mit Held auf 175°/180°; Beleg 2184 Rückmeldung 11:25; Sokrates 11:39 Weg (a)) | E Kampf | M | 0,81 $ | Kampf | erledigt |
+| 2188.1 | 2188 Schritt 2 Teil 1: Kampfteil im Figurenkatalog (Form, Höhe, Sichtfeld, Angriffe je Figur, Regelzahlen der Regelseite, Draufsicht-Tafel) | E Kampf | M | 19,16 $ | Kampf | erledigt |
