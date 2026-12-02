@@ -10,7 +10,7 @@ Im Bau geprüft: Kerbenrechnung auf der Arena (2152, 2156, 2157; `kerbe_930`), G
 
 Ein Weg: über Build 301 installieren; Zeile 304.1 → „Lage herstellen“ (Probekampf Wolfsrudel).
 
-Als Film auf Telegram: 304.2 (Wölfe drehen am Ziel zum Helden), 304.3 (Kroggs Prankenhieb). Handypunkte: 1 (304.1); Testbitte erst nach Wort des Chefs zu weniger als 4 Handypunkten (Checkliste 3; B303-Ü4) und nicht vor dem Morgen (Sokrates 04:12), sein Wort kommt hierher.
+Als Film auf Telegram: 304.2 (Wölfe drehen am Ziel zum Helden), 304.3 (Kroggs Prankenhieb). Handypunkte: 1 (304.1); Testbitte mit 1 Handypunkt: Chef an Sokrates im Chat 02.12., 07:01 „Ja, schick die Testbitte.“ (Checkliste 3; B303-Ü4). Filme 304.2 und 304.3: Chef 👍.
 
 | # | Team | Nr. | Art | Wo und wie | Passt | Falsch |
 |---|---|---|---|---|---|---|
