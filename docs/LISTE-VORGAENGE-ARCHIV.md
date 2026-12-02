@@ -2385,3 +2385,4 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2197 | Systemlösung? Ebene: 3 frühere Vorgänge (2188, 2188.2, 2087), neu 2188.3; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
 | 2187 | Gegnerweg: Rudelplatz prüft den Weg nicht, Kobold bleibt stehen (wege_15894 KOBOLDS gob3 hinten 6,46 m, an main mit Held auf 175°/180°; Beleg 2184 Rückmeldung 11:25; Sokrates 11:39 Weg (a)) | E Kampf | M | 0,81 $ | Kampf | erledigt |
 | 2188.1 | 2188 Schritt 2 Teil 1: Kampfteil im Figurenkatalog (Form, Höhe, Sichtfeld, Angriffe je Figur, Regelzahlen der Regelseite, Draufsicht-Tafel) | E Kampf | M | 19,16 $ | Kampf | erledigt |
+| 2195 | Von Werkzeug (Startwarnung 108, 1642, seit 02.12., 10:36): Datei über 60 KB: docs/chefsache/bilder/2154-grak-alt-neu.webp; verkleinern (800 px, WebP) oder über Telegram (--datei) | B Abläufe | K | – | Werkzeug | erledigt |
