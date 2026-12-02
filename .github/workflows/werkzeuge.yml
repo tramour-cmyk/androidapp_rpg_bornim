@@ -25,6 +25,7 @@ jobs:
           python3 tools/uebergabe_test.py
           python3 tools/uebergabe_2112_test.py  # 2112 archivierter Halter gibt frei wie abgebrochen; Fristenrunde ohne --sperre
           python3 tools/uebergabe_schliessen_test.py  # 2012 offene Zeilen schließen (Start, Rückmeldung, fertig)
+          python3 tools/uebergabe_1983_test.py  # 1983 Prüfer bis drei Vorgänge, nie dieselbe Nr; Zählung 2058
           python3 tools/streichen_test.py
           python3 tools/chefwort_test.py
           python3 tools/rueckmeldung_test.py

@@ -813,21 +813,30 @@ def auftrag_einreihen(planer, auftraege):
 AUFTRAG_PLANER = 1  # 1893; 1932 (Archiv 1727j Frage 16, Chef 22.11., 12:06): ein Planer, zweiter zugleich ab ZWEITER_PLANER_AB
 ZWEITER_PLANER_AB = 10  # 1932: zweiter Planer, solange mehr als 10 Eilt-, Fund- oder Muss-Zeilen ohne gültigen Auftrag sind (Schwelle Sokrates)
 MAX_PLANER = 2  # 1932: „bis zu 2 Planern“ (Chef 22.11., 12:06)
-BIS_AUFTRAEGE = {"Arbeitsplaner": 3}  # 2058 (Chef 26.11., 16:05 👍 auf Votum A): laufender Planer nimmt per WEITER weitere Aufträge, bis drei; dann ARCHIVIERE und START
-ZAEHL_WORTE = {"Arbeitsplaner": ("Auftrag steht", "Frage")}  # 2058: Prüfer ohne Eintrag, seine Zählung ist nicht gebaut (Fund 2058)
+BIS_AUFTRAEGE = {"Arbeitsplaner": 3, "Prüfer": 3}  # Prüfer 1983 (Chef 23.11., 07:27 A, 07:40 Regel A; Wecker in uebergabe.wecker); 2058 (Chef 26.11., 16:05 👍 auf Votum A): laufender Planer nimmt per WEITER weitere Aufträge, bis drei; dann ARCHIVIERE und START
+ZAEHL_WORTE = {"Arbeitsplaner": ("Auftrag steht", "Frage"),  # 2058
+               "Prüfer": ("ja", "nein", "Beleg fehlt")}  # 1983 (Profil Prüfer „Meldung“, „Laufanforderung“): auch „nein, Auftrag“, „ja, Lauf frei“; „Hinweis“ nicht
 RUECK_RE = re.compile(r"^- \*\*[^*\n]+\*\*, [^\n]*\(`(session_\w+)`\):\n> ([^\n]*)", re.M)
 
-def auftraege_der_sitzung(sid, rolle="Arbeitsplaner"):
-    """2058 Zählweise: ein Auftrag = ein Vorgang, zu dem die Sitzung SID mindestens eine Rückmeldung mit einem Wort aus ZAEHL_WORTE[rolle]
-    (Planer: „Auftrag steht“ oder „Frage“) eingetragen hat (vorgang.py rueckmeldung, docs/vorgang/*.md und archiv/*.md); mehrere
-    Rückmeldungen zu demselben Vorgang (neue Fassung, Frage und Auftrag, Archivkopie) zählen einmal."""
-    worte = ZAEHL_WORTE.get(rolle, ()); nrs = set()
-    for p in glob.glob(os.path.join(DOCS, "vorgang", "*.md")) + glob.glob(os.path.join(DOCS, "vorgang", "archiv", "*.md")):
+def vorgaenge_der_sitzung(sid, rolle="Arbeitsplaner", docs=None):
+    """2058 Zählweise: Nummern der Vorgänge, zu denen die Sitzung SID mindestens eine Rückmeldung mit einem Wort aus ZAEHL_WORTE[rolle]
+    am Anfang (ganzes Wort; Planer: „Auftrag steht“ oder „Frage“; Prüfer 1983: „ja“, „nein“, „Beleg fehlt“) eingetragen hat
+    (vorgang.py rueckmeldung, DOCS/vorgang/*.md und archiv/*.md); mehrere Rückmeldungen zu demselben Vorgang (neue Fassung, Frage und
+    Auftrag, Archivkopie) zählen einmal. DOCS: sonst lauf.DOCS (uebergabe.py gibt seine Wurzel mit, 1983)."""
+    worte = ZAEHL_WORTE.get(rolle, ()); nrs = set(); docs = docs or DOCS
+    if not worte: return None
+    anf = re.compile(r"(?:%s)(?!\w)" % "|".join(map(re.escape, worte)))
+    for p in glob.glob(os.path.join(docs, "vorgang", "*.md")) + glob.glob(os.path.join(docs, "vorgang", "archiv", "*.md")):
         try: t = open(p, encoding="utf-8").read()
         except OSError: continue
         if sid not in t: continue
-        if any(m.group(1) == sid and m.group(2).startswith(worte) for m in RUECK_RE.finditer(t)): nrs.add(os.path.basename(p)[:-3])
-    return len(nrs) if worte else 10 ** 6
+        if any(m.group(1) == sid and anf.match(m.group(2)) for m in RUECK_RE.finditer(t)): nrs.add(os.path.basename(p)[:-3])
+    return nrs
+
+def auftraege_der_sitzung(sid, rolle="Arbeitsplaner", docs=None):
+    """2058: Zahl der Vorgänge aus vorgaenge_der_sitzung; Rolle ohne ZAEHL_WORTE: 10**6 (nie weiter)."""
+    nrs = vorgaenge_der_sitzung(sid, rolle, docs)
+    return 10 ** 6 if nrs is None else len(nrs)
 
 def weiter_tok(s):
     return s.get("context_usage", {}).get("used_tokens") or s.get("external_metadata", {}).get("context_usage", {}).get("used_tokens") or 10**9

@@ -564,6 +564,24 @@ def pruefer_frei():
             if s not in aus: aus.append(s)
     return aus
 
+def pruefer_waehlen(frei, nr):
+    """1983 (Chef 23.11., 07:27 A, 07:40 Regel A): aus den freien Prüfern FREI die, die Nr NR bekommen dürfen: weniger als
+    lauf.BIS_AUFTRAEGE["Prüfer"] geprüfte Vorgänge (Zählung 2058, lauf.vorgaenge_der_sitzung) und NR nicht schon geprüft. Für jeden mit
+    voller Zahl eine Zeile ARCHIVIERE an den Disponenten; Ruhe und Token prüft er per get_session (PRÜFER-Zeile)."""
+    if not frei: return []
+    import startbar; alt = startbar.DOCS
+    import lauf  # setzt beim ersten Import startbar.DOCS (bornim-main); hier ohne Nebenwirkung
+    startbar.DOCS = alt
+    aus = []
+    for s in frei:
+        nrs = lauf.vorgaenge_der_sitzung(s, "Prüfer", os.path.join(WURZEL, "docs")) or set()
+        if len(nrs) >= lauf.BIS_AUFTRAEGE["Prüfer"]:
+            print("ARCHIVIERE %s | Prüfer | %d Vorgänge geprüft (%s), Grenze %d: archivieren, kein Wecker (1983)"
+                  % (s, len(nrs), ", ".join(sorted(nrs)), lauf.BIS_AUFTRAEGE["Prüfer"]))
+        elif nr in nrs: print("NICHTS Prüfer %s hat %s schon geprüft: kein Wecker für %s (Regel A, 1983)" % (s, nr, nr))
+        else: aus.append(s)
+    return aus
+
 def disponent():
     """2035: der laufende Disponent, die jüngste Zeile in ARBEIT-BESETZUNG.md mit Titel „Disponent – Büro …“ oder alt „Rufname – Disponent – …“ (lauf.besetzung_text
     sortiert nach Start); keine Handzeile in ARBEIT-BETRIEB.md (2001 „Disponent (aktuell)“ entfällt). Leer, bis der neue Disponent sein
@@ -615,8 +633,9 @@ def wecker(nr, k, an, alt=None, scharf=None):
     alt = "" if scharf else ALT.get(an, "") if alt is None else alt
     ss = (disponent() if an == "Disponent" and scharf else besetzung(an, nr)) or (besetzung(alt, nr) if alt else [])
     if an == "Prüfer" and scharf:  # 2042 Teil 7 (Chef 22:43, 22:45): nur ein freier Prüfer („Name – Prüfer – frei“); sonst Start
-        ss = pruefer_frei()[:1]  # einer genügt; zwei Wecker für eine Zeile hieße doppelt prüfen
-        for x in ss: print("PRÜFER %s frei: Wecker unten senden, wenn get_session unter 200 Tsd. zeigt, sonst lauf.py --start Prüfer %s (2042 Teil 7)" % (x, nr))
+        ss = pruefer_waehlen(pruefer_frei(), nr)[:1]  # einer genügt; zwei Wecker für eine Zeile hieße doppelt prüfen
+        for x in ss: print("PRÜFER %s frei: Wecker unten senden, wenn get_session unter 200 Tsd. Token und höchstens 60 Minuten Ruhe zeigt, "
+                           "sonst lauf.py --start Prüfer %s und die Sitzung archivieren (2042 Teil 7, 1983)" % (x, nr))
         if not ss:  # Antwort 2042-Ü27 (2): die Fachkraft startet, kein Zusatzwecker an den Disponenten (kein Doppelstart)
             print("START Prüfer %s | kein freier Prüfer: lauf.py --start Prüfer %s \"sieh in %s (%s)\"; wird dir der Start verweigert: "
                   "vorgang.py uebergabe %s Disponent \"Prüfer starten: %s\" (2042 Teil 7)" % (nr, nr, nr, k, nr, k))
