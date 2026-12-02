@@ -99,3 +99,20 @@ Jede Art allein (`GEGNER=<Art>`, Seed 7 und 9, 46 Läufe je Stand, mit Kaufmodel
   Gründe je Richtung (SCHAU_TRITT, nicht committet): gob2 steckt schon 0,38–0,43 m (zweimal) bzw. 0,08 m in einer Figur, jeder Tritt
   weg vom Feind bleibt tiefer als jetzt, die übrigen Richtungen gehen näher an den Feind; slug: Luft unter PLATZ_LUFT 0,10 m
   oder näher am Feind oder nicht im Bild. SCOUTS 9 hat keine gekürzte Heimdrehung: andere Ursache, nicht gesucht.
+
+## Nachtrag Grak-Sprung neu (Dana, 02.12., 08:25), nach „Beleg fehlt“ Fritz 07:47
+
+Am Rechner mit Kaufmodellen an der Spitze 0b6fa147b8 (Spielcode wie Lauf 635), kein neuer Code, kein Lauf. Spur je Bild:
+`GEGNER=GRAK SEED=7 SCHAU_DREH=1`, `dreh_2065.gd` plus Ausgabe des Gierwinkels je Bild, nach der Messung +60° 1,5 s Halt
+(Spurskript nicht committet). Auszug Bild 505–574: `docs/entwurf/2154-spur-grak.txt`.
+
+- Ankunft am Heimweg-Ende Bild 511 („DREH grak Bild 511 heim gekürzt k 0.000, Tritt beiseite: 0.37 m erst“).
+- Bild 512–521 Tritt beiseite, Rumpf bleibt 74°; Bild 522–529 Drehung 74° → −44,3° in 8 Bildern, je Bild 15,0° (zuletzt 13,4°).
+- Bild 530 zurück auf −37,1° (7,2°), dann Ruhe bis 565, Bild 566–574 je 0,6–0,8° weiter zu −43,7°.
+- Größter Schritt je Bild von Ankunft bis 1 s danach (511–541): 15,0° bei Bild 522; über den ganzen Lauf (7 Stellungen) 15,0°.
+  Das ist `_turn_dps()` = `TURN_DPS` 450°/s bei 30 Bildern/s (`figur.gd:2126`, unverändert). Alt: 117° in einem Bild (Bild 190 → 191).
+- Messung dabei: „GRAK grak +60°: Rumpf 1° neben merc (Rand 2.55 m, nach „setzt ein“)“, DREH2065 0 Fehler bei 7.
+- Seed 9 zum Vergleich: 0 Fehler bei 8, größter Schritt 15,0° (Bild 957, Heimdrehung k 0,75 mit Tritt 0,11 m).
+
+Fund außerhalb (nur Auskunft): Bild 529 → 530 dreht der Grak nach dem Ende der Drehung 7,2° zurück und erst ab Bild 566 langsam
+wieder hin (Ruhedrehung). Ursache nicht gesucht.
