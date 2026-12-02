@@ -103,3 +103,4 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 06:25 01.12.: Startsperre 06:25 Start Kampf (lauf.py, Kampf 2065 Petra, Sokrates mit Vollmacht Chef 06:02, session_01Hmoj78Jdw4Ph7kDQV1nRKy)
 - 21:54 01.12.: Startsperre 21:54 Start Technik (lauf.py, Technik 1720 Tanja; Sokrates 21:54, Chef 21:53 „Laufen 2 Fachkräfte.“)
 - 02:19 02.12.: Startsperre 02:19 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2128 Bodo; Sokrates 02:20 Platz 2). Vera 1694 archiviert, 11,13 $ gebucht (1694 gesamt 138,42 $); Ingolf prüft 1694. Platz 1 Ulf 2174.
+- 10:34 02.12.: Startsperre 10:34 Start Kampf, Arbeitsplaner, Kampf, Arbeitsplaner, Tagesbericht, Sokrates (lauf.py, Kampf 2184 Ulla, Arbeitsplaner 2174 Volker, Kampf 709 Anna, Arbeitsplaner 2157 Zacharias, Tagesbericht 448, Sokrates 1989)
