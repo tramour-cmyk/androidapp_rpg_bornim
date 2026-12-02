@@ -20,6 +20,33 @@ const SEL_DE := {"COMMON": "gewöhnlich", "UNCOMMON": "ungewöhnlich", "RARE": "
 var spiel
 var titel: Label
 var fehler := 0
+var kasten := 0   # 2128: Bilder mit offenem Kasten (textfeld sichtbar oder Gespräch aktiv)
+
+# 2128 (Fund Sabine 1694, 30.11., 13:05): Prüfung je Waffe; Held bekleidet (wie held_start_2125), kein Kasten, Sprache „de“
+func pruefe_waffe(name: String) -> void:
+	var hw = spiel.held_werte()
+	var rumpf_ok: bool = hw.ausruestung.has("CHEST")
+	var m = spiel.held.modell
+	if rumpf_ok and m and m.has_meta("tracht"):
+		var tr: Dictionary = HeldFigur.lade_info().get("trachten", {}).get(String(m.get_meta("tracht", "")), {})
+		var rumpf: Array = tr.get("teile", {}).get("CHEST", [])
+		var sicht := 0
+		for mi in m.find_children("*", "MeshInstance3D", true, false):
+			if String(mi.name) in rumpf and mi.visible: sicht += 1
+		rumpf_ok = rumpf.is_empty() or sicht > 0
+	if not rumpf_ok:
+		fehler += 1
+		print("FEHLER2128 %s: Held ohne Kleidungsteil am Rumpf (nackt)" % name)
+	if kasten > 0:
+		fehler += 1
+		print("FEHLER2128 %s: Kasten offen in %d Bildern" % [name, kasten])
+	if Sprache.aktiv() != "de":
+		fehler += 1
+		print("FEHLER2128 %s: Sprache %s statt de" % [name, Sprache.aktiv()])
+	kasten = 0
+
+func kasten_offen() -> bool:
+	return spiel.ui.textfeld.visible or not spiel.ui.zeilen.is_empty()
 
 func _initialize() -> void:
 	_lauf.call_deferred()
@@ -64,7 +91,10 @@ func _lauf() -> void:
 		titel.text = "%s · Stufe %d · %s" % [String(Katalog.eintrag(String(e[0])).get("name", {}).get("de", e[0])), e[1], SEL_DE[e[2]]]
 		spiel.held.richtung = Vector3(0, 0, -1) if i % 2 == 0 else Vector3(0, 0, 1)
 		spiel.kamera.drehe(50.0)
-		for f in int(REIHE_S * 30.0): await process_frame
+		for f in int(REIHE_S * 30.0):
+			await process_frame
+			if kasten_offen(): kasten += 1
+		pruefe_waffe("%s %d" % [e[0], e[1]])
 	spiel.held.richtung = Vector3.ZERO
 	print("FILM4583 %s" % ("gut" if fehler == 0 else "%d Fehler" % fehler))
 	quit(1 if fehler else 0)
