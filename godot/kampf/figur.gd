@@ -195,7 +195,9 @@ func setup(f, k) -> void:
 		tritt.figur = self
 		skw.add_child(tritt)
 	_atem_an()
-	_face(Vector3.ZERO, true)
+	# 2179 (Arne 18:09, abstand_567 ohne Kaufmodelle nach dem Mischen 39–40 dp statt 40): aufgestellt wird wie bisher, die Partei zur
+	# Achse des Kampforts (ihr Umriss bestimmt die Plätze der Gegner); zum Feind dreht sie danach mit der Drehbewegung (_partei_blick)
+	_face(kampfort.facing(false) if fighter.monster == null and kampfort else Vector3.ZERO, true)
 	_idle()
 	_ground_shadow()
 	if art() == "dire_wolf":     # 348.7 Runde 7: Grimmzahns Augen glühen (Prüfer Runde 6: „flache rote Scheibe“)
@@ -1672,6 +1674,10 @@ func _partei_blick(dt: float) -> void:
 		_idle()
 		return
 	if down or dead_at >= 0 or not visible or (tween and tween.is_running()) or not (String(anim.current_animation) in PARTEI_GRUND):
+		return
+	# 2179 (abstand_567 ohne Kaufmodelle: drehte die Partei schon unter der Blende, verschob die Linse die Gegner um 1 dp): erst nach
+	# der Blende, wenn der Kampf zu sehen ist
+	if kampfort and kampfort.verhuellt:
 		return
 	var gg = gegner_ruhe()
 	if gg == null:
