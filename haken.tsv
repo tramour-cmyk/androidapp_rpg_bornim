@@ -1729,3 +1729,4 @@
 2026-12-02 21:30:55	commit-pruefung	docs/chefsache/entscheiden/2179-kampfbeginn.md: Zeile „Geprüft an: <Link auf Film, Bild, Lauf oder Commit>“ fehlt (340.4); ein Link, kein Wort	main
 2026-12-02 21:30:55	commit-pruefung	docs/chefsache/entscheiden/2179-kampfbeginn.md: Abschnitt „## Abgleich“ fehlt: Ausgabe von `vorgang.py lehre suche <Stichworte>` und Archivtreffer zu denselben Stichworten (1999, R6: Vorlage 23.11., 1	main
 2026-12-02 21:31:22	commit-pruefung	docs/chefsache/entscheiden/2179-kampfbeginn.md: Abgleich ohne Zeile „Archiv kampfbeginn drehung: …“ (Archivtreffer zu denselben Stichworten) (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg	main
+2026-12-02 21:31:27	commit-pruefung	docs/chefsache/entscheiden/2179-kampfbeginn.md: Abgleich nennt Archivtreffer nicht: 2179: neue Drehung zu Kampfbeginn erst an den Chef (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg 1098 	main
