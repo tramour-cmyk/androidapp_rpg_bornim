@@ -111,7 +111,7 @@ func _stellplaetze() -> void:
 	_ok(A.punkt(m, m.by_id("f0")).is_equal_approx(Vector2(1.95, -1.65)), "Wolf vorn links %s" % A.punkt(m, m.by_id("f0")))
 	_ok(A.punkt(m, m.by_id("mage")).is_equal_approx(Vector2(-3.9, 0.35)), "Magier allein hinten %s" % A.punkt(m, m.by_id("mage")))
 	# Befund: auf den Stellplätzen steht keiner nah (Weg und Schlag gehen erst mit Stufe 3 in die Arena)
-	_ok(A.abstand(m, m.by_id("f1"), m.by_id("merc")) == "fern", "Stellplatz vorn gegen vorn ist fern")
+	_ok(not A.nah(m, m.by_id("f1"), m.by_id("merc")), "Stellplatz vorn gegen vorn ist nicht nah (2170: aus Sicht des Wolfs %s)" % A.abstand(m, m.by_id("f1"), m.by_id("merc")))
 
 
 # --- Abstand abgeleitet -------------------------------------------------------------------------------------------------
@@ -119,16 +119,20 @@ func _abstand() -> void:
 	var m = _kampf(["wolf", "goblin_archer"], 5, false)
 	var held = m.by_id("hero")
 	var wolf = m.by_id("f0")
-	var umr: float = A.umriss(held) + A.umriss(wolf)
-	_ok(is_equal_approx(A.umriss(held), 0.3), "Umriss Mensch 0,3 m")
-	_ok(is_equal_approx(A.umriss(wolf), 0.45), "Umriss Vierbeiner 0,45 m")
-	_ok(is_equal_approx(A.reichweite_nah(held), 0.75), "Reichweite Held 0,75 m")
-	for z in [[0.5, "nah"], [0.75, "nah"], [0.8, "fern"], [6.0, "fern"], [30.0, "weit"]]:
-		m.arena_punkte = {"hero": Vector2(0, 0), "f0": Vector2(umr + float(z[0]), 0)}
-		_ok(A.abstand(m, wolf, held, 20.0) == z[1], "Lücke %.2f m: %s statt %s" % [z[0], A.abstand(m, wolf, held, 20.0), z[1]])
-		_ok(A.abstand(m, held, wolf, 20.0) == z[1], "Lücke %.2f m andersherum" % z[0])
-	m.arena_punkte = {"hero": Vector2(0, 0), "f0": Vector2(umr + 30.0, 0)}
-	_ok(A.abstand(m, wolf, held) == "fern", "ohne Schussweite in werte.json kein weit")
+	# 2170 Stufe 2 (DESIGN-GEGNER.md 1 Punkte 1–8): aus Sicht der Figur am Zug, Kapsel je Art, nur die eigene Reichweite;
+	# je Paar und Sicht gegen tools/sim444/arena.py prüft tests/abstand_2170_code.gd
+	_ok(is_equal_approx(A.umriss(held), 0.3), "Umriss Mensch 0,3 m (Versperren)")
+	_ok(is_equal_approx(A.umriss(wolf), 0.45), "Umriss Vierbeiner 0,45 m (Versperren)")
+	var vv: float = float(A.kapsel_figur(held)["vorn"]) + float(A.kapsel_figur(wolf)["vorn"])
+	var rh: float = A.reichweite(held)
+	var rw: float = A.reichweite(wolf)
+	_ok(rh > rw, "Held reicht weiter als der Wolf (%.2f, %.2f)" % [rh, rw])
+	var s: float = float(A.w()["schritt_m"])
+	for z in [[rw, "nah", "nah"], [rh, "mittel", "nah"], [rh + 0.05, "mittel", "mittel"], [30.0, "fern", "fern"]]:
+		m.arena_punkte = {"hero": Vector2(0, 0), "f0": Vector2(vv + float(z[0]), 0)}
+		_ok(A.abstand(m, wolf, held) == z[1], "Lücke %.2f m aus Sicht Wolf: %s statt %s" % [z[0], A.abstand(m, wolf, held), z[1]])
+		_ok(A.abstand(m, held, wolf) == z[2], "Lücke %.2f m aus Sicht Held: %s statt %s" % [z[0], A.abstand(m, held, wolf), z[2]])
+	_ok(s > 0.0, "Schritt aus werte.json")
 
 
 # --- Ziel je Denkweise, alle 18 Arten -------------------------------------------------------------------------------------

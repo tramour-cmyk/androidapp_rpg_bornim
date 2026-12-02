@@ -514,7 +514,7 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 446 | Wächter Lizenzhinweis SRD: `regelcheck` meldet, solange SRD-Abgeleitetes im Spiel ist; Hinweis fällt erst bei leerer Inventur (Chef 01.11., 09:41, 413a) | B Werkzeuge | M | 2,86 $ | Perikles | erledigt |
 | 449 | Commit-Haken weist gekaufte Rohdateien ab (aus 416.4a, 01.11.) | B Werkzeuge | M | 5,10 $ | Perikles | erledigt |
 | 450 | Jedes Blatt in der Chefsache mit Link auf Bild und Film; `meldung.sh` trägt ihn selbst ein (Chef 01.11., 10:55) | B Werkzeuge | M | 0,78 $ | Perikles | erledigt |
-| 448 | Tagesbericht mit Zahlen statt Ampeln (Chef 01.11., 10:46) | B Abläufe | M | 89,07 $ | Sokrates | erledigt |
+| 448 | Tagesbericht mit Zahlen statt Ampeln (Chef 01.11., 10:46) | B Abläufe | M | 90,33 $ | Sokrates | erledigt |
 | 448.1 | Erster Tagesbericht jetzt, mit Zahlen und den Meilensteinen (Chef 01.11., 10:59, „jetzt“) | B Abläufe | M | – | Perikles | erledigt |
 | 448.2 | Tagesbericht dauerhaft mit Werkzeug, ersetzt Stand zum Marktstart (Chef 01.11., 11:09) | B Werkzeuge | M | 5,10 $ | Perikles | erledigt |
 | 455 | Ausrüstung am Modell als Baukasten (Netz × Material × Zeichen), nur sichtbare Plätze mit Netz (Chef 01.11., 11:15) | E Figuren | M | – | Sokrates | erledigt |
@@ -2361,3 +2361,9 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2168 | Zwei Plätze voll nutzen: lauf.py zählt Startsperren nur für wirklich gestartete Fachkräfte (nicht für vorgeschlagene Zeilen 2154, 1709, nicht Alter Ego); freier Platz wird im selben Lauf belegt (Chef 01.12., 10:58) | B Steuerung | M | 6,27 $ | Werkzeug | erledigt |
 | 2169 | Abstände bauen nach Chef 01.12., 11:42 (Abstände A): Stufe 1 messen (Schrittlänge, Reichweite je Angriff auch Gegner, Schussweite, Form als Kapsel) und Rechnung 444; Stufe 2 Code (Sicht je Figur, nah/mittel/fern, gebunden, Abstand je Paar mit Gefährten) mit Film; Stufe 3 Ringe am Handy als Bild an den Chef | E Kampf | M | 1,35 $ | Kampf | erledigt |
 | 2166 | Kampfregeln lesen: sinnfreie oder sich widersprechende Sachen in DESIGN-GEGNER, DESIGN-GLUT, DESIGN-KAMPF finden (Chef 01.12., 10:35) | E Kampf | M | 10,57 $ | Kampf | erledigt |
+| 1983 | Prüfer nimmt bis drei Aufträge (Chef 23.11., 07:27 A): Profil Prüfer und Disponent (Muster 1727, ladesumme), lauf.py gibt freiem Prüfer WEITER statt neuem Start | B Abläufe | M | 4,59 $ | Werkzeug | erledigt |
+| 2065 | Von Werkzeug (1334): Wiederholrot dreh_1072: 2× rot in 48 h (Läufe 600, 599); Ursache nachstellen, beheben · wiederholt | E Kampf | M | 35,11 $ | Kampf | erledigt, t304 bestanden |
+| 1588 | Wolf am eigenen Platz dreht nicht zum Ziel, wenn die Drehung tief in den Nachbarn führt … | E Kampf | M | 21,29 $ | Kampf | erledigt, t304 bestanden |
+| 1589.6 | Rechnung 444 in die Arena: sim444 rechnet mit arena.gd (Punkt, Umriss, Reichweite) statt nah, fern, weit | E Kampf | M | 22,79 $ | Kampf | erledigt, t304 bestanden |
+| 2147 | Figurpunkte in die Arena: Kampfort gibt die Punkte der Figuren in mars.arena_punkte statt Stellplätze (Rest Stufe 3, 1589.4); Fund 1589.6 (Kampf 30.11., 19:14) | E Kampf | M | 9,73 $ | Kampf | erledigt, t304 bestanden |
+| 2024 | Krogg schlägt beim Prankenhieb mit der freien Pranke, Morgenstern bleibt in der Hand (schwebt heute daneben) | E Figuren | M | 30,06 $ | Figur | erledigt, t304 bestanden |

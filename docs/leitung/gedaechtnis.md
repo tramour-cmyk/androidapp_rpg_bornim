@@ -1,45 +1,34 @@
+**Gedächtnis**
 Sitzung: siehe Übergabe.
 
 ## Geltende Lehren
 
-- Vorlage erst nach Archivsuche zum Gegenstand (Herkunft, Chefworte, Vorgänge) und frischem Leser; nie aus dem Kopf (Chef 01.12., 10:50).
-- Eigene Entscheide dem Chef einzeln melden, nie nur Zahl (11:13).
-- Nachsehen statt behaupten: vor „steht nirgends, läuft, fertig“ Quelle, Code, Archiv, Git; Stand mit Datum; „startbar“ nie nach Klasse allein, Stand prüfen.
-- Fremdes an der Quelle prüfen; Vorrang nur aus dem Archiv.
-- Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Bedingungssatz erst auf „umsetzen“; Stand im selben Commit.
-- Vorlage: Vorgang und Chefsache nach MUSTER, vorher Prüfung durch frischen Hilfsagenten bis nichts Neues, Prompts an festen echten Fällen, Votum mit Gegenargument, Telegram mit Verweis; nie nur Chat (24.11., 08:00).
-- Vor jedem „offen beim Chef“ `tools/reaktionen.py` laufen lassen, bei Fehler erneut; jede Frage auch per Telegram (1570, R157).
-- Bild selbst ansehen; Aussehen nie selbst schließen.
-- Umbau von der alten Datei aus, Übernahmen prüfen (98). Kerne, Profile, Abgenommenes nur in der Quelle, mit Chefwort und Byte, nur die genannte Stelle.
-- Erledigender Befund vorher nennen; „komplett“ per grep.
-- Keine Regel gegen Praktisches (12:12).
-- Neueres Chefwort gilt; Widerspruch: Chef löst.
-- Chefentscheid nie selbst zurücknehmen oder gegen Chefwort ablehnen: raten, Regel nennen, fragen (1609, 23.11.).
-- Kampf: DESIGN-GEGNER, -GLUT lesen.
-- Laufendes nie für Regel anhalten.
-- Werkzeug erst nach drei belegten Fällen und Chef-Ja; jeden Handfix sofort `vorgang.py lehre roh`. Widerspruch im Vorgang: vorlegen, nicht bauen.
-- Notizkopie nur über `tools/notiz.sh`; keine Org-Einstellungen; Kaufrepo-Vorschlag erst nach Archivsuche; Geschäftsmodell nie ins Repo.
-- Deckel je Vorgang 50 $: dort Halt, an den Chef, nie anheben; ein Auftrag eine Fassung (25.11.).
-
-- Vom Chef freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten (30.11.).
-
-- Obergrenze A/B: nur Chef, bis er anders sagt (16:37; AE fällt 10:44).
-
-- Handstart: Modus Auto nennen, sonst erbt jede Kindsitzung „fragen“ (R185).
-
-- Keine Frage ohne Folge.
+- Vorlage erst nach Archivsuche und frischem Leser; nie aus dem Kopf (01.12., 10:50). Große Pläne: unbeteiligte Gegenprüfung bis „trägt“ (02.12.).
+- Eigene Entscheide dem Chef einzeln melden. Nachsehen statt behaupten: Quelle, Code, Archiv, Git, mit Datum.
+- Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Stand im selben Commit.
+- Vor „offen beim Chef“ `tools/reaktionen.py`; jede Frage auch per Telegram, 👍/👎 nur mit klar benannten zwei Wegen.
+- Bild selbst ansehen; Aussehen nie selbst schließen. Bild alt/neu muss den Unterschied zeigen (2154, R198).
+- Weisung an Fachkraft erst nach Lesen ihres Auftrags; gekreuzte Weisungen nur über die Vorgangsdatei klären (2184, 02.12.).
+- Chefentscheid nie selbst zurücknehmen. Kerne, Profile nur mit Chefwort, nur die Stelle.
+- Kampf: DESIGN-GEGNER 11a zuerst lesen. Werkzeug erst nach drei Fällen und Chef-Ja.
+- Deckel je Vorgang: Halt dort, an den Chef. Höchstens 2 Fachkräfte bis 08.12.
+- Neueres Chefwort gilt; Widerspruch löst der Chef. Fremdes an der Quelle prüfen. Keine Regel gegen Praktisches; Laufendes nie für Regel anhalten; keine Frage ohne Folge.
+- Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten. Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
 - Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen.
-
-- Freigegebenes in derselben Stunde mischen; Beschluss im selben Zug mit Stand (08:48).
+- Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
 
 ## Offene Fäden
 
-- Morgens 02.12. an den Chef (je Telegram, Votum): B304-Testbitte mit 1 Handypunkt + 2 Filmen (Dirk ja, Regel 1524); 1694 Teilstand annehmen oder weiter (Georg nein 04:17); 1720 a/b/c (Aussehen, Bild); 2170-Ü10 (Deckel, kerbe.gd); 709-Ü13; 2128-Ü4 (Kaufmodelle-Laden abgelehnt, Undermining Oversight); M? 2175, 2176, 2177, 2178.
-- Laufen: 2154 Elke (Prüfer, dann ein Beleglauf), 1564 Wanda (Kür Welt).
-- Werkzeug-Stopp vorbei (B304 getestet 02.12., 07:13); höchstens 2 Fachkräfte bis 08.12. (Chef 01.12., 08:04). Reihe: 1983, 2179, 2182 (Fable), 1720, 2181, 2170 d/e; 2180 nur Frage; 2128 wartet auf Chef-Erlaubnis (tun/2128); 1564 Bild Schilf an Chef.
-- Disponent …79aG3c weckt Zeilen „an Sokrates“ sofort. Wache …79dvKb.
-- 2126, 1607 ruhen bis Testbuild; 2167 neu; 2092 vorlegen; 1773, 1966 Rundblick.
+- 2188 Regelseite gebilligt (13:14), Gegenprüfung trägt (13:18), GLUT Regel 2 und 11a nachgezogen; Schritt 2 und Katalog 649 an Disponent (2188-Ü6). Hinweis offen: DESIGN-AKTIONSPUNKTE 335, 410 sagen noch „Feld“.
+- 2193 A gilt (Chef 16:38): Werkzeugstopp, Sperre in Commit-Prüfung beim Arbeitsplaner (2193-Ü1, 5 $); Werkzeug-Vorgänge ruhen.
+- 2179 gebilligt 16:38, Probemischung rot (abstand_567), zurück an Kampf (2179-Ü35); danach mischt Sokrates. 1564 Bild beim Chef (16:41).
+- Stau 13:43–16:38: Stundenuhr Disponent fehlte; Ursache erfragt.
+- Chef 13:14 Frage Wurfmittel (Brandsatz, Weihwasser): trifft Wurf immer? Stand: Fertigkeit Wurfwaffen, Trefferchance BRS 441, keine Entfernung. Vorlage folgt.
+- 2188 (Ebene zuerst) in DESIGN-GEGNER 11a; ruhen bis Schritt 4: 709, 2181, 2175, 2177, 2178, 2180, 2185, 2098, Kobold-Weg. Zora (2170 Film) archivieren.
+- 2186 A gilt (Foto vor Film, Prüfer.md). 2179 Karin nachbessern (Zweig braucht 6e470f0661, a044f6cca5 pushen); 2184 geht mit 2179 nach main.
+- 1564 Bild Schilf, 2128 (tun), 709-nachbessern durch 2188 ersetzt.
+- Disponent …78PVsxkhUTkzzSA1gw (seit 12:43), legt die Stundenuhr neu an.
 
 ## Übergabe
 
-- 02.12., 06:45 `…ZuZG17D`: Nachtarbeit (Chef 22:43, 22:44) erledigt; Build 304 (Testbuild Kampf, 2174 an 102e06c512) gebaut, Prüfer ja, nicht gesendet; Nachtrunde gelöscht. Letzte Antwort: Nacht läuft, Morgenfragen folgen. Nachfolger: Sokrates – Leitung.
+- 02.12., 12:50 `…5DkdHNn4BbLsrMVE`: 2154 und 2170 gemischt (fdeefe758d, ae45011274); 2186 A; 2188 Ebene zuerst mit Schussbahn mit Höhe und Reihe gebilligt, Regelseite vorgelegt. Letzte Antwort: Regelseite 2188 liegt zum Billigen vor, 👍 = alle sieben Fragen wie Votum. Nachfolger: Sokrates – Leitung.

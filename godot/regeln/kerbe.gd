@@ -197,13 +197,24 @@ func _luecke_bei(pa: Vector2, a: RefCounted, pb: Vector2, b: RefCounted) -> floa
 	return pa.distance_to(pb) - Arena.umriss(a) - Arena.umriss(b)
 
 
+## Übergang für Kerbe bis 2170 (c): alte Abstandslogik mit Schussweite (arena.gd vor 2170)
+## Abschnitt 1: nah, wer die eigene Reichweite erreicht oder in der des anderen steht; fern bis zur Schussweite; weit darüber.
+## [schussweite] < 0: aus werte.json (null: keiner ist weit)
+static func abstand_alt(mars: RefCounted, f: RefCounted, t: RefCounted, schussweite := -1.0) -> String:
+	var l := Arena.luecke_alt(mars, f, t)
+	if l <= maxf(Arena.reichweite_nah(f), Arena.reichweite_nah(t)) + Arena.GLEICH:
+		return "nah"
+	var s: Variant = schussweite if schussweite >= 0.0 else Arena.w().get("schussweite", null)
+	return "weit" if s != null and l > float(s) else "fern"
+
+
 ## Regel 4: Abstand von [g] zu [f] (ohne: der Held) nur aus der Arena: NAH, FERN bis ein Feld über nah, WEIT darüber (Sokrates 03:10)
 func ab(g: RefCounted, f: RefCounted = null) -> int:
 	if f == null:
 		f = _held()
 	if f == null or g == null:
 		return FERN
-	match Arena.abstand(m, g, f, nah_m(g, f) + feld_m() + Arena.GLEICH):     # fern ist ein Feld, weit das zweite (Regel 4)
+	match abstand_alt(m, g, f, nah_m(g, f) + feld_m() + Arena.GLEICH):     # fern ist ein Feld, weit das zweite (Regel 4)
 		"nah":
 			return NAH
 		"weit":
@@ -242,7 +253,7 @@ func _stueck_ziel(x: RefCounted, ziel: RefCounted) -> Vector2:
 	var px := Arena.punkt(m, x)
 	var pz := Arena.punkt(m, ziel)
 	var F := feld_m()
-	var rest := Arena.luecke(m, x, ziel) - nah_m(x, ziel)
+	var rest := Arena.luecke_alt(m, x, ziel) - nah_m(x, ziel)
 	var nach := px + (pz - px).normalized() * clampf(rest, 0.0, F)
 	var andere: Array = m.all.filter(func(o: RefCounted) -> bool: return o != x and o != ziel and o.standing())
 	var frei := func(p: Vector2) -> bool:

@@ -205,8 +205,9 @@ func _r4() -> void:
 	var h := _held()
 	var m := _kampf(h, ["goblin", "goblin_archer"], {"nur_einrichten": true})
 	var F: float = m.gk.feld_m()
-	var l1 := Arena.luecke(m, h, m.all[1]) - _nah_m(h, m.all[1])
-	var l2 := Arena.luecke(m, h, m.all[2]) - _nah_m(h, m.all[2])
+	# Übergang bis 2170 (c): Lücke mit Kreisen wie Kerbe (Sokrates 09:49, 2170-Ü17)
+	var l1 := Arena.luecke_alt(m, h, m.all[1]) - _nah_m(h, m.all[1])
+	var l2 := Arena.luecke_alt(m, h, m.all[2]) - _nah_m(h, m.all[2])
 	ok("Regel 4", absf(l1 - F) < EPS and absf(l2 - 2.0 * F) < EPS and m.gk.ab(m.all[1]) == Kerbe.FERN and m.gk.ab(m.all[2]) == Kerbe.WEIT,
 		"Beginn: Goblin %.2f m über nah (1 Feld), Späher %.2f m (2 Felder, die letzte Stufe)" % [l1, l2])
 	m = _kampf(_held(), ["bugbear"], {"nur_einrichten": true, "opening": "AMBUSHED"})

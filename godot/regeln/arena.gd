@@ -1,5 +1,5 @@
 # 1589.2 (DESIGN-GEGNER.md 1–3, 6; 1589.1 A, Chef 17.11., 22:33): Stufe 1 der Arena, unsichtbar. Jede Figur hat einen Punkt in Metern
-# (a längs zum Gegner, b quer, wie kampfort.gd _ground), einen Umriss als Kreis und eine Reichweite; Abstand (nah, fern, weit),
+# (a längs zum Gegner, b quer, wie kampfort.gd _ground), einen Umriss als Kapsel und eine Reichweite; Abstand (nah, mittel, fern; 2170),
 # Versperren, Ziel je Denkweise mit Trägheit, Rollenwechsel, Flucht und die Ungunst der Fernwaffe im Nahkampf werden hier
 # entschieden, nie im Bild. Bis Stufe 3 (Figuren in der Arena) sind die Punkte die heutigen Stellplätze; Zahlen aus werte.json „arena“.
 # Vorbild (1589.2 Systemfrage): Trägheit als Schwelle für den Wechsel wie der „sticky bonus“ (strayspark.studio, „AI threat tables“,
@@ -9,6 +9,7 @@ extends RefCounted
 
 const Brs = preload("res://regeln/brs.gd")
 const Mars = preload("res://regeln/mars.gd")
+const Kerbe = preload("res://regeln/kerbe.gd")
 
 ## Stellplätze wie kampfort.gd _stand (der Test arena_15892 hält beide gleich)
 const FRONT_M := 1.4
@@ -70,23 +71,173 @@ static func umriss(f: Mars.Fighter) -> float:
 	return float(w().get("umriss_mensch", 0.3))
 
 
+## 2170 Stufe 2 (Abstände A, Chef 01.12., 11:42; DESIGN-GEGNER.md 1 Punkte 1–8): die eine Ableitung von nah, mittel, fern und
+## gebunden. Dieselbe Rechnung in tools/sim444/arena.py; tests/abstand_2170_code.gd vergleicht Zeile für Zeile mit
+## tools/sim444/abstand_2170_paare.txt. Alle Zahlen aus werte.json „arena“ (Messung Stufe 1), keine im Code.
+const HAUPT := ["Biss", "Hauer", "Hieb"]
+
+
+## Kapsel des Modells [key] (werte.json kapsel_je_art); eine Art mit Kits ohne Kit: Median je Maß über die Kits; {} unbekannt
+static func kapsel_von(key: String) -> Dictionary:
+	var ks := _kits("kapsel_je_art", key)
+	if ks.is_empty():
+		return {}
+	return {"r": _median(ks.map(func(k): return float(k["r"]))), "laenge": _median(ks.map(func(k): return float(k["laenge"]))),
+		"achse": String(ks[0]["achse"]), "vorn": _median(ks.map(func(k): return float(k["vorn"])))}
+
+
+## Reichweite des Hauptangriffs (Biss, Hauer, Hieb) vor der eigenen Vorderkante, unter 0 zählt 0; [wert] „treffer“ oder „stand“
+## (leer: werte.json reichweite_wert; Frage 2170 f), fehlt er, gilt der andere; -1: kein Nahangriff
+static func reichweite_von(key: String, wert := "") -> float:
+	if wert == "":
+		wert = String(w().get("reichweite_wert", "treffer"))
+	var anders := "stand" if wert == "treffer" else "treffer"
+	var vs := []
+	for a: Dictionary in _kits("reichweite_je_angriff", key):
+		for h: String in HAUPT:
+			if a.has(h):
+				var e: Dictionary = a[h]
+				var v: Variant = e.get(wert, e.get(anders, null))
+				if v != null:
+					vs.append(float(v))
+				break
+	return -1.0 if vs.is_empty() else maxf(0.0, _median(vs))
+
+
+## Weg je Zug in Schritten; [kerben] > 0: Kerbensystem an, jede Kerbe außer einer bringt kerbe_weg_schritte; gebunden: 0
+static func weg_schritte(tempo: String, kerben := 0, gebunden_ := false) -> int:
+	if gebunden_:
+		return 0
+	return int(w()["weg_je_zug_schritte"][tempo]) + int(w()["kerbe_weg_schritte"]) * maxi(0, kerben - 1)
+
+
+## Punkt 2–4: das Wort aus Sicht der Figur mit Reichweite [reich] (-1: keine) und Weg [weg] Schritten bei Lücke [l]
+static func wort(reich: float, weg: int, schritt: float, l: float) -> String:
+	if reich >= 0.0 and l <= reich + GLEICH:
+		return "nah"
+	if reich >= 0.0 and weg > 0 and l <= reich + weg * schritt + GLEICH:
+		return "mittel"
+	return "fern"
+
+
+## Punkt 8: Lücke zwischen den Kapseln von [kf] an [pf] und [kt] an [pt], jede zum anderen gewandt
+static func luecke_kapsel(pf: Vector2, kf: Dictionary, pt: Vector2, kt: Dictionary) -> float:
+	var u := (pt - pf).normalized()
+	var a := _strecke(pf, u, kf)
+	var b := _strecke(pt, -u, kt)
+	return strecke_strecke(a[0], a[1], b[0], b[1]) - float(kf["r"]) - float(kt["r"])
+
+
+## Modell einer Figur: Gegner ihre Art (werte.json kennungen; Kit im Kampf unbekannt: Median der Kits), Menschengestalt nach ihrer
+## Hauptwaffe (held:…:<waffe>; Held und Söldner gleich gemessen); "" ohne Messung
+static func modell(f: Mars.Fighter) -> String:
+	if f.monster != null:
+		return String(Brs.kennung(String(f.monster.get("id", ""))).get("art", ""))
+	var mw: Variant = f.main_weapon()
+	var wid := "" if mw == null else str(mw.id)
+	for k: String in w().get("kapsel_je_art", {}):
+		if k.begins_with("held:") and k.ends_with(":" + wid):
+			return k
+	return ""
+
+
+## Kapsel der Figur; ohne Messung Kreis aus umriss_mensch oder umriss_vierbeiner (Frage 2170, Waffe ohne Messung, etwa Faust)
+static func kapsel_figur(f: Mars.Fighter) -> Dictionary:
+	var k := kapsel_von(modell(f))
+	if k.is_empty():
+		var r := umriss(f)
+		k = {"r": r, "laenge": 0.0, "achse": "kreis", "vorn": r}
+	return k
+
+
+## Reichweite der Figur; ohne Messung reichweite_mensch (Menschengestalt) oder keine (Frage 2170, Waffe ohne Messung)
+static func reichweite(f: Mars.Fighter) -> float:
+	var m := modell(f)
+	if m == "":
+		return float(w().get("reichweite_mensch", 0.75)) if f.side == "PARTY" else -1.0
+	return reichweite_von(m)
+
+
+## Punkt 5: gebunden (Griff, Netz, Liegen): kein Weg, bis man sich löst. Festgesaugter Egel: im MARS kein Zustand (Befund 2170)
+static func gebunden(f: Mars.Fighter) -> bool:
+	return f.gegriffen_von != "" or f.held or f.prone
+
+
+## Tempo: Gegner nach werte.json kerbe tempo_gegner; Menschengestalt das Tempo des Helden (Frage 2170 a)
+static func tempo(mars: Mars, f: Mars.Fighter) -> String:
+	if f.monster != null:
+		return Kerbe.tempo_gegner(String(Brs.kennung(String(f.monster.get("id", ""))).get("art", "")))
+	var h: Mars.Fighter = f
+	for x: Mars.Fighter in mars.all:
+		if x.id == "hero":
+			h = x
+	return Kerbe.tempo_held(h.b)
+
+
+## Kerben zu Zugbeginn, wenn das Kerbensystem an ist (Regel 1, 15), sonst 0
+static func kerben(mars: Mars, f: Mars.Fighter) -> int:
+	if not mars.kerbe:
+		return 0
+	return int(Kerbe.w()["held"]) if f.side == "PARTY" else Kerbe.gegner_kerben(f.boss())
+
+
+## Übergang für Kerbe bis 2170 (c)
 ## Reichweite des eigenen Nahangriffs vor dem eigenen Rand; Gegner ohne Zahl mit Quelle: 0 (Frage 1589.2)
 static func reichweite_nah(f: Mars.Fighter) -> float:
 	return float(w().get("reichweite_mensch", 0.75)) if f.side == "PARTY" else 0.0
 
 
-static func luecke(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> float:
+## Übergang für Kerbe bis 2170 (c): Lücke mit Kreisen wie vor 2170 (Sokrates 09:44, 2170-Ü16)
+static func luecke_alt(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> float:
 	return punkt(mars, f).distance_to(punkt(mars, t)) - umriss(f) - umriss(t)
 
 
-## Abschnitt 1: nah, wer die eigene Reichweite erreicht oder in der des anderen steht; fern bis zur Schussweite; weit darüber.
-## [schussweite] < 0: aus werte.json (null: keiner ist weit)
-static func abstand(mars: Mars, f: Mars.Fighter, t: Mars.Fighter, schussweite := -1.0) -> String:
-	var l := luecke(mars, f, t)
-	if l <= maxf(reichweite_nah(f), reichweite_nah(t)) + GLEICH:
-		return "nah"
-	var s: Variant = schussweite if schussweite >= 0.0 else w().get("schussweite", null)
-	return "weit" if s != null and l > float(s) else "fern"
+static func luecke(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> float:
+	return luecke_kapsel(punkt(mars, f), kapsel_figur(f), punkt(mars, t), kapsel_figur(t))
+
+
+## Punkt 1–5: nah, mittel oder fern aus Sicht von [f] (am Zug) auf [t]
+static func abstand(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> String:
+	return wort(reichweite(f), weg_schritte(tempo(mars, f), kerben(mars, f), gebunden(f)), float(w()["schritt_m"]), luecke(mars, f, t))
+
+
+## nah aus einer der zwei Sichten (einer erreicht den anderen): Rollenwechsel und Ungunst der Fernwaffe (wie bisher „nah, wer die
+## eigene Reichweite erreicht oder in der des anderen steht“)
+static func nah(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> bool:
+	return abstand(mars, f, t) == "nah" or abstand(mars, t, f) == "nah"
+
+
+## Punkt 4: Bogen und Zauber wirken bis zur Schussweite; null: ohne Grenze (Frage 2170 b)
+static func schuss_reicht(mars: Mars, f: Mars.Fighter, t: Mars.Fighter, schussweite: Variant = null) -> bool:
+	return schussweite == null or luecke(mars, f, t) <= float(schussweite) + GLEICH
+
+
+static func _kits(tab: String, key: String) -> Array:
+	var t: Dictionary = w().get(tab, {})
+	if t.has(key):
+		return [t[key]]
+	var ks := t.keys().filter(func(k: String) -> bool: return k.begins_with(key + ":"))
+	ks.sort()
+	return ks.map(func(k: String): return t[k])
+
+
+static func _median(v: Array) -> float:
+	var s := v.duplicate()
+	s.sort()
+	var n := s.size()
+	return float(s[n / 2]) if n % 2 == 1 else (float(s[n / 2 - 1]) + float(s[n / 2])) / 2.0
+
+
+static func _strecke(p: Vector2, u: Vector2, k: Dictionary) -> Array:
+	var c := p + u * (float(k["vorn"]) - float(k["r"]))
+	var l := float(k["laenge"])
+	match String(k["achse"]):
+		"laengs":
+			return [c, c - u * l]
+		"quer":
+			var v := u.orthogonal()
+			return [c + v * l / 2.0, c - v * l / 2.0]
+	return [c, c]
 
 
 ## Versperren (Abschnitt 3, Strecken-Kreis-Prüfung): der Weg von [f] zu [t] ist frei, wenn kein anderer Stehender auf der Seite von
@@ -179,7 +330,7 @@ static func rolle_jetzt(mars: Mars, f: Mars.Fighter, t: Mars.Fighter) -> String:
 		var id := String(f.monster.get("id", ""))
 		var art: Array = mars.all.filter(func(x: Mars.Fighter) -> bool: return x.side == f.side and x.standing() and x.monster != null and String(x.monster.get("id", "")) == id)
 		return String(r[1]) if art.size() >= ab else String(r[0])
-	if r.size() > 1 and t != null and (t.held or abstand(mars, f, t) == "nah"):
+	if r.size() > 1 and t != null and (t.held or nah(mars, f, t)):
 		return String(r[1])
 	return String(r[0])
 
@@ -189,7 +340,7 @@ static func ungunst(mars: Mars, f: Mars.Fighter, t: Mars.Fighter, fern_waffe: bo
 	if not fern_waffe:
 		return 0
 	for x: Mars.Fighter in mars.feinde(f) + [t]:
-		if x.standing() and abstand(mars, f, x) == "nah":
+		if x.standing() and nah(mars, f, x):
 			return int(w().get("fern_nah_ungunst", -25))
 	return 0
 
