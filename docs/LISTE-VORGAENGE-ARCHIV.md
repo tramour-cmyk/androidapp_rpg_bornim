@@ -2380,3 +2380,4 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2190 | Systemlösung? Kollision: 2 frühere Vorgänge (2188, 151), neu 2188.2; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
 | 2186 | Filme zeigen nicht, was der Chef sehen will: vor jedem Filmlauf Standbild in Spielkamera prüfen (Chef 02.12., 11:24) | B Abläufe | M | – | Werkzeug | erledigt |
 | 2192 | lauf.py schlägt die laufende Leitung (Sokrates …fbPD7M) zum Archivieren vor | B Werkzeuge | K | – | Werkzeug | erledigt |
+| 2194 | Besetzung führt Notstart-Sokrates und Fachkräfte wie Karin nicht: Wecker gehen ins Leere oder an Lena, lauf.py schlägt die laufende Leitung zum Archivieren vor (Rückfall 2192) | B Werkzeuge | M | 14,81 $ | Werkzeug | erledigt |
