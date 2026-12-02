@@ -19,7 +19,7 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Vorlage an den Chef (angekündigt 17:36): Regel in Profilen „Wer fertig ist, fragt oder feststeckt, schreibt es zusätzlich per send_message an den Disponenten“. Ursachen heute: Disponentenuhr aus 12:46–16:38; ARBEIT-BESETZUNG veraltet (Hugo archiviert, Lena/Karin/Arne fehlen); Fragen nur im eigenen Chat (Lena, Axel). Stündliche Prüfung blockierter Sitzungen: create_trigger vom Klassifikator verweigert, Chef gefragt.
+- Vorlage an den Chef (angekündigt 17:36): Regel in Profilen „Wer fertig ist, fragt oder feststeckt, schreibt es zusätzlich per send_message an den Disponenten“. Ursachen heute: Disponentenuhr aus 12:46–16:38; ARBEIT-BESETZUNG veraltet (Hugo archiviert, Lena/Karin/Arne fehlen); Fragen nur im eigenen Chat (Lena, Axel). Stundenprüfung: create_trigger verweigert, Chef gefragt.
 - Bei jeder Chefnachricht: list_sessions (BLOCKED, needs_action) lesen, nicht nur Übergaben.
 - 2179 gebilligt 16:38, Probemischung rot (abstand_567), Karin bessert nach (2179-Ü35), dann mischt Sokrates (ohne bilder/). 2184 geht mit.
 - 2188.1 Lena fertig, Prüfer Arne (2188.1-Ü4), dann Tafeln an den Chef. Danach 2188.2.
@@ -27,7 +27,7 @@ Sitzung: siehe Übergabe.
 - 2193 A gilt: Werkzeugstopp; Sperre in commit-pruefung beim Arbeitsplaner (2193-Ü1, 5 $).
 - 1564 Bild Höhlenteich beim Chef (16:41). 1709 ruht bis 05.12., 2090 ruht (Chef).
 - Wurfmittel-Vorlage (Chef 13:14: trifft Wurf immer?) noch offen.
-- 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build (Leichenprüfung 17:00) sichten.
+- 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build sichten.
 
 ## Übergabe
 
