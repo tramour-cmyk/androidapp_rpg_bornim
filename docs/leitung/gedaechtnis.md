@@ -34,12 +34,12 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Morgens 02.12. an den Chef (je Telegram, Votum): B304-Testbitte mit 1 Handypunkt + 2 Filmen (Dirk ja, Regel 1524); 1694 Teilstand annehmen oder weiter (Georg nein 04:17); 1720 a/b/c (Aussehen, Bild); 2170-Ü10 (Deckel, kerbe.gd); 709-Ü13; 2128-Ü4 (Kaufmodelle-Laden abgelehnt, Undermining Oversight); M? 2175, 2176, 2177, 2178.
-- Laufen: 2154 Elke (Prüfer, dann ein Beleglauf), 1564 Wanda (Kür Welt).
-- Werkzeug-Stopp vorbei (B304 getestet 02.12., 07:13); höchstens 2 Fachkräfte bis 08.12. (Chef 01.12., 08:04). Reihe: 1983, 2179, 2182 (Fable), 1720, 2181, 2170 d/e; 2180 nur Frage; 2128 wartet auf Chef-Erlaubnis (tun/2128); 1564 Bild Schilf an Chef.
-- Disponent …79jYuV (ab 02.12., 08:44) weckt Zeilen „an Sokrates“ sofort. Wache …79dvKb.
-- 2126, 1607 ruhen bis Testbuild; 2167 neu; 2092 vorlegen; 1773, 1966 Rundblick.
+- Beim Chef (Telegram): 709 nachbessern A/B (entscheiden/709-nachbessern.md, meine Vorlage 07:21 war falsch, R196); 2128 Erlaubnis setzt er selbst (tun/2128); 1564 Bild Schilf Westrand folgt (Auftrag Zoe), dann vorlegen.
+- Laufen: Karin 2179 (Film wartet auf Prüfer-Freigabe Laufbremse; wege_15894 rot → 2184, 2179 erst nach main, wenn grün); Dana 2154-Ü16 (Beleg).
+- Reihe (höchstens 2 Fachkräfte bis 08.12., Werkzeug-Stopp vorbei): 2170 Nachbesserung (auf main lauffähig, 10 $), 2184, Bild 1564, 2180 (nur Frage, 5 $), 2182 (Fable, 50 $, Halt 25 $), 1720 (Nebel-Versuch, 15 $), 2183, 2170 d/e (20 $).
+- Disponent …79jYuV, Stundenuhr trig_01MRcM5SoiDFnCrTwNjiLJ2v (:39). Wache …79dvKb.
+- 2126, 1607 ruhen; 2167 neu; 2092 vorlegen; 1773, 1966 Rundblick.
 
 ## Übergabe
 
-- 02.12., 06:45 `…ZuZG17D`: Nachtarbeit (Chef 22:43, 22:44) erledigt; Build 304 (Testbuild Kampf, 2174 an 102e06c512) gebaut, Prüfer ja, nicht gesendet; Nachtrunde gelöscht. Letzte Antwort: Nacht läuft, Morgenfragen folgen. Nachfolger: Sokrates – Leitung.
+- 02.12., 08:50 `…KvJEYUKk`: Morgenfragen erledigt; B304 getestet und auf main (d59742305d); 1983 auf main samt Profiltext (ec993eb2d4); 1720 A, 1694 A (2182 Fable), 2170 A, 2128 A; neu 2179–2184. Letzte Antwort: Karin dreht Film 2179 neu, für dich nichts zu tun. Nachfolger: Sokrates – Leitung.
