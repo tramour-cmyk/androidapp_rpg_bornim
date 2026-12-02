@@ -86,4 +86,5 @@ Aus dem Lauf in den Stand wie `_turn` (wolf_mess_438: im „Rennen“ ragte der 
   wolf_mess_438 Befunde 1|2: neu dazu „439 Bild 2100: FIGHTER/wolf3 rückt 0.82 m nach einem Tod ohne neuen Platz“.
   Diesen Gang macht wolf3 an 102e06c512 genauso (Spur Bild 2100–2128, Platz (1, 0) unverändert); dort zählt der Test ihn nicht,
   weil der Platz seit Bild 1987 als offen gilt; neu schließt ein Tritt von 0,03 m bei Bild 2020 den offenen Platz.
+- tools/t logik: alt 199 gut, 3 rot (nur lyra_635 gesichert); neu 201 gut, 1 rot (wolf_mess_438, s. o.).
 - Bild: alt `docs/entwurf/2154-grak-alt.png` (Grak +60° Seed 7, Spielkamera 540 × 1170); neu nicht gemacht (Laufbremse 1766).
