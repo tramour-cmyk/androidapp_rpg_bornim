@@ -34,16 +34,12 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Nacht 01./02.12. (Chef 22:43): B303 ohne Testbitte, dann 2154 auf kampf-testbuild (2170 St. 2 am Deckel, Ü10 Frage kerbe.gd morgens an Chef); 1720, dann 1694; 709, Testbitte, 2170-Ü10, 1720-Ü16 (Aussehen a/b/c), 2175 (M?, Schnecke A/B/C), 1694-Bild, 2176, B304-Testbitte, 2128 (Kaufmodelle-Laden abgelehnt, Undermining Oversight) morgens an den Chef.
-
-- Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand nach meiner Reihe (21:04).
-
-- Chef 08:04: höchstens 2 Fachkräfte, Reihe vor allem (Archiv, bis 08.12.).
-- Disponent …79aG3c (16:40); Stundenrunde von Hand bis 2167. Wache …79dvKb.
-- Testbuild Kampf aus 2174 ohne 709 (Chef 21:10); dann Build-Auftrag an Technik.
-- 2126, 1607 ruhen bis Testbuild; 2167 neu.
-- 2092, 1694 vorlegen; 1773, 1966 Rundblick.
+- Morgens 02.12. an den Chef (je Telegram, Votum): B304-Testbitte mit 1 Handypunkt + 2 Filmen (Dirk ja 05:47, Liste docs/entwurf/t304-kampf.md, Regel 1524); 1694 Teilstand annehmen oder weiter (Georg nein 04:17, Bilder docs/entwurf/1694-main/); 1720 a/b/c (Aussehen, Bild); 2170-Ü10 (Deckel, kerbe.gd); 709-Ü13; 2128-Ü4 (Kaufmodelle-Laden abgelehnt, Undermining Oversight); M? 2175, 2176, 2177, 2178.
+- Laufen: 2154 Elke (Prüfer Dirk liest, dann ein Beleglauf), 1564 Wanda (Kür Welt).
+- Werkzeug-Stopp bis Testbuild Kampf; Starts von Hand nach meiner Reihe; höchstens 2 Fachkräfte (Chef 08:04, bis 08.12.).
+- Disponent …79aG3c weckt Zeilen „an Sokrates“ sofort (zugesagt 01:21). Wache …79dvKb.
+- 2126, 1607 ruhen bis Testbuild; 2167 neu; 2092 vorlegen; 1773, 1966 Rundblick.
 
 ## Übergabe
 
-- 01.12., 21:42 `…pTS6KR`: Werkzeug-Stopp, Starts von Hand; 2174 Ute führt Kampfzweige zusammen, dann Testbuild ohne 709 (Chef 21:10) an Technik; 709, 2170 St. 2, 2154 ruhen danach. Letzte Antwort: 709 A eingetragen. Nachfolger: Sokrates – Leitung.
+- 02.12., 06:45 `…ZuZG17D`: Nachtarbeit (Chef 22:43, 22:44) erledigt; Build 304 (Testbuild Kampf, 2174 an 102e06c512) gebaut, Prüfer ja, nicht gesendet; Nachtrunde gelöscht. Letzte Antwort: Nacht läuft, Morgenfragen folgen. Nachfolger: Sokrates – Leitung.
