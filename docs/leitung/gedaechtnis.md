@@ -20,7 +20,9 @@ Sitzung: siehe Übergabe.
 ## Offene Fäden
 
 - 2188 Regelseite gebilligt (13:14), Gegenprüfung trägt (13:18), GLUT Regel 2 und 11a nachgezogen; Schritt 2 und Katalog 649 an Disponent (2188-Ü6). Hinweis offen: DESIGN-AKTIONSPUNKTE 335, 410 sagen noch „Feld“.
-- Beim Chef: 2193 Werkzeuge einfrieren und Totes streichen (docs/entwurf/2193-werkzeuge.md, Telegram 14:46, ersetzt 14:27; lauf.py geprüft: 11 % tot, 👍 = A einfrieren, 👎 = B nichts ändern; zwei Chef-Lesungen, trägt).
+- 2193 A gilt (Chef 16:38): Werkzeugstopp, Sperre in Commit-Prüfung beim Arbeitsplaner (2193-Ü1, 5 $); Werkzeug-Vorgänge ruhen.
+- 2179 gebilligt 16:38, Probemischung rot (abstand_567), zurück an Kampf (2179-Ü35); danach mischt Sokrates. 1564 Bild beim Chef (16:41).
+- Stau 13:43–16:38: Stundenuhr Disponent fehlte; Ursache erfragt.
 - Chef 13:14 Frage Wurfmittel (Brandsatz, Weihwasser): trifft Wurf immer? Stand: Fertigkeit Wurfwaffen, Trefferchance BRS 441, keine Entfernung. Vorlage folgt.
 - 2188 (Ebene zuerst) in DESIGN-GEGNER 11a; ruhen bis Schritt 4: 709, 2181, 2175, 2177, 2178, 2180, 2185, 2098, Kobold-Weg. Zora (2170 Film) archivieren.
 - 2186 A gilt (Foto vor Film, Prüfer.md). 2179 Karin nachbessern (Zweig braucht 6e470f0661, a044f6cca5 pushen); 2184 geht mit 2179 nach main.
