@@ -29,6 +29,9 @@ Sitzung: siehe Übergabe.
 - Wurfmittel-Vorlage (Chef 13:14: trifft Wurf immer?) noch offen.
 - 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build sichten.
 
+- 2179 Chefsache Kampfbeginn (Film Telegram 21:31): bei 👍 mischt Sokrates 41d2065b3b.
+- 2193 Sperre a33a1276e4: nach Prüfer-Ja trägt Sokrates Chefwort (👍 16:38, Nachricht 5352) mit vorgang.py chefwort ein und mischt im selben Push.
+
 ## Übergabe
 
 - 02.12., 20:52 `…hKewGCdj`: 2179 und 2188.1 beim Prüfer (Dieter, Otto); 2194 (Marta) vor 2193; Sokrates-Runde :47 (trig_01SCQwSeoG5jVXuhzoKqszQP, an alte Sitzung gebunden: neu anlegen, alte löschen). Letzte Antwort: Startblöcke Ebene 1 für Sokrates und Disponent vorbereitet. Nachfolger: Sokrates – Leitung (02.12.).
