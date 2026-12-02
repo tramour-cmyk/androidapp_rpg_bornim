@@ -60,15 +60,16 @@ def leer(w, h, text):
 
 
 ST = json.load(open(f'{REPO}/godot/daten/waffen/staffel.json'))['waffen']
-TW, NH, SH, LH = 132, 122, 110, 24
+TW, NH, SH, LH = 132, 122, 109, 24
+BEKANNT = 'bekannt: Waffen ohne Licht (fast schwarz), eigener Vorgang (Sokrates 02.12., 03:43)'
 
 
 def blatt(ordner, titel, datei):
-    W = 6 * TW + 5; H = 18 + 3 * (NH + SH + LH + 1)
-    b = Image.new('RGB', (W, H), (0, 0, 0)); d = ImageDraw.Draw(b); d.text((3, 3), titel, fill=(255, 255, 255), font=F(10))
+    W = 6 * TW + 5; H = 30 + 3 * (NH + SH + LH + 1)
+    b = Image.new('RGB', (W, H), (0, 0, 0)); d = ImageDraw.Draw(b); d.text((3, 2), titel, fill=(255, 255, 255), font=F(10)); d.text((3, 15), BEKANNT, fill=(255, 210, 0), font=F(10))
     for i, (a, n) in enumerate(ARTEN):
         f = ST[a][0]; tag = f'{a}-{f["ab"]}'
-        x = 1 + (i % 6) * (TW + 1); y = 18 + (i // 6) * (NH + SH + LH + 1)
+        x = 1 + (i % 6) * (TW + 1); y = 30 + (i // 6) * (NH + SH + LH + 1)
         b.paste(nah(ordner, tag, NH) or leer(TW, NH, 'kein Bild'), (x + (TW - NH) // 2, y))
         b.paste(spiel(ordner, tag, TW, SH) or leer(TW, SH, 'kein Bild'), (x, y + NH))
         s = seite(ordner, tag)
@@ -87,12 +88,12 @@ b.save(f'{O}/1694-faust-hieb.webp', quality=70)
 SP = [('Langschwert 5 alt', '0231d641b (gebilligt)', 'ls5alt', 'longsword-5'), ('Langschwert 5 neu', C, 'ls5', 'longsword-5'),
       ('Großaxt 1 alt', '0d9cacdbd (Stiel 7 cm)', 'axtalt', 'greataxe-1'), ('Großaxt 1 neu', C, 'Stehen', 'greataxe-1')]
 CW = 196; NW = 196; SW = 196; SH2 = 170
-b = Image.new('RGB', (4 * CW + 3, 18 + NW + SH2 + 30), (0, 0, 0)); d = ImageDraw.Draw(b)
+b = Image.new('RGB', (4 * CW + 3, 30 + NW + SH2 + 30), (0, 0, 0)); d = ImageDraw.Draw(b); d.text((3, 15), BEKANNT, fill=(255, 210, 0), font=F(10))
 d.text((3, 3), '1694 alt gegen neu · Stehen · gleiche Kamera, gleiche Pose · oben Nahkamera, unten Spielkamera', fill=(255, 255, 255), font=F(10))
 for i, (n, c, o, tag) in enumerate(SP):
     x = i * (CW + 1)
-    b.paste(nah(o, tag, NW) or leer(NW, NW, 'kein Bild'), (x, 18))
-    b.paste(spiel(o, tag, SW, SH2) or leer(SW, SH2, 'kein Bild'), (x, 18 + NW))
-    d.text((x + 2, 18 + NW + SH2 + 2), n, fill=(255, 255, 255), font=F(10)); d.text((x + 2, 18 + NW + SH2 + 15), c, fill=(180, 180, 180), font=F(9))
+    b.paste(nah(o, tag, NW) or leer(NW, NW, 'Faust außerhalb der festen Nahkamera'), (x, 30))
+    b.paste(spiel(o, tag, SW, SH2) or leer(SW, SH2, 'kein Bild'), (x, 30 + NW))
+    d.text((x + 2, 30 + NW + SH2 + 2), n, fill=(255, 255, 255), font=F(10)); d.text((x + 2, 30 + NW + SH2 + 15), c, fill=(180, 180, 180), font=F(9))
 b.save(f'{O}/1694-faust-altneu.webp', quality=int(os.environ.get('Q', '50')) + 10, method=6)
 print('1694-faust-altneu', b.size, os.path.getsize(f'{O}/1694-faust-altneu.webp'))
