@@ -6,6 +6,9 @@
 # Gemessen je Figur der Partei: (a) Ruhe = RUHE_S lang weder Weg noch Drehung noch eigene Bewegung (nur Grundhaltung); dann einmal je
 # Ruhe und je neuem nächsten Feind (der alte fiel) der Winkel Rumpf zum nächsten lebenden Feind (Rand wie figur.gegner_ruhe), Fehler über BLICK_MAX; „nach Angriff“, wenn die Figur
 # davor angegriffen hat. (b) jedes Bild: Drehung des Rumpfs gegen das Bild davor, Fehler über SPRUNG_MAX (nicht, solange sie fällt).
+# (c) 2179-Ü45 (Chef 21:33: „Da ist jetzt aber die Drehung auf der Stelle. Dafür haben wir doch die kleinen Drehschritte“): eine
+# Wende (Drehen_L/R, Drehen180_L/R), die in die Grundhaltung zurückgeht, läuft bis zum Ende ihres Drehteils (Kurve bei WENDE_GANZ
+# des Endwinkels); bricht sie vorher ab, dreht der Rumpf ohne die Schritte, Fehler.
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/blick_2179.gd (SEED=7; GEGNER=WOLVES,GRAK … sonst alle
 # Probekämpfe Kapitel 1; KLASSE, SOELDNER; BLICK_LOG=1 jede Ruhe). Exit = Zahl der Fehler.
 extends SceneTree
@@ -15,6 +18,7 @@ const Mars = preload("res://regeln/mars.gd")
 const FPS := 30.0
 const BLICK_MAX := 30.0      # Auftrag 2179 (6): höchstens 30° nach Ende der Drehung (wie dreh_2065 DREH_MAX)
 const SPRUNG_MAX := 20.0     # Auftrag 2179 (1): kein Bild mit mehr als 20° Drehung auf einmal
+const WENDE_GANZ := 0.95     # (c): so weit muss die Kurve der Wende gelaufen sein
 const RUHE_S := 1.5          # so lange ruht die Figur, bevor gemessen wird (Ende der Drehung)
 const SPIEL_S := 90.0
 const GRUND := ["SS_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle"]
@@ -25,6 +29,8 @@ var fehler := 0
 var ruhen := 0
 var spruenge := 0
 var wende_bilder := 0     # Bilder in der Drehbewegung (Drehen_L/R, Drehen180_L/R)
+var wenden := 0
+var wenden_ab := 0       # (c) vor dem Ende des Drehteils abgebrochen
 var log_an := OS.get_environment("BLICK_LOG") != ""
 
 
@@ -41,7 +47,7 @@ func _lauf() -> void:
 	var arten: Array = Array(_env("GEGNER", ",".join(KAEMPFE)).split(","))
 	for g in arten:
 		await _kampf(g, s)
-	print("BLICK2179: %d Fehler, %d Ruhen gemessen (höchstens %.0f° zum nächsten Feind), %d Bilder mit Drehung über %.0f°, %d Bilder in der Drehbewegung, in %d Probekämpfen" % [fehler, ruhen, BLICK_MAX, spruenge, SPRUNG_MAX, wende_bilder, arten.size()])
+	print("BLICK2179: %d Fehler, %d Ruhen gemessen (höchstens %.0f° zum nächsten Feind), %d Bilder mit Drehung über %.0f°, %d Bilder in der Drehbewegung, %d Wenden, %d vor Ende des Drehteils abgebrochen, in %d Probekämpfen" % [fehler, ruhen, BLICK_MAX, spruenge, SPRUNG_MAX, wende_bilder, wenden, wenden_ab, arten.size()])
 	quit(fehler)
 
 
@@ -81,7 +87,7 @@ func _kampf(g: String, s: int) -> void:
 	var st := {}     # id -> {yaw, pos, ruhe (Bilder), gemessen, angriff}
 	for id in partei:
 		var f = kf.figures[id]
-		st[id] = {"yaw": f.rotation.y, "pos": f.position, "ruhe": 0, "gemessen": false, "angriff": false, "ziel": null}
+		st[id] = {"yaw": f.rotation.y, "pos": f.position, "ruhe": 0, "gemessen": false, "angriff": false, "ziel": null, "wn": "", "wpos": 0.0}
 	var n := 0
 	while n < int(FPS * SPIEL_S) and kf.mars.outcome == "ONGOING":
 		await process_frame
@@ -100,8 +106,25 @@ func _kampf(g: String, s: int) -> void:
 			if f.down or f.dead_at >= 0 or not f.visible:
 				z.ruhe = 0
 				continue
-			if f.anim != null and String(f.anim.current_animation).begins_with("Drehen"):
+			var an := String(f.anim.current_animation) if f.anim != null else ""
+			if an.begins_with("Drehen"):
 				wende_bilder += 1
+			if z.wn != "" and an != z.wn:     # (c) Wende zu Ende: bis zum Ende ihres Drehteils gelaufen?
+				if an in GRUND and not (f.tween and f.tween.is_running()) and f._wende_kurve is Dictionary and f._wende_kurve.has(z.wn):
+					var k: PackedFloat32Array = f._wende_kurve[z.wn]
+					var i := 0
+					while i < k.size() - 1 and absf(k[i]) < WENDE_GANZ * absf(k[k.size() - 1]):
+						i += 1
+					var t_ende: float = f.anim.get_animation(z.wn).length * i / float(k.size() - 1)
+					wenden += 1
+					if z.wpos < t_ende - 0.05:
+						wenden_ab += 1
+						fehler += 1
+						print("FEHLER 2179 Wende: %s %s Bild %d: %s bei %.2f s abgebrochen, Drehteil bis %.2f s (Drehung ohne Schritte)" % [g, id, n, z.wn, z.wpos, t_ende])
+				z.wn = ""
+			if an.begins_with("Drehen"):
+				z.wn = an
+				z.wpos = f.anim.current_animation_position
 			if dw > SPRUNG_MAX:
 				spruenge += 1
 				fehler += 1
