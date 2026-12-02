@@ -1,47 +1,97 @@
-import sys, json, re
+#!/usr/bin/env python3
+# 1694-Ü96 (zweiter Bildlauf, nur fürs Bild): Blätter aus den Bildern von bild_faust_1694.gd (ALLE=1, eigene Nahkamera je Art).
+#   python3 tools/bild_faust_1694_montage.py <bilder> <aus> <commit>
+# <bilder>/{Stehen,Gehen,ls5,ls5alt,axtalt}/<art>-<stufe>-{spiel,nah}.png und <ordner>.txt (Ausgabe des Laufs, Zeilen BILD1694)
+import json, os, re, sys
 from PIL import Image, ImageDraw, ImageFont
-B='/tmp/claude-0/s/bild'; O='/tmp/claude-0/s/out'
-arten=[('dagger','Dolch'),('shortsword','Kurzschwert'),('scimitar','Krummsäbel'),('handaxe','Handbeil'),('mace','Streitkolben'),('spear','Speer'),('longsword','Langschwert'),('battleaxe','Streitaxt'),('morningstar','Morgenstern'),('warhammer','Kriegshammer'),('greatsword','Großschwert'),('greataxe','Großaxt'),('maul','Zweihandhammer'),('halberd','Hellebarde'),('staff','Stab'),('shortbow','Kurzbogen'),('longbow','Langbogen'),('light_crossbow','Armbrust')]
-F=lambda n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', n)
-TW,NH,SH,LH=133,96,142,22
-import glob
-def hpos(ordner,tag):
-    for z in open(f'{B}/{ordner}.txt'):
-        m=re.match(r'BILD1694 (\S+) Hand im Spielbild bei (\d+), (\d+)',z)
-        if m and m.group(1)==tag: return int(m.group(2))//2,int(m.group(3))//2
-def nah(p):
-    ordner,datei=p.split('/')[-2:]; tag=datei.rsplit('-',1)[0]; x,y=hpos(ordner,tag)
-    im=Image.open(p.replace('-vorn','-spiel')).convert('RGB'); w=TW//3; h=NH//3
-    im=im.crop((x-w//2,y-h//2,x+w//2+1,y+h//2+1)).resize((TW,NH),Image.NEAREST)
-    d=ImageDraw.Draw(im); d.ellipse((TW//2-22,NH//2-22,TW//2+22,NH//2+22),outline=(230,0,0),width=2); return im
-def spiel(p):
-    im=Image.open(p).convert('RGB'); return im.crop((0,200,540,800)).resize((TW,SH),Image.LANCZOS)
-def kachel(ordner,a,name,stufe,commit,form):
-    t=Image.new('RGB',(TW,NH+SH+LH),(20,20,20)); t.paste(nah(f'{B}/{ordner}/{a}-{stufe}-vorn.png'),(0,0)); t.paste(spiel(f'{B}/{ordner}/{a}-{stufe}-spiel.png'),(0,NH))
-    d=ImageDraw.Draw(t); d.text((2,NH+SH),f'{name} St.{stufe}',fill=(255,255,255),font=F(10)); d.text((2,NH+SH+11),f'{form[:24]}',fill=(180,180,180),font=F(8)); return t
-def blatt(ordner,titel,datei):
-    st=json.load(open('/home/user/androidapp_rpg_bornim/godot/daten/waffen/staffel.json'))['waffen']
-    W=6*TW+5; H=20+3*(NH+SH+LH)+2
-    b=Image.new('RGB',(W,H),(0,0,0)); d=ImageDraw.Draw(b); d.text((3,3),titel,fill=(255,255,255),font=F(11))
-    for i,(a,n) in enumerate(arten):
-        k=kachel(ordner,a,n,st[a][0]['ab'],'',st[a][0]['datei'].split('_',1)[1]); b.paste(k,(1+(i%6)*(TW+1),20+(i//6)*(NH+SH+LH)))
-    b.save(f'{O}/{datei}.webp',quality=int(sys.argv[2]) if len(sys.argv)>2 else 55,method=6); print(datei,b.size)
-c=sys.argv[1]
-blatt('Stehen',f'1694 Stehen, Held Mensch Mann, je Art erste Form; oben Hand im Spielbild 3x (rot), unten Spielkamera 540x1170 – {c}','1694-faust-stehen')
-blatt('Gehen',f'1694 Gehen (bei 0,3 angehalten), sonst wie Stehen – {c}','1694-faust-gehen')
-# Hieb: folgt
-b=Image.new('RGB',(400,60),(0,0,0)); ImageDraw.Draw(b).text((5,20),'1694 Hieb: folgt (Kampfmodelle, Sokrates 02.12., 01:22)',fill=(255,255,255),font=F(12)); b.save(f'{O}/1694-faust-hieb.webp',quality=70)
-# Vergleich alt/neu
-vt=[('Langschwert 5 alt (0231d641b, gebilligt)',None),('Langschwert 5 neu',(f'{B}/ls5/longsword-5-vorn.png',f'{B}/ls5/longsword-5-spiel.png')),('Großaxt 1 alt (52a12e92a)',(f'{B}/alt/greataxe-1-vorn.png',f'{B}/alt/greataxe-1-spiel.png')),('Großaxt 1 neu',(f'{B}/Stehen/greataxe-1-vorn.png',f'{B}/Stehen/greataxe-1-spiel.png'))]
-CW=195; b=Image.new('RGB',(4*CW+3,20+130+220+16),(0,0,0)); d=ImageDraw.Draw(b); d.text((3,3),f'1694 alt gegen neu, Stehen, gleiche Kamera – neu {c}',fill=(255,255,255),font=F(11))
-alt=Image.open('/home/user/androidapp_rpg_bornim/docs/chefsache/bilder/1694-langschwert5-faust.webp').convert('RGB')
-for i,(n,p) in enumerate(vt):
-    x=i*(CW+1)
-    if p is None:
-        im=alt.copy(); im.thumbnail((CW,350)); b.paste(im,(x,20))
-    else:
-        o,dat=p[0].split('/')[-2:]; tg=dat.rsplit('-',1)[0]; hx,hy=hpos(o,tg)
-        im=Image.open(p[1]).convert('RGB').crop((hx-32,hy-21,hx+33,hy+22)).resize((CW,130),Image.NEAREST); dd=ImageDraw.Draw(im); dd.ellipse((CW//2-30,65-30,CW//2+30,65+30),outline=(230,0,0),width=2); b.paste(im,(x,20))
-        b.paste(Image.open(p[1]).convert('RGB').crop((0,250,540,850)).resize((CW,220)),(x,150))
-    d.text((x+2,372),n,fill=(255,255,255),font=F(10))
-b.save(f'{O}/1694-faust-altneu.webp',quality=70,method=6); print('altneu',b.size)
+
+B, O, C = sys.argv[1], sys.argv[2], sys.argv[3]
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ARTEN = [('dagger', 'Dolch'), ('shortsword', 'Kurzschwert'), ('scimitar', 'Krummsäbel'), ('handaxe', 'Handbeil'), ('mace', 'Streitkolben'),
+         ('spear', 'Speer'), ('longsword', 'Langschwert'), ('battleaxe', 'Streitaxt'), ('morningstar', 'Morgenstern'),
+         ('warhammer', 'Kriegshammer'), ('greatsword', 'Großschwert'), ('greataxe', 'Großaxt'), ('maul', 'Zweihandhammer'),
+         ('halberd', 'Hellebarde'), ('staff', 'Stab'), ('shortbow', 'Kurzbogen'), ('longbow', 'Langbogen'), ('light_crossbow', 'Armbrust')]
+F = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', n)
+ROT = (230, 0, 0)
+
+
+def zeilen(ordner):
+    p = f'{B}/{ordner}.txt'
+    return open(p, encoding='utf-8', errors='replace').read() if os.path.exists(p) else ''
+
+
+def hand_px(ordner, tag):
+    m = re.search(r'BILD1694 %s Hand im Spielbild bei (\d+), (\d+)' % re.escape(tag), zeilen(ordner))
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def seite(ordner, tag):
+    m = re.search(r'BILD1694 %s nah Seite (\w)' % re.escape(tag), zeilen(ordner))
+    return m.group(1) if m else '?'
+
+
+def nah(ordner, tag, w):
+    # Nahkamera 540x1170, Faust in der Mitte: mittleres Quadrat, rote Markierung um die Faust
+    p = f'{B}/{ordner}/{tag}-nah.png'
+    if not os.path.exists(p): return None
+    im = Image.open(p).convert('RGB').crop((0, 315, 540, 855)).resize((w, w), Image.LANCZOS)
+    r = w // 5
+    ImageDraw.Draw(im).ellipse((w // 2 - r, w // 2 - r, w // 2 + r, w // 2 + r), outline=ROT, width=2)
+    return im
+
+
+def spiel(ordner, tag, w, h):
+    # Spielkamera 540x1170: Ausschnitt um den Helden (Faust als Bezug), verkleinert, Faust rot markiert
+    p = f'{B}/{ordner}/{tag}-spiel.png'
+    hp = hand_px(ordner, tag)
+    if not os.path.exists(p) or hp is None: return None
+    im = Image.open(p).convert('RGB')
+    bw, bh = 300, int(300 * h / w)
+    x0 = min(max(hp[0] - bw // 2, 0), 540 - bw); y0 = min(max(hp[1] - bh // 2, 0), 1170 - bh)
+    im = im.crop((x0, y0, x0 + bw, y0 + bh)).resize((w, h), Image.LANCZOS)
+    k = w / bw; x, y = (hp[0] - x0) * k, (hp[1] - y0) * k
+    ImageDraw.Draw(im).ellipse((x - 7, y - 7, x + 7, y + 7), outline=ROT, width=2)
+    return im
+
+
+def leer(w, h, text):
+    im = Image.new('RGB', (w, h), (40, 0, 0)); ImageDraw.Draw(im).text((4, h // 2 - 6), text, fill=(255, 255, 255), font=F(10)); return im
+
+
+ST = json.load(open(f'{REPO}/godot/daten/waffen/staffel.json'))['waffen']
+TW, NH, SH, LH = 132, 126, 112, 26
+
+
+def blatt(ordner, titel, datei):
+    W = 6 * TW + 5; H = 18 + 3 * (NH + SH + LH + 1)
+    b = Image.new('RGB', (W, H), (0, 0, 0)); d = ImageDraw.Draw(b); d.text((3, 3), titel, fill=(255, 255, 255), font=F(10))
+    for i, (a, n) in enumerate(ARTEN):
+        f = ST[a][0]; tag = f'{a}-{f["ab"]}'
+        x = 1 + (i % 6) * (TW + 1); y = 18 + (i // 6) * (NH + SH + LH + 1)
+        b.paste(nah(ordner, tag, NH) or leer(TW, NH, 'kein Bild'), (x + (TW - NH) // 2, y))
+        b.paste(spiel(ordner, tag, TW, SH) or leer(TW, SH, 'kein Bild'), (x, y + NH))
+        s = seite(ordner, tag)
+        d.text((x + 2, y + NH + SH + 1), f'{n} St.{f["ab"]} ({"li" if s == "l" else "re"}. Hand)', fill=(255, 255, 255), font=F(9))
+        d.text((x + 2, y + NH + SH + 13), f['datei'].split('_', 1)[1][:26], fill=(180, 180, 180), font=F(8))
+    b.save(f'{O}/{datei}.webp', quality=int(os.environ.get('Q', '50')), method=6)
+    print(datei, b.size, os.path.getsize(f'{O}/{datei}.webp'))
+
+
+blatt('Stehen', f'1694 Stehen · Held Mensch Mann · je Art erste Form · oben eigene Nahkamera auf die Faust (rot), unten Spielkamera 540x1170 · {C}', '1694-faust-stehen')
+blatt('Gehen', f'1694 Gehen (bei 0,3 angehalten) · sonst wie Stehen · {C}', '1694-faust-gehen')
+b = Image.new('RGB', (400, 60), (0, 0, 0)); ImageDraw.Draw(b).text((5, 20), '1694 Hieb: folgt (Kampfmodelle, Sokrates 02.12., 01:22)', fill=(255, 255, 255), font=F(12))
+b.save(f'{O}/1694-faust-hieb.webp', quality=70)
+
+# alt gegen neu: gleiche Kamera (Ort, Drehung, Nahkamera fest), gleiche Pose (Stehen bei 0,3)
+SP = [('Langschwert 5 alt', '0231d641b (gebilligt)', 'ls5alt', 'longsword-5'), ('Langschwert 5 neu', C, 'ls5', 'longsword-5'),
+      ('Großaxt 1 alt', '0d9cacdbd (Stiel 7 cm)', 'axtalt', 'greataxe-1'), ('Großaxt 1 neu', C, 'Stehen', 'greataxe-1')]
+CW = 196; NW = 196; SW = 196; SH2 = 170
+b = Image.new('RGB', (4 * CW + 3, 18 + NW + SH2 + 30), (0, 0, 0)); d = ImageDraw.Draw(b)
+d.text((3, 3), '1694 alt gegen neu · Stehen · gleiche Kamera, gleiche Pose · oben Nahkamera, unten Spielkamera', fill=(255, 255, 255), font=F(10))
+for i, (n, c, o, tag) in enumerate(SP):
+    x = i * (CW + 1)
+    b.paste(nah(o, tag, NW) or leer(NW, NW, 'kein Bild'), (x, 18))
+    b.paste(spiel(o, tag, SW, SH2) or leer(SW, SH2, 'kein Bild'), (x, 18 + NW))
+    d.text((x + 2, 18 + NW + SH2 + 2), n, fill=(255, 255, 255), font=F(10)); d.text((x + 2, 18 + NW + SH2 + 15), c, fill=(180, 180, 180), font=F(9))
+b.save(f'{O}/1694-faust-altneu.webp', quality=int(os.environ.get('Q', '50')) + 10, method=6)
+print('1694-faust-altneu', b.size, os.path.getsize(f'{O}/1694-faust-altneu.webp'))
