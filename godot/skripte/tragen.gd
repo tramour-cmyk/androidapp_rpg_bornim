@@ -316,8 +316,8 @@ const GRIFF_ENDE := 1.3
 static func _median(a: Array) -> float:
 	var b := a.duplicate(); b.sort()
 	return float(b[b.size() / 2]) if not b.is_empty() else 0.0
-const FAUST_RAND := 0.012     # zur Parierstange (Zeigefinger)
-const FAUST_RAND_UNTEN := 0.004   # zum Knauf (Kleinfinger)
+const FAUST_RAND := 0.106     # Handlaengen zur Parierstange (Zeigefinger; Mensch 1,2 cm)
+const FAUST_RAND_UNTEN := 0.035   # zum Knauf (Kleinfinger; Mensch 0,4 cm)
 func griff_frei(sk: Skeleton3D) -> float:
 	if halt.is_empty() or waffe == null: return 0.0
 	griff_halb(sk, seite)   # misst den Griff einmal
@@ -333,7 +333,8 @@ func griff_frei(sk: Skeleton3D) -> float:
 	if ii < 0 or ip < 0: return 0.0
 	var halb := (0.5 * sk.get_bone_global_pose(ii).origin.distance_to(sk.get_bone_global_pose(ip).origin)) * _mass_sk(sk)
 	var ms := mass()
-	var ho := halb + FAUST_RAND * ms; var hu := halb + FAUST_RAND_UNTEN * ms
+	var lang := sk.get_bone_rest(sk.find_bone("middle_01_" + seite)).origin.length() * _mass_sk(sk)
+	var ho := halb + FAUST_RAND * lang; var hu := halb + FAUST_RAND_UNTEN * lang
 	var o := (oben - 0.5) * 0.01 * ms; var u := (unten + 0.5) * 0.01 * ms   # Welt, Griffmitte 0
 	if o < ho: return ho - o            # Zeigefinger von der Parierstange; ist der Griff zu kurz, ragt der Kleinfinger ueber den Knauf
 	if u > -hu: return -hu - u
@@ -541,7 +542,19 @@ static func halt_punkt(sk: Skeleton3D, s: String, r := -1.0, lokal := false) -> 
 	var y := l.basis.y.normalized()
 	var innen := y.cross(l.basis.z.normalized()) * (1.0 if s == "r" else -1.0)   # zur Handflaeche (rechts wie GRIFF_PUNKT -z)
 	var lang := sk.get_bone_rest(im).origin.length()
-	var tief := FAUST_INNEN * lang - (FAUST_R - r + FAUST_TIEF if r >= 0.0 else 0.0) / _mass_sk(sk)
+	var tief := FAUST_INNEN * lang
+	if r >= 0.0:
+		# Sokrates 02.12., (a): aus dem Netz des Koerpers: die Achse so nah an der Handflaeche, dass keine Ecke der Handflaeche (Raum der
+		# Faust) im Griff liegt; Ecke (h, u): h Tiefe zur Handflaeche, u zum Handgelenk, die Achse liegt bei u = FAUST_ZURUECK
+		var rr := r / _mass_sk(sk)
+		var zz := FAUST_ZURUECK * lang
+		var fl: Array = haut_netz(sk, s).get("flaeche", [])
+		if not fl.is_empty():
+			tief = -INF
+			for e in fl:
+				var du: float = (e as Vector2).y - zz
+				if absf(du) < rr: tief = maxf(tief, (e as Vector2).x + sqrt(rr * rr - du * du))
+			tief += FAUST_HAND * lang
 	var t := Transform3D(Basis(innen, y, innen.cross(y)), l.origin + innen * tief - l.basis.z.normalized() * FAUST_ZURUECK * lang)
 	return sk.get_bone_global_pose(ih) * t if not lokal else t
 
@@ -550,7 +563,7 @@ static func _mass_sk(sk: Skeleton3D) -> float:
 	return maxf(0.001, sk.global_basis.get_scale().y)
 
 const HALB_ANTEIL := 0.3   # Halbmesser: dieser Anteil der Eckabstaende (Ringe und Wicklung am Stiel heben den Median)
-const FAUST_TIEF := 0.005    # m: und so viel naeher an die Handflaeche (Messung: sonst 0,3 bis 0,5 cm Luft)
+const FAUST_HAND := -0.072   # Handlaengen: Achse so viel naeher (an Mensch, Elf, Zwerg, Halbling gleich: Handflaeche sonst 0,5-1,0 cm vom Griff)
 const FAUST_R := 0.019       # m: Griffhalbmesser, fuer den FAUST_INNEN gilt (Stiel 3,8 cm)
 # 1694 Teil 2: Haut je Glied (Knochenlinie bis Oberflaeche) in Handlaengen: Finger [Grund, Mittel, End], Daumen [01, 02, 03]
 const HAUT := {"finger": [0.085, 0.075, 0.065], "daumen": [0.10, 0.10, 0.08], "ring": [0.03, 0.02, 0.065],
@@ -574,7 +587,76 @@ static func faust_fest(sk: Skeleton3D, s: String, ga: String, r := -1.0, p := Ve
 # 1694 Teil 2: jedes Glied von der Ruhe aus um die Knoechelachse (Daumen: quer zu ihm, zur Handflaeche) gebeugt, bis seine Haut am Griff
 # liegt (Abstand Knochenlinie zur Griffachse = r + Haut); erreicht es den Griff nicht, bis BEUGE_MAX. Griff: Achse durch p, Richtung d
 # (Skelettraum). Ergebnis: Drehung je Knochen (Index -> Quaternion im Raum des Elternknochens), unabhaengig von der Lage der Hand
+# 1694 Teil 2 (Sokrates 02.12., 01:22, (a)): Haut je Glied aus dem Netz des Körpers, nicht je Volk eingemessen. Je Fingerknochen der Seite
+# [s]: Abstand der Knochenlinie (Ruhelage) zur Haut auf der Seite der Handflaeche (Ecken, deren staerkstes Gewicht dieser Knochen ist;
+# 90. Perzentil, Skelettraum); dazu „hand“: wie weit die Haut der Handflaeche vor der Knoechellinie liegt. Einmal je Skelett
+static var _haut_netz := {}
+static func haut_netz(sk: Skeleton3D, s: String) -> Dictionary:
+	var key := "%d %s" % [sk.get_instance_id(), s]
+	if _haut_netz.has(key): return _haut_netz[key]
+	var aus := {}
+	var ih := sk.find_bone("hand_" + s)
+	var hl := Halt.halterung(sk, "faust_" + s)
+	if ih < 0 or hl.is_empty(): return aus
+	var hr := sk.get_bone_global_rest(ih)
+	var l: Transform3D = hl["lage"]
+	var y := (hr.basis * l.basis.y).normalized()
+	var innen := (y.cross(hr.basis * l.basis.z)).normalized() * (1.0 if s == "r" else -1.0)
+	var k0 := hr * l.origin
+	var zum_arm := -(hr.basis * l.basis.z).normalized()
+	var lang := sk.get_bone_rest(sk.find_bone("middle_01_" + s)).origin.length()
+	var spann := 0.5 * sk.get_bone_global_rest(sk.find_bone("index_01_" + s)).origin.distance_to(sk.get_bone_global_rest(sk.find_bone("pinky_01_" + s)).origin)
+	var knochen := {}   # Index -> [Anfang, Ende] (Ruhe, Skelettraum)
+	for f in FINGER + ["thumb"]:
+		for g in ["_01_", "_02_", "_03_"]:
+			var i := sk.find_bone(f + g + s)
+			if i < 0: continue
+			var a := sk.get_bone_global_rest(i).origin
+			var kinder := sk.get_bone_children(i)
+			var b := sk.get_bone_global_rest(kinder[0]).origin if kinder.size() > 0 else a + (a - sk.get_bone_global_rest(sk.get_bone_parent(i)).origin) * 0.8
+			knochen[i] = [a, b]
+	var tiefe := {}   # Index -> [Werte]
+	var hand := []
+	for mi in sk.find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		if m3.mesh == null or m3.skin == null or not m3.visible: continue
+		var tr := sk.global_transform.affine_inverse() * m3.global_transform
+		var bind := {}
+		for k in m3.skin.get_bind_count():
+			var nm := m3.skin.get_bind_name(k)
+			bind[k] = sk.find_bone(nm) if nm != "" else m3.skin.get_bind_bone(k)
+		for su in m3.mesh.get_surface_count():
+			var ar := m3.mesh.surface_get_arrays(su)
+			var pos = ar[Mesh.ARRAY_VERTEX]; var kn = ar[Mesh.ARRAY_BONES]; var gw = ar[Mesh.ARRAY_WEIGHTS]
+			if pos == null or kn == null or gw == null or pos.size() == 0: continue
+			var je: int = kn.size() / pos.size()
+			for vi in pos.size():
+				var best := -1; var bw := 0.0
+				for k in je:
+					if gw[vi * je + k] > bw: bw = gw[vi * je + k]; best = int(kn[vi * je + k])
+				var b: int = bind.get(best, -1)
+				var v: Vector3 = tr * pos[vi]
+				if knochen.has(b):
+					var e: Array = knochen[b]
+					var ab: Vector3 = e[1] - e[0]
+					var t: float = (v - e[0]).dot(ab) / maxf(1e-8, ab.length_squared())
+					if t < 0.25 or t > 0.85: continue   # nur das Glied, nicht die Falten an den Gelenken
+					var q: Vector3 = v - (e[0] + ab * t)
+					if not tiefe.has(b): tiefe[b] = []
+					tiefe[b].append(q.dot(innen))
+				elif b == ih:
+					# nur die Handflaeche unter der Faust: zwischen Zeige- und Kleinfingerknoechel, bis eine halbe Handlaenge zum Handgelenk
+					var w := v - k0
+					if absf(w.dot(y)) < spann and w.dot(zum_arm) > -0.1 * lang and w.dot(zum_arm) < 0.6 * lang: hand.append(Vector2(w.dot(innen), w.dot(zum_arm)))
+	for b in tiefe:
+		var w: Array = tiefe[b]; w.sort()
+		aus[b] = float(w[int(w.size() * 0.9)])
+	aus["flaeche"] = hand
+	_haut_netz[key] = aus
+	return aus
+
 static func faust_rechnen(sk: Skeleton3D, s: String, r: float, p: Vector3, d: Vector3) -> Dictionary:
+	var hn := haut_netz(sk, s)   # Haut je Glied aus dem Netz; HAUT nur, wo das Netz den Knochen nicht kennt
 	var aus := {}
 	var ih := sk.find_bone("hand_" + s); var im := sk.find_bone("middle_01_" + s)
 	var hl := Halt.halterung(sk, "faust_" + s)
@@ -605,7 +687,7 @@ static func faust_rechnen(sk: Skeleton3D, s: String, r: float, p: Vector3, d: Ve
 			if f == "thumb" and k == 0:   # Daumen gegenueber den Fingern, fest
 				_beuge(sk, kette[0], a, DAUMEN_01)
 				continue
-			var soll := rr + float(haut[mini(k, haut.size() - 1)]) * lang
+			var soll := rr + float(hn.get(kette[k], float(haut[mini(k, haut.size() - 1)]) * lang))
 			var lo := BEUGE_MIN * (2.0 if f == "thumb" else 1.0); var hi := BEUGE_MAX if k > 0 or f == "thumb" else BEUGE_GRUND
 			var q0 := sk.get_bone_pose_rotation(kette[k])
 			_beuge(sk, kette[k], a, lo)
