@@ -9,5 +9,5 @@
   ok Schussbahn: Späher (1,20 m) schießt nicht durch den Goblin (1,10 m, nur 0,10 kleiner): Seitschritt nach (2.90, 0.70), dann frei
   ok Schussbahn: Bogenschützin (1,75 m) schießt über die Ratte (0,55 m) auf den Wolf
   ok Schussbahn: Fels (2,5 m) sperrt den Schuss auf den Wolf, Seitschritt zu, anderes Ziel: spaeher
-  ok Durchlauf: 23 Arten mit Kits × 20 Seeds = 460 Kämpfe (2760 Figuren), je zweimal gerechnet: 15534 Schritte, 11678 Treffer, 433 fort, 0 Verstöße
+  ok Durchlauf: 25 Arten mit Kits × 20 Seeds = 500 Kämpfe (3000 Figuren), je zweimal gerechnet: 16273 Schritte, 12702 Treffer, 473 fort, 0 Verstöße
 EBENE2188 12 gut, 0 falsch

@@ -1,3 +1,3 @@
 FALSCH Durchlauf Wolf Seed 1: held und g0 überlappen 0.76 m
-FALSCH Durchlauf: 23 Arten mit Kits × 20 Seeds = 460 Kämpfe (2760 Figuren), je zweimal gerechnet: 15495 Schritte, 11653 Treffer, 432 fort, 1 Verstöße
+FALSCH Durchlauf: 25 Arten mit Kits × 20 Seeds = 500 Kämpfe (3000 Figuren), je zweimal gerechnet: 16234 Schritte, 12677 Treffer, 472 fort, 1 Verstöße
 EBENE2188 11 gut, 1 falsch
