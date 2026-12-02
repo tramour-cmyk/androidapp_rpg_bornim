@@ -27,13 +27,16 @@ EBENE fall=angriff handlung=start figur=held modell=held:FIGHTER:longsword seite
 EBENE fall=angriff handlung=start figur=goblin modell=Goblin seite=FOES x=0.00 y=0.00 blick=180 r=0.24 laenge=0.04 achse=laengs vorn=0.36 reich=1.00 form=bogen von=-60 bis=60
 EBENE fall=angriff handlung=start figur=wolf modell=Wolf seite=FOES x=1.60 y=1.50 blick=-154 r=0.46 laenge=1.06 achse=laengs vorn=1.19 reich=0.40 form=linie von=0 bis=0
 EBENE fall=angriff handlung=start figur=kobold modell=Kobold seite=FOES x=0.40 y=-1.80 blick=180 r=0.24 laenge=0.05 achse=laengs vorn=0.37 reich=1.50 form=linie von=0 bis=0
-EBENE fall=angriff handlung=start figur=kobold2 modell=Kobold seite=FOES x=1.20 y=0.00 blick=180 r=0.24 laenge=0.05 achse=laengs vorn=0.37 reich=1.50 form=linie von=0 bis=0
-EBENE fall=angriff handlung=angriff figur=kobold2 modell=Kobold seite=FOES x=1.20 y=0.00 blick=180 r=0.24 laenge=0.05 achse=laengs vorn=0.37 reich=1.50 form=linie von=0 bis=0 ziel=held angriff=Speer treffer=nein luecke=2.03
+EBENE fall=angriff handlung=start figur=kobold2 modell=Kobold seite=FOES x=0.60 y=0.00 blick=180 r=0.24 laenge=0.05 achse=laengs vorn=0.37 reich=1.50 form=linie von=0 bis=0
+EBENE fall=angriff handlung=angriff figur=kobold2 modell=Kobold seite=FOES x=0.60 y=0.00 blick=180 r=0.24 laenge=0.05 achse=laengs vorn=0.37 reich=1.50 form=linie von=0 bis=0 ziel=held angriff=Speer treffer=nein luecke=1.43
+EBENE fall=angriff_ohne handlung=start figur=held modell=held:FIGHTER:longsword seite=PARTY x=-1.50 y=0.00 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=1.10 form=linie von=0 bis=0
+EBENE fall=angriff_ohne handlung=start figur=kobold2 modell=Kobold seite=FOES x=0.60 y=0.00 blick=180 r=0.24 laenge=0.05 achse=laengs vorn=0.37 reich=1.50 form=linie von=0 bis=0
+EBENE fall=angriff_ohne handlung=angriff figur=kobold2 modell=Kobold seite=FOES x=0.60 y=0.00 blick=180 r=0.24 laenge=0.05 achse=laengs vorn=0.37 reich=1.50 form=linie von=0 bis=0 ziel=held angriff=Speer treffer=ja luecke=1.43
 EBENE fall=absetzen handlung=start figur=held modell=held:FIGHTER:longsword seite=PARTY x=-1.00 y=0.00 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=1.10 form=linie von=0 bis=0
 EBENE fall=absetzen handlung=start figur=wolf modell=Wolf seite=FOES x=0.69 y=0.00 blick=180 r=0.46 laenge=1.06 achse=laengs vorn=1.19 reich=0.40 form=linie von=0 bis=0
 EBENE fall=absetzen handlung=start figur=skelett modell=Skelett:schwert seite=FOES x=-1.00 y=1.60 blick=-90 r=0.24 laenge=0.11 achse=quer vorn=0.24 reich=1.00 form=bogen von=-60 bis=60
-EBENE fall=absetzen hindernis x=2.59 y=-0.35 r=0.35 weg=true schuss=true hoehe=1.00
-EBENE fall=absetzen handlung=absetzen figur=wolf modell=Wolf seite=FOES x=1.39 y=0.00 blick=180 r=0.46 laenge=1.06 achse=laengs vorn=1.19 reich=0.40 form=linie von=0 bis=0
+EBENE fall=absetzen hindernis x=2.18 y=-0.35 r=0.35 weg=true schuss=true hoehe=1.00
+EBENE fall=absetzen handlung=absetzen figur=wolf modell=Wolf seite=FOES x=1.26 y=0.40 blick=-170 r=0.46 laenge=1.06 achse=laengs vorn=1.19 reich=0.40 form=linie von=0 bis=0
 EBENE fall=absetzen handlung=bleibt figur=skelett modell=Skelett:schwert seite=FOES x=-1.00 y=1.60 blick=-90 r=0.24 laenge=0.11 achse=quer vorn=0.24 reich=1.00 form=bogen von=-60 bis=60
 EBENE fall=ausweichen handlung=start figur=held modell=held:FIGHTER:longsword seite=PARTY x=-2.40 y=0.00 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=1.10 form=linie von=0 bis=0
 EBENE fall=ausweichen handlung=start figur=goblin modell=Goblin seite=FOES x=2.00 y=0.00 blick=180 r=0.24 laenge=0.04 achse=laengs vorn=0.36 reich=1.00 form=bogen von=-60 bis=60
@@ -58,14 +61,14 @@ EBENE fall=schussbahn handlung=start figur=spaeher modell=Goblin-Späher seite=F
 EBENE fall=schussbahn handlung=start figur=goblin modell=Goblin seite=FOES x=1.40 y=0.00 blick=180 r=0.24 laenge=0.04 achse=laengs vorn=0.36 reich=1.00 form=bogen von=-60 bis=60
 EBENE fall=schussbahn handlung=seitschritt figur=spaeher modell=Goblin-Späher seite=FOES x=2.90 y=0.70 blick=-172 r=0.24 laenge=0.04 achse=laengs vorn=0.35 reich=-1.00 form=- von=0 bis=0 sperrt=goblin
 EBENE fall=schussbahn handlung=schuss figur=spaeher modell=Goblin-Späher seite=FOES x=2.90 y=0.70 blick=-172 r=0.24 laenge=0.04 achse=laengs vorn=0.35 reich=-1.00 form=- von=0 bis=0 ziel=held ueber=-
-EBENE fall=schussbahn handlung=schuss figur=bogen modell=soeldner:ROGUE:shortbow seite=PARTY x=-3.40 y=-1.50 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=-1.00 form=- von=0 bis=0 ziel=wolf ueber=ratte
-EBENE fall=schussbahn handlung=start figur=held modell=held:FIGHTER:longsword seite=PARTY x=-2.40 y=0.00 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=1.10 form=linie von=0 bis=0
-EBENE fall=schussbahn handlung=start figur=spaeher modell=Goblin-Späher seite=FOES x=2.90 y=0.70 blick=-172 r=0.24 laenge=0.04 achse=laengs vorn=0.35 reich=-1.00 form=- von=0 bis=0
-EBENE fall=schussbahn handlung=start figur=goblin modell=Goblin seite=FOES x=1.40 y=0.00 blick=180 r=0.24 laenge=0.04 achse=laengs vorn=0.36 reich=1.00 form=bogen von=-60 bis=60
-EBENE fall=schussbahn handlung=start figur=bogen modell=soeldner:ROGUE:shortbow seite=PARTY x=-3.40 y=-1.50 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=-1.00 form=- von=0 bis=0
-EBENE fall=schussbahn handlung=start figur=ratte modell=Riesenratte seite=FOES x=-0.50 y=-1.50 blick=180 r=0.30 laenge=1.10 achse=laengs vorn=0.69 reich=0.40 form=linie von=0 bis=0
-EBENE fall=schussbahn handlung=start figur=wolf modell=Wolf seite=FOES x=2.60 y=-1.50 blick=180 r=0.46 laenge=1.06 achse=laengs vorn=1.19 reich=0.40 form=linie von=0 bis=0
-EBENE fall=schussbahn handlung=start figur=stein_o modell=held:FIGHTER:longsword seite=PARTY x=-3.40 y=-0.75 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=1.10 form=linie von=0 bis=0
-EBENE fall=schussbahn handlung=start figur=stein_u modell=held:FIGHTER:longsword seite=PARTY x=-3.40 y=-2.25 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=1.10 form=linie von=0 bis=0
-EBENE fall=schussbahn hindernis x=1.15 y=-1.50 r=0.30 weg=true schuss=true hoehe=2.50
-EBENE fall=schussbahn handlung=schuss figur=bogen modell=soeldner:ROGUE:shortbow seite=PARTY x=-3.40 y=-1.50 blick=19 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=-1.00 form=- von=0 bis=0 ziel=spaeher anderes_ziel=ja ueber=goblin
+EBENE fall=schussbahn_ueber handlung=start figur=bogen modell=soeldner:ROGUE:shortbow seite=PARTY x=-3.40 y=0.00 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=-1.00 form=- von=0 bis=0
+EBENE fall=schussbahn_ueber handlung=start figur=ratte modell=Riesenratte seite=FOES x=-0.50 y=0.00 blick=180 r=0.30 laenge=1.10 achse=laengs vorn=0.69 reich=0.40 form=linie von=0 bis=0
+EBENE fall=schussbahn_ueber handlung=start figur=wolf modell=Wolf seite=FOES x=2.60 y=0.00 blick=180 r=0.46 laenge=1.06 achse=laengs vorn=1.19 reich=0.40 form=linie von=0 bis=0
+EBENE fall=schussbahn_ueber handlung=schuss figur=bogen modell=soeldner:ROGUE:shortbow seite=PARTY x=-3.40 y=0.00 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=-1.00 form=- von=0 bis=0 ziel=wolf ueber=ratte
+EBENE fall=schussbahn_fels handlung=start figur=bogen modell=soeldner:ROGUE:shortbow seite=PARTY x=-3.40 y=0.00 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=-1.00 form=- von=0 bis=0
+EBENE fall=schussbahn_fels handlung=start figur=wolf modell=Wolf seite=FOES x=2.60 y=0.00 blick=180 r=0.46 laenge=1.06 achse=laengs vorn=1.19 reich=0.40 form=linie von=0 bis=0
+EBENE fall=schussbahn_fels handlung=start figur=spaeher modell=Goblin-Späher seite=FOES x=0.40 y=2.20 blick=180 r=0.24 laenge=0.04 achse=laengs vorn=0.35 reich=-1.00 form=- von=0 bis=0
+EBENE fall=schussbahn_fels handlung=start figur=krieger_o modell=held:FIGHTER:longsword seite=PARTY x=-3.40 y=0.75 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=1.10 form=linie von=0 bis=0
+EBENE fall=schussbahn_fels handlung=start figur=krieger_u modell=held:FIGHTER:longsword seite=PARTY x=-3.40 y=-0.75 blick=0 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=1.10 form=linie von=0 bis=0
+EBENE fall=schussbahn_fels hindernis x=1.15 y=0.00 r=0.30 weg=true schuss=true hoehe=2.50
+EBENE fall=schussbahn_fels handlung=schuss figur=bogen modell=soeldner:ROGUE:shortbow seite=PARTY x=-3.40 y=0.00 blick=30 r=0.30 laenge=0.00 achse=kreis vorn=0.30 reich=-1.00 form=- von=0 bis=0 ziel=spaeher anderes_ziel=ja statt=wolf ueber=-

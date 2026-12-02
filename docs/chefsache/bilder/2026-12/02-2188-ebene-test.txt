@@ -2,8 +2,8 @@
   ok Heranrücken: Hindernis im Weg umgangen: 4 Schritte Ausweichen
   ok Platz finden: zweiter Wolf findet neben dem ersten einen freien Platz am Helden (-0.14, 1.46), 4 Schritte, trifft, nie überlappt
   ok Angriff: Goblin (Schwerthieb 1,0) trifft bei Lücke 0.84; Wolf (Biss 0,4) bei Lücke 1.95 nicht; Held trifft den Kobold bei Lücke 1.98 nicht
-  ok Angriff: Speer des Kobolds hinter dem Goblin: trifft nicht durch den eigenen Mann (Linie, erstes Ziel)
-  ok Absetzen: Wolf setzt sich 1 Schritt schräg am Fels vorbei ab (0.70 m), Blick zum Helden (0° daneben), Skelett bleibt, nie überlappt
+  ok Angriff: Speer des Kobolds (1.5) bei Lücke 1.43 zum Helden: mit dem Goblin dazwischen kein Treffer (Linie, erstes Ziel), ohne Goblin Treffer
+  ok Absetzen: Fels hinter dem Wolf sperrt den geraden Schritt zurück (gesperrt); Wolf setzt sich 1 Schritt 35° schräg ab (0.70 m), Blick zum Helden (0° daneben), Skelett bleibt, nie überlappt
   ok Ausweichen: Goblin geht um den Kobold herum statt zu warten (2 von 5 Schritten Ausweichen), trifft danach, nie überlappt
   ok Flucht: Ratte flieht ums Hindernis (3 Schritte Ausweichen) bis zum Rand und ist fort: 5 Schritte (Weg je Zug 9 gilt nicht), Wachschuss-Rückruf je Schritt
   ok Schussbahn: Späher (1,20 m) schießt nicht durch den Goblin (1,10 m, nur 0,10 kleiner): Seitschritt nach (2.90, 0.70), dann frei
