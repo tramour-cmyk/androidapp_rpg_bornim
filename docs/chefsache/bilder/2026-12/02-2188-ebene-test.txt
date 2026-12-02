@@ -9,5 +9,7 @@
   ok Schussbahn: Späher (1,20 m) schießt nicht durch den Goblin (1,10 m, nur 0,10 kleiner): Seitschritt nach (2.90, 0.70), dann frei
   ok Schussbahn: Bogenschützin (1,75 m) schießt über die Ratte (0,55 m) auf den Wolf
   ok Schussbahn: Fels (2,5 m) sperrt den Schuss auf den Wolf, Seitschritt zu, anderes Ziel: spaeher
-  ok Durchlauf: 25 Arten mit Kits × 20 Seeds = 500 Kämpfe (3000 Figuren), je zweimal gerechnet: 16273 Schritte, 12702 Treffer, 473 fort, 0 Verstöße
-EBENE2188 12 gut, 0 falsch
+  ok Langsame: Säureschnecke, Wiedergänger, Wiedergänger:hemd, Wiedergänger:kette, Wiedergänger:lumpen treffen im ersten Zug von jedem der sechs Gegnerplätze (je drei Aufstellungen der Gruppe), keiner steht schon in Reichweite: 90 Fälle, 0 nicht
+  Gruppe je Schlüssel (Figuren im Durchlauf): held:CLERIC:quarterstaff 175, held:FIGHTER:longsword 175, held:ROGUE:dagger 175, held:ROGUE:shortbow 175, held:WIZARD:quarterstaff 175, soeldner:CLERIC:quarterstaff 175, soeldner:FIGHTER:longsword 150, soeldner:ROGUE:shortbow 150, soeldner:WIZARD:quarterstaff 150
+  ok Durchlauf: 25 Arten mit Kits × 20 Seeds = 500 Kämpfe (3000 Figuren), je zweimal gerechnet: 17908 Schritte, 13822 Treffer, 489 fort, 0 Verstöße
+EBENE2188 13 gut, 0 falsch
