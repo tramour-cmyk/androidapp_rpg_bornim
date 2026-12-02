@@ -19,7 +19,8 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Beim Chef: 2188 Regelseite (docs/entwurf/2188-regelseite.md, Telegram 12:35, 7 Fragen, 👍 = alle). Nach 👍: Seite nach DESIGN-GEGNER 11a/Regelwerk übernehmen, DESIGN-GLUT Regel 2 anpassen, Arbeitsplaner baut Auftrag Schritt 2 (Deckel 50 $), Katalog 649 Kampfteil vorziehen.
+- 2188 Regelseite gebilligt (13:14); frische Gegenprüfung läuft, danach: in GEGNER 11a übernehmen, GLUT Regel 2, Arbeitsplaner Schritt 2 (Deckel 50 $), Katalog 649 Kampfteil vorziehen.
+- Chef 13:14 Frage Wurfmittel (Brandsatz, Weihwasser): trifft Wurf immer? Stand: Fertigkeit Wurfwaffen, Trefferchance BRS 441, keine Entfernung. Vorlage folgt.
 - 2188 (Ebene zuerst) in DESIGN-GEGNER 11a; ruhen bis Schritt 4: 709, 2181, 2175, 2177, 2178, 2180, 2185, 2098, Kobold-Weg. Zora (2170 Film) archivieren.
 - 2186 A gilt (Foto vor Film, Prüfer.md). 2179 Karin nachbessern (Zweig braucht 6e470f0661, a044f6cca5 pushen); 2184 geht mit 2179 nach main.
 - 1564 Bild Schilf, 2128 (tun), 709-nachbessern durch 2188 ersetzt.
