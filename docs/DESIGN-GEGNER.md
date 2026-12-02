@@ -148,6 +148,8 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 
 **Schussbahn mit Höhe** (Chef 12:19: „Ja, so machen.“; Anlass 12:08 „so ein langer Elf schießt über einen Halbling oder Zwerg drüber“): Jede Form trägt eine Höhe. Ein Schuss geht über eine deutlich kleinere Figur hinweg (Elf über Zwerg, Hügelvolk, Wolf, Ratte; Krogg über Goblins); wer überschossen wird, gibt keine Deckung. Sonst nicht durch eigene Leute: Seitschritt oder anderes Ziel. Für Helden wie Gegner. Ersetzt im Kopf von `regeln/arena.gd` „Schüsse gehen über Wesen hinweg“.
 
+**Figurenkatalog** (Chef 12:30, Frage: „kommt das dann mit in den Figurenkatalog rein?“; Antwort Sokrates 12:33 ja, Billigung mit der Regelseite): je Figur ihr 2D-Objekt im Katalog 649 (Umriss von oben, Höhe, Blickrichtung mit Sichtfeld, Kopfdrehung kostet eine Handlung, jeder Angriff mit Form: Linie oder Bogen von–bis, Treffer am Anfang oder Ende), Draufsicht-Bild je Figur mit eingezeichneten Angriffen; die Ebene liest nur dort. Regelseite: `docs/entwurf/2188-regelseite.md`.
+
 **Später** (eigene Vorgänge nach Schritt 4): Deckung hinter Fels und Baum, Flanke und Rücken, freier Schlag beim Vorbeilaufen, Bodenkosten, Sichtlinie, Flächenangriffe.
 
 **Reihe vom 30.11. (Arena-Kampf mit Kerben) eingeordnet** (Chef 12:22: „Ja, dann machen wir die Reihe so“): erledigt bleibt 2151, 2150, 2148, 2065, 1588; 2147 wird in Schritt 2 umgedreht; 2152, 2156, 2157 gehen in Schritt 2 auf; Kerben einschalten erst nach Schritt 2; Film großer Schlag und Bosse 1589.5 nach Schritt 4; 709 ruht bis Schritt 4; 1607 läuft unabhängig; andere Bereiche nur auf freiem Platz der zwei Fachkräfte.
