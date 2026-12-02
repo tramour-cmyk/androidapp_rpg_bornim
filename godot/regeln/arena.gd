@@ -90,7 +90,8 @@ static func kapsel_von(key: String) -> Dictionary:
 
 ## 2188.2 (b), Regelseite 3 (Chef 02.12., 12:55): die Nahangriffe des Modells [key] als Regelzahlen, je Angriff {name, reichweite
 ## (m ab der Vorderkante), form (linie, bogen), von, bis (Grad), treffer (anfang, ende)} aus angriffe_je_art und angriffsarten;
-## reichweite_je_figur geht vor; ein Kit ohne eigene Form wie kit_wie. Eine Art mit Kits ohne Kit (im Kampf unbekannt): das erste Kit
+## reichweite_je_figur geht vor; ein Kit ohne eigene Form wie kit_wie. Eine Art ohne Kit (im Kampf unbekannt): ihre Tabellenzeile
+## (angriffe_je_art Skelett, Wiedergänger); fehlt sie, das erste Kit
 static func angriffe_von(key: String) -> Array:
 	var A: Dictionary = w()
 	var je: Dictionary = A["angriffe_je_art"]
@@ -112,19 +113,13 @@ static func angriffe_von(key: String) -> Array:
 	return out
 
 
-## Reichweite des Modells [key]: der weiteste Nahangriff (Regelzahl); eine Art mit Kits ohne Kit: Median über die Kits; -1: keiner
+## Reichweite des Modells [key]: der weiteste Nahangriff (Regelzahl, angriffe_von; eine Art ohne Kit: ihre Tabellenzeile in
+## angriffe_je_art, Sokrates 02.12., 22:20, kein Median); -1: keiner
 static func reichweite_von(key: String) -> float:
-	var je: Dictionary = w()["angriffe_je_art"]
-	var ks := [key] if je.has(key) else je.keys().filter(func(x: String) -> bool: return x.begins_with(key + ":"))
-	ks.sort()
-	var vs := []
-	for k: String in ks:
-		var m := -1.0
-		for a: Dictionary in angriffe_von(k):
-			m = maxf(m, float(a["reichweite"]))
-		if m >= 0.0:
-			vs.append(m)
-	return -1.0 if vs.is_empty() else _median(vs)
+	var m := -1.0
+	for a: Dictionary in angriffe_von(key):
+		m = maxf(m, float(a["reichweite"]))
+	return m
 
 
 ## Weg je Zug in Schritten; [kerben] > 0: Kerbensystem an, freier Weg (weg_je_zug_schritte) und jede Kerbe außer einer bringt

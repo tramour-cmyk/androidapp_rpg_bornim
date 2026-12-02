@@ -33,7 +33,7 @@ def kapsel(A, key):
 
 def angriffe(A, key):
     """2188.2 (b), Regelseite 3: Nahangriffe des Modells als Regelzahlen aus angriffe_je_art und angriffsarten; reichweite_je_figur geht
-    vor; eine Art mit Kits ohne Kit: das erste Kit (wie godot/regeln/arena.gd angriffe_von)."""
+    vor; eine Art ohne Kit: ihre Tabellenzeile, fehlt sie, das erste Kit (wie godot/regeln/arena.gd angriffe_von)."""
     je = A["angriffe_je_art"]
     k = key
     if k not in je:
@@ -52,11 +52,10 @@ def angriffe(A, key):
 
 
 def reichweite(A, key):
-    """Reichweite des Modells: der weiteste Nahangriff (Regelzahl); eine Art mit Kits ohne Kit: Median über die Kits. None: keiner."""
-    je = A["angriffe_je_art"]
-    ks = [key] if key in je else sorted(x for x in je if x.startswith(key + ":"))
-    vs = [max(a["reichweite"] for a in angriffe(A, k)) for k in ks if angriffe(A, k)]
-    return statistics.median(vs) if vs else None
+    """Reichweite des Modells: der weiteste Nahangriff (Regelzahl, angriffe; eine Art ohne Kit: ihre Tabellenzeile in angriffe_je_art,
+    Sokrates 02.12., 22:20, kein Median). None: keiner."""
+    vs = [a["reichweite"] for a in angriffe(A, key)]
+    return max(vs) if vs else None
 
 
 def weg_schritte(A, tempo, kerben=0, gebunden=False):
