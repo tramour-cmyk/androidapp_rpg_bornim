@@ -57,8 +57,9 @@ def kurzzeilen(t):
     return aus
 
 _PROFILE = {}
-def rolle(titel, created_at=None):
-    """Rolle eines Sitzungstitels; created_at (1957) ordnet Rufnamen-Sitzungen über die Startsperre ihrer Startrolle zu."""
+def rolle(titel, created_at=None, sid=None):
+    """Rolle eines Sitzungstitels; created_at (1957) ordnet Rufnamen-Sitzungen über die Startsperre ihrer Startrolle zu;
+    sid (2194) ohne Startsperre über die Übergaben, die die Sitzung angenommen hat (rufname.aus_uebergaben)."""
     for r in ROLLEN:
         if titel == r or titel.startswith((r + " ", r + ",", r + ":")): return r  # 360: „Homer, 279 …“ blieb als Klon stehen
     try:  # 2035 (Auftrag 25.11., 20:45): „Detlef – Disponent – Betrieb“ vor dem Rufnamen-Zweig; Muster nur in uebergabe.DISPONENT_TITEL
@@ -92,6 +93,7 @@ def rolle(titel, created_at=None):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import rufname
         b = rufname.rolle(titel, created_at) if created_at else None
+        b = b or (rufname.aus_uebergaben(sid) if sid and (rufname.aus_titel(titel) or rufname._NEU.match(titel or "")) else None)  # 2194
         b = b or rufname.bereich(titel)
         if b: return b
     except Exception:
@@ -120,7 +122,7 @@ def main():
         if ab and (tg[3:5], tg[:2]) < (ab[3:5], ab[:2]): continue
         k = s.get("external_metadata", {}).get("usage", {}).get("cost_usd")
         if k is None: ohne.append(s.get("title", s["id"])); continue
-        r = rolle(s.get("title", ""), s.get("created_at"))
+        r = rolle(s.get("title", ""), s.get("created_at"), s.get("id"))
         r = TEAM.get(r, r)
         je_rolle[r][0] += 1; je_rolle[r][1] += k
         je_tag[tg][0] += k
