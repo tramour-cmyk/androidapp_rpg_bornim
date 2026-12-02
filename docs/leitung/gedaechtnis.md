@@ -23,7 +23,7 @@ Sitzung: siehe Übergabe.
 - 2188 (Ebene zuerst) in DESIGN-GEGNER 11a; ruhen bis Schritt 4: 709, 2181, 2175, 2177, 2178, 2180, 2185, 2098, Kobold-Weg. Zora (2170 Film) archivieren.
 - 2186 A gilt (Foto vor Film, Prüfer.md). 2179 Karin nachbessern (Zweig braucht 6e470f0661, a044f6cca5 pushen); 2184 geht mit 2179 nach main.
 - 1564 Bild Schilf, 2128 (tun), 709-nachbessern durch 2188 ersetzt.
-- Disponent übergibt 12:50; Stundenuhr trig_01MRcM5SoiDFnCrTwNjiLJ2v (:39).
+- Disponent …78PVsxkhUTkzzSA1gw (seit 12:43), legt die Stundenuhr neu an.
 
 ## Übergabe
 
