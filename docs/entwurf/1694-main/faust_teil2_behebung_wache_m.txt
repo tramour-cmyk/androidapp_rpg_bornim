@@ -1,0 +1,137 @@
+FAUST1694 FEHLER WACHE_M dagger     1 Stehen          r Griff 1.6 cm (Faust 1.2), Handfläche -0.3, Umschlingung 350°, Glieder min -0.2, Kuppen -0.3; index_02_r Luft 1.9, ring_01_r Luft 0.6, ring_02_r Luft 0.7, pinky_02_r Luft 0.6, thumb_02_r Luft 1.0
+FAUST1694 FEHLER WACHE_M dagger     1 Gehen_einhand   r Griff 1.6 cm (Faust 1.2), Handfläche -0.3, Umschlingung 350°, Glieder min -0.2, Kuppen -0.3; index_02_r Luft 1.9, ring_01_r Luft 0.6, ring_02_r Luft 0.7, pinky_02_r Luft 0.6, thumb_02_r Luft 1.0
+FAUST1694 FEHLER WACHE_M dagger     5 Stehen          r Griff 2.3 cm (Faust 2.1), Handfläche -0.1, Umschlingung 360°, Glieder min -0.7, Kuppen -0.2; index_02_r Holz -0.7, ring_01_r Luft 0.5, pinky_01_r Holz -0.7, thumb_02_r Luft 0.5
+FAUST1694 FEHLER WACHE_M dagger     5 Gehen_einhand   r Griff 2.3 cm (Faust 2.1), Handfläche -0.1, Umschlingung 360°, Glieder min -0.7, Kuppen -0.2; index_02_r Holz -0.7, ring_01_r Luft 0.5, pinky_01_r Holz -0.7, thumb_02_r Luft 0.5
+FAUST1694 FEHLER WACHE_M dagger     11 Stehen          r Griff 2.0 cm (Faust 2.1), Handfläche -0.4, Umschlingung 360°, Glieder min -0.4, Kuppen -0.2; ring_01_r Luft 0.8, pinky_02_r Luft 0.5
+FAUST1694 FEHLER WACHE_M dagger     11 Gehen_einhand   r Griff 2.0 cm (Faust 2.1), Handfläche -0.4, Umschlingung 360°, Glieder min -0.4, Kuppen -0.2; ring_01_r Luft 0.8, pinky_02_r Luft 0.5
+FAUST1694 FEHLER WACHE_M shortsword 1 Stehen          r Griff 2.4 cm (Faust 2.1), Handfläche -0.2, Umschlingung 360°, Glieder min -0.9, Kuppen -0.2; pinky_01_r Holz -0.9
+FAUST1694 FEHLER WACHE_M shortsword 1 Gehen_einhand   r Griff 2.4 cm (Faust 2.1), Handfläche -0.2, Umschlingung 360°, Glieder min -0.9, Kuppen -0.2; pinky_01_r Holz -0.9
+FAUST1694 FEHLER WACHE_M shortsword 8 Stehen          r Griff 2.0 cm (Faust 2.1), Handfläche -0.4, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4; ring_01_r Luft 0.6, pinky_02_r Luft 0.5
+FAUST1694 FEHLER WACHE_M shortsword 8 Gehen_einhand   r Griff 2.0 cm (Faust 2.1), Handfläche -0.4, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4; ring_01_r Luft 0.6, pinky_02_r Luft 0.5
+FAUST1694 FEHLER WACHE_M scimitar   1 Stehen          r Griff 2.2 cm (Faust 1.8), Handfläche -0.4, Umschlingung 360°, Glieder min -0.5, Kuppen -0.7; pinky_01_r Luft 1.5, pinky_02_r Luft 0.5
+FAUST1694 FEHLER WACHE_M scimitar   1 Gehen_einhand   r Griff 2.2 cm (Faust 1.8), Handfläche -0.4, Umschlingung 360°, Glieder min -0.5, Kuppen -0.7; pinky_01_r Luft 1.5, pinky_02_r Luft 0.5
+FAUST1694 FEHLER WACHE_M scimitar   5 Stehen          r Griff 2.5 cm (Faust 1.9), Handfläche -0.1, Umschlingung 360°, Glieder min -1.2, Kuppen -0.6; pinky_01_r Holz -1.2
+FAUST1694 FEHLER WACHE_M scimitar   5 Gehen_einhand   r Griff 2.5 cm (Faust 1.9), Handfläche -0.1, Umschlingung 360°, Glieder min -1.2, Kuppen -0.6; pinky_01_r Holz -1.2
+FAUST1694 FEHLER WACHE_M scimitar   11 Stehen          r Griff 2.5 cm (Faust 2.2), Handfläche -0.3, Umschlingung 340°, Glieder min -0.2, Kuppen -0.4; ring_01_r fern, ring_02_r fern, pinky_01_r fern, pinky_02_r fern
+FAUST1694 FEHLER WACHE_M scimitar   11 Gehen_einhand   r Griff 2.5 cm (Faust 2.2), Handfläche -0.3, Umschlingung 340°, Glieder min -0.2, Kuppen -0.4; ring_01_r fern, ring_02_r fern, pinky_01_r fern, pinky_02_r fern
+FAUST1694 gut    WACHE_M handaxe    1 Stehen          r Griff 3.1 cm (Faust 2.9), Handfläche -0.7, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 gut    WACHE_M handaxe    1 Gehen_einhand   r Griff 3.2 cm (Faust 2.9), Handfläche -0.7, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 gut    WACHE_M handaxe    5 Stehen          r Griff 2.7 cm (Faust 2.5), Handfläche -0.2, Umschlingung 360°, Glieder min -0.6, Kuppen -0.7
+FAUST1694 gut    WACHE_M handaxe    5 Gehen_einhand   r Griff 2.7 cm (Faust 2.5), Handfläche -0.2, Umschlingung 360°, Glieder min -0.6, Kuppen -0.7
+FAUST1694 gut    WACHE_M handaxe    11 Stehen          r Griff 2.5 cm (Faust 2.4), Handfläche -0.2, Umschlingung 360°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M handaxe    11 Gehen_einhand   r Griff 2.5 cm (Faust 2.4), Handfläche -0.2, Umschlingung 360°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M mace       1 Stehen          r Griff 3.3 cm (Faust 3.1), Handfläche -0.3, Umschlingung 350°, Glieder min -0.4, Kuppen -0.3
+FAUST1694 gut    WACHE_M mace       1 Gehen_einhand   r Griff 3.3 cm (Faust 3.1), Handfläche -0.3, Umschlingung 350°, Glieder min -0.4, Kuppen -0.3
+FAUST1694 FEHLER WACHE_M mace       8 Stehen          r Griff 2.7 cm (Faust 2.5), Handfläche -0.6, Umschlingung 360°, Glieder min -0.6, Kuppen -0.8; thumb_02_r Holz -0.6
+FAUST1694 FEHLER WACHE_M mace       8 Gehen_einhand   r Griff 2.7 cm (Faust 2.5), Handfläche -0.6, Umschlingung 360°, Glieder min -0.6, Kuppen -0.8; thumb_02_r Holz -0.6
+FAUST1694 gut    WACHE_M spear      1 Stehen          r Griff 2.9 cm (Faust 2.8), Handfläche -0.2, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 gut    WACHE_M spear      1 Stehen          l Griff 2.9 cm (Faust 2.8), Handfläche -0.3, Umschlingung 360°, Glieder min -0.4, Kuppen -0.3
+FAUST1694 gut    WACHE_M spear      1 Gehen_axt       r Griff 2.9 cm (Faust 2.8), Handfläche -0.2, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 gut    WACHE_M spear      1 Gehen_axt       l Griff 3.0 cm (Faust 2.9), Handfläche -0.2, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 gut    WACHE_M spear      5 Stehen          r Griff 3.1 cm (Faust 3.0), Handfläche -0.2, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 gut    WACHE_M spear      5 Stehen          l Griff 3.0 cm (Faust 2.9), Handfläche -0.3, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 gut    WACHE_M spear      5 Gehen_axt       r Griff 3.1 cm (Faust 3.0), Handfläche -0.2, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 gut    WACHE_M spear      5 Gehen_axt       l Griff 3.5 cm (Faust 3.2), Handfläche -0.6, Umschlingung 350°, Glieder min -0.6, Kuppen -0.6
+FAUST1694 gut    WACHE_M spear      11 Stehen          r Griff 3.5 cm (Faust 3.3), Handfläche -0.3, Umschlingung 350°, Glieder min -0.5, Kuppen -0.4
+FAUST1694 gut    WACHE_M spear      11 Stehen          l Griff 3.2 cm (Faust 3.0), Handfläche -0.3, Umschlingung 360°, Glieder min -0.6, Kuppen -0.5
+FAUST1694 gut    WACHE_M spear      11 Gehen_axt       r Griff 3.5 cm (Faust 3.4), Handfläche -0.3, Umschlingung 350°, Glieder min -0.5, Kuppen -0.4
+FAUST1694 gut    WACHE_M spear      11 Gehen_axt       l Griff 3.6 cm (Faust 3.5), Handfläche -0.3, Umschlingung 340°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M longsword  1 Stehen          r Griff 2.0 cm (Faust 1.8), Handfläche -0.1, Umschlingung 360°, Glieder min -0.5, Kuppen -0.4
+FAUST1694 gut    WACHE_M longsword  1 Gehen_einhand   r Griff 2.0 cm (Faust 1.8), Handfläche -0.1, Umschlingung 360°, Glieder min -0.5, Kuppen -0.4
+FAUST1694 gut    WACHE_M longsword  5 Stehen          r Griff 2.7 cm (Faust 2.5), Handfläche -0.1, Umschlingung 360°, Glieder min -0.4, Kuppen -0.1
+FAUST1694 gut    WACHE_M longsword  5 Gehen_einhand   r Griff 2.7 cm (Faust 2.5), Handfläche -0.1, Umschlingung 360°, Glieder min -0.4, Kuppen -0.1
+FAUST1694 FEHLER WACHE_M longsword  11 Stehen          r Griff 2.6 cm (Faust 2.8), Handfläche -0.1, Umschlingung 360°, Glieder min -0.4, Kuppen -0.3; pinky_02_r Luft 0.6
+FAUST1694 FEHLER WACHE_M longsword  11 Gehen_einhand   r Griff 2.6 cm (Faust 2.8), Handfläche -0.1, Umschlingung 360°, Glieder min -0.4, Kuppen -0.3; pinky_02_r Luft 0.6
+FAUST1694 FEHLER WACHE_M battleaxe  1 Stehen          r Griff 3.8 cm (Faust 3.5), Handfläche -0.4, Umschlingung 340°, Glieder min -1.0, Kuppen -0.7; pinky_01_r Holz -1.0
+FAUST1694 FEHLER WACHE_M battleaxe  1 Gehen_einhand   r Griff 3.8 cm (Faust 3.5), Handfläche -0.4, Umschlingung 340°, Glieder min -1.0, Kuppen -0.7; pinky_01_r Holz -1.0
+FAUST1694 gut    WACHE_M battleaxe  8 Stehen          r Griff 3.9 cm (Faust 3.8), Handfläche -0.3, Umschlingung 330°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M battleaxe  8 Gehen_einhand   r Griff 3.9 cm (Faust 3.8), Handfläche -0.3, Umschlingung 330°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M morningstar 1 Stehen          r Griff 3.8 cm (Faust 3.7), Handfläche -0.2, Umschlingung 330°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M morningstar 1 Gehen_einhand   r Griff 3.8 cm (Faust 3.7), Handfläche -0.2, Umschlingung 330°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M morningstar 5 Stehen          r Griff 3.7 cm (Faust 3.6), Handfläche -0.2, Umschlingung 340°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M morningstar 5 Gehen_einhand   r Griff 3.7 cm (Faust 3.6), Handfläche -0.2, Umschlingung 340°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M morningstar 11 Stehen          r Griff 3.8 cm (Faust 3.8), Handfläche -0.3, Umschlingung 330°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M morningstar 11 Gehen_einhand   r Griff 3.8 cm (Faust 3.8), Handfläche -0.3, Umschlingung 330°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M warhammer  1 Stehen          r Griff 3.7 cm (Faust 3.6), Handfläche -0.2, Umschlingung 330°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M warhammer  1 Gehen_einhand   r Griff 3.7 cm (Faust 3.6), Handfläche -0.2, Umschlingung 330°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 FEHLER WACHE_M warhammer  8 Stehen          r Griff 2.6 cm (Faust 2.9), Handfläche -0.3, Umschlingung 360°, Glieder min -0.3, Kuppen -0.2; pinky_02_r Luft 1.1
+FAUST1694 FEHLER WACHE_M warhammer  8 Gehen_einhand   r Griff 2.6 cm (Faust 2.9), Handfläche -0.3, Umschlingung 360°, Glieder min -0.3, Kuppen -0.1; pinky_02_r Luft 1.1
+FAUST1694 FEHLER WACHE_M warhammer  15 Stehen          r Griff 2.6 cm (Faust 2.9), Handfläche -0.3, Umschlingung 360°, Glieder min -0.3, Kuppen -0.2; pinky_02_r Luft 1.0
+FAUST1694 FEHLER WACHE_M warhammer  15 Gehen_einhand   r Griff 2.6 cm (Faust 2.9), Handfläche -0.3, Umschlingung 360°, Glieder min -0.3, Kuppen -0.2; pinky_02_r Luft 1.0
+FAUST1694 FEHLER WACHE_M greatsword 1 Stehen          r Griff 2.8 cm (Faust 2.5), Handfläche -0.1, Umschlingung 360°, Glieder min -0.7, Kuppen -0.2; index_01_r Holz -0.7
+FAUST1694 FEHLER WACHE_M greatsword 1 Stehen l: nicht in der Hand (kein Netz am Griff)
+FAUST1694 FEHLER WACHE_M greatsword 1 Gehen_axt       r Griff 2.8 cm (Faust 2.2), Handfläche -0.1, Umschlingung 360°, Glieder min -0.7, Kuppen -0.5; index_01_r Holz -0.7
+FAUST1694 FEHLER WACHE_M greatsword 1 Gehen_axt       l Griff 2.5 cm (Faust 1.7), Handfläche -0.7, Umschlingung 360°, Glieder min -1.5, Kuppen -1.4; middle_01_l Luft 0.8, pinky_01_l Holz -1.5, pinky_02_l Holz -0.9, pinky_03_l Holz -1.4
+FAUST1694 gut    WACHE_M greatsword 5 Stehen          r Griff 2.5 cm (Faust 2.4), Handfläche -0.0, Umschlingung 360°, Glieder min -0.3, Kuppen 0.0
+FAUST1694 FEHLER WACHE_M greatsword 5 Stehen l: nicht in der Hand (kein Netz am Griff)
+FAUST1694 gut    WACHE_M greatsword 5 Gehen_axt       r Griff 2.5 cm (Faust 2.2), Handfläche -0.0, Umschlingung 360°, Glieder min -0.3, Kuppen -0.1
+FAUST1694 FEHLER WACHE_M greatsword 5 Gehen_axt       l Griff 2.5 cm (Faust 2.2), Handfläche -0.4, Umschlingung 360°, Glieder min -0.5, Kuppen -0.5; middle_01_l Luft 0.5, pinky_02_l Luft 0.6
+FAUST1694 FEHLER WACHE_M greatsword 11 Stehen          r Griff 2.8 cm (Faust 2.9), Handfläche 0.0, Umschlingung 360°, Glieder min -0.2, Kuppen -0.0; middle_02_r Luft 0.5
+FAUST1694 FEHLER WACHE_M greatsword 11 Stehen l: nicht in der Hand (kein Netz am Griff)
+FAUST1694 FEHLER WACHE_M greatsword 11 Gehen_axt       r Griff 2.8 cm (Faust 2.7), Handfläche 0.0, Umschlingung 360°, Glieder min -0.2, Kuppen -0.0; middle_02_r Luft 0.5
+FAUST1694 gut    WACHE_M greatsword 11 Gehen_axt       l Griff 2.3 cm (Faust 2.2), Handfläche -0.3, Umschlingung 360°, Glieder min -0.4, Kuppen -0.5
+FAUST1694 gut    WACHE_M greataxe   1 Stehen          r Griff 3.7 cm (Faust 3.6), Handfläche -0.2, Umschlingung 340°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M greataxe   1 Stehen          l Griff 4.0 cm (Faust 4.0), Handfläche -0.1, Umschlingung 320°, Glieder min -0.5, Kuppen -0.5
+FAUST1694 gut    WACHE_M greataxe   1 Gehen_axt       r Griff 3.7 cm (Faust 3.7), Handfläche -0.2, Umschlingung 340°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 FEHLER WACHE_M greataxe   1 Gehen_axt       l Griff 4.7 cm (Faust 2.9), Handfläche 0.3, Umschlingung 320°, Glieder min -1.6, Kuppen -1.6; index_02_l Holz -1.6, index_03_l Holz -1.6, middle_01_l fern, middle_02_l fern, middle_03_l Holz -1.2, ring_01_l fern, ring_02_l fern, pinky_01_l fern, pinky_02_l fern
+FAUST1694 gut    WACHE_M greataxe   5 Stehen          r Griff 2.6 cm (Faust 2.5), Handfläche -0.2, Umschlingung 360°, Glieder min -0.4, Kuppen -0.3
+FAUST1694 FEHLER WACHE_M greataxe 5 Stehen l: nicht in der Hand (kein Netz am Griff)
+FAUST1694 gut    WACHE_M greataxe   5 Gehen_axt       r Griff 2.6 cm (Faust 2.4), Handfläche -0.2, Umschlingung 360°, Glieder min -0.4, Kuppen -0.3
+FAUST1694 gut    WACHE_M greataxe   5 Gehen_axt       l Griff 2.4 cm (Faust 2.3), Handfläche -0.4, Umschlingung 360°, Glieder min -0.2, Kuppen -0.2
+FAUST1694 gut    WACHE_M greataxe   11 Stehen          r Griff 3.8 cm (Faust 3.8), Handfläche -0.3, Umschlingung 330°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 FEHLER WACHE_M greataxe 11 Stehen l: nicht in der Hand (kein Netz am Griff)
+FAUST1694 gut    WACHE_M greataxe   11 Gehen_axt       r Griff 3.8 cm (Faust 3.8), Handfläche -0.3, Umschlingung 330°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M greataxe   11 Gehen_axt       l Griff 4.0 cm (Faust 3.9), Handfläche -0.3, Umschlingung 320°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M maul       1 Stehen          r Griff 3.6 cm (Faust 3.5), Handfläche -0.3, Umschlingung 340°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M maul       1 Stehen          l Griff 4.1 cm (Faust 4.1), Handfläche -0.2, Umschlingung 310°, Glieder min -0.5, Kuppen -0.2
+FAUST1694 gut    WACHE_M maul       1 Gehen_axt       r Griff 3.6 cm (Faust 3.5), Handfläche -0.3, Umschlingung 340°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M maul       1 Gehen_axt       l Griff 3.6 cm (Faust 3.5), Handfläche -0.2, Umschlingung 340°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M maul       8 Stehen          r Griff 3.7 cm (Faust 3.6), Handfläche -0.3, Umschlingung 340°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M maul       8 Stehen          l Griff 3.9 cm (Faust 3.8), Handfläche -0.3, Umschlingung 330°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 gut    WACHE_M maul       8 Gehen_axt       r Griff 3.7 cm (Faust 3.6), Handfläche -0.3, Umschlingung 340°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M maul       8 Gehen_axt       l Griff 3.9 cm (Faust 3.8), Handfläche -0.2, Umschlingung 320°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M halberd    1 Stehen          r Griff 3.7 cm (Faust 3.6), Handfläche -0.3, Umschlingung 340°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M halberd    1 Stehen          l Griff 3.5 cm (Faust 3.4), Handfläche -0.2, Umschlingung 340°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M halberd    1 Gehen_axt       r Griff 3.7 cm (Faust 3.6), Handfläche -0.3, Umschlingung 340°, Glieder min -0.3, Kuppen -0.4
+FAUST1694 gut    WACHE_M halberd    1 Gehen_axt       l Griff 3.8 cm (Faust 3.7), Handfläche -0.2, Umschlingung 320°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M halberd    5 Stehen          r Griff 2.2 cm (Faust 2.2), Handfläche -0.2, Umschlingung 360°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M halberd    5 Stehen          l Griff 2.2 cm (Faust 2.1), Handfläche -0.2, Umschlingung 360°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M halberd    5 Gehen_axt       r Griff 2.2 cm (Faust 2.2), Handfläche -0.2, Umschlingung 360°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M halberd    5 Gehen_axt       l Griff 2.3 cm (Faust 2.2), Handfläche -0.2, Umschlingung 360°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M halberd    11 Stehen          r Griff 3.9 cm (Faust 3.8), Handfläche -0.3, Umschlingung 330°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M halberd    11 Stehen          l Griff 3.5 cm (Faust 3.5), Handfläche -0.2, Umschlingung 340°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M halberd    11 Gehen_axt       r Griff 3.9 cm (Faust 3.8), Handfläche -0.3, Umschlingung 330°, Glieder min -0.3, Kuppen -0.3
+FAUST1694 gut    WACHE_M halberd    11 Gehen_axt       l Griff 4.0 cm (Faust 4.0), Handfläche -0.3, Umschlingung 320°, Glieder min -0.4, Kuppen -0.3
+FAUST1694 gut    WACHE_M staff      1 Stehen          r Griff 2.8 cm (Faust 2.8), Handfläche -0.2, Umschlingung 360°, Glieder min -0.5, Kuppen -0.5
+FAUST1694 gut    WACHE_M staff      1 Gehen           r Griff 3.0 cm (Faust 2.8), Handfläche -0.3, Umschlingung 360°, Glieder min -0.4, Kuppen -0.4
+FAUST1694 FEHLER WACHE_M staff 8 Stehen r: nicht in der Hand (kein Netz am Griff)
+FAUST1694 FEHLER WACHE_M staff 8 Gehen r: nicht in der Hand (kein Netz am Griff)
+FAUST1694 FEHLER WACHE_M shortbow   1 Stehen          l Griff 2.4 cm (Faust 2.2), Handfläche -0.3, Umschlingung 360°, Glieder min -0.3, Kuppen -0.6; index_01_l Luft 0.7, middle_01_l Luft 1.5, ring_01_l Luft 1.5, ring_02_l Luft 0.7, pinky_02_l Luft 1.4
+FAUST1694 FEHLER WACHE_M shortbow   1 Gehen_bogen     l Griff 2.4 cm (Faust 2.2), Handfläche -0.3, Umschlingung 360°, Glieder min -0.3, Kuppen -0.6; index_01_l Luft 0.7, middle_01_l Luft 1.5, ring_01_l Luft 1.5, ring_02_l Luft 0.7, pinky_02_l Luft 1.4
+FAUST1694 FEHLER WACHE_M shortbow   8 Stehen          l Griff 2.5 cm (Faust 2.1), Handfläche -0.2, Umschlingung 360°, Glieder min -1.0, Kuppen -1.4; index_03_l Holz -1.4, middle_01_l Luft 1.1, ring_01_l Luft 1.1, pinky_02_l Luft 0.9, thumb_02_l Holz -1.0
+FAUST1694 FEHLER WACHE_M shortbow   8 Gehen_bogen     l Griff 2.5 cm (Faust 2.1), Handfläche -0.2, Umschlingung 360°, Glieder min -1.0, Kuppen -1.4; index_03_l Holz -1.4, middle_01_l Luft 1.1, ring_01_l Luft 1.1, pinky_02_l Luft 0.9, thumb_02_l Holz -1.0
+FAUST1694 FEHLER WACHE_M longbow    1 Stehen          l Griff 3.6 cm (Faust 3.7), Handfläche -0.6, Umschlingung 320°, Glieder min -0.9, Kuppen -0.1; index_01_l Luft 1.5, index_02_l Luft 1.7, middle_01_l Luft 1.7, middle_02_l Luft 1.4, ring_01_l Luft 1.6, ring_02_l Luft 0.7, pinky_02_l Luft 1.8, thumb_02_l Holz -0.9
+FAUST1694 FEHLER WACHE_M longbow    1 Gehen_bogen     l Griff 3.6 cm (Faust 3.7), Handfläche -0.6, Umschlingung 320°, Glieder min -0.9, Kuppen -0.1; index_01_l Luft 1.5, index_02_l Luft 1.7, middle_01_l Luft 1.7, middle_02_l Luft 1.4, ring_01_l Luft 1.6, ring_02_l Luft 0.7, pinky_02_l Luft 1.8, thumb_02_l Holz -0.9
+FAUST1694 FEHLER WACHE_M light_crossbow 1 Stehen          l Griff 3.2 cm (Faust 2.9), Handfläche 0.4, Umschlingung 360°, Glieder min -1.8, Kuppen -1.7; index_01_l Luft 1.0, index_02_l Holz -0.8, index_03_l Holz -1.7, middle_01_l Luft 1.1, middle_02_l Holz -1.4, ring_01_l Luft 1.4, ring_02_l Holz -1.8, ring_03_l Holz -1.6, pinky_01_l Luft 0.6, pinky_02_l Luft 0.7, thumb_02_l Luft 1.2
+FAUST1694 FEHLER WACHE_M light_crossbow 1 Gehen_bogen     l Griff 3.2 cm (Faust 2.9), Handfläche 0.4, Umschlingung 360°, Glieder min -1.8, Kuppen -1.7; index_01_l Luft 1.0, index_02_l Holz -0.8, index_03_l Holz -1.7, middle_01_l Luft 1.1, middle_02_l Holz -1.4, ring_01_l Luft 1.4, ring_02_l Holz -1.8, ring_03_l Holz -1.6, pinky_01_l Luft 0.6, pinky_02_l Luft 0.7, thumb_02_l Luft 1.2
+FAUST1694 FEHLER WACHE_M light_crossbow 8 Stehen          l Griff 3.2 cm (Faust 2.6), Handfläche -0.9, Umschlingung 350°, Glieder min -1.5, Kuppen -0.3; index_02_l Holz -0.8, middle_02_l Luft 0.5, ring_02_l Holz -1.0, pinky_01_l Holz -1.4, thumb_02_l Holz -1.5
+FAUST1694 FEHLER WACHE_M light_crossbow 8 Gehen_bogen     l Griff 3.2 cm (Faust 2.6), Handfläche -0.9, Umschlingung 350°, Glieder min -1.5, Kuppen -0.3; index_02_l Holz -0.8, middle_02_l Luft 0.5, ring_02_l Holz -1.0, pinky_01_l Holz -1.4, thumb_02_l Holz -1.5
+FAUST1694 ART dagger         6 Fälle,   0 gut,   6 Fehler
+FAUST1694 ART shortsword     4 Fälle,   0 gut,   4 Fehler
+FAUST1694 ART scimitar       6 Fälle,   0 gut,   6 Fehler
+FAUST1694 ART handaxe        6 Fälle,   6 gut,   0 Fehler
+FAUST1694 ART mace           4 Fälle,   2 gut,   2 Fehler
+FAUST1694 ART spear         12 Fälle,  12 gut,   0 Fehler
+FAUST1694 ART longsword      6 Fälle,   4 gut,   2 Fehler
+FAUST1694 ART battleaxe      4 Fälle,   2 gut,   2 Fehler
+FAUST1694 ART morningstar    6 Fälle,   6 gut,   0 Fehler
+FAUST1694 ART warhammer      6 Fälle,   2 gut,   4 Fehler
+FAUST1694 ART greatsword    12 Fälle,   3 gut,   9 Fehler
+FAUST1694 ART greataxe      12 Fälle,   9 gut,   3 Fehler
+FAUST1694 ART maul           8 Fälle,   8 gut,   0 Fehler
+FAUST1694 ART halberd       12 Fälle,  12 gut,   0 Fehler
+FAUST1694 ART staff          4 Fälle,   2 gut,   2 Fehler
+FAUST1694 ART shortbow       4 Fälle,   0 gut,   4 Fehler
+FAUST1694 ART longbow        2 Fälle,   0 gut,   2 Fehler
+FAUST1694 ART light_crossbow   4 Fälle,   0 gut,   4 Fehler
+FAUST1694 118 Fälle, 50 Fehler

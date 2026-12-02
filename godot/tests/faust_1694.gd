@@ -31,7 +31,8 @@ func _lauf() -> void:
 		if not FileAccess.file_exists("res://daten/held_%s.bin" % t): continue
 		var name := t
 		if true:
-			if OS.get_environment("NUR") != "" and not name.contains(OS.get_environment("NUR")): continue
+			var nur := OS.get_environment("NUR")   # „=WACHE_M“: genau dieser Körper
+			if nur != "" and not (name == nur.substr(1) if nur.begins_with("=") else name.contains(nur)): continue
 			for wf in WAFFEN:
 				if OS.get_environment("WAFFE") != "" and "%s%d" % [wf[0], wf[1]] != OS.get_environment("WAFFE"): continue
 				var m := HeldFigur.baue({"klasse": "", "modell": t, "aussehen": {"geschlecht": t.right(1).to_lower()}, "volk": vo}, [])
@@ -49,9 +50,14 @@ func _lauf() -> void:
 				var seiten := ["r", "l"] if tg.gang == "axt" else [tg.seite]
 				for bew in ["Stehen", ("Gehen_" + tg.gang) if tg.gang != "" else "Gehen"]:
 					if not ap.has_animation(bew) or (OS.get_environment("BEW") != "" and bew != OS.get_environment("BEW")): continue
+					ap.speed_scale = 1.0
 					ap.play(bew, 0.0)
 					for f in 10: await process_frame
-					if OS.get_environment("STILL") != "": ap.speed_scale = 0.0
+					# STILL=<Anteil>: Bewegung an dieser Stelle angehalten (1694 Teil 2: im Signal skeleton_updated zeigt das gebackene Netz die
+					# Pose des vorigen Aufrufs, die Waffe die jetzige; in Bewegung misst das den Versatz eines Bilds mit, nicht den Griff)
+					if OS.get_environment("STILL") != "":
+						ap.seek(ap.current_animation_length * float(OS.get_environment("STILL")), true); ap.speed_scale = 0.0
+						for f in 3: await process_frame
 					for s in seiten:
 						var werte := []
 						var cb := func(): werte.append(NetzMess.griff(sk, s, tg.waffe, tg.halt))
@@ -67,8 +73,8 @@ func _lauf() -> void:
 						var w: Dictionary = NetzMess.median(gl)
 						var gut := NetzMess.griff_gut(w)
 						var gf := NetzMess.glieder_fehler(w)
-						print("FAUST1694 %s %s %-10s %d %-15s %s Griff %.1f cm, Handfläche %.1f, Umschlingung %d°, Glieder min %.1f, Kuppen %.1f%s%s" % [
-							"gut   " if gut else "FEHLER", name, wf[0], wf[1], bew, s, 2.0 * float(w.radius), w.kontakt, int(w.umschl), w.tief, w.kuppe,
+						print("FAUST1694 %s %s %-10s %d %-15s %s Griff %.1f cm (Faust %.1f), Handfläche %.1f, Umschlingung %d°, Glieder min %.1f, Kuppen %.1f%s%s" % [
+							"gut   " if gut else "FEHLER", name, wf[0], wf[1], bew, s, 2.0 * float(w.radius), 200.0 * tg.griff_halb(sk, s), w.kontakt, int(w.umschl), w.tief, w.kuppe,
 							("; " + ", ".join(gf)) if not gf.is_empty() else "", "" if gut else ""])
 						if not gut: fehler += 1
 						else: je_art[wf[0]][1] += 1

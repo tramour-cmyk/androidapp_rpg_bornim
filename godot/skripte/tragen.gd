@@ -122,6 +122,8 @@ func _process_modification() -> void:
 	var S := sk.get_bone_global_pose(iu).origin
 	var lage: Dictionary = LAGE[art]
 	var f: Vector3 = lage["faust"]
+	# 1694 Teil 2: der Stab laeuft durch den Haltepunkt der Faust (vorher durch die Knoechellinie: Grundglieder 1,1 cm im Holz)
+	griff = halt_punkt(sk, seite, griff_halb(sk, seite), true).origin
 	# Armschwung der Bewegung: Faust vor/hinter der Schulter, ohne Mittel
 	var hand_a := sk.get_bone_global_pose(ih) * griff
 	var sw := (hand_a - S).dot(vorn)
@@ -187,6 +189,8 @@ func _stelle(z: Vector3, dw: Vector3, o: Vector3) -> void:
 	# „vorn“: Griff und Schaft aus Halt, die Drehung um den Schaft wie Modellregel 4
 	var m := halt.duplicate()
 	m["vorn"] = Vector3.RIGHT
+	# 1694 Teil 2: die Mitte des Griffs (nicht die Achse des Modells) in die Faust
+	o -= (dw.cross(z) * mitte_ab.x + z * mitte_ab.y) * ms
 	var ziel := Transform3D(Basis(dw.cross(z), dw, z).scaled(Vector3.ONE * ms), o)
 	waffe.global_transform = ziel * Halt.griff_rahmen(m).affine_inverse()
 
@@ -258,31 +262,41 @@ func _paket(sk: Skeleton3D, ih: int) -> void:
 	# 1516 (Chef 17.11., 07:32: Stab des Zauberlehrlings im Hauptmenü 10 cm neben der Hand): GRIFF_* gelten rechts; links ist der Rahmen
 	# gespiegelt (wie beim Bogen innen +z), sonst lief der Schaft am Handrücken statt durch die Faust
 	var spiegel := Vector3(1, 1, -1) if seite == "l" else Vector3.ONE
-	var hp := halt_punkt(sk, seite)   # 1694 D: fester Haltepunkt in der Faust
+	var hp := halt_punkt(sk, seite, griff_halb(sk, seite))   # 1694 D: fester Haltepunkt in der Faust
 	var d := (R.basis * BOGEN_ACHSE).normalized() if bogen else hp.basis.y.normalized()
+	if bogen:
+		# 1694 Teil 2: der Bogen bleibt, wie die Hersteller ihn halten; die Hand dreht im Handgelenk, bis ihre Faust laengs des Griffs liegt
+		# (vorher lag er 26 Grad schraeg zur Faust, Finger bis 2 cm in der Luft)
+		var hy := hp.basis.y.normalized()
+		_richte_hand(sk, seite, hy * signf(hy.dot(d)), d)
 	zwei_winkel = 0.0
 	var schieb := 0.0
 	if gang == "axt" and seite == "r":
 		# 1694 D (Auftrag 29.11., Zweihand): der Schaft laeuft durch die Mitte beider Faeuste (keine Grenze ZWEI_HOECHST, kein Schieben
 		# um zwei_schieben); jede Hand dreht im Handgelenk, bis ihre Faust laengs des Schafts liegt; die untere Faust bleibt
 		# ZWEI_RAND ueber dem Stielende (Halt „unten“), die Lage zum Koerper gibt die Bewegung
-		faust_fest(sk, "l", "zweihand")
-		faust_fest(sk, "r", "zweihand")
-		for _i in 3:
-			var hr := halt_punkt(sk, "r"); var hl := halt_punkt(sk, "l")
+		var rr := griff_halb(sk, "r"); var rl := griff_halb(sk, "l")
+		var h0 := halt_punkt(sk, "l", rl)
+		faust_fest(sk, "l", "zweihand", rl, h0.origin, h0.basis.y, faust_merk)
+		h0 = halt_punkt(sk, "r", rr)
+		faust_fest(sk, "r", "zweihand", rr, h0.origin, h0.basis.y, faust_merk)
+		for _i in ZWEI_SCHRITTE:
+			var hr := halt_punkt(sk, "r", rr); var hl := halt_punkt(sk, "l", rl)
 			var v := hl.origin - hr.origin
 			if v.length() < 0.08: break
 			d = v.normalized() * signf(v.dot(hr.basis.y))
 			_richte_hand(sk, "r", hr.basis.y.normalized(), d)
-			_richte_hand(sk, "l", halt_punkt(sk, "l").basis.y.normalized() * signf(halt_punkt(sk, "l").basis.y.dot(d)), d)
-		var hr2 := halt_punkt(sk, "r"); var hl2 := halt_punkt(sk, "l")
+			_richte_hand(sk, "l", halt_punkt(sk, "l", rl).basis.y.normalized() * signf(halt_punkt(sk, "l", rl).basis.y.dot(d)), d)
+		var hr2 := halt_punkt(sk, "r", rr); var hl2 := halt_punkt(sk, "l", rl)
 		var unten_l := minf(0.0, (hl2.origin - hr2.origin).dot(d))   # m, Lage der unteren Faust gegen die rechte laengs des Schafts
 		var stiel := float(halt.get("unten", 0.0)) * mass()
 		if not halt.is_empty(): schieb = maxf(0.0, ZWEI_RAND * mass() - (stiel + unten_l))
+		schieb = maxf(schieb, griff_frei(sk))   # 1694 Teil 2: Zweihaender, Zeigefinger nicht auf der Parierstange
 		zwei_winkel = 0.0
-	var _mitte := _faust_zu(sk, ih, d)
+	if gang != "axt" or seite != "r": _faust_zu(sk, ih, d)
 	R = hand_rahmen(sk, seite)
-	var p := R * bogen_punkt(R.basis.x.length()) if bogen else halt_punkt(sk, seite).origin
+	# 1694 Teil 2: auch der Bogen sitzt am Haltepunkt (vorher bogen_punkt: Handflaeche 1,2 bis 3,1 cm daneben), Richtung wie bisher
+	var p := halt_punkt(sk, seite, griff_halb(sk, seite)).origin
 	var dw := (G.basis * d).normalized()
 	schaft_welt = dw
 	faust_welt = G * p
@@ -292,8 +306,40 @@ func _paket(sk: Skeleton3D, ih: int) -> void:
 	if waffe == null: return
 	var x := (G.basis * R.basis.x).normalized()
 	x = (x - dw * x.dot(dw)).normalized()
+	if gang == "einhand" or gang == "schild": schieb += griff_frei(sk)
 	_stelle(x, dw, G * p + dw * schieb)
 
+# 1694 Teil 2 (Messung: Langschwert, Krummsäbel, Kurzschwert Zeigefinger 1,0 bis 1,8 cm „in der Luft“, er lag auf der Parierstange): die
+# Faust liegt ganz am freien Griff; so weit (m, Welt) wird die Waffe laengs des Schafts geschoben. Halbe Faustbreite: halber Abstand der
+# Knoechel von Zeige- und Kleinfinger und FAUST_RAND
+const GRIFF_ENDE := 1.3
+static func _median(a: Array) -> float:
+	var b := a.duplicate(); b.sort()
+	return float(b[b.size() / 2]) if not b.is_empty() else 0.0
+const FAUST_RAND := 0.012     # zur Parierstange (Zeigefinger)
+const FAUST_RAND_UNTEN := 0.004   # zum Knauf (Kleinfinger)
+func griff_frei(sk: Skeleton3D) -> float:
+	if halt.is_empty() or waffe == null: return 0.0
+	griff_halb(sk, seite)   # misst den Griff einmal
+	# Ende des Griffs: ab 3 cm breit, oder dicker als GRIFF_ENDE mal der Griff an der Faust (Knauf, Wulst)
+	var r0 := _median(_halb.get(0, [FAUST_R]))
+	var dick := func(c: int) -> bool: return _breit.has(c) or (_halb.has(c) and _median(_halb[c]) > GRIFF_ENDE * r0)
+	var oben := 99; var unten := -99
+	for c in range(1, 99):
+		if dick.call(c) or not _halb.has(c): oben = c; break
+	for c in range(-1, -99, -1):
+		if dick.call(c) or not _halb.has(c): unten = c; break
+	var ii := sk.find_bone("index_01_" + seite); var ip := sk.find_bone("pinky_01_" + seite)
+	if ii < 0 or ip < 0: return 0.0
+	var halb := (0.5 * sk.get_bone_global_pose(ii).origin.distance_to(sk.get_bone_global_pose(ip).origin)) * _mass_sk(sk)
+	var ms := mass()
+	var ho := halb + FAUST_RAND * ms; var hu := halb + FAUST_RAND_UNTEN * ms
+	var o := (oben - 0.5) * 0.01 * ms; var u := (unten + 0.5) * 0.01 * ms   # Welt, Griffmitte 0
+	if o < ho: return ho - o            # Zeigefinger von der Parierstange; ist der Griff zu kurz, ragt der Kleinfinger ueber den Knauf
+	if u > -hu: return -hu - u
+	return 0.0
+
+const ZWEI_SCHRITTE := 8   # Ausrichten beider Haende (3 liess die linke Faust bis 1 cm neben dem Schaft)
 const ZWEI_RAND := 0.05   # m: untere Faust (Mitte) so weit ueber dem Stielende
 # Hand im Handgelenk so drehen, dass die Achse von (Skelettraum) auf nach zeigt
 func _richte_hand(sk: Skeleton3D, s: String, von: Vector3, nach: Vector3) -> void:
@@ -410,6 +456,12 @@ const FAUST := {   # Grad je Glied: Finger [Grund, Mittel, End], Daumen [01, 02,
 const FAUST_INNEN := 0.25   # Haltepunkt: so viele Handlaengen von der Knoechellinie zur Handflaeche (am Netz: Handflaeche am Stiel 3,8 cm)
 const FAUST_ZURUECK := 0.15 # und so viele zum Handgelenk (Stiel in der Handflaeche, nicht unter den Mittelgliedern)
 var griffart := "einhand"
+var faust_merk := {}        # 1694 Teil 2: gerechnete Faust je Seite und Griffdicke (faust_fest)
+var _halb := {}             # Abstaende der Ecken zur Mitte des Griffs (m, Modell) je Zentimeter laengs der Achse
+var _mitte := {}            # Mitte des Griffs (x, z im Griffrahmen, m, Modell) je Zentimeter
+var _breit := {}            # Zentimeter, in denen der Gegenstand breiter als 3 cm ist
+var mitte_ab := Vector2.ZERO   # Mitte des Griffs an der Faust: um so viel wird die Waffe verschoben, damit er durch die Faust laeuft
+var halb_fest := -1.0       # Messung: Halbmesser von Hand (m, Welt); < 0: aus dem Modell
 var beuge_wahl := {}        # 610: bleibt leer (keine Probe mehr), fuer finger_610 und hauptmenue_helden
 var wahl_wechsel := 0
 func griffart_von() -> String:
@@ -417,8 +469,71 @@ func griffart_von() -> String:
 	if art == "stab": return "stab"
 	return "einhand"
 
-# Haltepunkt im Skelettraum: Ursprung Mitte der Faust, y = Achse (Kleinfinger -> Zeigefinger), x zur Handflaeche
-static func halt_punkt(sk: Skeleton3D, s: String) -> Transform3D:
+# 1694 Teil 2: Halbmesser des Griffs (m, Welt) dort, wo die Faust der Seite [s] ihn fasst, aus den Ecken des Modells (Mittel des Abstands
+# zur Achse im Zentimeter um die Stelle, nur Ecken naeher als 4 cm: Klinge, Blatt und Sehne zaehlen nicht)
+func griff_halb(sk: Skeleton3D, s: String) -> float:
+	if halb_fest >= 0.0: return halb_fest
+	if waffe == null or halt.is_empty(): return -1.0
+	if _halb.is_empty():
+		var gi := Halt.griff_rahmen(halt).affine_inverse()
+		var summe := {}
+		for mi in waffe.find_children("*", "MeshInstance3D", true, false) + ([waffe] if waffe is MeshInstance3D else []):
+			var me := (mi as MeshInstance3D).mesh
+			if me == null: continue
+			var tr := gi * HeldFigur.im_raum(waffe, mi)
+			for su in me.get_surface_count():
+				# Schnitt der Dreiecke mit der Ebene je Zentimeter (wie SchaftMess: die Staffel hat Ecken oft nur an den Enden des Stiels)
+				var ar := me.surface_get_arrays(su)
+				var vs: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+				var ix = ar[Mesh.ARRAY_INDEX]
+				var mit_ix: bool = ix != null and ix.size() > 0
+				var n: int = ix.size() if mit_ix else vs.size()
+				for t in range(0, n - 2, 3):
+					var e: Array[Vector3] = []
+					for k in 3: e.append(tr * vs[ix[t + k] if mit_ix else t + k])
+					var y0 := minf(e[0].y, minf(e[1].y, e[2].y)); var y1 := maxf(e[0].y, maxf(e[1].y, e[2].y))
+					for c in range(int(ceil(y0 * 100.0)), int(floor(y1 * 100.0)) + 1):
+						var y := c * 0.01
+						for k in 3:
+							var u := e[k]; var w := e[(k + 1) % 3]
+							if (u.y - y) * (w.y - y) > 0.0 or is_equal_approx(u.y, w.y): continue
+							var q := u.lerp(w, (y - u.y) / (w.y - u.y))
+							if Vector2(q.x, q.z).length() > 0.03:
+								_breit[c] = true   # Parierstange, Knauf, Blatt
+								continue
+							if not summe.has(c): summe[c] = []
+							summe[c].append(Vector2(q.x, q.z))
+		# je Zentimeter: Mitte des Querschnitts (Kasten der Ecken; der Griff liegt nicht immer auf der Achse des Modells) und Abstaende
+		for c in summe:
+			var lo := Vector2(INF, INF); var hi := -lo
+			for v in summe[c]: lo = lo.min(v); hi = hi.max(v)
+			var m := (lo + hi) * 0.5
+			_halb[c] = summe[c].map(func(v): return (v - m).length())
+			_mitte[c] = m
+		if _halb.is_empty(): _halb[0] = [FAUST_R]; _mitte[0] = Vector2.ZERO
+	# Stelle der Faust laengs des Griffs (Modell, cm): rechte Faust am Griff, linke (Zweihand) gegen die rechte
+	var c := 0
+	if s != seite or gang == "axt":
+		var G := Halt.griff_rahmen(halt).affine_inverse() * waffe.global_transform.affine_inverse() * sk.global_transform
+		c = int(round((G * halt_punkt(sk, s, FAUST_R).origin).y * 100.0))
+	# Median der Ecken in den fuenf Zentimetern um die Stelle (die Faust ist 8 cm breit; Parierstange und Knauf heben das Mittel)
+	var w := []
+	var mm := Vector2.ZERO; var n := 0
+	for k in _halb:
+		if absi(int(k) - c) <= 2: w.append_array(_halb[k]); mm += _mitte[k]; n += 1
+	if w.is_empty():
+		var best := 0; var bd := 1 << 20
+		for k in _halb:
+			if absi(int(k) - c) < bd: bd = absi(int(k) - c); best = int(k)
+		w = _halb[best]; mm = _mitte[best]; n = 1
+	if s == seite: mitte_ab = mm / n
+	w.sort()
+	return float(w[int(w.size() * HALB_ANTEIL)]) * mass()
+
+# Haltepunkt im Skelettraum: Ursprung Mitte der Faust, y = Achse (Kleinfinger -> Zeigefinger), x zur Handflaeche.
+# 1694 Teil 2 (Messung 833e2c180: Griffe 1,7 bis 4,9 cm, die Handflaeche lag bei duennen Griffen bis 1,5 cm daneben): die Mitte liegt einen
+# Griffhalbmesser [r] (m, Welt) vor der Handflaeche, nicht fest bei FAUST_R; r < 0: wie bisher
+static func halt_punkt(sk: Skeleton3D, s: String, r := -1.0, lokal := false) -> Transform3D:
 	var hl := Halt.halterung(sk, "faust_" + s)
 	var ih := sk.find_bone("hand_" + s); var im := sk.find_bone("middle_01_" + s)
 	if hl.is_empty() or ih < 0 or im < 0: return Transform3D()
@@ -426,10 +541,104 @@ static func halt_punkt(sk: Skeleton3D, s: String) -> Transform3D:
 	var y := l.basis.y.normalized()
 	var innen := y.cross(l.basis.z.normalized()) * (1.0 if s == "r" else -1.0)   # zur Handflaeche (rechts wie GRIFF_PUNKT -z)
 	var lang := sk.get_bone_rest(im).origin.length()
-	var t := Transform3D(Basis(innen, y, innen.cross(y)), l.origin + innen * FAUST_INNEN * lang - l.basis.z.normalized() * FAUST_ZURUECK * lang)
-	return sk.get_bone_global_pose(ih) * t
+	var tief := FAUST_INNEN * lang - (FAUST_R - r + FAUST_TIEF if r >= 0.0 else 0.0) / _mass_sk(sk)
+	var t := Transform3D(Basis(innen, y, innen.cross(y)), l.origin + innen * tief - l.basis.z.normalized() * FAUST_ZURUECK * lang)
+	return sk.get_bone_global_pose(ih) * t if not lokal else t
 
-static func faust_fest(sk: Skeleton3D, s: String, ga: String) -> void:
+# Massstab Skelettraum -> Welt (Griffe sind in Welt gemessen)
+static func _mass_sk(sk: Skeleton3D) -> float:
+	return maxf(0.001, sk.global_basis.get_scale().y)
+
+const HALB_ANTEIL := 0.3   # Halbmesser: dieser Anteil der Eckabstaende (Ringe und Wicklung am Stiel heben den Median)
+const FAUST_TIEF := 0.005    # m: und so viel naeher an die Handflaeche (Messung: sonst 0,3 bis 0,5 cm Luft)
+const FAUST_R := 0.019       # m: Griffhalbmesser, fuer den FAUST_INNEN gilt (Stiel 3,8 cm)
+# 1694 Teil 2: Haut je Glied (Knochenlinie bis Oberflaeche) in Handlaengen: Finger [Grund, Mittel, End], Daumen [01, 02, 03]
+const HAUT := {"finger": [0.085, 0.075, 0.065], "daumen": [0.10, 0.10, 0.08], "ring": [0.03, 0.02, 0.065],
+	"pinky": [0.12, 0.075, 0.065]}   # Ring- und Zeigefinger am Netz duenner, Kleinfinger dicker (Messung faust_1694)
+const DAUMEN_01 := -45.0     # Grad: Daumen-Grundglied (-20 wie die feste Faust liess den Daumen an duennen Griffen 1,9 cm in der Luft)
+const BEUGE_GRUND := 85.0    # Grad: Grundglied hoechstens (100 am Dolch: Haut am Knoechel 1,2 cm im Griff)
+const BEUGE_MAX := 110.0     # Grad je Glied hoechstens
+const BEUGE_MIN := -30.0     # und hoechstens so weit gestreckt (Daumen am dicken Griff)
+
+# feste Faust je Griffart (1694 D) um einen Griff vom Halbmesser r: einmal je Seite und Dicke gerechnet (faust_rechnen), danach je Bild nur
+# gesetzt; r < 0: die Konstanten aus FAUST wie bisher
+static func faust_fest(sk: Skeleton3D, s: String, ga: String, r := -1.0, p := Vector3.ZERO, d := Vector3.ZERO, merk := {}) -> void:
+	if r < 0.0 or d == Vector3.ZERO:
+		_faust_konst(sk, s, ga)
+		return
+	var k := "%s %.3f" % [s, r]
+	if not merk.has(k): merk[k] = faust_rechnen(sk, s, r, p, d)
+	var q: Dictionary = merk[k]
+	for i in q: sk.set_bone_pose_rotation(int(i), q[i])
+
+# 1694 Teil 2: jedes Glied von der Ruhe aus um die Knoechelachse (Daumen: quer zu ihm, zur Handflaeche) gebeugt, bis seine Haut am Griff
+# liegt (Abstand Knochenlinie zur Griffachse = r + Haut); erreicht es den Griff nicht, bis BEUGE_MAX. Griff: Achse durch p, Richtung d
+# (Skelettraum). Ergebnis: Drehung je Knochen (Index -> Quaternion im Raum des Elternknochens), unabhaengig von der Lage der Hand
+static func faust_rechnen(sk: Skeleton3D, s: String, r: float, p: Vector3, d: Vector3) -> Dictionary:
+	var aus := {}
+	var ih := sk.find_bone("hand_" + s); var im := sk.find_bone("middle_01_" + s)
+	var hl := Halt.halterung(sk, "faust_" + s)
+	if ih < 0 or im < 0 or hl.is_empty(): return aus
+	var ms := _mass_sk(sk)
+	var lang := sk.get_bone_rest(im).origin.length()
+	var rr := r / ms
+	d = d.normalized()
+	var hb := sk.get_bone_global_pose(ih).basis.orthonormalized()
+	var l: Transform3D = hl["lage"]
+	var y := (hb * l.basis.y).normalized()
+	var innen := (y.cross(hb * l.basis.z)).normalized() * (1.0 if s == "r" else -1.0)
+	for f in FINGER + ["thumb"]:
+		var kette: Array[int] = []
+		for g in ["_01_", "_02_", "_03_"]:
+			var i := sk.find_bone(f + g + s)
+			if i >= 0: kette.append(i)
+		if kette.is_empty(): continue
+		for i in kette: sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion())
+		var haut: Array = HAUT["daumen" if f == "thumb" else (f if HAUT.has(f) else "finger")]
+		var a := y
+		if f == "thumb":
+			var lauf := sk.get_bone_global_pose(kette[-1]).origin - sk.get_bone_global_pose(kette[0]).origin
+			a = lauf.cross(innen).normalized()
+		elif a.cross(sk.get_bone_global_pose(kette[-1]).origin - sk.get_bone_global_pose(kette[0]).origin).dot(innen) < 0.0:
+			a = -a
+		for k in kette.size():
+			if f == "thumb" and k == 0:   # Daumen gegenueber den Fingern, fest
+				_beuge(sk, kette[0], a, DAUMEN_01)
+				continue
+			var soll := rr + float(haut[mini(k, haut.size() - 1)]) * lang
+			var lo := BEUGE_MIN * (2.0 if f == "thumb" else 1.0); var hi := BEUGE_MAX if k > 0 or f == "thumb" else BEUGE_GRUND
+			var q0 := sk.get_bone_pose_rotation(kette[k])
+			_beuge(sk, kette[k], a, lo)
+			var frei := _glied_abstand(sk, kette, k, p, d) > soll
+			sk.set_bone_pose_rotation(kette[k], q0)
+			if frei:
+				for _n in 12:
+					var m := (lo + hi) * 0.5
+					sk.set_bone_pose_rotation(kette[k], q0)
+					_beuge(sk, kette[k], a, m)
+					if _glied_abstand(sk, kette, k, p, d) > soll: lo = m
+					else: hi = m
+			sk.set_bone_pose_rotation(kette[k], q0)
+			_beuge(sk, kette[k], a, hi if frei else lo)
+		for i in kette: aus[i] = sk.get_bone_pose_rotation(i)
+	return aus
+
+# kleinster Abstand des Glieds k (Knochen bis naechster, beim letzten 0,8 der vorigen Laenge weiter) zur Achse durch p, Richtung d
+static func _glied_abstand(sk: Skeleton3D, kette: Array[int], k: int, p: Vector3, d: Vector3) -> float:
+	var a := sk.get_bone_global_pose(kette[k]).origin
+	var b: Vector3
+	if k + 1 < kette.size(): b = sk.get_bone_global_pose(kette[k + 1]).origin
+	else:
+		var vor := sk.get_bone_global_pose(kette[k - 1]).origin if k > 0 else a
+		var tip_y := sk.get_bone_global_pose(kette[k]).basis.y.normalized()
+		b = a + tip_y * maxf(0.012, 0.8 * a.distance_to(vor))
+	var best := INF
+	for n in range(2, 6):   # ohne den Anfang: den legt das vorige Glied fest
+		var q := a.lerp(b, n / 5.0) - p
+		best = minf(best, (q - d * q.dot(d)).length())
+	return best
+
+static func _faust_konst(sk: Skeleton3D, s: String, ga: String) -> void:
 	var ih := sk.find_bone("hand_" + s)
 	var hl := Halt.halterung(sk, "faust_" + s)
 	if ih < 0 or hl.is_empty(): return
@@ -456,9 +665,11 @@ static func faust_fest(sk: Skeleton3D, s: String, ga: String) -> void:
 
 # bleibt fuer Aufrufer (hauptmenue_helden.gd, Stab, Bogen): feste Faust, Ergebnis die Mitte der Faust im Skelettraum
 func _faust_zu(sk: Skeleton3D, ih: int, d: Vector3) -> Vector3:
-	faust_fest(sk, seite, griffart_von())
+	var r := griff_halb(sk, seite)
+	var p := halt_punkt(sk, seite, r).origin
+	faust_fest(sk, seite, griffart_von(), r, p, d, faust_merk)
+	p = halt_punkt(sk, seite, r).origin
 	var k := sk.get_bone_global_pose(ih) * griff
-	var p := halt_punkt(sk, seite).origin
 	faust_weite = (p - k).length()
 	return k + (p - k) - d * (p - k).dot(d)
 
