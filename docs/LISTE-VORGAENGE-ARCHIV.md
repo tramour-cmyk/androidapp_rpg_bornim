@@ -2387,3 +2387,5 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2188.1 | 2188 Schritt 2 Teil 1: Kampfteil im Figurenkatalog (Form, Höhe, Sichtfeld, Angriffe je Figur, Regelzahlen der Regelseite, Draufsicht-Tafel) | E Kampf | M | 19,16 $ | Kampf | erledigt |
 | 2195 | Von Werkzeug (Startwarnung 108, 1642, seit 02.12., 10:36): Datei über 60 KB: docs/chefsache/bilder/2154-grak-alt-neu.webp; verkleinern (800 px, WebP) oder über Telegram (--datei) | B Abläufe | K | – | Werkzeug | erledigt |
 | 2057 | Systemlösung? Drehung: 4 frühere Vorgänge (1588, 1979, 1998, 245), neu 1589.4; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
+| 2193 | Vorlage Werkzeuge: lauf.py vereinfachen statt flicken, Werkzeuglandschaft prüfen (Chef 02.12., 14:10: „Ja, bereite die Vorlage zu lauf.py vor … 167 andere Werkzeuge. Das ist schon besorgniserregend.“) | B Steuerung | M | 11,53 $ | Werkzeug | erledigt |
+| 2198 | Stop-Haken hält Leitung an, solange eine Übergabe an Sokrates offen ist | B Steuerung | M | – | Werkzeug | erledigt |
