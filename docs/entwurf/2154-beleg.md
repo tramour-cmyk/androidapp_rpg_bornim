@@ -46,3 +46,44 @@ grimm 12, cub2 6, wolf2 1. Der Test misst davon nur die Bilder bei seiner Messun
 
 Grak dreht nach dem Heimweg in einem Bild von 74° auf −43° (117°), Seed 7 GRAK +60°, Bild 190 → 191. Drehtempo-Regel (weich,
 Chef 26.11., 16:30) dort gebrochen; Stelle nicht gesucht.
+
+# 2154 Behebung (Elke, 02.12., 05:55), Basis claude/kampf-testbuild 102e06c512
+
+Am Rechner mit Kaufmodellen (`bau_am_rechner.py --cache --laden`, Import), Tests unverändert.
+
+## Rot an 102e06c512
+
+- `GEGNER=GRAK SEED=7 dreh_2065`: „FEHLER 2065 Dreh: GRAK grak () +60° neben der Achse: Rumpf 117° neben merc (Rand 2.87 m,
+  nach „setzt ein“, Ziel merc)“, DREH2065 1 Fehler bei 7 Stellungen (dreimal gleich).
+- Ganzer Lauf (alle 23 Probekämpfe) diesmal 0 bei 173 (Seed 7) und 0 bei 174 (Seed 9); Benno fand dort 1 bei 173 (GRAK). Ob der
+  Grak in der Messung am Wegende steht, hängt im ganzen Lauf von der Last ab: Wiederholrot. Allein läuft er jedes Mal rot.
+- SLUGS an 102e06c512 grün (Tritt beiseite aus 1588 in `_face_sanft`).
+
+## Ursache und Stelle
+
+`figur.gd` `_turn_home` (an 102e06c512 Z. 2271–2275): am Ende des Heimwegs wird die Drehung zum Ziel gekürzt, solange eine Lage
+den Rumpf tiefer in eine Figur führt; Grak: k = 0, er bleibt mit der Flanke zu merc. Gemessen: die Endlage zu merc ist frei
+(Luft 0,44 m), nur der Schwenk streift mit dem breiten Rumpf den Helden (bis 0,31 m). Ein Tritt während der Drehung (wie 1588)
+reicht nicht (bis 0,32 m × 1,32: noch 0,26 m tief), weil die Drehung schon im ersten Viertel anstößt; zudem war der Grak schon am
+Platz nicht ganz im Bild, so verbot `_im_bild` jeden Tritt.
+
+## Behebung (Entscheid Sokrates 01.12., 20:33)
+
+`_turn_home`: wird gekürzt, sucht `_dreh_tritt` den kleinsten Tritt weg vom Feind, mit dem jede Lage frei bleibt, erst während der
+Drehung, sonst ganz vor der Drehung (`erst`); dann dreht er ganz zum Ziel, Drehtempo `_turn_dps()` wie `_turn`, Platz geht mit.
+`_dreh_tritt`: Bildprüfung nur, wenn die Drehung ohne Tritt im Bild wäre (nicht schlechter); am Heimweg-Ende auch 0,02/0,03 × Größe.
+Aus dem Lauf in den Stand wie `_turn` (wolf_mess_438: im „Rennen“ ragte der Wolf beim Tritt 0,07 m in den Nachbarn).
+`DREH_MAX`, `KONTAKT_M`, Drehtempo, Tests, Seeds unverändert.
+
+## Danach (Spitze dieses Zweigs)
+
+- `GEGNER=GRAK SEED=7 dreh_2065`: „DREH grak heim gekürzt k 0.000, Tritt beiseite: 0.37 m erst“, 0 Fehler bei 7.
+- `dreh_2065` alle 23 Probekämpfe, 23 Figurarten: Seed 7 0 Fehler bei 173, Seed 9 0 bei 175.
+- Gekürzte Heimdrehungen (SCHAU_DREH): Seed 7 28 (gob1 7, gob2 2, gob3, hound3, krogg 10, wolf1 4, wolf2, wolf3 2), alle mit Tritt;
+  Seed 9 25 (boar, gob1 5, gob2 7, gob3 2, grak, krogg 2, skel3, wolf1 4, wolf2 2), 4 ohne Tritt (gob2, k 0 bzw. 0,25): offen.
+- Liste Beachte 4, alt (102e06c512) | neu: dreh_1072 F 0|0, Seed 7 0|0, Seed 9 1|1 (SLUGS 88°, bekannt); wege_15894 0|0;
+  drehen_15894 11|11 FEHLER; reihe_1305 0/0|0/0; tausch_1041 0|0; rand_2071 0|0; biss_2071 0|0;
+  wolf_mess_438 Befunde 1|2: neu dazu „439 Bild 2100: FIGHTER/wolf3 rückt 0.82 m nach einem Tod ohne neuen Platz“.
+  Diesen Gang macht wolf3 an 102e06c512 genauso (Spur Bild 2100–2128, Platz (1, 0) unverändert); dort zählt der Test ihn nicht,
+  weil der Platz seit Bild 1987 als offen gilt; neu schließt ein Tritt von 0,03 m bei Bild 2020 den offenen Platz.
+- Bild: alt `docs/entwurf/2154-grak-alt.png` (Grak +60° Seed 7, Spielkamera 540 × 1170); neu nicht gemacht (Laufbremse 1766).

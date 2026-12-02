@@ -1678,7 +1678,8 @@ static func _tritt_anteil(f: float) -> float:
 	var x := minf(1.0, 2.0 * f)
 	return 0.5 - 0.5 * cos(PI * x)
 ## 2154: [erst] = der Tritt kommt ganz vor der Drehung (Heimweg-Ende, _turn_home); geprüft auch der Tritt selbst in der alten Lage
-func _dreh_tritt(r0: float, dw: float, grenze: float, erst := false) -> Vector3:
+## 2154: [fein] = auch Tritte unter 0,04 m × Größe (Heimweg-Ende: der kleinste reichende, wolf_mess_438 F3 zählt Rücken ab 0,05 m)
+func _dreh_tritt(r0: float, dw: float, grenze: float, erst := false, fein := false) -> Vector3:
 	var p0 := position
 	var feind0 := _zum_feind(p0).length()
 	var n := maxi(4, int(ceilf(absf(rad_to_deg(dw)) / 15.0)))
@@ -1687,7 +1688,7 @@ func _dreh_tritt(r0: float, dw: float, grenze: float, erst := false) -> Vector3:
 	# 2154 (dreh_2065 Seed 7 GRAK: der große Grak war schon am Platz mit Blick zum Ziel nicht ganz im Bild, so war kein Tritt
 	# erlaubt und er blieb mit der Flanke zum Ziel): ist die Drehung schon ohne Tritt nicht im Bild, macht der Tritt es nicht schlechter
 	var bild0 := _im_bild(p0, blick)
-	for weit: float in [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, DREH_TRITT]:
+	for weit: float in ([0.02, 0.03] if fein else []) + [0.04, 0.08, 0.12, 0.16, 0.2, 0.24, 0.28, DREH_TRITT]:
 		var best := -INF
 		for j in 12:
 			var v := Vector3(sin(j * PI / 6.0), 0.0, cos(j * PI / 6.0)) * weit * _scale()
@@ -2288,12 +2289,12 @@ func _turn_home() -> float:
 		# tritt er erst ganz beiseite und dreht dann
 		if k < 1.0 and not flieht:
 			var erst := false
-			var beiseite := _dreh_tritt(r, dw, g0)
+			var beiseite := _dreh_tritt(r, dw, g0, false, true)
 			if beiseite == Vector3.INF:
 				erst = true
-				beiseite = _dreh_tritt(r, dw, g0, true)
+				beiseite = _dreh_tritt(r, dw, g0, true, true)
 			if OS.get_environment("SCHAU_DREH") != "":
-				print("DREH %s heim gekürzt k %.3f, Tritt beiseite: %s" % [fighter.id, maxf(k, 0.0), "keiner" if beiseite == Vector3.INF else "%.2f m%s" % [beiseite.length(), " erst" if erst else ""]])
+				print("DREH %s Bild %d heim gekürzt k %.3f, Tritt beiseite: %s" % [fighter.id, Engine.get_process_frames(), maxf(k, 0.0), "keiner" if beiseite == Vector3.INF else "%.2f m%s" % [beiseite.length(), " erst" if erst else ""]])
 			if beiseite != Vector3.INF:
 				var t_dreh := absf(rad_to_deg(dw)) / _turn_dps()
 				var t_tritt := maxf(0.3, beiseite.length() / WALK_MPS) if erst else 0.0
@@ -2301,7 +2302,14 @@ func _turn_home() -> float:
 				dreh_ziel = r + dw
 				gang = "dreh"
 				tween = create_tween()
-				tween.tween_callback(func(): if halt: halt.an())
+				# wie _turn: aus dem Lauf in den Stand (wolf_mess_438 FIGHTER 80,1 s: im gestreckten „Rennen“ ragte der Wolf beim Tritt
+				# 0,07 m über seinen Umriss in den Nachbarn)
+				tween.tween_callback(func():
+					if halt:
+						_play("Stehen", 0.1)
+						halt.an()
+					else:
+						_play("Gehen", 0.1))
 				if erst:
 					tween.tween_property(self, "position", position + beiseite, t_tritt).set_trans(Tween.TRANS_SINE)
 				else:
