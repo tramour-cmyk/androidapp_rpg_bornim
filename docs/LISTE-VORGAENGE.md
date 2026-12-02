@@ -11,7 +11,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 
 | Nr. | Titel | Block | Bereich | Kl. | wartet auf | Bezug | Zweig | *Stand* | *Sitzung* | *Runde* | *Kosten* |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1983 | Prüfer nimmt bis drei Aufträge (Chef 23.11., 07:27 A): Profil Prüfer und Disponent (Muster 1727, ladesumme), lauf.py gibt freiem Prüfer WEITER statt neuem Start | 7 | B Abläufe | Eilt | – | – | – | *startbar* | *–* | *0* | *1,71 $* |
+| 1983 | Prüfer nimmt bis drei Aufträge (Chef 23.11., 07:27 A): Profil Prüfer und Disponent (Muster 1727, ladesumme), lauf.py gibt freiem Prüfer WEITER statt neuem Start | 7 | B Abläufe | Eilt | – | – | – | *startbar* | *–* | *0* | *4,59 $* |
 | 1535 | Kleidung hängt bei NPCs in der Ruhebewegung an einer Hand | 3 | E Figuren | Jetzt | – | 1515 | claude/tom-1535-gruss | *ruht, Deckel: 42,56 $, Flanke nicht behoben (Chef 12:11); main unverändert, Rest in 2074* | *–* | *0* | *42,56 $* |
 | 2179 | Held und Gefährten richten sich im Kampf nicht zum Gegner: in Ruhe und nach dem Angriff blicken sie zur Achse des Kampforts statt zum nächsten Feind (gegner_ruhe nur für Monster, figur.gd 1133); Fund Chef t304.1 | 2 | E Kampf | Eilt | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2174 | Testbuild-Zweig Kampf: alle geprüften Kampfzweige in claude/kampf-testbuild zusammenführen, Tests grün, danach 709 Schritt 2 dazu und Testbuild an den Chef (Chef 01.12., 21:04) | 2 | E Kampf | M | – | – | – | *startbar, steckt fest* | *–* | *0* | *30,29 $* |
