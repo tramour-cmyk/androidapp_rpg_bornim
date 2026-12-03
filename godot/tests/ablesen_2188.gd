@@ -21,8 +21,9 @@
 ##        Ersatz: mars.gd ruft nach dem Nahangriff eines Gegners ebene.absetzen (nie Untote, nie Krogg: Arena.setzt_ab);
 ##        figur.gd geht danach zum neuen Ebene-Punkt (home) statt zu ab2/q2/z2.
 ##
-## Offen (nicht geprüft): ob die Ebene (x zum Gegner, Ursprung Mitte, arena.gd 49) und _arena (a längs der Achse, b quer)
-## dieselben Achsen und denselben Ursprung haben; vor dem Umdrehen nachrechnen.
+## Achsen: Ebene (x zum Gegner, arena.gd 49) = kampfort (a, b) aus _stand 976: werte.json start_je_platz trägt genau die
+## Stellplätze (FOES:vorn:0 [1.95, -1.65] = FRONT_M 1.4 + FOE_LEFT_BACK_M 0.55, -(FOE_HALF_M 1.2 + FOE_LEFT_OUT_M 0.45);
+## PARTY:vorn -2.4 = -(FRONT_M + NEAR_M 1.0)); also Welt = _ground(p.x, p.y), Ebene = _arena(Welt), ohne Umrechnung.
 ##
 ## Prüfung (Auftrag 5c) noch nicht gebaut: Deckel 4,90 $ (Sokrates 03.12., 02:13) reicht nicht.
 extends SceneTree
