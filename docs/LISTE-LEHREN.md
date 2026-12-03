@@ -239,3 +239,4 @@ Nie geladen, nur durchsucht (`vorgang.py lehre suche <Wort>`); schreiben nur mit
 | R226 | E Kampf | 2203 | geschlossen | doppelt zur Reihe 2188 (Ebene zuerst, Chef 02.12., 12:00), Sokrates 08:43 | 03.12., 08:42 | offen |
 | R227 | B Steuerung | Betrieb | lauf.py: WARNUNG-LAUT Start Arbeitsplaner nicht angekommen: Startsperre 03.12., 08:40, keine Sitzung Arbeitsplaner seither; Disponent: START ausführen oder mit --ohne NR:Grund ausschließen (837) | Start Arbeitsplaner nicht angekommen: Startsperre ohne Sitzung (Neustart gescheitert) | 03.12., 09:41 | offen |
 | R228 | E Kampf | 2204 | geschlossen | Die Systemlösung ist 2188 selbst (Ebene zuerst, Chef 02.12., 12:00); 2188.6 ist ein Teil davon (Sokrates 13:52) | 03.12., 13:50 | offen |
+| R229 | B Steuerung | Betrieb | create_trigger in Sitzung cse_01Hmoj76E5335H2V2c2GWNvG: [Destructive or Unwanted Actions] | create_trigger abgelehnt (PermissionDenied) | 03.12., 14:04 | offen |
