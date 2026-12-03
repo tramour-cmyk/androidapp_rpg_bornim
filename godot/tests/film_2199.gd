@@ -49,13 +49,15 @@ func _sage(t: String) -> void:
 
 
 var spur: Node3D = null
-var knipsen := false     # 2199-Ü51: STAND=<Ordner>: nur je Gruppe Moment 1, alle 8 Bilder ein PNG, kein Film (Standbild alt/neu zum Selbstansehen)
+var knipsen := false     # 2199-Ü51: STAND=<Ordner>: nur je Gruppe Moment 1, alle 4 Bilder ein PNG, kein Film (Standbild alt/neu zum Selbstansehen)
 var STAND := OS.get_environment("STAND")
 func _warte(s: float) -> void:
 	for i in int(s * 30.0):
 		await process_frame
-		if knipsen and STAND != "" and Engine.get_process_frames() % 8 == 0:
+		if knipsen and STAND != "" and Engine.get_process_frames() % 4 == 0:     # 2199-Ü57: dichter, damit ein Bild mitten in der Wende liegt
 			get_root().get_texture().get_image().save_png("%s/b%05d.png" % [STAND, Engine.get_process_frames()])
+			if spur:
+				print("BILD %d Rumpf %.1f° Tanz %s" % [Engine.get_process_frames(), rad_to_deg(spur.rotation.y), spur.anim.current_animation if spur.get("anim") else ""])
 		if spur and OS.get_environment("SPUR") != "":
 			print("SPUR %d %.1f° %s %s" % [Engine.get_process_frames(), rad_to_deg(spur.rotation.y), spur.anim.current_animation if spur.anim else "", spur.get("wende")])
 
