@@ -2,7 +2,7 @@ extends SceneTree
 # 416.8 (Chef 03.11., 07:44: „völlig ohne irgendeine Form der Bewegung … auf der Stelle drehen … wie eine Schachfigur“): ohne Bild.
 # Wenden im Stehen mit Schritten: eine Person ohne Modell bekommt einen AnimationPlayer mit Stehen, Drehen_L, Drehen_R (je 1 s) und
 # Kurven wie aus geruest.py (90 Grad, langsam an und aus). Geprueft: 180 Grad = zwei Wenden derselben Seite, der Knoten folgt
-# der Kurve (Standfuss steht), Tempo wie DREH_ZU, kleine Wenden ohne Schritte, danach Stehen. Mit gebauten Leuten (Kaufmodelle)
+# der Kurve (Standfuss steht), Tempo wie DREH_ZU, kleine Wenden ab WENDE_MIN verkuerzt mit Schritten (2199), danach Stehen. Mit gebauten Leuten (Kaufmodelle)
 # dazu die echte Figur: Standfuss in der Welt waehrend der Wende (cm/s). Aufruf im Ordner godot: -s res://tests/wende_4168.gd
 # -> „WENDE n Fehler“
 
@@ -88,11 +88,19 @@ func _lauf() -> void:
 		if absf(angle_difference(p.rotation.y, p.blick)) < deg_to_rad(3.0): break
 		await process_frame
 	pruefe(p.wende == "" and absf(angle_difference(p.rotation.y, p.blick)) < deg_to_rad(3.0), "60 Grad: am Ziel, Wende zu Ende (%.1f Grad daneben)" % grad(angle_difference(p.rotation.y, p.blick)))
-	# 3) 15 Grad: ohne Schritte
+	# 3) 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“): 15 Grad mit Schritten (verkuerzte Wende), 5 Grad bleibt stehen
 	await process_frame
 	p.blick = p.rotation.y + deg_to_rad(15.0)
 	await process_frame
-	pruefe(p.wende == "", "15 Grad ohne Schritte")
+	pruefe(p.wende != "", "15 Grad mit Schritten (%s)" % p.wende)
+	for i in 90:
+		if p.wende == "": break
+		await process_frame
+	pruefe(p.wende == "" and absf(angle_difference(p.rotation.y, p.blick)) < deg_to_rad(3.0), "15 Grad: am Ziel (%.1f Grad daneben)" % grad(angle_difference(p.rotation.y, p.blick)))
+	var r5 := p.rotation.y
+	p.blick = p.rotation.y + deg_to_rad(5.0)
+	for i in 10: await process_frame
+	pruefe(p.wende == "" and absf(angle_difference(p.rotation.y, r5)) < 0.001, "5 Grad: der Rumpf bleibt stehen (unter WENDE_MIN)")
 	# 4) zugewandt: Tempo DREH_ZU. Der Held steht 4 Kacheln entfernt 120 Grad zur Seite (ein Platzhalter: ohne gebaute Karten fehlt
 	# spiel.held, dann setzte stehen() das Zuwenden sofort zurück und wendete mit DREH_STEH, Befund Jerry 08.11., 22:37)
 	var hin := Node3D.new()

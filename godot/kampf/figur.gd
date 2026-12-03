@@ -1774,9 +1774,9 @@ func _face_sanft() -> void:
 	_face(Vector3.ZERO, true)
 	var dw := wrapf(rotation.y - r0, -PI, PI)
 	rotation.y = r0
-	if absf(rad_to_deg(dw)) < 0.5:
-		rotation.y = r0 + dw
-	elif absf(rad_to_deg(dw)) >= DREH_RUHE:
+	# 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“; Weg aus 2179, Leute.WENDE_MIN): unter DREH_RUHE bleibt der Rumpf stehen, nur
+	# der Hals blickt (neck.want); vorher drehte er dort ohne Tritte mit 40°/s, unter 0,5° in einem Bild
+	if absf(rad_to_deg(dw)) >= DREH_RUHE:
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
 		# der Rumpf dabei frei bleibt, auch gegen die Bahnen der Laufenden; sonst blickt nur der Hals (neck.want)
 		# 1453 (dreh_1072 Seed 9, am Rechner mit Kaufwolf: Wolf 1 stand am Gegner 8 cm im Nachbarn, die Drehung zum Ziel machte es 1 cm
@@ -1835,12 +1835,6 @@ func _face_sanft() -> void:
 		tween.tween_callback(func():
 			if halt: halt.los(true)
 			gang = "")
-	else:
-		var neu := r0 + clampf(dw, -deg_to_rad(40.0) * get_process_delta_time(), deg_to_rad(40.0) * get_process_delta_time())
-		# 1589.4 (wege_15894 26.11., SLUGS 17,3 s: die lange Schnecke schwenkte in Ruhe dem vorbeigehenden Helden nach, ihr Ende
-		# 0,06 m in seine Mitte): die Drehung in Ruhe nur, solange die eigene Kapsel keinem anderen näher kommt als frei
-		if _dreh_frei(r0, neu):
-			rotation.y = neu
 
 
 ## 1588: der kleinste Tritt beiseite (bis DREH_TRITT, × Größe), mit dem der Schwenk von [r0] um [dw] in keiner Lage enger als
@@ -2325,8 +2319,9 @@ func _turn(tw: Tween, yaw: float, stehen: bool, lang := false) -> float:
 	var dw := wrapf(yaw - rotation.y, -PI, PI)
 	if lang and absf(dw) > 0.01:     # 438: andersherum, weil die kurze Drehung durch einen anderen führte
 		dw -= signf(dw) * TAU
-	if absf(rad_to_deg(dw)) < TURN_KLEIN:     # 438: vorher bis TURN_STILL (15°) in einem Bild, gemessen 13° daheim
-		tw.tween_callback(func(): rotation.y = yaw)
+	# 438: vorher bis TURN_STILL (15°) in einem Bild, gemessen 13° daheim; 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“): ein Rest
+	# unter TURN_KLEIN bleibt stehen (vorher in einem Bild ohne Tritte), wie Leute.WENDE_MIN
+	if absf(rad_to_deg(dw)) < TURN_KLEIN:
 		return 0.0
 	var t := absf(rad_to_deg(dw)) / _turn_dps()
 	if halt:

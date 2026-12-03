@@ -414,7 +414,7 @@ func _process(dt: float) -> void:
 					stoesst.emit(vor)
 				break
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), minf(1.0, dt * 12.0))
-	if anim:
+	if anim and not _wende_bild(dt, moving):
 		# Runde 4 (5): gegen Schlagbaum oder Wand (Text offen) stand der Held in Gehhaltung: nur gehen, wenn er vorankommt
 		if moving and (position - vorher).length() < tempo * dt * 0.2: moving = false
 		if not moving: tempo_jetzt = 0.0
@@ -594,6 +594,56 @@ func richte_funke(dt: float) -> void:
 	funke_hof.scale = Vector3.ONE * (0.55 + 0.45 * up)
 	funke_licht.light_energy = funke_grund * dunkel * glanz
 	funke_licht.visible = dunkel > 0.02
+
+## 2199 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“): im Stehen
+## (Ansprechen, Kachel vor ihm) wendet der Held mit der Drehbewegung wie die Leute (Leute.drehe_stehend, 1040.1, 1406, 2179): Kurve
+## Leute.kauf_wende, verkuerzt auf den noetigen Winkel; ein Rest unter Leute.WENDE_MIN bleibt stehen. Ohne Drehbewegung (ohne
+## Kaufkoerper) wie bisher in einem Bild
+var wende := ""
+var wende_start := 0.0
+var wende_mass := 1.0
+var _wende_kurve = null
+func drehe_zu(yaw: float) -> void:
+	if _wende_kurve == null:
+		_wende_kurve = Leute.kauf_wende(anim) if anim else {}
+	var rest := angle_difference(rotation.y, yaw)
+	if (_wende_kurve as Dictionary).is_empty():
+		rotation.y = yaw
+		return
+	if absf(rest) <= Leute.WENDE_MIN:
+		return
+	var n := ""     # wie Leute.wende_von: ab WENDE_180 die halbe Drehung, darunter nie
+	for k in _wende_kurve:
+		var kv: PackedFloat32Array = _wende_kurve[k]
+		if signf(kv[kv.size() - 1]) != signf(rest): continue
+		var ist_halb := String(k).begins_with("Drehen180")
+		if ist_halb and absf(rest) < Leute.WENDE_180: continue
+		if ist_halb or n == "": n = k
+	if n == "":
+		rotation.y = yaw
+		return
+	var kn: PackedFloat32Array = _wende_kurve[n]
+	wende = n
+	wende_start = rotation.y
+	wende_mass = clampf(absf(rest) / absf(kn[kn.size() - 1]), 0.0, 1.0)
+	anim.play(n, Leute.WENDE_BLEND)
+	anim.seek(0.0, true)
+	anim.speed_scale = 1.0
+
+## 2199: ein Bild der laufenden Wende; true, solange sie laeuft (dann waehlt _process keine andere Bewegung)
+func _wende_bild(dt: float, moving: bool) -> bool:
+	if wende == "":
+		return false
+	if moving or anim.current_animation != wende:
+		wende = ""
+		return false
+	var k: PackedFloat32Array = _wende_kurve[wende]
+	var t := minf(anim.current_animation_position + dt * anim.speed_scale, anim.current_animation_length)
+	rotation.y = wende_start + Leute.kurve(k, t) * wende_mass
+	if t < anim.current_animation_length - 0.02 and absf(Leute.kurve(k, t)) < 0.98 * absf(k[k.size() - 1]):
+		return true
+	wende = ""
+	return false
 
 func geht() -> bool:
 	return weg.size() > 0 or richtung.length() > 0.15

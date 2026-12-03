@@ -472,7 +472,7 @@ func _aktion() -> void:
 		sprich(pv[0])
 		return
 	if z.x < 0: return
-	if z != held.kachel: held.rotation.y = atan2(float(z.x - held.kachel.x), float(z.y - held.kachel.y))
+	if z != held.kachel: held.drehe_zu(atan2(float(z.x - held.kachel.x), float(z.y - held.kachel.y)))   # 2199: mit Schritten
 	if zeichen_lesbar(z):
 		ui.sage([{"text": schild(z)}])
 		return
@@ -1138,7 +1138,7 @@ func person_bei(sp: Vector2) -> Leute:
 	return best
 
 func sprich(l: Leute) -> void:
-	held.rotation.y = atan2(l.position.x - held.position.x, l.position.z - held.position.z)
+	held.drehe_zu(atan2(l.position.x - held.position.x, l.position.z - held.position.z))   # 2199: mit Schritten
 	l.wende_zu()   # 416.8
 	ui.biete_an("")
 	zustand.setze("met_" + String(l.daten["id"]))   # 399.1 Karte: wen der Held kennt (MapMarks.met, Game.talk)
@@ -1994,7 +1994,7 @@ func _process(dt: float) -> void:
 		var s := ziel_stoss
 		ziel_stoss = Vector2i(-1, -1)
 		if (s - held.kachel).length_squared() == 1:
-			held.rotation.y = atan2(float(s.x - held.kachel.x), float(s.y - held.kachel.y))
+			held.drehe_zu(atan2(float(s.x - held.kachel.x), float(s.y - held.kachel.y)))   # 2199: mit Schritten
 			if karte.tuer(s) or zeichen_lesbar(s) or rast_kachel(s) != "" or kiste(s) != {}: ui.biete_an.callv(angebot(held.kachel))
 			else: _stoesst(s)
 	if rast_ort == "" and laden == null: zustand.uhr(dt)   # 390: in Rast und Laden steht die Uhr; die Rast stellt sie selbst weiter

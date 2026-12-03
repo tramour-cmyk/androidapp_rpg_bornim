@@ -70,7 +70,13 @@ var nachholen := false                  # nach dem Folgen: den Rest ueber WENDE_
 # 416.8 (Chef 03.11., 07:44: „völlig ohne irgendeine Form der Bewegung … auf der Stelle drehen … wie eine Schachfigur“): im Stehen
 # wendet die Person mit Schritten (Drehen_L/R aus Turn90 der UAL Pro, geruest.py ohne die Drehung des Beckens gebacken); der Knoten
 # dreht nach der gemessenen Kurve der Bewegung (held-info.json gier), so bleibt der Standfuss stehen; Tempo wie bisher (rate)
-const WENDE_AB := 0.44                  # rad (25 Grad): kleinere Wenden ohne Schritte
+const WENDE_AB := 0.44                  # rad (25 Grad): ab hier die ganze Wende im Tempo rate, darunter verkuerzt (2199)
+# 2199 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“; Weg aus 2179,
+# figur.gd _partei_blick): auch Wenden unter WENDE_AB mit der Drehbewegung, ihre Kurve verkuerzt auf den noetigen Winkel (wende_mass);
+# ein Rest unter WENDE_MIN bleibt stehen (Lyra, Epic, Doku „Animation in Lyra“, abgerufen 03.12.2026: im Stehen hebt der Root Yaw
+# Offset die Drehung ganz auf, bis die Drehbewegung einsetzt). Gilt fuer alle Figuren mit Drehbewegung (Leute, Partei im Kampf)
+const WENDE_MIN := 0.14                 # rad (8 Grad)
+var wende_mass := 1.0                   # 2199: Anteil der Kurve, den die laufende Wende dreht
 const WENDE_BLEND := 0.2                # s Uebergang aus dem Stehen in die Wende
 # 1406 (Chef 16.11. zu 1386: „Drehen auf der Stelle … ganz Entscheidendes“): ab 135 Grad eine Wende Drehen180_L/R (Turn180 der UAL2)
 # statt zwei Turn90 nacheinander; fehlt sie (ohne Kaufdaten), wie bisher
@@ -972,7 +978,7 @@ func drehe_stehend(dt: float, rate: float) -> void:
 		# 1355 (Lauf 509): die Bewegung laeuft erst nach diesem Knoten weiter (Kind im Baum); ohne Vorgriff stand der Knoten je Bild
 		# um dt dahinter (bei 60 Bildern/s 2 Grad, bei 20 Bildern/s 6 Grad) und der Standfuss rutschte
 		var t := minf(anim.current_animation_position + dt * anim.speed_scale, anim.current_animation_length) if spielt else INF
-		var soll := wende_start + kurve(k, t)
+		var soll := wende_start + kurve(k, t) * wende_mass     # 2199
 		var vorbei := signf(angle_difference(soll, blick)) != signf(k[k.size() - 1])   # Ziel erreicht oder ueberholt
 		if not vorbei: rotation.y = soll   # ueberholt: stehen lassen, den Rest dreht drehe (der Held kann auch die Seite gewechselt haben)
 		if spielt and not vorbei and t < anim.current_animation_length - 0.02: return
@@ -983,21 +989,25 @@ func drehe_stehend(dt: float, rate: float) -> void:
 			return
 	var rest := angle_difference(rotation.y, blick)
 	var n := wende_von(rest)
-	if absf(rest) > ab and n != "":
+	# 2199: ohne folgendes Ziel jede Wende ab WENDE_MIN mit Schritten (vorher erst ab ab, darunter stetig wie auf dem Drehteller)
+	if absf(rest) > (ab if folgt > 0.0 or nachholen else minf(ab, WENDE_MIN)) and n != "":
 		var k: PackedFloat32Array = wende_kurve[n]
 		var gleich: bool = anim.current_animation == n   # zweite Wende derselben Seite: play liefe nur weiter
 		wende = n
 		wende_start = rotation.y
+		wende_mass = clampf(absf(rest) / absf(k[k.size() - 1]), 0.0, 1.0)     # 2199
 		anim.play(n, WENDE_BLEND)
 		if gleich: anim.seek(0.0, true)
-		# 1040.1: dem wandernden Ziel im eigenen Tempo der Bewegung (der Schritt soll als Schritt lesbar sein), sonst nach rate
-		var tempo := 1.0 if nachholen else rate * anim.get_animation(n).length / absf(k[k.size() - 1])
+		# 1040.1: dem wandernden Ziel im eigenen Tempo der Bewegung (der Schritt soll als Schritt lesbar sein), sonst nach rate;
+		# 2199: die verkuerzte Wende im eigenen Tempo (die Schritte bleiben lesbar)
+		var tempo := 1.0 if nachholen or wende_mass < 1.0 else rate * anim.get_animation(n).length / absf(k[k.size() - 1])
 		anim.speed_scale = clampf(tempo, 0.7, 2.0)
 		nachholen = folgt > 0.0
 		return
 	if folgt > 0.0 and n != "": return     # 1040.1: haelt still, bis das Ziel WENDE_FOLGE voraus ist
 	nachholen = false
-	rotation.y = drehe(rotation.y, blick, rate * dt)
+	# 2199: mit Drehbewegung bleibt ein Rest unter WENDE_MIN stehen; ohne (Figur ohne Kaufkoerper, Frage 2199) wie bisher nach und nach
+	if wende_kurve.is_empty(): rotation.y = drehe(rotation.y, blick, rate * dt)
 
 # 416.8: Wende zur Seite von rest (Drehen_L/R), "" ohne passende Bewegung oder wenn sie nicht zu sehen ist;
 # 1406: ab WENDE_180 die halbe Drehung (Drehen180_L/R), darunter nie (sie dreht ueber das Ziel hinaus)
