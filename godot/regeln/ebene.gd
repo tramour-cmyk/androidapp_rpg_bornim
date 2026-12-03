@@ -684,6 +684,9 @@ func rudel(seite: String, x: RefCounted = null) -> void:
 func weiche(x: RefCounted, von: RefCounted) -> Array:
 	if x == null or von == null:
 		return []
+	# 2188.4-Ü21: wer am Ort ausweicht (Partei, Untote, Krogg), lässt die Ebene unberührt (_sync war Nebenwirkung, ablesen_2188 GRAK)
+	if x.side == "PARTY" or x.monster == null or not Arena.setzt_ab(String(x.monster.get("id", ""))):
+		return []
 	_sync()
 	var f := finde(x.id)
 	var t := finde(von.id)
@@ -692,13 +695,17 @@ func weiche(x: RefCounted, von: RefCounted) -> Array:
 	fall = "kampf"
 	var alt: Array = wege.get(f.id, [])
 	wege.erase(f.id)
-	weicht_aus(f, t)
+	var n := weicht_aus(f, t)
 	var w: Array = wege.get(f.id, [])
 	if alt.is_empty():
 		wege.erase(f.id)
 	else:
 		wege[f.id] = alt
-	_zurueck()
+	# 2188.4-Ü21 (ablesen_2188 GRAK: Kämpfe länger als vor Ü17, Grak wählte ab dem 6. Fehlwurf andere Ziele): nur der Ausweichende
+	# bekommt seinen Punkt; _zurueck schrieb jeden Punkt fest, auch bei Ausweichen am Ort, und änderte so die Plätze danach
+	if n > 0:
+		mars.arena_punkte[f.id] = f.p
+		blicke[f.id] = f.blick
 	return w
 
 

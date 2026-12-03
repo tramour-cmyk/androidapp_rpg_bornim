@@ -5759,7 +5759,10 @@ func _ausweichen_ebene(w: Array) -> void:
 		var k := float(tempo.get("Gehen", 1.0)) * AUSWEICH_SATZ_TEMPO * (1.0 if vor else -1.0)
 		tween.tween_callback(func(): anim.play("Gehen", 0.08, k); anim.speed_scale = 1.6)
 	tween.tween_property(self, "position", ziel, maxf(weit, 0.01) / AUSWEICH_SATZ_MPS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_callback(_nach_ausweichen)
+	# 2188.4-Ü21 (ablesen_2188 GOBLINS Seed 1 gob3: _turn_home trat danach 0,21 m beiseite, eigener Platz im Bild): am Ziel dreht er
+	# zum Blick der Ebene (_folge_dreh, Tiertempo), ohne Tritt, und bleibt auf dem Punkt
+	_folge_dreh(tween, rotation.y, float(w[w.size() - 1][1]))
+	tween.tween_callback(func(): position = home; bahn = []; _idle())
 	if OS.get_environment("SCHAU_MESS") != "":
 		print("Ausweichen %s nach Ebene %.2f m" % [fighter.id, weit])
 
