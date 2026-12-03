@@ -31,6 +31,12 @@ func _deck() -> void:
 	schild.add_theme_font_size_override("font_size", 26)
 	schild.add_theme_color_override("font_outline_color", Color.BLACK)
 	schild.add_theme_constant_override("outline_size", 8)
+	var band := ColorRect.new()     # 2199-Ü37 (Sokrates 16:20): Beschriftung auf dunklem Band, vor hellem Laub lesbar
+	band.color = Color(0.0, 0.0, 0.0, 0.7)
+	band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	band.offset_top = 32.0
+	band.offset_bottom = 32.0 + 2.0 * 26.0 * 1.4 + 16.0
+	deck.add_child(band)
 	deck.add_child(schild)
 	root.add_child(deck)
 
