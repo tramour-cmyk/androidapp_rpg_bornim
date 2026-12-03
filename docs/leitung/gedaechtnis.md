@@ -18,7 +18,7 @@ Sitzung: siehe Übergabe.
 - Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten. Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
 - Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen. 👎 auf Meldung mit benanntem Weg ist Antwort, nie nachfragen (Chef 03.12., 09:59).
 - Dem Chef nur zeigen, was er als Spieler beurteilen kann (Spielbild); Draufsicht- und Werkzeugfilme prüft der Prüfer (Chef 03.12., 10:03).
-- Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
+- Uhren, Werkzeuge: selbst ändern, löschen, nie fragen (Chef 03.12., 13:58). Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
 
 ## Offene Fäden
 
@@ -29,4 +29,4 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 13:53 `…PyDy41` an Nachfolger: Platz 1 Kampf 2188.4 ab 4bcf753a70 (Ü23: Kaufbau, Kaufmessung; 37,47 $+Silke, Deckel 50, darüber Sparweg melden); Platz 2 Paula 2199-Ü20, danach 2182-Ü16; 2188.6, 2202, 2200 warten auf 2188.4. Stündliche Runde trig_012Dc4JQZwE6vhoEwBqZkHkh zielt auf alte Sitzung: neu anlegen, alte löschen. Kosten je Sitzung: get_session usage.cost_usd.
+- 03.12., 13:53 `…PyDy41` an Nachfolger: Platz 1 Kampf 2188.4 ab 4bcf753a70 (Ü23: Kaufbau, Kaufmessung; 37,47 $+Silke, Deckel 50, darüber Sparweg melden); Platz 2 Paula 2199-Ü20, danach 2182-Ü16; 2188.6, 2202, 2200 warten auf 2188.4. Stündliche Runde neu: trig_013LazdkJA6FUQpgBhnFuiNM auf `…aLW` (13:56), alte gelöscht. Kosten je Sitzung: get_session usage.cost_usd.
