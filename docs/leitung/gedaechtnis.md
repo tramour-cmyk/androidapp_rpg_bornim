@@ -31,4 +31,3 @@ Sitzung: siehe Übergabe.
 
 - 03.12., 15:52 …TTB: Runde trig_01N26RsCGZJRHDA37qaeEFNU (alte …uNM nur aus, Löschen verweigert). 2188.4 Deckel 70 $ (Chef 15:03), Zora; 2199 Vera Standbilder an mich. Arbeitsplaner fehlte: Auftrag 2188.4 neu fassen (Ü33), 2199-Ü29.
 
-- 03.12., 14:50 `…aLW`: Ute 2188.4-Ü25, Vera 2199-Ü22 (Deckel je 50 $); Standbilder alt/neu kommen an Sokrates, dann Chef. Disponent neu …GNvG. Runde trig_013LazdkJA6FUQpgBhnFuiNM auf mich: neu anlegen, alte löschen.
