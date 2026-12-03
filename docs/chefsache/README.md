@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 19:52, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 20:29, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -50,13 +50,13 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | neu | 7 | 30 | 117 | 57 |
 | **netto** (erledigt − neu) | **−2** | **−2** | **+14** | **−15** |
 | Aufträge fertig | 9 | 26 | 119 | 57 |
-| Aufträge mit Prüfer-Ja | 5 | 20 | 98 | 39 |
+| Aufträge mit Prüfer-Ja | 6 | 20 | 99 | 40 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2199](entscheiden/2199-obergrenze.md) entscheiden; dann 1 weitere |
+| **Chef** | [2199](entscheiden/2199-obergrenze.md) entscheiden |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2199 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
@@ -103,7 +103,6 @@ Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Kl
 
 | Nr. | Vorrang | Bereich | Seit | Was | Wer |
 |---|---|---|---|---|---|
-| [2188.4](entscheiden/21884-deckel.md) | **Muss** | E Kampf | 03.12., 19:55 | 2188.4 steht bei etwa 68,31 von 70 $. Zwei Teilziele sind fertig, vier fehlen. Ich schlage 95 $ vor, mit Sparweg. | Sokrates |
 | [2199](entscheiden/2199-obergrenze.md) | **Muss** | E Kampf | 03.12., 19:52 | Das Werkzeug hat 2199 angehalten, weil es Martas Bitte um einen Bildlauf als viertes „steckt fest“ gezählt hat. Marta steckt aber nicht fest. | Sokrates |
 
 ## Zu billigen
