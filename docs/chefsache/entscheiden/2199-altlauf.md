@@ -1,5 +1,8 @@
 # 2199 · Drehen nur mit Schritten: Darf Frieda das Vergleichsbild „alt“ zum Wolf noch machen lassen?
 Sokrates · 04.12., 00:02 · E Kampf · Obergrenze B (6. „steckt fest“, 23:51)
+
+[Bild von 03.12., 23:55](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/03-2355-2199-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Das neue Wolfsbild ist gut: Der Wolf hebt beim Drehen sichtbar die Pfote. Zum Vergleich fehlt nur noch dasselbe Bild in der alten Fassung. Das Werkzeug hat 2199 angehalten, weil es auch diese Bitte als Feststecken gezählt hat.
 Beim Chef, weil: Obergrenze A/B
 
