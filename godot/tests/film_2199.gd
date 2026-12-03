@@ -2,7 +2,8 @@
 # zu. TEIL=dorf: eine stehende Dorfperson (die nächste mit Drehbewegung), ihr Blickziel springt dreimal um 15° hin und her. TEIL=WOLVES:
 # Probekampf, der Held wird dreimal um 5° und dreimal um 15° um den ersten Gegner versetzt (er steht in Ruhe,
 # der Kampf ruht). Je Moment MOMENT_S; oben im Bild FILM_TEXT (alt/neu, Commit) und Figur und Winkel.
-# Aufruf im Ordner godot: TEIL=WOLVES FILM_TEXT="neu abc" --fixed-fps 30 --write-movie x.avi -s res://tests/film_2199.gd
+# Aufruf im Ordner godot: TEIL=WOLVES FILM_TEXT="neu abc" --fixed-fps 30 --write-movie x.avi -s res://tests/film_2199.gd -- --film2199
+# (TEIL=dorf braucht das Argument hinter „--“, sonst bricht spiel.gd mit 1062 ab; Film 18:15)
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -35,7 +36,7 @@ func _deck() -> void:
 	band.color = Color(0.0, 0.0, 0.0, 0.7)
 	band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	band.offset_top = 32.0
-	band.offset_bottom = 32.0 + 2.0 * 26.0 * 1.4 + 16.0
+	band.offset_bottom = 32.0 + 3.0 * 26.0 * 1.4 + 16.0     # 2199-Ü45: drei Zeilen
 	deck.add_child(band)
 	deck.add_child(schild)
 	root.add_child(deck)
@@ -68,7 +69,8 @@ func _seite(f: Node3D, weit: float, hoch: float, andere: Array = [], suchen := f
 		for s in [1.0, -1.0]:
 			for d in range(-60, 61, 15):
 				var q: Vector3 = (quer * s).rotated(Vector3.UP, deg_to_rad(d))
-				if absf(vor.signed_angle_to(q, Vector3.UP)) > deg_to_rad(91.0):     # nicht von hinten: Seite bis Halbvorn
+				var wink := absf(vor.signed_angle_to(q, Vector3.UP))
+				if wink > deg_to_rad(91.0) or wink < deg_to_rad(60.0):     # nicht von hinten; 2199-Ü45 (Film 18:18: bei 30° von vorn verdeckte der Held den Kopf): 60°–90°
 					continue
 				if OS.get_environment("SPUR") != "":
 					print("KAMERA %.0f° frei %.2f m" % [rad_to_deg(vor.signed_angle_to(q, Vector3.UP)), frei.call(q)])
@@ -129,11 +131,14 @@ func _dorf() -> void:
 	_seite(wer, 3.2, 1.3)
 	_sage("Dorfperson steht")
 	await _warte(MOMENT_S)
-	for i in 3:
-		var w := 15.0 if i % 2 == 0 else 0.0
-		wer.blick = r0 + deg_to_rad(w)
-		_sage("Dorfperson: Ziel %d/3 um 15° (Blick %+.0f°)" % [i + 1, w])
-		await _warte(MOMENT_S * 1.5)
+	for w0 in [15.0, 40.0]:     # 2199-Ü45: unter der Grenze 25° (Kopf) und darüber (Schritte), je dreimal
+		for i in 3:
+			var w: float = w0 if i % 2 == 0 else 0.0
+			var r_vor: float = wer.rotation.y
+			wer.blick = r0 + deg_to_rad(w)
+			_sage("Dorfperson: Ziel um %.0f° versetzt, %d/3" % [w0, i + 1])
+			await _warte(MOMENT_S)
+			print("FILM2199 dorf %.0f° Moment %d: Rumpf %.1f° gedreht" % [w0, i + 1, rad_to_deg(angle_difference(r_vor, wer.rotation.y))])
 	print("FILM2199 dorf Rumpf %.1f° vom Anfang" % rad_to_deg(angle_difference(r0, wer.rotation.y)))
 
 
@@ -154,6 +159,8 @@ func _kampf(foe: String) -> void:
 	while kf.verhuellt:
 		await process_frame
 	await _warte(2.0)
+	kf.messpause = true     # 2199-Ü45: Kampf angehalten (keine Meldung läuft weiter), der Gegner steht in Ruhe
+	await _warte(0.5)
 	var f = null
 	for id in kf.figures:
 		if f == null and kf.figures[id].fighter.monster != null:
@@ -165,7 +172,7 @@ func _kampf(foe: String) -> void:
 		_seite(f, 8.0, 2.2, kf.figures.values(), true)
 	else:
 		_seite(f, 5.5, 1.8, kf.figures.values())     # Film 12:50: Pflanzen vor dem Wolf, Skelett oben abgeschnitten; höher und weiter
-	_sage("%s in Ruhe" % name)
+	_sage("%s in Ruhe, Kampf angehalten" % name)
 	await _warte(MOMENT_S)
 	for w in [5.0, 15.0]:
 		for i in 3:
@@ -174,7 +181,7 @@ func _kampf(foe: String) -> void:
 			rel = rel.rotated(Vector3.UP, deg_to_rad(d))
 			h.position = f.position + rel
 			h.home = h.position
-			_sage("%s: Ziel %d/3 um %.0f° versetzt" % [name, i + 1, w])
+			_sage("%s in Ruhe, Kampf angehalten: Ziel um %.0f° versetzt, %d/3" % [name, w, i + 1])
 			var r_vor: float = f.rotation.y
 			await _warte(MOMENT_S)
 			print("FILM2199 %s %.0f° Moment %d: Rumpf %.1f° gedreht" % [name, w, i + 1, rad_to_deg(angle_difference(r_vor, f.rotation.y))])
