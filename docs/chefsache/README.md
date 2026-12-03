@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 20:29, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 20:49, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -37,7 +37,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 0 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
 | ↳ **12** Bedienung und Oberfläche | 6 (6) | 0 | 0 | 0 | 3 | 531a (Oberfläche) Rückfrage: Bewegungspaket „Campfire“ für Garrick… |
 | ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 2 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
-| ↳ **6** Technik, Leistung, Build | 24 (23) | 11 | 0 | 2 | 1 | 2205 (Technik) Offene Build-PRs #222, #223, #224 gegen main prüf… |
+| ↳ **6** Technik, Leistung, Build | 25 (23) | 12 | 0 | 2 | 1 | 2205 (Technik) Offene Build-PRs #222, #223, #224 gegen main prüf… |
 | **7** Firma: Werkzeuge und Abläufe | 107 (107) | 58 | 0 | 0 | 46 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
 | **8** Marktstart | 10 (10) | 0 | 0 | 0 | 5 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
 | **9** Übriges | 1 (1) | 1 | 0 | 0 | 1 | – |
@@ -47,8 +47,8 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | | heute | gestern | Woche | Monat |
 |---|---|---|---|---|
 | erledigt | 5 | 28 | 131 | 42 |
-| neu | 7 | 30 | 117 | 57 |
-| **netto** (erledigt − neu) | **−2** | **−2** | **+14** | **−15** |
+| neu | 8 | 30 | 118 | 58 |
+| **netto** (erledigt − neu) | **−3** | **−2** | **+13** | **−16** |
 | Aufträge fertig | 9 | 26 | 119 | 57 |
 | Aufträge mit Prüfer-Ja | 6 | 20 | 99 | 40 |
 
@@ -59,14 +59,14 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | **Chef** | [2199](entscheiden/2199-obergrenze.md) entscheiden |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | läuft: 2199 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
+| Kampf | läuft: 2188.4 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
 | Figur | 2034 Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Auss… (Muss); dann 8 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 1563 Teich in der Höhle am Ufer noch eckig und kantig (Kür) |
 | Klang | 598 Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige W… (Kür) |
 | Oberfläche | 531a Rückfrage: Bewegungspaket „Campfire“ für Garrick und Rast k… (Kür) |
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
-| Technik | 2205 Offene Build-PRs #222, #223, #224 gegen main prüfen: je Pun… (Muss); dann 2 weitere |
+| Technik | 2205 Offene Build-PRs #222, #223, #224 gegen main prüfen: je Pun… (Muss); dann 3 weitere |
 | Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 21 weitere |
 | Prüfer | leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
@@ -88,15 +88,15 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | 11 | 2205 | Technik | Offene Build-PRs #222, #223, #224 gegen main prüfen: je Punkt auf main ja/nein;… | M | 6 Technik, Leistung, Build | startbar |
 | 12 | 1270.6 | Technik | Messbuild Technik: Schalter 3D-Auflösung 50 % im Testmenü, Überzeichnungs-Ansic… | M | 6 Technik, Leistung, Build | startbar |
 | 13 | 1270.7 | Technik | nach Messung 1270.6: Texturen komprimiert und Laub ohne Durchsicht fern, je Ver… | M | 6 Technik, Leistung, Build | startbar |
-| 14 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
-| 15 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
-| 16 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
-| 17 | 2068 | Werkzeug | Wache billig und richtig: lauf.py --start Wache mit Sonnet; Wache liest alle Si… | M | 7 Firma | startbar |
-| 18 | 2088 | Werkzeug | lauf.py/probelauf.py: Planer-Starts ohne Spur, 1709 trotz Ruhen mehrfach gestar… | M | 7 Firma | startbar |
-| 19 | 2094 | Werkzeug | bau_am_rechner.py lässt godot/project.godot am Rechner geändert; Gefahr: wird m… | M | 7 Firma | startbar |
-| 20 | 2101 | Werkzeug | notiz.sh Z. 90 schickt Ausgabe von startwarnung.py --pflegen nach /dev/null: WE… | M | 7 Firma | startbar |
+| 14 | 2206 | Technik | Parse-Fehler addons/reeboo_trails/trail_3d.gd: Fund Olga, außerhalb 2188.4 | M | 6 Technik, Leistung, Build | startbar |
+| 15 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
+| 16 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
+| 17 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
+| 18 | 2068 | Werkzeug | Wache billig und richtig: lauf.py --start Wache mit Sonnet; Wache liest alle Si… | M | 7 Firma | startbar |
+| 19 | 2088 | Werkzeug | lauf.py/probelauf.py: Planer-Starts ohne Spur, 1709 trotz Ruhen mehrfach gestar… | M | 7 Firma | startbar |
+| 20 | 2094 | Werkzeug | bau_am_rechner.py lässt godot/project.godot am Rechner geändert; Gefahr: wird m… | M | 7 Firma | startbar |
 
-Danach 168 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 115.
+Danach 169 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 115.
 ## Zu entscheiden
 
 Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
@@ -361,7 +361,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „star
 | 1235 | K | Texte Kapitel 2 bauen (Rest aus 41; Entwurf kapitel2/STORY-K2-ENTWURF.md, Storyplan K2 fer | Chef Gespräch (großes Vorhaben, Sokrates bündelt in der Chefrunde, 1236) |
 | 168.1 | K | Umsetzung 168: Garrick fest in Kapitel 2, Söldner ab Kapitel 3 (Texte Homer) | nach dem Meilenstein |
 
-**Technik** – offen 24, Muss 11, startbar 15
+**Technik** – offen 25, Muss 12, startbar 16
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
@@ -376,6 +376,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „star
 | 1702 | M | vier Läufe zu 1655 an einem Tag, zuletzt alte Fassung des Bildskripts am Rechner | wartet auf Test/Build (gebaut) |
 | 1719 | M | Buildzweige 24 h 3 grün, 4 rot, 3 abgebrochen (70 min Bauzeit verloren), rot über grün | wartet auf Test/Build (gebaut) |
 | 1720 | M | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | ruht |
+| 2206 | M | Parse-Fehler addons/reeboo_trails/trail_3d.gd (TrailStyle, treffer_fx.spur bricht ab): Fun | startbar |
 | 26.1 | K | Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klasse, neuer Bogen auf Godot (Chef | startbar |
 | 30 | K | Abstürze beim Testen | startbar |
 | 186.3 | K | Ausgefüllte Prüfbögen auswerten | startbar |
