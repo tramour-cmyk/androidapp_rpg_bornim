@@ -620,9 +620,19 @@ func _in_hand():
 ## Kennung des Modells der Waffe in der Hand, "" ohne Waffe oder ohne Modell (die Armbrust hat noch keins)
 func _waffe_id() -> String:
 	var w = _in_hand()
-	if w == null or String(w.id) == "" or not FileAccess.file_exists("res://kampf/daten/%s.bin" % w.id):
+	if w == null or String(w.id) == "" or (_waffe_staffel() == "" and not FileAccess.file_exists("res://kampf/daten/%s.bin" % w.id)):
 		return ""
 	return String(w.id)
+
+
+## 2182 (Systemfrage a: der Kampf nahm das Modell nur aus kampf/daten/<art>.bin, godot.yml „for w in dagger shortsword …“ legt dort
+## 7 der 18 Arten ab; die anderen 11 schlugen mit leerer Hand): Held und Gefährten führen im Kampf dieselbe Form wie unterwegs
+## (Staffel.schluessel: Art, Stufe, Seltenheit; daten/waffen/<art>_<form>.bin); "" ohne Staffelform (dann kampf/daten wie bisher)
+func _waffe_staffel() -> String:
+	var w = _in_hand()
+	if w == null or fighter.monster != null or String(w.id) == "":
+		return ""
+	return Staffel.schluessel({"base": String(w.id), "ilvl": int(w.get("ilvl", 1)), "rarity": String(w.get("rarity", "COMMON"))})
 
 
 ## 999: der Bogen steht in der linken Faust (alt Dress.bow: „A bow in the left hand, standing upright“), jede andere Waffe rechts
@@ -701,6 +711,18 @@ func _arm_kauf(gleich := false) -> void:
 			if OS.get_environment("TIEF1014") != "":
 				schild_faust.tief_grad = float(OS.get_environment("TIEF1014"))
 	_fackel_kauf(sk)
+	# 2182 (Systemfrage b, eine Faust für alles Gehaltene): die Finger um den Griff, der Daumen gegen die Finger und die Waffe am
+	# Haltepunkt der Faust aus derselben Regel wie unterwegs (skripte/tragen.gd fuer_kampf), nach allen anderen Schichten; vorher
+	# Finger aus den gebauten Bewegungen (kampf.py faust_R), für jede Waffe gleich
+	for alt in sk.get_children():
+		if alt is Tragen:
+			sk.remove_child(alt)
+			alt.queue_free()
+	if main != "":
+		for at in sk.find_children("*", "BoneAttachment3D", true, false):
+			if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
+				sk.add_child(Tragen.fuer_kampf(at.get_child(0) as Node3D, model, "l" if _waffenhand() == "L" else "r", anim))
+				break
 	if anim:
 		_idle()
 
@@ -844,15 +866,17 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 	var bi := sk.find_bone("fo%s-wr%s" % [side, side])
 	if bi < 0:     # 348.12 CC0-Gerüst: Handknochen vom Handgelenk in Richtung des Unterarms (geruest.py lage)
 		bi = sk.find_bone("hand_%s" % side.to_lower())
-	if bi < 0 or not FileAccess.file_exists(p):
+	var schl := _waffe_staffel() if fighter.hero != null and _in_hand() != null and what == String(_in_hand().id) else ""     # 2182
+	if bi < 0 or (schl == "" and not FileAccess.file_exists(p)):
 		return
-	var w := ModellSpeicher.kopie(p)     # 1270.2
+	var w: Node3D = Staffel.lade(schl) if schl != "" else ModellSpeicher.kopie(p)     # 1270.2
 	if w == null:
 		return
 	_paint(w)
 	var at := BoneAttachment3D.new()
 	at.bone_name = sk.get_bone_name(bi)
 	at.set_meta("was", what)     # 438: Messung (traegt())
+	at.set_meta("staffel", schl)     # 2182: Maße des Griffs je Form (Halt.gegenstand)
 	sk.add_child(at)
 	at.add_child(w)
 	# directions of the figure (+Z forward, +Y up, inward to the body) in the bone's own space

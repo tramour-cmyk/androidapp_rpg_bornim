@@ -95,8 +95,16 @@ static func griff(skel: Skeleton3D, s: String, ding: Node3D, halt: Dictionary) -
 	for fi in SchaftMess.FINGER + ["thumb"]:
 		for g in (["_02_", "_03_"] if fi == "thumb" else ["_01_", "_02_", "_03_"]):
 			if skel.find_bone(fi + g + s) >= 0: glied[fi + g + s] = INF
+	var d_haut := []; var f_haut := []   # Haut von Daumen (Mittel-, Endglied) und Fingern (Mittel-, Endglieder), Welt
+	var schwer := {}   # 2182 Fassung 2: Schwerpunkt der Haut je Glied (Griffrahmen), fuer die Daumenseite
 	for e in nm.ecken():
 		var q: Vector3 = Wi * (e[0] as Vector3)
+		var bn := skel.get_bone_name(e[1])
+		if bn.begins_with("thumb_0") and not bn.contains("_01_"): d_haut.append([e[0], bn])
+		elif bn.contains("_02_") or bn.contains("_03_"): f_haut.append(e[0])
+		if bn.begins_with("thumb_") or bn.contains("_01_") or bn.contains("_03_"):
+			if not schwer.has(bn): schwer[bn] = [Vector3.ZERO, 0]
+			schwer[bn][0] += q; schwer[bn][1] += 1
 		if absf(q.y - qf.y) > 0.06: continue
 		var sc := int(floor(q.y / SchaftMess.SCHEIBE))
 		if not SchaftMess.frei(sch, sc) or q.y < float(sch.lo) or q.y > float(sch.hi): continue   # Knauf, Parierstange
@@ -121,7 +129,40 @@ static func griff(skel: Skeleton3D, s: String, ding: Node3D, halt: Dictionary) -
 	var aus := {"kontakt": 100.0 * spalt, "umschl": felder.size() * FELD, "tief": 100.0 * tief, "kuppe": 100.0 * kuppe,
 		"radius": 100.0 * rsum / maxf(1, n_hand), "ecken": n_hand}
 	for b in glied: aus["g:" + b] = 100.0 * minf(glied[b], 0.99)   # 99 cm: Glied nicht am freien Griff
+	# 2182 Fassung 2 (Chef 03.12., 10:06: Finger von der einen Seite, Daumen von der anderen herum; nicht laengs): am gezeichneten Netz
+	# d_quer: Grad zwischen Daumen (Schwerpunkt Mittel- zu Endglied) und Schaft, 90 = quer; d_gegen: 1, wenn der Daumen den Schaft
+	# im anderen Drehsinn umlaeuft als die Finger (Grund- zu Endglied, um die Mitte des Griffs an der Faust)
+	# df:<Glied>: naechste Haut der Finger (Mittel- und Endglieder) zur Haut des Daumenglieds, cm: an duennen Griffen reichen die Finger
+	# herum, der Daumen liegt auf ihnen statt am Holz
+	for e in d_haut:
+		var best := INF
+		for q in f_haut: best = minf(best, (e[0] as Vector3).distance_squared_to(q))
+		var kk := "df:" + String(e[1])
+		aus[kk] = minf(float(aus.get(kk, 99.0)), 100.0 * sqrt(best))
+	var sp := func(n: String): return (schwer[n][0] as Vector3) / float(schwer[n][1]) if schwer.has(n) else Vector3.INF
+	var mc := int(floor(qf.y / SchaftMess.SCHEIBE))
+	var mv: Vector2 = sch.mitte[mc] if sch.mitte.has(mc) else Vector2.ZERO
+	var sinn := func(von: Vector3, nach: Vector3) -> float:
+		var u := Vector2(von.x, von.z) - mv; var v := Vector2(nach.x, nach.z) - mv
+		return u.angle_to(v)
+	var t2: Vector3 = sp.call("thumb_02_" + s); var t3: Vector3 = sp.call("thumb_03_" + s); var t1: Vector3 = sp.call("thumb_01_" + s)
+	if t2 != Vector3.INF and t3 != Vector3.INF and t1 != Vector3.INF:
+		var lauf := (t3 - t2).normalized()
+		aus["d_quer"] = rad_to_deg(acos(clampf(absf(lauf.y), 0.0, 1.0)))
+		var fs := 0.0
+		for fi in SchaftMess.FINGER:
+			var f1: Vector3 = sp.call(fi + "_01_" + s); var f3: Vector3 = sp.call(fi + "_03_" + s)
+			if f1 != Vector3.INF and f3 != Vector3.INF: fs += sinn.call(f1, f3)
+		aus["d_gegen"] = 1.0 if fs * sinn.call(t1, t3) < 0.0 else 0.0
 	return aus
+
+## 2182 Fassung 2: Daumen gegen die Finger (quer zum Schaft ab DAUMEN_QUER Grad, anderer Drehsinn als die Finger); "" gut, sonst der Fehler
+const DAUMEN_QUER := 50.0
+static func daumen_fehler(w: Dictionary) -> String:
+	if not w.has("d_quer"): return "Daumen nicht gemessen"
+	if float(w.d_quer) < DAUMEN_QUER: return "Daumen längs (%d° zum Schaft)" % int(w.d_quer)
+	if float(w.get("d_gegen", 0.0)) < 0.5: return "Daumen auf der Fingerseite"
+	return ""
 
 ## Prüfung (1694): Handfläche am Griff (Spalt höchstens 0,3 cm; hinein höchstens 1,2 cm: die Handfläche ist 2,5 cm dick, gebeugte Finger
 ## ziehen die Haut am Grundgelenk nach innen), umschlossen (mindestens 300°), Grund- und Mittelglieder nicht tiefer als 0,6 cm im Griff
@@ -156,6 +197,8 @@ static func glieder_fehler(w: Dictionary) -> Array:
 		if not String(k).begins_with("g:"): continue
 		var d := float(w[k]); var holz := GLIED_HOLZ * (2.0 if String(k).contains("_03_") else 1.0)
 		if d > GLIED_LUFT and faust and String(k).contains("_03_"): continue
+		# 2182 Fassung 2: der Daumen umschliesst von der anderen Seite; reichen die Finger um den Griff, liegt er auf ihnen (nicht in der Luft)
+		if d > GLIED_LUFT and String(k).begins_with("g:thumb_") and float(w.get("df:" + String(k).substr(2), 99.0)) <= GLIED_LUFT: continue
 		if d > GLIED_LUFT: f.append("%s Luft %.1f" % [String(k).substr(2), d] if d < 90.0 else "%s fern" % String(k).substr(2))
 		elif d < holz: f.append("%s Holz %.1f" % [String(k).substr(2), d])
 	return f

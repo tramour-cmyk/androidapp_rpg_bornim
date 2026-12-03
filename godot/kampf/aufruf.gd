@@ -191,7 +191,9 @@ static func _waffe(h, w) -> Dictionary:
 	var d: Dictionary = h.grundform(w["base"]) if w != null else {}
 	return {"id": String(w["base"]) if w != null else "", "de": String(d.get("de", "")), "en": String(d.get("en", "")),
 		"ranged": bool(d.get("fern", false)), "reach": bool(d.get("reichweite", false)), "two": bool(d.get("zweihaendig", false)),
-		"type": String(d.get("schadensart", "BLUDGEONING"))}
+		"type": String(d.get("schadensart", "BLUDGEONING")),
+		# 2182: Stufe und Seltenheit fürs Bild (figur.gd _waffe_staffel: dieselbe Form wie unterwegs)
+		"ilvl": int(w.get("ilvl", 1)) if w != null else 1, "rarity": String(w.get("rarity", "COMMON")) if w != null else "COMMON"}
 
 
 ## Kampf beginnen: [gegner] wie probe.gd FOES („WOLVES“ …), [held] BrsHeld oder MARS-Blatt (dann [held_tp] dazu), [soeldner]

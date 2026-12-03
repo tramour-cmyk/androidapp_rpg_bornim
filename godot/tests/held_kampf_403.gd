@@ -59,6 +59,17 @@ func _run() -> void:
 			var hand: Transform3D = nach.get("hand", sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_r")))
 			var soll: Vector3 = hand * (fr["griff"] as Vector3)
 			var d := waffe.global_position.distance_to(soll) if waffe else 9.0
+			# 2182 Fassung 2 (eine Faust für Tragen und Kampf, tragen.gd fuer_kampf): die Waffe sitzt am Haltepunkt der Faust (in der
+			# Handfläche, Tragen.halt_punkt) statt an der Knöchellinie (HeldFigur.faust „griff“), längs des Schafts bis an den freien
+			# Griff geschoben (griff_frei); geprüft: der Schaft läuft durch den Haltepunkt
+			var tg: Tragen = null
+			for c in sk.get_children():
+				if c is Tragen and c.gang == "kampf": tg = c
+			if tg != null and waffe:
+				var hp: Vector3 = hand * Tragen.halt_punkt(sk, "r", tg.griff_halb(sk, "r"), true).origin
+				var ax := waffe.global_basis.y.normalized()
+				var v := hp - waffe.global_position
+				d = (v - ax * v.dot(ax)).length()
 			_check(d < 0.005, "%s: %s im Faustloch (%.3f m daneben)" % [k, fig.fighter.hero.main.id, d])
 			if String(fig.fighter.hero.main.id) in ["quarterstaff", "staff"]:     # Prüfer Film 403: Stab waagerecht auf den Nachbarn
 				var oben: float = (waffe.global_transform.basis.y.normalized()).dot(Vector3.UP)

@@ -375,10 +375,16 @@ var zwei_haende := false  # 2182: beide Faeuste am Schaft (Messung faust_1694: d
 # Knoechellinie. Vorher: Finger aus den gebauten Kampfbewegungen (kampf.py faust_R), fuer jede Waffe gleich
 var _kampf_b := Basis()
 var _kampf_da := false
+var kampf_winkel := 0.0
 static func fuer_kampf(w: Node3D, m: Node3D, s: String, ap: AnimationPlayer) -> Tragen:
 	var t := Tragen.new("", w, m)
 	t.gang = "kampf"; t.seite = s; t.anim = ap
 	t.halt = {"griff": Vector3.ZERO, "achse": Vector3.UP, "vorn": Vector3.RIGHT}   # Modellregel 4 (waffen.py): Griff im Ursprung, Schaft +Y
+	# 2182 Fassung 2: Staffelform (kampf/figur.gd _hold, Marke „staffel“): Knauf, Wulst und Parierstange aus den Massen der Form (653)
+	var schl := String(w.get_parent().get_meta("staffel", "")) if w != null and w.get_parent() != null else ""
+	var hg: Dictionary = Halt.gegenstand(schl) if schl != "" else {}
+	for k in hg:
+		if k not in ["griff", "achse", "vorn"]: t.halt[k] = hg[k]
 	return t
 
 # nach allen anderen Schichten der Kampffigur (Schuss, Ausholen kommen spaeter dazu)
@@ -392,6 +398,7 @@ func _kampf(sk: Skeleton3D, ih: int) -> void:
 	var hl := halt_punkt(sk, seite, r, true)   # im Raum des Handknochens
 	var hg := sk.get_bone_global_pose(ih)
 	var ax := _kampf_b.y.normalized()
+	kampf_winkel = rad_to_deg(acos(clampf(absf(ax.dot(hl.basis.y.normalized())), 0.0, 1.0)))   # Messung: Schaft gegen die Achse der Faust
 	var p := hg * hl.origin
 	var d := (hg.basis * ax).normalized()
 	faust_fest(sk, seite, "einhand", r, p, d, faust_merk)
@@ -747,6 +754,7 @@ static func faust_rechnen(sk: Skeleton3D, s: String, r: float, p: Vector3, d: Ve
 	var l: Transform3D = hl["lage"]
 	var y := (hb * l.basis.y).normalized()
 	var innen := (y.cross(hb * l.basis.z)).normalized() * (1.0 if s == "r" else -1.0)
+	var hind := []
 	for f in FINGER + ["thumb"]:
 		var kette: Array[int] = []
 		for g in ["_01_", "_02_", "_03_"]:
@@ -756,32 +764,79 @@ static func faust_rechnen(sk: Skeleton3D, s: String, r: float, p: Vector3, d: Ve
 		for i in kette: sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion())
 		var haut: Array = HAUT["daumen" if f == "thumb" else (f if HAUT.has(f) else "finger")]
 		var a := y
-		if f == "thumb":
-			var lauf := sk.get_bone_global_pose(kette[-1]).origin - sk.get_bone_global_pose(kette[0]).origin
-			a = lauf.cross(innen).normalized()
+		var daumen: bool = f == "thumb"
+		if daumen:
+			# 2182 Fassung 2 (Chef 03.12., 10:06: „die Finger von der einen Seite um den Gegenstand und der Daumen umschliesst es von
+			# der anderen Seite. Der Daumen ist nicht auf der Rest-Vierfingerseite“): der Daumen laeuft quer zum Schaft, nicht laengs.
+			# Er zeigt vom Ballen zur Handflaeche hin am Griff vorbei und beugt sich um die Achse des Griffs gegen den Drehsinn der
+			# Finger, bis seine Haut am Griff oder auf den Fingern liegt (duenne Griffe: die Finger reichen herum, der Daumen liegt
+			# auf ihnen; dicke: er liegt am Holz, die Faust muss nicht schliessen). DAUMEN_SCHRAEG: die Spitze laeuft dabei zum
+			# Mittelfinger hin (weg von der Parierstange). Vorher: Grundglied fest -45 Grad, die Glieder zur Handflaeche gebeugt,
+			# der Daumen lag laengs auf dem Schaft neben dem Zeigefinger
+			var vor := sk.get_bone_global_pose(im).origin - sk.get_bone_global_pose(ih).origin
+			vor = (vor - d * vor.dot(d) - innen * vor.dot(innen)).normalized()
+			var dz := d * signf(d.dot(y))   # zum Zeigefinger
+			var w := deg_to_rad(DAUMEN_SCHRAEG)
+			var vor2 := (vor * cos(w) - dz * sin(w)).normalized()
+			a = innen.cross(vor2).normalized()
+			var von := (sk.get_bone_global_pose(kette[1]).origin - sk.get_bone_global_pose(kette[0]).origin).normalized()
+			var g0 := sk.get_bone_global_pose(kette[0])
+			var nb := _richte(g0.basis.orthonormalized(), von, innen)
+			var pb := sk.get_bone_global_pose(sk.get_bone_parent(kette[0])).basis.orthonormalized()
+			sk.set_bone_pose_rotation(kette[0], (pb.inverse() * nb).get_rotation_quaternion())
 		elif a.cross(sk.get_bone_global_pose(kette[-1]).origin - sk.get_bone_global_pose(kette[0]).origin).dot(innen) < 0.0:
 			a = -a
 		for k in kette.size():
-			if f == "thumb" and k == 0:   # Daumen gegenueber den Fingern, fest
-				_beuge(sk, kette[0], a, DAUMEN_01)
-				continue
-			var soll := rr + float(hn.get(kette[k], float(haut[mini(k, haut.size() - 1)]) * lang))
-			var lo := BEUGE_MIN * (2.0 if f == "thumb" else 1.0); var hi := BEUGE_MAX if k > 0 or f == "thumb" else BEUGE_GRUND
+			var hk := float(hn.get(kette[k], float(haut[mini(k, haut.size() - 1)]) * lang))
+			var soll := rr + hk
+			var lo := BEUGE_MIN; var hi := BEUGE_MAX if k > 0 else BEUGE_GRUND
+			if daumen:
+				lo = DAUMEN_AUF if k == 0 else -10.0
+				hi = DAUMEN_ZU if k == 0 else 90.0
 			var q0 := sk.get_bone_pose_rotation(kette[k])
 			_beuge(sk, kette[k], a, lo)
-			var frei := _glied_abstand(sk, kette, k, p, d) > soll
+			var frei := _glied_frei(sk, kette, k, p, d, soll, hk, hind if daumen and k > 0 else [])
 			sk.set_bone_pose_rotation(kette[k], q0)
 			if frei:
 				for _n in 12:
 					var m := (lo + hi) * 0.5
 					sk.set_bone_pose_rotation(kette[k], q0)
 					_beuge(sk, kette[k], a, m)
-					if _glied_abstand(sk, kette, k, p, d) > soll: lo = m
+					if _glied_frei(sk, kette, k, p, d, soll, hk, hind if daumen and k > 0 else []): lo = m
 					else: hi = m
 			sk.set_bone_pose_rotation(kette[k], q0)
 			_beuge(sk, kette[k], a, hi if frei else lo)
 		for i in kette: aus[i] = sk.get_bone_pose_rotation(i)
+		if not daumen:   # Hindernis fuer den Daumen: die gelegten Glieder der Finger (Linie und Haut)
+			for k in kette.size():
+				var e := _glied_ende(sk, kette, k)
+				hind.append([sk.get_bone_global_pose(kette[k]).origin, e, float(hn.get(kette[k], float(haut[mini(k, haut.size() - 1)]) * lang))])
 	return aus
+
+const DAUMEN_SCHRAEG := 20.0   # Grad: so schraeg zur Querebene des Schafts laeuft der Daumen (Spitze zum Mittelfinger)
+const DAUMEN_AUF := -60.0      # Grad: Grundglied hoechstens so weit zurueck (dicker Schaft)
+const DAUMEN_ZU := 45.0        # und so weit um den Griff
+
+# Ende des Glieds k (naechster Knochen; beim letzten 0,8 der vorigen Laenge weiter, wie _glied_abstand)
+static func _glied_ende(sk: Skeleton3D, kette: Array[int], k: int) -> Vector3:
+	var a := sk.get_bone_global_pose(kette[k]).origin
+	if k + 1 < kette.size(): return sk.get_bone_global_pose(kette[k + 1]).origin
+	var vor := sk.get_bone_global_pose(kette[k - 1]).origin if k > 0 else a
+	return a + sk.get_bone_global_pose(kette[k]).basis.y.normalized() * maxf(0.012, 0.8 * a.distance_to(vor))
+
+# Glied k frei: weiter als soll von der Achse des Griffs und (Daumen) seine Haut [hk] nicht in der Haut eines Hindernisses [a, b, Haut]
+static func _glied_frei(sk: Skeleton3D, kette: Array[int], k: int, p: Vector3, d: Vector3, soll: float, hk: float, hind: Array) -> bool:
+	if _glied_abstand(sk, kette, k, p, d) <= soll: return false
+	if hind.is_empty(): return true
+	var a := sk.get_bone_global_pose(kette[k]).origin
+	var b := _glied_ende(sk, kette, k)
+	for h in hind:
+		var ha: Vector3 = h[0]; var hb: Vector3 = h[1]
+		for n in range(2, 6):
+			var q := a.lerp(b, n / 5.0)
+			var t := clampf((q - ha).dot(hb - ha) / maxf(1e-9, (hb - ha).length_squared()), 0.0, 1.0)
+			if q.distance_to(ha.lerp(hb, t)) <= hk + float(h[2]): return false
+	return true
 
 # kleinster Abstand des Glieds k (Knochen bis naechster, beim letzten 0,8 der vorigen Laenge weiter) zur Achse durch p, Richtung d
 static func _glied_abstand(sk: Skeleton3D, kette: Array[int], k: int, p: Vector3, d: Vector3) -> float:

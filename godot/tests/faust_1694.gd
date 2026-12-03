@@ -20,7 +20,7 @@ func _initialize() -> void:
 	_lauf.call_deferred()
 
 func _lauf() -> void:
-	var faelle := 0; var fehler := 0
+	var faelle := 0; var fehler := 0; var daumen_f := 0
 	var je_art := {}   # Art -> [Fälle, gut]
 	var WAFFEN := _waffen()
 	var trachten: Array = HeldFigur.lade_info().get("trachten", {}).keys()
@@ -73,8 +73,10 @@ func _lauf() -> void:
 						if gl.is_empty():
 							print("FAUST1694 FEHLER %s %s %d %s %s: nicht in der Hand (kein Netz am Griff)" % [name, wf[0], wf[1], bew, s]); fehler += 1; continue
 						var w: Dictionary = NetzMess.median(gl)
-						var gut := NetzMess.griff_gut(w)
-						var gf := NetzMess.glieder_fehler(w)
+						var df := NetzMess.daumen_fehler(w)   # 2182 Fassung 2: Daumen gegen die Finger
+						var gut := NetzMess.griff_gut(w) and df == ""
+						var gf := NetzMess.glieder_fehler(w) + ([df] if df != "" else [])
+						if df != "": daumen_f += 1
 						print("FAUST1694 %s %s %-10s %d %-15s %s Griff %.1f cm (Faust %.1f), Handfläche %.1f, Umschlingung %d°, Glieder min %.1f, Kuppen %.1f%s%s" % [
 							"gut   " if gut else "FEHLER", name, wf[0], wf[1], bew, s, 2.0 * float(w.radius), 200.0 * tg.griff_halb(sk, s), w.kontakt, int(w.umschl), w.tief, w.kuppe,
 							("; " + ", ".join(gf)) if not gf.is_empty() else "", "" if gut else ""])
@@ -93,14 +95,16 @@ func _lauf() -> void:
 				faelle += 1
 				if not je_art.has(a): je_art[a] = [0, 0]
 				je_art[a][0] += 1
-				var gut := NetzMess.griff_gut(w)
-				var gf := NetzMess.glieder_fehler(w)
+				var df := NetzMess.daumen_fehler(w) if float(w.kontakt) < 90.0 else ""
+				var gut := NetzMess.griff_gut(w) and df == ""
+				var gf := NetzMess.glieder_fehler(w) + ([df] if df != "" else [])
+				if df != "": daumen_f += 1
 				print("FAUST1694 %s WACHE_%s %-10s Hieb Griff %.1f cm, Handfläche %.1f, Umschlingung %d°, Glieder min %.1f, Kuppen %.1f%s" % [
 					"gut   " if gut else "FEHLER", vo, a, 2.0 * float(w.radius), w.kontakt, int(w.umschl), w.tief, w.kuppe, ("; " + ", ".join(gf)) if not gf.is_empty() else ""])
 				if gut: je_art[a][1] += 1
 				else: fehler += 1
 	for a in je_art: print("FAUST1694 ART %-12s %3d Fälle, %3d gut, %3d Fehler" % [a, je_art[a][0], je_art[a][1], je_art[a][0] - je_art[a][1]])
-	print("FAUST1694 %d Fälle, %d Fehler" % [faelle, fehler])
+	print("FAUST1694 %d Fälle, %d Fehler (davon Daumen %d)" % [faelle, fehler, daumen_f])
 	quit(1 if fehler > 0 or faelle == 0 else 0)
 
 const Probe = preload("res://kampf/probe.gd")
@@ -127,10 +131,13 @@ func _hieb(volk: String) -> Dictionary:
 	var sk := Gebiet.finde(fig.model, "Skeleton3D") as Skeleton3D
 	for art in Staffel.daten().get("waffen", {}):
 		if OS.get_environment("WAFFE") != "" and not OS.get_environment("WAFFE").begins_with(String(art)): continue
-		if not FileAccess.file_exists("res://kampf/daten/%s.bin" % art):   # figur.gd _waffe_id: ohne Modell keine Waffe in der Hand
-			if volk == "HUMAN": print("FAUST1694 OHNE   %-10s Hieb: im Kampf keine Waffe in der Hand (kampf/daten/%s.bin fehlt, figur.gd _waffe_id)" % [art, art])
-			continue
 		await _waffe_wechsel(fig, sk, String(art))
+		# 2182 Fassung 2, Test „Waffe in der Hand im Kampf“ je Art: figur.gd _waffe_id leer = der Held schlägt mit leerer Hand (Fehler)
+		if fig._waffe_id() == "":
+			print("FAUST1694 FEHLER WACHE_%s %-10s Hieb: im Kampf keine Waffe in der Hand (kein Modell, figur.gd _waffe_id)" % [volk, art])
+			aus[art] = {"kontakt": 99.0, "umschl": 0.0, "tief": 0.0, "kuppe": 0.0, "radius": 0.0}
+			continue
+		print("FAUST1694 KAMPF  WACHE_%s %-10s in der Hand, Schaft %d° zur Faustachse" % [volk, art, int(_winkel(sk))])
 		var s := "l" if fig._waffenhand() == "L" else "r"
 		var waffe: Node3D = null
 		for at in sk.find_children("*", "BoneAttachment3D", true, false):
@@ -162,6 +169,11 @@ func _hieb(volk: String) -> Dictionary:
 	kf.queue_free(); p.queue_free()
 	for i in 4: await process_frame
 	return aus
+
+func _winkel(sk: Skeleton3D) -> float:
+	for c in sk.get_children():
+		if c is Tragen and c.gang == "kampf": return c.kampf_winkel
+	return -1.0
 
 # Waffe der Kampffigur wechseln wie figur.gd waffe_ziehen (ein Kampfaufbau für alle Arten: der Aufbau kostet am Rechner Minuten)
 func _waffe_wechsel(fig, sk: Skeleton3D, art: String) -> void:
