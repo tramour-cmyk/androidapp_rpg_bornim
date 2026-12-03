@@ -127,7 +127,7 @@ func _flanke(kf, g: String, fid) -> void:
 			if f.down or f.dead_at >= 0:
 				continue
 			var lauf: String = String(f.anim.current_animation) if f.anim else ""
-			if f.unterwegs() or lauf in ["Gehen", "Rennen", "Zurück"]:     # 2199-Ü24 (Sokrates 14:56): im Gehen ist es keine Wende auf der Stelle
+			if lauf in ["Gehen", "Rennen", "Zurück"]:     # 2199-Ü24 (Sokrates 14:56): im Gehen ist es keine Wende auf der Stelle; ein Biss im Anlauf wird gemessen
 				geht_noch += 1
 				print("  nicht messbar (geht noch): %s %s (%s) %+.0f° neben der Achse, Bewegung %s, Gang %s" % [g, fid, f.art(), w * seite, lauf, f.gang])
 				continue
