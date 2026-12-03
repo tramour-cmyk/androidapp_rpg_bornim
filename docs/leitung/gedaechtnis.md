@@ -29,4 +29,4 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 14:50 `…aLW`: Ute 2188.4-Ü25, Vera 2199-Ü22 (Deckel je 50 $); Standbilder alt/neu kommen an Sokrates, dann Chef. Disponent neu …GNvG (sonnet). Runde trig_013LazdkJA6FUQpgBhnFuiNM auf mich: neu anlegen, alte löschen.
+- 03.12., 14:50 `…aLW`: Ute 2188.4-Ü25, Vera 2199-Ü22 (Deckel je 50 $); Standbilder alt/neu kommen an Sokrates, dann Chef. Disponent neu …GNvG. Runde trig_013LazdkJA6FUQpgBhnFuiNM auf mich: neu anlegen, alte löschen.
