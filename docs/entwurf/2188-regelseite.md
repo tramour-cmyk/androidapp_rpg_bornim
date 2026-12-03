@@ -1,0 +1,141 @@
+# 2188 Schritt 1: Regelseite der Ebene (Entwurf)
+
+Stand 02.12., 13:20. **Gebilligt** (Chef 13:14, „passt so, 👍“; Reichweite je Angriff Chef 12:55): alle VORSCHLÄGE gelten wie in Abschnitt 9. Gegengeprüft 12:34 und 13:16 (unbeteiligte Prüfer); Funde 13:16 eingearbeitet, Klarstellungen der Leitung mit „Leitung 13:20“. Grundlage: `DESIGN-GEGNER.md` 11a (Chef 02.12., 12:00, 12:19, 12:22). Drei Schichten: Regeln → Ebene → 3D nur Darstellung (11a). **VORSCHLAG** heißt: Vorschlag der Leitung, mit Abschnitt 9 gebilligt.
+
+## 1. Ebene
+
+- Jeder Kampfort hat eine flache Ebene mit festem x/y in Metern, Ursprung in der Mitte der Kampffläche. Die Achsen drehen nicht mit den Figuren (11a Gerüst 1; ersetzt „a längs zum Gegner, b quer“ in `arena.gd` 1–2).
+- Kein Gitter, keine Felder; jede Figur steht frei (GEGNER 1, Chef 17.11., 22:33).
+- **Rand:** die begehbare Fläche des Kampforts als Vieleck. Niemand verlässt sie, außer auf der Flucht: Wer fliehend den Rand erreicht, ist fort (11a Gerüst 4; GEGNER 6). VORSCHLAG bis zur Vermessung je Kampfort: Rechteck 10 × 8 m um die Mitte; die Stellplätze liegen heute bis 3,9 m von der Mitte (`kampfort.gd` 28, 31: `BACK_M` 2,9 + `NEAR_M` 1,0).
+- **Hindernisse:** Liste von Formen (Kreis oder Vieleck), je Hindernis vier Angaben: sperrt Weg, sperrt Schuss, gibt Deckung, Höhe in Metern. Anfangs ist die Liste leer, aber jede Rechnung fragt sie ab (11a Gerüst 3).
+
+## 2. Figur
+
+- **Punkt** (x, y) in Metern; nur die Ebene setzt ihn, 3D liest ihn ab (11a Schritt 2).
+- **Form,** am Modell gemessen: Menschengestalten Kreis r 0,3 m; Tiere und Untiere Kapsel mit Halbmesser r, Länge, Achse (längs, quer) und Vorderkante `vorn` (GEGNER 1, Chef 25.11., 09:55; `werte.json` `kapsel_je_art`, Messung 2170 vom 01.12.).
+- **Höhe** in Metern: Völker aus `LISTE-FIGUREN.md` 153 (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen 7 % kleiner), Goblin 1,08 (`LISTE-FIGUREN.md` 348). Gegnerarten sind nicht gemessen: VORSCHLAG, in Schritt 2 zuerst mit derselben Messung wie die Kapsel (`godot/tests/abstand_2170.gd`) und in den Katalog; bis dahin nutzen Tests der Schussbahn feste Testhöhen im Test selbst (Leitung 13:20).
+- **Blickrichtung** als Winkel in der Ebene. Die Vorderkante liegt in Blickrichtung. Ein Gegner schaut zu seinem Ziel (11a Gerüst 2; GEGNER 5 „Blick“).
+- **Sichtfeld** (Chef 02.12., 12:30): Winkel um die Blickrichtung, dazu „Kopf drehen“ (ja/nein, Zusatzwinkel). Manche Tiere sehen mit gedrehtem Kopf mehr, das kostet eine Handlung. Nur als Feld; die Regel kommt später. VORSCHLAG Startwert: 120° für alle, Kopf drehen +90°.
+
+**Ort der Werte** (Chef 02.12., 12:30): Diese Seite legt nur Arten und Regelzahlen fest (Formarten, Angriffsarten mit Reichweite und Form, Schussweiten, Schritt). Die Werte je Figur (Form, Höhe, Sichtfeld, Angriffe) stehen im Figurenkatalog (Vorgang 649, `LISTE-FIGURENKATALOG-649.md`, erzeugte Seite `LISTE-FIGUREN.md`); die Ebene liest nur von dort.
+- **Widerspruch:** Der Katalog sagt in Punkt 6 „Nicht in den Katalog: Modellmaße“ (`LISTE-FIGURENKATALOG-649.md` 14). Das Chefwort vom 02.12., 12:30 ersetzt ihn für Form und Höhe (Frage 9.7).
+- Was heute doppelt steht: Anhang.
+
+## 3. Angriffe
+
+**Regel:** Ein Nahangriff trifft, wenn die Lücke von der eigenen Vorderkante bis zur Form des Ziels höchstens die Reichweite ist. Die Reichweite ist eine feste Regelzahl je Angriff (Chef 02.12., 12:55): Helden und Gefährten nach ihrer Waffe, nicht nach Volk; Gegner nach ihrer festen Ausstattung, je Angriff eine Zahl (ein Gegner kann mehrere Angriffe haben, etwa Stachel und Zange). Jeder Angriff hat seine Animation; ihr Trefferbild wird einmal gemessen, die gerundete Zahl gilt danach als Regel, und die Animation muss sie treffen (Test „Ebene trifft = Bild trifft“, 11a Schritt 4). Die Tabelle unten gibt die Startwerte je Angriffsart. Wer die längere Waffe hat, erreicht den anderen zuerst (GEGNER 1, Abstände 2).
+
+**Form von oben** (Chef 02.12., 12:30): Ein Angriff hat außer der Reichweite eine Form. **Linie** (Stich, Stoß, Biss): gerade nach vorn in Blickrichtung, trifft das erste Ziel auf der Linie. **Kreisbogen von–bis** (Hieb, Schwung): Winkel von links (−) bis rechts (+) um die Blickrichtung, Halbmesser = Vorderkante + Reichweite; dazu, wann er trifft: **Anfang** (die erste Form, die der Bogen berührt) oder **Ende** (nur am Endwinkel). Ob ein Schwung mehrere trifft, regeln die Flächenangriffe später (Abschnitt 8). Leitung 22:20 (Frage 2188.2): Getroffen wird im ganzen Bogen; „Anfang“ und „Ende“ sagen nur, wann der Treffer fällt, nicht wo.
+
+Reichweite und Form je Angriffsart (VORSCHLAG; Winkel und Trefferzeitpunkt ungemessen, nach Art der Waffe gesetzt; „gemessen“ = Spitze im Trefferbild ab Vorderkante, `werte.json` `reichweite_je_angriff`, 01.12.):
+
+| Angriffsart | Länge (GEGNER 1, 7) | Form (Vorschlag) | gemessen (m) | Vorschlag (m) | Herleitung |
+|---|---|---|---|---|---|
+| Biss | kurz | Linie | Ratte 0,06; Spinne 0,15 (Stand); Wolf 0,39; Säureschnecke 0,39; Grimmzahn 0,65; Egel −0,04 (Stand); Grabhund −0,04; Fledermaus −0,11; Hundertfüßer −1,07 | **0,4** | Median der Werte ab 0 (0,39). Unter 0 heißt: der Kopf liegt beim Biss hinter der Kapselkante, ein Fehler der Form, nicht der Reichweite. Ausreißer Hundertfüßer −1,07 (weiteste 0,01: die Bewegung zieht den Kopf zurück). |
+| Hauer | kurz | Bogen −30° bis +30°, Anfang | Wildschwein −0,05 | **0,4** | wie Biss, der Hauer sitzt am Maul; −0,05 ist Ausreißer wie oben |
+| Faust | kurz | Linie | nicht gemessen | **0,4** | kürzer als der Dolch, so lang wie der Biss |
+| Klaue | kurz | Bogen −45° bis +45°, Anfang | Wiedergänger (Krallen, `figur.gd` 86) 0,59–0,64; weiteste 1,35–1,44 | **0,6** | Trefferbild; „weiteste“ ist Ausholen, nicht Treffen |
+| Dolch | kurz | Linie | Held Hieb 0,55, Stich 0,63 | **0,6** | Mitte |
+| Schwerthieb | normal | Bogen −60° bis +60°, Anfang | Held Langschwert 0,87; Goblin 1,03; Skelett 1,35–1,38 | **1,0** | Mitte Held und Goblin; Skelett schlägt im Bild mit Ausfallschritt (Ausreißer nach oben) |
+| Stich (Schwert) | normal | Linie | Held Langschwert 1,07 | **1,1** | gemessen, gerundet |
+| Stab | normal | Bogen −60° bis +60°, Anfang | Held 0,62 (weiteste 0,90); Schamane 0,30 | **1,0** | Länge normal wie das Schwert; die Messung zeigt nur den Griff der Bewegung |
+| Speer | lang | Linie | Skelett-Speer 1,49; Kobold 0,89 (weiteste 1,19) | **1,5** | Skelett; beide sind im Bild als Hieb gemessen, nicht als Stoß (`werte.json` `Skelett:speer` Hieb); der Stoß wird neu gemessen wie Krogg und Grak (Leitung 13:20) |
+| große Waffe | lang | Bogen −90° bis +90°, Ende (schwerer Schwung braucht Anlauf) | Grak (Axt) 1,55; Krogg (Morgenstern) 2,11 | **1,5** | Grak; Krogg ist zu lang, weil seine Kapsel zu klein ist (r 0,32 gegen Kasten 3,65 × 1,41 m, `werte.json` `_umriss_gemessen`), Frage 9.1 |
+
+Schussweite (VORSCHLAG; heute alle `null`, `werte.json` `schussweite_je`): Ein Schuss geht bis zur Schussweite, gemessen ab dem eigenen Punkt.
+
+| Fernangriff | Vorschlag (m) | Herleitung |
+|---|---|---|
+| Bogen, Kurzbogen (Held, Söldner, Späher) | **15** | reicht über den ganzen Kampfort (Diagonale 12,8 m); es begrenzen nur Rand und Schussbahn |
+| Armbrust | **15** | wie Bogen |
+| Zauber (Funkenpfeil, Arkanpfeil, Schamane) | **15** | wie Bogen |
+| Wurf, Netz der Spinne, Säure der Schnecke | **5** | angelehnt an die bisherige Regel nah + 2 Felder (`werte.json` `kerbe` `schuss_felder` 2 × Feld 2,23 m ≈ 4,5 m, dort ab der Nahgrenze gezählt); jetzt ab dem eigenen Punkt, gerundet |
+
+Fernwaffe, während ein Gegner nah steht: Ungunst −25 (GEGNER 1a; `werte.json` `fern_nah_ungunst`).
+
+Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `figur.gd` 64–88):
+
+| Art | Angriff | Reichweite (m) | fern |
+|---|---|---|---|
+| Riesenratte | Biss | 0,4 | – |
+| Wolf | Biss | 0,4 | – |
+| Grimmzahn | Biss | 0,4 | – |
+| Wildschwein | Hauer | 0,4 | Ansturm aus fern (GEGNER 9) |
+| Riesen-Hundertfüßer | Biss | 0,4 | – |
+| Riesenspinne | Biss | 0,4 | Netz 5 |
+| Riesenfledermaus | Biss | 0,4 | – |
+| Riesenegel | Biss (Rüssel) | 0,4 | – |
+| Goblin | Schwerthieb (Krummsäbel) | 1,0 | – |
+| Goblin-Späher | keine Nahwaffe (GEGNER 1a) | – | Kurzbogen 15 |
+| Kobold | Speer (Kit „Dolch und Fell“: Dolch 0,6) | 1,5 | – |
+| Goblin-Schamane | Stab | 1,0 | Zauber 15 |
+| Wiedergänger | Klaue | 0,6 | Nachschub (GLUT Regel 18) |
+| Skelett | Schwerthieb (Kit „Speer“: Speer 1,5) | 1,0 | – |
+| Grabhund | Biss (Bestiarium: Klauen des Ghuls; Modell beißt) | 0,4 | – |
+| Säureschnecke | Biss (Scheinfuß) | 0,4 | Säure 5 |
+| Krogg | große Waffe (Morgenstern) | 1,5 | – |
+| Hauptmann Grak | große Waffe (Kriegsaxt) | 1,5 | – |
+
+## 4. Zug
+
+- **Reihenfolge** (`mars.gd` 522–543, 700–706): Initiative = 5 × Gewandtheit + 5 × Stufe + Zufall 0 bis 100, außer Atem −25 (`werte.json` `proben` 109–118). Höhere zuerst; bei Gleichstand Helden vor Gegnern, dann die Aufstellung. Überfall: Gegner zuerst; Held zuerst: Helden zuerst, Gegner überrascht. Krogg (Überfall) schlägt vor dem Helden. Nachgerufene bekommen eigene Initiative (`mars.gd` 2471).
+- Zu Beginn des Zugs: Gefallene werden übersprungen, Gift und Brand ticken, wer liegt, steht auf (`mars.gd` 1467–1490).
+- **Streng nacheinander:** In der Ebene bewegt sich nur die Figur am Zug. Nur Antworten unterbrechen sie (Wachschuss, Gegenschlag; GLUT Regel 7, 8).
+- **Weg je Zug in Schritten** (GEGNER 1, Abstände 6). **Widerspruch:** `DESIGN-GLUT.md` Regel 2 sagt frei schnell 2, normal 1, langsam 0 Schritte, jeder weitere 1 Kerbe. `werte.json` `weg_je_zug_schritte` sagt 6, 3, 0, je Kerbe 3 Schritte (Schritt 0,69 m gemessen, altes Feld 2,23 m, K = 3; `abstand_2170.md`). Regel 2 hat beim Umbenennen „Feld“ zu „Schritt“ die Zahl behalten.
+- **VORSCHLAG:** Schritt 0,7 m; frei schnell 6, normal 3, langsam 0; je Kerbe 3 Schritte; Regel 2 wird so angepasst. **Grund:** gleicher Weg wie bisher (444: Siege alt und neu gleich, `abstand_2170.md`); mit 1 Schritt zu 0,7 m käme ein normaler Gegner bei 2,2 bis 3,4 m Startlücke nie in einem Zug heran; der Wachschuss löst je Schritt feiner aus (GLUT Regel 7), die Zahl der Schüsse bleibt durch die Kerben begrenzt.
+
+- **Ohne Kerben** (bis sie nach Schritt 2 eingeschaltet werden, 11a): VORSCHLAG Weg je Zug = freier Weg + 3 Schritte, also schnell 9, normal 6, langsam 3 Schritte; die Startlücken liegen heute bei 1,38 bis 3,36 m (`abstand_2170.md`). Leitung 13:20: Langsame kommen mit 3 Schritten (2,1 m) plus Reichweite nicht immer heran (Wiedergänger 2,1 + 0,6 = 2,7 m gegen Start 2,72 m); die Startaufstellung in Schritt 2 stellt Langsame so, dass sie im ersten Zug herankommen.
+- **Nah, mittel, fern als Formel** (GEGNER 1, Abstände 1–4): Lücke = Abstand der Formen. Nah: Lücke ≤ eigene Reichweite. Mittel: Lücke ≤ Weg dieses Zugs + Reichweite. Fern: darüber. Leitung 13:20: Diese Einordnung zählt ohne Richtung; ob der Angriff trifft, entscheidet Abschnitt 3 ab der Vorderkante in Blickrichtung; wer nicht zum Ziel schaut, dreht sich vorher (Kosten des Drehens: Schritt 2).
+- **Für Schritt 2 festzulegen** (Fachkraft schlägt mit Test vor, Leitung entscheidet): Startaufstellung als x/y (auch Überfall), Länge von Absetzen und Lösen in Schritten, Drehen (Kosten, Anstoßen langer Kapseln).
+
+## 5. Bewegung mit Kollision
+
+- **Schrittweise:** Ein Weg wird Schritt für Schritt gegangen; nach jedem Schritt prüft die Ebene Formen, Hindernisse und Antworten. Der Weg ist unterbrechbar (Wachschuss, später freier Schlag) (11a Gerüst 5).
+- **Durch Feinde kein Weg** (`arena.gd` 6–7, SRD „Movement and Position“; GEGNER 3 „Versperren“).
+- **Verbündete:** nie ineinander, nacheinander; um eine Figur herumgehen ist erlaubt, nur kein unnötiger Umweg (GEGNER 5, Tom, Chef 01.12., 11:12, Punkt 6). Das ersetzt „durch Verbündete schon“ im Kopf von `arena.gd` (Frage 9.5).
+- **Ausweichen statt Warten:** Ist der Weg versperrt, geht die Figur um die Form herum; Stehenbleiben nur, wenn kein freier Weg da ist. Leitung 13:20 nach Frage 5: Ein Verbündeter, der den Weg sperrt, rückt erst am Ende des fremden Zugs einen Schritt zur Seite, ohne Regelwirkung; während des Zugs bewegt sich nur die Figur am Zug (Abschnitt 4) (11a Schritt 1; GEGNER „Code folgt: Umgehen“, heute `arena.gd` 376–377 und 537).
+- **Heranrücken:** kürzester freier Weg zum Ziel, bis die eigene Reichweite das Ziel erreicht (GEGNER 5 „Natürlich und flüssig“).
+- **Platz finden:** der nächste Punkt am Ziel, an dem die eigene Form keine andere schneidet und die Reichweite reicht (GEGNER 4 „Rudel“, 11a Schritt 2).
+- **Angriff:** trifft nach Abschnitt 3, in Blickrichtung (11a; GEGNER 1).
+- **Absetzen:** kurz rückwärts oder schräg rückwärts, Blick zum Gegner, nie den Rücken; Untote und Krogg setzen sich nicht ab (GEGNER 5 „Rückweg“, „Ausnahmen“).
+- **Flucht:** angesagt; im nächsten Zug geht der Fliehende auf kürzestem freiem Weg bis zum Rand, ohne Schrittgrenze, und ist damit fort; unterwegs treffen ihn Schüsse in Schussweite und Wachschuss je Schritt (GEGNER 6 „Ablauf“: „nach seinem nächsten Zug fort. Fort heißt: am Rand“). VORSCHLAG: keine Schrittgrenze auf dem Fluchtweg, damit beide Sätze aus GEGNER 6 zugleich gelten.
+
+## 6. Schussbahn mit Höhe (entschieden, Chef 02.12., 12:19)
+
+- Ein Schuss ist eine Strecke vom Schützen zum Ziel. Schneidet sie eine Form, geht er nur darüber, wenn diese Figur **deutlich kleiner** ist als der Schütze; wer überschossen wird, gibt keine Deckung. Sonst nicht durch eigene Leute: Seitschritt oder anderes Ziel. Für Helden wie Gegner (11a „Schussbahn mit Höhe“).
+- Hindernisse mit „sperrt Schuss“ sperren je nach Höhe gleich (11a Gerüst 3).
+- **VORSCHLAG „deutlich kleiner“ = mindestens 0,2 m kleiner als der Schütze.** Grund: Elf über Zwerg geht auch bei der Elfin (1,60 − 1,35 = 0,25), Mensch über Elf (0,03) nicht, Orkblütiger über Mensch (0,10) nicht; Mensch über Goblin (0,67) geht (Höhen Abschnitt 2). Höhen von Wolf, Ratte, Krogg misst Schritt 2.
+
+## 7. Zufall und Rechnung 444
+
+- Jeder Zufall, der eine Regel entscheidet (Initiative, Treffer, Seite beim Ausweichen), kommt aus der Ebene mit einem Seed. 3D würfelt nichts, was eine Regel ändert (11a Gerüst 6).
+- Die Rechnung 444 rechnet auf derselben Ebene, keine zweite Wahrheit (11a Gerüst 7; GEGNER Jerry „Was fehlt“ 6, 1486).
+
+## 8. Später (eigene Vorgänge nach Schritt 4; 11a „Später“)
+
+- Deckung hinter Fels und Baum
+- Flanke und Rücken
+- freier Schlag beim Vorbeilaufen
+- Bodenkosten
+- Sichtlinie
+- Flächenangriffe
+
+## 9. Fragen an den Chef (je Votum ja)
+
+1. **Angriffe:** Reichweite je Angriff (Held nach Waffe, Gegner nach Ausstattung, am Trefferbild gemessen, danach fest; Chef 12:55), Startwerte und Form je Angriffsart wie Tabelle Abschnitt 3; Messwerte unter 0 sind Fehler der Form; Krogg und Grak werden neu gemessen, bevor ihre Reichweite gilt?
+2. **Weg je Zug:** Schritt 0,7 m; frei 6/3/0 Schritte, je Kerbe 3; ohne Kerben 9/6/3; DESIGN-GLUT Regel 2 wird so angepasst?
+3. **Schussweiten:** Bogen, Armbrust, Zauber 15 m (über den ganzen Kampfort); Wurf, Netz, Säure 5 m?
+4. **Schussbahn:** „deutlich kleiner“ = mindestens 0,2 m?
+5. **Verbündete:** kein Weg hindurch, herumgehen oder einer rückt beiseite; Wartende rücken nur am Ende eines fremden Zugs zurecht, ohne Regelwirkung?
+6. **Flucht:** im Zug nach der Ansage ohne Schrittgrenze bis zum Rand, dann fort?
+7. **Figurenkatalog:** Form, Höhe, Sichtfeld (vorerst 120°, Kopf drehen +90° für eine Handlung) und Angriffe je Figur stehen im Katalog, die Ebene liest nur dort; Rand vorläufig 10 × 8 m bis zur Vermessung?
+
+Entscheidet die Leitung mit dem Prüfer, nicht der Chef: Rechnung 444 ruft die Ebene aus Godot auf (keine Python-Kopie).
+
+## Anhang: was heute doppelt steht
+
+- **Heute dreifach** statt im Katalog:
+  1. `werte.json` `arena`: `umriss_mensch` 0,3, `umriss_vierbeiner` 0,45, `reichweite_mensch` 0,75 (alter Stand 1589.2) wiederholen `figur.gd` 12–13 (`HERO_R`, `HERO_REACH`) und `body_r`.
+  2. `werte.json` `_umriss_gemessen` (1589.4: Kasten und Halbmesser je Art, etwa Wolf 1,09) und `kapsel_je_art` (2170: Wolf r 0,46, Länge 1,06) messen dieselbe Form zweimal mit verschiedenen Zahlen; `figur.gd` 4604 rechnet die Kapsel zur Laufzeit ein drittes Mal am Modell. `kapsel_je_art` liest nur `tools/sim444/abstand_2170.py`, Godot nicht.
+  3. `werte.json` `reichweite_je_angriff` (Messwerte) und daraus abgeleitet `reichweite_art`, `reichweite_art_quelle`, `reichweite_art_offen`; Held und Söldner stehen je Klasse doppelt mit gleichen Zahlen (etwa `held:FIGHTER:longsword` = `soeldner:FIGHTER:longsword`). Nach dieser Seite sind die Messwerte nur noch Beleg; die Regelzahl steht je Angriffsart hier, je Figur im Katalog.
+

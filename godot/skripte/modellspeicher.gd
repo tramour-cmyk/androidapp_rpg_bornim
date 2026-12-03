@@ -6,6 +6,7 @@ class_name ModellSpeicher
 ## Aufrufer ohnehin je Figur (surface_override: figur.gd _paint, Gebiet.male). Die Bewegungen bekommt jede Kopie eigen, weil Figuren
 ## sie umbauen (figur.gd _ohne_atem, Angriff_Gehen; HeldFigur.bewegungen). Wer ein Netz oder Bild selbst ändern will, lädt mit lade_neu.
 ## MODELLSPEICHER=0 schaltet ab (Vergleich der Ladezeit, 1270.1).
+## 2086 (c): Bilder mit gleichen Bytes teilen sich alle Modelle (BildTeiler); BILDTEILER=0 schaltet das ab.
 
 const GRENZE := 48     # Vorlagen höchstens; die am längsten unbenutzte geht zuerst
 static var _vorlagen := {}     # Schlüssel (Pfad|Spuren) -> Node3D außerhalb des Baums
@@ -32,20 +33,34 @@ static func kopie(p: String, spuren_kuerzen := true) -> Node3D:
 	_folge.erase(k)
 	_folge.append(k)
 	kopiert += 1
-	return _eigen(_vorlagen[k].duplicate() as Node3D)
+	Messung.teil("Vorlauf")
+	var kp := _eigen(_vorlagen[k].duplicate() as Node3D)
+	Messung.teil("Kopie")
+	return kp
 
 
 ## wie bisher: lesen, entschlüsseln, bauen (jedes Mal neu, nichts geteilt)
 static func lade_neu(p: String, spuren_kuerzen := true) -> Node3D:
 	if not FileAccess.file_exists(p):
 		return null
+	Messung.teil("Vorlauf")   # 2086
+	var roh := Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p)
+	Messung.teil("Lesen")
+	BildTeiler.anmelden()   # 2086 (c): gleiche Bilder (Haar, Auge, Stoff, Haut) einmal entpacken, geteilt
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
-	if doc.append_from_buffer(Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p), "", st) != OK:
+	BildTeiler.an = OS.get_environment("BILDTEILER") != "0"
+	var ok := doc.append_from_buffer(roh, "", st)
+	BildTeiler.an = false
+	if ok != OK:
 		push_error("glTF %s nicht lesbar" % p)
 		return null
+	BildTeiler.teile(st)
+	Messung.teil("glTF lesen")
 	gebaut += 1
-	return doc.generate_scene(st, 30.0, false, spuren_kuerzen) as Node3D
+	var sz := doc.generate_scene(st, 30.0, false, spuren_kuerzen) as Node3D
+	Messung.teil("glTF-Bau")
+	return sz
 
 
 ## jede Kopie mit eigenen Bewegungen (Animation je Figur kopiert, Bibliothek neu)

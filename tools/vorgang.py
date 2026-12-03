@@ -85,6 +85,11 @@ def finden(nr, rolle=None):
     if len(zs) > 1: sys.exit("vorgang.py: %s steht mehrfach (%s), nichts geschrieben; Aufruf mit --rolle" % (nr, ", ".join(d["besitzer"] for d in zs)))
     return zs[0]
 
+def titel_fehler(titel):
+    """2134: eine Regel mit dem Test (lauf.titel_fehler); Grund oder None."""
+    import lauf
+    return lauf.titel_fehler(titel)
+
 def fehler_oder(d, alt=None):
     alle = set(startbar.VORG) | {x["nr"] for x in startbar.zeilen_liste()}
     f = startbar.pruefen_zeile(dict(d, zeile=startbar.zeile_text(d), spalten=len(startbar.SPALTEN_NEU if startbar.NEU else startbar.SPALTEN)), alle)
@@ -205,6 +210,7 @@ def setzen(nr, paare, rolle=None, wer=None):
             n[k] = v
         elif k == "build": n[k] = v.lstrip("t") or "–"
         elif k == "kl": n["eilt"] = False; n.pop("stufe", None); n[k] = v.strip() or "–"  # 2066: kl=M nimmt Krit, Jetzt, Eilt weg
+        elif k == "titel" and (tf := titel_fehler(v)) and not titel_fehler(d["titel"]): sys.exit("vorgang.py: " + tf)  # 2134: guter Titel wird nicht schlecht (alter schlechter bleibt änderbar, Marke 827 A; pruefen meldet ihn)
         elif k == "bereich" and not bereiche.gueltig(v): sys.exit("vorgang.py: Bereich aus der festen Liste (651), Vorschlag „%s“:\n%s" % (bereiche.einordnen(v), bereiche.liste_text()))
         else: n[k] = v.strip() or "–"
     if n["besitzer"] != d["besitzer"]:  # neuer Besitzer: Zeile ans Ende seiner Zeilen
@@ -542,6 +548,7 @@ def neu(titel, bereich, kl, besitzer, nr=None, oben=False):
     besitzer = {"Team Tom": "Tom", "Team Jerry": "Jerry", "Tuffy": "Jerry"}.get(besitzer.strip(), besitzer.strip())
     if besitzer not in ROLLEN: sys.exit("vorgang.py: Besitzer eine Rolle: " + ", ".join(ROLLEN))
     if any(c in titel for c in "|\n"): sys.exit("vorgang.py: Titel ohne | und Zeilenumbruch")
+    if (tf := titel_fehler(titel)): sys.exit("vorgang.py: " + tf)  # 2134
     if nr and (nr in startbar.VORG or any(d["nr"] == nr for d in startbar.zeilen_liste())): sys.exit("vorgang.py: %s gibt es schon" % nr)
     d = dict(nr=nr or "?", titel=titel.strip(), besitzer=besitzer, kl=kl, stand="startbar", warte=[], zweig="–", build="–", bereich=bereich.strip(), kosten="–")
     if startbar.NEU:  # 1893: neue Liste ohne Besitzer; Besitzer = Fachprofil des Blocks aus dem Bereich
@@ -913,6 +920,7 @@ def haupt(a):
         import lehren; return lehren.haupt(a)
     if b == "pruefen":
         f = startbar.pruefen_liste()
+        f += [(d["nr"], tf) for d in startbar.zeilen_liste() if not d["stand"].startswith("erledigt") and (tf := titel_fehler(d["titel"]))]  # 2134
         for nr, x in f: print("%s: %s" % (nr, x))
         print("vorgang.py pruefen: %s" % ("%d Fehler" % len(f) if f else "ohne Fehler")); sys.exit(1 if f else 0)
     if b == "archivbereich": return archivbereich(a[1:])

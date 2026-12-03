@@ -2,7 +2,7 @@
 # 562 (Jerry 08.11.): baut am Rechner, was der Bauserver (godot.yml) vor den Prüfschritten baut, mit den Kaufmodellen, damit
 # Messungen wie wolf_mess_438, groesse_587, wenden_560 ohne Bauserverlauf laufen (Prüftreppe 1; kein Probelauf, kein Bild).
 # Vorher einmal: add_repo bornim-kaufmodelle, nach /home/user/bornim-kaufmodelle klonen (die Anhänge holt dieses Skript),
-# Blender als Modul: python3 -m venv ~/bl && ~/bl/bin/pip install bpy==5.2.3 numpy pillow; ln -s ~/bl bl (im Repo, nicht committen).
+# Blender als Modul legt umgebung() selbst an (2151): uv venv -p 3.13 ~/bl, bpy==5.2.3 numpy pillow, Verweis bl im Repo (ignoriert).
 # Aufruf im Repo: python3 tools/godot/bau_am_rechner.py [--laden] [--cache] [Schritt-Anfang …]
 #   ohne Schritte: Karten und Texte, private Schritte aus godot.yml (1970), CC0, Modelle, Held je Klasse, Kampfort (am Rechner mit 4 Kernen etwa 35 Minuten)
 #   --cache (854): ohne Schritte erst Karten und Texte, die privaten Schritte (1970), dann je Block (figur, dorf, klassen, leute, kampf) die gebauten Modelle aus dem
@@ -10,7 +10,7 @@
 #   anfängt
 #   danach: cd godot && ~/godot/godot --headless --import --path . ; dann die Tests wie im Prüfschritt
 # Rohdateien bleiben in /home/user/bornim-kaufmodelle (nie in dieses Repo); godot/daten und godot/kampf/daten sind ignoriert.
-import json, os, re, subprocess, sys, tempfile, urllib.request
+import json, os, re, shutil, subprocess, sys, tempfile, urllib.request
 import yaml
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -56,6 +56,42 @@ def laden():
     subprocess.run(['bash', 'tools/blender348/kauf_laden.sh', KAUF], cwd=REPO, env=env, check=True, stdout=subprocess.DEVNULL)
     open(marke, 'w').close()
 
+# 2151 (Fund Kampf 709, 30.11., 22:15: frische Sitzung, „bl/bin/python: No such file“): wie godot.yml „Blender als Python-Modul“
+# (apt-Bibliotheken, bpy==5.2.3 numpy pillow, Python 3.13); am Rechner mit uv unter ~/bl (tools/pruef348/rechner.sh), Verweis bl im Repo
+BIBLIOTHEKEN = {'libxi6': 'libXi.so.6', 'libxxf86vm1': 'libXxf86vm.so.1', 'libxfixes3': 'libXfixes.so.3', 'libxrender1': 'libXrender.so.1',
+                'libgl1': 'libGL.so.1', 'libsm6': 'libSM.so.6', 'libxkbcommon0': 'libxkbcommon.so.0'}
+
+def fehlende_bibliotheken():
+    for lc in ('ldconfig', '/sbin/ldconfig'):
+        try:
+            da = subprocess.run([lc, '-p'], capture_output=True, text=True, check=True).stdout
+            return [p for p, so in BIBLIOTHEKEN.items() if so not in da]
+        except (OSError, subprocess.CalledProcessError):
+            pass
+    sys.exit('Blender-Umgebung: ldconfig fehlt, Bibliotheken nicht prüfbar (2151)')
+
+def umgebung():
+    bl = os.path.join(REPO, 'bl'); heim = os.path.join(os.path.expanduser('~'), 'bl'); py = os.path.join(heim, 'bin', 'python')
+    if os.access(os.path.join(bl, 'bin', 'python'), os.X_OK):
+        return
+    if os.path.lexists(bl) and not os.path.islink(bl):
+        sys.exit('Blender-Umgebung: %s ist da, aber ohne bin/python; von Hand prüfen (2151)' % bl)
+    fehlt = fehlende_bibliotheken()
+    if fehlt:
+        sys.exit('Blender-Umgebung: Bibliotheken fehlen; erst: sudo apt-get install -y %s (2151)' % ' '.join(fehlt))
+    if not os.access(py, os.X_OK):
+        uv = shutil.which('uv') or os.path.expanduser('~/.local/bin/uv')
+        if not os.access(uv, os.X_OK):
+            sys.exit('Blender-Umgebung: uv fehlt (2151)')
+        print('== UMGEBUNG Blender als Python-Modul unter', heim, flush=True)
+        for a in (['venv', '-p', '3.13', heim], ['pip', 'install', '-p', py, 'bpy==5.2.3', 'numpy', 'pillow']):
+            r = subprocess.run([uv] + a)
+            if r.returncode:
+                sys.exit('Blender-Umgebung: uv %s endet mit %d (2151)' % (' '.join(a), r.returncode))
+    if os.path.islink(bl):
+        os.remove(bl)
+    os.symlink(heim, bl)
+
 def schritte(namen):
     steps = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']['steps']
     env = dict(os.environ, RUNNER_TEMP=RT, GITHUB_WORKSPACE=REPO, KAUF=KAUF, GITHUB_ENV=os.devnull, GODOT='4.7.2')
@@ -69,6 +105,8 @@ def schritte(namen):
         print('== SCHRITT', st[0]['name'], flush=True)
         # 778: Ausdrücke des Bauservers (${{ github.event.inputs.kampf }} …) gibt es am Rechner nicht; leer wie ein Lauf ohne Eingaben
         run = re.sub(r'\$\{\{[^}]*\}\}', '', st[0]['run'])
+        if 'bl/bin/python' in run:
+            umgebung()
         r = subprocess.run(['bash', '-e', '-c', run], cwd=REPO, env=env)
         print('== ENDE', st[0]['name'], r.returncode, flush=True)
         if r.returncode:

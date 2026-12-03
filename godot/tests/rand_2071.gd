@@ -1,0 +1,101 @@
+# 2071 A (Chef 29.11., 12:45 „Zu Vorgang 2071 Votum A“: die Arena endet am sichtbaren Boden der festen Kampfkamera mit Rand; Test
+# über alle Gegnerarten, kein Teil außerhalb des Bilds): alle Probekämpfe wie biss_2071 (jede Art Kapitel 1, gemischte Gruppen),
+# Held FIGHTER und Söldner CLERIC (wie wolf_mess_438), Autopilot, SPIEL_S Spielzeit, Handyformat 1080 × 2340. Je Bild jede sichtbare,
+# nicht gefallene Figur: wie weit ihre Kapseln (figur.kapseln, mit Dicke) über den Rand der Szene ragen, gemessen wie wolf_mess_438
+# „Bildrand“ (kampfort.screen_of, scene_rect, links, rechts, oben). Exit 0 = keine Figur in keinem Bild mehr als RAUS_PX draußen.
+# Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/rand_2071.gd   (RAND=WOLVES,RATS nur diese)
+extends SceneTree
+
+const Probe = preload("res://kampf/probe.gd")
+const KAEMPFE := ["RATS", "WOLVES", "RUDEL", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
+	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
+const RAUS_PX := 6.0     # wie wolf_mess_438 (Figur am Bildrand angeschnitten)
+const SPIEL_S := 60.0
+const ZEIT := 3.0
+
+var fehler := 0
+var figuren := 0
+
+
+func _initialize() -> void:
+	Engine.time_scale = ZEIT
+	_lauf.call_deferred()
+
+
+func _lauf() -> void:
+	DisplayServer.window_set_size(Vector2i(1080, 2340))
+	root.size = Vector2i(1080, 2340)
+	await process_frame
+	var nur := OS.get_environment("RAND")
+	var n := 0
+	for k in KAEMPFE:
+		if nur != "" and not k in nur.split(","):
+			continue
+		n += 1
+		await _kampf(k)
+	print("RAND2071 %d Kämpfe, %d Figuren geprüft, %s" % [n, figuren, "0 Fehler" if fehler == 0 else "%d FEHLER" % fehler])
+	quit(1 if fehler > 0 else 0)
+
+
+func _kampf(foe: String) -> void:
+	var p = Probe.new()
+	p.hero_cls = "FIGHTER"
+	p.merc_cls = "CLERIC"
+	p.foe = foe
+	root.add_child(p)
+	await process_frame
+	p._start(7)
+	for i in 6:
+		await process_frame
+	var kf = p.fight
+	if kf == null:
+		fehler += 1
+		print("FEHLER 2071 %s: kein Kampfort" % foe)
+		return
+	for i in 15:
+		await process_frame
+	var mars = kf.mars
+	for f in mars.fighters():
+		if f.side == "PARTY":
+			f.auto = true
+	mars.set_autopilot(true)
+	if not kf.busy:
+		kf.go_on()
+	var raus := {}     # Kennung -> [Bilder draußen, weitestes px, erstes Bild]
+	var ids := {}
+	var bild := 0
+	var bilder := int(SPIEL_S * 30.0 / ZEIT)
+	while bild < bilder and mars.outcome == "ONGOING":
+		await process_frame
+		bild += 1
+		for f in mars.fighters():
+			if f.side == "PARTY" and f.hp > 0:
+				f.hp = maxi(f.hp, f.max_hp)
+		if not mars.autopilot:
+			mars.set_autopilot(true)
+			if not kf.busy:
+				kf.go_on()
+		var sr: Rect2 = kf.scene_rect()
+		for f in kf.figures.values():
+			if not f.visible or f.down or f.dead_at >= 0:
+				continue
+			ids[String(f.fighter.id)] = true
+			var r := 0.0
+			for c in f.kapseln():
+				for q in [c[0], c[1]]:
+					var sp: Vector2 = kf.screen_of(q)
+					var rpx: float = c[2] / kf.m_per_dp(q) * (sr.size.x / 412.0)
+					r = maxf(r, maxf(maxf(-(sp.x - rpx), sp.x + rpx - sr.size.x), -(sp.y - rpx)))
+			if r > RAUS_PX:
+				var id := String(f.fighter.id)
+				var e: Array = raus.get(id, [0, 0.0, bild])
+				raus[id] = [e[0] + 1, maxf(e[1], r), e[2]]
+	figuren += ids.size()
+	for id in raus:
+		var e: Array = raus[id]
+		print("FEHLER 2071 %s/%s: ab Bild %d (%.1f s), %d Bilder draußen, bis %.0f px" % [foe, id, e[2], e[2] * ZEIT / 30.0, e[0], e[1]])
+		fehler += 1
+	print("RAND2071 %s: %.1f s, %s, %d Figuren, %d draußen" % [foe, bild * ZEIT / 30.0, mars.outcome, ids.size(), raus.size()])
+	p.queue_free()
+	await process_frame
+	await process_frame

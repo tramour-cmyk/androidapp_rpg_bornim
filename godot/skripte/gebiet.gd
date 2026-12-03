@@ -85,6 +85,7 @@ func _ready() -> void:
 	var stamm := "res://daten/" + datei(karte.id)
 	info = JSON.parse_string(FileAccess.get_file_as_string(stamm + "-info.json"))
 	var netz := lade_glb(stamm + ".bin")
+	Messung.schritt("Netz (glTF)")   # 1484 (b)
 	var vorlage := netz.find_child("Kraut_Vorlage", true, false)   # 490: nicht auf der Karte, nur als Vorlage
 	if vorlage:
 		vorlage.get_parent().remove_child(vorlage)
@@ -92,9 +93,11 @@ func _ready() -> void:
 	add_child(netz)
 	male(netz, self)
 	if kraut_netz: male(kraut_netz, null, 1)   # Schablone 1 wie Blueten: ohne Bildschirmlinie
+	Messung.schritt("Stoffe")
 	baue_gruppen(netz)
 	baue_zellen(netz)
 	schlagbaum(karte.flaggen.has("barrier_open"))
+	Messung.schritt("Gruppen, Zellen")
 	var wiese := MeshInstance3D.new()          # Waldboden ausserhalb der Karte: Bodenmaske am Rand fortgesetzt
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(160, 160)
@@ -116,6 +119,7 @@ func _ready() -> void:
 	insel_ohne = insel_liste
 	bereit = true
 	effekte_neu()
+	Messung.schritt("Lampen, Leben, Effekte")
 
 # 814: Effekte der Szene 1 nach DorfEffekte.an (Grafikstufe 698, Testmenue); aus: unser Rauch und die Lichtinseln wie vorher
 func effekte_neu() -> void:

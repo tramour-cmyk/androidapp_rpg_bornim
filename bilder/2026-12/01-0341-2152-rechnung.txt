@@ -1,0 +1,199 @@
+2152 Rechnung kerbe_rechnung_930 (N=1000 je Zelle, glut2.py --kaempfe 3000, Seed wie Test), Spalten: Spiel (glut2) Sieg % · Runden
+== vorher: Stand 164c7696c5 (Felder)
+Wachsoldat         Rudel                    St 1   S 100 (100) ·  4.2 (3.0) FALSCH   N 100 (100) ·  5.1 (2.9) FALSCH
+Wachsoldat         Kobold                   St 1   S 100 (100) ·  2.6 (2.5)   N 100 (100) ·  2.6 (2.7)
+Wachsoldat         Wiedergänger             St 2   S 100 (100) ·  3.5 (3.6)   N 100 (100) ·  3.6 (3.6)
+Wachsoldat         Goblin-Späher            St 2   S 100 (100) ·  3.0 (2.9)   N 100 (100) ·  2.7 (2.8)
+Wachsoldat         Skelett                  St 2   S 100 (100) ·  3.4 (3.5)   N 100 (100) ·  3.2 (3.1)
+Wachsoldat         Wolf+Goblin-Späher       St 2   S  98 ( 99) ·  6.4 (6.3)   N  99 ( 99) ·  5.2 (5.5)
+Wachsoldat         Riesenfledermaus         St 3   S 100 (100) ·  5.2 (5.4)   N 100 ( 99) ·  6.0 (6.6) FALSCH
+Wachsoldat         Kobold+Goblin-Schamane   St 3   S 100 (100) ·  6.2 (6.2)   N 100 (100) ·  4.8 (4.8)
+Wachsoldat         Riesenspinne             St 4   S 100 (100) ·  4.4 (4.8) FALSCH   N 100 (100) ·  4.0 (4.3)
+Wachsoldat         Krogg                    St 4   S 100 (100) ·  5.7 (5.8)   N 100 (100) ·  5.0 (4.7) FALSCH
+Wachsoldat         Grimmzahn                St 5   S 100 (100) ·  6.2 (6.4)   N  98 ( 98) ·  5.5 (5.2)
+Wachsoldat         Grak                     St 6   S 100 (100) ·  6.9 (7.2) FALSCH   N 100 (100) ·  5.7 (5.7)
+Jägerkind          Rudel                    St 1   S  95 ( 97) ·  5.5 (3.2) FALSCH   N  97 ( 98) ·  4.6 (2.6) FALSCH
+Jägerkind          Kobold                   St 1   S 100 (100) ·  2.6 (2.7)   N 100 (100) ·  2.5 (2.6)
+Jägerkind          Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.6 (3.7)
+Jägerkind          Goblin-Späher            St 2   S 100 (100) ·  2.8 (2.7)   N 100 (100) ·  2.2 (2.3)
+Jägerkind          Skelett                  St 2   S  91 ( 93) ·  8.0 (8.1)   N  96 ( 96) ·  5.6 (5.5)
+Jägerkind          Wolf+Goblin-Späher       St 2   S  91 ( 91) ·  5.5 (5.6)   N  89 ( 86) ·  4.4 (4.6)
+Jägerkind          Riesenfledermaus         St 3   S 100 (100) ·  3.3 (3.4)   N  98 ( 99) ·  3.7 (3.8)
+Jägerkind          Kobold+Goblin-Schamane   St 3   S 100 (100) ·  4.8 (4.9)   N 100 (100) ·  3.6 (3.6)
+Jägerkind          Riesenspinne             St 4   S  98 ( 99) ·  4.7 (5.4) FALSCH   N  99 (100) ·  3.5 (3.9) FALSCH
+Jägerkind          Krogg                    St 4   S  84 ( 87) ·  6.4 (6.2) FALSCH   N  93 ( 94) ·  4.2 (4.1)
+Jägerkind          Grimmzahn                St 5   S  91 ( 94) ·  6.7 (6.8) FALSCH   N  94 ( 94) ·  4.7 (4.5)
+Jägerkind          Grak                     St 6   S  97 ( 98) ·  7.5 (7.5)   N  97 ( 97) ·  5.2 (5.0)
+Zauberlehrling     Rudel                    St 1   S  97 ( 98) ·  5.4 (3.4) FALSCH   N  99 ( 99) ·  4.7 (2.6) FALSCH
+Zauberlehrling     Kobold                   St 1   S 100 (100) ·  3.9 (4.0)   N 100 (100) ·  3.7 (3.8)
+Zauberlehrling     Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.7 (3.7)
+Zauberlehrling     Goblin-Späher            St 2   S 100 (100) ·  4.0 (4.0)   N 100 (100) ·  3.5 (3.5)
+Zauberlehrling     Skelett                  St 2   S 100 (100) ·  5.4 (5.4)   N 100 (100) ·  4.1 (4.0)
+Zauberlehrling     Wolf+Goblin-Späher       St 2   S  94 ( 94) ·  6.5 (6.6)   N  95 ( 95) ·  5.0 (5.0)
+Zauberlehrling     Riesenfledermaus         St 3   S  97 ( 96) ·  6.1 (6.5) FALSCH   N  93 ( 92) ·  6.2 (6.5)
+Zauberlehrling     Kobold+Goblin-Schamane   St 3   S  99 (100) · 10.8 (10.8)   N 100 (100) ·  8.0 (8.0)
+Zauberlehrling     Riesenspinne             St 4   S  99 (100) ·  4.6 (5.3) FALSCH   N 100 (100) ·  3.8 (4.0)
+Zauberlehrling     Krogg                    St 4   S  73 ( 78) ·  7.8 (7.5) FALSCH   N  86 ( 88) ·  5.3 (5.1)
+Zauberlehrling     Grimmzahn                St 5   S  82 ( 85) ·  8.3 (8.3) FALSCH   N  89 ( 91) ·  5.9 (5.8)
+Zauberlehrling     Grak                     St 6   S  90 ( 91) ·  9.1 (9.2)   N  94 ( 95) ·  6.3 (6.2)
+Klosterschüler     Rudel                    St 1   S 100 (100) ·  5.6 (4.3) FALSCH   N 100 (100) ·  6.4 (3.8) FALSCH
+Klosterschüler     Kobold                   St 1   S 100 (100) ·  3.1 (3.1)   N 100 (100) ·  3.0 (3.0)
+Klosterschüler     Wiedergänger             St 2   S 100 (100) ·  4.2 (4.5)   N 100 (100) ·  4.3 (4.3)
+Klosterschüler     Goblin-Späher            St 2   S 100 (100) ·  4.1 (4.1)   N 100 (100) ·  3.2 (3.1)
+Klosterschüler     Skelett                  St 2   S 100 (100) ·  3.0 (3.1)   N 100 (100) ·  3.0 (3.1)
+Klosterschüler     Wolf+Goblin-Späher       St 2   S 100 (100) · 10.1 (10.5) FALSCH   N 100 ( 99) ·  7.8 (7.7)
+Klosterschüler     Riesenfledermaus         St 3   S 100 (100) ·  7.0 (7.2)   N 100 (100) ·  8.4 (8.6)
+Klosterschüler     Kobold+Goblin-Schamane   St 3   S 100 (100) ·  7.8 (7.7)   N 100 (100) ·  6.1 (6.0)
+Klosterschüler     Riesenspinne             St 4   S 100 (100) ·  6.1 (6.6) FALSCH   N 100 (100) ·  5.4 (5.6)
+Klosterschüler     Krogg                    St 4   S 100 (100) ·  8.6 (8.4)   N 100 (100) ·  7.6 (7.1) FALSCH
+Klosterschüler     Grimmzahn                St 5   S 100 (100) ·  9.5 (9.9) FALSCH   N 100 (100) ·  8.9 (8.6)
+Klosterschüler     Grak                     St 6   S 100 (100) · 10.1 (10.3)   N 100 (100) ·  8.2 (8.4)
+Kräutersammler     Rudel                    St 1   S  72 ( 77) ·  5.9 (4.2) FALSCH   N  70 ( 71) ·  6.7 (3.8) FALSCH
+Kräutersammler     Kobold                   St 1   S 100 (100) ·  3.7 (3.8)   N 100 (100) ·  3.4 (3.4)
+Kräutersammler     Wiedergänger             St 2   S 100 (100) ·  4.9 (5.1)   N 100 (100) ·  5.0 (5.0)
+Kräutersammler     Goblin-Späher            St 2   S  97 ( 98) ·  4.3 (4.4)   N  99 (100) ·  3.2 (3.1)
+Kräutersammler     Skelett                  St 2   S  42 ( 37) · 10.1 (10.3) FALSCH   N  57 ( 53) ·  8.2 (8.1) FALSCH
+Kräutersammler     Wolf+Goblin-Späher       St 2   S  40 ( 39) ·  7.8 (8.0)   N  56 ( 58) ·  5.4 (5.3)
+Kräutersammler     Riesenfledermaus         St 3   S  97 ( 97) ·  5.0 (5.2)   N  88 ( 85) ·  5.3 (5.6) FALSCH
+Kräutersammler     Kobold+Goblin-Schamane   St 3   S  98 ( 99) ·  6.8 (6.8)   N 100 ( 99) ·  5.7 (5.7)
+Kräutersammler     Riesenspinne             St 4   S  82 ( 83) ·  6.1 (6.6) FALSCH   N  84 ( 84) ·  4.8 (5.0)
+Kräutersammler     Krogg                    St 4   S  55 ( 55) ·  7.9 (7.8)   N  61 ( 68) ·  6.0 (5.9) FALSCH
+Kräutersammler     Grimmzahn                St 5   S  61 ( 59) ·  8.3 (8.3)   N  59 ( 65) ·  6.3 (6.1) FALSCH
+Kräutersammler     Grak                     St 6   S  71 ( 67) ·  9.5 (9.5) FALSCH   N  76 ( 72) ·  6.9 (6.8) FALSCH
+Schmiedelehrling   Rudel                    St 1   S  97 ( 98) ·  4.2 (2.9) FALSCH   N  95 ( 96) ·  4.8 (2.8) FALSCH
+Schmiedelehrling   Kobold                   St 1   S 100 (100) ·  2.5 (2.6)   N 100 (100) ·  2.6 (2.7)
+Schmiedelehrling   Wiedergänger             St 2   S 100 (100) ·  3.6 (3.7)   N 100 (100) ·  3.6 (3.7)
+Schmiedelehrling   Goblin-Späher            St 2   S 100 (100) ·  3.0 (2.9)   N 100 (100) ·  2.8 (2.8)
+Schmiedelehrling   Skelett                  St 2   S 100 (100) ·  2.6 (2.6)   N 100 (100) ·  2.7 (2.8)
+Schmiedelehrling   Wolf+Goblin-Späher       St 2   S  84 ( 84) ·  5.8 (6.0)   N  82 ( 80) ·  4.8 (5.1)
+Schmiedelehrling   Riesenfledermaus         St 3   S  99 ( 99) ·  5.2 (5.4)   N  90 ( 88) ·  5.7 (6.1) FALSCH
+Schmiedelehrling   Kobold+Goblin-Schamane   St 3   S 100 (100) ·  6.3 (6.3)   N 100 (100) ·  4.8 (4.8)
+Schmiedelehrling   Riesenspinne             St 4   S  98 ( 99) ·  4.3 (4.8) FALSCH   N  97 ( 96) ·  3.8 (4.1)
+Schmiedelehrling   Krogg                    St 4   S  85 ( 89) ·  5.6 (5.7) FALSCH   N  89 ( 92) ·  4.5 (4.5)
+Schmiedelehrling   Grimmzahn                St 5   S  89 ( 91) ·  6.0 (6.2)   N  87 ( 87) ·  5.1 (4.8)
+Schmiedelehrling   Grak                     St 6   S  94 ( 94) ·  6.8 (7.0)   N  93 ( 92) ·  5.4 (5.3)
+Herumtreiber       Rudel                    St 1   S  96 ( 97) ·  4.5 (3.2) FALSCH   N  95 ( 95) ·  4.9 (2.7) FALSCH
+Herumtreiber       Kobold                   St 1   S 100 (100) ·  2.7 (2.7)   N 100 (100) ·  2.8 (2.8)
+Herumtreiber       Wiedergänger             St 2   S 100 (100) ·  3.8 (3.9)   N 100 (100) ·  3.8 (3.9)
+Herumtreiber       Goblin-Späher            St 2   S 100 (100) ·  3.2 (3.2)   N 100 (100) ·  2.7 (2.8)
+Herumtreiber       Skelett                  St 2   S  87 ( 90) ·  7.6 (7.6) FALSCH   N  88 ( 90) ·  6.4 (6.5)
+Herumtreiber       Wolf+Goblin-Späher       St 2   S  77 ( 76) ·  6.4 (6.5)   N  81 ( 77) ·  5.0 (5.1) FALSCH
+Herumtreiber       Riesenfledermaus         St 3   S  99 (100) ·  3.8 (4.0)   N  97 ( 97) ·  4.4 (4.3)
+Herumtreiber       Kobold+Goblin-Schamane   St 3   S 100 (100) ·  5.2 (5.3)   N 100 (100) ·  4.4 (4.5)
+Herumtreiber       Riesenspinne             St 4   S  95 ( 97) ·  4.6 (5.2) FALSCH   N  96 ( 95) ·  4.1 (4.3)
+Herumtreiber       Krogg                    St 4   S  79 ( 85) ·  6.1 (6.1) FALSCH   N  84 ( 87) ·  5.1 (4.9)
+Herumtreiber       Grimmzahn                St 5   S  87 ( 84) ·  6.4 (6.7)   N  84 ( 82) ·  5.3 (5.2)
+Herumtreiber       Grak                     St 6   S  89 ( 90) ·  7.5 (7.6)   N  91 ( 89) ·  5.8 (5.8)
+Wanderer           Rudel                    St 1   S  99 ( 99) ·  3.9 (2.8) FALSCH   N  96 ( 97) ·  4.8 (2.8) FALSCH
+Wanderer           Kobold                   St 1   S 100 (100) ·  2.4 (2.4)   N 100 (100) ·  2.4 (2.6)
+Wanderer           Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.3 (3.3)
+Wanderer           Goblin-Späher            St 2   S 100 (100) ·  2.9 (2.9)   N 100 (100) ·  2.6 (2.6)
+Wanderer           Skelett                  St 2   S 100 (100) ·  3.2 (3.3)   N 100 (100) ·  3.0 (2.9)
+Wanderer           Wolf+Goblin-Späher       St 2   S  89 ( 90) ·  5.7 (5.6)   N  85 ( 82) ·  4.7 (5.0) FALSCH
+Wanderer           Riesenfledermaus         St 3   S  99 ( 99) ·  4.8 (5.1)   N  91 ( 91) ·  5.4 (5.8) FALSCH
+Wanderer           Kobold+Goblin-Schamane   St 3   S 100 (100) ·  5.8 (5.6)   N 100 (100) ·  4.5 (4.6)
+Wanderer           Riesenspinne             St 4   S  99 ( 99) ·  4.0 (4.5) FALSCH   N  97 ( 97) ·  3.5 (3.6)
+Wanderer           Krogg                    St 4   S  92 ( 93) ·  5.2 (5.2)   N  92 ( 93) ·  4.4 (4.3)
+Wanderer           Grimmzahn                St 5   S  94 ( 92) ·  5.4 (5.8) FALSCH   N  90 ( 91) ·  4.7 (4.6)
+Wanderer           Grak                     St 6   S  97 ( 96) ·  6.0 (6.5) FALSCH   N  97 ( 95) ·  4.9 (4.9)
+größte Abweichung: S Sieg 5.9 Punkte, Runden 2.39; N Sieg 7.2 Punkte, Runden 2.91
+KERBE930 FALSCH: 52 Abweichungen
+== nachher: 87a23f1974 (Arena)
+Wachsoldat         Rudel                    St 1   S 100 (100) ·  4.2 (3.0) FALSCH   N 100 (100) ·  5.1 (2.9) FALSCH
+Wachsoldat         Kobold                   St 1   S 100 (100) ·  2.6 (2.5)   N 100 (100) ·  2.6 (2.7)
+Wachsoldat         Wiedergänger             St 2   S 100 (100) ·  3.5 (3.6)   N 100 (100) ·  3.6 (3.6)
+Wachsoldat         Goblin-Späher            St 2   S 100 (100) ·  3.0 (2.9)   N 100 (100) ·  2.7 (2.8)
+Wachsoldat         Skelett                  St 2   S 100 (100) ·  3.4 (3.5)   N 100 (100) ·  3.2 (3.1)
+Wachsoldat         Wolf+Goblin-Späher       St 2   S  98 ( 99) ·  6.4 (6.3)   N  99 ( 99) ·  5.2 (5.5)
+Wachsoldat         Riesenfledermaus         St 3   S 100 (100) ·  5.2 (5.4)   N 100 ( 99) ·  6.0 (6.6) FALSCH
+Wachsoldat         Kobold+Goblin-Schamane   St 3   S 100 (100) ·  6.2 (6.2)   N 100 (100) ·  4.8 (4.8)
+Wachsoldat         Riesenspinne             St 4   S 100 (100) ·  4.4 (4.8) FALSCH   N 100 (100) ·  4.0 (4.3)
+Wachsoldat         Krogg                    St 4   S 100 (100) ·  5.7 (5.8)   N 100 (100) ·  5.0 (4.7) FALSCH
+Wachsoldat         Grimmzahn                St 5   S 100 (100) ·  6.2 (6.4)   N  98 ( 98) ·  5.5 (5.2)
+Wachsoldat         Grak                     St 6   S 100 (100) ·  6.9 (7.2) FALSCH   N 100 (100) ·  5.7 (5.7)
+Jägerkind          Rudel                    St 1   S  95 ( 97) ·  5.5 (3.2) FALSCH   N  97 ( 98) ·  4.6 (2.6) FALSCH
+Jägerkind          Kobold                   St 1   S 100 (100) ·  2.6 (2.7)   N 100 (100) ·  2.5 (2.6)
+Jägerkind          Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.6 (3.7)
+Jägerkind          Goblin-Späher            St 2   S 100 (100) ·  2.8 (2.7)   N 100 (100) ·  2.2 (2.3)
+Jägerkind          Skelett                  St 2   S  91 ( 93) ·  8.0 (8.1)   N  96 ( 96) ·  5.6 (5.5)
+Jägerkind          Wolf+Goblin-Späher       St 2   S  91 ( 91) ·  5.5 (5.6)   N  89 ( 86) ·  4.4 (4.6)
+Jägerkind          Riesenfledermaus         St 3   S 100 (100) ·  3.3 (3.4)   N  98 ( 99) ·  3.7 (3.8)
+Jägerkind          Kobold+Goblin-Schamane   St 3   S 100 (100) ·  4.8 (4.9)   N 100 (100) ·  3.6 (3.6)
+Jägerkind          Riesenspinne             St 4   S  98 ( 99) ·  4.7 (5.4) FALSCH   N  99 (100) ·  3.5 (3.9) FALSCH
+Jägerkind          Krogg                    St 4   S  83 ( 87) ·  6.4 (6.2) FALSCH   N  93 ( 94) ·  4.2 (4.1)
+Jägerkind          Grimmzahn                St 5   S  91 ( 94) ·  6.6 (6.8) FALSCH   N  94 ( 94) ·  4.7 (4.5)
+Jägerkind          Grak                     St 6   S  97 ( 98) ·  7.4 (7.5)   N  97 ( 97) ·  5.2 (5.0)
+Zauberlehrling     Rudel                    St 1   S  97 ( 98) ·  5.4 (3.4) FALSCH   N  99 ( 99) ·  4.7 (2.6) FALSCH
+Zauberlehrling     Kobold                   St 1   S 100 (100) ·  3.9 (4.0)   N 100 (100) ·  3.7 (3.8)
+Zauberlehrling     Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.7 (3.7)
+Zauberlehrling     Goblin-Späher            St 2   S 100 (100) ·  4.0 (4.0)   N 100 (100) ·  3.5 (3.5)
+Zauberlehrling     Skelett                  St 2   S 100 (100) ·  5.4 (5.4)   N 100 (100) ·  4.1 (4.0)
+Zauberlehrling     Wolf+Goblin-Späher       St 2   S  94 ( 94) ·  6.5 (6.6)   N  95 ( 95) ·  5.0 (5.0)
+Zauberlehrling     Riesenfledermaus         St 3   S  97 ( 96) ·  6.1 (6.5) FALSCH   N  93 ( 92) ·  6.2 (6.5)
+Zauberlehrling     Kobold+Goblin-Schamane   St 3   S  99 (100) · 10.8 (10.8)   N 100 (100) ·  8.0 (8.0)
+Zauberlehrling     Riesenspinne             St 4   S  99 (100) ·  4.6 (5.3) FALSCH   N 100 (100) ·  3.8 (4.0)
+Zauberlehrling     Krogg                    St 4   S  73 ( 78) ·  7.8 (7.5) FALSCH   N  86 ( 88) ·  5.3 (5.1)
+Zauberlehrling     Grimmzahn                St 5   S  82 ( 85) ·  8.3 (8.3) FALSCH   N  89 ( 91) ·  5.9 (5.8)
+Zauberlehrling     Grak                     St 6   S  90 ( 91) ·  9.1 (9.2)   N  94 ( 95) ·  6.3 (6.2)
+Klosterschüler     Rudel                    St 1   S 100 (100) ·  5.6 (4.3) FALSCH   N 100 (100) ·  6.4 (3.8) FALSCH
+Klosterschüler     Kobold                   St 1   S 100 (100) ·  3.1 (3.1)   N 100 (100) ·  3.0 (3.0)
+Klosterschüler     Wiedergänger             St 2   S 100 (100) ·  4.2 (4.5)   N 100 (100) ·  4.3 (4.3)
+Klosterschüler     Goblin-Späher            St 2   S 100 (100) ·  4.1 (4.1)   N 100 (100) ·  3.2 (3.1)
+Klosterschüler     Skelett                  St 2   S 100 (100) ·  3.0 (3.1)   N 100 (100) ·  3.0 (3.1)
+Klosterschüler     Wolf+Goblin-Späher       St 2   S 100 (100) · 10.1 (10.5) FALSCH   N 100 ( 99) ·  7.8 (7.7)
+Klosterschüler     Riesenfledermaus         St 3   S 100 (100) ·  7.0 (7.2)   N 100 (100) ·  8.4 (8.6)
+Klosterschüler     Kobold+Goblin-Schamane   St 3   S 100 (100) ·  7.8 (7.7)   N 100 (100) ·  6.1 (6.0)
+Klosterschüler     Riesenspinne             St 4   S 100 (100) ·  6.1 (6.6) FALSCH   N 100 (100) ·  5.4 (5.6)
+Klosterschüler     Krogg                    St 4   S 100 (100) ·  8.6 (8.4)   N 100 (100) ·  7.6 (7.1) FALSCH
+Klosterschüler     Grimmzahn                St 5   S 100 (100) ·  9.5 (9.9) FALSCH   N 100 (100) ·  8.9 (8.6)
+Klosterschüler     Grak                     St 6   S 100 (100) · 10.1 (10.3)   N 100 (100) ·  8.2 (8.4)
+Kräutersammler     Rudel                    St 1   S  72 ( 77) ·  5.9 (4.2) FALSCH   N  70 ( 71) ·  6.7 (3.8) FALSCH
+Kräutersammler     Kobold                   St 1   S 100 (100) ·  3.7 (3.8)   N 100 (100) ·  3.4 (3.4)
+Kräutersammler     Wiedergänger             St 2   S 100 (100) ·  4.9 (5.1)   N 100 (100) ·  5.0 (5.0)
+Kräutersammler     Goblin-Späher            St 2   S  97 ( 98) ·  4.3 (4.4)   N  99 (100) ·  3.2 (3.1)
+Kräutersammler     Skelett                  St 2   S  42 ( 37) · 10.1 (10.3) FALSCH   N  57 ( 53) ·  8.2 (8.1) FALSCH
+Kräutersammler     Wolf+Goblin-Späher       St 2   S  40 ( 39) ·  7.8 (8.0)   N  56 ( 58) ·  5.4 (5.3)
+Kräutersammler     Riesenfledermaus         St 3   S  97 ( 97) ·  5.0 (5.2)   N  88 ( 85) ·  5.3 (5.6) FALSCH
+Kräutersammler     Kobold+Goblin-Schamane   St 3   S  98 ( 99) ·  6.8 (6.8)   N 100 ( 99) ·  5.7 (5.7)
+Kräutersammler     Riesenspinne             St 4   S  82 ( 83) ·  6.1 (6.6) FALSCH   N  84 ( 84) ·  4.8 (5.0)
+Kräutersammler     Krogg                    St 4   S  55 ( 55) ·  7.9 (7.8)   N  61 ( 68) ·  6.0 (5.9) FALSCH
+Kräutersammler     Grimmzahn                St 5   S  61 ( 59) ·  8.3 (8.3)   N  59 ( 65) ·  6.3 (6.1) FALSCH
+Kräutersammler     Grak                     St 6   S  71 ( 67) ·  9.5 (9.5) FALSCH   N  76 ( 72) ·  6.9 (6.8) FALSCH
+Schmiedelehrling   Rudel                    St 1   S  97 ( 98) ·  4.2 (2.9) FALSCH   N  95 ( 96) ·  4.8 (2.8) FALSCH
+Schmiedelehrling   Kobold                   St 1   S 100 (100) ·  2.5 (2.6)   N 100 (100) ·  2.6 (2.7)
+Schmiedelehrling   Wiedergänger             St 2   S 100 (100) ·  3.6 (3.7)   N 100 (100) ·  3.6 (3.7)
+Schmiedelehrling   Goblin-Späher            St 2   S 100 (100) ·  3.0 (2.9)   N 100 (100) ·  2.8 (2.8)
+Schmiedelehrling   Skelett                  St 2   S 100 (100) ·  2.6 (2.6)   N 100 (100) ·  2.7 (2.8)
+Schmiedelehrling   Wolf+Goblin-Späher       St 2   S  84 ( 84) ·  5.8 (6.0)   N  82 ( 80) ·  4.8 (5.1)
+Schmiedelehrling   Riesenfledermaus         St 3   S  99 ( 99) ·  5.2 (5.4)   N  90 ( 88) ·  5.7 (6.1) FALSCH
+Schmiedelehrling   Kobold+Goblin-Schamane   St 3   S 100 (100) ·  6.3 (6.3)   N 100 (100) ·  4.8 (4.8)
+Schmiedelehrling   Riesenspinne             St 4   S  98 ( 99) ·  4.3 (4.8) FALSCH   N  97 ( 96) ·  3.8 (4.1)
+Schmiedelehrling   Krogg                    St 4   S  85 ( 89) ·  5.6 (5.7) FALSCH   N  89 ( 92) ·  4.5 (4.5)
+Schmiedelehrling   Grimmzahn                St 5   S  89 ( 91) ·  6.0 (6.2)   N  87 ( 87) ·  5.1 (4.8)
+Schmiedelehrling   Grak                     St 6   S  94 ( 94) ·  6.8 (7.0)   N  93 ( 92) ·  5.4 (5.3)
+Herumtreiber       Rudel                    St 1   S  96 ( 97) ·  4.5 (3.2) FALSCH   N  95 ( 95) ·  4.9 (2.7) FALSCH
+Herumtreiber       Kobold                   St 1   S 100 (100) ·  2.7 (2.7)   N 100 (100) ·  2.8 (2.8)
+Herumtreiber       Wiedergänger             St 2   S 100 (100) ·  3.8 (3.9)   N 100 (100) ·  3.8 (3.9)
+Herumtreiber       Goblin-Späher            St 2   S 100 (100) ·  3.2 (3.2)   N 100 (100) ·  2.7 (2.8)
+Herumtreiber       Skelett                  St 2   S  87 ( 90) ·  7.6 (7.6) FALSCH   N  88 ( 90) ·  6.4 (6.5)
+Herumtreiber       Wolf+Goblin-Späher       St 2   S  77 ( 76) ·  6.4 (6.5)   N  81 ( 77) ·  5.0 (5.1) FALSCH
+Herumtreiber       Riesenfledermaus         St 3   S  99 (100) ·  3.8 (4.0)   N  97 ( 97) ·  4.4 (4.3)
+Herumtreiber       Kobold+Goblin-Schamane   St 3   S 100 (100) ·  5.2 (5.3)   N 100 (100) ·  4.4 (4.5)
+Herumtreiber       Riesenspinne             St 4   S  95 ( 97) ·  4.6 (5.2) FALSCH   N  96 ( 95) ·  4.1 (4.3)
+Herumtreiber       Krogg                    St 4   S  79 ( 85) ·  6.1 (6.1) FALSCH   N  84 ( 87) ·  5.1 (4.9)
+Herumtreiber       Grimmzahn                St 5   S  87 ( 84) ·  6.4 (6.7)   N  84 ( 82) ·  5.3 (5.2)
+Herumtreiber       Grak                     St 6   S  89 ( 90) ·  7.5 (7.6)   N  91 ( 89) ·  5.8 (5.8)
+Wanderer           Rudel                    St 1   S  99 ( 99) ·  3.9 (2.8) FALSCH   N  96 ( 97) ·  4.8 (2.8) FALSCH
+Wanderer           Kobold                   St 1   S 100 (100) ·  2.4 (2.4)   N 100 (100) ·  2.4 (2.6)
+Wanderer           Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.3 (3.3)
+Wanderer           Goblin-Späher            St 2   S 100 (100) ·  2.9 (2.9)   N 100 (100) ·  2.6 (2.6)
+Wanderer           Skelett                  St 2   S 100 (100) ·  3.2 (3.3)   N 100 (100) ·  3.0 (2.9)
+Wanderer           Wolf+Goblin-Späher       St 2   S  89 ( 90) ·  5.7 (5.6)   N  85 ( 82) ·  4.7 (5.0) FALSCH
+Wanderer           Riesenfledermaus         St 3   S  99 ( 99) ·  4.8 (5.1)   N  91 ( 91) ·  5.4 (5.8) FALSCH
+Wanderer           Kobold+Goblin-Schamane   St 3   S 100 (100) ·  5.8 (5.6)   N 100 (100) ·  4.5 (4.6)
+Wanderer           Riesenspinne             St 4   S  99 ( 99) ·  4.0 (4.5) FALSCH   N  97 ( 97) ·  3.5 (3.6)
+Wanderer           Krogg                    St 4   S  92 ( 93) ·  5.2 (5.2)   N  92 ( 93) ·  4.4 (4.3)
+Wanderer           Grimmzahn                St 5   S  94 ( 92) ·  5.4 (5.8) FALSCH   N  90 ( 91) ·  4.7 (4.6)
+Wanderer           Grak                     St 6   S  97 ( 96) ·  6.0 (6.5) FALSCH   N  97 ( 95) ·  4.9 (4.9)
+größte Abweichung: S Sieg 5.9 Punkte, Runden 2.39; N Sieg 7.2 Punkte, Runden 2.91
+KERBE930 FALSCH: 52 Abweichungen

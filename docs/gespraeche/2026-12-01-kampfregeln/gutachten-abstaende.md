@@ -1,0 +1,10 @@
+# Gutachten Abstände (unabhängiger Gutachter, 01.12., 11:30, im Auftrag Chef 11:28)
+
+Stichproben Sokrates 11:30 an main: arena.gd 84–89 (nah, wenn die größere der beiden Reichweiten reicht), kerbe.gd 6 (ein Abstand je Gegner zur ganzen Gruppe), DESIGN-KAMPF 341 („mittel“ ist dort eine Waffenlänge), werte.json 14 (Kerben aus) stimmen.
+
+1. Bruchstellen der Vorlage 11:22: aus wessen Sicht gemessen wird, fehlt; „nah“ gilt heute für beide, auch wenn nur der Längere reicht; Umriss rechnet mit Kreis statt Kapsel (Krogg 3,65 × 1,41 m); Netz, Umreißen, Festsaugen sind keine gemeinsame Regel; „mein Angriff erreicht ihn“ macht einen Bogen auf 20 m zu „nah“ (muss „Nahangriff“ heißen); keine Schussweite.
+2. Widersprüche: „mittel“ doppelt (Waffenlänge und Abstand); „fern“ wechselt die Bedeutung; Kerbenregeln (Wachschuss je Feld, Lösen auf fern, Schleudern auf fern) brauchen einen Schritt als Einheit; „ein Zug“ mit oder ohne Schlag offen; Fliehen braucht Rand; Wartende, die sich bewegen, lassen das Wort an der Grenze springen (Spielraum nötig).
+3. Handy: Wort allein reicht nicht; beim Planen zwei Bodenringe am Helden („Schlag reicht“, „Weg und Schlag reichen“), beim Antippen der Bedrohungsring des Gegners, Zeichen „gebunden“, Wegvorschau.
+4. Gegenvorschlag: Sicht der Figur am Zug; nah = mein Nahangriff reicht; mittel = Weg und Schlag in diesem Zug; fern = Rest, fliehen am Rand; „gebunden“ für Griff, Netz, Festsaugen, Liegen; Weg in Schritten fester Länge; Waffenlängen ohne „mittel“; Kapsel statt Kreis. Gegenargument: Wort wechselt ohne Bewegung (Netz nimmt Kerbe), zwei Ringe bringen Unruhe; Antwort: ehrlicher Wechsel ist Information, Ringe nur beim Planen.
+5. Reihenfolge der Festlegungen: Glossar (Sicht, mittel, gebunden); „ein Zug“ und Schrittlänge; Reichweite je Angriff auch für Gegner, Schussweite, Kapsel; Auslöser in Schritten (Wachschuss, Gegenschlag, Lauern, Lösen, Nachsetzen, Schleudern, Netz); Rand und Flucht; Abstand je Paar für Gefährten und Söldner; Bild der Ringe, dann Rechnung 444, dann Film.
+Nicht gefunden: Regel für Zauberreichweite; Tempo für Gefährten.

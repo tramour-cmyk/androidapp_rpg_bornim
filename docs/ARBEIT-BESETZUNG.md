@@ -2,14 +2,13 @@
 
 **Wer gerade woran** (98.5). Schreibt `tools/lauf.py --besetzung` bei jedem Lauf von Ford aus `list_sessions` (Ford 2 Jerrys Zeilen), bis ein Werkzeug es übernimmt (D13.6); sonst niemand. Laufend = `working`/`blocked`, `updated_at` jünger als 60 Minuten oder offener Wecker.
 
-**Stand:** 30.11., 11:04 (lauf.py)
+**Stand:** 03.12., 01:40 (lauf.py)
 
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
-| Wache | [Wache – Betrieb (30.11., 04:37)](https://claude.ai/code/session_01Hmoj797dRZsUFca6JPmkfa) | Betrieb | – | 30.11., 04:38 |
-| Technik | [Alma – frei – B302 – Vorgang B302](https://claude.ai/code/session_01Hmoj79R69Y1ZxfeBajJJye) | 302 | – | 30.11., 08:46 |
-| Figur | [Britta – in Arbeit – 1676 – angelegter Umhang des Helden deckt den rechten …](https://claude.ai/code/session_01Hmoj75XEdMJGsorcUrgy1X) | 1676 | – | 30.11., 09:05 |
-| Disponent | [Disponent – Büro (30.11., 09:23)](https://claude.ai/code/session_01Hmoj75Q2Yf1xwkqmzbiWpc) | Betrieb | – | 30.11., 09:23 |
-| Alter Ego | [Alter Ego – Supervisor (30.11.)](https://claude.ai/code/session_01Hmoj79itDFCtV3hbgKYob4) | Betrieb | – | 30.11., 09:24 |
-| Figur | [Zita – wartet – 2032 – Rowena: rechte Finger auf dem Gürtel dunkel …](https://claude.ai/code/session_01Hmoj78icpFCo8tGQEW2ZL7) | 2032 | – | 30.11., 10:05 |
-| Prüfer | [Holger – Prüfer – frei](https://claude.ai/code/session_01Hmoj78nN2zokrnxuUcyiZW) | Betrieb | – | 30.11., 10:25 |
+| Wache | [Wache – Betrieb (01.12., 10:52)](https://claude.ai/code/session_01Hmoj79dvKbmDCFy2UDp5UW) | Betrieb | – | 01.12., 10:52 |
+| Disponent | [Disponent – Büro (02.12., 20:53)](https://claude.ai/code/session_01Hmoj761qa5smwd93QT1iZ6) | Betrieb | – | 02.12., 20:52 |
+| Sokrates | [Sokrates – Leitung (02.12.)](https://claude.ai/code/session_01Hmoj79xpNNuhSMRybDPy41) | Betrieb | – | 02.12., 20:54 |
+| Technik | [Britta – wartet – 1720 – Frage: Brunnendach fehlt, Wald rot](https://claude.ai/code/session_01Hmoj76wMyE3Jo6BVzx1oYV) | 1720 | claude/spike-1720-vordergrund | 02.12., 23:22 |
+| Prüfer | [Arne – Prüfer – frei](https://claude.ai/code/session_01Hmoj7891EmBk951SixF2K6) | Betrieb | – | 03.12., 00:16 |
+| Arbeitsplaner | [Dennis – in Arbeit – 2188.3 – Draufsicht-Film aus der Spiel-Ebene](https://claude.ai/code/session_01Hmoj778HnsMSm6EyA8a8J5) | 2188.3 | – | 03.12., 00:44 |

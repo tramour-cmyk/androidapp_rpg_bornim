@@ -149,6 +149,8 @@ def pruefen(text):
     bea = _feld(text, 4, "Beachte") or ""
     punkte = [z for z in bea.splitlines() if re.match(r"\s*(?:[-*•]|\d+[.)])\s", z)]
     if len(punkte) > 5: f.append("Feld 4 „Beachte“ hat %d Punkte, höchstens fünf" % len(punkte))
+    if re.search(r"(?m)^## Auftrag\b", text):  # 2129 (R136, 1728): das Werkzeug setzt den Kopf; ein zweiter gilt nicht (AUFTRAG_KOPF)
+        f.append("Text trägt eine eigene Zeile „## Auftrag“: weglassen, den Kopf „## Auftrag (TT.MM., HH:MM)“ setzt das Werkzeug")
     return f + inhalt_fehler(text)
 
 def eintragen(nr, text, treffer=None, wieder=False):

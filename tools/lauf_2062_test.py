@@ -57,6 +57,10 @@ try:
     kopf, rest = open(li, encoding="utf-8").read().split(SEP, 1)
     rest = re.sub(r"\A(\|[^\n]*\n)+", "", rest)
     open(li, "w", encoding="utf-8").write(kopf + SEP + "| 9302 | Test 2062 9302 | 3 | E Figuren | M | – | – | – | *startbar* | *–* | *0* | *–* |\n" + rest)
+    # 2129: ohne lebende Vorgangsdateien und Rotbuch (offene Übergaben und rote Godot-Läufe brachten weitere Taten; über dem
+    # 2-KB-Budget, 0d016534d0, kürzt konsole() START auf 100 Zeichen, die Nr fehlt dann)
+    for v in glob.glob(os.path.join(A, "docs", "vorgang", "*.md")): os.remove(v)
+    open(os.path.join(A, "tools", "rotbuch.py"), "w").write("")  # 2129: rotbuch.py fragt die GitHub-API (ROTBUCH-Zeilen je nach Tag)
     open(os.path.join(A, "docs", "vorgang", "9302.md"), "w", encoding="utf-8").write(datei("9302"))
     rd = os.path.join(d, "rest.txt")
     ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t", BORNIM_OHNE_PUSH="1",

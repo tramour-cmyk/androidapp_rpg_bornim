@@ -1,0 +1,14 @@
+2086 (b) Held im Dorf: Bewegungen 213 -> 276 ms (Prüfer 30.11., 11:53). Rechner (Lavapipe, kalt, leute_laden_2086 --roh), 30.11., 13:40–13:50.
+Zeiten in ms vom Rechner, nur das Verhältnis zählt. Held = erste Figur im Dorf. „Bew. Datei“ (bewegungen.bin einmal lesen) schwankt 130–190 und ist alt wie neu gleich.
+
+Ursache: 782701c93d (heldfigur.gd bewegungen): beim ersten Bau einer Skelett-Kennung wird die gebaute Bibliothek Vorlage, die Figur
+bekommt eine Kopie; das ist eine Kopie mehr als vorher („Bew. kopieren“). Der Held teilt seine Kennung mit den Männern des Dorfs
+(Kennung b8556d: Held, jorin, pim, bram, borin, aldric, osric, garrick): seine Vorlage ersetzt deren eigenen Bau.
+
+Lauf            Held Bew. kopieren  Held Bew. ohne Datei  jorin Bew.  Dorf Bew. aller Figuren ohne Datei
+alt 76ce496d58  39 / 52 / 50        67 / 89 / 85          62/62/70    369 / 447 / 451   (Mittel 422)
+neu 782701c93d  65 / 57 / 66        99 / 88 / 100         18/17/18    254 / 222 / 249   (Mittel 242)
+Versuch B       52 / 43 / 60        88 / 75 / 104         76/84/93    307 / 293 / 344   (Mittel 315)
+
+Versuch B (nicht übernommen): Held baut ohne Vorlage (wie vor 2086), Vorlage erst beim zweiten Bau derselben Kennung; dann baut
+jorin neu. Held nicht messbar schneller (Mittel 89 gegen 96), Dorf gesamt 73 ms langsamer als neu. Darum zurückgenommen, Frage.

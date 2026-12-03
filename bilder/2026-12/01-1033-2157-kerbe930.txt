@@ -1,0 +1,147 @@
+2157 (Fenja, 01.12., 10:33): kerbe_rechnung_930.gd am Stand 03097c4980 (glut2.py --kaempfe 3000 --json, im Ordner godot je Gegner KERBE=<json> N=1000 NUR=<Gegner> godot --headless -s res://tests/kerbe_rechnung_930.gd). Zeilen mit FALSCH: 46 von 96; Halbzellen 66.
+
+## NUR=Rudel
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Rudel                    St 1   S 100 (100) ·  4.2 (4.3)   N 100 (100) ·  5.1 (4.5) FALSCH
+Jägerkind          Rudel                    St 1   S  95 ( 97) ·  5.5 (4.7) FALSCH   N  97 ( 97) ·  4.6 (4.2) FALSCH
+Zauberlehrling     Rudel                    St 1   S  97 ( 98) ·  5.4 (5.0) FALSCH   N  99 ( 98) ·  4.7 (4.2) FALSCH
+Klosterschüler     Rudel                    St 1   S 100 (100) ·  5.6 (5.5)   N 100 (100) ·  6.4 (5.6) FALSCH
+Kräutersammler     Rudel                    St 1   S  72 ( 79) ·  5.9 (5.4) FALSCH   N  70 ( 77) ·  6.7 (5.5) FALSCH
+Schmiedelehrling   Rudel                    St 1   S  97 ( 98) ·  4.2 (4.2)   N  95 ( 96) ·  4.8 (4.4) FALSCH
+Herumtreiber       Rudel                    St 1   S  96 ( 97) ·  4.5 (4.3)   N  95 ( 95) ·  4.9 (4.5) FALSCH
+Wanderer           Rudel                    St 1   S  99 ( 99) ·  3.9 (4.0)   N  96 ( 96) ·  4.8 (4.3) FALSCH
+größte Abweichung: S Sieg 6.6 Punkte, Runden 0.88; N Sieg 7.4 Punkte, Runden 1.22
+KERBE930 FALSCH: 11 Abweichungen
+
+## NUR=Kobold
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Kobold                   St 1   S 100 (100) ·  2.6 (2.6)   N 100 (100) ·  2.6 (2.5)
+Wachsoldat         Kobold+Goblin-Schamane   St 3   S 100 (100) ·  6.2 (5.8) FALSCH   N 100 (100) ·  4.8 (4.7)
+Jägerkind          Kobold                   St 1   S 100 (100) ·  2.6 (2.8)   N 100 (100) ·  2.5 (2.3)
+Jägerkind          Kobold+Goblin-Schamane   St 3   S 100 (100) ·  4.8 (4.7)   N 100 (100) ·  3.6 (3.5)
+Zauberlehrling     Kobold                   St 1   S 100 (100) ·  3.9 (3.8)   N 100 (100) ·  3.7 (3.4)
+Zauberlehrling     Kobold+Goblin-Schamane   St 3   S  99 (100) · 10.8 (10.2) FALSCH   N 100 (100) ·  8.0 (7.7) FALSCH
+Klosterschüler     Kobold                   St 1   S 100 (100) ·  3.1 (3.2)   N 100 (100) ·  3.0 (3.0)
+Klosterschüler     Kobold+Goblin-Schamane   St 3   S 100 (100) ·  7.8 (7.4) FALSCH   N 100 (100) ·  6.1 (6.0)
+Kräutersammler     Kobold                   St 1   S 100 (100) ·  3.7 (3.8)   N 100 (100) ·  3.4 (3.3)
+Kräutersammler     Kobold+Goblin-Schamane   St 3   S  98 (100) ·  6.8 (6.6)   N 100 ( 99) ·  5.7 (5.4)
+Schmiedelehrling   Kobold                   St 1   S 100 (100) ·  2.5 (2.6)   N 100 (100) ·  2.6 (2.5)
+Schmiedelehrling   Kobold+Goblin-Schamane   St 3   S 100 (100) ·  6.3 (5.8) FALSCH   N 100 (100) ·  4.8 (4.8)
+Herumtreiber       Kobold                   St 1   S 100 (100) ·  2.7 (2.7)   N 100 (100) ·  2.8 (2.6)
+Herumtreiber       Kobold+Goblin-Schamane   St 3   S 100 (100) ·  5.2 (5.2)   N 100 (100) ·  4.4 (4.3)
+Wanderer           Kobold                   St 1   S 100 (100) ·  2.4 (2.5)   N 100 (100) ·  2.4 (2.3)
+Wanderer           Kobold+Goblin-Schamane   St 3   S 100 (100) ·  5.8 (5.4) FALSCH   N 100 (100) ·  4.5 (4.4)
+größte Abweichung: S Sieg 1.3 Punkte, Runden 0.62; N Sieg 0.2 Punkte, Runden 0.32
+KERBE930 FALSCH: 6 Abweichungen
+
+## NUR=Wiedergänger
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Wiedergänger             St 2   S 100 (100) ·  3.5 (3.7)   N 100 (100) ·  3.6 (3.6)
+Jägerkind          Wiedergänger             St 2   S 100 (100) ·  3.3 (3.2)   N 100 (100) ·  3.6 (3.6)
+Zauberlehrling     Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.7 (3.6)
+Klosterschüler     Wiedergänger             St 2   S 100 (100) ·  4.2 (4.4)   N 100 (100) ·  4.3 (4.3)
+Kräutersammler     Wiedergänger             St 2   S 100 (100) ·  4.9 (5.0)   N 100 (100) ·  5.0 (4.9)
+Schmiedelehrling   Wiedergänger             St 2   S 100 (100) ·  3.6 (3.7)   N 100 (100) ·  3.6 (3.6)
+Herumtreiber       Wiedergänger             St 2   S 100 (100) ·  3.8 (3.9)   N 100 (100) ·  3.8 (3.8)
+Wanderer           Wiedergänger             St 2   S 100 (100) ·  3.3 (3.4)   N 100 (100) ·  3.3 (3.3)
+größte Abweichung: S Sieg 0.0 Punkte, Runden 0.18; N Sieg 0.0 Punkte, Runden 0.08
+KERBE930 gut: 0 Abweichungen
+
+## NUR=Goblin-Späher
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Goblin-Späher            St 2   S 100 (100) ·  3.0 (2.9)   N 100 (100) ·  2.7 (2.5)
+Wachsoldat         Wolf+Goblin-Späher       St 2   S  98 ( 99) ·  6.4 (6.2)   N  99 ( 99) ·  5.2 (5.0)
+Jägerkind          Goblin-Späher            St 2   S 100 (100) ·  2.8 (2.7)   N 100 (100) ·  2.2 (2.1)
+Jägerkind          Wolf+Goblin-Späher       St 2   S  91 ( 93) ·  5.5 (5.6)   N  89 ( 93) ·  4.4 (4.3) FALSCH
+Zauberlehrling     Goblin-Späher            St 2   S 100 (100) ·  4.0 (4.0)   N 100 (100) ·  3.5 (3.3)
+Zauberlehrling     Wolf+Goblin-Späher       St 2   S  94 ( 96) ·  6.5 (6.5)   N  95 ( 97) ·  5.0 (4.7)
+Klosterschüler     Goblin-Späher            St 2   S 100 (100) ·  4.1 (3.7) FALSCH   N 100 (100) ·  3.2 (2.9)
+Klosterschüler     Wolf+Goblin-Späher       St 2   S 100 (100) · 10.1 (9.4) FALSCH   N 100 ( 99) ·  7.8 (7.3) FALSCH
+Kräutersammler     Goblin-Späher            St 2   S  97 ( 99) ·  4.3 (4.2)   N  99 (100) ·  3.2 (3.1)
+Kräutersammler     Wolf+Goblin-Späher       St 2   S  40 ( 57) ·  7.8 (7.9) FALSCH   N  56 ( 65) ·  5.4 (5.5) FALSCH
+Schmiedelehrling   Goblin-Späher            St 2   S 100 (100) ·  3.0 (3.0)   N 100 (100) ·  2.8 (2.5)
+Schmiedelehrling   Wolf+Goblin-Späher       St 2   S  84 ( 88) ·  5.8 (6.0) FALSCH   N  82 ( 88) ·  4.8 (4.8) FALSCH
+Herumtreiber       Goblin-Späher            St 2   S 100 (100) ·  3.2 (3.2)   N 100 (100) ·  2.7 (2.5)
+Herumtreiber       Wolf+Goblin-Späher       St 2   S  77 ( 84) ·  6.4 (6.4) FALSCH   N  81 ( 86) ·  5.0 (4.9) FALSCH
+Wanderer           Goblin-Späher            St 2   S 100 (100) ·  2.9 (2.8)   N 100 (100) ·  2.6 (2.4)
+Wanderer           Wolf+Goblin-Späher       St 2   S  89 ( 92) ·  5.7 (5.7)   N  85 ( 90) ·  4.7 (4.6) FALSCH
+größte Abweichung: S Sieg 16.7 Punkte, Runden 0.73; N Sieg 9.0 Punkte, Runden 0.50
+KERBE930 FALSCH: 11 Abweichungen
+
+## NUR=Skelett
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Skelett                  St 2   S 100 (100) ·  3.4 (3.5)   N 100 (100) ·  3.2 (3.2)
+Jägerkind          Skelett                  St 2   S  91 ( 93) ·  8.0 (8.0)   N  96 ( 97) ·  5.6 (5.6)
+Zauberlehrling     Skelett                  St 2   S 100 (100) ·  5.4 (5.4)   N 100 (100) ·  4.1 (4.0)
+Klosterschüler     Skelett                  St 2   S 100 (100) ·  3.0 (3.1)   N 100 (100) ·  3.0 (3.1)
+Kräutersammler     Skelett                  St 2   S  42 ( 41) · 10.1 (10.2)   N  57 ( 57) ·  8.2 (8.1)
+Schmiedelehrling   Skelett                  St 2   S 100 (100) ·  2.6 (2.6)   N 100 (100) ·  2.7 (2.7)
+Herumtreiber       Skelett                  St 2   S  87 ( 88) ·  7.6 (7.6)   N  88 ( 91) ·  6.4 (6.5) FALSCH
+Wanderer           Skelett                  St 2   S 100 (100) ·  3.2 (3.3)   N 100 (100) ·  3.0 (3.0)
+größte Abweichung: S Sieg 1.9 Punkte, Runden 0.11; N Sieg 3.4 Punkte, Runden 0.08
+KERBE930 FALSCH: 1 Abweichungen
+
+## NUR=Riesenfledermaus
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Riesenfledermaus         St 3   S 100 (100) ·  5.2 (5.2)   N 100 ( 99) ·  6.0 (6.1)
+Jägerkind          Riesenfledermaus         St 3   S 100 (100) ·  3.3 (3.3)   N  98 ( 98) ·  3.7 (3.8)
+Zauberlehrling     Riesenfledermaus         St 3   S  97 ( 97) ·  6.1 (6.2)   N  93 ( 93) ·  6.2 (6.2)
+Klosterschüler     Riesenfledermaus         St 3   S 100 (100) ·  7.0 (6.9)   N 100 (100) ·  8.4 (8.2)
+Kräutersammler     Riesenfledermaus         St 3   S  97 ( 97) ·  5.0 (5.0)   N  88 ( 88) ·  5.3 (5.4)
+Schmiedelehrling   Riesenfledermaus         St 3   S  99 ( 99) ·  5.2 (5.2)   N  90 ( 90) ·  5.7 (5.7)
+Herumtreiber       Riesenfledermaus         St 3   S  99 (100) ·  3.8 (3.8)   N  97 ( 97) ·  4.4 (4.4)
+Wanderer           Riesenfledermaus         St 3   S  99 ( 99) ·  4.8 (4.8)   N  91 ( 92) ·  5.4 (5.4)
+größte Abweichung: S Sieg 0.3 Punkte, Runden 0.09; N Sieg 0.7 Punkte, Runden 0.19
+KERBE930 gut: 0 Abweichungen
+
+## NUR=Riesenspinne
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Riesenspinne             St 4   S 100 (100) ·  4.4 (4.7)   N 100 (100) ·  4.0 (4.0)
+Jägerkind          Riesenspinne             St 4   S  98 (100) ·  4.7 (5.2) FALSCH   N  99 (100) ·  3.5 (3.7)
+Zauberlehrling     Riesenspinne             St 4   S  99 (100) ·  4.6 (5.0) FALSCH   N 100 (100) ·  3.8 (3.9)
+Klosterschüler     Riesenspinne             St 4   S 100 (100) ·  6.1 (6.2)   N 100 (100) ·  5.4 (5.2)
+Kräutersammler     Riesenspinne             St 4   S  82 ( 85) ·  6.1 (6.2) FALSCH   N  84 ( 89) ·  4.8 (5.0) FALSCH
+Schmiedelehrling   Riesenspinne             St 4   S  98 ( 99) ·  4.3 (4.6) FALSCH   N  97 ( 97) ·  3.8 (3.9)
+Herumtreiber       Riesenspinne             St 4   S  95 ( 98) ·  4.6 (4.9)   N  96 ( 97) ·  4.1 (4.0)
+Wanderer           Riesenspinne             St 4   S  99 ( 99) ·  4.0 (4.3)   N  97 ( 98) ·  3.5 (3.5)
+größte Abweichung: S Sieg 3.0 Punkte, Runden 0.52; N Sieg 5.1 Punkte, Runden 0.28
+KERBE930 FALSCH: 5 Abweichungen
+
+## NUR=Krogg
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Krogg                    St 4   S 100 (100) ·  5.7 (6.0)   N 100 (100) ·  5.0 (4.7)
+Jägerkind          Krogg                    St 4   S  83 ( 95) ·  6.4 (6.4) FALSCH   N  93 ( 97) ·  4.2 (4.2) FALSCH
+Zauberlehrling     Krogg                    St 4   S  73 ( 88) ·  7.8 (7.7) FALSCH   N  86 ( 94) ·  5.3 (5.3) FALSCH
+Klosterschüler     Krogg                    St 4   S 100 (100) ·  8.4 (8.4)   N 100 (100) ·  7.6 (6.9) FALSCH
+Kräutersammler     Krogg                    St 4   S  60 ( 62) ·  7.9 (7.9)   N  61 ( 83) ·  6.0 (6.1) FALSCH
+Schmiedelehrling   Krogg                    St 4   S  87 ( 94) ·  5.6 (5.9) FALSCH   N  89 ( 96) ·  4.5 (4.6) FALSCH
+Herumtreiber       Krogg                    St 4   S  81 ( 89) ·  6.1 (6.4) FALSCH   N  84 ( 93) ·  5.1 (5.1) FALSCH
+Wanderer           Krogg                    St 4   S  92 ( 96) ·  5.2 (5.5) FALSCH   N  92 ( 96) ·  4.4 (4.3) FALSCH
+größte Abweichung: S Sieg 14.8 Punkte, Runden 0.36; N Sieg 22.5 Punkte, Runden 0.72
+KERBE930 FALSCH: 12 Abweichungen
+
+## NUR=Grimmzahn
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Grimmzahn                St 5   S 100 (100) ·  6.2 (6.4)   N  98 ( 99) ·  5.5 (5.2)
+Jägerkind          Grimmzahn                St 5   S  91 ( 96) ·  6.6 (6.8) FALSCH   N  94 ( 97) ·  4.7 (4.6)
+Zauberlehrling     Grimmzahn                St 5   S  82 ( 90) ·  8.3 (8.5) FALSCH   N  89 ( 94) ·  5.9 (6.0) FALSCH
+Klosterschüler     Grimmzahn                St 5   S 100 (100) ·  9.5 (9.5)   N 100 (100) ·  8.9 (8.0) FALSCH
+Kräutersammler     Grimmzahn                St 5   S  66 ( 66) ·  8.4 (8.4)   N  59 ( 77) ·  6.3 (6.5) FALSCH
+Schmiedelehrling   Grimmzahn                St 5   S  90 ( 94) ·  6.0 (6.4) FALSCH   N  87 ( 92) ·  5.1 (5.0) FALSCH
+Herumtreiber       Grimmzahn                St 5   S  88 ( 91) ·  6.4 (6.7) FALSCH   N  84 ( 89) ·  5.3 (5.5) FALSCH
+Wanderer           Grimmzahn                St 5   S  93 ( 96) ·  5.4 (5.9) FALSCH   N  90 ( 94) ·  4.7 (4.7) FALSCH
+größte Abweichung: S Sieg 7.7 Punkte, Runden 0.49; N Sieg 17.3 Punkte, Runden 0.84
+KERBE930 FALSCH: 11 Abweichungen
+
+## NUR=Grak
+Rechnung je Zelle 3000 Kämpfe, Spiel je Zelle 1000; Zelle Spiel (Rechnung) Sieg % · Runden, S = Vorschlag, N = Vertiefen 25 %
+Wachsoldat         Grak                     St 6   S 100 (100) ·  6.9 (7.2) FALSCH   N 100 (100) ·  5.7 (5.7)
+Jägerkind          Grak                     St 6   S  97 ( 99) ·  7.4 (7.6)   N  97 ( 99) ·  5.2 (5.2)
+Zauberlehrling     Grak                     St 6   S  91 ( 93) ·  9.1 (9.2)   N  94 ( 97) ·  6.3 (6.4) FALSCH
+Klosterschüler     Grak                     St 6   S 100 (100) · 10.2 (10.1)   N 100 (100) ·  8.2 (7.8) FALSCH
+Kräutersammler     Grak                     St 6   S  75 ( 71) ·  9.6 (9.5) FALSCH   N  76 ( 84) ·  6.9 (7.2) FALSCH
+Schmiedelehrling   Grak                     St 6   S  95 ( 97) ·  6.8 (7.1) FALSCH   N  93 ( 96) ·  5.4 (5.6)
+Herumtreiber       Grak                     St 6   S  90 ( 93) ·  7.5 (7.7) FALSCH   N  91 ( 95) ·  5.8 (6.0) FALSCH
+Wanderer           Grak                     St 6   S  98 ( 98) ·  6.1 (6.6) FALSCH   N  97 ( 98) ·  4.9 (4.9)
+größte Abweichung: S Sieg 3.8 Punkte, Runden 0.48; N Sieg 8.4 Punkte, Runden 0.43
+KERBE930 FALSCH: 9 Abweichungen

@@ -135,14 +135,14 @@ func _r2() -> void:
 	var g = m.all[1]
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.GEGENSCHLAG})
-	ok("Regel 2", int(g.gl.ab) == Kerbe.NAH and int(h.gl.bereit) == 2, "fern -> nah mit dem freien Schritt, Tun 1, Rest 2 (%d)" % int(h.gl.bereit))
+	ok("Regel 2", m.gk.ab(g) == Kerbe.NAH and int(h.gl.bereit) == 2, "fern -> nah mit dem freien Schritt, Tun 1, Rest 2 (%d)" % int(h.gl.bereit))
 	m = _kampf(_held(), ["goblin"], {"nur_einrichten": true})
 	h = m.all[0]
 	g = m.all[1]
-	g.gl.ab = Kerbe.WEIT
+	m.gk.stelle(g, Kerbe.WEIT)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.GEGENSCHLAG})
-	ok("Regel 2", int(g.gl.ab) == Kerbe.NAH and int(h.gl.bereit) == 1, "weit -> nah: freier Schritt und eine Kerbe, Tun 1, Rest 1 (%d)" % int(h.gl.bereit))
+	ok("Regel 2", m.gk.ab(g) == Kerbe.NAH and int(h.gl.bereit) == 1, "weit -> nah: freier Schritt und eine Kerbe, Tun 1, Rest 1 (%d)" % int(h.gl.bereit))
 
 
 func _r3() -> void:
@@ -150,15 +150,15 @@ func _r3() -> void:
 	var h := _held()
 	var m := _kampf(h, ["zombie"], {"nur_einrichten": true})
 	var g = m.all[1]
-	g.gl.ab = Kerbe.NAH
+	m.gk.stelle(g, Kerbe.NAH)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "loesen": true, "haltung": Kerbe.WEHR})
-	ok("Regel 3", int(g.gl.ab) == Kerbe.FERN and int(h.gl.bereit) == 2, "Lösen kostet 1, der Langsame ist fern, Rest 2 in Wehr")
+	ok("Regel 3", m.gk.ab(g) == Kerbe.FERN and int(h.gl.bereit) == 2, "Lösen kostet 1, der Langsame ist fern, Rest 2 in Wehr")
 	for wehr in [false, true]:
 		h = _held()
 		m = _kampf(h, ["wolf"], {"nur_einrichten": true})
 		g = m.all[1]
-		g.gl.ab = Kerbe.NAH
+		m.gk.stelle(g, Kerbe.NAH)
 		_zug(m, h)
 		var hp: int = h.hp
 		m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "loesen": true, "haltung": Kerbe.WEHR if wehr else Kerbe.GEGENSCHLAG})
@@ -167,7 +167,7 @@ func _r3() -> void:
 	h = _held()
 	m = _kampf(h, ["wolf"], {"nur_einrichten": true})
 	g = m.all[1]
-	g.gl.ab = Kerbe.NAH
+	m.gk.stelle(g, Kerbe.NAH)
 	_plan(g, true)
 	_zug(m, h)
 	var hp2: int = h.hp
@@ -178,20 +178,20 @@ func _r3() -> void:
 	h = _held()
 	m = _kampf(h, ["zombie"], {"nur_einrichten": true})
 	g = m.all[1]
-	g.gl.ab = Kerbe.NAH
+	m.gk.stelle(g, Kerbe.NAH)
 	_zug(m, h)
 	h.gl.kerben = 1
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "loesen": true, "haltung": Kerbe.WEHR})
-	ok("Regel 3", int(g.gl.ab) == Kerbe.FERN and int(h.gl.bereit) == 0, "Lösen mit der letzten Kerbe: der Langsame ist fern, Rest %d" % int(h.gl.bereit))
+	ok("Regel 3", m.gk.ab(g) == Kerbe.FERN and int(h.gl.bereit) == 0, "Lösen mit der letzten Kerbe: der Langsame ist fern, Rest %d" % int(h.gl.bereit))
 
 
 func _r4() -> void:
 	var m := _kampf(_held(), ["goblin", "goblin_archer"], {"nur_einrichten": true})
-	ok("Regel 4", int(m.all[1].gl.ab) == Kerbe.FERN and int(m.all[2].gl.ab) == Kerbe.WEIT, "Beginn fern; der Späher bleibt weit (letzte Stufe)")
+	ok("Regel 4", m.gk.ab(m.all[1]) == Kerbe.FERN and m.gk.ab(m.all[2]) == Kerbe.WEIT, "Beginn fern; der Späher bleibt weit (letzte Stufe)")
 	m = _kampf(_held(), ["bugbear"], {"nur_einrichten": true})
-	ok("Regel 4", int(m.all[1].gl.ab) == Kerbe.NAH, "Überfall (Krogg): nah")
+	ok("Regel 4", m.gk.ab(m.all[1]) == Kerbe.NAH, "Überfall (Krogg): nah")
 	m = _kampf(_held(), ["goblin"], {"nur_einrichten": true, "opening": "AMBUSHED"})
-	ok("Regel 4", int(m.all[1].gl.ab) == Kerbe.NAH, "überrascht: nah")
+	ok("Regel 4", m.gk.ab(m.all[1]) == Kerbe.NAH, "überrascht: nah")
 
 
 func _r5() -> void:
@@ -205,7 +205,7 @@ func _r5() -> void:
 	var h2 := _held()
 	var m2 := _kampf(h2, ["goblin"], {"nur_einrichten": true})
 	var g2 = m2.all[1]
-	g2.gl.ab = Kerbe.NAH
+	m.gk.stelle(g2, Kerbe.NAH)
 	m2.turn = 0
 	m2.order = [h2, g2]
 	_zug(m2, h2)
@@ -227,7 +227,7 @@ func _r6() -> void:
 	_zug(m, h)
 	var sp: int = h.sp
 	m.gk.held_zug(h, {"tun": "Z_FUNKEN", "ziel": g.id, "haltung": Kerbe.WACHSCHUSS})
-	ok("Regel 6", int(h.gl.bereit) == 2 and h.sp == sp - int(Brs.lade().zauber.Funkenpfeil.kosten) and int(g.gl.ab) == Kerbe.FERN,
+	ok("Regel 6", int(h.gl.bereit) == 2 and h.sp == sp - int(Brs.lade().zauber.Funkenpfeil.kosten) and m.gk.ab(g) == Kerbe.FERN,
 		"Funkenpfeil aus fern: ein Tun, Mana ab, Rest 2 im Wachschuss")
 
 
@@ -242,7 +242,7 @@ func _r7() -> void:
 		var h := _held()
 		var m := _kampf(h, ["goblin"], {"nur_einrichten": true, "seed": 3})
 		var g = m.all[1]
-		g.gl.ab = Kerbe.NAH
+		m.gk.stelle(g, Kerbe.NAH)
 		_zug(m, h)
 		m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "vertiefen": nd, "haltung": Kerbe.GEGENSCHLAG})
 		dmg.append([g.max_hp - g.hp, int(h.gl.bereit), int(m.gk.zaehler.vertieft)])
@@ -271,7 +271,7 @@ func _r7() -> void:
 	h = _held()
 	m = _kampf(h, ["goblin"], {"nur_einrichten": true})
 	g = m.all[1]
-	g.gl.ab = Kerbe.NAH
+	m.gk.stelle(g, Kerbe.NAH)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
 	_plan(g, false)
@@ -326,7 +326,7 @@ func _r9() -> void:
 	var h := _held()
 	var m := _kampf(h, ["goblin", "goblin", "goblin"], {"nur_einrichten": true})
 	for i in [1, 2, 3]:
-		m.all[i].gl.ab = Kerbe.NAH
+		m.gk.stelle(m.all[i], Kerbe.NAH)
 		_plan(m.all[i], true)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
@@ -341,7 +341,7 @@ func _r10() -> void:
 	h.hp = 100
 	var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
 	var g = m.all[1]
-	g.gl.ab = Kerbe.NAH
+	m.gk.stelle(g, Kerbe.NAH)
 	m.potions["potion"] = 1
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "trank": "potion", "haltung": Kerbe.WEHR})
@@ -352,7 +352,7 @@ func _r10() -> void:
 	h2.hp = 100
 	var m2 := _kampf(h2, ["goblin"], {"nur_einrichten": true})
 	var g2 = m2.all[1]
-	g2.gl.ab = Kerbe.NAH
+	m.gk.stelle(g2, Kerbe.NAH)
 	m2.potions["potion"] = 2
 	m2.turn = 0
 	m2.order = [h2, g2]
@@ -370,7 +370,7 @@ func _r10() -> void:
 	h3.second.id = "y"
 	var m3 := _kampf(h3, ["goblin"], {"nur_einrichten": true})
 	var g3 = m3.all[1]
-	g3.gl.ab = Kerbe.NAH
+	m.gk.stelle(g3, Kerbe.NAH)
 	m3.turn = 0
 	m3.order = [h3, g3]
 	_zug(m3, h3)
@@ -395,7 +395,7 @@ func _r12() -> void:
 		var h := _held({"stufe": stufe})
 		var m := _kampf(h, ["goblin"], {"nur_einrichten": true, "ring": Mars.PERFECT})
 		var g = m.all[1]
-		g.gl.ab = Kerbe.NAH
+		m.gk.stelle(g, Kerbe.NAH)
 		_zug(m, h)
 		m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
 		_plan(g, true)
@@ -440,7 +440,7 @@ func _r16() -> void:
 		var h := _held()
 		var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
 		var g = m.all[1]
-		g.gl.ab = Kerbe.NAH
+		m.gk.stelle(g, Kerbe.NAH)
 		_zug(m, h)
 		m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
 		_plan(g, gross)
@@ -474,7 +474,7 @@ func _r19() -> void:
 	var h := _held()
 	var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
 	var g = m.all[1]
-	g.gl.ab = Kerbe.NAH
+	m.gk.stelle(g, Kerbe.NAH)
 	_plan(g, true)
 	var b1: bool = m.gk.brechen(g)
 	_plan(g, false)
@@ -488,7 +488,7 @@ func _r19() -> void:
 	# darunter bleibt er, ein kleiner Schlag taumelt nie
 	m = _kampf(h, ["goblin"], {"nur_einrichten": true, "leben": 100})
 	g = m.all[1]
-	g.gl.ab = Kerbe.NAH
+	m.gk.stelle(g, Kerbe.NAH)
 	_plan(g, true)
 	g.gl.verlust_seit_ansage = 0
 	m._hurt(g, 12, "hero", "x")
@@ -548,14 +548,14 @@ func _r21() -> void:
 	var g = m.all[1]
 	m.gk.planen()
 	m.gk.gegner_zug()
-	ok("Regel 21", String(g.gl.plan.art) == "netz" and int(g.gl.ab) == Kerbe.NAH and m.gk.zug_beginnen(h) and int(h.gl.kerben) == 2, "Spinne: Netz zieht heran, eine Kerbe weniger")
+	ok("Regel 21", String(g.gl.plan.art) == "netz" and m.gk.ab(g) == Kerbe.NAH and m.gk.zug_beginnen(h) and int(h.gl.kerben) == 2, "Spinne: Netz zieht heran, eine Kerbe weniger")
 	# Fledermaus: beißt und löst sich
 	m = _kampf(_held(), ["giant_bat"], {"nur_einrichten": true})
 	g = m.all[1]
-	g.gl.ab = Kerbe.NAH
+	m.gk.stelle(g, Kerbe.NAH)
 	m.gk.planen()
 	m.gk.gegner_zug()
-	ok("Regel 21", int(g.gl.ab) == Kerbe.FERN, "Fledermaus: beißt und löst sich")
+	ok("Regel 21", m.gk.ab(g) == Kerbe.FERN, "Fledermaus: beißt und löst sich")
 	# Krogg: Prankenhieb, Wehr hilft nicht, schleudert auf fern, danach offen
 	h = _held()
 	m = _kampf(h, ["bugbear"], {"nur_einrichten": true, "ring": Mars.NONE})
@@ -565,7 +565,7 @@ func _r21() -> void:
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
 	_plan(g, true, "prankenhieb")
 	m.gk.gegner_zug()
-	ok("Regel 21", int(m.gk.zaehler.wehr) == 0 and int(g.gl.ab) == Kerbe.FERN and g.gl.offen, "Krogg: Prankenhieb ohne Wehr, schleudert, offen")
+	ok("Regel 21", int(m.gk.zaehler.wehr) == 0 and m.gk.ab(g) == Kerbe.FERN and g.gl.offen, "Krogg: Prankenhieb ohne Wehr, schleudert, offen")
 	# Schamane heilt
 	m = _kampf(_held(), ["kobold", "goblin_shaman"], {"nur_einrichten": true})
 	var k = m.all[1]
@@ -578,7 +578,7 @@ func _r21() -> void:
 
 func _r22() -> void:
 	var m := _kampf(_held(), ["kobold", "goblin_shaman"], {"nur_einrichten": true})
-	m.all[1].gl.ab = Kerbe.NAH
+	m.gk.stelle(m.all[1], Kerbe.NAH)
 	var mb := _kampf(_held({"waffe": "Bogen", "fert": {"Bogen": 10}}), ["kobold", "goblin_shaman"], {"nur_einrichten": true})
 	ok("Regel 22", m.gk.vorschlag_ziel(m.all[0]) == m.all[1] and mb.gk.vorschlag_ziel(mb.all[0]) == mb.all[2],
 		"gemischt: nah zuerst; mit Bogen der Schamane")

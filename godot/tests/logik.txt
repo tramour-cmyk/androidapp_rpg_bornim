@@ -3,6 +3,8 @@
 # Kaufmodelle grün läuft und höchstens etwa 16 s braucht (gemessen 13.11. mit 4 nebeneinander); langsamste zuerst, damit die
 # Kerne gleichmäßig voll sind. Neuer Test: in godot.yml (sperrend) und, wenn er ohne Modelle prüft und schnell ist, hier.
 brs_kampf_478
+wege_15894
+punkte_2147
 probekampf_1034
 ziege_4162
 am_zug_565
@@ -11,6 +13,7 @@ spinne_494
 ansage_597
 einschuechtern_841
 uhr_licht_555
+sicht_2124
 kampfklang_939
 wildschwein_494
 klang_test
@@ -19,6 +22,10 @@ gegenstaende_870
 begriffe_868
 tasche_532
 absicht_1049
+arena_15892
+abstand_2170_code
+nahziel_15896
+ansage_1603
 merkmale_1488
 krogg_494
 erklaerung_954
@@ -173,6 +180,7 @@ tasche_521
 obergrenze_701
 atem_4532
 kerbe_930
+kerbe_arena_2152
 kerbe_bedienung_9307
 film_kerbe_9307
 hoehlenblatt_7857
@@ -196,3 +204,5 @@ tipp_78515
 zurueck_kampf_78517
 wasser_kit_1155
 mana_1478
+held_start_2125
+katalog_kampf_2188
