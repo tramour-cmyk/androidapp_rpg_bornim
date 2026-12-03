@@ -5,7 +5,7 @@ Sitzung: siehe Übergabe.
 ## Geltende Lehren
 
 - Geld: jeder Vorgang Deckel 50 $ (Chef 25.11., 16:47, bestätigt 03.12., 07:34); darunter nie fragen.
-- Vorlage erst nach Archivsuche und frischem Leser; nie aus dem Kopf (01.12., 10:50). Große Pläne: fremde Gegenprüfung (02.12.).
+- Auch eine Frage an den Chef erst nach Archivsuche (Kontext-Zählung 15:50: schon oft gemacht). Vorlage erst nach Archivsuche und frischem Leser; nie aus dem Kopf (01.12., 10:50). Große Pläne: fremde Gegenprüfung (02.12.).
 - Eigene Entscheide dem Chef einzeln melden. Nachsehen statt behaupten: Quelle, Code, Archiv, Git, mit Datum.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Stand im selben Commit.
 - Vor „offen beim Chef“ `tools/reaktionen.py`; jede Frage auch per Telegram, 👍/👎 nur mit klar benannten zwei Wegen.
@@ -28,5 +28,7 @@ Sitzung: siehe Übergabe.
 
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
+
+- 03.12., 15:52 …TTB: Runde trig_01N26RsCGZJRHDA37qaeEFNU (alte …uNM nur aus, Löschen verweigert). 2188.4 Deckel 70 $ (Chef 15:03), Zora; 2199 Vera Standbilder an mich. Arbeitsplaner fehlte: Auftrag 2188.4 neu fassen (Ü33), 2199-Ü29.
 
 - 03.12., 14:50 `…aLW`: Ute 2188.4-Ü25, Vera 2199-Ü22 (Deckel je 50 $); Standbilder alt/neu kommen an Sokrates, dann Chef. Disponent neu …GNvG. Runde trig_013LazdkJA6FUQpgBhnFuiNM auf mich: neu anlegen, alte löschen.
