@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 08:19, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 08:42, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,7 +30,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (77) | 32 | 3 | 1 | 36 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (77) | 32 | 2 | 1 | 36 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
 | ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (42) | 25 | 0 | 3 | 7 | 2034 (Figur) Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüs… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 28 (28) | 0 | 0 | 1 | 5 | 1563 (Welt) Teich in der Höhle am Ufer noch eckig und kantig |
@@ -46,8 +46,8 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 
 | | heute | gestern | Woche | Monat |
 |---|---|---|---|---|
-| erledigt | 2 | 28 | 128 | 39 |
-| neu | 3 | 30 | 113 | 53 |
+| erledigt | 3 | 28 | 129 | 40 |
+| neu | 4 | 30 | 114 | 54 |
 | **netto** (erledigt − neu) | **−1** | **−2** | **+15** | **−14** |
 | Aufträge fertig | 5 | 26 | 115 | 53 |
 | Aufträge mit Prüfer-Ja | 1 | 20 | 94 | 35 |
@@ -68,7 +68,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
 | Technik | 26.1 Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klass… (Kür) |
 | Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 24 weitere |
-| Prüfer | läuft: 2188.3 (Besetzung); leer, weil keine offene Zeile |
+| Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
 **Die nächsten 20**
@@ -76,7 +76,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | # | Nr. | Wer | Worum | Kl. | Block | Stand |
 |---|---|---|---|---|---|---|
 | 1 | 2188.2 | Kampf | 2188 Schritt 2 Teil 2: Ebene rechnet allein | M | 2 Kampf | startbar |
-| 2 | 2188.3 | Kampf | 2188 Schritt 3: Draufsicht-Film aus der Spiel-Ebene | M | 2 Kampf | in Arbeit |
+| 2 | 2188.3 | Kampf | 2188 Schritt 3: Draufsicht-Film aus der Spiel-Ebene | M | 2 Kampf | startbar |
 | 3 | 2188.5 | Kampf | 2188 Schritt 2 Teil 3: 3D liest die Punkte der Ebene ab | M | 2 Kampf | in Arbeit |
 | 4 | 2199 | Kampf | Drehen nur mit Schritten: jede Drehung auf der Stelle aller Figuren mit Drehani… | M | 2 Kampf | in Arbeit |
 | 5 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
@@ -152,7 +152,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „star
 | 1486 | K | bei gleicher Stufe gewinnen Wachsoldat und Klosterschüler 100 % in allen 12 Begegnungen bi | wartet auf Sokrates |
 | 1487 | K | Heiler wächst in Kapitel 1 nie im Willen (Heilmagie 12/13 am Kapitelende, übt Stumpfe Waff | startbar |
 
-**Kampf** – offen 76, Muss 31, startbar 31
+**Kampf** – offen 77, Muss 32, startbar 31
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
@@ -187,6 +187,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „star
 | 2188.4 | M | 2188 Schritt 4: 3D spielt nur ab (angriffsplatz_m, hieb_plan, ohne_biss, _rudel_plaetze ra | wartet auf 2188.3 (startbar) |
 | 2188.5 | M | 2188 Schritt 2 Teil 3: 3D liest die Punkte der Ebene ab (2147 umdrehen: kampfort schreibt | startbar |
 | 2199 | M | Drehen nur mit Schritten: jede Drehung auf der Stelle aller Figuren (Gegner, Dorfleute) mi | startbar |
+| 2202 | M | 2170 (c) Kerbenumbau: kerbe.gd fragt Arena.abstand statt abstand_alt, Glut-Reste raus (aus | wartet auf 2188.2 (startbar) |
 | 1402 | K | Kamera im Kampf: Spieler dreht frei oder das Spiel wechselt den Blickwinkel | ruht |
 | 1404 | K | Machbarkeitsstudie Kampf mit zwei Waffen, ohne Spielcode: Bestand Bewegungen UAL2/Protofac | startbar |
 | 1526 | K | vorderer Wolf weicht nach Angriff eines hinteren ganz nach hinten und läuft als Nächster w | startbar |
