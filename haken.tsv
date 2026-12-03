@@ -1775,3 +1775,4 @@
 2026-12-03 14:51:02	startsperre	Startsperre fehlt (750 A): für Sokrates steht in den letzten 10 Minuten keine „Startsperre … Start Sokrates“ auf main (letzte 02.12., 19:40). Ford: erst `python3 tools/lauf.py --sperre --besetzung`, p	HEAD
 2026-12-03 14:56:09	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/wanda-2199-drehschritt
 2026-12-03 15:18:26	probelauf	Laufbremse (1766, Chef 19.11., 13:02: je Runde ein Bild- oder Filmlauf): für 2199 schon 1 Lauf seit der Freigabe 2026-12-03 14:56:00. Den nächsten gibt der Prüfer frei: seine Rückmeldung („ja“, „nein“	HEAD
+2026-12-03 15:22:40	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	HEAD
