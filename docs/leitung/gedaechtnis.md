@@ -18,7 +18,7 @@ Sitzung: siehe Übergabe.
 - Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit, Erlaubnis, Einstellung bitten (03.12.). Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
 - Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen. 👎 auf Meldung mit benanntem Weg ist Antwort, nie nachfragen (Chef 03.12., 09:59).
 - Dem Chef nur zeigen, was er als Spieler beurteilen kann (Spielbild); Draufsicht- und Werkzeugfilme prüft der Prüfer (Chef 03.12., 10:03).
-- Uhren, Werkzeuge: selbst ändern, löschen (03.12.). Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
+- Uhren, Sitzungen, Werkzeuge: selbst anlegen, ändern, löschen, umbuchen (Chef 03.12., 20:27). Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
 
 ## Offene Fäden
 
@@ -29,4 +29,4 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 19:32 …aJ4: Runde neu trig_016vcR6mNdvzy62Er4DQh5nC; alte trig_01N26… löschen/aus vom Klassifizierer verweigert (Chef fragen). 2205 Nachtrag gemischt 486af77374 (t logik 205 gut); e94cca0dda war schon auf main. Offen: Karlas Frage 458.3/1535 (2205). 2199 Film Marta (Deckel 70 $, Chef 19:13). 2188.4 65,25/70 $, T2 ab 46a03256c2; am Deckel Sparweg an Chef.
+- 03.12., 20:28 …aJ4: Runde trig_016vcR6…; alte gelöscht. 2205 gemischt 486af77374. 2188.4 Deckel 95 $ (Chef 👍 20:26), T2 fertig (Test 1526, Prüfer ja, bleibt im Zweig), T3 beim Disponenten (Ü50). 2199 Vorlage Obergrenze B beim Chef (Telegram 19:50). Offen: Karlas Frage 458.3/1535 (2205).
