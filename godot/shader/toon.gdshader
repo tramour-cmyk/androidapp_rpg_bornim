@@ -163,9 +163,11 @@ void fragment() {
 		vec3 strahl = PROJECTION_MATRIX[3][3] > 0.5 ? -CAMERA_DIRECTION_WORLD : wpos - CAMERA_POSITION_WORLD;
 		vec2 boden = wpos.xz + strahl.xz * ((cut_pos.y - 0.9 - wpos.y) / min(strahl.y, -1.0e-4));
 		float n_hier = nebel_an(wpos.xz), n_boden = nebel_an(boden);
-		vorn = smoothstep(vorn_ab, vorn_ab + 1.2, vor) * smoothstep(0.4, 0.6, n_hier) * (1.0 - smoothstep(0.4, 0.6, n_boden));
-		loch = max(loch, step(vorn_ab + 0.05, vor) * step(0.4, n_hier) * step(n_boden, 0.6));
-		deck = max(deck, step(vorn_ab - 0.3, vor) * step(0.3, n_hier) * step(n_boden, 0.7));
+		// „schwarz malt“ (Sokrates 03.12., 00:41): Verdecker ab Nebel 0,7 (GESEHEN 0,72, nie 1), Boden darunter unter 0,3; am Rand der
+		// Sicht (Nebel 0,4-0,6, nur halb dunkel) bleibt er stehen (Brunnen dorf_12_12, Bild 6f3dd71a1c)
+		vorn = smoothstep(vorn_ab, vorn_ab + 1.2, vor) * smoothstep(0.65, 0.7, n_hier) * (1.0 - smoothstep(0.25, 0.3, n_boden));
+		loch = max(loch, step(vorn_ab + 0.05, vor) * step(0.65, n_hier) * step(n_boden, 0.3));
+		deck = max(deck, step(vorn_ab - 0.3, vor) * step(0.6, n_hier) * step(n_boden, 0.35));
 	}
 	if (weg > 0.5) { loch = 1.0; deck = 1.0; }
 #ifdef DURCH
