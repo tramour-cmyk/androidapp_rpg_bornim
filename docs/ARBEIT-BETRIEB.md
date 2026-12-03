@@ -137,3 +137,6 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 11:49 03.12.: Startsperre 11:49 Start Kampf (lauf.py, Kampf 2199 Heike)
 - 12:07 03.12.: Startsperre 12:07 Start Kampf (lauf.py, Kampf 2188.4 Jana)
 - 12:34 03.12.: Startsperre 12:34 Start Kampf (lauf.py, Kampf 2199 Lotte)
+- 12:40 03.12.: Startsperre 12:40 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2114 Conrad, Arbeitsplaner 2120 Dirk)
+
+- 12:40 03.12.: Marke Mehrfach Kampf (lauf.py)
