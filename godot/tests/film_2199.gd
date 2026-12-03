@@ -58,8 +58,46 @@ func _warte(s: float) -> void:
 			get_root().get_texture().get_image().save_png("%s/b%05d.png" % [STAND, Engine.get_process_frames()])
 			if spur:
 				print("BILD %d Rumpf %.1f° Tanz %s" % [Engine.get_process_frames(), rad_to_deg(spur.rotation.y), spur.anim.current_animation if spur.get("anim") else ""])
+		if spur and PFOTE != "":
+			_pfote_bild()
 		if spur and OS.get_environment("SPUR") != "":
 			print("SPUR %d %.1f° %s %s" % [Engine.get_process_frames(), rad_to_deg(spur.rotation.y), spur.anim.current_animation if spur.anim else "", spur.get("wende")])
+
+
+## 2199 A (Chef 22:10, Votum Sokrates 22:04): Messlauf ohne Bild, ob der Wolf beim Drehen in Ruhe mit den Pfoten tritt. PFOTE=1:
+## je Bild die vier Pfoten (pfotenhalt.gd PFOTEN) in Welt; je Moment: Rumpfdrehung, Tritte (halt.tritte), höchster Hub einer Pfote
+## über ihrem tiefsten Stand, Weg jeder Pfote am Boden (unter 1 cm Hub, steif mitgedreht oder gleitend)
+var PFOTE := OS.get_environment("PFOTE")
+var _pf := {}
+func _pfote_start() -> void:
+	_pf = {"r0": spur.rotation.y, "tritte": spur.halt.tritte if spur.get("halt") else -1, "vor": [], "tief": [], "hub": 0.0, "gleit": [0.0, 0.0, 0.0, 0.0], "bilder": 0, "dreh_bilder": 0, "r_alt": spur.rotation.y}
+func _pfoten_welt() -> Array:
+	var sk := _skelett(spur)
+	var p: Array = []
+	if sk == null: return p
+	for n in ["vpfoteL", "vpfoteR", "hpfoteL", "hpfoteR"]:
+		var i := sk.find_bone(n)
+		if i >= 0: p.append(sk.global_transform * sk.get_bone_global_pose(i).origin)
+	return p
+func _pfote_bild() -> void:
+	if _pf.is_empty(): return
+	var p := _pfoten_welt()
+	_pf.bilder += 1
+	if absf(angle_difference(_pf.r_alt, spur.rotation.y)) > deg_to_rad(0.05): _pf.dreh_bilder += 1
+	_pf.r_alt = spur.rotation.y
+	if _pf.tief.is_empty():
+		for q in p: _pf.tief.append(q.y)
+	for i in p.size():
+		_pf.tief[i] = minf(_pf.tief[i], p[i].y)
+		_pf.hub = maxf(_pf.hub, p[i].y - _pf.tief[i])
+		if _pf.vor.size() == p.size() and p[i].y - _pf.tief[i] < 0.01:
+			_pf.gleit[i] += Vector2(p[i].x - _pf.vor[i].x, p[i].z - _pf.vor[i].z).length()
+	_pf.vor = p
+func _pfote_ende(was: String) -> void:
+	if _pf.is_empty(): return
+	var tr: int = (spur.halt.tritte - _pf.tritte) if spur.get("halt") else -1
+	print("PFOTE %s: Rumpf %.1f° in %d Bildern gedreht, Tritte %d, Hub höchstens %.3f m, Weg am Boden (Hub unter 1 cm) je Pfote %s m" % [was, rad_to_deg(angle_difference(_pf.r0, spur.rotation.y)), _pf.dreh_bilder, tr, _pf.hub, "/".join(_pf.gleit.map(func(x): return "%.3f" % x))])
+	_pf = {}
 
 
 func _lauf() -> void:
@@ -304,6 +342,8 @@ func _kampf(foe: String) -> void:
 			_sage("%s in Ruhe, Kampf angehalten: Ziel um %.0f° versetzt, %d/3" % [name, w, i + 1])
 			var r_vor: float = f.rotation.y
 			knipsen = true
+			if PFOTE != "": _pfote_start()
 			await _warte(MOMENT_S)
+			if PFOTE != "": _pfote_ende("%s %.0f° Moment %d" % [name, w, i + 1])
 			knipsen = false
 			print("FILM2199 %s %.0f° Moment %d: Rumpf %.1f° gedreht" % [name, w, i + 1, rad_to_deg(angle_difference(r_vor, f.rotation.y))])
