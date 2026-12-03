@@ -83,7 +83,8 @@ func _kampf(k: String, sd: int) -> Dictionary:
 	m.arena_an = true
 	m.kerbe = false
 	if gegenprobe and k == "WOLVES" and sd == 1:
-		m.arena_punkte[foes[0].id] = Arena.punkt(m, m.by_id("hero"))
+		m.arena_punkte["hero"] = Arena.punkt(m, m.by_id("hero"))
+		m.arena_punkte[foes[0].id] = m.arena_punkte["hero"]
 	var verstoesse := []
 	# Start: die Ebene des Kampfs stellt alle auf wie MARS (Arena.punkt), noch vor dem ersten Zug geprüft
 	var e = m._ebene()

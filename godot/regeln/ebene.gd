@@ -92,15 +92,25 @@ static func _stur_arten() -> Array:
 	return out
 
 
-## Startaufstellung (Vorschlag start_je_platz): schneidet die Form von [f] am Startpunkt eine andere, rückt sie in Stufen von 0,1 m
-## von der Mitte weg (Gegner nach +x, Gruppe nach −x), bis sie frei ist; gibt die Verschiebung in m zurück
+## Startaufstellung (Vorschlag start_je_platz): schneidet die Form von [f] am Startpunkt eine andere oder ragt sie über den Rand,
+## sucht die Ebene den nächsten freien Punkt im Rand in Ringen von 0,1 m, zuerst von der Mitte weg (Gegner nach +x, Gruppe nach −x),
+## dann zur Seite (2188.3 b: Grimmzahn und seine Wölfe kamen mit der Verschiebung nur nach +x nicht frei); gibt die Verschiebung in m
 func aufstellen(f: Figur) -> float:
-	var weg := 0.0
-	var sg := 1.0 if f.seite == "FOES" else -1.0
-	while not frei_fuer(f, kapsel(f)) and weg < 3.0:
-		f.p.x += sg * 0.1
-		weg += 0.1
-	return weg
+	if frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)):
+		return 0.0
+	var start := f.p
+	var aussen := Vector2(1.0 if f.seite == "FOES" else -1.0, 0.0)
+	var winkel := [0.0]
+	for i in range(1, 9):
+		winkel.append(22.5 * i)
+		winkel.append(-22.5 * i)
+	for ring in range(1, 41):
+		for w: float in winkel:
+			f.p = start + aussen.rotated(deg_to_rad(w)) * 0.1 * ring
+			if frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)):
+				return start.distance_to(f.p)
+	f.p = start
+	return -1.0
 
 
 func finde(id: String) -> Figur:
@@ -524,6 +534,12 @@ func _sync() -> void:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)
 		f.name = x.name(mars.lang)
+	# 2188.3 (b): eine Figur ohne eigenen Punkt steht auf ihrem Startpunkt (Arena.start_punkt, ohne Prüfung); die Ebene stellt sie
+	# frei wie der Test 2188.2 (aufstellen, in 0,1-m-Stufen nach außen) und merkt den Punkt in mars.arena_punkte
+	for f: Figur in figuren:
+		if not mars.arena_punkte.has(f.id):
+			aufstellen(f)
+			mars.arena_punkte[f.id] = f.p
 
 
 func _zurueck() -> void:
