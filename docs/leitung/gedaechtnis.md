@@ -13,7 +13,7 @@ Sitzung: siehe Übergabe.
 - Weisung an Fachkraft erst nach Lesen ihres Auftrags; gekreuzte Weisungen nur über die Vorgangsdatei klären (2184, 02.12.).
 - Chefentscheid nie selbst zurücknehmen. Kerne, Profile nur mit Chefwort, nur die Stelle.
 - Kampf: DESIGN-GEGNER 11a zuerst lesen. Werkzeug erst nach drei Fällen und Chef-Ja.
-- Halt am Deckel; bis 50 $ hebt Sokrates selbst an. Höchstens 2 Fachkräfte bis 08.12.
+- Halt am Deckel; bis 50 $ hebt Sokrates selbst an. Essenzielles wird gebaut: am Deckel fragen, wie Kosten sparen, nie ob bauen (Chef 03.12., 11:16). Höchstens 2 Fachkräfte bis 08.12.
 - Neueres Chefwort gilt; Widerspruch löst der Chef. Fremdes an der Quelle prüfen. Keine Regel gegen Praktisches; Laufendes nie für Regel anhalten; keine Frage ohne Folge.
 - Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten. Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
 - Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen. 👎 auf Meldung mit benanntem Weg ist Antwort, nie nachfragen (Chef 03.12., 09:59).
