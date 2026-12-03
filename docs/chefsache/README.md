@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 02:13, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 02:41, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -31,13 +31,13 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
 | ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (77) | 32 | 1 | 1 | 37 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
-| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (42) | 25 | 0 | 3 | 7 | 2034 (Figur) Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüs… |
+| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (42) | 25 | 1 | 3 | 7 | 2034 (Figur) Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüs… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 28 (28) | 0 | 0 | 1 | 5 | 1563 (Welt) Teich in der Höhle am Ufer noch eckig und kantig |
 | ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 0 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
 | ↳ **12** Bedienung und Oberfläche | 6 (6) | 0 | 0 | 0 | 3 | 531a (Oberfläche) Rückfrage: Bewegungspaket „Campfire“ für Garrick… |
 | ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 2 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
-| ↳ **6** Technik, Leistung, Build | 23 (23) | 10 | 1 | 3 | 0 | 26.1 (Technik) Durchspielbogen auswerten, Rest von 26: Gegenprob… |
+| ↳ **6** Technik, Leistung, Build | 23 (23) | 10 | 0 | 3 | 0 | 26.1 (Technik) Durchspielbogen auswerten, Rest von 26: Gegenprob… |
 | **7** Firma: Werkzeuge und Abläufe | 107 (107) | 59 | 0 | 0 | 44 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
 | **8** Marktstart | 10 (10) | 0 | 0 | 0 | 5 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
 | **9** Übriges | 1 (1) | 1 | 0 | 0 | 1 | – |
@@ -56,17 +56,17 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [1720](entscheiden/1720-ende.md) entscheiden; dann 5 weitere |
-| Arbeitsplaner | läuft: 2188.3 (Besetzung); 142.3 Tester öffentlich suchen (Kür) |
+| **Chef** | [1720](entscheiden/1720-ende.md) entscheiden; dann 6 weitere |
+| Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
-| Figur | 2034 Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Auss… (Muss); dann 9 weitere |
+| Kampf | läuft: 2188.5 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
+| Figur | läuft: 2182 (Besetzung); 2034 Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Auss… (Muss); dann 9 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 1563 Teich in der Höhle am Ufer noch eckig und kantig (Kür) |
 | Klang | 598 Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige W… (Kür) |
 | Oberfläche | 531a Rückfrage: Bewegungspaket „Campfire“ für Garrick und Rast k… (Kür) |
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
-| Technik | läuft: 1720 (Besetzung); 26.1 Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klass… (Kür) |
+| Technik | 26.1 Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klass… (Kür) |
 | Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 24 weitere |
 | Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
@@ -84,7 +84,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | 7 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
 | 8 | 2142 | Figur | Rotes Leuchten an der rechten Schulter des Helden im Dorfbild, alt wie neu, Her… | M | 3 Figuren und Kleidung | startbar |
 | 9 | 2176 | Figur | Tiefschwarz trotz Farbe: Waffen in der Hand und Kroggs Mähne ohne Licht in Spie… | M | 3 Figuren und Kleidung | startbar |
-| 10 | 2182 | Figur | Griff Rest mit Fable: Stab, Speer, Großaxt, Hellebarde, Bögen, Armbrust fest in… | M | 3 Figuren und Kleidung | startbar |
+| 10 | 2182 | Figur | Griff Rest mit Fable: Stab, Speer, Großaxt, Hellebarde, Bögen, Armbrust fest in… | M | 3 Figuren und Kleidung | in Arbeit |
 | 11 | 2196 | Figur | Fund Höhen aus 2188.1: Wolf 1,55, Grimmzahn 2,45, Skelett 2,3–2,4, Wiedergänger… | M | 3 Figuren und Kleidung | startbar |
 | 12 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
 | 13 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
@@ -103,6 +103,7 @@ Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Kl
 
 | Nr. | Vorrang | Bereich | Seit | Was | Wer |
 |---|---|---|---|---|---|
+| [2188.3](entscheiden/21883-deckel.md) | **Muss** | E Kampf | 03.12., 02:41 | Der Film von oben steht, aber die Söldnerin Hilde trifft darin aus 2,4 m mit 1 m Reichweite, ohne dass es rot markiert ist. | Sokrates |
 | [2188.5](entscheiden/21885-deckel.md) | **Muss** | E Kampf | 03.12., 02:12 | Vom Deckel 50 $ für Schritt 2 sind nur noch 4,90 $ übrig; der letzte Teil braucht mehr. | Sokrates |
 | [1720](entscheiden/1720-ende.md) | **Muss** | E Technik | 03.12., 01:43 | Der Nebel-Versuch nimmt viel Schwarz weg, nimmt aber den Brunnen (oder sein Dach) mit; nach deinem Wort bleibt dann die Lösung 3 m. | Sokrates |
 | [2199](entscheiden/2199-deckel.md) | **Muss** | E Kampf | 02.12., 22:55 | Der Auftrag für Drehschritte bei Gegnern und Dorfleuten steht; der Bau braucht einen Deckel. | Sokrates |
@@ -188,7 +189,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „star
 | 2181 | M | Biss trifft Luft bei Spinne (Heimweg), Hundertfüßer (Bein über 8 cm), Egel (Rumpf zu nah), | ruht |
 | 2185 | M | Grak dreht nach Drehende 7,2° in einem Bild zurück und steht 36 Bilder schief (Ruck, Rumpf | ruht |
 | 2188.2 | M | 2188 Schritt 2 Teil 2: Ebene rechnet allein (Punkte nur in der Ebene, 3D liest ab; luecke_ | startbar |
-| 2188.3 | M | 2188 Schritt 3: Draufsicht-Film aus der Spiel-Ebene (Wolfsrudel und Goblins gegen die Grup | wartet auf 2188.2 (startbar) |
+| 2188.3 | M | 2188 Schritt 3: Draufsicht-Film aus der Spiel-Ebene (Wolfsrudel und Goblins gegen die Grup | Chef (Datei in der Chefsache) |
 | 2188.4 | M | 2188 Schritt 4: 3D spielt nur ab (angriffsplatz_m, hieb_plan, ohne_biss, _rudel_plaetze ra | wartet auf 2188.3 (startbar) |
 | 2188.5 | M | 2188 Schritt 2 Teil 3: 3D liest die Punkte der Ebene ab (2147 umdrehen: kampfort schreibt | Chef (Datei in der Chefsache) |
 | 2199 | M | Drehen nur mit Schritten: jede Drehung auf der Stelle aller Figuren (Gegner, Dorfleute) mi | Chef (Datei in der Chefsache) |
