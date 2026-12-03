@@ -1802,8 +1802,8 @@ func _heilung(_t: Fighter, item: String, _def: Dictionary) -> int:
 ## The Attack action: one blow (870.5: Extra-Angriff und Zweiwaffenkampf entfallen, 870a 3 A). Returns whom to strike next.
 func _attack_action(f: Fighter, t: Fighter, advantage := false, cover := true):
 	if f.side == "PARTY" and _ebene_an():     # 2188.2 (d): Held und Gefährten beim Angriff
+		_ebene().rudel(t.side)     # 2188.5: die Wartenden des Rudels stellen sich um den Helden (DESIGN-GEGNER.md 4); vor seinem Zug, das Bild spielt sie zuerst
 		_ebene().zug(f, t)
-		_ebene().rudel(t.side)     # 2188.5: die Wartenden des Rudels stellen sich um den Helden (DESIGN-GEGNER.md 4)
 	_weapon_attack(f, t, advantage, cover)
 	return _again(f, t, true)
 
@@ -2090,6 +2090,7 @@ func _lineup_attack(foe: Fighter, intent: Dictionary, aimed: Array, react: Calla
 
 func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := true, retarget := false) -> void:
 	if _ebene_an():     # 2188.2 (d): der Gegner rückt zu seinem Ziel (Arena.ziel) heran oder schießt
+		_ebene().rudel(foe.side, foe)     # 2188.5: vor dem Angriff stellen sich die Wartenden um das Ziel (nicht schon in der Aufstellung); das Bild spielt sie zuerst
 		_ebene().zug(foe, t)
 	var m: Dictionary = foe.monster
 	# 870.5 Schildwall: ein Gefährte daneben mit Schildwall fängt den Schlag (einmal, mit seiner Abwehr)

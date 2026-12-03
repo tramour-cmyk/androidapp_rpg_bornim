@@ -952,6 +952,20 @@ func _wege_welt(w: Array) -> Array:
 	return out
 
 
+## 2188.4: wer in der Meldung [e] Schritte vor denen des am Zug [actor] hat (die Ebene rechnet nacheinander, wege in dieser Folge)
+func _vor_dem_zug(e: Dictionary, actor: Variant) -> Array:
+	var w: Dictionary = e.get("wege", {})
+	if actor == null or not w.has(actor):
+		return []
+	var vor := []
+	for id in w:
+		if id == actor:
+			break
+		if figures.has(id):
+			vor.append(id)
+	return vor
+
+
 ## 2188.5 (b): wo [f] nach den Punkten der Ebene steht (Meldung [e], sonst Arena.punkt), in der Welt; nur die Ebene schreibt
 ## mars.arena_punkte, das Bild geht hin
 func _ebene_ort(f: Variant, e: Variant = null) -> Vector3:
@@ -1411,6 +1425,13 @@ func _play_say(e: Dictionary) -> void:
 	var across: bool = by != null and tg != null and actor != target and by.side != tg.side
 	var lunge_ms := 0
 	var busy_ms := 0
+	# 2188.4: wer in der Ebene vor dem am Zug ging (das Rudel stellt sich vor dem Angriff), geht zuerst; der am Zug wartet so lange
+	var vor_ids := _vor_dem_zug(e, actor)
+	if actor != null and figures.has(actor):
+		var vor_s := 0.0
+		for id in vor_ids:
+			vor_s = maxf(vor_s, figures[id].anlauf_dauer())
+		figures[actor].vorlauf_s = vor_s
 	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED"):
 		lunge_ms = figures[actor].strike(figures[target], e)
 		busy_ms = figures[actor].busy_ms
@@ -1558,7 +1579,7 @@ func _play_say(e: Dictionary) -> void:
 	var warte_ms: int = lands + 200 if lunge_ms > 0 and actor != null and figures.has(actor) else 0
 	# 2188.4: die Ebene rechnet nacheinander (erst der am Zug, dann das Rudel); geht der am Zug Schritte, gehen die anderen danach
 	if warte_ms == 0 and actor != null and figures.has(actor) and e.get("wege", {}).has(actor):
-		warte_ms = int(figures[actor].anlauf_dauer() * 1000.0) + 100
+		warte_ms = int((figures[actor].vorlauf_s + figures[actor].anlauf_dauer()) * 1000.0) + 100
 	# 439 (Chef 31.10., 23:31: „Neuformation der Wölfe beginnt, bevor der getroffene Wolf stirbt“): fällt in dieser Meldung ein
 	# Gegner, rücken die anderen erst auf, wenn er gestürzt ist und gelegen hat (Figur.sterbe_ms, LIEGT_MS); erst Angriff, Treffer,
 	# Tod, dann die Neuformation. Die nächste Meldung wartet so lange.
@@ -1588,7 +1609,7 @@ func _play_say(e: Dictionary) -> void:
 			_am_gegner_merken(f, e.places[f.id], ziel)
 			# ein Punkt der Ebene ändert sich nur durch die eigene Handlung (Heranrücken, Absetzen, Flucht): dann geht er jetzt (717.1 A)
 			var eigen: bool = (by != null and by.side == "FOES") or not figures[f.id].home.is_equal_approx(ziel)
-			if warte_ms > 0 and f.id != actor and not figures[f.id].home.is_equal_approx(ziel):
+			if warte_ms > 0 and f.id != actor and not f.id in vor_ids and not figures[f.id].home.is_equal_approx(ziel):
 				get_tree().create_timer(warte_ms / 1000.0).timeout.connect(figures[f.id].glide_to.bind(ziel, eigen))
 			else:
 				figures[f.id].glide_to(ziel, eigen)

@@ -1963,6 +1963,7 @@ func _ebene_punkt(y: float) -> Vector3:
 ## „angriff“ das Heranrücken, danach das Absetzen. Jeder Schritt wird einmal abgespielt
 var ebene_weg: Array = []
 var ebene_angriff := Vector3.INF
+var vorlauf_s := 0.0     # 2188.4: so lange wartet er vor dem Anlauf, weil andere in der Ebene vor ihm gingen (kampfort)
 
 
 func ebene_folge(w: Array) -> void:
@@ -3727,7 +3728,11 @@ func strike(other, e: Dictionary) -> int:
 	if folge:
 		var anl := _anlauf_schritte()
 		ebene_weg = _ab_schritte()
-		t_g = _folge(tween, position, anl)
+		if vorlauf_s > 0.0:     # 2188.4: das Rudel geht zuerst (kampfort._vor_dem_zug); bis dahin steht er (noch kein Anlauf)
+			gang = ""
+			tween.tween_interval(vorlauf_s)
+			tween.tween_callback(func(): gang = "hin")
+		t_g = vorlauf_s + _folge(tween, position, anl)
 		var zum := to - there
 		t_g += _folge_dreh(tween, anl[anl.size() - 1][1] if not anl.is_empty() else rotation.y, atan2(zum.x, zum.z))
 		tween.tween_callback(func(): position = there; _play(nm_schlag, 0.05))
