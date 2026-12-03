@@ -53,7 +53,6 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 07:40 03.12.: Marke Tagesbericht 03.12. (lauf.py)
 - 07:40 03.12.: Marke Mehrfach Kampf (lauf.py)
 - 08:19 03.12.: Startsperre 08:19 Start Prüfer (lauf.py, Prüfer 2188.5 Thomas)
-- 08:20 03.12.: Startsperre 08:20 Start Kampf (lauf.py, Kampf 2188.4 Alma)
 - 08:31 03.12.: Startsperre 08:31 Start Kampf (lauf.py, Kampf 2188.4 Lena)
 - 08:40 03.12.: Startsperre 08:40 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2114 Pit, Arbeitsplaner 2109 Rudi)
 - 08:40 03.12.: Marke Nachhalten 03.12. (lauf.py)
@@ -83,6 +82,11 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 13:40 03.12.: Marke Mehrfach Kampf (lauf.py)
 - 13:50 03.12.: Startsperre 13:50 Start Kampf (lauf.py, Kampf 2188.4 Ulla)
 - 14:00 03.12.: Startsperre 14:00 Start Disponent (lauf.py)
+- 14:28 03.12.: Startsperre 14:28 Start Kampf (lauf.py, Kampf 2188.4 Ute)
+- 14:28 03.12.: Startsperre 14:28 Start Kampf (lauf.py, Kampf 2199 Vera)
+- 14:29 03.12.: Marke Mehrfach-Warnung Kampf session_01Hmoj79TQJ4ewUvApC3P8CU (lauf.py)
+- 14:29 03.12.: Marke Mehrfach Kampf (lauf.py)
+- 08:20 03.12.: Startsperre 08:20 Start Kampf (lauf.py, Kampf 2188.4 Alma)
 - 07:42 03.12.: Startsperre 07:42 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2200 Frank)
 - 06:43 03.12.: Startsperre 06:43 Start Kampf (lauf.py, Kampf 2188.3 Viola)
 - 06:48 03.12.: Startsperre 06:48 Start Kampf (lauf.py, Kampf 2199 Wanda)
@@ -145,7 +149,6 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 13:43 02.12.: Startsperre 13:43 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2191 Uwe, Kampf 2046 Vera, Kampf 2156 Anna, Arbeitsplaner 2157 Zacharias, Sokrates 1989)
 - 14:28 03.12.: Startsperre 14:28 Start Kampf (lauf.py, Kampf 2188.4 Ute)
 - 14:28 03.12.: Startsperre 14:28 Start Kampf (lauf.py, Kampf 2199 Vera)
-- 14:29 03.12.: Startsperre 14:29 Start Kampf, Figur, Arbeitsplaner, Arbeitsplaner (lauf.py, Kampf 2188.5 Gerda, Figur 2136 Hanna, Arbeitsplaner 2114 Ingo, Arbeitsplaner 2143 Jens)
 
 - 14:29 03.12.: Marke Mehrfach-Warnung Kampf session_01Hmoj79TQJ4ewUvApC3P8CU (lauf.py)
 
