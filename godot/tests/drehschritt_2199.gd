@@ -183,6 +183,6 @@ func _kampf(g: String, s: int) -> void:
 			var an := String(f.anim.current_animation) if f.anim else ""
 			var schritt: bool = an.begins_with("Drehen") or (f.halt != null and (f.halt.drehen or f.halt.wirkt))
 			var mittel: bool = f.halt != null or f._wende_da()
-			_bild(st[id], f.rotation.y, f.position, art, schritt, mittel, "%s Bild %d (%s)" % [id, n, an])
+			_bild(st[id], f.rotation.y, f.position, art, schritt, mittel, "%s Bild %d (%s, gang %s, Tween %s)" % [id, n, an, f.gang, f.tween != null and f.tween.is_running()])
 	p.queue_free()
 	await process_frame
