@@ -1428,6 +1428,13 @@ func _play_say(e: Dictionary) -> void:
 	for id in e.get("wege", {}):     # 2188.4: die Schritte der Ebene, das Bild spielt sie ab (figur.gd ebene_folge)
 		if figures.has(id):
 			figures[id].ebene_folge(_wege_welt(e.wege[id]))
+	var rudel_ms := 0     # 2188.4-Ü12: Dauer der Schritte, wenn in dieser Meldung nur andere als der am Zug gehen (unten)
+	if e.actor == null or not e.get("wege", {}).has(e.actor):
+		for id in e.get("wege", {}):
+			if figures.has(id):
+				var sp: Array = figures[id].weg_spur(figures[id].ebene_weg)
+				if not sp.is_empty():
+					rudel_ms = maxi(rudel_ms, int(float(sp[sp.size() - 1][1]) * 1000.0) + 100)
 	if ui != null:
 		ui.ring_folge(e)     # 785.12: „Gut“ allein bei Fehlschlag, Antwort der Klasse unter dem Urteil
 	# 930.7 (DESIGN-GLUT.md 8): Kerben der Meldung (Blitz, Verstreichen, Vertiefen); die Stichworte des Kerbensystems ohne Zeile
@@ -1660,6 +1667,9 @@ func _play_say(e: Dictionary) -> void:
 	if by != null and by.side == "FOES":
 		for fid in figures:
 			figures[fid].zurueck_in_reihe()
+	# 2188.4-Ü12 (Sokrates 03.12., 10:42): gehen in dieser Meldung nur andere als der am Zug (das Rudel rückt in seinem eigenen Zug
+	# vor dem Angriff, mars._foe_turn), hält sie, bis jeder am Ende seiner Schritte ist; der Angriff kommt erst danach
+	busy_ms = maxi(busy_ms, rudel_ms)
 	if tot_ms > 0:
 		await get_tree().create_timer(maxi(SAY_MS, maxi(lunge_ms, busy_ms) - tot_ms) / 1000.0).timeout
 		return

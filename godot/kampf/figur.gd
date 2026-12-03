@@ -1770,6 +1770,16 @@ func ruhe_messen(an: bool) -> bool:
 ## 438 (Messung: der Rumpf sprang in Ruhe bis 20° in einem Bild, wenn das Ziel wechselte): in Ruhe dreht ein Tier mit Pfotenhalt
 ## mit Tritten zur Blickrichtung von _face(), kleine Winkel nach und nach
 const DREH_RUHE := 8.0
+## 2188.4-Ü12: läuft gerade ein anderer seiner Seite an oder beißt (gang „anlauf“, „hin“)?
+func _seite_greift() -> bool:
+	if kampfort == null:
+		return false
+	for o in kampfort.figures.values():
+		if o != self and o.fighter.side == fighter.side and o.gang in ["anlauf", "hin"]:
+			return true
+	return false
+
+
 func _face_sanft() -> void:
 	var r0 := rotation.y
 	_face(Vector3.ZERO, true)
@@ -1810,6 +1820,10 @@ func _face_sanft() -> void:
 		# 1588 Ü3 (dreh_1072 Seed 9 SLUGS Bild 689: der Held ging dicht an der Flanke der Schnecke vorbei, die Kapsel seines Wegs und
 		# er selbst sperrten den Schwenk 4 s lang; Sokrates 01.12., 09:33): der Tritt auch bei der Kapsel, bis DREH_TRITT 0,32 (0,24 reichte nicht)
 		var beiseite := Vector3.INF
+		# 2188.4-Ü12 (wege_15894 GRIMM mit Kaufmodellen: Wolf 1 trat am Platz des Rudels 0,21 m vom Helden weg, während Grimmzahn
+		# anlief, „weicht“; DESIGN-GEGNER.md 4): solange ein anderer seiner Seite anläuft oder beißt, kein Tritt; er dreht danach
+		if eng != "" and _seite_greift():
+			return
 		if eng != "" and fighter.monster != null and not flieht and Engine.get_process_frames() >= _tritt_ab:
 			beiseite = _dreh_tritt(r0, dw, grenze_d)
 			if beiseite == Vector3.INF:
@@ -2676,7 +2690,8 @@ func _turn_home() -> float:
 		# tritt er erst ganz beiseite und dreht dann
 		# 2179 (wege_15894 SKELETONS nach Mischen mit main: skel3 trat daheim zweimal beiseite, 0,16 und 0,42 m vom Helden weg, „stur“):
 		# Untote und Krogg setzen sich nicht ab (Arena.setzt_ab), auch nicht mit dem Tritt; sie drehen gekürzt wie vor 2154
-		if k < 1.0 and not flieht and Arena.setzt_ab(String(fighter.monster.get("id", ""))):
+		# 2188.4-Ü12: kein Tritt, solange ein anderer seiner Seite anläuft oder beißt (_seite_greift); er dreht gekürzt
+		if k < 1.0 and not flieht and Arena.setzt_ab(String(fighter.monster.get("id", ""))) and not _seite_greift():
 			var erst := false
 			var beiseite := _dreh_tritt(r, dw, g0, false, true)
 			if beiseite == Vector3.INF:
@@ -3160,7 +3175,10 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 	rotation.y = r_alt     # 438: erst mit Tritten zum Ziel drehen (vorher in einem Bild, gemessen bis 81°)
 	if OS.get_environment("SCHAU_MESS") != "":
 		print("1589.4 Biss %s an %s: von %s nach %s Sprung %.2f frei %s Arena %s %s" % [fighter.id, other.fighter.id, position, start, jump, frei_ende, _arena_biss(start, dir, other), _wer_sperrt(start, dir, other)])
-	t_warte = maxf(t_warte, _gasse(position, start, other, [kapsel_bei(Vector2(start.x, start.z), atan2(dir.x, dir.z)), kapsel_am_ziel(Vector2(start.x, start.z))]))     # 1589.4: ein Eigener im Weg geht beiseite
+	# 2188.4-Ü12 (wege_15894 GRIMM mit Kaufmodellen: Wolf 2 ging für Wolf 1 0,5 m beiseite, vom Helden weg, „weicht“): wer die
+	# Schritte der Ebene geht (ebene_angriff), geht um die anderen herum, wie die Ebene rechnet; keiner geht im Bild beiseite
+	if ebene_angriff == Vector3.INF:
+		t_warte = maxf(t_warte, _gasse(position, start, other, [kapsel_bei(Vector2(start.x, start.z), atan2(dir.x, dir.z)), kapsel_am_ziel(Vector2(start.x, start.z))]))     # 1589.4: ein Eigener im Weg geht beiseite
 	if tween and tween.is_running():
 		tween.kill()
 	tween = create_tween()
@@ -3387,7 +3405,7 @@ func _hieb(other, weiter := 0.0, nm := "Hieb") -> int:
 	if _ohne_vorlauf():     # 2188.5: Angriff vom Punkt der Ebene
 		start = _ebene_punkt(position.y)
 	angriff_von = start     # die Schneide, nicht die Körperachse zum Ziel
-	var t_gasse := _gasse(position, start, other) if start.distance_to(position) > 0.12 else 0.0     # 1589.4: ein Eigener im Weg geht beiseite
+	var t_gasse := _gasse(position, start, other) if start.distance_to(position) > 0.12 and ebene_angriff == Vector3.INF else 0.0     # 1589.4: ein Eigener im Weg geht beiseite; 2188.4-Ü12: nicht auf den Schritten der Ebene
 	if tween and tween.is_running():
 		tween.kill()
 	tween = create_tween()

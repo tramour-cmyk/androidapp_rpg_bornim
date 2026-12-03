@@ -1976,6 +1976,11 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 		cue = "CIRCLE"
 	elif intent.kind == "STRIKE":
 		cue = "FOE_STRIKES"
+	if _ebene_an() and intent.kind == "STRIKE":
+		# 2188.4-Ü12 (Sokrates 03.12., 10:42 zu Frage Wiebke 10:12, Weg (1)): vor dem Angriff rücken die Wartenden des Rudels in einem
+		# eigenen Zug an ihren Platz am Ziel (DESIGN-GEGNER.md 4); die Ebene rechnet es hier, ihre Schritte gehen mit der Ansage des
+		# Angriffs, das Bild hält sie, bis alle stehen (kampfort); der Biss kommt danach, der Angreifer wartet nicht
+		_ebene().rudel(foe.side, foe)
 	_say(fmt(X.MSG72_FOEUSES, lang, [foe.name(lang), intent.name[lang]]), foe.id, null, 0, null, false, false, cue)
 	if intent.effect == "SHADOW":
 		foe.hidden = true
@@ -2090,8 +2095,7 @@ func _lineup_attack(foe: Fighter, intent: Dictionary, aimed: Array, react: Calla
 
 func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := true, retarget := false) -> void:
 	if _ebene_an():     # 2188.2 (d): der Gegner rückt zu seinem Ziel (Arena.ziel) heran oder schießt
-		_ebene().rudel(foe.side, foe)     # 2188.5: vor dem Angriff stellen sich die Wartenden um das Ziel (nicht schon in der Aufstellung); das Bild spielt sie zuerst
-		_ebene().zug(foe, t)
+		_ebene().zug(foe, t)     # 2188.4-Ü12: das Rudel rückte schon in seinem eigenen Zug davor (_foe_turn), nicht in der Meldung des Bisses
 	var m: Dictionary = foe.monster
 	# 870.5 Schildwall: ein Gefährte daneben mit Schildwall fängt den Schlag (einmal, mit seiner Abwehr)
 	for x in all:
