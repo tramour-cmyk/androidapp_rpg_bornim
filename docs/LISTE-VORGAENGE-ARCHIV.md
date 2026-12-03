@@ -2389,3 +2389,5 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2057 | Systemlösung? Drehung: 4 frühere Vorgänge (1588, 1979, 1998, 245), neu 1589.4; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
 | 2193 | Vorlage Werkzeuge: lauf.py vereinfachen statt flicken, Werkzeuglandschaft prüfen (Chef 02.12., 14:10: „Ja, bereite die Vorlage zu lauf.py vor … 167 andere Werkzeuge. Das ist schon besorgniserregend.“) | B Steuerung | M | 11,53 $ | Werkzeug | erledigt |
 | 2198 | Stop-Haken hält Leitung an, solange eine Übergabe an Sokrates offen ist | B Steuerung | M | – | Werkzeug | erledigt |
+| 2179 | Held und Gefährten richten sich im Kampf nicht zum Gegner: in Ruhe und nach dem Angriff blicken sie zur Achse des Kampforts statt zum nächsten Feind (gegner_ruhe nur für Monster, figur.gd 1133); Fund Chef t304.1 | E Kampf | M | 47,26 $ | Kampf | erledigt |
+| 2196 | Fund Höhen aus 2188.1: Wolf 1,55, Grimmzahn 2,45, Skelett 2,3–2,4, Wiedergänger 2,05–2,15 m über Mensch 1,75 (Hinweis Dieter 18:21, Sokrates 02.12., 21:06) | E Figuren | M | 0,91 $ | Figur | erledigt |

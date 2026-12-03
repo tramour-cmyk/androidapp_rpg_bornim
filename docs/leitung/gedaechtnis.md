@@ -4,6 +4,7 @@ Sitzung: siehe Übergabe.
 
 ## Geltende Lehren
 
+- Geld: jeder Vorgang Deckel 50 $ (Chef 25.11., 16:47, bestätigt 03.12., 07:34); darunter nie fragen.
 - Vorlage erst nach Archivsuche und frischem Leser; nie aus dem Kopf (01.12., 10:50). Große Pläne: unbeteiligte Gegenprüfung bis „trägt“ (02.12.).
 - Eigene Entscheide dem Chef einzeln melden. Nachsehen statt behaupten: Quelle, Code, Archiv, Git, mit Datum.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Stand im selben Commit.
