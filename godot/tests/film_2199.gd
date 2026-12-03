@@ -142,7 +142,7 @@ func _kampf(foe: String) -> void:
 	var h = kf.figures["hero"]
 	spur = f
 	var name: String = "Wolf" if foe == "WOLVES" else Probe.FOES.get(foe, foe)
-	_seite(f, 4.5, 0.8, kf.figures.values())
+	_seite(f, 5.5, 1.8, kf.figures.values())     # Film 12:50: Pflanzen vor dem Wolf, Skelett oben abgeschnitten; höher und weiter
 	_sage("%s in Ruhe" % name)
 	await _warte(MOMENT_S)
 	for w in [5.0, 15.0]:
