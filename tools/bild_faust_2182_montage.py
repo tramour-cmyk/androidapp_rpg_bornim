@@ -52,7 +52,7 @@ def nah(stand, art, bew, w):
     p = f'{B}/{stand}/{art}-{bew}-nah{b}.png'
     if not os.path.exists(p): return None
     im = Image.open(p).convert('RGB')
-    q = int(im.width * 0.62); x0 = (im.width - q) // 2; y0 = (im.height - q) // 2   # Hand in der Bildmitte
+    q = im.width; x0 = (im.width - q) // 2; y0 = (im.height - q) // 2   # Hand in der Bildmitte
     im = im.crop((x0, y0, x0 + q, y0 + q)).resize((w, w), Image.LANCZOS)
     r = int(w * 0.42)
     ImageDraw.Draw(im).ellipse((w // 2 - r, w // 2 - r, w // 2 + r, w // 2 + r), outline=ROT, width=2)

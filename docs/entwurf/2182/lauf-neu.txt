@@ -1,0 +1,32 @@
+BILD2182 spear Stehen seite=r px=228,489 tex=540x1170 davor A=nichts B=nichts C=nichts form=spear_anker_spear stufe=1 spiel_davor=nichts
+BILD2182 greataxe Stehen seite=r px=237,478 tex=540x1170 davor A=nichts B=nichts C=nichts form=greataxe_anker_two_handed_axe stufe=1 spiel_davor=nichts
+BILD2182 halberd Stehen seite=r px=237,478 tex=540x1170 davor A=nichts B=nichts C=nichts form=halberd_anker_halberd stufe=1 spiel_davor=nichts
+BILD2182 staff Stehen seite=r px=251,467 tex=540x1170 davor A=nichts B=nichts C=nichts form=staff_avramania_mdvl_weapons_staff_01 stufe=1 spiel_davor=nichts
+BILD2182 shortbow Stehen seite=l px=271,493 tex=540x1170 davor A=nichts B=nichts C=nichts form=shortbow_anker_recurve_bow stufe=1 spiel_davor=nichts
+BILD2182 longbow Stehen seite=l px=279,489 tex=540x1170 davor A=nichts B=nichts C=nichts form=longbow_anker_long_bow stufe=1 spiel_davor=nichts
+BILD2182 light_crossbow Stehen seite=l px=279,489 tex=540x1170 davor A=nichts B=nichts C=nichts form=light_crossbow_anker_crossbow stufe=1 spiel_davor=nichts
+BILD2182 spear Gehen seite=r px=237,479 tex=540x1170 davor A=nichts B=nichts C=nichts form=spear_anker_spear stufe=1 spiel_davor=nichts
+BILD2182 greataxe Gehen seite=r px=237,478 tex=540x1170 davor A=nichts B=nichts C=nichts form=greataxe_anker_two_handed_axe stufe=1 spiel_davor=nichts
+BILD2182 halberd Gehen seite=r px=228,489 tex=540x1170 davor A=nichts B=nichts C=nichts form=halberd_anker_halberd stufe=1 spiel_davor=nichts
+BILD2182 staff Gehen seite=r px=251,467 tex=540x1170 davor A=nichts B=nichts C=nichts form=staff_avramania_mdvl_weapons_staff_01 stufe=1 spiel_davor=nichts
+BILD2182 shortbow Gehen seite=l px=279,490 tex=540x1170 davor A=nichts B=nichts C=nichts form=shortbow_anker_recurve_bow stufe=1 spiel_davor=nichts
+BILD2182 longbow Gehen seite=l px=279,489 tex=540x1170 davor A=nichts B=nichts C=nichts form=longbow_anker_long_bow stufe=1 spiel_davor=nichts
+BILD2182 light_crossbow Gehen seite=l px=271,492 tex=540x1170 davor A=nichts B=nichts C=nichts form=light_crossbow_anker_crossbow stufe=1 spiel_davor=nichts
+BILD2182 dagger Hieb seite=r px=236,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=dagger
+BILD2182 shortsword Hieb seite=r px=236,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=shortsword
+BILD2182 scimitar Hieb seite=r px=236,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=scimitar
+BILD2182 handaxe Hieb seite=r px=236,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=handaxe
+BILD2182 mace Hieb seite=r px=235,419 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=KEINE
+BILD2182 spear Hieb seite=r px=236,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=KEINE
+BILD2182 longsword Hieb seite=r px=235,419 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=longsword
+BILD2182 battleaxe Hieb seite=r px=235,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=KEINE
+BILD2182 morningstar Hieb seite=r px=235,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=KEINE
+BILD2182 warhammer Hieb seite=r px=235,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=KEINE
+BILD2182 greatsword Hieb seite=r px=235,419 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=KEINE
+BILD2182 greataxe Hieb seite=r px=237,421 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=KEINE
+BILD2182 maul Hieb seite=r px=235,419 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=KEINE
+BILD2182 halberd Hieb seite=r px=236,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=KEINE
+BILD2182 staff Hieb seite=r px=236,420 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Hieb waffe_im_kampf=staff
+BILD2182 shortbow Hieb seite=l px=222,443 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Ausholen waffe_im_kampf=shortbow
+BILD2182 longbow Hieb seite=l px=222,443 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Ausholen waffe_im_kampf=KEINE
+BILD2182 light_crossbow Hieb seite=l px=222,443 tex=540x1170 davor A=nichts B=nichts C=nichts bewegung=Ausholen waffe_im_kampf=KEINE
