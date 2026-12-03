@@ -8,12 +8,14 @@
 # kampfort.KONTAKT_M) oder hat ihre Ansage kein Ziel, zählt die Stellung nicht (Zeile „nicht am Gegner“, „ohne Ziel“, nur Auskunft).
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/dreh_2065.gd (SEED=7; GEGNER=WOLVES,GRAK … nur diese)
 # Exit = Zahl der Fehler (Rumpf über DREH_MAX neben dem Ziel). DREH_MAX wie dreh_1072.
+# GEGENPROBE=1: die gemessene Figur bleibt je Stellung im Blick vom Aufstellen (dreht sich nicht); dann muss der Test rot sein (2199-Ü22).
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
 const FPS := 30.0
 const DREH_MAX := 30.0     # wie dreh_1072
+const HIEB_WARTE_S := 5.0  # 2199-Ü22 (Sokrates 03.12., 14:28): nach dem Hieb warten, bis der Hieb des Helden vorbei ist, höchstens so lange (vorher fest 2 s)
 const WARTE_S := 8.0       # so lange läuft der Kampf je Stellung, bis die Figur nach ihrer Meldung „setzt ein“ steht
 
 var fehler := 0
@@ -91,6 +93,8 @@ func _flanke(kf, g: String, fid) -> void:
 			kf.platz_eigen[fid] = Mars.FRONT
 			f.aim = null
 			f.announce(f.angesagt, h)
+			var steif := OS.get_environment("GEGENPROBE") != ""     # Gegenprobe 2199-Ü22: eine Figur, die sich wirklich nicht dreht, bleibt rot
+			var y_steif: float = f.rotation.y
 			var n := 0
 			var letzte = kf.shown
 			var setzt := false
@@ -102,16 +106,22 @@ func _flanke(kf, g: String, fid) -> void:
 					if str(kf.shown.get("actor", "")) == str(fid) and kf.shown.get("cue") == "FOE_STRIKES":
 						setzt = true
 						n = maxi(n, int(FPS * WARTE_S) - int(FPS * 3.0))     # ab der Meldung noch 3 s zum Stehen
+				if steif:
+					f.rotation.y = y_steif
 				if kf.ring_open:
 					kf._answer_ring(Mars.GOOD)
 				if not kf.busy and not kf.playing and kf.beats.is_empty() and kf.mars.outcome == "ONGOING" and kf.mars.pilot_next():
 					kf.go_on()
 				if setzt and n > int(FPS * WARTE_S) - int(FPS * 2.0) and not f.unterwegs() and not (f.tween and f.tween.is_running()):
 					break
-			var bed := 0     # 900: das Ziel eines Hiebs dreht sich nicht; gemessen wird danach (höchstens 2 s)
-			while f.bedroht() and bed < int(FPS * 2.0):
+			var bed := 0     # 900: das Ziel eines Hiebs dreht sich nicht; gemessen wird, wenn der Hieb des Helden vorbei ist (bedroht bis Hiebende, figur.gd halt_fuer_hieb), höchstens HIEB_WARTE_S (2199-Ü22)
+			while f.bedroht() and bed < int(FPS * HIEB_WARTE_S):
 				await process_frame
 				bed += 1
+				if steif:
+					f.rotation.y = y_steif
+			if f.bedroht():
+				print("  Hieb des Helden nach %.0f s nicht vorbei, gemessen wird trotzdem: %s %s %+.0f°" % [HIEB_WARTE_S, g, fid, w * seite])
 			if f.down or f.dead_at >= 0:
 				continue
 			var ziel = f.aim if f.aim != null and is_instance_valid(f.aim) else h     # ohne Ziel: der Held, den er angriff
