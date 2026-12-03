@@ -462,6 +462,7 @@ var retargeted := {}
 ## 1589.2 (DESIGN-GEGNER.md 1–3, 6): die Arena wählt Ziel und Flucht (arena.gd); arena_an false: alte Wahl (Beleglauf alt gegen neu);
 ## gesetzte Punkte (Tests, ab Stufe 3 die Wege), das Ziel je Gegner aus seiner letzten Ansage (Trägheit), der Grund seiner Flucht
 var arena_an := true
+var _aufstellung := false     # 2188.5: wahr, solange _init die ersten Ansagen macht
 var arena_punkte := {}
 var arena_ziel := {}
 var flucht_grund := {}
@@ -543,8 +544,10 @@ func _init(party: Array, foes: Array, tables: Dictionary, p_dice, p_words, p_lan
 			surprised[f.id] = true
 	elif bool(_ueberfall().get("gegner_zuerst", false)):     # 870.5: Überfall (Krogg) schlägt vor dem Helden (werte.json „merkmale“ „ueberfall“, 444)
 		order = order.filter(func(x): return x.side == "FOES" and bool(x.b.get("ueberfall", false))) + order.filter(func(x): return not (x.side == "FOES" and bool(x.b.get("ueberfall", false))))
+	_aufstellung = true     # 2188.5: die erste Ansage vor dem Kampf rückt das Rudel nicht (Start auf start_je_platz, das Bild zeigt den Weg)
 	for f in foes:
 		announce(f)
+	_aufstellung = false
 
 
 ## 478, 870.5: ein Angriffswurf nach dem BRS: ["BRS", Wurf 1–100, 0, Chance, Treffer, Lage, von hinten, kritisch]
@@ -2253,7 +2256,7 @@ const MSG1020_FLIEHEN := ["Test: alle Gegner fliehen.", "Test: every foe flees."
 func announce(foe: Fighter) -> void:
 	if not foe.standing() or outcome != "ONGOING":
 		return
-	if _ebene_an():     # 2188.5: vor den Angriffen stellen sich die Wartenden des Rudels um den Helden (DESIGN-GEGNER.md 4)
+	if _ebene_an() and not _aufstellung:     # 2188.5: vor den Angriffen stellen sich die Wartenden des Rudels um den Helden (DESIGN-GEGNER.md 4)
 		_ebene().rudel(foe.side)
 	if arena_an and (_flieht(foe) or _flucht_ansagen(foe)):     # 1589.2: die Ansage der Flucht bleibt bis zu seinem Zug
 		return
