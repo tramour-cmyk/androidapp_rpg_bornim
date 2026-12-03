@@ -2090,8 +2090,10 @@ func _lineup_attack(foe: Fighter, intent: Dictionary, aimed: Array, react: Calla
 
 func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := true, retarget := false) -> void:
 	if _ebene_an():     # 2188.2 (d): der Gegner rückt zu seinem Ziel (Arena.ziel) heran oder schießt
-		_ebene().rudel(foe.side, foe)     # 2188.5: vor dem Angriff stellen sich die Wartenden um das Ziel (nicht schon in der Aufstellung); das Bild spielt sie zuerst
 		_ebene().zug(foe, t)
+		# 2188.5: vor dem Angriff stellen sich die Wartenden um das Ziel (nicht schon in der Aufstellung); 2188.4 (Sokrates 03.12., 09:52
+		# zu Ü10 (b)): erst nach dem Anlauf des Angreifers, das Rudel macht ihm Platz (tests/rudel_anlauf_2188.gd)
+		_ebene().rudel(foe.side, foe)
 	var m: Dictionary = foe.monster
 	# 870.5 Schildwall: ein Gefährte daneben mit Schildwall fängt den Schlag (einmal, mit seiner Abwehr)
 	for x in all:
