@@ -110,6 +110,7 @@ var kampfort
 var model: Node3D
 var anim: AnimationPlayer
 var home := Vector3.ZERO
+var ebene_ziel := Vector3.INF     # 2188.5 (b): Punkt der Ebene mit der letzten Meldung (kampfort.gd _play_say), Endpunkt des Absetzens
 var pouncing := false
 var dead_at := -1
 var down := false
@@ -1931,6 +1932,14 @@ func _dreh_ab() -> void:
 		gang = ""
 
 
+## 2188.5 (b): Endpunkt des Absetzens ist der Punkt der Ebene (ebene_ziel), nicht der im Bild gerechnete [bild]; ohne Punkt der Ebene
+## (Kerben an) [bild]
+func _ebene_ab(von: Vector2, bild: Vector2) -> Vector2:
+	if ebene_ziel == Vector3.INF:
+		return bild
+	return Vector2(ebene_ziel.x, ebene_ziel.z)
+
+
 func glide_to(p: Vector3, eigener_zug := false) -> void:
 	if p.is_equal_approx(home):
 		return
@@ -2641,8 +2650,8 @@ func _gefaehrte_macht_platz(other: Variant, leap: bool, weiter: float, t_warte: 
 			var kr: Array = n._kreise(null)
 			var nr2: float = n.umriss_r()
 			var nl2: float = n.weg_laenge()
-			var q2 := Arena.absetzen(n2, Vector2(other.position.x, other.position.z), ABSETZEN * n._scale(), String(n.fighter.monster.get("id", "")),
-					func(x: Vector2) -> bool: return Arena.strecke_frei(n2, x, nl2, nr2, kr, n.kapsel_am_ziel(x)))
+			var q2: Vector2 = n._ebene_ab(n2, Arena.absetzen(n2, Vector2(other.position.x, other.position.z), ABSETZEN * n._scale(), String(n.fighter.monster.get("id", "")),
+					func(x: Vector2) -> bool: return Arena.strecke_frei(n2, x, nl2, nr2, kr, n.kapsel_am_ziel(x))))
 			if q2 == n2:
 				continue
 			var q := Vector3(q2.x, n.position.y, q2.y)
@@ -3000,8 +3009,8 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 		var von2 := Vector2(ende.x, ende.z)
 		var kreise := _kreise(other)
 		var r := umriss_r()
-		var ab2 := Arena.absetzen(von2, Vector2(other.position.x, other.position.z), ABSETZEN * _scale(), id,
-				func(q: Vector2) -> bool: return Arena.strecke_frei(von2, q, weg_laenge(), r, kreise, kapsel_am_ziel(q)))
+		var ab2 := _ebene_ab(von2, Arena.absetzen(von2, Vector2(other.position.x, other.position.z), ABSETZEN * _scale(), id,
+				func(q: Vector2) -> bool: return Arena.strecke_frei(von2, q, weg_laenge(), r, kreise, kapsel_am_ziel(q))))
 		if ab2 != von2:
 			var ab0 := ende
 			ende = Vector3(ab2.x, ende.y, ab2.y)
@@ -3235,8 +3244,8 @@ func _hieb(other, weiter := 0.0, nm := "Hieb") -> int:
 		var s2 := Vector2(start.x, start.z)
 		var kreise := _kreise(other)
 		var r := umriss_r()
-		var ab2 := Arena.absetzen(s2, Vector2(other.position.x, other.position.z), ABSETZEN * _scale(), String(fighter.monster.get("id", "")),
-				func(q: Vector2) -> bool: return Arena.strecke_frei(s2, q, weg_laenge(), r, kreise, kapsel_am_ziel(q)))
+		var ab2 := _ebene_ab(s2, Arena.absetzen(s2, Vector2(other.position.x, other.position.z), ABSETZEN * _scale(), String(fighter.monster.get("id", "")),
+				func(q: Vector2) -> bool: return Arena.strecke_frei(s2, q, weg_laenge(), r, kreise, kapsel_am_ziel(q))))
 		var ab := Vector3(ab2.x, start.y, ab2.y)
 		back = [ab]
 		weit = start.distance_to(ab)
@@ -3889,8 +3898,8 @@ func _tier_heim(back: float, skip, absetzen := true) -> void:
 		var zum := Vector2(skip.position.x, skip.position.z) if skip != null and is_instance_valid(skip) else f2 + _zum_feind(from)
 		var kreise := _kreise(skip)
 		var r := umriss_r()
-		var z2 := Arena.absetzen(f2, zum, ABSETZEN * _scale(), String(fighter.monster.get("id", "")),
-				func(q: Vector2) -> bool: return Arena.strecke_frei(f2, q, weg_laenge(), r, kreise, kapsel_am_ziel(q)))
+		var z2 := _ebene_ab(f2, Arena.absetzen(f2, zum, ABSETZEN * _scale(), String(fighter.monster.get("id", "")),
+				func(q: Vector2) -> bool: return Arena.strecke_frei(f2, q, weg_laenge(), r, kreise, kapsel_am_ziel(q))))
 		var ziel := Vector3(z2.x, from.y, z2.y)
 		# 2046 (wege_15894 ohne Kaufmodelle: Wolf 120° neben dem Blick, Goblin 103° vom Helden weg): wie mit Wurzelweg (_bite) das
 		# Gesicht zu dem, von dem er sich absetzt

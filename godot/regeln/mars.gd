@@ -2101,6 +2101,8 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 			return
 	var mode := _row_mode(foe, t, true, -1 if retarget else 0, cover)
 	var e := _brs_auf_held(foe, t, intent, mode)     # 870.5: nur nach dem BRS
+	if _ebene_an():     # 2188.5 (b, DESIGN-GEGNER.md 11a): nach dem Nahangriff setzt er sich ab (Ebene), nie Untote, nie Krogg
+		_ebene().setze_ab(foe, t)
 	var success: bool = e.treffer
 	var info := ["BRS", e.wurf, 0, e.chance, success, mode, cover and from_back(foe), bool(e.kritisch)]
 	if test_ausweichen and t.id == "hero":     # 1020.2 C: der Held weicht aus
@@ -2626,12 +2628,15 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	var hp := {}
 	var places := {}
 	var sp := {}
+	var punkte := {}     # 2188.5: Punkte der Ebene mit dieser Meldung (Arena.punkt); das Bild geht hin
 	for f in all:
+		if f.standing():
+			punkte[f.id] = Arena.punkt(self, f)
 		hp[f.id] = f.hp
 		places[f.id] = f.place
 		sp[f.id] = f.sp
 	var e := {
-		"text": text, "actor": actor, "target": target, "damage": damage, "hp": hp, "places": places,
+		"text": text, "actor": actor, "target": target, "damage": damage, "hp": hp, "places": places, "punkte": punkte,
 		"intents": intents.duplicate(), "roll": roll, "queue": queue(), "sp": sp, "answer": answer, "wound": wound,
 		"spell": casting, "cue": cue if cue != "" else null,
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,

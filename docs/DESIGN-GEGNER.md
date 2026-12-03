@@ -153,9 +153,11 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 **Später** (eigene Vorgänge nach Schritt 4): Deckung hinter Fels und Baum, Flanke und Rücken, freier Schlag beim Vorbeilaufen, Bodenkosten, Sichtlinie, Flächenangriffe.
 
 **Stand nach 2188.2** (Nadine, 02.12.): `godot/regeln/ebene.gd` rechnet Heranrücken, Platz finden, Angriff, Absetzen, Ausweichen, Flucht, Schussbahn Schritt für Schritt; `mars.gd` ruft Heranrücken und Schuss im Angriff (Gegner in `_strike`, Gruppe in `_attack_action`) und die Flucht in `_fort`, aus bei Kerben an. Noch nicht erfüllt:
-- Code folgt: 3D liest die Punkte ab (2188.5); bis dahin schreibt `kampfort.gd` `arena_punkte` aus dem Bild.
+- 3D liest die Punkte ab (2188.5): nur die Ebene schreibt `arena_punkte`; jede Figur startet auf ihrem Punkt und steht am Ende jedes Zugs dort (`tests/ablesen_2188.gd`).
+- Code folgt: Schritt-für-Schritt-Abspielen und Entfernen der Hilfen in `figur.gd` (Seitschritt, beiseite; 2188.4).
 - Code folgt: Treffer nach der Ebene im MARS; `mars.gd` würfelt wie bisher, auch wenn die Ebene „trifft nicht“ sagt.
-- Code folgt: Absetzen und Lösen im MARS (`ebene.gd` `absetzen` da, `mars.gd` ruft es nicht; `loesen_schritte` nur Wert).
+- Absetzen im MARS: `mars.gd` `_strike` ruft nach dem Nahangriff eines Gegners `ebene.setze_ab` (nie Untote, nie Krogg), das Bild geht zum Punkt der Ebene (2188.5).
+- Code folgt: Lösen im MARS (`loesen_schritte` nur Wert).
 - Code folgt: Verbündeter rückt am Ende des fremden Zugs einen Schritt beiseite (Regelseite 5); heute weicht der Gehende aus oder wartet.
 - Code folgt: Wachschuss je Schritt (Rückruf `bei_schritt` da, nichts hängt daran) und Kerbensystem auf der Ebene (`kerbe.gd` rechnet eigene Stücke).
 - Code folgt: Sichtfeld und Kopf drehen (nur Werte); Höhe der Helden nach Volk und Frau (Ebene nimmt im Kampf Mensch 1,75).

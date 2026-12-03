@@ -492,7 +492,7 @@ func _ueberschossen(f: Figur, t: Figur) -> String:
 # --------------------------------------------------------------------------------------------------------------- MARS
 
 ## 2188.2 (d): die Ebene im Kampf. Figuren aus den Stehenden von [mars] (Punkt Arena.punkt, Modell Arena.modell), Blick aus dem
-## letzten Stand; nach jeder Handlung die Punkte in mars.arena_punkte (bis 2188.5 schreibt kampfort.gd sie aus dem Bild nach)
+## letzten Stand; nach jeder Handlung die Punkte in mars.arena_punkte (nur die Ebene schreibt sie, 2188.5)
 var mars: RefCounted = null
 var blicke := {}
 
@@ -544,6 +544,20 @@ func zug(x: RefCounted, ziel: RefCounted) -> void:
 		schuss(f, t)
 	else:
 		heranruecken(f, t, Arena.weg_schritte(f.tempo, Arena.kerben(mars, x), Arena.gebunden(x)))
+	_zurueck()
+
+
+## 2188.5 (b): nach dem Nahangriff von [x] auf [von] absetzen (absetzen_schritte); Fernkampf nicht
+func setze_ab(x: RefCounted, von: RefCounted) -> void:
+	if x == null or von == null:
+		return
+	_sync()
+	var f := finde(x.id)
+	var t := finde(von.id)
+	if f == null or t == null or (x.ranged() and f.fern >= 0.0):
+		return
+	fall = "kampf"
+	absetzen(f, t)
 	_zurueck()
 
 

@@ -203,7 +203,7 @@ func _ready() -> void:
 		figures[f.id] = fig
 	shown = _state_now()
 	for fig in figures.values():
-		fig.snap_to(_spot_pos(fig.fighter, shown.places[fig.fighter.id]))
+		fig.snap_to(_ebene_ort(fig.fighter, shown))     # 2188.5: Start auf dem Punkt der Ebene
 	_umriss_messen.call_deferred()
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
@@ -670,12 +670,12 @@ func _fit_camera() -> void:
 		if fig.dead_at >= 0:     # 573: wer gefallen ist, bleibt liegen, wo er fiel (Krogg sprang am Ende 1,5 m, Grak 2,9 m)
 			fig.snap_to(fig.position + _ground(0, 0) - g_alt)
 		elif zuege == 0 and not busy:
-			fig.snap_to(_spot_pos(fig.fighter, shown.places[fig.fighter.id]))
+			fig.snap_to(_ebene_ort(fig.fighter, shown))
 		else:
 			# 864 (Chef 10.11., 13:26 und 11.11., 07:08: „Beam-Schritt … in die Ausgangsgegnerlage zurück“, beam_864): wächst der Kasten zu
 			# Beginn des Heldenzugs („…“ → Knöpfe), passt die Kamera neu; wer nach seinem Angriff beim Helden stehen blieb (717.1, rückt
 			# erst im eigenen Zug in die Reihe), sprang hier auf seinen Platz. Jetzt rückt jeder nur mit dem Boden, der Abstand zum Platz bleibt
-			var platz := _spot_pos(fig.fighter, shown.places[fig.fighter.id])
+			var platz := _ebene_ort(fig.fighter, shown)
 			fig.snap_to(fig.position + platz - fig.home)
 			fig.home = platz
 	# 992 (Chef 11.11., 20:29, Test 277: „der Bildschirm springt am Anfang zwei, dreimal … das Bild zuckt einfach ab und zu“; kamera_992:
@@ -941,29 +941,12 @@ func _arena(p: Vector3) -> Vector2:
 	return Vector2(p.x * ax + t * ad, p.x * ad - t * ax)
 
 
-## 2147 (DESIGN-GEGNER.md 1, Chef 17.11., 22:33: „die Regeln rechnen mit den Punkten in der Arena“; Stufe 3, 1589.4): je lebender
-## Figur ihr Standort als Punkt der Arena (mars.arena_punkte), statt des Stellplatzes ihres Platzes. Nur, solange die Regeln nicht
-## rechnen (kein Zug im Hintergrund, _run), damit derselbe Seed dasselbe ergibt
-func arena_punkte_setzen() -> void:
-	if worker and worker.is_alive():
-		return
-	# nur bei Änderung neu bauen, nicht je Bild ein neues Wörterbuch (Disponent 01.12., 00:54)
-	var n := 0
-	var gleich := true
-	for f in mars.fighters():
-		if f.hp > 0 and figures.has(f.id):
-			n += 1
-			var alt: Variant = mars.arena_punkte.get(f.id, null)
-			if not (alt is Vector2) or alt != _arena(figures[f.id].position):
-				gleich = false
-				break
-	if gleich and n == mars.arena_punkte.size():
-		return
-	var neu := {}
-	for f in mars.fighters():
-		if f.hp > 0 and figures.has(f.id):
-			neu[f.id] = _arena(figures[f.id].position)
-	mars.arena_punkte = neu
+## 2188.5 (b): wo [f] nach den Punkten der Ebene steht (Meldung [e], sonst Arena.punkt), in der Welt; nur die Ebene schreibt
+## mars.arena_punkte, das Bild geht hin
+func _ebene_ort(f: Variant, e: Variant = null) -> Vector3:
+	var pk: Dictionary = e.get("punkte", {}) if e is Dictionary else {}
+	var p: Vector2 = pk[f.id] if pk.has(f.id) else Arena.punkt(mars, f)
+	return _ground(p.x, p.y)
 
 
 ## The way a figure of [foe] faces, in the world.
@@ -1018,40 +1001,17 @@ func _spot_pos(f, spot: Vector2i) -> Vector3:
 ## macht er nur Platz (ein ruhiger Schritt vom Gegner weg); wer so einen eigenen Platz hält, geht nie zurück auf den Platz der Aufstellung
 const KONTAKT_M := 3.0          # Rand des nächsten Gegners bis zur eigenen Mitte: am Gegner (t293.1: der Kaufwolf setzt mit „Ausweichen zurück“ bis 2,9 m ab)
 var platz_eigen := {}           # Kennung → Reihe, in der er seinen eigenen Platz (am Gegner, Platz gemacht) hält
-var frei_platz := {}            # 1589.4 (1526): Kennung → frei gewordener Platz dessen, mit dem er nach hinten tauscht
-func _platz_am_gegner(f: Variant, spot: Vector2i) -> Vector3:
+## 2188.5: hält [f] am Punkt [ziel] einen Platz am Gegner (figur.gd _face, 1099)? Endpunkt ist der Punkt der Ebene
+func _am_gegner_merken(f: Variant, spot: Vector2i, ziel: Vector3) -> void:
 	var fig: Variant = figures[f.id]
-	var formation := _spot_pos(f, spot)
-	if frei_platz.has(f.id):
-		platz_eigen[f.id] = spot.x
-		return Vector3(frei_platz[f.id].x, formation.y, frei_platz[f.id].z)
 	if f.side != "FOES" or fig.fighter.monster == null or not fig.bleibt_am_gegner():
-		if OS.get_environment("SCHAU_1072") != "" and f.side == "FOES":
-			print("1072 Platz %s: bleibt nicht (bleib %s, Gehen %s)" % [f.id, fig._bleib_717(), fig.weg.has("Gehen")])
 		platz_eigen.erase(f.id)
-		return formation
-	var p: Vector3 = fig.ort_nach_zug()
-	var nah: Variant = null
-	var rand := INF
+		return
 	for o: Variant in figures.values():
-		if o.fighter.side != f.side and o.visible and not o.down and o.dead_at < 0:
-			var c: float = o.clearance(p)
-			if c < rand:
-				rand = c
-				nah = o
-	var vorher: Variant = platz_eigen.get(f.id, null)
-	if OS.get_environment("SCHAU_1072") != "":
-		print("1072 Platz %s Reihe %d: Rand %.2f an %s, vorher %s" % [f.id, spot.x, rand, nah.fighter.id if nah != null else "-", vorher])
-	if nah != null and rand <= KONTAKT_M * fig._scale():
-		# 1589.4 (1526): nach hinten getauscht ohne einen, der nach vorn kommt (frei_platz): er bleibt, wo er steht (alt: 1,3 m vom
-		# Gegner weg, gesucht im Bild)
-		platz_eigen[f.id] = spot.x
-		return Vector3(p.x, formation.y, p.z)
-	if vorher != null:     # hält schon einen eigenen Platz (Platz gemacht): bleibt dort, auch wenn er wieder nach vorn kommt
-		platz_eigen[f.id] = spot.x
-		return Vector3(p.x, formation.y, p.z)
+		if o.fighter.side != f.side and o.visible and not o.down and o.dead_at < 0 and o.clearance(ziel) <= KONTAKT_M * fig._scale():
+			platz_eigen[f.id] = spot.x
+			return
 	platz_eigen.erase(f.id)
-	return formation
 
 
 ## 973: wo ein anderer wirklich steht (seine festgehaltene Stelle), nicht wo er nach den Lebenden stünde
@@ -1112,7 +1072,7 @@ func _umriss_messen() -> void:
 	for fig in figures.values():
 		var f = fig.fighter
 		if f.side == "FOES" and shown.places.has(f.id) and shown.places[f.id].x == Mars.BACK and fig.position.distance_to(fig.home) < 0.01:
-			fig.snap_to(_spot_pos(f, shown.places[f.id]))
+			fig.snap_to(_ebene_ort(f, shown))
 
 
 ## 587: Umriss einer Figur am Boden als Kasten im Raum um ihren Ursprung (x, z; figur.gd footprint, wie groesse_587), leer ohne Figur
@@ -1262,7 +1222,6 @@ func _run(block: Callable) -> void:
 	ui.refresh()
 	if worker and worker.is_started():
 		worker.wait_to_finish()
-	arena_punkte_setzen()     # 2147: vor dem Zug der Regeln die Standorte
 	worker = Thread.new()
 	worker.start(func():
 		block.call()
@@ -1377,8 +1336,6 @@ func _process(_dt: float) -> void:
 	_grass_spots()
 	if ring_open and _ring_uhr() > ring_start + int((RING_MS + GOOD_MS) * ring_faktor) + 60:
 		_answer_ring(Mars.NONE)
-	if not busy and mars != null:
-		arena_punkte_setzen()     # 2147: ohne Zug im Hintergrund jedes Bild die Standorte (Zielwahl des Spielers, auch wer noch geht)
 	if playing or verhuellt or messpause:     # 402: unter der Blende warten Worte und Züge; 806: ebenso beim Messen
 		return
 	if end_asked != null:
@@ -1405,6 +1362,9 @@ func _play_say(e: Dictionary) -> void:
 		print("PL %.1f actor %s cue %s text %s places %s" % [clock_ms / 1000.0, e.actor, e.cue, String(e.text).left(50), e.places])
 	var vor_gl: Dictionary = shown.get("gl", {}) if shown is Dictionary else {}
 	shown = e
+	for f in mars.fighters():     # 2188.5 (b): der Punkt der Ebene mit dieser Meldung, Endpunkt jedes Wegs im Bild (figur.gd ebene_ziel)
+		if figures.has(f.id) and e.get("punkte", {}).has(f.id):
+			figures[f.id].ebene_ziel = _ebene_ort(f, e)
 	if ui != null:
 		ui.ring_folge(e)     # 785.12: „Gut“ allein bei Fehlschlag, Antwort der Klasse unter dem Urteil
 	# 930.7 (DESIGN-GLUT.md 8): Kerben der Meldung (Blitz, Verstreichen, Vertiefen); die Stichworte des Kerbensystems ohne Zeile
@@ -1429,7 +1389,7 @@ func _play_say(e: Dictionary) -> void:
 			fig.setup(f, self)
 			add_child(fig)
 			figures[f.id] = fig
-			fig.snap_to(_spot_pos(f, e.places[f.id]) + facing(true) * -3.0)
+			fig.snap_to(_ebene_ort(f, e) + facing(true) * -3.0)
 	var actor = e.actor
 	var target = e.target
 	var by = mars.find(actor) if actor != null else null
@@ -1602,35 +1562,19 @@ func _play_say(e: Dictionary) -> void:
 		_todesmeldung_vorweg(e)
 		await get_tree().create_timer(maxi(0, tot_ms - fall_ms) / 1000.0).timeout
 		warte_ms = 0
-	# 1589.4 (1526, DESIGN-GEGNER.md 5, Sokrates 24.11., 21:50 (b)): tauscht ein vorderer Gegner mit einem hinteren, weicht der vordere
-	# nur so weit, dass der Nachrücker vorbeikommt (Arena.platz_machen, beiseite), nicht ganz nach hinten; Untote und Krogg bleiben
-	frei_platz.clear()
-	var nach_hinten := []
-	var nach_vorn := []
-	for f in mars.fighters():
-		var alt: Array = stelle_fest.get(f.id, [])
-		if f.side == "FOES" and e.places.has(f.id) and not alt.is_empty() and figures.has(f.id):
-			if alt[0].x == Mars.FRONT and e.places[f.id].x == Mars.BACK:
-				nach_hinten.append(f.id)
-			elif alt[0].x == Mars.BACK and e.places[f.id].x == Mars.FRONT:
-				nach_vorn.append(f.id)
-	if nach_hinten.size() == 1 and nach_vorn.size() == 1 and Arena.setzt_ab(String(mars.find(nach_hinten[0]).monster.get("id", ""))):
-		var q: Vector3 = figures[nach_hinten[0]].position
-		var p2 := Arena.platz_machen(Vector2(q.x, q.z))
-		frei_platz[nach_hinten[0]] = Vector3(p2.x, q.y, p2.y)
-		if OS.get_environment("SCHAU_1526") != "":
-			print("1526 %s macht Platz für %s: nach %s (steht %s)" % [nach_hinten[0], nach_vorn[0], frei_platz[nach_hinten[0]], figures[nach_hinten[0]].position])
-	# 717.1 A (F8): neu gestellt wird das Rudel nur im Zug der Gegner; im Zug des Helden bleibt jeder, wo er hin will
-	var rudel := _rudel_plaetze(by == null or by.side != "FOES" or tot_ms > 0 or mars.fighters().any(func(x: Variant) -> bool: return x.side == "FOES" and x.hp <= 0), e.places)
+	# 2188.5 (b): jeder Stehende geht zu seinem Punkt der Ebene (statt Rudelplatz, Platz der Reihe, Platz machen 1526)
 	for f in mars.fighters():
 		# 573 (Chef 04.11., 20:33: „wenn jemand tot ist, bitte nicht mehr die Position verändern“; der letzte Jungwolf wurde nach dem
 		# Haken „ich gewinne“ tot in die Mitte gezogen, tote_573): wer keine Trefferpunkte mehr hat, bleibt liegen, wo er fiel
 		if figures.has(f.id) and e.places.has(f.id) and not f.fled and f.hp > 0:     # 399.2a: wer flieht, kommt nicht an seinen Platz zurück
-			var ziel: Vector3 = rudel[f.id] if rudel.has(f.id) else _platz_am_gegner(f, e.places[f.id])
+			var ziel: Vector3 = _ebene_ort(f, e)
+			_am_gegner_merken(f, e.places[f.id], ziel)
+			# ein Punkt der Ebene ändert sich nur durch die eigene Handlung (Heranrücken, Absetzen, Flucht): dann geht er jetzt (717.1 A)
+			var eigen: bool = (by != null and by.side == "FOES") or not figures[f.id].home.is_equal_approx(ziel)
 			if warte_ms > 0 and f.id != actor and not figures[f.id].home.is_equal_approx(ziel):
-				get_tree().create_timer(warte_ms / 1000.0).timeout.connect(figures[f.id].glide_to.bind(ziel, by != null and by.side == "FOES"))
+				get_tree().create_timer(warte_ms / 1000.0).timeout.connect(figures[f.id].glide_to.bind(ziel, eigen))
 			else:
-				figures[f.id].glide_to(ziel, by != null and by.side == "FOES")
+				figures[f.id].glide_to(ziel, eigen)
 	# 717 C: beim Platztausch kommt der neue Platz des einen vor dem des anderen; erst wenn alle Plätze dieser Meldung stehen, rücken
 	# die Vorgemerkten (im Zug der Gegner)
 	if by != null and by.side == "FOES":
@@ -1644,55 +1588,6 @@ func _play_say(e: Dictionary) -> void:
 	# (busy_ms, ohne das Zurechtrücken, das in den Zug des Helden auslaufen darf, F8)
 	var dauer := busy_ms if busy_ms > 0 and by != null and by.side == "FOES" else maxi(lunge_ms, busy_ms)
 	await get_tree().create_timer(maxi(NACHTRAG_MS if _nur_nachtrag(e) else SAY_MS, dauer) / 1000.0).timeout
-
-
-## 1589.4 Rudel (DESIGN-GEGNER.md 4; Chef 26.11., 10:29 „wie weit hinten will denn der eine Wolf noch stehen? Der geht ja dann sogar
-## zurück, wenn ein anderer angreift“): wer im Rudel kämpft (Arena.rolle_jetzt „rudel“), wartet an seinem Angriffsplatz um sein Ziel
-## mit eigener Gasse (Arena.rudel_platz), nicht auf dem Platz der Reihe; wer schon näher steht, wählt zuerst; wer höchstens einen
-## halben Schritt (Figur.ZUR_SEITE_M) neben seinem Abstand steht, bleibt. Kennung → Platz (Welt)
-## [halten]: einer fiel (973, F3 „Angriff, Treffer, Tod; die Übrigen bleiben stehen“, wolf_mess_438: nach einem Tod rückt keiner ohne
-## neuen Platz der Regeln): wer seinen Platz in [plaetze] behält, bleibt, wo er ist
-var rudel_reihe := {}     # Kennung → Platz der Regeln, als sein Rudelplatz zuletzt gerechnet wurde
-func _rudel_plaetze(halten := false, plaetze := {}) -> Dictionary:
-	var aus := {}
-	var rudel := []
-	for f: Variant in mars.fighters():
-		if f.side != "FOES" or f.hp <= 0 or f.fled or f.monster == null or not figures.has(f.id):
-			continue
-		var t: Variant = Arena.ziel(mars, f)
-		if t == null:
-			var fe: Array = mars.feinde(f)
-			t = fe[0] if not fe.is_empty() else null
-		if t != null and figures.has(t.id) and Arena.rolle_jetzt(mars, f, t) == "rudel":
-			rudel.append([f.id, figures[t.id]])
-	rudel.sort_custom(func(x: Array, y: Array) -> bool: return figures[x[0]].position.distance_to(x[1].position) < figures[y[0]].position.distance_to(y[1].position))
-	var ids := rudel.map(func(x: Array) -> String: return x[0])
-	var andere := figures.values().filter(func(o: Variant) -> bool: return o.visible and not o.down and o.dead_at < 0 and not o.fighter.id in ids)
-	var gassen := []
-	for x: Array in rudel:
-		var fig: Variant = figures[x[0]]
-		var t: Variant = x[1]
-		if halten and rudel_reihe.has(x[0]) and rudel_reihe.get(x[0], null) == plaetze.get(x[0], null):
-			aus[x[0]] = fig.home
-			gassen.append(Arena.weg_kapsel(Vector2(fig.home.x, fig.home.z), Vector2(t.position.x, t.position.z), fig.weg_laenge(), fig.umriss_r()))
-			continue
-		rudel_reihe[x[0]] = plaetze.get(x[0], null)
-		var weit: float = fig.angriffsplatz_m(t)
-		if weit == INF:
-			continue
-		var kaps: Array = andere.filter(func(o: Variant) -> bool: return o != t).map(func(o: Variant) -> Array: return o.umriss_kapsel())
-		# wartet ein neuer Platz auf seinen Zug (platz_neu, 717.1 A), von dort aus, sonst wiche sein Platz wieder von dem ab, auf den
-		# der Held zielt (wolf_mess_438: Hieb auf den alten Platz, Wolf 0,17 m im Helden); sonst von dort, wo er steht
-		var von: Vector3 = fig.home if fig.platz_neu else fig.position
-		var pg: Array = Arena.rudel_platz(Vector2(t.position.x, t.position.z), Vector2(von.x, von.z), weit,
-				fig.angriffsplatz_m(t, false), fig.weg_laenge(), fig.umriss_r(), kaps, gassen, Figur.ZUR_SEITE_M * fig._scale())
-		if (pg[1] as Array).is_empty():
-			continue
-		gassen.append(pg[1])
-		aus[x[0]] = Vector3(pg[0].x, fig.position.y, pg[0].y)
-		if OS.get_environment("SCHAU_RUDEL") != "":
-			print("RUDEL %s an %s: Platz %s (%.2f m), steht %s" % [x[0], t.fighter.id, aus[x[0]], weit, fig.position])
-	return aus
 
 
 ## Zeile, Bedienfeld und Würfel einer Meldung (438: beim Aufschlag, sonst sofort); vorweg Gezeigtes nicht noch einmal
@@ -1893,7 +1788,6 @@ func _done() -> void:
 	busy = false
 	if worker and worker.is_started():
 		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
-	arena_punkte_setzen()     # 2147: die Standorte nach dem Zug, bevor ui.refresh die Ziele zeigt
 	zuege += 1
 	if end_asked != null and mars.outcome == "ONGOING":
 		test_end(bool(end_asked))
