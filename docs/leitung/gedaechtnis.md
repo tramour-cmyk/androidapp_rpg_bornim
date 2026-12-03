@@ -15,7 +15,7 @@ Sitzung: siehe Übergabe.
 - Kampf: DESIGN-GEGNER 11a zuerst lesen. Werkzeug erst nach drei Fällen und Chef-Ja.
 - Halt am Deckel; bis 50 $ hebt Sokrates selbst an. Essenzielles wird gebaut: am Deckel fragen, wie Kosten sparen, nie ob bauen (Chef 03.12., 11:16). Höchstens 2 Fachkräfte bis 08.12.
 - Neueres Chefwort gilt; Widerspruch löst der Chef. Fremdes an der Quelle prüfen. Keine Regel gegen Praktisches; Laufendes nie für Regel anhalten; keine Frage ohne Folge.
-- Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit bitten. Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
+- Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit, Erlaubnis oder Einstellung bitten (03.12., 14:00). Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
 - Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen. 👎 auf Meldung mit benanntem Weg ist Antwort, nie nachfragen (Chef 03.12., 09:59).
 - Dem Chef nur zeigen, was er als Spieler beurteilen kann (Spielbild); Draufsicht- und Werkzeugfilme prüft der Prüfer (Chef 03.12., 10:03).
 - Uhren, Werkzeuge: selbst ändern, löschen, nie fragen (Chef 03.12., 13:58). Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
