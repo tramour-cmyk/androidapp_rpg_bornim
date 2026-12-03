@@ -971,22 +971,30 @@ func _vor_dem_zug(e: Dictionary, actor: Variant) -> Array:
 const KREUZ_TAKT := 0.1     # Rechengenauigkeit, keine Spielzahl
 
 
-## der Punkt der einen Figur liegt im Umriss der anderen (wie wege_15894 „durch“; Stehen Seite an Seite zählt nicht); [ka], [kb]
-## aus figur.spur_kapsel (Umriss und Punkt)
+## die Mitte des Körpers der einen Figur liegt im Umriss der anderen (wie wege_15894 „durch“: Mitte der Kapsel, nicht der Punkt der
+## Figur, beim Wolf liegt er am Kopf; Stehen Seite an Seite zählt nicht); [ka], [kb] aus figur.spur_kapsel
 func _durch(ka: Array, kb: Array) -> bool:
-	return Arena.punkt_kapsel(ka[3], kb) < float(kb[2]) or Arena.punkt_kapsel(kb[3], ka) < float(ka[2])
+	var ma: Vector2 = ((ka[0] as Vector2) + (ka[1] as Vector2)) * 0.5
+	var mb: Vector2 = ((kb[0] as Vector2) + (kb[1] as Vector2)) * 0.5
+	return Arena.punkt_kapsel(ma, kb) < float(kb[2]) or Arena.punkt_kapsel(mb, ka) < float(ka[2])
 
 
-func _warten_bis_frei(fa: Node3D, sa: Array, fb: Node3D, sb: Array) -> float:
+## gegen alle [andere] ([Figur, Ablauf]) zugleich: ein Warten, das einem passt, kann den Weg eines anderen kreuzen (GRIMM: Wolf 1
+## verlangte 1,5 s, damit lief Grimmzahn in Wolf 2; wege_15894 durch)
+func _warten_bis_frei(fa: Node3D, sa: Array, andere: Array) -> float:
 	var ta: float = 0.0 if sa.is_empty() else float(sa[sa.size() - 1][1])
-	var tb: float = 0.0 if sb.is_empty() else float(sb[sb.size() - 1][1])
+	var tb := 0.0
+	for ab: Array in andere:
+		var sb: Array = ab[1]
+		tb = maxf(tb, 0.0 if sb.is_empty() else float(sb[sb.size() - 1][1]))
 	var d := 0.0
 	while d < tb:
 		var frei := true
-		var t := 0.0
-		while t <= maxf(ta + d, tb) + KREUZ_TAKT and frei:
-			frei = not _durch(fa.spur_kapsel(sa, t - d), fb.spur_kapsel(sb, t))
-			t += KREUZ_TAKT
+		for ab: Array in andere:
+			var t := 0.0
+			while t <= maxf(ta + d, tb) + KREUZ_TAKT and frei:
+				frei = not _durch(fa.spur_kapsel(sa, t - d), ab[0].spur_kapsel(ab[1], t))
+				t += KREUZ_TAKT
 		if frei:
 			return d
 		d += KREUZ_TAKT
@@ -1459,9 +1467,10 @@ func _play_say(e: Dictionary) -> void:
 	if actor != null and figures.has(actor):
 		var fa = figures[actor]
 		var sa: Array = fa.weg_spur(fa._anlauf_schritte() if fa.ebene_angriff != Vector3.INF else fa.ebene_weg)
-		var vor_s := 0.0
+		var andere := []
 		for id in vor_ids:
-			vor_s = maxf(vor_s, _warten_bis_frei(fa, sa, figures[id], figures[id].weg_spur(figures[id].ebene_weg)))
+			andere.append([figures[id], figures[id].weg_spur(figures[id].ebene_weg)])
+		var vor_s := _warten_bis_frei(fa, sa, andere)
 		fa.vorlauf_s = vor_s
 		if OS.get_environment("SCHAU_2188") != "":
 			print("2188.4 vorlauf %s %.2f s (vor %s), Anlauf %.2f s" % [actor, vor_s, vor_ids, fa.anlauf_dauer()])

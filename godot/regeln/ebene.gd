@@ -541,6 +541,13 @@ func _sync() -> void:
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)
+		# 2188.4 (wege_15894 hinten, RUDEL cub1 1,69 m statt 1,30): der Jungwolf ist halb so groß wie der Wolf (monster scale 0,55,
+		# 399.2a, kampfort.foe_scale); seine Form ist die des Wolfs in seiner Größe, sonst wartet er um die Länge eines Wolfs zu weit
+		var sk := float(x.monster.get("scale", 1.0)) if x.monster != null else 1.0
+		if sk != 1.0:
+			f.k = f.k.duplicate()
+			for n in ["r", "laenge", "vorn"]:
+				f.k[n] = float(f.k[n]) * sk
 
 
 ## 2188.4: Schrittfolge je Figur seit der letzten Meldung: [Punkt, Blick, Handlung]; „angriff“ markiert den Punkt, von dem der
