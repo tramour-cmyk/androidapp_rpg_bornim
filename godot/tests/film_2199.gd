@@ -42,7 +42,7 @@ func _sage(t: String) -> void:
 
 ## Kamera von der Seite der Figur [f] (Blick quer zu ihrer Blickrichtung), [weit] m entfernt; die Seite, auf der zwischen Kamera und
 ## Figur am meisten Platz zu den [andere] ist (Film 09:16: ein zweiter Wolf verdeckte den gezeigten)
-func _seite(f: Node3D, weit: float, hoch: float, andere: Array = []) -> void:
+func _seite(f: Node3D, weit: float, hoch: float, andere: Array = [], suchen := false) -> void:
 	var vor := Vector3(sin(f.rotation.y), 0.0, cos(f.rotation.y))
 	var quer := vor.cross(Vector3.UP).normalized()
 	var frei := func(q: Vector3) -> float:
@@ -57,6 +57,19 @@ func _seite(f: Node3D, weit: float, hoch: float, andere: Array = []) -> void:
 		return m
 	if frei.call(-quer) > frei.call(quer):
 		quer = -quer
+	if suchen:     # 2199-Ü32 (Sokrates 16:08): gemessene Figur frei, keine Figur ausblenden; von der Seite bis Halbvorn (30°–90° von vorn), die freieste Linie
+		var best := quer
+		for s in [1.0, -1.0]:
+			for d in range(-60, 61, 15):
+				var q: Vector3 = (quer * s).rotated(Vector3.UP, deg_to_rad(d))
+				if absf(vor.signed_angle_to(q, Vector3.UP)) > deg_to_rad(91.0):     # nicht von hinten: Seite bis Halbvorn
+					continue
+				if OS.get_environment("SPUR") != "":
+					print("KAMERA %.0f° frei %.2f m" % [rad_to_deg(vor.signed_angle_to(q, Vector3.UP)), frei.call(q)])
+				if frei.call(q) > frei.call(best) + 0.01:
+					best = q
+		quer = best
+		print("FILM2199 Kamera %.0f° von vorn, Linie frei %.2f m" % [rad_to_deg(vor.signed_angle_to(quer, Vector3.UP)), frei.call(quer)])
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	cam.global_position = f.global_position + quer * weit + Vector3.UP * hoch
@@ -142,7 +155,10 @@ func _kampf(foe: String) -> void:
 	var h = kf.figures["hero"]
 	spur = f
 	var name: String = "Wolf" if foe == "WOLVES" else Probe.FOES.get(foe, foe)
-	_seite(f, 5.5, 1.8, kf.figures.values())     # Film 12:50: Pflanzen vor dem Wolf, Skelett oben abgeschnitten; höher und weiter
+	if foe == "WOLVES":     # 2199-Ü32: Wolf frei, Kopf bis Pfoten (Standbild 16:05: zweiter Wolf davor, Kopf am Rand)
+		_seite(f, 8.0, 2.2, kf.figures.values(), true)
+	else:
+		_seite(f, 5.5, 1.8, kf.figures.values())     # Film 12:50: Pflanzen vor dem Wolf, Skelett oben abgeschnitten; höher und weiter
 	_sage("%s in Ruhe" % name)
 	await _warte(MOMENT_S)
 	for w in [5.0, 15.0]:
