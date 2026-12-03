@@ -5,7 +5,7 @@ Sitzung: siehe Übergabe.
 ## Geltende Lehren
 
 - Geld: jeder Vorgang Deckel 50 $ (Chef 25.11., 16:47, bestätigt 03.12., 07:34); darunter nie fragen.
-- Auch eine Frage an den Chef erst nach Archivsuche (Kontext-Zählung 15:50: schon oft gemacht). Vorlage erst nach Archivsuche und frischem Leser; nie aus dem Kopf (01.12., 10:50). Große Pläne: fremde Gegenprüfung (02.12.).
+- Auch eine Frage an den Chef erst nach Archivsuche. Vorlage erst nach Archivsuche und frischem Leser; nie aus dem Kopf (01.12., 10:50). Große Pläne: fremde Gegenprüfung (02.12.).
 - Eigene Entscheide dem Chef einzeln melden. Nachsehen statt behaupten: Quelle, Code, Archiv, Git, mit Datum.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Stand im selben Commit.
 - Vor „offen beim Chef“ `tools/reaktionen.py`; jede Frage auch per Telegram, 👍/👎 nur mit klar benannten zwei Wegen.
