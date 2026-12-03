@@ -29,5 +29,5 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 15:52 …TTB: Runde trig_01N26RsCGZJRHDA37qaeEFNU (alte …uNM nur aus, Löschen verweigert). 2188.4 Deckel 70 $ (Chef 15:03), Zora; 2199 Vera Standbilder an mich. Arbeitsplaner fehlte: Auftrag 2188.4 neu fassen (Ü33), 2199-Ü29.
+- 03.12., 18:01 …TTB (331 Tsd.): Runde trig_01N26RsCGZJRHDA37qaeEFNU (:47) auf Nachfolger umhängen; alte …uNM nur aus. 2199 Deckel 60 $ (Chef 17:04), Hanna dreht Film, dann Prüfer, dann Chef. 2188.4 Ida, 59,97/70 $. 2205 Build-PRs auf Platz nach 2199-Film. 2162/2167 ruhen in 2172.
 
