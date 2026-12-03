@@ -8,7 +8,7 @@
 #   --cache (854): ohne Schritte erst Karten und Texte, die privaten Schritte (1970), dann je Block (figur, dorf, klassen, leute, kampf) die gebauten Modelle aus dem
 #   Kaufrepo (kauf_cache.py, wenige Minuten); nur was fehlt --laden und Bau, danach ablegen, damit die nächste Sitzung nicht bei Null
 #   anfängt
-#   danach: cd godot && ~/godot/godot --headless --import --path . ; dann die Tests wie im Prüfschritt
+#   danach importiert es selbst (2206: Klassen der Fremd-Addons); dann die Tests wie im Prüfschritt
 # Rohdateien bleiben in /home/user/bornim-kaufmodelle (nie in dieses Repo); godot/daten und godot/kampf/daten sind ignoriert.
 import json, os, re, shutil, subprocess, sys, tempfile, urllib.request
 import yaml
@@ -149,16 +149,30 @@ def stempel():
         with open(os.path.join(REPO, d, 'bornim-modellstand'), 'w') as f:
             f.write(c + '\n')
 
+# 2206: die Bauschritte kopieren Fremd-Addons mit class_name (reeboo_*) nach godot/addons; Godot kennt deren Klassen nur über
+# .godot/global_script_class_cache.cfg, das erst --import schreibt (der Bauserver tut es in „Skripte pruefen“). Der Starthaken
+# importiert vor dem Bau; ohne neuen Import danach Parse-Fehler „TrailStyle“ in reeboo_trails/trail_3d.gd, keine Klingenspur
+def importieren():
+    g = os.path.expanduser('~/godot/godot')
+    if not os.path.exists(g):
+        print('== IMPORT übersprungen: kein', g, flush=True); return
+    print('== SCHRITT Import (2206)', flush=True)
+    r = subprocess.run([g, '--headless', '--import', '--path', 'godot'], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print('== ENDE Import (2206)', r.returncode, flush=True)
+    if r.returncode:
+        sys.exit(r.returncode)
+
 if __name__ == '__main__':
     args = sys.argv[1:]
     mit_laden = '--laden' in args
     if mit_laden:
         args.remove('--laden')
     if '--cache' in args and not [a for a in args if a != '--cache']:
-        cache(mit_laden); stempel(); sys.exit(0)
+        cache(mit_laden); stempel(); importieren(); sys.exit(0)
     if '--cache' in args:
         sys.exit('--cache nur ohne Schritte')
     if mit_laden:
         laden()
     schritte(args or SCHRITTE)
     if not args: stempel()
+    importieren()
