@@ -87,6 +87,7 @@ Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `f
 - **Ohne Kerben** (bis sie nach Schritt 2 eingeschaltet werden, 11a): VORSCHLAG Weg je Zug = freier Weg + 3 Schritte, also schnell 9, normal 6, langsam 3 Schritte; die Startlücken liegen heute bei 1,38 bis 3,36 m (`abstand_2170.md`). Leitung 13:20: Langsame kommen mit 3 Schritten (2,1 m) plus Reichweite nicht immer heran (Wiedergänger 2,1 + 0,6 = 2,7 m gegen Start 2,72 m); die Startaufstellung in Schritt 2 stellt Langsame so, dass sie im ersten Zug herankommen.
 - **Nah, mittel, fern als Formel** (GEGNER 1, Abstände 1–4): Lücke = Abstand der Formen. Nah: Lücke ≤ eigene Reichweite. Mittel: Lücke ≤ Weg dieses Zugs + Reichweite. Fern: darüber. Leitung 13:20: Diese Einordnung zählt ohne Richtung; ob der Angriff trifft, entscheidet Abschnitt 3 ab der Vorderkante in Blickrichtung; wer nicht zum Ziel schaut, dreht sich vorher (Kosten des Drehens: Schritt 2).
 - **Für Schritt 2 festzulegen** (Fachkraft schlägt mit Test vor, Leitung entscheidet): Startaufstellung als x/y (auch Überfall), Länge von Absetzen und Lösen in Schritten, Drehen (Kosten, Anstoßen langer Kapseln).
+- **Drehen, entschieden für Schritt 2** (Leitung, Sokrates 03.12., 09:32, 2188.4-Ü6): Die Wende im Gehen kostet keinen Schritt, auch die Wende zum Ziel nach dem Umgehen (Kopf voraus, 1040.1). Kosten nur für Drehen im Stand; deren Zahl folgt später.
 
 ## 5. Bewegung mit Kollision
 
