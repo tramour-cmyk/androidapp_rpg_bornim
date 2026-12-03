@@ -1,5 +1,6 @@
 # 2199 Film (Auftrag 2199 Umsetzen 4, Ü10): von der Seite, je Teil ein kurzer Ausschnitt; das Ziel wandert, die Figur wendet sich ihm
-# zu. TEIL=dorf: eine stehende Dorfperson (die nächste mit Drehbewegung), ihr Blickziel springt dreimal um 15° hin und her. TEIL=WOLVES:
+# zu. TEIL=dorf (2199-Ü51): eine stehende Dorfperson (die nächste mit Drehbewegung); der Held geht über den Spielweg (geh_zu) dreimal
+# auf ein Feld in 3 Kacheln bei etwa 15° und über 25° heran und wieder fort, die Person wendet sich nach dem Spiel (schaut_her) zu. TEIL=WOLVES:
 # Probekampf, der Held wird dreimal um 5° und dreimal um 15° um den ersten Gegner versetzt (er steht in Ruhe,
 # der Kampf ruht). Je Moment MOMENT_S; oben im Bild FILM_TEXT (alt/neu, Commit) und Figur und Winkel.
 # Aufruf im Ordner godot: TEIL=WOLVES FILM_TEXT="neu abc" --fixed-fps 30 --write-movie x.avi -s res://tests/film_2199.gd -- --film2199
@@ -47,45 +48,6 @@ func _sage(t: String) -> void:
 	print("MOMENT %.2f s: %s" % [Engine.get_process_frames() / 30.0, t])
 
 
-## Kamera von der Seite der Figur [f] (Blick quer zu ihrer Blickrichtung), [weit] m entfernt; die Seite, auf der zwischen Kamera und
-## Figur am meisten Platz zu den [andere] ist (Film 09:16: ein zweiter Wolf verdeckte den gezeigten)
-func _seite(f: Node3D, weit: float, hoch: float, andere: Array = [], suchen := false) -> void:
-	var vor := Vector3(sin(f.rotation.y), 0.0, cos(f.rotation.y))
-	var quer := vor.cross(Vector3.UP).normalized()
-	var frei := func(q: Vector3) -> float:
-		var m := INF
-		for o in andere:
-			if o == f: continue
-			var a: Vector3 = f.global_position
-			var b: Vector3 = f.global_position + q * weit
-			var p: Vector3 = o.global_position
-			var t := clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
-			m = minf(m, Vector2((a + (b - a) * t - p).x, (a + (b - a) * t - p).z).length())
-		return m
-	if frei.call(-quer) > frei.call(quer):
-		quer = -quer
-	if suchen:     # 2199-Ü32 (Sokrates 16:08): gemessene Figur frei, keine Figur ausblenden; von der Seite bis Halbvorn (30°–90° von vorn), die freieste Linie
-		var best := quer
-		for s in [1.0, -1.0]:
-			for d in range(-60, 61, 15):
-				var q: Vector3 = (quer * s).rotated(Vector3.UP, deg_to_rad(d))
-				var wink := absf(vor.signed_angle_to(q, Vector3.UP))
-				if wink > deg_to_rad(91.0) or wink < deg_to_rad(60.0):     # nicht von hinten; 2199-Ü45 (Film 18:18: bei 30° von vorn verdeckte der Held den Kopf): 60°–90°
-					continue
-				if OS.get_environment("SPUR") != "":
-					print("KAMERA %.0f° frei %.2f m" % [rad_to_deg(vor.signed_angle_to(q, Vector3.UP)), frei.call(q)])
-				if frei.call(q) > frei.call(best) + 0.01:
-					best = q
-		quer = best
-		print("FILM2199 Kamera %.0f° von vorn, Linie frei %.2f m" % [rad_to_deg(vor.signed_angle_to(quer, Vector3.UP)), frei.call(quer)])
-	var cam := Camera3D.new()
-	root.add_child(cam)
-	cam.global_position = f.global_position + quer * weit + Vector3.UP * hoch
-	cam.look_at(f.global_position + Vector3.UP * hoch * 0.6)
-	cam.fov = 40.0
-	cam.make_current()
-
-
 var spur: Node3D = null
 func _warte(s: float) -> void:
 	for i in int(s * 30.0):
@@ -105,6 +67,85 @@ func _lauf() -> void:
 	quit(0)
 
 
+## 2199-Ü51 (Chef 19:13): Kamera je Moment selbst wählen: von der Seite bis Halbvorn (90° bis 45° von vorn, Blick [r0]), Höhe so, dass
+## die Strahlen von der Kamera zu Kopf und allen Füßen/Pfoten von [f] frei sind: keine Figur aus [andere] (auch an den Stellen [plaetze])
+## dazwischen und kein gesperrtes Feld der Karte [karte] unter 2,5 m; sonst die nächste Stellung
+func _punkte(f: Node3D) -> Array:
+	var sk := _skelett(f)
+	var p: Array = []
+	if sk:
+		for i in sk.get_bone_count():
+			var n := sk.get_bone_name(i).to_lower()
+			if n.contains("head") or n.contains("foot") or n.contains("paw") or n.contains("kopf") or n.contains("fuss"):
+				if n.contains("end") or n.contains("top"): continue
+				p.append(sk.global_transform * sk.get_bone_global_pose(i).origin)
+	if p.size() < 3:     # ohne erkennbare Knochen: Kopf und vier Ecken am Boden
+		p = [f.global_position + Vector3.UP * 1.6]
+		for d in [Vector3(0.3, 0, 0.3), Vector3(-0.3, 0, 0.3), Vector3(0.3, 0, -0.3), Vector3(-0.3, 0, -0.3)]:
+			p.append(f.global_position + d + Vector3.UP * 0.05)
+	return p
+
+
+func _skelett(n: Node) -> Skeleton3D:
+	if n is Skeleton3D: return n
+	for c in n.get_children():
+		var s := _skelett(c)
+		if s: return s
+	return null
+
+
+func _frei(von: Vector3, zu: Vector3, f: Node3D, andere: Array, plaetze: Array, karte) -> bool:
+	var stellen: Array = plaetze.duplicate()
+	for o in andere:
+		if o != f and is_instance_valid(o): stellen.append(o.global_position)
+	for i in 41:
+		var q := von.lerp(zu, i / 40.0)
+		if i < 40:
+			for s in stellen:
+				if q.y < 1.9 and Vector2(q.x - s.x, q.z - s.z).length() < 0.4: return false
+		if karte and q.y < 2.5 and q.distance_to(zu) > 0.4 and not karte.begehbar(karte.pos_kachel(q)): return false
+	return true
+
+
+func _kamera(f: Node3D, r0: float, weit: float, andere: Array, plaetze: Array = [], karte = null) -> void:
+	var vor := Vector3(sin(r0), 0.0, cos(r0))
+	var pkt := _punkte(f)
+	var mitte := Vector3.ZERO
+	for q in pkt: mitte += q
+	mitte /= pkt.size()
+	var wahl := Vector3.ZERO
+	var text := "keine freie Stellung, Seite 2,2 m"
+	for w in [90, 75, 60, 45]:
+		for s in [1.0, -1.0]:
+			for h in [1.2, 1.8, 2.4, 3.2]:
+				if wahl != Vector3.ZERO: continue
+				var c: Vector3 = mitte + vor.rotated(Vector3.UP, deg_to_rad(w * s)) * weit
+				c.y = h
+				var ok := true
+				for q in pkt:
+					if not _frei(c, q, f, andere, plaetze, karte): ok = false
+				if ok:
+					wahl = c
+					text = "%d° von vorn, %.1f m hoch" % [w, h]
+	if wahl == Vector3.ZERO:
+		wahl = mitte + vor.rotated(Vector3.UP, PI / 2) * weit
+		wahl.y = 2.2
+	print("FILM2199 Kamera %s, %d Punkte (Kopf, Füße)" % [text, pkt.size()])
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.global_position = wahl
+	cam.look_at(mitte)
+	cam.fov = 40.0
+	cam.make_current()
+
+
+func _bis_da(h) -> void:
+	for i in 300:
+		await _warte(1.0 / 30.0)
+		if h.weg.is_empty(): break
+	await _warte(0.3)
+
+
 func _dorf() -> void:
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
@@ -114,31 +155,84 @@ func _dorf() -> void:
 	spiel.ui.oben.visible = false
 	spiel.ui.leiste.visible = false
 	await _warte(0.5)
+	var k = spiel.karte
+	var held = spiel.held
 	var wer: Leute = null     # die nächste stehende Person mit Drehbewegung, die nicht sitzt
 	for l in spiel.leute_liste():
 		if l.wende_kurve.is_empty() or not l.sitzt.is_empty() or l.daten.has("tier"): continue
-		if wer == null or l.position.distance_to(spiel.held.position) < wer.position.distance_to(spiel.held.position): wer = l
+		if wer == null or l.position.distance_to(held.position) < wer.position.distance_to(held.position): wer = l
 	if wer == null:
 		print("FILM2199 keine Person")
 		return
-	wer.warte = 999.0
+	wer.warte = 999.0     # sie geht nicht fort; ihren Blick setzt nur das Spiel (2199-Ü51: Held tritt heran)
 	wer.ziel = Vector2i(-1, -1)
 	wer.weg.clear()
-	wer.position = spiel.karte.kachel_pos(wer.kachel)
 	spur = wer
-	var r0: float = wer.rotation.y
-	wer.blick = r0
-	_seite(wer, 3.2, 1.3)
-	_sage("Dorfperson steht")
+	# erst fort mit dem Helden (er stand schon nah, sie schaute her), dann ihren eigenen Blick lesen
+	for r in range(6, 9):
+		if held.kachel.distance_to(wer.kachel) >= 6.0: break
+		for dx in range(-r, r + 1):
+			for dy in [-r, r]:
+				var t: Vector2i = wer.kachel + Vector2i(dx, dy)
+				if held.kachel.distance_to(wer.kachel) < 6.0 and k.begehbar(t) and not k.weg(t, wer.kachel).is_empty():
+					held.setze(t, "UP")
+	await _warte(1.0)
+	for i in 240:     # bis sie wieder in ihren eigenen Blick (blick) steht
+		if absf(angle_difference(wer.rotation.y, wer.blick)) < deg_to_rad(3.0): break
+		await _warte(1.0 / 30.0)
+	var r0: float = wer.blick
+	print("FILM2199 dorf Anfang: Rumpf %.1f°, blick %.1f°, schaut %s, Held %s, Person %s" % [rad_to_deg(r0), rad_to_deg(wer.blick), wer.schaut, held.kachel, wer.kachel])
+	var vor := Vector2(sin(r0), cos(r0))
+	# Felder: innen (bis 3 Kacheln, Spielweg schaut_her) bei etwa 15° und über 25°, außen (4–5 Kacheln) in derselben Richtung
+	var felder := {}
+	for soll in [15.0, 40.0]:
+		var best := Vector2i(-99, -99)
+		var fehl := 99.0
+		for dx in range(-3, 4):
+			for dy in range(-3, 4):
+				var d := Vector2i(dx, dy)
+				if maxi(absi(dx), absi(dy)) < 2 or not k.begehbar(wer.kachel + d): continue
+				var wi := rad_to_deg(absf(vor.angle_to(Vector2(dx, dy))))
+				if (soll < 25.0 and wi > 22.0) or (soll > 25.0 and wi < 30.0): continue
+				if absf(wi - soll) < fehl:
+					fehl = absf(wi - soll)
+					best = d
+		var aussen := Vector2i(-99, -99)
+		var fa := 99.0
+		for dx in range(-6, 7):
+			for dy in range(-6, 7):
+				var d := Vector2i(dx, dy)
+				if maxi(absi(dx), absi(dy)) < 4 or maxi(absi(dx), absi(dy)) > 5 or not k.begehbar(wer.kachel + d): continue
+				var a := rad_to_deg(absf(Vector2(best).angle_to(Vector2(d))))
+				if a < fa and not k.weg(wer.kachel + best, wer.kachel + d).is_empty():
+					fa = a
+					aussen = d
+		felder[soll] = [wer.kachel + best, wer.kachel + aussen]
+		print("FILM2199 dorf %.0f°: innen %s (%.1f°), außen %s" % [soll, best, rad_to_deg(absf(vor.angle_to(Vector2(best)))), aussen])
+	_sage("Dorfperson steht, der Held ist weiter als 3 Felder")
 	await _warte(MOMENT_S)
-	for w0 in [15.0, 40.0]:     # 2199-Ü45: unter der Grenze 25° (Kopf) und darüber (Schritte), je dreimal
+	for w0 in [15.0, 40.0]:
+		var innen: Vector2i = felder[w0][0]
+		var aussen: Vector2i = felder[w0][1]
+		if held.kachel != aussen:
+			held.geh_zu(k.kachel_pos(aussen))
+			await _bis_da(held)
+		_kamera(wer, r0, 3.4, spiel.leute_liste(), [k.kachel_pos(innen), k.kachel_pos(aussen), held.global_position], k)
 		for i in 3:
-			var w: float = w0 if i % 2 == 0 else 0.0
 			var r_vor: float = wer.rotation.y
-			wer.blick = r0 + deg_to_rad(w)
-			_sage("Dorfperson: Ziel um %.0f° versetzt, %d/3" % [w0, i + 1])
+			_sage("Held tritt heran, Dorfperson wendet sich um etwa %.0f° zu, %d/3" % [w0, i + 1])
+			held.geh_zu(k.kachel_pos(innen))
+			await _bis_da(held)
 			await _warte(MOMENT_S)
-			print("FILM2199 dorf %.0f° Moment %d: Rumpf %.1f° gedreht" % [w0, i + 1, rad_to_deg(angle_difference(r_vor, wer.rotation.y))])
+			print("FILM2199 dorf %.0f° Moment %d: Rumpf %.1f° zum Helden gedreht" % [w0, i + 1, rad_to_deg(angle_difference(r_vor, wer.rotation.y))])
+			var zum: float = atan2(held.global_position.x - wer.global_position.x, held.global_position.z - wer.global_position.z)
+			print("FILM2199 dorf   Held liegt %.1f° neben dem Anfangsblick, Rumpf jetzt %.1f° neben dem Helden; blick %.1f°, Kachel %s Held %s" % [rad_to_deg(angle_difference(r0, zum)), rad_to_deg(angle_difference(zum, wer.rotation.y)), rad_to_deg(angle_difference(r0, wer.blick)), wer.kachel, held.kachel])
+			r_vor = wer.rotation.y
+			_sage("Held geht fort, Dorfperson blickt wieder wie vorher, %d/3" % [i + 1])
+			held.geh_zu(k.kachel_pos(aussen))
+			await _bis_da(held)
+			await _warte(MOMENT_S)
+			print("FILM2199 dorf %.0f° Moment %d: Rumpf %.1f° zurück" % [w0, i + 1, rad_to_deg(angle_difference(r_vor, wer.rotation.y))])
 	print("FILM2199 dorf Rumpf %.1f° vom Anfang" % rad_to_deg(angle_difference(r0, wer.rotation.y)))
 
 
@@ -168,10 +262,8 @@ func _kampf(foe: String) -> void:
 	var h = kf.figures["hero"]
 	spur = f
 	var name: String = "Wolf" if foe == "WOLVES" else Probe.FOES.get(foe, foe)
-	if foe == "WOLVES":     # 2199-Ü32: Wolf frei, Kopf bis Pfoten (Standbild 16:05: zweiter Wolf davor, Kopf am Rand)
-		_seite(f, 8.0, 2.2, kf.figures.values(), true)
-	else:
-		_seite(f, 5.5, 1.8, kf.figures.values())     # Film 12:50: Pflanzen vor dem Wolf, Skelett oben abgeschnitten; höher und weiter
+	var r0: float = f.rotation.y
+	_kamera(f, r0, 6.0, kf.figures.values())
 	_sage("%s in Ruhe, Kampf angehalten" % name)
 	await _warte(MOMENT_S)
 	for w in [5.0, 15.0]:
@@ -181,6 +273,7 @@ func _kampf(foe: String) -> void:
 			rel = rel.rotated(Vector3.UP, deg_to_rad(d))
 			h.position = f.position + rel
 			h.home = h.position
+			_kamera(f, r0, 6.0, kf.figures.values())     # 2199-Ü51: je Moment neu gewählt, der Held steht schon am neuen Platz
 			_sage("%s in Ruhe, Kampf angehalten: Ziel um %.0f° versetzt, %d/3" % [name, w, i + 1])
 			var r_vor: float = f.rotation.y
 			await _warte(MOMENT_S)
