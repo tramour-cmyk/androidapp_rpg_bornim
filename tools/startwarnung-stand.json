@@ -19,5 +19,10 @@
   "seit": "2026-12-02T21:09+01:00",
   "text": "docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen",
   "vorgang": "2201"
+ },
+ "groesse:docs/ARBEIT-BETRIEB.md": {
+  "besitzer": "Disponent",
+  "seit": "2026-12-03T22:50+01:00",
+  "text": "docs/ARBEIT-BETRIEB.md hat 31695 Bytes (Grenze 30000), Erledigtes streichen"
  }
 }
