@@ -1,0 +1,22 @@
+diff --git a/godot/kampf/figur.gd b/godot/kampf/figur.gd
+index a92c62d3ea..8c977a4a2f 100644
+--- a/godot/kampf/figur.gd
++++ b/godot/kampf/figur.gd
+@@ -699,6 +699,17 @@ func _arm_kauf(gleich := false) -> void:
+ 			if OS.get_environment("TIEF1014") != "":
+ 				schild_faust.tief_grad = float(OS.get_environment("TIEF1014"))
+ 	_fackel_kauf(sk)
++	# 2182 (Systemfrage, eine Faust für alles Gehaltene): die Finger um den Griff und die Waffe am Haltepunkt der Faust aus derselben
++	# Regel wie unterwegs (skripte/tragen.gd fuer_kampf), nach allen anderen Schichten; vorher Finger aus den gebauten Bewegungen
++	for alt in sk.get_children():
++		if alt is Tragen:
++			sk.remove_child(alt)
++			alt.queue_free()
++	if main != "":
++		for at in sk.find_children("*", "BoneAttachment3D", true, false):
++			if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
++				sk.add_child(Tragen.fuer_kampf(at.get_child(0) as Node3D, model, "l" if _waffenhand() == "L" else "r", anim))
++				break
+ 	if anim:
+ 		_idle()
+ 

@@ -25,6 +25,7 @@ func _lauf() -> void:
 	var WAFFEN := _waffen()
 	var trachten: Array = HeldFigur.lade_info().get("trachten", {}).keys()
 	for tr in trachten:
+		if OS.get_environment("WELT") == "0": break
 		var t := String(tr)
 		var vo := "HUMAN"
 		for v in VOELKER: if t.begins_with(v + "_"): vo = v
@@ -47,7 +48,6 @@ func _lauf() -> void:
 				if tg == null or ap == null:
 					print("FAUST1694 FEHLER %s %s %d: nicht in der Hand" % [name, wf[0], wf[1]]); fehler += 1; m.free(); continue
 				if OS.get_environment("KINDER") != "": print("KINDER ", sk.get_children().map(func(c): return "%s:%s" % [c.name, c.get_class()]))
-				var seiten := ["r", "l"] if tg.gang == "axt" else [tg.seite]
 				for bew in ["Stehen", ("Gehen_" + tg.gang) if tg.gang != "" else "Gehen"]:
 					if not ap.has_animation(bew) or (OS.get_environment("BEW") != "" and bew != OS.get_environment("BEW")): continue
 					ap.speed_scale = 1.0
@@ -58,6 +58,8 @@ func _lauf() -> void:
 					if OS.get_environment("STILL") != "":
 						ap.seek(ap.current_animation_length * float(OS.get_environment("STILL")), true); ap.speed_scale = 0.0
 						for f in 3: await process_frame
+					# 2182: die linke Hand zählt, wo die Bewegung beide Fäuste an den Schaft führt (Tragen.zwei_haende); in „Stehen“ hängt sie frei
+					var seiten := ["r", "l"] if tg.gang == "axt" and tg.get("zwei_haende") != false else [tg.seite]
 					for s in seiten:
 						var werte := []
 						var cb := func(): werte.append(NetzMess.griff(sk, s, tg.waffe, tg.halt))
@@ -80,6 +82,96 @@ func _lauf() -> void:
 						else: je_art[wf[0]][1] += 1
 				m.queue_free()
 				await process_frame
+	# 2182: Hieb im Kampfort (Probe, Wachsoldat ohne Schild, Volk je Körper), dieselbe Messung beim Aufschlag (Bogen: Schuss vor dem
+	# Lösen), Bewegung angehalten; Waffe ohne Kampfmodell (kampf/daten/<art>.bin fehlt): Zeile „OHNE“, kein Fall
+	if OS.get_environment("HIEB") != "0":
+		for vo in VOELKER:
+			if OS.get_environment("NUR").begins_with("=") and vo != "HUMAN": continue
+			var je: Dictionary = await _hieb(vo)
+			for a in je:
+				var w: Dictionary = je[a]
+				faelle += 1
+				if not je_art.has(a): je_art[a] = [0, 0]
+				je_art[a][0] += 1
+				var gut := NetzMess.griff_gut(w)
+				var gf := NetzMess.glieder_fehler(w)
+				print("FAUST1694 %s WACHE_%s %-10s Hieb Griff %.1f cm, Handfläche %.1f, Umschlingung %d°, Glieder min %.1f, Kuppen %.1f%s" % [
+					"gut   " if gut else "FEHLER", vo, a, 2.0 * float(w.radius), w.kontakt, int(w.umschl), w.tief, w.kuppe, ("; " + ", ".join(gf)) if not gf.is_empty() else ""])
+				if gut: je_art[a][1] += 1
+				else: fehler += 1
 	for a in je_art: print("FAUST1694 ART %-12s %3d Fälle, %3d gut, %3d Fehler" % [a, je_art[a][0], je_art[a][1], je_art[a][0] - je_art[a][1]])
 	print("FAUST1694 %d Fälle, %d Fehler" % [faelle, fehler])
 	quit(1 if fehler > 0 or faelle == 0 else 0)
+
+const Probe = preload("res://kampf/probe.gd")
+# je Volk ein Kampf (Probe, Wachsoldat ohne Schild), darin jede Art mit Kampfmodell: Art -> Messwerte
+func _hieb(volk: String) -> Dictionary:
+	var aus := {}
+	var p = Probe.new()
+	p.hero_cls = "FIGHTER"; p.merc_cls = "CLERIC"; p.foe = "WOLVES"; p.ohne_soeldner = true
+	root.add_child(p)
+	await process_frame
+	p.tables = p.tables.duplicate(true)
+	var blatt: Dictionary = p.tables.probe["FIGHTER"].hero.hero
+	blatt["second"] = null; blatt["schild"] = ""; blatt["race"] = volk
+	p._start(7)
+	for i in 4: await process_frame
+	var kf = p.fight
+	var n := 0
+	while (kf.verhuellt or kf.busy) and n < 30 * 40:
+		await process_frame
+		n += 1
+	kf.set_process(false)
+	for i in 10: await process_frame
+	var fig = kf.figures["hero"]
+	var sk := Gebiet.finde(fig.model, "Skeleton3D") as Skeleton3D
+	for art in Staffel.daten().get("waffen", {}):
+		if OS.get_environment("WAFFE") != "" and not OS.get_environment("WAFFE").begins_with(String(art)): continue
+		if not FileAccess.file_exists("res://kampf/daten/%s.bin" % art):   # figur.gd _waffe_id: ohne Modell keine Waffe in der Hand
+			if volk == "HUMAN": print("FAUST1694 OHNE   %-10s Hieb: im Kampf keine Waffe in der Hand (kampf/daten/%s.bin fehlt, figur.gd _waffe_id)" % [art, art])
+			continue
+		await _waffe_wechsel(fig, sk, String(art))
+		var s := "l" if fig._waffenhand() == "L" else "r"
+		var waffe: Node3D = null
+		for at in sk.find_children("*", "BoneAttachment3D", true, false):
+			if at.has_meta("was") and String(at.get_meta("was")) == art and at.get_child_count() > 0: waffe = at.get_child(0)
+		if waffe == null:
+			print("FAUST1694 FEHLER WACHE_%s %-10s Hieb: Waffe nicht angelegt" % [volk, art])
+			aus[art] = {"kontakt": 99.0, "umschl": 0.0, "tief": 0.0, "kuppe": 0.0, "radius": 0.0}
+			continue
+		# Fernwaffe: der Held schießt mit „Ausholen“ (figur.gd strike: schuss.gd hat nur der Späher), Mitte der Bewegung
+		if fig.fighter.ranged() and fig.anim.has_animation("Ausholen"):
+			fig.anim.play("Ausholen", 0.0)
+			fig.anim.seek(0.3, true)
+		else:
+			fig.anim.play("Hieb", 0.0)
+			fig.anim.seek(fig.HELD_AUFSCHLAG, true)
+		Engine.time_scale = 0.0
+		for i in 4: await process_frame
+		var werte := []
+		var cb := func(): werte.append(NetzMess.griff(sk, s, waffe, {}))
+		sk.skeleton_updated.connect(cb)
+		for f in 6: await process_frame
+		sk.skeleton_updated.disconnect(cb)
+		Engine.time_scale = 1.0
+		var gl := werte.filter(func(e): return e.ecken > 0 and not e.has("leer"))
+		if gl.is_empty():
+			print("FAUST1694 FEHLER WACHE_%s %-10s Hieb: nicht in der Hand (kein Netz am Griff)" % [volk, art])
+			aus[art] = {"kontakt": 99.0, "umschl": 0.0, "tief": 0.0, "kuppe": 0.0, "radius": 0.0}
+		else: aus[art] = NetzMess.median(gl)
+	kf.queue_free(); p.queue_free()
+	for i in 4: await process_frame
+	return aus
+
+# Waffe der Kampffigur wechseln wie figur.gd waffe_ziehen (ein Kampfaufbau für alle Arten: der Aufbau kostet am Rechner Minuten)
+func _waffe_wechsel(fig, sk: Skeleton3D, art: String) -> void:
+	var d: Dictionary = BrsHeld.daten()["grundformen"][art]
+	fig.fighter.hero["main"] = {"id": art, "de": String(d.get("de", "")), "en": String(d.get("en", "")), "ranged": bool(d.get("fern", false)),
+		"reach": bool(d.get("reichweite", false)), "two": bool(d.get("zweihaendig", false)), "type": String(d.get("schadensart", "BLUDGEONING"))}
+	for at in sk.find_children("*", "BoneAttachment3D", true, false):
+		if at.has_meta("was") and String(at.get_meta("was")) != "waffe-im-modell":
+			at.get_parent().remove_child(at)
+			at.queue_free()
+	fig.hieb_bahn.clear()
+	fig._arm_kauf(true)
+	for i in 8: await process_frame
