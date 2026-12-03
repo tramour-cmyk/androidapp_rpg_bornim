@@ -4046,6 +4046,12 @@ func _held_schlag(other, weiter := 0.0) -> int:
 				break
 		if ohne_hieb:
 			start = position
+	# 2188.4-Ü54 (Sokrates 21:20 zu Rita 21:18 (b), ablesen_2188 mit Kaufmodellen GRIMM Seed 4 Zug 73: der Söldner lief gerade zum Ziel
+	# statt die Schritte der Ebene und danach zurück an den alten Platz, 4,15 m neben seinem Punkt): mit Schritten der Ebene greift der
+	# Kaufheld vom Punkt der Ebene an und bleibt auf ihrem Punkt (home), wie strike ohne Kaufmodell, _hieb (T3) und _bite_plan (T4)
+	if _ohne_vorlauf():
+		start = _ebene_punkt(position.y)
+		blick = to - start
 	if OS.get_environment("SCHAU_HIEB") != "":
 		print("1589.4 Hieb %s an %s: von %s nach %s, vorbei %s, ohne Hieb %s, Ziel-Kapsel %s, andere %s" % [fighter.id, other.fighter.id, position, start, _am_ziel_vorbei(start, other), ohne_hieb, other.umriss_kapsel(), _kreise(other)])
 	if tween and tween.is_running():
@@ -4054,7 +4060,14 @@ func _held_schlag(other, weiter := 0.0) -> int:
 	gang = "hin"
 	var t_run := 0.0
 	var run := position.distance_to(start)
-	if run > 0.12:
+	if ebene_angriff != Vector3.INF:     # 2188.4-Ü54: die Schritte der Ebene mit ihrem Blick (_folge), kein gerader Lauf
+		var anl := _anlauf_schritte()
+		if vorlauf_s > 0.0:     # kampfort._vor_dem_zug: wer seinen Weg kreuzt, geht zuerst; bis dahin steht er
+			tween.tween_interval(vorlauf_s)
+			t_run += vorlauf_s
+		t_run += _folge(tween, position, anl, true)
+		tween.tween_callback(func(): position = start)
+	elif run > 0.12:
 		var via := position     # 1589.4: gerade Strecke, kein Umweg
 		var pts := [start] if via == position else [via, start]
 		var way := run if via == position else position.distance_to(via) + via.distance_to(start)
@@ -5441,6 +5454,13 @@ func dodge(after_ms: int, nm := "", ebene_schritte: Variant = null) -> void:
 	# Wahl unten (Satz, rückwärts, am Ort) nur ohne Ebene (Kerben) und für Helden (1321, Befund 2188.4)
 	if ebene_schritte is Array and fighter.monster != null and not down:
 		_ausweichen_ebene(ebene_schritte)
+		return
+	# 2188.4-Ü54 (Sokrates 21:20 zu Rita 21:18 (a), wege_15894 WOLVES quer: der Held trat mit 1321 −60° neben zurück): mit der Ebene
+	# weicht der Held am Ort aus wie ebene.weicht_aus (Partei 0 Schritte), kein eigener Schritt
+	if ebene_schritte is Array and fighter.monster == null and not down:
+		_reichweite_merken("Ausweichen")
+		_play("Ausweichen", 0.05)
+		get_tree().create_timer(0.45).timeout.connect(_idle_wenn_frei)
 		return
 	# 348.12f: mit Wurzelweg zur Seite oder zurück, wie die Quelle (Ausweichen links nicht: Kopf unter den Vorderbeinen, Prüfer r7),
 	# dann heim; [nm] wählt (Probe SCHAU=ort), sonst der Zufall
