@@ -652,7 +652,9 @@ func rudel(seite: String, x: RefCounted = null) -> void:
 	for y in mars.all:
 		if y == x or y.side != seite or not y.standing() or y.monster == null or y.ranged():
 			continue
-		var z: Variant = Arena.ziel(mars, y)
+		# 2188.4-Ü61 (dreh_1072 GRIMM wolf2 104°): das Ziel mit Trägheit wie MARS (mars.gd, arena_ziel), sonst stellt sich der Wartende
+		# an einen anderen als den, den er danach ansagt, und steht mit dem Rücken zu ihm
+		var z: Variant = Arena.ziel(mars, y, String(mars.arena_ziel.get(y.id, "")))
 		if z == null:
 			var fe: Array = mars.feinde(y)
 			z = fe[0] if not fe.is_empty() else null
