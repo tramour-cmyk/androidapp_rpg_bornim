@@ -28,6 +28,7 @@ class Figur:
 	var tempo := "normal"
 	var setzt_ab := true
 	var fort := false
+	var groesse := 1.0     # monster scale (Jungwolf 0,55), für Weiten je Größe (ausweichen_m)
 
 
 var figuren: Array = []
@@ -419,6 +420,41 @@ func absetzen(f: Figur, von: Figur, schritte := -1) -> int:
 	return n
 
 
+## Ausweichen beim Fehlschlag (2188.4-Ü17, Sokrates 03.12., 12:42 zu Frage Jana 12:40 (a); Regelseite 2188): wen ein Angriff von [von]
+## verfehlt, der weicht ausweichen_m × Größe aus, rückwärts vom Angreifer weg, sonst schräg rückwärts (Arena.SCHRAEG_GRAD, wie Absetzen), nie
+## näher an ihn, Blick zum Angreifer, in gleichen Schritten bis schritt_m; ist ein Schritt versperrt, endet er dort. Helden, Untote und
+## Krogg weichen am Ort aus (0). Danach bleibt er dort (703 A, Chef 08.11., 21:36). Gibt die Zahl der Schritte
+func weicht_aus(f: Figur, von: Figur) -> int:
+	var weit := float(W().get("ausweichen_m", 0.0)) * f.groesse
+	if not f.setzt_ab or f.seite == "PARTY" or weit < GLEICH:
+		_log("weicht_am_ort", f)
+		return 0
+	var n_soll := ceili(weit / float(W()["schritt_m"]) - GLEICH)
+	var s := weit / n_soll
+	var zum := func(q: Vector2) -> float: return (von.p - q).angle()
+	var weg := (f.p - von.p).normalized()
+	var seite := 1.0 if rng.randf() < 0.5 else -1.0
+	var n := 0
+	for g: float in [0.0, Arena.SCHRAEG_GRAD * seite, -Arena.SCHRAEG_GRAD * seite]:
+		var r := weg.rotated(deg_to_rad(g))
+		var q := f.p + r * s
+		if q.distance_to(von.p) < f.p.distance_to(von.p) - GLEICH or not stellung_frei(f, q, zum.call(q)):
+			continue
+		for i in n_soll:
+			q = f.p + r * s
+			if q.distance_to(von.p) < f.p.distance_to(von.p) - GLEICH or not stellung_frei(f, q, zum.call(q)):
+				break
+			f.p = q
+			f.blick = zum.call(q)
+			_log("weicht_aus", f)
+			_schritt_merken(f, "weicht_aus")
+			n += 1
+		break
+	if n == 0:
+		_log("weicht_am_ort", f)
+	return n
+
+
 ## Flucht (Regelseite 5): auf kürzestem freiem Weg zum Rand ohne Schrittgrenze, Blick in Wegrichtung; am Rand fort. Unterwegs
 ## [bei_schritt] (Wachschuss). Gibt true, wenn fort
 func flucht(f: Figur) -> bool:
@@ -548,6 +584,7 @@ func _sync() -> void:
 			f.k = f.k.duplicate()
 			for n in ["r", "laenge", "vorn"]:
 				f.k[n] = float(f.k[n]) * sk
+			f.groesse = sk
 			f.hoehe *= sk     # Sokrates 03.12., 09:49 (2188.4-Ü8 (1)): Form je Figur ganz, auch die Höhe
 
 
@@ -641,6 +678,28 @@ func rudel(seite: String, x: RefCounted = null) -> void:
 			if f.p.distance_to(platz) < GLEICH or schritt(f, platz, "heranruecken", zum, false, true) == "":
 				break
 	_zurueck()
+
+
+## 2188.4-Ü17: der Angriff von [von] auf [x] ging fehl, [x] weicht aus (weicht_aus); gibt seine Schritte [Punkt, Blick, Handlung]
+func weiche(x: RefCounted, von: RefCounted) -> Array:
+	if x == null or von == null:
+		return []
+	_sync()
+	var f := finde(x.id)
+	var t := finde(von.id)
+	if f == null or t == null:
+		return []
+	fall = "kampf"
+	var alt: Array = wege.get(f.id, [])
+	wege.erase(f.id)
+	weicht_aus(f, t)
+	var w: Array = wege.get(f.id, [])
+	if alt.is_empty():
+		wege.erase(f.id)
+	else:
+		wege[f.id] = alt
+	_zurueck()
+	return w
 
 
 ## Flucht von [x] bis zum Rand

@@ -5397,10 +5397,15 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		get_tree().create_timer(0.45).timeout.connect(_idle_wenn_frei)
 
 
-func dodge(after_ms: int, nm := "") -> void:
+func dodge(after_ms: int, nm := "", ebene_schritte: Variant = null) -> void:
 	await get_tree().create_timer(after_ms / 1000.0).timeout
 	_dreh_ab()
 	_schnaufen(0.8)
+	# 2188.4-Ü17 (Sokrates 03.12., 12:42 (a)): die Ebene rechnet das Ausweichen (ebene.gd weicht_aus), das Bild spielt es ab; eigene
+	# Wahl unten (Satz, rückwärts, am Ort) nur ohne Ebene (Kerben) und für Helden (1321, Befund 2188.4)
+	if ebene_schritte is Array and fighter.monster != null and not down:
+		_ausweichen_ebene(ebene_schritte)
+		return
 	# 348.12f: mit Wurzelweg zur Seite oder zurück, wie die Quelle (Ausweichen links nicht: Kopf unter den Vorderbeinen, Prüfer r7),
 	# dann heim; [nm] wählt (Probe SCHAU=ort), sonst der Zufall
 	# 593 (Chef 05.11., 19:2x, Build 266: „Ausweichbewegungen müssen nicht links – rechts sein, sondern können auch rückwärts gehen
@@ -5728,6 +5733,35 @@ func _ausweichen_rueckwaerts() -> bool:
 			print("Ausweichen %s rückwärts %.0f°, %.2f m" % [fighter.id, w, weit])
 		return true
 	return false
+
+
+## 2188.4-Ü17: spielt das Ausweichen der Ebene ab: [w] Schritte [Punkt (Welt), Gier, Handlung] in einer Richtung; als ein Satz (wie
+## _ausweichen_rueckwaerts: rasch los, sanft aus), Gehen rückwärts, liegt der Weg hinter dem Blick, sonst vorwärts; danach bleibt er
+## dort (703 A, home = Punkt der Ebene) und dreht sich zum Gegner. Ohne Schritte (am Ort) die Bewegung „Ausweichen“ ohne Weg
+func _ausweichen_ebene(w: Array) -> void:
+	ausweich_nr += 1
+	if w.is_empty():
+		if anim and anim.has_animation("Ausweichen") and not lunging():
+			_play("Ausweichen", 0.05)
+			bahn = []
+			tween = create_tween()
+			tween.tween_interval(anim.get_animation("Ausweichen").length)
+			tween.tween_callback(_turn_home)
+		return
+	var e: Vector3 = w[w.size() - 1][0]
+	var ziel := Vector3(e.x, position.y, e.z)
+	home = ziel
+	var weit := Vector2(ziel.x - position.x, ziel.z - position.z).length()
+	bahn = [ziel]
+	tween = create_tween()
+	if anim and anim.has_animation("Gehen"):
+		var vor := (ziel - position).dot(Vector3(sin(rotation.y), 0.0, cos(rotation.y))) > 0.0
+		var k := float(tempo.get("Gehen", 1.0)) * AUSWEICH_SATZ_TEMPO * (1.0 if vor else -1.0)
+		tween.tween_callback(func(): anim.play("Gehen", 0.08, k); anim.speed_scale = 1.6)
+	tween.tween_property(self, "position", ziel, maxf(weit, 0.01) / AUSWEICH_SATZ_MPS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(_nach_ausweichen)
+	if OS.get_environment("SCHAU_MESS") != "":
+		print("Ausweichen %s nach Ebene %.2f m" % [fighter.id, weit])
 
 
 ## Satz beim Ausweichen ohne Wurzelweg der Quelle (Modellmeter, Grad): zur Seite (seitlich, zurück), schräg zurück (seitlich, zurück),

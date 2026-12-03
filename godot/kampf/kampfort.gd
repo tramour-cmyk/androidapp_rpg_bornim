@@ -1599,7 +1599,11 @@ func _play_say(e: Dictionary) -> void:
 				print("FEHLWURF %s -> %s: Abwehr" % [actor, id])
 		elif target == id and _missed(e) and across:
 			# 438 (Prüfer Film r2: Klinge durch Wolf 2 ohne Treffer): wer ausweicht, ist schon weg, wenn der Hieb ankommt
-			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands)
+			var ws: Variant = e.get("weicht", {}).get(id)     # 2188.4-Ü17: Schritte der Ebene beim Ausweichen
+			var ww: Variant = _wege_welt(ws) if ws is Array else null
+			if ww is Array and not ww.is_empty() and figures[id].fighter.monster != null:
+				figures[id].home = ww[ww.size() - 1][0]     # sein Punkt ist schon der neue; er geht nicht vorher hin (glide_to), er weicht dorthin aus
+			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands, "", ww)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Ausweichen" % [actor, id])
 	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx)

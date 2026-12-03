@@ -24,6 +24,7 @@ func _initialize() -> void:
 	zeilen += _platz_finden()
 	zeilen += _angriff()
 	zeilen += _absetzen()
+	zeilen += _weicht_aus()
 	zeilen += _ausweichen()
 	zeilen += _flucht()
 	zeilen += _schussbahn()
@@ -161,6 +162,44 @@ func _absetzen() -> Array:
 		"Fels hinter dem Wolf sperrt den geraden Schritt zurück (%s); Wolf setzt sich %d Schritt %.0f° schräg ab (%.2f m), Blick zum Helden (%.0f° daneben), Skelett bleibt, nie überlappt" % [
 			"gesperrt" if not gerade_frei else "frei", n, winkel, vor.distance_to(w.p), bl])
 	return e.protokoll
+
+## 2188.4-Ü17 (Sokrates 03.12., 12:42): wen ein Angriff verfehlt, der weicht in der Ebene aus (ausweichen_m × Größe, rückwärts vom
+## Angreifer, sonst schräg, nie näher, Blick zum Angreifer, Schritte ≤ schritt_m); Untote und Helden am Ort; 3D spielt den Punkt ab
+func _weicht_aus() -> Array:
+	var e := _neu("weicht_aus")
+	var h := e.neu("held", "PARTY", HELD, Vector2(-1.0, 0.0))
+	var w := e.neu("wolf", "FOES", "Wolf", Vector2(0.4, 0.0))
+	w.p = e.platz_finden(w, h, Ebene.bester(w))
+	w.blick = (h.p - w.p).angle()
+	var s := e.neu("skelett", "FOES", "Skelett:schwert", Vector2(-1.0, 1.6))
+	s.blick = (h.p - s.p).angle()
+	var hinten := (w.p - h.p).normalized()
+	var k := Ebene.kapsel(w)
+	var ende: Vector2 = k[1] if (k[1] - h.p).length() > (k[0] - h.p).length() else k[0]
+	e.hindernisse.append({"p": ende + hinten * (float(k[2]) + 0.35 + 0.3) + hinten.orthogonal() * 0.35, "r": 0.35, "weg": true, "schuss": true, "deckung": true, "hoehe": 1.0})
+	e.log_start()
+	var vor := w.p
+	var sv := s.p
+	var hv := h.p
+	var n := 0
+	var weit := 0.0
+	var naeher := false
+	if e.has_method("weicht_aus"):
+		var a := w.p
+		n = e.weicht_aus(w, h)
+		for st: Array in e.wege.get("wolf", []):
+			weit += a.distance_to(st[0])
+			naeher = naeher or st[0].distance_to(h.p) < a.distance_to(h.p) - Ebene.GLEICH or a.distance_to(st[0]) > float(Arena.w()["schritt_m"]) + Ebene.GLEICH
+			a = st[0]
+		e.weicht_aus(s, h)
+		e.weicht_aus(h, w)
+	var soll := float(Arena.w().get("ausweichen_m", 0.0))
+	var bl := absf(rad_to_deg(angle_difference(w.blick, (h.p - w.p).angle())))
+	ok("Ausweichen beim Fehlschlag", n > 0 and soll > 0.0 and absf(weit - soll) < 0.01 and not naeher and bl < 1.0 and s.p == sv and h.p == hv and _sauber(e) == "",
+		"Wolf weicht %d Schritte %.2f m (Regel %.2f) vom Helden weg (%.2f → %.2f m), nie näher, Blick zum Helden (%.0f° daneben); Skelett und Held am Ort (%s/%s), nie überlappt" % [
+			n, weit, soll, vor.distance_to(hv), w.p.distance_to(h.p), bl, "ja" if s.p == sv else "nein", "ja" if h.p == hv else "nein"])
+	return e.protokoll
+
 
 
 func _ausweichen() -> Array:

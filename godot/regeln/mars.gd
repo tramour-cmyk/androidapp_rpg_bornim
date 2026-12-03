@@ -2647,8 +2647,19 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		hp[f.id] = f.hp
 		places[f.id] = f.place
 		sp[f.id] = f.sp
+	# 2188.4-Ü17 (Sokrates 03.12., 12:42): ging der Angriff fehl, weicht das Ziel in der Ebene aus (ebene.gd weicht_aus); das Bild spielt
+	# die Schritte ab (figur.gd dodge), wie kampfort._missed über die Seiten hinweg
+	var weicht := {}
+	if _ebene_an() and roll is Array and roll.size() > 4 and actor is String and target is String and actor != target:
+		var a: Fighter = find(actor)
+		var t: Fighter = find(target)
+		var fehl: bool = (bool(roll[4]) and damage == 0) if roll[0] == "SAVE" else not bool(roll[4])
+		if fehl and a != null and t != null and a.side != t.side and t.standing():
+			weicht[t.id] = _ebene().weiche(t, a)
+			punkte[t.id] = Arena.punkt(self, t)
 	var e := {
 		"text": text, "actor": actor, "target": target, "damage": damage, "hp": hp, "places": places, "punkte": punkte,
+		"weicht": weicht,     # 2188.4-Ü17: Schritte des Ausweichens beim Fehlschlag je Ziel, das Bild spielt sie mit dem Ausweichen ab
 		"wege": ebene.wege_nehmen() if ebene != null else {},     # 2188.4: Schritte der Ebene seit der letzten Meldung, das Bild spielt sie ab
 		"intents": intents.duplicate(), "roll": roll, "queue": queue(), "sp": sp, "answer": answer, "wound": wound,
 		"spell": casting, "cue": cue if cue != "" else null,
