@@ -2395,3 +2395,4 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2196 | Fund Höhen aus 2188.1: Wolf 1,55, Grimmzahn 2,45, Skelett 2,3–2,4, Wiedergänger 2,05–2,15 m über Mensch 1,75 (Hinweis Dieter 18:21, Sokrates 02.12., 21:06) | E Figuren | M | 0,91 $ | Figur | erledigt |
 | 2203 | Systemlösung? Ebene: 5 frühere Vorgänge (2188, 2188.2, 2188.4, 2188.5, 2087), neu 2188.3; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
 | 2204 | Systemlösung? Ebene: 6 frühere Vorgänge (2188.2, 2188.3, 2188.4, 2188.5, 2087 …), neu 2188.6; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
+| 2130 | docs/leitung/alter-ego.md kürzen (62647 B, bei jedem Start ganz gelesen, Datei sagt selbst „nicht wachsen lassen“): Geltendes behalten, Verlauf ins Archiv; Fund Prüfung Werkzeug-Muss 30.11., 14:05 | B Werkzeuge | M | – | Werkzeug | erledigt |

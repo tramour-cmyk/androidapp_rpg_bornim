@@ -18,7 +18,7 @@ Sitzung: siehe Übergabe.
 - Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit, Erlaubnis, Einstellung bitten (03.12.). Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
 - Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen. 👎 auf Meldung mit benanntem Weg ist Antwort, nie nachfragen (Chef 03.12., 09:59).
 - Dem Chef nur zeigen, was er als Spieler beurteilen kann (Spielbild); Draufsicht- und Werkzeugfilme prüft der Prüfer (Chef 03.12., 10:03).
-- Uhren, Werkzeuge: selbst ändern, löschen (03.12.). Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
+- Uhren, Sitzungen, Werkzeuge: selbst anlegen, ändern, löschen, umbuchen (Chef 03.12., 20:27). Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
 
 ## Offene Fäden
 
@@ -29,5 +29,4 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 15:52 …TTB: Runde trig_01N26RsCGZJRHDA37qaeEFNU (alte …uNM nur aus, Löschen verweigert). 2188.4 Deckel 70 $ (Chef 15:03), Zora; 2199 Vera Standbilder an mich. Arbeitsplaner fehlte: Auftrag 2188.4 neu fassen (Ü33), 2199-Ü29.
-
+- 03.12., 21:09 …aJ4: Nachtwache (Chef 21:08). 2199 A 21:08 (Bildlauf frei; Prüfer Otto über Disponent; Standbilder an mich, dann Telegram lautlos; Film erst nach Chef-„passt“). 2188.4 Deckel 95 $, Teilziel 4 Rita. 2128 ruht beim Chef seit 02.12.: Vorlage mit Votum morgen. Lehre: wartet etwas auf den Chef, sofort Telegram mit Nummer, Titel, A/B.
