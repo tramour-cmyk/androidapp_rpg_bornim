@@ -1942,13 +1942,144 @@ func _ebene_ab(von: Vector2, bild: Vector2) -> Vector2:
 
 ## 2188.5 (Sokrates 08:03 zu Frage 2188.5, A): wer sich nicht absetzt (Untote, Krogg, Arena.setzt_ab), greift vom Punkt der Ebene
 ## an, ohne im Bild vorzulaufen (sonst ging er danach zurück auf seinen Punkt: wege_15894 stur); er bleibt dort (home)
+## 2188.4 (Chef 02.12., 12:00 „3D spielt nur ab“): jeder greift vom Punkt an, an dem die Ebene ihn angreifen lässt (Ende des
+## Heranrückens, ebene_angriff), und geht dorthin nur die Schritte der Ebene (_folge)
 func _ohne_vorlauf() -> bool:
+	if ebene_angriff != Vector3.INF:
+		return true
 	return ebene_ziel != Vector3.INF and fighter.monster != null and not Arena.setzt_ab(String(fighter.monster.get("id", "")))
 
 
+## Ort des Angriffs (Punkt der Ebene); daheim (home) ist der Punkt der Ebene nach dem Zug (nach dem Absetzen)
 func _ebene_punkt(y: float) -> Vector3:
-	home = Vector3(ebene_ziel.x, y, ebene_ziel.z)
+	if ebene_ziel != Vector3.INF:
+		home = Vector3(ebene_ziel.x, y, ebene_ziel.z)
+	if ebene_angriff != Vector3.INF:
+		return Vector3(ebene_angriff.x, y, ebene_angriff.z)
 	return home
+
+
+## 2188.4: Schritte der Ebene mit der letzten Meldung, die diese Figur betreffen: [Ort, Gier, Handlung] (kampfort._wege_welt); vor
+## „angriff“ das Heranrücken, danach das Absetzen. Jeder Schritt wird einmal abgespielt
+var ebene_weg: Array = []
+var ebene_angriff := Vector3.INF
+
+
+func ebene_folge(w: Array) -> void:
+	# steht er schon auf einem Schritt (das Bild kam erst danach, etwa beim Start), geht er nur die Schritte danach
+	for i in range(w.size() - 1, -1, -1):
+		if w[i][2] != "angriff" and Vector2(w[i][0].x - position.x, w[i][0].z - position.z).length() < 0.05:
+			w = w.slice(i + 1) if i + 1 < w.size() else []
+			break
+	ebene_weg = w
+	if OS.get_environment("SCHAU_2188") != "":
+		print("2188.4 %s Schritte bei %s (Uhr %d): %s" % [fighter.id, position, Time.get_ticks_msec(), w.map(func(st): return "%s %.2f/%.2f %d°" % [st[2], st[0].x, st[0].z, roundi(rad_to_deg(st[1]))])])
+	ebene_angriff = Vector3.INF
+	for st: Array in w:
+		if st[2] == "angriff":
+			ebene_angriff = st[0]
+
+
+## die Schritte vor dem Angriff (Heranrücken); [] ohne Angriff
+func _anlauf_schritte() -> Array:
+	for i in ebene_weg.size():
+		if ebene_weg[i][2] == "angriff":
+			return ebene_weg.slice(0, i)
+	return []
+
+
+## die Schritte nach dem Angriff (Absetzen); ohne Angriff alle
+func _ab_schritte() -> Array:
+	for i in ebene_weg.size():
+		if ebene_weg[i][2] == "angriff":
+			return ebene_weg.slice(i + 1)
+	return ebene_weg
+
+
+## die Schritte, die bei [p] enden (sonst [])
+func _schritte_zu(p: Vector3) -> Array:
+	var w := _ab_schritte()
+	if w.is_empty():
+		return []
+	var e: Vector3 = w[w.size() - 1][0]
+	return w if Vector2(e.x - p.x, e.z - p.z).length() < 0.05 else []
+
+
+## 2188.4: hängt an [tw] die Schritte [schritte] ab [von] an, jeden mit dem Blick der Ebene: liegt der Weg vor dem Blick, vorwärts,
+## liegt er hinter ihm, rückwärts (Absetzen); liegt er quer (Ausweichen), mit dem Blick zum Weg (vorwärts, oder rückwärts, wenn der
+## Blick der Ebene hinter dem Weg liegt: nie der Rücken zum Feind), am Ende des Schritts zum Blick der Ebene. Drehen weich mit
+## _turn_dps. Gibt die Dauer zurück
+func _folge(tw: Variant, von: Vector3, schritte: Array) -> float:
+	var t := 0.0
+	var p := von
+	var y := rotation.y
+	var v := maxf(_mps("Gehen") if fighter.monster != null else (_held_mps(_gang_ss("Gehen")) if kauf else WALK_MPS), 0.1)
+	var gehen := anim != null and anim.has_animation("Gehen")
+	for st: Array in schritte:
+		if st[2] == "angriff":
+			continue
+		var q := Vector3((st[0] as Vector3).x, von.y, (st[0] as Vector3).z)
+		var gier: float = st[1]
+		var w := Vector2(q.x - p.x, q.z - p.z)
+		if w.length() < 0.01:
+			t += _folge_dreh(tw, y, gier)
+			y = gier
+			continue
+		var y_weg := atan2(w.x, w.y)
+		var dz := absf(rad_to_deg(angle_difference(y_weg, gier)))
+		var rueck := dz > 90.0
+		var y_geh := gier
+		if dz > Arena.QUER_GRAD and dz < 180.0 - Arena.QUER_GRAD:
+			y_geh = y_weg + (PI if rueck else 0.0)
+		t += _folge_dreh(tw, y, y_geh)
+		y = y_geh
+		var k := RUECK_TEMPO if rueck else 1.0
+		if gehen and tw != null:
+			var tg := float(tempo.get("Gehen", 1.0)) if fighter.monster != null else 1.0
+			tw.tween_callback(func(): anim.play("Gehen", 0.12, -tg * k if rueck else tg * k))
+		var dauer := w.length() / (v * k)
+		var p0 := p
+		if tw != null:
+			tw.tween_method(func(x: float): position = p0.lerp(q, x), 0.0, 1.0, dauer)
+		t += dauer
+		p = q
+		if absf(angle_difference(y, gier)) > deg_to_rad(1.0):
+			t += _folge_dreh(tw, y, gier)
+			y = gier
+	return t
+
+
+func _folge_dreh(tw: Variant, von: float, nach: float) -> float:
+	var dw := angle_difference(von, nach)
+	if absf(dw) < deg_to_rad(1.0):
+		return 0.0
+	var dps := PARTEI_DREH_DPS if fighter.monster == null else _turn_dps()
+	var t := absf(rad_to_deg(dw)) / dps
+	if tw != null:
+		tw.tween_method(func(x: float): rotation.y = von + dw * x, 0.0, 1.0, t)
+	return t
+
+
+## 2188.4: geht die Schritte der Ebene, die daheim enden (statt eines eigenen Wegs); gibt die Dauer zurück, -1 ohne solche Schritte
+## 2188.4: so lange dauern die Schritte des Heranrückens (kampfort: die anderen gehen erst danach, wie die Ebene nacheinander rechnet)
+func anlauf_dauer() -> float:
+	var w := _anlauf_schritte() if ebene_angriff != Vector3.INF else ebene_weg
+	return _folge(null, position, w)
+
+
+func _folge_heim() -> float:
+	var w := _schritte_zu(home)
+	if w.is_empty() or down:
+		return -1.0
+	ebene_weg = []
+	if tween and tween.is_running():
+		tween.kill()
+	tween = create_tween()
+	gang = "heim"
+	bahn = [home]
+	var t := _folge(tween, position, w)
+	tween.tween_callback(func(): position = home; gang = ""; bahn = []; _idle())
+	return t
 
 
 func glide_to(p: Vector3, eigener_zug := false) -> void:
@@ -1969,6 +2100,8 @@ func glide_to(p: Vector3, eigener_zug := false) -> void:
 		elif _bleib_717() and eigener_zug:
 			platz_neu = true     # 1589.4 (1526): nach dem eigenen Angriff gleich an den neuen Platz (Biss: _bite_plan am Ende)
 		return     # a lunge brings it back to its new home
+	if _folge_heim() >= 0.0:     # 2188.4: die Schritte der Ebene
+		return
 	if weg.has("Gehen") and not down:
 		_walk_home()
 		return
@@ -2164,6 +2297,9 @@ func _gangart(way: float) -> String:
 ## (_turn_home). Versperrt ein Stehender den Weg, wartet er, solange ein anderer geht (WARTE_MAX mal), sonst bleibt er stehen.
 ## Kein Umweg, kein Bogen (alt: _detour, Dubins-Bogen 348.12f r3, Kurve 682, Ausweichen 717/438/1453). Gibt die Dauer (s) zurück.
 func _walk_home(skip = null) -> float:
+	var t_folge := _folge_heim()     # 2188.4: die Schritte der Ebene statt eines eigenen Wegs
+	if t_folge >= 0.0:
+		return t_folge
 	# 1589.4 (DESIGN-GEGNER.md 5): Untote und Krogg gehen nicht vom Feind weg heim; sie bleiben, wo sie stehen
 	if fighter.monster != null and not flieht and not Arena.setzt_ab(String(fighter.monster.get("id", ""))):
 		# auch nicht zuletzt (wege_15894 25.11.: Wiedergänger quer heim, am Ende 0,1 m vom Helden weg): daheim am nächsten am Feind
@@ -2430,6 +2566,9 @@ func zurueck_in_reihe() -> float:     # 778: gibt die Dauer zurück (0: geht nic
 		if zf != Vector2.ZERO and Vector2(home.x - position.x, home.z - position.z).dot(zf) < 0.0:
 			home = position
 			return 0.0
+	var t_folge := _folge_heim()     # 2188.4: die Schritte der Ebene
+	if t_folge >= 0.0:
+		return maxf(t_folge, 0.01)
 	var weit := Vector2(home.x - position.x, home.z - position.z).length()
 	# 983 (angriff_824 GEGNER=GOBLINS: „Invalid access to property or key 'Gehen'“ in _weg_len, der Goblin blieb abgesetzt stehen):
 	# ohne Wurzelweg geht ein Gegner in die Reihe wie nach seinem Angriff (_tier_heim), um die anderen herum, das Gesicht zum Helden
@@ -3571,8 +3710,12 @@ func strike(other, e: Dictionary) -> int:
 	# 2046: der Held ohne Kaufmodell geht mit Blick zum Weg wie _held_schlag (wege_15894 quer 59° zum Platz neben dem Ziel), am Ziel
 	# dreht er zum Ziel
 	var seitlich: bool = hero and there.distance_to(position) > 0.12
-	_face(there - position if seitlich else to - position)
-	_play("Stehen" if ohne_hieb else ("Sprung" if leap else ("Biss" if fighter.monster != null else "Hieb")), 0.05)
+	var nm_schlag := "Stehen" if ohne_hieb else ("Sprung" if leap else ("Biss" if fighter.monster != null else "Hieb"))
+	# 2188.4: mit Schritten der Ebene geht er sie mit ihrem Blick, dreht weich zum Ziel und schlägt dort im Stand
+	var folge := ebene_angriff != Vector3.INF
+	if not folge:
+		_face(there - position if seitlich else to - position)
+		_play(nm_schlag, 0.05)
 	if tween and tween.is_running():
 		tween.kill()
 	tween = create_tween()
@@ -3580,8 +3723,16 @@ func strike(other, e: Dictionary) -> int:
 	# 1589.4 (F1): gerade hin (alt: Umweg 399.2); ein Eigener im Weg geht beiseite, solange wartet er
 	if _ohne_vorlauf():     # 2188.5: Angriff vom Punkt der Ebene
 		there = _ebene_punkt(position.y)
-	var t_g := _gasse(position, there, other) if not ohne_hieb else 0.0
-	if t_g > 0.0:
+	var t_g := _gasse(position, there, other) if not ohne_hieb and not folge else 0.0
+	if folge:
+		var anl := _anlauf_schritte()
+		ebene_weg = _ab_schritte()
+		t_g = _folge(tween, position, anl)
+		var zum := to - there
+		t_g += _folge_dreh(tween, anl[anl.size() - 1][1] if not anl.is_empty() else rotation.y, atan2(zum.x, zum.z))
+		tween.tween_callback(func(): position = there; _play(nm_schlag, 0.05))
+		seitlich = false
+	elif t_g > 0.0:
 		tween.tween_interval(t_g)
 	anlauf_ms = 0 if hero else int((t_g + out) * 1000.0)     # 399.2: wer mit dem Tier den Platz tauscht, geht erst, wenn es am Ziel ist
 	tween.tween_property(self, "position", there, out).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -3909,6 +4060,10 @@ func _back_home(back: float, skip) -> void:
 func _tier_heim(back: float, skip, absetzen := true) -> void:
 	gang = "zurück"
 	var from := position
+	# 2188.4: die Schritte der Ebene (Absetzen), die daheim enden
+	if absetzen and _folge_heim() >= 0.0:
+		gang = "zurück"
+		return
 	# 717 C: ein Stück zurück (ABSETZEN), dann stehen; in die Reihe mit dem eigenen Zug
 	if absetzen and _bleib_717():
 		# 1589.4 (DESIGN-GEGNER.md 5): vom Ziel weg (Arena.absetzen; ohne Ziel vom nächsten Feind), nicht zum Platz hin

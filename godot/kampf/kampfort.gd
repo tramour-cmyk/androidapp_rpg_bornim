@@ -941,6 +941,17 @@ func _arena(p: Vector3) -> Vector2:
 	return Vector2(p.x * ax + t * ad, p.x * ad - t * ax)
 
 
+## 2188.4: Schritte der Ebene [w] ([Punkt, Blick, Handlung]) in der Welt: [Ort, Gier (rotation.y), Handlung]
+func _wege_welt(w: Array) -> Array:
+	var out := []
+	for st: Array in w:
+		var p: Vector2 = st[0]
+		var a := _ground(p.x, p.y)
+		var d := _ground(p.x + cos(float(st[1])), p.y + sin(float(st[1]))) - a
+		out.append([a, atan2(d.x, d.z), String(st[2])])
+	return out
+
+
 ## 2188.5 (b): wo [f] nach den Punkten der Ebene steht (Meldung [e], sonst Arena.punkt), in der Welt; nur die Ebene schreibt
 ## mars.arena_punkte, das Bild geht hin
 func _ebene_ort(f: Variant, e: Variant = null) -> Vector3:
@@ -1365,6 +1376,9 @@ func _play_say(e: Dictionary) -> void:
 	for f in mars.fighters():     # 2188.5 (b): der Punkt der Ebene mit dieser Meldung, Endpunkt jedes Wegs im Bild (figur.gd ebene_ziel)
 		if figures.has(f.id) and e.get("punkte", {}).has(f.id):
 			figures[f.id].ebene_ziel = _ebene_ort(f, e)
+	for id in e.get("wege", {}):     # 2188.4: die Schritte der Ebene, das Bild spielt sie ab (figur.gd ebene_folge)
+		if figures.has(id):
+			figures[id].ebene_folge(_wege_welt(e.wege[id]))
 	if ui != null:
 		ui.ring_folge(e)     # 785.12: „Gut“ allein bei Fehlschlag, Antwort der Klasse unter dem Urteil
 	# 930.7 (DESIGN-GLUT.md 8): Kerben der Meldung (Blitz, Verstreichen, Vertiefen); die Stichworte des Kerbensystems ohne Zeile
@@ -1542,6 +1556,9 @@ func _play_say(e: Dictionary) -> void:
 	# 438 (Prüfer Film 08:18: Platztausch 1/3, während Wolf 3 angreift): wer Platz macht, geht erst nach dem Biss (Angriff, Treffer,
 	# dann Neuformation wie 439), nicht schon, wenn der Angreifer anläuft
 	var warte_ms: int = lands + 200 if lunge_ms > 0 and actor != null and figures.has(actor) else 0
+	# 2188.4: die Ebene rechnet nacheinander (erst der am Zug, dann das Rudel); geht der am Zug Schritte, gehen die anderen danach
+	if warte_ms == 0 and actor != null and figures.has(actor) and e.get("wege", {}).has(actor):
+		warte_ms = int(figures[actor].anlauf_dauer() * 1000.0) + 100
 	# 439 (Chef 31.10., 23:31: „Neuformation der Wölfe beginnt, bevor der getroffene Wolf stirbt“): fällt in dieser Meldung ein
 	# Gegner, rücken die anderen erst auf, wenn er gestürzt ist und gelegen hat (Figur.sterbe_ms, LIEGT_MS); erst Angriff, Treffer,
 	# Tod, dann die Neuformation. Die nächste Meldung wartet so lange.

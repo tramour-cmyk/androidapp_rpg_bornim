@@ -2641,6 +2641,7 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		sp[f.id] = f.sp
 	var e := {
 		"text": text, "actor": actor, "target": target, "damage": damage, "hp": hp, "places": places, "punkte": punkte,
+		"wege": ebene.wege_nehmen() if ebene != null else {},     # 2188.4: Schritte der Ebene seit der letzten Meldung, das Bild spielt sie ab
 		"intents": intents.duplicate(), "roll": roll, "queue": queue(), "sp": sp, "answer": answer, "wound": wound,
 		"spell": casting, "cue": cue if cue != "" else null,
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,

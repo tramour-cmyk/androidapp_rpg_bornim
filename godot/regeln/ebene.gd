@@ -11,6 +11,8 @@ const Brs = preload("res://regeln/brs.gd")
 const GLEICH := 0.001     # Rechengenauigkeit, keine Spielzahl
 const SUCHE_GRAD := 10.0     # Suchschritt um das Ziel und beim Ausweichen, Rechengenauigkeit
 const AUSWEICH_GRAD := [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 80.0, -80.0]
+## 2188.4 (Chef 02.12., 12:00, „3D spielt nur ab“): diese Handlungen sind Schritte, die das Bild abspielt (wege)
+const WEG_HANDLUNGEN := ["heranruecken", "ausweichen", "absetzen", "seitschritt"]
 
 
 class Figur:
@@ -247,6 +249,8 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 		f.k["achse"], float(f.k["vorn"]), float(bester(f).get("reichweite", -1.0)), bester(f).get("form", "-"), int(bester(f).get("von", 0)),
 		int(bester(f).get("bis", 0))]
 	protokoll.append(t + ("" if zusatz == "" else " " + zusatz))
+	if fall == "kampf" and handlung in WEG_HANDLUNGEN:
+		_schritt_merken(f, handlung)
 
 
 ## alle Figuren und Hindernisse als Startzeilen
@@ -524,6 +528,24 @@ func _sync() -> void:
 		f.tempo = Arena.tempo(mars, x)
 
 
+## 2188.4: Schrittfolge je Figur seit der letzten Meldung: [Punkt, Blick, Handlung]; „angriff“ markiert den Punkt, von dem der
+## Nahangriff geht (Ende des Heranrückens)
+var wege := {}
+
+
+func _schritt_merken(f: Figur, handlung: String) -> void:
+	if not wege.has(f.id):
+		wege[f.id] = []
+	wege[f.id].append([f.p, f.blick, handlung])
+
+
+## 2188.4: die Schritte seit der letzten Meldung (mars._say) abgeben und vergessen
+func wege_nehmen() -> Dictionary:
+	var w := wege
+	wege = {}
+	return w
+
+
 func _zurueck() -> void:
 	for f: Figur in figuren:
 		mars.arena_punkte[f.id] = f.p
@@ -544,6 +566,7 @@ func zug(x: RefCounted, ziel: RefCounted) -> void:
 		schuss(f, t)
 	else:
 		heranruecken(f, t, Arena.weg_schritte(f.tempo, Arena.kerben(mars, x), Arena.gebunden(x)))
+		_schritt_merken(f, "angriff")     # 2188.4: von hier geht der Nahangriff (das Bild läuft nicht weiter vor)
 	_zurueck()
 
 
