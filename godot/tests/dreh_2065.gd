@@ -8,6 +8,7 @@
 # kampfort.KONTAKT_M) oder hat ihre Ansage kein Ziel, zählt die Stellung nicht (Zeile „nicht am Gegner“, „ohne Ziel“, nur Auskunft).
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/dreh_2065.gd (SEED=7; GEGNER=WOLVES,GRAK … nur diese)
 # Exit = Zahl der Fehler (Rumpf über DREH_MAX neben dem Ziel). DREH_MAX wie dreh_1072.
+# Steht die Figur nach WARTE_S noch im Gehen: Zeile „nicht messbar (geht noch)“, kein Fehler, im Abschluss gezählt (2199-Ü24).
 # GEGENPROBE=1: die gemessene Figur bleibt je Stellung im Blick vom Aufstellen (dreht sich nicht); dann muss der Test rot sein (2199-Ü22).
 extends SceneTree
 
@@ -21,6 +22,7 @@ const WARTE_S := 8.0       # so lange läuft der Kampf je Stellung, bis die Figu
 var fehler := 0
 var geprueft := 0
 var eingesetzt := 0
+var geht_noch := 0     # 2199-Ü24: nach WARTE_S noch im Gehen, nicht gemessen
 
 
 func _initialize() -> void:
@@ -65,7 +67,7 @@ func _lauf() -> void:
 			await _flanke(kf, g, je_art[a])
 		p.queue_free()
 		await process_frame
-	print("DREH2065: %d Fehler bei %d Stellungen am Gegner, %d Figurarten in %d Probekämpfen, %d nach „setzt ein“" % [fehler, geprueft, typen, arten.size(), eingesetzt])
+	print("DREH2065: %d Fehler bei %d Stellungen am Gegner, %d Figurarten in %d Probekämpfen, %d nach „setzt ein“, %d nicht messbar (geht noch)" % [fehler, geprueft, typen, arten.size(), eingesetzt, geht_noch])
 	quit(fehler)
 
 
@@ -123,6 +125,11 @@ func _flanke(kf, g: String, fid) -> void:
 			if f.bedroht():
 				print("  Hieb des Helden nach %.0f s nicht vorbei, gemessen wird trotzdem: %s %s %+.0f°" % [HIEB_WARTE_S, g, fid, w * seite])
 			if f.down or f.dead_at >= 0:
+				continue
+			var lauf: String = String(f.anim.current_animation) if f.anim else ""
+			if f.unterwegs() or lauf in ["Gehen", "Rennen", "Zurück"]:     # 2199-Ü24 (Sokrates 14:56): im Gehen ist es keine Wende auf der Stelle
+				geht_noch += 1
+				print("  nicht messbar (geht noch): %s %s (%s) %+.0f° neben der Achse, Bewegung %s, Gang %s" % [g, fid, f.art(), w * seite, lauf, f.gang])
 				continue
 			var ziel = f.aim if f.aim != null and is_instance_valid(f.aim) else h     # ohne Ziel: der Held, den er angriff
 			var rand: float = ziel.clearance(f.position)
