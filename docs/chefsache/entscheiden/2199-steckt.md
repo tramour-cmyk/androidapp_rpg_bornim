@@ -7,7 +7,7 @@ Geprüft an: [Vorgang 2199](https://github.com/tramour-cmyk/androidapp_rpg_borni
 
 **Frage:** Wanda hat Dorfleute, Held auf der Karte und Streuner auf Schritte umgestellt (steife Bilder 854 → 289). Offen: (1) Gruppe beim Hieb, Zauber, Parade: mit Drehschritten dauert jeder Zug 0,5–1 s länger. (2) 15 Gegnerarten (Goblins, Kobolde, Skelette, Schnecken u. a.) haben keine Drehbewegung im Modell. Wie weiter?
 
-**Votum:** „2199 A“: (1) Zug darf länger dauern; (2) erst die Arten mit Drehbewegung fertig, für die 15 ohne neue Vorlage; neuer Deckel 12 $.
+**Votum:** „2199 A“: (0) kleine Wendungen nur mit dem Kopf (Chef 07:27, wie der Zwerg in der Schenke), Schritte erst bei größeren; (1) Zug darf länger dauern; (2) erst die Arten mit Drehbewegung fertig, für die 15 ohne neue Vorlage; neuer Deckel 12 $.
 
 **Berührt:** 2199; 2179 (auf main); 2188.5 (3D-Bewegung).
 
