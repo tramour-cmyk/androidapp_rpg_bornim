@@ -1,0 +1,18 @@
+# 2199 A Messlauf 23:17 ohne Bild (MOMENT_S 1,0, Kaufmodelle; neu Spielcode 1a729103eb, alt main 1bffc87192), je drei Momente
+neu PFOTE Wolf 5° Moment 1: Rumpf 0.0° in 0 Bildern gedreht, Tritte 0, Hub höchstens 0.000 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.000/0.000/0.000/0.000 m
+neu PFOTE Wolf 5° Moment 2: Rumpf 0.0° in 0 Bildern gedreht, Tritte 0, Hub höchstens 0.001 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.002/0.002/0.010/0.009 m
+neu PFOTE Wolf 5° Moment 3: Rumpf 0.0° in 0 Bildern gedreht, Tritte 0, Hub höchstens 0.000 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.000/0.000/0.000/0.000 m
+neu PFOTE Wolf 15° Moment 1: Rumpf 20.0° in 12 Bildern gedreht, Tritte 6, Hub höchstens 0.116 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.063/0.062/0.060/0.068 m
+neu PFOTE Wolf 15° Moment 2: Rumpf -15.0° in 12 Bildern gedreht, Tritte 8, Hub höchstens 0.116 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.037/0.066/0.054/0.045 m
+neu PFOTE Wolf 15° Moment 3: Rumpf 15.0° in 12 Bildern gedreht, Tritte 8, Hub höchstens 0.116 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.052/0.047/0.045/0.054 m
+alt PFOTE Wolf 5° Moment 1: Rumpf 5.0° in 4 Bildern gedreht, Tritte 0, Hub höchstens 0.000 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.033/0.042/0.037/0.037 m
+alt PFOTE Wolf 5° Moment 2: Rumpf -5.0° in 4 Bildern gedreht, Tritte 0, Hub höchstens 0.000 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.033/0.042/0.037/0.037 m
+alt PFOTE Wolf 5° Moment 3: Rumpf 5.0° in 4 Bildern gedreht, Tritte 0, Hub höchstens 0.000 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.033/0.042/0.038/0.038 m
+alt PFOTE Wolf 15° Moment 1: Rumpf 15.0° in 2 Bildern gedreht, Tritte 0, Hub höchstens 0.001 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.139/0.176/0.157/0.157 m
+alt PFOTE Wolf 15° Moment 2: Rumpf -15.0° in 2 Bildern gedreht, Tritte 0, Hub höchstens 0.000 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.134/0.171/0.153/0.153 m
+alt PFOTE Wolf 15° Moment 3: Rumpf 15.0° in 2 Bildern gedreht, Tritte 0, Hub höchstens 0.000 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.134/0.171/0.154/0.154 m
+# Nahbildlauf 23:20 (NAH=1, Werkzeug d0ff294f80), je ein Moment
+neu PFOTE Wolf 5° Moment 1: Rumpf 0.0° in 0 Bildern gedreht, Tritte 0, Hub höchstens 0.001 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.006/0.005/0.005/0.005 m
+neu PFOTE Wolf 15° Moment 1: Rumpf 20.0° in 12 Bildern gedreht, Tritte 6, Hub höchstens 0.116 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.048/0.030/0.071/0.055 m
+alt PFOTE Wolf 5° Moment 1: Rumpf 5.0° in 4 Bildern gedreht, Tritte 0, Hub höchstens 0.001 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.039/0.047/0.042/0.042 m
+alt PFOTE Wolf 15° Moment 1: Rumpf 15.0° in 2 Bildern gedreht, Tritte 0, Hub höchstens 0.000 m, Weg am Boden (Hub unter 1 cm) je Pfote 0.134/0.171/0.153/0.153 m
