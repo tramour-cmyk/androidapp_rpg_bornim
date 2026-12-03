@@ -1138,6 +1138,15 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 		if anim and String(anim.current_animation).begins_with("Drehen"):
 			anim.speed_scale = 1.0     # Tempo der Drehbewegung (_drehe_vor) gilt nicht für die nächste
 		return
+	# 2199 (drehschritt_2199: die Ratte sprang nach dem Biss 7° in einem Bild zurück zur Körperachse): ein Tier mit Pfotenhalt dreht
+	# am Wegende einen Rest unter DREH_RUHE nicht, der Hals blickt (wie _face_sanft in Ruhe)
+	if fighter.monster != null and halt != null and dir == Vector3.ZERO and not sofort \
+			and absf(angle_difference(rotation.y, atan2(d.x, d.z))) < deg_to_rad(DREH_RUHE):
+		return
+	# 2199 (drehschritt_2199: nach dem Hieb sprang der Held ohne nächsten Feind 3–4° in einem Bild zur Achse des Kampforts): die Partei
+	# dreht in Ruhe nur in _partei_blick
+	if fighter.monster == null and dir == Vector3.ZERO and not sofort:
+		return
 	rotation.y = atan2(d.x, d.z)
 
 
@@ -1180,6 +1189,20 @@ func _play(name: String, blend := 0.15) -> void:
 		name = "Hieb"     # 348.12 Runde 3: Goblin auf dem CC0-Gerüst schlägt (sonst schnellt er nur vor)
 	if anim and anim.has_animation(name):
 		anim.clear_queue()     # 453: eine angehängte Grundhaltung (nach einer Ruhebewegung) gilt nicht mehr, sobald etwas anderes beginnt
+		# 2199 (wolf_mess_438: nach der Wende vor der Abwehr lief SS_ParryLeft mit dem Tempo der Wende doppelt so schnell, endete vor
+		# _idle_wenn_frei, der Held stand ohne Bewegung): das Tempo der Drehbewegung (_drehe_vor) gilt nur für sie
+		if fighter.monster == null and not name.begins_with("Drehen"):
+			anim.speed_scale = 1.0
+			# 2199 (drehschritt_2199: im ersten Bild von Treffer oder Hieb drehte der Rumpf noch 1–4° ohne Schritte): eine Bewegung im
+			# Stand beendet eine laufende Drehung sofort (wie _partei_blick)
+			if (not is_nan(blick_soll) or wende != "" and name != wende) and not name in PARTEI_GRUND and not _ist_gang(name):
+				blick_soll = NAN
+				blick_dps = PARTEI_DREH_DPS
+				wende = ""
+				# der Schritt dieses Bilds gehörte zur Drehung, die jetzt endet: er fällt weg, sonst dreht der Rumpf im ersten Bild der
+				# neuen Bewegung
+				if _yaw_bild == Engine.get_process_frames():
+					rotation.y = _yaw_vor
 		anim.play(name, blend, float(tempo.get(name, 1.0)))
 
 
@@ -1633,6 +1656,9 @@ const PARTEI_GRUND := ["SS_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle
 const PARTEI_DREH_DPS := 360.0
 ## 2179: so schnell dreht die Partei vor dem Losgehen mit der Drehbewegung (Spitze der weichen Wende, drehen_15894: 135°/s)
 const PARTEI_DREH_VOR_DPS := 135.0
+## 2199 (drehschritt_2199: eine Wende von 20° vor dem Hieb dauerte 0,13 s, die Drehbewegung lief doppelt schnell und kaum sichtbar, ihr
+## letzter Schritt fiel ins Bild des Hiebs): eine Wende vor Hieb, Zauber oder Schuss dauert mindestens so lange
+const PARTEI_WENDE_MIN_S := 0.4
 var blick_soll := NAN
 var blick_dps := PARTEI_DREH_DPS
 
@@ -1653,15 +1679,33 @@ func _drehe_vor(dir: Vector3, t: float) -> void:
 	anim.play(n, Leute.WENDE_BLEND)
 	anim.seek(0.0, true)
 	anim.speed_scale = clampf(anim.get_animation(n).length * blick_dps / absf(rad_to_deg(k[k.size() - 1])), 0.7, 2.0)
+	for g in PARTEI_GRUND:     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
+		if anim.has_animation(g):
+			anim.queue(g)
+			break
 func _wende_da() -> bool:
 	if _wende_kurve == null:
 		_wende_kurve = Leute.kauf_wende(anim) if anim != null else {}
 	return not (_wende_kurve as Dictionary).is_empty()
 
 
+var _yaw_vor := 0.0          # 2199: Blick vor der Drehung dieses Bilds (_play nimmt sie zurück, wenn eine andere Bewegung beginnt)
+var _yaw_bild := -1
 func _partei_blick(dt: float) -> void:
+	_yaw_vor = rotation.y
+	_yaw_bild = Engine.get_process_frames()
+	if anim and anim.speed_scale != 1.0 and String(anim.current_animation) in PARTEI_GRUND:
+		anim.speed_scale = 1.0     # 2199: die nach der Wende angehängte Grundhaltung im eigenen Tempo
 	if not is_nan(blick_soll):
 		_kopf_blick(NAN)
+		# 2199 (drehschritt_2199: Treffer, Hieb oder Abwehr lösten die Wende ab, der Rumpf drehte darin weiter, bis 4,4° je Bild ohne
+		# Schritte): eine Bewegung im Stand, die nicht Wende, Grundhaltung oder Gang ist, beendet die Drehung; den Rest blickt der Kopf
+		var an := String(anim.current_animation) if anim else ""
+		# auch die Grundhaltung: dann ist die Drehbewegung vor der Drehung zu Ende (Tempo an der Grenze 2,0), der Rest bleibt dem Kopf
+		if an != "" and not an.begins_with("Drehen") and not _ist_gang(an):
+			blick_soll = NAN
+			blick_dps = PARTEI_DREH_DPS
+			return
 		if down:
 			blick_soll = NAN
 		else:
@@ -1681,8 +1725,13 @@ func _partei_blick(dt: float) -> void:
 		# die Wende läuft ganz bis zum Ende ihres Drehteils, damit die Schritte zu sehen sind; der Rumpf folgt ihrer Kurve, verkürzt auf
 		# den nötigen Winkel (wende_mass). Vorher brach sie ab, sobald das Ziel erreicht war (Held nach 0,4 s von 1 s, kaum ein Schritt)
 		var t := minf(anim.current_animation_position + dt * anim.speed_scale, anim.current_animation_length)
+		var vor_y := rotation.y
 		rotation.y = wende_start + Leute.kurve(k, minf(t, wende_ende)) * wende_mass
 		if t < wende_ende and t < anim.current_animation_length - 0.02:
+			return
+		# 2199 (drehschritt_2199: das letzte Drehbild fiel mit dem Wechsel in die Grundhaltung zusammen, 3–4° in SS_IdleCombat): erst
+		# im Bild ohne Drehung zurück in die Grundhaltung
+		if absf(angle_difference(vor_y, rotation.y)) > 0.0001:
 			return
 		wende = ""
 		_idle()
@@ -1721,6 +1770,11 @@ func _partei_blick(dt: float) -> void:
 			return
 	if not _wende_da():
 		rotation.y = Leute.drehe(rotation.y, blick, Leute.DREH_STEH * dt)     # ohne Drehbewegung (Figur ohne Kaufkörper) nach und nach
+
+
+## 2199: Gangarten der Partei (im Gehen dreht der Rumpf zum Weg wie bisher)
+func _ist_gang(a: String) -> bool:
+	return a.contains("Gehen") or a.contains("Walk") or a.contains("Rennen") or a.contains("Zurück") or a.contains("Run")
 
 
 ## 2179-Ü50: kleinere Abweichung zum nächsten Feind bleibt stehen (wie DREH_RUHE der Tiere); blick_2179 BLICK_MAX 30°;
@@ -1806,6 +1860,13 @@ func _face_sanft() -> void:
 	rotation.y = r0
 	# 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“; Weg aus 2179, Leute.WENDE_AB): unter DREH_RUHE bleibt der Rumpf stehen, nur
 	# der Hals blickt (neck.want); vorher drehte er dort ohne Tritte mit 40°/s, unter 0,5° in einem Bild
+	if absf(rad_to_deg(dw)) < DREH_RUHE and halt == null and not _hat_kopf():
+		# 2199-Ü14 (Sokrates 03.12., 09:24: „Kopf zuerst, wo das Modell einen Kopfknochen hat, sonst bleibt es wie main“): ohne
+		# Kopfknochen und ohne Tritte wie bisher nach und nach (40°/s), nur so weit die Kapsel frei bleibt (1589.4)
+		var neu := r0 + clampf(dw, -deg_to_rad(40.0) * get_process_delta_time(), deg_to_rad(40.0) * get_process_delta_time())
+		if absf(rad_to_deg(dw)) < 0.5 or _dreh_frei(r0, neu):
+			rotation.y = neu
+		return
 	if absf(rad_to_deg(dw)) >= DREH_RUHE:
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
 		# der Rumpf dabei frei bleibt, auch gegen die Bahnen der Laufenden; sonst blickt nur der Hals (neck.want)
@@ -2989,19 +3050,31 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 		var gn := _gangart(run)
 		var auf := start - position
 		var y_weg := atan2(auf.x, auf.z)
-		t_run = _turn(tween, y_weg, false)
+		# 2199 (drehschritt_2199: die Ratte drehte vor dem Anlauf 4,7° in einem Bild): ein Rest unter DREH_RUHE dreht im ersten Stück
+		# des Laufs mit, nicht im Stand
+		var dw0 := angle_difference(rotation.y, y_weg)
+		var mit_lauf := halt != null and absf(rad_to_deg(dw0)) < DREH_RUHE
+		t_run = _turn(tween, y_weg, false) if not mit_lauf else 0.0
 		tween.tween_callback(func(): _play(gn, 0.1))
-		t_run += _lauf(tween, position, start, gn)
+		var t_l := _lauf(tween, position, start, gn)
+		if mit_lauf:
+			tween.parallel().tween_property(self, "rotation:y", rotation.y + dw0, minf(t_l * 0.4, 0.25)).set_delay(minf(t_l * 0.2, 0.1))
+		t_run += t_l
 		var dz := wrapf(schnauze - y_weg, -PI, PI)
 		# 2199 (drehschritt_2199: Wolf, Ratte, Keiler drehten am Platz in „Rennen“ 8° je Bild ohne Tritte): am Platz steht es und tritt
 		# mit dem Pfotenhalt herum wie _turn; ohne Pfotenhalt wie bisher
 		var t_z := absf(rad_to_deg(dz)) / _turn_dps()
-		if halt and absf(rad_to_deg(dz)) >= TURN_KLEIN:
-			tween.tween_callback(func(): _play("Stehen", 0.1); halt.an())
-		tween.tween_property(self, "rotation:y", y_weg + dz, t_z)
-		if halt and absf(rad_to_deg(dz)) >= TURN_KLEIN:
-			tween.tween_callback(func(): halt.los(true))
-		t_run += t_z
+		if halt and absf(rad_to_deg(dz)) < DREH_RUHE:
+			# 2199 (drehschritt_2199: die Ratte drehte am Platz 7° in einem Bild vor dem Biss): ein kleiner Rest dreht im letzten Stück
+			# des Laufs mit, nicht im Stand
+			tween.parallel().tween_property(self, "rotation:y", y_weg + dz, minf(t_l * 0.6, 0.3)).set_delay(t_l * 0.2)
+		else:
+			if halt and absf(rad_to_deg(dz)) >= TURN_KLEIN:
+				tween.tween_callback(func(): _play("Stehen", 0.1); halt.an())
+			tween.tween_property(self, "rotation:y", y_weg + dz, t_z)
+			if halt and absf(rad_to_deg(dz)) >= TURN_KLEIN:
+				tween.tween_callback(func(): halt.los(true))
+			t_run += t_z
 	else:
 		t_run = _turn(tween, schnauze, true)
 	t_run += t_warte
@@ -3396,6 +3469,13 @@ func _face_klein(dir: Vector3) -> void:
 	if fighter.monster == null and _wende_da() and absf(angle_difference(rotation.y if is_nan(blick_soll) else blick_soll, atan2(dir.x, dir.z))) <= deg_to_rad(PARTEI_WENDE_MIN):
 		return
 	_face(dir)
+## 2199-Ü14: hat das Modell einen Knochen, den der Hals (kopfdreh.gd) drehen kann
+var _kopf_da = null
+func _hat_kopf() -> bool:
+	if _kopf_da == null:
+		var sk: Skeleton3D = _find(model, "Skeleton3D") if model else null
+		_kopf_da = neck != null and sk != null and neck.BONES.keys().any(func(n): return sk.find_bone(n) >= 0)
+	return _kopf_da
 var vordreh_ms := 0          # 2199-Ü10 (1): so lange wendet die Partei vor Zauber oder Schuss (kampfort verschiebt den Abflug)
 var _im_vordreh := false
 const WURF_LOS := 0.38
@@ -3465,7 +3545,7 @@ func strike(other, e: Dictionary) -> int:
 		zu.y = 0.0
 		var dz := absf(angle_difference(rotation.y if is_nan(blick_soll) else blick_soll, atan2(zu.x, zu.z)))
 		if zu.length() > 0.01 and dz > deg_to_rad(PARTEI_WENDE_MIN):
-			var t_v := rad_to_deg(dz) / PARTEI_DREH_VOR_DPS
+			var t_v := maxf(rad_to_deg(dz) / PARTEI_DREH_VOR_DPS, PARTEI_WENDE_MIN_S)
 			_drehe_vor(zu, t_v)
 			var v_ms := int(t_v * 1000.0)
 			get_tree().create_timer(t_v).timeout.connect(func():
@@ -3899,7 +3979,7 @@ func _held_schlag(other, weiter := 0.0) -> int:
 	# vorher drehte _face den Rumpf mit PARTEI_DREH_DPS (12° je Bild) in den Hieb hinein
 	var dz_h := absf(angle_difference(y_bis, atan2(blick.x, blick.z)))
 	if dz_h > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da():
-		var t_h := rad_to_deg(dz_h) / PARTEI_DREH_VOR_DPS
+		var t_h := maxf(rad_to_deg(dz_h) / PARTEI_DREH_VOR_DPS, PARTEI_WENDE_MIN_S)
 		var bl_h := blick
 		tween.tween_callback(func(): _drehe_vor(bl_h, t_h))
 		tween.tween_interval(t_h)

@@ -1,6 +1,6 @@
 # 2199 Film (Auftrag 2199 Umsetzen 4, Ü10): von der Seite, je Teil ein kurzer Ausschnitt; das Ziel wandert, die Figur wendet sich ihm
-# zu. TEIL=dorf: eine stehende Dorfperson (die nächste mit Drehbewegung), ihr Blickziel springt dreimal um 15° hin und her. TEIL=WOLVES oder
-# GOBLINS (Zweibeiner): Probekampf, der Held wird dreimal um 5° und dreimal um 15° um den ersten Gegner versetzt (er steht in Ruhe,
+# zu. TEIL=dorf: eine stehende Dorfperson (die nächste mit Drehbewegung), ihr Blickziel springt dreimal um 15° hin und her. TEIL=WOLVES:
+# Probekampf, der Held wird dreimal um 5° und dreimal um 15° um den ersten Gegner versetzt (er steht in Ruhe,
 # der Kampf ruht). Je Moment MOMENT_S; oben im Bild FILM_TEXT (alt/neu, Commit) und Figur und Winkel.
 # Aufruf im Ordner godot: TEIL=WOLVES FILM_TEXT="neu abc" --fixed-fps 30 --write-movie x.avi -s res://tests/film_2199.gd
 extends SceneTree
@@ -24,8 +24,11 @@ func _deck() -> void:
 	var deck := CanvasLayer.new()
 	deck.layer = 100
 	schild = Label.new()
-	schild.position = Vector2(16, 16)
-	schild.add_theme_font_size_override("font_size", 30)
+	schild.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)     # Film 09:16: links abgeschnitten, jetzt über die ganze Breite
+	schild.offset_top = 40.0
+	schild.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	schild.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	schild.add_theme_font_size_override("font_size", 26)
 	schild.add_theme_color_override("font_outline_color", Color.BLACK)
 	schild.add_theme_constant_override("outline_size", 8)
 	deck.add_child(schild)
@@ -37,10 +40,23 @@ func _sage(t: String) -> void:
 	print("MOMENT %.2f s: %s" % [Engine.get_process_frames() / 30.0, t])
 
 
-## Kamera von der Seite der Figur [f] (Blick quer zu ihrer Blickrichtung), [weit] m entfernt
-func _seite(f: Node3D, weit: float, hoch: float) -> void:
+## Kamera von der Seite der Figur [f] (Blick quer zu ihrer Blickrichtung), [weit] m entfernt; die Seite, auf der zwischen Kamera und
+## Figur am meisten Platz zu den [andere] ist (Film 09:16: ein zweiter Wolf verdeckte den gezeigten)
+func _seite(f: Node3D, weit: float, hoch: float, andere: Array = []) -> void:
 	var vor := Vector3(sin(f.rotation.y), 0.0, cos(f.rotation.y))
 	var quer := vor.cross(Vector3.UP).normalized()
+	var frei := func(q: Vector3) -> float:
+		var m := INF
+		for o in andere:
+			if o == f: continue
+			var a: Vector3 = f.global_position
+			var b: Vector3 = f.global_position + q * weit
+			var p: Vector3 = o.global_position
+			var t := clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+			m = minf(m, Vector2((a + (b - a) * t - p).x, (a + (b - a) * t - p).z).length())
+		return m
+	if frei.call(-quer) > frei.call(quer):
+		quer = -quer
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	cam.global_position = f.global_position + quer * weit + Vector3.UP * hoch
@@ -125,8 +141,8 @@ func _kampf(foe: String) -> void:
 			f = kf.figures[id]
 	var h = kf.figures["hero"]
 	spur = f
-	var name := "Wolf" if foe == "WOLVES" else "Goblin (Zweibeiner)"
-	_seite(f, 3.0 * f._scale() + 1.5, 1.0)
+	var name := "Wolf" if foe == "WOLVES" else foe
+	_seite(f, 4.5, 0.8, kf.figures.values())
 	_sage("%s in Ruhe" % name)
 	await _warte(MOMENT_S)
 	for w in [5.0, 15.0]:

@@ -9,7 +9,7 @@
 # Held spricht die nächste Person an (spiel.sprich) und tritt an eine Nachbarkachel (_aktion).
 # Teil Kampf: je Probekampf Kapitel 1 (KAEMPFE wie blick_2179) alle Figuren beider Seiten, SPIEL_S auf Automatik.
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/drehschritt_2199.gd (SEED=7; GEGNER=WOLVES,GRAK … nur diese;
-# TEIL=dorf|kampf; DREH_LOG=1 jedes Bild). Exit = Zahl der Fehlerbilder (höchstens 255).
+# TEIL=dorf|kampf; SPIEL_S=Sekunden je Kampf; DREH_LOG=1 jedes Bild; kurze Fassung für logik.txt: drehschritt_kurz_2199). Exit = Zahl der Fehlerbilder (höchstens 255).
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -165,7 +165,7 @@ func _kampf(g: String, s: int) -> void:
 		await process_frame
 	var st := {}
 	var n := 0
-	while n < int(FPS * SPIEL_S) and kf.mars.outcome == "ONGOING":
+	while n < int(FPS * float(_env("SPIEL_S", str(SPIEL_S)))) and kf.mars.outcome == "ONGOING":
 		await process_frame
 		n += 1
 		if kf.ring_open:
