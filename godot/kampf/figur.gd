@@ -3228,7 +3228,9 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 	# 1589.4 (DESIGN-GEGNER.md 5): nach dem Biss bis zwei Schritte (ABSETZEN, F2) rückwärts oder schräg rückwärts (Arena.absetzen) vom
 	# Ziel weg, das Gesicht zum Ziel; Untote und Krogg setzen sich nicht ab. 863: der Rücksprung der Quelle (Ratte: dodgeBackwards)
 	# nur, wenn sein Weg frei ist, sonst rückwärts im Gang
-	if Arena.setzt_ab(id) and weg.has("Ausweichen zurück") and anim.has_animation("Ausweichen zurück") and _satz_frei(ende, b, "Ausweichen zurück", other):
+	# 2188.4-Ü25 (ablesen_2188 mit Kaufmodellen RATS Seed 1: der Rücksprung der Quelle trug die Ratte 0,91 m über den Punkt des
+	# Absetzens der Ebene hinaus, dort blieb sie, 717 C): mit der Ebene (ebene_ziel) rückwärts im Gang zum Punkt der Ebene (unten)
+	if Arena.setzt_ab(id) and ebene_ziel == Vector3.INF and weg.has("Ausweichen zurück") and anim.has_animation("Ausweichen zurück") and _satz_frei(ende, b, "Ausweichen zurück", other):
 		var hb: float = anim.get_animation("Ausweichen zurück").length
 		tween.tween_callback(func(): _play("Ausweichen zurück", 0.1))
 		tween.tween_method(func(x: float): position = _weg_at(ende, b, "Ausweichen zurück", x), 0.0, hb, hb)
