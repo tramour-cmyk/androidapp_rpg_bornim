@@ -1853,6 +1853,8 @@ func ruhe_messen(an: bool) -> bool:
 ## 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): im Kampf dieselbe Grenze wie PARTEI_WENDE_MIN
 ## (8°); darunter blickt nur der Hals (neck.want)
 const DREH_RUHE := 8.0
+## 2199-Ü43: läuft die Drehung in Ruhe aus _face_sanft (für drehschritt_2199; nur mit gang „dreh“ und laufendem Tween gültig)
+var ruhe_dreh := false
 func _face_sanft() -> void:
 	var r0 := rotation.y
 	_face(Vector3.ZERO, true)
@@ -1911,11 +1913,14 @@ func _face_sanft() -> void:
 				print("DREH %s verweigert: dw %.0f %s jetzt %.3f grenze %.3f" % [fighter.id, rad_to_deg(dw), eng, jetzt_l, grenze_d])
 			return
 		gang = "dreh"
+		ruhe_dreh = true
 		dreh_ziel = r0 + dw
 		tween = create_tween()
 		# 623.5 (effekt_mess_6235: „Nonexistent function 'an' in base 'Nil'“): auch der Held ohne Pfotenhalt kommt hierher (abwehr)
 		tween.tween_callback(func(): if halt: halt.an())
-		var t_dreh := absf(rad_to_deg(dw)) / float(TURN_DPS_ART.get(art(), TURN_DPS_TRITT))
+		# 2199-Ü43 (Sokrates 16:30; Messlauf Film Wolf 16:25: 17° in 0,07 s, die Tritte in zwei Bildern unsichtbar, ein Ruck): in Ruhe
+		# dauert die Drehung mit Tritten mindestens PARTEI_WENDE_MIN_S wie die Wende der Partei (Bewegung höchstens doppelt schnell, 1040.1)
+		var t_dreh := maxf(absf(rad_to_deg(dw)) / float(TURN_DPS_ART.get(art(), TURN_DPS_TRITT)), PARTEI_WENDE_MIN_S)
 		if beiseite != Vector3.INF:
 			if Vector2(home.x - position.x, home.z - position.z).length() < 0.05:
 				home = position + beiseite     # der Platz geht mit, sonst ginge er im nächsten Zug den Tritt zurück
@@ -1925,6 +1930,7 @@ func _face_sanft() -> void:
 		tween.set_parallel(false)
 		tween.tween_callback(func():
 			if halt: halt.los(true)
+			ruhe_dreh = false
 			gang = "")
 
 

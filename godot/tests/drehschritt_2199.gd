@@ -8,8 +8,8 @@
 # Teil Dorf: village, Leute, Streuner, Held je DORF_S; dazu wendet sich jede stehende Person einmal um 15° und um 5° (Zuwenden), der
 # Held spricht die nächste Person an (spiel.sprich) und tritt an eine Nachbarkachel (_aktion).
 # Teil Kampf: je Probekampf Kapitel 1 (KAEMPFE wie blick_2179) alle Figuren beider Seiten, SPIEL_S auf Automatik.
-# Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/drehschritt_2199.gd (SEED=7; GEGNER=WOLVES,GRAK … nur diese;
-# TEIL=dorf|kampf; SPIEL_S=Sekunden je Kampf; DREH_LOG=1 jedes Bild; kurze Fassung für logik.txt: drehschritt_kurz_2199). Exit = Zahl der Fehlerbilder (höchstens 255).
+# Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/drehschritt_2199.gd (SEED=7; GEGNER=WOLVES,GRAK … nur diese; dazu 2199-Ü43: jede Drehung in Ruhe mit Tritten dauert mindestens MINDEST_S, Zeile RUHEDREH2199;
+# TEIL=dorf|kampf; SPIEL_S=Sekunden je Kampf; DREH_LOG=1 jedes Bild; kurze Fassung für logik.txt: drehschritt_kurz_2199). Exit = Fehlerbilder plus zu schnelle Ruhedrehungen (höchstens 255).
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -18,6 +18,8 @@ const FPS := 30.0
 const DREH_MIN := 0.1        # Grad je Bild: darunter zählt es nicht als Drehung (Rechenrauschen)
 const STEH_M := 0.002        # m je Bild: darunter steht die Figur
 const SPIEL_S := 60.0
+const ZUWENDEN_S := 4.5      # 2199-Ü43: nach SPIEL_S dreimal jeder stehende Gegner mit Pfotenhalt um 15° verdreht, je 1,5 s
+const MINDEST_S := 0.4       # 2199-Ü43 (Sokrates 16:30; wie figur.gd PARTEI_WENDE_MIN_S): eine Drehung in Ruhe mit Tritten dauert mindestens so lange
 const DORF_S := 20.0
 const KAEMPFE := ["WOLVES", "RUDEL", "GRAK", "SPIDER", "SCOUT", "RATS", "BATS", "GRIMM", "GOBLINS", "SCOUTS", "SHAMANS", "KOBOLDS",
 	"BOARS", "CENTIPEDES", "KROGG", "LEECHES", "SLUGS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE"]
@@ -29,6 +31,8 @@ var ohne_mittel := {}        # Art -> Bilder
 var fehler_je := {}          # Art -> Bilder
 var arten := {}              # geprüfte Arten (Name -> Figuren)
 var log_an := OS.get_environment("DREH_LOG") != ""
+var ruhe_zu_schnell := 0     # 2199-Ü43: Drehungen in Ruhe mit Tritten (figur.gd _face_sanft), kürzer als Figur.PARTEI_WENDE_MIN_S
+var ruhe_drehungen := 0
 
 
 func _initialize() -> void:
@@ -51,9 +55,10 @@ func _lauf() -> void:
 		print("  Fehler %s: %d Bilder" % [a, fehler_je[a]])
 	for a in ohne_mittel:
 		print("  ohne Mittel (weder Drehbewegung noch Tritte) %s: %d Bilder" % [a, ohne_mittel[a]])
+	print("RUHEDREH2199: %d Drehungen in Ruhe mit Tritten zu Ende, %d kürzer als %.2f s" % [ruhe_drehungen, ruhe_zu_schnell, MINDEST_S])
 	print("DREHSCHRITT2199: %d Fehler (Bilder Drehung ohne Schritte), %d Drehbilder stehender Figuren, %d mit Schritten, %d ohne Mittel, %d Arten geprüft: %s" % [
 		fehler, bilder, mit_schritt, ohne_mittel.values().reduce(func(a, b): return a + b, 0), arten.size(), ", ".join(arten.keys())])
-	quit(mini(fehler, 255))
+	quit(mini(fehler + ruhe_zu_schnell, 255))
 
 
 ## ein Bild einer Figur werten; z: {yaw, pos}
@@ -164,10 +169,21 @@ func _kampf(g: String, s: int) -> void:
 	while kf.verhuellt:
 		await process_frame
 	var st := {}
+	var rd := {}
 	var n := 0
-	while n < int(FPS * float(_env("SPIEL_S", str(SPIEL_S)))) and kf.mars.outcome == "ONGOING":
+	var spiel_n := int(FPS * float(_env("SPIEL_S", str(SPIEL_S))))
+	while n < spiel_n + int(FPS * ZUWENDEN_S) and kf.mars.outcome == "ONGOING":
 		await process_frame
 		n += 1
+		# 2199-Ü43: danach dreimal jeder stehende Gegner mit Pfotenhalt um 15° aus seiner Blickrichtung gesetzt (ein Sprung des Tests,
+		# nicht gewertet); er wendet sich in Ruhe zurück (_face_sanft mit Tritten), das wird gewertet
+		if n >= spiel_n and (n - spiel_n) % int(FPS * ZUWENDEN_S / 3.0) == 0:
+			for id in kf.figures:
+				var f = kf.figures[id]
+				if f.fighter.monster == null or f.down or f.dead_at >= 0 or f.halt == null or f.flieht or (f.tween and f.tween.is_running()):
+					continue
+				f.rotation.y += deg_to_rad(15.0 if (n - spiel_n) % int(FPS * ZUWENDEN_S / 1.5) == 0 else -15.0)
+				if st.has(id): st[id].clear()
 		if kf.ring_open:
 			kf._answer_ring(Mars.GOOD)
 		if not kf.busy and not kf.playing and kf.beats.is_empty() and kf.mars.outcome == "ONGOING" and kf.mars.pilot_next():
@@ -184,5 +200,28 @@ func _kampf(g: String, s: int) -> void:
 			var schritt: bool = an.begins_with("Drehen") or (f.halt != null and (f.halt.drehen or f.halt.wirkt))
 			var mittel: bool = f.halt != null or f._wende_da()
 			_bild(st[id], f.rotation.y, f.position, art, schritt, mittel, "%s Bild %d (%s, gang %s, Tween %s)" % [id, n, an, f.gang, f.tween != null and f.tween.is_running()])
+			_ruhe_dreh(rd, id, f, art, n)
 	p.queue_free()
 	await process_frame
+
+
+## 2199-Ü43 (Sokrates 16:30, Quelle 1040.1: Bewegung höchstens doppelt schnell; Film Wolf 16:25: 17° in 0,07 s, die Tritte unsichtbar):
+## jede Drehung in Ruhe mit Tritten (figur.gd _face_sanft, ruhe_dreh), die zu Ende läuft, dauert mindestens MINDEST_S; abgebrochene
+## (ein anderer Auftrag übernimmt, _nur_dreh) zählen nicht
+func _ruhe_dreh(rd: Dictionary, id, f, art: String, n: int) -> void:
+	var laeuft: bool = f.get("ruhe_dreh") == true and f._nur_dreh()
+	if laeuft and not rd.has(id):
+		rd[id] = {"ab": n, "yaw": f.rotation.y, "ziel": f.dreh_ziel}
+	elif not laeuft and rd.has(id):
+		var e: Dictionary = rd[id]
+		rd.erase(id)
+		if absf(rad_to_deg(angle_difference(f.rotation.y, e.ziel))) > 1.0:
+			return     # abgebrochen
+		var grad := rad_to_deg(absf(angle_difference(e.yaw, f.rotation.y)))
+		if grad < 1.0:
+			return
+		ruhe_drehungen += 1
+		var dauer := (n - int(e.ab)) / FPS
+		if dauer < MINDEST_S - 1.5 / FPS:
+			ruhe_zu_schnell += 1
+			print("FEHLER 2199 Ruhedrehung zu schnell: %s %s Bild %d: %.0f° in %.2f s (mindestens %.2f s)" % [art, id, n, grad, dauer, MINDEST_S])
