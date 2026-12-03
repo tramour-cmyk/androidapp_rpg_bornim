@@ -49,9 +49,13 @@ func _sage(t: String) -> void:
 
 
 var spur: Node3D = null
+var knipsen := false     # 2199-Ü51: STAND=<Ordner>: nur je Gruppe Moment 1, alle 8 Bilder ein PNG, kein Film (Standbild alt/neu zum Selbstansehen)
+var STAND := OS.get_environment("STAND")
 func _warte(s: float) -> void:
 	for i in int(s * 30.0):
 		await process_frame
+		if knipsen and STAND != "" and Engine.get_process_frames() % 8 == 0:
+			get_root().get_texture().get_image().save_png("%s/b%05d.png" % [STAND, Engine.get_process_frames()])
 		if spur and OS.get_environment("SPUR") != "":
 			print("SPUR %d %.1f° %s %s" % [Engine.get_process_frames(), rad_to_deg(spur.rotation.y), spur.anim.current_animation if spur.anim else "", spur.get("wende")])
 
@@ -94,7 +98,7 @@ func _skelett(n: Node) -> Skeleton3D:
 	return null
 
 
-func _frei(von: Vector3, zu: Vector3, f: Node3D, andere: Array, plaetze: Array, karte) -> bool:
+func _frei(von: Vector3, zu: Vector3, f: Node3D, andere: Array, plaetze: Array, karte, rad := 0.45) -> bool:
 	var stellen: Array = plaetze.duplicate()
 	for o in andere:
 		if o != f and is_instance_valid(o): stellen.append(o.global_position)
@@ -102,33 +106,39 @@ func _frei(von: Vector3, zu: Vector3, f: Node3D, andere: Array, plaetze: Array, 
 		var q := von.lerp(zu, i / 40.0)
 		if i < 40:
 			for s in stellen:
-				if q.y < 1.9 and Vector2(q.x - s.x, q.z - s.z).length() < 0.4: return false
+				if q.y < 1.9 and Vector2(q.x - s.x, q.z - s.z).length() < rad: return false
 		if karte and q.y < 2.5 and q.distance_to(zu) > 0.4 and not karte.begehbar(karte.pos_kachel(q)): return false
 	return true
 
 
-func _kamera(f: Node3D, r0: float, weit: float, andere: Array, plaetze: Array = [], karte = null) -> void:
+func _kamera(f: Node3D, r0: float, andere: Array, plaetze: Array = [], karte = null, seite := 1.0, hoehen := [1.4, 1.9, 2.5, 3.2], rad := 0.45) -> void:
 	var vor := Vector3(sin(r0), 0.0, cos(r0))
 	var pkt := _punkte(f)
-	var mitte := Vector3.ZERO
-	for q in pkt: mitte += q
-	mitte /= pkt.size()
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	for q in pkt:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	lo.y = minf(lo.y, f.global_position.y)
+	var mitte := (lo + hi) * 0.5
+	var gross := maxf(hi.y - lo.y + 0.25, Vector2(hi.x - lo.x, hi.z - lo.z).length())     # Kopf bis Fuß mit Rand, oder die Länge (Wolf)
+	var weit := maxf(3.0, (gross * 0.5 + 0.5) / tan(deg_to_rad(20.0)) * 1.15)     # fov 40° senkrecht; Hochformat: Breite 0,56 davon
 	var wahl := Vector3.ZERO
 	var text := "keine freie Stellung, Seite 2,2 m"
-	for w in [90, 75, 60, 45]:
-		for s in [1.0, -1.0]:
-			for h in [1.2, 1.8, 2.4, 3.2]:
+	for w in [90, 75, 60, 45]:     # Seite bis Halbvorn; zuerst die Seite, zu der sie sich wendet
+		for sg in [seite, -seite]:
+			for h in hoehen:
 				if wahl != Vector3.ZERO: continue
-				var c: Vector3 = mitte + vor.rotated(Vector3.UP, deg_to_rad(w * s)) * weit
+				var c: Vector3 = mitte + vor.rotated(Vector3.UP, deg_to_rad(w * sg)) * weit
 				c.y = h
 				var ok := true
 				for q in pkt:
-					if not _frei(c, q, f, andere, plaetze, karte): ok = false
+					if not _frei(c, q, f, andere, plaetze, karte, rad): ok = false
 				if ok:
 					wahl = c
-					text = "%d° von vorn, %.1f m hoch" % [w, h]
+					text = "%d° von vorn, %.1f m hoch, %.1f m weit" % [w, h, weit]
 	if wahl == Vector3.ZERO:
-		wahl = mitte + vor.rotated(Vector3.UP, PI / 2) * weit
+		wahl = mitte + vor.rotated(Vector3.UP, PI / 2 * seite) * weit
 		wahl.y = 2.2
 	print("FILM2199 Kamera %s, %d Punkte (Kopf, Füße)" % [text, pkt.size()])
 	var cam := Camera3D.new()
@@ -217,13 +227,16 @@ func _dorf() -> void:
 		if held.kachel != aussen:
 			held.geh_zu(k.kachel_pos(aussen))
 			await _bis_da(held)
-		_kamera(wer, r0, 3.4, spiel.leute_liste(), [k.kachel_pos(innen), k.kachel_pos(aussen), held.global_position], k)
-		for i in 3:
+		var zu: float = atan2(k.kachel_pos(innen).x - wer.global_position.x, k.kachel_pos(innen).z - wer.global_position.z)
+		_kamera(wer, r0, spiel.leute_liste(), [k.kachel_pos(innen), k.kachel_pos(aussen), held.global_position], k, signf(angle_difference(r0, zu)))
+		for i in (1 if STAND != "" else 3):
 			var r_vor: float = wer.rotation.y
 			_sage("Held tritt heran, Dorfperson wendet sich um etwa %.0f° zu, %d/3" % [w0, i + 1])
 			held.geh_zu(k.kachel_pos(innen))
+			knipsen = true
 			await _bis_da(held)
 			await _warte(MOMENT_S)
+			knipsen = false
 			print("FILM2199 dorf %.0f° Moment %d: Rumpf %.1f° zum Helden gedreht" % [w0, i + 1, rad_to_deg(angle_difference(r_vor, wer.rotation.y))])
 			var zum: float = atan2(held.global_position.x - wer.global_position.x, held.global_position.z - wer.global_position.z)
 			print("FILM2199 dorf   Held liegt %.1f° neben dem Anfangsblick, Rumpf jetzt %.1f° neben dem Helden; blick %.1f°, Kachel %s Held %s" % [rad_to_deg(angle_difference(r0, zum)), rad_to_deg(angle_difference(zum, wer.rotation.y)), rad_to_deg(angle_difference(r0, wer.blick)), wer.kachel, held.kachel])
@@ -263,18 +276,20 @@ func _kampf(foe: String) -> void:
 	spur = f
 	var name: String = "Wolf" if foe == "WOLVES" else Probe.FOES.get(foe, foe)
 	var r0: float = f.rotation.y
-	_kamera(f, r0, 6.0, kf.figures.values())
+	_kamera(f, r0, kf.figures.values(), [], null, 1.0, [2.4, 3.2, 4.0, 5.0, 1.8], 0.55)
 	_sage("%s in Ruhe, Kampf angehalten" % name)
 	await _warte(MOMENT_S)
 	for w in [5.0, 15.0]:
-		for i in 3:
+		for i in (1 if STAND != "" else 3):
 			var d: float = w if i % 2 == 0 else -w
 			var rel: Vector3 = h.position - f.position
 			rel = rel.rotated(Vector3.UP, deg_to_rad(d))
 			h.position = f.position + rel
 			h.home = h.position
-			_kamera(f, r0, 6.0, kf.figures.values())     # 2199-Ü51: je Moment neu gewählt, der Held steht schon am neuen Platz
+			_kamera(f, r0, kf.figures.values(), [], null, signf(d), [2.4, 3.2, 4.0, 5.0, 1.8], 0.55)     # 2199-Ü51: je Moment neu gewählt, der Held steht schon am neuen Platz; Gegner 0,55 m Halbbreite, über die Pflanzen
 			_sage("%s in Ruhe, Kampf angehalten: Ziel um %.0f° versetzt, %d/3" % [name, w, i + 1])
 			var r_vor: float = f.rotation.y
+			knipsen = true
 			await _warte(MOMENT_S)
+			knipsen = false
 			print("FILM2199 %s %.0f° Moment %d: Rumpf %.1f° gedreht" % [name, w, i + 1, rad_to_deg(angle_difference(r_vor, f.rotation.y))])
