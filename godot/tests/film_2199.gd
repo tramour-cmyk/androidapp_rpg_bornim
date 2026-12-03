@@ -7,7 +7,7 @@ extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Signatur = preload("res://kampf/signatur.gd")
-const MOMENT_S := 0.7
+var MOMENT_S := float(OS.get_environment("MOMENT_S")) if OS.get_environment("MOMENT_S") != "" else 0.7     # 2199-Ü39: länger, damit die Wende mit bloßem Auge sichtbar ist
 
 var schild: Label
 
