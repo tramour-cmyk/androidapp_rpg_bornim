@@ -74,6 +74,11 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 08:40 03.12.: Marke Mehrfach-Warnung Kampf session_01Hmoj78ixQNUVSEUFx5gtfH (lauf.py)
 - 08:40 03.12.: Marke Mehrfach Kampf (lauf.py)
 - 08:40 03.12.: Marke Archiv session_01Hmoj77GRwiNNPcL3UmLrSw (lauf.py)
+- 09:08 03.12.: Startsperre 09:08 Start Kampf (lauf.py, Kampf 2188.4 Petra)
+- 09:31 03.12.: Startsperre 09:31 Start Kampf (lauf.py, Kampf 2188.4 Sabine)
+- 09:40 03.12.: Startsperre 09:40 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2114 Sven, Arbeitsplaner 2113 Timo)
+- 09:40 03.12.: Marke Mehrfach Kampf (lauf.py)
+- 09:40 03.12.: Marke Start-fehlt Arbeitsplaner 03.12.-08:40 (lauf.py)
 - 01:45 03.12.: Startsperre 01:45 Start Figur (lauf.py, Figur 2182 Gerda)
 - 02:08 03.12.: Startsperre 02:08 Start Kampf (lauf.py, Kampf 2188.5 Thea)
 - 00:40 03.12.: Startsperre 00:40 Start Kampf, Figur (lauf.py, Kampf 2188.2 Bettina, Figur 2034 Carla)
@@ -124,10 +129,3 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 13:19 02.12.: Startsperre 13:19 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2174 Uwe, Kampf 1589.5 Vera, Arbeitsplaner 2157 Werner)
 - 13:21 02.12.: Startsperre 13:21 Start Figur (lauf.py, Figur 2034 Ute)
 - 13:43 02.12.: Startsperre 13:43 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2191 Uwe, Kampf 2046 Vera, Kampf 2156 Anna, Arbeitsplaner 2157 Zacharias, Sokrates 1989)
-- 09:08 03.12.: Startsperre 09:08 Start Kampf (lauf.py, Kampf 2188.4 Petra)
-- 09:31 03.12.: Startsperre 09:31 Start Kampf (lauf.py, Kampf 2188.4 Sabine)
-- 09:40 03.12.: Startsperre 09:40 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2114 Sven, Arbeitsplaner 2113 Timo)
-
-- 09:40 03.12.: Marke Mehrfach Kampf (lauf.py)
-
-- 09:40 03.12.: Marke Start-fehlt Arbeitsplaner 03.12.-08:40 (lauf.py)
