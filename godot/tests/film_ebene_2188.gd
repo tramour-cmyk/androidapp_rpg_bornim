@@ -104,16 +104,16 @@ func _kampf(k: String, sd: int) -> Dictionary:
 		if f.side == "PARTY":
 			f.auto = true
 	var zeilen := []
-	var gelesen := 0
+	var gelesen := [0]     # Array: ein Lambda fängt Zahlen als Wert, nicht als Verweis
 	var sammle := func(log: Array) -> void:
-		while gelesen < e.protokoll.size():
-			zeilen.append(e.protokoll[gelesen])
-			gelesen += 1
+		while gelesen[0] < e.protokoll.size():
+			zeilen.append(e.protokoll[gelesen[0]])
+			gelesen[0] += 1
 		for ev: Dictionary in log:
 			var a = ev.get("actor")
 			var t = ev.get("target")
 			var hp: Dictionary = ev.get("hp", {})
-			zeilen.append("MARS runde=%d figur=%s ziel=%s tat=%s wurf=%s schaden=%d leben=%s" % [m.turn, "-" if a == null else str(a),
+			zeilen.append("MARS runde=%d figur=%s ziel=%s tat=%s wurf=%s schaden=%d leben=%s" % [1 + int(m.zuege / maxi(1, m.order.size())), "-" if a == null else str(a),
 				"-" if t == null else str(t), "-" if ev.get("cue") == null else str(ev.cue), "nein" if ev.get("roll") == null else "ja",
 				int(ev.get("damage", 0)),
 				",".join(hp.keys().map(func(id): return "%s:%d/%d" % [id, int(hp[id]), m.by_id(id).max_hp if m.by_id(id) != null else 0]))])

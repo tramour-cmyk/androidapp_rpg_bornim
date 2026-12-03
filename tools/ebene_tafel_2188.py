@@ -28,7 +28,7 @@ import draufsicht_2188  # noqa: E402
 WERTE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sim444", "werte.json"), encoding="utf-8"))
 TUN = {"heranruecken": "rückt heran", "ausweichen": "weicht aus", "angriff": "greift an", "absetzen": "setzt sich ab",
        "bleibt": "bleibt", "flucht": "flieht", "fort": "fort", "seitschritt": "Seitschritt", "schuss": "schießt",
-       "kein_schuss": "schießt nicht", "wartet": "wartet", "unterbrochen": "unterbrochen"}
+       "kein_schuss": "schießt nicht", "wartet": "wartet", "unterbrochen": "unterbrochen", "lage": "am Ziel"}
 RAND = (10.0, 8.0)     # werte.json arena rand_m, nur zum Zeichnen des Rahmens; steht nicht in den EBENE-Zeilen
 FARBE = {"PARTY": (40, 110, 200), "FOES": (190, 50, 40)}
 
@@ -63,7 +63,10 @@ def kapsel(d):
     return c, c, r
 
 
-def feld(fall, zeilen, w, h, schrift, klein):
+def feld(fall, zeilen, w, h, schrift, klein, titel=None, namen=None, grau=(), nach=None, nur_namen=False):
+    """Ein Feld der Ebene aus EBENE-Zeilen. Für den Film (ebene_film_2188.py): [titel] statt TITEL, [namen] je Figur, Figuren in
+    [grau] grau (gefallen), [nach](g, P, marken, belegt, strich) zeichnet Zusätze vor den Beschriftungen, [nur_namen]: Beschriftung
+    ohne Handlung."""
     bild = Image.new("RGB", (w, h), (250, 248, 242))
     g = ImageDraw.Draw(bild)
     m = min((w - 10) / RAND[0], (h - 40) / RAND[1])
@@ -92,7 +95,7 @@ def feld(fall, zeilen, w, h, schrift, klein):
 
     def form(d, voll):
         a, b, r = kapsel(d)
-        col = FARBE[d["seite"]]
+        col = (150, 150, 150) if d.get("figur") in grau else FARBE[d["seite"]]
         if not voll:
             col = tuple(int(c * 0.35 + 255 * 0.65) for c in col)
         n = max(2, int(math.dist(a, b) / 0.1) + 1)
@@ -137,6 +140,8 @@ def feld(fall, zeilen, w, h, schrift, klein):
     for f in figuren:
         gleich = [x for x in figuren if roh[x] == roh[f]]
         NAME[f] = roh[f] + (" %d" % (gleich.index(f) + 1) if len(gleich) > 1 else "")
+    if namen:
+        NAME.update(namen)
     for i, f in enumerate(figuren):
         fz = [d for d in zeilen if d.get("figur") == f]
         start, ende = fz[0], fz[-1]
@@ -152,8 +157,8 @@ def feld(fall, zeilen, w, h, schrift, klein):
         form(ende, True)
         x, y = P(float(ende["x"]), float(ende["y"]))
         tun = [TUN.get(d["handlung"], d["handlung"]) for d in fz if d["handlung"] != "start"]
-        name = NAME.get(f, f) + (": " + ", ".join(sorted(set(tun), key=tun.index)) if tun else "")
-        if any(d.get("treffer") for d in fz):
+        name = NAME.get(f, f) + (": " + ", ".join(sorted(set(tun), key=tun.index)) if tun and not nur_namen else "")
+        if any(d.get("treffer") for d in fz) and not nur_namen:
             name += " (" + "/".join("Treffer" if d["treffer"] == "ja" else "kein Treffer" for d in fz if d.get("treffer")) + ")"
         marken.append((x, y, name, (20, 20, 20)))
     # Schüsse (Prüfer 2188.2-Ü6): grüne Linie Schütze → Ziel, überschossene Figur mit Ring, rot gestrichelt der gesperrte Schuss
@@ -194,8 +199,11 @@ def feld(fall, zeilen, w, h, schrift, klein):
             strich([sv, q])
             mx, my = (sv[0] + q[0]) / 2, (sv[1] + q[1]) / 2
             marken.append((mx, my, "gesperrt", (200, 30, 30)))
-    g.text((6, 4), TITEL[fall], fill=(0, 0, 0), font=schrift)
-    belegt.append(g.textbbox((6, 4), TITEL[fall], font=schrift))
+    if nach:
+        nach(g, P, marken, belegt, strich)
+    kopf = TITEL[fall] if titel is None else titel
+    g.text((6, 4), kopf, fill=(0, 0, 0), font=schrift)
+    belegt.append(g.textbbox((6, 4), kopf, font=schrift))
 
     def frei(r):
         return r[0] >= 2 and r[2] <= w - 2 and r[1] >= 24 and r[3] <= h - 2 and not any(
