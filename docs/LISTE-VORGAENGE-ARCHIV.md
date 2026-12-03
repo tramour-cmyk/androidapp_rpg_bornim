@@ -514,7 +514,7 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 446 | Wächter Lizenzhinweis SRD: `regelcheck` meldet, solange SRD-Abgeleitetes im Spiel ist; Hinweis fällt erst bei leerer Inventur (Chef 01.11., 09:41, 413a) | B Werkzeuge | M | 2,86 $ | Perikles | erledigt |
 | 449 | Commit-Haken weist gekaufte Rohdateien ab (aus 416.4a, 01.11.) | B Werkzeuge | M | 5,10 $ | Perikles | erledigt |
 | 450 | Jedes Blatt in der Chefsache mit Link auf Bild und Film; `meldung.sh` trägt ihn selbst ein (Chef 01.11., 10:55) | B Werkzeuge | M | 0,78 $ | Perikles | erledigt |
-| 448 | Tagesbericht mit Zahlen statt Ampeln (Chef 01.11., 10:46) | B Abläufe | M | 90,33 $ | Sokrates | erledigt |
+| 448 | Tagesbericht mit Zahlen statt Ampeln (Chef 01.11., 10:46) | B Abläufe | M | 91,31 $ | Sokrates | erledigt |
 | 448.1 | Erster Tagesbericht jetzt, mit Zahlen und den Meilensteinen (Chef 01.11., 10:59, „jetzt“) | B Abläufe | M | – | Perikles | erledigt |
 | 448.2 | Tagesbericht dauerhaft mit Werkzeug, ersetzt Stand zum Marktstart (Chef 01.11., 11:09) | B Werkzeuge | M | 5,10 $ | Perikles | erledigt |
 | 455 | Ausrüstung am Modell als Baukasten (Netz × Material × Zeichen), nur sichtbare Plätze mit Netz (Chef 01.11., 11:15) | E Figuren | M | – | Sokrates | erledigt |
@@ -2391,3 +2391,7 @@ Archiv zu `LISTE-VORGAENGE.md` (Kosten addiert `lauf.py --kosten` auch hier, Aus
 | 2198 | Stop-Haken hält Leitung an, solange eine Übergabe an Sokrates offen ist | B Steuerung | M | – | Werkzeug | erledigt |
 | 2179 | Held und Gefährten richten sich im Kampf nicht zum Gegner: in Ruhe und nach dem Angriff blicken sie zur Achse des Kampforts statt zum nächsten Feind (gegner_ruhe nur für Monster, figur.gd 1133); Fund Chef t304.1 | E Kampf | M | 47,26 $ | Kampf | erledigt |
 | 2196 | Fund Höhen aus 2188.1: Wolf 1,55, Grimmzahn 2,45, Skelett 2,3–2,4, Wiedergänger 2,05–2,15 m über Mensch 1,75 (Hinweis Dieter 18:21, Sokrates 02.12., 21:06) | E Figuren | M | 0,91 $ | Figur | erledigt |
+| 2179 | Held und Gefährten richten sich im Kampf nicht zum Gegner: in Ruhe und nach dem Angriff blicken sie zur Achse des Kampforts statt zum nächsten Feind (gegner_ruhe nur für Monster, figur.gd 1133); Fund Chef t304.1 | E Kampf | M | 47,26 $ | Kampf | erledigt |
+| 2196 | Fund Höhen aus 2188.1: Wolf 1,55, Grimmzahn 2,45, Skelett 2,3–2,4, Wiedergänger 2,05–2,15 m über Mensch 1,75 (Hinweis Dieter 18:21, Sokrates 02.12., 21:06) | E Figuren | M | 0,91 $ | Figur | erledigt |
+| 2203 | Systemlösung? Ebene: 5 frühere Vorgänge (2188, 2188.2, 2188.4, 2188.5, 2087), neu 2188.3; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
+| 2204 | Systemlösung? Ebene: 6 frühere Vorgänge (2188.2, 2188.3, 2188.4, 2188.5, 2087 …), neu 2188.6; einmal grundsätzlich lösen? (654) | E Kampf | K | – | Kampf | erledigt |
