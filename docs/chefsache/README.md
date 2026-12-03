@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 13:34, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 14:07, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,7 +30,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (77) | 32 | 2 | 1 | 36 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 78 (77) | 33 | 2 | 1 | 36 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
 | ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (42) | 25 | 0 | 3 | 7 | 2034 (Figur) Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüs… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 28 (28) | 0 | 0 | 1 | 5 | 1563 (Welt) Teich in der Höhle am Ufer noch eckig und kantig |
@@ -46,9 +46,9 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 
 | | heute | gestern | Woche | Monat |
 |---|---|---|---|---|
-| erledigt | 3 | 28 | 129 | 40 |
-| neu | 4 | 30 | 114 | 54 |
-| **netto** (erledigt − neu) | **−1** | **−2** | **+15** | **−14** |
+| erledigt | 4 | 28 | 130 | 41 |
+| neu | 6 | 30 | 116 | 56 |
+| **netto** (erledigt − neu) | **−2** | **−2** | **+14** | **−15** |
 | Aufträge fertig | 6 | 26 | 116 | 54 |
 | Aufträge mit Prüfer-Ja | 1 | 20 | 94 | 35 |
 
@@ -56,7 +56,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2128](tun/2128-erlaubnis.md) tun |
+| **Chef** | nichts offen in der Chefsache |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2199 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss); dann 1 weitere |
@@ -96,7 +96,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | 19 | 2102 | Werkzeug | lauf.py liest die Rolle aus dem Sitzungstitel: „Rudi … 2082 – Prüfung …“ galt a… | M | 7 Firma | startbar |
 | 20 | 2103 | Werkzeug | Weiter-Haken verlangt von der Wache eine Vorgangsliste, vorgang.py --rolle kenn… | M | 7 Firma | startbar |
 
-Danach 169 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 112.
+Danach 170 weitere offen. Bei dir zum Testen (vorgelegt): 8. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 112.
 ## Zu entscheiden
 
 Nichts offen.
@@ -111,11 +111,7 @@ Nichts offen.
 
 ## Zu tun
 
-Was nur du tun kannst (Satz in einer Sitzung, Freigabe, Kauf; 275). Erledigt: Datei löschen.
-
-| Nr. | Vorrang | Bereich | Seit | Was | Wer |
-|---|---|---|---|---|---|
-| [2128](tun/2128-erlaubnis.md) | **Muss** | B Abläufe | 02.12., 07:37 | Erlaubnis für das Bauwerkzeug in die Projekteinstellungen eintragen | Sokrates |
+Nichts offen.
 
 ## Offen je Rolle
 
