@@ -966,6 +966,33 @@ func _vor_dem_zug(e: Dictionary, actor: Variant) -> Array:
 	return vor
 
 
+## 2188.4: so lange (s) wartet [fa] mit seinem Ablauf [sa], damit er [fb] mit dessen Ablauf [sb] nie berührt (beide gehen zugleich
+## los; 0: gleich); höchstens bis [fb] am Ziel ist
+const KREUZ_TAKT := 0.1     # Rechengenauigkeit, keine Spielzahl
+
+
+## der Punkt der einen Figur liegt im Umriss der anderen (wie wege_15894 „durch“; Stehen Seite an Seite zählt nicht); [ka], [kb]
+## aus figur.spur_kapsel (Umriss und Punkt)
+func _durch(ka: Array, kb: Array) -> bool:
+	return Arena.punkt_kapsel(ka[3], kb) < float(kb[2]) or Arena.punkt_kapsel(kb[3], ka) < float(ka[2])
+
+
+func _warten_bis_frei(fa: Node3D, sa: Array, fb: Node3D, sb: Array) -> float:
+	var ta: float = 0.0 if sa.is_empty() else float(sa[sa.size() - 1][1])
+	var tb: float = 0.0 if sb.is_empty() else float(sb[sb.size() - 1][1])
+	var d := 0.0
+	while d < tb:
+		var frei := true
+		var t := 0.0
+		while t <= maxf(ta + d, tb) + KREUZ_TAKT and frei:
+			frei = not _durch(fa.spur_kapsel(sa, t - d), fb.spur_kapsel(sb, t))
+			t += KREUZ_TAKT
+		if frei:
+			return d
+		d += KREUZ_TAKT
+	return tb
+
+
 ## 2188.5 (b): wo [f] nach den Punkten der Ebene steht (Meldung [e], sonst Arena.punkt), in der Welt; nur die Ebene schreibt
 ## mars.arena_punkte, das Bild geht hin
 func _ebene_ort(f: Variant, e: Variant = null) -> Vector3:
@@ -1425,13 +1452,19 @@ func _play_say(e: Dictionary) -> void:
 	var across: bool = by != null and tg != null and actor != target and by.side != tg.side
 	var lunge_ms := 0
 	var busy_ms := 0
-	# 2188.4: wer in der Ebene vor dem am Zug ging (das Rudel stellt sich vor dem Angriff), geht zuerst; der am Zug wartet so lange
+	# 2188.4 (Sokrates 03.12., 09:08 zu Ü4 (2)): wer in der Ebene vor dem am Zug ging (das Rudel stellt sich vor dem Angriff), geht
+	# zugleich mit dessen Anlauf; kreuzt sein Weg den des am Zug, wartet der am Zug, bis er vorbei kann (niemand läuft durch einen
+	# anderen; wartet stattdessen das Rudeltier, steht es beim Angriff hinten, wege_15894 hinten)
 	var vor_ids := _vor_dem_zug(e, actor)
 	if actor != null and figures.has(actor):
+		var fa = figures[actor]
+		var sa: Array = fa.weg_spur(fa._anlauf_schritte() if fa.ebene_angriff != Vector3.INF else fa.ebene_weg)
 		var vor_s := 0.0
 		for id in vor_ids:
-			vor_s = maxf(vor_s, figures[id].anlauf_dauer())
-		figures[actor].vorlauf_s = vor_s
+			vor_s = maxf(vor_s, _warten_bis_frei(fa, sa, figures[id], figures[id].weg_spur(figures[id].ebene_weg)))
+		fa.vorlauf_s = vor_s
+		if OS.get_environment("SCHAU_2188") != "":
+			print("2188.4 vorlauf %s %.2f s (vor %s), Anlauf %.2f s" % [actor, vor_s, vor_ids, fa.anlauf_dauer()])
 	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED"):
 		lunge_ms = figures[actor].strike(figures[target], e)
 		busy_ms = figures[actor].busy_ms

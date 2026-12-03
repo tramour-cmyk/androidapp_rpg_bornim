@@ -283,8 +283,10 @@ func drehen(f: Figur, b: float, flucht := false) -> int:
 
 ## ein Schritt (höchstens schritt_m) von [f] Richtung [ziel]; Blick [blick_nach] (Callable(Vector2) -> float, Punkt -> Blick);
 ## ist der gerade Schritt versperrt, weicht er aus (Ausweichen statt Warten, Seite aus dem Seed); gibt "" (kein freier Schritt),
-## [handlung] oder "ausweichen" zurück
-func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, flucht := false) -> String:
+## [handlung] oder "ausweichen" zurück. [geh_blick] (Heranrücken, Sokrates 03.12., 09:08 zu 2188.4): der Weg um das Hindernis geht mit
+## dem Blick in Gehrichtung, sobald er mehr als Arena.QUER_GRAD neben dem Blick zum Ziel läge (kein Querlauf, F2), führt er vom Ziel weg, rückwärts (nie der Rücken zum Feind, F7); der gerade Schritt
+## danach ist der Anlauf mit [blick_nach]
+func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, flucht := false, geh_blick := false) -> String:
 	var s := float(W()["schritt_m"])
 	var d := ziel - f.p
 	if d.length() < GLEICH:
@@ -296,7 +298,13 @@ func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, fl
 		if q.distance_to(ziel) >= d.length() - GLEICH:
 			continue
 		var b: float = blick_nach.call(q)
-		if stellung_frei(f, q, b, flucht):
+		var vor := (q - f.p).angle()
+		var quer := absf(angle_difference(vor, b))
+		var zum_frei := true     # der Punkt muss auch mit Blick zum Ziel frei sein (dort dreht er zurück; kein Umweg, den nur der Gehblick erlaubt)
+		if geh_blick and g != 0.0 and quer > deg_to_rad(Arena.QUER_GRAD) and quer < PI - deg_to_rad(Arena.QUER_GRAD):
+			zum_frei = stellung_frei(f, q, b, flucht)
+			b = vor if quer <= PI * 0.5 else vor + PI
+		if zum_frei and stellung_frei(f, q, b, flucht):
 			f.p = q
 			f.blick = b
 			var h := handlung if g == 0.0 else "ausweichen"
@@ -351,8 +359,15 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
 	var n := 0
-	while rest > 0 and not trifft(f, a, t):
-		var h := schritt(f, ziel, "heranruecken" if platz != Vector2.INF else "heranruecken", zum)
+	while rest > 0:
+		# nach dem Weg um ein Hindernis (Blick in Gehrichtung) dreht er zum Ziel (Umriss geprüft wie drehen); von dort geht der Anlauf
+		# geradewegs (Sokrates 03.12., 09:08 zu 2188.4). Die Wende gehört zum Gehen um das Hindernis und kostet keinen Schritt (vorher
+		# ging er den Umweg quer mit Blick zum Ziel, ebenso ohne Kosten)
+		if absf(angle_difference(f.blick, zum.call(f.p))) > deg_to_rad(1.0) and drehen(f, zum.call(f.p)) > 0 and fall == "kampf":
+			_schritt_merken(f, "drehen")
+		if trifft(f, a, t) or rest <= 0:
+			break
+		var h := schritt(f, ziel, "heranruecken", zum, false, true)
 		if h == "":
 			_log("wartet", f)
 			break
@@ -615,7 +630,7 @@ func rudel(seite: String, x: RefCounted = null) -> void:
 			continue
 		var zum := func(q: Vector2) -> float: return (t.p - q).angle()
 		for i in 99:     # bis an den Platz am Ziel (nicht nur bis „trifft“: dort wartet er, DESIGN-GEGNER.md 4)
-			if f.p.distance_to(platz) < GLEICH or schritt(f, platz, "heranruecken", zum) == "":
+			if f.p.distance_to(platz) < GLEICH or schritt(f, platz, "heranruecken", zum, false, true) == "":
 				break
 	_zurueck()
 

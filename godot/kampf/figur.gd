@@ -1963,7 +1963,7 @@ func _ebene_punkt(y: float) -> Vector3:
 ## „angriff“ das Heranrücken, danach das Absetzen. Jeder Schritt wird einmal abgespielt
 var ebene_weg: Array = []
 var ebene_angriff := Vector3.INF
-var vorlauf_s := 0.0     # 2188.4: so lange wartet er vor dem Anlauf, weil andere in der Ebene vor ihm gingen (kampfort)
+var vorlauf_s := 0.0     # 2188.4: so lange wartet er vor dem Anlauf, weil ein anderer, der in der Ebene vor ihm ging, seinen Weg kreuzt
 
 
 func ebene_folge(w: Array) -> void:
@@ -2010,7 +2010,10 @@ func _schritte_zu(p: Vector3) -> Array:
 ## liegt er hinter ihm, rückwärts (Absetzen); liegt er quer (Ausweichen), mit dem Blick zum Weg (vorwärts, oder rückwärts, wenn der
 ## Blick der Ebene hinter dem Weg liegt: nie der Rücken zum Feind), am Ende des Schritts zum Blick der Ebene. Drehen weich mit
 ## _turn_dps. Gibt die Dauer zurück
-func _folge(tw: Variant, von: Vector3, schritte: Array) -> float:
+## [anlauf]: Schritte des Heranrückens; ein Schritt „ausweichen“ ist der Weg um ein Hindernis (gang „umgehen“), die übrigen der Anlauf
+## geradewegs (gang „hin“) (Sokrates 03.12., 09:08 zu 2188.4: die Ebene teilt den Zug)
+## [spur] (Array): je Gehen und Drehen [Anfang s, Ende s, von, nach (Vector2), Gier von, Gier nach] (kampfort: kreuzen sich Wege?)
+func _folge(tw: Variant, von: Vector3, schritte: Array, anlauf := false, spur: Variant = null) -> float:
 	var t := 0.0
 	var p := von
 	var y := rotation.y
@@ -2023,16 +2026,19 @@ func _folge(tw: Variant, von: Vector3, schritte: Array) -> float:
 		var gier: float = st[1]
 		var w := Vector2(q.x - p.x, q.z - p.z)
 		if w.length() < 0.01:
-			t += _folge_dreh(tw, y, gier)
+			t += _folge_dreh(tw, y, gier, spur, t, p)
 			y = gier
 			continue
+		if anlauf and tw != null:
+			var g_neu := "umgehen" if st[2] == "ausweichen" else "hin"
+			tw.tween_callback(func(): gang = g_neu)
 		var y_weg := atan2(w.x, w.y)
 		var dz := absf(rad_to_deg(angle_difference(y_weg, gier)))
 		var rueck := dz > 90.0
 		var y_geh := gier
 		if dz > Arena.QUER_GRAD and dz < 180.0 - Arena.QUER_GRAD:
 			y_geh = y_weg + (PI if rueck else 0.0)
-		t += _folge_dreh(tw, y, y_geh)
+		t += _folge_dreh(tw, y, y_geh, spur, t, p)
 		y = y_geh
 		var k := RUECK_TEMPO if rueck else 1.0
 		if gehen and tw != null:
@@ -2042,20 +2048,24 @@ func _folge(tw: Variant, von: Vector3, schritte: Array) -> float:
 		var p0 := p
 		if tw != null:
 			tw.tween_method(func(x: float): position = p0.lerp(q, x), 0.0, 1.0, dauer)
+		if spur != null:
+			spur.append([t, t + dauer, Vector2(p0.x, p0.z), Vector2(q.x, q.z), y, y])
 		t += dauer
 		p = q
 		if absf(angle_difference(y, gier)) > deg_to_rad(1.0):
-			t += _folge_dreh(tw, y, gier)
+			t += _folge_dreh(tw, y, gier, spur, t, p)
 			y = gier
 	return t
 
 
-func _folge_dreh(tw: Variant, von: float, nach: float) -> float:
+func _folge_dreh(tw: Variant, von: float, nach: float, spur: Variant = null, t0 := 0.0, p := Vector3.ZERO) -> float:
 	var dw := angle_difference(von, nach)
 	if absf(dw) < deg_to_rad(1.0):
 		return 0.0
 	var dps := PARTEI_DREH_DPS if fighter.monster == null else _turn_dps()
 	var t := absf(rad_to_deg(dw)) / dps
+	if spur != null:
+		spur.append([t0, t0 + t, Vector2(p.x, p.z), Vector2(p.x, p.z), von, von + dw])
 	if tw != null:
 		tw.tween_method(func(x: float): rotation.y = von + dw * x, 0.0, 1.0, t)
 	return t
@@ -2063,6 +2073,28 @@ func _folge_dreh(tw: Variant, von: float, nach: float) -> float:
 
 ## 2188.4: geht die Schritte der Ebene, die daheim enden (statt eines eigenen Wegs); gibt die Dauer zurück, -1 ohne solche Schritte
 ## 2188.4: so lange dauern die Schritte des Heranrückens (kampfort: die anderen gehen erst danach, wie die Ebene nacheinander rechnet)
+## 2188.4: der Ablauf der Schritte [w] ab dem jetzigen Stand (_folge, [spur]); kampfort prüft damit, ob zwei zugleich Gehende
+## einander berühren
+func weg_spur(w: Array) -> Array:
+	var spur := []
+	_folge(null, position, w, false, spur)
+	return spur
+
+
+## der Umriss zur Zeit [t] (s) im Ablauf [spur] (weg_spur), dazu als viertes der Punkt der Figur; vor dem Anfang der jetzige Stand,
+## nach dem Ende der letzte
+func spur_kapsel(spur: Array, t: float) -> Array:
+	var p := Vector2(position.x, position.z)
+	var y := rotation.y
+	for sg: Array in spur:
+		if t < float(sg[0]):
+			break
+		var x := clampf((t - float(sg[0])) / maxf(float(sg[1]) - float(sg[0]), 0.001), 0.0, 1.0)
+		p = (sg[2] as Vector2).lerp(sg[3], x)
+		y = lerp_angle(float(sg[4]), float(sg[5]), x)
+	return kapsel_bei(p, y) + [p]
+
+
 func anlauf_dauer() -> float:
 	var w := _anlauf_schritte() if ebene_angriff != Vector3.INF else ebene_weg
 	return _folge(null, position, w)
@@ -3727,14 +3759,20 @@ func strike(other, e: Dictionary) -> int:
 	var t_g := _gasse(position, there, other) if not ohne_hieb and not folge else 0.0
 	if folge:
 		var anl := _anlauf_schritte()
+		var ebene_weg_alle := ebene_weg
 		ebene_weg = _ab_schritte()
-		if vorlauf_s > 0.0:     # 2188.4: das Rudel geht zuerst (kampfort._vor_dem_zug); bis dahin steht er (noch kein Anlauf)
+		if vorlauf_s > 0.0:     # 2188.4: wer seinen Weg kreuzt, geht zuerst (kampfort._vor_dem_zug); bis dahin steht er
 			gang = ""
 			tween.tween_interval(vorlauf_s)
-			tween.tween_callback(func(): gang = "hin")
-		t_g = vorlauf_s + _folge(tween, position, anl)
+		t_g = vorlauf_s + _folge(tween, position, anl, true)
+		tween.tween_callback(func(): gang = "hin")
+		# zum Blick der Ebene am Angriffspunkt (ebene.heranruecken dreht zum Ziel, wo der Umriss frei ist)
 		var zum := to - there
-		t_g += _folge_dreh(tween, anl[anl.size() - 1][1] if not anl.is_empty() else rotation.y, atan2(zum.x, zum.z))
+		var y_an: float = atan2(zum.x, zum.z)
+		for st: Array in ebene_weg_alle:
+			if st[2] == "angriff":
+				y_an = st[1]
+		t_g += _folge_dreh(tween, anl[anl.size() - 1][1] if not anl.is_empty() else rotation.y, y_an)
 		tween.tween_callback(func(): position = there; _play(nm_schlag, 0.05))
 		seitlich = false
 	elif t_g > 0.0:
@@ -4068,6 +4106,11 @@ func _tier_heim(back: float, skip, absetzen := true) -> void:
 	# 2188.4: die Schritte der Ebene (Absetzen), die daheim enden
 	if absetzen and _folge_heim() >= 0.0:
 		gang = "zurück"
+		return
+	# 2188.4: griff er vom Punkt der Ebene an und hat sie kein Absetzen gerechnet, bleibt er dort mit ihrem Blick
+	if ebene_angriff != Vector3.INF and Vector2(home.x - position.x, home.z - position.z).length() < 0.05:
+		gang = ""
+		_idle()
 		return
 	# 717 C: ein Stück zurück (ABSETZEN), dann stehen; in die Reihe mit dem eigenen Zug
 	if absetzen and _bleib_717():
