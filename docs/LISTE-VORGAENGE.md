@@ -181,7 +181,7 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 41.2 | Ansel fährt nach N3 auch nachts (Prüfpunkt 6.4) | 13 | G Story | K | 1235 | – | – | *wartet* | *–* | *0* | *–* |
 | 447.4.1 | Bau Lehrmeister, Meisterschaften, Ruf Kapitel 1 (447.4) | 13 | G Story | K | 508 | 447.4 | – | *wartet* | *–* | *0* | *–* |
 | 839 | Erklärtexte der Grundwerte im Reiter Held nach BRS einbauen, Texte STORY-MENUE.md [817.…] | 13 | G Story | K | – | 817 | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
-| 2206 | Parse-Fehler addons/reeboo_trails/trail_3d.gd (TrailStyle, treffer_fx.spur bricht ab): Fund Olga (Kampf, 2188.4 Teilziel 3, 03.12., 20:48), außerhalb 2188.4 | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *–* |
+| 2206 | Parse-Fehler addons/reeboo_trails/trail_3d.gd (TrailStyle, treffer_fx.spur bricht ab): Fund Olga (Kampf, 2188.4 Teilziel 3, 03.12., 20:48), außerhalb 2188.4 | 6 | E Technik | M | – | – | – | *startbar* | *–* | *0* | *0,67 $* |
 | 26.1 | Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klasse, neuer Bogen auf Godot (Chef 24.10., 16:56) | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 30 | Abstürze beim Testen | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
 | 186.3 | Ausgefüllte Prüfbögen auswerten | 6 | Q QS | K | – | – | – | *startbar, gelöst 25.11.: 23.11.* | *–* | *0* | *–* |
