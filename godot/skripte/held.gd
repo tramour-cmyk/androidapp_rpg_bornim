@@ -414,6 +414,7 @@ func _process(dt: float) -> void:
 					stoesst.emit(vor)
 				break
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), minf(1.0, dt * 12.0))
+	if moving and kopf_dreher and kopf_dreher.ziel != Vector3.INF: _kopf_zu(NAN)     # 2199-Ü10: im Gehen wieder geradeaus
 	if anim and not _wende_bild(dt, moving):
 		# Runde 4 (5): gegen Schlagbaum oder Wand (Text offen) stand der Held in Gehhaltung: nur gehen, wenn er vorankommt
 		if moving and (position - vorher).length() < tempo * dt * 0.2: moving = false
@@ -597,8 +598,9 @@ func richte_funke(dt: float) -> void:
 
 ## 2199 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“): im Stehen
 ## (Ansprechen, Kachel vor ihm) wendet der Held mit der Drehbewegung wie die Leute (Leute.drehe_stehend, 1040.1, 1406, 2179): Kurve
-## Leute.kauf_wende, verkuerzt auf den noetigen Winkel; ein Rest unter Leute.WENDE_MIN bleibt stehen. Ohne Drehbewegung (ohne
-## Kaufkoerper) wie bisher in einem Bild
+## Leute.kauf_wende, verkuerzt auf den noetigen Winkel; 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“):
+## unter Leute.WENDE_AB bleibt der Rumpf stehen und nur der Kopf blickt hin (Leute.KopfDreher), bis er wieder geht. Ohne Drehbewegung
+## (ohne Kaufkoerper) wie bisher in einem Bild
 var wende := ""
 var wende_start := 0.0
 var wende_mass := 1.0
@@ -610,7 +612,8 @@ func drehe_zu(yaw: float) -> void:
 	if (_wende_kurve as Dictionary).is_empty():
 		rotation.y = yaw
 		return
-	if absf(rest) <= Leute.WENDE_MIN:
+	if absf(rest) <= Leute.WENDE_AB:
+		_kopf_zu(yaw)
 		return
 	var n := ""     # wie Leute.wende_von: ab WENDE_180 die halbe Drehung, darunter nie
 	for k in _wende_kurve:
@@ -626,9 +629,20 @@ func drehe_zu(yaw: float) -> void:
 	wende = n
 	wende_start = rotation.y
 	wende_mass = clampf(absf(rest) / absf(kn[kn.size() - 1]), 0.0, 1.0)
+	_kopf_zu(yaw)     # 2199-Ü11: erst der Kopf, dann der Körper
 	anim.play(n, Leute.WENDE_BLEND)
 	anim.seek(0.0, true)
 	anim.speed_scale = 1.0
+
+var kopf_dreher: Leute.KopfDreher
+func _kopf_zu(yaw: float) -> void:
+	if kopf_dreher == null:
+		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D if modell else null
+		if sk == null or sk.find_bone("Head") < 0: return
+		kopf_dreher = Leute.KopfDreher.new()
+		kopf_dreher.koerper = self
+		sk.add_child(kopf_dreher)
+	kopf_dreher.ziel = Vector3.INF if is_nan(yaw) else global_position + Vector3(sin(yaw) * 10.0, 1.5, cos(yaw) * 10.0)
 
 ## 2199: ein Bild der laufenden Wende; true, solange sie laeuft (dann waehlt _process keine andere Bewegung)
 func _wende_bild(dt: float, moving: bool) -> bool:
@@ -643,7 +657,7 @@ func _wende_bild(dt: float, moving: bool) -> bool:
 	if t < anim.current_animation_length - 0.02 and absf(Leute.kurve(k, t)) < 0.98 * absf(k[k.size() - 1]):
 		return true
 	wende = ""
-	return false
+	return true     # 2199: das letzte Bild der Wende gehört noch zu ihr (drehschritt_2199: 2,4° im Bild danach in „Stehen“)
 
 func geht() -> bool:
 	return weg.size() > 0 or richtung.length() > 0.15

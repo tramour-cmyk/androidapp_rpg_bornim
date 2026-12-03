@@ -1345,7 +1345,9 @@ func _process(_dt: float) -> void:
 			_face()
 	# Drehung abgebrochen (Biss tötet den tween); 387 r4 (Hülle Keiler r4: nach einem abgebrochenen Umdrehen hielt der Pfotenhalt die
 	# Pfoten 1,1 s lang im Rennen fest, der Körper lief weiter): auch, sobald das Tier etwas anderes spielt als Stehen
-	if halt and halt.drehen and (not (tween and tween.is_running()) or anim and anim.current_animation != "Stehen"):
+	# 2199 (drehschritt_2199: Grimmzahns Wölfe drehten in Hocke, Knurren, Scharren 8° je Bild ohne Tritte): die Grundhaltung Hocke und
+	# die Ruhebewegungen (RUHE) zählen als Stehen, nur eine andere Bewegung bricht den Pfotenhalt ab
+	if halt and halt.drehen and (not (tween and tween.is_running()) or anim and not _steht_ruhig(String(anim.current_animation))):
 		halt.los(false)
 	_ruhebewegung()
 
@@ -1361,6 +1363,14 @@ func _process(_dt: float) -> void:
 ## Grabhund blickt jetzt auch um (seine Quelle idleLookAround)
 ## 744 (Kampfort, Chef 20:05 „weiter mit dem Kampfort“; ruhe_kampf_744: Wiedergänger 22 s ohne Ruhebewegung): auch „Lauern“ (idle5 der
 ## Quelle, kaufuntoter.py) gehört dazu
+## 2199: Stehen, Hocke und ihre Ruhebewegungen (RUHE, RUHE_HECHELN, RUHE_DAZU)
+func _steht_ruhig(a: String) -> bool:
+	if a in RUHE or a in RUHE_HECHELN.values():
+		return true
+	for g in RUHE:
+		if a in RUHE[g]:
+			return true
+	return a in RUHE_DAZU.get(art(), [])
 const RUHE := {"Stehen": ["Lefzen", "Scharren", "Knurren", "Umsehen", "Lauern"], "Hocke": ["HockeKnurren", "HockeUmsehenL", "HockeUmsehenR"]}
 const RUHE_DAZU := {"kauf_egel": ["Drohen"]}
 const RUHE_HECHELN := {"Stehen": "Hecheln", "Hocke": "HockeHecheln"}
@@ -1631,7 +1641,8 @@ var blick_dps := PARTEI_DREH_DPS
 func _drehe_vor(dir: Vector3, t: float) -> void:
 	blick_soll = atan2(dir.x, dir.z)
 	var rest := angle_difference(rotation.y, blick_soll)
-	blick_dps = absf(rad_to_deg(rest)) / maxf(t, 0.05)
+	# 2199 (drehschritt_2199: der letzte Schritt der Drehung fiel ins erste Bild des Hiebs, 4,5° ohne Drehbewegung): fertig bei 90 %
+	blick_dps = absf(rad_to_deg(rest)) / maxf(t * 0.9, 0.05)
 	if anim == null or not _wende_da():
 		return
 	var n := _wende_von(rest)
@@ -1650,6 +1661,7 @@ func _wende_da() -> bool:
 
 func _partei_blick(dt: float) -> void:
 	if not is_nan(blick_soll):
+		_kopf_blick(NAN)
 		if down:
 			blick_soll = NAN
 		else:
@@ -1676,6 +1688,7 @@ func _partei_blick(dt: float) -> void:
 		_idle()
 		return
 	if down or dead_at >= 0 or not visible or (tween and tween.is_running()) or not (String(anim.current_animation) in PARTEI_GRUND):
+		_kopf_blick(NAN)     # 2199-Ü10: in Angriff, Abwehr, Treffer wieder geradeaus (weich, KopfDreher.TEMPO)
 		return
 	# 2179 (abstand_567 ohne Kaufmodelle: drehte die Partei schon unter der Blende, verschob die Linse die Gegner um 1 dp): erst nach
 	# der Blende, wenn der Kampf zu sehen ist
@@ -1689,8 +1702,10 @@ func _partei_blick(dt: float) -> void:
 		return
 	var blick := atan2(zg.x, zg.y)
 	var rest := angle_difference(rotation.y, blick)
-	# 2179-Ü50 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“): auch
-	# kleine Wenden unter Leute.WENDE_AB mit der Drehbewegung (verkürzte Kurve); unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
+	_kopf_blick(blick)     # 2199-Ü10: der Kopf blickt zum Feind, auch voraus in der Wende
+	# 2179-Ü50 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“) und
+	# 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
+	# und nur der Kopf blickt (Leute.KopfDreher), darüber die Wende mit Schritten
 	if absf(rest) > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da():
 		var n := _wende_von(rest)
 		if n != "":
@@ -1708,8 +1723,21 @@ func _partei_blick(dt: float) -> void:
 		rotation.y = Leute.drehe(rotation.y, blick, Leute.DREH_STEH * dt)     # ohne Drehbewegung (Figur ohne Kaufkörper) nach und nach
 
 
-## 2179-Ü50: kleinere Abweichung zum nächsten Feind bleibt stehen (wie DREH_RUHE der Tiere); blick_2179 BLICK_MAX 30°
+## 2179-Ü50: kleinere Abweichung zum nächsten Feind bleibt stehen (wie DREH_RUHE der Tiere); blick_2179 BLICK_MAX 30°;
+## 2199-Ü10: darunter nur der Kopf. Grenze gemessen (wolf_mess_438 mit Kaufmodellen): mit 25° wie Leute.WENDE_AB stand die Partei
+## bis 25° schräg am Wolf, Durchdringung über 0,05 m in 50 Bildern (main 8); mit 8° in 0 Bildern. Im Kampf darum 8°, auf der Karte 25°
 const PARTEI_WENDE_MIN := 8.0
+var _kopf_dreher = null     # 2199-Ü10: Leute.KopfDreher am Skelett der Partei (Hals neck_01, Head), false ohne Kopfknochen
+func _kopf_blick(b: float) -> void:
+	if _kopf_dreher == null:
+		var sk: Skeleton3D = _find(model, "Skeleton3D") if model else null
+		_kopf_dreher = false
+		if sk and sk.find_bone("Head") >= 0:
+			_kopf_dreher = Leute.KopfDreher.new()
+			_kopf_dreher.koerper = self
+			sk.add_child(_kopf_dreher)
+	if _kopf_dreher is Leute.KopfDreher:
+		_kopf_dreher.ziel = Vector3.INF if is_nan(b) else global_position + Vector3(sin(b) * 10.0, 1.5, cos(b) * 10.0)
 ## 2179-Ü45: Zeit in der Wende [n], zu der ihre Kurve den Endwinkel erreicht (95 %); danach steht sie nur noch
 var wende_mass := 1.0
 var wende_ende := INF
@@ -1768,13 +1796,15 @@ func ruhe_messen(an: bool) -> bool:
 
 ## 438 (Messung: der Rumpf sprang in Ruhe bis 20° in einem Bild, wenn das Ziel wechselte): in Ruhe dreht ein Tier mit Pfotenhalt
 ## mit Tritten zur Blickrichtung von _face(), kleine Winkel nach und nach
+## 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): im Kampf dieselbe Grenze wie PARTEI_WENDE_MIN
+## (8°); darunter blickt nur der Hals (neck.want)
 const DREH_RUHE := 8.0
 func _face_sanft() -> void:
 	var r0 := rotation.y
 	_face(Vector3.ZERO, true)
 	var dw := wrapf(rotation.y - r0, -PI, PI)
 	rotation.y = r0
-	# 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“; Weg aus 2179, Leute.WENDE_MIN): unter DREH_RUHE bleibt der Rumpf stehen, nur
+	# 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“; Weg aus 2179, Leute.WENDE_AB): unter DREH_RUHE bleibt der Rumpf stehen, nur
 	# der Hals blickt (neck.want); vorher drehte er dort ohne Tritte mit 40°/s, unter 0,5° in einem Bild
 	if absf(rad_to_deg(dw)) >= DREH_RUHE:
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
@@ -2320,7 +2350,7 @@ func _turn(tw: Tween, yaw: float, stehen: bool, lang := false) -> float:
 	if lang and absf(dw) > 0.01:     # 438: andersherum, weil die kurze Drehung durch einen anderen führte
 		dw -= signf(dw) * TAU
 	# 438: vorher bis TURN_STILL (15°) in einem Bild, gemessen 13° daheim; 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“): ein Rest
-	# unter TURN_KLEIN bleibt stehen (vorher in einem Bild ohne Tritte), wie Leute.WENDE_MIN
+	# unter TURN_KLEIN bleibt stehen (vorher in einem Bild ohne Tritte), der Hals blickt
 	if absf(rad_to_deg(dw)) < TURN_KLEIN:
 		return 0.0
 	var t := absf(rad_to_deg(dw)) / _turn_dps()
@@ -2963,8 +2993,15 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 		tween.tween_callback(func(): _play(gn, 0.1))
 		t_run += _lauf(tween, position, start, gn)
 		var dz := wrapf(schnauze - y_weg, -PI, PI)
-		tween.tween_property(self, "rotation:y", y_weg + dz, absf(rad_to_deg(dz)) / _turn_dps())
-		t_run += absf(rad_to_deg(dz)) / _turn_dps()
+		# 2199 (drehschritt_2199: Wolf, Ratte, Keiler drehten am Platz in „Rennen“ 8° je Bild ohne Tritte): am Platz steht es und tritt
+		# mit dem Pfotenhalt herum wie _turn; ohne Pfotenhalt wie bisher
+		var t_z := absf(rad_to_deg(dz)) / _turn_dps()
+		if halt and absf(rad_to_deg(dz)) >= TURN_KLEIN:
+			tween.tween_callback(func(): _play("Stehen", 0.1); halt.an())
+		tween.tween_property(self, "rotation:y", y_weg + dz, t_z)
+		if halt and absf(rad_to_deg(dz)) >= TURN_KLEIN:
+			tween.tween_callback(func(): halt.los(true))
+		t_run += t_z
 	else:
 		t_run = _turn(tween, schnauze, true)
 	t_run += t_warte
@@ -3353,6 +3390,14 @@ const NETZ_LOS := 0.45      # Anteil des Netzwurfs, bei dem das Netz den Hinterl
 ## 935 (Chef 11.11., 20:34: „kein Wurf … ein nach vorne gerichteter Schubser“): wer eine Flasche wirft, holt mit dem Hieb über die
 ## Schulter aus und lässt sie los, wenn der Arm über dem Kopf nach vorn geht (Hieb: oben bei 0,35, Mitte bei 0,41 der Bewegung)
 var wurf_los_ms := -1
+## 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): die Partei dreht zu [dir] nur, wenn es mehr als
+## PARTEI_WENDE_MIN ist (sonst hat strike schon mit Schritten gewendet oder der Rumpf bleibt); ohne Drehbewegung wie _face
+func _face_klein(dir: Vector3) -> void:
+	if fighter.monster == null and _wende_da() and absf(angle_difference(rotation.y if is_nan(blick_soll) else blick_soll, atan2(dir.x, dir.z))) <= deg_to_rad(PARTEI_WENDE_MIN):
+		return
+	_face(dir)
+var vordreh_ms := 0          # 2199-Ü10 (1): so lange wendet die Partei vor Zauber oder Schuss (kampfort verschiebt den Abflug)
+var _im_vordreh := false
 const WURF_LOS := 0.38
 const WURFMITTEL := ["BOMB_FIRE", "BOMB_HOLY", "BOMB_SMOKE"]     # wie Zauber.BOMBS
 
@@ -3411,9 +3456,38 @@ func strike(other, e: Dictionary) -> int:
 			get_tree().create_timer(l).timeout.connect(_idle_wenn_frei)
 			busy_ms = int(l * 1000.0)
 			return netz_los_ms
+	# 2199-Ü10 (1) (Chef 03.12., 07:28: Gruppe bei Zauber und Schuss mit Schritten drehen, der Zug darf länger dauern): steht das Ziel
+	# mehr als PARTEI_WENDE_MIN neben dem Blick, erst die Wende (_drehe_vor), danach derselbe Angriff; die Zeiten bis zum Abflug
+	# (Rückgabe, wurf_los_ms, vordreh_ms für kampfort) wachsen um die Wende
+	vordreh_ms = 0
+	if fighter.monster == null and (spell or ranged) and not _im_vordreh and _wende_da():
+		var zu: Vector3 = other.position - position
+		zu.y = 0.0
+		var dz := absf(angle_difference(rotation.y if is_nan(blick_soll) else blick_soll, atan2(zu.x, zu.z)))
+		if zu.length() > 0.01 and dz > deg_to_rad(PARTEI_WENDE_MIN):
+			var t_v := rad_to_deg(dz) / PARTEI_DREH_VOR_DPS
+			_drehe_vor(zu, t_v)
+			var v_ms := int(t_v * 1000.0)
+			get_tree().create_timer(t_v).timeout.connect(func():
+				if down or dead_at >= 0 or not is_instance_valid(other): return
+				_im_vordreh = true
+				strike(other, e)
+				_im_vordreh = false)
+			var los := 700
+			busy_ms = v_ms + 700
+			if spell and String(e.spell) in WURFMITTEL and anim and anim.has_animation("Hieb"):
+				var lw: float = anim.get_animation("Hieb").length / float(tempo.get("Hieb", 1.0))
+				los = int(lw * WURF_LOS * 1000.0)
+				wurf_los_ms = v_ms + los
+				busy_ms = v_ms + int(lw * 1000.0)
+			elif ranged and not spell and schuss != null:
+				los = int(schuss.LOS * 1000.0)
+				busy_ms = v_ms + int(schuss.DAUER * 1000.0)
+			vordreh_ms = v_ms
+			return v_ms + los
 	if spell and String(e.spell) in WURFMITTEL and anim and anim.has_animation("Hieb"):
 		_schnaufen(0.6)
-		_face(other.position - position)
+		_face_klein(other.position - position)
 		_play("Hieb", 0.08)     # im Stand: Wurfbewegung über die Schulter, die Flasche fliegt aus der Hand (kampf_ui.gd cast_point)
 		var lw: float = anim.get_animation("Hieb").length / float(tempo.get("Hieb", 1.0))
 		wurf_los_ms = int(lw * WURF_LOS * 1000.0)
@@ -3424,7 +3498,7 @@ func strike(other, e: Dictionary) -> int:
 		# 601 (Chef 05.11., t266.5: „Schussanimation nicht vorhanden“): heben, Sehne ziehen, zielen, lösen (schuss.gd); der Pfeil
 		# fliegt beim Lösen (kampf_ui.gd _pfeil_flug)
 		_schnaufen(0.6)
-		_face(other.position - position)
+		_face_klein(other.position - position)
 		_play("Stehen", 0.1)
 		schuss.schiessen(other.position + Vector3.UP * (other.head().y - other.position.y) * 0.7)
 		if not schuss.fertig.is_connected(_schuss_fertig):
@@ -3433,7 +3507,7 @@ func strike(other, e: Dictionary) -> int:
 		return int(schuss.LOS * 1000.0)
 	if spell or ranged:
 		_schnaufen(0.6)
-		_face(other.position - position)
+		_face_klein(other.position - position)
 		_play("Ausholen")
 		get_tree().create_timer(0.6).timeout.connect(func(): _face(); _idle())
 		busy_ms = 700
@@ -3750,6 +3824,7 @@ func _held_schlag(other, weiter := 0.0) -> int:
 			start = position
 	if OS.get_environment("SCHAU_HIEB") != "":
 		print("1589.4 Hieb %s an %s: von %s nach %s, vorbei %s, ohne Hieb %s, Ziel-Kapsel %s, andere %s" % [fighter.id, other.fighter.id, position, start, _am_ziel_vorbei(start, other), ohne_hieb, other.umriss_kapsel(), _kreise(other)])
+	var y_bis: float = rotation.y if is_nan(blick_soll) else blick_soll     # 2199-Ü10: Blick vor dem Hieb (nach Weg)
 	if tween and tween.is_running():
 		tween.kill()
 	tween = create_tween()
@@ -3776,7 +3851,7 @@ func _held_schlag(other, weiter := 0.0) -> int:
 			gn = "SS_WalkForward"
 			gf = ANGRIFF_GANG
 		var von := position
-		var blick_vor: float = rotation.y if is_nan(blick_soll) else blick_soll
+		var blick_vor: float = y_bis
 		for q in pts:
 			var a: Vector3 = q - von
 			# 2179 (wege_15894 quer: aus der Ruhe zum Feind stand das neue Ziel bis 150° neben dem Blick, im Gehen drehte er zu spät):
@@ -3789,6 +3864,7 @@ func _held_schlag(other, weiter := 0.0) -> int:
 				tween.tween_interval(t_d)
 				t_run += t_d
 			blick_vor = ya
+			y_bis = ya
 			tween.tween_callback(func():
 				_face(a)
 				_play(gn, 0.12)
@@ -3805,6 +3881,7 @@ func _held_schlag(other, weiter := 0.0) -> int:
 		var zur := position - d0 * minf(stand_voll - flat.length(), HIEB_ZURUECK_M)
 		if _seg_gap(position, zur, other) >= 0.0:
 			var tz: float = position.distance_to(zur) / maxf(_held_mps("SS_WalkBackwards"), 0.3)
+			y_bis = atan2(d0.x, d0.z)
 			tween.tween_callback(func(): _face(d0); _play("SS_WalkBackwards", 0.08))
 			tween.tween_property(self, "position", zur, tz)
 			t_run += tz
@@ -3817,10 +3894,22 @@ func _held_schlag(other, weiter := 0.0) -> int:
 		tween.tween_callback(func(): _play("SS_IdleCombat", 0.1))
 		tween.tween_interval(0.12)
 		t_run += 0.12
+	# 2199-Ü10 (1) (Chef 03.12., 07:28 zu „Gruppe bei Hieb, Zauber, Parade: Drehen mit Schritten, Zug darf länger dauern“): steht der
+	# Hieb mehr als PARTEI_WENDE_MIN neben dem Blick, erst die Wende mit Schritten (_drehe_vor, wie vor dem Losgehen), dann der Hieb;
+	# vorher drehte _face den Rumpf mit PARTEI_DREH_DPS (12° je Bild) in den Hieb hinein
+	var dz_h := absf(angle_difference(y_bis, atan2(blick.x, blick.z)))
+	if dz_h > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da():
+		var t_h := rad_to_deg(dz_h) / PARTEI_DREH_VOR_DPS
+		var bl_h := blick
+		tween.tween_callback(func(): _drehe_vor(bl_h, t_h))
+		tween.tween_interval(t_h)
+		t_run += t_h
 	var ziel_ort: Vector3 = other.position
+	var klein_h := dz_h <= deg_to_rad(PARTEI_WENDE_MIN) and _wende_da()     # 2199-Ü10: kleiner Rest, der Rumpf bleibt
 	tween.tween_callback(func():
 		gang = "hieb" if not ohne_hieb else ""
-		_face(blick)
+		if not klein_h:
+			_face(blick)
 		_play(hn_spiel, 0.08)
 		if OS.get_environment("SCHAU_709") != "":
 			print("709 Hieb los %s: ich %s, Ziel %s (bei Plan %s, start %s), Stand %.2f (geplant %.2f), Ziel ging %.2f m, steht jetzt %s" % [fighter.id, position, other.position, ziel_ort, start, Vector2(position.x - other.position.x, position.z - other.position.z).length(), stand_voll, Vector2(other.position.x - ziel_ort.x, other.position.z - ziel_ort.z).length(), String(other.anim.current_animation) if other.anim else ""]))
@@ -5082,11 +5171,22 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 			var lv := global_transform.basis.inverse() * (von - global_position)
 			seite = ", Angreifer %.0f° (links +)%s" % [rad_to_deg(atan2(lv.x, lv.z)), ", tief" if tief else ""]
 		print("ABWEHR %s %s%s%s: Aufschlag in %d ms, Kontakt nach %d ms, Beginn in %d ms" % [fighter.id, nm, " gelungen" if gelungen else "", seite, lands_ms, int(k * 1000.0), vor_ms])
+	# 2199-Ü10 (1) (Chef 03.12., 07:28: Gruppe bei der Parade mit Schritten drehen): steht der Angreifer mehr als PARTEI_WENDE_MIN
+	# neben dem Blick, wendet sie bis zum Beginn der Abwehr mit Schritten (_drehe_vor); vorher drehte _face_sanft den Rumpf ohne
+	# Schritte im Bild der Abwehr. Der Aufschlag bleibt, wann er ist (Zeit des Angreifers)
+	var partei_wende := fighter.monster == null and _wende_da()
+	if partei_wende and von != Vector3.INF and vor_ms > 100:
+		var zu := von - position
+		zu.y = 0.0
+		var dz := absf(angle_difference(rotation.y if is_nan(blick_soll) else blick_soll, atan2(zu.x, zu.z)))
+		if zu.length() > 0.01 and dz > deg_to_rad(PARTEI_WENDE_MIN):
+			_drehe_vor(zu, minf(rad_to_deg(dz) / PARTEI_DREH_VOR_DPS, vor_ms / 1000.0))
 	if vor_ms > 0:
 		await get_tree().create_timer(vor_ms / 1000.0).timeout
 	if down or not _ss() or (not weg.is_empty() and lunging()):
 		return
-	_face_sanft()
+	if not partei_wende:
+		_face_sanft()
 	_play(nm, 0.12)
 	if vor_ms < 0:     # zu spät angesagt: so weit vorgespult, dass der Schild beim Aufschlag steht
 		anim.seek(minf(-vor_ms / 1000.0, k), true)

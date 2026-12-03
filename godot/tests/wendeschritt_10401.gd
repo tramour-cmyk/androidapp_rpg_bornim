@@ -4,7 +4,7 @@ extends SceneTree
 # Helden nach, der in 2,5 Kacheln Abstand gemaechlich um sie herumgeht (1,4 m/s), dann stehen bleibt, dann zurueckgeht.
 # Geprueft: sie dreht fast nur in Wenden mit Schritten (Knoten nach der Kurve), nicht stetig wie auf dem Drehteller; sie bleibt
 # hoechstens WENDE_AB hinter dem Helden; steht er, steht sie am Ende zu ihm gewandt still; ein ruhendes Ziel unter WENDE_AB dreht
-# seit 2199 mit Schritten (wende_4168, 3). Aufruf im Ordner godot: --fixed-fps 30 -s res://tests/wendeschritt_10401.gd
+# nicht, nur der Kopf (2199-Ü10, wende_4168, 3). Aufruf im Ordner godot: --fixed-fps 30 -s res://tests/wendeschritt_10401.gd
 # -> „WENDESCHRITT n Fehler“
 
 func _initialize() -> void:
@@ -103,13 +103,14 @@ func _lauf() -> void:
 	print("WENDESCHRITT rechts: %.0f Grad gedreht, %.0f in %d Wenden, %.0f gleitend; hoechstens %.0f Grad hinter ihm" % [
 		rad_to_deg(gleiten + schritt), rad_to_deg(schritt), wenden, rad_to_deg(gleiten), rad_to_deg(hinten)])
 	pruefe(wenden >= 3 and anteil < 0.15, "zurueck ebenso mit Schritten (%d Wenden, %.0f %% gleitend)" % [wenden, anteil * 100.0])
-	# 4) 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“): ruhendes Ziel 15 Grad (wie wende_4168, 3) mit Schritten
+	# 4) ruhendes Ziel 15 Grad (wie wende_4168, 3): 2199-Ü10 der Rumpf steht, nur der Kopf blickt
 	p.held = null
 	p.schaut = false
 	for i in 60: await bild()
+	var r0 := p.rotation.y
 	p.blick = p.rotation.y + deg_to_rad(15.0)
-	await bild()
-	pruefe(p.wende != "", "ruhendes Ziel 15 Grad mit Schritten (%s)" % p.wende)
+	for i in 30: await bild()
+	pruefe(p.wende == "" and absf(angle_difference(r0, p.rotation.y)) < 0.001, "ruhendes Ziel 15 Grad: Rumpf steht (%s, %.1f Grad)" % [p.wende, rad_to_deg(angle_difference(r0, p.rotation.y))])
 	hin.queue_free()
 	p.queue_free()
 	print("WENDESCHRITT %d Fehler" % fehler)

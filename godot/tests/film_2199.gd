@@ -1,0 +1,142 @@
+# 2199 Film (Auftrag 2199 Umsetzen 4, Ü10): von der Seite, je Teil ein kurzer Ausschnitt; das Ziel wandert, die Figur wendet sich ihm
+# zu. TEIL=dorf: eine stehende Dorfperson (die nächste mit Drehbewegung), ihr Blickziel springt dreimal um 15° hin und her. TEIL=WOLVES oder
+# GOBLINS (Zweibeiner): Probekampf, der Held wird dreimal um 5° und dreimal um 15° um den ersten Gegner versetzt (er steht in Ruhe,
+# der Kampf ruht). Je Moment MOMENT_S; oben im Bild FILM_TEXT (alt/neu, Commit) und Figur und Winkel.
+# Aufruf im Ordner godot: TEIL=WOLVES FILM_TEXT="neu abc" --fixed-fps 30 --write-movie x.avi -s res://tests/film_2199.gd
+extends SceneTree
+
+const Probe = preload("res://kampf/probe.gd")
+const Signatur = preload("res://kampf/signatur.gd")
+const MOMENT_S := 0.7
+
+var schild: Label
+
+
+func _initialize() -> void:
+	_lauf.call_deferred()
+
+
+func _env(n: String, d: String) -> String:
+	return OS.get_environment(n) if OS.get_environment(n) != "" else d
+
+
+func _deck() -> void:
+	var deck := CanvasLayer.new()
+	deck.layer = 100
+	schild = Label.new()
+	schild.position = Vector2(16, 16)
+	schild.add_theme_font_size_override("font_size", 30)
+	schild.add_theme_color_override("font_outline_color", Color.BLACK)
+	schild.add_theme_constant_override("outline_size", 8)
+	deck.add_child(schild)
+	root.add_child(deck)
+
+
+func _sage(t: String) -> void:
+	schild.text = _env("FILM_TEXT", "") + "\n" + t
+	print("MOMENT %.2f s: %s" % [Engine.get_process_frames() / 30.0, t])
+
+
+## Kamera von der Seite der Figur [f] (Blick quer zu ihrer Blickrichtung), [weit] m entfernt
+func _seite(f: Node3D, weit: float, hoch: float) -> void:
+	var vor := Vector3(sin(f.rotation.y), 0.0, cos(f.rotation.y))
+	var quer := vor.cross(Vector3.UP).normalized()
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.global_position = f.global_position + quer * weit + Vector3.UP * hoch
+	cam.look_at(f.global_position + Vector3.UP * hoch * 0.6)
+	cam.fov = 40.0
+	cam.make_current()
+
+
+var spur: Node3D = null
+func _warte(s: float) -> void:
+	for i in int(s * 30.0):
+		await process_frame
+		if spur and OS.get_environment("SPUR") != "":
+			print("SPUR %d %.1f° %s %s" % [Engine.get_process_frames(), rad_to_deg(spur.rotation.y), spur.anim.current_animation if spur.anim else "", spur.get("wende")])
+
+
+func _lauf() -> void:
+	root.size = Vector2i(540, 960)
+	_deck()
+	var teil := _env("TEIL", "dorf")
+	if teil == "dorf":
+		await _dorf()
+	else:
+		await _kampf(teil)
+	quit(0)
+
+
+func _dorf() -> void:
+	var spiel = load("res://spiel.tscn").instantiate()
+	root.add_child(spiel)
+	for i in 5: await process_frame
+	spiel.betrete("village", Vector2i(11, 7), "DOWN")
+	spiel.ui.mess.visible = false
+	spiel.ui.oben.visible = false
+	spiel.ui.leiste.visible = false
+	await _warte(0.5)
+	var wer: Leute = null     # die nächste stehende Person mit Drehbewegung, die nicht sitzt
+	for l in spiel.leute_liste():
+		if l.wende_kurve.is_empty() or not l.sitzt.is_empty() or l.daten.has("tier"): continue
+		if wer == null or l.position.distance_to(spiel.held.position) < wer.position.distance_to(spiel.held.position): wer = l
+	if wer == null:
+		print("FILM2199 keine Person")
+		return
+	wer.warte = 999.0
+	wer.ziel = Vector2i(-1, -1)
+	wer.weg.clear()
+	wer.position = spiel.karte.kachel_pos(wer.kachel)
+	spur = wer
+	var r0: float = wer.rotation.y
+	wer.blick = r0
+	_seite(wer, 3.2, 1.3)
+	_sage("Dorfperson %s steht" % wer.daten["id"])
+	await _warte(MOMENT_S)
+	for i in 3:
+		var w := 15.0 if i % 2 == 0 else 0.0
+		wer.blick = r0 + deg_to_rad(w)
+		_sage("Dorfperson %s: Ziel %d/3 um 15° (Blick %+.0f°)" % [wer.daten["id"], i + 1, w])
+		await _warte(MOMENT_S * 1.5)
+	print("FILM2199 dorf Rumpf %.1f° vom Anfang" % rad_to_deg(angle_difference(r0, wer.rotation.y)))
+
+
+func _kampf(foe: String) -> void:
+	var p = Probe.new()
+	p.hero_cls = "FIGHTER"
+	p.merc_cls = "CLERIC"
+	p.foe = foe
+	root.add_child(p)
+	await process_frame
+	p._start(7)
+	for i in 4:
+		await process_frame
+	var kf = p.fight
+	if not Signatur.wache(kf, self, "Film 2199"):
+		return
+	kf.ui.visible = false
+	while kf.verhuellt:
+		await process_frame
+	await _warte(2.0)
+	var f = null
+	for id in kf.figures:
+		if f == null and kf.figures[id].fighter.monster != null:
+			f = kf.figures[id]
+	var h = kf.figures["hero"]
+	spur = f
+	var name := "Wolf" if foe == "WOLVES" else "Goblin (Zweibeiner)"
+	_seite(f, 3.0 * f._scale() + 1.5, 1.0)
+	_sage("%s in Ruhe" % name)
+	await _warte(MOMENT_S)
+	for w in [5.0, 15.0]:
+		for i in 3:
+			var d: float = w if i % 2 == 0 else -w
+			var rel: Vector3 = h.position - f.position
+			rel = rel.rotated(Vector3.UP, deg_to_rad(d))
+			h.position = f.position + rel
+			h.home = h.position
+			_sage("%s: Ziel %d/3 um %.0f° versetzt" % [name, i + 1, w])
+			var r_vor: float = f.rotation.y
+			await _warte(MOMENT_S)
+			print("FILM2199 %s %.0f° Moment %d: Rumpf %.1f° gedreht" % [name, w, i + 1, rad_to_deg(angle_difference(r_vor, f.rotation.y))])
