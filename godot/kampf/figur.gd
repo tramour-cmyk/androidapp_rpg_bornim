@@ -2019,6 +2019,23 @@ func _folge(tw: Variant, von: Vector3, schritte: Array, anlauf := false, spur: V
 	var y := rotation.y
 	var v := maxf(_mps("Gehen") if fighter.monster != null else (_held_mps(_gang_ss("Gehen")) if kauf else WALK_MPS), 0.1)
 	var gehen := anim != null and anim.has_animation("Gehen")
+	# 2188.4 (Sokrates 03.12., 09:52 zu Ü10, Regel 348.12): auf langem Weg (vorwärts weiter als RUN_FROM) rennt ein Tier; rückwärts
+	# geht es immer
+	var nm := "Gehen"
+	if fighter.monster != null:
+		var vor_m := 0.0
+		var pv := von
+		for st: Array in schritte:
+			if st[2] == "angriff":
+				continue
+			var qv := Vector3((st[0] as Vector3).x, von.y, (st[0] as Vector3).z)
+			var wv := Vector2(qv.x - pv.x, qv.z - pv.z)
+			if wv.length() >= 0.01 and absf(rad_to_deg(angle_difference(atan2(wv.x, wv.y), float(st[1])))) <= 90.0:
+				vor_m += wv.length()
+			pv = qv
+		nm = _gangart(vor_m)
+	var v_renn := maxf(_mps(nm), 0.1) if nm != "Gehen" else v
+	var renn := nm != "Gehen" and anim != null and anim.has_animation(nm)
 	for st: Array in schritte:
 		if st[2] == "angriff":
 			continue
@@ -2041,10 +2058,11 @@ func _folge(tw: Variant, von: Vector3, schritte: Array, anlauf := false, spur: V
 		t += _folge_dreh(tw, y, y_geh, spur, t, p)
 		y = y_geh
 		var k := RUECK_TEMPO if rueck else 1.0
-		if gehen and tw != null:
-			var tg := float(tempo.get("Gehen", 1.0)) if fighter.monster != null else 1.0
-			tw.tween_callback(func(): anim.play("Gehen", 0.12, -tg * k if rueck else tg * k))
-		var dauer := w.length() / (v * k)
+		var n_geh := nm if renn and not rueck else "Gehen"
+		if (gehen or n_geh != "Gehen") and tw != null:
+			var tg := float(tempo.get(n_geh, 1.0)) if fighter.monster != null else 1.0
+			tw.tween_callback(func(): anim.play(n_geh, 0.12, -tg * k if rueck else tg * k))
+		var dauer := w.length() / ((v_renn if n_geh != "Gehen" else v) * k)
 		var p0 := p
 		if tw != null:
 			tw.tween_method(func(x: float): position = p0.lerp(q, x), 0.0, 1.0, dauer)
