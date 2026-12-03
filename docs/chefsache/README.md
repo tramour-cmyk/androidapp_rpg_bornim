@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 08:42, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 09:41, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -77,7 +77,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 |---|---|---|---|---|---|---|
 | 1 | 2188.2 | Kampf | 2188 Schritt 2 Teil 2: Ebene rechnet allein | M | 2 Kampf | startbar |
 | 2 | 2188.3 | Kampf | 2188 Schritt 3: Draufsicht-Film aus der Spiel-Ebene | M | 2 Kampf | startbar |
-| 3 | 2188.5 | Kampf | 2188 Schritt 2 Teil 3: 3D liest die Punkte der Ebene ab | M | 2 Kampf | in Arbeit |
+| 3 | 2188.5 | Kampf | 2188 Schritt 2 Teil 3: 3D liest die Punkte der Ebene ab | M | 2 Kampf | startbar |
 | 4 | 2199 | Kampf | Drehen nur mit Schritten: jede Drehung auf der Stelle aller Figuren mit Drehani… | M | 2 Kampf | in Arbeit |
 | 5 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
 | 6 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
