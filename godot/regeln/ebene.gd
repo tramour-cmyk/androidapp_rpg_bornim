@@ -548,6 +548,7 @@ func _sync() -> void:
 			f.k = f.k.duplicate()
 			for n in ["r", "laenge", "vorn"]:
 				f.k[n] = float(f.k[n]) * sk
+			f.hoehe *= sk     # Sokrates 03.12., 09:49 (2188.4-Ü8 (1)): Form je Figur ganz, auch die Höhe
 
 
 ## 2188.4: Schrittfolge je Figur seit der letzten Meldung: [Punkt, Blick, Handlung]; „angriff“ markiert den Punkt, von dem der
