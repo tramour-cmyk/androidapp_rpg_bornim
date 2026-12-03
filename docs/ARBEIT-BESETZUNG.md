@@ -7,6 +7,5 @@
 | Rolle | Sitzung | Vorgang | Zweig | seit |
 |---|---|---|---|---|
 | Sokrates | [Sokrates – Leitung (03.12.)](https://claude.ai/code/session_01Hmoj78ZPSNri1DaRDXaxJ4) | Betrieb | – | 03.12., 19:24 |
-| Kampf | [Britta – in Arbeit – 2188.4 – 3D spielt nur ab](https://claude.ai/code/session_01Hmoj75V2RCTL4N4wQm1MuD) | 2188.4 | – | 03.12., 22:03 |
 | Prüfer | [Axel – Prüfer – frei](https://claude.ai/code/session_01Hmoj768MjeeUoZbytLbacB) | Betrieb | – | 03.12., 22:41 |
 | Disponent | [Disponent – Büro (03.12., 22:42)](https://claude.ai/code/session_01Hmoj77UrJkiHEVxYpidsHa) | Betrieb | – | 03.12., 22:43 |
