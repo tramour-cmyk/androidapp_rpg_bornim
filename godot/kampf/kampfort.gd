@@ -1459,7 +1459,14 @@ func _play_say(e: Dictionary) -> void:
 			fig.setup(f, self)
 			add_child(fig)
 			figures[f.id] = fig
-			fig.snap_to(_ebene_ort(f, e) + facing(true) * -3.0)
+			# 2188.4-Ü30: er erscheint, wo die Ebene ihn erscheinen lässt (Schritt „erscheint“), und geht ihre Schritte zum Punkt
+			var ew: Array = _wege_welt(e.get("wege", {}).get(f.id, []))
+			if not ew.is_empty() and ew[0][2] == "erscheint":
+				fig.snap_to(ew[0][0])
+				fig.rotation.y = float(ew[0][1])
+				fig.ebene_folge(ew)
+			else:
+				fig.snap_to(_ebene_ort(f, e) + facing(true) * -3.0)
 	var actor = e.actor
 	var target = e.target
 	var by = mars.find(actor) if actor != null else null

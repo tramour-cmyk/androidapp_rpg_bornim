@@ -2503,6 +2503,8 @@ func _summon(by: Fighter) -> void:
 	numbered[m.id] = maxi(numbered.get(m.id, 0), g.nr)
 	all.append(g)
 	order.insert(order.find(by) + 1, g)
+	if _ebene_an():
+		_ebene().einlauf(g)     # 2188.4-Ü30: die Ebene rechnet den Einlauf als Schritte, das Bild spielt ab (kampfort snap_to)
 	_say(fmt(X.MSG72_ANSWERS, lang, [[m.de, m.en][lang]]), g.id)
 	announce(g)
 	_say_announce(g)     # 986 (2): auch der Gerufene sagt im Bericht an (und bringt so seine Eingebung)
@@ -2931,6 +2933,8 @@ func _gegenwirkung(f: Fighter, t: Fighter, typ) -> void:
 		g.nr = maxi(top, t.nr) + 1
 		all.append(g)
 		order.insert(order.find(t) + 1, g)
+		if _ebene_an():
+			_ebene().einlauf(g)     # 2188.4-Ü30: wie der Gerufene, die Ebene rechnet den Einlauf, das Bild spielt ab
 		_say(MSG870_GEGEN_SCHLEIM[lang], t.id, g.id)
 		announce(g)
 		_say_announce(g)     # 986 (2): auch der abgespaltene Schleim sagt im Bericht an

@@ -12,7 +12,7 @@ const GLEICH := 0.001     # Rechengenauigkeit, keine Spielzahl
 const SUCHE_GRAD := 10.0     # Suchschritt um das Ziel und beim Ausweichen, Rechengenauigkeit
 const AUSWEICH_GRAD := [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 80.0, -80.0]
 ## 2188.4 (Chef 02.12., 12:00, „3D spielt nur ab“): diese Handlungen sind Schritte, die das Bild abspielt (wege)
-const WEG_HANDLUNGEN := ["heranruecken", "ausweichen", "absetzen", "seitschritt"]
+const WEG_HANDLUNGEN := ["heranruecken", "ausweichen", "absetzen", "seitschritt", "einlauf"]
 
 
 class Figur:
@@ -707,6 +707,29 @@ func weiche(x: RefCounted, von: RefCounted) -> Array:
 		mars.arena_punkte[f.id] = f.p
 		blicke[f.id] = f.blick
 	return w
+
+
+## 2188.4-Ü30 (Sokrates 03.12., 15:00 zu Frage Ute 14:58, (a)): der Gerufene (Hilfe rufen) erscheint [hinten_m] hinter seinem Punkt
+## (wie bisher im Bild, vom Feind weg) und geht Schritt für Schritt zum Punkt, mit Ausweichen, Blick in Gehrichtung; erster Schritt
+## „erscheint“ (dort steht er, das Bild setzt ihn hin). Ist der Weg versperrt, bleibt er, wo er steht, und das ist sein Punkt
+func einlauf(x: RefCounted, hinten_m := 3.0) -> void:
+	if x == null:
+		return
+	_sync()
+	var f := finde(x.id)
+	if f == null:
+		return
+	fall = "kampf"
+	var ziel := f.p
+	f.p = ziel + Vector2(hinten_m if f.seite == "FOES" else -hinten_m, 0.0)
+	f.blick = (ziel - f.p).angle()
+	_log("erscheint", f)
+	_schritt_merken(f, "erscheint")
+	var zum := func(_q: Vector2) -> float: return (ziel - f.p).angle()
+	for i in 99:
+		if f.p.distance_to(ziel) < GLEICH or schritt(f, ziel, "einlauf", zum, not im_rand(kapsel(f)), true) == "":
+			break
+	_zurueck()
 
 
 ## Flucht von [x] bis zum Rand
