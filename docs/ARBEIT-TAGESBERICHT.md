@@ -5,7 +5,7 @@ Ein Bericht am Morgen (448, Chef 01.11., 11:09: „448 mach es so“), ersetzt d
 ## Zehn Zeilen
 
 <!-- zahlen -->
-**Stand 03.12., 07:47** (Werkzeug `tools/tagesbericht.py`)
+**Stand 03.12., 07:49** (Werkzeug `tools/tagesbericht.py`)
 
 | # | Kennzahl | heute | Bemerkung |
 |---|---|---|---|
@@ -18,11 +18,11 @@ Ein Bericht am Morgen (448, Chef 01.11., 11:09: „448 mach es so“), ersetzt d
 | 7 | Geld | Woche unbekannt; gestern 399 $ Rechenwert, Spiel 47 %; **Bitte Bild der Nutzung** (Anteil der Woche in Prozent; solange die Niederlassung ruht, nur vom Account Max) | Rechenwert = Listenpreis der Sitzungen, kein echtes Geld (Abo pauschal) |
 | 8 | Von dir zuerst gefunden | Film zeigt nicht die gemeldete Lage, 02.12., 11:24 („Wie kann das passieren?“), daraus 2186; Elf schießt über Halbling und Zwerg, 12:08, in 2188 (Schussbahn mit Höhe); Drehung auf der Stelle im Film 2179 („keine Playmobil-Figuren“), 21:33, daraus 2199; Meldung Sokrates 04:28 zu 2182 falsch, 03.12., 06:13 👎 … (ganz unter „Eingaben“) | Woche, zählt Diogenes montags |
 | 9 | Größtes Risiko | die Kette 2188 (Ebene zuerst) hat mit 2188, 2188.2 und 2188.3 schon 54,92 $ gekostet, 2188.2 steckt fest und Schritt 4 (2188.4, 3D spielt nur ab) ist nicht begonnen; daran hängen 709 (123,48 $), 2181 und 2200 (Vorgangsliste 03.12., 07:45). |  |
-| 10 | Läufe | 24 h **99 % grün** (764 von 774), **33 min in roten Läufen** (2 % der Laufzeit), **36,9 Läufe je erledigtem Spielvorgang** (weiter unter der Tabelle) | alle Bau- und Testläufe ohne abgebrochene; je Spielvorgang = Läufe geteilt durch erledigte oder abgenommene Vorgänge des Spiels, ohne verworfene (1659) |
+| 10 | Läufe | 24 h **99 % grün** (767 von 777), **33 min in roten Läufen** (2 % der Laufzeit), **37,0 Läufe je erledigtem Spielvorgang** (weiter unter der Tabelle) | alle Bau- und Testläufe ohne abgebrochene; je Spielvorgang = Läufe geteilt durch erledigte oder abgenommene Vorgänge des Spiels, ohne verworfene (1659) |
 | 11 | Fristen | Testbitten über 5 Tage **0**; Fragen an dich ohne Antwort **1** (älteste 2182-steckt, 0 Tage); Vorgänge ohne Auftrag über 1 Tag **297** (26.1, 30, 39, 41.2, 45 …); unter „Unveröffentlicht“ **151** Einträge (weiter unter der Tabelle) | Testbitte 5 Tage (A13), Vorgang ohne Auftrag 1 Tag (A3, erst nach der Umstellung), Frage an dich ohne Frist (L-O16); Release nur auf dein Wort |
 | 12 | Ausführlich | [Abnahmeliste und Stand](PROJEKTPLAN.md) |  |
 
-- Zeile 10 (Läufe), weiter: 7 Tage 94 % grün (1114 von 1185), 856 min in roten Läufen (7 % der Laufzeit), 20,4 Läufe je erledigtem Spielvorgang; rot 24 h nach Team: sonstige 10; Buildzweige 24 h: keine Läufe; rote Tests 48 h: wolf_mess_438 3×, dreh_1072 3×, aufschlag_2024 1×, pruefliste_1020 1×; APK-Läufe 24 h: **5**, Ø **4 min** (min 4, max 5), vorgerendert **5 von 5**
+- Zeile 10 (Läufe), weiter: 7 Tage 94 % grün (1117 von 1188), 856 min in roten Läufen (7 % der Laufzeit), 20,5 Läufe je erledigtem Spielvorgang; rot 24 h nach Team: sonstige 10; Buildzweige 24 h: keine Läufe; rote Tests 48 h: wolf_mess_438 3×, dreh_1072 3×, aufschlag_2024 1×, pruefliste_1020 1×; APK-Läufe 24 h: **5**, Ø **4 min** (min 4, max 5), vorgerendert **5 von 5**
 - Zeile 11 (Fristen), weiter: letztes Release v0.1.867 vor **46 Tagen**
 
 | Rolle | offen | davon Muss | startbar | erledigt 24 h | erledigt 7 Tage |
@@ -74,7 +74,7 @@ Ein Bericht am Morgen (448, Chef 01.11., 11:09: „448 mach es so“), ersetzt d
 
 Von Hand (Tagesbericht-Routine, 448), das Werkzeug übernimmt sie in die Zeilen 3, 8, 9.
 
-- Wo stehen wir: Oben in deiner Arbeitsreihe steht weiter der Kampf, seit 02.12., 12:00 mit „Ebene zuerst“ (2188) als Fundament; seit dem letzten Bericht (02.12., 10:40) hast du die Regelseite 2188 gebilligt (13:14), 2188.1 (Tafeln, 20:58), 1564 (16:45) und 2179 (Blick zum Gegner, 06:11 B, auf `main` 06:48) abgenommen, 2196 (Gegnerhöhen bleiben) und 1720 (Lösung 3 m bleibt) geschlossen; als Nächstes nach deiner Reihe 22:33: 2188.2 fertig, 2188.3 Draufsicht-Film, 2188.5, 2188.4, daneben 2199 (Drehen mit Schritten, Kopf bei kleinen Wendungen), danach 2182 (Vorgangsarchiv 02.12., 12:00–22:33, 03.12., 06:11–07:34).
+- Wo stehen wir: Oben in deiner Arbeitsreihe steht weiter der Kampf, seit 02.12., 12:00 mit „Ebene zuerst“ (2188) als Fundament; seit dem letzten Bericht (02.12., 10:40) hast du die Regelseite 2188 gebilligt (13:14), 2188.1 (Tafeln, 20:58), 1564 (16:45) und 2179 (Blick zum Gegner, 06:11 B, auf `main` 06:48) abgenommen, 2196 (Gegnerhöhen bleiben) und 1720 (Lösung 3 m bleibt) geschlossen; als Nächstes nach deiner Reihe 22:33: 2188.2 (Ebene rechnet allein) fertig, 2188.3 (Draufsicht-Film), 2188.5 (3D liest Punkte der Ebene), 2188.4 (3D spielt nur ab), daneben 2199 (Drehen mit Schritten, Kopf bei kleinen Wendungen), danach 2182 (Griff der übrigen Waffen) (Vorgangsarchiv 02.12., 12:00–22:33, 03.12., 06:11–07:34).
 - Von dir zuerst gefunden: Film zeigt nicht die gemeldete Lage, 02.12., 11:24 („Wie kann das passieren?“), daraus 2186; Elf schießt über Halbling und Zwerg, 12:08, in 2188 (Schussbahn mit Höhe); Drehung auf der Stelle im Film 2179 („keine Playmobil-Figuren“), 21:33, daraus 2199; Meldung Sokrates 04:28 zu 2182 falsch, 03.12., 06:13 👎 (Nachricht 5383, Grund noch offen); Größe je Monsterart zentral statt Faktor im Code, 07:39, daraus 2200 (Vorgangsarchiv 02.12., 03.12.; Notizen 03.12., 07:42).
 - Größtes Risiko: die Kette 2188 (Ebene zuerst) hat mit 2188, 2188.2 und 2188.3 schon 54,92 $ gekostet, 2188.2 steckt fest und Schritt 4 (2188.4, 3D spielt nur ab) ist nicht begonnen; daran hängen 709 (123,48 $), 2181 und 2200 (Vorgangsliste 03.12., 07:45).
 - Fehlt (03.12., 07:46): Zeile 7 Woche, weil kein Bild der Nutzung vorliegt; Zeile 2 „abgenommen 0, gebaut 0“ zählt nur Roadmap-Punkte (PROJEKTPLAN), nicht B304; Rollentabelle und Zeile 5 führen alte Rollen mit 0, bekannt als 1969 und 2138.
