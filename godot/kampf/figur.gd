@@ -2154,11 +2154,17 @@ func glide_to(p: Vector3, eigener_zug := false) -> void:
 		return
 	home = p
 	# 717.1 A (F8): ein Gegner rückt erst in seinem eigenen Zug an den neuen Platz (zurueck_in_reihe), nicht mitten im Zug eines anderen
-	if _bleib_717() and (not eigener_zug or _platz_besetzt()):
+	# 2188.4-Ü25 (ablesen_2188 mit Kaufmodellen RATS Seed 2: die Ebene ließ Ratte 3 im Zug des Söldners heranrücken, das Bild hielt
+	# sie nach 717.1 A bis zu ihrem Zug am Start, 4,4 m neben ihrem Punkt): hat die Ebene Schritte dorthin gerechnet, geht er sie jetzt
+	if _bleib_717() and (not eigener_zug or _platz_besetzt()) and _schritte_zu(p).is_empty():
 		platz_neu = true
 		return
 	_dreh_ab()
 	if tween and tween.is_running():
+		# 2188.4-Ü25 (ablesen_2188 mit Kaufmodellen RATS Seed 2: Ratte 3 stand in einem Tween ohne Gang (Warten, Ruhe), als die Ebene
+		# sie heranrücken ließ; das Bild ließ die Schritte liegen, 4,4 m neben ihrem Punkt): ohne Gang geht er die Schritte der Ebene
+		if gang == "" and not down and _folge_heim() >= 0.0:
+			return
 		# 717 C (wolf_mess_438: Wolf 1 rückte zu seinem alten Platz, im selben Augenblick tauschte Wolf 3 mit ihm, er kam vorn an, sein
 		# neuer Platz war hinten): wer gerade in die Reihe rückt, geht gleich zum neuen Platz
 		if _bleib_717() and gang == "heim" and weg.has("Gehen") and not down:

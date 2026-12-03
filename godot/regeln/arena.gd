@@ -59,7 +59,9 @@ static func punkt(mars: Mars, f: Mars.Fighter) -> Vector2:
 ## Gegner im Überfall stehen näher
 static func start_punkt(mars: Mars, f: Mars.Fighter) -> Vector2:
 	var S: Dictionary = w()["start_je_platz"]
-	var allein: bool = mars.all.filter(func(x: Mars.Fighter) -> bool: return x.side == f.side and x.standing() and x.place.x == f.place.x).size() <= 1
+	# 2188.4-Ü25 (ablesen_2188 mit Kaufmodellen RATS Seed 4/5: fiel der Nachbar, bevor einer ging, wurde er „allein“ und sein Punkt
+	# sprang ohne Schritt 1,2–1,7 m, das Bild blieb stehen): „allein“ zählt die Aufstellung, auch Gefallene; der Startpunkt bleibt
+	var allein: bool = mars.all.filter(func(x: Mars.Fighter) -> bool: return x.side == f.side and x.place.x == f.place.x).size() <= 1
 	var k := "%s:%s:%s" % [f.side, "hinten" if f.place.x == 1 else "vorn", "allein" if allein else str(f.place.y)]
 	var p := Vector2(float(S[k][0]), float(S[k][1]))
 	if f.side == "FOES":
