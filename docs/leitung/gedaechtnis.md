@@ -22,9 +22,7 @@ Sitzung: siehe Übergabe.
 
 ## Offene Fäden
 
-- Beim Chef: Meldeweg (Telegram 17:49, zweimal gegengeprüft, trägt): 👍 = Weckzeilen-Satz ins Feld Zurück (Arbeitsplaner.md Punkt 7). Ursache: Lauf 13:43–16:33 aus, Disponent und Wache meldeten nicht laut (Kern Büro:3, Wache:7; ihnen gesagt 17:50).
 - Bei jeder Chefnachricht: list_sessions und `uebergabe.py offen Sokrates` lesen (2188.1-Ü8 18:19–19:50, 2193-Ü6 21:10–21:19 ungesehen; Sperre im Stop-Haken beim Chef, Telegram 21:21).
-- Reihe: 2188.4 (Platz 1), 2199 (Platz 2, 50 $); danach 2202, 2200; neuer Vorgang Figur: 15 Arten ohne Drehbewegung.
 - Wurfmittel-Vorlage (Chef 13:14: trifft Wurf immer?) noch offen.
 - 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build sichten.
 
