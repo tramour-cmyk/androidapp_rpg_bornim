@@ -150,15 +150,22 @@ static func luecke_kapsel(pf: Vector2, kf: Dictionary, pt: Vector2, kt: Dictiona
 
 
 ## Modell einer Figur: Gegner ihre Art (werte.json kennungen; Kit im Kampf unbekannt: Median der Kits), Menschengestalt nach ihrer
-## Hauptwaffe (held:…:<waffe>; Held und Söldner gleich gemessen); "" ohne Messung
+## Hauptwaffe (held:…:<waffe>; Held und Söldner gleich gemessen); "" ohne Messung. 2188.3 (Hinweis Fritz 02:36): Söldner (id
+## „merc“) als soeldner:…, Klasse aus dem Blatt („cls“, Probeblätter), sonst der erste Eintrag mit der Waffe wie bisher
 static func modell(f: Mars.Fighter) -> String:
 	if f.monster != null:
 		return String(Brs.kennung(String(f.monster.get("id", ""))).get("art", ""))
 	var mw: Variant = f.main_weapon()
 	var wid := "" if mw == null else str(mw.id)
-	for k: String in w().get("kapsel_je_art", {}):
-		if k.begins_with("held:") and k.ends_with(":" + wid):
-			return k
+	var je: Dictionary = w().get("kapsel_je_art", {})
+	var rolle := "soeldner" if f.id == "merc" else "held"
+	var cls := "" if f.hero == null else String(f.hero.get("cls", ""))
+	if je.has("%s:%s:%s" % [rolle, cls, wid]):
+		return "%s:%s:%s" % [rolle, cls, wid]
+	for vor: String in [rolle + ":", "held:"]:
+		for k: String in je:
+			if k.begins_with(vor) and k.ends_with(":" + wid):
+				return k
 	return ""
 
 

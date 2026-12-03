@@ -580,6 +580,68 @@ func zug(x: RefCounted, ziel: RefCounted) -> void:
 	_zurueck()
 
 
+## 2188.3 (Nein Fritz 02:36): zu jedem Angriff des MARS ein Urteil der Ebene. Steht als letzte Zeile schon ein Urteil von [x] über
+## [ziel] (lage, schuss, kein_schuss aus zug), nichts; sonst eine Zeile „lage“ an der jetzigen Stellung, ohne Bewegung: Fernkämpfer
+## in Schussweite mit freier Bahn, sonst der Nahangriff (trifft); ohne Nahangriff treffer=nein grund=kein_nahangriff
+func lage_angriff(x: RefCounted, ziel: RefCounted) -> void:
+	if x == null or ziel == null or _urteil_da(x.id, ziel.id):
+		return
+	_sync()
+	_start_zeilen()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null:
+		return
+	fall = "kampf"
+	if x.ranged() and f.fern >= 0.0:
+		var ja := _in_weite(f, t, f.fern) and bahn(f, t) == ""
+		_log("lage", f, "ziel=%s treffer=%s art=schuss" % [t.id, "ja" if ja else "nein"])
+		return
+	var a := bester(f)
+	if a.is_empty():
+		_log("lage", f, "ziel=%s treffer=nein grund=kein_nahangriff luecke=%.2f" % [t.id, luecke_vorn(f, t)])
+		return
+	_log("lage", f, "ziel=%s treffer=%s luecke=%.2f" % [t.id, "ja" if trifft(f, a, t) else "nein", luecke_vorn(f, t)])
+
+
+## 2188.3: Zauber [name] von [x] auf [ziel]: Schussweite aus werte.json schussweite_je[name] (Regelseite 3: Zauber wie Bogen) und
+## freie Bahn; ohne Eintrag treffer=nein grund=keine_schussweite (die Ebene kennt den Zauber nicht). Ohne Bewegung
+func zauber_lage(x: RefCounted, ziel: RefCounted, name: String) -> void:
+	if x == null or ziel == null:
+		return
+	_sync()
+	_start_zeilen()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null:
+		return
+	fall = "kampf"
+	var n := name.replace(" ", "_")
+	var weite: Variant = W()["schussweite_je"].get(name, null)
+	if weite == null:
+		_log("lage", f, "ziel=%s treffer=nein grund=keine_schussweite angriff=%s" % [t.id, n])
+		return
+	var ja := _in_weite(f, t, float(weite)) and bahn(f, t) == ""
+	_log("lage", f, "ziel=%s treffer=%s angriff=%s art=zauber" % [t.id, "ja" if ja else "nein", n])
+
+
+func _in_weite(f: Figur, t: Figur, weite: float) -> bool:
+	return Arena.punkt_kapsel(f.p, kapsel(t)) - float(kapsel(t)[2]) <= weite + GLEICH
+
+
+## letzte Zeile ein Urteil von [fid] über [tid]?
+func _urteil_da(fid: String, tid: String) -> bool:
+	if protokoll.is_empty():
+		return false
+	var z: String = protokoll[-1]
+	if not z.contains(" figur=%s " % fid):
+		return false
+	for h: String in ["lage", "schuss", "kein_schuss"]:
+		if z.contains(" handlung=%s " % h) and (z.contains(" ziel=%s " % tid) or z.ends_with(" ziel=%s" % tid) or z.contains(" statt=%s " % tid)):
+			return true
+	return false
+
+
 ## Flucht von [x] bis zum Rand
 func fliehe(x: RefCounted) -> void:
 	_sync()

@@ -8,8 +8,10 @@ eines Bildes macht ebene_tafel_2188.feld.
   python3 tools/ebene_film_2188.py AUSGABE.txt --waehle   # Seed je Kampf nach der Regel (Auftrag 2188.3 5d), nur Ausgabe
 
 Je Schritt ein Bild; Zug der Figur gelb umrandet, Weg des laufenden Zugs als Spur; Angriff als Linie mit Ergebnis („trifft“,
-„verfehlt“), rot, wenn MARS trifft und die Ebene in ihrer Zeile „lage“ nicht; Gefallene grau; Lebensbalken aus der MARS-Zeile;
-Kopfzeile Kampf, Runde, Seed, Commit. Hochformat 720 × 1280, je Kampf höchstens 30 s, MP4 (H.264).
+„verfehlt“), rot, wenn MARS trifft und das Urteil der Ebene in der MARS-Zeile (ebene=…, vom Lauf aus der Zeile lage/schuss
+gelesen) nicht „ja“ ist; Gefallene grau; Lebensbalken aus der MARS-Zeile; Kopfzeile Kampf, Runde, Seed, Commit (aus der Zeile
+„COMMIT“ der Ausgabe, muss HEAD sein). Hochformat 720 × 1280, je Kampf höchstens 30 s, MP4 (H.264).
+Behauptung: rote Treffer über die ganze Ausgabe = „MARS ohne Ebene“ der Zeile FILM2188 des Laufs, sonst Abbruch.
 """
 import argparse
 import math
@@ -28,6 +30,8 @@ W, H = 720, 1280
 FELD_H = 640
 HOECHSTENS_S = 30
 SCHRITTE = ("heranruecken", "ausweichen", "absetzen", "flucht", "seitschritt")
+URTEIL = {"nein": "trifft nicht", "nein:keine_schussweite": "Zauber ohne Schussweite", "nein:kein_schuss": "kein Schuss",
+          "nein:anderes_ziel": "schießt auf ein anderes", "nein:kein_nahangriff": "kein Nahangriff"}
 
 
 def felder(zeile):
@@ -57,14 +61,32 @@ def kaempfe(pfad):
     return out
 
 
+def rot(d):
+    """MARS-Zeile: Treffer, den die Ebene nicht gibt (Urteil ebene=… nicht ja)."""
+    return d.get("wurf") == "ja" and int(d.get("schaden", 0)) > 0 and "ebene" in d and d["ebene"] != "ja"
+
+
+def zaehlung(pfad, ks):
+    """Kopfzeilen COMMIT und FILM2188 der Ausgabe, Zahl der roten Treffer über alle Kämpfe, Zahl „MARS ohne Ebene“ des Laufs."""
+    kopf = {}
+    for z in open(pfad, encoding="utf-8"):
+        if z.startswith("COMMIT ") or z.startswith("FILM2188 "):
+            kopf[z.split()[0]] = z.strip()
+    n_rot = sum(1 for k in ks.values() for _, art, d in k["zeilen"] if art == "MARS" and rot(d))
+    lauf = kopf.get("FILM2188", "")
+    soll = int(lauf.split("MARS ohne Ebene ")[1].split(",")[0]) if "MARS ohne Ebene " in lauf else None
+    return kopf, n_rot, soll
+
+
 def arten(kampf):
-    """Handlungsarten eines Kampfs: heranrücken, angriff (MARS-Wurf zwischen den Seiten), flucht."""
+    """Handlungsarten eines Kampfs: jede Handlung der Ebene außer start und lage (Aufstellung, Urteil), fort zählt als flucht,
+    dazu angriff (MARS-Wurf zwischen den Seiten)."""
     seite = {}
     a = set()
     for _, art, d in kampf["zeilen"]:
         if art == "EBENE" and "figur" in d:
             seite[d["figur"]] = d["seite"]
-            if d["handlung"] in ("heranruecken", "flucht", "fort", "ausweichen", "absetzen", "schuss"):
+            if d["handlung"] not in ("start", "lage"):
                 a.add({"fort": "flucht"}.get(d["handlung"], d["handlung"]))
         if art == "MARS" and d.get("wurf") == "ja" and seite.get(d["figur"]) and seite.get(d["ziel"]) and seite[d["figur"]] != seite[d["ziel"]]:
             a.add("angriff")
@@ -88,7 +110,6 @@ def bilder(kampf, schluessel, seed, commit, schrift, klein, gross):
     tot = set()
     spur = []         # EBENE-Zeilen des laufenden Zugs
     am_zug = None
-    lage = {}
     runde = 1
     hindernisse = []
     out = []
@@ -140,7 +161,7 @@ def bilder(kampf, schluessel, seed, commit, schrift, klein, gross):
         if unten:
             verlauf.append(unten)
         g.text((12, H - 150), "blau Gruppe, rot Gegner, grau gefallen; gelber Ring: am Zug;\nPunkte: Weg dieses Zugs (je 0,7 m); "
-               "Pfeil: Blick; orange: Reichweite;\nLinie: Angriff, rot = MARS trifft, die Ebene sagt „trifft nicht“\n"
+               "Pfeil: Blick; orange: Reichweite;\nLinie: Angriff, rot = MARS trifft, die Ebene nicht\n"
                "(bekannt, Code folgt); grüner Balken: Leben", fill=(60, 60, 60), font=klein)
         out.append((bild, nr))
 
@@ -170,8 +191,6 @@ def bilder(kampf, schluessel, seed, commit, schrift, klein, gross):
                     spur = []
             else:
                 stand[f] = d
-                if h == "lage":
-                    lage[f] = d
         else:
             runde = int(d.get("runde", runde))
             # Gefallene: grau im Bild, in dem sie fallen, danach weg (sonst läge ein Körper unter Stehenden)
@@ -190,10 +209,9 @@ def bilder(kampf, schluessel, seed, commit, schrift, klein, gross):
             if d.get("wurf") == "ja" and a in stand and t in stand and stand[a]["seite"] != stand[t]["seite"]:
                 am_zug, spur = a, []
                 trifft = int(d.get("schaden", 0)) > 0
-                l = lage.get(a)
-                ohne = trifft and l is not None and l.get("ziel") == t and l.get("treffer") == "nein"
+                ohne = rot(d)
                 col = (210, 30, 30) if ohne else ((30, 120, 200) if trifft else (120, 120, 120))
-                text = ("trifft (Ebene: trifft nicht)" if ohne else "trifft") if trifft else "verfehlt"
+                text = ("trifft (Ebene: %s)" % URTEIL.get(d["ebene"], d["ebene"]) if ohne else "trifft") if trifft else "verfehlt"
                 an = stand[a].get("name", a).replace("_", " ")
                 zn = stand[t].get("name", t).replace("_", " ")
                 male(nr, (a, t, text, col), "%s greift %s an: %s%s" % (an, zn, text, ", Schaden %s" % d["schaden"] if trifft else ""))
@@ -213,7 +231,13 @@ def main():
             sd, regel = waehle(ks, k)
             print("WAHL %s Seed %d: %s" % (k, sd, regel))
         return
+    kopf, n_rot, soll = zaehlung(o.ausgabe, ks)
+    print("ROT %d MARS-Treffer ohne Ebene-Treffer in der Ausgabe, Lauf: %s" % (n_rot, soll))
+    if soll is None or soll != n_rot:
+        sys.exit("FALSCH rote Treffer %d, Lauf zählt %s (Zeile FILM2188 fehlt oder anders)" % (n_rot, soll))
     commit = subprocess.run(["git", "rev-parse", "--short=10", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if kopf.get("COMMIT", "").split()[1:2] != [commit]:
+        sys.exit("FALSCH Ausgabe trägt %r, HEAD ist %s: Lauf am Commit neu erzeugen" % (kopf.get("COMMIT"), commit))
     try:
         schrift = ImageFont.truetype("DejaVuSans.ttf", 18)
         gross = ImageFont.truetype("DejaVuSans.ttf", 16)
@@ -233,7 +257,8 @@ def main():
         for j, (b, nr) in enumerate(bs):
             b.save(os.path.join(d, "%05d.png" % j))
             liste_bilder.append(("%s Seed %d Bild %d (%.2f s im Teil, %d je s): Zeile %d" % (k, sd, j + 1, j / fps, fps, nr), 0))
-        print("FILM %s Seed %d: %d Bilder, %d je s, %.1f s, Zeilen %d-%d" % (k, sd, len(bs), fps, len(bs) / fps, bs[0][1], bs[-1][1]))
+        n_k = sum(1 for _, art, d in ks[(k, sd)]["zeilen"] if art == "MARS" and rot(d))
+        print("FILM %s Seed %d: %d Bilder, %d je s, %.1f s, Zeilen %d-%d, rot %d" % (k, sd, len(bs), fps, len(bs) / fps, bs[0][1], bs[-1][1], n_k))
         teil = os.path.join(tmp, "k%d.mp4" % i)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(fps), "-i", os.path.join(d, "%05d.png"), "-c:v", "libx264",
                         "-pix_fmt", "yuv420p", "-r", "30", teil], check=True)

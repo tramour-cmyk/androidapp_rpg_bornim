@@ -2,9 +2,11 @@
 # (GEGNER, Vorgabe WOLVES,GOBLINS; ALLE=1: jeder Schlüssel aus kampf/probe.gd FOES) und Seed (SEEDS, Vorgabe 1-20). Gibt je Kampf
 # alle EBENE-Zeilen von mars.ebene und je MARS-Ereignis eine Zeile „MARS …“ in Reihenfolge aus (AUSGABE=1), daraus zeichnet
 # tools/ebene_film_2188.py den Film. Behauptungen je Kampf und Bild (je Schritt der Ebene): nie zwei Formen überlappt (auch beim
-# Start), Rand nur auf der Flucht, Weg je Zug ≤ Schritte, gleicher Seed gleiche Zeilen. Treffer des MARS, bei denen die Ebene „trifft
+# Start), Rand nur auf der Flucht, Weg je Zug ≤ Schritte, gleicher Seed gleiche Zeilen, jeder Angriff des MARS hat ein Urteil der Ebene
+# (Zeile lage/schuss/kein_schuss über dieses Ziel; die MARS-Zeile trägt es als ebene=…). Treffer des MARS, bei denen die Ebene „trifft
 # nicht“ sagt, zählt der Lauf (bekannt, DESIGN-GEGNER 11a Code folgt), kein Fehler.
-# Gegenprobe FILM_GEGENPROBE=1: der erste Gegner steht beim Start im Helden, der Test muss rot sein.
+# Gegenprobe FILM_GEGENPROBE=1: der erste Gegner steht beim Start im Helden, der Test muss rot sein. FILM_GEGENPROBE=2: die Urteile
+# der Ebene zu Zaubern fehlen (Zeilen lage mit angriff=), der Test muss rot sein (jeder MARS-Angriff hat ein Urteil).
 # Aufruf: godot --headless --path godot -s res://tests/film_ebene_2188.gd   (Exit 0 = alles gut)
 extends SceneTree
 
@@ -19,6 +21,7 @@ var tables: Dictionary
 var monsters := {}
 var skills := {}
 var gegenprobe := OS.get_environment("FILM_GEGENPROBE") == "1"
+var gegenprobe_urteil := OS.get_environment("FILM_GEGENPROBE") == "2"     # Urteile der Ebene zu Zaubern fehlen: rot
 var ausgabe := OS.get_environment("AUSGABE") == "1"
 
 
@@ -105,18 +108,26 @@ func _kampf(k: String, sd: int) -> Dictionary:
 			f.auto = true
 	var zeilen := []
 	var gelesen := [0]     # Array: ein Lambda fängt Zahlen als Wert, nicht als Verweis
+	# Reihenfolge: jede MARS-Meldung merkt beim Entstehen, wie viele EBENE-Zeilen es schon gibt (Rückruf listener); so stehen die
+	# Zeilen der Ebene vor der Meldung, zu deren Zug sie gehören, auch wenn ein Aufruf mehrere Züge spielt (Rudel)
+	m.listener = func(ev: Dictionary) -> void:
+		ev["ebene_n"] = e.protokoll.size()
+		ev["runde_film"] = 1 + int(m.zuege / maxi(1, m.order.size()))
 	var sammle := func(log: Array) -> void:
-		while gelesen[0] < e.protokoll.size():
-			zeilen.append(e.protokoll[gelesen[0]])
-			gelesen[0] += 1
 		for ev: Dictionary in log:
+			while gelesen[0] < mini(int(ev.get("ebene_n", 0)), e.protokoll.size()):
+				zeilen.append(e.protokoll[gelesen[0]])
+				gelesen[0] += 1
 			var a = ev.get("actor")
 			var t = ev.get("target")
 			var hp: Dictionary = ev.get("hp", {})
-			zeilen.append("MARS runde=%d figur=%s ziel=%s tat=%s wurf=%s schaden=%d leben=%s" % [1 + int(m.zuege / maxi(1, m.order.size())), "-" if a == null else str(a),
+			zeilen.append("MARS runde=%d figur=%s ziel=%s tat=%s wurf=%s schaden=%d leben=%s" % [int(ev.get("runde_film", 1 + int(m.zuege / maxi(1, m.order.size())))), "-" if a == null else str(a),
 				"-" if t == null else str(t), "-" if ev.get("cue") == null else str(ev.cue), "nein" if ev.get("roll") == null else "ja",
 				int(ev.get("damage", 0)),
 				",".join(hp.keys().map(func(id): return "%s:%d/%d" % [id, int(hp[id]), m.by_id(id).max_hp if m.by_id(id) != null else 0]))])
+		while gelesen[0] < e.protokoll.size():
+			zeilen.append(e.protokoll[gelesen[0]])
+			gelesen[0] += 1
 	sammle.call(m.start())
 	var n := 0
 	while m.outcome == "ONGOING" and n < 400:
@@ -132,12 +143,18 @@ func _kampf(k: String, sd: int) -> Dictionary:
 	var weg_max := {}
 	for f in e.figuren:
 		weg_max[f.id] = Arena.weg_schritte(f.tempo)
+	# 2188.3 (Nein Fritz 02:36): jeder Angriff des MARS (Wurf zwischen den Seiten) hat ein Urteil der Ebene über dieses Ziel, seit dem
+	# letzten Angriff dieser Figur auf dieses Ziel (lage, schuss, kein_schuss; schuss statt=Ziel heißt: die Ebene schoss auf ein
+	# anderes). Fehlt es, ist das ein Verstoß. Die MARS-Zeile bekommt ebene=ja|nein[:grund], daraus färbt der Film rot
 	var mars_treffer := 0
 	var ebene_treffer := 0
 	var ohne_ebene := 0
 	var fluchten := 0
-	var lage := {}
-	for zl: String in zeilen:
+	var urteil := {}
+	if gegenprobe_urteil:
+		zeilen = zeilen.filter(func(x: String) -> bool: return not (x.contains(" handlung=lage ") and x.contains(" angriff=")))
+	for i in zeilen.size():
+		var zl: String = zeilen[i]
 		var d := _felder(zl)
 		if zl.begins_with("EBENE"):
 			var h := String(d.get("handlung", ""))
@@ -149,18 +166,34 @@ func _kampf(k: String, sd: int) -> Dictionary:
 					verstoesse.append("%s geht %d Schritte, Weg %d" % [id, lauf[id], weg_max.get(id, 0)])
 			elif h in ["lage", "schuss", "kein_schuss", "start"]:
 				lauf[id] = 0
-				if h == "lage":
-					lage[id] = d
+			var x = m.by_id(id)
+			if h == "start" and x != null and x.hero != null:     # Hinweis Fritz 02:36: Modell nach Rolle und Klasse der Figur
+				var soll := "%s:%s:" % ["held" if id == "hero" else "soeldner", String(x.hero.get("cls", ""))]
+				if not String(d.get("modell", "")).begins_with(soll):
+					verstoesse.append("%s Modell %s, Figur %s…" % [id, d.get("modell", ""), soll])
+			if h == "lage":
+				urteil[id + ">" + String(d.ziel)] = "ja" if d.get("treffer") == "ja" else "nein" + (":" + String(d.grund) if d.has("grund") else "")
+			elif h == "schuss":
+				urteil[id + ">" + String(d.ziel)] = "ja"
+				if d.has("statt"):
+					urteil[id + ">" + String(d.statt)] = "nein:anderes_ziel"
+			elif h == "kein_schuss":
+				urteil[id + ">" + String(d.ziel)] = "nein:kein_schuss"
 			elif h == "fort":
 				fluchten += 1
-		elif zl.begins_with("MARS") and int(d.get("schaden", 0)) > 0 and d.get("figur", "-") != "-" and d.get("ziel", "-") != "-" \
-				and d.figur != d.ziel and m.by_id(d.figur) != null and m.by_id(d.ziel) != null and m.by_id(d.figur).side != m.by_id(d.ziel).side:
-			mars_treffer += 1
-			var l = lage.get(d.figur)
-			if l != null and l.get("ziel") == d.ziel and l.get("treffer") == "ja":
-				ebene_treffer += 1
-			elif not m.by_id(d.figur).ranged():
-				ohne_ebene += 1
+		elif zl.begins_with("MARS") and d.get("wurf") == "ja" and d.get("figur", "-") != "-" and d.get("ziel", "-") != "-" \
+				and m.by_id(d.figur) != null and m.by_id(d.ziel) != null and m.by_id(d.figur).side != m.by_id(d.ziel).side:
+			var u: String = urteil.get(d.figur + ">" + d.ziel, "fehlt")
+			urteil.erase(d.figur + ">" + d.ziel)
+			zeilen[i] = zl + " ebene=" + u
+			if u == "fehlt":
+				verstoesse.append("Angriff ohne Urteil der Ebene: " + zl)
+			if int(d.get("schaden", 0)) > 0:
+				mars_treffer += 1
+				if u == "ja":
+					ebene_treffer += 1
+				else:
+					ohne_ebene += 1
 	return {"zeilen": zeilen, "verstoesse": verstoesse, "figuren": m.all.size(), "schritte": schritte, "mars_treffer": mars_treffer,
 		"ebene_treffer": ebene_treffer, "ohne_ebene": ohne_ebene, "fluchten": fluchten, "ausgang": m.outcome}
 

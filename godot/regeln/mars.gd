@@ -1807,6 +1807,8 @@ func _attack_action(f: Fighter, t: Fighter, advantage := false, cover := true):
 ## 870.5: ein Schlag mit der Waffe nur nach dem BRS (_brs_waffe); [mod] einer Kampfhandlung: treffer (Prozentpunkte), schaden
 ## (Faktor), ruestung (Anteil der Rüstung des Ziels)
 func _weapon_attack(f: Fighter, t: Fighter, advantage := false, cover := true, with_weapon = null, mod := {}) -> void:
+	if _ebene_an():     # 2188.3: Urteil der Ebene zu jedem Schlag (nach zug nichts Neues), nur Zeile, ohne Bewegung
+		_ebene().lage_angriff(f, t)
 	var vorher := wucht
 	if wucht == "" and _waffe_schwer(f, with_weapon):
 		wucht = "schwer"
@@ -2746,6 +2748,8 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 ## der Schule (952 D: Evokation Verstand, Heilmagie Wille), kritisch nach Wille und Schule (Heil- und Schutzmagie nie),
 ## Schwäche nach der Schadensart (ohne Art keine), Beistand und Sättigung dazu (sim.py, handlungen.py schlag)
 func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
+	if _ebene_an():     # 2188.3: Urteil der Ebene zu jedem Zauber (Schussweite, Bahn), nur Zeile
+		_ebene().zauber_lage(f, t, String(BrsKampf.w()["zauber"].find_key(z)))
 	var mode := _row_mode(f, t, false)
 	var schule := String(z["schule"])
 	var fert := float(f.b.fert.get(schule, 0))
