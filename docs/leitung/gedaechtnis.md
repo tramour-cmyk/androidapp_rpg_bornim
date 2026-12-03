@@ -31,4 +31,4 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 10:04 `…PyDy41`: 2188.4 Wiebke (Ü10, 18,85/40 $); 2199 Zita (Ü14); 2188.3 und 2182 B vom Chef beantwortet; Antworten des Chefs an Gerda (2182) offen.
+- 03.12., 13:53 `…PyDy41` an Nachfolger: Platz 1 Kampf 2188.4 ab 4bcf753a70 (Ü23: Kaufbau, Kaufmessung; 37,47 $+Silke, Deckel 50, darüber Sparweg melden); Platz 2 Paula 2199-Ü20, danach 2182-Ü16; 2188.6, 2202, 2200 warten auf 2188.4. Stündliche Runde trig_012Dc4JQZwE6vhoEwBqZkHkh zielt auf alte Sitzung: neu anlegen, alte löschen. Kosten je Sitzung: get_session usage.cost_usd.
