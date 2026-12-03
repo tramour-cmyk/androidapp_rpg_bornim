@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 18:53, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 19:24, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,7 +30,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 78 (77) | 33 | 1 | 1 | 37 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 78 (77) | 33 | 1 | 1 | 36 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
 | ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (42) | 25 | 0 | 3 | 7 | 2034 (Figur) Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüs… |
 | ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
 | ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 28 (28) | 0 | 0 | 1 | 5 | 1563 (Welt) Teich in der Höhle am Ufer noch eckig und kantig |
@@ -50,13 +50,13 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | neu | 7 | 30 | 117 | 57 |
 | **netto** (erledigt − neu) | **−2** | **−2** | **+14** | **−15** |
 | Aufträge fertig | 9 | 26 | 119 | 57 |
-| Aufträge mit Prüfer-Ja | 3 | 20 | 96 | 37 |
+| Aufträge mit Prüfer-Ja | 5 | 20 | 98 | 39 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2199](entscheiden/2199-film.md) entscheiden |
+| **Chef** | nichts offen in der Chefsache |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2188.4 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
@@ -96,14 +96,10 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | 19 | 2094 | Werkzeug | bau_am_rechner.py lässt godot/project.godot am Rechner geändert; Gefahr: wird m… | M | 7 Firma | startbar |
 | 20 | 2101 | Werkzeug | notiz.sh Z. 90 schickt Ausgabe von startwarnung.py --pflegen nach /dev/null: WE… | M | 7 Firma | startbar |
 
-Danach 168 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 115.
+Danach 169 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 114.
 ## Zu entscheiden
 
-Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
-
-| Nr. | Vorrang | Bereich | Seit | Was | Wer |
-|---|---|---|---|---|---|
-| [2199](entscheiden/2199-film.md) | **Muss** | E Kampf | 03.12., 18:42 | Drehen nur mit Schritten: Film oder Testbuild | Kampf |
+Nichts offen.
 
 ## Zu billigen
 
@@ -515,12 +511,6 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „star
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
-## Lücken
-
-Vom Werkzeug gefunden (D21.3): steht in der Vorgangsliste, hat hier keine Datei.
-
-Format (Muster: „So geht's“ unten): entscheiden/2199-film.md: fehlt Zeile 1 als Frage mit „?“ am Ende, Frage, Votum, Berührt, Begründung, Sachverhalt, Auswertung, Folgerungen, „Antwort: …“ am Schluss (364, [Muster](MUSTER.md))
-
 ## So geht's
 
 - Je Punkt eine Datei: `entscheiden/<nr>-<stichwort>.md` (Nummer ohne Punkt, z. B. `72s1-gefaehrte-kapitel2.md`) oder `ansehen/t<build>-<stichwort>.md`. Erledigt heißt Datei löschen.
