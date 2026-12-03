@@ -108,12 +108,12 @@ func _dorf() -> void:
 	var r0: float = wer.rotation.y
 	wer.blick = r0
 	_seite(wer, 3.2, 1.3)
-	_sage("Dorfperson %s steht" % wer.daten["id"])
+	_sage("Dorfperson steht")
 	await _warte(MOMENT_S)
 	for i in 3:
 		var w := 15.0 if i % 2 == 0 else 0.0
 		wer.blick = r0 + deg_to_rad(w)
-		_sage("Dorfperson %s: Ziel %d/3 um 15° (Blick %+.0f°)" % [wer.daten["id"], i + 1, w])
+		_sage("Dorfperson: Ziel %d/3 um 15° (Blick %+.0f°)" % [i + 1, w])
 		await _warte(MOMENT_S * 1.5)
 	print("FILM2199 dorf Rumpf %.1f° vom Anfang" % rad_to_deg(angle_difference(r0, wer.rotation.y)))
 
@@ -141,7 +141,7 @@ func _kampf(foe: String) -> void:
 			f = kf.figures[id]
 	var h = kf.figures["hero"]
 	spur = f
-	var name := "Wolf" if foe == "WOLVES" else foe
+	var name: String = "Wolf" if foe == "WOLVES" else Probe.FOES.get(foe, foe)
 	_seite(f, 4.5, 0.8, kf.figures.values())
 	_sage("%s in Ruhe" % name)
 	await _warte(MOMENT_S)
