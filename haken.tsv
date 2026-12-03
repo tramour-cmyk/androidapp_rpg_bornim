@@ -1760,3 +1760,4 @@
 2026-12-03 08:00:09	probelauf	1129 A 3b: `MESS=` gilt nur für eigene Mess- und Testläufe ohne Bild und Film. Für ein Bild oder einen Film `PROBE=<Nr>`; die Laufbremse (1766) gilt nur dafür.	claude/wanda-2199-drehschritt
 2026-12-03 08:34:19	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/wanda-2199-drehschritt
 2026-12-03 08:36:01	probelauf	Laufbremse (1766): Bildlauf erkannt. Vorgang davorsetzen: `PROBE=<Nr> <Befehl>` für Bild oder Film an den Chef, `MESS=<Nr> <Befehl>` für einen eigenen Mess- oder Testlauf (frei, 1129 A 3b).	claude/anna-2188.5-ablesen
+2026-12-03 10:00:21	commit-pruefung	VORGANGSARCHIV.md: neuer Eintrag „2182 B: Griffblätter so an den Chef“ trifft ältere Einträge ohne „ersetzt durch“ (Reihe bleibt, Kampf vor 2182 und 1720); dort „→ ersetzt durch <Nr., Datum>“ anhängen	main
