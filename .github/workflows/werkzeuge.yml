@@ -86,6 +86,7 @@ jobs:
           python3 tools/art_weg_test.py         # 1398-Ü3 (Prüfer 25.11., 21:11): Aussehen zählt nicht als Handypunkt
           python3 -c 'import PIL, numpy' 2> /dev/null || python3 -m pip install -q --break-system-packages pillow numpy  # bildvergleich.py
           python3 tools/bildvergleich.py --test # 1710-Ü3 (Prüfer 25.11., 21:11): Bildvergleich Selbsttest
+          python3 tools/ebene_film_2188_test.py  # 2188.3 Draufsicht-Film: Ausgabe lesen, Seedwahl, Bild je Zeile, rot nur MARS ohne Ebene
           python3 tools/lauf_kern_test.py       # 1923 Startblock, 1986 Sokrates mit Kern Leitung und Gedächtnis
           python3 tools/daumen_1507_test.py     # 1507 kein 👍/👎 in Starts der Abnahme, kein „Fertiges lautlos“
           python3 tools/leitung_test.py         # 1988 Neustart Leitung und Disponent ab 300 Tsd. Token, Warnung einmal je Stunde
