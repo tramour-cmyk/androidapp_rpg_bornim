@@ -1824,7 +1824,9 @@ func _face_sanft() -> void:
 		# anlief, „weicht“; DESIGN-GEGNER.md 4): solange ein anderer seiner Seite anläuft oder beißt, kein Tritt; er dreht danach
 		if eng != "" and _seite_greift():
 			return
-		if eng != "" and fighter.monster != null and not flieht and Engine.get_process_frames() >= _tritt_ab:
+		# 2188.4-Ü25 (ablesen_2188 mit Kaufmodellen RATS/GRIMM/RUDEL: der Tritt stellte die Figur 0,03–0,64 m neben ihren Punkt der
+		# Ebene, eigener Platz im Bild): mit der Ebene (ebene_ziel) kein Tritt; die Drehung bleibt aus wie ohne freien Tritt
+		if eng != "" and fighter.monster != null and not flieht and ebene_ziel == Vector3.INF and Engine.get_process_frames() >= _tritt_ab:
 			beiseite = _dreh_tritt(r0, dw, grenze_d)
 			if beiseite == Vector3.INF:
 				_tritt_ab = Engine.get_process_frames() + 10     # Suche nicht in jedem Bild (Handy)
@@ -2691,7 +2693,8 @@ func _turn_home() -> float:
 		# 2179 (wege_15894 SKELETONS nach Mischen mit main: skel3 trat daheim zweimal beiseite, 0,16 und 0,42 m vom Helden weg, „stur“):
 		# Untote und Krogg setzen sich nicht ab (Arena.setzt_ab), auch nicht mit dem Tritt; sie drehen gekürzt wie vor 2154
 		# 2188.4-Ü12: kein Tritt, solange ein anderer seiner Seite anläuft oder beißt (_seite_greift); er dreht gekürzt
-		if k < 1.0 and not flieht and Arena.setzt_ab(String(fighter.monster.get("id", ""))) and not _seite_greift():
+		# 2188.4-Ü25: mit der Ebene (ebene_ziel) kein Tritt, er bleibt auf seinem Punkt und dreht gekürzt
+		if k < 1.0 and not flieht and ebene_ziel == Vector3.INF and Arena.setzt_ab(String(fighter.monster.get("id", ""))) and not _seite_greift():
 			var erst := false
 			var beiseite := _dreh_tritt(r, dw, g0, false, true)
 			if beiseite == Vector3.INF:
@@ -2763,11 +2766,15 @@ func _bite(other, leap: bool, weiter := 0.0) -> int:
 		r[0].bahn = []
 	# 1284a A (Chef 16.11., 10:11: „Zur-Seite-Treten in 1072 für alle“): ist kein Bissplatz frei und sichtbar, tritt ein Nachbar des
 	# Ziels für den Biss einen halben Schritt zur Seite, wenn das einen freien Platz gibt; geplant wird, als stünde er schon dort
-	var seite: Array = _nachbar_zur_seite(other, leap, weiter, t_warte) if kampfort and fighter.monster != null and other.fighter.monster == null else []
+	# 2188.4-Ü25 (ablesen_2188 mit Kaufmodellen BOARS Seed 2: der Söldner trat 0,50 m zur Seite und blieb dort, neben seinem Punkt der
+	# Ebene): wer die Schritte der Ebene geht (ebene_angriff), greift vom Platz an, den die Ebene frei fand; keiner tritt im Bild
+	# zur Seite oder macht Platz (wie _gasse, 2188.4-Ü12)
+	var mit_ebene := ebene_angriff != Vector3.INF
+	var seite: Array = _nachbar_zur_seite(other, leap, weiter, t_warte) if kampfort and fighter.monster != null and other.fighter.monster == null and not mit_ebene else []
 	# 642 (wolf_mess_438 seit 1072 Schritt 2, Seed 7, zweiter Kampf, Bild 1142, nachgestellt: Wolf 3 hielt seinen Platz am Gegner, Wolf 1 fand
 	# keinen freien Bissplatz und biss 0,31 m in ihm, danach standen beide 120 Bilder ineinander): ist kein Bissplatz frei, macht ein
 	# Rudelgefährte, der am Ziel steht, Platz (ein ruhiger Schritt vom Ziel weg, wie beim Tausch nach hinten), wenn das einen freien gibt
-	if seite.is_empty() and _bleib_717() and kampfort and fighter.monster != null:
+	if seite.is_empty() and _bleib_717() and kampfort and fighter.monster != null and not mit_ebene:
 		var pm: Array = _gefaehrte_macht_platz(other, leap, weiter, t_warte)
 		if not pm.is_empty():
 			var o: Variant = pm[0]
