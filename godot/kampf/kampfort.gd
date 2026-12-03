@@ -1428,6 +1428,7 @@ func _play_say(e: Dictionary) -> void:
 	for id in e.get("wege", {}):     # 2188.4: die Schritte der Ebene, das Bild spielt sie ab (figur.gd ebene_folge)
 		if figures.has(id):
 			figures[id].ebene_folge(_wege_welt(e.wege[id]))
+	var einlauf_ms := 0     # 2188.4-Ü35: Dauer des Einlaufs eines Neuen (unten)
 	var rudel_ms := 0     # 2188.4-Ü12: Dauer der Schritte, wenn in dieser Meldung nur andere als der am Zug gehen (unten)
 	if e.actor == null or not e.get("wege", {}).has(e.actor):
 		for id in e.get("wege", {}):
@@ -1465,6 +1466,10 @@ func _play_say(e: Dictionary) -> void:
 				fig.snap_to(ew[0][0])
 				fig.rotation.y = float(ew[0][1])
 				fig.ebene_folge(ew)
+				# 2188.4-Ü35: er geht sofort, und die Meldung hält, bis er an seinem Punkt ist (auch wenn ein Held am Zug ist,
+				# etwa beim Teilen des Schleims; zurueck_in_reihe kommt nur im Zug der Gegner)
+				fig.home = ew[ew.size() - 1][0]
+				einlauf_ms = maxi(einlauf_ms, int(fig._folge_heim() * 1000.0) + 100)
 			else:
 				fig.snap_to(_ebene_ort(f, e) + facing(true) * -3.0)
 	var actor = e.actor
@@ -1680,7 +1685,7 @@ func _play_say(e: Dictionary) -> void:
 			figures[fid].zurueck_in_reihe()
 	# 2188.4-Ü12 (Sokrates 03.12., 10:42): gehen in dieser Meldung nur andere als der am Zug (das Rudel rückt in seinem eigenen Zug
 	# vor dem Angriff, mars._foe_turn), hält sie, bis jeder am Ende seiner Schritte ist; der Angriff kommt erst danach
-	busy_ms = maxi(busy_ms, rudel_ms)
+	busy_ms = maxi(busy_ms, maxi(rudel_ms, einlauf_ms))
 	if tot_ms > 0:
 		await get_tree().create_timer(maxi(SAY_MS, maxi(lunge_ms, busy_ms) - tot_ms) / 1000.0).timeout
 		return
