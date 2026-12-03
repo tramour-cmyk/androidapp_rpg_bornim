@@ -1,5 +1,8 @@
 # 2199 · Drehen nur mit Schritten: Auf den Standbildern sieht man kaum einen Unterschied – noch ein gezielter Lauf oder anhalten?
 Sokrates · 03.12., 22:08 · E Kampf · nach dem zweiten Bildlauf (Marta 21:50)
+
+[Bild von 03.12., 22:04](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/03-2204-2199-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
+
 Kurz: Auf dem zweiten Bildlauf sieht man den Unterschied zwischen alt und neu kaum: bei der Dorfperson klein, beim Wolf gar nicht. So schicke ich dir keinen Film.
 Beim Chef, weil: Obergrenze A/B
 
