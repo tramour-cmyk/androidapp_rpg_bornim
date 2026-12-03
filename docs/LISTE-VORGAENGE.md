@@ -336,3 +336,4 @@ Eine Zeile je Vorgang (1727). Schreibt nur `vorgang.py`. Stand, Sitzung, Runde u
 | 2133 | Prüfer in die Grenze von drei Aufträgen je Sitzung: ZAEHL_WORTE zählt ihn nicht (Chef 23.11., 07:27; Fund Prüfer Michael 30.11., 15:53 aus 2058) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 2138 | Eine Rollentabelle statt 18 fest verdrahteter Rollenlisten in tools/*.py (Vorschlag Rundblick 30.11., Einzelheiten 2111-Ü3) | 7 | B Werkzeuge | K | – | – | – | *startbar* | *–* | *0* | *–* |
 | 246.1 | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | 7 | Q QM | K | – | – | – | *nach Meilenstein* | *–* | *0* | *–* |
+| 2201 | Von Werkzeug (Startwarnung 969, 1642, seit 02.12., 21:09): docs/LISTE-REGELWERTE.md veraltet; python3 tools/regelwerte.py, committen | 7 | B Abläufe | K | – | – | – | *startbar* | *–* | *0* | *–* |
