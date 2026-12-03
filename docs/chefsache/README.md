@@ -50,7 +50,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | neu | 6 | 30 | 116 | 56 |
 | **netto** (erledigt − neu) | **−2** | **−2** | **+14** | **−15** |
 | Aufträge fertig | 6 | 26 | 116 | 54 |
-| Aufträge mit Prüfer-Ja | 1 | 20 | 94 | 35 |
+| Aufträge mit Prüfer-Ja | 2 | 20 | 95 | 36 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
@@ -68,7 +68,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
 | Technik | 26.1 Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klass… (Kür) |
 | Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 24 weitere |
-| Prüfer | läuft: 2199 (Besetzung); leer, weil keine offene Zeile |
+| Prüfer | läuft: Betrieb (Besetzung); leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
 **Die nächsten 20**
