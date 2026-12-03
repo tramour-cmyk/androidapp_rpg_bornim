@@ -30,14 +30,14 @@ func _deck() -> void:
 	schild.offset_top = 40.0
 	schild.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	schild.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	schild.add_theme_font_size_override("font_size", 26)
+	schild.add_theme_font_size_override("font_size", 36 if NAH != "" else 26)     # 2199-Ü62: Beschriftung größer
 	schild.add_theme_color_override("font_outline_color", Color.BLACK)
 	schild.add_theme_constant_override("outline_size", 8)
 	var band := ColorRect.new()     # 2199-Ü37 (Sokrates 16:20): Beschriftung auf dunklem Band, vor hellem Laub lesbar
 	band.color = Color(0.0, 0.0, 0.0, 0.7)
 	band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	band.offset_top = 32.0
-	band.offset_bottom = 32.0 + 3.0 * 26.0 * 1.4 + 16.0     # 2199-Ü45: drei Zeilen
+	band.offset_bottom = 32.0 + 3.0 * (36.0 if NAH != "" else 26.0) * 1.4 + 16.0     # 2199-Ü45: drei Zeilen
 	deck.add_child(band)
 	deck.add_child(schild)
 	root.add_child(deck)
@@ -121,8 +121,8 @@ func _punkte(f: Node3D) -> Array:
 	if sk:
 		for i in sk.get_bone_count():
 			var n := sk.get_bone_name(i).to_lower()
-			if n.contains("head") or n.contains("foot") or n.contains("paw") or n.contains("kopf") or n.contains("fuss"):
-				if n.contains("end") or n.contains("top"): continue
+			if NAH != "" or n.contains("head") or n.contains("foot") or n.contains("paw") or n.contains("kopf") or n.contains("fuss"):     # 2199-Ü62: NAH alle Knochen (Rumpf, Brust frei)
+				if NAH == "" and (n.contains("end") or n.contains("top")): continue
 				p.append(sk.global_transform * sk.get_bone_global_pose(i).origin)
 	if p.size() < 3:     # ohne erkennbare Knochen: Kopf und vier Ecken am Boden
 		p = [f.global_position + Vector3.UP * 1.6]
@@ -167,7 +167,7 @@ func _kamera(f: Node3D, r0: float, andere: Array, plaetze: Array = [], karte = n
 	if NAH != "":     # 2199 A (Chef 22:10): Nahbild in Kopfhöhe, von Kopfhöhe bis höchstens 1 m darüber
 		var kopf := 0.0
 		for q in pkt: kopf = maxf(kopf, q.y)
-		hoehen = [kopf + 0.1, kopf + 0.4, kopf + 0.7, kopf + 1.0]
+		hoehen = [kopf + 0.1, kopf + 0.4, kopf + 0.7, kopf + 1.0, kopf + 1.4]
 	var lo := Vector3(INF, INF, INF)
 	var hi := -lo
 	for q in pkt:
@@ -194,7 +194,13 @@ func _kamera(f: Node3D, r0: float, andere: Array, plaetze: Array = [], karte = n
 	if wahl == Vector3.ZERO:
 		wahl = mitte + vor.rotated(Vector3.UP, PI / 2 * seite) * weit
 		wahl.y = 2.2
-	print("FILM2199 Kamera %s, %d Punkte (Kopf, Füße)" % [text, pkt.size()])
+	var KAM := OS.get_environment("KAM")     # 2199-Ü62: dieselbe Kamera für alt und neu: „x,y,z,mx,my,mz“ aus dem neuen Lauf
+	if KAM != "":
+		var z := KAM.split_floats(",")
+		wahl = Vector3(z[0], z[1], z[2])
+		mitte = Vector3(z[3], z[4], z[5])
+		text = "fest aus KAM"
+	print("FILM2199 Kamera %s, %d Punkte (Kopf, Füße); KAM=%.3f,%.3f,%.3f,%.3f,%.3f,%.3f" % [text, pkt.size(), wahl.x, wahl.y, wahl.z, mitte.x, mitte.y, mitte.z])
 	var cam := Camera3D.new()
 	root.add_child(cam)
 	cam.global_position = wahl
