@@ -36,6 +36,7 @@ Anregungen ohne Bereich und Startwünsche (eine Zeile, Datum, Absender). Ford te
 ## Protokoll
 Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streichen (Verlauf in Git, 117). Marken von `lauf.py` (Startsperre, Marke, Warnung) bleiben bis zur Aufräumung durch das Werkzeug. Startsperren bleiben mindestens bis zum Archivieren der Sitzung (`rufname.py` ordnet Rufnamen darüber der Rolle zu, 1957).
 
+- 01:40 03.12.: Morgen 1643: Kampf 2188.2 nach zwei Neustarts in der Nacht angehalten, Ursache ansehen (lauf.py)
 - 22:48 02.12.: Morgen 1643: Arbeitsplaner 2196 nach zwei Neustarts in der Nacht angehalten, Ursache ansehen (lauf.py)
 - 20:55 02.12.: ÜBERGABE Disponent …zSA1gw (Chef 20:51 „frisch auf Ebene 1“, Sokrates 20:53; Nachfolger startet der Chef, nicht ich). Getanes seit 12:43: Stundenuhr trig_01Qw7EyBqBBTe75kiLbigBeN (:39, an …zSA1gw; Nachfolger: neue „Disponent-Lauf“ anlegen, alte abschalten erst NACH der neuen; Lücke 13:43–16:38 war mein Fehler), Vorgänger/Klaus/Dirk/Frieda/Hugo/Arne/Lotte archiviert und gebucht, Aufräumen nach Leichenprüfung, 2191 geschlossen (doppelt zu 2188.1), 2192 angelegt (lauf.py schlägt laufende Leitung zum ARCHIVIERE vor; Besetzung führt Sokrates, Karin, Axel falsch) und 2194 (Eilt, Besetzung). Läuft: Sokrates …ewGCdj (Leitung, ARCHIVIERE-Zeile für ihn nie ausführen), Karin …rijbNJ (2179 fertig, idle), Lena …EMBcp3 (2188.1, zuletzt blocked), Marta …R3ZuHc (Technik 2194 Nachforderung, 2193 Sperre commit-pruefung, Zweig lotte/2194-a b69969778d), Axel …CUbUVu (Arbeitsplaner, 1720-Auftrag steht, idle), Prüfer Dieter …7oxZS1 (2179, danach 2194-Ü5, 145 Tsd.) und Otto …ef2FUrX (2188.1-Ü12). Offen bei mir: 2182-Ü1 und 1720-Ü19 („Fachkraft starten“, erst wenn ein Platz frei: Reihe 2182, dann 1720; höchstens 2 Fachkräfte bis 08.12.; Planer, Prüfer zählen nicht). Chef 20:15 „Los jetzt!“: keine neuen Starts, bis einer fertig ist. Lehren: Zeilen anderer Rollen nie annehmen (außer auf Wort der Leitung), Zeilen „an Sokrates“ immer per send_message an ihn melden (Besetzung erreicht ihn nicht), Starts mit Notstart-Zeile in ARBEIT-BETRIEB.md (10 Minuten), Start-Prompt aus lauf.py-Ausgabe 1:1 (awk auf ' | ', \n zu Zeilenumbruch), Wache-Alarm bei 70 Min. Stille.
 - 16:38 02.12.: Stundenuhr Disponent-Lauf neu angelegt trig_01Qw7EyBqBBTe75kiLbigBeN (:39, an …zSA1gw, Chef 16:37 „Lege all deine Uhren an, die du brauchst“); alte trig_01MRcM5SoiDFnCrTwNjiLJ2v abgeschaltet.
@@ -46,15 +47,6 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 08:44 02.12.: ÜBERGABE Disponent …zpLRA (715 Tsd., Disponent 08:43) → Nachfolger startet der Disponent selbst. Stand: höchstens 2 Fachkräfte (Chef 01.12., 08:04), Reihe Sokrates 08:38 (Sokrates …KvJEYUKkkWfvhtRk, sendet Wecker per send_message; jede Zeile „an Sokrates“ sofort wecken). Fachkräfte: Karin 2179 (…rijbNJ), Frieda 2170 Nachbesserung „auf main lauffähig“ (…gFx4HE). Prüfer: Ingo prüft 2154-Ü17 (…V8pcpN), Timo 709 (…PaH4Zf, blocked: 709 wartet auf Chef, Chefsache entscheiden/709-nachbessern, Telegram 08:17), Sven (…GqdgS4) und Fritz (…n4ALFQ) idle, lauf.py schlägt Archivieren vor (Sven, Fritz, Timo nach Frage). Aufträge stehen, Fachkraft folgt in dieser Reihe: 2184 (wege_15894 rot, Eilt, Mona), Bild 1564 (Zoe, Deckel 5 $), 2180 (nur Frage, Deckel 5 $), 2182 (Figur auf Fable, Deckel 50 $, Halt 25 $; Zeno), 1720 (Nebel-Versuch, Deckel 15 $), 2183 (sollbild_784 rot, M), 2170 (d,e) (Zora, Deckel 20 $). 709/2181 warten auf Chef. 2128 ruht (Kaufmodelle-Befehl vom Klassifikator abgelehnt, nichts umgehen). Laufsperre: höchstens 2 Fachkräfte bis 08.12., alle Bereiche; lauf.py kennt Zeilen 2179/2174/B-Nummern nicht: Notstart mit Protokollzeile (Chef 22:44 „irgendwas anderes“, Sokrates). Takt: Stundenuhr zuerst frische Seite (list_sessions mine limit 30) und lauf.py voll; bei GET_SESSION-Zeile Kurzzeilen für Wache (…UDp5UW, 315 Tsd., idle) und dich mit `# bis:` in eine Datei, lauf.py mit beiden; Phantom-Startsperren aus lauf.py in bornim-main mit git checkout verwerfen, echte Starts selbst ins Protokoll schreiben und pushen (Startsperre-Hook 750 A). Vorgang.py nur in ../bornim-main. Archivieren verweigert der Klassifikator bei Sitzungen mit offener Frage; nicht umgehen. Uhr trig_013RwTUdeHdLWE4GJ4UUjBaH an mir: Nachfolger legt neue an (create_trigger „Disponent-Lauf“, stündlich), schaltet diese ab, bucht meine Kosten (lauf.py --kosten Betrieb 30,95 …zpLRA) und archiviert mich. Wache …UDp5UW liegt über 300 Tsd.: NEUSTART-WACHE nur auf Werkzeugzeile.
 - 05:46 02.12.: Toni B304 fertig (APK 0.348.634, main 92aad0afc1, Lauf 46803822385 rot nur dreh_1072 Seed 9 und wolf_mess_438), archiviert, 6,13 $ gebucht. Katja 2128 weiter (Platz frei). Testbitte B304 erst nach Chef-Morgen, Sokrates liest vor dem Senden.
 - 05:07 02.12.: Katja (2128, …Y94y3G) angehalten (interrupt, Nachricht „warte auf Platz“): höchstens 2 Fachkräfte (Chef 01.12., 08:04), Sokrates 05:10; Toni B304 und Elke 2154 haben die Plätze; Katja weiter erst nach Toni B304.
-- 21:45 02.12.: Startsperre 21:45 Start Arbeitsplaner, Kampf, Arbeitsplaner, Prüfer (lauf.py, Arbeitsplaner 2199 Markus, Kampf 2188.2 Nadine, Arbeitsplaner 2103 Olaf, Prüfer 2198 Pit)
-- 21:45 02.12.: Marke Start-fehlt Figur 02.12.-21:35 (lauf.py)
-- 21:45 02.12.: Marke Start-fehlt Werkzeug 02.12.-20:58 (lauf.py)
-- 21:47 02.12.: Startsperre 21:47 Start Figur, Arbeitsplaner (lauf.py, Figur 2142 Olga, Arbeitsplaner 2105 Peter)
-- 22:18 02.12.: Startsperre 22:18 Start Arbeitsplaner, Werkzeug, Arbeitsplaner (lauf.py, Arbeitsplaner 2196 Olaf, Werkzeug 2193 Paula, Arbeitsplaner 2106 Rudi)
-- 22:18 02.12.: Marke Start-fehlt Figur 02.12.-21:47 (lauf.py)
-- 22:39 02.12.: Startsperre 22:39 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2196 Olaf, Arbeitsplaner 2107 Oskar)
-- 22:39 02.12.: Marke Start-fehlt Arbeitsplaner 02.12.-22:18 (lauf.py)
-- 22:39 02.12.: Marke Start-fehlt Werkzeug 02.12.-22:18 (lauf.py)
 - 22:41 02.12.: Startsperre 22:41 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2108 Oskar)
 - 23:22 02.12.: Startsperre 23:22 Start Technik (lauf.py, Technik 1720 Britta)
 - 23:23 02.12.: Startsperre 23:23 Start Prüfer (lauf.py, Prüfer 2198 Conrad)
@@ -62,6 +54,15 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 00:40 03.12.: Startsperre 00:40 Start Kampf, Figur (lauf.py, Kampf 2188.2 Bettina, Figur 2034 Carla)
 - 00:40 03.12.: Marke Archiv session_01Hmoj777WB9D8izes693V5m (lauf.py)
 - 00:40 03.12.: Marke Start-fehlt Kampf 02.12.-23:39 (lauf.py)
+- 00:44 03.12.: Startsperre 00:44 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2188.3 Dennis)
+- 01:40 03.12.: Startsperre 01:40 Start Figur (lauf.py, Figur 2074 Carla)
+- 01:40 03.12.: Marke Ohne-Rolle session_01Hmoj77YsuGrFXq2JVwUm4j (lauf.py)
+- 01:40 03.12.: Marke Start-fehlt Figur 03.12.-00:40 (lauf.py)
+- 01:40 03.12.: Marke Start-fehlt Kampf 03.12.-00:40 (lauf.py)
+- 21:45 02.12.: Startsperre 21:45 Start Arbeitsplaner, Kampf, Arbeitsplaner, Prüfer (lauf.py, Arbeitsplaner 2199 Markus, Kampf 2188.2 Nadine, Arbeitsplaner 2103 Olaf, Prüfer 2198 Pit)
+- 21:47 02.12.: Startsperre 21:47 Start Figur, Arbeitsplaner (lauf.py, Figur 2142 Olga, Arbeitsplaner 2105 Peter)
+- 22:18 02.12.: Startsperre 22:18 Start Arbeitsplaner, Werkzeug, Arbeitsplaner (lauf.py, Arbeitsplaner 2196 Olaf, Werkzeug 2193 Paula, Arbeitsplaner 2106 Rudi)
+- 22:39 02.12.: Startsperre 22:39 Start Arbeitsplaner, Arbeitsplaner (lauf.py, Arbeitsplaner 2196 Olaf, Arbeitsplaner 2107 Oskar)
 - 10:36 02.12.: Startsperre 10:36 Start Figur, Tagesbericht, Sokrates (lauf.py, Figur 2034 Ulla, Tagesbericht 448, Sokrates 1989)
 - 18:40 02.12.: Startsperre 18:40 Start Arbeitsplaner, Figur, Figur, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2188 Uwe, Figur 2034 Vera, Figur 2074 Wiebke, Arbeitsplaner 2183 Zacharias, Sokrates 1989)
 - 19:40 02.12.: Startsperre 19:40 Start Arbeitsplaner, Figur, Figur, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2188 Uwe, Figur 2034 Vera, Figur 2074 Wiebke, Arbeitsplaner 2183 Zacharias, Sokrates 1989)
@@ -99,13 +100,3 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 13:19 02.12.: Startsperre 13:19 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2174 Uwe, Kampf 1589.5 Vera, Arbeitsplaner 2157 Werner)
 - 13:21 02.12.: Startsperre 13:21 Start Figur (lauf.py, Figur 2034 Ute)
 - 13:43 02.12.: Startsperre 13:43 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2191 Uwe, Kampf 2046 Vera, Kampf 2156 Anna, Arbeitsplaner 2157 Zacharias, Sokrates 1989)
-- 00:44 03.12.: Startsperre 00:44 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2188.3 Dennis)
-- 01:40 03.12.: Startsperre 01:40 Start Figur (lauf.py, Figur 2074 Carla)
-
-- 01:40 03.12.: Morgen 1643: Kampf 2188.2 nach zwei Neustarts in der Nacht angehalten, Ursache ansehen (lauf.py)
-
-- 01:40 03.12.: Marke Ohne-Rolle session_01Hmoj77YsuGrFXq2JVwUm4j (lauf.py)
-
-- 01:40 03.12.: Marke Start-fehlt Figur 03.12.-00:40 (lauf.py)
-
-- 01:40 03.12.: Marke Start-fehlt Kampf 03.12.-00:40 (lauf.py)
