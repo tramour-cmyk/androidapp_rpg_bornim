@@ -990,12 +990,13 @@ func drehe_stehend(dt: float, rate: float) -> void:
 	var rest := angle_difference(rotation.y, blick)
 	var n := wende_von(rest)
 	# 2199: ohne folgendes Ziel jede Wende ab WENDE_MIN mit Schritten (vorher erst ab ab, darunter stetig wie auf dem Drehteller)
-	if absf(rest) > (ab if folgt > 0.0 or nachholen else minf(ab, WENDE_MIN)) and n != "":
+	var klein := folgt <= 0.0 and not nachholen and absf(rest) <= ab     # 2199: verkuerzte Wende nur fuer das ruhende Ziel unter ab
+	if absf(rest) > (ab if not klein else WENDE_MIN) and n != "":
 		var k: PackedFloat32Array = wende_kurve[n]
 		var gleich: bool = anim.current_animation == n   # zweite Wende derselben Seite: play liefe nur weiter
 		wende = n
 		wende_start = rotation.y
-		wende_mass = clampf(absf(rest) / absf(k[k.size() - 1]), 0.0, 1.0)     # 2199
+		wende_mass = clampf(absf(rest) / absf(k[k.size() - 1]), 0.0, 1.0) if klein else 1.0     # 2199
 		anim.play(n, WENDE_BLEND)
 		if gleich: anim.seek(0.0, true)
 		# 1040.1: dem wandernden Ziel im eigenen Tempo der Bewegung (der Schritt soll als Schritt lesbar sein), sonst nach rate;

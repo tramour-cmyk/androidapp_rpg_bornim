@@ -99,7 +99,7 @@ func _lauf() -> void:
 	pruefe(p.wende == "" and absf(angle_difference(p.rotation.y, p.blick)) < deg_to_rad(3.0), "15 Grad: am Ziel (%.1f Grad daneben)" % grad(angle_difference(p.rotation.y, p.blick)))
 	var r5 := p.rotation.y
 	p.blick = p.rotation.y + deg_to_rad(5.0)
-	for i in 10: await process_frame
+	for i in 30: await process_frame     # auch FOLGE_NACH vorbei (5 Grad in einem Bild gilt als wanderndes Ziel)
 	pruefe(p.wende == "" and absf(angle_difference(p.rotation.y, r5)) < 0.001, "5 Grad: der Rumpf bleibt stehen (unter WENDE_MIN)")
 	# 4) zugewandt: Tempo DREH_ZU. Der Held steht 4 Kacheln entfernt 120 Grad zur Seite (ein Platzhalter: ohne gebaute Karten fehlt
 	# spiel.held, dann setzte stehen() das Zuwenden sofort zurück und wendete mit DREH_STEH, Befund Jerry 08.11., 22:37)
