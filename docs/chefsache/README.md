@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 02:08, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 02:13, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -56,7 +56,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [1720](entscheiden/1720-ende.md) entscheiden; dann 4 weitere |
+| **Chef** | [1720](entscheiden/1720-ende.md) entscheiden; dann 5 weitere |
 | Arbeitsplaner | läuft: 2188.3 (Besetzung); 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
@@ -103,6 +103,7 @@ Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Kl
 
 | Nr. | Vorrang | Bereich | Seit | Was | Wer |
 |---|---|---|---|---|---|
+| [2188.5](entscheiden/21885-deckel.md) | **Muss** | E Kampf | 03.12., 02:12 | Vom Deckel 50 $ für Schritt 2 sind nur noch 4,90 $ übrig; der letzte Teil braucht mehr. | Sokrates |
 | [1720](entscheiden/1720-ende.md) | **Muss** | E Technik | 03.12., 01:43 | Der Nebel-Versuch nimmt viel Schwarz weg, nimmt aber den Brunnen (oder sein Dach) mit; nach deinem Wort bleibt dann die Lösung 3 m. | Sokrates |
 | [2199](entscheiden/2199-deckel.md) | **Muss** | E Kampf | 02.12., 22:55 | Der Auftrag für Drehschritte bei Gegnern und Dorfleuten steht; der Bau braucht einen Deckel. | Sokrates |
 | [2196](entscheiden/2196-hoehen.md) | **Muss** | E Figuren | 02.12., 22:48 | Gemessene Gegnerhöhen entsprechen deiner Entscheidung 587 A (Gegner 1,32-fach); nur Grimmzahn liegt darüber. | Sokrates |
@@ -189,7 +190,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „star
 | 2188.2 | M | 2188 Schritt 2 Teil 2: Ebene rechnet allein (Punkte nur in der Ebene, 3D liest ab; luecke_ | startbar |
 | 2188.3 | M | 2188 Schritt 3: Draufsicht-Film aus der Spiel-Ebene (Wolfsrudel und Goblins gegen die Grup | wartet auf 2188.2 (startbar) |
 | 2188.4 | M | 2188 Schritt 4: 3D spielt nur ab (angriffsplatz_m, hieb_plan, ohne_biss, _rudel_plaetze ra | wartet auf 2188.3 (startbar) |
-| 2188.5 | M | 2188 Schritt 2 Teil 3: 3D liest die Punkte der Ebene ab (2147 umdrehen: kampfort schreibt | wartet auf 2188.2 (startbar) |
+| 2188.5 | M | 2188 Schritt 2 Teil 3: 3D liest die Punkte der Ebene ab (2147 umdrehen: kampfort schreibt | Chef (Datei in der Chefsache) |
 | 2199 | M | Drehen nur mit Schritten: jede Drehung auf der Stelle aller Figuren (Gegner, Dorfleute) mi | Chef (Datei in der Chefsache) |
 | 1402 | K | Kamera im Kampf: Spieler dreht frei oder das Spiel wechselt den Blickwinkel | ruht |
 | 1404 | K | Machbarkeitsstudie Kampf mit zwei Waffen, ohne Spielcode: Bestand Bewegungen UAL2/Protofac | startbar |
@@ -367,7 +368,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „star
 | 1235 | K | Texte Kapitel 2 bauen (Rest aus 41; Entwurf kapitel2/STORY-K2-ENTWURF.md, Storyplan K2 fer | Chef Gespräch (großes Vorhaben, Sokrates bündelt in der Chefrunde, 1236) |
 | 168.1 | K | Umsetzung 168: Garrick fest in Kapitel 2, Söldner ab Kapitel 3 (Texte Homer) | nach dem Meilenstein |
 
-**Technik** – offen 23, Muss 10, startbar 13
+**Technik** – offen 23, Muss 10, startbar 12
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
@@ -380,7 +381,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 03.12.; „star
 | 1701 | M | alte Notizkopie trat wieder auf (Sokrates 20:29: 60 eigene, 341 fehlende Commits, Stand 03 | wartet auf Test/Build (gebaut) |
 | 1702 | M | vier Läufe zu 1655 an einem Tag, zuletzt alte Fassung des Bildskripts am Rechner | wartet auf Test/Build (gebaut) |
 | 1719 | M | Buildzweige 24 h 3 grün, 4 rot, 3 abgebrochen (70 min Bauzeit verloren), rot über grün | wartet auf Test/Build (gebaut) |
-| 1720 | M | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | startbar |
+| 1720 | M | Vordergrund deckt bis zur halben Bildfläche schwarz ab (Baumkronen, Felswand) | Chef (Datei in der Chefsache) |
 | 26.1 | K | Durchspielbogen auswerten, Rest von 26: Gegenprobe je Klasse, neuer Bogen auf Godot (Chef | startbar |
 | 30 | K | Abstürze beim Testen | startbar |
 | 186.3 | K | Ausgefüllte Prüfbögen auswerten | startbar |
