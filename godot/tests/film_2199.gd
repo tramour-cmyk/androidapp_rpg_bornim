@@ -58,8 +58,6 @@ func _warte(s: float) -> void:
 			get_root().get_texture().get_image().save_png("%s/b%05d.png" % [STAND, Engine.get_process_frames()])
 			if spur:
 				print("BILD %d Rumpf %.1f° Tanz %s" % [Engine.get_process_frames(), rad_to_deg(spur.rotation.y), spur.anim.current_animation if spur.get("anim") else ""])
-		if spur and PFOTE != "":
-			_pfote_bild()
 		if spur and OS.get_environment("SPUR") != "":
 			print("SPUR %d %.1f° %s %s" % [Engine.get_process_frames(), rad_to_deg(spur.rotation.y), spur.anim.current_animation if spur.anim else "", spur.get("wende")])
 
@@ -68,9 +66,12 @@ func _warte(s: float) -> void:
 ## je Bild die vier Pfoten (pfotenhalt.gd PFOTEN) in Welt; je Moment: Rumpfdrehung, Tritte (halt.tritte), höchster Hub einer Pfote
 ## über ihrem tiefsten Stand, Weg jeder Pfote am Boden (unter 1 cm Hub, steif mitgedreht oder gleitend)
 var PFOTE := OS.get_environment("PFOTE")
+var NAH := OS.get_environment("NAH")
 var _pf := {}
 func _pfote_start() -> void:
 	_pf = {"r0": spur.rotation.y, "tritte": spur.halt.tritte if spur.get("halt") else -1, "vor": [], "tief": [], "hub": 0.0, "gleit": [0.0, 0.0, 0.0, 0.0], "bilder": 0, "dreh_bilder": 0, "r_alt": spur.rotation.y}
+	var sk := _skelett(spur)     # Pfoten nach den Modifikatoren (pfotenhalt.gd) lesen, also im Signal skeleton_updated
+	if sk and not sk.skeleton_updated.is_connected(_pfote_bild): sk.skeleton_updated.connect(_pfote_bild)
 func _pfoten_welt() -> Array:
 	var sk := _skelett(spur)
 	var p: Array = []
@@ -163,6 +164,10 @@ func _frei(von: Vector3, zu: Vector3, f: Node3D, andere: Array, plaetze: Array, 
 func _kamera(f: Node3D, r0: float, andere: Array, plaetze: Array = [], karte = null, seite := 1.0, hoehen := [1.4, 1.9, 2.5, 3.2], rad := 0.45) -> void:
 	var vor := Vector3(sin(r0), 0.0, cos(r0))
 	var pkt := _punkte(f)
+	if NAH != "":     # 2199 A (Chef 22:10): Nahbild in Kopfhöhe, von Kopfhöhe bis höchstens 1 m darüber
+		var kopf := 0.0
+		for q in pkt: kopf = maxf(kopf, q.y)
+		hoehen = [kopf + 0.1, kopf + 0.4, kopf + 0.7, kopf + 1.0]
 	var lo := Vector3(INF, INF, INF)
 	var hi := -lo
 	for q in pkt:
@@ -171,10 +176,10 @@ func _kamera(f: Node3D, r0: float, andere: Array, plaetze: Array = [], karte = n
 	lo.y = minf(lo.y, f.global_position.y)
 	var mitte := (lo + hi) * 0.5
 	var gross := maxf(hi.y - lo.y + 0.25, Vector2(hi.x - lo.x, hi.z - lo.z).length())     # Kopf bis Fuß mit Rand, oder die Länge (Wolf)
-	var weit := maxf(3.0, (gross * 0.5 + 0.5) / tan(deg_to_rad(20.0)) * 1.15)     # fov 40° senkrecht; Hochformat: Breite 0,56 davon
+	var weit := maxf(2.0 if NAH != "" else 3.0, (gross * 0.5 + 0.5) / tan(deg_to_rad(20.0)) * 1.15)     # fov 40° senkrecht; Hochformat: Breite 0,56 davon
 	var wahl := Vector3.ZERO
 	var text := "keine freie Stellung, Seite 2,2 m"
-	for w in [90, 75, 60, 45]:     # Seite bis Halbvorn; zuerst die Seite, zu der sie sich wendet
+	for w in ([90, 75, 60, 45, 30, 15, 0] if NAH != "" else [90, 75, 60, 45]):     # Seite bis Halbvorn (NAH: bis von vorn); zuerst die Seite, zu der sie sich wendet
 		for sg in [seite, -seite]:
 			for h in hoehen:
 				if wahl != Vector3.ZERO: continue
@@ -227,6 +232,7 @@ func _dorf() -> void:
 	wer.ziel = Vector2i(-1, -1)
 	wer.weg.clear()
 	spur = wer
+	var pn := String(wer.daten.get("id", "")).capitalize()     # Name aus Spieldaten: kartenblatt.json name.de (liska: „Liska“)
 	# erst fort mit dem Helden (er stand schon nah, sie schaute her), dann ihren eigenen Blick lesen
 	for r in range(6, 9):
 		if held.kachel.distance_to(wer.kachel) >= 6.0: break
@@ -268,7 +274,7 @@ func _dorf() -> void:
 					aussen = d
 		felder[soll] = [wer.kachel + best, wer.kachel + aussen]
 		print("FILM2199 dorf %.0f°: innen %s (%.1f°), außen %s" % [soll, best, rad_to_deg(absf(vor.angle_to(Vector2(best)))), aussen])
-	_sage("Dorfperson steht, der Held ist weiter als 3 Felder")
+	_sage("%s steht, der Held ist weiter als 3 Felder" % pn)
 	await _warte(MOMENT_S)
 	for w0 in [15.0, 40.0]:
 		var innen: Vector2i = felder[w0][0]
@@ -283,7 +289,7 @@ func _dorf() -> void:
 		_kamera(wer, r0, spiel.leute_liste(), [k.kachel_pos(innen), k.kachel_pos(aussen), held.global_position], k, signf(angle_difference(r0, zu)))
 		for i in (1 if STAND != "" else 3):
 			var r_vor: float = wer.rotation.y
-			_sage("Held tritt heran, Dorfperson wendet sich um etwa %.0f° zu, %d/3" % [w0, i + 1])
+			_sage("Held tritt heran, %s wendet sich um etwa %.0f° zu, %d/3" % [pn, w0, i + 1])
 			held.geh_zu(k.kachel_pos(innen))
 			knipsen = true
 			await _bis_da(held)
@@ -293,7 +299,7 @@ func _dorf() -> void:
 			var zum: float = atan2(held.global_position.x - wer.global_position.x, held.global_position.z - wer.global_position.z)
 			print("FILM2199 dorf   Held liegt %.1f° neben dem Anfangsblick, Rumpf jetzt %.1f° neben dem Helden; blick %.1f°, Kachel %s Held %s" % [rad_to_deg(angle_difference(r0, zum)), rad_to_deg(angle_difference(zum, wer.rotation.y)), rad_to_deg(angle_difference(r0, wer.blick)), wer.kachel, held.kachel])
 			r_vor = wer.rotation.y
-			_sage("Held geht fort, Dorfperson blickt wieder wie vorher, %d/3" % [i + 1])
+			_sage("Held geht fort, %s blickt wieder wie vorher, %d/3" % [pn, i + 1])
 			held.geh_zu(k.kachel_pos(aussen))
 			await _bis_da(held)
 			await _warte(MOMENT_S)
