@@ -158,6 +158,8 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 - Code folgt: Treffer nach der Ebene im MARS; `mars.gd` würfelt wie bisher, auch wenn die Ebene „trifft nicht“ sagt.
 - Absetzen im MARS: `mars.gd` `_strike` ruft nach dem Nahangriff eines Gegners `ebene.setze_ab` (nie Untote, nie Krogg), das Bild geht zum Punkt der Ebene (2188.5).
 - Code folgt: Lösen im MARS (`loesen_schritte` nur Wert).
+- Rudel in der Ebene (2188.5, Sokrates 03.12., 08:03): bei jeder Ansage und nach jedem Angriff rücken die Wartenden des Rudels an ihren Platz am Ziel (`ebene.gd` `rudel`); Untote und Krogg greifen im Bild vom Punkt der Ebene an, ohne Vorlaufen.
+- Code folgt: Wege im Bild nach den Schritten der Ebene (Weg, Blick); heute geht das Bild gerade zum Endpunkt (`wege_15894` rot: durch, quer, ruecken, heran).
 - Code folgt: Verbündeter rückt am Ende des fremden Zugs einen Schritt beiseite (Regelseite 5); heute weicht der Gehende aus oder wartet.
 - Code folgt: Wachschuss je Schritt (Rückruf `bei_schritt` da, nichts hängt daran) und Kerbensystem auf der Ebene (`kerbe.gd` rechnet eigene Stücke).
 - Code folgt: Sichtfeld und Kopf drehen (nur Werte); Höhe der Helden nach Volk und Frau (Ebene nimmt im Kampf Mensch 1,75).

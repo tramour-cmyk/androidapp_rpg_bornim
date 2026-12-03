@@ -561,6 +561,42 @@ func setze_ab(x: RefCounted, von: RefCounted) -> void:
 	_zurueck()
 
 
+## 2188.5 (Sokrates 08:03 zu Frage 2188.5, A; DESIGN-GEGNER.md 4, Chef 26.11., 10:29 „die anderen stellen sich um den Helden“): nach
+## jedem Angriff rücken die Wartenden der Seite [seite] (außer [x], der eben angriff) (jeder im Rudel, Arena.rolle_jetzt „rudel“) an ihren Platz am Ziel (platz_finden, ohne
+## Angriff, ohne Schrittgrenze), wer schon trifft, bleibt; wer am nächsten steht, zuerst
+func rudel(seite: String, x: RefCounted = null) -> void:
+	var wer := []
+	for y in mars.all:
+		if y == x or y.side != seite or not y.standing() or y.monster == null or y.ranged():
+			continue
+		var z: Variant = Arena.ziel(mars, y)
+		if z == null:
+			var fe: Array = mars.feinde(y)
+			z = fe[0] if not fe.is_empty() else null
+		if z != null and Arena.rolle_jetzt(mars, y, z) == "rudel":
+			wer.append([y, z])
+	if wer.is_empty():
+		return
+	_sync()
+	wer.sort_custom(func(a: Array, b: Array) -> bool: return Arena.punkt(mars, a[0]).distance_to(Arena.punkt(mars, a[1])) < Arena.punkt(mars, b[0]).distance_to(Arena.punkt(mars, b[1])))
+	fall = "kampf"
+	for yz: Array in wer:
+		var f := finde(yz[0].id)
+		var t := finde(yz[1].id)
+		if f == null or t == null or bester(f).is_empty() or trifft(f, bester(f), t):
+			continue
+		_log("rudel", f, "ziel=%s" % t.id)
+		var platz := platz_finden(f, t, bester(f))
+		if platz == Vector2.INF:
+			heranruecken(f, t, 99)
+			continue
+		var zum := func(q: Vector2) -> float: return (t.p - q).angle()
+		for i in 99:     # bis an den Platz am Ziel (nicht nur bis „trifft“: dort wartet er, DESIGN-GEGNER.md 4)
+			if f.p.distance_to(platz) < GLEICH or schritt(f, platz, "heranruecken", zum) == "":
+				break
+	_zurueck()
+
+
 ## Flucht von [x] bis zum Rand
 func fliehe(x: RefCounted) -> void:
 	_sync()

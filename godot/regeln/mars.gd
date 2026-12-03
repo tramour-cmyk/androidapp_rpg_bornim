@@ -1800,6 +1800,7 @@ func _heilung(_t: Fighter, item: String, _def: Dictionary) -> int:
 func _attack_action(f: Fighter, t: Fighter, advantage := false, cover := true):
 	if f.side == "PARTY" and _ebene_an():     # 2188.2 (d): Held und Gefährten beim Angriff
 		_ebene().zug(f, t)
+		_ebene().rudel(t.side)     # 2188.5: die Wartenden des Rudels stellen sich um den Helden (DESIGN-GEGNER.md 4)
 	_weapon_attack(f, t, advantage, cover)
 	return _again(f, t, true)
 
@@ -2103,6 +2104,7 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 	var e := _brs_auf_held(foe, t, intent, mode)     # 870.5: nur nach dem BRS
 	if _ebene_an():     # 2188.5 (b, DESIGN-GEGNER.md 11a): nach dem Nahangriff setzt er sich ab (Ebene), nie Untote, nie Krogg
 		_ebene().setze_ab(foe, t)
+		_ebene().rudel(foe.side, foe)     # 2188.5: die Wartenden seines Rudels stellen sich um das Ziel (DESIGN-GEGNER.md 4)
 	var success: bool = e.treffer
 	var info := ["BRS", e.wurf, 0, e.chance, success, mode, cover and from_back(foe), bool(e.kritisch)]
 	if test_ausweichen and t.id == "hero":     # 1020.2 C: der Held weicht aus
@@ -2251,6 +2253,8 @@ const MSG1020_FLIEHEN := ["Test: alle Gegner fliehen.", "Test: every foe flees."
 func announce(foe: Fighter) -> void:
 	if not foe.standing() or outcome != "ONGOING":
 		return
+	if _ebene_an():     # 2188.5: vor den Angriffen stellen sich die Wartenden des Rudels um den Helden (DESIGN-GEGNER.md 4)
+		_ebene().rudel(foe.side)
 	if arena_an and (_flieht(foe) or _flucht_ansagen(foe)):     # 1589.2: die Ansage der Flucht bleibt bis zu seinem Zug
 		return
 	# 399.2b (Chef 28.10., 15:32, Archiv: Jungwölfe beißen wie im alten Spiel nur zu 50 % je Runde; Packs.kt chance; Chefsache 3992b

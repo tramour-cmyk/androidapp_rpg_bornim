@@ -1940,6 +1940,17 @@ func _ebene_ab(von: Vector2, bild: Vector2) -> Vector2:
 	return Vector2(ebene_ziel.x, ebene_ziel.z)
 
 
+## 2188.5 (Sokrates 08:03 zu Frage 2188.5, A): wer sich nicht absetzt (Untote, Krogg, Arena.setzt_ab), greift vom Punkt der Ebene
+## an, ohne im Bild vorzulaufen (sonst ging er danach zurück auf seinen Punkt: wege_15894 stur); er bleibt dort (home)
+func _ohne_vorlauf() -> bool:
+	return ebene_ziel != Vector3.INF and fighter.monster != null and not Arena.setzt_ab(String(fighter.monster.get("id", "")))
+
+
+func _ebene_punkt(y: float) -> Vector3:
+	home = Vector3(ebene_ziel.x, y, ebene_ziel.z)
+	return home
+
+
 func glide_to(p: Vector3, eigener_zug := false) -> void:
 	if p.is_equal_approx(home):
 		return
@@ -2943,6 +2954,9 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 	if ohne_biss:
 		start = position
 		jump = 0.0
+	if _ohne_vorlauf():     # 2188.5 (Sokrates 08:03, A): Angriff vom Punkt der Ebene
+		start = _ebene_punkt(position.y)
+		jump = 0.0
 	_plan_frei = sauber if haupt else frei_ende
 	if _nur_planen:     # 1284a: nur die Frage, ob ein freier Platz da ist (_nachbar_zur_seite)
 		return 0
@@ -3180,6 +3194,8 @@ func _hieb(other, weiter := 0.0, nm := "Hieb") -> int:
 				dir = d2
 				break
 	var schlag := atan2(dir.x, dir.z) + deg_to_rad(float(h[2]))
+	if _ohne_vorlauf():     # 2188.5: Angriff vom Punkt der Ebene
+		start = _ebene_punkt(position.y)
 	angriff_von = start     # die Schneide, nicht die Körperachse zum Ziel
 	var t_gasse := _gasse(position, start, other) if start.distance_to(position) > 0.12 else 0.0     # 1589.4: ein Eigener im Weg geht beiseite
 	if tween and tween.is_running():
@@ -3562,6 +3578,8 @@ func strike(other, e: Dictionary) -> int:
 	tween = create_tween()
 	var out := ms * STEP_HOLD / 1000.0
 	# 1589.4 (F1): gerade hin (alt: Umweg 399.2); ein Eigener im Weg geht beiseite, solange wartet er
+	if _ohne_vorlauf():     # 2188.5: Angriff vom Punkt der Ebene
+		there = _ebene_punkt(position.y)
 	var t_g := _gasse(position, there, other) if not ohne_hieb else 0.0
 	if t_g > 0.0:
 		tween.tween_interval(t_g)
