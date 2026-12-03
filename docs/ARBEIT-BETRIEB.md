@@ -59,6 +59,8 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 02:08 03.12.: Startsperre 02:08 Start Kampf (lauf.py, Kampf 2188.5 Thea)
 - 04:18 03.12.: Startsperre 04:18 Start Prüfer (lauf.py, Prüfer 2182 Michael)
 - 04:40 03.12.: Startsperre 04:40 Start Figur (lauf.py, Figur 2091 Greta)
+- 05:40 03.12.: Startsperre 05:40 Start Figur (lauf.py, Figur 2099 Greta)
+- 05:40 03.12.: Marke Start-fehlt Figur 03.12.-04:40 (lauf.py)
 - 22:41 02.12.: Startsperre 22:41 Start Arbeitsplaner (lauf.py, Arbeitsplaner 2108 Oskar)
 - 23:22 02.12.: Startsperre 23:22 Start Technik (lauf.py, Technik 1720 Britta)
 - 23:23 02.12.: Startsperre 23:23 Start Prüfer (lauf.py, Prüfer 2198 Conrad)
@@ -104,6 +106,3 @@ Eine Zeile je Lauf mit Tat, neueste oben, höchstens 20 Zeilen; ältere streiche
 - 13:19 02.12.: Startsperre 13:19 Start Arbeitsplaner, Kampf, Arbeitsplaner (lauf.py, Arbeitsplaner 2174 Uwe, Kampf 1589.5 Vera, Arbeitsplaner 2157 Werner)
 - 13:21 02.12.: Startsperre 13:21 Start Figur (lauf.py, Figur 2034 Ute)
 - 13:43 02.12.: Startsperre 13:43 Start Arbeitsplaner, Kampf, Kampf, Arbeitsplaner, Sokrates (lauf.py, Arbeitsplaner 2191 Uwe, Kampf 2046 Vera, Kampf 2156 Anna, Arbeitsplaner 2157 Zacharias, Sokrates 1989)
-- 05:40 03.12.: Startsperre 05:40 Start Figur (lauf.py, Figur 2099 Greta)
-
-- 05:40 03.12.: Marke Start-fehlt Figur 03.12.-04:40 (lauf.py)
