@@ -3430,7 +3430,18 @@ func _hieb(other, weiter := 0.0, nm := "Hieb") -> int:
 	var yaw := rotation.y
 	var t_run := 0.0
 	var run := start.distance_to(position)
-	if run > 0.12 and flat.length() > stand:
+	# 2188.4 T3 (wege_15894 mit Kaufmodellen SKELETONS: Skelett 3 ging gerade zum Angriffspunkt durch Skelett 2, die Ebene hatte den
+	# Weg um es herum gerechnet): mit Schritten der Ebene geht er sie mit ihrem Blick (_folge), wie strike ohne Kaufmodell
+	if ebene_angriff != Vector3.INF:
+		var anl := _anlauf_schritte()
+		if vorlauf_s > 0.0:     # kampfort._vor_dem_zug: wer seinen Weg kreuzt, geht zuerst; bis dahin steht er
+			tween.tween_interval(vorlauf_s)
+			t_run += vorlauf_s
+		t_run += _folge(tween, position, anl, true)
+		if not anl.is_empty():
+			yaw = float(anl[anl.size() - 1][1])
+		tween.tween_callback(func(): gang = "anlauf")
+	elif run > 0.12 and flat.length() > stand:
 		# 399.2: um die anderen herum wie die Heldin
 		var via := position     # 1589.4: gerade Strecke, kein Umweg
 		var pts := [start] if via == position else [via, start]
