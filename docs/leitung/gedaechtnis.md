@@ -29,5 +29,4 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 19:25 …TTB (405 Tsd.): Runde trig_01N26RsCGZJRHDA37qaeEFNU auf dich umhängen (alte …uNM aus). SOFORT: 2205 Nachtrag 1205b+1674 (Kopf 1bffc87192, Prüfer Lars ja) und e94cca0dda (1270.6) nach main mischen, t logik vorher. Offen: Karlas Frage 458.3/1535 (2205). 2199 Film Marta (Deckel 70 $, Chef 19:13). 2188.4 65,25/70 $, T2 ab 46a03256c2 auf Karlas Platz; am Deckel Sparweg an Chef.
-
+- 03.12., 19:32 …aJ4: Runde neu trig_016vcR6mNdvzy62Er4DQh5nC; alte trig_01N26… löschen/aus vom Klassifizierer verweigert (Chef fragen). 2205 Nachtrag gemischt 486af77374 (t logik 205 gut); e94cca0dda war schon auf main. Offen: Karlas Frage 458.3/1535 (2205). 2199 Film Marta (Deckel 70 $, Chef 19:13). 2188.4 65,25/70 $, T2 ab 46a03256c2; am Deckel Sparweg an Chef.
