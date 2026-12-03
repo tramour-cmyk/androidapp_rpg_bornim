@@ -3202,7 +3202,17 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 	gang = "anlauf"
 	var run := start.distance_to(position)
 	bahn = [start, home]
-	if run > 0.15:
+	# 2188.4 T4 (wege_15894 mit Kaufmodellen WOLVES: Wolf 1 rannte gerade zum Angriffspunkt, 59° neben der Richtung zum Helden, die
+	# Ebene hatte Schritte gerechnet): mit Schritten der Ebene geht er sie mit ihrem Blick (_folge), wie _hieb (T3) und strike
+	if ebene_angriff != Vector3.INF:
+		var anl := _anlauf_schritte()
+		if vorlauf_s > 0.0:     # kampfort._vor_dem_zug: wer seinen Weg kreuzt, geht zuerst; bis dahin steht er
+			tween.tween_interval(vorlauf_s)
+			t_run += vorlauf_s
+		t_run += _folge(tween, position, anl, true)
+		tween.tween_callback(func(): gang = "anlauf")
+		t_run += _folge_dreh(tween, float(anl[anl.size() - 1][1]) if not anl.is_empty() else rotation.y, schnauze)
+	elif run > 0.15:
 		# 1589.4 (DESIGN-GEGNER.md 5, F1; Chef 18.11., 14:33 Ratte quer): geradewegs heran, kein Umweg, keine Kurve (alt: _detour 399.2,
 		# Kurve 682): auf der Stelle zum Weg drehen, gerade laufen (weiter als RUN_FROM rennen), am Platz zum Biss drehen
 		var gn := _gangart(run)
