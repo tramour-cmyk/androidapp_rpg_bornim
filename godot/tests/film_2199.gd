@@ -99,14 +99,23 @@ func _skelett(n: Node) -> Skeleton3D:
 
 
 func _frei(von: Vector3, zu: Vector3, f: Node3D, andere: Array, plaetze: Array, karte, rad := 0.45) -> bool:
-	var stellen: Array = plaetze.duplicate()
+	# Sperren: freie Plätze (Held unterwegs) 1,9 m hoch; jede andere Figur an ihrem Ort und an Kopf und Füßen (Lauf 21:14: ein Wolf
+	# ist länger als 0,55 m, sein Kopf verdeckte die Beine des gemessenen), so hoch wie ihr Kopf plus 0,2 m
+	var stellen: Array = []
+	for pl in plaetze: stellen.append([pl, 1.9])
 	for o in andere:
-		if o != f and is_instance_valid(o): stellen.append(o.global_position)
+		if o == f or not is_instance_valid(o): continue
+		var pk := _punkte(o)
+		var hoch := 0.0
+		for q in pk: hoch = maxf(hoch, q.y - o.global_position.y)
+		hoch += o.global_position.y + 0.2
+		stellen.append([o.global_position, hoch])
+		for q in pk: stellen.append([q, hoch])
 	for i in 41:
 		var q := von.lerp(zu, i / 40.0)
 		if i < 40:
 			for s in stellen:
-				if q.y < 1.9 and Vector2(q.x - s.x, q.z - s.z).length() < rad: return false
+				if q.y < s[1] and Vector2(q.x - s[0].x, q.z - s[0].z).length() < rad: return false
 		if karte and q.y < 2.5 and q.distance_to(zu) > 0.4 and not karte.begehbar(karte.pos_kachel(q)): return false
 	return true
 
@@ -228,6 +237,9 @@ func _dorf() -> void:
 			held.geh_zu(k.kachel_pos(aussen))
 			await _bis_da(held)
 		var zu: float = atan2(k.kachel_pos(innen).x - wer.global_position.x, k.kachel_pos(innen).z - wer.global_position.z)
+		for j in 150:     # Lauf 21:14: sie war dem Helden ausgewichen (weiche) und kam erst zurück; erst wenn sie wieder auf ihrem Feld steht
+			if wer.global_position.distance_to(k.kachel_pos(wer.kachel)) < 0.05 and wer.weg.is_empty(): break
+			await _warte(1.0 / 30.0)
 		_kamera(wer, r0, spiel.leute_liste(), [k.kachel_pos(innen), k.kachel_pos(aussen), held.global_position], k, signf(angle_difference(r0, zu)))
 		for i in (1 if STAND != "" else 3):
 			var r_vor: float = wer.rotation.y
@@ -276,7 +288,7 @@ func _kampf(foe: String) -> void:
 	spur = f
 	var name: String = "Wolf" if foe == "WOLVES" else Probe.FOES.get(foe, foe)
 	var r0: float = f.rotation.y
-	_kamera(f, r0, kf.figures.values(), [], null, 1.0, [2.4, 3.2, 4.0, 5.0, 1.8], 0.55)
+	_kamera(f, r0, kf.figures.values(), [], null, 1.0, [2.4, 3.2, 4.0, 5.0, 6.0, 7.0], 0.45)
 	_sage("%s in Ruhe, Kampf angehalten" % name)
 	await _warte(MOMENT_S)
 	for w in [5.0, 15.0]:
@@ -286,7 +298,7 @@ func _kampf(foe: String) -> void:
 			rel = rel.rotated(Vector3.UP, deg_to_rad(d))
 			h.position = f.position + rel
 			h.home = h.position
-			_kamera(f, r0, kf.figures.values(), [], null, signf(d), [2.4, 3.2, 4.0, 5.0, 1.8], 0.55)     # 2199-Ü51: je Moment neu gewählt, der Held steht schon am neuen Platz; Gegner 0,55 m Halbbreite, über die Pflanzen
+			_kamera(f, r0, kf.figures.values(), [], null, signf(d), [2.4, 3.2, 4.0, 5.0, 6.0, 7.0], 0.45)     # 2199-Ü51: je Moment neu gewählt, der Held steht schon am neuen Platz; Sperre 0,45 m um Ort, Kopf und Füße jeder Figur, über die Pflanzen
 			_sage("%s in Ruhe, Kampf angehalten: Ziel um %.0f° versetzt, %d/3" % [name, w, i + 1])
 			var r_vor: float = f.rotation.y
 			knipsen = true
