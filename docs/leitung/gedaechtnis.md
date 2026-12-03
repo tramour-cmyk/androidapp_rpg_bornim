@@ -29,4 +29,4 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 21:09 …aJ4: Nachtwache (Chef 21:08). 2199 A 21:08 (Bildlauf frei; Prüfer Otto über Disponent; Standbilder an mich, dann Telegram lautlos; Film erst nach Chef-„passt“). 2188.4 Deckel 95 $, Teilziel 4 Rita. 2128 ruht beim Chef seit 02.12.: Vorlage mit Votum morgen. Lehre: wartet etwas auf den Chef, sofort Telegram mit Nummer, Titel, A/B.
+- 03.12., 21:09 …aJ4: Nachtwache (Chef 21:08). Disponent neu ab 22:44: session_01Hmoj77UrJkiHEVxYpidsHa. 2199: Chefsache entscheiden/2199-unterschied (Telegram 22:04). 2206 Deckel 8 $. 2199 A 21:08 (Bildlauf frei; Prüfer Otto über Disponent; Standbilder an mich, dann Telegram lautlos; Film erst nach Chef-„passt“). 2188.4 Deckel 95 $, Teilziel 4 Rita. 2128 ruht beim Chef seit 02.12.: Vorlage mit Votum morgen. Lehre: wartet etwas auf den Chef, sofort Telegram mit Nummer, Titel, A/B.
