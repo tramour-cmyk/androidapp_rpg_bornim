@@ -22,6 +22,7 @@ class Figur:
 	var k := {}     # r, laenge, achse, vorn
 	var hoehe := 1.75
 	var angriffe: Array = []     # arena.gd angriffe_von
+	var name := ""              # 2188.3: Name im Spiel (MARS Fighter.name), für den Film
 	var fern := -1.0     # Schussweite, -1 keine
 	var tempo := "normal"
 	var setzt_ab := true
@@ -242,8 +243,8 @@ func luecke_vorn(f: Figur, t: Figur) -> float:
 # --------------------------------------------------------------------------------------------------------------- Schritte
 
 func _log(handlung: String, f: Figur, zusatz := "") -> void:
-	var t := "EBENE fall=%s handlung=%s figur=%s modell=%s seite=%s x=%.2f y=%.2f blick=%d r=%.2f laenge=%.2f achse=%s vorn=%.2f reich=%.2f form=%s von=%d bis=%d" % [
-		fall, handlung, f.id, f.modell.replace(" ", "_"), f.seite, f.p.x, f.p.y, roundi(rad_to_deg(f.blick)), float(f.k["r"]), float(f.k["laenge"]),
+	var t := "EBENE fall=%s handlung=%s figur=%s name=%s modell=%s seite=%s x=%.2f y=%.2f blick=%d r=%.2f laenge=%.2f achse=%s vorn=%.2f reich=%.2f form=%s von=%d bis=%d" % [
+		fall, handlung, f.id, (f.id if f.name == "" else f.name).replace(" ", "_"), f.modell.replace(" ", "_"), f.seite, f.p.x, f.p.y, roundi(rad_to_deg(f.blick)), float(f.k["r"]), float(f.k["laenge"]),
 		f.k["achse"], float(f.k["vorn"]), float(bester(f).get("reichweite", -1.0)), bester(f).get("form", "-"), int(bester(f).get("von", 0)),
 		int(bester(f).get("bis", 0))]
 	protokoll.append(t + ("" if zusatz == "" else " " + zusatz))
@@ -522,6 +523,7 @@ func _sync() -> void:
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)
+		f.name = x.name(mars.lang)
 
 
 func _zurueck() -> void:
@@ -530,11 +532,23 @@ func _zurueck() -> void:
 		blicke[f.id] = f.blick
 
 
-## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte)
+var gestartet := false     # 2188.3: beim ersten Zug Startzeilen aller Figuren (Film aus den EBENE-Zeilen)
+
+
+func _start_zeilen() -> void:
+	if not gestartet:
+		gestartet = true
+		fall = "kampf"
+		log_start()
+
+
+## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte); danach eine Zeile „lage“: trifft
+## der Nahangriff nach der Ebene (2188.3: der Film markiert MARS-Treffer ohne Ebene-Treffer)
 func zug(x: RefCounted, ziel: RefCounted) -> void:
 	if x == null or ziel == null:
 		return
 	_sync()
+	_start_zeilen()
 	var f := finde(x.id)
 	var t := finde(ziel.id)
 	if f == null or t == null:
@@ -544,12 +558,16 @@ func zug(x: RefCounted, ziel: RefCounted) -> void:
 		schuss(f, t)
 	else:
 		heranruecken(f, t, Arena.weg_schritte(f.tempo, Arena.kerben(mars, x), Arena.gebunden(x)))
+		var a := bester(f)
+		if not a.is_empty():
+			_log("lage", f, "ziel=%s treffer=%s luecke=%.2f" % [t.id, "ja" if trifft(f, a, t) else "nein", luecke_vorn(f, t)])
 	_zurueck()
 
 
 ## Flucht von [x] bis zum Rand
 func fliehe(x: RefCounted) -> void:
 	_sync()
+	_start_zeilen()
 	var f := finde(x.id)
 	if f != null:
 		fall = "kampf"
