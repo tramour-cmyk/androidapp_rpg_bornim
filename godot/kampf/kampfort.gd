@@ -1460,6 +1460,10 @@ func _play_say(e: Dictionary) -> void:
 			fig.setup(f, self)
 			add_child(fig)
 			figures[f.id] = fig
+			# 2188.4-Ü41 (ablesen_2188 mit Kaufmodellen SLUGS Seed 2/5: slugb trat nach dem Einlauf 0,08/0,32 m beiseite (Dreh-Tritt),
+			# weil der Neue den Punkt der Ebene erst mit der nächsten Meldung bekam, oben): auch der Neue kennt ihn gleich
+			if e.get("punkte", {}).has(f.id):
+				fig.ebene_ziel = _ebene_ort(f, e)
 			# 2188.4-Ü30: er erscheint, wo die Ebene ihn erscheinen lässt (Schritt „erscheint“), und geht ihre Schritte zum Punkt
 			var ew: Array = _wege_welt(e.get("wege", {}).get(f.id, []))
 			if not ew.is_empty() and ew[0][2] == "erscheint":
