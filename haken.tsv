@@ -1746,3 +1746,4 @@
 2026-12-03 02:12:51	commit-pruefung	docs/chefsache/entscheiden/2188.5-deckel.md: Abgleich nennt Archivtreffer nicht: 2188.1 A: Name berichtigen (1999, R6: Vorlage 23.11., 10:07 brachte den abgelösten Weg 1098 A zurück)	main
 2026-12-03 02:13:38	commit-pruefung	docs/chefsache/entscheiden/2188.5-deckel.md gelöscht ohne Eintrag im Vorgangsarchiv (zurückgezogen: BORNIM_ZURUECK=1)	main
 2026-12-03 02:13:39	commit-pruefung	docs/chefsache/entscheiden/2188.5-deckel.md gelöscht ohne Eintrag im Vorgangsarchiv (zurückgezogen: BORNIM_ZURUECK=1)	main
+2026-12-03 02:40:11	probelauf	1129 A 3b: `MESS=` gilt nur für eigene Mess- und Testläufe ohne Bild und Film. Für ein Bild oder einen Film `PROBE=<Nr>`; die Laufbremse (1766) gilt nur dafür.	claude/figur-1694-4583
