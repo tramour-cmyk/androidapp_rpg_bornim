@@ -9,7 +9,7 @@ Sitzung: siehe Übergabe.
 - Eigene Entscheide dem Chef einzeln melden. Nachsehen statt behaupten: Quelle, Code, Archiv, Git, mit Datum.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Stand im selben Commit.
 - Vor „offen beim Chef“ `tools/reaktionen.py`; jede Frage auch per Telegram, 👍/👎 nur mit klar benannten zwei Wegen.
-- Bild selbst ansehen; Aussehen nie selbst schließen. Bild alt/neu muss den Unterschied zeigen (2154, R198).
+- Bild selbst ansehen; Aussehen nie selbst schließen. Vor jedem Film erst Standbild alt|neu an den Chef, Film nach „passt“ (03.12., 13:44). Bild alt/neu muss den Unterschied zeigen (2154, R198).
 - Weisung an Fachkraft erst nach Lesen ihres Auftrags; gekreuzte Weisungen nur über die Vorgangsdatei klären (2184, 02.12.).
 - Chefentscheid nie selbst zurücknehmen. Kerne, Profile nur mit Chefwort, nur die Stelle.
 - Kampf: DESIGN-GEGNER 11a zuerst lesen. Werkzeug erst nach drei Fällen und Chef-Ja.
