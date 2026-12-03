@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 22:04, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 22:10, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -37,7 +37,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 0 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
 | ↳ **12** Bedienung und Oberfläche | 6 (6) | 0 | 0 | 0 | 3 | 531a (Oberfläche) Rückfrage: Bewegungspaket „Campfire“ für Garrick… |
 | ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 2 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
-| ↳ **6** Technik, Leistung, Build | 25 (23) | 12 | 0 | 2 | 1 | 2205 (Technik) Offene Build-PRs #222, #223, #224 gegen main prüf… |
+| ↳ **6** Technik, Leistung, Build | 25 (23) | 12 | 1 | 2 | 1 | 2205 (Technik) Offene Build-PRs #222, #223, #224 gegen main prüf… |
 | **7** Firma: Werkzeuge und Abläufe | 107 (107) | 58 | 0 | 0 | 46 | 2114 (Werkzeug) Rückläufer 2078: Disponent wächst weiter ≈250 Tsd… |
 | **8** Marktstart | 10 (10) | 0 | 0 | 0 | 5 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
 | **9** Übriges | 1 (1) | 1 | 0 | 0 | 1 | – |
@@ -49,24 +49,24 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | erledigt | 5 | 28 | 131 | 42 |
 | neu | 8 | 30 | 118 | 58 |
 | **netto** (erledigt − neu) | **−3** | **−2** | **+13** | **−16** |
-| Aufträge fertig | 9 | 26 | 119 | 57 |
+| Aufträge fertig | 10 | 26 | 120 | 58 |
 | Aufträge mit Prüfer-Ja | 7 | 20 | 100 | 41 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2199](billigen/2199-lauf2.md) billigen |
+| **Chef** | [2199](entscheiden/2199-unterschied.md) entscheiden |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
-| Kampf | läuft: 2199 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
+| Kampf | läuft: 2188.4 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
 | Figur | 2034 Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Auss… (Muss); dann 8 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 1563 Teich in der Höhle am Ufer noch eckig und kantig (Kür) |
 | Klang | 598 Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige W… (Kür) |
 | Oberfläche | 531a Rückfrage: Bewegungspaket „Campfire“ für Garrick und Rast k… (Kür) |
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
-| Technik | 2205 Offene Build-PRs #222, #223, #224 gegen main prüfen: je Pun… (Muss); dann 3 weitere |
+| Technik | läuft: 2206 (Besetzung); 2205 Offene Build-PRs #222, #223, #224 gegen main prüfen: je Pun… (Muss); dann 3 weitere |
 | Werkzeug | 2114 Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je… (Muss); dann 21 weitere |
 | Prüfer | leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
@@ -88,7 +88,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 | 11 | 2205 | Technik | Offene Build-PRs #222, #223, #224 gegen main prüfen: je Punkt auf main ja/nein;… | M | 6 Technik, Leistung, Build | startbar |
 | 12 | 1270.6 | Technik | Messbuild Technik: Schalter 3D-Auflösung 50 % im Testmenü, Überzeichnungs-Ansic… | M | 6 Technik, Leistung, Build | startbar |
 | 13 | 1270.7 | Technik | nach Messung 1270.6: Texturen komprimiert und Laub ohne Durchsicht fern, je Ver… | M | 6 Technik, Leistung, Build | startbar |
-| 14 | 2206 | Technik | Parse-Fehler addons/reeboo_trails/trail_3d.gd: Fund Olga, außerhalb 2188.4 | M | 6 Technik, Leistung, Build | startbar |
+| 14 | 2206 | Technik | Parse-Fehler addons/reeboo_trails/trail_3d.gd: Fund Olga, außerhalb 2188.4 | M | 6 Technik, Leistung, Build | in Arbeit |
 | 15 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
 | 16 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
 | 17 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
@@ -99,15 +99,15 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 03.12., 
 Danach 169 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 115.
 ## Zu entscheiden
 
-Nichts offen.
-
-## Zu billigen
-
-Schon entschieden und umgesetzt (Vorentscheid, 194.1); hält keine Arbeit an. Antwort „gebilligt“ oder „zurück“ im Gespräch mit Sokrates; „zurück“ legt den Rückbau als Muss in den Vorrat des Besitzers.
+Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
 
 | Nr. | Vorrang | Bereich | Seit | Was | Wer |
 |---|---|---|---|---|---|
-| [2199](billigen/2199-lauf2.md) | **Muss** | E Kampf | 03.12., 21:45 | Das Werkzeug hat 2199 wieder angehalten, weil es Martas zweite Bitte um einen Bildlauf als „steckt fest“ gezählt hat. Ich habe den Lauf trotzdem freigegeben, weil er unter dein A von 21:08 fällt. | Sokrates |
+| [2199](entscheiden/2199-unterschied.md) | **Muss** | E Kampf | 03.12., 22:08 | Auf dem zweiten Bildlauf sieht man den Unterschied zwischen alt und neu kaum: bei der Dorfperson klein, beim Wolf gar nicht. So schicke ich dir keinen Film. | Sokrates |
+
+## Zu billigen
+
+Nichts offen.
 
 ## Anzusehen
 
