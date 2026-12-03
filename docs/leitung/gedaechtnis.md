@@ -23,10 +23,10 @@ Sitzung: siehe Übergabe.
 ## Offene Fäden
 
 - Bei jeder Chefnachricht: list_sessions und `uebergabe.py offen Sokrates` lesen (2188.1-Ü8 18:19–19:50, 2193-Ü6 21:10–21:19 ungesehen; Sperre im Stop-Haken beim Chef, Telegram 21:21).
-- Wurfmittel-Vorlage (Chef 13:14: trifft Wurf immer?) noch offen.
+- Wurf-Antwort dem Chef versprochen (14:28); Chefwort-Quelle „13:14“ nicht gefunden (Regelseite 2188 Frage 3 „Wurf 5 m?“), erst Quelle.
 - 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build sichten.
 
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 13:53 `…PyDy41` an Nachfolger: Platz 1 Kampf 2188.4 ab 4bcf753a70 (Ü23: Kaufbau, Kaufmessung; 37,47 $+Silke, Deckel 50, darüber Sparweg melden); Platz 2 Paula 2199-Ü20, danach 2182-Ü16; 2188.6, 2202, 2200 warten auf 2188.4. Stündliche Runde neu: trig_013LazdkJA6FUQpgBhnFuiNM auf `…aLW` (13:56), alte gelöscht. Kosten je Sitzung: get_session usage.cost_usd.
+- 03.12., 14:50 `…aLW`: Ute 2188.4-Ü25, Vera 2199-Ü22 (Deckel je 50 $); Standbilder alt/neu kommen an Sokrates, dann Chef. Disponent neu …GNvG (sonnet). Runde trig_013LazdkJA6FUQpgBhnFuiNM auf mich: neu anlegen, alte löschen.
