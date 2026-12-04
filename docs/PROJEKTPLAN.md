@@ -125,6 +125,7 @@ Schätzung = offene, nicht ruhende, nicht gebaute Vorgänge × Median der Kosten
 - [ ] **4.2** T · Jeder Fehler aus den Tests des Chefs behoben (Prüfer: Chef). · Stand: in Arbeit · Vorgänge: 2142
 - [ ] **4.3** A · Jeder Ort „Ort fertig“ nach `DESIGN-ABNAHME.md`, sinngemäß in Godot: Dorf, Räume, Flüsterwald, Tiefer Flüsterwald, Blutzahnhöhle. · Vorgänge: 507 (Kampforte Höhle; heute Kampf in der Höhle auf der Waldlichtung), 623.9, 689, 816, 1165, 1563, 1630, 1720, 1745, 1979
 - [ ] **4.4** A · Jede Figur, jedes Haus, jedes Ding im Bestand `LISTE-ABGLEICH-ALT.md` 6 auf „abgenommen“ (Prüfer: Chef; Diogenes misst nebenher, 373). · Stand: in Arbeit · Vorgänge: 417.1, 455.1, 558.1, 861, 1297, 1535, 1621, 1649, 1665, 1676, 1694, 1735, 1973, 2045, 2074, 2091, 2099, 2126, 2131, 2136, 2176, 2182, 1158, 1336
+- [ ] **4.4.1** A · **Vorrang** (Chef 04.12.): Jede Figur hält ihre Waffe sichtbar richtig in der Hand. · Vorgänge: 1694, 2182
 - [ ] **4.5** A · Signatur nach `DESIGN-STIL.md`: schwarz-gold, Tusche, düster und lesbar; Hauptmenü, Erschaffung, Menüs, Vorspann und Zwischenbilder im selben Look (Prüfer: Chef). · Vorgänge: 292.4, 348.13, 1519
 - [ ] **4.6** K · Musik je Ort, Tageszeit und Kampf; Umgebung aus echten Aufnahmen je Ort. · Vorgänge: 598
 - [ ] **4.7** K · Schritte je Untergrund (74), Raumklang in Innenräumen und Höhle (119), Stimmen der Gegner (18); bisher „wenn Zeit ist“, jetzt Muss, weil die Direktive Klang nennt (Prüfer: Chef). · Vorgänge: keine
