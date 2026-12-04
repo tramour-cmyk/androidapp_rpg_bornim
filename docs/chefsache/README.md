@@ -144,7 +144,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 04.12.; „star
 | 1486 | K | bei gleicher Stufe gewinnen Wachsoldat und Klosterschüler 100 % in allen 12 Begegnungen bi | wartet auf Sokrates |
 | 1487 | K | Heiler wächst in Kapitel 1 nie im Willen (Heilmagie 12/13 am Kapitelende, übt Stumpfe Waff | startbar |
 
-**Kampf** – offen 78, Muss 33, startbar 28
+**Kampf** – offen 77, Muss 32, startbar 28
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
@@ -178,7 +178,6 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 04.12.; „star
 | 2188.3 | M | 2188 Schritt 3: Draufsicht-Film aus der Spiel-Ebene (Wolfsrudel und Goblins gegen die Grup | wartet auf 2188.4 (startbar) |
 | 2188.4 | M | 2188 Schritt 4: 3D spielt nur ab (angriffsplatz_m, hieb_plan, ohne_biss, _rudel_plaetze ra | wartet auf 2188.3 (wartet) |
 | 2188.5 | M | 2188 Schritt 2 Teil 3: 3D liest die Punkte der Ebene ab (2147 umdrehen: kampfort schreibt | wartet auf Sokrates |
-| 2199 | M | Drehen nur mit Schritten: jede Drehung auf der Stelle aller Figuren (Gegner, Dorfleute) mi | ruht |
 | 2202 | M | 2170 (c) Kerbenumbau: kerbe.gd fragt Arena.abstand statt abstand_alt, Glut-Reste raus (aus | wartet auf 2188.2 (startbar) |
 | 2188.6 | M | Ebene rechnet unabhängig von der Bildzeit: Würfelfolge und Züge gleich, egal wie das Bild | wartet auf 2188.4 (startbar) |
 | 1402 | K | Kamera im Kampf: Spieler dreht frei oder das Spiel wechselt den Blickwinkel | ruht |
@@ -385,11 +384,12 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 04.12.; „star
 | 1738 | K | Wie spielt eine Sitzung ohne Handy Kapitel 1 durch (Tester der Abnahme)? Godot ohne Bildsc | startbar |
 | 2144 | K | dunkel_2127 steht in keinem Lauf (godot.yml, logik.txt); einbinden nur mit --rendering-met | startbar |
 
-**Werkzeug** – offen 106, Muss 58, startbar 49
+**Werkzeug** – offen 111, Muss 59, startbar 51
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
 | 1148 | M | lauf.py startet/archiviert Spike 882.1 wiederholt, obwohl dessen Render-Lauf in der idle S | wartet auf Diogenes (greift?) |
+| 2207 | M | Eine Woche nur Spiel (bis 11.12.) | startbar |
 | 2114 | M | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde (…JBfaFX 08:25→09:23 au | startbar |
 | 2061 | M | Neustart-Grenzen messen: Kosten je fertigem Vorgang, Wochen ab 22.11. (200/300) gegen ab 2 | Termin 27.12. |
 | 1852 | M | Quelle Protokoll ARBEIT-BETRIEB.md ersetzen in startsperre-haken.py, startwarnung.py (auch | wartet auf Sokrates |
@@ -494,6 +494,10 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 04.12.; „star
 | 2133 | K | Prüfer in die Grenze von drei Aufträgen je Sitzung: ZAEHL_WORTE zählt ihn nicht (Chef 23.1 | startbar |
 | 2138 | K | Eine Rollentabelle statt 18 fest verdrahteter Rollenlisten in tools/*.py (Vorschlag Rundbl | startbar |
 | 2201 | K | Von Werkzeug (Startwarnung 969, 1642, seit 02.12., 21:09): docs/LISTE-REGELWERTE.md veralt | wartet auf 2201-Ü1 (Arbeitsplaner) |
+| 2208 | K | Von Werkzeug (Startwarnung 108, 1642, seit 03.12., 16:58): Datei über 60 KB: docs/chefsach | wartet auf 2208-Ü1 (Arbeitsplaner) |
+| 2209 | K | Von Werkzeug (Startwarnung 108, 1642, seit 03.12., 16:58): Datei über 60 KB: docs/chefsach | wartet auf 2209-Ü1 (Arbeitsplaner) |
+| 2210 | K | Von Werkzeug (Startwarnung 108, 1642, seit 03.12., 16:58): Datei über 60 KB: docs/chefsach | wartet auf 2210-Ü1 (Arbeitsplaner) |
+| 2211 | K | Von Werkzeug (Startwarnung Größe, 1642, seit 03.12., 22:50): docs/ARBEIT-BETRIEB.md hat 31 | startbar |
 | 246.1 | K | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | nach dem Meilenstein |
 
 **Disponent** – offen 0, Muss 0, startbar 0
