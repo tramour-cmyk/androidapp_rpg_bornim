@@ -347,6 +347,47 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 	return Vector2.INF
 
 
+## 2188.4 (Sokrates 04.12., 07:44 zu Ü65): die Form, an die sich Wartende stellen: beim Helden mit Schild und Waffe (warteabstand
+## vorn, werte.json, als Kreis), sonst seine Form
+func warte_kapsel(t: Figur) -> Array:
+	if t.seite != "PARTY":
+		return kapsel(t)
+	# Kreis mit dem Maß nach vorn: der Held dreht im Bild Schild und Klinge zum Angreifer, nicht zum Blick der Ebene (wolf_mess_438:
+	# mit der Kapsel längs zum Blick standen Wartende weiter 0,37 m im Schild)
+	var r := float(W()["warteabstand"]["vorn"])
+	return [t.p, t.p, r]
+
+
+## 2188.4: der Warteplatz von [f] am Ziel [t]: der nächste freie Punkt, an dem seine Form die Warteform des Ziels (warte_kapsel)
+## berührt, Blick zum Ziel; gesucht wie platz_finden. INF-Vektor: keiner
+func warteplatz(f: Figur, t: Figur) -> Vector2:
+	var d0 := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+	var n := int(180.0 / SUCHE_GRAD)
+	var alt_p := f.p
+	var alt_b := f.blick
+	var wk := warte_kapsel(t)
+	for i in n + 1:
+		for sg: float in ([1.0] if i == 0 or i == n else [1.0, -1.0]):
+			var d := d0.rotated(deg_to_rad(SUCHE_GRAD * i * sg))
+			var lo := 0.0
+			var hi := 8.0
+			for j in 16:
+				var m := 0.5 * (lo + hi)
+				if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), wk) < 0.0:
+					lo = m
+				else:
+					hi = m
+			f.p = t.p + d * hi
+			f.blick = (-d).angle()
+			var ok := frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
+			var p := f.p
+			f.p = alt_p
+			f.blick = alt_b
+			if ok:
+				return p
+	return Vector2.INF
+
+
 ## Heranrücken (Regelseite 5): kürzester freier Weg zum Platz am Ziel, Schritt für Schritt, bis der Angriff trifft; höchstens [weg]
 ## Schritte (Drehen zieht ab). Gibt die Zahl der Schritte zurück
 func heranruecken(f: Figur, t: Figur, weg: int) -> int:
@@ -702,13 +743,14 @@ func rudel(seite: String, x: RefCounted = null) -> void:
 	for yz: Array in wer:
 		var f := finde(yz[0].id)
 		var t := finde(yz[1].id)
-		if f == null or t == null or bester(f).is_empty() or trifft(f, bester(f), t):
+		if f == null or t == null or bester(f).is_empty():
+			continue
+		# 2188.4 (Sokrates 04.12., 07:44): der Wartende stellt sich an den Warteplatz (warteplatz, Form des Helden mit Schild und Waffe),
+		# nicht an den Angriffsplatz; wer schon dort steht, bleibt
+		var platz := warteplatz(f, t)
+		if platz == Vector2.INF or f.p.distance_to(platz) < float(W()["schritt_m"]) * 0.5 and Arena.kapsel_abstand(kapsel(f), warte_kapsel(t)) > -GLEICH:
 			continue
 		_log("rudel", f, "ziel=%s" % t.id)
-		var platz := platz_finden(f, t, bester(f))
-		if platz == Vector2.INF:
-			heranruecken(f, t, 99)
-			continue
 		var zum := func(q: Vector2) -> float: return (t.p - q).angle()
 		for i in 99:     # bis an den Platz am Ziel (nicht nur bis „trifft“: dort wartet er, DESIGN-GEGNER.md 4)
 			if f.p.distance_to(platz) < GLEICH or schritt(f, platz, "heranruecken", zum, false, true) == "":

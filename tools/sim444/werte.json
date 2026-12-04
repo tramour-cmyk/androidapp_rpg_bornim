@@ -377,6 +377,8 @@
     "ausweichen_m": 1.0,
     "_ruecken_max_grad": "2188.4 A (Sokrates 04.12., 06:46 in Vertretung; Entscheid 03.12., 12:35, F7): so weit (Grad) darf der Blick eines Gegners außer auf der Flucht neben der Richtung zum nächsten Helden liegen; darüber dreht er sich in der Ebene nach jedem Weg mit (ebene.gd mitdrehen; Regelseite 2188 Mitdrehen)",
     "ruecken_max_grad": 90.0,
+    "_warteabstand": "2188.4 (Sokrates 04.12., 07:44 zu Ü65): Warteplatz wartender, nicht angreifender Gegner am Helden: die Form des Ziels gilt dafür mit Schild und Waffe, vorn/hinten/seitlich (m vom Punkt der Figur); Angreifer treten zum Angriff wie bisher heran, Reichweiten ab Körper. Gemessen wolf_mess_438 mit Kaufmodellen, Held FIGHTER (Langschwert, Rundschild) im Kampfstand: Kasten 0,85 vorn, 0,24 hinten, 0,39 Schildseite, 0,30 andere Seite (04.12., Ruth); seitlich der größere Wert; für alle Helden und Söldner, CLERIC nicht eigens gemessen",
+    "warteabstand": {"vorn": 0.85, "hinten": 0.24, "seite": 0.39},
     "_loesen_schritte": "Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): so viele Schritte geht, wer sich aus dem Nahkampf löst (ohne Flucht), Blick zum Gegner",
     "loesen_schritte": 1,
     "_drehen": "Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): Drehen kostet je angefangene 90 Grad so viele Schritte vom Weg des Zugs (kreis: Menschengestalt, kapsel: Länge über 0); eine Kapsel dreht nur, wo jede Zwischenstellung in Stufen von pruef_grad frei ist (Anstoßen langer Kapseln), sonst bleibt der Blick",
