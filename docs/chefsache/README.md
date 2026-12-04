@@ -104,7 +104,7 @@ Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Kl
 | Nr. | Vorrang | Bereich | Seit | Was | Wer |
 |---|---|---|---|---|---|
 | [2199](entscheiden/2199-altlauf.md) | **Muss** | E Kampf | 04.12., 00:02 | Das neue Wolfsbild ist gut: Der Wolf hebt beim Drehen sichtbar die Pfote. Zum Vergleich fehlt nur noch dasselbe Bild in der alten Fassung. Das Werkzeug hat 2199 angehalten, weil es auch diese Bitte als Feststecken gezählt hat. | Sokrates |
-| [2188.4](entscheiden/21884-rest.md) | **Muss** | E Kampf | 04.12., 00:00 | Teilziel 1 bis 5 sind fertig. Der Gesamtlauf zeigt aber, dass der Umbau neue Fehler bringt: Wölfe stecken im Helden und ineinander, ein Wolf zeigt dem Helden 9 Sekunden den Rücken. 2188.4 steht bei 87,72 von 95 $. | Sokrates |
+| [2188.4](entscheiden/21884-rest.md) | **Muss** | E Kampf | 04.12., 00:00 | Teilziel 1 bis 5 sind fertig. Der Gesamtlauf zeigt aber, dass der Umbau neue Fehler bringt: Wölfe stecken im Helden und ineinander, ein Wolf zeigt dem Helden 9 Sekunden den Rücken. 2188.4 steht bei 90,87 von 95 $ (Erna 6,36 $ gebucht). | Sokrates |
 
 ## Zu billigen
 
