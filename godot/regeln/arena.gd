@@ -82,8 +82,8 @@ static func kapsel_von(key: String) -> Dictionary:
 	var ks := _kits("kapsel_je_art", key)
 	if ks.is_empty():
 		return {}
-	return {"r": _median(ks.map(func(k): return float(k["r"]))), "laenge": _median(ks.map(func(k): return float(k["laenge"]))),
-		"achse": String(ks[0]["achse"]), "vorn": _median(ks.map(func(k): return float(k["vorn"])))}
+	return {"r": _median(ks.map(func(k: Dictionary) -> float: return float(k["r"]))), "laenge": _median(ks.map(func(k: Dictionary) -> float: return float(k["laenge"]))),
+		"achse": String(ks[0]["achse"]), "vorn": _median(ks.map(func(k: Dictionary) -> float: return float(k["vorn"])))}
 
 
 ## Reichweite des Hauptangriffs (Biss, Hauer, Hieb) vor der eigenen Vorderkante, unter 0 zählt 0; [wert] „treffer“ oder „stand“
@@ -218,7 +218,7 @@ static func _kits(tab: String, key: String) -> Array:
 		return [t[key]]
 	var ks := t.keys().filter(func(k: String) -> bool: return k.begins_with(key + ":"))
 	ks.sort()
-	return ks.map(func(k: String): return t[k])
+	return ks.map(func(k: String) -> Variant: return t[k])
 
 
 static func _median(v: Array) -> float:
