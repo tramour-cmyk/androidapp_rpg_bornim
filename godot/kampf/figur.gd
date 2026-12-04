@@ -1112,10 +1112,13 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 	var look := 0.0
 	if dir == Vector3.ZERO and vier(fighter):
 		var turn: float = float(OS.get_environment("WOLFDREH")) if OS.has_environment("WOLFDREH") else WOLF_TURN
-		if aim != null and is_instance_valid(aim) and not aim.down and aim.dead_at < 0:
+		# dreh_1072 (Lauf 47347345086: Wolf mit Ansage, aber ohne aim, stand 12° halb seitlich, mit Nachdrehen bis 31° neben dem
+		# Helden): ohne aim gilt der Gegner in Ruhe (gegner_ruhe) als Ziel
+		var ziel_r = aim if aim != null and is_instance_valid(aim) and not aim.down and aim.dead_at < 0 else gg
+		if ziel_r != null:
 			# Mit Ziel: Rumpf zum Ziel, aber nur im Bereich, in dem die Kamera ihn halb seitlich sieht (zur Kamera hin gedreht
 			# las er sich frontal als Säule ohne Hals, Prüfer Runde 12); den Rest dreht der Hals, so blickt jeder auf sein Ziel
-			var to: float = rad_to_deg(d.signed_angle_to(aim.position - position, Vector3.UP))
+			var to: float = rad_to_deg(d.signed_angle_to(ziel_r.position - position, Vector3.UP))
 			var body := clampf(to, turn - 20.0, turn + 20.0)
 			look = to - body
 			turn = body
