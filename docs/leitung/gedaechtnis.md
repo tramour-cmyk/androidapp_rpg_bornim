@@ -15,7 +15,7 @@ Das Spiel fertig bringen (Chef 04.12., 07:00). Bis 11.12.: 2207 „Eine Woche nu
 - Eigene Entscheide dem Chef einzeln melden. Nachsehen statt behaupten: Quelle, Code, Archiv, Git, mit Datum.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Stand im selben Commit.
 - Vor „offen beim Chef“ `tools/reaktionen.py`; jede Frage auch per Telegram, 👍/👎 nur mit klar benannten zwei Wegen.
-- Bild selbst ansehen. Bewegung nie als Standbild vorlegen; Standbild nur für Kamera oder Sichtbares; ein Film reicht (Chef 04.12., 07:36, ersetzt 03.12., 13:44). Bild alt/neu muss den Unterschied zeigen (2154, R198).
+- Kamera prüft Sokrates selbst: erst Standbild aus der Filmkamera ansehen (Figur ganz frei, Unterschied sichtbar), erst dann Film. An den Chef nur der fertige Film, kein Standbild für Bewegung (Chef 04.12., 08:23).
 - Weisung an Fachkraft erst nach Lesen ihres Auftrags; gekreuzte Weisungen nur über die Vorgangsdatei klären (2184, 02.12.).
 - Chefentscheid nie selbst zurücknehmen. Kerne, Profile nur mit Chefwort, nur die Stelle.
 - Kampf: DESIGN-GEGNER 11a zuerst lesen. Werkzeugstopp: kein Werkzeug vorschlagen, auch keine Sperre (03.12.).
@@ -27,6 +27,8 @@ Das Spiel fertig bringen (Chef 04.12., 07:00). Bis 11.12.: 2207 „Eine Woche nu
 - Uhren, Sitzungen, Werkzeuge: selbst anlegen, ändern, löschen, umbuchen (Chef 03.12., 20:27). Handstart: Modus Auto nennen. Gebilligtes in derselben Stunde mischen, t logik vorher.
 
 ## Offene Fäden
+
+- Sammelbuild B305 (Auftrag Sokrates, Deckel nennen): 2142 (claude/figur-2142-schein e7f9dfe1e4, Chef 👍 09:28) mit 2188.4, sobald dessen Film gebilligt; Build-Macher pusht claude/build-…, nie Sokrates (1716).
 
 - Bei jeder Chefnachricht: list_sessions und `uebergabe.py offen Sokrates` lesen (2188.1-Ü8 18:19–19:50, 2193-Ü6 21:10–21:19 ungesehen; Sperre im Stop-Haken beim Chef, Telegram 21:21).
 - Wurf-Antwort dem Chef versprochen (14:28); Chefwort-Quelle „13:14“ nicht gefunden (Regelseite 2188 Frage 3 „Wurf 5 m?“), erst Quelle.
