@@ -515,7 +515,7 @@ func _angriff_gang(lib: AnimationLibrary) -> void:
 	var an := lib.get_animation("Gehen_schild").duplicate(true) as Animation
 	var idle := lib.get_animation("SS_IdleCombat")
 	var arm := {}
-	for i in idle.get_track_count():
+	for i: int in idle.get_track_count():
 		var bn := String(idle.track_get_path(i)).get_slice(":", 1)
 		if idle.track_get_type(i) == Animation.TYPE_ROTATION_3D and ARM_KNOCHEN.any(func(w): return bn.begins_with(w)):
 			arm[bn] = idle.rotation_track_interpolate(i, 0.0)
@@ -1114,7 +1114,7 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 		var turn: float = float(OS.get_environment("WOLFDREH")) if OS.has_environment("WOLFDREH") else WOLF_TURN
 		# dreh_1072 (Lauf 47347345086: Wolf mit Ansage, aber ohne aim, stand 12° halb seitlich, mit Nachdrehen bis 31° neben dem
 		# Helden): ohne aim gilt der Gegner in Ruhe (gegner_ruhe) als Ziel
-		var ziel_r = aim if aim != null and is_instance_valid(aim) and not aim.down and aim.dead_at < 0 else gg
+		var ziel_r: Variant = aim if aim != null and is_instance_valid(aim) and not aim.down and aim.dead_at < 0 else gg
 		if ziel_r != null:
 			# Mit Ziel: Rumpf zum Ziel, aber nur im Bereich, in dem die Kamera ihn halb seitlich sieht (zur Kamera hin gedreht
 			# las er sich frontal als Säule ohne Hals, Prüfer Runde 12); den Rest dreht der Hals, so blickt jeder auf sein Ziel
@@ -1164,7 +1164,7 @@ func gegner_ruhe():
 		return aim
 	var best = null
 	var rand := INF
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o.fighter.side != fighter.side and o.visible and not o.down and o.dead_at < 0:
 			var r: float = o.clearance(position)
 			if r < rand:
@@ -1330,7 +1330,7 @@ func _versatz_frei(grund: String, lang: float, t0: float) -> float:
 	if kampfort == null or lang <= 0.0:
 		return t0
 	var stellen: Array[float] = []
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o == self or o.down or o.anim == null or o.anim.current_animation != grund:
 			continue
 		if not o.anim.has_animation(grund) or absf(o.anim.get_animation(grund).length - lang) > 0.01:
@@ -1766,9 +1766,7 @@ func _partei_blick(dt: float) -> void:
 	# 2179-Ü50 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“) und
 	# 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
 	# und nur der Kopf blickt (Leute.KopfDreher), darüber die Wende mit Schritten
-	# wolf_mess_438 (Lauf 47347345086: der Held begann die Wende, während der Wolf auf ihn zubiss, der Schild fuhr 17 cm in den Kopf):
-	# solange ein Gegner im Angriff auf ihn ist, blickt nur der Kopf
-	if absf(rest) > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da() and not _wird_angegriffen():
+	if absf(rest) > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da():
 		var n := _wende_von(rest)
 		if n != "":
 			var k: PackedFloat32Array = _wende_kurve[n]
@@ -1783,16 +1781,6 @@ func _partei_blick(dt: float) -> void:
 			return
 	if not _wende_da():
 		rotation.y = Leute.drehe(rotation.y, blick, Leute.DREH_STEH * dt)     # ohne Drehbewegung (Figur ohne Kaufkörper) nach und nach
-
-
-## wolf_mess_438: ein Gegner ist gerade im Angriff (Weg des Bisses oder Hiebs) auf diese Figur
-func _wird_angegriffen() -> bool:
-	if kampfort == null:
-		return false
-	for o in kampfort.figures.values():
-		if o != self and o.fighter.side != fighter.side and o.aim == self and o.lunging():
-			return true
-	return false
 
 
 ## 2199: Gangarten der Partei (im Gehen dreht der Rumpf zum Weg wie bisher)
@@ -2022,7 +2010,7 @@ func _dreh_frei(r0: float, r1: float) -> bool:
 	var ks := _kreise()
 	# auch nicht in den Heimweg dessen, der gerade unterwegs ist (SLUGS 21,2 s: sie schwenkte dem Helden am Ziel nach, sein Weg
 	# zurück ging dann durch ihr Ende)
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o != self and o.visible and not o.down and o.dead_at < 0 and o.tween and o.tween.is_running():
 			ks.append(Arena.weg_kapsel(Vector2(o.position.x, o.position.z), Vector2(o.home.x, o.home.z), o.weg_laenge(), o.umriss_r()))
 	for k in ks:
@@ -2323,7 +2311,7 @@ func _am_ziel_vorbei(s: Vector3, other) -> bool:
 ## 1589.4: Richtung (x, z) vom Punkt [p] zum nächsten stehenden Feind; Nullvektor ohne Feind
 func _zum_feind(p: Vector3) -> Vector2:
 	var best := Vector2.ZERO
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o.fighter.side != fighter.side and o.visible and not o.down and o.dead_at < 0:
 			var z := Vector2(o.position.x - p.x, o.position.z - p.z)
 			if best == Vector2.ZERO or z.length() < best.length():
@@ -2343,7 +2331,7 @@ func _wer_sperrt(s: Vector3, d: Vector3, other) -> String:
 	var out := ""
 	var e := kapsel_bei(Vector2(s.x, s.z), atan2(d.x, d.z))
 	var w := Arena.weg_kapsel(Vector2(position.x, position.z), Vector2(s.x, s.z), weg_laenge(), umriss_r())
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o != self and o != other and o.visible and not o.down and o.dead_at < 0:
 			out += " %s(weg %.2f ende %.2f)" % [o.fighter.id, Arena.kapsel_abstand(w, o.umriss_kapsel()), Arena.kapsel_abstand(e, o.umriss_kapsel())]
 	return out
@@ -2352,7 +2340,7 @@ func _wer_sperrt(s: Vector3, d: Vector3, other) -> String:
 ## 1589.4: die Kapseln der anderen Stehenden für die Arena ([[p, q, r], …], umriss_kapsel), ohne [skip]
 func _kreise(skip = null) -> Array:
 	var aus := []
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o != self and o != skip and o.visible and not o.down and o.dead_at < 0:
 			aus.append(o.umriss_kapsel())
 	return aus
@@ -2371,7 +2359,7 @@ func _gasse(von: Vector3, nach: Vector3, skip, ziel_k := []) -> float:
 	var t := 0.0
 	var a := Vector2(von.x, von.z)
 	var b := Vector2(nach.x, nach.z)
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o == self or o == skip or not o.visible or o.down or o.dead_at >= 0 or o.fighter.side != fighter.side or o.unterwegs() \
 				or (o.tween and o.tween.is_running() and not o._nur_dreh()):
 			if OS.get_environment("SCHAU_MESS") != "" and o != self and o.fighter.side == fighter.side and not o.down:
@@ -2482,7 +2470,7 @@ func _bleib_717() -> bool:
 ## 717 C (wolf_mess_438: beim Platztausch kam der neue Platz des einen einen Zug früher als der des anderen, beide standen auf
 ## demselben): solange ein anderer Gegner denselben Platz hat, rückt keiner dorthin; im nächsten Zug der Gegner tauschen beide
 func _platz_besetzt() -> bool:
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o != self and o.fighter.side == fighter.side and not o.down and o.dead_at < 0 and o.visible \
 				and Vector2(o.home.x - home.x, o.home.z - home.z).length() < 0.05:
 			return true
@@ -2510,7 +2498,7 @@ func platz_frei(p: Vector3, d: Vector3, bild_dp := IM_BILD_DP) -> bool:
 
 ## 717 C: steht der Held an [p] frei von allen außer sich und [ziel]?
 func _stand_frei(p: Vector3, ziel) -> bool:
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o != self and o != ziel and o.visible and not o.down and o.dead_at < 0 and o.clearance(p) < HERO_R + HELD_LUFT:
 			return false
 	return true
@@ -2906,8 +2894,7 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 				var pl: Array = hieb_plan(bb, ziel, other.position, d2, soll, BISS_LUFT, hind)
 				# 1284 (treffen_709 Ratten: der Biss an Osgar fasste 8 cm tief statt 1 cm, er drehte sich beim Biss zur Ratte, der Körper
 				# ging ihr entgegen): wer klein ist, plant auch gegen das zu ihm gedrehte Ziel und steht dann so weit weg wie das verlangt
-				# seit wolf_mess_438 (Lauf 47347345086) beginnt der Held im Angriff keine Wende mehr (_wird_angegriffen): nur, wer schon dreht
-				if klein and other.schild_unten == INF and other.anim != null and String(other.anim.current_animation).begins_with("Drehen"):
+				if klein and other.schild_unten == INF:
 					var pl2: Array = hieb_plan(bb, _koerper_zu(other, other.position - d2), other.position, d2, soll, BISS_LUFT, hind)
 					if float(pl2[2]) > 0.0 and float(pl2[0]) > float(pl[0]):
 						pl = pl2
@@ -3201,7 +3188,7 @@ func _rumpf_luft(p: Vector3, yaw: float, skip = null, nur = null, box := AABB())
 		for j in 3:
 			pts.append(tr * Vector3(lerpf(box.position.x, box.end.x, j / 2.0), 0.0, lerpf(box.position.z, box.end.z, i / 6.0)))
 	var g := INF
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o == self or o == skip or not o.visible or o.down or nur != null and o != nur:
 			continue
 		var orte: Array = [Vector3.INF]
@@ -3232,7 +3219,7 @@ func _rueck_luft(von: Vector3, via: Vector3, nach: Vector3, skip = null) -> floa
 		for i in range(1, n + 1):
 			orte.append((s[0] as Vector3).lerp(s[1], float(i) / n))
 	var g := INF
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o == self or o == skip or not o.visible or o.down:
 			continue
 		var bei: Array = [Vector3.INF]
@@ -4337,7 +4324,7 @@ func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM) -> void:
 				continue
 			var p := sk.get_bone_pose(bi)
 			if idle != null:
-				for i in idle.get_track_count():
+				for i: int in idle.get_track_count():
 					if String(idle.track_get_path(i)).get_slice(":", 1) != nm:
 						continue
 					if idle.track_get_type(i) == Animation.TYPE_ROTATION_3D:
@@ -4571,7 +4558,7 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 		return out
 	var klinge: Array = []     # [Knochen, Kasten zum Knochen, AABB]
 	var schild: Array = []
-	for at in find_children("*", "BoneAttachment3D", true, false):
+	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
 		var was := String(at.get_meta("was", ""))
 		if was == "":
 			continue
@@ -4582,7 +4569,7 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 		if not hm.is_empty():
 			klinge.append([at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, hm])
 			continue
-		for mm in at.find_children("*", "MeshInstance3D", true, false):
+		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			(schild if was.contains("shield") else klinge).append([at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()])
 	var tier: bool = fighter.monster != null and klinge.is_empty()
 	if klinge.is_empty() and not tier:
@@ -4705,10 +4692,10 @@ func schild_kapseln() -> Array:
 	var out: Array = []
 	if sk == null:
 		return out
-	for at in find_children("*", "BoneAttachment3D", true, false):
+	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
 		if not String(at.get_meta("was", "")).contains("shield"):
 			continue
-		for mm in at.find_children("*", "MeshInstance3D", true, false):
+		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			out.append_array(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY, true))
 	return out
 
@@ -4721,11 +4708,11 @@ func stab_kapseln() -> Array:
 	var out: Array = []
 	if sk == null:
 		return out
-	for at in find_children("*", "BoneAttachment3D", true, false):
+	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
 		var was := String(at.get_meta("was", ""))
 		if not (was in STAFFS or was.begins_with("staff")):
 			continue
-		for mm in at.find_children("*", "MeshInstance3D", true, false):
+		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			out.append(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY))
 	return out
 
@@ -4736,7 +4723,7 @@ func klingen_kapseln() -> Array:
 	var out: Array = []
 	if sk == null:
 		return out
-	for at in find_children("*", "BoneAttachment3D", true, false):
+	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
 		var kh := klinge_halt(at)
 		if kh.is_empty():
 			continue
@@ -4950,7 +4937,7 @@ func traegt() -> Array:
 		for g in _ruhe_lok[1]:
 			out.append([global_transform * (g[0] as Transform3D), g[1], g[2]])
 		return out
-	for at in find_children("*", "BoneAttachment3D", true, false):
+	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
 		for m in at.find_children("*", "MeshInstance3D", true, false):
 			out.append([m.global_transform, m.get_aabb(), String(at.get_meta("was", ""))])
 	return out
@@ -4987,7 +4974,7 @@ func _seg_gap(a: Vector3, b: Vector3, skip = null, rumpf := true) -> float:
 		var l := maxf(maxf(-box.position.z, box.end.z) - r, 0.0)     # vorwärts oder rückwärts (heim): beide Enden
 		a = a - d * l
 		b = b + d * l
-	for o in kampfort.figures.values():
+	for o: Variant in kampfort.figures.values():
 		if o == self or o == skip or not o.visible or o.down:
 			continue
 		var orte: Array = [Vector3.INF]
