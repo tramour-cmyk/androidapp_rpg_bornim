@@ -210,11 +210,17 @@ func _kampf(g: String, s: int) -> void:
 ## (ein anderer Auftrag übernimmt, _nur_dreh) zählen nicht
 func _ruhe_dreh(rd: Dictionary, id, f, art: String, n: int) -> void:
 	var laeuft: bool = f.get("ruhe_dreh") == true and f._nur_dreh()
+	# Lauf 47347345086 (Chef 04.12.: Test berichtigen): die Messung beginnt erst nach der Blende; eine Drehung, die da schon lief
+	# (Beginn in Bild 0, Dauer 0,40 s richtig), sah er nur zum Teil und zählte sie zu kurz. Gewertet wird nur, wessen Anfang er sah
+	var erstes: bool = not rd.has("_gesehen_" + str(id))
+	rd["_gesehen_" + str(id)] = true
 	if laeuft and not rd.has(id):
-		rd[id] = {"ab": n, "yaw": f.rotation.y, "ziel": f.dreh_ziel}
+		rd[id] = {"ab": n, "yaw": f.rotation.y, "ziel": f.dreh_ziel, "mitten": erstes}
 	elif not laeuft and rd.has(id):
 		var e: Dictionary = rd[id]
 		rd.erase(id)
+		if e.get("mitten", false):
+			return     # Anfang nicht gesehen
 		if absf(rad_to_deg(angle_difference(f.rotation.y, e.ziel))) > 1.0:
 			return     # abgebrochen
 		var grad := rad_to_deg(absf(angle_difference(e.yaw, f.rotation.y)))
