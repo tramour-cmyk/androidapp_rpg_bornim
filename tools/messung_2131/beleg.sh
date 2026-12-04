@@ -5,7 +5,7 @@
 #   ALT=<worktree main> PROBE=2131 bash tools/messung_2131/beleg.sh <ordner> <commit alt> <commit neu> [ziel-ordner]
 AUS=${1:-/tmp/beleg2131}; CA=$2; CN=$3; ZIEL=${4:-docs/chefsache/bilder}; mkdir -p "$AUS"
 R=$(git rev-parse --show-toplevel)
-G="timeout 400 xvfb-run -a $HOME/godot/godot --rendering-driver opengl3 --path . --resolution 1080x2340 -s res://tests/bild_2131.gd --"
+G="timeout 400 xvfb-run -a $HOME/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 1080x2340 -s res://tests/bild_2131.gd --"
 cp "$R/godot/tests/bild_2131.gd" "$ALT/godot/tests/bild_2131.gd"
 (cd "$ALT/godot" && COMMIT=$CA $G --aus="$AUS" --art=alt 2>&1 | grep -E "^BILD2131|SCRIPT ERROR" | tee "$AUS/log.txt")
 (cd "$R/godot" && COMMIT=$CN $G --aus="$AUS" --art=neu 2>&1 | grep -E "^BILD2131|SCRIPT ERROR" | tee -a "$AUS/log.txt")
