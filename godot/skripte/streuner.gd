@@ -79,6 +79,7 @@ var figur: Node3D
 var ausruf: Label3D
 var karte: Karte
 var gedreht := 0.0
+var tritt_dreht := false          # 2199: eine Wende auf der Stelle tritt bis zum Ziel
 # 744 A (Bewegungsbaustein gang.gd): Gang über mehrere Kacheln als Bogen, danach verweilen mit Ruhebewegungen der Art
 var gang: Gang = null
 var gang_i := 0                   # Kachel des Gangs, auf der es gerade zählt
@@ -279,12 +280,19 @@ func zeichne(jetzt: int, dt: float, held_pos := Vector3.INF) -> void:
 	position = karte.kachel_pos(von).lerp(karte.kachel_pos(kachel), t)
 	var ziel := atan2(float(blick.x), float(blick.y))
 	var rest := absf(angle_difference(gedreht, ziel))
-	gedreht = Leute.drehe(gedreht, ziel, (DREH_JAGD if jagt else DREH) * dt)
+	# 2199 (Chef 02.12., 21:37: „Drehen mit Schritten“): auf der Stelle dreht es nur, solange es tritt; ein Rest unter DREH_TRITT
+	# bleibt stehen, eine begonnene Wende tritt bis zum Ziel (vorher drehte der Rest unter DREH_TRITT ohne Tritt)
+	var stelle := t >= 1.0 or jetzt < bewegt_ms
+	var mittel: bool = figur != null and figur.anim != null and figur.weg.has("Gehen")
+	if stelle and mittel:
+		tritt_dreht = rest > DREH_TRITT or (tritt_dreht and rest > 0.001)
+	if not (stelle and mittel) or tritt_dreht:
+		gedreht = Leute.drehe(gedreht, ziel, (DREH_JAGD if jagt else DREH) * dt)
 	rotation.y = gedreht
 	ausruf.visible = jetzt < alarm_bis
 	if figur and figur.anim:
 		# auf der Stelle: steht (t = 1) oder wendet vor dem Schritt (bewegt_ms liegt noch vorn)
-		var tritt := (t >= 1.0 or jetzt < bewegt_ms) and rest > DREH_TRITT
+		var tritt := stelle and tritt_dreht
 		if tritt and figur.weg.has("Gehen"):
 			if figur.anim.current_animation != "Gehen": figur._play("Gehen", 0.2)
 			figur.anim.speed_scale = TRITT_TEMPO
@@ -308,12 +316,16 @@ func _zeichne_gang(jetzt: int, dt: float) -> void:
 	var vor := jetzt < gang.start_ms
 	var ziel := gang.blick_bei(gang.start_ms if vor else jetzt)
 	var rest := absf(angle_difference(gedreht, ziel))
-	gedreht = Leute.drehe(gedreht, ziel, (DREH if vor else DREH_GANG) * dt)
+	var mittel: bool = figur != null and figur.anim != null and figur.weg.has("Gehen")
+	if vor and mittel:     # 2199: vor dem Losgehen nur mit Tritten (wie stehen)
+		tritt_dreht = rest > DREH_TRITT or (tritt_dreht and rest > 0.001)
+	if not (vor and mittel) or tritt_dreht:
+		gedreht = Leute.drehe(gedreht, ziel, (DREH if vor else DREH_GANG) * dt)
 	rotation.y = gedreht
 	ausruf.visible = jetzt < alarm_bis
 	if figur == null or figur.anim == null: return
 	if vor:
-		if rest > DREH_TRITT and figur.weg.has("Gehen"):
+		if tritt_dreht and figur.weg.has("Gehen"):
 			if figur.anim.current_animation != "Gehen": figur._play("Gehen", 0.2)
 			figur.anim.speed_scale = TRITT_TEMPO
 		elif figur.anim.current_animation != "Stehen":

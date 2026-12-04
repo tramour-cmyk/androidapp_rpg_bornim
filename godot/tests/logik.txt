@@ -73,6 +73,7 @@ brs_473
 schreib_78519
 startwerte_543
 wendeschritt_10401
+drehschritt_kurz_2199
 untersuchen_541
 spielstand_test
 blende_619

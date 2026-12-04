@@ -71,7 +71,12 @@ var blockiert := 0.0                    # 1674: so lange (s) wartet sie schon vo
 # 416.8 (Chef 03.11., 07:44: „völlig ohne irgendeine Form der Bewegung … auf der Stelle drehen … wie eine Schachfigur“): im Stehen
 # wendet die Person mit Schritten (Drehen_L/R aus Turn90 der UAL Pro, geruest.py ohne die Drehung des Beckens gebacken); der Knoten
 # dreht nach der gemessenen Kurve der Bewegung (held-info.json gier), so bleibt der Standfuss stehen; Tempo wie bisher (rate)
-const WENDE_AB := 0.44                  # rad (25 Grad): kleinere Wenden ohne Schritte
+const WENDE_AB := 0.44                  # rad (25 Grad): kleinere Wenden ohne Schritte, nur mit dem Kopf (2199)
+# 2199-Ü10 (Chef 03.12., 07:27: „man muss jetzt nicht immer die Schritte drehen, man kann auch den Hals ein bisschen drehen“; Idee
+# „Erst der Kopf, dann der Körper“, Chef 15.11., 11:01): unter WENDE_AB bleibt der Rumpf stehen und nur der Kopf blickt hin
+# (KopfDreher, wie am Sitzenden, 758); darüber die Wende mit Schritten (1040.1), der Kopf voraus. Vorher drehte der Rest unter
+# WENDE_AB stetig ohne Schritte. Grenze: die Wende Drehen_L/R dreht linear 90 Grad mit vollen Schritten (held-klassen.json gier);
+# auf 25 Grad verkürzt rutschten die Füße um 72 % ihres Schritts, der Kopf (bis 70 Grad) deckt 25 Grad ohne Mühe
 const WENDE_BLEND := 0.2                # s Uebergang aus dem Stehen in die Wende
 # 1406 (Chef 16.11. zu 1386: „Drehen auf der Stelle … ganz Entscheidendes“): ab 135 Grad eine Wende Drehen180_L/R (Turn180 der UAL2)
 # statt zwei Turn90 nacheinander; fehlt sie (ohne Kaufdaten), wie bisher
@@ -407,12 +412,14 @@ class KopfDreher extends SkeletonModifier3D:
 	const TEMPO := 3.0                   # 1/s
 	var ziel := Vector3.INF
 	var vor := Vector3.BACK              # Blick des Koerpers in der Welt (sitzt still)
+	var koerper: Node3D = null           # 2199-Ü10: steht er, gilt dessen Blick (rotation.y) als vor, auch waehrend der Wende
 	var winkel := 0.0                    # rad, jetzt
 	func _process_modification() -> void:
 		var sk := get_skeleton()
 		var h := sk.find_bone("Head")
 		if h < 0: return
 		var soll := 0.0
+		if koerper: vor = Vector3(sin(koerper.global_rotation.y), 0.0, cos(koerper.global_rotation.y))
 		var kopf := sk.global_transform * sk.get_bone_global_pose(h)
 		if ziel != Vector3.INF:   # Winkel um die Hochachse von vor nach hin (positiv: von +z nach +x)
 			var hin := ziel - kopf.origin
@@ -426,6 +433,19 @@ class KopfDreher extends SkeletonModifier3D:
 			var n := Basis(auf.normalized(), winkel / kette.size()) * g.basis.orthonormalized()
 			var pg := sk.get_bone_global_pose(sk.get_bone_parent(i))
 			sk.set_bone_pose_rotation(i, (pg.basis.orthonormalized().inverse() * n).get_rotation_quaternion())
+
+## 2199-Ü10: der Kopf blickt zur Richtung [b] (rad, wie rotation.y), der Rumpf steht; ein KopfDreher am Skelett (Hals neck_01, Head),
+## einmal je Figur; ohne Kopfknochen nichts
+func kopf_blick(b: float) -> void:
+	if kopf_dreher == null:
+		if wende_kurve.is_empty() or modell == null: return
+		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		if sk == null or sk.find_bone("Head") < 0: return
+		kopf_dreher = KopfDreher.new()
+		kopf_dreher.koerper = self
+		sk.add_child(kopf_dreher)
+	if not sitzt.is_empty(): return
+	kopf_dreher.ziel = global_position + Vector3(sin(b) * 10.0, 1.5, cos(b) * 10.0)
 
 # 475: die Person auf dem Kaufkoerper mit eigenem Gesicht (heldfigur.gd person); false ohne Kaufdateien
 # 1040.1 (Chef 13.11., 15:58, t283: „alle wie auf dem Drehteller“): Wenden mit Schritten auch auf dem Kaufkoerper. Vorher blieb
@@ -984,6 +1004,7 @@ func laufe(dt: float) -> void:
 # 416.8: im Stehen zu blick drehen; ab WENDE_AB mit Schritten (Drehen_L/R), der Knoten folgt der Kurve der Bewegung; Ziel erreicht
 # oder Bewegung zu Ende: zurueck ins Stehen, ist noch viel uebrig, gleich die naechste Wende (ab 135 Grad eine halbe Drehung, 1406)
 func drehe_stehend(dt: float, rate: float) -> void:
+	kopf_blick(blick)     # 2199-Ü10: der Kopf voraus, in der Wende und beim Rest unter WENDE_AB
 	var db := absf(angle_difference(blick_letzt, blick))     # 1040.1: wandert das Ziel? (Spruenge zaehlen nicht)
 	blick_letzt = blick
 	folgt = FOLGE_NACH if db > FOLGE_RATE * dt and db < FOLGE_SPRUNG * dt else maxf(0.0, folgt - dt)
@@ -1020,7 +1041,8 @@ func drehe_stehend(dt: float, rate: float) -> void:
 		return
 	if folgt > 0.0 and n != "": return     # 1040.1: haelt still, bis das Ziel WENDE_FOLGE voraus ist
 	nachholen = false
-	rotation.y = drehe(rotation.y, blick, rate * dt)
+	# 2199-Ü10: mit Drehbewegung bleibt der Rest unter ab stehen, der Kopf blickt (kopf_blick); ohne (Figur ohne Kaufkoerper) wie bisher
+	if wende_kurve.is_empty(): rotation.y = drehe(rotation.y, blick, rate * dt)
 
 # 416.8: Wende zur Seite von rest (Drehen_L/R), "" ohne passende Bewegung oder wenn sie nicht zu sehen ist;
 # 1406: ab WENDE_180 die halbe Drehung (Drehen180_L/R), darunter nie (sie dreht ueber das Ziel hinaus)
