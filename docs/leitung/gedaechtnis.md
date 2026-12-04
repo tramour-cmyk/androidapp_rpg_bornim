@@ -28,6 +28,8 @@ Das Spiel fertig bringen (Chef 04.12., 07:00). Bis 11.12.: 2207 „Eine Woche nu
 
 ## Offene Fäden
 
+- Sammelbuild B305 (Auftrag Sokrates, Deckel nennen): 2142 (claude/figur-2142-schein e7f9dfe1e4, Chef 👍 09:28) mit 2188.4, sobald dessen Film gebilligt; Build-Macher pusht claude/build-…, nie Sokrates (1716).
+
 - Bei jeder Chefnachricht: list_sessions und `uebergabe.py offen Sokrates` lesen (2188.1-Ü8 18:19–19:50, 2193-Ü6 21:10–21:19 ungesehen; Sperre im Stop-Haken beim Chef, Telegram 21:21).
 - Wurf-Antwort dem Chef versprochen (14:28); Chefwort-Quelle „13:14“ nicht gefunden (Regelseite 2188 Frage 3 „Wurf 5 m?“), erst Quelle.
 - 21 Vorgänge „gebaut“/„zu testen“ seit über 3 Tagen ohne Build sichten.
