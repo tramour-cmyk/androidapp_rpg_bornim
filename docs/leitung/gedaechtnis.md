@@ -4,6 +4,8 @@ Sitzung: siehe Übergabe.
 
 ## Geltende Lehren
 
+- Nachtwache = Vertretung: was nicht warten kann, nachts selbst entscheiden und in Gang setzen, nie auf Telegram parken (Chef 04.12., 06:46 „Du bist mein Vertreter.“; geht vor „Obergrenze A/B nur Chef“).
+
 - Geld: jeder Vorgang Deckel 50 $ (Chef 25.11., 16:47, bestätigt 03.12., 07:34); darunter nie fragen.
 - Auch eine Frage an den Chef erst nach Archivsuche. Vorlage erst nach Archivsuche und frischem Leser; nie aus dem Kopf (01.12., 10:50). Große Pläne: fremde Gegenprüfung (02.12.).
 - Eigene Entscheide dem Chef einzeln melden. Nachsehen statt behaupten: Quelle, Code, Archiv, Git, mit Datum.
@@ -29,6 +31,6 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 04.12., 03:43 …aJ4 (400 Tsd.) → Nachfolger: „Sokrates – Leitung (04.12.)“. Letzte Antwort: „Für morgen früh: 2199 Wolf alt-Lauf frei? und 2188.4 Deckel 115 $? – beides lautlos auf Telegram (👍 = A, 👎 = B)“. Runde neu trig_016pLX1z… (erledigt 03:43, …aJ4 archiviert, Disponent informiert). Offen beim Chef: entscheiden/2199-altlauf (Frieda …xaj4H wartet, 2199 ≈67/70 $), entscheiden/21884-rest (2188.4 90,87/95 $, ruht; Erna-Zweig claude/erna-2188.4-blick 8473fc3eae). 2128 Vorlage mit Votum noch schreiben. Disponent …idsHa. 2205, 2206 erledigt. 1270.6 nachts Nein (nur Kampf).
+- 04.12., 03:43 …aJ4 (400 Tsd.) → Nachfolger: „Sokrates – Leitung (04.12.)“. Letzte Antwort: „Für morgen früh: 2199 Wolf alt-Lauf frei? und 2188.4 Deckel 115 $? – beides lautlos auf Telegram (👍 = A, 👎 = B)“. Runde neu trig_016pLX1z… (erledigt 03:43, …aJ4 archiviert, Disponent informiert). 06:46 in Vertretung entschieden: 2199 A (Frieda …xaj4H Lauf alt), 2188.4 A Deckel 115 $ (Erna-Zweig claude/erna-2188.4-blick 8473fc3eae; Start nach 2199 auf main). 2128 Vorlage mit Votum noch schreiben. Disponent …idsHa. 2205, 2206 erledigt. 1270.6 nachts Nein (nur Kampf).
 
 - 03.12., 21:09 …aJ4: Nachtwache (Chef 21:08). Disponent neu ab 22:44: session_01Hmoj77UrJkiHEVxYpidsHa. 2199: Chefsache entscheiden/2199-unterschied (Telegram 22:04). 2206 Deckel 8 $. 2199 A 21:08 (Bildlauf frei; Prüfer Otto über Disponent; Standbilder an mich, dann Telegram lautlos; Film erst nach Chef-„passt“). 2188.4 Deckel 95 $, Teilziel 4 Rita. 2128 ruht beim Chef seit 02.12.: Vorlage mit Votum morgen. Lehre: wartet etwas auf den Chef, sofort Telegram mit Nummer, Titel, A/B.
