@@ -18,6 +18,11 @@ const KOPF_TIEF := 0.01
 const BISS_TEILE := ["head", "jaw", "tongue", "kopf", "fang", "mouth", "maul", "schnauze", "beak"]
 const SPIEL_S := 40.0
 const ZEIT := 3.0
+## Chef 04.12. (Lauf 47347345086: der linke Flügel der Fledermaus streifte im Anflug 2 Bilder, 0,07 s, durch das Langschwert; „für
+## 0,07 Sekunden … ein Flügelschlag … das passt“): Flügelteile an der Klinge bis so viele Bilder nur Auskunft, länger FEHLER;
+## Kopf, Kiefer und Körper in der Klinge bleiben FEHLER
+const FLUEGEL_TEILE := ["finger", "daumen", "thumb", "wing", "fluegel", "flügel"]
+const FLUEGEL_BILDER := 2
 const KEINE_KLINGE := ["shield", "bow", "staff", "quarterstaff"]
 
 var fehler := 0
@@ -117,14 +122,23 @@ func _kampf(foe: String) -> void:
 					var box: AABB = g[1]
 					var sc: float = absf((g[0] as Transform3D).basis.get_scale().x)
 					var tief := -INF
+					var tief_fluegel := -INF     # Chef 04.12.: Flügel streift die Klinge kurz (Fledermaus im Anflug), hingenommen bis FLUEGEL_BILDER
 					for c in wk:
+						var fluegel := FLUEGEL_TEILE.any(func(w: String) -> bool: return String(c[3] if c.size() > 3 else "").to_lower().contains(w))
 						for j in 5:
 							var q: Vector3 = inv * (c[0] as Vector3).lerp(c[1], j / 4.0)
 							var dx := maxf(box.position.x - q.x, q.x - box.end.x)
 							var dy := maxf(box.position.y - q.y, q.y - box.end.y)
 							var dz := maxf(box.position.z - q.z, q.z - box.end.z)
 							var t: float = c[2] - (maxf(dx, maxf(dy, dz)) if dx <= 0 and dy <= 0 and dz <= 0 else Vector3(maxf(dx, 0), maxf(dy, 0), maxf(dz, 0)).length()) * sc
-							tief = maxf(tief, t)
+							if fluegel:
+								tief_fluegel = maxf(tief_fluegel, t)
+							else:
+								tief = maxf(tief, t)
+					if tief_fluegel > KOERPER_M:
+						var fk := "%s/%s→%s Flügel streift Klinge %s" % [foe, a.fighter.id, b.fighter.id, g[2]]
+						var fe: Array = befund.get(fk, [0, -INF, bild])
+						befund[fk] = [fe[0] + 1, maxf(fe[1], tief_fluegel), fe[2]]
 					if tief > KOERPER_M:
 						var key := "%s/%s→%s Biss in Klinge %s" % [foe, a.fighter.id, b.fighter.id, g[2]]
 						var e: Array = befund.get(key, [0, -INF, bild])
@@ -135,7 +149,7 @@ func _kampf(foe: String) -> void:
 	for key in befund:
 		var e: Array = befund[key]
 		# Kopf im Körper nur Auskunft (2071: andere Ursachen als die Klinge, Rückmeldung)
-		var nur_auskunft: bool = String(key).ends_with("Kopf im Körper")
+		var nur_auskunft: bool = String(key).ends_with("Kopf im Körper") or (String(key).contains("Flügel streift Klinge") and int(e[0]) <= FLUEGEL_BILDER)
 		print("%s 2071 %s: ab Bild %d, %d Bilder, tiefste %.3f m" % ["AUSKUNFT" if nur_auskunft else "FEHLER", key, e[2], e[0], e[1]])
 		if not nur_auskunft:
 			fehler += 1
