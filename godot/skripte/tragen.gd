@@ -323,7 +323,7 @@ func _paket(sk: Skeleton3D, ih: int) -> void:
 		posen.resize(sk.get_bone_count())
 		for i in sk.get_bone_count(): posen[i] = sk.get_bone_global_pose(i)
 	if waffe == null: return
-	if (gang == "einhand" or gang == "schild") and not faust_daten().is_empty():
+	if griffart_von() == FEST and not faust_daten().is_empty():
 		# 4.4.1 Weg 2: die Waffe liegt in der festen Faust, wie in Blender gestellt
 		var T := faust_waffe(sk, seite)
 		waffe.global_transform = G * T
@@ -382,9 +382,10 @@ var zwei_haende := false  # 2182: beide Faeuste am Schaft (Messung faust_1694: d
 var _kampf_b := Basis()
 var _kampf_da := false
 var kampf_winkel := 0.0
-static func fuer_kampf(w: Node3D, m: Node3D, s: String, ap: AnimationPlayer) -> Tragen:
+static func fuer_kampf(w: Node3D, m: Node3D, s: String, ap: AnimationPlayer, base := "") -> Tragen:
 	var t := Tragen.new("", w, m)
 	t.gang = "kampf"; t.seite = s; t.anim = ap
+	t.kampf_fest = base != "" and gang_von(base, false) == "einhand"   # 4.4.1 Weg 2: feste Faust nur für Einhandwaffen
 	t.halt = {"griff": Vector3.ZERO, "achse": Vector3.UP, "vorn": Vector3.RIGHT}   # Modellregel 4 (waffen.py): Griff im Ursprung, Schaft +Y
 	# 2182 Fassung 2: Staffelform (kampf/figur.gd _hold, Marke „staffel“): Knauf, Wulst und Parierstange aus den Massen der Form (653)
 	var schl := String(w.get_parent().get_meta("staffel", "")) if w != null and w.get_parent() != null else ""
@@ -408,10 +409,10 @@ func _kampf(sk: Skeleton3D, ih: int) -> void:
 	kampf_winkel = rad_to_deg(acos(clampf(absf(ax.dot(hl.basis.y.normalized())), 0.0, 1.0)))   # Messung: Schaft gegen die Achse der Faust
 	var p := hg * hl.origin
 	var d := (hg.basis * ax).normalized()
-	faust_fest(sk, seite, "einhand", r, p, d, faust_merk)
-	if not faust_daten().is_empty():
+	faust_fest(sk, seite, FEST if kampf_fest else "einhand", r, p, d, faust_merk)
+	if kampf_fest and not faust_daten().is_empty():
 		var T := faust_waffe(sk, seite)
-		waffe.global_transform = sk.global_transform * T
+		waffe.transform = sk.get_bone_global_pose(ih).affine_inverse() * T   # im Raum des Handknochens wie unten (die Halterung folgt ihm)
 		faust_welt = sk.global_transform * T.origin; schaft_welt = (sk.global_basis * T.basis.y).normalized()
 		return
 	var ms := _mass_sk(sk)
@@ -426,7 +427,7 @@ const HIEB_GELENK := 50.0
 func _hieb_vorn(sk: Skeleton3D, ih: int) -> void:
 	if anim == null or not String(anim.assigned_animation).begins_with("Hieb") or OS.get_environment("HIEB_ALT") != "": return
 	var d := (sk.get_bone_global_pose(ih).basis.orthonormalized() * _kampf_b.y).normalized()   # Skelettraum
-	if not faust_daten().is_empty(): d = faust_waffe(sk, seite).basis.y.normalized()   # 4.4.1 Weg 2: Klinge der festen Faust
+	if kampf_fest and not faust_daten().is_empty(): d = faust_waffe(sk, seite).basis.y.normalized()   # 4.4.1 Weg 2: Klinge der festen Faust
 	var gb := sk.global_basis.orthonormalized()
 	var dw := (gb * d).normalized()
 	var waag := Vector3(dw.x, 0.0, dw.z)
@@ -562,6 +563,7 @@ var wahl_wechsel := 0
 func griffart_von() -> String:
 	if gang == "axt": return "zweihand"
 	if art == "stab": return "stab"
+	if (gang == "einhand" or gang == "schild") and art == "": return FEST   # 4.4.1 Weg 2
 	return "einhand"
 
 # 1694 Teil 2: Halbmesser des Griffs (m, Welt) dort, wo die Faust der Seite [s] ihn fasst, aus den Ecken des Modells (Mittel des Abstands
@@ -691,7 +693,7 @@ const BEUGE_MIN := -30.0     # und hoechstens so weit gestreckt (Daumen am dicke
 # feste Faust je Griffart (1694 D) um einen Griff vom Halbmesser r: einmal je Seite und Dicke gerechnet (faust_rechnen), danach je Bild nur
 # gesetzt; r < 0: die Konstanten aus FAUST wie bisher
 static func faust_fest(sk: Skeleton3D, s: String, ga: String, r := -1.0, p := Vector3.ZERO, d := Vector3.ZERO, merk := {}) -> void:
-	if ga == "einhand" and faust_feste(sk, s): return
+	if ga == FEST and faust_feste(sk, s): return
 	if r < 0.0 or d == Vector3.ZERO:
 		_faust_konst(sk, s, ga)
 		return
@@ -906,7 +908,9 @@ static func _glied_abstand(sk: Skeleton3D, kette: Array[int], k: int, p: Vector3
 # Blender gestellt (tools/blender348/faust_441.py, Langschwert Stufe 1). Die Datei nennt je Fingerglied, wo sein Ende liegt, im Rahmen der
 # Hand (Handgelenk, Mittelfinger-, Zeige- und Kleinfingerknöchel; Handlängen), dazu die Lage der Waffe. Nichts wird am Griff gesucht.
 const FAUST_DATEI := "res://daten/faust_einhand.json"
+const FEST := "einhand_fest"   # Griffart der festen Faust: nur Einhandwaffen (gang_von „einhand“, „schild“), nicht Stab, Bogen, Zweihand
 static var _faust_d = null
+var kampf_fest := false   # im Kampf: Einhandwaffe in der festen Faust (fuer_kampf)
 static func faust_daten() -> Dictionary:
 	if _faust_d == null:
 		_faust_d = {}

@@ -65,7 +65,13 @@ func _run() -> void:
 			var tg: Tragen = null
 			for c in sk.get_children():
 				if c is Tragen and c.gang == "kampf": tg = c
-			if tg != null and waffe:
+			if tg != null and waffe and tg.kampf_fest:
+				# 4.4.1 Weg 2 (Chef 04.12.2026: feste Einhandfaust „Ja, bitte.“): Einhandwaffen liegen im Loch der festen Faust
+				# (daten/faust_einhand.json, Tragen.faust_waffe), nicht am gerechneten Haltepunkt
+				# im Raum des Handknochens (die Halterung folgt ihm; Weltlagen schwankten zwischen den Bildern um 0,3-1,0 cm)
+				var ihb := sk.find_bone("hand_r")
+				d = (sk.get_bone_global_pose(ihb).affine_inverse() * Tragen.faust_waffe(sk, "r").origin).distance_to(waffe.transform.origin)
+			elif tg != null and waffe:
 				var hp: Vector3 = hand * Tragen.halt_punkt(sk, "r", tg.griff_halb(sk, "r"), true).origin
 				var ax := waffe.global_basis.y.normalized()
 				var v := hp - waffe.global_position

@@ -721,7 +721,7 @@ func _arm_kauf(gleich := false) -> void:
 	if main != "":
 		for at in sk.find_children("*", "BoneAttachment3D", true, false):
 			if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
-				sk.add_child(Tragen.fuer_kampf(at.get_child(0) as Node3D, model, "l" if _waffenhand() == "L" else "r", anim))
+				sk.add_child(Tragen.fuer_kampf(at.get_child(0) as Node3D, model, "l" if _waffenhand() == "L" else "r", anim, main))
 				break
 	if anim:
 		_idle()
