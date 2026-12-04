@@ -139,6 +139,32 @@ static func platz_fuer(karte, t: Vector2i) -> String:
 	return "waldrand" if baeume >= 8 else "lichtung"
 
 
+## 507 (Jerry, Perikles 03.11., Orte O10): Kampforte der Höhle wie alt (CaveScene.spotFor): Ausgang oder Eingang bis 3 Kacheln →
+## Eingang, Lagerfeuer, Kiste oder Schlaflager bis 3 → Lager, Wasser bis 3 → Teich, ein Stützbalken bis 1 → Gang; sonst mit weniger als
+## 13 begehbaren Kacheln in 5 × 5 der Gang, sonst die Halle
+const HOEHLENPLAETZE := ["eingang", "gang", "halle", "teich", "lager"]
+static func hoehlenplatz_fuer(karte, t: Vector2i) -> String:
+	if karte == null:
+		return "halle"
+	var kachel := func(c: Vector2i) -> Dictionary:
+		return karte.kacheln.get(String(karte.zeichen(c)), {})
+	var nah := func(namen: Array, r: int) -> bool:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if String(kachel.call(t + Vector2i(dx, dy)).get("name", "")) in namen:
+					return true
+		return false
+	if nah.call(["CAVE_EXIT", "CAVE_ENTRANCE"], 3): return "eingang"
+	if nah.call(["CAMPFIRE", "CRATE", "BEDROLL"], 3): return "lager"
+	if nah.call(["WATER"], 3): return "teich"
+	if nah.call(["SUPPORT"], 1): return "gang"
+	var offen := 0
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			if bool(kachel.call(t + Vector2i(dx, dy)).get("begehbar", false)): offen += 1
+	return "gang" if offen < 13 else "halle"
+
+
 ## 493: Dateiname des Kampforts im Bau („kampfort-wald“, „-teich“ …), auf die Lichtung zurück, wenn er fehlt
 func _platz_datei(name_: String, endung: String) -> String:
 	var p := "res://kampf/daten/%s-%s.%s" % [name_, platz, endung]
@@ -344,8 +370,28 @@ func _setup_world() -> void:
 		sun.light_color = Color(0.62, 0.7, 1.0)
 		env.ambient_light_color = Color(0.4, 0.46, 0.62)
 		env.ambient_light_energy *= 0.5
+	if ort == "hoehle":     # 507: die Höhle lebt von ihren Lampen (CaveScene setLights); die Sonne nur schwach für Tusche und Schatten
+		# Lauf 234 (Prüfer: Halle und Teich fast schwarz, Figuren verschwinden): Szene im Mittel 2 bis 9 von 255, der Boden 0;
+		# Umgebung und Sonne heller (Sonne: Toon-Stufen und Schatten an den Figuren), Messlauf HOEHLE_LICHT=<Faktor>
+		env.background_color = Color(0.015, 0.015, 0.02)
+		env.ambient_light_color = HOEHLE_UMGEBUNG.get(platz, Color(0.32, 0.30, 0.36))
+		env.ambient_light_energy = 1.0 * hoehle_licht()
+		env.fog_light_color = Color(0.02, 0.02, 0.025)
+		env.fog_depth_begin = 24.0
+		env.fog_depth_end = 45.0
+		# Lauf 287 (Prüfer: Halle oben fast schwarz): die Kurve 0,4 des Walds legte schon 2 m hinter dem Beginn 40 % Dunst auf die
+		# Rückwand (26 m); jetzt gleichmäßig von 28 bis 55 m. Messlauf HOEHLE_NEBEL=alt: wie vorher
+		if OS.get_environment("HOEHLE_NEBEL") != "alt":
+			env.fog_depth_begin = 28.0
+			env.fog_depth_end = 55.0
+			env.fog_depth_curve = 1.0
+		sun.light_energy *= (0.45 if platz != "eingang" else 0.7) * sqrt(hoehle_licht())
+		sun.light_color = Color(0.85, 0.82, 0.78)
 	add_child(sun)
-	_build_forest()
+	if ort == "hoehle":
+		_build_cave()
+	else:
+		_build_forest()
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_FRUSTUM
 	cam.near = 0.1
@@ -465,6 +511,16 @@ func _toon_all(n: Node) -> void:
 		_toon_all(c)
 
 
+var _ohne_dunst: Shader = null
+## 507 Lauf 287: Toon wie überall, aber ohne den Dunst der Höhle (der lag ab 24 m fast schwarz auf draußen)
+func _toon_ohne_dunst() -> Shader:
+	if _ohne_dunst == null:
+		_ohne_dunst = Shader.new()
+		var code: String = (load("res://kampf/toon.gdshader") as Shader).code
+		_ohne_dunst.code = code.replace("render_mode cull_disabled, specular_disabled;", "render_mode cull_disabled, specular_disabled, fog_disabled;")
+	return _ohne_dunst
+
+
 var _inkless: Shader = null
 func _inkless_toon() -> Shader:
 	if _inkless == null:
@@ -472,6 +528,107 @@ func _inkless_toon() -> Shader:
 		var code: String = (load("res://kampf/toon.gdshader") as Shader).code
 		_inkless.code = code.replace("render_mode cull_disabled, specular_disabled;", "render_mode cull_disabled, specular_disabled;\nstencil_mode write, compare_always, 1;")
 	return _inkless
+
+
+## 507 (Jerry, Perikles 03.11., Orte O10): der Kampfort in der Höhle (tools/blender348/kampfort_hoehle.py, Ort nach
+## hoehlenplatz_fuer). Wie CaveScene lebt er vom Licht: die Lampen aus hoehle-info-<ort>.json als Punktlichter, Fackel und Feuer
+## flackern; Flamme, Glut, Himmel und Pilze leuchten von selbst. Kein Gras, kein Bodenbild: der Boden ist Teil des Netzes.
+## Umgebungslicht je Ort wie CaveScene ambient (dunkel, Glühen bläulich, Lager warm)
+const HOEHLE_UMGEBUNG := {"eingang": Color(0.40, 0.40, 0.42), "gang": Color(0.34, 0.30, 0.32), "halle": Color(0.26, 0.34, 0.40),
+	"teich": Color(0.24, 0.34, 0.40), "lager": Color(0.36, 0.30, 0.28)}
+const LEUCHTEN := {"flamme": Color(1.0, 0.62, 0.22), "glut": Color(0.9, 0.32, 0.08),
+	"pilz": Color(0.48, 0.94, 0.88)}
+## 507 Lauf 287 (Prüfer: „grelle weiße Pilze“): die Pilze leuchteten mit Stärke 1 einfarbig; jetzt schwach, Licht und Tusche bleiben
+const LEUCHT_STAERKE := {"pilz": 0.35}
+## 507 Lauf 287 (Prüfer: draußen „flache Flächen ohne Textur und Tusche“, 457): draußen ist ein eigenes Netz „Draussen“ im Toon-Licht
+## der Sonne (Bilder gras, laub, rinde), auf eigener Lichtebene: die Lampen der Höhle (Ebene 1) und ihr Dunst erreichen es nicht
+const LICHTEBENE_DRAUSSEN := 2
+var _flackern: Array = []     # [OmniLight3D, Grundstärke, Versatz]
+## 507 Lauf 247 (Prüfer: Eingang „grüner Block statt Tageslicht“, oben weiße Zacken): Himmel leuchtete mit glow 1 und die Lampe am
+## Mund (Stärke 8) färbte Bäume und Wiese mit ihrer Moosbildtextur hell; der Dunst der Höhle (ab 24 m fast schwarz) lag darauf.
+## Draußen zeichnet darum ohne Licht und ohne Dunst seine Eckfarbe (CaveScene: glow(x, y, col, 1.0)); Tusche bleibt (Tiefe)
+const DRAUSSEN := ["himmel"]
+var _draussen: ShaderMaterial
+func _draussen_mat() -> ShaderMaterial:
+	if _draussen == null:
+		var sh := Shader.new()
+		sh.code = "shader_type spatial;\nrender_mode unshaded, fog_disabled, cull_disabled;\nvoid fragment() { ALBEDO = COLOR.rgb; }\n"
+		_draussen = ShaderMaterial.new()
+		_draussen.shader = sh
+	return _draussen
+## 507 Messlauf (probe.gd HELL): Faktor auf Umgebung und Lampen der Höhle. Vorgabe 3 nach Messlauf 242: bei 1 Halle, Teich, Lager
+## Mittel 6–7 von 255, Held innen 26, Wölfe 8–10 (Prüfer 234 „fast schwarz“); bei 3 Held innen 40–54, Wölfe 16–22, Fackeln
+## nicht ausgebrannt (97–129), Szene im Mittel 10–22 (Lichtung 91): düster, Figuren lesbar
+## Lauf 287: mit der Tönung statt doppelter Farbe (kampfort_hoehle.py) ist die Höhle heller. Messlauf 293 (bild=nein): bei 1
+## Szene im Mittel 77–102 wie die Lichtung (91), bei 0,5 54–75, fast schwarz 13–16 % (vorher 44 %), Held innen 64–84, Boden
+## neben den Wölfen 34–76; Vorgabe 0,5
+static func hoehle_licht() -> float:
+	return float(OS.get_environment("HOEHLE_LICHT")) if OS.get_environment("HOEHLE_LICHT") != "" else 0.5
+
+func _build_cave() -> void:
+	if not platz in HOEHLENPLAETZE:
+		platz = "halle"
+	forest = Node3D.new()     # wie der Wald-Knoten: örtlich x = zu den Gegnern, z = quer nach rechts
+	forest.rotation.y = deg_to_rad(90.0 - AXIS)
+	add_child(forest)
+	var p := "res://kampf/daten/kampfort-hoehle-%s.bin" % platz
+	if FileAccess.file_exists(p):
+		var doc := GLTFDocument.new()
+		var st := GLTFState.new()
+		if doc.append_from_buffer(FileAccess.get_file_as_bytes(p), "", st) == OK:
+			var n := doc.generate_scene(st) as Node3D
+			_toon_all(n)
+			for knoten in n.find_children("*", "MeshInstance3D", true, false):
+				var mi := knoten as MeshInstance3D
+				# Wand und Decke werfen keinen Schatten: sonst läge der ganze Kampf im Schatten der Decke; unter den Figuren bleibt er
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var draussen := String(mi.name).begins_with("Draussen")
+				if draussen:
+					mi.layers = LICHTEBENE_DRAUSSEN
+				for i in mi.mesh.get_surface_count():
+					var src := mi.mesh.surface_get_material(i)
+					var rn: String = src.resource_name if src else ""
+					if rn in DRAUSSEN:     # Lauf 247 (Eingang: grüner Block, weiße Zacken): Himmel ohne Licht, Verlauf wie CaveScene
+						mi.set_surface_override_material(i, _draussen_mat())
+					elif draussen:
+						(mi.get_surface_override_material(i) as ShaderMaterial).shader = _toon_ohne_dunst()
+					elif LEUCHTEN.has(rn):
+						var m := mi.get_surface_override_material(i) as ShaderMaterial
+						m.set_shader_parameter("glow", LEUCHT_STAERKE.get(rn, 1.0))
+						m.set_shader_parameter("glow_col", LEUCHTEN[rn])
+					elif rn == "teichwasser":     # Lauf 234 (Teich ohne Wasser): matter Schimmer der Pilze auf dem Wasser
+						var m := mi.get_surface_override_material(i) as ShaderMaterial
+						m.set_shader_parameter("glow", 0.15)
+						m.set_shader_parameter("glow_col", Color(0.16, 0.36, 0.4))
+					elif rn == "dunkel":
+						(mi.get_surface_override_material(i) as ShaderMaterial).shader = _inkless_toon()
+			forest.add_child(n)
+	var ip := "res://kampf/daten/hoehle-info-%s.json" % platz
+	if not FileAccess.file_exists(ip):
+		return
+	var info = JSON.parse_string(FileAccess.get_file_as_string(ip))
+	if not info is Dictionary:
+		return
+	var k := 0
+	for l in info.get("lampen", []):
+		var o := OmniLight3D.new()
+		o.position = Vector3(l.pos[0], l.pos[1], l.pos[2])
+		o.light_color = Color.html("#" + String(l.farbe))
+		o.omni_range = float(l.reichweite)
+		o.light_energy = float(l.staerke) * 1.5 * hoehle_licht()
+		o.omni_attenuation = 1.2
+		o.shadow_enabled = false     # Handy: Schatten nur von der Sonne (Signatur A4)
+		o.light_cull_mask = 0xFFFFF & ~LICHTEBENE_DRAUSSEN     # Lauf 287: draußen nur die Sonne
+		forest.add_child(o)
+		if String(l.art) in ["fackel", "feuer"]:
+			_flackern.append([o, o.light_energy, k * 1.7])
+		k += 1
+
+
+func _flackern_jetzt() -> void:
+	var t := clock_ms / 1000.0
+	for f in _flackern:
+		(f[0] as OmniLight3D).light_energy = f[1] * (0.88 + 0.08 * sin(t * 9.0 + f[2]) + 0.05 * sin(t * 23.0 + f[2] * 2.3))
 
 
 ## A painted picture from tex.py (or the mask), stored as .bild so Godot does not import it.
@@ -1375,6 +1532,8 @@ func _process(_dt: float) -> void:
 	_hit_camera()
 	_rand_kamera()
 	_grass_spots()
+	if not _flackern.is_empty():
+		_flackern_jetzt()
 	if ring_open and _ring_uhr() > ring_start + int((RING_MS + GOOD_MS) * ring_faktor) + 60:
 		_answer_ring(Mars.NONE)
 	if not busy and mars != null:
