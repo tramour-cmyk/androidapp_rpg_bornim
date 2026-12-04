@@ -2,7 +2,8 @@
 # steht 9 s mit 162° Rücken zum Helden, der um ihn herumging; F7, Entscheid 03.12., 12:35: Rücken nie über 90° zum nächsten Helden
 # außer Flucht): die Regel liegt in der Ebene. Nach jedem Schritt des Kampfs (mars.proceed) steht kein Gegner, der noch im Kampf ist,
 # mit dem Blick der Ebene mehr als ruecken_max_grad (werte.json) neben der Richtung zum nächsten Helden. Alle Probekämpfe (Probe.FOES) mit Held und
-# Söldner (Autopilot), je SEEDS Seeds, ohne Bild (wie rudel_anlauf_2188).
+# Söldner (Autopilot), je SEEDS Seeds, ohne Bild (wie rudel_anlauf_2188). Ausgenommen, wer zuletzt ausgewichen ist (Meldung „weicht“
+# mit Schritten, bis zu seinem nächsten eigenen Weg): er behält den Blick zum Angreifer (Sokrates 04.12., 07:23 zu 2188.4-Ü64 (a)).
 # Gegenprobe: MITDREHEN_GEGENPROBE=1 schaltet das Mitdrehen der Ebene aus (Regel gebrochen), der Test muss rot sein.
 # Run: godot --headless --path godot -s res://tests/mitdrehen_2188.gd   (Exit 0 = gut)
 extends SceneTree
@@ -42,12 +43,19 @@ func _initialize() -> void:
 			m.chosen = true
 			m.start()
 			var n := 0
+			var ausgewichen := {}
 			while m.outcome == "ONGOING" and n < 200:
 				if m.ebene != null and OS.get_environment("MITDREHEN_GEGENPROBE") == "1":
 					m.ebene.mitdrehen_an = false
 				var text := ""
 				for e: Dictionary in m.proceed():
 					text = String(e.get("text", text))
+					for id in e.get("wege", {}):
+						ausgewichen.erase(id)
+					var wk: Dictionary = e.get("weicht", {})
+					for id in wk:
+						if not (wk[id] as Array).is_empty():
+							ausgewichen[id] = true
 				n += 1
 				if m.ebene == null or m.outcome != "ONGOING":
 					continue
@@ -55,7 +63,7 @@ func _initialize() -> void:
 				if helden.is_empty():
 					continue
 				for x in m.all:
-					if x.side != "FOES" or not x.standing() or not m.ebene.blicke.has(x.id):
+					if x.side != "FOES" or not x.standing() or not m.ebene.blicke.has(x.id) or ausgewichen.has(x.id):
 						continue
 					var p := Arena.punkt(m, x)
 					helden.sort_custom(func(a, b) -> bool: return Arena.punkt(m, a).distance_to(p) < Arena.punkt(m, b).distance_to(p))
