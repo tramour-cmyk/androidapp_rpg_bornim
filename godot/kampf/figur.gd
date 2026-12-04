@@ -1691,7 +1691,15 @@ func _wende_da() -> bool:
 
 var _yaw_vor := 0.0          # 2199: Blick vor der Drehung dieses Bilds (_play nimmt sie zurück, wenn eine andere Bewegung beginnt)
 var _yaw_bild := -1
+var _schild_dreht := false
 func _partei_blick(dt: float) -> void:
+	# schild_406 (Lauf 47347345086: in Drehen_L/R schwang der Schildarm den Schild 8 cm in den Körper): in der Wende bleibt der
+	# Schildarm in seiner Haltung wie im Zucken (1363); Beine und Rumpf drehen wie bisher
+	var dreht := _ss() and String(anim.current_animation).begins_with("Drehen")
+	if dreht != _schild_dreht:
+		_schild_dreht = dreht
+		if dreht or not String(anim.current_animation).begins_with("SS_GetHit"):     # das Zucken hält den Arm selbst
+			_schild_halten(dreht, true)
 	_yaw_vor = rotation.y
 	_yaw_bild = Engine.get_process_frames()
 	if anim and anim.speed_scale != 1.0 and String(anim.current_animation) in PARTEI_GRUND:
@@ -1755,7 +1763,9 @@ func _partei_blick(dt: float) -> void:
 	# 2179-Ü50 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“) und
 	# 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
 	# und nur der Kopf blickt (Leute.KopfDreher), darüber die Wende mit Schritten
-	if absf(rest) > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da():
+	# wolf_mess_438 (Lauf 47347345086: der Held begann die Wende, während der Wolf auf ihn zubiss, der Schild fuhr 17 cm in den Kopf):
+	# solange ein Gegner im Angriff auf ihn ist, blickt nur der Kopf
+	if absf(rest) > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da() and not _wird_angegriffen():
 		var n := _wende_von(rest)
 		if n != "":
 			var k: PackedFloat32Array = _wende_kurve[n]
@@ -1770,6 +1780,16 @@ func _partei_blick(dt: float) -> void:
 			return
 	if not _wende_da():
 		rotation.y = Leute.drehe(rotation.y, blick, Leute.DREH_STEH * dt)     # ohne Drehbewegung (Figur ohne Kaufkörper) nach und nach
+
+
+## wolf_mess_438: ein Gegner ist gerade im Angriff (Weg des Bisses oder Hiebs) auf diese Figur
+func _wird_angegriffen() -> bool:
+	if kampfort == null:
+		return false
+	for o in kampfort.figures.values():
+		if o != self and o.fighter.side != fighter.side and o.aim == self and o.lunging():
+			return true
+	return false
 
 
 ## 2199: Gangarten der Partei (im Gehen dreht der Rumpf zum Weg wie bisher)
@@ -4283,7 +4303,8 @@ func _guard(on: bool) -> void:
 ## gebissen hatte; der Schildarm (links) bleibt im Zucken in seiner Haltung, Rumpf und Schwertarm zucken wie bisher
 const SCHILD_ARM := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"]
 var schild_halt: ArmHold
-func _schild_halten(an: bool) -> void:
+## [ruhe]: die Haltung aus SS_IdleCombat (Anfang) statt der laufenden (Wende, schild_406)
+func _schild_halten(an: bool, ruhe := false) -> void:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null or not kauf:
 		return
@@ -4292,10 +4313,21 @@ func _schild_halten(an: bool) -> void:
 		sk.add_child(schild_halt)
 	if an:
 		schild_halt.poses.clear()
+		var idle: Animation = anim.get_animation("SS_IdleCombat") if ruhe and anim and anim.has_animation("SS_IdleCombat") else null
 		for nm: String in SCHILD_ARM:
 			var bi := sk.find_bone(nm)
-			if bi >= 0:
-				schild_halt.poses[bi] = sk.get_bone_pose(bi)
+			if bi < 0:
+				continue
+			var p := sk.get_bone_pose(bi)
+			if idle != null:
+				for i in idle.get_track_count():
+					if String(idle.track_get_path(i)).get_slice(":", 1) != nm:
+						continue
+					if idle.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+						p.basis = Basis(idle.rotation_track_interpolate(i, 0.0)).scaled(p.basis.get_scale())
+					elif idle.track_get_type(i) == Animation.TYPE_POSITION_3D:
+						p.origin = idle.position_track_interpolate(i, 0.0)
+			schild_halt.poses[bi] = p
 	schild_halt.active = an and not schild_halt.poses.is_empty()
 
 
