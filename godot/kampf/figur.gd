@@ -1698,7 +1698,7 @@ func _partei_blick(dt: float) -> void:
 	var dreht := _ss() and String(anim.current_animation).begins_with("Drehen")
 	if dreht != _schild_dreht:
 		_schild_dreht = dreht
-		if dreht or not String(anim.current_animation).begins_with("SS_GetHit"):     # das Zucken hält den Arm selbst
+		if dreht or not (String(anim.current_animation).begins_with("SS_GetHit") or anim.current_animation == "Treffer"):     # das Zucken hält den Arm selbst
 			_schild_halten(dreht, true)
 	_yaw_vor = rotation.y
 	_yaw_bild = Engine.get_process_frames()
@@ -4303,8 +4303,9 @@ func _guard(on: bool) -> void:
 ## gebissen hatte; der Schildarm (links) bleibt im Zucken in seiner Haltung, Rumpf und Schwertarm zucken wie bisher
 const SCHILD_ARM := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l"]
 var schild_halt: ArmHold
+const WAFFEN_ARME := ["clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r"]
 ## [ruhe]: die Haltung aus SS_IdleCombat (Anfang) statt der laufenden (Wende, schild_406)
-func _schild_halten(an: bool, ruhe := false) -> void:
+func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM) -> void:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null or not kauf:
 		return
@@ -4314,7 +4315,7 @@ func _schild_halten(an: bool, ruhe := false) -> void:
 	if an:
 		schild_halt.poses.clear()
 		var idle: Animation = anim.get_animation("SS_IdleCombat") if ruhe and anim and anim.has_animation("SS_IdleCombat") else null
-		for nm: String in SCHILD_ARM:
+		for nm: String in arme:
 			var bi := sk.find_bone(nm)
 			if bi < 0:
 				continue
@@ -5340,8 +5341,16 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 			_play(tn, 0.06)
 			get_tree().create_timer(anim.get_animation(tn).length - 0.1).timeout.connect(func() -> void: _schild_halten(false); _idle_wenn_frei())
 	else:
+		# wolf_mess_438 (Lauf 47347345086: im Zucken schwang der Kleriker den Stab 6 cm in den Wolf, der ihn gebissen hatte): wer eine
+		# Waffe trägt, hält im Zucken beide Arme in ihrer Haltung wie der Schildarm (1363); Rumpf und Kopf zucken wie bisher
+		var arme := not down and not traegt().is_empty()
+		if arme:
+			_schild_halten(true, false, WAFFEN_ARME)
 		_play("Treffer", 0.05)
-		get_tree().create_timer(0.45).timeout.connect(_idle_wenn_frei)
+		get_tree().create_timer(0.45).timeout.connect(func() -> void:
+			if arme:
+				_schild_halten(false)
+			_idle_wenn_frei())
 
 
 func dodge(after_ms: int, nm := "") -> void:
