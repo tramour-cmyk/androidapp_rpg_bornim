@@ -56,7 +56,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 04.12., 
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | [2199](entscheiden/2199-altlauf.md) entscheiden; dann 1 weitere |
+| **Chef** | nichts offen in der Chefsache |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2199 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
@@ -99,12 +99,7 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 04.12., 
 Danach 167 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 115.
 ## Zu entscheiden
 
-Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
-
-| Nr. | Vorrang | Bereich | Seit | Was | Wer |
-|---|---|---|---|---|---|
-| [2199](entscheiden/2199-altlauf.md) | **Muss** | E Kampf | 04.12., 00:02 | Das neue Wolfsbild ist gut: Der Wolf hebt beim Drehen sichtbar die Pfote. Zum Vergleich fehlt nur noch dasselbe Bild in der alten Fassung. Das Werkzeug hat 2199 angehalten, weil es auch diese Bitte als Feststecken gezählt hat. | Sokrates |
-| [2188.4](entscheiden/21884-rest.md) | **Muss** | E Kampf | 04.12., 00:00 | Teilziel 1 bis 5 sind fertig. Der Gesamtlauf zeigt aber, dass der Umbau neue Fehler bringt: Wölfe stecken im Helden und ineinander, ein Wolf zeigt dem Helden 9 Sekunden den Rücken. 2188.4 steht bei 90,87 von 95 $ (Erna 6,36 $ gebucht). | Sokrates |
+Nichts offen.
 
 ## Zu billigen
 
