@@ -2162,7 +2162,15 @@ func _folge(tw: Variant, von: Vector3, schritte: Array, anlauf := false, spur: V
 		var y_geh := gier
 		if dz > Arena.QUER_GRAD and dz < 180.0 - Arena.QUER_GRAD:
 			y_geh = y_weg + (PI if rueck else 0.0)
-		t += _folge_dreh(tw, y, y_geh, spur, t, p)
+		# 2188.4 Wolfsfehler (wolf_mess_438 mit Kaufmodellen: Wolf in Wolf beim Gehen und Umgehen, FIGHTER Bild 660/976): die Ebene prüft
+		# jeden Schritt mit Blick und Ort zugleich übergeblendet (stellung_frei); dreht das Bild erst am Ort und geht dann, schwenkt der
+		# Rumpf durch Stellungen, die die Ebene nie frei fand. Ist der Gehblick der Blick der Ebene, dreht er im Gehen (Wende im Gehen,
+		# Regelseite 2188 Schritt 2)
+		var y0 := y
+		var im_gehen := absf(angle_difference(y_geh, gier)) < deg_to_rad(1.0)
+		if not im_gehen:
+			t += _folge_dreh(tw, y, y_geh, spur, t, p)
+			y0 = y_geh
 		y = y_geh
 		var k := RUECK_TEMPO if rueck else 1.0
 		var n_geh := nm if renn and not rueck else "Gehen"
@@ -2171,10 +2179,19 @@ func _folge(tw: Variant, von: Vector3, schritte: Array, anlauf := false, spur: V
 			tw.tween_callback(func(): anim.play(n_geh, 0.12, -tg * k if rueck else tg * k))
 		var dauer := w.length() / ((v_renn if n_geh != "Gehen" else v) * k)
 		var p0 := p
+		var dy := angle_difference(y0, y)
+		# nicht schneller als im Stand (wolf_mess_438 Drehsprung: 24° in einem Bild beim Rennen); den Rest dreht er vorher am Ort
+		var dps := deg_to_rad(PARTEI_DREH_DPS if fighter.monster == null else _turn_dps())
+		var rest := absf(dy) - dps * dauer
+		if rest > 0.0:
+			var y_vor := y0 + signf(dy) * rest
+			t += _folge_dreh(tw, y0, y_vor, spur, t, p0)
+			y0 = y_vor
+			dy = angle_difference(y0, y)
 		if tw != null:
-			tw.tween_method(func(x: float): position = p0.lerp(q, x), 0.0, 1.0, dauer)
+			tw.tween_method(func(x: float): position = p0.lerp(q, x); rotation.y = y0 + dy * x, 0.0, 1.0, dauer)
 		if spur != null:
-			spur.append([t, t + dauer, Vector2(p0.x, p0.z), Vector2(q.x, q.z), y, y])
+			spur.append([t, t + dauer, Vector2(p0.x, p0.z), Vector2(q.x, q.z), y0, y0 + dy])
 		t += dauer
 		p = q
 		if absf(angle_difference(y, gier)) > deg_to_rad(1.0):
