@@ -226,7 +226,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 04.12.; „star
 | 2163 | K | Kampf: _hieb in figur.gd rundet den Aufschlag mit get_process_delta_time() auf ganze Bilde | ruht |
 | 72c | K | Brainstorming Wunden bis zur Rast (Zeichen, Heilung mit Verband oder Tempel, schwere Wunde | nach dem Meilenstein |
 
-**Figur** – offen 42, Muss 25, startbar 21
+**Figur** – offen 42, Muss 25, startbar 20
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
@@ -251,7 +251,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 04.12.; „star
 | 2126 | M | Umhang hängt an jedem Körper ohne Buckel: eine tragfähige Lösung für alle Völker (Mensch, | ruht |
 | 2131 | M | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen graue Flecken d | startbar |
 | 2136 | M | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit Bindung, Del | startbar |
-| 2142 | M | Rotes Leuchten an der rechten Schulter des Helden im Dorfbild, alt wie neu, Herkunft unbek | startbar |
+| 2142 | M | Rotes Leuchten an der rechten Schulter des Helden im Dorfbild, alt wie neu, Herkunft unbek | wartet auf Test/Build (gebaut) |
 | 2176 | M | Tiefschwarz trotz Farbe: Waffen in der Hand (Vita 1694 03:21) und Kroggs Mähne (Frida B304 | startbar |
 | 2182 | M | Griff Rest mit Fable (aus 1694): Stab, Speer, Großaxt, Hellebarde, Bögen, Armbrust fest in | startbar |
 | 2200 | M | Größe je Monsterart zentral im Figurenkatalog statt Faktor im Code (ART_GROESSE figur.gd), | wartet auf 2188.4 (startbar) |
@@ -384,7 +384,7 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 04.12.; „star
 | 1738 | K | Wie spielt eine Sitzung ohne Handy Kapitel 1 durch (Tester der Abnahme)? Godot ohne Bildsc | startbar |
 | 2144 | K | dunkel_2127 steht in keinem Lauf (godot.yml, logik.txt); einbinden nur mit --rendering-met | startbar |
 
-**Werkzeug** – offen 111, Muss 59, startbar 51
+**Werkzeug** – offen 108, Muss 59, startbar 51
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
@@ -494,9 +494,6 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 04.12.; „star
 | 2133 | K | Prüfer in die Grenze von drei Aufträgen je Sitzung: ZAEHL_WORTE zählt ihn nicht (Chef 23.1 | startbar |
 | 2138 | K | Eine Rollentabelle statt 18 fest verdrahteter Rollenlisten in tools/*.py (Vorschlag Rundbl | startbar |
 | 2201 | K | Von Werkzeug (Startwarnung 969, 1642, seit 02.12., 21:09): docs/LISTE-REGELWERTE.md veralt | wartet auf 2201-Ü1 (Arbeitsplaner) |
-| 2208 | K | Von Werkzeug (Startwarnung 108, 1642, seit 03.12., 16:58): Datei über 60 KB: docs/chefsach | wartet auf 2208-Ü1 (Arbeitsplaner) |
-| 2209 | K | Von Werkzeug (Startwarnung 108, 1642, seit 03.12., 16:58): Datei über 60 KB: docs/chefsach | wartet auf 2209-Ü1 (Arbeitsplaner) |
-| 2210 | K | Von Werkzeug (Startwarnung 108, 1642, seit 03.12., 16:58): Datei über 60 KB: docs/chefsach | wartet auf 2210-Ü1 (Arbeitsplaner) |
 | 2211 | K | Von Werkzeug (Startwarnung Größe, 1642, seit 03.12., 22:50): docs/ARBEIT-BETRIEB.md hat 31 | startbar |
 | 246.1 | K | Übrige Artefakte ins Repo (außer Geschäftsmodell, Markt, Preise), nach dem Meilenstein | nach dem Meilenstein |
 
