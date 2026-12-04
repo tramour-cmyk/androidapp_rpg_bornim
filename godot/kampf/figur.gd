@@ -2857,6 +2857,9 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 	# vor; vorne() misst die Ruhehaltung, darum bleibt der Wolf um ABWEHR_VOR weiter weg
 	if other.has_method("blockt") and other.blockt():
 		stand += ABWEHR_VOR
+	# wolf_mess_438 (Lauf 47347345086: Kiefer 3,0 cm im Stab des Klerikers): vorne() kennt den Stab nicht, der Wolf bleibt STAB_LUFT weiter weg
+	if other.has_method("stab_kapseln") and not other.stab_kapseln().is_empty():
+		stand += STAB_LUFT
 	if OS.get_environment("SCHAU_MESS") != "":
 		print("Biss %s an %s: Rand %.2f (unter dem Kopf %.2f, Kreis %.2f), Abstand %.2f" % [fighter.id, other.fighter.id, other.vorne(-dir), other.vorne(-dir, false, hoehe_oben()), other.body_r(), stand])
 	stand -= float(SCHNAUZE_NAEHER.get(art(), 0.0))
@@ -2881,7 +2884,7 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 			var ziel: Array = other.koerper()
 			# 2071 (wolf_mess_438 an 8ee50d7f2: Kiefer und Schädel bis 0,07 m in der Klinge des Söldners, dessen Hieb dann ohne
 			# Treffer durch den Wolf fuhr): auch die Klinge in der Hand steht dem Biss im Weg, nicht nur der Schild
-			var hind: Array = other.schild_kapseln() + other.klingen_kapseln()
+			var hind: Array = other.schild_kapseln() + other.klingen_kapseln() + other.stab_kapseln()
 			other.footprint()     # misst schild_unten (ohne Schild INF)
 			# 1589.4 Variante a (Alter Ego 25.11., 20:21 in Vertretung, Chef 17:52; F10): am Schild schräg bis BISS_SCHILD_GRAD heran,
 			# der Biss an der Seite; geradewegs nur am Anfang des Wegs, der Schild fährt beim Treffer nicht vor (kein ABWEHR_VOR)
@@ -4707,6 +4710,23 @@ func schild_kapseln() -> Array:
 			continue
 		for mm in at.find_children("*", "MeshInstance3D", true, false):
 			out.append_array(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY, true))
+	return out
+
+
+## wolf_mess_438: der Stab in der Hand als Strecke [a, b, r] längs seines Netzkastens (klingen_kapseln lässt ihn aus), damit der Biss
+## auch an ihm vorbei plant
+const STAB_LUFT := 0.05
+func stab_kapseln() -> Array:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	var out: Array = []
+	if sk == null:
+		return out
+	for at in find_children("*", "BoneAttachment3D", true, false):
+		var was := String(at.get_meta("was", ""))
+		if not (was in STAFFS or was.begins_with("staff")):
+			continue
+		for mm in at.find_children("*", "MeshInstance3D", true, false):
+			out.append(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY))
 	return out
 
 
