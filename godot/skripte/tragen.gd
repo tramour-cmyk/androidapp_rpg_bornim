@@ -323,6 +323,12 @@ func _paket(sk: Skeleton3D, ih: int) -> void:
 		posen.resize(sk.get_bone_count())
 		for i in sk.get_bone_count(): posen[i] = sk.get_bone_global_pose(i)
 	if waffe == null: return
+	if (gang == "einhand" or gang == "schild") and not faust_daten().is_empty():
+		# 4.4.1 Weg 2: die Waffe liegt in der festen Faust, wie in Blender gestellt
+		var T := faust_waffe(sk, seite)
+		waffe.global_transform = G * T
+		faust_welt = G * T.origin; schaft_welt = (G.basis * T.basis.y).normalized()
+		return
 	var x := (G.basis * R.basis.x).normalized()
 	x = (x - dw * x.dot(dw)).normalized()
 	if gang == "einhand" or gang == "schild": schieb += griff_frei(sk)
@@ -403,6 +409,11 @@ func _kampf(sk: Skeleton3D, ih: int) -> void:
 	var p := hg * hl.origin
 	var d := (hg.basis * ax).normalized()
 	faust_fest(sk, seite, "einhand", r, p, d, faust_merk)
+	if not faust_daten().is_empty():
+		var T := faust_waffe(sk, seite)
+		waffe.global_transform = sk.global_transform * T
+		faust_welt = sk.global_transform * T.origin; schaft_welt = (sk.global_basis * T.basis.y).normalized()
+		return
 	var ms := _mass_sk(sk)
 	waffe.transform = Transform3D(_kampf_b, hl.origin + ax * (griff_frei(sk) / ms) - _kampf_b * Vector3(mitte_ab.y, 0.0, -mitte_ab.x))
 	faust_welt = sk.global_transform * p
@@ -415,6 +426,7 @@ const HIEB_GELENK := 50.0
 func _hieb_vorn(sk: Skeleton3D, ih: int) -> void:
 	if anim == null or not String(anim.assigned_animation).begins_with("Hieb") or OS.get_environment("HIEB_ALT") != "": return
 	var d := (sk.get_bone_global_pose(ih).basis.orthonormalized() * _kampf_b.y).normalized()   # Skelettraum
+	if not faust_daten().is_empty(): d = faust_waffe(sk, seite).basis.y.normalized()   # 4.4.1 Weg 2: Klinge der festen Faust
 	var gb := sk.global_basis.orthonormalized()
 	var dw := (gb * d).normalized()
 	var waag := Vector3(dw.x, 0.0, dw.z)
@@ -679,6 +691,7 @@ const BEUGE_MIN := -30.0     # und hoechstens so weit gestreckt (Daumen am dicke
 # feste Faust je Griffart (1694 D) um einen Griff vom Halbmesser r: einmal je Seite und Dicke gerechnet (faust_rechnen), danach je Bild nur
 # gesetzt; r < 0: die Konstanten aus FAUST wie bisher
 static func faust_fest(sk: Skeleton3D, s: String, ga: String, r := -1.0, p := Vector3.ZERO, d := Vector3.ZERO, merk := {}) -> void:
+	if ga == "einhand" and faust_feste(sk, s): return
 	if r < 0.0 or d == Vector3.ZERO:
 		_faust_konst(sk, s, ga)
 		return
@@ -888,6 +901,66 @@ static func _glied_abstand(sk: Skeleton3D, kette: Array[int], k: int, p: Vector3
 		var q := a.lerp(b, n / 5.0) - p
 		best = minf(best, (q - d * q.dot(d)).length())
 	return best
+
+# 4.4.1 Weg 2 (Chef 04.12.2026, Anlauf 2: „es sieht jetzt mal nach einem Griff aus. Ja, bitte.“): die Einhandfaust ist fest, einmal in
+# Blender gestellt (tools/blender348/faust_441.py, Langschwert Stufe 1). Die Datei nennt je Fingerglied, wo sein Ende liegt, im Rahmen der
+# Hand (Handgelenk, Mittelfinger-, Zeige- und Kleinfingerknöchel; Handlängen), dazu die Lage der Waffe. Nichts wird am Griff gesucht.
+const FAUST_DATEI := "res://daten/faust_einhand.json"
+static var _faust_d = null
+static func faust_daten() -> Dictionary:
+	if _faust_d == null:
+		_faust_d = {}
+		if FileAccess.file_exists(FAUST_DATEI):
+			var j = JSON.parse_string(FileAccess.get_file_as_string(FAUST_DATEI))
+			if j is Dictionary: _faust_d = j
+	return _faust_d
+
+# Rahmen der Hand im Skelettraum, Achsen in Handlängen; links gespiegelt (die Datei gilt rechts)
+static func faust_rahmen(sk: Skeleton3D, s: String) -> Transform3D:
+	var P := func(n: String) -> Vector3: return sk.get_bone_global_pose(sk.find_bone(n + "_" + s)).origin
+	var h: Vector3 = P.call("hand"); var m: Vector3 = P.call("middle_01")
+	var lh := (m - h).length()
+	var x := (m - h).normalized()
+	var y: Vector3 = P.call("index_01") - P.call("pinky_01"); y = (y - x * y.dot(x)).normalized()
+	var z := x.cross(y) * (1.0 if s == "r" else -1.0)
+	return Transform3D(Basis(x * lh, y * lh, z * lh), h)
+
+static func _v(a: Array) -> Vector3: return Vector3(float(a[0]), float(a[1]), float(a[2]))
+
+static func faust_feste(sk: Skeleton3D, s: String) -> bool:
+	var d := faust_daten()
+	if d.is_empty() or sk.find_bone("hand_" + s) < 0: return false
+	var F := faust_rahmen(sk, s)
+	var glieder: Array = d["glieder"]
+	var blatt := {}   # Endglied: Richtung im Raum des Knochens wie die Ruhelage zum Elternknochen (so setzt Blender das Ende)
+	for g in glieder:
+		var i := sk.find_bone(String(g["knochen"]) + "_" + s)
+		if i < 0: return false
+		sk.set_bone_pose_rotation(i, sk.get_bone_rest(i).basis.get_rotation_quaternion())
+	for g in glieder:
+		var i := sk.find_bone(String(g["knochen"]) + "_" + s)
+		if sk.get_bone_children(i).is_empty():
+			var pi := sk.get_bone_parent(i)
+			blatt[i] = sk.get_bone_global_pose(i).basis.orthonormalized().inverse() * (sk.get_bone_global_pose(i).origin - sk.get_bone_global_pose(pi).origin)
+	for g in glieder:
+		var i := sk.find_bone(String(g["knochen"]) + "_" + s)
+		var gp := sk.get_bone_global_pose(i)
+		var ende: Vector3 = gp.origin + gp.basis.orthonormalized() * blatt[i] if blatt.has(i) else sk.get_bone_global_pose(sk.get_bone_children(i)[0]).origin
+		var nb := _richte(gp.basis.orthonormalized(), ende - gp.origin, F * _v(g["ende"]) - gp.origin)
+		var pi := sk.get_bone_parent(i)
+		var pb := sk.get_bone_global_pose(pi).basis.orthonormalized() if pi >= 0 else Basis.IDENTITY
+		sk.set_bone_pose_rotation(i, (pb.inverse() * nb).get_rotation_quaternion())
+	return true
+
+# Lage der Waffe in der festen Faust (Skelettraum, Größe der Waffe im Verhältnis zur Hand wie in Blender)
+static func faust_waffe(sk: Skeleton3D, s: String) -> Transform3D:
+	var d := faust_daten()
+	var F := faust_rahmen(sk, s)
+	var ms := F.basis.x.length() / float(d.get("handlaenge", 0.113))
+	var y := (F.basis * _v(d["waffe_schaft"])).normalized()
+	var x := (F.basis * _v(d["waffe_schneide"])).normalized()
+	x = (x - y * x.dot(y)).normalized()
+	return Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * ms), F * _v(d["waffe_ursprung"]))
 
 static func _faust_konst(sk: Skeleton3D, s: String, ga: String) -> void:
 	var ih := sk.find_bone("hand_" + s)
