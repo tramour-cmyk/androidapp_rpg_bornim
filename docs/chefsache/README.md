@@ -49,14 +49,14 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 04.12., 
 | erledigt | 2 | 6 | 134 | 45 |
 | neu | 5 | 8 | 123 | 63 |
 | **netto** (erledigt − neu) | **−3** | **−2** | **+11** | **−18** |
-| Aufträge fertig | 0 | 10 | 120 | 58 |
+| Aufträge fertig | 1 | 10 | 121 | 59 |
 | Aufträge mit Prüfer-Ja | 0 | 8 | 101 | 42 |
 
 **Je Profil das Nächste** (wie der Disponent startet, 1893)
 
 | Profil | als Nächstes |
 |---|---|
-| **Chef** | nichts offen in der Chefsache |
+| **Chef** | [2142](entscheiden/2142-schein.md) entscheiden |
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2199 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
@@ -99,7 +99,11 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 04.12., 
 Danach 172 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 7. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 114.
 ## Zu entscheiden
 
-Nichts offen.
+Muss zuerst, dann neueste oben. Vorrang und Bereich aus `LISTE-VORGAENGE.md` (Klasse, 126; Bereich, 124), Bereich in Zeile 2 der Datei geht vor (136).
+
+| Nr. | Vorrang | Bereich | Seit | Was | Wer |
+|---|---|---|---|---|---|
+| [2142](entscheiden/2142-schein.md) | **Muss** | E Figuren | 04.12., 09:17 | Das rote Leuchten war der Schein einer Fackel, die hinter dem Körper verdeckt ist. Neu leuchtet der Schein nur, wenn man die Flamme sieht. | Sokrates |
 
 ## Zu billigen
 
@@ -514,6 +518,12 @@ Vom Werkzeug gerechnet (`tools/startbar.py --md`, 167.10), Stand 04.12.; „star
 
 | Nr. | Kl. | Was | Stand |
 |---|---|---|---|
+## Lücken
+
+Vom Werkzeug gefunden (D21.3): steht in der Vorgangsliste, hat hier keine Datei.
+
+Format (Muster: „So geht's“ unten): entscheiden/2142-schein.md: fehlt Zeile 1 als Frage mit „?“ am Ende, Berührt, Begründung, Sachverhalt, Folgerungen (364, [Muster](MUSTER.md))
+
 ## So geht's
 
 - Je Punkt eine Datei: `entscheiden/<nr>-<stichwort>.md` (Nummer ohne Punkt, z. B. `72s1-gefaehrte-kapitel2.md`) oder `ansehen/t<build>-<stichwort>.md`. Erledigt heißt Datei löschen.
