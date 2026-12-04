@@ -16,6 +16,7 @@ uniform float nach = 0.0;          // 463: Aermel (UV2.y > 0,5, held_klassen.py 
 uniform float weg = 0.0;           // 348.7: Ausblenden des Toten (0 da, 1 weg), als Raster, damit Tiefe und Tusche bleiben
 uniform float schnitt = 0.0;       // 506 Grabhund: Haarkarten (glTF MASK) unter diesem Alpha ausgeschnitten, auch im Schatten
 uniform float glow_tex = 0.0;      // 995 Grabhund: Augen leuchten in ihrer gemalten Farbe (Pupille bleibt schwarz), im Schatten lesbar
+uniform vec3 toenung = vec3(1.0);    // 4.4.1: Staffelform im Kampf in der Farbe wie unterwegs (Staffel.faerbe, staffel.json), sonst 1
 varying vec3 wpos;
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -77,7 +78,7 @@ void fragment() {
 	if (weg > 0.0 && fract(sin(dot(floor(FRAGCOORD.xy), vec2(12.9898, 78.233))) * 43758.5453) < weg) discard;
 	vec4 t = texture(tex, UV);
 	if (schnitt > 0.0 && t.a < schnitt) discard;
-	ALBEDO = t.rgb * eckfarbe(COLOR.rgb);
+	ALBEDO = t.rgb * eckfarbe(COLOR.rgb) * toenung;
 	// 1141 (Probebild 13.11.: gespiegelte Tote aus 596 fast schwarz): der Renderer Compatibility hält bei gespiegeltem Modell (scale.z < 0)
 	// die Vorderseiten für Rückseiten und dreht ihre Normale nach innen; dann zeigt sie von der Kamera weg und wird zurückgedreht
 	if (determinant(mat3(MODEL_MATRIX)) < 0.0 && dot(NORMAL, VIEW) < 0.0) NORMAL = -NORMAL;

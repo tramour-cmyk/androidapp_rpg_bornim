@@ -873,6 +873,7 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 	if w == null:
 		return
 	_paint(w)
+	if schl != "": Staffel.faerbe(w)     # 4.4.1: Farbe der Staffelform wie unterwegs (ohne: hellgraues Bild, im Kampf weiß)
 	var at := BoneAttachment3D.new()
 	at.bone_name = sk.get_bone_name(bi)
 	at.set_meta("was", what)     # 438: Messung (traegt())
