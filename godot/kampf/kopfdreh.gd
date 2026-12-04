@@ -2,7 +2,7 @@
 # „alle gleich ausgerichtet; zeigt jeder Kopf auf sein Ziel?“). Der Rumpf bleibt halb seitlich, der Rest kommt vom Hals.
 extends SkeletonModifier3D
 
-const BONES := {"hals": 0.45, "kopf": 0.55}
+const BONES := {"hals": 0.45, "kopf": 0.55, "Head": 0.55}     # 2199-Ü14: auch der Kopfknochen der Zweibeiner (Grak, Krogg)
 const MAX_DEG := 60.0      # Runde 24: mit 35° blickte der graue Wolf an Mira vorbei (soll 52°)
 
 ## Gewünschte Drehung in Grad (positiv = links herum von oben gesehen), weich nachgeführt.

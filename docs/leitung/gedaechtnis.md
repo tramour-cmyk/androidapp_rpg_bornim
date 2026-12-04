@@ -2,18 +2,24 @@
 
 Sitzung: siehe Übergabe.
 
+## ZIEL (vor allem anderen, jede Runde prüfen)
+
+Das Spiel fertig bringen (Chef 04.12., 07:00). Bis 11.12.: 2207 „Eine Woche nur Spiel“ (docs/vorgang/2207.md). Jede Runde fragen: Arbeiten die erlaubten Fachkräfte am Spiel? Wenn nein, sofort starten oder entscheiden. Nichts an Werkzeugen, Haken, Abläufen. Halte selbst entscheiden, auch nachts. Bis 05.12., 20:00 höchstens 2 Fachkräfte (88 % Wochennutzung), danach 4. 11.12.: Spielcommits, Spielzeilen, Vorgänge je Bereich an den Chef (Ausgang 27.11.–04.12.: 86 Commits, 1.999 Zeilen).
+
 ## Geltende Lehren
+
+- Nachtwache = Vertretung: was nicht warten kann, nachts selbst entscheiden und in Gang setzen, nie auf Telegram parken (Chef 04.12., 06:46 „Du bist mein Vertreter.“; geht vor „Obergrenze A/B nur Chef“).
 
 - Geld: jeder Vorgang Deckel 50 $ (Chef 25.11., 16:47, bestätigt 03.12., 07:34); darunter nie fragen.
 - Auch eine Frage an den Chef erst nach Archivsuche. Vorlage erst nach Archivsuche und frischem Leser; nie aus dem Kopf (01.12., 10:50). Große Pläne: fremde Gegenprüfung (02.12.).
 - Eigene Entscheide dem Chef einzeln melden. Nachsehen statt behaupten: Quelle, Code, Archiv, Git, mit Datum.
 - Chefwort wörtlich gegen jede Frage lesen; im Zweifel „teilweise“; Stand im selben Commit.
 - Vor „offen beim Chef“ `tools/reaktionen.py`; jede Frage auch per Telegram, 👍/👎 nur mit klar benannten zwei Wegen.
-- Bild selbst ansehen; Aussehen nie selbst schließen. Vor jedem Film erst Standbild alt|neu an den Chef, Film nach „passt“ (03.12., 13:44). Bild alt/neu muss den Unterschied zeigen (2154, R198).
+- Bild selbst ansehen. Bewegung nie als Standbild vorlegen; Standbild nur für Kamera oder Sichtbares; ein Film reicht (Chef 04.12., 07:36, ersetzt 03.12., 13:44). Bild alt/neu muss den Unterschied zeigen (2154, R198).
 - Weisung an Fachkraft erst nach Lesen ihres Auftrags; gekreuzte Weisungen nur über die Vorgangsdatei klären (2184, 02.12.).
 - Chefentscheid nie selbst zurücknehmen. Kerne, Profile nur mit Chefwort, nur die Stelle.
 - Kampf: DESIGN-GEGNER 11a zuerst lesen. Werkzeugstopp: kein Werkzeug vorschlagen, auch keine Sperre (03.12.).
-- Halt am Deckel; bis 50 $ hebt Sokrates selbst an. Essenzielles wird gebaut: am Deckel fragen, wie Kosten sparen, nie ob bauen (Chef 03.12., 11:16). Höchstens 2 Fachkräfte bis 08.12.
+- Halt am Deckel; bis 50 $ hebt Sokrates selbst an. Essenzielles wird gebaut: am Deckel fragen, wie Kosten sparen, nie ob bauen (Chef 03.12., 11:16).
 - Neueres Chefwort gilt; Widerspruch löst der Chef. Fremdes an der Quelle prüfen. Keine Regel gegen Praktisches; Laufendes nie für Regel anhalten; keine Frage ohne Folge.
 - Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit, Erlaubnis, Einstellung bitten (03.12.). Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
 - Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen. 👎 auf Meldung mit benanntem Weg ist Antwort, nie nachfragen (Chef 03.12., 09:59).
@@ -29,4 +35,6 @@ Sitzung: siehe Übergabe.
 - Profil Kampf (Chefsache, morgen vorlegen): Vorschlag mit Zweck erst mit Testbehauptung je Art und Platz „fertig“ (Gustav 23:55, 2188.2 zweimal nein).
 ## Übergabe
 
-- 03.12., 21:09 …aJ4: Nachtwache (Chef 21:08). 2199 A 21:08 (Bildlauf frei; Prüfer Otto über Disponent; Standbilder an mich, dann Telegram lautlos; Film erst nach Chef-„passt“). 2188.4 Deckel 95 $, Teilziel 4 Rita. 2128 ruht beim Chef seit 02.12.: Vorlage mit Votum morgen. Lehre: wartet etwas auf den Chef, sofort Telegram mit Nummer, Titel, A/B.
+- 04.12., 03:43 …aJ4 (400 Tsd.) → Nachfolger: „Sokrates – Leitung (04.12.)“. Letzte Antwort: „Für morgen früh: 2199 Wolf alt-Lauf frei? und 2188.4 Deckel 115 $? – beides lautlos auf Telegram (👍 = A, 👎 = B)“. Runde neu trig_016pLX1z… (erledigt 03:43, …aJ4 archiviert, Disponent informiert). 06:46 in Vertretung entschieden: 2199 A (Frieda …xaj4H Lauf alt), 2188.4 A Deckel 115 $ (Erna-Zweig claude/erna-2188.4-blick 8473fc3eae; Start nach 2199 auf main). 2128 Vorlage mit Votum noch schreiben. Disponent …idsHa. 2205, 2206 erledigt. 1270.6 nachts Nein (nur Kampf).
+
+- 03.12., 21:09 …aJ4: Nachtwache (Chef 21:08). Disponent neu ab 22:44: session_01Hmoj77UrJkiHEVxYpidsHa. 2199: Chefsache entscheiden/2199-unterschied (Telegram 22:04). 2206 Deckel 8 $. 2199 A 21:08 (Bildlauf frei; Prüfer Otto über Disponent; Standbilder an mich, dann Telegram lautlos; Film erst nach Chef-„passt“). 2188.4 Deckel 95 $, Teilziel 4 Rita. 2128 ruht beim Chef seit 02.12.: Vorlage mit Votum morgen. Lehre: wartet etwas auf den Chef, sofort Telegram mit Nummer, Titel, A/B.

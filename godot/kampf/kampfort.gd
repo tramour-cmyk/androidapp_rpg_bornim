@@ -1553,6 +1553,8 @@ func _play_say(e: Dictionary) -> void:
 		var los: float = maxf(0.0, float(figures[actor].netz_los_ms)) if fx == "WEB" else 0.0     # 494: das Netz fliegt mitten im Netzwurf los
 		if fx in Zauber.BOMBS:     # 935: die Flasche fliegt los, wenn der Arm über dem Kopf nach vorn geht
 			los = maxf(0.0, float(figures[actor].wurf_los_ms))
+		elif fx != "WEB":     # 2199-Ü10 (1): Zauber erst nach der Wende der Partei (figur.gd strike, vordreh_ms)
+			los += float(figures[actor].vordreh_ms)
 		if fx == "ARROW" and figures[actor].schuss != null:     # 601: der Pfeil fliegt beim Lösen der Sehne (schuss.gd LOS)
 			los = float(lunge_ms)
 		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
