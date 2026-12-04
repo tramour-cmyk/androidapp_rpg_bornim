@@ -132,7 +132,7 @@ func bei(t: float) -> Array:
 	return [s, w, s <= 0.0]
 
 func _process(dt: float) -> void:
-	ms += dt * 1000.0
+	ms += Bildzeit.ms(dt)   # 2097: ein langes Bild zaehlt hoechstens Bildzeit.DECKEL_MS
 	if _stelle():
 		set_process(false)
 		fertig.emit()
