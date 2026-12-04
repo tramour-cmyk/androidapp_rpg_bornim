@@ -158,6 +158,7 @@ obergrenze_605
 finger_610
 fenster_519
 funke_677
+schein_2142
 gegenstand_524
 groesse_520
 kampforte_493
