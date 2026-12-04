@@ -2174,13 +2174,11 @@ func _folge(tw: Variant, von: Vector3, schritte: Array, anlauf := false, spur: V
 		y = y_geh
 		var k := RUECK_TEMPO if rueck else 1.0
 		var n_geh := nm if renn and not rueck else "Gehen"
-		if (gehen or n_geh != "Gehen") and tw != null:
-			var tg := float(tempo.get(n_geh, 1.0)) if fighter.monster != null else 1.0
-			tw.tween_callback(func(): anim.play(n_geh, 0.12, -tg * k if rueck else tg * k))
 		var dauer := w.length() / ((v_renn if n_geh != "Gehen" else v) * k)
 		var p0 := p
 		var dy := angle_difference(y0, y)
 		# nicht schneller als im Stand (wolf_mess_438 Drehsprung: 24° in einem Bild beim Rennen); den Rest dreht er vorher am Ort
+		# (vor dem Gang: _folge_dreh spielt mit Pfotenhalt „Stehen“, danach geht er, sonst glitte er im Stehen, wolf_mess_438)
 		var dps := deg_to_rad(PARTEI_DREH_DPS if fighter.monster == null else _turn_dps())
 		var rest := absf(dy) - dps * dauer
 		if rest > 0.0:
@@ -2188,6 +2186,9 @@ func _folge(tw: Variant, von: Vector3, schritte: Array, anlauf := false, spur: V
 			t += _folge_dreh(tw, y0, y_vor, spur, t, p0)
 			y0 = y_vor
 			dy = angle_difference(y0, y)
+		if (gehen or n_geh != "Gehen") and tw != null:
+			var tg := float(tempo.get(n_geh, 1.0)) if fighter.monster != null else 1.0
+			tw.tween_callback(func(): anim.play(n_geh, 0.12, -tg * k if rueck else tg * k))
 		if tw != null:
 			tw.tween_method(func(x: float): position = p0.lerp(q, x); rotation.y = y0 + dy * x, 0.0, 1.0, dauer)
 		if spur != null:
@@ -3378,7 +3379,12 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 		# 1453 (wolf_mess_438 Seed 7, CLERIC 18,5 s, am Rechner mit Kaufwolf: am Ort des Bisses stand der Kopf noch, als der Held aus
 		# „Treffer“ in den Stand zurückkam, sein Unterarm 0,035 m im Kopf des Wolfs): das Lösen (rückwärts absetzen) beginnt in den
 		# letzten BISS_LOESEN_S der Bissbewegung, nie vor dem Biss selbst
-		tween.tween_interval(maxf(bl - BISS_LOESEN_S, minf(bl, biss_t + 0.1)))
+		# 2188.4 (Sokrates 04.12., 09:54 zu Ü70 (ii); wolf_mess_438 mit Kaufmodellen: Wolf 1 knurrte 1,2 s am Angriffspunkt der Ebene,
+		# 0,52 m im Helden mit Schild): mit der Ebene setzt er gleich nach dem Biss ab (nach dem Aufschlag), ohne Biss (Knurren) gleich
+		if ebene_ziel != Vector3.INF and Arena.setzt_ab(String(fighter.monster.get("id", "")) if fighter.monster != null else ""):
+			tween.tween_interval(0.1 if ohne_biss else minf(bl, biss_t + 0.1))
+		else:
+			tween.tween_interval(maxf(bl - BISS_LOESEN_S, minf(bl, biss_t + 0.1)))
 	var t_back := 0.0
 	var ende := start + dir * jump
 	var id := String(fighter.monster.get("id", "")) if fighter.monster != null else ""
