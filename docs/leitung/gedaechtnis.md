@@ -4,6 +4,8 @@ Sitzung: siehe Übergabe.
 
 ## Geltende Lehren
 
+- 2207 bis 11.12.: nur Spiel, Bereich B ruht, Rot ohne Spielfehler nur notieren, bis 4 Fachkräfte; 11.12. Zahlen an den Chef.
+
 - Nachtwache = Vertretung: was nicht warten kann, nachts selbst entscheiden und in Gang setzen, nie auf Telegram parken (Chef 04.12., 06:46 „Du bist mein Vertreter.“; geht vor „Obergrenze A/B nur Chef“).
 
 - Geld: jeder Vorgang Deckel 50 $ (Chef 25.11., 16:47, bestätigt 03.12., 07:34); darunter nie fragen.
@@ -15,7 +17,7 @@ Sitzung: siehe Übergabe.
 - Weisung an Fachkraft erst nach Lesen ihres Auftrags; gekreuzte Weisungen nur über die Vorgangsdatei klären (2184, 02.12.).
 - Chefentscheid nie selbst zurücknehmen. Kerne, Profile nur mit Chefwort, nur die Stelle.
 - Kampf: DESIGN-GEGNER 11a zuerst lesen. Werkzeugstopp: kein Werkzeug vorschlagen, auch keine Sperre (03.12.).
-- Halt am Deckel; bis 50 $ hebt Sokrates selbst an. Essenzielles wird gebaut: am Deckel fragen, wie Kosten sparen, nie ob bauen (Chef 03.12., 11:16). Höchstens 2 Fachkräfte bis 08.12.
+- Halt am Deckel; bis 50 $ hebt Sokrates selbst an. Essenzielles wird gebaut: am Deckel fragen, wie Kosten sparen, nie ob bauen (Chef 03.12., 11:16).
 - Neueres Chefwort gilt; Widerspruch löst der Chef. Fremdes an der Quelle prüfen. Keine Regel gegen Praktisches; Laufendes nie für Regel anhalten; keine Frage ohne Folge.
 - Freigegebene Läufe startet Sokrates, wenn die Fachkraft nicht darf; Chef nie um Handarbeit, Erlaubnis, Einstellung bitten (03.12.). Obergrenze A/B nur Chef. Notizkopie nur über tools/notiz.sh.
 - Telegram: Nummer am Zeilenanfang; Reaktionen stündlich prüfen. 👎 auf Meldung mit benanntem Weg ist Antwort, nie nachfragen (Chef 03.12., 09:59).
