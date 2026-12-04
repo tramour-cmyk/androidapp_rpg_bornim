@@ -22,7 +22,7 @@ Was auf den Chef wartet (63, 108). Diese Übersicht schreibt ein Werkzeug (`tool
 - **Build-Macher:** Fachkraft Technik mit Build im Auftrag: Sammelbuild, Prüfliste, Testbitte
 ## Überblick
 
-Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 04.12., 09:41, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
+Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 04.12., 10:53, neu bei jeder Änderung. Reihenfolge der Blöcke und ihren Zuschnitt legst du fest; vorziehen: sag es, wir setzen den Rang beim Besitzer. Die Blocknummer bleibt fest („Block 3“), auch wenn die Reihenfolge sich ändert. „In Arbeit“: eine Sitzung hat den Vorgang laut Besetzung (`ARBEIT-BESETZUNG.md`, stündlich).
 
 **Themenblöcke**
 
@@ -30,25 +30,25 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 04.12., 
 |---|---|---|---|---|---|---|
 | **Kapitel 1 fertig (Godot, BRS)** | | | | | | |
 | ↳ **10** Regeln (Regelwerk BRS, Werte, Proben, Erschaffung, Zahlen der Balance; mit Umzug BRS) | 6 (6) | 0 | 0 | 0 | 4 | 59e (Regeln) Händler: Vorrat je Laden |
-| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 77 (78) | 32 | 1 | 1 | 36 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
-| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (42) | 25 | 0 | 3 | 7 | 2034 (Figur) Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüs… |
-| ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 4 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
-| ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 28 (28) | 0 | 0 | 1 | 5 | 1563 (Welt) Teich in der Höhle am Ufer noch eckig und kantig |
-| ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 0 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
+| ↳ **2** Kampf (Ablauf, Bewegung, Kampforte, Gegnerverhalten, Kampfgefühl) | 76 (78) | 32 | 1 | 0 | 53 | 2188.2 (Kampf) 2188 Schritt 2 Teil 2: Ebene rechnet allein |
+| ↳ **3** Figuren und Kleidung (Held, Leute, Monster) | 42 (42) | 25 | 0 | 0 | 21 | 2074 (Figur) Garricks Flanke bei gehobenem Arm und Loch im Kit… |
+| ↳ **4** Kataloge: alles an einer Stelle (Figuren, Helden, Gegenstände) | 10 (10) | 3 | 0 | 0 | 6 | 644.2 (Kataloge) Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch… |
+| ↳ **5** Welt und Karten (Gelände, Licht, Wetter, Stil der Welt) | 28 (28) | 0 | 0 | 1 | 8 | 1563 (Welt) Teich in der Höhle am Ufer noch eckig und kantig |
+| ↳ **11** Klang und Musik | 5 (5) | 0 | 0 | 0 | 4 | 598 (Klang) Umweltklang je Ort, Tageszeit, Wind und Wetter, l… |
 | ↳ **12** Bedienung und Oberfläche | 6 (6) | 0 | 0 | 0 | 3 | 531a (Oberfläche) Rückfrage: Bewegungspaket „Campfire“ für Garrick… |
-| ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 2 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
-| ↳ **6** Technik, Leistung, Build | 23 (24) | 10 | 0 | 2 | 1 | 1270.6 (Technik) Messbuild Technik: Schalter 3D-Auflösung 50 % im… |
-| **7** Firma: Werkzeuge und Abläufe | 109 (107) | 59 | 0 | 0 | 46 | 2207 (Werkzeug) Eine Woche nur Spiel |
-| **8** Marktstart | 10 (10) | 0 | 0 | 0 | 5 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
+| ↳ **13** Geschichte und Texte | 9 (9) | 0 | 0 | 0 | 6 | 1628 (Story) Kräutersammler-Handlung vor der Blutzahnhöhle, br… |
+| ↳ **6** Technik, Leistung, Build | 23 (24) | 10 | 0 | 0 | 11 | 1270.6 (Technik) Messbuild Technik: Schalter 3D-Auflösung 50 % im… |
+| **7** Firma: Werkzeuge und Abläufe | 109 (107) | 59 | 0 | 0 | 103 | 2207 (Werkzeug) Eine Woche nur Spiel |
+| **8** Marktstart | 10 (10) | 0 | 0 | 0 | 7 | 142.3 (Arbeitsplaner) Tester öffentlich suchen |
 | **9** Übriges | 1 (1) | 1 | 0 | 0 | 1 | – |
 
 **Erledigt und neu** (Kalendertage bis 24 Uhr; Woche ab Montag, Monat ab dem 1.; in Klammern bei „offen“: Stand 0:00 heute; netto plus = weniger offen)
 
 | | heute | gestern | Woche | Monat |
 |---|---|---|---|---|
-| erledigt | 5 | 6 | 137 | 48 |
+| erledigt | 6 | 6 | 138 | 49 |
 | neu | 5 | 8 | 123 | 63 |
-| **netto** (erledigt − neu) | **+0** | **−2** | **+14** | **−15** |
+| **netto** (erledigt − neu) | **+1** | **−2** | **+15** | **−14** |
 | Aufträge fertig | 1 | 10 | 121 | 59 |
 | Aufträge mit Prüfer-Ja | 1 | 8 | 102 | 43 |
 
@@ -60,14 +60,14 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 04.12., 
 | Arbeitsplaner | 142.3 Tester öffentlich suchen (Kür) |
 | Regeln | 59e Händler: Vorrat je Laden (Kür) |
 | Kampf | läuft: 2199 (Besetzung); 2188.2 2188 Schritt 2 Teil 2: Ebene rechnet allein (Muss) |
-| Figur | 2034 Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Auss… (Muss); dann 7 weitere |
+| Figur | 2074 Garricks Flanke bei gehobenem Arm und Loch im Kittel am hän… (Muss); dann 6 weitere |
 | Kataloge | 644.2 Gegenstandskatalog: C1 Fertigkeit +1/+2 ab episch ohne Pfli… (Kür) |
 | Welt | 1563 Teich in der Höhle am Ufer noch eckig und kantig (Kür) |
 | Klang | 598 Umweltklang je Ort, Tageszeit, Wind und Wetter, lebendige W… (Kür) |
 | Oberfläche | 531a Rückfrage: Bewegungspaket „Campfire“ für Garrick und Rast k… (Kür) |
 | Story | 1628 Kräutersammler-Handlung vor der Blutzahnhöhle, braut aus Kr… (Kür) |
 | Technik | 1270.6 Messbuild Technik: Schalter 3D-Auflösung 50 % im Testmenü,… (Muss); dann 1 weitere |
-| Werkzeug | 2207 Eine Woche nur Spiel (Muss); dann 22 weitere |
+| Werkzeug | 2207 Eine Woche nur Spiel (Muss); dann 4 weitere |
 | Prüfer | leer, weil keine offene Zeile |
 | Tester | leer, weil keine offene Zeile |
 
@@ -76,27 +76,27 @@ Vom Werkzeug gerechnet (`tools/ueberblick.py`, 1313), Vorgangsliste vom 04.12., 
 | # | Nr. | Wer | Worum | Kl. | Block | Stand |
 |---|---|---|---|---|---|---|
 | 1 | 2188.2 | Kampf | 2188 Schritt 2 Teil 2: Ebene rechnet allein | M | 2 Kampf | startbar |
-| 2 | 2034 | Figur | Rest der MakeHuman-Pakete: alle Kopfteile, Ausrüstung, Aussehen von Held und NP… | M | 3 Figuren und Kleidung | startbar |
-| 3 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
-| 4 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
-| 5 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
-| 6 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
-| 7 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
-| 8 | 2176 | Figur | Tiefschwarz trotz Farbe: Waffen in der Hand und Kroggs Mähne ohne Licht in Spie… | M | 3 Figuren und Kleidung | startbar |
-| 9 | 2182 | Figur | Griff Rest mit Fable: Stab, Speer, Großaxt, Hellebarde, Bögen, Armbrust fest in… | M | 3 Figuren und Kleidung | startbar |
-| 10 | 1270.6 | Technik | Messbuild Technik: Schalter 3D-Auflösung 50 % im Testmenü, Überzeichnungs-Ansic… | M | 6 Technik, Leistung, Build | startbar |
-| 11 | 1270.7 | Technik | nach Messung 1270.6: Texturen komprimiert und Laub ohne Durchsicht fern, je Ver… | M | 6 Technik, Leistung, Build | startbar |
-| 12 | 2207 | Werkzeug | Eine Woche nur Spiel | M | 7 Firma | startbar |
-| 13 | 2114 | Werkzeug | Rückläufer 2078: Disponent wächst weiter ≈250 Tsd. Token je Stunde, stündlicher… | M | 7 Firma | startbar |
-| 14 | 1794 | Werkzeug | Profil Disponent :20 und Kern Büro „fertig ohne Commit nimmst du nicht an“: Aus… | M | 7 Firma | startbar |
-| 15 | 1937 | Werkzeug | Probelauf-Haken bleibt | M | 7 Firma | startbar |
-| 16 | 2068 | Werkzeug | Wache billig und richtig: lauf.py --start Wache mit Sonnet; Wache liest alle Si… | M | 7 Firma | startbar |
-| 17 | 2088 | Werkzeug | lauf.py/probelauf.py: Planer-Starts ohne Spur, 1709 trotz Ruhen mehrfach gestar… | M | 7 Firma | startbar |
-| 18 | 2094 | Werkzeug | bau_am_rechner.py lässt godot/project.godot am Rechner geändert; Gefahr: wird m… | M | 7 Firma | startbar |
-| 19 | 2101 | Werkzeug | notiz.sh Z. 90 schickt Ausgabe von startwarnung.py --pflegen nach /dev/null: WE… | M | 7 Firma | startbar |
-| 20 | 2102 | Werkzeug | lauf.py liest die Rolle aus dem Sitzungstitel: „Rudi … 2082 – Prüfung …“ galt a… | M | 7 Firma | startbar |
+| 2 | 2074 | Figur | Garricks Flanke bei gehobenem Arm und Loch im Kittel am hängenden Arm, ab Zweig… | M | 3 Figuren und Kleidung | startbar |
+| 3 | 2091 | Figur | Bewegung Treffer für Goblin, Goblin-Späher, Goblin-Schamane, Kobold aus Helden-… | M | 3 Figuren und Kleidung | startbar |
+| 4 | 2099 | Figur | Haar Zauberlehrling W und Klosterschülerin W tiefschwarz ohne Zeichnung; Fund 1… | M | 3 Figuren und Kleidung | startbar |
+| 5 | 2131 | Figur | Bram: Hemd beult mit gehobenen Armen weit über die Körperbreite, am Kragen grau… | M | 3 Figuren und Kleidung | startbar |
+| 6 | 2136 | Figur | Entscheidung: Kleidung, Umhang, Griff nicht mehr einzeln flicken, sondern mit B… | M | 3 Figuren und Kleidung | startbar |
+| 7 | 2176 | Figur | Tiefschwarz trotz Farbe: Waffen in der Hand und Kroggs Mähne ohne Licht in Spie… | M | 3 Figuren und Kleidung | startbar |
+| 8 | 2182 | Figur | Griff Rest mit Fable: Stab, Speer, Großaxt, Hellebarde, Bögen, Armbrust fest in… | M | 3 Figuren und Kleidung | startbar |
+| 9 | 1270.6 | Technik | Messbuild Technik: Schalter 3D-Auflösung 50 % im Testmenü, Überzeichnungs-Ansic… | M | 6 Technik, Leistung, Build | startbar |
+| 10 | 1270.7 | Technik | nach Messung 1270.6: Texturen komprimiert und Laub ohne Durchsicht fern, je Ver… | M | 6 Technik, Leistung, Build | startbar |
+| 11 | 2207 | Werkzeug | Eine Woche nur Spiel | M | 7 Firma | startbar |
+| 12 | 2105 | Werkzeug | Wochentermin 30.11.: Urteil alte Zeilen Figur, je Nr. gilt oder schließen; Unte… | M | 7 Firma | startbar |
+| 13 | 2106 | Werkzeug | Wochentermin 30.11.: Urteil alte Zeilen Werkzeug, je Nr. gilt oder schließen; U… | M | 7 Firma | startbar |
+| 14 | 2107 | Werkzeug | Wochentermin 30.11.: Urteil alte Zeilen Regeln, je Nr. gilt oder schließen; Unt… | M | 7 Firma | startbar |
+| 15 | 2108 | Werkzeug | Wochentermin 30.11.: Urteil alte Zeilen Welt, je Nr. gilt oder schließen; Unter… | M | 7 Firma | startbar |
+| 16 | 59e | Regeln | Händler: Vorrat je Laden | K | 10 Regeln | startbar |
+| 17 | 1487 | Regeln | Heiler wächst in Kapitel 1 nie im Willen | K | 10 Regeln | startbar |
+| 18 | 39 | Kampf | Schwierigkeitsgrad im Menü | K | 2 Kampf | startbar |
+| 19 | 385.2 | Kampf | Feuer aus der Stabspitze bei Feuerpfeil, Feuerball | K | 2 Kampf | startbar |
+| 20 | 494 | Kampf | Gegner von Kapitel 1 im Kampf außer den Untoten, je Gegner höchstens ein Lauf | K | 2 Kampf | startbar |
 
-Danach 168 weitere offen. Bei dir zum Testen (vorgelegt): 7. Gebaut, fährt mit dem nächsten Build: 8. Werkzeug gebaut, Prüfung Diogenes: 9. Ruhend oder nach dem Meilenstein: 114.
+Danach 76 weitere offen. Bei dir zum Testen (vorgelegt): 1. Gebaut, fährt mit dem nächsten Build: 1. Werkzeug gebaut, Prüfung Diogenes: 0. Ruhend oder nach dem Meilenstein: 227.
 ## Zu entscheiden
 
 Nichts offen.
