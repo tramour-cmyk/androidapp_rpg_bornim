@@ -65,28 +65,30 @@ Schätzung = offene, nicht ruhende, nicht gebaute Vorgänge × Median der Kosten
 
 ## Abnahmeliste Kapitel 1 (418, abgenommen vom Chef 01.11., 09:43; in Stufen seit 447, 01.11.; 418 Umfang A gilt nicht mehr)
 
+**Geltende Abnahmeliste** (Chef 04.12., 10:50; Abgleich Sokrates 04.12.): dieser Abschnitt mit der Tabelle „Orte und Welt“ darunter. Abgehakt wird nur, was der Chef bestätigt. „Vorgänge:“ nennt die offenen Vorgänge zum Punkt. Später (Chef 04.12., 10:50): Vorgänge mit Stand „nach Meilenstein, später“ in `LISTE-VORGAENGE.md`; reine Verwaltung dort „ruht, abgelegt“; 1404 Zwei Waffen gestrichen.
+
 **Wie du die Verweise findest** (484): „E 7“ = Entscheidung 7 in der Liste [Entscheidungen zum BRS](DESIGN-BRS-ENTSCHEIDUNGEN.md); „NW 5“ = Abschnitt 5 im [Regelwerk des Bornimer Rollenspielsystems](DESIGN-BRS.md) (E 84); eine Zahl ohne Buchstaben ist ein Vorgang. Gilt nur, was entschieden ist; neue Entscheidungen gehen hier ein. Alle Zahlen sind Startwerte; abhakbar mit Zahlen erst nach der Rechensimulation (444). Termine gibt es keine; Wochenziele nennen Reihenfolge und Schätzung, keine Tage je Punkt. Alte Kurzzeichen (T1 … S1, bis 01.11.): Git, Stand vor „Perikles: 447.1“.
 
 **Stufe 1 · Kern spielbar** (Prüfung: Rechensimulation 444 abgenommen; der Chef spielt Dorf und Wald an)
 - [x] **1.1** G · Ohne Klassen (E 1): Erschaffung mit sechs Grundwerten ab 1, 21 Punkte, jeder Wert 3 bis 8 (E 77); fünf Völker mit Bonus, Malus und Merkmal, Volk hebt bis 9, nie unter 3 (E 70, 72, 78); Herkunft freiwillig oder Wanderer, Startfertigkeiten bei 10 (E 68, 69; NW 2). Ins Spiel erst mit 2.3; bis dahin im Testmenü zu sehen (470a: „C“, aber der Rechenkern des Kampfs ist mit 3–4 Sitzungen über 2 geschätzt, darum gilt B). · Stand: abgenommen (720, Chef 09.11., 14:49)
-- [ ] **1.2** G · Fertigkeiten steigen durch Tun, Wert 0–100 in vier Rängen, am Rangende Halt mit kleinem Puffer bis zur Prüfung (E 67, E 44); Kapitel 1 bis Geselle (49) mit Bewährungsproben zum Gesellen (Takt, NW 5); Prüfregel und die 37 (E 59); Hinweis beim Aufstieg, Heldenblatt zeigt nur Getanes (NW 3). (471 in t274 bestanden; Bewährungsproben und Lehrmeister mit 2.6, 3.1) · Teilhaken: [x] Steigen durch Tun, Hinweis beim Aufstieg, Heldenblatt nur Getanes (1375, Chef 16.11., 18:32); [ ] Bewährungsproben, Lehrmeister · Stand: gebaut
+- [ ] **1.2** G · Fertigkeiten steigen durch Tun, Wert 0–100 in vier Rängen, am Rangende Halt mit kleinem Puffer bis zur Prüfung (E 67, E 44); Kapitel 1 bis Geselle (49) mit Bewährungsproben zum Gesellen (Takt, NW 5); Prüfregel und die 37 (E 59); Hinweis beim Aufstieg, Heldenblatt zeigt nur Getanes (NW 3). (471 in t274 bestanden; Bewährungsproben und Lehrmeister mit 2.6, 3.1) · Teilhaken: [x] Steigen durch Tun, Hinweis beim Aufstieg, Heldenblatt nur Getanes (1375, Chef 16.11., 18:32); [ ] Bewährungsproben, Lehrmeister · Stand: gebaut · Vorgänge: 508, 447.4.1
 - [ ] **1.3** G · Heldenstufe aus Erfahrung (E 16), höchstens 40 % aus Fertigkeitsaufstiegen (E 17); Kapitelgrenze weich bis zwei Stufen darüber (E 18, E 35); Erfahrungstopf je Gebiet, Wiederkehrer geben kaum Erfahrung, aber Beute (E 19, E 21). · Stand: gebaut
 - [x] **1.4** M · Neue Monsterwerte für Kapitel 1 nach dem BRS auf Rechenmodell D (E 73–75, NW 7). · Stand: abgenommen (720, Chef 09.11., 14:49)
 
 **Stufe 2 · Kapitel 1 durchspielbar** (Prüfung: Zufallsspieler spielt Kapitel 1 durch; Kollision 0; Kapitelsimulation: jede Herkunft schafft die Bosse; der Chef spielt einmal grob durch)
-- [ ] **2.1** T · Kollision und Sprungtest 0 in jedem Ort; kein Schweben nach Start und Kartenwechsel (24); Tippen trifft, was gezeichnet ist.
-- [ ] **2.2** T · Kerntests der Regeln des BRS als GDScript-Tests grün; Zufallsspieler spielt Kapitel 1 im neuen Spiel durch (26). · Stand: in Arbeit
-- [ ] **2.3** M · MARS rund auf den Regeln des BRS (`DESIGN-BRS.md` 7, Rechenmodell D; nur MARS, `klassisch.gd` entfällt, 870a 2 ersetzt 212 A): kein W20, Trefferchance und Proben als Prozent (870a 5), jeder Angriff sichtbar (249), Ansage harter Schläge, Pechsträhne als Prozent; Zahlen 444. Umzug BRS (870): neues Spiel bis zur Höhle nur mit BRS in Build 291 bestanden (870.20). Haken, wenn der Wächter (`regelcheck.py`) im Godot-Spiel keinen alten Namen mehr findet (16.11.: 30) und der Hinweis „SRD 5.1“ heraus ist (870, Schritt 9). · Stand: in Arbeit
-- [ ] **2.4** M · Kampf nie langweilig, echte Wahl (`DESIGN-LEITBILD.md`); Schwierigkeitsgrade (39).
-- [ ] **2.5** M · Ausgleich gemessen, nicht geschätzt: Simulation „Zeit bis Stufe“ und Kapitelsimulation auf den Regeln des BRS (444); jede Herkunft und der Wanderer schaffen die Bosse in vergleichbarem Maß; Zielwert mit dem Chef festlegen (38).
-- [ ] **2.6** G · Lehrmeister spricht an, sobald zwei Kernfertigkeiten eines Pfads Geselle sind; Anwärter möglich (E 63, E 79; Takt NW 5); Bewährungsprobe zum Gesellen siehe 3.1.
-- [ ] **2.7** G · Jede Herkunft hat in Kapitel 1 eine Handlung (Chef 01.11., 09:43): Wachsoldat, Jägerkind, Zauberlehrling, Klosterschüler, Herumtreiber im Kampf und mit Schleichen und Spähen; Kräutersammler: Kräuter sammeln und ein Rezept Heiltrank; Schmiedelehrling: Reparieren bei Borin.
-- [ ] **2.8** G · Schleichen mit Schleichtaste und Hinterhalt, Bosse wachsamer (E 55, E 47); Spähen durch Verweilen findet Fallen, Kräuter, Truhen, Wahrnehmung verstärkt (E 57, E 83), dann entschärfen; Truhen mit Dietrich, Truhen in Häusern der Leute zu (E 55, E 46); schwere Rüstung sperrt Schleichen, Metall sperrt Evokation, Illusion, Beschwörung (E 33, E 80); kein Stehlen, kein Barde (E 30, E 31).
-- [ ] **2.9** G · Kurze Erholung 2 h, Langes Ausruhen 9 h (E 26); Tragkraft mit Nimmersatt-Beutel, darüber langsamer (E 41).
-- [ ] **2.10** G · **Bauweise** (Chef 01.11., 09:43): Leute, Orte und Gegenstände haben beim Bau Datenfelder für Ruf, Rezept und Zustand (in Stufe 3 gefüllt); jede Zahl steht in einer Datendatei, nicht im Code (422, 444).
-- [ ] **2.11** W · Jeder Ort, jede Hauptquest und Nebenquest, jedes Gespräch, Laden, Anschlagbrett, Tagesablauf, Hilfe aus dem alten Spiel geht in Godot mindestens so (`LISTE-ABGLEICH-ALT.md`, 348.9, 620.2), außer was das BRS ersetzt. · Stand: in Arbeit
-- [ ] **2.12** W · Spielerfreundlich (`DESIGN-LEITBILD.md` 3): auf „Normal“ ohne Grinden schaffbar.
-- [ ] **2.13** M · **Alle Gegner von Kapitel 1 im Spiel** (Chef 05.11., 08:2x; 579): jeder Gegner der alten Fassung (`Story.kt` Flüsterwald, Tiefer Wald, Blutzahnhöhle, Tag und Nacht) mit Modell auf der Karte und im Kampf, eigener Kennung (577), Klang und Kampfblende. Haken = vom Chef im Build gesehen. Stand 05.11., 08:2x:
+- [ ] **2.1** T · Kollision und Sprungtest 0 in jedem Ort; kein Schweben nach Start und Kartenwechsel (24); Tippen trifft, was gezeichnet ist. · Vorgänge: 691
+- [ ] **2.2** T · Kerntests der Regeln des BRS als GDScript-Tests grün; Zufallsspieler spielt Kapitel 1 im neuen Spiel durch (26). · Stand: in Arbeit · Vorgänge: 496, 1738, 26.1, 186.3
+- [ ] **2.3** M · MARS rund auf den Regeln des BRS (`DESIGN-BRS.md` 7, Rechenmodell D; nur MARS, `klassisch.gd` entfällt, 870a 2 ersetzt 212 A): kein W20, Trefferchance und Proben als Prozent (870a 5), jeder Angriff sichtbar (249), Ansage harter Schläge, Pechsträhne als Prozent; Zahlen 444. Umzug BRS (870): neues Spiel bis zur Höhle nur mit BRS in Build 291 bestanden (870.20). Haken, wenn der Wächter (`regelcheck.py`) im Godot-Spiel keinen alten Namen mehr findet (16.11.: 30) und der Hinweis „SRD 5.1“ heraus ist (870, Schritt 9). · Stand: in Arbeit · **Fertig genug** (Chef 04.12., 10:50): am Handy in normaler Geschwindigkeit erkennbar, wer wen trifft; was darüber hinausgeht, ist später (Vorgänge „nach Meilenstein, über 2.3 hinaus“). · Vorgänge: 2188, 2188.2–2188.6, 709, 709.1, 1627, 2091, 2181, 2077, 506.2, 1032, 2174, 494
+- [ ] **2.4** M · Kampf nie langweilig, echte Wahl (`DESIGN-LEITBILD.md`); Schwierigkeitsgrade (39). · Vorgänge: 39 (Schwierigkeitsgrad fehlt im Spiel), 1589, 1589.5, 2096, 649.4
+- [ ] **2.5** M · Ausgleich gemessen, nicht geschätzt: Simulation „Zeit bis Stufe“ und Kapitelsimulation auf den Regeln des BRS (444); jede Herkunft und der Wanderer schaffen die Bosse in vergleichbarem Maß; Zielwert mit dem Chef festlegen (38). · Vorgänge: 1486, 1487
+- [ ] **2.6** G · Lehrmeister spricht an, sobald zwei Kernfertigkeiten eines Pfads Geselle sind; Anwärter möglich (E 63, E 79; Takt NW 5); Bewährungsprobe zum Gesellen siehe 3.1. · Dazu (NW 5, Chef 04.12., 10:50): höchstens ein Pfad je Held; Einladung, sobald zwei Kernfertigkeiten des Pfads Geselle sind (Tabelle NW 5); Wechsel beim Lehrmeister mit Rückfrage, als Anwärter ohne Verlust; auch Meisterschaften haben Lehrmeister. · Vorgänge: 508, 447.4.1
+- [ ] **2.7** G · Jede Herkunft hat in Kapitel 1 eine Handlung (Chef 01.11., 09:43): Wachsoldat, Jägerkind, Zauberlehrling, Klosterschüler, Herumtreiber im Kampf und mit Schleichen und Spähen; Kräutersammler: Kräuter sammeln und ein Rezept Heiltrank; Schmiedelehrling: Reparieren bei Borin. · Vorgänge: 1628, 954a.9
+- [ ] **2.8** G · Schleichen mit Schleichtaste und Hinterhalt, Bosse wachsamer (E 55, E 47); Spähen durch Verweilen findet Fallen, Kräuter, Truhen, Wahrnehmung verstärkt (E 57, E 83), dann entschärfen; Truhen mit Dietrich, Truhen in Häusern der Leute zu (E 55, E 46); schwere Rüstung sperrt Schleichen, Metall sperrt Evokation, Illusion, Beschwörung (E 33, E 80); kein Stehlen, kein Barde (E 30, E 31). · Vorgänge: 954a.5, 954a.6, 954a.7, 515, 688
+- [ ] **2.9** G · Kurze Erholung 2 h, Langes Ausruhen 9 h (E 26); Tragkraft mit Nimmersatt-Beutel, darüber langsamer (E 41). · Dazu (NW 10, Chef 04.12., 10:50): Kraft bestimmt die Tragkraft; wer mehr trägt, wird langsamer, aufnehmen kann er trotzdem. · Vorgänge: keine
+- [ ] **2.10** G · **Bauweise** (Chef 01.11., 09:43): Leute, Orte und Gegenstände haben beim Bau Datenfelder für Ruf, Rezept und Zustand (in Stufe 3 gefüllt); jede Zahl steht in einer Datendatei, nicht im Code (422, 444). · Vorgänge: keine
+- [ ] **2.11** W · Jeder Ort, jede Hauptquest und Nebenquest, jedes Gespräch, Laden, Anschlagbrett, Tagesablauf, Hilfe aus dem alten Spiel geht in Godot mindestens so (`LISTE-ABGLEICH-ALT.md`, 348.9, 620.2), außer was das BRS ersetzt. · Stand: in Arbeit · Vorgänge: 785.9, 785.13, 785.14, 785.16, 785.18, 1280, 1281, 59e, 41.2
+- [ ] **2.12** W · Spielerfreundlich (`DESIGN-LEITBILD.md` 3): auf „Normal“ ohne Grinden schaffbar. · Vorgänge: keine
+- [ ] **2.13** M · **Alle Gegner von Kapitel 1 im Spiel** (Chef 05.11., 08:2x; 579): jeder Gegner der alten Fassung (`Story.kt` Flüsterwald, Tiefer Wald, Blutzahnhöhle, Tag und Nacht) mit Modell auf der Karte und im Kampf, eigener Kennung (577), Klang und Kampfblende. Haken = vom Chef im Build gesehen. Stand 05.11., 08:2x: · Vorgänge: 494, 510, 1752
   - [x] Wolf (gekauft) · [x] Riesenratte (gekauft) · [x] Goblin · [x] Kobold · [x] Goblin-Schamane · [x] Goblin-Bogenschütze (alle im Build 257)
   - [ ] Riesenfledermaus: nur Kapsel, Modell in 510
   - [x] Wildschwein · [x] Riesenhundertfüßer · [x] Riesenspinne · [x] Riesenegel (für Stirge) · [x] Säureschnecke (für Ockergallerte): Haken 720 (Chef 09.11., 14:49, im Probekampf gesehen); auf der Karte nachts und in der Höhle noch nicht prüfbar (539, 492)
@@ -100,38 +102,38 @@ Schätzung = offene, nicht ruhende, nicht gebaute Vorgänge × Median der Kosten
   - [x] 1 Garrick (Schlagbaum, t257 251.7) · [x] 2 Morwen (t257 251.2) · [x] 3 Grimmzahn (Kampf, t257 252.7; Blende, Tod offen)
   - [x] 4 Höhle · [x] 5 Krogg · [x] 6 Grak · [x] 7 Lyra (492, t282): Haken 1375 (Chef 16.11., 18:32)
   - [ ] 8 Kapitelende (Aldric, Amulett, Brief)
-- [ ] **2.16** A · **Alle Leute von Kapitel 1 mit eigenem Gesicht** (475; Chef 05.11., 08:2x). Haken = Gesicht vom Chef abgenommen, keine zwei gleich, Gesicht frei. Stand 05.11.: keiner abgenommen (Lauf 1 nein, 04.11., 20:47)
+- [ ] **2.16** A · **Alle Leute von Kapitel 1 mit eigenem Gesicht** (475; Chef 05.11., 08:2x). Haken = Gesicht vom Chef abgenommen, keine zwei gleich, Gesicht frei. Stand 05.11.: keiner abgenommen (Lauf 1 nein, 04.11., 20:47) · Vorgänge: keine (Lyra)
   - [x] Aldric · [x] Borin · [x] Bram · [x] Garrick · [x] Gwenna · [x] Jorin · [x] Liska · [x] Morwen · [x] Osric · [x] Pim · [x] Rowena · [x] Thessa (475, t275): Haken 1375 (Chef 16.11., 18:32) · [ ] Lyra (mit 492)
-- [ ] **2.17** M · **Alle Zauber und Fähigkeiten bis Stufe 6 im Kampf zu sehen** (Chef 05.11., 08:2x). Haken = im Kampf gewirkt und vom Chef gesehen. Seit dem Umzug BRS (870a 3 A, Chef 10.11., 15:08) hängen Kampfhandlungen an Fertigkeiten statt an Klassen; Extra-Angriff, Doppelzug, Zweiwaffenkampf entfallen. Vollständige Liste und Zahlen: Jerry mit 444 (870.5), Namen Homer (870.14); bis dahin:
+- [ ] **2.17** M · **Alle Zauber und Fähigkeiten bis Stufe 6 im Kampf zu sehen** (Chef 05.11., 08:2x). Haken = im Kampf gewirkt und vom Chef gesehen. Seit dem Umzug BRS (870a 3 A, Chef 10.11., 15:08) hängen Kampfhandlungen an Fertigkeiten statt an Klassen; Extra-Angriff, Doppelzug, Zweiwaffenkampf entfallen. Vollständige Liste und Zahlen: Jerry mit 444 (870.5), Namen Homer (870.14); bis dahin: · Vorgänge: 385.2, 1036.1, 999.2
   - Für alle: [ ] Kraft schöpfen (einmal je Kampf)
   - Ab Geselle je Fertigkeit: [ ] Einhänder: Finte · [ ] Dolche: Stich aus dem Hinterhalt · [ ] Zweihänder: Wuchtschlag · [ ] Schild: Vorform von Decken · [ ] Bogen: Vorform von Zielschuss
   - Zauber nach Schule (`DESIGN-BRS.md` 12): [ ] Kleinzauber · [ ] Funkenpfeil · [ ] Arkanpfeil · [ ] Flammenfächer · [ ] Arkanhaut · [ ] Glutkugel · [ ] Gleißstrahl · [ ] Wundsegen · [ ] Beistand · [ ] Bannschild
   - Effekte dazu nach dem Kauf (415d.1, Film 572)
 
 **Stufe 3 · Alle Systeme angelegt** (447 „mit K2b“, Chef 01.11.: „alle Elemente grundsätzlich drin … die Anlagen sollen schon erkennbar sein“; je System ein kleiner, ganzer Kreislauf mit spürbarer Wirkung, kein leerer Knopf. Prüfung: je Punkt ein Spieltest „merkt man, was das kann?“; 444 rechnet Gold, Reparatur und Tränke mit)
-- [ ] **3.1** G · Pfad und Lehrmeister: Einladung, Anwärter, Hinweise und Aufgaben des Lehrmeisters, Bewährungsprobe zum Gesellen je Pfad, den Kapitel 1 trägt (Jorin Wächter, Osric Heiler und Paladin, Garrick Waldläufer und Scharfschütze, Thessa Schatzjäger, Morwen Magier und Kriegsmagier; NW 5, E 79, Archiv 447.4a); Zwischenprüfung ab Kapitel 2 (447.5).
-- [ ] **3.2** G · Meisterschaften: Einladung zu dreien (Alchemist Morwen, Schneider Garrick, Feldkoch Rowena; 975a); Schmied und Runenmeister laden ab Kapitel 2 ein, Schmieden und Runenkunde üben und benutzen geht in Kapitel 1 (Archiv 447.4a); Alchemie (Kräuter → Heiltrank) und Schmieden (Reparatur, Dietrich) ganz, Schneidern, Runen, Kochen je ein Rezept (NW 6; Texte der Einladungen Homer).
-- [ ] **3.3** G · Ruf bei den Leuten im Dorf; Wirkung sichtbar: Preis bei Borin und Händler, eine Auskunft mehr (NW 9; Ruf-Gespräche Homer).
-- [ ] **3.4** G · Herstellen und Sammeln: Kräuter, Fisch, Jagd mit Zerlegen; Rezepte am Lagerfeuer und an Werkorten im Dorf; kein Bergbau (Chef 01.11., 11:55: „Erze brauchen wir doch noch gar nicht“), Erz für Schmieden und Runen nur kaufen oder finden (NW 10).
-- [ ] **3.5** G · Abnutzung und Reparatur: Zustand, Borin repariert, „Alles reparieren“ (NW 11).
-- [ ] **3.6** G · Tiere beruhigen an Wölfen und Wildschwein; Tierbegleiter erst mit dem Pfad Waldläufer (NW 8).
-- [ ] **3.7** G · Profil: Taten und Chronik (Entwurf C, Entscheidung 76).
-- [ ] **3.8** G · Gegenstandskatalog: jeder Gegenstand mit Platz, Stufe, Preis, Modell und Bezugsweg in `tools/gegenstaende/gegenstaende.json`, das Spiel liest nur ihn; Übersicht `LISTE-GEGENSTAENDE.md` erzeugt (458).
+- [ ] **3.1** G · Pfad und Lehrmeister: Einladung, Anwärter, Hinweise und Aufgaben des Lehrmeisters, Bewährungsprobe zum Gesellen je Pfad, den Kapitel 1 trägt (Jorin Wächter, Osric Heiler und Paladin, Garrick Waldläufer und Scharfschütze, Thessa Schatzjäger, Morwen Magier und Kriegsmagier; NW 5, E 79, Archiv 447.4a); Zwischenprüfung ab Kapitel 2 (447.5). · Vorgänge: 508, 447.4.1
+- [ ] **3.2** G · Meisterschaften: Einladung zu dreien (Alchemist Morwen, Schneider Garrick, Feldkoch Rowena; 975a); Schmied und Runenmeister laden ab Kapitel 2 ein, Schmieden und Runenkunde üben und benutzen geht in Kapitel 1 (Archiv 447.4a); Alchemie (Kräuter → Heiltrank) und Schmieden (Reparatur, Dietrich) ganz, Schneidern, Runen, Kochen je ein Rezept (NW 6; Texte der Einladungen Homer). · Dazu (NW 10, Chef 04.12., 10:50): Held stellt selbst her (braut, brät; 966); ein Rezeptbuch für alle Handwerke, Rezeptliste mit drei Zuständen (herstellbar, eine Zutat fehlt, gesperrt); Rezepte bei Lehrmeistern, Handwerkern, in Büchern, als Belohnung, beim Händler; NPC-Handwerker stellen gegen Gebühr her. · Vorgänge: 447.4.1, 966.2, 976
+- [ ] **3.3** G · Ruf bei den Leuten im Dorf; Wirkung sichtbar: Preis bei Borin und Händler, eine Auskunft mehr (NW 9; Ruf-Gespräche Homer). · Dazu (NW 9, Chef 04.12., 10:50): Ruf je Person steigt durch Aufgaben für sie; guter Ruf bringt günstigere Preise, mehr Auskünfte, Sonderwaren; Ortsruf aus dem Ruf der Leute (wichtige zählen mehr) wirkt auf Wachen und Stimmung; Ruf sinkt nur bei klaren, angekündigten Anlässen (abgebrochene Aufgabe, Verrat); Liste „Bekannte Personen“ mit Rufstufe und Vorteilen. · Vorgänge: 447.4.1
+- [ ] **3.4** G · Herstellen und Sammeln: Kräuter, Fisch, Jagd mit Zerlegen; Rezepte am Lagerfeuer und an Werkorten im Dorf; kein Bergbau (Chef 01.11., 11:55: „Erze brauchen wir doch noch gar nicht“), Erz für Schmieden und Runen nur kaufen oder finden (NW 10). · Dazu (NW 10, Chef 04.12., 10:50): Verband aus Kräutern und Leinen (1157); Fundorte wachsen nach; Jagd zerlegt nach dem Sieg (ohne Jagd weniger, nie nichts); Fang nach Rang, Angel und Gebiet; Kette Tier → Kochen, Schneidern (Fell zu Leder), Alchemie, Händler; einfache Rezepte am Lagerfeuer, höhere an Schmiede, Werkbank, Alchemietisch, Gerberei. · Vorgänge: 568, 954a.11, 1157, 966.2, 976, 688
+- [ ] **3.5** G · Abnutzung und Reparatur: Zustand, Borin repariert, „Alles reparieren“ (NW 11). · Dazu (NW 11, Chef 04.12., 10:50): vier Zustände Makellos, Benutzt, Beschädigt, Defekt; Leistung sinkt mit dem Zustand, Defektes wirkt nicht, verschwindet nicht; das Spiel warnt rechtzeitig; gegen viel schwächere Gegner kaum Abnutzung, bessere Güte nutzt sich langsamer ab; Handwerker repariert gegen Gold nur bis zu seiner Stufe, mit gutem Ruf günstiger; selbst reparieren nach Rang mit Material und Werkort; Notreparatur unterwegs mit Reparaturset (nur teilweise); Spuren an Trachten folgen dem Zustand. · Vorgänge: 954a.9
+- [ ] **3.6** G · Tiere beruhigen an Wölfen und Wildschwein; Tierbegleiter erst mit dem Pfad Waldläufer (NW 8). · Vorgänge: 954a.10
+- [ ] **3.7** G · Profil: Taten und Chronik (Entwurf C, Entscheidung 76). · Vorgänge: keine
+- [ ] **3.8** G · Gegenstandskatalog: jeder Gegenstand mit Platz, Stufe, Preis, Modell und Bezugsweg in `tools/gegenstaende/gegenstaende.json`, das Spiel liest nur ihn; Übersicht `LISTE-GEGENSTAENDE.md` erzeugt (458). · Vorgänge: 458.3, 644, 644.2, 644.4, 649.3, 2200
 
 **Stufe 4 · Kapitel 1 fertig** (Prüfung: der Chef spielt ganz durch und sagt „gut“)
-- [ ] **4.1** T · Kein Absturz, kein Hängenbleiben, kein Ruckeln auf den Testgeräten des Chefs (Handy und Tablet, 267); Spielstände halten über Updates.
-- [ ] **4.2** T · Jeder Fehler aus den Tests des Chefs behoben (Prüfer: Chef). · Stand: in Arbeit
-- [ ] **4.3** A · Jeder Ort „Ort fertig“ nach `DESIGN-ABNAHME.md`, sinngemäß in Godot: Dorf, Räume, Flüsterwald, Tiefer Flüsterwald, Blutzahnhöhle.
-- [ ] **4.4** A · Jede Figur, jedes Haus, jedes Ding im Bestand `LISTE-ABGLEICH-ALT.md` 6 auf „abgenommen“ (Prüfer: Chef; Diogenes misst nebenher, 373). · Stand: in Arbeit
-- [ ] **4.5** A · Signatur nach `DESIGN-STIL.md`: schwarz-gold, Tusche, düster und lesbar; Hauptmenü, Erschaffung, Menüs, Vorspann und Zwischenbilder im selben Look (Prüfer: Chef).
-- [ ] **4.6** K · Musik je Ort, Tageszeit und Kampf; Umgebung aus echten Aufnahmen je Ort.
-- [ ] **4.7** K · Schritte je Untergrund (74), Raumklang in Innenräumen und Höhle (119), Stimmen der Gegner (18); bisher „wenn Zeit ist“, jetzt Muss, weil die Direktive Klang nennt (Prüfer: Chef).
+- [ ] **4.1** T · Kein Absturz, kein Hängenbleiben, kein Ruckeln auf den Testgeräten des Chefs (Handy und Tablet, 267); Spielstände halten über Updates. · Vorgänge: 30, 1270, 1270.6, 1270.7, 1270.8, 1484
+- [ ] **4.2** T · Jeder Fehler aus den Tests des Chefs behoben (Prüfer: Chef). · Stand: in Arbeit · Vorgänge: 2142
+- [ ] **4.3** A · Jeder Ort „Ort fertig“ nach `DESIGN-ABNAHME.md`, sinngemäß in Godot: Dorf, Räume, Flüsterwald, Tiefer Flüsterwald, Blutzahnhöhle. · Vorgänge: 507 (Kampforte Höhle; heute Kampf in der Höhle auf der Waldlichtung), 623.9, 689, 816, 1165, 1563, 1630, 1720, 1745, 1979
+- [ ] **4.4** A · Jede Figur, jedes Haus, jedes Ding im Bestand `LISTE-ABGLEICH-ALT.md` 6 auf „abgenommen“ (Prüfer: Chef; Diogenes misst nebenher, 373). · Stand: in Arbeit · Vorgänge: 417.1, 455.1, 558.1, 861, 1297, 1535, 1621, 1649, 1665, 1676, 1694, 1735, 1973, 2045, 2074, 2091, 2099, 2126, 2131, 2136, 2176, 2182, 1158, 1336
+- [ ] **4.5** A · Signatur nach `DESIGN-STIL.md`: schwarz-gold, Tusche, düster und lesbar; Hauptmenü, Erschaffung, Menüs, Vorspann und Zwischenbilder im selben Look (Prüfer: Chef). · Vorgänge: 292.4, 348.13, 1519
+- [ ] **4.6** K · Musik je Ort, Tageszeit und Kampf; Umgebung aus echten Aufnahmen je Ort. · Vorgänge: 598
+- [ ] **4.7** K · Schritte je Untergrund (74), Raumklang in Innenräumen und Höhle (119), Stimmen der Gegner (18); bisher „wenn Zeit ist“, jetzt Muss, weil die Direktive Klang nennt (Prüfer: Chef). · Vorgänge: keine
 - [ ] **4.8** G · Namen nach dem Glossar, keine SRD-Begriffe im Spiel (E 24, E 25, E 27; NW 12; `regelcheck` zählt die Reste, 446). Wächter 870.11 greift, Aufräumen 870.13 nach dem Kotlin-Ausstieg. · Stand: in Arbeit
-- [ ] **4.9** W · Englisch durchgehend (Homer, Tom).
+- [ ] **4.9** W · Englisch durchgehend (Homer, Tom). · Vorgänge: keine
 - [ ] **4.10** W · **Durchgespielt:** der Chef spielt Kapitel 1 einmal ganz durch und sagt „gut“ (Prüfer: Chef).
 
 **Stufe 5 · marktreif** (338; Prüfung: Kapitel 1 öffentlich im Play Store)
-- [ ] **5.1** S · Store-Seite, Texte und Bilder (Homer, Sokrates); Impressum (Datenschutzseite online, 252); Gewerbeschein und Preis (142, 45); Repo privat (109); 12 Tester, geschlossener Test 14 Tage, Prüfung durch Google. Vorlauf (142, 109, 142.3) läuft schon jetzt daneben, weil er lange dauert. · Stand: in Arbeit
+- [ ] **5.1** S · Store-Seite, Texte und Bilder (Homer, Sokrates); Impressum (Datenschutzseite online, 252); Gewerbeschein und Preis (142, 45); Repo privat (109); 12 Tester, geschlossener Test 14 Tage, Prüfung durch Google. Vorlauf (142, 109, 142.3) läuft schon jetzt daneben, weil er lange dauert. · Stand: in Arbeit · Vorgänge: 45, 109, 142, 142.3, 142.4, 622, 780
 
 **Stufe 6 · SRD im Code abgelöst** (nach dem Marktstart; der Spieler sieht es nicht)
 - [ ] **6.1** G · Auch im Code keine SRD-Werte mehr, der Lizenzhinweis „SRD 5.1 · CC BY 4.0“ entfällt; `regelcheck` ohne Treffer (446).
@@ -142,50 +144,50 @@ Quelle: der alte Kotlin-Code (`core`, `app`), abgeglichen mit `LISTE-ABGLEICH-AL
 
 **Orte** (acht Karten im alten Spiel; die Blutzahnhöhle hat eine Ebene)
 
-| Nr. | Ort | Godot heute | begehbar | fertig |
+| Nr. | Ort | Godot heute (04.12.) | begehbar | fertig |
 |---|---|---|---|---|
-| O1 | Dorf Bornim (5 Leute, Hühner, Hund, Vögel, Schmetterlinge) | da (Build 146) | [ ] | [ ] |
-| O2 | Gasthaus „Zum Schlafenden Greif“ (Rowena, Borin, Katze) | da | [ ] | [ ] |
+| O1 | Dorf Bornim (5 Leute, Hühner, Hund, Vögel, Schmetterlinge) | teils: 5 Leute, Hühner, Ziege, Kaninchen, Schmetterlinge; Vögel nur als Klang, Hund fehlt | [ ] | [ ] |
+| O2 | Gasthaus „Zum Schlafenden Greif“ (Rowena, Borin, Katze) | teils: Rowena, Borin; Katze fehlt | [ ] | [ ] |
 | O3 | Thessas Kramladen | da | [ ] | [ ] |
 | O4 | Haus des Ältesten (Aldric) | da | [ ] | [ ] |
-| O5 | Tempel des Morgenlichts (Osric, Lyra nach der Rettung) | da | [ ] | [ ] |
-| O6 | **Flüsterwald** (Garrick, 11 Gegnerarten, Teiche, Frösche, Libellen) | **fehlt**: der Weg in den Wald startet nur einen Kampf (490, Spike) | [ ] | [ ] |
-| O7 | **Tiefer Flüsterwald** mit Morwens Hütte, Endgegner Grimmzahn | **fehlt** (491, Spike) | [ ] | [ ] |
-| O8 | **Blutzahnhöhle** (Lyra gefangen, Endgegner Krogg und Grak, 10 Gegnerarten; Krogg erst abnehmen, wenn Morwens Rauch aus O7 im Spiel zu bekommen ist, 427.1) | **fehlt** (492, Tom) | [ ] | [ ] |
-| O9 | Kampforte Wald (Lichtung, Waldrand, Teich, Baum, Felsen, Steinkreis) | teils: nur die Lichtung (493, Spike) | [ ] | [ ] |
-| O10 | Kampforte Höhle (Eingang, Gang, Halle, Teich, Lager) | fehlt (507, Jerry) | [ ] | [ ] |
+| O5 | Tempel des Morgenlichts (Osric, Lyra nach der Rettung) | da (Lyra nach der Rettung) | [ ] | [ ] |
+| O6 | **Flüsterwald** (Garrick, 11 Gegnerarten, Teiche, Frösche, Libellen) | da, begehbar (2.14); Frösche, Libellen fehlen (509) | [ ] | [ ] |
+| O7 | **Tiefer Flüsterwald** mit Morwens Hütte, Endgegner Grimmzahn | da, begehbar (2.14): Morwens Hütte, Grimmzahn | [ ] | [ ] |
+| O8 | **Blutzahnhöhle** (Lyra gefangen, Endgegner Krogg und Grak, 10 Gegnerarten; Krogg erst abnehmen, wenn Morwens Rauch aus O7 im Spiel zu bekommen ist, 427.1) | da, begehbar (2.14): Krogg, Grak, Lyra | [ ] | [ ] |
+| O9 | Kampforte Wald (Lichtung, Waldrand, Teich, Baum, Felsen, Steinkreis) | da: Lichtung, Waldrand, Teich, Baum, Felsen, Steinkreis | [ ] | [ ] |
+| O10 | Kampforte Höhle (Eingang, Gang, Halle, Teich, Lager) | fehlt: Höhlenkampf auf der Waldlichtung, nur dunkler (507) | [ ] | [ ] |
 
 **Welt** (gilt an jedem Ort)
 
-| Nr. | Merkmal | Godot heute | begehbar | fertig |
+| Nr. | Merkmal | Godot heute (04.12.) | begehbar | fertig |
 |---|---|---|---|---|
 | W1 | Tageszeit, Tag und Nacht | da | [ ] | [ ] |
 | W2 | Schatten nach Sonnenstand (morgens, mittags, abends) | da | [ ] | [ ] |
-| W3 | Wetter: Regen, ferne Blitze und Donner, Regen als Klang | fehlt | [ ] | [ ] |
-| W4 | Spuren: Fußspuren nach Regen, Blut, Staub beim Rennen (auch im Regen) | teils: Regeln da, im Spiel nicht aufgerufen | [ ] | [ ] |
-| W5 | Tagesablauf der Leute, Stammplätze | teils: Tagesablauf da, Stammplätze fehlen | [ ] | [ ] |
-| W6 | Leute machen auf sich aufmerksam (Zeichen, Geste: Hand heben, winken, nicken, Krug heben) | teils: Zeichen da, Geste fehlt | [ ] | [ ] |
-| W7 | Leute schauen den Helden an, wenn er nah ist, nach 10 s nicht mehr | teils: nur beim Ansprechen | [ ] | [ ] |
-| W8 | Ruhebewegungen aller Figuren (Leute, Monster, Tiere) und Atmen im Stand | teils: Leute da, Monster nur im Kampfort, Atmen außerhalb fehlt | [ ] | [ ] |
-| W9 | Garrick am Feuer (nickt ein, fährt auf, wenn der Held kommt) | fehlt | [ ] | [ ] |
-| W10 | Rudel und Leibwache folgen dem Anführer auf der Karte | fehlt | [ ] | [ ] |
-| W11 | Jedes Tier und Lebewesen mit eigenem Laut (Vögel, Grillen, Eule, ferner Wolf; Monster schnüffeln, knurren) | fehlt (Hühner da) | [ ] | [ ] |
-| W12 | Umgebungsklang je Ort (Fluss, Teich, Tropfen, Feuer, Raumklang) | teils: Teich fehlt | [ ] | [ ] |
-| W13 | Musik je Ort und Tageszeit | da | [ ] | [ ] |
+| W3 | Wetter: Regen, ferne Blitze und Donner, Regen als Klang | fehlt (1210) | [ ] | [ ] |
+| W4 | Spuren: Fußspuren nach Regen, Blut, Staub beim Rennen (auch im Regen) | teils: Staub auf Erdwegen; Fußspuren, Blut fehlen (416.6) | [ ] | [ ] |
+| W5 | Tagesablauf der Leute, Stammplätze | teils: Tagesablauf da, Stammplätze unklar | [ ] | [ ] |
+| W6 | Leute machen auf sich aufmerksam (Zeichen, Geste: Hand heben, winken, nicken, Krug heben) | teils: Zeichen „!“ und Ruf; Geste fehlt (134) | [ ] | [ ] |
+| W7 | Leute schauen den Helden an, wenn er nah ist, nach 10 s nicht mehr | da (10 s) | [ ] | [ ] |
+| W8 | Ruhebewegungen aller Figuren (Leute, Monster, Tiere) und Atmen im Stand | da: Leute, Dorftiere, Monster auf der Karte | [ ] | [ ] |
+| W9 | Garrick am Feuer (nickt ein, fährt auf, wenn der Held kommt) | teils: Garrick am Feuer schaut, trinkt; Einnicken fehlt (531a) | [ ] | [ ] |
+| W10 | Rudel und Leibwache folgen dem Anführer auf der Karte | fehlt: Rudel erst im Kampf | [ ] | [ ] |
+| W11 | Jedes Tier und Lebewesen mit eigenem Laut (Vögel, Grillen, Eule, ferner Wolf; Monster schnüffeln, knurren) | teils: Vögel, Grillen, Eule, Wolf, Hühner, Ziege, Knurren; Frösche, Katze, Hund fehlen | [ ] | [ ] |
+| W12 | Umgebungsklang je Ort (Fluss, Teich, Tropfen, Feuer, Raumklang) | teils: Teich fehlt (598) | [ ] | [ ] |
+| W13 | Musik je Ort und Tageszeit | teils: Musik je Ort; je Tageszeit fehlt | [ ] | [ ] |
 | W14 | Schritte je Untergrund, Keuchen | da | [ ] | [ ] |
-| W15 | Licht: Fackel, Sichtweite des Helden | teils: Sichtweite fehlt | [ ] | [ ] |
-| W16 | Ortslicht: Laternen, Fenster, Kerzen, Pilze, Kristalle, Mond | teils: Pilze, Kristalle fehlen | [ ] | [ ] |
-| W17 | Feuerschein auf Figuren | fehlt | [ ] | [ ] |
-| W18 | Wasser lebt (Glitzern, Regenringe, Lichtspiegel) | teils | [ ] | [ ] |
-| W19 | Kartenrand: Wald läuft ins Dunkel | fehlt | [ ] | [ ] |
-| W20 | Rauch aus Kaminen | da | [ ] | [ ] |
-| W21 | Kleinleben Dorf: Katze, Hund, Vögel fliegen vor dem Helden auf | fehlt (Hühner, Ziege, Kaninchen da) | [ ] | [ ] |
-| W22 | Kleinleben Wald: Frosch, Libelle, Schmetterling, Glühwürmchen | teils: Schmetterling, Glühwürmchen | [ ] | [ ] |
-| W23 | Leute auf eigenem Modell statt eines gemeinsamen Kopfs (475) | teils | [ ] | [ ] |
-| W24 | Nebel des Krieges in der Wildnis wie alt: schwarz, was nie gesehen wurde, gedämpft, was gerade nicht in Sicht ist (`Fog.kt`; 502, Chef 03.11., 07:30) | fehlt (505, Tom) | [ ] | [ ] |
-| W25 | Sichtfeld des Helden: Bäume, Felsen, Wände sperren die Sicht; Form vor dem Bau als Vorlage an dich (alt Kegel 160° plus kleiner Kreis; 502) | fehlt (505, Tom) | [ ] | [ ] |
+| W15 | Licht: Fackel, Sichtweite des Helden | da (344) | [ ] | [ ] |
+| W16 | Ortslicht: Laternen, Fenster, Kerzen, Pilze, Kristalle, Mond | da: Laternen, Fenster, Kerzen, Pilze, Kristalle, Mond | [ ] | [ ] |
+| W17 | Feuerschein auf Figuren | da | [ ] | [ ] |
+| W18 | Wasser lebt (Glitzern, Regenringe, Lichtspiegel) | teils: Glitzern, Spiegel; Regenringe fehlen | [ ] | [ ] |
+| W19 | Kartenrand: Wald läuft ins Dunkel | da | [ ] | [ ] |
+| W20 | Rauch aus Kaminen | da (aus Effektpaket im Build) | [ ] | [ ] |
+| W21 | Kleinleben Dorf: Katze, Hund, Vögel fliegen vor dem Helden auf | fehlt: Katze, Hund, auffliegende Vögel (Hühner flattern auf) | [ ] | [ ] |
+| W22 | Kleinleben Wald: Frosch, Libelle, Schmetterling, Glühwürmchen | teils: Schmetterling, Glühwürmchen; Frosch, Libelle fehlen (509) | [ ] | [ ] |
+| W23 | Leute auf eigenem Modell statt eines gemeinsamen Kopfs (475) | da | [ ] | [ ] |
+| W24 | Nebel des Krieges in der Wildnis wie alt: schwarz, was nie gesehen wurde, gedämpft, was gerade nicht in Sicht ist (`Fog.kt`; 502, Chef 03.11., 07:30) | da | [ ] | [ ] |
+| W25 | Sichtfeld des Helden: Bäume, Felsen, Wände sperren die Sicht; Form vor dem Bau als Vorlage an dich (alt Kegel 160° plus kleiner Kreis; 502) | da (rundum statt Kegel, 505 C) | [ ] | [ ] |
 
-„da“ heißt nur: im Code gefunden, nicht von dir abgenommen. Geprüft nur Kopf und einzelne Stellen der Godot-Dateien; ob jedes Merkmal dem alten Stand voll entspricht, sagt erst dein Häkchen.
+„da“ heißt nur: im Code gefunden, nicht von dir abgenommen (Abgleich 04.12. auf main 153df16f6b, nur Code gelesen, kein Build). Geprüft nur Kopf und einzelne Stellen der Godot-Dateien; ob jedes Merkmal dem alten Stand voll entspricht, sagt erst dein Häkchen.
 
 ## Wochenziel 16.–22.11.: Kampf passt, mit festen Plätzen (Perikles, gesetzt 16.11., 00:0x; ersetzt das vom 09.11.)
 
