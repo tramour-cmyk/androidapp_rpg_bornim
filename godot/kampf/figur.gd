@@ -2208,8 +2208,15 @@ func _folge_dreh(tw: Variant, von: float, nach: float, spur: Variant = null, t0 
 	var t := absf(rad_to_deg(dw)) / dps
 	if spur != null:
 		spur.append([t0, t0 + t, Vector2(p.x, p.z), Vector2(p.x, p.z), von, von + dw])
+	# 2188.4-Ü68 (drehschritt_kurz_2199 mit Kaufmodellen nach dem Mischen mit 2199: Wolf/Ratte drehten im Rennen am Ort ohne Tritte,
+	# 61 Bilder): mit Pfotenhalt steht das Tier und die Pfoten treten nach, wie _turn (2199, Chef 02.12., 21:37: „Drehen mit
+	# Schritten“); Zeit und Blick bleiben die der Ebene
+	if tw != null and halt:
+		tw.tween_callback(func(): _play("Stehen", 0.1); halt.an())
 	if tw != null:
 		tw.tween_method(func(x: float): rotation.y = von + dw * x, 0.0, 1.0, t)
+	if tw != null and halt:
+		tw.tween_callback(func(): halt.los(true))
 	return t
 
 
