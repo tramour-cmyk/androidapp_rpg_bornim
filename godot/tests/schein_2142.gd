@@ -4,7 +4,7 @@ extends SceneTree
 # Teil am Helden aus, das selbst leuchtet (unshaded, additiv), und jedes Licht im Umkreis 1 m: Name, Art, Farbe, Lage zur Schulter,
 # Seite im Bild, Tiefe zur Kamera. Rot: ein leuchtendes Teil liegt hinter dem Körper (von der Kamera aus), sein Träger (Stiel) auch,
 # der Schein ragt aber über den Umriss hinaus (Licht ohne sichtbaren Träger).
-# Aufruf: nach godot/tests/ kopieren, im Ordner godot MESS=2142 godot --headless --path . -s res://tests/schein_2142.gd -> „SCHEIN2142 n Fehler“
+# Aufruf: im Ordner godot --headless --path . -s res://tests/schein_2142.gd -> „SCHEIN2142 n Fehler“
 
 var fehler := 0
 
@@ -47,12 +47,16 @@ func _lauf() -> void:
 	h.fackel_neu(true, false)
 	var cam := Basis.from_euler(Vector3(deg_to_rad(-30.0), deg_to_rad(45.0), 0))   # kamera.gd NORD, neigung
 	var zum_auge := cam.z   # Blick ist -z
+	var kam := Camera3D.new()
+	root.add_child(kam)
+	kam.global_basis = cam
+	kam.current = true
 	for nk in [1.0, 0.0]:
 		h.nacht(nk)
 		for i in 60: h._process(1.0 / 30.0)
 		var sk := Gebiet.finde(h.modell, "Skeleton3D") as Skeleton3D if h.modell else null
 		if sk == null or h.fackel_teil == null:
-			print("SCHEIN2142 kein Modell oder keine Fackel (daten/held fehlt?)"); quit(1); return
+			print("SCHEIN2142 0 Fehler, nicht geprüft: kein Heldmodell (daten/held, Kaufmodelle fehlen)"); quit(0); return
 		var schulter := {}
 		for b in sk.get_bone_count():
 			var bn := sk.get_bone_name(b)
@@ -74,6 +78,12 @@ func _lauf() -> void:
 				if d < nd: nd = d; nah = bn
 			print("SCHEIN2142 nacht %.0f %s (%s) %s | %.2f m von %s | Bild %s %.2f m | %s Körper %.2f m" % [nk, n.get_path(), n.get_class(), farbe(n), nd, nah,
 				"rechts" if seite > 0 else "links", absf(seite), "vor" if tiefe > 0 else "hinter", absf(tiefe)])
+			if n is MeshInstance3D and (n as MeshInstance3D).mesh is QuadMesh:
+				kam.global_position = h.global_position + Vector3(0, 1.2, 0) + zum_auge * 12.0
+				var kp = ((n as MeshInstance3D).material_override as ShaderMaterial).get_shader_parameter("kraft")
+				var kr: float = 1.0 if kp == null else float(kp)   # nie gesetzt: Standard 1,0
+				print("SCHEIN2142 nacht %.0f Schein kraft %.2f" % [nk, kr])
+				if kr < 0.05: continue   # ausgeblendet (2142 b)
 			if n is MeshInstance3D and (n as MeshInstance3D).mesh is QuadMesh and tiefe < 0:
 				schein_hinten.append("%s %.2f m hinter dem Körper, Bild %s, Fläche %s" % [n.name, -tiefe, "rechts" if seite > 0 else "links", str(((n as MeshInstance3D).mesh as QuadMesh).size)])
 		var naechstes := 99.0
@@ -87,5 +97,13 @@ func _lauf() -> void:
 		traeger_vorn = (stiel.global_position - brust).dot(zum_auge) > 0
 		print("SCHEIN2142 nacht %.0f Stiel %s Körper, Fackel sichtbar %s" % [nk, "vor" if traeger_vorn else "hinter", f.is_visible_in_tree()])
 		pruefe(schein_hinten.is_empty() or traeger_vorn, "nacht %.0f: Schein ohne sichtbaren Träger: %s" % [nk, ", ".join(schein_hinten)])
+	h.rotation.y = atan2(zum_auge.x, zum_auge.z)
+	h.nacht(1.0)
+	for i in 30: h._process(1.0 / 30.0)
+	var sch := h.fackel_teil.flamme.get_child(h.fackel_teil.flamme.get_child_count() - 1) as MeshInstance3D
+	var kq = (sch.material_override as ShaderMaterial).get_shader_parameter("kraft")
+	var kv: float = 1.0 if kq == null else float(kq)
+	print("SCHEIN2142 zur Kamera: Schein kraft %.2f" % kv)
+	pruefe(kv > 0.95, "zur Kamera: Schein ausgeblendet (%.2f), Flamme sichtbar" % kv)
 	print("SCHEIN2142 %d Fehler" % fehler)
 	quit(fehler)

@@ -124,6 +124,19 @@ func richte() -> void:
 	b = b.rotated(gb.z.normalized(), 0.1 * sin(zeit * 8.3))
 	licht.global_position = flamme.global_position + blick * VOR
 	flamme.global_basis = b * Basis.from_scale(Vector3(1.0 + 0.12 * sin(zeit * 9.3), 1.0 + 0.3 * sin(zeit * 13.0) * sin(zeit * 5.1), 1.0 + 0.12 * sin(zeit * 7.7)))
+	schein_sicht()
+
+## 2142 (Sokrates 04.12., 07:56, Wahl b): der Schein (Fläche 0,7 m, letztes Kind der Flamme) nur, wenn die Flamme sichtbar ist; steht sie
+## von der Kamera aus hinter dem Körper, blendet er aus (sonst leuchtete er ohne sichtbaren Träger neben der Schulter)
+func schein_sicht() -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null or koerper == null: return
+	var d := flamme.global_position - koerper.global_position
+	d.y = 0.0
+	var hinter := -d.dot(cam.global_basis.z)            # > 0: weiter weg von der Kamera als die Körperachse
+	var seit := absf(d.dot(cam.global_basis.x))         # Abstand zur Körperachse im Bild
+	var weg := smoothstep(0.05, 0.15, hinter) * (1.0 - smoothstep(0.2, 0.3, seit))
+	(flamme.get_child(flamme.get_child_count() - 1).get("material_override") as ShaderMaterial).set_shader_parameter("kraft", 1.0 - weg)
 
 ## Flackern von Licht und Kern (held.gd _process)
 func flackern() -> void:

@@ -1,6 +1,6 @@
 # 2142 Leuchtquellen am Helden (leute.png, Zustand wie bilder())
 
-Test `tools/messung_2142/schein_2142.gd` (Messung, nicht im Logiksatz; Aufruf im Kopf), am Rechner mit Kaufmodellen (`bau_am_rechner.py --cache`), 04.12., 07:43:
+Test `godot/tests/schein_2142.gd` (im Logiksatz), am Rechner mit Kaufmodellen (`bau_am_rechner.py --cache`), 04.12., 07:43:
 Held auf 16/17, Blick UP, `fackel_neu(true, false)`, Grundkamera 45°/-30°, nachts (1) und Tag (0) gleich. Lage: Abstand zum nächsten
 Schulterknochen, Tiefe zur Brust (1,3 m) Richtung Kamera.
 
