@@ -615,9 +615,9 @@ func _zurueck() -> void:
 
 
 ## 2188.4 (Sokrates 04.12., 06:46 in Vertretung, 2188.4 A; Frage Erna 03.12., 23:54 (b)): nach jedem Weg drehen sich wartende Gegner mit
-## (F7: nie den Rücken außer auf der Flucht; Entscheid 03.12., 12:35: Rücken nie über 90° zum nächsten Helden). Wer mehr als 90° neben
+## (F7: nie den Rücken außer auf der Flucht; Entscheid 03.12., 12:35: Rücken nie über 90° zum nächsten Helden, ruecken_max_grad). Wer mehr als das neben
 ## dem nächsten Helden blickt, dreht im Stand (drehen, mit Anstoßen) zu seinem Ziel (Regelseite 2188: „Ein Gegner schaut zu seinem
-## Ziel“; Ziel der Ansage, mars.arena_ziel); bliebe er auch so über 90° neben dem nächsten Helden, zu diesem. Schritt „drehen“.
+## Ziel“; Ziel der Ansage, mars.arena_ziel); bliebe er auch so darüber neben dem nächsten Helden, zu diesem. Schritt „drehen“.
 var mitdrehen_an := true     # nur für die Gegenprobe (tests/mitdrehen_2188.gd)
 
 
@@ -625,7 +625,7 @@ func mitdrehen() -> void:
 	var helden := figuren.filter(func(h: Figur) -> bool: return h.seite == "PARTY" and not h.fort)
 	if helden.is_empty():
 		return
-	var grenze := deg_to_rad(90.0)
+	var grenze := deg_to_rad(float(W()["ruecken_max_grad"]))
 	for f: Figur in figuren:
 		if f.seite != "FOES" or f.fort:
 			continue

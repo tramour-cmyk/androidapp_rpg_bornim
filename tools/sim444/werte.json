@@ -375,6 +375,8 @@
     "absetzen_schritte": 1,
     "_ausweichen_m": "2188.4-Ü17 (Sokrates 03.12., 12:42, Frage Jana 12:40 (a); Regelseite 2188 Ausweichen): so weit (m, × Größe der Figur) weicht aus, wen ein Angriff verfehlt, rückwärts vom Angreifer weg, sonst schräg rückwärts (Arena.SCHRAEG_GRAD, wie Absetzen), nie näher an ihn, Blick zum Angreifer, in Schritten bis schritt_m; Wert wie figur.gd AUSWEICH_RUECK_M (717, Chef 09.11., 08:51 „rückwärts springen“); 0 = am Ort: Helden, Untote, Krogg (Arena.setzt_ab, 2098); Messung je Art am Kaufmodell offen",
     "ausweichen_m": 1.0,
+    "_ruecken_max_grad": "2188.4 A (Sokrates 04.12., 06:46 in Vertretung; Entscheid 03.12., 12:35, F7): so weit (Grad) darf der Blick eines Gegners außer auf der Flucht neben der Richtung zum nächsten Helden liegen; darüber dreht er sich in der Ebene nach jedem Weg mit (ebene.gd mitdrehen; Regelseite 2188 Mitdrehen)",
+    "ruecken_max_grad": 90.0,
     "_loesen_schritte": "Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): so viele Schritte geht, wer sich aus dem Nahkampf löst (ohne Flucht), Blick zum Gegner",
     "loesen_schritte": 1,
     "_drehen": "Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): Drehen kostet je angefangene 90 Grad so viele Schritte vom Weg des Zugs (kreis: Menschengestalt, kapsel: Länge über 0); eine Kapsel dreht nur, wo jede Zwischenstellung in Stufen von pruef_grad frei ist (Anstoßen langer Kapseln), sonst bleibt der Blick",

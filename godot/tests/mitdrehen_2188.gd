@@ -1,7 +1,7 @@
 # 2188.4 (Sokrates 04.12., 06:46 in Vertretung, 2188.4 A: „erst Mitdrehen wartender Gegner“; Frage Erna 03.12., 23:54 (b): GRIMM wolf1
 # steht 9 s mit 162° Rücken zum Helden, der um ihn herumging; F7, Entscheid 03.12., 12:35: Rücken nie über 90° zum nächsten Helden
 # außer Flucht): die Regel liegt in der Ebene. Nach jedem Schritt des Kampfs (mars.proceed) steht kein Gegner, der noch im Kampf ist,
-# mit dem Blick der Ebene mehr als RUECKEN_GRAD neben der Richtung zum nächsten Helden. Alle Probekämpfe (Probe.FOES) mit Held und
+# mit dem Blick der Ebene mehr als ruecken_max_grad (werte.json) neben der Richtung zum nächsten Helden. Alle Probekämpfe (Probe.FOES) mit Held und
 # Söldner (Autopilot), je SEEDS Seeds, ohne Bild (wie rudel_anlauf_2188).
 # Gegenprobe: MITDREHEN_GEGENPROBE=1 schaltet das Mitdrehen der Ebene aus (Regel gebrochen), der Test muss rot sein.
 # Run: godot --headless --path godot -s res://tests/mitdrehen_2188.gd   (Exit 0 = gut)
@@ -13,7 +13,6 @@ const Probe = preload("res://kampf/probe.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
 const Arena = preload("res://regeln/arena.gd")
 const SEEDS := 5
-const RUECKEN_GRAD := 90.0     # Entscheid Sokrates 03.12., 12:35 (F7): Rücken nie über 90° zum nächsten Helden
 
 
 func _initialize() -> void:
@@ -63,7 +62,7 @@ func _initialize() -> void:
 					var zum := (Arena.punkt(m, helden[0]) - p).angle()
 					var d := absf(rad_to_deg(angle_difference(float(m.ebene.blicke[x.id]), zum)))
 					proben += 1
-					if d > RUECKEN_GRAD + 0.5:
+					if d > float(Arena.w()["ruecken_max_grad"]) + 0.5:
 						falsch += 1
 						kaempfe_falsch["%s %d" % [foe, sd]] = true
 						if falsch <= 15:
