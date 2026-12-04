@@ -2417,6 +2417,7 @@ const TURN_DPS_TRITT := 240.0
 ## unter diesem Winkel dreht es ohne Schritte
 const TURN_STILL := 15.0
 const TURN_KLEIN := 3.0
+const TURN_MIN_S := 0.15     # drehschritt_2199: Drehung mit Tritten (_turn) mindestens so lange
 
 
 ## 595 (Chef 05.11., 19:2x: „Säureschnecke … springt schnell/ruckartig auf Platz nach Angriff um (2x ruckartige Drehung)“; nachgestellt
@@ -2441,6 +2442,10 @@ func _turn(tw: Tween, yaw: float, stehen: bool, lang := false) -> float:
 	if absf(rad_to_deg(dw)) < TURN_KLEIN:
 		return 0.0
 	var t := absf(rad_to_deg(dw)) / _turn_dps()
+	# drehschritt_2199 (Lauf 47347345086: Ratte drehte 4,4° vor dem Heimweg in 0,018 s, also in einem Bild, die Tritte waren nie zu
+	# sehen): mit Pfotenhalt dauert eine Drehung mindestens TURN_MIN_S
+	if halt:
+		t = maxf(t, TURN_MIN_S)
 	if halt:
 		tw.tween_callback(func(): _play("Stehen", 0.1); halt.an())
 	else:
