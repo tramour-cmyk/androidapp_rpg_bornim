@@ -152,10 +152,35 @@ func frei_fuer(f: Figur, k: Array, ohne := []) -> bool:
 			continue
 		if Arena.kapsel_abstand(k, kapsel(x)) < -GLEICH:
 			return false
+		if schild_an and _schild_sperrt(f, k, x):
+			return false
 	for h: Dictionary in hindernisse:
 		if bool(h.get("weg", true)) and _hindernis_abstand(k, h) < -GLEICH:
 			return false
 	return true
+
+
+## 2188.4 (Sokrates 04.12., 09:41 zu Ü69 (3); wolf_mess_438 mit Kaufmodellen: Wolf in Ruhe, Knurren, Gehen bis 0,52 m im Helden): der
+## Umriss eines Helden mit Schild und Waffe (warte_kapsel) sperrt Feinde in jedem Zustand außer dem Biss selbst (biss_ziel: der
+## Angreifer darf in die Umrisse, Gegenstück zum Laufen in die Lücke beim Angriff); gilt in beiden Richtungen (auch ein Held geht nicht so nah an einen Feind). Wer schon
+## darin steht, darf nicht tiefer, aber hinaus (Absetzen nach dem Biss). Reichweiten bleiben ab Körper (trifft)
+var schild_an := true     # nur für die Gegenprobe (tests/schild_2188.gd)
+var biss_ziel: Figur = null     # beim Biss: sein Ziel; der Beißende (biss_von) darf dann in jeden Helden-Umriss, Körper sperren weiter
+var biss_von: Figur = null
+func _schild_sperrt(f: Figur, k: Array, x: Figur) -> bool:
+	if (f.seite == "PARTY") == (x.seite == "PARTY") or (biss_ziel != null and f == biss_von):
+		return false
+	var neu: float
+	var jetzt: float
+	if f.seite == "PARTY":
+		var r := float(W()["warteabstand"]["vorn"])
+		neu = Arena.kapsel_abstand([k[0], k[0], r], kapsel(x))
+		jetzt = Arena.kapsel_abstand(warte_kapsel(f), kapsel(x))
+	else:
+		var wk := warte_kapsel(x)
+		neu = Arena.kapsel_abstand(k, wk)
+		jetzt = Arena.kapsel_abstand(kapsel(f), wk)
+	return neu < -GLEICH and neu < jetzt - GLEICH
 
 
 ## liegt die Kapsel [k] ganz im Rand?
@@ -400,7 +425,42 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	rest -= maxi(k, 0)
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
+	# 2188.4 (Sokrates 04.12., 09:41): der Umriss des Helden hält Feinde an (_schild_sperrt), außer beim Angriff: trifft er in diesem
+	# Zug sein Ziel und steht danach kein Feind in einem Helden-Umriss (der Gegner setzt ab, der Held bleibt), darf er durch die Umrisse
+	# (biss_von); sonst bleibt er davor (stünde er wartend darin). Erst rechnen, zurücknehmen, dann gehen
+	if schild_an:
+		var st := [f.p, f.blick, rng.state, protokoll.size(), (wege[f.id] as Array).size() if wege.has(f.id) else -1, bei_schritt]
+		bei_schritt = Callable()
+		biss_ziel = t
+		biss_von = f
+		_ruecken(f, t, a, ziel, zum, rest)
+		var ja := trifft(f, a, t)
+		if ja and f.seite == "PARTY":     # ein Held bleibt stehen: danach steht kein Feind in seinem Umriss
+			biss_ziel = null
+			ja = not _held_umringt(f)
+		elif ja and f.setzt_ab:     # und kommt nach dem Biss wieder hinaus (absetzen)
+			biss_ziel = null
+			absetzen(f, t)
+			ja = not _im_schild(f)
+		f.p = st[0]
+		f.blick = st[1]
+		rng.state = st[2]
+		protokoll.resize(st[3])
+		if int(st[4]) >= 0:
+			(wege[f.id] as Array).resize(st[4])
+		else:
+			wege.erase(f.id)
+		bei_schritt = st[5]
+		biss_ziel = t if ja else null
+	var n := _ruecken(f, t, a, ziel, zum, rest)
+	biss_ziel = null
+	return n
+
+
+var _unterbrochen := false
+func _ruecken(f: Figur, t: Figur, a: Dictionary, ziel: Vector2, zum: Callable, rest: int) -> int:
 	var n := 0
+	_unterbrochen = false
 	while rest > 0:
 		# nach dem Weg um ein Hindernis (Blick in Gehrichtung) dreht er zum Ziel (Umriss geprüft wie drehen); von dort geht der Anlauf
 		# geradewegs (Sokrates 03.12., 09:08 zu 2188.4). Die Wende gehört zum Gehen um das Hindernis und kostet keinen Schritt (vorher
@@ -417,6 +477,7 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		rest -= 1
 		if bei_schritt.is_valid() and bool(bei_schritt.call(f, f.p)):
 			_log("unterbrochen", f)
+			_unterbrochen = true
 			break
 	return n
 
@@ -443,22 +504,46 @@ func absetzen(f: Figur, von: Figur, schritte := -1) -> int:
 	var s := float(W()["schritt_m"])
 	var zum := func(q: Vector2) -> float: return (von.p - q).angle()
 	var n := 0
-	for i in schritte:
+	# 2188.4 (Sokrates 04.12., 09:41): nach dem Biss steht er im Umriss des Helden (_schild_sperrt); er setzt ab, bis er draußen
+	# steht, höchstens SCHILD_MEHR Schritte mehr, auch mit halbem Schritt, wenn der ganze versperrt ist
+	var i := 0
+	while i < schritte or (schild_an and i < schritte + SCHILD_MEHR and _im_schild(f)):
+		i += 1
 		var weg := (f.p - von.p).normalized()
 		var ok := false
-		for g: float in [0.0, Arena.SCHRAEG_GRAD, -Arena.SCHRAEG_GRAD]:
-			var q := f.p + weg.rotated(deg_to_rad(g)) * s
-			var b: float = zum.call(q)
-			if stellung_frei(f, q, b):
-				f.p = q
-				f.blick = b
-				_log("absetzen", f)
-				ok = true
+		for l: float in [s, s * 0.5]:
+			for g: float in [0.0, Arena.SCHRAEG_GRAD, -Arena.SCHRAEG_GRAD]:
+				var q := f.p + weg.rotated(deg_to_rad(g)) * l
+				var b: float = zum.call(q)
+				if stellung_frei(f, q, b):
+					f.p = q
+					f.blick = b
+					_log("absetzen", f)
+					ok = true
+					break
+			if ok:
 				break
 		if not ok:
 			break
 		n += 1
 	return n
+
+
+const SCHILD_MEHR := 2     # Rechengrenze: so viele Schritte mehr setzt einer ab, um aus dem Umriss eines Helden zu kommen
+## steht ein Feind im Umriss des Helden [h]?
+func _held_umringt(h: Figur) -> bool:
+	for g: Figur in figuren:
+		if g.seite != h.seite and not g.fort and Arena.kapsel_abstand(kapsel(g), warte_kapsel(h)) < -GLEICH:
+			return true
+	return false
+
+
+## steht [f] im Umriss eines Helden (warte_kapsel)?
+func _im_schild(f: Figur) -> bool:
+	for h: Figur in figuren:
+		if h.seite == "PARTY" and h.seite != f.seite and not h.fort and Arena.kapsel_abstand(kapsel(f), warte_kapsel(h)) < -GLEICH:
+			return true
+	return false
 
 
 ## Ausweichen beim Fehlschlag (2188.4-Ü17, Sokrates 03.12., 12:42 zu Frage Jana 12:40 (a); Regelseite 2188): wen ein Angriff von [von]
