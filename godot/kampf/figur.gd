@@ -2895,7 +2895,8 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 				var pl: Array = hieb_plan(bb, ziel, other.position, d2, soll, BISS_LUFT, hind)
 				# 1284 (treffen_709 Ratten: der Biss an Osgar fasste 8 cm tief statt 1 cm, er drehte sich beim Biss zur Ratte, der Körper
 				# ging ihr entgegen): wer klein ist, plant auch gegen das zu ihm gedrehte Ziel und steht dann so weit weg wie das verlangt
-				if klein and other.schild_unten == INF:
+				# seit wolf_mess_438 (Lauf 47347345086) beginnt der Held im Angriff keine Wende mehr (_wird_angegriffen): nur, wer schon dreht
+				if klein and other.schild_unten == INF and other.anim != null and String(other.anim.current_animation).begins_with("Drehen"):
 					var pl2: Array = hieb_plan(bb, _koerper_zu(other, other.position - d2), other.position, d2, soll, BISS_LUFT, hind)
 					if float(pl2[2]) > 0.0 and float(pl2[0]) > float(pl[0]):
 						pl = pl2
@@ -2911,6 +2912,10 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 				# Abstand (wolf_mess_438 Kleriker 71,9 s: Schild 9 cm im Wolf)
 				# 709 (treffen_709 Ratten: 8 cm vor dem Helden): wer unter dem Schild bleibt, dem stößt er nicht entgegen
 				var st2: float = float(pl[0]) + (ABWEHR_VOR if not unter_schild and not am_schild and (not voll or other.has_method("blockt") and other.blockt()) else 0.0)
+				# biss_1284 (Lauf 47347345086: daneben fuhr der Kämpfer mit der Parade bis 11 cm in die Zähne der Ratte): daneben pariert, wer
+				# einen Schild trägt, auch unter dem Schild; sein Körper geht dabei vor, also ABWEHR_VOR weiter weg
+				if weiter > 0.0 and unter_schild and other.has_method("blockt") and other.blockt():
+					st2 += ABWEHR_VOR
 				var s2 := Vector3(other.position.x, position.y, other.position.z) - d2 * st2
 				if not Arena.geradewegs(Vector2(position.x, position.z), Vector2(s2.x, s2.z), Vector2(other.position.x, other.position.z), 0.15, am_schild):
 					continue     # 1589.4: nur ein Platz, zu dem der Weg geradewegs heran führt
