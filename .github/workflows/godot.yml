@@ -451,6 +451,7 @@ jobs:
           # standen als Platzhalter; die eigene (fledermaus.py), bis der Chef in 510 wählt
           bau fledermaus.py
           for o in waldrand teich baum felsen steinkreis; do bau kampfort_wald.py SPOT=$o; done   # 493 Kampforte im Wald wie alt
+          for o in eingang gang halle teich lager; do bau kampfort_hoehle.py SPOT=$o; done   # 507 Kampforte der Höhle wie alt
           for a in goblin goblin_archer goblin_shaman kobold; do bau goblin.py ART=$a V3=tools/blender348/v3_kampf; done   # v3_kampf/LIESMICH.md
           D=godot/kampf/daten; mkdir -p $D
           for f in grau dunkel rost asche; do cp $OUT/wolf-$f.glb $D/wolf-$f.bin; done; cp $OUT/wolf-info.json $D/
@@ -459,6 +460,7 @@ jobs:
           for f in braun schwarz grau; do cp $OUT/giant_bat-$f.glb $D/giant_bat-$f.bin; done; cp $OUT/giant_bat-info.json $D/
           cp $OUT/kampfort-wald.glb $D/kampfort-wald.bin; cp $OUT/wald-maske.png $D/wald-maske.bild
           for o in waldrand teich baum felsen steinkreis; do cp $OUT/kampfort-wald-$o.glb $D/kampfort-wald-$o.bin; cp $OUT/wald-maske-$o.png $D/wald-maske-$o.bild; done
+          for o in eingang gang halle teich lager; do cp $OUT/kampfort-hoehle-$o.glb $D/kampfort-hoehle-$o.bin; cp $OUT/hoehle-info-$o.json $D/; done   # 507
           for w in dagger shortsword longsword quarterstaff shield round_shield scimitar handaxe scimitar-rost handaxe-rost dagger-rost dagger-kobold round_shield-grob shortbow staff-schamane spear-rost wand staff; do cp $OUT/$w.glb $D/$w.bin; done
           for k in leder kappe helm; do cp $OUT/goblin-$k.glb $D/goblin-$k.bin; done; cp $OUT/goblin-info.json $D/
           for k in kapuze kappe fell; do cp $OUT/goblin_archer-$k.glb $D/goblin_archer-$k.bin; done; cp $OUT/goblin_archer-info.json $D/
@@ -999,6 +1001,9 @@ jobs:
           timeout 300 ~/godot/godot --headless --path . -s res://tests/tuer_495.gd 2>&1 | tee tuer495.log | grep -E "FEHLER|TUER495|SCRIPT ERROR"; grep -q "^TUER495 0 Fehler" tuer495.log   # 495 zweimal der Knopf an der Tuer
           timeout 200 ~/godot/godot --headless --path . -s res://tests/tuer_1268.gd 2>&1 | tee tuer1268.log | grep -E "FEHLER|TUER1268|SCRIPT ERROR"; grep -q "^TUER1268 0 Fehler" tuer1268.log   # 1268.1 Wächter Tür: jede Tür der Daten (Rückweg vor der Tür, Klopfen mit Klang und Stimme, Türgeräusch); nie abschalten
           timeout 120 ~/godot/godot --headless --path . -s res://tests/tageslicht_1091.gd 2>&1 | tee tageslicht1091.log | grep -E "FEHLER|^1091|TAGESLICHT1091|SCRIPT ERROR"; grep -q "^TAGESLICHT1091 gut" tageslicht1091.log   # 1091 Tageslicht des Hoehlenausgangs reicht wie alt in den Gang (Tom)
+          timeout 120 ~/godot/godot --headless --path . -s res://tests/hoehle_507.gd 2>&1 | tee hoehle507.log | grep -E "FALSCH|HOEHLE507|SCRIPT ERROR"; grep -q "^HOEHLE507 gut" hoehle507.log   # 507 Kampforte der Höhle
+          timeout 120 ~/godot/godot --headless --path . -s res://tests/hoehle_bau_507.gd 2>&1 | tee hoehlebau507.log | grep -E "FALSCH|HOEHLEBAU507|SCRIPT ERROR"; grep -qE "^HOEHLEBAU507 (gut|ohne Daten)" hoehlebau507.log   # 507 Bau je Ort
+          timeout 120 ~/godot/godot --headless --path . -s res://tests/hoehle_farben_507.gd 2>&1 | tee hoehlefarbe507.log | grep -E "FALSCH|HOEHLEFARBE fertig|SCRIPT ERROR"; grep -q "^HOEHLEFARBE fertig, Fehler 0" hoehlefarbe507.log   # 507 Lauf 287: Eckfarbe ist Tönung
           timeout 120 ~/godot/godot --headless --path . -s res://tests/messen_1145.gd 2>&1 | tee messen1145.log | grep -E "FEHLER|^1145|MESSEN1145|SCRIPT ERROR"; grep -q "^MESSEN1145 gut" messen1145.log   # 1145 Testmenue: Tusche, Nebel, Schatten zum Messen aus und an (Tom)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/waffe_innen_1168.gd 2>&1 | tee waffeinnen1168.log | grep -E "FEHLER|^1168|WAFFEINNEN1168|SCRIPT ERROR"; grep -q "^WAFFEINNEN1168 gut" waffeinnen1168.log   # 1168 innen keine Waffe an der Figur (Tom)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/lyra_ketten_1144.gd 2>&1 | tee lyraketten1144.log | grep -E "FEHLER|LYRAKETTEN1144|SCRIPT ERROR"; grep -q "^LYRAKETTEN1144 0 Fehler" lyraketten1144.log   # 1144 Ketten: Klang und Lyra frei zur Zeile
