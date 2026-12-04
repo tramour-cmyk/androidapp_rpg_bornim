@@ -616,8 +616,8 @@ func _zurueck() -> void:
 
 ## 2188.4 (Sokrates 04.12., 06:46 in Vertretung, 2188.4 A; Frage Erna 03.12., 23:54 (b)): nach jedem Weg drehen sich wartende Gegner mit
 ## (F7: nie den Rücken außer auf der Flucht; Entscheid 03.12., 12:35: Rücken nie über 90° zum nächsten Helden, ruecken_max_grad). Wer mehr als das neben
-## dem nächsten Helden blickt, dreht im Stand (drehen, mit Anstoßen) zu seinem Ziel (Regelseite 2188: „Ein Gegner schaut zu seinem
-## Ziel“; Ziel der Ansage, mars.arena_ziel); bliebe er auch so darüber neben dem nächsten Helden, zu diesem. Schritt „drehen“.
+## seinem Ziel blickt (Ziel der Ansage, mars.arena_ziel; ohne Ziel dem nächsten Helden), dreht im Stand (drehen, mit Anstoßen) zu
+## ihm (Regelseite 2188: „Ein Gegner schaut zu seinem Ziel“). Schritt „drehen“.
 var mitdrehen_an := true     # nur für die Gegenprobe (tests/mitdrehen_2188.gd)
 
 
@@ -634,16 +634,19 @@ func mitdrehen() -> void:
 			if x.p.distance_to(f.p) < h.p.distance_to(f.p):
 				h = x
 		var zum_held := (h.p - f.p).angle()
-		if absf(angle_difference(f.blick, zum_held)) <= grenze + GLEICH:
-			continue
 		var b := zum_held
 		var t: Figur = finde(String(mars.arena_ziel.get(f.id, ""))) if mars != null else null
 		if t != null and t.seite != f.seite and not t.fort and t.p.distance_to(f.p) > GLEICH:
-			var zum_ziel := (t.p - f.p).angle()
-			if absf(angle_difference(zum_ziel, zum_held)) <= grenze:
-				b = zum_ziel
-		if drehen(f, b) >= 0:
+			# 2188.4 A (dreh_1072 GRIMM wolf1 162°: angesagt war der Held, der Söldner stand näher auf der anderen Seite; Chef 29.11., 13:40
+			# „sich wieder zum Gegner drehen“, F7 „Er schaut zu seinem Ziel“): das Ziel geht vor dem nächsten Helden
+			b = (t.p - f.p).angle()
+		if absf(angle_difference(f.blick, b)) <= grenze + GLEICH:
+			continue
+		var vorher := f.blick
+		if drehen(f, b) >= 0 and absf(angle_difference(vorher, f.blick)) > GLEICH:
 			_log("drehen", f)
+			if fall == "kampf":
+				_schritt_merken(f, "drehen")     # das Bild spielt die Drehung am Ort (figur.ebene_drehen)
 
 
 ## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte)

@@ -2076,7 +2076,7 @@ var vorlauf_s := 0.0     # 2188.4: so lange wartet er vor dem Anlauf, weil ein a
 func ebene_folge(w: Array) -> void:
 	# steht er schon auf einem Schritt (das Bild kam erst danach, etwa beim Start), geht er nur die Schritte danach
 	for i in range(w.size() - 1, -1, -1):
-		if w[i][2] != "angriff" and Vector2(w[i][0].x - position.x, w[i][0].z - position.z).length() < 0.05:
+		if not w[i][2] in ["angriff", "drehen"] and Vector2(w[i][0].x - position.x, w[i][0].z - position.z).length() < 0.05:
 			w = w.slice(i + 1) if i + 1 < w.size() else []
 			break
 	ebene_weg = w
@@ -2086,6 +2086,25 @@ func ebene_folge(w: Array) -> void:
 	for st: Array in w:
 		if st[2] == "angriff":
 			ebene_angriff = st[0]
+
+
+## 2188.4 A (Mitdrehen, ebene.gd mitdrehen; dreh_1072 GRIMM wolf1 162°): wer wartet und von der Ebene nur „drehen“ bekommt, dreht am
+## Ort mit Tritten (_turn, 2199) zum Blick der Ebene; glide_to spielt keinen Weg zum eigenen Punkt
+func ebene_drehen() -> void:
+	if OS.get_environment("SCHAU_2188") != "" and not ebene_weg.is_empty():
+		print("2188.4 ebene_drehen %s gang=%s down=%s weg=%s" % [fighter.id, gang, down, ebene_weg.map(func(st): return st[2])])
+	if down or gang != "" or ebene_weg.is_empty() or ebene_weg.any(func(st: Array) -> bool: return st[2] != "drehen"):
+		return
+	var yaw := float(ebene_weg[ebene_weg.size() - 1][1])
+	ebene_weg = []
+	if tween and tween.is_running():
+		tween.kill()
+	tween = create_tween()
+	gang = "dreh"
+	var t := _turn(tween, yaw, true)
+	tween.tween_callback(func(): gang = ""; _idle())
+	if t <= 0.0:
+		rotation.y = yaw
 
 
 ## die Schritte vor dem Angriff (Heranrücken); [] ohne Angriff

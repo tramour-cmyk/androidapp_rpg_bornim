@@ -1,7 +1,8 @@
 # 2188.4 (Sokrates 04.12., 06:46 in Vertretung, 2188.4 A: „erst Mitdrehen wartender Gegner“; Frage Erna 03.12., 23:54 (b): GRIMM wolf1
 # steht 9 s mit 162° Rücken zum Helden, der um ihn herumging; F7, Entscheid 03.12., 12:35: Rücken nie über 90° zum nächsten Helden
 # außer Flucht): die Regel liegt in der Ebene. Nach jedem Schritt des Kampfs (mars.proceed) steht kein Gegner, der noch im Kampf ist,
-# mit dem Blick der Ebene mehr als ruecken_max_grad (werte.json) neben der Richtung zum nächsten Helden. Alle Probekämpfe (Probe.FOES) mit Held und
+# mit dem Blick der Ebene mehr als ruecken_max_grad (werte.json) neben der Richtung zu seinem Ziel (Ansage), ohne Ziel zum nächsten
+# Helden (Ziel vor nächstem Helden: dreh_1072 GRIMM, Chef 29.11., 13:40). Alle Probekämpfe (Probe.FOES) mit Held und
 # Söldner (Autopilot), je SEEDS Seeds, ohne Bild (wie rudel_anlauf_2188). Ausgenommen, wer zuletzt ausgewichen ist (Meldung „weicht“
 # mit Schritten, bis zu seinem nächsten eigenen Weg): er behält den Blick zum Angreifer (Sokrates 04.12., 07:23 zu 2188.4-Ü64 (a)).
 # Gegenprobe: MITDREHEN_GEGENPROBE=1 schaltet das Mitdrehen der Ebene aus (Regel gebrochen), der Test muss rot sein.
@@ -67,13 +68,17 @@ func _initialize() -> void:
 						continue
 					var p := Arena.punkt(m, x)
 					helden.sort_custom(func(a, b) -> bool: return Arena.punkt(m, a).distance_to(p) < Arena.punkt(m, b).distance_to(p))
-					var zum := (Arena.punkt(m, helden[0]) - p).angle()
+					var gegen = helden[0]
+					var z = m.find(String(m.arena_ziel.get(x.id, "")))
+					if z != null and z.side == "PARTY" and z.standing():
+						gegen = z     # das Ziel der Ansage geht vor (F7 „Er schaut zu seinem Ziel“; dreh_1072, Chef 29.11., 13:40)
+					var zum := (Arena.punkt(m, gegen) - p).angle()
 					var d := absf(rad_to_deg(angle_difference(float(m.ebene.blicke[x.id]), zum)))
 					proben += 1
 					if d > float(Arena.w()["ruecken_max_grad"]) + 0.5:
 						falsch += 1
 						kaempfe_falsch["%s %d" % [foe, sd]] = true
 						if falsch <= 15:
-							print("FALSCH %s Seed %d Schritt %d: %s steht %.0f° neben dem nächsten Helden %s (%s)" % [foe, sd, n, x.id, d, helden[0].id, text.left(40)])
+							print("FALSCH %s Seed %d Schritt %d: %s steht %.0f° neben %s (%s)" % [foe, sd, n, x.id, d, gegen.id, text.left(40)])
 	print("MITDREHEN2188 %d Kämpfe, %d Proben, %d falsch in %d Kämpfen" % [Probe.FOES.size() * SEEDS, proben, falsch, kaempfe_falsch.size()])
 	quit(1 if falsch > 0 or proben == 0 else 0)

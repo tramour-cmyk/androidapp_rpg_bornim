@@ -1428,6 +1428,8 @@ func _play_say(e: Dictionary) -> void:
 	for id in e.get("wege", {}):     # 2188.4: die Schritte der Ebene, das Bild spielt sie ab (figur.gd ebene_folge)
 		if figures.has(id):
 			figures[id].ebene_folge(_wege_welt(e.wege[id]))
+			if id != e.actor:
+				figures[id].ebene_drehen()     # 2188.4 A: Mitdrehen der Wartenden (ebene.gd mitdrehen)
 	var einlauf_ms := 0     # 2188.4-Ü35: Dauer des Einlaufs eines Neuen (unten)
 	var rudel_ms := 0     # 2188.4-Ü12: Dauer der Schritte, wenn in dieser Meldung nur andere als der am Zug gehen (unten)
 	if e.actor == null or not e.get("wege", {}).has(e.actor):
