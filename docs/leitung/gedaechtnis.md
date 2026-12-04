@@ -2,9 +2,11 @@
 
 Sitzung: siehe Übergabe.
 
-## Geltende Lehren
+## ZIEL (vor allem anderen, jede Runde prüfen)
 
-- 2207 bis 11.12.: nur Spiel, Bereich B ruht, Rot ohne Spielfehler nur notieren, bis 4 Fachkräfte; 11.12. Zahlen an den Chef.
+Das Spiel fertig bringen (Chef 04.12., 07:00). Bis 11.12.: 2207 „Eine Woche nur Spiel“ (docs/vorgang/2207.md). Jede Runde fragen: Arbeiten die erlaubten Fachkräfte am Spiel? Wenn nein, sofort starten oder entscheiden. Nichts an Werkzeugen, Haken, Abläufen. Halte selbst entscheiden, auch nachts. Bis 05.12., 20:00 höchstens 2 Fachkräfte (88 % Wochennutzung), danach 4. 11.12.: Spielcommits, Spielzeilen, Vorgänge je Bereich an den Chef (Ausgang 27.11.–04.12.: 86 Commits, 1.999 Zeilen).
+
+## Geltende Lehren
 
 - Nachtwache = Vertretung: was nicht warten kann, nachts selbst entscheiden und in Gang setzen, nie auf Telegram parken (Chef 04.12., 06:46 „Du bist mein Vertreter.“; geht vor „Obergrenze A/B nur Chef“).
 
