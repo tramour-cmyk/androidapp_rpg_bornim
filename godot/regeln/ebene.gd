@@ -607,9 +607,43 @@ func wege_nehmen() -> Dictionary:
 
 
 func _zurueck() -> void:
+	if mitdrehen_an:
+		mitdrehen()
 	for f: Figur in figuren:
 		mars.arena_punkte[f.id] = f.p
 		blicke[f.id] = f.blick
+
+
+## 2188.4 (Sokrates 04.12., 06:46 in Vertretung, 2188.4 A; Frage Erna 03.12., 23:54 (b)): nach jedem Weg drehen sich wartende Gegner mit
+## (F7: nie den Rücken außer auf der Flucht; Entscheid 03.12., 12:35: Rücken nie über 90° zum nächsten Helden). Wer mehr als 90° neben
+## dem nächsten Helden blickt, dreht im Stand (drehen, mit Anstoßen) zu seinem Ziel (Regelseite 2188: „Ein Gegner schaut zu seinem
+## Ziel“; Ziel der Ansage, mars.arena_ziel); bliebe er auch so über 90° neben dem nächsten Helden, zu diesem. Schritt „drehen“.
+var mitdrehen_an := true     # nur für die Gegenprobe (tests/mitdrehen_2188.gd)
+
+
+func mitdrehen() -> void:
+	var helden := figuren.filter(func(h: Figur) -> bool: return h.seite == "PARTY" and not h.fort)
+	if helden.is_empty():
+		return
+	var grenze := deg_to_rad(90.0)
+	for f: Figur in figuren:
+		if f.seite != "FOES" or f.fort:
+			continue
+		var h: Figur = helden[0]
+		for x: Figur in helden:
+			if x.p.distance_to(f.p) < h.p.distance_to(f.p):
+				h = x
+		var zum_held := (h.p - f.p).angle()
+		if absf(angle_difference(f.blick, zum_held)) <= grenze + GLEICH:
+			continue
+		var b := zum_held
+		var t: Figur = finde(String(mars.arena_ziel.get(f.id, ""))) if mars != null else null
+		if t != null and t.seite != f.seite and not t.fort and t.p.distance_to(f.p) > GLEICH:
+			var zum_ziel := (t.p - f.p).angle()
+			if absf(angle_difference(zum_ziel, zum_held)) <= grenze:
+				b = zum_ziel
+		if drehen(f, b) >= 0:
+			_log("drehen", f)
 
 
 ## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte)
