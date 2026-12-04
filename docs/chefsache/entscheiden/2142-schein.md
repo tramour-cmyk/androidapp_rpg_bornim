@@ -1,5 +1,8 @@
 # 2142 · Rotes Leuchten an der Schulter des Helden · Figur · 04.12., 09:17
 Sokrates · 04.12., 09:17 · E Figuren
+
+[Bild von 04.12., 09:16](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/04-0916-2142-Sokrates.png) (eingetragen von meldung.sh, Sokrates)
+
 Beim Chef, weil: Aussehen
 
 Kurz: Das rote Leuchten war der Schein einer Fackel, die hinter dem Körper verdeckt ist. Neu leuchtet der Schein nur, wenn man die Flamme sieht.
