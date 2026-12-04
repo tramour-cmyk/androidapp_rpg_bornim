@@ -394,6 +394,7 @@ func _process(_dt: float) -> void:
 func _kampf(sk: Skeleton3D, ih: int) -> void:
 	if waffe == null or not is_instance_valid(waffe): return
 	if not _kampf_da: _kampf_b = waffe.transform.basis; _kampf_da = true
+	_hieb_vorn(sk, ih)
 	var r := griff_halb(sk, seite)
 	var hl := halt_punkt(sk, seite, r, true)   # im Raum des Handknochens
 	var hg := sk.get_bone_global_pose(ih)
@@ -406,6 +407,23 @@ func _kampf(sk: Skeleton3D, ih: int) -> void:
 	waffe.transform = Transform3D(_kampf_b, hl.origin + ax * (griff_frei(sk) / ms) - _kampf_b * Vector3(mitte_ab.y, 0.0, -mitte_ab.x))
 	faust_welt = sk.global_transform * p
 	schaft_welt = (sk.global_basis * d).normalized()
+# 4.4.1 Anlauf 1 (Chef 04.12.: „dass die Klinge nach unten zeigt, dann kann ich nach unten im Boden stechen“): im Hieb zeigte die
+# Klinge beim Aufschlag 38° unter die Waagerechte (Messung Langschwert, Kriegshammer). Das Handgelenk hebt sie bis HIEB_KLINGE über die
+# Waagerechte, höchstens HIEB_GELENK Grad; nur in Bewegungen „Hieb…“ (Kampfstehen bleibt, Silhouette DESIGN-ABNAHME)
+const HIEB_KLINGE := 5.0
+const HIEB_GELENK := 50.0
+func _hieb_vorn(sk: Skeleton3D, ih: int) -> void:
+	if anim == null or not String(anim.assigned_animation).begins_with("Hieb") or OS.get_environment("HIEB_ALT") != "": return
+	var d := (sk.get_bone_global_pose(ih).basis.orthonormalized() * _kampf_b.y).normalized()   # Skelettraum
+	var gb := sk.global_basis.orthonormalized()
+	var dw := (gb * d).normalized()
+	var waag := Vector3(dw.x, 0.0, dw.z)
+	if dw.y >= sin(deg_to_rad(HIEB_KLINGE)) or waag.length() < 0.2: return
+	var ziel := (waag.normalized() * cos(deg_to_rad(HIEB_KLINGE)) + Vector3.UP * sin(deg_to_rad(HIEB_KLINGE))).normalized()
+	var w := dw.angle_to(ziel)
+	if w > deg_to_rad(HIEB_GELENK): ziel = dw.slerp(ziel, deg_to_rad(HIEB_GELENK) / w).normalized()
+	_richte_hand(sk, seite, d, (gb.inverse() * ziel).normalized())
+
 # Hand im Handgelenk so drehen, dass die Achse von (Skelettraum) auf nach zeigt
 func _richte_hand(sk: Skeleton3D, s: String, von: Vector3, nach: Vector3) -> void:
 	var ih := sk.find_bone("hand_" + s)
@@ -784,6 +802,23 @@ static func faust_rechnen(sk: Skeleton3D, s: String, r: float, p: Vector3, d: Ve
 			var nb := _richte(g0.basis.orthonormalized(), von, innen)
 			var pb := sk.get_bone_global_pose(sk.get_bone_parent(kette[0])).basis.orthonormalized()
 			sk.set_bone_pose_rotation(kette[0], (pb.inverse() * nb).get_rotation_quaternion())
+			# 4.4.1 Anlauf 1 (Chef 04.12.: „Wo ist denn der Daumen hin?“; Messung: Grundglied blieb am Anschlag DAUMEN_ZU, Spitze 4-6 cm
+			# vom Griff): der Daumen wird gerichtet statt gebeugt. Ziel der Spitze: quer über dem Griff auf den Mittelgliedern von Zeige- und
+			# Mittelfinger, auf der anderen Seite des Griffs als die Handfläche, wie der Mensch zufasst (Finger von der einen, Daumen von der
+			# anderen Seite)
+			if OS.get_environment("DAUMEN_ALT") == "":
+				# Anlauf 2 (Chef 04.12.: „Man legt den Daumen oben außen an … mit dem Zeigefinger ab auf der Höhe“; Anlauf 1 zielte zwischen
+				# Zeige- und Mittelfinger, zum Kleinfinger verschoben: Daumen zwischen Mittel- und Ringfinger): Ziel Mitte des Zeigefinger-Mittelglieds
+				var mg := (sk.get_bone_global_pose(sk.find_bone("index_02_" + s)).origin + sk.get_bone_global_pose(sk.find_bone("index_03_" + s)).origin) * 0.5
+				var am := p + d * d.dot(mg - p)
+				var rad := mg - am
+				var ziel := am + rad.normalized() * (rad.length() + 0.35 * float(haut[0]) * lang) - dz * DAUMEN_ZURUECK * lang
+				var b0 := sk.get_bone_global_pose(kette[0])
+				var spitze := _glied_ende(sk, kette, kette.size() - 1)
+				var nb2 := _richte(b0.basis.orthonormalized(), spitze - b0.origin, ziel - b0.origin)
+				sk.set_bone_pose_rotation(kette[0], (pb.inverse() * nb2).get_rotation_quaternion())
+				for i in kette: aus[i] = sk.get_bone_pose_rotation(i)
+				continue
 		elif a.cross(sk.get_bone_global_pose(kette[-1]).origin - sk.get_bone_global_pose(kette[0]).origin).dot(innen) < 0.0:
 			a = -a
 		for k in kette.size():
@@ -816,6 +851,7 @@ static func faust_rechnen(sk: Skeleton3D, s: String, r: float, p: Vector3, d: Ve
 const DAUMEN_SCHRAEG := 20.0   # Grad: so schraeg zur Querebene des Schafts laeuft der Daumen (Spitze zum Mittelfinger)
 const DAUMEN_AUF := -60.0      # Grad: Grundglied hoechstens so weit zurueck (dicker Schaft)
 const DAUMEN_ZU := 45.0        # und so weit um den Griff
+const DAUMEN_ZURUECK := 0.0    # 4.4.1 Anlauf 2: Spitze auf Höhe des Zeigefingers (Anlauf 1: 0,15 lag zwischen Mittel- und Ringfinger)
 
 # Ende des Glieds k (naechster Knochen; beim letzten 0,8 der vorigen Laenge weiter, wie _glied_abstand)
 static func _glied_ende(sk: Skeleton3D, kette: Array[int], k: int) -> Vector3:
