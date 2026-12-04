@@ -3278,6 +3278,12 @@ func _bite_plan(other, leap: bool, weiter: float, t_warte: float) -> int:
 	rotation.y += deg_to_rad(bite[nm][2])     # die Schnauze, nicht die Körperachse zum Ziel
 	var schnauze := rotation.y
 	rotation.y = r_alt     # 438: erst mit Tritten zum Ziel drehen (vorher in einem Bild, gemessen bis 81°)
+	# 2188.4 (wolf_mess_438 mit Kaufmodellen, FIGHTER Bild 1013: Wolf 1 biss vom Punkt der Ebene, drehte aber zur eigenen Schnauzenrichtung
+	# −9° statt zum Blick der Ebene −23° und stand 0,14 m in Wolf 2; die Ebene prüfte den Platz mit ihrem Blick): mit Schritten der
+	# Ebene beißt er mit ihrem Blick (Schritt „angriff“), kein eigener Blick im Bild
+	for st: Array in ebene_weg:
+		if ebene_angriff != Vector3.INF and st[2] == "angriff":
+			schnauze = float(st[1])
 	if OS.get_environment("SCHAU_MESS") != "":
 		print("1589.4 Biss %s an %s: von %s nach %s Sprung %.2f frei %s Arena %s %s" % [fighter.id, other.fighter.id, position, start, jump, frei_ende, _arena_biss(start, dir, other), _wer_sperrt(start, dir, other)])
 	# 2188.4-Ü12 (wege_15894 GRIMM mit Kaufmodellen: Wolf 2 ging für Wolf 1 0,5 m beiseite, vom Helden weg, „weicht“): wer die
