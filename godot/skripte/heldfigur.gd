@@ -268,6 +268,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	for x in mats:   # 463: Kleidung geschlossen (Innenseiten und Aermel verlieren in der Tiefe; toon.gdshader rueck, nach)
 		(x as ShaderMaterial).set_shader_parameter("rueck", RUECK)
 		(x as ShaderMaterial).set_shader_parameter("nach", NACH)
+		(x as ShaderMaterial).set_shader_parameter("innen_hell", 1.0)   # 2131: Innenseite der Kleidung in Stofffarbe (toon.gdshader)
 	Messung.teil("Haltung, Stoffe")
 	haare(m, sk, String(t["modell"]), a, mats)
 	Messung.teil("Haare")
