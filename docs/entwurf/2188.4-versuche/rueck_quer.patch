@@ -1,0 +1,29 @@
+diff --git a/godot/kampf/figur.gd b/godot/kampf/figur.gd
+index 2e16ba99ae..3561d0bf6a 100644
+--- a/godot/kampf/figur.gd
++++ b/godot/kampf/figur.gd
+@@ -2283,6 +2283,7 @@ func _walk_home(skip = null) -> float:
+ func _gerade(tw: Tween, von: Vector3, nach: Vector3, heim: bool) -> float:
+ 	var w := Vector2(nach.x - von.x, nach.z - von.z)
+ 	var rueck := fighter.monster != null and Arena.rueckwaerts(w, _zum_feind(von))
++	if OS.get_environment("ZZ") != "": print("ZZ %s %.1f s gerade heim=%s rueck=%s winkel %.0f len %.2f" % [fighter.id, kampfort.clock_ms/1000.0, heim, rueck, rad_to_deg(w.angle_to(_zum_feind(von))), w.length()])
+ 	var b := Arena.blick_beim_gehen(w, rueck)
+ 	var t := _turn(tw, atan2(b.x, b.y), false)
+ 	if rueck:
+diff --git a/godot/regeln/arena.gd b/godot/regeln/arena.gd
+index b869841e14..74525b4c05 100644
+--- a/godot/regeln/arena.gd
++++ b/godot/regeln/arena.gd
+@@ -454,8 +454,11 @@ static func schieb(k: Array, v: Vector2) -> Array:
+ 
+ ## Abschnitt 5: geht ein Gegner den Weg [weg] rückwärts? Ja, wenn er vom Feind ([zum_feind]) wegführt: dann das Gesicht zum Feind
+ ## (nie der Rücken, F7); sonst auf der Stelle zum Weg drehen und vorwärts
++## wege_15894 (Lauf 47411290219: Ratte heim auf fast querem Weg, der Held ging weiter, am Ende 91° mit dem Rücken zu ihm): auch ein
++## Weg bis RUECK_QUER über quer geht rückwärts
++const RUECK_QUER := 0.1     # cos 84°
+ static func rueckwaerts(weg: Vector2, zum_feind: Vector2) -> bool:
+-	return zum_feind != Vector2.ZERO and weg.dot(zum_feind) < 0.0
++	return zum_feind != Vector2.ZERO and weg.length() > GLEICH and weg.normalized().dot(zum_feind.normalized()) < RUECK_QUER
+ 
+ 
+ ## Blick (Einheitsvektor) beim Gehen des Wegs [weg]: vorwärts in Wegrichtung, rückwärts entgegen; so liegt kein Weg quer zum Blick
