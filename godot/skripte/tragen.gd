@@ -496,7 +496,10 @@ static func _zeige(sk: Skeleton3D, i: int, k: int, Z: Vector3) -> void:
 const FAUST_DATEI := "res://daten/faust_einhand.json"
 # Stab (4.4.1, 05.12.): eigene feste Faust für den dickeren Schaft (3,5 cm), gleiches Werkzeug, gleiche Regeln
 # Bogen links (4.4.1, 05.12.): eigene Faust für den Bogengriff (3,2 cm), die linke Hand wie die rechte gespiegelt (faust_rahmen)
-const FAUST_DATEIEN := {"einhand": FAUST_DATEI, "stab": "res://daten/faust_stab.json", "bogen": "res://daten/faust_bogen.json"}
+# Zwerg (Chef 05.12. zu stab_menue_1516: „A“): die Zwergenhand ist 1,3-mal so groß, die Menschenfaust passte nicht (4,2 cm neben der
+# Faustmitte); eigene Faust an seiner Hand (held_DWARF_WALD_M), gewählt nach der Länge der Hand (faust_wahl)
+const FAUST_DATEIEN := {"einhand": FAUST_DATEI, "stab": "res://daten/faust_stab.json", "bogen": "res://daten/faust_bogen.json",
+	"bogen_zwerg": "res://daten/faust_bogen_zwerg.json"}
 const FEST := "einhand_fest"   # Griffart der festen Faust: nur Einhandwaffen (gang_von „einhand“, „schild“), nicht Stab, Bogen, Zweihand
 static var _faust_d := {}
 static func faust_daten(welche := "einhand") -> Dictionary:
@@ -520,7 +523,16 @@ static func faust_rahmen(sk: Skeleton3D, s: String) -> Transform3D:
 
 static func _v(a: Array) -> Vector3: return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
+# Faust je Hand: gibt es zu [welche] eine Zwergenfaust, die der Hand näher ist (Handlänge aus der Datei), dann diese
+static func faust_wahl(sk: Skeleton3D, s: String, welche: String) -> String:
+	var z := welche + "_zwerg"
+	if not FAUST_DATEIEN.has(z) or faust_daten(z).is_empty() or sk.find_bone("hand_" + s) < 0: return welche
+	var lh := faust_rahmen(sk, s).basis.x.length()
+	var a := absf(lh - float(faust_daten(welche).get("handlaenge", 0.113)))
+	return z if absf(lh - float(faust_daten(z).get("handlaenge", 0.147))) < a else welche
+
 static func faust_feste(sk: Skeleton3D, s: String, welche := "einhand") -> bool:
+	welche = faust_wahl(sk, s, welche)
 	var d := faust_daten(welche)
 	if d.is_empty() or sk.find_bone("hand_" + s) < 0: return false
 	var F := faust_rahmen(sk, s)
@@ -546,16 +558,18 @@ static func faust_feste(sk: Skeleton3D, s: String, welche := "einhand") -> bool:
 	return true
 
 # 4.4.1 Bogen: in der Faust aus Blender zeigt der Rücken zu den Fingern, die Sehne liegt dann 9 cm zum Handgelenk hin und lief durch
-# Handgelenk und Unterarm. Darum um die Achse des Griffs (Mitte bei Modell +X griff_quer) gedreht, bis der Rücken zum Handrücken zeigt;
-# die Sehne liegt neben der Handfläche, quer zum Unterarm
+# Handgelenk und Unterarm. Darum um die Achse des Griffs (Mitte bei Modell +X griff_quer) gedreht, bis die Sehne neben dem Handrücken liegt,
+# quer zum Unterarm (neben der Handfläche lag der untere Wurfarm im Kampf bis 5 cm im Oberschenkel, tests/linke_hand_blatt_441.gd MESSEN)
+static var bogen_sehne := -1.0   # 1: Sehne neben der Handfläche, -1: neben dem Handrücken
 static func bogen_waffe(sk: Skeleton3D, s: String) -> Transform3D:
 	var T := faust_waffe(sk, s, "bogen")
 	var c := Vector3(float(faust_daten("bogen").get("griff_quer", 0.0)), 0, 0)
-	var r := Basis(Vector3.UP, PI / 2.0 if s == "l" else -PI / 2.0)   # links ist Modell -Z der Handrücken (gespiegelter Rahmen)
+	var r := Basis(Vector3.UP, (PI / 2.0 if s == "l" else -PI / 2.0) * bogen_sehne)   # links ist Modell -Z der Handrücken (gespiegelter Rahmen)
 	return T * Transform3D(r, c - r * c)
 
 # Lage der Waffe in der festen Faust (Skelettraum, Größe der Waffe im Verhältnis zur Hand wie in Blender)
 static func faust_waffe(sk: Skeleton3D, s: String, welche := "einhand") -> Transform3D:
+	welche = faust_wahl(sk, s, welche)
 	var d := faust_daten(welche)
 	var F := faust_rahmen(sk, s)
 	var ms := F.basis.x.length() / float(d.get("handlaenge", 0.113))

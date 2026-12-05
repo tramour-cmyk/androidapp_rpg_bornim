@@ -56,6 +56,7 @@ func _lauf() -> void:
 	DirAccess.make_dir_recursive_absolute(aus)
 	var schild := waffe.contains("shield")
 	var herkunft := OS.get_environment("HERKUNFT")
+	if OS.get_environment("SEHNE") != "": Tragen.bogen_sehne = float(OS.get_environment("SEHNE"))
 	# unterwegs
 	var welt := Node3D.new(); root.add_child(welt)
 	var licht := DirectionalLight3D.new(); welt.add_child(licht); licht.rotation_degrees = Vector3(-40, 30, 0)
@@ -75,7 +76,7 @@ func _lauf() -> void:
 	welt.add_child(m)
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 	var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
-	for bew in ["Stehen", "Gehen"]:
+	for bew in ([] if OS.get_environment("MESSEN") != "" else ["Stehen", "Gehen"]):
 		ap.play(bew); await process_frame
 		ap.seek(ap.get_animation(bew).length * 0.3, true); ap.pause()
 		print("BEWEGUNG ", ap.assigned_animation)
@@ -104,6 +105,32 @@ func _lauf() -> void:
 		var kampfbew := ""
 		for n in ["Hieb", "Schuss", "Abwehr"]:
 			if fig.anim.has_animation(n): kampfbew = n; break
+		if OS.get_environment("MESSEN") != "":   # Abstand der Waffe zum Körper samt Kleidung, ohne die tragende Hand (TragProbe), je Bewegung
+			var ff = fsk.get_node_or_null("FesteFaust")
+			var wn: Node3D = ff.waffe if ff != null else null
+			if wn == null: print("FEHLER keine feste Faust"); continue
+			var pkt := TragProbe.proben(wn); var netze := TragProbe.netze_von(fig.model); var ohne := TragProbe.hand_knochen(fsk, ff.seite)
+			var posen: Array[Transform3D] = []
+			var merk := func():
+				posen.resize(fsk.get_bone_count())
+				for i in fsk.get_bone_count(): posen[i] = fsk.get_bone_global_pose(i)
+			fsk.skeleton_updated.connect(merk)
+			for bew in ["Stehen", kampfbew, "Ausholen", "Abwehr", "Treffer"]:
+				if bew == "" or not fig.anim.has_animation(bew): continue
+				var tief := {}; var mn := 9.0
+				for st in 12:
+					fig.anim.play(bew); fig.anim.seek(fig.anim.get_animation(bew).length * st / 12.0, true); fig.anim.pause()
+					await process_frame; await process_frame
+					var r := TragProbe.abstand(netze, fsk, ohne, wn, pkt, posen)
+					mn = minf(mn, float(r["min"]))
+					for t in r["teile"]: tief[t] = minf(float(tief.get(t, 9.0)), float(r["teile"][t]))
+				var ks := tief.keys(); ks.sort_custom(func(a, b): return tief[a] < tief[b])
+				var sp := PackedStringArray()
+				for t in ks.slice(0, 4): sp.append("%s %.1f" % [t, tief[t] * 100.0])
+				print("MESS %s %s sehne %d: tiefster Punkt %.1f cm; %s" % [wer, bew, Tragen.bogen_sehne, mn * 100.0, ", ".join(sp)])
+			fsk.skeleton_updated.disconnect(merk)
+			p.fight.queue_free(); p.queue_free(); weg.clear(); await process_frame
+			continue
 		for bew in ["Stehen", kampfbew]:
 			if bew == "" or not fig.anim.has_animation(bew): continue
 			fig.anim.play(bew); await process_frame

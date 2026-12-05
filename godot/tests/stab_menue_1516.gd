@@ -120,6 +120,9 @@ func _abstand(sk: Skeleton3D, tr: Tragen) -> float:
 	for p in pts: mitte += p
 	mitte /= pts.size()
 	var o := tr.waffe.global_transform * Vector3(tr.halt.get("griff", Vector3.ZERO))
+	# 4.4.1 Bogen: die Mitte des Griffs liegt beim Kurzbogen 2 cm vor dem Ursprung des Modells (waffen.py at(0), Tragen griff_quer)
+	if tr.gang == "bogen" or tr.art == "bogen":
+		o = tr.waffe.global_transform * (Vector3(tr.halt.get("griff", Vector3.ZERO)) + Vector3(float(Tragen.faust_daten("bogen").get("griff_quer", 0.0)), 0, 0))
 	var y := (tr.waffe.global_basis * Vector3(tr.halt.get("achse", Vector3.UP))).normalized()
 	var v := mitte - o
 	return (v - y * v.dot(y)).length()

@@ -121,6 +121,9 @@ for n in ("thumb_01_r", "thumb_02_r", "thumb_03_r", "index_02_r", "middle_02_r")
 for f in ("index", "middle", "ring", "pinky"):
     b = H.pose.bones["%s_02_r" % f]; print("REIHE %s Mittelglied laengs %.1f cm" % (f, polar(W @ ((b.head + b.tail) * 0.5))[2] * 100))
 print("WINKEL Daumenziel %.0f" % winkel(bpy.data.objects["ziel_daumen"].location))
+# wie tests/stab_menue_1516.gd misst: Mitte aus Handknochen, ersten und zweiten Fingergliedern, Abstand zur Griffachse
+pm = [W @ H.pose.bones["hand_r"].head] + [W @ H.pose.bones["%s_%s_r" % (f, g)].head for g in ("01", "02") for f in ("index", "middle", "ring", "pinky")]
+mm = sum(pm, Vector()) / len(pm); print("MITTE1516 %.1f cm" % ((mm - zum_griff(mm)[0]).length * 100))
 json.dump(pose, open("%s/pose_%s.json" % (S, TAG), "w"), indent=1)
 # Datei fürs Spiel: Punkte im Rahmen der Hand (x Handgelenk -> Mittelfinger-Knöchel, y quer zum Zeigefinger, z = x kreuz y; Ursprung
 # Handgelenk; Einheit Handlänge), unabhängig von den Knochenachsen in Blender und Godot
