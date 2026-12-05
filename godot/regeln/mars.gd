@@ -468,6 +468,8 @@ var flucht_grund := {}
 ## 2188.2 (d): die Ebene (regeln/ebene.gd) rückt heran, schießt und flieht im Zug der Figur und schreibt arena_punkte; aus, solange
 ## das Kerbensystem an ist (kerbe.gd setzt seine Punkte selbst)
 var ebene: RefCounted = null
+## 2188.4: wer im Zug schon vor dem Ring herangerückt ist und in Reichweite steht (_strike rückt dann nicht noch einmal)
+var ebene_vorab := {}
 ## 1589.2 (Prüfer 22.11., 19:42; DESIGN-GEGNER.md 6 „einen Zug vorher“): je Fliehendem der Zählerstand der Ansage und wer der Gruppe
 ## seither noch nicht am Zug war; fort erst, wenn jeder Stehende der Gruppe nach der Ansage einen Zug hatte (zuege zählt jedes Zugende)
 var flucht_offen := {}
@@ -1799,7 +1801,10 @@ func _heilung(_t: Fighter, item: String, _def: Dictionary) -> int:
 ## The Attack action: one blow (870.5: Extra-Angriff und Zweiwaffenkampf entfallen, 870a 3 A). Returns whom to strike next.
 func _attack_action(f: Fighter, t: Fighter, advantage := false, cover := true):
 	if f.side == "PARTY" and _ebene_an():     # 2188.2 (d): Held und Gefährten beim Angriff
-		_ebene().zug(f, t)
+		# 2188.4 (Chef 05.12., 18:32): gewürfelt wird nur, wenn die Ebene das Ziel in Reichweite brachte; sonst nur der Weg
+		if not _ebene().zug(f, t):
+			_say("", f.id, t.id, 0, null, false, false, "EBENE_WEG")
+			return _again(f, t, true)
 	_weapon_attack(f, t, advantage, cover)
 	return _again(f, t, true)
 
@@ -2024,6 +2029,13 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 		if intent.effect == "AIM" and t.waited:
 			_say(fmt(pick("MSG130_DUCKS"), lang, [foe.name(lang), t.name(lang)]), foe.id, t.id, 0, null, false, false, "DUCKED")
 			continue
+		# 2188.4 (Chef 05.12., 18:32): die Ebene rückt vor dem Ring heran; nur in Reichweite gibt es Ring und Wurf (_strike nimmt den
+		# Zug aus ebene_vorab)
+		if _ebene_an():
+			if not _ebene().zug(foe, t):
+				_say("", foe.id, t.id, 0, null, false, false, "EBENE_WEG")
+				continue
+			ebene_vorab[foe.id] = true
 		var re := NONE
 		if _verraucht(foe):     # 1222 ([1232.rauch.krogg], Homer): der verrauchte Schlag geht ohnehin ins Leere, kein Ring
 			re = NONE
@@ -2086,7 +2098,12 @@ func _lineup_attack(foe: Fighter, intent: Dictionary, aimed: Array, react: Calla
 
 func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := true, retarget := false) -> void:
 	if _ebene_an():     # 2188.2 (d): der Gegner rückt zu seinem Ziel (Arena.ziel) heran oder schießt
-		_ebene().zug(foe, t)
+		# 2188.4 (Chef 05.12., 18:32): ohne Reichweite kein Wurf, nur der Weg
+		var in_reichweite: bool = ebene_vorab.has(foe.id) or _ebene().zug(foe, t)
+		ebene_vorab.erase(foe.id)
+		if not in_reichweite:
+			_say("", foe.id, t.id, 0, null, false, false, "EBENE_WEG")
+			return
 	var m: Dictionary = foe.monster
 	# 870.5 Schildwall: ein Gefährte daneben mit Schildwall fängt den Schlag (einmal, mit seiner Abwehr)
 	for x in all:

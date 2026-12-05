@@ -1098,31 +1098,6 @@ func _arena(p: Vector3) -> Vector2:
 	return Vector2(p.x * ax + t * ad, p.x * ad - t * ax)
 
 
-## 2147 (DESIGN-GEGNER.md 1, Chef 17.11., 22:33: „die Regeln rechnen mit den Punkten in der Arena“; Stufe 3, 1589.4): je lebender
-## Figur ihr Standort als Punkt der Arena (mars.arena_punkte), statt des Stellplatzes ihres Platzes. Nur, solange die Regeln nicht
-## rechnen (kein Zug im Hintergrund, _run), damit derselbe Seed dasselbe ergibt
-func arena_punkte_setzen() -> void:
-	if worker and worker.is_alive():
-		return
-	# nur bei Änderung neu bauen, nicht je Bild ein neues Wörterbuch (Disponent 01.12., 00:54)
-	var n := 0
-	var gleich := true
-	for f in mars.fighters():
-		if f.hp > 0 and figures.has(f.id):
-			n += 1
-			var alt: Variant = mars.arena_punkte.get(f.id, null)
-			if not (alt is Vector2) or alt != _arena(figures[f.id].position):
-				gleich = false
-				break
-	if gleich and n == mars.arena_punkte.size():
-		return
-	var neu := {}
-	for f in mars.fighters():
-		if f.hp > 0 and figures.has(f.id):
-			neu[f.id] = _arena(figures[f.id].position)
-	mars.arena_punkte = neu
-
-
 ## The way a figure of [foe] faces, in the world.
 func facing(foe: bool) -> Vector3:
 	var ax := sin(deg_to_rad(AXIS))
@@ -1153,20 +1128,22 @@ func _stand(foe: bool, back: bool, slot: int, alone: bool) -> Vector2:
 ## Seite|Platz → Stelle), sonst lagen zwei auf einer Stelle (umweg_399)
 var stelle_fest := {}
 var stelle_platz := {}
+## 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): der Platz einer Figur ist ihr Punkt der Regeln (Arena.punkt: die
+## Ebene schreibt ihn, vor ihrem ersten Schritt der Startpunkt), nicht ein Stellplatz des Bilds
 func _spot_pos(f, spot: Vector2i) -> Vector3:
-	var fest: Array = stelle_fest.get(f.id, [])
-	if not fest.is_empty() and fest[0] == spot:
-		return _ground(fest[1].x, fest[1].y)
-	var schluessel := "%s|%d|%d" % [f.side, spot.x, spot.y]
-	var ab: Vector2 = stelle_platz[schluessel] if stelle_platz.has(schluessel) else _spot_ab(f, spot)
-	# 587 (Läufe 275/276, groesse_587: mit 1,3-fach stand die Riesenspinne hinten 0,22 m im Wolf vorn; Grimmzahn 0,84 m im Wolf
-	# hinten): wer hinten steht, weicht den Umrissen der vorderen aus (Wölfe des Rudels reichen schon, bleiben wie 438)
-	if f.side == "FOES" and spot.x == Mars.BACK:
-		ab = _ausweichen(f, ab)
-	stelle_fest[f.id] = [spot, ab]
-	if not stelle_platz.has(schluessel):
-		stelle_platz[schluessel] = ab
-	return _ground(ab.x, ab.y)
+	var p := Arena.punkt(mars, f)
+	stelle_fest[f.id] = [spot, p]
+	return _ground(p.x, p.y)
+
+
+## 2188.4 Teil 2: Punkt der Ebene in der Welt und Blick der Ebene (Winkel, 0 = zum Gegner) als Drehung rotation.y der Figur
+func ebene_welt(p: Vector2) -> Vector3:
+	return _ground(p.x, p.y)
+
+
+func ebene_yaw(b: float) -> float:
+	var d := _ground(cos(b), sin(b)) - _ground(0, 0)
+	return atan2(d.x, d.z)
 
 
 ## 1072 Schritt 2 (1349; Chef 13.11., 23:24: „es wird ja die Angriffsposition eingehalten und vielleicht nur ein Hops zurück“;
@@ -1419,7 +1396,6 @@ func _run(block: Callable) -> void:
 	ui.refresh()
 	if worker and worker.is_started():
 		worker.wait_to_finish()
-	arena_punkte_setzen()     # 2147: vor dem Zug der Regeln die Standorte
 	worker = Thread.new()
 	worker.start(func():
 		block.call()
@@ -1536,8 +1512,6 @@ func _process(_dt: float) -> void:
 		_flackern_jetzt()
 	if ring_open and _ring_uhr() > ring_start + int((RING_MS + GOOD_MS) * ring_faktor) + 60:
 		_answer_ring(Mars.NONE)
-	if not busy and mars != null:
-		arena_punkte_setzen()     # 2147: ohne Zug im Hintergrund jedes Bild die Standorte (Zielwahl des Spielers, auch wer noch geht)
 	if playing or verhuellt or messpause:     # 402: unter der Blende warten Worte und Züge; 806: ebenso beim Messen
 		return
 	if end_asked != null:
@@ -1558,6 +1532,7 @@ func _process(_dt: float) -> void:
 	playing = false
 
 
+var wege_offen := {}     # 2188.4 Teil 2: Kennung → Schritte der Ebene, die das Bild noch spielt
 func _play_say(e: Dictionary) -> void:
 	var before: Dictionary = shown.hp
 	if OS.get_environment("DBGPL") != "" and absf(clock_ms / 1000.0 - float(OS.get_environment("DBGPL"))) < 4.0:
@@ -1588,7 +1563,7 @@ func _play_say(e: Dictionary) -> void:
 			fig.setup(f, self)
 			add_child(fig)
 			figures[f.id] = fig
-			fig.snap_to(_spot_pos(f, e.places[f.id]) + facing(true) * -3.0)
+			fig.snap_to(_spot_pos(f, e.places[f.id]))     # 2188.4 Teil 2: am Punkt der Regeln (Einlauf rechnet später die Ebene)
 	var actor = e.actor
 	var target = e.target
 	var by = mars.find(actor) if actor != null else null
@@ -1596,9 +1571,28 @@ func _play_say(e: Dictionary) -> void:
 	var across: bool = by != null and tg != null and actor != target and by.side != tg.side
 	var lunge_ms := 0
 	var busy_ms := 0
+	# 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): die Schritte der Ebene je Figur, bis sie gespielt sind (eine Zeile
+	# des Rings kann vor der des Angriffs kommen); ein Weg mit Angriff spielt mit der Zeile des Angriffs (strike), ein Weg ohne sofort
+	for id in e.get("wege", {}):
+		var alt: Array = wege_offen.get(id, [])
+		wege_offen[id] = (alt if not alt.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") else []) + e.wege[id]
 	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED"):
-		lunge_ms = figures[actor].strike(figures[target], e)
+		var ew := e
+		if wege_offen.has(actor):
+			ew = e.duplicate()
+			ew["wege"] = {actor: wege_offen[actor]}
+			wege_offen.erase(actor)
+		lunge_ms = figures[actor].strike(figures[target], ew)
 		busy_ms = figures[actor].busy_ms
+	for id in wege_offen.keys():
+		var w: Array = wege_offen[id]
+		if not figures.has(id) or figures[id].down or w.any(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "fort"]):
+			wege_offen.erase(id)     # wer fällt oder flieht, spielt seinen Weg nicht (flee_off)
+		elif not w.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
+			figures[id].ebene_spielen(w, null)
+			wege_offen.erase(id)
+			if id == actor:
+				busy_ms = maxi(busy_ms, figures[id].busy_ms)
 	# 717.1 A (Chef 09.11., 09:03/09:06; F8): Zurechtrücken beginnt im Zug der Gegner und darf in den Zug des Helden hinein auslaufen,
 	# nie erst dort anfangen: was im Zug des Helden umgestellt wurde (glide_to merkt es vor), rückt mit dem nächsten Zug der Gegner
 	if by != null and by.side == "FOES":
@@ -1766,6 +1760,7 @@ func _play_say(e: Dictionary) -> void:
 	# 1589.4 (1526, DESIGN-GEGNER.md 5, Sokrates 24.11., 21:50 (b)): tauscht ein vorderer Gegner mit einem hinteren, weicht der vordere
 	# nur so weit, dass der Nachrücker vorbeikommt (Arena.platz_machen, beiseite), nicht ganz nach hinten; Untote und Krogg bleiben
 	frei_platz.clear()
+	var ebene_bild: bool = e.has("punkte")     # 2188.4 Teil 2: die Plätze sind die Punkte der Ebene, das Bild wählt keine
 	var nach_hinten := []
 	var nach_vorn := []
 	for f in mars.fighters():
@@ -1775,18 +1770,22 @@ func _play_say(e: Dictionary) -> void:
 				nach_hinten.append(f.id)
 			elif alt[0].x == Mars.BACK and e.places[f.id].x == Mars.FRONT:
 				nach_vorn.append(f.id)
-	if nach_hinten.size() == 1 and nach_vorn.size() == 1 and Arena.setzt_ab(String(mars.find(nach_hinten[0]).monster.get("id", ""))):
+	if not ebene_bild and nach_hinten.size() == 1 and nach_vorn.size() == 1 and Arena.setzt_ab(String(mars.find(nach_hinten[0]).monster.get("id", ""))):
 		var q: Vector3 = figures[nach_hinten[0]].position
 		var p2 := Arena.platz_machen(Vector2(q.x, q.z))
 		frei_platz[nach_hinten[0]] = Vector3(p2.x, q.y, p2.y)
 		if OS.get_environment("SCHAU_1526") != "":
 			print("1526 %s macht Platz für %s: nach %s (steht %s)" % [nach_hinten[0], nach_vorn[0], frei_platz[nach_hinten[0]], figures[nach_hinten[0]].position])
 	# 717.1 A (F8): neu gestellt wird das Rudel nur im Zug der Gegner; im Zug des Helden bleibt jeder, wo er hin will
-	var rudel := _rudel_plaetze(by == null or by.side != "FOES" or tot_ms > 0 or mars.fighters().any(func(x: Variant) -> bool: return x.side == "FOES" and x.hp <= 0), e.places)
+	var rudel := {} if ebene_bild else _rudel_plaetze(by == null or by.side != "FOES" or tot_ms > 0 or mars.fighters().any(func(x: Variant) -> bool: return x.side == "FOES" and x.hp <= 0), e.places)
 	for f in mars.fighters():
 		# 573 (Chef 04.11., 20:33: „wenn jemand tot ist, bitte nicht mehr die Position verändern“; der letzte Jungwolf wurde nach dem
 		# Haken „ich gewinne“ tot in die Mitte gezogen, tote_573): wer keine Trefferpunkte mehr hat, bleibt liegen, wo er fiel
 		if figures.has(f.id) and e.places.has(f.id) and not f.fled and f.hp > 0:     # 399.2a: wer flieht, kommt nicht an seinen Platz zurück
+			if ebene_bild:
+				if e.punkte.has(f.id):
+					figures[f.id].home = _ground(e.punkte[f.id].x, e.punkte[f.id].y)
+				continue
 			var ziel: Vector3 = rudel[f.id] if rudel.has(f.id) else _platz_am_gegner(f, e.places[f.id])
 			if warte_ms > 0 and f.id != actor and not figures[f.id].home.is_equal_approx(ziel):
 				get_tree().create_timer(warte_ms / 1000.0).timeout.connect(figures[f.id].glide_to.bind(ziel, by != null and by.side == "FOES"))
@@ -2054,7 +2053,6 @@ func _done() -> void:
 	busy = false
 	if worker and worker.is_started():
 		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
-	arena_punkte_setzen()     # 2147: die Standorte nach dem Zug, bevor ui.refresh die Ziele zeigt
 	zuege += 1
 	if end_asked != null and mars.outcome == "ONGOING":
 		test_end(bool(end_asked))

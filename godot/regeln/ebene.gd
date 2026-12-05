@@ -26,6 +26,7 @@ class Figur:
 	var tempo := "normal"
 	var setzt_ab := true
 	var fort := false
+	var denkweise := ""     # 2188.4 (DESIGN-GEGNER.md 5): Instinkt, List, Stur, Plan; Gruppe ""
 
 
 var figuren: Array = []
@@ -381,6 +382,8 @@ func angriff(f: Figur, t: Figur) -> bool:
 		return false
 	drehen(f, (t.p - f.p).angle())
 	var ja := trifft(f, a, t)
+	if OS.get_environment("SCHAU_2188") != "":
+		print("2188.4 Ebene %s an %s: Abstand %.2f m, Lücke %.2f, Reichweite %.2f" % [f.id, t.id, f.p.distance_to(t.p), luecke_vorn(f, t), float(a["reichweite"])])
 	_log("angriff", f, "ziel=%s angriff=%s treffer=%s luecke=%.2f" % [t.id, String(a["name"]).replace(" ", "_"), "ja" if ja else "nein", luecke_vorn(f, t)])
 	return ja
 
@@ -536,6 +539,7 @@ func _sync() -> void:
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)
+		f.denkweise = Arena.denkweise(x)
 
 
 func _zurueck() -> void:
@@ -544,27 +548,72 @@ func _zurueck() -> void:
 		blicke[f.id] = f.blick
 
 
-## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte)
-func zug(x: RefCounted, ziel: RefCounted) -> void:
+## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte). Gibt true, wenn das Ziel in
+## Reichweite ist und der Angriff (Schuss) stattfindet: nur dann würfelt MARS (Chef 05.12., 18:32, DESIGN-GEGNER.md 5)
+func zug(x: RefCounted, ziel: RefCounted) -> bool:
 	if x == null or ziel == null:
-		return
+		return false
 	_sync()
 	var f := finde(x.id)
 	var t := finde(ziel.id)
 	if f == null or t == null:
-		return
+		return false
 	fall = "kampf"
+	var ok := false
 	if x.ranged() and f.fern >= 0.0:
-		schuss(f, t)
+		ok = schuss(f, t) != null
 	else:
+		var p0 := f.p
+		var b0 := f.blick
+		var n0: int = (wege.get(f.id, []) as Array).size()
+		var l0 := protokoll.size()
 		heranruecken(f, t, Arena.weg_schritte(f.tempo, Arena.kerben(mars, x), Arena.gebunden(x)))
 		# 2188.4 (wie der Durchlauf in tests/ebene_2188.gd): in Reichweite zum Ziel drehen und angreifen, ein Gegner setzt danach ab
 		# (Absetzen 2 Schritte, Chef 05.12., 13:59); das Bild spielt Angriff und Absetzen aus diesen Schritten
 		if not bester(f).is_empty() and trifft(f, bester(f), t):
-			angriff(f, t)
+			ok = angriff(f, t)
 			if f.seite == "FOES":
 				absetzen(f, t)
+		elif f.seite == "FOES" and f.denkweise == "List":
+			_knapp_davor(f, t, p0, b0, n0, l0)
 	_zurueck()
+	return ok
+
+
+## 2188.4 (DESIGN-GEGNER.md 5, „In fremde Reichweite ohne Angriff“): wer mit List kämpft und in diesem Zug nicht angreifen kann, bleibt
+## auf dem letzten Schritt seines Wegs, an dem das Ziel (zu ihm gedreht) ihn nicht erreicht; die Schritte danach nimmt er zurück
+func _knapp_davor(f: Figur, t: Figur, p0: Vector2, b0: float, n0: int, l0: int) -> void:
+	var w: Array = wege.get(f.id, [])
+	var bleib := n0
+	for i in range(n0, w.size()):
+		if String(w[i]["h"]) in ["wartet", "unterbrochen"] or _erreicht(t, f, w[i]["p"], w[i]["b"]):
+			break
+		bleib = i + 1
+	if bleib >= w.size():
+		return
+	f.p = p0 if bleib == n0 else w[bleib - 1]["p"]
+	f.blick = b0 if bleib == n0 else w[bleib - 1]["b"]
+	w.resize(bleib)
+	protokoll.resize(l0 + (bleib - n0))
+	_log("wartet", f, "list=ja")
+
+
+## erreicht [t], zu [f] gedreht, mit seinem besten Angriff die Figur [f] an [p] mit Blick [b]?
+func _erreicht(t: Figur, f: Figur, p: Vector2, b: float) -> bool:
+	var a := bester(t)
+	if a.is_empty():
+		return false
+	var fp := f.p
+	var fb := f.blick
+	var tb := t.blick
+	f.p = p
+	f.blick = b
+	t.blick = (p - t.p).angle()
+	var ja := trifft(t, a, f)
+	f.p = fp
+	f.blick = fb
+	t.blick = tb
+	return ja
 
 
 ## Flucht von [x] bis zum Rand

@@ -3646,6 +3646,17 @@ func strike(other, e: Dictionary) -> int:
 	var leap: bool = fighter.monster != null and pouncing and Mars.koerper_of(fighter.monster) == Mars.WOLF
 	letzter_sprung = leap or (sprung_bereit and fighter.monster != null)
 	sprung_bereit = false
+	# 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): mit Schritten der Ebene spielt er nur diese, ohne eigenen Platz
+	var schritte: Array = (e.get("wege", {}) as Dictionary).get(fighter.id, [])
+	if schritte.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
+		if fighter.monster != null:
+			nach_biss = true
+			_schnaufen(1.0)
+			if leap:
+				pouncing = false
+		else:
+			_schnaufen(1.0)
+		return ebene_spielen(schritte, other, leap)
 	if kauf:
 		_schnaufen(1.0)
 		# 438 (Prüfer Film r2: Klinge 31,2 s durch Wolf 2 ohne Treffer): daneben bleibt der Held VERFEHLT_M weiter weg
@@ -3772,6 +3783,245 @@ func strike(other, e: Dictionary) -> int:
 		pouncing = false
 	busy_ms = ms + int(t_g * 1000.0)
 	return ms + int(t_g * 1000.0)
+
+
+## 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“; Vorgang 2188.4 „Nächster Schritt“): spielt die Schritte der Ebene
+## [schritte] ([{h, p, b}], mars.gd e.wege) der Reihe nach, ohne eigene Platzwahl: Punkt in der Welt über kampfort.ebene_welt
+## (_ground); vor einem Weg die Wende mit Schritten (Partei Drehen_L/R über _drehe_vor, Tiere _turn mit Pfotenhalt, beides aus 2199);
+## heranruecken und ausweichen gehen (lang: rennen) mit Blick in Gehrichtung; „angriff“ spielt die Angriffsbewegung am Punkt mit dem
+## Blick der Ebene; „absetzen“ geht rückwärts mit dem Blick der Ebene (nie den Rücken). Danach ist der letzte Punkt daheim. Gibt wie
+## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
+const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
+func ebene_spielen(schritte: Array, other, leap := false) -> int:
+	if down or schritte.is_empty():
+		return 0
+	_dreh_ab()
+	if tween and tween.is_running():
+		tween.kill()
+	tween = create_tween()
+	angriff_ziel = other
+	angriff_von = Vector3.INF
+	var t := 0.0
+	var auf := -1.0
+	var t_anlauf := -1.0
+	var von := position
+	var yaw := rotation.y
+	var i := 0
+	gang = "anlauf"
+	bahn = [kampfort.ebene_welt(schritte[schritte.size() - 1]["p"])]
+	while i < schritte.size():
+		var h := String(schritte[i]["h"])
+		if h in EBENE_GEHEN or h == "absetzen":
+			var pts: Array = []
+			var yb := yaw
+			while i < schritte.size() and (String(schritte[i]["h"]) in EBENE_GEHEN) == (h in EBENE_GEHEN) \
+					and (String(schritte[i]["h"]) == "absetzen") == (h == "absetzen"):
+				var q: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
+				q.y = position.y
+				pts.append(q)
+				yb = kampfort.ebene_yaw(float(schritte[i]["b"]))
+				i += 1
+			var r: Array = _ebene_weg(von, yaw, pts, h == "absetzen", yb)
+			t += float(r[0])
+			yaw = float(r[1])
+			von = pts[pts.size() - 1]
+		elif h == "angriff":
+			var yb: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
+			t += _ebene_wende(yaw, yb)
+			yaw = yb
+			t_anlauf = t
+			var r: Array = _ebene_angriff(other, leap)
+			if auf < 0.0:
+				auf = t + float(r[1])
+			t += float(r[0])
+			angriff_von = von
+			i += 1
+		else:
+			i += 1
+	home = von
+	tween.tween_callback(func():
+		gang = ""
+		bahn = []
+		_idle())
+	busy_ms = int(t * 1000.0)
+	anlauf_ms = int(maxf(t_anlauf, 0.0) * 1000.0)
+	if other != null and other.has_method("halt_fuer_hieb") and auf >= 0.0:
+		other.halt_fuer_hieb(int((t + 0.2) * 1000.0))
+	return 0 if auf < 0.0 else int(auf * 1000.0 / 0.42)
+
+
+## 2188.4 Teil 2: zurück an den Punkt der Ebene (home) nach einer Bewegung, die die Ebene nicht kennt (Ausweichen)
+func _zum_punkt() -> void:
+	_dreh_ab()
+	if tween and tween.is_running():
+		tween.kill()
+	tween = create_tween()
+	var w := home - position
+	var rueck: bool = fighter.monster != null and Arena.rueckwaerts(Vector2(w.x, w.z), _zum_feind(position))
+	gang = "heim"
+	bahn = [home]
+	_ebene_weg(position, rotation.y, [home], rueck, rotation.y)
+	tween.tween_callback(func():
+		gang = ""
+		bahn = []
+		_turn_home())
+
+
+## 2188.4 Teil 2: Wende von [von] nach [nach] (rotation.y) mit Schritten aus 2199, an tween angehängt; gibt die Dauer zurück
+func _ebene_wende(von: float, nach: float) -> float:
+	var dw := angle_difference(von, nach)
+	if absf(rad_to_deg(dw)) < TURN_KLEIN:
+		tween.tween_callback(func(): rotation.y = nach)
+		return 0.0
+	if fighter.monster == null:
+		if _wende_da() and absf(rad_to_deg(dw)) > PARTEI_WENDE_MIN:
+			var td := maxf(rad_to_deg(absf(dw)) / PARTEI_DREH_VOR_DPS, PARTEI_WENDE_MIN_S)
+			var dir := Vector3(sin(nach), 0.0, cos(nach))
+			tween.tween_callback(func(): _drehe_vor(dir, td))
+			tween.tween_interval(td)
+			tween.tween_callback(func(): rotation.y = nach; blick_soll = NAN)
+			return td
+		var tk := absf(rad_to_deg(dw)) / PARTEI_DREH_VOR_DPS
+		tween.tween_property(self, "rotation:y", von + dw, tk)
+		return tk
+	var r0 := rotation.y
+	rotation.y = von     # _turn rechnet ab der jetzigen Drehung; hier ab dem Blick am Ende des vorigen Schritts (nur beim Bauen)
+	var td2 := _turn(tween, nach, true)
+	rotation.y = r0
+	return td2
+
+
+## 2188.4 Teil 2: Weg über [pts] ab [von]: vorwärts mit Blick in Gehrichtung (vorher die Wende), oder [rueck] rückwärts mit dem Blick
+## [yb] der Ebene; gibt [Dauer, Blick am Ende] zurück
+func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float) -> Array:
+	var lang := 0.0
+	var a := von
+	for q: Vector3 in pts:
+		lang += Vector2(q.x - a.x, q.z - a.z).length()
+		a = q
+	if lang < 0.02:
+		return [0.0, yaw]
+	var t := 0.0
+	var nm := "Gehen"
+	var v := WALK_MPS
+	var k := 1.0
+	if rueck:
+		t += _ebene_wende(yaw, yb)
+		yaw = yb
+		if fighter.monster == null:
+			nm = "SS_WalkBackwards" if anim and anim.has_animation("SS_WalkBackwards") else "Gehen"
+			v = _held_mps(nm) * (ANGRIFF_GANG if nm == "SS_WalkBackwards" else HELD_ZURUECK) if model != null else WALK_MPS
+		else:
+			nm = "Zurück" if weg.has("Zurück") and anim and anim.has_animation("Zurück") and not _zweibeiner() else "Gehen"
+			v = _mps(nm) * (1.0 if nm == "Zurück" else ABSETZ_TEMPO_717)
+		var nm_r := nm
+		var vorw := nm_r == "Zurück" or nm_r == "SS_WalkBackwards"
+		var tf := float(tempo.get("Gehen", 1.0)) * (ABSETZ_TEMPO_717 if fighter.monster != null else 1.0)
+		tween.tween_callback(func():
+			gang = "zurück"
+			if anim:
+				anim.play(nm_r, 0.15, 1.0 if vorw else -tf))
+	else:
+		var d0: Vector3 = pts[0] - von
+		var y0 := atan2(d0.x, d0.z) if Vector2(d0.x, d0.z).length() > 0.01 else yaw
+		t += _ebene_wende(yaw, y0)
+		yaw = y0
+		if fighter.monster == null:
+			nm = "Gehen"
+			if _ss() and anim and anim.has_animation("Angriff_Gehen"):
+				nm = "Angriff_Gehen"
+			elif _ss() and anim and anim.has_animation("SS_WalkForward"):
+				nm = "SS_WalkForward"
+				k = ANGRIFF_GANG
+			v = (_held_mps(nm) if model != null else WALK_MPS) * k
+		else:
+			nm = _gangart(lang)
+			v = _mps(nm)
+		var nm_v := nm
+		var kv := k
+		tween.tween_callback(func():
+			gang = "anlauf"
+			_play(nm_v, 0.12)
+			if kv != 1.0 and anim:
+				anim.play(nm_v, 0.12, float(tempo.get(nm_v, 1.0)) * kv))
+	v = maxf(v, 0.05)
+	var r := minf(RAMPE_S, lang / v)
+	var tl := lang / v + r
+	var ziele := pts.duplicate()
+	var start := von
+	var dreh := not rueck
+	tween.tween_method(func(x: float):
+		var s := _rampe(x, tl, r) * lang
+		var p := start
+		var vor := start
+		for q: Vector3 in ziele:
+			var l := Vector2(q.x - p.x, q.z - p.z).length()
+			if s <= l or q == ziele[ziele.size() - 1]:
+				vor = p
+				p = p.lerp(q, clampf(s / maxf(l, 0.0001), 0.0, 1.0))
+				if dreh and l > 0.01:
+					rotation.y = lerp_angle(rotation.y, atan2(q.x - vor.x, q.z - vor.z), 0.25)
+				break
+			s -= l
+			p = q
+		position = p, 0.0, tl, tl)
+	t += tl
+	if not rueck:
+		var e: Vector3 = pts[pts.size() - 1] - (pts[pts.size() - 2] if pts.size() > 1 else von)
+		if Vector2(e.x, e.z).length() > 0.01:
+			yaw = atan2(e.x, e.z)
+	return [t, yaw]
+
+
+## 2188.4 Teil 2: die Angriffsbewegung am Punkt (ohne eigenen Weg); gibt [Dauer, Zeit bis zum Aufschlag] zurück
+func _ebene_angriff(other, leap: bool) -> Array:
+	var nm := "Hieb"
+	var auf := -1.0
+	if fighter.monster == null:
+		if _ss():
+			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x): return anim.has_animation(x))
+			if not hiebe.is_empty():
+				nm = hiebe[randi() % hiebe.size()]
+		auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))
+	elif _zweibeiner() and hieb.size() >= 3:
+		var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
+		nm = "Prankenhieb" if pr else "Hieb"
+		var h: Array = pranke if pr else hieb
+		auf = float(h[1]) / maxf(float(tempo.get(nm, 1.0)), 0.1) + HIEB_VERZUG
+	else:
+		nm = "Sprungbiss" if leap and anim and anim.has_animation("Sprungbiss") else "Biss"
+		if nm == "Biss" and bite.has("Bisskette") and anim and anim.has_animation("Bisskette"):
+			biss_nr += 1
+			if (biss_nr + hash(String(fighter.id))) % BISSKETTE_JE == 0:
+				nm = "Bisskette"
+		if bite.has(nm):
+			auf = float(bite[nm][1])
+		elif not (anim and anim.has_animation(nm)) and anim and anim.has_animation("Hieb"):
+			nm = "Hieb"
+	var bl: float = anim.get_animation(nm).length if anim and anim.has_animation(nm) else BLOW_MS / 1000.0
+	if auf < 0.0:
+		auf = bl * 0.42
+	# 1000: aus der gehaltenen Lage beginnt der Hieb an der Stelle, die sie zeigt (die Axt ist schon oben)
+	var oben := ausgeholt() and nm == "Hieb" and ausholer != null
+	var t0: float = ausholer.stelle() if oben else 0.0
+	if oben:
+		ausholer.fest = true
+		auf = maxf(0.0, auf - t0 / maxf(float(tempo.get("Hieb", 1.0)), 0.1))
+		bl -= t0
+	var nm_a := nm
+	tween.tween_callback(func():
+		gang = "hieb"
+		if OS.get_environment("SCHAU_2188") != "" and other != null:
+			print("2188.4 Angriff %s %s an %s: Abstand %.2f m, Blick daneben %.0f°" % [fighter.id, nm_a, other.fighter.id, Vector2(other.position.x - position.x, other.position.z - position.z).length(), rad_to_deg(angle_difference(rotation.y, atan2(other.position.x - position.x, other.position.z - position.z)))])
+		if oben and ausholer != null and ausholer.an:
+			_play("Hieb", 0.0)
+			anim.seek(t0, true)
+			ausholer.aus_sofort()
+			schlag_kommt = false
+		else:
+			_play(nm_a, 0.08))
+	tween.tween_interval(bl)
+	return [bl, auf]
 
 
 ## 403 (M Perikles: „Held gleitet im Kampf, Fehler“): der Kaufheld geht (weiter als RUN_FROM: rennt) im Tempo seiner Schritte bis
@@ -5608,6 +5858,13 @@ func _reichweite_merken(nm: String) -> void:
 const AUSWEICH_BLEIB_MAX := 2.5     # m (Modellmeter × Skala) vom Platz
 func _nach_ausweichen() -> void:
 	var d := Vector2(home.x - position.x, home.z - position.z).length()
+	# 2188.4 Teil 2: die Ebene kennt das Ausweichen nicht; danach zurück an ihren Punkt, rückwärts, wenn er vom Feind weg liegt
+	if kampfort and kampfort.mars and kampfort.mars._ebene_an():
+		if d > 0.05:
+			_zum_punkt()
+		else:
+			_turn_home()
+		return
 	if d > AUSWEICH_BLEIB_MAX * _scale() or not _im_bild(position, Vector3(sin(rotation.y), 0.0, cos(rotation.y))):
 		_walk_home()
 		return
