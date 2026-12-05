@@ -4148,6 +4148,13 @@ func _vorstoss(other, nm: String, von: Vector3, daneben: bool) -> Vector3:
 	while weit > 0.02 and kampfort and kampfort.figures.values().any(func(x): return x != self and x != other and x.visible and not x.down \
 			and Arena.kapsel_abstand(kapsel_bei(Vector2(von.x + dir.x * weit, von.z + dir.z * weit), yv), x.umriss_kapsel()) < 0.0):
 		weit -= 0.05
+	# die eigene Mitte bleibt außerhalb des Ziels (wege_15894 durch: Ratte und Held mit der Mitte im Ziel)
+	var kz: Array = other.umriss_kapsel()
+	while weit > 0.02:
+		var ke := kapsel_bei(Vector2(von.x + dir.x * weit, von.z + dir.z * weit), yv)
+		if Arena.punkt_kapsel(0.5 * (ke[0] + ke[1]), kz) >= float(kz[2]):
+			break
+		weit -= 0.05
 	weit = maxf(weit, 0.0)
 	if OS.get_environment("SCHAU_2188") != "":
 		print("2188.4 Vorstoß %s %s an %s: %.2f m (Abstand %.2f, Stand %.2f)" % [fighter.id, nm, other.fighter.id, weit, flat.length(), stand])

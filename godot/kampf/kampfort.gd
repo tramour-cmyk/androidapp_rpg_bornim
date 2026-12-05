@@ -230,6 +230,10 @@ func _ready() -> void:
 	shown = _state_now()
 	for fig in figures.values():
 		fig.snap_to(_spot_pos(fig.fighter, shown.places[fig.fighter.id]))
+	# 2188.4 Teil 2 (Chef 05.12., 21:40: „A“): wo das Bild die Figuren aufstellt, beginnt die Ebene (bis 2188.5)
+	if mars._ebene_an():
+		for fig in figures.values():
+			mars.arena_punkte[fig.fighter.id] = stelle_fest[fig.fighter.id][1]
 	_umriss_messen.call_deferred()
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
