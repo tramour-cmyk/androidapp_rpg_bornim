@@ -500,10 +500,10 @@ var blicke := {}
 ## Seed der Ebene aus dem Würfel des Kampfs (Regelseite 7: ein Seed je Kampf), ohne Würfel 1
 static func fuer(m: RefCounted) -> RefCounted:
 	var sd := 1
-	var d = m.get("dice")
+	var d: Variant = m.get("dice")
 	if d != null and d.get("rng") is RandomNumberGenerator:
 		sd = int(d.rng.seed)
-	var e = load("res://regeln/ebene.gd").new(sd)
+	var e: RefCounted = load("res://regeln/ebene.gd").new(sd)
 	e.mars = m
 	return e
 
@@ -512,7 +512,7 @@ func _sync() -> void:
 	for f: Figur in figuren:
 		blicke[f.id] = f.blick
 	figuren.clear()
-	for x in mars.all:
+	for x: Variant in mars.all:
 		if not x.standing():
 			continue
 		var key := Arena.modell(x)
