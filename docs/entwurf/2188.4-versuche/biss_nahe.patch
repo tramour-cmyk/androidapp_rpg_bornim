@@ -1,0 +1,34 @@
+diff --git a/godot/kampf/figur.gd b/godot/kampf/figur.gd
+index 2e16ba99ae..1c5a6fdf61 100644
+--- a/godot/kampf/figur.gd
++++ b/godot/kampf/figur.gd
+@@ -1766,7 +1766,9 @@ func _partei_blick(dt: float) -> void:
+ 	# 2179-Ü50 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“) und
+ 	# 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
+ 	# und nur der Kopf blickt (Leute.KopfDreher), darüber die Wende mit Schritten
+-	if absf(rest) > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da():
++	# wolf_mess_438/wege_15894 (Lauf 47411290219): keine Wende beginnen, wenn ein Angreifer schon nah ist (BISS_NAHE); weiter weg
++	# dreht der Held wie bisher zum Feind (blick_2179, Lauf 47388350627: Sperre im ganzen Anlauf ließ ihn schräg stehen)
++	if absf(rest) > deg_to_rad(PARTEI_WENDE_MIN) and _wende_da() and not _angreifer_nah():
+ 		var n := _wende_von(rest)
+ 		if n != "":
+ 			var k: PackedFloat32Array = _wende_kurve[n]
+@@ -1783,6 +1785,18 @@ func _partei_blick(dt: float) -> void:
+ 		rotation.y = Leute.drehe(rotation.y, blick, Leute.DREH_STEH * dt)     # ohne Drehbewegung (Figur ohne Kaufkörper) nach und nach
+ 
+ 
++
++## wolf_mess_438: ein Gegner im Angriff auf diese Figur ist näher als BISS_NAHE (Rand zu Rand)
++func _angreifer_nah() -> bool:
++	if kampfort == null:
++		return false
++	var nahe: float = float(OS.get_environment("BISS_NAHE")) if OS.has_environment("BISS_NAHE") else BISS_NAHE
++	for o: Variant in kampfort.figures.values():
++		if o != self and o.fighter.side != fighter.side and o.aim == self and o.lunging() and o.clearance(position) < nahe:
++			return true
++	return false
++const BISS_NAHE := 1.0
++
+ ## 2199: Gangarten der Partei (im Gehen dreht der Rumpf zum Weg wie bisher)
+ func _ist_gang(a: String) -> bool:
+ 	return a.contains("Gehen") or a.contains("Walk") or a.contains("Rennen") or a.contains("Zurück") or a.contains("Run")
