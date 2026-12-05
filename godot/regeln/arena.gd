@@ -106,7 +106,9 @@ static func angriffe_von(key: String) -> Array:
 	for n: String in je[k]:
 		var a: Dictionary = A["angriffsarten"][n].duplicate()
 		a["name"] = n
-		var eig: Dictionary = A.get("reichweite_je_figur", {}).get(k.split(":")[0] if not k.begins_with("held:") and not k.begins_with("soeldner:") else k, {})
+		# 2188.4: je Kit eigene Zahl (Skelett:speer), sonst die der Art
+		var rjf: Dictionary = A.get("reichweite_je_figur", {})
+		var eig: Dictionary = rjf.get(k, rjf.get(k.split(":")[0] if not k.begins_with("held:") and not k.begins_with("soeldner:") else k, {}))
 		if eig.has(n):
 			a["reichweite"] = float(eig[n])
 		out.append(a)

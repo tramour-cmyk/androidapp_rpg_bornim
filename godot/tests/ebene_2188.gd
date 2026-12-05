@@ -118,19 +118,20 @@ func _angriff() -> Array:
 		"Goblin (Schwerthieb 1,0) trifft bei Lücke %.2f; Wolf (Biss 0,4) bei Lücke %.2f nicht; Held trifft den Kobold bei Lücke %.2f nicht" % [e.luecke_vorn(g, h), e.luecke_vorn(w, h), e.luecke_vorn(h, k)])
 	# Linie trifft das erste Ziel (Prüfer 2188.2-Ü6): der Kobold steht so nah, dass sein Speer (1,5) den Helden ohne den Goblin träfe;
 	# Gegenprobe dieselbe Stellung ohne Goblin in einer zweiten Ebene (Fall angriff_ohne): trifft
+	# 2188.4 (Messung 05.12.): der Kobold reicht gemessen (Speer 0,61) nicht mehr über den Goblin; dieselbe Probe mit dem Speer des Skeletts
 	var kp := Vector2(0.6, 0.0)
-	var k2 := e.neu("kobold2", "FOES", "Kobold", kp)
+	var k2 := e.neu("kobold2", "FOES", "Skelett:speer", kp)
 	e.log_start()
 	var a4 := e.angriff(k2, h)
 	var l4 := e.luecke_vorn(k2, h)
 	var r4 := float(Ebene.bester(k2)["reichweite"])
 	var o := _neu("angriff_ohne")
 	var ho := o.neu("held", "PARTY", HELD, Vector2(-1.5, 0.0))
-	var ko := o.neu("kobold2", "FOES", "Kobold", kp)
+	var ko := o.neu("kobold2", "FOES", "Skelett:speer", kp)
 	o.log_start()
 	var a5 := o.angriff(ko, ho)
 	ok("Angriff", not a4 and a5 and l4 <= r4 + Ebene.GLEICH and _sauber(e) == "",
-		"Speer des Kobolds (%.1f) bei Lücke %.2f zum Helden: mit dem Goblin dazwischen kein Treffer (Linie, erstes Ziel), ohne Goblin Treffer" % [r4, l4])
+		"Speer des Skeletts (%.2f) bei Lücke %.2f zum Helden: mit dem Goblin dazwischen kein Treffer (Linie, erstes Ziel), ohne Goblin Treffer" % [r4, l4])
 	return e.protokoll + o.protokoll
 
 
@@ -185,10 +186,12 @@ func _ausweichen() -> Array:
 func _flucht() -> Array:
 	var e := _neu("flucht")
 	var h := e.neu("held", "PARTY", HELD, Vector2(-1.0, 0.0))
-	var r := e.neu("ratte", "FOES", "Riesenratte", Vector2(0.1, 1.5))
-	r.blick = PI
+	# 2188.4 (Messung 05.12.): die gemessene Ratte ist 1,4 m lang und stößt sich am alten Platz beim Drehen am Hindernis; sie steht
+	# darum schon zum Rand gewandt, das Hindernis liegt gerade vor ihr
+	var r := e.neu("ratte", "FOES", "Riesenratte", Vector2(0.1, 0.3))
+	r.blick = PI / 2.0
 	e.neu("wolf", "FOES", "Wolf", Vector2(1.4, -1.6))
-	e.hindernisse.append({"p": Vector2(0.1, 2.9), "r": 0.6, "weg": true, "schuss": true, "deckung": true, "hoehe": 1.5})
+	e.hindernisse.append({"p": Vector2(0.1, 2.6), "r": 0.6, "weg": true, "schuss": true, "deckung": true, "hoehe": 1.5})
 	e.log_start()
 	var schritte := [0]
 	var leer := ""
@@ -397,6 +400,13 @@ func _kampf(art: String, sd: int) -> Array:
 					var kt := Ebene.kapsel(t)
 					var naechst := Geometry2D.get_closest_point_to_segment(f.p, kt[0], kt[1])
 					var winkel := absf(rad_to_deg(u.angle_to(naechst - f.p))) if naechst.distance_to(f.p) > Ebene.GLEICH else 0.0
+					# 2188.4 (Messung 05.12.): der kleinste Winkel zur Form (Strecke mit Halbmesser), nicht zur nächsten Stelle der Mittellinie;
+					# große und breite Formen (Spinne r 0,80, Fledermaus 1,7 m Flügel) ragen in den Bogen
+					for i in 21:
+						var q: Vector2 = (kt[0] as Vector2).lerp(kt[1], i / 20.0)
+						var dq := q.distance_to(f.p)
+						var wq := 0.0 if dq <= float(kt[2]) else maxf(0.0, absf(rad_to_deg(u.angle_to(q - f.p))) - rad_to_deg(asin(float(kt[2]) / dq)))
+						winkel = minf(winkel, wq)
 					var grenze := 90.0 if String(a["form"]) == "linie" else maxf(absf(float(a["von"])), absf(float(a["bis"]))) + 15.0
 					var weit := Arena.punkt_kapsel(f.p, kt) - float(kt[2]) - float(f.k["vorn"])
 					if weit > float(a["reichweite"]) + 0.01 or winkel > grenze:
