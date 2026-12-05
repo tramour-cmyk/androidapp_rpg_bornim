@@ -78,15 +78,28 @@ func _kampf() -> void:
 				lang = (a as Vector3).length(); achse_y = (a as Vector3).normalized(); achse_o = gl * bx.get_center()
 	if lang < 1.0:
 		print("STAB1516 Kampf: kein Stab in der Hand (längstes Stück %.2f m)" % lang); fehler += 1; return
+	# 4.4.1 (05.12.): Lage der Hand erst nach allen Schichten (R235; feste Faust dreht die Hand); hält die rechte Hand den Stab in der
+	# festen Faust, zählt das Loch der Faust als Mitte (Handgelenk und Knöchel liegen beim dicken Schaft weiter weg)
+	var nach := []
+	var loch := {}
+	var ff := sk.get_node_or_null("FesteFaust")
+	var lies := func():
+		nach.assign(range(sk.get_bone_count()).map(func(i): return sk.get_bone_global_pose(i)))
+		if ff: loch["r"] = sk.global_transform * Tragen.faust_waffe(sk, "r", ff.welche).origin
+	sk.skeleton_updated.connect(lies)
+	await process_frame
+	await process_frame
+	sk.skeleton_updated.disconnect(lies)
 	for s in ["r", "l"]:
 		var pts := []
 		for n in ["hand_", "index_01_", "middle_01_", "ring_01_", "pinky_01_", "index_02_", "middle_02_", "ring_02_", "pinky_02_"]:
 			var b := sk.find_bone(n + s)
-			if b >= 0: pts.append(sk.global_transform * sk.get_bone_global_pose(b).origin)
+			if b >= 0: pts.append(sk.global_transform * (nach[b] as Transform3D).origin)
 		if pts.is_empty(): continue
 		var mitte := Vector3.ZERO
 		for q in pts: mitte += q
 		mitte /= pts.size()
+		if loch.has(s): mitte = loch[s]
 		var v: Vector3 = mitte - achse_o
 		var d := (v - achse_y * v.dot(achse_y)).length()
 		print("STAB1516 Kampf Hand %s: Stab (%.2f m) %.1f cm neben der Faustmitte" % [s, lang, d * 100.0])
