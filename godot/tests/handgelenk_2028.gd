@@ -97,6 +97,13 @@ func _hand(name: String, m: Node3D) -> void:
 	if _posen.is_empty():
 		m.queue_free()
 		return
+	# 4.4.1 (05.12.): die Waffe in der Hand verdeckt (feste Stabfaust: der Schaft liegt vor der Faust); Netze ohne Haut, Lage nach allen Schichten
+	var wtri := PackedVector3Array()
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var me := mi as MeshInstance3D
+		if me.skin != null or me.mesh == null or not me.is_visible_in_tree(): continue
+		var Tm := sk.global_transform.affine_inverse() * me.global_transform
+		for f in me.mesh.get_faces(): wtri.append(Tm * f)
 	var lage := _haut(netz, _posen)
 	var V: PackedVector3Array = lage[0]; var N: PackedVector3Array = lage[1]
 	var dir := Vector3(0, -sin(deg_to_rad(NEIGUNG)), -cos(deg_to_rad(NEIGUNG)))
@@ -125,7 +132,8 @@ func _hand(name: String, m: Node3D) -> void:
 				var i0: int = netz["tri"][t]
 				if not haut[netz["lage"][i0]]: continue
 				var fn := (V[netz["tri"][t + 1]] - V[i0]).cross(V[netz["tri"][t + 2]] - V[i0])
-				if fn.dot(dir) <= 0.0: rs[Vector2i(ix, iy)] = true   # Wicklung der Kaufnetze (glTF): Vorderseite zeigt längs des Blicks
+				if fn.dot(dir) <= 0.0 and not _verdeckt(wtri, von, Geometry3D.segment_intersects_triangle(von, von + dir * 2.0, V[i0], V[netz["tri"][t + 1]], V[netz["tri"][t + 2]])):
+					rs[Vector2i(ix, iy)] = true   # Wicklung der Kaufnetze (glTF): Vorderseite zeigt längs des Blicks
 		# ein Loch ist eine Fläche: nur Bildpunkte mit einem Nachbarn, der auch in die Hand zeigt; einzelne Punkte, an denen der Strahl
 		# die Umrisslinie streift, zählen nicht (nach der Behebung an Rowena 2 je Hand, einzeln, Rand über 5 cm entfernt)
 		var nb := 0
@@ -140,6 +148,13 @@ func _hand(name: String, m: Node3D) -> void:
 	print("HAND2028 %s: %d Bildpunkte in die Hand (%s)" % [name, n, ", ".join(je)])
 	m.queue_free()
 	await process_frame
+
+# liegt ein Dreieck der Waffe zwischen Kamera und Treffer?
+func _verdeckt(wtri: PackedVector3Array, von: Vector3, bis) -> bool:
+	if bis == null: return false
+	for w in range(0, wtri.size(), 3):
+		if Geometry3D.segment_intersects_triangle(von, bis, wtri[w], wtri[w + 1], wtri[w + 2]) != null: return true
+	return false
 
 # nächster Treffer längs dir (alle Lagen, beide Seiten) -> [Dreieck]
 func _erster(V: PackedVector3Array, netz: Dictionary, g: Dictionary, von: Vector3, dir: Vector3, weit: float) -> Array:
