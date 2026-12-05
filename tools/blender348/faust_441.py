@@ -5,6 +5,8 @@
 # (Punkte im Rahmen der Hand, Handlängen) für godot/daten/faust_einhand.json; dazu drei Bilder.
 # Aufruf: ORDNER=<mit held.glb (daten/held_BAUER_M.bin) und schwert.glb (daten/waffen/longsword_anker_sword.bin)> bl/bin/python -I
 #   faust_441.py -- '{"tag":"e0.75","rr":0.026,"rd":0.03,"daumen":[0.0,0],"eng":0.75}'
+# Stab (4.4.1, 05.12.): dickerer Schaft, die Waffe in WAFFE (Datei im ORDNER), Ursprung des Modells in der Mitte des Schafts:
+#   '{"tag":"stab","rg":0.0175,"rr":0.032,"rd":0.036,"daumen":[0.0,0],"eng":0.75,"waffe":"stab.glb","mitte_griff":0.0,"versatz":0.006}'
 import bpy, sys, math, json, os
 from mathutils import Vector, Matrix, Quaternion
 S = os.environ["ORDNER"]
@@ -20,13 +22,13 @@ lh = (m - h).length
 x = (m - h).normalized(); y = (i - k); y = (y - x * y.dot(x)).normalized(); z = x.cross(y)
 R = Matrix((x, y, z)).transposed()
 # Griff wie die Pakete ihn in die Hand legen (tragen.gd GRIFF_PUNKT/GRIFF_ACHSE), Mitte des Griffs an der Faust
-gp = h + R @ (Vector((0.99, -0.09, -0.33)) * lh)
+gp = h + R @ (Vector((0.99, -0.09, -0.33)) * lh) - z * A.get("versatz", 0.0)   # dickerer Schaft: Achse um so viel weiter von der Handflaeche
 ga = (R @ Vector((0.26, 0.96, 0.02))).normalized()
-RG = 0.0115   # Griffhalbmesser Langschwert Stufe 1 (Ecken am Griff 1,1 cm)
+RG = A.get("rg", 0.0115)   # Griffhalbmesser Langschwert Stufe 1 (Ecken am Griff 1,1 cm)
 # Schwert: Griff von -0,062 bis 0,041; die Faust mittig auf den freien Griff
-mitte_griff = -0.01
+mitte_griff = A.get("mitte_griff", -0.01)
 vor = list(bpy.data.objects)
-bpy.ops.import_scene.gltf(filepath=S + "/schwert.glb")
+bpy.ops.import_scene.gltf(filepath=S + "/" + A.get("waffe", "schwert.glb"))
 sw = [o for o in bpy.data.objects if o not in vor and o.parent is None]
 # Faustmitte (Knöchel) laengs der Achse: Mittel der Knöchel
 kn = (i + k) * 0.5

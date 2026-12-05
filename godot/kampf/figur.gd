@@ -706,13 +706,14 @@ func _arm_kauf(gleich := false) -> void:
 		_idle()
 
 
-## 4.4.1 Weg 2: die Einhandwaffe der rechten Hand in der festen Faust (kampf/feste_faust.gd); sonst bleibt alles wie bisher
+## 4.4.1 Weg 2: die Einhandwaffe (05.12.: auch der Stab) der rechten Hand in der festen Faust (kampf/feste_faust.gd); sonst wie bisher
 func _feste_faust(sk: Skeleton3D, main: String) -> void:
 	if sk.has_node("FesteFaust"):
 		var alt := sk.get_node("FesteFaust")
 		sk.remove_child(alt)
 		alt.queue_free()
-	if main == "" or _waffenhand() == "L" or Tragen.gang_von(main, false) != "einhand" or Tragen.faust_daten().is_empty():
+	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" else ("stab" if Tragen.art_von(main) == "stab" else "")
+	if main == "" or _waffenhand() == "L" or welche == "" or Tragen.faust_daten(welche).is_empty():
 		return
 	for at in sk.find_children("*", "BoneAttachment3D", true, false):
 		if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
@@ -720,6 +721,8 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.name = "FesteFaust"
 			ff.waffe = at.get_child(0) as Node3D
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
+			ff.welche = welche
+			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
 

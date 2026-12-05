@@ -99,6 +99,14 @@ func _process_modification() -> void:
 	if gang != "":
 		_paket(sk, ih)
 		return
+	# 4.4.1 Stab (05.12.): feste Stabfaust; die Hand wird so gestellt, dass der Schaft durch das Loch der Faust läuft (Loch und Achse im
+	# Raum des Handknochens, aus der Datei; sie hängen nur an den Knöcheln, also fest an der Hand)
+	var stab_fest := art == "stab" and not faust_daten("stab").is_empty()
+	if stab_fest:
+		var hb := sk.get_bone_global_pose(ih)
+		var T := faust_waffe(sk, seite, "stab")
+		griff = hb.affine_inverse() * T.origin
+		achse = (hb.basis.orthonormalized().inverse() * T.basis.y).normalized()
 	var pos: float = anim.current_animation_position if anim and bew != "" else 0.0
 	var dt := 0.0
 	if bew == zuletzt and anim and bew != "":
@@ -146,7 +154,7 @@ func _process_modification() -> void:
 			d = (oc * 0.6 + vc * 0.8 + ac * 0.08).normalized()
 			if rennt: d = (oc * 0.35 + vc * 0.94 + ac * 0.08).normalized()   # Messung 417: im Rennen schwingt der Unterarm vor, 5 cm im Bogen
 	_arm(sk, iu, il, ih, P, d, vc, oc, ac)
-	var mitte := _faust_zu(sk, ih, d)
+	var mitte := sk.get_bone_global_pose(ih) * griff if stab_fest and faust_feste(sk, seite, "stab") else _faust_zu(sk, ih, d)
 	# Waffe an die Faust
 	var hg := sk.get_bone_global_pose(ih)
 	var pf := hg * griff
@@ -479,15 +487,18 @@ static func _zeige(sk: Skeleton3D, i: int, k: int, Z: Vector3) -> void:
 # Blender gestellt (tools/blender348/faust_441.py, Langschwert Stufe 1). Die Datei nennt je Fingerglied, wo sein Ende liegt, im Rahmen der
 # Hand (Handgelenk, Mittelfinger-, Zeige- und Kleinfingerknöchel; Handlängen), dazu die Lage der Waffe. Nichts wird am Griff gesucht.
 const FAUST_DATEI := "res://daten/faust_einhand.json"
+# Stab (4.4.1, 05.12.): eigene feste Faust für den dickeren Schaft (3,5 cm), gleiches Werkzeug, gleiche Regeln
+const FAUST_DATEIEN := {"einhand": FAUST_DATEI, "stab": "res://daten/faust_stab.json"}
 const FEST := "einhand_fest"   # Griffart der festen Faust: nur Einhandwaffen (gang_von „einhand“, „schild“), nicht Stab, Bogen, Zweihand
-static var _faust_d = null
-static func faust_daten() -> Dictionary:
-	if _faust_d == null:
-		_faust_d = {}
-		if FileAccess.file_exists(FAUST_DATEI):
-			var j = JSON.parse_string(FileAccess.get_file_as_string(FAUST_DATEI))
-			if j is Dictionary: _faust_d = j
-	return _faust_d
+static var _faust_d := {}
+static func faust_daten(welche := "einhand") -> Dictionary:
+	if not _faust_d.has(welche):
+		_faust_d[welche] = {}
+		var datei := String(FAUST_DATEIEN.get(welche, ""))
+		if datei != "" and FileAccess.file_exists(datei):
+			var j = JSON.parse_string(FileAccess.get_file_as_string(datei))
+			if j is Dictionary: _faust_d[welche] = j
+	return _faust_d[welche]
 
 # Rahmen der Hand im Skelettraum, Achsen in Handlängen; links gespiegelt (die Datei gilt rechts)
 static func faust_rahmen(sk: Skeleton3D, s: String) -> Transform3D:
@@ -501,8 +512,8 @@ static func faust_rahmen(sk: Skeleton3D, s: String) -> Transform3D:
 
 static func _v(a: Array) -> Vector3: return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
-static func faust_feste(sk: Skeleton3D, s: String) -> bool:
-	var d := faust_daten()
+static func faust_feste(sk: Skeleton3D, s: String, welche := "einhand") -> bool:
+	var d := faust_daten(welche)
 	if d.is_empty() or sk.find_bone("hand_" + s) < 0: return false
 	var F := faust_rahmen(sk, s)
 	var glieder: Array = d["glieder"]
@@ -527,8 +538,8 @@ static func faust_feste(sk: Skeleton3D, s: String) -> bool:
 	return true
 
 # Lage der Waffe in der festen Faust (Skelettraum, Größe der Waffe im Verhältnis zur Hand wie in Blender)
-static func faust_waffe(sk: Skeleton3D, s: String) -> Transform3D:
-	var d := faust_daten()
+static func faust_waffe(sk: Skeleton3D, s: String, welche := "einhand") -> Transform3D:
+	var d := faust_daten(welche)
 	var F := faust_rahmen(sk, s)
 	var ms := F.basis.x.length() / float(d.get("handlaenge", 0.113))
 	var y := (F.basis * _v(d["waffe_schaft"])).normalized()

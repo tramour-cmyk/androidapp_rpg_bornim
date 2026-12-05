@@ -51,19 +51,23 @@ func _run() -> void:
 			var fr := HeldFigur.faust(sk, "r")
 			# 453.1: die Hand so, wie man sie sieht (nach der Atemschicht), wie die Waffe am Knochen; sonst 2–3 cm daneben
 			var nach := {}
-			var fest: bool = sk.has_node("FesteFaust")   # 4.4.1 Weg 2: Einhandwaffe in der festen Faust (kampf/feste_faust.gd)
+			var fest: bool = sk.has_node("FesteFaust")   # 4.4.1 Weg 2: Einhandwaffe in der festen Faust (kampf/feste_faust.gd), 05.12. auch der Stab
+			var welche: String = sk.get_node("FesteFaust").welche if fest else ""
 			var merk := func():
 				nach["hand"] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_r"))
-				if fest: nach["soll"] = sk.global_transform * Tragen.faust_waffe(sk, "r").origin
+				if fest: nach["soll"] = sk.global_transform * Tragen.faust_waffe(sk, "r", welche).origin
 			sk.skeleton_updated.connect(merk)
 			await process_frame
 			await process_frame
 			sk.skeleton_updated.disconnect(merk)
 			var hand: Transform3D = nach.get("hand", sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_r")))
 			var soll: Vector3 = nach.get("soll", hand * (fr["griff"] as Vector3))
-			if Tragen.gang_von(String(fig.fighter.hero.main.id), false) == "einhand":
+			if Tragen.gang_von(String(fig.fighter.hero.main.id), false) == "einhand" or Tragen.art_von(String(fig.fighter.hero.main.id)) == "stab":
 				_check(fest, "%s: %s in der festen Faust (4.4.1)" % [k, fig.fighter.hero.main.id])
 			var d := waffe.global_position.distance_to(soll) if waffe else 9.0
+			if welche == "stab" and waffe:   # der Schaft läuft durch das Loch der Stabfaust: Abstand des Lochs von der Achse
+				var a := waffe.global_basis.y.normalized(); var v := soll - waffe.global_position
+				d = (v - a * v.dot(a)).length()
 			_check(d < 0.005, "%s: %s im Faustloch (%.3f m daneben)" % [k, fig.fighter.hero.main.id, d])
 			if String(fig.fighter.hero.main.id) in ["quarterstaff", "staff"]:     # Prüfer Film 403: Stab waagerecht auf den Nachbarn
 				var oben: float = (waffe.global_transform.basis.y.normalized()).dot(Vector3.UP)
