@@ -167,7 +167,7 @@ func _process_modification() -> void:
 	schaft_welt = dw
 	if waffe == null: return
 	if stab_fest and art == "bogen":   # 4.4.1: der Bogen liegt, wie die Faust ihn hält (Rücken zu den Fingern)
-		waffe.global_transform = G * faust_waffe(sk, seite, "bogen")
+		waffe.global_transform = G * bogen_waffe(sk, seite)
 		return
 	var x: Vector3
 	match art:
@@ -283,7 +283,7 @@ func _paket(sk: Skeleton3D, ih: int) -> void:
 	var welche := "einhand" if gang == "einhand" or gang == "schild" else ("bogen" if bogen else "")
 	if welche != "" and faust_feste(sk, seite, welche):
 		# 4.4.1 Weg 2: Einhandwaffe in der festen Faust, wie in Blender gestellt; Bogen links ebenso (eigene Faust, gespiegelt)
-		var T := faust_waffe(sk, seite, welche)
+		var T := bogen_waffe(sk, seite) if bogen else faust_waffe(sk, seite, welche)
 		faust_welt = G * T.origin; schaft_welt = (G.basis * T.basis.y).normalized()
 		if merken:
 			posen.resize(sk.get_bone_count())
@@ -541,6 +541,15 @@ static func faust_feste(sk: Skeleton3D, s: String, welche := "einhand") -> bool:
 		var pb := sk.get_bone_global_pose(pi).basis.orthonormalized() if pi >= 0 else Basis.IDENTITY
 		sk.set_bone_pose_rotation(i, (pb.inverse() * nb).get_rotation_quaternion())
 	return true
+
+# 4.4.1 Bogen: in der Faust aus Blender zeigt der Rücken zu den Fingern, die Sehne liegt dann 9 cm zum Handgelenk hin und lief durch
+# Handgelenk und Unterarm. Darum um die Achse des Griffs (Mitte bei Modell +X griff_quer) gedreht, bis der Rücken zum Handrücken zeigt;
+# die Sehne liegt neben der Handfläche, quer zum Unterarm
+static func bogen_waffe(sk: Skeleton3D, s: String) -> Transform3D:
+	var T := faust_waffe(sk, s, "bogen")
+	var c := Vector3(float(faust_daten("bogen").get("griff_quer", 0.0)), 0, 0)
+	var r := Basis(Vector3.UP, PI / 2.0 if s == "l" else -PI / 2.0)   # links ist Modell -Z der Handrücken (gespiegelter Rahmen)
+	return T * Transform3D(r, c - r * c)
 
 # Lage der Waffe in der festen Faust (Skelettraum, Größe der Waffe im Verhältnis zur Hand wie in Blender)
 static func faust_waffe(sk: Skeleton3D, s: String, welche := "einhand") -> Transform3D:

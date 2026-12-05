@@ -1,5 +1,5 @@
 {
- "quelle": "tools/blender348/faust_441.py (Chef 04.12.2026 \u201ees sieht jetzt mal nach einem Griff aus. Ja, bitte.\u201c)",
+ "quelle": "tools/blender348/faust_441.py (Chef 04.12.2026 „es sieht jetzt mal nach einem Griff aus. Ja, bitte.“)",
  "glieder": [
   {
    "knochen": "index_01",
@@ -138,5 +138,6 @@
   -0.00544
  ],
  "griff_halbmesser": 0.016,
- "handlaenge": 0.11303
+ "handlaenge": 0.11303,
+ "griff_quer": 0.0197
 }

@@ -135,7 +135,7 @@ for f in ("index", "middle", "ring", "pinky", "thumb"):
 o = sw[0].matrix_world
 spiel = {"quelle": "tools/blender348/faust_441.py (Chef 04.12.2026 „es sieht jetzt mal nach einem Griff aus. Ja, bitte.“)",
          "glieder": glieder, "waffe_ursprung": rahmen(o.translation), "waffe_schaft": richtung(o.to_3x3() @ Vector((0, 0, 1))),
-         "waffe_schneide": richtung(o.to_3x3() @ Vector((1, 0, 0))), "griff_halbmesser": RG, "handlaenge": round(lh, 5)}
+         "waffe_schneide": richtung(o.to_3x3() @ Vector((1, 0, 0))), "griff_halbmesser": RG, "handlaenge": round(lh, 5), "griff_quer": A.get("quer", 0.0)}
 json.dump(spiel, open("%s/faust_%s.json" % (S, TAG), "w"), indent=1)
 bpy.ops.object.mode_set(mode="OBJECT")
 # Ansicht: Hand und Schwert, Rest der Figur bleibt (wird abgeschnitten)

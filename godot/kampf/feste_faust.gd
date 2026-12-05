@@ -35,14 +35,14 @@ func _process_modification() -> void:
 			sk.set_bone_pose_rotation(ih, (pb.inverse() * nb).get_rotation_quaternion())
 			if welche == "bogen":   # 4.4.1: dazu um den Bogen gedreht, bis sein Rücken wie vorher liegt (nach außen und etwas vor)
 				var xs := kb0.basis.orthonormalized() * alt.basis.x
-				var x0 := Tragen.faust_waffe(sk, seite, welche).basis.x
+				var x0 := Tragen.bogen_waffe(sk, seite).basis.x
 				xs = (xs - soll * xs.dot(soll)).normalized(); x0 = (x0 - soll * x0.dot(soll)).normalized()
 				var w := atan2(x0.cross(xs).dot(soll), x0.dot(xs))
 				nb = Basis(soll, w) * sk.get_bone_global_pose(ih).basis.orthonormalized()
 				sk.set_bone_pose_rotation(ih, (pb.inverse() * nb).get_rotation_quaternion())
 	if not Tragen.faust_feste(sk, seite, welche): return
 	var kb := sk.get_bone_global_pose(knochen)
-	var T := Tragen.faust_waffe(sk, seite, welche)
+	var T := Tragen.bogen_waffe(sk, seite) if welche == "bogen" else Tragen.faust_waffe(sk, seite, welche)
 	if welche == "stab" or welche == "bogen":
 		var a := T.basis.y.normalized()
 		if welche == "stab": T.origin += a * a.dot(griff_alt - T.origin)

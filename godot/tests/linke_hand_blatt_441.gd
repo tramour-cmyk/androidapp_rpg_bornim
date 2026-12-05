@@ -8,6 +8,7 @@ const Probe = preload("res://kampf/probe.gd")
 var aus := OS.get_environment("AUS")
 var waffe := OS.get_environment("WAFFE")
 var cam: Camera3D
+var weg := []   # andere Figuren: vor jedem Bild aus (die Kampfanzeige blendet sie wieder ein)
 
 func _initialize() -> void: _lauf.call_deferred()
 
@@ -24,8 +25,16 @@ func _bild(name: String, ziel: Vector3, von: Vector3, fov: float) -> void:
 	cam.fov = fov
 	cam.global_position = ziel + von
 	cam.look_at(ziel, Vector3.UP if absf(von.normalized().y) < 0.9 else Vector3.FORWARD)
-	for i in 3: await process_frame
+	for i in 3:
+		for o in weg:
+			if is_instance_valid(o):
+				o.visible = false
+				if o.get("model") != null: o.model.visible = false
+		await process_frame
 	await RenderingServer.frame_post_draw
+	if OS.get_environment("PRUEF") != "":
+		for k in root.find_children("*", "Skeleton3D", true, false):
+			print("SK ", k.get_path(), " sichtbar ", (k as Node3D).is_visible_in_tree(), " ab ", cam.global_position.distance_to((k as Node3D).global_position))
 	var p := aus.path_join(name + ".png")
 	root.get_texture().get_image().save_png(p)
 	print("BILD ", p)
@@ -33,13 +42,14 @@ func _bild(name: String, ziel: Vector3, von: Vector3, fov: float) -> void:
 func _serie(tag: String, m: Node3D, sk: Skeleton3D) -> void:
 	var b := m.global_basis.orthonormalized()
 	var vorn := (b * Vector3.BACK).normalized(); var links := (b * Vector3.RIGHT).normalized()
-	var mitte := m.global_position + Vector3.UP * 0.9 * m.global_basis.get_scale().y
+	var mitte := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("pelvis")).origin if sk.find_bone("pelvis") >= 0 else m.global_position + Vector3.UP * 0.9
+	mitte.y = m.global_position.y + 0.9
 	await _bild(tag + "_vorn", mitte, vorn * 3.2 + Vector3.UP * 0.2, 40.0)
 	await _bild(tag + "_hinten", mitte, -vorn * 3.2 + Vector3.UP * 0.2, 40.0)
 	var h: Vector3 = await _hand(sk)
 	await _bild(tag + "_hand_vorn", h, vorn * 0.55, 30.0)
 	await _bild(tag + "_hand_aussen", h, links * 0.55, 30.0)
-	await _bild(tag + "_hand_oben", h, Vector3.UP * 0.55 + vorn * 0.05, 30.0)
+	await _bild(tag + "_hand_hinten", h, -vorn * 0.55 + Vector3.UP * 0.1, 30.0)
 
 func _lauf() -> void:
 	root.size = Vector2i(720, 720)
@@ -54,7 +64,11 @@ func _lauf() -> void:
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.environment.ambient_light_color = Color(0.6, 0.6, 0.6)
 	welt.add_child(env)
 	cam = Camera3D.new(); welt.add_child(cam); cam.current = true
-	var aus_r := {"OFF_HAND": {"base": waffe}, "MAIN_HAND": {"base": "longsword"}} if schild else {"MAIN_HAND": {"base": waffe}}
+	var bh := BrsHeld.neu("Mensch", herkunft)   # Kleidung wie im Hauptmenü (hauptmenue_helden.gd wahl)
+	bh.ausstatten()
+	var aus_r: Dictionary = bh.ausruestung.duplicate(true)
+	if schild: aus_r["OFF_HAND"] = {"base": waffe}
+	else: aus_r["MAIN_HAND"] = {"base": waffe}
 	var m := HeldFigur.baue({"herkunft": herkunft, "volk": "HUMAN", "aussehen": HeldFigur.vorgabe(herkunft), "ausruestung": aus_r}, [])
 	if m == null:
 		print("FEHLER ohne Held"); quit(1); return
@@ -80,10 +94,13 @@ func _lauf() -> void:
 		if fig.fighter.hero.get("main") != null: print("WAFFE ", wer, " ", fig.fighter.hero.main.id, " schild ", fig.fighter.hero.get("schild", ""))
 		p.fight.ui.visible = false
 		for id in p.fight.figures:
-			if id != wer: p.fight.figures[id].visible = false
+			if id != wer:   # andere Figuren weit weg (die Kampfanzeige blendet sie sonst wieder ein)
+				weg.append(p.fight.figures[id])
 		fig.set_process(false); fig.set_physics_process(false)
 		cam = Camera3D.new(); p.fight.add_child(cam); cam.current = true
 		var fsk := fig._find(fig.model, "Skeleton3D") as Skeleton3D
+		for k in p.fight.find_children("*", "Skeleton3D", true, false):
+			if k != fsk: weg.append(k)
 		var kampfbew := ""
 		for n in ["Hieb", "Schuss", "Abwehr"]:
 			if fig.anim.has_animation(n): kampfbew = n; break
@@ -93,6 +110,8 @@ func _lauf() -> void:
 			fig.anim.seek(fig.anim.get_animation(bew).length * 0.45, true); fig.anim.pause()
 			print("BEWEGUNG ", wer, " ", fig.anim.assigned_animation)
 			await _serie("kampf_%s_%s" % [wer, bew.to_lower()], fig.model, fsk)
+		p.fight.queue_free()   # der Kampfort hängt nicht unter der Probe
 		p.queue_free()
+		weg.clear()
 		await process_frame
 	quit(0)
