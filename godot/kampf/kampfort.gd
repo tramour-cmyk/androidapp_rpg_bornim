@@ -1564,6 +1564,10 @@ func _play_say(e: Dictionary) -> void:
 			add_child(fig)
 			figures[f.id] = fig
 			fig.snap_to(_spot_pos(f, e.places[f.id]))     # 2188.4 Teil 2: am Punkt der Regeln (Einlauf rechnet später die Ebene)
+			# mit dem Blick der Ebene (wege_15894: die gerufene Schnecke stand 85° daneben, ihr Heck lag im Weg der anderen)
+			if mars._ebene_an():
+				var ef = mars._ebene().finde(String(f.id))
+				fig.rotation.y = ebene_yaw(ef.blick if ef != null else (PI if f.side == "FOES" else 0.0))
 	var actor = e.actor
 	var target = e.target
 	var by = mars.find(actor) if actor != null else null
