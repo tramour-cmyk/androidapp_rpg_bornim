@@ -20,6 +20,7 @@ daten/*
 !daten/faust_stab.json
 !daten/faust_bogen.json
 !daten/faust_bogen_zwerg.json
+!daten/faust_schild.json
 !daten/klang/
 daten/klang/liste.json
 kampf/daten/

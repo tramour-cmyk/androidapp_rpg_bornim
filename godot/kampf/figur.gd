@@ -702,6 +702,7 @@ func _arm_kauf(gleich := false) -> void:
 				schild_faust.tief_grad = float(OS.get_environment("TIEF1014"))
 	_fackel_kauf(sk)
 	_feste_faust(sk, main)
+	_schild_fest(sk, off)
 	if anim:
 		_idle()
 
@@ -727,6 +728,31 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
 			ff.welche = welche
 			ff.seite = s_
+			ff.alt = ff.waffe.transform
+			sk.add_child(ff)
+			return
+
+
+## 4.4.1 Schild links (Chef 05.12., 22:5x „Ja“): Schild mit Griffstange (Tragen.SCHILD_STANGE) in der festen Faust wie unterwegs; das
+## Krümmen der Finger und der Knick im Handgelenk (SchildFaust) entfallen dann, das Abspreizen bei tiefer Parade bleibt
+func _schild_fest(sk: Skeleton3D, off: String) -> void:
+	if sk.has_node("SchildFesteFaust"):
+		var alt := sk.get_node("SchildFesteFaust")
+		sk.remove_child(alt)
+		alt.queue_free()
+	var fest := off in Tragen.SCHILD_STANGE and not Tragen.faust_daten("schild").is_empty() and _waffenhand() != "L"
+	if schild_faust != null:
+		schild_faust.fest = fest
+	if not fest:
+		return
+	for at in sk.find_children("*", "BoneAttachment3D", true, false):
+		if at.has_meta("was") and String(at.get_meta("was")) == off and at.get_child_count() > 0:
+			var ff = preload("res://kampf/feste_faust.gd").new()
+			ff.name = "SchildFesteFaust"
+			ff.waffe = at.get_child(0) as Node3D
+			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
+			ff.welche = "schild"
+			ff.seite = "l"
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
@@ -4273,6 +4299,7 @@ class SchildFaust extends SkeletonModifier3D:
 	var anim: AnimationPlayer     # 1014: wo die tiefe Parade gerade steht
 	var oberarm := -2
 	var tief_grad := TIEF_GRAD
+	var fest := false     # 4.4.1: Schild in der festen Faust (figur.gd _schild_fest), dann weder Knick noch Finger
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null:
@@ -4289,6 +4316,8 @@ class SchildFaust extends SkeletonModifier3D:
 				var pg := sk.get_bone_global_pose(sk.get_bone_parent(oberarm))
 				var ax := (pg.basis.inverse() * Vector3.BACK).normalized()
 				sk.set_bone_pose_rotation(oberarm, Quaternion(ax, deg_to_rad(tief_grad * w * w * (3.0 - 2.0 * w))) * sk.get_bone_pose_rotation(oberarm))
+		if fest:
+			return
 		if hand >= 0 and knick != Quaternion.IDENTITY:
 			sk.set_bone_pose_rotation(hand, sk.get_bone_pose_rotation(hand) * knick)
 		if glieder.is_empty():

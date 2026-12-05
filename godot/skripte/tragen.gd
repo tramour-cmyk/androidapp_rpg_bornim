@@ -330,6 +330,11 @@ func _schildarm(sk: Skeleton3D) -> void:
 		for i in sk.get_bone_count(): posen[i] = sk.get_bone_global_pose(i)
 	if waffe == null: return
 	var G := sk.global_transform
+	if stange and not faust_daten("schild").is_empty() and faust_feste(sk, "l", "schild"):   # 4.4.1: Faust an der Griffstange
+		var T := schild_waffe(sk, "l")
+		waffe.global_transform = G * T
+		faust_welt = G * T.origin; schaft_welt = (G.basis * T.basis.y).normalized()
+		return
 	var R := hand_rahmen(sk, "l")
 	var z := (G.basis * (R.basis * SCHILD_NORMALE)).normalized()
 	var y := (G.basis * R.basis.y).normalized()
@@ -499,7 +504,7 @@ const FAUST_DATEI := "res://daten/faust_einhand.json"
 # Zwerg (Chef 05.12. zu stab_menue_1516: „A“): die Zwergenhand ist 1,3-mal so groß, die Menschenfaust passte nicht (4,2 cm neben der
 # Faustmitte); eigene Faust an seiner Hand (held_DWARF_WALD_M), gewählt nach der Länge der Hand (faust_wahl)
 const FAUST_DATEIEN := {"einhand": FAUST_DATEI, "stab": "res://daten/faust_stab.json", "bogen": "res://daten/faust_bogen.json",
-	"bogen_zwerg": "res://daten/faust_bogen_zwerg.json"}
+	"bogen_zwerg": "res://daten/faust_bogen_zwerg.json", "schild": "res://daten/faust_schild.json"}
 const FEST := "einhand_fest"   # Griffart der festen Faust: nur Einhandwaffen (gang_von „einhand“, „schild“), nicht Stab, Bogen, Zweihand
 static var _faust_d := {}
 static func faust_daten(welche := "einhand") -> Dictionary:
@@ -566,6 +571,14 @@ static func bogen_waffe(sk: Skeleton3D, s: String) -> Transform3D:
 	var c := Vector3(float(faust_daten("bogen").get("griff_quer", 0.0)), 0, 0)
 	var r := Basis(Vector3.UP, (PI / 2.0 if s == "l" else -PI / 2.0) * bogen_sehne)   # links ist Modell -Z der Handrücken (gespiegelter Rahmen)
 	return T * Transform3D(r, c - r * c)
+
+# 4.4.1 Schild (Chef 05.12., 22:5x „Ja“): die Faust umschließt die Griffstange (kaufschild.py griffstange), das Brett am Handrücken.
+# Links gilt die Datei gespiegelt wie beim Einhänder (Bild 06.12.: Vorderseite außen, Brett am Handrücken)
+const SCHILD_STANGE := ["shield"]   # Schilde mit Griffstange (kaufschild.py griff)
+var stange := false   # Schild am Schildarm mit Griffstange: in der festen Faust
+static func schild_waffe(sk: Skeleton3D, s: String) -> Transform3D:
+	var T := faust_waffe(sk, s, "schild")
+	return T
 
 # Lage der Waffe in der festen Faust (Skelettraum, Größe der Waffe im Verhältnis zur Hand wie in Blender)
 static func faust_waffe(sk: Skeleton3D, s: String, welche := "einhand") -> Transform3D:

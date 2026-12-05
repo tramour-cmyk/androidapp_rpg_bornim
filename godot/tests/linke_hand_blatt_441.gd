@@ -47,6 +47,12 @@ func _serie(tag: String, m: Node3D, sk: Skeleton3D) -> void:
 	await _bild(tag + "_vorn", mitte, vorn * 3.2 + Vector3.UP * 0.2, 40.0)
 	await _bild(tag + "_hinten", mitte, -vorn * 3.2 + Vector3.UP * 0.2, 40.0)
 	var h: Vector3 = await _hand(sk)
+	if waffe.contains("shield"):   # die Hand liegt hinter dem Brett: von oben, unten und von innen (zwischen Schild und Körper)
+		var innen := mitte - h; innen.y = 0; innen = innen.normalized()
+		await _bild(tag + "_hand_vorn", h, Vector3.UP * 0.5 + innen * 0.12, 30.0)
+		await _bild(tag + "_hand_aussen", h, Vector3.DOWN * 0.5 + innen * 0.12, 30.0)
+		await _bild(tag + "_hand_hinten", h, innen * 0.16 + vorn * 0.12 + Vector3.UP * 0.05, 60.0)
+		return
 	await _bild(tag + "_hand_vorn", h, vorn * 0.55, 30.0)
 	await _bild(tag + "_hand_aussen", h, links * 0.55, 30.0)
 	await _bild(tag + "_hand_hinten", h, -vorn * 0.55 + Vector3.UP * 0.1, 30.0)
@@ -76,11 +82,13 @@ func _lauf() -> void:
 	welt.add_child(m)
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 	var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
-	for bew in ([] if OS.get_environment("MESSEN") != "" else ["Stehen", "Gehen"]):
+	if schild:   # unterwegs trägt der Held den Schild auf dem Rücken (417a); am Arm nur im Hauptmenü (Schildarm)
+		HauptmenueHelden.waffen_in_die_hand(m, sk, ap, aus_r, "Stehen")
+	for bew in ([] if OS.get_environment("MESSEN") != "" else (["Stehen"] if schild else ["Stehen", "Gehen"])):
 		ap.play(bew); await process_frame
 		ap.seek(ap.get_animation(bew).length * 0.3, true); ap.pause()
 		print("BEWEGUNG ", ap.assigned_animation)
-		await _serie("unterwegs_" + bew.to_lower(), m, sk)
+		await _serie(("menue_" if schild else "unterwegs_") + bew.to_lower(), m, sk)
 	welt.queue_free()
 	await process_frame
 	# Kampf
@@ -91,6 +99,8 @@ func _lauf() -> void:
 		await process_frame
 		if waffe == "longbow":   # die Probe ROGUE trägt den Kurzbogen; für das Blatt Held und Söldner mit Langbogen
 			for t in ["hero", "merc"]: p.tables.probe[p.hero_cls][t].hero.main.id = "longbow"
+		if schild:   # die Probe FIGHTER trägt den Rundschild; für das Blatt Held und Söldner mit [waffe]
+			for t in ["hero", "merc"]: p.tables.probe[p.hero_cls][t].hero.schild = waffe
 		p._start(1)
 		for i in 6: await process_frame
 		var fig = p.fight.figures.get(wer)
@@ -104,11 +114,17 @@ func _lauf() -> void:
 		var fsk := fig._find(fig.model, "Skeleton3D") as Skeleton3D
 		for k in p.fight.find_children("*", "Skeleton3D", true, false):
 			if k != fsk: weg.append(k)
+		if OS.get_environment("VERGLEICH") != "":   # Schild: alte Lage (_hold) gegen die feste Faust
+			var sf = fsk.get_node_or_null("SchildFesteFaust")
+			if sf != null:
+				await process_frame; await process_frame
+				var a0: Transform3D = sf.alt; var a1: Transform3D = sf.waffe.transform
+				print("VERGLEICH %s: Vorderseite %.0f°, oben %.0f°, Ursprung %.1f cm" % [wer, rad_to_deg(a0.basis.z.angle_to(a1.basis.z)), rad_to_deg(a0.basis.y.angle_to(a1.basis.y)), a0.origin.distance_to(a1.origin) * 100])
 		var kampfbew := ""
 		for n in ["Hieb", "Schuss", "Abwehr"]:
 			if fig.anim.has_animation(n): kampfbew = n; break
 		if OS.get_environment("MESSEN") != "":   # Abstand der Waffe zum Körper samt Kleidung, ohne die tragende Hand (TragProbe), je Bewegung
-			var ff = fsk.get_node_or_null("FesteFaust")
+			var ff = fsk.get_node_or_null("SchildFesteFaust" if schild else "FesteFaust")   # Schild: das Brett zum Körper
 			var wn: Node3D = ff.waffe if ff != null else null
 			if wn == null: print("FEHLER keine feste Faust"); continue
 			var pkt := TragProbe.proben(wn); var netze := TragProbe.netze_von(fig.model); var ohne := TragProbe.hand_knochen(fsk, ff.seite)

@@ -24,7 +24,7 @@ os.makedirs(OUT, exist_ok=True)
 # Größe: Drachenschild 72 cm hoch wie unser bisheriger Kampfschild (waffen.py build_shield 56 × 72), rund 60 cm wie der Rundschild.
 SCHILDE = [
     dict(kennung='shield', nr=2, paket='Omie', datei='sm_shield_kite.obj', vorn=(0, -1), oben=(2, 1), ruecken=-0.05, groesse=0.72,
-         sonne=True),
+         sonne=True, griff=True),
     dict(kennung='round_shield', nr=15, paket='PolyMech', datei='open_sides_round_Shield.fbx', vorn=(2, 1), oben=(1, 1), ruecken=0.0,
          groesse=0.60),
 ]
@@ -130,6 +130,72 @@ def sonne(o):
     return o
 
 
+# 4.4.1 (Chef 05.12., 22:5x „Ja“): statt Lederklotz (Drachenschild) bzw. flacher Leiste 1,3 cm vom Brett (Rundschild) eine runde
+# Griffstange, die die feste Faust umschließt (daten/faust_schild.json, faust_441.py): senkrecht (oben zum Daumen wie bisher), Mitte
+# GRIFF_ABSTAND hinter dem Brett, frei GRIFF_FREI lang, an den Enden Stege zum Brett; Farbe wie der alte Griff (UV bzw. Eckfarbe)
+GRIFF_R = 0.015
+GRIFF_ABSTAND = 0.057
+GRIFF_FREI = 0.11
+GRIFF_STEG = 0.02
+
+
+def griffstange(o, e):
+    import bmesh
+    from math import pi, cos, sin
+    me = o.data
+    bm = bmesh.new(); bm.from_mesh(me)
+    uv = bm.loops.layers.uv.active
+    ca = bm.loops.layers.float_color.get('albedo')
+    xb, zb = e.get('griff_feld', (0.09, 0.25))
+    # der alte Griff: die losen Teile (verbundene Flächen) hinter dem Brett in der Mitte
+    alt = []; frei = set(bm.faces)
+    while frei:
+        f = frei.pop(); teil = [f]; st = [f]
+        while st:
+            for e_ in st.pop().edges:
+                for g in e_.link_faces:
+                    if g in frei: frei.discard(g); teil.append(g); st.append(g)
+        vs = {v for g in teil for v in g.verts}
+        if max(v.co.y for v in vs) > 0.01 and all(v.co.y > -0.003 and abs(v.co.x) < xb and abs(v.co.z) < zb for v in vs): alt += teil
+    farbe = uv_alt = None
+    if alt:
+        f0 = max(alt, key=lambda f: f.calc_area())
+        if uv: uv_alt = sum((l[uv].uv for l in f0.loops), Vector((0, 0))) / len(f0.loops)
+        if ca: farbe = tuple(f0.loops[0][ca])
+        mi = alt[0].material_index
+    else:
+        mi = 0
+    bmesh.ops.delete(bm, geom=alt, context='FACES')
+    # Rückseite des Bretts neben dem alten Griff (Omie: 3,1 cm hinter dem Ursprung); die Stange steht GRIFF_ABSTAND dahinter
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromBMesh(bm)
+    tr = [bvh.ray_cast(Vector((x, 1.0, z)), Vector((0, -1, 0)))[0] for x in (-xb - 0.01, xb + 0.01) for z in (-0.05, 0.0, 0.05)]
+    brett = max(t.y for t in tr if t is not None) if any(tr) else 0.0
+    neu = []
+    L = GRIFF_FREI / 2 + GRIFF_STEG
+    n = 12
+    # Stange längs Z, Mitte (0, GRIFF_ABSTAND, 0)
+    ringe = [[bm.verts.new((GRIFF_R * cos(2 * pi * k / n), brett + GRIFF_ABSTAND + GRIFF_R * sin(2 * pi * k / n), z)) for k in range(n)] for z in (-L, L)]
+    for k in range(n):
+        neu.append(bm.faces.new([ringe[0][k], ringe[0][(k + 1) % n], ringe[1][(k + 1) % n], ringe[1][k]]))
+    neu.append(bm.faces.new(list(reversed(ringe[0])))); neu.append(bm.faces.new(ringe[1]))
+    # Stege: Quader vom Brett bis hinter die Stange, an beiden Enden
+    for z0, z1 in ((-L, -L + GRIFF_STEG), (L - GRIFF_STEG, L)):
+        x = GRIFF_R * 0.9; y0 = brett - 0.003; y1 = brett + GRIFF_ABSTAND + GRIFF_R * 0.9
+        q = [bm.verts.new(c) for c in ((-x, y0, z0), (x, y0, z0), (x, y1, z0), (-x, y1, z0), (-x, y0, z1), (x, y0, z1), (x, y1, z1), (-x, y1, z1))]
+        for i in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            neu.append(bm.faces.new([q[j] for j in i]))
+    bmesh.ops.recalc_face_normals(bm, faces=neu)
+    for f in neu:
+        f.material_index = mi
+        for l in f.loops:
+            if uv and uv_alt is not None: l[uv].uv = uv_alt
+            if ca and farbe: l[ca] = farbe
+    bm.to_mesh(me); bm.free(); me.update()
+    e['griff_mitte'] = brett + GRIFF_ABSTAND
+    print('GRIFF', e['kennung'], dict(brett_cm=round(brett * 100, 2), mitte_cm=round((brett + GRIFF_ABSTAND) * 100, 2), alt_flaechen=len(alt), neu_flaechen=len(neu), uv=uv_alt is not None, farbe=farbe is not None))
+
+
 def finde(muster):
     return kaufquelle.finde(KAUF, muster, 'SCHILD')
 
@@ -204,6 +270,10 @@ def bau(e):
     o.name = e['kennung']
     neu = [v.co for v in me.vertices]
     lo = [min(v[i] for v in neu) for i in range(3)]; hi = [max(v[i] for v in neu) for i in range(3)]
+    if e.get('griff'):
+        griffstange(o, e)
+        neu = [v.co for v in me.vertices]
+        lo = [min(v[i] for v in neu) for i in range(3)]; hi = [max(v[i] for v in neu) for i in range(3)]
     dr = sum(len(pg.vertices) - 2 for pg in me.polygons)
     if e.get('sonne'):
         o = sonne(o); me = o.data

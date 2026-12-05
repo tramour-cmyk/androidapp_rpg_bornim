@@ -4,6 +4,7 @@
 # Bogen links (4.4.1, Chef 05.12., 23:0x: mit gedrehter Hand „die Hand und der Arm völlig verdreht“): die Hand bleibt, wie die Bewegung sie
 # hält, der Bogen liegt, wie die Faust ihn hält (Tragen.bogen_waffe); so in Stehen, Hieb, Ausholen, Abwehr, Treffer 7 cm und mehr frei
 # von Körper und Kleidung (tests/linke_hand_blatt_441.gd MESSEN)
+# Schild links (05.12.): Faust an der Griffstange (Tragen.schild_waffe), eigener Knoten „SchildFesteFaust“ neben dem der Waffe.
 # Stab (05.12.): eigene Faust (daten/faust_stab.json); der Schaft läuft durch das Loch, gefasst auf der Höhe wie vorher (_hold).
 extends SkeletonModifier3D
 
@@ -14,7 +15,10 @@ var welche := "einhand"      # Faust aus Tragen.FAUST_DATEIEN
 var alt := Transform3D()     # Stab: Lage der Waffe am Knochen vor der festen Faust (Höhe, auf der die Hand den Schaft fasst)
 
 func _process(_dt: float) -> void:
-	if get_parent() != null and get_index() != get_parent().get_child_count() - 1: get_parent().move_child(self, -1)
+	var e := get_parent()
+	if e == null: return
+	for i in range(get_index() + 1, e.get_child_count()):   # zuletzt, nur hinter anderen festen Fäusten (Schild links) darf sie stehen
+		if e.get_child(i).get_script() != get_script(): e.move_child(self, -1); return
 
 func _process_modification() -> void:
 	var sk := get_skeleton()
@@ -37,7 +41,7 @@ func _process_modification() -> void:
 			sk.set_bone_pose_rotation(ih, (pb.inverse() * nb).get_rotation_quaternion())
 	if not Tragen.faust_feste(sk, seite, welche): return
 	var kb := sk.get_bone_global_pose(knochen)
-	var T := Tragen.bogen_waffe(sk, seite) if welche == "bogen" else Tragen.faust_waffe(sk, seite, welche)
+	var T := Tragen.bogen_waffe(sk, seite) if welche == "bogen" else (Tragen.schild_waffe(sk, seite) if welche == "schild" else Tragen.faust_waffe(sk, seite, welche))
 	if welche == "stab":
 		var a := T.basis.y.normalized()
 		T.origin += a * a.dot(griff_alt - T.origin)
