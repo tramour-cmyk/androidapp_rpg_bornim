@@ -713,7 +713,11 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 		sk.remove_child(alt)
 		alt.queue_free()
 	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" else ("stab" if Tragen.art_von(main) == "stab" else "")
-	if main == "" or _waffenhand() == "L" or welche == "" or Tragen.faust_daten(welche).is_empty():
+	var s_ := "r"
+	if _waffenhand() == "L":     # 4.4.1 Bogen links: eigene feste Faust, die linke Hand gespiegelt
+		welche = "bogen" if Tragen.art_von(main) == "bogen" else ""
+		s_ = "l"
+	if main == "" or welche == "" or Tragen.faust_daten(welche).is_empty():
 		return
 	for at in sk.find_children("*", "BoneAttachment3D", true, false):
 		if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
@@ -722,6 +726,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.waffe = at.get_child(0) as Node3D
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
 			ff.welche = welche
+			ff.seite = s_
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return

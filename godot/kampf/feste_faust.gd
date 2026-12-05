@@ -18,7 +18,8 @@ func _process_modification() -> void:
 	if sk == null or waffe == null or not is_instance_valid(waffe) or knochen < 0: return
 	var griff_alt := Vector3.ZERO
 	var soll := Vector3.ZERO
-	if welche == "stab":
+	if welche == "stab" or welche == "bogen":
+		# 4.4.1 Bogen links (05.12.): steht wie vorher (_hold), die Hand dreht sich wie beim Stab; gefasst am Griff (keine Höhe)
 		# der Stab steht wie vorher (_hold, Prüfer Film 403: nicht waagerecht auf den Nachbarn): die Hand dreht sich, bis das Loch der Faust
 		# längs dieses Schafts liegt; gefasst auf der Höhe wie vorher
 		var kb0 := sk.get_bone_global_pose(knochen)
@@ -32,11 +33,18 @@ func _process_modification() -> void:
 			var pi := sk.get_bone_parent(ih)
 			var pb := sk.get_bone_global_pose(pi).basis.orthonormalized() if pi >= 0 else Basis.IDENTITY
 			sk.set_bone_pose_rotation(ih, (pb.inverse() * nb).get_rotation_quaternion())
+			if welche == "bogen":   # 4.4.1: dazu um den Bogen gedreht, bis sein Rücken wie vorher liegt (nach außen und etwas vor)
+				var xs := kb0.basis.orthonormalized() * alt.basis.x
+				var x0 := Tragen.faust_waffe(sk, seite, welche).basis.x
+				xs = (xs - soll * xs.dot(soll)).normalized(); x0 = (x0 - soll * x0.dot(soll)).normalized()
+				var w := atan2(x0.cross(xs).dot(soll), x0.dot(xs))
+				nb = Basis(soll, w) * sk.get_bone_global_pose(ih).basis.orthonormalized()
+				sk.set_bone_pose_rotation(ih, (pb.inverse() * nb).get_rotation_quaternion())
 	if not Tragen.faust_feste(sk, seite, welche): return
 	var kb := sk.get_bone_global_pose(knochen)
 	var T := Tragen.faust_waffe(sk, seite, welche)
-	if welche == "stab":
+	if welche == "stab" or welche == "bogen":
 		var a := T.basis.y.normalized()
-		T.origin += a * a.dot(griff_alt - T.origin)
+		if welche == "stab": T.origin += a * a.dot(griff_alt - T.origin)
 		if a.dot(soll) < 0.0: T.basis = T.basis * Basis(Vector3.RIGHT, PI)   # Modell oben bleibt oben (Kopf eines Zauberstabs)
 	waffe.transform = kb.affine_inverse() * T

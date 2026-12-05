@@ -5,6 +5,8 @@
 # (Punkte im Rahmen der Hand, Handlängen) für godot/daten/faust_einhand.json; dazu drei Bilder.
 # Aufruf: ORDNER=<mit held.glb (daten/held_BAUER_M.bin) und schwert.glb (daten/waffen/longsword_anker_sword.bin)> bl/bin/python -I
 #   faust_441.py -- '{"tag":"e0.75","rr":0.026,"rd":0.03,"daumen":[0.0,0],"eng":0.75}'
+# Bogen links (4.4.1, 05.12.): Griff 3,2 cm, seine Mitte 1,97 cm vor dem Ursprung (+X, Rücken); die linke Hand nimmt die Faust gespiegelt:
+#   '{"tag":"bogen","rg":0.016,"rr":0.0305,"rd":0.0345,"daumen":[0.0,0],"eng":0.75,"waffe":"bogen.glb","mitte_griff":0.0,"versatz":0.0045,"quer":0.0197}'
 # Stab (4.4.1, 05.12.): dickerer Schaft, die Waffe in WAFFE (Datei im ORDNER), Ursprung des Modells in der Mitte des Schafts:
 #   '{"tag":"stab","rg":0.0175,"rr":0.032,"rd":0.036,"daumen":[0.0,0],"eng":0.75,"waffe":"stab.glb","mitte_griff":0.0,"versatz":0.006}'
 import bpy, sys, math, json, os
@@ -35,7 +37,7 @@ kn = (i + k) * 0.5
 t_kn = (kn - gp).dot(ga)
 sx = (R @ Vector((1, 0, 0))); sx = (sx - ga * sx.dot(ga)).normalized()
 B = Matrix((sx, ga.cross(sx) * -1, ga)).transposed()
-ursprung = gp + ga * (t_kn - mitte_griff)
+ursprung = gp + ga * (t_kn - mitte_griff) - sx * A.get("quer", 0.0)   # Bogen: Mitte des Griffs liegt im Modell bei +X (waffen.py at(0))
 for o in sw: o.matrix_world = Matrix.Translation(ursprung) @ B.to_4x4()
 def zum_griff(p):
     t = (p - gp).dot(ga); return gp + ga * t, t

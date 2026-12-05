@@ -101,10 +101,10 @@ func _process_modification() -> void:
 		return
 	# 4.4.1 Stab (05.12.): feste Stabfaust; die Hand wird so gestellt, dass der Schaft durch das Loch der Faust läuft (Loch und Achse im
 	# Raum des Handknochens, aus der Datei; sie hängen nur an den Knöcheln, also fest an der Hand)
-	var stab_fest := art == "stab" and not faust_daten("stab").is_empty()
+	var stab_fest := (art == "stab" or art == "bogen") and not faust_daten(art).is_empty()   # 4.4.1: Bogen links ebenso
 	if stab_fest:
 		var hb := sk.get_bone_global_pose(ih)
-		var T := faust_waffe(sk, seite, "stab")
+		var T := faust_waffe(sk, seite, art)
 		griff = hb.affine_inverse() * T.origin
 		achse = (hb.basis.orthonormalized().inverse() * T.basis.y).normalized()
 	var pos: float = anim.current_animation_position if anim and bew != "" else 0.0
@@ -154,7 +154,7 @@ func _process_modification() -> void:
 			d = (oc * 0.6 + vc * 0.8 + ac * 0.08).normalized()
 			if rennt: d = (oc * 0.35 + vc * 0.94 + ac * 0.08).normalized()   # Messung 417: im Rennen schwingt der Unterarm vor, 5 cm im Bogen
 	_arm(sk, iu, il, ih, P, d, vc, oc, ac)
-	var mitte := sk.get_bone_global_pose(ih) * griff if stab_fest and faust_feste(sk, seite, "stab") else _faust_zu(sk, ih, d)
+	var mitte := sk.get_bone_global_pose(ih) * griff if stab_fest and faust_feste(sk, seite, art) else _faust_zu(sk, ih, d)
 	# Waffe an die Faust
 	var hg := sk.get_bone_global_pose(ih)
 	var pf := hg * griff
@@ -166,6 +166,9 @@ func _process_modification() -> void:
 	var dw := (G.basis * d).normalized()
 	schaft_welt = dw
 	if waffe == null: return
+	if stab_fest and art == "bogen":   # 4.4.1: der Bogen liegt, wie die Faust ihn hält (Rücken zu den Fingern)
+		waffe.global_transform = G * faust_waffe(sk, seite, "bogen")
+		return
 	var x: Vector3
 	match art:
 		"bogen": x = G.basis * -vc              # Ruecken des Bogens nach hinten, die Sehne vorn (hinten schnitt sie den Unterarm, Messung 417)
@@ -277,9 +280,10 @@ func _paket(sk: Skeleton3D, ih: int) -> void:
 			if w > 1e-3: dn = d.slerp(dn, wz / w).normalized()
 			zwei_winkel = wz
 			d = dn
-	if (gang == "einhand" or gang == "schild") and faust_feste(sk, seite):
-		# 4.4.1 Weg 2: Einhandwaffe in der festen Faust, wie in Blender gestellt
-		var T := faust_waffe(sk, seite)
+	var welche := "einhand" if gang == "einhand" or gang == "schild" else ("bogen" if bogen else "")
+	if welche != "" and faust_feste(sk, seite, welche):
+		# 4.4.1 Weg 2: Einhandwaffe in der festen Faust, wie in Blender gestellt; Bogen links ebenso (eigene Faust, gespiegelt)
+		var T := faust_waffe(sk, seite, welche)
 		faust_welt = G * T.origin; schaft_welt = (G.basis * T.basis.y).normalized()
 		if merken:
 			posen.resize(sk.get_bone_count())
@@ -488,7 +492,8 @@ static func _zeige(sk: Skeleton3D, i: int, k: int, Z: Vector3) -> void:
 # Hand (Handgelenk, Mittelfinger-, Zeige- und Kleinfingerknöchel; Handlängen), dazu die Lage der Waffe. Nichts wird am Griff gesucht.
 const FAUST_DATEI := "res://daten/faust_einhand.json"
 # Stab (4.4.1, 05.12.): eigene feste Faust für den dickeren Schaft (3,5 cm), gleiches Werkzeug, gleiche Regeln
-const FAUST_DATEIEN := {"einhand": FAUST_DATEI, "stab": "res://daten/faust_stab.json"}
+# Bogen links (4.4.1, 05.12.): eigene Faust für den Bogengriff (3,2 cm), die linke Hand wie die rechte gespiegelt (faust_rahmen)
+const FAUST_DATEIEN := {"einhand": FAUST_DATEI, "stab": "res://daten/faust_stab.json", "bogen": "res://daten/faust_bogen.json"}
 const FEST := "einhand_fest"   # Griffart der festen Faust: nur Einhandwaffen (gang_von „einhand“, „schild“), nicht Stab, Bogen, Zweihand
 static var _faust_d := {}
 static func faust_daten(welche := "einhand") -> Dictionary:
