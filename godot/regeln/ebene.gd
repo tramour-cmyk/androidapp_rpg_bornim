@@ -349,6 +349,25 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 	return Vector2.INF
 
 
+## 2188.4 Teil 2 (Chef 05.12.: Bild nimmt Ebene-Maße): Abstand Mitte zu Mitte, an dem [f] [t] angreift (wie platz_finden aus seiner
+## Richtung, halbe Reichweite hinein) plus Absetzen; ohne Nahangriff INF
+func angriffsplatz(f: Figur, t: Figur, mit_absetzen := true) -> float:
+	var a := bester(f)
+	if a.is_empty():
+		return INF
+	var d := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+	var lo := 0.0
+	var hi := 8.0
+	for j in 16:
+		var m := 0.5 * (lo + hi)
+		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel(t)) < 0.0:
+			lo = m
+		else:
+			hi = m
+	var ab := float(W()["absetzen_schritte"]) * float(W()["schritt_m"]) if mit_absetzen and f.setzt_ab else 0.0
+	return hi + float(a["reichweite"]) * 0.5 + ab
+
+
 ## Heranrücken (Regelseite 5): kürzester freier Weg zum Platz am Ziel, Schritt für Schritt, bis der Angriff trifft; höchstens [weg]
 ## Schritte (Drehen zieht ab). Gibt die Zahl der Schritte zurück
 func heranruecken(f: Figur, t: Figur, weg: int) -> int:

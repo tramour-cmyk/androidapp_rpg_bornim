@@ -1378,7 +1378,16 @@ func _versatz_frei(grund: String, lang: float, t0: float) -> float:
 
 # Prüfer Runde 25: Blick und Rumpf wurden nur bei der Ansage gerichtet; rückte das Ziel danach auf seinen Platz, sah der Wolf
 # daneben (Hals 52° bei Ziel 35°). In Ruhe darum jedes Bild neu.
+var _dbg_p := Vector3.INF
+var _dbg_tw = null
 func _process(_dt: float) -> void:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id) if fighter else false:
+		if _dbg_p != Vector3.INF and _dbg_p.distance_to(position) > 0.005:
+			print("2188.4 BEWEGT %s Bild %d %s anim %s gang %s tween %s" % [fighter.id, Engine.get_process_frames(), position, anim.current_animation if anim else "", gang, tween != null and tween.is_running()])
+		_dbg_p = position
+		if tween != _dbg_tw:
+			_dbg_tw = tween
+			print("2188.4 TWEEN neu %s Bild %d gang %s home %s pos %s" % [fighter.id, Engine.get_process_frames(), gang, home, position])
 	_shake()
 	if not paws.is_empty():
 		_paw_shadow_update()
@@ -1935,7 +1944,7 @@ func _face_sanft() -> void:
 		# 1588 Ü3 (dreh_1072 Seed 9 SLUGS Bild 689: der Held ging dicht an der Flanke der Schnecke vorbei, die Kapsel seines Wegs und
 		# er selbst sperrten den Schwenk 4 s lang; Sokrates 01.12., 09:33): der Tritt auch bei der Kapsel, bis DREH_TRITT 0,32 (0,24 reichte nicht)
 		var beiseite := Vector3.INF
-		if eng != "" and fighter.monster != null and not flieht and Engine.get_process_frames() >= _tritt_ab:
+		if eng != "" and fighter.monster != null and not flieht and Engine.get_process_frames() >= _tritt_ab and not _ebene_bild():
 			beiseite = _dreh_tritt(r0, dw, grenze_d)
 			if beiseite == Vector3.INF:
 				_tritt_ab = Engine.get_process_frames() + 10     # Suche nicht in jedem Bild (Handy)
@@ -2056,6 +2065,8 @@ func _dreh_ab() -> void:
 
 
 func glide_to(p: Vector3, eigener_zug := false) -> void:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s %s" % [fighter.id, "glide_to", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	if p.is_equal_approx(home):
 		return
 	home = p
@@ -2268,6 +2279,8 @@ func _gangart(way: float) -> String:
 ## (_turn_home). Versperrt ein Stehender den Weg, wartet er, solange ein anderer geht (WARTE_MAX mal), sonst bleibt er stehen.
 ## Kein Umweg, kein Bogen (alt: _detour, Dubins-Bogen 348.12f r3, Kurve 682, Ausweichen 717/438/1453). Gibt die Dauer (s) zurück.
 func _walk_home(skip = null) -> float:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s %s" % [fighter.id, "_walk_home", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	# 1589.4 (DESIGN-GEGNER.md 5): Untote und Krogg gehen nicht vom Feind weg heim; sie bleiben, wo sie stehen
 	if fighter.monster != null and not flieht and not Arena.setzt_ab(String(fighter.monster.get("id", ""))):
 		# auch nicht zuletzt (wege_15894 25.11.: Wiedergänger quer heim, am Ende 0,1 m vom Helden weg): daheim am nächsten am Feind
@@ -2530,6 +2543,8 @@ func _stand_frei(p: Vector3, ziel) -> bool:
 ## bleibt er abgesetzt stehen und greift von dort wieder an (kein langes Rückwärtsgehen, Chef 08:58)
 var platz_neu := false     # 717.1 A: glide_to hat einen neuen Platz vorgemerkt, der Gegner rückt in seinem Zug dorthin
 func zurueck_in_reihe() -> float:     # 778: gibt die Dauer zurück (0: geht nicht)
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "zurueck_in_reihe", Engine.get_process_frames()])
 	if not _bleib_717() or down or not platz_neu or (tween and tween.is_running()) or _platz_besetzt():
 		return 0.0
 	platz_neu = false
@@ -2573,6 +2588,8 @@ func _blick_daheim() -> float:
 
 
 func _turn_home() -> float:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "_turn_home", Engine.get_process_frames()])
 	bahn = []
 	_abgesetzt = false
 	var r := rotation.y
@@ -2596,7 +2613,7 @@ func _turn_home() -> float:
 		# tritt er erst ganz beiseite und dreht dann
 		# 2179 (wege_15894 SKELETONS nach Mischen mit main: skel3 trat daheim zweimal beiseite, 0,16 und 0,42 m vom Helden weg, „stur“):
 		# Untote und Krogg setzen sich nicht ab (Arena.setzt_ab), auch nicht mit dem Tritt; sie drehen gekürzt wie vor 2154
-		if k < 1.0 and not flieht and Arena.setzt_ab(String(fighter.monster.get("id", ""))):
+		if k < 1.0 and not flieht and Arena.setzt_ab(String(fighter.monster.get("id", ""))) and not _ebene_bild():
 			var erst := false
 			var beiseite := _dreh_tritt(r, dw, g0, false, true)
 			if beiseite == Vector3.INF:
@@ -2798,6 +2815,8 @@ const WECHSEL_LANGSAM := 0.5     # langsamer als halbes Schritttempo laufen die 
 ## sich löst, dann zurück an den alten Platz
 var _seite_von := Vector3.INF
 func zur_seite(nach: Vector3, angreifer: Variant) -> void:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "zur_seite", Engine.get_process_frames()])
 	var v := _wechsel_mps(true)
 	if v <= 0.0 or down:
 		return
@@ -3648,6 +3667,8 @@ func strike(other, e: Dictionary) -> int:
 	sprung_bereit = false
 	# 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): mit Schritten der Ebene spielt er nur diese, ohne eigenen Platz
 	var schritte: Array = (e.get("wege", {}) as Dictionary).get(fighter.id, [])
+	if OS.get_environment("SCHAU_2188") != "":
+		print("2188.4 strike %s an %s: Schritte %s, cue %s" % [fighter.id, other.fighter.id, schritte.map(func(x): return String(x.h)), e.get("cue")])
 	if schritte.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
 		if fighter.monster != null:
 			nach_biss = true
@@ -3656,7 +3677,17 @@ func strike(other, e: Dictionary) -> int:
 				pouncing = false
 		else:
 			_schnaufen(1.0)
-		return ebene_spielen(schritte, other, leap)
+		return ebene_spielen(schritte, other, leap, e.get("roll") != null and Mars.ist_angriff(e.roll) and not e.roll[4])
+	if _ebene_bild() and kampfort.has_method("_arena"):
+		# 2188.4 Teil 2: die Ebene gab keinen Angriff (etwa die Spinne: in den Regeln Fernkampf, im Bild ein Biss); er greift an, wo er
+		# steht, ohne eigenen Weg
+		var hier: Vector2 = kampfort._arena(position)
+		var b: float = (kampfort._arena(other.position) - hier).angle()
+		var st: Array = [{"h": "angriff", "p": hier, "b": b}]
+		if fighter.monster != null:
+			nach_biss = true
+		_schnaufen(1.0)
+		return ebene_spielen(st, other, leap, e.get("roll") != null and Mars.ist_angriff(e.roll) and not e.roll[4])
 	if kauf:
 		_schnaufen(1.0)
 		# 438 (Prüfer Film r2: Klinge 31,2 s durch Wolf 2 ohne Treffer): daneben bleibt der Held VERFEHLT_M weiter weg
@@ -3792,7 +3823,9 @@ func strike(other, e: Dictionary) -> int:
 ## Blick der Ebene; „absetzen“ geht rückwärts mit dem Blick der Ebene (nie den Rücken). Danach ist der letzte Punkt daheim. Gibt wie
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
-func ebene_spielen(schritte: Array, other, leap := false) -> int:
+func ebene_spielen(schritte: Array, other, leap := false, daneben := false) -> int:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s %s" % [fighter.id, "ebene_spielen", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	if down or schritte.is_empty():
 		return 0
 	_dreh_ab()
@@ -3830,7 +3863,7 @@ func ebene_spielen(schritte: Array, other, leap := false) -> int:
 			t += _ebene_wende(yaw, yb)
 			yaw = yb
 			t_anlauf = t
-			var r: Array = _ebene_angriff(other, leap)
+			var r: Array = _ebene_angriff(other, leap, von, daneben)
 			if auf < 0.0:
 				auf = t + float(r[1])
 			t += float(r[0])
@@ -3850,8 +3883,15 @@ func ebene_spielen(schritte: Array, other, leap := false) -> int:
 	return 0 if auf < 0.0 else int(auf * 1000.0 / 0.42)
 
 
+## 2188.4 Teil 2: rechnet die Ebene die Plätze? Dann tritt keiner im Bild eigens beiseite (Drehtritt 1588), er steht auf ihrem Punkt
+func _ebene_bild() -> bool:
+	return kampfort != null and "mars" in kampfort and kampfort.mars != null and kampfort.mars._ebene_an()
+
+
 ## 2188.4 Teil 2: zurück an den Punkt der Ebene (home) nach einer Bewegung, die die Ebene nicht kennt (Ausweichen)
 func _zum_punkt() -> void:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s %s" % [fighter.id, "_zum_punkt", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	_dreh_ab()
 	if tween and tween.is_running():
 		tween.kill()
@@ -3893,7 +3933,7 @@ func _ebene_wende(von: float, nach: float) -> float:
 
 ## 2188.4 Teil 2: Weg über [pts] ab [von]: vorwärts mit Blick in Gehrichtung (vorher die Wende), oder [rueck] rückwärts mit dem Blick
 ## [yb] der Ebene; gibt [Dauer, Blick am Ende] zurück
-func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float) -> Array:
+func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, yaws := []) -> Array:
 	var lang := 0.0
 	var a := von
 	for q: Vector3 in pts:
@@ -3924,6 +3964,8 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float) ->
 	else:
 		var d0: Vector3 = pts[0] - von
 		var y0 := atan2(d0.x, d0.z) if Vector2(d0.x, d0.z).length() > 0.01 else yaw
+		if yaws.size() == pts.size():     # 2188.4 Teil 2: der Blick der Ebene (zum Ziel), nicht die Wegrichtung (wege_15894 durch)
+			y0 = float(yaws[0])
 		t += _ebene_wende(yaw, y0)
 		yaw = y0
 		if fighter.monster == null:
@@ -3950,23 +3992,31 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float) ->
 	var ziele := pts.duplicate()
 	var start := von
 	var dreh := not rueck
+	var ya: Array = [yaw] + yaws if yaws.size() == pts.size() and not rueck else []
 	tween.tween_method(func(x: float):
 		var s := _rampe(x, tl, r) * lang
 		var p := start
 		var vor := start
+		var j := 0
 		for q: Vector3 in ziele:
+			j += 1
 			var l := Vector2(q.x - p.x, q.z - p.z).length()
 			if s <= l or q == ziele[ziele.size() - 1]:
 				vor = p
-				p = p.lerp(q, clampf(s / maxf(l, 0.0001), 0.0, 1.0))
-				if dreh and l > 0.01:
+				var fr := clampf(s / maxf(l, 0.0001), 0.0, 1.0)
+				p = p.lerp(q, fr)
+				if not ya.is_empty():
+					rotation.y = lerp_angle(float(ya[j - 1]), float(ya[j]), fr)
+				elif dreh and l > 0.01:
 					rotation.y = lerp_angle(rotation.y, atan2(q.x - vor.x, q.z - vor.z), 0.25)
 				break
 			s -= l
 			p = q
 		position = p, 0.0, tl, tl)
 	t += tl
-	if not rueck:
+	if not ya.is_empty():
+		yaw = float(ya[ya.size() - 1])
+	elif not rueck:
 		var e: Vector3 = pts[pts.size() - 1] - (pts[pts.size() - 2] if pts.size() > 1 else von)
 		if Vector2(e.x, e.z).length() > 0.01:
 			yaw = atan2(e.x, e.z)
@@ -3974,7 +4024,7 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float) ->
 
 
 ## 2188.4 Teil 2: die Angriffsbewegung am Punkt (ohne eigenen Weg); gibt [Dauer, Zeit bis zum Aufschlag] zurück
-func _ebene_angriff(other, leap: bool) -> Array:
+func _ebene_angriff(other, leap: bool, von := Vector3.INF, daneben := false) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
 	if fighter.monster == null:
@@ -4008,7 +4058,18 @@ func _ebene_angriff(other, leap: bool) -> Array:
 		ausholer.fest = true
 		auf = maxf(0.0, auf - t0 / maxf(float(tempo.get("Hieb", 1.0)), 0.1))
 		bl -= t0
+	# 2188.4 Teil 2 (Chef 05.12., 19:46: „Ja, dann mach das so“, Vorstoß im Angriff): der Umriss der Ebene ist breiter als der Körper
+	# (Arme, Schild), die Zähne sitzen hinter der Schnauzenspitze; darum stößt die Angriffsbewegung bis zum Aufschlag vor, bis Zähne oder
+	# Klinge am Körper des Ziels sind (daneben knapp davor), und kehrt bis zu ihrem Ende auf den Punkt der Ebene zurück
+	var vor := _vorstoss(other, nm, von, daneben)
 	var nm_a := nm
+	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
+	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
+	var t_hin_s := 0.0
+	if schritte:
+		var yv := atan2(vor.x, vor.z)
+		t_hin_s = float(_ebene_weg(von, yv, [von + vor], false, yv)[0])
+		auf += t_hin_s
 	tween.tween_callback(func():
 		gang = "hieb"
 		if OS.get_environment("SCHAU_2188") != "" and other != null:
@@ -4020,8 +4081,77 @@ func _ebene_angriff(other, leap: bool) -> Array:
 			schlag_kommt = false
 		else:
 			_play(nm_a, 0.08))
-	tween.tween_interval(bl)
+	if schritte:
+		tween.tween_interval(bl)
+		var yv := atan2(vor.x, vor.z)
+		bl += t_hin_s + float(_ebene_weg(von + vor, yv, [von], true, yv)[0])
+	elif vor.length() > 0.02 and von != Vector3.INF:
+		var t_hin := clampf(auf, 0.1, bl)
+		var t_zur := maxf(bl - t_hin, VORSTOSS_ZURUECK_S)
+		tween.tween_property(self, "position", von + vor, t_hin).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tween.tween_property(self, "position", von, t_zur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		bl = t_hin + t_zur
+	else:
+		tween.tween_interval(bl)
 	return [bl, auf]
+
+
+## 2188.4 Teil 2: so weit (Welt, waagerecht) stößt der Angriff [nm] von [von] zum Ziel vor, damit er am Körper ankommt; nur vorwärts,
+## höchstens VORSTOSS_MAX. Abstände wie bisher beim Biss (_bite_plan), Hieb (_hieb) und Schlag des Helden (348.7)
+const VORSTOSS_MAX := 1.0
+const VORSTOSS_ZURUECK_S := 0.25
+func _vorstoss(other, nm: String, von: Vector3, daneben: bool) -> Vector3:
+	if other == null or von == Vector3.INF:
+		return Vector3.ZERO
+	var flat := Vector3(other.position.x - von.x, 0.0, other.position.z - von.z)
+	if flat.length() < 0.01:
+		return Vector3.ZERO
+	var dir := flat.normalized()
+	var stand := flat.length()
+	if fighter.monster == null:
+		stand = HERO_R + other.body_r() + HERO_REACH + (HIEB_VOR if _ss() else 0.0) + (VERFEHLT_M if daneben else 0.0)
+	elif bite.has(nm):
+		stand = other.vorne(-dir, ZUNGE.has(art()), hoehe_oben()) + float(bite[nm][0]) * model.scale.x - float(SCHNAUZE_NAEHER.get(art(), 0.0))
+		if other.has_method("blockt") and other.blockt():
+			stand += ABWEHR_VOR
+		if other.has_method("stab_kapseln") and not other.stab_kapseln().is_empty():
+			stand += STAB_LUFT
+		if daneben:
+			stand += BISS_DANEBEN if hoehe_oben() < BISS_KLEIN_M else VERFEHLT_M
+		else:
+			stand -= BISS_TIEF
+	elif nm == "Hieb" or nm == "Prankenhieb":
+		var h: Array = pranke if nm == "Prankenhieb" else hieb
+		if h.size() >= 1:
+			stand = other.body_r() - AXT_IM_RAND + float(h[0]) * model.scale.x + (VERFEHLT_M if daneben else 0.0)
+	# wie _bite_plan/_hieb (709): der Weg von Zähnen oder Klinge durch die Bewegung gegen den Körper des Ziels; Körper, Schild und Klinge
+	# des Ziels bleiben dabei frei. Ohne gemessenen Weg der Abstand oben
+	var bw := 0.0
+	if bite.has(nm):
+		bw = deg_to_rad(float(bite[nm][2]))
+	elif nm == "Hieb" and fighter.monster != null and hieb.size() >= 3:
+		bw = deg_to_rad(float(hieb[2]))
+	var bb: Array = _hieb_bahn(nm, bw) if not (nm == "Hieb" and fighter.monster != null and not traegt().any(func(g): return g[2] != "" and not String(g[2]).to_lower().contains("shield"))) else []
+	if not bb.is_empty():
+		var biss := bite.has(nm)
+		var soll: float = ((BISS_DANEBEN if hoehe_oben() < BISS_KLEIN_M else VERFEHLT_M) if daneben else -BISS_TIEF) if biss else (VERFEHLT_M if daneben else -HIEB_TIEF)
+		var hind: Array = other.schild_kapseln() + (other.klingen_kapseln() + other.stab_kapseln() if biss else [])
+		var pl: Array = hieb_plan(bb, other.koerper(), other.position, dir, soll, BISS_LUFT if biss else HIEB_KOERPER_LUFT, hind)
+		if float(pl[2]) > 0.0:
+			stand = float(pl[0])
+	var weit := clampf(flat.length() - stand, 0.0, VORSTOSS_MAX)
+	# Untote und Krogg setzen sich nicht ab (wege_15894 stur): kein Vorstoß, sie schlagen vom Punkt der Ebene
+	if fighter.monster != null and not Arena.setzt_ab(String(fighter.monster.get("id", ""))):
+		weit = 0.0
+	# nicht in andere Figuren hinein (wege_15894 durch)
+	var yv := atan2(dir.x, dir.z)
+	while weit > 0.02 and kampfort and kampfort.figures.values().any(func(x): return x != self and x != other and x.visible and not x.down \
+			and Arena.kapsel_abstand(kapsel_bei(Vector2(von.x + dir.x * weit, von.z + dir.z * weit), yv), x.umriss_kapsel()) < 0.0):
+		weit -= 0.05
+	weit = maxf(weit, 0.0)
+	if OS.get_environment("SCHAU_2188") != "":
+		print("2188.4 Vorstoß %s %s an %s: %.2f m (Abstand %.2f, Stand %.2f)" % [fighter.id, nm, other.fighter.id, weit, flat.length(), stand])
+	return dir * weit
 
 
 ## 403 (M Perikles: „Held gleitet im Kampf, Fehler“): der Kaufheld geht (weiter als RUN_FROM: rennt) im Tempo seiner Schritte bis
@@ -4345,6 +4475,8 @@ func _back_home(back: float, skip) -> void:
 ## 399.2 (umweg_399: ohne Wurzelweg lief das Tier nach dem Biss gerade heim, durch den stehenden Nachbarn, bis −0,92 m): heim um
 ## die anderen herum wie die Heldin, den Umweg erst beim Losgehen gerechnet
 func _tier_heim(back: float, skip, absetzen := true) -> void:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s %s" % [fighter.id, "_tier_heim", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	gang = "zurück"
 	var from := position
 	# 717 C: ein Stück zurück (ABSETZEN), dann stehen; in die Reihe mit dem eigenen Zug
@@ -4440,6 +4572,8 @@ func cast_point():
 ## 348.7b (Chef 27.10., 19:49): ein kleiner Schritt um off (Welt, waagerecht) für freie Linie, dort hold_s stehen (zaubern oder
 ## schießen), dann zurück an den eigenen Platz; je Weg step_s; nur Darstellung (keine Bewegung im Kampf, wie der Hieb im alten MARS)
 func side_step(off: Vector3, hold_s: float, step_s: float) -> void:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "side_step", Engine.get_process_frames()])
 	if tween and tween.is_running():
 		tween.kill()
 	tween = create_tween()
@@ -5302,7 +5436,18 @@ func bahn_punkte() -> Array:
 ## 1589.4 (Chef 25.11., 09:55: „der Umriss jeder Figur folgt ihrer Form“, ersetzt den Kreis um die halbe Diagonale): Umriss als
 ## Kapsel aus dem Kasten der Netze in Ruhe am Boden (footprint): Halbmesser = halbe kurze Seite, Länge = lange minus kurze Seite,
 ## Achse längs der langen Seite im eigenen Raum, Mitte im Punkt der Figur. Held und Söldner: Kreis HERO_R (348.7, Länge 0)
+## 2188.4 Teil 2: die Form der Figur in der Ebene (kapsel_je_art), {} ohne Ebene
+func _ebene_form() -> Dictionary:
+	if not _ebene_bild():
+		return {}
+	var ef = kampfort.mars._ebene().finde(String(fighter.id))
+	return ef.k if ef != null else {}
+
+
 func umriss_r() -> float:
+	var ek := _ebene_form()
+	if not ek.is_empty():
+		return float(ek["r"])
 	if fighter.monster == null:
 		return HERO_R
 	var box := kapsel_kasten()
@@ -5310,6 +5455,9 @@ func umriss_r() -> float:
 
 
 func kapsel_laenge() -> float:
+	var ek := _ebene_form()
+	if not ek.is_empty():
+		return float(ek["laenge"])
 	if fighter.monster == null:
 		return 0.0
 	var box := kapsel_kasten()
@@ -5318,6 +5466,10 @@ func kapsel_laenge() -> float:
 
 ## Achse der Kapsel am Boden (Welt, x und z), längs der langen Seite des Kastens, gedreht mit der Figur
 func kapsel_achse() -> Vector2:
+	var ek := _ebene_form()
+	if not ek.is_empty():
+		var u := Vector2(sin(rotation.y), cos(rotation.y))
+		return u.orthogonal() if String(ek["achse"]) == "quer" else u
 	var box := kapsel_kasten() if fighter.monster != null else AABB()
 	var lok := Vector3.RIGHT if box.size.x >= box.size.z else Vector3.BACK
 	var w := Basis(Vector3.UP, rotation.y) * lok
@@ -5377,6 +5529,12 @@ func umriss_kapsel() -> Array:
 func angriffsplatz_m(other, mit_absetzen := true) -> float:
 	if fighter.monster == null or other == null:
 		return INF
+	if _ebene_bild():     # 2188.4 Teil 2 (Chef 05.12.): der Platz aus der Ebene
+		var eb = kampfort.mars._ebene()
+		var ef = eb.finde(String(fighter.id))
+		var et = eb.finde(String(other.fighter.id))
+		if ef != null and et != null:
+			return eb.angriffsplatz(ef, et, mit_absetzen)
 	# 2184: steht das Ziel in einer Wende (Drehen_L/R, 2179), zählt seine Grundhaltung
 	var ruhe: bool = other.has_method("ruhe_messen") and other.ruhe_messen(true)
 	var m := _angriffsplatz_m(other, mit_absetzen)
@@ -5413,6 +5571,19 @@ func _angriffsplatz_m(other, mit_absetzen: bool) -> float:
 
 ## die eigene Kapsel, stünde der Punkt der Figur bei [p] mit Gier [yaw]
 func kapsel_bei(p: Vector2, yaw: float) -> Array:
+	var ek := _ebene_form()
+	if not ek.is_empty():     # 2188.4 Teil 2 (Chef 05.12.: Bild nimmt Ebene-Maße): Kapsel aus kapsel_je_art wie Ebene.kapsel_bei
+		var u := Vector2(sin(yaw), cos(yaw))
+		var r := float(ek["r"])
+		var c := p + u * (float(ek["vorn"]) - r)
+		var l := float(ek["laenge"])
+		match String(ek["achse"]):
+			"laengs":
+				return [c, c - u * l, r]
+			"quer":
+				var v := u.orthogonal()
+				return [c + v * l / 2.0, c - v * l / 2.0, r]
+		return [c, c, r]
 	if fighter.monster == null:
 		return Arena.kapsel(p, Vector2.RIGHT, 0.0, HERO_R)
 	var box := kapsel_kasten()
@@ -5610,6 +5781,8 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 
 
 func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.INF) -> void:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "hurt", Engine.get_process_frames()])
 	# 406: mit Schild erst die Abwehr (vor dem Aufschlag), die nicht hält: beim Aufschlag Treffer mit dem Schild oben. 709 (Chef
 	# 08.11., 21:36: die Angriffe sollen den Gegner treffen; t269.21, Chef 16:06: „Schild immer gehoben“): im Nahkampf nur noch gegen
 	# Geschosse; Biss und Hieb, die treffen, kommen am Schild vorbei an den Körper (Figur._bite_plan, _held_schlag)
@@ -5646,6 +5819,8 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 
 
 func dodge(after_ms: int, nm := "") -> void:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "dodge", Engine.get_process_frames()])
 	await get_tree().create_timer(after_ms / 1000.0).timeout
 	_dreh_ab()
 	_schnaufen(0.8)
@@ -5655,6 +5830,21 @@ func dodge(after_ms: int, nm := "") -> void:
 	# (so als Alternative)“): jedes dritte Ausweichen rückwärts, reihum statt Zufall (wie die Abwehr), nur wenn dort Platz ist; mit
 	# eigener Bewegung der Quelle (Ratte: dodgeBackwards), sonst rasch rückwärts im Gang (Spinne; Grak mit Jog_Bwd „Zurück“)
 	ausweich_nr += 1
+	# 2188.4 Teil 2: die Ebene kennt das Ausweichen nicht; mit ihr weicht jeder am Ort aus (die Bewegung ohne Wurzelweg), er bleibt
+	# auf ihrem Punkt
+	if _ebene_bild() and not down:
+		var na := nm if nm != "" else ("Ausweichen" if anim and anim.has_animation("Ausweichen") else "")
+		if na != "" and anim and anim.has_animation(na):
+			if fighter.monster == null:
+				_reichweite_merken(na)
+			if tween and tween.is_running():
+				return     # mitten in seinem eigenen Weg der Ebene: kein Ausweichen
+			_play(na, 0.05)
+			bahn = []
+			tween = create_tween()
+			tween.tween_interval(anim.get_animation(na).length)
+			tween.tween_callback(_nach_ausweichen)
+		return     # ohne eigene Ausweichbewegung (Schnecke): kein Weg, den die Ebene nicht kennt
 	if nm == "" and not down and not lunging() and (ausweich_nr + hash(String(fighter.id))) % 3 == 0:
 		if weg.has("Ausweichen zurück") and weg.has("Ausweichen links") and anim.has_animation("Ausweichen zurück") and _weg_frei("Ausweichen zurück"):
 			nm = "Ausweichen zurück"
@@ -5859,7 +6049,7 @@ const AUSWEICH_BLEIB_MAX := 2.5     # m (Modellmeter × Skala) vom Platz
 func _nach_ausweichen() -> void:
 	var d := Vector2(home.x - position.x, home.z - position.z).length()
 	# 2188.4 Teil 2: die Ebene kennt das Ausweichen nicht; danach zurück an ihren Punkt, rückwärts, wenn er vom Feind weg liegt
-	if kampfort and kampfort.mars and kampfort.mars._ebene_an():
+	if _ebene_bild():
 		if d > 0.05:
 			_zum_punkt()
 		else:
@@ -5925,6 +6115,8 @@ func _stur_2098() -> bool:
 
 ## 593: rasch rückwärts absetzen (ABSETZEN), Gesicht zum Gegner, dann heim; false, wenn hinten kein Platz ist oder es aus dem Bild ginge
 func _absetzen_rasch() -> bool:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "_absetzen_rasch", Engine.get_process_frames()])
 	if _stur_2098():
 		return false
 	var rn := "Zurück" if weg.has("Zurück") and anim.has_animation("Zurück") else "Gehen"
@@ -5949,6 +6141,8 @@ const AUSWEICH_RUECK_M := 1.0      # Modellmeter (× Größe): so weit zurück w
 const AUSWEICH_SATZ_TEMPO := 2.4   # × Gehen rückwärts: Schrittfolge im Satz
 const AUSWEICH_SATZ_MPS := 3.4     # m/s im Mittel, über SATZ_MPS 3,0 (546: „Schlaftabletten“)
 func _ausweichen_rueckwaerts() -> bool:
+	if OS.get_environment("SCHAU_ID") == String(fighter.id):
+		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "_ausweichen_rueckwaerts", Engine.get_process_frames()])
 	if _stur_2098():
 		return false
 	var g0 := minf(_rumpf_luft(position, rotation.y), PLATZ_LUFT)

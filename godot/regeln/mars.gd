@@ -1803,7 +1803,7 @@ func _attack_action(f: Fighter, t: Fighter, advantage := false, cover := true):
 	if f.side == "PARTY" and _ebene_an():     # 2188.2 (d): Held und Gefährten beim Angriff
 		# 2188.4 (Chef 05.12., 18:32): gewürfelt wird nur, wenn die Ebene das Ziel in Reichweite brachte; sonst nur der Weg
 		if not _ebene().zug(f, t):
-			_say("", f.id, t.id, 0, null, false, false, "EBENE_WEG")
+			_say("", null, null, 0, null, false, false, "EBENE_WEG")
 			return _again(f, t, true)
 	_weapon_attack(f, t, advantage, cover)
 	return _again(f, t, true)
@@ -2033,7 +2033,7 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 		# Zug aus ebene_vorab)
 		if _ebene_an():
 			if not _ebene().zug(foe, t):
-				_say("", foe.id, t.id, 0, null, false, false, "EBENE_WEG")
+				_say("", null, null, 0, null, false, false, "EBENE_WEG")
 				continue
 			ebene_vorab[foe.id] = true
 		var re := NONE
@@ -2102,7 +2102,7 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 		var in_reichweite: bool = ebene_vorab.has(foe.id) or _ebene().zug(foe, t)
 		ebene_vorab.erase(foe.id)
 		if not in_reichweite:
-			_say("", foe.id, t.id, 0, null, false, false, "EBENE_WEG")
+			_say("", null, null, 0, null, false, false, "EBENE_WEG")
 			return
 	var m: Dictionary = foe.monster
 	# 870.5 Schildwall: ein Gefährte daneben mit Schildwall fängt den Schlag (einmal, mit seiner Abwehr)

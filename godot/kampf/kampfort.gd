@@ -1573,12 +1573,15 @@ func _play_say(e: Dictionary) -> void:
 	var busy_ms := 0
 	# 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): die Schritte der Ebene je Figur, bis sie gespielt sind (eine Zeile
 	# des Rings kann vor der des Angriffs kommen); ein Weg mit Angriff spielt mit der Zeile des Angriffs (strike), ein Weg ohne sofort
+	if OS.get_environment("SCHAU_2188") != "" and e.has("wege"):
+		print("2188.4 Meldung %d actor %s cue %s roll %s text %s wege %s" % [Engine.get_process_frames(), e.actor, e.cue, e.roll != null, String(e.text).left(40), (e.wege as Dictionary).keys().map(func(k): return "%s:%s" % [k, ",".join(e.wege[k].map(func(x): return String(x.h)))])])
 	for id in e.get("wege", {}):
 		var alt: Array = wege_offen.get(id, [])
 		wege_offen[id] = (alt if not alt.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") else []) + e.wege[id]
 	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED"):
 		var ew := e
-		if wege_offen.has(actor):
+		# Schuss und Zauber spielen ihren Weg (Seitschritt) nicht selbst: der bleibt für unten
+		if wege_offen.has(actor) and (wege_offen[actor] as Array).any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
 			ew = e.duplicate()
 			ew["wege"] = {actor: wege_offen[actor]}
 			wege_offen.erase(actor)
@@ -1589,9 +1592,10 @@ func _play_say(e: Dictionary) -> void:
 		if not figures.has(id) or figures[id].down or w.any(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "fort"]):
 			wege_offen.erase(id)     # wer fällt oder flieht, spielt seinen Weg nicht (flee_off)
 		elif not w.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
-			figures[id].ebene_spielen(w, null)
+			if w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_GEHEN or String(x.h) == "absetzen"):
+				figures[id].ebene_spielen(w, null)
 			wege_offen.erase(id)
-			if id == actor:
+			if id == actor or e.cue == "EBENE_WEG":     # die Meldung des Wegs ohne Angriff (ohne Handelnden) wartet, bis er gegangen ist
 				busy_ms = maxi(busy_ms, figures[id].busy_ms)
 	# 717.1 A (Chef 09.11., 09:03/09:06; F8): Zurechtrücken beginnt im Zug der Gegner und darf in den Zug des Helden hinein auslaufen,
 	# nie erst dort anfangen: was im Zug des Helden umgestellt wurde (glide_to merkt es vor), rückt mit dem nächsten Zug der Gegner
@@ -1760,7 +1764,7 @@ func _play_say(e: Dictionary) -> void:
 	# 1589.4 (1526, DESIGN-GEGNER.md 5, Sokrates 24.11., 21:50 (b)): tauscht ein vorderer Gegner mit einem hinteren, weicht der vordere
 	# nur so weit, dass der Nachrücker vorbeikommt (Arena.platz_machen, beiseite), nicht ganz nach hinten; Untote und Krogg bleiben
 	frei_platz.clear()
-	var ebene_bild: bool = e.has("punkte")     # 2188.4 Teil 2: die Plätze sind die Punkte der Ebene, das Bild wählt keine
+	var ebene_bild: bool = mars._ebene_an()     # 2188.4 Teil 2: die Plätze sind die Punkte der Ebene, das Bild wählt keine
 	var nach_hinten := []
 	var nach_vorn := []
 	for f in mars.fighters():
@@ -1783,8 +1787,8 @@ func _play_say(e: Dictionary) -> void:
 		# Haken „ich gewinne“ tot in die Mitte gezogen, tote_573): wer keine Trefferpunkte mehr hat, bleibt liegen, wo er fiel
 		if figures.has(f.id) and e.places.has(f.id) and not f.fled and f.hp > 0:     # 399.2a: wer flieht, kommt nicht an seinen Platz zurück
 			if ebene_bild:
-				if e.punkte.has(f.id):
-					figures[f.id].home = _ground(e.punkte[f.id].x, e.punkte[f.id].y)
+				var pk := Arena.punkt(mars, f) if not e.has("punkte") else (e.punkte.get(f.id, Arena.punkt(mars, f)) as Vector2)
+				figures[f.id].home = _ground(pk.x, pk.y)
 				continue
 			var ziel: Vector3 = rudel[f.id] if rudel.has(f.id) else _platz_am_gegner(f, e.places[f.id])
 			if warte_ms > 0 and f.id != actor and not figures[f.id].home.is_equal_approx(ziel):
