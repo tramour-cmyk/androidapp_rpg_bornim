@@ -334,7 +334,62 @@ def augen_glut(meshes, fell):
     if n == 0: print('FEHLT Glut: keine Fläche der Iris gefunden')
 
 
-def bemalung(texdir, fell, masken, striche):
+# Grimmzahn mit Narben (Chef 05.12.: die Texte nennen „narbiges Fell“, „Fell voller Narben“, „Narben über seine Schnauze“): helle
+# Krallenspuren mit dunkelrotem Rand in die Textur (wie wolf.py Runde 7), zwei schräg über den Nasenrücken (quer gaben sie Zebrastreifen, Prüfbild 05.12.), drei je Seite über Schulter
+# und Flanke. Lage in der Ruhe der Quelle (Meter, Blick -Y, l bei +X; gemessen 05.12.: Schnauze y -0,86 bis -0,97, oben z 0,85,
+# Schultergelenk y -0,42 z 0,58, Rumpf dort x ±0,16, Rücken z 0,88). NARBEDIAG=1: Narben rot, Rand blau (Prüfbild).
+NARBE_HELL, NARBE_RAND = 0xC8ACA2, 0x2A0E0C     # Prüfbild 05.12.: 0xE6CCBE wirkte wie Farbe, nicht wie Haut
+SCHNAUZE = dict(x=(-0.006, 0.016), schraeg=0.35, kern=0.0035, rand=0.008, y_von=-0.958, y_bis=-0.825, z_ab=0.78, auge=0.028)
+FLANKE = dict(y=(-0.465, -0.415, -0.365), schraeg=0.6, z0=0.66, kern=0.0065, rand=0.017, z_von=0.50, z_bis=0.84, x_ab=0.07)
+
+
+def pos_karte(o):
+    """Je Bildpunkt der Textur (TEX²) die Lage im Raum (Ruhe der Quelle) und die Flächennormale; belegt = von einer Fläche gedeckt."""
+    me = o.data; M = o.matrix_world; R = M.to_3x3(); uv = me.uv_layers.active.data
+    me.calc_loop_triangles()
+    P = np.zeros((TEX, TEX, 3), np.float32); N = np.zeros((TEX, TEX, 3), np.float32); hit = np.zeros((TEX, TEX), bool)
+    for t in me.loop_triangles:
+        q = np.array([(uv[l].uv[0] * TEX - 0.5, (1 - uv[l].uv[1]) * TEX - 0.5) for l in t.loops])
+        w = np.array([(M @ me.vertices[v].co)[:] for v in t.vertices])
+        x0, y0 = np.clip(np.floor(q.min(0)).astype(int), 0, TEX - 1); x1, y1 = np.clip(np.ceil(q.max(0)).astype(int), 0, TEX - 1)
+        a, b, c = q; v0, v1 = b - a, c - a; d = v0[0] * v1[1] - v1[0] * v0[1]
+        if abs(d) < 1e-9: continue
+        xs, ys = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
+        px, py = xs - a[0], ys - a[1]
+        l1 = (px * v1[1] - v1[0] * py) / d; l2 = (v0[0] * py - px * v0[1]) / d; l0 = 1 - l1 - l2
+        m = (l0 >= -0.05) & (l1 >= -0.05) & (l2 >= -0.05)
+        P[ys[m], xs[m]] = l0[m, None] * w[0] + l1[m, None] * w[1] + l2[m, None] * w[2]
+        N[ys[m], xs[m]] = np.array((R @ t.normal).normalized()[:]); hit[ys[m], xs[m]] = True
+    return P, N, hit
+
+
+def narben(o):
+    """Masken (TEX², 0..1) für den hellen Kern und den dunklen Rand der Narben."""
+    P, N, hit = pos_karte(o)
+    x, y, z = P[..., 0], P[..., 1], P[..., 2]
+    glatt = lambda w, dd: np.clip((w - dd) / 0.0015 + 0.5, 0, 1)     # weiche Kante, etwa ein Bildpunkt
+    kern = np.zeros((TEX, TEX), np.float32); rand = np.zeros((TEX, TEX), np.float32)
+    S = SCHNAUZE     # über den Nasenrücken, von der Stirn links schräg zur rechten Seite der Nase
+    feld = hit & (y > S['y_von']) & (y < S['y_bis']) & (z > S['z_ab']) & (N[..., 2] > -0.2)
+    for c in AUGEN: feld &= np.linalg.norm(P - np.array(c, np.float32), axis=-1) > S['auge']     # Augen frei
+    for x0 in S['x']:
+        dd = np.abs((x - x0) - S['schraeg'] * (y + 0.90)) / np.hypot(1, S['schraeg'])
+        kern = np.maximum(kern, glatt(S['kern'], dd) * feld); rand = np.maximum(rand, glatt(S['rand'], dd) * feld)
+    F = FLANKE       # je Seite drei Krallenspuren über Schulter und Flanke, oben vorn nach unten hinten, an den Enden schmaler
+    for sg in (1, -1):
+        feld = hit & (x * sg > F['x_ab']) & (N[..., 0] * sg > 0.25) & (z > F['z_von']) & (z < F['z_bis'])
+        t = np.clip((z - F['z_von']) / (F['z_bis'] - F['z_von']), 0, 1); spitz = np.clip(np.sin(np.pi * t) * 1.6, 0, 1)
+        for i, y0 in enumerate(F['y']):
+            dd = np.abs((y - y0) + F['schraeg'] * (z - F['z0'])) / np.hypot(1, F['schraeg'])
+            wk = F['kern'] * spitz * (1 + 0.25 * np.sin(z * 90 + i * 2.1)); wr = F['rand'] * (0.5 + 0.5 * spitz)
+            kern = np.maximum(kern, glatt(wk, dd) * feld); rand = np.maximum(rand, glatt(wr, dd) * feld)
+    rand = np.clip(rand - kern, 0, 1)
+    print('NARBE Kern %d, Rand %d Bildpunkte' % (int((kern > 0.5).sum()), int((rand > 0.5).sum())))
+    if (kern > 0.5).sum() == 0: print('FEHLT Narbe: keine Fläche getroffen')
+    return kern, rand
+
+
+def bemalung(texdir, fell, masken, striche, narbe=None):
     """Eigene Bemalung: Helligkeit der gekauften Textur (mit AO) als Zeichnung, Sattel/Fell/Bauch in unseren Farben (wolf.py),
     Augen in unserer Augenfarbe, darüber unsere Fellstriche."""
     from PIL import Image, ImageFilter
@@ -364,6 +419,11 @@ def bemalung(texdir, fell, masken, striche):
     farbe = np.where(t < 0.5, sa + (fu - sa) * (t / 0.5), fu + (be - fu) * ((t - 0.5) / 0.5))
     farbe = farbe * fein[..., None] ** 1.3 * (0.35 + 0.65 * ao[..., None]) * HELL[fell] * float(os.environ.get('HELL', '1'))
     farbe = farbe * np.clip(striche, 0.3, 1.8)[..., None] ** 0.9
+    if narbe is not None:     # Grimmzahn: dunkelroter Rand, darüber der helle Wulst
+        kern, rand = (m[..., None] for m in narbe)
+        diag = bool(os.environ.get('NARBEDIAG'))
+        farbe = farbe * (1 - rand) + (lin(0x0000FF) if diag else lin(NARBE_RAND)) * rand
+        farbe = farbe * (1 - kern) + (lin(0xFF0000) if diag else lin(NARBE_HELL) * fein[..., None] ** 1.2) * kern * 0.9
     weich = lambda m, rr: np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(rr))).astype(np.float32)[..., None] / 255.0
     if auge.any():     # Augenhöhle dunkel, weich auslaufend (wie kaufratte.py)
         ring = weich(np.asarray(Image.fromarray((auge * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 127, 5)
@@ -473,7 +533,8 @@ def baue(fell):
     # ------------------------------------------------ Bemalung: unsere Textur statt der gekauften
     ob = meshes[0]
     masken = uv_masken(ob)
-    bild = bpy.data.images.load(bemalung(texdir, fell, masken, fellstriche(meshes, np.random.default_rng(23), np.zeros((TEX, TEX), bool))))
+    bild = bpy.data.images.load(bemalung(texdir, fell, masken, fellstriche(meshes, np.random.default_rng(23), np.zeros((TEX, TEX), bool)),
+                                            narben(ob) if ART == 'dire_wolf' else None))
     mat = bpy.data.materials.new('%s-%s' % (ID, fell)); mat.use_nodes = True
     bs = mat.node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = 1.0
     im = mat.node_tree.nodes.new('ShaderNodeTexImage'); im.image = bild
