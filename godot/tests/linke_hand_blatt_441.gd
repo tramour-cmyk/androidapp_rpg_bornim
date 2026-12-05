@@ -89,6 +89,8 @@ func _lauf() -> void:
 		p.hero_cls = OS.get_environment("KLASSE"); p.merc_cls = OS.get_environment("KLASSE"); p.foe = "WOLVES"
 		root.add_child(p)
 		await process_frame
+		if waffe == "longbow":   # die Probe ROGUE trägt den Kurzbogen; für das Blatt Held und Söldner mit Langbogen
+			for t in ["hero", "merc"]: p.tables.probe[p.hero_cls][t].hero.main.id = "longbow"
 		p._start(1)
 		for i in 6: await process_frame
 		var fig = p.fight.figures.get(wer)
