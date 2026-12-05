@@ -9,6 +9,7 @@ var knochen := -1
 var seite := "r"
 var welche := "einhand"      # Faust aus Tragen.FAUST_DATEIEN
 var zweite := -1.0           # 4.4.1 Zweihänder (05.12.): m, so weit unter der rechten fasst die linke Faust am Schaft; < 0: keine zweite Hand
+var zwei_fehl := 0.0         # Messung: m, so weit liegt die linke Hand neben ihrem Ziel (Arm zu kurz)
 var alt := Transform3D()     # Stab, Zweihänder: Lage der Waffe am Knochen vor der festen Faust (Höhe, auf der die Hand den Schaft fasst)
 
 func _process(_dt: float) -> void:
@@ -47,4 +48,4 @@ func _process_modification() -> void:
 	waffe.transform = kb.affine_inverse() * T
 	if zweite >= 0.0:
 		var Tr := T if unten > 0.0 else Transform3D(T.basis * Basis(Vector3.RIGHT, PI), T.origin)   # die rechte Faust selbst
-		Tragen.zweite_hand(sk, Tr, welche, zweite * unten)
+		zwei_fehl = Tragen.zweite_hand(sk, Tr, welche, zweite * unten, welche == "stab")

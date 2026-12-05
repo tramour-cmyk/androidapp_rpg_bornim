@@ -563,25 +563,55 @@ static func zwei_faust(base: String) -> String: return String(ZWEI_FAUST.get(bas
 # Die linke Hand in ihre feste Faust an den Schaft: T ist die rechte Faust (faust_waffe, Skelettraum), die linke liegt gespiegelt
 # darunter (Daumen beider Hände zur Spitze, wie man ein Schwert mit zwei Händen fasst). Arm mit zwei Knochen, Ellbogen auf der Seite,
 # auf der ihn die Bewegung hat; Ergebnis: so weit liegt das Handgelenk neben dem Ziel (m; Arm zu kurz)
-static func zweite_hand(sk: Skeleton3D, T: Transform3D, welche: String, abstand: float) -> float:
+# frei (Stab): die linke Faust darf auch über der rechten fassen, je nachdem, welche Stelle die Schulter erreicht; reicht der Arm nicht,
+# rückt sie näher, bis zu ZWEI_ENG
+const ZWEI_ENG := 0.10
+const ZWEI_WEICH := 0.12   # m: so weit über die Reichweite hinaus wird die zweite Hand weich losgelassen
+static func zweite_hand(sk: Skeleton3D, T: Transform3D, welche: String, abstand: float, frei := false) -> float:
 	var iu := sk.find_bone("upperarm_l"); var il := sk.find_bone("lowerarm_l"); var ih := sk.find_bone("hand_l")
 	if iu < 0 or il < 0 or ih < 0 or faust_daten(welche).is_empty(): return INF
 	var F := faust_rahmen(sk, "l")
 	var ms := F.basis.x.length() / float(faust_daten(welche).get("handlaenge", 0.113))
 	var y := T.basis.y.normalized()
-	var ziel := Transform3D(T.basis, T.origin - y * abstand * ms)
 	var M := sk.get_bone_global_pose(ih).affine_inverse() * faust_waffe(sk, "l", welche)
-	var H := ziel * M.affine_inverse()
 	var A := sk.get_bone_global_pose(iu).origin
 	var E0 := sk.get_bone_global_pose(il).origin
 	var l1 := A.distance_to(E0)
 	var l2 := E0.distance_to(sk.get_bone_global_pose(ih).origin)
+	# vorn der Figur im Skelettraum (+X links, +Z vorn): quer durch die Schultern kreuz oben
+	var ir := sk.find_bone("upperarm_r")
+	var quer := (A - sk.get_bone_global_pose(ir).origin).normalized() if ir >= 0 else Vector3.RIGHT
+	var vorn := quer.cross(Vector3.UP).normalized()
+	# Stelle am Schaft: erreichbar vor allem, dann nicht hinter der Schulter (Arm über den Rücken), dann möglichst weit wie abstand
+	var H := Transform3D()
+	var best := INF
+	var a := absf(abstand)
+	while true:
+		for sv in ([1.0, -1.0] if frei else [signf(abstand) if abstand != 0.0 else 1.0]):
+			var Hk := Transform3D(T.basis, T.origin - y * a * sv * ms) * M.affine_inverse()
+			var d0 := Hk.origin.distance_to(A)
+			var dk := maxf(0.0, d0 - (l1 + l2) * 0.98) * 10.0 + maxf(0.0, -(Hk.origin - A).dot(vorn)) * 2.0 + (absf(abstand) - a)
+			if dk < best: best = dk; H = Hk
+		if a <= ZWEI_ENG: break
+		a = maxf(ZWEI_ENG, a - 0.02)
+	# reicht der Arm nicht (Stab in Ruhe neben dem rechten Bein), bleibt die Hand frei, wie die Bewegung sie führt; dazwischen weich
+	var reich := (l1 + l2) * 0.98
+	var gewicht := clampf(1.0 - (H.origin.distance_to(A) - reich) / ZWEI_WEICH, 0.0, 1.0)
+	if gewicht <= 0.0: return H.origin.distance_to(A) - reich
+	var knochen_l: Array[int] = [iu, il, ih]
+	for f in ["thumb", "index", "middle", "ring", "pinky"]:
+		for g in ["_01_", "_02_", "_03_"]:
+			var i := sk.find_bone(f + g + "l")
+			if i >= 0: knochen_l.append(i)
+	var vorher: Array[Quaternion] = []
+	for i in knochen_l: vorher.append(sk.get_bone_pose_rotation(i))
 	var dv := H.origin - A
 	var dist := clampf(dv.length(), absf(l1 - l2) + 0.01, (l1 + l2) * 0.999)
 	var dir := dv.normalized()
-	var pol := E0 - A
+	# Ellbogen unten außen, etwas hinten (wie man einen Schaft vor dem Körper hält); die Bewegung ließ ihn hängen, beim Fassen über den Rücken
+	var pol := Vector3.DOWN * 0.7 + quer * 0.6 - vorn * 0.2
 	pol -= dir * pol.dot(dir)
-	if pol.length() < 1e-4: pol = Vector3.DOWN - dir * dir.dot(Vector3.DOWN)
+	if pol.length() < 1e-4: pol = E0 - A - dir * (E0 - A).dot(dir)
 	pol = pol.normalized()
 	var ca := clampf((l1 * l1 + dist * dist - l2 * l2) / (2.0 * l1 * dist), -1.0, 1.0)
 	_zeige(sk, iu, il, A + dir * (l1 * ca) + pol * (l1 * sqrt(maxf(0.0, 1.0 - ca * ca))))
@@ -589,7 +619,10 @@ static func zweite_hand(sk: Skeleton3D, T: Transform3D, welche: String, abstand:
 	var pb := sk.get_bone_global_pose(il).basis.orthonormalized()
 	sk.set_bone_pose_rotation(ih, (pb.inverse() * H.basis.orthonormalized()).get_rotation_quaternion())
 	faust_feste(sk, "l", welche)
-	return sk.get_bone_global_pose(ih).origin.distance_to(H.origin)
+	var fehl_ := sk.get_bone_global_pose(ih).origin.distance_to(H.origin)
+	if gewicht < 1.0:
+		for k in knochen_l.size(): sk.set_bone_pose_rotation(knochen_l[k], vorher[k].slerp(sk.get_bone_pose_rotation(knochen_l[k]), gewicht))
+	return fehl_
 
 static func faust_waffe(sk: Skeleton3D, s: String, welche := "einhand") -> Transform3D:
 	var d := faust_daten(welche)
