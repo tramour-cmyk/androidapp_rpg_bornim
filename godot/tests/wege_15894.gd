@@ -19,6 +19,9 @@
 #          zuletzt angegriffen: der setzt sich ab und rückt im nächsten Zug der Gegner, 717.1 A), steht
 #          nicht weiter vom nächsten Helden als sein Angriffsplatz (figur.angriffsplatz_m) plus ein halber Schritt (ZUR_SEITE_M: der
 #          Held tritt selbst beim Ausweichen und Hieb)
+#          hinten und heran entfallen, wenn die Ebene rechnet (2188.4 Teil 2, Chef 05.12., 20:51: „Ja, dann mach das so“): die Plätze
+#          und Wege kommen aus der Ebene (Regelseite 5: Startplatz, Warten knapp außer Reichweite, Ausweichen); dass das Bild auf
+#          ihrem Punkt steht, prüft punkte_2147, die Regel selbst ebene_2188
 #  weicht  Rudel: wer wartet, geht nicht vom nächsten Helden weg, während ein anderer seiner Seite angreift (Anlauf oder Biss)
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/wege_15894.gd (Exit 0 = gut); WEGE=RATS,WOLVES nur diese;
 # WEGE_LOG=1 je Verstoß eine Zeile mit Bild, Figur, Bewegung.
@@ -152,7 +155,7 @@ func _kampf(foe: String) -> void:
 				s.rueck = 0.0
 				if s.ruhig == 1:
 					s.stur = 0.0
-				if s.ruhig >= 10 and s.hinten_bei != n_angriff and angegriffen and _rudel(mars, o) and not o.gang in ["anlauf", "hin", "hieb"] and not o in greift and id != letzter:
+				if not mars._ebene_an() and s.ruhig >= 10 and s.hinten_bei != n_angriff and angegriffen and _rudel(mars, o) and not o.gang in ["anlauf", "hin", "hieb"] and not o in greift and id != letzter:
 					var hh = _naechster_held(kf, o)
 					if hh != null:
 						rudel_ids[foe + ":" + id] = true
@@ -210,7 +213,7 @@ func _kampf(foe: String) -> void:
 			var ziel = o.get("angriff_ziel")     # figur.gd strike (1589.4), sonst der nächste Held
 			if ziel == null or not is_instance_valid(ziel):
 				ziel = held
-			if o.gang in ["anlauf", "hin"]:
+			if o.gang in ["anlauf", "hin"] and not mars._ebene_an():
 				var zum := Vector2(ziel.position.x, ziel.position.z) - p2
 				# am Schild (Variante a, Alter Ego 25.11., 20:21 in Vertretung; F10): geradewegs am Anfang, schräg zum Bissplatz bis
 				# Arena.BISS_SCHILD_GRAD um das Ziel; gemessen gegen die Richtung zum Ziel vom Punkt, an dem er losging (Arena.geradewegs)
