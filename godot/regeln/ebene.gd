@@ -306,6 +306,9 @@ func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, fl
 		var q := f.p + d.normalized().rotated(deg_to_rad(g * seite)) * len
 		if q.distance_to(ziel) >= d.length() - GLEICH:
 			continue
+		# Untote und Krogg setzen sich nicht ab (Chef 05.12., 22:03: „A“): kein Schritt weiter weg vom nächsten Feind
+		if not f.setzt_ab and _feind_abstand(f, q) > _feind_abstand(f, f.p) + GLEICH:
+			continue
 		var b: float = blick_nach.call(q)
 		if stellung_frei(f, q, b, flucht):
 			f.p = q
@@ -314,6 +317,15 @@ func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, fl
 			_log(h, f)
 			return h
 	return ""
+
+
+## Abstand von [p] zum nächsten stehenden Feind von [f]
+func _feind_abstand(f: Figur, p: Vector2) -> float:
+	var m := INF
+	for x: Figur in figuren:
+		if x.seite != f.seite and not x.fort:
+			m = minf(m, p.distance_to(x.p))
+	return m
 
 
 # --------------------------------------------------------------------------------------------------------------- Handlungen
@@ -401,8 +413,6 @@ func angriff(f: Figur, t: Figur) -> bool:
 		return false
 	drehen(f, (t.p - f.p).angle())
 	var ja := trifft(f, a, t)
-	if OS.get_environment("SCHAU_2188") != "":
-		print("2188.4 Ebene %s an %s: Abstand %.2f m, Lücke %.2f, Reichweite %.2f" % [f.id, t.id, f.p.distance_to(t.p), luecke_vorn(f, t), float(a["reichweite"])])
 	_log("angriff", f, "ziel=%s angriff=%s treffer=%s luecke=%.2f" % [t.id, String(a["name"]).replace(" ", "_"), "ja" if ja else "nein", luecke_vorn(f, t)])
 	return ja
 

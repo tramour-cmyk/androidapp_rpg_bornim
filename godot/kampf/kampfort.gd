@@ -1581,8 +1581,6 @@ func _play_say(e: Dictionary) -> void:
 	var busy_ms := 0
 	# 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): die Schritte der Ebene je Figur, bis sie gespielt sind (eine Zeile
 	# des Rings kann vor der des Angriffs kommen); ein Weg mit Angriff spielt mit der Zeile des Angriffs (strike), ein Weg ohne sofort
-	if OS.get_environment("SCHAU_2188") != "" and e.has("wege"):
-		print("2188.4 Meldung %d actor %s cue %s roll %s text %s wege %s" % [Engine.get_process_frames(), e.actor, e.cue, e.roll != null, String(e.text).left(40), (e.wege as Dictionary).keys().map(func(k): return "%s:%s" % [k, ",".join(e.wege[k].map(func(x): return String(x.h)))])])
 	for id in e.get("wege", {}):
 		var alt: Array = wege_offen.get(id, [])
 		wege_offen[id] = (alt if not alt.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") else []) + e.wege[id]

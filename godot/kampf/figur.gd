@@ -1378,16 +1378,7 @@ func _versatz_frei(grund: String, lang: float, t0: float) -> float:
 
 # Prüfer Runde 25: Blick und Rumpf wurden nur bei der Ansage gerichtet; rückte das Ziel danach auf seinen Platz, sah der Wolf
 # daneben (Hals 52° bei Ziel 35°). In Ruhe darum jedes Bild neu.
-var _dbg_p := Vector3.INF
-var _dbg_tw = null
 func _process(_dt: float) -> void:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id) if fighter else false:
-		if _dbg_p != Vector3.INF and _dbg_p.distance_to(position) > 0.005:
-			print("2188.4 BEWEGT %s Bild %d %s anim %s gang %s tween %s" % [fighter.id, Engine.get_process_frames(), position, anim.current_animation if anim else "", gang, tween != null and tween.is_running()])
-		_dbg_p = position
-		if tween != _dbg_tw:
-			_dbg_tw = tween
-			print("2188.4 TWEEN neu %s Bild %d gang %s home %s pos %s" % [fighter.id, Engine.get_process_frames(), gang, home, position])
 	_shake()
 	if not paws.is_empty():
 		_paw_shadow_update()
@@ -2065,8 +2056,6 @@ func _dreh_ab() -> void:
 
 
 func glide_to(p: Vector3, eigener_zug := false) -> void:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s %s" % [fighter.id, "glide_to", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	if p.is_equal_approx(home):
 		return
 	home = p
@@ -2279,8 +2268,6 @@ func _gangart(way: float) -> String:
 ## (_turn_home). Versperrt ein Stehender den Weg, wartet er, solange ein anderer geht (WARTE_MAX mal), sonst bleibt er stehen.
 ## Kein Umweg, kein Bogen (alt: _detour, Dubins-Bogen 348.12f r3, Kurve 682, Ausweichen 717/438/1453). Gibt die Dauer (s) zurück.
 func _walk_home(skip = null) -> float:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s %s" % [fighter.id, "_walk_home", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	# 1589.4 (DESIGN-GEGNER.md 5): Untote und Krogg gehen nicht vom Feind weg heim; sie bleiben, wo sie stehen
 	if fighter.monster != null and not flieht and not Arena.setzt_ab(String(fighter.monster.get("id", ""))):
 		# auch nicht zuletzt (wege_15894 25.11.: Wiedergänger quer heim, am Ende 0,1 m vom Helden weg): daheim am nächsten am Feind
@@ -2543,8 +2530,6 @@ func _stand_frei(p: Vector3, ziel) -> bool:
 ## bleibt er abgesetzt stehen und greift von dort wieder an (kein langes Rückwärtsgehen, Chef 08:58)
 var platz_neu := false     # 717.1 A: glide_to hat einen neuen Platz vorgemerkt, der Gegner rückt in seinem Zug dorthin
 func zurueck_in_reihe() -> float:     # 778: gibt die Dauer zurück (0: geht nicht)
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "zurueck_in_reihe", Engine.get_process_frames()])
 	if not _bleib_717() or down or not platz_neu or (tween and tween.is_running()) or _platz_besetzt():
 		return 0.0
 	platz_neu = false
@@ -2588,8 +2573,6 @@ func _blick_daheim() -> float:
 
 
 func _turn_home() -> float:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "_turn_home", Engine.get_process_frames()])
 	bahn = []
 	_abgesetzt = false
 	var r := rotation.y
@@ -2815,8 +2798,6 @@ const WECHSEL_LANGSAM := 0.5     # langsamer als halbes Schritttempo laufen die 
 ## sich löst, dann zurück an den alten Platz
 var _seite_von := Vector3.INF
 func zur_seite(nach: Vector3, angreifer: Variant) -> void:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "zur_seite", Engine.get_process_frames()])
 	var v := _wechsel_mps(true)
 	if v <= 0.0 or down:
 		return
@@ -3667,8 +3648,6 @@ func strike(other, e: Dictionary) -> int:
 	sprung_bereit = false
 	# 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): mit Schritten der Ebene spielt er nur diese, ohne eigenen Platz
 	var schritte: Array = (e.get("wege", {}) as Dictionary).get(fighter.id, [])
-	if OS.get_environment("SCHAU_2188") != "":
-		print("2188.4 strike %s an %s: Schritte %s, cue %s" % [fighter.id, other.fighter.id, schritte.map(func(x): return String(x.h)), e.get("cue")])
 	if schritte.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
 		if fighter.monster != null:
 			nach_biss = true
@@ -3824,8 +3803,6 @@ func strike(other, e: Dictionary) -> int:
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
 func ebene_spielen(schritte: Array, other, leap := false, daneben := false) -> int:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s %s" % [fighter.id, "ebene_spielen", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	if down or schritte.is_empty():
 		return 0
 	_dreh_ab()
@@ -3890,8 +3867,6 @@ func _ebene_bild() -> bool:
 
 ## 2188.4 Teil 2: zurück an den Punkt der Ebene (home) nach einer Bewegung, die die Ebene nicht kennt (Ausweichen)
 func _zum_punkt() -> void:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s %s" % [fighter.id, "_zum_punkt", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	_dreh_ab()
 	if tween and tween.is_running():
 		tween.kill()
@@ -4072,8 +4047,6 @@ func _ebene_angriff(other, leap: bool, von := Vector3.INF, daneben := false) -> 
 		auf += t_hin_s
 	tween.tween_callback(func():
 		gang = "hieb"
-		if OS.get_environment("SCHAU_2188") != "" and other != null:
-			print("2188.4 Angriff %s %s an %s: Abstand %.2f m, Blick daneben %.0f°" % [fighter.id, nm_a, other.fighter.id, Vector2(other.position.x - position.x, other.position.z - position.z).length(), rad_to_deg(angle_difference(rotation.y, atan2(other.position.x - position.x, other.position.z - position.z)))])
 		if oben and ausholer != null and ausholer.an:
 			_play("Hieb", 0.0)
 			anim.seek(t0, true)
@@ -4156,8 +4129,6 @@ func _vorstoss(other, nm: String, von: Vector3, daneben: bool) -> Vector3:
 			break
 		weit -= 0.05
 	weit = maxf(weit, 0.0)
-	if OS.get_environment("SCHAU_2188") != "":
-		print("2188.4 Vorstoß %s %s an %s: %.2f m (Abstand %.2f, Stand %.2f)" % [fighter.id, nm, other.fighter.id, weit, flat.length(), stand])
 	return dir * weit
 
 
@@ -4482,8 +4453,6 @@ func _back_home(back: float, skip) -> void:
 ## 399.2 (umweg_399: ohne Wurzelweg lief das Tier nach dem Biss gerade heim, durch den stehenden Nachbarn, bis −0,92 m): heim um
 ## die anderen herum wie die Heldin, den Umweg erst beim Losgehen gerechnet
 func _tier_heim(back: float, skip, absetzen := true) -> void:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s %s" % [fighter.id, "_tier_heim", get_stack().slice(1, 4).map(func(x): return "%s:%d" % [x.function, x.line])])
 	gang = "zurück"
 	var from := position
 	# 717 C: ein Stück zurück (ABSETZEN), dann stehen; in die Reihe mit dem eigenen Zug
@@ -4579,8 +4548,6 @@ func cast_point():
 ## 348.7b (Chef 27.10., 19:49): ein kleiner Schritt um off (Welt, waagerecht) für freie Linie, dort hold_s stehen (zaubern oder
 ## schießen), dann zurück an den eigenen Platz; je Weg step_s; nur Darstellung (keine Bewegung im Kampf, wie der Hieb im alten MARS)
 func side_step(off: Vector3, hold_s: float, step_s: float) -> void:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "side_step", Engine.get_process_frames()])
 	if tween and tween.is_running():
 		tween.kill()
 	tween = create_tween()
@@ -5788,8 +5755,6 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 
 
 func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.INF) -> void:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "hurt", Engine.get_process_frames()])
 	# 406: mit Schild erst die Abwehr (vor dem Aufschlag), die nicht hält: beim Aufschlag Treffer mit dem Schild oben. 709 (Chef
 	# 08.11., 21:36: die Angriffe sollen den Gegner treffen; t269.21, Chef 16:06: „Schild immer gehoben“): im Nahkampf nur noch gegen
 	# Geschosse; Biss und Hieb, die treffen, kommen am Schild vorbei an den Körper (Figur._bite_plan, _held_schlag)
@@ -5826,8 +5791,6 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 
 
 func dodge(after_ms: int, nm := "") -> void:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "dodge", Engine.get_process_frames()])
 	await get_tree().create_timer(after_ms / 1000.0).timeout
 	_dreh_ab()
 	_schnaufen(0.8)
@@ -6122,8 +6085,6 @@ func _stur_2098() -> bool:
 
 ## 593: rasch rückwärts absetzen (ABSETZEN), Gesicht zum Gegner, dann heim; false, wenn hinten kein Platz ist oder es aus dem Bild ginge
 func _absetzen_rasch() -> bool:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "_absetzen_rasch", Engine.get_process_frames()])
 	if _stur_2098():
 		return false
 	var rn := "Zurück" if weg.has("Zurück") and anim.has_animation("Zurück") else "Gehen"
@@ -6148,8 +6109,6 @@ const AUSWEICH_RUECK_M := 1.0      # Modellmeter (× Größe): so weit zurück w
 const AUSWEICH_SATZ_TEMPO := 2.4   # × Gehen rückwärts: Schrittfolge im Satz
 const AUSWEICH_SATZ_MPS := 3.4     # m/s im Mittel, über SATZ_MPS 3,0 (546: „Schlaftabletten“)
 func _ausweichen_rueckwaerts() -> bool:
-	if OS.get_environment("SCHAU_ID") == String(fighter.id):
-		print("2188.4 RUF %s %s Bild %d" % [fighter.id, "_ausweichen_rueckwaerts", Engine.get_process_frames()])
 	if _stur_2098():
 		return false
 	var g0 := minf(_rumpf_luft(position, rotation.y), PLATZ_LUFT)
