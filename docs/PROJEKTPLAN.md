@@ -93,7 +93,7 @@ Schätzung = offene, nicht ruhende, nicht gebaute Vorgänge × Median der Kosten
   - [x] Riesenfledermaus: Haken (Chef 04.12.)
   - [x] Wildschwein · [x] Riesenhundertfüßer · [x] Riesenspinne · [x] Riesenegel (für Stirge) · [x] Säureschnecke (für Ockergallerte): Haken 720 (Chef 09.11., 14:49, im Probekampf gesehen); auf der Karte nachts und in der Höhle noch nicht prüfbar (539, 492)
   - [x] Skelett · [x] Zombie · [x] Ghul (506, t275): Haken 1375 (Chef 16.11., 18:32)
-  - [ ] **Bosse:** [ ] Grimmzahn neu auf dem Kaufwolf (533; heute altes Modell, Kampf und Leibwache gehen) · [x] Krogg (bugbear) · [x] Grak (hobgoblin_captain) (492, t282): Haken 1375 (Chef 16.11., 18:32)
+  - [ ] **Bosse:** [ ] Grimmzahn auf dem Kaufwolf (533): gebaut, im Build seit spätestens 04.12. (Lauf 47328516511: Kaufwolf Janpec, 5.612 Dreiecke, rot glühende Augen; Narbe und eingerissenes Ohr fehlen); wartet auf Blick des Chefs · [x] Krogg (bugbear) · [x] Grak (hobgoblin_captain) (492, t282): Haken 1375 (Chef 16.11., 18:32)
 - [x] **2.14** W · **Alle Orte von Kapitel 1 begehbar** (Chef 05.11., 08:2x). Haken = im Build begehbar wie alt, vom Chef gesehen; „Ort fertig“ (4.3) kommt danach. Stand: abgenommen (Höhle t282, Chef 13.11., 14:51):
   - [x] Bornim (Dorf) · [x] Flüsterwald · [x] Tiefer Flüsterwald (491, „passt fürs Erste“; Schild am Eingang und Morwens Hütte offen)
   - [x] Zum Schlafenden Greif (Schänke) · [x] Thessas Kramladen · [x] Haus des Ältesten · [x] Tempel des Morgenlichts: Haken 720 (Chef 09.11., 14:49)
