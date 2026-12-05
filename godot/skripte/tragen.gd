@@ -244,6 +244,7 @@ var schwert_abspreiz := 15.0
 # 0 Grad 5 von 15 Bildern bis -5,0 cm, 5 Grad 2 Bilder -4,9, 8 Grad frei 3,9 cm, 12 Grad frei 6,3 (Oberschenkel 9,1), 16 Grad 6,3;
 # Rennen bei allen frei. 12 statt 8: Luft fuer kraeftige Statur (gemessen nur normal)
 var schild_abspreiz := 12.0
+var bogen_abspreiz := 10.0   # Grad; bei 6 noch 2,7 cm, bei 10 6,5 cm vom Oberschenkel (tragen_417)
 
 # Rahmen der Hand im Skelettraum: Basis aus x, y, z je mal Handlaenge, Ursprung am Handgelenk (wie zauber385.py rahmen)
 static func hand_rahmen(sk: Skeleton3D, s: String) -> Transform3D:
@@ -264,6 +265,8 @@ func _paket(sk: Skeleton3D, ih: int) -> void:
 	var R := hand_rahmen(sk, seite)
 	var bogen := gang == "bogen"
 	if gang == "schild": _abspreizen(sk, ih, schwert_abspreiz)
+	# 4.4.1 Bogen in der festen Faust (tragen_417, Gehen: unterer Wurfarm bis 2,9 cm im linken Oberschenkel): Arm nach außen
+	if bogen and not faust_daten("bogen").is_empty(): _abspreizen(sk, ih, bogen_abspreiz)
 	R = hand_rahmen(sk, seite)
 	# 1516 (Chef 17.11., 07:32: Stab des Zauberlehrlings im Hauptmenü 10 cm neben der Hand): GRIFF_* gelten rechts; links ist der Rahmen
 	# gespiegelt (wie beim Bogen innen +z), sonst lief der Schaft am Handrücken statt durch die Faust
