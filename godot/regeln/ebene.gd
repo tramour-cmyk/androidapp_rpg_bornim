@@ -35,6 +35,9 @@ var rng := RandomNumberGenerator.new()
 var protokoll: Array = []
 var fall := ""
 var bei_schritt := Callable()     # (Figur, Vector2) -> bool: true unterbricht (Wachschuss)
+## 2188.4 (Chef 05.12.: 3D spielt nur ab): je Figur die Schritte seit dem letzten Abholen im Kampf, [{h: Handlung, p: Punkt, b: Blick}];
+## mars.gd gibt sie mit jeder Meldung ans Bild (wege_nehmen), das sie der Reihe nach abspielt
+var wege := {}
 
 
 func _init(seed_ := 1) -> void:
@@ -247,6 +250,17 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 		f.k["achse"], float(f.k["vorn"]), float(bester(f).get("reichweite", -1.0)), bester(f).get("form", "-"), int(bester(f).get("von", 0)),
 		int(bester(f).get("bis", 0))]
 	protokoll.append(t + ("" if zusatz == "" else " " + zusatz))
+	if fall == "kampf" and handlung != "start":
+		if not wege.has(f.id):
+			wege[f.id] = []
+		wege[f.id].append({"h": handlung, "p": f.p, "b": f.blick})
+
+
+## 2188.4: die Schritte seit dem letzten Abholen, danach leer
+func wege_nehmen() -> Dictionary:
+	var w := wege
+	wege = {}
+	return w
 
 
 ## alle Figuren und Hindernisse als Startzeilen
@@ -544,6 +558,12 @@ func zug(x: RefCounted, ziel: RefCounted) -> void:
 		schuss(f, t)
 	else:
 		heranruecken(f, t, Arena.weg_schritte(f.tempo, Arena.kerben(mars, x), Arena.gebunden(x)))
+		# 2188.4 (wie der Durchlauf in tests/ebene_2188.gd): in Reichweite zum Ziel drehen und angreifen, ein Gegner setzt danach ab
+		# (Absetzen 2 Schritte, Chef 05.12., 13:59); das Bild spielt Angriff und Absetzen aus diesen Schritten
+		if not bester(f).is_empty() and trifft(f, bester(f), t):
+			angriff(f, t)
+			if f.seite == "FOES":
+				absetzen(f, t)
 	_zurueck()
 
 
