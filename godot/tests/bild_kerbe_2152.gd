@@ -75,7 +75,7 @@ func _initialize() -> void:
 ## Stellt [g] auf [felder] Felder über nah zum Helden [h], in der Richtung seines Punkts (wie tests/kerbe_arena_2152.gd)
 func _setze(m: Mars, h, g, felder: float) -> void:
 	var d := (Arena.punkt(m, g) - Arena.punkt(m, h)).normalized()
-	m.arena_punkte[g.id] = Arena.punkt(m, h) + d * (Arena.umriss(h) + Arena.umriss(g) + maxf(Arena.reichweite_nah(h), Arena.reichweite_nah(g)) + felder * m.gk.feld_m())
+	m.arena_punkte[g.id] = Arena.punkt(m, h) + d * (float(Arena.kapsel_figur(h)["vorn"]) + float(Arena.kapsel_figur(g)["vorn"]) + m.gk.nah_m(h, g) + felder * m.gk.feld_m())
 
 
 func _v(p: Vector2) -> Array:

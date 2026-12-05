@@ -175,7 +175,7 @@ static func art_von(f) -> String:
 # ---------------------------------------------------------------- Arena (2152)
 
 ## Ein Feld in Metern (Sokrates 01.12., 03:10): Lücke vom Stellplatz bis nah, Held allein gegen einen Vierbeiner vorn allein (arena.gd
-## punkt, umriss, reichweite_nah); aus der Geometrie, keine freie Zahl
+## punkt, umriss, reichweite_mensch); aus der Geometrie, keine freie Zahl
 static func feld_m() -> float:
 	var A := Arena.w()
 	var held := Vector2(-Arena.FRONT_M - Arena.NEAR_M, Arena.ALONE_HERO_B)
@@ -183,9 +183,14 @@ static func feld_m() -> float:
 	return held.distance_to(feind) - float(A.get("umriss_mensch", 0.3)) - float(A.get("umriss_vierbeiner", 0.45)) - float(A.get("reichweite_mensch", 0.75))
 
 
+## 2188.2: Lücke zweier zueinander gewandter Kapseln = Abstand der Punkte minus beide Vorderkanten (arena.gd luecke_kapsel)
+static func vv(a: RefCounted, b: RefCounted) -> float:
+	return float(Arena.kapsel_figur(a)["vorn"]) + float(Arena.kapsel_figur(b)["vorn"])
+
+
 ## Lücke, ab der [a] und [b] nah sind (DESIGN-GEGNER.md 1: eigene Reichweite oder die des anderen)
 static func nah_m(a: RefCounted, b: RefCounted) -> float:
-	return maxf(Arena.reichweite_nah(a), Arena.reichweite_nah(b))
+	return maxf(maxf(0.0, Arena.reichweite(a)), maxf(0.0, Arena.reichweite(b)))
 
 
 ## Schussweite zwischen [a] und [b] (Reichweite des Wachschusses): nah + schuss_felder Felder (werte.json „kerbe“ „_arena“)
@@ -194,15 +199,15 @@ static func schuss_m(a: RefCounted, b: RefCounted) -> float:
 
 
 func _luecke_bei(pa: Vector2, a: RefCounted, pb: Vector2, b: RefCounted) -> float:
-	return pa.distance_to(pb) - Arena.umriss(a) - Arena.umriss(b)
+	return pa.distance_to(pb) - vv(a, b)
 
 
-## Übergang für Kerbe bis 2170 (c): alte Abstandslogik mit Schussweite (arena.gd vor 2170)
+## Übergang für Kerbe bis 2170 (c): alte Abstandslogik mit Schussweite; Lücke und Reichweite aus arena.gd (2188.2)
 ## Abschnitt 1: nah, wer die eigene Reichweite erreicht oder in der des anderen steht; fern bis zur Schussweite; weit darüber.
 ## [schussweite] < 0: aus werte.json (null: keiner ist weit)
 static func abstand_alt(mars: RefCounted, f: RefCounted, t: RefCounted, schussweite := -1.0) -> String:
-	var l := Arena.luecke_alt(mars, f, t)
-	if l <= maxf(Arena.reichweite_nah(f), Arena.reichweite_nah(t)) + Arena.GLEICH:
+	var l := Arena.luecke(mars, f, t)
+	if l <= nah_m(f, t) + Arena.GLEICH:
 		return "nah"
 	var s: Variant = schussweite if schussweite >= 0.0 else Arena.w().get("schussweite", null)
 	return "weit" if s != null and l > float(s) else "fern"
@@ -233,7 +238,7 @@ func stelle(g: RefCounted, stufe: int, f: RefCounted = null) -> void:
 	var d := Arena.punkt(m, g) - pf
 	if d.length() < Arena.GLEICH:
 		d = Vector2(1.0 if g.side == "FOES" else -1.0, 0.0)
-	var r := Arena.umriss(f) + Arena.umriss(g) + nah_m(f, g) + float(stufe) * feld_m()
+	var r := vv(f, g) + nah_m(f, g) + float(stufe) * feld_m()
 	var andere: Array = m.all.filter(func(x: RefCounted) -> bool: return x != g and x != f and x.standing() and m.arena_punkte.has(x.id))
 	var grad := 0.0
 	while grad <= 180.0:
@@ -253,7 +258,7 @@ func _stueck_ziel(x: RefCounted, ziel: RefCounted) -> Vector2:
 	var px := Arena.punkt(m, x)
 	var pz := Arena.punkt(m, ziel)
 	var F := feld_m()
-	var rest := Arena.luecke_alt(m, x, ziel) - nah_m(x, ziel)
+	var rest := Arena.luecke(m, x, ziel) - nah_m(x, ziel)
 	var nach := px + (pz - px).normalized() * clampf(rest, 0.0, F)
 	var andere: Array = m.all.filter(func(o: RefCounted) -> bool: return o != x and o != ziel and o.standing())
 	var frei := func(p: Vector2) -> bool:
@@ -290,7 +295,7 @@ func _teil(x: RefCounted, nach: Vector2) -> void:
 ## 2152 Antwort an der Grenze (Sokrates 01.12., 03:45): Anteil (0 bis 1) des Stücks [von] → [nach] von [x], an dem die Lücke zu [o]
 ## (Punkt [po]) zuerst höchstens [grenze] ist (Grenze der Reichweite bzw. Schussweite); dort wird das Stück geteilt. -1: nie
 func _grenze_t(von: Vector2, nach: Vector2, x: RefCounted, po: Vector2, o: RefCounted, grenze: float) -> float:
-	var r := Arena.umriss(x) + Arena.umriss(o) + grenze
+	var r := vv(x, o) + grenze
 	if von.distance_to(po) <= r + Arena.GLEICH:
 		return 0.0
 	var innen := nach.distance_to(po) <= r + Arena.GLEICH
@@ -313,7 +318,7 @@ func _auf_fern(x: RefCounted, von: RefCounted) -> void:
 	var d := px - pv
 	if d.length() < Arena.GLEICH:
 		d = Vector2(1.0 if x.side == "FOES" else -1.0, 0.0)
-	var r := maxf(px.distance_to(pv), Arena.umriss(x) + Arena.umriss(von) + nah_m(x, von) + feld_m())
+	var r := maxf(px.distance_to(pv), vv(x, von) + nah_m(x, von) + feld_m())
 	_gehe(x, pv + d.normalized() * r)
 
 

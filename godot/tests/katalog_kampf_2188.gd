@@ -1,11 +1,13 @@
 # 2188.1 (d) (Regelseite 2188 gebilligt Chef 02.12., 13:14; Chef 12:30, 12:55): Kampfteil im Figurenkatalog, werte.json „arena“.
 # Geprüft: jeder Schlüssel aus kapsel_je_art hat Nahangriffe oder einen Fernangriff; jede genannte Angriffsart steht in
 # angriffsarten; jeder Fernangriff hat eine Schussweite; jeder Gegner hat eine Höhe; jede Art aus Regelseite 3 „Jede Art aus
-# Kapitel 1“ kommt vor (Skelett und Wiedergänger mit allen drei Kits, Kobold mit Kit Dolch und Fell über kit_wie), mit Angriff und Fernangriff wie dort; Reichweite je Figur
+# Kapitel 1“ kommt vor (Skelett und Wiedergänger mit allen drei Kits und ohne Kit mit der Tabellenzeile, Reichweite 1,0 und 0,6, Kobold mit Kit Dolch und Fell über kit_wie), mit Angriff und Fernangriff wie dort; Reichweite je Figur
 # Krogg 1,9, Grak 1,4 (Sokrates 15:48, 2188.1-Ü2); die Angriffsarten
 # und Schussweiten wie Regelseite 3; Sichtfeld, Schritt, Weg ohne Kerben, Rand, Schuss über, Höhe je Volk wie Regelseite 1, 2, 4, 6.
 # Aufruf: godot --headless --path godot -s res://tests/katalog_kampf_2188.gd -> „KATALOG2188 n Figuren, k Fehler“ (Exit 0 = gut)
 extends SceneTree
+
+const Arena = preload("res://regeln/arena.gd")
 
 ## Regelseite 3, Tabelle „Reichweite und Form je Angriffsart“: Reichweite, Form, von, bis, Treffer
 const ARTEN := {"Biss": [0.4, "linie"], "Hauer": [0.4, "bogen", -30, 30, "anfang"], "Faust": [0.4, "linie"],
@@ -20,6 +22,8 @@ const REGELSEITE := {"Riesenratte": [["Biss"], 0], "Wolf": [["Biss"], 0], "Grimm
 	"Wiedergänger:hemd": [["Klaue"], 0], "Wiedergänger:kette": [["Klaue"], 0], "Skelett:schwert": [["Schwerthieb"], 0],
 	"Skelett:schild": [["Schwerthieb"], 0], "Skelett:speer": [["Speer"], 0], "Grabhund": [["Biss"], 0],
 	"Säureschnecke": [["Biss"], 5], "Krogg": [["große Waffe"], 0], "Grak": [["große Waffe"], 0]}
+## Art ohne Kit (im Kampf unbekannt): die Tabellenzeile der Art, kein Median (Sokrates 02.12., 22:20, 2188.2-Ü2 b)
+const OHNE_KIT := {"Skelett": [["Schwerthieb"], 1.0], "Wiedergänger": [["Klaue"], 0.6]}
 ## Auftrag 2188.1 5(b): Held und Söldner nach Waffe
 ## Antwort Sokrates 15:48 (2188.1-Ü2) nach Chef 12:55: gemessene Reichweite je Figur statt Startwert
 const JE_FIGUR := {"Krogg": {"große Waffe": 1.9}, "Grak": {"große Waffe": 1.4}}
@@ -77,7 +81,11 @@ func _initialize() -> void:
 		if not held:
 			_ok(float(hoch.get(kw.get(k, k), 0.0)) > 0.0, "%s ohne Höhe in hoehe_je_art" % k)
 	for k in ang:
-		_ok(kap.has(kw.get(k, k)), "angriffe_je_art %s ohne Form in kapsel_je_art" % k)
+		_ok(kap.has(kw.get(k, k)) or OHNE_KIT.has(k), "angriffe_je_art %s ohne Form in kapsel_je_art" % k)
+	for k in OHNE_KIT:
+		_ok(str(ang.get(k)) == str(OHNE_KIT[k][0]), "%s ohne Kit: Angriffe %s statt %s" % [k, ang.get(k), OHNE_KIT[k][0]])
+		_ok(is_equal_approx(Arena.reichweite_von(k), OHNE_KIT[k][1]), "%s ohne Kit: Reichweite %s statt %s" % [k, Arena.reichweite_von(k), OHNE_KIT[k][1]])
+		_ok(not kap.keys().filter(func(x: String) -> bool: return x.begins_with(k + ":")).is_empty(), "%s ohne Kits in kapsel_je_art" % k)
 	var jf: Dictionary = a.get("reichweite_je_figur", {})
 	_ok(jf.size() == JE_FIGUR.size(), "reichweite_je_figur %s statt %s" % [jf, JE_FIGUR])
 	for k in JE_FIGUR:

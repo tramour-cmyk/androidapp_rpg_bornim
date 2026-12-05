@@ -5,15 +5,14 @@ beide Zeile für Zeile mit der Ausgabe von `abstand_2170.py --paare`. Alle Zahle
 
   - Sicht: gemessen wird aus Sicht der Figur am Zug (Punkt 1), nur ihre eigene Reichweite zählt.
   - Lücke: Abstand der zwei Kapseln (Punkt 8), jede zum anderen gewandt.
-  - nah: Lücke höchstens Reichweite des eigenen Hauptangriffs (Biss, Hauer, Hieb; unter 0 zählt 0; ohne Nahangriff nie nah).
+  - nah: Lücke höchstens Reichweite des weitesten eigenen Nahangriffs (Regelzahl, 2188.2; ohne Nahangriff nie nah).
   - mittel: Lücke höchstens Reichweite + Weg je Zug in Schritten × Schrittlänge; mit Kerben (Schalter „an“) je Kerbe außer einer
-    „kerbe_weg_schritte“ dazu; gebunden: kein Weg, also nie mittel.
+    „kerbe_weg_schritte“ dazu; ohne Kerben weg_ohne_kerben_schritte (2188.2); gebunden: kein Weg, also nie mittel.
   - fern: darüber. Schussweite null: fern ohne Grenze (Frage 2170 b).
 """
 import statistics
 
 GLEICH = 0.001     # Rechengenauigkeit, keine Spielzahl
-HAUPT = ["Biss", "Hauer", "Hieb"]
 
 
 def _kits(A, tab, key):
@@ -32,29 +31,40 @@ def kapsel(A, key):
             "achse": ks[0]["achse"], "vorn": statistics.median(k["vorn"] for k in ks)}
 
 
-def reichweite(A, key, wert=None):
-    """Reichweite des Hauptangriffs vor der eigenen Vorderkante. [wert] „treffer“ oder „stand“ (Schalter reichweite_wert, Frage 2170 f);
-    fehlt der Wert, gilt der andere (Spinne, Egel ohne Kopfknochen nur „stand“; Held ohne „stand“). None: kein Nahangriff."""
-    wert = wert or A.get("reichweite_wert", "treffer")
-    anders = "stand" if wert == "treffer" else "treffer"
-    vs = []
-    for a in _kits(A, "reichweite_je_angriff", key):
-        h = next((h for h in HAUPT if h in a), None)
-        if h is None:
-            continue
-        e = a[h]
-        v = e.get(wert, e.get(anders))
-        if v is not None:
-            vs.append(v)
-    if not vs:
-        return None
-    return max(0.0, statistics.median(vs))
+def angriffe(A, key):
+    """2188.2 (b), Regelseite 3: Nahangriffe des Modells als Regelzahlen aus angriffe_je_art und angriffsarten; reichweite_je_figur geht
+    vor; eine Art ohne Kit: ihre Tabellenzeile, fehlt sie, das erste Kit (wie godot/regeln/arena.gd angriffe_von)."""
+    je = A["angriffe_je_art"]
+    k = key
+    if k not in je:
+        ks = sorted(x for x in je if x.startswith(key + ":"))
+        if not ks:
+            return []
+        k = ks[0]
+    eig = A.get("reichweite_je_figur", {}).get(k if k.startswith(("held:", "soeldner:")) else k.split(":")[0], {})
+    out = []
+    for n in je[k]:
+        a = dict(A["angriffsarten"][n], name=n)
+        if n in eig:
+            a["reichweite"] = float(eig[n])
+        out.append(a)
+    return out
+
+
+def reichweite(A, key):
+    """Reichweite des Modells: der weiteste Nahangriff (Regelzahl, angriffe; eine Art ohne Kit: ihre Tabellenzeile in angriffe_je_art,
+    Sokrates 02.12., 22:20, kein Median). None: keiner."""
+    vs = [a["reichweite"] for a in angriffe(A, key)]
+    return max(vs) if vs else None
 
 
 def weg_schritte(A, tempo, kerben=0, gebunden=False):
-    """Weg je Zug in Schritten; [kerben] > 0: Kerbensystem an, jede Kerbe außer einer bringt kerbe_weg_schritte dazu."""
+    """Weg je Zug in Schritten; [kerben] > 0: Kerbensystem an, freier Weg und jede Kerbe außer einer bringt kerbe_weg_schritte dazu;
+    ohne Kerben weg_ohne_kerben_schritte (Regelseite 2188, 4)."""
     if gebunden:
         return 0
+    if kerben <= 0:
+        return int(A["weg_ohne_kerben_schritte"][tempo])
     return int(A["weg_je_zug_schritte"][tempo]) + int(A["kerbe_weg_schritte"]) * max(0, kerben - 1)
 
 

@@ -102,8 +102,8 @@ func _lauf() -> void:
 		var zeile := []
 		for x in woelfe:
 			zeile.append("%s %s %.1f m %s (Arena %s, Lücke %.2f m, Reichweite Held %.2f, Wolf %.2f, Weg %s)" % [x.id, "vorn" if x.place.x == Mars.FRONT else "hinten", _tiefe(x.id),
-				"wählbar" if ts.has(x) else "nicht wählbar", Arena.abstand(kf.mars, c, x), Arena.luecke(kf.mars, c, x), Arena.reichweite_nah(c),
-				Arena.reichweite_nah(x), "frei" if Arena.frei(kf.mars, c, x) else "versperrt"])
+				"wählbar" if ts.has(x) else "nicht wählbar", Arena.abstand(kf.mars, c, x), Arena.luecke(kf.mars, c, x), Arena.reichweite(c),
+				Arena.reichweite(x), "frei" if Arena.frei(kf.mars, c, x) else "versperrt"])
 		print("Wahl %d (%.1f s): %s" % [wahlen, n / FPS, ", ".join(zeile)])
 		# 2147: der Augenblick, wenn jeder Wolf an seinem Angriffsplatz wartet (figur.angriffsplatz_m mit Absetzen plus halber Schritt,
 		# wie kampfort._rudel_plaetze), gemessen an den Figuren, gleich für alt und neu; geprüft wird „wählbar“, das Schild zeigt dazu

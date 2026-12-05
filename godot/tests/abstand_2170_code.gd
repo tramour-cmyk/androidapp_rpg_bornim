@@ -108,16 +108,17 @@ func _mars() -> void:
 	var kw: Dictionary = A.kapsel_figur(wolf)
 	_ok(A.modell(held) == "held:FIGHTER:longsword" or A.modell(held).ends_with(":longsword"), "Held hat Modell nach Langschwert: %s" % A.modell(held))
 	_ok(A.modell(wolf) == "Wolf", "Wolf hat Modell Wolf: %s" % A.modell(wolf))
-	# Lücke 0,5 m: Held (0,87) nah, Wolf (0,39, schnell 6 Schritte) mittel
+	# Lücke 0,5 m: Held (1,1) nah, Wolf (0,4, schnell 9 Schritte) mittel
 	var d := 0.5 + float(kh["vorn"]) + float(kw["vorn"])
 	m.arena_punkte = {"hero": Vector2(0, 0), "w1": Vector2(d, 0)}
 	_ok(A.abstand(m, held, wolf) == "nah", "Held sieht Wolf nah bei 0,5 m Lücke: %s" % A.abstand(m, held, wolf))
 	_ok(A.abstand(m, wolf, held) == "mittel", "Wolf sieht Held mittel bei 0,5 m Lücke: %s" % A.abstand(m, wolf, held))
-	# Lücke 3 m: Held (normal, 3 Schritte) fern, Wolf mittel
-	d = 3.0 + float(kh["vorn"]) + float(kw["vorn"])
+	# Lücke 6 m (2188.2, ohne Kerben weg_ohne_kerben_schritte): Held (normal 6 Schritte, 4,2 + 1,1 = 5,3 m) fern, Wolf (schnell 9,
+	# 6,3 + 0,4 = 6,7 m) mittel
+	d = 6.0 + float(kh["vorn"]) + float(kw["vorn"])
 	m.arena_punkte = {"hero": Vector2(0, 0), "w1": Vector2(d, 0)}
-	_ok(A.abstand(m, held, wolf) == "fern", "Held sieht Wolf fern bei 3 m: %s" % A.abstand(m, held, wolf))
-	_ok(A.abstand(m, wolf, held) == "mittel", "Wolf sieht Held mittel bei 3 m: %s" % A.abstand(m, wolf, held))
+	_ok(A.abstand(m, held, wolf) == "fern", "Held sieht Wolf fern bei 6 m: %s" % A.abstand(m, held, wolf))
+	_ok(A.abstand(m, wolf, held) == "mittel", "Wolf sieht Held mittel bei 6 m: %s" % A.abstand(m, wolf, held))
 	# gebunden je Zustand: kein Weg, aus Sicht des Gebundenen nie mittel
 	for z: String in ["Griff", "Netz", "Liegen"]:
 		wolf.gegriffen_von = "hero" if z == "Griff" else ""
