@@ -54,6 +54,8 @@ var faust_weite := 0.0          # m: Knoechel bis Mittelglieder quer zum Schaft 
 var fehl := 0.0                  # m: so weit liegt die Faust nach dem Stellen neben dem Ziel (Arm zu kurz)
 var axt_griff := AXT_GRIFF        # Probe 417 Runde 3 (tragprobe.gd): Fassungen nebeneinander
 var axt_haengt := true            # Blatt nach unten (Runde 3); false: Schneide oben wie Runde 2
+var id := ""                      # 4.4.1: Kennung der Waffe (Zweihänder: feste Faust und Abstand der Hände)
+var zwei_fehl := 0.0              # 4.4.1: m, so weit liegt die linke Hand neben ihrem Ziel am Schaft
 var zwei_winkel := 0.0            # Messung: Grad zwischen Schaft durch beide Faeuste und der Achse der rechten Hand
 
 static func art_von(base: String) -> String: return String(ARTEN.get(base, ""))
@@ -285,6 +287,20 @@ func _paket(sk: Skeleton3D, ih: int) -> void:
 			posen.resize(sk.get_bone_count())
 			for i in sk.get_bone_count(): posen[i] = sk.get_bone_global_pose(i)
 		if waffe != null: waffe.global_transform = G * T
+		return
+	var zw := zwei_faust(id)
+	if gang == "axt" and seite == "r" and zw != "" and faust_feste(sk, "r", zw):
+		# 4.4.1 Zweihänder: rechts die feste Faust wie bei der Einhandwaffe (der Schaft liegt, wie die Bewegung die Hand hält), die Waffe
+		# zwei_schieben zur Spitze verschoben (die Fäuste fassen näher am Stielende), links die zweite feste Faust darunter am Schaft
+		var T := faust_waffe(sk, "r", zw)
+		var dz := (G.basis * T.basis.y).normalized()
+		var xz := (G.basis * T.basis.x).normalized()
+		zwei_fehl = zweite_hand(sk, T, zw, float(ZWEI_ABSTAND.get(id, 0.1)))
+		faust_welt = G * T.origin; schaft_welt = dz
+		if merken:
+			posen.resize(sk.get_bone_count())
+			for i in sk.get_bone_count(): posen[i] = sk.get_bone_global_pose(i)
+		if waffe != null: _stelle((xz - dz * xz.dot(dz)).normalized(), dz, G * T.origin + (dz * zwei_schieben * mass() if id != "greatsword" else Vector3.ZERO))
 		return
 	var _mitte := _faust_zu(sk, ih, d)
 	R = hand_rahmen(sk, seite)
@@ -538,6 +554,43 @@ static func faust_feste(sk: Skeleton3D, s: String, welche := "einhand") -> bool:
 	return true
 
 # Lage der Waffe in der festen Faust (Skelettraum, Größe der Waffe im Verhältnis zur Hand wie in Blender)
+# 4.4.1 Zweihänder (Chef 05.12.: „halten die Waffe mit beiden Händen am Griff, unterwegs und im Kampf“): je Waffe die feste Faust nach
+# Griffdicke (R233) und wie weit die linke Faust unter der rechten fasst (m beim Menschen, Schaft abwärts zum Knauf bzw. Stielende)
+const ZWEI_FAUST := {"greatsword": "einhand", "greataxe": "stab", "maul": "stab", "halberd": "stab", "quarterstaff": "stab", "staff": "stab"}
+const ZWEI_ABSTAND := {"greatsword": 0.095, "greataxe": 0.30, "maul": 0.30, "halberd": 0.35, "quarterstaff": 0.45, "staff": 0.45}
+static func zwei_faust(base: String) -> String: return String(ZWEI_FAUST.get(base, ""))
+
+# Die linke Hand in ihre feste Faust an den Schaft: T ist die rechte Faust (faust_waffe, Skelettraum), die linke liegt gespiegelt
+# darunter (Daumen beider Hände zur Spitze, wie man ein Schwert mit zwei Händen fasst). Arm mit zwei Knochen, Ellbogen auf der Seite,
+# auf der ihn die Bewegung hat; Ergebnis: so weit liegt das Handgelenk neben dem Ziel (m; Arm zu kurz)
+static func zweite_hand(sk: Skeleton3D, T: Transform3D, welche: String, abstand: float) -> float:
+	var iu := sk.find_bone("upperarm_l"); var il := sk.find_bone("lowerarm_l"); var ih := sk.find_bone("hand_l")
+	if iu < 0 or il < 0 or ih < 0 or faust_daten(welche).is_empty(): return INF
+	var F := faust_rahmen(sk, "l")
+	var ms := F.basis.x.length() / float(faust_daten(welche).get("handlaenge", 0.113))
+	var y := T.basis.y.normalized()
+	var ziel := Transform3D(T.basis, T.origin - y * abstand * ms)
+	var M := sk.get_bone_global_pose(ih).affine_inverse() * faust_waffe(sk, "l", welche)
+	var H := ziel * M.affine_inverse()
+	var A := sk.get_bone_global_pose(iu).origin
+	var E0 := sk.get_bone_global_pose(il).origin
+	var l1 := A.distance_to(E0)
+	var l2 := E0.distance_to(sk.get_bone_global_pose(ih).origin)
+	var dv := H.origin - A
+	var dist := clampf(dv.length(), absf(l1 - l2) + 0.01, (l1 + l2) * 0.999)
+	var dir := dv.normalized()
+	var pol := E0 - A
+	pol -= dir * pol.dot(dir)
+	if pol.length() < 1e-4: pol = Vector3.DOWN - dir * dir.dot(Vector3.DOWN)
+	pol = pol.normalized()
+	var ca := clampf((l1 * l1 + dist * dist - l2 * l2) / (2.0 * l1 * dist), -1.0, 1.0)
+	_zeige(sk, iu, il, A + dir * (l1 * ca) + pol * (l1 * sqrt(maxf(0.0, 1.0 - ca * ca))))
+	_zeige(sk, il, ih, A + dir * dist)
+	var pb := sk.get_bone_global_pose(il).basis.orthonormalized()
+	sk.set_bone_pose_rotation(ih, (pb.inverse() * H.basis.orthonormalized()).get_rotation_quaternion())
+	faust_feste(sk, "l", welche)
+	return sk.get_bone_global_pose(ih).origin.distance_to(H.origin)
+
 static func faust_waffe(sk: Skeleton3D, s: String, welche := "einhand") -> Transform3D:
 	var d := faust_daten(welche)
 	var F := faust_rahmen(sk, s)

@@ -713,6 +713,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 		sk.remove_child(alt)
 		alt.queue_free()
 	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" else ("stab" if Tragen.art_von(main) == "stab" else "")
+	if welche == "": welche = Tragen.zwei_faust(main)   # 4.4.1 Zweihänder: feste Faust nach Griffdicke, dazu die linke Hand
 	if main == "" or _waffenhand() == "L" or welche == "" or Tragen.faust_daten(welche).is_empty():
 		return
 	for at in sk.find_children("*", "BoneAttachment3D", true, false):
@@ -723,6 +724,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
 			ff.welche = welche
 			ff.alt = ff.waffe.transform
+			ff.zweite = float(Tragen.ZWEI_ABSTAND.get(main, -1.0))
 			sk.add_child(ff)
 			return
 

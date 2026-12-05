@@ -921,7 +921,7 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 			Gebiet.male(d, null, 2, [])
 			var t := Tragen.new("", d, m, faust(sk, String(p[2])))
 			t.halt = Halt.gegenstand(String(p[0]))   # 653: Griff und Schneide je Modell
-			t.gang = String(p[1]); t.seite = String(p[2]); t.anim = ap
+			t.gang = String(p[1]); t.seite = String(p[2]); t.anim = ap; t.id = String(p[0])
 			sk.add_child(t)
 		m.set_meta("gang", gang)
 		return

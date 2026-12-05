@@ -470,7 +470,7 @@ static func waffen_in_die_hand(m: Node3D, sk: Skeleton3D, ap: AnimationPlayer, a
 		Gebiet.male(d, null, 2, [])
 		var t := Tragen.new("", d, m, HeldFigur.faust(sk, String(p[2])))
 		t.halt = Halt.gegenstand(String(p[0]))
-		t.gang = String(p[1]); t.seite = String(p[2]); t.anim = ap
+		t.gang = String(p[1]); t.seite = String(p[2]); t.anim = ap; t.id = String(p[0])
 		t.schild_abspreiz = schild_abspreiz; t.schwert_abspreiz = 0.0   # die Haltung fuehrt den Arm (1417: ausser dem Schildarm in „Stehen“)
 		sk.add_child(t)
 	print("MENU867 Haltung %s: Waffe %s in %s, Schild %s" % [bew, waffe, seite, schild])

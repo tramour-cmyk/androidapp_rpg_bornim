@@ -8,7 +8,8 @@ var waffe: Node3D = null     # Waffe an ihrer Halterung (BoneAttachment3D am Kno
 var knochen := -1
 var seite := "r"
 var welche := "einhand"      # Faust aus Tragen.FAUST_DATEIEN
-var alt := Transform3D()     # Stab: Lage der Waffe am Knochen vor der festen Faust (Höhe, auf der die Hand den Schaft fasst)
+var zweite := -1.0           # 4.4.1 Zweihänder (05.12.): m, so weit unter der rechten fasst die linke Faust am Schaft; < 0: keine zweite Hand
+var alt := Transform3D()     # Stab, Zweihänder: Lage der Waffe am Knochen vor der festen Faust (Höhe, auf der die Hand den Schaft fasst)
 
 func _process(_dt: float) -> void:
 	if get_parent() != null and get_index() != get_parent().get_child_count() - 1: get_parent().move_child(self, -1)
@@ -18,7 +19,8 @@ func _process_modification() -> void:
 	if sk == null or waffe == null or not is_instance_valid(waffe) or knochen < 0: return
 	var griff_alt := Vector3.ZERO
 	var soll := Vector3.ZERO
-	if welche == "stab":
+	var lang := welche == "stab" or zweite >= 0.0   # lange Waffe: sie liegt, wie die Bewegung sie führt, die Hand dreht sich dazu
+	if lang:
 		# der Stab steht wie vorher (_hold, Prüfer Film 403: nicht waagerecht auf den Nachbarn): die Hand dreht sich, bis das Loch der Faust
 		# längs dieses Schafts liegt; gefasst auf der Höhe wie vorher
 		var kb0 := sk.get_bone_global_pose(knochen)
@@ -35,8 +37,14 @@ func _process_modification() -> void:
 	if not Tragen.faust_feste(sk, seite, welche): return
 	var kb := sk.get_bone_global_pose(knochen)
 	var T := Tragen.faust_waffe(sk, seite, welche)
-	if welche == "stab":
+	var unten := 1.0   # zweite Hand: zum Fuß der Waffe (Knauf, Stielende), längs der rechten Faust gesehen
+	if lang:
 		var a := T.basis.y.normalized()
 		T.origin += a * a.dot(griff_alt - T.origin)
-		if a.dot(soll) < 0.0: T.basis = T.basis * Basis(Vector3.RIGHT, PI)   # Modell oben bleibt oben (Kopf eines Zauberstabs)
+		if a.dot(soll) < 0.0:
+			unten = -1.0
+			T.basis = T.basis * Basis(Vector3.RIGHT, PI)   # Modell oben bleibt oben (Kopf eines Zauberstabs)
 	waffe.transform = kb.affine_inverse() * T
+	if zweite >= 0.0:
+		var Tr := T if unten > 0.0 else Transform3D(T.basis * Basis(Vector3.RIGHT, PI), T.origin)   # die rechte Faust selbst
+		Tragen.zweite_hand(sk, Tr, welche, zweite * unten)
