@@ -232,7 +232,7 @@ func _ready() -> void:
 		fig.snap_to(_spot_pos(fig.fighter, shown.places[fig.fighter.id]))
 	# 2188.4 Teil 2 (Chef 05.12., 21:40: „A“): wo das Bild die Figuren aufstellt, beginnt die Ebene (bis 2188.5)
 	if mars._ebene_an():
-		for fig in figures.values():
+		for fig: Variant in figures.values():
 			mars.arena_punkte[fig.fighter.id] = stelle_fest[fig.fighter.id][1]
 	_umriss_messen.call_deferred()
 	get_viewport().size_changed.connect(_fit_camera)
@@ -1536,6 +1536,7 @@ func _process(_dt: float) -> void:
 	playing = false
 
 
+var ebene_platz := {}     # 2188.4 Teil 2: Kennung → Platz der Regeln, wie ihn das Bild zuletzt sah (Platztausch)
 var wege_offen := {}     # 2188.4 Teil 2: Kennung → Schritte der Ebene, die das Bild noch spielt
 func _play_say(e: Dictionary) -> void:
 	var before: Dictionary = shown.hp
@@ -1570,7 +1571,7 @@ func _play_say(e: Dictionary) -> void:
 			fig.snap_to(_spot_pos(f, e.places[f.id]))     # 2188.4 Teil 2: am Punkt der Regeln (Einlauf rechnet später die Ebene)
 			# mit dem Blick der Ebene (wege_15894: die gerufene Schnecke stand 85° daneben, ihr Heck lag im Weg der anderen)
 			if mars._ebene_an():
-				var ef = mars._ebene().finde(String(f.id))
+				var ef: Variant = mars._ebene().finde(String(f.id))
 				fig.rotation.y = ebene_yaw(ef.blick if ef != null else (PI if f.side == "FOES" else 0.0))
 	var actor = e.actor
 	var target = e.target
@@ -1581,7 +1582,7 @@ func _play_say(e: Dictionary) -> void:
 	var busy_ms := 0
 	# 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): die Schritte der Ebene je Figur, bis sie gespielt sind (eine Zeile
 	# des Rings kann vor der des Angriffs kommen); ein Weg mit Angriff spielt mit der Zeile des Angriffs (strike), ein Weg ohne sofort
-	for id in e.get("wege", {}):
+	for id: Variant in e.get("wege", {}):
 		var alt: Array = wege_offen.get(id, [])
 		wege_offen[id] = (alt if not alt.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") else []) + e.wege[id]
 	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED"):
@@ -1593,7 +1594,7 @@ func _play_say(e: Dictionary) -> void:
 			wege_offen.erase(actor)
 		lunge_ms = figures[actor].strike(figures[target], ew)
 		busy_ms = figures[actor].busy_ms
-	for id in wege_offen.keys():
+	for id: Variant in wege_offen.keys():
 		var w: Array = wege_offen[id]
 		if not figures.has(id) or figures[id].down or w.any(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "fort"]):
 			wege_offen.erase(id)     # wer fällt oder flieht, spielt seinen Weg nicht (flee_off)
@@ -1794,7 +1795,14 @@ func _play_say(e: Dictionary) -> void:
 		if figures.has(f.id) and e.places.has(f.id) and not f.fled and f.hp > 0:     # 399.2a: wer flieht, kommt nicht an seinen Platz zurück
 			if ebene_bild:
 				var pk := Arena.punkt(mars, f) if not e.has("punkte") else (e.punkte.get(f.id, Arena.punkt(mars, f)) as Vector2)
-				figures[f.id].home = _ground(pk.x, pk.y)
+				var zp := _ground(pk.x, pk.y)
+				var alt_platz: Variant = ebene_platz.get(f.id, e.places[f.id])
+				ebene_platz[f.id] = e.places[f.id]
+				# Platztausch (wechsel_950, tausch_1041): neuer Platz ohne Schritte der Ebene, das Bild geht hin (_wechsel_gehen)
+				if alt_platz != e.places[f.id] and not e.get("wege", {}).has(f.id):
+					figures[f.id].glide_to(zp, by != null and by.side == "FOES")
+				else:
+					figures[f.id].home = zp
 				continue
 			var ziel: Vector3 = rudel[f.id] if rudel.has(f.id) else _platz_am_gegner(f, e.places[f.id])
 			if warte_ms > 0 and f.id != actor and not figures[f.id].home.is_equal_approx(ziel):

@@ -3802,7 +3802,7 @@ func strike(other, e: Dictionary) -> int:
 ## Blick der Ebene; „absetzen“ geht rückwärts mit dem Blick der Ebene (nie den Rücken). Danach ist der letzte Punkt daheim. Gibt wie
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
-func ebene_spielen(schritte: Array, other, leap := false, daneben := false) -> int:
+func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:
 	if down or schritte.is_empty():
 		return 0
 	_dreh_ab()
@@ -3849,7 +3849,7 @@ func ebene_spielen(schritte: Array, other, leap := false, daneben := false) -> i
 		else:
 			i += 1
 	home = von
-	tween.tween_callback(func():
+	tween.tween_callback(func() -> void:
 		gang = ""
 		bahn = []
 		_idle())
@@ -3876,7 +3876,7 @@ func _zum_punkt() -> void:
 	gang = "heim"
 	bahn = [home]
 	_ebene_weg(position, rotation.y, [home], rueck, rotation.y)
-	tween.tween_callback(func():
+	tween.tween_callback(func() -> void:
 		gang = ""
 		bahn = []
 		_turn_home())
@@ -3886,15 +3886,15 @@ func _zum_punkt() -> void:
 func _ebene_wende(von: float, nach: float) -> float:
 	var dw := angle_difference(von, nach)
 	if absf(rad_to_deg(dw)) < TURN_KLEIN:
-		tween.tween_callback(func(): rotation.y = nach)
+		tween.tween_callback(func() -> void: rotation.y = nach)
 		return 0.0
 	if fighter.monster == null:
 		if _wende_da() and absf(rad_to_deg(dw)) > PARTEI_WENDE_MIN:
 			var td := maxf(rad_to_deg(absf(dw)) / PARTEI_DREH_VOR_DPS, PARTEI_WENDE_MIN_S)
 			var dir := Vector3(sin(nach), 0.0, cos(nach))
-			tween.tween_callback(func(): _drehe_vor(dir, td))
+			tween.tween_callback(func() -> void: _drehe_vor(dir, td))
 			tween.tween_interval(td)
-			tween.tween_callback(func(): rotation.y = nach; blick_soll = NAN)
+			tween.tween_callback(func() -> void: rotation.y = nach; blick_soll = NAN)
 			return td
 		var tk := absf(rad_to_deg(dw)) / PARTEI_DREH_VOR_DPS
 		tween.tween_property(self, "rotation:y", von + dw, tk)
@@ -3932,7 +3932,7 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 		var nm_r := nm
 		var vorw := nm_r == "Zurück" or nm_r == "SS_WalkBackwards"
 		var tf := float(tempo.get("Gehen", 1.0)) * (ABSETZ_TEMPO_717 if fighter.monster != null else 1.0)
-		tween.tween_callback(func():
+		tween.tween_callback(func() -> void:
 			gang = "zurück"
 			if anim:
 				anim.play(nm_r, 0.15, 1.0 if vorw else -tf))
@@ -3956,7 +3956,7 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 			v = _mps(nm)
 		var nm_v := nm
 		var kv := k
-		tween.tween_callback(func():
+		tween.tween_callback(func() -> void:
 			gang = "anlauf"
 			_play(nm_v, 0.12)
 			if kv != 1.0 and anim:
@@ -3968,7 +3968,7 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 	var start := von
 	var dreh := not rueck
 	var ya: Array = [yaw] + yaws if yaws.size() == pts.size() and not rueck else []
-	tween.tween_method(func(x: float):
+	tween.tween_method(func(x: float) -> void:
 		var s := _rampe(x, tl, r) * lang
 		var p := start
 		var vor := start
@@ -3999,12 +3999,12 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 
 
 ## 2188.4 Teil 2: die Angriffsbewegung am Punkt (ohne eigenen Weg); gibt [Dauer, Zeit bis zum Aufschlag] zurück
-func _ebene_angriff(other, leap: bool, von := Vector3.INF, daneben := false) -> Array:
+func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
 	if fighter.monster == null:
 		if _ss():
-			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x): return anim.has_animation(x))
+			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
 			if not hiebe.is_empty():
 				nm = hiebe[randi() % hiebe.size()]
 		auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))
@@ -4045,7 +4045,7 @@ func _ebene_angriff(other, leap: bool, von := Vector3.INF, daneben := false) -> 
 		var yv := atan2(vor.x, vor.z)
 		t_hin_s = float(_ebene_weg(von, yv, [von + vor], false, yv)[0])
 		auf += t_hin_s
-	tween.tween_callback(func():
+	tween.tween_callback(func() -> void:
 		gang = "hieb"
 		if oben and ausholer != null and ausholer.an:
 			_play("Hieb", 0.0)
@@ -4073,7 +4073,7 @@ func _ebene_angriff(other, leap: bool, von := Vector3.INF, daneben := false) -> 
 ## höchstens VORSTOSS_MAX. Abstände wie bisher beim Biss (_bite_plan), Hieb (_hieb) und Schlag des Helden (348.7)
 const VORSTOSS_MAX := 1.0
 const VORSTOSS_ZURUECK_S := 0.25
-func _vorstoss(other, nm: String, von: Vector3, daneben: bool) -> Vector3:
+func _vorstoss(other: Variant, nm: String, von: Vector3, daneben: bool) -> Vector3:
 	if other == null or von == Vector3.INF:
 		return Vector3.ZERO
 	var flat := Vector3(other.position.x - von.x, 0.0, other.position.z - von.z)
@@ -4104,7 +4104,7 @@ func _vorstoss(other, nm: String, von: Vector3, daneben: bool) -> Vector3:
 		bw = deg_to_rad(float(bite[nm][2]))
 	elif nm == "Hieb" and fighter.monster != null and hieb.size() >= 3:
 		bw = deg_to_rad(float(hieb[2]))
-	var bb: Array = _hieb_bahn(nm, bw) if not (nm == "Hieb" and fighter.monster != null and not traegt().any(func(g): return g[2] != "" and not String(g[2]).to_lower().contains("shield"))) else []
+	var bb: Array = _hieb_bahn(nm, bw) if not (nm == "Hieb" and fighter.monster != null and not traegt().any(func(g: Variant) -> bool: return g[2] != "" and not String(g[2]).to_lower().contains("shield"))) else []
 	if not bb.is_empty():
 		var biss := bite.has(nm)
 		var soll: float = ((BISS_DANEBEN if hoehe_oben() < BISS_KLEIN_M else VERFEHLT_M) if daneben else -BISS_TIEF) if biss else (VERFEHLT_M if daneben else -HIEB_TIEF)
@@ -4118,7 +4118,7 @@ func _vorstoss(other, nm: String, von: Vector3, daneben: bool) -> Vector3:
 		weit = 0.0
 	# nicht in andere Figuren hinein (wege_15894 durch)
 	var yv := atan2(dir.x, dir.z)
-	while weit > 0.02 and kampfort and kampfort.figures.values().any(func(x): return x != self and x != other and x.visible and not x.down \
+	while weit > 0.02 and kampfort and kampfort.figures.values().any(func(x: Variant) -> bool: return x != self and x != other and x.visible and not x.down \
 			and Arena.kapsel_abstand(kapsel_bei(Vector2(von.x + dir.x * weit, von.z + dir.z * weit), yv), x.umriss_kapsel()) < 0.0):
 		weit -= 0.05
 	# die eigene Mitte bleibt außerhalb des Ziels (wege_15894 durch: Ratte und Held mit der Mitte im Ziel)
@@ -5414,7 +5414,7 @@ func bahn_punkte() -> Array:
 func _ebene_form() -> Dictionary:
 	if not _ebene_bild():
 		return {}
-	var ef = kampfort.mars._ebene().finde(String(fighter.id))
+	var ef: Variant = kampfort.mars._ebene().finde(String(fighter.id))
 	return ef.k if ef != null else {}
 
 
@@ -5504,9 +5504,9 @@ func angriffsplatz_m(other, mit_absetzen := true) -> float:
 	if fighter.monster == null or other == null:
 		return INF
 	if _ebene_bild():     # 2188.4 Teil 2 (Chef 05.12.): der Platz aus der Ebene
-		var eb = kampfort.mars._ebene()
-		var ef = eb.finde(String(fighter.id))
-		var et = eb.finde(String(other.fighter.id))
+		var eb: Variant = kampfort.mars._ebene()
+		var ef: Variant = eb.finde(String(fighter.id))
+		var et: Variant = eb.finde(String(other.fighter.id))
 		if ef != null and et != null:
 			return eb.angriffsplatz(ef, et, mit_absetzen)
 	# 2184: steht das Ziel in einer Wende (Drehen_L/R, 2179), zählt seine Grundhaltung

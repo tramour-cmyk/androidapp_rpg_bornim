@@ -92,6 +92,7 @@ func _flanke(kf, g: String, fid) -> void:
 			if f.tween and f.tween.is_running():
 				f.tween.kill()
 			f.position = Vector3(pos.x, f.position.y, pos.z)
+			kf.mars.arena_punkte[str(fid)] = kf._arena(f.position)     # 2188.4 Teil 2: von Hand gestellt, die Ebene steht mit
 			kf.platz_eigen[fid] = Mars.FRONT
 			f.aim = null
 			f.announce(f.angesagt, h)

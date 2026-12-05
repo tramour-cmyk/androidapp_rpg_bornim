@@ -1538,11 +1538,20 @@ func _perform(f: Fighter, o: Array) -> void:
 		"swap":
 			var to: Vector2i = o[1]
 			assert(not f.moved and to != f.place)
+			var mit: Fighter = null
 			for x in all:
 				if x.side == f.side and x.place == to and x != f:
 					x.place = f.place
+					mit = x
 					break
 			f.place = to
+			if _ebene_an():     # 2188.4 Teil 2: der Tausch tauscht die Punkte der Ebene; auf einen leeren Platz an dessen Startpunkt
+				var pf: Variant = arena_punkte.get(f.id, null)
+				if mit != null and pf != null and arena_punkte.has(mit.id):
+					arena_punkte[f.id] = arena_punkte[mit.id]
+					arena_punkte[mit.id] = pf
+				else:
+					arena_punkte.erase(f.id)
 			var aimed_anew := reaim()
 			_say(fmt(pick("MSG72_SWAPS"), lang, [f.name(lang)]), f.id)
 			for pair in aimed_anew:
@@ -1803,7 +1812,7 @@ func _attack_action(f: Fighter, t: Fighter, advantage := false, cover := true):
 	if f.side == "PARTY" and _ebene_an():     # 2188.2 (d): Held und Gefährten beim Angriff
 		# 2188.4 (Chef 05.12., 18:32): gewürfelt wird nur, wenn die Ebene das Ziel in Reichweite brachte; sonst nur der Weg
 		if not _ebene().zug(f, t):
-			_say("", null, null, 0, null, false, false, "EBENE_WEG")
+			_say("", f.id, null, 0, null, false, false, "EBENE_WEG")
 			return _again(f, t, true)
 	_weapon_attack(f, t, advantage, cover)
 	return _again(f, t, true)
@@ -2033,7 +2042,7 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 		# Zug aus ebene_vorab)
 		if _ebene_an():
 			if not _ebene().zug(foe, t):
-				_say("", null, null, 0, null, false, false, "EBENE_WEG")
+				_say("", foe.id, null, 0, null, false, false, "EBENE_WEG")
 				continue
 			ebene_vorab[foe.id] = true
 		var re := NONE
@@ -2102,7 +2111,7 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 		var in_reichweite: bool = ebene_vorab.has(foe.id) or _ebene().zug(foe, t)
 		ebene_vorab.erase(foe.id)
 		if not in_reichweite:
-			_say("", null, null, 0, null, false, false, "EBENE_WEG")
+			_say("", foe.id, null, 0, null, false, false, "EBENE_WEG")
 			return
 	var m: Dictionary = foe.monster
 	# 870.5 Schildwall: ein Gefährte daneben mit Schildwall fängt den Schlag (einmal, mit seiner Abwehr)
