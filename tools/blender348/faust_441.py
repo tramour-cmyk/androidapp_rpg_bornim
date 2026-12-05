@@ -8,7 +8,7 @@
 # Bogen links (4.4.1, 05.12.): Griff 3,2 cm, seine Mitte 1,97 cm vor dem Ursprung (+X, Rücken); die linke Hand nimmt die Faust gespiegelt:
 #   '{"tag":"bogen","rg":0.016,"rr":0.0305,"rd":0.0345,"daumen":[0.0,0],"eng":0.75,"waffe":"bogen.glb","mitte_griff":0.0,"versatz":0.0045,"quer":0.0197}'
 # Schild (4.4.1, 05.12.): Griffstange 3 cm (kaufschild.py griffstange), ihre Mitte 6,3 cm hinter dem Ursprung (5,7 cm hinter dem Brett), das Brett am Handrücken:
-#   '{"tag":"schild","rg":0.015,"rr":0.0295,"rd":0.0335,"daumen":[0.0,0],"eng":0.75,"waffe":"schild.glb","mitte_griff":0.0,"versatz":0.004,"tief":0.063}'
+#   '{"tag":"schild","rg":0.015,"rr":0.0295,"rd":0.0335,"daumen":[0.0,0],"eng":0.75,"waffe":"schild.glb","mitte_griff":0.0,"versatz":0.004,"tief":0.063,"kipp":25}'
 # Stab (4.4.1, 05.12.): dickerer Schaft, die Waffe in WAFFE (Datei im ORDNER), Ursprung des Modells in der Mitte des Schafts:
 #   '{"tag":"stab","rg":0.0175,"rr":0.032,"rd":0.036,"daumen":[0.0,0],"eng":0.75,"waffe":"stab.glb","mitte_griff":0.0,"versatz":0.006}'
 import bpy, sys, math, json, os
