@@ -493,6 +493,12 @@ func tasche() -> void:
 	var de := Sprache.aktiv() == "de"
 	zeile(("Vorräte" if de else "Supplies").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))
 	inhalt.add_child(posten(Sprache.u("gold"), str(z.gold), Stil.BRIGHT, Menue.vorrat_bild("gold")))   # 171: Gold zuerst, eine Zeile fuer sich
+	# 2.9 Tragkraft (Chef 06.12.: „Last 33 / 55“, ohne Einheit): unter dem Gold; ueber der Grenze die Zahl rot (er geht langsamer)
+	var platz_ := Control.new()
+	platz_.custom_minimum_size = Vector2(36, 36) * DP
+	var lr := posten("Last" if de else "Load", Tragkraft.anzeige(hw, z), Stil.BRIGHT, platz_)
+	if Tragkraft.last(hw, z) > Tragkraft.grenze(hw, z): (lr.get_child(lr.get_child_count() - 1) as Label).add_theme_color_override("font_color", ZUSTAND_ROT)
+	inhalt.add_child(lr)
 	# 523 (Abgleich 512) wie alt (84.5): der Funke brennt bis zur naechsten Rast; „Löschen“, weg ist weg
 	if z.funke:
 		var fr := HBoxContainer.new()

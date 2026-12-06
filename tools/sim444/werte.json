@@ -758,6 +758,16 @@
     "fertigkeit_grund": 10,
     "_fertigkeit_grund": "A (870a 6, kein Klassenfilter): Beute nach den Fertigkeiten des Helden gewichtet: Gewicht je Grundform = fertigkeit_grund + Wert der Fertigkeit, die sie braucht (Waffengruppe, Ruestung, Schild); ohne Fertigkeit fertigkeit_grund + fertigkeit_grund"
   },
+  "tragkraft": {
+    "_quelle": "2.9 Tragkraft (DESIGN-BRS.md 10, E 41; Chef 06.12., 22:3x: Ja zu Vorschlag Ausruestung 21:56 und Nachrechnung 22:30 mit den Lasten von Sokrates 22:31). Grenze = grund + je_kraft x Kraft (Wert mit Uebung und Ausruestung), mit Nimmersatt-Beutel + nimmersatt. Ueber der Grenze unterwegs (Gehen und Rennen) Tempo x Grenze / Last, mindestens tempo_min; im Kampf ohne Wirkung; aufnehmen geht immer",
+    "grund": 25, "je_kraft": 5, "nimmersatt": 25, "nimmersatt_id": "bottomless_bag", "tempo_min": 0.5,
+    "last_ruestung": {"oberkoerper": {"CLOTH": 2, "LIGHT": 5, "MEDIUM": 10, "HEAVY": 15}, "teil": {"CLOTH": 1, "LIGHT": 1, "MEDIUM": 2, "HEAVY": 3}},
+    "_last_ruestung": "Ruestung nach Ruestungsart der Grundform (held.json gewicht): Brust, sonst Kopf, Arme, Beine",
+    "last_art": {"waffe_haupthand": 3, "waffe_beide_haende": 6, "schild": 5, "fokus": 1, "licht": 1, "umhang": 1, "schmuck": 0, "trank": 0.5, "wurf": 0.5, "werkzeug": 0.5, "nahrung": 0.3, "rohstoff": 0.3, "handlung": 0},
+    "_last_art": "je Art (Katalog art, Waffen nach platz; Umhang nach platz); Einzelstuecke wie ihre Grundform",
+    "last_stoff": {"Kraut": 0.1, "Pilz": 0.1, "Fleisch": 0.3, "Knochen": 0.3, "Zahn": 0.3, "Kralle": 0.3, "Fell": 1, "Leder": 1, "Stoff": 1, "Erz": 2, "Metall": 2},
+    "_last_stoff": "Sammelgut und Nahrung (nicht anlegbar) nach Katalog material, gilt auch fuer kuenftiges; Abweichung nur mit Spalte last im Gegenstandskatalog"
+  },
   "monsterregeln": {
     "_quelle": "870.6 (LISTE-UMZUG-BRS.md 3: tabellen.json geloescht): was das Spiel je Kennung ausser den Werten (monster) braucht: Sonderregel im Kampf (MARS), Schadensart des Angriffs (Schnitt blutet, Wucht betaeubt bei kritisch), Gift im Verhaeltnis zum ueblichen (alt 1W4 gegen 1W6), immun gegen Zustaende, Gold nur, wo 'wirtschaft' 'beute' keins nennt (Bosse; Wurf gleichverteilt min bis max), Beute als Kennung der Dinge mit Chance (alt Monsters.kt; Spinnseide 870.6, A). Tierteile bleiben Beute, bis es Zerlegen im Spiel gibt; 'einzelstueck' [[Kennung, Chance]]: Einzelstueck dieser Gegnerart als Beute (633, alt Monsters.kt loot; beute.gd kampfbeute)",
     "wolf":             {"sonder": "KNOCKDOWN", "typ": "stich", "beute": [["potion", 0.12], ["raw_meat", 0.6], ["wolf_pelt", 0.45]]},

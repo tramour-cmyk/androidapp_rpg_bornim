@@ -309,7 +309,7 @@ Ernten ist eine kurze Tätigkeit ohne Minispiel. Fundorte wachsen nach einer Zei
 - **Technik:** Jedes Rezept ist ein Datensatz (Zutaten, Fertigkeit und Rang, Werkort, Ergebnis). Tasche, Truhe, Werkort-Ablage und Händlerware sind dasselbe Bauteil. Die Rezeptliste zeigt drei Zustände: herstellbar, eine Zutat fehlt, gesperrt. Das Inventar ist eine Liste wie im alten Spiel, kein Raster; Herstellen ohne Wartebalken.
 - **NPC-Handwerker** stellen gegen Gebühr her, wenn man die Zutaten bringt.
 
-**Tragkraft:** Kraft bestimmt, wie viel der Held trägt. Früh im Spiel gibt es den **Nimmersatt-Beutel**, der die Tragkraft stark erhöht. Wer mehr trägt, wird langsamer; aufnehmen kann er trotzdem.
+**Tragkraft:** Kraft bestimmt, wie viel der Held trägt. Früh im Spiel gibt es den **Nimmersatt-Beutel**, der die Tragkraft stark erhöht. Wer mehr trägt, wird langsamer; aufnehmen kann er trotzdem. Grenze 25 + 5 × Kraft, Nimmersatt-Beutel + 25 (bei Grimmzahn, in der Kiste oder als Beute); Last je Art und Stoff, Abweichung nur im Gegenstandskatalog; darüber unterwegs Tempo × Grenze ÷ Last, mindestens halb; im Kampf ohne Wirkung; Anzeige „Last 33 / 55“ ohne Einheit (Chef 06.12.; Zahlen in `werte.json` „tragkraft“).
 
 ## 11. Ausrüstung: Seltenheit, Abnutzung und Reparatur
 

@@ -18,6 +18,7 @@ var waffengang := ""                   # 417 Runde 4: Gehen_<gang>, Rennen_<gang
 var gang_w := 0.0                      # m/s ohne Gleiten der Paketbewegungen
 var renn_w := 0.0
 static var schnell := 1.0              # 555 Testmenue „Schnell“: Gehen und Laufen dreifach, damit das Durchspielen flott geht
+var last_faktor := 1.0                 # 2.9 Tragkraft: wer mehr traegt als seine Grenze, geht langsamer (Tragkraft.tempo; spiel.gd setzt es)
 var tempo_jetzt := 0.0                 # Chef 25.10., 18:20: „Übergang von Gehen zu Rennen ist zu krass“: das Tempo steigt und faellt weich
 const BESCHL := 5.0                    # m/s²: von Gehen (2,1) auf Rennen (4,3) in gut 0,4 s
 var weg: Array[Vector3] = []
@@ -334,9 +335,9 @@ func _process(dt: float) -> void:
 		# 1421 (Chef 16.11., 12:54: „Ja, so machen wir das“): zwei feste Tempi wie alt (WorldScreen.kt 726: der Joystick gibt nur die Richtung,
 		# Rennen über den Ring oder die Renntaste), statt Tempo nach Ausschlag (348.6: clampf(dir.length(), 0.5, 1.0); halber Ausschlag
 		# gab halbes Tempo, das Gehen lief dann gedehnt, „große Schritte … wie in Zeitlupe“)
-		tempo = kps * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell
+		tempo = kps * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell * last_faktor
 		# aus dem Stand mit ANLAUF los (416.4), schneller oder langsamer werden weich
-		var geh_t := karte.gehen * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell
+		var geh_t := karte.gehen * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell * last_faktor
 		var ab := ABBREMS   # 416.4: langsamer werden ohne Halt (Rennen -> Gehen) gut 1 s
 		if richtung.length() <= 0.15 and weg.size() > 0:   # 416.4: vor dem Ende des Wegs langsamer
 			var bis := Vector2(weg[0].x - position.x, weg[0].z - position.z).length()
@@ -421,7 +422,7 @@ func _process(dt: float) -> void:
 		if not moving: tempo_jetzt = 0.0
 		# 1285 (Chef 15.11., 12:09: „immer im Sprint … ganz kleine Joystick-Bewegungen“, nachgestellt joystick_1285): mit „Schnell“ (555)
 		# zaehlt das Gehtempo dreifach wie oben, sonst lag schon der kleinste Ausschlag (3,2 m/s) ueber 1,45 Gehtempo und er rannte
-		var geh_t := karte.gehen * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell
+		var geh_t := karte.gehen * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell * last_faktor
 		var cur := anim.current_animation
 		var paket := waffengang != "" and (cur.begins_with("Rennen_" + waffengang) or cur.begins_with("Gehen_" + waffengang))
 		var rennt := rennt_jetzt(anim, moving and renn > 0.0, tempo, soll_jetzt, geh_t, faellt, abbremsen, renn_w if paket else renn,

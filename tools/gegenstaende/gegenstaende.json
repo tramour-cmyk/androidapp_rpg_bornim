@@ -3007,7 +3007,7 @@
    "stufe": 1,
    "preis": 6,
    "netz": null,
-   "material": null,
+   "material": "Fleisch",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3050,7 +3050,7 @@
    "stufe": 1,
    "preis": 16,
    "netz": null,
-   "material": null,
+   "material": "Fleisch",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3084,7 +3084,7 @@
    "stufe": 1,
    "preis": 8,
    "netz": null,
-   "material": null,
+   "material": "Kraut",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3114,7 +3114,7 @@
    "stufe": 1,
    "preis": 24,
    "netz": null,
-   "material": null,
+   "material": "Fell",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3149,7 +3149,7 @@
    "stufe": 1,
    "preis": 20,
    "netz": null,
-   "material": null,
+   "material": "Zahn",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3180,7 +3180,7 @@
    "stufe": 1,
    "preis": 30,
    "netz": null,
-   "material": null,
+   "material": "Fleisch",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3211,7 +3211,7 @@
    "stufe": 1,
    "preis": 20,
    "netz": null,
-   "material": null,
+   "material": "Stoff",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3234,7 +3234,7 @@
    "stufe": 1,
    "preis": 16,
    "netz": null,
-   "material": null,
+   "material": "Fleisch",
    "zeichen": null,
    "modell": null,
    "bezug": [
