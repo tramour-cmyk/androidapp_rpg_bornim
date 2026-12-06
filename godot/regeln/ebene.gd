@@ -634,6 +634,39 @@ func _zurueck() -> void:
 		blicke[f.id] = f.blick
 
 
+## 2188.4 (C, Chef 06.12., Staffel a): ein Feld des Kerbensystems in Schritten der Ebene: [x] rückt [schritte] Schritte zu [ziel]
+## heran (Regeln wie heranruecken, nie weiter weg, A3, A4), die Schritte gehen ans Bild; gibt den neuen Punkt zurück (mars.arena_punkte
+## setzt kerbe.gd)
+func feld(x: RefCounted, ziel: RefCounted, schritte: int) -> Vector2:
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null:
+		return Arena.punkt(mars, x)
+	fall = "kampf"
+	heranruecken(f, t, schritte)
+	blicke[f.id] = f.blick
+	return f.p
+
+
+## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?
+func nah(x: RefCounted, ziel: RefCounted, px := Vector2.INF, pz := Vector2.INF) -> bool:
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null or bester(f).is_empty():
+		return false
+	if px != Vector2.INF:     # [px], [pz]: an diesen Punkten statt an ihren (ein Wegstück, kerbe.gd _grenze_t)
+		f.p = px
+	if pz != Vector2.INF:
+		t.p = pz
+	var b := f.blick
+	f.blick = (t.p - f.p).angle()
+	var ja := trifft(f, bester(f), t)
+	f.blick = b
+	return ja
+
+
 ## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte). Gibt true, wenn das Ziel in
 ## Reichweite ist und der Angriff (Schuss) stattfindet: nur dann würfelt MARS (Chef 05.12., 18:32, DESIGN-GEGNER.md 5)
 func zug(x: RefCounted, ziel: RefCounted) -> bool:

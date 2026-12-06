@@ -219,7 +219,13 @@ func ab(g: RefCounted, f: RefCounted = null) -> int:
 		f = _held()
 	if f == null or g == null:
 		return FERN
-	match abstand_alt(m, g, f, nah_m(g, f) + feld_m() + Arena.GLEICH):     # fern ist ein Feld, weit das zweite (Regel 4)
+	var wort := abstand_alt(m, g, f, nah_m(g, f) + feld_m() + Arena.GLEICH)     # fern ist ein Feld, weit das zweite (Regel 4)
+	if m._ebene_an():     # 2188.4 (C): nah ist, wen die Ebene erreicht (zu ihm gedreht, bester Nahangriff)
+		if m._ebene().nah(g, f):
+			return NAH
+		if wort == "nah":
+			wort = "fern"
+	match wort:
 		"nah":
 			return NAH
 		"weit":
@@ -255,6 +261,8 @@ func stelle(g: RefCounted, stufe: int, f: RefCounted = null) -> void:
 ## anderen hinein (DESIGN-GEGNER.md 5): liegt das Ende in einem Umriss, sucht er in derselben Lücke zum Ziel seitlich einen Platz, der
 ## im Feld liegt (Schritt Arena.RUDEL_SUCHE_GRAD, so stellt sich ein Rudel um den Helden), sonst bleibt er davor stehen
 func _stueck_ziel(x: RefCounted, ziel: RefCounted) -> Vector2:
+	if m._ebene_an():     # 2188.4 (C, Chef 06.12.): ein Feld sind kerbe_weg_schritte Schritte der Ebene (um andere herum, nie weiter weg)
+		return m._ebene().feld(x, ziel, int(Arena.w()["kerbe_weg_schritte"]))
 	var px := Arena.punkt(m, x)
 	var pz := Arena.punkt(m, ziel)
 	var F := feld_m()
@@ -295,6 +303,8 @@ func _teil(x: RefCounted, nach: Vector2) -> void:
 ## 2152 Antwort an der Grenze (Sokrates 01.12., 03:45): Anteil (0 bis 1) des Stücks [von] → [nach] von [x], an dem die Lücke zu [o]
 ## (Punkt [po]) zuerst höchstens [grenze] ist (Grenze der Reichweite bzw. Schussweite); dort wird das Stück geteilt. -1: nie
 func _grenze_t(von: Vector2, nach: Vector2, x: RefCounted, po: Vector2, o: RefCounted, grenze: float) -> float:
+	if m._ebene_an() and grenze == nah_m(x, o):     # 2188.4 (C): die Grenze der Reichweite ist, wo die Ebene [o] [x] erreicht
+		return _grenze_ebene(von, nach, x, o)
 	var r := vv(x, o) + grenze
 	if von.distance_to(po) <= r + Arena.GLEICH:
 		return 0.0
@@ -350,7 +360,7 @@ func _einrichten() -> void:
 		var stufe := start
 		if art == "Goblin-Späher" and start > NAH and bool(w()["plan"].get("spaeher_weit", true)):
 			stufe = WEIT     # bleibt weit
-		if f.standing():
+		if f.standing() and not m._ebene_an():     # 2188.4 (C): mit der Ebene gilt die Startaufstellung der Arena (6,3 m, Überfall 4 m)
 			stelle(f, stufe)
 	m.intents.clear()
 
@@ -885,6 +895,24 @@ func _held_stueck(f: RefCounted, t: RefCounted) -> bool:
 			return false
 	_teil(f, nach)
 	return true
+
+
+## 2188.4 (C): Anteil des Stücks [von] → [nach] von [x], an dem [o] ihn in der Ebene zuerst erreicht (Halbierung); -1: nie
+func _grenze_ebene(von: Vector2, nach: Vector2, x: RefCounted, o: RefCounted) -> float:
+	var E: RefCounted = m._ebene()
+	if E.nah(o, x, Vector2.INF, von):
+		return 0.0
+	if not E.nah(o, x, Vector2.INF, nach):
+		return -1.0
+	var lo := 0.0
+	var hi := 1.0
+	for i in 12:
+		var mi := 0.5 * (lo + hi)
+		if E.nah(o, x, Vector2.INF, von.lerp(nach, mi)):
+			hi = mi
+		else:
+			lo = mi
+	return hi
 
 
 ## Regel 3, 13: ein schneller naher Gegner setzt nach (Schlag mit Ring), außer die Haltung ist Wehr

@@ -2618,8 +2618,8 @@ func _flucht_ansagen(foe: Fighter) -> bool:
 	return true
 
 
-func _ebene_an() -> bool:
-	return arena_an and not kerbe
+func _ebene_an() -> bool:     # 2188.4 (C, Chef 06.12.): auch mit Kerben; die Kerben geben die Felder, die Ebene geht sie
+	return arena_an
 
 
 func _ebene() -> RefCounted:
