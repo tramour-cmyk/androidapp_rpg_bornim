@@ -2042,6 +2042,7 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 		# Zug aus ebene_vorab)
 		if _ebene_an():
 			if not _ebene().zug(foe, t):
+				_vor_beim_gehen(foe, intent)
 				_say("", foe.id, null, 0, null, false, false, "EBENE_WEG")
 				continue
 			ebene_vorab[foe.id] = true
@@ -2111,6 +2112,7 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 		var in_reichweite: bool = ebene_vorab.has(foe.id) or _ebene().zug(foe, t)
 		ebene_vorab.erase(foe.id)
 		if not in_reichweite:
+			_vor_beim_gehen(foe, intent)
 			_say("", foe.id, null, 0, null, false, false, "EBENE_WEG")
 			return
 	var m: Dictionary = foe.monster
@@ -2309,6 +2311,12 @@ func _covered() -> Array:
 
 
 # 285: a pounce from the back row ends in front; the friend leapt over steps back into its place.
+## 2188.4 Teil 2 (Chef 06.12.: „1a“): wer aus der hinteren Reihe zum Nahangriff losgeht, tauscht sofort nach vorn, auch ohne Wurf (863)
+func _vor_beim_gehen(foe: Fighter, intent: Dictionary) -> void:
+	if intent.get("effect", "") == "POUNCE" or (foe.side == "FOES" and String(foe.b.get("art", "nah")) == "nah"):
+		_leap_forward(foe)
+
+
 func _leap_forward(foe: Fighter) -> void:
 	if foe.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
 		return

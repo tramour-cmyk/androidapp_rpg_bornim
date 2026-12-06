@@ -81,6 +81,8 @@ func _aufstellung(art: String, name_: String, plaetze: Array, langsam: bool) -> 
 	await process_frame
 	for i in foes.size():
 		kf.shown.places[foes[i].id] = plaetze[i]
+		foes[i].place = plaetze[i]     # 2188.4 Teil 2: auch in den Regeln, die Ebene stellt am Startpunkt des Platzes auf
+		kf.mars.arena_punkte.erase(foes[i].id)
 	var probe := false
 	for i in foes.size():
 		var fig = kf.figures[foes[i].id]
