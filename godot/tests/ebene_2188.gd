@@ -29,7 +29,7 @@ func _initialize() -> void:
 	zeilen += _schussbahn()
 	for z: String in zeilen:
 		print(z)
-	_langsame()
+	# Fall Langsame (treffen im ersten Zug) entfällt: in der Ebene geht ein Langsamer je Zug nur seine Schritte (Chef 06.12.)
 	_durchlauf()
 	print("EBENE2188 %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)
@@ -241,45 +241,6 @@ func _schussbahn() -> Array:
 	return e.protokoll + u.protokoll + f.protokoll
 
 
-# ------------------------------------------------------------------------------------------------------------- Langsame
-
-## Vorschlag (c) start_je_platz langsam_vor_m (Leitung 13:20, Sokrates 23:58): jede langsame Art (alle Kits) trifft im ersten Zug von
-## jedem der sechs Gegnerplätze gegen drei Aufstellungen der Gruppe. Gegenprobe (EBENE_GEGENPROBE=1): ohne langsam_vor_m, muss rot sein
-func _langsame() -> void:
-	var S: Dictionary = Arena.w()["start_je_platz"]
-	var P := func(k: String) -> Vector2: return Vector2(float(S[k][0]), float(S[k][1]))
-	var gruppen := [["PARTY:vorn:0", "PARTY:vorn:1", "PARTY:hinten:allein"], ["PARTY:vorn:allein"], ["PARTY:vorn:allein", "PARTY:hinten:0", "PARTY:hinten:1"]]
-	var keys := ["held:FIGHTER:longsword", "soeldner:CLERIC:quarterstaff", "soeldner:ROGUE:shortbow"]
-	var arten := []
-	var tempo: Dictionary = Brs.lade()["kerbe"]["tempo_gegner"]
-	for k: String in _arten():
-		if String(tempo.get(k.split(":")[0], "normal")) == "langsam":
-			arten.append(k)
-	var faelle := 0
-	var falsch := []
-	for art: String in arten:
-		for platz: String in ["vorn:0", "vorn:1", "vorn:allein", "hinten:0", "hinten:1", "hinten:allein"]:
-			for g: Array in gruppen:
-				var e := Ebene.new(1)
-				for i in g.size():
-					e.neu("p%d" % i, "PARTY", keys[i], P.call(g[i]))
-				var f := e.neu("g", "FOES", art, P.call("FOES:" + platz))
-				if not gegenprobe:
-					f.p.x -= float(S["langsam_vor_m"][art.split(":")[0]][platz])
-				e.aufstellen(f)
-				var feinde := e.figuren.filter(func(x: Ebene.Figur) -> bool: return x.seite == "PARTY")
-				feinde.sort_custom(func(a: Ebene.Figur, b: Ebene.Figur) -> bool: return f.p.distance_to(a.p) < f.p.distance_to(b.p))
-				var t: Ebene.Figur = feinde[0]
-				var vorher := e.luecke_vorn(f, t)
-				var n := e.heranruecken(f, t, Arena.weg_schritte(f.tempo))
-				faelle += 1
-				if not e.trifft(f, Ebene.bester(f), t) or vorher <= float(Ebene.bester(f)["reichweite"]):
-					falsch.append("%s %s (%d Figuren): Lücke vorher %.2f, nach %d Schritten %.2f, Reichweite %.2f" % [art, platz, g.size(), vorher, n, e.luecke_vorn(f, t), float(Ebene.bester(f)["reichweite"])])
-	for z: String in falsch.slice(0, 6):
-		print("FALSCH Langsame: " + z)
-	ok("Langsame", falsch.is_empty(), "%s treffen im ersten Zug von jedem der sechs Gegnerplätze (je drei Aufstellungen der Gruppe), keiner steht schon in Reichweite: %d Fälle, %d nicht" % [", ".join(arten), faelle, falsch.size()])
-
-
 # ------------------------------------------------------------------------------------------------------------- Durchlauf
 
 func _arten() -> Array:
@@ -361,8 +322,6 @@ func _kampf(art: String, sd: int) -> Array:
 	var plaetze := ["FOES:vorn:0", "FOES:vorn:1", "FOES:hinten:allein"]
 	for i in 3:
 		var f := e.neu("g%d" % i, "FOES", arten[i], P.call(plaetze[i]))
-		if f.tempo == "langsam":
-			f.p.x -= float(S["langsam_vor_m"][arten[i].split(":")[0]][plaetze[i].trim_prefix("FOES:")])
 		e.aufstellen(f)
 	if gegenprobe and art == "Wolf" and sd == 1:
 		e.finde("g0").p = e.finde("held").p

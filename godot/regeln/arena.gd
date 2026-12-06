@@ -55,16 +55,14 @@ static func punkt(mars: Mars, f: Mars.Fighter) -> Vector2:
 	return start_punkt(mars, f)
 
 
-## 2188.2 (c): Startaufstellung aus werte.json start_je_platz (Vorschlag, aus den Stellplätzen FRONT_M … übertragen); Langsame und
-## Gegner im Überfall stehen näher
+## 2188.2 (c): Startaufstellung aus werte.json start_je_platz (Vorschlag, aus den Stellplätzen FRONT_M … übertragen); Gegner im
+## Überfall stehen näher (Langsame nicht mehr, Chef 06.12.)
 static func start_punkt(mars: Mars, f: Mars.Fighter) -> Vector2:
 	var S: Dictionary = w()["start_je_platz"]
 	var allein: bool = mars.all.filter(func(x: Mars.Fighter) -> bool: return x.side == f.side and x.standing() and x.place.x == f.place.x).size() <= 1
 	var k := "%s:%s:%s" % [f.side, "hinten" if f.place.x == 1 else "vorn", "allein" if allein else str(f.place.y)]
 	var p := Vector2(float(S[k][0]), float(S[k][1]))
 	if f.side == "FOES":
-		if f.monster != null and tempo(mars, f) == "langsam":
-			p.x -= float(S["langsam_vor_m"].get(modell(f).split(":")[0], {}).get(k.trim_prefix("FOES:"), 0.0))
 		if bool(f.b.get("ueberfall", false)):
 			p.x -= float(S["ueberfall_vor_m"])
 	return p
