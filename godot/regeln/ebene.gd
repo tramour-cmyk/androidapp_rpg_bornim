@@ -275,7 +275,7 @@ func log_start() -> void:
 
 ## Drehen (Vorschlag werte.json drehen): Kosten in Schritten je angefangene 90°; eine Kapsel prüft jede Zwischenstellung (Anstoßen).
 ## Gibt die Kosten zurück, -1: stößt an (oder ragt außer auf der Flucht über den Rand), Blick bleibt
-func drehen(f: Figur, b: float, flucht := false) -> int:
+func drehen(f: Figur, b: float, flucht := false, ziel: Figur = null) -> int:
 	var D: Dictionary = W()["drehen"]
 	var d := absf(angle_difference(f.blick, b))
 	if d < deg_to_rad(1.0):
@@ -286,7 +286,8 @@ func drehen(f: Figur, b: float, flucht := false) -> int:
 		var n := ceili(rad_to_deg(d) / float(D["pruef_grad"]))
 		for i in range(1, n + 1):
 			var k := kapsel_bei(f, f.p, lerp_angle(f.blick, b, float(i) / n))
-			if not frei_fuer(f, k) or (not flucht and not im_rand(k)):
+			# A2 (Chef 06.12.): unterwegs darf die Drehung das Ziel [ziel] streifen, am Ende steht sie in keiner Figur
+			if not frei_fuer(f, k, [ziel] if ziel != null and i < n else []) or (not flucht and not im_rand(k)):
 				return -1
 	f.blick = b
 	return ceili(rad_to_deg(d) / 90.0 - GLEICH) * int(D["schritte_je_90"]["kapsel" if lang else "kreis"])
@@ -391,11 +392,14 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		return 0
 	var zum := func(q: Vector2) -> float: return (t.p - q).angle()
 	var rest := weg
-	var k := drehen(f, zum.call(f.p))
+	var k := drehen(f, zum.call(f.p), false, t)
 	rest -= maxi(k, 0)
+	var n := 0
+	if k < 0 and rest > 0 and _seitschritt_zum(f, t, zum):
+		n += 1
+		rest -= 1
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
-	var n := 0
 	while rest > 0 and not trifft(f, a, t):
 		var h := schritt(f, ziel, "heranruecken", zum, false, t)
 		if h == "":
@@ -407,6 +411,31 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 			_log("unterbrochen", f)
 			break
 	return n
+
+
+## A3 (Chef 06.12., Funde 305): wer am Platz nicht zum Ziel [t] drehen kann, tritt schräg nach vorn oder zur Seite (höchstens ein
+## Schritt, nie weiter weg vom Ziel) und dreht dort; gibt true zurück, wenn es ging
+const SEIT_GRAD := [45.0, 60.0, 75.0, 90.0]
+func _seitschritt_zum(f: Figur, t: Figur, zum: Callable) -> bool:
+	var s := float(W()["schritt_m"])
+	var d0 := (t.p - f.p).normalized()
+	var p0 := f.p
+	var b0 := f.blick
+	var seite := 1.0 if rng.randf() < 0.5 else -1.0
+	for g: float in SEIT_GRAD:
+		for sg: float in [seite, -seite]:
+			for l: float in [s, s * 0.5]:
+				var q := p0 + d0.rotated(deg_to_rad(g * sg)) * l
+				if q.distance_to(t.p) > p0.distance_to(t.p) + GLEICH or not stellung_frei(f, q, b0):
+					continue
+				f.p = q
+				f.blick = b0
+				if drehen(f, zum.call(q), false, t) >= 0:
+					_log("seitschritt", f, "ziel=%s" % t.id)
+					return true
+				f.p = p0
+				f.blick = b0
+	return false
 
 
 ## Angriff (Regelseite 3): zum Ziel drehen, trifft nach der Regel oder nicht; Zeile mit Lücke und Reichweite
