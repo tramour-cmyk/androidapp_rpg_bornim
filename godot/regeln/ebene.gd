@@ -295,7 +295,7 @@ func drehen(f: Figur, b: float, flucht := false) -> int:
 ## ein Schritt (höchstens schritt_m) von [f] Richtung [ziel]; Blick [blick_nach] (Callable(Vector2) -> float, Punkt -> Blick);
 ## ist der gerade Schritt versperrt, weicht er aus (Ausweichen statt Warten, Seite aus dem Seed); gibt "" (kein freier Schritt),
 ## [handlung] oder "ausweichen" zurück
-func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, flucht := false) -> String:
+func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, flucht := false, zu: Figur = null) -> String:
 	var s := float(W()["schritt_m"])
 	var d := ziel - f.p
 	if d.length() < GLEICH:
@@ -308,6 +308,9 @@ func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, fl
 			continue
 		# Untote und Krogg setzen sich nicht ab (Chef 05.12., 22:03: „A“): kein Schritt weiter weg vom nächsten Feind
 		if not f.setzt_ab and _feind_abstand(f, q) > _feind_abstand(f, f.p) + GLEICH:
+			continue
+		# Heranrücken nie weg vom Ziel [zu] (Chef 06.12., „A“, Funde 305: Rückschritt vor dem Angriff, wer nicht frei drehen kann)
+		if zu != null and q.distance_to(zu.p) > f.p.distance_to(zu.p) + GLEICH:
 			continue
 		var b: float = blick_nach.call(q)
 		if stellung_frei(f, q, b, flucht):
@@ -394,7 +397,7 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	var ziel := t.p if platz == Vector2.INF else platz
 	var n := 0
 	while rest > 0 and not trifft(f, a, t):
-		var h := schritt(f, ziel, "heranruecken" if platz != Vector2.INF else "heranruecken", zum)
+		var h := schritt(f, ziel, "heranruecken", zum, false, t)
 		if h == "":
 			_log("wartet", f)
 			break

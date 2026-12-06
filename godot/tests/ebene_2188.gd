@@ -350,9 +350,19 @@ func _kampf(art: String, sd: int) -> Array:
 				e.schuss(f, t)
 			else:
 				var weg: int = Arena.weg_schritte(f.tempo)
+				# Heranrücken nie weg vom Ziel (Chef 06.12., „A“, Funde 305): kein Schritt vergrößert den Abstand zum Ziel
+				var dl := [f.p.distance_to(t.p), ""]
+				e.bei_schritt = func(ff: Ebene.Figur, q: Vector2) -> bool:
+					if ff == f and q.distance_to(t.p) > float(dl[0]) + Ebene.GLEICH and String(dl[1]) == "":
+						dl[1] = "%s ging beim Heranrücken von %.2f auf %.2f m weg von %s" % [f.id, float(dl[0]), q.distance_to(t.p), t.id]
+					dl[0] = q.distance_to(t.p)
+					return false
 				var n := e.heranruecken(f, t, weg)
+				e.bei_schritt = Callable()
 				if n > weg:
 					v = "%s ging %d Schritte, Weg %d" % [f.id, n, weg]
+				if String(dl[1]) != "":
+					v = String(dl[1])
 				var a := Ebene.bester(f)
 				if not a.is_empty() and e.angriff(f, t):
 					var u := Vector2.from_angle(f.blick)
