@@ -398,6 +398,9 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	if k < 0 and rest > 0 and _seitschritt_zum(f, t, zum):
 		n += 1
 		rest -= 1
+	elif k < 0 and rest > 0 and f.seite == "FOES" and _zurueck_zum_platz(f, t, zum):
+		n += 1
+		rest -= 1
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
 	while rest > 0 and not trifft(f, a, t):
@@ -435,6 +438,28 @@ func _seitschritt_zum(f: Figur, t: Figur, zum: Callable) -> bool:
 					return true
 				f.p = p0
 				f.blick = b0
+	return false
+
+
+## A4 (Chef 06.12., 19:03, Grundregel): ein Monster, das näher als sein Angriffsplatz steht und nicht zum Ziel [t] drehen kann, setzt
+## direkt zurück bis zum Angriffsplatz, dreht dort und greift im selben Zug an; geht das nicht (Platz belegt, trifft dort nicht),
+## bleibt es stehen (Weggehen ohne Angriff bleibt verboten). Gibt true zurück, wenn es ging
+func _zurueck_zum_platz(f: Figur, t: Figur, zum: Callable) -> bool:
+	var ap := angriffsplatz(f, t, false)
+	var d := f.p.distance_to(t.p)
+	if d >= ap - GLEICH or d < GLEICH:
+		return false
+	var q := t.p + (f.p - t.p).normalized() * ap
+	if q.distance_to(f.p) > float(W()["schritt_m"]) * float(W()["absetzen_schritte"]) + GLEICH or not stellung_frei(f, q, f.blick):
+		return false
+	var p0 := f.p
+	var b0 := f.blick
+	f.p = q
+	if drehen(f, zum.call(q), false, t) >= 0 and trifft(f, bester(f), t):
+		_log("absetzen", f, "ziel=%s a4=ja" % t.id)
+		return true
+	f.p = p0
+	f.blick = b0
 	return false
 
 

@@ -21,6 +21,7 @@ var gegenprobe := OS.get_environment("EBENE_GEGENPROBE") == "1"
 func _initialize() -> void:
 	var zeilen := []
 	zeilen += _heranruecken()
+	zeilen += _zu_nah()
 	zeilen += _platz_finden()
 	zeilen += _angriff()
 	zeilen += _absetzen()
@@ -86,6 +87,22 @@ func _heranruecken() -> Array:
 		"Wolf um den Fels (Hindernis im Weg) an den Helden, %d Schritte ≤ 9, trifft, nie überlappt (Kleriker daneben)" % n)
 	var wege := e.protokoll.filter(func(z: String) -> bool: return "figur=wolf" in z and "handlung=ausweichen" in z).size()
 	ok("Heranrücken", wege > 0, "Hindernis im Weg umgangen: %d Schritte Ausweichen" % wege)
+	return e.protokoll
+
+
+## A4 (Chef 06.12., 19:03): ein Wolf zu nah am Helden und quer, Drehen am Platz geht nicht (er stäke am Ende im Helden): er setzt
+## direkt zurück bis zum Angriffsplatz, steht dort zum Helden und trifft im selben Zug; Weggehen ohne Angriff gibt es nicht
+func _zu_nah() -> Array:
+	var e := _neu("zu_nah")
+	var h := e.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
+	var w := e.neu("wolf", "FOES", "Wolf", Vector2(1.0, 0.0), PI / 2.0)
+	e.log_start()
+	var d0 := w.p.distance_to(h.p)
+	var n := e.heranruecken(w, h, 9)
+	var ap := e.angriffsplatz(w, h, false)
+	var zurueck := e.protokoll.filter(func(z: String) -> bool: return "figur=wolf" in z and "handlung=absetzen" in z).size()
+	ok("Zu nah", d0 < ap and e.trifft(w, Ebene.bester(w), h) and zurueck == 1 and absf(w.p.distance_to(h.p) - ap) < 0.05 and _sauber(e) == "",
+		"Wolf %.2f m am Helden (Angriffsplatz %.2f m), quer: %d Schritt zurück auf %.2f m, %d Schritte, trifft, nie überlappt" % [d0, ap, zurueck, w.p.distance_to(h.p), n])
 	return e.protokoll
 
 
