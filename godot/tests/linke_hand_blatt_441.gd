@@ -8,6 +8,7 @@ const Probe = preload("res://kampf/probe.gd")
 var aus := OS.get_environment("AUS")
 var waffe := OS.get_environment("WAFFE")
 var cam: Camera3D
+var figur: Node3D = null   # die abgebildete Figur (bleibt sichtbar)
 # 06.12.: mit Schild kämpft die Figur mit dem gekauften Satz „Sword & Shield“ (figur.gd _ss); Bilder und Messung mit dessen Bewegungen
 const SS_ALLE := ["SS_IdleCombat", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "SS_ParryLow", "SS_ParryHigh1", "SS_ParryLeft",
 	"SS_ParryRight", "SS_BlockMedium1", "SS_GetHitLightFront"]
@@ -24,10 +25,27 @@ func _hand(sk: Skeleton3D) -> Vector3:
 	sk.skeleton_updated.disconnect(f)
 	return h[0]
 
+func _knochen(sk: Skeleton3D, n: String) -> Vector3:
+	var h := [Vector3.ZERO]
+	var f := func(): h[0] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone(n)).origin
+	sk.skeleton_updated.connect(f)
+	await process_frame
+	await process_frame
+	sk.skeleton_updated.disconnect(f)
+	return h[0]
+
 func _bild(name: String, ziel: Vector3, von: Vector3, fov: float) -> void:
 	cam.fov = fov
 	cam.global_position = ziel + von
 	cam.look_at(ziel, Vector3.UP if absf(von.normalized().y) < 0.9 else Vector3.FORWARD)
+	# Chef 06.12.: Bäume, Büsche und Gras zwischen Kamera und Figur weg (verdeckten die Ansicht von hinten); nur für dieses Bild
+	var verdeckt := []
+	for g in root.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		if not gi.is_visible_in_tree() or (figur != null and figur.is_ancestor_of(gi)): continue
+		var bx := gi.global_transform * gi.get_aabb()
+		if bx.size.length() > 30.0: continue   # Boden
+		if bx.intersects_segment(cam.global_position, ziel.lerp(cam.global_position, 0.15)): gi.visible = false; verdeckt.append(gi)
 	for i in 3:
 		for o in weg:
 			if is_instance_valid(o):
@@ -41,8 +59,10 @@ func _bild(name: String, ziel: Vector3, von: Vector3, fov: float) -> void:
 	var p := aus.path_join(name + ".png")
 	root.get_texture().get_image().save_png(p)
 	print("BILD ", p)
+	for gi in verdeckt: gi.visible = true
 
 func _serie(tag: String, m: Node3D, sk: Skeleton3D) -> void:
+	figur = m
 	var b := m.global_basis.orthonormalized()
 	var vorn := (b * Vector3.BACK).normalized(); var links := (b * Vector3.RIGHT).normalized()
 	var mitte := sk.global_transform * sk.get_bone_global_pose(sk.find_bone("pelvis")).origin if sk.find_bone("pelvis") >= 0 else m.global_position + Vector3.UP * 0.9
@@ -55,6 +75,9 @@ func _serie(tag: String, m: Node3D, sk: Skeleton3D) -> void:
 		await _bild(tag + "_hand_vorn", h, Vector3.UP * 0.5 + innen * 0.12, 30.0)
 		await _bild(tag + "_hand_aussen", h, Vector3.DOWN * 0.5 + innen * 0.12, 30.0)
 		await _bild(tag + "_hand_hinten", h, innen * 0.16 + vorn * 0.12 + Vector3.UP * 0.05, 60.0)
+		# Chef 06.12.: wo Ärmel (Ellbogen) und Schlüsselbein im Brett stecken, von oben
+		await _bild(tag + "_ellbogen", await _knochen(sk, "lowerarm_l"), Vector3.UP * 0.6 - innen * 0.1, 40.0)
+		await _bild(tag + "_schulter", await _knochen(sk, "upperarm_l"), Vector3.UP * 0.6 + vorn * 0.25, 40.0)
 		return
 	await _bild(tag + "_hand_vorn", h, vorn * 0.55, 30.0)
 	await _bild(tag + "_hand_aussen", h, links * 0.55, 30.0)
