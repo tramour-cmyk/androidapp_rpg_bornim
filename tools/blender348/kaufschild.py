@@ -24,9 +24,9 @@ os.makedirs(OUT, exist_ok=True)
 # Größe: Drachenschild 72 cm hoch wie unser bisheriger Kampfschild (waffen.py build_shield 56 × 72), rund 60 cm wie der Rundschild.
 SCHILDE = [
     dict(kennung='shield', nr=2, paket='Omie', datei='sm_shield_kite.obj', vorn=(0, -1), oben=(2, 1), ruecken=-0.05, groesse=0.72,
-         sonne=True, griff=True, griff_lage=(-0.1534, 0.0580, -0.0106), griff_achse=(0.106, 0, 0.994), schlaufe=(0.10, 0.135, 0.002)),
+         sonne=True, griff=True, griff_lage=(-0.1534, 0.0580, -0.0106), griff_achse=(0.106, 0, 0.994)),
     dict(kennung='round_shield', nr=15, paket='PolyMech', datei='open_sides_round_Shield.fbx', vorn=(2, 1), oben=(1, 1), ruecken=0.0,
-         groesse=0.60, griff=True, griff_unten=-0.025, griff_lage=(-0.1565, 0.0627, 0.0101), griff_achse=(0.149, 0, 0.989), schlaufe=(0.09, 0.14, 0.030)),
+         groesse=0.60, griff=True, griff_unten=-0.025, griff_lage=(-0.1565, 0.0627, 0.0101), griff_achse=(0.149, 0, 0.989)),
 ]
 
 
@@ -138,12 +138,10 @@ def sonne(o):
 GRIFF_R = 0.015
 GRIFF_FREI = 0.11
 GRIFF_STEG = 0.02
-SCHLAUFE_W = 0.055  # halbe lichte Weite längs Z
-SCHLAUFE_B = 0.04   # Breite des Riemens längs X
-SCHLAUFE_D = 0.006  # Dicke des Riemens
+# Chef 06.12., 12:3x: im Mittelalter nur ein Griff (schnell abzuwerfen), der Unterarm lehnt am Brett; keine Schlaufe
 # 06.12. (Chef „Ja, … neu und vernünftig“): Griff und Schlaufe dort, wo im Kampf der gekaufte Satz „Sword & Shield“ Faust und Unterarm
 # hat (figur.gd _hold ss_griff, SCHILD_LAGE mit dem Brett 3 bzw. 2 cm weiter vor), gemessen am Helden in SS_IdleCombat (Wachsoldat):
-# griff_lage = Mitte der Stange (Blender X quer, Y hinter dem Ursprung, Z oben), schlaufe = (X, Innenseite oben in Y, Z)
+# griff_lage = Mitte der Stange (Blender X quer, Y hinter dem Ursprung, Z oben)
 
 
 def griffstange(o, e):
@@ -201,13 +199,6 @@ def griffstange(o, e):
         b0 = brett(m.x, m.z); bg = min(bg, b0)
         quader(m.x - GRIFF_R * 0.9, m.x + GRIFF_R * 0.9, b0 - 0.003, c.y + GRIFF_R * 0.9, m.z - GRIFF_STEG / 2, m.z + GRIFF_STEG / 2)
     gy = c.y
-    # Armschlaufe: Riemen quer zum Unterarm, über ihn gebogen (zwei Beine, ein Steg oben)
-    sx, sh, sz = e['schlaufe']
-    bs = min(brett(sx, sz + z) for z in (-SCHLAUFE_W, 0.0, SCHLAUFE_W))
-    x0, x1 = sx - SCHLAUFE_B / 2, sx + SCHLAUFE_B / 2
-    for z0, z1 in ((sz - SCHLAUFE_W - SCHLAUFE_D, sz - SCHLAUFE_W), (sz + SCHLAUFE_W, sz + SCHLAUFE_W + SCHLAUFE_D)):
-        quader(x0, x1, bs - 0.003, sh + SCHLAUFE_D, z0, z1)
-    quader(x0, x1, sh, sh + SCHLAUFE_D, sz - SCHLAUFE_W, sz + SCHLAUFE_W)
     bmesh.ops.recalc_face_normals(bm, faces=neu)
     for f in neu:
         f.material_index = mi
@@ -216,7 +207,7 @@ def griffstange(o, e):
             if ca and farbe: l[ca] = farbe
     bm.to_mesh(me); bm.free(); me.update()
     print('GRIFF', e['kennung'], dict(brett_griff_cm=round(bg * 100, 2), luecke_cm=round((gy - GRIFF_R - bg) * 100, 2),
-                                      brett_schlaufe_cm=round(bs * 100, 2), alt_flaechen=len(alt), neu_flaechen=len(neu),
+                                      alt_flaechen=len(alt), neu_flaechen=len(neu),
                                       uv=uv_alt is not None, farbe=farbe is not None))
 
 
