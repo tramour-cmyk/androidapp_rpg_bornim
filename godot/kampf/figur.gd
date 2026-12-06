@@ -752,7 +752,7 @@ func _schild_fest(sk: Skeleton3D, off: String) -> void:
 			ff.name = "SchildFesteFaust"
 			ff.waffe = at.get_child(0) as Node3D
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
-			ff.welche = "schild"
+			ff.welche = "schild" if OS.get_environment("SCHILD_ALT") == "" else "-"   # SCHILD_ALT: alte Lage, nur zum Messen
 			ff.seite = "l"
 			ff.modell = model
 			ff.abspreiz = SCHILD_ABSPREIZ if OS.get_environment("ABSPREIZ") == "" else float(OS.get_environment("ABSPREIZ"))

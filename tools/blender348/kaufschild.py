@@ -24,7 +24,7 @@ os.makedirs(OUT, exist_ok=True)
 # Größe: Drachenschild 72 cm hoch wie unser bisheriger Kampfschild (waffen.py build_shield 56 × 72), rund 60 cm wie der Rundschild.
 SCHILDE = [
     dict(kennung='shield', nr=2, paket='Omie', datei='sm_shield_kite.obj', vorn=(0, -1), oben=(2, 1), ruecken=-0.05, groesse=0.72,
-         sonne=True, griff=True),
+         sonne=True, griff=True, griff_z=-0.15),
     dict(kennung='round_shield', nr=15, paket='PolyMech', datei='open_sides_round_Shield.fbx', vorn=(2, 1), oben=(1, 1), ruecken=0.0,
          groesse=0.60),
 ]
@@ -147,6 +147,7 @@ def griffstange(o, e):
     uv = bm.loops.layers.uv.active
     ca = bm.loops.layers.float_color.get('albedo')
     xb, zb = e.get('griff_feld', (0.09, 0.25))
+    zg = e.get('griff_z', 0.0)   # Höhe der Stange (Chef 06.12. „C“: 15 cm unter der Mitte, der Schild hängt höher)
     # der alte Griff: die losen Teile (verbundene Flächen) hinter dem Brett in der Mitte
     alt = []; frei = set(bm.faces)
     while frei:
@@ -169,18 +170,18 @@ def griffstange(o, e):
     # Rückseite des Bretts neben dem alten Griff (Omie: 3,1 cm hinter dem Ursprung); die Stange steht GRIFF_ABSTAND dahinter
     from mathutils.bvhtree import BVHTree
     bvh = BVHTree.FromBMesh(bm)
-    tr = [bvh.ray_cast(Vector((x, 1.0, z)), Vector((0, -1, 0)))[0] for x in (-xb - 0.01, xb + 0.01) for z in (-0.05, 0.0, 0.05)]
+    tr = [bvh.ray_cast(Vector((x, 1.0, z)), Vector((0, -1, 0)))[0] for x in (-xb - 0.01, xb + 0.01) for z in (zg - 0.05, zg, zg + 0.05)]
     brett = max(t.y for t in tr if t is not None) if any(tr) else 0.0
     neu = []
     L = GRIFF_FREI / 2 + GRIFF_STEG
     n = 12
     # Stange längs Z, Mitte (0, GRIFF_ABSTAND, 0)
-    ringe = [[bm.verts.new((GRIFF_R * cos(2 * pi * k / n), brett + GRIFF_ABSTAND + GRIFF_R * sin(2 * pi * k / n), z)) for k in range(n)] for z in (-L, L)]
+    ringe = [[bm.verts.new((GRIFF_R * cos(2 * pi * k / n), brett + GRIFF_ABSTAND + GRIFF_R * sin(2 * pi * k / n), zg + z)) for k in range(n)] for z in (-L, L)]
     for k in range(n):
         neu.append(bm.faces.new([ringe[0][k], ringe[0][(k + 1) % n], ringe[1][(k + 1) % n], ringe[1][k]]))
     neu.append(bm.faces.new(list(reversed(ringe[0])))); neu.append(bm.faces.new(ringe[1]))
     # Stege: Quader vom Brett bis hinter die Stange, an beiden Enden
-    for z0, z1 in ((-L, -L + GRIFF_STEG), (L - GRIFF_STEG, L)):
+    for z0, z1 in ((zg - L, zg - L + GRIFF_STEG), (zg + L - GRIFF_STEG, zg + L)):
         x = GRIFF_R * 0.9; y0 = brett - 0.003; y1 = brett + GRIFF_ABSTAND + GRIFF_R * 0.9
         q = [bm.verts.new(c) for c in ((-x, y0, z0), (x, y0, z0), (x, y1, z0), (-x, y1, z0), (-x, y0, z1), (x, y0, z1), (x, y1, z1), (-x, y1, z1))]
         for i in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
@@ -193,7 +194,7 @@ def griffstange(o, e):
             if ca and farbe: l[ca] = farbe
     bm.to_mesh(me); bm.free(); me.update()
     e['griff_mitte'] = brett + GRIFF_ABSTAND
-    print('GRIFF', e['kennung'], dict(brett_cm=round(brett * 100, 2), mitte_cm=round((brett + GRIFF_ABSTAND) * 100, 2), alt_flaechen=len(alt), neu_flaechen=len(neu), uv=uv_alt is not None, farbe=farbe is not None))
+    print('GRIFF', e['kennung'], dict(hoehe_cm=round(zg * 100, 1), brett_cm=round(brett * 100, 2), mitte_cm=round((brett + GRIFF_ABSTAND) * 100, 2), alt_flaechen=len(alt), neu_flaechen=len(neu), uv=uv_alt is not None, farbe=farbe is not None))
 
 
 def finde(muster):
