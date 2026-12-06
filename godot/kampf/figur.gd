@@ -3824,14 +3824,20 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 		if h in EBENE_GEHEN or h == "absetzen":
 			var pts: Array = []
 			var yb := yaw
+			# 2188.4 Funde 305 (1): ein Schritt der Ebene, der hinter ihren Blick führt (Platz weiter vom Ziel, Blick zum Ziel), ist ein
+			# Rückschritt; vorwärts gespielt drehte das Tier erst zur Gehrichtung um und danach zurück (360°, Rücken zum Feind, F7)
+			var rueck: bool = h == "absetzen" or _ebene_zurueck(schritte[i], von)
+			var a := von
 			while i < schritte.size() and (String(schritte[i]["h"]) in EBENE_GEHEN) == (h in EBENE_GEHEN) \
-					and (String(schritte[i]["h"]) == "absetzen") == (h == "absetzen"):
+					and (String(schritte[i]["h"]) == "absetzen") == (h == "absetzen") \
+					and (h == "absetzen" or _ebene_zurueck(schritte[i], a) == rueck):
 				var q: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
 				q.y = position.y
 				pts.append(q)
+				a = q
 				yb = kampfort.ebene_yaw(float(schritte[i]["b"]))
 				i += 1
-			var r: Array = _ebene_weg(von, yaw, pts, h == "absetzen", yb)
+			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb)
 			t += float(r[0])
 			yaw = float(r[1])
 			von = pts[pts.size() - 1]
@@ -3858,6 +3864,14 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	if other != null and other.has_method("halt_fuer_hieb") and auf >= 0.0:
 		other.halt_fuer_hieb(int((t + 0.2) * 1000.0))
 	return 0 if auf < 0.0 else int(auf * 1000.0 / 0.42)
+
+
+## 2188.4 Funde 305 (1): führt der Schritt [s] der Ebene ab [von] mehr als ZURUECK_GRAD hinter ihren Blick (rückwärts gehen)?
+const ZURUECK_GRAD := 120.0
+func _ebene_zurueck(s: Dictionary, von: Vector3) -> bool:
+	var w: Vector3 = kampfort.ebene_welt(s["p"]) - von
+	var yb: float = kampfort.ebene_yaw(float(s["b"]))
+	return Vector2(w.x, w.z).length() > 0.02 and Vector2(w.x, w.z).normalized().dot(Vector2(sin(yb), cos(yb))) < cos(deg_to_rad(ZURUECK_GRAD))
 
 
 ## 2188.4 Teil 2: rechnet die Ebene die Plätze? Dann tritt keiner im Bild eigens beiseite (Drehtritt 1588), er steht auf ihrem Punkt
@@ -3888,6 +3902,9 @@ func _ebene_wende(von: float, nach: float) -> float:
 	if absf(rad_to_deg(dw)) < TURN_KLEIN:
 		tween.tween_callback(func() -> void: rotation.y = nach)
 		return 0.0
+	# 2188.4 Funde 305 (1): die Drehung ist ab [von] gebaut; der Weg davor (lerp_angle) endet oft 2π daneben (-3,19 statt 3,09), die
+	# Drehung lief dann einmal ganz herum (Ratte 372° in 6 Bildern). Gleicher Winkel, nahe [von]
+	tween.tween_callback(func() -> void: rotation.y = von + wrapf(rotation.y - von, -PI, PI))
 	if fighter.monster == null:
 		if _wende_da() and absf(rad_to_deg(dw)) > PARTEI_WENDE_MIN:
 			var td := maxf(rad_to_deg(absf(dw)) / PARTEI_DREH_VOR_DPS, PARTEI_WENDE_MIN_S)
