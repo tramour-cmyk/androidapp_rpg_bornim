@@ -42,6 +42,10 @@ func _process_modification() -> void:
 			var pb := sk.get_bone_global_pose(pi).basis.orthonormalized() if pi >= 0 else Basis.IDENTITY
 			sk.set_bone_pose_rotation(ih, (pb.inverse() * nb).get_rotation_quaternion())
 	if abspreiz != 0.0 and modell != null: _abspreizen(sk)
+	if welche == "schild" and modell != null:   # Schildarm in Wehr (Tragen.schild_wehr), der Unterarm am Schild
+		var mi := sk.global_transform.affine_inverse() * modell.global_transform
+		Tragen.schild_wehr(sk, seite, (mi.basis * Vector3.BACK).normalized(), (mi.basis * Vector3.UP).normalized(),
+			(mi.basis * (Vector3.LEFT if seite == "r" else Vector3.RIGHT)).normalized())
 	if not Tragen.faust_feste(sk, seite, welche): return
 	var kb := sk.get_bone_global_pose(knochen)
 	var T := Tragen.bogen_waffe(sk, seite) if welche == "bogen" else (Tragen.schild_waffe(sk, seite) if welche == "schild" else Tragen.faust_waffe(sk, seite, welche))

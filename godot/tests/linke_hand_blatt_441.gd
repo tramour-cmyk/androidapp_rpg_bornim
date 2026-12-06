@@ -133,19 +133,43 @@ func _lauf() -> void:
 				posen.resize(fsk.get_bone_count())
 				for i in fsk.get_bone_count(): posen[i] = fsk.get_bone_global_pose(i)
 			fsk.skeleton_updated.connect(merk)
+			var sw = fsk.get_node_or_null("FesteFaust") if schild else null   # Schild: dazu das eigene Schwert gegen den Schild
+			var spkt := TragProbe.proben(sw.waffe) if sw != null else PackedVector3Array()
+			var sdr := PackedVector3Array()   # Dreiecke des Schilds im Raum des Schilds
+			if schild:
+				for mi in wn.find_children("*", "MeshInstance3D", true, false):
+					var t := Transform3D.IDENTITY; var x: Node = mi
+					while x != wn: t = (x as Node3D).transform * t; x = x.get_parent()
+					var me := (mi as MeshInstance3D).mesh
+					for su in me.get_surface_count():
+						var ar := me.surface_get_arrays(su)
+						var V: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+						var I: PackedInt32Array = ar[Mesh.ARRAY_INDEX] if ar[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(V.size()))
+						for j in I.size(): sdr.append(t * V[I[j]])
 			for bew in ["Stehen", kampfbew, "Ausholen", "Abwehr", "Treffer"]:
 				if bew == "" or not fig.anim.has_animation(bew): continue
-				var tief := {}; var mn := 9.0
+				var tief := {}; var mn := 9.0; var smn := 9.0
 				for st in 12:
 					fig.anim.play(bew); fig.anim.seek(fig.anim.get_animation(bew).length * st / 12.0, true); fig.anim.pause()
 					await process_frame; await process_frame
 					var r := TragProbe.abstand(netze, fsk, ohne, wn, pkt, posen)
 					mn = minf(mn, float(r["min"]))
 					for t in r["teile"]: tief[t] = minf(float(tief.get(t, 9.0)), float(r["teile"][t]))
+					if not spkt.is_empty():
+						var wi: Transform3D = wn.global_transform.affine_inverse() * (sw.waffe as Node3D).global_transform
+						var box := AABB(sdr[0], Vector3.ZERO)
+						for q in sdr: box = box.expand(q)
+						box = box.grow(0.05)
+						for q0 in spkt:
+							var q: Vector3 = wi * q0
+							if not box.has_point(q): continue
+							for j in range(0, sdr.size() - 2, 3):
+								smn = minf(smn, q.distance_to(TragProbe._naechst(q, sdr[j], sdr[j + 1], sdr[j + 2])) * wn.global_basis.get_scale().x)
 				var ks := tief.keys(); ks.sort_custom(func(a, b): return tief[a] < tief[b])
 				var sp := PackedStringArray()
 				for t in ks.slice(0, 4): sp.append("%s %.1f" % [t, tief[t] * 100.0])
 				print("MESS %s %s sehne %d: tiefster Punkt %.1f cm; %s" % [wer, bew, Tragen.bogen_sehne, mn * 100.0, ", ".join(sp)])
+				if not spkt.is_empty(): print("SCHWERT %s %s: kleinster Abstand zum Schild %.1f cm" % [wer, bew, smn * 100.0])
 			fsk.skeleton_updated.disconnect(merk)
 			p.fight.queue_free(); p.queue_free(); weg.clear(); await process_frame
 			continue

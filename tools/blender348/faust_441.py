@@ -41,11 +41,14 @@ sx = (R @ Vector((1, 0, 0))); sx = (sx - ga * sx.dot(ga)).normalized()
 B = Matrix((sx, ga.cross(sx) * -1, ga)).transposed()
 ursprung = gp + ga * (t_kn - mitte_griff) - sx * A.get("quer", 0.0)   # Bogen: Mitte des Griffs liegt im Modell bei +X (waffen.py at(0))
 # Schild: die Griffstange steht [tief] hinter dem Ursprung (Modell +Y in Blender); um die Stange gewendet liegt das Brett am Handrücken
-wende = -1.0 if A.get("tief", 0.0) > 0.0 else 1.0
+wende = A.get("wende", -1.0 if A.get("tief", 0.0) > 0.0 else 1.0)   # 1: Handfläche zum Brett (Unterarm am Schild)
 if wende < 0: B = Matrix.Rotation(math.pi, 3, ga) @ B
 ursprung += ga.cross(sx) * A.get("tief", 0.0) * wende
 if A.get("kipp", 0.0):   # Schild: um die Stange gekippt, das Brett zum Handgelenk hin weiter weg (Unterarm frei)
     Rk = Matrix.Rotation(math.radians(A["kipp"]), 3, ga); B = Rk @ B; ursprung = gp + Rk @ (ursprung - gp)
+if A.get("dreh", 0.0):   # Schild: in seiner Ebene um die Stange gedreht, der Unterarm läuft quer (Chef 06.12.: „parallel zum Boden“)
+    ny_ = (B @ Vector((0, 1, 0))).normalized()
+    Rd = Matrix.Rotation(math.radians(A["dreh"]), 3, ny_); B = Rd @ B; ursprung = gp + Rd @ (ursprung - gp)
 for o in sw: o.matrix_world = Matrix.Translation(ursprung) @ B.to_4x4()
 def zum_griff(p):
     t = (p - gp).dot(ga); return gp + ga * t, t
@@ -136,6 +139,10 @@ if A.get("tief", 0.0) > 0.0:   # Schild: wie weit jedes Glied und die Hand hinte
     ny = (sw[0].matrix_world.to_3x3() @ Vector((0, 1, 0))).normalized(); o0 = sw[0].matrix_world.translation
     for n in ("hand_r", "index_01_r", "middle_01_r", "pinky_01_r", "index_03_r", "middle_03_r", "thumb_03_r"):
         b = H.pose.bones[n]; print("BRETT %s Kopf %.1f Ende %.1f cm" % (n, (W @ b.head - o0).dot(ny) * 100, (W @ b.tail - o0).dot(ny) * 100))
+    Mi = sw[0].matrix_world.inverted()
+    for n in ("upperarm_r", "lowerarm_r", "hand_r"):   # im Raum des Schilds (Blender: X quer, Y hinter dem Brett, Z oben), cm
+        b = H.pose.bones[n]; k = Mi @ (W @ b.head); e = Mi @ (W @ b.tail)
+        print("SCHILDRAUM %s Kopf (%.1f %.1f %.1f) Ende (%.1f %.1f %.1f)" % (n, k.x * 100, k.y * 100, k.z * 100, e.x * 100, e.y * 100, e.z * 100))
 json.dump(pose, open("%s/pose_%s.json" % (S, TAG), "w"), indent=1)
 # Datei fürs Spiel: Punkte im Rahmen der Hand (x Handgelenk -> Mittelfinger-Knöchel, y quer zum Zeigefinger, z = x kreuz y; Ursprung
 # Handgelenk; Einheit Handlänge), unabhängig von den Knochenachsen in Blender und Godot

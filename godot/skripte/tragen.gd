@@ -574,7 +574,32 @@ static func bogen_waffe(sk: Skeleton3D, s: String) -> Transform3D:
 
 # 4.4.1 Schild (Chef 05.12., 22:5x „Ja“): die Faust umschließt die Griffstange (kaufschild.py griffstange), das Brett am Handrücken.
 # Links gilt die Datei gespiegelt wie beim Einhänder (Bild 06.12.: Vorderseite außen, Brett am Handrücken)
-const SCHILD_STANGE := ["shield"]   # Schilde mit Griffstange (kaufschild.py griff)
+const SCHILD_STANGE := ["shield", "round_shield"]   # Schilde mit Armschlaufe und Griff (kaufschild.py griffstange)
+
+# 4.4.1 Schild am Unterarm (Chef 06.12., 10:4x, Bild: „genau so … der Unterarm am Schild …, parallel zum Boden“): Schildarm in Wehr,
+# Oberarm nach unten vorn, Unterarm waagerecht vor dem Körper zur anderen Seite, Hand gerade weiter, Daumen oben; Richtungen im
+# Skelettraum der Figur (vorn, oben, außen auf der Seite s)
+const WEHR_OBERARM := Vector3(0.25, -0.8, 0.45)   # (außen, oben, vorn)
+const WEHR_UNTERARM := Vector3(-0.8, 0.0, 0.6)
+static func schild_wehr(sk: Skeleton3D, s: String, vorn: Vector3, oben: Vector3, aussen: Vector3) -> void:
+	var iu := sk.find_bone("upperarm_" + s); var il := sk.find_bone("lowerarm_" + s); var ih := sk.find_bone("hand_" + s)
+	var im := sk.find_bone("middle_01_" + s); var ii := sk.find_bone("index_01_" + s); var ik := sk.find_bone("pinky_01_" + s)
+	if iu < 0 or il < 0 or ih < 0 or im < 0 or ii < 0 or ik < 0: return
+	var r := func(v: Vector3) -> Vector3: return (aussen * v.x + oben * v.y + vorn * v.z).normalized()
+	var su := sk.get_bone_global_pose(iu).origin
+	_zeige(sk, iu, il, su + r.call(WEHR_OBERARM))
+	var sl := sk.get_bone_global_pose(il).origin
+	var f: Vector3 = r.call(WEHR_UNTERARM)
+	_zeige(sk, il, ih, sl + f)
+	_zeige(sk, ih, im, sk.get_bone_global_pose(ih).origin + f)
+	# um den Unterarm drehen, bis Kleinfinger -> Zeigefinger nach oben zeigt
+	var g := sk.get_bone_global_pose(ih)
+	var y := sk.get_bone_global_pose(ii).origin - sk.get_bone_global_pose(ik).origin
+	y = (y - f * y.dot(f)).normalized(); var o := (oben - f * oben.dot(f)).normalized()
+	var nb := _richte(g.basis.orthonormalized(), y, o)
+	var p := sk.get_bone_parent(ih)
+	var pb := sk.get_bone_global_pose(p).basis.orthonormalized() if p >= 0 else Basis.IDENTITY
+	sk.set_bone_pose_rotation(ih, (pb.inverse() * nb).get_rotation_quaternion())
 var stange := false   # Schild am Schildarm mit Griffstange: in der festen Faust
 static func schild_waffe(sk: Skeleton3D, s: String) -> Transform3D:
 	var T := faust_waffe(sk, s, "schild")
