@@ -16,18 +16,18 @@ const ARTEN := {"Biss": [0.4, "linie"], "Hauer": [0.4, "bogen", -30, 30, "anfang
 	"große Waffe": [1.5, "bogen", -90, 90, "ende"]}
 ## Regelseite 3, Tabelle „Jede Art aus Kapitel 1“ (Kits aus Spalte Angriff): Schlüssel wie kapsel_je_art, Angriffe, Fern (m)
 const REGELSEITE := {"Riesenratte": [["Biss"], 0], "Wolf": [["Biss"], 0], "Grimmzahn": [["Biss"], 0],
-	"Wildschwein": [["Hauer"], 0], "Riesen-Hundertfüßer": [["Biss"], 0], "Riesenspinne": [["Biss"], 5],
-	"Riesenfledermaus": [["Biss"], 0], "Riesenegel": [["Biss"], 0], "Goblin": [["Schwerthieb"], 0], "Goblin-Späher": [[], 15],
-	"Kobold": [["Speer"], 0], "Kobold:fell": [["Dolch"], 0], "Goblin-Schamane": [["Stab"], 15], "Wiedergänger:lumpen": [["Klaue"], 0],
+	"Wildschwein": [["Hauer"], 0], "Riesen-Hundertfüßer": [["Biss"], 0], "Riesenspinne": [["Biss"], 6],
+	"Riesenfledermaus": [["Biss"], 0], "Riesenegel": [["Biss"], 0], "Goblin": [["Schwerthieb"], 0], "Goblin-Späher": [[], 18],
+	"Kobold": [["Speer"], 0], "Kobold:fell": [["Dolch"], 0], "Goblin-Schamane": [["Stab"], 18], "Wiedergänger:lumpen": [["Klaue"], 0],
 	"Wiedergänger:hemd": [["Klaue"], 0], "Wiedergänger:kette": [["Klaue"], 0], "Skelett:schwert": [["Schwerthieb"], 0],
 	"Skelett:schild": [["Schwerthieb"], 0], "Skelett:speer": [["Speer"], 0], "Grabhund": [["Biss"], 0],
-	"Säureschnecke": [["Biss"], 5], "Krogg": [["große Waffe"], 0], "Grak": [["große Waffe"], 0]}
+	"Säureschnecke": [["Biss"], 4], "Krogg": [["große Waffe"], 0], "Grak": [["große Waffe"], 0]}
 ## Art ohne Kit (im Kampf unbekannt): die Tabellenzeile der Art, kein Median (Sokrates 02.12., 22:20, 2188.2-Ü2 b)
 const OHNE_KIT := {"Skelett": [["Schwerthieb"], 1.29], "Wiedergänger": [["Klaue"], 0.4]}     # 2188.4: Median der gemessenen Kits
 ## Auftrag 2188.1 5(b): Held und Söldner nach Waffe
 ## Antwort Sokrates 15:48 (2188.1-Ü2) nach Chef 12:55: gemessene Reichweite je Figur statt Startwert
 const JE_FIGUR := {"held:FIGHTER:longsword": {"Schwerthieb": 0.6, "Stich": 0.8}, "soeldner:CLERIC:quarterstaff": {"Stab": 0.77}, "Riesenratte": {"Biss": 0.0}, "held:WIZARD:quarterstaff": {"Stab": 0.69}, "soeldner:WIZARD:quarterstaff": {"Stab": 0.69}, "held:CLERIC:quarterstaff": {"Stab": 0.77}, "soeldner:FIGHTER:longsword": {"Schwerthieb": 0.6, "Stich": 0.8}, "held:ROGUE:dagger": {"Dolch": 0.5}, "Wolf": {"Biss": 0.18}, "Grimmzahn": {"Biss": 0.31}, "Riesenspinne": {"Biss": 0.0}, "Goblin": {"Schwerthieb": 0.64}, "Kobold": {"Speer": 0.61}, "Goblin-Schamane": {"Stab": 0.12}, "Wildschwein": {"Hauer": 0.0}, "Riesen-Hundertfüßer": {"Biss": 0.0}, "Riesenegel": {"Biss": 0.0}, "Säureschnecke": {"Biss": 0.07}, "Riesenfledermaus": {"Biss": 0.0}, "Skelett": {"Schwerthieb": 1.29}, "Skelett:schild": {"Schwerthieb": 1.26}, "Skelett:schwert": {"Schwerthieb": 1.31}, "Skelett:speer": {"Speer": 1.45}, "Wiedergänger": {"Klaue": 0.4}, "Wiedergänger:hemd": {"Klaue": 0.4}, "Wiedergänger:kette": {"Klaue": 0.41}, "Wiedergänger:lumpen": {"Klaue": 0.39}, "Grabhund": {"Biss": 0.1}, "Krogg": {"große Waffe": 1.91}, "Grak": {"große Waffe": 1.67}}     # 2188.4: gemessen (mass_2188, Chef 05.12.)
-const WAFFE := {"longsword": [["Schwerthieb", "Stich"], 0], "quarterstaff": [["Stab"], 0], "dagger": [["Dolch"], 0], "shortbow": [[], 15]}
+const WAFFE := {"longsword": [["Schwerthieb", "Stich"], 0], "quarterstaff": [["Stab"], 0], "dagger": [["Dolch"], 0], "shortbow": [[], 18]}
 
 var fehler := 0
 
@@ -100,7 +100,8 @@ func _initialize() -> void:
 	var wk: Dictionary = a.get("weg_ohne_kerben_schritte", {})
 	_ok(int(wk.get("schnell", 0)) == 9 and int(wk.get("normal", 0)) == 6 and int(wk.get("langsam", 0)) == 3, "Weg ohne Kerben %s" % wk)
 	var rd: Array = a.get("rand_m", [])
-	_ok(rd.size() == 2 and int(rd[0]) == 10 and int(rd[1]) == 8, "Rand %s" % [rd])
+	# Chef 06.12. („Ja zu 1 bis 3“, DESIGN-GEGNER 11a): Rand 14 × 10, Schussweiten 18 / Wurf 10 / Netz 6 / Säure 4 (alt 10 × 8, 15 und 5)
+	_ok(rd.size() == 2 and int(rd[0]) == 14 and int(rd[1]) == 10, "Rand %s" % [rd])
 	_ok(is_equal_approx(float(a.get("schuss_ueber_m", 0)), 0.2), "Schuss über %s" % a.get("schuss_ueber_m"))
 	var hv: Dictionary = a.get("hoehe_volk", {})
 	_ok(hv.size() == 5 and is_equal_approx(float(hv.get("Mensch", 0)), 1.75) and is_equal_approx(float(a.get("frau_faktor", 0)), 0.93),

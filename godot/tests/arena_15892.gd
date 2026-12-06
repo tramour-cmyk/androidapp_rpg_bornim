@@ -106,10 +106,11 @@ func _stellplaetze() -> void:
 	for k in ["FRONT_M", "BACK_M", "HALF_M", "FOE_HALF_M", "NEAR_M", "ALONE_HERO_B", "FOE_LEFT_BACK_M", "FOE_LEFT_OUT_M"]:
 		_ok(ar.has(k) and is_equal_approx(float(ar[k]), float(ka[k])), "Konstante %s wie kampfort.gd" % k)
 	var m = _kampf(["wolf", "wolf"])
-	_ok(A.punkt(m, m.by_id("hero")).is_equal_approx(Vector2(-2.4, -0.9)), "Held vorn links %s" % A.punkt(m, m.by_id("hero")))
-	_ok(A.punkt(m, m.by_id("f1")).is_equal_approx(Vector2(1.4, 1.2)), "Wolf vorn rechts %s" % A.punkt(m, m.by_id("f1")))
-	_ok(A.punkt(m, m.by_id("f0")).is_equal_approx(Vector2(1.95, -1.65)), "Wolf vorn links %s" % A.punkt(m, m.by_id("f0")))
-	_ok(A.punkt(m, m.by_id("mage")).is_equal_approx(Vector2(-3.9, 0.35)), "Magier allein hinten %s" % A.punkt(m, m.by_id("mage")))
+	# Chef 06.12. (DESIGN-GEGNER 11a „Arena, Start und Schussweiten“): Startabstand 6,3 m statt der alten Stellplätze
+	_ok(A.punkt(m, m.by_id("hero")).is_equal_approx(Vector2(-3.2, -0.9)), "Held vorn links %s" % A.punkt(m, m.by_id("hero")))
+	_ok(A.punkt(m, m.by_id("f1")).is_equal_approx(Vector2(3.1, 1.2)), "Wolf vorn rechts %s" % A.punkt(m, m.by_id("f1")))
+	_ok(A.punkt(m, m.by_id("f0")).is_equal_approx(Vector2(3.65, -1.65)), "Wolf vorn links %s" % A.punkt(m, m.by_id("f0")))
+	_ok(A.punkt(m, m.by_id("mage")).is_equal_approx(Vector2(-5.1, 0.35)), "Magier allein hinten %s" % A.punkt(m, m.by_id("mage")))
 	# Befund: auf den Stellplätzen steht keiner nah (Weg und Schlag gehen erst mit Stufe 3 in die Arena)
 	_ok(not A.nah(m, m.by_id("f1"), m.by_id("merc")), "Stellplatz vorn gegen vorn ist nicht nah (2170: aus Sicht des Wolfs %s)" % A.abstand(m, m.by_id("f1"), m.by_id("merc")))
 
