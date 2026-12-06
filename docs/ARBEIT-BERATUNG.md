@@ -2,12 +2,13 @@
 
 Nur Aufträge des Chefs: Markt, Geschäftsmodell, Strategie, Kosten-Nutzen des Produkts (`ROLLE-BERATUNG.md`). Kein Eingang für Teams. Größe höchstens etwa 15 KB.
 
-**Übergabe (06.12., 15:17, Sokrates im App-Chat, ohne Sitzungswerkzeuge):**
+**Übergabe (06.12., 15:18, Chef; eingetragen 15:22 von Sokrates `session_01Hmoj78dMot9rcBviqXcibx`):**
 - **Neue Ordnung (Chef 06.12., 15:09):** Es gibt nur noch Sokrates. Alle anderen Rollen, Alarme, Wecker, Haken, Disponenten und Werkzeuge sind abgeschaltet. Sokrates ist nur Berater: Er startet nichts, legt keine Vorgänge an, ruft `lauf.py`, `vorgang.py` und `meldung.sh` nicht auf und tut nur, was der Chef sagt. Der alte Startprompt (`ROLLE-BERATUNG-START.md`) ruht. **Das Maß ist die Projektliste `docs/PROJEKTPLAN.md`.**
 - **Aufgabe:** Überblick halten. Lesen, welche Sitzungen laufen und wo sie stehen (`list_sessions`, `get_session`; die gibt es nur in einer Code-Sitzung). Den Chef beraten.
 - **Schwerpunkt jetzt:** Kampf auf der Ebene (2188, Ebene zuerst; PROJEKTPLAN 2.3, Abschluss „Kampf auf der Ebene fertig“). 2188.1 Katalog, 2188.2 Ebene und 2188.3 Film sind durch. In Arbeit sind 2188.4 und 2188.5 als ein Schritt (3D spielt die Ebene ab), auf dem Zweig `claude/chroniken-3d-playback-ekjqb0`. Stand und Funde aus Testbuild 305 stehen in `docs/vorgang/2188.4.md` unter „Stand 06.12.“.
 - **Zweig heute:** Um 13:11 kam die Drehung (Rückschritt rückwärts, keine 360°). Um 15:04 kam „Heranrücken nie weg vom Ziel“ (Chef „A“).
 - **Offen aus 305:** Die Schnecke soll aus der getroffenen quellen. 305.4 braucht einen Söldner in der Lage. `tausch_2071` und `schild_406` sind rot. Die Arena 14 × 10 m ist entschieden und kommt als eigener Punkt nach 305.
+- **Nebenbei:** Commit-Prüfung und `notiz.sh` laufen noch. Der vorige Sokrates hat dadurch um 15:08 ungewollt Vorgang 2214 auf main erzeugt.
 - **Nachfolger:** Sokrates als Code-Sitzung. Er liest zuerst diese Übergabe, dann den Abschnitt „Stand 06.12.“ in 2188.4 und PROJEKTPLAN 2.3. Dann sieht er die laufenden Sitzungen nach und meldet dem Chef kurz den Stand.
 
 **Alte Übergabe (22.11., 20:03, `session_01Hmoj79RDqbvCDUfKirnUCm`, Neustart-Haken):** Getan: 1971 Halbsatz in Kern Büro und Profil Disponent; 1566 Chefsache → 👍 = A (19:05); 1570, 1967 Urteile; 1972 Kennzahlen, 1975 Verweis bl angelegt; 1709 ruht bis 28.11.; Daumenzeile in Telegram-Vorlagen (Kern); Bremse 287 (Chef 19:57): Laufsperre 4 Starts bis 23:00, zwei Fachkräfte, nachts keine, bis Sa 28.11. Kosten auf: 1971, 287. Letzte Antwort: „Make it so“ (Bremse). Achten: morgens Prozent vom Chef, neue Laufsperre ab 07:00 (über 0,6 %/h eine Fachkraft); 1566-Ü13 als erster Start ab 07:00. Nachfolger: Sokrates – Leitung: Bremse bis Reset, Chef unterwegs
