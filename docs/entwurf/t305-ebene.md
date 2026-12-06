@@ -1,5 +1,5 @@
 # Kampf · Build 305 · Version folgt · Testbuild Ebene (2188.4: 3D spielt nur ab)
-E Kampf · Kampf (Handy 2188.4, 863, 950, 2065) · 06.12., 10:12 · APK folgt
+E Kampf · Kampf (Handy 2188.4, 863, 950, 2065) · 06.12., 10:12 · [APK bornim-0.348.672-build-305.apk](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/47632144167/artifacts/15983891063)
 Rot, bekannt, nicht melden: biss_1284 – Lücke der Zähne knapp über der Grenze; wolf_mess_438 – 2 Befunde; dreh_2065 – Ratten nach dem Biss quer; drehschritt_2199 – Held dreht im Stand ohne Schritte; abstand_567 und anmarsch_506_1 – Startpunkt „hinten allein“ verdeckt (offen bis zum vermessenen Rand)
 
 Gegengelesen: Chef 06.12. (Fragen im Chat vorgelegt, „Ja zu beiden“); einen Prüfer gibt es nicht (CLAUDE.md 8).
@@ -25,3 +25,15 @@ Ein Weg: über Build 304 installieren; im Reiter „Test“ je Zeile → „Lage
 - 305.4: probe=WOLVES
 - 305.5: probe=RATS zug=reihe
 - 305.6: probe=SLUGS
+
+## Ergebnis
+
+Chef 06.12., 13:3x:
+- 305.1 ✓
+- 305.2 ✓
+- 305.3 ✓
+- 305.4 ✗ Kein Söldner zum Platztauschen da. Bin allein! (Fehler der Prüfliste: Lage ohne `soeldner=`; nächster Build mit `soeldner=*`)
+- 305.5 ✓ siehe Chat (umzingeln den Helden, kein sinnloses Zurücklaufen)
+- 305.6 ✓
+
+Funde im Chat (Stand in `docs/vorgang/2188.4.md`): mittleres Tier (Ratten, Wölfe) dreht sich beim eigenen Zug 360°; vordere Ratte dreht vor dem Angriff um, Schritt zurück, wieder vor; geteilte Schnecke erscheint ohne sichtbaren Ursprung.
