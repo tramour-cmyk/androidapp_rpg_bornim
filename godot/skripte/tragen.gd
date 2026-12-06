@@ -574,7 +574,7 @@ static func bogen_waffe(sk: Skeleton3D, s: String) -> Transform3D:
 
 # 4.4.1 Schild (Chef 05.12., 22:5x „Ja“): die Faust umschließt die Griffstange (kaufschild.py griffstange), das Brett am Handrücken.
 # Links gilt die Datei gespiegelt wie beim Einhänder (Bild 06.12.: Vorderseite außen, Brett am Handrücken)
-const SCHILD_STANGE := ["shield", "round_shield"]   # Schilde mit Armschlaufe und Griff (kaufschild.py griffstange)
+const SCHILD_STANGE := []   # 06.12.: Schild im Hauptmenü wieder wie vorher (Halt); Armschlaufe und Griff sitzen, wo der Kampf sie braucht
 
 # 4.4.1 Schild am Unterarm (Chef 06.12., 10:4x, Bild: „genau so … der Unterarm am Schild …, parallel zum Boden“): Schildarm in Wehr,
 # Oberarm nach unten vorn, Unterarm waagerecht vor dem Körper zur anderen Seite, Hand gerade weiter, Daumen oben; Richtungen im

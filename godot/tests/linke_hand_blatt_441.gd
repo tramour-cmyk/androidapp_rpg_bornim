@@ -8,6 +8,9 @@ const Probe = preload("res://kampf/probe.gd")
 var aus := OS.get_environment("AUS")
 var waffe := OS.get_environment("WAFFE")
 var cam: Camera3D
+# 06.12.: mit Schild kämpft die Figur mit dem gekauften Satz „Sword & Shield“ (figur.gd _ss); Bilder und Messung mit dessen Bewegungen
+const SS_ALLE := ["SS_IdleCombat", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "SS_ParryLow", "SS_ParryHigh1", "SS_ParryLeft",
+	"SS_ParryRight", "SS_BlockMedium1", "SS_GetHitLightFront"]
 var weg := []   # andere Figuren: vor jedem Bild aus (die Kampfanzeige blendet sie wieder ein)
 
 func _initialize() -> void: _lauf.call_deferred()
@@ -124,16 +127,19 @@ func _lauf() -> void:
 		for n in ["Hieb", "Schuss", "Abwehr"]:
 			if fig.anim.has_animation(n): kampfbew = n; break
 		if OS.get_environment("MESSEN") != "":   # Abstand der Waffe zum Körper samt Kleidung, ohne die tragende Hand (TragProbe), je Bewegung
-			var ff = fsk.get_node_or_null("SchildFesteFaust" if schild else "FesteFaust")   # Schild: das Brett zum Körper
-			var wn: Node3D = ff.waffe if ff != null else null
-			if wn == null: print("FEHLER keine feste Faust"); continue
-			var pkt := TragProbe.proben(wn); var netze := TragProbe.netze_von(fig.model); var ohne := TragProbe.hand_knochen(fsk, ff.seite)
+			var ff = fsk.get_node_or_null("FesteFaust")
+			var wn: Node3D = ff.waffe if ff != null and not schild else null
+			if schild:   # Schild: das Brett zum Körper, ohne die linke Hand (hält den Griff)
+				for at in fsk.find_children("*", "BoneAttachment3D", true, false):
+					if at.has_meta("was") and String(at.get_meta("was")) == waffe and at.get_child_count() > 0: wn = at.get_child(0)
+			if wn == null: print("FEHLER keine Waffe"); continue
+			var pkt := TragProbe.proben(wn); var netze := TragProbe.netze_von(fig.model); var ohne := TragProbe.hand_knochen(fsk, "l" if schild else ff.seite)
 			var posen: Array[Transform3D] = []
 			var merk := func():
 				posen.resize(fsk.get_bone_count())
 				for i in fsk.get_bone_count(): posen[i] = fsk.get_bone_global_pose(i)
 			fsk.skeleton_updated.connect(merk)
-			var sw = fsk.get_node_or_null("FesteFaust") if schild else null   # Schild: dazu das eigene Schwert gegen den Schild
+			var sw = ff if schild else null   # Schild: dazu das eigene Schwert gegen den Schild
 			var spkt := TragProbe.proben(sw.waffe) if sw != null else PackedVector3Array()
 			var sdr := PackedVector3Array()   # Dreiecke des Schilds im Raum des Schilds
 			if schild:
@@ -146,11 +152,11 @@ func _lauf() -> void:
 						var V: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
 						var I: PackedInt32Array = ar[Mesh.ARRAY_INDEX] if ar[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(V.size()))
 						for j in I.size(): sdr.append(t * V[I[j]])
-			for bew in ["Stehen", kampfbew, "Ausholen", "Abwehr", "Treffer"]:
+			for bew in (SS_ALLE if fig._ss() else ["Stehen", kampfbew, "Ausholen", "Abwehr", "Treffer"]):
 				if bew == "" or not fig.anim.has_animation(bew): continue
 				var tief := {}; var mn := 9.0; var smn := 9.0
-				for st in 12:
-					fig.anim.play(bew); fig.anim.seek(fig.anim.get_animation(bew).length * st / 12.0, true); fig.anim.pause()
+				for st in 8:
+					fig.anim.play(bew); fig.anim.seek(fig.anim.get_animation(bew).length * st / 8.0, true); fig.anim.pause()
 					await process_frame; await process_frame
 					var r := TragProbe.abstand(netze, fsk, ohne, wn, pkt, posen)
 					mn = minf(mn, float(r["min"]))
@@ -173,7 +179,7 @@ func _lauf() -> void:
 			fsk.skeleton_updated.disconnect(merk)
 			p.fight.queue_free(); p.queue_free(); weg.clear(); await process_frame
 			continue
-		for bew in ["Stehen", kampfbew]:
+		for bew in (["SS_IdleCombat", "SS_SwordAttack1", "SS_ParryLow"] if fig._ss() else ["Stehen", kampfbew]):
 			if bew == "" or not fig.anim.has_animation(bew): continue
 			fig.anim.play(bew); await process_frame
 			fig.anim.seek(fig.anim.get_animation(bew).length * 0.45, true); fig.anim.pause()

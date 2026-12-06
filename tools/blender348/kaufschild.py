@@ -24,9 +24,9 @@ os.makedirs(OUT, exist_ok=True)
 # Größe: Drachenschild 72 cm hoch wie unser bisheriger Kampfschild (waffen.py build_shield 56 × 72), rund 60 cm wie der Rundschild.
 SCHILDE = [
     dict(kennung='shield', nr=2, paket='Omie', datei='sm_shield_kite.obj', vorn=(0, -1), oben=(2, 1), ruecken=-0.05, groesse=0.72,
-         sonne=True, griff=True),
+         sonne=True, griff=True, griff_lage=(-0.129, 0.051, 0.0185), schlaufe=(0.08, 0.111, 0.0035)),
     dict(kennung='round_shield', nr=15, paket='PolyMech', datei='open_sides_round_Shield.fbx', vorn=(2, 1), oben=(1, 1), ruecken=0.0,
-         groesse=0.60, griff=True, griff_unten=-0.025),
+         groesse=0.60, griff=True, griff_unten=-0.025, griff_lage=(-0.141, 0.053, 0.016), schlaufe=(0.07, 0.132, 0.025)),
 ]
 
 
@@ -135,16 +135,15 @@ def sonne(o):
 # der Unterarm nahe dem Ellbogen geht, und ein Griff nahe dem Rand, den die Faust aufrecht (Daumen oben) fasst. Der Unterarm läuft quer
 # (Blender X), der Griff steht senkrecht (Z). Lage im Raum des Schilds fest (Ursprung wie bisher), gleich für alle Schilde, so gilt eine
 # Faust (daten/faust_schild.json, faust_441.py) für jeden. Farbe wie der alte Griff (UV bzw. Eckfarbe)
-GRIFF_X = -0.22     # Mitte der Stange quer (die Faust zeigt nach -X, der Ellbogen nach +X)
-GRIFF_Y = 0.092     # Mitte der Stange hinter dem Ursprung (Handrücken und Unterarm am Brett)
 GRIFF_R = 0.015
 GRIFF_FREI = 0.11
 GRIFF_STEG = 0.02
-SCHLAUFE_X = 0.08   # Mitte der Schlaufe quer (5 cm vor dem Ellbogen)
-SCHLAUFE_H = 0.10   # Innenseite der Schlaufe hinter dem Ursprung (Unterarm 1–9 cm dahinter)
 SCHLAUFE_W = 0.055  # halbe lichte Weite längs Z
 SCHLAUFE_B = 0.04   # Breite des Riemens längs X
 SCHLAUFE_D = 0.006  # Dicke des Riemens
+# 06.12. (Chef „Ja, … neu und vernünftig“): Griff und Schlaufe dort, wo im Kampf der gekaufte Satz „Sword & Shield“ Faust und Unterarm
+# hat (figur.gd _hold ss_griff, SCHILD_LAGE mit dem Brett 3 bzw. 2 cm weiter vor), gemessen am Helden in SS_IdleCombat (Wachsoldat):
+# griff_lage = Mitte der Stange (Blender X quer, Y hinter dem Ursprung, Z oben), schlaufe = (X, Innenseite oben in Y, Z)
 
 
 def griffstange(o, e):
@@ -185,21 +184,23 @@ def griffstange(o, e):
         for i in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
             neu.append(bm.faces.new([q[j] for j in i]))
     # Griff: Stange längs Z, Stege an den Enden zum Brett
+    gx, gy, gz = e['griff_lage']
     L = GRIFF_FREI / 2 + GRIFF_STEG
     n = 12
-    ringe = [[bm.verts.new((GRIFF_X + GRIFF_R * cos(2 * pi * k / n), GRIFF_Y + GRIFF_R * sin(2 * pi * k / n), z)) for k in range(n)] for z in (-L, L)]
+    ringe = [[bm.verts.new((gx + GRIFF_R * cos(2 * pi * k / n), gy + GRIFF_R * sin(2 * pi * k / n), gz + z)) for k in range(n)] for z in (-L, L)]
     for k in range(n):
         neu.append(bm.faces.new([ringe[0][k], ringe[0][(k + 1) % n], ringe[1][(k + 1) % n], ringe[1][k]]))
     neu.append(bm.faces.new(list(reversed(ringe[0])))); neu.append(bm.faces.new(ringe[1]))
-    bg = min(brett(GRIFF_X, z) for z in (-L, 0.0, L))
-    for z0, z1 in ((-L, -L + GRIFF_STEG), (L - GRIFF_STEG, L)):
-        quader(GRIFF_X - GRIFF_R * 0.9, GRIFF_X + GRIFF_R * 0.9, bg - 0.003, GRIFF_Y + GRIFF_R * 0.9, z0, z1)
+    bg = min(brett(gx, gz + z) for z in (-L, 0.0, L))
+    for z0, z1 in ((gz - L, gz - L + GRIFF_STEG), (gz + L - GRIFF_STEG, gz + L)):
+        quader(gx - GRIFF_R * 0.9, gx + GRIFF_R * 0.9, bg - 0.003, gy + GRIFF_R * 0.9, z0, z1)
     # Armschlaufe: Riemen quer zum Unterarm, über ihn gebogen (zwei Beine, ein Steg oben)
-    bs = min(brett(SCHLAUFE_X, z) for z in (-SCHLAUFE_W, 0.0, SCHLAUFE_W))
-    x0, x1 = SCHLAUFE_X - SCHLAUFE_B / 2, SCHLAUFE_X + SCHLAUFE_B / 2
-    for z0, z1 in ((-SCHLAUFE_W - SCHLAUFE_D, -SCHLAUFE_W), (SCHLAUFE_W, SCHLAUFE_W + SCHLAUFE_D)):
-        quader(x0, x1, bs - 0.003, SCHLAUFE_H + SCHLAUFE_D, z0, z1)
-    quader(x0, x1, SCHLAUFE_H, SCHLAUFE_H + SCHLAUFE_D, -SCHLAUFE_W, SCHLAUFE_W)
+    sx, sh, sz = e['schlaufe']
+    bs = min(brett(sx, sz + z) for z in (-SCHLAUFE_W, 0.0, SCHLAUFE_W))
+    x0, x1 = sx - SCHLAUFE_B / 2, sx + SCHLAUFE_B / 2
+    for z0, z1 in ((sz - SCHLAUFE_W - SCHLAUFE_D, sz - SCHLAUFE_W), (sz + SCHLAUFE_W, sz + SCHLAUFE_W + SCHLAUFE_D)):
+        quader(x0, x1, bs - 0.003, sh + SCHLAUFE_D, z0, z1)
+    quader(x0, x1, sh, sh + SCHLAUFE_D, sz - SCHLAUFE_W, sz + SCHLAUFE_W)
     bmesh.ops.recalc_face_normals(bm, faces=neu)
     for f in neu:
         f.material_index = mi
@@ -207,7 +208,7 @@ def griffstange(o, e):
             if uv and uv_alt is not None: l[uv].uv = uv_alt
             if ca and farbe: l[ca] = farbe
     bm.to_mesh(me); bm.free(); me.update()
-    print('GRIFF', e['kennung'], dict(brett_griff_cm=round(bg * 100, 2), luecke_cm=round((GRIFF_Y - GRIFF_R - bg) * 100, 2),
+    print('GRIFF', e['kennung'], dict(brett_griff_cm=round(bg * 100, 2), luecke_cm=round((gy - GRIFF_R - bg) * 100, 2),
                                       brett_schlaufe_cm=round(bs * 100, 2), alt_flaechen=len(alt), neu_flaechen=len(neu),
                                       uv=uv_alt is not None, farbe=farbe is not None))
 
