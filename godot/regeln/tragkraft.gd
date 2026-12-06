@@ -21,7 +21,7 @@ static func last_von(id: String) -> float:
 	if k.get("grundform") != null: return last_von(String(k["grundform"]))   # Einzelstueck wie seine Grundform
 	var d := t()
 	var art := String(k.get("art", ""))
-	var platz = k.get("platz")
+	var platz: Variant = k.get("platz")
 	if art == "ruestung" and BrsHeld.daten()["grundformen"].has(id):
 		var gew := String(BrsHeld.grundform(id).get("gewicht", "NONE"))
 		if gew != "NONE": return float(d["last_ruestung"]["oberkoerper" if platz == "oberkoerper" else "teil"].get(gew, 0))
@@ -33,9 +33,9 @@ static func last_von(id: String) -> float:
 	return float(la.get(String(platz), 0))
 
 ## Last eines Stuecks Ausruestung (Gear: base, unique)
-static func last_gear(g) -> float:
+static func last_gear(g: Variant) -> float:
 	if not g is Dictionary: return 0.0
-	var u = g.get("unique")
+	var u: Variant = g.get("unique")
 	if u != null and String(u) != "" and String(u) != "false" and Katalog.hat(String(u)): return last_von(String(u))
 	return last_von(String(g.get("base", "")))
 
@@ -43,10 +43,10 @@ static func last_gear(g) -> float:
 static func last(hw: BrsHeld, z: Zustand) -> float:
 	var n := 0.0
 	if z != null:
-		for id in z.taschen: n += last_von(String(id)) * int(z.taschen[id])
-		for g in z.beutel: n += last_gear(g)
+		for id: Variant in z.taschen: n += last_von(String(id)) * int(z.taschen[id])
+		for g: Variant in z.beutel: n += last_gear(g)
 	if hw != null:
-		for g in hw.ausruestung.values(): n += last_gear(g)
+		for g: Variant in hw.ausruestung.values(): n += last_gear(g)
 	return n
 
 ## Faktor aufs Tempo unterwegs: 1 bis zur Grenze, darueber Grenze / Last, mindestens tempo_min
