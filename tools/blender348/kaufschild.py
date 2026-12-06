@@ -24,9 +24,9 @@ os.makedirs(OUT, exist_ok=True)
 # Größe: Drachenschild 72 cm hoch wie unser bisheriger Kampfschild (waffen.py build_shield 56 × 72), rund 60 cm wie der Rundschild.
 SCHILDE = [
     dict(kennung='shield', nr=2, paket='Omie', datei='sm_shield_kite.obj', vorn=(0, -1), oben=(2, 1), ruecken=-0.05, groesse=0.72,
-         sonne=True, griff=True, griff_lage=(-0.1534, 0.0580, -0.0106), griff_achse=(0.106, 0, 0.994), schlaufe=(0.10, 0.102, 0.002)),
+         sonne=True, griff=True, griff_lage=(-0.1534, 0.0580, -0.0106), griff_achse=(0.106, 0, 0.994), schlaufe=(0.10, 0.135, 0.002)),
     dict(kennung='round_shield', nr=15, paket='PolyMech', datei='open_sides_round_Shield.fbx', vorn=(2, 1), oben=(1, 1), ruecken=0.0,
-         groesse=0.60, griff=True, griff_unten=-0.025, griff_lage=(-0.1565, 0.0627, 0.0101), griff_achse=(0.149, 0, 0.989), schlaufe=(0.09, 0.108, 0.030)),
+         groesse=0.60, griff=True, griff_unten=-0.025, griff_lage=(-0.1565, 0.0627, 0.0101), griff_achse=(0.149, 0, 0.989), schlaufe=(0.09, 0.14, 0.030)),
 ]
 
 
