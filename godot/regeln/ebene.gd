@@ -621,7 +621,7 @@ func _sync() -> void:
 		var key := Arena.modell(x)
 		if key == "":
 			key = "held:FIGHTER:longsword" if x.monster == null else ""
-		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, INF)))
+		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))))
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)

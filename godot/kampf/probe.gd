@@ -1283,7 +1283,10 @@ func _start(seed := -1) -> void:
 	if OS.get_environment("ORT") != "":     # 507: ORT=hoehle mit PLATZ=eingang|gang|halle|teich|lager
 		fight.ort = OS.get_environment("ORT")
 	# 296.2: der Held der Probe steht am Anfang seiner Stufe (870.5: lohn.gd ohne Stand); ohne LP kein Kampf
-	if not fight.setup(party, foes, tables, {"potion": 2}, func(_outcome): visible = true, seed, {"rauch": rauch} if rauch > 0 else {}):
+	var lage := {"rauch": rauch} if rauch > 0 else {}
+	if OS.get_environment("EROEFFNUNG") != "":     # 2188.4: Überfall nachstellen (EROEFFNUNG=AMBUSHED, wie die Lage im Reiter Test)
+		lage["eroeffnung"] = OS.get_environment("EROEFFNUNG")
+	if not fight.setup(party, foes, tables, {"potion": 2}, func(_outcome): visible = true, seed, lage):
 		visible = true
 		fight.free()
 		fight = null

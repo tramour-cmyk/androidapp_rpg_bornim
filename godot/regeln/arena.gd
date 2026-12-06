@@ -55,17 +55,44 @@ static func punkt(mars: Mars, f: Mars.Fighter) -> Vector2:
 	return start_punkt(mars, f)
 
 
-## 2188.2 (c): Startaufstellung aus werte.json start_je_platz (Vorschlag, aus den Stellplätzen FRONT_M … übertragen); Gegner im
-## Überfall stehen näher (Langsame nicht mehr, Chef 06.12.)
+## 2188.2 (c): Startaufstellung aus werte.json start_je_platz (Vorschlag, aus den Stellplätzen FRONT_M … übertragen). Überfall
+## (Chef 06.12., DESIGN-GEGNER 11a Punkt 2: Eröffnung „Gegner zuerst“ oder Merkmal Überfall): die vordere Reihe der Gegner steht
+## ueberfall_vor_m näher, die hintere seitlich der Gruppe (FOES:seitlich, allein auf der Seite des Söldners)
 static func start_punkt(mars: Mars, f: Mars.Fighter) -> Vector2:
 	var S: Dictionary = w()["start_je_platz"]
 	var allein: bool = mars.all.filter(func(x: Mars.Fighter) -> bool: return x.side == f.side and x.standing() and x.place.x == f.place.x).size() <= 1
+	if f.side == "FOES" and f.place.x == 1 and ueberfall(mars):
+		var k := "FOES:seitlich:%s" % (str(f.place.y) if not allein else ("0" if _soeldner_y(mars) < 0.0 else "1"))
+		return Vector2(float(S[k][0]), float(S[k][1]))
 	var k := "%s:%s:%s" % [f.side, "hinten" if f.place.x == 1 else "vorn", "allein" if allein else str(f.place.y)]
 	var p := Vector2(float(S[k][0]), float(S[k][1]))
-	if f.side == "FOES":
-		if bool(f.b.get("ueberfall", false)):
-			p.x -= float(S["ueberfall_vor_m"])
+	if f.side == "FOES" and (ueberfall(mars) or bool(f.b.get("ueberfall", false))):
+		p.x -= float(S["ueberfall_vor_m"])
 	return p
+
+
+## Überfall auf die Gruppe: Eröffnung „Gegner zuerst“ (Hinterhalt) oder ein Gegner mit Merkmal Überfall, der zuerst schlägt (Krogg)
+static func ueberfall(mars: Mars) -> bool:
+	if mars.opening == "AMBUSHED":
+		return true
+	return bool(mars._ueberfall().get("gegner_zuerst", false)) and mars.all.any(func(x: Mars.Fighter) -> bool: return x.side == "FOES" and bool(x.b.get("ueberfall", false)))
+
+
+## Startblick: wer im Überfall seitlich steht, schaut zur Mitte der vorderen Reihe der Gruppe; sonst INF (Ebene: Gegner −x, Gruppe +x)
+static func start_blick(mars: Mars, f: Mars.Fighter) -> float:
+	if not (f.side == "FOES" and f.place.x == 1 and ueberfall(mars)):
+		return INF
+	var S: Dictionary = w()["start_je_platz"]
+	var m := (Vector2(float(S["PARTY:vorn:0"][0]), float(S["PARTY:vorn:0"][1])) + Vector2(float(S["PARTY:vorn:1"][0]), float(S["PARTY:vorn:1"][1]))) * 0.5
+	return (m - start_punkt(mars, f)).angle()
+
+
+## y des Söldners an seinem Startpunkt (0 ohne Söldner)
+static func _soeldner_y(mars: Mars) -> float:
+	for x: Mars.Fighter in mars.all:
+		if x.side == "PARTY" and x.standing() and x.id == "merc":
+			return start_punkt(mars, x).y
+	return 0.0
 
 
 static func umriss(f: Mars.Fighter) -> float:

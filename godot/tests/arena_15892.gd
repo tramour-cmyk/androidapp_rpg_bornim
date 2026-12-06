@@ -111,6 +111,19 @@ func _stellplaetze() -> void:
 	_ok(A.punkt(m, m.by_id("f1")).is_equal_approx(Vector2(3.1, 1.2)), "Wolf vorn rechts %s" % A.punkt(m, m.by_id("f1")))
 	_ok(A.punkt(m, m.by_id("f0")).is_equal_approx(Vector2(3.65, -1.65)), "Wolf vorn links %s" % A.punkt(m, m.by_id("f0")))
 	_ok(A.punkt(m, m.by_id("mage")).is_equal_approx(Vector2(-5.1, 0.35)), "Magier allein hinten %s" % A.punkt(m, m.by_id("mage")))
+	# Überfall (Chef 06.12., DESIGN-GEGNER 11a Punkt 2): Gegner zuerst, vordere Reihe etwa 4 m, die hintere seitlich der Gruppe
+	var u = _kampf(["wolf", "wolf", "wolf"])
+	_ok(A.punkt(u, u.by_id("f2")).is_equal_approx(Vector2(5.3, 2.4)), "ohne Überfall hinten allein %s" % A.punkt(u, u.by_id("f2")))
+	u.opening = "AMBUSHED"
+	var hp: Vector2 = A.punkt(u, u.by_id("hero"))
+	_ok(A.punkt(u, u.by_id("f0")).is_equal_approx(Vector2(3.65 - 2.3, -1.65)), "Überfall: Wolf vorn 2,3 m näher %s" % A.punkt(u, u.by_id("f0")))
+	var sp: Vector2 = A.punkt(u, u.by_id("f2"))
+	var mp: Vector2 = A.punkt(u, u.by_id("merc"))
+	var dn := minf(sp.distance_to(hp), sp.distance_to(mp))
+	_ok(absf(sp.y) > 4.0 and signf(sp.y) == signf(mp.y - hp.y) and sp.x < hp.x + 2.5 and dn > 3.5 and dn < 4.6,
+		"Überfall: hinterer Wolf seitlich der Gruppe auf der Seite des Söldners %s, %.2f m vom nächsten" % [sp, dn])
+	var sb: float = A.start_blick(u, u.by_id("f2"))
+	_ok(absf(angle_difference(sb, (hp - sp).angle())) < deg_to_rad(30.0), "Überfall: seitlicher Wolf blickt zur Gruppe (%.0f°)" % rad_to_deg(sb))
 	# Befund: auf den Stellplätzen steht keiner nah (Weg und Schlag gehen erst mit Stufe 3 in die Arena)
 	_ok(not A.nah(m, m.by_id("f1"), m.by_id("merc")), "Stellplatz vorn gegen vorn ist nicht nah (2170: aus Sicht des Wolfs %s)" % A.abstand(m, m.by_id("f1"), m.by_id("merc")))
 
