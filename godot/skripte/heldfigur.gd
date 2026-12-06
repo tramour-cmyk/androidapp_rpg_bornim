@@ -1665,7 +1665,7 @@ static func haut_punkte(m: Node3D, _sk: Skeleton3D, haltung: bool, nur: MeshInst
 				aus.append(w)
 	return aus
 
-## 406: wie weit der Schild außerhalb der Mitte (mehr als 15 cm seitlich der Fessel) hinter die Fessel reicht (glTF: vorn +z), in m
+## 406: wie weit der Schild außerhalb der Mitte (mehr als Halt.RAND_AB seitlich der Fessel, ohne Griff) hinter die Fessel reicht (glTF: vorn +z), in m
 static func rand_hinten(was: String) -> float:
 	var d := Gebiet.lade_glb("res://daten/waffen/%s.bin" % was)
 	if d == null: return 0.0
@@ -1676,7 +1676,7 @@ static func rand_hinten(was: String) -> float:
 		for s in me.get_surface_count():
 			for v in me.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
 				var p: Vector3 = tr * v
-				if absf(p.x) > 0.15: h = maxf(h, -p.z)
+				if absf(p.x) > Halt.RAND_AB: h = maxf(h, -p.z)
 	d.free()
 	return h
 

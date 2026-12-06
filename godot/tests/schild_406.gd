@@ -14,6 +14,7 @@ const SOLL := {"Wachsoldat": "round_shield", "FIGHTER": "round_shield", "CLERIC"
 # (tabellen.json „probe“ nennen noch die Klasse), damit Drachenschild mit Sonne weiter geprüft wird
 const PROBE := {"Wachsoldat": "FIGHTER", "Klosterschüler": "CLERIC"}
 const DREIECKE := {"round_shield": 452, "shield": 864}     # kaufschild.py: PolyMech 15, Omie 2 (4.4.1: Griffstange statt Leiste)
+const RAND_HINTEN := {"round_shield": 0.02, "shield": 0.04}   # 4.4.1: Brett 1,7 bzw. 3,8 cm hinter der Fessel
 # Grenzen knapp über dem Stand 01.11., damit nichts schlechter wird. Vorher mit den Schilden aus waffen.py: Rücken 4,1 bis 7,2 cm
 # (Schulter, Oberarm an der Oberkante; Lage aus 376.1), Kampf bis 5,8 cm (Kleriker, Ausweichen)
 const NETZ_M := 0.005        # Kampf: Messbilder über 5 mm werden gezählt
@@ -513,6 +514,10 @@ func _run() -> void:
 			continue
 		var d := _dreiecke(rs)
 		_check(d == DREIECKE[SOLL[k]], "%s: Kaufschild %s (%d Dreiecke, soll %d)" % [k, SOLL[k], d, DREIECKE[SOLL[k]]])
+		# 4.4.1 (Chef 06.12., 19:28 über Sokrates, Bild: Schild schwebt auf dem Rücken): der Rücken misst nur das Brett, nie den Griff
+		# (mit Griff 7,3 bzw. 7,8 cm, der Schild stand 5 cm weiter ab)
+		var rh := HeldFigur.rand_hinten(SOLL[k])
+		_check(rh <= RAND_HINTEN[SOLL[k]], "%s: Rand hinten %s %.3f m, soll höchstens %.3f (nur Brett)" % [k, SOLL[k], rh, RAND_HINTEN[SOLL[k]]])
 		var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
 		_haut_lesen(sk)
 		var rsm := rs.get_child(0) as Node3D
