@@ -13,6 +13,8 @@ var knochen := -1
 var seite := "r"
 var welche := "einhand"      # Faust aus Tragen.FAUST_DATEIEN
 var alt := Transform3D()     # Stab: Lage der Waffe am Knochen vor der festen Faust (Höhe, auf der die Hand den Schaft fasst)
+var abspreiz := 0.0          # Schild (Chef 06.12., 00:1x „A“): Oberarm um so viele Grad nach außen, der Schild frei vom Körper
+var modell: Node3D = null    # Figur (vorn, außen)
 
 func _process(_dt: float) -> void:
 	var e := get_parent()
@@ -39,6 +41,7 @@ func _process_modification() -> void:
 			var pi := sk.get_bone_parent(ih)
 			var pb := sk.get_bone_global_pose(pi).basis.orthonormalized() if pi >= 0 else Basis.IDENTITY
 			sk.set_bone_pose_rotation(ih, (pb.inverse() * nb).get_rotation_quaternion())
+	if abspreiz != 0.0 and modell != null: _abspreizen(sk)
 	if not Tragen.faust_feste(sk, seite, welche): return
 	var kb := sk.get_bone_global_pose(knochen)
 	var T := Tragen.bogen_waffe(sk, seite) if welche == "bogen" else (Tragen.schild_waffe(sk, seite) if welche == "schild" else Tragen.faust_waffe(sk, seite, welche))
@@ -47,3 +50,17 @@ func _process_modification() -> void:
 		T.origin += a * a.dot(griff_alt - T.origin)
 		if a.dot(soll) < 0.0: T.basis = T.basis * Basis(Vector3.RIGHT, PI)   # Modell oben bleibt oben (Kopf eines Zauberstabs)
 	waffe.transform = kb.affine_inverse() * T
+
+# Oberarm um die Vorwärtsachse der Figur nach außen (wie Tragen._abspreizen unterwegs)
+func _abspreizen(sk: Skeleton3D) -> void:
+	var iu := sk.find_bone("upperarm_" + seite); var ih := sk.find_bone("hand_" + seite)
+	if iu < 0 or ih < 0: return
+	var mi := sk.global_transform.affine_inverse() * modell.global_transform
+	var vorn := (mi.basis * Vector3.BACK).normalized()
+	var aussen := (mi.basis * (Vector3.LEFT if seite == "r" else Vector3.RIGHT)).normalized()
+	var g := sk.get_bone_global_pose(iu)
+	var r := sk.get_bone_global_pose(ih).origin - g.origin
+	var nb := Basis(vorn, deg_to_rad(abspreiz) * signf(vorn.cross(r).dot(aussen))) * g.basis.orthonormalized()
+	var p := sk.get_bone_parent(iu)
+	var pb := sk.get_bone_global_pose(p).basis.orthonormalized() if p >= 0 else Basis.IDENTITY
+	sk.set_bone_pose_rotation(iu, (pb.inverse() * nb).get_rotation_quaternion())

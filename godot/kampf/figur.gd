@@ -735,6 +735,7 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 
 ## 4.4.1 Schild links (Chef 05.12., 22:5x „Ja“): Schild mit Griffstange (Tragen.SCHILD_STANGE) in der festen Faust wie unterwegs; das
 ## Krümmen der Finger und der Knick im Handgelenk (SchildFaust) entfallen dann, das Abspreizen bei tiefer Parade bleibt
+const SCHILD_ABSPREIZ := 0.0   # 06.12. 20° und 35° erprobt: Söldner bleibt im Bein, Held trifft Schulter (MESSEN)
 func _schild_fest(sk: Skeleton3D, off: String) -> void:
 	if sk.has_node("SchildFesteFaust"):
 		var alt := sk.get_node("SchildFesteFaust")
@@ -753,6 +754,8 @@ func _schild_fest(sk: Skeleton3D, off: String) -> void:
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
 			ff.welche = "schild"
 			ff.seite = "l"
+			ff.modell = model
+			ff.abspreiz = SCHILD_ABSPREIZ if OS.get_environment("ABSPREIZ") == "" else float(OS.get_environment("ABSPREIZ"))
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
