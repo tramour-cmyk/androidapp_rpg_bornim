@@ -1,7 +1,7 @@
 # Kampf · Build 306 · Version folgt · Testbuild Kerben auf der Ebene (2188.4 C)
-E Kampf · Kampf (Handy 2188.4) · 06.12., 23:00
+E Kampf · Kampf (Handy 2188.4) · 06.12., 23:00 · [APK Build 306 (Lauf rot an bekannten Tests)](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/47705955586/artifacts/16014119394)
 
-Rot, bekannt, nicht melden: kerbe_930, kerbe_arena_2152, kerbe_rechnung_930 – messen noch die alte Feldrechnung (2,32 m je Feld) und den alten Start; aufruf_399 – Blende Überfall (wie auf main); dazu die bekannten aus 305: biss_1284, wolf_mess_438, dreh_2065, drehschritt_2199, abstand_567, anmarsch_506_1
+Rot, bekannt, nicht melden: ausholen_1000, punkte_2147, tausch_2071, dreh_1072 (zur Sichtung nach dem Umbau); kerbe_930, kerbe_arena_2152, kerbe_rechnung_930 – messen noch die alte Feldrechnung (2,32 m je Feld) und den alten Start; aufruf_399 – Blende Überfall (wie auf main); dazu die bekannten aus 305: biss_1284, wolf_mess_438, dreh_2065, drehschritt_2199, abstand_567, anmarsch_506_1
 
 Gegengelesen: Chef 06.12., 22:41 (Fragen im Chat vorgelegt, „Ja, schick es so.“ mit drei Änderungen, über Sokrates); einen Prüfer gibt es nicht (CLAUDE.md 8).
 
