@@ -20,6 +20,7 @@ static var held_unsterblich := false
 ## der Zufall: „pounce“ Anspringen (Wölfe), „heavy“ Schwerer Hieb (Grak), „reihe“ ein Gegner der hinteren Reihe tauscht nach vorn,
 ## „flucht“ alle Gegner fliehen; [test_ausweichen]: der nächste Angriff auf den Helden geht fehl, er weicht aus (mit Schild: Abwehr)
 static var test_gegnerzug := ""
+static var test_kerbe := false     # 2188.4 (C): Lage „kerben“ im Reiter Test schaltet die Kerben für den Probekampf ein (spiel.gd)
 static var test_ausweichen := false
 static var test_erzwungen: Array = []     # was davon wirklich kam (tests/probekampf_1020.gd)
 ## The lines by name, for the ones picked in several wordings.
@@ -569,7 +570,7 @@ var brs := false
 
 ## 930.6 (DESIGN-GLUT.md, Bauplan 10 Stufe 1): Schalter des Kerbensystems (werte.json „kerbe“ „an“, Tests setzen ihn vor start); aus:
 ## der alte Kampf bis zur Abnahme. An: start, act, _auto_order gehen an den Regelkern kerbe.gd (gk); act nimmt ["KERBE", Plan]
-var kerbe: bool = Kerbe.an()
+var kerbe: bool = Kerbe.an() or test_kerbe
 var gk: Variant = null
 
 func brs_einrichten() -> void:

@@ -248,6 +248,7 @@ static var probe_waffen_auf := false
 const PROBE_ZUEGE := ["", "pounce", "heavy", "reihe", "flucht"]
 static var probe_zug := ""
 static var probe_ausweichen := false
+static var probe_kerben := false     # 2188.4 (C): Lage „kerben“: Probekampf mit Kerben (im Spiel sind sie aus)
 # 1034 (Chef 12.11., 14:34–14:38): ein Probekampf für alles. „spiel“: der eigene Held aus dem Spielstand, Beute, Gold, Erfahrung, Übung
 # und Tränke zählen wie im Spiel (spiel.gd kampf_im_wald ohne probe); „test“: der Testheld wie bisher, der Spielstand bleibt unberührt
 const PROBE_HELDEN := ["test", "spiel"]
@@ -714,7 +715,7 @@ const LAGE_EROEFFNUNGEN := ["NORMAL", "AMBUSHED", "HERO_FIRST"]
 const LAGE_SCHLUESSEL := ["station", "ort", "uhr", "merker", "stufe", "vorraete", "einmaliges", "probe", "held", "herkunft", "volk", "pstufe",
 	"waffe", "neben", "ruestung", "soeldner", "tasche", "leben", "zeit", "zug", "ausweichen", "eroeffnung", "kampfort", "ruhig",   # 542: ruhig = Monster beachten nicht
 	"auftrag", "unerkundet",   # 785.8 (Fund t286.6): auftrag=<id> angenommen, nicht erledigt; unerkundet=<karte> ohne Erkundetes
-	"unsterblich", "schnell"]   # 1480: Lage verlangt den Schalter; ohne den Schlüssel schaltet „Lage herstellen“ ihn aus
+	"unsterblich", "schnell", "kerben"]   # 1480: Lage verlangt den Schalter; ohne den Schlüssel schaltet „Lage herstellen“ ihn aus
 
 ## Minuten seit Mitternacht aus „HH:MM“ (oder „HH“), -1 bei falscher Form
 static func lage_uhr(s: String) -> int:
@@ -789,6 +790,7 @@ static func lage_probe(l: Dictionary) -> Array:
 	probe_zeit = String(l.get("zeit", ""))
 	probe_zug = String(l.get("zug", ""))
 	probe_ausweichen = l.has("ausweichen")
+	probe_kerben = l.has("kerben")
 	if l.has("eroeffnung"): eroeffnung = String(l["eroeffnung"])
 	if l.has("kampfort"): kampfort = String(l["kampfort"])
 	return [probe_gegner, probe_herkunft, probe_stufe, true, probe_held]
@@ -807,6 +809,8 @@ static func lage_text(l: Dictionary, de: bool) -> String:
 	if l.has("einmaliges"): t.append("Einmaliges" if de else "One-time")
 	if l.has("ruhig"): t.append("Monster beachten nicht" if de else "Monsters ignore")
 	if l.has("probe"): t.append(("Probekampf " if de else "Trial fight ") + String(feinde(true).get(String(l["probe"]), l["probe"])))
+	if l.has("kerben"): t.append("mit Kerben" if de else "with notches")
+	if l.get("eroeffnung", "") == "AMBUSHED": t.append("Überfall" if de else "Ambush")
 	return " · ".join(PackedStringArray(t))
 
 # cheatChapterEnd: ein begehbares Feld neben Aldric im Haus des Aeltesten, mit Blick zu ihm: [Kachel, Blick]; [] ohne Aldric

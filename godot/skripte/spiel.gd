@@ -748,6 +748,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	var mars_s = load("res://regeln/mars.gd")
 	mars_s.test_gegnerzug = Testmodus.probe_zug if probekampf else ""     # 1020.2 C: nur im Probekampf, nie im Spiel
 	mars_s.test_ausweichen = Testmodus.probe_ausweichen if probekampf else false
+	mars_s.test_kerbe = Testmodus.probe_kerben if probekampf else false     # 2188.4 (C): nur im Probekampf
 	var erg := {"ende": "", "tp": {}, "lohn": {}, "rest": {}, "held": null}
 	# 532 (Durchspielregel 488): die ganze Tasche in den Kampf; danach wird nur weggenommen, was verbraucht ist
 	var tasche := {}
