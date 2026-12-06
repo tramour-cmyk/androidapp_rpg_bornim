@@ -8,12 +8,13 @@
  "groesse:docs/ARBEIT-BETRIEB.md": {
   "besitzer": "Disponent",
   "seit": "2026-12-03T22:50+01:00",
-  "text": "docs/ARBEIT-BETRIEB.md hat 33148 Bytes (Grenze 30000), Erledigtes streichen",
+  "text": "docs/ARBEIT-BETRIEB.md hat 33203 Bytes (Grenze 30000), Erledigtes streichen",
   "vorgang": "2211"
  },
  "regel:ARBEIT-TAGESBERICHT.md:Tagesbericht N Stunden alt (höchstens N ": {
   "besitzer": "Arbeitsplaner",
   "seit": "2026-12-04T09:49+01:00",
-  "text": "ARBEIT-TAGESBERICHT.md: Tagesbericht 26 Stunden alt (höchstens 26, 341 Z1, 448): Perikles setzt ihn neu"
+  "text": "ARBEIT-TAGESBERICHT.md: Tagesbericht 79 Stunden alt (höchstens 50, 341 Z1, 448): Perikles setzt ihn neu",
+  "vorgang": "2214"
  }
 }

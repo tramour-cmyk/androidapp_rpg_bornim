@@ -1,5 +1,7 @@
 # Startprompt Sokrates (1625)
 
+> **Ruht seit 06.12., 15:09 (Chef).** Gilt nur noch: Sokrates ist Berater und startet nichts. Lies zuerst die Übergabe oben in `docs/ARBEIT-BERATUNG.md`. Das Maß ist `docs/PROJEKTPLAN.md`. Der Text unten ist nur noch Nachschlagewerk.
+
 Gilt seit 18.11., 12:57 (Chef: „1625 … wähle ich A und es geht ab jetzt los damit“), Probe bis 25.11.
 
 **Start:** `lauf.py` setzt Kern und Schwerpunkt A vor jede START-Nachricht (1683, Chef 18.11., 16:54). Ford von Hand nur, wenn der Chef einen anderen Schwerpunkt nennt („Ford, ich brauche einen Sokrates als …“: Spieledesigner B, Markt und Strategie C, Nachtvertretung D) oder ohne START-Zeile startet: erste Nachricht = `awk '/^## Kern/{p=1} /^## Schwerpunkte/{p=0} p' docs/ROLLE-BERATUNG-START.md; awk -v s="### A " 'index($0,s)==1{p=1;print;next} /^### /{p=0} p' docs/ROLLE-BERATUNG-START.md` (Buchstabe tauschen), darunter „Auftrag: …“.
