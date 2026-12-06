@@ -13,7 +13,7 @@ const SOLL := {"Wachsoldat": "round_shield", "FIGHTER": "round_shield", "CLERIC"
 # 870.4: unterwegs nur Herkünfte mit Schild (werte.json „herkuenfte“ schild: nur der Wachsoldat); im Kampfort die Probeblätter
 # (tabellen.json „probe“ nennen noch die Klasse), damit Drachenschild mit Sonne weiter geprüft wird
 const PROBE := {"Wachsoldat": "FIGHTER", "Klosterschüler": "CLERIC"}
-const DREIECKE := {"round_shield": 428, "shield": 864}     # kaufschild.py: PolyMech 15, Omie 2
+const DREIECKE := {"round_shield": 452, "shield": 864}     # kaufschild.py: PolyMech 15, Omie 2 (4.4.1: Griffstange statt Leiste)
 # Grenzen knapp über dem Stand 01.11., damit nichts schlechter wird. Vorher mit den Schilden aus waffen.py: Rücken 4,1 bis 7,2 cm
 # (Schulter, Oberarm an der Oberkante; Lage aus 376.1), Kampf bis 5,8 cm (Kleriker, Ausweichen)
 const NETZ_M := 0.005        # Kampf: Messbilder über 5 mm werden gezählt
