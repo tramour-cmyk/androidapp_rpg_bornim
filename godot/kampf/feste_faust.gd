@@ -15,6 +15,7 @@ var welche := "einhand"      # Faust aus Tragen.FAUST_DATEIEN
 var alt := Transform3D()     # Stab: Lage der Waffe am Knochen vor der festen Faust (Höhe, auf der die Hand den Schaft fasst)
 var abspreiz := 0.0          # Schild (Chef 06.12., 00:1x „A“): Oberarm um so viele Grad nach außen, der Schild frei vom Körper
 var modell: Node3D = null    # Figur (vorn, außen)
+var nur_finger := false      # Schild im Kampf (06.12.): nur die Finger, die Lage hält der Satz „Sword & Shield“
 
 func _process(_dt: float) -> void:
 	var e := get_parent()
@@ -46,7 +47,9 @@ func _process_modification() -> void:
 		var mi := sk.global_transform.affine_inverse() * modell.global_transform
 		Tragen.schild_wehr(sk, seite, (mi.basis * Vector3.BACK).normalized(), (mi.basis * Vector3.UP).normalized(),
 			(mi.basis * (Vector3.LEFT if seite == "r" else Vector3.RIGHT)).normalized())
+	if nur_finger and welche == "schild": _faust_ans_brett(sk)
 	if not Tragen.faust_feste(sk, seite, welche): return
+	if nur_finger: return
 	var kb := sk.get_bone_global_pose(knochen)
 	var T := Tragen.bogen_waffe(sk, seite) if welche == "bogen" else (Tragen.schild_waffe(sk, seite) if welche == "schild" else Tragen.faust_waffe(sk, seite, welche))
 	if welche == "stab":
@@ -68,3 +71,28 @@ func _abspreizen(sk: Skeleton3D) -> void:
 	var p := sk.get_bone_parent(iu)
 	var pb := sk.get_bone_global_pose(p).basis.orthonormalized() if p >= 0 else Basis.IDENTITY
 	sk.set_bone_pose_rotation(iu, (pb.inverse() * nb).get_rotation_quaternion())
+
+# Schild im Kampf (06.12.): im Satz „Sword & Shield“ ist die Hand 30° vom Brett weg geknickt, die Faust lag 5 cm tiefer als das
+# Handgelenk. Die Hand im Handgelenk drehen, bis das Loch der Faust (Mitte der Stange in faust_schild.json) längs des Bretts liegt;
+# der Schild bleibt, wo er war
+const SCHILD_LOCH := Vector3(-0.22, 0.0, -0.092)
+func _faust_ans_brett(sk: Skeleton3D) -> void:
+	var kb0 := sk.get_bone_global_pose(knochen)
+	var w0 := kb0 * alt
+	var n := w0.basis.z.normalized()
+	var d := Tragen.schild_waffe(sk, seite) * SCHILD_LOCH - kb0.origin
+	var dp := d - n * d.dot(n)
+	if d.length() < 0.01 or dp.length() < 0.01: return
+	var q := Quaternion(d.normalized(), dp.normalized())
+	# dazu um diese Richtung rollen, bis auch die Stange (Achse des Lochs) längs des Bretts steht
+	var e := dp.normalized()
+	var a := q * Tragen.schild_waffe(sk, seite).basis.y.normalized()
+	var a0 := (a - e * a.dot(e)).normalized()
+	var t := a - n * a.dot(n)
+	t = (t - e * t.dot(e)).normalized()
+	if a0.length() > 0.5 and t.length() > 0.5 and a0.dot(t) > -0.99: q = Quaternion(a0, t) * q
+	var nb := Basis(q) * kb0.basis.orthonormalized()
+	var pi := sk.get_bone_parent(knochen)
+	var pb := sk.get_bone_global_pose(pi).basis.orthonormalized() if pi >= 0 else Basis.IDENTITY
+	sk.set_bone_pose_rotation(knochen, (pb.inverse() * nb).get_rotation_quaternion())
+	waffe.transform = sk.get_bone_global_pose(knochen).affine_inverse() * w0

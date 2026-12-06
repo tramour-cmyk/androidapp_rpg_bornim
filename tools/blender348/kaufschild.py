@@ -24,9 +24,9 @@ os.makedirs(OUT, exist_ok=True)
 # Größe: Drachenschild 72 cm hoch wie unser bisheriger Kampfschild (waffen.py build_shield 56 × 72), rund 60 cm wie der Rundschild.
 SCHILDE = [
     dict(kennung='shield', nr=2, paket='Omie', datei='sm_shield_kite.obj', vorn=(0, -1), oben=(2, 1), ruecken=-0.05, groesse=0.72,
-         sonne=True, griff=True, griff_lage=(-0.129, 0.051, 0.0185), schlaufe=(0.08, 0.111, 0.0035)),
+         sonne=True, griff=True, griff_lage=(-0.1534, 0.0580, -0.0106), griff_achse=(0.106, 0, 0.994), schlaufe=(0.10, 0.102, 0.002)),
     dict(kennung='round_shield', nr=15, paket='PolyMech', datei='open_sides_round_Shield.fbx', vorn=(2, 1), oben=(1, 1), ruecken=0.0,
-         groesse=0.60, griff=True, griff_unten=-0.025, griff_lage=(-0.141, 0.053, 0.016), schlaufe=(0.07, 0.132, 0.025)),
+         groesse=0.60, griff=True, griff_unten=-0.025, griff_lage=(-0.1565, 0.0627, 0.0101), griff_achse=(0.149, 0, 0.989), schlaufe=(0.09, 0.108, 0.030)),
 ]
 
 
@@ -184,16 +184,23 @@ def griffstange(o, e):
         for i in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
             neu.append(bm.faces.new([q[j] for j in i]))
     # Griff: Stange längs Z, Stege an den Enden zum Brett
-    gx, gy, gz = e['griff_lage']
+    # 06.12.: Lage und Achse = Loch der Faust (faust_schild.json) im Satz „Sword & Shield“, gemessen in Godot (feste_faust.gd
+    # _faust_ans_brett), Achse längs des Bretts, leicht schräg in der Ebene
+    c = Vector(e['griff_lage'])
+    a = Vector(e.get('griff_achse', (0, 0, 1))).normalized()
+    u = Vector((0, 1, 0)); v = a.cross(u).normalized()
     L = GRIFF_FREI / 2 + GRIFF_STEG
     n = 12
-    ringe = [[bm.verts.new((gx + GRIFF_R * cos(2 * pi * k / n), gy + GRIFF_R * sin(2 * pi * k / n), gz + z)) for k in range(n)] for z in (-L, L)]
+    ringe = [[bm.verts.new(c + a * z + (u * cos(2 * pi * k / n) + v * sin(2 * pi * k / n)) * GRIFF_R) for k in range(n)] for z in (-L, L)]
     for k in range(n):
         neu.append(bm.faces.new([ringe[0][k], ringe[0][(k + 1) % n], ringe[1][(k + 1) % n], ringe[1][k]]))
     neu.append(bm.faces.new(list(reversed(ringe[0])))); neu.append(bm.faces.new(ringe[1]))
-    bg = min(brett(gx, gz + z) for z in (-L, 0.0, L))
-    for z0, z1 in ((gz - L, gz - L + GRIFF_STEG), (gz + L - GRIFF_STEG, gz + L)):
-        quader(gx - GRIFF_R * 0.9, gx + GRIFF_R * 0.9, bg - 0.003, gy + GRIFF_R * 0.9, z0, z1)
+    bg = 1.0
+    for z in (-L + GRIFF_STEG / 2, L - GRIFF_STEG / 2):
+        m = c + a * z
+        b0 = brett(m.x, m.z); bg = min(bg, b0)
+        quader(m.x - GRIFF_R * 0.9, m.x + GRIFF_R * 0.9, b0 - 0.003, c.y + GRIFF_R * 0.9, m.z - GRIFF_STEG / 2, m.z + GRIFF_STEG / 2)
+    gy = c.y
     # Armschlaufe: Riemen quer zum Unterarm, über ihn gebogen (zwei Beine, ein Steg oben)
     sx, sh, sz = e['schlaufe']
     bs = min(brett(sx, sz + z) for z in (-SCHLAUFE_W, 0.0, SCHLAUFE_W))
