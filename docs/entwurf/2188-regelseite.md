@@ -6,7 +6,7 @@ Stand 02.12., 13:20. **Gebilligt** (Chef 13:14, „passt so, 👍“; Reichweite
 
 - Jeder Kampfort hat eine flache Ebene mit festem x/y in Metern, Ursprung in der Mitte der Kampffläche. Die Achsen drehen nicht mit den Figuren (11a Gerüst 1; ersetzt „a längs zum Gegner, b quer“ in `arena.gd` 1–2).
 - Kein Gitter, keine Felder; jede Figur steht frei (GEGNER 1, Chef 17.11., 22:33).
-- **Rand:** die begehbare Fläche des Kampforts als Vieleck. Niemand verlässt sie, außer auf der Flucht: Wer fliehend den Rand erreicht, ist fort (11a Gerüst 4; GEGNER 6). VORSCHLAG bis zur Vermessung je Kampfort: Rechteck 10 × 8 m um die Mitte; die Stellplätze liegen heute bis 3,9 m von der Mitte (`kampfort.gd` 28, 31: `BACK_M` 2,9 + `NEAR_M` 1,0).
+- **Rand:** die begehbare Fläche des Kampforts als Vieleck. Niemand verlässt sie, außer auf der Flucht: Wer fliehend den Rand erreicht, ist fort (11a Gerüst 4; GEGNER 6). **Abgelöst (Chef 06.12.):** Standard 14 × 10 m, enge Orte eigener kleinerer Rand; Startabstand nach Eröffnung und Schussweiten nach Art in `DESIGN-GEGNER.md` 11a „Arena, Start und Schussweiten“. Alt: VORSCHLAG bis zur Vermessung je Kampfort: Rechteck 10 × 8 m um die Mitte; die Stellplätze liegen heute bis 3,9 m von der Mitte (`kampfort.gd` 28, 31: `BACK_M` 2,9 + `NEAR_M` 1,0).
 - **Hindernisse:** Liste von Formen (Kreis oder Vieleck), je Hindernis vier Angaben: sperrt Weg, sperrt Schuss, gibt Deckung, Höhe in Metern. Anfangs ist die Liste leer, aber jede Rechnung fragt sie ab (11a Gerüst 3).
 
 ## 2. Figur
