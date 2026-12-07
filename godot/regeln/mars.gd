@@ -2942,6 +2942,8 @@ func _gegenwirkung(f: Fighter, t: Fighter, typ) -> void:
 		g.nr = maxi(top, t.nr) + 1
 		all.append(g)
 		order.insert(order.find(t) + 1, g)
+		if _ebene_an() and not arena_punkte.has(g.id):     # 2188.4 Sichtung (ablesen_2188 SLUGS S5): sein Punkt steht ab jetzt fest
+			arena_punkte[g.id] = Arena.punkt(self, g)
 		_say(MSG870_GEGEN_SCHLEIM[lang], t.id, g.id)
 		announce(g)
 		_say_announce(g)     # 986 (2): auch der abgespaltene Schleim sagt im Bericht an

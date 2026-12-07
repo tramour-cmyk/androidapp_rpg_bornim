@@ -1578,6 +1578,10 @@ func _play_say(e: Dictionary) -> void:
 			add_child(fig)
 			figures[f.id] = fig
 			fig.snap_to(_spot_pos(f, e.places[f.id]))     # 2188.4 Teil 2: am Punkt der Regeln (Einlauf rechnet später die Ebene)
+			# 2188.4 Sichtung (ablesen_2188 SLUGS S5: der abgespaltene Schleim stand 0,84 m neben seinem Punkt): mit der Ebene auf ihrem Punkt
+			if mars._ebene_an():
+				var pk: Vector2 = (e.punkte.get(f.id, Arena.punkt(mars, f)) as Vector2) if e.has("punkte") else Arena.punkt(mars, f)
+				fig.snap_to(_ground(pk.x, pk.y))
 			# mit dem Blick der Ebene (wege_15894: die gerufene Schnecke stand 85° daneben, ihr Heck lag im Weg der anderen)
 			if mars._ebene_an():
 				var ef: Variant = mars._ebene().finde(String(f.id))
