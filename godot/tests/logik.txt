@@ -213,3 +213,4 @@ katalog_kampf_2188
 bank_1674
 tragkraft_29
 abnutzung_35
+reparatur_35

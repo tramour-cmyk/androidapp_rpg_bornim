@@ -1201,6 +1201,20 @@ def beute(art):
             m |= strich([pts[i][:2], pts[i + 1][:2]], pts[i][2] * OUT * 2) > 0.5
         wurzel = np.clip((UX - 0.55) / 0.3, 0, 1)[..., None]
         teile.append(Teil(m, aufblasen(m, 0.05), farbe(0xe8dcbc) * (1 - 0.3 * wurzel) + farbe(0x8a6a3a) * 0.3 * wurzel, matt=0.42))
+    elif art == "repair_kit":   # 3.5 Reparaturset: aufgerollter Lederlappen, darauf ein kleiner Hammer, eine Rolle Draht, Nieten
+        lappen = vieleck([(0.14, 0.44), (0.86, 0.36), (0.90, 0.74), (0.18, 0.84)])
+        teile.append(Teil(lappen, nd.gaussian_filter(aufblasen(lappen, 0.08) * 0.25, 3), stoff(0x4a3424, 0.22, 181, 8), matt=0.36))
+        rolle = ellipse(0.16, 0.64, 0.06, 0.20)
+        teile.append(Teil(rolle, aufblasen(rolle, 0.05) + 4, stoff(0x3e2a1c, 0.22, 182, 8), matt=0.36))
+        stiel = strich([(0.30, 0.86), (0.62, 0.30)], 5.0, 1.0) > 0.5
+        teile.append(Teil(stiel, np.zeros((S, S)) + 10, _holz(183, 0xa8804c), matt=0.36, linie=0.8))
+        kopf = vieleck([(0.50, 0.20), (0.80, 0.32), (0.75, 0.42), (0.45, 0.30)])
+        teile.append(Teil(kopf, aufblasen(kopf, 0.03) + 12, _stahl(184), matt=0.34))
+        draht = (np.abs(np.hypot((UX - 0.68) / 0.12, (UY - 0.62) / 0.09) - 1) < 0.16) | (np.abs(np.hypot((UX - 0.68) / 0.09, (UY - 0.62) / 0.065) - 1) < 0.2)
+        teile.append(Teil(draht, np.zeros((S, S)) + 8, farbe(0x8a8478), matt=0.34, linie=0.6))
+        for x, y in ((0.40, 0.56), (0.46, 0.66), (0.52, 0.58)):
+            n_ = kreis(x, y, 0.022)
+            teile.append(Teil(n_, np.zeros((S, S)) + 9, farbe(0x9a9488), matt=0.34, linie=0.5))
     elif art == "bottomless_bag":   # 2.9 Nimmersatt-Beutel: dunkles Leder, Hals mit Schnur gerafft, Rüschen oben, ein schwarzes Loch ohne Grund
         bauch = vieleck([(0.40, 0.44), (0.60, 0.44), (0.76, 0.56), (0.82, 0.72), (0.74, 0.86), (0.50, 0.90), (0.26, 0.86), (0.18, 0.72), (0.24, 0.56)])
         bauch = bauch | ellipse(0.50, 0.72, 0.31, 0.18)
@@ -1438,7 +1452,7 @@ DINGE["ding-raw_meat"] = lambda: fleisch("raw_meat")
 DINGE["ding-roast_meat"] = lambda: fleisch("roast_meat")
 DINGE["ding-rusty_key"] = lambda: schluessel("rusty_key")
 DINGE["ding-grak_key"] = lambda: schluessel("grak_key")
-for _n in ("boar_tusk", "grey_rag", "gwenna_ring", "sun_amulet", "prophet_letter", "smoke_bundle", "bottomless_bag"):
+for _n in ("boar_tusk", "grey_rag", "gwenna_ring", "sun_amulet", "prophet_letter", "smoke_bundle", "bottomless_bag", "repair_kit"):
     DINGE["ding-" + _n] = (lambda _n=_n: beute(_n))
 for _n in ("wolf_pelt", "spider_gland", "bat_wing", "bandage", "spider_silk"):
     DINGE["ding-" + _n] = (lambda _n=_n: tierteil(_n))

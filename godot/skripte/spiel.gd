@@ -1193,6 +1193,10 @@ func weiter() -> void:
 				zustand.setze(String(c["flagge"]))
 				if String(c["flagge"]) == Geschichte.BARRIER_OPEN: klang("effekt", ["door"])   # 636 Game.kt SetFlag: Schlagbaum auf mit Türgeräusch
 				flaggen_neu()
+			"reparatur", "reparieren":   # 3.5: Borin repariert (Geschichte.reparatur_befehle, Reparatur.alles)
+				var rb: Array = Geschichte.reparatur_befehle(held_werte(), zustand, String(c.get("wer", "borin"))) if String(c["art"]) == "reparatur" \
+					else Geschichte.reparieren_befehle(held_werte(), zustand, String(c.get("wer", "borin")))
+				for i in range(rb.size() - 1, -1, -1): szene.push_front(rb[i])
 			"flagge_weg":   # 1160: Morwens neues Bündel (Geschichte.SMOKE_DUE)
 				zustand.flaggen.erase(String(c["flagge"]))
 			"variante":   # 504.1: Wortlaut gehoert (Skript.variante)

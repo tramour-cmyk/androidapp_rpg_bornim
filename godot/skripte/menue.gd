@@ -873,11 +873,35 @@ func frage_ding(id: String) -> void:
 	for k in LadenSchirm.kurz(id, hw): zeilen.append(Stil.txt(String(k), 15))   # 1663 (Chef 18.11., 14:17): die Wirkung
 	var info := Sprache.t(dd.get("info", ""))
 	if info != "": zeilen.append(Stil.txt(info, 15))
-	if trinkbar:
+	if id == String(Reparatur.w().get("set_id", "repair_kit")):   # 3.5 Reparaturset: erst waehlen, was es flickt
+		dialog(Laden.name(id), farbe, zeilen, [[Sprache.u("use"), func(): set_wahl()], [abbrechen(), func(): pass]])
+	elif trinkbar:
 		var wort := ("Essen" if de else "Eat") if art == "FOOD" else Sprache.u("use")
 		dialog(Laden.name(id), farbe, zeilen, [[wort, func(): benutze_mit_klang(id, art); baue()], [abbrechen(), func(): pass]])
 	else:
 		dialog(Laden.name(id), farbe, zeilen, [["OK", func(): pass]])
+
+# 3.5 Reparaturset ([3.5.set.…] STORY-AUSRUESTUNG.md, Chef 07.12.: „der Textentwurf passt soweit“): Liste der Stuecke unter „Benutzt“,
+# angetippt +25 hoechstens bis 50 (Reparatur.set_flicken); keins da: Meldung
+const SET_TEXT := {"wahl": {"de": "Was flicken?", "en": "Mend what?"}, "geflickt": {"de": "{ding} ist notdürftig geflickt.", "en": "{ding} is patched up for now."},
+	"nichts": {"de": "Hier gibt es nichts, was ein Reparaturset besser macht.", "en": "There's nothing here a repair kit can improve."}}
+func set_wahl() -> void:
+	var de := Sprache.aktiv() == "de"
+	var ziele := Reparatur.set_ziele(hw, z)
+	if ziele.is_empty():
+		meldung(Sprache.t(SET_TEXT["nichts"]))
+		return
+	var fenster: Array = [null]
+	var zeilen_: Array = []
+	for g: Dictionary in ziele:
+		var t := "%s · %s" % [Beute.name(g), ZUSTAND[zustand_von(g)][0 if de else 1]]
+		zeilen_.append(Spielstaende.zeile_mit_pfeil(t, func():
+			Reparatur.set_flicken(z, g)
+			if fenster[0] != null: (fenster[0] as Node).queue_free()
+			baue()
+			meldung(Sprache.t(SET_TEXT["geflickt"]).replace("{ding}", Beute.name(g))), zustand_farbe(g)))
+	fenster[0] = dialog(Sprache.t(SET_TEXT["wahl"]), Stil.GOLD, zeilen_, [[abbrechen(), func(): pass]])
+	for c: Control in zeilen_: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # Liste ueber die ganze Breite, auch unter einer Frage
 
 # ---------------------------------------------------------------- Ausruestung anlegen, ablegen, wegwerfen
 func farbe_von(g: Dictionary) -> Color: return Color(SELTEN.get(String(g["rarity"]), "e6ddcb"))

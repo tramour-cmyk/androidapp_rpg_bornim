@@ -483,8 +483,16 @@
 
     "reparatur": {
       "_quelle": "N 11: beim Handwerker gegen Gold (Ruf nicht gerechnet), selbst mit Material und Rang; Zahlen A",
-      "handwerker_anteil": 0.5,
-      "_handwerker": "von 0 auf 100 kostet die Haelfte des Ladenpreises, anteilig",
+      "handwerker_anteil": 0.3,
+      "_handwerker": "von 0 auf 100 kostet 30 % des Ladenpreises (beute.gd preis), anteilig (Chef 06.12.: Borin 30 %, vorher 0,5)",
+      "ruf_rabatt": {"Fremd": 0.0, "Bekannt": 0.1, "Geschätzt": 0.2, "Vertraut": 0.3},
+      "_ruf_rabatt": "3.5 (Chef 06.12.): Nachlass beim Handwerker je Rufstufe; bis Ruf (3.3) gebaut ist, gilt Fremd",
+      "nicht_magisch": ["EPIC", "DIVINE"],
+      "_nicht_magisch": "3.5 (Chef 06.12.): Borin repariert nichts Magisches (episch, goettlich)",
+      "set_plus": 25,
+      "set_bis": 50,
+      "set_id": "repair_kit",
+      "_set": "3.5 Reparaturset (Chef 06.12.): +set_plus Zustandspunkte, hoechstens bis set_bis; Preis im Gegenstandskatalog (10 Gold), Laden Thessa",
       "selbst_anteil": 0.2,
       "_selbst": "Material: ein Fuenftel des Ladenpreises, anteilig; braucht die Fertigkeit des Materials mit Rang wie N 11",
       "rang_ab": {"Anfänger": 1, "Geselle": 25, "Meister": 50}

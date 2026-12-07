@@ -3340,6 +3340,32 @@
    "en": "A bag of dark leather that never fills. Whoever stitched it told no one how."
   }
  },
+ {
+  "id": "repair_kit",
+  "name": {
+   "de": "Reparaturset",
+   "en": "Repair Kit"
+  },
+  "art": "werkzeug",
+  "platz": null,
+  "stufe": 1,
+  "preis": 10,
+  "netz": null,
+  "material": null,
+  "zeichen": null,
+  "modell": null,
+  "bezug": [
+   {
+    "weg": "laden",
+    "wo": "Thessa"
+   }
+  ],
+  "zustand": false,
+  "text": {
+   "de": "Draht, Nieten, ein Fetzen Leder und ein kleiner Hammer. Hält, bis du bei einem richtigen Handwerker bist.",
+   "en": "Wire, rivets, a scrap of leather and a small hammer. It holds until you reach a proper craftsman."
+  }
+ },
   {
    "id": "smoke_bundle",
    "name": {

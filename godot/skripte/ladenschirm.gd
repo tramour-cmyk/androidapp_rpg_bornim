@@ -515,6 +515,7 @@ func stueck(g: Dictionary, kauf: bool) -> void:
 # 785.24 (Homer 1318, STORY-BRS-OBERFLAECHE.md [1318.kurz]): Kurzzeile wie alt, aber ohne Würfel; {0} aus den Regelwerten (werte.json
 # „welt“ „heilung“), beim Verband aus Heilkunde (Menue.verband_heilung), beim Braten mit dem Bonus aus Kochen (Laden.essen_bonus)
 const KURZ := {
+	"repair_kit": ["Flickt ein Stück, höchstens bis „Benutzt“.", "Mends one item, up to \"Worn\" at most."],   # 3.5 [3.5.set.wirkung]
 	"bottomless_bag": ["Tragkraft +{0}", "Carrying capacity +{0}"],   # 2.9 [2.9.beutel.wirkung], Zahl aus werte.json „tragkraft“
 	"potion": ["heilt {0} Leben", "heals {0} Life"], "greater_potion": ["heilt {0} Leben", "heals {0} Life"],
 	"superior_potion": ["heilt {0} Leben", "heals {0} Life"], "roast_meat": ["heilt {0} Leben", "heals {0} Life"],
