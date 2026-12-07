@@ -3855,9 +3855,16 @@ func strike(other, e: Dictionary) -> int:
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
 const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
+var _ebene_nachher: Array = []     # 2188.4 Sichtung: Drehungen, die kamen, während die Figur noch ging (spielen danach)
 func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:
 	if down or schritte.is_empty():
 		return 0
+	# 2188.4 Sichtung (wolf_mess_438: eine Drehung der Ebene aus der Meldung eines anderen hielt den rennenden Wolf mitten im Weg an, er
+	# blieb im Nachbarn stehen): kommt nur Drehen, während er noch geht, dreht er nach dem Weg
+	if tween and tween.is_running() and gang != "dreh" and schritte.all(func(x: Dictionary) -> bool: return String(x.h) in ["drehen", "schuss", "kein_schuss"]):
+		_ebene_nachher.append_array(schritte)
+		return 0
+	_ebene_nachher.clear()
 	_dreh_ab()
 	if tween and tween.is_running():
 		tween.kill()
@@ -3923,7 +3930,11 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	tween.tween_callback(func() -> void:
 		gang = ""
 		bahn = []
-		_idle())
+		_idle()
+		if not _ebene_nachher.is_empty():
+			var w := _ebene_nachher.duplicate()
+			_ebene_nachher.clear()
+			ebene_spielen.call_deferred(w, null))
 	busy_ms = int(t * 1000.0)
 	anlauf_ms = int(maxf(t_anlauf, 0.0) * 1000.0)
 	if other != null and other.has_method("halt_fuer_hieb") and auf >= 0.0:
