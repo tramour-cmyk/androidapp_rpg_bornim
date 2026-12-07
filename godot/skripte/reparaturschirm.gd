@@ -46,7 +46,10 @@ func baue() -> void:
 	offen = Menue.fenster(self, Sprache.t(Menue.SET_TEXT["wahl"]), Stil.GOLD, zeilen, [[Sprache.t(Menue.ABBRECHEN), func(): pass]])
 	for c: Control in zeilen: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_neu = false
-	offen.tree_exited.connect(func(): if not _neu: schliesse())
+	# Fund 308 (Chef 07.12., 17:26): das alte Fenster geht erst nach dem Neuaufbau (queue_free) und schloss sonst den Schirm;
+	# nur das jeweils offene Fenster schliesst ihn
+	var dieses := offen
+	offen.tree_exited.connect(func(): if dieses == offen and not _neu: schliesse())
 
 ## eine Zeile ueber die ganze Breite: links der Text, rechts der Preis und „›“; [frei] false: ausgegraut, ohne Wirkung
 func zeile(text: String, preis: String, frei: bool, farbe: Color, tat: Callable) -> Control:
