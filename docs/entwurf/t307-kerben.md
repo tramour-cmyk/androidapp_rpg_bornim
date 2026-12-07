@@ -24,3 +24,10 @@ Neu seit 306: im Kerbensystem geht jede Figur sichtbar heran (307.1: die Wiederg
 - 307.4: probe=WOLVES kerben
 
 ## Ergebnis
+
+Chef 07.12., 13:37:
+
+- 307.1 ✓ Wenn ich richtig gezählt habe, war es im 2. Zug, s. Chat (Kampf: Überfall aus Lage 306.3 war stehen geblieben; behoben 81f0612, mit Eröffnung normal Runde 3)
+- 307.2 ✓
+- 307.3 ✓
+- 307.4 ✓
