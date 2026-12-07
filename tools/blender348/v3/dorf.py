@@ -1232,11 +1232,11 @@ def eigen_teil(art, M, t):
         m_kugel(M @ Matrix.Translation((0, 0, 5)), 5.5, lambda q: mixc(unten, oben, ss(-3, 3, q.z)), platt=0.85)
         for k in range(3): m_zyl(T(0, 0, 9, k * 120, 25), 0.8, 9, 3, lin(0x4E6A2E), r2=0.3, deckel=False)
     elif art == 'lauch':      # Lauchstange liegend (lokal x): weiss, dann gruen, Blaetter gespreizt
-        R = M @ Matrix.Rotation(math.radians(90), 4, 'Y')
+        R = M @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((-2.2, 0, -19))
         m_zyl(R, 2.2, 38, 5, lambda q: mixc(lin(0xE6E2CC), lin(0x3E6A30), ss(18, 30, q.z)), deckel=True)
         for k in (-1, 1): m_zyl(R @ Matrix.Translation((0, 0, 36)) @ Matrix.Rotation(math.radians(18 * k), 4, 'X'), 1.8, 16, 3, lin(0x3A6230), r2=0.4, deckel=False)
     elif art == 'ballen':     # Stoffballen liegend (lokal x), Stirnseiten dunkler
-        R = M @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((0, 11, -30))
+        R = M @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((-11, 0, -30))   # RotY: lokal -x ist oben
         m_zyl(R, 11, 60, 10, lambda q: sc(farbe, 0.8 if q.z in (0.0, 60.0) and abs(q.x) + abs(q.y) < 1 else 1.0), mat='stoff')
     elif art == 'knaeuel':
         m_kugel(M @ Matrix.Translation((0, 0, 5)), 5.0, lambda q: sc(farbe, 0.85 + 0.15 * math.sin(q.x * 1.7 + q.z * 2.3)), n=6, mat='stoff')
