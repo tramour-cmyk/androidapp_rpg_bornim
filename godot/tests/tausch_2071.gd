@@ -56,6 +56,14 @@ func _fall(held: String, soeldner: String, vorn: bool) -> Array:
 	var hp: Vector3 = k._spot_pos(f, hp_platz)
 	figs.hero.position = hp
 	figs.hero.home = hp
+	# Kampfzweig (07.12.): mit der Ebene hält sie die Punkte (der Platztausch tauscht sie, das Bild geht hin) und das Bild merkt sich den
+	# gezeigten Platz (kampfort.ebene_platz); die gesetzte Aufstellung gilt darum auch dort
+	if m._ebene_an():
+		m.arena_punkte["hero"] = k._arena(hp)
+		m.arena_punkte["merc"] = k._arena(mp)
+		m.ebene = null
+		k.ebene_platz["hero"] = hp_platz
+		k.ebene_platz["merc"] = mp_platz
 	await create_timer(0.5).timeout
 	k.order(["swap", mp_platz, false])
 	var nah := INF
