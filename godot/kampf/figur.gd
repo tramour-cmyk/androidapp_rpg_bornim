@@ -5891,7 +5891,9 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 		zu.y = 0.0
 		var dz := absf(angle_difference(rotation.y if is_nan(blick_soll) else blick_soll, atan2(zu.x, zu.z)))
 		if zu.length() > 0.01 and dz > deg_to_rad(PARTEI_WENDE_MIN):
-			_drehe_vor(zu, minf(rad_to_deg(dz) / PARTEI_DREH_VOR_DPS, vor_ms / 1000.0))
+			# drehschritt_2199 (Lauf 47911127055, WIEDERGAENGER3 Bild 1750: die Wende endete im ersten Bild der Abwehr, 0,43° ohne
+			# Schritte): fertig ein Bild vor Beginn der Abwehr
+			_drehe_vor(zu, minf(rad_to_deg(dz) / PARTEI_DREH_VOR_DPS, maxf(vor_ms / 1000.0 - 1.0 / 30.0, 0.05)))
 	if vor_ms > 0:
 		await get_tree().create_timer(vor_ms / 1000.0).timeout
 	if down or not _ss() or (not weg.is_empty() and lunging()):
