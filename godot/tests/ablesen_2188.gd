@@ -139,7 +139,9 @@ func _kampf(foe: String, s: int, k: int) -> String:
 			var b: Dictionary = kf.beats[0]
 			naechst = b.say.get("actor") if b.has("say") else ("ende" if b.has("done") else null)
 		var aus: bool = kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and kf.beats.is_empty()
-		if letzter != null and ((naechst != null and naechst != letzter) or aus):
+		# Kampfzweig (07.12.): die Zeile des Rings (Handelnder der Verteidiger) bringt die Schritte des Angreifers, die erst mit seiner
+		# Zeile des Angriffs spielen (kampfort.wege_offen); bis dahin ist kein Zug zu Ende
+		if letzter != null and ((naechst != null and naechst != letzter and kf.wege_offen.is_empty()) or aus):
 			kf.messpause = true
 			var w := 0
 			while w < RUHE_MAX and _unterwegs(kf):
