@@ -55,7 +55,7 @@ Entwurf Ausrüstung, 06.12.; Projektplan 2.9 (Tragkraft) und 3.5 (Abnutzung und 
 
 `[3.5.borin.magisch]` (ein Stück episch oder göttlich; die übrigen repariert er) Das da ist Zauberkram. Davon lass ich die Finger. / EN: That one's spellwork. I keep my hands off it.
 
-## Weitere Wortlaute Borin (Entwurf 07.12., gilt erst nach dem Ja des Chefs)
+## Weitere Wortlaute Borin (Chef 07.12., 13:39: „passt so“)
 
 Nach `DESIGN-STIL.md` 504 braucht jede Zeile, die der Spieler öfter hört, drei Wortlaute (Befund 07.12., Chef über Sokrates 11:28: je zwei weitere entwerfen). Der erste Wortlaut ist der oben stehende.
 

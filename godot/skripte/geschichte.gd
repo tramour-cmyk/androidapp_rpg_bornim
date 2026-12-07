@@ -591,6 +591,28 @@ const BORIN_REP := {
 	"magisch": {"de": "Das da ist Zauberkram. Davon lass ich die Finger.", "en": "That one's spellwork. I keep my hands off it."},
 }
 
+## 3.5 je zwei weitere Wortlaute (STORY-AUSRUESTUNG.md „Weitere Wortlaute Borin“, Chef 07.12., 13:39: „passt so“); der erste steht in BORIN_REP
+const BORIN_REP_MEHR := {
+	"angebot": [["Zeig mal her. Hm. {gold} Gold, dann hält's wieder.", "Let me see. Hm. {gold} gold, and it'll hold again."],
+		["Wer hat dich so zugerichtet? Dein Zeug, mein ich. {gold} Gold.", "Who knocked you about like that? Your gear, I mean. {gold} gold."]],
+	"fertig": [["Fertig. Ehrliche Arbeit. Mach sie nicht gleich wieder kaputt.", "Done. Honest work. Don't wreck it again straight away."],
+		["Hrmpf. Hält wieder. Länger als du, wenn du so weitermachst.", "Hrmph. It holds again. Longer than you will, the way you're going."]],
+	"nichts": [["Alles heil. Was willst du dann von mir?", "All in one piece. So what do you want from me?"],
+		["Da ist kein Kratzer, über den ich reden würde. Geh kämpfen.", "Not a scratch worth talking about. Go and fight something."]],
+	"gold": [["Mein Hammer schlägt nicht umsonst. Komm mit vollem Beutel wieder.", "My hammer doesn't swing for free. Come back with a full purse."],
+		["Hrmpf. Für Luft und gute Worte flick ich nichts.", "Hrmph. I don't mend for air and kind words."]],
+	"magisch": [["Runen. Nein. Bring das zu einem, der so was versteht.", "Runes. No. Take that to someone who understands such things."],
+		["Das Ding summt. Ich fass nichts an, was summt.", "That thing hums. I don't touch anything that hums."]],
+}
+
+## Borin sagt [was] in einem von drei Wortlauten (Marke [3.5.borin.was], Skript.variante_eigen); {gold} ersetzt, wenn [gold] >= 0
+static func borin_sagt(k: Skript, s: Zustand, was: String, gold := -1) -> void:
+	var w: Array = []
+	for t: Dictionary in [BORIN_REP[was]] + (BORIN_REP_MEHR[was] as Array).map(func(x: Array) -> Dictionary: return {"de": x[0], "en": x[1]}):
+		var u := mit_gold(t, gold) if gold >= 0 else t
+		w.append([[u["de"], u["en"]]])
+	k.variante_eigen(s, "3.5.borin." + was, borin, w)
+
 static func mit_gold(t: Dictionary, gold: int) -> Dictionary:
 	return {"de": String(t["de"]).replace("{gold}", str(gold)), "en": String(t["en"]).replace("{gold}", str(gold))}
 
@@ -600,19 +622,19 @@ static func reparatur_befehle(hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
 	var k := Skript.new()
 	var a := Reparatur.angebot(hw, s, wer)
 	if (a["stuecke"] as Array).is_empty():
-		k.say_t(borin, BORIN_REP["magisch"] if bool(a["magisch"]) else BORIN_REP["nichts"])
+		borin_sagt(k, s, "magisch" if bool(a["magisch"]) else "nichts")
 		return k.befehle
-	k.say_t(borin, mit_gold(BORIN_REP["angebot"], int(a["preis"])))
-	if bool(a["magisch"]): k.say_t(borin, BORIN_REP["magisch"])
+	borin_sagt(k, s, "angebot", int(a["preis"]))
+	if bool(a["magisch"]): borin_sagt(k, s, "magisch")
 	k.befehle.append({"art": "reparatur_liste", "wer": wer})
 	return k.befehle
 
 ## 3.5: nach der Liste: etwas repariert: „Wie neu“; nichts und kein Stueck bezahlbar: „Ohne Gold kein Hammer“; sonst still
 static func nach_liste_befehle(repariert: bool, hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
 	var k := Skript.new()
-	if repariert: k.say_t(borin, BORIN_REP["fertig"])
+	if repariert: borin_sagt(k, s, "fertig")
 	else:
 		var a := Reparatur.angebot(hw, s, wer)
 		if not (a["stuecke"] as Array).is_empty() and (a["stuecke"] as Array).all(func(g: Dictionary) -> bool: return s.gold < Reparatur.preis(g, wer)):
-			k.say_t(borin, BORIN_REP["gold"])
+			borin_sagt(k, s, "gold")
 	return k.befehle

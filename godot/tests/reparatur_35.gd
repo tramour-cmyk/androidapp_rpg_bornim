@@ -109,5 +109,19 @@ func _init() -> void:
 	pruefe("hoechstens 50", Abnutzung.punkte(z.beutel[0]), 50.0)
 	pruefe("zwei Sets verbraucht", z.anzahl(id), 0)
 	pruefe("50 ist kein Ziel mehr", Reparatur.set_ziele(hw, z).has(z.beutel[0]), false)
+	# drei Wortlaute je Satz (Chef 07.12., 13:39): erstes Mal W1, danach nie zweimal derselbe hintereinander, alle drei kommen vor
+	var zz := Zustand.new()
+	var gesehen := {}
+	var vorher := -1
+	for n in 12:
+		var bf := Geschichte.nach_liste_befehle(true, hw, zz)
+		var wahl := int(bf[-1]["wahl"])
+		if n == 0: pruefe("Wortlaut 1 zuerst", wahl, 0)
+		if wahl == vorher: pruefe("nicht zweimal derselbe", wahl, -1)
+		pruefe("Marke", String(bf[-1]["marke"]), "3.5.borin.fertig")
+		gesehen[wahl] = true
+		vorher = wahl
+		zz.varianten["3.5.borin.fertig"] = [n + 1, wahl]
+	pruefe("alle drei Wortlaute", gesehen.size(), 3)
 	print("REPARATUR35 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
