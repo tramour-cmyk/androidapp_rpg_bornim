@@ -1,5 +1,5 @@
 {
-  "_": "4.3 Marktplatz (Chef 06.12., 22:43; 07.12.: frei gestellt, jeder Stand eigene Richtung, Wege frei; 10:2x Probe Obststand „passt, bau den ganzen Platz“). Je Stand: Kachel des linken m (Spalte,Zeile), Mitte versetzt (cm), Drehung (Grad, Blender um Z), Plane (Farbe), Toenung der Bausatzfarben und die Teile in Standkoordinaten (cm, Front nach -Y = Sueden). teil: aus dem Fantasy Props MegaKit (Quaternius, CC0); eigen: selbst gebaut (dorf.py eigen_teil). kipp: Neigung um die Querachse (Grad, positiv = vorn tiefer); anzahl, abstand: Raster; streu: Drehung je Stueck bis zu (Grad); farben: je Stueck reihum; toenen: Farbe mal Bausatzfarbe; grenze: hoechstens so viele Dreiecke. kacheln: weitere Kacheln des Stands (in karten.json b), dort kein eigenes Fass. Was ein Satz am Stand nennt, ist hier zu sehen (Chef 07.12., 10:1x).",
+  "_": "4.3 Marktplatz (Chef 06.12., 22:43; 07.12.: frei gestellt, jeder Stand eigene Richtung, Wege frei; 10:2x Probe Obststand „passt, bau den ganzen Platz“). Je Stand: Kachel des linken m (Spalte,Zeile), Mitte versetzt (cm), Drehung (Grad, Blender um Z), Plane (Farbe), Toenung der Bausatzfarben und die Teile in Standkoordinaten (cm, Front nach -Y = Sueden). teil: aus dem Fantasy Props MegaKit (Quaternius, CC0); eigen: selbst gebaut (dorf.py eigen_teil). kipp: Neigung um die Querachse (Grad, positiv = vorn tiefer); anzahl, abstand: Raster; orte: feste Orte statt Raster; streu: Drehung je Stueck bis zu (Grad); farben: je Stueck reihum; toenen: Farbe mal Bausatzfarbe; grenze: hoechstens so viele Dreiecke. kacheln: weitere Kacheln des Stands (in karten.json b), dort kein eigenes Fass. Was ein Satz am Stand nennt, ist hier zu sehen (Chef 07.12., 10:1x).",
   "grenze_dreiecke": 900,
   "_stoffe": "Bausatzstoff -> unser Material und Toenung (Hex); plane: Farbe der Plane des Stands; ohne Eintrag: Farbe je Ecke aus dem Bausatz, getoent",
   "stoffe": {"MI_Trim_Furniture": ["holz", "D8D0C4"], "MI_Trim_Metal": ["weiss", "5A544C"], "MI_Trim_Cloth": ["stoff", "9A8460"], "MI_Banner": ["stoff", "plane"]},
@@ -62,7 +62,7 @@
       "kacheln": [],
       "teile": [
         {"teil": "Stall_Cart_Empty", "pos": [0, 0, 0], "dreh": 180, "mass": [0.76, 0.9, 0.9], "grenze": 1800},
-        {"eigen": "buendel", "pos": [0, -18, 178], "anzahl": [7, 1], "abstand": [26, 0], "mass": 1.3, "streu": 40, "farben": ["8A9A80", "4A5A3A"]},
+        {"eigen": "buendel", "orte": [[4, -29, 157], [-19, -29, 157], [-42, -29, 157], [-65, -29, 157], [-87, -29, 157]], "mass": 1.3, "streu": 40, "farben": ["8A9A80", "4A5A3A"], "_": "an den fuenf Eisenhaken des Karrens (Bausatz x -5, 25, 55, 85, 115 cm, y 32, z 195; gedreht 180 Grad, mal 0,76 und 0,9); Schnur 18 cm bis zum Haken"},
         {"teil": "Bucket_Wooden_1", "pos": [-55, -6, 77], "dreh": 10, "mass": 0.9},
         {"eigen": "pilz", "pos": [-55, -6, 82], "anzahl": [3, 2], "abstand": [12, 12], "streu": 90, "farbe": "8A6A44", "mass": 1.6},
         {"teil": "FarmCrate_Empty", "pos": [10, -4, 77], "dreh": -6, "kipp": 14, "mass": 0.8},

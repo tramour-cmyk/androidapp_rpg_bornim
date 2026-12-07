@@ -1292,10 +1292,11 @@ def markt_stand(c, r):
     for t in s['teile']:
         m = t.get('mass', 1.0); mv = (m, m, m) if isinstance(m, (int, float)) else m
         nx, ny = t.get('anzahl', [1, 1]); ax, ay = t.get('abstand', [0, 0])
+        if 'orte' in t: nx, ny = len(t['orte']), 1
         for i in range(nx):
             for j in range(ny):
                 k = i * ny + j
-                q = Vector(t['pos']) + Vector(((i - (nx - 1) / 2) * ax, (j - (ny - 1) / 2) * ay, 0))
+                q = Vector(t['orte'][i]) if 'orte' in t else Vector(t['pos']) + Vector(((i - (nx - 1) / 2) * ax, (j - (ny - 1) / 2) * ay, 0))
                 dr = t.get('dreh', 0) + (h1(c * 31 + k, r * 17 + len(t.get('teil', t.get('eigen', ''))), 433) - 0.5) * t.get('streu', 0)
                 M = (S @ Matrix.Translation(q) @ Matrix.Rotation(math.radians(dr), 4, 'Z')
                      @ Matrix.Rotation(math.radians(t.get('kipp', 0)), 4, 'X') @ Matrix.Diagonal((*mv, 1)))
