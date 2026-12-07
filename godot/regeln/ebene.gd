@@ -611,6 +611,7 @@ static func fuer(m: RefCounted) -> RefCounted:
 	return e
 
 
+var blick_sync := {}     # Blick je Figur beim letzten _sync (2188.4 Sichtung: stille Drehung melden)
 func _sync() -> void:
 	for f: Figur in figuren:
 		blicke[f.id] = f.blick
@@ -626,9 +627,12 @@ func _sync() -> void:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)
 		f.denkweise = Arena.denkweise(x)
+		blick_sync[f.id] = f.blick
 
 
 func _zurueck() -> void:
+	_zuwenden()
+	_drehungen_melden()
 	for f: Figur in figuren:
 		mars.arena_punkte[f.id] = f.p
 		blicke[f.id] = f.blick
@@ -645,8 +649,58 @@ func feld(x: RefCounted, ziel: RefCounted, schritte: int) -> Vector2:
 		return Arena.punkt(mars, x)
 	fall = "kampf"
 	heranruecken(f, t, schritte)
-	blicke[f.id] = f.blick
+	_zuwenden()
+	_drehungen_melden()
+	for g: Figur in figuren:
+		blicke[g.id] = g.blick
 	return f.p
+
+
+## 2188.4 Sichtung (dreh_1072, Schnecke 20° neben dem Blick der Ebene): eine Drehung ohne eigenen Schritt (drehen am Platz vor Angriff,
+## Schuss oder Warten) geht als Schritt „drehen“ ans Bild, sonst blieb der Rumpf im Bild beim alten Blick
+func _drehungen_melden() -> void:
+	if fall != "kampf":
+		return
+	for f: Figur in figuren:
+		if f.fort or not blick_sync.has(f.id):
+			continue
+		var w: Array = wege.get(f.id, [])
+		var b0: float = float(w[w.size() - 1]["b"]) if not w.is_empty() else float(blick_sync[f.id])
+		if absf(angle_difference(b0, f.blick)) >= deg_to_rad(1.0):
+			_log("drehen", f, "still=ja")
+
+
+## 2188.4 Sichtung (Chef 07.12., 17:04, 4/6 a): nach jeder Handlung dreht jeder stehende Gegner zum nächsten Feind (angesagt: zum Ziel
+## der Ansage, wie dreh_1072), ohne Zeit; das Bild
+## spielt die Drehung mit Schritten (dreh_1072, dreh_2065: der Held lief an, die Wölfe standen bis 89° daneben). Wer flieht, dreht nicht;
+## stößt die Drehung an, bleibt der Blick. Später (DESIGN-GEGNER 11a): mit Schleichen und Angriff in den Rücken nur zum Angreifer
+func _zuwenden() -> void:
+	if fall != "kampf":
+		return
+	for f: Figur in figuren:
+		if f.seite != "FOES" or f.fort:
+			continue
+		var x: Variant = mars.find(f.id) if mars != null else null
+		if x != null and (x.fled or not x.standing() or mars.flucht_grund.has(f.id)):
+			continue
+		var t: Figur = null
+		var plan: Variant = mars.intents.get(f.id, null) if mars != null else null     # angesagt: zum Ziel der Ansage
+		if plan is Array and (plan[1] as Array).size() > 0:
+			t = finde(String(plan[1][0]))
+			if t != null and (t.fort or t.seite == f.seite):
+				t = null
+		if t == null:
+			for g: Figur in figuren:
+				if g.seite != f.seite and not g.fort and (t == null or g.p.distance_to(f.p) < t.p.distance_to(f.p)):
+					t = g
+		if t == null:
+			continue
+		var b := (t.p - f.p).angle()
+		if absf(angle_difference(f.blick, b)) < deg_to_rad(1.0):
+			continue
+		var dz := drehen(f, b, false, t)
+		if dz >= 0:
+			_log("drehen", f, "zu=%s" % t.id)
 
 
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?

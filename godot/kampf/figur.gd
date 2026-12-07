@@ -3837,6 +3837,7 @@ func strike(other, e: Dictionary) -> int:
 ## Blick der Ebene; „absetzen“ geht rückwärts mit dem Blick der Ebene (nie den Rücken). Danach ist der letzte Punkt daheim. Gibt wie
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
+const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
 func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:
 	if down or schritte.is_empty():
 		return 0
@@ -3876,6 +3877,11 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			t += float(r[0])
 			yaw = float(r[1])
 			von = pts[pts.size() - 1]
+		elif h in ["drehen", "schuss", "kein_schuss"]:     # 2188.4 Sichtung (Chef 07.12., 4/6 a): stehend zum nächsten Feind oder Ziel, mit Schritten
+			var yd: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
+			t += _ebene_wende(yaw, yd)
+			yaw = yd
+			i += 1
 		elif h == "angriff":
 			var yb: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
 			t += _ebene_wende(yaw, yb)
@@ -3889,6 +3895,13 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			i += 1
 		else:
 			i += 1
+	# 2188.4 Sichtung (dreh_1072): am Ende des Wegs zum Blick der Ebene (der Weg endet in Gehrichtung; die Ratte stand nach dem
+	# Ausweichen 74° neben ihrem Ziel, bis eine spätere Meldung sie drehte)
+	var letzt: Dictionary = schritte[schritte.size() - 1]
+	if String(letzt["h"]) != "angriff" and letzt.has("b"):
+		var ye: float = kampfort.ebene_yaw(float(letzt["b"]))
+		t += _ebene_wende(yaw, ye)
+		yaw = ye
 	home = von
 	tween.tween_callback(func() -> void:
 		gang = ""

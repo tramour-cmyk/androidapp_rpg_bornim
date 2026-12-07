@@ -1558,7 +1558,7 @@ func _play_say(e: Dictionary) -> void:
 		for id: Variant in e.get("wege", {}):
 			var w: Array = wege_offen.get(id, []) + e.wege[id]
 			wege_offen.erase(id)
-			if figures.has(id) and not figures[id].down and w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_GEHEN or String(x.h) == "absetzen"):
+			if figures.has(id) and not figures[id].down and w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_SPIELT):
 				figures[id].ebene_spielen(w, null)
 				warte_ms = maxi(warte_ms, figures[id].busy_ms)
 		await get_tree().create_timer(warte_ms / 1000.0).timeout
@@ -1595,7 +1595,8 @@ func _play_say(e: Dictionary) -> void:
 		var alt: Array = wege_offen.get(id, [])
 		wege_offen[id] = (alt if not alt.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") else []) + e.wege[id]
 	# 2188.4 (C): im Kerbensystem kommt der Weg ohne Zeile „angriff“ mit dem Schlag; erst gehen, dann schlagen
-	if mars.kerbe and across and wege_offen.has(actor) and not (wege_offen[actor] as Array).any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") \
+	# 2188.4 Sichtung (dreh_1072, Schnecke): ebenso Schuss und Zauber: erst die Schritte der Ebene (Seitschritt, Drehung zum Ziel), dann der Schuss
+	if across and wege_offen.has(actor) and not (wege_offen[actor] as Array).any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") \
 			and figures.has(actor) and not figures[actor].down:
 		figures[actor].ebene_spielen(wege_offen[actor], null)
 		wege_offen.erase(actor)
@@ -1614,7 +1615,7 @@ func _play_say(e: Dictionary) -> void:
 		if not figures.has(id) or figures[id].down or w.any(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "fort"]):
 			wege_offen.erase(id)     # wer fällt oder flieht, spielt seinen Weg nicht (flee_off)
 		elif not w.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
-			if w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_GEHEN or String(x.h) == "absetzen"):
+			if w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_SPIELT):
 				figures[id].ebene_spielen(w, null)
 			wege_offen.erase(id)
 			if id == actor or e.cue == "EBENE_WEG":     # die Meldung des Wegs ohne Angriff (ohne Handelnden) wartet, bis er gegangen ist
