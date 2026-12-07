@@ -39,7 +39,7 @@ func _lauf() -> void:
 	weiter.pressed.emit()   # doppelt getippt
 	for i in 4: await process_frame
 	await knips("41_leuchtet")
-	await create_timer(Hauptmenue.LEUCHT_S + Hauptmenue.SCHWARZ_S + 0.3).timeout
+	await create_timer((Hauptmenue.weiter_ms("leucht_ms") + Hauptmenue.weiter_ms("schwarz_ms")) / 1000.0 + 0.3).timeout
 	await knips("41_schwarz")
 	await create_timer(0.7).timeout
 	await knips("41_schwarz_spaeter")   # die Glut glimmt: anders hell als im Bild davor

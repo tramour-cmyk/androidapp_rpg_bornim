@@ -356,8 +356,8 @@ func titel() -> void:
 # 4.1 „Weiter“ zeigt nichts (Chef 07.12., 17:43: nach dem Tippen lange nichts, man tippt hektisch nach): der Ortsaufbau hält das Spiel
 # einige Sekunden an (Messung 07.12.: Dorf 2,9 s am A56). Darum vorher sichtbar: „Weiter“ leuchtet golden, die übrigen Knöpfe sind
 # gesperrt, dann Schwarz mit Ortsname und Glut; erst wenn das gezeichnet ist, beginnt der Aufbau. Ein zweites Tippen löst nichts aus.
-const LEUCHT_S := 0.25
-const SCHWARZ_S := 0.35
+## Zeiten aus intro.json „blende“ „weiter“: wie lange „Weiter“ leuchtet, bevor das Schwarz kommt, und wie lange das Schwarz einblendet
+static func weiter_ms(n: String) -> float: return float(Ortsblende.daten().get("weiter", {}).get(n, 0))
 var gewaehlt := false
 var ladeblende: Control
 
@@ -373,30 +373,20 @@ func weiter(b: Button, p: int, ort: String) -> void:
 	hell.shadow_color = Color(Stil.BRIGHT, 0.45)
 	hell.shadow_size = int(14 * DP)
 	for z in ["normal", "hover", "focus", "pressed"]: b.add_theme_stylebox_override(z, hell)
-	await get_tree().create_timer(LEUCHT_S).timeout
+	await get_tree().create_timer(weiter_ms("leucht_ms") / 1000.0).timeout
 	ladeblende = Control.new()
 	ladeblende.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ladeblende.mouse_filter = Control.MOUSE_FILTER_STOP   # nichts dahinter nimmt ein Tippen
 	ladeblende.add_child(Ortsblende.schwarz())
-	var mitte := CenterContainer.new()
-	mitte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ladeblende.add_child(mitte)
-	var worte := Ortsblende.worte_spalte(ort, "")
-	worte.custom_minimum_size.x = get_viewport_rect().size.x - 2 * 36 * DP
-	worte.add_child(Stil.luecke(22))
-	var glut := Ladeglut.new()
-	glut.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	worte.add_child(glut)
-	mitte.add_child(worte)
+	ladeblende.add_child(Ortsblende.kopf_mittig(Ortsblende.worte_spalte(ort, ""), Ladeglut.new()))
 	ladeblende.modulate.a = 0.0
 	add_child(ladeblende)
 	var tw := create_tween()
-	tw.tween_property(ladeblende, "modulate:a", 1.0, SCHWARZ_S)
+	tw.tween_property(ladeblende, "modulate:a", 1.0, weiter_ms("schwarz_ms") / 1000.0)
 	await tw.finished
 	for i in 2: await RenderingServer.frame_post_draw   # Schwarz mit Name und Glut steht auf dem Schirm, bevor das Spiel anhält
 	Messung.weiter_schwarz = Time.get_ticks_msec()
-	fertig.emit({"laden": true, "platz": p})
+	fertig.emit({"laden": true, "platz": p, "weiter": true})
 
 var geheim := 0
 
