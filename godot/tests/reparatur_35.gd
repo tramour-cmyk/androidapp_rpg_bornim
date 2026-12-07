@@ -123,5 +123,7 @@ func _init() -> void:
 		vorher = wahl
 		zz.varianten["3.5.borin.fertig"] = [n + 1, wahl]
 	pruefe("alle drei Wortlaute", gesehen.size(), 3)
+	pruefe("Lage zustand=30", Testmodus.lage_fehler({"zustand": "30"}), [])
+	pruefe("Lage zustand=101 falsch", Testmodus.lage_fehler({"zustand": "101"}).size(), 1)
 	print("REPARATUR35 %d Fehler" % fehler)
 	quit(1 if fehler else 0)

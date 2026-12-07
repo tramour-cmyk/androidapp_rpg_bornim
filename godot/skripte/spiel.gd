@@ -1609,6 +1609,9 @@ func lage_herstellen(l: Dictionary) -> void:
 			await test_tat("teleport", [o[0], int(o[1]), int(o[2]), o[3] if o.size() > 3 else held.blick()])
 		elif l.has("merker") or l.has("uhr") or l.has("auftrag") or l.has("unerkundet"):
 			await test_tat("ort_neu", [])
+	if l.has("zustand"):   # 3.5: Angelegtes auf diese Zustandspunkte
+		for g: Variant in werte.ausruestung.values():
+			if Abnutzung.nutzt_ab(g): g["haltbar"] = float(l["zustand"])
 	var pr := Testmodus.lage_probe(l)
 	if not pr.is_empty(): await test_tat("probe", pr)
 
