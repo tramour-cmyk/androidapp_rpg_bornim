@@ -10,6 +10,7 @@
 - Erst prüfen, dann Thesen; echt abwägen (Pro/Contra), nicht nur zustimmen. Alte Entscheidungen und Dokumente einbeziehen, nichts teuer Erarbeitetes umwerfen.
 - Unklare Antwort bei nicht umkehrbarem Schritt (z. B. Archivieren): nachfragen.
 - Archivieren erst nach 2 h Ruhe, außer der Chef sagt es.
+- Staffelung der Abnahme (Chef 07.12., 23:03): „Was man mit dem Bild erledigen kann, da macht man keine APK. Wofür ein Film reicht, macht man keine APK.“ Erst Bild, dann Film, ein Testbuild nur, wenn Bild und Film nicht reichen.
 - Startaufträge immer vollständig im Muster `docs/entwurf/startnachrichten.md` (Kopf, Profil, Auftrag, Vorgehen, Grenzen, Zweig/Test/main), in einem Codeblock.
 - Doku-Commits von Sokrates auf main (cherry-pick, [skip ci]) und auf den eigenen Zweig.
 
