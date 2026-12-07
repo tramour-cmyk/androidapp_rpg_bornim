@@ -1552,7 +1552,16 @@ func _play_say(e: Dictionary) -> void:
 		ui.kerbe.meldung(vor_gl, e)
 	if e.text == "" and e.cue != null and String(e.cue).begins_with("KERBE_"):
 		ui.refresh()
-		await get_tree().create_timer(KERBE_MS.get(String(e.cue), 150) / 1000.0).timeout
+		# 2188.4 (C, Testbuild 306.1: die Wiedergänger schlugen von ihrem Startplatz aus): die Schritte der Ebene, die mit einem
+		# Stichwort des Kerbensystems kommen, spielt das Bild jetzt (vorher fielen sie hier weg, die Figur blieb stehen)
+		var warte_ms := int(KERBE_MS.get(String(e.cue), 150))
+		for id: Variant in e.get("wege", {}):
+			var w: Array = wege_offen.get(id, []) + e.wege[id]
+			wege_offen.erase(id)
+			if figures.has(id) and not figures[id].down and w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_GEHEN or String(x.h) == "absetzen"):
+				figures[id].ebene_spielen(w, null)
+				warte_ms = maxi(warte_ms, figures[id].busy_ms)
+		await get_tree().create_timer(warte_ms / 1000.0).timeout
 		return
 	# 566: wer im Schatten steht, ist nur schwach zu sehen (figur.gd im_schatten)
 	var im_schatten: Dictionary = e.get("hidden", {})
@@ -1585,6 +1594,12 @@ func _play_say(e: Dictionary) -> void:
 	for id: Variant in e.get("wege", {}):
 		var alt: Array = wege_offen.get(id, [])
 		wege_offen[id] = (alt if not alt.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") else []) + e.wege[id]
+	# 2188.4 (C): im Kerbensystem kommt der Weg ohne Zeile „angriff“ mit dem Schlag; erst gehen, dann schlagen
+	if mars.kerbe and across and wege_offen.has(actor) and not (wege_offen[actor] as Array).any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") \
+			and figures.has(actor) and not figures[actor].down:
+		figures[actor].ebene_spielen(wege_offen[actor], null)
+		wege_offen.erase(actor)
+		await get_tree().create_timer(figures[actor].busy_ms / 1000.0).timeout
 	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED"):
 		var ew := e
 		# Schuss und Zauber spielen ihren Weg (Seitschritt) nicht selbst: der bleibt für unten
