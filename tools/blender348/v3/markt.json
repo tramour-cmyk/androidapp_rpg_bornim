@@ -1,0 +1,33 @@
+{
+  "_": "4.3 Marktplatz (Chef 06.12., 22:43; 07.12.: frei gestellt, jeder Stand eigene Richtung, Wege frei). Je Stand: Kachel des linken m (Spalte,Zeile), Mitte versetzt (cm), Drehung (Grad, Blender um Z), Plane (zwei Farben, Streifenbreite cm), Toenung der Bausatzfarben und die Teile aus dem Fantasy Props MegaKit (Quaternius, CC0) in Standkoordinaten (cm, Front nach -Y = Sueden). kacheln: weitere Kacheln des Stands (in karten.json b), dort kein eigenes Fass.",
+  "grenze_dreiecke": 900,
+  "_stoffe": "Bausatzstoff -> unser Material und Toenung (Hex); plane: Farbe der Plane des Stands; ohne Eintrag: Farbe je Ecke aus dem Bausatz, getoent",
+  "stoffe": {"MI_Trim_Furniture": ["holz", "D8D0C4"], "MI_Trim_Metal": ["weiss", "5A544C"], "MI_Trim_Cloth": ["stoff", "9A8460"], "MI_Banner": ["stoff", "plane"]},
+  "staende": {
+    "14,12": {
+      "art": "obst",
+      "versatz": [0, 6],
+      "dreh": -14,
+      "plane": "A8503C",
+      "ton": {"entsaettigen": 0.3, "hell": 0.82},
+      "kacheln": [[13, 12]],
+      "_kipp": "kipp: Neigung um die Querachse (Grad), positiv = vorn tiefer, zum Kaeufer",
+      "teile": [
+        {"teil": "Stall_Empty", "pos": [0, 4, 0], "dreh": 180, "mass": [1.2, 1.15, 1.0]},
+        {"teil": "FarmCrate_Apple", "pos": [-62, 0, 96], "dreh": 7, "kipp": 22, "mass": 1.0},
+        {"teil": "FarmCrate_Carrot", "pos": [6, 4, 96], "dreh": -5, "kipp": 18, "mass": 0.9},
+        {"teil": "FarmCrate_Apple", "pos": [70, 0, 96], "dreh": -12, "kipp": 22, "mass": 0.95},
+        {"teil": "Carrot", "pos": [40, -22, 88], "dreh": 70, "mass": 0.8},
+        {"teil": "Carrot", "pos": [-25, -24, 88], "dreh": 110, "mass": 0.7},
+        {"teil": "FarmCrate_Carrot", "pos": [-38, -42, 0], "dreh": 14, "mass": 0.85},
+        {"teil": "FarmCrate_Empty", "pos": [48, -40, 0], "dreh": -9, "mass": 0.9},
+        {"teil": "FarmCrate_Apple", "pos": [50, -42, 24], "dreh": -3, "mass": 0.88},
+        {"teil": "Barrel_Apples", "pos": [-160, -14, 0], "dreh": 40, "mass": 0.8},
+        {"teil": "Crate_Wooden", "pos": [-152, 38, 0], "dreh": 18, "mass": 0.6},
+        {"teil": "FarmCrate_Empty", "pos": [-150, 36, 56], "dreh": 31, "mass": 0.9},
+        {"teil": "Bag", "pos": [-112, -40, 0], "dreh": 25, "mass": 0.7},
+        {"teil": "Bucket_Wooden_1", "pos": [112, -30, 0], "dreh": -30, "mass": 1.0}
+      ]
+    }
+  }
+}

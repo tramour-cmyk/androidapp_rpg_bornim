@@ -3,7 +3,7 @@ extends SceneTree
 # dazu die Bildrate am Markt (4 s), je Grafikstufe (--grafik=hoch|mittel|niedrig). Vorher und nachher gleich aufgerufen.
 # Aufruf im Ordner godot: godot --path . --resolution 540x1170 -s res://tests/markt_bilder_43.gd -- --markt=<ordner> --grafik=hoch
 
-const ORTE := [["markt", Vector2i(17, 13), "UP"], ["stand", Vector2i(15, 14), "UP"], ["brunnen", Vector2i(18, 18), "UP"]]
+const ORTE := [["markt", Vector2i(17, 13), "UP"], ["stand", Vector2i(13, 14), "UP"], ["brunnen", Vector2i(18, 18), "UP"]]
 const ZEITEN := [["tag", 12 * 60], ["nacht", 23 * 60]]
 
 var spiel
