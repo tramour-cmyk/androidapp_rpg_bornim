@@ -74,13 +74,35 @@
   "gehen": 1.838235294117647,
   "laufen": 3.676470588235294,
   "taetigkeiten": {
-    "_": "4.3 Leute am Markt (LISTE-IDEEN „Dorfbewohner mit Taetigkeit“): sechstes Feld im Tagesablauf; dort steht die Person still mit Blick, Grundbewegung (Schleifen von, bis) und Einschueben; weiter als abwenden_grad vom Blick weg (Held hinter ihr) steht sie normal",
+    "_": "4.3 Leute am Markt (LISTE-IDEEN „Dorfbewohner mit Taetigkeit“): sechstes Feld im Tagesablauf. Je Tag nimmt die Person zufaellig einen der Plaetze (Chef 07.12., 21:0x: Varianz), steht dort still mit Blick, Grundbewegung (Schleifen von, bis) und Einschueben; weiter als abwenden_grad vom Blick weg (Held hinter ihr) steht sie normal. klang je Bewegung: [Klang, Pegel ganz nah, Tempo, nach s] (klang.gd laut_bei)",
     "stand": {
-      "blick": "DOWN",
-      "grund": "Ruhe_Tresen",
+      "plaetze": [
+        {
+          "kachel": [14,11],
+          "blick": "DOWN",
+          "grund": "Ruhe_Tresen",
+          "dazu": ["Tresen_Zeigen","Tresen_Zeigen","Ruhe_Greifen"]
+        },
+        {
+          "kachel": [16,12],
+          "blick": "DOWN",
+          "grund": "Arme_Verschraenkt",
+          "dazu": ["Gesten","Stehen_2","Gesten"]
+        },
+        {
+          "kachel": [14,13],
+          "blick": "UP",
+          "grund": "Stehen",
+          "dazu": ["Ruhe_Greifen","Tisch_Heben","Tresen_Zeigen"]
+        }
+      ],
       "schleifen": [2,4],
-      "dazu": ["Tresen_Zeigen","Tresen_Zeigen","Ruhe_Greifen"],
-      "abwenden_grad": 45
+      "abwenden_grad": 45,
+      "klang": {
+        "Tresen_Zeigen": [["markt_aepfel",0.55,1.0,0.5]],
+        "Ruhe_Greifen": [["markt_kiste",0.5,1.0,0.6]],
+        "Tisch_Heben": [["markt_kiste",0.5,1.0,0.5],["markt_aepfel",0.4,1.0,1.4]]
+      }
     }
   },
   "tagesablauf": {

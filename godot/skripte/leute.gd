@@ -48,6 +48,7 @@ var streifen_n := 0                    # Kacheln um heim (alt wander; mit Tagesp
 var drinnen := false                   # 390 (5la): an der Tuer fuer die Nacht hineingegangen: nicht zu sehen, nicht im Weg
 static var uhr := Callable()           # 390: Minute des Tages (spiel.gd, Zustand.minuten)
 static var daheim := Callable()        # 1108: (id) -> [x, y, streifen] wo die Person tagsueber daheim bleibt, [] sonst (Geschichte.daheim)
+static var tag := Callable()            # 4.3: Tag des Spiels (Zustand.tag), waehlt den Platz der Taetigkeit
 static var still := false              # 390: waehrend eines Gespraechs bleiben alle stehen (Mode.Dialog)
 # 416.8 (Chef 31.10., 20:5x: „NPC dreht sich bei Interaktion zum Helden, nach etwa 10 s ignoriert er ihn wieder und spielt Leerlauf“;
 # alt Game.talk npcFacing): angesprochen wendet sich die Person dem Helden zu und folgt ihm mit dem Blick; ZUGEWANDT s nach dem
@@ -294,13 +295,26 @@ func plan_jetzt() -> Array:
 	if not dh.is_empty() and not war_daheim and not bool(st[4]): eilt = absi(kachel.x - int(dh[0])) + absi(kachel.y - int(dh[1])) > int(dh[2])   # 1086
 	war_daheim = not dh.is_empty()
 	if not dh.is_empty() and not bool(st[4]): return [st[0], int(dh[0]), int(dh[1]), int(dh[2]), false]
+	if st.size() > 5:   # 4.3: je Tag einer der Plaetze der Taetigkeit
+		var pl := platz_heute(String(st[5]))
+		if not pl.is_empty(): return [st[0], int(pl["kachel"][0]), int(pl["kachel"][1]), 0, false, st[5]]
 	return st
+
+# 4.3 (Chef 07.12., 21:0x: „einmal A, einmal B, zufällig … nicht jeden Tag gleich“): der Platz der Taetigkeit [n] heute, fest je Tag
+# und Person; {} ohne Plaetze
+func platz_heute(n: String) -> Dictionary:
+	var pl: Array = Karte.taetigkeiten.get(n, {}).get("plaetze", [])
+	if pl.is_empty(): return {}
+	var t := int(tag.call()) if tag.is_valid() else 1
+	return pl[absi(hash("%s:%s:%d" % [String(daten["id"]), n, t])) % pl.size()]
 
 func _ready() -> void:
 	Messung.teil("")   # 2086 (a): Bauzeit je Figur
 	_bau()
 	var st := plan_jetzt()   # 4.3: wer beim Betreten schon am Ort seiner Taetigkeit steht, ist gleich dabei
-	if st.size() > 5 and kachel == Vector2i(int(st[1]), int(st[2])): setze_taetig(String(st[5]))
+	if st.size() > 5 and kachel == Vector2i(int(st[1]), int(st[2])):
+		setze_taetig(String(st[5]))
+		if not taetig.is_empty(): rotation.y = taetig_blick   # steht schon so da, wendet sich nicht erst
 	Messung.teil("Leute-Rest")
 	Messung.figur(String(daten.get("id", "")))
 
@@ -684,6 +698,7 @@ func _process(dt: float) -> void:
 			if pause == String(taetig["grund"]) and not dazu.is_empty():
 				pause = String(dazu[zufall.randi_range(0, dazu.size() - 1)])
 				ruhe_bis = anim.get_animation(pause).length
+				taetig_klang(pause)
 			else:
 				pause = String(taetig["grund"])
 				ruhe_bis = taetig_grund_dauer()
@@ -884,7 +899,8 @@ var taetig_blick := 0.0
 func setze_taetig(n: String) -> void:
 	if n == taetig_name: return
 	taetig_name = n
-	taetig = Karte.taetigkeiten.get(n, {}) if n != "" else {}
+	taetig = (Karte.taetigkeiten.get(n, {}) as Dictionary).duplicate() if n != "" else {}
+	taetig.merge(platz_heute(n), true)   # Blick, Grund und Einschuebe des Platzes von heute
 	ruhe_bis = -1.0
 	pause = "Stehen"
 	if taetig.is_empty() or anim == null or not anim.has_animation(String(taetig.get("grund", ""))):
@@ -894,6 +910,13 @@ func setze_taetig(n: String) -> void:
 	taetig_blick = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(taetig.get("blick", "DOWN")), 0.0)
 	blick = taetig_blick
 	blick_vorher = taetig_blick
+
+# 4.3 (Chef 07.12., 21:0x: „Einheit von Bild und Ton … ja, mach das so mit dem Sound“): je Bewegung ihr Laut an der Person
+func taetig_klang(bew: String) -> void:
+	var k := get_node_or_null("/root/Klang")
+	if k == null: return
+	for l in taetig.get("klang", {}).get(bew, []):
+		k.laut_bei(String(l[0]), float(l[1]), global_position, float(l[2]), float(l[3]))
 
 func taetig_grund_dauer() -> float:
 	var sch: Array = taetig.get("schleifen", [2, 4])

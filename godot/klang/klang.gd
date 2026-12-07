@@ -951,6 +951,15 @@ var _tiere := {}                         # Tier (Knoten) -> {pause, nah, fressen
 var _tiere_suche := 0.0
 
 
+## 4.3 Leute am Markt (Chef 07.12., 21:0x): ein Laut einer Person bei [wo], Pegel nach Abstand zum Helden wie die Dorftiere, nach [nach] s
+func laut_bei(id: String, pegel_nah: float, wo: Vector3, tempo := 1.0, nach := 0.0) -> void:
+	if _held == null or not is_instance_valid(_held): return
+	var d: float = Vector2(wo.x - _held.global_position.x, wo.z - _held.global_position.z).length() / Karte.TS
+	var p := tier_pegel(d, pegel_nah) * _ort_k
+	if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(id, p, tempo))
+	else: effekt(id, p, tempo)
+
+
 ## HenSound.smooth: Pegel nach Abstand [d] (Kacheln), weich von TIER_WEIT bis TIER_NAH
 static func tier_pegel(d: float, hoechst: float) -> float:
 	if d >= TIER_WEIT:

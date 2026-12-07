@@ -1504,7 +1504,9 @@ BEWEGUNGEN = [('Stehen', 'Idle_Loop'), ('Gehen', 'Walk_Loop'), ('Rennen', 'Jog_F
               ('Ruhe_Tresen', 'Counter_Idle_Loop'), ('Ruhe_Trinken', 'Drink'), ('Ruhe_Weinen', 'Crying'),
               ('Ruhe_Greifen', 'Interact'),
               # 4.3 Leute am Markt (Chef 07.12.): Haendler am Stand zeigt Ware (karten.json taetigkeiten.stand)
-              ('Tresen_Zeigen', 'Counter_Show')]
+              ('Tresen_Zeigen', 'Counter_Show'), ('Tisch_Heben', 'PickUp_Table'), ('Aufheben', 'PickUp_Kneeling')]
+# 4.3 Leute am Markt (Chef 07.12., 21:0x): Gesten aus der UAL2 (gleiches Geruest), Namen fuer karten.json taetigkeiten
+UAL2_ALLTAG = [('Arme_Verschraenkt', 'Idle_FoldArms'), ('Ja_Nicken', 'Yes'), ('Kopf_Nein', 'Idle_No')]
 # 1040.1 (Chef 13.11., 15:58, t283: „alle wie auf dem Drehteller“; vierter Anlauf): die Leute stehen seit 475 auf dem Kaufkoerper
 # (heldfigur.gd person), dort fehlten Drehen_L/R ganz, leute.gd wende_von fand keine und drehte stetig (Lauf 427: wende_4168
 # „echte Figur nicht geprueft“). Wie geruest.py 416.8: die Bewegung aus UAL1.glb (Wurzel steht, die Fuesse treten), die Drehung je
@@ -1607,7 +1609,7 @@ def bewegungen():
         vorher, vor_a = set(bpy.data.objects), set(bpy.data.actions)
         bpy.ops.import_scene.gltf(filepath=u2)
         for o in [o for o in bpy.data.objects if o not in vorher]: bpy.data.objects.remove(o)
-        quell = dict((q, n) for n, q in WENDE180 + RICHTUNGEN)   # 1589.3: dazu Rueckwaerts, Seitschritt
+        quell = dict((q, n) for n, q in WENDE180 + RICHTUNGEN + UAL2_ALLTAG)   # 1589.3: dazu Rueckwaerts, Seitschritt
         for a in [a for a in bpy.data.actions if a not in vor_a]:
             q = next((k for k in quell if a.name in (k, k + '_Loop')), None)
             if q and quell[q] not in bpy.data.actions: a.name = quell[q]; a.use_fake_user = True
