@@ -184,8 +184,8 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			k.fight("dire_wolf", GRIMFANG_DEFEATED)
 			k.narrate("Grimmzahn bricht zusammen. Für einen Moment wird es ganz still im Wald.", "Grimfang collapses. For a moment the forest falls completely silent.")
 			# 2.9 [2.9.beutel.fund] (Chef 06.12.: keine Kiste bei Grimmzahn, also seine Beute; 07.12.: Ja zum Entwurf)
+			k.give("bottomless_bag")   # vor dem Fundsatz: die Szene endet erzaehlt (wald_491)
 			k.narrate("Zwischen den Knochen liegt ein Beutel aus dunklem Leder. Du steckst einen Stein hinein, dann zehn. Er wird nicht voller.", "Among the bones lies a bag of dark leather. You drop a stone in, then ten. It gets no fuller.")
-			k.give("bottomless_bag")
 		"krogg":
 			k.variante(s, "504.krogg", krogg, [["WER STÖRT KROGG? Krogg zermalmt dich!", "WHO DISTURBS KROGG? Krogg will crush you!"], ["Schlüssel gehört Krogg! Grak sagt: niemand kommt durch!", "Key belongs to Krogg! Grak says: nobody gets through!"]])
 			k.fight("bugbear", KROGG_DEFEATED)
