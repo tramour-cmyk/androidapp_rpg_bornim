@@ -162,7 +162,9 @@ func starte(w: Dictionary) -> void:
 		var o: Dictionary = stand["ort"]
 		blende.color.a = 1.0
 		klang("verhuelle", [true])
+		var aufbau0 := Time.get_ticks_usec()   # 4.1: Ortsaufbau nach „Weiter“ (Messung.weiter_aufgebaut)
 		betrete(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])), String(o["blick"]))
+		Messung.weiter_aufgebaut(karte.id, (Time.get_ticks_usec() - aufbau0) / 1000.0)
 		ortsworte("", false)   # 24.1 Spielbeginn: Name und Satz
 		if neben_satz != "": ui.kurz(neben_satz)
 		return

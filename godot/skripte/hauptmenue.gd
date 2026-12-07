@@ -221,7 +221,7 @@ func knopf(t: String, was: Callable, breite_dp := 280.0) -> Button:
 	return b
 
 # MainButton: der Hauptweg, Grund Veil.raised, Rand 1,5 dp Veil.bright, Wort in gesperrten Versalien, darunter klein wer und wo
-func hauptknopf(t: String, unter: String, was: Callable) -> void:
+func hauptknopf(t: String, unter: String, was: Callable) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(280 * DP, 62 * DP)
 	for z in ["normal", "hover", "focus"]: b.add_theme_stylebox_override(z, Stil.kasten(Stil.RAISED, Stil.BRIGHT, 1.5))
@@ -238,6 +238,7 @@ func hauptknopf(t: String, unter: String, was: Callable) -> void:
 		sp.add_child(l)
 	b.pressed.connect(was)
 	mittig(b)
+	return b
 
 # RoundSign: rundes Zeichen 46 dp mit duennem Goldrand; mit [glyphe] (Zeichenknopf.glyphe, Raster 22) statt Text ein Zeichen 22 dp,
 # durchgestrichen und matt, wenn [an] falsch ist (App.kt SignGlyph)
@@ -308,8 +309,9 @@ func titel() -> void:
 		var alle = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
 		if alle is Dictionary and alle["karten"].has(ort): ort = Sprache.t(alle["karten"][ort]["name"])
 		var p := int(stand["platz"])
-		hauptknopf("Weiter" if Sprache.aktiv() == "de" else "Continue", "%s · %s %d · %s" % [h.get("name", ""), Sprache.u("level"), int(h.get("stufe", 1)), ort],
-			func(): fertig.emit({"laden": true, "platz": p}))
+		var wk := [null]   # der Knopf selbst; ein Lambda fängt Werte, nicht spätere Zuweisungen
+		wk[0] = hauptknopf("Weiter" if Sprache.aktiv() == "de" else "Continue", "%s · %s %d · %s" % [h.get("name", ""), Sprache.u("level"), int(h.get("stufe", 1)), ort],
+			func(): weiter(wk[0], p, ort))
 		abstand(12)
 	# wie alt: „Neues Spiel“ und, wenn es einen Spielstand gibt, „Spielstände“ nebeneinander, 280 dp breit
 	var reihe := HBoxContainer.new()
@@ -350,6 +352,51 @@ func titel() -> void:
 	for c in [lg, vz]:
 		if c: c.mouse_filter = Control.MOUSE_FILTER_STOP; c.gui_input.connect(_geheim)
 	if Testmodus.ist_an(): zeile("Testmodus aktiv" if Sprache.aktiv() == "de" else "Test mode on", 12, Stil.WARN)
+
+# 4.1 „Weiter“ zeigt nichts (Chef 07.12., 17:43: nach dem Tippen lange nichts, man tippt hektisch nach): der Ortsaufbau hält das Spiel
+# einige Sekunden an (Messung 07.12.: Dorf 2,9 s am A56). Darum vorher sichtbar: „Weiter“ leuchtet golden, die übrigen Knöpfe sind
+# gesperrt, dann Schwarz mit Ortsname und Glut; erst wenn das gezeichnet ist, beginnt der Aufbau. Ein zweites Tippen löst nichts aus.
+const LEUCHT_S := 0.25
+const SCHWARZ_S := 0.35
+var gewaehlt := false
+var ladeblende: Control
+
+func weiter(b: Button, p: int, ort: String) -> void:
+	if gewaehlt: return
+	gewaehlt = true
+	Messung.weiter_getippt()
+	for k in find_children("*", "Button", true, false):
+		if k != b:
+			(k as Button).disabled = true
+			(k as Control).modulate = Color(1, 1, 1, 0.45)
+	var hell := Stil.kasten(Stil.RAISED, Stil.BRIGHT, 2.0)
+	hell.shadow_color = Color(Stil.BRIGHT, 0.45)
+	hell.shadow_size = int(14 * DP)
+	for z in ["normal", "hover", "focus", "pressed"]: b.add_theme_stylebox_override(z, hell)
+	await get_tree().create_timer(LEUCHT_S).timeout
+	ladeblende = Control.new()
+	ladeblende.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ladeblende.mouse_filter = Control.MOUSE_FILTER_STOP   # nichts dahinter nimmt ein Tippen
+	ladeblende.add_child(Ortsblende.schwarz())
+	var mitte := CenterContainer.new()
+	mitte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ladeblende.add_child(mitte)
+	var worte := Ortsblende.worte_spalte(ort, "")
+	worte.custom_minimum_size.x = get_viewport_rect().size.x - 2 * 36 * DP
+	worte.add_child(Stil.luecke(22))
+	var glut := Ladeglut.new()
+	glut.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	worte.add_child(glut)
+	mitte.add_child(worte)
+	ladeblende.modulate.a = 0.0
+	add_child(ladeblende)
+	var tw := create_tween()
+	tw.tween_property(ladeblende, "modulate:a", 1.0, SCHWARZ_S)
+	await tw.finished
+	for i in 2: await RenderingServer.frame_post_draw   # Schwarz mit Name und Glut steht auf dem Schirm, bevor das Spiel anhält
+	Messung.weiter_schwarz = Time.get_ticks_msec()
+	fertig.emit({"laden": true, "platz": p})
 
 var geheim := 0
 
