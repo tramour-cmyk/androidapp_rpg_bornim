@@ -100,6 +100,7 @@
       "hoehe": 32,
       "rand": "T",
       "stufe": 1,
+      "staende": {"_": "4.3 Marktplatz: Kacheln je Stand, fuer die Saetze beim Ansehen (geschichte.gd)", "obst": [[14,12],[15,12]], "tuch": [[20,12],[21,12]], "kraeuter": [[12,16],[13,16]]},
       "zeilen": [
         "TTTTTTTTTTTTTTTTT==TTTTTTTTTTTTTTTTT",
         "TTT.......T.....x==x.....TT......TTT",

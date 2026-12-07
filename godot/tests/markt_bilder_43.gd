@@ -4,8 +4,8 @@ extends SceneTree
 # Aufruf im Ordner godot: godot --path . --resolution 540x1170 -s res://tests/markt_bilder_43.gd -- --markt=<ordner> --grafik=hoch
 
 const ORTE := [["markt", Vector2i(17, 13), "UP"], ["stand", Vector2i(13, 14), "UP"], ["tuch", Vector2i(20, 14), "UP"], ["kraeuter", Vector2i(13, 18), "UP"], ["brunnen", Vector2i(18, 18), "UP"]]
-# nah (Chef 07.12.: freie Kamera): Held vor dem Stand, Kamera gedreht (Gieren Grad) und nah (Bildbreite m), nur bei Tag
-const NAHE := [["obst_nah", Vector2i(14, 13), 20.0, 4.5], ["tuch_nah", Vector2i(21, 13), 20.0, 4.5], ["kraeuter_nah", Vector2i(14, 15), 135.0, 4.0]]
+# nah (Chef 07.12.: freie Kamera): Held vor dem Stand (unsichtbar, verdeckt sonst die Ware), Kamera gedreht (Gieren Grad) und nah (Bildbreite m), nur bei Tag
+const NAHE := [["obst_nah", Vector2i(14, 13), 20.0, 4.5], ["tuch_nah", Vector2i(21, 13), 20.0, 4.5], ["kraeuter_nah", Vector2i(14, 15), 135.0, 4.0], ["kraeuter_vorn", Vector2i(13, 17), 30.0, 4.5]]
 const ZEITEN := [["tag", 12 * 60], ["nacht", 23 * 60]]
 
 var spiel
@@ -49,6 +49,7 @@ func _lauf() -> void:
 		spiel.licht.ziel = tag
 		spiel.licht.stelle(tag)
 		for c in spiel.find_children("*", "CanvasLayer", true, false): c.visible = false   # nah ohne Knoepfe
+		spiel.held.visible = false
 		spiel.kamera.gieren_ziel = o[2]
 		spiel.kamera.zoom = o[3]
 		spiel.kamera.springe()
