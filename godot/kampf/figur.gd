@@ -3854,6 +3854,7 @@ func strike(other, e: Dictionary) -> int:
 ## Blick der Ebene; „absetzen“ geht rückwärts mit dem Blick der Ebene (nie den Rücken). Danach ist der letzte Punkt daheim. Gibt wie
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
+static var EBENE_BLICK_IM_GEHEN := OS.get_environment("ALT_GEHBLICK") == ""
 const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
 var _ebene_nachher: Array = []     # 2188.4 Sichtung: Drehungen, die kamen, während die Figur noch ging (spielen danach)
 func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:
@@ -3883,6 +3884,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 		var h := String(schritte[i]["h"])
 		if h in EBENE_GEHEN or h == "absetzen":
 			var pts: Array = []
+			var yws: Array = []
 			var yb := yaw
 			# 2188.4 Funde 305 (1): ein Schritt der Ebene, der hinter ihren Blick führt (Platz weiter vom Ziel, Blick zum Ziel), ist ein
 			# Rückschritt; vorwärts gespielt drehte das Tier erst zur Gehrichtung um und danach zurück (360°, Rücken zum Feind, F7)
@@ -3896,8 +3898,11 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 				pts.append(q)
 				a = q
 				yb = kampfort.ebene_yaw(float(schritte[i]["b"]))
+				yws.append(yb)
 				i += 1
-			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb)
+			# 2188.4 Sichtung (wolf_mess_438 Wolf in Wolf am Zwischenpunkt): mit dem Blick der Ebene je Schritt (deren Form ist geprüft), nicht
+			# mit der Wegrichtung des Bilds
+			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb, yws if EBENE_BLICK_IM_GEHEN else [])
 			t += float(r[0])
 			yaw = float(r[1])
 			von = pts[pts.size() - 1]
