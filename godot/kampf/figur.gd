@@ -3934,6 +3934,10 @@ func _zum_punkt() -> void:
 ## 2188.4 Teil 2: Wende von [von] nach [nach] (rotation.y) mit Schritten aus 2199, an tween angehängt; gibt die Dauer zurück
 func _ebene_wende(von: float, nach: float) -> float:
 	var dw := angle_difference(von, nach)
+	# 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
+	# (drehschritt_2199: sonst glitt oder sprang der Rumpf vor dem Angriff ohne Schritte)
+	if fighter.monster == null and _wende_da() and absf(rad_to_deg(dw)) <= PARTEI_WENDE_MIN:
+		return 0.0
 	if absf(rad_to_deg(dw)) < TURN_KLEIN:
 		tween.tween_callback(func() -> void: rotation.y = nach)
 		return 0.0

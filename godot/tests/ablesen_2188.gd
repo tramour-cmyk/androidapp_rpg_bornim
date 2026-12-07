@@ -1,0 +1,224 @@
+## 2188.5 (a): Liste jeder Stelle in godot/kampf/, die heute einen Endpunkt einer Figur rechnet, je mit Zeile (Stand cd5d8557a1)
+## und Ersatz (Auftrag 5b: die Figur geht zu ihrem Punkt in mars.arena_punkte, Welt über _ground, die Umkehrung von _arena 937).
+##
+## kampfort.gd
+##   947  arena_punkte_setzen: schreibt die Bildpunkte (_arena der Weltlage) in mars.arena_punkte.
+##        Ersatz: raus; arena_punkte schreibt nur die Ebene (ebene.gd _zurueck 527).
+##   1265 Aufruf vor dem Zug der Regeln.               Ersatz: raus (Regeln lesen nur ihre eigenen Punkte).
+##   1381 Aufruf in jedem Bild ohne Zug.                Ersatz: raus.
+##   1896 Aufruf nach dem Zug, vor ui.refresh.          Ersatz: raus; danach geht jede Figur zu _welt(arena_punkte[id]).
+##   1624 Endpunkt nach einer Meldung: Rudelplatz (_rudel_plaetze) oder _platz_am_gegner (Platz der Reihe).
+##        Ersatz: Ziel = _welt(Arena.punkt(mars, f)); Tote und Fliehende wie heute.
+##   1617 Arena.platz_machen (1526, einer rückt nach hinten).  Ersatz: Punkt der Ebene wie 1624.
+##   1656 _rudel_plaetze mit Arena.rudel_platz 1687.    Ersatz: raus (Endpunkt aus der Ebene).
+##   Start: Figuren stehen auf dem Stellplatz der Reihe.  Ersatz: Start auf _welt(Arena.punkt) (Ebene, start_punkt).
+##
+## figur.gd (Hilfen auf dem Weg; Entfernen der Hilfen selbst ist 2188.4)
+##   1824 Arena.seitlich: Seitschritt, wenn der Weg heim versperrt ist.  Ersatz: Endpunkt bleibt der Ebene-Punkt (home);
+##        der Seitschritt ist nur Zwischenhalt, danach weiter zu home (2188.4 entfernt ihn).
+##   2094 Arena.beiseite: Verbündeter tritt beiseite.  Ersatz wie 1824 (Zwischenhalt, Rückkehr nach home).
+##   2465, 2824, 3059, 3699 Arena.absetzen nach Biss oder Hieb: Endpunkt aus dem Bild.
+##        Ersatz: mars.gd ruft nach dem Nahangriff eines Gegners ebene.absetzen (nie Untote, nie Krogg: Arena.setzt_ab);
+##        figur.gd geht danach zum neuen Ebene-Punkt (home) statt zu ab2/q2/z2.
+##
+## Umgestellt (2188.5 b): 947/1265/1381/1896 raus; 1624/1617/1656 raus, Ziel = _ebene_ort (Meldung „punkte“, mars._say);
+## Start und Hilfe rufen auf _ebene_ort; 2465/2824/3059/3699 Endpunkt = ebene_ziel (figur.gd _ebene_ab); mars.gd _strike ruft
+## ebene.setze_ab; 1824/2094 bleiben Zwischenhalt (2188.4). Arena.rudel_platz und Arena.platz_machen (arena.gd) ohne Aufrufer im Bild,
+## arena.gd nicht in diesem Auftrag (Fund an den Prüfer).
+##
+## Achsen: Ebene (x zum Gegner, arena.gd 49) = kampfort (a, b) aus _stand 976: werte.json start_je_platz trägt genau die
+## Stellplätze (FOES:vorn:0 [1.95, -1.65] = FRONT_M 1.4 + FOE_LEFT_BACK_M 0.55, -(FOE_HALF_M 1.2 + FOE_LEFT_OUT_M 0.45);
+## PARTY:vorn -2.4 = -(FRONT_M + NEAR_M 1.0)); also Welt = _ground(p.x, p.y), Ebene = _arena(Welt), ohne Umrechnung.
+##
+## Prüfung (Auftrag 5c): am echten Kampfort ohne Spieler (Autopilot, wie ansage_597), jeder Probekampf (Probe.FOES) × 5 Seeds,
+## Held und Söldner je Seed andere Klasse. Am Ende jedes Zugs (Regeln fertig, nichts mehr abzuspielen, keine Figur mehr unterwegs):
+## Abstand jeder stehenden Figur (Bodenpunkt) zu ihrem Punkt der Ebene (Arena.punkt, Welt über kampfort._ground) ≤ GRENZE_M; jeder
+## Punkt in mars.arena_punkte ist der, den die Ebene zuletzt hielt (nie aus dem Bild); Seed 1 je Probekampf zweimal: gleiche Punkte.
+## Aufruf: im Ordner godot mit --fixed-fps 30 -s res://tests/ablesen_2188.gd (Exit 0 = gut). ABLESEN_GEGENPROBE=1: im ersten
+## Kampf wird nach dem ersten Zug der Held 0,3 m versetzt, Exit 1. ABLESEN_FOES=WOLVES,RUDEL und ABLESEN_SEEDS=1,2 schränken ein.
+extends SceneTree
+
+const Probe = preload("res://kampf/probe.gd")
+const Arena = preload("res://regeln/arena.gd")
+const GRENZE_M := 0.05
+const DAUER_BILDER := 30 * 240
+const RUHE_MAX := 30 * 12
+const HELD := ["FIGHTER", "ROGUE", "WIZARD", "CLERIC", "FIGHTER"]
+const SOELDNER := ["CLERIC", "FIGHTER", "ROGUE", "WIZARD", "WIZARD"]
+
+var fehler := []
+var kaempfe := 0
+var zuege := 0
+var messungen := 0
+var figuren := {}
+var groesster := [0.0, ""]
+var pruef_punkte := 0   # wie oft mars.arena_punkte gegen die Ebene geprüft
+var bewegt := 0        # wie oft ein Punkt der Ebene sich mit einer Meldung änderte
+var weg_m := 0.0
+var gegenprobe := OS.get_environment("ABLESEN_GEGENPROBE") != ""
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	DisplayServer.window_set_size(Vector2i(1080, 2340))
+	root.size = Vector2i(1080, 2340)
+	var foes: Array = Probe.FOES.keys()
+	if OS.get_environment("ABLESEN_FOES") != "":
+		foes = OS.get_environment("ABLESEN_FOES").split(",")
+	var seeds := [1, 2, 3, 4, 5]
+	if OS.get_environment("ABLESEN_SEEDS") != "":
+		seeds = Array(OS.get_environment("ABLESEN_SEEDS").split(",")).map(func(x: String) -> int: return int(x))
+	for foe in foes:
+		var erst := ""
+		for s in seeds + ([1] if 1 in seeds else []):
+			var spur: String = await _kampf(foe, s, seeds.find(s) if erst == "" or s != 1 else 0)
+			if s == 1 and erst == "":
+				erst = spur
+			elif s == 1:
+				if spur != erst:
+					fehler.append("%s Seed 1: zweiter Lauf andere Punkte" % foe)
+				print("ABLESEN2188 %s Seed 1 zweimal: %s" % [foe, "gleiche Punkte" if spur == erst else "ANDERE Punkte"])
+	for f in fehler.slice(0, 20):
+		print("FEHLER " + f)
+	print("ABLESEN2188 %d Kämpfe, %d Züge, %d Figuren (%d Messungen), größter Abstand %.3f m (%s), %d Verstöße; Punkte der Ebene %d-mal versetzt, zusammen %.1f m; arena_punkte %d-mal gegen die Ebene geprüft" % [kaempfe, zuege,
+			figuren.size(), messungen, groesster[0], groesster[1], fehler.size(), bewegt, weg_m, pruef_punkte])
+	print("ABLESEN2188 " + ("gut" if fehler.is_empty() else "FEHLER"))
+	quit(1 if not fehler.is_empty() else 0)
+
+
+func _kampf(foe: String, s: int, k: int) -> String:
+	seed(s)
+	var p = Probe.new()
+	p.hero_cls = HELD[k % HELD.size()]
+	p.merc_cls = SOELDNER[k % SOELDNER.size()]
+	p.foe = foe
+	root.add_child(p)
+	await process_frame
+	p._start(s)
+	for i in 4:
+		await process_frame
+	var kf = p.fight
+	if kf == null:
+		fehler.append("%s Seed %d: kein Kampf" % [foe, s])
+		p.queue_free()
+		return ""
+	kaempfe += 1
+	for id in ["hero", "merc"]:     # beide wie der Söldner (auch wo der Autopilot gesperrt ist: Boss, wenig Leben)
+		if kf.mars.find(id) != null:
+			kf.mars.find(id).auto = true
+	kf.mars.set_autopilot(true)
+	if not kf.busy:
+		kf.go_on()
+	var spur := []
+	var zug := 0
+	var n := 0
+	var letzter = null
+	var gezeigt = null
+	var vorher := {}
+	var ring_bilder := 0
+	while n < DAUER_BILDER:
+		await process_frame
+		n += 1
+		if not is_same(kf.shown, gezeigt) and kf.shown is Dictionary:     # jede Meldung: ihre Punkte (gleicher Seed, gleiche Punkte)
+			gezeigt = kf.shown
+			spur.append(str(gezeigt.get("punkte", {})))
+			for id in gezeigt.get("punkte", {}):
+				if vorher.has(id) and not (vorher[id] as Vector2).is_equal_approx(gezeigt.punkte[id]):
+					bewegt += 1
+					weg_m += (vorher[id] as Vector2).distance_to(gezeigt.punkte[id])
+				vorher[id] = gezeigt.punkte[id]
+		if not kf.playing and kf.shown is Dictionary and kf.shown.get("actor") != null:
+			letzter = kf.shown.actor
+		# Ende eines Zugs: die nächste Meldung hat einen anderen Handelnden (oder der Kampf ist aus); das Abspielen hält an
+		# (messpause), bis keine Figur mehr geht (höchstens RUHE_MAX Bilder), dann wird gemessen
+		var naechst = null
+		if not kf.playing and not kf.beats.is_empty():
+			var b: Dictionary = kf.beats[0]
+			naechst = b.say.get("actor") if b.has("say") else ("ende" if b.has("done") else null)
+		var aus: bool = kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and kf.beats.is_empty()
+		if letzter != null and ((naechst != null and naechst != letzter) or aus):
+			kf.messpause = true
+			var w := 0
+			while w < RUHE_MAX and _unterwegs(kf):
+				await process_frame
+				w += 1
+				n += 1
+			zug += 1
+			zuege += 1
+			if gegenprobe and kaempfe == 1 and zug == 1:
+				kf.figures["hero"].position += Vector3(0.3, 0, 0)
+				print("ABLESEN2188 Gegenprobe: hero nach dem Zug 0,3 m versetzt")
+			_messen(kf, foe, s, zug, w, letzter)
+			letzter = null
+			kf.messpause = false
+		if aus:
+			break
+		if kf.ring_open:     # der Ring wartet auf den Spieler: nach 3 s ohne Antwort (wie am_zug_565)
+			ring_bilder += 1
+			if ring_bilder > 90:
+				kf._answer_ring("NONE")
+		else:
+			ring_bilder = 0
+		var ruhig: bool = not kf.busy and not kf.playing and kf.beats.is_empty() and not kf.ring_open
+		if ruhig and kf.mars.outcome == "ONGOING":
+			if kf.mars.pilot_next() or kf.mars.set_autopilot(true):
+				kf.go_on()
+	if OS.get_environment("ABLESEN_SCHAU") != "" and kf.mars.ebene != null and "protokoll" in kf.mars.ebene:
+		print("\n".join(kf.mars.ebene.protokoll))
+	print("ABLESEN2188 %s Seed %d (Held %s, Söldner %s): %s nach %d Zügen, %d Bildern" % [foe, s, p.hero_cls, p.merc_cls, kf.mars.outcome, zug, n])
+	if kf.mars.outcome == "ONGOING":
+		print("ABLESEN2188 hängt: busy %s playing %s beats %d ring %s pause %s unterwegs %s" % [kf.busy, kf.playing, kf.beats.size(), kf.ring_open, kf.messpause, _unterwegs(kf)])
+		fehler.append("%s Seed %d: Kampf nach %d Bildern nicht zu Ende" % [foe, s, n])
+	kf.queue_free()
+	p.queue_free()
+	await process_frame
+	return "\n".join(spur)
+
+
+func _unterwegs(kf) -> bool:
+	for fig in kf.figures.values():
+		if fig.visible and not fig.down and fig.dead_at < 0 and (fig.unterwegs() or (fig.tween and fig.tween.is_running())):
+			return true
+	return false
+
+
+func _messen(kf, foe: String, s: int, zug: int, w: int, wer) -> void:
+	var m = kf.mars
+	var pk_e: Dictionary = kf.shown.get("punkte", {})
+	for f in m.fighters():
+		if not pk_e.has(f.id) or kf.shown.hp.get(f.id, 0) <= 0 or f.fled or not kf.figures.has(f.id):
+			continue
+		var fig = kf.figures[f.id]
+		if not fig.visible or fig.down or fig.dead_at >= 0:
+			continue
+		var pk: Vector2 = pk_e[f.id]
+		var ziel: Vector3 = kf._ground(pk.x, pk.y)
+		var d := Vector2(fig.position.x - ziel.x, fig.position.z - ziel.z).length()
+		messungen += 1
+		figuren["%s|%d|%s" % [foe, s, f.id]] = true
+		var wo := "%s Seed %d Zug %d (von %s) %s" % [foe, s, zug, wer, f.id]
+		if d > groesster[0]:
+			groesster = [d, wo]
+		if d > GRENZE_M:
+			fehler.append("%s: %.3f m neben seinem Punkt der Ebene %s (Bild %s, %s)" % [wo, d, pk, kf._arena(fig.position),
+					"noch unterwegs" if w >= RUHE_MAX else "steht"])
+	_punkte_pruefen(kf, foe, s, zug)
+
+
+func _punkte_pruefen(kf, foe: String, s: int, zug: int) -> void:
+	var m = kf.mars
+	# nie liest MARS einen Punkt, den nicht die Ebene schrieb (nur, wenn die Regeln nicht gerade im Hintergrund rechnen)
+	if kf.worker and kf.worker.is_alive():
+		return
+	pruef_punkte += 1
+	for id in m.arena_punkte:
+		# Kampfzweig (07.12.): die Ebene baut ihre Figuren je Handlung aus arena_punkte neu (ebene._sync) und schreibt sie zurück
+		# (_zurueck); geprüft wird, ob die zuletzt gerechneten Figuren der Ebene mit arena_punkte übereinstimmen
+		var ef = m._ebene().finde(id) if m.arena_an else null
+		if ef == null:
+			continue
+		if not (m.arena_punkte[id] as Vector2).is_equal_approx(ef.p):
+			fehler.append("%s Seed %d Zug %d: arena_punkte[%s] = %s nicht von der Ebene (%s)" % [foe, s, zug, id, m.arena_punkte[id], ef.p if ef != null else "-"])
