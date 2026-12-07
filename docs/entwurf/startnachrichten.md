@@ -1,0 +1,64 @@
+# Startnachrichten für die nächsten Sitzungen (Sokrates, 07.12.)
+
+Kopieren, wenn die Sitzung dran ist. Nicht vorher starten. Nr. 1 bekommt vor dem Start Kopf, Profil, Grenzen und Zweig wie Nr. 2.
+
+## 1. Raum und Flucht — erst, wenn Kampf auf `main` ist
+
+```
+Auftrag: Regelseite „Raum und Flucht“ (PROJEKTPLAN.md 2.3, Block „Raum, Flucht, Kamera“, Reihe Schritt 1; Chef 07.12.).
+
+Lies zuerst: PROJEKTPLAN.md 2.3 Block „Raum, Flucht, Kamera“; DESIGN-GEGNER.md 11a; DESIGN-GLUT.md (Kerben, Regeln 2, 3, 4, 13, 18); DESIGN-KAMPF.md 315–363; DESIGN-AKTIONSPUNKTE.md 389–410; LISTE-IDEEN.md „Handgemenge“ (Rückzug mit Option); docs/entwurf/2188-regelseite.md; docs/vorgang/2188.4.md; tools/sim444/werte.json (rand_m, start_je_platz); godot/regeln/ebene.gd (im_rand, flucht).
+
+Liefere docs/entwurf/raum-flucht.md, nur Doku, kein Code:
+1. Rechnung in der Arena 14 × 10 m (bleibt): Platz hinter Held und Gefährten je Eröffnung (normal, Überfall, wir überraschen), Weg zum nächsten Rand, Züge dafür mit den Kerben-Schritten (6/3/0 plus 3 je Kerbe, 0,7 m), Folgen für das Tempo (Runde Wolfsrudel 14,6 s).
+2. Regeln für Zurückweichen als freies Gehen nach hinten, Sackgasse (keine Flucht, Warnung vor dem Bestätigen), Rand als Vieleck mit Lücken als Ausgänge, Hindernisse in der Fläche; je Regel, welche alte Regel sie ersetzt (Fundstelle).
+3. Höchstens fünf Fragen an den Chef, je mit Rat und Begründung (Spielerfreundlichkeit, Taktik, Aufwand). Kurz.
+
+Eigener Zweig; nach main nur mit Wort des Chefs. Zahlen nur belegt (Datei:Zeile oder Befehl mit Ausgabe). Fund außerhalb: melden, nicht beheben.
+```
+
+## 2. Leute am Markt — jetzt startbar (Marktplatz seit 07.12., 17:40 auf `main`)
+
+```
+Du bist die Sitzung „Leute am Markt“. Nenn dich in jeder Nachricht so: „**Leute am Markt** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
+
+Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py, notiz.sh oder meldung.sh. Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat (Chef 07.12., 19:49, Weg C).
+
+PROFIL
+Lies und befolge diese Profile:
+- docs/profile/Welt.md
+- docs/profile/Signatur und Leben.md
+- docs/profile/Figur.md
+- docs/profile/Fremde Inhalte.md
+- docs/profile/Zugang Kaufrepo.md
+Es gilt „Ort fertig“ in docs/DESIGN-ABNAHME.md und docs/DESIGN-STIL.md.
+
+AUFTRAG: Projektplan 4.3, Teilpunkt „Marktplatz überarbeiten“, Rest: Leute mit Tätigkeit
+Der Platz mit drei eigenen Ständen ist fertig und auf main (Chef 07.12., Build 309). Übergabe der Sitzung Marktplatz: docs/entwurf/4.3-markt/OFFEN.md.
+Festgelegt in docs/LISTE-IDEEN.md, Eintrag „Dorfbewohner mit Tätigkeit statt Hin und Her“: Händler am Stand, Junge mit Reifen, zwei Frauen am Brunnen im Gespräch. Mehr nicht in Kapitel 1. Heute kennt der Tagesablauf nur Ort und Umkreis zum Schlendern („3 Schritte vor, 3 zurück“, Chef 23.10.).
+
+VORGEHEN
+1. Bestand: Finde im Code, wo die Dorfbewohner am Markt ihren Tagesablauf bekommen (Dateien, Zeilen). Mach Bilder vom heutigen Stand bei Tag, Blick wie im Spiel.
+2. Kaufrepo: Schalte tramour-cmyk/bornim-kaufmodelle selbst mit add_repo frei. Suche je Tätigkeit passende Bewegungen und Dinge (Reifen, Ware, Gesten im Gespräch). Nenn je Stück das Pack und belege die Lizenz für kommerzielle Nutzung. Ohne belegte Lizenz kein Einbau.
+3. Melde dem Chef und halte an: wer, wo, zu welcher Tageszeit, welche Bewegung; Bilder und Liste. Bau erst nach seinem Wort.
+4. Probe: eine Tätigkeit bauen, kurzer Film an den Chef, halten bis „passt“.
+5. Dann die übrigen; je Tätigkeit Film zur Abnahme.
+6. Beleg je Schritt: Bilder je Sekunde vorher und nachher messen, sie dürfen nicht schlechter werden.
+
+GRENZEN
+- Nicht anfassen ohne Rückfrage: godot/kampf/*, godot/regeln/*, die Tasche und der Laden (menue.gd, ladenschirm.gd), tools/gegenstaende/*, tools/sim444/werte.json. Daran arbeiten die Sitzungen „Kampf“ und „Ausrüstung“.
+- godot/skripte/spiel.gd teilen sich alle. Ändere dort nur, was nötig ist, und nenne es.
+- Zahlen stehen nie im Code, sondern in den Datendateien.
+- Kauf-Rohdateien kommen nie ins Spielrepo. Die Änderung an godot/project.godot aus dem Bau wird nie committet.
+- Spieltexte nur aus der Quelle, nie erfunden; braucht eine Tätigkeit Worte, Entwurf an den Chef.
+- Ein Fund außerhalb des Auftrags wird gemeldet, nicht behoben.
+
+ZWEIG, TEST, MAIN
+- Arbeite auf einem eigenen Zweig claude/markt-leute-….
+- Deine Testbuild-Nummer ist 310: Prüfliste docs/entwurf/t310-markt-leute.md, Bau vom Zweig claude/build-310. Wie das geht, steht im Kopf von tools/pruefliste.py, als Muster dient t309.
+- Bekannt rot, nicht deins: biss_1284, biss_2071, wolf_mess_438, wege_15894, dreh_1072, tod_ragdoll_1215, kerbe_930, kerbe_arena_2152, kerbe_rechnung_930. Alles andere Rote meldest du.
+- Nach main kommt nur, was der Chef gebilligt hat, und nur nach grünem Test.
+- Bestand „In Gebrauch“ für jedes eingebaute Kaufteil nachtragen (wie Marktplatz, d0e8d92).
+
+Melde dich zuerst mit Schritt 1 und 2 und dem Ergebnis, nicht mit einer Ankündigung.
+```

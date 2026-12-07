@@ -1,4 +1,14 @@
 {
+ "77:docs/PROJEKTPLAN.md": {
+  "besitzer": "Arbeitsplaner",
+  "seit": "2026-12-07T17:48+01:00",
+  "text": "alte Dateinamen erwähnt in docs/PROJEKTPLAN.md; neue Namen mit Vorsilbe ROLLE-/DESIGN-/STORY-/LISTE-/ARBEIT-"
+ },
+ "77:docs/entwurf/startnachrichten.md": {
+  "besitzer": "Arbeitsplaner",
+  "seit": "2026-12-07T17:48+01:00",
+  "text": "alte Dateinamen erwähnt in docs/entwurf/startnachrichten.md; neue Namen mit Vorsilbe ROLLE-/DESIGN-/STORY-/LISTE-/ARBEIT-"
+ },
  "969": {
   "besitzer": "Arbeitsplaner",
   "seit": "2026-12-02T21:09+01:00",
@@ -8,13 +18,13 @@
  "groesse:docs/ARBEIT-BETRIEB.md": {
   "besitzer": "Disponent",
   "seit": "2026-12-03T22:50+01:00",
-  "text": "docs/ARBEIT-BETRIEB.md hat 33203 Bytes (Grenze 30000), Erledigtes streichen",
+  "text": "docs/ARBEIT-BETRIEB.md hat 33206 Bytes (Grenze 30000), Erledigtes streichen",
   "vorgang": "2211"
  },
  "regel:ARBEIT-TAGESBERICHT.md:Tagesbericht N Stunden alt (höchstens N ": {
   "besitzer": "Arbeitsplaner",
   "seit": "2026-12-04T09:49+01:00",
-  "text": "ARBEIT-TAGESBERICHT.md: Tagesbericht 79 Stunden alt (höchstens 50, 341 Z1, 448): Perikles setzt ihn neu",
+  "text": "ARBEIT-TAGESBERICHT.md: Tagesbericht 105 Stunden alt (höchstens 50, 341 Z1, 448): Perikles setzt ihn neu",
   "vorgang": "2214"
  }
 }

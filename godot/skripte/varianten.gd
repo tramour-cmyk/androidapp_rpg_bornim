@@ -569,6 +569,57 @@ const V := {
 			]
 		]
 	},
+	"504.markt.obst": {
+		"w": false,
+		"v": [
+			[
+				[
+					"Rüben, Lauch und Äpfel, ein paar davon schon runzlig.",
+					"Turnips, leeks and apples, a few of them already wrinkled."
+				]
+			],
+			[
+				[
+					"Die schönsten Äpfel liegen vorn, die fleckigen hinten.",
+					"The best apples lie in front, the bruised ones in back."
+				]
+			]
+		]
+	},
+	"504.markt.tuch": {
+		"w": false,
+		"v": [
+			[
+				[
+					"Grobes Leinen, Filz und Wolle, gefärbt mit Waid und Zwiebelschalen.",
+					"Coarse linen, felt and wool, dyed with woad and onion skins."
+				]
+			],
+			[
+				[
+					"Ein Ballen dunkelroter Stoff, für einen Bauern zu teuer.",
+					"A bolt of dark red cloth, too costly for a farmer."
+				]
+			]
+		]
+	},
+	"504.markt.kraeuter": {
+		"w": false,
+		"v": [
+			[
+				[
+					"Bündel von Salbei und Thymian hängen kopfüber unter dem Dach.",
+					"Bundles of sage and thyme hang upside down under the roof."
+				]
+			],
+			[
+				[
+					"Zwischen den Kräutern liegen getrocknete Pilze; manche kennt hier keiner beim Namen.",
+					"Among the herbs lie dried mushrooms; some of them no one here can name."
+				]
+			]
+		]
+	},
 	"504.garrick.krogg": {
 		"w": false,
 		"v": [
