@@ -2098,11 +2098,27 @@ func _done() -> void:
 		# 870.5: Heldenstufe nach BRS (progress „stand“, Brs.neuer_stand) und Gebiet für den Erfahrungstopf (progress „gebiet“)
 		reward = Lohn.reward(mars, progress.get("stand", {}), mars.dice, String(progress.get("gebiet", "")),
 			beute.call(mars) if beute.is_valid() else [], ohne_folgen)     # 644a A, 633: die Welt liest Stufe und Boss der besiegten Gegner
+		_abnutzung_zeilen()
 		_sieg_klang()
 	if mars.outcome == "ONGOING" and mars.pilot_next():
 		go_on()
 	ui.refresh()
 	ui.panel_passt.call_deferred()     # 709: was während des Zugs an der Höhe des Kastens geschah
+
+
+## 3.5 Ausrüstung (Chef 07.12. über Sokrates): was dieser Kampf an Abnutzung bringt, je eine eigene Zeile unter der Beute; Abnutzung
+## (regeln/abnutzung.gd) kommt mit dem Zweig Ausrüstung, bis dahin nichts; der Held nach BRS ist spiel.gd „werte“
+func _abnutzung_zeilen() -> void:
+	if not ResourceLoader.exists("res://regeln/abnutzung.gd") or not is_inside_tree():
+		return
+	var sc := get_tree().current_scene
+	var hw: Variant = sc.get("werte") if sc != null else null
+	if hw == null:
+		return
+	if not reward.has("lines"):
+		reward["lines"] = []
+	for z: Variant in load("res://regeln/abnutzung.gd").sieg_zeilen(hw):
+		reward["lines"].append(Sprache.t(z))
 
 
 ## 939 (alt BattleScreen 523, 587): zum Lohn epische Beute (ab EPIC), sonst Beute, sonst Münzen; ein Stufenaufstieg danach wie
