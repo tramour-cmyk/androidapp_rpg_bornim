@@ -230,7 +230,48 @@ func _figur(art: String, o) -> void:
 		art, halt, sx, lo.x, hi.x, vorn, lo.y, r, absf(sx - sz), "quer" if sx >= sz else "laengs", vorn,
 		(mit[1] as Vector2).y, (mit[0] as Vector2).x, (mit[1] as Vector2).x, heute, absf(o.scale.x)])
 	print("FORMX %s schwanz %s" % [art, schw])
+	_ruhe(art, o, nz["koerper"], vorn)
 	_angriffe(art, o, vorn)
+
+
+## 2188.4 Sichtung (Chef 07.12., 17:04, Punkt 7, wolf_mess_438 „Wolf in Wolf“): die Form über alle Ruhehaltungen, der größte Umriss gilt;
+## vorn bleibt die Kampfhaltung (Reichweiten der Angriffe aus der Kampfhaltung, Spitze minus vorn): Zeile FORMRUHE
+const RUHE := ["Kampfstehen", "SS_IdleCombat", "Pro_Sword_Idle", "Stehen", "Ruhelage", "Lefzen", "Umsehen", "Hocke", "HockeKnurren",
+	"HockeHecheln", "HockeUmsehenL", "HockeUmsehenR"]
+func _ruhe(art: String, o, kampf_pts: Array, vorn_kampf: float) -> void:
+	var pts: Array = kampf_pts.duplicate()
+	var hs: Array = []
+	var hs_pts := {}
+	var skh = o._find(o.model, "Skeleton3D")
+	for h in RUHE:
+		if not _halte(o, h):
+			continue
+		hs.append(h)
+		var lz: float = o.anim.get_animation(h).length
+		for i in 8:
+			o.anim.seek(lz * i / 8.0, true)
+			if skh:
+				skh.force_update_all_bone_transforms()
+			var nk: Array = _netz(o)["koerper"]
+			pts.append_array(nk)
+			if OS.get_environment("RUHE_JE") != "" and i == 0:
+				hs_pts[h] = []
+			if OS.get_environment("RUHE_JE") != "":
+				hs_pts[h].append_array(nk)
+	for h in hs_pts:
+		var kh := _kasten(hs_pts[h])
+		print("RUHEJE %s %s x %.2f..%.2f z %.2f..%.2f" % [art, h, (kh[0] as Vector2).x, (kh[1] as Vector2).x, (kh[0] as Vector2).y, (kh[1] as Vector2).y])
+	var kb := _kasten(pts)
+	var lo: Vector2 = kb[0]
+	var hi: Vector2 = kb[1]
+	if lo.x == INF:
+		return
+	var sx := hi.x - lo.x
+	# vorn bleibt die Kampfhaltung; die Länge reicht von vorn bis zur hintersten Stelle aller Ruhehaltungen
+	var sz := vorn_kampf - lo.y
+	var r := 0.5 * minf(sx, sz)
+	print("FORMRUHE %s haltungen %s | breite %.2f (x %.2f..%.2f) vorn %.2f (ruhe %.2f) hinten %.2f -> kapsel r %.2f laenge %.2f achse %s vorn %.2f" % [
+		art, ",".join(hs), sx, lo.x, hi.x, vorn_kampf, hi.y, lo.y, r, absf(sx - sz), "quer" if sx >= sz else "laengs", vorn_kampf])
 
 
 func _angriffe(art: String, o, vorn: float) -> void:
