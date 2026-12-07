@@ -54,3 +54,27 @@ Entwurf Ausrüstung, 06.12.; Projektplan 2.9 (Tragkraft) und 3.5 (Abnutzung und 
 `[3.5.borin.gold]` (Gold reicht nicht für alles) Ohne Gold kein Hammer. Komm wieder, wenn du's hast. / EN: No gold, no hammer. Come back when you have it.
 
 `[3.5.borin.magisch]` (ein Stück episch oder göttlich; die übrigen repariert er) Das da ist Zauberkram. Davon lass ich die Finger. / EN: That one's spellwork. I keep my hands off it.
+
+## Weitere Wortlaute Borin (Entwurf 07.12., gilt erst nach dem Ja des Chefs)
+
+Nach `DESIGN-STIL.md` 504 braucht jede Zeile, die der Spieler öfter hört, drei Wortlaute (Befund 07.12., Chef über Sokrates 11:28: je zwei weitere entwerfen). Der erste Wortlaut ist der oben stehende.
+
+`[3.5.borin.angebot.2]` Zeig mal her. Hm. {gold} Gold, dann hält's wieder. / EN: Let me see. Hm. {gold} gold, and it'll hold again.
+
+`[3.5.borin.angebot.3]` Wer hat dich so zugerichtet? Dein Zeug, mein ich. {gold} Gold. / EN: Who knocked you about like that? Your gear, I mean. {gold} gold.
+
+`[3.5.borin.fertig.2]` Fertig. Ehrliche Arbeit. Mach sie nicht gleich wieder kaputt. / EN: Done. Honest work. Don't wreck it again straight away.
+
+`[3.5.borin.fertig.3]` Hrmpf. Hält wieder. Länger als du, wenn du so weitermachst. / EN: Hrmph. It holds again. Longer than you will, the way you're going.
+
+`[3.5.borin.nichts.2]` Alles heil. Was willst du dann von mir? / EN: All in one piece. So what do you want from me?
+
+`[3.5.borin.nichts.3]` Da ist kein Kratzer, über den ich reden würde. Geh kämpfen. / EN: Not a scratch worth talking about. Go and fight something.
+
+`[3.5.borin.gold.2]` Mein Hammer schlägt nicht umsonst. Komm mit vollem Beutel wieder. / EN: My hammer doesn't swing for free. Come back with a full purse.
+
+`[3.5.borin.gold.3]` Hrmpf. Für Luft und gute Worte flick ich nichts. / EN: Hrmph. I don't mend for air and kind words.
+
+`[3.5.borin.magisch.2]` Runen. Nein. Bring das zu einem, der so was versteht. / EN: Runes. No. Take that to someone who understands such things.
+
+`[3.5.borin.magisch.3]` Das Ding summt. Ich fass nichts an, was summt. / EN: That thing hums. I don't touch anything that hums.

@@ -28,10 +28,15 @@ static func rufstufe(_wer: String) -> String: return "Fremd"
 static func preis_stueck(g: Dictionary) -> float:
 	return float(Beute.preis(g)) * float(w().get("handwerker_anteil", 0.3)) * (100.0 - Abnutzung.punkte(g)) / 100.0
 
-## Angebot des Handwerkers [wer]: {"stuecke": was er repariert, "preis": Gold (aufgerundet), "magisch": ob etwas Magisches liegen bleibt}
+## Preis eines Stuecks beim Handwerker [wer] in Gold, mit Nachlass der Rufstufe, aufgerundet
+static func preis(g: Dictionary, wer := "borin") -> int:
+	var rabatt := float(w().get("ruf_rabatt", {}).get(rufstufe(wer), 0.0))
+	return ceili(preis_stueck(g) * (1.0 - rabatt) - 0.0001)
+
+## Angebot des Handwerkers [wer]: {"stuecke": was er repariert, "preis": Summe der Stueckpreise, "magisch": ob Magisches liegen bleibt}
 static func angebot(hw: BrsHeld, z: Zustand, wer := "borin") -> Dictionary:
 	var st: Array = []
-	var summe := 0.0
+	var summe := 0
 	var mag := false
 	for g: Dictionary in alle_stuecke(hw, z):
 		if not braucht(g): continue
@@ -39,16 +44,22 @@ static func angebot(hw: BrsHeld, z: Zustand, wer := "borin") -> Dictionary:
 			mag = true
 			continue
 		st.append(g)
-		summe += preis_stueck(g)
-	var rabatt := float(w().get("ruf_rabatt", {}).get(rufstufe(wer), 0.0))
-	return {"stuecke": st, "preis": ceili(summe * (1.0 - rabatt) - 0.0001) if not st.is_empty() else 0, "magisch": mag}
+		summe += preis(g, wer)
+	return {"stuecke": st, "preis": summe, "magisch": mag}
 
 ## „Alles reparieren“: zahlt und setzt alles aus dem Angebot auf 100; false, wenn das Gold nicht reicht (dann bleibt alles)
 static func alles(hw: BrsHeld, z: Zustand, wer := "borin") -> bool:
 	var a := angebot(hw, z, wer)
-	if z.gold < int(a["preis"]): return false
+	if (a["stuecke"] as Array).is_empty() or z.gold < int(a["preis"]): return false
 	z.gold -= int(a["preis"])
 	for g: Dictionary in a["stuecke"]: g.erase("haltbar")
+	return true
+
+## ein Stueck (Chef 07.12. ueber Sokrates 11:28: Einzelreparatur): zahlt und setzt es auf 100; false, wenn das Gold nicht reicht
+static func einzeln(z: Zustand, g: Dictionary, wer := "borin") -> bool:
+	if not braucht(g) or magisch(g) or z.gold < preis(g, wer): return false
+	z.gold -= preis(g, wer)
+	g.erase("haltbar")
 	return true
 
 ## Reparaturset: welche Stuecke es heben kann (unter set_bis)

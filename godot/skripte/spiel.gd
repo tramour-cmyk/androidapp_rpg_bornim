@@ -1193,10 +1193,12 @@ func weiter() -> void:
 				zustand.setze(String(c["flagge"]))
 				if String(c["flagge"]) == Geschichte.BARRIER_OPEN: klang("effekt", ["door"])   # 636 Game.kt SetFlag: Schlagbaum auf mit Türgeräusch
 				flaggen_neu()
-			"reparatur", "reparieren":   # 3.5: Borin repariert (Geschichte.reparatur_befehle, Reparatur.alles)
-				var rb: Array = Geschichte.reparatur_befehle(held_werte(), zustand, String(c.get("wer", "borin"))) if String(c["art"]) == "reparatur" \
-					else Geschichte.reparieren_befehle(held_werte(), zustand, String(c.get("wer", "borin")))
+			"reparatur":   # 3.5: Borin repariert (Geschichte.reparatur_befehle), danach die Liste
+				var rb: Array = Geschichte.reparatur_befehle(held_werte(), zustand, String(c.get("wer", "borin")))
 				for i in range(rb.size() - 1, -1, -1): szene.push_front(rb[i])
+			"reparatur_liste":   # 3.5 (Chef 07.12.): Liste „Was flicken?“ mit Einzelreparatur; die Szene geht weiter, wenn sie zu ist
+				oeffne_reparatur(String(c.get("wer", "borin")))
+				return
 			"flagge_weg":   # 1160: Morwens neues Bündel (Geschichte.SMOKE_DUE)
 				zustand.flaggen.erase(String(c["flagge"]))
 			"variante":   # 504.1: Wortlaut gehoert (Skript.variante)
@@ -1944,6 +1946,23 @@ func oeffne_laden(waren: Array, brauen: bool, nur_vorraete := false) -> void:
 		var auf := zustand.fert_notiz()   # 471: „Handeln ↑ 3“ nach dem Laden
 		if auf != "": ui.kurz(auf)
 		_steht_auf(held.kachel))
+
+# 3.5: Borins Liste ueber allem wie der Laden; zu: sein Satz danach, dann weiter
+var reparatur_schirm: ReparaturSchirm
+func oeffne_reparatur(wer: String) -> void:
+	held.halt()
+	held.richtung = Vector3.ZERO
+	var ebene := CanvasLayer.new()
+	ebene.layer = 40
+	add_child(ebene)
+	reparatur_schirm = ReparaturSchirm.new(held_werte(), zustand, wer)
+	ebene.add_child(reparatur_schirm)
+	reparatur_schirm.zu.connect(func(rep: bool):
+		ebene.queue_free()
+		reparatur_schirm = null
+		var nb: Array = Geschichte.nach_liste_befehle(rep, held_werte(), zustand, wer)
+		for i in range(nb.size() - 1, -1, -1): szene.push_front(nb[i])
+		weiter())
 
 func zeige_zeilen(z: Array) -> void:
 	held.halt()

@@ -594,7 +594,8 @@ const BORIN_REP := {
 static func mit_gold(t: Dictionary, gold: int) -> Dictionary:
 	return {"de": String(t["de"]).replace("{gold}", str(gold)), "en": String(t["en"]).replace("{gold}", str(gold))}
 
-## 3.5: was Borin auf „Kannst du mein Zeug flicken?“ sagt, mit dem Knopf „Alles reparieren“
+## 3.5: was Borin auf „Kannst du mein Zeug flicken?“ sagt; danach die Liste „Was flicken?“ (ReparaturSchirm, Chef 07.12. ueber
+## Sokrates 11:28: Einzelreparatur, „Alles reparieren“ oben)
 static func reparatur_befehle(hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
 	var k := Skript.new()
 	var a := Reparatur.angebot(hw, s, wer)
@@ -603,11 +604,15 @@ static func reparatur_befehle(hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
 		return k.befehle
 	k.say_t(borin, mit_gold(BORIN_REP["angebot"], int(a["preis"])))
 	if bool(a["magisch"]): k.say_t(borin, BORIN_REP["magisch"])
-	k.knopf(mit_gold(BORIN_REP["alles"], int(a["preis"])), [{"art": "reparieren", "wer": wer}])
+	k.befehle.append({"art": "reparatur_liste", "wer": wer})
 	return k.befehle
 
-## 3.5: nach „Alles reparieren“: gezahlt und fertig, oder das Gold reicht nicht
-static func reparieren_befehle(hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
+## 3.5: nach der Liste: etwas repariert: „Wie neu“; nichts und kein Stueck bezahlbar: „Ohne Gold kein Hammer“; sonst still
+static func nach_liste_befehle(repariert: bool, hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
 	var k := Skript.new()
-	k.say_t(borin, BORIN_REP["fertig"] if Reparatur.alles(hw, s, wer) else BORIN_REP["gold"])
+	if repariert: k.say_t(borin, BORIN_REP["fertig"])
+	else:
+		var a := Reparatur.angebot(hw, s, wer)
+		if not (a["stuecke"] as Array).is_empty() and (a["stuecke"] as Array).all(func(g: Dictionary) -> bool: return s.gold < Reparatur.preis(g, wer)):
+			k.say_t(borin, BORIN_REP["gold"])
 	return k.befehle

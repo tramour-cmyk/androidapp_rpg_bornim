@@ -34,7 +34,9 @@ func _init() -> void:
 	var soll := ceili(Beute.preis(schwert) * 0.3 * 0.6 - 0.0001)
 	var a := Reparatur.angebot(hw, z)
 	pruefe("Preis Schwert auf 40", int(a["preis"]), soll)
-	pruefe("Angebot und Knopf", texte(Geschichte.reparatur_befehle(hw, z)), ["Hrmpf. Zeig her. Für %d Gold ist alles wie neu." % soll, "Alles reparieren (%d Gold)" % soll])
+	var rb := Geschichte.reparatur_befehle(hw, z)
+	pruefe("Angebot", texte(rb), ["Hrmpf. Zeig her. Für %d Gold ist alles wie neu." % soll])
+	pruefe("danach die Liste", String(rb[-1]["art"]), "reparatur_liste")
 	# Tasche zaehlt mit, Magisches nicht
 	z.beutel.append({"uid": 2, "base": "chain_shirt", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "haltbar": 90.0})
 	z.beutel.append({"uid": 3, "base": "dagger", "rarity": "EPIC", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "haltbar": 10.0})
@@ -42,14 +44,42 @@ func _init() -> void:
 	pruefe("zwei Stuecke, Episches nicht", (a["stuecke"] as Array).size(), 2)
 	pruefe("magisch gemerkt", bool(a["magisch"]), true)
 	var t := texte(Geschichte.reparatur_befehle(hw, z))
-	pruefe("Zauberkram genannt", t.size() == 3 and t[1] == Sprache.t(Geschichte.BORIN_REP["magisch"]), true)
+	pruefe("Zauberkram genannt", t.size() == 2 and t[1] == Sprache.t(Geschichte.BORIN_REP["magisch"]), true)
+	pruefe("Summe der Stueckpreise", int(a["preis"]), Reparatur.preis(schwert) + Reparatur.preis(z.beutel[0]))
 	# Gold reicht nicht: nichts passiert
 	z.gold = int(a["preis"]) - 1
-	pruefe("zu wenig Gold", texte(Geschichte.reparieren_befehle(hw, z)), [Sprache.t(Geschichte.BORIN_REP["gold"])])
+	pruefe("alles: zu wenig Gold", Reparatur.alles(hw, z), false)
 	pruefe("Schwert unveraendert", Abnutzung.punkte(schwert), 40.0)
-	# Gold reicht: gezahlt, wie neu
-	z.gold = int(a["preis"]) + 5
-	pruefe("fertig", texte(Geschichte.reparieren_befehle(hw, z)), [Sprache.t(Geschichte.BORIN_REP["fertig"])])
+	# Liste (Chef 07.12. ueber Sokrates 11:28): oben alles, dann je Stueck; was das Gold nicht deckt, grau
+	var rs := ReparaturSchirm.new(hw, z)
+	root.add_child(rs)
+	if rs.offen == null: rs.baue()
+	var frei := 0
+	var grau := 0
+	for c in rs.get_children(true) + rs.find_children("*", "PanelContainer", true, false):
+		if c.has_meta("frei"):
+			if bool(c.get_meta("frei")): frei += 1
+			else: grau += 1
+	pruefe("Liste: alles grau, beide Stuecke frei", [frei, grau], [2, 1])
+	var ergebnis := [null]
+	rs.zu.connect(func(r: bool): ergebnis[0] = r)
+	rs.schliesse()
+	pruefe("Liste zu meldet", ergebnis[0], false)
+	pruefe("nichts repariert, Stuecke bezahlbar: still", texte(Geschichte.nach_liste_befehle(false, hw, z)), [])
+	var gold_vorher := z.gold
+	z.gold = 0
+	pruefe("nichts bezahlbar: ohne Gold kein Hammer", texte(Geschichte.nach_liste_befehle(false, hw, z)), [Sprache.t(Geschichte.BORIN_REP["gold"])])
+	z.gold = gold_vorher
+	# einzeln: nur das Schwert
+	var vor := z.gold
+	pruefe("einzeln", Reparatur.einzeln(z, schwert), true)
+	pruefe("einzeln bezahlt", z.gold, vor - soll)
+	pruefe("Schwert wie neu", Abnutzung.punkte(schwert), 100.0)
+	schwert["haltbar"] = 40.0
+	# alles: gezahlt, wie neu
+	z.gold = int(Reparatur.angebot(hw, z)["preis"]) + 5
+	pruefe("alles", Reparatur.alles(hw, z), true)
+	pruefe("fertig", texte(Geschichte.nach_liste_befehle(true, hw, z)), [Sprache.t(Geschichte.BORIN_REP["fertig"])])
 	pruefe("Gold abgezogen", z.gold, 5)
 	pruefe("Schwert wie neu", Abnutzung.punkte(schwert), 100.0)
 	pruefe("Kette wie neu", Abnutzung.punkte(z.beutel[0]), 100.0)

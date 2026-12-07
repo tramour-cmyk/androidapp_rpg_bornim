@@ -625,15 +625,18 @@ func tippbar(c: Control, was: Callable) -> void:
 # Knoepfe [Text, Tat, an?]: der letzte „Abbrechen“/„Schliessen“/„Zurueck“ links unten (Nebenwahl), der erste rechts unten
 # (Hauptwahl, Wegwerfen/Loeschen in Warnfarbe), weitere in Reihen darueber (Gefahr links, sonst rechts); ein einzelnes „OK“ ist ein
 # Fenster ohne Wahl: „‹ SCHLIESSEN“ links. Rueckfragen (Titel mit „?“) mittig, Text ab vier Zeilen linksbuendig
-func dialog(titel: String, farbe: Color, zeilen: Array, knoepfe: Array) -> Control:
-	var schleier := Rueckfrage.schleier(self)   # 526: Tippen daneben und Android-Zurück wie „Abbrechen“ (416.1)
+func dialog(titel: String, farbe: Color, zeilen: Array, knoepfe: Array) -> Control: return fenster(self, titel, farbe, zeilen, knoepfe)
+
+## das Fenster (549a) ueber [host], auch ausserhalb des Menues (3.5: Borins Liste „Was flicken?“, ReparaturSchirm)
+static func fenster(host: Control, titel: String, farbe: Color, zeilen: Array, knoepfe: Array) -> Control:
+	var schleier := Rueckfrage.schleier(host)   # 526: Tippen daneben und Android-Zurück wie „Abbrechen“ (416.1)
 	schleier.color = Color.BLACK   # 549a: ganz deckend, nichts scheint durch
 	var mitte := Spielstaende.oben()   # 557a B: Titel in derselben Hoehe wie auf jedem Schirm
 	schleier.add_child(mitte)
 	var v := VBoxContainer.new()
 	v.name = "Fenster"
 	v.add_theme_constant_override("separation", int(10 * DP))
-	v.custom_minimum_size.x = get_viewport_rect().size.x - 48 * DP
+	v.custom_minimum_size.x = host.get_viewport_rect().size.x - 48 * DP
 	mitte.add_child(Rueckfrage.halte(v))   # 526: Tippen ins Fenster schliesst nicht
 	var frage := titel.strip_edges().ends_with("?")
 	v.add_child(Menue.dialog_kopf(titel, farbe, zeilen, frage))
