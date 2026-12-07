@@ -68,7 +68,7 @@ func _init() -> void:
 	pruefe("nichts repariert, Stuecke bezahlbar: still", texte(Geschichte.nach_liste_befehle(false, hw, z)), [])
 	var gold_vorher := z.gold
 	z.gold = 0
-	pruefe("nichts bezahlbar: ohne Gold kein Hammer", texte(Geschichte.nach_liste_befehle(false, hw, z)), [Sprache.t(Geschichte.BORIN_REP["gold"])])
+	pruefe("nichts bezahlbar: ohne Gold kein Hammer", texte(Geschichte.nach_liste_befehle(false, hw, z)), [Sprache.t(Geschichte.BORIN_REP["gold"]), Sprache.t(Geschichte.BORIN_REP["antwort"])])   # Chef 07.12., 19:57: Borins Knopf erscheint wieder
 	z.gold = gold_vorher
 	# einzeln: nur das Schwert
 	var vor := z.gold
@@ -79,7 +79,7 @@ func _init() -> void:
 	# alles: gezahlt, wie neu
 	z.gold = int(Reparatur.angebot(hw, z)["preis"]) + 5
 	pruefe("alles", Reparatur.alles(hw, z), true)
-	pruefe("fertig", texte(Geschichte.nach_liste_befehle(true, hw, z)), [Sprache.t(Geschichte.BORIN_REP["fertig"])])
+	pruefe("fertig", texte(Geschichte.nach_liste_befehle(true, hw, z)), [Sprache.t(Geschichte.BORIN_REP["fertig"]), Sprache.t(Geschichte.BORIN_REP["antwort"])])   # Chef 07.12., 19:57: Borins Knopf erscheint wieder
 	pruefe("Gold abgezogen", z.gold, 5)
 	pruefe("Schwert wie neu", Abnutzung.punkte(schwert), 100.0)
 	pruefe("Kette wie neu", Abnutzung.punkte(z.beutel[0]), 100.0)
@@ -115,10 +115,12 @@ func _init() -> void:
 	var vorher := -1
 	for n in 12:
 		var bf := Geschichte.nach_liste_befehle(true, hw, zz)
-		var wahl := int(bf[-1]["wahl"])
+		var vb: Dictionary = bf.filter(func(c): return String(c["art"]) == "variante")[0]
+		var wahl := int(vb["wahl"])
 		if n == 0: pruefe("Wortlaut 1 zuerst", wahl, 0)
 		if wahl == vorher: pruefe("nicht zweimal derselbe", wahl, -1)
-		pruefe("Marke", String(bf[-1]["marke"]), "3.5.borin.fertig")
+		pruefe("Marke", String(vb["marke"]), "3.5.borin.fertig")
+		if n == 0: pruefe("danach wieder Borins Knopf", bf[-1].get("dann", []), [{"art": "reparatur", "wer": "borin"}])
 		gesehen[wahl] = true
 		vorher = wahl
 		zz.varianten["3.5.borin.fertig"] = [n + 1, wahl]

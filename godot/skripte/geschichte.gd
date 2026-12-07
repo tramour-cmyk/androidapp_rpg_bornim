@@ -642,4 +642,6 @@ static func nach_liste_befehle(repariert: bool, hw: BrsHeld, s: Zustand, wer := 
 		var a := Reparatur.angebot(hw, s, wer)
 		if not (a["stuecke"] as Array).is_empty() and (a["stuecke"] as Array).all(func(g: Dictionary) -> bool: return s.gold < Reparatur.preis(g, wer)):
 			borin_sagt(k, s, "gold")
+	# Chef 07.12., 19:57: danach erscheinen Borins Knoepfe wieder, das Gespraech laeuft weiter (unter Borins Zeile; ohne Zeile endet es)
+	if not k.befehle.is_empty(): k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": wer}])
 	return k.befehle
