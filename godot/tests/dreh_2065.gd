@@ -99,6 +99,12 @@ func _flanke(kf, g: String, fid) -> void:
 			if kf.mars._ebene_an():
 				var vorn: Vector3 = f.position + Vector3(sin(f.rotation.y), 0.0, cos(f.rotation.y))
 				kf.mars._ebene().blicke[str(fid)] = (kf._arena(vorn) - kf._arena(f.position)).angle()
+				# Lauf 47896340147 (SPIDER +120°, RATS −60°): die Figur der Ebene vom vorigen Zug hielt den alten Blick, _sync schrieb ihn
+				# zurück in blicke, eine spätere Drehung der Ebene drehte den Wolf 85° vom Helden weg
+				var ef: Variant = kf.mars._ebene().finde(str(fid))
+				if ef != null:
+					ef.blick = kf.mars._ebene().blicke[str(fid)]
+					ef.p = kf.mars.arena_punkte[str(fid)]
 			kf.platz_eigen[fid] = Mars.FRONT
 			f.aim = null
 			f.announce(f.angesagt, h)

@@ -3858,13 +3858,16 @@ func strike(other, e: Dictionary) -> int:
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
 static var EBENE_BLICK_IM_GEHEN := false     # Blick der Ebene je Schritt im Gehen: gab Querlauf (wege_15894 quer 9); die Ebene prüft dafür die Gehrichtung mit (ebene.gd schritt)
 const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
-## 2188.4 Sichtung: geht ein anderer gerade im Hieb oder Anlauf näher als NACHBAR_M an dieser Figur vorbei?
-const STOSS_NAH_M := 2.5
+## 2188.4 Sichtung: geht ein anderer gerade im Hieb oder Anlauf so nah an dieser Figur vorbei, dass ihre Drehung ihn streifen könnte
+## (Kreis der Drehung: halbe Länge plus Halbmesser, dazu sein Halbmesser und STOSS_RAND_M)? dreh_1072 (Lauf 47896340147: die Ratte
+## blieb 55° neben dem Helden, der 1,35 m an ihr vorbei stieß; mit 2,5 m fest)
+const STOSS_RAND_M := 0.1
 func _nachbar_stoesst() -> bool:
 	if not _ebene_bild() or not "figures" in kampfort:
 		return false
+	var kreis := 0.5 * kapsel_laenge() + umriss_r() + STOSS_RAND_M
 	for o: Variant in kampfort.figures.values():
-		if o != self and is_instance_valid(o) and not o.down and o.gang in ["hieb", "anlauf"] and o.position.distance_to(position) < STOSS_NAH_M:
+		if o != self and is_instance_valid(o) and not o.down and o.gang in ["hieb", "anlauf"] and Vector2(o.position.x - position.x, o.position.z - position.z).length() < kreis + o.umriss_r():
 			return true
 	return false
 
@@ -4014,8 +4017,9 @@ func _ebene_wende(von: float, nach: float) -> float:
 	# (drehschritt_2199: sonst glitt oder sprang der Rumpf vor dem Angriff ohne Schritte)
 	if fighter.monster == null and _wende_da() and absf(rad_to_deg(dw)) <= PARTEI_WENDE_MIN:
 		return 0.0
+	# drehschritt_2199 (Lauf 47896340147: Wölfe in Hocke 1,2–2,4° in einem Bild ohne Tritte): ein Rest unter TURN_KLEIN bleibt
+	# stehen wie in _turn, der Hals blickt
 	if absf(rad_to_deg(dw)) < TURN_KLEIN:
-		tween.tween_callback(func() -> void: rotation.y = nach)
 		return 0.0
 	# 2188.4 Funde 305 (1): die Drehung ist ab [von] gebaut; der Weg davor (lerp_angle) endet oft 2π daneben (-3,19 statt 3,09), die
 	# Drehung lief dann einmal ganz herum (Ratte 372° in 6 Bildern). Gleicher Winkel, nahe [von]
@@ -4025,6 +4029,16 @@ func _ebene_wende(von: float, nach: float) -> float:
 			var td := maxf(rad_to_deg(absf(dw)) / PARTEI_DREH_VOR_DPS, PARTEI_WENDE_MIN_S)
 			var dir := Vector3(sin(nach), 0.0, cos(nach))
 			tween.tween_callback(func() -> void: _drehe_vor(dir, td))
+			# blick_2179 (Lauf 47896340147: Söldner am Ende des Wegs 8,5°, Drehen_R nach 0,26 von 0,97 s abgebrochen, der Weg endete
+			# mit Stehen): der Weg wartet bis zum Ende des Drehteils
+			var dauer := td
+			var n := _wende_von(dw)
+			if n != "" and anim != null:
+				var k: PackedFloat32Array = _wende_kurve[n]
+				var dps := rad_to_deg(absf(dw)) / maxf(td * 0.9, 0.05)
+				var sp := clampf(anim.get_animation(n).length * dps / absf(rad_to_deg(k[k.size() - 1])), 0.7, 2.0)
+				dauer = maxf(td, _drehteil_ende(n) / sp + 1.0 / 30.0)
+			td = dauer
 			tween.tween_interval(td)
 			tween.tween_callback(func() -> void: rotation.y = nach; blick_soll = NAN)
 			return td
