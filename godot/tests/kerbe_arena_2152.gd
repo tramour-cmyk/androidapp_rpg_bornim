@@ -74,7 +74,7 @@ func _held(o := {}) -> Mars.Fighter:
 		"schild": {}, "faehigkeiten": o.get("zauber", []), "waffe": {"gruppe": waffe, "art": W.waffen[waffe].art}, "leben": int(o.get("leben", 500)),
 		"mana": 40, "volk": "Mensch"}
 	var sheet: Dictionary = (tab.probe.FIGHTER.hero.hero as Dictionary).duplicate(true)
-	sheet.main = {"id": "x", "de": "x", "en": "x", "atk": 0, "dmg": [1, 4, 0], "ranged": W.waffen[waffe].art == "fern", "reach": false, "two": false, "type": "SLASHING"}
+	sheet.main = {"id": String(o.get("id", "x")), "de": "x", "en": "x", "atk": 0, "dmg": [1, 4, 0], "ranged": W.waffen[waffe].art == "fern", "reach": false, "two": false, "type": "SLASHING"}
 	sheet.second = null
 	sheet.level = k.stufe
 	sheet.skills = []
@@ -150,6 +150,12 @@ func _vv(h, g) -> float:
 func _setze(m: Mars, h, g, felder: float) -> void:
 	var d := (_p(m, g) - _p(m, h)).normalized()
 	m.arena_punkte[g.id] = _p(m, h) + d * (_vv(h, g) + _nah_m(h, g) + felder * m.gk.feld_m())
+
+
+## Stellt [g] auf [meter] über nah zum Helden [h], in der Richtung seines Punkts
+func _setze_m(m: Mars, h, g, meter: float) -> void:
+	var d := (_p(m, g) - _p(m, h)).normalized()
+	m.arena_punkte[g.id] = _p(m, h) + d * (_vv(h, g) + _nah_m(h, g) + meter)
 
 
 # ---------------------------------------------------------------- Ebene (2188.4 C, Chef 06.12., Testbuild 307)
@@ -244,7 +250,7 @@ func _r3() -> void:
 	var pg := _p(m, g)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "loesen": true, "haltung": Kerbe.WEHR})
-	ok("Regel 3", not _nah_e(m, h, g) and absf(a.distance_to(_p(m, h)) - m.gk.feld_m()) < EPS and _p(m, g) == pg and int(h.gl.bereit) == 2,
+	ok("Regel 3", not _nah_e(m, h, g) and absf(a.distance_to(_p(m, h)) - Kerbe.feld_ebene_m()) < EPS and _p(m, g) == pg and int(h.gl.bereit) == 2,
 		"Lösen: der Held geht ein Feld (%.2f m) aus der Reichweite, der Langsame bleibt stehen, Rest 2" % a.distance_to(_p(m, h)))
 	_treffer(1)
 	for wehr in [false, true]:
@@ -282,14 +288,14 @@ func _r4() -> void:
 
 ## Regel 7 (mit 8): Wachschuss vor jedem Feld in Schussweite, je Kerbe einer; Gegenschlag vor dem Stück in die Reichweite; tötet die
 ## Antwort oder lässt sie taumeln, bricht der Weg ab. 2188.4 (C): der Weg geht in Feldern der Ebene (kerbe_weg_schritte Schritte, Drehen
-## kostet Schritte, darum nicht immer _fe() lang); die Schussweite bleibt nah + schuss_felder × feld_m (kerbe.gd schuss_m); die Grenze der
+## kostet Schritte, darum nicht immer _fe() lang); die Schussweite ist nah + schuss_felder × Feld der Ebene (kerbe.gd schuss_m, Chef 07.12., 17:42); die Grenze der
 ## Reichweite (Gegenschlag) ist, wo der Held den Gegner in der Ebene erreicht (kerbe.gd _grenze_ebene)
 func _r7() -> void:
 	_treffer(0)
 	var h := _held({"waffe": "Bogen", "fert": {"Bogen": 10, "Ausweichen": 10}})
 	var m := _kampf(h, ["wolf"], {"nur_einrichten": true})
 	var g = m.all[1]
-	m.gk.stelle(g, Kerbe.WEIT)
+	_setze_m(m, h, g, float(Kerbe.w().get("schuss_felder", 2)) * Kerbe.feld_ebene_m())     # an der Schussweite (Chef 07.12., 17:42)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WACHSCHUSS})
 	var bereit := int(h.gl.bereit)
@@ -297,7 +303,7 @@ func _r7() -> void:
 	m.gk.gegner_zug()
 	var arten: Array = (m.gk.spur as Array).filter(func(e): return e.art != "weg" or e.wer == g.id).map(func(e): return String(e.art))
 	var ws := _spur(m, "wachschuss")
-	var F: float = m.gk.feld_m()
+	var F: float = Kerbe.feld_ebene_m()     # Chef 07.12., 17:42: Schussweite in Feldern der Ebene
 	var S: float = float(Kerbe.w().get("schuss_felder", 2)) * F     # Schussweite über nah (kerbe.gd schuss_m)
 	var stellen: Array = ws.map(func(e): return snappedf(e.gegner.distance_to(e.held) - _vv(h, g) - _nah_m(h, g), 0.01))
 	ok("Regel 7", int(m.gk.zaehler.wachschuss) == bereit and ws.size() == bereit and arten.slice(0, 2 * bereit) == _paare(bereit) and _faellt(stellen)
@@ -307,7 +313,7 @@ func _r7() -> void:
 	h = _held({"waffe": "Bogen", "fert": {"Bogen": 10, "Ausweichen": 10}})
 	m = _kampf(h, ["wolf"], {"nur_einrichten": true})
 	g = m.all[1]
-	_setze(m, h, g, float(Kerbe.w().get("schuss_felder", 2)) + 0.5)
+	_setze_m(m, h, g, (float(Kerbe.w().get("schuss_felder", 2)) + 0.5) * Kerbe.feld_ebene_m())
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WACHSCHUSS})
 	bereit = int(h.gl.bereit)
@@ -454,7 +460,9 @@ func _r13() -> void:
 ## Ziel ist. 2188.4 (C): die Grenze ist, wo der Lauernde den Helden in der Ebene erreicht (kerbe.gd _grenze_ebene); nah nach der Ebene
 func _r17() -> void:
 	_treffer(1)
-	var h := _held()
+	# Chef 07.12., 17:42 (Lauern a): mit längerer Waffe erreicht der Held den Lauernden, bevor er in dessen Reichweite kommt (Antwort auf
+	# Lauern wie Fernkampf); geprüft wird das Lauern darum mit dem Dolch
+	var h := _held({"id": "dagger"})
 	var m := _kampf(h, ["kobold"], {"nur_einrichten": true})
 	var g = m.all[1]
 	g.gl.lauert = 1
@@ -465,7 +473,7 @@ func _r17() -> void:
 	var folge: Array = (m.gk.spur as Array).map(func(e): return String(e.art))
 	ok("Regel 17", la.size() == 1 and _grenze_ok(m, h, g, "lauern") and folge.find("lauern") >= 1 and _nah_e(m, h, g),
 		"Lauern an der Grenze der Reichweite: Folge %s, an der Grenze %s, danach steht der Held nah (%s)" % [str(folge), _grenze_ok(m, h, g, "lauern"), _nah_e(m, h, g)])
-	h = _held()
+	h = _held({"id": "dagger"})
 	m = _kampf(h, ["goblin", "kobold"], {"nur_einrichten": true})
 	var ziel = m.all[1]
 	var k = m.all[2]

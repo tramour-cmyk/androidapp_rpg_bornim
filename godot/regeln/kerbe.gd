@@ -183,6 +183,12 @@ static func feld_m() -> float:
 	return held.distance_to(feind) - float(A.get("umriss_mensch", 0.3)) - float(A.get("umriss_vierbeiner", 0.45)) - float(A.get("reichweite_mensch", 0.75))
 
 
+## 2188.4 Sichtung (Chef 07.12., 17:42): ein Feld in Schritten der Ebene (kerbe_weg_schritte × schritt_m) für Lösen und Wachschussweite
+static func feld_ebene_m() -> float:
+	var A := Arena.w()
+	return float(A.get("kerbe_weg_schritte", 3)) * float(A.get("schritt_m", 0.7))
+
+
 ## 2188.2: Lücke zweier zueinander gewandter Kapseln = Abstand der Punkte minus beide Vorderkanten (arena.gd luecke_kapsel)
 static func vv(a: RefCounted, b: RefCounted) -> float:
 	return float(Arena.kapsel_figur(a)["vorn"]) + float(Arena.kapsel_figur(b)["vorn"])
@@ -195,7 +201,7 @@ static func nah_m(a: RefCounted, b: RefCounted) -> float:
 
 ## Schussweite zwischen [a] und [b] (Reichweite des Wachschusses): nah + schuss_felder Felder (werte.json „kerbe“ „_arena“)
 static func schuss_m(a: RefCounted, b: RefCounted) -> float:
-	return nah_m(a, b) + float(w().get("schuss_felder", 2)) * feld_m()
+	return nah_m(a, b) + float(w().get("schuss_felder", 2)) * feld_ebene_m()
 
 
 func _luecke_bei(pa: Vector2, a: RefCounted, pb: Vector2, b: RefCounted) -> float:
@@ -806,7 +812,7 @@ func held_zug(f, p: Dictionary) -> void:
 			var d := pf - mitte
 			if d.length() < Arena.GLEICH:
 				d = Vector2(-1.0 if f.side == "PARTY" else 1.0, 0.0)
-			_gehe(f, pf + d.normalized() * feld_m())
+			_gehe(f, pf + d.normalized() * feld_ebene_m())
 		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
 		# 1275 (Regel 3: „außer die Haltung ist Wehr“): auch die vorgeschlagene Wehr (AUTO) schützt, nicht nur die ausdrücklich gewählte
 		_setzt_nach(f, (vorschlag_haltung(f) if h == AUTO else h) == WEHR, nahe)
@@ -1107,13 +1113,16 @@ func _gegner_stueck(g: RefCounted, f: RefCounted) -> bool:
 	var von := Arena.punkt(m, g)
 	var nach := _stueck_ziel(g, f)
 	var pf := Arena.punkt(m, f)
-	var ts := _grenze_t(von, nach, g, pf, f, schuss_m(g, f))
+	# 2188.4 Sichtung: geteilt wird nur, wo eine Antwort bereit steht (sonst lag ein leeres Teilstück im Weg, das Bild hielt dort an)
+	var ws_bereit: bool = int(f.gl.bereit) > 0 and f.gl.haltung == WACHSCHUSS
+	var gs_bereit: bool = int(f.gl.bereit) > 0 and f.gl.haltung == GEGENSCHLAG
+	var ts := _grenze_t(von, nach, g, pf, f, schuss_m(g, f)) if ws_bereit else -1.0
 	if ts >= 0.0:
 		_teil(g, von.lerp(nach, ts))
 		_wachschuss(f, g)
 		if _abbruch(g):
 			return false
-	var tn := -1.0 if bool(g.gl.get("gs_im_weg", false)) else _grenze_t(von, nach, g, pf, f, nah_m(g, f))
+	var tn := -1.0 if bool(g.gl.get("gs_im_weg", false)) or not gs_bereit else _grenze_t(von, nach, g, pf, f, nah_m(g, f))
 	if tn >= 0.0:
 		g.gl.gs_im_weg = true
 		_teil(g, von.lerp(nach, tn))
