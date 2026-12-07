@@ -43,6 +43,7 @@ const Arena = preload("res://regeln/arena.gd")
 const GRENZE_M := 0.05
 const DAUER_BILDER := 30 * 240
 const RUHE_MAX := 30 * 12
+const HAENGT_BILDER := 30 * 20     # Chef 07.12., 17:10: ohne neue Meldung so lange gilt ein Kampf als hängend (Fehler); längste Lücke steht in der Summe
 const HELD := ["FIGHTER", "ROGUE", "WIZARD", "CLERIC", "FIGHTER"]
 const SOELDNER := ["CLERIC", "FIGHTER", "ROGUE", "WIZARD", "WIZARD"]
 
@@ -56,6 +57,8 @@ var pruef_punkte := 0   # wie oft mars.arena_punkte gegen die Ebene geprüft
 var bewegt := 0        # wie oft ein Punkt der Ebene sich mit einer Meldung änderte
 var weg_m := 0.0
 var gegenprobe := OS.get_environment("ABLESEN_GEGENPROBE") != ""
+var luecke_max := [0, ""]     # längste Spanne ohne neue Meldung (Bilder), wo
+var lang := []                # Kämpfe, die nach DAUER_BILDER noch laufen (Auskunft, 2188.6 Kampfdauer)
 
 
 func _initialize() -> void:
@@ -83,6 +86,7 @@ func _run() -> void:
 				print("ABLESEN2188 %s Seed 1 zweimal: %s" % [foe, "gleiche Punkte" if spur == erst else "ANDERE Punkte"])
 	for f in fehler.slice(0, 20):
 		print("FEHLER " + f)
+	print("ABLESEN2188 Auskunft: nach %d Bildern noch im Gang (Kampfdauer, 2188.6): %d %s; längste Spanne ohne Meldung %.1f s (%s), hängend ab %.0f s" % [DAUER_BILDER, lang.size(), ", ".join(lang), float(luecke_max[0]) / 30.0, luecke_max[1], HAENGT_BILDER / 30.0])
 	print("ABLESEN2188 %d Kämpfe, %d Züge, %d Figuren (%d Messungen), größter Abstand %.3f m (%s), %d Verstöße; Punkte der Ebene %d-mal versetzt, zusammen %.1f m; arena_punkte %d-mal gegen die Ebene geprüft" % [kaempfe, zuege,
 			figuren.size(), messungen, groesster[0], groesster[1], fehler.size(), bewegt, weg_m, pruef_punkte])
 	print("ABLESEN2188 " + ("gut" if fehler.is_empty() else "FEHLER"))
@@ -117,12 +121,16 @@ func _kampf(foe: String, s: int, k: int) -> String:
 	var n := 0
 	var letzter = null
 	var gezeigt = null
+	var gezeigt_n := 0
 	var vorher := {}
 	var ring_bilder := 0
 	while n < DAUER_BILDER:
 		await process_frame
 		n += 1
 		if not is_same(kf.shown, gezeigt) and kf.shown is Dictionary:     # jede Meldung: ihre Punkte (gleicher Seed, gleiche Punkte)
+			if n - gezeigt_n > int(luecke_max[0]):
+				luecke_max = [n - gezeigt_n, "%s Seed %d Bild %d" % [foe, s, n]]
+			gezeigt_n = n
 			gezeigt = kf.shown
 			spur.append(str(gezeigt.get("punkte", {})))
 			for id in gezeigt.get("punkte", {}):
@@ -172,8 +180,13 @@ func _kampf(foe: String, s: int, k: int) -> String:
 		print("\n".join(kf.mars.ebene.protokoll))
 	print("ABLESEN2188 %s Seed %d (Held %s, Söldner %s): %s nach %d Zügen, %d Bildern" % [foe, s, p.hero_cls, p.merc_cls, kf.mars.outcome, zug, n])
 	if kf.mars.outcome == "ONGOING":
-		print("ABLESEN2188 hängt: busy %s playing %s beats %d ring %s pause %s unterwegs %s" % [kf.busy, kf.playing, kf.beats.size(), kf.ring_open, kf.messpause, _unterwegs(kf)])
-		fehler.append("%s Seed %d: Kampf nach %d Bildern nicht zu Ende" % [foe, s, n])
+		# Chef 07.12., 17:10: ein Kampf, der noch läuft, ist Auskunft (Kampfdauer, 2188.6); ein hängender (seit HAENGT_BILDER keine neue
+		# Meldung) bleibt Fehler
+		if n - gezeigt_n >= HAENGT_BILDER:
+			print("ABLESEN2188 hängt: busy %s playing %s beats %d ring %s pause %s unterwegs %s" % [kf.busy, kf.playing, kf.beats.size(), kf.ring_open, kf.messpause, _unterwegs(kf)])
+			fehler.append("%s Seed %d: Kampf hängt, seit %d Bildern keine Meldung" % [foe, s, n - gezeigt_n])
+		else:
+			lang.append("%s S%d" % [foe, s])
 	kf.queue_free()
 	p.queue_free()
 	await process_frame
