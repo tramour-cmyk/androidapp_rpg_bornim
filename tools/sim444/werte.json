@@ -465,6 +465,8 @@
     "abnutzung": {
       "_quelle": "N 11: Zustaende Makellos, Benutzt, Beschaedigt, Defekt; Leistung sinkt; defekt wirkt nicht; gegen viel schwaechere Gegner kaum Abnutzung. Zahlen A",
       "zustand_ab": {"Makellos": 90, "Benutzt": 50, "Beschädigt": 1, "Defekt": 0},
+      "ersatz_punkte": {"Makellos": 100, "Benutzt": 70, "Beschädigt": 30, "Defekt": 0},
+      "_ersatz_punkte": "Zustandsbalken (Chef 07.12., 17:09 ueber Sokrates): Stuecke ohne „haltbar“, nur mit altem „zustand“ 0-3, zeigen diese Punkte",
       "leistung": {"Makellos": 1.0, "Benutzt": 0.95, "Beschädigt": 0.75, "Defekt": 0.0},
       "_leistung": "Faktor auf Grundschaden der Waffe bzw. Ruestungs- und Schildwert; Defekt: Faustkampf bzw. ohne Ruestung",
       "waffe_je_treffer": 1.0,
