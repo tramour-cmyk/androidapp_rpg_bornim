@@ -3871,12 +3871,14 @@ func _nachbar_stoesst() -> bool:
 
 ## 2188.4 Sichtung (wege_15894 durch): eine Drehung der Ebene, die mit der Handlung von [wer] kam, erst wenn [wer] wieder steht (sein
 ## Hieb stößt vor, die Drehung prüft die Ebene an seinem Punkt); höchstens 5 s
+var dreh_gen := 0     # neu gestellt (Test, snap_to): ausstehende Drehungen gelten nicht mehr
 func drehen_nach(w: Array, wer: Variant) -> void:
+	var gen := dreh_gen
 	var n := 0
 	while n < 50 and wer != null and is_instance_valid(wer) and wer != self and wer.tween != null and wer.tween.is_running():
 		await get_tree().create_timer(0.1).timeout
 		n += 1
-	if is_instance_valid(self) and not down:
+	if is_instance_valid(self) and not down and gen == dreh_gen:
 		ebene_spielen(w, null)
 
 
@@ -3931,6 +3933,10 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			yaw = float(r[1])
 			von = pts[pts.size() - 1]
 		elif h in ["drehen", "schuss", "kein_schuss"]:     # 2188.4 Sichtung (Chef 07.12., 4/6 a): stehend zum nächsten Feind oder Ziel, mit Schritten
+			var qd: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
+			if Vector2(qd.x - von.x, qd.z - von.z).length() > 0.3:     # die Drehung gehört an einen anderen Ort (neu gestellt): nicht spielen
+				i += 1
+				continue
 			var yd: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
 			t += _ebene_wende(yaw, yd)
 			yaw = yd
