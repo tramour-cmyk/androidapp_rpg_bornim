@@ -5,6 +5,7 @@ extends SceneTree
 # daneben, oder dort steht eine andere Person (diese Fälle gingen schon vorher schräg vorbei, sie sichern nur ab); geprüft: sie kommt in 25 s an (vorher: Umweg zur Nachbarkachel, von dort wieder durch
 # den Helden, hin und her; vor einer stehenden Person wartete sie für immer). Die Leute des Dorfs sind je Fall vom Platz genommen.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/bank_1674.gd -> „BANK1674 n Fehler“
+# 4.3 (07.12.): Start (12, 16) ist jetzt der Kraeuterstand; quer ueber den Platz ab (12, 15), dem Eingang von Westen.
 
 func _initialize() -> void:
 	_lauf.call_deferred()
@@ -20,9 +21,9 @@ func _lauf() -> void:
 	var fehler := 0
 	# [Start, Ziel, Held]
 	for fall in [[Vector2i(15, 14), Vector2i(15, 19), Vector2i(15, 16)], [Vector2i(15, 19), Vector2i(15, 13), Vector2i(15, 16)],
-			[Vector2i(12, 16), Vector2i(19, 16), Vector2i(15, 16)], [Vector2i(13, 15), Vector2i(13, 18), Vector2i(13, 16)],
+			[Vector2i(12, 15), Vector2i(19, 16), Vector2i(15, 16)], [Vector2i(13, 15), Vector2i(13, 18), Vector2i(13, 16)],
 			[Vector2i(14, 13), Vector2i(14, 19), Vector2i(14, 15)], [Vector2i(14, 19), Vector2i(14, 13), Vector2i(14, 17)],
-			[Vector2i(15, 14), Vector2i(15, 19), Vector2i(10, 10), Vector2i(15, 16)], [Vector2i(12, 16), Vector2i(19, 16), Vector2i(10, 10), Vector2i(15, 15)]]:
+			[Vector2i(15, 14), Vector2i(15, 19), Vector2i(10, 10), Vector2i(15, 16)], [Vector2i(12, 15), Vector2i(19, 16), Vector2i(10, 10), Vector2i(15, 15)]]:
 		for l in spiel.leute.get_children(): l.free()   # tagesplan zeigt Versteckte wieder, Bram kam auf den Platz
 		if fall.size() > 3:   # eine andere Person steht still in der Enge
 			var b := Leute.new(k, {"id": "steht_1674", "x": fall[3].x, "y": fall[3].y, "streifen": 0}, spiel.held)
