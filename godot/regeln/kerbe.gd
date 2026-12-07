@@ -820,6 +820,10 @@ func held_zug(f, p: Dictionary) -> void:
 		m._drink(f, String(p.trank), m.by_id(String(p.get("trank_ziel", f.id))))
 	if tun == WARTEN:
 		_setze_haltung(f, kerbe, h)
+		# 2188.4 (Chef 07.12., Testbuild 306: „Haltung“ gewählt, keine Zeile): der ganze Zug in Wehr sagt es mit den drei Wortlauten
+		# von „wartet“ (mars_texte MSG72_WAITS); für Gegenschlag und Wachschuss gibt es noch keine Wortlaute (über Homer)
+		if String(f.gl.haltung) == WEHR and int(f.gl.bereit) > 0:
+			m._say(m.fmt(m.pick("MSG72_WAITS"), m.lang, [f.name(m.lang)]), f.id)
 		return
 	if tun == "H_KRAFT" or tun == "Z_BANN" or tun == "Z_WUND" or tun == "Z_HAUT" or tun == "Z_BEISTAND":     # Regel 11, Zauber ohne Ziel
 		var name := String(m.HANDLUNG.get(tun, m.ZAUBER.get(tun, tun)))
