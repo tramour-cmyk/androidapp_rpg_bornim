@@ -46,6 +46,19 @@ func _init() -> void:
 	pruefe("Warnungen", warn, {13: "3.5.warn.beschaedigt", 23: "3.5.warn.fast"})
 	pruefe("Ring unberuehrt", hw.ausruestung["FINGER"].has("haltbar"), false)
 	pruefe("Text Warnung", Sprache.t(Abnutzung.warnung("3.5.warn.beschaedigt", hw.ausruestung["MAIN_HAND"])["text"]), "Langschwert ist beschädigt. Lass es bald reparieren.")
+	# Siegfenster (Chef 07.12. ueber Sokrates 10:05): sieg_zeilen rechnet voraus, aendert nichts, merkt sich „gezeigt“
+	hw.ausruestung["MAIN_HAND"]["haltbar"] = 51.0
+	Abnutzung.kampf_beginn(0, 1)
+	pruefe("ohne Kampf keine Zeilen", Abnutzung.sieg_zeilen(hw), [])
+	Abnutzung.kampf_beginn(2, 2)
+	var sz := Abnutzung.sieg_zeilen(hw)
+	pruefe("Siegfenster eine Zeile", sz.size(), 1)
+	if sz.size() == 1:
+		pruefe("Zeile deutsch", String(sz[0]["de"]), "Langschwert ist beschädigt. Lass es bald reparieren.")
+		pruefe("Zeile englisch", String(sz[0]["en"]), "Longsword is damaged. Have it repaired soon.")
+	pruefe("Vorschau aendert nichts", Abnutzung.punkte(hw.ausruestung["MAIN_HAND"]), 51.0)
+	pruefe("gezeigt gemerkt", Abnutzung.gezeigt, true)
+	hw.ausruestung["MAIN_HAND"]["haltbar"] = 0.0
 	# Defekt wirkt nicht: Waffe = Faustkampf im Kampfblatt, Zusatz der defekten Waffe zaehlt nicht
 	pruefe("defekte Waffe zaehlt nicht", String(hw.getragen()["waffe"]), "")
 	hw.ausruestung["MAIN_HAND"]["rolls"] = [["AC", 2]]

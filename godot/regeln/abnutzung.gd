@@ -45,7 +45,8 @@ static func verlust(g: Dictionary, gegnerstufe: int, heldstufe: int) -> float:
 
 ## am Kampfende: alle angelegten Stuecke nutzen ab; Rueckgabe die Warnungen [[Marke, Stueck], …] (Wechsel nach Beschaedigt,
 ## unter warnung_unter)
-static func nach_kampf(hw: BrsHeld, gegnerstufe: int, heldstufe: int) -> Array:
+## [aendern] false: nur vorausrechnen (Siegfenster), die Stuecke bleiben
+static func nach_kampf(hw: BrsHeld, gegnerstufe: int, heldstufe: int, aendern := true) -> Array:
 	var r: Array = []
 	var unter := float(w().get("warnung_unter", 10))
 	for platz: Variant in hw.ausruestung:
@@ -53,7 +54,7 @@ static func nach_kampf(hw: BrsHeld, gegnerstufe: int, heldstufe: int) -> Array:
 		if not nutzt_ab(g): continue
 		var alt := punkte(g)
 		var neu := maxf(0.0, alt - verlust(g, gegnerstufe, heldstufe))
-		g["haltbar"] = snappedf(neu, 0.01)
+		if aendern: g["haltbar"] = snappedf(neu, 0.01)
 		if alt >= unter and neu < unter: r.append(["3.5.warn.fast", g])
 		elif stufe_von(alt) < 2 and stufe_von(neu) == 2: r.append(["3.5.warn.beschaedigt", g])
 	return r
@@ -64,3 +65,25 @@ static func warnung(marke: String, g: Dictionary) -> Dictionary:
 	if marke == "3.5.warn.fast":
 		t = {"de": "{ding} hält nicht mehr lange. Ist es defekt, wirkt es nicht mehr.", "en": "{ding} won't hold much longer. Once broken, it does nothing."}
 	return {"text": {"de": t["de"].replace("{ding}", Beute.name(g, "de")), "en": t["en"].replace("{ding}", Beute.name(g, "en"))}}
+
+# ---------------------------------------------------------------- Siegfenster (Chef 07.12. ueber Sokrates 10:05: „erstens machen wir A“)
+# Die Warnung steht im Siegfenster als eigene Zeile unter der Beute. Das Siegfenster (kampf/kampfort.gd, baut Kampf ein) fragt nur
+# Abnutzung.sieg_zeilen(held) ab; spiel.gd meldet zu Kampfbeginn die Stufen (kampf_beginn) und rechnet am Kampfende ab. Hat das
+# Siegfenster die Zeilen gezeigt (gezeigt), entfaellt der Textkasten danach.
+static var gegner_stufe := 0
+static var held_stufe := 1
+static var gezeigt := false
+
+## spiel.gd zu Kampfbeginn: Stufe des staerksten Gegners und des Helden fuer diesen Kampf
+static func kampf_beginn(gegnerstufe: int, heldstufe: int) -> void:
+	gegner_stufe = gegnerstufe
+	held_stufe = heldstufe
+	gezeigt = false
+
+## fuer das Siegfenster: null bis n Zeilen {"de": …, "en": …}, was dieser Kampf an Warnungen bringt (vorausgerechnet, nichts geaendert)
+static func sieg_zeilen(held: BrsHeld) -> Array:
+	if held == null or gegner_stufe <= 0: return []
+	var r: Array = []
+	for x: Array in nach_kampf(held, gegner_stufe, held_stufe, false): r.append(warnung(String(x[0]), x[1])["text"])
+	gezeigt = true
+	return r

@@ -828,6 +828,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	# 471: welche Fertigkeiten der Held im Kampf benutzt, hoert Kampfuebung mit (wie der Kampfort); gutgeschrieben am Kampfende
 	var uebung: Kampfuebung = null
 	var gegner_stufe := 0   # 3.5
+	Abnutzung.kampf_beginn(0, 1)   # 3.5: nichts vom vorigen Kampf
 	if gestartet and probe.is_empty() and not zustand.fertigkeiten_stand().is_empty() and aufruf.kampf != null and aufruf.kampf.mars != null:
 		uebung = Kampfuebung.new()
 		var m = aufruf.kampf.mars
@@ -846,6 +847,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		if kampf and kampf.mars:
 			for f in kampf.mars.all:
 				if f != null and f.side == "FOES" and f.monster != null: gegner_stufe = maxi(gegner_stufe, int(load("res://regeln/brs_kampf.gd").gegner(f.monster).get("stufe", 1)))
+		Abnutzung.kampf_beginn(gegner_stufe if probe.is_empty() else 0, zustand.stufe())   # 3.5: fuer das Siegfenster (sieg_zeilen); Probekampf ohne
 		# 1104 (Chef 13.11., 09:09, t281.11): in der Hoehle hat lage kein „platz“ (seit 492 nur im Wald); der Fehler brach kampf_im_wald
 		# ab, nach jedem Hoehlenkampf blieb die Welt unsichtbar (schwarz). Name des Orts ersatzweise
 		Messung.kampf_beginn("%s, %s" % [gegner, String(lage.get("platz", ort))])   # 211.14: Leistung je Kampf am Gerät
@@ -931,7 +933,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	await abblenden(0.0)
 	if gestiegen != "": ui.kurz(gestiegen)   # 471: „Bogen ↑ 12“, wenn die Welt wieder zu sehen ist
 	# 3.5: Warnungen zur Abnutzung; im Kampf einer Szene (Grimmzahn) vor deren naechster Zeile
-	if not warn.is_empty():
+	if not warn.is_empty() and not Abnutzung.gezeigt:   # 3.5: schon im Siegfenster gezeigt, dann kein Textkasten
 		if szene.is_empty(): ui.sage(zeilen(warn))
 		else:
 			for i in range(warn.size() - 1, -1, -1): szene.push_front({"art": "sagen", "text": warn[i]["text"]})
