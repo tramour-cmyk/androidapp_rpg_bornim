@@ -1,6 +1,6 @@
 # Ausrüstung: Tragen, Abnutzung, Reparatur (Entwurf)
 
-Entwurf Ausrüstung, 06.12.; Projektplan 2.9 (Tragkraft) und 3.5 (Abnutzung und Reparatur), alle Kapitel. Regeln: `DESIGN-BRS.md` 10 und 11; Handbuch `[423.tragen]`, `[423.zustand]`, `[423.reparatur]` (`STORY-HANDBUCH-3.md`); feste Namen `[423.namen]` (Nimmersatt-Beutel = Bottomless Bag). Borin wie in `STORY-RUF-K1.md` und `[954a.4.borin.…]` (`STORY-K1-FERTIGKEITEN.md`): brummig, „Hrmpf“. Gilt erst nach dem Ja des Chefs.
+Entwurf Ausrüstung, 06.12.; Projektplan 2.9 (Tragkraft) und 3.5 (Abnutzung und Reparatur), alle Kapitel. Regeln: `DESIGN-BRS.md` 10 und 11; Handbuch `[423.tragen]`, `[423.zustand]`, `[423.reparatur]` (`STORY-HANDBUCH-3.md`); feste Namen `[423.namen]` (Nimmersatt-Beutel = Bottomless Bag). Borin wie in `STORY-RUF-K1.md` und `[954a.4.borin.…]` (`STORY-K1-FERTIGKEITEN.md`): brummig, „Hrmpf“. Chef 07.12.: „der Textentwurf passt soweit“.
 
 - `{ding}` Name des Stücks, `{gold}` Preis in Gold. Wörter des Zustands wie im Inventar (`menue.gd` ZUSTAND).
 - Borin repariert im Gasthaus am Tisch, über das Gespräch (Chef 06.12. über Sokrates); Selbst flicken (`[954a.4.borin.knopf]`) kommt erst mit 3.4.

@@ -515,6 +515,7 @@ func stueck(g: Dictionary, kauf: bool) -> void:
 # 785.24 (Homer 1318, STORY-BRS-OBERFLAECHE.md [1318.kurz]): Kurzzeile wie alt, aber ohne Würfel; {0} aus den Regelwerten (werte.json
 # „welt“ „heilung“), beim Verband aus Heilkunde (Menue.verband_heilung), beim Braten mit dem Bonus aus Kochen (Laden.essen_bonus)
 const KURZ := {
+	"bottomless_bag": ["Tragkraft +{0}", "Carrying capacity +{0}"],   # 2.9 [2.9.beutel.wirkung], Zahl aus werte.json „tragkraft“
 	"potion": ["heilt {0} Leben", "heals {0} Life"], "greater_potion": ["heilt {0} Leben", "heals {0} Life"],
 	"superior_potion": ["heilt {0} Leben", "heals {0} Life"], "roast_meat": ["heilt {0} Leben", "heals {0} Life"],
 	"remedy": ["heilt Zustände und {0} Leben", "cures conditions, heals {0} Life"],
@@ -526,6 +527,7 @@ static func kurz(id: String, hw: BrsHeld = null) -> Array:
 	if not KURZ.has(id): return []
 	var n := int(BrsHeld.welt().get("heilung", {}).get(id, 0))
 	if id == "bandage": n = Menue.verband_heilung(hw) if hw != null else 0
+	if id == String(Tragkraft.t().get("nimmersatt_id", "")): n = int(Tragkraft.t().get("nimmersatt", 0))
 	if id == "roast_meat" and hw != null: n += Laden.essen_bonus(hw)
 	var s: String = KURZ[id][0 if Sprache.aktiv() == "de" else 1]
 	if s.contains("{0}") and n <= 0: return []

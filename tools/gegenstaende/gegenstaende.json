@@ -3314,6 +3314,32 @@
     "quelle": "Kotlin"
    }
   },
+ {
+  "id": "bottomless_bag",
+  "name": {
+   "de": "Nimmersatt-Beutel",
+   "en": "Bottomless Bag"
+  },
+  "art": "handlung",
+  "platz": null,
+  "stufe": 1,
+  "preis": 0,
+  "netz": null,
+  "material": null,
+  "zeichen": null,
+  "modell": null,
+  "bezug": [
+   {
+    "weg": "beute",
+    "wo": "Grimmzahn"
+   }
+  ],
+  "zustand": false,
+  "text": {
+   "de": "Ein Beutel aus dunklem Leder, der nie voll wird. Wer ihn genäht hat, hat es keinem verraten.",
+   "en": "A bag of dark leather that never fills. Whoever stitched it told no one how."
+  }
+ },
   {
    "id": "smoke_bundle",
    "name": {

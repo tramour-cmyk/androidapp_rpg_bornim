@@ -53,5 +53,19 @@ func _init() -> void:
 	var src := FileAccess.get_file_as_string("res://skripte/held.gd")
 	pruefe("Gehen und Rennen mal last_faktor", src.count("* schnell * last_faktor"), 3)
 	pruefe("spiel.gd setzt last_faktor", FileAccess.get_file_as_string("res://skripte/spiel.gd").contains("held.last_faktor = Tragkraft.tempo("), true)
+	# Nimmersatt-Beutel (Chef 07.12.: Ja zum Entwurf [2.9.beutel.…]): im Katalog, Name, Wirkung, Last 0, Beute von Grimmzahn nach dem Kampf
+	var nid := String(t["nimmersatt_id"])
+	pruefe("Beutel im Katalog", Katalog.hat(nid), true)
+	pruefe("Beutel Last", Tragkraft.last_von(nid), 0.0)
+	pruefe("Beutel Name", Sprache.ding(nid), "Nimmersatt-Beutel")
+	pruefe("Beutel Wirkung", LadenSchirm.kurz(nid), ["Tragkraft +%d" % int(t["nimmersatt"])])
+	pruefe("Beutel Bild", FileAccess.file_exists("res://daten/ding-%s.bild" % nid), true)
+	var bef: Array = Geschichte.gespraech("grimfang", Zustand.new())
+	var kampf := -1
+	var gabe := -1
+	for i in bef.size():
+		if String(bef[i].get("art", "")) == "kampf" and kampf < 0: kampf = i
+		if String(bef[i].get("art", "")) == "geben" and String(bef[i].get("ding", "")) == nid: gabe = i
+	pruefe("Grimmzahn gibt den Beutel nach dem Kampf", kampf >= 0 and gabe > kampf, true)
 	print("TRAGKRAFT29 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
