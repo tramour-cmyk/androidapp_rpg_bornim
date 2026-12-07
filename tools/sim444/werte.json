@@ -474,13 +474,25 @@
       "faktor_teiler": 5,
       "faktor_min": 0.05,
       "faktor_max": 1.5,
-      "_faktor": "x (1 + (Gegnerstufe - Heldenstufe) / 5), 0,05 bis 1,5"
+      "_faktor": "x (1 + (Gegnerstufe - Heldenstufe) / 5), 0,05 bis 1,5",
+      "je_kampf": 4,
+      "guete": {"Schlecht": 1.5, "Normal": 1.0, "Gut": 0.75, "Meisterhaft": 0.5},
+      "warnung_unter": 10,
+      "_je_kampf": "3.5 (Chef 06.12.: Ja zu Vorschlag 21:56 mit 4 Punkten): am Kampfende verliert jedes angelegte Stueck, das laut Katalog (Spalte zustand) abnutzt, je_kampf x Stufenfaktor (Gegnerstufe = staerkster Gegner) x guete; Warnung beim Wechsel nach Beschaedigt und unter warnung_unter; im Spiel gilt je_kampf, die Werte je Treffer rechnet nur sim.py"
     },
 
     "reparatur": {
       "_quelle": "N 11: beim Handwerker gegen Gold (Ruf nicht gerechnet), selbst mit Material und Rang; Zahlen A",
-      "handwerker_anteil": 0.5,
-      "_handwerker": "von 0 auf 100 kostet die Haelfte des Ladenpreises, anteilig",
+      "handwerker_anteil": 0.3,
+      "_handwerker": "von 0 auf 100 kostet 30 % des Ladenpreises (beute.gd preis), anteilig (Chef 06.12.: Borin 30 %, vorher 0,5)",
+      "ruf_rabatt": {"Fremd": 0.0, "Bekannt": 0.1, "Geschätzt": 0.2, "Vertraut": 0.3},
+      "_ruf_rabatt": "3.5 (Chef 06.12.): Nachlass beim Handwerker je Rufstufe; bis Ruf (3.3) gebaut ist, gilt Fremd",
+      "nicht_magisch": ["EPIC", "DIVINE"],
+      "_nicht_magisch": "3.5 (Chef 06.12.): Borin repariert nichts Magisches (episch, goettlich)",
+      "set_plus": 25,
+      "set_bis": 50,
+      "set_id": "repair_kit",
+      "_set": "3.5 Reparaturset (Chef 06.12.): +set_plus Zustandspunkte, hoechstens bis set_bis; Preis im Gegenstandskatalog (10 Gold), Laden Thessa",
       "selbst_anteil": 0.2,
       "_selbst": "Material: ein Fuenftel des Ladenpreises, anteilig; braucht die Fertigkeit des Materials mit Rang wie N 11",
       "rang_ab": {"Anfänger": 1, "Geselle": 25, "Meister": 50}
@@ -757,6 +769,16 @@
     "_einzelstuecke": "870.6 (870a 6 A: alt „+1“ wird Meisterhaft, Zusatzeigenschaften nur aus N 11): Werte A nach den alten Stuecken (Uniques.kt; Strahlen-, Feuer-, Blutungs- und Schadenswerte durch kritisch, Zauberschaden, Leben ersetzt); Namen und Texte im Gegenstandskatalog; Fluesterklinge als Dolch (Homer 870.14); vier neue Stuecke der Truhe cave_3 (STORY-BRS-HELD.md); Wurfwaffen (Elstern) fehlt noch eine Grundform",
     "fertigkeit_grund": 10,
     "_fertigkeit_grund": "A (870a 6, kein Klassenfilter): Beute nach den Fertigkeiten des Helden gewichtet: Gewicht je Grundform = fertigkeit_grund + Wert der Fertigkeit, die sie braucht (Waffengruppe, Ruestung, Schild); ohne Fertigkeit fertigkeit_grund + fertigkeit_grund"
+  },
+  "tragkraft": {
+    "_quelle": "2.9 Tragkraft (DESIGN-BRS.md 10, E 41; Chef 06.12., 22:3x: Ja zu Vorschlag Ausruestung 21:56 und Nachrechnung 22:30 mit den Lasten von Sokrates 22:31). Grenze = grund + je_kraft x Kraft (Wert mit Uebung und Ausruestung), mit Nimmersatt-Beutel + nimmersatt. Ueber der Grenze unterwegs (Gehen und Rennen) Tempo x Grenze / Last, mindestens tempo_min; im Kampf ohne Wirkung; aufnehmen geht immer",
+    "grund": 25, "je_kraft": 5, "nimmersatt": 25, "nimmersatt_id": "bottomless_bag", "tempo_min": 0.5,
+    "last_ruestung": {"oberkoerper": {"CLOTH": 2, "LIGHT": 5, "MEDIUM": 10, "HEAVY": 15}, "teil": {"CLOTH": 1, "LIGHT": 1, "MEDIUM": 2, "HEAVY": 3}},
+    "_last_ruestung": "Ruestung nach Ruestungsart der Grundform (held.json gewicht): Brust, sonst Kopf, Arme, Beine",
+    "last_art": {"waffe_haupthand": 3, "waffe_beide_haende": 6, "schild": 5, "fokus": 1, "licht": 1, "umhang": 1, "schmuck": 0, "trank": 0.5, "wurf": 0.5, "werkzeug": 0.5, "nahrung": 0.3, "rohstoff": 0.3, "handlung": 0},
+    "_last_art": "je Art (Katalog art, Waffen nach platz; Umhang nach platz); Einzelstuecke wie ihre Grundform",
+    "last_stoff": {"Kraut": 0.1, "Pilz": 0.1, "Fleisch": 0.3, "Knochen": 0.3, "Zahn": 0.3, "Kralle": 0.3, "Fell": 1, "Leder": 1, "Stoff": 1, "Erz": 2, "Metall": 2},
+    "_last_stoff": "Sammelgut und Nahrung (nicht anlegbar) nach Katalog material, gilt auch fuer kuenftiges; Abweichung nur mit Spalte last im Gegenstandskatalog"
   },
   "monsterregeln": {
     "_quelle": "870.6 (LISTE-UMZUG-BRS.md 3: tabellen.json geloescht): was das Spiel je Kennung ausser den Werten (monster) braucht: Sonderregel im Kampf (MARS), Schadensart des Angriffs (Schnitt blutet, Wucht betaeubt bei kritisch), Gift im Verhaeltnis zum ueblichen (alt 1W4 gegen 1W6), immun gegen Zustaende, Gold nur, wo 'wirtschaft' 'beute' keins nennt (Bosse; Wurf gleichverteilt min bis max), Beute als Kennung der Dinge mit Chance (alt Monsters.kt; Spinnseide 870.6, A). Tierteile bleiben Beute, bis es Zerlegen im Spiel gibt; 'einzelstueck' [[Kennung, Chance]]: Einzelstueck dieser Gegnerart als Beute (633, alt Monsters.kt loot; beute.gd kampfbeute)",

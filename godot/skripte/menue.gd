@@ -493,6 +493,12 @@ func tasche() -> void:
 	var de := Sprache.aktiv() == "de"
 	zeile(("Vorräte" if de else "Supplies").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))
 	inhalt.add_child(posten(Sprache.u("gold"), str(z.gold), Stil.BRIGHT, Menue.vorrat_bild("gold")))   # 171: Gold zuerst, eine Zeile fuer sich
+	# 2.9 Tragkraft (Chef 06.12.: „Last 33 / 55“, ohne Einheit): unter dem Gold; ueber der Grenze die Zahl rot (er geht langsamer)
+	var platz_ := Control.new()
+	platz_.custom_minimum_size = Vector2(36, 36) * DP
+	var lr := posten("Last" if de else "Load", Tragkraft.anzeige(hw, z), Stil.BRIGHT, platz_)
+	if Tragkraft.last(hw, z) > Tragkraft.grenze(hw, z): (lr.get_child(lr.get_child_count() - 1) as Label).add_theme_color_override("font_color", ZUSTAND_ROT)
+	inhalt.add_child(lr)
 	# 523 (Abgleich 512) wie alt (84.5): der Funke brennt bis zur naechsten Rast; „Löschen“, weg ist weg
 	if z.funke:
 		var fr := HBoxContainer.new()
@@ -619,15 +625,18 @@ func tippbar(c: Control, was: Callable) -> void:
 # Knoepfe [Text, Tat, an?]: der letzte „Abbrechen“/„Schliessen“/„Zurueck“ links unten (Nebenwahl), der erste rechts unten
 # (Hauptwahl, Wegwerfen/Loeschen in Warnfarbe), weitere in Reihen darueber (Gefahr links, sonst rechts); ein einzelnes „OK“ ist ein
 # Fenster ohne Wahl: „‹ SCHLIESSEN“ links. Rueckfragen (Titel mit „?“) mittig, Text ab vier Zeilen linksbuendig
-func dialog(titel: String, farbe: Color, zeilen: Array, knoepfe: Array) -> Control:
-	var schleier := Rueckfrage.schleier(self)   # 526: Tippen daneben und Android-Zurück wie „Abbrechen“ (416.1)
+func dialog(titel: String, farbe: Color, zeilen: Array, knoepfe: Array) -> Control: return fenster(self, titel, farbe, zeilen, knoepfe)
+
+## das Fenster (549a) ueber [host], auch ausserhalb des Menues (3.5: Borins Liste „Was flicken?“, ReparaturSchirm)
+static func fenster(host: Control, titel: String, farbe: Color, zeilen: Array, knoepfe: Array) -> Control:
+	var schleier := Rueckfrage.schleier(host)   # 526: Tippen daneben und Android-Zurück wie „Abbrechen“ (416.1)
 	schleier.color = Color.BLACK   # 549a: ganz deckend, nichts scheint durch
 	var mitte := Spielstaende.oben()   # 557a B: Titel in derselben Hoehe wie auf jedem Schirm
 	schleier.add_child(mitte)
 	var v := VBoxContainer.new()
 	v.name = "Fenster"
 	v.add_theme_constant_override("separation", int(10 * DP))
-	v.custom_minimum_size.x = get_viewport_rect().size.x - 48 * DP
+	v.custom_minimum_size.x = host.get_viewport_rect().size.x - 48 * DP
 	mitte.add_child(Rueckfrage.halte(v))   # 526: Tippen ins Fenster schliesst nicht
 	var frage := titel.strip_edges().ends_with("?")
 	v.add_child(Menue.dialog_kopf(titel, farbe, zeilen, frage))
@@ -867,11 +876,33 @@ func frage_ding(id: String) -> void:
 	for k in LadenSchirm.kurz(id, hw): zeilen.append(Stil.txt(String(k), 15))   # 1663 (Chef 18.11., 14:17): die Wirkung
 	var info := Sprache.t(dd.get("info", ""))
 	if info != "": zeilen.append(Stil.txt(info, 15))
-	if trinkbar:
+	if id == String(Reparatur.w().get("set_id", "repair_kit")):   # 3.5 Reparaturset: erst waehlen, was es flickt
+		dialog(Laden.name(id), farbe, zeilen, [[Sprache.u("use"), func(): set_wahl()], [abbrechen(), func(): pass]])
+	elif trinkbar:
 		var wort := ("Essen" if de else "Eat") if art == "FOOD" else Sprache.u("use")
 		dialog(Laden.name(id), farbe, zeilen, [[wort, func(): benutze_mit_klang(id, art); baue()], [abbrechen(), func(): pass]])
 	else:
 		dialog(Laden.name(id), farbe, zeilen, [["OK", func(): pass]])
+
+# 3.5 Reparaturset ([3.5.set.…] STORY-AUSRUESTUNG.md, Chef 07.12.: „der Textentwurf passt soweit“): Liste der Stuecke unter „Benutzt“,
+# angetippt +25 hoechstens bis 50 (Reparatur.set_flicken); keins da: Meldung
+const SET_TEXT := {"wahl": {"de": "Was flicken?", "en": "Mend what?"}, "geflickt": {"de": "{ding} ist notdürftig geflickt.", "en": "{ding} is patched up for now."},
+	"nichts": {"de": "Hier gibt es nichts, was ein Reparaturset besser macht.", "en": "There's nothing here a repair kit can improve."}}
+func set_wahl() -> void:
+	var ziele := Reparatur.set_ziele(hw, z)
+	if ziele.is_empty():
+		meldung(Sprache.t(SET_TEXT["nichts"]))
+		return
+	var fenster: Array = [null]
+	var zeilen_: Array = []
+	for g: Dictionary in ziele:
+		zeilen_.append(ReparaturSchirm.stueck_zeile(g, "", true, func():   # Chef 07.12. ueber Sokrates 13:03: Bild, Name, Zustand
+			Reparatur.set_flicken(z, g)
+			if fenster[0] != null: (fenster[0] as Node).queue_free()
+			baue()
+			meldung(Sprache.t(SET_TEXT["geflickt"]).replace("{ding}", Beute.name(g)))))
+	fenster[0] = dialog(Sprache.t(SET_TEXT["wahl"]), Stil.GOLD, zeilen_, [[abbrechen(), func(): pass]])
+	for c: Control in zeilen_: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # Liste ueber die ganze Breite, auch unter einer Frage
 
 # ---------------------------------------------------------------- Ausruestung anlegen, ablegen, wegwerfen
 func farbe_von(g: Dictionary) -> Color: return Color(SELTEN.get(String(g["rarity"]), "e6ddcb"))
@@ -1576,7 +1607,9 @@ const ZUSTAND_ROT := Color("c4523c")
 ## so gross wie ein Goldpunkt, im Rot der Leiste fuer Defekt (Kontrast auf Schwarz 4,6 statt 2,8 des Dunkelrots der Vorlage)
 const SCHLECHT_FARBE := ZUSTAND_ROT
 
-static func zustand_von(g) -> int: return clampi(int(g.get("zustand", 0)), 0, 3) if g is Dictionary else 0
+static func zustand_von(g) -> int:
+	if g is Dictionary and g.has("haltbar"): return Abnutzung.stufe(g)   # 3.5: aus den Zustandspunkten
+	return clampi(int(g.get("zustand", 0)), 0, 3) if g is Dictionary else 0
 static func zustand_text(g: Dictionary, de: bool) -> String:
 	return ("Zustand: %s" if de else "Condition: %s") % ZUSTAND[zustand_von(g)][0 if de else 1]
 static func zustand_farbe(g: Dictionary) -> Color:
