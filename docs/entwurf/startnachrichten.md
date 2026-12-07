@@ -55,6 +55,7 @@ GRENZEN
 
 ZWEIG, TEST, MAIN
 - Arbeite auf einem eigenen Zweig claude/markt-leute-….
+- Staffelung der Abnahme (Chef 07.12., 23:03): „Was man mit dem Bild erledigen kann, da macht man keine APK. Wofür ein Film reicht, macht man keine APK.“ Erst Bild, dann Film, ein Testbuild nur, wenn Bild und Film nicht reichen.
 - Deine Testbuild-Nummer ist 310: Prüfliste docs/entwurf/t310-markt-leute.md, Bau vom Zweig claude/build-310. Wie das geht, steht im Kopf von tools/pruefliste.py, als Muster dient t309.
 - Bekannt rot, nicht deins: biss_1284, biss_2071, wolf_mess_438, wege_15894, dreh_1072, tod_ragdoll_1215, kerbe_930, kerbe_arena_2152, kerbe_rechnung_930. Alles andere Rote meldest du.
 - Nach main kommt nur, was der Chef gebilligt hat, und nur nach grünem Test.
