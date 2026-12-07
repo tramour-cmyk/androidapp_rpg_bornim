@@ -3856,6 +3856,17 @@ func strike(other, e: Dictionary) -> int:
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
 static var EBENE_BLICK_IM_GEHEN := false     # Blick der Ebene je Schritt im Gehen: gab Querlauf (wege_15894 quer 9); die Ebene prüft dafür die Gehrichtung mit (ebene.gd schritt)
 const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
+## 2188.4 Sichtung (wege_15894 durch): eine Drehung der Ebene, die mit der Handlung von [wer] kam, erst wenn [wer] wieder steht (sein
+## Hieb stößt vor, die Drehung prüft die Ebene an seinem Punkt); höchstens 5 s
+func drehen_nach(w: Array, wer: Variant) -> void:
+	var n := 0
+	while n < 50 and wer != null and is_instance_valid(wer) and wer != self and wer.tween != null and wer.tween.is_running():
+		await get_tree().create_timer(0.1).timeout
+		n += 1
+	if is_instance_valid(self) and not down:
+		ebene_spielen(w, null)
+
+
 var _ebene_nachher: Array = []     # 2188.4 Sichtung: Drehungen, die kamen, während die Figur noch ging (spielen danach)
 func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:
 	if down or schritte.is_empty():
@@ -4227,7 +4238,8 @@ func _vorstoss(other: Variant, nm: String, von: Vector3, daneben: bool) -> Vecto
 	var kz: Array = other.umriss_kapsel()
 	while weit > 0.02:
 		var ke := kapsel_bei(Vector2(von.x + dir.x * weit, von.z + dir.z * weit), yv)
-		if Arena.punkt_kapsel(0.5 * (ke[0] + ke[1]), kz) >= float(kz[2]):
+		# auch der Standpunkt selbst (wege_15894 durch: Held mit dem Standpunkt 0,34 m im Grabhund, die Mitte der Kapsel lag davor frei)
+		if Arena.punkt_kapsel(0.5 * (ke[0] + ke[1]), kz) >= float(kz[2]) and Arena.punkt_kapsel(Vector2(von.x + dir.x * weit, von.z + dir.z * weit), kz) >= float(kz[2]):
 			break
 		weit -= 0.05
 	weit = maxf(weit, 0.0)

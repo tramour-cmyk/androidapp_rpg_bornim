@@ -401,7 +401,7 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	if k < 0 and rest > 0 and _seitschritt_zum(f, t, zum):
 		n += 1
 		rest -= 1
-	elif k < 0 and rest > 0 and f.seite == "FOES" and _zurueck_zum_platz(f, t, zum):
+	elif k < 0 and rest > 0 and f.seite == "FOES" and f.setzt_ab and _zurueck_zum_platz(f, t, zum):     # Untote und Krogg nie zurück (wege_15894 stur)
 		n += 1
 		rest -= 1
 	var platz := platz_finden(f, t, a)

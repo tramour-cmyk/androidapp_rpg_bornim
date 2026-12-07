@@ -1615,7 +1615,12 @@ func _play_say(e: Dictionary) -> void:
 		if not figures.has(id) or figures[id].down or w.any(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "fort"]):
 			wege_offen.erase(id)     # wer fällt oder flieht, spielt seinen Weg nicht (flee_off)
 		elif not w.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
-			if w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_SPIELT):
+			var nur_drehen := w.all(func(x: Dictionary) -> bool: return String(x.h) == "drehen")
+			if nur_drehen and id != actor and actor != null and figures.has(actor):
+				# 2188.4 Sichtung (wege_15894 durch: der Grabhund drehte sich zum Helden, während der im Hieb vorstieß): wer sich nur dreht,
+				# dreht, wenn der am Zug wieder steht
+				figures[id].drehen_nach(w, figures[actor])
+			elif w.any(func(x: Dictionary) -> bool: return String(x.h) in Figur.EBENE_SPIELT):
 				figures[id].ebene_spielen(w, null)
 			wege_offen.erase(id)
 			if id == actor or e.cue == "EBENE_WEG":     # die Meldung des Wegs ohne Angriff (ohne Handelnden) wartet, bis er gegangen ist
