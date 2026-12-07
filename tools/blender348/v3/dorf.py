@@ -1130,6 +1130,182 @@ def stall(c, r, k):
     with use('stoff'):
         for s, h, c in ((-1, 0.72, 0x96784E), (1, 1.0, 0xA88A60)):
             sack(DORF, Vector((p.x + s * (w + 36), p.y + d - 14, 0)), lin(c), s, h)
+# 4.3 Marktplatz (Chef 06.12., 22:43: geklonte Staende, uniform, langweilig; 07.12.: frei gestellt, jeder Stand in eigener
+# Richtung, Wege frei): Staende aus dem Fantasy Props MegaKit (Quaternius, CC0, ~/cc0 wie raum.py); Aufbau, Plane, Toenung und
+# Ware je Haendler in markt.json. Farben je Ecke aus Bild und Eckfarbe des Bausatzes, entsaettigt und abgedunkelt, Plane eigen.
+MARKT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'markt.json'), encoding='utf-8'))
+MARKT_STAND = {tuple(int(v) for v in k.split(',')): s for k, s in MARKT['staende'].items()}
+MARKT_NEBEN = {tuple(k) for s in MARKT['staende'].values() for k in s.get('kacheln', [])}
+PROPS = {}
+PROPS_PIX = {}
+def srgb_lin(x): return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+def props_netz(name, grenze=None):
+    """Flaechen eines Teils des Fantasy Props MegaKit (cm, Fussmitte im Ursprung, Front nach -Y): [(Ecken, Farben, Bausatzstoff,
+    rund)]; ueber MARKT['grenze_dreiecke'] vereinfacht; einmal je Lauf"""
+    grenze = grenze or MARKT['grenze_dreiecke']
+    if (name, grenze) in PROPS: return PROPS[(name, grenze)]
+    import glob
+    d = glob.glob(glob.escape(os.path.expanduser(os.environ.get('CC0', '~/cc0'))) + '/fantasy-props-megakit/*/glTF')[0]
+    vor = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(d, name + '.gltf'))
+    neu = [o for o in bpy.data.objects if o not in vor and o.type == 'MESH']
+    for o in neu:
+        tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
+        if tris > grenze:
+            mo = o.modifiers.new('weniger', 'DECIMATE'); mo.ratio = grenze / tris
+    dg = bpy.context.evaluated_depsgraph_get(); dg.update()
+    roh = []
+    for o in neu:
+        oe = o.evaluated_get(dg); me = oe.to_mesh()
+        W = Matrix.Scale(100.0, 4) @ o.matrix_world
+        uvl = me.uv_layers.active.data if me.uv_layers.active else None
+        ca = me.color_attributes.active_color if len(me.color_attributes) else None
+        for poly in me.polygons:
+            mat = me.materials[poly.material_index] if me.materials else None
+            mn = mat.name.split('.')[0] if mat else ''
+            bild = None; ecke = False
+            if mat and mat.use_nodes:
+                for nd in mat.node_tree.nodes:
+                    if nd.type == 'TEX_IMAGE' and nd.image and 'BaseColor' in nd.image.name: bild = nd.image
+                    if nd.type in ('VERTEX_COLOR', 'ATTRIBUTE'): ecke = True
+            pts, cols = [], []
+            for li in poly.loop_indices:
+                vi = me.loops[li].vertex_index
+                pts.append(W @ me.vertices[vi].co)
+                c = (0.6, 0.6, 0.6)
+                if bild is not None and uvl is not None:
+                    if bild.name not in PROPS_PIX:
+                        PROPS_PIX[bild.name] = np.array(bild.pixels[:]).reshape(bild.size[1], bild.size[0], bild.channels)
+                    px = PROPS_PIX[bild.name]; u, v = uvl[li].uv
+                    c = tuple(srgb_lin(x) for x in px[int((v % 1.0) * (px.shape[0] - 1)), int((u % 1.0) * (px.shape[1] - 1)), :3])
+                if ca is not None and (ecke or bild is None):
+                    e = ca.data[li if ca.domain == 'CORNER' else vi].color
+                    c = tuple(a * b for a, b in zip(c if bild is not None else (1, 1, 1), e[:3]))
+                cols.append(c)
+            roh.append((pts, cols, mn, poly.use_smooth))
+        oe.to_mesh_clear()
+    for o in [o for o in bpy.data.objects if o not in vor]: bpy.data.objects.remove(o, do_unlink=True)
+    alle = [q for pts, *_ in roh for q in pts]
+    lo = Vector([min(q[k] for q in alle) for k in range(3)]); hi = Vector([max(q[k] for q in alle) for k in range(3)])
+    fuss = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    PROPS[(name, grenze)] = [([q - fuss for q in pts], cols, mn, sm) for pts, cols, mn, sm in roh]
+    print('MARKT43 TEIL', name, len(roh), 'Flaechen', [round(x) for x in hi - lo], 'cm')
+    return PROPS[(name, grenze)]
+def m_flaeche(M, pts, col, mat, rund=True):
+    with use(mat):
+        add_face(DORF, [M @ q for q in pts], col)
+        if rund: DORF.S.add(len(DORF.F) - 1)
+def m_zyl(M, r, h, n, col, mat='weiss', r2=None, deckel=True, z0=0.0):
+    """Zylinder oder Kegelstumpf laengs der lokalen z-Achse (von z0 bis z0 + h); col Farbe oder Funktion (lokaler Punkt) -> Farbe"""
+    r2 = r if r2 is None else r2
+    f = col if callable(col) else (lambda q: col)
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        p0, p1 = Vector((math.cos(a0) * r, math.sin(a0) * r, z0)), Vector((math.cos(a1) * r, math.sin(a1) * r, z0))
+        q0, q1 = Vector((math.cos(a0) * r2, math.sin(a0) * r2, z0 + h)), Vector((math.cos(a1) * r2, math.sin(a1) * r2, z0 + h))
+        pts = [p0, p1, q1, q0]
+        with use(mat):
+            add_face(DORF, [M @ q for q in pts], W1); DORF.C[-4:] = [f(q) for q in pts]; DORF.S.add(len(DORF.F) - 1)
+        if deckel:
+            for qa, qb, zz in ((q0, q1, z0 + h), (p1, p0, z0)):
+                with use(mat):
+                    c_ = Vector((0, 0, zz)); add_face(DORF, [M @ c_, M @ qa, M @ qb], W1); DORF.C[-3:] = [f(c_), f(qa), f(qb)]
+def m_kugel(M, r, col, n=7, m=4, platt=1.0, mat='weiss'):
+    """Kugel (lokal, Mitte im Ursprung), unten und oben Pol; platt staucht z"""
+    f = col if callable(col) else (lambda q: col)
+    pt = lambda i, k: Vector((math.sin(math.pi * i / m) * math.cos(2 * math.pi * k / n) * r, math.sin(math.pi * i / m) * math.sin(2 * math.pi * k / n) * r,
+                              -math.cos(math.pi * i / m) * r * platt))
+    for i in range(m):
+        for k in range(n):
+            pts = [pt(i, k), pt(i, k + 1), pt(i + 1, k + 1), pt(i + 1, k)]
+            if i == 0: pts = [pts[0], pts[2], pts[3]]
+            elif i == m - 1: pts = pts[:3]
+            with use(mat):
+                add_face(DORF, [M @ q for q in pts], W1); DORF.C[-len(pts):] = [f(q) for q in pts]; DORF.S.add(len(DORF.F) - 1)
+def m_hash(M, k): return h1(int(M.translation.x * 7 + k * 13), int(M.translation.y * 5 + k * 3), 431)
+def eigen_teil(art, M, t):
+    """4.3: Dinge, die kein Bausatz hat (Kraeuter, Wolle, Stoff, Rueben, Lauch, Pilze), klein und mit wenig Dreiecken"""
+    farbe = lin(int(t.get('farbe', 'FFFFFF'), 16))
+    T = lambda x, y, z, a=0.0, kx=0.0: M @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ Matrix.Rotation(math.radians(kx), 4, 'X')
+    if art == 'ruebe':        # Ruebe: oben violett, unten weiss, drei Blattstiele
+        oben, unten = lin(0x7A3060), lin(0xD8CFBE)
+        m_kugel(M @ Matrix.Translation((0, 0, 5)), 5.5, lambda q: mixc(unten, oben, ss(-3, 3, q.z)), platt=0.85)
+        for k in range(3): m_zyl(T(0, 0, 9, k * 120, 25), 0.8, 9, 3, lin(0x4E6A2E), r2=0.3, deckel=False)
+    elif art == 'lauch':      # Lauchstange liegend (lokal x): weiss, dann gruen, Blaetter gespreizt
+        R = M @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((-2.2, 0, -19))
+        m_zyl(R, 2.2, 38, 5, lambda q: mixc(lin(0xE6E2CC), lin(0x3E6A30), ss(18, 30, q.z)), deckel=True)
+        for k in (-1, 1): m_zyl(R @ Matrix.Translation((0, 0, 36)) @ Matrix.Rotation(math.radians(18 * k), 4, 'X'), 1.8, 16, 3, lin(0x3A6230), r2=0.4, deckel=False)
+    elif art == 'ballen':     # Stoffballen liegend (lokal x), Stirnseiten dunkler
+        R = M @ Matrix.Rotation(math.radians(90), 4, 'Y') @ Matrix.Translation((-11, 0, -30))   # RotY: lokal -x ist oben
+        m_zyl(R, 11, 60, 10, lambda q: sc(farbe, 0.8 if q.z in (0.0, 60.0) and abs(q.x) + abs(q.y) < 1 else 1.0), mat='stoff')
+    elif art == 'knaeuel':
+        m_kugel(M @ Matrix.Translation((0, 0, 5)), 5.0, lambda q: sc(farbe, 0.85 + 0.15 * math.sin(q.x * 1.7 + q.z * 2.3)), n=6, mat='stoff')
+    elif art == 'buendel':    # Kraeuterbuendel kopfueber: Schnur nach oben, Stiele gebunden, Blaetter unten breit
+        m_zyl(M, 0.35, 14, 3, lin(0x3A2A1C), deckel=False)
+        m_zyl(M @ Matrix.Translation((0, 0, -26)), 6.5, 23, 7, lambda q: sc(farbe, 0.75 + 0.35 * ss(-26, -4, q.z - 26)), r2=1.6)
+    elif art == 'pilz':       # getrockneter Pilz: Stiel, Hut; form hoch: fremde, spitze Form
+        hoch = t.get('form') == 'hoch'
+        m_zyl(M, 1.3, 4 if not hoch else 7, 4, lin(0xC8B898), deckel=False)
+        m_kugel(M @ Matrix.Translation((0, 0, 4 if not hoch else 7)), 3.8 if not hoch else 2.8, farbe, n=6, m=3, platt=0.55 if not hoch else 1.6)
+    elif art == 'giebeldach': # Tuchdach auf vier Pfosten, First quer, beidseits Tuch bis zur Traufe, leicht durchhaengend
+        b, d, fh, th = t['breite'] / 2, t['tiefe'] / 2, t['first'], t['traufe']
+        for sx in (-1, 1):
+            for sy in (-1, 1): m_zyl(T(sx * (b - 6), sy * (d - 6), 0), 4, th, 5, W1, mat='holz')
+            m_zyl(T(sx * (b - 6), 0, 0), 4, fh, 5, W1, mat='holz')
+        m_zyl(M @ Matrix.Translation((-b, 0, fh)) @ Matrix.Rotation(math.radians(90), 4, 'Y'), 3.5, 2 * b, 5, W1, mat='holz')
+        n_ = 6
+        for sy in (-1, 1):
+            for k in range(n_):
+                x0, x1 = -b - 12 + (2 * b + 24) * k / n_, -b - 12 + (2 * b + 24) * (k + 1) / n_
+                hng = lambda x: 4 * math.sin(math.pi * (x + b + 12) / (2 * b + 24))
+                pts = [Vector((x0, 0, fh + 2)), Vector((x1, 0, fh + 2)), Vector((x1, sy * (d + 18), th - 6 - hng(x1))), Vector((x0, sy * (d + 18), th - 6 - hng(x0)))]
+                if sy > 0: pts.reverse()
+                m_flaeche(M, pts, farbe, 'stoff')
+            for k in range(n_):   # ausgefranster Saum
+                x0 = -b - 12 + (2 * b + 24) * (k + 0.15) / n_; x1 = -b - 12 + (2 * b + 24) * (k + 0.85) / n_
+                z = th - 6 - 4 * math.sin(math.pi * (k + 0.5) / n_); y = sy * (d + 18); dz = 9 + 5 * m_hash(M, k + sy)
+                pts = [Vector((x0, y, z)), Vector((x1, y, z)), Vector((x1, y + sy * 1, z - dz)), Vector((x0, y + sy * 1, z - dz))]
+                if sy > 0: pts.reverse()
+                m_flaeche(M, pts, sc(farbe, 0.9), 'stoff')
+def setze_teil(name, M, ent, hell, plane, ton=None, grenze=None):
+    for pts, cols, mn, sm in props_netz(name, grenze):
+        wp = [M @ q for q in pts]
+        st = MARKT['stoffe'].get(mn)
+        if st:   # unser gemaltes Material (UV planar), getoent; die Plane in der Farbe des Haendlers
+            mat, farbe = st[0], (plane if st[1] == 'plane' else lin(int(st[1], 16)))
+        else:    # Ware (Aepfel, Moehren): Farbe je Ecke aus dem Bausatz, entsaettigt und abgedunkelt
+            mat, farbe = 'weiss', None
+        with use(mat):
+            n0 = len(DORF.V); add_face(DORF, wp, W1)
+            fs = [farbe] * len(wp) if farbe else [tuple(min(1.0, (x + (sum(k) / 3 - x) * ent) * hell) for x in k) for k in cols]
+            if ton and not farbe: fs = [tuple(a * b for a, b in zip(f_, ton)) for f_ in fs]
+            DORF.C[n0:] = fs
+        if sm: DORF.S.add(len(DORF.F) - 1)
+def markt_stand(c, r):
+    """4.3: Stand eines Haendlers nach markt.json; Mitte zwischen den beiden m-Kacheln. Teile aus dem Bausatz (teil) oder eigen
+    (eigen); reihe: ein Ding mehrfach im Raster (anzahl, abstand), je Stueck leicht verdreht"""
+    s = MARKT_STAND[(c, r)]
+    p = tile_c(c, r) + Vector((TS / 2 + s['versatz'][0], s['versatz'][1], 0))
+    S = Matrix.Translation(p) @ Matrix.Rotation(math.radians(s['dreh']), 4, 'Z')
+    ent, hell = s['ton']['entsaettigen'], s['ton']['hell']
+    plane = lin(int(s['plane'], 16))
+    for t in s['teile']:
+        m = t.get('mass', 1.0); mv = (m, m, m) if isinstance(m, (int, float)) else m
+        nx, ny = t.get('anzahl', [1, 1]); ax, ay = t.get('abstand', [0, 0])
+        if 'orte' in t: nx, ny = len(t['orte']), 1
+        for i in range(nx):
+            for j in range(ny):
+                k = i * ny + j
+                q = Vector(t['orte'][i]) if 'orte' in t else Vector(t['pos']) + Vector(((i - (nx - 1) / 2) * ax, (j - (ny - 1) / 2) * ay, 0))
+                dr = t.get('dreh', 0) + (h1(c * 31 + k, r * 17 + len(t.get('teil', t.get('eigen', ''))), 433) - 0.5) * t.get('streu', 0)
+                M = (S @ Matrix.Translation(q) @ Matrix.Rotation(math.radians(dr), 4, 'Z')
+                     @ Matrix.Rotation(math.radians(t.get('kipp', 0)), 4, 'X') @ Matrix.Diagonal((*mv, 1)))
+                if 'teil' in t:
+                    setze_teil(t['teil'], M, ent, hell, plane, lin(int(t['toenen'], 16)) if 'toenen' in t else None, t.get('grenze'))
+                else:
+                    tt = dict(t)
+                    if 'farben' in t: tt['farbe'] = t['farben'][k % len(t['farben'])]
+                    eigen_teil(t['eigen'], M, tt)
 SACKSCHATTEN = []   # (Kachel x, y), Breite je Sack: weicher Fussschatten in boden-maske.png
 SACK = [(0, 0), (0, 23), (3, 27), (12, 28), (24, 27), (32, 24), (38, 17), (42, 11), (45, 9), (48, 9), (51, 12.5), (54, 15), (55, 10.5), (53, 0)]
 SACK_FRANSE = 8   # ab dieser Stufe (Schopf ueber der Schnur) franst der Rand aus
@@ -1770,7 +1946,9 @@ for r in range(R0, R1 + 1):
     for c in range(C0, C1 + 1):
         t = ch(c, r)
         if t == 'w': gruppe('brunnen', c, r, well, c, r)
+        elif t == 'm' and ch(c - 1, r) != 'm' and (c, r) in MARKT_STAND: gruppe('stand', c, r, markt_stand, c, r)   # 4.3
         elif t == 'm' and ch(c - 1, r) != 'm': gruppe('stand', c, r, stall, c, r, c)
+        elif t == 'b' and (c, r) in MARKT_NEBEN: pass   # 4.3: Kachel gehoert zu einem Stand (Fass dort aus markt.json)
         elif t == 'l': gruppe('laterne', c, r, lamp, c, r)
         elif t == 'n': bench(c, r)
         elif t == 'b': barrel(c, r)
@@ -1875,7 +2053,7 @@ def dinge_mehr():
     kist = dict(weiss=lambda p, n: sc(lin(0xB08C5C), 0.82 + 0.22 * vn(p.x / 6 + p.y / 6, p.z / 30, 514)), putz=W1)
     kmat = dict(KIT_MAT, MI_WoodTrim='weiss', MI_WoodTrim_Wear='weiss')
     for c, r in nb:
-        if ch(c, r) != 'b': continue
+        if ch(c, r) != 'b' or (c, r) in MARKT_NEBEN: continue   # 4.3: Stand bringt eigene Kisten
         ecken = [(i, j) for i in (-1, 1) for j in (-1, 1) if ch(c + i, r) in WALK and ch(c, r - j) in WALK]
         if not ecken: continue
         i, j = ecken[int(h1(c, r, 513) * len(ecken))]
