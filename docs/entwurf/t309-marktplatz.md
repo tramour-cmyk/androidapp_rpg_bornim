@@ -27,3 +27,11 @@ Ein Weg: über Build 308 installieren; im Reiter „Test“ je Zeile → „Lage
 - 309.6: ort=village:17:13:UP uhr=23:00
 
 ## Ergebnis
+
+Chef 07.12., 17:41:
+- 309.1 ✓
+- 309.2 ✓
+- 309.3 ✓
+- 309.4 ✓
+- 309.5 ✓
+- 309.6 ✓
