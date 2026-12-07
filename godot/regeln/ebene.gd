@@ -314,7 +314,10 @@ func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, fl
 		if zu != null and q.distance_to(zu.p) > f.p.distance_to(zu.p) + GLEICH:
 			continue
 		var b: float = blick_nach.call(q)
-		if stellung_frei(f, q, b, flucht):
+		# 2188.4 Sichtung (wolf_mess_438: Wolf in Wolf am Zwischenpunkt): das Bild geht mit dem Blick in Gehrichtung; auch so muss die
+		# Stellung frei sein
+		var bg := (q - f.p).angle()
+		if stellung_frei(f, q, b, flucht) and (flucht or absf(angle_difference(b, bg)) < deg_to_rad(1.0) or frei_fuer(f, kapsel_bei(f, q, bg))):
 			f.p = q
 			f.blick = b
 			var h := handlung if g == 0.0 else "ausweichen"
