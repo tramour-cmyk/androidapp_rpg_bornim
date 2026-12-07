@@ -889,7 +889,6 @@ func frage_ding(id: String) -> void:
 const SET_TEXT := {"wahl": {"de": "Was flicken?", "en": "Mend what?"}, "geflickt": {"de": "{ding} ist notdürftig geflickt.", "en": "{ding} is patched up for now."},
 	"nichts": {"de": "Hier gibt es nichts, was ein Reparaturset besser macht.", "en": "There's nothing here a repair kit can improve."}}
 func set_wahl() -> void:
-	var de := Sprache.aktiv() == "de"
 	var ziele := Reparatur.set_ziele(hw, z)
 	if ziele.is_empty():
 		meldung(Sprache.t(SET_TEXT["nichts"]))
@@ -897,12 +896,11 @@ func set_wahl() -> void:
 	var fenster: Array = [null]
 	var zeilen_: Array = []
 	for g: Dictionary in ziele:
-		var t := "%s · %s" % [Beute.name(g), ZUSTAND[zustand_von(g)][0 if de else 1]]
-		zeilen_.append(Spielstaende.zeile_mit_pfeil(t, func():
+		zeilen_.append(ReparaturSchirm.stueck_zeile(g, "", true, func():   # Chef 07.12. ueber Sokrates 13:03: Bild, Name, Zustand
 			Reparatur.set_flicken(z, g)
 			if fenster[0] != null: (fenster[0] as Node).queue_free()
 			baue()
-			meldung(Sprache.t(SET_TEXT["geflickt"]).replace("{ding}", Beute.name(g))), zustand_farbe(g)))
+			meldung(Sprache.t(SET_TEXT["geflickt"]).replace("{ding}", Beute.name(g)))))
 	fenster[0] = dialog(Sprache.t(SET_TEXT["wahl"]), Stil.GOLD, zeilen_, [[abbrechen(), func(): pass]])
 	for c: Control in zeilen_: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL   # Liste ueber die ganze Breite, auch unter einer Frage
 

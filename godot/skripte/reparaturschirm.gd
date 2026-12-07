@@ -40,8 +40,7 @@ func baue() -> void:
 		schliesse()))
 	for g: Dictionary in a["stuecke"]:
 		var p := Reparatur.preis(g, wer)
-		var t := "%s · %s" % [Beute.name(g), Menue.ZUSTAND[Menue.zustand_von(g)][0 if de else 1]]
-		zeilen.append(zeile(t, "%d Gold" % p if de else "%d gold" % p, z.gold >= p, Menue.zustand_farbe(g), func():
+		zeilen.append(ReparaturSchirm.stueck_zeile(g, "%d Gold" % p if de else "%d gold" % p, z.gold >= p, func():
 			if Reparatur.einzeln(z, g, wer): repariert = true
 			baue()))
 	offen = Menue.fenster(self, Sprache.t(Menue.SET_TEXT["wahl"]), Stil.GOLD, zeilen, [[Sprache.t(Menue.ABBRECHEN), func(): pass]])
@@ -68,6 +67,44 @@ func zeile(text: String, preis: String, frei: bool, farbe: Color, tat: Callable)
 		pl.size_flags_horizontal = Control.SIZE_SHRINK_END
 		pl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		pl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		h.add_child(pl)
+	h.add_child(Spielstaende.pfeil(Stil.GOLD if frei else grau, false))
+	var p := Spielstaende.tippbar(h, func(): if frei: tat.call(), frei)
+	p.set_meta("frei", frei)   # fuer den Test
+	return p
+
+## Zeile eines Stuecks (Chef 07.12. ueber Sokrates 13:03), bei Borin und im Reparaturset: Bild wie in Tasche und Laden (stueck_rahmen mit
+## Zustandsbalken) · Name in der Farbe der Seltenheit, darunter das Zustandswort in seiner Farbe · Preis ([preis] leer: keiner) · „›“
+static func stueck_zeile(g: Dictionary, preis: String, frei: bool, tat: Callable) -> Control:
+	var de := Sprache.aktiv() == "de"
+	var grau := Color(Stil.DIM, 0.75)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", int(10 * DP))
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.custom_minimum_size.y = 56 * DP
+	var bild := Menue.stueck_rahmen(g, 42)
+	if not frei: bild.modulate.a = 0.5
+	h.add_child(bild)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", int(2 * DP))
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var farbe := Color(Menue.SELTEN.get(String(g["rarity"]), "e6ddcb"))
+	var n := Stil.zeile(Beute.name(g), 15, farbe if frei else Color(farbe, 0.5))
+	n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	n.custom_minimum_size.x = 60 * DP
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(n)
+	var zw := Stil.zeile(Menue.ZUSTAND[Menue.zustand_von(g)][0 if de else 1], 13, Menue.zustand_farbe(g) if frei else grau)
+	zw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(zw)
+	h.add_child(v)
+	if preis != "":
+		var pl := Stil.txt(preis, 14, Spielstaende.ANGABE if frei else grau)
+		pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pl.autowrap_mode = TextServer.AUTOWRAP_OFF
 		h.add_child(pl)
 	h.add_child(Spielstaende.pfeil(Stil.GOLD if frei else grau, false))
 	var p := Spielstaende.tippbar(h, func(): if frei: tat.call(), frei)
