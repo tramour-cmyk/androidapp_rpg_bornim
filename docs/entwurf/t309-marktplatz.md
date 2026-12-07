@@ -1,5 +1,5 @@
-# Marktplatz · Build 309 · Version folgt · Testbuild Marktplatz (4.3)
-G Gestaltung · Marktplatz (Handy 4.3) · 07.12., 15:52
+# Marktplatz · Build 309 · Version 0.348.687 · Testbuild Marktplatz (4.3)
+G Gestaltung · Marktplatz (Handy 4.3) · 07.12., 15:52 · [APK bornim-0.348.687-build-309.apk](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/47847073859/artifacts/16078721336)
 Rot, bekannt, nicht melden: biss_1284, biss_2071, wolf_mess_438, wege_15894, kerbe_930, kerbe_arena_2152, kerbe_rechnung_930; dreh_1072 und tod_ragdoll_1215 (zuständig Kampf)
 
 Gegengelesen: Chef 07.12., 15:52 (Liste 309.1 bis 309.6 im Chat vorgelegt, „Los geht's. Passt.“); einen Prüfer gibt es nicht (CLAUDE.md 8).
