@@ -3,6 +3,8 @@ E Ausrüstung · Ausrüstung (Handy 2.9, 3.5) · 07.12., 13:42
 
 Rot, bekannt, nicht melden: biss_1284, biss_2071, wolf_mess_438, wege_15894; dreh_1072 und tod_ragdoll_1215 (zuständig Kampf)
 
+Gegengelesen: Chef 07.12., 14:47 (Fragen 308.1 bis 308.8 im Chat vorgelegt, „Klingt gut, bitte so machen“); einen Prüfer gibt es nicht (CLAUDE.md 8).
+
 Testbuild aus `claude/build-308` (Stand `claude/ausruestung-tragkraft`). Tragkraft: Grenze 25 + 5 × Kraft, Nimmersatt-Beutel +25, darüber langsamer. Abnutzung nur am Ende eines echten Kampfs (nicht im Probekampf). Borin flickt alles außer Magischem, das Reparaturset (Thessa, 10 Gold) hebt ein Stück um 25, höchstens bis 50. Die Warnung nach dem Kampf steht bis zum Einbau ins Siegfenster (Kampf) im Textkasten.
 
 Ein Weg: über Build 307 installieren; im Reiter „Test“ je Zeile → „Lage herstellen“. Fehlt Gold: Reiter „Test“ → „Gold“.
