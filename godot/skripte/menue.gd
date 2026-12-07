@@ -1615,6 +1615,19 @@ static func zustand_text(g: Dictionary, de: bool) -> String:
 static func zustand_farbe(g: Dictionary) -> Color:
 	return [Stil.TEXT, Stil.TEXT, ZUSTAND_GELB, ZUSTAND_ROT][zustand_von(g)]
 
+## Zustandsbalken (Chef 07.12., 17:09 ueber Sokrates): Punkte 0-100 fuer den Balken, -1 ohne Balken (nutzt nicht ab); Stuecke ohne
+## „haltbar“ mit altem „zustand“ 0-3: Ersatzwert je Stufe (werte.json „ersatz_punkte“)
+static func balken_punkte(g: Dictionary) -> float:
+	if g.has("haltbar"): return Abnutzung.punkte(g)
+	if not Abnutzung.nutzt_ab(g) and not g.has("zustand"): return -1.0
+	var ers: Dictionary = Abnutzung.w().get("ersatz_punkte", {})
+	return float(ers.get(Abnutzung.STUFEN[zustand_von(g)], 100))
+static func balken_farbe(pk: float) -> Color:
+	if pk < float(Abnutzung.w().get("warnung_unter", 10)): return ZUSTAND_ROT
+	if pk < float(Abnutzung.w().get("zustand_ab", {}).get("Benutzt", 50)): return ZUSTAND_GELB
+	return BALKEN_GRAU
+const BALKEN_GRAU := Color("a8a293")
+
 ## Guete fuers Zeichen: -1 Schlecht (mit 976), 0 Normal, 1 Gut, 2 Meisterhaft
 static func guete_zeichen_von(g: Dictionary) -> int: return clampi(int(g.get("guete", 0)), -1, 2)
 
@@ -1628,7 +1641,8 @@ static func merkmal_ecken(p: Control, g: Dictionary, bild: Control = null, balke
 		m.shader = Shader.new()
 		m.shader.code = "shader_type canvas_item;\nvoid fragment() { vec4 c = texture(TEXTURE, UV); float l = dot(c.rgb, vec3(0.299, 0.587, 0.114)); COLOR = vec4(vec3(l) * 0.75, c.a * COLOR.a); }"
 		(bild as CanvasItem).material = m
-	if gu == 0 and zu < 2: return
+	var pk := balken_punkte(g)
+	if gu == 0 and pk < 0.0: return
 	var o := Control.new()
 	o.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	o.size_flags_horizontal = Control.SIZE_FILL
@@ -1646,14 +1660,15 @@ static func merkmal_ecken(p: Control, g: Dictionary, bild: Control = null, balke
 			var m_ := Vector2(rand + i * (2.0 * r + 2.0 * DP), rand)
 			o.draw_circle(m_, r + 1.0 * DP, Color(0, 0, 0, 0.85))
 			o.draw_circle(m_, r, Stil.BRIGHT)
-		if zu >= 2:
-			var h := maxf(3.0 * DP, s.y / 16.0)
+		if pk >= 0.0:   # Chef 07.12., 17:09 (ueber Sokrates): immer da, schmal, Laenge = Punkte / 100; 50-100 hellgrau, darunter gelb, unter 10 rot
+			var h := maxf(2.0 * DP, s.y / 24.0)
 			var x0 := 4.0 * DP
 			var w := s.x - 2.0 * x0
-			var y := s.y - 4.0 * DP - h
+			var y := s.y - 3.0 * DP - h
 			if balken_am_bild and is_instance_valid(bild): y = bild.get_global_rect().end.y - o.get_global_rect().position.y - h
 			o.draw_rect(Rect2(x0 - DP, y - DP, w + 2.0 * DP, h + 2.0 * DP), Color(0, 0, 0, 0.85))
-			o.draw_rect(Rect2(x0, y, w * (0.45 if zu == 2 else 0.12), h), ZUSTAND_GELB if zu == 2 else ZUSTAND_ROT))
+			o.draw_rect(Rect2(x0, y, w * pk / 100.0, h), balken_farbe(pk))
+			if pk <= 0.0: o.draw_rect(Rect2(x0, y, w, h), ZUSTAND_ROT, false, maxf(1.0, DP)))   # Defekt: leere Spur, rot umrandet
 	p.add_child(o)
 
 # ein Platz: Rahmen mit Bild und Namen des Getragenen in seiner Farbe, darunter der Platz; eine Zweihandwaffe
