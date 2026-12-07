@@ -1422,7 +1422,10 @@ func _process(_dt: float) -> void:
 		_partei_blick(_dt)
 	# 2188.4 Sichtung (wege_15894 durch: der Grabhund drehte in Ruhe zum Helden, während der nah an ihm vorbei vorstieß): kein Drehen in
 	# Ruhe, solange ein Nachbar im Hieb oder Anlauf ist
-	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht() and not _nachbar_stoesst():
+	var stoesst := _nachbar_stoesst()
+	if stoesst and fighter.monster != null:
+		dreh_gesperrt_bild = Engine.get_process_frames()     # Regel 438: die Drehung stieße an den, der vorbeistößt (dreh_1072)
+	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht() and not stoesst:
 		# 2065: ohne Ansage zum nächsten Feind, nach und nach wie in Ruhe (_face_sanft), nie in einem Bild
 		if halt != null or TURN_DPS_ART.has(art()) or aim == null:     # 595: die Schnecke dreht langsam, nie in einem Bild
 			_face_sanft()
@@ -1942,6 +1945,7 @@ func ruhe_messen(an: bool) -> bool:
 const DREH_RUHE := 8.0
 ## 2199-Ü43: läuft die Drehung in Ruhe aus _face_sanft (für drehschritt_2199; nur mit gang „dreh“ und laufendem Tween gültig)
 var ruhe_dreh := false
+var dreh_gesperrt_bild := -1     # Chef 07.12., 21:47 (Regel 438, dreh_1072): Bild, in dem die Drehung in Ruhe an eine andere Figur stieß
 func _face_sanft() -> void:
 	var r0 := rotation.y
 	_face(Vector3.ZERO, true)
@@ -1955,6 +1959,8 @@ func _face_sanft() -> void:
 		var neu := r0 + clampf(dw, -deg_to_rad(40.0) * get_process_delta_time(), deg_to_rad(40.0) * get_process_delta_time())
 		if absf(rad_to_deg(dw)) < 0.5 or _dreh_frei(r0, neu):
 			rotation.y = neu
+		else:
+			dreh_gesperrt_bild = Engine.get_process_frames()
 		return
 	if absf(rad_to_deg(dw)) >= DREH_RUHE:
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
@@ -1996,6 +2002,7 @@ func _face_sanft() -> void:
 			if OS.get_environment("SCHAU_DREH") != "":
 				print("DREH %s Tritt beiseite: %s" % [fighter.id, "keiner" if beiseite == Vector3.INF else "%.2f m" % beiseite.length()])
 		if eng != "" and beiseite == Vector3.INF:
+			dreh_gesperrt_bild = Engine.get_process_frames()
 			if OS.get_environment("SCHAU_DREH") != "":
 				print("DREH %s verweigert: dw %.0f %s jetzt %.3f grenze %.3f" % [fighter.id, rad_to_deg(dw), eng, jetzt_l, grenze_d])
 			return
