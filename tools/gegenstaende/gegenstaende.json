@@ -3007,7 +3007,7 @@
    "stufe": 1,
    "preis": 6,
    "netz": null,
-   "material": null,
+   "material": "Fleisch",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3050,7 +3050,7 @@
    "stufe": 1,
    "preis": 16,
    "netz": null,
-   "material": null,
+   "material": "Fleisch",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3084,7 +3084,7 @@
    "stufe": 1,
    "preis": 8,
    "netz": null,
-   "material": null,
+   "material": "Kraut",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3114,7 +3114,7 @@
    "stufe": 1,
    "preis": 24,
    "netz": null,
-   "material": null,
+   "material": "Fell",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3149,7 +3149,7 @@
    "stufe": 1,
    "preis": 20,
    "netz": null,
-   "material": null,
+   "material": "Zahn",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3180,7 +3180,7 @@
    "stufe": 1,
    "preis": 30,
    "netz": null,
-   "material": null,
+   "material": "Fleisch",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3211,7 +3211,7 @@
    "stufe": 1,
    "preis": 20,
    "netz": null,
-   "material": null,
+   "material": "Stoff",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3234,7 +3234,7 @@
    "stufe": 1,
    "preis": 16,
    "netz": null,
-   "material": null,
+   "material": "Fleisch",
    "zeichen": null,
    "modell": null,
    "bezug": [
@@ -3314,6 +3314,58 @@
     "quelle": "Kotlin"
    }
   },
+ {
+  "id": "bottomless_bag",
+  "name": {
+   "de": "Nimmersatt-Beutel",
+   "en": "Bottomless Bag"
+  },
+  "art": "handlung",
+  "platz": null,
+  "stufe": 1,
+  "preis": 0,
+  "netz": null,
+  "material": null,
+  "zeichen": null,
+  "modell": null,
+  "bezug": [
+   {
+    "weg": "beute",
+    "wo": "Grimmzahn"
+   }
+  ],
+  "zustand": false,
+  "text": {
+   "de": "Ein Beutel aus dunklem Leder, der nie voll wird. Wer ihn genäht hat, hat es keinem verraten.",
+   "en": "A bag of dark leather that never fills. Whoever stitched it told no one how."
+  }
+ },
+ {
+  "id": "repair_kit",
+  "name": {
+   "de": "Reparaturset",
+   "en": "Repair Kit"
+  },
+  "art": "werkzeug",
+  "platz": null,
+  "stufe": 1,
+  "preis": 10,
+  "netz": null,
+  "material": null,
+  "zeichen": null,
+  "modell": null,
+  "bezug": [
+   {
+    "weg": "laden",
+    "wo": "Thessa"
+   }
+  ],
+  "zustand": false,
+  "text": {
+   "de": "Draht, Nieten, ein Fetzen Leder und ein kleiner Hammer. Hält, bis du bei einem richtigen Handwerker bist.",
+   "en": "Wire, rivets, a scrap of leather and a small hammer. It holds until you reach a proper craftsman."
+  }
+ },
   {
    "id": "smoke_bundle",
    "name": {

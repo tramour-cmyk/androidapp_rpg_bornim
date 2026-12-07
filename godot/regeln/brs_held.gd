@@ -307,12 +307,13 @@ func schaden() -> int:
 	var gruppe := waffengruppe()
 	var wd: Dictionary = lade()["waffen"].get(gruppe, lade()["waffen"]["Faustkampf"])
 	var gw = wd.get("grundwert")
-	var grund := float(wd["schaden"]) * Beute.guete_faktor(waffe()) + (float(wert(String(gw))) if gw != null else 0.0)     # 870.6: Guete
+	var grund := float(wd["schaden"]) * Beute.guete_faktor(null if Abnutzung.defekt(waffe()) else waffe()) + (float(wert(String(gw))) if gw != null else 0.0)     # 870.6: Guete
 	return Brs.runde(grund * (1.0 + (fertigkeit(gruppe) + fertigkeit_bonus(gruppe)) * float(lade()["kampf"]["fertigkeit_im_schaden_je_punkt"])))
 
 ## Waffengruppe des BRS der Hauptwaffe (werte.json „waffen“), unbewaffnet Faustkampf
 func waffengruppe() -> String:
 	var w_ = waffe()
+	if Abnutzung.defekt(w_): w_ = null   # 3.5: Defekt wirkt nicht
 	return String(WAFFE_GRUPPE.get(String(w_["base"]) if w_ != null else "", "Einhänder"))
 
 ## Ruestung des BRS aus dem Gewicht der Brustruestung (LIGHT, MEDIUM, HEAVY), sonst keine
@@ -354,11 +355,11 @@ func schild():
 ## brs_kampf.gd held_abzug)
 func schutzwert() -> int:
 	var ru: Dictionary = lade()["ruestungen"]
-	var r: Dictionary = ru.get(ruestung(), ru["keine"])
+	var r: Dictionary = ru.get("keine" if Abnutzung.defekt(ding("CHEST")) else ruestung(), ru["keine"])   # 3.5: Defekt wirkt nicht
 	var je := float(lade()["kampf"]["ruestungsfertigkeit_im_abzug_je_punkt"])
 	var f_ = r["fertigkeit"]
 	var a := float(r["wert"]) * Beute.guete_faktor(ding("CHEST")) * (1.0 + ((fertigkeit(String(f_)) + fertigkeit_bonus(String(f_))) if f_ != null else 0) * je)
-	if schild() != null: a += float(ru["schild_wert"]) * Beute.guete_faktor(schild()) * (1.0 + (fertigkeit("Schild") + fertigkeit_bonus("Schild")) * je)
+	if schild() != null and not Abnutzung.defekt(schild()): a += float(ru["schild_wert"]) * Beute.guete_faktor(schild()) * (1.0 + (fertigkeit("Schild") + fertigkeit_bonus("Schild")) * je)
 	return Brs.runde(a) + bonus("AC")     # 870.6: Guete der Stuecke, Schutzwert der Zusatzeigenschaften
 
 ## Ausdauer: wie viele Sekunden der Held rennen kann (welt „ausdauer“, aus Zaehigkeit und Wille, 467)
@@ -396,7 +397,7 @@ static func gesamt(g: Dictionary, affix: String) -> int:
 func ding(platz: String): return ausruestung.get(platz)
 func roh_bonus(affix: String) -> int:
 	var n := 0
-	for g in ausruestung.values(): n += gesamt(g, affix)
+	for g in ausruestung.values(): n += 0 if Abnutzung.defekt(g) else gesamt(g, affix)   # 3.5: Defekt wirkt nicht
 	return n
 ## 870.6: was alle getragenen Stuecke von [affix] hoechstens geben (werte.json „gegenstaende“ „deckel“: [je Kapitel, plus]), sonst ohne
 func deckel(affix: String) -> int:
@@ -409,6 +410,7 @@ func bonus(affix: String) -> int:
 func fertigkeit_bonus(f: String) -> int:
 	var n := 0
 	for g in ausruestung.values():
+		if Abnutzung.defekt(g): continue   # 3.5
 		for r in g.get("rolls", []):
 			if String(r[0]) == "SKILL" and (r as Array).size() > 2 and String(r[2]) == f: n += int(r[1])
 	return n
@@ -510,7 +512,12 @@ static func freie_faehigkeiten(fert: Dictionary, schon := []) -> Array:
 func getragen() -> Dictionary:
 	var w_ = waffe()
 	var s = schild()
-	return {"waffe": String(w_["base"]) if w_ != null else "", "ruestung": ruestung(), "schild": String(s["base"]) if s != null else "",
+	# 3.5 (Chef 06.12.): Defekt wirkt nicht: defekte Waffe = Faustkampf, defekte Brustruestung = keine, defekter Schild = keiner;
+	# das Modell in der Hand bleibt (Kampfdateien unveraendert)
+	if Abnutzung.defekt(w_): w_ = null
+	if Abnutzung.defekt(s): s = null
+	var r_ := "keine" if Abnutzung.defekt(ding("CHEST")) else ruestung()
+	return {"waffe": String(w_["base"]) if w_ != null else "", "ruestung": r_, "schild": String(s["base"]) if s != null else "",
 		"guete": Beute.guete_von(w_), "ruestung_guete": Beute.guete_von(ding("CHEST")), "schild_guete": Beute.guete_von(s),
 		"zusatz": {"schutz": bonus("AC"), "krit": bonus("CRIT"), "zauber": zauber_prozent(), "abwehr": abwehr_prozent()}}
 
@@ -525,6 +532,7 @@ func kampfblatt(stufe_ := 1, aus := {}, geuebt_ := {}) -> Dictionary:
 	for f in geuebt_:
 		fert[String(f)] = int(geuebt_[f])
 	for g in ausruestung.values():     # 870.6: „Fertigkeit +n“ der Ausruestung (ab episch)
+		if Abnutzung.defekt(g): continue   # 3.5
 		for r in g.get("rolls", []):
 			if String(r[0]) == "SKILL" and (r as Array).size() > 2: fert[String(r[2])] = int(fert.get(String(r[2]), 0)) + int(r[1])
 	var gf: Array = W_.get("gegenstaende", {}).get("guete_faktor", [1.0, 1.0, 1.0])

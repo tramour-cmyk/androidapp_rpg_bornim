@@ -309,7 +309,7 @@ Ernten ist eine kurze Tätigkeit ohne Minispiel. Fundorte wachsen nach einer Zei
 - **Technik:** Jedes Rezept ist ein Datensatz (Zutaten, Fertigkeit und Rang, Werkort, Ergebnis). Tasche, Truhe, Werkort-Ablage und Händlerware sind dasselbe Bauteil. Die Rezeptliste zeigt drei Zustände: herstellbar, eine Zutat fehlt, gesperrt. Das Inventar ist eine Liste wie im alten Spiel, kein Raster; Herstellen ohne Wartebalken.
 - **NPC-Handwerker** stellen gegen Gebühr her, wenn man die Zutaten bringt.
 
-**Tragkraft:** Kraft bestimmt, wie viel der Held trägt. Früh im Spiel gibt es den **Nimmersatt-Beutel**, der die Tragkraft stark erhöht. Wer mehr trägt, wird langsamer; aufnehmen kann er trotzdem.
+**Tragkraft:** Kraft bestimmt, wie viel der Held trägt. Früh im Spiel gibt es den **Nimmersatt-Beutel**, der die Tragkraft stark erhöht. Wer mehr trägt, wird langsamer; aufnehmen kann er trotzdem. Grenze 25 + 5 × Kraft, Nimmersatt-Beutel + 25 (bei Grimmzahn, in der Kiste oder als Beute); Last je Art und Stoff, Abweichung nur im Gegenstandskatalog; darüber unterwegs Tempo × Grenze ÷ Last, mindestens halb; im Kampf ohne Wirkung; Anzeige „Last 33 / 55“ ohne Einheit (Chef 06.12.; Zahlen in `werte.json` „tragkraft“).
 
 ## 11. Ausrüstung: Seltenheit, Abnutzung und Reparatur
 
@@ -358,6 +358,8 @@ Seltenheit und Güte sind getrennt: ein gewöhnliches Schwert kann meisterhaft g
 - **Drei Wege:** beim NPC-Handwerker reparieren lassen (Gold, mit gutem Ruf günstiger; er kann nur bis zu seiner eigenen Stufe), selbst reparieren (Material, Werkort, Rang), Notreparatur unterwegs mit Reparaturset (nur teilweise).
 - **Vier Ränge** bestimmen, was der Held selbst reparieren kann: Anfänger (Werkzeug, einfache Waffen, Leder, Stoff), Geselle (Metallwaffen, mittlere Rüstung, Schilde, Bögen), Meister (schwere Rüstung, Meisterwerke), Großmeister (magische Gegenstände, mit Runenkunde).
 - **„Alles reparieren“** mit einem Tippen.
+- **Entschieden (3.5, Chef 06.12.):** 100 Zustandspunkte; am Kampfende verliert jedes angelegte Stück, das laut Katalog abnutzt, 4 Punkte × Stufenfaktor (stärkster Gegner) × Güte (Schlecht 1,5, Normal 1, Gut 0,75, Meisterhaft 0,5): Normal gegen gleich Starke Beschädigt nach 13, Defekt nach 25 Kämpfen. Warnung beim Wechsel nach Beschädigt und unter 10. Kein Reparaturverlust. Defekt: Waffe wie Faustkampf, Brustrüstung und Schild zählen nicht, Zusatzeigenschaften fehlen; „Leistung sinkt“ folgt später. Zahlen werte.json „wirtschaft“ „abnutzung“.
+- **Entschieden (3.5, Chef 06.12.): Reparatur.** Borin repariert im Gasthaus über das Gespräch: Liste „Was flicken?“ mit „Alles reparieren“ oben und jedem Stück einzeln, was das Gold nicht deckt, ausgegraut (Chef 07.12.); angelegt und in der Tasche, für 30 % des Ladenpreises, anteilig; nichts Magisches (episch, göttlich); Nachlass je Rufstufe Fremd 0, Bekannt 10 %, Geschätzt 20 %, Vertraut 30 % (bis Ruf 3.3 gebaut ist: Fremd). Reparaturset bei Thessa, 10 Gold: +25, höchstens bis 50. Zahlen werte.json „wirtschaft“ „reparatur“.
 - **Aussehen:** Spuren an Trachten (Schmutz, Abnutzung) folgen dem Zustand; bis die Abnutzung gebaut ist (Projektplan 3.5), fest „Benutzt“; Falten und Schatten immer voll (558, Chef 04.11., 15:46). Stoff wie Probe 5, keine Vorlage mehr zu Roben oder Stoff (558, 22:21).
 
 ## 12. Namen
@@ -385,7 +387,7 @@ Folklore-Wesen (Goblin, Kobold, Skelett) und Tiere behalten ihre Namen, ebenso M
 - Profil (Entwurf C) ist entschieden (Entscheidung 76); offen bleibt nur die Reihenfolge der Bausteine über Taten und Chronik hinaus.
 - Umfang der Prüfungsquests beim Lehrmeister.
 - Zahl der Punkte, ab der ein Grundwert durch Üben wächst (644a F, Jerry 644.2); Haupt- und Nebenwert für Spähen, Tiere beruhigen, Schneidern.
-- Rufstufen, Gefährten ohne Klassen, Niederlage, Reparaturverlust, Abnutzungsrate.
+- Rufstufen, Gefährten ohne Klassen, Niederlage.
 - Ruf und Lehrmeister (Abschnitt 9, D54.5).
 - Übrige Zahlen (Abschnitt 4: Helden, Übung, Erfahrung): gemessen mit Simulation 444, dann zum Chef.
 - Seltenheit (Abschnitt 11): beim Herstellen bestimmen sie Zutaten und Rezept, nicht der Rang (Chef 11.11., 18:01); offen, wie genau (Zusatzeigenschaft je seltener Zutat, Einmalrezept) und beim Händler; ob die Zusatzeigenschaft Magiefund (höhere Seltenheit beim Fund) bleibt; göttlich heute mit fester Eigenschaft „alle Werte“.
