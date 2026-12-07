@@ -32,3 +32,13 @@ Ein Weg: über Build 307 installieren; im Reiter „Test“ je Zeile → „Lage
 - 308.8: ort=village:28:6:UP zustand=30
 
 ## Ergebnis
+
+Chef 07.12., 17:21:
+- 308.1 ✓
+- 308.2 ✓
+- 308.3 ✓
+- 308.4 ✓ (Rückfrage im Chat: Balken zeigte nur die Stufe; daraus der Zustandsbalken nach Punkten, am Bild abgenommen 17:13, kommt in den nächsten Testbuild)
+- 308.5 ✓
+- 308.6 ✓
+- 308.7 ✓
+- 308.8 ✓
