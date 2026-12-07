@@ -1,5 +1,5 @@
 # Kampf · Build 307 · Version folgt · Testbuild Kerben auf der Ebene, zweiter Anlauf (2188.4 C)
-E Kampf · Kampf (Handy 2188.4) · 07.12., 07:27
+E Kampf · Kampf (Handy 2188.4) · 07.12., 07:27 · [APK Build 307 (Lauf rot an bekannten Tests)](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/47764020288/artifacts/16038069466)
 
 Rot, bekannt, nicht melden: ausholen_1000, punkte_2147, tausch_2071, dreh_1072 (zur Sichtung nach dem Umbau); kerbe_930, kerbe_arena_2152, kerbe_rechnung_930 – messen noch die alte Feldrechnung (2,32 m je Feld) und den alten Start; aufruf_399 – Blende Überfall (wie auf main); dazu die bekannten aus 305: biss_1284, wolf_mess_438, dreh_2065, drehschritt_2199, abstand_567, anmarsch_506_1
 
@@ -24,3 +24,10 @@ Neu seit 306: im Kerbensystem geht jede Figur sichtbar heran (307.1: die Wiederg
 - 307.4: probe=WOLVES kerben
 
 ## Ergebnis
+
+Chef 07.12., 13:37:
+
+- 307.1 ✓ Wenn ich richtig gezählt habe, war es im 2. Zug, s. Chat (Kampf: Überfall aus Lage 306.3 war stehen geblieben; behoben 81f0612, mit Eröffnung normal Runde 3)
+- 307.2 ✓
+- 307.3 ✓
+- 307.4 ✓
