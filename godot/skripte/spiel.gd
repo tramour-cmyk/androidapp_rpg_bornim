@@ -827,6 +827,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	if probe.is_empty(): zustand.satt = false   # 399.1: Battle.wellFed endet mit dem Kampfbeginn (der Kampfort gibt +1, 399.2)
 	# 471: welche Fertigkeiten der Held im Kampf benutzt, hoert Kampfuebung mit (wie der Kampfort); gutgeschrieben am Kampfende
 	var uebung: Kampfuebung = null
+	var gegner_stufe := 0   # 3.5
 	if gestartet and probe.is_empty() and not zustand.fertigkeiten_stand().is_empty() and aufruf.kampf != null and aufruf.kampf.mars != null:
 		uebung = Kampfuebung.new()
 		var m = aufruf.kampf.mars
@@ -841,6 +842,10 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		while aufruf.kampf != null and not aufruf.kampf.is_inside_tree() and erg["ende"] == "": await get_tree().process_frame
 		kampf = aufruf.kampf
 		Messung.kampf_ms = Time.get_ticks_msec() - k0
+		# 3.5 Abnutzung: Stufe des staerksten Gegners (wie mars.gd easy_gap), nur gelesen
+		if kampf and kampf.mars:
+			for f in kampf.mars.all:
+				if f.side == "FOES" and f.monster != null: gegner_stufe = maxi(gegner_stufe, int(load("res://regeln/brs_kampf.gd").gegner(f.monster).get("stufe", 1)))
 		# 1104 (Chef 13.11., 09:09, t281.11): in der Hoehle hat lage kein „platz“ (seit 492 nur im Wald); der Fehler brach kampf_im_wald
 		# ab, nach jedem Hoehlenkampf blieb die Welt unsichtbar (schwarz). Name des Orts ersatzweise
 		Messung.kampf_beginn("%s, %s" % [gegner, String(lage.get("platz", ort))])   # 211.14: Leistung je Kampf am Gerät
@@ -876,6 +881,10 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		if ende[0] in ["WON", "ENEMY_FLED"]:   # 1478 (1411 A): nach dem Sieg Mana + Wille / 2, aufgerundet, hoechstens voll
 			hw.mana_nach_sieg()
 	zustand.leiden = AufrufS.leiden_nach(hf, ende[0], maxi(0, hw.wert("zaehigkeit") - int(BrsHeld.welt().get("leiden_zaehigkeit_ab", 5))))
+	# 3.5 (Chef 06.12.): am Kampfende nutzt alles Angelegte ab, jeder Ausgang; Warnungen als Zeilen nach dem Kampf
+	var warn: Array = []
+	if gegner_stufe > 0:
+		for x in Abnutzung.nach_kampf(hw, gegner_stufe, zustand.stufe()): warn.append(Abnutzung.warnung(String(x[0]), x[1]))
 	if ende[0] == "LOST":
 		Rast.vergeht(zustand, 4 * 60)   # Game.DEATH_HOURS
 		hw.voll()   # 532: Hero.restoreFully (Leben, Mana)
@@ -902,6 +911,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 			var kv: Array = zustand.varianten.get(String(kn[0]), [0, -1])
 			zustand.varianten[String(kn[0])] = [int(kv[0]) + 1, wi]
 			erwachen.append({"text": {"de": String(kn[1][wi][0]), "en": String(kn[1][wi][1])}})
+		erwachen.append_array(warn)   # 3.5
 		ui.sage(zeilen(erwachen))
 		return ende[0]
 	hw.leben = clampi(tp_nach, 1, hw.max_leben())
@@ -920,6 +930,11 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	kamera.springe()
 	await abblenden(0.0)
 	if gestiegen != "": ui.kurz(gestiegen)   # 471: „Bogen ↑ 12“, wenn die Welt wieder zu sehen ist
+	# 3.5: Warnungen zur Abnutzung; im Kampf einer Szene (Grimmzahn) vor deren naechster Zeile
+	if not warn.is_empty():
+		if szene.is_empty(): ui.sage(zeilen(warn))
+		else:
+			for i in range(warn.size() - 1, -1, -1): szene.push_front({"art": "sagen", "text": warn[i]["text"]})
 	if grundwert_gestiegen: klang("effekt", ["level_up"])   # 644a F: ein Grundwert gestiegen, gemeldet wie ein Aufstieg
 	return ende[0]
 

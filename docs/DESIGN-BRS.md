@@ -358,6 +358,7 @@ Seltenheit und Güte sind getrennt: ein gewöhnliches Schwert kann meisterhaft g
 - **Drei Wege:** beim NPC-Handwerker reparieren lassen (Gold, mit gutem Ruf günstiger; er kann nur bis zu seiner eigenen Stufe), selbst reparieren (Material, Werkort, Rang), Notreparatur unterwegs mit Reparaturset (nur teilweise).
 - **Vier Ränge** bestimmen, was der Held selbst reparieren kann: Anfänger (Werkzeug, einfache Waffen, Leder, Stoff), Geselle (Metallwaffen, mittlere Rüstung, Schilde, Bögen), Meister (schwere Rüstung, Meisterwerke), Großmeister (magische Gegenstände, mit Runenkunde).
 - **„Alles reparieren“** mit einem Tippen.
+- **Entschieden (3.5, Chef 06.12.):** 100 Zustandspunkte; am Kampfende verliert jedes angelegte Stück, das laut Katalog abnutzt, 4 Punkte × Stufenfaktor (stärkster Gegner) × Güte (Schlecht 1,5, Normal 1, Gut 0,75, Meisterhaft 0,5): Normal gegen gleich Starke Beschädigt nach 13, Defekt nach 25 Kämpfen. Warnung beim Wechsel nach Beschädigt und unter 10. Kein Reparaturverlust. Defekt: Waffe wie Faustkampf, Brustrüstung und Schild zählen nicht, Zusatzeigenschaften fehlen; „Leistung sinkt“ folgt später. Zahlen werte.json „wirtschaft“ „abnutzung“.
 - **Aussehen:** Spuren an Trachten (Schmutz, Abnutzung) folgen dem Zustand; bis die Abnutzung gebaut ist (Projektplan 3.5), fest „Benutzt“; Falten und Schatten immer voll (558, Chef 04.11., 15:46). Stoff wie Probe 5, keine Vorlage mehr zu Roben oder Stoff (558, 22:21).
 
 ## 12. Namen
@@ -385,7 +386,7 @@ Folklore-Wesen (Goblin, Kobold, Skelett) und Tiere behalten ihre Namen, ebenso M
 - Profil (Entwurf C) ist entschieden (Entscheidung 76); offen bleibt nur die Reihenfolge der Bausteine über Taten und Chronik hinaus.
 - Umfang der Prüfungsquests beim Lehrmeister.
 - Zahl der Punkte, ab der ein Grundwert durch Üben wächst (644a F, Jerry 644.2); Haupt- und Nebenwert für Spähen, Tiere beruhigen, Schneidern.
-- Rufstufen, Gefährten ohne Klassen, Niederlage, Reparaturverlust, Abnutzungsrate.
+- Rufstufen, Gefährten ohne Klassen, Niederlage.
 - Ruf und Lehrmeister (Abschnitt 9, D54.5).
 - Übrige Zahlen (Abschnitt 4: Helden, Übung, Erfahrung): gemessen mit Simulation 444, dann zum Chef.
 - Seltenheit (Abschnitt 11): beim Herstellen bestimmen sie Zutaten und Rezept, nicht der Rang (Chef 11.11., 18:01); offen, wie genau (Zusatzeigenschaft je seltener Zutat, Einmalrezept) und beim Händler; ob die Zusatzeigenschaft Magiefund (höhere Seltenheit beim Fund) bleibt; göttlich heute mit fester Eigenschaft „alle Werte“.

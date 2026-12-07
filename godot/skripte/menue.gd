@@ -1582,7 +1582,9 @@ const ZUSTAND_ROT := Color("c4523c")
 ## so gross wie ein Goldpunkt, im Rot der Leiste fuer Defekt (Kontrast auf Schwarz 4,6 statt 2,8 des Dunkelrots der Vorlage)
 const SCHLECHT_FARBE := ZUSTAND_ROT
 
-static func zustand_von(g) -> int: return clampi(int(g.get("zustand", 0)), 0, 3) if g is Dictionary else 0
+static func zustand_von(g) -> int:
+	if g is Dictionary and g.has("haltbar"): return Abnutzung.stufe(g)   # 3.5: aus den Zustandspunkten
+	return clampi(int(g.get("zustand", 0)), 0, 3) if g is Dictionary else 0
 static func zustand_text(g: Dictionary, de: bool) -> String:
 	return ("Zustand: %s" if de else "Condition: %s") % ZUSTAND[zustand_von(g)][0 if de else 1]
 static func zustand_farbe(g: Dictionary) -> Color:

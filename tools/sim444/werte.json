@@ -474,7 +474,11 @@
       "faktor_teiler": 5,
       "faktor_min": 0.05,
       "faktor_max": 1.5,
-      "_faktor": "x (1 + (Gegnerstufe - Heldenstufe) / 5), 0,05 bis 1,5"
+      "_faktor": "x (1 + (Gegnerstufe - Heldenstufe) / 5), 0,05 bis 1,5",
+      "je_kampf": 4,
+      "guete": {"Schlecht": 1.5, "Normal": 1.0, "Gut": 0.75, "Meisterhaft": 0.5},
+      "warnung_unter": 10,
+      "_je_kampf": "3.5 (Chef 06.12.: Ja zu Vorschlag 21:56 mit 4 Punkten): am Kampfende verliert jedes angelegte Stueck, das laut Katalog (Spalte zustand) abnutzt, je_kampf x Stufenfaktor (Gegnerstufe = staerkster Gegner) x guete; Warnung beim Wechsel nach Beschaedigt und unter warnung_unter; im Spiel gilt je_kampf, die Werte je Treffer rechnet nur sim.py"
     },
 
     "reparatur": {
