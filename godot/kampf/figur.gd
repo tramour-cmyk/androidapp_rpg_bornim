@@ -1420,9 +1420,9 @@ func _process(_dt: float) -> void:
 	_schritt_sync(_dt)
 	if fighter.monster == null:
 		_partei_blick(_dt)
-	# 2188.4 Sichtung (wege_15894 durch: der Grabhund drehte in Ruhe zum Helden, während der vorstieß): mit der Ebene dreht nur die Ebene
-	# (ebene.gd _zuwenden), das Bild spielt es ab
-	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht() and not _ebene_bild():
+	# 2188.4 Sichtung (wege_15894 durch: der Grabhund drehte in Ruhe zum Helden, während der nah an ihm vorbei vorstieß): kein Drehen in
+	# Ruhe, solange ein Nachbar im Hieb oder Anlauf ist
+	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht() and not _nachbar_stoesst():
 		# 2065: ohne Ansage zum nächsten Feind, nach und nach wie in Ruhe (_face_sanft), nie in einem Bild
 		if halt != null or TURN_DPS_ART.has(art()) or aim == null:     # 595: die Schnecke dreht langsam, nie in einem Bild
 			_face_sanft()
@@ -3858,6 +3858,17 @@ func strike(other, e: Dictionary) -> int:
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
 static var EBENE_BLICK_IM_GEHEN := false     # Blick der Ebene je Schritt im Gehen: gab Querlauf (wege_15894 quer 9); die Ebene prüft dafür die Gehrichtung mit (ebene.gd schritt)
 const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
+## 2188.4 Sichtung: geht ein anderer gerade im Hieb oder Anlauf näher als NACHBAR_M an dieser Figur vorbei?
+const STOSS_NAH_M := 2.5
+func _nachbar_stoesst() -> bool:
+	if not _ebene_bild() or not "figures" in kampfort:
+		return false
+	for o: Variant in kampfort.figures.values():
+		if o != self and is_instance_valid(o) and not o.down and o.gang in ["hieb", "anlauf"] and o.position.distance_to(position) < STOSS_NAH_M:
+			return true
+	return false
+
+
 ## 2188.4 Sichtung (wege_15894 durch): eine Drehung der Ebene, die mit der Handlung von [wer] kam, erst wenn [wer] wieder steht (sein
 ## Hieb stößt vor, die Drehung prüft die Ebene an seinem Punkt); höchstens 5 s
 func drehen_nach(w: Array, wer: Variant) -> void:
