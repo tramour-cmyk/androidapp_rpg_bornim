@@ -360,12 +360,39 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			var p := t.p + d * (hi + float(a["reichweite"]) * 0.5)
 			f.p = p
 			f.blick = (-d).angle()
-			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
+			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)) and vorstoss_frei(f, t)
 			f.p = alt_p
 			f.blick = alt_b
 			if ok:
 				return p
 	return Vector2.INF
+
+
+## biss_1284 (Chef 07.12., 21:47 über Sokrates: die Ebene prüft den vollen Vorstoß; Lauf 47896340147: der Nachbar im Rudel kappte
+## den Vorstoß der Ratte im Bild 0,75 → 0,45 m, die Zähne blieben 0,17 m vor dem Helden): der Vorstoß im Bild geht vom Punkt zum Ziel,
+## bis die Zähne oder die Klinge am Körper sind (figur.gd _vorstoss); der Umriss des Ziels ist breiter als sein Körper, darum bis eine
+## halbe Reichweite in ihn hinein. Dieser Weg ist frei von anderen Figuren. Nur Gegner, die sich absetzen (Untote und Krogg stoßen
+## nicht vor)
+func vorstoss_frei(f: Figur, t: Figur) -> bool:
+	if f.seite != "FOES" or not f.setzt_ab or f.p.distance_to(t.p) < GLEICH:
+		return true
+	var d := (f.p - t.p).normalized()
+	var lo := 0.0
+	var hi := f.p.distance_to(t.p)
+	for j in 16:
+		var m := 0.5 * (lo + hi)
+		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel(t)) < 0.0:
+			lo = m
+		else:
+			hi = m
+	var a := bester(f)
+	var ende := maxf(hi - (float(a["reichweite"]) * 0.5 if not a.is_empty() else 0.0), 0.0)
+	var n := maxi(1, ceili((f.p.distance_to(t.p) - ende) / 0.1))
+	for i in n + 1:
+		var q := f.p.lerp(t.p + d * ende, float(i) / float(n))
+		if not frei_fuer(f, kapsel_bei(f, q, (-d).angle()), [t]):
+			return false
+	return true
 
 
 ## 2188.4 Teil 2 (Chef 05.12.: Bild nimmt Ebene-Maße): Abstand Mitte zu Mitte, an dem [f] [t] angreift (wie platz_finden aus seiner
@@ -406,7 +433,7 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		rest -= 1
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
-	while rest > 0 and not trifft(f, a, t):
+	while rest > 0 and not (trifft(f, a, t) and vorstoss_frei(f, t)):
 		var h := schritt(f, ziel, "heranruecken", zum, false, t)
 		if h == "":
 			_log("wartet", f)
@@ -677,6 +704,7 @@ func _drehungen_melden() -> void:
 ## der Ansage, wie dreh_1072), ohne Zeit; das Bild
 ## spielt die Drehung mit Schritten (dreh_1072, dreh_2065: der Held lief an, die Wölfe standen bis 89° daneben). Wer flieht, dreht nicht;
 ## stößt die Drehung an, bleibt der Blick. Später (DESIGN-GEGNER 11a): mit Schleichen und Angriff in den Rücken nur zum Angreifer
+var dreh_gesperrt := {}     # Chef 07.12., 21:47 (Regel 438): Kennung → die letzte Drehung zum Feind stieß an eine andere Figur (dreh_1072)
 func _zuwenden() -> void:
 	if fall != "kampf":
 		return
@@ -703,7 +731,10 @@ func _zuwenden() -> void:
 			continue
 		var dz := drehen(f, b, false, t)
 		if dz >= 0:
+			dreh_gesperrt.erase(f.id)
 			_log("drehen", f, "zu=%s" % t.id)
+		else:
+			dreh_gesperrt[f.id] = true
 
 
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?

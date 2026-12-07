@@ -17,8 +17,8 @@
 # GEGNER=… nur diese; Art = monster id), der nach einem Weg steht (unter RUHE, kein Tween, nicht unterwegs(); auch nach Anlauf, Biss, Absetzen,
 # Heimweg, an jedem Ziel), hat ab einer Sekunde danach bis zum nächsten Weg oder Angriff in jedem Bild den Rumpf höchstens DREH_MAX
 # neben dem Gegner: dem Ziel der Ansage, ohne Ansage dem nächsten Feind (figur.gd „heim mit dem Gesicht zum Gegner“). Ausgenommen:
-# auf der Flucht (figur.flieht), solange er Ziel eines Hiebs ist (bedroht, 900: dreht sich nicht), solange Held oder Söldner im Hieb
-# oder Anlauf auf einen anderen näher als VORBEI_M an ihm vorbeistößt (Regel 438, Chef 07.12., 21:36), die Fledermaus (Rumpf zur Kamera,
+# auf der Flucht (figur.flieht), solange er Ziel eines Hiebs ist (bedroht, 900: dreht sich nicht), solange seine Drehung zum Feind an
+# eine andere Figur stieße (Regel 438, Chef 07.12., 21:47), die Fledermaus (Rumpf zur Kamera,
 # wie dreh_2065). Wechselt der Gegner, gilt wieder eine Sekunde. Je Ankunft eine Zeile, „FEHLER 1072 nicht zurückgedreht“ mit Bild.
 # Der Weg (Rücken, quer) und die alte Drehung je Ansage sind nur noch Auskunft (Zeile „Ansage“), kein Fehler. Bild = Bild des Kampfs.
 extends SceneTree
@@ -29,7 +29,6 @@ const Arena = preload("res://regeln/arena.gd")
 const FPS := 30.0
 const RUHE_S := 8.0       # 2046: so lange wartet die Flanke, bis der Wolf nach der Ansage steht (DESIGN-GEGNER.md 5)
 const RUHE := 0.05        # m/s: darunter steht er (wie tausch_1041)
-const VORBEI_M := 1.6      # Chef 07.12., 21:36: Held stößt in 1,2–1,35 m vorbei (Mitte zu Mitte); Schleim Seed 7 blieb bei 1,55 m stehen (30,6°)
 const DREH_MAX := 30.0     # Rumpf bis so weit neben dem Ziel gilt als zum Ziel gedreht (Ruhe halb seitlich: 12°)
 
 var kf
@@ -259,10 +258,10 @@ func _ankunft(g: String, id, f, d: Vector2, an: Dictionary, n: int) -> void:
 	if f.bedroht():     # 900: das Ziel eines Hiebs dreht sich nicht
 		st.bedroht += 1
 		return
-	# Chef 07.12., 21:36 (über Sokrates, „Ja.“ auf Frage (1)): solange der Held oder Söldner nah an der Figur vorbeistößt, dreht sie
-	# nicht, damit ihr Rumpf nicht in ihn schwenkt (Regel 438: figur.gd _face_sanft „nur, wenn der Rumpf dabei frei bleibt, auch gegen
-	# die Bahnen der Laufenden“; Lauf 47896340147: Ratte 1,35 m, Schleim 1,22 m); danach wieder eine Sekunde zum Drehen
-	if _stoesst_vorbei(f):
+	# Chef 07.12., 21:47 (über Sokrates, Regel 438: figur.gd _face_sanft „nur, wenn der Rumpf dabei frei bleibt“): stößt die Drehung
+	# zum Feind an eine andere Figur (die Ebene dreht ihn darum nicht, ebene.gd _zuwenden, dreh_gesperrt), zählt das Bild nicht; danach
+	# wieder eine Sekunde zum Drehen
+	if _gesperrt(id):
 		st.vorbei += 1
 		st.ab = maxi(st.ab, n + int(FPS))
 		return
@@ -284,7 +283,7 @@ func _an_schluss(g: String, id, st: Dictionary, n: int, warum: String) -> void:
 	var art: String = String(f.fighter.monster.get("id", "?")) if f != null and is_instance_valid(f) and f.fighter.monster != null else "?"
 	arten_ges[art] = true
 	ankuenfte += 1
-	var zeile := "%s %s (%s) angekommen Bild %d (%.1f s), bis Bild %d (%s): %d Bilder gemessen, Rumpf höchstens %.0f° neben %s (Bild %d)%s" % [g, id, art, st.n, st.n / FPS, n, warum, st.bilder, st.max, st.max_gegner if st.max_n >= 0 else "-", st.max_n, (", %d Bilder bedroht" % st.bedroht if st.bedroht > 0 else "") + (", %d Bilder Held stößt vorbei" % st.vorbei if st.vorbei > 0 else "")]
+	var zeile := "%s %s (%s) angekommen Bild %d (%.1f s), bis Bild %d (%s): %d Bilder gemessen, Rumpf höchstens %.0f° neben %s (Bild %d)%s" % [g, id, art, st.n, st.n / FPS, n, warum, st.bilder, st.max, st.max_gegner if st.max_n >= 0 else "-", st.max_n, (", %d Bilder bedroht" % st.bedroht if st.bedroht > 0 else "") + (", %d Bilder Drehung gesperrt (438)" % st.vorbei if st.vorbei > 0 else "")]
 	if st.max > DREH_MAX:
 		fehler += 1
 		print("FEHLER 1072 nicht zurückgedreht: " + zeile)
@@ -354,10 +353,6 @@ func _bild_flanke(f) -> void:
 	_ankunft("WOLVES", "wolf1", f, d, fl_an, fl_n)
 
 
-## Chef 07.12., 21:36 (Regel 438): stößt Held oder Söldner gerade (Hieb, Anlauf) auf einen anderen als [f] näher als VORBEI_M vorbei?
-func _stoesst_vorbei(f) -> bool:
-	for o in kf.figures.values():
-		if o.fighter.side != "FOES" and not o.down and o.gang in ["hieb", "anlauf"] and not is_same(o.angriff_ziel, f) \
-				and Vector2(o.position.x - f.position.x, o.position.z - f.position.z).length() < VORBEI_M:
-			return true
-	return false
+## Chef 07.12., 21:47 (Regel 438): die letzte Drehung der Ebene zum Feind stieß an eine andere Figur
+func _gesperrt(id) -> bool:
+	return kf.mars._ebene_an() and kf.mars._ebene().dreh_gesperrt.has(str(id))
