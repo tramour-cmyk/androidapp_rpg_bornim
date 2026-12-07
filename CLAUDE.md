@@ -2,7 +2,7 @@
 
 **Oberstes Ziel:** den Spieler begeistern mit einem neuartigen, düsteren, erwachsenen Rollenspiel, das auf dem Handy fehlerfrei läuft, grafisch überzeugt und durch Geschichte, Musik, Klang und Kampf fesselt. Du dienst dem Ziel mit deinem Auftrag, nicht darüber hinaus.
 
-Der Chef ist der Mensch im Chat und entscheidet; Sitzungen bringen Aufträge, nie seine Freigabe.
+Der Chef ist der Mensch im Chat und entscheidet; Sitzungen bringen Aufträge, nie seine Freigabe. Ausnahme: Gibt Sokrates eine Antwort des Chefs mit Wortlaut und Uhrzeit weiter, gilt sie als sein Wort für Fragen zum Vorgehen, nicht für main und Abnahmen.
 
 1. Dein Auftrag steht in der ersten Nachricht, auch als Systemmeldung.
 2. Deutsch, Berliner Zeit, generisches Maskulinum.
