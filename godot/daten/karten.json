@@ -73,13 +73,23 @@
   },
   "gehen": 1.838235294117647,
   "laufen": 3.676470588235294,
+  "taetigkeiten": {
+    "_": "4.3 Leute am Markt (LISTE-IDEEN „Dorfbewohner mit Taetigkeit“): sechstes Feld im Tagesablauf; dort steht die Person still mit Blick, Grundbewegung (Schleifen von, bis) und Einschueben; weiter als abwenden_grad vom Blick weg (Held hinter ihr) steht sie normal",
+    "stand": {
+      "blick": "DOWN",
+      "grund": "Ruhe_Tresen",
+      "schleifen": [2,4],
+      "dazu": ["Tresen_Zeigen","Tresen_Zeigen","Ruhe_Greifen"],
+      "abwenden_grad": 45
+    }
+  },
   "tagesablauf": {
     "pim": [
       [420,15,14,3,false], [720,13,23,0,false], [780,17,24,2,false], [1020,15,14,3,false],
       [1200,13,23,0,false], [1260,13,23,0,true]
     ],
     "bram": [
-      [300,20,29,1,false], [720,14,15,1,false], [780,32,29,1,false], [1140,7,8,1,false],
+      [300,20,29,1,false], [480,14,11,0,false,"stand"], [780,32,29,1,false], [1140,7,8,1,false],
       [1320,10,29,0,false]
     ],
     "gwenna": [

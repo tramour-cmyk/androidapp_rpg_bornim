@@ -1502,7 +1502,9 @@ BEWEGUNGEN = [('Stehen', 'Idle_Loop'), ('Gehen', 'Walk_Loop'), ('Rennen', 'Jog_F
               ('Sitzen_rein', 'Sitting_Enter'), ('Sitzen_raus', 'Sitting_Exit'), ('Nicken', 'Sitting_Nodding'), ('Hocken', 'Crouch_Idle'),
               # 1044 zurueck (Chef 13.11., 09:35): Ruhebewegungen je Person (heldfigur.gd RUHE_JE), alle aus der UAL Pro
               ('Ruhe_Tresen', 'Counter_Idle_Loop'), ('Ruhe_Trinken', 'Drink'), ('Ruhe_Weinen', 'Crying'),
-              ('Ruhe_Greifen', 'Interact')]
+              ('Ruhe_Greifen', 'Interact'),
+              # 4.3 Leute am Markt (Chef 07.12.): Haendler am Stand zeigt Ware (karten.json taetigkeiten.stand)
+              ('Tresen_Zeigen', 'Counter_Show')]
 # 1040.1 (Chef 13.11., 15:58, t283: „alle wie auf dem Drehteller“; vierter Anlauf): die Leute stehen seit 475 auf dem Kaufkoerper
 # (heldfigur.gd person), dort fehlten Drehen_L/R ganz, leute.gd wende_von fand keine und drehte stetig (Lauf 427: wende_4168
 # „echte Figur nicht geprueft“). Wie geruest.py 416.8: die Bewegung aus UAL1.glb (Wurzel steht, die Fuesse treten), die Drehung je

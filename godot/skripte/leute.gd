@@ -299,6 +299,8 @@ func plan_jetzt() -> Array:
 func _ready() -> void:
 	Messung.teil("")   # 2086 (a): Bauzeit je Figur
 	_bau()
+	var st := plan_jetzt()   # 4.3: wer beim Betreten schon am Ort seiner Taetigkeit steht, ist gleich dabei
+	if st.size() > 5 and kachel == Vector2i(int(st[1]), int(st[2])): setze_taetig(String(st[5]))
 	Messung.teil("Leute-Rest")
 	Messung.figur(String(daten.get("id", "")))
 
@@ -674,7 +676,18 @@ func _process(dt: float) -> void:
 	if fliehe():   # 591: ohne ein Bild Stehen zwischen zwei Kacheln der Flucht
 		laufe(dt)
 		return
-	if anim and pause.begins_with("Stehen"):   # 397
+	if anim and not taetig.is_empty():   # 4.3: Grundbewegung der Taetigkeit, dazwischen je ein Einschub
+		if ruhe_bis < 0.0: ruhe_bis = taetig_grund_dauer()
+		ruhe_bis -= dt
+		if ruhe_bis <= 0.0:
+			var dazu: Array = taetig.get("dazu", []).filter(func(n): return anim.has_animation(String(n)))
+			if pause == String(taetig["grund"]) and not dazu.is_empty():
+				pause = String(dazu[zufall.randi_range(0, dazu.size() - 1)])
+				ruhe_bis = anim.get_animation(pause).length
+			else:
+				pause = String(taetig["grund"])
+				ruhe_bis = taetig_grund_dauer()
+	elif anim and pause.begins_with("Stehen"):   # 397
 		if ruhe_bis < 0.0: ruhe_bis = anim.get_animation("Stehen").length * zufall.randi_range(2, 4)
 		ruhe_bis -= dt
 		if ruhe_bis <= 0.0:
@@ -687,8 +700,11 @@ func _process(dt: float) -> void:
 		if anim.current_animation != "Gehen": anim.play("Gehen", 0.2)     # 560: wendet mit Tritten
 		anim.speed_scale = Streuner.TRITT_TEMPO
 		return
-	if anim and anim.current_animation != pause and wende == "":
-		anim.play(pause, Held.ueberblendung(anim.current_animation, false))
+	var soll_anim := pause
+	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
+	if not taetig.is_empty() and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
+	if anim and anim.current_animation != soll_anim and wende == "":
+		anim.play(soll_anim, Held.ueberblendung(anim.current_animation, false))
 		anim.speed_scale = 1.0
 
 # 531: Garrick wehrt am Schutzort ein Tier mit der Fackel ab (herde.gd abgewehrt, abwehr.gd); so lange steht er und schaut zum Tier
@@ -859,6 +875,30 @@ func streife() -> void:
 	if d.x != 0 and d.y != 0 and not (karte.begehbar(kachel + Vector2i(d.x, 0)) and karte.begehbar(kachel + Vector2i(0, d.y))): return
 	ziel = n
 
+# 4.3 Leute am Markt (Chef 07.12., LISTE-IDEEN „Dorfbewohner mit Taetigkeit“): am Ort des Tages mit sechstem Feld (karten.json
+# „taetigkeiten“) steht die Person still mit festem Blick und spielt die Grundbewegung (Schleifen von, bis), dazwischen je einen
+# Einschub; Figur ohne die Grundbewegung: wie bisher
+var taetig := {}
+var taetig_name := ""
+var taetig_blick := 0.0
+func setze_taetig(n: String) -> void:
+	if n == taetig_name: return
+	taetig_name = n
+	taetig = Karte.taetigkeiten.get(n, {}) if n != "" else {}
+	ruhe_bis = -1.0
+	pause = "Stehen"
+	if taetig.is_empty() or anim == null or not anim.has_animation(String(taetig.get("grund", ""))):
+		taetig = {}
+		return
+	pause = String(taetig["grund"])
+	taetig_blick = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(taetig.get("blick", "DOWN")), 0.0)
+	blick = taetig_blick
+	blick_vorher = taetig_blick
+
+func taetig_grund_dauer() -> float:
+	var sch: Array = taetig.get("schleifen", [2, 4])
+	return anim.get_animation(String(taetig["grund"])).length * zufall.randi_range(int(sch[0]), int(sch[1]))
+
 # 390 (Game.updateWalkers 5l): weit vom Ort des Tages: dorthin, dort erst eine Weile stehen (330); an der Tuer fuer die Nacht
 # hinein. true: die Person ist unterwegs oder drinnen, das Streifen faellt aus
 func tagesplan() -> bool:
@@ -877,7 +917,9 @@ func tagesplan() -> bool:
 		return true
 	if absi(kachel.x - ort.x) + absi(kachel.y - ort.y) <= streifen_n:
 		eilt = false   # 1086: daheim angekommen
+		setze_taetig(String(st[5]) if st.size() > 5 and kachel == ort else "")
 		return false
+	setze_taetig("")
 	gehe_nach(ort)
 	if absi(ziel.x - ort.x) + absi(ziel.y - ort.y) <= streifen_n and ziel.x >= 0: warte = zufall.randf_range(5.0, 10.0)
 	return true
