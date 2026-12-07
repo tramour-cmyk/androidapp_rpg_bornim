@@ -7,7 +7,8 @@ extends SceneTree
 # STAND=<ordner>: dazu je Sekunde ein Bild (zum Selbstansehen); Zeilen TAETIG im Protokoll: Person, Kachel, Bewegung, Blick
 
 # je Taetigkeit: Uhrzeit (Minuten), wer, Kachel des Helden; je Platz Sekunden Spielkamera, nah, Drehung nah (Grad)
-const TEILE := {"stand": {"uhr": 600, "wer": "bram", "held": Vector2i(17, 14), "spiel_s": 1.5, "nah_s": 3.5, "drehung": 180.0}}
+const TEILE := {"stand": {"uhr": 600, "wer": "bram", "held": Vector2i(17, 14), "spiel_s": 1.5, "nah_s": 3.5, "drehung": 180.0},
+	"reifen": {"uhr": 540, "wer": "pim", "held": Vector2i(19, 16), "spiel_s": 5.0, "nah_s": 10.0, "drehung": 120.0}}
 
 var schild: Label
 var STAND := OS.get_environment("STAND")
@@ -82,7 +83,10 @@ func _lauf() -> void:
 		spiel.licht.ziel = licht
 		spiel.licht.stelle(licht)
 		p = _person(String(t["wer"]))
-		if p: p.ruhe_bis = 1.0   # im kurzen Film kommt der erste Einschub (mit Klang) nach 1 s statt nach 2–4 Schleifen
+		if p and not p.taetig.has("runde"): p.ruhe_bis = 1.0
+		if p and p.taetig.has("runde"):   # der Held steht schon lange still (LANGWEILIG): Pim laeuft weiter, statt herzuschauen
+			p.held_still_kachel = t["held"]
+			p.held_still = 99.0   # im kurzen Film kommt der erste Einschub (mit Klang) nach 1 s statt nach 2–4 Schleifen
 		var k: Array = plaetze[i].get("kachel", [])
 		schild.text = OS.get_environment("FILM_TEXT") + "\nTag %d, Platz %d von %d %s: Spielkamera" % [spiel.zustand.tag, i + 1, plaetze.size(), k]
 		await _warte(float(t["spiel_s"]))

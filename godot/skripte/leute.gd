@@ -312,9 +312,9 @@ func _ready() -> void:
 	Messung.teil("")   # 2086 (a): Bauzeit je Figur
 	_bau()
 	var st := plan_jetzt()   # 4.3: wer beim Betreten schon am Ort seiner Taetigkeit steht, ist gleich dabei
-	if st.size() > 5 and kachel == Vector2i(int(st[1]), int(st[2])):
+	if st.size() > 5 and (kachel == Vector2i(int(st[1]), int(st[2])) or Karte.taetigkeiten.get(String(st[5]), {}).has("runde")):
 		setze_taetig(String(st[5]))
-		if not taetig.is_empty(): rotation.y = taetig_blick   # steht schon so da, wendet sich nicht erst
+		if not taetig.is_empty() and not taetig.has("runde"): rotation.y = taetig_blick   # steht schon so da, wendet sich nicht erst
 	Messung.teil("Leute-Rest")
 	Messung.figur(String(daten.get("id", "")))
 
@@ -508,7 +508,8 @@ func tempo_soll() -> float: return gehen if gehen > 0.0 else gang
 # m/s, die die Figur jetzt anstrebt: Flucht (591), Heimrennen (1086) oder Gehen
 func laufe_soll() -> float:
 	if flucht: return flucht_tempo()
-	if eilt: return eil_m if eil_m > 0.0 else karte.laufen * 1.15   # ohne Rennen der Figur etwas schneller als der rennende Held
+	if eilt: return eil_m if eil_m > 0.0 else karte.laufen * 1.15
+	if taetig.has("gang") and eil_m > 0.0: return eil_m * float(taetig.get("tempo", 1.0))   # 4.3: mit dem Reifen   # ohne Rennen der Figur etwas schneller als der rennende Held
 	return tempo_soll() * TEMPO
 
 # 348.6 Leute Runde 4b (Chef 25.10., 21:33: „Wieso tragen die … NPC nicht Objekte“): Stab, Speer, Hammer als eigene .glb aus
@@ -717,7 +718,7 @@ func _process(dt: float) -> void:
 		return
 	var soll_anim := pause
 	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
-	if not taetig.is_empty() and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
+	if not taetig.is_empty() and not taetig.has("runde") and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
 	if anim and anim.current_animation != soll_anim and wende == "":
 		anim.play(soll_anim, Held.ueberblendung(anim.current_animation, false))
 		anim.speed_scale = 1.0
@@ -793,7 +794,8 @@ func stehen(dt: float) -> void:
 	if nah_am_held(kachel):
 		warte = 0.8
 		return
-	if daten.has("runde"): runde()
+	if taetig.has("runde"): taetig_runde()
+	elif daten.has("runde"): runde()
 	else: streife()
 
 # 591: Abstand zum Helden in Kacheln (MapHen: hypot zum Helden)
@@ -896,6 +898,7 @@ func streife() -> void:
 var taetig := {}
 var taetig_name := ""
 var taetig_blick := 0.0
+var reifen: Reifen                       # 4.3: Pims Reifen und Stock (Taetigkeit mit „ding“)
 func setze_taetig(n: String) -> void:
 	if n == taetig_name: return
 	taetig_name = n
@@ -903,10 +906,15 @@ func setze_taetig(n: String) -> void:
 	taetig.merge(platz_heute(n), true)   # Blick, Grund und Einschuebe des Platzes von heute
 	ruhe_bis = -1.0
 	pause = "Stehen"
+	if reifen:
+		reifen.queue_free()
+		reifen = null
 	if taetig.is_empty() or anim == null or not anim.has_animation(String(taetig.get("grund", ""))):
 		taetig = {}
 		return
 	pause = String(taetig["grund"])
+	if taetig.has("ding"): reifen = Reifen.baue(self, taetig["ding"])
+	if taetig.has("runde"): return   # unterwegs: kein fester Blick
 	taetig_blick = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(String(taetig.get("blick", "DOWN")), 0.0)
 	blick = taetig_blick
 	blick_vorher = taetig_blick
@@ -917,6 +925,33 @@ func taetig_klang(bew: String) -> void:
 	if k == null: return
 	for l in taetig.get("klang", {}).get(bew, []):
 		k.laut_bei(String(l[0]), float(l[1]), global_position, float(l[2]), float(l[3]))
+
+# 4.3 (Pim mit dem Reifen): Runde ueber die Punkte der Taetigkeit („runde“), unterwegs in „gang“; am Punkt kippt der Reifen mit
+# „faellt“ um (Bewegung aufheben, danach die Grundbewegung), sonst faengt er ihn und steht eine Weile (Grundbewegung, schleifen)
+var taetig_punkt := 0
+var taetig_los := true                  # der naechste Schritt beginnt einen neuen Lauf (Klang des Laufs)
+func taetig_runde() -> void:
+	var r: Array = taetig["runde"]
+	var p := Vector2i(int(r[taetig_punkt][0]), int(r[taetig_punkt][1]))
+	if kachel != p:
+		gehe_nach(p)
+		if taetig_los and ziel.x >= 0:
+			taetig_los = false
+			taetig_klang(String(taetig.get("gang", "")))
+		return
+	taetig_punkt = (taetig_punkt + 1) % r.size()
+	taetig_los = true
+	weg.clear()
+	var auf := String(taetig.get("ding", {}).get("aufheben", ""))
+	warte = taetig_grund_dauer()
+	if auf != "" and anim.has_animation(auf) and zufall.randf() < float(taetig.get("faellt", 0.0)):
+		pause = auf
+		ruhe_bis = anim.get_animation(auf).length
+		warte += ruhe_bis
+		taetig_klang(auf)
+	else:
+		pause = String(taetig["grund"])
+		ruhe_bis = warte
 
 func taetig_grund_dauer() -> float:
 	var sch: Array = taetig.get("schleifen", [2, 4])
@@ -940,7 +975,7 @@ func tagesplan() -> bool:
 		return true
 	if absi(kachel.x - ort.x) + absi(kachel.y - ort.y) <= streifen_n:
 		eilt = false   # 1086: daheim angekommen
-		setze_taetig(String(st[5]) if st.size() > 5 and kachel == ort else "")
+		setze_taetig(String(st[5]) if st.size() > 5 and (kachel == ort or Karte.taetigkeiten.get(String(st[5]), {}).has("runde")) else "")
 		return false
 	setze_taetig("")
 	gehe_nach(ort)
@@ -1045,7 +1080,7 @@ func laufe(dt: float) -> void:
 		# er, sobald er in seinem Streifen steht, nicht erst nach der Pause dort
 		if eilt and absi(kachel.x - heim.x) + absi(kachel.y - heim.y) <= streifen_n: eilt = false
 		# auf der Runde ohne Halt zur naechsten Kachel
-		if daten.has("runde"): warte = 0.0
+		if daten.has("runde") or taetig.has("runde"): warte = 0.0
 		return
 	var vor := to.normalized() if ab < BOGEN else Vector3(sin(rotation.y), 0.0, cos(rotation.y))
 	var neu := position + vor * s
@@ -1059,6 +1094,10 @@ func laufe(dt: float) -> void:
 		var gangart := "Rennen" if flucht and renn > 0.0 and anim.has_animation("Rennen") else geh_anim
 		var rennt := eilt and eil_m > 0.0 and anim.has_animation("Rennen")   # 1086
 		if rennt: gangart = "Rennen"
+		var t_gang := String(taetig.get("gang", ""))   # 4.3: Pim laeuft mit dem Reifen
+		if t_gang != "" and anim.has_animation(t_gang) and eil_m > 0.0:
+			gangart = t_gang
+			rennt = true
 		if anim.current_animation != gangart:   # CC0-Geruest Runde 2 (Fremdpruefung: Gleichschritt): jede mit eigenem Schritt
 			# 416.4: aus dem Stand weich (Held.ueberblendung, 0,5 s statt 0,18 s); der Schritt beginnt an zufaelliger Stelle, nur
 			# beim Anlaufen (die Pause steht noch voll im Bild, der Sprung im Gang faellt nicht auf)

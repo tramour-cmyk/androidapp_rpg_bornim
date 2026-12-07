@@ -74,7 +74,7 @@
   "gehen": 1.838235294117647,
   "laufen": 3.676470588235294,
   "taetigkeiten": {
-    "_": "4.3 Leute am Markt (LISTE-IDEEN „Dorfbewohner mit Taetigkeit“): sechstes Feld im Tagesablauf. Je Tag nimmt die Person zufaellig einen der Plaetze (Chef 07.12., 21:0x: Varianz), steht dort still mit Blick, Grundbewegung (Schleifen von, bis) und Einschueben; weiter als abwenden_grad vom Blick weg (Held hinter ihr) steht sie normal. klang je Bewegung: [Klang, Pegel ganz nah, Tempo, nach s] (klang.gd laut_bei)",
+    "_": "4.3 Leute am Markt (LISTE-IDEEN „Dorfbewohner mit Taetigkeit“): sechstes Feld im Tagesablauf. Je Tag nimmt die Person zufaellig einen der Plaetze (Chef 07.12., 21:0x: Varianz), steht dort still mit Blick, Grundbewegung (Schleifen von, bis) und Einschueben; weiter als abwenden_grad vom Blick weg (Held hinter ihr) steht sie normal. klang je Bewegung: [Klang, Pegel ganz nah, Tempo, nach s] (klang.gd laut_bei). Mit „runde“ (Pim, Reifen): von Punkt zu Punkt in „gang“ (Tempo Anteil des Rennens), am Punkt mit „faellt“ Aufheben, dann grund; „ding“: Reifen und Stock (reifen.gd)",
     "stand": {
       "plaetze": [
         {
@@ -103,11 +103,38 @@
         "Ruhe_Greifen": [["markt_kiste",0.5,1.0,0.6]],
         "Tisch_Heben": [["markt_kiste",0.5,1.0,0.5],["markt_aepfel",0.4,1.0,1.4]]
       }
+    },
+    "reifen": {
+      "runde": [[17,13],[22,14],[16,15],[12,14]],
+      "gang": "Rennen",
+      "tempo": 0.75,
+      "grund": "Stehen_2",
+      "schleifen": [1,1],
+      "faellt": 0.5,
+      "ding": {
+        "radius_m": 0.3,
+        "dicke_m": 0.022,
+        "farbe_reifen": "6a5848",
+        "stock_m": 0.55,
+        "stock_dicke_m": 0.026,
+        "farbe_stock": "9a7048",
+        "vor_m": 0.7,
+        "seite_m": 0.12,
+        "wackeln_grad": 4,
+        "wechsel_s": 0.45,
+        "greift_anteil": 0.5,
+        "aufheben": "Aufheben",
+        "hand_r": "hand_r",
+        "hand_l": "hand_l",
+        "schlag_s": [0.6,1.1],
+        "schlag_klang": ["knock",0.25,1.6]
+      },
+      "klang": {"Rennen":[["reifen_rollen",0.5,1.0,0.0]],"Aufheben":[["reifen_fall",0.55,1.0,0.0]]}
     }
   },
   "tagesablauf": {
     "pim": [
-      [420,15,14,3,false], [720,13,23,0,false], [780,17,24,2,false], [1020,15,14,3,false],
+      [420,17,14,5,false,"reifen"], [720,13,23,0,false], [780,17,24,2,false], [1020,15,14,3,false],
       [1200,13,23,0,false], [1260,13,23,0,true]
     ],
     "bram": [
