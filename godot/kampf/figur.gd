@@ -1420,7 +1420,9 @@ func _process(_dt: float) -> void:
 	_schritt_sync(_dt)
 	if fighter.monster == null:
 		_partei_blick(_dt)
-	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht():
+	# 2188.4 Sichtung (wege_15894 durch: der Grabhund drehte in Ruhe zum Helden, während der vorstieß): mit der Ebene dreht nur die Ebene
+	# (ebene.gd _zuwenden), das Bild spielt es ab
+	if (aim != null or gegner_ruhe() != null) and neck and not down and not (tween and tween.is_running()) and not bedroht() and not _ebene_bild():
 		# 2065: ohne Ansage zum nächsten Feind, nach und nach wie in Ruhe (_face_sanft), nie in einem Bild
 		if halt != null or TURN_DPS_ART.has(art()) or aim == null:     # 595: die Schnecke dreht langsam, nie in einem Bild
 			_face_sanft()
