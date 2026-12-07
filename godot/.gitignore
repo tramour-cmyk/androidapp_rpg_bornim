@@ -18,6 +18,9 @@ daten/*
 # 4.4.1 Weg 2: feste Einhandfaust, einmal in Blender gestellt (tools/blender348/faust_441.py), vom Chef gebilligt: Quelle, nicht Bau
 !daten/faust_einhand.json
 !daten/faust_stab.json
+!daten/faust_bogen.json
+!daten/faust_bogen_zwerg.json
+!daten/faust_schild.json
 !daten/klang/
 daten/klang/liste.json
 kampf/daten/

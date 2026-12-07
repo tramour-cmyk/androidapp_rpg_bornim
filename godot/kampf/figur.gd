@@ -587,7 +587,7 @@ const OFF_HAND := {"FIGHTER": "round_shield", "CLERIC": "shield"}
 ## 2,3 cm; Drachenschild mit der Schulter bei Abwehr bis 7,7 cm durch den oberen Innenrand, Verschieben allein half nicht.
 ## Lauf 168 (geneigt): Rundschild dazu Seite 20° vor: Körper -0,7, Schulter -4,1 cm (vorher kreuzte der Schwertarm 8,4 cm davor);
 ## Drachenschild Oberkante 15° und Seite 15° vor: Körper -2,1 (vorher 1,6), Schulter -3,6 cm (vorher 7,4)
-const SCHILD_LAGE := {"shield": [0.0, 0.0, 15.0, 15.0], "round_shield": [0.0, 0.03, 0.0, 20.0]}
+const SCHILD_LAGE := {"shield": [0.0, 0.045, 15.0, 1.0], "round_shield": [0.0, 0.05, 0.0, 4.0]}   # 06.12.: Brett weiter vor und gedreht, bis der Unterarm längs des Bretts liegt; Faust (feste_faust.gd) und Unterarm an Griff und Schlaufe (kaufschild.py)
 const GRIP_CM := 15.7
 const PALM_CM := 2.4
 const CM := 0.01
@@ -702,6 +702,7 @@ func _arm_kauf(gleich := false) -> void:
 				schild_faust.tief_grad = float(OS.get_environment("TIEF1014"))
 	_fackel_kauf(sk)
 	_feste_faust(sk, main)
+	_schild_fest(sk, off)
 	if anim:
 		_idle()
 
@@ -713,7 +714,11 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 		sk.remove_child(alt)
 		alt.queue_free()
 	var welche := "einhand" if Tragen.gang_von(main, false) == "einhand" else ("stab" if Tragen.art_von(main) == "stab" else "")
-	if main == "" or _waffenhand() == "L" or welche == "" or Tragen.faust_daten(welche).is_empty():
+	var s_ := "r"
+	if _waffenhand() == "L":     # 4.4.1 Bogen links: eigene feste Faust, die linke Hand gespiegelt
+		welche = "bogen" if Tragen.art_von(main) == "bogen" else ""
+		s_ = "l"
+	if main == "" or welche == "" or Tragen.faust_daten(welche).is_empty():
 		return
 	for at in sk.find_children("*", "BoneAttachment3D", true, false):
 		if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
@@ -722,6 +727,36 @@ func _feste_faust(sk: Skeleton3D, main: String) -> void:
 			ff.waffe = at.get_child(0) as Node3D
 			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
 			ff.welche = welche
+			ff.seite = s_
+			ff.alt = ff.waffe.transform
+			sk.add_child(ff)
+			return
+
+
+## 4.4.1 Schild links (Chef 05.12., 22:5x „Ja“): Schild mit Griffstange (Tragen.SCHILD_STANGE) in der festen Faust wie unterwegs; das
+## Krümmen der Finger und der Knick im Handgelenk (SchildFaust) entfallen dann, das Abspreizen bei tiefer Parade bleibt
+const SCHILD_ABSPREIZ := 0.0   # 06.12. 20° und 35° erprobt: Söldner bleibt im Bein, Held trifft Schulter (MESSEN)
+func _schild_fest(sk: Skeleton3D, off: String) -> void:
+	if sk.has_node("SchildFesteFaust"):
+		var alt := sk.get_node("SchildFesteFaust")
+		sk.remove_child(alt)
+		alt.queue_free()
+	# 06.12. (Chef „Ja, … neu und vernünftig“): im Kampf hält der Satz „Sword & Shield“ den Schild am Unterarm (_hold, ss_griff), Armschlaufe
+	# und Griff liegen im Modell dort (kaufschild.py); keine feste Faust, keine eigene Armhaltung
+	var fest := off in ["shield", "round_shield"] and _ss() and not Tragen.faust_daten("schild").is_empty() and _waffenhand() != "L"
+	if schild_faust != null:
+		schild_faust.fest = fest
+	if not fest:
+		return
+	for at in sk.find_children("*", "BoneAttachment3D", true, false):
+		if at.has_meta("was") and String(at.get_meta("was")) == off and at.get_child_count() > 0:
+			var ff = preload("res://kampf/feste_faust.gd").new()
+			ff.name = "SchildFesteFaust"
+			ff.waffe = at.get_child(0) as Node3D
+			ff.knochen = sk.find_bone((at as BoneAttachment3D).bone_name)
+			ff.welche = "schild" if OS.get_environment("SCHILD_ALT") == "" else "-"   # SCHILD_ALT: alte Lage, nur zum Messen
+			ff.seite = "l"
+			ff.nur_finger = true   # der Schild bleibt, wo der Satz ihn hält; nur die Finger aus der Faust um den Griff
 			ff.alt = ff.waffe.transform
 			sk.add_child(ff)
 			return
@@ -4643,6 +4678,7 @@ class SchildFaust extends SkeletonModifier3D:
 	var anim: AnimationPlayer     # 1014: wo die tiefe Parade gerade steht
 	var oberarm := -2
 	var tief_grad := TIEF_GRAD
+	var fest := false     # 4.4.1: Schild in der festen Faust (figur.gd _schild_fest), dann weder Knick noch Finger
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null:
@@ -4669,7 +4705,7 @@ class SchildFaust extends SkeletonModifier3D:
 						glieder.append(b)
 			zf = sk.find_bone("index_01_l")
 			kf = sk.find_bone("pinky_01_l")
-		if zf < 0 or kf < 0:
+		if zf < 0 or kf < 0 or fest:     # 4.4.1: die Finger stellt die feste Faust (SchildFesteFaust)
 			return
 		var quer := (sk.get_bone_global_pose(zf).origin - sk.get_bone_global_pose(kf).origin).normalized()
 		for b in glieder:

@@ -6,6 +6,9 @@
 extends SceneTree
 
 const GRENZE := 0.03
+# 4.4.1 Bogen (Chef 06.12., 00:5x: „Ja“): der Griff ist 3,2 cm dick, schon die Faust in Blender liegt mit dieser Mitte 3,9 cm (Zwerg) neben
+# der Griffachse (faust_441.py MITTE1516); Grenze für Bögen 3,9 plus 0,5 cm
+const GRENZE_BOGEN := 0.044
 var fehler := 0
 
 func _initialize() -> void:
@@ -38,7 +41,7 @@ func _lauf() -> void:
 				schlecht = maxf(schlecht, a)
 			var name_ := String(tr.waffe.get_child(0).name) if tr.waffe.get_child_count() > 0 else ""
 			print("STAB1516 %s %s Hand %s Gang %s: Schaft %.1f cm neben der Faustmitte" % [bew, name_, tr.seite, tr.gang, schlecht * 100.0])
-			if schlecht > GRENZE:
+			if schlecht > (GRENZE_BOGEN if tr.gang == "bogen" or tr.art == "bogen" else GRENZE):
 				print("FEHLER %s: Waffe %.1f cm neben der Faust (Hand %s)" % [bew, schlecht * 100.0, tr.seite])
 				fehler += 1
 	hm.queue_free()
@@ -120,6 +123,9 @@ func _abstand(sk: Skeleton3D, tr: Tragen) -> float:
 	for p in pts: mitte += p
 	mitte /= pts.size()
 	var o := tr.waffe.global_transform * Vector3(tr.halt.get("griff", Vector3.ZERO))
+	# 4.4.1 Bogen: die Mitte des Griffs liegt beim Kurzbogen 2 cm vor dem Ursprung des Modells (waffen.py at(0), Tragen griff_quer)
+	if tr.gang == "bogen" or tr.art == "bogen":
+		o = tr.waffe.global_transform * (Vector3(tr.halt.get("griff", Vector3.ZERO)) + Vector3(float(Tragen.faust_daten("bogen").get("griff_quer", 0.0)), 0, 0))
 	var y := (tr.waffe.global_basis * Vector3(tr.halt.get("achse", Vector3.UP))).normalized()
 	var v := mitte - o
 	return (v - y * v.dot(y)).length()

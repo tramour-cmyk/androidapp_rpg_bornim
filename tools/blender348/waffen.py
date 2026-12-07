@@ -252,28 +252,39 @@ def build_spear(P):
 # 348.7 Goblin-Späher (MonsterKits goblin_archer): Kurzbogen wie Dress.bow, ungespannt in Ruhe: 0,58 der Größe des Menschen
 # (101 cm), Griff am Ursprung, Wurfarme längs +Z, der Rücken des Bogens nach +X (zum Gegner), die Spitzen 9 % der Länge
 # zum Schützen (−X), die Sehne gerade zwischen den Spitzen; Holz 0x5E3E24, Lederwicklung am Griff, Sehne aus Darm
+BOGEN_GRIFF = 1.5        # cm, Halbmesser (quer) des Holzes am Griff; dick 0,8 davon
+BOGEN_GRIFF_LEDER = 1.6  # cm, Halbmesser der Lederwicklung: 3,2 cm
 def build_shortbow(P):
     # Runde 1b (Prüfer 1a: ein Strich ohne Krümmung): stärker gebogen und dicker, damit er sich in Spielgröße als Bogen liest
     L = 101.0; bend = 0.13 * L; n = 14
     # Späher Runde 2b (Prüfer 2a: der Bogen ein gestrichelter Strich vor den Beinen): Wurfarme dicker, Holz etwas heller
-    def thick(t): return (3.4 - 1.8 * abs(t))
+    # 4.4.1 Bogen links (Chef 05.12., 20:4x: „Wenn das zwingend erforderlich ist, dann machen wir das so“): der Griff 3,2 cm dick statt
+    # gut 6 cm, sonst schließt sich keine Faust (Schwertgriff 2,3, Stab 3,5 cm); die Wurfarme wie vorher, weicher Übergang bis 0,32
+    def thick(t):
+        u = abs(t); arm = 3.4 - 1.8 * u
+        if u <= 0.12: return BOGEN_GRIFF
+        if u >= 0.32: return arm
+        s = (u - 0.12) / 0.2; return BOGEN_GRIFF + (arm - BOGEN_GRIFF) * s * s * (3 - 2 * s)
     # Späher Runde 3 (Sokrates statt Chef, 362: beide Wurfarme gekrümmt, ohne Streifen; Prüfer 2: oberer Wurfarm gerade, in
     # der Mitte helle Längsstriche): Wurfarme zurückgebogen (die Spitzen wieder nach vorn), rund statt kantig (glatt schattiert)
     def at(t):
         u = abs(t); x = -bend * 1.25 * u * u + bend * 0.55 * u ** 4 + bend * 0.15
         return Vector((x * CM, 0, t * L / 2 * CM))
     wood = lin(0x6E4A2C)
-    for k in range(n):
-        t0 = -1.0 + 2.0 * k / n; t1 = -1.0 + 2.0 * (k + 1) / n
+    # 4.4.1: Stützstellen auch im Übergang am Griff (gleichmäßig 14 Stücke träfen ihn nicht)
+    ts = sorted(set([round(-1.0 + 2.0 * k / n, 4) for k in range(n + 1)] + [v * w for v in (0.12, 0.17, 0.22, 0.27, 0.32) for w in (-1, 1)]))
+    for k in range(len(ts) - 1):
+        t0 = ts[k]; t1 = ts[k + 1]
         a = ring_pts(Vector((at(t0).x, 0)), thick(t0) * CM * 0.8, thick(t0) * CM, 8, at(t0).z)
         b = ring_pts(Vector((at(t1).x, 0)), thick(t1) * CM * 0.8, thick(t1) * CM, 8, at(t1).z)
         for j in range(8): face(P, [a[j], a[(j + 1) % 8], b[(j + 1) % 8], b[j]], wood)
         if k == 0: face(P, list(reversed(a)), wood)
-        if k == n - 1: face(P, b, wood)
-    # Griff: Lederwicklung (Dress: darkLeather, ±0,12 der Länge)
+        if k == len(ts) - 2: face(P, b, wood)
+    # Griff: Lederwicklung (Dress: darkLeather, ±0,12 der Länge); 4.4.1: rund, 3,2 cm (BOGEN_GRIFF_LEDER)
     g0 = -0.12 * L / 2; g1 = 0.12 * L / 2
-    a = ring_pts(Vector((at(0).x, 0)), 2.9 * CM, 3.2 * CM, 6, g0 * CM); b = ring_pts(Vector((at(0).x, 0)), 2.9 * CM, 3.2 * CM, 6, g1 * CM)
-    for j in range(6): face(P, [a[j], a[(j + 1) % 6], b[(j + 1) % 6], b[j]], LEATHER)
+    a = ring_pts(Vector((at(0).x, 0)), BOGEN_GRIFF_LEDER * CM, BOGEN_GRIFF_LEDER * CM, 10, g0 * CM)
+    b = ring_pts(Vector((at(0).x, 0)), BOGEN_GRIFF_LEDER * CM, BOGEN_GRIFF_LEDER * CM, 10, g1 * CM)
+    for j in range(10): face(P, [a[j], a[(j + 1) % 10], b[(j + 1) % 10], b[j]], LEATHER)
     face(P, list(reversed(a)), LEATHER); face(P, b, LEATHER)
     # Sehne: dünner Vierkant von Spitze zu Spitze
     sx = at(1.0).x; s = 0.45 * CM
@@ -287,13 +298,19 @@ def build_shortbow(P):
 # longbow.bin in der Hand (tragen.gd „bogen“), der Köcher ist ein eigenes Modell (quiver) für den Rücken
 def build_longbow(P):
     L = 140.0; bend = 0.10 * L; n = 16
-    def thick(t): return 2.9 - 1.6 * abs(t)
+    # 4.4.1 (wie der Kurzbogen): Griff 3,2 cm statt gut 5 cm, sonst schließt sich keine Faust; Wurfarme wie vorher
+    def thick(t):
+        u = abs(t); arm = 2.9 - 1.6 * u
+        if u <= 0.12: return BOGEN_GRIFF
+        if u >= 0.32: return arm
+        s = (u - 0.12) / 0.2; return BOGEN_GRIFF + (arm - BOGEN_GRIFF) * s * s * (3 - 2 * s)
     def at(t):
         u = abs(t); x = -bend * u * u + bend * 0.15
         return Vector((x * CM, 0, t * L / 2 * CM))
     wood = lin(0x6A4628)
-    for k in range(n):
-        t0 = -1.0 + 2.0 * k / n; t1 = -1.0 + 2.0 * (k + 1) / n
+    ts = sorted(set([round(-1.0 + 2.0 * k / n, 4) for k in range(n + 1)] + [v * w for v in (0.12, 0.17, 0.22, 0.27, 0.32) for w in (-1, 1)]))
+    for k in range(len(ts) - 1):
+        t0 = ts[k]; t1 = ts[k + 1]
         a = ring_pts(Vector((at(t0).x, 0)), thick(t0) * CM * 0.8, thick(t0) * CM, 8, at(t0).z)
         b = ring_pts(Vector((at(t1).x, 0)), thick(t1) * CM * 0.8, thick(t1) * CM, 8, at(t1).z)
         for j in range(8): face(P, [a[j], a[(j + 1) % 8], b[(j + 1) % 8], b[j]], wood)
@@ -305,8 +322,9 @@ def build_longbow(P):
         for j in range(6): face(P, [a[j], a[(j + 1) % 6], b[(j + 1) % 6], b[j]], horn)
         face(P, a if s < 0 else list(reversed(a)), horn); face(P, list(reversed(b)) if s < 0 else b, horn)
     g = 0.12 * L / 2
-    a = ring_pts(Vector((at(0).x, 0)), 2.8 * CM, 3.1 * CM, 6, -g * CM); b = ring_pts(Vector((at(0).x, 0)), 2.8 * CM, 3.1 * CM, 6, g * CM)
-    for j in range(6): face(P, [a[j], a[(j + 1) % 6], b[(j + 1) % 6], b[j]], LEATHER)
+    a = ring_pts(Vector((at(0).x, 0)), BOGEN_GRIFF_LEDER * CM, BOGEN_GRIFF_LEDER * CM, 10, -g * CM)
+    b = ring_pts(Vector((at(0).x, 0)), BOGEN_GRIFF_LEDER * CM, BOGEN_GRIFF_LEDER * CM, 10, g * CM)
+    for j in range(10): face(P, [a[j], a[(j + 1) % 10], b[(j + 1) % 10], b[j]], LEATHER)
     face(P, list(reversed(a)), LEATHER); face(P, b, LEATHER)
     sx = at(1.0).x; s = 0.45 * CM
     box(P, (sx - s, -s, at(-1.0).z + 1.0 * CM), (sx + s, s, at(1.0).z - 1.0 * CM), lin(0x8A806A))

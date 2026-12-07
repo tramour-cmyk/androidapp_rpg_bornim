@@ -89,6 +89,10 @@ static func messen(id: String) -> Dictionary:
 		m["vorn"] = Vector3(sx if sx != 0.0 else -1.0, 0, 0)
 	return m
 
+## 4.4.1 (Chef 06.12., 19:28 über Sokrates: Rückenschild nur am Brett messen): der Rand zählt erst 20 cm seitlich der Fessel;
+## bei 15 cm zählte der Griff der Kaufschilde (x -0,15) mit, der Schild stand auf dem Rücken 7 statt 4 bzw. 2 cm ab
+const RAND_AB := 0.2
+
 ## Maße aus Ecken (Modellregel 4): Griff im Ursprung, Achse +Y, vorn +Z; Spitze = Mitte der Ecken im obersten Zentimeter
 static func mass_aus(pts: PackedVector3Array) -> Dictionary:
 	if pts.is_empty(): return {}
@@ -97,7 +101,7 @@ static func mass_aus(pts: PackedVector3Array) -> Dictionary:
 	for p in pts:
 		lo = minf(lo, p.y); hi = maxf(hi, p.y)
 		kasten = kasten.expand(p)
-		if absf(p.x) > 0.15: hinten = maxf(hinten, -p.z)
+		if absf(p.x) > RAND_AB: hinten = maxf(hinten, -p.z)
 	var sp := Vector3.ZERO; var n := 0
 	for p in pts:
 		if p.y > hi - 0.01: sp += p; n += 1

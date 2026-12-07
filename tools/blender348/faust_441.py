@@ -5,6 +5,10 @@
 # (Punkte im Rahmen der Hand, Handlängen) für godot/daten/faust_einhand.json; dazu drei Bilder.
 # Aufruf: ORDNER=<mit held.glb (daten/held_BAUER_M.bin) und schwert.glb (daten/waffen/longsword_anker_sword.bin)> bl/bin/python -I
 #   faust_441.py -- '{"tag":"e0.75","rr":0.026,"rd":0.03,"daumen":[0.0,0],"eng":0.75}'
+# Bogen links (4.4.1, 05.12.): Griff 3,2 cm, seine Mitte 1,97 cm vor dem Ursprung (+X, Rücken); die linke Hand nimmt die Faust gespiegelt:
+#   '{"tag":"bogen","rg":0.016,"rr":0.0305,"rd":0.0345,"daumen":[0.0,0],"eng":0.75,"waffe":"bogen.glb","mitte_griff":0.0,"versatz":0.0045,"quer":0.0197}'
+# Schild (4.4.1, 05.12.; Stange 15 cm unter der Mitte 06.12.): Griffstange 3 cm (kaufschild.py griffstange), ihre Mitte 7,3 cm hinter dem Ursprung (5,7 cm hinter dem gewölbten Brett), das Brett am Handrücken:
+#   '{"tag":"schild","rg":0.015,"rr":0.0295,"rd":0.0335,"daumen":[0.0,0],"eng":0.75,"waffe":"schild.glb","mitte_griff":-0.15,"versatz":0.004,"tief":0.0727,"kipp":25}'
 # Stab (4.4.1, 05.12.): dickerer Schaft, die Waffe in WAFFE (Datei im ORDNER), Ursprung des Modells in der Mitte des Schafts:
 #   '{"tag":"stab","rg":0.0175,"rr":0.032,"rd":0.036,"daumen":[0.0,0],"eng":0.75,"waffe":"stab.glb","mitte_griff":0.0,"versatz":0.006}'
 import bpy, sys, math, json, os
@@ -35,7 +39,16 @@ kn = (i + k) * 0.5
 t_kn = (kn - gp).dot(ga)
 sx = (R @ Vector((1, 0, 0))); sx = (sx - ga * sx.dot(ga)).normalized()
 B = Matrix((sx, ga.cross(sx) * -1, ga)).transposed()
-ursprung = gp + ga * (t_kn - mitte_griff)
+ursprung = gp + ga * (t_kn - mitte_griff) - sx * A.get("quer", 0.0)   # Bogen: Mitte des Griffs liegt im Modell bei +X (waffen.py at(0))
+# Schild: die Griffstange steht [tief] hinter dem Ursprung (Modell +Y in Blender); um die Stange gewendet liegt das Brett am Handrücken
+wende = A.get("wende", -1.0 if A.get("tief", 0.0) > 0.0 else 1.0)   # 1: Handfläche zum Brett (Unterarm am Schild)
+if wende < 0: B = Matrix.Rotation(math.pi, 3, ga) @ B
+ursprung += ga.cross(sx) * A.get("tief", 0.0) * wende
+if A.get("kipp", 0.0):   # Schild: um die Stange gekippt, das Brett zum Handgelenk hin weiter weg (Unterarm frei)
+    Rk = Matrix.Rotation(math.radians(A["kipp"]), 3, ga); B = Rk @ B; ursprung = gp + Rk @ (ursprung - gp)
+if A.get("dreh", 0.0):   # Schild: in seiner Ebene um die Stange gedreht, der Unterarm läuft quer (Chef 06.12.: „parallel zum Boden“)
+    ny_ = (B @ Vector((0, 1, 0))).normalized()
+    Rd = Matrix.Rotation(math.radians(A["dreh"]), 3, ny_); B = Rd @ B; ursprung = gp + Rd @ (ursprung - gp)
 for o in sw: o.matrix_world = Matrix.Translation(ursprung) @ B.to_4x4()
 def zum_griff(p):
     t = (p - gp).dot(ga); return gp + ga * t, t
@@ -119,6 +132,17 @@ for n in ("thumb_01_r", "thumb_02_r", "thumb_03_r", "index_02_r", "middle_02_r")
 for f in ("index", "middle", "ring", "pinky"):
     b = H.pose.bones["%s_02_r" % f]; print("REIHE %s Mittelglied laengs %.1f cm" % (f, polar(W @ ((b.head + b.tail) * 0.5))[2] * 100))
 print("WINKEL Daumenziel %.0f" % winkel(bpy.data.objects["ziel_daumen"].location))
+# wie tests/stab_menue_1516.gd misst: Mitte aus Handknochen, ersten und zweiten Fingergliedern, Abstand zur Griffachse
+pm = [W @ H.pose.bones["hand_r"].head] + [W @ H.pose.bones["%s_%s_r" % (f, g)].head for g in ("01", "02") for f in ("index", "middle", "ring", "pinky")]
+mm = sum(pm, Vector()) / len(pm); print("MITTE1516 %.1f cm" % ((mm - zum_griff(mm)[0]).length * 100))
+if A.get("tief", 0.0) > 0.0:   # Schild: wie weit jedes Glied und die Hand hinter der Rückseite des Bretts liegen (Brett bei 0,6 cm)
+    ny = (sw[0].matrix_world.to_3x3() @ Vector((0, 1, 0))).normalized(); o0 = sw[0].matrix_world.translation
+    for n in ("hand_r", "index_01_r", "middle_01_r", "pinky_01_r", "index_03_r", "middle_03_r", "thumb_03_r"):
+        b = H.pose.bones[n]; print("BRETT %s Kopf %.1f Ende %.1f cm" % (n, (W @ b.head - o0).dot(ny) * 100, (W @ b.tail - o0).dot(ny) * 100))
+    Mi = sw[0].matrix_world.inverted()
+    for n in ("upperarm_r", "lowerarm_r", "hand_r"):   # im Raum des Schilds (Blender: X quer, Y hinter dem Brett, Z oben), cm
+        b = H.pose.bones[n]; k = Mi @ (W @ b.head); e = Mi @ (W @ b.tail)
+        print("SCHILDRAUM %s Kopf (%.1f %.1f %.1f) Ende (%.1f %.1f %.1f)" % (n, k.x * 100, k.y * 100, k.z * 100, e.x * 100, e.y * 100, e.z * 100))
 json.dump(pose, open("%s/pose_%s.json" % (S, TAG), "w"), indent=1)
 # Datei fürs Spiel: Punkte im Rahmen der Hand (x Handgelenk -> Mittelfinger-Knöchel, y quer zum Zeigefinger, z = x kreuz y; Ursprung
 # Handgelenk; Einheit Handlänge), unabhängig von den Knochenachsen in Blender und Godot
@@ -133,7 +157,7 @@ for f in ("index", "middle", "ring", "pinky", "thumb"):
 o = sw[0].matrix_world
 spiel = {"quelle": "tools/blender348/faust_441.py (Chef 04.12.2026 „es sieht jetzt mal nach einem Griff aus. Ja, bitte.“)",
          "glieder": glieder, "waffe_ursprung": rahmen(o.translation), "waffe_schaft": richtung(o.to_3x3() @ Vector((0, 0, 1))),
-         "waffe_schneide": richtung(o.to_3x3() @ Vector((1, 0, 0))), "griff_halbmesser": RG, "handlaenge": round(lh, 5)}
+         "waffe_schneide": richtung(o.to_3x3() @ Vector((1, 0, 0))), "griff_halbmesser": RG, "handlaenge": round(lh, 5), "griff_quer": A.get("quer", 0.0)}
 json.dump(spiel, open("%s/faust_%s.json" % (S, TAG), "w"), indent=1)
 bpy.ops.object.mode_set(mode="OBJECT")
 # Ansicht: Hand und Schwert, Rest der Figur bleibt (wird abgeschnitten)

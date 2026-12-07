@@ -24,9 +24,9 @@ os.makedirs(OUT, exist_ok=True)
 # Größe: Drachenschild 72 cm hoch wie unser bisheriger Kampfschild (waffen.py build_shield 56 × 72), rund 60 cm wie der Rundschild.
 SCHILDE = [
     dict(kennung='shield', nr=2, paket='Omie', datei='sm_shield_kite.obj', vorn=(0, -1), oben=(2, 1), ruecken=-0.05, groesse=0.72,
-         sonne=True),
+         sonne=True, griff=True, griff_lage=(-0.1534, 0.0580, -0.0106), griff_achse=(0.106, 0, 0.994)),
     dict(kennung='round_shield', nr=15, paket='PolyMech', datei='open_sides_round_Shield.fbx', vorn=(2, 1), oben=(1, 1), ruecken=0.0,
-         groesse=0.60),
+         groesse=0.60, griff=True, griff_unten=-0.025, griff_lage=(-0.1565, 0.0627, 0.0101), griff_achse=(0.149, 0, 0.989)),
 ]
 
 
@@ -130,6 +130,87 @@ def sonne(o):
     return o
 
 
+# 4.4.1 (Chef 06.12., 10:4x, Bild Gladiator mit Rundschild: „genau so … der Unterarm am Schild …, parallel zum Boden“): statt
+# Lederklotz (Drachenschild) bzw. flacher Leiste (Rundschild) zwei Halter wie im Mittelalter: eine Armschlaufe in der Mitte, durch die
+# der Unterarm nahe dem Ellbogen geht, und ein Griff nahe dem Rand, den die Faust aufrecht (Daumen oben) fasst. Der Unterarm läuft quer
+# (Blender X), der Griff steht senkrecht (Z). Lage im Raum des Schilds fest (Ursprung wie bisher), gleich für alle Schilde, so gilt eine
+# Faust (daten/faust_schild.json, faust_441.py) für jeden. Farbe wie der alte Griff (UV bzw. Eckfarbe)
+GRIFF_R = 0.015
+GRIFF_FREI = 0.11
+GRIFF_STEG = 0.02
+# Chef 06.12., 12:3x: im Mittelalter nur ein Griff (schnell abzuwerfen), der Unterarm lehnt am Brett; keine Schlaufe
+# 06.12. (Chef „Ja, … neu und vernünftig“): Griff und Schlaufe dort, wo im Kampf der gekaufte Satz „Sword & Shield“ Faust und Unterarm
+# hat (figur.gd _hold ss_griff, SCHILD_LAGE mit dem Brett 3 bzw. 2 cm weiter vor), gemessen am Helden in SS_IdleCombat (Wachsoldat):
+# griff_lage = Mitte der Stange (Blender X quer, Y hinter dem Ursprung, Z oben)
+
+
+def griffstange(o, e):
+    import bmesh
+    from math import pi, cos, sin
+    me = o.data
+    bm = bmesh.new(); bm.from_mesh(me)
+    uv = bm.loops.layers.uv.active
+    ca = bm.loops.layers.float_color.get('albedo')
+    xb, zb = e.get('griff_feld', (0.09, 0.25))
+    # der alte Griff: die losen Teile (verbundene Flächen) hinter dem Brett in der Mitte
+    alt = []; frei = set(bm.faces)
+    while frei:
+        f = frei.pop(); teil = [f]; st = [f]
+        while st:
+            for e_ in st.pop().edges:
+                for g in e_.link_faces:
+                    if g in frei: frei.discard(g); teil.append(g); st.append(g)
+        vs = {v for g in teil for v in g.verts}
+        if max(v.co.y for v in vs) > 0.01 and all(v.co.y > e.get('griff_unten', -0.003) and abs(v.co.x) < xb and abs(v.co.z) < zb for v in vs): alt += teil
+    farbe = uv_alt = None
+    if alt:
+        f0 = max(alt, key=lambda f: f.calc_area())
+        if uv: uv_alt = sum((l[uv].uv for l in f0.loops), Vector((0, 0))) / len(f0.loops)
+        if ca: farbe = tuple(f0.loops[0][ca])
+        mi = alt[0].material_index
+    else:
+        mi = 0
+    bmesh.ops.delete(bm, geom=alt, context='FACES')
+    from mathutils.bvhtree import BVHTree
+    bvh = BVHTree.FromBMesh(bm)
+    def brett(x, z):   # Rückseite des Bretts bei (x, z)
+        t = bvh.ray_cast(Vector((x, 1.0, z)), Vector((0, -1, 0)))[0]
+        return t.y if t is not None else 0.0
+    neu = []
+    def quader(x0, x1, y0, y1, z0, z1):
+        q = [bm.verts.new(c) for c in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))]
+        for i in ((0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            neu.append(bm.faces.new([q[j] for j in i]))
+    # Griff: Stange längs Z, Stege an den Enden zum Brett
+    # 06.12.: Lage und Achse = Loch der Faust (faust_schild.json) im Satz „Sword & Shield“, gemessen in Godot (feste_faust.gd
+    # _faust_ans_brett), Achse längs des Bretts, leicht schräg in der Ebene
+    c = Vector(e['griff_lage'])
+    a = Vector(e.get('griff_achse', (0, 0, 1))).normalized()
+    u = Vector((0, 1, 0)); v = a.cross(u).normalized()
+    L = GRIFF_FREI / 2 + GRIFF_STEG
+    n = 12
+    ringe = [[bm.verts.new(c + a * z + (u * cos(2 * pi * k / n) + v * sin(2 * pi * k / n)) * GRIFF_R) for k in range(n)] for z in (-L, L)]
+    for k in range(n):
+        neu.append(bm.faces.new([ringe[0][k], ringe[0][(k + 1) % n], ringe[1][(k + 1) % n], ringe[1][k]]))
+    neu.append(bm.faces.new(list(reversed(ringe[0])))); neu.append(bm.faces.new(ringe[1]))
+    bg = 1.0
+    for z in (-L + GRIFF_STEG / 2, L - GRIFF_STEG / 2):
+        m = c + a * z
+        b0 = brett(m.x, m.z); bg = min(bg, b0)
+        quader(m.x - GRIFF_R * 0.9, m.x + GRIFF_R * 0.9, b0 - 0.003, c.y + GRIFF_R * 0.9, m.z - GRIFF_STEG / 2, m.z + GRIFF_STEG / 2)
+    gy = c.y
+    bmesh.ops.recalc_face_normals(bm, faces=neu)
+    for f in neu:
+        f.material_index = mi
+        for l in f.loops:
+            if uv and uv_alt is not None: l[uv].uv = uv_alt
+            if ca and farbe: l[ca] = farbe
+    bm.to_mesh(me); bm.free(); me.update()
+    print('GRIFF', e['kennung'], dict(brett_griff_cm=round(bg * 100, 2), luecke_cm=round((gy - GRIFF_R - bg) * 100, 2),
+                                      alt_flaechen=len(alt), neu_flaechen=len(neu),
+                                      uv=uv_alt is not None, farbe=farbe is not None))
+
+
 def finde(muster):
     return kaufquelle.finde(KAUF, muster, 'SCHILD')
 
@@ -204,6 +285,10 @@ def bau(e):
     o.name = e['kennung']
     neu = [v.co for v in me.vertices]
     lo = [min(v[i] for v in neu) for i in range(3)]; hi = [max(v[i] for v in neu) for i in range(3)]
+    if e.get('griff'):
+        griffstange(o, e)
+        neu = [v.co for v in me.vertices]
+        lo = [min(v[i] for v in neu) for i in range(3)]; hi = [max(v[i] for v in neu) for i in range(3)]
     dr = sum(len(pg.vertices) - 2 for pg in me.polygons)
     if e.get('sonne'):
         o = sonne(o); me = o.data
