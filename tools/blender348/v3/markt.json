@@ -1,32 +1,77 @@
 {
-  "_": "4.3 Marktplatz (Chef 06.12., 22:43; 07.12.: frei gestellt, jeder Stand eigene Richtung, Wege frei). Je Stand: Kachel des linken m (Spalte,Zeile), Mitte versetzt (cm), Drehung (Grad, Blender um Z), Plane (zwei Farben, Streifenbreite cm), Toenung der Bausatzfarben und die Teile aus dem Fantasy Props MegaKit (Quaternius, CC0) in Standkoordinaten (cm, Front nach -Y = Sueden). kacheln: weitere Kacheln des Stands (in karten.json b), dort kein eigenes Fass.",
+  "_": "4.3 Marktplatz (Chef 06.12., 22:43; 07.12.: frei gestellt, jeder Stand eigene Richtung, Wege frei; 10:2x Probe Obststand „passt, bau den ganzen Platz“). Je Stand: Kachel des linken m (Spalte,Zeile), Mitte versetzt (cm), Drehung (Grad, Blender um Z), Plane (Farbe), Toenung der Bausatzfarben und die Teile in Standkoordinaten (cm, Front nach -Y = Sueden). teil: aus dem Fantasy Props MegaKit (Quaternius, CC0); eigen: selbst gebaut (dorf.py eigen_teil). kipp: Neigung um die Querachse (Grad, positiv = vorn tiefer); anzahl, abstand: Raster; streu: Drehung je Stueck bis zu (Grad); farben: je Stueck reihum; toenen: Farbe mal Bausatzfarbe; grenze: hoechstens so viele Dreiecke. kacheln: weitere Kacheln des Stands (in karten.json b), dort kein eigenes Fass. Was ein Satz am Stand nennt, ist hier zu sehen (Chef 07.12., 10:1x).",
   "grenze_dreiecke": 900,
   "_stoffe": "Bausatzstoff -> unser Material und Toenung (Hex); plane: Farbe der Plane des Stands; ohne Eintrag: Farbe je Ecke aus dem Bausatz, getoent",
   "stoffe": {"MI_Trim_Furniture": ["holz", "D8D0C4"], "MI_Trim_Metal": ["weiss", "5A544C"], "MI_Trim_Cloth": ["stoff", "9A8460"], "MI_Banner": ["stoff", "plane"]},
   "staende": {
     "14,12": {
       "art": "obst",
+      "_saetze": "rotbackige Aepfel und frisches Gemuese; Rueben, Lauch und Aepfel, ein paar runzlig; die schoensten Aepfel vorn, die fleckigen hinten",
       "versatz": [0, 6],
       "dreh": -14,
       "plane": "A8503C",
       "ton": {"entsaettigen": 0.3, "hell": 0.82},
       "kacheln": [[13, 12]],
-      "_kipp": "kipp: Neigung um die Querachse (Grad), positiv = vorn tiefer, zum Kaeufer",
       "teile": [
         {"teil": "Stall_Empty", "pos": [0, 4, 0], "dreh": 180, "mass": [1.2, 1.15, 1.0]},
         {"teil": "FarmCrate_Apple", "pos": [-62, 0, 96], "dreh": 7, "kipp": 22, "mass": 1.0},
-        {"teil": "FarmCrate_Carrot", "pos": [6, 4, 96], "dreh": -5, "kipp": 18, "mass": 0.9},
+        {"teil": "FarmCrate_Empty", "pos": [6, 4, 96], "dreh": -5, "kipp": 18, "mass": 0.95},
+        {"eigen": "ruebe", "pos": [6, 2, 103], "dreh": 0, "kipp": 18, "anzahl": [5, 2], "abstand": [12, 13], "streu": 60},
         {"teil": "FarmCrate_Apple", "pos": [70, 0, 96], "dreh": -12, "kipp": 22, "mass": 0.95},
-        {"teil": "Carrot", "pos": [40, -22, 88], "dreh": 70, "mass": 0.8},
-        {"teil": "Carrot", "pos": [-25, -24, 88], "dreh": 110, "mass": 0.7},
+        {"teil": "FarmCrate_Apple", "pos": [-10, 40, 104], "dreh": 4, "mass": 0.9, "toenen": "8A6A4E", "_": "hinten die fleckigen, runzligen"},
+        {"eigen": "lauch", "pos": [38, -26, 87], "dreh": 8, "anzahl": [1, 4], "abstand": [0, 5], "streu": 10},
         {"teil": "FarmCrate_Carrot", "pos": [-38, -42, 0], "dreh": 14, "mass": 0.85},
         {"teil": "FarmCrate_Empty", "pos": [48, -40, 0], "dreh": -9, "mass": 0.9},
         {"teil": "FarmCrate_Apple", "pos": [50, -42, 24], "dreh": -3, "mass": 0.88},
         {"teil": "Barrel_Apples", "pos": [-160, -14, 0], "dreh": 40, "mass": 0.8},
         {"teil": "Crate_Wooden", "pos": [-152, 38, 0], "dreh": 18, "mass": 0.6},
         {"teil": "FarmCrate_Empty", "pos": [-150, 36, 56], "dreh": 31, "mass": 0.9},
+        {"eigen": "ruebe", "pos": [-150, 36, 62], "dreh": 0, "anzahl": [4, 2], "abstand": [13, 13], "streu": 90},
         {"teil": "Bag", "pos": [-112, -40, 0], "dreh": 25, "mass": 0.7},
         {"teil": "Bucket_Wooden_1", "pos": [112, -30, 0], "dreh": -30, "mass": 1.0}
+      ]
+    },
+    "20,12": {
+      "art": "tuch",
+      "_saetze": "bunte Stoffe und Wollknaeuel; Leinen, Filz, Wolle mit Waid und Zwiebelschalen gefaerbt; ein Ballen dunkelroter Stoff, fuer einen Bauern zu teuer",
+      "versatz": [4, 2],
+      "dreh": 12,
+      "plane": "3E5A7A",
+      "ton": {"entsaettigen": 0.3, "hell": 0.82},
+      "kacheln": [[22, 12]],
+      "teile": [
+        {"eigen": "giebeldach", "pos": [0, 0, 0], "breite": 226, "tiefe": 96, "first": 236, "traufe": 178, "farbe": "3E5A7A"},
+        {"teil": "Table_Large", "pos": [0, 0, 0], "dreh": 0, "mass": [0.76, 0.85, 0.95]},
+        {"eigen": "ballen", "pos": [-62, -8, 87], "dreh": 90, "anzahl": [4, 1], "abstand": [24, 0], "streu": 6, "farben": ["D8CCB0", "7A766E", "3E5A7A", "B0803A"]},
+        {"eigen": "ballen", "pos": [-62, -8, 108], "dreh": 90, "anzahl": [3, 1], "abstand": [24, 0], "streu": 8, "farben": ["B0803A", "D8CCB0", "5A6E86"]},
+        {"teil": "FarmCrate_Empty", "pos": [56, -6, 76], "dreh": -8, "mass": 0.9},
+        {"eigen": "knaeuel", "pos": [56, -6, 82], "anzahl": [4, 2], "abstand": [12, 12], "farben": ["D8CCB0", "3E5A7A", "B0803A", "7A766E", "8A3A2E", "C8B890", "4A5E70", "9A6A38"]},
+        {"teil": "Crate_Wooden", "pos": [150, -6, 0], "dreh": -20, "mass": 0.62},
+        {"eigen": "ballen", "pos": [150, -6, 58], "dreh": 70, "farbe": "6A1C1C", "_": "der dunkelrote Ballen, allein und erhoeht"},
+        {"teil": "Bag", "pos": [-130, 30, 0], "dreh": -40, "mass": 0.7},
+        {"teil": "Stool", "pos": [-30, 70, 0], "dreh": 20, "mass": 0.9}
+      ]
+    },
+    "12,16": {
+      "art": "kraeuter",
+      "_saetze": "Kraeuter und getrocknete Pilze; Salbei und Thymian kopfueber unter dem Dach; getrocknete Pilze, manche kennt hier keiner",
+      "versatz": [0, 4],
+      "dreh": 16,
+      "plane": "6A5236",
+      "ton": {"entsaettigen": 0.3, "hell": 0.82},
+      "kacheln": [],
+      "teile": [
+        {"teil": "Stall_Cart_Empty", "pos": [0, 0, 0], "dreh": 180, "mass": [0.76, 0.9, 0.9], "grenze": 1800},
+        {"eigen": "buendel", "pos": [0, 4, 192], "anzahl": [7, 1], "abstand": [28, 0], "streu": 40, "farben": ["8A9A80", "4A5A3A"]},
+        {"teil": "Bucket_Wooden_1", "pos": [-55, -6, 77], "dreh": 10, "mass": 0.9},
+        {"eigen": "pilz", "pos": [-55, -6, 82], "anzahl": [3, 2], "abstand": [9, 9], "streu": 90, "farbe": "8A6A44"},
+        {"teil": "FarmCrate_Empty", "pos": [10, -4, 77], "dreh": -6, "kipp": 14, "mass": 0.8},
+        {"eigen": "pilz", "pos": [10, -4, 82], "kipp": 14, "anzahl": [4, 2], "abstand": [12, 10], "streu": 90, "farbe": "A08458"},
+        {"eigen": "pilz", "pos": [-62, -22, 78], "dreh": 0, "form": "hoch", "farbe": "6E8090", "anzahl": [2, 1], "abstand": [10, 0], "_": "die zwei, die keiner kennt"},
+        {"teil": "Vase_4", "pos": [62, -6, 77], "dreh": 30, "mass": 0.55},
+        {"teil": "Pot_1", "pos": [86, 6, 77], "dreh": 0, "mass": 0.6},
+        {"teil": "Bucket_Wooden_1", "pos": [-30, -48, 0], "dreh": 40, "mass": 0.9},
+        {"eigen": "buendel", "pos": [-30, -48, 24], "kipp": 180, "anzahl": [3, 1], "abstand": [9, 0], "streu": 60, "farben": ["8A9A80", "4A5A3A", "6A7A4A"]}
       ]
     }
   }
