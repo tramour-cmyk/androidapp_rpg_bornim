@@ -236,14 +236,25 @@ func _figur(art: String, o) -> void:
 
 ## 2188.4 Sichtung (Chef 07.12., 17:04, Punkt 7, wolf_mess_438 „Wolf in Wolf“): die Form über alle Ruhehaltungen, der größte Umriss gilt;
 ## vorn bleibt die Kampfhaltung (Reichweiten der Angriffe aus der Kampfhaltung, Spitze minus vorn): Zeile FORMRUHE
-const RUHE := ["Kampfstehen", "SS_IdleCombat", "Pro_Sword_Idle", "Stehen", "Ruhelage", "Lefzen", "Umsehen", "Hocke", "HockeKnurren",
-	"HockeHecheln", "HockeUmsehenL", "HockeUmsehenR"]
+## Chef 07.12., 17:23 (b): die Haltungen, die die Figur im Kampf in Ruhe zeigt (figur.gd _ruhebewegung: Grundhaltung Stehen oder Hocke,
+## dazu RUHE, RUHE_HECHELN, RUHE_DAZU), ohne Umsehen (der Kopf schwenkt zur Seite, das Bild prüft die Seite, figur.gd _umsehen_frei);
+## Held und Söldner zeigen nur ihre Kampfhaltung (Form unverändert)
+const UMSEHEN := ["Umsehen", "HockeUmsehenL", "HockeUmsehenR"]
 func _ruhe(art: String, o, kampf_pts: Array, vorn_kampf: float) -> void:
 	var pts: Array = kampf_pts.duplicate()
 	var hs: Array = []
 	var hs_pts := {}
 	var skh = o._find(o.model, "Skeleton3D")
-	for h in RUHE:
+	var ruhe: Array = []
+	if o.fighter.monster != null and o.anim and (o.anim.has_animation("Lefzen") or o.anim.has_animation("Umsehen") or o.anim.has_animation("Lauern")):
+		for g in ["Stehen", "Hocke"]:
+			ruhe += [g] + o.RUHE[g] + [o.RUHE_HECHELN[g]]
+		ruhe += o.RUHE_DAZU.get(o.art(), [])
+		if o.anim.has_animation(o.scharren_name()):
+			ruhe.append(o.scharren_name())
+	for h in ruhe:
+		if h in UMSEHEN or h == "Scharren":
+			continue
 		if not _halte(o, h):
 			continue
 		hs.append(h)

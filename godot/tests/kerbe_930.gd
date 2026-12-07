@@ -9,6 +9,7 @@ const Mars = preload("res://regeln/mars.gd")
 const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Kerbe = preload("res://regeln/kerbe.gd")
 const Brs = preload("res://regeln/brs.gd")
+const Arena = preload("res://regeln/arena.gd")
 
 var tab: Dictionary
 var skills := {}
@@ -113,6 +114,28 @@ func _cues(m: Mars) -> Array:
 	return m._take_log().map(func(e): return e.cue if e.cue != null else "")
 
 
+## 2188.4 (C, Chef 06.12., Testbuild 307): ein Feld sind kerbe_weg_schritte Schritte der Ebene (schritt_m); der Beginn steht auf den
+## Startpunkten der Arena (vorn 6,3 m, also weit), nicht mehr in der Stufe fern. Wer eine Lage „ein Feld vor nah“ braucht, stellt sie
+## hier: [g] [felder] Felder der Ebene (gerade) jenseits der Grenze, an der er den Helden [h] in der Ebene erreicht
+func _fe() -> float:
+	return float(Arena.w()["schritt_m"]) * int(Arena.w()["kerbe_weg_schritte"])
+
+
+func _setze_e(m: Mars, h, g, felder: float) -> void:
+	var ph := Arena.punkt(m, h)
+	var d := (Arena.punkt(m, g) - ph).normalized()
+	var E = m._ebene()
+	var lo := 0.0
+	var hi := 20.0
+	for i in 30:
+		var mi := 0.5 * (lo + hi)
+		if E.nah(g, h, ph + d * mi, ph):
+			lo = mi
+		else:
+			hi = mi
+	m.arena_punkte[g.id] = ph + d * (lo + felder * _fe())
+
+
 # ---------------------------------------------------------------- Regeln
 
 func _r1() -> void:
@@ -133,16 +156,17 @@ func _r2() -> void:
 	var h := _held()
 	var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
 	var g = m.all[1]
+	_setze_e(m, h, g, 0.3)     # 2188.4 (C): ein Feld vor nah
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.GEGENSCHLAG})
-	ok("Regel 2", m.gk.ab(g) == Kerbe.NAH and int(h.gl.bereit) == 2, "fern -> nah mit dem freien Schritt, Tun 1, Rest 2 (%d)" % int(h.gl.bereit))
+	ok("Regel 2", m.gk.ab(g) == Kerbe.NAH and int(h.gl.bereit) == 2, "ein Feld vor nah -> nah mit dem freien Schritt, Tun 1, Rest 2 (%d)" % int(h.gl.bereit))
 	m = _kampf(_held(), ["goblin"], {"nur_einrichten": true})
 	h = m.all[0]
 	g = m.all[1]
-	m.gk.stelle(g, Kerbe.WEIT)
+	_setze_e(m, h, g, 1.3)     # 2188.4 (C): zwei Felder vor nah
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.GEGENSCHLAG})
-	ok("Regel 2", m.gk.ab(g) == Kerbe.NAH and int(h.gl.bereit) == 1, "weit -> nah: freier Schritt und eine Kerbe, Tun 1, Rest 1 (%d)" % int(h.gl.bereit))
+	ok("Regel 2", m.gk.ab(g) == Kerbe.NAH and int(h.gl.bereit) == 1, "zwei Felder -> nah: freier Schritt und eine Kerbe, Tun 1, Rest 1 (%d)" % int(h.gl.bereit))
 
 
 func _r3() -> void:
@@ -185,13 +209,20 @@ func _r3() -> void:
 	ok("Regel 3", m.gk.ab(g) == Kerbe.FERN and int(h.gl.bereit) == 0, "Lösen mit der letzten Kerbe: der Langsame ist fern, Rest %d" % int(h.gl.bereit))
 
 
+## 2188.4 (C, Chef 06.12., DESIGN-GEGNER 11a Punkt 2): Beginn auf den Startpunkten der Arena (vorn 6,3 m: weit, auch der Späher);
+## Überfall (Krogg mit Merkmal, oder „überrascht“): die vordere Reihe ueberfall_vor_m näher (etwa 4 m), nicht mehr nah
 func _r4() -> void:
 	var m := _kampf(_held(), ["goblin", "goblin_archer"], {"nur_einrichten": true})
-	ok("Regel 4", m.gk.ab(m.all[1]) == Kerbe.FERN and m.gk.ab(m.all[2]) == Kerbe.WEIT, "Beginn fern; der Späher bleibt weit (letzte Stufe)")
+	var start: bool = m.all.all(func(x): return Arena.punkt(m, x).is_equal_approx(Arena.start_punkt(m, x)))
+	ok("Regel 4", start and m.gk.ab(m.all[1]) == Kerbe.WEIT and m.gk.ab(m.all[2]) == Kerbe.WEIT, "Beginn auf den Startpunkten der Arena: weit; der Späher weit")
+	var S: Dictionary = Arena.w()["start_je_platz"]
+	var vorn := Vector2(float(S["FOES:vorn:allein"][0]), float(S["FOES:vorn:allein"][1]))
 	m = _kampf(_held(), ["bugbear"], {"nur_einrichten": true})
-	ok("Regel 4", m.gk.ab(m.all[1]) == Kerbe.NAH, "Überfall (Krogg): nah")
+	ok("Regel 4", Arena.punkt(m, m.all[1]).is_equal_approx(vorn - Vector2(float(S["ueberfall_vor_m"]), 0.0)),
+		"Überfall (Krogg): vordere Reihe %.2f m näher (Stufe jetzt %d)" % [float(S["ueberfall_vor_m"]), m.gk.ab(m.all[1])])
 	m = _kampf(_held(), ["goblin"], {"nur_einrichten": true, "opening": "AMBUSHED"})
-	ok("Regel 4", m.gk.ab(m.all[1]) == Kerbe.NAH, "überrascht: nah")
+	ok("Regel 4", Arena.punkt(m, m.all[1]).is_equal_approx(vorn - Vector2(float(S["ueberfall_vor_m"]), 0.0)),
+		"überrascht: vordere Reihe %.2f m näher (Stufe jetzt %d)" % [float(S["ueberfall_vor_m"]), m.gk.ab(m.all[1])])
 
 
 func _r5() -> void:
@@ -224,6 +255,7 @@ func _r6() -> void:
 	var h := _held({"zauber": ["Funkenpfeil"], "fert": {"Evokation": 10, "Faustkampf": 10}, "waffe": "Faustkampf"})
 	var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
 	var g = m.all[1]
+	_setze_e(m, h, g, 0.5)     # 2188.4 (C): fern (ein Feld vor nah)
 	_zug(m, h)
 	var sp: int = h.sp
 	m.gk.held_zug(h, {"tun": "Z_FUNKEN", "ziel": g.id, "haltung": Kerbe.WACHSCHUSS})
@@ -251,6 +283,7 @@ func _r7() -> void:
 	var h := _held()
 	var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
 	var g = m.all[1]
+	_setze_e(m, h, g, 0.5)     # 2188.4 (C): ein Feld vor nah (vom Start der Arena braucht der Goblin zwei Züge)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.GEGENSCHLAG})
 	_plan(g, false)
@@ -262,6 +295,7 @@ func _r7() -> void:
 	h = _held({"waffe": "Bogen", "fert": {"Bogen": 10, "Ausweichen": 10}})
 	m = _kampf(h, ["goblin"], {"nur_einrichten": true})
 	g = m.all[1]
+	_setze_e(m, h, g, 0.5)     # 2188.4 (C): ein Feld vor nah, in Schussweite
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WACHSCHUSS})
 	_plan(g, false)
@@ -312,6 +346,7 @@ func _r8() -> void:
 	var h := _held()
 	var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
 	var g = m.all[1]
+	_setze_e(m, h, g, 0.5)     # 2188.4 (C): ein Feld vor nah
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.GEGENSCHLAG})
 	g.hp = 1
@@ -454,6 +489,7 @@ func _r17() -> void:
 	var h := _held()
 	var m := _kampf(h, ["kobold"], {"nur_einrichten": true})
 	var g = m.all[1]
+	_setze_e(m, h, g, 0.5)     # 2188.4 (C): fern (ein Feld vor nah)
 	m.gk.planen()
 	ok("Regel 17", String(g.gl.plan.art) == "lauern", "Kobold fern: lauert")
 	m.gk.gegner_zug()
@@ -547,8 +583,14 @@ func _r21() -> void:
 	var m := _kampf(h, ["giant_spider"], {"nur_einrichten": true, "ring": Mars.NONE})
 	var g = m.all[1]
 	m.gk.planen()
+	var d0 := Arena.punkt(m, h).distance_to(Arena.punkt(m, g))
 	m.gk.gegner_zug()
-	ok("Regel 21", String(g.gl.plan.art) == "netz" and m.gk.ab(g) == Kerbe.NAH and m.gk.zug_beginnen(h) and int(h.gl.kerben) == 2, "Spinne: Netz zieht heran, eine Kerbe weniger")
+	# 2188.4 (C): das Netz zieht den Helden ein Feld der Ebene heran (kerbe_weg_schritte Schritte, ein Wegstück), nicht mehr von fern auf nah
+	var zug: Array = (m.gk.spur as Array).filter(func(e): return e.art == "weg" and e.wer == h.id)
+	var lang: float = zug[0].von.distance_to(zug[0].nach) if zug.size() == 1 else -1.0
+	var d1 := Arena.punkt(m, h).distance_to(Arena.punkt(m, g))
+	ok("Regel 21", String(g.gl.plan.art) == "netz" and zug.size() == 1 and lang > 0.0 and lang <= _fe() + 0.01 and d1 < d0 and m.gk.zug_beginnen(h) and int(h.gl.kerben) == 2,
+		"Spinne: Netz zieht ein Feld heran (%.2f m, bis %.2f; %.2f -> %.2f m), eine Kerbe weniger" % [lang, _fe(), d0, d1])
 	# Fledermaus: beißt und löst sich
 	m = _kampf(_held(), ["giant_bat"], {"nur_einrichten": true})
 	g = m.all[1]

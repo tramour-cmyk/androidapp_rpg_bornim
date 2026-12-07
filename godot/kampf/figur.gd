@@ -1526,6 +1526,23 @@ func _ruhe_uhr() -> int:
 	return int(kampfort.clock_ms) if kampfort != null and "clock_ms" in kampfort else Time.get_ticks_msec()
 
 
+## 2188.4 Sichtung (Chef 07.12., 17:23, Punkt 7 b): beim Umsehen schwenkt der Kopf weit zur Seite (Wolf bis 0,85 m, mass_2188 RUHEJE);
+## die Form der Ebene zählt das nicht mit. Darum Umsehen nur zu der Seite, auf der Platz ist (je Seite getrennt: HockeUmsehenL zur
+## linken = +x des Modells, HockeUmsehenR zur rechten, Umsehen zu beiden); sonst nicht
+const UMSEHEN_SEITE := {"HockeUmsehenL": [1.0], "HockeUmsehenR": [-1.0], "Umsehen": [1.0, -1.0]}
+const UMSEHEN_M := 0.85
+func _umsehen_frei(n: String) -> bool:
+	if not UMSEHEN_SEITE.has(n) or kampfort == null or not "figures" in kampfort:
+		return true
+	for seite: float in UMSEHEN_SEITE[n]:
+		for z: float in [0.3, 0.8, 1.3]:
+			var q: Vector3 = global_transform * Vector3(seite * UMSEHEN_M, 0.0, z)
+			for o: Variant in kampfort.figures.values():
+				if o != self and is_instance_valid(o) and o.visible and not o.down and o.clearance(q) < 0.05:
+					return false
+	return true
+
+
 func _ruhebewegung() -> void:
 	if anim == null or down or not (anim.has_animation("Lefzen") or anim.has_animation("Umsehen") or anim.has_animation("Lauern")) or bedroht() or ausgeholt():     # 1000: mit erhobener Axt keine Ruhegeste
 		return
@@ -1549,7 +1566,7 @@ func _ruhebewegung() -> void:
 	var wahl: String = RUHE_HECHELN[grund] if hecheln else ""
 	if wahl == "":
 		var da: Array = (RUHE[grund] + (RUHE_DAZU.get(art(), []) if grund == "Stehen" else [])).filter(
-			func(n): return anim.has_animation(n if n != "Scharren" else scharren_name()))
+			func(n): return anim.has_animation(n if n != "Scharren" else scharren_name()) and _umsehen_frei(String(n)))
 		var liste: Array = da.filter(func(n): return n != ruhe_vor)
 		if liste.is_empty():     # 595: wer nur eine Geste hat (Schnecke: Umsehen), wiederholt sie, statt nach der ersten für immer zu ruhen
 			liste = da

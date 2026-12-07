@@ -213,6 +213,14 @@ static func abstand_alt(mars: RefCounted, f: RefCounted, t: RefCounted, schusswe
 	return "weit" if s != null and l > float(s) else "fern"
 
 
+## 2188.4 Sichtung (Abschnitt 1 DESIGN-GEGNER: gemessen aus Sicht dessen, der am Zug ist): erreicht der Held [f] sein Ziel [t]? Mit der
+## Ebene sein bester Nahangriff zu [t] gedreht (vorher ab(t, f): ob [t] ihn erreicht; mit kürzerer Reichweite des Ziels schlug er nie)
+func _held_nah(f: RefCounted, t: RefCounted) -> bool:
+	if m._ebene_an():
+		return m._ebene().nah(f, t)
+	return ab(t, f) == NAH
+
+
 ## Regel 4: Abstand von [g] zu [f] (ohne: der Held) nur aus der Arena: NAH, FERN bis ein Feld über nah, WEIT darüber (Sokrates 03:10)
 func ab(g: RefCounted, f: RefCounted = null) -> int:
 	if f == null:
@@ -839,18 +847,18 @@ func held_zug(f, p: Dictionary) -> void:
 		_setze_haltung(f, kerbe, h)
 		return
 	var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"
-	if not fern and ab(t, f) > NAH:
-		while ab(t, f) > NAH and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
+	if not fern and not _held_nah(f, t):
+		while not _held_nah(f, t) and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
 			frei_ -= 1
 			if not _held_stueck(f, t):
 				return
-		while ab(t, f) > NAH and kerbe > 1:
+		while not _held_nah(f, t) and kerbe > 1:
 			kerbe -= _i("schritt")
 			_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
 			if not _held_stueck(f, t):
 				return
 		f.gl.frei = frei_
-		if ab(t, f) > NAH:     # nicht heran: der Rest geht in Wehr
+		if not _held_nah(f, t):     # nicht heran: der Rest geht in Wehr
 			_setze_haltung(f, kerbe, WEHR)
 			return
 	var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
