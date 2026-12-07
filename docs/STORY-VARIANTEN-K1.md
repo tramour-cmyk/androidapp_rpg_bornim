@@ -143,4 +143,19 @@ Vorschlag Homer, 03.11.; Vorgang 504 (Chef 03.11., 07:52: „Mindestens 3 … Le
 2. Bornim schuldet dir viel, {name}. Aber ich fürchte, der Graue Prophet hat erst begonnen. · Das Lager im Süden geht mir nicht aus dem Kopf. Wer dort festsitzt, hat niemanden außer uns. — EN: Bornim owes you much, {name}. But I fear the Gray Prophet has only just begun. · The camp in the south won't leave my mind. Whoever is held there has no one but us.
 3. Ich lese den Brief jede Nacht. Der Tag der Asche … was er auch ist, er kommt näher. · Wenn du nach Süden gehst, {name}: Bornim steht hinter dir. — EN: I read the letter every night. The Day of Ashes… whatever it is, it's drawing closer. · If you go south, {name}: Bornim stands behind you.
 
+`[504.markt.obst]` (Ansehen, Obststand; 4.3, abgenommen vom Chef mit Bild 07.12., 12:2x; Wortlaute 2 und 3 Marktplatz)
+1. bisher: „Ein Marktstand mit rotbackigen Äpfeln und frischem Gemüse.“
+2. Rüben, Lauch und Äpfel, ein paar davon schon runzlig. — EN: Turnips, leeks and apples, a few of them already wrinkled.
+3. Die schönsten Äpfel liegen vorn, die fleckigen hinten. — EN: The best apples lie in front, the bruised ones in back.
+
+`[504.markt.tuch]` (Ansehen, Tuchstand; 4.3, wie oben)
+1. bisher: „Bunte Stoffe und Wollknäuel liegen auf dem Stand aus.“
+2. Grobes Leinen, Filz und Wolle, gefärbt mit Waid und Zwiebelschalen. — EN: Coarse linen, felt and wool, dyed with woad and onion skins.
+3. Ein Ballen dunkelroter Stoff, für einen Bauern zu teuer. — EN: A bolt of dark red cloth, too costly for a farmer.
+
+`[504.markt.kraeuter]` (Ansehen, Kräuterstand; 4.3, wie oben)
+1. bisher: „Der Stand duftet nach Kräutern und getrockneten Pilzen.“
+2. Bündel von Salbei und Thymian hängen kopfüber unter dem Dach. — EN: Bundles of sage and thyme hang upside down under the roof.
+3. Zwischen den Kräutern liegen getrocknete Pilze; manche kennt hier keiner beim Namen. — EN: Among the herbs lie dried mushrooms; some of them no one here can name.
+
 Wald und Höhle: `STORY-VARIANTEN-K1-WALD.md`.

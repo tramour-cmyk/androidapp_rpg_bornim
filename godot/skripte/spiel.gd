@@ -488,6 +488,7 @@ func _aktion() -> void:
 	if ansehbar(z):   # 541 Game.interact: Schlagbaum, Gitter, Brunnen, Regal, Altar …
 		match karte.zeichen(z):
 			"z", "L": _stoesst(z)   # Game.barrier, Game.gate: dasselbe wie beim Anstossen
+			"m": ui.sage(zeilen(variiere([{"text": Geschichte.ansehen("m", z, zustand, false, licht.innen)}])))   # 4.3: drei Saetze je Stand
 			_: ui.sage([{"text": Sprache.t(Geschichte.ansehen(karte.zeichen(z), z, zustand, licht.nacht > 0.5, licht.innen))}])
 		return
 	match rast_kachel(z):
@@ -598,6 +599,9 @@ const TEXT_MARKE := {
 	"Der Schlagbaum ist unten. Sprich mit Wache Jorin, damit er ihn öffnet.": "504.schlagbaum.quest",
 	"Das Feuer der Goblins. Es ist viel zu gefährlich, hier in der Höhle zu rasten.": "504.rast.hoehle",
 	"Ein weiches Bett.": "504.rast.bett",
+	"Ein Marktstand mit rotbackigen Äpfeln und frischem Gemüse.": "504.markt.obst",   # 4.3
+	"Bunte Stoffe und Wollknäuel liegen auf dem Stand aus.": "504.markt.tuch",
+	"Der Stand duftet nach Kräutern und getrockneten Pilzen.": "504.markt.kraeuter",
 	"Du erwachst an einem sicheren Ort … Der Heimweg hat Stunden gedauert.": "504.erwachen",
 }
 func variiere(liste: Array) -> Array:

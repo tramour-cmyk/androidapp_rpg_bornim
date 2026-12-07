@@ -471,15 +471,20 @@ static func pim_dankt(s: Zustand) -> bool:
 static func pim_gold_dankt(s: Zustand) -> bool:
 	return s.has(PIM_GOLD_HEIM) and not s.has(PIM_GOLD_DANK) and Licht.nacht_um(s.minuten) <= Licht.NACHT_AB
 
+# 4.3 (Chef 07.12.): je Stand Wortlaut 1; weitere in STORY-VARIANTEN-K1.md [504.markt.obst|tuch|kraeuter]
+const MARKT := {
+	"obst": {"de": "Ein Marktstand mit rotbackigen Äpfeln und frischem Gemüse.", "en": "A market stall with rosy apples and fresh vegetables."},
+	"tuch": {"de": "Bunte Stoffe und Wollknäuel liegen auf dem Stand aus.", "en": "Colorful cloth and balls of wool are laid out on the stall."},
+	"kraeuter": {"de": "Der Stand duftet nach Kräutern und getrockneten Pilzen.", "en": "The stall smells of herbs and dried mushrooms."},
+}
+
 # 541 (Game.interact): was der Held sieht, wenn er ein Ding der Karte mit dem Knopf untersucht (Navigation.actionAt LOOK); {} = nichts.
-# Zeichen wie Tile.ch; t fuer den Marktstand (drei Saetze je Lage), nachts fuer die Laterne, innen fuer die Bank
+# Zeichen wie Tile.ch; t fuer den Marktstand (Stand aus karten.json „staende“, Wortlaut 1; die Wechsel macht spiel.gd variiere), nachts fuer die Laterne, innen fuer die Bank
 static func ansehen(zeichen: String, t: Vector2i, s: Zustand, nachts: bool, innen: bool) -> Dictionary:
 	match zeichen:
 		"w": return {"de": "Ein alter Brunnen. Das Wasser ist klar und kalt.", "en": "An old well. The water is clear and cold."}
 		"Q": return {"de": "Regale voller Krimskrams.", "en": "Shelves full of odds and ends."}
-		"m": return [{"de": "Ein Marktstand mit rotbackigen Äpfeln und frischem Gemüse.", "en": "A market stall with rosy apples and fresh vegetables."},
-			{"de": "Bunte Stoffe und Wollknäuel liegen auf dem Stand aus.", "en": "Colorful cloth and balls of wool are laid out on the stall."},
-			{"de": "Der Stand duftet nach Kräutern und getrockneten Pilzen.", "en": "The stall smells of herbs and dried mushrooms."}][posmod(t.x * 7 + t.y * 3, 3)]
+		"m": return MARKT.get(Karte.staende.get(t, ""), {})
 		"l": return {"de": "Die Laterne brennt warm und hell.", "en": "The lantern burns warm and bright."} if nachts else {"de": "Eine Laterne. Abends zündet Jorin sie an.", "en": "A lantern. Jorin lights it in the evening."}
 		"b": return {"de": "Ein Fass. Es riecht nach Apfelmost.", "en": "A barrel. It smells of cider."}
 		"c": return {"de": "Das Korn steht hoch und golden. Bald ist Erntezeit.", "en": "The grain stands tall and golden. Harvest time is near."}

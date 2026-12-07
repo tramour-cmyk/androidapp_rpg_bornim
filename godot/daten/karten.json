@@ -100,6 +100,12 @@
       "hoehe": 32,
       "rand": "T",
       "stufe": 1,
+      "staende": {
+        "_": "4.3 Marktplatz: Kacheln je Stand, fuer die Saetze beim Ansehen (geschichte.gd)",
+        "obst": [[14,12],[15,12]],
+        "tuch": [[20,12],[21,12]],
+        "kraeuter": [[12,16],[13,16]]
+      },
       "zeilen": [
         "TTTTTTTTTTTTTTTTT==TTTTTTTTTTTTTTTTT",
         "TTT.......T.....x==x.....TT......TTT",
@@ -113,11 +119,11 @@
         "T.f..........pf..==...f.......T..f.T",
         "T................==.......T........T",
         "T.......qqqplooooooooool...........T",
-        "T..^^^^.....oommoooommoo.....^^^^..T",
+        "T..^^^^.....obmmoooommbo.....^^^^..T",
         "T..^^^^.....oooooooooooo....p#D#W..T",
         "T..W#D#.....oooooooooooo========...T",
         "T....=======oooooooooooo...........T",
-        "T.f.........oonowoooonoo.........f.T",
+        "T.f.........mmnowoooonoo.........f.T",
         "T...........looooooooool.........T.T",
         "T.T^^^^^^........==.......MMMMMM...T",
         "T..^^^^^^f.......==.......MMMMMM...T",
