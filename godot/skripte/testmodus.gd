@@ -791,7 +791,7 @@ static func lage_probe(l: Dictionary) -> Array:
 	probe_zug = String(l.get("zug", ""))
 	probe_ausweichen = l.has("ausweichen")
 	probe_kerben = l.has("kerben")
-	if l.has("eroeffnung"): eroeffnung = String(l["eroeffnung"])
+	eroeffnung = String(l.get("eroeffnung", "NORMAL"))     # 2188.4 (Testbuild 307.1: Überfall aus 306.3 blieb stehen): ohne Schlüssel normal
 	if l.has("kampfort"): kampfort = String(l["kampfort"])
 	return [probe_gegner, probe_herkunft, probe_stufe, true, probe_held]
 
