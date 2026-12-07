@@ -821,9 +821,10 @@ func held_zug(f, p: Dictionary) -> void:
 	if tun == WARTEN:
 		_setze_haltung(f, kerbe, h)
 		# 2188.4 (Chef 07.12., Testbuild 306: „Haltung“ gewählt, keine Zeile): der ganze Zug in Wehr sagt es mit den drei Wortlauten
-		# von „wartet“ (mars_texte MSG72_WAITS); für Gegenschlag und Wachschuss gibt es noch keine Wortlaute (über Homer)
-		if String(f.gl.haltung) == WEHR and int(f.gl.bereit) > 0:
-			m._say(m.fmt(m.pick("MSG72_WAITS"), m.lang, [f.name(m.lang)]), f.id)
+		# von „wartet“ (mars_texte MSG72_WAITS), Gegenschlag und Wachschuss mit je drei eigenen (Chef 07.12.)
+		var tk := {WEHR: "MSG72_WAITS", GEGENSCHLAG: "KERBE_HALT_GEGENSCHLAG", WACHSCHUSS: "KERBE_HALT_WACHSCHUSS"}
+		if tk.has(String(f.gl.haltung)) and int(f.gl.bereit) > 0:
+			m._say(m.fmt(m.pick(String(tk[String(f.gl.haltung)])), m.lang, [f.name(m.lang)]), f.id)
 		return
 	if tun == "H_KRAFT" or tun == "Z_BANN" or tun == "Z_WUND" or tun == "Z_HAUT" or tun == "Z_BEISTAND":     # Regel 11, Zauber ohne Ziel
 		var name := String(m.HANDLUNG.get(tun, m.ZAUBER.get(tun, tun)))
