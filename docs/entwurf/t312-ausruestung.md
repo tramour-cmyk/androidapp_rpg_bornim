@@ -1,5 +1,5 @@
 # Ausrüstung · Build 312 · Version folgt · Testbuild Zustandsbalken und Borins offene Liste (3.5)
-E Ausrüstung · Ausrüstung (Handy 3.5) · 07.12., 20:05 · APK folgt
+E Ausrüstung · Ausrüstung (Handy 3.5) · 07.12., 20:05 · [APK bornim-0.348.700-build-312.apk (Lauf rot an bekannten Tests)](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/47913484055/artifacts/16108185555)
 
 Rot, bekannt, nicht melden: biss_1284, biss_2071, wolf_mess_438, wege_15894; dreh_1072 und tod_ragdoll_1215 (zuständig Kampf)
 
