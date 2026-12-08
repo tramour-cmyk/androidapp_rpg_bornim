@@ -79,7 +79,7 @@ func _ein(gewinnen: bool, welt := false) -> void:
 		await _frames(1)
 		var unter = root.gui_get_hovered_control()
 		print("%s bei %s, darunter %s" % ["Haken" if gewinnen else "Kreuz", c, unter.get_path() if unter else ""])
-		for k in [["Würfel", ui.dice_rect], ["Raster", ui.grid_rect]]:
+		for k in [["Würfel", ui.dice_rect]]:
 			var m2 := InputEventMouseMotion.new()
 			m2.position = (k[1] as Rect2).get_center()
 			m2.global_position = m2.position

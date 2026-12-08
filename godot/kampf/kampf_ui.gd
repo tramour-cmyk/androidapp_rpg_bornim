@@ -2,7 +2,7 @@
 # dünnem Goldrand: Kampfbericht (nur ganze Zeilen, die neueste hell, Schaden hervorgehoben, „▴ ganzer Bericht“), je
 # Mitglied ein Kasten (Farbmarke, Name, Balken in Lebensfarbe, „14/14“, ZP), zwei Knopfzeilen in Großbuchstaben. In der
 # Szene: Zugleiste oben links mit ▶, Lebensbalken nur über Gegnern, gerahmte Ansagen „! Anspringen“ ohne Überlappen,
-# Ring am Boden unter dem, der dran ist, Dreiecke vor den Füßen der Angezielten, Würfelkasten, Schalter Würfel und Raster.
+# Ring am Boden unter dem, der dran ist, Dreiecke vor den Füßen der Angezielten, Würfelkasten, Schalter Würfel.
 # Maße in dp (Breite / 412), Schrift Alegreya wie im alten Spiel.
 extends CanvasLayer
 
@@ -14,6 +14,7 @@ const Zustandsbild = preload("res://kampf/zustandsbild.gd")     # 1036: Zuständ
 const Tips = preload("res://kampf/marstips.gd")
 const Kerbbild = preload("res://kampf/kerbbild.gd")     # 930.7: Bedienung und Kerbmarken des Kerbensystems     # 536: Texte für langes Drücken (MarsTips.kt)
 const HINWEIS_REIHE := "kampf_hinweis_reihe"     # 836: Flagge im Spielstand, der Reihenhinweis ist gezeigt
+const HINWEIS_KERBEN := "kampf_hinweis_kerben"     # Kampf lesbar: die Erklärung der Kerben ist gezeigt
 
 # Theme.kt, Veil
 const TEXT := Color("#E6DDCB")
@@ -83,9 +84,7 @@ var tafel     # 348.7a: Pinsel in der 3D-Szene (tafel.gd), beim ersten Zauber
 var tafel_ecken := 0
 var tafel_us := 0
 var spell_seed := 0
-var grid_on := false
 var dice_rect := Rect2()
-var grid_rect := Rect2()
 var tempo_rect := Rect2()      # 600: Tempo (im Spiel), links neben den Würfeln
 var win_rect := Rect2()        # 272 (Testmodus): Haken gewinnt, Kreuz verliert sofort
 var lose_rect := Rect2()
@@ -299,8 +298,6 @@ func _scene_input(ev) -> void:
 		kerbe.gedrueckt(p)
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
-	elif grid_rect.has_point(p):
-		grid_on = not grid_on
 	elif tempo_rect.has_point(p):
 		kampfort.tempo_wechseln()
 	elif lose_rect.has_point(p):
@@ -341,6 +338,7 @@ func panel_height() -> float:
 
 var druck_t0 := 0
 var druck_pos := Vector2.ZERO
+var _planzeilen_alt := ""
 
 
 func _process(_dt: float) -> void:
@@ -354,6 +352,16 @@ func _process(_dt: float) -> void:
 	# weg; läuft seine Zeit noch, kommt es danach wieder
 	tip.visible = tip_offen and not kampfort.ring_open and ring_target == ""
 	overlay.queue_redraw()
+	# Kampf lesbar (E2, Chef 08.12., 16:24 über Sokrates; unten wie jedes Erklärfenster, Chef 08.12., 17:2x): im ersten Kampf mit
+	# Kerben, sobald der Held wählt, einmal je Spielstand die Erklärung; sie bleibt, bis ein Tipp sie schließt
+	if kerbe != null and not kampfort.flaggen.has(HINWEIS_KERBEN) and kerbe.waehlender() != null and kerbe.text("erster_kampf") != "":
+		kampfort.flaggen[HINWEIS_KERBEN] = true
+		show_tip(kerbe.text("erster_kampf"), true)
+	if kerbe != null and log_area != null:     # Kampf lesbar: die Planzeilen folgen jedem Tipp am Daumen
+		var pz := str(kerbe.planzeilen())
+		if pz != _planzeilen_alt:
+			_planzeilen_alt = pz
+			log_area.queue_redraw()
 
 
 # ---------------------------------------------------------------- the log: only whole lines, newest at the bottom
@@ -413,6 +421,14 @@ func bericht_bbcode() -> String:
 	return "\n".join(out)
 
 
+## Kampf lesbar: Wörter eines Texts in einer Farbe, für _wrap
+func _words_farbe(s: String, c: Color) -> Array:
+	var out := []
+	for w in s.split(" ", false):
+		out.append([w, c])
+	return out
+
+
 func _wrap(words: Array, width: float, fs: int) -> Array:
 	var rows := [[]]
 	var x := 0.0
@@ -435,6 +451,13 @@ func _draw_log() -> void:
 	var more := lines.size() > 3
 	var fs2 := sp(11)
 	var rows_all := []
+	# Kampf lesbar (Entwurf B): solange der Held plant, stehen unten die Planzeilen; der Bericht rückt darüber
+	var plan_rows := []
+	if kerbe != null:
+		for z in kerbe.planzeilen():
+			for row in _wrap(_words_farbe(String(z[0]), z[1]), w, fs):
+				plan_rows.append(row)
+	h -= plan_rows.size() * lh
 	# like SkirmishScreen: the lines above, „▴ ganzer Bericht“ under them on the right
 	var y := h - (fs2 * 1.3 if more else 0.0)
 	for i in range(lines.size() - 1, -1, -1):
@@ -458,6 +481,11 @@ func _draw_log() -> void:
 					continue
 				log_area.draw_string(font, Vector2(word[2], yy + lh * 0.78), word[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, word[1])
 			yy += lh
+	var py := h
+	for row in plan_rows:
+		for word in row:
+			log_area.draw_string(font, Vector2(word[2], py + lh * 0.78), word[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, word[1])
+		py += lh
 	if more:
 		var label := t("▴ ganzer Bericht", "▴ whole log")
 		var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x
@@ -1106,12 +1134,12 @@ func _build_orders() -> void:
 						_set_pick("target"), false, false, Tips.ATTACK),
 				_button(t("Können", "Abilities"),     # [870.14.knopf.koennen]
 						 not matt and not m.moves(f).is_empty(), func(): _set_pick("skills"), false, false, Tips.SKILLS),
-				_button(t("Tasche", "Bag"), not matt and not m.bag().is_empty() and (not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)), func(): _set_pick("bag"), false, false, Tips.BAG),     # 1266: im Kerbensystem ein Trank je Zug
+				_button(t("Tasche", "Bag"), not matt and not m.bag().is_empty() and (not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)), func(): _set_pick("bag"), false, false, _kerb_tip("tip.tasche", Tips.BAG) if m.kerbe else Tips.BAG),     # 1266: im Kerbensystem ein Trank je Zug
 				_button(t("Wechsel", "Switch"), not matt and (m.can_swap(f) or m.can_draw(f)), func(): _set_pick("place"), false, false, Tips.PLACE),
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr
-				low = [_button(t("Haltung", "Stance"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true)]
+				low = [_button(t("Haltung", "Stance"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true, _kerb_tip("tip.haltung", []))]
 			# 296.2: fliehen wie im klassischen Kampf, nie vor einem Boss
 			if not m.all.any(func(x): return x.side == "FOES" and x.boss()):
 				low.append(_button(t("Flucht", "Run"), not matt and m.can_flee(f), func(): k.order(["flee"]), false, true))
@@ -1263,6 +1291,19 @@ func _build_orders() -> void:
 			_choices(items)
 
 
+## Kampf lesbar: Tipp [key] aus texte.json „kerben“ als [de, en] für _button, sonst [sonst]
+func _kerb_tip(key: String, sonst: Array) -> Array:
+	if kerbe == null:
+		return sonst
+	var alt: int = lang
+	var out := []
+	for l in 2:
+		lang = l
+		out.append(kerbe.text(key))
+	lang = alt
+	return sonst if out[0] == "" else out
+
+
 ## 930.7: Angriff auf [id]; im Kerbensystem mit dem Plan des Daumenmenüs (kerbbild.gd), sonst wie bisher
 func _angreifen(f, id: String) -> void:
 	if kampfort.mars.kerbe and kerbe != null:
@@ -1340,7 +1381,9 @@ func _set_pick(p: String, arg = null) -> void:
 	_build_orders()
 
 
-func show_tip(text: String) -> void:
+## [bleibt] (Kampf lesbar E2): an derselben Stelle wie jedes Erklärfenster, aber ohne Uhr; nur ein Tipp schließt es (Chef 08.12.,
+## 17:2x: „Fenster nach unten“)
+func show_tip(text: String, bleibt := false) -> void:
 	# 536 (Chef 04.11., 16:56: „Das erste Fenster … war riesig … Die anderen waren dann okay“; namen_536: erstes 6445 px hoch,
 	# zweites 175 px): der Text kam, solange das Fenster noch 0 breit war, und brach nach jedem Wort um; erst die Breite, dann der Text
 	var vs: Vector2 = get_viewport().get_visible_rect().size
@@ -1350,9 +1393,11 @@ func show_tip(text: String) -> void:
 	tip.visible = not kampfort.ring_open and ring_target == ""     # 785.15
 	tip.position = Vector2(8 * dp, kampfort.scene_rect().size.y - 70 * dp)
 	tip.size = Vector2(vs.x - 16 * dp, 0)
-	if _a833():     # 833 A: über den Schaltern Würfel und Raster (40 dp), nicht auf ihnen
+	if _a833():     # 833 A: über den Schaltern (40 dp), nicht auf ihnen
 		tip.position.y = kampfort.scene_rect().size.y - 56 * dp - tip.get_combined_minimum_size().y
 	tip_nr += 1
+	if bleibt:
+		return
 	var nr := tip_nr     # die Uhr eines früheren Fensters schließt nicht das neue
 	get_tree().create_timer(6.0).timeout.connect(func(): if nr == tip_nr: tip_schliessen())
 var tip_nr := 0
@@ -1458,6 +1503,8 @@ func _status_tip(p: Vector2) -> String:
 
 func scene_tip(p: Vector2) -> String:
 	var k = kampfort
+	if kerbe != null and kerbe.tip_an(p) != "":     # Kampf lesbar: Kerben am Fuß, Zeichen am Daumen
+		return kerbe.tip_an(p)
 	if _status_tip(p) != "":
 		return _status_tip(p)
 	for id in sign_of:
@@ -1507,7 +1554,6 @@ var _scheiben := []     # 930.7: [Welt, Halbmesser, Farbe, Zacken, Zufall] flach
 ## 930.7: eine flache Scheibe am Boden wie die Ringe (Beine davor verdecken sie); [zacken] > 0 macht sie unregelmäßig wie ein Glutstück (vor 1266)
 func _scheibe(p: Vector3, r: float, c: Color, zacken := 0.0, zufall := 0) -> void:
 	_scheiben.append([p, r, c, zacken, zufall])
-const RASTER_GRUND := Color(0, 0, 0, 0.18)     # 998: Fläche im Ring (alt 0,18)
 func _ground_ring(p: Vector3, r: float, c: Color, w: float, grund := Color(0, 0, 0, 0)) -> void:
 	_ring_liste.append([p, r, c, w, grund])
 
@@ -1595,15 +1641,7 @@ func _draw_overlay() -> void:
 			_ground_ring(fig.position, 0.75 if beast else 0.55, BRIGHT, 2.5 * dp)
 		elif waehlbar.has(fig.fighter):
 			_ground_ring(fig.position, 0.75 if beast else 0.55, TEXT, 2.0 * dp)
-	# the grid: the two places of each row on both sides
-	if grid_on:
-		for side in ["PARTY", "FOES"]:
-			for row in [Mars.FRONT, Mars.BACK]:
-				for slot in [0, 1]:
-					var ab: Vector2 = k._stand(side == "FOES", row == Mars.BACK, slot, false)
-					# 998 (229.3, Chef 20.10. „Raster schwer erkennbar“; alt SkirmishScreen.kt 1882): dunkler Grund unter einer
-					# kräftigen Goldlinie, auf Gras wie auf Stein zu sehen
-					_ground_ring(k._ground(ab.x, ab.y), 0.45, Color(GOLD, 0.9), 2.0 * dp, RASTER_GRUND)
+	# Raster entfernt (Chef 08.12., 17:43 über Sokrates): die Arena hat keine festen Plätze mehr, die Ringe zeigten die alten vier
 	if kerbe != null:
 		kerbe.zeichnen(sr)     # 930.7: Kerben vor dem Bau der Ringe (Boden), Zeichen, Daumenmenü und Vorschau darüber
 	_ringe_bauen()     # 561
@@ -1708,7 +1746,6 @@ func _draw_overlay() -> void:
 		_paint_signs()
 	_draw_statuses(sr)
 	if ended:
-		grid_rect = Rect2()
 		dice_rect = Rect2()
 		tempo_rect = Rect2()
 		win_rect = Rect2()
@@ -3240,12 +3277,11 @@ func _draw_bewegungen() -> void:
 		overlay.draw_string(font, Vector2(r.position.x + 6 * dp, r.position.y + 2 * dp + lh * (i + 0.78)), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, TEXT)
 
 
-## Schalter unten rechts in der Szene: Raster (3×3-Gitter) und Würfel (fünf Augen), je 40 dp.
+## Schalter unten rechts in der Szene: Würfel (fünf Augen), 40 dp; das Raster ist entfernt (Chef 08.12.).
 func _draw_switches(sr: Rect2) -> void:
 	# 1001 (alt 229.1, 260, SkirmishScreen.kt 1330: „away while the ring wants a tap anywhere or a tip is shown“): Raster, Würfel, Tempo
 	# und die Prüfknöpfe sind weg, solange der Ring auf ein Tippen wartet, ein Hinweis oder das Urteil des Rings steht
 	if kampfort.ring_open or ring_target != "" or tip.visible or verdict.visible:
-		grid_rect = Rect2()
 		dice_rect = Rect2()
 		tempo_rect = Rect2()
 		win_rect = Rect2()
@@ -3257,16 +3293,7 @@ func _draw_switches(sr: Rect2) -> void:
 	# bis zu seinem Zuwachs darunter. Sie stehen über dem Kasten, wie er jetzt ist
 	var unten := minf(sr.size.y, overlay.get_viewport_rect().size.y - panel_height())
 	var y := unten - 4 * dp - 44 * dp
-	grid_rect = Rect2(sr.size.x - 4 * dp - 44 * dp, y, 48 * dp, 48 * dp)
-	dice_rect = Rect2(sr.size.x - 52 * dp - 48 * dp, y, 48 * dp, 48 * dp)
-	var g := Rect2(grid_rect.position + Vector2(4, 4) * dp, Vector2(s, s))
-	_chip(g, Color.BLACK, GOLD if grid_on else RIM, 1.0)
-	var gc := Color(GOLD, 0.9 if grid_on else 0.5)
-	var in_ := g.grow(-9 * dp)
-	for i in 4:
-		var f := i / 3.0
-		overlay.draw_line(Vector2(in_.position.x + in_.size.x * f, in_.position.y), Vector2(in_.position.x + in_.size.x * f, in_.end.y), gc, 1.5 * dp)
-		overlay.draw_line(Vector2(in_.position.x, in_.position.y + in_.size.y * f), Vector2(in_.end.x, in_.position.y + in_.size.y * f), gc, 1.5 * dp)
+	dice_rect = Rect2(sr.size.x - 4 * dp - 44 * dp, y, 48 * dp, 48 * dp)     # an der Stelle des alten Rasters
 	var d := Rect2(dice_rect.position + Vector2(4, 4) * dp, Vector2(s, s))
 	_chip(d, Color.BLACK, GOLD if dice_on else RIM, 1.0)
 	var dc := Color(GOLD, 0.9 if dice_on else 0.5)
@@ -3279,7 +3306,7 @@ func _draw_switches(sr: Rect2) -> void:
 	# 600: Tempo wie Würfel und Raster, ein bis drei Spitzen für Ruhig, Normal, Schnell. t268.22 (Chef 07.11.: „Stufe 1 und 3 heller,
 	# Stufe 2 dunkler?“): kein Schalter mit an und aus, sondern ein Wert; jede Stufe gleich hell, nur die Zahl der Spitzen wechselt
 	tempo_rect = Rect2()
-	var links := sr.size.x - 100 * dp
+	var links := sr.size.x - 52 * dp
 	if kampfort.tempo_knopf:
 		tempo_rect = Rect2(links - 48 * dp, y, 48 * dp, 48 * dp)
 		links -= 48 * dp

@@ -897,6 +897,12 @@ func held_zug(f, p: Dictionary) -> void:
 		kerbe -= _i("trank")
 		_marke(f, M_FREI, M_GESCHLAGEN, _i("trank"))
 		m._drink(f, String(p.trank), m.by_id(String(p.get("trank_ziel", f.id))))
+	if int(p.get("zurueck", 0)) > 0 and m._ebene_an():     # Raum und Flucht R1 (Chef 08.12., 10:20): vor dem Tun zurückweichen
+		var r := _zurueckweichen(f, int(p.zurueck), kerbe, frei_, h)
+		if r.is_empty():
+			return
+		kerbe = int(r[0])
+		frei_ = int(r[1])
 	if tun == WARTEN:
 		_setze_haltung(f, kerbe, h)
 		# 2188.4 (Chef 07.12., Testbuild 306: „Haltung“ gewählt, keine Zeile): der ganze Zug in Wehr sagt es mit den drei Wortlauten
@@ -954,6 +960,42 @@ func held_zug(f, p: Dictionary) -> void:
 	if m.outcome != "ONGOING":
 		return
 	_setze_haltung(f, kerbe - kosten - nd, h)
+
+
+## Raum und Flucht R1 (docs/entwurf/raum-flucht.md, Chef 08.12., 10:20, Frage 1 A): [f] weicht [felder] Felder zurück, je Feld
+## kerbe_weg_schritte Schritte der Ebene, erst die freien (Regel 2), dann je Feld eine Kerbe (wie überall, damit auch ein Langsamer
+## zurückweichen kann). Aus nah zuerst Lösen (Regel 3: kostet 1, ein schneller naher Gegner setzt nach, außer in Wehr); Lösen gibt
+## keinen Weg. Ein Feld, das am Rand oder an anderen endet, kostet nur, wenn ein Schritt davon ging. Gibt [Kerben, freie Felder]
+## danach; leer, wenn der Held fiel oder der Kampf aus ist
+func _zurueckweichen(f, felder: int, kerbe: int, frei_: int, h: String) -> Array:
+	var nahe := gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH)
+	if not nahe.is_empty():
+		if kerbe < _i("loesen"):
+			return [kerbe, frei_]
+		kerbe -= _i("loesen")
+		_marke(f, M_FREI, M_GESCHLAGEN, _i("loesen"))
+		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
+		_setzt_nach(f, (vorschlag_haltung(f) if h == AUTO else h) == WEHR, nahe)
+		if not f.standing() or m.outcome != "ONGOING":
+			return []
+	var je := int(Arena.w()["kerbe_weg_schritte"])
+	for i in felder:
+		if frei_ <= 0 and kerbe < _i("schritt"):
+			break
+		var n: int = m._ebene().zurueck(f, je)
+		if n > 0:
+			if frei_ > 0:
+				frei_ -= 1
+			else:
+				kerbe -= _i("schritt")
+				_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
+		if n < je:
+			break
+	f.gl.frei = frei_
+	m._say("", f.id, null, 0, null, false, false, "KERBE_ZURUECK")
+	if not f.standing() or m.outcome != "ONGOING":
+		return []
+	return [kerbe, frei_]
 
 
 ## 2152 Regel 2, 17: ein Stück des Wegs von [f] zu [t]; vor dem Stück, das ihn in die Reichweite eines Lauernden bringt, schlägt

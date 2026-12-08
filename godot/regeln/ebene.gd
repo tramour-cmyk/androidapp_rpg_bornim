@@ -506,6 +506,51 @@ func absetzen(f: Figur, von: Figur, schritte := -1) -> int:
 	return n
 
 
+## Raum und Flucht R1, R2 (docs/entwurf/raum-flucht.md, Chef 08.12., 10:20): Zurückweichen ist freies Gehen nach hinten. [f] geht
+## höchstens [schritte] Schritte weg vom nächsten Feind, Blick zu ihm (nie den Rücken), gerade oder schräg; steht eine Figur im Weg,
+## um sie herum (AUSWEICH_GRAD bis ±80°, Frage 2 A); der Rand ist eine Wand (stellung_frei ohne Flucht), kein Gleiten an ihm entlang. Unterwegs [bei_schritt].
+## Gibt die Zahl der gegangenen Schritte
+func zurueckweichen(f: Figur, schritte: int) -> int:
+	var s := float(W()["schritt_m"])
+	var n := 0
+	for i in schritte:
+		var feind := _naechster_feind(f)
+		var weg := (f.p - feind.p).normalized() if feind != null and f.p.distance_to(feind.p) > GLEICH \
+				else Vector2(-1.0 if f.seite == "PARTY" else 1.0, 0.0)
+		var seite := 1.0 if rng.randf() < 0.5 else -1.0
+		# weiter als schräg (Arena.SCHRAEG_GRAD) nur um eine Figur herum, nie am Rand entlang (R2: der Rand ist eine Wand)
+		var q0 := f.p + weg * s
+		var um_figur := not frei_fuer(f, kapsel_bei(f, q0, (feind.p - q0).angle() if feind != null else f.blick))
+		var ok := false
+		for g: float in AUSWEICH_GRAD:
+			if absf(g) > Arena.SCHRAEG_GRAD and not um_figur:
+				continue
+			var q := f.p + weg.rotated(deg_to_rad(g * seite)) * s
+			var b := (feind.p - q).angle() if feind != null else f.blick
+			if stellung_frei(f, q, b):
+				f.p = q
+				f.blick = b
+				_log("zurueck", f)
+				ok = true
+				break
+		if not ok:
+			break
+		n += 1
+		if bei_schritt.is_valid() and bool(bei_schritt.call(f, f.p)):
+			_log("unterbrochen", f)
+			break
+	return n
+
+
+## der nächste stehende Feind von [f] (null: keiner)
+func _naechster_feind(f: Figur) -> Figur:
+	var t: Figur = null
+	for x: Figur in figuren:
+		if x.seite != f.seite and not x.fort and (t == null or x.p.distance_to(f.p) < t.p.distance_to(f.p)):
+			t = x
+	return t
+
+
 ## Flucht (Regelseite 5): auf kürzestem freiem Weg zum Rand ohne Schrittgrenze, Blick in Wegrichtung; am Rand fort. Unterwegs
 ## [bei_schritt] (Wachschuss). Gibt true, wenn fort
 func flucht(f: Figur) -> bool:
@@ -790,6 +835,19 @@ func _erreicht(t: Figur, f: Figur, p: Vector2, b: float) -> bool:
 	f.blick = fb
 	t.blick = tb
 	return ja
+
+
+## Raum und Flucht R1: [x] weicht im Kampf höchstens [schritte] Schritte zurück (zurueckweichen); die Schritte gehen ans Bild, die
+## Punkte nach mars.arena_punkte. Gibt die Zahl der gegangenen Schritte
+func zurueck(x: RefCounted, schritte: int) -> int:
+	_sync()
+	var f := finde(x.id)
+	if f == null:
+		return 0
+	fall = "kampf"
+	var n := zurueckweichen(f, schritte)
+	_zurueck()
+	return n
 
 
 ## Flucht von [x] bis zum Rand

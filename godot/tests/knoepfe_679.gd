@@ -36,14 +36,14 @@ func _ein(name_: String, held, gegner: String, seed: int) -> void:
 	Engine.time_scale = 8.0
 	var t := 0.0
 	var nachspiel := 0.0     # Ausgang fest, Züge spielen noch
-	var ohne := 0.0          # davon ohne Raster und Würfel
+	var ohne := 0.0          # davon ohne Würfel (Raster entfernt, Chef 08.12.)
 	while t < 600.0 and (kf.mars.outcome == "ONGOING" or kf.busy or kf.playing):
 		await process_frame
 		var dt := 1.0 / 60.0 * Engine.time_scale
 		t += dt
 		if kf.mars.outcome != "ONGOING" and kf.busy:
 			nachspiel += dt
-			if ui.dice_rect.size.x <= 0.0 or ui.grid_rect.size.x <= 0.0:
+			if ui.dice_rect.size.x <= 0.0:
 				ohne += dt
 		if not kf.busy and not kf.playing and kf.mars.outcome == "ONGOING" and kf.mars.current().side == "PARTY":
 			kf.order(["wait"])

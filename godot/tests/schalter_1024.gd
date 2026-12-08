@@ -91,7 +91,7 @@ func _one(foe: String, s: int) -> Array:
 		var oben: float = ui.panel.get_global_rect().position.y
 		bilder += 1
 		var schlecht := false
-		for nm in ["grid_rect", "dice_rect", "tempo_rect", "win_rect", "lose_rect"]:
+		for nm in ["dice_rect", "tempo_rect", "win_rect", "lose_rect"]:
 			var r: Rect2 = ui.get(nm)
 			if r.size == Vector2.ZERO:
 				continue
