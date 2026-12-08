@@ -183,6 +183,22 @@ Wort des Chefs im Chat, 08.12., 22:50: „1A 2A 3A 4A 5 Rat“. Frage 6 ist unbe
 Kerntest `kerbe_regeln`: 82 Prüfungen. Angepasst (Urteil d): `mars_regeln` 702 C erzwingt mit Kerben das Anspringen.
 Lauf am Rechner auf 76f8e0f: `tools/t logik` 215 gut, 1 rot (`punkte_2147`, bekannt); `probekampf_1020` gut; `schirm_833` 0 Fehler; `mars_regeln` 1 abweichend (Rudel: Fund 1).
 
+## Zusatz: was der Kampf erzeugt, das der Held nicht besitzt (Chef 08.12., 22:06 über Sokrates)
+
+Wortlaut: „Die zweite Waffe (aufruf.gd ersatzwaffe, ‚ohne Gepäck‘) kommt künftig nur aus dem Inventar. Ohne zweite Waffe im Gepäck kein Waffenwechsel; nach hinten getauscht ohne Fernwaffe bleibt Wehr, Gegenstände, zurücktauschen. Prüf, ob noch mehr im Kampf erzeugt wird, das der Held nicht besitzt (Waffen, Munition, Tränke), und nimm es in die Inventur auf. Folgen für Siegquoten bei 2.5 eintragen.“
+
+| Was | Woher vorher | Stand |
+|---|---|---|
+| Zweite Waffe | `aufruf.gd` ersatzwaffe erzeugte eine schlichte Waffe der anderen Art (uid negativ) | gebaut (2e62964, bbb2f40): nur aus `Zustand.beutel`, das erste Stück der anderen Art, das er führen darf |
+| Heiltränke, Wurfzeug | `spiel.gd` gibt die Tasche aus dem Spielstand mit (lage „tasche“); der Vorgabewert 2 Tränke in `aufruf.gd` starte greift nur ohne Tasche (Tests) | aus dem Besitz, nichts zu tun |
+| Rauchbündel | `zustand.anzahl` | aus dem Besitz |
+| Munition | gibt es im Kampf nicht: Bogen und Armbrust schießen unbegrenzt | offen, Frage an den Chef |
+| Probekampf (Reiter Test), Probeblätter (`Tabellen.probe`) | Tasche und Waffen nach Wahl im Reiter; Probeblätter mit festem Gepäck (`aufruf.gd` probe_gepaeck) | kein Spielstand, bleibt; im Reiter Test gibt es ohne Gepäck keine zweite Waffe mehr |
+
+Heutiges Startgepäck (`werte.json` „welt“ „start“): jede der acht Herkünfte trägt eine Waffe und hat keine zweite im Gepäck, also kein Waffenwechsel (Kerntest „zweite“). Das Jägerkind steht mit dem Kurzbogen ohne Nahkampfwaffe da.
+Offen: „nach hinten getauscht ohne Fernwaffe bleibt Wehr, Gegenstände, zurücktauschen“ gilt im Kerbenweg nicht, die hintere Reihe sperrt dort keinen Nahangriff (Abstand zählt, nicht die Reihe). Frage an den Chef.
+Siegquoten: die Rechnung (`kerbe_rechnung_930`) spielt mit Blättern ohne zweite Waffe, sie ändert sich dadurch nicht.
+
 ## Funde außerhalb des Auftrags (nicht behoben)
 
 1. `mars_regeln` „Rudel“ ist auch mit Kerben aus rot: der Test erwartet die Sofortflucht der Jungwölfe, seit 1589.2 fliehen Angreifbare erst ab der Hälfte und angesagt. `godot.yml` 770 sperrt bei „abweichend“ nicht (nur bei SCRIPT ERROR).
