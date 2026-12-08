@@ -71,7 +71,9 @@ def mixc(a, b, t): t = min(1.0, max(0.0, t)); return tuple(x + (y - x) * t for x
 def stueck(c, r): return '%d_%d' % (int(c) // 3, int(r) // 3)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-SCALE = dict(erde=140, feldstein=160, holz=100, balken=100, stoff=100, weiss=100, bretter=120, stroh=120)
+AUSBAU = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hoehle.json')))   # 4.3 Ausbau (Chef 08.12., 11:25)
+BO = AUSBAU['boden']
+SCALE = dict(hoehlengrund=95, erde=140, feldstein=160, holz=100, balken=100, stoff=100, weiss=100, bretter=120, stroh=120)
 
 class Part:
     def __init__(self): self.V = []; self.F = []; self.C = []; self.M = []; self.UV = []; self.O = None
@@ -175,10 +177,36 @@ def boden_ton(p, n):
     pf = fbm(p.x / 44, p.y / 44, 9) * 0.8 + vn(p.x / 12, p.y / 12, 10) * 0.2 + w * 0.28          # alt puddle(): flache Pfuetzen
     c = mixc(c, sc(BODEN_D, 0.45), 0.6 * ss(0.62, 0.74, pf) * (1 - mund_naehe(p)))           # Lauf 1 (Pruefer: schwarze Wellenstreifen)
     c = mixc(c, MOOS, 0.55 * ss(0.5, 0.8, vn(p.x / 30, p.y / 30, 34)) * max(w, ss(0, 40, 70 - wand_naehe(p)) * 0.5))
+    st = steine(p.x, p.y); pw = pfuetze(p.x, p.y)                                               # 4.3: Fugen dunkel, Steine hell, nass
+    c = sc(c, 0.72 + 0.4 * st); c = mixc(c, sc(BODEN_D, 0.35), 0.7 * ss(0.0, 0.6, pw))
     m = mund_naehe(p)                                                                           # Walderde, Moos, heller nach aussen
     c = mixc(c, mixc(lin(0x5A4A30), lin(0x56643A), vn(p.x / 25, p.y / 25, 35)), 0.8 * m)
     return sc(c, k * (1 + 0.6 * m))
-def boden_z(x, y): return 2.5 * fbm(x / 60, y / 60, 9)                                      # kaum uneben, die Fuesse stehen
+PFUETZEN = [tuple(q) for q in K.get('pfuetzen', [])]   # 4.3: Pfuetzen je Kachel (karten.json), Schritte im Wasser (klang schritte.json)
+def pfuetze(x, y):
+    """4.3: 0 trocken bis 1 mitten in einer Pfuetze (cm); runde, unregelmaessige Lache je Kachel aus PFUETZEN"""
+    w = 0.0
+    for (c, r) in PFUETZEN:
+        m = mitte(c, r) + Vector(((h1(c, r, 211) - 0.5) * 30, (h1(r, c, 212) - 0.5) * 30, 0))
+        rad = TS * (BO['pfuetze_radius'][0] + (BO['pfuetze_radius'][1] - BO['pfuetze_radius'][0]) * h1(c, r, 213))
+        d = math.hypot((x - m.x) / 1.25, y - m.y) / (rad * (0.8 + 0.4 * vn(x / 25, y / 25, 214)))
+        w = max(w, ss(1.0, 0.55, d))
+    return w
+def steine(x, y):
+    """4.3 (Chef: „Boden sehr flach und poliert“): eingelassene Steine, je Zelle ein flacher Buckel, 0..1"""
+    z = BO['steine_zelle_cm']; gx, gy = x / z, y / z; ix, iy = math.floor(gx), math.floor(gy); s_ = 0.0
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            cx, cy = ix + dx, iy + dy
+            if h1(cx, cy, 201) < 0.4: continue
+            d = math.hypot(gx - cx - 0.2 - 0.6 * h1(cx, cy, 202), gy - cy - 0.2 - 0.6 * h1(cx, cy, 203)) / (0.32 + 0.38 * h1(cx, cy, 204))
+            if d < 1: s_ = max(s_, (1 - d * d) ** 0.6 * (0.5 + 0.5 * h1(cx, cy, 205)))
+    return s_
+def boden_z(x, y):
+    """4.3: Relief statt glatt; die Fuesse stehen (in der Kachelmitte hoechstens um 2 cm), an der Wand Geroell bis kniehoch"""
+    p = Vector((x, y, 0))
+    rand = BO['geroell_rand_cm'] * ss(BO['geroell_breite_cm'], 0, wand_naehe(p)) * (0.35 + 0.65 * fbm(x / 30, y / 30, 207))
+    return BO['relief_cm'] * fbm(x / 60, y / 60, 9) + BO['steine_cm'] * steine(x, y) + rand - BO['pfuetze_tief_cm'] * pfuetze(x, y)
 
 TEICH = {(c, r) for r in range(NR) for c in range(NC) if ch(c, r) == '~'}
 SCHACHT = {(c, r) for r in range(NR) for c in range(NC) if ch(c, r) == '*'}
@@ -203,13 +231,13 @@ for r in range(NR + AUSSEN):
         z = ch(c, r)
         if z in FELS: continue
         P = part('Grund_' + stueck(c, min(r, NR - 1)))
-        n = 8 if (c, r) in NAH_TEICH else 5          # Abgleich: Pfuetzen und Moos brauchen feinere Ecken (3 -> 5); 1564 am Teich 8
+        n = BO['netz']                               # 4.3: Relief und Pfuetzen brauchen feinere Ecken (vorher 5, am Teich 8)
         for i in range(n):
             for j in range(n):
                 X0, X1, Y0, Y1 = c + i / n, c + (i + 1) / n, r + j / n, r + (j + 1) / n
                 q = [Vector((X0 * TS, -Y1 * TS, boden_h(X0, Y1))), Vector((X1 * TS, -Y1 * TS, boden_h(X1, Y1))),
                      Vector((X1 * TS, -Y0 * TS, boden_h(X1, Y0))), Vector((X0 * TS, -Y0 * TS, boden_h(X0, Y0)))]
-                add_face(P, q, boden_ton, 'erde')
+                add_face(P, q, boden_ton, 'erde' if r >= NR - 1 else 'hoehlengrund')
 
 # Teich (alt WATER in der Hoehle): Wasser eine Handbreit unter dem Boden ueber Teich und begehbaren Nachbarn (der Boden deckt, wo er
 # hoeher liegt), Rand aus Sinter entlang der runden Uferlinie
@@ -226,6 +254,15 @@ for k, (X, Y) in enumerate(FELD.uferpunkte(min(cs), min(rs), max(cs) + 1, max(rs
     if any(fels(math.floor(X + a), math.floor(Y + b)) for a in (-0.12, 0.12) for b in (-0.12, 0.12)): continue
     klumpen(part('Ding_' + stueck(int(X), int(Y))), Vector((X * TS, -Y * TS, SPIEGEL + 1)), 9 + 6 * h1(int(X * 8), int(Y * 8), 31),
             lambda p, n: sc(SINTER, 0.75 + 0.3 * vn(p.x / 9, p.y / 9, 3)), 'weiss', seed=k, squash=0.45)
+
+# 4.3 Pfuetzen: Wasser knapp unter dem Boden ueber der Mulde (Maske unten: flach), der Boden deckt, wo er hoeher liegt
+for (c, r) in PFUETZEN:
+    for i in range(4):
+        for j in range(4):
+            X0, X1, Y0, Y1 = c + i / 4, c + (i + 1) / 4, r + j / 4, r + (j + 1) / 4
+            q = [Vector((X0 * TS, -Y1 * TS, BO['pfuetze_spiegel_cm'])), Vector((X1 * TS, -Y1 * TS, BO['pfuetze_spiegel_cm'])),
+                 Vector((X1 * TS, -Y0 * TS, BO['pfuetze_spiegel_cm'])), Vector((X0 * TS, -Y0 * TS, BO['pfuetze_spiegel_cm']))]
+            add_face(part('Wasser_Pfuetzen'), q, lin(0x0C161C), 'weiss')
 
 # ---------------------------------------------------------------- Waende
 SEITEN = {   # Nachbar, Linie (von, nach), nach innen (Blender)
@@ -292,6 +329,9 @@ def tiefe(u, z, L, seed, hn=TALL):
     fuss = -(4 + 10 * vn(u / 35, 0.5, seed)) * (1 - ss(0, 45, z))
     rund = 24 * min(1.2, max(0.0, z / hn)) ** 2.2
     rau = ss(0, 50, z) * (10 + 32 * fbm(u / 40, z / 34, seed + 1) + 7 * (0.5 + 0.5 * math.sin(z / 21 + 3 * fbm(u / 80, 0.3, seed + 2)))) + rund   # Lauf 1: Waende wie Kaesten
+    # 4.3 (Chef: „Wände aus groben Blöcken“): gewachsener Fels, grosse Buckel und Nischen ueber die Hoehe, Sinterrippen herab
+    rau += ss(0, 30, z) * (AUSBAU['wand']['buckel_cm'] * (vn(u / 95 + 3.1, z / 120, seed + 41) - 0.35)
+                          + AUSBAU['wand']['rippen_cm'] * abs(math.sin(u / 17 + 4 * fbm(u / 60, z / 90, seed + 42))))
     return rand * (fuss + rau)
 
 def flaeche(P, a, e, n, L, hoehen, ton, seed, deckel=True):
@@ -609,7 +649,7 @@ def lagerfeuer(c, r):
         zylinder(P, q0, 4.5, (q1 - q0).length, 6, lambda q, nn: mixc(VERKOHLT, lin(0x5A4430), ss(4, 30, q.z)), 'weiss', r2=3.0, achse=q1 - q0)
     for k in range(6):
         klumpen(P, p + Vector(((h1(c, k, 125) - 0.5) * 30, (h1(r, k, 126) - 0.5) * 30, 3)), 5 + 3 * h1(c, r + k, 127), GLUT, 'glut', seed=k, squash=0.6, n=6, lagen=4)
-    LICHTER.append(dict(art='kamin', pos=list(p + Vector((0, 0, 40))), reich=4.4, kraft=0.75, flammen=[list(p + Vector((0, 0, 6)))]))
+    LICHTER.append(dict(art='kamin', pos=list(p + Vector((0, 0, AUSBAU['feuer_licht_cm']))), reich=4.4, kraft=0.75, flammen=[list(p + Vector((0, 0, 6)))]))
     LICHTER.append(dict(art='rauch', pos=list(p + Vector((0, 0, 50)))))                # alt WorldScreen 2150: Rauch des Lagerfeuers
 
 def stuetze():
@@ -747,10 +787,123 @@ for r in range(NR):
         z = ch(c, r)
         if z in DINGE: DINGE[z](c, r); fuss(z, mitte(c, r))
 stuetze(); gitter(); ausgang()
+
+# ---------------------------------------------------------------- 4.3 Ausbau: fremde Teile (CC0), Kiesel, Eckfels, Lager
+import glob
+import numpy as np
+NATUR = (glob.glob(os.path.expanduser(os.environ.get('CC0', '~/cc0')) + '/stylized-nature-megakit/glTF') or [''])[0]
+PROPS_Q = os.path.join(os.environ.get('KAUF', '/home/user/bornim-kaufmodelle'), 'anhang/stufe1/Fantasy.Props.MegaKit.Source/Exports/glTF')
+FREMD = {}; FREMD_PIX = {}
+def srgb_lin(x): return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+def fremd_netz(name, grenze=700):
+    """Flaechen eines CC0-Teils (cm, Fussmitte im Ursprung): [(Ecken, Farben)], Farbe aus der Textur je Ecke; vereinfacht bis grenze"""
+    if name in FREMD: return FREMD[name]
+    d = next((x for x in (NATUR, PROPS_Q) if x and os.path.exists(os.path.join(x, name + '.gltf'))), None)
+    if d is None: print('AUSBAU FEHLT', name); FREMD[name] = []; return []
+    vor = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(d, name + '.gltf'))
+    neu = [o for o in bpy.data.objects if o not in vor and o.type == 'MESH']
+    for o in neu:
+        t = sum(len(q.vertices) - 2 for q in o.data.polygons)
+        if t > grenze: mo = o.modifiers.new('weniger', 'DECIMATE'); mo.ratio = grenze / t
+    dg = bpy.context.evaluated_depsgraph_get(); dg.update(); roh = []
+    for o in neu:
+        oe = o.evaluated_get(dg); me = oe.to_mesh(); W = Matrix.Scale(100.0, 4) @ o.matrix_world
+        uvl = me.uv_layers.active.data if me.uv_layers.active else None
+        ca = me.color_attributes.active_color if len(me.color_attributes) else None
+        for poly in me.polygons:
+            mat = me.materials[poly.material_index] if me.materials else None
+            bild = next((nd.image for nd in mat.node_tree.nodes if nd.type == 'TEX_IMAGE' and nd.image), None) if mat and mat.use_nodes else None
+            pts, cols = [], []
+            for li in poly.loop_indices:
+                vi = me.loops[li].vertex_index; pts.append(W @ me.vertices[vi].co); c = (0.6, 0.6, 0.6)
+                if bild is not None and uvl is not None:
+                    if bild.name not in FREMD_PIX: FREMD_PIX[bild.name] = np.array(bild.pixels[:]).reshape(bild.size[1], bild.size[0], bild.channels)
+                    px = FREMD_PIX[bild.name]; u, v = uvl[li].uv
+                    c = tuple(srgb_lin(x) for x in px[int((v % 1.0) * (px.shape[0] - 1)), int((u % 1.0) * (px.shape[1] - 1)), :3])
+                if ca is not None and 'Vertex' in (mat.name if mat else ''):
+                    e = ca.data[li if ca.domain == 'CORNER' else vi].color; c = tuple(a * b for a, b in zip(c, e[:3]))
+                cols.append(c)
+            roh.append((pts, cols))
+        oe.to_mesh_clear()
+    for o in [o for o in bpy.data.objects if o not in vor]: bpy.data.objects.remove(o, do_unlink=True)
+    alle = [q for pts, _ in roh for q in pts]
+    lo = Vector([min(q[k] for q in alle) for k in range(3)]); hi = Vector([max(q[k] for q in alle) for k in range(3)])
+    fuss = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    FREMD[name] = ([(([q - fuss for q in pts]), cols) for pts, cols in roh], hi - lo)
+    return FREMD[name]
+def setze(name, pos, dreh, hoehe=None, breite=None, liegt=False, ton=None, grenze=700, kipp=0.0):
+    """ein CC0-Teil an pos (cm, Boden), dreh Grad um z; Groesse nach Hoehe oder Breite; ton faerbt um (knochen, fels)"""
+    r = fremd_netz(name, grenze)
+    if not r: return
+    flaechen, gr = r
+    R = Matrix.Rotation(math.radians(dreh), 4, 'Z') @ (Matrix.Rotation(math.pi / 2, 4, 'X') if liegt else Matrix()) @ Matrix.Rotation(kipp, 4, 'Y')
+    k = (hoehe / gr.z) if hoehe else (breite / max(gr.x, gr.y, gr.z))
+    if liegt: k = breite / max(gr.x, gr.z) if breite else k
+    M = Matrix.Translation(pos) @ R @ Matrix.Scale(k, 4)
+    if liegt: M = Matrix.Translation(Vector((0, 0, gr.y * k / 2))) @ M
+    P = part('Ding_' + stueck(int(pos.x // TS), int(-pos.y // TS)))
+    for pts, cols in flaechen:
+        q = [M @ x for x in pts]
+        if ton == 'knochen': cols = [mixc(KNOCHEN_D, KNOCHEN, 0.35 + 0.9 * (sum(c) / 3) ** 0.5) for c in cols]
+        elif ton == 'fels': cols = [sc(mixc(ROCK_D, ROCK, 0.2 + 1.2 * sum(c) / 3), 0.95) for c in cols]
+        n0 = len(P.V); add_face(P, q, (0.5, 0.5, 0.5), 'weiss'); P.C[n0:] = list(cols)
+def kiesel():
+    """4.3: Kiesel und Splitter an jeder Wand, zur Wand hin dichter (Geroell, das von der Wand bricht)"""
+    KI = AUSBAU['kiesel']; n_ = 0
+    for (c, r, s_), (hoch, k, a, e, L, seed) in sorted(WAND_VON.items()):
+        if r >= NR - 1 or (c, r) in NAH_TEICH: continue
+        n_dir = SEITEN[s_][2]
+        for i in range(KI['je_kante'] + int(h1(c, r, 221) * 2)):
+            t = h1(c * 7 + i, r, 222); ab = KI['abstand_cm'][0] + (KI['abstand_cm'][1] - KI['abstand_cm'][0]) * h1(c, r * 5 + i, 223) ** 1.6
+            pos = k['a'] + (k['b'] - k['a']) * (0.08 + 0.84 * t) + n_dir * ab
+            pos.z = boden_z(pos.x, pos.y) - 1.5
+            g = KI['groesse_cm'][0] + (KI['groesse_cm'][1] - KI['groesse_cm'][0]) * h1(c + i, r, 224) ** 2
+            setze(KI['teile'][int(h1(c, i, 225) * len(KI['teile']))], pos, 360 * h1(r, c + i, 226), breite=g, ton='fels', grenze=120)
+            n_ += 1
+    return n_
+def eckfels():
+    """4.3: Fels in den Innenecken (zwei Waende treffen sich), damit keine Kante gerade auf der Kachelgrenze steht"""
+    EF = AUSBAU['eckfels']; n_ = 0
+    for r in range(NR):
+        for c in range(NC):
+            if fels(c, r) or ch(c, r) in '~+': continue
+            for (s1, s2) in (('N', 'W'), ('N', 'O'), ('S', 'W'), ('S', 'O')):
+                if (c, r, s1) in WAND_VON and (c, r, s2) in WAND_VON:
+                    ex = tx(c) if s2 == 'W' else tx(c + 1); ey = ty(r) if s1 == 'N' else ty(r + 1)
+                    pos = Vector((ex + (14 if s2 == 'W' else -14), ey + (-14 if s1 == 'N' else 14), 0)); pos.z = boden_z(pos.x, pos.y) - 4
+                    g = EF['groesse_cm'][0] + (EF['groesse_cm'][1] - EF['groesse_cm'][0]) * h1(c, r, 231)
+                    setze(EF['teile'][int(h1(r, c, 232) * len(EF['teile']))], pos, 360 * h1(c, r, 233), breite=g, ton='fels', grenze=300)
+                    n_ += 1
+    return n_
+print('AUSBAU KIESEL', kiesel(), 'ECKFELS', eckfels())
+for d_ in AUSBAU['dinge']:
+    pos = Vector((d_['x'] * TS, -d_['y'] * TS, 0)); pos.z = boden_z(pos.x, pos.y) - 0.5
+    setze(d_['teil'], pos, d_.get('dreh', 0), d_.get('hoehe_cm'), d_.get('breite_cm'), d_.get('liegt', False), d_.get('ton'))
+print('AUSBAU DINGE', len(AUSBAU['dinge']))
 print('LICHTER', len(LICHTER), 'TEILE', len(PARTS), 'WAENDE', len(WANDLISTE))
 
 # ---------------------------------------------------------------- Netze, Ausgabe wie raum.py
 TEX = os.path.join(OUT, 'tex')
+def hoehlengrund_bild(n=512):
+    """4.3: Bild des Hoehlenbodens: Gries und Splitt, feine Risse, kein Punktmuster (vorher 'erde' wie poliert)"""
+    from PIL import Image as _Im, ImageFilter as _If
+    rng = np.random.default_rng(43)
+    def rausch(z, blur=0.0):
+        """glattes Rauschen, z Zellen ueber das Bild, nahtlos (3x3 gekachelt, Mitte ausgeschnitten)"""
+        a = rng.random((z, z)); a = np.tile(a, (3, 3))
+        im_ = _Im.fromarray((a * 255).astype(np.uint8)).resize((3 * n, 3 * n), _Im.BICUBIC)
+        if blur: im_ = im_.filter(_If.GaussianBlur(blur))
+        return np.asarray(im_, np.float32)[n:2 * n, n:2 * n] / 255.0
+    def ss(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+    g = 0.5 * rausch(12) + 0.3 * rausch(40) + 0.2 * rausch(160)
+    riss = ss(0.03, 0.0, np.abs(rausch(9, 2) - 0.5)) * ss(0.45, 0.6, rausch(6))         # feine Risse, nicht ueberall
+    korn = ss(0.62, 0.8, rausch(200)) * 0.18 - ss(0.62, 0.8, rausch(220)) * 0.14         # Splitt hell, Loecher dunkel
+    v = (0.8 + 0.5 * (g - 0.5) + korn) * (1 - 0.45 * riss)
+    rgb = np.stack([v * 0.47, v * 0.41, v * 0.34, np.ones_like(v)], -1).clip(0, 1)   # Mittel wie 'erde', grauer, mehr Korn
+    im = bpy.data.images.new('hoehlengrund', n, n, alpha=True); im.pixels = rgb.astype(np.float32).ravel().tolist()
+    im.filepath_raw = os.path.join(TEX, 'hoehlengrund.png'); im.file_format = 'PNG'; im.save()
+hoehlengrund_bild()
 def material(name):
     m = bpy.data.materials.get(name)
     if m: return m
@@ -775,7 +928,7 @@ def build(P, name):
         for j, li in enumerate(poly.loop_indices):
             c = P.C[me.loops[li].vertex_index]
             ca.data[li].color = (c[0], c[1], c[2], 1.0); uv.data[li].uv = P.UV[k][j]
-    if 'Wand_' in name:
+    if 'Wand_' in name or name.startswith('Grund_'):   # 4.3: Boden weich schattiert, sein Relief zeigt sich im Licht
         # 492 (Pruefer 08.11., 19:29: Wandstuecke „grob gerastert“ in Halle, bei Krogg, Westfluegel): jedes Viereck hatte eigene Ecken, also
         # flach schattiert; gemessen Knick zwischen Nachbarn im Mittel 14 Grad, 35 % ueber 15 Grad: unter der Fackel ein Schachbrett.
         # Alt (MapCaveIso.kt relief) malte das Relief weich; jetzt Ecken verschmolzen und weich schattiert, nur Kanten ueber
@@ -811,6 +964,11 @@ img = bpy.data.images.new('maske', NC * PX, NR * PX, alpha=True)
 import numpy as np
 yy, xx = np.mgrid[0:NR * PX, 0:NC * PX].astype(np.float64)
 pix = np.zeros((NR * PX, NC * PX, 4), np.float32); pix[..., 3] = FELD.maske((xx + 0.5) / PX, (yy + 0.5) / PX)[::-1]   # Blender: Zeile 0 unten
+# 4.3 Pfuetzen: flaches Wasser (wenig ueber 0,5) in der Mulde
+for (c, r) in PFUETZEN:
+    sl = (slice(max(0, (NR - r - 2) * PX), (NR - r + 1) * PX), slice(max(0, (c - 1) * PX), (c + 2) * PX))
+    pw = np.vectorize(lambda X, Y: pfuetze(X * TS, -Y * TS))((xx[sl] + 0.5) / PX, (NR * PX - 1 - yy[sl] + 0.5) / PX)
+    pix[sl[0], sl[1], 3] = np.maximum(pix[sl[0], sl[1], 3], np.where(pw > 0.15, 0.62 + 0.15 * pw, 0.0))
 pix = pix.ravel().tolist()
 img.pixels = pix
 img.filepath_raw = os.path.join(OUT, ID + '-boden-maske.png'); img.file_format = 'PNG'; img.save()
