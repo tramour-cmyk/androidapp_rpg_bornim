@@ -1100,6 +1100,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	if not antwort and t.gl.offen:
 		bonus -= _f("ungunst")     # nach dem Prankenhieb offen
 		t.gl.offen = false
+	bonus += _zustand_treffer(f, tun == "Z_FUNKEN")
 	var chance := Brs.trefferchance(fw, float(t.b.abwehr), bonus)
 	var z: float = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
@@ -1118,11 +1119,24 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	var sch := Brs.schaden_roh(grund, fw, float(int(f.b.stufe) - int(t.b.stufe)), zg, zk, zs, krit)
 	sch *= float(t.b.get("schwaeche", {}).get(typ, 1.0)) if typ != null else 1.0
 	sch *= faktor
+	sch *= m._schaden_faktor(f)     # wie alt: Geschwächt, Sättigung
 	var n := int(Brs.endschaden(sch, float(t.b.ruestung)))
 	m._hurt(t, n, f.id, m.fmt(m.wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), m.lang, [f.name(m.lang), t.name(m.lang), n]), info, true)
+	if bool(info[7]) and tun == WAFFE:     # wie alt (Mars._brs_waffe): kritisch mit Klinge blutet, mit Wucht betäubt
+		var wf = f.weapon()
+		m._krit_folgen(f, t, wf if wf != null else f.hero.main)
 	if typ != null and String(typ) == "feuer" and m.outcome == "ONGOING":     # Regel 19: Funkenpfeil verbrennt das Netz
 		netz_verbrennt(f, t)
 	return true
+
+
+## Zustände und Sättigung in der Trefferchance wie im alten Kampf (Mars._row_mode, _treffer_mod): Verlangsamt, Geschwächt, satt als
+## Prozentpunkte (Zauber nur satt), Geblendet und Betrunken als Ungunst
+func _zustand_treffer(f: RefCounted, zauber := false) -> float:
+	var x: float = m._treffer_mod(f, zauber)
+	if f.status.has("BLIND") or f.status.has("DRUNK"):
+		x -= absf(BrsKampf.nachteil())
+	return x
 
 
 # ---------------------------------------------------------------- Zug der Gegner (Regel 8, 9, 15–17, 20, 21)
@@ -1165,6 +1179,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
+	bonus += _zustand_treffer(g)
 	var chance := Brs.trefferchance(float(g.b.angriff), float(abw[1]), bonus)
 	var z: float = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
@@ -1193,6 +1208,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		var zg: float = m.dice.randf()
 		var zs: float = m.dice.randf()
 		var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor * anteil
+		sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
 		var n := int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz))
 		m._hurt(t, n, g.id, m.fmt(m.wolf(g, "MSG279_WOLFHITS", "MSG72_HITS"), m.lang, [g.name(m.lang), t.name(m.lang), n]), info, true)
 	if offen and t.side == "PARTY":

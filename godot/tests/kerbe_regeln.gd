@@ -9,6 +9,7 @@ const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Kerbe = preload("res://regeln/kerbe.gd")
 const Brs = preload("res://regeln/brs.gd")
 const Arena = preload("res://regeln/arena.gd")
+const BrsKampf = preload("res://regeln/brs_kampf.gd")
 
 var tab: Dictionary
 var skills := {}
@@ -26,7 +27,7 @@ func _initialize() -> void:
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
-	for t in [_zustaende]:
+	for t in [_zustaende, _krit, _zustand_wirkt]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -181,3 +182,97 @@ func _zustaende() -> void:
 	m5.gk.held_zug(h5, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
 	m5.gk.gegner_zug()
 	ok("1", m5.outcome == "WON", "verbrannt: Sieg (%s)" % m5.outcome)
+
+
+# ---------------------------------------------------------------- kritischer Treffer (4, 5)
+
+func _krit() -> void:
+	_treffer(1)
+	# (4) kritisch mit der Klinge: der Gegner blutet
+	var h := _held({"typ": "SLASHING"})
+	var m := _kampf(h, ["wolf"])
+	m.held_immer_krit = true
+	m.gk.held_schlag(h, m.all[1], Kerbe.WAFFE)
+	ok("4", m.all[1].status.get("BLEED", 0) == 3 and _texte(m).any(func(x): return "blutet" in x), "kritischer Hieb mit der Klinge: Blutung %s" % str(m.all[1].status))
+	# (4) ohne kritisch keine Blutung; die Antwort ist nie kritisch
+	var h2 := _held({"typ": "SLASHING"})
+	var m2 := _kampf(h2, ["wolf"])
+	m2.held_immer_krit = true
+	m2.gk.held_schlag(h2, m2.all[1], Kerbe.WAFFE, 0.0, 1.0, true)
+	ok("4", m2.all[1].status.is_empty(), "die Antwort ist nie kritisch, keine Blutung")
+	# (5) kritisch mit Wucht: betäubt etwa die Hälfte der Male, blutet nie
+	var n := 0
+	var blut := 0
+	for i in 40:
+		var h3 := _held({"typ": "BLUDGEONING"})
+		var m3 := _kampf(h3, ["wolf"], {"seed": 1 + i * 7919})
+		m3.held_immer_krit = true
+		m3.gk.held_schlag(h3, m3.all[1], Kerbe.WAFFE)
+		n += 1 if m3.all[1].status.has("STUN") else 0
+		blut += 1 if m3.all[1].status.has("BLEED") else 0
+	ok("5", n >= 10 and n <= 30 and blut == 0, "kritischer Hieb mit Wucht betäubt die Hälfte der Male (%d von 40), blutet nie" % n)
+	# (5) der Funkenpfeil löst weder noch aus
+	var h4 := _held({"zauber": ["Funkenpfeil"], "fert": {"Einhänder": 10, "Evokation": 10}})
+	var m4 := _kampf(h4, ["wolf"])
+	m4.held_immer_krit = true
+	h4.sp = 40
+	m4.gk.held_schlag(h4, m4.all[1], "Z_FUNKEN")
+	ok("5", m4.all[1].status.is_empty(), "der Funkenpfeil lässt nicht bluten %s" % str(m4.all[1].status))
+
+
+# ---------------------------------------------------------------- Zustände und Sättigung in Treffer und Schaden (6, 7, 24)
+
+## Trefferchance in Prozent und Schaden eines sicheren Hiebs des Helden
+func _hieb(o := {}) -> Array:
+	var h := _held()
+	var m := _kampf(h, ["wolf"], {"satt": bool(o.get("satt", false))})
+	for st in o.get("status", []):
+		h.status[st] = 3
+	m.gk.held_schlag(h, m.all[1], Kerbe.WAFFE, 0.0, 1.0, true)     # als Antwort: nie kritisch, gleiche Würfel
+	var e = m._take_log().filter(func(x): return x.roll != null)[0]
+	var vor: int = m.all[1].hp
+	_treffer(1)
+	m.gk.held_schlag(h, m.all[1], Kerbe.WAFFE, 0.0, 1.0, true)
+	_treffer(-1)
+	return [int(e.roll[3]), vor - m.all[1].hp]
+
+
+## dasselbe für den Schlag eines Wolfs auf den Helden
+func _biss(status: Array) -> Array:
+	var h := _held()
+	var m := _kampf(h, ["wolf"])
+	for st in status:
+		m.all[1].status[st] = 3
+	m.gk.auf_held(m.all[1], h)
+	var e = m._take_log().filter(func(x): return x.roll != null)[0]
+	var vor := h.hp
+	_treffer(1)
+	m.gk.auf_held(m.all[1], h)
+	_treffer(-1)
+	return [int(e.roll[3]), vor - h.hp]
+
+
+func _zustand_wirkt() -> void:
+	var Z: Dictionary = Brs.lade()["zustaende"]
+	var T: Dictionary = Z["treffer"]
+	var S: Dictionary = Z["schaden_faktor"]
+	var ung := absf(BrsKampf.nachteil())
+	var a := _hieb()
+	var schwach := _hieb({"status": ["WEAK"]})
+	ok("6", schwach[0] == a[0] + int(T["WEAK"]), "geschwächter Held trifft schlechter (%d → %d %%)" % [a[0], schwach[0]])
+	ok("6", absf(schwach[1] - a[1] * float(S["WEAK"])) <= 1.0 and schwach[1] < a[1], "und schlägt schwächer (%d → %d)" % [a[1], schwach[1]])
+	var lahm := _hieb({"status": ["SLOW"]})
+	ok("6", lahm[0] == a[0] + int(T["SLOW"]) and lahm[1] == a[1], "verlangsamter Held trifft schlechter, Schaden gleich (%d %%)" % lahm[0])
+	var blind := _hieb({"status": ["BLIND"]})
+	ok("7", blind[0] == a[0] - int(ung), "geblendeter Held schlägt mit Ungunst (%d → %d %%)" % [a[0], blind[0]])
+	var voll := _hieb({"status": ["DRUNK"]})
+	ok("7", voll[0] == a[0] - int(ung), "betrunkener Held schlägt mit Ungunst (%d %%)" % voll[0])
+	var satt := _hieb({"satt": true})
+	ok("24", satt[0] == a[0] + int(T["satt"]) and absf(satt[1] - a[1] * float(S["satt"])) <= 1.0 and satt[1] > a[1],
+		"satter Held trifft besser und schlägt härter (%d → %d %%, %d → %d)" % [a[0], satt[0], a[1], satt[1]])
+	var b := _biss([])
+	var gs := _biss(["WEAK"])
+	ok("6", gs[0] == b[0] + int(T["WEAK"]) and absf(gs[1] - b[1] * float(S["WEAK"])) <= 1.0 and gs[1] < b[1],
+		"geschwächter Gegner trifft schlechter und schlägt schwächer (%d → %d %%, %d → %d)" % [b[0], gs[0], b[1], gs[1]])
+	var gb := _biss(["BLIND"])
+	ok("7", gb[0] == b[0] - int(ung), "geblendeter Gegner schlägt mit Ungunst (%d → %d %%)" % [b[0], gb[0]])
