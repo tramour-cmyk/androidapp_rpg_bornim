@@ -659,6 +659,17 @@ const ATEM_LEISE := 0.3                  # Panting.QUIET: kurz bevor der Atem zu
 const ATEM_PAUSE_MS := 1400.0            # Panting.PAUSE_MS: Pause nach einem Atemzug, wenn der Atem fast zurück ist
 const ATEM_WIEDER := 0.25                # Stamina.AGAIN (Ausdauer.WIEDER)
 var _atem_naechst := 0.0
+var _atem_zuege := 0                     # 4.7: Atemzüge seit dem Leerlaufen
+static var atem_daten := {}
+
+
+## 4.7: höchstens so viele Atemzüge je Leerlaufen (daten/klang/atem.json)
+static func atem_hoechstens() -> int:
+	if atem_daten.is_empty() and FileAccess.file_exists(ORDNER + "atem.json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(ORDNER + "atem.json"))
+		if j is Dictionary:
+			atem_daten = j
+	return int(atem_daten.get("atemzuege_hoechstens", 3))
 
 ## Panting.breathMs: so lange dauert ein Atemzug (tools/klang/atem.py)
 static func atem_ms(weiblich: bool) -> float:
@@ -666,13 +677,15 @@ static func atem_ms(weiblich: bool) -> float:
 
 
 ## Panting.Breath.due: zur Zeit [jetzt] ms der Pegel eines Atemzugs, der jetzt kommt, sonst -1; erst Zug auf Zug, dann mit
-## wachsender Pause und leiser, bis der Held wieder rennen darf
+## wachsender Pause und leiser, höchstens atem_hoechstens() Züge (4.7), bis der Held wieder rennen darf
 func atem_pegel(atemlos: bool, ausdauer: float, jetzt: float, weiblich := false) -> float:
 	if not atemlos:
 		_atem_naechst = 0.0
+		_atem_zuege = 0
 		return -1.0
-	if jetzt < _atem_naechst:
+	if jetzt < _atem_naechst or _atem_zuege >= atem_hoechstens():
 		return -1.0
+	_atem_zuege += 1
 	var zurueck := clampf(ausdauer / ATEM_WIEDER, 0.0, 1.0)
 	_atem_naechst = jetzt + atem_ms(weiblich) + ATEM_PAUSE_MS * zurueck
 	return ATEM_LAUT + (ATEM_LEISE - ATEM_LAUT) * zurueck

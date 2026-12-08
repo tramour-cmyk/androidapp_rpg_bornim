@@ -328,3 +328,5 @@ Chef 08.12., 09:32 (über Sokrates): bauen wie vorgeschlagen, `step_stone` trock
 | `step_rubble_1–3` | 0839 „Feet on Pebbles“, Schritte bei 3,07 / 8,37 / 9,70 s, zwei Halbtöne tiefer | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/feet-on-pebbles-s0839.html |
 | `step_rug_1–3` | 0373 „Feet (slipper on floor)“, Schritte bei 0,12 / 3,70 / 8,07 s, gedämpft | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/feet-slipper-on-floor-s0373.html |
 | `step_stone_1–3` (trocken) | 0606 „Step, Shoe on Stone Staircase“, Schritte bei 11,19 / 15,46 / 15,08 s, drei Halbtöne tiefer, ohne Hall | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/step-shoe-on-stone-staircase-s0606.html |
+
+Raumfassungen der Schritte (4.7, Chef 08.12.: Schritte hallen im Raum): `raum/<cave|hall|tavern|room>/step_*` aus den Schritten oben mit `tools/klang/raum.py` (Rechnung wie Room.kt der alten Fassung), keine neue Aufnahme.

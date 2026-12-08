@@ -48,6 +48,8 @@ func _alles() -> void:
 	_pruef("Schritt Geröll", KlangS.schritt_klang("CAVE", "cave", "RUBBLE") == "step_rubble")
 	_pruef("Schritt Knochen", KlangS.schritt_klang("CAVE", "cave", "BONES") == "step_rubble")
 	_pruef("Schritt Teppich", KlangS.schritt_klang("INTERIOR", "inn", "RUG") == "step_rug")
+	_pruef("Schritt hallt in der Höhle (4.7)", k.liste.get("raum", {}).get("cave", []).has("step_stone_1"))
+	_pruef("Schritt in der Schenke gedämpft (4.7)", k.liste.get("raum", {}).get("tavern", []).has("step_rug_1"))
 	_pruef("Schritt Pegel Teppich leiser", KlangS.schritt_pegel(false, "RUG") < KlangS.schritt_pegel(false, "WOOD_FLOOR"))
 	_pruef("Schritt Pegel rennen leiser", KlangS.schritt_pegel(true, "GRASS") < KlangS.schritt_pegel(false, "GRASS"))
 	# Keuchen (Panting.kt, PantingTest.kt): atemlos leer, dann im Stehen zurück bis Stamina.AGAIN (20 s für den vollen Vorrat)
@@ -65,6 +67,7 @@ func _alles() -> void:
 	_pruef("Keuchen sofort, dann Zug auf Zug, Pausen wachsen, leiser", atem.size() >= 3 and atem[0][0] == 0.0 and is_equal_approx(atem[0][1], 0.6)
 		and luecken[0] <= KlangS.atem_ms(false) + 200 and range(luecken.size() - 1).all(func(i): return luecken[i + 1] >= luecken[i])
 		and range(atem.size() - 1).all(func(i): return atem[i + 1][1] <= atem[i][1]), str(atem))
+	_pruef("Keuchen höchstens %d Atemzüge (4.7)" % KlangS.atem_hoechstens(), atem.size() == KlangS.atem_hoechstens(), str(atem.size()))
 	_pruef("Atemzug Frau", KlangS.atem_ms(true) == 1600.0)
 	# Dorftiere (401): je Tier mindestens drei Aufnahmen, jede da; leiser mit dem Abstand, ab 6 Kacheln still
 	for tier in KlangS.TIERLAUT:

@@ -4,6 +4,7 @@ extends SceneTree
 # hohes Gras; daten/klang/schritte.json). Oben steht, was gerade klingt.
 # Aufruf im Ordner godot (Film mit Ton):
 #   ORT=forest xvfb-run -a godot --path . --resolution 540x1170 --fixed-fps 30 --write-movie x.avi -s res://tests/film_schritte_47.gd -- --film-schritte
+# NUR_NEU=1: nur der heutige Stand (seit 4.7 Raumklang der Schritte: die Raumfassung wählt klang.gd, nicht die Tabelle)
 # MESS=1 (ohne --write-movie, ohne --fixed-fps): ein Gang mit dem Stand im Baum, Bilder je Sekunde (Zeile BILDRATE47)
 
 var KlangS = load("res://klang/klang.gd")   # ohne Typ: MESS misst auch den Stand vor 4.7 (ohne schritt_tabelle)
@@ -12,9 +13,9 @@ var KlangS = load("res://klang/klang.gd")   # ohne Typ: MESS misst auch den Stan
 const ORTE := {"forest": {"art": "FOREST", "start": Vector2i(12, 25), "ziel": Vector2i(2, 25), "s": 9.0,
 		"alt": "Gras, Weg = Erde", "neu": "Gras und Weg = Waldboden, hohes Gras", "hin": "Gras → Weg → Gras → hohes Gras", "her": "hohes Gras → Gras → Weg"},
 	"inn": {"art": "INTERIOR", "start": Vector2i(7, 6), "ziel": Vector2i(2, 6), "s": 6.0,
-		"alt": "Teppich = Holz, leiser", "neu": "Teppich gedämpft", "hin": "Holz → Teppich → Holz", "her": "Holz → Teppich → Holz"},
+		"alt": "Teppich = Holz, leiser", "neu": "Teppich gedämpft, Raumklang Schenke", "hin": "Holz → Teppich → Holz", "her": "Holz → Teppich → Holz"},
 	"cave": {"art": "CAVE", "start": Vector2i(19, 16), "ziel": Vector2i(2, 16), "s": 14.0,
-		"alt": "Stein mit Hall, Geröll = Stein", "neu": "Stein trocken, Geröll", "hin": "Geröll → Stein → Geröll → Stein", "her": "Stein → Geröll → Stein → Geröll"}}
+		"alt": "Stein mit Hall, Geröll = Stein", "neu": "Stein, Geröll, Raumklang Höhle", "hin": "Geröll → Stein → Geröll → Stein", "her": "Stein → Geröll → Stein → Geröll"}}
 # die Zuordnung vor 4.7 (klang.gd bis 08.12.), nur für den Vergleich im Film
 # (Höhle: step_stonealt = die alten Fassungen mit Hall, nur für den Film neben sfx gelegt, nie committet)
 const ALT := {"art": {"FOREST": {"*": "step_grass", "PATH": "step_earth", "CAVE_ENTRANCE": "step_earth", "BRIDGE": "step_wood"},
@@ -83,7 +84,7 @@ func _lauf() -> void:
 	_deck()
 	var neu: Dictionary = {} if MESS else KlangS.call("schritt_tabelle").duplicate(true)
 	var zaehl := [0, 0.0]
-	for teil in (["neu"] if MESS else ["alt", "neu"]):
+	for teil in (["neu"] if MESS or OS.get_environment("NUR_NEU") != "" else ["alt", "neu"]):
 		if not MESS:
 			KlangS.set("schritte", neu.duplicate(true))
 			if teil == "alt":
