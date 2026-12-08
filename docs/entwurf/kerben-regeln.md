@@ -199,7 +199,7 @@ Heutiges Startgepäck (`werte.json` „welt“ „start“): jede der acht Herk�
 Offen: „nach hinten getauscht ohne Fernwaffe bleibt Wehr, Gegenstände, zurücktauschen“ gilt im Kerbenweg nicht, die hintere Reihe sperrt dort keinen Nahangriff (Abstand zählt, nicht die Reihe). Frage an den Chef.
 Siegquoten: die Rechnung (`kerbe_rechnung_930`) spielt mit Blättern ohne zweite Waffe, sie ändert sich dadurch nicht.
 
-## Bildtests, die nur mit Kerben rot sind (Stand 09.12., 00:25; Lauf 48163302498 auf 4efe3d0, am Rechner mit Kaufmodellen nachgestellt)
+## Bildtests, die nur mit Kerben rot sind (Stand 09.12., 00:12; Lauf 48163302498 auf 4efe3d0, am Rechner mit Kaufmodellen nachgestellt)
 
 Auf main (Lauf 48150812300) rot und nicht mein Feld: biss_1284, wolf_mess_438, dreh_2065, drehschritt_2199, pim_verband_842; bekannt punkte_2147.
 Bilddateien ändere ich nur mit dem Wort des Chefs in meinem Chat (Auftrag: „Ursache im Bild: melden“). „Sicher“ heißt: am Rechner nachgestellt und Ursache gelesen; „vermutet“: aus der Fehlermeldung.
@@ -214,7 +214,7 @@ Bilddateien ändere ich nur mit dem Wort des Chefs in meinem Chat (Auftrag: „U
 | biss_2071 | Biss in die Klinge (WOLVES wolf3 1 Bild 0,035 m; GRIMM wolf2 2 Bilder 0,071 m) | Bild, vermutet: Haltung des Helden beim Biss (Wehr/Gegenschlag mit Kerben hält die Klinge vor); verwandt mit biss_1284 (a) auf main | mit „Bild rechnet nichts mehr selbst“ lösen | nachgestellt, Ursache nicht bis zur Zeile |
 | ablesen_2188 | GRAK Seed 1: Söldner 1,58 m neben seinem Punkt der Ebene, „steht“, über sechs Züge | Bild, vermutet: wie wechsel_950, das Bild geht einen neuen Punkt nicht (Platz vom Aufbau fehlt, `kampfort.gd` 1824) oder der Punkt des Söldners ändert sich ohne „wege“ in der Meldung (Gerufener Goblin, `mars.gd` _summon) | nach der Zeile für wechsel_950 neu messen | nicht nachgestellt |
 | welt_548 | „545 Haken ohne Wirkung“ | Bedienung, vermutet: `kampf_ui.gd` 3284–3287 leert `win_rect`, solange Ring, Hinweis oder Urteil steht; mit Kerben steht beim Tipp des Tests ein Hinweisfenster (Erklärung im ersten Kampf) | Test wartet, bis der Haken gezeichnet ist, oder der Haken bleibt unter dem Hinweis bedienbar | nicht nachgestellt |
-| wege_15894 | BATS: einmal „durch“ (Weg durch eine Figur), gleich in Lauf 48163302498 und zweimal am Rechner | Ebene oder Bild, offen: Fledermaus löst sich nach dem Schlag (`kerbe.gd` gegner_zug „löst sich“, `_auf_fern`) durch den Helden oder Söldner | Weg von `_auf_fern` gegen `Arena.strecke_frei` prüfen | offen, Regelseite prüfe ich als Nächstes |
+| wege_15894 | BATS 17,1 s: wolf2 (Fledermaus) geht im Anlauf an seinen Punkt, Mitte 0,42 m in der Kapsel des Helden (r 0,45); Punkt (0,04, −6,07), Held (0,03, −6,80). Gleich in Lauf 48163302498 und dreimal am Rechner | Ebene, sicher im Befund: der Punkt, den die Ebene der Fledermaus am Helden gibt (`kerbe.gd` 281 `_stueck_ziel` → Ebene `feld`), liegt in der Kapsel des Helden; das Bild geht nur hin | Abstand der Fledermaus am Ziel in der Ebene prüfen (Kapsel des Fliegers) | offen, greift in die Ebene (nicht Kerbenregel, nicht Bild) |
 | zucken_6011 | Lauf 48163302498: Exit 4; am Rechner 5 Zuckungen, 0 Befunde | unter Last, vermutet | im neuen Lauf 48182648932 ansehen | offen |
 
 ## Funde außerhalb des Auftrags (nicht behoben)
