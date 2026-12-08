@@ -118,7 +118,13 @@ func plan_haltung(_f) -> Dictionary:
 ## Raum und Flucht R1: Kerben, die das Zurückweichen nimmt (Felder über die freien hinaus), und was danach fürs Vertiefen und die
 ## Haltung bleibt
 func zurueck_kerben(f) -> int:
-	return maxi(0, zurueck - int(f.gl.get("frei", 0)))
+	return 0 if zurueck <= 0 else maxi(0, zurueck - int(f.gl.get("frei", 0))) + _loesen_kerben(f)
+
+
+## Fund Kampf lesbar (08.12., 12:21): aus nah kostet das Lösen vor dem Zurückweichen eine Kerbe (kerbe.gd _zurueckweichen), auch im Bild
+func _loesen_kerben(f) -> int:
+	var gk = _m().gk
+	return Kerbe._i("loesen") if gk.gegner().any(func(g: RefCounted) -> bool: return gk.ab(g, f) == Kerbe.NAH) else 0
 
 
 func _rest(f) -> int:
@@ -544,7 +550,10 @@ func _menue(sr: Rect2, f) -> void:
 	for j in arten.size():
 		var art: String = arten[j]
 		var c := Vector2(x, y - (arten.size() - 1 - j) * 58 * dp)
-		var zahl := zurueck if art == ZURUECK else (mini(nach, rest) if art == NACH else (rest - mini(nach, rest) if art == haltung else 0))
+		var zahl := (zurueck + (_loesen_kerben(f) if zurueck > 0 else 0)) if art == ZURUECK \
+				else (mini(nach, rest) if art == NACH else (rest - mini(nach, rest) if art == haltung else 0))
+		# Fund Kampf lesbar: am Zeichen „zurück“ sind freie Felder hohl, was eine Kerbe kostet (Lösen, Feld ohne Frei) gefüllt
+		var hohl := mini(zurueck, int(f.gl.get("frei", 0))) if art == ZURUECK else 0
 		var an := zahl > 0
 		ui.overlay.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.78))
 		ui.overlay.draw_arc(c, 24 * dp, 0, TAU, 48, ZEICHEN if an else RAND, (2.0 if an else 1.2) * dp, true)
@@ -552,6 +561,9 @@ func _menue(sr: Rect2, f) -> void:
 		for q in zahl:     # je Kerbe eine kleine goldene Kerbe unter dem Zeichen
 			var pc := c + Vector2((q - (zahl - 1) * 0.5) * 8 * dp, 15 * dp)
 			var kf := _form(pc, false, 0.6, dp)
+			if q >= zahl - hohl:
+				_seiten(ui.overlay, kf, ZEICHEN_MATT, 1.1 * dp, dp)
+				continue
 			ui.overlay.draw_colored_polygon(kf, SCHNITT)
 			_seiten(ui.overlay, kf, ZEICHEN, 1.1 * dp, dp)
 		symbol_rects[art] = Rect2(c - Vector2(26, 26) * dp, Vector2(52, 52) * dp)
@@ -635,7 +647,7 @@ func _trifft(fig, p: Vector2) -> bool:
 func _symbol(f, art: String) -> void:
 	gewaehlt = true
 	if art == ZURUECK:     # Raum und Flucht R1: je Tipp ein Feld mehr, bis die Kerben nach dem Tun alle im Weg sind, dann wieder 0
-		zurueck = zurueck + 1 if zurueck < int(f.gl.get("frei", 0)) + int(_m().gk.rest_nach_tun(f)) else 0
+		zurueck = zurueck + 1 if zurueck < int(f.gl.get("frei", 0)) + int(_m().gk.rest_nach_tun(f)) - _loesen_kerben(f) else 0
 		nach = mini(nach, _rest(f))
 		return
 	var rest: int = _rest(f)

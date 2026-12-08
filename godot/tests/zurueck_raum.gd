@@ -39,6 +39,7 @@ func _initialize() -> void:
 	_loesen()
 	_dann_schuss()
 	_daumen()
+	_vorschau_loesen()
 	_treffer(-1)
 	print("ZURUECK %s: %d gut, %d falsch" % ["gut" if fehler == 0 else "FALSCH", gut, fehler])
 	quit(0 if fehler == 0 else 1)
@@ -280,3 +281,23 @@ func _daumen() -> void:
 	ok("Daumen", not ohne.has("zurueck") and seq[0] == "1/%d" % maxi(0, 1 - frei) and seq[max_f - 1] == "%d/%d" % [max_f, max_f - frei]
 		and seq[max_f] == "0/0" and int(p.get("zurueck", 0)) == 6 % (max_f + 1),
 		"je Tipp ein Feld (Felder/Kerben) %s, höchstens %d (frei %d + Rest nach dem Tun), dann 0; Plan %s" % [str(seq), max_f, frei, str(p)])
+
+
+## Fund Kampf lesbar (08.12., 12:21): die Vorschau zählt die Kerbe fürs Lösen mit (aus nah, ein Feld zurück im freien Schritt);
+## so viele Kerben, wie die Vorschau geschlagen zeigt, fehlen danach wirklich
+func _vorschau_loesen() -> void:
+	var h := _figur("hero", Vector2i(Mars.FRONT, 0))
+	var m := _kampf([h], ["wolf"])
+	var g = m.all[1]
+	m.arena_punkte[g.id] = _p(m, h) + Vector2(float(Arena.kapsel_figur(h)["vorn"]) + float(Arena.kapsel_figur(g)["vorn"]) + 0.1, 0.0)
+	m.gk.zug_beginnen(h)
+	var gb = Kerbbild.new({"kampfort": {"mars": m}})
+	gb.haltung = Kerbe.WEHR
+	gb.gewaehlt = true
+	gb._symbol(h, Kerbbild.ZURUECK)
+	var geschlagen: int = gb._plan_marken(h).count(Kerbe.M_GESCHLAGEN)
+	var k0 := int(h.gl.kerben)
+	m.gk.held_zug(h, gb.plan_haltung(h))
+	var weg := k0 - int(h.gl.bereit)
+	ok("Vorschau Lösen", m.gk.ab(g, h) != Kerbe.NAH and gb.zurueck == 1 and geschlagen == 1 and weg == geschlagen,
+		"aus nah ein Feld zurück (frei %d): Vorschau geschlagen %d (Soll 1), im Zug weg %d" % [int(h.gl.get("frei", 0)), geschlagen, weg])
