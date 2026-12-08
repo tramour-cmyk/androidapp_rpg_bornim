@@ -2550,6 +2550,9 @@ func _summon(by: Fighter) -> void:
 	all.append(g)
 	order.insert(order.find(by) + 1, g)
 	_say(fmt(X.MSG72_ANSWERS, lang, [[m.de, m.en][lang]]), g.id)
+	if kerbe and gk != null:     # im Kerbenweg plant der Gerufene mit der nächsten Runde (kerbe.gd aufnehmen)
+		gk.aufnehmen(g)
+		return
 	announce(g)
 	_say_announce(g)     # 986 (2): auch der Gerufene sagt im Bericht an (und bringt so seine Eingebung)
 

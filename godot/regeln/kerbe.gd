@@ -538,7 +538,7 @@ func vorschau(f, p: Dictionary) -> Array:
 	var k := maxi(0, int(f.gl.kerben) - (0 if tun == WARTEN else _i("tun")) - maxi(0, int(p.get("vertiefen", 0))))
 	for g in gegner():
 		var gp: Dictionary = g.gl.plan if not (g.gl.plan as Dictionary).is_empty() else {"art": "schlag"}
-		if String(gp.get("art", "")) in ["lauern", "heilen", "kraft"]:
+		if String(gp.get("art", "")) in ["lauern", "heilen", "kraft", "rufen", "sammeln"]:
 			continue
 		var nahkampf: bool = String(g.b.get("art", "nah")) == "nah"
 		var ab := ab(g, f)
@@ -609,6 +609,8 @@ func planen() -> void:
 			p.art = "lauern"
 		elif art == "Riesenfledermaus":
 			p.art = "sturz"
+		elif art == "Grak" and gl >= _i("gross_kosten") and _grak_waehlt(g, p):
+			pass     # Hilfe rufen oder Kraft sammeln (Chef 08.12., 22:50 „5 Rat“)
 		elif String(g.b.get("art", "nah")) != "nah":
 			p.gross = gl >= _i("gross_kosten") and g.gl.anfuehrer and m.dice.randf() < float(P["gross_fern"])
 			p.art = "anlegen" if p.gross else "schuss"
@@ -644,6 +646,34 @@ func planen() -> void:
 		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
 
 
+## Graks Züge neben dem Schlag (Chef 08.12., 22:50 „5 Rat“; DESIGN-AKTIONSPUNKTE 356): Hilfe rufen (einmal, solange ein Platz frei
+## ist) und Kraft sammeln (unter halbem Leben), im Los wie im alten Kampf (werte.json „absichten“ je_art, Bedingungen Mars._absicht_gilt)
+## gegen den Schlag. true: [p] ist einer der beiden. Gewürfelt wird nur, wenn einer zur Wahl steht
+func _grak_waehlt(g: RefCounted, p: Dictionary) -> bool:
+	var e = BrsKampf.w().get("absichten", {}).get("je_art", {}).get(String(g.monster.id), [])
+	if not (e is Array):
+		return false
+	var lose := {"call": 0, "gather": 0}
+	var alle := 0
+	for x: Array in e:
+		var name := String(x[0])
+		if name == "heavy":
+			alle += int(x[1])
+		elif lose.has(name) and m._absicht_gilt(g, String(x[2])) and not (name == "call" and bool(g.gl.get("gerufen", false))):
+			lose[name] += int(x[1])
+			alle += int(x[1])
+	if int(lose.call) + int(lose.gather) == 0:
+		return false
+	var z: float = m.dice.randf() * alle
+	if z < int(lose.call):
+		p.art = "rufen"
+	elif z < int(lose.call) + int(lose.gather):
+		p.art = "sammeln"
+	else:
+		return false
+	return true
+
+
 ## Die Ansage im Bild des alten Kampfs (kampf_ui.gd _draw_intents), nach dem, was sie zeigt; nie brechbar über Schaden wie im
 ## alten Kampf (Brechen ist Regel 19)
 ## [kraft]: der Schamane gab ihm Kraft, sein Schlag wird groß mit Ring, die Ansage zeigt ihn (R3, Chef 08.12., 16:24: „jeder Angriff
@@ -657,8 +687,10 @@ func _absicht(p: Dictionary, kraft := false) -> Dictionary:
 			a = m.I_WEB
 		"lauern":
 			a = m.I_GROWL
-		"heilen", "kraft":
+		"heilen", "kraft", "sammeln":
 			a = m.I_GATHER
+		"rufen":
+			a = m.I_CALL
 		"sturz":
 			a = m.I_BITE
 		_:
@@ -1419,6 +1451,19 @@ func gegner_zug() -> void:
 				m._say("", g.id, a.id, 0, null, false, false, "KERBE_KRAFT")
 			if kerbe >= 1 and m.dice.randf() < float(g.gl.chance):
 				auf_held(g, f)
+			continue
+		if p.art == "rufen" or p.art == "sammeln":     # Grak (Chef 08.12., 22:50 „5 Rat“): kostet wie ein großer Schlag, der Rest lauert (Regel 17)
+			kerbe -= _i("gross_kosten")
+			if p.art == "rufen":
+				g.gl.gerufen = true
+				m._summon(g)
+			else:     # wie alt (Mars._foe_turn GATHER): heilt einen Anteil seines Lebens
+				var heil := mini(g.max_hp - g.hp, m._anteil(g, float(m._zw().get("sammeln_anteil", 0.5))))
+				g.hp += heil
+				m._say(m.fmt(X.MSG72_GATHERS, m.lang, [g.name(m.lang), heil]), g.id, g.id, 0, null, false, false, "GATHER")
+			if kerbe > 0:
+				g.gl.lauert = 1
+				g.gl.kerben_bereit = kerbe
 			continue
 		if art == "Riesenspinne" and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
 			zaehler.netz += 1

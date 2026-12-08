@@ -28,7 +28,7 @@ func _initialize() -> void:
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
-	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen, _anspringen, _von_hinten]:
+	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen, _anspringen, _von_hinten, _grak]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -630,3 +630,70 @@ func _von_hinten() -> void:
 		"atemlos: erster Zug mit %d statt %d Kerben, Zeile" % [int(h2.gl.kerben), int(W["held"])])
 	m2.act(["KERBE", {"tun": Kerbe.WARTEN, "haltung": ""}])
 	ok("19", int(h2.gl.kerben) == int(W["held"]), "im zweiten Zug wieder alle Kerben (%d)" % int(h2.gl.kerben))
+
+
+# ---------------------------------------------------------------- Grak ruft Hilfe und sammelt Kraft (76, 77; Chef 08.12., 22:50 „5 Rat“)
+
+func _grak() -> void:
+	_treffer(1)
+	var rufe := 0
+	var sammelt := 0
+	var schlag := 0
+	var gezeigt := true
+	for i in 60:
+		var h := _held()
+		var m := _kampf(h, ["hobgoblin_captain"], {"seed": 1 + i * 7919})
+		var g = m.all[1]
+		g.hp = g.max_hp / 2 - 1
+		m.gk.planen()
+		var art := String(g.gl.plan.art)
+		rufe += 1 if art == "rufen" else 0
+		sammelt += 1 if art == "sammeln" else 0
+		schlag += 1 if art == "schlag" else 0
+		if art == "rufen":
+			gezeigt = gezeigt and String(m.intents[g.id][0].id) == "call"
+		if art == "sammeln":
+			gezeigt = gezeigt and String(m.intents[g.id][0].id) == "gather"
+	ok("76", rufe > 5 and sammelt > 5 and schlag > 15 and gezeigt, "unter halbem Leben wählt Grak im Los: %d Hilfe rufen, %d Kraft sammeln, %d Schlag von 60, Ansage zeigt es" % [rufe, sammelt, schlag])
+	# (76) Hilfe rufen: einmal, ein Goblin kommt, steht im Kerbensystem, schlägt ab der nächsten Runde
+	var h := _held()
+	var m := _kampf(h, ["hobgoblin_captain"])
+	var g = m.all[1]
+	m.gk.planen()
+	g.gl.plan = {"gross": false, "art": "rufen"}
+	m.gk.zug_beginnen(h)
+	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": ""})
+	var vor := h.hp
+	m.gk.gegner_zug()
+	var neu = m.all[m.all.size() - 1]
+	ok("76", m.all.size() == 3 and neu.called_in and neu.gl.has("plan") and h.hp == vor and bool(g.gl.gerufen),
+		"Hilfe rufen: ein Goblin kommt (%s), Grak schlägt in dem Zug nicht" % neu.name(0))
+	var nie := true
+	for i in 30:
+		m.gk.planen()
+		nie = nie and String(g.gl.plan.art) != "rufen"
+	ok("76", nie, "er ruft nur einmal")
+	m.gk.planen()
+	ok("76", m.intents.has(neu.id), "der Gerufene sagt in der nächsten Runde an")
+	# (77) Kraft sammeln heilt den Anteil aus werte.json
+	var h2 := _held()
+	var m2 := _kampf(h2, ["hobgoblin_captain"])
+	var g2 = m2.all[1]
+	g2.hp = g2.max_hp / 4
+	m2.gk.planen()
+	g2.gl.plan = {"gross": false, "art": "sammeln"}
+	var soll: int = m2._anteil(g2, float(Brs.lade()["zustaende"]["sammeln_anteil"]))
+	var vor2: int = g2.hp
+	m2._take_log()
+	m2.gk.gegner_zug()
+	ok("77", g2.hp - vor2 == soll and h2.hp == h2.max_hp and m2._take_log().any(func(e): return e.cue == "GATHER"),
+		"Kraft sammeln heilt %d (soll %d), kein Schlag, Zeile" % [g2.hp - vor2, soll])
+	# über halbem Leben und nach dem Ruf steht nur der Schlag zur Wahl
+	var h3 := _held()
+	var m3 := _kampf(h3, ["hobgoblin_captain"])
+	m3.all[1].gl.gerufen = true
+	var nur := true
+	for i in 30:
+		m3.gk.planen()
+		nur = nur and String(m3.all[1].gl.plan.art) == "schlag"
+	ok("77", nur, "über halbem Leben sammelt er nicht")
