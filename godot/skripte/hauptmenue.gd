@@ -306,6 +306,7 @@ func titel() -> void:
 	if not stand.is_empty():
 		var h: Dictionary = stand.get("held", {})
 		var ort := String(stand.get("ort", {}).get("karte", ""))
+		Ladebild.vorlade(ort, int(stand.get("zustand", {}).get("minuten", 0)))   # 4.5: Bild für „Weiter“ schon jetzt im Hintergrund lesen
 		var alle = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
 		if alle is Dictionary and alle["karten"].has(ort): ort = Sprache.t(alle["karten"][ort]["name"])
 		var p := int(stand["platz"])
@@ -378,7 +379,14 @@ func weiter(b: Button, p: int, ort: String) -> void:
 	ladeblende.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ladeblende.mouse_filter = Control.MOUSE_FILTER_STOP   # nichts dahinter nimmt ein Tippen
 	ladeblende.add_child(Ortsblende.schwarz())
-	ladeblende.add_child(Ortsblende.kopf_mittig(Ortsblende.worte_spalte(ort, ""), Ladeglut.new()))
+	# 4.5 Ladebild (Chef 08.12., 16:24): das Bild des Orts unter Name und Glut; es bleibt in der Ortsblende danach (spiel.gd starte)
+	var bild := Ladebild.wahl
+	var flaeche: Control = Ladebild.flaeche(bild) if bild != "" else null
+	if flaeche == null: bild = ""
+	else: ladeblende.add_child(flaeche)
+	var kopf := Ortsblende.kopf_mittig(Ortsblende.worte_spalte(ort, ""), Ladeglut.new())
+	if bild != "": Ladebild.kopf_oben(kopf)
+	ladeblende.add_child(kopf)
 	ladeblende.modulate.a = 0.0
 	add_child(ladeblende)
 	var tw := create_tween()
@@ -386,7 +394,7 @@ func weiter(b: Button, p: int, ort: String) -> void:
 	await tw.finished
 	for i in 2: await RenderingServer.frame_post_draw   # Schwarz mit Name und Glut steht auf dem Schirm, bevor das Spiel anhält
 	Messung.weiter_schwarz = Time.get_ticks_msec()
-	fertig.emit({"laden": true, "platz": p, "weiter": true})
+	fertig.emit({"laden": true, "platz": p, "weiter": true, "ladebild": bild})
 
 var geheim := 0
 
