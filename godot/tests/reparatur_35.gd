@@ -68,7 +68,7 @@ func _init() -> void:
 	pruefe("nichts repariert, Stuecke bezahlbar: still", texte(Geschichte.nach_liste_befehle(false, hw, z)), [])
 	var gold_vorher := z.gold
 	z.gold = 0
-	pruefe("nichts bezahlbar: ohne Gold kein Hammer", texte(Geschichte.nach_liste_befehle(false, hw, z)), [Sprache.t(Geschichte.BORIN_REP["gold"])])
+	pruefe("nichts bezahlbar: ohne Gold kein Hammer", texte(Geschichte.nach_liste_befehle(false, hw, z)), [Sprache.t(Geschichte.BORIN_REP["gold"]), Sprache.t(Geschichte.BORIN_REP["antwort"])])   # Chef 07.12., 19:57: Borins Knopf erscheint wieder
 	z.gold = gold_vorher
 	# einzeln: nur das Schwert
 	var vor := z.gold
@@ -79,7 +79,7 @@ func _init() -> void:
 	# alles: gezahlt, wie neu
 	z.gold = int(Reparatur.angebot(hw, z)["preis"]) + 5
 	pruefe("alles", Reparatur.alles(hw, z), true)
-	pruefe("fertig", texte(Geschichte.nach_liste_befehle(true, hw, z)), [Sprache.t(Geschichte.BORIN_REP["fertig"])])
+	pruefe("fertig", texte(Geschichte.nach_liste_befehle(true, hw, z)), [Sprache.t(Geschichte.BORIN_REP["fertig"]), Sprache.t(Geschichte.BORIN_REP["antwort"])])   # Chef 07.12., 19:57: Borins Knopf erscheint wieder
 	pruefe("Gold abgezogen", z.gold, 5)
 	pruefe("Schwert wie neu", Abnutzung.punkte(schwert), 100.0)
 	pruefe("Kette wie neu", Abnutzung.punkte(z.beutel[0]), 100.0)
@@ -115,15 +115,45 @@ func _init() -> void:
 	var vorher := -1
 	for n in 12:
 		var bf := Geschichte.nach_liste_befehle(true, hw, zz)
-		var wahl := int(bf[-1]["wahl"])
+		var vb: Dictionary = bf.filter(func(c): return String(c["art"]) == "variante")[0]
+		var wahl := int(vb["wahl"])
 		if n == 0: pruefe("Wortlaut 1 zuerst", wahl, 0)
 		if wahl == vorher: pruefe("nicht zweimal derselbe", wahl, -1)
-		pruefe("Marke", String(bf[-1]["marke"]), "3.5.borin.fertig")
+		pruefe("Marke", String(vb["marke"]), "3.5.borin.fertig")
+		if n == 0: pruefe("danach wieder Borins Knopf", bf[-1].get("dann", []), [{"art": "reparatur", "wer": "borin"}])
 		gesehen[wahl] = true
 		vorher = wahl
 		zz.varianten["3.5.borin.fertig"] = [n + 1, wahl]
 	pruefe("alle drei Wortlaute", gesehen.size(), 3)
 	pruefe("Lage zustand=30", Testmodus.lage_fehler({"zustand": "30"}), [])
 	pruefe("Lage zustand=101 falsch", Testmodus.lage_fehler({"zustand": "101"}).size(), 1)
+	_liste_bleibt.call_deferred()
+
+## Fund 308 (Chef 07.12., 17:26): nach einer Einzelreparatur bleibt die Liste offen und ist aktuell; leer: zu
+func _liste_bleibt() -> void:
+	var hw := BrsHeld.fuer_spiel("Probe", "Mensch", "Wachsoldat")
+	hw.ausruestung.clear()
+	var z := Zustand.new()
+	var a := {"uid": 11, "base": "longsword", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "haltbar": 40.0}
+	var b := {"uid": 12, "base": "round_shield", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "haltbar": 40.0}
+	hw.ausruestung["MAIN_HAND"] = a
+	hw.ausruestung["OFF_HAND"] = b
+	z.gold = 1000
+	var rs := ReparaturSchirm.new(hw, z)
+	var zu := [null]
+	rs.zu.connect(func(r: bool): zu[0] = r)
+	root.add_child(rs)
+	for i in 3: await process_frame
+	var zeilen := func() -> Array: return rs.find_children("*", "PanelContainer", true, false).filter(func(c: Node) -> bool: return c.has_meta("frei") and c.is_inside_tree() and not c.is_queued_for_deletion())
+	pruefe("Liste: alles und zwei Stuecke", zeilen.call().size(), 3)
+	var gold := z.gold
+	Reparatur.einzeln(z, a); rs.repariert = true; rs.baue()
+	for i in 3: await process_frame
+	pruefe("nach einem Stueck: Liste offen", zu[0], null)
+	pruefe("nach einem Stueck: alles und ein Stueck", zeilen.call().size(), 2)
+	pruefe("Gold abgezogen", z.gold < gold, true)
+	Reparatur.einzeln(z, b); rs.baue()
+	for i in 3: await process_frame
+	pruefe("nichts mehr: zu, repariert", zu[0], true)
 	print("REPARATUR35 %d Fehler" % fehler)
 	quit(1 if fehler else 0)

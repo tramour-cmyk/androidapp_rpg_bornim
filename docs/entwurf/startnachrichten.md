@@ -1,6 +1,6 @@
 # Startnachrichten für die nächsten Sitzungen (Sokrates, 07.12.)
 
-Kopieren, wenn die Sitzung dran ist. Nicht vorher starten. Nr. 1 bekommt vor dem Start Kopf, Profil, Grenzen und Zweig wie Nr. 2.
+Kopieren, wenn die Sitzung dran ist. Nicht vorher starten. Nr. 1 bekommt vor dem Start Kopf, Profil, Grenzen, Zweig und Abschluss wie Nr. 2. Jede Startnachricht enthält den Abschnitt ABSCHLUSS (Chef 08.12., 11:4x).
 
 ## 1. Raum und Flucht — erst, wenn Kampf auf `main` ist
 
@@ -60,6 +60,68 @@ ZWEIG, TEST, MAIN
 - Bekannt rot, nicht deins: biss_1284, biss_2071, wolf_mess_438, wege_15894, dreh_1072, tod_ragdoll_1215, kerbe_930, kerbe_arena_2152, kerbe_rechnung_930. Alles andere Rote meldest du.
 - Nach main kommt nur, was der Chef gebilligt hat, und nur nach grünem Test.
 - Bestand „In Gebrauch“ für jedes eingebaute Kaufteil nachtragen (wie Marktplatz, d0e8d92).
+
+ABSCHLUSS (bevor du „fertig“ meldest)
+- Projektplan: Stand je Punkt mit der Abnahme des Chefs (Wortlaut, Uhrzeit, Bild/Film/Build) und Commit auf main eintragen; Teilhaken setzen, wo der Chef abgenommen hat; was offen bleibt, als „offen“ dazuschreiben. Nur Doku, direkt auf main, [skip ci].
+- Funde außerhalb des Auftrags stehen im Projektplan beim passenden Punkt, nicht nur im Chat.
+- Bestand „In Gebrauch“ für jedes eingebaute Kaufteil nachgetragen.
+- Zweig ganz in main, nichts ungesichert außer der Änderung an godot/project.godot.
+- Dann melde in einer Nachricht: „archivierbar“, mit den Commits.
+
+Melde dich zuerst mit Schritt 1 und 2 und dem Ergebnis, nicht mit einer Ankündigung.
+```
+
+## 3. Höhle ausbauen — wenn Ladebilder archiviert ist (Rat Sokrates 08.12., 16:2x, Chef „alles nach Rat“)
+
+```
+Du bist die Sitzung „Höhle ausbauen“. Nenn dich in jeder Nachricht so: „**Höhle ausbauen** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
+
+Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py, notiz.sh oder meldung.sh. Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat.
+
+PROFIL
+Lies und befolge diese Profile:
+- docs/profile/Welt.md
+- docs/profile/Signatur und Leben.md
+- docs/profile/Fremde Inhalte.md
+- docs/profile/Zugang Kaufrepo.md
+- docs/profile/Klang.md (nur Schritte je Untergrund und Raumklang)
+Es gilt „Ort fertig“ in docs/DESIGN-ABNAHME.md und docs/DESIGN-STIL.md.
+
+AUFTRAG: Projektplan 4.3, Teilpunkt „Blutzahnhöhle ausbauen“
+Chef 08.12., 11:25: „sehr steril … Boden sehr flach und poliert“. Draußen Gras und Erde, in der Höhle eine glatte Fläche; Maß: Immersion, Glaubwürdigkeit, Spielbarkeit, Einheit von Klang und Bild. Dazu das schwarze Kreuz im Boden um die Feuerstelle (Kachel 16/15). Belegbilder: docs/entwurf/4.5-ladebild/schenke_hoehle_neu.jpg, ort_hoehle_feuer.jpg.
+- Boden: uneben, Geröll, Knochen, Feuchte, Pfützen.
+- Wände: gewachsener Fels statt grober Blöcke.
+- Ausstattung, die zu Goblins passt: Lager, Knochen, Fackeln.
+- Klang: Schritte je Untergrund passen zum neuen Boden (Geröll, Knochen, Wasser an Pfützen); der Raumklang aus 4.7 (119) bleibt.
+
+VORGEHEN
+1. Bestand: Finde im Code, wie die Höhle gebaut ist (Dateien, Zeilen), und mach Bilder von festen Stellen (Eingang, Gang, Feuerstelle, Teich, Lager), Blick wie im Spiel.
+2. Kaufrepo: Schalte tramour-cmyk/bornim-kaufmodelle selbst mit add_repo frei. Suche Boden, Fels und Ausstattung; nenn je Stück das Pack und belege die Lizenz für kommerzielle Nutzung im Bild. Ohne belegte Lizenz kein Einbau.
+3. Melde dem Chef und halte an: Entwurf je Stelle als Bild, alt neben neu, mit Liste der Teile. Bau erst nach seinem Wort.
+4. Dann einbauen; Abnahme mit Bildern derselben Stellen, danach ein Film mit Ton (Gang durch die Höhle).
+5. Beleg: Bilder je Sekunde vorher und nachher messen, sie dürfen nicht schlechter werden.
+
+GRENZEN
+- Laufwege, Kampfplätze, Tor, Schlüssel, Krogg, Grak und Lyra bleiben, wie sie sind; die Tests zur Höhle (t282) bleiben grün.
+- Nicht anfassen ohne Rückfrage: godot/kampf/*, godot/regeln/*, tools/sim444/werte.json. Daran arbeiten die Kampfsitzungen.
+- godot/skripte/spiel.gd teilen sich alle. Ändere dort nur, was nötig ist, und nenne es.
+- Zahlen stehen nie im Code, sondern in den Datendateien.
+- Kauf-Rohdateien kommen nie ins Spielrepo. Die Änderung an godot/project.godot aus dem Bau wird nie committet.
+- Ein Fund außerhalb des Auftrags wird gemeldet, nicht behoben.
+
+ZWEIG, TEST, MAIN
+- Arbeite auf einem eigenen Zweig claude/hoehle-ausbau-….
+- Staffelung der Abnahme (Chef 07.12., 23:03): „Was man mit dem Bild erledigen kann, da macht man keine APK. Wofür ein Film reicht, macht man keine APK.“ Kein eigener Testbuild; ins Spiel mit dem nächsten Testbuild.
+- Bekannt rot, nicht deins: biss_1284, wolf_mess_438, wege_15894, dreh_2065, drehschritt_2199, testmodus_399, pim_verband_842; leiste_751 und sim444_870 nur über der Zeit. Alles andere Rote meldest du.
+- Nach main kommt nur, was der Chef gebilligt hat, und nur nach grünem Test.
+- Nach der Abnahme: Ladebild der Höhle neu rendern (tools/ladebild/ansichten.json) und dem Chef als Bild zeigen; bis dahin hat die Höhle kein Ladebild (Chef 08.12., 16:24).
+
+ABSCHLUSS (bevor du „fertig“ meldest)
+- Projektplan: Stand je Punkt mit der Abnahme des Chefs (Wortlaut, Uhrzeit, Bild/Film/Build) und Commit auf main eintragen; Teilhaken setzen, wo der Chef abgenommen hat; was offen bleibt, als „offen“ dazuschreiben. Nur Doku, direkt auf main, [skip ci].
+- Funde außerhalb des Auftrags stehen im Projektplan beim passenden Punkt, nicht nur im Chat.
+- Bestand „In Gebrauch“ für jedes eingebaute Kaufteil nachgetragen.
+- Zweig ganz in main, nichts ungesichert außer der Änderung an godot/project.godot.
+- Dann melde in einer Nachricht: „archivierbar“, mit den Commits.
 
 Melde dich zuerst mit Schritt 1 und 2 und dem Ergebnis, nicht mit einer Ankündigung.
 ```

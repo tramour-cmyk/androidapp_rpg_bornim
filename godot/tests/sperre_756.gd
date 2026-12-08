@@ -49,7 +49,7 @@ func _lauf() -> void:
 	var r := Menue.stueck_rahmen(hoch, 46)
 	pruefe(r.get_child_count() == 2, "Zeichen fehlen am Bild (%d Kinder)" % r.get_child_count())
 	var schlicht := Menue.stueck_rahmen(tief, 46)
-	pruefe(schlicht.get_child_count() == 1, "Zeichen an normalem, makellosem Stück")
+	pruefe(schlicht.get_child_count() == 2, "Zustandsbalken fehlt an normalem, makellosem Stück (Balken immer, Chef 07.12., 17:09)")
 	r.free(); schlicht.free()
 	# Schlecht (mit 976): ein Zeichen am Bild, der rote Punkt (756.1)
 	var sl := tief.duplicate()
@@ -64,11 +64,11 @@ func _lauf() -> void:
 	pruefe(vier.size() == 4 and vier.all(func(g): return Beute.ist_waffe(Beute.grundform(String(g["base"])))), "Vier Güten: keine vier Waffen")
 	pruefe(vier.map(func(g): return Menue.guete_zeichen_von(g)) == [-1, 0, 1, 2], "Vier Güten: Güten %s" % [vier.map(func(g): return g.get("guete"))])
 	pruefe(vier.all(func(g): return String(g["base"]) == String(vier[0]["base"])), "Vier Güten: verschiedene Waffen")
-	var kinder: Array = []   # je nach gewürfelter Waffe kommt „2H“ dazu; Normal ohne Gütezeichen, die drei anderen eins mehr
+	var kinder: Array = []   # je nach gewürfelter Waffe kommt „2H“ dazu; Zustandsbalken (immer da) und Gütezeichen liegen auf einer Ebene, also überall gleich viele
 	for g in vier:
 		var rv := Menue.stueck_rahmen(g, 46)
 		kinder.append(rv.get_child_count())
 		rv.free()
-	pruefe(kinder[0] == kinder[1] + 1 and kinder[2] == kinder[1] + 1 and kinder[3] == kinder[1] + 1, "Vier Güten: Zeichen am Bild %s" % [kinder])
+	pruefe(kinder.all(func(k): return k == kinder[1]) and kinder[1] >= 2, "Vier Güten: Zeichen am Bild %s" % [kinder])
 	print("SPERRE756 %d Fehler" % fehler)
 	quit(1 if fehler else 0)

@@ -86,5 +86,18 @@ func _init() -> void:
 	var sk: GDScript = load("res://skripte/spiel.gd")
 	pruefe("spiel.gd laedt", sk != null and sk.can_instantiate(), true)
 	pruefe("spiel.gd ruft nach_kampf", src.contains("Abnutzung.nach_kampf(hw, gegner_stufe, zustand.stufe())"), true)
+	# Zustandsbalken nach Punkten (Chef 07.12., 17:13 am Bild abgenommen)
+	var sw := {"uid": 900, "base": "longsword", "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": null, "name_seed": 0}
+	pruefe("Balken ohne haltbar: 100", Menue.balken_punkte(sw), 100.0)
+	sw["haltbar"] = 37.5
+	pruefe("Balken = Punkte", Menue.balken_punkte(sw), 37.5)
+	pruefe("Ring ohne Balken", Menue.balken_punkte({"base": "ring", "rarity": "COMMON"}), -1.0)
+	var alt := sw.duplicate(); alt.erase("haltbar"); alt["zustand"] = 1
+	pruefe("alt Benutzt: Ersatz 70", Menue.balken_punkte(alt), 70.0)
+	alt["zustand"] = 3
+	pruefe("alt Defekt: Ersatz 0", Menue.balken_punkte(alt), 0.0)
+	pruefe("Farbe 50 grau", Menue.balken_farbe(50.0), Menue.BALKEN_GRAU)
+	pruefe("Farbe 49 gelb", Menue.balken_farbe(49.0), Menue.ZUSTAND_GELB)
+	pruefe("Farbe 9 rot", Menue.balken_farbe(9.0), Menue.ZUSTAND_ROT)
 	print("ABNUTZUNG35 %d Fehler" % fehler)
 	quit(1 if fehler else 0)

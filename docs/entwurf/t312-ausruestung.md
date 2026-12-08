@@ -26,3 +26,13 @@ Ein Weg: über Build 308 installieren; im Reiter „Test“ je Zeile → „Lage
 - 312.4: station=Garrick zustand=5
 - 312.5: ort=village:6:6:UP zustand=30
 - 312.6: station=Garrick zustand=0
+
+## Ergebnis
+
+Chef 08.12., 07:06:
+- 312.1 ✓
+- 312.2 ✓
+- 312.3 ✓
+- 312.4 ✓
+- 312.5 ✓
+- 312.6 ✓

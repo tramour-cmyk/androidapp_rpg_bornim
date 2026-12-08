@@ -896,6 +896,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/spielstand_test.gd 2>&1 | grep -E "FEHLER|SPIELSTAND|870.8|SCRIPT ERROR"   # 399, 870.8 Spielstand Version 2, alter laedt nicht
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ende_1021.gd 2>&1 | grep -E "FEHLER|ENDE1021|SCRIPT ERROR"   # 1021 Letztes Ende der App laut System
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/rast_557.gd 2>&1 | grep -E "FEHLER|RAST557|SCRIPT ERROR"   # 557 Stil B eingeschaltet, Rast als Rastfeld
+          timeout 120 ~/godot/godot --headless --path . -s res://tests/gruppe_mass_557.gd 2>&1 | tee gruppemass557.log | grep -E "FEHLER|GRUPPE557|SCRIPT ERROR"; grep -q "^GRUPPE557 0 Fehler" gruppemass557.log   # 557 Masse der Fenster und Knoepfe (Chef 08.12., 07:16)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/laden_525.gd 2>&1 | grep -E "FEHLER|LADEN525|SCRIPT ERROR"   # 525 Brauen, Rueckkauf, Fleisch an der Theke
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/laden_582.gd 2>&1 | grep -E "FEHLER|LADEN582|SCRIPT ERROR"   # 582 Laden wie alt: Kurzangabe, Seltenheit, Platz, ▲/▼
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/held_karte_528.gd 2>&1 | grep -E "FEHLER|HELDKARTE528|SCRIPT ERROR"   # 528 Hoechststufe, Kartenzeichen, Auf der Karte
