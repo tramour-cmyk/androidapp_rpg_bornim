@@ -1217,7 +1217,7 @@ def pruefen(W):
         ist("Einschüchtern 0, fünf Stufen unter dem Gegner (Untergrenze)", probe_ohne_grundwert(W, "Einschüchtern", 0, 1, 6), 5, tol=0.01)
         ist("Einschüchtern 100, zwei Stufen darüber (Obergrenze)", probe_ohne_grundwert(W, "Einschüchtern", 100, 5, 3), 95, tol=0.01)
         hw = Held(W, "Wachsoldat")
-        ist("Reparatur Kettenhemd 40 Punkte beim Handwerker", reparatur_kosten(W, hw, "Mittlere Rüstung", 40)[0], 10, tol=0.001)
+        ist("Reparatur Kettenhemd 40 Punkte beim Handwerker", reparatur_kosten(W, hw, "Mittlere Rüstung", 40)[0], 6, tol=0.001)   # 30 % (Chef 06.12.; Sollwert Chef 08.12., 07:43)
         hs = Held(W, "Schmiedelehrling")
         k, fert = reparatur_kosten(W, hs, "Stumpfe Waffen", 100)
         ist("Reparatur Streitkolben selbst (Schmieden 10, Anfaenger)", k, 1, tol=0.001)
