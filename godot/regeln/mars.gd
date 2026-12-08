@@ -1520,10 +1520,13 @@ func _skip_to_choice(react: Callable) -> void:
 			return
 
 
+var haltung_bleibt := false
+
+
 func _perform(f: Fighter, o: Array) -> void:
 	f.waited = o[0] == "wait"
 	f.cover_from = []
-	if not kerbe:     # im Kerbenweg einmal je Zug (kerbe.gd handeln), nicht beim Tausch vorweg
+	if not haltung_bleibt:     # der Tausch vorweg im Kerbenweg ist kein eigener Zug (kerbe.gd tausch_vorweg, handeln)
 		_haltungen_enden(f)
 	match o[0]:
 		"wait":

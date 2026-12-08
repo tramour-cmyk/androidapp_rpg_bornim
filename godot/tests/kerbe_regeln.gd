@@ -28,7 +28,7 @@ func _initialize() -> void:
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
-	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen, _anspringen, _von_hinten, _grak]:
+	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen, _anspringen, _von_hinten, _grak, _gefaehrten]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -74,7 +74,7 @@ func _held(o := {}) -> Mars.Fighter:
 	sheet.sp_max = 0
 	sheet.schild = ""
 	sheet.brs = k
-	return Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), sheet, k.leben, null, skills)
+	return Mars.hero_fighter(String(o.get("id", "hero")), "PARTY", o.get("platz", Vector2i(Mars.FRONT, 0)), sheet, k.leben, null, skills)
 
 
 ## Ein Kampf im Kerbensystem, eingerichtet und in Runde 1, der Held [h] gegen [ids] (mit ihren Sonderregeln; Leben [leben], sonst
@@ -83,7 +83,9 @@ func _kampf(h, ids: Array, o := {}) -> Mars:
 	var foes := []
 	for i in ids.size():
 		foes.append(Mars.monster_fighter("g%d" % i, Vector2i(i % 2, i / 2), (monsters[ids[i]] as Dictionary).duplicate(true), 1))
-	var m := Mars.new([h], foes, tab, Wuerfel.new(int(o.get("seed", 7))), Wuerfel.new(8), 0, bool(o.get("atemlos", false)), String(o.get("opening", "NORMAL")))
+	var gruppe: Array = h if h is Array else [h]
+	h = gruppe[0]
+	var m := Mars.new(gruppe, foes, tab, Wuerfel.new(int(o.get("seed", 7))), Wuerfel.new(8), 0, bool(o.get("atemlos", false)), String(o.get("opening", "NORMAL")))
 	m.kerbe = true
 	m.fed = bool(o.get("satt", false))
 	ring_antwort = String(o.get("ring", Mars.NONE))
@@ -697,3 +699,46 @@ func _grak() -> void:
 		m3.gk.planen()
 		nur = nur and String(m3.all[1].gl.plan.art) == "schlag"
 	ok("77", nur, "über halbem Leben sammelt er nicht")
+
+
+# ---------------------------------------------------------------- Gefährten als Ziel, Schildwall (61, 36; Chef 08.12., 22:50 „3A“)
+
+func _soeldner() -> Mars.Fighter:
+	var s := _held({"id": "merc", "platz": Vector2i(Mars.FRONT, 1)})
+	s.auto = true
+	return s
+
+
+func _gefaehrten() -> void:
+	_treffer(1)
+	# (61) der Wolf (Instinkt) nimmt den Nächsten, auch den Söldner
+	for wer in ["merc", "hero"]:
+		var h := _held()
+		var s := _soeldner()
+		var m := _kampf([h, s], ["wolf"], {"fern": true})
+		var g = m.all[2]
+		_nah(m, s if wer == "merc" else h, g)
+		m.arena_ziel.erase(g.id)     # ohne früheres Ziel (sonst hält die Trägheit, Arena._deutlich_besser)
+		m.gk.planen()
+		var ziel := String(g.gl.plan.ziel)
+		g.gl.plan.gross = false
+		m.gk.gegner_zug()
+		var held_heil: bool = h.hp == h.max_hp
+		var soeldner_heil: bool = s.hp == s.max_hp
+		ok("61", ziel == wer and String(m.intents.get(g.id, [null, [ziel]])[1][0]) == wer and held_heil == (wer == "merc") and soeldner_heil == (wer == "hero"),
+			"der Wolf greift den Nächsten an: %s (Ziel %s, Held heil %s, Söldner heil %s)" % [wer, ziel, held_heil, soeldner_heil])
+	# (61) den großen Schlag fängt der Gefährte gut ab (kein Ring für den Spieler)
+	var h2 := _held()
+	var s2 := _soeldner()
+	var m2 := _kampf([h2, s2], ["wolf"], {"ring": Mars.NONE})
+	var r = m2.gk.auf_held(m2.all[2], s2, 1.0, true)
+	ok("61", r != null and float(r) == float(Kerbe.ANTEIL[Mars.GOOD]), "den großen Schlag nimmt der Söldner gut (Anteil %s)" % str(r))
+	# (36) Schildwall: der Nachbar fängt den Schlag, einmal
+	var h3 := _held()
+	var s3 := _soeldner()
+	var m3 := _kampf([h3, s3], ["wolf"])
+	s3.schildwall = true
+	m3.gk.auf_held(m3.all[2], h3)
+	ok("36", h3.hp == h3.max_hp and s3.hp < s3.max_hp and not s3.schildwall, "Schildwall: der Söldner fängt den Schlag auf den Helden")
+	m3.gk.auf_held(m3.all[2], h3)
+	ok("36", h3.hp < h3.max_hp, "nur einmal: der nächste Schlag trifft den Helden")
