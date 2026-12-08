@@ -36,23 +36,25 @@
    ]
   },
   {
-   "name": "schenke_herd",
+   "name": "schenke_tresen",
    "ort": "inn",
    "kachel": [
     4,
     6
    ],
    "auge": [
-    6.6,
-    1.6,
-    6.6
+    2.0,
+    1.3,
+    6.0
    ],
    "blick": [
-    3.6,
-    0.7,
-    1.2
+    4.5,
+    0.4,
+    1.0
    ],
-   "himmel": false
+   "himmel": false,
+   "fov": 50,
+   "tiere": false
   },
   {
    "name": "wald_feuer",
@@ -108,14 +110,14 @@
     16
    ],
    "auge": [
-    19.6,
-    1.6,
-    17.4
+    19.8,
+    0.9,
+    16.8
    ],
    "blick": [
     15.0,
-    0.8,
-    13.4
+    0.9,
+    13.2
    ],
    "himmel": false,
    "tiere": false
