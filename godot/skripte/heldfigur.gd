@@ -601,6 +601,12 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 		for p in Array(e.get("deckt", [])): zeig[p] = false
 		var sz := load(String(e["datei"]) % String(tr.get("geschlecht", "M"))) as PackedScene
 		if sz: teil_an(m, sz.instantiate() as Node3D, Array(e["netze"]), true)
+		# 2045 (09.12.): Netze, die ganz unter einem anderen Platz liegen (Kutte tief unter dem Umhang), sind mit ihm weg
+		for pl in Dictionary(e.get("unter_weg", {})):
+			if not (fremd_platz.has(pl) or bool(zeig.get(pl, false))): continue
+			for nn in Array(e["unter_weg"][pl]):
+				var q := m.find_child(String(nn), true, false) as MeshInstance3D
+				if q: q.visible = false
 	for mi in m.find_children("*", "MeshInstance3D", true, false):
 		var x := mi as MeshInstance3D
 		var n := String(x.name)
@@ -675,7 +681,8 @@ static func teil_an(m: Node3D, sz: Node3D, netze: Array, frei := false) -> void:
 # Teil (Held laedt weiter).
 const MH_GEGENSTAND := {"novice_habit": "MH_KUTTE"}
 const MH_SCHRANK := {
-	"MH_KUTTE": {"platz": "CHEST", "netze": ["Teil_MH_KUTTE"], "datei": "res://figuren/mh_kutte_%s.glb", "kapuze": true, "deckt": ["ARMS", "LEGS"],
+	"MH_KUTTE": {"platz": "CHEST", "netze": ["Teil_MH_KUTTE", "Teil_MH_KUTTE_R"], "unter_weg": {"CLOAK": ["Teil_MH_KUTTE_R"]},
+		"datei": "res://figuren/mh_kutte_%s.glb", "kapuze": true, "deckt": ["ARMS", "LEGS"],
 		"leib": ["Leib_BECKEN", "Leib_OBERARM", "Leib_OBERSCHENKEL", "Leib_RUMPF", "Leib_UNTERARM", "Leib_UNTERSCHENKEL"]},
 }
 static var mh_fehlt := false   # nur Pruefung und Beleg (kutte_2045): so tun, als fehle die Datei (Rueckfall, Bild alt)

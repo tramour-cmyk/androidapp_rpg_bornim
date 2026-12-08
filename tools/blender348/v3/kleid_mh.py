@@ -10,7 +10,7 @@
 #  (7) ausduennen auf ZIEL_DREIECKE, Bild auf hoechstens 1024 px; Netz „Teil_<KENNUNG>“ am Geruest, Datei <ZIEL>/<datei>_<G>.glb
 # Koerper unter dem Stoff: im Spiel ueber die Leib-Liste des Schrankteils (heldfigur.gd MH_SCHRANK), nicht hier.
 # Aufruf: HELD=<held_KLOSTER_M.bin> HM08=<mpfb/data/3dobjs/base.obj> STUECKE=<a.mhclo>,<b.mhclo> G=M ZIEL=<ordner> [KENNUNG=MH_KUTTE]
-#         [DATEI=mh_kutte] [ZIEL_DREIECKE=3000] bl/bin/python -I kleid_mh.py
+#         [DATEI=mh_kutte] [ZIEL_DREIECKE=4000] bl/bin/python -I kleid_mh.py
 # Danach Schritt 8 (2045): kleid_mh_umhang.py legt den Formschluessel unter_CLOAK an (Kutte unter dem Umhang).
 import bpy, bmesh, os, sys
 import numpy as np
@@ -25,13 +25,15 @@ G = os.environ.get('G', 'M')
 ZIEL = os.environ.get('ZIEL', '.')
 KENNUNG = os.environ.get('KENNUNG', 'MH_KUTTE')
 DATEI = os.environ.get('DATEI', 'mh_kutte')
-ZIEL_DREIECKE = int(os.environ.get('ZIEL_DREIECKE', '3000'))
+ZIEL_DREIECKE = int(os.environ.get('ZIEL_DREIECKE', '4000'))
 BILD = int(os.environ.get('BILD', '1024'))
 RAND = float(os.environ.get('RAND', '0.012'))      # Stoff mindestens so weit ueber der Kaufhaut (m)
 # Kapuze ueber dem Kopf weiter (Voelker: Spitzohren, groesserer Kopf; kutte_haut_2031). Frau (Pruefer 18:08: Kinn vor der Kapuze im
 # Hieb-Endbild, Frau Mensch und Halbling): 0,05 und KAPUZE_WEIT 1,24 (gemessen: 1,21/1,26/1,28 und 0,04/0,06/0,075 lassen je 1-5 Faelle offen)
-RAND_KOPF = float(os.environ.get('RAND_KOPF', '0.05' if os.environ.get('G', 'M') == 'W' else '0.045'))
+RAND_KOPF = float(os.environ.get('RAND_KOPF', '0.02'))
 RAND_HAND = float(os.environ.get('RAND_HAND', '0.02'))   # Aermel ueber der Hand weiter (groessere Haende von Zwerg und Orkbluetigen)
+SIGMA = float(os.environ.get('SIGMA', '0.025'))   # Breite des Uebergangs zwischen den Gliedern beim Abbilden von hm08 (m)
+FELD = float(os.environ.get('FELD', '1'))         # Anteil des Restfelds (naechster Punkt der Kaufhaut) an der Abbildung
 LAGE = float(os.environ.get('LAGE', '0.008'))       # aeussere Lage nach dem Ausduennen mindestens so weit vom Hauptstueck (m)
 NAH = float(os.environ.get('NAH', '0.05'))          # aeussere Lage (Kapuzenkragen, Guertel, Strick) naeher als das am Hauptstueck
 GLATT = int(os.environ.get('GLATT', '12'))          # Glaettung der Gewichte ueber das Stueck (Schritte)
@@ -148,6 +150,7 @@ for o in koerper:
 KV = np.array(KV)
 bvh = BVHTree.FromPolygons([Vector(v) for v in KV], KT)
 KOPF_F = np.array(['Regular' in KO[t[0]][0].name for t in KT])   # Flaeche des Kopfnetzes
+KOPF_ROH = KOPF_F.copy()
 HAND_F = np.array([KO[t[0]][0].name == 'Leib_HAND' for t in KT])
 print('KAUFKOERPER gedreht', len(KV), 'Ecken')
 
@@ -157,6 +160,9 @@ PAARE = {'becken': ('pelvis', 'neck'), 'hals': ('neck', 'head')}
 J_u, J_h = {}, {}
 J_h['pelvis'] = hj('pelvis'); J_h['neck'] = hj('neck'); J_h['head'] = hj('head')
 J_u['pelvis'] = gelenk(knochen('pelvis')); J_u['neck'] = gelenk(knochen('neck_01')); J_u['head'] = gelenk(knochen('Head'))
+# 2045 (08.12.): der weite Rand um den Kopf gilt nur ueber dem Kopfgelenk; am Hals (gleiches Netz) schob er Kapuzenansatz und Kragen
+# 4,5 cm hinaus, im Nacken lagen sie zerknuellt uebereinander
+if os.environ.get('HALS_ENG', '1') == '1': KOPF_F = KOPF_F & np.array([KV[t].mean(0)[2] > J_u['head'].z - float(os.environ.get('HALS_AB', '0.05')) for t in KT])
 kopf_oben_u = Vector((0, 0, KV[:, 2].max())); kopf_oben_h = Vector((0, 0, HV[koerper_e, 2].max()))
 J_u['top'] = Vector((J_u['head'].x, J_u['head'].y, kopf_oben_u.z)); J_h['top'] = Vector((J_h['head'].x, J_h['head'].y, kopf_oben_h.z))
 STRECKEN = [('pelvis', 'neck'), ('neck', 'head'), ('head', 'top')]
@@ -198,7 +204,7 @@ def abbilden(P):
         u = np.clip(((P - ha) @ e) / L2, 0, 1)
         D.append(np.linalg.norm(P - (ha + u[:, None] * e), axis=1))
     D = np.array(D)                      # Strecken x Ecken
-    W = np.exp(-((D - D.min(0)) / 0.025) ** 2)
+    W = np.exp(-((D - D.min(0)) / SIGMA) ** 2)
     W /= W.sum(0)
     out = np.zeros_like(P)
     for k, (A, t, _, _) in enumerate(TS): out += W[k][:, None] * (P @ A.T + t)
@@ -224,6 +230,7 @@ ke = np.array(koerper_e)
 for _ in range(40):
     M = np.array([D[list(nb[i])].mean(0) if nb[i] else D[i] for i in ke])
     D[ke] = (C[ke, None] * D0[ke] + 2.0 * M) / (C[ke, None] + 2.0)
+D *= FELD
 HV2 = HV1.copy(); HV2[ke] += D[ke]
 # Helfer (Rock, Strumpfhose …) mit dem Feld der naechsten Koerperecke
 kd = KDTree(len(ke))
@@ -278,6 +285,93 @@ bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
 bm.to_mesh(kl.data); bm.free()
 
 
+# ---------------------------------------------------------------- 3b. Futter weg (2045, 08.12.)
+# Die Kapuze ist ein geschlossener Sack mit zwei Waenden (Aussenseite und Futter, 8 mm auseinander; Kutte, Kragen, Aermel sind
+# einwandig mit umgelegtem Saum). Nach dem Ausduennen stach das Futter durch die Aussenseite (Zacken an der Kapuze). Nur Stuecke ohne offenen Rand. Der Spiel-Shader zeichnet beide Seiten
+# (toon.gdshader cull_disabled), das Futter ist also ueberfluessig: je Flaeche die Gegenwand (Strahl gegen die Normale bis DICK, gleiches
+# Stueck, entgegengesetzte Normale) suchen; die Flaeche, die naeher an der Koerperachse liegt als ihre Gegenwand, ist Futter und faellt weg.
+# Kleine Stuecke (Strick, Guertel: unter KLEIN Ecken) bleiben ganz.
+DICK = float(os.environ.get('DICK', '0.03'))
+KLEIN = int(os.environ.get('KLEIN', '400'))
+ACHSEN = [(np.array(J_u[a]), np.array(J_u[b])) for a, b in STRECKEN]
+
+
+def achs_abstand(p):
+    p = np.array(p); d = 9.0
+    for a, b in ACHSEN:
+        e = b - a; u = min(1.0, max(0.0, float((p - a) @ e) / max(float(e @ e), 1e-9)))
+        d = min(d, float(np.linalg.norm(p - (a + u * e))))
+    return d
+
+
+def inseln(bm):
+    """Stueck je Ecke (zusammenhaengend), Anzahl Ecken je Stueck"""
+    ins = {}; k = 0
+    for v0 in bm.verts:
+        if v0.index in ins: continue
+        st = [v0]; ins[v0.index] = k
+        while st:
+            v = st.pop()
+            for e in v.link_edges:
+                o = e.other_vert(v)
+                if o.index not in ins: ins[o.index] = k; st.append(o)
+        k += 1
+    return ins, np.bincount(np.array([ins[i] for i in range(len(bm.verts))]), minlength=k)
+
+
+bm = bmesh.new(); bm.from_mesh(kl.data); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); bm.normal_update()
+ins, gross = inseln(bm)
+bv_k = BVHTree.FromBMesh(bm)
+ZU = {a: not any(v.is_boundary for v in bm.verts if ins[v.index] == a) for a in range(len(gross))}   # Stueck ohne offenen Rand
+weg = []
+stat = {}
+seite = {}   # Flaeche -> 1 aussen, -1 Futter
+for f in bm.faces:
+    a = ins[f.verts[0].index]
+    st_ = stat.setdefault(a, [0, 0, 0, []]); st_[0] += 1
+    if gross[a] < KLEIN or not ZU[a]: continue
+    c = f.calc_center_median(); n = f.normal
+    loc, hn, fi, dist = bv_k.ray_cast(c - n * 0.0003, -n, DICK)
+    if loc is None or ins[bm.faces[fi].verts[0].index] != a or hn.dot(n) > -0.3: continue
+    st_[1] += 1; st_[3].append(dist)
+    seite[f.index] = -1 if achs_abstand(c) < achs_abstand(loc) else 1
+# Flaechen ohne Gegenwand im Strahl: Seite der Nachbarn (ueber die Kanten, in Wellen); der Wulst am Rand bleibt aussen
+welle = [f for f in bm.faces if f.index in seite]
+while welle:
+    naechste = []
+    for f in welle:
+        for e in f.edges:
+            for g in e.link_faces:
+                if g.index not in seite and ZU[ins[g.verts[0].index]] and g.normal.dot(f.normal) > 0.5:
+                    seite[g.index] = seite[f.index]; naechste.append(g)
+    welle = naechste
+for f in bm.faces:
+    if seite.get(f.index, 1) < 0: weg.append(f); stat[ins[f.verts[0].index]][2] += 1
+# Umgelegter Saum der offenen Stuecke (Kragen, Aermel, Kutte unten): die innere Lage (Gegenwand binnen SAUM, naeher an der Achse) faellt
+# ebenso weg; nach dem Ausduennen stach sie als dunkle Zacken durch den Saum
+SAUM = float(os.environ.get('SAUM', '0.012'))
+n_saum = 0
+for f in bm.faces:
+    a = ins[f.verts[0].index]
+    if gross[a] < KLEIN or ZU[a] or SAUM <= 0: continue
+    c = f.calc_center_median(); n = f.normal
+    loc, hn, fi, dist = bv_k.ray_cast(c - n * 0.0003, -n, SAUM)
+    if loc is None or ins[bm.faces[fi].verts[0].index] != a or hn.dot(n) > -0.5: continue
+    if achs_abstand(c) < achs_abstand(loc): weg.append(f); n_saum += 1
+print('SAUM INNEN WEG', n_saum)
+for a in stat: print('FUTTERSTUECK', a, 'Ecken', int(gross[a]), 'Flaechen', stat[a][0], 'mit Gegenwand', stat[a][1], 'Futter', stat[a][2], 'Abstand Mittel %.4f' % (float(np.median(stat[a][3])) if stat[a][3] else 0), 'Rand', sum(1 for v in bm.verts if ins[v.index] == a and v.is_boundary))
+print('FUTTER WEG', len(weg), 'von', len(bm.faces), 'Flaechen; Stuecke', sorted(gross.tolist(), reverse=True))
+bmesh.ops.delete(bm, geom=weg, context='FACES')
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+bm.verts.ensure_lookup_table(); bm.verts.index_update()
+ins, gross = inseln(bm)   # Reste (Fetzen unter FETZEN Ecken) weg
+FETZEN = int(os.environ.get('FETZEN', '100'))
+fetzen = [v for v in bm.verts if gross[ins[v.index]] < FETZEN]
+print('FETZEN WEG', len(fetzen), 'Ecken; Stuecke', sorted(gross.tolist(), reverse=True)[:12])
+bmesh.ops.delete(bm, geom=fetzen, context='VERTS')
+bm.to_mesh(kl.data); bm.free(); kl.data.update()
+
+
 # ---------------------------------------------------------------- 4. Durchstich hinaus
 def hinaus(o, rand, runden=4, bvh=None):
     bvh = bvh or BVH0
@@ -311,6 +405,53 @@ def hinaus(o, rand, runden=4, bvh=None):
 
 BVH0 = bvh
 print('HINAUS', hinaus(kl, RAND), 'Ecken im Koerper (erste Runde)')
+
+# ---------------------------------------------------------------- 4b. Verdecktes weg (2045, 08.12.)
+# Was ganz unter einem anderen Stueck liegt (Kutte unter dem Schulterkragen, Aermelansatz, Kragen unter der Kapuze), sieht niemand,
+# sticht aber in Bewegung durch (durchstich_1631 am Hals und an den Schultern). Ecke verdeckt: Strahl entlang der Normale trifft binnen
+# DECK ein anderes grosses Stueck von innen, weiter als DECK_RAND von dessen offenem Rand. Flaechen nur aus verdeckten Ecken fallen weg.
+DECK = float(os.environ.get('DECK', '0.10'))
+DECK_RAND = float(os.environ.get('DECK_RAND', '0.02'))
+bm = bmesh.new(); bm.from_mesh(kl.data); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); bm.normal_update()
+ins, gross = inseln(bm)
+bv_k = BVHTree.FromBMesh(bm)
+rand_kd = {}
+for a in range(len(gross)):
+    rv = [v for v in bm.verts if ins[v.index] == a and v.is_boundary]
+    t = KDTree(max(len(rv), 1))
+    for j, v in enumerate(rv): t.insert(v.co, j)
+    t.balance(); rand_kd[a] = (t, len(rv))
+verdeckt = set(); DST = {}
+for v in bm.verts:
+    a = ins[v.index]
+    if gross[a] < KLEIN: continue
+    von = v.co + v.normal * 0.001; rest_ = DECK; loc = None
+    for _ in range(4):   # durch eigene Falten und umgelegte Saeume (Innenseite) hindurch bis zur ersten Wand eines anderen Stuecks von innen
+        loc, hn, fi, dist = bv_k.ray_cast(von, v.normal, rest_)
+        if loc is None: break
+        b = ins[bm.faces[fi].verts[0].index]
+        if b != a and gross[b] >= KLEIN and hn.dot(v.normal) > 0: break
+        von = loc + v.normal * 0.0005; rest_ -= dist + 0.0005; loc = None
+        if rest_ <= 0: break
+    if loc is None: continue
+    k_ = (int(gross[a]), int(gross[b])); dstat = DST.setdefault(k_, [0, 0, 0, 0]); dstat[0] += 1
+    if hn.dot(v.normal) <= 0: dstat[1] += 1; continue
+    t, nr = rand_kd[b]
+    if nr and t.find(loc)[2] < DECK_RAND: dstat[2] += 1; continue
+    dstat[3] += 1
+    verdeckt.add(v.index)
+weg = [f for f in bm.faces if all(x.index in verdeckt for x in f.verts)]
+print('VERDECKT je Paar (unten, oben): Treffer, Aussenseite, am Rand, verdeckt', DST)
+print('VERDECKT WEG', len(weg), 'von', len(bm.faces), 'Flaechen,', len(verdeckt), 'Ecken')
+bmesh.ops.delete(bm, geom=weg, context='FACES')
+bm.to_mesh(kl.data); bm.free(); kl.data.update()
+
+if os.environ.get('DUMP'):   # Pruefhilfe: Netz in der A-Haltung (Ecken, Dreiecke, Stueck je Dreieck) und Kaufkoerper als .npz
+    bm = bmesh.new(); bm.from_mesh(kl.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.verts.ensure_lookup_table()
+    ins, gross = inseln(bm)
+    np.savez(os.environ['DUMP'], V=np.array([v.co for v in bm.verts]), T=np.array([[v.index for v in f.verts] for f in bm.faces]),
+             I=np.array([ins[f.verts[0].index] for f in bm.faces]), G=gross, KV=KV, KT=np.array([t[:3] for t in KT]))
+    bm.free()
 
 # ---------------------------------------------------------------- 5. Gewichte vom Kaufkoerper
 knamen = [b.name for b in arm.data.bones]
@@ -355,6 +496,100 @@ for i in np.nonzero(insel != haupt)[0]:
 print('LAGEN', k, 'Stuecke, Hauptstueck', len(hi), 'Ecken; aussen am Hauptstueck', aussen)
 for _ in range(GLATT):
     W = 0.5 * W + 0.5 * np.array([W[n].mean(0) if n else W[i] for i, n in enumerate(NB)])
+# 2045 (08.12.): Rock und Kapuze zogen Dreiecke lang (durchstich_1631 „Zug“: Rock 0,1-0,6 m zwischen den Beinen, Kapuze am Hals).
+# Rock (alles unter der Hueftlinie ausser den Aermeln): Gewichte nach der Lage statt von der naechsten Beinflaeche: links/rechts weich
+# ueber ROCK_BREIT, Oberschenkel -> Unterschenkel weich ums Knie, dazu ROCK_BECKEN Anteil Becken (die Beine darunter sind ausgeblendet,
+# der Rock haengt und schwingt mit, statt an jedem Bein zu kleben). Kapuze (Stueck mit der hoechsten Ecke): KAPUZE_GLATT weitere Schritte.
+ROCK_BREIT = float(os.environ.get('ROCK_BREIT', '0.35'))
+ROCK_BECKEN = float(os.environ.get('ROCK_BECKEN', '0.6'))
+ROCK_MITTE = float(os.environ.get('ROCK_MITTE', '0.6'))
+ROCK_KNIE = float(os.environ.get('ROCK_KNIE', '0.5'))   # Hoehe, ueber die Ober- in Unterschenkel uebergeht
+ROCK_BECKEN_BIS = float(os.environ.get('ROCK_BECKEN_BIS', '0.2'))
+KAPUZE_GLATT = int(os.environ.get('KAPUZE_GLATT', '30'))
+
+
+def weich(x): x = np.clip(x, 0.0, 1.0); return x * x * (3 - 2 * x)
+
+
+if ROCK_BREIT > 0:
+    zh = float(J_u['l-upper-leg'].z); zk = float(J_u['l-knee'].z); sl = 1.0 if J_u['l-upper-leg'].x > 0 else -1.0
+    arm_k = [j for j, n in enumerate(knamen) if any(t in n for t in ('arm', 'hand', 'clavicle', 'index', 'middle', 'ring', 'pinky', 'thumb'))]
+    bi = {n: knamen.index(knochen(n)) for n in ('pelvis', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r')}
+    n_rock = 0
+    for i in range(len(V)):
+        k = float(weich((zh - V[i, 2]) / 0.10))
+        if k <= 0 or W[i, arm_k].sum() > 0.5: continue
+        li = float(weich(0.5 + 0.5 * sl * V[i, 0] / ROCK_BREIT))
+        un = float(weich(0.5 + (zk - V[i, 2]) / ROCK_KNIE))
+        A = np.zeros(len(knamen))
+        # Becken nur bis ROCK_BECKEN_BIS ueber dem Boden (weich): der Saum haengt ganz an den Beinen, sonst reicht er am Zwerg (kurze Beine) 24 cm unter den Boden (voelker_431)
+        be = ROCK_BECKEN * (1.0 - float(weich((zh - V[i, 2]) / max(zh - ROCK_BECKEN_BIS, 1e-3))))
+        A[bi['pelvis']] = be
+        # ROCK_MITTE: Anteil, der dem Mittel beider Beine folgt (Drehen und Spreizen der Beine heben sich darin auf, die Laenge der Beine bleibt)
+        li = ROCK_MITTE * 0.5 + (1 - ROCK_MITTE) * li
+        for seite_, anteil in (('l', li), ('r', 1 - li)):
+            A[bi['thigh_' + seite_]] += (1 - be) * anteil * (1 - un)
+            A[bi['calf_' + seite_]] += (1 - be) * anteil * un
+        W[i] = (1 - k) * W[i] + k * A; n_rock += 1
+    print('ROCK', n_rock, 'Ecken nach Lage gewichtet')
+kap_i = np.nonzero(insel == insel[int(np.argmax(V[:, 2]))])[0]
+for _ in range(KAPUZE_GLATT):
+    W[kap_i] = 0.5 * W[kap_i] + 0.5 * np.array([W[NB[i]].mean(0) if NB[i] else W[i] for i in kap_i])
+# Kapuze nach der Hoehe: ueber dem Hals ganz am Kopf, der Ansatz auf den Schultern an Rumpf und Schultern (ohne Kopf und Hals), dazwischen
+# weich ueber KAPUZE_BAND: der Ansatz bewegt sich wie Kragen und Umhang darunter (sonst drehte er mit dem Kopf und die Spangen des
+# Umhangs stachen durch), und kein Dreieck wird am Hals lang gezogen
+KAPUZE_BAND = float(os.environ.get('KAPUZE_BAND', '0'))
+if KAPUZE_BAND > 0:
+    zn = float(J_u['neck'].z); ik = knamen.index(knochen('Head')); ih = knamen.index(knochen('neck_01'))
+    for i in kap_i:
+        t = float(weich((V[i, 2] - (zn - 0.02)) / KAPUZE_BAND))
+        u = W[i].copy(); u[ik] = 0.0; u[ih] = 0.0
+        if u.sum() < 1e-6: u = np.zeros(len(knamen)); u[knamen.index(knochen('spine_03'))] = 1.0
+        u /= u.sum()
+        K = np.zeros(len(knamen)); K[ik] = 1.0
+        W[i] = t * K + (1 - t) * u
+# 2045 (09.12.): nach Rock und Kapuze noch einmal: Guertel und Strick wie das Hauptstueck darunter (der Rock ist jetzt anders gewichtet,
+# durchstich_1631: Kutte durch den Guertel 12); und wo ein Stueck ein anderes deckt (Aermelansatz ueber dem Kragenrand, Strahl entlang
+# der Normale bis MIT_WEIT), nimmt die gedeckte Ecke die Gewichte der Stelle darueber: beide bewegen sich gleich
+ist_kap = np.zeros(len(V), bool); ist_kap[kap_i] = True
+# Kutte, Kragen und Aermel folgen dem Kopf nicht (nur die Kapuze): Kopfanteil an den Hals, sonst zieht das Kopfdrehen den Kragen am Hals lang
+KRAGEN_HALS = float(os.environ.get('KRAGEN_HALS', '0'))
+ik_ = knamen.index(knochen('Head')); n_kopf = 0
+for i in np.nonzero(~ist_kap & (W[:, ik_] > 0))[0]:
+    W[i, knamen.index(knochen('neck_01'))] += KRAGEN_HALS * W[i, ik_]; W[i, ik_] *= 1 - KRAGEN_HALS; n_kopf += 1   # der Anteil geht an den Hals
+n_g = 0
+z_guertel = float(J_u['l-upper-leg'].z) + float(os.environ.get('MIT_HOCH', '0.15'))   # nur Guertel und Strick, nicht der Kragen
+for i in np.nonzero((insel != haupt) & ~ist_kap & (V[:, 2] < z_guertel))[0]:
+    _, j, d = hk.find(Vector(V[i]))
+    if d < float(os.environ.get('NAH_GUERTEL', '0.10')): W[i] = W[hi[j]]; n_g += 1
+MIT_WEIT = float(os.environ.get('MIT_WEIT', '0.03'))
+n_m = 0
+if MIT_WEIT > 0:
+    kl.data.update()
+    VN = [v.normal.copy() for v in kl.data.vertices]
+    FT = [list(p_.vertices) for p_ in kl.data.polygons]
+    neben = [t for t in FT if not ist_kap[t[0]]]   # auch das Hauptstueck (Kragen ueber dem Ruecken)
+    bn = BVHTree.FromPolygons([Vector(v) for v in V], neben)
+    W2 = W.copy(); fest = set()
+    for i in np.nonzero((insel != haupt) & ~ist_kap)[0]:
+        loc, hn, fi, dist = bn.ray_cast(Vector(V[i]) + VN[i] * 0.001, VN[i], MIT_WEIT)
+        if loc is None or insel[neben[fi][0]] == insel[i]: continue
+        t = neben[fi]; dd = np.linalg.norm(V[t] - np.array(loc), axis=1); w = 1 / np.maximum(dd, 1e-5); w /= w.sum()
+        W2[i] = w @ W[t]; n_m += 1; fest.add(int(i))
+    W = W2
+    # Uebergang: MIT_RING Reihen um die gedeckten Ecken weich angleichen (sonst zieht die Kante zwischen beiden Gewichten Dreiecke lang)
+    reihe = {i: 0 for i in fest}; rand_ = list(fest)
+    for r in range(1, int(os.environ.get('MIT_RING', '6')) + 1):
+        neu_ = []
+        for i in rand_:
+            for j in NB[i]:
+                if j not in reihe: reihe[j] = r; neu_.append(j)
+        rand_ = neu_
+    frei = [i for i in reihe if reihe[i] > 0]
+    for _ in range(int(os.environ.get('MIT_GLATT', '40'))):
+        if not frei: break
+        W[frei] = np.array([W[NB[i]].mean(0) for i in frei])
+print('MIT: am Hauptstueck', n_g, '; unter einem anderen Stueck', n_m)
 W[W < 0.02] = 0
 W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
 
@@ -420,7 +655,7 @@ for o in koerper:
 print('HINAUS RUHELAGE', hinaus(kl, RAND, 3, BVHTree.FromPolygons([Vector(v) for v in KR], KT)), 'Ecken')
 # Kapuze weiter um die Kopfmitte, nach dem Kopfgewicht (glatt, ohne Falten): Spitzohren der Elfen, Ork- und Zwergenkopf sind
 # groesser als der Kaufkopf des Menschen, an dem die Kapuze sitzt (kutte_haut_2031: je 1 Ecke durch die Kapuze)
-KAPUZE_WEIT = float(os.environ.get('KAPUZE_WEIT', '1.24' if G == 'W' else '1.18'))
+KAPUZE_WEIT = float(os.environ.get('KAPUZE_WEIT', '1.15'))
 vg = kl.vertex_groups.get('Head'); vn = kl.vertex_groups.get('neck_01')   # Hals mit: Kinn von Zwerg, Halbling, Ork am Kragen
 if vg:
     c = AW @ arm.data.bones['Head'].head_local + Vector((0, 0, 0.06))
