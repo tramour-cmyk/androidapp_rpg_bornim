@@ -79,9 +79,14 @@ func _lauf() -> void:
 		var ziel = kf.mars.gk.vorschlag_ziel(f)
 		if zug == 1:
 			var erklaert: bool = kf.ui.tip_offen and K.text("erster_kampf") != "" and kf.ui.tip.text == K.text("erster_kampf")
-			_pruef(erklaert == entwurf, "Erklärung im ersten Kampf als Fenster oben %s" % erklaert)
+			_pruef(erklaert == entwurf, "Erklärung im ersten Kampf als Fenster %s" % erklaert)
 			if erklaert:
-				_pruef(kf.ui.tip.position.y < kf.ui.kampfort.scene_rect().size.y * 0.3, "Fenster steht oben")
+				var u_erst: float = kf.ui.tip.position.y + kf.ui.tip.get_combined_minimum_size().y
+				kf.ui.show_tip("x")     # ein gewöhnliches Erklärfenster zum Vergleich: gleiche Unterkante (833 A, über Würfel und Raster)
+				var u_tipp: float = kf.ui.tip.position.y + kf.ui.tip.get_combined_minimum_size().y
+				kf.ui.show_tip(K.text("erster_kampf"), true)
+				_pruef(absf(u_erst - u_tipp) < 2.0 and u_tipp > kf.ui.kampfort.scene_rect().size.y * 0.7,
+					"Fenster unten wie jedes Erklärfenster (Unterkante %.0f, Tipp %.0f)" % [u_erst, u_tipp])
 				await _warte(int(8 * FPS))     # keine Uhr: nach 8 s noch offen
 				_pruef(kf.ui.tip_offen, "Fenster bleibt ohne Tipp")
 				await _knips("1-erster-zug")

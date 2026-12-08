@@ -26,7 +26,6 @@ const SCHNITT := Color(0.035, 0.03, 0.025, 0.96)     # das Schwarz im Schnitt
 const TUSCHE := Color(0, 0, 0, 0.85)            # Umrandung, damit es auf Gras und Stein steht
 const VERBLASST := Color(0.36, 0.34, 0.31)      # verstreichend
 const ZIFFER := Color("#E6DDCB")                # gebrochenes Weiß (DESIGN-AKTIONSPUNKTE.md „Bild“ 7)
-const WARN := Color("#D9785A")                  # kampf_ui WARN: Warnung beim Lösen (Kampf lesbar)
 const SPREIZ_GRAD := 17.0                       # Abstand der Kerben vor dem Fußring
 const VOR_RING_M := 0.22                        # so weit vor dem Fußring (vorn steht das Dreieck der Ansage bis 0,5 m)
 const BLITZ_MS := 380.0                         # Antwort: der Goldrand blitzt
@@ -629,7 +628,7 @@ func planzeilen() -> Array:
 	if zurueck > 0 and zk == 0 and text("zurueck_frei") != "":
 		out.append([text("zurueck_frei"), ZEICHEN_MATT])
 	if loesen > 0 and h != Kerbe.WEHR and nahe.any(func(g) -> bool: return String(g.gl.get("tempo", "")) == "schnell"):
-		out.append([text("warnung"), WARN])
+		out.append([text("warnung"), ZEICHEN])     # helles Gold wie die Zeile darüber (Chef 08.12., 17:2x); Warnfarbe nur für Zerstörendes
 	return out.filter(func(z) -> bool: return String(z[0]) != "")
 
 

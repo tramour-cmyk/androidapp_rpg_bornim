@@ -356,8 +356,8 @@ func _process(_dt: float) -> void:
 	# weg; läuft seine Zeit noch, kommt es danach wieder
 	tip.visible = tip_offen and not kampfort.ring_open and ring_target == ""
 	overlay.queue_redraw()
-	# Kampf lesbar (E2, Chef 08.12., 16:24 über Sokrates: „alles nach Rat“): im ersten Kampf mit Kerben, sobald der Held wählt, einmal
-	# je Spielstand die Erklärung als Fenster oben; es bleibt, bis ein Tipp es schließt
+	# Kampf lesbar (E2, Chef 08.12., 16:24 über Sokrates; unten wie jedes Erklärfenster, Chef 08.12., 17:2x): im ersten Kampf mit
+	# Kerben, sobald der Held wählt, einmal je Spielstand die Erklärung; sie bleibt, bis ein Tipp sie schließt
 	if kerbe != null and not kampfort.flaggen.has(HINWEIS_KERBEN) and kerbe.waehlender() != null and kerbe.text("erster_kampf") != "":
 		kampfort.flaggen[HINWEIS_KERBEN] = true
 		show_tip(kerbe.text("erster_kampf"), true)
@@ -1385,8 +1385,9 @@ func _set_pick(p: String, arg = null) -> void:
 	_build_orders()
 
 
-## [oben] (Kampf lesbar E2): oben in der Szene, unter den Namen, ohne Uhr; nur ein Tipp schließt es
-func show_tip(text: String, oben := false) -> void:
+## [bleibt] (Kampf lesbar E2): an derselben Stelle wie jedes Erklärfenster, aber ohne Uhr; nur ein Tipp schließt es (Chef 08.12.,
+## 17:2x: „Fenster nach unten“)
+func show_tip(text: String, bleibt := false) -> void:
 	# 536 (Chef 04.11., 16:56: „Das erste Fenster … war riesig … Die anderen waren dann okay“; namen_536: erstes 6445 px hoch,
 	# zweites 175 px): der Text kam, solange das Fenster noch 0 breit war, und brach nach jedem Wort um; erst die Breite, dann der Text
 	var vs: Vector2 = get_viewport().get_visible_rect().size
@@ -1398,10 +1399,8 @@ func show_tip(text: String, oben := false) -> void:
 	tip.size = Vector2(vs.x - 16 * dp, 0)
 	if _a833():     # 833 A: über den Schaltern Würfel und Raster (40 dp), nicht auf ihnen
 		tip.position.y = kampfort.scene_rect().size.y - 56 * dp - tip.get_combined_minimum_size().y
-	if oben:
-		tip.position.y = 44 * dp
 	tip_nr += 1
-	if oben:
+	if bleibt:
 		return
 	var nr := tip_nr     # die Uhr eines früheren Fensters schließt nicht das neue
 	get_tree().create_timer(6.0).timeout.connect(func(): if nr == tip_nr: tip_schliessen())
