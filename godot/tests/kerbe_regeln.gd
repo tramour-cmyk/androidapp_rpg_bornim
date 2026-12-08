@@ -551,6 +551,14 @@ func _erzwungen() -> void:
 	m._take_log()
 	m.gk.gegner_zug()
 	ok("70", h.hp == h.max_hp and _texte(m).any(func(x): return "knurrt" in x or "bleckt" in x or "Biss" in x), "wer nicht beißt, knurrt (Zeile)")
+	# (82) Kroggs Prankenhieb sagt sich wie alt als „paw“ an: daran spielt das Bild die Pranke (figur.gd, aufschlag_2024, stiel_2024)
+	var hp := _held()
+	var mp := _kampf(hp, ["bugbear"])
+	Mars.test_gegnerzug = "paw"
+	mp.gk.planen()
+	Mars.test_gegnerzug = ""
+	var ansage = mp.intents.get(mp.all[1].id)
+	ok("82", String(mp.all[1].gl.plan.art) == "prankenhieb" and ansage != null and String(ansage[0].id) == "paw", "erzwungener Prankenhieb: Ansage „paw“")
 	# (82) der Held weicht dem nächsten Angriff aus
 	var h2 := _held()
 	var m2 := _kampf(h2, ["wolf"])

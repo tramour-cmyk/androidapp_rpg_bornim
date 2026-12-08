@@ -719,6 +719,8 @@ func _absicht(p: Dictionary, kraft := false) -> Dictionary:
 			a = m.I_CALL
 		"sturz":
 			a = m.I_BITE
+		"prankenhieb":     # wie alt (Mars._pick_intent): das Bild spielt daran Kroggs Pranke (figur.gd 3737, aufschlag_2024)
+			a = m.I_PAW
 		_:
 			a = (m.I_POUNCE if bool(p.get("springt", false)) else m.I_HEAVY) if p.zeigt_gross else m.I_SLASH
 	a = a.duplicate()
