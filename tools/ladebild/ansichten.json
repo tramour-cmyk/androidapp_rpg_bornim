@@ -1,0 +1,124 @@
+{
+ "regie": {
+  "minuten": 1380,
+  "fov": 55,
+  "tusche_breite": 1.8,
+  "tusche_dick": 1.3,
+  "insel_kraft": 1.6,
+  "laterne_kraft": 4.0,
+  "laterne_reich": 7.0,
+  "laterne_abfall": 1.2,
+  "belichtung": 1.15,
+  "himmel": true,
+  "mond": [
+   0.3,
+   0.35,
+   -0.88
+  ]
+ },
+ "ansichten": [
+  {
+   "name": "dorf_bruecke",
+   "ort": "village",
+   "kachel": [
+    17,
+    29
+   ],
+   "auge": [
+    16.6,
+    1.5,
+    30.6
+   ],
+   "blick": [
+    18.6,
+    1.3,
+    21.0
+   ]
+  },
+  {
+   "name": "schenke_herd",
+   "ort": "inn",
+   "kachel": [
+    4,
+    6
+   ],
+   "auge": [
+    6.6,
+    1.6,
+    6.6
+   ],
+   "blick": [
+    3.6,
+    0.7,
+    1.2
+   ],
+   "himmel": false
+  },
+  {
+   "name": "wald_feuer",
+   "ort": "forest",
+   "kachel": [
+    13,
+    11
+   ],
+   "auge": [
+    14.2,
+    1.5,
+    12.4
+   ],
+   "blick": [
+    11.0,
+    0.8,
+    8.6
+   ],
+   "mond": [
+    -0.5,
+    0.3,
+    -0.8
+   ]
+  },
+  {
+   "name": "tiefer_wald_ruine",
+   "ort": "deep_forest",
+   "kachel": [
+    26,
+    32
+   ],
+   "auge": [
+    26.8,
+    1.5,
+    32.8
+   ],
+   "blick": [
+    23.0,
+    0.9,
+    29.0
+   ],
+   "mond": [
+    -0.4,
+    0.35,
+    -0.85
+   ]
+  },
+  {
+   "name": "hoehle_feuer",
+   "ort": "cave",
+   "kachel": [
+    18,
+    16
+   ],
+   "auge": [
+    19.6,
+    1.6,
+    17.4
+   ],
+   "blick": [
+    15.0,
+    0.8,
+    13.4
+   ],
+   "himmel": false,
+   "tiere": false
+  }
+ ]
+}

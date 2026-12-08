@@ -1,10 +1,14 @@
 extends SceneTree
-# 4.1/4.5 Ladebild je Ort (Chef 07.12., 20:39–20:44; Weg Chef 08.12., 09:32 über Sokrates: in Godot ohne Bildschirm aus der Spielwelt,
-# Tusche des Spiels): knipst Ansichten aus der Spielwelt auf Augenhöhe mit freier Kamera (Perspektive), ohne Held und Knöpfe.
-# Die Ansichten stehen in einer JSON-Datei (Liste): {"name", "ort", "kachel": [x, y], "auge": [x, h, z], "blick": [x, h, z],
-# "fov", "minuten"}; auge und blick in Kacheln (x, z) und Metern (h).
-# Aufruf im Ordner godot: xvfb-run -a godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 1080x1200 \
-#   -s res://tests/ladebild_probe.gd -- --ansichten=<datei.json> --aus=<ordner>
+# 4.1/4.5 Ladebild je Ort (Chef 07.12., 20:39–20:44; Weg Chef 08.12., 09:32, Gestaltung D 10:49 über Sokrates): knipst Ansichten
+# aus der Spielwelt auf Augenhöhe mit freier Kamera (Perspektive), ohne Held, Knöpfe und Kartennebel, mit der Tusche des Spiels.
+# Bildregie nur hier, das Spiel bleibt unverändert: Nachthimmel mit Mond (das Spiel blickt von oben), Laternenlicht mit Schatten,
+# Lichtinseln am Boden kräftiger, Tusche kräftiger (Chef 10:49), Belichtung. Alle Zahlen in der Datei der Ansichten
+# (tools/ladebild/ansichten.json): "regie" gilt für alle, jede Ansicht darf einzelne Werte überschreiben.
+# Ansicht: {"name", "ort", "kachel": [x, y], "auge": [x, h, z], "blick": [x, h, z], "fov", "minuten"}; auge und blick in Kacheln
+# (x, z) und Metern (h).
+# Aufruf im Ordner godot (nach tools/godot/bau_am_rechner.py --cache --laden; project.godot danach mit git checkout zurück):
+#   xvfb-run -a godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 1080x1200 \
+#   -s res://tests/ladebild_probe.gd -- --ansichten=<datei.json> --aus=<ordner> [--nur=<name,…>]
 
 var spiel
 
@@ -15,22 +19,28 @@ func _initialize() -> void: _lauf.call_deferred()
 func _lauf() -> void:
 	var datei := ""
 	var aus := ""
+	var nur := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ansichten="): datei = a.substr(12)
 		if a.begins_with("--aus="): aus = a.substr(6)
+		if a.begins_with("--nur="): nur = a.substr(6).split(",")
 	DirAccess.make_dir_recursive_absolute(aus)
-	var ansichten: Array = JSON.parse_string(FileAccess.get_file_as_string(datei))
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(datei))
 	spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
 	Testmodus.alles_sichtbar = true   # kein Kartennebel: das Bild zeigt den Ort, nicht was der Held gesehen hat
-	for v in ansichten:
+	for a0 in d["ansichten"]:
+		var v: Dictionary = (d.get("regie", {}) as Dictionary).duplicate()
+		v.merge(a0, true)
+		if not nur.is_empty() and not String(v["name"]) in nur: continue
 		spiel.zustand.minuten = int(v.get("minuten", 23 * 60))
 		var k: Array = v["kachel"]
 		spiel.betrete(String(v["ort"]), Vector2i(int(k[0]), int(k[1])), String(v.get("richtung", "UP")))
 		await create_timer(1.5).timeout
 		for c in spiel.find_children("*", "CanvasLayer", true, false): c.visible = false
 		spiel.held.visible = false
+		if not bool(v.get("tiere", true)) and spiel.herde: spiel.herde.visible = false   # Gegner und Tiere aus dem Bild
 		var nacht: float = 1.0 - spiel.tageslicht(spiel.zustand.minuten)
 		spiel.licht.ziel = nacht
 		spiel.licht.stelle(nacht)
@@ -39,48 +49,57 @@ func _lauf() -> void:
 		kam.ziel = null
 		kam.projection = Camera3D.PROJECTION_PERSPECTIVE
 		kam.keep_aspect = Camera3D.KEEP_HEIGHT
-		kam.fov = float(v.get("fov", 50.0))
+		kam.fov = float(v.get("fov", 55.0))
 		kam.near = 0.1
 		kam.far = 200.0
 		kam.size = float(v.get("breite_m", 6.0))   # Tusche: Bildbreite in Metern (zoomdick)
 		var ts := Karte.TS
 		var a: Array = v["auge"]
 		var b: Array = v["blick"]
-		kam.position = Vector3(float(a[0]) * ts, float(a[1]), float(a[2]) * ts)
-		kam.look_at(Vector3(float(b[0]) * ts, float(b[1]), float(b[2]) * ts))
-		await create_timer(2.5).timeout
-		kam.position = Vector3(float(a[0]) * ts, float(a[1]), float(a[2]) * ts)
-		kam.look_at(Vector3(float(b[0]) * ts, float(b[1]), float(b[2]) * ts))
+		var auge := Vector3(float(a[0]) * ts, float(a[1]), float(a[2]) * ts)
+		var ziel := Vector3(float(b[0]) * ts, float(b[1]), float(b[2]) * ts)
 		regie(v, nacht)
-		if OS.get_environment("LB_OHNE") == "nebel" and spiel.nebel and spiel.nebel.flaeche: spiel.nebel.flaeche.visible = false
-		if OS.get_environment("LB_OHNE") == "tusche":
-			for q in kam.get_children(): if q is MeshInstance3D: q.visible = false
-		await process_frame
-		await process_frame
+		await create_timer(2.5).timeout
+		kam.position = auge
+		kam.look_at(ziel)
 		var e: Environment = spiel.licht.env
-		print("LADEBILD lampen ", spiel.gebiet.lampen.map(func(o): return [o.global_position, o.visible, o.is_visible_in_tree(), o.light_cull_mask]), " kam ", kam.global_position)
-		print("LADEBILD env ", e.background_mode, " ", e.sky != null, " kontrast ", e.adjustment_contrast, " hell ", e.adjustment_brightness, " saett ", e.adjustment_saturation, " exp ", e.tonemap_exposure, " lampe ", spiel.gebiet.lampen.map(func(o): return o.light_energy))
+		e.tonemap_exposure = float(v.get("belichtung", 1.0))
+		if not bool(v.get("nebel", true)) and spiel.nebel and spiel.nebel.flaeche: spiel.nebel.flaeche.visible = false
+		await process_frame
+		await process_frame
+		print("LADEBILD ", v["name"], " grafik ", Grafik.aktiv, " kam ", kam.global_position)
 		await spiel.knips("%s/%s.png" % [aus, v["name"]])
 	quit(0)
 
 
 func regie(v: Dictionary, nacht: float) -> void:
 	var vp: Viewport = spiel.get_viewport()
-	print("LADEBILD grafik ", Grafik.aktiv, " atlas ", vp.positional_shadow_atlas_size)
-	vp.positional_shadow_atlas_size = 4096   # Schatten der Laternen (Punktlichter)
+	vp.positional_shadow_atlas_size = int(v.get("schattenatlas", 4096))   # Schatten der Laternen (Punktlichter)
 	vp.positional_shadow_atlas_16_bits = true
-	himmel(spiel.licht.env, v)
-	# Bildregie wie im Intro (warme Kegel unter den Laternen, Signatur 1): im Spiel nur ein kleiner Hof (gebiet.gd baue_lampen)
-	for o in spiel.gebiet.lampen:
-		var r := OmniLight3D.new()   # eigenes Licht auf alle Schichten (auch Boden), nur fürs Bild
+	if bool(v.get("himmel", true)): himmel(spiel.licht.env, v)
+	else: spiel.licht.env.background_mode = Environment.BG_COLOR   # Raum, Höhle: Schwarz wie im Spiel
+	# Tusche kräftiger als im Spiel (Chef 08.12., 10:49): Faktoren auf Breite und Dicke der Linie (kamera.gd tusche_flaeche)
+	for m in spiel.kamera.tusche_mats:
+		if not m.has_meta("px0"):
+			m.set_meta("px0", m.get_shader_parameter("px")); m.set_meta("dick0", m.get_shader_parameter("dick"))
+		m.set_shader_parameter("px", float(m.get_meta("px0")) * float(v.get("tusche_breite", 1.0)))
+		m.set_shader_parameter("dick", float(m.get_meta("dick0")) * float(v.get("tusche_dick", 1.0)))
+	# Lichtinseln am Boden (boden.gdshader): Laternenschein auf dem Weg als Blickfang (Chef 10:49)
+	var g = spiel.gebiet
+	for m in [g.boden, g.halme]:
+		if m: m.set_shader_parameter("insel_kraft", float(v.get("insel_kraft", 0.6)))
+	# warme Kegel unter den Laternen mit Schatten (Signatur 1): im Spiel nur ein kleiner Hof (gebiet.gd baue_lampen)
+	for o in g.lampen:
+		var r := OmniLight3D.new()
 		r.light_color = o.light_color
-		r.light_energy = float(v.get("laterne_kraft", 4.0)) * nacht
+		r.light_energy = float(v.get("laterne_kraft", 3.0)) * nacht
 		r.omni_range = float(v.get("laterne_reich", 6.0))
-		r.omni_attenuation = 1.2
+		r.omni_attenuation = float(v.get("laterne_abfall", 1.2))
 		r.shadow_enabled = true
 		r.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # Würfelschatten löschen das Licht hier ganz (Rechner, mobile)
-		spiel.gebiet.add_child(r)
+		g.add_child(r)
 		r.global_position = o.global_position
+
 
 ## Nachthimmel mit Mond und Sternen wie im Intro (Gegenlicht kalt, Signatur 2); das Spiel blickt von oben und hat keinen Himmel
 const HIMMEL := """
