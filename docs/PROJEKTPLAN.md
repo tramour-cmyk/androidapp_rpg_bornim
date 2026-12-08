@@ -151,7 +151,7 @@ Schätzung = offene, nicht ruhende, nicht gebaute Vorgänge × Median der Kosten
 - [ ] **4.10** W · **Durchgespielt:** der Chef spielt Kapitel 1 einmal ganz durch und sagt „gut“ (Prüfer: Chef).
 
 **Stufe 5 · marktreif** (338; Prüfung: Kapitel 1 öffentlich im Play Store)
-- [ ] **5.1** S · Store-Seite, Texte und Bilder (Homer, Sokrates); Impressum (Datenschutzseite online, 252); Gewerbeschein und Preis (142, 45); Repo privat (109); 12 Tester, geschlossener Test 14 Tage, Prüfung durch Google. Vorlauf (142, 109, 142.3) läuft schon jetzt daneben, weil er lange dauert. · Stand: in Arbeit · Vorgänge: 45, 109, 142, 142.3, 142.4, 622, 780
+- [ ] **5.1** S · Store-Seite, Texte und Bilder (Homer, Sokrates); Impressum (Datenschutzseite online, 252); Gewerbeschein und Preis (142, 45); Repo privat (109); 12 Tester, geschlossener Test 14 Tage, Prüfung durch Google. Vorlauf (142, 109, 142.3) läuft schon jetzt daneben, weil er lange dauert. · Stand: in Arbeit · Vorgänge: 45, 109, 142, 142.3, 142.4, 622, 780 · **Bilder (Chef 08.12., 11:1x):** eine Auswahl der Ladebilder aus 4.5 nach deren Abnahme auch auf die Webseite (bornwire.de, Seite zum Spiel) und in den Store; vorher je Kaufpaket im Bild belegen, dass Werbebilder aus eigenen Renderings erlaubt sind (Regel 6).
 
 **Stufe 6 · SRD im Code abgelöst** (nach dem Marktstart; der Spieler sieht es nicht)
 - [ ] **6.1** G · Auch im Code keine SRD-Werte mehr, der Lizenzhinweis „SRD 5.1 · CC BY 4.0“ entfällt; `regelcheck` ohne Treffer (446).
