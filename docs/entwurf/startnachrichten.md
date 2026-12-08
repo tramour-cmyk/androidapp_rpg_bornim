@@ -2,7 +2,7 @@
 
 Kopieren, wenn die Sitzung dran ist. Nicht vorher starten. Nr. 1 bekommt vor dem Start Kopf, Profil, Grenzen, Zweig und Abschluss wie Nr. 2. Jede Startnachricht enthält den Abschnitt ABSCHLUSS (Chef 08.12., 11:4x).
 
-**Namen (Chef 08.12., 18:2x: Sitzungsnamen zu sperrig):** Jede neue Sitzung heißt nach der deutschen Buchstabiertafel, der Reihe nach: Anton, Berta, Cäsar, Dora, Emil, Friedrich, Gustav, Heinrich, Ida, Julius, Kaufmann, Ludwig, Martha, Nordpol, Otto, Paula, Quelle, Richard, Samuel, Theodor, Ulrich, Viktor, Wilhelm, Xanthippe, Ypsilon, Zacharias; danach von vorn. Der Name ist der Sitzungstitel, der Auftrag steht in der ersten Zeile: „Du bist die Sitzung „Anton“ (Auftrag: …)“. Vergeben: Anton → Tests sichten (Nr. 4).
+**Namen (Chef 08.12., 18:2x: Sitzungsnamen zu sperrig):** Jede neue Sitzung heißt nach der deutschen Buchstabiertafel, der Reihe nach: Anton, Berta, Cäsar, Dora, Emil, Friedrich, Gustav, Heinrich, Ida, Julius, Kaufmann, Ludwig, Martha, Nordpol, Otto, Paula, Quelle, Richard, Samuel, Theodor, Ulrich, Viktor, Wilhelm, Xanthippe, Ypsilon, Zacharias; danach von vorn. Sitzungstitel ist Name und Thema, z. B. „Anton Tests sichten“ (Chef 08.12., 18:2x); in jeder Nachricht nennt sich die Sitzung so. Vergeben: Anton → Tests sichten (Nr. 4).
 
 ## 1. Raum und Flucht — erst, wenn Kampf auf `main` ist
 
@@ -131,7 +131,7 @@ Melde dich zuerst mit Schritt 1 und 2 und dem Ergebnis, nicht mit einer Ankündi
 ## 4. Tests sichten — jetzt startbar (Sokrates 08.12., 18:2x; Chef 09:48)
 
 ```
-Du bist die Sitzung „Anton“ (Auftrag: Tests sichten). Nenn dich in jeder Nachricht so: „**Anton** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
+Du bist die Sitzung „Anton Tests sichten“. Nenn dich in jeder Nachricht so: „**Anton Tests sichten** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
 
 Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py, notiz.sh oder meldung.sh. Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat.
 
