@@ -1,6 +1,6 @@
 # Startnachrichten für die nächsten Sitzungen (Sokrates, 07.12.)
 
-Kopieren, wenn die Sitzung dran ist. Nicht vorher starten. Nr. 1 bekommt vor dem Start Kopf, Profil, Grenzen und Zweig wie Nr. 2.
+Kopieren, wenn die Sitzung dran ist. Nicht vorher starten. Nr. 1 bekommt vor dem Start Kopf, Profil, Grenzen, Zweig und Abschluss wie Nr. 2. Jede Startnachricht enthält den Abschnitt ABSCHLUSS (Chef 08.12., 11:4x).
 
 ## 1. Raum und Flucht — erst, wenn Kampf auf `main` ist
 
@@ -60,6 +60,13 @@ ZWEIG, TEST, MAIN
 - Bekannt rot, nicht deins: biss_1284, biss_2071, wolf_mess_438, wege_15894, dreh_1072, tod_ragdoll_1215, kerbe_930, kerbe_arena_2152, kerbe_rechnung_930. Alles andere Rote meldest du.
 - Nach main kommt nur, was der Chef gebilligt hat, und nur nach grünem Test.
 - Bestand „In Gebrauch“ für jedes eingebaute Kaufteil nachtragen (wie Marktplatz, d0e8d92).
+
+ABSCHLUSS (bevor du „fertig“ meldest)
+- Projektplan: Stand je Punkt mit der Abnahme des Chefs (Wortlaut, Uhrzeit, Bild/Film/Build) und Commit auf main eintragen; Teilhaken setzen, wo der Chef abgenommen hat; was offen bleibt, als „offen“ dazuschreiben. Nur Doku, direkt auf main, [skip ci].
+- Funde außerhalb des Auftrags stehen im Projektplan beim passenden Punkt, nicht nur im Chat.
+- Bestand „In Gebrauch“ für jedes eingebaute Kaufteil nachgetragen.
+- Zweig ganz in main, nichts ungesichert außer der Änderung an godot/project.godot.
+- Dann melde in einer Nachricht: „archivierbar“, mit den Commits.
 
 Melde dich zuerst mit Schritt 1 und 2 und dem Ergebnis, nicht mit einer Ankündigung.
 ```
