@@ -85,6 +85,8 @@ func _blows(two: bool, extra: Array, order: Array, drawn := false) -> int:
 	mars.act(o)
 	var n := 0
 	for e in heard:
+		if n > 0 and str(e.get("cue")) in ["KERBE_WACHSCHUSS", "KERBE_GEGENSCHLAG"]:     # mit Kerben: die Antwort im Gegnerzug (DESIGN-GLUT Regel 7) ist kein Hieb des eigenen Zugs
+			break
 		if e.actor == "hero" and Mars.ist_angriff(e.roll):
 			n += 1
 		elif e.actor != null and e.actor != "hero" and n > 0:     # 702 C: Zeilen ohne Täter (Blutung) zählen nicht als fremder Zug

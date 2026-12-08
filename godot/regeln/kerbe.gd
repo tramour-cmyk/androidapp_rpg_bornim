@@ -339,6 +339,8 @@ func _grenze_t(von: Vector2, nach: Vector2, x: RefCounted, po: Vector2, o: RefCo
 
 ## [x] setzt sich von [von] ab, bis die Lücke nah + ein Feld ist (fern), nie näher heran
 func _auf_fern(x: RefCounted, von: RefCounted) -> void:
+	if x.gegriffen_von != "":     # 870.5 Griff wie alt (Mars._leap_forward): kommt nicht vom Fleck
+		return
 	var px := Arena.punkt(m, x)
 	var pv := Arena.punkt(m, von)
 	var d := px - pv
@@ -414,10 +416,11 @@ func aufnehmen(f: RefCounted) -> void:
 func beginnen(r: Callable) -> void:
 	react = r
 	_einrichten()
-	m.started = true
+	m._eroeffnung_zeilen()     # wie alt (Mars._opening): Leben zu Beginn, Zeilen „außer Atem“, „gut gestärkt“
 	m._smoke_bundle()
 	var foes: Array = m.all.filter(func(f): return f.side == "FOES")
-	if not foes.is_empty() and foes[0].gl.ueb and bool(m._ueberfall().get("gegner_zuerst", false)):
+	# Gegner zuerst: Merkmal Überfall (Regel 4) oder Hinterhalt wie im alten Kampf (Mars.start, AMBUSHED)
+	if not foes.is_empty() and ((foes[0].gl.ueb and bool(m._ueberfall().get("gegner_zuerst", false))) or m.opening == "AMBUSHED"):
 		planen()
 		gegner_zug()
 	_neue_runde()
@@ -550,6 +553,7 @@ func rest_nach_tun(f) -> int:
 ## Mars.act im Kerbensystem: [plan] des Zugs von [f] (vorschlag), dann weiter bis zur nächsten Wahl der Gruppe
 func handeln(f, plan: Dictionary) -> void:
 	var angesagt: Array = m.flucht_offen.keys()     # 1589.2: Fluchten, die schon vor diesem Zug angesagt waren
+	m._haltungen_enden(f)     # wie alt (Mars._perform): Beistand zählt, Auf Abstand, Schildwall und Griff enden am eigenen Zug
 	if String(plan.get("tun", "")) == WURF:
 		_wurf(f, plan)
 	else:
@@ -612,6 +616,11 @@ func planen() -> void:
 			Ms.test_gegnerzug = ""
 			Ms.test_erzwungen.append("heavy")
 			p.art = "schlag"
+			p.gross = true
+		if Ms.test_gegnerzug == "paw" and Ms.art_of(g.monster) == Ms.KROGG and gl >= int(P["prankenhieb_kosten"]):     # 1603 wie alt (Mars._pick_intent)
+			Ms.test_gegnerzug = ""
+			Ms.test_erzwungen.append("paw")
+			p.art = "prankenhieb"
 			p.gross = true
 		p.zeigt_gross = p.gross
 		if art in T["arten"] and g.gl.anfuehrer and p.art in ["schlag", "schuss", "anlegen"] and m.dice.randf() < float(T["anteil"]):
@@ -1180,6 +1189,8 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		g.has_hit = true
 		m._say(m.fmt(m.MSG1232_RAUCH, m.lang, [g.name(m.lang)]), g.id, t.id, 0, ["BRS", 0, 0, 0, false, 0, false, false])
 		return null
+	if m._abstand_gegenstoss(g, t):     # 870.5 wie alt (Mars._strike): Auf Abstand, der Nahkämpfer läuft zuerst in die Spitze
+		return null
 	var wehr := false
 	if wehr_hilft and int(t.gl.bereit) > 0 and t.gl.haltung == WEHR:     # Regel 7: Wehr
 		t.gl.bereit -= 1
@@ -1206,7 +1217,12 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 	var chance := Brs.trefferchance(float(g.b.angriff), float(abw[1]), bonus)
 	var z: float = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
-	if z >= chance:
+	var Ms = m.get_script()
+	if Ms.test_ausweichen and t.id == "hero":     # 1020.2 C wie alt (Mars._strike): der Held weicht dem nächsten Angriff aus
+		Ms.test_ausweichen = false
+		Ms.test_erzwungen.append("ausweichen")
+		info[4] = false
+	if not bool(info[4]):
 		m._say(m.fmt(m.wolf(g, "MSG279_WOLFMISSES", "MSG72_MISSES"), m.lang, [g.name(m.lang), t.name(m.lang)]), g.id, t.id, 0, info)
 		return null
 	var anteil := 1.0
@@ -1217,8 +1233,13 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 			intent.ring = true
 			intent.wehr = wehr
 			intent.ring_faktor = _f("wehr_ring_faktor") if wehr else 1.0
+			if not m.gesehen.has(m.GESEHEN_RING) and m._selbst_gesteuert(t.id):     # 785.12 wie alt (Mars._say_announce): der erste Ring erklärt das Zeichen
+				m.gesehen[m.GESEHEN_RING] = true
+				m._say(m.MSG219_ERSTER[m.lang], null, null, 0, null, false, false, "RING_ERSTER")
 			var r := String(m.GOOD) if m._piloted(t) else String(m._ring(react, t, intent))     # R1 (Chef 08.12., 16:24): der Autopilot nimmt ihn gut, wie alt (Mars._lineup_attack)
 			anteil = float(ANTEIL.get(r, 1.0))
+			if r == String(m.GOOD) and schaden:     # 72.11 wie alt (Mars._strike): Zeile zum guten Ring
+				m._say(m.fmt(m.pick("MSG72_GOOD"), m.lang, [t.name(m.lang)]), t.id)
 			if anteil == 0.0:
 				_gold(t, true)
 		else:
@@ -1235,6 +1256,9 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
 		var n := int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz))
 		m._hurt(t, n, g.id, m.fmt(m.wolf(g, "MSG279_WOLFHITS", "MSG72_HITS"), m.lang, [g.name(m.lang), t.name(m.lang), n]), info, true)
+		# Sonderregel beim Treffer wie alt (Mars._foe_wounds): Gift, Blendung, Blutung, Lähmung; der Überfall betäubt nach Regel 4 (gegner_zug)
+		if m.statuses and m.outcome == "ONGOING" and t.standing() and g.monster != null and str(g.monster.get("special", "")) != "SURPRISE_ATTACK":
+			m._foe_wounds(g, t)
 	if offen and t.side == "PARTY":
 		m._eingebung("offen")     # [1367.offen], einmal je Spielstand
 	_gold(t)
@@ -1273,6 +1297,8 @@ func _fert_von(f, _tun: String) -> String:
 ## Weg: in jedem Stück in Schussweite der Wachschuss (an der Grenze der Schussweite oder am Anfang des Stücks), an der Grenze der
 ## Reichweite der Gegenschlag (g.gl.gs_im_weg); tötet die Antwort oder lässt sie taumeln (Regel 8, 19), bricht der Angriff ab
 func _heran(g, f, kerbe: int, frei_: int) -> int:
+	if g.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
+		return kerbe
 	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
 		if frei_ > 0:
 			frei_ -= 1
@@ -1334,6 +1360,8 @@ func gegner_zug() -> void:
 			if m._flucht_bereit(g):
 				m._fort(g)
 			continue
+		if m._test_zug(g):     # 1020.2 C wie alt (Mars._foe_turn): der Probekampf erzwingt Reihe oder Flucht
+			return
 		var kerbe := int(g.gl.kerben)
 		g.gl.gs_im_weg = false
 		g.gl.abgebrochen = false
@@ -1429,6 +1457,10 @@ func gegner_zug() -> void:
 				if auf_held(g, f) != null and g.gl.umr and m.dice.randf() < float(UM["chance_bei_treffer"]):
 					f.gl.liegt = true
 					f.gl.minus += 1
+			else:     # 399.2b wie alt (Mars._foe_turn): der Jungwolf knurrt, wagt aber keinen Biss
+				m._say(m.fmt(m.pick("MSG399_GROWLS"), m.lang, [g.name(m.lang)]), g.id, null, 0, null, false, false, "GROWLS")
+		if not g.standing() or m.outcome != "ONGOING":     # am Gegenstoß gefallen (Auf Abstand)
+			continue
 		if art == "Riesenfledermaus" and kerbe >= 1:     # löst sich
 			_auf_fern(g, f)
 			kerbe -= _i("schritt")

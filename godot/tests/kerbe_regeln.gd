@@ -18,6 +18,7 @@ var fehler := 0
 var gut := 0
 var ring_antwort := Mars.NONE
 var K0 := {}
+var start_texte := []
 
 
 func _initialize() -> void:
@@ -27,7 +28,7 @@ func _initialize() -> void:
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
-	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen]:
+	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -86,8 +87,9 @@ func _kampf(h, ids: Array, o := {}) -> Mars:
 	m.kerbe = true
 	m.fed = bool(o.get("satt", false))
 	ring_antwort = String(o.get("ring", Mars.NONE))
+	start_texte = []
 	if bool(o.get("start", false)):
-		m.start(_react())
+		start_texte = m.start(_react()).map(func(e): return String(e.text))
 	else:
 		m.gk = Kerbe.new(m)
 		m.gk.react = _react()
@@ -414,3 +416,140 @@ func _gegenwirkungen() -> void:
 		b.append(vor - hx.hp)
 		zeile = _texte(mx).any(func(x): return "wittert" in x)
 	ok("14", b[1] > b[0] and absf(b[1] - b[0] * float(G["blut_schaden"])) <= 1.0 and zeile, "der Blutflügler schlägt den Blutenden härter (%d → %d), Zeile" % [b[0], b[1]])
+
+
+# ---------------------------------------------------------------- Sonderregel beim Treffer eines Gegners (9)
+
+## wie viele von 40 Helden nach einem sicheren Treffer eines Wildschweins mit der Sonderregel [sonder] den Zustand [st] tragen
+func _wunden(sonder: String, st: String, volk := "Mensch") -> int:
+	var n := 0
+	for i in 40:
+		var h := _held({"volk": volk})
+		var m := _kampf(h, ["boar"], {"seed": 1 + i * 7919})
+		m.all[1].monster.special = sonder
+		_treffer(1)
+		m.gk.auf_held(m.all[1], h)
+		_treffer(-1)
+		n += 1 if h.status.has(st) else 0
+	return n
+
+
+func _sonder() -> void:
+	var ohne := _wunden("NONE", "POISON") + _wunden("NONE", "BLIND") + _wunden("NONE", "BLEED") + _wunden("NONE", "STUN")
+	ok("9", ohne == 0, "ohne Sonderregel kein Zustand (%d)" % ohne)
+	var gift := _wunden("POISON", "POISON")
+	ok("9", gift > 0, "Gift beim Treffer (%d von 40 nach der Abwehrprobe)" % gift)
+	var blind := _wunden("EVASIVE", "BLIND")
+	ok("9", blind > 0 and blind < 20, "Blendung bei einem Teil der Treffer (%d von 40)" % blind)
+	var blut := _wunden("BLOOD_DRAIN", "BLEED")
+	ok("9", blut > 3 and blut < 25, "Blutung bei etwa 30 %% der Treffer (%d von 40)" % blut)
+	var lahm := _wunden("PARALYZE", "STUN")
+	var elf := _wunden("PARALYZE", "STUN", "Elf")
+	ok("9", lahm > 0 and elf == 0, "Lähmung beim Treffer (%d von 40), Elfen nie (%d)" % [lahm, elf])
+
+
+# ---------------------------------------------------------------- Eröffnung (17, 23)
+
+func _eroeffnung() -> void:
+	_treffer(1)
+	var h := _held()
+	var m := _kampf(h, ["wolf"], {"start": true, "opening": "AMBUSHED", "satt": true, "atemlos": true})
+	ok("17", h.hp < h.max_hp and m.gk.runde == 1, "Hinterhalt: der Gegner schlägt vor dem ersten Zug des Helden (Leben %d von %d)" % [h.hp, h.max_hp])
+	ok("23", start_texte.any(func(x): return "gut gestärkt" in x) and start_texte.any(func(x): return "keuchend" in x),
+		"Zeilen zu Beginn: gut gestärkt, außer Atem")
+	ok("23", m.hp_start.has("hero") and m.started, "Leben zu Kampfbeginn gemerkt")
+	var h2 := _held()
+	_kampf(h2, ["wolf"], {"start": true})
+	ok("17", h2.hp == h2.max_hp, "ohne Hinterhalt beginnt der Held")
+
+
+# ---------------------------------------------------------------- Haltungen der Kampfhandlungen (34, 35, 37)
+
+func _haltungen() -> void:
+	# (34) am eigenen Zug: Beistand zählt, Auf Abstand, Schildwall und Griff enden
+	_treffer(0)
+	var h := _held()
+	var m := _kampf(h, ["wolf"])
+	var g = m.all[1]
+	h.beistand = 2
+	h.abstand = true
+	h.schildwall = true
+	g.gegriffen_von = h.id
+	m.gk.planen()
+	m.gk.zug_beginnen(h)
+	m.gk._wartet = [h]
+	m.gk.handeln(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
+	ok("34", h.beistand == 1 and not h.abstand and not h.schildwall and g.gegriffen_von == "", "am eigenen Zug zählt Beistand, Haltungen und Griff enden")
+	# (35) Auf Abstand: der Nahkämpfer läuft zuerst in die Spitze
+	_treffer(1)
+	var h2 := _held()
+	var m2 := _kampf(h2, ["wolf"])
+	h2.abstand = true
+	var r = m2.gk.auf_held(m2.all[1], h2)
+	ok("35", m2.all[1].hp < m2.all[1].max_hp and r != null and h2.hp < h2.max_hp, "Auf Abstand: der Wolf läuft in die Spitze (Leben %d von %d), dann beißt er" % [m2.all[1].hp, m2.all[1].max_hp])
+	var h3 := _held()
+	var m3 := _kampf(h3, ["wolf"], {"leben": 1})
+	h3.abstand = true
+	var r3 = m3.gk.auf_held(m3.all[1], h3)
+	ok("35", not m3.all[1].standing() and r3 == null and h3.hp == h3.max_hp, "fällt er an der Spitze, beißt er nicht")
+	# (37) Griff: der Gegriffene kommt nicht vom Fleck
+	var weg := []
+	for griff in [false, true]:
+		var hx := _held()
+		var mx := _kampf(hx, ["wolf"], {"fern": true})
+		var gx = mx.all[1]
+		gx.gegriffen_von = hx.id if griff else ""
+		mx.gk.planen()
+		gx.gl.plan = {"gross": false, "art": "schlag"}
+		var vor: Vector2 = mx.arena_punkte[gx.id]
+		mx.gk.gegner_zug()
+		weg.append(vor.distance_to(mx.arena_punkte[gx.id]))
+	ok("37", weg[0] > 0.1 and weg[1] == 0.0, "der Gegriffene kommt nicht vom Fleck (frei %.1f m, im Griff %.1f m)" % weg)
+
+
+# ---------------------------------------------------------------- Ring (27, 46)
+
+func _ring() -> void:
+	_treffer(1)
+	var h := _held()
+	var m := _kampf(h, ["goblin"], {"ring": Mars.GOOD})
+	m.gk.auf_held(m.all[1], h, 1.0, true)
+	var t := _texte(m)
+	ok("27", t.any(func(x): return x == Mars.MSG219_ERSTER[0]) and m.gesehen.has(Mars.GESEHEN_RING), "der erste Ring erklärt das Zeichen")
+	var gut_zeilen: Array = (m.TX["MSG72_GOOD"] as Array).map(func(x): return String(x[0]).replace("{0}", h.name(0)))
+	ok("46", t.any(func(x): return x in gut_zeilen), "guter Ring: Zeile")
+	m.gk.ringe = 0
+	m.gk.auf_held(m.all[1], h, 1.0, true)
+	ok("27", not _texte(m).any(func(x): return x == Mars.MSG219_ERSTER[0]), "beim zweiten Ring nicht mehr")
+
+
+# ---------------------------------------------------------------- Jungwolf knurrt (70), Testmenü erzwingt (82)
+
+func _erzwungen() -> void:
+	_treffer(1)
+	var h := _held()
+	var m := _kampf(h, ["wolf"])
+	m.gk.planen()
+	m.all[1].gl.plan = {"gross": false, "art": "schlag"}
+	m.all[1].gl.chance = 0.0
+	m._take_log()
+	m.gk.gegner_zug()
+	ok("70", h.hp == h.max_hp and _texte(m).any(func(x): return "knurrt" in x or "bleckt" in x or "Biss" in x), "wer nicht beißt, knurrt (Zeile)")
+	# (82) der Held weicht dem nächsten Angriff aus
+	var h2 := _held()
+	var m2 := _kampf(h2, ["wolf"])
+	Mars.test_erzwungen.clear()
+	Mars.test_ausweichen = true
+	var r = m2.gk.auf_held(m2.all[1], h2)
+	ok("82", r == null and h2.hp == h2.max_hp and not Mars.test_ausweichen and Mars.test_erzwungen.has("ausweichen"), "erzwungen: der Held weicht aus")
+	ok("82", m2.gk.auf_held(m2.all[1], h2) != null, "danach trifft der Gegner wieder")
+	# (82) alle Gegner fliehen
+	var h3 := _held()
+	var m3 := _kampf(h3, ["wolf", "wolf"])
+	m3.gk.planen()
+	Mars.test_gegnerzug = "flucht"
+	m3.gk.gegner_zug()
+	ok("82", m3.outcome == "WON" and m3.kein_lohn and Mars.test_gegnerzug == "" and h3.hp == h3.max_hp, "erzwungen: alle Gegner fliehen (%s)" % m3.outcome)
+	Mars.test_gegnerzug = ""
+	Mars.test_ausweichen = false
+	Mars.test_erzwungen.clear()
