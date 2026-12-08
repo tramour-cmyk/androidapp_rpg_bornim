@@ -2397,7 +2397,7 @@ func _free_foe_spot(back := false):
 ## des Probekampfs (1020.2 C) bleiben hier.
 func _pick_intent(foe: Fighter) -> Dictionary:
 	var id := art_of(foe.monster)
-	if (id == WOLF or id == DIRE_WOLF) and test_gegnerzug == "pounce":     # 1020.2 C
+	if not kerbe and (id == WOLF or id == DIRE_WOLF) and test_gegnerzug == "pounce":     # 1020.2 C; mit Kerben in kerbe.gd planen
 		test_gegnerzug = ""
 		test_erzwungen.append("pounce")
 		return I_POUNCE

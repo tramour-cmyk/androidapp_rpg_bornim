@@ -28,7 +28,7 @@ func _initialize() -> void:
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
-	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen]:
+	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen, _anspringen]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -559,4 +559,49 @@ func _erzwungen() -> void:
 	ok("82", m3.outcome == "WON" and m3.kein_lohn and Mars.test_gegnerzug == "" and h3.hp == h3.max_hp, "erzwungen: alle Gegner fliehen (%s)" % m3.outcome)
 	Mars.test_gegnerzug = ""
 	Mars.test_ausweichen = false
+	Mars.test_erzwungen.clear()
+
+
+# ---------------------------------------------------------------- Anspringen (68, 83; Chef 08.12., 22:50 „4A“)
+
+func _anspringen() -> void:
+	_treffer(1)
+	var erg := []
+	for ring in [Mars.NONE, Mars.PERFECT]:
+		var h := _held()
+		var m := _kampf(h, ["wolf"], {"ring": ring})
+		m.gesehen[Mars.GESEHEN_RING] = true
+		Mars.test_erzwungen.clear()
+		Mars.test_gegnerzug = "pounce"
+		m.gk.planen()
+		var ansage: Dictionary = m.intents[m.all[1].id][0]
+		m.gk.zug_beginnen(h)
+		var voll := int(h.gl.kerben)
+		m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": ""})
+		m._take_log()
+		m.gk.gegner_zug()
+		var log := m._take_log()
+		if ring == Mars.NONE:
+			ok("83", Mars.test_erzwungen.has("pounce") and Mars.test_gegnerzug == "", "erzwungen: der Wolf springt an")
+			ok("68", String(ansage.id) == "pounce" and bool(ansage.ring), "die Ansage heißt Anspringen und zeigt den Ring")
+			ok("68", bool(h.gl.liegt) and log.any(func(e): return e.cue == "POUNCED"), "der Treffer reißt um (Zeile)")
+			m.gk.planen()
+			var dran: bool = m.gk.zug_beginnen(h)
+			ok("68", dran and int(h.gl.kerben) == voll - 1 and m._take_log().any(func(e): return e.cue == "RISES" and not ("verloren" in String(e.text))),
+				"er steht im eigenen Zug auf und handelt, eine Kerbe weniger (%d statt %d)" % [int(h.gl.kerben), voll])
+			ok("68", not m.gk.kann_tauschen(h), "nach dem Aufstehen kein Platzwechsel (702 C)")
+			var c := []
+			for liegt in [false, true]:
+				h.gl.liegt = liegt
+				_treffer(-1)
+				m.gk.held_schlag(h, m.all[1], Kerbe.WAFFE, 0.0, 1.0, true)
+				_treffer(1)
+				c.append(int(m._take_log().filter(func(x): return x.roll != null)[0].roll[3]))
+			ok("68", c[1] == c[0] - int(absf(BrsKampf.nachteil())), "sein nächster Angriff mit Ungunst (%d → %d %%)" % [c[0], c[1]])
+			m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": ""})
+			m.gk.zug_beginnen(h)
+			ok("68", int(h.gl.kerben) == voll and m.gk.kann_tauschen(h), "im Zug danach wieder alle Kerben und Platzwechsel")
+		else:
+			ok("68", not bool(h.gl.liegt) and not log.any(func(e): return e.cue == "POUNCED"), "der perfekte Ring weicht dem Sprung aus")
+	Mars.test_gegnerzug = ""
 	Mars.test_erzwungen.clear()

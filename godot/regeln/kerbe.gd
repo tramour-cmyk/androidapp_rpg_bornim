@@ -474,6 +474,10 @@ func zug_beginnen(f) -> bool:
 		_marke(f, "", M_GESCHLAGEN, 99)
 		m._say(m.fmt(m.ST_STUNNED, m.lang, [f.name(m.lang)]), f.id)
 		return false
+	f.gl.aufgestanden = bool(f.gl.get("am_boden", false))
+	if f.gl.aufgestanden:     # 702 C wie alt (Mars._skip_to_choice): er steht auf und handelt gleich, nur ohne Platzwechsel
+		f.gl.am_boden = false
+		m._say(m.fmt(m.pick("MSG702_AUF" if m.sturz_zwischentext else "MSG702_RISES"), m.lang, [f.name(m.lang)]), f.id, null, 0, null, false, false, "RISES")
 	f.gl.kerben = zug_kerben(int(f.gl.minus), bool(f.gl.gold_jetzt))
 	f.gl.marken = []
 	for i in int(f.gl.kerben):
@@ -612,6 +616,12 @@ func planen() -> void:
 			if p.gross and art == "Krogg" and gl >= int(P["prankenhieb_kosten"]) and m.dice.randf() < float(P["prankenhieb"]):
 				p.art = "prankenhieb"
 		var Ms = m.get_script()
+		# Anspringen (Chef 08.12., 22:50 „4A“; DESIGN-AKTIONSPUNKTE 340): der große Schlag von Wolf und Grimmzahn heißt Anspringen und reißt um
+		p.springt = art in (w().get("anspringen_arten", []) as Array) and String(p.art) == "schlag"
+		if p.springt and Ms.test_gegnerzug == "pounce" and gl >= _i("gross_kosten"):     # 1020.2 C wie alt (Mars._pick_intent)
+			Ms.test_gegnerzug = ""
+			Ms.test_erzwungen.append("pounce")
+			p.gross = true
 		if Ms.test_gegnerzug == "heavy" and Ms.art_of(g.monster) == Ms.GRAK:     # 1020.2 C, 949: der Probekampf erzwingt Graks großen Schlag auch mit Kerben
 			Ms.test_gegnerzug = ""
 			Ms.test_erzwungen.append("heavy")
@@ -650,8 +660,11 @@ func _absicht(p: Dictionary, kraft := false) -> Dictionary:
 		"sturz":
 			a = m.I_BITE
 		_:
-			a = m.I_HEAVY if p.zeigt_gross else m.I_SLASH
+			a = (m.I_POUNCE if bool(p.get("springt", false)) else m.I_HEAVY) if p.zeigt_gross else m.I_SLASH
 	a = a.duplicate()
+	if bool(p.get("springt", false)) and p.zeigt_gross:     # der Sprung kommt mit Ring wie jeder große Schlag (Regel 16)
+		a.ring = true
+		a.strong = true
 	a.breakable = false
 	a.break_any = false
 	a.kerbe = p.duplicate()
@@ -833,7 +846,7 @@ func trank_vorweg(f, item: String, ziel) -> bool:
 ## Knopfzeile beendete den Zug (plan_aus „swap“ → warten). Jetzt sofort, kostet den freien Schritt (frei 0), danach Weg, Tun und
 ## Haltung wie sonst; [mit_waffe] wechselt dabei die Waffe (Regel 10). Alt: Skirmish.kt 519, Tausch und Wechsel setzten nur moved, der Zug ging weiter
 func kann_tauschen(f: RefCounted) -> bool:
-	return int(f.gl.get("frei", 0)) > 0
+	return int(f.gl.get("frei", 0)) > 0 and not bool(f.gl.get("aufgestanden", false))     # 702 C: nach dem Aufstehen kein Platzwechsel
 
 
 func tausch_vorweg(f: RefCounted, to: Vector2i, mit_waffe := false) -> bool:
@@ -1445,7 +1458,9 @@ func gegner_zug() -> void:
 			kerbe -= _i("gross_kosten")
 			if g.gl.ueb and g.gl.erster:
 				g.gl.erster = false
-			auf_held(g, f, _f("gross_faktor"), true)
+			var rs = auf_held(g, f, _f("gross_faktor"), true)
+			if bool(p.get("springt", false)) and rs != null and float(rs) > 0.0:
+				_umreissen(g, f)
 		else:
 			kerbe -= _i("tun")
 			var U: Dictionary = m._ueberfall()
@@ -1457,8 +1472,7 @@ func gegner_zug() -> void:
 			elif m.dice.randf() < float(g.gl.chance):
 				var UM: Dictionary = BrsKampf.w()["merkmale"]["umreissen"]
 				if auf_held(g, f) != null and g.gl.umr and m.dice.randf() < float(UM["chance_bei_treffer"]):
-					f.gl.liegt = true
-					f.gl.minus += 1
+					_umreissen(g, f)
 			else:     # 399.2b wie alt (Mars._foe_turn): der Jungwolf knurrt, wagt aber keinen Biss
 				m._say(m.fmt(m.pick("MSG399_GROWLS"), m.lang, [g.name(m.lang)]), g.id, null, 0, null, false, false, "GROWLS")
 		if not g.standing() or m.outcome != "ONGOING":     # am Gegenstoß gefallen (Auf Abstand)
@@ -1469,6 +1483,18 @@ func gegner_zug() -> void:
 		elif kerbe > 0 and art in w()["lauern_arten"]:     # Regel 17: übrige Kerben lauert
 			g.gl.lauert = 1
 			g.gl.kerben_bereit = kerbe
+
+
+## Umreißen (werte.json „merkmale“ „umreissen“; Anspringen, Chef 08.12., 22:50 „4A“): [f] liegt, sein nächster Zug hat eine Kerbe
+## weniger, sein nächster Angriff Ungunst; er steht in seinem Zug auf und handelt (702 C). Zeile und Stichwort wie alt (Mars._strike)
+func _umreissen(g: RefCounted, f: RefCounted) -> void:
+	if not f.standing() or m.outcome != "ONGOING":
+		return
+	if not bool(f.gl.get("am_boden", false)):
+		f.gl.minus += 1
+	f.gl.liegt = true
+	f.gl.am_boden = true
+	m._say(m.fmt(m.pick("MSG547_STOSS" if m.sturz_zwischentext else "MSG130_POUNCEHITS"), m.lang, [g.name(m.lang), f.name(m.lang)]), g.id, f.id, 0, null, false, false, "POUNCED")
 
 
 ## Regel 19 Taumeln (1352a A, Chef 16.11., 10:15: „wir schauen uns das mal im Kampf an“; DESIGN-GLUT.md 19): verliert [g] seit seiner
