@@ -187,6 +187,7 @@ atem_4532
 kerbe_930
 kerbe_arena_2152
 zurueck_raum
+kampf_lesbar
 kerbe_bedienung_9307
 film_kerbe_9307
 hoehlenblatt_7857

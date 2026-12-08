@@ -26,6 +26,7 @@ const SCHNITT := Color(0.035, 0.03, 0.025, 0.96)     # das Schwarz im Schnitt
 const TUSCHE := Color(0, 0, 0, 0.85)            # Umrandung, damit es auf Gras und Stein steht
 const VERBLASST := Color(0.36, 0.34, 0.31)      # verstreichend
 const ZIFFER := Color("#E6DDCB")                # gebrochenes Weiß (DESIGN-AKTIONSPUNKTE.md „Bild“ 7)
+const WARN := Color("#D9785A")                  # kampf_ui WARN: Warnung beim Lösen (Kampf lesbar)
 const SPREIZ_GRAD := 17.0                       # Abstand der Kerben vor dem Fußring
 const VOR_RING_M := 0.22                        # so weit vor dem Fußring (vorn steht das Dreieck der Ansage bis 0,5 m)
 const BLITZ_MS := 380.0                         # Antwort: der Goldrand blitzt
@@ -59,6 +60,19 @@ var schnitte := {}        # „Kennung:Platz“ -> [Beginn, tief, gespielt]: fri
 var _stand := {}          # „Kennung:Platz“ -> geschlagen im letzten Bild (der erste Blick schlägt nichts)
 var druck_t0 := 0
 var druck_p := Vector2.INF
+var holz_rects := {}      # Kampf lesbar: Kennung -> Rect2 der Kerben am Fuß (langer Druck: [1267.tip.kerben])
+## Kampf lesbar: Texte mit „entwurf“ (texte.json „kerben“) zeigt das Spiel erst nach dem Wort des Chefs; nur Bildläufe setzen das
+static var zeige_entwurf := false
+
+
+## Kampf lesbar (PROJEKTPLAN 2.3 (i), Chef 08.12., 15:04): Text [key] aus daten/texte.json „kerben“ (Quelle STORY-BRS-KAMPF.md),
+## Platzhalter aus werte.json; leer, wenn er fehlt oder Entwurf ist
+func text(key: String) -> String:
+	Sprache.lade()
+	var e = (Sprache.texte.get("kerben", {}) as Dictionary).get(key)
+	if not e is Dictionary or (bool(e.get("entwurf", false)) and not zeige_entwurf):
+		return ""
+	return Menue.platzhalter(String(e.get(["de", "en"][clampi(int(ui.lang), 0, 1)], e.get("de", ""))))
 
 
 func _init(kampf_ui) -> void:
@@ -240,6 +254,7 @@ func zeichnen(sr: Rect2) -> void:
 	var m = _m()
 	_oben.clear()
 	_holz.clear()
+	holz_rects.clear()
 	if not m.kerbe or m.gk == null:
 		return
 	var t := _jetzt()
@@ -260,6 +275,11 @@ func zeichnen(sr: Rect2) -> void:
 			folge = _stein_zeichnen(fig, id, i, mk.size(), String(mk[i]), h, bool(gl[id].get("f", false)) and i == 3, t, folge)
 			punkte.append(_oben[-1][0])
 		_holz.append(punkte)
+		if fig.fighter.side == "PARTY" and punkte.size() > 0:     # Kampf lesbar: Fläche für den langen Druck, mit den Zeichen darunter
+			var r := Rect2(punkte[0], Vector2.ZERO)
+			for q in punkte:
+				r = r.expand(q)
+			holz_rects[id] = [r.grow_individual(14 * ui.dp, 12 * ui.dp, 14 * ui.dp, 26 * ui.dp), punkte.size()]
 	_glanz_pflegen(t)
 
 
@@ -555,6 +575,66 @@ func _menue(sr: Rect2, f) -> void:
 			ui.overlay.draw_colored_polygon(kf, SCHNITT)
 			_seiten(ui.overlay, kf, ZEICHEN, 1.1 * dp, dp)
 		symbol_rects[art] = Rect2(c - Vector2(26, 26) * dp, Vector2(52, 52) * dp)
+		_name_am_zeichen(art, c, an)
+
+
+## Kampf lesbar (Entwurf A ohne Zahl, Chef 08.12., 15:04): links neben jedem Zeichen sein Name aus der Quelle (1267 Namen)
+func _name_am_zeichen(art: String, c: Vector2, an: bool) -> void:
+	var wort := text("name." + ("vertiefen" if art == NACH else art))
+	if wort == "":
+		return
+	var dp: float = ui.dp
+	var fs: int = ui.sp(14)
+	var w: float = ui.font.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(c.x - 30 * dp - w - 12 * dp, c.y - fs * 0.75, w + 12 * dp, fs * 1.5)
+	ui.overlay.draw_rect(r, Color(0, 0, 0, 0.78))
+	ui.overlay.draw_string(ui.font, Vector2(r.position.x + 6 * dp, c.y + fs * 0.33), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZEICHEN if an else ZEICHEN_MATT)
+
+
+## Kampf lesbar (Entwurf B, Chef 08.12., 15:04): Zeilen im Kampfbericht, solange der Held plant: was der Plan kostet (je Teil Name
+## und Kerben, Rechnung wie kerbe.gd held_zug: Lösen, Weg zurück, Schlag, Vertiefen, Rest in der Haltung) und die Warnung, wenn
+## ein schneller naher Gegner beim Lösen nachsetzt (GLUT Regel 3; nicht in Wehr). [[Text, Farbe], …]
+func planzeilen() -> Array:
+	var f = waehlender()
+	if f == null or f.gl.is_empty():
+		return []
+	var gk = _m().gk
+	var n := int(f.gl.kerben)
+	var nahe: Array = gk.gegner().filter(func(g) -> bool: return g.standing() and gk.ab(g, f) == Kerbe.NAH)
+	var loesen := 1 if zurueck > 0 and not nahe.is_empty() and n >= Kerbe._i("loesen") else 0
+	var zk := zurueck_kerben(f)
+	var tun := mini(Kerbe._i("tun"), maxi(0, n - loesen - zk))
+	var nl := mini(mini(nach, _rest(f)), maxi(0, n - loesen - zk - tun))
+	var h: String = haltung if gewaehlt else gk.vorschlag_haltung(f)
+	var teile := []
+	for e in [["loesen", loesen * Kerbe._i("loesen")], ["weg", zk], ["schlag", tun], ["vertiefen", nl], [h, maxi(0, n - loesen - zk - tun - nl)]]:
+		if int(e[1]) > 0 and text("name." + String(e[0])) != "":
+			teile.append("%s %d" % [text("name." + String(e[0])), int(e[1])])
+	var out := []
+	if text("plan.trenner") != "" and not teile.is_empty():
+		out.append([text("plan.trenner").join(teile), ZEICHEN])
+	if zurueck > 0 and zk == 0 and text("zurueck_frei") != "":
+		out.append([text("zurueck_frei"), ZEICHEN_MATT])
+	if loesen > 0 and h != Kerbe.WEHR and nahe.any(func(g) -> bool: return String(g.gl.get("tempo", "")) == "schnell"):
+		out.append([text("warnung"), WARN])
+	return out.filter(func(z) -> bool: return String(z[0]) != "")
+
+
+## Kampf lesbar: langer Druck auf ein Zeichen am Daumen oder auf die Kerben am Fuß: Tipp aus der Quelle ([1267.tip.*]); sonst leer
+func tip_an(p: Vector2) -> String:
+	var m = _m()
+	if not m.kerbe or m.gk == null:
+		return ""
+	for art in symbol_rects:
+		if (symbol_rects[art] as Rect2).has_point(p):
+			return text("tip." + ("vertiefen" if art == NACH else String(art)))
+	for id in holz_rects:
+		if (holz_rects[id][0] as Rect2).has_point(p):
+			var s := text("tip.kerben")
+			if int(holz_rects[id][1]) > 3 and text("tip.goldkerbe") != "":     # die vierte Kerbe ist die Goldkerbe
+				s += "\n" + text("tip.goldkerbe")
+			return s
+	return ""
 
 
 ## 7.3: Ziffern der Schlagfolge über den Figuren

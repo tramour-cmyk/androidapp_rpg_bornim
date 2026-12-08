@@ -14,6 +14,7 @@ const Zustandsbild = preload("res://kampf/zustandsbild.gd")     # 1036: Zuständ
 const Tips = preload("res://kampf/marstips.gd")
 const Kerbbild = preload("res://kampf/kerbbild.gd")     # 930.7: Bedienung und Kerbmarken des Kerbensystems     # 536: Texte für langes Drücken (MarsTips.kt)
 const HINWEIS_REIHE := "kampf_hinweis_reihe"     # 836: Flagge im Spielstand, der Reihenhinweis ist gezeigt
+const HINWEIS_KERBEN := "kampf_hinweis_kerben"     # Kampf lesbar: die Erklärung der Kerben ist gezeigt
 
 # Theme.kt, Veil
 const TEXT := Color("#E6DDCB")
@@ -276,6 +277,10 @@ func _ready() -> void:
 	if not kampfort.flaggen.has(HINWEIS_REIHE):
 		log_line(t("Nahkampf erreicht nur die vordere Reihe.", "Melee reaches only the front row."))
 		kampfort.flaggen[HINWEIS_REIHE] = true
+	# Kampf lesbar (E1, Chef 08.12., 15:04): im ersten Kampf mit Kerben einmal je Spielstand die Erklärung als Eingebung
+	if kampfort.mars.kerbe and kerbe != null and not kampfort.flaggen.has(HINWEIS_KERBEN) and kerbe.text("erster_kampf") != "":
+		log_line(kerbe.text("erster_kampf"), true)
+		kampfort.flaggen[HINWEIS_KERBEN] = true
 
 
 ## 399.2 (Test 133, Chef 16:4x: Schalter Position und Schaden „gehen nicht“): ein Tippen kommt als Berührung und als
@@ -341,6 +346,7 @@ func panel_height() -> float:
 
 var druck_t0 := 0
 var druck_pos := Vector2.ZERO
+var _planzeilen_alt := ""
 
 
 func _process(_dt: float) -> void:
@@ -354,6 +360,11 @@ func _process(_dt: float) -> void:
 	# weg; läuft seine Zeit noch, kommt es danach wieder
 	tip.visible = tip_offen and not kampfort.ring_open and ring_target == ""
 	overlay.queue_redraw()
+	if kerbe != null and log_area != null:     # Kampf lesbar: die Planzeilen folgen jedem Tipp am Daumen
+		var pz := str(kerbe.planzeilen())
+		if pz != _planzeilen_alt:
+			_planzeilen_alt = pz
+			log_area.queue_redraw()
 
 
 # ---------------------------------------------------------------- the log: only whole lines, newest at the bottom
@@ -413,6 +424,14 @@ func bericht_bbcode() -> String:
 	return "\n".join(out)
 
 
+## Kampf lesbar: Wörter eines Texts in einer Farbe, für _wrap
+func _words_farbe(s: String, c: Color) -> Array:
+	var out := []
+	for w in s.split(" ", false):
+		out.append([w, c])
+	return out
+
+
 func _wrap(words: Array, width: float, fs: int) -> Array:
 	var rows := [[]]
 	var x := 0.0
@@ -435,6 +454,13 @@ func _draw_log() -> void:
 	var more := lines.size() > 3
 	var fs2 := sp(11)
 	var rows_all := []
+	# Kampf lesbar (Entwurf B): solange der Held plant, stehen unten die Planzeilen; der Bericht rückt darüber
+	var plan_rows := []
+	if kerbe != null:
+		for z in kerbe.planzeilen():
+			for row in _wrap(_words_farbe(String(z[0]), z[1]), w, fs):
+				plan_rows.append(row)
+	h -= plan_rows.size() * lh
 	# like SkirmishScreen: the lines above, „▴ ganzer Bericht“ under them on the right
 	var y := h - (fs2 * 1.3 if more else 0.0)
 	for i in range(lines.size() - 1, -1, -1):
@@ -458,6 +484,11 @@ func _draw_log() -> void:
 					continue
 				log_area.draw_string(font, Vector2(word[2], yy + lh * 0.78), word[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, word[1])
 			yy += lh
+	var py := h
+	for row in plan_rows:
+		for word in row:
+			log_area.draw_string(font, Vector2(word[2], py + lh * 0.78), word[0], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, word[1])
+		py += lh
 	if more:
 		var label := t("▴ ganzer Bericht", "▴ whole log")
 		var lw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs2).x
@@ -1106,12 +1137,12 @@ func _build_orders() -> void:
 						_set_pick("target"), false, false, Tips.ATTACK),
 				_button(t("Können", "Abilities"),     # [870.14.knopf.koennen]
 						 not matt and not m.moves(f).is_empty(), func(): _set_pick("skills"), false, false, Tips.SKILLS),
-				_button(t("Tasche", "Bag"), not matt and not m.bag().is_empty() and (not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)), func(): _set_pick("bag"), false, false, Tips.BAG),     # 1266: im Kerbensystem ein Trank je Zug
+				_button(t("Tasche", "Bag"), not matt and not m.bag().is_empty() and (not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)), func(): _set_pick("bag"), false, false, _kerb_tip("tip.tasche", Tips.BAG) if m.kerbe else Tips.BAG),     # 1266: im Kerbensystem ein Trank je Zug
 				_button(t("Wechsel", "Switch"), not matt and (m.can_swap(f) or m.can_draw(f)), func(): _set_pick("place"), false, false, Tips.PLACE),
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr
-				low = [_button(t("Haltung", "Stance"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true)]
+				low = [_button(t("Haltung", "Stance"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true, _kerb_tip("tip.haltung", []))]
 			# 296.2: fliehen wie im klassischen Kampf, nie vor einem Boss
 			if not m.all.any(func(x): return x.side == "FOES" and x.boss()):
 				low.append(_button(t("Flucht", "Run"), not matt and m.can_flee(f), func(): k.order(["flee"]), false, true))
@@ -1261,6 +1292,19 @@ func _build_orders() -> void:
 				items.append(_button(_target_label(tg), true, func(): k.order(["throw", item, id])))
 			items.append(back)
 			_choices(items)
+
+
+## Kampf lesbar: Tipp [key] aus texte.json „kerben“ als [de, en] für _button, sonst [sonst]
+func _kerb_tip(key: String, sonst: Array) -> Array:
+	if kerbe == null:
+		return sonst
+	var alt: int = lang
+	var out := []
+	for l in 2:
+		lang = l
+		out.append(kerbe.text(key))
+	lang = alt
+	return sonst if out[0] == "" else out
 
 
 ## 930.7: Angriff auf [id]; im Kerbensystem mit dem Plan des Daumenmenüs (kerbbild.gd), sonst wie bisher
@@ -1458,6 +1502,8 @@ func _status_tip(p: Vector2) -> String:
 
 func scene_tip(p: Vector2) -> String:
 	var k = kampfort
+	if kerbe != null and kerbe.tip_an(p) != "":     # Kampf lesbar: Kerben am Fuß, Zeichen am Daumen
+		return kerbe.tip_an(p)
 	if _status_tip(p) != "":
 		return _status_tip(p)
 	for id in sign_of:
