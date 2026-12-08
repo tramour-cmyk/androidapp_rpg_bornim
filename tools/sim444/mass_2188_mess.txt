@@ -1,0 +1,135 @@
+FORM held:FIGHTER:longsword haltung SS_IdleCombat | koerper breite 0.89 (x -0.54..0.35) vorn 0.58 hinten -0.37 -> kapsel r 0.45 laenge 0.06 achse laengs vorn 0.58 | mit schild vorn 0.68 x -0.54..0.35 | ebene heute r 0.30 laenge 0.00 achse kreis vorn 0.30 | skala 1.00
+FORMX held:FIGHTER:longsword schwanz -
+ANGRIFF held:FIGHTER:longsword Hieb treffer 0.37 s reichweite_treffer 0.60 | weiteste 0.67 bei 0.33 s | koerper_vor 0.12 | winkel -56..14
+ANGRIFF held:FIGHTER:longsword Stich treffer 0.37 s reichweite_treffer 0.80 | weiteste 0.80 bei 0.37 s | koerper_vor 0.19 | winkel -49..0
+ANGRIFF held:FIGHTER:longsword SS_SwordAttack1 treffer 0.23 s reichweite_treffer 0.66 | weiteste 0.86 bei 0.20 s | koerper_vor 0.23 | winkel -47..46
+ANGRIFF held:FIGHTER:longsword SS_SwordAttack2 treffer 0.60 s reichweite_treffer 0.75 | weiteste 0.93 bei 0.57 s | koerper_vor 0.39 | winkel -17..19
+ANGRIFF held:FIGHTER:longsword SS_SwordAttack3 treffer 0.97 s reichweite_treffer -0.21 | weiteste 0.64 bei 0.90 s | koerper_vor 0.16 | winkel -41..52
+FORM soeldner:CLERIC:quarterstaff haltung Kampfstehen | koerper breite 0.75 (x -0.40..0.35) vorn 0.40 hinten -0.22 -> kapsel r 0.31 laenge 0.12 achse quer vorn 0.40 | mit schild vorn 0.40 x -0.40..0.35 | ebene heute r 0.30 laenge 0.00 achse kreis vorn 0.30 | skala 1.00
+FORMX soeldner:CLERIC:quarterstaff schwanz -
+ANGRIFF soeldner:CLERIC:quarterstaff Hieb treffer 0.37 s reichweite_treffer 0.77 | weiteste 0.82 bei 0.33 s | koerper_vor 0.29 | winkel -65..14
+ANGRIFF soeldner:CLERIC:quarterstaff Stich treffer 0.37 s reichweite_treffer 0.95 | weiteste 0.95 bei 0.30 s | koerper_vor 0.39 | winkel -52..1
+ANGRIFF soeldner:CLERIC:quarterstaff SS_SwordAttack1 treffer 0.23 s reichweite_treffer 0.81 | weiteste 1.01 bei 0.20 s | koerper_vor 0.41 | winkel -59..56
+ANGRIFF soeldner:CLERIC:quarterstaff SS_SwordAttack2 treffer 0.60 s reichweite_treffer 0.90 | weiteste 1.08 bei 0.57 s | koerper_vor 0.57 | winkel -62..37
+ANGRIFF soeldner:CLERIC:quarterstaff SS_SwordAttack3 treffer 0.97 s reichweite_treffer 0.20 | weiteste 0.87 bei 0.80 s | koerper_vor 0.35 | winkel -64..53
+FORM wolf haltung Stehen | koerper breite 0.76 (x -0.33..0.43) vorn 1.40 hinten -0.72 -> kapsel r 0.38 laenge 1.36 achse laengs vorn 1.40 | mit schild vorn 1.40 x -0.33..0.43 | ebene heute r 0.46 laenge 1.06 achse laengs vorn 1.19 | skala 1.00
+FORMX wolf schwanz hinten -0.92
+ANGRIFF wolf Biss treffer 0.80 s reichweite_treffer 0.18 | weiteste 0.19 bei 1.00 s | koerper_vor 0.19 | winkel -2..4
+FORM held:WIZARD:quarterstaff haltung Kampfstehen | koerper breite 0.70 (x -0.35..0.35) vorn 0.49 hinten -0.21 -> kapsel r 0.35 laenge 0.01 achse quer vorn 0.49 | mit schild vorn 0.49 x -0.35..0.35 | ebene heute r 0.30 laenge 0.00 achse kreis vorn 0.30 | skala 1.00
+FORMX held:WIZARD:quarterstaff schwanz -
+ANGRIFF held:WIZARD:quarterstaff Hieb treffer 0.37 s reichweite_treffer 0.69 | weiteste 0.74 bei 0.33 s | koerper_vor 0.21 | winkel -58..14
+ANGRIFF held:WIZARD:quarterstaff Stich treffer 0.37 s reichweite_treffer 0.87 | weiteste 0.87 bei 0.30 s | koerper_vor 0.29 | winkel -52..1
+ANGRIFF held:WIZARD:quarterstaff SS_SwordAttack1 treffer 0.23 s reichweite_treffer 0.73 | weiteste 0.93 bei 0.20 s | koerper_vor 0.33 | winkel -48..56
+ANGRIFF held:WIZARD:quarterstaff SS_SwordAttack2 treffer 0.60 s reichweite_treffer 0.82 | weiteste 1.00 bei 0.57 s | koerper_vor 0.49 | winkel -60..37
+ANGRIFF held:WIZARD:quarterstaff SS_SwordAttack3 treffer 0.97 s reichweite_treffer 0.12 | weiteste 0.79 bei 0.80 s | koerper_vor 0.26 | winkel -62..53
+FORM soeldner:ROGUE:shortbow haltung Kampfstehen | koerper breite 0.71 (x -0.36..0.35) vorn 0.37 hinten -0.24 -> kapsel r 0.31 laenge 0.10 achse quer vorn 0.37 | mit schild vorn 0.37 x -0.36..0.35 | ebene heute r 0.30 laenge 0.00 achse kreis vorn 0.30 | skala 1.00
+FORMX soeldner:ROGUE:shortbow schwanz -
+ANGRIFF soeldner:ROGUE:shortbow Hieb treffer 0.37 s reichweite_treffer 0.32 | weiteste 0.32 bei 0.43 s | koerper_vor 0.32 | winkel -
+ANGRIFF soeldner:ROGUE:shortbow Stich treffer 0.37 s reichweite_treffer 0.39 | weiteste 0.39 bei 0.37 s | koerper_vor 0.39 | winkel -
+ANGRIFF soeldner:ROGUE:shortbow SS_SwordAttack1 treffer 0.23 s reichweite_treffer 0.28 | weiteste 0.55 bei 0.90 s | koerper_vor 0.44 | winkel -46..37
+ANGRIFF soeldner:ROGUE:shortbow SS_SwordAttack2 treffer 0.60 s reichweite_treffer 0.33 | weiteste 0.63 bei 0.97 s | koerper_vor 0.60 | winkel -46..57
+ANGRIFF soeldner:ROGUE:shortbow SS_SwordAttack3 treffer 0.97 s reichweite_treffer 0.25 | weiteste 0.57 bei 1.20 s | koerper_vor 0.37 | winkel -46..40
+FORM held:ROGUE:shortbow haltung Kampfstehen | koerper breite 0.71 (x -0.36..0.35) vorn 0.37 hinten -0.24 -> kapsel r 0.31 laenge 0.10 achse quer vorn 0.37 | mit schild vorn 0.37 x -0.36..0.35 | ebene heute r 0.30 laenge 0.00 achse kreis vorn 0.30 | skala 1.00
+FORMX held:ROGUE:shortbow schwanz -
+ANGRIFF held:ROGUE:shortbow Hieb treffer 0.37 s reichweite_treffer 0.32 | weiteste 0.32 bei 0.43 s | koerper_vor 0.32 | winkel -
+ANGRIFF held:ROGUE:shortbow Stich treffer 0.37 s reichweite_treffer 0.39 | weiteste 0.39 bei 0.37 s | koerper_vor 0.39 | winkel -
+ANGRIFF held:ROGUE:shortbow SS_SwordAttack1 treffer 0.23 s reichweite_treffer 0.28 | weiteste 0.55 bei 0.90 s | koerper_vor 0.44 | winkel -46..37
+ANGRIFF held:ROGUE:shortbow SS_SwordAttack2 treffer 0.60 s reichweite_treffer 0.33 | weiteste 0.63 bei 0.97 s | koerper_vor 0.60 | winkel -46..57
+ANGRIFF held:ROGUE:shortbow SS_SwordAttack3 treffer 0.97 s reichweite_treffer 0.25 | weiteste 0.57 bei 1.20 s | koerper_vor 0.37 | winkel -46..40
+FORM soeldner:WIZARD:quarterstaff haltung Kampfstehen | koerper breite 0.70 (x -0.35..0.35) vorn 0.49 hinten -0.21 -> kapsel r 0.35 laenge 0.01 achse quer vorn 0.49 | mit schild vorn 0.49 x -0.35..0.35 | ebene heute r 0.30 laenge 0.00 achse kreis vorn 0.30 | skala 1.00
+FORMX soeldner:WIZARD:quarterstaff schwanz -
+ANGRIFF soeldner:WIZARD:quarterstaff Hieb treffer 0.37 s reichweite_treffer 0.69 | weiteste 0.74 bei 0.33 s | koerper_vor 0.21 | winkel -58..14
+ANGRIFF soeldner:WIZARD:quarterstaff Stich treffer 0.37 s reichweite_treffer 0.87 | weiteste 0.87 bei 0.30 s | koerper_vor 0.29 | winkel -52..1
+ANGRIFF soeldner:WIZARD:quarterstaff SS_SwordAttack1 treffer 0.23 s reichweite_treffer 0.73 | weiteste 0.93 bei 0.20 s | koerper_vor 0.33 | winkel -48..56
+ANGRIFF soeldner:WIZARD:quarterstaff SS_SwordAttack2 treffer 0.60 s reichweite_treffer 0.82 | weiteste 1.00 bei 0.57 s | koerper_vor 0.49 | winkel -60..37
+ANGRIFF soeldner:WIZARD:quarterstaff SS_SwordAttack3 treffer 0.97 s reichweite_treffer 0.12 | weiteste 0.79 bei 0.80 s | koerper_vor 0.26 | winkel -62..53
+FORM held:CLERIC:quarterstaff haltung Kampfstehen | koerper breite 0.75 (x -0.40..0.35) vorn 0.40 hinten -0.22 -> kapsel r 0.31 laenge 0.12 achse quer vorn 0.40 | mit schild vorn 0.40 x -0.40..0.35 | ebene heute r 0.30 laenge 0.00 achse kreis vorn 0.30 | skala 1.00
+FORMX held:CLERIC:quarterstaff schwanz -
+ANGRIFF held:CLERIC:quarterstaff Hieb treffer 0.37 s reichweite_treffer 0.77 | weiteste 0.82 bei 0.33 s | koerper_vor 0.29 | winkel -65..14
+ANGRIFF held:CLERIC:quarterstaff Stich treffer 0.37 s reichweite_treffer 0.95 | weiteste 0.95 bei 0.30 s | koerper_vor 0.39 | winkel -52..1
+ANGRIFF held:CLERIC:quarterstaff SS_SwordAttack1 treffer 0.23 s reichweite_treffer 0.81 | weiteste 1.01 bei 0.20 s | koerper_vor 0.41 | winkel -59..56
+ANGRIFF held:CLERIC:quarterstaff SS_SwordAttack2 treffer 0.60 s reichweite_treffer 0.90 | weiteste 1.08 bei 0.57 s | koerper_vor 0.57 | winkel -62..37
+ANGRIFF held:CLERIC:quarterstaff SS_SwordAttack3 treffer 0.97 s reichweite_treffer 0.20 | weiteste 0.87 bei 0.80 s | koerper_vor 0.35 | winkel -64..53
+FORM soeldner:FIGHTER:longsword haltung SS_IdleCombat | koerper breite 0.89 (x -0.54..0.35) vorn 0.58 hinten -0.37 -> kapsel r 0.45 laenge 0.06 achse laengs vorn 0.58 | mit schild vorn 0.68 x -0.54..0.35 | ebene heute r 0.30 laenge 0.00 achse kreis vorn 0.30 | skala 1.00
+FORMX soeldner:FIGHTER:longsword schwanz -
+ANGRIFF soeldner:FIGHTER:longsword Hieb treffer 0.37 s reichweite_treffer 0.60 | weiteste 0.67 bei 0.33 s | koerper_vor 0.12 | winkel -56..14
+ANGRIFF soeldner:FIGHTER:longsword Stich treffer 0.37 s reichweite_treffer 0.80 | weiteste 0.80 bei 0.37 s | koerper_vor 0.19 | winkel -49..0
+ANGRIFF soeldner:FIGHTER:longsword SS_SwordAttack1 treffer 0.23 s reichweite_treffer 0.66 | weiteste 0.86 bei 0.20 s | koerper_vor 0.23 | winkel -47..46
+ANGRIFF soeldner:FIGHTER:longsword SS_SwordAttack2 treffer 0.60 s reichweite_treffer 0.75 | weiteste 0.93 bei 0.57 s | koerper_vor 0.39 | winkel -17..19
+ANGRIFF soeldner:FIGHTER:longsword SS_SwordAttack3 treffer 0.97 s reichweite_treffer -0.21 | weiteste 0.64 bei 0.90 s | koerper_vor 0.16 | winkel -41..52
+FORM held:ROGUE:dagger haltung Kampfstehen | koerper breite 0.71 (x -0.36..0.35) vorn 0.37 hinten -0.24 -> kapsel r 0.31 laenge 0.10 achse quer vorn 0.37 | mit schild vorn 0.37 x -0.36..0.35 | ebene heute r 0.30 laenge 0.00 achse kreis vorn 0.30 | skala 1.00
+FORMX held:ROGUE:dagger schwanz -
+ANGRIFF held:ROGUE:dagger Hieb treffer 0.37 s reichweite_treffer 0.50 | weiteste 0.50 bei 0.37 s | koerper_vor 0.32 | winkel -52..9
+ANGRIFF held:ROGUE:dagger Stich treffer 0.37 s reichweite_treffer 0.57 | weiteste 0.57 bei 0.30 s | koerper_vor 0.39 | winkel -49..-4
+ANGRIFF held:ROGUE:dagger SS_SwordAttack1 treffer 0.23 s reichweite_treffer 0.47 | weiteste 0.66 bei 0.20 s | koerper_vor 0.44 | winkel -45..55
+ANGRIFF held:ROGUE:dagger SS_SwordAttack2 treffer 0.60 s reichweite_treffer 0.55 | weiteste 0.73 bei 0.53 s | koerper_vor 0.60 | winkel -35..18
+ANGRIFF held:ROGUE:dagger SS_SwordAttack3 treffer 0.97 s reichweite_treffer 0.01 | weiteste 0.43 bei 0.90 s | koerper_vor 0.37 | winkel -49..49
+FORM giant_rat haltung Stehen | koerper breite 0.73 (x -0.47..0.25) vorn 1.03 hinten -0.39 -> kapsel r 0.36 laenge 0.70 achse laengs vorn 1.03 | mit schild vorn 1.03 x -0.47..0.25 | ebene heute r 0.30 laenge 1.10 achse laengs vorn 0.69 | skala 1.00
+FORMX giant_rat schwanz hinten -1.21
+ANGRIFF giant_rat Biss treffer 0.50 s reichweite_treffer -0.09 | weiteste 0.00 bei 0.30 s | koerper_vor 0.00 | winkel -
+ANGRIFF giant_rat Sprungbiss treffer 0.60 s reichweite_treffer -0.08 | weiteste 0.01 bei 0.80 s | koerper_vor 0.01 | winkel -
+FORM dire_wolf haltung Stehen | koerper breite 1.33 (x -0.59..0.75) vorn 2.45 hinten -1.27 -> kapsel r 0.67 laenge 2.39 achse laengs vorn 2.45 | mit schild vorn 2.45 x -0.59..0.75 | ebene heute r 0.81 laenge 1.85 achse laengs vorn 2.08 | skala 1.00
+FORMX dire_wolf schwanz hinten -1.61
+ANGRIFF dire_wolf Biss treffer 0.80 s reichweite_treffer 0.31 | weiteste 0.33 bei 1.00 s | koerper_vor 0.33 | winkel -2..4
+FORM giant_spider haltung Stehen | koerper breite 1.69 (x -0.84..0.84) vorn 0.90 hinten -0.70 -> kapsel r 0.80 laenge 0.09 achse quer vorn 0.90 | mit schild vorn 0.90 x -0.84..0.84 | ebene heute r 0.63 laenge 0.95 achse quer vorn 0.63 | skala 1.00
+FORMX giant_spider schwanz -
+ANGRIFF giant_spider Biss treffer 0.50 s reichweite_treffer -0.24 | weiteste 0.01 bei 0.37 s | koerper_vor 0.01 | winkel -
+ANGRIFF giant_spider Sprungbiss treffer 0.60 s reichweite_treffer -0.23 | weiteste -0.20 bei 0.13 s | koerper_vor -0.20 | winkel -
+ANGRIFF giant_spider Bisskette treffer 0.50 s reichweite_treffer -0.23 | weiteste 0.02 bei 1.37 s | koerper_vor 0.02 | winkel -
+FORM goblin haltung Stehen | koerper breite 0.69 (x -0.35..0.35) vorn 0.75 hinten -0.12 -> kapsel r 0.35 laenge 0.18 achse laengs vorn 0.75 | mit schild vorn 0.75 x -0.35..0.44 | ebene heute r 0.24 laenge 0.04 achse laengs vorn 0.36 | skala 1.00
+FORMX goblin schwanz -
+ANGRIFF goblin Hieb treffer 0.50 s reichweite_treffer 0.64 | weiteste 0.78 bei 0.60 s | koerper_vor 0.18 | winkel -17..12
+FORM goblin_archer haltung Stehen | koerper breite 0.92 (x -0.34..0.59) vorn 0.65 hinten -0.10 -> kapsel r 0.37 laenge 0.18 achse quer vorn 0.65 | mit schild vorn 0.65 x -0.34..0.59 | ebene heute r 0.24 laenge 0.04 achse laengs vorn 0.35 | skala 1.00
+FORMX goblin_archer schwanz -
+ANGRIFF goblin_archer: kein Nahangriff
+FORM kobold haltung Stehen | koerper breite 0.78 (x -0.29..0.49) vorn 0.65 hinten -0.34 -> kapsel r 0.39 laenge 0.20 achse laengs vorn 0.65 | mit schild vorn 0.65 x -0.29..0.49 | ebene heute r 0.24 laenge 0.05 achse laengs vorn 0.37 | skala 1.00
+FORMX kobold schwanz -
+ANGRIFF kobold Hieb treffer 0.37 s reichweite_treffer 0.61 | weiteste 0.91 bei 0.43 s | koerper_vor 0.21 | winkel -33..7
+FORM goblin_shaman haltung Stehen | koerper breite 1.01 (x -0.48..0.53) vorn 0.46 hinten -0.13 -> kapsel r 0.30 laenge 0.41 achse quer vorn 0.46 | mit schild vorn 0.46 x -0.48..0.53 | ebene heute r 0.23 laenge 0.03 achse laengs vorn 0.33 | skala 1.00
+FORMX goblin_shaman schwanz -
+ANGRIFF goblin_shaman Hieb treffer 0.40 s reichweite_treffer 0.12 | weiteste 0.30 bei 0.43 s | koerper_vor -0.01 | winkel 20..44
+FORM boar haltung Stehen | koerper breite 0.66 (x -0.28..0.38) vorn 0.86 hinten -0.78 -> kapsel r 0.33 laenge 0.98 achse laengs vorn 0.86 | mit schild vorn 0.86 x -0.28..0.38 | ebene heute r 0.34 laenge 0.86 achse laengs vorn 0.77 | skala 1.00
+FORMX boar schwanz hinten -0.85
+ANGRIFF boar Hauer treffer 0.17 s reichweite_treffer -0.18 | weiteste -0.00 bei 0.00 s | koerper_vor -0.00 | winkel -
+FORM giant_centipede haltung Stehen | koerper breite 0.74 (x -0.35..0.39) vorn 0.78 hinten -0.80 -> kapsel r 0.37 laenge 0.83 achse laengs vorn 0.78 | mit schild vorn 0.78 x -0.35..0.39 | ebene heute r 0.46 laenge 0.44 achse laengs vorn 0.67 | skala 1.00
+FORMX giant_centipede schwanz -
+ANGRIFF giant_centipede Biss treffer 0.43 s reichweite_treffer -0.91 | weiteste 0.07 bei 0.83 s | koerper_vor 0.07 | winkel -11..11
+FORM stirge haltung Stehen | koerper breite 0.53 (x -0.28..0.26) vorn 0.53 hinten -0.50 -> kapsel r 0.27 laenge 0.49 achse laengs vorn 0.53 | mit schild vorn 0.53 x -0.28..0.26 | ebene heute r 0.33 laenge 0.24 achse laengs vorn 0.45 | skala 1.00
+FORMX stirge schwanz -
+ANGRIFF stirge Biss treffer 0.23 s reichweite_treffer -0.05 | weiteste 0.07 bei 0.43 s | koerper_vor 0.07 | winkel -7..4
+FORM ochre_jelly haltung Stehen | koerper breite 0.64 (x -0.32..0.32) vorn 1.78 hinten -1.20 -> kapsel r 0.32 laenge 2.34 achse laengs vorn 1.78 | mit schild vorn 1.78 x -0.32..0.32 | ebene heute r 0.40 laenge 1.89 achse laengs vorn 1.34 | skala 1.00
+FORMX ochre_jelly schwanz -
+ANGRIFF ochre_jelly Biss treffer 1.50 s reichweite_treffer 0.07 | weiteste 0.11 bei 0.37 s | koerper_vor 0.11 | winkel -3..3
+FORM giant_bat haltung Stehen | koerper breite 1.68 (x -0.84..0.84) vorn 0.35 hinten -0.14 -> kapsel r 0.25 laenge 1.19 achse quer vorn 0.35 | mit schild vorn 0.35 x -0.84..0.84 | ebene heute r 0.30 laenge 1.08 achse quer vorn 0.31 | skala 1.00
+FORMX giant_bat schwanz -
+ANGRIFF giant_bat Biss treffer 0.50 s reichweite_treffer -0.04 | weiteste -0.01 bei 0.30 s | koerper_vor -0.01 | winkel -
+FORM skeleton:schwert haltung Stehen | koerper breite 0.68 (x -0.33..0.36) vorn 0.21 hinten -0.21 -> kapsel r 0.21 laenge 0.27 achse quer vorn 0.21 | mit schild vorn 0.21 x -0.33..0.36 | ebene heute r 0.24 laenge 0.11 achse quer vorn 0.24 | skala 1.00
+FORMX skeleton:schwert schwanz -
+ANGRIFF skeleton:schwert Hieb treffer 0.53 s reichweite_treffer 1.31 | weiteste 1.32 bei 0.57 s | koerper_vor 0.52 | winkel -78..-9
+FORM skeleton:schild haltung Stehen | koerper breite 0.69 (x -0.33..0.36) vorn 0.22 hinten -0.21 -> kapsel r 0.22 laenge 0.25 achse quer vorn 0.22 | mit schild vorn 0.35 x -0.33..0.41 | ebene heute r 0.24 laenge 0.11 achse quer vorn 0.24 | skala 1.00
+FORMX skeleton:schild schwanz -
+ANGRIFF skeleton:schild Hieb treffer 0.53 s reichweite_treffer 1.26 | weiteste 1.27 bei 0.57 s | koerper_vor 0.49 | winkel -77..-9
+FORM skeleton:speer haltung Stehen | koerper breite 0.87 (x -0.42..0.45) vorn 0.20 hinten -0.20 -> kapsel r 0.20 laenge 0.47 achse quer vorn 0.20 | mit schild vorn 0.20 x -0.42..0.45 | ebene heute r 0.24 laenge 0.11 achse quer vorn 0.24 | skala 1.00
+FORMX skeleton:speer schwanz -
+ANGRIFF skeleton:speer Hieb treffer 0.53 s reichweite_treffer 1.45 | weiteste 1.46 bei 0.57 s | koerper_vor 0.54 | winkel -79..70
+FORM zombie:lumpen haltung Stehen | koerper breite 1.22 (x -0.60..0.62) vorn 0.62 hinten -0.51 -> kapsel r 0.56 laenge 0.10 achse quer vorn 0.62 | mit schild vorn 0.62 x -0.60..0.62 | ebene heute r 0.23 laenge 0.38 achse quer vorn 0.10 | skala 1.00
+FORMX zombie:lumpen schwanz -
+ANGRIFF zombie:lumpen Hieb treffer 0.37 s reichweite_treffer 0.39 | weiteste 1.16 bei 0.53 s | koerper_vor 1.16 | winkel -47..41
+FORM zombie:hemd haltung Stehen | koerper breite 1.19 (x -0.58..0.60) vorn 0.60 hinten -0.50 -> kapsel r 0.55 laenge 0.09 achse quer vorn 0.60 | mit schild vorn 0.60 x -0.58..0.60 | ebene heute r 0.23 laenge 0.38 achse quer vorn 0.10 | skala 1.00
+FORMX zombie:hemd schwanz -
+ANGRIFF zombie:hemd Hieb treffer 0.37 s reichweite_treffer 0.40 | weiteste 1.12 bei 0.53 s | koerper_vor 1.12 | winkel -47..41
+FORM zombie:kette haltung Stehen | koerper breite 1.16 (x -0.57..0.59) vorn 0.60 hinten -0.49 -> kapsel r 0.54 laenge 0.08 achse quer vorn 0.60 | mit schild vorn 0.60 x -0.57..0.59 | ebene heute r 0.23 laenge 0.38 achse quer vorn 0.10 | skala 1.00
+FORMX zombie:kette schwanz -
+ANGRIFF zombie:kette Hieb treffer 0.37 s reichweite_treffer 0.41 | weiteste 1.08 bei 0.53 s | koerper_vor 1.08 | winkel -47..41
+FORM ghoul haltung Stehen | koerper breite 0.67 (x -0.33..0.33) vorn 1.17 hinten -0.45 -> kapsel r 0.33 laenge 0.95 achse laengs vorn 1.17 | mit schild vorn 1.17 x -0.33..0.33 | ebene heute r 0.43 laenge 1.24 achse laengs vorn 1.05 | skala 1.00
+FORMX ghoul schwanz hinten -1.17
+ANGRIFF ghoul Biss treffer 0.30 s reichweite_treffer 0.10 | weiteste 0.12 bei 0.33 s | koerper_vor 0.12 | winkel -7..7
+ANGRIFF ghoul Sprungbiss treffer -1.00 s reichweite_treffer nan | weiteste 0.03 bei 0.47 s | koerper_vor 0.03 | winkel -
+FORM bugbear haltung Stehen | koerper breite 2.19 (x -1.24..0.95) vorn 0.56 hinten -0.64 -> kapsel r 0.60 laenge 0.99 achse quer vorn 0.56 | mit schild vorn 0.56 x -1.24..0.95 | ebene heute r 0.32 laenge 0.01 achse quer vorn 0.36 | skala 1.00
+FORMX bugbear schwanz -
+ANGRIFF bugbear Hieb treffer 0.62 s reichweite_treffer 1.91 | weiteste 1.91 bei 0.63 s | koerper_vor 1.13 | winkel -67..66
+ANGRIFF bugbear Prankenhieb treffer -1.00 s reichweite_treffer nan | weiteste 1.14 bei 0.43 s | koerper_vor 1.14 | winkel -60..5
+FORM hobgoblin_captain haltung Stehen | koerper breite 1.01 (x -0.51..0.50) vorn 0.46 hinten -0.50 -> kapsel r 0.48 laenge 0.04 achse quer vorn 0.46 | mit schild vorn 0.46 x -0.51..0.50 | ebene heute r 0.27 laenge 0.05 achse laengs vorn 0.33 | skala 1.00
+FORMX hobgoblin_captain schwanz -
+ANGRIFF hobgoblin_captain Hieb treffer 0.58 s reichweite_treffer 1.67 | weiteste 1.67 bei 0.57 s | koerper_vor 0.24 | winkel -44..43
+MASS2188 31 Figuren

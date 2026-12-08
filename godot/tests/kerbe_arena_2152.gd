@@ -74,7 +74,7 @@ func _held(o := {}) -> Mars.Fighter:
 		"schild": {}, "faehigkeiten": o.get("zauber", []), "waffe": {"gruppe": waffe, "art": W.waffen[waffe].art}, "leben": int(o.get("leben", 500)),
 		"mana": 40, "volk": "Mensch"}
 	var sheet: Dictionary = (tab.probe.FIGHTER.hero.hero as Dictionary).duplicate(true)
-	sheet.main = {"id": "x", "de": "x", "en": "x", "atk": 0, "dmg": [1, 4, 0], "ranged": W.waffen[waffe].art == "fern", "reach": false, "two": false, "type": "SLASHING"}
+	sheet.main = {"id": String(o.get("id", "x")), "de": "x", "en": "x", "atk": 0, "dmg": [1, 4, 0], "ranged": W.waffen[waffe].art == "fern", "reach": false, "two": false, "type": "SLASHING"}
 	sheet.second = null
 	sheet.level = k.stufe
 	sheet.skills = []
@@ -152,32 +152,91 @@ func _setze(m: Mars, h, g, felder: float) -> void:
 	m.arena_punkte[g.id] = _p(m, h) + d * (_vv(h, g) + _nah_m(h, g) + felder * m.gk.feld_m())
 
 
+## Stellt [g] auf [meter] über nah zum Helden [h], in der Richtung seines Punkts
+func _setze_m(m: Mars, h, g, meter: float) -> void:
+	var d := (_p(m, g) - _p(m, h)).normalized()
+	m.arena_punkte[g.id] = _p(m, h) + d * (_vv(h, g) + _nah_m(h, g) + meter)
+
+
+# ---------------------------------------------------------------- Ebene (2188.4 C, Chef 06.12., Testbuild 307)
+
+## Ein Feld der Ebene in Metern: kerbe_weg_schritte Schritte zu schritt_m (werte.json „arena“); auf dem Weg der Ebene (Drehen kostet Schritte)
+func _fe() -> float:
+	return float(Arena.w()["schritt_m"]) * int(Arena.w()["kerbe_weg_schritte"])
+
+
+## nah nach der Ebene (kerbe.gd ab: [g] erreicht den Helden, zu ihm gedreht, mit seinem besten Nahangriff)
+func _nah_e(m: Mars, h, g) -> bool:
+	return m.gk.ab(g, h) == Kerbe.NAH
+
+
+## Mittenabstand auf der Linie Held [h] → [g], bis zu dem [a] ([g] oder [h]) den anderen in der Ebene erreicht
+func _grenze_e(m: Mars, h, g, a) -> float:
+	var ph := _p(m, h)
+	var d := (_p(m, g) - ph).normalized()
+	var E = m._ebene()
+	var lo := 0.0
+	var hi := 20.0
+	for i in 30:
+		var mi := 0.5 * (lo + hi)
+		var ja: bool = E.nah(g, h, ph + d * mi, ph) if a == g else E.nah(h, g, ph, ph + d * mi)
+		if ja:
+			lo = mi
+		else:
+			hi = mi
+	return lo
+
+
+## Stellt [g] [felder] Felder der Ebene (gerade, _fe) jenseits der Grenze, an der [g] den Helden erreicht, in der Richtung seines Punkts
+func _setze_e(m: Mars, h, g, felder: float) -> void:
+	var d := (_p(m, g) - _p(m, h)).normalized()
+	m.arena_punkte[g.id] = _p(m, h) + d * (_grenze_e(m, h, g, g) + felder * _fe())
+
+
+## Steht die Antwort [e] an der Grenze, an der [a] den anderen in der Ebene erreicht (dort erreicht, ein Stück davor auf dem Weg nicht)?
+## [vor]: der Punkt des Gehenden vor dem Stück
+func _an_grenze_e(m: Mars, h, g, a, e: Dictionary, wer_geht, vor: Vector2) -> bool:
+	var E = m._ebene()
+	var ph: Vector2 = e.held
+	var pg: Vector2 = e.gegner
+	var jetzt: bool = E.nah(g, h, pg, ph) if a == g else E.nah(h, g, ph, pg)
+	var p0: Vector2 = pg if wer_geht == g else ph
+	var zurueck := p0 + (vor - p0).limit_length(0.03)
+	var vorher: bool
+	if wer_geht == g:
+		vorher = E.nah(g, h, zurueck, ph) if a == g else E.nah(h, g, ph, zurueck)
+	else:
+		vorher = E.nah(g, h, pg, zurueck) if a == g else E.nah(h, g, zurueck, pg)
+	return jetzt and (not vorher or p0.distance_to(vor) < EPS)
+
+
 # ---------------------------------------------------------------- Regeln in der Arena
 
-## Regel 2: freier Schritt nach Tempo und jedes weitere Feld in Metern der Arena; der Abstand danach kommt aus arena.gd
+## Regel 2: freier Schritt nach Tempo und jedes weitere Feld als kerbe_weg_schritte Schritte der Ebene (2188.4 C); nah nach der Ebene
 func _r2() -> void:
 	_treffer(0)
 	var h := _held()
 	var m := _kampf(h, ["goblin"], {"nur_einrichten": true})
 	var g = m.all[1]
-	var F: float = m.gk.feld_m()
+	var FE := _fe()
+	_setze_e(m, h, g, 0.3)
 	var a := _p(m, h)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.GEGENSCHLAG})
 	var weg := a.distance_to(_p(m, h))
-	ok("Regel 2", Arena.nah(m, h, g) and weg > 0.5 and weg <= F + EPS and int(h.gl.bereit) == 2 and not (g.gl as Dictionary).has("ab"),
-		"freier Schritt (normal 1 Feld = %.2f m): %.2f m gegangen, danach nah in der Arena, Rest 2, kein Zähler gl.ab" % [F, weg])
+	ok("Regel 2", _nah_e(m, h, g) and weg > 0.3 and weg <= FE + EPS and int(h.gl.bereit) == 2 and not (g.gl as Dictionary).has("ab"),
+		"freier Schritt (normal 1 Feld = %d Schritte, bis %.2f m): %.2f m gegangen, danach nah in der Ebene, Rest %d (Soll 2), kein Zähler gl.ab" % [int(Arena.w()["kerbe_weg_schritte"]), FE, weg, int(h.gl.bereit)])
 	m = _kampf(_held(), ["goblin"], {"nur_einrichten": true})
 	h = m.all[0]
 	g = m.all[1]
-	m.gk.stelle(g, Kerbe.WEIT)
+	_setze_e(m, h, g, 1.3)
 	a = _p(m, h)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.GEGENSCHLAG})
 	var stuecke := _spur(m, "weg").filter(func(e): return e.wer == h.id)
 	weg = a.distance_to(_p(m, h))
-	ok("Regel 2", Arena.nah(m, h, g) and stuecke.size() == 2 and absf(weg - 2.0 * F) < EPS and int(h.gl.bereit) == 1,
-		"zwei Felder (weit): freier Schritt und eine Kerbe, %d Stücke, %.2f m (Soll %.2f), Rest %d" % [stuecke.size(), weg, 2.0 * F, int(h.gl.bereit)])
+	ok("Regel 2", _nah_e(m, h, g) and stuecke.size() == 2 and weg > FE and weg <= 2.0 * FE + EPS and int(h.gl.bereit) == 1,
+		"zwei Felder: freier Schritt und eine Kerbe, %d Stücke (Soll 2), %.2f m (Soll über %.2f bis %.2f), Rest %d (Soll 1)" % [stuecke.size(), weg, FE, 2.0 * FE, int(h.gl.bereit)])
 
 
 ## Regel 3: Lösen geht in der Arena aus der Reichweite; ein schneller naher Gegner setzt nach, außer in Wehr
@@ -191,7 +250,7 @@ func _r3() -> void:
 	var pg := _p(m, g)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "loesen": true, "haltung": Kerbe.WEHR})
-	ok("Regel 3", Arena.abstand(m, h, g) != "nah" and absf(a.distance_to(_p(m, h)) - m.gk.feld_m()) < EPS and _p(m, g) == pg and int(h.gl.bereit) == 2,
+	ok("Regel 3", not _nah_e(m, h, g) and absf(a.distance_to(_p(m, h)) - Kerbe.feld_ebene_m()) < EPS and _p(m, g) == pg and int(h.gl.bereit) == 2,
 		"Lösen: der Held geht ein Feld (%.2f m) aus der Reichweite, der Langsame bleibt stehen, Rest 2" % a.distance_to(_p(m, h)))
 	_treffer(1)
 	for wehr in [false, true]:
@@ -202,63 +261,70 @@ func _r3() -> void:
 		var hp := h.hp
 		_zug(m, h)
 		m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "loesen": true, "haltung": Kerbe.WEHR if wehr else Kerbe.GEGENSCHLAG})
-		ok("Regel 3", (h.hp == hp) == wehr and Arena.abstand(m, h, g) != "nah", "Lösen vom schnellen Wolf %s: %s" % ["in Wehr" if wehr else "ohne Wehr", "kein Nachsetzen" if h.hp == hp else "setzt nach"])
+		ok("Regel 3", (h.hp == hp) == wehr and not _nah_e(m, h, g), "Lösen vom schnellen Wolf %s: %s" % ["in Wehr" if wehr else "ohne Wehr", "kein Nachsetzen" if h.hp == hp else "setzt nach"])
 
 
-## Regel 4: Beginn fern, Späher weit, Überfall nah, alles als Lücke in Metern; der Abstand ist abgeleitet, nicht gesetzt
+## Regel 4 (2188.4 C, Chef 06.12., DESIGN-GEGNER 11a Punkt 2): Beginn auf den Startpunkten der Arena (start_je_platz, vorn 6,3 m), der
+## Abstand ist abgeleitet; Überfall auf uns: die vordere Reihe ueberfall_vor_m näher; mit der Ebene stellt _einrichten niemanden in eine Stufe
 func _r4() -> void:
 	var h := _held()
 	var m := _kampf(h, ["goblin", "goblin_archer"], {"nur_einrichten": true})
-	var F: float = m.gk.feld_m()
-	# 2188.2: Lücke der Kapseln (arena.gd luecke), wie Kerbe
-	var l1 := Arena.luecke(m, h, m.all[1]) - _nah_m(h, m.all[1])
-	var l2 := Arena.luecke(m, h, m.all[2]) - _nah_m(h, m.all[2])
-	ok("Regel 4", absf(l1 - F) < EPS and absf(l2 - 2.0 * F) < EPS and m.gk.ab(m.all[1]) == Kerbe.FERN and m.gk.ab(m.all[2]) == Kerbe.WEIT,
-		"Beginn: Goblin %.2f m über nah (1 Feld), Späher %.2f m (2 Felder, die letzte Stufe)" % [l1, l2])
+	var S: Dictionary = Arena.w()["start_je_platz"]
+	var auf_start: bool = m.all.all(func(x): return (m.arena_punkte[x.id] as Vector2).is_equal_approx(Arena.start_punkt(m, x)))
+	var d1 := _p(m, h).distance_to(_p(m, m.all[1]))
+	ok("Regel 4", auf_start and m.gk.ab(m.all[1]) == Kerbe.WEIT and m.gk.ab(m.all[2]) == Kerbe.WEIT and not (m.all[1].gl as Dictionary).has("ab"),
+		"Beginn: alle auf den Startpunkten der Arena (%s), Goblin %.2f m (weit), Späher weit, kein Zähler" % [auf_start, d1])
 	m = _kampf(_held(), ["bugbear"], {"nur_einrichten": true, "opening": "AMBUSHED"})
-	ok("Regel 4", Arena.nah(m, m.all[0], m.all[1]) and m.gk.ab(m.all[1]) == Kerbe.NAH, "überrascht: nah in der Arena")
+	var g = m.all[1]
+	var normal := Vector2(float(S["FOES:vorn:allein"][0]), float(S["FOES:vorn:allein"][1]))
+	ok("Regel 4", _p(m, g).is_equal_approx(normal - Vector2(float(S["ueberfall_vor_m"]), 0.0)) and m.gk.ab(g) != Kerbe.WEIT,
+		"überrascht: vordere Reihe %.2f m näher, %.2f m vom Helden (Soll %.2f), nicht weit" % [float(S["ueberfall_vor_m"]), _p(m, m.all[0]).distance_to(_p(m, g)), _p(m, m.all[0]).distance_to(normal) - float(S["ueberfall_vor_m"])])
 	m = _kampf(_held(), ["goblin"], {"nur_einrichten": true})
 	h = m.all[0]
-	var g = m.all[1]
-	m.arena_punkte[g.id] = _p(m, h) + Vector2(_vv(h, g) + 0.2, 0.0)
+	g = m.all[1]
+	m.arena_punkte[g.id] = _p(m, h) + Vector2(_grenze_e(m, h, g, g) - 0.1, 0.0)
 	ok("Regel 4", m.gk.ab(g) == Kerbe.NAH and not (g.gl as Dictionary).has("ab"), "abgeleitet: Punkt in der Arena versetzt, Abstand nah ohne Zähler")
 
 
 ## Regel 7 (mit 8): Wachschuss vor jedem Feld in Schussweite, je Kerbe einer; Gegenschlag vor dem Stück in die Reichweite; tötet die
-## Antwort oder lässt sie taumeln, bricht der Weg ab
+## Antwort oder lässt sie taumeln, bricht der Weg ab. 2188.4 (C): der Weg geht in Feldern der Ebene (kerbe_weg_schritte Schritte, Drehen
+## kostet Schritte, darum nicht immer _fe() lang); die Schussweite ist nah + schuss_felder × Feld der Ebene (kerbe.gd schuss_m, Chef 07.12., 17:42); die Grenze der
+## Reichweite (Gegenschlag) ist, wo der Held den Gegner in der Ebene erreicht (kerbe.gd _grenze_ebene)
 func _r7() -> void:
 	_treffer(0)
 	var h := _held({"waffe": "Bogen", "fert": {"Bogen": 10, "Ausweichen": 10}})
 	var m := _kampf(h, ["wolf"], {"nur_einrichten": true})
 	var g = m.all[1]
-	m.gk.stelle(g, Kerbe.WEIT)
+	_setze_m(m, h, g, float(Kerbe.w().get("schuss_felder", 2)) * Kerbe.feld_ebene_m())     # an der Schussweite (Chef 07.12., 17:42)
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WACHSCHUSS})
+	var bereit := int(h.gl.bereit)
 	_plan(g, false)
 	m.gk.gegner_zug()
 	var arten: Array = (m.gk.spur as Array).filter(func(e): return e.art != "weg" or e.wer == g.id).map(func(e): return String(e.art))
 	var ws := _spur(m, "wachschuss")
-	var F: float = m.gk.feld_m()
+	var F: float = Kerbe.feld_ebene_m()     # Chef 07.12., 17:42: Schussweite in Feldern der Ebene
+	var S: float = float(Kerbe.w().get("schuss_felder", 2)) * F     # Schussweite über nah (kerbe.gd schuss_m)
 	var stellen: Array = ws.map(func(e): return snappedf(e.gegner.distance_to(e.held) - _vv(h, g) - _nah_m(h, g), 0.01))
-	ok("Regel 7", int(m.gk.zaehler.wachschuss) == 2 and arten.slice(0, 4) == ["wachschuss", "weg", "wachschuss", "weg"] and ws.size() == 2
-		and absf(float(stellen[0]) - 2.0 * F) < EPS and absf(float(stellen[1]) - F) < EPS,
-		"Wachschuss je Feld in Schussweite: Folge %s, Stellen %s m über nah (Soll %.2f, %.2f)" % [str(arten), str(stellen), 2.0 * F, F])
+	ok("Regel 7", int(m.gk.zaehler.wachschuss) == bereit and ws.size() == bereit and arten.slice(0, 2 * bereit) == _paare(bereit) and _faellt(stellen)
+		and absf(float(stellen[0]) - S) < EPS and _nah_e(m, h, g),
+		"Wachschuss je Feld in Schussweite, je Kerbe einer: Folge %s, Stellen %s m über nah (Soll erste %.2f, dann fallend, %d Schüsse)" % [str(arten), str(stellen), S, bereit])
 	# Grenze der Schussweite mitten im Stück: der Wolf beginnt ein halbes Feld jenseits, das erste Stück wird an der Grenze geteilt
 	h = _held({"waffe": "Bogen", "fert": {"Bogen": 10, "Ausweichen": 10}})
 	m = _kampf(h, ["wolf"], {"nur_einrichten": true})
 	g = m.all[1]
-	_setze(m, h, g, 2.5)
+	_setze_m(m, h, g, (float(Kerbe.w().get("schuss_felder", 2)) + 0.5) * Kerbe.feld_ebene_m())
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WACHSCHUSS})
+	bereit = int(h.gl.bereit)
 	_plan(g, false)
 	m.gk.gegner_zug()
 	arten = (m.gk.spur as Array).filter(func(e): return e.art != "weg" or e.wer == g.id).map(func(e): return String(e.art))
-	stellen = _spur(m, "wachschuss").map(func(e): return _ueber_nah(e, h, g) / F)
+	stellen = _spur(m, "wachschuss").map(func(e): return snappedf(_ueber_nah(e, h, g), 0.01))
 	var erstes: Dictionary = _spur(m, "weg").filter(func(e): return e.wer == g.id)[0]
-	ok("Regel 7", arten == ["weg", "wachschuss", "weg", "wachschuss", "weg", "wachschuss", "weg"] and stellen.size() == 3
-		and absf(float(stellen[0]) - 2.0) < EPS and absf(float(stellen[1]) - 1.5) < EPS and absf(float(stellen[2]) - 0.5) < EPS
-		and absf(erstes.von.distance_to(erstes.nach) - 0.5 * F) < EPS and Arena.nah(m, h, g),
-		"Wachschuss an der Grenze der Schussweite: Folge %s, Stellen %s Felder über nah (Soll 2,0 an der Grenze, 1,5, 0,5), erstes Teilstück %.2f m" % [str(arten), str(stellen.map(func(x): return snappedf(x, 0.01))), erstes.von.distance_to(erstes.nach)])
+	ok("Regel 7", arten.slice(0, 1 + 2 * bereit) == ["weg"] + _paare(bereit) and stellen.size() == bereit and absf(float(stellen[0]) - S) < EPS and _faellt(stellen)
+		and absf(erstes.von.distance_to(erstes.nach) - 0.5 * F) < EPS,
+		"Wachschuss an der Grenze der Schussweite: Folge %s, Stellen %s m über nah (Soll erste %.2f an der Grenze, dann fallend), erstes Teilstück %.2f m (Soll %.2f)" % [str(arten), str(stellen), S, erstes.von.distance_to(erstes.nach), 0.5 * F])
 	h = _held()
 	m = _kampf(h, ["wolf"], {"nur_einrichten": true})
 	g = m.all[1]
@@ -268,22 +334,23 @@ func _r7() -> void:
 	m.gk.gegner_zug()
 	var gs := _spur(m, "gegenschlag")
 	var folge: Array = (m.gk.spur as Array).filter(func(e): return e.art != "weg" or e.wer == g.id).map(func(e): return String(e.art))
-	ok("Regel 7", gs.size() == 1 and absf(_ueber_nah(gs[0], h, g)) < EPS and folge == ["weg", "gegenschlag"] and Arena.nah(m, h, g),
-		"Gegenschlag an der Grenze der Reichweite: Folge %s, Stelle %.2f m über nah (Soll 0), kein Schlag aus %.2f m" % [str(folge), _ueber_nah(gs[0], h, g) if not gs.is_empty() else -1.0, F])
-	# Grenze mitten im Stück: der Wolf beginnt anderthalb Felder über nah, das zweite Stück wird an der Grenze geteilt
+	ok("Regel 7", gs.size() == 1 and _grenze_ok(m, h, g, "gegenschlag") and folge.find("gegenschlag") >= 1 and _nah_e(m, h, g),
+		"Gegenschlag an der Grenze der Reichweite (der Held erreicht den Wolf in der Ebene): Folge %s, an der Grenze %s, danach nah" % [str(folge), _grenze_ok(m, h, g, "gegenschlag")])
+	# Grenze mitten im Stück: das Stück, in dem der Held den Wolf zu erreichen beginnt, wird dort geteilt
 	h = _held()
 	m = _kampf(h, ["wolf"], {"nur_einrichten": true})
 	g = m.all[1]
-	_setze(m, h, g, 1.5)
+	var d := (_p(m, g) - _p(m, h)).normalized()
+	m.arena_punkte[g.id] = _p(m, h) + d * (_grenze_e(m, h, g, h) + 0.5 * _fe())
 	_zug(m, h)
 	m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.GEGENSCHLAG})
 	_plan(g, false)
 	m.gk.gegner_zug()
 	gs = _spur(m, "gegenschlag")
-	var wege: Array = _spur(m, "weg").filter(func(e): return e.wer == g.id).map(func(e): return snappedf(e.von.distance_to(e.nach) / F, 0.01))
 	folge = (m.gk.spur as Array).filter(func(e): return e.art != "weg" or e.wer == g.id).map(func(e): return String(e.art))
-	ok("Regel 7", gs.size() == 1 and absf(_ueber_nah(gs[0], h, g)) < EPS and folge == ["weg", "weg", "gegenschlag"] and wege == [1.0, 0.5],
-		"Gegenschlag an der Grenze, Stück geteilt: Folge %s, Wegstücke %s Felder (Soll 1,0 und 0,5)" % [str(folge), str(wege)])
+	var geteilt := _geteilt(m, g, "gegenschlag")
+	ok("Regel 7", gs.size() == 1 and _grenze_ok(m, h, g, "gegenschlag") and geteilt[0],
+		"Gegenschlag an der Grenze, Stück geteilt: Folge %s, Teilstücke %s m (Soll beide über 0, zusammen ein Feld bis %.2f m, eine Linie)" % [str(folge), str(geteilt[1]), _fe()])
 	_treffer(1)
 	for taumeln in [false, true]:
 		h = _held()
@@ -298,10 +365,12 @@ func _r7() -> void:
 		_zug(m, h)
 		m.gk.held_zug(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.GEGENSCHLAG})
 		var hp := h.hp
+		var gr := _grenze_e(m, h, g, h)     # vorher: ein Toter steht nicht mehr in der Ebene
 		m.gk.gegner_zug()
 		gs = _spur(m, "gegenschlag")
-		ok("Regel 8", gs.size() == 1 and absf(_ueber_nah(gs[0], h, g)) < EPS and h.hp == hp and m.gk.spur.back().art == "gegenschlag",
-			"Gegenschlag an der Grenze %s: der Angriff bricht ab, kein Schlag, kein Wegstück danach" % ["lässt taumeln" if taumeln else "tötet"])
+		var st: float = gs[0].held.distance_to(gs[0].gegner) if gs.size() == 1 else -1.0
+		ok("Regel 8", gs.size() == 1 and absf(st - gr) < 0.02 and h.hp == hp and m.gk.spur.back().art == "gegenschlag",
+			"Gegenschlag an der Grenze %s (%.2f m, Grenze %.2f m): der Angriff bricht ab, kein Schlag, kein Wegstück danach (Spur endet mit %s)" % ["lässt taumeln" if taumeln else "tötet", st, gr, m.gk.spur.back().art if not m.gk.spur.is_empty() else "-"])
 	# Regel 8 auch aus nah (Sokrates 01.12., 03:45): der Wolf steht schon nah, der Gegenschlag vor seinem Schlag tötet oder lässt taumeln
 	for taumeln in [false, true]:
 		h = _held()
@@ -323,6 +392,56 @@ func _r7() -> void:
 			"Gegenschlag aus nah %s: der Wolf schlägt nicht mehr zu (Leben %d → %d, Ringe %d)" % ["lässt taumeln" if taumeln else "tötet", hp, h.hp, ringe - r0])
 
 
+## [n]-mal „wachschuss“, „weg“
+func _paare(n: int) -> Array:
+	var a := []
+	for i in n:
+		a += ["wachschuss", "weg"]
+	return a
+
+
+## streng fallend
+func _faellt(a: Array) -> bool:
+	for i in range(1, a.size()):
+		if float(a[i]) >= float(a[i - 1]):
+			return false
+	return not a.is_empty()
+
+
+## Steht die erste Antwort [art] an der Grenze der Ebene? Gegenschlag: der Held erreicht den Gehenden [g]; Lauern: der Lauernde [g]
+## erreicht den gehenden Helden [h]. Verglichen mit dem Punkt des Gehenden vor dem Stück davor
+func _grenze_ok(m: Mars, h, g, art: String) -> bool:
+	var sp: Array = m.gk.spur
+	for i in sp.size():
+		if String(sp[i].art) != art or (art == "lauern" and String(sp[i].wer) != String(g.id)):
+			continue
+		var geher = g if art == "gegenschlag" else h
+		var vor := Vector2.INF
+		for k in range(i - 1, -1, -1):
+			if String(sp[k].art) == "weg" and String(sp[k].wer) == String(geher.id):
+				vor = sp[k].von
+				break
+		if vor == Vector2.INF:
+			return false
+		return _an_grenze_e(m, h, g, h if art == "gegenschlag" else g, sp[i], geher, vor)
+	return false
+
+
+## Wird das Stück des Gehenden an der Antwort [art] geteilt? [ja, [Länge davor, Länge danach]]: beide Teile über 0, auf einer Linie,
+## zusammen höchstens ein Feld der Ebene
+func _geteilt(m: Mars, geher, art: String) -> Array:
+	var sp: Array = (m.gk.spur as Array).filter(func(e): return e.art != "weg" or e.wer == geher.id)
+	var i := sp.map(func(e): return String(e.art)).find(art)
+	if i < 1 or i + 1 >= sp.size() or String(sp[i - 1].art) != "weg" or String(sp[i + 1].art) != "weg":
+		return [false, []]
+	var a: Dictionary = sp[i - 1]
+	var b: Dictionary = sp[i + 1]
+	var la: float = a.von.distance_to(a.nach)
+	var lb: float = b.von.distance_to(b.nach)
+	var linie: bool = (a.nach as Vector2).is_equal_approx(b.von) and (a.nach - a.von).normalized().dot((b.nach - b.von).normalized()) > 0.999
+	return [la > EPS and lb > EPS and linie and la + lb <= _fe() + EPS, [snappedf(la, 0.01), snappedf(lb, 0.01)]]
+
+
 ## Regel 13: wer flieht, dem setzt ein schneller Gegner nach, wenn er in der Arena nah steht, nicht aus der Ferne
 func _r13() -> void:
 	_treffer(1)
@@ -338,10 +457,12 @@ func _r13() -> void:
 
 
 ## Regel 17: Lauern löst im Weg des Helden aus, vor dem Stück, das ihn in die Reichweite des Lauernden bringt, auch wenn er nicht sein
-## Ziel ist
+## Ziel ist. 2188.4 (C): die Grenze ist, wo der Lauernde den Helden in der Ebene erreicht (kerbe.gd _grenze_ebene); nah nach der Ebene
 func _r17() -> void:
 	_treffer(1)
-	var h := _held()
+	# Chef 07.12., 17:42 (Lauern a): mit längerer Waffe erreicht der Held den Lauernden, bevor er in dessen Reichweite kommt (Antwort auf
+	# Lauern wie Fernkampf); geprüft wird das Lauern darum mit dem Dolch
+	var h := _held({"id": "dagger"})
 	var m := _kampf(h, ["kobold"], {"nur_einrichten": true})
 	var g = m.all[1]
 	g.gl.lauert = 1
@@ -350,9 +471,9 @@ func _r17() -> void:
 	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.GEGENSCHLAG})
 	var la := _spur(m, "lauern")
 	var folge: Array = (m.gk.spur as Array).map(func(e): return String(e.art))
-	ok("Regel 17", la.size() == 1 and absf(_ueber_nah(la[0], h, g)) < EPS and folge == ["weg", "lauern"] and Arena.nah(m, h, g),
-		"Lauern an der Grenze der Reichweite: Folge %s, Stelle %.2f m über nah (Soll 0), danach steht der Held nah" % [str(folge), _ueber_nah(la[0], h, g) if not la.is_empty() else -1.0])
-	h = _held()
+	ok("Regel 17", la.size() == 1 and _grenze_ok(m, h, g, "lauern") and folge.find("lauern") >= 1 and _nah_e(m, h, g),
+		"Lauern an der Grenze der Reichweite: Folge %s, an der Grenze %s, danach steht der Held nah (%s)" % [str(folge), _grenze_ok(m, h, g, "lauern"), _nah_e(m, h, g)])
+	h = _held({"id": "dagger"})
 	m = _kampf(h, ["goblin", "kobold"], {"nur_einrichten": true})
 	var ziel = m.all[1]
 	var k = m.all[2]
@@ -366,6 +487,7 @@ func _r17() -> void:
 	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": ziel.id, "haltung": Kerbe.GEGENSCHLAG})
 	la = _spur(m, "lauern")
 	folge = (m.gk.spur as Array).map(func(e): return String(e.art))
-	ok("Regel 17", la.size() == 1 and la[0].wer == k.id and absf(_ueber_nah(la[0], h, k)) < EPS and folge == ["weg", "lauern", "weg"]
-		and Arena.nah(m, h, ziel),
-		"Lauern am Weg: der Held geht zum Goblin, das Stück wird an der Grenze des Kobolds geteilt (Folge %s, Stelle %.2f m über nah), dann weiter bis nah" % [str(folge), _ueber_nah(la[0], h, k) if not la.is_empty() else -1.0])
+	var fi := folge.find("lauern")
+	ok("Regel 17", la.size() == 1 and la[0].wer == k.id and _grenze_ok(m, h, k, "lauern") and fi >= 1 and fi + 1 < folge.size() and folge[fi + 1] == "weg"
+		and _nah_e(m, h, ziel),
+		"Lauern am Weg: der Held geht zum Goblin, das Stück wird an der Grenze des Kobolds geteilt (Folge %s, an der Grenze %s), dann weiter bis nah (%s)" % [str(folge), _grenze_ok(m, h, k, "lauern"), _nah_e(m, h, ziel)])

@@ -1,0 +1,345 @@
+# 2188.4 (Chef 05.12.: „messen alles mal sauber durch“): Maße der Kaufmodelle für die Ebene, nur Messung, kein Spielcode.
+# Je Figur das Netz (CPU-Skinning wie abstand_2170 _netz) im eigenen Raum (Blick +z, Boden y 0):
+# FORM    in Haltung Stehen (Ruhelage): Körper ohne Ausrüstung von oben (breite, vorn, hinten), daraus Kapsel wie kapsel_kasten
+#         (r = halbe kurze Seite, laenge = Differenz, achse, vorn); dazu mit Schild (vorn, seitlich); daneben die Form der Ebene heute
+# ANGRIFF je Angriffsbewegung Bild für Bild (30/s): Spitze (weitester Punkt in Blickrichtung, Ausrüstung oder Körper) im Trefferbild
+#         und weiteste, Reichweite = Spitze minus vorn (neu); Körper ohne Ausrüstung: wie weit er über vorn hinaus vorschießt;
+#         Winkel (Grad, 0 vorn, + links) der Spitze über alle Bilder, in denen sie vor der Form liegt
+# Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/mass_2188.gd   (mit Kaufmodellen)
+extends SceneTree
+
+const Probe = preload("res://kampf/probe.gd")
+const Arena = preload("res://regeln/arena.gd")
+const Aufruf = preload("res://kampf/aufruf.gd")
+const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
+	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
+const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"]]
+const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
+const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
+	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]
+const MAX_PUNKTE := 3000     # Netzpunkte je Fläche (Rechenzeit); Waffen und Schilde haben weniger, ganz gezählt
+var gesehen := {}
+var diag := OS.get_environment("DIAG") != ""
+
+
+func _initialize() -> void:
+	_lauf.call_deferred()
+
+
+func _lauf() -> void:
+	var i := 0
+	var liste: Array = KAEMPFE if OS.get_environment("GEGNER") == "" else OS.get_environment("GEGNER").split(",")
+	for k in liste:
+		for pa in (PAARE if i == 0 else [PAARE[0]]):
+			await _kampf(k, pa[0], pa[1], 7, pa[2] if pa.size() > 2 else "")
+		i += 1
+		if KITS.has(k):
+			for sd in range(8, 20):
+				var pre := "skeleton:" if k == "SKELETONS" else "zombie:"
+				if gesehen.keys().filter(func(x): return String(x).begins_with(pre)).size() >= int(KITS[k]):
+					break
+				await _kampf(k, PAARE[0][0], PAARE[0][1], sd)
+	print("MASS2188 %d Figuren" % gesehen.size())
+	quit(0)
+
+
+func _kampf(k: String, held: String, soeldner: String, seed := 7, waffe := "") -> void:
+	var p = Probe.new()
+	p.hero_cls = held
+	p.merc_cls = soeldner
+	p.foe = k
+	root.add_child(p)
+	await process_frame
+	if waffe != "":
+		var h := BrsHeld.fuer_spiel("Probe", "Mensch", String(load("res://regeln/brs_kampf.gd").KLASSE_HERKUNFT[held]))
+		var b2: Dictionary = Aufruf.blatt(h, {"uid": -9, "base": waffe, "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": false})
+		var bl: Dictionary = p.tables.probe[held].hero.hero.duplicate()
+		bl["main"] = b2["second"]
+		p.tables.probe[held].hero.hero = bl
+	p._start(seed)
+	for j in 21:
+		await process_frame
+	var kf = p.fight
+	if kf == null:
+		print("FEHLT Kampf %s" % k)
+	else:
+		for o in kf.figures.values():
+			var art := _art(o)
+			if gesehen.has(art):
+				continue
+			gesehen[art] = true
+			_figur(art, o)
+		kf.queue_free()
+	p.queue_free()
+	for j in 3:
+		await process_frame
+
+
+func _art(o) -> String:
+	var f = o.fighter
+	if f.monster != null:
+		var id := String(f.monster.get("id", ""))
+		if id in ["skeleton", "zombie"]:
+			return id + ":" + String(o._model_path()).get_file().get_basename().get_slice("-", 1)
+		return id
+	var w = o._in_hand() if o.has_method("_in_hand") else null
+	return "%s:%s:%s" % ["held" if f.id == "hero" else "soeldner", String(f.hero.get("cls", "")) if f.hero != null else "",
+		String(w.id) if w != null else "-"]
+
+
+## Netzpunkte in der jetzigen Pose im eigenen Raum: {koerper: [], schild: [], waffe: []}. Ausrüstung = Netze unter einem
+## BoneAttachment3D, deren Name nach Waffe oder Schild klingt (Haare und Hüte zählen zum Körper)
+func _netz(o) -> Dictionary:
+	var out := {"koerper": [], "schild": [], "waffe": [], "schwanz": []}
+	var inv: Transform3D = Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
+	for mi in o.model.find_children("*", "MeshInstance3D", true, false):
+		var x := mi as MeshInstance3D
+		if not x.is_visible_in_tree() or x.mesh == null:
+			continue
+		var teil := "koerper"
+		var at: BoneAttachment3D = null
+		var n: Node = x
+		while n != null and n != o.model:
+			if n is BoneAttachment3D:
+				at = n
+				break
+			n = n.get_parent()
+		var nm := (String(x.name) + " " + (String(at.name) if at else "")).to_lower()
+		if at != null:
+			if at.has_meta("was"):
+				teil = "schild" if String(at.get_meta("was")).contains("shield") or String(at.get_meta("was")).contains("schild") else "waffe"
+			if nm.contains("shield") or nm.contains("schild"):
+				teil = "schild"
+			elif teil == "koerper" and (nm.contains("sword") or nm.contains("speer") or nm.contains("spear") or nm.contains("staff")
+					or nm.contains("waffe") or nm.contains("axe") or nm.contains("dagger") or nm.contains("bow") or nm.contains("scimitar")
+					or nm.contains("club") or nm.contains("mace")):
+				teil = "waffe"
+		var sk := x.get_node_or_null(x.skeleton) as Skeleton3D if x.skin != null else null
+		var tr := []
+		var schwanz := []
+		if sk != null:
+			for i in x.skin.get_bind_count():
+				var bn := String(x.skin.get_bind_name(i))
+				var bi := sk.find_bone(bn) if bn != "" else x.skin.get_bind_bone(i)
+				var bname := sk.get_bone_name(maxi(bi, 0)).to_lower()
+				schwanz.append(bname.contains("tail") or bname.contains("schwanz"))
+				tr.append(inv * sk.global_transform * sk.get_bone_global_pose(maxi(bi, 0)) * x.skin.get_bind_pose(i))
+		# starre Teile an einem Knochen: Lage aus der Pose des Knochens (der Anhang folgt dem Seek erst im nächsten Bild)
+		var starr := inv * x.global_transform
+		if sk == null and at != null:
+			var ask := at.get_parent() as Skeleton3D
+			if ask == null and at.has_method("get_external_skeleton"):
+				ask = at.get_node_or_null(at.get_external_skeleton()) as Skeleton3D
+			if ask != null and at.bone_idx >= 0:
+				starr = inv * ask.global_transform * ask.get_bone_global_pose(at.bone_idx) * (at.global_transform.affine_inverse() * x.global_transform)
+		var n0: int = out[teil].size()
+		for s in x.mesh.get_surface_count():
+			var a := x.mesh.surface_get_arrays(s)
+			var V: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var schritt := maxi(1, V.size() / MAX_PUNKTE)
+			var B = a[Mesh.ARRAY_BONES]
+			var W = a[Mesh.ARRAY_WEIGHTS]
+			if sk == null or B == null or W == null or tr.is_empty():
+				for j in range(0, V.size(), schritt):
+					out[teil].append(starr * V[j])
+				continue
+			var kk := int(B.size() / maxi(V.size(), 1))
+			for j in range(0, V.size(), schritt):
+				var p := Vector3.ZERO
+				var ws := 0.0
+				var wmax := 0.0
+				var ist_schwanz := false
+				for e in kk:
+					var wt: float = W[j * kk + e]
+					if wt <= 0.0:
+						continue
+					p += (tr[B[j * kk + e]] as Transform3D) * V[j] * wt
+					ws += wt
+					if wt > wmax:
+						wmax = wt
+						ist_schwanz = schwanz[B[j * kk + e]]
+				if ws > 0.0:
+					out["schwanz" if ist_schwanz and teil == "koerper" else teil].append(p / ws)
+		if diag:
+			var kb := _kasten(out[teil].slice(n0))
+			print("DIAG %s %s skin=%s sk=%s x %.2f..%.2f z %.2f..%.2f" % [teil, x.name, x.skin != null, sk != null, kb[0].x, kb[1].x, kb[0].y, kb[1].y])
+	return out
+
+
+func _kasten(pts: Array) -> Array:
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for q in pts:
+		var v := q as Vector3
+		if v.y < 0.02:
+			continue
+		lo = lo.min(Vector2(v.x, v.z))
+		hi = hi.max(Vector2(v.x, v.z))
+	return [lo, hi]
+
+
+func _halte(o, name: String) -> bool:
+	if o.anim == null or not o.anim.has_animation(name):
+		return false
+	o.anim.play(name, 0.0)
+	o.anim.seek(0.0, true)
+	var sk = o._find(o.model, "Skeleton3D")
+	if sk:
+		sk.force_update_all_bone_transforms()
+	return true
+
+
+func _figur(art: String, o) -> void:
+	var halt := "Stehen"
+	for h in (["SS_IdleCombat"] if o.fighter.monster == null and o._ss() else []) + ["Kampfstehen", "Pro_Sword_Idle", "Stehen", "Ruhelage"]:
+		if o.anim and o.anim.has_animation(h):
+			halt = h
+			break
+	# Hülle über die ganze Schleife der Haltung (Atmen, Wiegen), 8 Bilder
+	var nz := {"koerper": [], "schild": [], "waffe": [], "schwanz": []}
+	if _halte(o, halt):
+		var lz: float = o.anim.get_animation(halt).length
+		var skh = o._find(o.model, "Skeleton3D")
+		for i in 8:
+			o.anim.seek(lz * i / 8.0, true)
+			if skh:
+				skh.force_update_all_bone_transforms()
+			var n1 := _netz(o)
+			for t in nz:
+				nz[t].append_array(n1[t])
+	else:
+		halt = "jetzige Haltung"
+		nz = _netz(o)
+	var kb := _kasten(nz["koerper"])
+	var lo: Vector2 = kb[0]
+	var hi: Vector2 = kb[1]
+	if lo.x == INF:
+		print("FORM %s: kein Netz" % art)
+		return
+	var sx := hi.x - lo.x
+	var sz := hi.y - lo.y
+	var r := 0.5 * minf(sx, sz)
+	var vorn := hi.y
+	var mit := _kasten(nz["koerper"] + nz["schild"])
+	var key := Arena.modell(o.fighter)
+	var kk: Dictionary = Arena.kapsel_von(String(Arena.w().get("kit_wie", {}).get(key, key))) if key != "" else {}
+	var heute := "keine" if kk.is_empty() else "r %.2f laenge %.2f achse %s vorn %.2f" % [float(kk["r"]), float(kk["laenge"]), kk["achse"], float(kk["vorn"])]
+	var sw := _kasten(nz["schwanz"])
+	var schw := "-" if (sw[0] as Vector2).x == INF else "hinten %.2f" % (sw[0] as Vector2).y
+	print("FORM %s haltung %s | koerper breite %.2f (x %.2f..%.2f) vorn %.2f hinten %.2f -> kapsel r %.2f laenge %.2f achse %s vorn %.2f | mit schild vorn %.2f x %.2f..%.2f | ebene heute %s | skala %.2f" % [
+		art, halt, sx, lo.x, hi.x, vorn, lo.y, r, absf(sx - sz), "quer" if sx >= sz else "laengs", vorn,
+		(mit[1] as Vector2).y, (mit[0] as Vector2).x, (mit[1] as Vector2).x, heute, absf(o.scale.x)])
+	print("FORMX %s schwanz %s" % [art, schw])
+	_ruhe(art, o, nz["koerper"], vorn)
+	_angriffe(art, o, vorn)
+
+
+## 2188.4 Sichtung (Chef 07.12., 17:04, Punkt 7, wolf_mess_438 „Wolf in Wolf“): die Form über alle Ruhehaltungen, der größte Umriss gilt;
+## vorn bleibt die Kampfhaltung (Reichweiten der Angriffe aus der Kampfhaltung, Spitze minus vorn): Zeile FORMRUHE
+## Chef 07.12., 17:23 (b): die Haltungen, die die Figur im Kampf in Ruhe zeigt (figur.gd _ruhebewegung: Grundhaltung Stehen oder Hocke,
+## dazu RUHE, RUHE_HECHELN, RUHE_DAZU), ohne Umsehen (der Kopf schwenkt zur Seite, das Bild prüft die Seite, figur.gd _umsehen_frei);
+## Held und Söldner zeigen nur ihre Kampfhaltung (Form unverändert)
+const UMSEHEN := ["Umsehen", "HockeUmsehenL", "HockeUmsehenR"]
+func _ruhe(art: String, o, kampf_pts: Array, vorn_kampf: float) -> void:
+	var pts: Array = kampf_pts.duplicate()
+	var hs: Array = []
+	var hs_pts := {}
+	var skh = o._find(o.model, "Skeleton3D")
+	var ruhe: Array = []
+	if o.fighter.monster != null and o.anim and (o.anim.has_animation("Lefzen") or o.anim.has_animation("Umsehen") or o.anim.has_animation("Lauern")):
+		for g in ["Stehen", "Hocke"]:
+			ruhe += [g] + o.RUHE[g] + [o.RUHE_HECHELN[g]]
+		ruhe += o.RUHE_DAZU.get(o.art(), [])
+		if o.anim.has_animation(o.scharren_name()):
+			ruhe.append(o.scharren_name())
+	for h in ruhe:
+		if h in UMSEHEN or h == "Scharren":
+			continue
+		if not _halte(o, h):
+			continue
+		hs.append(h)
+		var lz: float = o.anim.get_animation(h).length
+		for i in 8:
+			o.anim.seek(lz * i / 8.0, true)
+			if skh:
+				skh.force_update_all_bone_transforms()
+			var nk: Array = _netz(o)["koerper"]
+			pts.append_array(nk)
+			if OS.get_environment("RUHE_JE") != "" and i == 0:
+				hs_pts[h] = []
+			if OS.get_environment("RUHE_JE") != "":
+				hs_pts[h].append_array(nk)
+	for h in hs_pts:
+		var kh := _kasten(hs_pts[h])
+		print("RUHEJE %s %s x %.2f..%.2f z %.2f..%.2f" % [art, h, (kh[0] as Vector2).x, (kh[1] as Vector2).x, (kh[0] as Vector2).y, (kh[1] as Vector2).y])
+	var kb := _kasten(pts)
+	var lo: Vector2 = kb[0]
+	var hi: Vector2 = kb[1]
+	if lo.x == INF:
+		return
+	var sx := hi.x - lo.x
+	# vorn bleibt die Kampfhaltung; die Länge reicht von vorn bis zur hintersten Stelle aller Ruhehaltungen
+	var sz := vorn_kampf - lo.y
+	var r := 0.5 * minf(sx, sz)
+	print("FORMRUHE %s haltungen %s | breite %.2f (x %.2f..%.2f) vorn %.2f (ruhe %.2f) hinten %.2f -> kapsel r %.2f laenge %.2f achse %s vorn %.2f" % [
+		art, ",".join(hs), sx, lo.x, hi.x, vorn_kampf, hi.y, lo.y, r, absf(sx - sz), "quer" if sx >= sz else "laengs", vorn_kampf])
+
+
+func _angriffe(art: String, o, vorn: float) -> void:
+	var sk = o._find(o.model, "Skeleton3D")
+	var hat := false
+	for hn in ANGRIFFE:
+		if o.anim == null or not o.anim.has_animation(hn):
+			continue
+		var t_hit := -1.0
+		if o.fighter.monster == null:
+			t_hit = float(o.kampf_info.get("kontakt", {}).get(hn, o.HELD_AUFSCHLAG))
+		elif o.bite.has(hn) or (hn == "Hauer" and o.bite.has("Biss")):
+			t_hit = float(o.bite[hn if o.bite.has(hn) else "Biss"][1])
+		elif o.hieb.size() >= 3 and hn == "Hieb":
+			t_hit = float(o.hieb[1])
+		var l: float = o.anim.get_animation(hn).length
+		o.anim.play(hn, 0.0)
+		var t := 0.0
+		var sp_t := -INF
+		var dt_best := INF
+		var sp_max := -INF
+		var t_max := 0.0
+		var koerper_max := -INF
+		var w_lo := INF
+		var w_hi := -INF
+		while t <= l + 0.001:
+			o.anim.seek(t, true)
+			if sk:
+				sk.force_update_all_bone_transforms()
+			var nz := _netz(o)
+			var spitze := -INF
+			var spitze_p := Vector3.ZERO
+			for teil in ["koerper", "waffe", "schwanz"]:
+				for q in nz[teil]:
+					var v := q as Vector3
+					if v.y < 0.02:
+						continue
+					if v.z > spitze:
+						spitze = v.z
+						spitze_p = v
+					if teil != "waffe":
+						koerper_max = maxf(koerper_max, v.z)
+					# Winkel: Punkte der Ausrüstung (oder bei Tieren des Körpers), die vor der Form liegen
+					if v.z > vorn + 0.05 and (teil == "waffe" or nz["waffe"].is_empty()):
+						var wg := rad_to_deg(atan2(v.x, v.z))
+						w_lo = minf(w_lo, wg)
+						w_hi = maxf(w_hi, wg)
+			if spitze > sp_max:
+				sp_max = spitze
+				t_max = t
+			if t_hit >= 0.0 and absf(t - t_hit) < dt_best:
+				dt_best = absf(t - t_hit)
+				sp_t = spitze
+			t += 1.0 / 30.0
+		var winkel := "-" if w_lo == INF else "%d..%d" % [roundi(w_lo), roundi(w_hi)]
+		print("ANGRIFF %s %s treffer %.2f s reichweite_treffer %.2f | weiteste %.2f bei %.2f s | koerper_vor %.2f | winkel %s" % [
+			art, hn, t_hit, sp_t - vorn if sp_t > -INF else NAN, sp_max - vorn, t_max, koerper_max - vorn, winkel])
+		hat = true
+	if not hat:
+		print("ANGRIFF %s: kein Nahangriff" % art)

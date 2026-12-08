@@ -2078,6 +2078,8 @@ const BH_FLAME := Zauber.BH_FLAME
 
 func _step_aside(kind: String, by, on, after_ms: float, arrives_ms: float) -> float:
 	var k = kampfort
+	if k.mars._ebene_an():     # 2188.4 Teil 2: den Seitschritt rechnet die Ebene, das Bild spielt ihn (ebene_spielen)
+		return 0.0
 	var dir: Vector3 = (on.position - by.home) * Vector3(1, 0, 1)
 	if dir.length() < 0.01:
 		return 0.0

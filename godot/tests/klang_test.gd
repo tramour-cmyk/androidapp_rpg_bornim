@@ -31,7 +31,8 @@ func _alles() -> void:
 	_pruef("Stück lädt", m is AudioStream)
 	var e = k._strom("sfx/click_1")
 	_pruef("Effekt lädt", e is AudioStream)
-	for id in ["click", "door", "coins", "pant_man", "pant_woman", "step_grass", "step_wood", "step_cobble", "step_earth", "step_stone"]:
+	for id in ["click", "door", "coins", "pant_man", "pant_woman", "step_grass", "step_wood", "step_cobble", "step_earth", "step_stone",
+			"step_forest", "step_tallgrass", "step_rubble", "step_rug"]:
 		_pruef("Aufnahmen " + id, k.liste.get("sfx", []).any(func(n): return String(n) == id + "_1"))
 	_pruef("Schritt Höhle", KlangS.schritt_klang("CAVE", "cave", "GRASS") == "step_stone")
 	_pruef("Schritt Tempel", KlangS.schritt_klang("INTERIOR", "temple", "FLOOR") == "step_cobble")
@@ -40,6 +41,17 @@ func _alles() -> void:
 	_pruef("Schritt Pflaster", KlangS.schritt_klang("TOWN", "village", "COBBLE") == "step_cobble")
 	_pruef("Schritt Weg", KlangS.schritt_klang("TOWN", "village", "PATH") == "step_earth")
 	_pruef("Schritt Gras", KlangS.schritt_klang("TOWN", "village", "GRASS") == "step_grass")
+	# 4.7: Waldboden, hohes Gras, Geröll und Knochen, Teppich (daten/klang/schritte.json)
+	_pruef("Schritt Waldboden", KlangS.schritt_klang("FOREST", "forest", "GRASS") == "step_forest")
+	_pruef("Schritt Waldweg", KlangS.schritt_klang("FOREST", "deep_forest", "PATH") == "step_forest")
+	_pruef("Schritt hohes Gras", KlangS.schritt_klang("FOREST", "deep_forest", "TALL_GRASS") == "step_tallgrass")
+	_pruef("Schritt Geröll", KlangS.schritt_klang("CAVE", "cave", "RUBBLE") == "step_rubble")
+	_pruef("Schritt Knochen", KlangS.schritt_klang("CAVE", "cave", "BONES") == "step_rubble")
+	_pruef("Schritt Teppich", KlangS.schritt_klang("INTERIOR", "inn", "RUG") == "step_rug")
+	_pruef("Schritt hallt in der Höhle (4.7)", k.liste.get("raum", {}).get("cave", []).has("step_stone_1"))
+	_pruef("Schritt in der Schenke gedämpft (4.7)", k.liste.get("raum", {}).get("tavern", []).has("step_rug_1"))
+	_pruef("Schritt Pegel Teppich leiser", KlangS.schritt_pegel(false, "RUG") < KlangS.schritt_pegel(false, "WOOD_FLOOR"))
+	_pruef("Schritt Pegel rennen leiser", KlangS.schritt_pegel(true, "GRASS") < KlangS.schritt_pegel(false, "GRASS"))
 	# Keuchen (Panting.kt, PantingTest.kt): atemlos leer, dann im Stehen zurück bis Stamina.AGAIN (20 s für den vollen Vorrat)
 	var atem := []
 	var aus := 0.0
@@ -55,6 +67,7 @@ func _alles() -> void:
 	_pruef("Keuchen sofort, dann Zug auf Zug, Pausen wachsen, leiser", atem.size() >= 3 and atem[0][0] == 0.0 and is_equal_approx(atem[0][1], 0.6)
 		and luecken[0] <= KlangS.atem_ms(false) + 200 and range(luecken.size() - 1).all(func(i): return luecken[i + 1] >= luecken[i])
 		and range(atem.size() - 1).all(func(i): return atem[i + 1][1] <= atem[i][1]), str(atem))
+	_pruef("Keuchen höchstens %d Atemzüge (4.7)" % KlangS.atem_hoechstens(), atem.size() == KlangS.atem_hoechstens(), str(atem.size()))
 	_pruef("Atemzug Frau", KlangS.atem_ms(true) == 1600.0)
 	# Dorftiere (401): je Tier mindestens drei Aufnahmen, jede da; leiser mit dem Abstand, ab 6 Kacheln still
 	for tier in KlangS.TIERLAUT:

@@ -26,6 +26,7 @@ class Figur:
 	var tempo := "normal"
 	var setzt_ab := true
 	var fort := false
+	var denkweise := ""     # 2188.4 (DESIGN-GEGNER.md 5): Instinkt, List, Stur, Plan; Gruppe ""
 
 
 var figuren: Array = []
@@ -35,6 +36,9 @@ var rng := RandomNumberGenerator.new()
 var protokoll: Array = []
 var fall := ""
 var bei_schritt := Callable()     # (Figur, Vector2) -> bool: true unterbricht (Wachschuss)
+## 2188.4 (Chef 05.12.: 3D spielt nur ab): je Figur die Schritte seit dem letzten Abholen im Kampf, [{h: Handlung, p: Punkt, b: Blick}];
+## mars.gd gibt sie mit jeder Meldung ans Bild (wege_nehmen), das sie der Reihe nach abspielt
+var wege := {}
 
 
 func _init(seed_ := 1) -> void:
@@ -247,6 +251,17 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 		f.k["achse"], float(f.k["vorn"]), float(bester(f).get("reichweite", -1.0)), bester(f).get("form", "-"), int(bester(f).get("von", 0)),
 		int(bester(f).get("bis", 0))]
 	protokoll.append(t + ("" if zusatz == "" else " " + zusatz))
+	if fall == "kampf" and handlung != "start":
+		if not wege.has(f.id):
+			wege[f.id] = []
+		wege[f.id].append({"h": handlung, "p": f.p, "b": f.blick})
+
+
+## 2188.4: die Schritte seit dem letzten Abholen, danach leer
+func wege_nehmen() -> Dictionary:
+	var w := wege
+	wege = {}
+	return w
 
 
 ## alle Figuren und Hindernisse als Startzeilen
@@ -260,7 +275,7 @@ func log_start() -> void:
 
 ## Drehen (Vorschlag werte.json drehen): Kosten in Schritten je angefangene 90°; eine Kapsel prüft jede Zwischenstellung (Anstoßen).
 ## Gibt die Kosten zurück, -1: stößt an (oder ragt außer auf der Flucht über den Rand), Blick bleibt
-func drehen(f: Figur, b: float, flucht := false) -> int:
+func drehen(f: Figur, b: float, flucht := false, ziel: Figur = null) -> int:
 	var D: Dictionary = W()["drehen"]
 	var d := absf(angle_difference(f.blick, b))
 	if d < deg_to_rad(1.0):
@@ -271,7 +286,8 @@ func drehen(f: Figur, b: float, flucht := false) -> int:
 		var n := ceili(rad_to_deg(d) / float(D["pruef_grad"]))
 		for i in range(1, n + 1):
 			var k := kapsel_bei(f, f.p, lerp_angle(f.blick, b, float(i) / n))
-			if not frei_fuer(f, k) or (not flucht and not im_rand(k)):
+			# A2 (Chef 06.12.): unterwegs darf die Drehung das Ziel [ziel] streifen, am Ende steht sie in keiner Figur
+			if not frei_fuer(f, k, [ziel] if ziel != null and i < n else []) or (not flucht and not im_rand(k)):
 				return -1
 	f.blick = b
 	return ceili(rad_to_deg(d) / 90.0 - GLEICH) * int(D["schritte_je_90"]["kapsel" if lang else "kreis"])
@@ -280,7 +296,7 @@ func drehen(f: Figur, b: float, flucht := false) -> int:
 ## ein Schritt (höchstens schritt_m) von [f] Richtung [ziel]; Blick [blick_nach] (Callable(Vector2) -> float, Punkt -> Blick);
 ## ist der gerade Schritt versperrt, weicht er aus (Ausweichen statt Warten, Seite aus dem Seed); gibt "" (kein freier Schritt),
 ## [handlung] oder "ausweichen" zurück
-func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, flucht := false) -> String:
+func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, flucht := false, zu: Figur = null) -> String:
 	var s := float(W()["schritt_m"])
 	var d := ziel - f.p
 	if d.length() < GLEICH:
@@ -291,14 +307,32 @@ func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, fl
 		var q := f.p + d.normalized().rotated(deg_to_rad(g * seite)) * len
 		if q.distance_to(ziel) >= d.length() - GLEICH:
 			continue
+		# Untote und Krogg setzen sich nicht ab (Chef 05.12., 22:03: „A“): kein Schritt weiter weg vom nächsten Feind
+		if not f.setzt_ab and _feind_abstand(f, q) > _feind_abstand(f, f.p) + GLEICH:
+			continue
+		# Heranrücken nie weg vom Ziel [zu] (Chef 06.12., „A“, Funde 305: Rückschritt vor dem Angriff, wer nicht frei drehen kann)
+		if zu != null and q.distance_to(zu.p) > f.p.distance_to(zu.p) + GLEICH:
+			continue
 		var b: float = blick_nach.call(q)
-		if stellung_frei(f, q, b, flucht):
+		# 2188.4 Sichtung (wolf_mess_438: Wolf in Wolf am Zwischenpunkt): das Bild geht mit dem Blick in Gehrichtung; auch so muss die
+		# Stellung frei sein
+		var bg := (q - f.p).angle()
+		if stellung_frei(f, q, b, flucht) and (flucht or absf(angle_difference(b, bg)) < deg_to_rad(1.0) or frei_fuer(f, kapsel_bei(f, q, bg))):
 			f.p = q
 			f.blick = b
 			var h := handlung if g == 0.0 else "ausweichen"
 			_log(h, f)
 			return h
 	return ""
+
+
+## Abstand von [p] zum nächsten stehenden Feind von [f]
+func _feind_abstand(f: Figur, p: Vector2) -> float:
+	var m := INF
+	for x: Figur in figuren:
+		if x.seite != f.seite and not x.fort:
+			m = minf(m, p.distance_to(x.p))
+	return m
 
 
 # --------------------------------------------------------------------------------------------------------------- Handlungen
@@ -334,6 +368,25 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 	return Vector2.INF
 
 
+## 2188.4 Teil 2 (Chef 05.12.: Bild nimmt Ebene-Maße): Abstand Mitte zu Mitte, an dem [f] [t] angreift (wie platz_finden aus seiner
+## Richtung, halbe Reichweite hinein) plus Absetzen; ohne Nahangriff INF
+func angriffsplatz(f: Figur, t: Figur, mit_absetzen := true) -> float:
+	var a := bester(f)
+	if a.is_empty():
+		return INF
+	var d := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+	var lo := 0.0
+	var hi := 8.0
+	for j in 16:
+		var m := 0.5 * (lo + hi)
+		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel(t)) < 0.0:
+			lo = m
+		else:
+			hi = m
+	var ab := float(W()["absetzen_schritte"]) * float(W()["schritt_m"]) if mit_absetzen and f.setzt_ab else 0.0
+	return hi + float(a["reichweite"]) * 0.5 + ab
+
+
 ## Heranrücken (Regelseite 5): kürzester freier Weg zum Platz am Ziel, Schritt für Schritt, bis der Angriff trifft; höchstens [weg]
 ## Schritte (Drehen zieht ab). Gibt die Zahl der Schritte zurück
 func heranruecken(f: Figur, t: Figur, weg: int) -> int:
@@ -342,13 +395,19 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		return 0
 	var zum := func(q: Vector2) -> float: return (t.p - q).angle()
 	var rest := weg
-	var k := drehen(f, zum.call(f.p))
+	var k := drehen(f, zum.call(f.p), false, t)
 	rest -= maxi(k, 0)
+	var n := 0
+	if k < 0 and rest > 0 and _seitschritt_zum(f, t, zum):
+		n += 1
+		rest -= 1
+	elif k < 0 and rest > 0 and f.seite == "FOES" and f.setzt_ab and _zurueck_zum_platz(f, t, zum):     # Untote und Krogg nie zurück (wege_15894 stur)
+		n += 1
+		rest -= 1
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
-	var n := 0
 	while rest > 0 and not trifft(f, a, t):
-		var h := schritt(f, ziel, "heranruecken" if platz != Vector2.INF else "heranruecken", zum)
+		var h := schritt(f, ziel, "heranruecken", zum, false, t)
 		if h == "":
 			_log("wartet", f)
 			break
@@ -358,6 +417,53 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 			_log("unterbrochen", f)
 			break
 	return n
+
+
+## A3 (Chef 06.12., Funde 305): wer am Platz nicht zum Ziel [t] drehen kann, tritt schräg nach vorn oder zur Seite (höchstens ein
+## Schritt, nie weiter weg vom Ziel) und dreht dort; gibt true zurück, wenn es ging
+const SEIT_GRAD := [45.0, 60.0, 75.0, 90.0]
+func _seitschritt_zum(f: Figur, t: Figur, zum: Callable) -> bool:
+	var s := float(W()["schritt_m"])
+	var d0 := (t.p - f.p).normalized()
+	var p0 := f.p
+	var b0 := f.blick
+	var seite := 1.0 if rng.randf() < 0.5 else -1.0
+	for g: float in SEIT_GRAD:
+		for sg: float in [seite, -seite]:
+			for l: float in [s, s * 0.5]:
+				var q := p0 + d0.rotated(deg_to_rad(g * sg)) * l
+				if q.distance_to(t.p) > p0.distance_to(t.p) + GLEICH or not stellung_frei(f, q, b0):
+					continue
+				f.p = q
+				f.blick = b0
+				if drehen(f, zum.call(q), false, t) >= 0:
+					_log("seitschritt", f, "ziel=%s" % t.id)
+					return true
+				f.p = p0
+				f.blick = b0
+	return false
+
+
+## A4 (Chef 06.12., 19:03, Grundregel): ein Monster, das näher als sein Angriffsplatz steht und nicht zum Ziel [t] drehen kann, setzt
+## direkt zurück bis zum Angriffsplatz, dreht dort und greift im selben Zug an; geht das nicht (Platz belegt, trifft dort nicht),
+## bleibt es stehen (Weggehen ohne Angriff bleibt verboten). Gibt true zurück, wenn es ging
+func _zurueck_zum_platz(f: Figur, t: Figur, zum: Callable) -> bool:
+	var ap := angriffsplatz(f, t, false)
+	var d := f.p.distance_to(t.p)
+	if d >= ap - GLEICH or d < GLEICH:
+		return false
+	var q := t.p + (f.p - t.p).normalized() * ap
+	if q.distance_to(f.p) > float(W()["schritt_m"]) * float(W()["absetzen_schritte"]) + GLEICH or not stellung_frei(f, q, f.blick):
+		return false
+	var p0 := f.p
+	var b0 := f.blick
+	f.p = q
+	if drehen(f, zum.call(q), false, t) >= 0 and trifft(f, bester(f), t):
+		_log("absetzen", f, "ziel=%s a4=ja" % t.id)
+		return true
+	f.p = p0
+	f.blick = b0
+	return false
 
 
 ## Angriff (Regelseite 3): zum Ziel drehen, trifft nach der Regel oder nicht; Zeile mit Lücke und Reichweite
@@ -508,6 +614,7 @@ static func fuer(m: RefCounted) -> RefCounted:
 	return e
 
 
+var blick_sync := {}     # Blick je Figur beim letzten _sync (2188.4 Sichtung: stille Drehung melden)
 func _sync() -> void:
 	for f: Figur in figuren:
 		blicke[f.id] = f.blick
@@ -518,33 +625,171 @@ func _sync() -> void:
 		var key := Arena.modell(x)
 		if key == "":
 			key = "held:FIGHTER:longsword" if x.monster == null else ""
-		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, INF)))
+		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))))
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)
+		f.denkweise = Arena.denkweise(x)
+		blick_sync[f.id] = f.blick
 
 
 func _zurueck() -> void:
+	_zuwenden()
+	_drehungen_melden()
 	for f: Figur in figuren:
 		mars.arena_punkte[f.id] = f.p
 		blicke[f.id] = f.blick
 
 
-## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte)
-func zug(x: RefCounted, ziel: RefCounted) -> void:
-	if x == null or ziel == null:
-		return
+## 2188.4 (C, Chef 06.12., Staffel a): ein Feld des Kerbensystems in Schritten der Ebene: [x] rückt [schritte] Schritte zu [ziel]
+## heran (Regeln wie heranruecken, nie weiter weg, A3, A4), die Schritte gehen ans Bild; gibt den neuen Punkt zurück (mars.arena_punkte
+## setzt kerbe.gd)
+func feld(x: RefCounted, ziel: RefCounted, schritte: int) -> Vector2:
 	_sync()
 	var f := finde(x.id)
 	var t := finde(ziel.id)
 	if f == null or t == null:
-		return
+		return Arena.punkt(mars, x)
 	fall = "kampf"
+	heranruecken(f, t, schritte)
+	_zuwenden()
+	_drehungen_melden()
+	for g: Figur in figuren:
+		blicke[g.id] = g.blick
+	return f.p
+
+
+## 2188.4 Sichtung (dreh_1072, Schnecke 20° neben dem Blick der Ebene): eine Drehung ohne eigenen Schritt (drehen am Platz vor Angriff,
+## Schuss oder Warten) geht als Schritt „drehen“ ans Bild, sonst blieb der Rumpf im Bild beim alten Blick
+func _drehungen_melden() -> void:
+	if fall != "kampf":
+		return
+	for f: Figur in figuren:
+		if f.fort or not blick_sync.has(f.id):
+			continue
+		var w: Array = wege.get(f.id, [])
+		var b0: float = float(w[w.size() - 1]["b"]) if not w.is_empty() else float(blick_sync[f.id])
+		if absf(angle_difference(b0, f.blick)) >= deg_to_rad(1.0):
+			_log("drehen", f, "still=ja")
+
+
+## 2188.4 Sichtung (Chef 07.12., 17:04, 4/6 a): nach jeder Handlung dreht jeder stehende Gegner zum nächsten Feind (angesagt: zum Ziel
+## der Ansage, wie dreh_1072), ohne Zeit; das Bild
+## spielt die Drehung mit Schritten (dreh_1072, dreh_2065: der Held lief an, die Wölfe standen bis 89° daneben). Wer flieht, dreht nicht;
+## stößt die Drehung an, bleibt der Blick. Später (DESIGN-GEGNER 11a): mit Schleichen und Angriff in den Rücken nur zum Angreifer
+func _zuwenden() -> void:
+	if fall != "kampf":
+		return
+	for f: Figur in figuren:
+		if f.seite != "FOES" or f.fort:
+			continue
+		var x: Variant = mars.find(f.id) if mars != null else null
+		if x != null and (x.fled or not x.standing() or mars.flucht_grund.has(f.id)):
+			continue
+		var t: Figur = null
+		var plan: Variant = mars.intents.get(f.id, null) if mars != null else null     # angesagt: zum Ziel der Ansage
+		if plan is Array and (plan[1] as Array).size() > 0:
+			t = finde(String(plan[1][0]))
+			if t != null and (t.fort or t.seite == f.seite):
+				t = null
+		if t == null:
+			for g: Figur in figuren:
+				if g.seite != f.seite and not g.fort and (t == null or g.p.distance_to(f.p) < t.p.distance_to(f.p)):
+					t = g
+		if t == null:
+			continue
+		var b := (t.p - f.p).angle()
+		if absf(angle_difference(f.blick, b)) < deg_to_rad(1.0):
+			continue
+		var dz := drehen(f, b, false, t)
+		if dz >= 0:
+			_log("drehen", f, "zu=%s" % t.id)
+
+
+## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?
+func nah(x: RefCounted, ziel: RefCounted, px := Vector2.INF, pz := Vector2.INF) -> bool:
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null or bester(f).is_empty():
+		return false
+	if px != Vector2.INF:     # [px], [pz]: an diesen Punkten statt an ihren (ein Wegstück, kerbe.gd _grenze_t)
+		f.p = px
+	if pz != Vector2.INF:
+		t.p = pz
+	var b := f.blick
+	f.blick = (t.p - f.p).angle()
+	var ja := trifft(f, bester(f), t)
+	f.blick = b
+	return ja
+
+
+## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte). Gibt true, wenn das Ziel in
+## Reichweite ist und der Angriff (Schuss) stattfindet: nur dann würfelt MARS (Chef 05.12., 18:32, DESIGN-GEGNER.md 5)
+func zug(x: RefCounted, ziel: RefCounted) -> bool:
+	if x == null or ziel == null:
+		return false
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null:
+		return false
+	fall = "kampf"
+	var ok := false
 	if x.ranged() and f.fern >= 0.0:
-		schuss(f, t)
+		ok = schuss(f, t) != null
 	else:
+		var p0 := f.p
+		var b0 := f.blick
+		var n0: int = (wege.get(f.id, []) as Array).size()
+		var l0 := protokoll.size()
 		heranruecken(f, t, Arena.weg_schritte(f.tempo, Arena.kerben(mars, x), Arena.gebunden(x)))
+		# 2188.4 (wie der Durchlauf in tests/ebene_2188.gd): in Reichweite zum Ziel drehen und angreifen, ein Gegner setzt danach ab
+		# (Absetzen 2 Schritte, Chef 05.12., 13:59); das Bild spielt Angriff und Absetzen aus diesen Schritten
+		if not bester(f).is_empty() and trifft(f, bester(f), t):
+			ok = angriff(f, t)
+			if f.seite == "FOES":
+				absetzen(f, t)
+		elif f.seite == "FOES" and f.denkweise == "List":
+			_knapp_davor(f, t, p0, b0, n0, l0)
 	_zurueck()
+	return ok
+
+
+## 2188.4 (DESIGN-GEGNER.md 5, „In fremde Reichweite ohne Angriff“): wer mit List kämpft und in diesem Zug nicht angreifen kann, bleibt
+## auf dem letzten Schritt seines Wegs, an dem das Ziel (zu ihm gedreht) ihn nicht erreicht; die Schritte danach nimmt er zurück
+func _knapp_davor(f: Figur, t: Figur, p0: Vector2, b0: float, n0: int, l0: int) -> void:
+	var w: Array = wege.get(f.id, [])
+	var bleib := n0
+	for i in range(n0, w.size()):
+		if String(w[i]["h"]) in ["wartet", "unterbrochen"] or _erreicht(t, f, w[i]["p"], w[i]["b"]):
+			break
+		bleib = i + 1
+	if bleib >= w.size():
+		return
+	f.p = p0 if bleib == n0 else w[bleib - 1]["p"]
+	f.blick = b0 if bleib == n0 else w[bleib - 1]["b"]
+	w.resize(bleib)
+	protokoll.resize(l0 + (bleib - n0))
+	_log("wartet", f, "list=ja")
+
+
+## erreicht [t], zu [f] gedreht, mit seinem besten Angriff die Figur [f] an [p] mit Blick [b]?
+func _erreicht(t: Figur, f: Figur, p: Vector2, b: float) -> bool:
+	var a := bester(t)
+	if a.is_empty():
+		return false
+	var fp := f.p
+	var fb := f.blick
+	var tb := t.blick
+	f.p = p
+	f.blick = b
+	t.blick = (p - t.p).angle()
+	var ja := trifft(t, a, f)
+	f.p = fp
+	f.blick = fb
+	t.blick = tb
+	return ja
 
 
 ## Flucht von [x] bis zum Rand

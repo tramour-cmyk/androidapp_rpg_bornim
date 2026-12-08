@@ -41,7 +41,8 @@ def angriffe(A, key):
         if not ks:
             return []
         k = ks[0]
-    eig = A.get("reichweite_je_figur", {}).get(k if k.startswith(("held:", "soeldner:")) else k.split(":")[0], {})
+    rjf = A.get("reichweite_je_figur", {})     # 2188.4: je Kit eigene Zahl, sonst die der Art
+    eig = rjf.get(k, rjf.get(k if k.startswith(("held:", "soeldner:")) else k.split(":")[0], {}))
     out = []
     for n in je[k]:
         a = dict(A["angriffsarten"][n], name=n)
