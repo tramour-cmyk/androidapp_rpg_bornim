@@ -2,7 +2,7 @@
 
 Kopieren, wenn die Sitzung dran ist. Nicht vorher starten. Nr. 1 bekommt vor dem Start Kopf, Profil, Grenzen, Zweig und Abschluss wie Nr. 2. Jede Startnachricht enthält den Abschnitt ABSCHLUSS (Chef 08.12., 11:4x).
 
-**Namen (Chef 08.12., 18:2x: Sitzungsnamen zu sperrig):** Jede neue Sitzung heißt nach der deutschen Buchstabiertafel, der Reihe nach: Anton, Berta, Cäsar, Dora, Emil, Friedrich, Gustav, Heinrich, Ida, Julius, Kaufmann, Ludwig, Martha, Nordpol, Otto, Paula, Quelle, Richard, Samuel, Theodor, Ulrich, Viktor, Wilhelm, Xanthippe, Ypsilon, Zacharias; danach von vorn. Sitzungstitel ist Name und Thema, z. B. „Anton Tests sichten“ (Chef 08.12., 18:2x); in jeder Nachricht nennt sich die Sitzung so. Vergeben: Anton → Tests sichten (Nr. 4); Berta → Regeln in Kerben (Nr. 5, Chef 08.12., 21:23); Cäsar → Bild rechnet nichts mehr selbst (vorgesehen, nach Kerben in main).
+**Namen (Chef 08.12., 18:2x: Sitzungsnamen zu sperrig):** Jede neue Sitzung heißt nach der deutschen Buchstabiertafel, der Reihe nach: Anton, Berta, Cäsar, Dora, Emil, Friedrich, Gustav, Heinrich, Ida, Julius, Kaufmann, Ludwig, Martha, Nordpol, Otto, Paula, Quelle, Richard, Samuel, Theodor, Ulrich, Viktor, Wilhelm, Xanthippe, Ypsilon, Zacharias; danach von vorn. Sitzungstitel ist Name und Thema, z. B. „Anton Tests sichten“ (Chef 08.12., 18:2x); in jeder Nachricht nennt sich die Sitzung so. Vergeben: Anton → Tests sichten (Nr. 4); Berta → Regeln in Kerben (Nr. 5, Chef 08.12., 21:23); Cäsar → Schwarz nach Weiter, Dora → Kutte Klosterschüler (beide Chef 08.12., 23:1x, Blöcke im Chat Sokrates 23:14); Emil → Bild rechnet nichts mehr selbst (vorgesehen, nach Kerben in main).
 
 ## 1. Raum und Flucht — erst, wenn Kampf auf `main` ist
 
