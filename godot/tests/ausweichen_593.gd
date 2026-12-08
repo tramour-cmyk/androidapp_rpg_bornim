@@ -3,6 +3,9 @@
 # aus dem Stehen aus (dodge); gemessen, wohin der Satz geht (im Blick des Gegners: zurück oder zur Seite) und ob er einem anderen
 # näher kommt als 0,1 m. Exit 0 = je Art mindestens einmal rückwärts, keiner in einen anderen. Ohne Kaufmodelle nichts zu messen.
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/ausweichen_593.gd
+# Tests sichten (Chef 08.12., 22:11: „Ausweichen am Ort gilt“; 2188.4 Teil 2, kampf/figur.gd dodge): mit der Ebene weicht jeder am Ort
+# aus. Exit 0 = je Art spielt jeder Gegner seine Ausweichbewegung, keiner verlässt dabei seinen Punkt (höchstens 0,05 m), keiner kommt
+# einem anderen zu nah. Das Rückwärts-Ausweichen (593) gilt nur ohne Ebene.
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -50,14 +53,21 @@ func _art(art: String) -> void:
 		gezaehlt += 1
 		for n in 3:
 			for i in 20: await process_frame
-			var start: Vector3 = fig.position
+			var w := 0
+			while fig.position.distance_to(fig.home) > 0.02 and w < 30 * 10:   # erst auf seinem Punkt (die Aufstellung läuft noch)
+				await process_frame
+				w += 1
+			var start: Vector3 = fig.home
 			var b: Basis = fig.basis
 			fig.dodge(0)
 			var weitest := start
+			var gespielt := false
 			var t := 0
 			while t < 30 * 6:
 				await process_frame
 				t += 1
+				if fig.anim and String(fig.anim.current_animation).begins_with("Ausweichen"):
+					gespielt = true
 				if fig.position.distance_to(start) > weitest.distance_to(start):
 					weitest = fig.position
 				for jd in kf.figures:
@@ -67,12 +77,12 @@ func _art(art: String) -> void:
 				if t > 20 and fig.position.distance_to(fig.home) < 0.02 and not fig.lunging():
 					break
 			var l := b.inverse() * (weitest - start)
-			var art_satz := "zurück" if -l.z > absf(l.x) * 0.8 else ("seitlich" if l.length() > 0.1 else "am Platz")
-			if art_satz == "zurück": rueck += 1
-			elif art_satz == "seitlich": seite += 1
-			print("  %s %s Satz %d: %s (quer %.2f m, zurück %.2f m)" % [art, id, n + 1, art_satz, l.x, -l.z])
-	var gut := gezaehlt == 0 or rueck >= 1
-	print("%s %s: %d rückwärts, %d seitlich; nächster Abstand %.2f m" % ["ok    " if gut else "FEHLER", art, rueck, seite, nah])
+			var weg_m := (weitest - start).length()
+			if gespielt: rueck += 1
+			if weg_m > 0.05: seite += 1
+			print("  %s %s Satz %d: %s, %.2f m vom Punkt (quer %.2f m, zurück %.2f m)" % [art, id, n + 1, "Ausweichen gespielt" if gespielt else "ohne Bewegung", weg_m, l.x, -l.z])
+	var gut := gezaehlt == 0 or (rueck >= gezaehlt and seite == 0 and nah > -0.05)
+	print("%s %s: %d Ausweichen gespielt bei %d Gegnern, %d vom Punkt gewichen; nächster Abstand %.2f m" % ["ok    " if gut else "FEHLER", art, rueck, gezaehlt, seite, nah])
 	if not gut:
 		fehler += 1
 	p.queue_free()

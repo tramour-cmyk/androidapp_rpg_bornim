@@ -64,8 +64,9 @@ func _run() -> void:
 			top = maxf(top, v)
 		var mittel := sum / maxf(1.0, a.size())
 		print("ABSTAND536 %s Namen: %d Ansagen, über dem Kopf im Mittel %.0f dp, höchstens %.0f dp" % [lage, a.size(), mittel, top])
-		if lage == "mit" and mittel > GRENZE_DP:
-			print("FEHLER mit Namen im Mittel %.0f dp über dem Kopf (Grenze %.0f)" % [mittel, GRENZE_DP])
+		# Tests sichten (Chef 08.12., 22:11): die Grenze wächst mit der Schrift (60 dp × Schriftgröße)
+		if lage == "mit" and mittel > GRENZE_DP * faktor:
+			print("FEHLER mit Namen im Mittel %.0f dp über dem Kopf (Grenze %.0f)" % [mittel, GRENZE_DP * faktor])
 			fehler += 1
 	quit(1 if fehler > 0 else 0)
 

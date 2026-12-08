@@ -12,7 +12,7 @@ const GANG := {"Wachsoldat": "einhand", "Klosterschüler": "", "Herumtreiber": "
 const SCHILD := {"Wachsoldat": true, "Klosterschüler": false, "Herumtreiber": false, "Zauberlehrling": false}
 const FAUST_M := 0.03
 const RUECKEN_M := 0.06
-const SPALT_M := 0.04   # 499: Spalt an der Unterkante des Schilds (Prüfer Lauf 1: 5–7 cm war zu viel)
+const SPALT_M := 0.055   # 499: Spalt an der Unterkante des Schilds (Prüfer Lauf 1: 5–7 cm war zu viel); Tests sichten (Chef 08.12., 22:11: „Grenze auf den Stand meiner Abnahme des Rückenschilds 06.12.“): 656f6cb552 „Spalt unten 10 → 5 cm“, gemessen 5,2 cm
 
 var fehler := 0
 

@@ -674,7 +674,7 @@ jobs:
           # rot wie vorher (Zeile in rot.txt). Keine der vier schreibt nach user://.
           NEBEN=$GITHUB_WORKSPACE/nebenher; mkdir -p $NEBEN; : > $NEBEN/pids; echo "909: $(nproc) Kerne"
           nebenher() { local n=$1; shift; ( s=$SECONDS; ( set -o pipefail; eval "$1" ); r=$?; echo "NEBENHER $n Ende $r nach $((SECONDS-s)) s"; exit $r ) > $NEBEN/$n.log 2>&1 & echo "$! $n" >> $NEBEN/pids; }
-          timeout 600 ~/godot/godot --headless --path . -s res://tests/drehteller_499.gd 2>&1 | grep -E "FEHLER|DREHTELLER499|KANDIDAT|^\[Haltung|^[A-Z]+:|^  |SCRIPT ERROR" | cut -c1-300 || true   # 499 Messung ohne Bild, vorn im Schritt (Lauf 282: brach vorher an auftraege_542 ab) (Schild-Spalt), noch nicht sperrend
+          set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/drehteller_499.gd 2>&1 | grep -E "FEHLER|DREHTELLER499|KANDIDAT|^\[Haltung|^[A-Z]+:|^  |SCRIPT ERROR" | cut -c1-300   # 499 Messung ohne Bild (Schild-Spalt, Grenze Stand der Abnahme 06.12.), sperrend seit Tests sichten
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/drehteller_film_499.gd 2>&1 | grep -E "FEHLER|DREHTELLER499|^Film|^  |SCRIPT ERROR" | cut -c1-300   # 499 Schild im Gehen (Spalt, Oberkante gegen Schultern); sperrend seit Tests sichten
           set -o pipefail; LANG=en_US.UTF-8 timeout 120 ~/godot/godot --headless --path . -s res://tests/sprache_2089.gd 2>&1 | grep -E "^(FALSCH|SPRACHE2089)|SCRIPT ERROR"   # 2089 Testlauf deutsch trotz englischer Wahl und Gerät
           set -o pipefail; LANG=en_US.UTF-8 timeout 120 ~/godot/godot --headless --path . -s res://tests/sprache_2089.gd -- --sprache=en 2>&1 | grep -E "^(FALSCH|SPRACHE2089)|SCRIPT ERROR"   # 2089 --sprache=en wirkt weiter
@@ -687,7 +687,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kampfklang_939.gd 2>&1 | grep -E "KAMPFKLANG939|Geheul|Ring:|Sieg|SCRIPT ERROR"   # 939 Kampfklang wie alt (Ring, Geheul, Sieg)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/eingebung_986.gd 2>&1 | grep -E "EINGEBUNG986|Kampf|SCRIPT ERROR"   # 986 Eingebungen nach BRS, Knurren, Gerufener sagt an, Leibwache ohne Einkreisen
           # 536 t268.20 (Jerry): Abstand der Ansagen der Wölfe zum Kopf, ohne und mit Namen, Schrift 1,0 und 1,3; meldet nur
-          for f in 1.0 1.3; do SCHRIFT=$f timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/abstand_536.gd 2>&1 | grep -E "ABSTAND536|FEHLER|SCRIPT ERROR" || true; done
+          for f in 1.0 1.3; do SCHRIFT=$f timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/abstand_536.gd 2>&1 | grep -E "ABSTAND536|FEHLER|SCRIPT ERROR"; done   # Tests sichten: Grenze 60 dp × Schriftgröße (Chef 08.12.), sperrend
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ring_597.gd 2>&1 | grep -E "RING597|SCRIPT ERROR"   # 597 kein Ring ohne Ansage
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ring_halt_1094.gd 2>&1 | grep -E "RINGHALT1094|FEHLER|SCRIPT ERROR"   # 1094 Ring steht nach dem Tippen
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ring_949.gd 2>&1 | grep -E "RING949|FEHLER|SCRIPT ERROR"   # 949 perfekter Ring: erst der Schlag des Gegners, dann die Antwort
@@ -769,7 +769,7 @@ jobs:
           # 1136 (1128 A, für 1054): Regeln des Kampfs, bisher nur in godot-kampf.yml; am Rechner „MARS Regeln: 0 abweichend“, 0 Skriptfehler
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/mars_regeln.gd 2>&1 | tee regeln.log | grep -E "^abweich|MARS Regeln|SCRIPT ERROR"; [ "$(grep -c "SCRIPT ERROR" regeln.log || :)" -eq 0 ]
           # 406a G1 (Jerry): Kampfkamera des Schlussfilms ohne Bild, angeschnittene Figuren je Kampf; meldet nur
-          MESS=1 TEIL=kampf timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/film_406.gd 2>&1 | grep -E "^Film 406|AUSSERHALB|SCRIPT ERROR" || true
+          set -o pipefail; MESS=1 TEIL=kampf timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/film_406.gd 2>&1 | grep -E "^Film 406|^FEHLER|AUSSERHALB|SCRIPT ERROR"   # Tests sichten: nur Helden mit Schild, sperrend
           nebenher wolf_mess_438 'set -o pipefail; SCHAU_SCHILD=1 SCHAU_709=1 SCHAU_1321=1 timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/wolf_mess_438.gd 2>&1 | grep -E "^(— |  |Befunde|Wolf 438|Kampf |438 DIAG|438 GLEIT|Schild |709 (Ziel|Hieb))|SCRIPT ERROR"'   # 900: SCHAU_SCHILD, SCHAU_709, GLEIT bis B1 grün   # 438, 439, 440 (Jerry): Wölfe ohne Gleiten, Reihenfolge, Tod
           nebenher tausch_2071 'set -o pipefail; timeout 1500 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/tausch_2071.gd 2>&1 | grep -E "^(gut|FEHLER) +2071|TAUSCH2071|SCRIPT ERROR"'   # 2071 Systemfrage zu 1041: Platztausch jedes Paars (4 × 4 Klassen, Held vorn/hinten), Abstand bis beide angekommen (vor dem Bau 32 von 32 rot, 0,56 m)
           nebenher biss_2071 'set -o pipefail; timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/biss_2071.gd 2>&1 | grep -E "^(FEHLER 2071|AUSKUNFT 2071|BISS2071)|SCRIPT ERROR"'   # 2071 Systemfrage zu 438: kein Tier beißt in die Klinge in der Hand, alle Probekämpfe (vor dem Bau 1 Befund, Wolf 0,039 m)
@@ -1055,6 +1055,19 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/testmodus_399.gd 2>&1 | tail -6   # 399.1 Testmodus
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/zugleiste_552.gd 2>&1 | tail -6   # 552 Zugleiste unter dem Band
           timeout 120 ~/godot/godot --headless --path . -s res://tests/rand_399.gd 2>&1 | tee rand399.log | grep -E "^FEHLER|^RAND |SCRIPT ERROR"; grep -q "^RAND 0 Fehler" rand399.log   # 399.4 Rand 120 oben; Godot bricht nach dem Ergebnis beim Beenden ab (134, Ursache offen)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/bedienung_test.gd 2>&1 | tail -6   # Tests sichten (b): 399.1 Bedienung, Rückfragen im Laden (Fenster 549a)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ausruestung_399.gd 2>&1 | tail -6   # Tests sichten (b): 399.1 Ausrüstung mit Tippen (Entwurf B)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/menue_test.gd 2>&1 | tail -6   # Tests sichten (b): 399.1 Leiste und Menü (Grafik 698, Fach mit Bild 1309)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kampfbericht_test.gd 2>&1 | tail -6   # Tests sichten (b): 416.5 Kampfbericht, 833 A neben die Spalte schließt
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/tips_536.gd 2>&1 | tail -6   # Tests sichten (b): 536 langes Drücken erklärt (tip_schliessen 785.15)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/messung_399.gd 2>&1 | tail -6   # Tests sichten (b): 399.1 Gerät: Ort, Bilder, Blende, Ladezeit
+          set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/aufruf_399.gd 2>&1 | tail -6   # Tests sichten (b): 399.2 jeder Aufruf endet, Blende LEITWOLF (1223)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/tragen_417.gd 2>&1 | tail -6   # Tests sichten (b): 417 Waffen in der Hand (feste Faust 4.4.1)
+          set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/tragen_pakete_417.gd 2>&1 | tail -6   # Tests sichten (b): 417 Paketbewegungen, Schild auf dem Rücken (417a)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/fackel_hand_1571.gd 2>&1 | tail -6   # Tests sichten (b): 1571 Fackel links
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/grimm_533.gd 2>&1 | tail -6   # Tests sichten (b): 533 Grimmzahn, Leibwache flieht, Lohn (Sieg erzwungen, Chef 08.12.)
+          set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/zuwenden_4168.gd 2>&1 | tail -6   # Tests sichten (b): 416.8 Zuwenden, danach zur Tätigkeit oder wie vorher (Chef 08.12.)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/stuetzen_867.gd -- --ual="$(find ~/cc0 -name UAL1_Standard.glb | head -1)" 2>&1 | grep -E "STUETZEN867|SCRIPT ERROR"   # Tests sichten (b): 867 Schwert stützen an der UAL, ohne Grundfigur rot
           nebenher tote_573 'set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/tote_573.gd 2>&1 | tail -8'   # 573 wer fällt, bleibt liegen (226 s)
           # 909: auf die Messungen nebenher warten, Ausgabe zeigen; rot wie eine eigene Zeile (wait in && || löst die Falle nicht aus)
           while read pid n; do wait $pid && rc=0 || rc=$?; echo "── nebenher $n"; cat $NEBEN/$n.log; [ $rc -eq 0 ] || { echo "$STUFE tests/$n.gd: nebenher, Ende $rc" >> $ROT; echo "::error::918 rot ($STUFE) tests/$n.gd"; }; done < $NEBEN/pids

@@ -61,6 +61,9 @@ func _lauf() -> void:
 		if k.mars.outcome != "ONGOING" and not k.busy and not k.playing and k.beats.is_empty():
 			break
 		if not k.busy and not k.playing and k.beats.is_empty() and not k.ring_open and k.mars.outcome == "ONGOING":
+			# Tests sichten (Chef 08.12., 22:11: „Sieg erzwingen“): der Held fällt nicht (Leben vor jedem Zug voll), damit Grimmzahn
+			# im echten Kampf fällt und Flucht der Leibwache und Lohn geprüft werden (nach BRS ist Grimmzahn härter, Sokrates 10.11.)
+			held_f.hp = held_f.max_hp
 			var c = k.mars.current()
 			if c.side != "PARTY":
 				k.go_on()
