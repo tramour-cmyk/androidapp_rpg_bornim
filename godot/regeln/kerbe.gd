@@ -1354,6 +1354,8 @@ func gegner_zug() -> void:
 			return
 		if not g.standing():
 			continue
+		if m.order.has(g):     # wie alt: am Zug ist, wer gerade zieht (Zugfolge, „… ist am Zug“; schirm_833)
+			m.turn = m.order.find(g)
 		if _zustaende(g):     # Zustände wie im alten Kampf: vor dem Zug, auch vor der Flucht
 			continue
 		if m._flieht(g):     # 1589.2: fort erst, wenn die Gruppe seit der Ansage gehandelt hat (Mars, Zug des Gegners)

@@ -114,6 +114,9 @@ func _lauf() -> void:
 	while Time.get_ticks_msec() < bis and not (k.busy and _vorn(k) != null and _vorn(k).side == "FOES"):
 		if k.ring_open and Time.get_ticks_msec() - k.ring_start > 3000:
 			k._answer_ring("NONE")
+		# mit Kerben zieht die ganze Gruppe vor den Gegnern (DESIGN-GLUT.md Regel 1): auch der Söldner wartet
+		if k.mars.kerbe and not k.busy and k.mars.outcome == "ONGOING" and k.mars.current().side == "PARTY":
+			k.order(["wait"])
 		await process_frame
 	await create_timer(0.5).timeout
 	if not k.busy:
@@ -126,7 +129,7 @@ func _lauf() -> void:
 	var ks := _knoepfe(ui)
 	var namen: Array = ks.map(func(b): return b.text)
 	# seit 751 A stehen beim Gegnerzug die Knöpfe dessen, der als Nächster aus der Gruppe zieht (Söldner mit „Decken“), matt da
-	for soll_da in ["ANGRIFF", "KÖNNEN", "TASCHE", "WECHSEL", "ABWEHR"]:
+	for soll_da in ["ANGRIFF", "KÖNNEN", "TASCHE", "WECHSEL", "HALTUNG" if k.mars.kerbe else "ABWEHR"]:     # mit Kerben heißt der Knopf Haltung (kampf_ui.gd, DESIGN-GLUT.md 7)
 		if not namen.has(soll_da):
 			print("FEHLER Knöpfe beim Gegnerzug %s, beim Helden %s" % [namen, namen_held]); fehler += 1
 			break
