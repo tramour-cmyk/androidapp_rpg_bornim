@@ -345,7 +345,22 @@ func _auf_fern(x: RefCounted, von: RefCounted) -> void:
 	if d.length() < Arena.GLEICH:
 		d = Vector2(1.0 if x.side == "FOES" else -1.0, 0.0)
 	var r := maxf(px.distance_to(pv), vv(x, von) + nah_m(x, von) + feld_m())
-	_gehe(x, pv + d.normalized() * r)
+	var ziel := pv + d.normalized() * r
+	if m._ebene_an():     # nie über den Rand (brs_kampf_478: die Fledermaus löste sich nach draußen, x 8,5 bei Rand 7, keiner erreichte sie mehr)
+		var E = m._ebene()
+		E._sync()
+		var ef = E.finde(x.id)
+		if ef != null and not E.im_rand(E.kapsel_bei(ef, ziel, ef.blick)):
+			var lo := 0.0
+			var hi := 1.0
+			for i in 20:     # so weit wie möglich auf der Linie, am Rand halt
+				var mitte := (lo + hi) * 0.5
+				if E.im_rand(E.kapsel_bei(ef, px.lerp(ziel, mitte), ef.blick)):
+					lo = mitte
+				else:
+					hi = mitte
+			ziel = px.lerp(ziel, lo)
+	_gehe(x, ziel)
 
 
 func _antwort(art: String, wer: RefCounted, gegen: RefCounted, held: RefCounted, g: RefCounted) -> void:
@@ -687,6 +702,10 @@ func vorschlag(f, politik := "S") -> Dictionary:
 	var z: Dictionary = BrsKampf.w()["zauber"]
 	var t = vorschlag_ziel(f)
 	var nl := 99 if politik == "N" else 0
+	# Regeln des Autopiloten (Mars._auto_order; Chef 08.12., 17:1x): Kraft schöpfen in Not (870.5), 705a B gegen Wölfe kein Feuer,
+	# solange der Held über halbem Leben ist, dann ein anderer Zauber auf den Anführer
+	if "H_KRAFT" in m.moves(f) and m.blocked(f, "H_KRAFT") == null and f.hp < f.max_hp * float(m._hw("H_KRAFT").get("unter", 0.5)):
+		return {"tun": "H_KRAFT", "ziel": f.id, "haltung": AUTO}
 	if "Z_BANN" in f.zauber and runde == 1 and f.sp >= int(z["Bannschild"]["kosten"]):
 		return {"tun": "Z_BANN", "ziel": f.id, "haltung": AUTO}
 	if "Z_WUND" in f.zauber and f.hp < f.max_hp * float(z["Wundsegen"]["heilen_unter"]) and f.sp >= int(z["Wundsegen"]["kosten"]):
@@ -694,6 +713,16 @@ func vorschlag(f, politik := "S") -> Dictionary:
 	if t == null:
 		return {"tun": WARTEN, "haltung": AUTO}
 	var fa := aktion_fern(f)
+	var scheu: bool = f.hp * 2 >= f.max_hp and gegner().any(func(g): return g.monster != null and m.art_of(g.monster) == m.WOLF)
+	if scheu and fa != "" and fa != WAFFE and m._feuer(fa):     # 705a B
+		fa = WAFFE if _waffe(f).art == "fern" else ""
+		for c in ["Z_ARKAN", "Z_GLEISS"]:
+			if c in m.moves(f) and m.blocked(f, c) == null:
+				fa = c
+				break
+		var lw = m._anfuehrer(gegner().filter(func(g): return g.angreifbar()))
+		if fa != "" and lw != null:
+			t = lw
 	if fa != "":
 		var nahe := gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH)
 		var loesen: bool = not nahe.is_empty() and nahe.all(func(g): return g.gl.tempo == "langsam") and int(f.gl.kerben) >= 2 and int(f.gl.frei) >= 1

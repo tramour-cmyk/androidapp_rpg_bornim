@@ -95,6 +95,15 @@ func _freigabe() -> void:
 	pruefe("Schildwall nicht ohne Schild", not ("H_SCHILDWALL" in o.moves(o.by_id("hero"))))
 
 
+## Befehl des Autopiloten wie im alten Kampf ([Art, Können, Ziel]); mit Kerben aus dem Vorschlag (["KERBE", Plan])
+func _befehl(m, f) -> Array:
+	var o: Array = m._auto_order(f)
+	if o[0] != "KERBE":
+		return o
+	var tun := String(o[1].get("tun", ""))
+	return ["attack", String(o[1].get("ziel", ""))] if tun == "waffe" else ["use", tun, String(o[1].get("ziel", ""))]
+
+
 func _hiebe(m, o: Array) -> int:
 	var n := [0]
 	# Kerben an: act spielt die ganze Runde; gezählt wird bis zur Haltung oder zum ersten Gegner (ein Gegenschlag danach ist kein zweiter Hieb)
@@ -119,11 +128,11 @@ func _kraft() -> void:
 	pruefe("Kraft schöpfen: Leben + Anteil", h.hp == 10 + soll, "%d statt %d" % [h.hp, 10 + soll])
 	pruefe("Kraft schöpfen: einmal je Kampf", m.blocked(h, "H_KRAFT") != null)
 	h.hp = 10
-	pruefe("Autopilot schöpft Kraft unter der Hälfte nicht zweimal", m._auto_order(h)[0] != "use" or m._auto_order(h)[1] != "H_KRAFT")
+	pruefe("Autopilot schöpft Kraft unter der Hälfte nicht zweimal", _befehl(m, h)[0] != "use" or _befehl(m, h)[1] != "H_KRAFT")
 	var a = _kampf("Einhänder", {"Einhänder": 10}, ["wolf"])
 	a.start()
 	a.by_id("hero").hp = 5
-	pruefe("Autopilot schöpft Kraft unter der Hälfte", a._auto_order(a.by_id("hero")) == ["use", "H_KRAFT", "hero"], str(a._auto_order(a.by_id("hero"))))
+	pruefe("Autopilot schöpft Kraft unter der Hälfte", _befehl(a, a.by_id("hero")) == ["use", "H_KRAFT", "hero"], str(_befehl(a, a.by_id("hero"))))
 
 
 ## die Chance des Schlags in der Meldung (roll[3]) für [o]
@@ -446,10 +455,12 @@ func _gegenwirkungen() -> void:
 	var a = Mars.new([held], wf, tab, Wuerfel.new(3), Wuerfel.new(7), 0, false)
 	a.by_id("f1").follows = "f0"
 	a.start(func(_t, _i): return Mars.NONE)
-	var voll: Array = a._auto_order(held)
+	if a.kerbe:     # Kerben: Runde 1 schlägt der Vorschlag den Bannschild vor (kerbe.gd vorschlag); geprüft wird die Wahl danach
+		a.gk.runde = 2
+	var voll: Array = _befehl(a, held)
 	held.hp = held.max_hp / 3
 	held.uses["H_KRAFT"] = 0     # schon geschöpft
-	var not_: Array = a._auto_order(held)
+	var not_: Array = _befehl(a, held)
 	pruefe("705a B Autopilot: voll ohne Feuer auf den Leitwolf, in Not Feuer", voll.size() == 3 and voll[1] == "Z_ARKAN" and voll[2] == "f0"
 		and not_.size() == 3 and a._feuer(String(not_[1])), "%s %s" % [voll, not_])
 	# Jungwolf folgt dem Leitwolf: Feuer auf ihn zählt das Leben des Leitwolfs
