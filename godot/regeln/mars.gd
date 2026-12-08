@@ -2673,6 +2673,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"spell": casting, "cue": cue if cue != "" else null,
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
+	if ebene != null and arena_an and not kerbe:     # 2.3 Versuch: bei jeder Meldung drehen die stehenden Gegner in der Ebene zum Ziel
+		ebene.ruhe()
 	if ebene != null:     # 2188.4: die Schritte der Ebene seit der letzten Meldung und die Punkte danach, das Bild spielt sie ab
 		var w: Dictionary = ebene.wege_nehmen()
 		if not w.is_empty():
