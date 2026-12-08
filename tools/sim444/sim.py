@@ -326,9 +326,6 @@ def kampf(W, held, mon, rng, lernen=False, wirt=None, tier_zuerst=False, beutel=
             if trank["stein"] > 0:
                 e *= max(0.0, 1 - kt["Steinhaut"]["schutz"] * wirkung)
             leben -= e
-            if wirt is not None:
-                wirt.nutze("ruestung", held, mon)
-                wirt.nutze("schild", held, mon)
             rs = W["ruestungen"][held.ruestung]["fertigkeit"]
             if lernen:
                 if rs:
@@ -338,8 +335,6 @@ def kampf(W, held, mon, rng, lernen=False, wirt=None, tier_zuerst=False, beutel=
                     held.uebe("Schild", mon["stufe"])
                     benutzt.add("Schild")
             return True
-        if wirt is not None and abw_name == "Schild":
-            wirt.nutze("schild", held, mon, W["wirtschaft"]["abnutzung"]["schild_je_abwehr"])
         if lernen:
             held.uebe(abw_name, mon["stufe"])
             benutzt.add(abw_name)
@@ -459,8 +454,6 @@ def kampf(W, held, mon, rng, lernen=False, wirt=None, tier_zuerst=False, beutel=
                 s = schaden_roh(W, grund, fw, d_held, rng, krit_prozent(W, held, fert_name, fw))
                 s *= schwaeche.get(typ, 1.0)
                 mleben -= endschaden(W, s, mon["ruestung"])
-                if wirt is not None and aktion is None and waffe_name == held.waffe:
-                    wirt.nutze("waffe", held, mon)
                 if lernen:
                     held.uebe(fert_name, mon["stufe"])
                     benutzt.add(fert_name)
@@ -958,6 +951,9 @@ def fortschritt_wirtschaft(W, herkunft, rng, beruhigen=False):
         if any(wirt.leistung(sl) <= 0 for sl in wirt.zustand):
             wirt.z["defekt_kaempfe"] += 1
         r = kampf(W, held, mon, rng, lernen=True, wirt=wirt, tier_zuerst=tier_zuerst)
+        # 3.5 wie das Spiel (abnutzung.gd, Chef 08.12., 07:16): am Kampfende, jeder Ausgang, je_kampf x Stufenfaktor
+        for sl in list(wirt.zustand):
+            wirt.nutze(sl, held, mon, wi["abnutzung"]["je_kampf"])
         if r["sieg"]:
             held.gib_ep(ep_fuer(W, held, mon), "kampf")
             held.nach_sieg(r["benutzt"], mon["stufe"])
@@ -1085,6 +1081,8 @@ def fortschritt_rast(W, herkunft, rng, regel, je_tag):
         kaempfe += 1
         seit_dorf += 1
         r = kampf(W, held, mon, rng, lernen=True, wirt=wirt, leben0=st["leben"], mana0=st["mana"])
+        for sl in list(wirt.zustand):   # 3.5 wie das Spiel: am Kampfende, jeder Ausgang
+            wirt.nutze(sl, held, mon, wi["abnutzung"]["je_kampf"])
         if r["sieg"]:
             st["leben"], st["mana"] = r["leben_abs"], r["mana"]
             # 1478 (1411 A): nach dem Sieg Mana + Wille x 0,5, aufgerundet, hoechstens voll (wie spiel.gd)
@@ -1413,8 +1411,8 @@ def bericht_wirtschaft(W, we, laeufe):
       f"+ {pr['je_stufe']} je Heldenstufe über dem Tier, {pr['min']} bis {pr['max']} %; Anfänger bis Tierstufe 2, Geselle bis 4; gelungen: Erfahrung wie Sieg, keine Beute, kein Zerlegen, keine Abnutzung; "
       "übt bei jedem Versuch.")
     ab = wi["abnutzung"]
-    a(f"- **Abnutzung:** Zustand 100; −{zahl(ab['waffe_je_treffer'])} je eigenem Waffentreffer, −{zahl(ab['ruestung_je_treffer'])} je erlittenem Treffer (Rüstung und Schild), "
-      f"−{zahl(ab['schild_je_abwehr'])} je Abwehr mit dem Schild, × (1 + (Gegnerstufe − Heldenstufe)/{ab['faktor_teiler']}). "
+    a(f"- **Abnutzung:** Zustand 100; am Kampfende −{zahl(ab['je_kampf'])} je angelegtem Stück, jeder Ausgang, "
+      f"× (1 + (Gegnerstufe − Heldenstufe)/{ab['faktor_teiler']}). "
       f"Makellos ab {ab['zustand_ab']['Makellos']}, Benutzt ab {ab['zustand_ab']['Benutzt']} (Leistung {zahl(ab['leistung']['Benutzt'], 2)}), "
       f"Beschädigt (Leistung {zahl(ab['leistung']['Beschädigt'], 2)}), Defekt bei 0 (wirkt nicht).")
     r = wi["reparatur"]
