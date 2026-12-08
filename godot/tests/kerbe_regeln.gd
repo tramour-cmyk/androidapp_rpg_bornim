@@ -480,6 +480,13 @@ func _haltungen() -> void:
 	m.gk._wartet = [h]
 	m.gk.handeln(h, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
 	ok("34", h.beistand == 1 and not h.abstand and not h.schildwall and g.gegriffen_von == "", "am eigenen Zug zählt Beistand, Haltungen und Griff enden")
+	# (34) der Platztausch vorweg zählt nicht als Zug
+	var ht := _held()
+	var mt := _kampf(ht, ["wolf"])
+	ht.beistand = 2
+	mt.gk.zug_beginnen(ht)
+	mt.gk.tausch_vorweg(ht, Vector2i(Mars.BACK, 0))
+	ok("34", ht.beistand == 2, "der Platztausch vorweg zählt Beistand nicht herunter (%d)" % ht.beistand)
 	# (35) Auf Abstand: der Nahkämpfer läuft zuerst in die Spitze
 	_treffer(1)
 	var h2 := _held()

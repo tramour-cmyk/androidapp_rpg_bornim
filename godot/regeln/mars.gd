@@ -1523,7 +1523,8 @@ func _skip_to_choice(react: Callable) -> void:
 func _perform(f: Fighter, o: Array) -> void:
 	f.waited = o[0] == "wait"
 	f.cover_from = []
-	_haltungen_enden(f)
+	if not kerbe:     # im Kerbenweg einmal je Zug (kerbe.gd handeln), nicht beim Tausch vorweg
+		_haltungen_enden(f)
 	match o[0]:
 		"wait":
 			_say(fmt(pick("MSG72_WAITS"), lang, [f.name(lang)]), f.id)
