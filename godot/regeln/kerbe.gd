@@ -582,6 +582,12 @@ func planen() -> void:
 					and m.dice.randf() < float(P["gross_nah_halb"])
 			if p.gross and art == "Krogg" and gl >= int(P["prankenhieb_kosten"]) and m.dice.randf() < float(P["prankenhieb"]):
 				p.art = "prankenhieb"
+		var Ms = m.get_script()
+		if Ms.test_gegnerzug == "heavy" and Ms.art_of(g.monster) == Ms.GRAK:     # 1020.2 C, 949: der Probekampf erzwingt Graks großen Schlag auch mit Kerben
+			Ms.test_gegnerzug = ""
+			Ms.test_erzwungen.append("heavy")
+			p.art = "schlag"
+			p.gross = true
 		p.zeigt_gross = p.gross
 		if art in T["arten"] and g.gl.anfuehrer and p.art in ["schlag", "schuss", "anlegen"] and m.dice.randf() < float(T["anteil"]):
 			g.gl.taeuscht = true
@@ -1168,7 +1174,11 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 				_gold(t, true)
 		else:
 			zaehler.ringe_gekappt += 1
-	if schaden:
+	if anteil == 0.0:     # 949 mit Kerben: der perfekte Ring weicht aus wie im alten Kampf (Mars._lineup_attack), keine Zeile „0 Schaden“
+		var vorbei := info.duplicate()
+		vorbei[4] = false
+		m._say(m.fmt(m.pick("MSG72_EVADES"), m.lang, [t.name(m.lang)]), g.id, t.id, 0, vorbei, false, false, "EVADED")
+	elif schaden:
 		var zg: float = m.dice.randf()
 		var zs: float = m.dice.randf()
 		var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor * anteil

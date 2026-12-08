@@ -68,7 +68,7 @@ static var zeige_entwurf := false
 ## Platzhalter aus werte.json; leer, wenn er fehlt oder Entwurf ist
 func text(key: String) -> String:
 	Sprache.lade()
-	var e = (Sprache.texte.get("kerben", {}) as Dictionary).get(key)
+	var e: Variant = (Sprache.texte.get("kerben", {}) as Dictionary).get(key)
 	if not e is Dictionary or (bool(e.get("entwurf", false)) and not zeige_entwurf):
 		return ""
 	return Menue.platzhalter(String(e.get(["de", "en"][clampi(int(ui.lang), 0, 1)], e.get("de", ""))))
@@ -130,17 +130,17 @@ func plan_haltung(_f) -> Dictionary:
 
 ## Raum und Flucht R1: Kerben, die das Zurückweichen nimmt (Felder über die freien hinaus), und was danach fürs Vertiefen und die
 ## Haltung bleibt
-func zurueck_kerben(f) -> int:
+func zurueck_kerben(f: Variant) -> int:
 	return 0 if zurueck <= 0 else maxi(0, zurueck - int(f.gl.get("frei", 0))) + _loesen_kerben(f)
 
 
 ## Fund Kampf lesbar (08.12., 12:21): aus nah kostet das Lösen vor dem Zurückweichen eine Kerbe (kerbe.gd _zurueckweichen), auch im Bild
-func _loesen_kerben(f) -> int:
-	var gk = _m().gk
+func _loesen_kerben(f: Variant) -> int:
+	var gk: Variant = _m().gk
 	return Kerbe._i("loesen") if gk.gegner().any(func(g: RefCounted) -> bool: return gk.ab(g, f) == Kerbe.NAH) else 0
 
 
-func _rest(f) -> int:
+func _rest(f: Variant) -> int:
 	return maxi(0, int(_m().gk.rest_nach_tun(f)) - zurueck_kerben(f))
 
 
@@ -606,12 +606,12 @@ func _name_am_zeichen(art: String, c: Vector2, an: bool) -> void:
 ## und Kerben, Rechnung wie kerbe.gd held_zug: Lösen, Weg zurück, Schlag, Vertiefen, Rest in der Haltung) und die Warnung, wenn
 ## ein schneller naher Gegner beim Lösen nachsetzt (GLUT Regel 3; nicht in Wehr). [[Text, Farbe], …]
 func planzeilen() -> Array:
-	var f = waehlender()
+	var f: Variant = waehlender()
 	if f == null or f.gl.is_empty():
 		return []
-	var gk = _m().gk
+	var gk: Variant = _m().gk
 	var n := int(f.gl.kerben)
-	var nahe: Array = gk.gegner().filter(func(g) -> bool: return g.standing() and gk.ab(g, f) == Kerbe.NAH)
+	var nahe: Array = gk.gegner().filter(func(g: Variant) -> bool: return g.standing() and gk.ab(g, f) == Kerbe.NAH)
 	var loesen := 1 if zurueck > 0 and not nahe.is_empty() and n >= Kerbe._i("loesen") else 0
 	var zk := maxi(0, zurueck_kerben(f) - loesen * Kerbe._i("loesen"))     # zurueck_kerben zählt das Lösen mit (Raum und Flucht 0e781c1)
 	var tun := mini(Kerbe._i("tun"), maxi(0, n - loesen - zk))
@@ -619,7 +619,7 @@ func planzeilen() -> Array:
 	var h: String = haltung if gewaehlt else gk.vorschlag_haltung(f)
 	var teile := []
 	var tat := "schuss" if gk.aktion_fern(f) == Kerbe.WAFFE else "schlag"     # der Tipp auf den Gegner spielt die Waffe: Bogen schießt
-	for e in [["loesen", loesen * Kerbe._i("loesen")], ["weg", zk], [tat, tun], ["vertiefen", nl], [h, maxi(0, n - loesen - zk - tun - nl)]]:
+	for e: Array in [["loesen", loesen * Kerbe._i("loesen")], ["weg", zk], [tat, tun], ["vertiefen", nl], [h, maxi(0, n - loesen - zk - tun - nl)]]:
 		if int(e[1]) > 0 and text("name." + String(e[0])) != "":
 			teile.append("%s %d" % [text("name." + String(e[0])), int(e[1])])
 	var out := []
@@ -627,20 +627,20 @@ func planzeilen() -> Array:
 		out.append([text("plan.trenner").join(teile), ZEICHEN])
 	if zurueck > 0 and zk == 0 and text("zurueck_frei") != "":
 		out.append([text("zurueck_frei"), ZEICHEN_MATT])
-	if loesen > 0 and h != Kerbe.WEHR and nahe.any(func(g) -> bool: return String(g.gl.get("tempo", "")) == "schnell"):
+	if loesen > 0 and h != Kerbe.WEHR and nahe.any(func(g: Variant) -> bool: return String(g.gl.get("tempo", "")) == "schnell"):
 		out.append([text("warnung"), ZEICHEN])     # helles Gold wie die Zeile darüber (Chef 08.12., 17:2x); Warnfarbe nur für Zerstörendes
-	return out.filter(func(z) -> bool: return String(z[0]) != "")
+	return out.filter(func(z: Array) -> bool: return String(z[0]) != "")
 
 
 ## Kampf lesbar: langer Druck auf ein Zeichen am Daumen oder auf die Kerben am Fuß: Tipp aus der Quelle ([1267.tip.*]); sonst leer
 func tip_an(p: Vector2) -> String:
-	var m = _m()
+	var m: Variant = _m()
 	if not m.kerbe or m.gk == null:
 		return ""
-	for art in symbol_rects:
+	for art: Variant in symbol_rects:
 		if (symbol_rects[art] as Rect2).has_point(p):
 			return text("tip." + ("vertiefen" if art == NACH else String(art)))
-	for id in holz_rects:
+	for id: Variant in holz_rects:
 		if (holz_rects[id][0] as Rect2).has_point(p):
 			var s := text("tip.kerben")
 			if int(holz_rects[id][1]) > 3 and text("tip.goldkerbe") != "":     # die vierte Kerbe ist die Goldkerbe

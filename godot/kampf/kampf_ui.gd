@@ -454,7 +454,7 @@ func _draw_log() -> void:
 	# Kampf lesbar (Entwurf B): solange der Held plant, stehen unten die Planzeilen; der Bericht rückt darüber
 	var plan_rows := []
 	if kerbe != null:
-		for z in kerbe.planzeilen():
+		for z: Array in kerbe.planzeilen():
 			for row in _wrap(_words_farbe(String(z[0]), z[1]), w, fs):
 				plan_rows.append(row)
 	h -= plan_rows.size() * lh
