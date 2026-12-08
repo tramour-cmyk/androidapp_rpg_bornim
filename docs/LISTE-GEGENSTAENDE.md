@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 100 Gegenstände, davon 70 vollständig; Waffen 21, Schilde 3, Rüstung 29, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 6, Wurfgeschosse 2, Nahrung 1, Rohstoffe 7, Werkzeug 1, Handlungsgegenstände 7.
+**Stand:** 102 Gegenstände, davon 71 vollständig; Waffen 21, Schilde 3, Rüstung 29, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 6, Wurfgeschosse 2, Nahrung 1, Rohstoffe 7, Werkzeug 2, Handlungsgegenstände 8.
 
 ## Nach Art
 
@@ -153,18 +153,20 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `spider_silk` | Spinnseide | – | 1 | 20 | – | Beute Riesenspinne (870.6; Feuer verbrennt sie, LISTE-BESTIARIUM.md) | text |
 | `bat_wing` | Fledermausflügel | – | 1 | 16 | – | Beute Riesenfledermaus | – |
 
-### Werkzeug (1)
+### Werkzeug (2)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
 | `bandage` | Verband | – | 1 | 8 | – | Laden Osric; Laden Thessa | netz, modell |
+| `repair_kit` | Reparaturset | – | 1 | 10 | – | Laden Thessa | netz, modell |
 
-### Handlungsgegenstände (7)
+### Handlungsgegenstände (8)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
 | `gwenna_ring` | Gwennas Ring | – | 1 | 0 | – | Handlung | – |
 | `grey_rag` | Grauer Fetzen | – | 1 | 0 | – | Handlung | – |
+| `bottomless_bag` | Nimmersatt-Beutel | – | 1 | 0 | – | Beute Grimmzahn | – |
 | `smoke_bundle` | Rauchbündel | – | 1 | 0 | – | Handlung | – |
 | `rusty_key` | Rostiger Schlüssel | – | 1 | 0 | – | Beute Krogg | – |
 | `grak_key` | Graks Schlüssel | – | 1 | 0 | – | Beute Grak | – |
@@ -175,7 +177,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 ### Laden
 
-- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Überragender Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Alchemistenfeuer, Weihwasser
+- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Überragender Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Alchemistenfeuer, Weihwasser, Reparaturset
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser
 - **Osric:** Verband
 
@@ -184,7 +186,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 - Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol
 - **Krogg:** Kroggs Pranken, Rostiger Schlüssel
 - **Grak:** Graks Kriegsaxt, Graks Schlüssel, Sonnenamulett, Versiegelter Brief
-- **Grimmzahn:** Grimmzahns Fang, Großer Heiltrank, Rohes Fleisch, Wolfsfell
+- **Grimmzahn:** Grimmzahns Fang, Großer Heiltrank, Rohes Fleisch, Wolfsfell, Nimmersatt-Beutel
 - **Riesenspinne:** Wehrmantel, Großer Heiltrank, Giftdrüse
 - **Riesenratte:** Heiltrank, Rohes Fleisch
 - **Wolf:** Heiltrank, Rohes Fleisch, Wolfsfell
@@ -238,10 +240,11 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `preis` | nein | Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen |
 | `netz` | nein | Modellnetz (455), z. B. Datei im Kaufrepo |
 | `teil` | nein | 431h Stufe 2: Teile im Kleiderschrank (held_klassen.py SCHRANK_TEILE), Liste; leer = das Teil der eigenen Tracht (1569) |
-| `material` | nein | Material des Netzes (455) |
+| `material` | nein | Material des Netzes (455); bei Sammelgut und Nahrung die Stoffart fuer die Last (werte.json tragkraft last_stoff, 2.9) |
 | `zeichen` | nein | Zeichnung/Tusche des Netzes (455) |
 | `modell` | nein | Quelle und Lizenz des Modells (LISTE-BESTAND.md) |
 | `bezug` | ja | Liste von {weg, wo?, rezept?, gold?}; weg aus WEGE; gold = Lohn des Herstellers |
+| `last` | nein | 2.9: Last dieses Stuecks, nur wenn sie vom Grundwert seiner Art abweicht (werte.json tragkraft) |
 | `zustand` | nein | true = nutzt sich ab (Abnutzung, Reparatur); null = offen |
 | `text` | nein | {de, en}, ein Satz (Homer) |
 | `grundform` | nein | bei Einzelstuecken: id der Grundform |

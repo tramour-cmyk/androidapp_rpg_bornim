@@ -84,6 +84,10 @@ const DINGE := {
 	# 870.6 (Sokrates 01:59, LISTE-BESTIARIUM.md: Beute der Riesenspinne, Gegenwirkung Feuer): Preis werte.json „wirtschaft“ „preise“;
 	# der Satz zum Ding fehlt noch (Vorgang an Homer), bis dahin leer
 	"spider_silk": {"name": {"de": "Spinnseide", "en": "Spider Silk"}, "info": {"de": "", "en": ""}, "preis": 20, "art": "INGREDIENT", "seltenheit": "COMMON"},
+	# 2.9 (Chef 07.12.: Ja zum Entwurf STORY-AUSRUESTUNG.md [2.9.beutel.name], [2.9.beutel.text]): Beute von Grimmzahn; Selten (Chef 07.12. ueber Sokrates 11:28)
+	"bottomless_bag": {"name": {"de": "Nimmersatt-Beutel", "en": "Bottomless Bag"}, "info": {"de": "Ein Beutel aus dunklem Leder, der nie voll wird. Wer ihn genäht hat, hat es keinem verraten.", "en": "A bag of dark leather that never fills. Whoever stitched it told no one how."}, "preis": 0, "art": "KEY", "seltenheit": "RARE"},
+	# 3.5 (Chef 07.12.: Ja zum Entwurf [3.5.set.name], [3.5.set.text]): Reparaturset bei Thessa, Preis im Gegenstandskatalog
+	"repair_kit": {"name": {"de": "Reparaturset", "en": "Repair Kit"}, "info": {"de": "Draht, Nieten, ein Fetzen Leder und ein kleiner Hammer. Hält, bis du bei einem richtigen Handwerker bist.", "en": "Wire, rivets, a scrap of leather and a small hammer. It holds until you reach a proper craftsman."}, "art": "REPAIR", "seltenheit": "COMMON"},
 	"roast_meat": {"info": {"de": "Stärkt für den nächsten Kampf: du triffst leichter und schlägst härter.", "en": "Fortifies you for the next battle: you land blows more easily and hit harder."}},
 }
 
