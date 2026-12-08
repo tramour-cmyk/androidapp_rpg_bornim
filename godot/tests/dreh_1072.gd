@@ -17,7 +17,8 @@
 # GEGNER=… nur diese; Art = monster id), der nach einem Weg steht (unter RUHE, kein Tween, nicht unterwegs(); auch nach Anlauf, Biss, Absetzen,
 # Heimweg, an jedem Ziel), hat ab einer Sekunde danach bis zum nächsten Weg oder Angriff in jedem Bild den Rumpf höchstens DREH_MAX
 # neben dem Gegner: dem Ziel der Ansage, ohne Ansage dem nächsten Feind (figur.gd „heim mit dem Gesicht zum Gegner“). Ausgenommen:
-# auf der Flucht (figur.flieht), solange er Ziel eines Hiebs ist (bedroht, 900: dreht sich nicht), die Fledermaus (Rumpf zur Kamera,
+# auf der Flucht (figur.flieht), solange er Ziel eines Hiebs ist (bedroht, 900: dreht sich nicht), solange seine Drehung in Ruhe an
+# eine andere Figur stieße (Regel 438, Chef 07.12., 21:47), die Fledermaus (Rumpf zur Kamera,
 # wie dreh_2065). Wechselt der Gegner, gilt wieder eine Sekunde. Je Ankunft eine Zeile, „FEHLER 1072 nicht zurückgedreht“ mit Bild.
 # Der Weg (Rücken, quer) und die alte Drehung je Ansage sind nur noch Auskunft (Zeile „Ansage“), kein Fehler. Bild = Bild des Kampfs.
 extends SceneTree
@@ -235,6 +236,7 @@ func _ankunft(g: String, id, f, d: Vector2, an: Dictionary, n: int) -> void:
 		st.max_gegner = ""
 		st.bilder = 0
 		st.bedroht = 0
+		st.vorbei = 0
 		if f.art() == "giant_bat":
 			st.n = -1     # hält den Rumpf zur Kamera (figur.gd _face, Fledermaus Runde 4), wie dreh_2065 nicht gemessen
 		return
@@ -256,6 +258,13 @@ func _ankunft(g: String, id, f, d: Vector2, an: Dictionary, n: int) -> void:
 	if f.bedroht():     # 900: das Ziel eines Hiebs dreht sich nicht
 		st.bedroht += 1
 		return
+	# Chef 07.12., 21:47 (über Sokrates, Regel 438: figur.gd _face_sanft „nur, wenn der Rumpf dabei frei bleibt, auch gegen die Bahnen der
+	# Laufenden“): stößt die Drehung in Ruhe an eine andere Figur (figur.dreh_gesperrt_bild in diesem oder dem vorigen Bild), zählt das
+	# Bild nicht; danach wieder eine Sekunde zum Drehen
+	if f.dreh_gesperrt_bild >= Engine.get_process_frames() - 1:
+		st.vorbei += 1
+		st.ab = maxi(st.ab, n + int(FPS))
+		return
 	var vorn := Vector2(sin(f.rotation.y), cos(f.rotation.y))
 	var zu := Vector2(ziel.position.x - f.position.x, ziel.position.z - f.position.z)
 	var w := rad_to_deg(absf(vorn.angle_to(zu)))
@@ -274,7 +283,7 @@ func _an_schluss(g: String, id, st: Dictionary, n: int, warum: String) -> void:
 	var art: String = String(f.fighter.monster.get("id", "?")) if f != null and is_instance_valid(f) and f.fighter.monster != null else "?"
 	arten_ges[art] = true
 	ankuenfte += 1
-	var zeile := "%s %s (%s) angekommen Bild %d (%.1f s), bis Bild %d (%s): %d Bilder gemessen, Rumpf höchstens %.0f° neben %s (Bild %d)%s" % [g, id, art, st.n, st.n / FPS, n, warum, st.bilder, st.max, st.max_gegner if st.max_n >= 0 else "-", st.max_n, ", %d Bilder bedroht" % st.bedroht if st.bedroht > 0 else ""]
+	var zeile := "%s %s (%s) angekommen Bild %d (%.1f s), bis Bild %d (%s): %d Bilder gemessen, Rumpf höchstens %.0f° neben %s (Bild %d)%s" % [g, id, art, st.n, st.n / FPS, n, warum, st.bilder, st.max, st.max_gegner if st.max_n >= 0 else "-", st.max_n, (", %d Bilder bedroht" % st.bedroht if st.bedroht > 0 else "") + (", %d Bilder Drehung gesperrt (438)" % st.vorbei if st.vorbei > 0 else "")]
 	if st.max > DREH_MAX:
 		fehler += 1
 		print("FEHLER 1072 nicht zurückgedreht: " + zeile)
@@ -342,3 +351,4 @@ func _bild_flanke(f) -> void:
 	var d: Vector2 = p2 - (fl_vor if fl_vor != null else p2)
 	fl_vor = p2
 	_ankunft("WOLVES", "wolf1", f, d, fl_an, fl_n)
+

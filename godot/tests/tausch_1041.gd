@@ -61,6 +61,9 @@ func _lauf() -> void:
 		if k.shown.places.has(o.id):
 			k.shown.places[o.id] = o.place
 	k.stelle_fest.clear()     # 973: Plätze von Hand gesetzt, die festgehaltenen Stellen neu rechnen
+	m.arena_punkte.erase("hero")     # 2188.4 Teil 2: ebenso die Punkte der Ebene (an den Startpunkt der neuen Plätze)
+	m.arena_punkte.erase(merc.id)
+	k.ebene_platz = {"hero": f.place, merc.id: hinter}
 	k.stelle_platz.clear()
 	var figs := {"hero": k.figures["hero"], "merc": k.figures["merc"]}
 	var mp: Vector3 = k._spot_pos(merc, hinter)

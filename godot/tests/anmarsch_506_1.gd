@@ -1,7 +1,7 @@
 extends SceneTree
 # 506.1 (Chef 10.11., 12:25, Film 506: „der dritte Wiedergänger … steht ja so weit hinten … läuft ja allein schon eine halbe
 # Stunde“): am echten Kampfort, ohne Bild, drei Wiedergänger (2 vorn, 1 hinten) und einer vorn, einer hinten. Je Gegner Tempo
-# des Anmarschs, Weg bis zum Schlag und Dauer; Grenzen: langsame Gegner höchstens ANMARSCH_S (hinten ANMARSCH_HINTEN_S), die hintere Reihe bleibt
+# des Anmarschs, Weg bis zum Schlag und Dauer; Grenzen: (Anmarschzeit gestrichen, Chef 07.12.) die hintere Reihe bleibt
 # hinter der vorderen, kein Paar deckt sich am Schirm mehr als DECKUNG (wie abstand_567), Wölfe und Goblins stehen wie vorher.
 # Ohne Kaufmodelle (am Rechner) bekommen die Wiedergänger ein Probetempo PROBE_MPS, damit die Regel greift; mit Modellen das echte.
 # Aufruf: im Ordner godot mit -s res://tests/anmarsch_506_1.gd   (Exit 0 = alle Grenzen gehalten)
@@ -11,8 +11,6 @@ const Wuerfel = preload("res://regeln/wuerfel.gd")
 const Kampfort = preload("res://kampf/kampfort.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
 
-const ANMARSCH_S := 4.0      # vorn (gemessen mit Kaufmodell: 2,3–2,6 s)
-const ANMARSCH_HINTEN_S := 6.0     # hinten (vorher 8,2 s, Film 506)
 const REICH_M := 1.0         # Ursprung bis Mitte des Ziels beim Schlag (figur.gd _hieb, Krallen 1,3 m vor dem Ursprung, Maß gerundet)
 const DECKUNG := 0.35
 const PROBE_MPS := 0.85     # wie der gekaufte Wiedergänger im Spiel (0,82–0,88 m/s)
@@ -81,6 +79,8 @@ func _aufstellung(art: String, name_: String, plaetze: Array, langsam: bool) -> 
 	await process_frame
 	for i in foes.size():
 		kf.shown.places[foes[i].id] = plaetze[i]
+		foes[i].place = plaetze[i]     # 2188.4 Teil 2: auch in den Regeln, die Ebene stellt am Startpunkt des Platzes auf
+		kf.mars.arena_punkte.erase(foes[i].id)
 	var probe := false
 	for i in foes.size():
 		var fig = kf.figures[foes[i].id]
@@ -114,7 +114,8 @@ func _aufstellung(art: String, name_: String, plaetze: Array, langsam: bool) -> 
 			var held_a: float = -(kf.FRONT_M + kf.NEAR_M)
 			var soll: float = held_a + kf.NAH_VORN_M + (kf.NAH_REIHE_M if plaetze[i].x == Mars.BACK else 0.0)
 			_pruef("%s %s %s Nahaufstellung" % [art, name_, plaetze[i]], ab.x <= soll + 0.01, "Tiefe %.2f, soll höchstens %.2f m" % [ab.x, soll])
-			_pruef("%s %s %s Anmarsch" % [art, name_, plaetze[i]], t <= (ANMARSCH_HINTEN_S if plaetze[i].x == Mars.BACK else ANMARSCH_S), "%.1f s" % t)
+			# Grenze ANMARSCH_S / ANMARSCH_HINTEN_S gestrichen (Chef 07.12., 17:04, Sichtung 2188.4: überholt durch die Startabstände der
+			# Arena vom 06.12.); die Dauer steht oben in der Zeile je Gegner (Auskunft)
 		elif not langsam:
 			# Wölfe, Goblins: unverändert wie vor 506.1 (_naeher gibt die Tiefe zurück)
 			_pruef("%s %s %s unverändert" % [art, name_, plaetze[i]], kf._naeher(fig.fighter, ab, plaetze[i].x == Mars.BACK).is_equal_approx(ab))

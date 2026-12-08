@@ -20,6 +20,7 @@ static var held_unsterblich := false
 ## der Zufall: „pounce“ Anspringen (Wölfe), „heavy“ Schwerer Hieb (Grak), „reihe“ ein Gegner der hinteren Reihe tauscht nach vorn,
 ## „flucht“ alle Gegner fliehen; [test_ausweichen]: der nächste Angriff auf den Helden geht fehl, er weicht aus (mit Schild: Abwehr)
 static var test_gegnerzug := ""
+static var test_kerbe := false     # 2188.4 (C): Lage „kerben“ im Reiter Test schaltet die Kerben für den Probekampf ein (spiel.gd)
 static var test_ausweichen := false
 static var test_erzwungen: Array = []     # was davon wirklich kam (tests/probekampf_1020.gd)
 ## The lines by name, for the ones picked in several wordings.
@@ -468,6 +469,8 @@ var flucht_grund := {}
 ## 2188.2 (d): die Ebene (regeln/ebene.gd) rückt heran, schießt und flieht im Zug der Figur und schreibt arena_punkte; aus, solange
 ## das Kerbensystem an ist (kerbe.gd setzt seine Punkte selbst)
 var ebene: RefCounted = null
+## 2188.4: wer im Zug schon vor dem Ring herangerückt ist und in Reichweite steht (_strike rückt dann nicht noch einmal)
+var ebene_vorab := {}
 ## 1589.2 (Prüfer 22.11., 19:42; DESIGN-GEGNER.md 6 „einen Zug vorher“): je Fliehendem der Zählerstand der Ansage und wer der Gruppe
 ## seither noch nicht am Zug war; fort erst, wenn jeder Stehende der Gruppe nach der Ansage einen Zug hatte (zuege zählt jedes Zugende)
 var flucht_offen := {}
@@ -567,7 +570,7 @@ var brs := false
 
 ## 930.6 (DESIGN-GLUT.md, Bauplan 10 Stufe 1): Schalter des Kerbensystems (werte.json „kerbe“ „an“, Tests setzen ihn vor start); aus:
 ## der alte Kampf bis zur Abnahme. An: start, act, _auto_order gehen an den Regelkern kerbe.gd (gk); act nimmt ["KERBE", Plan]
-var kerbe: bool = Kerbe.an()
+var kerbe: bool = Kerbe.an() or test_kerbe
 var gk: Variant = null
 
 func brs_einrichten() -> void:
@@ -1536,11 +1539,20 @@ func _perform(f: Fighter, o: Array) -> void:
 		"swap":
 			var to: Vector2i = o[1]
 			assert(not f.moved and to != f.place)
+			var mit: Fighter = null
 			for x in all:
 				if x.side == f.side and x.place == to and x != f:
 					x.place = f.place
+					mit = x
 					break
 			f.place = to
+			if _ebene_an():     # 2188.4 Teil 2: der Tausch tauscht die Punkte der Ebene; auf einen leeren Platz an dessen Startpunkt
+				var pf: Variant = arena_punkte.get(f.id, null)
+				if mit != null and pf != null and arena_punkte.has(mit.id):
+					arena_punkte[f.id] = arena_punkte[mit.id]
+					arena_punkte[mit.id] = pf
+				else:
+					arena_punkte.erase(f.id)
 			var aimed_anew := reaim()
 			_say(fmt(pick("MSG72_SWAPS"), lang, [f.name(lang)]), f.id)
 			for pair in aimed_anew:
@@ -1799,7 +1811,10 @@ func _heilung(_t: Fighter, item: String, _def: Dictionary) -> int:
 ## The Attack action: one blow (870.5: Extra-Angriff und Zweiwaffenkampf entfallen, 870a 3 A). Returns whom to strike next.
 func _attack_action(f: Fighter, t: Fighter, advantage := false, cover := true):
 	if f.side == "PARTY" and _ebene_an():     # 2188.2 (d): Held und Gefährten beim Angriff
-		_ebene().zug(f, t)
+		# 2188.4 (Chef 05.12., 18:32): gewürfelt wird nur, wenn die Ebene das Ziel in Reichweite brachte; sonst nur der Weg
+		if not _ebene().zug(f, t):
+			_say("", f.id, null, 0, null, false, false, "EBENE_WEG")
+			return _again(f, t, true)
 	_weapon_attack(f, t, advantage, cover)
 	return _again(f, t, true)
 
@@ -2024,6 +2039,14 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 		if intent.effect == "AIM" and t.waited:
 			_say(fmt(pick("MSG130_DUCKS"), lang, [foe.name(lang), t.name(lang)]), foe.id, t.id, 0, null, false, false, "DUCKED")
 			continue
+		# 2188.4 (Chef 05.12., 18:32): die Ebene rückt vor dem Ring heran; nur in Reichweite gibt es Ring und Wurf (_strike nimmt den
+		# Zug aus ebene_vorab)
+		if _ebene_an():
+			if not _ebene().zug(foe, t):
+				_vor_beim_gehen(foe, intent)
+				_say("", foe.id, null, 0, null, false, false, "EBENE_WEG")
+				continue
+			ebene_vorab[foe.id] = true
 		var re := NONE
 		if _verraucht(foe):     # 1222 ([1232.rauch.krogg], Homer): der verrauchte Schlag geht ohnehin ins Leere, kein Ring
 			re = NONE
@@ -2086,7 +2109,13 @@ func _lineup_attack(foe: Fighter, intent: Dictionary, aimed: Array, react: Calla
 
 func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := true, retarget := false) -> void:
 	if _ebene_an():     # 2188.2 (d): der Gegner rückt zu seinem Ziel (Arena.ziel) heran oder schießt
-		_ebene().zug(foe, t)
+		# 2188.4 (Chef 05.12., 18:32): ohne Reichweite kein Wurf, nur der Weg
+		var in_reichweite: bool = ebene_vorab.has(foe.id) or _ebene().zug(foe, t)
+		ebene_vorab.erase(foe.id)
+		if not in_reichweite:
+			_vor_beim_gehen(foe, intent)
+			_say("", foe.id, null, 0, null, false, false, "EBENE_WEG")
+			return
 	var m: Dictionary = foe.monster
 	# 870.5 Schildwall: ein Gefährte daneben mit Schildwall fängt den Schlag (einmal, mit seiner Abwehr)
 	for x in all:
@@ -2283,6 +2312,12 @@ func _covered() -> Array:
 
 
 # 285: a pounce from the back row ends in front; the friend leapt over steps back into its place.
+## 2188.4 Teil 2 (Chef 06.12.: „1a“): wer aus der hinteren Reihe zum Nahangriff losgeht, tauscht sofort nach vorn, auch ohne Wurf (863)
+func _vor_beim_gehen(foe: Fighter, intent: Dictionary) -> void:
+	if intent.get("effect", "") == "POUNCE" or (foe.side == "FOES" and String(foe.b.get("art", "nah")) == "nah"):
+		_leap_forward(foe)
+
+
 func _leap_forward(foe: Fighter) -> void:
 	if foe.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
 		return
@@ -2584,8 +2619,8 @@ func _flucht_ansagen(foe: Fighter) -> bool:
 	return true
 
 
-func _ebene_an() -> bool:
-	return arena_an and not kerbe
+func _ebene_an() -> bool:     # 2188.4 (C, Chef 06.12.): auch mit Kerben; die Kerben geben die Felder, die Ebene geht sie
+	return arena_an
 
 
 func _ebene() -> RefCounted:
@@ -2636,6 +2671,11 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"spell": casting, "cue": cue if cue != "" else null,
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
+	if ebene != null:     # 2188.4: die Schritte der Ebene seit der letzten Meldung und die Punkte danach, das Bild spielt sie ab
+		var w: Dictionary = ebene.wege_nehmen()
+		if not w.is_empty():
+			e["wege"] = w
+		e["punkte"] = arena_punkte.duplicate()
 	if kerbe and gk != null:     # 930.7: die Kerben der Gruppe, wie sie mit dieser Meldung stehen (kampf/kerbbild.gd)
 		e["gl"] = gk.bild()
 	_log.append(e)
@@ -2902,6 +2942,8 @@ func _gegenwirkung(f: Fighter, t: Fighter, typ) -> void:
 		g.nr = maxi(top, t.nr) + 1
 		all.append(g)
 		order.insert(order.find(t) + 1, g)
+		if _ebene_an() and not arena_punkte.has(g.id):     # 2188.4 Sichtung (ablesen_2188 SLUGS S5): sein Punkt steht ab jetzt fest
+			arena_punkte[g.id] = Arena.punkt(self, g)
 		_say(MSG870_GEGEN_SCHLEIM[lang], t.id, g.id)
 		announce(g)
 		_say_announce(g)     # 986 (2): auch der abgespaltene Schleim sagt im Bericht an

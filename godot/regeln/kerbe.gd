@@ -183,6 +183,12 @@ static func feld_m() -> float:
 	return held.distance_to(feind) - float(A.get("umriss_mensch", 0.3)) - float(A.get("umriss_vierbeiner", 0.45)) - float(A.get("reichweite_mensch", 0.75))
 
 
+## 2188.4 Sichtung (Chef 07.12., 17:42): ein Feld in Schritten der Ebene (kerbe_weg_schritte × schritt_m) für Lösen und Wachschussweite
+static func feld_ebene_m() -> float:
+	var A := Arena.w()
+	return float(A.get("kerbe_weg_schritte", 3)) * float(A.get("schritt_m", 0.7))
+
+
 ## 2188.2: Lücke zweier zueinander gewandter Kapseln = Abstand der Punkte minus beide Vorderkanten (arena.gd luecke_kapsel)
 static func vv(a: RefCounted, b: RefCounted) -> float:
 	return float(Arena.kapsel_figur(a)["vorn"]) + float(Arena.kapsel_figur(b)["vorn"])
@@ -195,7 +201,7 @@ static func nah_m(a: RefCounted, b: RefCounted) -> float:
 
 ## Schussweite zwischen [a] und [b] (Reichweite des Wachschusses): nah + schuss_felder Felder (werte.json „kerbe“ „_arena“)
 static func schuss_m(a: RefCounted, b: RefCounted) -> float:
-	return nah_m(a, b) + float(w().get("schuss_felder", 2)) * feld_m()
+	return nah_m(a, b) + float(w().get("schuss_felder", 2)) * feld_ebene_m()
 
 
 func _luecke_bei(pa: Vector2, a: RefCounted, pb: Vector2, b: RefCounted) -> float:
@@ -213,13 +219,27 @@ static func abstand_alt(mars: RefCounted, f: RefCounted, t: RefCounted, schusswe
 	return "weit" if s != null and l > float(s) else "fern"
 
 
+## 2188.4 Sichtung (Abschnitt 1 DESIGN-GEGNER: gemessen aus Sicht dessen, der am Zug ist): erreicht der Held [f] sein Ziel [t]? Mit der
+## Ebene sein bester Nahangriff zu [t] gedreht (vorher ab(t, f): ob [t] ihn erreicht; mit kürzerer Reichweite des Ziels schlug er nie)
+func _held_nah(f: RefCounted, t: RefCounted) -> bool:
+	if m._ebene_an():
+		return m._ebene().nah(f, t)
+	return ab(t, f) == NAH
+
+
 ## Regel 4: Abstand von [g] zu [f] (ohne: der Held) nur aus der Arena: NAH, FERN bis ein Feld über nah, WEIT darüber (Sokrates 03:10)
 func ab(g: RefCounted, f: RefCounted = null) -> int:
 	if f == null:
 		f = _held()
 	if f == null or g == null:
 		return FERN
-	match abstand_alt(m, g, f, nah_m(g, f) + feld_m() + Arena.GLEICH):     # fern ist ein Feld, weit das zweite (Regel 4)
+	var wort := abstand_alt(m, g, f, nah_m(g, f) + feld_m() + Arena.GLEICH)     # fern ist ein Feld, weit das zweite (Regel 4)
+	if m._ebene_an():     # 2188.4 (C): nah ist, wen die Ebene erreicht (zu ihm gedreht, bester Nahangriff)
+		if m._ebene().nah(g, f):
+			return NAH
+		if wort == "nah":
+			wort = "fern"
+	match wort:
 		"nah":
 			return NAH
 		"weit":
@@ -255,6 +275,8 @@ func stelle(g: RefCounted, stufe: int, f: RefCounted = null) -> void:
 ## anderen hinein (DESIGN-GEGNER.md 5): liegt das Ende in einem Umriss, sucht er in derselben Lücke zum Ziel seitlich einen Platz, der
 ## im Feld liegt (Schritt Arena.RUDEL_SUCHE_GRAD, so stellt sich ein Rudel um den Helden), sonst bleibt er davor stehen
 func _stueck_ziel(x: RefCounted, ziel: RefCounted) -> Vector2:
+	if m._ebene_an():     # 2188.4 (C, Chef 06.12.): ein Feld sind kerbe_weg_schritte Schritte der Ebene (um andere herum, nie weiter weg)
+		return m._ebene().feld(x, ziel, int(Arena.w()["kerbe_weg_schritte"]))
 	var px := Arena.punkt(m, x)
 	var pz := Arena.punkt(m, ziel)
 	var F := feld_m()
@@ -295,6 +317,8 @@ func _teil(x: RefCounted, nach: Vector2) -> void:
 ## 2152 Antwort an der Grenze (Sokrates 01.12., 03:45): Anteil (0 bis 1) des Stücks [von] → [nach] von [x], an dem die Lücke zu [o]
 ## (Punkt [po]) zuerst höchstens [grenze] ist (Grenze der Reichweite bzw. Schussweite); dort wird das Stück geteilt. -1: nie
 func _grenze_t(von: Vector2, nach: Vector2, x: RefCounted, po: Vector2, o: RefCounted, grenze: float) -> float:
+	if m._ebene_an() and grenze == nah_m(x, o):     # 2188.4 (C): die Grenze der Reichweite ist, wo die Ebene [o] [x] erreicht
+		return _grenze_ebene(von, nach, x, o)
 	var r := vv(x, o) + grenze
 	if von.distance_to(po) <= r + Arena.GLEICH:
 		return 0.0
@@ -350,7 +374,7 @@ func _einrichten() -> void:
 		var stufe := start
 		if art == "Goblin-Späher" and start > NAH and bool(w()["plan"].get("spaeher_weit", true)):
 			stufe = WEIT     # bleibt weit
-		if f.standing():
+		if f.standing() and not m._ebene_an():     # 2188.4 (C): mit der Ebene gilt die Startaufstellung der Arena (6,3 m, Überfall 4 m)
 			stelle(f, stufe)
 	m.intents.clear()
 
@@ -788,7 +812,7 @@ func held_zug(f, p: Dictionary) -> void:
 			var d := pf - mitte
 			if d.length() < Arena.GLEICH:
 				d = Vector2(-1.0 if f.side == "PARTY" else 1.0, 0.0)
-			_gehe(f, pf + d.normalized() * feld_m())
+			_gehe(f, pf + d.normalized() * feld_ebene_m())
 		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
 		# 1275 (Regel 3: „außer die Haltung ist Wehr“): auch die vorgeschlagene Wehr (AUTO) schützt, nicht nur die ausdrücklich gewählte
 		_setzt_nach(f, (vorschlag_haltung(f) if h == AUTO else h) == WEHR, nahe)
@@ -810,6 +834,11 @@ func held_zug(f, p: Dictionary) -> void:
 		m._drink(f, String(p.trank), m.by_id(String(p.get("trank_ziel", f.id))))
 	if tun == WARTEN:
 		_setze_haltung(f, kerbe, h)
+		# 2188.4 (Chef 07.12., Testbuild 306: „Haltung“ gewählt, keine Zeile): der ganze Zug in Wehr sagt es mit den drei Wortlauten
+		# von „wartet“ (mars_texte MSG72_WAITS), Gegenschlag und Wachschuss mit je drei eigenen (Chef 07.12.)
+		var tk := {WEHR: "MSG72_WAITS", GEGENSCHLAG: "KERBE_HALT_GEGENSCHLAG", WACHSCHUSS: "KERBE_HALT_WACHSCHUSS"}
+		if tk.has(String(f.gl.haltung)) and int(f.gl.bereit) > 0:
+			m._say(m.fmt(m.pick(String(tk[String(f.gl.haltung)])), m.lang, [f.name(m.lang)]), f.id)
 		return
 	if tun == "H_KRAFT" or tun == "Z_BANN" or tun == "Z_WUND" or tun == "Z_HAUT" or tun == "Z_BEISTAND":     # Regel 11, Zauber ohne Ziel
 		var name := String(m.HANDLUNG.get(tun, m.ZAUBER.get(tun, tun)))
@@ -824,18 +853,18 @@ func held_zug(f, p: Dictionary) -> void:
 		_setze_haltung(f, kerbe, h)
 		return
 	var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"
-	if not fern and ab(t, f) > NAH:
-		while ab(t, f) > NAH and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
+	if not fern and not _held_nah(f, t):
+		while not _held_nah(f, t) and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
 			frei_ -= 1
 			if not _held_stueck(f, t):
 				return
-		while ab(t, f) > NAH and kerbe > 1:
+		while not _held_nah(f, t) and kerbe > 1:
 			kerbe -= _i("schritt")
 			_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
 			if not _held_stueck(f, t):
 				return
 		f.gl.frei = frei_
-		if ab(t, f) > NAH:     # nicht heran: der Rest geht in Wehr
+		if not _held_nah(f, t):     # nicht heran: der Rest geht in Wehr
 			_setze_haltung(f, kerbe, WEHR)
 			return
 	var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
@@ -885,6 +914,24 @@ func _held_stueck(f: RefCounted, t: RefCounted) -> bool:
 			return false
 	_teil(f, nach)
 	return true
+
+
+## 2188.4 (C): Anteil des Stücks [von] → [nach] von [x], an dem [o] ihn in der Ebene zuerst erreicht (Halbierung); -1: nie
+func _grenze_ebene(von: Vector2, nach: Vector2, x: RefCounted, o: RefCounted) -> float:
+	var E: RefCounted = m._ebene()
+	if E.nah(o, x, Vector2.INF, von):
+		return 0.0
+	if not E.nah(o, x, Vector2.INF, nach):
+		return -1.0
+	var lo := 0.0
+	var hi := 1.0
+	for i in 12:
+		var mi := 0.5 * (lo + hi)
+		if E.nah(o, x, Vector2.INF, von.lerp(nach, mi)):
+			hi = mi
+		else:
+			lo = mi
+	return hi
 
 
 ## Regel 3, 13: ein schneller naher Gegner setzt nach (Schlag mit Ring), außer die Haltung ist Wehr
@@ -1066,13 +1113,16 @@ func _gegner_stueck(g: RefCounted, f: RefCounted) -> bool:
 	var von := Arena.punkt(m, g)
 	var nach := _stueck_ziel(g, f)
 	var pf := Arena.punkt(m, f)
-	var ts := _grenze_t(von, nach, g, pf, f, schuss_m(g, f))
+	# 2188.4 Sichtung: geteilt wird nur, wo eine Antwort bereit steht (sonst lag ein leeres Teilstück im Weg, das Bild hielt dort an)
+	var ws_bereit: bool = int(f.gl.bereit) > 0 and f.gl.haltung == WACHSCHUSS
+	var gs_bereit: bool = int(f.gl.bereit) > 0 and f.gl.haltung == GEGENSCHLAG
+	var ts := _grenze_t(von, nach, g, pf, f, schuss_m(g, f)) if ws_bereit else -1.0
 	if ts >= 0.0:
 		_teil(g, von.lerp(nach, ts))
 		_wachschuss(f, g)
 		if _abbruch(g):
 			return false
-	var tn := -1.0 if bool(g.gl.get("gs_im_weg", false)) else _grenze_t(von, nach, g, pf, f, nah_m(g, f))
+	var tn := -1.0 if bool(g.gl.get("gs_im_weg", false)) or not gs_bereit else _grenze_t(von, nach, g, pf, f, nah_m(g, f))
 	if tn >= 0.0:
 		g.gl.gs_im_weg = true
 		_teil(g, von.lerp(nach, tn))
