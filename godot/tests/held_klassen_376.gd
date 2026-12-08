@@ -42,7 +42,7 @@ func _init() -> void:
 			pruefe((m.get_meta("faust_L") as Dictionary).has("knochen"), "%s: linke Faust fehlt" % k)
 			var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 			var haare := sk.find_children("Haar_*", "BoneAttachment3D", false, false).size()
-			var soll := int(String(HeldFigur.aussehen_voll(a, k)["frisur"]) != "" and not bool(HeldFigur.tracht(w)["kapuze"])) \
+			var soll := int(String(HeldFigur.aussehen_voll(a, k)["frisur"]) != "" and not bool(HeldFigur.tracht(w)["kapuze"]) and not kutte_kapuze(hw.ausruestung, g)) \
 				+ int(String(HeldFigur.aussehen_voll(a, k)["bart"]) != "")
 			pruefe(haare == soll, "%s %s: %d Haarteile statt %d" % [k, a, haare, soll])
 			# Formschluessel: die gewaehlte Form steht auf 1 an Haut und Haar
@@ -102,6 +102,13 @@ func _init() -> void:
 	print("HELDKLASSEN gut" if falsch == 0 else "HELDKLASSEN %d FALSCH" % falsch)
 	quit(0 if falsch == 0 else 1)
 
+# 2045: traegt die Ausruestung ein MakeHuman-Teil mit Kapuze (HeldFigur.MH_SCHRANK, Kutte am Brustplatz)? Dann ist das Kopfhaar weg
+func kutte_kapuze(ausr: Dictionary, g: String) -> bool:
+	var base := String(Dictionary(ausr.get("CHEST", {})).get("base", "")) if ausr.get("CHEST") is Dictionary else ""
+	if not HeldFigur.MH_GEGENSTAND.has(base): return false
+	var e: Dictionary = HeldFigur.MH_SCHRANK[HeldFigur.MH_GEGENSTAND[base]]
+	return bool(e.get("kapuze", false)) and ResourceLoader.exists(String(e["datei"]) % ("M" if g == "m" else "W"))
+
 # je Herkunft (held-klassen.json herkuenfte) Held und Heldin: Modell da, Kapuze nur beim Jaegerkind, darunter kein Haar
 func herkuenfte(info: Dictionary) -> void:
 	var hk: Dictionary = info.get("herkuenfte", {})
@@ -111,7 +118,8 @@ func herkuenfte(info: Dictionary) -> void:
 			var a := {"geschlecht": g, "frisur": "Hair_Long"}
 			# 431h: mit der Startausruestung (die Kapuze liegt beim Jaegerkind im Kopfplatz)
 			var name_ := String(["Wachsoldat", "Zauberlehrling", "Jägerkind", "Herumtreiber", "Klosterschüler", "Kräutersammler", "Schmiedelehrling", "Wanderer"].filter(func(x): return HeldFigur.kennung(x) == String(h)).front())
-			var m := HeldFigur.baue({"herkunft": h, "volk": "HUMAN", "aussehen": a, "ausruestung": BrsHeld.fuer_spiel("T", "Mensch", name_).ausruestung}, [])
+			var ausr: Dictionary = BrsHeld.fuer_spiel("T", "Mensch", name_).ausruestung
+			var m := HeldFigur.baue({"herkunft": h, "volk": "HUMAN", "aussehen": a, "ausruestung": ausr}, [])
 			pruefe(m != null, "%s %s: keine Figur" % [h, g])
 			if m == null: continue
 			var kap := 0
@@ -121,6 +129,8 @@ func herkuenfte(info: Dictionary) -> void:
 			pruefe((kap > 0) == soll, "%s %s: Kapuze %d" % [h, g, kap])
 			var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 			var haar := sk.find_children("Haar_Hair_Long", "BoneAttachment3D", false, false).size()
-			pruefe(haar == (0 if soll else 1), "%s %s: Haar %d bei Kapuze %s" % [h, g, haar, soll])
+			# 2045: auch die Kapuze der Kutte (Klosterschueler, MakeHuman-Teil) deckt das Haar
+			var soll_haar := 0 if soll or kutte_kapuze(ausr, g) else 1
+			pruefe(haar == soll_haar, "%s %s: Haar %d bei Kapuze %s, Kutte %s" % [h, g, haar, soll, kutte_kapuze(ausr, g)])
 			print("HERKUNFT %s %s: %s, Kapuze %d, Haar %d" % [h, g, m.get_meta("tracht"), kap, haar])
 			m.free()
