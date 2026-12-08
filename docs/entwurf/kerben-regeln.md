@@ -8,7 +8,7 @@ Sitzung „Berta Regeln in Kerben“, 08.12., Stand Zweig `claude/kerben-an-1796
 
 **Urteil:** a lebt · b fehlt, Übertragung klar · c fehlt, braucht Entscheidung · d bewusst ersetzt.
 
-**Zahlen: a 31 · b 27 · c 11 (in 5 Fragen) · d 14 · zusammen 83.** Dazu 4 Funde außerhalb (unten).
+**Zahlen: a 31 · b 26 · c 12 (in 5 Fragen und einer Nachfrage) · d 14 · zusammen 83.** (Stand 08.12., 22:16: Regel 60 von b nach c, siehe Frage 6.) Dazu 4 Funde außerhalb (unten).
 
 Zeilen in `mars.gd` (M) und `kerbe.gd` (K) nach Stand 0465508. GLUT = `DESIGN-GLUT.md`, AP = `DESIGN-AKTIONSPUNKTE.md`, BRS = `DESIGN-BRS.md`, GEG = `DESIGN-GEGNER.md`.
 
@@ -24,7 +24,7 @@ Zeilen in `mars.gd` (M) und `kerbe.gd` (K) nach Stand 0465508. GLUT = `DESIGN-GL
 | 6 | Verlangsamt, Geschwächt: Treffer −10; Geschwächt: Schaden × 0,8 (Held und Gegner) | M 2713–2731, 2747, 2175, 2979 | fehlt in K 1092 und K 1157, 1184 | `werte.json` „zustaende“ treffer, schaden_faktor | mars_regeln 249 (nur die Funktion) | b |
 | 7 | Geblendet, Betrunken: Angriff mit Ungunst | M 1711–1715 | fehlt in K 1092, 1157 | STATUS_DESC M 175; Rausch aus der Welt (`aufruf.gd` 231) | keiner | b |
 | 8 | Betrunken: Flucht mit Ungunst | M 1749 | K 869 → M 1742 | 532 | mars_regeln 161 | a |
-| 9 | Sonderregel beim Treffer eines Gegners: Gift (Spinne, Hundertfüßer), Blendung (Fledermaus 20 %), Blutung (Riesenegel 30 %), Lähmung (Grabhund; Elfen immun) | M 1937–1959, 2186 | fehlt nach K 1186 | BRS 7 (5); `werte.json` „monsterregeln“ sonder; AP 353 „Lähmung bei Treffer“ | untote_506 | b |
+| 9 | Sonderregel beim Treffer eines Gegners: Gift (Hundertfüßer; die Spinne sagt ihren Biss an, 78), Blendung (Fledermaus 20 %), Blutung (Riesenegel 30 %), Lähmung (Grabhund; Elfen immun) | M 1937–1959, 2186 | fehlt nach K 1186 | BRS 7 (5); `werte.json` „monsterregeln“ sonder; AP 353 „Lähmung bei Treffer“ | untote_506 | b |
 | 10 | Kroggs Überfall: erster Treffer × 1,6, betäubt | M 1946, 2976 | K 1369–1373 (Chance statt Abwehrprobe, wie glut2 550) | `werte.json` „merkmale“ ueberfall | kerbe_930 | a |
 | 11 | Widerstand: Abwehrprobe, Steinblut, Immunität je Art, Boss schüttelt Betäubung ab, Abwehr der Ausrüstung | M 1847–1885 | derselbe Code, greift, sobald Zustände entstehen | BRS 7 (5) | mars_regeln 256–271 | a |
 | 12 | Alchemistenfeuer setzt 2 Züge in Brand | M 1803 | K 775 → M 1783 (entsteht; Wirkung fehlt mit 1) | 935 | wurf_935 | a |
@@ -85,7 +85,7 @@ Zeilen in `mars.gd` (M) und `kerbe.gd` (K) nach Stand 0465508. GLUT = `DESIGN-GL
 | 57 | Held fällt: verloren; Gefährte: bewusstlos | M 2578–2584 | derselbe Code | 72 | kerbe_930 | a |
 | 58 | Autopilot: nie gegen Bosse, nie unter einem Drittel Leben; Kraft schöpfen in Not; kein Feuer gegen Wölfe | M 1205–1211, 1071, 1078 | M 1205, K 713–731 | 705a B; Chef 08.12., 17:1x | autopilot-Tests | a |
 | 59 | Autopilot: starke Ansage sperrt; Gefährten heilen, Flächenzauber, Zauber nur wenn stärker als die Waffe, Mana-Rücklage | M 1213, 1064–1101 | Vorschlag nach GLUT 7.1 (K 707) | R1 (Chef 08.12., 16:24); GLUT 7.6 „Held Auto spielt mit dem Vorschlag“ | kerbe_rechnung_930 | d |
-| 60 | „Schnell ›“: leichter Kampf in einem Zug, Schaden nach Stufenabstand | M 1433–1466, 834 | gesperrt (`kampfort.gd` 288 `or mars.kerbe`) | 259, 785.10 | schnell-Tests | b |
+| 60 | „Schnell ›“: leichter Kampf in einem Zug, Schaden nach Stufenabstand | M 1433–1466, 834 | gesperrt (`kampfort.gd` 288 `or mars.kerbe`); `schnell_78510` 57 schreibt die Sperre fest (cba1b3d „Kerben an (Chef 08.12.)“), ein Wort des Chefs dazu liegt mir nicht vor | 259, 785.10 | schnell_78510 | c (Frage 6) |
 
 ## Gegner
 
@@ -101,7 +101,7 @@ Zeilen in `mars.gd` (M) und `kerbe.gd` (K) nach Stand 0465508. GLUT = `DESIGN-GL
 | 68 | Anspringen (Wolf, Grimmzahn): hält am Platz, wirft um, aufstehen ohne Zugverlust (702 C), Sprung ins Leere nach Platzwechsel | M 2037, 2190–2193, 1484–1490 | Wolf ohne Sonderregel; nur Grimmzahn reißt um (K 1375) | AP 340 „Anspringen: Biss, der umreißt“; GLUT Regel 1; „monsterregeln“ wolf KNOCKDOWN | mars_regeln 124 | c (Frage 4) |
 | 69 | Einkreisen: alle Wölfe beißen | M 1987, 2021–2028 | fehlt | AP 341 | absicht_1049 | c (Frage 5) |
 | 70 | Jungwolf beißt nur mit seiner Chance, sonst knurrt er (Zeile) | M 2286, 1980 | Chance K 1374; Zeile fehlt | 399.2b | mars_regeln _cub_chance | b |
-| 71 | Gift sammeln (Spinne): starker Biss, Gift | M 285, 2176 | großer Schlag mit Ring; Gift fehlt (mit 9) | glut2 26 „großer Schlag Gift“; 1048 A | keiner | d (Gift: Zeile 9) |
+| 71 | Gift sammeln (Spinne): starker Biss, Gift | M 285, 2176 | großer Schlag mit Ring; vergiftet hat der Biss auch alt nicht (Spinne in OWN_INTENTS, M 1950: keine Sonderregel beim Treffer), nur die Zeile zum Giftbiss fehlt | glut2 26 „großer Schlag Gift“; 1048 A | keiner | d |
 | 72 | Netz hält fest (Zug verloren) | M 2194 | zieht heran, nimmt eine Kerbe (K 1321–1327) | GLUT Regel 1, 21 | kerbe_930 | d |
 | 73 | Anlegen (Späher) | M 287 | großer Schuss (K 578, 1333) | GLUT Regel 16 | kerbe_930 | a |
 | 74 | In den Schatten: versteckt, Angriffe mit Nachteil | M 1992, 1708 | fehlt; Späher bleibt weit und täuscht | AP 348; GLUT Regel 20 | keiner | c (Frage 5) |
@@ -143,6 +143,28 @@ Begründung: Taktik (Wehr oder Gegenschlag gegen den Sprung), Düsternis (das Ru
 **Frage 5: Sonderzüge, die es mit Kerben nicht gibt (69, 74, 76, 77).** Einkreisen (Rudel), In den Schatten (Späher), Hilfe rufen und Kraft sammeln (Grak).
 Rat: Hilfe rufen und Kraft sammeln jetzt als Tun von Grak (je 2 Kerben wie AP 356, einmal bzw. unter halbem Leben; Zahlen aus dem Bestand), Einkreisen und Schatten später mit „Je Art eine eigene Frage“ (GLUT Regel 21).
 Begründung: Grak ist der Abschluss von Kapitel 1 und verliert sonst zwei seiner vier Züge (Düsternis, Taktik „erst die Helfer oder erst Grak“); Einkreisen braucht Plätze um den Helden (Aufwand groß, hängt an der Ebene); der Späher hat mit Täuschen schon seine Frage. Aufwand Grak: klein bis mittel.
+
+**Frage 6 (Nachfrage): „Schnell ›“ mit Kerben (60).** Der Knopf ist mit Kerben gesperrt, der Test `schnell_78510` prüft die Sperre und nennt „Chef 08.12.“; den Wortlaut finde ich nicht.
+Rat A: gesperrt lassen, bis der Kerbenkampf steht; der Autopilot spielt leichte Kämpfe schon allein. B: freigeben, `mars.quick` über den Vorschlag der Bedienung, Schaden nach Stufenabstand wie alt.
+Begründung für A: Aufwand (B braucht Tor, Regelkern und Test), Nutzen klein, solange Kapitel 1 kaum leichte Kämpfe hat.
+
+## Stand der b-Regeln (08.12., 22:16)
+
+Gebaut mit Kerntest in `godot/tests/kerbe_regeln.gd` (58 Prüfungen, Nummer der Regel in jeder Zeile):
+
+| Commit | Regeln |
+|---|---|
+| 07d19ce | 1, 2, 3 Zustände am Zugbeginn |
+| 052c021 | 4, 5 kritischer Hieb blutet oder betäubt · 6, 7 Zustände in Treffer und Schaden · 24 Sättigung |
+| f954940 | 30, 31, 32 Güte und Zusatzeigenschaften · 33 Finte, Ruhige Hand, Beistand · 38 Hinterhalt nur als erster Schlag · 41 Schwäche-Zeile · 42, 14 Gegenwirkungen · 82 Rettung nie |
+| 2006f63 | 9 Sonderregeln beim Treffer · 17 Hinterhalt · 23 Zeilen zu Beginn · 27 Ring erklärt · 34, 35, 37 Haltungen, Auf Abstand, Griff · 46 Zeile guter Ring · 70 Knurren · 82 Erzwingen |
+| 4efe3d0 | Zugfolge zeigt im Gegnerzug den ziehenden Gegner (`schirm_833`) |
+
+Angepasste Tests (Urteil d, DESIGN-GLUT Regel 1 und 7): `mars_regeln` zählt die Antwort im Gegnerzug nicht als Hieb des eigenen Zugs; `schirm_833` lässt mit Kerben auch den Söldner warten und erwartet den Knopf „Haltung“.
+
+Offen aus b: keine. Offen aus c: Fragen 1 bis 6.
+
+Lauf am Rechner (Kerben an): `tools/t logik` 215 gut, 1 rot (`punkte_2147`, bekannt); `probekampf_1020` gut; `schirm_833` 0 Fehler; `mars_regeln` 3 abweichend (Anspringen und Von hinten: Fragen 4 und 1; Rudel: Fund 1).
 
 ## Funde außerhalb des Auftrags (nicht behoben)
 
