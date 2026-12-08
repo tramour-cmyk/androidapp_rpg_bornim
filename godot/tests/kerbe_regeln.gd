@@ -141,8 +141,15 @@ func _zustaende() -> void:
 	m._take_log()
 	m.gk.gegner_zug()
 	var soll: int = m._anteil(g, float(Z["BLEED"]))
-	var t := _texte(m)
+	var log: Array = m._take_log()
+	var t := log.map(func(e): return String(e.text))
 	ok("1", g.hp == g.max_hp - soll and t.any(func(x): return "verliert Blut" in x), "Blutung schadet dem Gegner zu Zugbeginn (%d, soll %d)" % [g.max_hp - g.hp, soll])
+	# was das Bild braucht (kampf_ui.gd _flare_merken, _zustand_malen): die Meldung des Schadens ohne Handelnden mit Ziel und Schaden,
+	# und jede Meldung trägt die Zustände
+	var kopf := String(Mars.ST_HURTS["BLEED"][0]).format([g.name(m.lang)])
+	var auf := log.filter(func(e): return e.get("actor") == null and e.get("target") == g.id and int(e.get("damage", 0)) > 0 and String(e.text).begins_with(kopf))
+	ok("1", auf.size() == 1 and int((auf[0].status as Dictionary).get(g.id, {}).get("BLEED", 0)) > 0,
+		"Bild: die Meldung der Blutung trägt Ziel, Schaden und den Zustand (%d Meldungen)" % auf.size())
 	ok("2", g.status == {"BLEED": 2}, "Blutung zählt herunter %s" % str(g.status))
 	# (1, 2) Held vergiftet: Schaden zu Beginn seines Zugs, er handelt danach
 	var h2 := _held()
