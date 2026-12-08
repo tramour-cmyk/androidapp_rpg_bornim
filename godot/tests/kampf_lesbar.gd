@@ -3,9 +3,10 @@
 #   Zug 1: Tipp auf den Wolf (heran, danach nah)
 #   Zug 2: Tipp auf den Helden, Tipp auf „zurück“: Planzeilen im Bericht mit der Warnung [1353.tip.loesen] (Wölfe setzen nach);
 #          langer Druck auf Gegenschlag und auf die Kerben am Fuß: Tipps [1267.tip.*]; Tipp auf Wehr: die Warnung geht weg (Regel 3)
-# Prüft: Warnung nur beim Lösen aus nah mit schnellem Gegner und nicht in Wehr; Namen am Daumen; Entwürfe (texte.json „entwurf“)
-# nur mit ENTWURF=1 (sonst kein Fenster im ersten Kampf (E2), keine Zeile „Lösen 1 · …“). Zeilen „LESBAR …“, Exit 1 bei Fehler.
-# Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kampf_lesbar.gd  (SEED=7; ENTWURF=1; BILDER=<Ordner> mit Bild)
+# Prüft: Warnung nur beim Lösen aus nah mit schnellem Gegner und nicht in Wehr; Namen am Daumen; Fenster im ersten Kampf (E2);
+# Zeile „Lösen 1 · …“ verteilt genau die Kerben; Tipps ohne offene Platzhalter (Texte abgenommen, Chef 08.12., 17:17).
+# Zeilen „LESBAR …“, Exit 1 bei Fehler.
+# Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kampf_lesbar.gd  (SEED=7; BILDER=<Ordner> mit Bild)
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -43,8 +44,7 @@ func _lauf() -> void:
 	if DisplayServer.get_name() == "headless":
 		DisplayServer.window_set_size(Vector2i(1080, 2340))
 		root.size = Vector2i(1080, 2340)
-	var entwurf := _env("ENTWURF", "") == "1"
-	Kerbbild.zeige_entwurf = entwurf
+	var entwurf := true     # alle Texte abgenommen; texte.json „kerben“ hat keinen Entwurf mehr
 	var s := int(_env("SEED", "7"))
 	seed(s)
 	var p = Probe.new()
@@ -79,7 +79,7 @@ func _lauf() -> void:
 		var ziel = kf.mars.gk.vorschlag_ziel(f)
 		if zug == 1:
 			var erklaert: bool = kf.ui.tip_offen and K.text("erster_kampf") != "" and kf.ui.tip.text == K.text("erster_kampf")
-			_pruef(erklaert == entwurf, "Erklärung im ersten Kampf als Fenster oben %s (Entwurf %s)" % [erklaert, entwurf])
+			_pruef(erklaert == entwurf, "Erklärung im ersten Kampf als Fenster oben %s" % erklaert)
 			if erklaert:
 				_pruef(kf.ui.tip.position.y < kf.ui.kampfort.scene_rect().size.y * 0.3, "Fenster steht oben")
 				await _warte(int(8 * FPS))     # keine Uhr: nach 8 s noch offen
@@ -103,7 +103,7 @@ func _lauf() -> void:
 		await _warte(3)
 		_pruef(_warnt(K), "Lösen aus nah gegen schnelle Wölfe, Gegenschlag: Warnung %s" % str(K.planzeilen()))
 		var zeile: bool = K.planzeilen().any(func(z): return String(z[0]).contains(" · "))
-		_pruef(zeile == entwurf, "Zeile „Lösen 1 · …“ nur als Entwurf: %s" % zeile)
+		_pruef(zeile == entwurf, "Zeile „Lösen 1 · …“ steht: %s" % zeile)
 		for z in K.planzeilen():     # die Zeile verteilt genau die Kerben des Zugs (Lösen, Weg, Schlag, Vertiefen, Haltung)
 			if String(z[0]).contains(" · ") or String(z[0]).begins_with(K.text("name.loesen") + " "):
 				var summe := 0
@@ -113,6 +113,12 @@ func _lauf() -> void:
 				var im_frei: bool = K.zurueck <= int(f.gl.get("frei", 0))     # R1: erst die freien Felder, dann je Feld eine Kerbe
 				_pruef(im_frei == not String(z[0]).contains(K.text("name.weg") + " "), "Weg in der Zeile nur über den freien Schritt hinaus (zurück %d, frei %d)" % [K.zurueck, int(f.gl.get("frei", 0))])
 		await _knips("2-zurueck-warnung")
+		var tz: String = kf.ui.scene_tip(_zeichen(Kerbbild.ZURUECK))
+		_pruef(tz.begins_with("Du löst dich aus dem Nahkampf") and not tz.contains("{"), "langer Druck zurück: [1353.tip.loesen] neu, Platzhalter gefüllt")
+		kf.ui.show_tip(tz)
+		await _warte(3)
+		await _knips("3b-tipp-zurueck")
+		kf.ui.tip_schliessen()
 		var tg: String = kf.ui.scene_tip(_zeichen(Kerbe.GEGENSCHLAG))
 		_pruef(tg == K.text("tip.gegenschlag") and tg.begins_with("Kommt ein Gegner"), "langer Druck Gegenschlag: [1267.tip.gegenschlag]")
 		kf.ui.show_tip(tg)
@@ -121,7 +127,7 @@ func _lauf() -> void:
 		kf.ui.tip_schliessen()
 		var hr: Rect2 = K.holz_rects["hero"][0]
 		var tk: String = kf.ui.scene_tip(hr.get_center())
-		_pruef(tk.begins_with("Deine Kerben für diesen Zug"), "langer Druck Kerben: [1267.tip.kerben]")
+		_pruef(tk.begins_with("Deine Kerben für diesen Zug") and tk.contains("das Lösen aus dem Nahkampf und je 3 Schritte"), "langer Druck Kerben: [1267.tip.kerben] neu")
 		kf.ui.show_tip(tk)
 		await _warte(3)
 		await _knips("4-tipp-kerben")

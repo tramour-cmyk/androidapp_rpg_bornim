@@ -941,23 +941,18 @@
     ]
   },
   "kerben": {
-    "_quelle": "Kampf lesbar (PROJEKTPLAN 2.3 (i), Chef 08.12., 15:04): Texte aus docs/STORY-BRS-KAMPF.md, wörtlich; \"entwurf\": true = Abschnitt „Kampf lesbar: Entwurf“, nicht im Spiel bis zum Wort des Chefs (kerbbild.gd text)",
+    "_quelle": "Kampf lesbar (PROJEKTPLAN 2.3 (i), Chef 08.12., 15:04): Texte aus docs/STORY-BRS-KAMPF.md, wörtlich; alle abgenommen (Chef 08.12., 17:17: „Blatt abgenommen, alle Texte so.“)",
     "name.loesen": {"de":"Lösen","en":"Disengage","marke":"1267 Namen"},
     "name.vertiefen": {"de":"Vertiefen","en":"Deepen","marke":"1267 Namen"},
     "name.gegenschlag": {"de":"Gegenschlag","en":"Counterstrike","marke":"1267 Namen"},
     "name.wachschuss": {"de":"Wachschuss","en":"Sentry Shot","marke":"1267 Namen"},
     "name.wehr": {"de":"Wehr","en":"Guard","marke":"1267 Namen"},
-    "name.zurueck": {"de":"Zurück","en":"Back","marke":"kl.name.zurueck","entwurf":true},
-    "name.schlag": {"de":"Schlag","en":"Strike","marke":"kl.plan","entwurf":true},
-    "name.schuss": {"de":"Schuss","en":"Shot","marke":"kl.plan","entwurf":true},
-    "name.weg": {"de":"Weg","en":"Path","marke":"kl.plan","entwurf":true},
-    "plan.trenner": {"de":" · ","en":" · ","marke":"kl.plan","entwurf":true},
-    "zurueck_frei": {
-      "de": "Zurück im freien Schritt",
-      "en": "Back within your free step",
-      "marke": "kl.zurueck_frei",
-      "entwurf": true
-    },
+    "name.zurueck": {"de":"Zurück","en":"Back","marke":"kl.name.zurueck"},
+    "name.schlag": {"de":"Schlag","en":"Strike","marke":"kl.plan"},
+    "name.schuss": {"de":"Schuss","en":"Shot","marke":"kl.plan"},
+    "name.weg": {"de":"Weg","en":"Path","marke":"kl.plan"},
+    "plan.trenner": {"de":" · ","en":" · ","marke":"kl.plan"},
+    "zurueck_frei": {"de":"Zurück im freien Schritt","en":"Back within your free step","marke":"kl.zurueck_frei"},
     "warnung": {
       "de": "Ein schneller Gegner setzt dir nach und schlägt, mit Ring, außer du stehst in Wehr.",
       "en": "A fast foe follows and strikes, with a ring, unless you are on Guard.",
@@ -966,13 +961,12 @@
     "erster_kampf": {
       "de": "Jeder Zug gibt dir drei Kerben, drei leere Plätze zu deinen Füßen wie an einem Kerbholz. Was du tust, schlägt eine. Was übrig bleibt, setzt du ein. Willst du selbst planen, tippe auf deinen Helden: am Daumen stehen die Zeichen, und jeder Tipp legt eine Kerbe dorthin. Jeder Knopf erklärt sich bei langem Druck.",
       "en": "Each turn gives you three notches, three empty places at your feet as on a tally stick. Whatever you do cuts one. What is left you put to use. If you want to plan yourself, tap your hero: the signs stand at your thumb, and each tap puts a notch there. Every button explains itself when you hold it.",
-      "marke": "kl.erster_kampf",
-      "entwurf": true
+      "marke": "kl.erster_kampf"
     },
     "tip.kerben": {
-      "de": "Deine Kerben für diesen Zug, drei leere Plätze. Jeder Schlag, Schuss, Zauber oder Trank schlägt eine, ebenso jedes Feld über deinen freien Schritt hinaus; schwere Kampfhandlungen und große Zauber schlagen zwei. Was übrig bleibt, vertieft deinen Schlag oder wartet in einer Haltung auf den Gegner. Ungenutzte Kerben verstreichen.",
-      "en": "Your notches for this turn, three empty places. Every blow, shot, spell or potion cuts one, and so does every step beyond your free step; heavy combat moves and great spells cut two. What is left deepens your blow or waits in a stance for the foe. Unused notches lapse.",
-      "marke": "1267.tip.kerben"
+      "de": "Deine Kerben für diesen Zug, drei leere Plätze. Jeder Schlag, Schuss, Zauber oder Trank schlägt eine, ebenso das Lösen aus dem Nahkampf und je {arena.kerbe_weg_schritte} Schritte über deinen freien Schritt hinaus; schwere Kampfhandlungen und große Zauber schlagen zwei. Was übrig bleibt, vertieft deinen Schlag oder wartet in einer Haltung auf den Gegner. Ungenutzte Kerben verstreichen.",
+      "en": "Your notches for this turn, three empty places. Every blow, shot, spell or potion cuts one, and so do breaking away from close combat and every {arena.kerbe_weg_schritte} steps beyond your free step; heavy combat moves and great spells cut two. What is left deepens your blow or waits in a stance for the foe. Unused notches lapse.",
+      "marke": "1267.tip.kerben (geändert, Chef 08.12., 17:17)"
     },
     "tip.vertiefen": {
       "de": "Jede Kerbe hier macht deinen Schlag oder Schuss in diesem Zug härter. Sie wartet dann nicht mehr auf den Gegner.",
@@ -1008,6 +1002,11 @@
       "de": "Ein Heiltrank aus dem gemeinsamen Vorrat, für dich oder einen Freund. Ein Trank kostet eine Kerbe, nicht den Zug; einer je Zug.",
       "en": "A healing potion from the shared stock, for you or a friend. A potion costs one notch, not your turn; one per turn.",
       "marke": "974.tip.tasche ohne letzten Satz + 1267.tip.tasche"
+    },
+    "tip.zurueck": {
+      "de": "Du löst dich aus dem Nahkampf und trittst zurück. Das Lösen kostet eine Kerbe. Einen neuen freien Schritt gibt es dafür nicht: hast du deinen noch nicht gegangen, trittst du mit ihm zurück; je {arena.kerbe_weg_schritte} Schritte darüber hinaus kosten eine weitere Kerbe. Ein schneller Gegner setzt dir nach und schlägt, mit Ring, außer du stehst in Wehr.",
+      "en": "You break away from close combat and step back. Breaking away costs one notch. It gives you no new free step: if you have not taken yours yet, you step back with it; every {arena.kerbe_weg_schritte} steps beyond cost one more notch. A fast foe follows and strikes, with a ring, unless you are on Guard.",
+      "marke": "1353.tip.loesen (geändert, Chef 08.12., 17:17); am Zeichen „zurück“"
     }
   }
 }
