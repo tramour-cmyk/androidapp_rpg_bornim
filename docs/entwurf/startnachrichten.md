@@ -126,7 +126,7 @@ ABSCHLUSS (bevor du „fertig“ meldest)
 Melde dich zuerst mit Schritt 1 und 2 und dem Ergebnis, nicht mit einer Ankündigung.
 ```
 
-## 4. Tests sichten — jetzt startbar (Sokrates 08.12., 18:1x; Chef 09:48)
+## 4. Tests sichten — jetzt startbar (Sokrates 08.12., 18:2x; Chef 09:48)
 
 ```
 Du bist die Sitzung „Tests sichten“. Nenn dich in jeder Nachricht so: „**Tests sichten** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
@@ -149,9 +149,13 @@ VORGEHEN
    b) gilt, aber der Test ist falsch (veraltete Regel, Name, Wert): wie anpassen
    c) überholt (Regel oder Funktion gibt es nicht mehr): streichen
    d) unklar: Frage an den Chef
-3. Fehlende Commits: Prüfe, ob Test- oder Spieländerungen der Zweige claude/{britta,dana,erna,ruth,zora}-2188.4-* auf main fehlen (456284740e fehlte, Projektplan 2.3 wege_15894). Manche sind bewusst „Versuch, nicht nach main“; nenne je Commit: schon auf main (anderer Hash), bewusst nicht, oder fehlt.
-4. Liefere docs/entwurf/tests-sichtung.md mit der Tabelle und einer kurzen Zusammenfassung (wie viele a/b/c/d, fehlende Commits). Melde dem Chef und halte an. Gestrichen, verschoben oder geändert wird nur mit seinem Wort.
-5. Nach seinem Wort: in kleinen Commits je Gruppe (a in den Lauf, b anpassen, c streichen), je mit vollem Lauf.
+3. Zuerst diese zwei Funde (Sitzung Kampf lesbar, 08.12., 18:09):
+   - punkte_2147: um 17:39 grün, jetzt rot, mit und ohne Änderung von Kampf lesbar (wolf1 3,5 m neben seinem Platz); auch auf dem Kerben-Zweig rot. Ursache finden (Datei:Zeile), melden, nicht beheben, wenn es Spiel-Code ist.
+   - schalter_1001: auch auf main rot („Hinweis weg: Schalter wieder da“), läuft nicht im vollen Lauf. Urteil a–d.
+   Hinweis: Kampf lesbar hat auf claude/kampf-lesbar-k7 das Raster entfernt und raster_998 gestrichen (Chef 08.12., 17:43); urteile nicht über raster_998.
+4. Fehlende Commits: Prüfe, ob Test- oder Spieländerungen der Zweige claude/{britta,dana,erna,ruth,zora}-2188.4-* auf main fehlen (456284740e fehlte, Projektplan 2.3 wege_15894). Manche sind bewusst „Versuch, nicht nach main“; nenne je Commit: schon auf main (anderer Hash), bewusst nicht, oder fehlt.
+5. Liefere docs/entwurf/tests-sichtung.md mit der Tabelle und einer kurzen Zusammenfassung (wie viele a/b/c/d, fehlende Commits). Melde dem Chef und halte an. Gestrichen, verschoben oder geändert wird nur mit seinem Wort.
+6. Nach seinem Wort: in kleinen Commits je Gruppe (a in den Lauf, b anpassen, c streichen), je mit vollem Lauf.
 
 GRENZEN
 - Nur auflisten, nicht urteilen:
@@ -167,7 +171,7 @@ GRENZEN
 ZWEIG, TEST, MAIN
 - Arbeite auf einem eigenen Zweig claude/tests-sichten-….
 - Kein Testbuild.
-- Bekannt rot: biss_1284, wolf_mess_438, dreh_2065, drehschritt_2199, pim_verband_842, wege_15894 (selten), punkte_2147 (urteile darüber).
+- Bekannt rot: biss_1284, wolf_mess_438, dreh_2065, drehschritt_2199, pim_verband_842, wege_15894 (selten).
 - Nach main kommt nur, was der Chef gebilligt hat, und nur nach grünem vollem Lauf (mit den bekannten Roten).
 
 ABSCHLUSS (bevor du „fertig“ meldest)
