@@ -149,7 +149,7 @@ VORGEHEN
    b) gilt, aber der Test ist falsch (veraltete Regel, Name, Wert): wie anpassen
    c) überholt (Regel oder Funktion gibt es nicht mehr): streichen
    d) unklar: Frage an den Chef
-3. Zuerst diese zwei Funde (Sitzung Kampf lesbar, 08.12., 18:09):
+3. Vorrangig diese zwei Funde (Sitzung Kampf lesbar, 08.12., 18:09):
    - punkte_2147: um 17:39 grün, jetzt rot, mit und ohne Änderung von Kampf lesbar (wolf1 3,5 m neben seinem Platz); auch auf dem Kerben-Zweig rot. Ursache finden (Datei:Zeile), melden, nicht beheben, wenn es Spiel-Code ist.
    - schalter_1001: auch auf main rot („Hinweis weg: Schalter wieder da“), läuft nicht im vollen Lauf. Urteil a–d.
    Hinweis: Kampf lesbar hat auf claude/kampf-lesbar-k7 das Raster entfernt und raster_998 gestrichen (Chef 08.12., 17:43); urteile nicht über raster_998.
