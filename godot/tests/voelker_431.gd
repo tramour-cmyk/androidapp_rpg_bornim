@@ -106,19 +106,23 @@ static func haare(m: Node3D) -> String:
 # LISTE-FIGUREN.md „Völker“ Punkt 3 und 4: Elf langes Haar, nie Bart; Zwerg Vollbart (Bart_Breit) mit Schnauzbart; Zwergin kein Bart,
 # zwei Schlaefenzoepfe (Zopf_Zwergin); Huegelvolk Mann hoechstens kurzer Bart; Orkbluetiger Hautton im Farbton der Wahl
 # (Toenung der Haut G/R >= 0,9 * G/R des Tons, wie tests/orkhaut_431.gd im Bild). Leer = richtig, sonst der Grund
+# Kapuze sichtbar: der Waldtracht (Head_Hood) oder der Kutte (Teil_MH_KUTTE, 2045)
+static func kapuze(m: Node3D) -> bool:
+	for pat in ["*Head_Hood*", "Teil_MH_KUTTE"]:
+		if m.find_children(pat, "MeshInstance3D", true, false).any(func(x): return (x as Node3D).is_visible_in_tree()): return true
+	return false
+
 static func kopf_pruefen(m: Node3D, v: String, g: String, haut := 0) -> String:
 	var h := haare(m).split(",")
 	var lang := ["Hair_Long", "Hair_LongDreads"]
 	var voll := ["Hair_Beard", "Bart_Breit", "Bart_Lang", "Bart_Kinn"]
 	var r := []
 	if v == "Elf":
-		var kapuze := m.find_children("*Head_Hood*", "MeshInstance3D", true, false).any(func(x): return (x as Node3D).is_visible_in_tree())
-		if not (h[0] in lang) and not kapuze: r.append("Elf ohne langes Haar")   # unter der Kapuze (Jaegerkind) kein Haar
+		if not (h[0] in lang) and not kapuze(m): r.append("Elf ohne langes Haar")   # unter der Kapuze (Jaegerkind, Kutte 2045) kein Haar
 		for x in h: if x.begins_with("Bart") or x in ["Hair_Beard", "Hair_Moustache", "Hair_MuttonChops"]: r.append("Elf mit Bart " + x)
 	if v == "Zwerg" and g == "m" and not ("Bart_Breit" in h and "Hair_Moustache" in h): r.append("Zwerg ohne Vollbart mit Schnauzbart")
 	if v == "Zwerg" and g == "w":
-		var kap := m.find_children("*Head_Hood*", "MeshInstance3D", true, false).any(func(x): return (x as Node3D).is_visible_in_tree())
-		if h[0] != "Zopf_Zwergin" and not kap: r.append("Zwergin ohne zwei Zoepfe")
+		if h[0] != "Zopf_Zwergin" and not kapuze(m): r.append("Zwergin ohne zwei Zoepfe")
 		for x in h: if x.begins_with("Bart") or x in ["Hair_Beard", "Hair_Moustache", "Hair_MuttonChops"]: r.append("Zwergin mit Bart")
 	if v == "Hügelvolk" and g == "m":
 		for x in h: if x in voll: r.append("Huegelvolk mit langem Bart " + x)
