@@ -25,6 +25,7 @@ Ein Weg: über Build 312 installieren; im Reiter „Test“ je Zeile → „Lage
 | 313.12 | Ausrüstung | 3.5 | Handy | Stichprobe aus 312: Zeile 313.12 → „Lage herstellen“ (alles Angelegte bei 70 von 100); Tasche öffnen | Grauer Balken gut zwei Drittel lang, „Benutzt“ | Balken voll, leer oder farbig |
 | 313.13 | Ort | 4.5 | Handy | Zeile 313.13 → „Lage herstellen“ (Dorf); ins Hauptmenü, „Weiter“, warten, bis der Ort steht; Menü → System → „Gerät zeigen …“ | Es gibt eine Zeile „Weiter (…)“ mit Zeiten in ms; „Kopieren“ und den Text an den Chef | Die Zeile „Weiter“ fehlt |
 | 313.14 | Ort | 4.5 | Handy | Wie 313.13, aber mit Zeile 313.14 (Höhle) | Wie 313.13 | Wie 313.13 |
+| 313.15 | Kampf | 2.3 | Handy | Zeile 313.15 → „Lage herstellen“ (Probekampf Wolfsrudel); einen Kampf mit Tempo „Normal“ spielen, einen zweiten mit „Schnell“ (Knopf Tempo unten rechts); im Ergebnis kurz schreiben, wie es sich anfühlt | Bei Normal gut zu verfolgen, bei Schnell flott, aber noch lesbar | Zu langsam, zu hektisch, oder Schnell kaum anders als Normal |
 
 ## Lagen
 
@@ -41,5 +42,6 @@ Ein Weg: über Build 312 installieren; im Reiter „Test“ je Zeile → „Lage
 - 313.12: station=Garrick zustand=70
 - 313.13: ort=village:6:6:UP
 - 313.14: ort=cave:2:11:RIGHT
+- 313.15: probe=WOLVES kerben
 
 ## Ergebnis
