@@ -24,7 +24,7 @@ func _frames(n: int) -> void:
 
 
 func _da(ui) -> bool:
-	return ui.grid_rect.size.x > 0.0 and ui.dice_rect.size.x > 0.0
+	return ui.dice_rect.size.x > 0.0     # Raster entfernt (Chef 08.12.)
 
 
 func _lauf() -> void:
@@ -47,7 +47,7 @@ func _lauf() -> void:
 	_check(_da(ui), "Schalter stehen, wenn nichts wartet")
 	ui.ring_open("hero", {})
 	await _frames(2)
-	_check(not _da(ui) and ui.tempo_rect.size.x <= 0.0, "Ring offen: Raster, Würfel, Tempo weg")
+	_check(not _da(ui) and ui.tempo_rect.size.x <= 0.0, "Ring offen: Würfel, Tempo weg")
 	ui.ring_close()
 	await _frames(2)
 	_check(_da(ui), "Ring zu: Schalter wieder da")

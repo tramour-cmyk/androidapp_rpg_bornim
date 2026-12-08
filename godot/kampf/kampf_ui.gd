@@ -2,7 +2,7 @@
 # dünnem Goldrand: Kampfbericht (nur ganze Zeilen, die neueste hell, Schaden hervorgehoben, „▴ ganzer Bericht“), je
 # Mitglied ein Kasten (Farbmarke, Name, Balken in Lebensfarbe, „14/14“, ZP), zwei Knopfzeilen in Großbuchstaben. In der
 # Szene: Zugleiste oben links mit ▶, Lebensbalken nur über Gegnern, gerahmte Ansagen „! Anspringen“ ohne Überlappen,
-# Ring am Boden unter dem, der dran ist, Dreiecke vor den Füßen der Angezielten, Würfelkasten, Schalter Würfel und Raster.
+# Ring am Boden unter dem, der dran ist, Dreiecke vor den Füßen der Angezielten, Würfelkasten, Schalter Würfel.
 # Maße in dp (Breite / 412), Schrift Alegreya wie im alten Spiel.
 extends CanvasLayer
 
@@ -84,9 +84,7 @@ var tafel     # 348.7a: Pinsel in der 3D-Szene (tafel.gd), beim ersten Zauber
 var tafel_ecken := 0
 var tafel_us := 0
 var spell_seed := 0
-var grid_on := false
 var dice_rect := Rect2()
-var grid_rect := Rect2()
 var tempo_rect := Rect2()      # 600: Tempo (im Spiel), links neben den Würfeln
 var win_rect := Rect2()        # 272 (Testmodus): Haken gewinnt, Kreuz verliert sofort
 var lose_rect := Rect2()
@@ -300,8 +298,6 @@ func _scene_input(ev) -> void:
 		kerbe.gedrueckt(p)
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
-	elif grid_rect.has_point(p):
-		grid_on = not grid_on
 	elif tempo_rect.has_point(p):
 		kampfort.tempo_wechseln()
 	elif lose_rect.has_point(p):
@@ -1397,7 +1393,7 @@ func show_tip(text: String, bleibt := false) -> void:
 	tip.visible = not kampfort.ring_open and ring_target == ""     # 785.15
 	tip.position = Vector2(8 * dp, kampfort.scene_rect().size.y - 70 * dp)
 	tip.size = Vector2(vs.x - 16 * dp, 0)
-	if _a833():     # 833 A: über den Schaltern Würfel und Raster (40 dp), nicht auf ihnen
+	if _a833():     # 833 A: über den Schaltern (40 dp), nicht auf ihnen
 		tip.position.y = kampfort.scene_rect().size.y - 56 * dp - tip.get_combined_minimum_size().y
 	tip_nr += 1
 	if bleibt:
@@ -1558,7 +1554,6 @@ var _scheiben := []     # 930.7: [Welt, Halbmesser, Farbe, Zacken, Zufall] flach
 ## 930.7: eine flache Scheibe am Boden wie die Ringe (Beine davor verdecken sie); [zacken] > 0 macht sie unregelmäßig wie ein Glutstück (vor 1266)
 func _scheibe(p: Vector3, r: float, c: Color, zacken := 0.0, zufall := 0) -> void:
 	_scheiben.append([p, r, c, zacken, zufall])
-const RASTER_GRUND := Color(0, 0, 0, 0.18)     # 998: Fläche im Ring (alt 0,18)
 func _ground_ring(p: Vector3, r: float, c: Color, w: float, grund := Color(0, 0, 0, 0)) -> void:
 	_ring_liste.append([p, r, c, w, grund])
 
@@ -1646,15 +1641,7 @@ func _draw_overlay() -> void:
 			_ground_ring(fig.position, 0.75 if beast else 0.55, BRIGHT, 2.5 * dp)
 		elif waehlbar.has(fig.fighter):
 			_ground_ring(fig.position, 0.75 if beast else 0.55, TEXT, 2.0 * dp)
-	# the grid: the two places of each row on both sides
-	if grid_on:
-		for side in ["PARTY", "FOES"]:
-			for row in [Mars.FRONT, Mars.BACK]:
-				for slot in [0, 1]:
-					var ab: Vector2 = k._stand(side == "FOES", row == Mars.BACK, slot, false)
-					# 998 (229.3, Chef 20.10. „Raster schwer erkennbar“; alt SkirmishScreen.kt 1882): dunkler Grund unter einer
-					# kräftigen Goldlinie, auf Gras wie auf Stein zu sehen
-					_ground_ring(k._ground(ab.x, ab.y), 0.45, Color(GOLD, 0.9), 2.0 * dp, RASTER_GRUND)
+	# Raster entfernt (Chef 08.12., 17:43 über Sokrates): die Arena hat keine festen Plätze mehr, die Ringe zeigten die alten vier
 	if kerbe != null:
 		kerbe.zeichnen(sr)     # 930.7: Kerben vor dem Bau der Ringe (Boden), Zeichen, Daumenmenü und Vorschau darüber
 	_ringe_bauen()     # 561
@@ -1759,7 +1746,6 @@ func _draw_overlay() -> void:
 		_paint_signs()
 	_draw_statuses(sr)
 	if ended:
-		grid_rect = Rect2()
 		dice_rect = Rect2()
 		tempo_rect = Rect2()
 		win_rect = Rect2()
@@ -3291,12 +3277,11 @@ func _draw_bewegungen() -> void:
 		overlay.draw_string(font, Vector2(r.position.x + 6 * dp, r.position.y + 2 * dp + lh * (i + 0.78)), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, TEXT)
 
 
-## Schalter unten rechts in der Szene: Raster (3×3-Gitter) und Würfel (fünf Augen), je 40 dp.
+## Schalter unten rechts in der Szene: Würfel (fünf Augen), 40 dp; das Raster ist entfernt (Chef 08.12.).
 func _draw_switches(sr: Rect2) -> void:
 	# 1001 (alt 229.1, 260, SkirmishScreen.kt 1330: „away while the ring wants a tap anywhere or a tip is shown“): Raster, Würfel, Tempo
 	# und die Prüfknöpfe sind weg, solange der Ring auf ein Tippen wartet, ein Hinweis oder das Urteil des Rings steht
 	if kampfort.ring_open or ring_target != "" or tip.visible or verdict.visible:
-		grid_rect = Rect2()
 		dice_rect = Rect2()
 		tempo_rect = Rect2()
 		win_rect = Rect2()
@@ -3308,16 +3293,7 @@ func _draw_switches(sr: Rect2) -> void:
 	# bis zu seinem Zuwachs darunter. Sie stehen über dem Kasten, wie er jetzt ist
 	var unten := minf(sr.size.y, overlay.get_viewport_rect().size.y - panel_height())
 	var y := unten - 4 * dp - 44 * dp
-	grid_rect = Rect2(sr.size.x - 4 * dp - 44 * dp, y, 48 * dp, 48 * dp)
-	dice_rect = Rect2(sr.size.x - 52 * dp - 48 * dp, y, 48 * dp, 48 * dp)
-	var g := Rect2(grid_rect.position + Vector2(4, 4) * dp, Vector2(s, s))
-	_chip(g, Color.BLACK, GOLD if grid_on else RIM, 1.0)
-	var gc := Color(GOLD, 0.9 if grid_on else 0.5)
-	var in_ := g.grow(-9 * dp)
-	for i in 4:
-		var f := i / 3.0
-		overlay.draw_line(Vector2(in_.position.x + in_.size.x * f, in_.position.y), Vector2(in_.position.x + in_.size.x * f, in_.end.y), gc, 1.5 * dp)
-		overlay.draw_line(Vector2(in_.position.x, in_.position.y + in_.size.y * f), Vector2(in_.end.x, in_.position.y + in_.size.y * f), gc, 1.5 * dp)
+	dice_rect = Rect2(sr.size.x - 4 * dp - 44 * dp, y, 48 * dp, 48 * dp)     # an der Stelle des alten Rasters
 	var d := Rect2(dice_rect.position + Vector2(4, 4) * dp, Vector2(s, s))
 	_chip(d, Color.BLACK, GOLD if dice_on else RIM, 1.0)
 	var dc := Color(GOLD, 0.9 if dice_on else 0.5)
@@ -3330,7 +3306,7 @@ func _draw_switches(sr: Rect2) -> void:
 	# 600: Tempo wie Würfel und Raster, ein bis drei Spitzen für Ruhig, Normal, Schnell. t268.22 (Chef 07.11.: „Stufe 1 und 3 heller,
 	# Stufe 2 dunkler?“): kein Schalter mit an und aus, sondern ein Wert; jede Stufe gleich hell, nur die Zahl der Spitzen wechselt
 	tempo_rect = Rect2()
-	var links := sr.size.x - 100 * dp
+	var links := sr.size.x - 52 * dp
 	if kampfort.tempo_knopf:
 		tempo_rect = Rect2(links - 48 * dp, y, 48 * dp, 48 * dp)
 		links -= 48 * dp

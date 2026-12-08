@@ -556,7 +556,7 @@ func _zeichen(art: String, c: Vector2, r: float, col: Color, rand: bool) -> void
 				o.draw_polyline(line, TUSCHE, w + 2.0 * ui.dp, true)
 			o.draw_polyline(line, col, w, true)
 
-## 7.2: das Daumenmenü rechts über den Schaltern Würfel und Raster, offen drei Zeichen, je Kerbe eine kleine Kerbe darunter
+## 7.2: das Daumenmenü rechts über dem Schalter Würfel, offen drei Zeichen, je Kerbe eine kleine Kerbe darunter
 func _menue(sr: Rect2, f) -> void:
 	var dp: float = ui.dp
 	var unten := minf(sr.size.y, ui.overlay.get_viewport_rect().size.y - ui.panel_height())

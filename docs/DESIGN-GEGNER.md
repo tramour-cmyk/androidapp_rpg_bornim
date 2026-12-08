@@ -22,7 +22,7 @@ Das ganze Regelblatt gilt mit den Ergänzungen der vier Gegenleser, eingearbeite
   8. Lange Tiere (Wolf, Krogg) rechnen mit ihrer echten Form, nicht mit einem Kreis.
   9. Am Handy: beim Planen zwei Ringe am Boden um den Helden („Schlag reicht“, „Weg und Schlag reichen“), beim Antippen eines Gegners sein Ring; das Bild wird dem Chef vorgelegt.
   Zahlen (Schrittlänge, Reichweiten, Schussweiten) kommen aus Messung und Rechnung 444 (Vorgang 2170); Film vor `main`. Wörter: `LISTE-GLOSSAR.md` 5.
-- **Die Plätze im MARS sind nicht mehr bindend** (Chef 22:33: „nicht mehr so ganz fix auf die ursprünglichen Gitterpositionen gebunden, die wir ja einblenden können“). Vorn und hinten, die vier Plätze und das Raster bleiben eine Einblendung zum Lesen; die Regeln rechnen mit den Punkten in der Arena. **Vorn** heißt: näher am Feind als die eigenen Leute (Sokrates 2166).
+- **Die Plätze im MARS sind nicht mehr bindend** (Chef 22:33: „nicht mehr so ganz fix auf die ursprünglichen Gitterpositionen gebunden, die wir ja einblenden können“). Die Regeln rechnen mit den Punkten in der Arena; ein Raster der alten Plätze wird nicht mehr eingeblendet (Chef 08.12., 17:43: Raster im Kampf entfernt). **Vorn** heißt: näher am Feind als die eigenen Leute (Sokrates 2166).
 - Jede Regel unten wird in der Arena entschieden, nie im Bild. Der Blickwinkel der Kamera ändert keine Regel (Abschnitt 10).
 - Das Blatt gilt im MARS auch ohne Kerben. Ob das Kerbensystem ins Spiel kommt, ist ein eigener Entscheid. Bis dahin sprechen Abschnitt 4 und 9 vom großen Schlag, angesagt, nicht von Kerben (Jerry, Perikles; Sokrates 2166).
 

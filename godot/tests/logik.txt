@@ -100,7 +100,6 @@ ring_785
 bericht_1031
 eingebung_986
 bewegung_997
-raster_998
 held_kampf_403
 angriff_824
 parade_seite_662
