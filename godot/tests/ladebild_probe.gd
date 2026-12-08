@@ -65,6 +65,10 @@ func _lauf() -> void:
 
 
 func regie(v: Dictionary, nacht: float) -> void:
+	var vp: Viewport = spiel.get_viewport()
+	print("LADEBILD grafik ", Grafik.aktiv, " atlas ", vp.positional_shadow_atlas_size)
+	vp.positional_shadow_atlas_size = 4096   # Schatten der Laternen (Punktlichter)
+	vp.positional_shadow_atlas_16_bits = true
 	himmel(spiel.licht.env, v)
 	# Bildregie wie im Intro (warme Kegel unter den Laternen, Signatur 1): im Spiel nur ein kleiner Hof (gebiet.gd baue_lampen)
 	for o in spiel.gebiet.lampen:
@@ -73,8 +77,8 @@ func regie(v: Dictionary, nacht: float) -> void:
 		r.light_energy = float(v.get("laterne_kraft", 4.0)) * nacht
 		r.omni_range = float(v.get("laterne_reich", 6.0))
 		r.omni_attenuation = 1.2
-		r.shadow_enabled = false   # mit Schatten bleibt das Licht hier aus (kein Schattenatlas für Punktlichter, Fund gemeldet)
-		if OS.get_environment("LB_ROT") != "": r.light_color = Color.RED; r.light_energy = 50.0
+		r.shadow_enabled = true
+		r.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # Würfelschatten löschen das Licht hier ganz (Rechner, mobile)
 		spiel.gebiet.add_child(r)
 		r.global_position = o.global_position
 
