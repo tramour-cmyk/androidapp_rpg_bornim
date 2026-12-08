@@ -167,6 +167,11 @@ func rand_maske(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("maske", bild(maske(karte.id)))
 		m.set_shader_parameter("rand_m", 0.0)
 
+## 4.3 (Chef 08.12., 22:41 über Sokrates: „Mondspur nur, wo Himmel ist“): Schalter je Gebiet in daten/wasser.json, fehlt er: an
+static func mondspur(id: String) -> float:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://daten/wasser.json"))
+	return 1.0 if (d as Dictionary)["mondspur"].get(id, true) else 0.0
+
 # Blender-Datei je Karte; weitere Gebietskarten kommen nach der Bestandsliste (348.8)
 static func datei(id: String) -> String:
 	return {"village": "dorf"}.get(id, id)
@@ -438,11 +443,13 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 				mi.layers = BODEN_SCHICHT
 			elif g and nm.contains("Wasser") and kit_wasser() != null:
 				m = kit_material(g)
+				m.set_shader_parameter("mondspur", mondspur(g.karte.id))
 				g.wasser = m
 			elif g and nm.contains("Wasser"):
 				m.shader = load("res://shader/wasser.gdshader")
 				g.rand_maske(m)   # Alpha: Wassertiefe (dorf.py)
 				m.set_shader_parameter("karte", Vector2(g.karte.breite, g.karte.hoehe) * Karte.TS)
+				m.set_shader_parameter("mondspur", mondspur(g.karte.id))
 				g.wasser = m
 				if g.info.get("hoehle", false):   # 1566: in der Hoehle vom Licht der Hoehle beleuchtet (siehe wasser_hoehle)
 					m.shader = wasser_hoehle()

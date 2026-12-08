@@ -9,6 +9,7 @@ uniform vec4 inseln[64];
 uniform int inseln_n = 0;
 uniform vec3 insel_farbe : source_color = vec3(1.0, 0.66, 0.3);
 uniform vec3 mond : source_color = vec3(0.847, 0.894, 0.957);
+uniform float mondspur = 1.0;   // 4.3: 0 wo kein Himmel ist (Hoehle), gebiet.gd mondspur, daten/wasser.json
 uniform vec3 rand_karte = vec3(0.0);
 uniform float kit_selbst = 0.0;   // 1155 Hoehle: so viel leuchtet das Wasser selbst (unser Teich war unbeleuchtet; die Hoehle hat kaum Licht)
 // 1566 (Chef 17.11., 14:50 „Warum sehe ich da das Wasser durch, obwohl das ja nicht in meiner Sichtlinie ist?“; Messlauf 22.11., 21:05
@@ -58,5 +59,5 @@ vec3 kit_nacht(vec3 wp, mat4 iv, float t) {
 	float qm = dot(p - iv[3].xz, qv) - 1.6 + sin(dot(p, tv) * 1.3 + t * 0.5) * 0.06 + (kit_vnoise(vec2(dot(p, tv) * 4.0, t)) - 0.5) * 0.08;
 	float spur = smoothstep(0.42, 0.0, abs(qm)); spur *= spur;
 	float ufer = smoothstep(0.5, 1.1, w);
-	return add * funkeln * smoothstep(0.52, 0.7, w) * night + mond * 0.22 * spur * (0.12 + 0.88 * funkeln) * ufer * night;
+	return add * funkeln * smoothstep(0.52, 0.7, w) * night + mond * 0.22 * mondspur * spur * (0.12 + 0.88 * funkeln) * ufer * night;
 }

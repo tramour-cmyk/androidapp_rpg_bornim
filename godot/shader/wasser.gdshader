@@ -17,6 +17,7 @@ uniform vec4 inseln[64];
 uniform int inseln_n = 0;
 uniform vec3 insel_farbe : source_color = vec3(1.0, 0.66, 0.3);
 uniform vec3 mond : source_color = vec3(0.847, 0.894, 0.957);   // MOON 0xD8E4F4
+uniform float mondspur = 1.0;   // 4.3: 0 wo kein Himmel ist (Hoehle), gebiet.gd mondspur, daten/wasser.json
 // 1022 (Chef 12.11., 08:26; 20:07 „sanfter Übergang und dann dunkel“; alt MapEdge.fade, 27m „super“): hinter dem Kartenrand laeuft
 // alles weich ins Schwarz, Boden, Wasser, Halme und alles darauf gleich (gebiet.gd rand_karte). Gemessen im Bild, nicht am Boden: alt war
 // der Boden im Bild unverkuerzt (eine Kachel tief = eine Kachel hoch), bei 30 Grad Blick ist eine Kachel in Blickrichtung nur halb so
@@ -78,7 +79,7 @@ void fragment() {
 		float qm = dot(p - INV_VIEW_MATRIX[3].xz, qv) - 1.6 + sin(dot(p, tv) * 1.3 + TIME * 0.5) * 0.06 + (vnoise(vec2(dot(p, tv) * 4.0, TIME)) - 0.5) * 0.08;
 		float spur = smoothstep(0.42, 0.0, abs(qm)); spur *= spur;   // Runde 11 (Urteil Chef 12:11: Streifen neben der Laterne zu hart und hell): weicher Rand, schwaecher
 		float ufer = smoothstep(0.5, 1.1, w);   // Runde 5 (4): 0,6..0,86 begann 8 px unter dem Nordufer mit harter Kante; weiter auslaufen
-		col += add * funkeln * smoothstep(0.52, 0.7, w) * night + mond * 0.22 * spur * (0.12 + 0.88 * funkeln) * ufer * night;
+		col += add * funkeln * smoothstep(0.52, 0.7, w) * night + mond * 0.22 * mondspur * spur * (0.12 + 0.88 * funkeln) * ufer * night;
 	}
 	ALBEDO = col * rl;
 }

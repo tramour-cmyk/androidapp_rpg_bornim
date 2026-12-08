@@ -13,6 +13,8 @@ daten/*
 !daten/kartenblatt.json
 # 4.3 Fels der Blutzahnhoehle (R11 als Zusatz in toon.gdshader), Zahlen
 !daten/hoehle_fels.json
+# 4.3 Mondspur je Gebiet (Chef 08.12., 22:41)
+!daten/wasser.json
 !daten/karte-*.bild
 !daten/land-*.bild
 !daten/ding-*.bild
