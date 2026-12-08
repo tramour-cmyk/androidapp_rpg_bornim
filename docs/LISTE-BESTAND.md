@@ -32,6 +32,8 @@ Namen aus `UAL1.glb` (Pro); `_Loop` weggelassen; **fett** = auch in Standard.
 
 **Fehlt** (Tom 27.10.): Stich, Schildabwehr, gehaltenes Ausholen; je Waffe nur ein Angriff.
 
+**In Gebrauch** (4.3 Leute am Markt, Chef am Film abgenommen 07./08.12.; `UAL1.glb` Pro, CC0, `License.txt` geprüft 07.12.; Namen `held_klassen.py` BEWEGUNGEN, Tätigkeiten `karten.json` „taetigkeiten“): Counter_Show (Tresen_Zeigen: Bram am Stand), PickUp_Table (Tisch_Heben: Bram), PickUp_Kneeling (Aufheben: Pim hebt den Reifen auf); dazu die schon gebauten Idle_Talking (Gesten: Bram, Liska), Idle_LookAround (Stehen_2: Pim, Liska, Gwenna) und Jog_Fwd (Rennen: Pim mit dem Reifen). Reifen und Stock sind Eigenbau (`reifen.gd`).
+
 ### Menschen: Quaternius Universal Animation Library 2 (UAL2, gekauft 16.11., 09:41; geprüft 1386, Spike 16.11.)
 
 | Datei (Asset-Id) | Ort | Lizenz | Format |
@@ -55,6 +57,8 @@ Gerüst: dieselben 65 Knochen wie UAL1, **Ruhelage gleich UAL1** (Drehung 0,0°,
 **Vom Chef vorgemerkt** (16.11., zu 1416: „die wir sicherlich grundsätzlich für was auch immer gut brauchen können“): OverhandThrow (Werfen), Chest_Open (Truhe öffnen), Farm_Harvest und Farm_PlantSeed (Pflücken), Surprise, Yes (Daumen hoch), Idle_No, Idle_FoldArms, LayToIdle (Aufstehen), IdleToLay (Hinlegen), Turn180_L/R aus `UAL2_RM.glb` mit Wurzelweg (Drehen auf der Stelle, 1406). Vor jeder neuen Geste oder Handlung hier zuerst.
 
 **Fehlt:** Winken im Stehen (1416: alle 134 Bewegungen als Blätter durchgesehen und Handhöhe gemessen, UAL1 ebenso ohne); nächstes: Idle_Rail_Call, am Geländer, Hand neben dem Kopf, kleines Winken oder Rufen; schmaler ruhiger Stand: die Stehhaltungen stehen so breit wie UAL1 Idle (Fußabstand 3,0 × Abstand der Hüftgelenke, gemessen), lösen 1044 allein nicht.
+
+**In Gebrauch** (4.3 Leute am Markt, Chef am Film abgenommen 08.12.; `UAL2.glb`, CC0, `License.txt` geprüft 07.12.; Namen `held_klassen.py` UAL2_ALLTAG, Tätigkeiten `karten.json` „taetigkeiten“): Idle_FoldArms (Arme_Verschraenkt: Bram neben dem Stand, Gwenna am Brunnen), Yes (Ja_Nicken: Liska), Idle_No (Kopf_Nein: Gwenna).
 
 ### Menschen: Protofactor Animset Wizard (385, gekauft 27.10., 21:10)
 
