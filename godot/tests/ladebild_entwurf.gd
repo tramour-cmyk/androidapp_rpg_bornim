@@ -52,18 +52,18 @@ func entwurf(art: String) -> Control:
 	b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var kopf := Control.new()
 	var dp := AktionsKnopf.DP
-	var h := float(root.size.y)
-	var w := float(root.size.x)
+	var h := root.get_visible_rect().size.y
+	var w := root.get_visible_rect().size.x
 	match art:
 		"voll":
 			b.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			e.add_child(b)
-			var v := verlauf(0.12, 0.12, 0.25)
+			var v := verlauf(0.1, 0.1, 0.1)
 			e.add_child(v)
 			var mitte := verlauf(0.0, 0.0, 0.0)   # Mitte dunkler, damit der Name liest
 			var g := Gradient.new()
 			g.offsets = PackedFloat32Array([0.0, 0.38, 0.5, 0.62, 1.0])
-			g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.55), Color(0, 0, 0, 0.7), Color(0, 0, 0, 0.55), Color(0, 0, 0, 0)])
+			g.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.4), Color(0, 0, 0, 0.55), Color(0, 0, 0, 0.4), Color(0, 0, 0, 0)])
 			(mitte.texture as GradientTexture2D).gradient = g
 			e.add_child(mitte)
 			kopf.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

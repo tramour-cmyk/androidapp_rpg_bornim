@@ -23,6 +23,7 @@ func _lauf() -> void:
 	spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame
+	Testmodus.alles_sichtbar = true   # kein Kartennebel: das Bild zeigt den Ort, nicht was der Held gesehen hat
 	for v in ansichten:
 		spiel.zustand.minuten = int(v.get("minuten", 23 * 60))
 		var k: Array = v["kachel"]
@@ -33,6 +34,7 @@ func _lauf() -> void:
 		var nacht: float = 1.0 - spiel.tageslicht(spiel.zustand.minuten)
 		spiel.licht.ziel = nacht
 		spiel.licht.stelle(nacht)
+		spiel._nacht(nacht)   # Laternen, Fenster, Fackeln an (licht_nach_uhr schweigt bei Skriptargumenten)
 		var kam: Camera3D = spiel.kamera
 		kam.ziel = null
 		kam.projection = Camera3D.PROJECTION_PERSPECTIVE
@@ -49,6 +51,71 @@ func _lauf() -> void:
 		await create_timer(2.5).timeout
 		kam.position = Vector3(float(a[0]) * ts, float(a[1]), float(a[2]) * ts)
 		kam.look_at(Vector3(float(b[0]) * ts, float(b[1]), float(b[2]) * ts))
+		regie(v, nacht)
+		if OS.get_environment("LB_OHNE") == "nebel" and spiel.nebel and spiel.nebel.flaeche: spiel.nebel.flaeche.visible = false
+		if OS.get_environment("LB_OHNE") == "tusche":
+			for q in kam.get_children(): if q is MeshInstance3D: q.visible = false
 		await process_frame
+		await process_frame
+		var e: Environment = spiel.licht.env
+		print("LADEBILD lampen ", spiel.gebiet.lampen.map(func(o): return [o.global_position, o.visible, o.is_visible_in_tree(), o.light_cull_mask]), " kam ", kam.global_position)
+		print("LADEBILD env ", e.background_mode, " ", e.sky != null, " kontrast ", e.adjustment_contrast, " hell ", e.adjustment_brightness, " saett ", e.adjustment_saturation, " exp ", e.tonemap_exposure, " lampe ", spiel.gebiet.lampen.map(func(o): return o.light_energy))
 		await spiel.knips("%s/%s.png" % [aus, v["name"]])
 	quit(0)
+
+
+func regie(v: Dictionary, nacht: float) -> void:
+	himmel(spiel.licht.env, v)
+	# Bildregie wie im Intro (warme Kegel unter den Laternen, Signatur 1): im Spiel nur ein kleiner Hof (gebiet.gd baue_lampen)
+	for o in spiel.gebiet.lampen:
+		var r := OmniLight3D.new()   # eigenes Licht auf alle Schichten (auch Boden), nur fürs Bild
+		r.light_color = o.light_color
+		r.light_energy = float(v.get("laterne_kraft", 4.0)) * nacht
+		r.omni_range = float(v.get("laterne_reich", 6.0))
+		r.omni_attenuation = 1.2
+		r.shadow_enabled = false   # mit Schatten bleibt das Licht hier aus (kein Schattenatlas für Punktlichter, Fund gemeldet)
+		if OS.get_environment("LB_ROT") != "": r.light_color = Color.RED; r.light_energy = 50.0
+		spiel.gebiet.add_child(r)
+		r.global_position = o.global_position
+
+## Nachthimmel mit Mond und Sternen wie im Intro (Gegenlicht kalt, Signatur 2); das Spiel blickt von oben und hat keinen Himmel
+const HIMMEL := """
+shader_type sky;
+uniform vec3 mond_dir = vec3(0.3, 0.35, -0.88);
+uniform float nacht = 1.0;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+void sky() {
+	vec3 d = normalize(EYEDIR);
+	float hoch = clamp(d.y, 0.0, 1.0);
+	vec3 tag = mix(vec3(0.55, 0.62, 0.66), vec3(0.32, 0.45, 0.62), hoch);
+	vec3 nachts = mix(vec3(0.018, 0.024, 0.075), vec3(0.002, 0.003, 0.012), pow(hoch, 0.5));   // linear: Horizont sRGB etwa 35/42/78, oben 6/8/25 wie das Intro
+	vec3 c = mix(tag, nachts, nacht);
+	vec2 uv = vec2(atan(d.x, d.z), asin(d.y)) * 180.0;
+	vec2 z = floor(uv);
+	float s = h21(z);
+	float stern = step(0.993, s) * smoothstep(0.5, 0.0, length(fract(uv) - 0.5)) * hoch * 4.0;
+	c += vec3(0.5, 0.52, 0.6) * stern * nacht * (0.4 + 0.6 * h21(z + 7.0));
+	float w = dot(d, normalize(mond_dir));
+	float scheibe = smoothstep(0.99905, 0.9992, w);
+	float hof = pow(max(w, 0.0), 300.0) * 0.35 + pow(max(w, 0.0), 30.0) * 0.06;
+	vec3 mond = vec3(0.93, 0.92, 0.84) * (1.0 - 0.12 * h21(floor(d.xy * 900.0)));
+	c = mix(c, mond, scheibe * nacht) + vec3(0.25, 0.28, 0.4) * hof * nacht;
+	COLOR = c;
+}
+"""
+
+func himmel(env: Environment, v: Dictionary) -> void:
+	var sh := Shader.new()
+	sh.code = HIMMEL
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	var md: Array = v.get("mond", [0.3, 0.35, -0.88])
+	m.set_shader_parameter("mond_dir", Vector3(float(md[0]), float(md[1]), float(md[2])))
+	m.set_shader_parameter("nacht", 1.0 - spiel.tageslicht(spiel.zustand.minuten))
+	var sky := Sky.new()
+	sky.sky_material = m
+	env.sky = sky
+	env.background_mode = Environment.BG_SKY
+	env.fog_sky_affect = 0.0
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
