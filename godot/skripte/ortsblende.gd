@@ -21,6 +21,8 @@ var verlassen := -1.0                     # leaveMs
 var lesen := 0.0                          # 556: Lesezeit der Worte (readMs)
 var tippt := false
 var worte: Control
+var steht := false                        # 4.1: nach „Weiter“ steht der Name schon (Ladeblende), nur der Satz kommt
+var glut: Control
 
 static func daten() -> Dictionary: return Zwischenbild.daten().get("blende", {})
 
@@ -88,8 +90,9 @@ func bei(t: float) -> Array:
 	var s := 1.0 - glatt(clampf((t - verlassen - aus * 2.0 / 3.0) / weg, 0.0, 1.0)) if verlassen >= 0.0 else 1.0
 	return [s, w, s <= 0.0]
 
-func _init(art_: String, name_: String, satz) -> void:
+func _init(art_: String, name_: String, satz, steht_ := false) -> void:
 	art_name = art_
+	steht = steht_
 	art = daten().get("arten", {}).get(art_, {"ein_ms": 0, "mind_ms": 0, "aus_ms": 0, "schleier_aus_ms": 500})
 	if art_ != "BLINK":
 		lesen = lese_ms(name_.length() + (Sprache.t(satz).length() if satz != null else 0), daten())
@@ -98,13 +101,41 @@ func _init(art_: String, name_: String, satz) -> void:
 	# 556 (Chef 04.11., 07:52: „nicht komplett schwarz im Hintergrund, sondern haben ein ‚Leuchten‘ in der Mitte. Bitte klassische
 	# schwarz. Das andere wirft Ringe.“): reines Schwarz statt der Vignette (der Radialverlauf in 8 Bit zeigte Stufen)
 	add_child(Ortsblende.schwarz())
-	var mitte := CenterContainer.new()
-	mitte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(mitte)
 	worte = Ortsblende.worte_spalte(name_, Sprache.t(satz) if satz != null else "")
-	mitte.add_child(worte)
+	if steht:
+		glut = Ladeglut.new()
+		add_child(Ortsblende.kopf_mittig(worte, glut))
+	else:
+		var mitte := CenterContainer.new()
+		mitte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		mitte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(mitte)
+		mitte.add_child(worte)
 	_stelle()
+
+## 4.1 (Chef 07.12., 21:1x „Passt“ zum Entwurf): Name und Zierleiste genau in der Mitte des Schirms, darunter die Glut; so steht der
+## Name in der Ladeblende des Hauptmenüs und in der Ortsblende danach an derselben Stelle, der Satz kommt darunter dazu
+const KOPF := 3                           # Name, Lücke, Zierleiste
+const GLUT_ABSTAND_DP := 22.0
+
+static func kopf_mittig(w: VBoxContainer, gl: Control) -> Control:
+	var halter := Control.new()
+	halter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	halter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	halter.add_child(w)
+	gl.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	halter.add_child(gl)
+	var stelle := func():
+		w.custom_minimum_size.x = halter.size.x - 2 * 36 * DP
+		w.size = w.get_combined_minimum_size()
+		var kopf := 0.0
+		for i in mini(KOPF, w.get_child_count()): kopf += (w.get_child(i) as Control).get_combined_minimum_size().y
+		w.position = Vector2((halter.size.x - w.size.x) / 2, halter.size.y / 2 - kopf / 2)
+		gl.size = gl.get_combined_minimum_size()
+		gl.position = Vector2((halter.size.x - gl.size.x) / 2, w.position.y + kopf + GLUT_ABSTAND_DP * DP)
+	halter.resized.connect(stelle)
+	w.minimum_size_changed.connect(stelle)
+	return halter
 
 ## 661 (Chef 08.11., 15:11; 10.11., 09:34 Kramladen „wieder relativ klein“; 10:17 „die Blenden wie von dir vorgeschlagen …
 ## gebrochene Zierleiste gefällt mir“): ein Aufbau fuer alle Blenden, Ort, Rast (753), Kampf normal, Hinterhalt, Boss: der Name
@@ -171,7 +202,7 @@ static func zier(gebrochen := false) -> Control:
 	return c
 
 func _ready() -> void:
-	worte.custom_minimum_size.x = get_viewport_rect().size.x - 2 * 36 * DP
+	if not steht: worte.custom_minimum_size.x = get_viewport_rect().size.x - 2 * 36 * DP
 	_stelle()
 
 # 619 (Chef 07.11., 268.18: „Aktionsknopf drückt die Blende gleich mit weg“): wie alt (InterludeUi detectTapGestures) zaehlt nur ein
@@ -193,6 +224,11 @@ func _process(dt: float) -> void:
 func _stelle() -> bool:
 	var b := bei(ms)
 	modulate.a = b[0]
-	worte.modulate.a = b[1]
+	if steht:
+		# 4.1: der Name steht, bis die Blende geht; der Satz kommt wie sonst; die Glut erlischt, während der Satz kommt
+		var geht := 1.0 - clampf((ms - verlassen) / maxf(1.0, float(art["aus_ms"])), 0.0, 1.0) if verlassen >= 0.0 else 1.0
+		for i in worte.get_child_count(): (worte.get_child(i) as CanvasItem).modulate.a = glatt(geht) if i < KOPF else b[1]
+		glut.modulate.a = 1.0 - glatt(clampf(ms / maxf(1.0, float(art["ein_ms"])), 0.0, 1.0))
+	else: worte.modulate.a = b[1]
 	if b[0] < 0.5: mouse_filter = Control.MOUSE_FILTER_IGNORE   # der Ort nimmt das Tippen wieder, sobald er aufsteigt
 	return b[2]

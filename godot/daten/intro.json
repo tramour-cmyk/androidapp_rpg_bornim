@@ -26,6 +26,7 @@
     },
     "lesen_ms": 1000,
     "lesen_je_zeichen_ms": 40,
+    "weiter": {"leucht_ms":250,"schwarz_ms":350},
     "dorf": ["village","inn","shop","elder","temple"],
     "orte": {
       "village": [

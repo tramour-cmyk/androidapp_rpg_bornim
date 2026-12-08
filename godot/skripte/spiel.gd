@@ -162,8 +162,10 @@ func starte(w: Dictionary) -> void:
 		var o: Dictionary = stand["ort"]
 		blende.color.a = 1.0
 		klang("verhuelle", [true])
+		var aufbau0 := Time.get_ticks_usec()   # 4.1: Ortsaufbau nach „Weiter“ (Messung.weiter_aufgebaut)
 		betrete(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])), String(o["blick"]))
-		ortsworte("", false)   # 24.1 Spielbeginn: Name und Satz
+		Messung.weiter_aufgebaut(karte.id, (Time.get_ticks_usec() - aufbau0) / 1000.0)
+		ortsworte("", false, w.get("weiter", false))   # 24.1 Spielbeginn: Name und Satz; 4.1 nach „Weiter“ steht der Name schon
 		if neben_satz != "": ui.kurz(neben_satz)
 		return
 	zustand = Zustand.new()   # nichts vom vorigen Spiel: Flaggen, Gold, Taschen, Ort
@@ -1653,7 +1655,7 @@ func einmessen(gezeigt := Callable()) -> void:
 	await tw.finished
 	e.queue_free()
 
-func ortsworte(von: String, erster: bool) -> void:
+func ortsworte(von: String, erster: bool, steht := false) -> void:
 	await einmessen()   # 698, 1365: vor den Worten des Orts, einmal beim ersten Start
 	if not Zwischenbild.da():
 		await abblenden(0.0)
@@ -1666,7 +1668,7 @@ func ortsworte(von: String, erster: bool) -> void:
 		z.randomize()
 		satz = Ortsblende.waehle(Ortsblende.saetze(karte.id, zustand, tageszeit() == "nacht"), Ortsblende.letzter.get("satz"), z)
 		if satz != null: Ortsblende.letzter["satz"] = satz
-	var o := Ortsblende.new(a, karte.name(), satz)
+	var o := Ortsblende.new(a, karte.name(), satz, steht)
 	ui.add_child(o)
 	blende.color.a = 0.0   # das Schwarz traegt jetzt die Ortsblende
 	await o.fertig
