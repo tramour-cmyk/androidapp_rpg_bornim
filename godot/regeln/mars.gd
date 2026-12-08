@@ -2302,6 +2302,8 @@ func announce(foe: Fighter) -> void:
 	retargeted.erase(foe.id)
 	if not aimed.is_empty():
 		aim_spot[foe.id] = by_id(aimed[0]).place
+	if arena_an:     # 2.3 Drehen in Ruhe nur in der Ebene (Chef 08.12., 15:04 über Sokrates): wer angesagt hat, dreht in der Ebene zum Ziel
+		_ebene().ruhe()
 
 
 func _covered() -> Array:

@@ -105,9 +105,21 @@ func _flanke(kf, g: String, fid) -> void:
 				if ef != null:
 					ef.blick = kf.mars._ebene().blicke[str(fid)]
 					ef.p = kf.mars.arena_punkte[str(fid)]
+			_parken(kf, fid)
 			kf.platz_eigen[fid] = Mars.FRONT
 			f.aim = null
 			f.announce(f.angesagt, h)
+			# 2.3 Drehen in Ruhe nur in der Ebene (Chef 08.12., 15:04 über Sokrates): die Ansage auf den Helden gilt auch in MARS, die Ebene
+			# dreht den Ansagenden (wie mars.gd announce); das Bild dreht in Ruhe nicht mehr selbst
+			if kf.mars._ebene_an():
+				var it: Variant = f.angesagt if f.angesagt != null else (kf.mars.intents[str(fid)][0] if kf.mars.intents.has(str(fid)) else null)
+				if it != null:
+					kf.mars.intents[str(fid)] = [it, ["hero"]]
+				kf.mars._ebene().ruhe()
+				var ew: Dictionary = kf.mars._ebene().wege     # sonst käme die Drehung erst mit der nächsten Meldung (in MARS folgt die Ansage)
+				if ew.has(str(fid)):
+					f.ebene_spielen(ew[str(fid)], null)
+					ew.erase(str(fid))
 			var steif := OS.get_environment("GEGENPROBE") != ""     # Gegenprobe 2199-Ü22: eine Figur, die sich wirklich nicht dreht, bleibt rot
 			var y_steif: float = f.rotation.y
 			var n := 0
@@ -164,3 +176,29 @@ func _flanke(kf, g: String, fid) -> void:
 				print("FEHLER 2065 Dreh: " + zeile)
 			else:
 				print("  " + zeile)
+
+
+## 2.3 Drehen in Ruhe nur in der Ebene (Chef 08.12., 15:04 über Sokrates): nur Held und gemessene Figur sind im Bild; die übrigen Gegner
+## stehen in der Ebene (sie rechnet mit allen) am fernen Rand, sonst stünde die von Hand gestellte Figur in ihnen und keine Drehung wäre frei
+func _parken(kf, fid) -> void:
+	if not kf.mars._ebene_an():
+		return
+	var e: Variant = kf.mars._ebene()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for q: Vector2 in e.rand:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	if not is_finite(lo.x):
+		return
+	var hx: float = (kf.mars.arena_punkte.get("hero", Vector2.ZERO) as Vector2).x
+	var x: float = (hi.x - 1.0) if hx < 0.5 * (lo.x + hi.x) else (lo.x + 1.0)
+	var i := 0
+	for o in kf.mars.all:
+		if o.side == "FOES" and str(o.id) != str(fid) and o.standing():
+			var p := Vector2(x, lo.y + 1.0 + 1.6 * i)
+			kf.mars.arena_punkte[str(o.id)] = p
+			var ef: Variant = e.finde(str(o.id))
+			if ef != null:
+				ef.p = p
+			i += 1

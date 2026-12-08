@@ -1962,6 +1962,10 @@ func _face_sanft() -> void:
 		else:
 			dreh_gesperrt_bild = Engine.get_process_frames()
 		return
+	# 2.3 Drehen in Ruhe nur in der Ebene (Chef 08.12., 15:04 über Sokrates): mit der Ebene dreht ein Gegner in Ruhe nur, wie die Ebene
+	# es meldet (Schritt „drehen“, ebene.gd _zuwenden nach Ansage und Handlung, mit Tritt beiseite); hier blickt nur der Hals
+	if absf(rad_to_deg(dw)) >= DREH_RUHE and fighter.monster != null and _ebene_bild():
+		return
 	if absf(rad_to_deg(dw)) >= DREH_RUHE:
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
 		# der Rumpf dabei frei bleibt, auch gegen die Bahnen der Laufenden; sonst blickt nur der Hals (neck.want)
@@ -3515,7 +3519,9 @@ func announce(intent, at = null) -> void:
 	var p: bool = intent != null and intent.effect == "POUNCE"
 	var turned: bool = at != aim
 	aim = at
-	if turned and not (tween and tween.is_running()) and halt == null and not bedroht():
+	# 2.3 Drehen in Ruhe nur in der Ebene (Chef 08.12., 15:04 über Sokrates): mit der Ebene dreht die Ansage den Rumpf nicht im Bild,
+	# die Ebene dreht den Ansagenden (mars.gd announce, ebene.gd ruhe) und das Bild spielt den Schritt „drehen“
+	if turned and not (tween and tween.is_running()) and halt == null and not bedroht() and not (fighter.monster != null and _ebene_bild()):
 		if TURN_DPS_ART.has(art()):     # 595 (nachgestellt 10.11.: 17° in einem Bild bei neuer Ansage): langsam hindrehen
 			_face_sanft()
 		else:

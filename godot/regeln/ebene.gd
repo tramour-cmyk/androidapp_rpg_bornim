@@ -702,8 +702,50 @@ func _zuwenden() -> void:
 		if absf(angle_difference(f.blick, b)) < deg_to_rad(1.0):
 			continue
 		var dz := drehen(f, b, false, t)
+		if dz < 0:
+			dz = _tritt_drehen(f, b, t)
 		if dz >= 0:
 			_log("drehen", f, "zu=%s" % t.id)
+
+
+## 2.3 Drehen in Ruhe nur in der Ebene (Chef 08.12., 15:04 über Sokrates): stößt die Drehung von [f] zum Blick [b] an, tritt er
+## erst beiseite, höchstens drehen.tritt_m in drehen.tritt_stufen Stufen, je 12 Richtungen, nie näher an einen Feind, frei und im
+## Rand (wie der Tritt beiseite des Bilds aus 1588, figur.gd _dreh_tritt); der kleinste Tritt, mit dem die Drehung frei ist.
+## Gibt die Kosten der Drehung zurück, -1 ohne Tritt
+func _tritt_drehen(f: Figur, b: float, t: Figur) -> int:
+	var D: Dictionary = W()["drehen"]
+	var p0 := f.p
+	var b0 := f.blick
+	var feind0 := _feind_abstand(f, p0)
+	var stufen := int(D["tritt_stufen"])
+	for i in range(1, stufen + 1):
+		var weit := float(D["tritt_m"]) * i / stufen
+		for j in 12:
+			var p1 := p0 + Vector2.from_angle(j * PI / 6.0) * weit
+			if _feind_abstand(f, p1) < feind0 - GLEICH:
+				continue
+			var k := kapsel_bei(f, p1, b0)
+			if not frei_fuer(f, k) or not im_rand(k):
+				continue
+			f.p = p1
+			var dz := drehen(f, b, false, t)
+			f.p = p0
+			f.blick = b0
+			if dz >= 0:
+				f.p = p1
+				_log("seitschritt", f, "tritt=ja")
+				return drehen(f, b, false, t)
+	return -1
+
+
+## 2.3 Drehen in Ruhe nur in der Ebene (Chef 08.12., 15:04 über Sokrates): nach der Ansage (mars.gd announce) drehen die stehenden
+## Gegner in der Ebene zum Ziel, wie nach jeder Handlung (_zuwenden); das Bild spielt die Drehung und dreht in Ruhe nicht selbst
+func ruhe() -> void:
+	if mars == null or mars.outcome != "ONGOING":
+		return
+	_sync()
+	fall = "kampf"
+	_zurueck()
 
 
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?

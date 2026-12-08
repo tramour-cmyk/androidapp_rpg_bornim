@@ -377,7 +377,7 @@
     "_loesen_schritte": "Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): so viele Schritte geht, wer sich aus dem Nahkampf löst (ohne Flucht), Blick zum Gegner",
     "loesen_schritte": 1,
     "_drehen": "Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): Drehen kostet je angefangene 90 Grad so viele Schritte vom Weg des Zugs (kreis: Menschengestalt, kapsel: Länge über 0); eine Kapsel dreht nur, wo jede Zwischenstellung in Stufen von pruef_grad frei ist (Anstoßen langer Kapseln), sonst bleibt der Blick",
-    "drehen": {"schritte_je_90": {"kreis": 0, "kapsel": 1}, "pruef_grad": 15},
+    "drehen": {"schritte_je_90": {"kreis": 0, "kapsel": 1}, "pruef_grad": 15, "tritt_m": 0.32, "tritt_stufen": 8, "_tritt": "2.3 Drehen in Ruhe nur in der Ebene (Chef 08.12., 15:04): Tritt beiseite vor dem Drehen, bis tritt_m in tritt_stufen Stufen; Wert wie figur.gd DREH_TRITT (1588 Ü3, Sokrates 01.12., 09:33)"},
     "fern_je_art": {"soeldner:ROGUE:shortbow": "shortbow", "held:ROGUE:shortbow": "shortbow", "Riesenspinne": "giant_spider_netz", "Goblin-Späher": "goblin_archer", "Goblin-Schamane": "goblin_shaman", "Säureschnecke": "ochre_jelly_saeure"}
   },
 
