@@ -461,7 +461,10 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 					m.set_shader_parameter("kontur", 1.0)
 					m.set_shader_parameter("licht_dir", Licht.richtung())
 					Licht.nach_licht.append(m)
-				if g and g.info.get("hoehle", false) and (nm.contains("Wand_") or nm.begins_with("Grund_")): fels(m, "grund" if nm.begins_with("Grund_") else "wand")
+				if g and g.info.get("hoehle", false) and (nm.contains("Wand_") or nm.begins_with("Grund_")):
+					fels(m, "grund" if nm.begins_with("Grund_") else "wand")
+					# Boden wirft keinen Schatten (alle Lichter stehen darueber): spart die Schattendurchgaenge der Lichter fuer sein Relief
+					if nm.begins_with("Grund_"): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				aus.append(m)
 				var tex: Texture2D = null
 				if src is BaseMaterial3D: tex = (src as BaseMaterial3D).albedo_texture
