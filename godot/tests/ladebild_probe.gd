@@ -107,10 +107,16 @@ shader_type sky;
 uniform vec3 mond_dir = vec3(0.3, 0.35, -0.88);
 uniform float nacht = 1.0;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float rausch(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { float s = 0.0; float a = 0.5; for (int i = 0; i < 5; i++) { s += a * rausch(p); p *= 2.03; a *= 0.5; } return s; }
 void sky() {
 	vec3 d = normalize(EYEDIR);
 	float hoch = clamp(d.y, 0.0, 1.0);
-	vec3 tag = mix(vec3(0.55, 0.62, 0.66), vec3(0.32, 0.45, 0.62), hoch);
+	vec3 tag = mix(vec3(0.36, 0.42, 0.5), vec3(0.08, 0.16, 0.34), pow(hoch, 0.7));   // linear: Horizont sRGB etwa 160/172/186, oben 80/110/158
+	vec2 wp = d.xz / max(d.y + 0.08, 0.05) * 1.3;   // Wolkenebene über dem Kopf
+	float wolke = smoothstep(0.5, 0.78, fbm(wp)) * smoothstep(0.0, 0.2, d.y);
+	tag = mix(tag, vec3(0.62, 0.62, 0.64), wolke * 0.7);
 	vec3 nachts = mix(vec3(0.018, 0.024, 0.075), vec3(0.002, 0.003, 0.012), pow(hoch, 0.5));   // linear: Horizont sRGB etwa 35/42/78, oben 6/8/25 wie das Intro
 	vec3 c = mix(tag, nachts, nacht);
 	vec2 uv = vec2(atan(d.x, d.z), asin(d.y)) * 180.0;
