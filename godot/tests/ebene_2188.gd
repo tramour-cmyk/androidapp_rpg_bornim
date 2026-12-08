@@ -21,6 +21,7 @@ var gegenprobe := OS.get_environment("EBENE_GEGENPROBE") == "1"
 func _initialize() -> void:
 	var zeilen := []
 	zeilen += _heranruecken()
+	zeilen += _zu_nah()
 	zeilen += _platz_finden()
 	zeilen += _angriff()
 	zeilen += _absetzen()
@@ -29,7 +30,7 @@ func _initialize() -> void:
 	zeilen += _schussbahn()
 	for z: String in zeilen:
 		print(z)
-	_langsame()
+	# Fall Langsame (treffen im ersten Zug) entfällt: in der Ebene geht ein Langsamer je Zug nur seine Schritte (Chef 06.12.)
 	_durchlauf()
 	print("EBENE2188 %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)
@@ -89,6 +90,22 @@ func _heranruecken() -> Array:
 	return e.protokoll
 
 
+## A4 (Chef 06.12., 19:03): ein Wolf zu nah am Helden und quer, Drehen am Platz geht nicht (er stäke am Ende im Helden): er setzt
+## direkt zurück bis zum Angriffsplatz, steht dort zum Helden und trifft im selben Zug; Weggehen ohne Angriff gibt es nicht
+func _zu_nah() -> Array:
+	var e := _neu("zu_nah")
+	var h := e.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
+	var w := e.neu("wolf", "FOES", "Wolf", Vector2(1.0, 0.0), PI / 2.0)
+	e.log_start()
+	var d0 := w.p.distance_to(h.p)
+	var n := e.heranruecken(w, h, 9)
+	var ap := e.angriffsplatz(w, h, false)
+	var zurueck := e.protokoll.filter(func(z: String) -> bool: return "figur=wolf" in z and "handlung=absetzen" in z).size()
+	ok("Zu nah", d0 < ap and e.trifft(w, Ebene.bester(w), h) and zurueck == 1 and absf(w.p.distance_to(h.p) - ap) < 0.05 and _sauber(e) == "",
+		"Wolf %.2f m am Helden (Angriffsplatz %.2f m), quer: %d Schritt zurück auf %.2f m, %d Schritte, trifft, nie überlappt" % [d0, ap, zurueck, w.p.distance_to(h.p), n])
+	return e.protokoll
+
+
 func _platz_finden() -> Array:
 	var e := _neu("platz_finden")
 	var h := e.neu("held", "PARTY", HELD, Vector2(-1.0, 0.0))
@@ -118,19 +135,20 @@ func _angriff() -> Array:
 		"Goblin (Schwerthieb 1,0) trifft bei Lücke %.2f; Wolf (Biss 0,4) bei Lücke %.2f nicht; Held trifft den Kobold bei Lücke %.2f nicht" % [e.luecke_vorn(g, h), e.luecke_vorn(w, h), e.luecke_vorn(h, k)])
 	# Linie trifft das erste Ziel (Prüfer 2188.2-Ü6): der Kobold steht so nah, dass sein Speer (1,5) den Helden ohne den Goblin träfe;
 	# Gegenprobe dieselbe Stellung ohne Goblin in einer zweiten Ebene (Fall angriff_ohne): trifft
+	# 2188.4 (Messung 05.12.): der Kobold reicht gemessen (Speer 0,61) nicht mehr über den Goblin; dieselbe Probe mit dem Speer des Skeletts
 	var kp := Vector2(0.6, 0.0)
-	var k2 := e.neu("kobold2", "FOES", "Kobold", kp)
+	var k2 := e.neu("kobold2", "FOES", "Skelett:speer", kp)
 	e.log_start()
 	var a4 := e.angriff(k2, h)
 	var l4 := e.luecke_vorn(k2, h)
 	var r4 := float(Ebene.bester(k2)["reichweite"])
 	var o := _neu("angriff_ohne")
 	var ho := o.neu("held", "PARTY", HELD, Vector2(-1.5, 0.0))
-	var ko := o.neu("kobold2", "FOES", "Kobold", kp)
+	var ko := o.neu("kobold2", "FOES", "Skelett:speer", kp)
 	o.log_start()
 	var a5 := o.angriff(ko, ho)
 	ok("Angriff", not a4 and a5 and l4 <= r4 + Ebene.GLEICH and _sauber(e) == "",
-		"Speer des Kobolds (%.1f) bei Lücke %.2f zum Helden: mit dem Goblin dazwischen kein Treffer (Linie, erstes Ziel), ohne Goblin Treffer" % [r4, l4])
+		"Speer des Skeletts (%.2f) bei Lücke %.2f zum Helden: mit dem Goblin dazwischen kein Treffer (Linie, erstes Ziel), ohne Goblin Treffer" % [r4, l4])
 	return e.protokoll + o.protokoll
 
 
@@ -185,10 +203,12 @@ func _ausweichen() -> Array:
 func _flucht() -> Array:
 	var e := _neu("flucht")
 	var h := e.neu("held", "PARTY", HELD, Vector2(-1.0, 0.0))
-	var r := e.neu("ratte", "FOES", "Riesenratte", Vector2(0.1, 1.5))
-	r.blick = PI
+	# 2188.4 (Messung 05.12.): die gemessene Ratte ist 1,4 m lang und stößt sich am alten Platz beim Drehen am Hindernis; sie steht
+	# darum schon zum Rand gewandt, das Hindernis liegt gerade vor ihr
+	var r := e.neu("ratte", "FOES", "Riesenratte", Vector2(0.1, 0.3))
+	r.blick = PI / 2.0
 	e.neu("wolf", "FOES", "Wolf", Vector2(1.4, -1.6))
-	e.hindernisse.append({"p": Vector2(0.1, 2.9), "r": 0.6, "weg": true, "schuss": true, "deckung": true, "hoehe": 1.5})
+	e.hindernisse.append({"p": Vector2(0.1, 2.6), "r": 0.6, "weg": true, "schuss": true, "deckung": true, "hoehe": 1.5})
 	e.log_start()
 	var schritte := [0]
 	var leer := ""
@@ -236,45 +256,6 @@ func _schussbahn() -> Array:
 	var t2 := f.schuss(b2, w2)
 	ok("Schussbahn", f.bahn(b2, w2) == "hindernis" and t2 != null and t2 != w2, "Fels (2,5 m) sperrt den Schuss auf den Wolf, Seitschritt zu, anderes Ziel: %s" % ("–" if t2 == null else t2.id))
 	return e.protokoll + u.protokoll + f.protokoll
-
-
-# ------------------------------------------------------------------------------------------------------------- Langsame
-
-## Vorschlag (c) start_je_platz langsam_vor_m (Leitung 13:20, Sokrates 23:58): jede langsame Art (alle Kits) trifft im ersten Zug von
-## jedem der sechs Gegnerplätze gegen drei Aufstellungen der Gruppe. Gegenprobe (EBENE_GEGENPROBE=1): ohne langsam_vor_m, muss rot sein
-func _langsame() -> void:
-	var S: Dictionary = Arena.w()["start_je_platz"]
-	var P := func(k: String) -> Vector2: return Vector2(float(S[k][0]), float(S[k][1]))
-	var gruppen := [["PARTY:vorn:0", "PARTY:vorn:1", "PARTY:hinten:allein"], ["PARTY:vorn:allein"], ["PARTY:vorn:allein", "PARTY:hinten:0", "PARTY:hinten:1"]]
-	var keys := ["held:FIGHTER:longsword", "soeldner:CLERIC:quarterstaff", "soeldner:ROGUE:shortbow"]
-	var arten := []
-	var tempo: Dictionary = Brs.lade()["kerbe"]["tempo_gegner"]
-	for k: String in _arten():
-		if String(tempo.get(k.split(":")[0], "normal")) == "langsam":
-			arten.append(k)
-	var faelle := 0
-	var falsch := []
-	for art: String in arten:
-		for platz: String in ["vorn:0", "vorn:1", "vorn:allein", "hinten:0", "hinten:1", "hinten:allein"]:
-			for g: Array in gruppen:
-				var e := Ebene.new(1)
-				for i in g.size():
-					e.neu("p%d" % i, "PARTY", keys[i], P.call(g[i]))
-				var f := e.neu("g", "FOES", art, P.call("FOES:" + platz))
-				if not gegenprobe:
-					f.p.x -= float(S["langsam_vor_m"][art.split(":")[0]][platz])
-				e.aufstellen(f)
-				var feinde := e.figuren.filter(func(x: Ebene.Figur) -> bool: return x.seite == "PARTY")
-				feinde.sort_custom(func(a: Ebene.Figur, b: Ebene.Figur) -> bool: return f.p.distance_to(a.p) < f.p.distance_to(b.p))
-				var t: Ebene.Figur = feinde[0]
-				var vorher := e.luecke_vorn(f, t)
-				var n := e.heranruecken(f, t, Arena.weg_schritte(f.tempo))
-				faelle += 1
-				if not e.trifft(f, Ebene.bester(f), t) or vorher <= float(Ebene.bester(f)["reichweite"]):
-					falsch.append("%s %s (%d Figuren): Lücke vorher %.2f, nach %d Schritten %.2f, Reichweite %.2f" % [art, platz, g.size(), vorher, n, e.luecke_vorn(f, t), float(Ebene.bester(f)["reichweite"])])
-	for z: String in falsch.slice(0, 6):
-		print("FALSCH Langsame: " + z)
-	ok("Langsame", falsch.is_empty(), "%s treffen im ersten Zug von jedem der sechs Gegnerplätze (je drei Aufstellungen der Gruppe), keiner steht schon in Reichweite: %d Fälle, %d nicht" % [", ".join(arten), faelle, falsch.size()])
 
 
 # ------------------------------------------------------------------------------------------------------------- Durchlauf
@@ -358,8 +339,6 @@ func _kampf(art: String, sd: int) -> Array:
 	var plaetze := ["FOES:vorn:0", "FOES:vorn:1", "FOES:hinten:allein"]
 	for i in 3:
 		var f := e.neu("g%d" % i, "FOES", arten[i], P.call(plaetze[i]))
-		if f.tempo == "langsam":
-			f.p.x -= float(S["langsam_vor_m"][arten[i].split(":")[0]][plaetze[i].trim_prefix("FOES:")])
 		e.aufstellen(f)
 	if gegenprobe and art == "Wolf" and sd == 1:
 		e.finde("g0").p = e.finde("held").p
@@ -388,15 +367,32 @@ func _kampf(art: String, sd: int) -> Array:
 				e.schuss(f, t)
 			else:
 				var weg: int = Arena.weg_schritte(f.tempo)
+				# Heranrücken nie weg vom Ziel (Chef 06.12., „A“, Funde 305): kein Schritt vergrößert den Abstand zum Ziel
+				var dl := [f.p.distance_to(t.p), ""]
+				e.bei_schritt = func(ff: Ebene.Figur, q: Vector2) -> bool:
+					if ff == f and q.distance_to(t.p) > float(dl[0]) + Ebene.GLEICH and String(dl[1]) == "":
+						dl[1] = "%s ging beim Heranrücken von %.2f auf %.2f m weg von %s" % [f.id, float(dl[0]), q.distance_to(t.p), t.id]
+					dl[0] = q.distance_to(t.p)
+					return false
 				var n := e.heranruecken(f, t, weg)
+				e.bei_schritt = Callable()
 				if n > weg:
 					v = "%s ging %d Schritte, Weg %d" % [f.id, n, weg]
+				if String(dl[1]) != "":
+					v = String(dl[1])
 				var a := Ebene.bester(f)
 				if not a.is_empty() and e.angriff(f, t):
 					var u := Vector2.from_angle(f.blick)
 					var kt := Ebene.kapsel(t)
 					var naechst := Geometry2D.get_closest_point_to_segment(f.p, kt[0], kt[1])
 					var winkel := absf(rad_to_deg(u.angle_to(naechst - f.p))) if naechst.distance_to(f.p) > Ebene.GLEICH else 0.0
+					# 2188.4 (Messung 05.12.): der kleinste Winkel zur Form (Strecke mit Halbmesser), nicht zur nächsten Stelle der Mittellinie;
+					# große und breite Formen (Spinne r 0,80, Fledermaus 1,7 m Flügel) ragen in den Bogen
+					for i in 21:
+						var q: Vector2 = (kt[0] as Vector2).lerp(kt[1], i / 20.0)
+						var dq := q.distance_to(f.p)
+						var wq := 0.0 if dq <= float(kt[2]) else maxf(0.0, absf(rad_to_deg(u.angle_to(q - f.p))) - rad_to_deg(asin(float(kt[2]) / dq)))
+						winkel = minf(winkel, wq)
 					var grenze := 90.0 if String(a["form"]) == "linie" else maxf(absf(float(a["von"])), absf(float(a["bis"]))) + 15.0
 					var weit := Arena.punkt_kapsel(f.p, kt) - float(kt[2]) - float(f.k["vorn"])
 					if weit > float(a["reichweite"]) + 0.01 or winkel > grenze:

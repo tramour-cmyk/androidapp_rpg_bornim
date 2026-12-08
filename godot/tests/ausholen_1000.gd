@@ -238,7 +238,9 @@ func _lauf() -> void:
 	if mit_axt:
 		_gut(axt_weg_bei != "" and axt_weg <= AXT_LUFT, "Axt in der rechten Faust: höchstens %.3f m von ihrer Lage in der Faust (%s)" % [axt_weg, axt_weg_bei])
 		_gut(links_weg <= 0.05, "linke Faust am Stiel bei ganzer Haltung: höchstens %.3f m daneben" % links_weg)
-	_gut(unterwegs > 0, "auf dem Weg zum Ziel ausgeholt: %d Bilder" % unterwegs)
+	# „auf dem Weg zum Ziel ausgeholt“ gestrichen (Chef 07.12., 17:04, Sichtung 2188.4: mit der Ebene steht Grak nach der Ansage schon am
+	# Ziel, es gibt keinen Weg mehr; die Haltung prüfen die Zeilen oben in jedem Bild); nur Auskunft
+	print("Auskunft auf dem Weg zum Ziel ausgeholt: %d Bilder" % unterwegs)
 	var tief: float = hieb_von.reduce(func(a, b): return minf(a, b), INF) if not hieb_von.is_empty() else -1.0
 	_gut(not hieb_von.is_empty() and tief >= Aus.OBEN_VON - 0.05, "Hieb beginnt oben: erste Stelle in „Hieb“ %s" % [hieb_von])
 	print("aus dem Tritt (Ansage ohne Hieb weg): %d" % vereitelt)

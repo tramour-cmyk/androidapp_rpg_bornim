@@ -92,6 +92,19 @@ func _flanke(kf, g: String, fid) -> void:
 			if f.tween and f.tween.is_running():
 				f.tween.kill()
 			f.position = Vector3(pos.x, f.position.y, pos.z)
+			f.dreh_gen += 1     # Kampfzweig (07.12.): Drehungen der Ebene von der vorigen Stellung gelten nicht mehr
+			f._ebene_nachher.clear()
+			kf.mars.arena_punkte[str(fid)] = kf._arena(f.position)     # 2188.4 Teil 2: von Hand gestellt, die Ebene steht mit
+			# Kampfzweig (07.12.): auch der Blick der Ebene steht mit (sonst dreht die Ebene ihn nach ihrem alten Blick, ebene.gd _zuwenden)
+			if kf.mars._ebene_an():
+				var vorn: Vector3 = f.position + Vector3(sin(f.rotation.y), 0.0, cos(f.rotation.y))
+				kf.mars._ebene().blicke[str(fid)] = (kf._arena(vorn) - kf._arena(f.position)).angle()
+				# Lauf 47896340147 (SPIDER +120°, RATS −60°): die Figur der Ebene vom vorigen Zug hielt den alten Blick, _sync schrieb ihn
+				# zurück in blicke, eine spätere Drehung der Ebene drehte den Wolf 85° vom Helden weg
+				var ef: Variant = kf.mars._ebene().finde(str(fid))
+				if ef != null:
+					ef.blick = kf.mars._ebene().blicke[str(fid)]
+					ef.p = kf.mars.arena_punkte[str(fid)]
 			kf.platz_eigen[fid] = Mars.FRONT
 			f.aim = null
 			f.announce(f.angesagt, h)
