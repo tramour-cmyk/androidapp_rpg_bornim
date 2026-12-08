@@ -104,6 +104,14 @@ func _lauf() -> void:
 		_pruef(_warnt(K), "Lösen aus nah gegen schnelle Wölfe, Gegenschlag: Warnung %s" % str(K.planzeilen()))
 		var zeile: bool = K.planzeilen().any(func(z): return String(z[0]).contains(" · "))
 		_pruef(zeile == entwurf, "Zeile „Lösen 1 · …“ nur als Entwurf: %s" % zeile)
+		for z in K.planzeilen():     # die Zeile verteilt genau die Kerben des Zugs (Lösen, Weg, Schlag, Vertiefen, Haltung)
+			if String(z[0]).contains(" · ") or String(z[0]).begins_with(K.text("name.loesen") + " "):
+				var summe := 0
+				for teil in String(z[0]).split(" · "):
+					summe += int(teil.get_slice(" ", teil.get_slice_count(" ") - 1))
+				_pruef(summe == int(f.gl.kerben), "Zeile %s zählt %d von %d Kerben" % [z[0], summe, int(f.gl.kerben)])
+				var im_frei: bool = K.zurueck <= int(f.gl.get("frei", 0))     # R1: erst die freien Felder, dann je Feld eine Kerbe
+				_pruef(im_frei == not String(z[0]).contains(K.text("name.weg") + " "), "Weg in der Zeile nur über den freien Schritt hinaus (zurück %d, frei %d)" % [K.zurueck, int(f.gl.get("frei", 0))])
 		await _knips("2-zurueck-warnung")
 		var tg: String = kf.ui.scene_tip(_zeichen(Kerbe.GEGENSCHLAG))
 		_pruef(tg == K.text("tip.gegenschlag") and tg.begins_with("Kommt ein Gegner"), "langer Druck Gegenschlag: [1267.tip.gegenschlag]")

@@ -949,7 +949,7 @@
     "name.wehr": {"de":"Wehr","en":"Guard","marke":"1267 Namen"},
     "name.zurueck": {"de":"Zurück","en":"Back","marke":"kl.name.zurueck","entwurf":true},
     "name.schlag": {"de":"Schlag","en":"Strike","marke":"kl.plan","entwurf":true},
-    "name.trank": {"de":"Trank","en":"Potion","marke":"kl.plan","entwurf":true},
+    "name.schuss": {"de":"Schuss","en":"Shot","marke":"kl.plan","entwurf":true},
     "name.weg": {"de":"Weg","en":"Path","marke":"kl.plan","entwurf":true},
     "plan.trenner": {"de":" · ","en":" · ","marke":"kl.plan","entwurf":true},
     "zurueck_frei": {
@@ -964,8 +964,8 @@
       "marke": "kl.warnung (Satz aus 1353.tip.loesen)"
     },
     "erster_kampf": {
-      "de": "Jeder Zug gibt dir drei Kerben, drei leere Plätze zu deinen Füßen wie an einem Kerbholz. Was übrig bleibt, setzt du ein. Willst du selbst planen, tippe auf deinen Helden: am Daumen stehen die Zeichen, und jeder Tipp legt eine Kerbe dorthin. Jeder Knopf erklärt sich bei langem Druck.",
-      "en": "Each turn gives you three notches, three empty places at your feet as on a tally stick. What is left you put to use. If you want to plan yourself, tap your hero: the signs stand at your thumb, and each tap puts a notch there. Every button explains itself when you hold it.",
+      "de": "Jeder Zug gibt dir drei Kerben, drei leere Plätze zu deinen Füßen wie an einem Kerbholz. Was du tust, schlägt eine. Was übrig bleibt, setzt du ein. Willst du selbst planen, tippe auf deinen Helden: am Daumen stehen die Zeichen, und jeder Tipp legt eine Kerbe dorthin. Jeder Knopf erklärt sich bei langem Druck.",
+      "en": "Each turn gives you three notches, three empty places at your feet as on a tally stick. Whatever you do cuts one. What is left you put to use. If you want to plan yourself, tap your hero: the signs stand at your thumb, and each tap puts a notch there. Every button explains itself when you hold it.",
       "marke": "kl.erster_kampf",
       "entwurf": true
     },

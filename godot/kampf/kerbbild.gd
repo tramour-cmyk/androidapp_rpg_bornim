@@ -614,12 +614,13 @@ func planzeilen() -> Array:
 	var n := int(f.gl.kerben)
 	var nahe: Array = gk.gegner().filter(func(g) -> bool: return g.standing() and gk.ab(g, f) == Kerbe.NAH)
 	var loesen := 1 if zurueck > 0 and not nahe.is_empty() and n >= Kerbe._i("loesen") else 0
-	var zk := zurueck_kerben(f)
+	var zk := maxi(0, zurueck_kerben(f) - loesen * Kerbe._i("loesen"))     # zurueck_kerben zählt das Lösen mit (Raum und Flucht 0e781c1)
 	var tun := mini(Kerbe._i("tun"), maxi(0, n - loesen - zk))
 	var nl := mini(mini(nach, _rest(f)), maxi(0, n - loesen - zk - tun))
 	var h: String = haltung if gewaehlt else gk.vorschlag_haltung(f)
 	var teile := []
-	for e in [["loesen", loesen * Kerbe._i("loesen")], ["weg", zk], ["schlag", tun], ["vertiefen", nl], [h, maxi(0, n - loesen - zk - tun - nl)]]:
+	var tat := "schuss" if gk.aktion_fern(f) == Kerbe.WAFFE else "schlag"     # der Tipp auf den Gegner spielt die Waffe: Bogen schießt
+	for e in [["loesen", loesen * Kerbe._i("loesen")], ["weg", zk], [tat, tun], ["vertiefen", nl], [h, maxi(0, n - loesen - zk - tun - nl)]]:
 		if int(e[1]) > 0 and text("name." + String(e[0])) != "":
 			teile.append("%s %d" % [text("name." + String(e[0])), int(e[1])])
 	var out := []
