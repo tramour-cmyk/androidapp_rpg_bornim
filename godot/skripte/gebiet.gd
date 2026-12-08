@@ -376,6 +376,22 @@ static func kit_material(g: Gebiet) -> ShaderMaterial:
 
 # Schablone (Stencil) fuer die Tusche wie Probe Build 12: 1 = Blueten (ohne Linie, sonst schwarze Kaefer) und Buesche (eigene Linie), 2 = Held (feinere Linie)
 static var markiert := {}
+## 4.3 (Chef 08.12.): Fels der Blutzahnhoehle mit R11-Fels (toon.gdshader FELS, Zahlen daten/hoehle_fels.json); fehlt das Paket, bleibt toon
+static var _fels: Shader
+static var _fels_daten: Dictionary
+static func fels(m: ShaderMaterial, teil: String) -> void:
+	if _fels_daten.is_empty(): _fels_daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/hoehle_fels.json"))
+	var tx: Dictionary = _fels_daten["texturen"]
+	for k in tx:
+		if not ResourceLoader.exists("res://addons/reeboo_surfaces/textures/%s.png" % tx[k]): return
+	if _fels == null:
+		_fels = Shader.new()
+		_fels.code = (m.shader as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define FELS")
+	m.shader = _fels
+	for k in tx: m.set_shader_parameter(k, load("res://addons/reeboo_surfaces/textures/%s.png" % tx[k]))
+	var d: Dictionary = _fels_daten[teil]
+	for k in d: m.set_shader_parameter(k, Color(d[k][0], d[k][1], d[k][2]) if d[k] is Array else d[k])
+
 static func toon_mark(k: int) -> Shader:
 	if toon == null: toon = load("res://shader/toon.gdshader")
 	if not markiert.has(k):
@@ -444,6 +460,7 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 					m.set_shader_parameter("kontur", 1.0)
 					m.set_shader_parameter("licht_dir", Licht.richtung())
 					Licht.nach_licht.append(m)
+				if g and g.info.get("hoehle", false) and (nm.contains("Wand_") or nm.begins_with("Grund_")): fels(m, "grund" if nm.begins_with("Grund_") else "wand")
 				aus.append(m)
 				var tex: Texture2D = null
 				if src is BaseMaterial3D: tex = (src as BaseMaterial3D).albedo_texture

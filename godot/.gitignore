@@ -11,6 +11,8 @@ daten/*
 !daten/ladebild.json
 !daten/ladebild/
 !daten/kartenblatt.json
+# 4.3 Fels der Blutzahnhoehle (R11 als Zusatz in toon.gdshader), Zahlen
+!daten/hoehle_fels.json
 !daten/karte-*.bild
 !daten/land-*.bild
 !daten/ding-*.bild

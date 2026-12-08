@@ -78,6 +78,32 @@ vec3 schild_schieben(vec3 v, mat4 mm) {
 	q.z = f.r - schild_rand;
 	return (inverse(mm) * (inverse(schild_welt) * vec4(q, 1.0))).xyz;
 }
+#ifdef FELS
+// 4.3 Blutzahnhoehle (Chef 08.12., 19:5x: „bessere Strukturen … aus den Effektpaketen“): Fels aus R11 Stylized Surface Shaders
+// (rock_rgba, rock_normal, noise_rgba) als Zusatzschicht, ohne UV ueber Weltlage (dreiseitig). Licht und Tusche bleiben toon.
+// rock_rgba: a Hoehe, g Hohlraum (dunkel unter 0,25), b Kante (hell). Moos auf Flaechen nach oben, Naesse an der Wand unten
+uniform sampler2D fels_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D fels_nrm : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D fels_rausch : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float fels_mass = 1.4;      // Meter je Bild
+uniform float fels_tiefe = 1.0;     // Staerke der Normalen
+uniform float fels_hohl = 0.5;      // Hohlraeume so viel dunkler
+uniform float fels_kante = 0.25;    // Kanten so viel heller
+uniform float moos = 0.0;           // Anteil der Flaechen nach oben mit Moos
+uniform vec3 moos_farbe : source_color = vec3(0.16, 0.18, 0.09);
+uniform float nass = 0.0;
+uniform float fels_flecken = 0.0; // Struktur nur fleckweise (Rauschen), sonst ueberall gleich wie Pflaster           // Wand unten feucht dunkel bis so viele Meter
+vec3 drei_w(vec3 n) { vec3 w = pow(abs(n), vec3(6.0)); return w / max(w.x + w.y + w.z, 1e-4); }
+vec4 drei(sampler2D t, vec3 p, vec3 w) {
+	return texture(t, vec2(p.z, -p.y)) * w.x + texture(t, vec2(p.x, -p.z)) * w.y + texture(t, vec2(p.x, -p.y)) * w.z;
+}
+vec3 drei_n(vec3 p, vec3 n, vec3 w) {   // dreiseitige Normalenkarte, Whiteout-Mischung
+	vec3 tx = texture(fels_nrm, vec2(p.z, -p.y)).xyz * 2.0 - 1.0, ty = texture(fels_nrm, vec2(p.x, -p.z)).xyz * 2.0 - 1.0, tz = texture(fels_nrm, vec2(p.x, -p.y)).xyz * 2.0 - 1.0;
+	tx.xy *= fels_tiefe; ty.xy *= fels_tiefe; tz.xy *= fels_tiefe;
+	vec3 nx = vec3(tx.xy + n.zy, abs(tx.z) * n.x), ny = vec3(ty.xy + n.xz, abs(ty.z) * n.y), nz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
+	return normalize(nx.zyx * w.x + ny.xzy * w.y + nz.xyz * w.z);
+}
+#endif
 varying vec3 wpos;
 varying float v_eisen;
 varying float v_kette;
@@ -158,6 +184,21 @@ void fragment() {
 		ALBEDO = mix(ALBEDO, toenung * hl / toen_hell * mix(vec3(1.0), rel, toen_farbe), haut);
 	}
 	else ALBEDO *= toenung;
+#ifdef FELS
+	{
+		vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), w = drei_w(wn), p = wpos / fels_mass;
+		vec4 r = drei(fels_tex, p, w);
+		float f = (0.85 + 0.3 * r.a) * mix(1.0 - fels_hohl, 1.0, smoothstep(0.25, 0.55, r.g)) + fels_kante * smoothstep(0.15, 0.6, r.b);
+		vec4 rs = texture(fels_rausch, wpos.xz / 0.9);
+		float fl = mix(1.0, smoothstep(0.35, 0.75, texture(fels_rausch, wpos.xz / 5.0 + wpos.y * 0.13).b), fels_flecken);
+		f = mix(1.0, f, fl);
+		vec3 n2 = normalize(mix(wn, drei_n(p, wn, w), fl));
+		float m = moos * smoothstep(0.55, 0.75, n2.y * 0.6 + rs.r * 0.45 - r.b * 0.15);
+		ALBEDO = mix(ALBEDO * f, moos_farbe * (0.7 + 0.6 * rs.a), m);
+		ALBEDO *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, nass, wpos.y)) * step(0.001, nass) * (1.0 - abs(wn.y)) * smoothstep(0.3, 0.6, rs.g);
+		NORMAL = normalize((VIEW_MATRIX * vec4(mix(n2, wn, m * 0.5), 0.0)).xyz);
+	}
+#endif
 	if (kontur > 0.0) {
 		float rim = 1.0 - abs(dot(NORMAL, VIEW));
 		float sch = 1.0 - smoothstep(-0.2, 0.35, dot(normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), licht_dir));
