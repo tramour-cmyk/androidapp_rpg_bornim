@@ -2147,10 +2147,13 @@ class Haltung extends SkeletonModifier3D:
 	const GRUND_FUSS := 1.25
 	const GRUND_STRECK := 0.997   # Hueftgelenk bis Knoechel in Beinlaengen: Knie etwa 9 Grad gebeugt
 	const ARM_RUHE := ["Stehen", "Stehen_2"]
+	# 4.3 (Chef 08.12.: Gwenna „als würde sie gleich einen Kung-Fu-Roundkick machen … wie eine normale Dorffrau“): die Stehbewegungen
+	# der Taetigkeiten (karten.json „taetigkeiten“) aus derselben breiten UAL-Ruhe stehen ebenso im Grundstand
+	const GRUND_AUCH := ["Gesten", "Arme_Verschraenkt", "Ja_Nicken", "Kopf_Nein", "Tresen_Zeigen"]
 	func _grund(sk: Skeleton3D) -> void:
 		var jetzt := Time.get_ticks_msec()
 		var cur := String(anim.current_animation) if anim else "Stehen"
-		var soll := 1.0 if cur.begins_with("Stehen") or cur.begins_with("Ruhe_") or cur == "Gesten" else 0.0
+		var soll := 1.0 if cur.begins_with("Stehen") or cur.begins_with("Ruhe_") or cur in GRUND_AUCH else 0.0
 		var soll_a := 1.0 if cur in ARM_RUHE else 0.0
 		var dt := clampf((jetzt - _grund_t) / 1000.0, 0.0, 0.1) / DAME_BLENDE
 		grund_w = soll if grund_w < 0.0 else move_toward(grund_w, soll, dt)

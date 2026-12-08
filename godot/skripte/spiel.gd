@@ -86,6 +86,7 @@ func _ready() -> void:
 	licht.nacht_geaendert.connect(_nacht)
 	Leute.uhr = func(): return zustand.minuten   # 390 Tagesablauf
 	Leute.daheim = func(id: String) -> Array: return Geschichte.daheim(id, zustand)   # 1108: Pim nach dem Heimschicken bei seiner Huette
+	Leute.tag = func(): return zustand.tag   # 4.3 Leute am Markt: Platz der Taetigkeit je Tag
 	Rand.beim_start = Rand.oben(get_viewport())
 	add_child(Rand.band(Rand.beim_start))   # 399.4: schwarz, was die Kamera des Handys verdeckt
 	# 399: Hauptmenue und Erschaffung zuerst, ausser bei Probelaeufen am Rechner (--bilder, --figuren …, Tests ohne Fenster)
@@ -321,7 +322,7 @@ func _notification(what: int) -> void:   # 399: auch beim Verlassen der App (alt
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not Zurueck.taste(get_tree()) and held and karte: oeffne_menue()
 	# Build 145 (Tests mit spiel.tscn brachen beim Beenden ab, „corrupted size vs. prev_size“): die statische Uhr der Leute hielt eine
 	# Funktion auf dieses Spiel, Godot raeumt statische Variablen erst nach den Knoten ab; beim Verlassen des Baums loesen
-	if what == NOTIFICATION_EXIT_TREE: Leute.uhr = Callable(); Leute.daheim = Callable()
+	if what == NOTIFICATION_EXIT_TREE: Leute.uhr = Callable(); Leute.daheim = Callable(); Leute.tag = Callable()
 
 func _nacht(k: float) -> void:
 	# 348.13b: Tusche nach Laterne, Fenster, Fackel; 1630: in der Höhle auch am Tag nach Fackeln und Feuer (vorher nach der fehlenden Sonne)

@@ -7,7 +7,8 @@ const TS := 1.16                       # Meter je Kachel (Probe Build 11, Dorf a
 
 var id: String
 var daten: Dictionary
-static var tagesablauf := {}           # 390: Person -> [[ab, x, y, streifen, drinnen], …] (VillageDay)
+static var tagesablauf := {}           # 390: Person -> [[ab, x, y, streifen, drinnen(, taetigkeit)], …] (VillageDay)
+static var taetigkeiten := {}          # 4.3 Leute am Markt: Taetigkeit -> {blick, grund, schleifen, dazu} (karten.json)
 static var staende := {}             # 4.3: Kachel -> Stand (obst, tuch, kraeuter) der zuletzt geladenen Karte, karten.json „staende“
 static var namen := {}                 # Kennung -> Name {de, en} aller Karten, fuer das Schild am Aktionsknopf (actionPlace)
 var kacheln: Dictionary                # Zeichen -> {name, begehbar}
@@ -35,6 +36,7 @@ static func lade(karte_id: String, flaggen_: Dictionary = {}) -> Karte:
 	k.daten = alle["karten"][karte_id]
 	for id in alle["karten"]: namen[id] = alle["karten"][id]["name"]
 	tagesablauf = alle.get("tagesablauf", {})
+	taetigkeiten = alle.get("taetigkeiten", {})
 	staende = {}
 	for art in k.daten.get("staende", {}):
 		if art != "_":
