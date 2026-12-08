@@ -85,6 +85,17 @@ func entwurf(art: String) -> Control:
 			b.position = Vector2(rand, h * 0.40)
 			b.size = Vector2(bw, bh)
 			e.add_child(b)
+		"weich":   # Chef 08.12.: B ohne Rahmen, ringsum weich ins Schwarz wie C
+			kopf.position = Vector2(0, 0)
+			kopf.size = Vector2(w, h * 0.42)
+			var bh := w * 1200.0 / 1080.0
+			b.position = Vector2(0, h * 0.36)
+			b.size = Vector2(w, bh)
+			var m := ShaderMaterial.new()
+			m.shader = Shader.new()
+			m.shader.code = WEICH
+			b.material = m
+			e.add_child(b)
 		"streifen":
 			var sh := h * 0.36
 			var halter := Control.new()
@@ -104,7 +115,7 @@ func entwurf(art: String) -> Control:
 
 func _lauf() -> void:
 	DirAccess.make_dir_recursive_absolute(aus)
-	for art in ["voll", "gerahmt", "streifen"]:
+	for art in (OS.get_environment("LB_ARTEN").split(",") if OS.get_environment("LB_ARTEN") != "" else ["voll", "gerahmt", "streifen", "weich"]):
 		var e := entwurf(art)
 		root.add_child(e)
 		for i in 30: await process_frame
@@ -113,3 +124,14 @@ func _lauf() -> void:
 		e.queue_free()
 		await process_frame
 	quit(0)
+
+## weicher Rand ringsum: Deckkraft fällt zu allen vier Kanten hin ab (Anteil der Breite, Höhe)
+const WEICH := """
+shader_type canvas_item;
+uniform vec2 rand = vec2(0.16, 0.2);
+void fragment() {
+	vec2 a = smoothstep(vec2(0.0), rand, UV) * smoothstep(vec2(0.0), rand, 1.0 - UV);
+	COLOR = texture(TEXTURE, UV);
+	COLOR.rgb *= a.x * a.y;
+}
+"""
