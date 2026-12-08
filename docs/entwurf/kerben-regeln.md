@@ -162,9 +162,26 @@ Gebaut mit Kerntest in `godot/tests/kerbe_regeln.gd` (58 Prüfungen, Nummer der 
 
 Angepasste Tests (Urteil d, DESIGN-GLUT Regel 1 und 7): `mars_regeln` zählt die Antwort im Gegnerzug nicht als Hieb des eigenen Zugs; `schirm_833` lässt mit Kerben auch den Söldner warten und erwartet den Knopf „Haltung“.
 
-Offen aus b: keine. Offen aus c: Fragen 1 bis 6.
+Offen aus b: keine. c: siehe nächster Abschnitt.
 
 Lauf am Rechner (Kerben an): `tools/t logik` 215 gut, 1 rot (`punkte_2147`, bekannt); `probekampf_1020` gut; `schirm_833` 0 Fehler; `mars_regeln` 3 abweichend (Anspringen und Von hinten: Fragen 4 und 1; Rudel: Fund 1).
+
+## Stand der c-Regeln (08.12., 23:25)
+
+Wort des Chefs im Chat, 08.12., 22:50: „1A 2A 3A 4A 5 Rat“. Frage 6 ist unbeantwortet.
+
+| Frage | Wort | Regeln | Commit | Stand |
+|---|---|---|---|---|
+| 1 | A | 18 Von hinten: Gegner setzen die erste Runde aus · 19 Atemlos: eine Kerbe weniger (`werte.json` kerbe „atemlos_minus“) | 67336b1 | gebaut |
+| 2 | A | 45 freie Antwort nach perfektem Ring | – | gestrichen |
+| 3 | A | 61 Ziel wie alt aus der Arena, auch Gefährten · 36 Schildwall fängt | 76f8e0f | gebaut |
+| 4 | A | 68, 83 großer Schlag von Wolf und Grimmzahn ist Anspringen, reißt um (`werte.json` kerbe „anspringen_arten“) | 0cef57c | gebaut |
+| 5 | Rat | 76 Hilfe rufen, 77 Kraft sammeln (Grak) | b9d5511, 5cc960d | gebaut |
+| 5 | Rat | 69 Einkreisen, 74 In den Schatten | – | offen (später, GLUT Regel 21) |
+| 6 | – | 60 „Schnell ›“ | – | offen, Rat: gesperrt lassen |
+
+Kerntest `kerbe_regeln`: 82 Prüfungen. Angepasst (Urteil d): `mars_regeln` 702 C erzwingt mit Kerben das Anspringen.
+Lauf am Rechner auf 76f8e0f: `tools/t logik` 215 gut, 1 rot (`punkte_2147`, bekannt); `probekampf_1020` gut; `schirm_833` 0 Fehler; `mars_regeln` 1 abweichend (Rudel: Fund 1).
 
 ## Funde außerhalb des Auftrags (nicht behoben)
 
