@@ -11,7 +11,7 @@
   },
   "kerbe": {
     "_quelle": "930.6 (DESIGN-GLUT.md 3-5, Bauplan 10 Stufe 1): Kerbensystem, Regelkern regeln/kerbe.gd hinter dem Schalter an (false: alter Kampf bis zur Abnahme); Zahlen aus der Rechnung tools/sim444/glut2.py (930.5, nachgerechnet Sokrates 14.11., 20:45), alles A bis zum Test des Chefs",
-    "an": false,
+    "an": true,
     "_haushalt": "Regel 1, 15: Kerben je Zug Held, gewoehnlicher Gegner, Boss; nie unter mindestens (Umreissen, Netz nehmen je eine)",
     "held": 3, "gegner": 2, "boss": 3, "mindestens": 1,
     "_frei": "Regel 2: freie Felder je Zug nach Tempo; Tempo des Helden: schnell ab Gewandtheit, schwere Ruestung eine Stufe langsamer (handgemenge.json, A)",
