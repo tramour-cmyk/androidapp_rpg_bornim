@@ -786,3 +786,17 @@ func _zweite_waffe() -> void:
 	m.gk.held_zug(h2, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
 	m.gk.zug_beginnen(h2)
 	ok("zweite", m.gk.kann_tauschen(h2) and m.gk.tausch_vorweg(h2, Vector2i(Mars.FRONT, 0)) and h2.place.x == Mars.FRONT, "im nächsten Zug zurück nach vorn")
+	# von hinten schlägt er nur aus der Reichweite (Sokrates 09.12., 00:08 im Namen des Chefs): jeder eigene Nahangriff fällt in „nah“
+	for fern in [false, true]:
+		var h5 := _held({"platz": Vector2i(Mars.BACK, 0)})
+		var s5 := _soeldner()
+		var m5 := _kampf([h5, s5], ["wolf"], {"fern": fern})
+		var g5 = m5.all[2]
+		var hiebe := [0, 0]     # alle, davon außer Reichweite
+		m5.listener = func(e): if e.actor == "hero" and e.target == g5.id and e.roll != null and Mars.ist_angriff(e.roll):
+			hiebe[0] += 1
+			if m5.gk.ab(h5, g5) != Kerbe.NAH: hiebe[1] += 1
+		for i in 3:
+			if m5.outcome != "ONGOING" or not m5.gk.zug_beginnen(h5): break
+			m5.gk.handeln(h5, {"tun": Kerbe.WAFFE, "ziel": g5.id, "haltung": Kerbe.WEHR})
+		ok("zweite", hiebe[0] > 0 and hiebe[1] == 0, "Held hinten, Söldner vorn, Wolf %s: %d Hiebe, %d außer Reichweite" % ["fern" if fern else "nah", hiebe[0], hiebe[1]])
