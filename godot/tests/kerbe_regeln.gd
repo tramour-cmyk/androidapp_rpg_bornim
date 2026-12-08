@@ -28,7 +28,7 @@ func _initialize() -> void:
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
-	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen, _anspringen, _von_hinten, _grak, _gefaehrten]:
+	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen, _anspringen, _von_hinten, _grak, _gefaehrten, _zweite_waffe]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -749,3 +749,32 @@ func _gefaehrten() -> void:
 	ok("36", h3.hp == h3.max_hp and s3.hp < s3.max_hp and not s3.schildwall, "Schildwall: der Söldner fängt den Schlag auf den Helden")
 	m3.gk.auf_held(m3.all[2], h3)
 	ok("36", h3.hp < h3.max_hp, "nur einmal: der nächste Schlag trifft den Helden")
+
+
+# ---------------------------------------------------------------- Zweite Waffe nur aus dem Gepäck (Chef 08.12., 22:06 über Sokrates)
+
+func _zweite_waffe() -> void:
+	var Aufruf = load("res://kampf/aufruf.gd")
+	var stueck := func(base: String, ilvl := 1) -> Dictionary:
+		return {"uid": 77, "base": base, "rarity": "COMMON", "ilvl": ilvl, "guete": 0, "rolls": [], "unique": null}
+	for hk in Brs.lade()["welt"]["start"]:
+		var h := BrsHeld.fuer_spiel("Probe", "Mensch", String(hk))
+		var b: Dictionary = Aufruf.blatt(h, Aufruf.ersatzwaffe(h, []))
+		ok("zweite", b.second == null, "Startgepäck %s: keine zweite Waffe" % hk)
+	var w := BrsHeld.fuer_spiel("Probe", "Mensch", "Wachsoldat")
+	var z = Aufruf.ersatzwaffe(w, [stueck.call("dagger"), stueck.call("leather"), stueck.call("longbow", 9), stueck.call("shortbow")])
+	ok("zweite", z != null and String(z.base) == "shortbow", "aus dem Gepäck: die erste Fernwaffe, die er führen darf (%s)" % str(z))
+	# im Kampf: ohne zweite Waffe kein Wechsel, auch hinten nicht; Gegenstände und zurücktauschen gehen
+	var h2 := _held()
+	var m := _kampf(h2, ["wolf"])
+	m.potions["potion"] = 1
+	m.gk.zug_beginnen(h2)
+	ok("zweite", not m.gk.kann_wechseln(h2), "ohne zweite Waffe kein Waffenwechsel")
+	var getauscht: bool = m.gk.tausch_vorweg(h2, Vector2i(Mars.BACK, 0))
+	var v: Dictionary = m.gk.vorschlag(h2)
+	# der Vorschlag hinten bleibt der Nahangriff (Reihen sperren im Kerbenweg nichts, Abstand zählt): Inventur „Zweite Waffe“, offen
+	ok("zweite", getauscht and h2.place.x == Mars.BACK and not m.gk.kann_wechseln(h2) and m.gk.kann_trinken(h2),
+		"hinten ohne Fernwaffe: kein Wechsel, Trank geht (Vorschlag %s)" % v.get("tun", ""))
+	m.gk.held_zug(h2, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
+	m.gk.zug_beginnen(h2)
+	ok("zweite", m.gk.kann_tauschen(h2) and m.gk.tausch_vorweg(h2, Vector2i(Mars.FRONT, 0)) and h2.place.x == Mars.FRONT, "im nächsten Zug zurück nach vorn")

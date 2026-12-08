@@ -393,8 +393,8 @@ func _einrichten() -> void:
 
 ## Stand eines Gegners im Kerbensystem; gibt seine Art
 func _gl_gegner(f: RefCounted) -> String:
-	var held = _held()
-	var herr = m.find(f.follows) if f.follows != "" else null
+	var held: Variant = _held()
+	var herr: Variant = m.find(f.follows) if f.follows != "" else null
 	var art := art_von(f)
 	var boss: bool = herr == null and bool(f.b.get("boss", false))
 	f.gl = {"art": art, "herr": herr, "boss": boss, "kerben": gegner_kerben(boss), "lauert": 0, "kerben_bereit": 0,
@@ -410,7 +410,7 @@ func aufnehmen(f: RefCounted) -> void:
 	if not m.arena_punkte.has(f.id):
 		m.arena_punkte[f.id] = Arena.punkt(m, f)
 	_gl_gegner(f)
-	var held = _held()     # 986 (2) wie alt: auch der Neue sagt im Bericht an (einfacher Schlag, bis er mit der Runde plant)
+	var held: Variant = _held()     # 986 (2) wie alt: auch der Neue sagt im Bericht an (einfacher Schlag, bis er mit der Runde plant)
 	f.gl.plan = {"gross": false, "art": "schlag", "zeigt_gross": false, "ziel": held.id if held != null else ""}
 	m.intents[f.id] = [_absicht(f.gl.plan), [f.gl.plan.ziel]]
 	m._say_announce(f)
@@ -595,7 +595,7 @@ func planen() -> void:
 			g.gl.plan = {}
 			continue
 		var p := {"gross": false, "art": "schlag"}
-		var z = _ziel_waehlen(g)     # Chef 08.12., 22:50 „3A“: Ziel wie alt aus der Arena, auch Gefährten
+		var z: Variant = _ziel_waehlen(g)     # Chef 08.12., 22:50 „3A“: Ziel wie alt aus der Arena, auch Gefährten
 		var gl := int(g.gl.kerben)
 		var art: String = g.gl.art
 		if art == "Goblin-Schamane":
@@ -654,9 +654,9 @@ func planen() -> void:
 ## Ziel eines Gegners (Chef 08.12., 22:50 „3A“) wie im alten Kampf (Mars.announce): die Arena wählt nach der Denkweise
 ## (DESIGN-GEGNER.md 2, 3), sonst einer der Erreichbaren; steht nur der Held, ist er es ohne Würfel
 func _ziel_waehlen(g: RefCounted) -> Variant:
-	var z = Arena.ziel(m, g, String(m.arena_ziel.get(g.id, ""))) if m.arena_an else null
+	var z: Variant = Arena.ziel(m, g, String(m.arena_ziel.get(g.id, ""))) if m.arena_an else null
 	if z == null:
-		var r: Array = m.targets(g).filter(func(x): return x.side == "PARTY" and x.standing())
+		var r: Array = m.targets(g).filter(func(x: RefCounted) -> bool: return x.side == "PARTY" and x.standing())
 		if not r.is_empty():
 			z = r[0] if r.size() == 1 else m.dice.pick(r)
 	if z == null:
@@ -668,7 +668,7 @@ func _ziel_waehlen(g: RefCounted) -> Variant:
 
 ## das angesagte Ziel von [g], solange es steht; sonst der Held
 func _ziel_von(g: RefCounted) -> Variant:
-	var t = m.find(String((g.gl.get("plan", {}) as Dictionary).get("ziel", "")))
+	var t: Variant = m.find(String((g.gl.get("plan", {}) as Dictionary).get("ziel", "")))
 	return t if t != null and t.side == "PARTY" and t.standing() else _held()
 
 
@@ -676,7 +676,7 @@ func _ziel_von(g: RefCounted) -> Variant:
 ## ist) und Kraft sammeln (unter halbem Leben), im Los wie im alten Kampf (werte.json „absichten“ je_art, Bedingungen Mars._absicht_gilt)
 ## gegen den Schlag. true: [p] ist einer der beiden. Gewürfelt wird nur, wenn einer zur Wahl steht
 func _grak_waehlt(g: RefCounted, p: Dictionary) -> bool:
-	var e = BrsKampf.w().get("absichten", {}).get("je_art", {}).get(String(g.monster.id), [])
+	var e: Variant = BrsKampf.w().get("absichten", {}).get("je_art", {}).get(String(g.monster.id), [])
 	if not (e is Array):
 		return false
 	var lose := {"call": 0, "gather": 0}
@@ -757,7 +757,7 @@ func aktion_fern(f) -> String:
 
 func _waffe(f) -> Dictionary:
 	var W := BrsKampf.w()
-	var wf = f.weapon()
+	var wf: Variant = f.weapon()
 	var zweite: bool = wf != null and wf != f.main_weapon()     # wie alt (Mars._brs_waffe): die gezogene Zweitwaffe mit ihrer eigenen Gruppe
 	var gr := BrsKampf.waffe_held(f.b, wf if wf != null else f.hero.main, zweite)
 	var wd: Dictionary = W["waffen"].get(gr, W["waffen"]["Faustkampf"]).duplicate()
@@ -1231,7 +1231,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	m._vor_treffer(t, typ)     # 870.5: Wiedergänger bleibt nach Feuer oder Licht liegen
 	m._hurt(t, n, f.id, m.fmt(m.wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), m.lang, [f.name(m.lang), t.name(m.lang), n]), info, true)
 	if bool(info[7]) and tun == WAFFE:     # wie alt (Mars._brs_waffe): kritisch mit Klinge blutet, mit Wucht betäubt
-		var wf = f.weapon()
+		var wf: Variant = f.weapon()
 		m._krit_folgen(f, t, wf if wf != null else f.hero.main)
 	m._gegenwirkung(f, t, typ)     # 870.5 wie alt: Rudel flieht vor Feuer, Wildschwein rasend, Schleim teilt sich; Regel 19: Feuer verbrennt das Netz
 	return true
@@ -1269,7 +1269,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		return null
 	if m._abstand_gegenstoss(g, t):     # 870.5 wie alt (Mars._strike): Auf Abstand, der Nahkämpfer läuft zuerst in die Spitze
 		return null
-	for x in m.all:     # 870.5 Schildwall wie alt (Mars._strike): ein Gefährte daneben fängt den Schlag (einmal, mit seiner Abwehr)
+	for x: RefCounted in m.all:     # 870.5 Schildwall wie alt (Mars._strike): ein Gefährte daneben fängt den Schlag (einmal, mit seiner Abwehr)
 		if x != t and x.side == t.side and x.standing() and x.schildwall and x.place.x == t.place.x and absi(x.place.y - t.place.y) == 1:
 			x.schildwall = false
 			t = x
@@ -1433,7 +1433,7 @@ func gegner_zug() -> void:
 	var leit = m.all.filter(func(x): return x.side == "FOES")[0] if not foes.is_empty() else null
 	var hetzt: bool = leit != null and leit.gl.art == "Grimmzahn" and leit.standing()
 	for g in foes:
-		var f = _ziel_von(g)
+		var f: Variant = _ziel_von(g)
 		if f == null or m.outcome != "ONGOING":
 			return
 		if not g.standing():
@@ -1546,7 +1546,7 @@ func gegner_zug() -> void:
 			kerbe -= _i("gross_kosten")
 			if g.gl.ueb and g.gl.erster:
 				g.gl.erster = false
-			var rs = auf_held(g, f, _f("gross_faktor"), true)
+			var rs: Variant = auf_held(g, f, _f("gross_faktor"), true)
 			if bool(p.get("springt", false)) and rs != null and float(rs) > 0.0:
 				_umreissen(g, getroffen)
 		else:
