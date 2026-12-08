@@ -21,6 +21,17 @@ func knopf(n: Node, anfang: String) -> Button:
 	fehler += 1
 	return null
 
+## Gegnerliste des Probekampfs: nur ihre Knöpfe (Text des Gegners), nicht die gleichnamige Station im Reiter „Test“ (Station „Grak“,
+## testmodus.gd STATIONEN, nur mit gebauter Höhlenkarte da; Chef 08.12., 15:04 über Sokrates)
+func druecke_gegner(n: Node, name: String) -> void:
+	for b in n.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and not b is Zeichenknopf and String(b.text) == name.to_upper():
+			b.pressed.emit()
+			await process_frame
+			return
+	print("FEHLER kein Gegnerknopf ", name)
+	fehler += 1
+
 func druecke(n: Node, anfang: String) -> void:
 	var b := knopf(n, anfang)
 	if b: b.pressed.emit()
@@ -98,7 +109,7 @@ func _lauf() -> void:
 	pruefe("Testheld: Herkunft wählbar", herkunft_da.call(), true)
 	await druecke(m, "Held")   # 1034: Spielheld, eigener Held aus dem Spielstand
 	pruefe("Spielheld: keine Herkunft", herkunft_da.call(), false)
-	await druecke(m, "Grak")
+	await druecke_gegner(m, "Grak")
 	await druecke(m, "Probekampf starten")
 	pruefe("Probe Spielheld", taten[-1][1] if taten.size() == 5 else [], ["GRAK", "Wachsoldat", 3, true, "spiel"])
 	await druecke(m, "Gegner")   # klappt die Liste zu

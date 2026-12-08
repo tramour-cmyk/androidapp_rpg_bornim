@@ -1,0 +1,13 @@
+{
+  "_": "4.1/4.5 Ladebild je Ort nach „Weiter“ (Chef 08.12., Auswahl 15:04, Gestaltung D und 2a 16:24, über Sokrates). Bilder daten/ladebild/<name>.bild, gerendert mit tools/ladebild/ansichten.json. Tag gilt von tag_von bis tag_bis (Minuten des Spielstands), sonst Nacht. oben: obere Kante des Bilds als Anteil der Schirmhöhe; darüber stehen Name, Zierleiste und Glut, in der Ortsblende danach der Satz. rand: weicher Übergang ins Schwarz als Anteil von Breite und Höhe. Höhle ohne Bild bis 4.3.",
+  "tag_von": 420,
+  "tag_bis": 1140,
+  "oben": 0.36,
+  "rand": [0.16, 0.2],
+  "orte": {
+    "village": {"nacht": ["dorf_bruecke", "dorf_brunnen", "dorf_tempel", "dorf_schilf"], "tag": ["dorf_bruecke_tag", "dorf_brunnen_tag"]},
+    "inn": {"nacht": ["schenke_tresen", "schenke_herd"], "tag": ["schenke_tresen", "schenke_herd"]},
+    "forest": {"nacht": ["wald_feuer"], "tag": ["wald_feuer_tag"]},
+    "deep_forest": {"nacht": ["tiefer_wald_ruine"], "tag": ["tiefer_wald_ruine_tag"]}
+  }
+}

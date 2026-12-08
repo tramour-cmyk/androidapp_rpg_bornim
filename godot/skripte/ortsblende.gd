@@ -90,7 +90,7 @@ func bei(t: float) -> Array:
 	var s := 1.0 - glatt(clampf((t - verlassen - aus * 2.0 / 3.0) / weg, 0.0, 1.0)) if verlassen >= 0.0 else 1.0
 	return [s, w, s <= 0.0]
 
-func _init(art_: String, name_: String, satz, steht_ := false) -> void:
+func _init(art_: String, name_: String, satz, steht_ := false, bild := "") -> void:
 	art_name = art_
 	steht = steht_
 	art = daten().get("arten", {}).get(art_, {"ein_ms": 0, "mind_ms": 0, "aus_ms": 0, "schleier_aus_ms": 500})
@@ -104,7 +104,12 @@ func _init(art_: String, name_: String, satz, steht_ := false) -> void:
 	worte = Ortsblende.worte_spalte(name_, Sprache.t(satz) if satz != null else "")
 	if steht:
 		glut = Ladeglut.new()
-		add_child(Ortsblende.kopf_mittig(worte, glut))
+		# 4.5 (Chef 08.12., 16:24, 2a): das Ladebild bleibt, wo es war; Name und Zierleiste darüber, der Satz kommt darunter
+		var flaeche: Control = Ladebild.flaeche(bild) if bild != "" else null
+		if flaeche: add_child(flaeche)
+		var kopf := Ortsblende.kopf_mittig(worte, glut)
+		if flaeche: Ladebild.kopf_oben(kopf)
+		add_child(kopf)
 	else:
 		var mitte := CenterContainer.new()
 		mitte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

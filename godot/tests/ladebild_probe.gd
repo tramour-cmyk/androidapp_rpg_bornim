@@ -1,0 +1,150 @@
+extends SceneTree
+# 4.1/4.5 Ladebild je Ort (Chef 07.12., 20:39–20:44; Weg Chef 08.12., 09:32, Gestaltung D 10:49 über Sokrates): knipst Ansichten
+# aus der Spielwelt auf Augenhöhe mit freier Kamera (Perspektive), ohne Held, Knöpfe und Kartennebel, mit der Tusche des Spiels.
+# Bildregie nur hier, das Spiel bleibt unverändert: Nachthimmel mit Mond (das Spiel blickt von oben), Laternenlicht mit Schatten,
+# Lichtinseln am Boden kräftiger, Tusche kräftiger (Chef 10:49), Belichtung. Alle Zahlen in der Datei der Ansichten
+# (tools/ladebild/ansichten.json): "regie" gilt für alle, jede Ansicht darf einzelne Werte überschreiben.
+# Ansicht: {"name", "ort", "kachel": [x, y], "auge": [x, h, z], "blick": [x, h, z], "fov", "minuten"}; auge und blick in Kacheln
+# (x, z) und Metern (h).
+# Aufruf im Ordner godot (nach tools/godot/bau_am_rechner.py --cache --laden; project.godot danach mit git checkout zurück):
+#   xvfb-run -a godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 1080x1200 \
+#   -s res://tests/ladebild_probe.gd -- --ansichten=<datei.json> --aus=<ordner> [--nur=<name,…>]
+
+var spiel
+
+
+func _initialize() -> void: _lauf.call_deferred()
+
+
+func _lauf() -> void:
+	var datei := ""
+	var aus := ""
+	var nur := PackedStringArray()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--ansichten="): datei = a.substr(12)
+		if a.begins_with("--aus="): aus = a.substr(6)
+		if a.begins_with("--nur="): nur = a.substr(6).split(",")
+	DirAccess.make_dir_recursive_absolute(aus)
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(datei))
+	spiel = load("res://spiel.tscn").instantiate()
+	root.add_child(spiel)
+	for i in 5: await process_frame
+	Testmodus.alles_sichtbar = true   # kein Kartennebel: das Bild zeigt den Ort, nicht was der Held gesehen hat
+	for a0 in d["ansichten"]:
+		var v: Dictionary = (d.get("regie", {}) as Dictionary).duplicate()
+		v.merge(a0, true)
+		if not nur.is_empty() and not String(v["name"]) in nur: continue
+		spiel.zustand.minuten = int(v.get("minuten", 23 * 60))
+		var k: Array = v["kachel"]
+		spiel.betrete(String(v["ort"]), Vector2i(int(k[0]), int(k[1])), String(v.get("richtung", "UP")))
+		await create_timer(1.5).timeout
+		for c in spiel.find_children("*", "CanvasLayer", true, false): c.visible = false
+		spiel.held.visible = false
+		if not bool(v.get("tiere", true)) and spiel.herde: spiel.herde.visible = false   # Gegner und Tiere aus dem Bild
+		var nacht: float = 1.0 - spiel.tageslicht(spiel.zustand.minuten)
+		spiel.licht.ziel = nacht
+		spiel.licht.stelle(nacht)
+		spiel._nacht(nacht)   # Laternen, Fenster, Fackeln an (licht_nach_uhr schweigt bei Skriptargumenten)
+		var kam: Camera3D = spiel.kamera
+		kam.ziel = null
+		kam.projection = Camera3D.PROJECTION_PERSPECTIVE
+		kam.keep_aspect = Camera3D.KEEP_HEIGHT
+		kam.fov = float(v.get("fov", 55.0))
+		kam.near = 0.1
+		kam.far = 200.0
+		kam.size = float(v.get("breite_m", 6.0))   # Tusche: Bildbreite in Metern (zoomdick)
+		var ts := Karte.TS
+		var a: Array = v["auge"]
+		var b: Array = v["blick"]
+		var auge := Vector3(float(a[0]) * ts, float(a[1]), float(a[2]) * ts)
+		var ziel := Vector3(float(b[0]) * ts, float(b[1]), float(b[2]) * ts)
+		regie(v, nacht)
+		await create_timer(2.5).timeout
+		kam.position = auge
+		kam.look_at(ziel)
+		var e: Environment = spiel.licht.env
+		e.tonemap_exposure = float(v.get("belichtung", 1.0))
+		if not bool(v.get("nebel", true)) and spiel.nebel and spiel.nebel.flaeche: spiel.nebel.flaeche.visible = false
+		await process_frame
+		await process_frame
+		print("LADEBILD ", v["name"], " grafik ", Grafik.aktiv, " kam ", kam.global_position)
+		await spiel.knips("%s/%s.png" % [aus, v["name"]])
+	quit(0)
+
+
+func regie(v: Dictionary, nacht: float) -> void:
+	var vp: Viewport = spiel.get_viewport()
+	vp.positional_shadow_atlas_size = int(v.get("schattenatlas", 4096))   # Schatten der Laternen (Punktlichter)
+	vp.positional_shadow_atlas_16_bits = true
+	if bool(v.get("himmel", true)): himmel(spiel.licht.env, v)
+	else: spiel.licht.env.background_mode = Environment.BG_COLOR   # Raum, Höhle: Schwarz wie im Spiel
+	# Tusche kräftiger als im Spiel (Chef 08.12., 10:49): Faktoren auf Breite und Dicke der Linie (kamera.gd tusche_flaeche)
+	for m in spiel.kamera.tusche_mats:
+		if not m.has_meta("px0"):
+			m.set_meta("px0", m.get_shader_parameter("px")); m.set_meta("dick0", m.get_shader_parameter("dick"))
+		m.set_shader_parameter("px", float(m.get_meta("px0")) * float(v.get("tusche_breite", 1.0)))
+		m.set_shader_parameter("dick", float(m.get_meta("dick0")) * float(v.get("tusche_dick", 1.0)))
+	# Lichtinseln am Boden (boden.gdshader): Laternenschein auf dem Weg als Blickfang (Chef 10:49)
+	var g = spiel.gebiet
+	for m in [g.boden, g.halme]:
+		if m: m.set_shader_parameter("insel_kraft", float(v.get("insel_kraft", 0.6)))
+	# warme Kegel unter den Laternen mit Schatten (Signatur 1): im Spiel nur ein kleiner Hof (gebiet.gd baue_lampen)
+	for o in g.lampen:
+		var r := OmniLight3D.new()
+		r.light_color = o.light_color
+		r.light_energy = float(v.get("laterne_kraft", 3.0)) * nacht
+		r.omni_range = float(v.get("laterne_reich", 6.0))
+		r.omni_attenuation = float(v.get("laterne_abfall", 1.2))
+		r.shadow_enabled = true
+		r.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # Würfelschatten löschen das Licht hier ganz (Rechner, mobile)
+		g.add_child(r)
+		r.global_position = o.global_position
+
+
+## Nachthimmel mit Mond und Sternen wie im Intro (Gegenlicht kalt, Signatur 2); das Spiel blickt von oben und hat keinen Himmel
+const HIMMEL := """
+shader_type sky;
+uniform vec3 mond_dir = vec3(0.3, 0.35, -0.88);
+uniform float nacht = 1.0;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float rausch(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { float s = 0.0; float a = 0.5; for (int i = 0; i < 5; i++) { s += a * rausch(p); p *= 2.03; a *= 0.5; } return s; }
+void sky() {
+	vec3 d = normalize(EYEDIR);
+	float hoch = clamp(d.y, 0.0, 1.0);
+	vec3 tag = mix(vec3(0.36, 0.42, 0.5), vec3(0.08, 0.16, 0.34), pow(hoch, 0.7));   // linear: Horizont sRGB etwa 160/172/186, oben 80/110/158
+	vec2 wp = d.xz / max(d.y + 0.08, 0.05) * 1.3;   // Wolkenebene über dem Kopf
+	float wolke = smoothstep(0.5, 0.78, fbm(wp)) * smoothstep(0.0, 0.2, d.y);
+	tag = mix(tag, vec3(0.62, 0.62, 0.64), wolke * 0.7);
+	vec3 nachts = mix(vec3(0.018, 0.024, 0.075), vec3(0.002, 0.003, 0.012), pow(hoch, 0.5));   // linear: Horizont sRGB etwa 35/42/78, oben 6/8/25 wie das Intro
+	vec3 c = mix(tag, nachts, nacht);
+	vec2 uv = vec2(atan(d.x, d.z), asin(d.y)) * 180.0;
+	vec2 z = floor(uv);
+	float s = h21(z);
+	float stern = step(0.993, s) * smoothstep(0.5, 0.0, length(fract(uv) - 0.5)) * hoch * 4.0;
+	c += vec3(0.5, 0.52, 0.6) * stern * nacht * (0.4 + 0.6 * h21(z + 7.0));
+	float w = dot(d, normalize(mond_dir));
+	float scheibe = smoothstep(0.99905, 0.9992, w);
+	float hof = pow(max(w, 0.0), 300.0) * 0.35 + pow(max(w, 0.0), 30.0) * 0.06;
+	vec3 mond = vec3(0.93, 0.92, 0.84) * (1.0 - 0.12 * h21(floor(d.xy * 900.0)));
+	c = mix(c, mond, scheibe * nacht) + vec3(0.25, 0.28, 0.4) * hof * nacht;
+	COLOR = c;
+}
+"""
+
+func himmel(env: Environment, v: Dictionary) -> void:
+	var sh := Shader.new()
+	sh.code = HIMMEL
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	var md: Array = v.get("mond", [0.3, 0.35, -0.88])
+	m.set_shader_parameter("mond_dir", Vector3(float(md[0]), float(md[1]), float(md[2])))
+	m.set_shader_parameter("nacht", 1.0 - spiel.tageslicht(spiel.zustand.minuten))
+	var sky := Sky.new()
+	sky.sky_material = m
+	env.sky = sky
+	env.background_mode = Environment.BG_SKY
+	env.fog_sky_affect = 0.0
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED

@@ -1,0 +1,98 @@
+class_name Ladebild
+# 4.1/4.5 Ladebild je Ort (Chef 07.12., 20:39–20:44; Auswahl 08.12., 15:04; Gestaltung D und 2a 16:24, über Sokrates): nach „Weiter“
+# steht unter Name, Zierleiste und Glut ein Bild des Orts aus der Spielwelt, über die ganze Breite, ringsum weich ins Schwarz. Je Ort
+# ein Vorrat für Tag und Nacht, zufällig, nie zweimal hintereinander dasselbe (auch nicht über einen Neustart: user://ladebild.cfg).
+# Es bleibt in der Ortsblende danach stehen, bis sie geht; der Satz kommt unter die Zierleiste. Orte ohne Bild (Höhle bis 4.3,
+# Laden, Ältester, Tempel) bleiben wie bisher. Zahlen und Listen: daten/ladebild.json.
+
+const DATEN := "res://daten/ladebild.json"
+const BILDER := "res://daten/ladebild/"
+const MERKER := "user://ladebild.cfg"
+
+static var _daten := {}
+static var wahl := ""                # das Bild für „Weiter“, gewählt, sobald das Hauptmenü steht ("" = keins)
+static var _bild := ["", null]       # [Pfad, Textur] des zuletzt gezeigten: die Ortsblende nach „Weiter“ nimmt es ohne zweites Laden
+static var _roh: Image               # im Hintergrund gelesen (vorlade), damit das Tippen auf „Weiter“ nicht aufs Lesen wartet
+static var _aufgabe := -1
+
+static func daten() -> Dictionary:
+	if _daten.is_empty() and FileAccess.file_exists(DATEN):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(DATEN))
+		if d is Dictionary: _daten = d
+	return _daten
+
+## wählt beim Aufbau des Hauptmenüs das Bild für den Ort und die Uhrzeit des Spielstands und liest es im Hintergrund; merkt die Wahl
+static func vorlade(karte: String, minuten: int) -> void:
+	if _aufgabe >= 0: WorkerThreadPool.wait_for_task_completion(_aufgabe); _aufgabe = -1
+	wahl = ""
+	var d := daten()
+	var ort: Dictionary = d.get("orte", {}).get(karte, {})
+	var tag := minuten >= int(d.get("tag_von", 420)) and minuten < int(d.get("tag_bis", 1140))
+	var l: Array = ort.get("tag" if tag else "nacht", [])
+	if l.is_empty(): return
+	var cfg := ConfigFile.new()
+	cfg.load(MERKER)
+	var z := RandomNumberGenerator.new()
+	z.randomize()
+	var name_: String = Ortsblende.waehle(l, cfg.get_value("zuletzt", karte, ""), z)
+	var pfad := BILDER + name_ + ".bild"
+	if not FileAccess.file_exists(pfad): return
+	cfg.set_value("zuletzt", karte, name_)
+	cfg.save(MERKER)
+	wahl = pfad
+	_roh = null
+	_aufgabe = WorkerThreadPool.add_task(func():
+		var b := FileAccess.get_file_as_bytes(pfad)
+		var img := Image.new()
+		if img.load_jpg_from_buffer(b) == OK or img.load_png_from_buffer(b) == OK: _roh = img)
+
+static func _textur(pfad: String) -> Texture2D:
+	if _bild[0] == pfad: return _bild[1]
+	if pfad == wahl and _aufgabe >= 0:
+		WorkerThreadPool.wait_for_task_completion(_aufgabe)
+		_aufgabe = -1
+		if _roh: return ImageTexture.create_from_image(_roh)
+	return Zwischenbild._lade(pfad)
+
+## das Bild über die ganze Breite ab „oben“, weich ins Schwarz (null, wenn es nicht lädt)
+static func flaeche(pfad: String) -> Control:
+	var t := _textur(pfad)
+	if t == null: return null
+	_bild = [pfad, t]
+	var d := daten()
+	var b := TextureRect.new()
+	b.texture = t
+	b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = WEICH
+	var r: Array = d.get("rand", [0.16, 0.2])
+	m.set_shader_parameter("rand", Vector2(float(r[0]), float(r[1])))
+	b.material = m
+	var halter := Control.new()
+	halter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	halter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	halter.add_child(b)
+	# volle Breite, Höhe nach dem Seitenverhältnis des Bilds, obere Kante bei „oben“ der Schirmhöhe
+	halter.resized.connect(func():
+		b.position = Vector2(0, halter.size.y * float(d.get("oben", 0.36)))
+		b.size = Vector2(halter.size.x, halter.size.x * float(t.get_height()) / float(t.get_width())))
+	return halter
+
+## Name, Zierleiste (und Satz) in den Raum über dem Bild statt in die Mitte des Schirms
+static func kopf_oben(kopf: Control) -> void:
+	kopf.anchor_bottom = float(daten().get("oben", 0.36))
+	kopf.offset_bottom = 0.0
+
+## weicher Rand ringsum: die Helligkeit fällt zu allen vier Kanten ins Schwarz (Anteil der Breite, Höhe)
+const WEICH := """
+shader_type canvas_item;
+uniform vec2 rand = vec2(0.16, 0.2);
+void fragment() {
+	vec2 a = smoothstep(vec2(0.0), rand, UV) * smoothstep(vec2(0.0), rand, 1.0 - UV);
+	COLOR = texture(TEXTURE, UV);
+	COLOR.rgb *= a.x * a.y;
+}
+"""

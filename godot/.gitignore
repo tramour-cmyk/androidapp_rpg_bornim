@@ -7,6 +7,9 @@ daten/*
 !daten/held.json
 !daten/intro.json
 !daten/intro/
+# 4.5 Ladebilder je Ort (Chef 08.12.): selbst gerendert (tools/ladebild/ansichten.json), Quelle, nicht Bau
+!daten/ladebild.json
+!daten/ladebild/
 !daten/kartenblatt.json
 !daten/karte-*.bild
 !daten/land-*.bild

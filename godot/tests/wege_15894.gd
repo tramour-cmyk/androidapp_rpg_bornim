@@ -13,7 +13,8 @@
 #  1526    wer vorn Platz macht (außer Untoten und Krogg, die bleiben) (Reihe vorn → hinten, ein anderer hinten → vorn), weicht nur so
 #          weit, dass der Nachrücker vorbeikommt (Sokrates 24.11., 21:50, 1526 (b)): steht danach höchstens sein Umriss plus der des
 #          Nachrückers plus seine halbe Weglänge (Kapsel quer zum Weg, figur.weg_laenge) von seinem Punkt beim Tausch (ist sein erster
-#          Weg danach ein Angriff, zählt er nicht), wenn er nach dem Tausch zuerst gegangen ist
+#          Weg danach ein Angriff, zählt er nicht; ebenso nach eigenem Angriff ohne Weg oder eigenem Tausch nach vorn, 2188.4-Ü45),
+#          wenn er nach dem Tausch zuerst gegangen ist
 #  hinten  Rudel (Rolle „rudel“ nach Arena.rolle_jetzt: Wolf, Kobold, Ratten zu dritt; DESIGN-GEGNER.md 4 „die anderen stellen sich
 #          um den Helden“, Chef 26.11., 10:29): wer nach dem ersten Angriff der Begegnung wartet (steht, greift nicht an und hat nicht
 #          zuletzt angegriffen: der setzt sich ab und rückt im nächsten Zug der Gegner, 717.1 A), steht
@@ -23,6 +24,8 @@
 #          und Wege kommen aus der Ebene (Regelseite 5: Startplatz, Warten knapp außer Reichweite, Ausweichen); dass das Bild auf
 #          ihrem Punkt steht, prüft punkte_2147, die Regel selbst ebene_2188
 #  weicht  Rudel: wer wartet, geht nicht vom nächsten Helden weg, während ein anderer seiner Seite angreift (Anlauf oder Biss)
+#          (wer selbst angegriffen hat und sich danach absetzt, wartet nicht: Absetzen ist Regelseite 5, wie 1526 nach 2188.4-Ü45;
+#          Chef 08.12., 15:04 über Sokrates)
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/wege_15894.gd (Exit 0 = gut); WEGE=RATS,WOLVES nur diese;
 # WEGE_LOG=1 je Verstoß eine Zeile mit Bild, Figur, Bewegung.
 extends SceneTree
@@ -131,6 +134,9 @@ func _kampf(foe: String) -> void:
 				elif plaetze_vor[id].x == Mars.BACK and pl[id].x == Mars.FRONT:
 					nach_vorn.append(id)
 		plaetze_vor = pl.duplicate()
+		for id in nach_vorn:     # 2188.4-Ü45 (Sokrates 19:50): eigener Tausch nach vorn beendet das Platzmachen; sein Absetzen danach ist Regelseite 5
+			if tausch.has(id) and not tausch[id][2]:
+				tausch.erase(id)
 		if nach_hinten.size() == 1 and nach_vorn.size() == 1 and not String(kf.figures[nach_hinten[0]].fighter.monster.get("id", "")) in STUR:
 			var hf = kf.figures[nach_hinten[0]]
 			tausch[nach_hinten[0]] = [Vector2(hf.position.x, hf.position.z), bild, false,
@@ -141,7 +147,7 @@ func _kampf(foe: String) -> void:
 			var p2 := Vector2(p3.x, p3.z)
 			var blick := Vector2(sin(o.rotation.y), cos(o.rotation.y))
 			if not st.has(id):
-				st[id] = {"p": p2, "von": p2, "lauf": 0.0, "quer": 0.0, "heran": 0.0, "rueck": 0.0, "stur": 0.0, "ruhig": 0, "weicht": 0.0, "hinten_bei": -1}
+				st[id] = {"p": p2, "von": p2, "lauf": 0.0, "quer": 0.0, "heran": 0.0, "rueck": 0.0, "stur": 0.0, "ruhig": 0, "weicht": 0.0, "hinten_bei": -1, "nach_angriff": false}
 				continue
 			var s: Dictionary = st[id]
 			var d: Vector2 = p2 - s.p
@@ -155,6 +161,8 @@ func _kampf(foe: String) -> void:
 				s.rueck = 0.0
 				if s.ruhig == 1:
 					s.stur = 0.0
+				if s.ruhig >= 10:
+					s.nach_angriff = false     # weicht: steht wieder, das Absetzen nach dem eigenen Angriff ist vorbei
 				if not mars._ebene_an() and s.ruhig >= 10 and s.hinten_bei != n_angriff and angegriffen and _rudel(mars, o) and not o.gang in ["anlauf", "hin", "hieb"] and not o in greift and id != letzter:
 					var hh = _naechster_held(kf, o)
 					if hh != null:
@@ -175,8 +183,8 @@ func _kampf(foe: String) -> void:
 					tausch.erase(id)
 				continue
 			s.ruhig = 0
-			if tausch.has(id) and not tausch[id][2] and o.gang in ["anlauf", "hin"]:
-				tausch.erase(id)     # sein erster Weg nach dem Tausch ist ein Angriff, kein Platzmachen
+			if tausch.has(id) and not tausch[id][2] and o.gang in ["anlauf", "hin", "hieb"]:
+				tausch.erase(id)     # sein erster Weg nach dem Tausch ist ein Angriff, kein Platzmachen; auch ein Angriff ohne Weg (hieb, 2188.4-Ü45)
 			if tausch.has(id) and p2.distance_to(tausch[id][3]) > float(o.umriss_kapsel()[2]):
 				tausch[id][2] = true     # 717.1 A: er rückt in seinem Zug; geprüft wird, wo er nach dem ersten Weg steht
 			var flieht: bool = o.flieht or o.fighter.fled
@@ -229,11 +237,13 @@ func _kampf(foe: String) -> void:
 					s.heran = 0.0
 			var zu := Vector2(held.position.x, held.position.z) - p2
 			var weg_vom := zu.dot(d) < 0.0
+			if o.gang in ["anlauf", "hin", "hieb"]:
+				s.nach_angriff = true
 			# weicht: Rudel, wartet, während ein anderer angreift, und geht vom Helden weg
 			if _rudel(mars, o) and not o.gang in ["anlauf", "hin"] and greift.any(func(x): return x != o):
 				rudel_ids[foe + ":" + id] = true
 				pruef_weicht += 1
-			if _rudel(mars, o) and not o.gang in ["anlauf", "hin"] and greift.any(func(x): return x != o) and weg_vom:
+			if _rudel(mars, o) and not o.gang in ["anlauf", "hin"] and not s.nach_angriff and greift.any(func(x): return x != o) and weg_vom:
 				s.weicht += -zu.normalized().dot(d)
 				if s.weicht > RUECKEN_M and s.weicht + zu.normalized().dot(d) <= RUECKEN_M:
 					befund.weicht += 1
