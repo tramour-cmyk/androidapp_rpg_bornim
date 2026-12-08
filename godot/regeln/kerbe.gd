@@ -449,6 +449,9 @@ func zug_beginnen(f) -> bool:
 	f.gl.gewechselt = false
 	f.moved = false     # 1275: Tausch je Zug neu (der alte Kampf setzte das in _advance)
 	zaehler.zuege += 1
+	if _zustaende(f):     # Regeln des alten Kampfs (docs/entwurf/kerben-regeln.md 1–3): Gift, Brand, Blutung, Betäubung zu Zugbeginn
+		_marke(f, "", M_GESCHLAGEN, 99)
+		return false
 	if int(f.gl.betaeubt) > 0:
 		f.gl.betaeubt -= 1
 		_marke(f, "", M_GESCHLAGEN, 99)
@@ -465,6 +468,14 @@ func zug_beginnen(f) -> bool:
 	f.gl.minus = 0
 	f.gl.frei = frei(tempo_held(f.b))
 	return true
+
+
+## Zustände wie im alten Kampf (Mars._skip_to_choice, _tick): zu Beginn des eigenen Zugs schaden Gift, Brand und Blutung, jeder
+## Zustand zählt herunter, Betäubung kostet den Zug. true: der Zug fällt aus (betäubt, gefallen oder Kampf aus)
+func _zustaende(f: RefCounted) -> bool:
+	if not m.statuses or (f.status.is_empty() and f.stun_guard <= 0):
+		return false
+	return m._tick(f) or not f.standing() or m.outcome != "ONGOING"
 
 
 ## 930.7: die ersten [n] Kerben der Art [von] ("" jede, die nicht schon Asche ist) werden [zu]
@@ -1276,6 +1287,8 @@ func gegner_zug() -> void:
 		if f == null or m.outcome != "ONGOING":
 			return
 		if not g.standing():
+			continue
+		if _zustaende(g):     # Zustände wie im alten Kampf: vor dem Zug, auch vor der Flucht
 			continue
 		if m._flieht(g):     # 1589.2: fort erst, wenn die Gruppe seit der Ansage gehandelt hat (Mars, Zug des Gegners)
 			if m._flucht_bereit(g):
