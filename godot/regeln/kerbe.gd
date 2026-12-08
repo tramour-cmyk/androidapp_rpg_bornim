@@ -380,20 +380,34 @@ func _einrichten() -> void:
 			f.gl = {"kerben": 0, "frei": 0, "bereit": 0, "haltung": "", "minus": 0, "gold_da": int(f.b.get("stufe", 1)) >= _i("gold_ab_stufe"),
 				"gold_jetzt": false, "liegt": false, "betaeubt": 0, "marken": [], "gold_marke": false, "haltung_plan": ""}
 			continue
-		var herr = m.find(f.follows) if f.follows != "" else null
-		var art := art_von(f)
-		var boss: bool = herr == null and bool(f.b.get("boss", false))
-		f.gl = {"art": art, "herr": herr, "boss": boss, "kerben": gegner_kerben(boss), "lauert": 0, "kerben_bereit": 0,
-			"lauerte": false, "offen": false, "kraft": false, "plan": {}, "taeuscht": false, "erster": true, "tempo": tempo_gegner(art),
-			"chance": float(f.b.get("chance", 1.0)), "anfuehrer": herr == null,
-			"ueb": herr == null and bool(f.b.get("ueberfall", false)), "umr": herr == null and bool(f.b.get("umreissen", false)),
-			"stufe_lesen": lesestufe(held.b, art, boss) if held != null else 2}
+		var art := _gl_gegner(f)
 		var stufe := start
 		if art == "Goblin-Späher" and start > NAH and bool(w()["plan"].get("spaeher_weit", true)):
 			stufe = WEIT     # bleibt weit
 		if f.standing() and not m._ebene_an():     # 2188.4 (C): mit der Ebene gilt die Startaufstellung der Arena (6,3 m, Überfall 4 m)
 			stelle(f, stufe)
 	m.intents.clear()
+
+
+## Stand eines Gegners im Kerbensystem; gibt seine Art
+func _gl_gegner(f: RefCounted) -> String:
+	var held = _held()
+	var herr = m.find(f.follows) if f.follows != "" else null
+	var art := art_von(f)
+	var boss: bool = herr == null and bool(f.b.get("boss", false))
+	f.gl = {"art": art, "herr": herr, "boss": boss, "kerben": gegner_kerben(boss), "lauert": 0, "kerben_bereit": 0,
+		"lauerte": false, "offen": false, "kraft": false, "plan": {}, "taeuscht": false, "erster": true, "tempo": tempo_gegner(art),
+		"chance": float(f.b.get("chance", 1.0)), "anfuehrer": herr == null,
+		"ueb": herr == null and bool(f.b.get("ueberfall", false)), "umr": herr == null and bool(f.b.get("umreissen", false)),
+		"stufe_lesen": lesestufe(held.b, art, boss) if held != null else 2}
+	return art
+
+
+## Ein Gegner, der im Kampf dazukommt (der abgespaltene Schleim, Mars._gegenwirkung): Punkt und Stand; er plant mit der nächsten Runde
+func aufnehmen(f: RefCounted) -> void:
+	if not m.arena_punkte.has(f.id):
+		m.arena_punkte[f.id] = Arena.punkt(m, f)
+	_gl_gegner(f)
 
 
 ## Beginn des Kampfs (Mars.start im Kerbensystem): Überfall zuerst (Regel 4, werte.json „merkmale“ „ueberfall“), dann Runde 1
@@ -661,11 +675,12 @@ func aktion_fern(f) -> String:
 
 func _waffe(f) -> Dictionary:
 	var W := BrsKampf.w()
-	var gr := String(f.b.get("waffe", ""))
-	if gr == "":
-		gr = BrsKampf.waffe_held(f.b, f.weapon() if f.weapon() != null else f.hero.main)
+	var wf = f.weapon()
+	var zweite: bool = wf != null and wf != f.main_weapon()     # wie alt (Mars._brs_waffe): die gezogene Zweitwaffe mit ihrer eigenen Gruppe
+	var gr := BrsKampf.waffe_held(f.b, wf if wf != null else f.hero.main, zweite)
 	var wd: Dictionary = W["waffen"].get(gr, W["waffen"]["Faustkampf"]).duplicate()
 	wd.gruppe = gr
+	wd.zweite = zweite
 	return wd
 
 
@@ -1079,16 +1094,20 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		var zb: Dictionary = W["zauber"]["Funkenpfeil"]
 		f.sp -= int(zb["kosten"])
 		fert_name = String(zb["schule"])
-		grund = float(zb["schaden"]) + float(f.b.werte.get(BrsKampf.zauber_grundwert(fert_name), 0))
+		grund = (float(zb["schaden"]) + float(f.b.werte.get(BrsKampf.zauber_grundwert(fert_name), 0))) * m._zauber_faktor(f)     # 870.6: Zauberschaden der Ausrüstung
 		typ = zb.get("typ")
+		bonus += m._beistand(f)
 		m.casting = m.ZAUBER_FX.get(tun)
 		m._say(m.fmt(X.MSG72_CASTS, m.lang, [f.name(m.lang), m.ZAUBER_NAME[tun][m.lang]]), f.id)
 	else:
 		var wd := _waffe(f)
 		fert_name = String(wd.gruppe)
 		var gw = wd.get("grundwert")
-		grund = float(wd["schaden"]) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)
+		grund = float(wd["schaden"]) * (1.0 if wd.zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 		typ = wd.get("typ")
+		bonus += f.naechster + m._beistand(f)     # 870.5 wie alt: Finte, Ruhige Hand, Beistand
+		f.naechster = 0.0
+		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
 		if String(wd.get("art", "nah")) == "fern":
 			bonus += float(k["fernkampf_treffer_je_wahrnehmung"]) * float(f.b.werte.get("wahrnehmung", 0))
 	var fw := float(f.b.fert.get(fert_name, 0))
@@ -1103,12 +1122,16 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	bonus += _zustand_treffer(f, tun == "Z_FUNKEN")
 	var chance := Brs.trefferchance(fw, float(t.b.abwehr), bonus)
 	var z: float = m.dice.randf()
+	if tun == "Z_FUNKEN" and m.gegner_ohne_rettung and t.side == "FOES":     # Testmenü „Rettung nie“ wie alt (Mars._brs_zauber)
+		z = 0.0
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
 	m.casting = null
 	if z >= chance:
 		m._say(m.fmt(m.wolf(f, "MSG279_WOLFMISSES", "MSG72_MISSES"), m.lang, [f.name(m.lang), t.name(m.lang)]), f.id, t.id, 0, info, antwort)
 		return false
 	var krit := 0.0 if antwort else BrsKampf.krit_prozent(f.b.werte, fert_name, fw)
+	if not antwort and tun == WAFFE:
+		krit += float(f.b.get("zusatz", {}).get("krit", 0))     # 870.6: kritisch der Zusatzeigenschaften
 	var zg: float = m.dice.randf()
 	var zk: float = m.dice.randf() if krit > 0.0 else 1.0
 	var zs: float = m.dice.randf()
@@ -1117,16 +1140,16 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		zk = 0.0
 	info[7] = krit > 0.0 and zk * 100.0 < krit
 	var sch := Brs.schaden_roh(grund, fw, float(int(f.b.stufe) - int(t.b.stufe)), zg, zk, zs, krit)
-	sch *= float(t.b.get("schwaeche", {}).get(typ, 1.0)) if typ != null else 1.0
+	sch *= m._schwaeche(f, t, typ, info)     # wie alt: Faktor, beim ersten Mal die Zeile (870a 8 A)
 	sch *= faktor
 	sch *= m._schaden_faktor(f)     # wie alt: Geschwächt, Sättigung
 	var n := int(Brs.endschaden(sch, float(t.b.ruestung)))
+	m._vor_treffer(t, typ)     # 870.5: Wiedergänger bleibt nach Feuer oder Licht liegen
 	m._hurt(t, n, f.id, m.fmt(m.wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), m.lang, [f.name(m.lang), t.name(m.lang), n]), info, true)
 	if bool(info[7]) and tun == WAFFE:     # wie alt (Mars._brs_waffe): kritisch mit Klinge blutet, mit Wucht betäubt
 		var wf = f.weapon()
 		m._krit_folgen(f, t, wf if wf != null else f.hero.main)
-	if typ != null and String(typ) == "feuer" and m.outcome == "ONGOING":     # Regel 19: Funkenpfeil verbrennt das Netz
-		netz_verbrennt(f, t)
+	m._gegenwirkung(f, t, typ)     # 870.5 wie alt: Rudel flieht vor Feuer, Wildschwein rasend, Schleim teilt sich; Regel 19: Feuer verbrennt das Netz
 	return true
 
 
@@ -1208,6 +1231,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		var zg: float = m.dice.randf()
 		var zs: float = m.dice.randf()
 		var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor * anteil
+		sch *= m._gegenwirkung_schaden(g, t)     # 870.5 wie alt: rasend, Blutflügler gegen Blutende
 		sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
 		var n := int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz))
 		m._hurt(t, n, g.id, m.fmt(m.wolf(g, "MSG279_WOLFHITS", "MSG72_HITS"), m.lang, [g.name(m.lang), t.name(m.lang), n]), info, true)

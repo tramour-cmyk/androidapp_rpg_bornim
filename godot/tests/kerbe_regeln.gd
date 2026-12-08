@@ -27,7 +27,7 @@ func _initialize() -> void:
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
-	for t in [_zustaende, _krit, _zustand_wirkt]:
+	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -276,3 +276,141 @@ func _zustand_wirkt() -> void:
 		"geschwächter Gegner trifft schlechter und schlägt schwächer (%d → %d %%, %d → %d)" % [b[0], gs[0], b[1], gs[1]])
 	var gb := _biss(["BLIND"])
 	ok("7", gb[0] == b[0] - int(ung), "geblendeter Gegner schlägt mit Ungunst (%d → %d %%)" % [b[0], gb[0]])
+
+
+# ---------------------------------------------------------------- Ausrüstung, Finte, Beistand (30–33, 38, 82)
+
+func _zauberer() -> Mars.Fighter:
+	var h := _held({"zauber": ["Funkenpfeil"], "fert": {"Einhänder": 10, "Evokation": 10, "Ausweichen": 10}})
+	h.sp = 40
+	return h
+
+
+## Schaden eines sicheren Schlags [tun] gegen [id], nie kritisch; [vor] richtet Held und Kampf vorher
+func _schlag(tun: String, id: String, vor: Callable) -> int:
+	var h := _zauberer()
+	var m := _kampf(h, [id])
+	vor.call(h, m)
+	_treffer(1)
+	m.gk.held_schlag(h, m.all[1], tun, 0.0, 1.0, true)
+	_treffer(-1)
+	return m.all[1].max_hp - m.all[1].hp
+
+
+## Trefferchance in Prozent eines Hiebs
+func _chance(vor: Callable) -> int:
+	var h := _held()
+	var m := _kampf(h, ["goblin"])
+	vor.call(h, m)
+	m.gk.held_schlag(h, m.all[1], Kerbe.WAFFE)
+	return int(m._take_log().filter(func(x): return x.roll != null)[0].roll[3])
+
+
+func _ausruestung() -> void:
+	var nichts := func(_h, _m): pass
+	var a := _schlag(Kerbe.WAFFE, "goblin", nichts)
+	var guete := _schlag(Kerbe.WAFFE, "goblin", func(h, _m): h.b.waffe_faktor = 2.0)
+	ok("30", guete > a, "Güte der Waffe hebt den Schaden (%d → %d)" % [a, guete])
+	var z := _schlag("Z_FUNKEN", "goblin", nichts)
+	var zz := _schlag("Z_FUNKEN", "goblin", func(h, _m): h.b.zusatz = {"zauber": 100})
+	ok("32", zz >= 2 * z, "Zauberschaden der Ausrüstung hebt den Funkenpfeil (%d → %d)" % [z, zz])
+	# (31) kritisch der Zusatzeigenschaften
+	_treffer(1)
+	var h := _held()
+	var m := _kampf(h, ["goblin"])
+	h.b.zusatz = {"krit": 100}
+	m.gk.held_schlag(h, m.all[1], Kerbe.WAFFE)
+	ok("31", bool(m._take_log().filter(func(x): return x.roll != null)[0].roll[7]), "kritisch der Zusatzeigenschaften zählt")
+	ok("38", h.geschlagen, "der Held hat geschlagen (Hinterhalt nur als erster Schlag)")
+	_treffer(-1)
+	# (33) Finte, Ruhige Hand, Beistand
+	var c := _chance(nichts)
+	var h2 := _held()
+	var m2 := _kampf(h2, ["goblin"])
+	h2.naechster = 20.0
+	m2.gk.held_schlag(h2, m2.all[1], Kerbe.WAFFE)
+	var c2 := int(m2._take_log().filter(func(x): return x.roll != null)[0].roll[3])
+	ok("33", c2 == c + 20 and h2.naechster == 0.0, "der Zuschlag auf den nächsten Treffer zählt einmal (%d → %d %%)" % [c, c2])
+	var bei := int(Brs.lade()["zauber"]["Beistand"]["treffer"])
+	var c3 := _chance(func(x, _m): x.beistand = 2)
+	ok("33", bei != 0 and c3 == c + bei, "Beistand hebt die Trefferchance (%d → %d %%)" % [c, c3])
+	# (82) Testmenü „Rettung nie“: der Funkenpfeil trifft immer
+	Mars.gegner_ohne_rettung = true
+	var treffer := 0
+	for i in 20:
+		var hz := _zauberer()
+		var mz := _kampf(hz, ["goblin"], {"seed": 1 + i * 7919})
+		treffer += 1 if mz.gk.held_schlag(hz, mz.all[1], "Z_FUNKEN") else 0
+	Mars.gegner_ohne_rettung = false
+	ok("82", treffer == 20, "Rettung nie: der Funkenpfeil trifft immer (%d von 20)" % treffer)
+
+
+# ---------------------------------------------------------------- Schwäche und Gegenwirkungen (14, 41, 42)
+
+func _gegenwirkungen() -> void:
+	var G: Dictionary = Brs.lade()["gegenwirkung"]
+	_treffer(1)
+	# (41) Schwäche: Faktor und beim ersten Mal die Zeile
+	var h := _zauberer()
+	var m := _kampf(h, ["wolf"])
+	m.gk.held_schlag(h, m.all[1], "Z_FUNKEN", 0.0, 1.0, true)
+	var eins := _texte(m).filter(func(x): return "verwundbar" in x).size()
+	m.gk.held_schlag(h, m.all[1], "Z_FUNKEN", 0.0, 1.0, true)
+	ok("41", eins == 1 and _texte(m).filter(func(x): return "verwundbar" in x).is_empty(), "Schwäche wird beim ersten Mal genannt, danach nicht mehr")
+	# (42) Feuer vertreibt das Rudel, wenn der Leitwolf unter halbem Leben ist: Sieg ohne Lohn
+	var h2 := _zauberer()
+	var m2 := _kampf(h2, ["wolf"])
+	m2.all[1].hp = m2.all[1].max_hp / 2 - 1
+	m2.gk.held_schlag(h2, m2.all[1], "Z_FUNKEN", 0.0, 1.0, true)
+	ok("42", m2.all[1].fled and m2.outcome == "WON" and m2.kein_lohn, "Feuer vertreibt den halb toten Wolf: %s, ohne Lohn %s" % [m2.outcome, m2.kein_lohn])
+	# (42) Feuer macht das Wildschwein rasend, es schlägt härter
+	var h3 := _zauberer()
+	var m3 := _kampf(h3, ["boar"])
+	m3.gk.held_schlag(h3, m3.all[1], "Z_FUNKEN", 0.0, 1.0, true)
+	ok("42", m3.all[1].rasend and _texte(m3).any(func(x): return "rasend" in x), "Feuer macht das Wildschwein rasend")
+	var d := []
+	for rasend in [false, true]:
+		var hx := _held()
+		var mx := _kampf(hx, ["boar"])
+		mx.all[1].rasend = rasend
+		var vor := hx.hp
+		mx.gk.auf_held(mx.all[1], hx)
+		d.append(vor - hx.hp)
+	ok("42", d[1] > d[0] and absf(d[1] - d[0] * float(G["rasend_schaden"])) <= 1.0, "rasend schlägt es härter (%d → %d)" % [d[0], d[1]])
+	# (42) Feuer hält den Wiedergänger liegen
+	var h4 := _zauberer()
+	var m4 := _kampf(h4, ["zombie"])
+	m4.gk.held_schlag(h4, m4.all[1], "Z_FUNKEN", 0.0, 1.0, true)
+	ok("42", m4.all[1].kein_zaeh, "Feuer nimmt dem Wiedergänger die Zähigkeit")
+	# (42) Feuer ohne angesagtes Netz verbrennt die Seide der Spinne
+	var h5 := _zauberer()
+	var m5 := _kampf(h5, ["giant_spider"])
+	m5.gk.held_schlag(h5, m5.all[1], "Z_FUNKEN", 0.0, 1.0, true)
+	ok("42", m5.all[1].seide_weg and _texte(m5).any(func(x): return "Seide" in x), "Feuer verbrennt die Seide der Spinne")
+	# (42) Schnitt teilt den Schleim; der neue steht im Kerbensystem und handelt in der nächsten Runde
+	var h6 := _held()
+	var m6 := _kampf(h6, ["ochre_jelly"])
+	m6.gk.held_schlag(h6, m6.all[1], Kerbe.WAFFE, 0.0, 1.0, true)
+	var neu = m6.all[m6.all.size() - 1]
+	ok("42", m6.all.size() == 3 and neu.gl.has("plan") and m6.arena_punkte.has(neu.id) and _texte(m6).any(func(x): return "teilt sich" in x),
+		"der Schleim teilt sich (%d Kämpfer), der neue steht im Kerbensystem" % m6.all.size())
+	_nah(m6, h6, neu)
+	m6.gk.planen()
+	m6.gk.zug_beginnen(h6)
+	m6.gk.held_zug(h6, {"tun": Kerbe.WARTEN, "haltung": Kerbe.WEHR})
+	var vor6 := h6.hp
+	m6.gk.gegner_zug()
+	ok("42", m6.intents.has(neu.id) and h6.hp < vor6, "er sagt an und schlägt mit (Leben %d → %d)" % [vor6, h6.hp])
+	# (14) der Blutflügler saugt am Blutenden gieriger
+	var b := []
+	var zeile := false
+	for blutet in [false, true]:
+		var hx := _held()
+		var mx := _kampf(hx, ["stirge"])
+		if blutet:
+			hx.status["BLEED"] = 3
+		var vor := hx.hp
+		mx.gk.auf_held(mx.all[1], hx)
+		b.append(vor - hx.hp)
+		zeile = _texte(mx).any(func(x): return "wittert" in x)
+	ok("14", b[1] > b[0] and absf(b[1] - b[0] * float(G["blut_schaden"])) <= 1.0 and zeile, "der Blutflügler schlägt den Blutenden härter (%d → %d), Zeile" % [b[0], b[1]])

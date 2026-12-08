@@ -2978,6 +2978,9 @@ func _gegenwirkung(f: Fighter, t: Fighter, typ) -> void:
 		if _ebene_an() and not arena_punkte.has(g.id):     # 2188.4 Sichtung (ablesen_2188 SLUGS S5): sein Punkt steht ab jetzt fest
 			arena_punkte[g.id] = Arena.punkt(self, g)
 		_say(MSG870_GEGEN_SCHLEIM[lang], t.id, g.id)
+		if kerbe and gk != null:     # im Kerbenweg plant er mit der nächsten Runde (kerbe.gd aufnehmen)
+			gk.aufnehmen(g)
+			return
 		announce(g)
 		_say_announce(g)     # 986 (2): auch der abgespaltene Schleim sagt im Bericht an
 
