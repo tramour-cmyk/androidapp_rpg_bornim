@@ -3,7 +3,8 @@ extends SceneTree
 # Umlaufs (nach zwei Umlaeufen Vorlauf) der Abstand der Waffe zum verformten Koerper ohne die tragende Hand, die Faust am Ziel,
 # der Stabfuss am Boden. Braucht daten/held_*.bin (held_klassen.py) und daten/waffen/*.bin (waffen.py).
 # godot --headless --path godot -s res://tests/tragen_417.gd   -> „TRAGEN gut“ oder „FEHLER …“, Ende 0/1
-const FIGUREN := [["WIZARD", "quarterstaff"], ["FIGHTER", "greataxe"], ["ROGUE", "shortbow"]]
+# Tests sichten (Chef 08.12.): feste Faust an Stab und Bogen seit c6a8ab022b (tragen.gd:104, 157, 286; faust_weite nur in _faust_zu, 459) -> Weite nur ohne feste Faust, sonst 0; Figuren nach Herkunft (BrsHeld.fuer_spiel), Axt nur mit greataxe.bin (heute nicht gebaut)
+const FIGUREN := [["Zauberlehrling", "quarterstaff"], ["Wachsoldat", "greataxe"], ["Jägerkind", "shortbow"]]
 const FPS := 30.0
 const INNEN_ERLAUBT := 0.01     # m: tiefer darf kein Punkt der Waffe im Koerper stecken
 const FAUST_ERLAUBT := 0.04     # m: so weit darf die Faust neben ihrem Ziel liegen (die Waffe folgt der echten Faust; mehr hiesse: Arm ueberstreckt)
@@ -23,14 +24,14 @@ func _initialize() -> void:
 	var welt := Node3D.new()
 	root.add_child(welt)
 	var liste: Array = FIGUREN.slice(0, 1 if OS.get_cmdline_user_args().has("--knie") else 3)
-	if OS.get_cmdline_user_args().has("--fassungen"): liste.append(["FIGHTER", "greataxe", 0.0])   # 417 Runde 3: Fassung B (tragprobe.gd)
+	if OS.get_cmdline_user_args().has("--fassungen"): liste.append(["Wachsoldat", "greataxe", 0.0])   # 417 Runde 3: Fassung B (tragprobe.gd)
 	for e in liste:
 		if not HeldFigur.da(e[0]) or not FileAccess.file_exists("res://daten/waffen/%s.bin" % e[1]):
 			print("TRAGEN ohne %s oder %s" % [e[0], e[1]])
 			continue
 		var w := Node3D.new()
 		welt.add_child(w)
-		var m := HeldFigur.baue({"klasse": e[0], "volk": "HUMAN", "aussehen": HeldFigur.vorgabe(e[0]),
+		var m := HeldFigur.baue({"herkunft": e[0], "volk": "HUMAN", "aussehen": HeldFigur.vorgabe(e[0]),
 			"ausruestung": {"MAIN_HAND": {"base": e[1]}}}, [])
 		w.add_child(m)
 		var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
@@ -111,7 +112,11 @@ func _initialize() -> void:
 				+ (("; Blatt hoechstens %.2f nach oben, Blattmitte hoechstens %.0f cm ueber, %.0f cm hinter der Schulter" % [blatt_y, kopf_hoch * 100.0, kopf_hinten * 100.0]) if tr.art == "schulter" else "")])
 			if tr.art == "schulter" and tr.axt_haengt: pruefe(blatt_y < 0.0, "%s %s: Axtblatt zeigt nach oben (%.2f)" % [e[0], bew, blatt_y])
 			pruefe(innen_bilder == 0, "%s %s %s: Waffe in %d Bildern tiefer als %.0f cm im Koerper" % [e[0], e[1], bew, innen_bilder, INNEN_ERLAUBT * 100.0])
-			pruefe(weite_min > 0.025 and weite_max < 0.06, "%s %s: Faust %.1f bis %.1f cm weit (um den Schaft 2,5 bis 6)" % [e[0], bew, weite_min * 100.0, weite_max * 100.0])
+			var welche := tr.art if tr.art != "" else ("bogen" if tr.gang == "bogen" else "")   # Bogen läuft als Paket (Tragen „“, Gang „bogen“)
+			if welche in ["stab", "bogen"] and not Tragen.faust_daten(welche).is_empty():   # feste Faust (tragen.gd:104, 157, 286)
+				pruefe(weite_max == 0.0, "%s %s: feste Faust erwartet, aber am Schaft gesucht (Faust %.1f cm weit)" % [e[0], bew, weite_max * 100.0])
+			else:
+				pruefe(weite_min > 0.025 and weite_max < 0.06, "%s %s: Faust %.1f bis %.1f cm weit (um den Schaft 2,5 bis 6)" % [e[0], bew, weite_min * 100.0, weite_max * 100.0])
 			pruefe(faust <= FAUST_ERLAUBT, "%s %s: Faust %.1f cm neben dem Ziel" % [e[0], bew, faust * 100.0])
 			if tr.art == "stab" and bew == "Gehen":
 				pruefe(setzen >= 1, "%s: Stab im Gehen nie umgesetzt" % e[0])

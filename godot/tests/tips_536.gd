@@ -2,6 +2,7 @@
 # nachgebildete Maus) im MARS-Probekampf im Hochformat: auf „Angriff“ erscheint der Hinweis und es wird nicht angegriffen; ein kurzes
 # Tippen auf „Abwehr“ wirkt weiter; lang auf eine Ansage eines Gegners erscheint, was sie heißt und was hilft. Prüfung ohne Grafik.
 # Aufruf: im Ordner godot mit -s res://tests/tips_536.gd (Exit 0 = richtig)
+# Tests sichten (Chef 08.12.): seit 785.15 (c6c10a831d) setzt kampf_ui.gd:355 tip.visible jedes Bild aus tip_offen; Hinweis schließt mit ui.tip_schliessen() (kampf_ui.gd:1362)
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -79,7 +80,7 @@ func _lauf() -> void:
 			await process_frame
 		_soll(ui.tip.visible and ui.tip.text == Tips.ATTACK[0], "lang auf Angriff: Hinweis „%s…“" % ui.tip.text.left(40))
 		_soll(ui.pick == vorher and not kf.busy, "lang auf Angriff greift nicht an (Auswahl %s, busy %s)" % [ui.pick, kf.busy])
-	ui.tip.visible = false
+	ui.tip_schliessen()
 	# 2) kurz auf „Abwehr“ wirkt
 	b = _knopf(ui, "Abwehr")
 	if b != null:
