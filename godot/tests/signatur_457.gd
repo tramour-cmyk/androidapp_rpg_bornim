@@ -25,9 +25,14 @@ func _nah(a: float, b: float) -> bool:
 	return absf(a - b) < 0.0005 * maxf(1.0, absf(b))
 
 
-## Werte wie kampfort.gd _ink_licht vor 457.2
+## Werte wie kampfort.gd _ink_licht vor 457.2 (Tiefe, Lichtung); Bildbreite nach der heutigen Kamera
 func _alt(kf) -> Dictionary:
 	var bm: float = kf.get_viewport().get_visible_rect().size.x / (120.0 * kf.scene_rect().size.x / 412.0 / 1.75) * kf.cam.size / kf.base_size
+	# Tests sichten (Chef 08.12., 23:02: „Tusche bleibt so“): die Bildbreite folgt der heutigen Kampfkamera (Signatur.breite), der
+	# Vergleich mit der Rechnung vor 457.2 entfällt (vorher bm aus scene_rect und base_size, Bild an den Chef 08.12.)
+	var c: Camera3D = kf.cam
+	var d := maxf(-(c.global_transform.affine_inverse() * kf.to_global(kf._ground(0, 0))).z, 0.1)
+	bm = Signatur.breite(c, d, kf.get_viewport().get_visible_rect().size)
 	return {"breite_m": bm, "nah_bis": kf.d0 + 5.0, "nah_ab": kf.d0 - 6.0,
 		"hinten_ab": lerpf(0.05, 0.25, clampf((bm - 3.4) / (9.0 - 3.4), 0.0, 1.0))}
 
