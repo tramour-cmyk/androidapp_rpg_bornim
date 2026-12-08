@@ -158,7 +158,7 @@ CC0 1.0, Lizenz in den Paketen (License.txt) und auf der Quellseite geprüft am 
 | `step_earth_1–3` (zweite Runde) | 3202 „Footsteps on Gravels #3“, Schritte bei 2,81 / 3,46 / 4,84 s | Pierre, BigSoundBank, CC0 (Seite geprüft 14.10.2026) | https://bigsoundbank.com/footsteps-on-gravels-3-s3202.html |
 | `step_cobble_1–3` (zweite Runde) | 0606 „Step, Shoe on Stone Staircase“, Schritte bei 1,15 / 9,85 / 10,7 s | BigSoundBank, CC0 | https://bigsoundbank.com/search?q=footsteps |
 | `step_wood_1–3` | footstep_wood_000, _002, _003 | Kenney, Impact Sounds | https://kenney.nl/assets/impact-sounds |
-| `step_stone_1–3` | footstep_concrete_001, _003, _004 (tiefer, mit Höhlenhall) | Kenney, Impact Sounds | https://kenney.nl/assets/impact-sounds |
+| ~~`step_stone_1–3`~~ (bis 08.12.) | footstep_concrete_001, _003, _004 (tiefer, mit Höhlenhall); ersetzt in Runde 8 | Kenney, Impact Sounds | https://kenney.nl/assets/impact-sounds |
 
 ## Runde 7: Keuchen des Helden (95, `tools/klang/atem.py`)
 
@@ -316,3 +316,15 @@ Freesound, Vorschau (hq), alle CC0 1.0; Lizenz auf der Quellseite geprüft am 07
 | 452151 | metallic lid of pan rolling | kooust | `reifen_rollen_1–3` (tiefer gestimmt) | https://freesound.org/s/452151/ |
 | 775018 | Metal lid - Roll and fall | Vrymaa | `reifen_fall_1–3` (tiefer gestimmt) | https://freesound.org/s/775018/ |
 | 617521 | 2 young Women talking (Swiss German) | neilraouf | `frauen_gespraech_1–3` (dumpf, keine Worte zu verstehen) | https://freesound.org/s/617521/ |
+
+## Runde 8: 4.7 Schritte je Untergrund (08.12., `tools/klang/schritte_orte.py`, im Spiel: `step_forest_1–3`, `step_tallgrass_1–3`, `step_rubble_1–3`, `step_rug_1–3`, `step_stone_1–3`)
+
+Chef 08.12., 09:32 (über Sokrates): bauen wie vorgeschlagen, `step_stone` trocken. Alle BigSoundBank, Joseph Sardin, CC0 1.0 („CC0 (public domain)“ auf jeder Quellseite, geprüft 08.12.2026). Zuordnung Kachel → Klang in `godot/daten/klang/schritte.json`.
+
+| Klang im Spiel | Aufnahme(n) | Urheber, Paket | Quelle |
+|---|---|---|---|
+| `step_forest_1–3` | 0137 „Feet in Leaves #1“, Schritte bei 5,56 / 10,68 / 18,23 s; in Fassung 3 leise darunter 1301 „Steps on the Twigs“ bei 4,2 s | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/feet-in-leaves-s0137.html , https://bigsoundbank.com/steps-on-the-twigs-s1301.html |
+| `step_tallgrass_1–3` | 1843 „Running in the Tall Grass“, Tritte bei 3,83 / 4,46 / 5,60 s | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/running-in-the-tall-grass-s1843.html |
+| `step_rubble_1–3` | 0839 „Feet on Pebbles“, Schritte bei 3,07 / 8,37 / 9,70 s, zwei Halbtöne tiefer | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/feet-on-pebbles-s0839.html |
+| `step_rug_1–3` | 0373 „Feet (slipper on floor)“, Schritte bei 0,12 / 3,70 / 8,07 s, gedämpft | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/feet-slipper-on-floor-s0373.html |
+| `step_stone_1–3` (trocken) | 0606 „Step, Shoe on Stone Staircase“, Schritte bei 11,19 / 15,46 / 15,08 s, drei Halbtöne tiefer, ohne Hall | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/step-shoe-on-stone-staircase-s0606.html |

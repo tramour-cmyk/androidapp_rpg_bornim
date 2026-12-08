@@ -35,9 +35,8 @@ const TEPPICH_FADE_MS := 2000
 const STROEME := 8
 const KLICK := 0.35
 # Footsteps.kt
-const SCHRITT := 0.42
-const SCHRITT_RENNEN := 0.3
-const SCHRITT_TEPPICH := 0.6
+# 4.7: Schrittklang je Ortsart und Kachel, Pegel gehen/rennen und je Kachel aus daten/klang/schritte.json
+static var schritte := {}
 
 ## Szene -> Vorsilbe der Stücke (MusicLib); BOSS ohne boss_ancient_legend (nur Tempelszene)
 const VORSILBE := {"TITLE": "titel_", "VILLAGE": "dorf_", "FOREST": "wald_", "CAVE": "hoehle_", "BATTLE": "kampf_",
@@ -548,16 +547,26 @@ func _bald(ms: int, was: Callable) -> void:
 
 
 ## Footsteps.sound: Boden unter dem Helden
+static func schritt_tabelle() -> Dictionary:
+	if schritte.is_empty() and FileAccess.file_exists(ORDNER + "schritte.json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(ORDNER + "schritte.json"))
+		if j is Dictionary:
+			schritte = j
+	return schritte
+
+
+## 4.7 (74): der Schritt je Untergrund; die Karte geht vor ihrer Ortsart, "*" für alle übrigen Kacheln
 static func schritt_klang(art: String, karte_id: String, kachel: String) -> String:
-	if art == "CAVE":
-		return "step_stone"
-	if art == "INTERIOR":
-		return "step_cobble" if karte_id == "temple" else "step_wood"
-	match kachel:
-		"BRIDGE": return "step_wood"
-		"COBBLE": return "step_cobble"
-		"PATH", "DOOR", "CAVE_ENTRANCE": return "step_earth"
-	return "step_grass"
+	var t := schritt_tabelle()
+	var je: Dictionary = t.get("karte", {}).get(karte_id, t.get("art", {}).get(art, {}))
+	return String(je.get(kachel, je.get("*", "step_grass")))
+
+
+## 4.7: Pegel eines Schritts (gehen oder rennen, mal Faktor der Kachel, etwa Teppich)
+static func schritt_pegel(rennt: bool, kachel: String) -> float:
+	var t := schritt_tabelle()
+	var p: Dictionary = t.get("pegel", {})
+	return float(p.get("rennen" if rennt else "gehen", 0.3 if rennt else 0.42)) * float(t.get("boden", {}).get(kachel, 1.0))
 
 
 func _process(dt: float) -> void:
@@ -582,8 +591,7 @@ func _process(dt: float) -> void:
 		var z: String = _karte.zeichen(t)
 		var boden := String(_karte.kacheln.get(z, {}).get("name", ""))
 		var rennt := anim.current_animation.begins_with("Rennen")
-		effekt(schritt_klang(String(_karte.daten.get("art", "")), _karte.id, boden),
-			(SCHRITT_RENNEN if rennt else SCHRITT) * (SCHRITT_TEPPICH if boden == "RUG" else 1.0))
+		effekt(schritt_klang(String(_karte.daten.get("art", "")), _karte.id, boden), schritt_pegel(rennt, boden))
 	_phase = f
 
 

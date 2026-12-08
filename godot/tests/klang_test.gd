@@ -31,7 +31,8 @@ func _alles() -> void:
 	_pruef("Stück lädt", m is AudioStream)
 	var e = k._strom("sfx/click_1")
 	_pruef("Effekt lädt", e is AudioStream)
-	for id in ["click", "door", "coins", "pant_man", "pant_woman", "step_grass", "step_wood", "step_cobble", "step_earth", "step_stone"]:
+	for id in ["click", "door", "coins", "pant_man", "pant_woman", "step_grass", "step_wood", "step_cobble", "step_earth", "step_stone",
+			"step_forest", "step_tallgrass", "step_rubble", "step_rug"]:
 		_pruef("Aufnahmen " + id, k.liste.get("sfx", []).any(func(n): return String(n) == id + "_1"))
 	_pruef("Schritt Höhle", KlangS.schritt_klang("CAVE", "cave", "GRASS") == "step_stone")
 	_pruef("Schritt Tempel", KlangS.schritt_klang("INTERIOR", "temple", "FLOOR") == "step_cobble")
@@ -40,6 +41,15 @@ func _alles() -> void:
 	_pruef("Schritt Pflaster", KlangS.schritt_klang("TOWN", "village", "COBBLE") == "step_cobble")
 	_pruef("Schritt Weg", KlangS.schritt_klang("TOWN", "village", "PATH") == "step_earth")
 	_pruef("Schritt Gras", KlangS.schritt_klang("TOWN", "village", "GRASS") == "step_grass")
+	# 4.7: Waldboden, hohes Gras, Geröll und Knochen, Teppich (daten/klang/schritte.json)
+	_pruef("Schritt Waldboden", KlangS.schritt_klang("FOREST", "forest", "GRASS") == "step_forest")
+	_pruef("Schritt Waldweg", KlangS.schritt_klang("FOREST", "deep_forest", "PATH") == "step_forest")
+	_pruef("Schritt hohes Gras", KlangS.schritt_klang("FOREST", "deep_forest", "TALL_GRASS") == "step_tallgrass")
+	_pruef("Schritt Geröll", KlangS.schritt_klang("CAVE", "cave", "RUBBLE") == "step_rubble")
+	_pruef("Schritt Knochen", KlangS.schritt_klang("CAVE", "cave", "BONES") == "step_rubble")
+	_pruef("Schritt Teppich", KlangS.schritt_klang("INTERIOR", "inn", "RUG") == "step_rug")
+	_pruef("Schritt Pegel Teppich leiser", KlangS.schritt_pegel(false, "RUG") < KlangS.schritt_pegel(false, "WOOD_FLOOR"))
+	_pruef("Schritt Pegel rennen leiser", KlangS.schritt_pegel(true, "GRASS") < KlangS.schritt_pegel(false, "GRASS"))
 	# Keuchen (Panting.kt, PantingTest.kt): atemlos leer, dann im Stehen zurück bis Stamina.AGAIN (20 s für den vollen Vorrat)
 	var atem := []
 	var aus := 0.0

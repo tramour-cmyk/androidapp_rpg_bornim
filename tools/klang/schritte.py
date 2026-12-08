@@ -35,8 +35,10 @@ def finish(x, rms=-24): return norm(trim(highpass(x, 40), -55), -1.0, rms)
 if OUT == "--spiel":
     import subprocess
     sfx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "godot", "daten", "klang", "sfx")
-    names = {"gras": "step_grass", "erde": "step_earth", "pflaster": "step_cobble", "holz": "step_wood", "stein": "step_stone"}
+    # step_stone seit 4.7 (08.12.) trocken aus schritte_orte.py; hier nicht mehr überschreiben
+    names = {"gras": "step_grass", "erde": "step_earth", "pflaster": "step_cobble", "holz": "step_wood"}
     for name, takes in S.items():
+        if name not in names: continue
         for i, x in enumerate(takes):
             tmp = os.path.join(sfx, "_tmp.wav"); write(tmp, finish(x))
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "4",

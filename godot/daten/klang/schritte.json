@@ -1,0 +1,14 @@
+{
+  "_": "4.7 Schritte je Untergrund (74; Chef 08.12., 09:32 über Sokrates). Klang je Ortsart und Kachel, \"*\" für alle übrigen Kacheln; \"karte\" geht vor \"art\". Pegel: gehen, rennen; \"boden\" mal Pegel je Kachel. Lesen: klang.gd schritt_klang, _process.",
+  "pegel": {"gehen": 0.42, "rennen": 0.3},
+  "boden": {"RUG": 0.6},
+  "karte": {
+    "temple": {"*": "step_cobble"}
+  },
+  "art": {
+    "TOWN": {"*": "step_grass", "BRIDGE": "step_wood", "COBBLE": "step_cobble", "PATH": "step_earth", "DOOR": "step_earth", "CAVE_ENTRANCE": "step_earth"},
+    "FOREST": {"*": "step_forest", "TALL_GRASS": "step_tallgrass", "BRIDGE": "step_wood", "COBBLE": "step_cobble", "CAVE_ENTRANCE": "step_earth"},
+    "INTERIOR": {"*": "step_wood", "RUG": "step_rug"},
+    "CAVE": {"*": "step_stone", "RUBBLE": "step_rubble", "BONES": "step_rubble"}
+  }
+}
