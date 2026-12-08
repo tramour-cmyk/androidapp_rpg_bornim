@@ -410,6 +410,10 @@ func aufnehmen(f: RefCounted) -> void:
 	if not m.arena_punkte.has(f.id):
 		m.arena_punkte[f.id] = Arena.punkt(m, f)
 	_gl_gegner(f)
+	var held = _held()     # 986 (2) wie alt: auch der Neue sagt im Bericht an (einfacher Schlag, bis er mit der Runde plant)
+	f.gl.plan = {"gross": false, "art": "schlag", "zeigt_gross": false, "ziel": held.id if held != null else ""}
+	m.intents[f.id] = [_absicht(f.gl.plan), [f.gl.plan.ziel]]
+	m._say_announce(f)
 
 
 ## Beginn des Kampfs (Mars.start im Kerbensystem): Überfall zuerst (Regel 4, werte.json „merkmale“ „ueberfall“), dann Runde 1
