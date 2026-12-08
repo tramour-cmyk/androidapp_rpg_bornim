@@ -9,7 +9,8 @@ extends SceneTree
 # je Taetigkeit: Uhrzeit (Minuten), wer, Kachel des Helden; je Platz Sekunden Spielkamera, nah, Drehung nah (Grad)
 const TEILE := {"stand": {"uhr": 600, "wer": "bram", "held": Vector2i(17, 14), "spiel_s": 1.5, "nah_s": 3.5, "drehung": 180.0},
 	"reifen": {"uhr": 540, "wer": "pim", "held": Vector2i(19, 16), "spiel_s": 5.0, "nah_s": 10.0, "drehung": 120.0, "still": true},
-	"brunnen": {"uhr": 990, "wer": "liska", "held": Vector2i(19, 17), "spiel_s": 4.0, "nah_s": 11.0, "drehung": 150.0, "still": true}}
+	"brunnen": {"uhr": 990, "wer": "liska", "held": Vector2i(19, 17), "spiel_s": 4.0, "nah_s": 11.0, "drehung": 150.0, "still": true},
+	"gwenna": {"uhr": 990, "wer": "gwenna", "held": Vector2i(19, 17), "spiel_s": 1.0, "nah_s": 14.0, "drehung": 90.0, "still": true}}
 
 var schild: Label
 var STAND := OS.get_environment("STAND")
