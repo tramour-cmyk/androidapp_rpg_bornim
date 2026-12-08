@@ -97,7 +97,12 @@ func _freigabe() -> void:
 
 func _hiebe(m, o: Array) -> int:
 	var n := [0]
-	m.listener = func(e): if e.actor == "hero" and Mars.ist_angriff(e.roll): n[0] += 1
+	# Kerben an: act spielt die ganze Runde; gezählt wird bis zur Haltung oder zum ersten Gegner (ein Gegenschlag danach ist kein zweiter Hieb)
+	var gegner_dran := [false]
+	m.listener = func(e):
+		if str(e.get("cue")).begins_with("KERBE_HALTUNG") or (e.actor != null and m.by_id(String(e.actor)) != null and m.by_id(String(e.actor)).side == "FOES"):
+			gegner_dran[0] = true
+		if e.actor == "hero" and Mars.ist_angriff(e.roll) and not gegner_dran[0]: n[0] += 1
 	m.start()
 	m.act(o)
 	m.listener = Callable()

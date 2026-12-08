@@ -31,6 +31,8 @@ const AUTO := "auto"
 const WARTEN := "warten"
 const WAFFE := "waffe"
 const FLIEHEN := "fliehen"
+## Wurf aus der Tasche (Alchemistenfeuer, Weihwasser) als Tun (Regel 10, Tun: „Schlag, Schuss, Wurf …“)
+const WURF := "wurf"
 ## Ringausgang wie im alten Kampf (Mars.NONE, GOOD, PERFECT) -> Anteil des Schadens
 const ANTEIL := {"NONE": 1.0, "GOOD": 0.5, "PERFECT": 0.0}
 ## 930.7 (DESIGN-GLUT.md 8): Zustand eines Platzes im Bild (1266): frei, fürs Tun, vertieft, Haltung, geschlagen
@@ -507,7 +509,14 @@ func rest_nach_tun(f) -> int:
 
 ## Mars.act im Kerbensystem: [plan] des Zugs von [f] (vorschlag), dann weiter bis zur nächsten Wahl der Gruppe
 func handeln(f, plan: Dictionary) -> void:
-	held_zug(f, plan)
+	var angesagt: Array = m.flucht_offen.keys()     # 1589.2: Fluchten, die schon vor diesem Zug angesagt waren
+	if String(plan.get("tun", "")) == WURF:
+		_wurf(f, plan)
+	else:
+		held_zug(f, plan)
+	for k: String in angesagt:     # ein Zug der Gruppe nach der Ansage (Mars._next_turn); danach ist der Fliehende fort (gegner_zug)
+		if m.flucht_offen.has(k):
+			m.flucht_offen[k][1].erase(f.id)
 	if not _wartet.is_empty() and _wartet[0] == f:
 		_wartet.pop_front()
 	if m.outcome != "ONGOING":
@@ -526,6 +535,11 @@ func planen() -> void:
 	var held = _held()
 	for g in gegner():
 		g.gl.taeuscht = false
+		# 1589.2 (DESIGN-GEGNER.md 6) auch mit Kerben (Chef 08.12., 16:24 R4; ring_597 Kobold: „Flucht“ angesagt, dann großer Schlag):
+		# wer flieht, sagt es an wie Mars.announce, die Ansage bleibt bis zu seinem Zug (gegner_zug)
+		if m.arena_an and (m._flieht(g) or m._flucht_ansagen(g)):
+			g.gl.plan = {}
+			continue
 		var p := {"gross": false, "art": "schlag"}
 		var gl := int(g.gl.kerben)
 		var art: String = g.gl.art
@@ -560,14 +574,18 @@ func planen() -> void:
 		p.ziel = held.id if held != null else ""
 		g.gl.plan = p
 		g.gl.verlust_seit_ansage = 0     # Regel 19 Taumeln (1352a A): Verlust seit dieser Ansage
-		m.intents[g.id] = [_absicht(p), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
+		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
 
 
 ## Die Ansage im Bild des alten Kampfs (kampf_ui.gd _draw_intents), nach dem, was sie zeigt; nie brechbar über Schaden wie im
 ## alten Kampf (Brechen ist Regel 19)
-func _absicht(p: Dictionary) -> Dictionary:
+## [kraft]: der Schamane gab ihm Kraft, sein Schlag wird groß mit Ring, die Ansage zeigt ihn (R3, Chef 08.12., 16:24: „jeder Angriff
+## sichtbar“)
+func _absicht(p: Dictionary, kraft := false) -> Dictionary:
 	var a: Dictionary
-	match String(p.art):
+	match "kraft_erhalten" if kraft else String(p.art):
+		"kraft_erhalten":
+			a = m.I_HEAVY
 		"netz":
 			a = m.I_WEB
 		"lauern":
@@ -694,6 +712,8 @@ func plan_aus(f, o: Array) -> Dictionary:
 			return {"tun": String(o[1]), "ziel": String(t), "haltung": AUTO}
 		"drink":
 			return {"tun": WARTEN, "trank": String(o[1]), "trank_ziel": String(o[2]), "haltung": AUTO}
+		"throw":     # Kerben an (Chef 08.12., 16:24 R4): der Wurf war unbekannt und wurde zum Waffenhieb
+			return {"tun": WURF, "ding": String(o[1]), "ziel": String(o[2]), "haltung": AUTO}
 		"flee":
 			return {"tun": FLIEHEN}
 		"guard", "wait":
@@ -704,6 +724,22 @@ func plan_aus(f, o: Array) -> Dictionary:
 			waffe_vorweg(f)
 			return {"tun": WARTEN, "haltung": AUTO}
 	return vorschlag(f)
+
+
+## Wurf als Tun wie im alten Kampf (Mars._throw: Verbrauch, trifft immer, Wirkung nach Alchemie, Feuer setzt in Brand); kostet das
+## Tun, der Rest geht in die Haltung
+func _wurf(f, p: Dictionary) -> void:
+	var kerbe := int(f.gl.kerben)
+	var t = m.by_id(String(p.get("ziel", "")))
+	var ding := String(p.get("ding", ""))
+	var kosten := _i("tun")
+	if t == null or not t.standing() or kerbe < kosten or int(m.potions.get(ding, 0)) <= 0 or not (t in m.throw_targets(ding)):
+		_setze_haltung(f, kerbe, String(p.get("haltung", AUTO)))
+		return
+	_marke(f, M_FREI, M_TUN, kosten)
+	m._throw(f, ding, t)
+	if m.outcome == "ONGOING":
+		_setze_haltung(f, kerbe - kosten, String(p.get("haltung", AUTO)))
 
 
 ## 1266 (Befund Sokrates 15.11.: Trank über die Tasche beendete den Zug, gegen Regel 10 „Trank, Schlag und eine Haltung gehen in
@@ -987,6 +1023,9 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	var zg: float = m.dice.randf()
 	var zk: float = m.dice.randf() if krit > 0.0 else 1.0
 	var zs: float = m.dice.randf()
+	if not antwort and m.held_immer_krit and f == m.lead():     # Testmenü „Kritisch“ wie im alten Kampf (Mars._brs_waffe; Chef 08.12., 16:24 R4)
+		krit = 100.0
+		zk = 0.0
 	info[7] = krit > 0.0 and zk * 100.0 < krit
 	var sch := Brs.schaden_roh(grund, fw, float(int(f.b.stufe) - int(t.b.stufe)), zg, zk, zs, krit)
 	sch *= float(t.b.get("schwaeche", {}).get(typ, 1.0)) if typ != null else 1.0
@@ -1011,6 +1050,11 @@ func _gold(f, perfekt := false) -> void:
 ## zwei je Gegnerzug, Regel 9), Schaden nach Abzug. null: verfehlt; sonst der Anteil des Rings (1 ohne Ring)
 func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := true, schaden := true):
 	var W := BrsKampf.w()
+	if m._verraucht(g):     # Kerben an (Chef 08.12., 16:24 R4): Rauch wie im alten Kampf (Mars._strike, D4.1, 1222), der erste Schlag geht fehl
+		m.smoke_spent = true
+		g.has_hit = true
+		m._say(m.fmt(m.MSG1232_RAUCH, m.lang, [g.name(m.lang)]), g.id, t.id, 0, ["BRS", 0, 0, 0, false, 0, false, false])
+		return null
 	var wehr := false
 	if wehr_hilft and int(t.gl.bereit) > 0 and t.gl.haltung == WEHR:     # Regel 7: Wehr
 		t.gl.bereit -= 1
@@ -1047,7 +1091,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 			intent.ring = true
 			intent.wehr = wehr
 			intent.ring_faktor = _f("wehr_ring_faktor") if wehr else 1.0
-			var r := String(m._ring(react, t, intent))
+			var r := String(m.GOOD) if m._piloted(t) else String(m._ring(react, t, intent))     # R1 (Chef 08.12., 16:24): der Autopilot nimmt ihn gut, wie alt (Mars._lineup_attack)
 			anteil = float(ANTEIL.get(r, 1.0))
 			if anteil == 0.0:
 				_gold(t, true)
@@ -1152,6 +1196,10 @@ func gegner_zug() -> void:
 			return
 		if not g.standing():
 			continue
+		if m._flieht(g):     # 1589.2: fort erst, wenn die Gruppe seit der Ansage gehandelt hat (Mars, Zug des Gegners)
+			if m._flucht_bereit(g):
+				m._fort(g)
+			continue
 		var kerbe := int(g.gl.kerben)
 		g.gl.gs_im_weg = false
 		g.gl.abgebrochen = false
@@ -1182,6 +1230,8 @@ func gegner_zug() -> void:
 					if ab(x, f) < ab(a, f):
 						a = x
 				a.gl.kraft = true
+				var pa: Dictionary = a.gl.plan if not (a.gl.plan as Dictionary).is_empty() else {"gross": false, "art": "schlag", "zeigt_gross": false}
+				m.intents[a.id] = [_absicht(pa, true), m.intents.get(a.id, [null, [f.id]])[1]]     # R3: die Ansage zeigt den Ring
 				kerbe -= _i("gross_kosten")
 				m._say("", g.id, a.id, 0, null, false, false, "KERBE_KRAFT")
 			if kerbe >= 1 and m.dice.randf() < float(g.gl.chance):

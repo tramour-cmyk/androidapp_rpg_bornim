@@ -1209,7 +1209,8 @@ func autopilot_blocked(hp = null):
 		return ["Nicht gegen Bosse.", "Not against bosses."]
 	if h * 3 < l.max_hp:
 		return ["Unter einem Drittel seines Lebens.", "Below a third of its Life."]
-	if not easy() and intents.values().any(func(p): return p[0].strong):
+	# R1 (Chef 08.12., 16:24, docs/entwurf/raum-flucht.md): mit Kerben sperrt eine angesagte starke Absicht nicht, nur Boss und Leben
+	if not kerbe and not easy() and intents.values().any(func(p): return p[0].strong):
 		return ["Starke Absicht angekündigt.", "Strong intent announced."]
 	return null
 
