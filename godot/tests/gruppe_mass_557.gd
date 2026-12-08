@@ -209,7 +209,7 @@ func _runde(v2: bool) -> void:
 			if k.has("WEGWERFEN") and k.has("ABBRECHEN"):
 				pruefe("Wegwerfen ueber Abbrechen " + wo, k["WEGWERFEN"].get_global_rect().end.y <= k["ABBRECHEN"].get_global_rect().position.y + 1, "")
 			if g == schwert:
-				pruefe("Nebenhand da " + wo, k.has("NEBENHAND"), str(k.keys()))
+				pruefe("keine Nebenhand an einer Waffe (1291a D, Chef 16.11.) " + wo, not k.has("NEBENHAND"), str(k.keys()))
 				if k.has("NEBENHAND") and k.has("WEGWERFEN"):
 					var a: Rect2 = k["WEGWERFEN"].get_global_rect(); var b: Rect2 = k["NEBENHAND"].get_global_rect()
 					pruefe("Wegwerfen und Nebenhand eine Reihe, getrennt " + wo, absf(a.position.y - b.position.y) < 1 and b.position.x - a.end.x >= 8 * DP - 1, "%s / %s" % [a, b])
