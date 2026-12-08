@@ -51,6 +51,8 @@
     "lauern_arten": ["Kobold", "Grak"],
     "_anspringen": "Chef 08.12., 22:50 (4A; DESIGN-AKTIONSPUNKTE 340): der grosse Schlag dieser Arten heisst Anspringen und reisst um (merkmale umreissen: eine Kerbe weniger, naechster Angriff Ungunst); glut2.py kennt es nicht",
     "anspringen_arten": ["Wolf", "Grimmzahn"],
+    "_atemlos": "Chef 08.12., 22:50 (1A): wer atemlos in den Kampf rennt, beginnt den ersten Zug mit so vielen Kerben weniger (alt Initiative -25); A, bis 444 misst",
+    "atemlos_minus": 1,
     "plan": {"gross_nah": 0.35, "gross_nah_halb": 0.5, "gross_fern": 0.4, "prankenhieb": 0.5, "prankenhieb_kosten": 3,
       "schamane_heilen": 0.6, "schamane_heilen_unter": 0.6, "schamane_kraft": 0.35, "schamane_heilung": 8, "spaeher_weit": true},
     "_rechnung": "nur fuer die Rechnung (glut2.py, tests/kerbe_rechnung_930.gd), kein Spielwert: ein mittlerer Spieler am Ring perfekt, gut, daneben; am langsamen Ring der Wehr",

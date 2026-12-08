@@ -417,6 +417,8 @@ func beginnen(r: Callable) -> void:
 	react = r
 	_einrichten()
 	m._eroeffnung_zeilen()     # wie alt (Mars._opening): Leben zu Beginn, Zeilen „außer Atem“, „gut gestärkt“
+	if m.winded and m.lead() != null:     # Atemlos (Chef 08.12., 22:50 „1A“): der Held beginnt mit weniger Kerben
+		m.lead().gl.minus += _i("atemlos_minus")
 	m._smoke_bundle()
 	var foes: Array = m.all.filter(func(f): return f.side == "FOES")
 	# Gegner zuerst: Merkmal Überfall (Regel 4) oder Hinterhalt wie im alten Kampf (Mars.start, AMBUSHED)
@@ -1374,6 +1376,10 @@ func gegner_zug() -> void:
 		if m._flieht(g):     # 1589.2: fort erst, wenn die Gruppe seit der Ansage gehandelt hat (Mars, Zug des Gegners)
 			if m._flucht_bereit(g):
 				m._fort(g)
+			continue
+		if m.surprised.has(g.id):     # Von hinten (Chef 08.12., 22:50 „1A“) wie alt (Mars._skip_to_choice): der Überraschte setzt seinen Zug aus
+			m.surprised.erase(g.id)
+			m._say(m.fmt(m.MSG296_STILLSURPRISED, m.lang, [g.name(m.lang)]), g.id)
 			continue
 		if m._test_zug(g):     # 1020.2 C wie alt (Mars._foe_turn): der Probekampf erzwingt Reihe oder Flucht
 			return

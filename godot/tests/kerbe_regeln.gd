@@ -28,7 +28,7 @@ func _initialize() -> void:
 	for mo in tab.monsters:
 		monsters[mo.id] = mo
 	K0 = (Brs.lade()["kampf"] as Dictionary).duplicate()
-	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen, _anspringen]:
+	for t in [_zustaende, _krit, _zustand_wirkt, _ausruestung, _gegenwirkungen, _sonder, _eroeffnung, _haltungen, _ring, _erzwungen, _anspringen, _von_hinten]:
 		_treffer(-1)
 		t.call()
 	_treffer(-1)
@@ -605,3 +605,28 @@ func _anspringen() -> void:
 			ok("68", not bool(h.gl.liegt) and not log.any(func(e): return e.cue == "POUNCED"), "der perfekte Ring weicht dem Sprung aus")
 	Mars.test_gegnerzug = ""
 	Mars.test_erzwungen.clear()
+
+
+# ---------------------------------------------------------------- Von hinten, Atemlos (18, 19; Chef 08.12., 22:50 „1A“)
+
+func _von_hinten() -> void:
+	_treffer(1)
+	var h := _held()
+	var m := _kampf(h, ["wolf", "wolf"], {"start": true, "opening": "HERO_FIRST"})
+	for g in [m.all[1], m.all[2]]:
+		_nah(m, h, g)
+	var ansagen: bool = m.intents.has(m.all[1].id) and m.intents.has(m.all[2].id)
+	var t: Array = m.act(["KERBE", {"tun": Kerbe.WARTEN, "haltung": ""}]).map(func(e): return String(e.text))
+	ok("18", ansagen and h.hp == h.max_hp and t.filter(func(x): return "überrascht" in x).size() == 2,
+		"von hinten: beide Gegner setzen die erste Runde aus (Leben %d von %d), ihre Ansage stand" % [h.hp, h.max_hp])
+	ok("18", m.gk.runde == 2 and m.surprised.is_empty(), "danach Runde 2, keiner mehr überrascht")
+	m.act(["KERBE", {"tun": Kerbe.WARTEN, "haltung": ""}])
+	ok("18", h.hp < h.max_hp, "in der zweiten Runde schlagen sie (Leben %d)" % h.hp)
+	# (19) atemlos: der erste Zug mit weniger Kerben, danach voll
+	var h2 := _held()
+	var m2 := _kampf(h2, ["wolf"], {"start": true, "atemlos": true})
+	var W: Dictionary = Brs.lade()["kerbe"]
+	ok("19", int(h2.gl.kerben) == int(W["held"]) - int(W["atemlos_minus"]) and start_texte.any(func(x): return "keuchend" in x),
+		"atemlos: erster Zug mit %d statt %d Kerben, Zeile" % [int(h2.gl.kerben), int(W["held"])])
+	m2.act(["KERBE", {"tun": Kerbe.WARTEN, "haltung": ""}])
+	ok("19", int(h2.gl.kerben) == int(W["held"]), "im zweiten Zug wieder alle Kerben (%d)" % int(h2.gl.kerben))
