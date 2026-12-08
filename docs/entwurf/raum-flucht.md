@@ -1,6 +1,6 @@
 # Raum und Flucht: Regelseite (Entwurf)
 
-Stand 08.12., 10:10, Sitzung „Raum und Flucht“. Auftrag: `docs/PROJEKTPLAN.md` 83, Block „Raum, Flucht, Kamera“ (Chef 07.12.), Reihe (e) Schritt 1. **Nichts hier gilt, bevor der Chef es sagt.** Nur Doku; die Rechnung ist `tools/sim444/raum_flucht.py` (Formen und Prüfungen wie `godot/regeln/ebene.gd`: `kapsel_bei` 119, `im_rand` 163, `stellung_frei` 177, `schritt` 299, `flucht` 511; Zahlen aus `tools/sim444/werte.json`, Stand db3e212 vom 08.12.).
+Stand 08.12., 10:10, Sitzung „Raum und Flucht“. **Gebilligt (Chef 08.12., 10:20):** „Regelseite gut. 1: A, dazu: mehr Weg zurück gegen Kerben (je Kerbe 3 Schritte) wie überall, sonst kann ein schwer Gerüsteter nicht zurückweichen. 2: A. 3: ja, eigener Punkt nach Schritt 2. 4: ja zu beidem; Einkreisen sperrt die Flucht erst, wenn die Warnung sichtbar ist (Schritt 3/4). 5: ja. R1–R5 so, R3 ändert das Profil Kampf („Flucht steht immer zur Wahl“ fällt), mit meinem Wort. Schritt 2 bauen, Abnahme am Film. […] bau und teste mit Kerben an, den Schalter selbst legst du nicht um, das entscheide ich gesondert.“ Auftrag: `docs/PROJEKTPLAN.md` 83, Block „Raum, Flucht, Kamera“ (Chef 07.12.), Reihe (e) Schritt 1. Nur Doku; die Rechnung ist `tools/sim444/raum_flucht.py` (Formen und Prüfungen wie `godot/regeln/ebene.gd`: `kapsel_bei` 119, `im_rand` 163, `stellung_frei` 177, `schritt` 299, `flucht` 511; Zahlen aus `tools/sim444/werte.json`, Stand db3e212 vom 08.12.).
 
 ## 1. Rechnung in der Arena 14 × 10 m
 
@@ -47,7 +47,7 @@ Stand 08.12., 10:10, Sitzung „Raum und Flucht“. Auftrag: `docs/PROJEKTPLAN.m
 
 Folge: Zurückweichen über 3 Schritte plus Schuss passt nicht in 2,4 s. Gegen Wölfe (Maß F9) lohnt Zurückweichen kaum (oben), der Takt der Wolfsrunde bleibt also meist unberührt; die Zeit fällt gegen Langsame an, wo es kein Sollbild gibt. Flucht vorwärts: 3,5 m gehend 1,6 s, rennend 0,8 s (`heldfigur.gd` 71–72).
 
-## 2. Regeln (Vorschlag)
+## 2. Regeln (gebilligt Chef 08.12., 10:20)
 
 **R1 Zurückweichen ist freies Gehen nach hinten.** Der Held (und jeder Gefährte) geht im eigenen Zug Schritt für Schritt rückwärts, Blick zum nächsten Feind, gerade oder schräg; jeder Schritt in der Ebene geprüft (Formen, Rand, später Hindernisse), unterbrechbar wie jeder Weg (Wachschuss). Danach darf er im selben Zug handeln (DESIGN-KAMPF 336, Chef 12:28). Aus nah gilt zuerst Lösen (GLUT Regel 3: kostet 1 Kerbe, ein schneller naher Gegner setzt nach); die Schritte kommen aus dem Weg des Zugs. Das Bild spielt nur ab (Rückwärts aus UAL2, schon gebaut in 1589.3: `held_klassen.py` 1522 `RICHTUNGEN`, Lizenz CC0, `LISTE-BESTAND.md` 41, 61).
 - Ersetzt: „weit ist die letzte Stufe, wer weiter zurück will, flieht“ (AKTIONSPUNKTE 389, 410); „ein Schritt zurück kostet einen Punkt wie jedes Feld“ im Punktemodell (DESIGN-KAMPF 336); `loesen_schritte` 1 (`werte.json` 377–378, Vorschlag 2188.2, im Code ungenutzt). Lösen bleibt Kosten ohne eigenen Weg, wie GLUT Regel 3 schon sagt.
@@ -67,7 +67,7 @@ Folge: Zurückweichen über 3 Schritte plus Schuss passt nicht in 2,4 s. Gegen W
 
 **Befund (kein Bau):** Der Held flieht heute ohne Weg: nur die Probe Gewandtheit gegen den schnellsten Gegner, dann ist der Kampf aus (`mars.gd` 1741–1752). Die Ebene kennt seinen Fluchtweg nicht. Frage 3.
 
-## 3. Fragen an den Chef
+## 3. Fragen an den Chef (beantwortet 10:20, Wortlaut oben)
 
 1. **Wie weit weicht der Held zurück, solange es keine Draufsicht gibt (bis Schritt 4)?** A: ein Tipp „Zurückweichen“ geht den freien Weg (normal 3 Schritte, 2,1 m; schnell 6; langsam 0), danach ein Tun im selben Zug. B: ganzer Weg des Zugs (6/9/3 ohne Kerben), dann ist der Zug vorbei. **Rat A.** Spieler: ein Tipp, dann schießen oder zaubern, wie Chef 12:28. Taktik: Abstand kostet Weg, Rüstung (langsam) macht das Zurückweichen unmöglich, eine echte Wahl. Aufwand: gleich. Tempo: 1,4–1,6 s rückwärts, das Tun danach geht über die 2,4 s (F9), gegen Wölfe aber selten gewählt.
 2. **Der Söldner steht genau hinter dem Held** (y 0,35 beide, 1,9 m; `werte.json` 374). Gerade zurück geht nur 1 Schritt. A: der Held weicht um ihn herum (Winkel bis ±80° wie beim Ausweichen, `ebene.gd` 13), Rechnung 6–7 Schritte. B: der hintere Startpunkt rückt seitlich (Zahl in `werte.json`). **Rat A.** Keine neue Regel (Regelseite 2188 Abschnitt 5: Herumgehen erlaubt), kein neuer Startplatz, den Tests wie `arena_15892` und `abstand_567` erst wieder lernen müssten. Aufwand klein.
@@ -75,7 +75,15 @@ Folge: Zurückweichen über 3 Schritte plus Schuss passt nicht in 2,4 s. Gegen W
 4. **Sackgasse:** Gilt Einkreisen durch Feinde als Sackgasse (dann keine Flucht, heute geht sie)? Und kommt Prüfung samt Warnung erst mit Schritt 3 und 4, nicht in Schritt 2? **Rat ja zu beidem.** Durch Feinde kein Weg ist schon Regel; ein Eingekreister, der doch entkommt, widerspricht dem Bild. Vor Schritt 3 gibt es keine Ausgänge, die Warnung bräuchte die Draufsicht.
 5. **Ausgänge für alle:** Fliehen auch Gegner nur durch die Lücken? **Rat ja.** Eine Regel für beide Seiten, lesbar. Ein Fliehender braucht dann länger, bleibt aber bei „nach seinem nächsten Zug fort“ (DESIGN-GEGNER 6), weil der Fluchtweg keine Schrittgrenze hat; das Nachsetzen des Helden wird dadurch etwas leichter.
 
-## 4. Schritt 2 nach dem Wort des Chefs (Plan)
+## 4. Schritt 2 (gebaut, Zweig claude/raum-flucht-nq3b7m)
+
+- Ebene: `ebene.gd` `zurueckweichen` (je Schritt weg vom nächsten Feind, Blick zu ihm, Winkel bis ±80° um Verbündete, Rand als Wand) und `zurueck` für den Kampf.
+- Regel: `kerbe.gd` Plan „zurueck“ (Felder): erst freie Felder, dann je Feld eine Kerbe, je Feld `kerbe_weg_schritte` (3) Schritte; aus nah zuerst Lösen (Regel 3); danach das Tun. Ein Feld kostet nur, wenn ein Schritt davon ging. Keine neue Zahl.
+- Bedienung: Daumenmenü viertes Zeichen „zurück“, je Tipp ein Feld mehr bis zum Rest nach dem Tun, dann 0 (`kampf/kerbbild.gd`). Nur mit Kerben an (`werte.json` `kerbe.an` bleibt false, Chef entscheidet gesondert).
+- Bild spielt ab: Schritt „zurueck“ rückwärts mit dem Blick der Ebene, beim Held UAL2 Rueckwaerts gerade oder schräg (`HeldFigur.gang_wahl`, 1589.3), ohne die Bewegung wie bisher (`kampf/figur.gd` `_ebene_weg`).
+- Test `godot/tests/zurueck_raum.gd` (logik.txt, godot.yml).
+
+Alt (Plan vor dem Wort):
 
 - Ebene zuerst: `ebene.gd` `zurueckweichen(f, schritte)` nach R1 (Weite nach Frage 1, Umgehen nach Frage 2); `mars.gd` neue Handlung des Helden „zurück“; Zahlen nur in `werte.json`.
 - Roter Test zuerst (neuer Test `zurueck_*.gd`): Held weicht zurück, Weg wie Regel, Blick zum Gegner, nie über den Rand, nie in den Söldner; Gegenprobe Regel gebrochen → rot.
