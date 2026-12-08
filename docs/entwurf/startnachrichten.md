@@ -125,3 +125,57 @@ ABSCHLUSS (bevor du „fertig“ meldest)
 
 Melde dich zuerst mit Schritt 1 und 2 und dem Ergebnis, nicht mit einer Ankündigung.
 ```
+
+## 4. Tests sichten — jetzt startbar (Sokrates 08.12., 18:1x; Chef 09:48)
+
+```
+Du bist die Sitzung „Tests sichten“. Nenn dich in jeder Nachricht so: „**Tests sichten** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
+
+Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py, notiz.sh oder meldung.sh. Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat.
+
+PROFIL
+Lies und befolge diese Profile:
+- docs/profile/Tester.md
+- docs/profile/Technik.md
+- docs/profile/Werkzeug.md
+
+AUFTRAG: Alle Tests auf Aktualität sichten (Chef 08.12., 09:48: „Können wir die Tests mal alle auf Aktualität prüfen?“). Ziel: Jeder Test sichert etwas, das heute noch gilt, und jeder gültige Test läuft im vollen Lauf. Am Vormittag des 08.12. lagen in godot/tests 552 Testdateien, der volle Lauf (.github/workflows/godot.yml) rief 396 davon auf; zähle neu.
+Lies zuerst: .github/workflows/godot.yml, docs/PROJEKTPLAN.md (ganz, besonders 2.3), tools/t und tools/godot/logik.py (Kerntest), die Listen unten.
+
+VORGEHEN
+1. Bestand, nur lesen und laufen lassen, nichts ändern: Liste aller Tests mit Spalten: im vollen Lauf ja/nein, im Kerntest ja/nein, Ergebnis an origin/main (grün/rot/Abbruch/Zeit), was er sichert (ein Satz aus dem Kopfkommentar), Bezug (Vorgang, Projektplan-Punkt).
+2. Für jeden Test, der nicht im Lauf ist oder rot ist, ein Urteil mit Beleg (Datei:Zeile, Projektplan, Design-Datei):
+   a) gilt, gehört in den Lauf
+   b) gilt, aber der Test ist falsch (veraltete Regel, Name, Wert): wie anpassen
+   c) überholt (Regel oder Funktion gibt es nicht mehr): streichen
+   d) unklar: Frage an den Chef
+3. Fehlende Commits: Prüfe, ob Test- oder Spieländerungen der Zweige claude/{britta,dana,erna,ruth,zora}-2188.4-* auf main fehlen (456284740e fehlte, Projektplan 2.3 wege_15894). Manche sind bewusst „Versuch, nicht nach main“; nenne je Commit: schon auf main (anderer Hash), bewusst nicht, oder fehlt.
+4. Liefere docs/entwurf/tests-sichtung.md mit der Tabelle und einer kurzen Zusammenfassung (wie viele a/b/c/d, fehlende Commits). Melde dem Chef und halte an. Gestrichen, verschoben oder geändert wird nur mit seinem Wort.
+5. Nach seinem Wort: in kleinen Commits je Gruppe (a in den Lauf, b anpassen, c streichen), je mit vollem Lauf.
+
+GRENZEN
+- Nur auflisten, nicht urteilen:
+  - Auftrag „Bild rechnet nichts mehr selbst“ (2.3): biss_1284, wolf_mess_438, dreh_2065, drehschritt_2199, wege_15894 (Ausreißer RATS weicht).
+  - Kerbentests: die Sitzung „Raum und Flucht“ stellt Tests auf dem Zweig claude/kerben-an-1796726482 auf den Kerbenweg um (u. a. brs_kampf_478, handlungen_870, meldung_1305, eingebung_1296, kampfklang_939, kerbe_930, ring_597, einschuechtern_841, auto_945). Sichte gegen main, nenne aber, was dieser Zweig schon ändert.
+  - pim_verband_842 ist entschieden (Chef 08.12., 10:06, Option A, 4.3).
+- Die Sitzung „Kampf lesbar“ arbeitet in godot/kampf/kampf_ui.gd und kerbbild.gd (Raster entfernen, Test kampf_lesbar).
+- Ein Test wird nie geschwächt, nur damit er grün wird.
+- Spiel-Code fasst du nicht an. Findest du einen echten Fehler im Spiel, meldest du ihn, du behebst ihn nicht.
+- Der volle Lauf darf durch neu aufgenommene Tests nicht länger als die heutige Zeitgrenze des Jobs werden. Nenne die Laufzeit je Test.
+- Die Änderung an godot/project.godot aus dem Bau wird nie committet.
+
+ZWEIG, TEST, MAIN
+- Arbeite auf einem eigenen Zweig claude/tests-sichten-….
+- Kein Testbuild.
+- Bekannt rot: biss_1284, wolf_mess_438, dreh_2065, drehschritt_2199, pim_verband_842, wege_15894 (selten), punkte_2147 (urteile darüber).
+- Nach main kommt nur, was der Chef gebilligt hat, und nur nach grünem vollem Lauf (mit den bekannten Roten).
+
+ABSCHLUSS (bevor du „fertig“ meldest)
+- Projektplan: Stand je Punkt mit der Abnahme des Chefs (Wortlaut, Uhrzeit, Bild/Film/Build) und Commit auf main eintragen; Teilhaken setzen, wo der Chef abgenommen hat; was offen bleibt, als „offen“ dazuschreiben. Nur Doku, direkt auf main, [skip ci].
+- Funde außerhalb des Auftrags stehen im Projektplan beim passenden Punkt, nicht nur im Chat.
+- Bestand „In Gebrauch“ für jedes eingebaute Kaufteil nachgetragen.
+- Zweig ganz in main, nichts ungesichert außer der Änderung an godot/project.godot.
+- Dann melde in einer Nachricht: „archivierbar“, mit den Commits.
+
+Melde dich zuerst mit der Zusammenfassung des Bestands (Schritt 1, Zahlen), nicht mit einer Ankündigung.
+```
