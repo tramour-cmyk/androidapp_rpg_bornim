@@ -24,6 +24,8 @@
 #          und Wege kommen aus der Ebene (Regelseite 5: Startplatz, Warten knapp außer Reichweite, Ausweichen); dass das Bild auf
 #          ihrem Punkt steht, prüft punkte_2147, die Regel selbst ebene_2188
 #  weicht  Rudel: wer wartet, geht nicht vom nächsten Helden weg, während ein anderer seiner Seite angreift (Anlauf oder Biss)
+#          (wer selbst angegriffen hat und sich danach absetzt, wartet nicht: Absetzen ist Regelseite 5, wie 1526 nach 2188.4-Ü45;
+#          Chef 08.12., 15:04 über Sokrates)
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/wege_15894.gd (Exit 0 = gut); WEGE=RATS,WOLVES nur diese;
 # WEGE_LOG=1 je Verstoß eine Zeile mit Bild, Figur, Bewegung.
 extends SceneTree
@@ -145,7 +147,7 @@ func _kampf(foe: String) -> void:
 			var p2 := Vector2(p3.x, p3.z)
 			var blick := Vector2(sin(o.rotation.y), cos(o.rotation.y))
 			if not st.has(id):
-				st[id] = {"p": p2, "von": p2, "lauf": 0.0, "quer": 0.0, "heran": 0.0, "rueck": 0.0, "stur": 0.0, "ruhig": 0, "weicht": 0.0, "hinten_bei": -1}
+				st[id] = {"p": p2, "von": p2, "lauf": 0.0, "quer": 0.0, "heran": 0.0, "rueck": 0.0, "stur": 0.0, "ruhig": 0, "weicht": 0.0, "hinten_bei": -1, "nach_angriff": false}
 				continue
 			var s: Dictionary = st[id]
 			var d: Vector2 = p2 - s.p
@@ -159,6 +161,8 @@ func _kampf(foe: String) -> void:
 				s.rueck = 0.0
 				if s.ruhig == 1:
 					s.stur = 0.0
+				if s.ruhig >= 10:
+					s.nach_angriff = false     # weicht: steht wieder, das Absetzen nach dem eigenen Angriff ist vorbei
 				if not mars._ebene_an() and s.ruhig >= 10 and s.hinten_bei != n_angriff and angegriffen and _rudel(mars, o) and not o.gang in ["anlauf", "hin", "hieb"] and not o in greift and id != letzter:
 					var hh = _naechster_held(kf, o)
 					if hh != null:
@@ -233,11 +237,13 @@ func _kampf(foe: String) -> void:
 					s.heran = 0.0
 			var zu := Vector2(held.position.x, held.position.z) - p2
 			var weg_vom := zu.dot(d) < 0.0
+			if o.gang in ["anlauf", "hin", "hieb"]:
+				s.nach_angriff = true
 			# weicht: Rudel, wartet, während ein anderer angreift, und geht vom Helden weg
 			if _rudel(mars, o) and not o.gang in ["anlauf", "hin"] and greift.any(func(x): return x != o):
 				rudel_ids[foe + ":" + id] = true
 				pruef_weicht += 1
-			if _rudel(mars, o) and not o.gang in ["anlauf", "hin"] and greift.any(func(x): return x != o) and weg_vom:
+			if _rudel(mars, o) and not o.gang in ["anlauf", "hin"] and not s.nach_angriff and greift.any(func(x): return x != o) and weg_vom:
 				s.weicht += -zu.normalized().dot(d)
 				if s.weicht > RUECKEN_M and s.weicht + zu.normalized().dot(d) <= RUECKEN_M:
 					befund.weicht += 1
