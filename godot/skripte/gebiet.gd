@@ -377,17 +377,18 @@ static func kit_material(g: Gebiet) -> ShaderMaterial:
 # Schablone (Stencil) fuer die Tusche wie Probe Build 12: 1 = Blueten (ohne Linie, sonst schwarze Kaefer) und Buesche (eigene Linie), 2 = Held (feinere Linie)
 static var markiert := {}
 ## 4.3 (Chef 08.12.): Fels der Blutzahnhoehle mit R11-Fels (toon.gdshader FELS, Zahlen daten/hoehle_fels.json); fehlt das Paket, bleibt toon
-static var _fels: Shader
+static var _fels := {}
 static var _fels_daten: Dictionary
 static func fels(m: ShaderMaterial, teil: String) -> void:
 	if _fels_daten.is_empty(): _fels_daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/hoehle_fels.json"))
 	var tx: Dictionary = _fels_daten["texturen"]
 	for k in tx:
 		if not ResourceLoader.exists("res://addons/reeboo_surfaces/textures/%s.png" % tx[k]): return
-	if _fels == null:
-		_fels = Shader.new()
-		_fels.code = (m.shader as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define FELS")
-	m.shader = _fels
+	if not _fels.has(teil):
+		var sh := Shader.new()
+		sh.code = (m.shader as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define FELS" + ("\n#define FELS_BODEN" if teil == "grund" else ""))
+		_fels[teil] = sh
+	m.shader = _fels[teil]
 	for k in tx: m.set_shader_parameter(k, load("res://addons/reeboo_surfaces/textures/%s.png" % tx[k]))
 	var d: Dictionary = _fels_daten[teil]
 	for k in d: m.set_shader_parameter(k, Color(d[k][0], d[k][1], d[k][2]) if d[k] is Array else d[k])
@@ -867,6 +868,9 @@ func baue_leben() -> void:
 		# 492 (Abgleich, alt WorldScreen 2192-2202, 2315-2380): Staub im Lichtstrahl, Sporen ueber den Leuchtpilzen, immer
 		elif l["art"] == "staub": baue_schweben(at, Color(1.0, 0.97, 0.88), Vector3(0.3, 2.2, 0.3), 10, 0.025, 0.25)
 		elif l["art"] == "sporen": baue_schweben(at, Color(0.38, 0.95, 0.88), Vector3(0.45, 0.35, 0.45), 6, 0.03, 0.5)
+	if info.get("hoehle", false):   # 4.3: Funken, Staub, Nebel aus den Paketen (hoehleneffekte.gd)
+		if _fels_daten.is_empty(): _fels_daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/hoehle_fels.json"))
+		HoehlenEffekte.baue(self, info, _fels_daten)
 	gluehwuermchen = Gluehwuermchen.new(karte)   # 514: statt Teilchen nur an den Blumenbeeten („blumen“)
 	add_child(gluehwuermchen)
 

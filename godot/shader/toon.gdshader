@@ -187,12 +187,21 @@ void fragment() {
 #ifdef FELS
 	{
 		vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), w = drei_w(wn), p = wpos / fels_mass;
+#ifdef FELS_BODEN
+		vec4 r = texture(fels_tex, p.xz);   // Boden: nur von oben (2 statt 6 Lesungen)
+#else
 		vec4 r = drei(fels_tex, p, w);
+#endif
 		float f = (0.85 + 0.3 * r.a) * mix(1.0 - fels_hohl, 1.0, smoothstep(0.25, 0.55, r.g)) + fels_kante * smoothstep(0.15, 0.6, r.b);
 		vec4 rs = texture(fels_rausch, wpos.xz / 0.9);
 		float fl = mix(1.0, smoothstep(0.35, 0.75, texture(fels_rausch, wpos.xz / 5.0 + wpos.y * 0.13).b), fels_flecken);
 		f = mix(1.0, f, fl);
+#ifdef FELS_BODEN
+		vec3 tn = texture(fels_nrm, p.xz).xyz * 2.0 - 1.0;
+		vec3 n2 = normalize(mix(wn, normalize(vec3(tn.x * fels_tiefe + wn.x, abs(tn.z) * wn.y, tn.y * fels_tiefe + wn.z)), fl));
+#else
 		vec3 n2 = normalize(mix(wn, drei_n(p, wn, w), fl));
+#endif
 		float m = moos * smoothstep(0.55, 0.75, n2.y * 0.6 + rs.r * 0.45 - r.b * 0.15);
 		ALBEDO = mix(ALBEDO * f, moos_farbe * (0.7 + 0.6 * rs.a), m);
 		ALBEDO *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, nass, wpos.y)) * step(0.001, nass) * (1.0 - abs(wn.y)) * smoothstep(0.3, 0.6, rs.g);

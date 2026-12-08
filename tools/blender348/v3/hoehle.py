@@ -832,7 +832,7 @@ def fremd_netz(name, grenze=700):
     fuss = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
     FREMD[name] = ([(([q - fuss for q in pts]), cols) for pts, cols in roh], hi - lo)
     return FREMD[name]
-def setze(name, pos, dreh, hoehe=None, breite=None, liegt=False, ton=None, grenze=700, kipp=0.0):
+def setze(name, pos, dreh, hoehe=None, breite=None, liegt=False, ton=None, grenze=700, kipp=0.0, netz='Ding_'):
     """ein CC0-Teil an pos (cm, Boden), dreh Grad um z; Groesse nach Hoehe oder Breite; ton faerbt um (knochen, fels)"""
     r = fremd_netz(name, grenze)
     if not r: return
@@ -842,7 +842,7 @@ def setze(name, pos, dreh, hoehe=None, breite=None, liegt=False, ton=None, grenz
     if liegt: k = breite / max(gr.x, gr.z) if breite else k
     M = Matrix.Translation(pos) @ R @ Matrix.Scale(k, 4)
     if liegt: M = Matrix.Translation(Vector((0, 0, gr.y * k / 2))) @ M
-    P = part('Ding_' + stueck(int(pos.x // TS), int(-pos.y // TS)))
+    P = part(netz + stueck(int(pos.x // TS), int(-pos.y // TS)))   # Klein_: ohne Schatten (raumlicht.gd ohne_schatten)
     for pts, cols in flaechen:
         q = [M @ x for x in pts]
         if ton == 'knochen': cols = [mixc(KNOCHEN_D, KNOCHEN, 0.35 + 0.9 * (sum(c) / 3) ** 0.5) for c in cols]
@@ -859,7 +859,7 @@ def kiesel():
             pos = k['a'] + (k['b'] - k['a']) * (0.08 + 0.84 * t) + n_dir * ab
             pos.z = boden_z(pos.x, pos.y) - 1.5
             g = KI['groesse_cm'][0] + (KI['groesse_cm'][1] - KI['groesse_cm'][0]) * h1(c + i, r, 224) ** 2
-            setze(KI['teile'][int(h1(c, i, 225) * len(KI['teile']))], pos, 360 * h1(r, c + i, 226), breite=g, ton='fels', grenze=120)
+            setze(KI['teile'][int(h1(c, i, 225) * len(KI['teile']))], pos, 360 * h1(r, c + i, 226), breite=g, ton='fels', grenze=KI['dreiecke'], netz='Klein_')
             n_ += 1
     return n_
 def eckfels():
@@ -873,13 +873,13 @@ def eckfels():
                     ex = tx(c) if s2 == 'W' else tx(c + 1); ey = ty(r) if s1 == 'N' else ty(r + 1)
                     pos = Vector((ex + (14 if s2 == 'W' else -14), ey + (-14 if s1 == 'N' else 14), 0)); pos.z = boden_z(pos.x, pos.y) - 4
                     g = EF['groesse_cm'][0] + (EF['groesse_cm'][1] - EF['groesse_cm'][0]) * h1(c, r, 231)
-                    setze(EF['teile'][int(h1(r, c, 232) * len(EF['teile']))], pos, 360 * h1(c, r, 233), breite=g, ton='fels', grenze=300)
+                    setze(EF['teile'][int(h1(r, c, 232) * len(EF['teile']))], pos, 360 * h1(c, r, 233), breite=g, ton='fels', grenze=EF['dreiecke'], netz='Klein_')
                     n_ += 1
     return n_
 print('AUSBAU KIESEL', kiesel(), 'ECKFELS', eckfels())
 for d_ in AUSBAU['dinge']:
     pos = Vector((d_['x'] * TS, -d_['y'] * TS, 0)); pos.z = boden_z(pos.x, pos.y) - 0.5
-    setze(d_['teil'], pos, d_.get('dreh', 0), d_.get('hoehe_cm'), d_.get('breite_cm'), d_.get('liegt', False), d_.get('ton'))
+    setze(d_['teil'], pos, d_.get('dreh', 0), d_.get('hoehe_cm'), d_.get('breite_cm'), d_.get('liegt', False), d_.get('ton'), grenze=AUSBAU['dinge_dreiecke'])
 print('AUSBAU DINGE', len(AUSBAU['dinge']))
 print('LICHTER', len(LICHTER), 'TEILE', len(PARTS), 'WAENDE', len(WANDLISTE))
 
