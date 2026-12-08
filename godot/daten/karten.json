@@ -74,7 +74,7 @@
   "gehen": 1.838235294117647,
   "laufen": 3.676470588235294,
   "taetigkeiten": {
-    "_": "4.3 Leute am Markt (LISTE-IDEEN „Dorfbewohner mit Taetigkeit“): sechstes Feld im Tagesablauf. Je Tag nimmt die Person zufaellig einen der Plaetze (Chef 07.12., 21:0x: Varianz), steht dort still mit Blick, Grundbewegung (Schleifen von, bis) und Einschueben; weiter als abwenden_grad vom Blick weg (Held hinter ihr) steht sie normal. klang je Bewegung: [Klang, Pegel ganz nah, Tempo, nach s] (klang.gd laut_bei). Mit „runde“ (Pim, Reifen): von Punkt zu Punkt in „gang“ (Tempo Anteil des Rennens), am Punkt mit „faellt“ Aufheben, dann grund; „ding“: Reifen und Stock (reifen.gd)",
+    "_": "4.3 Leute am Markt (LISTE-IDEEN „Dorfbewohner mit Taetigkeit“): sechstes Feld im Tagesablauf. Je Tag nimmt die Person zufaellig einen der Plaetze (Chef 07.12., 21:0x: Varianz), steht dort still mit Blick, Grundbewegung (Schleifen von, bis) und Einschueben; weiter als abwenden_grad vom Blick weg (Held hinter ihr) steht sie normal. klang je Bewegung: [Klang, Pegel ganz nah, Tempo, nach s] (klang.gd laut_bei). Mit „runde“ (Pim, Reifen): von Punkt zu Punkt in „gang“ (Tempo Anteil des Rennens), am Punkt mit „faellt“ Aufheben, dann grund; „ding“: Reifen und Stock (reifen.gd). Klang der Grundbewegung bei jedem Wiederbeginn (Liska redet)",
     "stand": {
       "plaetze": [
         {
@@ -130,6 +130,31 @@
         "schlag_klang": ["knock",0.25,1.6]
       },
       "klang": {"Rennen":[["reifen_rollen",0.5,1.0,0.0]],"Aufheben":[["reifen_fall",0.55,1.0,0.0]]}
+    },
+    "gespraech_liska": {
+      "plaetze": [
+        {
+          "kachel": [16,15],
+          "blick": "RIGHT",
+          "grund": "Gesten",
+          "dazu": ["Ja_Nicken","Stehen_2","Ja_Nicken"]
+        }
+      ],
+      "schleifen": [2,3],
+      "abwenden_grad": 45,
+      "klang": {"Gesten":[["frauen_gespraech",0.3,1.0,0.3]]}
+    },
+    "gespraech_gwenna": {
+      "plaetze": [
+        {
+          "kachel": [17,15],
+          "blick": "LEFT",
+          "grund": "Arme_Verschraenkt",
+          "dazu": ["Kopf_Nein","Stehen_2","Kopf_Nein","Ruhe_Weinen"]
+        }
+      ],
+      "schleifen": [2,4],
+      "abwenden_grad": 45
     }
   },
   "tagesablauf": {
@@ -142,12 +167,13 @@
       [1320,10,29,0,false]
     ],
     "gwenna": [
-      [360,16,15,1,false], [540,8,24,2,false], [960,14,13,1,false], [1200,5,15,0,false],
-      [1320,5,15,0,true]
+      [360,16,15,1,false], [540,8,24,2,false], [960,17,15,0,false,"gespraech_gwenna"],
+      [1080,14,13,1,false], [1200,5,15,0,false], [1320,5,15,0,true]
     ],
     "liska": [
       [360,8,7,1,false], [600,25,8,0,false], [660,10,12,1,false], [900,8,10,1,false],
-      [1320,8,7,0,false], [1380,8,7,0,true]
+      [960,16,15,0,false,"gespraech_liska"], [1080,8,10,1,false], [1320,8,7,0,false],
+      [1380,8,7,0,true]
     ]
   },
   "karten": {

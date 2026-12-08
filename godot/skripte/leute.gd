@@ -692,7 +692,9 @@ func _process(dt: float) -> void:
 		laufe(dt)
 		return
 	if anim and not taetig.is_empty():   # 4.3: Grundbewegung der Taetigkeit, dazwischen je ein Einschub
-		if ruhe_bis < 0.0: ruhe_bis = taetig_grund_dauer()
+		if ruhe_bis < 0.0:
+			ruhe_bis = taetig_grund_dauer()
+			taetig_klang(pause)
 		ruhe_bis -= dt
 		if ruhe_bis <= 0.0:
 			var dazu: Array = taetig.get("dazu", []).filter(func(n): return anim.has_animation(String(n)))
@@ -703,6 +705,7 @@ func _process(dt: float) -> void:
 			else:
 				pause = String(taetig["grund"])
 				ruhe_bis = taetig_grund_dauer()
+				taetig_klang(pause)   # Liska redet weiter
 	elif anim and pause.begins_with("Stehen"):   # 397
 		if ruhe_bis < 0.0: ruhe_bis = anim.get_animation("Stehen").length * zufall.randi_range(2, 4)
 		ruhe_bis -= dt
