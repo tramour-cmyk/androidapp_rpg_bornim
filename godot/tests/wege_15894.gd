@@ -13,7 +13,8 @@
 #  1526    wer vorn Platz macht (außer Untoten und Krogg, die bleiben) (Reihe vorn → hinten, ein anderer hinten → vorn), weicht nur so
 #          weit, dass der Nachrücker vorbeikommt (Sokrates 24.11., 21:50, 1526 (b)): steht danach höchstens sein Umriss plus der des
 #          Nachrückers plus seine halbe Weglänge (Kapsel quer zum Weg, figur.weg_laenge) von seinem Punkt beim Tausch (ist sein erster
-#          Weg danach ein Angriff, zählt er nicht), wenn er nach dem Tausch zuerst gegangen ist
+#          Weg danach ein Angriff, zählt er nicht; ebenso nach eigenem Angriff ohne Weg oder eigenem Tausch nach vorn, 2188.4-Ü45),
+#          wenn er nach dem Tausch zuerst gegangen ist
 #  hinten  Rudel (Rolle „rudel“ nach Arena.rolle_jetzt: Wolf, Kobold, Ratten zu dritt; DESIGN-GEGNER.md 4 „die anderen stellen sich
 #          um den Helden“, Chef 26.11., 10:29): wer nach dem ersten Angriff der Begegnung wartet (steht, greift nicht an und hat nicht
 #          zuletzt angegriffen: der setzt sich ab und rückt im nächsten Zug der Gegner, 717.1 A), steht
@@ -131,6 +132,9 @@ func _kampf(foe: String) -> void:
 				elif plaetze_vor[id].x == Mars.BACK and pl[id].x == Mars.FRONT:
 					nach_vorn.append(id)
 		plaetze_vor = pl.duplicate()
+		for id in nach_vorn:     # 2188.4-Ü45 (Sokrates 19:50): eigener Tausch nach vorn beendet das Platzmachen; sein Absetzen danach ist Regelseite 5
+			if tausch.has(id) and not tausch[id][2]:
+				tausch.erase(id)
 		if nach_hinten.size() == 1 and nach_vorn.size() == 1 and not String(kf.figures[nach_hinten[0]].fighter.monster.get("id", "")) in STUR:
 			var hf = kf.figures[nach_hinten[0]]
 			tausch[nach_hinten[0]] = [Vector2(hf.position.x, hf.position.z), bild, false,
@@ -175,8 +179,8 @@ func _kampf(foe: String) -> void:
 					tausch.erase(id)
 				continue
 			s.ruhig = 0
-			if tausch.has(id) and not tausch[id][2] and o.gang in ["anlauf", "hin"]:
-				tausch.erase(id)     # sein erster Weg nach dem Tausch ist ein Angriff, kein Platzmachen
+			if tausch.has(id) and not tausch[id][2] and o.gang in ["anlauf", "hin", "hieb"]:
+				tausch.erase(id)     # sein erster Weg nach dem Tausch ist ein Angriff, kein Platzmachen; auch ein Angriff ohne Weg (hieb, 2188.4-Ü45)
 			if tausch.has(id) and p2.distance_to(tausch[id][3]) > float(o.umriss_kapsel()[2]):
 				tausch[id][2] = true     # 717.1 A: er rückt in seinem Zug; geprüft wird, wo er nach dem ersten Weg steht
 			var flieht: bool = o.flieht or o.fighter.fled
