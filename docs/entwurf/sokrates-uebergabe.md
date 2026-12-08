@@ -31,3 +31,6 @@
 
 ## Offen beim Chef
 - nichts Dringendes; nächste Sitzung erst, wenn eine fertig ist (höchstens vier gleichzeitig).
+
+## Merken für später (nicht im laufenden Projekt)
+- Webseite (Chef 08.12., 10:5x): Auswahl der Ladebilder (4.5) als Galerie auf bornwire.de, Seite zum Spiel. Erst nach Abnahme der Bilder; vorher je Kaufpaket im Bild belegen, dass Werbebilder aus eigenen Renderings erlaubt sind (Regel 6).
