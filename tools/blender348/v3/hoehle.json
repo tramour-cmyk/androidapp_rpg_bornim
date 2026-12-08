@@ -57,14 +57,14 @@
  "dinge": [
   {
    "teil": "Barrel_Dark",
-   "x": 19.7,
+   "x": 19.81,
    "y": 15.3,
    "dreh": 10,
-   "hoehe_cm": 80
+   "hoehe_cm": 68
   },
   {
    "teil": "Bag_2",
-   "x": 19.72,
+   "x": 19.82,
    "y": 15.82,
    "dreh": -30,
    "hoehe_cm": 52
@@ -72,7 +72,7 @@
   {
    "teil": "Vase_Rubble_Small",
    "x": 18.3,
-   "y": 16.75,
+   "y": 16.8,
    "dreh": 40,
    "breite_cm": 45
   },
@@ -132,16 +132,9 @@
    "ton": "knochen"
   },
   {
-   "teil": "Cage_Large",
-   "x": 7.55,
-   "y": 7.45,
-   "dreh": 15,
-   "hoehe_cm": 135
-  },
-  {
    "teil": "Skull_Top",
-   "x": 7.55,
-   "y": 7.5,
+   "x": 7.8,
+   "y": 7.2,
    "dreh": 90,
    "hoehe_cm": 16,
    "ton": "knochen"
@@ -155,25 +148,26 @@
   },
   {
    "teil": "Bucket_Wooden_2",
-   "x": 5.6,
-   "y": 13.25,
+   "x": 7.82,
+   "y": 13.3,
    "dreh": 20,
    "hoehe_cm": 40
   },
   {
-   "teil": "Vase_Rubble_Medium",
-   "x": 10.15,
+   "teil": "Vase_Rubble_Small",
+   "x": 10.13,
    "y": 13.6,
    "dreh": 70,
-   "breite_cm": 50
+   "breite_cm": 32
   },
   {
    "teil": "Vase_Rubble_Small",
-   "x": 11.85,
+   "x": 11.86,
    "y": 9.3,
    "dreh": 10,
-   "breite_cm": 40
+   "breite_cm": 32
   }
  ],
- "dinge_dreiecke": 400
+ "dinge_dreiecke": 400,
+ "_dinge": "4.3 (Chef 08.12.: passierbar bleiben): alles ueber Knoechelhoehe steht im aeusseren Streifen der Randkachel an der Wand, nie in der Kachelmitte, wo der Held geht; Kaefig entfallen (stand mitten auf 7/7)"
 }

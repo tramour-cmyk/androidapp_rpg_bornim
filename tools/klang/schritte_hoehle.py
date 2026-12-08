@@ -1,7 +1,7 @@
 """
 4.3 Blutzahnhöhle ausbauen (Chef 08.12., 19:4x: Schritte im Wasser und auf Knochen „Gerne“): Schritte in den Pfützen der Höhle
 (karten.json cave „pfuetzen“) und auf Knochen (Kachel BONES, bisher step_rubble). Je drei Fassungen aus verschiedenen Stellen der
-Aufnahmen, ohne Hall (den gibt der Raumklang der Höhle, 4.7). Alle CC0, BigSoundBank (Joseph Sardin), Quellen in QUELLEN.md „Runde 9“.
+Aufnahmen, ohne Hall (den gibt der Raumklang der Höhle, 4.7). Alle CC0, BigSoundBank (Joseph Sardin), Quellen in QUELLEN.md „4.3 Schritte in der Höhle“. Raumfassung: tools/klang/raum.py step_puddle step_bones (nur cave behalten).
 
     python3 tools/klang/schritte_hoehle.py <ordner mit bsb_0495/0596/0839.mp3> <ziel>    # WAV-Proben und Gänge
     python3 tools/klang/schritte_hoehle.py <ordner …> --spiel                           # nach godot/daten/klang/sfx

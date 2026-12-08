@@ -562,6 +562,13 @@ static func schritt_klang(art: String, karte_id: String, kachel: String) -> Stri
 	return String(je.get(kachel, je.get("*", "step_grass")))
 
 
+## 4.3: Pfuetzen der Hoehle stehen in karten.json „pfuetzen“ (keine eigene Kachel; JSON-Zahlen kommen als float)
+static func ist_pfuetze(daten: Dictionary, t: Vector2i) -> bool:
+	for p in daten.get("pfuetzen", []):
+		if int(p[0]) == t.x and int(p[1]) == t.y: return true
+	return false
+
+
 ## 4.7: Pegel eines Schritts (gehen oder rennen, mal Faktor der Kachel, etwa Teppich)
 static func schritt_pegel(rennt: bool, kachel: String) -> float:
 	var t := schritt_tabelle()
@@ -590,6 +597,7 @@ func _process(dt: float) -> void:
 		var t: Vector2i = _karte.pos_kachel(_held.position)
 		var z: String = _karte.zeichen(t)
 		var boden := String(_karte.kacheln.get(z, {}).get("name", ""))
+		if ist_pfuetze(_karte.daten, t): boden = "PFUETZE"
 		var rennt := anim.current_animation.begins_with("Rennen")
 		effekt(schritt_klang(String(_karte.daten.get("art", "")), _karte.id, boden), schritt_pegel(rennt, boden))
 	_phase = f

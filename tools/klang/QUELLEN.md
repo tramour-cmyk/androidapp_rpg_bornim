@@ -330,3 +330,12 @@ Chef 08.12., 09:32 (über Sokrates): bauen wie vorgeschlagen, `step_stone` trock
 | `step_stone_1–3` (trocken) | 0606 „Step, Shoe on Stone Staircase“, Schritte bei 11,19 / 15,46 / 15,08 s, drei Halbtöne tiefer, ohne Hall | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/step-shoe-on-stone-staircase-s0606.html |
 
 Raumfassungen der Schritte (4.7, Chef 08.12.: Schritte hallen im Raum): `raum/<cave|hall|tavern|room>/step_*` aus den Schritten oben mit `tools/klang/raum.py` (Rechnung wie Room.kt der alten Fassung), keine neue Aufnahme.
+
+## 4.3 Schritte in der Höhle: Pfütze und Knochen (08.12., `tools/klang/schritte_hoehle.py`, im Spiel: `step_puddle_1–3`, `step_bones_1–3`)
+
+Chef 08.12. (Hörprobe `docs/entwurf/4.3-hoehle/klang/`): „Also die Hörproben sind okay“. Alle BigSoundBank, Joseph Sardin, CC0 1.0 („CC0 (public domain)“ auf der Quellseite, geprüft 08.12.2026). Pfützen: Kacheln in `karten.json` cave „pfuetzen“ (klang.gd `ist_pfuetze`), Knochen: Kachel BONES. Raumfassung nur `raum/cave` (`tools/klang/raum.py step_puddle step_bones`).
+
+| Klang im Spiel | Aufnahme(n) | Urheber, Paket | Quelle |
+|---|---|---|---|
+| `step_puddle_1–3` | 0495 „Steps in the Mud“, Schritte bei 0,12 / 1,26 / 2,52 s, Schlamm unten weg (Hochpass 180 Hz) | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/sound-s0495.html |
+| `step_bones_1–3` | 0839 „Feet on Pebbles“ wie `step_rubble`, darunter leise 0596 „Bones cracking #1“ bei 3,88 / 5,52 / 8,92 s | Joseph Sardin, BigSoundBank, CC0 | https://bigsoundbank.com/feet-on-pebbles-s0839.html , https://bigsoundbank.com/sound-s0596.html |

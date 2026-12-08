@@ -46,7 +46,8 @@ FORMAT = b'format 3'   # 3: je Block ein Zweig, mit EINGABEN
 BLOECKE = {
     'figur': dict(schritt='Modelle bauen', skripte=['v3/tex.py', 'v3/held3.py', 'v3/rig.py'], braucht=[], kauf=True, karten=False,
                   marken=('start', 'figur')),
-    'dorf': dict(schritt='Modelle bauen', skripte=['v3/tex.py', 'v3/dorf.py', 'v3/raum.py', 'v3/hoehle.py'], braucht=[], kauf=False, karten=True,
+    # 4.3 (08.12.): hoehle.py setzt Teile aus dem gekauften Fantasy Props MegaKit [Source] (CC0, $KAUF), darum kauf=True
+    'dorf': dict(schritt='Modelle bauen', skripte=['v3/tex.py', 'v3/dorf.py', 'v3/raum.py', 'v3/hoehle.py'], braucht=[], kauf=True, karten=True,
                  marken=('figur', 'dorf')),
     'klassen': dict(schritt='Held je Klasse', skripte=None, braucht=['figur'], kauf=True, karten=False, marken=('vor_klassen', 'klassen')),
     # 1115 (Diogenes D191.5: „Leute bauen“ 9–11 min in jedem Lauf, nie abgelegt): die Leute des Dorfs (held3 FIGUR=<id>, rig, je
