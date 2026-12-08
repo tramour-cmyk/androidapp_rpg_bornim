@@ -92,3 +92,5 @@ for p in 276/276882_3207172 481/481890_2524442 452/452151_1842841 775/775018_139
     f="fs_$(basename "$p" | cut -d_ -f1).mp3"
     [ -s "$f" ] || { curl -sSfL -m 300 -A "Mozilla/5.0" -o "$f" "https://cdn.freesound.org/previews/$p-hq.mp3"; sleep 3; }
 done
+# Runde 8 (4.7 Schritte je Untergrund, 08.12.): BigSoundBank (CC0)
+for n in 0137 1301 1843 0839 0373 0606; do get "https://bigsoundbank.com/UPLOAD/mp3/$n.mp3" "bsb_$n.mp3"; done
