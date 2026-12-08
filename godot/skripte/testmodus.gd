@@ -715,7 +715,8 @@ const LAGE_EROEFFNUNGEN := ["NORMAL", "AMBUSHED", "HERO_FIRST"]
 const LAGE_SCHLUESSEL := ["station", "ort", "uhr", "merker", "stufe", "vorraete", "einmaliges", "probe", "held", "herkunft", "volk", "pstufe",
 	"waffe", "neben", "ruestung", "soeldner", "tasche", "leben", "zeit", "zug", "ausweichen", "eroeffnung", "kampfort", "ruhig",   # 542: ruhig = Monster beachten nicht
 	"auftrag", "unerkundet",   # 785.8 (Fund t286.6): auftrag=<id> angenommen, nicht erledigt; unerkundet=<karte> ohne Erkundetes
-	"unsterblich", "schnell", "kerben"]   # 1480: Lage verlangt den Schalter; ohne den Schlüssel schaltet „Lage herstellen“ ihn aus
+	"unsterblich", "schnell", "kerben", "zustand"]   # 1480: Lage verlangt den Schalter; ohne den Schlüssel schaltet „Lage herstellen“ ihn aus
+# 3.5 (Testbuild 308): zustand=<Punkte 0–100> setzt alles Angelegte, das abnutzt, auf diese Zustandspunkte
 
 ## Minuten seit Mitternacht aus „HH:MM“ (oder „HH“), -1 bei falscher Form
 static func lage_uhr(s: String) -> int:
@@ -746,6 +747,7 @@ static func lage_fehler(l: Dictionary) -> Array:
 			if not ids.has(w.trim_prefix("+").trim_prefix("-")): f.append("merker %s unbekannt" % w)
 	for k in ["stufe", "pstufe"]:
 		if l.has(k) and not String(l[k]).is_valid_int(): f.append("%s=%s keine Zahl" % [k, l[k]])
+	if l.has("zustand") and not (String(l["zustand"]).is_valid_int() and int(l["zustand"]) >= 0 and int(l["zustand"]) <= 100): f.append("zustand=%s: Zahl 0 bis 100" % l["zustand"])
 	if l.has("auftrag"):
 		var ids := Auftraege.alle().map(func(j_): return String(j_["id"]))
 		for w in String(l["auftrag"]).split(",", false):

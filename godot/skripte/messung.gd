@@ -72,6 +72,27 @@ static func figur(name: String) -> void:
 	figuren.append([name, teile.duplicate()])
 	teile = {}
 
+# 4.1 „Weiter“ zeigt nichts (Chef 07.12., 17:43): vom Tippen auf „Weiter“ im Hauptmenü bis zum ersten gezeichneten Bild des Orts;
+# dazu wann das Schwarz stand (Hauptmenue.weiter), wie lange der Ortsaufbau (betrete) dauerte und seine drei größten Schritte
+static var weiter_tipp := -1      # ticks beim Tippen, -1: kein „Weiter“ seit dem Start
+static var weiter_schwarz := -1   # ticks, als Schwarz mit Name und Glut stand
+static var weiter_zeile := ""
+
+static func weiter_getippt() -> void: weiter_tipp = Time.get_ticks_msec(); weiter_zeile = ""
+
+## nach dem Ortsaufbau aus „Weiter“ (spiel.gd starte): wartet auf das erste gezeichnete Bild und legt die Zeile ab
+static func weiter_aufgebaut(karte: String, aufbau_ms: float) -> void:
+	if weiter_tipp < 0: return
+	var groesste := schritte.keys()
+	groesste.sort_custom(func(a, b): return float(schritte[a]) > float(schritte[b]))
+	var teile := PackedStringArray(groesste.slice(0, 3).map(func(k): return "%s %.0f ms" % [k, schritte[k]]))
+	await RenderingServer.frame_post_draw
+	var bild := Time.get_ticks_msec() - weiter_tipp
+	weiter_zeile = "Weiter (%s): erstes Bild nach %d ms; Schwarz nach %s, Ortsaufbau %.0f ms (%s)" % [karte, bild,
+		"–" if weiter_schwarz < 0 else "%d ms" % (weiter_schwarz - weiter_tipp), aufbau_ms, ", ".join(teile)]
+	print("4.1 " + weiter_zeile)
+	weiter_tipp = -1; weiter_schwarz = -1
+
 static func kampf_beginn(wo: String) -> void:
 	kampf_wo = wo; kampf_bilder = []; kampf_spitze = {"zeichen": 0, "dreiecke": 0, "grafik": 0.0}
 
@@ -145,6 +166,7 @@ static func zeilen(vp: Viewport = null) -> Array:
 	z.append("Längste Bildpause seit dem Start: %s%s" % [f.call(laengste if not bilder.is_empty() else -1.0), (" (%s)" % laengste_wo) if laengste_wo != "" else ""])
 	z.append("Blende: bereit nach %s, längste Bildpause %s; danach 10 s: längste %s, über 50 ms: %s" % ["–" if bereit_ms < 0.0 else "%.1f s" % (bereit_ms / 1000.0), f.call(blende_ms), f.call(danach_laengste), str(danach_langsam) if danach_laengste >= 0.0 else "–"])
 	if not laden.is_empty(): z.append("Ladezeit je Ort: " + ", ".join(PackedStringArray(laden.keys().map(func(k): return "%s %.0f ms" % [k, laden[k]]))))
+	if weiter_zeile != "": z.append(weiter_zeile)
 	z.append("Kampfort bereit nach: %s" % ("–" if kampf_ms < 0.0 else "%.1f s" % (kampf_ms / 1000.0)))
 	var kw := kampf_werte()
 	if not kw.is_empty(): z.append("Letzter Kampf (%s): %.0f s, Bilder je Sekunde %.0f im Schnitt, langsamstes 1 %%: %.0f ms, längste Bildpause %.0f ms, über 50 ms: %d; höchstens %d Zeichenaufrufe, %dk Dreiecke, Grafikspeicher %.0f MB" % [

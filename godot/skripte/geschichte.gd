@@ -58,7 +58,7 @@ const krogg := {"de": "Krogg", "en": "Krogg"}
 const grak := {"de": "Grak", "en": "Grak"}
 const morwen := {"de": "Kräuterfrau Morwen", "en": "Morwen the Herbalist"}
 const HERBALIST_HERBS := {"de": "Auf den bunten Blumenwiesen im Wald wachsen Heilkräuter – achte auf die hellgrünen Pflanzen und lauf einfach darüber. Was du pflückst, wächst am nächsten Tag nach. Bring sie mir, dann braue ich dir Tränke für ein paar Münzen. Fledermausflügel und Giftdrüsen nehme ich auch.", "en": "Healing herbs grow in the colorful flower meadows of the forest – look for the light green plants and just walk over them. What you pick grows back the next day. Bring them to me and I'll brew you potions for a few coins. I'll take bat wings and venom glands too."}
-const SHOP_STOCK := ["potion", "greater_potion", "superior_potion", "remedy", "bandage", "stamina_potion", "spark_potion", "alchemist_fire", "holy_water"]   # 842 Verband
+const SHOP_STOCK := ["potion", "greater_potion", "superior_potion", "remedy", "bandage", "stamina_potion", "spark_potion", "alchemist_fire", "holy_water", "repair_kit"]   # 842 Verband; 3.5 Reparaturset (Chef 06.12.)
 const OSRIC_STOCK := ["bandage"]   # 842 (807 A): Verbände bei Osric und Thessa
 const HERBALIST_STOCK := ["potion", "greater_potion", "remedy", "stamina_potion", "holy_water"]
 const CHAPTER_END_TEXT := {"de": "Bornim feiert bis tief in die Nacht. Das Sonnenamulett ist zurück in Bornim, und Schwester Lyra ist in Sicherheit.\n\nDoch der Brief mit dem grauen Siegel lässt dich nicht los. Wer ist der Graue Prophet? Und was ist der Tag der Asche?\n\nENDE VON KAPITEL 1\n\nDu kannst weiterspielen, Monster jagen und deinen Helden verbessern.", "en": "Bornim celebrates late into the night. The Sun Amulet is back in Bornim, and Sister Lyra is safe.\n\nBut the letter with the gray seal won't leave your mind. Who is the Gray Prophet? And what is the Day of Ashes?\n\nEND OF CHAPTER 1\n\nYou can keep playing, hunt monsters and improve your hero."}
@@ -117,6 +117,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				counter(k, s)
 		"borin":
 			k.variante(s, "504.borin", borin, [["Hrmpf. Ein Zwerg weiß so etwas: Skelette hassen Wuchtwaffen!", "Hrmph. A dwarf knows these things: skeletons hate bludgeoning weapons!"], ["Streitkolben, Hammer, sogar ein Stab – das zerschmettert ihre Knochen. Und heiliges Licht verbrennt alles Untote.", "Mace, hammer, even a staff will shatter their bones. And holy light burns all undead."]])
+			k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": "borin"}])   # 3.5: Borin repariert am Tisch
 		"thessa":
 			k.variante(s, "504.thessa.gruss", thessa, [["Willkommen in Thessas Kramladen! Was darf's sein?", "Welcome to Thessa's General Store! What can I get you?"]])
 			k.shop(SHOP_STOCK)
@@ -183,6 +184,9 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			k.variante(s, "504.grimmzahn", {}, [["Ein gewaltiger Wolf mit narbigem Fell tritt aus dem Schatten. Seine Augen glühen rot.", "A huge wolf with a scarred coat steps out of the shadows. Its eyes glow red."]])
 			k.fight("dire_wolf", GRIMFANG_DEFEATED)
 			k.narrate("Grimmzahn bricht zusammen. Für einen Moment wird es ganz still im Wald.", "Grimfang collapses. For a moment the forest falls completely silent.")
+			# 2.9 [2.9.beutel.fund] (Chef 06.12.: keine Kiste bei Grimmzahn, also seine Beute; 07.12.: Ja zum Entwurf)
+			k.give("bottomless_bag")   # vor dem Fundsatz: die Szene endet erzaehlt (wald_491)
+			k.narrate("Zwischen den Knochen liegt ein Beutel aus dunklem Leder. Du steckst einen Stein hinein, dann zehn. Er wird nicht voller.", "Among the bones lies a bag of dark leather. You drop a stone in, then ten. It gets no fuller.")
 		"krogg":
 			k.variante(s, "504.krogg", krogg, [["WER STÖRT KROGG? Krogg zermalmt dich!", "WHO DISTURBS KROGG? Krogg will crush you!"], ["Schlüssel gehört Krogg! Grak sagt: niemand kommt durch!", "Key belongs to Krogg! Grak says: nobody gets through!"]])
 			k.fight("bugbear", KROGG_DEFEATED)
@@ -471,15 +475,20 @@ static func pim_dankt(s: Zustand) -> bool:
 static func pim_gold_dankt(s: Zustand) -> bool:
 	return s.has(PIM_GOLD_HEIM) and not s.has(PIM_GOLD_DANK) and Licht.nacht_um(s.minuten) <= Licht.NACHT_AB
 
+# 4.3 (Chef 07.12.): je Stand Wortlaut 1; weitere in STORY-VARIANTEN-K1.md [504.markt.obst|tuch|kraeuter]
+const MARKT := {
+	"obst": {"de": "Ein Marktstand mit rotbackigen Äpfeln und frischem Gemüse.", "en": "A market stall with rosy apples and fresh vegetables."},
+	"tuch": {"de": "Bunte Stoffe und Wollknäuel liegen auf dem Stand aus.", "en": "Colorful cloth and balls of wool are laid out on the stall."},
+	"kraeuter": {"de": "Der Stand duftet nach Kräutern und getrockneten Pilzen.", "en": "The stall smells of herbs and dried mushrooms."},
+}
+
 # 541 (Game.interact): was der Held sieht, wenn er ein Ding der Karte mit dem Knopf untersucht (Navigation.actionAt LOOK); {} = nichts.
-# Zeichen wie Tile.ch; t fuer den Marktstand (drei Saetze je Lage), nachts fuer die Laterne, innen fuer die Bank
+# Zeichen wie Tile.ch; t fuer den Marktstand (Stand aus karten.json „staende“, Wortlaut 1; die Wechsel macht spiel.gd variiere), nachts fuer die Laterne, innen fuer die Bank
 static func ansehen(zeichen: String, t: Vector2i, s: Zustand, nachts: bool, innen: bool) -> Dictionary:
 	match zeichen:
 		"w": return {"de": "Ein alter Brunnen. Das Wasser ist klar und kalt.", "en": "An old well. The water is clear and cold."}
 		"Q": return {"de": "Regale voller Krimskrams.", "en": "Shelves full of odds and ends."}
-		"m": return [{"de": "Ein Marktstand mit rotbackigen Äpfeln und frischem Gemüse.", "en": "A market stall with rosy apples and fresh vegetables."},
-			{"de": "Bunte Stoffe und Wollknäuel liegen auf dem Stand aus.", "en": "Colorful cloth and balls of wool are laid out on the stall."},
-			{"de": "Der Stand duftet nach Kräutern und getrockneten Pilzen.", "en": "The stall smells of herbs and dried mushrooms."}][posmod(t.x * 7 + t.y * 3, 3)]
+		"m": return MARKT.get(Karte.staende.get(t, ""), {})
 		"l": return {"de": "Die Laterne brennt warm und hell.", "en": "The lantern burns warm and bright."} if nachts else {"de": "Eine Laterne. Abends zündet Jorin sie an.", "en": "A lantern. Jorin lights it in the evening."}
 		"b": return {"de": "Ein Fass. Es riecht nach Apfelmost.", "en": "A barrel. It smells of cider."}
 		"c": return {"de": "Das Korn steht hoch und golden. Bald ist Erntezeit.", "en": "The grain stands tall and golden. Harvest time is near."}
@@ -573,3 +582,64 @@ static func temple_morning(k: Skript, s: Zustand) -> void:
 	k.flag(TEMPLE_SEEN)
 	camp_lines(k, s)
 
+
+# ---------------------------------------------------------------- 3.5 Borin repariert (STORY-AUSRUESTUNG.md [3.5.borin.…], Chef 07.12.:
+# „der Textentwurf passt soweit“); Rechnung in regeln/reparatur.gd, gespielt von spiel.gd („reparatur“, „reparieren“)
+const BORIN_REP := {
+	"antwort": {"de": "Kannst du mein Zeug flicken?", "en": "Can you mend my gear?"},
+	"angebot": {"de": "Hrmpf. Zeig her. Für {gold} Gold ist alles wie neu.", "en": "Hrmph. Show me. For {gold} gold it's all good as new."},
+	"alles": {"de": "Alles reparieren ({gold} Gold)", "en": "Repair all ({gold} gold)"},
+	"nein": {"de": "Lieber nicht.", "en": "Maybe not."},
+	"fertig": {"de": "Da. Wie neu. Und jetzt pass besser drauf auf.", "en": "There. Good as new. Now take better care of it."},
+	"nichts": {"de": "Hrmpf. Da ist nichts zu flicken. Komm wieder, wenn du was kaputt gemacht hast.", "en": "Hrmph. Nothing to mend. Come back when you've broken something."},
+	"gold": {"de": "Ohne Gold kein Hammer. Komm wieder, wenn du's hast.", "en": "No gold, no hammer. Come back when you have it."},
+	"magisch": {"de": "Das da ist Zauberkram. Davon lass ich die Finger.", "en": "That one's spellwork. I keep my hands off it."},
+}
+
+## 3.5 je zwei weitere Wortlaute (STORY-AUSRUESTUNG.md „Weitere Wortlaute Borin“, Chef 07.12., 13:39: „passt so“); der erste steht in BORIN_REP
+const BORIN_REP_MEHR := {
+	"angebot": [["Zeig mal her. Hm. {gold} Gold, dann hält's wieder.", "Let me see. Hm. {gold} gold, and it'll hold again."],
+		["Wer hat dich so zugerichtet? Dein Zeug, mein ich. {gold} Gold.", "Who knocked you about like that? Your gear, I mean. {gold} gold."]],
+	"fertig": [["Fertig. Ehrliche Arbeit. Mach sie nicht gleich wieder kaputt.", "Done. Honest work. Don't wreck it again straight away."],
+		["Hrmpf. Hält wieder. Länger als du, wenn du so weitermachst.", "Hrmph. It holds again. Longer than you will, the way you're going."]],
+	"nichts": [["Alles heil. Was willst du dann von mir?", "All in one piece. So what do you want from me?"],
+		["Da ist kein Kratzer, über den ich reden würde. Geh kämpfen.", "Not a scratch worth talking about. Go and fight something."]],
+	"gold": [["Mein Hammer schlägt nicht umsonst. Komm mit vollem Beutel wieder.", "My hammer doesn't swing for free. Come back with a full purse."],
+		["Hrmpf. Für Luft und gute Worte flick ich nichts.", "Hrmph. I don't mend for air and kind words."]],
+	"magisch": [["Runen. Nein. Bring das zu einem, der so was versteht.", "Runes. No. Take that to someone who understands such things."],
+		["Das Ding summt. Ich fass nichts an, was summt.", "That thing hums. I don't touch anything that hums."]],
+}
+
+## Borin sagt [was] in einem von drei Wortlauten (Marke [3.5.borin.was], Skript.variante_eigen); {gold} ersetzt, wenn [gold] >= 0
+static func borin_sagt(k: Skript, s: Zustand, was: String, gold := -1) -> void:
+	var w: Array = []
+	for t: Dictionary in [BORIN_REP[was]] + (BORIN_REP_MEHR[was] as Array).map(func(x: Array) -> Dictionary: return {"de": x[0], "en": x[1]}):
+		var u := mit_gold(t, gold) if gold >= 0 else t
+		w.append([[u["de"], u["en"]]])
+	k.variante_eigen(s, "3.5.borin." + was, borin, w)
+
+static func mit_gold(t: Dictionary, gold: int) -> Dictionary:
+	return {"de": String(t["de"]).replace("{gold}", str(gold)), "en": String(t["en"]).replace("{gold}", str(gold))}
+
+## 3.5: was Borin auf „Kannst du mein Zeug flicken?“ sagt; danach die Liste „Was flicken?“ (ReparaturSchirm, Chef 07.12. ueber
+## Sokrates 11:28: Einzelreparatur, „Alles reparieren“ oben)
+static func reparatur_befehle(hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
+	var k := Skript.new()
+	var a := Reparatur.angebot(hw, s, wer)
+	if (a["stuecke"] as Array).is_empty():
+		borin_sagt(k, s, "magisch" if bool(a["magisch"]) else "nichts")
+		return k.befehle
+	borin_sagt(k, s, "angebot", int(a["preis"]))
+	if bool(a["magisch"]): borin_sagt(k, s, "magisch")
+	k.befehle.append({"art": "reparatur_liste", "wer": wer})
+	return k.befehle
+
+## 3.5: nach der Liste: etwas repariert: „Wie neu“; nichts und kein Stueck bezahlbar: „Ohne Gold kein Hammer“; sonst still
+static func nach_liste_befehle(repariert: bool, hw: BrsHeld, s: Zustand, wer := "borin") -> Array:
+	var k := Skript.new()
+	if repariert: borin_sagt(k, s, "fertig")
+	else:
+		var a := Reparatur.angebot(hw, s, wer)
+		if not (a["stuecke"] as Array).is_empty() and (a["stuecke"] as Array).all(func(g: Dictionary) -> bool: return s.gold < Reparatur.preis(g, wer)):
+			borin_sagt(k, s, "gold")
+	return k.befehle

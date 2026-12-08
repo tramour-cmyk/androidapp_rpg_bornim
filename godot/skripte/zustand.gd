@@ -74,8 +74,10 @@ func ausruestung_dazu(g: Dictionary) -> Dictionary:
 static func stueck(g: Dictionary) -> Dictionary:
 	var rolls: Array = []
 	for r in g.get("rolls", []): rolls.append([String(r[0]), int(r[1])] + ([String(r[2])] if (r as Array).size() > 2 else []))   # 870.6: SKILL nennt die Fertigkeit
-	return {"uid": int(g.get("uid", 0)), "base": String(g["base"]), "rarity": String(g.get("rarity", "COMMON")), "ilvl": int(g.get("ilvl", 1)),
+	var st := {"uid": int(g.get("uid", 0)), "base": String(g["base"]), "rarity": String(g.get("rarity", "COMMON")), "ilvl": int(g.get("ilvl", 1)),
 		"guete": int(g.get("guete", 0)), "rolls": rolls, "unique": g.get("unique"), "name_seed": int(g.get("name_seed", 0))}   # 870.6: Güte statt „plus“
+	if g.has("haltbar"): st["haltbar"] = float(g["haltbar"])   # 3.5: Zustandspunkte (Abnutzung), fehlt = 100
+	return st
 
 func als_daten() -> Dictionary:
 	return {"name": name, "stufe": stufe(), "gold": gold, "taschen": taschen.duplicate(), "flaggen": flaggen.keys(), "minuten": minuten, "tag": tag,

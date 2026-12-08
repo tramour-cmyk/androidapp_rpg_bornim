@@ -1,5 +1,5 @@
 # Ausrüstung · Build 308 · Version folgt · Testbuild Tragkraft, Abnutzung, Reparatur (2.9, 3.5)
-E Ausrüstung · Ausrüstung (Handy 2.9, 3.5) · 07.12., 13:42
+E Ausrüstung · Ausrüstung (Handy 2.9, 3.5) · 07.12., 13:42 · [APK bornim-0.348.685-build-308.apk (Lauf rot an bekannten Tests)](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/47835136533/artifacts/16073753890)
 
 Rot, bekannt, nicht melden: biss_1284, biss_2071, wolf_mess_438, wege_15894; dreh_1072 und tod_ragdoll_1215 (zuständig Kampf)
 
@@ -32,3 +32,13 @@ Ein Weg: über Build 307 installieren; im Reiter „Test“ je Zeile → „Lage
 - 308.8: ort=village:28:6:UP zustand=30
 
 ## Ergebnis
+
+Chef 07.12., 17:21:
+- 308.1 ✓
+- 308.2 ✓
+- 308.3 ✓
+- 308.4 ✓ (Rückfrage im Chat: Balken zeigte nur die Stufe; daraus der Zustandsbalken nach Punkten, am Bild abgenommen 17:13, kommt in den nächsten Testbuild)
+- 308.5 ✓
+- 308.6 ✓
+- 308.7 ✓
+- 308.8 ✓

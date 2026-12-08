@@ -87,3 +87,8 @@ done
 for z in *.zip; do d="x_${z%.zip}"; [ -d "$d" ] || { mkdir -p "$d"; unzip -qo "$z" -d "$d"; }; done
 for z in *.7z; do d="x_${z%.7z}"; [ -d "$d" ] || { mkdir -p "$d"; python3 -I -m py7zr x "$z" "$d"; }; done
 echo "fertig: $D"
+# 4.3 Leute am Markt (markt_leute.py): Aepfel, Holzkisten, rollender und umfallender Deckel (Reifen), Gespraech zweier Frauen
+for p in 276/276882_3207172 481/481890_2524442 452/452151_1842841 775/775018_13973196 617/617521_2639035; do
+    f="fs_$(basename "$p" | cut -d_ -f1).mp3"
+    [ -s "$f" ] || { curl -sSfL -m 300 -A "Mozilla/5.0" -o "$f" "https://cdn.freesound.org/previews/$p-hq.mp3"; sleep 3; }
+done

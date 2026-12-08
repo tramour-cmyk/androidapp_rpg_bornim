@@ -16,7 +16,7 @@ func pruefe(was: String, gut: bool, wie := "") -> void:
 
 func _initialize() -> void: _lauf.call_deferred()
 
-func _messe(wo: String, wurzel: Node) -> void:
+func _messe(wo: String, wurzel: Node, blende := false) -> void:   # 4.1: eine Blende steht mittig, ohne Kopf oben
 	for i in 6: await process_frame
 	var w := float(root.size.x); var h := float(root.size.y)
 	var labels: Array = wurzel.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text.strip_edges() != "")
@@ -39,7 +39,7 @@ func _messe(wo: String, wurzel: Node) -> void:
 	for t in wurzel.find_children("*", "TextureRect", true, false):
 		if t.is_visible_in_tree() and t.custom_minimum_size.x >= 16 * DP:
 			pruefe("Bildfeld gefüllt " + wo, t.texture != null, "%s %s" % [t.get_parent().name, t.get_global_rect()])
-	if Spielstaende.vorlage2: _lage(wo, wurzel)
+	if Spielstaende.vorlage2 and not blende: _lage(wo, wurzel)
 	print("%s: %d Texte" % [wo, labels.size()])
 
 # 557a B (Chef 04.11., 20:55): der Kopf beginnt oben in derselben Hoehe wie auf jedem Schirm (Spielstaende.OBEN_DP), die Knoepfe stehen
@@ -139,6 +139,23 @@ func _abbrechen(w: Node) -> bool:
 
 func _runde(v2: bool) -> void:
 	Spielstaende.entwurf = "B"; Menue.entwurf = "B"; KapitelSchirm.entwurf = "B"; LadenSchirm.entwurf_b = "B"
+	# 4.1: Ladeblende nach „Weiter“ (Name, Zierleiste, Glut) und die Ortsblende danach mit stehendem Namen und dem längsten Satz
+	var lb := Control.new()
+	lb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lb.add_child(Ortsblende.kopf_mittig(Ortsblende.worte_spalte("Tiefer Flüsterwald", ""), Ladeglut.new()))
+	root.add_child(lb)
+	await _messe("Ladeblende Weiter", lb, true)
+	lb.free()
+	var lang := ""
+	for o in Ortsblende.daten().get("orte", {}).values():
+		for z0 in o: if Sprache.t(z0).length() > lang.length(): lang = Sprache.t(z0)
+	var ob := Ortsblende.new("FULL", "Tiefer Flüsterwald", {"de": lang, "en": lang}, true)
+	root.add_child(ob)
+	ob.ms = 3000.0; ob._stelle()
+	await _messe("Ortsblende nach Weiter", ob, true)
+	var kopf: Rect2 = (ob.worte.get_child(0) as Control).get_global_rect()
+	pruefe("Name in der Mitte nach Weiter", absf(kopf.position.y - (root.size.y / 2.0 - 60 * DP)) < 60 * DP, "%s" % kopf)
+	ob.free()
 	var gesichert := Spielstand.liste()
 	var probe := Zustand.new(); probe.name = "Mira"
 	if v2 and gesichert[0].is_empty():

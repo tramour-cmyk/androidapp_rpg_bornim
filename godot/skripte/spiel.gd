@@ -86,6 +86,7 @@ func _ready() -> void:
 	licht.nacht_geaendert.connect(_nacht)
 	Leute.uhr = func(): return zustand.minuten   # 390 Tagesablauf
 	Leute.daheim = func(id: String) -> Array: return Geschichte.daheim(id, zustand)   # 1108: Pim nach dem Heimschicken bei seiner Huette
+	Leute.tag = func(): return zustand.tag   # 4.3 Leute am Markt: Platz der Taetigkeit je Tag
 	Rand.beim_start = Rand.oben(get_viewport())
 	add_child(Rand.band(Rand.beim_start))   # 399.4: schwarz, was die Kamera des Handys verdeckt
 	# 399: Hauptmenue und Erschaffung zuerst, ausser bei Probelaeufen am Rechner (--bilder, --figuren …, Tests ohne Fenster)
@@ -162,8 +163,10 @@ func starte(w: Dictionary) -> void:
 		var o: Dictionary = stand["ort"]
 		blende.color.a = 1.0
 		klang("verhuelle", [true])
+		var aufbau0 := Time.get_ticks_usec()   # 4.1: Ortsaufbau nach „Weiter“ (Messung.weiter_aufgebaut)
 		betrete(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])), String(o["blick"]))
-		ortsworte("", false)   # 24.1 Spielbeginn: Name und Satz
+		Messung.weiter_aufgebaut(karte.id, (Time.get_ticks_usec() - aufbau0) / 1000.0)
+		ortsworte("", false, w.get("weiter", false))   # 24.1 Spielbeginn: Name und Satz; 4.1 nach „Weiter“ steht der Name schon
 		if neben_satz != "": ui.kurz(neben_satz)
 		return
 	zustand = Zustand.new()   # nichts vom vorigen Spiel: Flaggen, Gold, Taschen, Ort
@@ -319,7 +322,7 @@ func _notification(what: int) -> void:   # 399: auch beim Verlassen der App (alt
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not Zurueck.taste(get_tree()) and held and karte: oeffne_menue()
 	# Build 145 (Tests mit spiel.tscn brachen beim Beenden ab, „corrupted size vs. prev_size“): die statische Uhr der Leute hielt eine
 	# Funktion auf dieses Spiel, Godot raeumt statische Variablen erst nach den Knoten ab; beim Verlassen des Baums loesen
-	if what == NOTIFICATION_EXIT_TREE: Leute.uhr = Callable(); Leute.daheim = Callable()
+	if what == NOTIFICATION_EXIT_TREE: Leute.uhr = Callable(); Leute.daheim = Callable(); Leute.tag = Callable()
 
 func _nacht(k: float) -> void:
 	# 348.13b: Tusche nach Laterne, Fenster, Fackel; 1630: in der Höhle auch am Tag nach Fackeln und Feuer (vorher nach der fehlenden Sonne)
@@ -488,6 +491,7 @@ func _aktion() -> void:
 	if ansehbar(z):   # 541 Game.interact: Schlagbaum, Gitter, Brunnen, Regal, Altar …
 		match karte.zeichen(z):
 			"z", "L": _stoesst(z)   # Game.barrier, Game.gate: dasselbe wie beim Anstossen
+			"m": ui.sage(zeilen(variiere([{"text": Geschichte.ansehen("m", z, zustand, false, licht.innen)}])))   # 4.3: drei Saetze je Stand
 			_: ui.sage([{"text": Sprache.t(Geschichte.ansehen(karte.zeichen(z), z, zustand, licht.nacht > 0.5, licht.innen))}])
 		return
 	match rast_kachel(z):
@@ -598,6 +602,9 @@ const TEXT_MARKE := {
 	"Der Schlagbaum ist unten. Sprich mit Wache Jorin, damit er ihn öffnet.": "504.schlagbaum.quest",
 	"Das Feuer der Goblins. Es ist viel zu gefährlich, hier in der Höhle zu rasten.": "504.rast.hoehle",
 	"Ein weiches Bett.": "504.rast.bett",
+	"Ein Marktstand mit rotbackigen Äpfeln und frischem Gemüse.": "504.markt.obst",   # 4.3
+	"Bunte Stoffe und Wollknäuel liegen auf dem Stand aus.": "504.markt.tuch",
+	"Der Stand duftet nach Kräutern und getrockneten Pilzen.": "504.markt.kraeuter",
 	"Du erwachst an einem sicheren Ort … Der Heimweg hat Stunden gedauert.": "504.erwachen",
 }
 func variiere(liste: Array) -> Array:
@@ -828,6 +835,8 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	if probe.is_empty(): zustand.satt = false   # 399.1: Battle.wellFed endet mit dem Kampfbeginn (der Kampfort gibt +1, 399.2)
 	# 471: welche Fertigkeiten der Held im Kampf benutzt, hoert Kampfuebung mit (wie der Kampfort); gutgeschrieben am Kampfende
 	var uebung: Kampfuebung = null
+	var gegner_stufe := 0   # 3.5
+	Abnutzung.kampf_beginn(0, 1)   # 3.5: nichts vom vorigen Kampf
 	if gestartet and probe.is_empty() and not zustand.fertigkeiten_stand().is_empty() and aufruf.kampf != null and aufruf.kampf.mars != null:
 		uebung = Kampfuebung.new()
 		var m = aufruf.kampf.mars
@@ -842,6 +851,11 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		while aufruf.kampf != null and not aufruf.kampf.is_inside_tree() and erg["ende"] == "": await get_tree().process_frame
 		kampf = aufruf.kampf
 		Messung.kampf_ms = Time.get_ticks_msec() - k0
+		# 3.5 Abnutzung: Stufe des staerksten Gegners (wie mars.gd easy_gap), nur gelesen
+		if kampf and kampf.mars:
+			for f in kampf.mars.all:
+				if f != null and f.side == "FOES" and f.monster != null: gegner_stufe = maxi(gegner_stufe, int(load("res://regeln/brs_kampf.gd").gegner(f.monster).get("stufe", 1)))
+		Abnutzung.kampf_beginn(gegner_stufe if probe.is_empty() else 0, zustand.stufe())   # 3.5: fuer das Siegfenster (sieg_zeilen); Probekampf ohne
 		# 1104 (Chef 13.11., 09:09, t281.11): in der Hoehle hat lage kein „platz“ (seit 492 nur im Wald); der Fehler brach kampf_im_wald
 		# ab, nach jedem Hoehlenkampf blieb die Welt unsichtbar (schwarz). Name des Orts ersatzweise
 		Messung.kampf_beginn("%s, %s" % [gegner, String(lage.get("platz", ort))])   # 211.14: Leistung je Kampf am Gerät
@@ -877,6 +891,10 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		if ende[0] in ["WON", "ENEMY_FLED"]:   # 1478 (1411 A): nach dem Sieg Mana + Wille / 2, aufgerundet, hoechstens voll
 			hw.mana_nach_sieg()
 	zustand.leiden = AufrufS.leiden_nach(hf, ende[0], maxi(0, hw.wert("zaehigkeit") - int(BrsHeld.welt().get("leiden_zaehigkeit_ab", 5))))
+	# 3.5 (Chef 06.12.): am Kampfende nutzt alles Angelegte ab, jeder Ausgang; Warnungen als Zeilen nach dem Kampf
+	var warn: Array = []
+	if gegner_stufe > 0:
+		for x in Abnutzung.nach_kampf(hw, gegner_stufe, zustand.stufe()): warn.append(Abnutzung.warnung(String(x[0]), x[1]))
 	if ende[0] == "LOST":
 		Rast.vergeht(zustand, 4 * 60)   # Game.DEATH_HOURS
 		hw.voll()   # 532: Hero.restoreFully (Leben, Mana)
@@ -903,6 +921,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 			var kv: Array = zustand.varianten.get(String(kn[0]), [0, -1])
 			zustand.varianten[String(kn[0])] = [int(kv[0]) + 1, wi]
 			erwachen.append({"text": {"de": String(kn[1][wi][0]), "en": String(kn[1][wi][1])}})
+		erwachen.append_array(warn)   # 3.5
 		ui.sage(zeilen(erwachen))
 		return ende[0]
 	hw.leben = clampi(tp_nach, 1, hw.max_leben())
@@ -921,6 +940,11 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	kamera.springe()
 	await abblenden(0.0)
 	if gestiegen != "": ui.kurz(gestiegen)   # 471: „Bogen ↑ 12“, wenn die Welt wieder zu sehen ist
+	# 3.5: Warnungen zur Abnutzung; im Kampf einer Szene (Grimmzahn) vor deren naechster Zeile
+	if not warn.is_empty() and not Abnutzung.gezeigt:   # 3.5: schon im Siegfenster gezeigt, dann kein Textkasten
+		if szene.is_empty(): ui.sage(zeilen(warn))
+		else:
+			for i in range(warn.size() - 1, -1, -1): szene.push_front({"art": "sagen", "text": warn[i]["text"]})
 	if grundwert_gestiegen: klang("effekt", ["level_up"])   # 644a F: ein Grundwert gestiegen, gemeldet wie ein Aufstieg
 	return ende[0]
 
@@ -1177,6 +1201,12 @@ func weiter() -> void:
 				zustand.setze(String(c["flagge"]))
 				if String(c["flagge"]) == Geschichte.BARRIER_OPEN: klang("effekt", ["door"])   # 636 Game.kt SetFlag: Schlagbaum auf mit Türgeräusch
 				flaggen_neu()
+			"reparatur":   # 3.5: Borin repariert (Geschichte.reparatur_befehle), danach die Liste
+				var rb: Array = Geschichte.reparatur_befehle(held_werte(), zustand, String(c.get("wer", "borin")))
+				for i in range(rb.size() - 1, -1, -1): szene.push_front(rb[i])
+			"reparatur_liste":   # 3.5 (Chef 07.12.): Liste „Was flicken?“ mit Einzelreparatur; die Szene geht weiter, wenn sie zu ist
+				oeffne_reparatur(String(c.get("wer", "borin")))
+				return
 			"flagge_weg":   # 1160: Morwens neues Bündel (Geschichte.SMOKE_DUE)
 				zustand.flaggen.erase(String(c["flagge"]))
 			"variante":   # 504.1: Wortlaut gehoert (Skript.variante)
@@ -1587,6 +1617,9 @@ func lage_herstellen(l: Dictionary) -> void:
 			await test_tat("teleport", [o[0], int(o[1]), int(o[2]), o[3] if o.size() > 3 else held.blick()])
 		elif l.has("merker") or l.has("uhr") or l.has("auftrag") or l.has("unerkundet"):
 			await test_tat("ort_neu", [])
+	if l.has("zustand"):   # 3.5: Angelegtes auf diese Zustandspunkte
+		for g: Variant in werte.ausruestung.values():
+			if Abnutzung.nutzt_ab(g): g["haltbar"] = float(l["zustand"])
 	var pr := Testmodus.lage_probe(l)
 	if not pr.is_empty(): await test_tat("probe", pr)
 
@@ -1624,7 +1657,7 @@ func einmessen(gezeigt := Callable()) -> void:
 	await tw.finished
 	e.queue_free()
 
-func ortsworte(von: String, erster: bool) -> void:
+func ortsworte(von: String, erster: bool, steht := false) -> void:
 	await einmessen()   # 698, 1365: vor den Worten des Orts, einmal beim ersten Start
 	if not Zwischenbild.da():
 		await abblenden(0.0)
@@ -1637,7 +1670,7 @@ func ortsworte(von: String, erster: bool) -> void:
 		z.randomize()
 		satz = Ortsblende.waehle(Ortsblende.saetze(karte.id, zustand, tageszeit() == "nacht"), Ortsblende.letzter.get("satz"), z)
 		if satz != null: Ortsblende.letzter["satz"] = satz
-	var o := Ortsblende.new(a, karte.name(), satz)
+	var o := Ortsblende.new(a, karte.name(), satz, steht)
 	ui.add_child(o)
 	blende.color.a = 0.0   # das Schwarz traegt jetzt die Ortsblende
 	await o.fertig
@@ -1925,6 +1958,23 @@ func oeffne_laden(waren: Array, brauen: bool, nur_vorraete := false) -> void:
 		if auf != "": ui.kurz(auf)
 		_steht_auf(held.kachel))
 
+# 3.5: Borins Liste ueber allem wie der Laden; zu: sein Satz danach, dann weiter
+var reparatur_schirm: ReparaturSchirm
+func oeffne_reparatur(wer: String) -> void:
+	held.halt()
+	held.richtung = Vector3.ZERO
+	var ebene := CanvasLayer.new()
+	ebene.layer = 40
+	add_child(ebene)
+	reparatur_schirm = ReparaturSchirm.new(held_werte(), zustand, wer)
+	ebene.add_child(reparatur_schirm)
+	reparatur_schirm.zu.connect(func(rep: bool):
+		ebene.queue_free()
+		reparatur_schirm = null
+		var nb: Array = Geschichte.nach_liste_befehle(rep, held_werte(), zustand, wer)
+		for i in range(nb.size() - 1, -1, -1): szene.push_front(nb[i])
+		weiter())
+
 func zeige_zeilen(z: Array) -> void:
 	held.halt()
 	held.richtung = Vector3.ZERO
@@ -1975,6 +2025,7 @@ func _process(dt: float) -> void:
 		Messung.kampf_bild(dt)
 		_kampf_messe()
 	held.laeuft = Ausdauer.schritt(zustand, held_werte(), dt * 1000.0, held.geht(), laufen_will)   # 399.1 Stamina.step
+	held.last_faktor = Tragkraft.tempo(Tragkraft.last(held_werte(), zustand), Tragkraft.grenze(held_werte(), zustand))   # 2.9 Tragkraft
 	# 785.23 (WorldScreen.kt 196): die eingerastete Renntaste geht von selbst aus, wenn der Held außer Atem ist oder stehen bleibt
 	if ui.lauf_an and (zustand.atemlos or (war_bewegt and not held.geht())): ui.renn_aus()
 	war_bewegt = held.geht()

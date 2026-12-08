@@ -304,3 +304,15 @@ BigSoundBank, Urheber Joseph Sardin, CC0 1.0 („CC0 (public domain): Free and r
 ## 402 Herzschlag beim Hinterhalt (28.10., im Spiel: `heartbeat_strong_1`, seit 31.10. 2b als Paare)
 
 Aus den Aufnahmen von `heartbeat` (24.8, oben): bart „Heartbeat sounds“ (heartbeat_slow_0.wav) und qubodup „Heartbeat single sound“ (heartbeat.mp3_.flac), OpenGameArt, CC0 1.0 (Quellseiten geprüft 28.10.2026). Rezept `tools/klang/herzschlag.py`: drei Schläge (Fassung 1 und 3 als Doppelschlag bumm-bumm), tiefer, Brust voller, leicht angezerrt, schneller werdend; seit 29.10. mit Mittelschicht (derselbe Schlag hart angezerrt, 200–1400 Hz), damit er im Handylautsprecher hörbar ist (Chef 23:0x „völlig unauffällig“). Seit 29.10. (Chef 10:52: „Da nehmen wir die Fassung 2“) im Spiel nur Fassung 2 (`heartbeat_strong_1`). Ultraschall verworfen (Chef 11:2x); Hörprobe Fassung 2 tiefer und dumpfer (2a, 2b), aus derselben Aufnahme. Seit 31.10. (Chef 21:07: „Fassung 2b … Bubum. Bubum.“) im Spiel 2b als Paare: Lub und Dub einzeln aus heartbeat_slow_0 geschnitten, drei Paare in der Blende.
+
+## 4.3 Leute am Markt (07.12., `tools/klang/markt_leute.py`, im Spiel: `markt_aepfel_1–3`, `markt_kiste_1–3`, `reifen_rollen_1–3`, `reifen_fall_1–3`, `frauen_gespraech_1–3`)
+
+Freesound, Vorschau (hq), alle CC0 1.0; Lizenz auf der Quellseite geprüft am 07.12.2026 (je Seite „creativecommons.org/publicdomain/zero/1.0“).
+
+| Nr. | Aufnahme | Urheber | im Spiel | Quelle |
+|---|---|---|---|---|
+| 276882 | Bumping apples Pouring Apples | ScratchnSniff | `markt_aepfel_1–3` | https://freesound.org/s/276882/ |
+| 481890 | R22-42-Moving Wood Objects in Room | craigsmith | `markt_kiste_1–3` | https://freesound.org/s/481890/ |
+| 452151 | metallic lid of pan rolling | kooust | `reifen_rollen_1–3` (tiefer gestimmt) | https://freesound.org/s/452151/ |
+| 775018 | Metal lid - Roll and fall | Vrymaa | `reifen_fall_1–3` (tiefer gestimmt) | https://freesound.org/s/775018/ |
+| 617521 | 2 young Women talking (Swiss German) | neilraouf | `frauen_gespraech_1–3` (dumpf, keine Worte zu verstehen) | https://freesound.org/s/617521/ |

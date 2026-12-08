@@ -16,7 +16,7 @@
 #   stufe=<n>  vorraete  einmaliges  probe=<Gegner>  held=test|spiel  herkunft=  volk=  pstufe=  waffe=  neben=  ruestung=  soeldner=
 #   tasche=zwei|keine|voll  leben=voll|halb|knapp  zeit=tag|abend|nacht  zug=pounce|heavy|reihe|flucht  ausweichen  unsterblich  schnell (1480: sonst schaltet „Lage herstellen“ beide aus)
 #   auftrag=<id>[,<id>] (angenommen, nicht erledigt)  unerkundet=<karte>[,<karte>] (785.8)
-#   eroeffnung=NORMAL|AMBUSHED|HERO_FIRST  kampfort=<Ort>  kerben (2188.4: Probekampf mit Kerben)
+#   eroeffnung=NORMAL|AMBUSHED|HERO_FIRST  kampfort=<Ort>  kerben (2188.4: Probekampf mit Kerben)  zustand=<0–100> (3.5: Angelegtes auf diese Zustandspunkte)
 # Reihenfolge im Spiel: Geschichte und Held, dann Ort (Station oder ort), dann Probekampf. Ob Station, Gegner und Werte stimmen, prüft
 # der Bau (tests/lage_1156.gd mit der Liste des Baus); hier nur unbekannte Schlüssel als Warnung.
 import json, os, re, subprocess, sys
@@ -111,7 +111,7 @@ def zellen(z):
 
 LAGE_SCHLUESSEL = {'station', 'ort', 'uhr', 'merker', 'stufe', 'vorraete', 'einmaliges', 'probe', 'held', 'herkunft', 'volk', 'pstufe',
                    'waffe', 'neben', 'ruestung', 'soeldner', 'tasche', 'leben', 'zeit', 'zug', 'ausweichen', 'eroeffnung', 'kampfort',
-                   'ruhig', 'auftrag', 'unerkundet', 'unsterblich', 'schnell', 'kerben'}   # 542: ruhig = Monster beachten nicht; station= mit ort= stellt den Helden an den Ort (nicht Kapitelende)
+                   'ruhig', 'auftrag', 'unerkundet', 'unsterblich', 'schnell', 'kerben', 'zustand'}   # 542: ruhig = Monster beachten nicht; station= mit ort= stellt den Helden an den Ort (nicht Kapitelende)
 
 
 def lage(text):
