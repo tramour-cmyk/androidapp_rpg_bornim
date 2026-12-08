@@ -1,5 +1,7 @@
 # 4.5 · Ladebilder je Ort · Ladebilder · 08.12., 12:42
 
+[Bild von 08.12., 12:45](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/08-1245-4.5-Ladebilder-4.jpg) (eingetragen von meldung.sh, Ladebilder)
+
 [Bild von 08.12., 12:45](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/08-1245-4.5-Ladebilder-3.jpg) (eingetragen von meldung.sh, Ladebilder)
 
 [Bild von 08.12., 12:45](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/08-1245-4.5-Ladebilder-2.jpg) (eingetragen von meldung.sh, Ladebilder)
