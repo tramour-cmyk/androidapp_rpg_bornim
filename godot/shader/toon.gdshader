@@ -94,14 +94,15 @@ uniform vec3 moos_farbe : source_color = vec3(0.16, 0.18, 0.09);
 uniform float nass = 0.0;
 uniform float fels_flecken = 0.0; // Struktur nur fleckweise (Rauschen), sonst ueberall gleich wie Pflaster           // Wand unten feucht dunkel bis so viele Meter
 vec3 drei_w(vec3 n) { vec3 w = pow(abs(n), vec3(6.0)); return w / max(w.x + w.y + w.z, 1e-4); }
-vec4 drei(sampler2D t, vec3 p, vec3 w) {
-	return texture(t, vec2(p.z, -p.y)) * w.x + texture(t, vec2(p.x, -p.z)) * w.y + texture(t, vec2(p.x, -p.y)) * w.z;
-}
-vec3 drei_n(vec3 p, vec3 n, vec3 w) {   // dreiseitige Normalenkarte, Whiteout-Mischung
-	vec3 tx = texture(fels_nrm, vec2(p.z, -p.y)).xyz * 2.0 - 1.0, ty = texture(fels_nrm, vec2(p.x, -p.z)).xyz * 2.0 - 1.0, tz = texture(fels_nrm, vec2(p.x, -p.y)).xyz * 2.0 - 1.0;
-	tx.xy *= fels_tiefe; ty.xy *= fels_tiefe; tz.xy *= fels_tiefe;
-	vec3 nx = vec3(tx.xy + n.zy, abs(tx.z) * n.x), ny = vec3(ty.xy + n.xz, abs(ty.z) * n.y), nz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
-	return normalize(nx.zyx * w.x + ny.xzy * w.y + nz.xyz * w.z);
+// Handy (4.3 Messung): nur die staerkste der drei Seiten lesen (1 statt 3 Lesungen); bei Schaerfe 6 deckt sie fast ueberall allein
+vec2 drei_uv(vec3 p, vec3 w) { return (w.x >= w.y && w.x >= w.z) ? vec2(p.z, -p.y) : (w.y >= w.z ? vec2(p.x, -p.z) : vec2(p.x, -p.y)); }
+vec4 drei(sampler2D t, vec3 p, vec3 w) { return texture(t, drei_uv(p, w)); }
+vec3 drei_n(vec3 p, vec3 n, vec3 w) {   // Normalenkarte der staerksten Seite, Whiteout-Mischung
+	vec3 t = texture(fels_nrm, drei_uv(p, w)).xyz * 2.0 - 1.0;
+	t.xy *= fels_tiefe;
+	if (w.x >= w.y && w.x >= w.z) return normalize(vec3(abs(t.z) * n.x, t.y + n.y, t.x + n.z));
+	if (w.y >= w.z) return normalize(vec3(t.x + n.x, abs(t.z) * n.y, t.y + n.z));
+	return normalize(vec3(t.x + n.x, t.y + n.y, abs(t.z) * n.z));
 }
 #endif
 varying vec3 wpos;
