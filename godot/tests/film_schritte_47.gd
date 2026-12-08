@@ -8,9 +8,17 @@ extends SceneTree
 
 var KlangS = load("res://klang/klang.gd")   # ohne Typ: MESS misst auch den Stand vor 4.7 (ohne schritt_tabelle)
 # je Ort: Karte, Start, Ziel (Kachel), Blick
-const ORTE := {"forest": {"start": Vector2i(12, 25), "ziel": Vector2i(2, 25)}}
+# Schenke Zeile 6: Holz, Teppich, Holz; Höhle Zeile 16: Stein, Geröll, Stein, Geröll
+const ORTE := {"forest": {"art": "FOREST", "start": Vector2i(12, 25), "ziel": Vector2i(2, 25), "s": 9.0,
+		"alt": "Gras, Weg = Erde", "neu": "Gras und Weg = Waldboden, hohes Gras", "hin": "Gras → Weg → Gras → hohes Gras", "her": "hohes Gras → Gras → Weg"},
+	"inn": {"art": "INTERIOR", "start": Vector2i(7, 6), "ziel": Vector2i(2, 6), "s": 6.0,
+		"alt": "Teppich = Holz, leiser", "neu": "Teppich gedämpft", "hin": "Holz → Teppich → Holz", "her": "Holz → Teppich → Holz"},
+	"cave": {"art": "CAVE", "start": Vector2i(19, 16), "ziel": Vector2i(2, 16), "s": 14.0,
+		"alt": "Stein mit Hall, Geröll = Stein", "neu": "Stein trocken, Geröll", "hin": "Geröll → Stein → Geröll → Stein", "her": "Stein → Geröll → Stein → Geröll"}}
 # die Zuordnung vor 4.7 (klang.gd bis 08.12.), nur für den Vergleich im Film
-const ALT := {"art": {"FOREST": {"*": "step_grass", "PATH": "step_earth", "CAVE_ENTRANCE": "step_earth", "BRIDGE": "step_wood"}}}
+# (Höhle: step_stonealt = die alten Fassungen mit Hall, nur für den Film neben sfx gelegt, nie committet)
+const ALT := {"art": {"FOREST": {"*": "step_grass", "PATH": "step_earth", "CAVE_ENTRANCE": "step_earth", "BRIDGE": "step_wood"},
+	"INTERIOR": {"*": "step_wood"}, "CAVE": {"*": "step_stonealt"}}}
 
 var schild: Label
 var MESS := OS.get_environment("MESS") != ""
@@ -79,9 +87,15 @@ func _lauf() -> void:
 		if not MESS:
 			KlangS.set("schritte", neu.duplicate(true))
 			if teil == "alt":
-				KlangS.get("schritte")["art"]["FOREST"] = ALT["art"]["FOREST"]
+				KlangS.get("schritte")["art"][o["art"]] = ALT["art"][o["art"]]
 		spiel.zustand.minuten = 600
 		spiel.betrete(ort, o["start"], "LEFT")
+		# kein Hinterhalt und keine Streuner im Film (sonst beginnt in der Höhle ein Kampf)
+		if spiel.herde:
+			spiel.herde.aus = true
+			for st in spiel.herde.liste.duplicate():
+				st.visible = false
+			spiel.herde.liste.clear()
 		# erst gehen, wenn die Ortsblende fort ist (sonst schweigen die Schritte, klang.gd schleier_pegel)
 		var kl = root.get_node_or_null("Klang")
 		for i in 150:
@@ -90,11 +104,12 @@ func _lauf() -> void:
 				break
 		_ohne_knoepfe(spiel)
 		spiel.kamera.gieren_ziel = Kamera.NORD
-		var wort := "vorher: Gras, Weg = Erde" if teil == "alt" else "neu: Gras und Weg = Waldboden, hohes Gras"
-		schild.text = "4.7 Schritte im Wald, %s\nGehen: Gras → Weg → Gras → hohes Gras" % wort
-		await _gehe(spiel, o["ziel"].x, false, 9.0, zaehl)
-		schild.text = "4.7 Schritte im Wald, %s\nRennen zurück: hohes Gras → Gras → Weg" % wort
-		await _gehe(spiel, o["start"].x, true, 6.0, zaehl)
+		var wort: String = ("vorher: " + o["alt"]) if teil == "alt" else ("neu: " + o["neu"])
+		var name: String = spiel.karte.daten.get("name", {}).get("de", ort)
+		schild.text = "4.7 Schritte %s, %s\nGehen: %s" % [name, wort, o["hin"]]
+		await _gehe(spiel, o["ziel"].x, false, o["s"], zaehl)
+		schild.text = "4.7 Schritte %s, %s\nRennen zurück: %s" % [name, wort, o["her"]]
+		await _gehe(spiel, o["start"].x, true, o["s"] * 0.7, zaehl)
 	if MESS:
 		print("BILDRATE47 %s %d Bilder in %.1f s = %.1f Bilder je s" % [ort, zaehl[0], zaehl[1], zaehl[0] / maxf(0.001, zaehl[1])])
 	var kl = root.get_node_or_null("Klang")
