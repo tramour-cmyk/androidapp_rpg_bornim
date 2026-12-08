@@ -148,16 +148,16 @@
     24
    ],
    "auge": [
-    13.6,
-    0.7,
-    26.4
+    13.8,
+    1.3,
+    26.7
    ],
    "blick": [
-    15.6,
-    0.5,
-    24.0
+    18.6,
+    1.3,
+    26.2
    ],
-   "fov": 50
+   "fov": 55
   },
   {
    "name": "dorf_tempel",
@@ -167,15 +167,16 @@
     23
    ],
    "auge": [
-    24.6,
+    33.4,
     1.5,
-    24.4
+    25.0
    ],
    "blick": [
-    28.6,
-    2.6,
-    18.8
-   ]
+    27.0,
+    3.0,
+    18.6
+   ],
+   "fov": 62
   },
   {
    "name": "schenke_herd",
@@ -213,7 +214,8 @@
     3.0,
     0.3,
     14.8
-   ]
+   ],
+   "nebel": false
   },
   {
    "name": "tiefer_wald_teich",
@@ -236,7 +238,9 @@
     0.45,
     0.3,
     -0.84
-   ]
+   ],
+   "nebel": false,
+   "belichtung": 1.35
   },
   {
    "name": "hoehle_teich",
@@ -304,16 +308,17 @@
     23
    ],
    "auge": [
-    24.6,
+    33.4,
     1.5,
-    24.4
+    25.0
    ],
    "blick": [
-    28.6,
-    2.6,
-    18.8
+    27.0,
+    3.0,
+    18.6
    ],
-   "minuten": 720
+   "minuten": 720,
+   "fov": 62
   },
   {
    "name": "wald_feuer_tag",
@@ -340,25 +345,6 @@
    "minuten": 720
   },
   {
-   "name": "wald_teich_tag",
-   "ort": "forest",
-   "kachel": [
-    7,
-    13
-   ],
-   "auge": [
-    7.0,
-    1.0,
-    12.6
-   ],
-   "blick": [
-    3.0,
-    0.3,
-    14.8
-   ],
-   "minuten": 720
-  },
-  {
    "name": "tiefer_wald_ruine_tag",
    "ort": "deep_forest",
    "kachel": [
@@ -381,26 +367,6 @@
     -0.85
    ],
    "minuten": 720
-  },
-  {
-   "name": "hoehle_teich_b",
-   "ort": "cave",
-   "kachel": [
-    5,
-    15
-   ],
-   "auge": [
-    6.4,
-    1.5,
-    13.6
-   ],
-   "blick": [
-    2.4,
-    0.2,
-    14.6
-   ],
-   "himmel": false,
-   "tiere": false
   }
  ]
 }
