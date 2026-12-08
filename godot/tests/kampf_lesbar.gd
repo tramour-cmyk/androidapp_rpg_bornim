@@ -4,7 +4,7 @@
 #   Zug 2: Tipp auf den Helden, Tipp auf „zurück“: Planzeilen im Bericht mit der Warnung [1353.tip.loesen] (Wölfe setzen nach);
 #          langer Druck auf Gegenschlag und auf die Kerben am Fuß: Tipps [1267.tip.*]; Tipp auf Wehr: die Warnung geht weg (Regel 3)
 # Prüft: Warnung nur beim Lösen aus nah mit schnellem Gegner und nicht in Wehr; Namen am Daumen; Entwürfe (texte.json „entwurf“)
-# nur mit ENTWURF=1 (sonst keine Erklärung im ersten Kampf, keine Zeile „Lösen 1 · …“). Zeilen „LESBAR …“, Exit 1 bei Fehler.
+# nur mit ENTWURF=1 (sonst kein Fenster im ersten Kampf (E2), keine Zeile „Lösen 1 · …“). Zeilen „LESBAR …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kampf_lesbar.gd  (SEED=7; ENTWURF=1; BILDER=<Ordner> mit Bild)
 extends SceneTree
 
@@ -78,9 +78,19 @@ func _lauf() -> void:
 		await _warte(6)
 		var ziel = kf.mars.gk.vorschlag_ziel(f)
 		if zug == 1:
-			var erklaert: bool = kf.ui.lines.any(func(l): return K.text("erster_kampf") != "" and String(l) == K.text("erster_kampf"))
-			_pruef(erklaert == entwurf, "Erklärung im ersten Kampf %s (Entwurf %s)" % [erklaert, entwurf])
-			await _knips("1-erster-zug")
+			var erklaert: bool = kf.ui.tip_offen and K.text("erster_kampf") != "" and kf.ui.tip.text == K.text("erster_kampf")
+			_pruef(erklaert == entwurf, "Erklärung im ersten Kampf als Fenster oben %s (Entwurf %s)" % [erklaert, entwurf])
+			if erklaert:
+				_pruef(kf.ui.tip.position.y < kf.ui.kampfort.scene_rect().size.y * 0.3, "Fenster steht oben")
+				await _warte(int(8 * FPS))     # keine Uhr: nach 8 s noch offen
+				_pruef(kf.ui.tip_offen, "Fenster bleibt ohne Tipp")
+				await _knips("1-erster-zug")
+				var ev := InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = true
+				kf.ui.tip.gui_input.emit(ev)
+				_pruef(not kf.ui.tip_offen, "ein Tipp schließt das Fenster")
+				_pruef(kf.ui.kampfort.flaggen.has(kf.ui.HINWEIS_KERBEN), "Flagge im Spielstand gesetzt")
 			await _tipp(_auf(kf.figures[ziel.id]))
 			continue
 		var nah: bool = kf.mars.gk.gegner().any(func(g): return g.standing() and kf.mars.gk.ab(g, f) == Kerbe.NAH)
