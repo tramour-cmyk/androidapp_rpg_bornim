@@ -36,6 +36,7 @@ const ZIEHT_MS := 380.0                         # Vertiefen: das Gold zieht zur 
 const GLANZ_MS := 1200.0                        # danach scheint die Waffe golden auf
 const SINKT_MS := 700.0                         # Goldkerbe: vom Kopf in den Fußring
 const NACH := "tief"                            # Zeichen Vertiefen am Daumen
+const ZURUECK := "zurueck"                      # Zeichen Zurückweichen am Daumen (Raum und Flucht R1, Chef 08.12., 10:20)
 const PEGEL := {"kerbe": 0.7, "kerbe_tief": 0.75, "kerbe_antwort": 0.75, "kerbe_verstreichen": 0.5, "kerbe_gold": 0.7,
 	"haltung_klinge": 0.7, "haltung_sehne": 0.7, "haltung_schild": 0.7}
 const HALTUNG_KLANG := {"GEGENSCHLAG": "haltung_klinge", "WACHSCHUSS": "haltung_sehne", "WEHR": "haltung_schild"}
@@ -44,6 +45,7 @@ var ui
 ## Plan des Zugs im Daumenmenü: offen, vertieft, Haltung; gilt für den Zug [fuer] (Kennung und Runde)
 var offen := false
 var nach := 0
+var zurueck := 0     # Raum und Flucht R1: Felder zurück vor dem Tun, erst die freien, dann je Feld eine Kerbe
 var haltung := ""
 var gewaehlt := false     # der Spieler hat am Daumen etwas geändert (sonst spielt der Vorschlag, 7.1)
 var fuer := ""
@@ -90,6 +92,7 @@ func waehlender():
 		offen = false
 		gewaehlt = false
 		nach = 0
+		zurueck = 0
 		haltung = m.gk.vorschlag_haltung(f)
 	return f
 
@@ -98,12 +101,28 @@ func waehlender():
 func plan(f, ziel_id: String, tun := Kerbe.WAFFE) -> Dictionary:
 	if not gewaehlt:
 		return {"tun": tun, "ziel": ziel_id, "vertiefen": 0, "haltung": Kerbe.AUTO}
-	return {"tun": tun, "ziel": ziel_id, "vertiefen": nach, "haltung": haltung}
+	var p := {"tun": tun, "ziel": ziel_id, "vertiefen": nach, "haltung": haltung}
+	if zurueck > 0:
+		p["zurueck"] = zurueck
+	return p
 
 
 ## „Haltung“ (7.5, statt „Abwehr“): kein Tun, alle Kerben in die gewählte Haltung (ohne Wahl: Wehr wie die alte Abwehr)
 func plan_haltung(_f) -> Dictionary:
-	return {"tun": Kerbe.WARTEN, "haltung": haltung if gewaehlt else Kerbe.WEHR}
+	var p := {"tun": Kerbe.WARTEN, "haltung": haltung if gewaehlt else Kerbe.WEHR}
+	if gewaehlt and zurueck > 0:
+		p["zurueck"] = zurueck
+	return p
+
+
+## Raum und Flucht R1: Kerben, die das Zurückweichen nimmt (Felder über die freien hinaus), und was danach fürs Vertiefen und die
+## Haltung bleibt
+func zurueck_kerben(f) -> int:
+	return maxi(0, zurueck - int(f.gl.get("frei", 0)))
+
+
+func _rest(f) -> int:
+	return maxi(0, int(_m().gk.rest_nach_tun(f)) - zurueck_kerben(f))
 
 
 ## Kerben, wie sie der Spieler beim Planen sieht: das erste ins Tun, dann vertieft, der Rest in der Haltung
@@ -113,10 +132,13 @@ func _plan_marken(f) -> Array:
 		if mk == Kerbe.M_GESCHLAGEN:
 			out.append(Kerbe.M_GESCHLAGEN)
 	var n := int(f.gl.kerben)
-	var rest: int = _m().gk.rest_nach_tun(f)
+	var zk := zurueck_kerben(f)
+	var rest: int = _rest(f)
 	var nl := mini(nach, rest)
 	for i in n:
-		if i < n - rest:
+		if i < zk:
+			out.append(Kerbe.M_GESCHLAGEN)
+		elif i < n - rest:
 			out.append(Kerbe.M_TUN)
 		elif i < n - rest + nl:
 			out.append(Kerbe.M_TIEF)
@@ -493,6 +515,9 @@ func _zeichen(art: String, c: Vector2, r: float, col: Color, rand: bool) -> void
 			pts.append([PackedVector2Array([c + Vector2(-r * 0.9, -r), c + Vector2(r * 0.9, -r)]), false])
 			pts.append([PackedVector2Array([c + Vector2(-r * 0.55, -r), c + Vector2(r * 0.08, r * 0.35), c + Vector2(r * 0.55, -r)]), true])
 			pts.append([PackedVector2Array([c + Vector2(-r * 0.4, r * 0.6), c + Vector2(0, r), c + Vector2(r * 0.4, r * 0.6)]), false])
+		ZURUECK:     # Zurückweichen: Fußspur mit Pfeil nach unten (nach hinten, zum Spieler)
+			pts.append([PackedVector2Array([c + Vector2(0, -r), c + Vector2(0, r * 0.7)]), false])
+			pts.append([PackedVector2Array([c + Vector2(-r * 0.55, r * 0.15), c + Vector2(0, r), c + Vector2(r * 0.55, r * 0.15)]), true])
 	for pl in pts:
 		var line: PackedVector2Array = pl[0]
 		if pl[1]:
@@ -512,14 +537,14 @@ func _menue(sr: Rect2, f) -> void:
 	var unten := minf(sr.size.y, ui.overlay.get_viewport_rect().size.y - ui.panel_height())
 	var x := sr.size.x - 4 * dp - 24 * dp
 	var y := unten - 4 * dp - 44 * dp - 34 * dp
-	var rest: int = _m().gk.rest_nach_tun(f)
-	var arten: Array = [_m().gk.haltungen(f)[0], Kerbe.WEHR, NACH]
+	var rest: int = _rest(f)
+	var arten: Array = [_m().gk.haltungen(f)[0], Kerbe.WEHR, NACH, ZURUECK]
 	if not offen:
 		return
 	for j in arten.size():
 		var art: String = arten[j]
 		var c := Vector2(x, y - (arten.size() - 1 - j) * 58 * dp)
-		var zahl := mini(nach, rest) if art == NACH else (rest - mini(nach, rest) if art == haltung else 0)
+		var zahl := zurueck if art == ZURUECK else (mini(nach, rest) if art == NACH else (rest - mini(nach, rest) if art == haltung else 0))
 		var an := zahl > 0
 		ui.overlay.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.78))
 		ui.overlay.draw_arc(c, 24 * dp, 0, TAU, 48, ZEICHEN if an else RAND, (2.0 if an else 1.2) * dp, true)
@@ -608,8 +633,12 @@ func _trifft(fig, p: Vector2) -> bool:
 ## 7.2: je Tipp auf ein Zeichen wandert eine Kerbe dorthin; eine Art der Haltung je Zug (Regel 7): ein Tipp auf die andere Haltung
 ## nimmt deren Art und eine Kerbe aus dem Vertiefen dazu; Vertiefen nimmt eine aus der Haltung, ist sie leer, fällt alles zurück
 func _symbol(f, art: String) -> void:
-	var rest: int = _m().gk.rest_nach_tun(f)
 	gewaehlt = true
+	if art == ZURUECK:     # Raum und Flucht R1: je Tipp ein Feld mehr, bis die Kerben nach dem Tun alle im Weg sind, dann wieder 0
+		zurueck = zurueck + 1 if zurueck < int(f.gl.get("frei", 0)) + int(_m().gk.rest_nach_tun(f)) else 0
+		nach = mini(nach, _rest(f))
+		return
+	var rest: int = _rest(f)
 	nach = mini(nach, rest)
 	if art == NACH:
 		nach = nach + 1 if nach < rest else 0
