@@ -11,12 +11,14 @@ extends SceneTree
 var aus := ""
 var bild := ""
 var ort := "Bornim"
+var satz := ""   # Satz der Ortsblende (aus intro.json blende.orte), für die Fassungen satz_oben, satz_unten
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--aus="): aus = a.substr(6)
 		if a.begins_with("--bild="): bild = a.substr(7)
 		if a.begins_with("--name="): ort = a.substr(7)
+		if a.begins_with("--satz="): satz = a.substr(7)
 	_lauf.call_deferred()
 
 func knips(n: String) -> void:
@@ -96,6 +98,22 @@ func entwurf(art: String) -> Control:
 			m.shader.code = WEICH
 			b.material = m
 			e.add_child(b)
+		"satz_oben", "satz_unten":   # D in der Ortsblende danach: Glut erloschen, Satz unter der Zierleiste oder unter dem Bild
+			kopf.position = Vector2(0, 0)
+			kopf.size = Vector2(w, h * (0.36 if art == "satz_oben" else 0.42))
+			var bh := w * 1200.0 / 1080.0
+			b.position = Vector2(0, h * (0.36 if art == "satz_oben" else 0.30))
+			b.size = Vector2(w, bh)
+			var m := ShaderMaterial.new()
+			m.shader = Shader.new()
+			m.shader.code = WEICH
+			b.material = m
+			e.add_child(b)
+			if art == "satz_unten":
+				var l := Ortsblende._zeile(satz, Ortsblende.SATZ_SP, Ortsblende.TEXT, 0.6, Ortsblende.SATZ_ZEILE)
+				l.position = Vector2(36 * dp, h * 0.30 + bh * 0.9)
+				l.size = Vector2(w - 72 * dp, 0)
+				e.add_child(l)
 		"streifen":
 			var sh := h * 0.36
 			var halter := Control.new()
@@ -107,7 +125,9 @@ func entwurf(art: String) -> Control:
 			e.add_child(halter)
 			kopf.position = Vector2(0, 0)
 			kopf.size = Vector2(w, h * 0.5 - sh * 0.5 + 40 * dp)
-	kopf.add_child(Ortsblende.kopf_mittig(Ortsblende.worte_spalte(ort, ""), Ladeglut.new()))
+	var glut := Ladeglut.new()
+	if art.begins_with("satz"): glut.modulate.a = 0.0   # erloschen
+	kopf.add_child(Ortsblende.kopf_mittig(Ortsblende.worte_spalte(ort, satz if art == "satz_oben" else ""), glut))
 	if art == "streifen":   # Glut unter dem Band: Kopf oben, Glut eigens
 		pass
 	e.add_child(kopf)
