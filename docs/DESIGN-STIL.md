@@ -59,6 +59,9 @@ Drei feste Zwänge, an denen man unser Bild wiedererkennt (Chef 22.10., 14:15: �
 
 ## Abwechslung: mindestens drei Varianten
 
+Drei Varianten für alles: Texte, Klänge, Animationen und Gegner, damit nichts monoton wird (Chef 09.12., 19:21). Einzelheiten:
+
+
 - **Kein Gegner sieht aus wie der vorige seiner Art.** Jede Gegnerart bekommt mindestens drei Varianten in Aussehen und Ausrüstung, zum Beispiel ein Goblin mit Krummsäbel und Schild, einer mit Speer, einer mit Keule und Helm. Dazu kommen Hautton, Fell oder Narben.
 - **Varianten sind Optik, dazu höchstens ein Merkmal je Exemplar, das Werte ändert** (1411b A, Chef 16.11., 20:59): etwa jung, alt, kräftig, angeschlagen, rostige Waffe; etwa die Hälfte der Exemplare ist gewöhnlich; Bosse ohne Merkmal. Grundwerte für Schaden, Rüstung und Leben kommen aus den Monsterdaten (`LISTE-BESTIARIUM.md`, Werte 2.0); Merkmale und Lesen in `DESIGN-BRS.md` „Merkmale je Exemplar“.
 - **Jede Bewegung in mindestens drei Varianten:** Angriff, Treffer, Ausweichen und Sieg oder Niederlage, damit Kämpfe nicht gleichförmig wirken. Das gilt für Gegner wie für den Helden.
@@ -79,7 +82,7 @@ Wunsch des Nutzers (09.10.): Wer auf der Karte steht, lebt. Jede Figur, auch der
 - Figuren schauen den Helden an, wenn er nahe ist (bis 3 Felder), verlieren aber nach etwa 10 s Stillstand das Interesse (5la.3, Nutzer 13.10.).
 - Haltungen vorher in allen Blickrichtungen prüfen (vorn, schräg, Seite, hinten); was von einer Seite falsch aussieht, fliegt raus.
 - Auch Orte leben (Regel des Nutzers, 10.10., 6f): Räume, Dorf und Wald sollen lebendig wirken, nicht wie eine Kulisse. Licht flackert, Rauch steigt, Staub tanzt im Lichtstrahl (draußen und am Kampfort, etwa in Lichtschächten 806, Chef 20.11., 12:39: „gut gemacht und stimmig“; nie in Innenräumen, 990: „sieht eher aus wie ein Mückenschwarm“), Dinge liegen so, als hätte gerade jemand sie benutzt. Grundstimmung düster durch Licht und Schatten, nicht durch Dunkelheit.
-- **Effekte aktiv anbieten (44d, Nutzer 12.10.):** Rauch, Funken, Staub im Licht, Vögel, Regen und Ähnliches unterstreichen die Lebendigkeit. Tom und Jerry schlagen sie bei jedem neuen Ort und jeder neuen Figur von sich aus vor (Standbilder), statt zu warten, bis sie fehlen.
+- **Effekte aktiv anbieten (44d, Nutzer 12.10.):** Rauch, Funken, Staub im Licht, Vögel, Regen und Ähnliches unterstreichen die Lebendigkeit. Wer einen Ort oder eine Figur baut, schlägt sie von sich aus vor (Standbilder), statt zu warten, bis sie fehlen. Gekaufte Effekte gern einsetzen, vorher die Bildrate am Handy messen (Chef 09.12., 19:15).
 
 ## Figuren und Bewegung: was gilt (461)
 
@@ -144,7 +147,7 @@ Aus den Rückmeldungen des Nutzers bis 11.10. (Verlauf im Archiv, in Git bis `f3
 
 ## Spielerfreundlich, einfach, frei (Thema 33)
 
-Grundsatz des Nutzers (12.10.): Das Spiel lässt dem Spieler möglichst viel Freiheit, ist aber einfach zu bedienen und kommt mit möglichst wenigen Zusatzdialogen aus („keep it simple and clean“). Tom und Jerry prüfen das vor jeder Umsetzung, wo es Sinn ergibt, mit vier Fragen:
+Grundsatz des Nutzers (12.10.): Das Spiel lässt dem Spieler möglichst viel Freiheit, ist aber einfach zu bedienen und kommt mit möglichst wenigen Zusatzdialogen aus („keep it simple and clean“). Wer baut, prüft das vor jeder Umsetzung, wo es Sinn ergibt, mit vier Fragen:
 1. **Freiheit:** Muss der Spieler das tun, oder darf er wählen? Nebensachen (Aufträge, Sammeln, Handwerk) sind immer freiwillig; wer etwas nicht will, wird nicht daran erinnert oder gedrängt.
 2. **Wenige Schritte:** Wie viele Fenster, Tipps und Bestätigungen braucht es? Ziel: eine Handlung, ein Fenster; keine Rückfrage „Wirklich?“ für Umkehrbares.
 3. **Bekannte Bedienung:** Geht es mit Mustern, die das Spiel schon hat (Antippen, Liste, ein Knopf), statt mit einem neuen Bedienelement?
@@ -243,7 +246,7 @@ Alle Zwischensequenzen (Intro 69, Tempelszene 68, spätere Wendepunkte) sind gle
 - **Klang je Szene**: leise Geräusche (Intro) oder ein eigenes Musikstück (Tempel: „Ancient Legend“), Geräusche bleiben darunter leise
 - Antippen überspringt; danach in der Chronik unter „Bisher geschehen“ wieder ansehbar
 - **Figuren** an Umriss und festem Merkmal erkennbar (Merkmale in `LISTE-FIGUREN.md`), nicht am Gesicht; Rückenansicht oder Schattenriss (70.2)
-- **Selten:** je Kapitel höchstens Anfang und Ende, dazu selten ein Wendepunkt (70.4)
+- **Am Anfang und am Ende jedes Kapitels** (Chef 09.12., Durchsicht Leitfaden; vorher 70.4 „höchstens Anfang und Ende, selten ein Wendepunkt“)
 - **Bild:** dieselbe Welt (Grundsatz unter „Richtung“), **präzise und so detailreich wie die Diagonalwelt** (Nutzer 14.10., 09:5x: keine Abstraktion, keine Pinselstriche, eher mehr Rechenleistung, feiner): Licht aus Quellen mit warmen Lichtkegeln auf Weg und Wasser, Spiegelungen (Mond im Wasser), Leben im Bild; enger Ausschnitt, Wichtiges groß im Vordergrund; Augenhöhe. Muster siehe nächster Punkt
 - **Muster ist das Intro** (112; Chef 16.10.: „als Maß aller Dinge“): Bild 2 (Brücke, 69e, 70.1) und die Bilder 1, 3, 4 im selben Stil (`tools/preview` `BridgeProbe.kt`, `IntroProbe.kt`, Leben `IntroLife.kt`). Jede neue Zwischensequenz wird vor der Vorlage Bild für Bild daran gemessen (`tools/bildmass.py`, Intro-Werte im Kopf; Tempel 18.10.). Was es ausmacht (Lesart Homer 17.10., Chefsache 112):
   1. **Dunkel mit wenigen warmen Inseln:** Grundton kühl und dunkel (halbe Bildfläche fast schwarz), warmes Licht nur dort, wo eine Quelle steht (Fenster, Laterne, Fackel), als begrenzter Kegel mit Abfall; kein Farbschleier über dem ganzen Bild.
