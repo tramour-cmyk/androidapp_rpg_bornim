@@ -262,6 +262,22 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 		wege[f.id].append({"h": handlung, "p": f.p, "b": f.blick})
 
 
+## 2.3 (Chef 09.12., 17:56): wohin Held und Gefährten in Ruhe schauen (zum nächsten Feind, im Schlag zum Angreifer); vorher wählte das
+## das Bild (figur.gd _partei_blick). Ihr Blick in den Regeln (Figur.blick: Weg, Angriff) bleibt davon frei, sonst kostete die Drehung
+## zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
+var ruhe_blicke := {}
+
+
+## 2.3: der Blick jeder Figur jetzt, für die Gruppe ihr Blick in Ruhe (mars.gd _say schreibt ihn in die Meldung)
+func blicke_jetzt() -> Dictionary:
+	var b := {}
+	_liste_schutz.lock()
+	for f: Figur in figuren:
+		b[f.id] = float(ruhe_blicke.get(f.id, f.blick)) if f.seite == "PARTY" else f.blick
+	_liste_schutz.unlock()
+	return b
+
+
 ## 2188.4: die Schritte seit dem letzten Abholen, danach leer
 func wege_nehmen() -> Dictionary:
 	var w := wege
@@ -876,10 +892,15 @@ func _zuwenden() -> void:
 	if fall != "kampf":
 		return
 	for f: Figur in figuren:
-		if f.seite != "FOES" or f.fort:
+		if f.fort:
 			continue
 		var x: Variant = mars.find(f.id) if mars != null else null
 		if x != null and (x.fled or not x.standing() or mars.flucht_grund.has(f.id)):
+			continue
+		if f.seite == "PARTY":     # 2179 (blick_2179): die Gruppe schaut in Ruhe zum nächsten Feind
+			var nf := _naechster_am_rand(f)
+			if nf != null:
+				ruhe_blicke[f.id] = (nf.p - f.p).angle()
 			continue
 		var t: Figur = null
 		var plan: Variant = mars.intents.get(f.id, null) if mars != null else null     # angesagt: zum Ziel der Ansage
@@ -899,6 +920,52 @@ func _zuwenden() -> void:
 		var dz := drehen(f, b, false, t)
 		if dz >= 0:
 			_log("drehen", f, "zu=%s" % t.id)
+
+
+## 2179 (blick_2179): der nächste Feind von [f], gemessen vom Standpunkt zum Rand (wie figur.gd gegner_ruhe und der Test)
+func _naechster_am_rand(f: Figur) -> Figur:
+	var t: Figur = null
+	var best := INF
+	for g: Figur in figuren:
+		if g.seite != f.seite and not g.fort:
+			var d := Arena.kapsel_abstand([f.p, f.p, 0.0], kapsel(g))
+			if d < best:
+				best = d
+				t = g
+	return t
+
+
+## 2.3 (Chef 09.12., 17:56): ein Angriff von [x] auf [ziel] steht an (mars.gd _say, vor den Wegen der Meldung): erst dreht jeder wie in
+## Ruhe (_zuwenden), dann drehen Angreifer und Ziel zueinander (vorher drehte das Bild in Angriff und Abwehr selbst); stößt eine
+## Drehung an, bleibt der Blick
+func schlag(x: RefCounted, ziel: RefCounted) -> void:
+	_faden_schutz.lock()
+	_schlag_in(x, ziel)
+	_faden_schutz.unlock()
+
+
+func _schlag_in(x: RefCounted, ziel: RefCounted) -> void:
+	if x == null or ziel == null or x.side == ziel.side:
+		return
+	_sync()
+	fall = "kampf"
+	var unterwegs: bool = _feld.has("pfad") and not (_feld["pfad"] as Array).is_empty()     # einer geht seinen geteilten Weg noch (teil)
+	if not unterwegs:
+		_zuwenden()
+	var f := finde(String(x.id))
+	var t := finde(String(ziel.id))
+	if f != null and t != null:
+		for paar: Array in [[t, f], [f, t]]:
+			var b: float = ((paar[1] as Figur).p - (paar[0] as Figur).p).angle()
+			if (paar[0] as Figur).seite == "PARTY":     # die Gruppe: nur ihr Blick in Ruhe, das Ziel schaut zum Angreifer
+				if paar[0] == t:
+					ruhe_blicke[t.id] = b
+			elif absf(angle_difference((paar[0] as Figur).blick, b)) >= deg_to_rad(1.0) and drehen(paar[0], b, false, paar[1]) >= 0:
+				_log("drehen", paar[0], "zu=%s" % (paar[1] as Figur).id)
+	_drehungen_melden()
+	for g: Figur in figuren:
+		mars.arena_punkte[g.id] = g.p
+		blicke[g.id] = g.blick
 
 
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?
