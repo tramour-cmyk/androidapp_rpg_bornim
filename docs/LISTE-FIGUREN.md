@@ -27,7 +27,7 @@ Nachschlagen (70.5, Nutzer 14.10.): wie wiederkehrende Leute und einmalige Monst
 | Liska | schlank, Magd | Kopftuch | verblichenes Rot | scheu, klatschfreudig | Nicken | – | Dorf |
 | Der alte Kael | sehr alt, gebeugt | Wolldecke um die Schultern, angesengte Laterne; Familienzeichen Raute mit Balken (alte Hausmarke; dasselbe Zeichen über der Tür seines Elternhauses in Aschfurt, 6d); in Kapitel 1 steht die Laterne auf einem kniehohen Steinsockel neben seiner Tür, Zeichen in den Sockel gemeißelt, nachts schwach bernsteinfarben brennend (80, 80a) | Wolldecke | verbittert, wissend | Merkmal: Laterne heben (80) | Husten, Stock auf Holz; sitzt nach der Tempelszene vor dem Haus, dreht die Laterne, schaut nach Süden | eigenes Haus |
 
-Noch ohne Aussehen: Bäcker Edrik (verängstigt; Schlüssel `[73b.edrik]` „Ich mach nicht auf. Für niemanden.“), Schmied Dorran (arbeitsam; `[73b.dorran.nacht]` „Die Esse ist kalt. Komm morgen.“).
+Noch ohne Aussehen: Bäcker Edrik (verängstigt; Schlüssel `[73b.edrik]` „Ich mach nicht auf. Für niemanden.“). Schmied Dorran entfällt (Chef 09.12., 22:22): Borin ist der einzige Schmied, bei 30/13 steht seine ausgebrannte Schmiede.
 
 **Einmalige Monster**
 

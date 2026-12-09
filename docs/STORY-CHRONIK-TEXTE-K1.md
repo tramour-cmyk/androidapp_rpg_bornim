@@ -52,7 +52,7 @@ Zehn Orte; die Quelle ist jeweils die Person, die den Ort am besten kennt.
 
 ## Hörensagen über Personen
 
-Niemand spricht über sich selbst. Personen, die der Held nie trifft (Edrik, Kael, Dorran), sind dabei, weil ihre Türen schon im Spiel sind.
+Niemand spricht über sich selbst. Personen, die der Held nie trifft (Edrik, Kael), sind dabei, weil ihre Türen schon im Spiel sind.
 
 | Person | Quelle | Hörensagen |
 | --- | --- | --- |
@@ -71,7 +71,6 @@ Niemand spricht über sich selbst. Personen, die der Held nie trifft (Edrik, Kae
 | Kräuterfrau Morwen | Jäger Garrick | Garrick sagt, tief im Wald lebe eine Kräuterfrau, die sich vor nichts fürchtet, und er wisse nicht, ob das gut ist. (neu) |
 | Bäcker Edrik | Liska | Liska sagt, Edrik backe noch, aber er öffne niemandem mehr die Tür, seit die Goblins kommen. (neu) |
 | Der alte Kael | Gwenna | Gwenna sagt, der alte Kael habe schon vom Grauen Propheten erzählt, als sie ein Kind war. (neu, Spur zu Kapitel 2) |
-| Schmied Dorran | Borin | Borin sagt, Dorran sei für einen Menschen ein ordentlicher Schmied, nur die Griffe mache er schlecht. (neu) |
 | Krogg | Jäger Garrick | Garrick sagt, der Bärenschrat Krogg trage den Schlüssel zu Graks Halle und hause im Ostflügel der Höhle. |
 | Grak | Ältester Aldric | Aldric sagt, der Goblin-Hauptmann Grak sei grausam und gerissen, und seitdem er führt, seien die Goblins nicht mehr feige. |
 | Grimmzahn | Kräuterfrau Morwen | Morwen sagt, Grimmzahn sei groß wie ein Pony und doppelt so bösartig. |
