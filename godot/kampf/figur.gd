@@ -1747,6 +1747,9 @@ var blick_dps := PARTEI_DREH_DPS
 
 ## 2179: vor dem Losgehen in [t] s zu [dir] drehen, mit Drehen_L/R (Tempo der Bewegung passend zur Drehung, wie leute.gd)
 func _drehe_vor(dir: Vector3, t: float) -> void:
+	# blick_2179 mit Kerben (Lauf 48199098514, GRIMM: die Drehung vor dem Hieb kam mitten in die Wende der Ruhe; war sie am Ziel,
+	# setzte die alte Wende den Rumpf auf ihre Kurve zurück, 21° in einem Bild): die Drehung vor dem Hieb löst die Wende ab
+	wende = ""
 	blick_soll = atan2(dir.x, dir.z)
 	var rest := angle_difference(rotation.y, blick_soll)
 	# 2199 (drehschritt_2199: der letzte Schritt der Drehung fiel ins erste Bild des Hiebs, 4,5° ohne Drehbewegung): fertig bei 90 %
@@ -3864,7 +3867,9 @@ func strike(other, e: Dictionary) -> int:
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
 static var EBENE_BLICK_IM_GEHEN := false     # Blick der Ebene je Schritt im Gehen: gab Querlauf (wege_15894 quer 9); die Ebene prüft dafür die Gehrichtung mit (ebene.gd schritt)
-const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
+const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "zurueck", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
+## rückwärts mit dem Blick der Ebene: Absetzen (Gegner) und Zurückweichen (Raum und Flucht R1, Chef 08.12., 10:20)
+const EBENE_RUECK := ["absetzen", "zurueck"]
 ## 2188.4 Sichtung: geht ein anderer gerade im Hieb oder Anlauf so nah an dieser Figur vorbei, dass ihre Drehung ihn streifen könnte
 ## (Kreis der Drehung: halbe Länge plus Halbmesser, dazu sein Halbmesser und STOSS_RAND_M)? dreh_1072 (Lauf 47896340147: die Ratte
 ## blieb 55° neben dem Helden, der 1,35 m an ihr vorbei stieß; mit 2,5 m fest)
@@ -3918,17 +3923,17 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	bahn = [kampfort.ebene_welt(schritte[schritte.size() - 1]["p"])]
 	while i < schritte.size():
 		var h := String(schritte[i]["h"])
-		if h in EBENE_GEHEN or h == "absetzen":
+		if h in EBENE_GEHEN or h in EBENE_RUECK:
 			var pts: Array = []
 			var yws: Array = []
 			var yb := yaw
 			# 2188.4 Funde 305 (1): ein Schritt der Ebene, der hinter ihren Blick führt (Platz weiter vom Ziel, Blick zum Ziel), ist ein
 			# Rückschritt; vorwärts gespielt drehte das Tier erst zur Gehrichtung um und danach zurück (360°, Rücken zum Feind, F7)
-			var rueck: bool = h == "absetzen" or _ebene_zurueck(schritte[i], von)
+			var rueck: bool = h in EBENE_RUECK or _ebene_zurueck(schritte[i], von)
 			var a := von
 			while i < schritte.size() and (String(schritte[i]["h"]) in EBENE_GEHEN) == (h in EBENE_GEHEN) \
-					and (String(schritte[i]["h"]) == "absetzen") == (h == "absetzen") \
-					and (h == "absetzen" or _ebene_zurueck(schritte[i], a) == rueck):
+					and (String(schritte[i]["h"]) in EBENE_RUECK) == (h in EBENE_RUECK) \
+					and (h in EBENE_RUECK or _ebene_zurueck(schritte[i], a) == rueck):
 				var q: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
 				q.y = position.y
 				pts.append(q)
@@ -3938,7 +3943,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 				i += 1
 			# 2188.4 Sichtung: im Gehen schaut das Bild in Gehrichtung (F2 kein Querlauf); die Ebene prüft jeden Schritt auch mit dieser
 			# Richtung (ebene.gd schritt), darum steht der Körper an keinem Zwischenpunkt in einem anderen (wolf_mess_438)
-			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb, yws if EBENE_BLICK_IM_GEHEN else [])
+			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb, yws if EBENE_BLICK_IM_GEHEN else [], h == "zurueck")
 			t += float(r[0])
 			yaw = float(r[1])
 			von = pts[pts.size() - 1]
@@ -4061,7 +4066,9 @@ func _ebene_wende(von: float, nach: float) -> float:
 
 ## 2188.4 Teil 2: Weg über [pts] ab [von]: vorwärts mit Blick in Gehrichtung (vorher die Wende), oder [rueck] rückwärts mit dem Blick
 ## [yb] der Ebene; gibt [Dauer, Blick am Ende] zurück
-func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, yaws := []) -> Array:
+## [ual2]: Zurückweichen des Helden (Raum und Flucht, Schritt 2): rückwärts gerade oder schräg aus UAL2 (HeldFigur.gang_wahl, 1589.3),
+## wenn die Figur die Bewegung hat; sonst wie bisher
+func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, yaws := [], ual2 := false) -> Array:
 	var lang := 0.0
 	var a := von
 	for q: Vector3 in pts:
@@ -4076,14 +4083,21 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 	if rueck:
 		t += _ebene_wende(yaw, yb)
 		yaw = yb
-		if fighter.monster == null:
+		var gw := {}
+		if ual2 and fighter.monster == null and anim:
+			var dw: Vector3 = pts[pts.size() - 1] - von
+			gw = HeldFigur.gang_wahl(anim, wrapf(atan2(dw.x, dw.z) - yb, -PI, PI))
+		if not gw.is_empty() and String(gw.name) != "Gehen":
+			nm = String(gw.name)
+			v = float(gw.m_je_s)
+		elif fighter.monster == null:
 			nm = "SS_WalkBackwards" if anim and anim.has_animation("SS_WalkBackwards") else "Gehen"
 			v = _held_mps(nm) * (ANGRIFF_GANG if nm == "SS_WalkBackwards" else HELD_ZURUECK) if model != null else WALK_MPS
 		else:
 			nm = "Zurück" if weg.has("Zurück") and anim and anim.has_animation("Zurück") and not _zweibeiner() else "Gehen"
 			v = _mps(nm) * (1.0 if nm == "Zurück" else ABSETZ_TEMPO_717)
 		var nm_r := nm
-		var vorw := nm_r == "Zurück" or nm_r == "SS_WalkBackwards"
+		var vorw := nm_r == "Zurück" or nm_r == "SS_WalkBackwards" or nm_r in HeldFigur.RICHTUNG_NEU
 		var tf := float(tempo.get("Gehen", 1.0)) * (ABSETZ_TEMPO_717 if fighter.monster != null else 1.0)
 		tween.tween_callback(func() -> void:
 			gang = "zurück"
@@ -5931,7 +5945,14 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		if anim.has_animation(tn):
 			_schild_halten(true)
 			_play(tn, 0.06)
-			get_tree().create_timer(anim.get_animation(tn).length - 0.1).timeout.connect(func() -> void: _schild_halten(false); _idle_wenn_frei())
+			# blick_2179 mit Kerben (Lauf 48199098514, RUDEL: der Held schlägt gleich nach dem Treffer zurück, das Ende des Zuckens
+			# löste die Wende vor dem Hieb durch die Grundhaltung ab, der Hieb setzte den Rumpf dann 46° in einem Bild): läuft schon
+			# die Wende, bleibt sie; sie hält den Schildarm selbst und endet in der Grundhaltung
+			get_tree().create_timer(anim.get_animation(tn).length - 0.1).timeout.connect(func() -> void:
+				if String(anim.current_animation).begins_with("Drehen"):
+					return
+				_schild_halten(false)
+				_idle_wenn_frei())
 	else:
 		# wolf_mess_438 (Lauf 47347345086: im Zucken schwang der Kleriker den Stab 6 cm in den Wolf, der ihn gebissen hatte): wer eine
 		# Waffe trägt, hält im Zucken beide Arme in ihrer Haltung wie der Schildarm (1363); Rumpf und Kopf zucken wie bisher

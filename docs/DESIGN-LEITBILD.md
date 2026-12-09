@@ -14,10 +14,10 @@ Der rote Faden (Thema 44, mit dem Nutzer 12.10.). Wer unsicher ist, ob etwas ins
 4. **Eigenes Regelwerk: du wirst, was du tust.** Wir spielen nach unserem eigenen Bornimer Rollenspielsystem, kurz BRS (`DESIGN-BRS.md`), nicht mehr nach dem SRD. Keine Klasse zu Beginn: Fertigkeiten wachsen durch Benutzung; wer passende Fertigkeiten übt, den lädt ein Lehrmeister zu einem Pfad ein, und dort besteht er Prüfungen. Keine feste Höchststufe; jedes Kapitel hebt die Stufengrenze. Zufall ist Würze, kein W20. Zahlen werden gemessen, nicht geraten.
 5. **Eine Sicht: diagonal.** Was wichtig ist, steht frei im Blick; Verstecktes belohnt das Erkunden. Nur diagonal, die alte Ansicht ist ausgebaut (13t). → `DESIGN-STIL.md` Karte, `DESIGN-ABNAHME.md`
 6. **Glaubwürdiger Klang, der die Welt belebt.** Echte Aufnahmen, Musik orchestral und düster, das Dorf mittelalterlich. Man hört nur, was da ist, aber das voll: Wind, Feuer, Tiere, Schritte, Arbeit der Leute; Hintergrundklänge werden von sich aus angeboten (44d). → `DESIGN-STIL.md` Klang
-7. **Die Geschichte entsteht zu zweit.** Plot und Texte legen Nutzer und Berater fest, Tom und Jerry setzen sie wortgetreu um. → `STORY-REGELN.md`, `CLAUDE.md`
+7. **Die Geschichte entsteht zu zweit.** Plot und Texte legen Nutzer und Berater fest, die Sitzungen setzen sie wortgetreu um. → `STORY-REGELN.md`, `CLAUDE.md` Regel 6
 8. **Fertig vor neu.** Erst wird ein Kapitel rund, dann kommt Neues. → `PROJEKTPLAN.md`
-9. **Nur freie Inhalte.** → `CLAUDE.md` „Fremde Inhalte“
-10. **Erst reden, dann bauen.** Vorschlag, Standbilder, Freigabe, dann Umsetzung. Eine Rückfrage ist keine Freigabe. → `CLAUDE.md`
+9. **Fremde Inhalte nur mit Lizenz für kommerzielle Nutzung.** → `CLAUDE.md` Regel 6
+10. **Erst reden, dann bauen.** Vorschlag, Standbilder, Freigabe, dann Umsetzung. Eine Rückfrage ist keine Freigabe. → `CLAUDE.md` (der Chef entscheidet; Regel 3)
 11. **Selbst prüfen, dann zeigen.** Mit eigenen Werkzeugen und Standbildern; der Nutzer testet das Spiel, nicht die Grundlagen. → `DESIGN-ABNAHME.md`
 12. **Läuft flüssig auf echten Geräten.** Samsung A56 und Emulator; erst messen, dann beschleunigen; kein Absturz ohne Bericht. → `DESIGN-ABNAHME.md`
 13. **Fair bezahlen, nie nerven** (45c). Keine Werbung, keine Beutekisten oder Zufallskäufe, keine Wartezeiten oder Energie. Das Spiel ist ohne jeden Kauf gut spielbar und ausbalanciert; Käufe drängen sich nie auf. Nichts zu kaufen, was eine Abkürzung ist; was verkauft wird: vertraulich, im Artefakt [Geschäftsmodell](https://claude.ai/artifact/4rQZnKQ2XV9W2p91HncvCj) (246.2). → Beschlüsse, Thema 45

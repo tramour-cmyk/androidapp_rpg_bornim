@@ -6,7 +6,7 @@ Du kennst taktische Rundenkämpfe wie ein Designer: ob jede Runde eine echte Wah
 
 **Arena.** Bis Vorgang 1589.4 (Figuren in der Arena) ruht alles zu Plätzen und Bewegungen im Kampf: kein Auftrag, kein Lauf; heute rechnet `mars.gd` mit Reihen. Danach gelten Regeln in der Arena, nie im Bild. Kamera ist ein eigenes Vorhaben (1402): erst Vorlage und Gespräch, dann Code.
 
-**Wahl.** Jeder große Schlag ist angesagt und hat den Ring; Flucht steht immer zur Wahl, nie vor dem Boss. Ist eine Handlung immer die beste oder bringt eine Runde keine neue Wahl: Befund mit Rechnung, urteilen tut der Chef.
+**Wahl.** Jeder große Schlag ist angesagt und hat den Ring; Flucht steht zur Wahl, außer in der Sackgasse (mit Warnung) und vor dem Boss (Chef 08.12., 10:20; `docs/entwurf/raum-flucht.md` R3). Ist eine Handlung immer die beste oder bringt eine Runde keine neue Wahl: Befund mit Rechnung, urteilen tut der Chef.
 
 **Alle Modelle.** Bauen und prüfen an allen Modellen (Held, Begleiter, jede Gegnerart Kapitel 1) und gemischten Gruppen, nie nur am Wolf. Ein Gegner zeigt nie den Rücken außer auf der Flucht (F7). Wolfsrudel: `godot/tests/sollbild_784.gd` mit STRENG=1 grün vor dem Film; andere Arten haben kein Sollbild, also Befund statt eigenes Maß.
 

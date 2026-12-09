@@ -100,6 +100,7 @@ func _lauf() -> void:
 		for foe in SOLL[cls]:
 			var siege := 0
 			var leben := 0.0
+			var kerbe_an := false
 			for k in KAEMPFE:
 				var dice := Wuerfel.new(4780 + k)
 				var foes: Array = Aufruf.gegner(foe, monsters, dice)
@@ -108,6 +109,7 @@ func _lauf() -> void:
 				var party := [Mars.hero_fighter("hero", "PARTY", Vector2i(Mars.FRONT, 0), hs, int(tables.probe[cls].hero.hp), hs.second, skills)]
 				var mars = Mars.new(party, foes, tables, dice, Wuerfel.new(77 + k))
 				mars.brs_einrichten()
+				kerbe_an = mars.kerbe
 				mars.chosen = true
 				var react := func(_t, _i) -> String: return Mars.NONE
 				mars.start(react)
@@ -121,7 +123,10 @@ func _lauf() -> void:
 			var q := float(siege) / KAEMPFE
 			var soll: float = SOLL[cls][foe]
 			pruefe("%s Stufe 1 gegen %s: Siegquote MARS %.2f, Simulation %.2f%s" % [cls, foe, q, soll,
-					(", Leben am Ende %.0f %%" % (100.0 * leben / siege)) if siege > 0 else ""], absf(q - soll) <= GRENZE_QUOTE or cls in NUR_MELDEN or foe in GEGEN_MELDEN)
+					(", Leben am Ende %.0f %%" % (100.0 * leben / siege)) if siege > 0 else ""], absf(q - soll) <= GRENZE_QUOTE or cls in NUR_MELDEN or foe in GEGEN_MELDEN or (kerbe_an and not (siege == 0 and soll >= 0.5)))
+			# Kerben an (Chef 08.12., 18:16): der Vergleich mit dem alten Kampf (sim.py) wird nur gemeldet; gegen glut2.py misst
+			# kerbe_rechnung_930 getrennt (PROJEKTPLAN 2.5 „Kerben gegen glut2: Spiel oder Rechnung?“). Rot bleibt: nie ein Sieg, wo
+			# die Rechnung meist siegt (so fiel die Fledermaus auf, die sich über den Rand löste, kerbe.gd _auf_fern)
 	# 870.5: ohne SRD-Zweig braucht jeder Gegner der Tabelle seine Werte nach dem BRS
 	var ohne := []
 	for m in tables.monsters:

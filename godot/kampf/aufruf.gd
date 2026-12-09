@@ -158,19 +158,25 @@ static func rudel(monsters: Dictionary, dice) -> Array:
 	return foes
 
 
-## Ersatzwaffe der anderen Art (zum Nahkampf eine Fernwaffe und umgekehrt), wie Skirmish.secondWeapon ohne Gepäck: die erste
-## schlichte als Gear-Wörterbuch (870.4: jeder darf jede führen); null, wenn keine passt
-static func ersatzwaffe(h):
+## Zweite Waffe der anderen Art (zum Nahkampf eine Fernwaffe und umgekehrt), nur aus dem Gepäck [beutel] (Zustand.beutel; Chef
+## 08.12., 22:06 über Sokrates: „kommt künftig nur aus dem Inventar. Ohne zweite Waffe im Gepäck kein Waffenwechsel“): das erste
+## Stück, das er führen darf; null, wenn keins passt
+static func ersatzwaffe(h: BrsHeld, beutel: Array = []) -> Variant:
 	var fern: bool = h.waffe() == null or not bool(h.grundform(h.waffe()["base"])["fern"])
-	var schlicht := ["light_crossbow", "shortbow"] if fern else ["shortsword", "dagger", "mace", "quarterstaff"]
-	for i in schlicht.size():
-		var id: String = schlicht[i]
-		if not BrsHeld.daten()["grundformen"].has(id):
-			continue
-		var d: Dictionary = h.grundform(id)
-		if String(d["art"]) == "WEAPON" and bool(d["fern"]) == fern:
-			return {"uid": -1 - i, "base": id, "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": false}
+	for g: Variant in beutel:
+		if g is Dictionary and BrsHeld.ist_waffe(g) and bool(h.grundform(g["base"])["fern"]) == fern and h.kann_tragen(g):
+			return g
 	return null
+
+
+## Gepäck der Probeblätter (Tabellen.probe(): Tests, Messung, probe.gd; kein Spielstand): je Art die schlichten Waffen
+static func probe_gepaeck() -> Array:
+	var out := []
+	var schlicht := ["light_crossbow", "shortbow", "shortsword", "dagger", "mace", "quarterstaff"]
+	for i: int in schlicht.size():
+		if BrsHeld.daten()["grundformen"].has(schlicht[i]):
+			out.append({"uid": -1 - i, "base": schlicht[i], "rarity": "COMMON", "ilvl": 1, "guete": 0, "rolls": [], "unique": false})
+	return out
 
 
 ## 870.4: der Held (BrsHeld) als MARS-Blatt: Name, Volk und Herkunft für die Figur, Stufe, Mana, Waffen in der Hand, Schild, dazu
@@ -200,7 +206,7 @@ static func _waffe(h, w) -> Dictionary:
 ## [lage]: wie der Held aus der Welt kommt, {"atemlos": bool, "satt": bool, "eroeffnung": "NORMAL" | "AMBUSHED" | "HERO_FIRST",
 ## "blende": die schwarze Blende vor dem Kampf, 402; "rauch": Morwens Rauchbündel im Gepäck, gegen Krogg, 494; übrig danach
 ## kampf.mars.smoke; "stand": Heldenstufe nach BRS (Brs.neuer_stand), "gebiet": Gebiet für den Erfahrungstopf, 870.5;
-## "verjagen": mit Goblin-Späher die Wahl „Verjag den Späher“ zu Beginn, 841} (399.2)
+## "verjagen": mit Goblin-Späher die Wahl „Verjag den Späher“ zu Beginn, 841; "beutel": Gepäck (Zustand.beutel) für die zweite Waffe} (399.2)
 func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := "tag", traenke := 2, held_tp := -1, soeldner_tp := -1, seed := -1, beute := Callable(), lage := {}) -> bool:
 	tabellen = Tabellen.lade()
 	var dice = Wuerfel.new(null if seed < 0 else seed + 1)
@@ -213,7 +219,9 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 		if Brs.name(String(m.id)) != "":     # 870.3: Anzeigename aus werte.json „kennungen“ ([870.15.namen.monster]), nicht SRD
 			m.de = Brs.name(String(m.id))
 			m.en = Brs.name(String(m.id), 1)
+	gepaeck = lage.get("beutel", [])
 	var party := [_kaempfer("hero", held, held_tp, Vector2i(Mars.FRONT, 0), skills)]
+	gepaeck = []
 	party[0].hero["look"] = lage.get("aussehen", {})     # 403: Kopf, Haar, Haut wie im Dorf (Zustand.aussehen, HeldFigur)
 	if held is BrsHeld: party[0].hero["kleid"] = held.ausruestung.duplicate(true)   # 431h: im Kampf traegt er, was in den Plaetzen steht
 	if not (held is Dictionary):
@@ -269,8 +277,11 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 	return true
 
 
+## Gepäck des Helden (lage „beutel“), daraus die zweite Waffe; der Söldner hat keins
+var gepaeck: Array = []
+
 func _als_blatt(x) -> Dictionary:
-	return x if x is Dictionary else blatt(x, ersatzwaffe(x))
+	return x if x is Dictionary else blatt(x, ersatzwaffe(x, gepaeck))
 
 
 func _kaempfer(id: String, x, tp: int, platz: Vector2i, skills: Dictionary):

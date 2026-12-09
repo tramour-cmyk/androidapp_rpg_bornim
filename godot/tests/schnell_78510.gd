@@ -54,6 +54,11 @@ func _lauf() -> void:
 		n += 1
 		await process_frame
 	print("leicht von selbst: %s, tor „%s“" % [kf.mars.easy(), kf.tor])
+	if kf.mars.kerbe:     # Kerben an (Chef 08.12.): „Schnell“ gibt es mit Kerben nicht (kampfort.gd, 930.6), der Kampf beginnt gleich
+		pruefe(kf.tor != "leicht", "mit Kerben kein Tor „leicht“ (930.6), tor „%s“" % kf.tor)
+		print("SCHNELL78510 %s" % ("gut" if fehler == 0 else "%d Fehler" % fehler))
+		quit(1 if fehler > 0 else 0)
+		return
 	if not kf.mars.easy():     # Held weit über den Ratten, bevor der Kampf beginnt
 		while kf.busy and n < 1200:
 			n += 1

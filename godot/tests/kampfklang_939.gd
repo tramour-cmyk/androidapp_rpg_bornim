@@ -60,7 +60,7 @@ func _lauf() -> void:
 		ergebnis[antwort] = zeuge.gehoert.duplicate()
 	print("Ring: perfekt %s, gut %s, verpasst %s" % [ergebnis[Mars.PERFECT], ergebnis[Mars.GOOD], ergebnis[Mars.NONE]])
 	if ergebnis[Mars.PERFECT] != [["swing_heavy", 0.6], ["block", 0.8]] or ergebnis[Mars.GOOD] != [["swing_heavy", 0.6], ["block", 0.5]] \
-			or ergebnis[Mars.NONE] != [["swing_heavy", 0.6]]:
+			or str(ergebnis[Mars.NONE]) != str([["swing_heavy", 0.6], ["ring_daneben", 0.7]] if k.mars.kerbe else [["swing_heavy", 0.6]]):     # 1266: mit Kerben dumpf
 		f += 1
 	# Sieg: Lohn ohne Beute → Münzen; mit Beute → loot; mit epischer → loot_epic; mit Stufe → danach level_up
 	var faelle := [[{"gear": [], "items": [], "levels": 0}, ["coins"]], [{"gear": [], "items": ["potion"], "levels": 0}, ["loot"]],

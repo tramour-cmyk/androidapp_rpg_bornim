@@ -73,7 +73,7 @@ static func probe() -> Dictionary:
 			var h := BrsHeld.fuer_spiel(String(PROBE_NAMEN[kl][i]), "Mensch", String(KLASSE_HERKUNFT[kl]))
 			h.stufe = PROBE_STUFE
 			h.voll()
-			var blatt: Dictionary = Aufruf.blatt(h, Aufruf.ersatzwaffe(h))
+			var blatt: Dictionary = Aufruf.blatt(h, Aufruf.ersatzwaffe(h, Aufruf.probe_gepaeck()))
 			# wie die Probeblätter vorher: ohne Kampfblatt „brs“, so rechnet BrsKampf.held nach der Herkunft der Klasse mit den Werten
 			# der Simulation 444 (brs_kampf_478, handlungen_870); Mana voll, Volk über „race“ (Tests setzen es um)
 			blatt.erase("brs")

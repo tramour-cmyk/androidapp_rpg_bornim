@@ -22,6 +22,16 @@ func netze(m: Node3D) -> Dictionary:
 	for mi in m.find_children("*", "MeshInstance3D", true, false): d[String(mi.name)] = mi
 	return d
 
+# 2045: Netze des MakeHuman-Teils zu einem Gegenstand (leer, wenn es keins gibt oder die Datei fehlt)
+func mh_netze(base: String, g: String) -> Array:
+	if not HeldFigur.MH_GEGENSTAND.has(base): return []
+	var e: Dictionary = HeldFigur.MH_SCHRANK[HeldFigur.MH_GEGENSTAND[base]]
+	if not ResourceLoader.exists(String(e["datei"]) % ("M" if g == "m" else "W")): return []
+	return Array(e["netze"])
+
+func mh_deckt(base: String) -> Array:
+	return Array(HeldFigur.MH_SCHRANK[HeldFigur.MH_GEGENSTAND[base]].get("deckt", []))
+
 func stueck(base: String) -> Dictionary: return {"base": base}
 
 func _init() -> void:
@@ -53,7 +63,11 @@ func _init() -> void:
 			# (1) Start
 			var m := HeldFigur.baue({"herkunft": h, "volk": "HUMAN", "aussehen": {"geschlecht": g}, "ausruestung": hw.ausruestung.duplicate()}, [])
 			if m == null: pruefe(false, "%s %s: keine Figur" % [h, g]); continue
-			for n in netze(m): pruefe(not String(n).begins_with("Teil_"), "%s %s Start: Schrankteil %s" % [h, g, n])
+			# 2045: die Kutte des Klosterschuelers (novice_habit) ist ein MakeHuman-Teil (HeldFigur.MH_SCHRANK) und haengt schon am Start
+			var start_mh := mh_netze(String(hw.ausruestung.get("CHEST", {}).get("base", "")), g)
+			var n0 := netze(m)
+			for n in n0: pruefe(not String(n).begins_with("Teil_") or n in start_mh, "%s %s Start: Schrankteil %s" % [h, g, n])
+			for n in start_mh: pruefe(n0.has(n) and (n0[n] as MeshInstance3D).visible, "%s %s Start: Kutte %s fehlt" % [h, g, n])
 			m.free()
 			# (2) fremde Saetze
 			for sn in saetze:
@@ -70,8 +84,21 @@ func _init() -> void:
 					var fremd := b not in eigen
 					var rock := String(tr.get("rock", ""))
 					if p == "LEGS" and rock != "": fremd = saetze[sn].has(rock) and String(saetze[sn][rock]) not in eigen
+					# 2045: unter der Kutte (CHEST, dazu was sie deckt: ARMS, LEGS) ist das eigene Teil weg, auch am Klosterschueler selbst
+					var kutte := mh_netze(String(saetze[sn].get("CHEST", "")), g)
+					var unter_kutte: bool = not kutte.is_empty() and (p == "CHEST" or p in mh_deckt(String(saetze[sn]["CHEST"])))
 					for nm in Array(tr.get("teile", {}).get(p, [])):
-						if n.has(nm): pruefe((n[nm] as MeshInstance3D).visible == (not fremd), "%s: eigenes %s (%s) sichtbar %s" % [wo, nm, p, (n[nm] as MeshInstance3D).visible])
+						if n.has(nm): pruefe((n[nm] as MeshInstance3D).visible == (not fremd and not unter_kutte), "%s: eigenes %s (%s) sichtbar %s" % [wo, nm, p, (n[nm] as MeshInstance3D).visible])
+					if p == "CHEST" and not kutte.is_empty():   # statt des Schrankteils der Tracht (Teil_CLOTH_BODY) haengt die Kutte am Skelett
+						# das Netz tief unter dem Umhang (unter_weg) ist weg, wenn die Figur einen Umhang traegt (Wachtracht: ihr eigener)
+						var mit_umhang: bool = saetze[sn].has("CLOAK")
+						for nm in Array(tr.get("teile", {}).get("CLOAK", [])):
+							if n.has(nm) and (n[nm] as MeshInstance3D).visible: mit_umhang = true
+						var weg: Array = Array(HeldFigur.MH_SCHRANK[HeldFigur.MH_GEGENSTAND[b]].get("unter_weg", {}).get("CLOAK", [])) if mit_umhang else []
+						for tn in kutte:
+							pruefe(n.has(tn) and (n[tn] as MeshInstance3D).visible == (tn not in weg), "%s: Kutte %s fehlt oder falsch sichtbar" % [wo, tn])
+							if n.has(tn): pruefe((n[tn] as MeshInstance3D).get_parent() == sk and (n[tn] as MeshInstance3D).skin != null, "%s: %s nicht am Skelett" % [wo, tn])
+						continue
 					for t in HeldFigur.teil_von(b):
 						if not sch.has(t): continue
 						for tn in Array(sch[t]["netze"]):

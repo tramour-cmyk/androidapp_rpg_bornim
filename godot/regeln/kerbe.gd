@@ -31,6 +31,8 @@ const AUTO := "auto"
 const WARTEN := "warten"
 const WAFFE := "waffe"
 const FLIEHEN := "fliehen"
+## Wurf aus der Tasche (Alchemistenfeuer, Weihwasser) als Tun (Regel 10, Tun: „Schlag, Schuss, Wurf …“)
+const WURF := "wurf"
 ## Ringausgang wie im alten Kampf (Mars.NONE, GOOD, PERFECT) -> Anteil des Schadens
 const ANTEIL := {"NONE": 1.0, "GOOD": 0.5, "PERFECT": 0.0}
 ## 930.7 (DESIGN-GLUT.md 8): Zustand eines Platzes im Bild (1266): frei, fürs Tun, vertieft, Haltung, geschlagen
@@ -337,13 +339,30 @@ func _grenze_t(von: Vector2, nach: Vector2, x: RefCounted, po: Vector2, o: RefCo
 
 ## [x] setzt sich von [von] ab, bis die Lücke nah + ein Feld ist (fern), nie näher heran
 func _auf_fern(x: RefCounted, von: RefCounted) -> void:
+	if x.gegriffen_von != "":     # 870.5 Griff wie alt (Mars._leap_forward): kommt nicht vom Fleck
+		return
 	var px := Arena.punkt(m, x)
 	var pv := Arena.punkt(m, von)
 	var d := px - pv
 	if d.length() < Arena.GLEICH:
 		d = Vector2(1.0 if x.side == "FOES" else -1.0, 0.0)
 	var r := maxf(px.distance_to(pv), vv(x, von) + nah_m(x, von) + feld_m())
-	_gehe(x, pv + d.normalized() * r)
+	var ziel := pv + d.normalized() * r
+	if m._ebene_an():     # nie über den Rand (brs_kampf_478: die Fledermaus löste sich nach draußen, x 8,5 bei Rand 7, keiner erreichte sie mehr)
+		var E = m._ebene()
+		E._sync()
+		var ef = E.finde(x.id)
+		if ef != null and not E.im_rand(E.kapsel_bei(ef, ziel, ef.blick)):
+			var lo := 0.0
+			var hi := 1.0
+			for i in 20:     # so weit wie möglich auf der Linie, am Rand halt
+				var mitte := (lo + hi) * 0.5
+				if E.im_rand(E.kapsel_bei(ef, px.lerp(ziel, mitte), ef.blick)):
+					lo = mitte
+				else:
+					hi = mitte
+			ziel = px.lerp(ziel, lo)
+	_gehe(x, ziel)
 
 
 func _antwort(art: String, wer: RefCounted, gegen: RefCounted, held: RefCounted, g: RefCounted) -> void:
@@ -363,14 +382,7 @@ func _einrichten() -> void:
 			f.gl = {"kerben": 0, "frei": 0, "bereit": 0, "haltung": "", "minus": 0, "gold_da": int(f.b.get("stufe", 1)) >= _i("gold_ab_stufe"),
 				"gold_jetzt": false, "liegt": false, "betaeubt": 0, "marken": [], "gold_marke": false, "haltung_plan": ""}
 			continue
-		var herr = m.find(f.follows) if f.follows != "" else null
-		var art := art_von(f)
-		var boss: bool = herr == null and bool(f.b.get("boss", false))
-		f.gl = {"art": art, "herr": herr, "boss": boss, "kerben": gegner_kerben(boss), "lauert": 0, "kerben_bereit": 0,
-			"lauerte": false, "offen": false, "kraft": false, "plan": {}, "taeuscht": false, "erster": true, "tempo": tempo_gegner(art),
-			"chance": float(f.b.get("chance", 1.0)), "anfuehrer": herr == null,
-			"ueb": herr == null and bool(f.b.get("ueberfall", false)), "umr": herr == null and bool(f.b.get("umreissen", false)),
-			"stufe_lesen": lesestufe(held.b, art, boss) if held != null else 2}
+		var art := _gl_gegner(f)
 		var stufe := start
 		if art == "Goblin-Späher" and start > NAH and bool(w()["plan"].get("spaeher_weit", true)):
 			stufe = WEIT     # bleibt weit
@@ -379,14 +391,42 @@ func _einrichten() -> void:
 	m.intents.clear()
 
 
+## Stand eines Gegners im Kerbensystem; gibt seine Art
+func _gl_gegner(f: RefCounted) -> String:
+	var held: Variant = _held()
+	var herr: Variant = m.find(f.follows) if f.follows != "" else null
+	var art := art_von(f)
+	var boss: bool = herr == null and bool(f.b.get("boss", false))
+	f.gl = {"art": art, "herr": herr, "boss": boss, "kerben": gegner_kerben(boss), "lauert": 0, "kerben_bereit": 0,
+		"lauerte": false, "offen": false, "kraft": false, "plan": {}, "taeuscht": false, "erster": true, "tempo": tempo_gegner(art),
+		"chance": float(f.b.get("chance", 1.0)), "anfuehrer": herr == null,
+		"ueb": herr == null and bool(f.b.get("ueberfall", false)), "umr": herr == null and bool(f.b.get("umreissen", false)),
+		"stufe_lesen": lesestufe(held.b, art, boss) if held != null else 2}
+	return art
+
+
+## Ein Gegner, der im Kampf dazukommt (der abgespaltene Schleim, Mars._gegenwirkung): Punkt und Stand; er plant mit der nächsten Runde
+func aufnehmen(f: RefCounted) -> void:
+	if not m.arena_punkte.has(f.id):
+		m.arena_punkte[f.id] = Arena.punkt(m, f)
+	_gl_gegner(f)
+	var held: Variant = _held()     # 986 (2) wie alt: auch der Neue sagt im Bericht an (einfacher Schlag, bis er mit der Runde plant)
+	f.gl.plan = {"gross": false, "art": "schlag", "zeigt_gross": false, "ziel": held.id if held != null else ""}
+	m.intents[f.id] = [_absicht(f.gl.plan), [f.gl.plan.ziel]]
+	m._say_announce(f)
+
+
 ## Beginn des Kampfs (Mars.start im Kerbensystem): Überfall zuerst (Regel 4, werte.json „merkmale“ „ueberfall“), dann Runde 1
 func beginnen(r: Callable) -> void:
 	react = r
 	_einrichten()
-	m.started = true
+	m._eroeffnung_zeilen()     # wie alt (Mars._opening): Leben zu Beginn, Zeilen „außer Atem“, „gut gestärkt“
+	if m.winded and m.lead() != null:     # Atemlos (Chef 08.12., 22:50 „1A“): der Held beginnt mit weniger Kerben
+		m.lead().gl.minus += _i("atemlos_minus")
 	m._smoke_bundle()
 	var foes: Array = m.all.filter(func(f): return f.side == "FOES")
-	if not foes.is_empty() and foes[0].gl.ueb and bool(m._ueberfall().get("gegner_zuerst", false)):
+	# Gegner zuerst: Merkmal Überfall (Regel 4) oder Hinterhalt wie im alten Kampf (Mars.start, AMBUSHED)
+	if not foes.is_empty() and ((foes[0].gl.ueb and bool(m._ueberfall().get("gegner_zuerst", false))) or m.opening == "AMBUSHED"):
 		planen()
 		gegner_zug()
 	_neue_runde()
@@ -432,11 +472,18 @@ func zug_beginnen(f) -> bool:
 	f.gl.gewechselt = false
 	f.moved = false     # 1275: Tausch je Zug neu (der alte Kampf setzte das in _advance)
 	zaehler.zuege += 1
+	if _zustaende(f):     # Regeln des alten Kampfs (docs/entwurf/kerben-regeln.md 1–3): Gift, Brand, Blutung, Betäubung zu Zugbeginn
+		_marke(f, "", M_GESCHLAGEN, 99)
+		return false
 	if int(f.gl.betaeubt) > 0:
 		f.gl.betaeubt -= 1
 		_marke(f, "", M_GESCHLAGEN, 99)
 		m._say(m.fmt(m.ST_STUNNED, m.lang, [f.name(m.lang)]), f.id)
 		return false
+	f.gl.aufgestanden = bool(f.gl.get("am_boden", false))
+	if f.gl.aufgestanden:     # 702 C wie alt (Mars._skip_to_choice): er steht auf und handelt gleich, nur ohne Platzwechsel
+		f.gl.am_boden = false
+		m._say(m.fmt(m.pick("MSG702_AUF" if m.sturz_zwischentext else "MSG702_RISES"), m.lang, [f.name(m.lang)]), f.id, null, 0, null, false, false, "RISES")
 	f.gl.kerben = zug_kerben(int(f.gl.minus), bool(f.gl.gold_jetzt))
 	f.gl.marken = []
 	for i in int(f.gl.kerben):
@@ -448,6 +495,14 @@ func zug_beginnen(f) -> bool:
 	f.gl.minus = 0
 	f.gl.frei = frei(tempo_held(f.b))
 	return true
+
+
+## Zustände wie im alten Kampf (Mars._skip_to_choice, _tick): zu Beginn des eigenen Zugs schaden Gift, Brand und Blutung, jeder
+## Zustand zählt herunter, Betäubung kostet den Zug. true: der Zug fällt aus (betäubt, gefallen oder Kampf aus)
+func _zustaende(f: RefCounted) -> bool:
+	if not m.statuses or (f.status.is_empty() and f.stun_guard <= 0):
+		return false
+	return m._tick(f) or not f.standing() or m.outcome != "ONGOING"
 
 
 ## 930.7: die ersten [n] Kerben der Art [von] ("" jede, die nicht schon Asche ist) werden [zu]
@@ -487,7 +542,7 @@ func vorschau(f, p: Dictionary) -> Array:
 	var k := maxi(0, int(f.gl.kerben) - (0 if tun == WARTEN else _i("tun")) - maxi(0, int(p.get("vertiefen", 0))))
 	for g in gegner():
 		var gp: Dictionary = g.gl.plan if not (g.gl.plan as Dictionary).is_empty() else {"art": "schlag"}
-		if String(gp.get("art", "")) in ["lauern", "heilen", "kraft"]:
+		if String(gp.get("art", "")) in ["lauern", "heilen", "kraft", "rufen", "sammeln"]:
 			continue
 		var nahkampf: bool = String(g.b.get("art", "nah")) == "nah"
 		var ab := ab(g, f)
@@ -507,7 +562,15 @@ func rest_nach_tun(f) -> int:
 
 ## Mars.act im Kerbensystem: [plan] des Zugs von [f] (vorschlag), dann weiter bis zur nächsten Wahl der Gruppe
 func handeln(f, plan: Dictionary) -> void:
-	held_zug(f, plan)
+	var angesagt: Array = m.flucht_offen.keys()     # 1589.2: Fluchten, die schon vor diesem Zug angesagt waren
+	m._haltungen_enden(f)     # wie alt (Mars._perform): Beistand zählt, Auf Abstand, Schildwall und Griff enden am eigenen Zug
+	if String(plan.get("tun", "")) == WURF:
+		_wurf(f, plan)
+	else:
+		held_zug(f, plan)
+	for k: String in angesagt:     # ein Zug der Gruppe nach der Ansage (Mars._next_turn); danach ist der Fliehende fort (gegner_zug)
+		if m.flucht_offen.has(k):
+			m.flucht_offen[k][1].erase(f.id)
 	if not _wartet.is_empty() and _wartet[0] == f:
 		_wartet.pop_front()
 	if m.outcome != "ONGOING":
@@ -526,7 +589,13 @@ func planen() -> void:
 	var held = _held()
 	for g in gegner():
 		g.gl.taeuscht = false
+		# 1589.2 (DESIGN-GEGNER.md 6) auch mit Kerben (Chef 08.12., 16:24 R4; ring_597 Kobold: „Flucht“ angesagt, dann großer Schlag):
+		# wer flieht, sagt es an wie Mars.announce, die Ansage bleibt bis zu seinem Zug (gegner_zug)
+		if m.arena_an and (m._flieht(g) or m._flucht_ansagen(g)):
+			g.gl.plan = {}
+			continue
 		var p := {"gross": false, "art": "schlag"}
+		var z: Variant = _ziel_waehlen(g)     # Chef 08.12., 22:50 „3A“: Ziel wie alt aus der Arena, auch Gefährten
 		var gl := int(g.gl.kerben)
 		var art: String = g.gl.art
 		if art == "Goblin-Schamane":
@@ -538,13 +607,15 @@ func planen() -> void:
 				p.gross = true
 			else:
 				p.art = "stab"
-		elif art == "Riesenspinne" and ab(g) > NAH:
+		elif art == "Riesenspinne" and ab(g, z) > NAH:
 			p.art = "netz"
 			p.gross = true
-		elif art == "Kobold" and ab(g) > NAH and not g.gl.lauerte:
+		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.lauerte:
 			p.art = "lauern"
 		elif art == "Riesenfledermaus":
 			p.art = "sturz"
+		elif art == "Grak" and gl >= _i("gross_kosten") and _grak_waehlt(g, p):
+			pass     # Hilfe rufen oder Kraft sammeln (Chef 08.12., 22:50 „5 Rat“)
 		elif String(g.b.get("art", "nah")) != "nah":
 			p.gross = gl >= _i("gross_kosten") and g.gl.anfuehrer and m.dice.randf() < float(P["gross_fern"])
 			p.art = "anlegen" if p.gross else "schuss"
@@ -553,32 +624,109 @@ func planen() -> void:
 					and m.dice.randf() < float(P["gross_nah_halb"])
 			if p.gross and art == "Krogg" and gl >= int(P["prankenhieb_kosten"]) and m.dice.randf() < float(P["prankenhieb"]):
 				p.art = "prankenhieb"
+		var Ms = m.get_script()
+		# Anspringen (Chef 08.12., 22:50 „4A“; DESIGN-AKTIONSPUNKTE 340): der große Schlag von Wolf und Grimmzahn heißt Anspringen und reißt um
+		p.springt = art in (w().get("anspringen_arten", []) as Array) and String(p.art) == "schlag"
+		if p.springt and Ms.test_gegnerzug == "pounce" and gl >= _i("gross_kosten"):     # 1020.2 C wie alt (Mars._pick_intent)
+			Ms.test_gegnerzug = ""
+			Ms.test_erzwungen.append("pounce")
+			p.gross = true
+		if Ms.test_gegnerzug == "heavy" and Ms.art_of(g.monster) == Ms.GRAK:     # 1020.2 C, 949: der Probekampf erzwingt Graks großen Schlag auch mit Kerben
+			Ms.test_gegnerzug = ""
+			Ms.test_erzwungen.append("heavy")
+			p.art = "schlag"
+			p.gross = true
+		if Ms.test_gegnerzug == "paw" and Ms.art_of(g.monster) == Ms.KROGG and gl >= int(P["prankenhieb_kosten"]):     # 1603 wie alt (Mars._pick_intent)
+			Ms.test_gegnerzug = ""
+			Ms.test_erzwungen.append("paw")
+			p.art = "prankenhieb"
+			p.gross = true
 		p.zeigt_gross = p.gross
 		if art in T["arten"] and g.gl.anfuehrer and p.art in ["schlag", "schuss", "anlegen"] and m.dice.randf() < float(T["anteil"]):
 			g.gl.taeuscht = true
 			p.zeigt_gross = not p.gross
-		p.ziel = held.id if held != null else ""
+		p.ziel = z.id if z != null else (held.id if held != null else "")
 		g.gl.plan = p
 		g.gl.verlust_seit_ansage = 0     # Regel 19 Taumeln (1352a A): Verlust seit dieser Ansage
-		m.intents[g.id] = [_absicht(p), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
+		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
+
+
+## Ziel eines Gegners (Chef 08.12., 22:50 „3A“) wie im alten Kampf (Mars.announce): die Arena wählt nach der Denkweise
+## (DESIGN-GEGNER.md 2, 3), sonst einer der Erreichbaren; steht nur der Held, ist er es ohne Würfel
+func _ziel_waehlen(g: RefCounted) -> Variant:
+	var z: Variant = Arena.ziel(m, g, String(m.arena_ziel.get(g.id, ""))) if m.arena_an else null
+	if z == null:
+		var r: Array = m.targets(g).filter(func(x: RefCounted) -> bool: return x.side == "PARTY" and x.standing())
+		if not r.is_empty():
+			z = r[0] if r.size() == 1 else m.dice.pick(r)
+	if z == null:
+		z = _held()
+	if z != null:
+		m.arena_ziel[g.id] = z.id
+	return z
+
+
+## das angesagte Ziel von [g], solange es steht; sonst der Held
+func _ziel_von(g: RefCounted) -> Variant:
+	var t: Variant = m.find(String((g.gl.get("plan", {}) as Dictionary).get("ziel", "")))
+	return t if t != null and t.side == "PARTY" and t.standing() else _held()
+
+
+## Graks Züge neben dem Schlag (Chef 08.12., 22:50 „5 Rat“; DESIGN-AKTIONSPUNKTE 356): Hilfe rufen (einmal, solange ein Platz frei
+## ist) und Kraft sammeln (unter halbem Leben), im Los wie im alten Kampf (werte.json „absichten“ je_art, Bedingungen Mars._absicht_gilt)
+## gegen den Schlag. true: [p] ist einer der beiden. Gewürfelt wird nur, wenn einer zur Wahl steht
+func _grak_waehlt(g: RefCounted, p: Dictionary) -> bool:
+	var e: Variant = BrsKampf.w().get("absichten", {}).get("je_art", {}).get(String(g.monster.id), [])
+	if not (e is Array):
+		return false
+	var lose := {"call": 0, "gather": 0}
+	var alle := 0
+	for x: Array in e:
+		var name := String(x[0])
+		if name == "heavy":
+			alle += int(x[1])
+		elif lose.has(name) and m._absicht_gilt(g, String(x[2])) and not (name == "call" and bool(g.gl.get("gerufen", false))):
+			lose[name] += int(x[1])
+			alle += int(x[1])
+	if int(lose.call) + int(lose.gather) == 0:
+		return false
+	var z: float = m.dice.randf() * alle
+	if z < int(lose.call):
+		p.art = "rufen"
+	elif z < int(lose.call) + int(lose.gather):
+		p.art = "sammeln"
+	else:
+		return false
+	return true
 
 
 ## Die Ansage im Bild des alten Kampfs (kampf_ui.gd _draw_intents), nach dem, was sie zeigt; nie brechbar über Schaden wie im
 ## alten Kampf (Brechen ist Regel 19)
-func _absicht(p: Dictionary) -> Dictionary:
+## [kraft]: der Schamane gab ihm Kraft, sein Schlag wird groß mit Ring, die Ansage zeigt ihn (R3, Chef 08.12., 16:24: „jeder Angriff
+## sichtbar“)
+func _absicht(p: Dictionary, kraft := false) -> Dictionary:
 	var a: Dictionary
-	match String(p.art):
+	match "kraft_erhalten" if kraft else String(p.art):
+		"kraft_erhalten":
+			a = m.I_HEAVY
 		"netz":
 			a = m.I_WEB
 		"lauern":
 			a = m.I_GROWL
-		"heilen", "kraft":
+		"heilen", "kraft", "sammeln":
 			a = m.I_GATHER
+		"rufen":
+			a = m.I_CALL
 		"sturz":
 			a = m.I_BITE
+		"prankenhieb":     # wie alt (Mars._pick_intent): das Bild spielt daran Kroggs Pranke (figur.gd 3737, aufschlag_2024)
+			a = m.I_PAW
 		_:
-			a = m.I_HEAVY if p.zeigt_gross else m.I_SLASH
+			a = (m.I_POUNCE if bool(p.get("springt", false)) else m.I_HEAVY) if p.zeigt_gross else m.I_SLASH
 	a = a.duplicate()
+	if bool(p.get("springt", false)) and p.zeigt_gross:     # der Sprung kommt mit Ring wie jeder große Schlag (Regel 16)
+		a.ring = true
+		a.strong = true
 	a.breakable = false
 	a.break_any = false
 	a.kerbe = p.duplicate()
@@ -611,11 +759,12 @@ func aktion_fern(f) -> String:
 
 func _waffe(f) -> Dictionary:
 	var W := BrsKampf.w()
-	var gr := String(f.b.get("waffe", ""))
-	if gr == "":
-		gr = BrsKampf.waffe_held(f.b, f.weapon() if f.weapon() != null else f.hero.main)
+	var wf: Variant = f.weapon()
+	var zweite: bool = wf != null and wf != f.main_weapon()     # wie alt (Mars._brs_waffe): die gezogene Zweitwaffe mit ihrer eigenen Gruppe
+	var gr := BrsKampf.waffe_held(f.b, wf if wf != null else f.hero.main, zweite)
 	var wd: Dictionary = W["waffen"].get(gr, W["waffen"]["Faustkampf"]).duplicate()
 	wd.gruppe = gr
+	wd.zweite = zweite
 	return wd
 
 
@@ -669,6 +818,10 @@ func vorschlag(f, politik := "S") -> Dictionary:
 	var z: Dictionary = BrsKampf.w()["zauber"]
 	var t = vorschlag_ziel(f)
 	var nl := 99 if politik == "N" else 0
+	# Regeln des Autopiloten (Mars._auto_order; Chef 08.12., 17:1x): Kraft schöpfen in Not (870.5), 705a B gegen Wölfe kein Feuer,
+	# solange der Held über halbem Leben ist, dann ein anderer Zauber auf den Anführer
+	if "H_KRAFT" in m.moves(f) and m.blocked(f, "H_KRAFT") == null and f.hp < f.max_hp * float(m._hw("H_KRAFT").get("unter", 0.5)):
+		return {"tun": "H_KRAFT", "ziel": f.id, "haltung": AUTO}
 	if "Z_BANN" in f.zauber and runde == 1 and f.sp >= int(z["Bannschild"]["kosten"]):
 		return {"tun": "Z_BANN", "ziel": f.id, "haltung": AUTO}
 	if "Z_WUND" in f.zauber and f.hp < f.max_hp * float(z["Wundsegen"]["heilen_unter"]) and f.sp >= int(z["Wundsegen"]["kosten"]):
@@ -676,6 +829,16 @@ func vorschlag(f, politik := "S") -> Dictionary:
 	if t == null:
 		return {"tun": WARTEN, "haltung": AUTO}
 	var fa := aktion_fern(f)
+	var scheu: bool = f.hp * 2 >= f.max_hp and gegner().any(func(g): return g.monster != null and m.art_of(g.monster) == m.WOLF)
+	if scheu and fa != "" and fa != WAFFE and m._feuer(fa):     # 705a B
+		fa = WAFFE if _waffe(f).art == "fern" else ""
+		for c in ["Z_ARKAN", "Z_GLEISS"]:
+			if c in m.moves(f) and m.blocked(f, c) == null:
+				fa = c
+				break
+		var lw = m._anfuehrer(gegner().filter(func(g): return g.angreifbar()))
+		if fa != "" and lw != null:
+			t = lw
 	if fa != "":
 		var nahe := gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH)
 		var loesen: bool = not nahe.is_empty() and nahe.all(func(g): return g.gl.tempo == "langsam") and int(f.gl.kerben) >= 2 and int(f.gl.frei) >= 1
@@ -694,6 +857,8 @@ func plan_aus(f, o: Array) -> Dictionary:
 			return {"tun": String(o[1]), "ziel": String(t), "haltung": AUTO}
 		"drink":
 			return {"tun": WARTEN, "trank": String(o[1]), "trank_ziel": String(o[2]), "haltung": AUTO}
+		"throw":     # Kerben an (Chef 08.12., 16:24 R4): der Wurf war unbekannt und wurde zum Waffenhieb
+			return {"tun": WURF, "ding": String(o[1]), "ziel": String(o[2]), "haltung": AUTO}
 		"flee":
 			return {"tun": FLIEHEN}
 		"guard", "wait":
@@ -704,6 +869,22 @@ func plan_aus(f, o: Array) -> Dictionary:
 			waffe_vorweg(f)
 			return {"tun": WARTEN, "haltung": AUTO}
 	return vorschlag(f)
+
+
+## Wurf als Tun wie im alten Kampf (Mars._throw: Verbrauch, trifft immer, Wirkung nach Alchemie, Feuer setzt in Brand); kostet das
+## Tun, der Rest geht in die Haltung
+func _wurf(f, p: Dictionary) -> void:
+	var kerbe := int(f.gl.kerben)
+	var t = m.by_id(String(p.get("ziel", "")))
+	var ding := String(p.get("ding", ""))
+	var kosten := _i("tun")
+	if t == null or not t.standing() or kerbe < kosten or int(m.potions.get(ding, 0)) <= 0 or not (t in m.throw_targets(ding)):
+		_setze_haltung(f, kerbe, String(p.get("haltung", AUTO)))
+		return
+	_marke(f, M_FREI, M_TUN, kosten)
+	m._throw(f, ding, t)
+	if m.outcome == "ONGOING":
+		_setze_haltung(f, kerbe - kosten, String(p.get("haltung", AUTO)))
 
 
 ## 1266 (Befund Sokrates 15.11.: Trank über die Tasche beendete den Zug, gegen Regel 10 „Trank, Schlag und eine Haltung gehen in
@@ -727,7 +908,7 @@ func trank_vorweg(f, item: String, ziel) -> bool:
 ## Knopfzeile beendete den Zug (plan_aus „swap“ → warten). Jetzt sofort, kostet den freien Schritt (frei 0), danach Weg, Tun und
 ## Haltung wie sonst; [mit_waffe] wechselt dabei die Waffe (Regel 10). Alt: Skirmish.kt 519, Tausch und Wechsel setzten nur moved, der Zug ging weiter
 func kann_tauschen(f: RefCounted) -> bool:
-	return int(f.gl.get("frei", 0)) > 0
+	return int(f.gl.get("frei", 0)) > 0 and not bool(f.gl.get("aufgestanden", false))     # 702 C: nach dem Aufstehen kein Platzwechsel
 
 
 func tausch_vorweg(f: RefCounted, to: Vector2i, mit_waffe := false) -> bool:
@@ -736,7 +917,9 @@ func tausch_vorweg(f: RefCounted, to: Vector2i, mit_waffe := false) -> bool:
 	f.gl.frei = 0
 	var w := mit_waffe and kann_wechseln(f)
 	f.moved = false     # _perform prüft wie im alten Kampf, dass noch nicht getauscht ist; der freie Schritt zählt hier
+	m.haltung_bleibt = true
 	m._perform(f, ["swap", to, w])
+	m.haltung_bleibt = false
 	f.moved = true
 	if w:
 		f.gl.gewechselt = true
@@ -832,6 +1015,12 @@ func held_zug(f, p: Dictionary) -> void:
 		kerbe -= _i("trank")
 		_marke(f, M_FREI, M_GESCHLAGEN, _i("trank"))
 		m._drink(f, String(p.trank), m.by_id(String(p.get("trank_ziel", f.id))))
+	if int(p.get("zurueck", 0)) > 0 and m._ebene_an():     # Raum und Flucht R1 (Chef 08.12., 10:20): vor dem Tun zurückweichen
+		var r := _zurueckweichen(f, int(p.zurueck), kerbe, frei_, h)
+		if r.is_empty():
+			return
+		kerbe = int(r[0])
+		frei_ = int(r[1])
 	if tun == WARTEN:
 		_setze_haltung(f, kerbe, h)
 		# 2188.4 (Chef 07.12., Testbuild 306: „Haltung“ gewählt, keine Zeile): der ganze Zug in Wehr sagt es mit den drei Wortlauten
@@ -889,6 +1078,42 @@ func held_zug(f, p: Dictionary) -> void:
 	if m.outcome != "ONGOING":
 		return
 	_setze_haltung(f, kerbe - kosten - nd, h)
+
+
+## Raum und Flucht R1 (docs/entwurf/raum-flucht.md, Chef 08.12., 10:20, Frage 1 A): [f] weicht [felder] Felder zurück, je Feld
+## kerbe_weg_schritte Schritte der Ebene, erst die freien (Regel 2), dann je Feld eine Kerbe (wie überall, damit auch ein Langsamer
+## zurückweichen kann). Aus nah zuerst Lösen (Regel 3: kostet 1, ein schneller naher Gegner setzt nach, außer in Wehr); Lösen gibt
+## keinen Weg. Ein Feld, das am Rand oder an anderen endet, kostet nur, wenn ein Schritt davon ging. Gibt [Kerben, freie Felder]
+## danach; leer, wenn der Held fiel oder der Kampf aus ist
+func _zurueckweichen(f, felder: int, kerbe: int, frei_: int, h: String) -> Array:
+	var nahe := gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH)
+	if not nahe.is_empty():
+		if kerbe < _i("loesen"):
+			return [kerbe, frei_]
+		kerbe -= _i("loesen")
+		_marke(f, M_FREI, M_GESCHLAGEN, _i("loesen"))
+		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
+		_setzt_nach(f, (vorschlag_haltung(f) if h == AUTO else h) == WEHR, nahe)
+		if not f.standing() or m.outcome != "ONGOING":
+			return []
+	var je := int(Arena.w()["kerbe_weg_schritte"])
+	for i in felder:
+		if frei_ <= 0 and kerbe < _i("schritt"):
+			break
+		var n: int = m._ebene().zurueck(f, je)
+		if n > 0:
+			if frei_ > 0:
+				frei_ -= 1
+			else:
+				kerbe -= _i("schritt")
+				_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
+		if n < je:
+			break
+	f.gl.frei = frei_
+	m._say("", f.id, null, 0, null, false, false, "KERBE_ZURUECK")
+	if not f.standing() or m.outcome != "ONGOING":
+		return []
+	return [kerbe, frei_]
 
 
 ## 2152 Regel 2, 17: ein Stück des Wegs von [f] zu [t]; vor dem Stück, das ihn in die Reichweite eines Lauernden bringt, schlägt
@@ -955,16 +1180,20 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		var zb: Dictionary = W["zauber"]["Funkenpfeil"]
 		f.sp -= int(zb["kosten"])
 		fert_name = String(zb["schule"])
-		grund = float(zb["schaden"]) + float(f.b.werte.get(BrsKampf.zauber_grundwert(fert_name), 0))
+		grund = (float(zb["schaden"]) + float(f.b.werte.get(BrsKampf.zauber_grundwert(fert_name), 0))) * m._zauber_faktor(f)     # 870.6: Zauberschaden der Ausrüstung
 		typ = zb.get("typ")
+		bonus += m._beistand(f)
 		m.casting = m.ZAUBER_FX.get(tun)
 		m._say(m.fmt(X.MSG72_CASTS, m.lang, [f.name(m.lang), m.ZAUBER_NAME[tun][m.lang]]), f.id)
 	else:
 		var wd := _waffe(f)
 		fert_name = String(wd.gruppe)
 		var gw = wd.get("grundwert")
-		grund = float(wd["schaden"]) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)
+		grund = float(wd["schaden"]) * (1.0 if wd.zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 		typ = wd.get("typ")
+		bonus += f.naechster + m._beistand(f)     # 870.5 wie alt: Finte, Ruhige Hand, Beistand
+		f.naechster = 0.0
+		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
 		if String(wd.get("art", "nah")) == "fern":
 			bonus += float(k["fernkampf_treffer_je_wahrnehmung"]) * float(f.b.werte.get("wahrnehmung", 0))
 	var fw := float(f.b.fert.get(fert_name, 0))
@@ -976,29 +1205,53 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	if not antwort and t.gl.offen:
 		bonus -= _f("ungunst")     # nach dem Prankenhieb offen
 		t.gl.offen = false
+	bonus += _zustand_treffer(f, tun == "Z_FUNKEN")
 	var chance := Brs.trefferchance(fw, float(t.b.abwehr), bonus)
 	var z: float = m.dice.randf()
+	if tun == "Z_FUNKEN" and m.gegner_ohne_rettung and t.side == "FOES":     # Testmenü „Rettung nie“ wie alt (Mars._brs_zauber)
+		z = 0.0
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
 	m.casting = null
 	if z >= chance:
 		m._say(m.fmt(m.wolf(f, "MSG279_WOLFMISSES", "MSG72_MISSES"), m.lang, [f.name(m.lang), t.name(m.lang)]), f.id, t.id, 0, info, antwort)
 		return false
 	var krit := 0.0 if antwort else BrsKampf.krit_prozent(f.b.werte, fert_name, fw)
+	if not antwort and tun == WAFFE:
+		krit += float(f.b.get("zusatz", {}).get("krit", 0))     # 870.6: kritisch der Zusatzeigenschaften
 	var zg: float = m.dice.randf()
 	var zk: float = m.dice.randf() if krit > 0.0 else 1.0
 	var zs: float = m.dice.randf()
+	if not antwort and m.held_immer_krit and f == m.lead():     # Testmenü „Kritisch“ wie im alten Kampf (Mars._brs_waffe; Chef 08.12., 16:24 R4)
+		krit = 100.0
+		zk = 0.0
 	info[7] = krit > 0.0 and zk * 100.0 < krit
 	var sch := Brs.schaden_roh(grund, fw, float(int(f.b.stufe) - int(t.b.stufe)), zg, zk, zs, krit)
-	sch *= float(t.b.get("schwaeche", {}).get(typ, 1.0)) if typ != null else 1.0
+	sch *= m._schwaeche(f, t, typ, info)     # wie alt: Faktor, beim ersten Mal die Zeile (870a 8 A)
 	sch *= faktor
+	sch *= m._schaden_faktor(f)     # wie alt: Geschwächt, Sättigung
 	var n := int(Brs.endschaden(sch, float(t.b.ruestung)))
+	m._vor_treffer(t, typ)     # 870.5: Wiedergänger bleibt nach Feuer oder Licht liegen
 	m._hurt(t, n, f.id, m.fmt(m.wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), m.lang, [f.name(m.lang), t.name(m.lang), n]), info, true)
-	if typ != null and String(typ) == "feuer" and m.outcome == "ONGOING":     # Regel 19: Funkenpfeil verbrennt das Netz
-		netz_verbrennt(f, t)
+	if bool(info[7]) and tun == WAFFE:     # wie alt (Mars._brs_waffe): kritisch mit Klinge blutet, mit Wucht betäubt
+		var wf: Variant = f.weapon()
+		m._krit_folgen(f, t, wf if wf != null else f.hero.main)
+	m._gegenwirkung(f, t, typ)     # 870.5 wie alt: Rudel flieht vor Feuer, Wildschwein rasend, Schleim teilt sich; Regel 19: Feuer verbrennt das Netz
 	return true
 
 
+## Zustände und Sättigung in der Trefferchance wie im alten Kampf (Mars._row_mode, _treffer_mod): Verlangsamt, Geschwächt, satt als
+## Prozentpunkte (Zauber nur satt), Geblendet und Betrunken als Ungunst
+func _zustand_treffer(f: RefCounted, zauber := false) -> float:
+	var x: float = m._treffer_mod(f, zauber)
+	if f.status.has("BLIND") or f.status.has("DRUNK"):
+		x -= absf(BrsKampf.nachteil())
+	return x
+
+
 # ---------------------------------------------------------------- Zug der Gegner (Regel 8, 9, 15–17, 20, 21)
+
+var getroffen: RefCounted = null     # wen der letzte Schlag eines Gegners traf (auf_held; der Schildwall lenkt um)
+
 
 func _gold(f, perfekt := false) -> void:
 	if f.side == "PARTY" and f.gl.gold_da and (perfekt or f.hp < _f("gold_unter_leben") * f.max_hp):
@@ -1011,6 +1264,19 @@ func _gold(f, perfekt := false) -> void:
 ## zwei je Gegnerzug, Regel 9), Schaden nach Abzug. null: verfehlt; sonst der Anteil des Rings (1 ohne Ring)
 func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := true, schaden := true):
 	var W := BrsKampf.w()
+	if m._verraucht(g):     # Kerben an (Chef 08.12., 16:24 R4): Rauch wie im alten Kampf (Mars._strike, D4.1, 1222), der erste Schlag geht fehl
+		m.smoke_spent = true
+		g.has_hit = true
+		m._say(m.fmt(m.MSG1232_RAUCH, m.lang, [g.name(m.lang)]), g.id, t.id, 0, ["BRS", 0, 0, 0, false, 0, false, false])
+		return null
+	if m._abstand_gegenstoss(g, t):     # 870.5 wie alt (Mars._strike): Auf Abstand, der Nahkämpfer läuft zuerst in die Spitze
+		return null
+	for x: RefCounted in m.all:     # 870.5 Schildwall wie alt (Mars._strike): ein Gefährte daneben fängt den Schlag (einmal, mit seiner Abwehr)
+		if x != t and x.side == t.side and x.standing() and x.schildwall and x.place.x == t.place.x and absi(x.place.y - t.place.y) == 1:
+			x.schildwall = false
+			t = x
+			break
+	getroffen = t
 	var wehr := false
 	if wehr_hilft and int(t.gl.bereit) > 0 and t.gl.haltung == WEHR:     # Regel 7: Wehr
 		t.gl.bereit -= 1
@@ -1033,10 +1299,16 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
+	bonus += _zustand_treffer(g)
 	var chance := Brs.trefferchance(float(g.b.angriff), float(abw[1]), bonus)
 	var z: float = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
-	if z >= chance:
+	var Ms = m.get_script()
+	if Ms.test_ausweichen and t.id == "hero":     # 1020.2 C wie alt (Mars._strike): der Held weicht dem nächsten Angriff aus
+		Ms.test_ausweichen = false
+		Ms.test_erzwungen.append("ausweichen")
+		info[4] = false
+	if not bool(info[4]):
 		m._say(m.fmt(m.wolf(g, "MSG279_WOLFMISSES", "MSG72_MISSES"), m.lang, [g.name(m.lang), t.name(m.lang)]), g.id, t.id, 0, info)
 		return null
 	var anteil := 1.0
@@ -1047,18 +1319,32 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 			intent.ring = true
 			intent.wehr = wehr
 			intent.ring_faktor = _f("wehr_ring_faktor") if wehr else 1.0
-			var r := String(m._ring(react, t, intent))
+			if not m.gesehen.has(m.GESEHEN_RING) and m._selbst_gesteuert(t.id) and not t.auto:     # 785.12 wie alt (Mars._say_announce): der erste Ring erklärt das Zeichen
+				m.gesehen[m.GESEHEN_RING] = true
+				m._say(m.MSG219_ERSTER[m.lang], null, null, 0, null, false, false, "RING_ERSTER")
+			var r := String(m.GOOD) if m._piloted(t) or t.auto else String(m._ring(react, t, intent))     # R1 (Chef 08.12., 16:24): der Autopilot nimmt ihn gut, wie alt (Mars._lineup_attack)
 			anteil = float(ANTEIL.get(r, 1.0))
+			if r == String(m.GOOD) and schaden:     # 72.11 wie alt (Mars._strike): Zeile zum guten Ring
+				m._say(m.fmt(m.pick("MSG72_GOOD"), m.lang, [t.name(m.lang)]), t.id)
 			if anteil == 0.0:
 				_gold(t, true)
 		else:
 			zaehler.ringe_gekappt += 1
-	if schaden:
+	if anteil == 0.0:     # 949 mit Kerben: der perfekte Ring weicht aus wie im alten Kampf (Mars._lineup_attack), keine Zeile „0 Schaden“
+		var vorbei := info.duplicate()
+		vorbei[4] = false
+		m._say(m.fmt(m.pick("MSG72_EVADES"), m.lang, [t.name(m.lang)]), g.id, t.id, 0, vorbei, false, false, "EVADED")
+	elif schaden:
 		var zg: float = m.dice.randf()
 		var zs: float = m.dice.randf()
 		var sch := Brs.schaden_roh(float(g.b.schaden), float(g.b.angriff), float(int(g.b.stufe) - int(t.b.stufe)), zg, 1.0, zs) * faktor * anteil
+		sch *= m._gegenwirkung_schaden(g, t)     # 870.5 wie alt: rasend, Blutflügler gegen Blutende
+		sch *= m._schaden_faktor(g)     # wie alt (Mars._strike): Schwächung als Faktor
 		var n := int(Brs.endschaden(sch, BrsKampf.held_abzug(t.b, not t.drawn) + t.schutz))
 		m._hurt(t, n, g.id, m.fmt(m.wolf(g, "MSG279_WOLFHITS", "MSG72_HITS"), m.lang, [g.name(m.lang), t.name(m.lang), n]), info, true)
+		# Sonderregel beim Treffer wie alt (Mars._foe_wounds): Gift, Blendung, Blutung, Lähmung; der Überfall betäubt nach Regel 4 (gegner_zug)
+		if m.statuses and m.outcome == "ONGOING" and t.standing() and g.monster != null and str(g.monster.get("special", "")) != "SURPRISE_ATTACK":
+			m._foe_wounds(g, t)
 	if offen and t.side == "PARTY":
 		m._eingebung("offen")     # [1367.offen], einmal je Spielstand
 	_gold(t)
@@ -1097,6 +1383,8 @@ func _fert_von(f, _tun: String) -> String:
 ## Weg: in jedem Stück in Schussweite der Wachschuss (an der Grenze der Schussweite oder am Anfang des Stücks), an der Grenze der
 ## Reichweite der Gegenschlag (g.gl.gs_im_weg); tötet die Antwort oder lässt sie taumeln (Regel 8, 19), bricht der Angriff ab
 func _heran(g, f, kerbe: int, frei_: int) -> int:
+	if g.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
+		return kerbe
 	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
 		if frei_ > 0:
 			frei_ -= 1
@@ -1147,11 +1435,25 @@ func gegner_zug() -> void:
 	var leit = m.all.filter(func(x): return x.side == "FOES")[0] if not foes.is_empty() else null
 	var hetzt: bool = leit != null and leit.gl.art == "Grimmzahn" and leit.standing()
 	for g in foes:
-		var f = _held()
+		var f: Variant = _ziel_von(g)
 		if f == null or m.outcome != "ONGOING":
 			return
 		if not g.standing():
 			continue
+		if m.order.has(g):     # wie alt: am Zug ist, wer gerade zieht (Zugfolge, „… ist am Zug“; schirm_833)
+			m.turn = m.order.find(g)
+		if _zustaende(g):     # Zustände wie im alten Kampf: vor dem Zug, auch vor der Flucht
+			continue
+		if m._flieht(g):     # 1589.2: fort erst, wenn die Gruppe seit der Ansage gehandelt hat (Mars, Zug des Gegners)
+			if m._flucht_bereit(g):
+				m._fort(g)
+			continue
+		if m.surprised.has(g.id):     # Von hinten (Chef 08.12., 22:50 „1A“) wie alt (Mars._skip_to_choice): der Überraschte setzt seinen Zug aus
+			m.surprised.erase(g.id)
+			m._say(m.fmt(m.MSG296_STILLSURPRISED, m.lang, [g.name(m.lang)]), g.id)
+			continue
+		if m._test_zug(g):     # 1020.2 C wie alt (Mars._foe_turn): der Probekampf erzwingt Reihe oder Flucht
+			return
 		var kerbe := int(g.gl.kerben)
 		g.gl.gs_im_weg = false
 		g.gl.abgebrochen = false
@@ -1182,18 +1484,33 @@ func gegner_zug() -> void:
 					if ab(x, f) < ab(a, f):
 						a = x
 				a.gl.kraft = true
+				var pa: Dictionary = a.gl.plan if not (a.gl.plan as Dictionary).is_empty() else {"gross": false, "art": "schlag", "zeigt_gross": false}
+				m.intents[a.id] = [_absicht(pa, true), m.intents.get(a.id, [null, [f.id]])[1]]     # R3: die Ansage zeigt den Ring
 				kerbe -= _i("gross_kosten")
 				m._say("", g.id, a.id, 0, null, false, false, "KERBE_KRAFT")
 			if kerbe >= 1 and m.dice.randf() < float(g.gl.chance):
 				auf_held(g, f)
 			continue
+		if p.art == "rufen" or p.art == "sammeln":     # Grak (Chef 08.12., 22:50 „5 Rat“): kostet wie ein großer Schlag, der Rest lauert (Regel 17)
+			kerbe -= _i("gross_kosten")
+			if p.art == "rufen":
+				g.gl.gerufen = true
+				m._summon(g)
+			else:     # wie alt (Mars._foe_turn GATHER): heilt einen Anteil seines Lebens
+				var heil := mini(g.max_hp - g.hp, m._anteil(g, float(m._zw().get("sammeln_anteil", 0.5))))
+				g.hp += heil
+				m._say(m.fmt(X.MSG72_GATHERS, m.lang, [g.name(m.lang), heil]), g.id, g.id, 0, null, false, false, "GATHER")
+			if kerbe > 0:
+				g.gl.lauert = 1
+				g.gl.kerben_bereit = kerbe
+			continue
 		if art == "Riesenspinne" and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
 			zaehler.netz += 1
 			var r = auf_held(g, f, 1.0, true, 0.0, true, false)
 			if r != null and float(r) > 0.0:
-				_gehe(f, _stueck_ziel(f, g))     # 2152: das Netz zieht den Helden ein Feld heran
-				f.gl.minus += 1
-				m._say("", g.id, f.id, 0, null, false, false, "KERBE_NETZ")
+				_gehe(getroffen, _stueck_ziel(getroffen, g))     # 2152: das Netz zieht den Getroffenen ein Feld heran
+				getroffen.gl.minus += 1
+				m._say("", g.id, getroffen.id, 0, null, false, false, "KERBE_NETZ")
 			continue
 		if String(g.b.get("art", "nah")) != "nah":     # Schütze: aus nah zurück, dann Schuss
 			if ab(g, f) == NAH and kerbe >= 2:
@@ -1225,13 +1542,15 @@ func gegner_zug() -> void:
 				g.gl.erster = false
 			var r = auf_held(g, f, _f("gross_faktor"), true, 0.0, false)
 			if r != null and float(r) > 0.0:
-				_auf_fern(f, g)     # schleudert den Helden auf fern
+				_auf_fern(getroffen, g)     # schleudert den Getroffenen auf fern
 			g.gl.offen = true
 		elif p.gross and kerbe >= _i("gross_kosten"):     # Regel 16
 			kerbe -= _i("gross_kosten")
 			if g.gl.ueb and g.gl.erster:
 				g.gl.erster = false
-			auf_held(g, f, _f("gross_faktor"), true)
+			var rs: Variant = auf_held(g, f, _f("gross_faktor"), true)
+			if bool(p.get("springt", false)) and rs != null and float(rs) > 0.0:
+				_umreissen(g, getroffen)
 		else:
 			kerbe -= _i("tun")
 			var U: Dictionary = m._ueberfall()
@@ -1239,18 +1558,33 @@ func gegner_zug() -> void:
 				if auf_held(g, f, float(U["erster_treffer_faktor"]), true) != null:
 					g.gl.erster = false
 					if m.dice.randf() < float(U["betaeubt_chance"]):
-						f.gl.betaeubt = int(U["betaeubt_zuege"])
+						getroffen.gl.betaeubt = int(U["betaeubt_zuege"])
 			elif m.dice.randf() < float(g.gl.chance):
 				var UM: Dictionary = BrsKampf.w()["merkmale"]["umreissen"]
 				if auf_held(g, f) != null and g.gl.umr and m.dice.randf() < float(UM["chance_bei_treffer"]):
-					f.gl.liegt = true
-					f.gl.minus += 1
+					_umreissen(g, getroffen)
+			else:     # 399.2b wie alt (Mars._foe_turn): der Jungwolf knurrt, wagt aber keinen Biss
+				m._say(m.fmt(m.pick("MSG399_GROWLS"), m.lang, [g.name(m.lang)]), g.id, null, 0, null, false, false, "GROWLS")
+		if not g.standing() or m.outcome != "ONGOING":     # am Gegenstoß gefallen (Auf Abstand)
+			continue
 		if art == "Riesenfledermaus" and kerbe >= 1:     # löst sich
 			_auf_fern(g, f)
 			kerbe -= _i("schritt")
 		elif kerbe > 0 and art in w()["lauern_arten"]:     # Regel 17: übrige Kerben lauert
 			g.gl.lauert = 1
 			g.gl.kerben_bereit = kerbe
+
+
+## Umreißen (werte.json „merkmale“ „umreissen“; Anspringen, Chef 08.12., 22:50 „4A“): [f] liegt, sein nächster Zug hat eine Kerbe
+## weniger, sein nächster Angriff Ungunst; er steht in seinem Zug auf und handelt (702 C). Zeile und Stichwort wie alt (Mars._strike)
+func _umreissen(g: RefCounted, f: RefCounted) -> void:
+	if not f.standing() or m.outcome != "ONGOING":
+		return
+	if not bool(f.gl.get("am_boden", false)):
+		f.gl.minus += 1
+	f.gl.liegt = true
+	f.gl.am_boden = true
+	m._say(m.fmt(m.pick("MSG547_STOSS" if m.sturz_zwischentext else "MSG130_POUNCEHITS"), m.lang, [g.name(m.lang), f.name(m.lang)]), g.id, f.id, 0, null, false, false, "POUNCED")
 
 
 ## Regel 19 Taumeln (1352a A, Chef 16.11., 10:15: „wir schauen uns das mal im Kampf an“; DESIGN-GLUT.md 19): verliert [g] seit seiner

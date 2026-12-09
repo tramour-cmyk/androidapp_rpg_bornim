@@ -30,6 +30,7 @@ class Figur:
 
 
 var figuren: Array = []
+var _liste_schutz := Mutex.new()     # Fund 5 Berta (09.12.): _sync tauscht figuren im Faden der Regeln, finde liest im Bild
 var hindernisse: Array = []     # {"p": Vector2, "r": float} oder {"vieleck": PackedVector2Array}, dazu weg, schuss, deckung, hoehe
 var rand := PackedVector2Array()
 var rng := RandomNumberGenerator.new()
@@ -54,7 +55,8 @@ static func W() -> Dictionary:
 
 
 ## Figur aus dem Modell [key] (kapsel_je_art; Kit ohne eigene Form wie kit_wie; Art mit Kits ohne Kit: arena.gd kapsel_von)
-func neu(id: String, seite: String, key: String, p: Vector2, blick := INF) -> Figur:
+## [liste]: dahin statt in figuren (_sync baut im Faden eine neue Liste, Fund 5 Berta 09.12.)
+func neu(id: String, seite: String, key: String, p: Vector2, blick := INF, liste: Variant = null) -> Figur:
 	var A := W()
 	var f := Figur.new()
 	f.id = id
@@ -77,7 +79,7 @@ func neu(id: String, seite: String, key: String, p: Vector2, blick := INF) -> Fi
 		f.setzt_ab = not art in _stur_arten()
 	f.p = p
 	f.blick = blick if blick != INF else (0.0 if seite == "PARTY" else PI)
-	figuren.append(f)
+	(figuren if liste == null else liste as Array).append(f)
 	return f
 
 
@@ -107,7 +109,10 @@ func aufstellen(f: Figur) -> float:
 
 
 func finde(id: String) -> Figur:
-	for f: Figur in figuren:
+	_liste_schutz.lock()
+	var liste := figuren     # eigener Verweis: ein Tausch in _sync lässt diese Liste unberührt
+	_liste_schutz.unlock()
+	for f: Figur in liste:
 		if f.id == id:
 			return f
 	return null
@@ -506,6 +511,51 @@ func absetzen(f: Figur, von: Figur, schritte := -1) -> int:
 	return n
 
 
+## Raum und Flucht R1, R2 (docs/entwurf/raum-flucht.md, Chef 08.12., 10:20): Zurückweichen ist freies Gehen nach hinten. [f] geht
+## höchstens [schritte] Schritte weg vom nächsten Feind, Blick zu ihm (nie den Rücken), gerade oder schräg; steht eine Figur im Weg,
+## um sie herum (AUSWEICH_GRAD bis ±80°, Frage 2 A); der Rand ist eine Wand (stellung_frei ohne Flucht), kein Gleiten an ihm entlang. Unterwegs [bei_schritt].
+## Gibt die Zahl der gegangenen Schritte
+func zurueckweichen(f: Figur, schritte: int) -> int:
+	var s := float(W()["schritt_m"])
+	var n := 0
+	for i in schritte:
+		var feind := _naechster_feind(f)
+		var weg := (f.p - feind.p).normalized() if feind != null and f.p.distance_to(feind.p) > GLEICH \
+				else Vector2(-1.0 if f.seite == "PARTY" else 1.0, 0.0)
+		var seite := 1.0 if rng.randf() < 0.5 else -1.0
+		# weiter als schräg (Arena.SCHRAEG_GRAD) nur um eine Figur herum, nie am Rand entlang (R2: der Rand ist eine Wand)
+		var q0 := f.p + weg * s
+		var um_figur := not frei_fuer(f, kapsel_bei(f, q0, (feind.p - q0).angle() if feind != null else f.blick))
+		var ok := false
+		for g: float in AUSWEICH_GRAD:
+			if absf(g) > Arena.SCHRAEG_GRAD and not um_figur:
+				continue
+			var q := f.p + weg.rotated(deg_to_rad(g * seite)) * s
+			var b := (feind.p - q).angle() if feind != null else f.blick
+			if stellung_frei(f, q, b):
+				f.p = q
+				f.blick = b
+				_log("zurueck", f)
+				ok = true
+				break
+		if not ok:
+			break
+		n += 1
+		if bei_schritt.is_valid() and bool(bei_schritt.call(f, f.p)):
+			_log("unterbrochen", f)
+			break
+	return n
+
+
+## der nächste stehende Feind von [f] (null: keiner)
+func _naechster_feind(f: Figur) -> Figur:
+	var t: Figur = null
+	for x: Figur in figuren:
+		if x.seite != f.seite and not x.fort and (t == null or x.p.distance_to(f.p) < t.p.distance_to(f.p)):
+			t = x
+	return t
+
+
 ## Flucht (Regelseite 5): auf kürzestem freiem Weg zum Rand ohne Schrittgrenze, Blick in Wegrichtung; am Rand fort. Unterwegs
 ## [bei_schritt] (Wachschuss). Gibt true, wenn fort
 func flucht(f: Figur) -> bool:
@@ -618,19 +668,24 @@ var blick_sync := {}     # Blick je Figur beim letzten _sync (2188.4 Sichtung: s
 func _sync() -> void:
 	for f: Figur in figuren:
 		blicke[f.id] = f.blick
-	figuren.clear()
+	# Fund 5 Berta (09.12.): _sync läuft im Faden der Regeln (kampfort.gd _run), das Bild liest figuren zugleich (figur.gd
+	# _ebene_form); darum die neue Liste erst bauen und dann tauschen, nie die gelesene leeren oder füllen
+	var bau: Array = []
 	for x: Variant in mars.all:
 		if not x.standing():
 			continue
 		var key := Arena.modell(x)
 		if key == "":
 			key = "held:FIGHTER:longsword" if x.monster == null else ""
-		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))))
+		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)
 		f.denkweise = Arena.denkweise(x)
 		blick_sync[f.id] = f.blick
+	_liste_schutz.lock()
+	figuren = bau
+	_liste_schutz.unlock()
 
 
 func _zurueck() -> void:
@@ -790,6 +845,19 @@ func _erreicht(t: Figur, f: Figur, p: Vector2, b: float) -> bool:
 	f.blick = fb
 	t.blick = tb
 	return ja
+
+
+## Raum und Flucht R1: [x] weicht im Kampf höchstens [schritte] Schritte zurück (zurueckweichen); die Schritte gehen ans Bild, die
+## Punkte nach mars.arena_punkte. Gibt die Zahl der gegangenen Schritte
+func zurueck(x: RefCounted, schritte: int) -> int:
+	_sync()
+	var f := finde(x.id)
+	if f == null:
+		return 0
+	fall = "kampf"
+	var n := zurueckweichen(f, schritte)
+	_zurueck()
+	return n
 
 
 ## Flucht von [x] bis zum Rand
