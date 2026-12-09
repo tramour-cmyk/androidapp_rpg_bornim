@@ -94,3 +94,13 @@ for p in 276/276882_3207172 481/481890_2524442 452/452151_1842841 775/775018_139
 done
 # Runde 8 (4.7 Schritte je Untergrund, 08.12.): BigSoundBank (CC0)
 for n in 0137 1301 1843 0839 0373 0606; do get "https://bigsoundbank.com/UPLOAD/mp3/$n.mp3" "bsb_$n.mp3"; done
+# 4.7 Stimmen der Gegner (09.12.): Riesenegel, Grabhund, Ruhe für Krogg und Grak (stimmen.py, ruhe.py); BigSoundBank und
+# Freesound-Vorschau, alle CC0 (QUELLEN.md „Gegnerstimmen“, „D3.9“)
+for n in 0508 1261 1262; do get "https://bigsoundbank.com/UPLOAD/mp3/$n.mp3" "bsb_$n.mp3"; done
+for p in 404/404920_5965692 619/619045_781461 829/829986_16968183 733/733320_13534356 827/827541_71257 157/157283_2123163 \
+         724/724927_15139380 505/505828_4024739 688/688861_6903350 476/476032_3248005 557/557647_236062 516/516643_8272463 \
+         433/433840_652422 414/414296_6629239 680/680447_14687392 435/435896_4961063 844/844096_18419352 574/574208_8523091 \
+         352/352407_6246023 852/852756_71257 718/718909_15107322; do
+    f="fs_$(basename "$p" | cut -d_ -f1).mp3"
+    [ -s "$f" ] || { curl -sSfL -m 300 -o "$f" "https://cdn.freesound.org/previews/$p-hq.mp3"; sleep 3; }
+done

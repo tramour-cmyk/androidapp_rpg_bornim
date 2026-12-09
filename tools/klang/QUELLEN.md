@@ -239,7 +239,7 @@ CC0 1.0, Lizenz auf der Quellseite geprüft am 16.10.2026. Rezept: `tools/klang/
 
 ## Gegnerstimmen (18: Angriff, Schmerz, Tod der übrigen Gegner; alle Fassungen im Spiel, 18.11)
 
-Alle CC0 1.0. BigSoundBank: Joseph Sardin, Lizenz „CC0 (public domain): Free and royalty-free“ auf der Seite geprüft 16.10.2026 (0458). Laden mit `holen.sh`, schneiden mit `stimmen.py`. OpenGameArt-Pakete wie oben (rubberduck 80 CC0 creature SFX; arcadeparty Voice Effects).
+Alle CC0 1.0. Freesound (09.12.2026, 4.7): Lizenz „Creative Commons 0“ je Quellseite geprüft 09.12.2026; geladen wird die Vorschau (128 kbit/s) wie bei den übrigen Freesound-Klängen. BigSoundBank: Joseph Sardin, Lizenz „CC0 (public domain): Free and royalty-free“ auf der Seite geprüft 16.10.2026 (0458). Laden mit `holen.sh`, schneiden mit `stimmen.py`. OpenGameArt-Pakete wie oben (rubberduck 80 CC0 creature SFX; arcadeparty Voice Effects).
 
 | Gegner | Aufnahme(n) | Urheber, Paket | Quelle |
 |---|---|---|---|
@@ -250,11 +250,11 @@ Alle CC0 1.0. BigSoundBank: Joseph Sardin, Lizenz „CC0 (public domain): Free a
 | Riesenfledermaus (`giant_bat`) | 0458 „Cries of Bats“; 0459; alien_05, _06 | BigSoundBank; rubberduck | wie oben |
 | Kobold (`kobold`) | 0941 „Hedgehog Cry“; misc_01, _06, hurt_01, _02, weird_02; 1281 „Stomach Gurgling“ | BigSoundBank; rubberduck | wie oben |
 | Riesenratte (`giant_rat`) | 0459 „Mouse Screams“; 1073 „Garden Dormouse“; eat_02 | BigSoundBank; rubberduck | wie oben |
-| Stirge (`stirge`) | 0822 „Many Flies“ (sehr tief); alien_01, _02, _04, _05, eat_01; 0459; Gore 2587, 2594 | BigSoundBank; rubberduck | wie oben |
+| Riesenegel (`stirge`, neu 09.12., 4.7) | Freesound: 557647 „Schlorp“ (Clagnar), 516643 „Squelch“ (LucasDuff), 433840 „Slime 27“ (Archos), 414296 „goreSplat“ (ThefitzyG), 680447 „slime - squishing sounds“ (rubberduck9999); BigSoundBank 0508 „Straw, end of glass“, 1261, 1262 „Suction cup“, Gore 2583; burble_02 | Freesound-Urheber wie genannt; BigSoundBank; rubberduck | https://freesound.org/people/Clagnar/sounds/557647/ , https://freesound.org/people/LucasDuff/sounds/516643/ , https://freesound.org/people/Archos/sounds/433840/ , https://freesound.org/people/ThefitzyG/sounds/414296/ , https://freesound.org/people/rubberduck9999/sounds/680447/ , https://bigsoundbank.com/straw-end-of-glass-s0508.html , https://bigsoundbank.com/suction-cup-on-window-s1262.html |
 | Riesenhundertfüßer (`giant_centipede`) | bug_01–04, spit_01, _03; 1881–1883; 1408, 1409 „Bones Cracking“; Gore 2594 | rubberduck; BigSoundBank | wie oben |
 | Zombie (`zombie`) | 2106–2112 „Zombie #1–7“; Körperfall 2452, 2454, 2456 | BigSoundBank | https://bigsoundbank.com/search?CatID=CREA |
-| Ghul (`ghoul`) | 0475 „Horrible Laugh“; 2106 „Zombie #1“; 1882, 1883; 3177; weird_01, scream_01, zombieDeath3 | BigSoundBank; rubberduck; arcadeparty | wie oben |
-| Ockergallerte (`ochre_jelly`) | Gore 2583, 2587, 2594; 0334 „Tripes“; 1280, 1281, 3177 „Stomach Gurgling“; burble_01, _02, eat_04 | BigSoundBank; rubberduck | https://bigsoundbank.com/search?CatID=GORE |
+| Grabhund (`ghoul`, neu 09.12., 4.7) | Freesound: 404920 „Dog Growl - Beast / Creature“ (coldvet), 619045 „Large Dog Aggressive Bark“ (mrrap4food), 733320 „25 low growl“ (annieroze), 827541 „Barking and Yelping“ (qubodup), 157283 „ANIMAL_PUG_DOG_BARK_YELP_GROAN_BREATH_NICKER_MONSTER_H4N_NTG3_20120528.wav“ (samueljustice00), 724927 „Dog death cry“ (greyfeather), 505828 „dog whine 2“ (jedg); BigSoundBank 2106 „Zombie #1“ (leise darunter); Körperfall 2452, 2454, 2456 | Freesound-Urheber wie genannt; BigSoundBank | https://freesound.org/people/coldvet/sounds/404920/ , https://freesound.org/people/mrrap4food/sounds/619045/ , https://freesound.org/people/annieroze/sounds/733320/ , https://freesound.org/people/qubodup/sounds/827541/ , https://freesound.org/people/samueljustice00/sounds/157283/ , https://freesound.org/people/greyfeather/sounds/724927/ , https://freesound.org/people/jedg/sounds/505828/ |
+| Säureschnecke (`ochre_jelly`) | Gore 2583, 2587, 2594; 0334 „Tripes“; 1280, 1281, 3177 „Stomach Gurgling“; burble_01, _02, eat_04 | BigSoundBank; rubberduck | https://bigsoundbank.com/search?CatID=GORE |
 
 ## Runde 10 (D3.10 Regen und Donner, im Spiel: `rain_1–3`, `thunder_1–3`)
 
@@ -281,12 +281,14 @@ Alle CC0 1.0, Lizenz auf der Quellseite geprüft am 16.10.2026 (BigSoundBank: Jo
 | `idle_kobold_1–3` | 0941 „Hedgehog cry“, drei Stellen | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/ |
 | `idle_giant_rat_1–3` | 0185 „Rat nibbling“; 1073 „Garden dormouse“ | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/rat-nibbling-s0185.html |
 | `idle_giant_bat_1–3` | 2892, 2893 „Flight bird“; 0458 „Cries of bats“ | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/cries-of-bats-s0458.html |
-| `idle_stirge_1–3` | 0822 „Many flies“, drei Stellen | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/ |
+| `idle_stirge_1–3` (Riesenegel, neu 09.12.) | 435896 „squishy_flesh_thingy_seamless“ (1urker), 680447 (rubberduck9999); BigSoundBank 1261 „Suction cup on plastic“ | Freesound; Joseph Sardin, BigSoundBank | https://freesound.org/people/1urker/sounds/435896/ , https://freesound.org/people/rubberduck9999/sounds/680447/ , https://bigsoundbank.com/suction-cup-on-plastic-s1261.html |
 | `idle_giant_spider_1–3`, `idle_giant_centipede_1–3` | bug_01–04 | rubberduck, 80 CC0 creature SFX | https://opengameart.org/content/80-cc0-creature-sfx |
 | `idle_skeleton_1–3` | bones rattle 0–9 | congusbongus, Bones rattle | https://opengameart.org/content/bones-rattle |
 | `idle_zombie_1–3` | 2106, 2107, 2108 „Zombie“ | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/ |
-| `idle_ghoul_1–3` | 1095 „Man sniffing“; eat_03, snore | Joseph Sardin, BigSoundBank; rubberduck, 80 CC0 creature SFX | https://opengameart.org/content/80-cc0-creature-sfx |
-| `idle_ochre_jelly_1–3` | 1280, 3176 „Stomach gurgling“; burble_01 | Joseph Sardin, BigSoundBank; rubberduck, 80 CC0 creature SFX | https://bigsoundbank.com/stomach-gurgling-3-s3176.html |
+| `idle_ghoul_1–3` (Grabhund, neu 09.12.) | 688861 „Big dog - sniffing“ (Elanor1995), 476032 „Heavy Dog Breathing“ (Sheyvan), 829986 „Low dog growl“ (randbsoundbites) | Freesound | https://freesound.org/people/Elanor1995/sounds/688861/ , https://freesound.org/people/Sheyvan/sounds/476032/ , https://freesound.org/people/randbsoundbites/sounds/829986/ |
+| `idle_bugbear_1–3` (Krogg, neu 09.12.) | 844096 „heavy_breathing_beast“ (perspektywa_tn), 574208 „MONSTER BREATH 1“ (mucky_pete7); BigSoundBank 0486 „Grunts“ (7,2–8,1 s) | Freesound; Joseph Sardin, BigSoundBank | https://freesound.org/people/perspektywa_tn/sounds/844096/ , https://freesound.org/people/mucky_pete7/sounds/574208/ , https://bigsoundbank.com/search?CatID=CREA |
+| `idle_hobgoblin_captain_1–3` (Grak, neu 09.12.) | 352407 „NPX Throat Clearing and Spit 2“ (noahpardo), 852756 „Clearing Throat“ (qubodup), 718909 „Snorts_Male“ (BaggoNotes) | Freesound | https://freesound.org/people/noahpardo/sounds/352407/ , https://freesound.org/people/qubodup/sounds/852756/ , https://freesound.org/people/BaggoNotes/sounds/718909/ |
+| `idle_ochre_jelly_1–3` (Säureschnecke) | 1280, 3176 „Stomach gurgling“; burble_01 | Joseph Sardin, BigSoundBank; rubberduck, 80 CC0 creature SFX | https://bigsoundbank.com/stomach-gurgling-3-s3176.html |
 
 ## D3 Kampfgeheul des Leitwolfs (16.10., im Spiel: `howl_1–3`, ersetzt das erzeugte Heulen)
 

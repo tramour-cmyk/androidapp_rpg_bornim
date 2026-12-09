@@ -122,6 +122,15 @@ func _alles() -> void:
 	# 575: Ratte im Wolfskörper (aufruf.gd ART) spricht und beißt als Ratte
 	_pruef("Art statt Körper", KlangS.art_von({"id": "giant_rat", "koerper": "wolf"}) == "giant_rat" and KlangS.art_von({"id": "wolf"}) == "wolf")
 	_pruef("Rattenstimme da", String(k.kampftabelle.get("stimme", {}).get("giant_rat", {}).get("stimme", "")) == "giant_rat" and k.liste.get("sfx", []).has("giant_rat_angriff_1"))
+	# 4.7 (Vorgang 18): jede Gegnerart hat Angriff, Schmerz, Tod und Ruhe in je drei Fassungen
+	var fehlt: Array = []
+	for art in k.kampftabelle.get("stimme", {}):
+		var st := String(k.kampftabelle.stimme[art].stimme)
+		for ruf in ["%s_angriff" % st, "%s_schmerz" % st, "%s_tod" % st, "idle_%s" % st]:
+			for i in 3:
+				if not k.liste.get("sfx", []).has("%s_%d" % [ruf, i + 1]):
+					fehlt.append("%s_%d" % [ruf, i + 1])
+	_pruef("Stimmen je Gegnerart (4.7)", fehlt.is_empty(), ", ".join(fehlt))
 	_pruef("Mischung", is_equal_approx(KlangS.gain(100, 50), 0.25) and is_equal_approx(KlangS.gain(50, 50), 0.0625))
 	# Ortsklang (PlaceSound.kt, Ambience.kt, RiverSound.kt) und Raumklang (Room.kt)
 	_pruef("Ortsart", KlangS.ortsart_von("TOWN", "village") == "OUTSIDE" and KlangS.ortsart_von("INTERIOR", "inn") == "TAVERN"

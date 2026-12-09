@@ -1,5 +1,5 @@
 """
-Hörproben der Stimmen der übrigen Gegner (18): Angriff, Schmerz, Tod, je drei Fassungen, aus CC0-Aufnahmen
+Hörproben der Stimmen der übrigen Gegner (18): Angriff, Schmerz, Tod, je drei Fassungen, aus CC0-Aufnahmen (BigSoundBank, OpenGameArt, Freesound)
 (QUELLEN.md, „Gegnerstimmen“). Alle Fassungen im Spiel (18.11, Wahl des Nutzers 16.10.).
 
     python3 tools/klang/stimmen.py <ordner mit den Aufnahmen> <ziel>              # alle Gegner
@@ -113,16 +113,22 @@ S["giant_rat"] = {
             cave(tail(pitch(B("1073", 13.42, 13.99), -12), 0.3), 0.2, 1.0, seed=2),
             cave(lay((pitch(B("0459", 2.15, 2.24), -12), 0, 1.0), (pitch(B("0459", 6.35, 6.49), -14), 0.25, 0.6), (fall("2453", 0.3), 0.45)), 0.2, 1.0, seed=3)],
 }
-# Stirge (Blutsauger): Surren der Flügel (Fliegen, sehr tief), schrilles Fiepen, beim Angriff ein Saugen
-buzz = lambda a, b, s=-12: cut(pitch(B("0822", a, b), s), 0, None, 0.05, 0.15)
+# Riesenegel (`stirge`, seit 870.3 ein Egel, kein Flügeltier mehr; Modell Mobile Leeches): kein Mund zum Rufen, keine Flügel;
+# man hört den Saugmund: Schlürfen, Schmatzen, ein Saugnapf, der sich löst; Schmerz ein nasses Zusammenzucken; im Tod platzt er
+# und läuft aus. Anders als die Säureschnecke (Gluckern, Blubbern): hier saugt und reißt es
+def F(i, a=None, b=None, fo=0.04):
+    """Freesound-Vorschau fs_<i>.mp3 (CC0), ganz oder als Ausschnitt a–b (s)."""
+    x = L(f"fs_{i}.mp3")
+    return trim(x) if a is None else cut(x, a, b, 0.004, fo)
 S["stirge"] = {
-    "angriff": [cave(lay((buzz(10.0, 10.5), 0, 0.8), (pitch(T("alien_01.ogg"), -2), 0.25, 1.0))),
-                cave(lay((buzz(20.0, 20.5), 0, 0.7), (T("eat_01.ogg"), 0.3, 1.0)), seed=2),
-                cave(lay((buzz(30.0, 30.4, -10), 0, 0.8), (pitch(T("alien_04.ogg"), -2), 0.2, 0.9)), seed=3)],
-    "schmerz": [cave(pitch(T("alien_05.ogg"), -1)), cave(pitch(T("alien_02.ogg"), -1), seed=2), cave(pitch(B("0459", 0.59, 0.79), -3), seed=3)],
-    "tod": [cave(lay((tail(pitch(B("0822", 40.0, 40.3), -14), 0.4), 0, 0.8), (pitch(T("alien_02.ogg"), -5), 0, 0.8), (B("2594"), 0.6, 0.6)), 0.2, 1.0),
-            cave(lay((tail(pitch(T("alien_04.ogg"), -6), 0.2), 0, 1.0), (B("2587", 0.17, 0.61), 0.35, 0.5)), 0.2, 1.0, seed=2),
-            cave(lay((tail(buzz(50.0, 50.6, -15), 0.4), 0, 0.8), (pitch(T("alien_01.ogg"), -5), 0.1, 0.7)), 0.2, 1.0, seed=3)],
+    "angriff": [cave(lay((pitch(F(557647), -4), 0, 1.0), (pitch(B("1262", 2.08, 2.45), -5), 0.35, 0.6))),
+                cave(lay((pitch(B("0508", 1.36, 1.72), -7), 0, 1.0), (pitch(F(516643, 0.66, 1.30), -3), 0.15, 0.7)), seed=2),
+                cave(lay((pitch(F(680447, 12.08, 12.90), -4), 0, 1.0), (pitch(B("0508", 5.43, 5.65), -8), 0.2, 0.8)), seed=3)],
+    "schmerz": [cave(pitch(F(433840), -6)), cave(pitch(F(414296, 0.0, 0.45, 0.12), -4), seed=2),
+                cave(lay((pitch(F(680447, 24.68, 25.17), -3), 0, 1.0), (pitch(B("1261", 1.14, 1.50), -4), 0.05, 0.5)), seed=3)],
+    "tod": [cave(lay((pitch(F(414296), -4), 0, 1.0), (tail(pitch(T("burble_02.ogg"), -6), 0.4), 0.5, 0.6)), 0.2, 1.0),
+            cave(lay((pitch(F(516643, 0.66, 1.84), -5), 0, 1.0), (tail(pitch(F(680447, 6.03, 7.59), -6), 0.5), 0.4, 0.8)), 0.2, 1.0, seed=2),
+            cave(lay((pitch(B("1262", 4.01, 4.40), -6), 0, 0.8), (pitch(F(414296, 0.0, 1.2, 0.3), -6), 0.15, 1.0), (B("2583", 0.27, 1.10), 0.6, 0.6)), 0.2, 1.0, seed=3)],
 }
 # Riesenhundertfüßer: Klicken und Rasseln vieler Glieder, Zischen; im Tod zuckendes Klicken, das langsamer wird
 def legs(f, n, step, s0, ds, g0=1.0):
@@ -145,16 +151,21 @@ S["zombie"] = {
             cave(lay((tail(grit(B("2112")), 0.3), 0, 1.0), (fall("2456"), 0.7)), 0.2, 1.0, seed=2),
             cave(lay((tail(grit(pitch(B("2107", 7.94, 10.11), -1)), 0.6), 0, 1.0), (fall("2454"), 1.6)), 0.2, 1.0, seed=3)],
 }
-# Ghul: wie ein Zombie, aber gierig und schneller; kehliges Lachen, Fauchen, ein heiseres Kreischen
+# Grabhund (`ghoul`, seit 870.3 ein Hund aus dem Grab, Modell Barghest): größer und rauer als der Wolf, aus anderen Aufnahmen
+# (große Hunde, nicht die des Wolfs), tief gestimmt, mit etwas Rasseln einer toten Kehle darunter; Schmerz ein heiseres Jaulen,
+# im Tod ein brechendes Winseln und der Fall
+dead = lambda x, g=0.35: lay((x, 0, 1.0), (lowpass(pitch(B("2106", 0.14, 0.80), -6), 1800), 0.02, g))   # Kehle eines Toten
 S["ghoul"] = {
-    "angriff": [cave(grit(tail(pitch(B("0475", 0.07, 1.10), -4), 0.2))), cave(lay((pitch(B("1882"), -2), 0, 0.7), (grit(pitch(B("2106", 6.20, 7.55), 1)), 0.1, 1.0)), seed=2),
-                cave(grit(pitch(T("weird_01.ogg"), -2)), seed=3)],
-    "schmerz": [cave(grit(pitch(B("2106", 8.87, 9.38), 2))), cave(grit(tail(pitch(T("scream_01.ogg"), -4), 0.15)), seed=2), cave(pitch(B("1883"), -1), seed=3)],
-    "tod": [cave(lay((tail(grit(pitch(B("2106", 10.65, 12.84), -2)), 0.6), 0, 1.0), (fall("2453"), 1.9)), 0.2, 1.0),
-            cave(lay((tail(grit(pitch(B("0475", 1.60, 3.19), -6)), 0.6), 0, 1.0), (fall("2455"), 1.4)), 0.2, 1.0, seed=2),
-            cave(lay((pitch(B("3177", 0.25, 1.29, 0.3), -3), 0, 0.9), (grit(pitch(T("zombieDeath3.wav"), -3)), 0.1, 0.9), (fall("2454"), 0.8)), 0.2, 1.0, seed=3)],
+    "angriff": [cave(grit(dead(pitch(F(404920, 31.79, 32.77), -3)))), cave(grit(pitch(F(619045, 3.63, 4.38), -4)), seed=2),
+                cave(grit(dead(pitch(F(733320, 0.40, 1.30), -3), 0.25)), seed=3)],
+    "schmerz": [cave(grit(pitch(F(827541, 1.00, 1.25), -6))), cave(grit(pitch(F(157283, 1.25, 1.89), -8)), seed=2),
+                cave(grit(pitch(F(827541, 24.43, 25.07), -7)), seed=3)],
+    "tod": [cave(lay((tail(grit(pitch(F(724927), -6)), 0.3), 0, 1.0), (fall("2454"), 0.75)), 0.2, 1.0),
+            cave(lay((tail(grit(pitch(F(157283, 54.61, 55.34), -9)), 0.4), 0, 1.0), (fall("2452"), 0.7)), 0.2, 1.0, seed=2),
+            cave(lay((tail(pitch(F(505828, 0.3, 2.3), -6), 0.8), 0, 0.9), (tail(pitch(F(404920, 41.45, 42.6), -6), 0.5), 1.4, 0.6),
+                     (fall("2456"), 0.9)), 0.2, 1.0, seed=3)],
 }
-# Ockergallerte: kein Mund, keine Stimme; Schmatzen, Gluckern, Blubbern; im Tod zerfließt sie
+# Säureschnecke (`ochre_jelly`, seit 870.3 eine Schnecke): kein Mund zum Rufen; Schmatzen, Gluckern, Blubbern; im Tod zerfließt sie
 S["ochre_jelly"] = {
     "angriff": [cave(lay((B("2587", 0.17, 0.61), 0, 1.0), (pitch(T("burble_01.ogg"), -4), 0.1, 0.8))),
                 cave(lay((pitch(B("1280", 0.17, 0.82), -3), 0, 1.0), (B("2583", 0.27, 1.10), 0.15, 0.7)), seed=2),

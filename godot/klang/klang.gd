@@ -466,6 +466,17 @@ func stimme(id: String, ruf: String, elite := false, pegel := 0.8) -> void:
 	effekt("%s_%s" % [st.stimme, ruf], pegel, tempo)
 
 
+## 4.7 (Vorgang 18, Stimmen der Gegner): der Ruhelaut des Monsters [id] (idle_<stimme>_1–3, tools/klang/ruhe.py), mit dem Tempo
+## seiner Stimme (Grimmzahn tiefer als die Wölfe); [nr] eine bestimmte Fassung, -1 zufällig. Für jede Art aus kampfklang.json
+## „stimme“, nicht nur den Wolf
+func ruhelaut(id: String, pegel := 0.8, nr := -1, elite := false) -> void:
+	var st: Dictionary = kampftabelle.get("stimme", {}).get(id, {})
+	if st.is_empty():
+		return
+	var tempo := float(st.get("tempo", 1.0)) * (float(kampftabelle.get("elite_tempo", 0.9)) if elite else 1.0)
+	effekt("idle_%s" % st.stimme, pegel, tempo, nr)
+
+
 # ---------------------------------------------------------------- Kampf (MarsSound.kt, wie im alten MARS)
 
 const LANDS_MS := 170                    # der Hieb landet nach dem halben Ausfall (SWING_IN_MS)

@@ -52,9 +52,13 @@ wings = lambda n, s: cut(pitch(B(n), s), 0, 0.7, 0.01, 0.25)
 S["giant_bat"] = [soft(lay((wings("2892", -5), 0, 1.0), (pitch(B("0458", 9.96, 10.04), -8), 0.3, 0.5))),
                   soft(lay((pitch(B("0458", 11.34, 11.40), -7), 0, 0.8), (pitch(B("0458", 11.72, 11.80), -7), 0.35, 0.7)), 4000),
                   soft(wings("2893", -6))]
-# Stirge: Surren der Flügel, sehr tief (Fliegen); kommt und geht
-buzz = lambda a, b, s: cut(pitch(B("0822", a, b), s), 0, None, 0.12, 0.25)
-S["stirge"] = [soft(buzz(3.66, 5.10, -12), 3000), soft(buzz(9.68, 9.98, -10), 3000), soft(buzz(0.14, 0.66, -11), 3000)]
+# Riesenegel (`stirge`, seit 870.3 ein Egel): kein Surren mehr; das nasse Pulsieren des Körpers, ein leises Schmatzen, ein Saugnapf
+def F(i, a=None, b=None, fo=0.06):
+    """Freesound-Vorschau fs_<i>.mp3 (CC0), ganz oder als Ausschnitt a–b (s)."""
+    x = L(f"fs_{i}.mp3")
+    return trim(x) if a is None else cut(x, a, b, 0.05, fo)
+S["stirge"] = [soft(pitch(F(435896, 2.0, 3.4, 0.3), -5), 3000), soft(pitch(F(680447, 9.76, 10.60, 0.2), -6), 3000),
+               soft(lay((pitch(B("1261", 0.12, 0.45), -6), 0, 1.0), (pitch(F(435896, 12.0, 12.8, 0.25), -6), 0.15, 0.6)), 3000)]
 # Riesenspinne: Beine tasten über Stein, ein Klicken der Kiefer
 def taps(f, n, step, s0):
     return lay(*[(pitch(T(f), s0 - (k % 2)), k * step * (1 + 0.2 * (k % 3)), 0.9 ** k) for k in range(n)])
@@ -66,11 +70,20 @@ def rattle(ks, step): return lay(*[(T(f"{k}.ogg"), i * step, 1.0 - 0.15 * i) for
 S["skeleton"] = [soft(rattle([0, 3, 6], 0.11)), soft(rattle([2, 5, 8, 1], 0.08)), soft(rattle([4, 9], 0.16))]
 # Zombie: leises Stöhnen aus toter Kehle (drei Aufnahmen)
 S["zombie"] = [soft(B("2106", 0.14, 0.80), 4000), soft(B("2108", 0.02, 1.10), 4000), soft(B("2107", 1.94, 3.06), 4000)]
-# Ghul: schnuppert gierig, kaut, ein rasselnder Atem
-S["ghoul"] = [soft(pitch(B("1095", 15.52, 15.80), -4)), soft(lay((pitch(T("eat_03.ogg"), -3), 0, 1.0), (pitch(T("eat_03.ogg"), -4), 0.28, 0.8))),
-              soft(pitch(T("snore.ogg"), -3), 4000)]
-# Ockergallerte: gluckert, blubbert
+# Grabhund (`ghoul`, seit 870.3 ein Hund aus dem Grab): schnüffelt am Boden, schweres Hecheln, tiefes Grollen; andere Aufnahmen
+# als der Wolf, tiefer
+S["ghoul"] = [soft(pitch(F(688861, 0.53, 1.73), -4), 4000), soft(pitch(F(476032, 0.73, 2.21), -4), 4000),
+              soft(pitch(F(829986), -4), 3500)]
+# Säureschnecke (`ochre_jelly`): gluckert, blubbert
 S["ochre_jelly"] = [soft(B("1280", 0.0, 1.0), 4000), soft(pitch(B("3176"), -2), 4000), soft(pitch(T("burble_01.ogg"), -6), 4000)]
+
+# Krogg (`bugbear`, Grottenschrat): schwer und groß; tiefer Atem, ein Brummen tief aus der Brust, ein rauer Atem mit Grollen
+S["bugbear"] = [soft(pitch(F(844096, 0.76, 1.61), -4), 4000), soft(pitch(B("0486", 7.21, 8.07), -4), 4000),
+                soft(pitch(F(574208, 14.56, 16.41), -3), 4000)]
+# Grak (`hobgoblin_captain`, Hauptmann): ein Krieger, der wartet; räuspert sich und spuckt aus, schnaubt durch die Nase, ein
+# kurzes Knurren; tiefer als die Goblins, andere Aufnahmen
+S["hobgoblin_captain"] = [soft(pitch(F(352407, 0.75, 2.2), -3), 5000), soft(pitch(F(852756, 0.27, 1.28), -4), 5000),
+                          soft(pitch(F(718909, 0.05, 0.38), -4), 5000)]
 
 def finish(x): return norm(trim(highpass(x, 35), -55), -1.0, -20)
 
