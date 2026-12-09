@@ -1,5 +1,7 @@
 # 4.6 · Musik je Tageszeit, Hörproben neuer Stücke · Friedrich · 09.12., 09:57
 
+[Bild von 09.12., 10:06](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/09-1005-4.6-Friedrich-2.ogg) (eingetragen von meldung.sh, Friedrich)
+
 [Bild von 09.12., 10:05](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/09-1005-4.6-Friedrich.ogg) (eingetragen von meldung.sh, Friedrich)
 
 [Bild von 09.12., 10:05](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/09-1004-4.6-Friedrich.ogg) (eingetragen von meldung.sh, Friedrich)
