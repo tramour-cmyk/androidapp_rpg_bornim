@@ -103,7 +103,7 @@ func _lauf() -> void:
 			await _bilder_des_zugs(r)
 			continue
 		if r == haltung_runde:
-			await _knopf("HALTUNG", "Haltung")
+			await _knopf("REAKTION", "Reaktion")
 			await _bilder_des_zugs(r)
 			continue
 		if r == 1 or r == 4:
