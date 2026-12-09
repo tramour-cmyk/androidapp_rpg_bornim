@@ -664,6 +664,10 @@ static func fuer(m: RefCounted) -> RefCounted:
 	return e
 
 
+## 2.3 (Chef 09.12., 17:56; wie Fund 5 Berta): das Bedienfeld fragt im Faden des Bilds nach „nah“ (kerbbild.gd über kerbe.gd ab); nah
+## liest die Figuren neu (_sync) und stellt Blick und Punkt kurz um. Seit die Regeln ihre Punkte aus der Ebene nehmen (teil, loesen),
+## darf das nicht in ihre Rechnung fallen: es läuft immer nur ein Aufruf von außen zur selben Zeit
+var _faden_schutz := Mutex.new()
 var blick_sync := {}     # Blick je Figur beim letzten _sync (2188.4 Sichtung: stille Drehung melden)
 func _sync() -> void:
 	for f: Figur in figuren:
@@ -700,18 +704,154 @@ func _zurueck() -> void:
 ## heran (Regeln wie heranruecken, nie weiter weg, A3, A4), die Schritte gehen ans Bild; gibt den neuen Punkt zurück (mars.arena_punkte
 ## setzt kerbe.gd)
 func feld(x: RefCounted, ziel: RefCounted, schritte: int) -> Vector2:
+	_faden_schutz.lock()
+	var erg := _feld_in(x, ziel, schritte)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _feld_in(x: RefCounted, ziel: RefCounted, schritte: int) -> Vector2:
 	_sync()
 	var f := finde(x.id)
 	var t := finde(ziel.id)
 	if f == null or t == null:
 		return Arena.punkt(mars, x)
 	fall = "kampf"
+	_feld = {"id": f.id, "ab": (wege.get(f.id, []) as Array).size(), "von": f.p, "blick": f.blick, "rest": []}
 	heranruecken(f, t, schritte)
 	_zuwenden()
 	_drehungen_melden()
 	for g: Figur in figuren:
 		blicke[g.id] = g.blick
+	_feld["ziel"] = f.p
+	_feld["blick_ziel"] = f.blick
 	return f.p
+
+
+## 2.3 „Bild rechnet nichts mehr selbst“ (Chef 09.12., 17:56: Punkte schreibt nur die Ebene; ablesen_2188 „nicht von der Ebene“): ein
+## Teil des letzten Felds von [x] (kerbe.gd _teil: an der Grenze der Reichweite antwortet der andere). [nach] liegt auf der Geraden
+## Start–Ende des Felds; die Figur hält am ersten Schritt der Ebene, der mindestens so weit ist (nie zwischen zwei Schritten), die
+## Schritte danach gehen erst mit dem nächsten Teil ans Bild. Gibt ihren Punkt zurück
+var _feld := {}
+func teil(x: RefCounted, nach: Vector2) -> Vector2:
+	_faden_schutz.lock()
+	var erg := _teil_in(x, nach)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _teil_in(x: RefCounted, nach: Vector2) -> Vector2:
+	var f := finde(x.id)
+	if f == null or _feld.is_empty() or String(_feld["id"]) != String(x.id) or not _feld.has("ziel"):
+		return nach
+	if not _feld.has("pfad"):     # beim ersten Teil: die Schritte dieses Felds aus wege nehmen, sie gehen Teil für Teil zurück
+		var alle: Array = wege.get(f.id, [])
+		var ab := mini(int(_feld["ab"]), alle.size())
+		_feld["pfad"] = alle.slice(ab)
+		alle.resize(ab)
+		if alle.is_empty():
+			wege.erase(f.id)
+		_feld["lang"] = 0.0     # so weit auf dem Pfad ist die Figur schon
+		_feld["hier"] = _feld["von"]
+	var pfad: Array = _feld["pfad"]
+	var von: Vector2 = _feld["von"]
+	var ziel: Vector2 = _feld["ziel"]
+	var ganz_gerade := von.distance_to(ziel)
+	var ganz := 0.0
+	var a := von
+	for st: Dictionary in pfad:
+		ganz += a.distance_to(st["p"])
+		a = st["p"]
+	# [nach] liegt auf der Geraden Start–Ende; derselbe Anteil auf dem Pfad der Ebene (gerader Pfad: derselbe Punkt)
+	var soll := ganz if ganz_gerade <= GLEICH or nach.distance_to(ziel) <= GLEICH else ganz * clampf(von.distance_to(nach) / ganz_gerade, 0.0, 1.0)
+	var raus: Array = []
+	var lang := 0.0
+	a = von
+	var rest: Array = []
+	var hier: Vector2 = _feld["hier"]
+	var blick := f.blick
+	for i in pfad.size():
+		var st: Dictionary = pfad[i]
+		var l := a.distance_to(st["p"])
+		if lang + l <= soll + GLEICH:     # ganzer Schritt
+			raus.append(st)
+			hier = st["p"]
+			blick = float(st["b"])
+		elif soll > lang + GLEICH and soll > float(_feld["lang"]) + GLEICH:     # die Grenze liegt in diesem Schritt: ein kürzerer Schritt bis dorthin
+			var q := a.lerp(st["p"], (soll - lang) / l)
+			raus.append({"h": st["h"], "p": q, "b": st["b"]})
+			hier = q
+			blick = float(st["b"])
+			rest = [st] + pfad.slice(i + 1)
+			break
+		else:
+			rest = pfad.slice(i)
+			break
+		lang += l
+		a = st["p"]
+	# was schon gegangen ist, zählt nicht doppelt: der Pfad beginnt ab jetzt hier
+	_feld["pfad"] = rest
+	_feld["von"] = hier
+	_feld["lang"] = 0.0
+	if not raus.is_empty():
+		if not wege.has(f.id):
+			wege[f.id] = []
+		(wege[f.id] as Array).append_array(raus)
+	_feld["hier"] = hier
+	f.p = hier if not rest.is_empty() else ziel
+	f.blick = blick if not rest.is_empty() else float(_feld["blick_ziel"])
+	blicke[f.id] = f.blick
+	return f.p
+
+
+## 2.3 (Chef 09.12., 17:56): [x] geht von [von] weg, bis die Mitten [weite_m] auseinander sind (Lösen, „Auf Abstand“, Schleudern im
+## Kerbensystem; vorher setzte kerbe.gd den Punkt selbst, ohne Schritte, das Bild blieb stehen): Schritte wie absetzen (rückwärts,
+## Blick zum Feind, frei und im Rand), der letzte so kurz wie nötig; auch für Arten, die sich sonst nicht absetzen. Gibt den neuen Punkt zurück
+func loesen(x: RefCounted, von: RefCounted, weite_m: float) -> Vector2:
+	_faden_schutz.lock()
+	var erg := _loesen_in(x, von, weite_m)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _loesen_in(x: RefCounted, von: RefCounted, weite_m: float) -> Vector2:
+	_sync()
+	var f := finde(x.id)
+	var t := finde(von.id)
+	if f == null or t == null:
+		return Arena.punkt(mars, x)
+	fall = "kampf"
+	var s := float(W()["schritt_m"])
+	for i in 20:
+		var fehlt := weite_m - f.p.distance_to(t.p)
+		if fehlt <= GLEICH * 0.01:
+			break
+		var weg := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2(-1.0 if f.seite == "PARTY" else 1.0, 0.0)
+		var ok := false
+		for g: float in [0.0, Arena.SCHRAEG_GRAD, -Arena.SCHRAEG_GRAD]:
+			var q := f.p + weg.rotated(deg_to_rad(g)) * minf(s, fehlt)     # der letzte Schritt darf kürzer sein
+			var b := (t.p - q).angle()
+			if stellung_frei(f, q, b):
+				f.p = q
+				f.blick = b
+				_log("absetzen", f)
+				ok = true
+				break
+		if not ok:
+			break
+	_zurueck()
+	return f.p
+
+
+## 2.3 (Chef 09.12., 17:56): nach einem Platztausch (mars.gd, die Punkte der beiden sind getauscht) liest die Ebene ihre Figuren neu
+func tausch() -> void:
+	_faden_schutz.lock()
+	_tausch_in()
+	_faden_schutz.unlock()
+
+
+func _tausch_in() -> void:
+	_sync()
 
 
 ## 2188.4 Sichtung (dreh_1072, Schnecke 20° neben dem Blick der Ebene): eine Drehung ohne eigenen Schritt (drehen am Platz vor Angriff,
@@ -763,6 +903,13 @@ func _zuwenden() -> void:
 
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?
 func nah(x: RefCounted, ziel: RefCounted, px := Vector2.INF, pz := Vector2.INF) -> bool:
+	_faden_schutz.lock()
+	var erg := _nah_in(x, ziel, px, pz)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _nah_in(x: RefCounted, ziel: RefCounted, px: Vector2, pz: Vector2) -> bool:
 	_sync()
 	var f := finde(x.id)
 	var t := finde(ziel.id)
@@ -782,6 +929,13 @@ func nah(x: RefCounted, ziel: RefCounted, px := Vector2.INF, pz := Vector2.INF) 
 ## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte). Gibt true, wenn das Ziel in
 ## Reichweite ist und der Angriff (Schuss) stattfindet: nur dann würfelt MARS (Chef 05.12., 18:32, DESIGN-GEGNER.md 5)
 func zug(x: RefCounted, ziel: RefCounted) -> bool:
+	_faden_schutz.lock()
+	var erg := _zug_in(x, ziel)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _zug_in(x: RefCounted, ziel: RefCounted) -> bool:
 	if x == null or ziel == null:
 		return false
 	_sync()
@@ -850,6 +1004,13 @@ func _erreicht(t: Figur, f: Figur, p: Vector2, b: float) -> bool:
 ## Raum und Flucht R1: [x] weicht im Kampf höchstens [schritte] Schritte zurück (zurueckweichen); die Schritte gehen ans Bild, die
 ## Punkte nach mars.arena_punkte. Gibt die Zahl der gegangenen Schritte
 func zurueck(x: RefCounted, schritte: int) -> int:
+	_faden_schutz.lock()
+	var erg := _zurueck_in(x, schritte)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _zurueck_in(x: RefCounted, schritte: int) -> int:
 	_sync()
 	var f := finde(x.id)
 	if f == null:
@@ -862,6 +1023,12 @@ func zurueck(x: RefCounted, schritte: int) -> int:
 
 ## Flucht von [x] bis zum Rand
 func fliehe(x: RefCounted) -> void:
+	_faden_schutz.lock()
+	_fliehe_in(x)
+	_faden_schutz.unlock()
+
+
+func _fliehe_in(x: RefCounted) -> void:
 	_sync()
 	var f := finde(x.id)
 	if f != null:

@@ -1556,6 +1556,7 @@ func _perform(f: Fighter, o: Array) -> void:
 					arena_punkte[mit.id] = pf
 				else:
 					arena_punkte.erase(f.id)
+				_ebene().tausch()     # 2.3 (Chef 09.12., 17:56): die Ebene liest die getauschten Punkte sofort
 			var aimed_anew := reaim()
 			_say(fmt(pick("MSG72_SWAPS"), lang, [f.name(lang)]), f.id)
 			for pair in aimed_anew:

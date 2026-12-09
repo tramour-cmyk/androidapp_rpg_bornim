@@ -310,6 +310,8 @@ func _gehe(x: RefCounted, nach: Vector2) -> void:
 
 ## Teil eines Stücks: [x] geht bis [nach]; ein Rest unter der Rechengenauigkeit ist kein eigenes Wegstück
 func _teil(x: RefCounted, nach: Vector2) -> void:
+	if m._ebene_an():     # 2.3 (Chef 09.12., 17:56): der Punkt eines Teilstücks ist ein Schritt der Ebene, nie ein Punkt dazwischen
+		nach = m._ebene().teil(x, nach)
 	if Arena.punkt(m, x).distance_to(nach) > Arena.GLEICH:
 		_gehe(x, nach)
 	else:
@@ -348,6 +350,9 @@ func _auf_fern(x: RefCounted, von: RefCounted) -> void:
 		d = Vector2(1.0 if x.side == "FOES" else -1.0, 0.0)
 	var r := maxf(px.distance_to(pv), vv(x, von) + nah_m(x, von) + feld_m())
 	var ziel := pv + d.normalized() * r
+	if m._ebene_an():     # 2.3 (Chef 09.12., 17:56): die Ebene geht die Schritte (frei, im Rand), das Bild spielt sie
+		_gehe(x, m._ebene().loesen(x, von, r))
+		return
 	if m._ebene_an():     # nie über den Rand (brs_kampf_478: die Fledermaus löste sich nach draußen, x 8,5 bei Rand 7, keiner erreichte sie mehr)
 		var E = m._ebene()
 		E._sync()
@@ -995,7 +1000,11 @@ func held_zug(f, p: Dictionary) -> void:
 			var d := pf - mitte
 			if d.length() < Arena.GLEICH:
 				d = Vector2(-1.0 if f.side == "PARTY" else 1.0, 0.0)
-			_gehe(f, pf + d.normalized() * feld_ebene_m())
+			if m._ebene_an():     # 2.3 (Chef 09.12., 17:56): die Ebene geht das Feld (weg vom nächsten Feind, R1), das Bild spielt es
+				m._ebene().zurueck(f, int(Arena.w()["kerbe_weg_schritte"]))
+				_gehe(f, Arena.punkt(m, f))
+			else:
+				_gehe(f, pf + d.normalized() * feld_ebene_m())
 		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
 		# 1275 (Regel 3: „außer die Haltung ist Wehr“): auch die vorgeschlagene Wehr (AUTO) schützt, nicht nur die ausdrücklich gewählte
 		_setzt_nach(f, (vorschlag_haltung(f) if h == AUTO else h) == WEHR, nahe)

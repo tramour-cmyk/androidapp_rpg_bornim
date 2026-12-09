@@ -1608,6 +1608,11 @@ func _play_say(e: Dictionary) -> void:
 	# 2188.4 Sichtung (dreh_1072, Schnecke): ebenso Schuss und Zauber: erst die Schritte der Ebene (Seitschritt, Drehung zum Ziel), dann der Schuss
 	if across and wege_offen.has(actor) and not (wege_offen[actor] as Array).any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") \
 			and figures.has(actor) and not figures[actor].down:
+		# 2.3 (ausholen_1000): die Ansage der Meldung gilt ab ihrer Zeile, nicht erst nach dem Weg des Handelnden (Hilde ging 2,4 s,
+		# Grak hielt die Axt so lange unten)
+		for id: Variant in e.intents:
+			if figures.has(id) and String((e.intents[id][0] as Dictionary).get("id", "")) == "heavy":
+				figures[id].ausholen(true)
 		figures[actor].ebene_spielen(wege_offen[actor], null)
 		wege_offen.erase(actor)
 		await get_tree().create_timer(figures[actor].busy_ms / 1000.0).timeout
