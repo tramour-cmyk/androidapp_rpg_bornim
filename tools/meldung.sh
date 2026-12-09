@@ -127,7 +127,14 @@ still=true; [ $laut = 1 ] && still=false
 # Pfad JJJJ-MM/TT-HHMM-<Vorgang>-<Name>.<endung>; ohne Vorgangsnummer am Textanfang wird nichts gesendet. Link kommt unter den Text.
 if [ -n "$art" ]; then
   nr=$(printf '%s' "${text#⚠ }" | sed -nE '1s/^[[:space:]]*\[?([A-Za-z]?[0-9]+[a-z]?(\.[0-9]+[a-z]?)*)[]:( ].*/\1/p')
-  if [ -z "$nr" ]; then echo "meldung: Bild ohne Vorgangsnummer am Textanfang („348.7: …“), nichts gesendet (363)" >&2; exit 2; fi
+  # Chef 09.12., 17:07 („ich brauche die Nummer nicht auf Telegram“), 18:34: statt der Nummer reicht vorn ein Name mit Doppelpunkt
+  # („Ida: …“); dann keine Datei auf Chefsache, kein Link dorthin, die Ablage im Zweig bilder läuft unter dem Namen
+  nname=""
+  if [ -z "$nr" ]; then
+    nname=$(printf '%s' "${text#⚠ }" | sed -nE '1s/^[[:space:]]*\[?([A-ZÄÖÜ][A-Za-zÄÖÜäöüß]+( [A-ZÄÖÜ][A-Za-zÄÖÜäöüß]+)?)\]?:[[:space:]].*/\1/p')
+    if [ -z "$nname" ]; then echo "meldung: Bild ohne Vorgangsnummer oder Namen am Textanfang („348.7: …“ oder „Ida: …“), nichts gesendet (363)" >&2; exit 2; fi
+    nr="$nname"
+  fi
   # 1217 (Chef 13.11., 20:01: „ein Däumchen hoch machen, wenn es passt … Däumchen runter“): Bild und Film zu einer Prüfliste je Punkt
   # eine Nachricht „t<n>.<Punkt>: …“ mit „👍 passt: …“ und „👎 falsch: …“; eine Reaktion auf „t284“ allein ist mehrdeutig
   if [ "$art" != document ] && [[ "$nr" =~ ^[tT][0-9]+$ ]]; then
@@ -175,7 +182,7 @@ print("Punkt %s steht nicht in %s" % (p, os.path.relpath(fs[0], d))); sys.exit(1
   # jede andere Nummer nur mit ansehen/ oder entscheiden/, sonst sieht der Chef den Beleg in der Chefsache nie (1708, 2024)
   orte="chefsache/ansehen chefsache/entscheiden"
   case "$k" in t[0-9]*) orte="chefsache/ansehen entwurf chefsache/entscheiden" ;; esac
-  if ! (for o in $orte; do ls "$docs/$o" 2>/dev/null; done) | tr 'A-Z' 'a-z' | grep -qE "^$k(-.*)?\.md$"; then
+  if [ -z "$nname" ] && ! (for o in $orte; do ls "$docs/$o" 2>/dev/null; done) | tr 'A-Z' 'a-z' | grep -qE "^$k(-.*)?\.md$"; then
     echo "meldung: zu $nr liegt keine Datei docs/chefsache/ansehen/$k-….md (oder entscheiden/$k-….md; docs/entwurf/ nur für Prüflisten t<Build>), nichts gesendet (374, 2039); erst die Datei in ansehen/ anlegen (Zeile 1 „# $nr · <Thema> · <Team> · <TT.MM.>, <HH:MM>“) und pushen" >&2; exit 2
   fi
   if [ $probe = 0 ] && [ "$art" = video ] && [ "$(stat -c %s "$bild")" -gt 20971520 ]; then
@@ -221,7 +228,7 @@ print("Punkt %s steht nicht in %s" % (p, os.path.relpath(fs[0], d))); sys.exit(1
     else echo "meldung: Ablage im Zweig bilder fehlgeschlagen, Bild nur auf Telegram" >&2; fi
     # 450 (Chef 01.11., 10:55): Link selbst in die Datei ansehen/<k>-….md des Vorgangs auf main, unter Zeile 1, neuester oben; ohne Arbeitskopie
     # (temporärer Index wie beim Zweig bilder), darum keine Störung offener Änderungen. Mehrere Dateien zum Vorgang: die zuletzt geänderte.
-    if [ -n "$abgelegt" ]; then
+    if [ -n "$abgelegt" ] && [ -z "$nname" ]; then
       wort=Bild; u="https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/$pfad"
       [ "$art" = video ] && { wort=Film; u="$film_url"; }
       zeile_l="[$wort von $(TZ=Europe/Berlin date '+%d.%m., %H:%M')]($u) (eingetragen von meldung.sh, $name)"
