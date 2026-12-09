@@ -85,8 +85,18 @@ func _lauf() -> void:
 	titel.add_theme_constant_override("outline_size", 8)
 	titel.position = Vector2(24, 90)
 	ebene.add_child(titel)
-	for s in STELLEN:
+	var nur := []   # -- --film --nur=0,4: nur diese Stellen, je 2 s nachher (Nachstellen)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--nur="): nur = Array(a.substr(6).split(",")).map(func(x): return int(x))
+	for i in STELLEN.size():
+		var s: Array = STELLEN[i]
+		if not nur.is_empty() and not i in nur: continue
 		await hin(s)
+		if not nur.is_empty():
+			stand(["nebel", "irrlichter", "feuer"])
+			titel.text = s[0]
+			await warte(2.0)
+			continue
 		stand([])
 		titel.text = "%s, 23 Uhr\nvorher" % s[0]
 		await warte(3.0)

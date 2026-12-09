@@ -468,11 +468,11 @@ func _process(dt: float) -> void:
 			var gp := p as GPUParticles3D
 			gp.amount_ratio = zug
 			(gp.process_material as ParticleProcessMaterial).gravity = Vector3(richtung.x * lean, 0.3 * RAUCH_K, richtung.y * lean)
-	for w in irrlichter:   # langsam schwebend, je Art ein eigener Weg (Lissajous) um den Ankerpunkt
-		var a: Dictionary = w["art"]
-		var u := zeit * TAU / float(a["takt"]) + float(w["ph"])
+	for il in irrlichter:   # langsam schwebend, je Art ein eigener Weg (Lissajous) um den Ankerpunkt
+		var a: Dictionary = il["art"]
+		var u := zeit * TAU / float(a["takt"]) + float(il["ph"])
 		var weg := float(a["weg"])
-		(w["fx"] as Node3D).position = (w["anker"] as Vector3) + Vector3(sin(u) * weg, 0.15 * sin(u * 2.3), sin(u * 0.7 + 1.1) * weg * 0.6)
+		(il["fx"] as Node3D).position = (il["anker"] as Vector3) + Vector3(sin(u) * weg, 0.15 * sin(u * 2.3), sin(u * 0.7 + 1.1) * weg * 0.6)
 	for f in fackeln:
 		if not f["brennt"]: continue
 		var o: OmniLight3D = f["licht"]
@@ -539,6 +539,7 @@ func baue_nachtnebel(n: Dictionary) -> void:
 	m.shader = sh
 	var c: Array = n["farbe"]
 	m.set_shader_parameter("color", Color(c[0], c[1], c[2], 1.0))
+	m.set_shader_parameter("scale", float(n["muster"]))   # Schwaden von einigen Metern statt einer gleichmäßigen Decke über dem Bild
 	m.set_shader_parameter("ort_maske", ImageTexture.create_from_image(nebel_maske(gebiet.karte, n["maske"])))
 	m.set_shader_parameter("ort_groesse", Vector2(gebiet.karte.breite, gebiet.karte.hoehe) * Karte.TS)
 	mi.material_override = m
@@ -569,7 +570,7 @@ static func nebel_maske(k: Karte, m: Dictionary) -> Image:
 						s += wert[y * b + x]; n += 1
 				neu[r * b + c] = s / n
 		wert = neu
-	var img := Image.create(b, h, false, Image.FORMAT_L8)
+	var img := Image.create(b, h, false, Image.FORMAT_R8)
 	for r in h:
 		for c in b:
 			img.set_pixel(c, r, Color(wert[r * b + c], 0, 0))
