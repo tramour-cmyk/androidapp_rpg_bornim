@@ -59,7 +59,7 @@ const SAY_MS := 1100
 ## 930.7: so lange zeigt sich ein Stichwort des Kerbensystems ohne Zeile (Haltung gesetzt, Verstreichen, Vertiefen, Antwort); die Antwort
 ## flammt im Augenblick des Schlags auf, ohne eigenen Weg (DESIGN-AKTIONSPUNKTE.md „Bild“ 3)
 const KERBE_MS := {"KERBE_HALTUNG_GEGENSCHLAG": 350, "KERBE_HALTUNG_WACHSCHUSS": 350, "KERBE_HALTUNG_WEHR": 350, "KERBE_VERSTREICHT": 450,
-	"KERBE_VERTIEFEN": 400, "KERBE_GEGENSCHLAG": 120, "KERBE_WACHSCHUSS": 120, "KERBE_WEHR": 120, "KERBE_GOLD": 500, "KERBE_LOESEN": 300}
+	"KERBE_VERTIEFEN": 400, "KERBE_GEGENSCHLAG": 120, "KERBE_WACHSCHUSS": 120, "KERBE_WEHR": 120, "KERBE_GOLD": 500, "KERBE_LOESEN": 300, "KERBE_ZURUECK": 150}
 const AUSWEICH_VOR_MS := 250     # 438: Ausweichen beginnt so viel vor dem Aufschlag
 const TODESZEILE_ANTEIL := 0.6     # 438: Todeszeile nach diesem Anteil der Sterbebewegung
 const NACHTRAG_MS := 150     # 438: Meldung, deren Zeile schon mit der Bewegung stand
@@ -227,6 +227,7 @@ func _ready() -> void:
 		fig.setup(f, self)
 		add_child(fig)
 		figures[f.id] = fig
+		ebene_platz[f.id] = f.place     # wechsel_950 mit Kerben: der Tausch kann die erste Meldung mit Plätzen sein, das Bild kennt den Platz vom Aufbau
 	shown = _state_now()
 	for fig in figures.values():
 		fig.snap_to(_spot_pos(fig.fighter, shown.places[fig.fighter.id]))
@@ -1554,6 +1555,11 @@ func _play_say(e: Dictionary) -> void:
 		ui.refresh()
 		# 2188.4 (C, Testbuild 306.1: die Wiedergänger schlugen von ihrem Startplatz aus): die Schritte der Ebene, die mit einem
 		# Stichwort des Kerbensystems kommen, spielt das Bild jetzt (vorher fielen sie hier weg, die Figur blieb stehen)
+		# ausholen_1000 mit Kerben (Chef 09.12., 07:4x): auch die Meldung ohne Zeile trägt die Ansage; wer „Schwerer Hieb“ angesagt
+		# hat, holt mit ihr aus wie mit jeder anderen Meldung (unten, 1000), sonst blieb die Axt bis zur nächsten Zeile unten
+		for id: Variant in e.get("intents", {}):
+			if figures.has(id) and String((e.intents[id][0] as Dictionary).get("id", "")) == "heavy":
+				figures[id].ausholen(true)
 		var warte_ms := int(KERBE_MS.get(String(e.cue), 150))
 		for id: Variant in e.get("wege", {}):
 			var w: Array = wege_offen.get(id, []) + e.wege[id]

@@ -705,9 +705,11 @@ func _schalter() -> void:
 	var h := _held()
 	var foes := [Mars.monster_fighter("g0", Vector2i(0, 0), monsters["goblin"], 1)]
 	var m := Mars.new([h], foes, tab, Wuerfel.new(1), Wuerfel.new(2), 0, false)
-	ok("Schalter", not Kerbe.an() and not m.kerbe, "werte.json „kerbe“ „an“ aus: der alte Kampf")
+	# Kerben im Spiel an (Chef 08.12.): der Schalter gilt im Kampf, wie er steht; aus ist der alte Kampf ohne Regelkern
+	ok("Schalter", m.kerbe == Kerbe.an(), "werte.json „kerbe“ „an“ %s gilt im Kampf" % ("an" if Kerbe.an() else "aus"))
 	m.start(Callable())
-	ok("Schalter", m.gk == null and m._auto_order(m.current())[0] != "KERBE", "alter Kampf ohne Regelkern")
+	ok("Schalter", (m.gk != null) == Kerbe.an() and (m._auto_order(m.current())[0] == "KERBE") == Kerbe.an(),
+		"Regelkern nur mit Kerben, aus: alter Kampf")
 	var m2 := _kampf(_held(), ["goblin"])
 	ok("Schalter", m2.gk != null and m2.current() == m2.all[0] and int(m2.all[0].gl.kerben) == 3 and m2.gk.runde == 1, "an: Runde 1, der Held wählt mit drei Kerben")
 	var log1: Array = m2.act(["attack", "g0"], _react())

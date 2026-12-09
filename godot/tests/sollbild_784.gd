@@ -62,6 +62,8 @@ func _lauf() -> void:
 	p.foe = _env("GEGNER", "WOLVES")
 	root.add_child(p)
 	await process_frame
+	if _env("ZUG", "") != "":     # 949 mit Kerben: die Ansage der ersten Runde steht schon beim Start
+		Mars.test_gegnerzug = _env("ZUG", "")
 	p._start(s)
 	for i in 4:
 		await process_frame

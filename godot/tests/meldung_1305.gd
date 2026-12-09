@@ -68,7 +68,10 @@ func _run() -> void:
 		var platz: Vector2i = w.place
 		var hp0: int = held.hp
 		m._take_log()
-		m._strike(w, held, m.I_STAB, Mars.NONE)
+		if m.kerbe:     # Kerben an (Chef 08.12., 16:24 R4): Gegner schlagen über kerbe.gd auf_held, _strike ruft das Spiel nicht mehr
+			m.gk.auf_held(w, held)
+		else:
+			m._strike(w, held, m.I_STAB, Mars.NONE)
 		var log: Array = m._take_log()
 		var gesagt := log.any(func(e): return e.actor == w.id and e.roll != null)
 		if not gesagt:
