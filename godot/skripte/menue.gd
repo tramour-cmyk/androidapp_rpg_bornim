@@ -1969,7 +1969,13 @@ var geraet_auf := false
 # STORY-BRS-ANLEITUNG.md, STORY-HANDBUCH-1.md), ohne Klassen; Zahlen als Platzhalter aus den Regelwerten (Chef 01.11., 423 2)
 static func anleitung_teile() -> Array:
 	var r := []
-	for p in Sprache.texte.get("anleitung", {}).get("teile", []): r.append(platzhalter(Sprache.t(p)))
+	# Ida Kampftexte (Chef 09.12., 17:14): ein Absatz mit „kerbe“ gilt nur, wenn der Schalter des Kerbensystems so steht
+	# (werte.json „kerbe“ „an“, wie Kerbe.an()); mit Kerben [1267.handbuch.kampf] und [1267.handbuch.kerben] statt [870.15.kampf]
+	var kerbe_an := bool(BrsHeld.lade().get("kerbe", {}).get("an", false))
+	for p in Sprache.texte.get("anleitung", {}).get("teile", []):
+		if p is Dictionary and p.has("kerbe") and bool(p["kerbe"]) != kerbe_an:
+			continue
+		r.append(platzhalter(Sprache.t(p)))
 	return r
 
 # 423 „Für Tom“: {block.schluessel} aus daten/werte.json, „|prozent“ als ganze Prozentzahl („40 %“, englisch „40%“);

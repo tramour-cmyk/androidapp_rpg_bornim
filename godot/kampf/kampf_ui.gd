@@ -1132,11 +1132,11 @@ func _build_orders() -> void:
 					if reach.size() == 1:
 						_angreifen(f, reach[0].id)
 					else:
-						_set_pick("target"), false, false, Tips.ATTACK),
+						_set_pick("target"), false, false, _kerb_tip("tip.angriff", Tips.ATTACK) if m.kerbe else Tips.ATTACK),     # Ida Kampftexte (Chef 09.12., 17:14): [1267.tip.angriff]
 				_button(t("Können", "Abilities"),     # [870.14.knopf.koennen]
 						 not matt and not m.moves(f).is_empty(), func(): _set_pick("skills"), false, false, Tips.SKILLS),
 				_button(t("Tasche", "Bag"), not matt and not m.bag().is_empty() and (not m.kerbe or m.gk == null or f == null or f.gl.is_empty() or m.gk.kann_trinken(f)), func(): _set_pick("bag"), false, false, _kerb_tip("tip.tasche", Tips.BAG) if m.kerbe else Tips.BAG),     # 1266: im Kerbensystem ein Trank je Zug
-				_button(t("Wechsel", "Switch"), not matt and (m.can_swap(f) or m.can_draw(f)), func(): _set_pick("place"), false, false, Tips.PLACE),
+				_button(t("Wechsel", "Switch"), not matt and (m.can_swap(f) or m.can_draw(f)), func(): _set_pick("place"), false, false, _kerb_tip("tip.wechsel", Tips.PLACE) if m.kerbe else Tips.PLACE),     # [1267.tip.wechsel]
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr

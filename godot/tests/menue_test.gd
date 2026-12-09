@@ -148,7 +148,12 @@ func _lauf() -> void:
 	# kein Wort des alten Regelwerks
 	var teile := Menue.anleitung_teile()
 	var alle: Array = Sprache.texte["anleitung"]["teile"]
-	if teile.size() != alle.size() or teile.size() < 30: fehler += 1; print("FEHLER Handbuch %d Absätze" % teile.size())
+	# Ida Kampftexte (Chef 09.12., 17:14): Absätze mit „kerbe“ nur passend zum Schalter; mit Kerben [1267.handbuch.*] statt [870.15.kampf]
+	var kerbe_an := bool(BrsHeld.lade().get("kerbe", {}).get("an", false))
+	var gelten := alle.filter(func(p_): return not (p_ is Dictionary and p_.has("kerbe")) or bool(p_["kerbe"]) == kerbe_an)
+	if teile.size() != gelten.size() or teile.size() < 30: fehler += 1; print("FEHLER Handbuch %d Absätze, %d erwartet" % [teile.size(), gelten.size()])
+	if kerbe_an != teile.any(func(t_): return t_.begins_with("**Drei Kerben.**") or t_.begins_with("**Three notches.**")) or (kerbe_an and teile.any(func(t_): return t_.contains("ein halber Zug") or t_.contains("half a turn"))):
+		fehler += 1; print("FEHLER Handbuch passt nicht zum Schalter der Kerben (an: %s)" % kerbe_an)
 	for t_ in teile:
 		if "{" in t_ or "SRD" in t_ or "Rüstungsklasse" in t_ or "Zauberpunkte" in t_ or "Kämpfer" in t_ or RegEx.create_from_string("\\d+[Wd]\\d+|\\bTP\\b|\\bHP\\b").search(t_) != null: fehler += 1; print("FEHLER Handbuch: ", t_.substr(0, 80))
 	if not teile.any(func(t_): return t_.contains("40 %") or t_.contains("40%")) or not teile.any(func(t_): return t_.contains("25 %") or t_.contains("25%")):
