@@ -294,7 +294,14 @@ func plan_jetzt() -> Array:
 	var dh: Array = daheim.call(String(daten["id"])) if daheim.is_valid() else []
 	if not dh.is_empty() and not war_daheim and not bool(st[4]): eilt = absi(kachel.x - int(dh[0])) + absi(kachel.y - int(dh[1])) > int(dh[2])   # 1086
 	war_daheim = not dh.is_empty()
-	if not dh.is_empty() and not bool(st[4]): return [st[0], int(dh[0]), int(dh[1]), int(dh[2]), false]
+	# 4.3 Option A (Chef 08.12., 10:06): eine Taetigkeit mit „erst_daheim“ (Pims Reifen) erst nach dem Heimschicken, bei der Huette mit
+	# ihrem „streifen“; vorher steht die Person auf der Kachel des Tagesablaufs (Pim am Schlagbaum)
+	var tn := String(st[5]) if st.size() > 5 else ""
+	var erst_daheim := bool(Karte.taetigkeiten.get(tn, {}).get("erst_daheim", false))
+	if not dh.is_empty() and not bool(st[4]):
+		if erst_daheim: return [st[0], int(dh[0]), int(dh[1]), maxi(int(dh[2]), int(Karte.taetigkeiten[tn].get("streifen", 0))), false, tn]
+		return [st[0], int(dh[0]), int(dh[1]), int(dh[2]), false]
+	if erst_daheim: return st.slice(0, 5)
 	if st.size() > 5:   # 4.3: je Tag einer der Plaetze der Taetigkeit
 		var pl := platz_heute(String(st[5]))
 		if not pl.is_empty(): return [st[0], int(pl["kachel"][0]), int(pl["kachel"][1]), 0, false, st[5]]
