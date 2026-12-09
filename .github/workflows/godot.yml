@@ -79,8 +79,17 @@ jobs:
   apk:
     if: github.event_name != 'push' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-24.04
+    # Kaufmann (Chef 09.12., 18:59): „Skripte pruefen“ brauchte 75–93 min auf einem Bauserver (bis zu 17 Godot-Prozesse auf 4 Kernen).
+    # Jetzt baut Teil apk die APK, die Bilder und Filme (nur Stufe „start“ der Tests), die Teile 1–4 teilen sich die Tests
+    # (tools/godot/pruefsatz.py: Verteilung nach tools/godot/pruefsatz_dauer.json); öffentliches Repo, die Bauserver kosten nichts
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [apk, "1", "2", "3", "4"]
     env:
       GODOT: "4.7.2"
+      TEIL: ${{ matrix.teil }}
+      TEILE: "4"   # Zahl der Testteile in matrix.teil
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json   # 1290: Bilder und Filme im Renderer des Handys (mobile, Vulkan in Software)
     steps:
       - uses: actions/checkout@v5
@@ -578,7 +587,7 @@ jobs:
       # Schritt rot (der Bau geht weiter, continue-on-error) und die Übersicht des Laufs sagt es; Lauf 420 blieb grün und der nächste
       # baute wieder alles neu
       - name: Gebaute Kaufmodelle ablegen (854)
-        if: env.KAUF_ALLES == 'bauen'
+        if: env.KAUF_ALLES == 'bauen' && matrix.teil == 'apk'   # Kaufmann: nur ein Teil schreibt ins Kaufrepo
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.KAUF_TOKEN }}
@@ -603,7 +612,7 @@ jobs:
       # 1113 (Diogenes D191.3): je Block bleiben die neuesten 3 Zweige und der eigene, alte Zwischenzweige bau/teil/* gehen weg;
       # nur der Bauserver darf im Kaufrepo löschen. Misslingt es, wird der Schritt rot, der Bau geht weiter
       - name: Kauf-Cache aufraeumen (1113)
-        if: env.KAUF_ALLES == 'bauen'
+        if: env.KAUF_ALLES == 'bauen' && matrix.teil == 'apk'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.KAUF_TOKEN }}
@@ -1085,6 +1094,7 @@ jobs:
           timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/dunkel_2127.gd 2>&1 | grep -E "^DUNKEL2127 ERGEBNIS|FEHLER|SCRIPT ERROR"   # 2127 dunkle Grundfarben bleiben unterscheidbar
           # 918: Ende; rot.txt geht mit den Bildern ins Artefakt (bornim-godot-bilder) und steht hier im Protokoll
           trap - ERR
+          python3 ../tools/godot/pruefsatz.py --meldend $ROT   # Kaufmann: Tests aus tools/godot/meldend.txt nennen, nicht rot (Chef 09.12., 07:26)
           mkdir -p $GITHUB_WORKSPACE/bilder && cp $ROT $GITHUB_WORKSPACE/bilder/rot.txt
           if [ -s $ROT ]; then echo "ROT: $(wc -l < $ROT) Zeilen"; cat $ROT; grep -q "^start " $ROT && echo "startrot" > $GITHUB_WORKSPACE/rot-stufe || echo "rot" > $GITHUB_WORKSPACE/rot-stufe; exit 1; fi
           echo "ROT: keine"
@@ -1094,7 +1104,7 @@ jobs:
       # (Herkunft nach Saat), je hoechstens 9 Minuten; nur zur Auskunft, faerbt den Bau nicht (kein Prüfpunkt „ohne dich“).
       # Nur bei „495 Zufall“ im Commit oder von Hand auf einem Zweig mit 495
       - name: Zufallsspieler (495)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '495 Zufall') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '495'))) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '495 Zufall') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '495')))) }}
         continue-on-error: true
         run: |
           cd godot
@@ -1102,12 +1112,12 @@ jobs:
           for s in 4 1; do echo "── Saat $s"; grep -E "^ZUFALLSSPIELER|SCRIPT ERROR" $RUNNER_TEMP/zufall-$s.log | uniq -c | cut -c1-900 | head -40; done
           mkdir -p $GITHUB_WORKSPACE/bilder/zufall495 && cp $RUNNER_TEMP/zufall-*.log $GITHUB_WORKSPACE/bilder/zufall495/ || true
       - uses: actions/cache/restore@v4
-        if: ${{ !cancelled() }}     # 918
+        if: ${{ matrix.teil == 'apk' && (!cancelled()) }}   # 918
         with:
           path: ~/bornim-godot-schluessel
           key: bornim-godot-schluessel-2
       - name: Android-Export
-        if: ${{ !cancelled() }}     # 918: APK auch nach rotem Prüfschritt
+        if: ${{ matrix.teil == 'apk' && (!cancelled()) }}   # 918: APK auch nach rotem Prüfschritt
         run: |
           K=~/bornim-godot-schluessel/debug.keystore
           [ -f $K ] || { echo "Schluessel fehlt: Godot-Schluessel (godot-schluessel.yml) auf main laufen lassen"; exit 1; }
@@ -1131,7 +1141,7 @@ jobs:
           ls -l $GITHUB_WORKSPACE/bornim-godot.apk
           unzip -l $GITHUB_WORKSPACE/bornim-godot.apk | grep -E "\.pck|daten" || { echo "Daten fehlen im APK"; exit 1; }
       - name: Name des APK (918)
-        if: ${{ !cancelled() }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled()) }}
         run: |
           echo "APK_NAME=bornim-godot-apk$( [ -f rot-stufe ] && echo -$(cat rot-stufe) )" >> $GITHUB_ENV
           # 1485 (Chef 16.11., 20:22: Link von Build 293, installiert lief 286): die Datei im Artefakt trägt Version und Build, damit
@@ -1142,14 +1152,14 @@ jobs:
           echo "APK_DATEI=$F" >> $GITHUB_ENV
           echo "1485: APK im Artefakt heißt $F"
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled()) }}
         with:
           name: ${{ env.APK_NAME }}
           path: ${{ env.APK_DATEI }}
       # 1268.5 (1268 A, Chef 15.11., 10:51): Bildrate und Ladezeit je Ort (Dorf, Wald, Hoehle, Wolfskampf) in jedem Lauf, im Renderer des
       # Handys (mobile, Lavapipe); Vergleich mit godot/tests/bildrate_grundwert.json, Warnung beim Abfall (Tabelle in der Zusammenfassung)
       - name: Bildrate je Ort (1268.5)
-        if: ${{ !cancelled() }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled()) }}
         continue-on-error: true
         run: |
           python3 tools/bildrate.py --selbsttest | tail -1
@@ -1162,7 +1172,7 @@ jobs:
       # 1426 (Chef 16.11., 13:31): Messung je Lauf aufheben, damit die Prüfliste Build gegen Vorgänger mit Zahlen vergleicht
       # (tools/bildrate.py --vergleich <Lauf alt> <Lauf neu>), statt den Chef zu fragen, ob es langsamer ist
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled()) }}
         continue-on-error: true
         with:
           name: bildrate
@@ -1172,7 +1182,7 @@ jobs:
       # 1212 (Lauf 450: „convert: command not found“, „ffmpeg: command not found“, das Abbild des Bauservers hat beide nicht mehr):
       # Bilder zusammensetzen (convert, montage) und Filme umwandeln (ffmpeg) brauchen beide; einmal vor allen Bild- und Filmschritten
       - name: Bildwerkzeuge (1212)
-        if: ${{ !cancelled() && github.event.inputs.bild != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.bild != 'nein') }}
         continue-on-error: true
         run: |
           command -v convert > /dev/null && command -v ffmpeg > /dev/null || { sudo apt-get update -qq > /dev/null; sudo apt-get install -y -qq imagemagick ffmpeg > /dev/null; }
@@ -1185,7 +1195,7 @@ jobs:
           # Wächter: kein neuer Bild- oder Filmschritt mit opengl3 (ausser dem Vergleich in Alpha 697)
           if grep -rn -- "--rendering-driver opengl3" .github/workflows tools | grep -v "alpha_held_697\|grep -rn"; then echo "::error::1290 Schritt mit opengl3 statt mobile"; exit 1; fi
       - name: Standbilder
-        if: ${{ !cancelled() && github.event.inputs.bild != 'nein' }}     # Messlauf ohne Bild zählt nicht als Probelauf (Perikles 02.11., 19:5x); 918 auch nach rot
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.bild != 'nein') }}   # Messlauf ohne Bild zählt nicht als Probelauf (Perikles 02.11., 19:5x); 918 auch nach rot
         continue-on-error: true
         run: |
           sudo apt-get install -y -q mesa-vulkan-drivers xvfb > /dev/null
@@ -1197,7 +1207,7 @@ jobs:
       # 475 (Chef 03.11., 07:47): alle Gesichter der Leute nebeneinander (spiel.gd gesichter), dazu das Leuteblatt (Tag, nah, Gang, Nacht);
       # Spur (c): in 1080 wie das Handy des Chefs, dazu das Blatt in Spielgroesse (--gesichterspiel)
       - name: Gesichter der Leute 475 (nur von Hand mit leute=ja)
-        if: ${{ !cancelled() && github.event.inputs.leute == 'ja' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.leute == 'ja') }}
         continue-on-error: true
         run: |
           sudo apt-get install -y -q mesa-vulkan-drivers xvfb > /dev/null
@@ -1210,7 +1220,7 @@ jobs:
       # 2086 (d): Leute laden alt (76ce496d5, nur Messpunkte) und neu, kalt, je Figur und Ort zerlegt; leute_gleich_2086 grün am Stand
       # und rot mit absichtlich falscher Farbe und Haltung. Tabelle aus dem Job-Log: python3 tools/messung_2086/tabelle.py <Log>
       - name: Leute laden 2086 (nur von Hand mit leute=ja)
-        if: ${{ !cancelled() && github.event.inputs.leute == 'ja' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.leute == 'ja') }}
         continue-on-error: true
         run: |
           sudo apt-get install -y -q mesa-vulkan-drivers xvfb > /dev/null
@@ -1221,7 +1231,7 @@ jobs:
           git checkout HEAD -- godot/skripte; cp $RUNNER_TEMP/schluessel_2086.gd godot/skripte/schluessel.gd   # Schlüssel der Kaufmodelle behalten
       # 531 (Chef 04.11., 19:27): Film Garrick am Feuer (Fackel Tag und Nacht, Ruhe aus dem Bestand), Spielkamera, mobile (Vulkan) wie am Handy
       - name: Kamine 501 (nur von Hand mit kamin=ja)
-        if: ${{ !cancelled() && github.event.inputs.kamin == 'ja' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kamin == 'ja') }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/raeume
@@ -1231,7 +1241,7 @@ jobs:
           ls -l $GITHUB_WORKSPACE/bilder/raeume
       # 493 (Jerry): je Kampfort im Wald ein Standbild wie im Spiel (Probekampf Kleriker und Kämpfer gegen das Wolfsrudel), nur bei „493“
       - name: Kampforte Wald (493)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '493') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '493'))) }}   # von Hand ohne head_commit (Lauf 213: übersprungen); 918 auch nach rot
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '493') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '493')))) }}   # von Hand ohne head_commit (Lauf 213: übersprungen); 918 auch nach rot
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/kampforte
@@ -1247,7 +1257,7 @@ jobs:
       # 806 (278.19: Schatten und Bäume/Boden sind die Hebel): Lichtung vorher (ALT_806=1: Bäume mit Schlagschatten, Schattenkarte 4096)
       # und nachher (Baumschatten nur gemalt, Schattenkarte 2048) nebeneinander; nur von Hand mit kampf=806
       - name: Schattenvergleich 806 (nur von Hand mit kampf=806)
-        if: ${{ !cancelled() && github.event.inputs.kampf == '806' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kampf == '806') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/schatten806; mkdir -p $B
@@ -1262,7 +1272,7 @@ jobs:
           ls -l $B
       # 833 (Jerry): unterer Kampfschirm heute und Vorschlag A im Rudelkampf (Mira am Zug, ein Wolf zieht mit Tipp, Sieg), nur bei „833“
       - name: Kampfschirm 833
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '833') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '833'))) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '833') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '833')))) }}
         continue-on-error: true
         run: |
           sudo apt-get install -y -q mesa-vulkan-drivers xvfb > /dev/null
@@ -1273,7 +1283,7 @@ jobs:
           ls -l $GITHUB_WORKSPACE/bilder/schirm833
       # 833: eigenes Artefakt, auch mit bild=nein (Lauf 363: Bilder gemacht, das Sammelartefakt fiel mit bild=nein weg)
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '833') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '833'))) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '833') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '833')))) }}
         with:
           name: schirm833
           path: bilder/schirm833/
@@ -1282,7 +1292,7 @@ jobs:
       # 499 Probebild (511; Chef 08.11., 12:41 „Und wie bewegen die sich dann mit beim Gehen?“): mit film=nein Drehteller je Klasse
       # (Stehen) und je Held ein Streifen aus dem Gehfilm (tests/drehteller_film_499.gd, dieselbe Szene); ohne film=nein der Gehfilm
       - name: Drehteller 499 (Probebild, nur von Hand mit drehteller=ja und film=nein)
-        if: ${{ !cancelled() && github.event.inputs.drehteller == 'ja' && github.event.inputs.film == 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.drehteller == 'ja' && github.event.inputs.film == 'nein') }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/drehteller
@@ -1293,7 +1303,7 @@ jobs:
             ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 --fixed-fps 30 -- --gehen499=$GITHUB_WORKSPACE/bilder/drehteller 2>&1 | grep -E "SCRIPT ERROR|^BILD|FEHLER|^GEHEN499" | cut -c1-300 | tee $GITHUB_WORKSPACE/bilder/drehteller/gehen.log || true   # 499: Gehen im Dorf, Spielkamera (spiel.gd gehen_499)
           ls -l $GITHUB_WORKSPACE/bilder/drehteller
       - name: Gehfilm 499 (nur von Hand mit drehteller=ja)
-        if: ${{ !cancelled() && github.event.inputs.drehteller == 'ja' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.drehteller == 'ja' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/drehteller; mkdir -p $B
@@ -1308,7 +1318,7 @@ jobs:
       # 697 (Chef 08.11., 15:23 „das Modell ist halbtransparent“): Alpha des echten Helden im Drehteller, Renderer wie am Handy (mobile)
       # und zum Vergleich opengl3; nur Zahlen, Bilder vor Weiss nur zum Ansehen (Messlauf, drehteller=697 oder Sammelbuild mit 697)
       - name: Alpha 697 (drehteller=697 oder Commit mit 697)
-        if: ${{ !cancelled() && (github.event.inputs.drehteller == '697' || contains(github.event.inputs.bilder, '697') || contains(github.event.head_commit.message, '697')) }}   # auch im Sammelbuild (Merge-Nachricht mit 697)
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (github.event.inputs.drehteller == '697' || contains(github.event.inputs.bilder, '697') || contains(github.event.head_commit.message, '697'))) }}   # auch im Sammelbuild (Merge-Nachricht mit 697)
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/alpha697; mkdir -p $B/mobile $B/gl
@@ -1323,7 +1333,7 @@ jobs:
       # Laufs 45422069657, Artefakt 14941236773) gegen neu in wahrer Größe mit Maßstab V1 und V2, Marken an Kopf und Schild; Reihen vorn,
       # Seite, hinten in Platte ohne Umhang mit Kniewinkel; Orkhaut im Bild (orkhaut_431), Prüfung aller Fälle, Größe der Modelle und APK
       - name: Völker 431 (Beleglauf, bilder=431)
-        if: ${{ !cancelled() && contains(github.event.inputs.bilder, '431') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && contains(github.event.inputs.bilder, '431')) }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1347,7 +1357,7 @@ jobs:
           ls -l $B
       # 348.13b Tusche nach Laterne, Fenster, Fackel: nachts je Ort mit und ohne, Kosten je Bild (Renderer wie am Handy), nur bei „348.13b“
       - name: Tusche nachts (348.13b)
-        if: contains(github.event.head_commit.message, '348.13b')
+        if: ${{ matrix.teil == 'apk' && (contains(github.event.head_commit.message, '348.13b')) }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/tuschenacht
@@ -1357,7 +1367,7 @@ jobs:
           ls -l $GITHUB_WORKSPACE/bilder/tuschenacht
       # 348.6 Dorftiere: Grundansicht und nah an jedem Ort, nachts, dazu ein Film (Tiere bewegen sich), nur bei Commits mit „Dorftiere“
       - name: Dorftiere Bilder und Film
-        if: contains(github.event.head_commit.message, 'Dorftiere') && github.event.inputs.film != 'nein'
+        if: ${{ matrix.teil == 'apk' && (contains(github.event.head_commit.message, 'Dorftiere') && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/dorftiere
@@ -1374,7 +1384,7 @@ jobs:
       # 505 Sichtfeld zur Wahl: dieselbe Stelle im Wald je Form (alt Kegel, breiter Kegel, rundum), alt nachts; nur bei „505 Nebelbilder“
       # im Commit oder von Hand auf dem Zweig claude/spike-505-…
       - name: Nebelbilder (505)
-        if: contains(github.event.head_commit.message, '505 Nebelbilder') || (github.event_name == 'workflow_dispatch' && contains(github.ref, 'spike-505'))
+        if: ${{ matrix.teil == 'apk' && (contains(github.event.head_commit.message, '505 Nebelbilder') || (github.event_name == 'workflow_dispatch' && contains(github.ref, 'spike-505'))) }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/nebel505
@@ -1385,7 +1395,7 @@ jobs:
       # 461.1 Grundstand (Chef 01.11., 20:3x): Film des Helden im Dorf wie im Spiel (Kämpfer, Klerikerin: Stehen, Gehen, Rennen,
       # Loslassen, Rennen zum Ziel, Gehen bei den Tieren), gegen LISTE-GRUNDSTAND-461.md
       - name: Dorf-Film Grundstand (461.1)
-        if: ${{ !cancelled() && github.event.inputs.dorf != '' && github.event.inputs.film != 'nein' }}     # nur von Hand mit dorf=ja, auch nach rotem Prüfschritt (wie 453)
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.dorf != '' && github.event.inputs.film != 'nein') }}   # nur von Hand mit dorf=ja, auch nach rotem Prüfschritt (wie 453)
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/grundstand
@@ -1419,7 +1429,7 @@ jobs:
       # 744 A (Chef 09.11., 11:18): Monster auf der Gebietskarte, vorher (herde.gd, streuner.gd vor 744, Commit 1dad9bbdc) und nachher
       # (Zweig), je 45 s mit derselben Datei film_karte_744.gd, nacheinander in einem Film; Zeilen KARTE744 zum Messen
       - name: Kartenfilm 744
-        if: ${{ !cancelled() && github.event.inputs.karte == 'ja' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.karte == 'ja' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/karte744
@@ -1449,7 +1459,7 @@ jobs:
       # und Celebration der UAL Pro am Kaufhelden im Kampfort (film_sieger_2963.gd); nur von Hand mit kampf=2963; mit film=nein nur das
       # Probebild (511: je Kandidat ein Bild von vorn aus demselben Skript), sonst der Film
       - name: Siegerposen 296.3 (nur von Hand mit kampf=2963)
-        if: ${{ !cancelled() && github.event.inputs.kampf == '2963' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kampf == '2963') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/sieger2963; mkdir -p $B
@@ -1474,7 +1484,7 @@ jobs:
       # Kämpfer, erst neu (Umhang am Schlüsselbein), dann mit dem Kämpfer von vorher (UMHANG_ARM=1); je Pose und Ansicht ein Blatt
       # links vorher, rechts nachher (umhang656/vergleich-<Ansicht>-<n>.png); nur von Hand mit kampf=656 und film=nein
       - name: Umhang 656 vorher/nachher (nur von Hand mit kampf=656 und film=nein)
-        if: ${{ !cancelled() && github.event.inputs.kampf == '656' && github.event.inputs.film == 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kampf == '656' && github.event.inputs.film == 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/umhang656; mkdir -p $B
@@ -1506,7 +1516,7 @@ jobs:
       # dreht“): film_umhang_656.gd am Kämpfer neu (656-umhang.mp4, an den Chef); für den eigenen Abgleich derselbe Film mit dem Kämpfer
       # von vorher (UMHANG_ARM=1) und beide nebeneinander (656-vorher-neu.mp4); nur von Hand mit kampf=656 ohne film=nein
       - name: Umhang 656 Film (nur von Hand mit kampf=656)
-        if: ${{ !cancelled() && github.event.inputs.kampf == '656' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kampf == '656' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/umhang656; mkdir -p $B
@@ -1528,7 +1538,7 @@ jobs:
           fi
           ls -l $B
       - name: Kampfort-Filme Grundstand (453 r3, 453.1; nur von Hand mit kampf=ja)
-        if: ${{ !cancelled() && github.event.inputs.kampf != '' && github.event.inputs.kampf != '2963' && github.event.inputs.kampf != '656' && github.event.inputs.kampf != '935' && github.event.inputs.kampf != '1222' && github.event.inputs.kampf != '806' && github.event.inputs.kampf != '601' && github.event.inputs.kampf != '9991' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kampf != '' && github.event.inputs.kampf != '2963' && github.event.inputs.kampf != '656' && github.event.inputs.kampf != '935' && github.event.inputs.kampf != '1222' && github.event.inputs.kampf != '806' && github.event.inputs.kampf != '601' && github.event.inputs.kampf != '9991' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/kampf461; mkdir -p $B
@@ -1688,7 +1698,7 @@ jobs:
       # 406 (Chef 01.11., 20:2x: „Nachbessern ohne neue Vorlage, nur kurzer Film zum Schluss“): film_406 wie die Vorlage (Sichtung
       # beider Helden, dann Kampf je Held), nur von Hand mit schild=ja; auch nach rotem Prüfschritt
       - name: Schildfilm 406 (nur von Hand mit schild=ja)
-        if: ${{ !cancelled() && github.event.inputs.schild != '' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.schild != '' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/schild406; mkdir -p $B
@@ -1700,7 +1710,7 @@ jobs:
           ffmpeg -loglevel error -y -i $RUNNER_TEMP/schild406.avi -c:v libx264 -pix_fmt yuv420p -crf 26 -preset veryfast $B/406-schluss.mp4 || true
       # 415: Strahlenprobe im Kampfort (kampf/strahlprobe.gd, tests/film_415.gd), nur von Hand mit strahlen=ja
       - name: Strahlenfilm 415 (nur von Hand mit strahlen=ja)
-        if: ${{ !cancelled() && github.event.inputs.strahlen != '' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.strahlen != '' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/strahlen415; mkdir -p $B
@@ -1715,7 +1725,7 @@ jobs:
       # 494 Probebild (511): je Gegner zwei Bilder aus demselben Skript und derselben Szene wie der Film (nah, Spielkamera mit
       # Kampfschirm); nur von Hand mit gegner=<FOES,…> und film=nein, Renderer wie am Handy
       - name: Gegnerbilder 494 (Probebild, nur von Hand mit gegner=… und film=nein)
-        if: ${{ !cancelled() && github.event.inputs.gegner != '' && github.event.inputs.gegner != 'FLEDERMAUS' && github.event.inputs.film == 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.gegner != '' && github.event.inputs.gegner != 'FLEDERMAUS' && github.event.inputs.film == 'nein') }}
         continue-on-error: true
         env:
           GEGNER: ${{ github.event.inputs.gegner }}
@@ -1730,7 +1740,7 @@ jobs:
       # 565 (Chef 04.11., 17:10): Kasten dessen, der am Zug ist; heute gegen A, B, Gegner und Söldner am Zug (tests/am_zug_565_bild.gd),
       # Renderer wie am Handy; nur von Hand auf einem Zweig mit „565“ und film=nein
       - name: Am-Zug-Bilder 565 (nur von Hand, film=nein)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, '565') && github.event.inputs.film == 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, '565') && github.event.inputs.film == 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/am_zug565; mkdir -p $B
@@ -1741,7 +1751,7 @@ jobs:
       # 563 (Chef 04.11., 17:02): Zustandsschilder heute gegen Vorschlag A im selben Augenblick (tests/zustaende_563_bild.gd), Renderer wie
       # am Handy; nur von Hand auf einem Zweig mit „563“ und film=nein
       - name: Zustandsbilder 563 (nur von Hand, film=nein)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, '563') && github.event.inputs.film == 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, '563') && github.event.inputs.film == 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/zustaende563; mkdir -p $B
@@ -1753,7 +1763,7 @@ jobs:
       # 630 (Chef 08.11., 15:11: „Links oben der Held … fehlt“): die Schirmbilder der Probe (tests/schirme_630_bild.gd) mit dem Helden
       # aus den Kaufmodellen, die es am Rechner nicht gibt; Renderer wie am Handy; nur von Hand auf einem Zweig mit „630“ und film=nein
       - name: Schirmbilder 630 (nur von Hand, film=nein)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, '630') && github.event.inputs.film == 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, '630') && github.event.inputs.film == 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/schirme630; mkdir -p $B
@@ -1764,7 +1774,7 @@ jobs:
             ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 1080x2340 -s res://tests/schirme_630_bild.gd 2>&1 | tee $B/schirme630.log | grep -E "^BILD|SCRIPT ERROR" || true
           ls -l $B
       - name: Gegnerfilm 494 (nur von Hand mit gegner=…)
-        if: ${{ !cancelled() && github.event.inputs.gegner != '' && github.event.inputs.gegner != 'FLEDERMAUS' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.gegner != '' && github.event.inputs.gegner != 'FLEDERMAUS' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         env:
           GEGNER: ${{ github.event.inputs.gegner }}
@@ -1780,7 +1790,7 @@ jobs:
           ffmpeg -loglevel error -y -i $RUNNER_TEMP/gegner494.avi -c:v libx264 -pix_fmt yuv420p -crf 26 -preset veryfast $B/494-gegner.mp4 || true
           ls -l $B
       - name: Wurffilm 935 (nur von Hand mit kampf=935)
-        if: ${{ !cancelled() && github.event.inputs.kampf == '935' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kampf == '935' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/wurf935; mkdir -p $B
@@ -1795,7 +1805,7 @@ jobs:
       # 1222 (Chef 13.11., 20:39, t284.4b: Rauchbündel „ohne sichtbare Wirkung“): Wurf, Rauch an Kroggs Kopf (R7 smoke_poof, sonst
       # eigene Wolke; RAUCH_EIGEN=1 erzwingt die eigene), Zeile [1232.rauch.krogg]; nur von Hand mit kampf=1222
       - name: Rauchfilm 1222 (nur von Hand mit kampf=1222)
-        if: ${{ !cancelled() && github.event.inputs.kampf == '1222' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kampf == '1222' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/rauch1222; mkdir -p $B
@@ -1809,7 +1819,7 @@ jobs:
       # 601 (Chef 05.11., t266.5: Goblin-Späher ohne Schussbewegung, Pfeil passt nicht, kein Pfeil beim Fehlschuss): nur die Schüsse des
       # Spähers von der Seite (schuss.gd, Pfeil aus dem Kaufrepo mit Spur R3); nur von Hand mit kampf=601
       - name: Pfeilfilm 601 (nur von Hand mit kampf=601)
-        if: ${{ !cancelled() && github.event.inputs.kampf == '601' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kampf == '601' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/pfeil601; mkdir -p $B
@@ -1822,7 +1832,7 @@ jobs:
           ffmpeg -loglevel error -y -i $RUNNER_TEMP/pfeil601.avi -c:v libx264 -pix_fmt yuv420p -crf 26 -preset veryfast $B/601-pfeil.mp4 || true
       # 999.1 (wie alt 268): Standbild Kampfort bei Nacht, der Held hält die Fackel in der linken Faust; nur von Hand mit kampf=9991
       - name: Fackelbild 999.1 (nur von Hand mit kampf=9991)
-        if: ${{ !cancelled() && github.event.inputs.kampf == '9991' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.kampf == '9991') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/fackel9991; mkdir -p $B
@@ -1836,7 +1846,7 @@ jobs:
       # der eigenen (fledermaus.py), je vorhandene Bewegung, beide drehen sich; nur von Hand mit gegner=FLEDERMAUS. Quelle und Lizenz:
       # https://opengameart.org/content/vampire-bat-animated (CC0, Texturen CC0 von yughues), Paket per Prüfsumme festgehalten
       - name: Fledermaus-Vergleich 510 (nur von Hand mit gegner=FLEDERMAUS)
-        if: ${{ !cancelled() && github.event.inputs.gegner == 'FLEDERMAUS' && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.gegner == 'FLEDERMAUS' && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/fledermaus510; mkdir -p $B
@@ -1865,7 +1875,7 @@ jobs:
       # 490 Flüsterwald: aus Sicht des Helden (Ankunft, Feuer, Teich, Kraeuter, Hoehle, Rand, Monster mit „!“, nachts Feuer und Ankunft),
       # mit Kaufheld wie im Build; nur bei „490 Waldbilder“ im Commit oder von Hand auf dem Zweig claude/spike-490-…
       - name: Waldbilder (490)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '490 Waldbilder') || (github.event_name == 'workflow_dispatch' && (contains(github.ref, 'spike-490') || contains(github.ref, 'tom-831')))) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '490 Waldbilder') || (github.event_name == 'workflow_dispatch' && (contains(github.ref, 'spike-490') || contains(github.ref, 'tom-831'))))) }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/wald490
@@ -1876,7 +1886,7 @@ jobs:
       # 491 Tiefer Flüsterwald: Ankunft, Weg zwischen den Baeumen, Morwen mit Huette, Grimmzahn, nachts Morwen und Grimmzahn; nur bei
       # „491 Tiefwaldbilder“ im Commit oder von Hand auf dem Zweig claude/spike-491-…
       - name: Tiefwaldbilder (491)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '491 Tiefwaldbilder') || (github.event_name == 'workflow_dispatch' && (contains(github.ref, 'spike-491') || contains(github.ref, 'tom-831')))) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '491 Tiefwaldbilder') || (github.event_name == 'workflow_dispatch' && (contains(github.ref, 'spike-491') || contains(github.ref, 'tom-831'))))) }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/tiefwald491
@@ -1887,7 +1897,7 @@ jobs:
       # 514 Gluehwuermchen: je Gebietskarte der groesste Schwarm nachts aus Sicht des Helden, zwei Augenblicke; nur bei „514 Glühbilder“
       # im Commit oder von Hand auf einem Zweig mit „514“
       - name: Am Zug 565 (Vorschlag Gruppenkasten, nur von Hand auf einem Zweig mit 565)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, '565') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, '565')) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/am_zug565; mkdir -p $B
@@ -1897,7 +1907,7 @@ jobs:
           grep -E "SCRIPT ERROR|^BILD|^warte|^Mira|^Gegner|^Söldner|^FEHLER|^AMZUG565|Signatur" $B/am_zug565.log | cut -c1-300 | head -40 || true
           ls -l $B
       - name: Glühwürmchenbilder (514)
-        if: contains(github.event.head_commit.message, '514 Glühbilder') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '514'))
+        if: ${{ matrix.teil == 'apk' && (contains(github.event.head_commit.message, '514 Glühbilder') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '514'))) }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/gluehen514
@@ -1908,7 +1918,7 @@ jobs:
       # 698 Grafikstufen (Spike, Messlauf): Dorf am Abend und Höhle je Stufe gemessen (Zeilen GRAFIK698) und geknipst, Hoch und Niedrig
       # nebeneinander je Ort; nur von Hand auf claude/spike-698-…
       - name: Grafikstufen (698)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'spike-698') }}     # auch nach rotem Prüfschritt
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'spike-698')) }}   # auch nach rotem Prüfschritt
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/grafik698
@@ -1926,7 +1936,7 @@ jobs:
       # 1270.6 Überzeichnung (Spike, Messlauf): Wald 11/19 und Tiefer Flüsterwald 9/12 normal und in der Überzeichnungs-Ansicht
       # (Zeilen UEBERZ1270), Stufe Niedrig; nur von Hand auf claude/spike-1270…
       - name: Ueberzeichnung (1270.6)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'spike-1270') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'spike-1270')) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/ueberz1270
@@ -1942,7 +1952,7 @@ jobs:
       # 492 Blutzahnhoehle: Eingang, Gang mit Stuetze, Gitter, Krogg im Ostfluegel, Lager, Teich, Graks Halle mit Lyra; dazu um 180 Grad
       # gedreht (Waende wechseln hoch/niedrig); nur bei „492 Hoehlenbilder“ im Commit oder von Hand auf dem Zweig claude/tom-492-…
       - name: Hoehlenbilder (492)
-        if: contains(github.event.head_commit.message, '492 Hoehlenbilder') || (github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-492'))
+        if: ${{ matrix.teil == 'apk' && (contains(github.event.head_commit.message, '492 Hoehlenbilder') || (github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-492'))) }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/hoehle492
@@ -1953,7 +1963,7 @@ jobs:
       # 416.8 Wenden mit Schritten: Probebild (511) mitten in der ersten Wende, nur von Hand auf claude/tom-416-8-…; der Film erst nach
       # „416.8 Probebild passt“ (Chef)
       - name: Wendebild (416.8)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-416-8') }}     # auch nach rotem Prüfschritt (Lauf 253: atem_4531 rot, Bild fiel aus)
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-416-8')) }}   # auch nach rotem Prüfschritt (Lauf 253: atem_4531 rot, Bild fiel aus)
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/wende4168
@@ -1963,7 +1973,7 @@ jobs:
           ls -l $GITHUB_WORKSPACE/bilder/wende4168
       # 758 A (Chef 09.11., 20:45): Film von Borin am Tisch der Schenke (film_sitzen_758.gd), nur von Hand auf claude/tom-758-…
       - name: Sitzfilm (758)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-758') && github.event.inputs.film != 'nein' }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-758') && github.event.inputs.film != 'nein') }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/sitzen758; mkdir -p $B
@@ -1981,7 +1991,7 @@ jobs:
       # dieser Stand, vorher = Stand von claude/build-280 (dessen Shader, gebiet.gd und die drei Gebietskarten aus dessen dorf.py, alles
       # andere gleich). Nur bei „1022 Randbilder“ im Commit oder von Hand auf einem Zweig mit 1022
       - name: Randbilder (1022)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '1022 Randbilder') || contains(github.event.inputs.bilder, '1022') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '1022'))) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '1022 Randbilder') || contains(github.event.inputs.bilder, '1022') || (github.event_name == 'workflow_dispatch' && contains(github.ref, '1022')))) }}
         continue-on-error: true
         run: |
           R=$GITHUB_WORKSPACE/bilder/rand1022; mkdir -p $R/nachher $R/vorher
@@ -2009,7 +2019,7 @@ jobs:
       # 867 (Chef 10.11., 13:48): Hauptmenü mit den Helden des Spiels statt der vier Kotlin-Figuren, Bild vorher/nachher, nur von Hand
       # auf claude/tom-867-…
       - name: Hauptmenübild (867)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-867') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-867')) }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/menue867
@@ -2040,7 +2050,7 @@ jobs:
       # 1589.6 (Chef 29.11., 17:50): offene Zielwahl im Probekampf Wolfsrudel, alle Wölfe am Helden, einer hinten; 2147: links alt
       # (kampfort.gd, arena.gd, mars.gd von aecd3cb29c: Arena mit Stellplätzen), rechts neu (Zweig: Standorte der Figuren); ab Wahl 6 (Seed 7: wolf1 hinten); je Wolf ein Schild mit nah/fern und wählbar; nur von Hand (bilder=15896)
       - name: Nahkampfziele alt gegen neu (1589.6)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, '15896') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, '15896')) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/nahziel15896; mkdir -p $A
@@ -2062,7 +2072,7 @@ jobs:
       # 1589.6 (Chef 29.11., 17:50): Reihe gegen Arena im selben Augenblick (Seed 7, Wahl 6): rechts neu, links dieselbe Stellung mit
       # der alten Wahl (arena_an false: targets() nur vordere Reihe wie main e71fa054e2); nur von Hand (bilder=ziel1589)
       - name: Nahkampfziele Reihe gegen Arena (1589.6)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, 'ziel1589') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, 'ziel1589')) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/ziel1589; mkdir -p $A
@@ -2077,7 +2087,7 @@ jobs:
           ls -l $A
       # 1417 (Chef 16.11., 12:37): Wachsoldatin des Hauptmenues, Schild vorher/nachher in einem Bild; nur von Hand (bilder=1417)
       - name: Schild im Hauptmenü (1417)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, '1417') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.event.inputs.bilder, '1417')) }}
         continue-on-error: true
         run: |
           mkdir -p $GITHUB_WORKSPACE/bilder/schild1417
@@ -2089,7 +2099,7 @@ jobs:
       # 1090 (Vorentscheid Sokrates 13.11., 02:46, „1090 A“): ohne Hose unter der Robe; alle sieben mit Robe nah im Stehen und im Gehen
       # (Luecke Saum/Schuh?); nur von Hand auf claude/tom-1090-…
       - name: Rock ohne Hose (1090)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-1090') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-1090')) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/rock1090; mkdir -p $A
@@ -2103,7 +2113,7 @@ jobs:
       # 1044 Weg 2 (Vorentscheid Sokrates 13.11., 00:09; Lyra passt 02:30): alle Frauen (HeldFigur.DAMEN) nah an ihrem Platz vorher/nachher
       # (Damenstand, heldfigur.gd Haltung.dame); nur von Hand auf claude/tom-1044-… (das Kandidatenblatt der Sichtung: Commit 21b662236, tests/frauenstand_1044.gd)
       - name: Damenstand (1044)
-        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-1044') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-1044')) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/dame1044; mkdir -p $A
@@ -2116,7 +2126,7 @@ jobs:
       # 1140 (Chef 13.11., 14:26 Fackel im Menü Ausrüstung nicht am Helden; 16:28 Aussehen als Bild statt Handy): Reiter Ausrüstung,
       # links mit Fackel in der Nebenhand, rechts ohne, in einem Bild (tests/ausruestung_bild_1140.gd); bei „1140 Bild“ im Commit
       - name: Ausrüstungsbild (1140)
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '1140 Bild') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && contains(github.event.head_commit.message, '1140 Bild')) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/fackel1140; mkdir -p $A
@@ -2129,7 +2139,7 @@ jobs:
       # (Korrektur je Körpertyp, halt.gd KORREKTUR), vorn, Seite der Hand, hinten (tests/halt_bild_653.gd); je Herkunft ein Bild,
       # oben männlich, unten weiblich; bei „967 Bild“ im Commit
       - name: Schildbild (967)
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '967 Bild') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && contains(github.event.head_commit.message, '967 Bild')) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/schild967; mkdir -p $A
@@ -2141,7 +2151,7 @@ jobs:
       # 505 (284.7m; Sokrates 13.11., 17:33 „505, Läufe frei“): Menü → Karte im Flüsterwald nach einem Stück Weg ab Garrick, nur das
       # Gesehene, daneben das Dorf ohne Nebel (tests/kartennebel_bild_505.gd); bei „505 Bild“ im Commit
       - name: Kartenbild (505)
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '505 Bild') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && contains(github.event.head_commit.message, '505 Bild')) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/karte505; mkdir -p $A
@@ -2153,7 +2163,7 @@ jobs:
       # 1091 (Chef 13.11., 15:53, 15:57): Höhlengang zum Ausgang, mittags und 22 Uhr nebeneinander (tests/ausgang_bild_1091.gd),
       # bei „1091 Bild“ im Commit; ImageMagick aus „Bildwerkzeuge (1212)“, sonst nur die beiden Einzelbilder
       - name: Ausgangsbild (1091)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '1091 Bild') || contains(github.event.inputs.bilder, '1091')) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '1091 Bild') || contains(github.event.inputs.bilder, '1091'))) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/ausgang1091; mkdir -p $A
@@ -2165,7 +2175,7 @@ jobs:
       # 1119 (283.1 ungetestet; Chef 13.11., 16:28 Aussehen als Film statt Handy): Fußstaub am Mittag, gehen und rennen
       # (tests/film_staub_1119.gd), bei „1119 Film“ im Commit
       - name: Staubfilm (1119)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '1119 Film') || contains(github.event.inputs.bilder, '1119')) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '1119 Film') || contains(github.event.inputs.bilder, '1119'))) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/staub1119; mkdir -p $A
@@ -2178,7 +2188,7 @@ jobs:
       # 1149 (aus 1140, 522): Dolch der Nebenhand am Körper, zwei Plätze zur Wahl (Gürtel, Kreuz), je vorn, links, hinten
       # (tests/dolch_bild_1149.gd); bei „1149 Bild“ im Commit
       - name: Dolchbild (1149)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '1149 Bild') || (github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-1149'))) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '1149 Bild') || (github.event_name == 'workflow_dispatch' && contains(github.ref, 'tom-1149')))) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/dolch1149; mkdir -p $A
@@ -2191,7 +2201,7 @@ jobs:
       # mit Schritten, nah (tests/film_wenden_10401.gd wie dorf=10401), im Lauf der APK bei „1040.1 Film“ im Commit.
       # 1040.1 (Tom 14.11.: Lauf 467 zeigte Lyra fern, dunkel, Füße unter der Robe): dazu Bram am Markt bei Tag, nah (film_wenden_dorf_10401.gd)
       - name: Wendefilm (1040.1)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '1040.1 Film') || contains(github.event.inputs.bilder, '1040.1')) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '1040.1 Film') || contains(github.event.inputs.bilder, '1040.1'))) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/wenden10401; mkdir -p $B
@@ -2212,7 +2222,7 @@ jobs:
       # 1086 (Chef 13.11., 15:47 t283.5 „er rennt heim, steht aber neben mir“; Prüfart Film): Pim bekommt das Gold, rennt heim, die
       # Mutter dankt (tests/film_pim_1086.gd wie dorf=1086), im Lauf der APK bei „1086 Film“ im Commit
       - name: Pimfilm (1086)
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '1086 Film') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && contains(github.event.head_commit.message, '1086 Film')) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/pim1086; mkdir -p $B
@@ -2228,7 +2238,7 @@ jobs:
       # 1092 (Chef 13.11., 15:58: „warum muss ich den Rock von der Frau in der APK anschauen … sondern einfach einen Film“): Lyras
       # Robe im Tempel nah, gedreht und im Gehen, Renderer wie am Handy (mobile); tests/film_robe_1092.gd bei „1092 Film“ im Commit
       - name: Robenfilm (1092)
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '1092 Film') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && contains(github.event.head_commit.message, '1092 Film')) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/robe1092; mkdir -p $B
@@ -2244,7 +2254,7 @@ jobs:
       # 1144 (Chef 13.11., 14:49): Lyra in Graks Halle, Ketten fallen (Klang laut Protokoll), Handgelenke reiben, Arme sinken, dann
       # spricht sie, dann geht sie (tests/film_ketten_1144.gd), bei „1144 Film“ im Commit
       - name: Kettenfilm (1144)
-        if: ${{ !cancelled() && contains(github.event.head_commit.message, '1144 Film') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && contains(github.event.head_commit.message, '1144 Film')) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/ketten1144; mkdir -p $B
@@ -2260,7 +2270,7 @@ jobs:
       # 431h (Sokrates 16.11., 16:14 „431h, Läufe frei“; 1351 B Bildläufe auf dem Bauserver): Drehteller alt (Bau mit SCHRANK=0, ganze
       # Tracht) | neu Startausrüstung | neu ausgezogen, je Tracht 3 s, Mann und Frau je ein Film (tests/kleid_film_431.gd), mit bilder=431
       - name: Kleidfilm (431h)
-        if: ${{ !cancelled() && contains(github.event.inputs.bilder, '431') }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && contains(github.event.inputs.bilder, '431')) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/kleid431; mkdir -p $B
@@ -2284,7 +2294,7 @@ jobs:
       # 1044 (1351 B, Chef 16.11., 10:13; Bildläufe am Rechner lehnt die Rechteprüfung ab): Grundstand der Leute, je Person links
       # vorher (UAL-Ruhe), rechts nachher (Haltung.grund), Renderer wie am Handy; tests/grundstand_1044.gd bei „1044 Bild“ im Commit
       - name: Grundstandbild (1044)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '1044 Bild') || contains(github.event.inputs.bilder, '1044')) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '1044 Bild') || contains(github.event.inputs.bilder, '1044'))) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/grund1044; mkdir -p $B
@@ -2298,7 +2308,7 @@ jobs:
       # 1420 (Chef 16.11., 12:44/12:45): Fußstaub sanfter und auch im Wald; Film am Mittag Dorf vorher | Dorf, Wald, tiefer Wald nachher
       # (tests/film_staub_1420.gd), bei „1420 Film“ im Commit oder bilder=1420
       - name: Staubfilm (1420)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '1420 Film') || contains(github.event.inputs.bilder, '1420')) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '1420 Film') || contains(github.event.inputs.bilder, '1420'))) }}
         continue-on-error: true
         run: |
           A=$GITHUB_WORKSPACE/bilder/staub1420; mkdir -p $A
@@ -2318,7 +2328,7 @@ jobs:
       # nachher (Schlaufe um Bogen und Köcher), dazu der Film Fackelabwehr (Tag, Abend, Nacht, je 4,6 s ab „GARRICKFILM schnitt“);
       # tests/garrick_film_531.gd bei „531 Bild“ im Commit
       - name: Garrick (531)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '531 Bild') || contains(github.event.inputs.bilder, '531')) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '531 Bild') || contains(github.event.inputs.bilder, '531'))) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/garrick531; mkdir -p $B
@@ -2345,7 +2355,7 @@ jobs:
       # 1448 A (Chef 16.11., 14:47): Weltleiste und Balken im Heldenmenü ohne Wörter, vorher (leiste.gd, menue.gd von main) | nachher,
       # je Gegenstand ein Bild (tests/leiste_bild_1448.gd); bei „1448 Bild“ im Commit oder bilder=1448
       - name: Leiste (1448)
-        if: ${{ !cancelled() && (contains(github.event.head_commit.message, '1448 Bild') || contains(github.event.inputs.bilder, '1448')) }}
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && (contains(github.event.head_commit.message, '1448 Bild') || contains(github.event.inputs.bilder, '1448'))) }}
         continue-on-error: true
         run: |
           B=$GITHUB_WORKSPACE/bilder/leiste1448; mkdir -p $B/neu $B/alt
@@ -2361,7 +2371,7 @@ jobs:
           for g in leiste held; do (cd $B && convert alt/$g.png neu/$g.png -background "#D4B038" -splice 0x8 -append ${g}_vorher_nachher.png) || true; done
           ls -l $B
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && github.event.inputs.bild != 'nein' }}     # 453: Filme auch nach rotem Prüfschritt; nie mit bild=nein
+        if: ${{ matrix.teil == 'apk' && (!cancelled() && github.event.inputs.bild != 'nein') }}   # 453: Filme auch nach rotem Prüfschritt; nie mit bild=nein
         with:
           name: bornim-godot-bilder
           path: bilder/
