@@ -23,10 +23,11 @@ func _alles() -> void:
 	var k = KlangS.new()
 	root.add_child(k)
 	await process_frame
-	_pruef("liste.json", k.liste.get("music", []).size() == 41 and k.liste.get("sfx", []).size() >= 300, "%d Stücke, %d Effekte" % [k.liste.get("music", []).size(), k.liste.get("sfx", []).size()])
+	_pruef("liste.json", k.liste.get("music", []).size() == 56 and k.liste.get("sfx", []).size() >= 300, "%d Stücke, %d Effekte" % [k.liste.get("music", []).size(), k.liste.get("sfx", []).size()])
 	for sz in ["TITLE", "VILLAGE", "FOREST", "CAVE", "BATTLE", "BOSS", "VICTORY"]:
 		_pruef("Stücke " + sz, not k._stuecke(sz).is_empty(), str(k._stuecke(sz).size()))
 	_pruef("BOSS ohne Tempelstück", not "boss_ancient_legend" in k._stuecke("BOSS"))
+	_tageszeit_46(k)
 	var m = k._strom("music/" + String(k._stuecke("VILLAGE")[0])) if not k._stuecke("VILLAGE").is_empty() else null
 	_pruef("Stück lädt", m is AudioStream)
 	var e = k._strom("sfx/click_1")
@@ -190,6 +191,36 @@ func _alles() -> void:
 	_kampf_1750(k)
 	print("KLANG %d Fehler" % fehler)
 	quit(1 if fehler else 0)
+
+
+## 4.6 (Chef 09.12.): Dorf und Wald spielen je Tageszeit nur ihre Stücke (musik_tageszeit.json); jedes Dorf- und Waldstück steht
+## dort; Market Day nur, solange Bram am Stand steht (8–13 Uhr laut karten.json); Höhle ohne Tageszeit
+func _tageszeit_46(k) -> void:
+	var tafel: Dictionary = k.tageszeit
+	_pruef("4.6 Tafel geladen", tafel.has("VILLAGE") and tafel.has("FOREST"))
+	var alle: Array = k.liste.get("music", [])
+	var fehlt := []
+	for n in alle:
+		var sz := "VILLAGE" if String(n).begins_with("dorf_") else ("FOREST" if String(n).begins_with("wald_") else "")
+		if sz != "" and not n in tafel[sz]["tag"] and not n in tafel[sz]["nacht"]:
+			fehlt.append(n)
+	_pruef("4.6 jedes Dorf- und Waldstück in der Tafel", fehlt.is_empty(), str(fehlt))
+	var genannt := []
+	for sz in ["VILLAGE", "FOREST"]:
+		for z in ["tag", "nacht"]:
+			genannt.append_array(tafel[sz][z])
+	var ohne := genannt.filter(func(n): return not n in alle)
+	_pruef("4.6 jedes Stück der Tafel vorhanden", ohne.is_empty(), str(ohne))
+	var karten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
+	var ablauf: Dictionary = karten.get("tagesablauf", {})
+	for fall in [["VILLAGE", false, 9 * 60, 7, "dorf_market_day"], ["VILLAGE", false, 15 * 60, 6, ""], ["VILLAGE", true, 23 * 60, 4, ""],
+			["FOREST", false, 12 * 60, 8, ""], ["FOREST", true, 23 * 60, 4, ""]]:
+		var l: Array = KlangS.tageszeit_auswahl(fall[0], k._stuecke_alle(fall[0]), fall[1], fall[2], tafel, ablauf)
+		var soll: Array = tafel[fall[0]]["nacht" if fall[1] else "tag"]
+		var gut: bool = l.size() == fall[3] and l.all(func(n): return n in soll) and (fall[4] == "" or fall[4] in l)
+		_pruef("4.6 %s %s %d Uhr" % [fall[0], "Nacht" if fall[1] else "Tag", fall[2] / 60], gut, ", ".join(l))
+	_pruef("4.6 Market Day nicht nach dem Markt", not "dorf_market_day" in KlangS.tageszeit_auswahl("VILLAGE", k._stuecke_alle("VILLAGE"), false, 13 * 60, tafel, ablauf))
+	_pruef("4.6 Höhle ohne Tageszeit", k._stuecke("CAVE").size() == 8 and "hoehle_moongate" in k._stuecke("CAVE"), str(k._stuecke("CAVE").size()))
 
 
 ## 517: im Tiefen Wald nachts Grillen und von einer Seite ein ferner Wolf, am Tag dort nichts als Wind; im Wald nachts auch die Eule,

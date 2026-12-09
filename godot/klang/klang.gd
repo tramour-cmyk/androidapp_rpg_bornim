@@ -44,7 +44,9 @@ const VORSILBE := {"TITLE": "titel_", "VILLAGE": "dorf_", "FOREST": "wald_", "CA
 const SCHLEIFE := ["TITLE", "BATTLE", "BOSS"]
 
 var liste := {"music": [], "sfx": []}
-var kampftabelle := {}                           # kampfklang.json (KlangExport.kt): Angriff und Stimme je Monster, Klang je Effekt
+var tageszeit := {}                              # 4.6 musik_tageszeit.json: Szene -> Stücke am Tag und in der Nacht
+var protokoll_tageszeit := ""                    # 4.6: letzte Wahl (Szene, Tag/Nacht, Zahl der Stücke) für Test und Beleg
+var kampftabelle := {}                         # kampfklang.json (KlangExport.kt): Angriff und Stimme je Monster, Klang je Effekt
 var szene := ""
 var musik_an := true
 var effekte_an := true
@@ -98,6 +100,10 @@ func _ready() -> void:
 		var j = JSON.parse_string(FileAccess.get_file_as_string(ORDNER + "liste.json"))
 		if j is Dictionary:
 			liste = j
+	if FileAccess.file_exists(ORDNER + "musik_tageszeit.json"):   # 4.6
+		var tz = JSON.parse_string(FileAccess.get_file_as_string(ORDNER + "musik_tageszeit.json"))
+		if tz is Dictionary:
+			tageszeit = tz
 	if FileAccess.file_exists(ORDNER + "kampfklang.json"):
 		var t = JSON.parse_string(FileAccess.get_file_as_string(ORDNER + "kampfklang.json"))
 		if t is Dictionary:
@@ -220,6 +226,18 @@ func nach_kampf(gewonnen: bool, karte) -> void:
 
 
 func _stuecke(sz: String) -> Array:
+	var l := _stuecke_alle(sz)
+	if tageszeit.has(sz):   # 4.6: Dorf und Wald je Tageszeit
+		var nachts := _nachts()
+		var m := int(Leute.uhr.call()) if Leute.uhr.is_valid() else -1
+		var t := tageszeit_auswahl(sz, l, nachts, m, tageszeit, Karte.tagesablauf)
+		protokoll_tageszeit = "%s %s %d Stücke" % [sz, "Nacht" if nachts else "Tag", t.size()]
+		return t
+	return l
+
+
+## alle Stücke der Szene nach ihrer Vorsilbe (MusicLib)
+func _stuecke_alle(sz: String) -> Array:
 	var v: String = VORSILBE.get(sz, "")
 	if v == "":
 		return []
@@ -227,6 +245,28 @@ func _stuecke(sz: String) -> Array:
 	if sz == "BOSS":
 		l.erase("boss_ancient_legend")
 	return l
+
+
+## 4.6 (Chef 09.12.): die Stücke [l] der Szene [sz] zur Tageszeit nach [tafel] (musik_tageszeit.json); ein Stück unter „nur_bei“
+## nur, solange laut [ablauf] (karten.json „tagesablauf“) um Minute [m] jemand die Tätigkeit hat; bleibt nichts, alle Stücke
+static func tageszeit_auswahl(sz: String, l: Array, nachts: bool, m: int, tafel: Dictionary, ablauf: Dictionary) -> Array:
+	var soll: Array = (tafel.get(sz, {}) as Dictionary).get("nacht" if nachts else "tag", [])
+	var nur: Dictionary = tafel.get("nur_bei", {})
+	var t := l.filter(func(n): return n in soll and (not nur.has(n) or taetig_um(String(nur[n]), m, ablauf)))
+	return t if not t.is_empty() else l
+
+
+## 4.6: hat laut Tagesablauf um Minute [m] jemand die Tätigkeit [was] (sechstes Feld, Leute.plan_jetzt)
+static func taetig_um(was: String, m: int, ablauf: Dictionary) -> bool:
+	if m < 0:
+		return false
+	for p in ablauf.values():
+		var st: Array = p[p.size() - 1] if not (p as Array).is_empty() else []
+		for e in p:
+			if int(e[0]) <= m: st = e
+		if st.size() > 5 and String(st[5]) == was:
+			return true
+	return false
 
 
 func _waehle(sz: String, l: Array) -> String:
