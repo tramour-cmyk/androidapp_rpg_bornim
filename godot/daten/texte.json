@@ -1013,6 +1013,11 @@
       "de": "Du löst dich aus dem Nahkampf und trittst zurück. Das Lösen kostet eine Kerbe. Einen neuen freien Schritt gibt es dafür nicht: hast du deinen noch nicht gegangen, trittst du mit ihm zurück; je {arena.kerbe_weg_schritte} Schritte darüber hinaus kosten eine weitere Kerbe. Ein schneller Gegner setzt dir nach und schlägt, mit Ring, außer du stehst in Wehr.",
       "en": "You break away from close combat and step back. Breaking away costs one notch. It gives you no new free step: if you have not taken yours yet, you step back with it; every {arena.kerbe_weg_schritte} steps beyond cost one more notch. A fast foe follows and strikes, with a ring, unless you are on Guard.",
       "marke": "1353.tip.loesen (geändert, Chef 08.12., 17:17); am Zeichen „zurück“"
+    },
+    "nicht_heran": {
+      "de": "{ziel} ist hinter {vorn}, du kommst nicht heran.",
+      "en": "{ziel} is behind {vorn}; you cannot get through.",
+      "marke": "kl.nicht_heran"
     }
   }
 }
