@@ -1,0 +1,43 @@
+{
+  "herkunft": "4.3 Nachtstücke (Ulrich, 09.12.; Chef 21:24 „vor allem … nachts … mit leichten Effekten“, Auswahl Sokrates 22:07): Nachtnebel, Irrlichter, Drumherum am Lagerfeuer; Code skripte/dorfeffekte.gd",
+  "nebel": {
+    "orte": ["forest", "deep_forest"],
+    "ab_nacht": 0.35,
+    "hoch": 0.7,
+    "dichte": 0.75,
+    "lagen": 3,
+    "farbe": [0.36, 0.42, 0.5],
+    "maske": {
+      "wasser": ["~"],
+      "offen": [".", ",", "f", "=", "r", "^"],
+      "wasser_rand": 2,
+      "wasser_k": 1.0,
+      "offen_k": 0.55,
+      "unschaerfe": 3
+    }
+  },
+  "irrlichter": {
+    "ab_nacht": 0.55,
+    "orte": {
+      "deep_forest": [
+        {"kachel": [35, 28], "art": 0},
+        {"kachel": [38, 32], "art": 1},
+        {"kachel": [8, 15], "art": 2}
+      ]
+    },
+    "arten": [
+      {"name": "kalt blau", "farbe": [0.45, 0.62, 1.0], "kern": [0.82, 0.9, 1.0], "gross": 1.35, "kreis": 0.35, "schweben": 0.45, "weg": 1.6, "takt": 23.0},
+      {"name": "grünlich", "farbe": [0.4, 0.95, 0.62], "kern": [0.82, 1.0, 0.88], "gross": 1.15, "kreis": 0.28, "schweben": 0.35, "weg": 1.2, "takt": 31.0},
+      {"name": "blass türkis", "farbe": [0.42, 0.88, 0.9], "kern": [0.85, 1.0, 1.0], "gross": 1.5, "kreis": 0.22, "schweben": 0.55, "weg": 2.0, "takt": 37.0}
+    ],
+    "energie": 1.1,
+    "boden": 0.35
+  },
+  "feuer": {
+    "orte": ["forest", "deep_forest"],
+    "lagen": ["Embers"],
+    "gross": 1.0,
+    "menge": 0.7,
+    "versatz": [0, 0.1, 0]
+  }
+}
