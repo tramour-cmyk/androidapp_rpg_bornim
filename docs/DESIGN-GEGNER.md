@@ -102,7 +102,7 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 - Jeder große Schlag ist angesagt und hat den Ring (1048 A). **Nie ein unangesagter großer Schlag.** Mehr als zwei große Schläge in einer Runde gibt es nicht (Chef 01.12., 11:12, Punkt 9).
 - Wie genau der Spieler die Absicht liest, hängt von der Lesestufe ab (1288b).
 - **Täuschen** nur so: großer Schlag angesagt, kleiner geführt; nie umgekehrt (Chef 01.12., 11:12, Punkt 8). Täuschen können nur drei Arten: Goblin-Späher, Grimmzahn, Grak (`DESIGN-GLUT.md` 20; Sokrates 2166). Der Hinterhalt mit dem Rücken (1532) ist die angesagte Ausnahme beim Überfall.
-- Eine Flucht des Helden steht immer zur Wahl, gelingt aber nicht sicher, nie vor einem Boss (Chef 12:56); sie kostet alle übrigen Kerben (Chef 01.12., 11:12, Punkt 10).
+- Eine Flucht des Helden steht zur Wahl, gelingt aber nicht sicher; keine Flucht in der Sackgasse (mit Warnung) und vor dem Boss (Chef 08.12., 10:20, `entwurf/raum-flucht.md` R3; ersetzt „immer“ vom 01.12.); sie kostet alle übrigen Kerben (Chef 01.12., 11:12, Punkt 10).
 
 ## 9. Je Art (Grundlage Tabelle „Gegner im Glutsystem“ in `DESIGN-AKTIONSPUNKTE.md`; mit `werte.json` abgleichen, Lücken als Einzelvorgang, Perikles)
 

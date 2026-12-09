@@ -33,7 +33,7 @@ Ein düsteres Rollenspiel mit eigener Geschichte und taktischem Kampf in einer 3
 **Kampf**
 
 - **MARS**, unser Kampfsystem: Meisterschaft, Absicht, Reaktion, Stellung. Du siehst, was der Gegner vorhat, und antwortest darauf
-- **Aufstellung in Reihen**; Abwehr durch Ausweichen, Parieren oder Schild; Zauber der Evokation, der Heil- und der Schutzmagie
+- **Arena 14 × 10 m** (Reihen nur für Start, Deckung und Wechsel); Abwehr durch Ausweichen, Parieren oder Schild; Zauber der Evokation, der Heil- und der Schutzmagie
 - **Monster mit Schwächen und eigenen Fähigkeiten**, Rudel mit Anführer, Bossgegner; Gift, Brand und Blutung
 - **Kampforte in 3D**: Gefallene stürzen, wie es die Wucht will; Blut einstellbar
 

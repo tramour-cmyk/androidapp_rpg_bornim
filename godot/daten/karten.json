@@ -105,7 +105,10 @@
       }
     },
     "reifen": {
-      "runde": [[17,13],[22,14],[16,15],[12,14]],
+      "_": "4.3 Option A (Chef 08.12., 10:06): Pim hat den Reifen erst nach dem Heimschicken (erst_daheim), dann die Runde bei seiner Huette im Umkreis streifen; vorher steht er am Schlagbaum",
+      "erst_daheim": true,
+      "streifen": 4,
+      "runde": [[19,23],[14,23],[13,24],[18,24]],
       "gang": "Rennen",
       "tempo": 0.75,
       "grund": "Stehen_2",
@@ -159,7 +162,7 @@
   },
   "tagesablauf": {
     "pim": [
-      [420,17,14,5,false,"reifen"], [720,13,23,0,false], [780,17,24,2,false], [1020,15,14,3,false],
+      [420,15,14,3,false,"reifen"], [720,13,23,0,false], [780,17,24,2,false], [1020,15,14,3,false],
       [1200,13,23,0,false], [1260,13,23,0,true]
     ],
     "bram": [

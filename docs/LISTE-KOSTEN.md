@@ -1,15 +1,15 @@
 # Kosten je Bereich, Tag und Woche (651)
 
-Erzeugt 09.12., 18:56 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
+Erzeugt 09.12., 20:17 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
 
-**Gebucht:** 22.132 $ in 2644 Sitzungen · **über Commits zugeordnet:** 21.466 $ (97 %), davon 1.458 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 0 Ford-Sitzungen ohne Commit mit Sitzungszeile, 0,00 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 123 Sitzungen, 666 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.
+**Gebucht:** 22.155 $ in 2650 Sitzungen · **über Commits zugeordnet:** 21.489 $ (97 %), davon 1.465 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 0 Ford-Sitzungen ohne Commit mit Sitzungszeile, 0,00 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 123 Sitzungen, 666 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.
 
 ## Je Bereich und Teilbereich
 
 | Bereich | geschätzt | Anteil | laut Liste |
 |---|---|---|---|
-| **E Entwicklung** | **13.902 $** | **65 %** | 12.456 $ |
-| E Welt (Orte, Dorf, Wald, Höhle, Innenräume, Karten) | 1.007 $ | 5 % | 669 $ |
+| **E Entwicklung** | **13.908 $** | **65 %** | 12.456 $ |
+| E Welt (Orte, Dorf, Wald, Höhle, Innenräume, Karten) | 1.013 $ | 5 % | 669 $ |
 | E Figuren (Leute, Held, Monster, Tiere, Bewegungen) | 2.828 $ | 13 % | 2.519 $ |
 | E Kampf (MARS, Kampfort, Einbau der Regeln) | 5.369 $ | 25 % | 5.012 $ |
 | E Klang (Musik, Geräusche) | 112 $ | 1 % | 84,13 $ |
@@ -23,21 +23,21 @@ Erzeugt 09.12., 18:56 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 | G Regeln (Regelwerk BRS) | 0,00 $ | 0 % | 0,00 $ |
 | **Q Qualität** | **319 $** | **1 %** | 219 $ |
 | Q QS (Builds, Prüflisten, Rückläufer, Tests) | 212 $ | 1 % | 114 $ |
-| Q QM (Prüfläufe, Kennzahlen, Diogenes) | 107 $ | 1 % | 105 $ |
-| **B Betrieb** | **5.713 $** | **27 %** | 8.266 $ |
+| Q QM (Prüfläufe, Kennzahlen, Diogenes) | 107 $ | 0 % | 105 $ |
+| **B Betrieb** | **5.727 $** | **27 %** | 8.266 $ |
 | B Steuerung (Ford, Starts, Guthaben, Kosten) | 1.249 $ | 6 % | 2.675 $ |
-| B Abläufe (Regeln, Notizen, Vorrang, Chefsache) | 2.417 $ | 11 % | 3.176 $ |
+| B Abläufe (Regeln, Notizen, Vorrang, Chefsache) | 2.430 $ | 11 % | 3.176 $ |
 | B Werkzeuge (Haken und Skripte unter tools/) | 2.048 $ | 10 % | 2.415 $ |
-| **M Markt** | **401 $** | **2 %** | 108 $ |
+| **M Markt** | **405 $** | **2 %** | 108 $ |
 | M Markt (Strategie, Geschäftsmodell) | 317 $ | 1 % | 59,62 $ |
-| M Veröffentlichung (Release, Store) | 84,63 $ | 0 % | 48,20 $ |
+| M Veröffentlichung (Release, Store) | 88,04 $ | 0 % | 48,20 $ |
 | ? unbekannt | 156 $ | 1 % | 0,00 $ |
 
 ## Je Woche (Montag bis Sonntag)
 
 | Woche | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| 07.12.–13.12. | 513 $ | 11,57 $ | 58,71 $ | 58,14 $ | 8,69 $ | **667 $** | 525 $ (79 %) | 58,71 $ (9 %) | 66,83 $ (10 %) |
+| 07.12.–13.12. | 520 $ | 11,57 $ | 58,71 $ | 67,80 $ | 12,10 $ | **687 $** | 531 $ (77 %) | 58,71 $ (9 %) | 79,90 $ (12 %) |
 | 30.11.–06.12. | 1.625 $ | 22,65 $ | 8,06 $ | 432 $ | 11,17 $ | **2.110 $** | 1.647 $ (78 %) | 8,06 $ (0 %) | 444 $ (21 %) |
 | 23.11.–29.11. | 1.102 $ | 18,30 $ | 13,93 $ | 704 $ | 14,00 $ | **1.908 $** | 1.120 $ (59 %) | 13,93 $ (1 %) | 718 $ (38 %) |
 | 16.11.–22.11. | 1.340 $ | 176 $ | 38,38 $ | 1.880 $ | 41,32 $ | **3.493 $** | 1.516 $ (43 %) | 38,38 $ (1 %) | 1.922 $ (55 %) |
@@ -67,7 +67,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 
 | Tag | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| Mi 09.12. | 149 $ | 5,83 $ | 10,68 $ | 20,34 $ | 6,52 $ | **205 $** | 155 $ (76 %) | 10,68 $ (5 %) | 26,86 $ (13 %) |
+| Mi 09.12. | 155 $ | 5,83 $ | 10,68 $ | 30,00 $ | 9,93 $ | **224 $** | 161 $ (72 %) | 10,68 $ (5 %) | 39,93 $ (18 %) |
 | Di 08.12. | 202 $ | 5,73 $ | 29,76 $ | 14,17 $ | 2,17 $ | **259 $** | 208 $ (80 %) | 29,76 $ (11 %) | 16,34 $ (6 %) |
 | Mo 07.12. | 162 $ | 0,00 $ | 18,27 $ | 23,63 $ | 0,00 $ | **204 $** | 162 $ (79 %) | 18,27 $ (9 %) | 23,63 $ (12 %) |
 | So 06.12. | 108 $ | 0,00 $ | 0,00 $ | 0,00 $ | 0,00 $ | **108 $** | 108 $ (100 %) | 0,00 $ (0 %) | 0,00 $ (0 %) |
@@ -120,11 +120,11 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 | Mo 19.10. | 123 $ | 41,61 $ | 6,19 $ | 31,06 $ | 6,79 $ | **212 $** | 165 $ (78 %) | 6,19 $ (3 %) | 37,85 $ (18 %) |
 | So 18.10. | 0,00 $ | 1,14 $ | 0,57 $ | 1,71 $ | 0,57 $ | **4,00 $** | 1,14 $ (29 %) | 0,57 $ (14 %) | 2,29 $ (57 %) |
 
-## Vorgänge ohne Betrag in der Liste, geschätzt (1059 Vorgänge, 3.380 $)
+## Vorgänge ohne Betrag in der Liste, geschätzt (1060 Vorgänge, 3.391 $)
 
 | Vorgang | Bereich | geschätzt | Titel |
 |---|---|---|---|
-| 4 | E Welt | 276 $ | Glühwürmchen fest, treibende Blätter |
+| 4 | E Welt | 283 $ | Glühwürmchen fest, treibende Blätter |
 | 2 | E Figuren | 113 $ | Waffe verstaut (auf der Karte geschultert bzw. am Rücken) |
 | 1 | E Welt | 52,11 $ | Regen, Wetterleuchten mit Donner |
 | 3 | E Figuren | 46,99 $ | Garrick hockt, schürt, döst (3a weich) |
@@ -132,9 +132,9 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 | 1727h | B Abläufe | 29,64 $ | Rückfrage Sokrates (1727): Umschalten ohne bestandenen Falltest, sobal |
 | 557a | E Oberfläche | 25,74 $ | Rückfrage: senkrechte Lage auf Fenstern und Schirmen, mittig, oben ode |
 | 341 | B Abläufe | 25,01 $ | Zielvereinbarung Perikles bis zum Marktstart: sechs messbare Ziele, ge |
+| 5 | E Welt | 21,79 $ | Dorf draußen, Dorfbewohner als Puppen |
 | 1025 | E Kampf | 20,64 $ | Von Sokrates (Chef 12.11., 10:25–10:28, Build 278): zwei Kämpfe zuglei |
 | 416.6 | E Technik | 20,60 $ | Spuren des Helden, auch bei Regen |
-| 5 | E Welt | 20,09 $ | Dorf draußen, Dorfbewohner als Puppen |
 | 14 | B Werkzeuge | 19,28 $ | Neustart-Haken (Gesprächsgröße, dazu Größenwarnung für die Vorräte) |
 | 717 | E Kampf | 18,99 $ | Kampf: Gegner zeigt dem Helden nie den Rücken, außer auf der Flucht; n |
 | 15 | B Abläufe | 18,67 $ | Offen-Liste entschlacken, Archiv, Themenliste (heute Vorräte, 98) |
@@ -150,11 +150,11 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 | 1146 | B Abläufe | 13,60 $ | Von Jerry (1025): probelauf.py zählt auch ein Testprogramm ohne Bildbe |
 | 560 | E Figuren | 12,95 $ | Monster auf der Karte drehen sich zum Helden, wenn sie ihn wahrnehmen, |
 
-Weitere 1034 unter 25 Plätzen; ganz ohne Commit und ohne Betrag: 261 Zeilen.
+Weitere 1035 unter 25 Plätzen; ganz ohne Commit und ohne Betrag: 260 Zeilen.
 
 ## Abgleich Liste gegen Schätzung (größte Abweichungen)
 
-Liste 21.942 $, gebucht 22.132 $: die Liste bucht eine Sitzung auf die Vorgänge ihres Titels (mehrere zu gleichen Teilen), die Schätzung nach Commits; Beträge aus der Zeit vor `KOSTEN-GEBUCHT.tsv` oder doppelt gebuchte erscheinen nur in der Liste.
+Liste 21.942 $, gebucht 22.155 $: die Liste bucht eine Sitzung auf die Vorgänge ihres Titels (mehrere zu gleichen Teilen), die Schätzung nach Commits; Beträge aus der Zeit vor `KOSTEN-GEBUCHT.tsv` oder doppelt gebuchte erscheinen nur in der Liste.
 
 | Vorgang | Liste | geschätzt | Liste minus Schätzung |
 |---|---|---|---|
