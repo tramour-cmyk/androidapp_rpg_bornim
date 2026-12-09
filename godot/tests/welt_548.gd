@@ -78,10 +78,22 @@ func _lauf() -> void:
 	if k == null:
 		print("FEHLER kein Probekampf"); quit(1); return
 	t0 = Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 40000 and not (_ruhig(k) and k.ui.win_rect.size.x > 0 and k.mars.current().side == "PARTY"):
-		await process_frame
-	await create_timer(0.6).timeout     # Haken und Kreuz gelten erst, wenn sie still stehen
+	# Kerben (Chef 09.12., 07:4x: „der Test wartet, bis der Haken gezeichnet ist“): steht ein Hinweis, der Ring oder das Urteil,
+	# ist der Haken weg (kampf_ui.gd leert win_rect); gewartet wird, bis er auch nach der Ruhezeit noch gezeichnet ist
+	while Time.get_ticks_msec() - t0 < 40000:
+		while Time.get_ticks_msec() - t0 < 40000 and not (_ruhig(k) and k.ui.win_rect.size.x > 0 and k.mars.current().side == "PARTY"):
+			# das Erklärfenster des ersten Kampfs (Kampf lesbar E2) bleibt, bis man es antippt: der Test tippt es weg wie der Spieler
+			if _ruhig(k) and k.ui.tip.visible and k.mars.current().side == "PARTY":
+				var tc: Vector2 = k.ui.tip.get_global_rect().get_center()
+				_touch(tc, true); await process_frame; _touch(tc, false)
+				print("Probe: Erklärfenster angetippt")
+				for i in 20: await process_frame
+			await process_frame
+		await create_timer(0.6).timeout     # Haken und Kreuz gelten erst, wenn sie still stehen
+		if k.ui.win_rect.size.x > 0:
+			break
 	var r: Rect2 = k.ui.win_rect
+	if r.size.x <= 0: fehler += 1; print("FEHLER 545 Haken nicht gezeichnet (Hinweis %s, Ring %s)" % [k.ui.tip.visible, k.ring_open])
 	var c: Vector2 = k.ui.overlay.get_global_transform_with_canvas() * r.get_center()
 	var mm := InputEventMouseMotion.new(); mm.position = c; mm.global_position = c; root.push_input(mm, true)
 	await process_frame
