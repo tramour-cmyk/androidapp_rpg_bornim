@@ -611,16 +611,16 @@ EN: This chronicle was not made alone. Our thanks to everyone whose work carries
 `[623.dank.effekte]` Effekte: REEBOO Labs
 EN: Visual effects: REEBOO Labs
 
-`[623.dank.figuren]` Figuren, Tiere und Bewegung: Animated3D, Game-Ready Studios, Janpec, MadeCG, Protofactor, Quaternius, rubberduck, Wernerkurt, yughues
+`[623.dank.figuren]` Figuren, Tiere und Bewegung: Animated3D, culturalibre, Donitz, Elvaerwyn, Game-Ready Studios, Janpec, javherre, Joel Palmius, Jonas Hauquier, MadeCG, Protofactor, Quaternius, RehmanPolanski, rubberduck, Wernerkurt, yughues
 EN: Characters, creatures and motion: (Namen wie oben)
 
 `[623.dank.dinge]` Dinge und Waffen: Anker's Assets, Avramania, MagicCGIStudios, Omie's Assets, PolyMech, Quaternius
 EN: Props and weapons: (Namen wie oben)
 
-`[623.dank.klang]` Klang: AlanCat, antumdeluge, arcadeparty, artisticdude, bart, bashar3a, betchkal, blukotek, bonebrah, Borgory, Breviceps, congusbongus, craigsmith, Defelozedd94, esperar, EZduzziteh, Gerent, haeldb, jaegrover, jaggedstone, jmehlferber, Joseph Sardin, Kenney, kingsrow, legit-audio, LilMati, magicjoshua, musicbrain, ondrosik, onehugeeye, owlishmedia, Paresh, Patrick_Corra, pauliuw, Pierre, qubodup, RandomMind, rubberduck, Sahand.Zangeneh, Sam Gossner, SkyRaeVoicing, syncopika, themightyglider, thimras, ValentinPetiteau, vehicle, vinrax, ZoshP – und allen, die ihre Aufnahmen bei BigSoundBank, Freesound und OpenGameArt teilen.
+`[623.dank.klang]` Klang: AlanCat, antumdeluge, arcadeparty, artisticdude, bart, bashar3a, betchkal, blukotek, bonebrah, Borgory, Breviceps, congusbongus, craigsmith, Defelozedd94, esperar, EZduzziteh, Gerent, haeldb, jaegrover, jaggedstone, jmehlferber, Joseph Sardin, Kenney, kingsrow, kooust, legit-audio, LilMati, magicjoshua, musicbrain, neilraouf, ondrosik, onehugeeye, owlishmedia, Paresh, Patrick_Corra, pauliuw, Pierre, qubodup, RandomMind, rubberduck, Sahand.Zangeneh, Sam Gossner, ScratchnSniff, SkyRaeVoicing, syncopika, themightyglider, thimras, ValentinPetiteau, vehicle, vinrax, Vrymaa, ZoshP – und allen, die ihre Aufnahmen bei BigSoundBank, Freesound und OpenGameArt teilen.
 EN: Sound: (Namen wie oben) – and everyone who shares their work on BigSoundBank, Freesound and OpenGameArt.
 
-`[623.dank.musik]` Musik: beardalaxy, carrieedick, cesisco, cleytonkauffman, cynicmusic, ElanHickler, eldritch-grim, emmama, Fission9, Flamiffer, jaggedstone, Kaiser (the-oracle), kindland, Kinoton, Magmi.Soundtracks, nene, nihilocrat, Paul Wortmann, RandomMind, rhayn, RutgerMuller, tinyworlds, trex0n, umplix, vitalezzz, yd
+`[623.dank.musik]` Musik: beardalaxy, carrieedick, cesisco, cleytonkauffman, cynicmusic, ElanHickler, eldritch-grim, emmama, Fission9, Flamiffer, jaggedstone, Kaiser (the-oracle), kindland, Kinoton, Magmi.Soundtracks, nene, nihilocrat, Paul Wortmann, RandomMind, rhayn, RutgerMuller, tinyworlds, trex0n, tsorthan-grove, umplix, vitalezzz, yd
 EN: Music: (Namen wie oben)
 
 `[623.dank.schrift]` Schriften: Juan Pablo del Peral und Huerta Tipográfica (Alegreya), Brian J. Bonislawsky (Astigmatic, Fondamento)

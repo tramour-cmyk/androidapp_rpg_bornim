@@ -68,3 +68,12 @@ Homer, 25.10., 18:46. Ein Absatz unter 2–3 Bildern; bei jedem Meilenstein neu 
 
 - „Die Bilder hier zeigen den neuen Stand“ nur, solange die Bilder aus dem neuen Spiel stammen; Bilder aus dem alten Spiel: Satz streichen.
 - Am nächsten Meilenstein (Umzug fertig) Satz 2 und 3 ersetzen; Homer schreibt.
+
+## Stand 09.12. (Otto, Auftrag Chef 09.12., 19:26)
+
+- Spieltext wortgleich aus `godot/daten/texte.json` `aboutText`, Absatz 1 und 2 (alter Text mit „rundenbasiert“ und „sechs Seltenheitsstufen“ ersetzt).
+- Gestaltung (Sokrates 09.12., Chef hat sie ihm überlassen): Firmenblock klein; Spielteil mit Stimmungsbild über die ganze Breite (`buehne-breit.webp` Ausschnitt aus intro_2, am Handy `buehne-hoch.webp`), Text darüber; Galerie 3 × 2 (Handy 2 × 3), Antippen öffnet Vollbild (`galerie.js`, ohne fremde Bibliothek; wischen, Pfeile, Esc); kein Karussell.
+- Bilder neu, alle aus dem Spiel (`godot/daten/intro/*.bild`, `godot/daten/ladebild/*.bild`), als WebP verkleinert (`bild-*` 600 px, Vollbild `gross-*` 1080 px); Abschnitt „Aus dem Spiel“ / „From the game“ mit sechs Bildern, Unterschrift = Ortsname aus `karten.json`: Bornim (intro_4), Tempel des Morgenlichts (tempel_4), Gasthaus »Zum Schlafenden Greif« (schenke_herd), Flüsterwald (wald_feuer), Tiefer Flüsterwald (tiefer_wald_ruine), Blutzahnhöhle (hoehle_feuer). Nur Nachtbilder mit sichtbarer Lichtquelle (Signatur). `markt.jpg`, `welt.webp` (alter Look) entfernt.
+- Zeile unter den Bildern: „Bilder aus dem Spiel. Stand: Dezember 2026“ / „Pictures from the game. As of December 2026“.
+- Store: `STORE_URL` in `bauen.py`; leer = „Bald bei Google Play“ ohne Link, mit Adresse ein Link „Bei Google Play“ / „Get it on Google Play“.
+- Lizenz der Werbebilder (5.1): RenderHub Extended Use (Seite 09.12.) erlaubt Spiele und Werbung („marketing collateral“, „web … advertising“), verboten nur Stockbilder und Logo; REEBOO-LICENSE.txt verbietet nur Weitergabe der Dateien; übrige Pakete CC0.

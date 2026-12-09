@@ -51,5 +51,17 @@ with tempfile.TemporaryDirectory() as d:
         kb.REPO = alt
     pruefe("nein hinter Stempel", n.get("11"), datetime.datetime(2026, 11, 21, 11, 0, tzinfo=B))
 
+# Chef 09.12., 18:34: dritte Spalte „Bereich“ in KOSTEN-GEBUCHT.tsv; ungültige oder fehlende Bereiche zählen nicht
+with tempfile.TemporaryDirectory() as d:
+    os.makedirs(os.path.join(d, "docs"))
+    open(os.path.join(d, "docs", "KOSTEN-GEBUCHT.tsv"), "w", encoding="utf-8").write(
+        "session_a\t1.00\tE Kampf\nsession_b\t2.00\nsession_c\t3.00\tQuatsch\nsession_d\t4,00\tQ QS\n")
+    alt_d, kb.DOCS = kb.DOCS, os.path.join(d, "docs")
+    try:
+        pruefe("Bereich je Sitzung", kb.gebucht_bereiche(), {"session_a": "E Kampf", "session_d": "Q QS"})
+        pruefe("Beträge unverändert", kb.gebucht(), {"session_a": 1.0, "session_b": 2.0, "session_c": 3.0, "session_d": 4.0})
+    finally:
+        kb.DOCS = alt_d
+
 print("kostenbericht_test: " + ("grün" if not fehler else f"{fehler} Fehler"))
 sys.exit(1 if fehler else 0)

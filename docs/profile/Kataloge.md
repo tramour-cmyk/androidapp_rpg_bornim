@@ -8,8 +8,6 @@
 
 **Beleg.** `python3 tools/figurenpruefung.py --pruefen`, `python3 tools/gegenstaende.py --daten` grün; `python3 tools/figuren.py --luecken` vor und nach, jede neue Zeile ein Befund.
 
-Nach gebaut tust du jede Zeile der Ausgabe.
-
 ## Herkunft
 
-Angelegt von `tools/ladesumme.py --anlegen` (1928) aus `docs/entwurf/1727-muster/profil-kataloge.md`; dort ändern und neu anlegen.
+Gepflegt hier (seit 09.12.); der Entwurf unter `docs/entwurf/1727-muster/` ist eingefroren. Wer entscheidet und wie gearbeitet wird: `docs/LEITFADEN.md`.

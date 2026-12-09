@@ -12,6 +12,9 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 EMAIL = "kontakt@bornwire.de"
+# Store-Seite (5.1): solange leer, steht "Bald bei Google Play" ohne Link; mit Adresse wird es ein Link zum Store
+STORE_URL = ""
+STORE_TEXT = {"de": ("Bald bei Google Play", "Bei Google Play"), "en": ("Coming soon to Google Play", "Get it on Google Play")}
 
 # Seite: (Datei im Ausgabeordner, Sprache, Titel, Inhalt, Gegenstück in der anderen Sprache)
 SEITEN = [
@@ -61,7 +64,11 @@ def angaben(entwurf):
     anschrift = "<br>".join(html.escape(z.strip()) for z in (werte["ANSCHRIFT"] or "«Straße Nr.»|«PLZ Ort»").split("|"))
     tel_de = f"<br>Telefon: {html.escape(werte['TELEFON'])}" if werte["TELEFON"] else ""
     tel_en = f"<br>Phone: {html.escape(werte['TELEFON'])}" if werte["TELEFON"] else ""
-    return {"{{INHABER}}": inhaber, "{{ANSCHRIFT}}": anschrift, "{{EMAIL}}": EMAIL,
+    store = {}
+    for lang, (bald, jetzt) in STORE_TEXT.items():
+        store["{{STORE_" + lang.upper() + "}}"] = (f'<a class="badge" href="{html.escape(STORE_URL)}">{jetzt}</a>' if STORE_URL
+                                                   else f'<div class="badge">{bald}</div>')
+    return {**store, "{{INHABER}}": inhaber, "{{ANSCHRIFT}}": anschrift, "{{EMAIL}}": EMAIL,
             "{{TELEFON_DE}}": tel_de, "{{TELEFON_EN}}": tel_en}
 
 
@@ -75,6 +82,7 @@ def main():
     for ordner in ("bilder", "schrift"):
         shutil.copytree(HIER / ordner, ziel / ordner)
     shutil.copy(HIER / "stil.css", ziel / "stil.css")
+    shutil.copy(HIER / "galerie.js", ziel / "galerie.js")
     shutil.copy(HIER / "htaccess", ziel / ".htaccess")
     for datei, lang, titel, quelle, anders in SEITEN:
         w = "../" * datei.count("/")

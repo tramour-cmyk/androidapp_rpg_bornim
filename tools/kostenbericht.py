@@ -7,7 +7,7 @@ Kosten zu gleichen Teilen auf ihre Commits (Zeile „Claude-Session: …“, all
 gehört zum Vorgang, dessen Nummer vorn in der Betreffzeile steht („Tom: 623.6 …“; Unternummer ohne eigene Zeile → Elternnummer),
 sein Datum ist der Tag des Commits (Berliner Zeit). Bereich = Feld der Zeile in der Vorgangsliste oder im Archiv, eingeordnet
 in die feste Liste (`tools/bereiche.py`); Commit ohne Nummer oder mit unbekannter: Bereich nach Rolle (Ford → B Steuerung …).
-Sitzungen, deren Commits meist von Ford sind, gehen ganz auf Vorgang „Betrieb“ (wie in der Liste). Sitzungen ohne Commit stehen gesondert. Die Spalte „Kosten“ der Liste (von Ford beim Neustart gebucht) läuft zum Vergleich mit.
+Sitzungen, deren Commits meist von Ford sind, gehen ganz auf Vorgang „Betrieb“ (wie in der Liste). Optional dritte Spalte „Bereich“ in KOSTEN-GEBUCHT.tsv (gültiger Bereich aus bereiche.py, Chef 09.12., 18:34): gilt für alle Commits der Sitzung und ordnet auch Sitzungen ohne Commit zu. Übrige Sitzungen ohne Commit stehen gesondert. Die Spalte „Kosten“ der Liste (von Ford beim Neustart gebucht) läuft zum Vergleich mit.
 
 1739 (1727, Archiv „Qualität eigener Kostenteil“ 20.11., 09:45; Gesamtbild 6d Nr. 6): Wochen und Tage zusätzlich in drei Teilen
 nach Bereich: Spiel (E, G), Qualität (Q), Verwaltung (B, M); dazu Qualitätskosten Prüfen gegen Nacharbeit. Nacharbeit = Commits
@@ -73,6 +73,16 @@ def gebucht():
                 aus[t[0]] = float(t[1].replace(",", "."))
             except ValueError:
                 pass
+    return aus
+
+
+def gebucht_bereiche():
+    """Sitzung → Bereich aus der dritten Spalte von KOSTEN-GEBUCHT.tsv (Chef 09.12., 18:34); nur gültige Bereiche aus tools/bereiche.py."""
+    aus = {}
+    for z in open(os.path.join(DOCS, "KOSTEN-GEBUCHT.tsv"), encoding="utf-8"):
+        t = z.rstrip("\n").split("\t")
+        if len(t) >= 3 and t[0].startswith("session_") and bereiche.gueltig(t[2]):
+            aus[t[0]] = t[2].strip()
     return aus
 
 
@@ -188,6 +198,7 @@ def main():
         subprocess.run(["git", "-C", REPO, "fetch", "-q", "origin", "+refs/heads/claude/*:refs/remotes/origin/claude/*",
                         "+refs/heads/main:refs/remotes/origin/main"], capture_output=True, timeout=300)
     kosten, vg = gebucht(), vorgaenge()
+    fest = gebucht_bereiche()
     je_sitzung = collections.defaultdict(list)
     for c in commits():
         if c[0] in kosten:
@@ -210,6 +221,8 @@ def main():
                 b = ROLLE_BEREICH.get(rolle, "? unbekannt")
             if b.startswith("?"):
                 b = nach_betreff(betreff)
+            if s in fest:  # Bereich der Sitzung in der Kostendatei gilt für alle ihre Commits
+                b = fest[s]
             if nr:
                 vorgang_k[nr] += teil
             else:
@@ -228,6 +241,10 @@ def main():
         bereich_k["B Steuerung"] += kosten[s]
         tag_k[tag]["B"] += kosten[s]
         je_sitzung[s] = []
+    for s, b in fest.items():  # Sitzung ohne Commit, aber mit Bereich in der Kostendatei
+        if s in kosten and s not in je_sitzung:
+            bereich_k[b] += kosten[s]
+            je_sitzung[s] = []
     summe = sum(kosten.values())
     zugeordnet = sum(bereich_k.values())
     ohne_commit = [s for s in kosten if s not in je_sitzung]
