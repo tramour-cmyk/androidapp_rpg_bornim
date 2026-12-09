@@ -1,6 +1,6 @@
 # Kosten je Bereich, Tag und Woche (651)
 
-Erzeugt 09.12., 18:46 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
+Erzeugt 09.12., 18:50 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
 
 **Gebucht:** 22.131 $ in 2643 Sitzungen · **über Commits zugeordnet:** 21.465 $ (97 %), davon 1.461 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 0 Ford-Sitzungen ohne Commit mit Sitzungszeile, 0,00 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 123 Sitzungen, 666 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.
 
@@ -8,16 +8,16 @@ Erzeugt 09.12., 18:46 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 
 | Bereich | geschätzt | Anteil | laut Liste |
 |---|---|---|---|
-| **E Entwicklung** | **13.905 $** | **65 %** | 12.456 $ |
-| E Welt (Orte, Dorf, Wald, Höhle, Innenräume, Karten) | 1.010 $ | 5 % | 669 $ |
-| E Figuren (Leute, Held, Monster, Tiere, Bewegungen) | 2.830 $ | 13 % | 2.519 $ |
-| E Kampf (MARS, Kampfort, Einbau der Regeln) | 5.361 $ | 25 % | 5.012 $ |
+| **E Entwicklung** | **13.901 $** | **65 %** | 12.456 $ |
+| E Welt (Orte, Dorf, Wald, Höhle, Innenräume, Karten) | 1.006 $ | 5 % | 669 $ |
+| E Figuren (Leute, Held, Monster, Tiere, Bewegungen) | 2.827 $ | 13 % | 2.519 $ |
+| E Kampf (MARS, Kampfort, Einbau der Regeln) | 5.364 $ | 25 % | 5.012 $ |
 | E Klang (Musik, Geräusche) | 112 $ | 1 % | 84,13 $ |
 | E Oberfläche (Menüs, Fenster, Bedienung, Schrift) | 845 $ | 4 % | 535 $ |
 | E Technik (Godot, Umzug, Build, Speichern, Werkzeuge der Teams) | 3.678 $ | 17 % | 3.557 $ |
 | E Kataloge (Figuren-, Gegenstandskatalog, erzeugte Seiten) | 68,70 $ | 0 % | 80,50 $ |
-| **G Gestaltung** | **977 $** | **5 %** | 893 $ |
-| G Story (Handlung, Spieltexte, Englisch) | 312 $ | 1 % | 281 $ |
+| **G Gestaltung** | **974 $** | **5 %** | 893 $ |
+| G Story (Handlung, Spieltexte, Englisch) | 310 $ | 1 % | 281 $ |
 | G Stil (Aussehen, Licht, Farbe, Design) | 399 $ | 2 % | 375 $ |
 | G Balance (Werte, Geld, Handel, Spielgefühl) | 265 $ | 1 % | 236 $ |
 | G Regeln (Regelwerk BRS) | 0,00 $ | 0 % | 0,00 $ |
@@ -28,16 +28,16 @@ Erzeugt 09.12., 18:46 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 | B Steuerung (Ford, Starts, Guthaben, Kosten) | 1.249 $ | 6 % | 2.675 $ |
 | B Abläufe (Regeln, Notizen, Vorrang, Chefsache) | 2.415 $ | 11 % | 3.176 $ |
 | B Werkzeuge (Haken und Skripte unter tools/) | 2.049 $ | 10 % | 2.415 $ |
-| **M Markt** | **395 $** | **2 %** | 108 $ |
+| **M Markt** | **401 $** | **2 %** | 108 $ |
 | M Markt (Strategie, Geschäftsmodell) | 317 $ | 1 % | 59,62 $ |
-| M Veröffentlichung (Release, Store) | 78,11 $ | 0 % | 48,20 $ |
+| M Veröffentlichung (Release, Store) | 84,63 $ | 0 % | 48,20 $ |
 | ? unbekannt | 156 $ | 1 % | 0,00 $ |
 
 ## Je Woche (Montag bis Sonntag)
 
 | Woche | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| 07.12.–13.12. | 518 $ | 13,74 $ | 58,71 $ | 58,14 $ | 2,17 $ | **667 $** | 532 $ (80 %) | 58,71 $ (9 %) | 60,31 $ (9 %) |
+| 07.12.–13.12. | 513 $ | 11,57 $ | 58,71 $ | 58,14 $ | 8,69 $ | **667 $** | 525 $ (79 %) | 58,71 $ (9 %) | 66,83 $ (10 %) |
 | 30.11.–06.12. | 1.624 $ | 22,65 $ | 8,06 $ | 433 $ | 11,17 $ | **2.110 $** | 1.647 $ (78 %) | 8,06 $ (0 %) | 444 $ (21 %) |
 | 23.11.–29.11. | 1.102 $ | 18,30 $ | 13,93 $ | 704 $ | 14,00 $ | **1.908 $** | 1.120 $ (59 %) | 13,93 $ (1 %) | 718 $ (38 %) |
 | 16.11.–22.11. | 1.340 $ | 176 $ | 38,38 $ | 1.880 $ | 41,32 $ | **3.493 $** | 1.516 $ (43 %) | 38,38 $ (1 %) | 1.922 $ (55 %) |
@@ -67,7 +67,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 
 | Tag | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| Mi 09.12. | 154 $ | 8,01 $ | 10,68 $ | 20,34 $ | 0,00 $ | **205 $** | 162 $ (79 %) | 10,68 $ (5 %) | 20,34 $ (10 %) |
+| Mi 09.12. | 149 $ | 5,83 $ | 10,68 $ | 20,34 $ | 6,52 $ | **205 $** | 155 $ (76 %) | 10,68 $ (5 %) | 26,86 $ (13 %) |
 | Di 08.12. | 202 $ | 5,73 $ | 29,76 $ | 14,17 $ | 2,17 $ | **259 $** | 208 $ (80 %) | 29,76 $ (11 %) | 16,34 $ (6 %) |
 | Mo 07.12. | 162 $ | 0,00 $ | 18,27 $ | 23,63 $ | 0,00 $ | **204 $** | 162 $ (79 %) | 18,27 $ (9 %) | 23,63 $ (12 %) |
 | So 06.12. | 108 $ | 0,00 $ | 0,00 $ | 0,00 $ | 0,00 $ | **108 $** | 108 $ (100 %) | 0,00 $ (0 %) | 0,00 $ (0 %) |
