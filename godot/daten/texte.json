@@ -937,7 +937,14 @@
       },
       {
         "de": "**Tränke.** Ein Trank im Kampf kostet den Zug. Heiltränke heilen, die großen mehr; Kräutertränke heilen wenig, nehmen aber Gift und andere Zustände. Wurfmittel tragen eine Schadensart: Brandflaschen Feuer, Weihwasser Licht; Weihwasser trifft nur Untote, die aber hart. Nimm, was der Gegner fürchtet.",
-        "en": "**Potions.** A potion in battle costs your turn. Healing potions heal, the greater ones more; herbal remedies heal little but take away poison and other conditions. Things to throw carry a kind of damage: firebottles fire, holy water light; holy water strikes only the undead, but hard. Use what the foe fears."
+        "en": "**Potions.** A potion in battle costs your turn. Healing potions heal, the greater ones more; herbal remedies heal little but take away poison and other conditions. Things to throw carry a kind of damage: firebottles fire, holy water light; holy water strikes only the undead, but hard. Use what the foe fears.",
+        "kerbe": false
+      },
+      {
+        "de": "**Tränke.** Ein Trank kostet eine Kerbe, nicht den Zug; einer je Zug. Heiltränke heilen, die großen mehr; Kräutertränke heilen wenig, nehmen aber Gift und andere Zustände. Wurfmittel tragen eine Schadensart: Brandflaschen Feuer, Weihwasser Licht; Weihwasser trifft nur Untote, die aber hart. Nimm, was der Gegner fürchtet.",
+        "en": "**Potions.** A potion costs one notch, not your turn; one per turn. Healing potions heal, the greater ones more; herbal remedies heal little but take away poison and other conditions. Things to throw carry a kind of damage: firebottles fire, holy water light; holy water strikes only the undead, but hard. Use what the foe fears.",
+        "kerbe": true,
+        "marke": "870.15.tasche mit Satz 1 aus 1267.tip.tasche (Ida, Chef 09.12., 18:06: „insofern passt das“)"
       },
       {
         "de": "**Das Menü.** **Held**: Grundwerte, Fertigkeiten, Kampfwerte. **Tasche**: Vorräte benutzen, Ausrüstung anlegen, Dinge wegwerfen. **Ausrüstung**: was du trägst, Platz für Platz, und deine Kampfwerte. **Karte**: Landkarte, Gebietskarte und Grundriss; Aufträge, Leute und Dienste lassen sich einblenden. **Chronik**: deine Aufträge mit Stand und was bisher geschah. **System**: Speichern, Sprache und Einstellungen; ein langer Druck erklärt jedes Zeichen.",
