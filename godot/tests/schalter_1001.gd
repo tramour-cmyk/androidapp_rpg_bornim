@@ -41,6 +41,10 @@ func _lauf() -> void:
 	Engine.time_scale = 8.0
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 20000 and (kf.busy or kf.playing or not kf.beats.is_empty() or kf.ring_open or not _da(ui)):
+		# Ida (2188.4, Chef 09.12., 17:09): das Erklärfenster des ersten Kampfs mit Kerben (Kampf lesbar E2) bleibt bis zu einem
+		# Tipp; der Spieler tippt es weg wie in kampf_lesbar.gd, sonst wartet der Test vergeblich auf die Schalter
+		if ui.kerbe != null and ui.tip_offen and ui.tip.text == ui.kerbe.text("erster_kampf"):
+			ui.tip_schliessen()
 		await process_frame
 	Engine.time_scale = 1.0
 	await _frames(2)
@@ -60,7 +64,7 @@ func _lauf() -> void:
 	ui.show_tip("Probe")
 	await _frames(2)
 	_check(not _da(ui), "Hinweis steht: Schalter weg")
-	ui.tip.visible = false
+	ui.tip_schliessen()     # Tests sichten (b): seit 785.15 setzt kampf_ui.gd tip.visible jedes Bild aus tip_offen
 	await _frames(2)
 	_check(_da(ui), "Hinweis weg: Schalter wieder da")
 	print("Schalter 1001: %s" % ("alles richtig" if fehler == 0 else "%d Fehler" % fehler))
