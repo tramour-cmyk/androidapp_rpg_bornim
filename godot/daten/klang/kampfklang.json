@@ -73,5 +73,10 @@
     "CURSE": "magic",
     "SMOKE": "throw"
   },
-  "elite_tempo": 0.9
+  "elite_tempo": 0.9,
+  "ruhelaut_quelle": "4.7 (Vorgang 18): Ruhegeste -> [Fassung von idle_<stimme> (0-2, -1 zufällig), Pegel]; Knurren und Hecheln wie bisher beim Wolf (figur.gd RUHE_LAUT), die übrigen Gesten Startwert; Wiedergabe klang.gd ruhelaut",
+  "ruhelaut": {
+    "Knurren": [1, 0.4], "HockeKnurren": [1, 0.4], "Hecheln": [2, 0.3], "HockeHecheln": [2, 0.3],
+    "Lefzen": [-1, 0.35], "Umsehen": [-1, 0.3], "Lauern": [-1, 0.35], "Fressen": [-1, 0.35], "Drohen": [-1, 0.4]
+  }
 }

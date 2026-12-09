@@ -131,6 +131,7 @@ func _alles() -> void:
 				if not k.liste.get("sfx", []).has("%s_%d" % [ruf, i + 1]):
 					fehlt.append("%s_%d" % [ruf, i + 1])
 	_pruef("Stimmen je Gegnerart (4.7)", fehlt.is_empty(), ", ".join(fehlt))
+	_pruef("Ruhelaut zur Geste (4.7)", int(k.ruhelaut_geste("Knurren")[0]) == 1 and is_equal_approx(float(k.ruhelaut_geste("Knurren")[1]), 0.4) and k.ruhelaut_geste("Lefzen").size() == 2 and k.ruhelaut_geste("Stehen").is_empty())
 	_pruef("Mischung", is_equal_approx(KlangS.gain(100, 50), 0.25) and is_equal_approx(KlangS.gain(50, 50), 0.0625))
 	# Ortsklang (PlaceSound.kt, Ambience.kt, RiverSound.kt) und Raumklang (Room.kt)
 	_pruef("Ortsart", KlangS.ortsart_von("TOWN", "village") == "OUTSIDE" and KlangS.ortsart_von("INTERIOR", "inn") == "TAVERN"

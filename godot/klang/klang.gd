@@ -477,6 +477,11 @@ func ruhelaut(id: String, pegel := 0.8, nr := -1, elite := false) -> void:
 	effekt("idle_%s" % st.stimme, pegel, tempo, nr)
 
 
+## 4.7: welcher Ruhelaut zu einer Ruhegeste gehört (kampfklang.json „ruhelaut“): [Fassung, Pegel], leer: die Geste ist stumm
+func ruhelaut_geste(geste: String) -> Array:
+	return kampftabelle.get("ruhelaut", {}).get(geste, [])
+
+
 # ---------------------------------------------------------------- Kampf (MarsSound.kt, wie im alten MARS)
 
 const LANDS_MS := 170                    # der Hieb landet nach dem halben Ausfall (SWING_IN_MS)
