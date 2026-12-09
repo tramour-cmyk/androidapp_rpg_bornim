@@ -187,7 +187,7 @@ jobs:
           if [ -n "$s" ]; then
             f=godot/addons/reeboo_surfaces; mkdir -p $f/shaders $f/textures
             cp "$s/shaders/cloth_flag.gdshader" "$s/shaders/surface_common.gdshaderinc" $f/shaders/
-            cp "$s/textures/fabric_rgba.png" "$s/textures/fabric_normal.png" "$s/textures/noise_rgba.png" $f/textures/
+            cp "$s/textures/fabric_rgba.png" "$s/textures/fabric_normal.png" "$s/textures/noise_rgba.png" "$s/textures/rock_rgba.png" "$s/textures/rock_normal.png" $f/textures/   # rock: 4.3 Fels der Höhle (toon.gdshader FELS)
           else echo "Effekte: Surface Shaders nicht da"; fi
           echo "Effekte: $(ls $d/effects $d/pack3_effects 2>/dev/null | grep -cE '\.tscn$') Szenen, Fahne $(ls godot/addons/reeboo_surfaces/shaders 2>/dev/null | tr '\n' ' ')"
           # 1036 (Tuffy; Chef 12.11., 17:04 „woher die Effekte?“): Status Effects VFX v1.0 (gekauft 623) in denselben Ordner; gleicher Kern

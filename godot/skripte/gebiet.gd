@@ -167,6 +167,11 @@ func rand_maske(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("maske", bild(maske(karte.id)))
 		m.set_shader_parameter("rand_m", 0.0)
 
+## 4.3 (Chef 08.12., 22:41 über Sokrates: „Mondspur nur, wo Himmel ist“): Schalter je Gebiet in daten/wasser.json, fehlt er: an
+static func mondspur(id: String) -> float:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://daten/wasser.json"))
+	return 1.0 if (d as Dictionary)["mondspur"].get(id, true) else 0.0
+
 # Blender-Datei je Karte; weitere Gebietskarten kommen nach der Bestandsliste (348.8)
 static func datei(id: String) -> String:
 	return {"village": "dorf"}.get(id, id)
@@ -376,6 +381,23 @@ static func kit_material(g: Gebiet) -> ShaderMaterial:
 
 # Schablone (Stencil) fuer die Tusche wie Probe Build 12: 1 = Blueten (ohne Linie, sonst schwarze Kaefer) und Buesche (eigene Linie), 2 = Held (feinere Linie)
 static var markiert := {}
+## 4.3 (Chef 08.12.): Fels der Blutzahnhoehle mit R11-Fels (toon.gdshader FELS, Zahlen daten/hoehle_fels.json); fehlt das Paket, bleibt toon
+static var _fels := {}
+static var _fels_daten: Dictionary
+static func fels(m: ShaderMaterial, teil: String) -> void:
+	if _fels_daten.is_empty(): _fels_daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/hoehle_fels.json"))
+	var tx: Dictionary = _fels_daten["texturen"]
+	for k in tx:
+		if not ResourceLoader.exists("res://addons/reeboo_surfaces/textures/%s.png" % tx[k]): return
+	if not _fels.has(teil):
+		var sh := Shader.new()
+		sh.code = (m.shader as Shader).code.replace("shader_type spatial;", "shader_type spatial;\n#define FELS" + ("\n#define FELS_BODEN" if teil == "grund" else ""))
+		_fels[teil] = sh
+	m.shader = _fels[teil]
+	for k in tx: m.set_shader_parameter(k, load("res://addons/reeboo_surfaces/textures/%s.png" % tx[k]))
+	var d: Dictionary = _fels_daten[teil]
+	for k in d: m.set_shader_parameter(k, Color(d[k][0], d[k][1], d[k][2]) if d[k] is Array else d[k])
+
 static func toon_mark(k: int) -> Shader:
 	if toon == null: toon = load("res://shader/toon.gdshader")
 	if not markiert.has(k):
@@ -421,11 +443,13 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 				mi.layers = BODEN_SCHICHT
 			elif g and nm.contains("Wasser") and kit_wasser() != null:
 				m = kit_material(g)
+				m.set_shader_parameter("mondspur", mondspur(g.karte.id))
 				g.wasser = m
 			elif g and nm.contains("Wasser"):
 				m.shader = load("res://shader/wasser.gdshader")
 				g.rand_maske(m)   # Alpha: Wassertiefe (dorf.py)
 				m.set_shader_parameter("karte", Vector2(g.karte.breite, g.karte.hoehe) * Karte.TS)
+				m.set_shader_parameter("mondspur", mondspur(g.karte.id))
 				g.wasser = m
 				if g.info.get("hoehle", false):   # 1566: in der Hoehle vom Licht der Hoehle beleuchtet (siehe wasser_hoehle)
 					m.shader = wasser_hoehle()
@@ -444,6 +468,10 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 					m.set_shader_parameter("kontur", 1.0)
 					m.set_shader_parameter("licht_dir", Licht.richtung())
 					Licht.nach_licht.append(m)
+				if g and g.info.get("hoehle", false) and (nm.contains("Wand_") or nm.begins_with("Grund_")):
+					fels(m, "grund" if nm.begins_with("Grund_") else "wand")
+					# Boden wirft keinen Schatten (alle Lichter stehen darueber): spart die Schattendurchgaenge der Lichter fuer sein Relief
+					if nm.begins_with("Grund_"): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				aus.append(m)
 				var tex: Texture2D = null
 				if src is BaseMaterial3D: tex = (src as BaseMaterial3D).albedo_texture
@@ -850,6 +878,9 @@ func baue_leben() -> void:
 		# 492 (Abgleich, alt WorldScreen 2192-2202, 2315-2380): Staub im Lichtstrahl, Sporen ueber den Leuchtpilzen, immer
 		elif l["art"] == "staub": baue_schweben(at, Color(1.0, 0.97, 0.88), Vector3(0.3, 2.2, 0.3), 10, 0.025, 0.25)
 		elif l["art"] == "sporen": baue_schweben(at, Color(0.38, 0.95, 0.88), Vector3(0.45, 0.35, 0.45), 6, 0.03, 0.5)
+	if info.get("hoehle", false):   # 4.3: Funken, Staub, Nebel aus den Paketen (hoehleneffekte.gd)
+		if _fels_daten.is_empty(): _fels_daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/hoehle_fels.json"))
+		HoehlenEffekte.baue(self, info, _fels_daten)
 	gluehwuermchen = Gluehwuermchen.new(karte)   # 514: statt Teilchen nur an den Blumenbeeten („blumen“)
 	add_child(gluehwuermchen)
 
