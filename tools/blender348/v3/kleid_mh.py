@@ -559,7 +559,14 @@ for i in np.nonzero(~ist_kap & (W[:, ik_] > 0))[0]:
     W[i, knamen.index(knochen('neck_01'))] += KRAGEN_HALS * W[i, ik_]; W[i, ik_] *= 1 - KRAGEN_HALS; n_kopf += 1   # der Anteil geht an den Hals
 n_g = 0
 z_guertel = float(J_u['l-upper-leg'].z) + float(os.environ.get('MIT_HOCH', '0.15'))   # nur Guertel und Strick, nicht der Kragen
-for i in np.nonzero((insel != haupt) & ~ist_kap & (V[:, 2] < z_guertel))[0]:
+# nie die Aermel (achsel_1515: ein Aermelsaum mit Rumpfgewichten spannt Dreiecke vom Unterarm zum Rumpf)
+arm_k2 = [j for j, n in enumerate(knamen) if any(t in n for t in ('arm', 'hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))]   # ohne Schluesselbein: der Kragen auf der Schulter ist kein Aermel
+# Aermel = ganzes Stueck, das im Mittel am Arm haengt (je Stueck, nicht je Ecke: der Kragen bleibt, wie er war)
+arm_insel = {a_ for a_ in set(insel.tolist()) if a_ != haupt and W[insel == a_][:, arm_k2].sum(1).mean() > 0.5}
+am_arm = np.array([a_ in arm_insel for a_ in insel])
+print('AERMEL', len(arm_insel), 'Stuecke,', int(am_arm.sum()), 'Ecken')
+hand_k = [j for j, n in enumerate(knamen) if any(t in n for t in ('lowerarm', 'hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))]
+for i in np.nonzero((insel != haupt) & ~ist_kap & ~am_arm & (V[:, 2] < z_guertel))[0]:
     _, j, d = hk.find(Vector(V[i]))
     if d < float(os.environ.get('NAH_GUERTEL', '0.10')): W[i] = W[hi[j]]; n_g += 1
 MIT_WEIT = float(os.environ.get('MIT_WEIT', '0.03'))
@@ -574,8 +581,14 @@ if MIT_WEIT > 0:
     for i in np.nonzero((insel != haupt) & ~ist_kap)[0]:
         loc, hn, fi, dist = bn.ray_cast(Vector(V[i]) + VN[i] * 0.001, VN[i], MIT_WEIT)
         if loc is None or insel[neben[fi][0]] == insel[i]: continue
+        if am_arm[i] and W[neben[fi]][:, arm_k2].sum(1).mean() < 0.5: continue   # Aermel nimmt keine Rumpfgewichte
         t = neben[fi]; dd = np.linalg.norm(V[t] - np.array(loc), axis=1); w = 1 / np.maximum(dd, 1e-5); w /= w.sum()
-        W2[i] = w @ W[t]; n_m += 1; fest.add(int(i))
+        wn = w @ W[t]
+        if not am_arm[i]:   # Kragen unter dem weiten Aermel: nie Unterarm oder Hand (achsel_1515: Dreiecke vom Unterarm zum Rumpf)
+            wn[hand_k] = 0.0
+            if wn.sum() < 0.3: continue
+            wn /= wn.sum()
+        W2[i] = wn; n_m += 1; fest.add(int(i))
     W = W2
     # Uebergang: MIT_RING Reihen um die gedeckten Ecken weich angleichen (sonst zieht die Kante zwischen beiden Gewichten Dreiecke lang)
     reihe = {i: 0 for i in fest}; rand_ = list(fest)
@@ -585,7 +598,7 @@ if MIT_WEIT > 0:
             for j in NB[i]:
                 if j not in reihe: reihe[j] = r; neu_.append(j)
         rand_ = neu_
-    frei = [i for i in reihe if reihe[i] > 0]
+    frei = [i for i in reihe if reihe[i] > 0 and not am_arm[i]]   # Aermel nicht mitglaetten: sonst wandert Unterarm in die Achsel (achsel_1515)
     for _ in range(int(os.environ.get('MIT_GLATT', '40'))):
         if not frei: break
         W[frei] = np.array([W[NB[i]].mean(0) for i in frei])

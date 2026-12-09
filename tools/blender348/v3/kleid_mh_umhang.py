@@ -207,11 +207,16 @@ if LISTE and os.path.exists(LISTE):
             t = max(0.0, min(1.0, (h[0] - a).dot(b - a) / max((b - a).length_squared, 1e-9)))
             tief = max(tief, min(vor + 0.01, (h[0] - (a + (b - a) * t)).length - 0.005))
         D[i] = np.array(h[0] - h[1].normalized() * tief) - W[i]; n_d += 1
+# Tiefe je Ecke, ab der sie ins Netz _R geht: UMHANG_REST_RING Reihen, am Aermel (Ober-/Unterarm ueber die Haelfte) schon UMHANG_REST_ARM
+# (durchstich_1631 Mann mit Umhang, Stehen_2: Aermelansatz an der Schulter stach durch den Umhang, 22 statt hoechstens 21)
+arm_g = [g.index for g in kl.vertex_groups if 'upperarm' in g.name or 'lowerarm' in g.name]
+arm_w = np.array([sum(g.weight for g in v.groups if g.group in arm_g) for v in kl.data.vertices])
+grenz = np.where(arm_w > 0.5, int(os.environ.get('UMHANG_REST_ARM', '1')), int(os.environ.get('UMHANG_REST_RING', '2')))
 # Kontrolle: Umhangecken, die die fertige Kutte (mit Schluessel) in der Ruhelage noch deckt, und Kuttenecken, die der Umhang deckt
 P = W + D
-bk = BVHTree.FromPolygons([Vector(v) for v in P], [t for t in TRI if not all(ring[v] >= int(os.environ.get('UMHANG_REST_RING', '2')) for v in t)])
+bk = BVHTree.FromPolygons([Vector(v) for v in P], [t for t in TRI if not all(ring[v] >= grenz[v] for v in t)])
 rest_k = 0; rest_kap = 0; deck_f = set()
-SICHT = [t for t in TRI if not all(ring[v] >= int(os.environ.get('UMHANG_REST_RING', '2')) for v in t)]
+SICHT = [t for t in TRI if not all(ring[v] >= grenz[v] for v in t)]
 for runde in range(8):   # bis nichts Sichtbares (ausser der Kapuze) mehr eine Umhangecke deckt
     SICHT = [t for t in SICHT if tuple(t) not in deck_f]
     bk = BVHTree.FromPolygons([Vector(v) for v in P], SICHT)
@@ -235,7 +240,7 @@ sk.data.foreach_set('co', (B.reshape(-1, 3) + D @ Mi[:3, :3].T).ravel())
 UMHANG_REST_RING = int(os.environ.get('UMHANG_REST_RING', '2'))
 rest_n = ''
 if UMHANG_REST_RING > 0:
-    tief_f = [p.index for p in kl.data.polygons if all(ring[v] >= UMHANG_REST_RING for v in p.vertices) or tuple(p.vertices) in deck_f]
+    tief_f = [p.index for p in kl.data.polygons if all(ring[v] >= grenz[v] for v in p.vertices) or tuple(p.vertices) in deck_f]
     if tief_f:
         vorher_o = set(bpy.data.objects)
         bpy.ops.object.select_all(action='DESELECT'); kl.select_set(True); bpy.context.view_layer.objects.active = kl
