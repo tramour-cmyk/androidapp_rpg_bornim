@@ -26,9 +26,18 @@ nav .lang { color: var(--ink); } nav .lang a { color: var(--dim); }
 .game h3 { font-family: Garamond, serif; font-weight: 400; font-size: 22px; color: var(--ink); margin-bottom: 18px; }
 .game p { color: #d4cfc4; font-family: Garamond, serif; font-size: 20px; line-height: 1.55; }
 .badge { display: inline-block; margin-top: 26px; border: 1px solid var(--gold); color: var(--gold); padding: 10px 20px; border-radius: 6px; font-size: 15px; }
-.shots { position: relative; height: 420px; }
-.shots .wide { position: absolute; left: 0; top: 0; width: 62%; border: 1px solid var(--gold); border-radius: 6px; box-shadow: 0 20px 50px #000a; }
-.shots .phone { position: absolute; right: 0; top: 70px; width: 38%; border: 6px solid #05070a; border-radius: 22px; box-shadow: 0 20px 50px #000c; outline: 1px solid var(--gold); }
+.shots { position: relative; height: 300px; }
+.shots .wide { position: absolute; left: 0; top: 0; width: 68%; border: 1px solid var(--gold); border-radius: 6px; box-shadow: 0 20px 50px #000a; }
+.shots .phone { position: absolute; right: 0; top: 80px; width: 40%; border: 6px solid #05070a; border-radius: 22px; box-shadow: 0 20px 50px #000c; outline: 1px solid var(--gold); }
+.game p + p { margin-top: 12px; }
+a.badge:hover, a.badge:focus-visible { text-decoration: none; background: #f0b4291a; }
+.bilder { padding: 64px 0 72px; border-top: 1px solid var(--line); background: var(--bg); }
+.bilder h2 { font-family: Cinzel, serif; color: var(--gold); font-size: 32px; font-weight: 600; margin-bottom: 24px; }
+.raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.raster figure { margin: 0; }
+.raster img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 14px 34px #000a; }
+.raster figcaption { font-family: Garamond, serif; font-size: 17px; color: var(--dim); margin-top: 8px; }
+.bilder .stand { margin-top: 26px; color: var(--dim); font-size: 14px; }
 .pledge { display: flex; gap: 28px; margin-top: 22px; color: var(--dim); font-size: 14px; }
 .pledge span::before { content: "◆ "; color: var(--gold); font-size: 10px; vertical-align: 2px; }
 .tester { padding: 72px 0 80px; border-top: 1px solid var(--line); background: var(--bg); }
@@ -65,7 +74,9 @@ footer .r { margin-left: auto; display: flex; gap: 24px; }
   .hero { padding: 56px 0 44px; }
   .game .wrap { grid-template-columns: 1fr; gap: 28px; }
   .game h2 { font-size: 34px; }
-  .shots { height: 400px; order: -1; } .shots .wide { top: 0; } .shots .phone { top: 60px; width: 42%; }
+  .shots { height: 68vw; order: -1; } .shots .wide { top: 0; } .shots .phone { top: 22vw; width: 40%; }
+  .raster { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .bilder h2 { font-size: 26px; }
   .pledge { flex-wrap: wrap; gap: 6px 18px; }
   .text h1 { font-size: 28px; }
   .tester { padding: 52px 0 60px; } .tester h2 { font-size: 32px; } .tester .lockruf { font-size: 21px; }
