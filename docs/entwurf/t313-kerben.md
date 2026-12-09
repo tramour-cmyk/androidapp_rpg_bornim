@@ -1,11 +1,11 @@
 # Kampf · Build 313 · Version folgt · Testbuild Kerben im Spiel, Zurückweichen, Kampf lesbar
 E Kampf · Raum und Flucht (Handy 2.3) · 08.12., 19:40 · APK folgt
 
-Rot, bekannt, nicht melden: punkte_2147 (wird gesichtet); aus 312: biss_1284, biss_2071, wolf_mess_438, wege_15894, Wachsoldat Schild (drehteller_499), abstand_536 mit Namen
+Rot, bekannt, nicht melden (Lauf 48210221763): biss_1284, biss_2071, wolf_mess_438, wege_15894, dreh_2065, drehschritt_2199, pim_verband_842, punkte_2147; nur mit Kerben (Projektplan 2.3, sperren nicht): ablesen_2188, ausholen_1000, blick_2179, drehschritt_kurz_2199, wechsel_950, welt_548
 
-Gegengelesen: Chef 08.12., 19:25 über Sokrates („Die Prüffragen landen wie immer direkt im Testbuild … Ich lese nichts extra, also kein Entwurf zum Gegenlesen an mich“); Testbuild 313 von main auf sein Wort 08.12.; einen Prüfer gibt es nicht (CLAUDE.md 8).
+Gegengelesen: Chef 08.12., 19:25 über Sokrates („Die Prüffragen landen wie immer direkt im Testbuild … Ich lese nichts extra, also kein Entwurf zum Gegenlesen an mich“); Testbuild 313 aus dem Kerben-Zweig trotz roter Tests auf sein Wort 09.12., 07:44; einen Prüfer gibt es nicht (CLAUDE.md 8).
 
-Testbuild aus `claude/build-313` (Stand main). Neu seit 312: Die Kerben sind im ganzen Spiel an, nicht mehr nur im Probekampf. Zurückweichen über das Zeichen „Zurück“ am Daumen. Kampf lesbar: Planzeile über der Lebensleiste, Namen am Daumenmenü, Erklärfenster bei langem Druck, ohne Rasterknopf. Dazu misst „Weiter“ im Hauptmenü, wie lange der Ort braucht (4.5).
+Testbuild aus `claude/build-313` (Stand Kerben-Zweig `claude/kerben-an-1796726482`, noch nicht auf main). Neu seit 312: Die Kerben sind im ganzen Spiel an, nicht mehr nur im Probekampf. Zurückweichen über das Zeichen „Zurück“ am Daumen. Kampf lesbar: Planzeile über der Lebensleiste, Namen am Daumenmenü, Erklärfenster bei langem Druck, ohne Rasterknopf. Dazu misst „Weiter“ im Hauptmenü, wie lange der Ort braucht (4.5).
 
 Ein Weg: über Build 312 installieren; im Reiter „Test“ je Zeile → „Lage herstellen“.
 
