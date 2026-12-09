@@ -145,6 +145,28 @@ Alle CC0 1.0, Lizenz auf der Quellseite geprüft am 11.10.2026. Laden mit `tools
 | boss | `boss_fantasy_choir2` | Fantasy Choir 2 | cesisco | https://opengameart.org/content/fantasy-choir-3-orchestral-pieces |
 | Rückkehr Amulett (37a, noch ungenutzt) | `boss_ancient_legend` | The Ancient Legend | vitalezzz | https://opengameart.org/content/the-ancient-legend |
 
+### 4.6 Musik je Tageszeit (Chef 09.12., Auswahl aus Hörproben A–D)
+
+Alle CC0 1.0, Lizenz auf der Quellseite geprüft am 09.12.2026 (Forest Whisper zusätzlich readme.txt im Paket, nicht genommen). Laden mit `tools/klang/musik_holen.sh`, bauen mit `musik_bauen.py`. Zuordnung je Tageszeit in `godot/daten/klang/musik_tageszeit.json`. Gehört, nicht genommen: Wooden Inn, Medieval Theme, Forest Exploration, Forest Whisper Theme, Lonely Night, Night Prowler.
+
+| Lage | Name | Stück | Urheber | Quelle |
+|---|---|---|---|---|
+| dorf Tag (nur Marktzeit) | `dorf_market_day` | Medieval: Market Day | RandomMind | https://opengameart.org/content/medieval-market-day |
+| dorf Tag | `dorf_harvest_season` | Medieval: Harvest Season | RandomMind | https://opengameart.org/content/medieval-harvest-season |
+| dorf Tag | `dorf_rejoicing` | Medieval: Rejoicing | RandomMind | https://opengameart.org/content/medieval-rejoicing |
+| dorf Tag | `dorf_kings_feast` | Medieval: King's Feast | RandomMind | https://opengameart.org/content/medieval-kings-feast |
+| dorf Tag | `dorf_tavern` | Tavern | yd | https://opengameart.org/content/tavern-0 |
+| dorf Nacht | `dorf_old_tower_inn` | Medieval: The Old Tower Inn | RandomMind | https://opengameart.org/content/medieval-the-old-tower-inn |
+| dorf Nacht | `dorf_rising_moon` | Fantasy: Rising Moon | RandomMind | https://opengameart.org/content/fantasy-rising-moon |
+| wald Tag | `wald_exploration` | Medieval: Exploration | RandomMind | https://opengameart.org/content/medieval-exploration |
+| wald Tag | `wald_winged_forest` | The Winged Forest | tsorthan-grove | https://opengameart.org/content/the-winged-forest |
+| wald Tag | `wald_shades_of_a_forest` | Shades of a Forest | tsorthan-grove | https://opengameart.org/content/shades-of-a-forest |
+| wald Tag | `wald_forest_of_no_memory` | The Forest of No Memory | tsorthan-grove | https://opengameart.org/content/the-forest-of-no-memory |
+| wald Tag | `wald_midnights_dream` | A Midnight's Dream | tsorthan-grove | https://opengameart.org/content/a-midnights-dream |
+| wald Nacht | `wald_moonlit_lullaby` | Moonlit Lullaby for the Lost | tsorthan-grove | https://opengameart.org/content/moonlit-lullaby-for-the-lost |
+| wald Nacht | `wald_iremos_forest` | Iremo's Forest Theme (Loop) | beardalaxy | https://opengameart.org/content/iremos-forest-theme-loop |
+| hoehle | `hoehle_moongate` | Moongate | tsorthan-grove | https://opengameart.org/content/moongate |
+
 ## 83c Scharren, zweiter Versuch (15.10., im Spiel: Strohbesen, `hen_scratch_1–4`)
 
 BigSoundBank, Joseph Sardin, CC0 (https://bigsoundbank.com, Lizenz auf der Seite: CC0): 0163 „Straw broom“ (Strohbesen), 0137 „Feet in leaves“ (Füße im Laub). Schnitte in `scharren.py`.

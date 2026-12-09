@@ -1,0 +1,12 @@
+{
+  "_": "4.6 Musik je Tageszeit (Chef 09.12., Hörproben A–D und Antworten 15:07): Szene -> Stücke am Tag und in der Nacht (Nacht wie die Wildlaute, klang.gd NACHT_AB). Szenen ohne Eintrag (Höhle, Kampf, Boss, Titel, Sieg, Ende) spielen alle Stücke ihrer Vorsilbe. Ein Stück unter „nur_bei“ spielt nur, solange laut Tagesablauf (karten.json) jemand diese Tätigkeit hat: Market Day nur, solange Bram am Stand steht.",
+  "VILLAGE": {
+    "tag": ["dorf_minstrel_dance", "dorf_lament", "dorf_tavern", "dorf_harvest_season", "dorf_rejoicing", "dorf_kings_feast", "dorf_market_day"],
+    "nacht": ["dorf_lament", "dorf_small_fire", "dorf_old_tower_inn", "dorf_rising_moon"]
+  },
+  "FOREST": {
+    "tag": ["wald_beautiful_forest", "wald_adventurers_path", "wald_eternal_light", "wald_winged_forest", "wald_shades_of_a_forest", "wald_forest_of_no_memory", "wald_midnights_dream", "wald_exploration"],
+    "nacht": ["wald_dark_forest", "wald_dark_woods", "wald_moonlit_lullaby", "wald_iremos_forest"]
+  },
+  "nur_bei": {"dorf_market_day": "stand"}
+}

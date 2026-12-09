@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lädt die Musikstücke und Klangflächen für Thema 28 (alle CC0 1.0, Lizenz geprüft 11.10.2026; Quellen in tools/klang/QUELLEN.md).
+# Lädt die Musikstücke und Klangflächen für Thema 28 und 4.6 (alle CC0 1.0, Lizenz geprüft 11.10.2026, 4.6 am 09.12.2026; Quellen in tools/klang/QUELLEN.md).
 # Aufruf: tools/klang/musik_holen.sh <leerer Ordner außerhalb des Repositorys>. Der Name beginnt mit der Lage (grund = Klangfläche Höhle).
 set -euo pipefail
 D="${1:?Zielordner fehlt}"; mkdir -p "$D"; cd "$D"
@@ -43,5 +43,20 @@ boss_fall_of_nightmares.wav Fall%20of%20Nightmares%20%5Borchestral%5D_mastered.w
 boss_fantasy_choir1.mp3 Fantasy%20Choir%201.mp3
 boss_fantasy_choir2.mp3 Fantasy%20Choir%202.mp3
 boss_ancient_legend.mp3 the_ancient_legend_2.mp3
+dorf_market_day.mp3 Market_Day.mp3
+dorf_harvest_season.mp3 harvestseason_2.mp3
+dorf_kings_feast.mp3 Kings_Feast_0.mp3
+dorf_rejoicing.mp3 Rejoicing_0.mp3
+dorf_tavern.ogg Tavern_0.ogg
+dorf_old_tower_inn.mp3 The_Old_Tower_Inn.mp3
+dorf_rising_moon.mp3 Rising_Moon_0.mp3
+wald_exploration.mp3 Exploration_0.mp3
+wald_winged_forest.mp3 the_winged_forest.mp3
+wald_shades_of_a_forest.flac shades_of_a_forest.flac
+wald_forest_of_no_memory.wav the_forest_of_no_memory.wav
+wald_midnights_dream.flac a_midnights_dream.flac
+wald_moonlit_lullaby.flac moonlit_lullaby_for_the_lost.flac
+wald_iremos_forest.ogg iremos_forest_in_game.ogg
+hoehle_moongate.flac moongate.flac
 L
 echo "fertig: $D"
