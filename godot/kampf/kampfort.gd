@@ -227,6 +227,7 @@ func _ready() -> void:
 		fig.setup(f, self)
 		add_child(fig)
 		figures[f.id] = fig
+		ebene_platz[f.id] = f.place     # wechsel_950 mit Kerben: der Tausch kann die erste Meldung mit Plätzen sein, das Bild kennt den Platz vom Aufbau
 	shown = _state_now()
 	for fig in figures.values():
 		fig.snap_to(_spot_pos(fig.fighter, shown.places[fig.fighter.id]))
