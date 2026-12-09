@@ -964,9 +964,14 @@
       "marke": "kl.erster_kampf"
     },
     "tip.kerben": {
-      "de": "Deine Kerben für diesen Zug, drei leere Plätze. Jeder Schlag, Schuss, Zauber oder Trank schlägt eine, ebenso das Lösen aus dem Nahkampf und je {arena.kerbe_weg_schritte} Schritte über deinen freien Schritt hinaus; schwere Kampfhandlungen und große Zauber schlagen zwei. Was übrig bleibt, vertieft deinen Schlag oder wartet in einer Haltung auf den Gegner. Ungenutzte Kerben verstreichen.",
-      "en": "Your notches for this turn, three empty places. Every blow, shot, spell or potion cuts one, and so do breaking away from close combat and every {arena.kerbe_weg_schritte} steps beyond your free step; heavy combat moves and great spells cut two. What is left deepens your blow or waits in a stance for the foe. Unused notches lapse.",
+      "de": "Deine Kerben für diesen Zug, drei leere Plätze. Jeder Schlag, Schuss, Zauber oder Trank schlägt eine, ebenso das Lösen aus dem Nahkampf und je {arena.kerbe_weg_schritte} Schritte über deinen freien Schritt hinaus; schwere Kampfhandlungen und große Zauber schlagen zwei. Was übrig bleibt, vertieft deinen Schlag oder wartet in einer Reaktion auf den Gegner. Ungenutzte Kerben verstreichen.",
+      "en": "Your notches for this turn, three empty places. Every blow, shot, spell or potion cuts one, and so do breaking away from close combat and every {arena.kerbe_weg_schritte} steps beyond your free step; heavy combat moves and great spells cut two. What is left deepens your blow or waits in a reaction for the foe. Unused notches lapse.",
       "marke": "1267.tip.kerben (geändert, Chef 08.12., 17:17)"
+    },
+    "tip.ziffern": {
+      "de": "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner antippst.",
+      "en": "This is the order in which everyone strikes if you tap a foe now.",
+      "marke": "1267.tip.ziffern"
     },
     "tip.vertiefen": {
       "de": "Jede Kerbe hier macht deinen Schlag oder Schuss in diesem Zug härter. Sie wartet dann nicht mehr auf den Gegner.",

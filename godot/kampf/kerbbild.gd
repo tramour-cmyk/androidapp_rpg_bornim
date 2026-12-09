@@ -59,6 +59,7 @@ var schnitte := {}        # „Kennung:Platz“ -> [Beginn, tief, gespielt]: fri
 var _stand := {}          # „Kennung:Platz“ -> geschlagen im letzten Bild (der erste Blick schlägt nichts)
 var druck_t0 := 0
 var druck_p := Vector2.INF
+var ziffer_rects := []    # Kampf lesbar: Rect2 der Ziffern der Schlagfolge (langer Druck: [1267.tip.ziffern], Chef 09.12., 13:42)
 var holz_rects := {}      # Kampf lesbar: Kennung -> Rect2 der Kerben am Fuß (langer Druck: [1267.tip.kerben])
 ## Kampf lesbar: Texte mit „entwurf“ (texte.json „kerben“) zeigt das Spiel erst nach dem Wort des Chefs; nur Bildläufe setzen das
 static var zeige_entwurf := false
@@ -315,6 +316,7 @@ func zeichnen_oben(sr: Rect2) -> void:
 	_ziehen_zeichnen(t)
 	_sinken_zeichnen(t)
 	var wer = waehlender()
+	ziffer_rects.clear()
 	if wer != null:
 		_menue(sr, wer)
 		if offen:
@@ -640,6 +642,9 @@ func tip_an(p: Vector2) -> String:
 	for art: Variant in symbol_rects:
 		if (symbol_rects[art] as Rect2).has_point(p):
 			return text("tip." + ("vertiefen" if art == NACH else String(art)))
+	for r: Rect2 in ziffer_rects:
+		if r.grow(8 * ui.dp).has_point(p):
+			return text("tip.ziffern")
 	for id: Variant in holz_rects:
 		if (holz_rects[id][0] as Rect2).has_point(p):
 			var s := text("tip.kerben")
@@ -671,7 +676,9 @@ func _vorschau(f) -> void:
 		var at := Vector2(kopf.x + ui._tall(fig) * 0.32, kopf.y + 4 * ui.dp)
 		if OS.get_environment("DBG9307") != "":
 			print("VORSCHAU %s %s kopf %s fuss %s pos %s" % [id, text, kopf, ui._foot(fig), fig.position])
-		ui.overlay.draw_rect(Rect2(at.x - 4 * ui.dp, at.y - fs * 0.85, w + 8 * ui.dp, fs * 1.1), Color(0, 0, 0, 0.55))
+		var feld := Rect2(at.x - 4 * ui.dp, at.y - fs * 0.85, w + 8 * ui.dp, fs * 1.1)
+		ziffer_rects.append(feld)
+		ui.overlay.draw_rect(feld, Color(0, 0, 0, 0.55))
 		ui.overlay.draw_string(ui.font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZIFFER)
 
 
