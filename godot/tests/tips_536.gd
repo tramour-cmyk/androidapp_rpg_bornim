@@ -78,7 +78,10 @@ func _lauf() -> void:
 		_touch(c, false)
 		for i in 3:
 			await process_frame
-		_soll(ui.tip.visible and ui.tip.text == Tips.ATTACK[0], "lang auf Angriff: Hinweis „%s…“" % ui.tip.text.left(40))
+		# Ida Kampftexte (Chef 09.12., 17:14: „ja zu 4“): mit Kerben [1267.tip.angriff] aus texte.json „kerben“, sonst wie bisher
+		var soll_a: String = ui.kerbe.text("tip.angriff") if kf.mars.kerbe and ui.kerbe != null else Tips.ATTACK[0]
+		_soll(soll_a != "" and (not kf.mars.kerbe or soll_a.contains("zu dem der Weg frei ist")), "Angriffstext mit Kerben ist [1267.tip.angriff]")
+		_soll(ui.tip.visible and ui.tip.text == soll_a, "lang auf Angriff: Hinweis „%s…“" % ui.tip.text.left(40))
 		_soll(ui.pick == vorher and not kf.busy, "lang auf Angriff greift nicht an (Auswahl %s, busy %s)" % [ui.pick, kf.busy])
 	ui.tip_schliessen()
 	# 2) kurz auf „Abwehr“ wirkt
