@@ -1,11 +1,11 @@
 # Kampf · Build 313 · Version folgt · Testbuild Kerben im Spiel, Zurückweichen, Kampf lesbar
-E Kampf · Raum und Flucht (Handy 2.3) · 09.12., 08:25 · [APK bornim-godot-apk-rot aus Lauf 48210221763 (rot an bekannten und Lagetests)](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/48210221763/artifacts/16243293721)
+E Kampf · Raum und Flucht (Handy 2.3) · 09.12., 08:30 · APK folgt
 
 Rot, bekannt, nicht melden (Lauf 48210221763): biss_1284, biss_2071, wolf_mess_438, wege_15894, dreh_2065, drehschritt_2199, pim_verband_842, punkte_2147; nur mit Kerben (Projektplan 2.3, sperren nicht): ablesen_2188, ausholen_1000, blick_2179, drehschritt_kurz_2199, wechsel_950, welt_548
 
-Gegengelesen: Chef 08.12., 19:25 über Sokrates („Die Prüffragen landen wie immer direkt im Testbuild … Ich lese nichts extra, also kein Entwurf zum Gegenlesen an mich“); Testbuild 313 aus dem Kerben-Zweig trotz roter Tests auf sein Wort 09.12., 07:44; einen Prüfer gibt es nicht (CLAUDE.md 8).
+Gegengelesen: Chef 08.12., 19:25 über Sokrates („Die Prüffragen landen wie immer direkt im Testbuild … Ich lese nichts extra, also kein Entwurf zum Gegenlesen an mich“); Testbuild 313 aus dem Kerben-Zweig trotz roter Tests auf sein Wort 09.12., 07:44, neu gebaut mit den Fragen im Reiter „Test“ auf sein Wort 09.12., 08:25; einen Prüfer gibt es nicht (CLAUDE.md 8).
 
-Testbuild ist die APK aus Lauf 48210221763 (Kerben-Zweig 081cf27, noch nicht auf main; Chef 09.12., 08:1x: kein neuer Lauf). Im Reiter „Test“ steht darin noch die Prüfliste 312; die Zeilen 313 gelten aus dieser Datei, die Lagen von Hand im Reiter „Test“ (Probekampf, Tasche, Zug). Neu seit 312: Die Kerben sind im ganzen Spiel an, nicht mehr nur im Probekampf. Zurückweichen über das Zeichen „Zurück“ am Daumen. Kampf lesbar: Planzeile über der Lebensleiste, Namen am Daumenmenü, Erklärfenster bei langem Druck, ohne Rasterknopf. Dazu misst „Weiter“ im Hauptmenü, wie lange der Ort braucht (4.5).
+Testbuild aus `claude/build-313` (Stand Kerben-Zweig, noch nicht auf main; Chef 09.12., 08:25: Fragen im Testbuild). Neu seit 312: Die Kerben sind im ganzen Spiel an, nicht mehr nur im Probekampf. Zurückweichen über das Zeichen „Zurück“ am Daumen. Kampf lesbar: Planzeile über der Lebensleiste, Namen am Daumenmenü, Erklärfenster bei langem Druck, ohne Rasterknopf. Dazu misst „Weiter“ im Hauptmenü, wie lange der Ort braucht (4.5).
 
 Ein Weg: über Build 312 installieren; im Reiter „Test“ je Zeile → „Lage herstellen“.
 
