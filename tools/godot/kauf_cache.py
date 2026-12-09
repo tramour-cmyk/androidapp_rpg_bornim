@@ -349,6 +349,7 @@ def _fern(muster):
     r = git('ls-remote', url(), muster, capture_output=True, check=False)
     if r.returncode != 0:
         print('KAUF-CACHE Abfrage misslungen (Exit %d), gilt als kein Treffer' % r.returncode, r.stderr.strip()[-200:], flush=True)
+        print('::warning::Kauf-Cache: Abfrage der Zweige misslungen (Exit %d), alles wird neu gebaut (über 10 Minuten)' % r.returncode, flush=True)  # Chef 09.12., 18:57
         return None
     return dict((z.split('\t')[1], z.split('\t')[0]) for z in r.stdout.splitlines() if '\t' in z)
 

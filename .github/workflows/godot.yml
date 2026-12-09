@@ -129,7 +129,7 @@ jobs:
         run: |
           python3 -c "import yaml" 2> /dev/null || python3 -m pip install -q pyyaml   # vor setup-python: System-Python
           # 1111 (Diogenes D191.1): cache=neu übergeht jeden Treffer, baut voll, vergleich prüft danach die vorher abgelegten Zweige
-          python3 tools/godot/kauf_cache.py pruefen --env $GITHUB_ENV $([ "${{ github.event.inputs.cache }}" = neu ] && echo --neu) || true
+          python3 tools/godot/kauf_cache.py pruefen --env $GITHUB_ENV $([ "${{ github.event.inputs.cache }}" = neu ] && echo --neu) || { rc=$?; [ $rc -le 1 ] || echo "::warning::Kauf-Cache: Prüfung abgestürzt (Exit $rc), alles wird neu gebaut (über 10 Minuten)"; }   # Chef 09.12., 18:57: Ausfall sichtbar; Exit 1 heißt nur „ein Block wird gebaut“
       # 804 (Chef 09.11., 21:12): Grass & Wind Kit v1.0.1 (REEBOO, gekauft, stufe1) fuers Gras im Dorf und Wald (skripte/grasbausatz.gd);
       # die Lizenz verbietet die Weitergabe der Dateien: nie ins Repo (godot/.gitignore), nie als Artefakt, nur in den Bau. Nur, was das
       # Spiel braucht (Netze, Vorlagen, Shader, Wind), ohne Editor-Plugin, Demo und Szenen; dazu das Autoload GrassWind und die globalen
