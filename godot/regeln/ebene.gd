@@ -30,6 +30,7 @@ class Figur:
 
 
 var figuren: Array = []
+var _liste_schutz := Mutex.new()     # Fund 5 Berta (09.12.): _sync tauscht figuren im Faden der Regeln, finde liest im Bild
 var hindernisse: Array = []     # {"p": Vector2, "r": float} oder {"vieleck": PackedVector2Array}, dazu weg, schuss, deckung, hoehe
 var rand := PackedVector2Array()
 var rng := RandomNumberGenerator.new()
@@ -54,7 +55,8 @@ static func W() -> Dictionary:
 
 
 ## Figur aus dem Modell [key] (kapsel_je_art; Kit ohne eigene Form wie kit_wie; Art mit Kits ohne Kit: arena.gd kapsel_von)
-func neu(id: String, seite: String, key: String, p: Vector2, blick := INF) -> Figur:
+## [liste]: dahin statt in figuren (_sync baut im Faden eine neue Liste, Fund 5 Berta 09.12.)
+func neu(id: String, seite: String, key: String, p: Vector2, blick := INF, liste: Variant = null) -> Figur:
 	var A := W()
 	var f := Figur.new()
 	f.id = id
@@ -77,7 +79,7 @@ func neu(id: String, seite: String, key: String, p: Vector2, blick := INF) -> Fi
 		f.setzt_ab = not art in _stur_arten()
 	f.p = p
 	f.blick = blick if blick != INF else (0.0 if seite == "PARTY" else PI)
-	figuren.append(f)
+	(figuren if liste == null else liste as Array).append(f)
 	return f
 
 
@@ -107,7 +109,10 @@ func aufstellen(f: Figur) -> float:
 
 
 func finde(id: String) -> Figur:
-	for f: Figur in figuren:
+	_liste_schutz.lock()
+	var liste := figuren     # eigener Verweis: ein Tausch in _sync lässt diese Liste unberührt
+	_liste_schutz.unlock()
+	for f: Figur in liste:
 		if f.id == id:
 			return f
 	return null
@@ -663,19 +668,24 @@ var blick_sync := {}     # Blick je Figur beim letzten _sync (2188.4 Sichtung: s
 func _sync() -> void:
 	for f: Figur in figuren:
 		blicke[f.id] = f.blick
-	figuren.clear()
+	# Fund 5 Berta (09.12.): _sync läuft im Faden der Regeln (kampfort.gd _run), das Bild liest figuren zugleich (figur.gd
+	# _ebene_form); darum die neue Liste erst bauen und dann tauschen, nie die gelesene leeren oder füllen
+	var bau: Array = []
 	for x: Variant in mars.all:
 		if not x.standing():
 			continue
 		var key := Arena.modell(x)
 		if key == "":
 			key = "held:FIGHTER:longsword" if x.monster == null else ""
-		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))))
+		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)
 		f.denkweise = Arena.denkweise(x)
 		blick_sync[f.id] = f.blick
+	_liste_schutz.lock()
+	figuren = bau
+	_liste_schutz.unlock()
 
 
 func _zurueck() -> void:
