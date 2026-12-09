@@ -271,8 +271,9 @@ func _ready() -> void:
 	Zurueck.melde(full_log, func(): _show_full_log(false))     # 833 A, 549a: Android-Zurück schließt den Bericht (nur offen)
 	root.add_child(full_log)
 	_stil_833()
-	# 836 (Homer 830): einmal je Spielstand, nicht in jedem Kampf (seen_rows setzte niemand); Proben ohne Spielstand je Kampf
-	if not kampfort.flaggen.has(HINWEIS_REIHE):
+	# 836 (Homer 830) „Nahkampf erreicht nur die vordere Reihe.“ entfällt (Chef 09.12., 14:15): die Arena hat keine Reihen mehr; ein Tipp
+	# auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht (kerbbild.gd tippen, [kl.nicht_heran])
+	if not kampfort.mars.arena_an and not kampfort.flaggen.has(HINWEIS_REIHE):
 		log_line(t("Nahkampf erreicht nur die vordere Reihe.", "Melee reaches only the front row."))
 		kampfort.flaggen[HINWEIS_REIHE] = true
 
@@ -1139,7 +1140,7 @@ func _build_orders() -> void:
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr
-				low = [_button(t("Haltung", "Stance"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true, _kerb_tip("tip.haltung", []))]
+				low = [_button(kerbe.text("name.reaktion"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true, _kerb_tip("tip.reaktion", []))]     # Chef 09.12., 11:49: „Ja zu Reaktion“
 			# 296.2: fliehen wie im klassischen Kampf, nie vor einem Boss
 			if not m.all.any(func(x): return x.side == "FOES" and x.boss()):
 				low.append(_button(t("Flucht", "Run"), not matt and m.can_flee(f), func(): k.order(["flee"]), false, true))

@@ -15,6 +15,7 @@ extends RefCounted
 ## Langes Drücken bleibt die Erklärung (536): der Tipp gilt erst beim Loslassen, und nur, wenn er kürzer war.
 
 const Kerbe = preload("res://regeln/kerbe.gd")
+const Arena = preload("res://regeln/arena.gd")
 const Figur = preload("res://kampf/figur.gd")
 
 const GOLD := Color("#B59A6A")                  # kampf_ui GOLD: Rand einer geschlagenen Kerbe
@@ -59,6 +60,7 @@ var schnitte := {}        # „Kennung:Platz“ -> [Beginn, tief, gespielt]: fri
 var _stand := {}          # „Kennung:Platz“ -> geschlagen im letzten Bild (der erste Blick schlägt nichts)
 var druck_t0 := 0
 var druck_p := Vector2.INF
+var ziffer_rects := []    # Kampf lesbar: Rect2 der Ziffern der Schlagfolge (langer Druck: [1267.tip.ziffern], Chef 09.12., 13:42)
 var holz_rects := {}      # Kampf lesbar: Kennung -> Rect2 der Kerben am Fuß (langer Druck: [1267.tip.kerben])
 ## Kampf lesbar: Texte mit „entwurf“ (texte.json „kerben“) zeigt das Spiel erst nach dem Wort des Chefs; nur Bildläufe setzen das
 static var zeige_entwurf := false
@@ -315,6 +317,7 @@ func zeichnen_oben(sr: Rect2) -> void:
 	_ziehen_zeichnen(t)
 	_sinken_zeichnen(t)
 	var wer = waehlender()
+	ziffer_rects.clear()
 	if wer != null:
 		_menue(sr, wer)
 		if offen:
@@ -640,6 +643,9 @@ func tip_an(p: Vector2) -> String:
 	for art: Variant in symbol_rects:
 		if (symbol_rects[art] as Rect2).has_point(p):
 			return text("tip." + ("vertiefen" if art == NACH else String(art)))
+	for r: Rect2 in ziffer_rects:
+		if r.grow(8 * ui.dp).has_point(p):
+			return text("tip.ziffern")
 	for id: Variant in holz_rects:
 		if (holz_rects[id][0] as Rect2).has_point(p):
 			var s := text("tip.kerben")
@@ -671,7 +677,18 @@ func _vorschau(f) -> void:
 		var at := Vector2(kopf.x + ui._tall(fig) * 0.32, kopf.y + 4 * ui.dp)
 		if OS.get_environment("DBG9307") != "":
 			print("VORSCHAU %s %s kopf %s fuss %s pos %s" % [id, text, kopf, ui._foot(fig), fig.position])
-		ui.overlay.draw_rect(Rect2(at.x - 4 * ui.dp, at.y - fs * 0.85, w + 8 * ui.dp, fs * 1.1), Color(0, 0, 0, 0.55))
+		var feld := Rect2(at.x - 4 * ui.dp, at.y - fs * 0.85, w + 8 * ui.dp, fs * 1.1)
+		# Kampf lesbar (Chef 09.12., 14:15): die Ziffern zweier Figuren überlappen sich nicht; ein späteres Feld weicht nach oben aus
+		var weiter := true
+		while weiter:
+			weiter = false
+			for r: Rect2 in ziffer_rects:
+				if r.grow(1.0 * ui.dp).intersects(feld):
+					feld.position.y = r.position.y - feld.size.y - 2.0 * ui.dp
+					weiter = true
+		at.y = feld.position.y + fs * 0.85
+		ziffer_rects.append(feld)
+		ui.overlay.draw_rect(feld, Color(0, 0, 0, 0.55))
 		ui.overlay.draw_string(ui.font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZIFFER)
 
 
@@ -707,13 +724,40 @@ func tippen(p: Vector2) -> bool:
 		offen = not offen
 		ui.refresh()
 		return true
-	for g in m.targets(f):
+	var ziele: Array = m.targets(f)
+	for g in ziele:
 		var fig = k.figures.get(g.id)
 		if fig != null and fig.visible and not fig.down and _trifft(fig, p):
 			offen = false
 			k.order(["KERBE", plan(f, g.id)])
 			return true
+	# Kampf lesbar (Chef 09.12., 14:15): ein Tipp auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht
+	for g in m.gk.gegner():
+		var fig = k.figures.get(g.id)
+		if ziele.has(g) or fig == null or not fig.visible or fig.down or not _trifft(fig, p):
+			continue
+		var vorn = _davor(f, g)
+		if vorn != null:
+			ui.log_line(text("nicht_heran").replace("{ziel}", g.name(ui.lang)).replace("{vorn}", vorn.name(ui.lang)))
+			ui.refresh()
+		return true
 	return false
+
+
+## Wer den Weg von [f] zu [t] versperrt (Anzeige zu Arena.frei, dieselbe Prüfung): der Nächste auf der Strecke, sonst null
+func _davor(f, t):
+	var m = _m()
+	var a: Vector2 = Arena.punkt(m, f)
+	var b: Vector2 = Arena.punkt(m, t)
+	var best = null
+	for x in m.all:
+		if x == f or x == t or x.side != t.side or not x.standing():
+			continue
+		var c: Vector2 = Arena.punkt(m, x)
+		if c.distance_to(Geometry2D.get_closest_point_to_segment(c, a, b)) < Arena.umriss(x) + Arena.umriss(f) - Arena.GLEICH:
+			if best == null or c.distance_to(a) < Arena.punkt(m, best).distance_to(a):
+				best = x
+	return best
 
 
 func _trifft(fig, p: Vector2) -> bool:

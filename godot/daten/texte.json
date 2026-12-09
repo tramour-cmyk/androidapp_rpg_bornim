@@ -964,9 +964,14 @@
       "marke": "kl.erster_kampf"
     },
     "tip.kerben": {
-      "de": "Deine Kerben für diesen Zug, drei leere Plätze. Jeder Schlag, Schuss, Zauber oder Trank schlägt eine, ebenso das Lösen aus dem Nahkampf und je {arena.kerbe_weg_schritte} Schritte über deinen freien Schritt hinaus; schwere Kampfhandlungen und große Zauber schlagen zwei. Was übrig bleibt, vertieft deinen Schlag oder wartet in einer Haltung auf den Gegner. Ungenutzte Kerben verstreichen.",
-      "en": "Your notches for this turn, three empty places. Every blow, shot, spell or potion cuts one, and so do breaking away from close combat and every {arena.kerbe_weg_schritte} steps beyond your free step; heavy combat moves and great spells cut two. What is left deepens your blow or waits in a stance for the foe. Unused notches lapse.",
+      "de": "Deine Kerben für diesen Zug, drei leere Plätze. Jeder Schlag, Schuss, Zauber oder Trank schlägt eine, ebenso das Lösen aus dem Nahkampf und je {arena.kerbe_weg_schritte} Schritte über deinen freien Schritt hinaus; schwere Kampfhandlungen und große Zauber schlagen zwei. Was übrig bleibt, vertieft deinen Schlag oder wartet in einer Reaktion auf den Gegner. Ungenutzte Kerben verstreichen.",
+      "en": "Your notches for this turn, three empty places. Every blow, shot, spell or potion cuts one, and so do breaking away from close combat and every {arena.kerbe_weg_schritte} steps beyond your free step; heavy combat moves and great spells cut two. What is left deepens your blow or waits in a reaction for the foe. Unused notches lapse.",
       "marke": "1267.tip.kerben (geändert, Chef 08.12., 17:17)"
+    },
+    "tip.ziffern": {
+      "de": "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner antippst.",
+      "en": "This is the order in which everyone strikes if you tap a foe now.",
+      "marke": "1267.tip.ziffern"
     },
     "tip.vertiefen": {
       "de": "Jede Kerbe hier macht deinen Schlag oder Schuss in diesem Zug härter. Sie wartet dann nicht mehr auf den Gegner.",
@@ -978,10 +983,11 @@
       "en": "If a foe advances on you, you shoot first, once for each waiting notch. Weaker than your own shot until you wield the weapon as a Journeyman, and never critical.",
       "marke": "1267.tip.wachschuss"
     },
-    "tip.haltung": {
-      "de": "Du schlägst nicht und legst alle Kerben in eine Haltung: die, die du am Daumen gewählt hast, sonst Wehr. Sie wartet bis zu deinem nächsten Zug; was bis dahin nicht ausgelöst hat, verstreicht.",
-      "en": "You do not strike and put all your notches into a stance: the one you chose at your thumb, otherwise Guard. It waits until your next turn; whatever has not been triggered by then lapses.",
-      "marke": "1267.tip.haltung"
+    "name.reaktion": {"de":"Reaktion","en":"Reaction","marke":"1267.name.reaktion"},
+    "tip.reaktion": {
+      "de": "Du greifst nicht an, und deine Kerben warten bis zu deinem nächsten Zug auf den Gegner.",
+      "en": "You do not attack, and your notches wait for the foe until your next turn.",
+      "marke": "1267.tip.reaktion"
     },
     "tip.goldkerbe": {
       "de": "Einmal je Kampf, ab Heldenstufe {kerbe.gold_ab_stufe}: nach einem perfekten Ring oder wenn dein Leben unter {kerbe.gold_unter_leben|prozent} fällt, hast du im nächsten Zug eine vierte Kerbe.",
@@ -1007,6 +1013,11 @@
       "de": "Du löst dich aus dem Nahkampf und trittst zurück. Das Lösen kostet eine Kerbe. Einen neuen freien Schritt gibt es dafür nicht: hast du deinen noch nicht gegangen, trittst du mit ihm zurück; je {arena.kerbe_weg_schritte} Schritte darüber hinaus kosten eine weitere Kerbe. Ein schneller Gegner setzt dir nach und schlägt, mit Ring, außer du stehst in Wehr.",
       "en": "You break away from close combat and step back. Breaking away costs one notch. It gives you no new free step: if you have not taken yours yet, you step back with it; every {arena.kerbe_weg_schritte} steps beyond cost one more notch. A fast foe follows and strikes, with a ring, unless you are on Guard.",
       "marke": "1353.tip.loesen (geändert, Chef 08.12., 17:17); am Zeichen „zurück“"
+    },
+    "nicht_heran": {
+      "de": "{ziel} ist hinter {vorn}, du kommst nicht heran.",
+      "en": "{ziel} is behind {vorn}; you cannot get through.",
+      "marke": "kl.nicht_heran"
     }
   }
 }

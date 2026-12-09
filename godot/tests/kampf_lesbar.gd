@@ -100,10 +100,37 @@ func _lauf() -> void:
 			continue
 		var nah: bool = kf.mars.gk.gegner().any(func(g): return g.standing() and kf.mars.gk.ab(g, f) == Kerbe.NAH)
 		_pruef(nah, "Zug 2: der Held steht nah")
+		# Chef 09.12., 11:49 („Ja zu Reaktion“): der Knopf heißt Reaktion und erklärt sich in einem Satz
+		var rk: Array = kf.ui.find_children("*", "Button", true, false).filter(func(x): return (x as Button).is_visible_in_tree() and (x as Button).text == "REAKTION")
+		var rt: Array = kf.ui._kerb_tip("tip.reaktion", [])
+		_pruef(rk.size() == 1 and rt.size() == 2 and String(rt[0]) == "Du greifst nicht an, und deine Kerben warten bis zu deinem nächsten Zug auf den Gegner."
+			and String(rt[1]).begins_with("You do not attack"), "Knopf REAKTION mit Hilfetext (%d Knöpfe) %s" % [rk.size(), str(rt)])
+		if rk.size() == 1:
+			kf.ui.show_tip(String(rt[0]))
+			await _warte(3)
+			await _knips("0-reaktion")
+			kf.ui.tip.visible = false
+			kf.ui.tip_offen = false
+			await _warte(2)
 		_pruef(not _warnt(K), "ohne Lösen keine Warnung")
 		await _tipp(_auf(kf.figures[f.id]))
 		await _warte(3)
 		_pruef(K.text("name.gegenschlag") == "Gegenschlag" and K.symbol_rects.has(Kerbe.GEGENSCHLAG), "Name am Zeichen Gegenschlag")
+		# Chef 09.12., 13:42: die Ziffern der Schlagfolge erklären sich bei langem Druck ([1267.tip.ziffern])
+		var ueber := 0
+		for i in K.ziffer_rects.size():
+			for j in range(i + 1, K.ziffer_rects.size()):
+				if (K.ziffer_rects[i] as Rect2).intersects(K.ziffer_rects[j]): ueber += 1
+		_pruef(ueber == 0 and K.ziffer_rects.size() >= 2, "Ziffern von %d Figuren überlappen sich nicht (%d Überlappungen)" % [K.ziffer_rects.size(), ueber])
+		var tzf: String = K.tip_an(K.ziffer_rects[0].get_center()) if not K.ziffer_rects.is_empty() else ""
+		_pruef(tzf == "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner antippst.", "langer Druck Ziffern (%d Felder): %s" % [K.ziffer_rects.size(), tzf])
+		if tzf != "":
+			kf.ui.show_tip(tzf)
+			await _warte(3)
+			await _knips("0b-tipp-ziffern")
+			kf.ui.tip.visible = false
+			kf.ui.tip_offen = false
+			await _warte(2)
 		await _tipp(_zeichen(Kerbbild.ZURUECK))
 		await _warte(3)
 		_pruef(_warnt(K), "Lösen aus nah gegen schnelle Wölfe, Gegenschlag: Warnung %s" % str(K.planzeilen()))
