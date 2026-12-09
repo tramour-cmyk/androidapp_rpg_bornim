@@ -20,7 +20,7 @@ Zugeordnet ohne Raten: Marktstart = Bereich M Veröffentlichung und M Markt und 
 
 ### Teilprojekte und Wochenziele
 
-Abgelegt am 09.12. (Chef, Durchsicht Leitfaden): die Teilprojekt-Tabellen vom 16.11., die Wochenziele bis 22.11. und der ausführliche Stand vom 03.11. stehen in [`alt/PROJEKTPLAN-ALT.md`](alt/PROJEKTPLAN-ALT.md). Die Arbeit läuft heute über Threads; der Stand steht in der Abnahmeliste unten. **Doku aufgeräumt** (Nordpol, 09.12., nach der Durchsicht des Leitfadens durch den Chef mit Sokrates, 19:10–19:23): Regeln zu Entscheidung und Arbeitsweise an einer Stelle in [`LEITFADEN.md`](LEITFADEN.md), Widersprüche aufgelöst, F9 gestrichen, alte Firma nach `alt/`. Offen: `tools/lauf.py` und 12 Tests der alten Firma (`werkzeuge.yml`, abgeschaltet) finden die verschobenen Dateien nicht mehr; Profile sind gekürzt, aber noch keine reinen Verweise.
+Abgelegt am 09.12. (Chef, Durchsicht Leitfaden): die Teilprojekt-Tabellen vom 16.11., die Wochenziele bis 22.11. und der ausführliche Stand vom 03.11. stehen in [`alt/PROJEKTPLAN-ALT.md`](alt/PROJEKTPLAN-ALT.md). Die Arbeit läuft heute über Threads; der Stand steht in der Abnahmeliste unten. **Doku aufgeräumt** (Nordpol, 09.12., nach der Durchsicht des Leitfadens durch den Chef mit Sokrates, 19:10–19:23): Regeln zu Entscheidung und Arbeitsweise an einer Stelle in [`LEITFADEN.md`](LEITFADEN.md), Widersprüche aufgelöst, F9 gestrichen, alte Firma nach `alt/`. **Alte Vorgänge abgeglichen** (Paula, 09.12.; Auftrag Chef 09.12., 19:43): jeder Vorgang aus `docs/vorgang/`, den Vorgangslisten, dem Vorgangsarchiv, `LISTE-IDEEN.md` und den Aufträgen der alten Firma ist hier nachgehalten, erledigt, überholt oder Idee; Später steht unter „Danach“ unten. Die alten Listen sind nur noch Nachschlagewerk. Offen: `tools/lauf.py` und 12 Tests der alten Firma (`werkzeuge.yml`, abgeschaltet) finden die verschobenen Dateien nicht mehr; Profile sind gekürzt, aber noch keine reinen Verweise.
 
 ## Abnahmeliste Kapitel 1 (418, abgenommen vom Chef 01.11., 09:43; in Stufen seit 447, 01.11.; 418 Umfang A gilt nicht mehr)
 
@@ -30,7 +30,7 @@ Abgelegt am 09.12. (Chef, Durchsicht Leitfaden): die Teilprojekt-Tabellen vom 16
 
 **Stufe 1 · Kern spielbar** (Prüfung: Rechensimulation 444 abgenommen; der Chef spielt Dorf und Wald an)
 - [x] **1.1** G · Ohne Klassen (E 1): Erschaffung mit sechs Grundwerten ab 1, 21 Punkte, jeder Wert 3 bis 8 (E 77); fünf Völker mit Bonus, Malus und Merkmal, Volk hebt bis 9, nie unter 3 (E 70, 72, 78); Herkunft freiwillig oder Wanderer, Startfertigkeiten bei 10 (E 68, 69; NW 2). Ins Spiel erst mit 2.3; bis dahin im Testmenü zu sehen (470a: „C“, aber der Rechenkern des Kampfs ist mit 3–4 Sitzungen über 2 geschätzt, darum gilt B). · Stand: abgenommen (720, Chef 09.11., 14:49)
-- [ ] **1.2** G · Fertigkeiten steigen durch Tun, Wert 0–100 in vier Rängen, am Rangende Halt mit kleinem Puffer bis zur Prüfung (E 67, E 44); Kapitel 1 bis Geselle (49) mit Bewährungsproben zum Gesellen (Takt, NW 5); Prüfregel und die 37 (E 59); Hinweis beim Aufstieg, Heldenblatt zeigt nur Getanes (NW 3). (471 in t274 bestanden; Bewährungsproben und Lehrmeister mit 2.6, 3.1) · Teilhaken: [x] Steigen durch Tun, Hinweis beim Aufstieg, Heldenblatt nur Getanes (1375, Chef 16.11., 18:32); [ ] Bewährungsproben, Lehrmeister · Stand: gebaut · Vorgänge: 508, 447.4.1
+- [ ] **1.2** G · Fertigkeiten steigen durch Tun, Wert 0–100 in vier Rängen, am Rangende Halt mit kleinem Puffer bis zur Prüfung (E 67, E 44); Kapitel 1 bis Geselle (49) mit Bewährungsproben zum Gesellen (Takt, NW 5); Prüfregel und die 37 (E 59); Hinweis beim Aufstieg, Heldenblatt zeigt nur Getanes (NW 3). (471 in t274 bestanden; Bewährungsproben und Lehrmeister mit 2.6, 3.1) · Teilhaken: [x] Steigen durch Tun, Hinweis beim Aufstieg, Heldenblatt nur Getanes (1375, Chef 16.11., 18:32); [ ] Bewährungsproben, Lehrmeister · Offen: Erschaffung zeigt die in Kapitel 1 nicht wählbaren Fertigkeiten (Bergbau, Angeln, Lederarbeit, Runenkunde, Illusion, Beschwörung) in einer Gruppe „Später auf deiner Reise“ mit Satz statt Systemmeldung (954a.12; 954a D, Chef 11.11., 15:15; Abgleich Paula 09.12.) · Stand: gebaut · Vorgänge: 508, 447.4.1, 954a.12
 - [x] **1.3** G · Heldenstufe aus Erfahrung (E 16), höchstens 40 % aus Fertigkeitsaufstiegen (E 17); Kapitelgrenze weich bis zwei Stufen darüber (E 18, E 35); Erfahrungstopf je Gebiet, Wiederkehrer geben kaum Erfahrung, aber Beute (E 19, E 21). · Stand: abgenommen (Chef 04.12.)
 - [x] **1.4** M · Neue Monsterwerte für Kapitel 1 nach dem BRS auf Rechenmodell D (E 73–75, NW 7). · Stand: abgenommen (720, Chef 09.11., 14:49)
 
@@ -147,6 +147,17 @@ Abgelegt am 09.12. (Chef, Durchsicht Leitfaden): die Teilprojekt-Tabellen vom 16
 
 **Stufe 6 · SRD im Code abgelöst** (nach dem Marktstart; der Spieler sieht es nicht)
 - [ ] **6.1** G · Auch im Code keine SRD-Werte mehr, der Lizenzhinweis „SRD 5.1 · CC BY 4.0“ entfällt; `regelcheck` ohne Treffer (446).
+
+## Danach (nach Kapitel 1)
+
+Vom Chef auf „nach Meilenstein, später“ gesetzt (Chef 04.12., 10:50); hier gesammelt beim Abgleich der alten Vorgänge (Paula, 09.12., Auftrag Chef 09.12., 19:43: der Projektplan ist die einzige Arbeitsliste). Einzelheiten und Wortlaut je Vorgang in `docs/vorgang/<Nr>.md`. Reihenfolge und Kapitel legt der Chef fest, wenn Kapitel 1 fertig ist.
+
+- **Kampf:** 1532 Hinterhalt mit dem Rücken (Held abgewandt) · 1533 Gegner ohne Zahlen, Zustand in Worten · 1634 Höhle weiß, wie du kommst · 1639 Festklammern ab drei Goblins · 344.2 Kampf mit der Fackel · 954a.8 Wurfwaffen (Wurfmesser) · 1536 drei Merkmalsnamen je Tiermerkmal · 72c Wunden bis zur Rast · 460 Kamerafahrten im Kampfort · 438a Hinfallen und Aufstehen des Kaufhelden · 803 Ziel durch Antippen der Figur · 52 Feinarbeit Kampfanimationen.
+- **Kampf über 2.3 hinaus** (Feinschliff und Funde, nur Nummern): 760, 931, 1043, 1068, 1708, 2098, 2165, 2175, 2177, 2178, 2180, 2185, 2202, 1526, 406.1, 469, 930, 1224, 1319, 1529.1, 2163.
+- **Figuren und Völker:** 431 Völker als eigene Modelle · 1174 Körperregler in der Erschaffung · 2034 Rest der MakeHuman-Pakete als Auswahl · 852 Aschgeborene (sechstes Volk) · 1613 epische Waffen mit Effekt statt Färbung.
+- **Welt, Klang, Oberfläche:** 1629 Glanz bei epischer Beute · 145 Karten je Kapitel zum Drucken · 681 Trinkgeräusch in drei Varianten · 470.1 Held in der Erschaffung bildschirmgroß · 476 Symbole der Gegenstände aus den 3D-Modellen · 1534 Gegnerkunde in der Chronik · 839 Erklärtexte der Grundwerte im Reiter Held.
+- **Spielideen:** 1636 Gnade für den verwundeten Goblin · 1637 Lyras Fährte zwischen Wald und Höhle · 1638 Leuchtfunke vorschicken · 84.4 Lauschen beim Stehen · 48 Zufallsdungeons und Questhöhlen.
+- **Kapitel 2 und später:** siehe Meilensteine oben (1235, 168.1, 956); Ideen ohne Vorgang in [`LISTE-IDEEN.md`](LISTE-IDEEN.md).
 
 ## Orte und Welt je Zeile (479, Chef 02.11., 20:14: „479 (1) ja. (2) A.“; ersetzen 2.11 und 4.3)
 
