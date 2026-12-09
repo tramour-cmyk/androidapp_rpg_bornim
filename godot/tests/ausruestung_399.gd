@@ -3,6 +3,7 @@ extends SceneTree
 # funktionieren wie vorher“): ohne Bild, mit Tippen wie am Handy (Druecken, Loslassen); Reiter Ausruestung: die Waffe antippen,
 # „Ablegen“ (in der Tasche), den leeren Platz antippen, sie aus der Liste waehlen, „Anlegen“ (wieder in der Hand); dann „Wechseln“
 # auf ein zweites Schwert. Aufruf: im Ordner godot mit -s res://tests/ausruestung_399.gd
+# Tests sichten (Chef 08.12.): Wechselliste seit Entwurf B (menue.gd:1117) mit Zeilen aus Spielstaende.tippbar (menue.gd:1289, spielstaende.gd:669); getippt wird das PanelContainer (Tipp nicht IGNORE, wischen.gd:31)
 
 func _initialize() -> void: _lauf.call_deferred()
 
@@ -43,7 +44,9 @@ func zeile_mit(m: Node, text: String) -> Control:
 	for l in m.find_children("*", "Label", true, false):
 		if not l.is_queued_for_deletion() and l.text == text and l.is_visible_in_tree():
 			var p: Node = l.get_parent()
-			while p and not (p is HBoxContainer): p = p.get_parent()
+			# Entwurf B: die Zeile nimmt den Tipp im umschliessenden PanelContainer an (Spielstaende.tippbar STOP, in der Liste von
+			# wischen.gd:31 auf PASS gesetzt); die Teile darin sind IGNORE
+			while p and not (p is PanelContainer and (p as Control).mouse_filter != Control.MOUSE_FILTER_IGNORE): p = p.get_parent()
 			return p
 	fehler += 1; print("FEHLER keine Zeile ", text)
 	return null

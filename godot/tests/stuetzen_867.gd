@@ -29,7 +29,7 @@ func kasten(groesse: Vector3, mitte: Vector3, farbe: Color) -> Node3D:
 func _lauf() -> void:
 	var fehler := 0
 	if ual == "" or not FileAccess.file_exists(ual):
-		print("STUETZEN867 ohne Grundfigur (--ual=)"); quit(0); return
+		print("STUETZEN867 ohne Grundfigur (--ual=)"); quit(1); return   # Tests sichten (Chef 08.12.): ohne Grundfigur prüft er nichts, also rot
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
 	doc.append_from_file(ual, st)

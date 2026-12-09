@@ -18,10 +18,11 @@ func _lauf() -> void:
 	for i in 20: await process_frame
 	var g := Menue.geraeteangaben()
 	print(g)
-	for soll in ["Ort: village 11/7", "Bilder je Sekunde: ", "Längste Bildpause seit dem Start: ", "Blende: längste Bildpause ", "über 50 ms: ",
+	for soll in ["Ort: village 11/7", "Bilder je Sekunde: ", "Längste Bildpause seit dem Start: ", "Blende: bereit nach ", ", längste Bildpause ", "über 50 ms: ",
 			"Ladezeit je Ort: village ", "Kampfort bereit nach: ", "Grafikspeicher: ", "Rand oben (Kamera): ", "Letzte Fehlermeldungen: "]:
 		if not g.contains(soll): fehler += 1; print("FEHLER Gerät ohne ", soll)
-	if g.contains("Blende: längste Bildpause –"): fehler += 1; print("FEHLER Blende nicht gemessen")
+	# Tests sichten (Chef 08.12.): die Zeile lautet seit 8366bc50fa „Blende: bereit nach …, längste Bildpause …; danach …“ (messung.gd:167)
+	if g.contains(", längste Bildpause –;"): fehler += 1; print("FEHLER Blende nicht gemessen")
 	if not fertig[0]: fehler += 1; print("FEHLER Teleport kam nicht an")
 	print("MESSUNG %d Fehler" % fehler)
 	quit(1 if fehler else 0)

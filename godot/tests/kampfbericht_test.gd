@@ -1,10 +1,12 @@
 # 416.5 (Chef 31.10., Build 143): im Kampf den ganzen Kampfbericht öffnen, dann ließ er sich nicht mehr schließen.
 # Echte Eingaben über den Viewport wie am Handy: Tipp auf den Bericht unten öffnet; Fingerbewegung und Loslassen
-# dazwischen; Tipp mitten auf den Text schließt; Wischen über den Text schließt nicht.
+# dazwischen; Tipp neben die Spalte oder auf „‹ ZURÜCK“ schließt, Tipp und Wischen auf dem Text nicht.
+# Tests sichten (Chef 08.12.): seit 833 A (0e8a1aa621, kampf_ui.gd:519-522, 590) schließt Tippen neben die Spalte und „‹ ZURÜCK“, Tippen in den Text nicht
 # Run: godot --headless --path godot -s res://tests/kampfbericht_test.gd   (exit code 0 = alles richtig)
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
+const KH := preload("res://tests/knopf_hilfe.gd")
 
 var fails := 0
 
@@ -84,10 +86,34 @@ func _run() -> void:
 		_touch(mid + Vector2(0, 160), false)
 		await _frames(2)
 		_check(full.visible, "Runde %d: Wischen über den Text lässt ihn offen" % round)
+		# 833 A: Tippen in den Bericht schließt nicht (526), Tippen neben die Spalte (Seitenrand BERICHT_RAND_DP) schließt
 		_touch(mid, true)
 		await _frames(1)
 		_touch(mid, false)
 		await _frames(2)
-		_check(not full.visible, "Runde %d: Tipp mitten auf den Text schließt ihn" % round)
+		_check(full.visible, "Runde %d: Tipp mitten auf den Text lässt ihn offen" % round)
+		var rand := Vector2(full.get_global_rect().position.x + ui.BERICHT_RAND_DP * ui.dp / 2.0, mid.y)
+		_touch(rand, true)
+		await _frames(1)
+		_touch(rand, false)
+		await _frames(2)
+		_check(not full.visible, "Runde %d: Tipp neben die Spalte schließt ihn" % round)
+		# „‹ ZURÜCK“ unten links schließt
+		_touch(c, true)
+		await _frames(1)
+		_touch(c, false)
+		await _frames(2)
+		await create_timer(0.3).timeout
+		var zurueck: Control = null   # der Knopf selbst (Spielstaende.knopf, Meta „knopf“), nicht der Bericht, der ihn enthält
+		for k in KH.alle(full):
+			if k.has_meta("knopf") and KH.text(k) == Sprache.u("back").to_upper(): zurueck = k
+		_check(full.visible and zurueck != null, "Runde %d: wieder offen, mit „‹ ZURÜCK“" % round)
+		if zurueck:
+			var zp: Vector2 = zurueck.get_global_rect().get_center()
+			_touch(zp, true)
+			await _frames(1)
+			_touch(zp, false)
+			await _frames(2)
+		_check(not full.visible, "Runde %d: „‹ ZURÜCK“ schließt ihn" % round)
 	print("Kampfbericht: %d Fehler" % fails)
 	quit(1 if fails > 0 else 0)

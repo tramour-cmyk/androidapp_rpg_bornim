@@ -41,6 +41,20 @@ ROLLE_BEREICH = {"Ford": "B Steuerung", "Perikles": "B Abläufe", "Sokrates": "M
                  "Chefsache": "B Abläufe", "Lauf": "B Steuerung", "Betrieb": "B Steuerung", "Kosten": "B Steuerung",
                  "Werkzeug": "B Werkzeuge", "Build": "Q QS", "Rückläufer": "Q QS", "Revert": "Q QS", "Prüfung": "Q QM",
                  "Messung": "E Technik", "Godot": "E Technik", "Bestand": "E Technik", "Behebung": "E Technik", "Restrunde": "E Figuren"}
+# Chef 09.12. („Ja zu 9“): ohne Vorgangsnummer und ohne bekannte Rolle nach Stichwort im Betreff, erste Regel gewinnt
+BETREFF_BEREICH = [(re.compile(r), b) for r, b in (
+    (r"Kerben|Kampf|Prankenhieb|Rattenbiss|Zweite Waffe|\bfigur\b|\bSchild\b|\bArme\b", "E Kampf"),
+    (r"Grimmzahn", "E Figuren"), (r"Zustandsbalken|Borin", "E Oberfläche"), (r"Musik|Klang", "E Klang"),
+    (r"Markt|Höhle|Ladebild|Dorf|Wald", "E Welt"),
+    (r"Kerntest|Tests sichten|Prüfliste|\bt\d{3}\b|\b[a-z]+_\d{3,5}\b", "Q QS"),
+    (r"Takt|Disponent|Startsperre|Nachtwache|Haken", "B Steuerung"),
+    (r"Übergabe|Gedächtnis|Startnachricht|Startblock|Staffelung|CLAUDE|Chefwort|Lehrenbuch|Archiv|Projektplan|Profil|Abnahme", "B Abläufe"))]
+
+
+def nach_betreff(betreff):
+    return next((b for r, b in BETREFF_BEREICH if r.search(betreff)), "? unbekannt")
+
+
 TEILE = (("Spiel", "EG"), ("Qualität", "Q"), ("Verwaltung", "BM"))  # 1739, Archiv 20.11., 09:45
 NACHARBEIT_BETREFF = re.compile(r"\b(?:Rückläufer|Revert)\b|^\s*(?:\w+:\s*)?t\d+(?:\.\d+)*\b")
 TESTPUNKT = re.compile(r"\bt\d+(?:\.\d+)*\b")  # „t82.3 Rückläufer“: Test des Chefs → Q QS
@@ -194,6 +208,8 @@ def main():
             b = vg[nr][0] if nr else ("Q QS" if TESTPUNKT.match(betreff.strip()) else ROLLE_BEREICH.get(rolle, "? unbekannt"))
             if b.startswith("?"):
                 b = ROLLE_BEREICH.get(rolle, "? unbekannt")
+            if b.startswith("?"):
+                b = nach_betreff(betreff)
             if nr:
                 vorgang_k[nr] += teil
             else:

@@ -10,6 +10,7 @@
 #   --fixed-fps 30 -s res://tests/film_406.gd     TEIL=sichtung|kampf nur einen Teil; DAUER_MS je Held im Kampf (16000), SEED (7)
 # MESS=1 (ohne Bild, --headless): Bildausschnitt (wer im Bild steht) und im Kampf je Angriff auf den Helden: Abwehr beginnt vor
 #   dem Aufschlag, Schild steht beim Aufschlag (Zeit Kontakt gegen Aufschlag), Treffer nur mit erhobenem Schild
+# Tests sichten (Chef 08.12.): der Klosterschüler (CLERIC) trägt seit 870.4 einen Kampfstab ohne Schild (c014940af4, tools/sim444/werte.json herkuenfte) -> Teil Kampf nur mit Helden, deren Herkunft einen Schild trägt (BrsHeld.fuer_spiel, OFF_HAND)
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -80,9 +81,18 @@ func _run() -> void:
 		await _sichtung()
 	if teil != "sichtung":
 		for k in KLASSEN:
-			await _kampf(k)
+			if _mit_schild(k):
+				await _kampf(k)
+			else:
+				print("Film 406 Kampf %s: Herkunft %s ohne Schild, nicht gefilmt" % [k, Probe.NAMES.get(k, k)])
 	print("Film 406 %s" % ("Messung: %d Befunde" % fehler if mess else "fertig"))
 	quit(1 if mess and fehler > 0 else 0)
+
+
+## trägt die Herkunft der Klasse [k] (probe.gd NAMES) einen Schild in der Nebenhand?
+func _mit_schild(k: String) -> bool:
+	var a: Dictionary = BrsHeld.fuer_spiel("Test", "Mensch", String(Probe.NAMES.get(k, k))).ausruestung
+	return String((a.get("OFF_HAND", {}) as Dictionary).get("base", "")).contains("shield")
 
 
 func _start(k: String, merc: String):

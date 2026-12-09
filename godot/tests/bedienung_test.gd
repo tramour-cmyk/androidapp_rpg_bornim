@@ -2,6 +2,7 @@ extends SceneTree
 # 399.1 ohne Bild: Bedienung aus dem Menue System wie alt (MenuSigns.kt „Bedienung“, „Rückfragen“): nur Wischen (663, kein
 # Steuerkreuz), Aktionsknopf links, Joystick-Ring, Renntaste, Karte näher,
 # Rückfragen beim Wegwerfen und im Laden, gespeichert. Aufruf: im Ordner godot mit -s res://tests/bedienung_test.gd
+# Tests sichten (Chef 08.12.): Ladenfenster seit 549a (5a17827161) schwarz deckend (menue.gd:632), Knöpfe PanelContainer (spielstaende.gd:481); Helfer wie kopffeld_605
 
 var fehler := 0
 
@@ -123,8 +124,8 @@ func _lauf() -> void:
 	if ware.is_empty(): fehler += 1; print("FALSCH keine Ware")
 	else:
 		ls.stueck(ware[0], true)
-		var ok: Array = kasten(ls).filter(func(b): return b.text.begins_with("KAUFEN"))
-		pruefe("Kaufen matt ohne Gold", [ok.size(), ok[0].disabled if ok.size() > 0 else false], [1, true])
+		var ok: Array = kasten(ls).filter(func(b): return KH.text(b).begins_with("KAUFEN"))
+		pruefe("Kaufen matt ohne Gold", [ok.size(), not KH.an(ok[0]) if ok.size() > 0 else false], [1, true])
 		await druecke(ls, "ABBRECHEN")
 		z.gold = 100000
 		var n0 := z.beutel.size()
@@ -185,26 +186,31 @@ func _lauf() -> void:
 	print("BEDIENUNG %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)
 
-# 416.3: die Knoepfe des obersten offenen Kastens (Menue.dialog: Schleier 0,82) im Ladenschirm
-func kasten(m: Node) -> Array:
-	var r: Array = []
+# 416.3: die Knoepfe des obersten offenen Fensters im Ladenschirm. 549a: das Fenster (Menue.fenster, menge_c) ist ein schwarzer Schleier
+# mit dem Knoten „Fenster“ als Kind des Schirms, das oberste ist das letzte; Knoepfe sind PanelContainer (Spielstaende.knopf), gefunden,
+# gelesen und angetippt mit knopf_hilfe.gd (matt: Meta an = false)
+const KH := preload("res://tests/knopf_hilfe.gd")
+
+func fenster_offen(m: Node) -> Node:
+	var r: Node = null
 	for c in m.get_children():
-		if c is ColorRect and not c.is_queued_for_deletion() and c.color.a > 0.5 and c.color.a < 0.9:
-			r = c.find_children("*", "Button", true, false)
+		if c is ColorRect and not c.is_queued_for_deletion() and c.find_child("Fenster", true, false) != null: r = c
 	return r
 
+func kasten(m: Node) -> Array:
+	var f := fenster_offen(m)
+	return KH.alle(f) if f else []
+
 func kopf_offen(m: Node) -> String:
-	for c in m.get_children():
-		if c is ColorRect and not c.is_queued_for_deletion() and c.color.a > 0.5 and c.color.a < 0.9:
-			var l: Array = c.find_children("*", "Label", true, false)
-			if not l.is_empty(): return (l[0] as Label).text
-	return ""
+	var f := fenster_offen(m)
+	var t := f.find_child("Titel", true, false) if f else null
+	return (t as Label).text if t is Label else ""
 
 func druecke(m: Node, anfang: String) -> void:
-	var b: Array = kasten(m).filter(func(x): return x.text.begins_with(anfang) and not x.disabled)
+	var b: Array = kasten(m).filter(func(x): return KH.text(x).begins_with(anfang) and KH.an(x))
 	if b.is_empty():
 		fehler += 1
-		print("FALSCH kein Knopf %s in %s" % [anfang, kasten(m).map(func(x): return x.text)])
+		print("FALSCH kein Knopf %s in %s" % [anfang, kasten(m).map(func(x): return KH.text(x))])
 		return
-	b[0].pressed.emit()
+	KH.tippe(b[0])
 	await process_frame

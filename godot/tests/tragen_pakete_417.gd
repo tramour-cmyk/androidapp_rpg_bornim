@@ -3,6 +3,7 @@ extends SceneTree
 # eines Umlaufs von Gehen_<gang> und Rennen_<gang>: Abstand von Waffe und Schild zum verformten Koerper ohne die tragende Hand, beim
 # Zweihaender die linke Faust an der Schaftlinie (die Pakete fassen ihn mit beiden Haenden). Figuren wie tragprobe.gd PAKET_FIGUREN.
 # godot --headless --path godot -s res://tests/tragen_pakete_417.gd   -> „PAKETE gut“ oder „FEHLER …“, Ende 0/1
+# Tests sichten (Chef 08.12.): seit 0a33baddec (417a, Chef 02.11.) Schild auf dem Rücken, Schwert mit Einhandgang (heldfigur.gd:911) -> Fall Schild erwartet Gang einhand, 1 Tragen-Knoten und den Rückenschild; Axt nur mit daten/waffen/greataxe.bin (heute nicht gebaut, heldfigur.gd:1728)
 const FPS := 30.0
 const INNEN_ERLAUBT := 0.01     # m, wie tragen_417.gd
 const LINKS_ERLAUBT := 0.05     # m: linke Faust neben der Schaftlinie des Zweihaenders
@@ -209,6 +210,10 @@ func _initialize() -> void:
 		var gang: String = e[0]
 		if not HeldFigur.da(e[1]):
 			print("PAKETE ohne ", e[1]); continue
+		if not FileAccess.file_exists("res://daten/waffen/%s.bin" % e[2]["MAIN_HAND"]["base"]):   # ohne Modell keine Waffe, kein Gang (heldfigur.gd:1728)
+			print("PAKETE ohne ", e[2]["MAIN_HAND"]["base"]); continue
+		var mit_schild := gang == "schild"
+		if mit_schild: gang = "einhand"   # 417a: Schild auf dem Rücken, Schwert im Einhandgang (heldfigur.gd:911)
 		var w := Node3D.new()
 		welt.add_child(w)
 		var m := HeldFigur.baue({"klasse": e[1], "volk": "HUMAN", "aussehen": HeldFigur.vorgabe(e[1]), "ausruestung": e[2],
@@ -218,6 +223,7 @@ func _initialize() -> void:
 		var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 		var ap := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
 		pruefe(String(m.get_meta("gang", "")) == gang, "%s: Gang %s statt %s" % [e[1], m.get_meta("gang", ""), gang])
+		if mit_schild: pruefe(not m.find_children("RueckenSchild*", "", true, false).is_empty(), "%s: Schild nicht auf dem Rücken" % e[1])
 		# Verdacht Haltungssprung: Knochen mit Spur im Rennen, aber nicht im Stehen, behalten ohne deterministic die alte Pose, bis das
 		# Gehen sie wieder setzt (Nachbau am Rechner: genau dieses Bild, Sprung beim Wechsel)
 		var spuren := func(n: String) -> PackedStringArray:
@@ -241,7 +247,7 @@ func _initialize() -> void:
 		pruefe(absf(haltung_anfang - frisch) < 2.0 and haltung_sprung < SPRUNG_ERLAUBT, "%s: Haltung nach Standbildern %.1f statt %.1f Grad, Sprung %.1f Grad" % [gang, haltung_anfang, frisch, haltung_sprung])
 		# Lauf 41315361680 und 41320044677: der Schild wurde nie gemessen; Godot benennt den zweiten Knoten „@Tragen@…“ um, darum nach Typ
 		var tl: Array = sk.get_children().filter(func(c): return c is Tragen)
-		pruefe(tl.size() == (2 if gang == "schild" else 1), "%s %s: %d Tragen-Knoten" % [e[1], gang, tl.size()])
+		pruefe(tl.size() == 1, "%s %s: %d Tragen-Knoten" % [e[1], gang, tl.size()])   # 417a: nur die Waffe, der Schild hängt am Rücken
 		if tl.is_empty(): continue
 		for t in tl: (t as Tragen).merken = true
 		ap.play("Stehen")

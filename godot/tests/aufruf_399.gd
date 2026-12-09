@@ -199,5 +199,6 @@ func _blende(held: Dictionary) -> String:
 	k.finish()
 	await process_frame
 	# 661: alle Blenden ein Aufbau, oben der Name des Gegners gesperrt, darunter der Satz (vorher Satz, dann Name; 882.1 nachgestellt)
-	var gut: bool = art == "AMBUSH" and worte.size() == 2 and worte[0] == "WOLF" and o != "ONGOING"
+	# 1223: der Anführer heißt im Kampf „Leitwolf“ (kampf/aufruf.gd:130)
+	var gut: bool = art == "AMBUSH" and worte.size() == 2 and worte[0] == "LEITWOLF" and o != "ONGOING"
 	return ("gut " if gut else "") + "%s, %s, %d ms verhüllt (Spielzeit ×30), %s" % [art, worte, unter, o]

@@ -1,6 +1,7 @@
 extends SceneTree
 # 399.1 ohne Bild: Leiste (TP, ZP, EP, Tag und Uhr, Zustaende, freie Punkte) und Menue (Held, Tasche, Punkte verteilen) wie im
 # alten Spiel. Aufruf: im Ordner godot mit -s res://tests/menue_test.gd
+# Tests sichten (Chef 08.12.): Fach zeigt seit 1309 (a7b6f0e0d4) Bild statt Namen (menue.gd:1701-1704); System hat seit 698 (ef8a61e73a) „Grafik“ (menue.gd:1764)
 
 func _initialize() -> void: _lauf.call_deferred()
 
@@ -102,8 +103,16 @@ func _lauf() -> void:
 	await process_frame; await process_frame
 	t = texte(m)
 	print("Ausrüstung: ", t.substr(0, 400))
-	for soll in [Beute.name(g), m.platzname("HEAD"), m.platzname("OFF_HAND"), Menue.KAMPFWERT["schutz"][0 if Sprache.aktiv() == "de" else 1]]:   # 870.4: Kampfwerte nach BRS
+	for soll in [m.platzname("HEAD"), m.platzname("OFF_HAND"), Menue.KAMPFWERT["schutz"][0 if Sprache.aktiv() == "de" else 1]]:   # 870.4: Kampfwerte nach BRS
 		if not t.contains(soll): fehler += 1; print("FEHLER Ausrüstung ohne ", soll)
+	# 1309: das Fach zeigt das Bild des Stuecks (stueck-<base>-<rarity>) ueber dem Platz, den Namen erst beim Antippen
+	var bild_soll := Kartenreiter.bild("stueck-%s-%s" % [g["base"], g["rarity"]])
+	var im_fach := false
+	for pl in m.inhalt.find_children("*", "Label", true, false):
+		if pl.text == m.platzname(platz):
+			for b in pl.get_parent().find_children("*", "TextureRect", true, false):
+				if bild_soll != null and (b as TextureRect).texture == bild_soll: im_fach = true
+	if not im_fach: fehler += 1; print("FEHLER Fach %s ohne Bild stueck-%s-%s" % [platz, g["base"], g["rarity"]])
 	m.lege_ab(platz)
 	if hw.ding(platz) != null or m.im_beutel(g) < 0: fehler += 1; print("FEHLER ablegen")
 	if m.passend(platz).is_empty(): fehler += 1; print("FEHLER passend leer fuer ", platz)
@@ -119,11 +128,11 @@ func _lauf() -> void:
 	var namen: Array = zk.map(func(b): return b.wort)
 	print("System: ", namen)
 	var de_ := Sprache.aktiv() == "de"
-	var soll_ := (["Speichern", "Sprache", "Hauptmenü", "Handbuch", "Über", "Blut", "Tempo", "Rückfragen", "Joystick"] if de_ else
-		["Save", "Language", "Main menu", "Handbook", "About", "Blood", "Pace", "Confirmations", "Joystick"])
+	var soll_ := (["Speichern", "Sprache", "Hauptmenü", "Grafik", "Handbuch", "Über", "Blut", "Tempo", "Rückfragen", "Joystick"] if de_ else
+		["Save", "Language", "Main menu", "Graphics", "Handbook", "About", "Blood", "Pace", "Confirmations", "Joystick"])   # 698: Grafik
 	if namen.slice(0, soll_.size()) != soll_: fehler += 1; print("FEHLER System Zeichen ", namen)
 	var bedienung := 3 + 2   # 663: Joystick, Rennen, Aktion; Karte, Rütteln (die Wahl „Steuerung“ ist weg)
-	if zk.size() != 5 + 3 + bedienung + (1 if root.has_node("Klang") else 0): fehler += 1; print("FEHLER System: %d Zeichen" % zk.size())
+	if zk.size() != 6 + 3 + bedienung + (1 if root.has_node("Klang") else 0): fehler += 1; print("FEHLER System: %d Zeichen" % zk.size())
 	# keine Saetze mehr im Menue: nur Name und Wert unter den Zeichen (426 „Zeichen statt Textwände“)
 	for b in zk:
 		if texte(b).length() > 30: fehler += 1; print("FEHLER Zeichen mit Text: ", texte(b))

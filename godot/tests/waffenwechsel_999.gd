@@ -82,7 +82,9 @@ func _run() -> void:
 		_check(t[0][2] == "Waffe", "Bogen heißt Waffe (Pfeil vom Bogen, cast_point): %s" % t[0][2])
 		var bogen := fig.model.find_child("Waffe", true, false) as Node3D
 		var oben: float = bogen.global_transform.basis.y.normalized().dot(Vector3.UP) if bogen else 0.0
-		_check(oben > 0.7, "Bogen aufrecht (%.2f)" % oben)
+		# Tests sichten (Chef 08.12., 23:02: „Abnahme 4.4.1 (4) vom 06.12. gilt“): im Kampfstehen liegt der Bogen waagrecht in der linken
+		# Faust auf Hüfthöhe wie auf dem Blatt linke_hand_blatt_441 (kampf_hero_stehen); vorher „aufrecht“ (> 0,7)
+		_check(absf(oben) < 0.3, "Bogen waagrecht in der linken Faust wie abgenommen (%.2f)" % oben)
 	fig.waffe_ziehen(false)
 	await process_frame
 	_check(_was(fig).count("longsword") == 1 and _teile(fig).size() == anfang, "zurück vom Bogen: Langschwert und Schild (%s)" % [_was(fig)])

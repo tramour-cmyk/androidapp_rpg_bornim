@@ -4,6 +4,7 @@
 # Run: GEGNER=RATS,SPINNE,… godot --headless --path godot --fixed-fps 30 -s res://tests/ruhe_kampf_744.gd   (Exit 0 = Grenzen gehalten)
 # Grenze (DESIGN-STIL C2/C4, Lebendige Welt): wer eine Ruhebewegung hat, ruht höchstens STARR_S ohne eine; zwei Monster beginnen nie
 # im selben Augenblick (C3, Abstand ≥ ZUGLEICH_S). Wer keine eigene hat (Goblins, Skelette …), wird nur gezählt.
+# Tests sichten (Chef 08.12.): rechnet Bilder/30 als Sekunden, darum --fixed-fps 30; Tod2, Tod3, Tod4 (seit 1215, 8ed72e0e4a) sind Kampf, keine Ruhebewegung
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -12,7 +13,8 @@ const STARR_S := 9.0
 const ZUGLEICH_S := 0.5
 const GRUND := ["Stehen", "Hocke", "Kampfstehen", "SS_IdleCombat"]
 const KAMPF := ["Gehen", "Rennen", "Biss", "Hauer", "Hieb", "Hieb2", "Sprung", "Sprungbiss", "Ansturm", "Treffer", "Ausweichen",
-	"Ausweichen links", "Ausweichen zurück", "Treffer links", "Treffer rechts", "Abwehr", "Tod", "Heulen", "Drohen", "Netzwurf", "Bisskette", "Spucken", "Auferstehen", "Kriechen"]
+	"Ausweichen links", "Ausweichen zurück", "Treffer links", "Treffer rechts", "Abwehr", "Tod", "Heulen", "Drohen", "Netzwurf", "Bisskette", "Spucken", "Auferstehen", "Kriechen",
+	"Tod2", "Tod3", "Tod4"]
 const GRUPPEN := ["WOLVES", "RATS", "BATS", "SPINNE", "BOARS", "LEECHES", "SLUGS", "WIEDERGAENGER3", "GRABHUNDE", "SKELETONS", "GOBLINS"]
 
 var ruhe := {}            # id -> Bilder in Ruhe

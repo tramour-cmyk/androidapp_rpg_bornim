@@ -7,6 +7,7 @@
 #  - Tod: er bricht zusammen (Becken unten) und bleibt sichtbar liegen, nichts ausgeblendet.
 # Nur mit dem Grak aus grak_gestalt.py (UAL=<Pro>) in kampf/daten aussagekräftig; ohne seinen Weg: übersprungen (exit 0).
 # Run: godot --headless --path godot -s res://tests/grak_348.gd   (exit code 0 = alles erfüllt)
+# Tests sichten (Chef 08.12.): seit 2188.4 greift er mit den Schritten der Ebene an (figur.gd:3711; ohne sie dort, wo er steht, 3721) und weicht am Ort aus (figur.gd:5958, Chef „Ausweichen am Ort gilt“) -> Hieb mit dem Weg aus Ebene.zug, Ausweichen: Bewegung gespielt, am Punkt geblieben
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -98,12 +99,34 @@ func _all() -> void:
 		_gut(grak.position.distance_to(ziel) < 0.05, "Platzwechsel: am Ziel (%.2f m daneben)" % grak.position.distance_to(ziel))
 	# ---- Hieb aus zwei Entfernungen: Axt beim Aufschlag im Rand des Helden
 	for weit in [0.0, 1.5]:
-		grak.snap_to(h0 + k.facing(true) * -weit)
+		var start: Vector3 = h0 + k.facing(true) * -weit
+		grak.snap_to(start)
 		grak._face()
+		k.mars.arena_punkte[grak.fighter.id] = k._arena(start)     # die Ebene rechnet vom Punkt der Regeln (Arena.punkt)
 		for i in 5:
 			halt.call()
 			await process_frame
-		var ms: int = grak.strike(held, {"spell": null})
+		# wie im Zug (mars.gd _ebene().zug, Meldung „wege“ an kampfort.gd): heranrücken, angreifen, absetzen; das Bild spielt die Schritte
+		# reicht ein Zug nicht bis heran, spielt das Bild den Weg ohne Angriff sofort (kampfort.gd:1603-1606), im nächsten Zug weiter
+		var eb = k.mars._ebene()
+		eb.wege_nehmen()
+		var trifft := false
+		var wege := {}
+		var zuege := 0
+		while not trifft and zuege < 3:
+			zuege += 1
+			trifft = eb.zug(grak.fighter, held.fighter)
+			wege = eb.wege_nehmen()
+			if trifft or not wege.has(grak.fighter.id):
+				break
+			grak.ebene_spielen(wege[grak.fighter.id], null)
+			var t2 := Time.get_ticks_msec()
+			while grak.tween and grak.tween.is_running() and Time.get_ticks_msec() - t2 < 10000:
+				halt.call()
+				await process_frame
+		var mit_angriff: bool = (wege.get(grak.fighter.id, []) as Array).any(func(x: Dictionary) -> bool: return String(x.h) == "angriff")
+		_gut(trifft and mit_angriff, "Hieb aus %.1f m weiter: die Ebene gibt einen Weg mit Angriff (%d Schritte, Zug %d)" % [weit, (wege.get(grak.fighter.id, []) as Array).size(), zuege])
+		var ms: int = grak.strike(held, {"spell": null, "wege": wege})
 		var lands: float = k.clock_ms + ms * 0.42
 		var tief := -INF
 		var hoch := 0.0
@@ -129,9 +152,10 @@ func _all() -> void:
 			halt.call()
 			await process_frame
 		_gut(grak.position.distance_to(grak.home) < 0.05, "Hieb: danach daheim (%.2f m daneben)" % grak.position.distance_to(grak.home))
-	# ---- Ausweichen zu beiden Seiten
+	# ---- Ausweichen zu beiden Seiten (2188.4: am Ort, er bleibt auf seinem Punkt)
 	grak.snap_to(h0)
 	grak._face()
+	k.mars.arena_punkte[grak.fighter.id] = k._arena(h0)
 	for nm in ["Ausweichen", "Ausweichen links"]:
 		for i in 5:
 			halt.call()
@@ -149,7 +173,7 @@ func _all() -> void:
 		for i in 20:
 			halt.call()
 			await process_frame
-		_gut(gespielt and weg_max > 1.0, "%s: Bewegung %s, bis %.2f m vom Platz" % [nm, "gespielt" if gespielt else "FEHLT", weg_max])
+		_gut(gespielt and weg_max < 0.05, "%s: Bewegung %s, am Punkt geblieben (bis %.2f m davon)" % [nm, "gespielt" if gespielt else "FEHLT", weg_max])
 		_gut(grak.position.distance_to(h0) < 0.05, "%s: danach daheim (%.2f m daneben)" % [nm, grak.position.distance_to(h0)])
 	# ---- Tod: Zusammenbruch, liegen bleiben
 	grak.hurt(0, true)
