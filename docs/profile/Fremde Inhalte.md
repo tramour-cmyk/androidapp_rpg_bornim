@@ -6,4 +6,4 @@
 
 ## Herkunft
 
-Angelegt von `tools/ladesumme.py --anlegen` (1928) aus `docs/entwurf/1727-muster/profil-fremde-inhalte.md|## Teil A`; dort ändern und neu anlegen.
+Gepflegt hier (seit 09.12.); der Entwurf unter `docs/entwurf/1727-muster/` ist eingefroren. Wer entscheidet und wie gearbeitet wird: `docs/LEITFADEN.md`.
