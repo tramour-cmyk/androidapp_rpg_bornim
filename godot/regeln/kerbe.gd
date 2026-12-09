@@ -1428,13 +1428,24 @@ func _abbruch(g: RefCounted) -> bool:
 	return bool(g.gl.get("abgebrochen", false))
 
 
+## 2.3 „Bild rechnet nichts mehr selbst“ (Chef 09.12., 17:56: „zu Nummer 1 ja“; punkte_2147: Ratte 2 und 3 standen bei der Zielwahl 2,07
+## und 3,50 m neben ihrem Punkt): rückt [g] heran, ohne dass eine Meldung folgt (kein Angriff in Reichweite), lagen seine Schritte der
+## Ebene bis zur nächsten Meldung (Hieb des Helden). Jetzt gehen sie am Ende seines Zugs ans Bild, wie ohne Kerben (mars.gd _foe_turn)
+func _weg_melden(g: Variant) -> void:
+	if g != null and m._ebene_an() and m.ebene != null and not (m.ebene.wege as Dictionary).is_empty() and m.outcome == "ONGOING":
+		m._say("", g.id, null, 0, null, false, false, "EBENE_WEG")
+
+
 func gegner_zug() -> void:
 	ringe = 0
 	var P: Dictionary = w()["plan"]
 	var foes := gegner()
 	var leit = m.all.filter(func(x): return x.side == "FOES")[0] if not foes.is_empty() else null
 	var hetzt: bool = leit != null and leit.gl.art == "Grimmzahn" and leit.standing()
+	var davor: Variant = null
 	for g in foes:
+		_weg_melden(davor)
+		davor = g
 		var f: Variant = _ziel_von(g)
 		if f == null or m.outcome != "ONGOING":
 			return
@@ -1573,6 +1584,7 @@ func gegner_zug() -> void:
 		elif kerbe > 0 and art in w()["lauern_arten"]:     # Regel 17: übrige Kerben lauert
 			g.gl.lauert = 1
 			g.gl.kerben_bereit = kerbe
+	_weg_melden(davor)
 
 
 ## Umreißen (werte.json „merkmale“ „umreissen“; Anspringen, Chef 08.12., 22:50 „4A“): [f] liegt, sein nächster Zug hat eine Kerbe
