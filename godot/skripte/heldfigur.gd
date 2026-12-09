@@ -316,7 +316,6 @@ static func volk_tracht(volk: String, modell: String) -> String:
 # KopfHeben (der Kopf hebt sich danach auf die neue Brust)
 static func haltung(sk: Skeleton3D, volk: String, modell: String) -> void:
 	if not lade_info().get("trachten", {}).get(modell, {}).has("volk"): return
-	if bool(info["trachten"][modell].get("person", false)): return   # Leute auf dem Volkskoerper (Borin): eigene Haltung (person)
 	var name := String(VOLK_MODELL.find_key(volk_modell(volk)))
 	if not VoelkerProbe.HALTUNG.has(name): return
 	var hm := VoelkerProbe.Haltung.new()
@@ -329,8 +328,7 @@ static func haltung(sk: Skeleton3D, volk: String, modell: String) -> void:
 static func volk_G(modell: String, bn: String) -> Transform3D:
 	var tr: Dictionary = lade_info().get("trachten", {}).get(modell, {})
 	if not tr.has("volk"): return Transform3D.IDENTITY
-	# Leute auf dem Volkskoerper tragen ihre eigene Abbildung im Eintrag (leute-kauf.json „G“, held_klassen.py leute_voelker)
-	var l: Array = tr["G"].get(bn, []) if tr.has("G") else info.get("voelker", {}).get(String(tr["volk"]), {}).get(String(tr.get("geschlecht", "M")), {}).get("G", {}).get(bn, [])
+	var l: Array = info.get("voelker", {}).get(String(tr["volk"]), {}).get(String(tr.get("geschlecht", "M")), {}).get("G", {}).get(bn, [])
 	if l.size() != 12: return Transform3D.IDENTITY
 	return Transform3D(Basis(Vector3(l[0], l[4], l[8]), Vector3(l[1], l[5], l[9]), Vector3(l[2], l[6], l[10])), Vector3(l[3], l[7], l[11]))
 
@@ -2042,16 +2040,6 @@ static func person_modell(id: String) -> String:
 	if not FileAccess.file_exists("res://daten/held_%s.bin" % mo) or not FileAccess.file_exists("res://daten/bewegungen.bin"): return ""
 	return mo
 
-# Viktor (Sokrates 09.12., 22:00): Person auf dem Koerper ihres Volkes (leute.json kauf.volk, held_klassen.py leute_voelker):
-# Modellname <VOLK>_L_<id>_<M|W>, leer ohne (dann der Menschenkoerper mit kauf.groesse und kauf.kopf wie bisher)
-static func person_volk_modell(id: String, mo: String) -> String:
-	var v := String((person_daten(id).get("kauf", {}) as Dictionary).get("volk", ""))
-	if v == "": return ""
-	for k in leute_kauf.get("trachten", {}):
-		var t: Dictionary = leute_kauf["trachten"][k]
-		if String(k).ends_with("_" + mo) and bool(t.get("person", false)) and FileAccess.file_exists("res://daten/held_%s.bin" % k): return k
-	return ""
-
 # 1044: Personen mit Damenstand (Haltung.dame); Lyra (Vorentscheid Sokrates 13.11., 00:09), nach „Lyra passt“ (02:30) alle Frauen
 # ausserhalb des Kampfs aus leute.json (sex w): die Heldin nicht
 # 1044 zurueck bis auf Lyra (Chef 13.11., 09:35: „Hände vorne, Quatsch. Macht vielleicht die Priesterin, aber alle anderen können doch
@@ -2084,19 +2072,13 @@ static func person(id: String, mats: Array) -> Node3D:
 	lade_info()
 	if not info.has("trachten"): info["trachten"] = {}
 	info["trachten"][mo] = leute_kauf["trachten"][mo]   # haare(): Lage des Kopfs dieses Modells
-	var mv := person_volk_modell(id, mo)
-	var volk := "HUMAN"
-	if mv != "":
-		info["trachten"][mv] = leute_kauf["trachten"][mv]
-		volk = String(leute_kauf["trachten"][mv]["volk"])
-		mo = mv
 	var g := mo.right(1).to_lower()
 	var kopf := String(p.get("kopf", "haar"))
 	var a := {"form": String(ka.get("form", "")), "frisur": String(ka.get("frisur", "")), "bart": String(ka.get("bart", "")),
 		"geschlecht": g, "statur": String(ka.get("statur", "normal")), "haut_rgb": String(p.get("haut", "D4A27C")),
 		"haar_rgb": String(p.get("haar", "5E3C26"))}
 	if kopf in ["helm", "tuch", "kapuze"]: a["frisur"] = ""   # unter Helm, Kopftuch, Kapuze kein Haar (wie Archiv 376.1)
-	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": volk,
+	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN",
 		"ausruestung": {"MAIN_HAND": String(p["traegt"])} if String(p.get("traegt", "")) != "" else {}}
 	Messung.teil("Vorlauf")
 	var m := baue(w, mats)
@@ -2104,7 +2086,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	gesicht(m, ka.get("gesicht", {}))
 	Messung.teil("Gesicht")
 	m.name = "Person_" + id
-	m.scale = Vector3.ONE * (1.0 if mv != "" else float(ka.get("groesse", p.get("groesse", 1.0))))   # der Volkskoerper hat seine Groesse
+	m.scale = Vector3.ONE * float(ka.get("groesse", p.get("groesse", 1.0)))
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 	ruecken_tragen(m, sk, RUECKEN_JE.get(id, []))   # 531
 	var kh: Array = p.get("kopfhaltung", [0, 0, 0])
@@ -2112,7 +2094,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	h.name = "Haltung"
 	h.gebeugt = float(p.get("gebeugt", 0.0))
 	h.kopf = Vector3(float(kh[0]), float(kh[1]), float(kh[2]))
-	h.kopf_gross = 1.0 if mv != "" else float(ka.get("kopf", 1.0))
+	h.kopf_gross = float(ka.get("kopf", 1.0))
 	h.dame = id in DAMEN   # 1044
 	h.grund = not h.dame   # 1044 Grundstand
 	h.arme = p.get("arme", {}) if p.get("arme", {}) is Dictionary else {}
