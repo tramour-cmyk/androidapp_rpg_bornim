@@ -1,10 +1,12 @@
 # 882.2: Godot-Logiksatz = Kerntest (tools/t logik), ohne Kaufmodelle, am Rechner etwa 2 Minuten mit 4 Kernen.
 # Je Zeile eine Testdatei aus godot.yml „Skripte pruefen“ (Befehl und Kriterium von dort). Aufgenommen, was am Rechner ohne
 # Kaufmodelle grün läuft und höchstens etwa 16 s braucht (gemessen 13.11. mit 4 nebeneinander); langsamste zuerst, damit die
-# Kerne gleichmäßig voll sind. Neuer Test: in godot.yml (sperrend) und, wenn er ohne Modelle prüft und schnell ist, hier.
+# Kerne gleichmäßig voll sind. „meldet name“: läuft mit, Rot wird genannt, sperrt nicht (Chef 09.12., 09:06; wege_15894,
+# punkte_2147, drehschritt_kurz_2199, wolf_mess_438 bis „Bild rechnet nichts mehr selbst“ fertig ist, PROJEKTPLAN 2.3).
+# Neuer Test: in godot.yml (sperrend) und, wenn er ohne Modelle prüft und schnell ist, hier.
 brs_kampf_478
-wege_15894
-punkte_2147
+meldet wege_15894
+meldet punkte_2147
 probekampf_1034
 ziege_4162
 am_zug_565
@@ -75,7 +77,7 @@ brs_473
 schreib_78519
 startwerte_543
 wendeschritt_10401
-drehschritt_kurz_2199
+meldet drehschritt_kurz_2199
 untersuchen_541
 spielstand_test
 blende_619
@@ -137,7 +139,7 @@ schuss_601
 tritt_1040
 atem_4531
 atem_rechnung_4531
-wolf_mess_438
+meldet wolf_mess_438
 klang_994
 staub_990
 brs_held_870

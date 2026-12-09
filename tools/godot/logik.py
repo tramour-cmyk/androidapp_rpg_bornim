@@ -20,6 +20,18 @@ def liste():
     return [z.split('#')[0].strip() for z in open(LISTE, encoding='utf-8') if z.split('#')[0].strip()]
 
 
+def namen_und_meldende():
+    """Zeile „meldet name“: läuft mit, wird bei Rot genannt, macht den Kerntest nicht rot (Chef 09.12., 09:06; PROJEKTPLAN 2.3,
+    „Welche Tests main sperren“)."""
+    namen, meldend = [], set()
+    for z in liste():
+        t = z.split()
+        if t[0] == 'meldet' and len(t) == 2:
+            meldend.add(t[1]); z = t[1]
+        namen.append(z)
+    return namen, meldend
+
+
 def zeilen():
     """Befehl je Testdatei aus godot.yml „Skripte pruefen“; nebenher-Zeilen ausgepackt."""
     st = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml'), encoding='utf-8'))['jobs']['apk']['steps']
@@ -74,7 +86,8 @@ def main():
     if not os.path.isfile(GODOT):
         sys.exit('LOGIK: Godot fehlt (~/godot/godot); tools/setup-session.sh holt es')
     muster = sys.argv[1] if len(sys.argv) > 1 else ''
-    namen = [n for n in liste() if muster in n]
+    alle, meldend = namen_und_meldende()
+    namen = [n for n in alle if muster in n]
     befehle = zeilen()
     # 1557 (Läufe 537, 539: einschlag_6011 rot nach 0 s, die Testdatei war mit 601.1 zurückgenommen, die Zeile in godot.yml nicht):
     # jeder Test, den der Prüfschritt ruft, muss als Datei da sein
@@ -108,10 +121,13 @@ def main():
         if f.endswith('.log'):
             os.remove(os.path.join(G, f))
     shutil.rmtree(ablage, ignore_errors=True)
-    for name, rc, s, out in rot:
-        print('ROT %s (Exit %s, %.0f s):' % (name, rc, s))
+    gemeldet = [r for r in rot if r[0] in meldend]
+    rot = [r for r in rot if r[0] not in meldend]
+    for name, rc, s, out in gemeldet + rot:
+        print('%s %s (Exit %s, %.0f s):' % ('MELDET' if name in meldend else 'ROT', name, rc, s))
         print('\n'.join('    ' + z for z in out.strip().splitlines()[-12:]))
-    print('LOGIK %d gut, %d rot (%.0f s)' % (len(res) - len(rot), len(rot), time.time() - t0))
+    print('LOGIK %d gut, %d rot, %d meldend rot (%.0f s)' % (len(res) - len(rot) - len(gemeldet), len(rot), len(gemeldet),
+                                                          time.time() - t0))
     sys.exit(1 if rot else 0)
 
 
