@@ -216,8 +216,9 @@ def dauer_aus_logs(logs) -> int:
             d[name] = int(s)
         for name, s in re.findall(r"NEBENHER (\S+) Ende \d+ nach (\d+) s", text):
             d[name] = int(s)
-        for s in re.findall(r"PRUEFSATZ Reihe bis hier nach (\d+) s", text):
-            d[REIHE] = int(s)
+        if re.search(r"PRUEFSATZ Teil \S+ von \d+: .*Reihe hier", text):   # nur der Teil mit der Reihe
+            for s in re.findall(r"PRUEFSATZ Reihe bis hier nach (\d+) s", text):
+                d[REIHE] = int(s)
     open(DAUER, "w", encoding="utf-8").write(json.dumps(dict(sorted(d.items())), indent=0, ensure_ascii=False) + "\n")
     print("pruefsatz_dauer.json: %d Einträge" % len(d))
     return 0
