@@ -100,6 +100,18 @@ func _lauf() -> void:
 			continue
 		var nah: bool = kf.mars.gk.gegner().any(func(g): return g.standing() and kf.mars.gk.ab(g, f) == Kerbe.NAH)
 		_pruef(nah, "Zug 2: der Held steht nah")
+		# Chef 09.12., 11:49 („Ja zu Reaktion“): der Knopf heißt Reaktion und erklärt sich in einem Satz
+		var rk: Array = kf.ui.find_children("*", "Button", true, false).filter(func(x): return (x as Button).is_visible_in_tree() and (x as Button).text == "REAKTION")
+		var rt: Array = kf.ui._kerb_tip("tip.reaktion", [])
+		_pruef(rk.size() == 1 and rt.size() == 2 and String(rt[0]) == "Du greifst nicht an, und deine Kerben warten bis zu deinem nächsten Zug auf den Gegner."
+			and String(rt[1]).begins_with("You do not attack"), "Knopf REAKTION mit Hilfetext (%d Knöpfe) %s" % [rk.size(), str(rt)])
+		if rk.size() == 1:
+			kf.ui.show_tip(String(rt[0]))
+			await _warte(3)
+			await _knips("0-reaktion")
+			kf.ui.tip.visible = false
+			kf.ui.tip_offen = false
+			await _warte(2)
 		_pruef(not _warnt(K), "ohne Lösen keine Warnung")
 		await _tipp(_auf(kf.figures[f.id]))
 		await _warte(3)

@@ -1139,7 +1139,7 @@ func _build_orders() -> void:
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr
-				low = [_button(t("Haltung", "Stance"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true, _kerb_tip("tip.haltung", []))]
+				low = [_button(kerbe.text("name.reaktion"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true, _kerb_tip("tip.reaktion", []))]     # Chef 09.12., 11:49: „Ja zu Reaktion“
 			# 296.2: fliehen wie im klassischen Kampf, nie vor einem Boss
 			if not m.all.any(func(x): return x.side == "FOES" and x.boss()):
 				low.append(_button(t("Flucht", "Run"), not matt and m.can_flee(f), func(): k.order(["flee"]), false, true))

@@ -978,10 +978,11 @@
       "en": "If a foe advances on you, you shoot first, once for each waiting notch. Weaker than your own shot until you wield the weapon as a Journeyman, and never critical.",
       "marke": "1267.tip.wachschuss"
     },
-    "tip.haltung": {
-      "de": "Du schlägst nicht und legst alle Kerben in eine Haltung: die, die du am Daumen gewählt hast, sonst Wehr. Sie wartet bis zu deinem nächsten Zug; was bis dahin nicht ausgelöst hat, verstreicht.",
-      "en": "You do not strike and put all your notches into a stance: the one you chose at your thumb, otherwise Guard. It waits until your next turn; whatever has not been triggered by then lapses.",
-      "marke": "1267.tip.haltung"
+    "name.reaktion": {"de":"Reaktion","en":"Reaction","marke":"1267.name.reaktion"},
+    "tip.reaktion": {
+      "de": "Du greifst nicht an, und deine Kerben warten bis zu deinem nächsten Zug auf den Gegner.",
+      "en": "You do not attack, and your notches wait for the foe until your next turn.",
+      "marke": "1267.tip.reaktion"
     },
     "tip.goldkerbe": {
       "de": "Einmal je Kampf, ab Heldenstufe {kerbe.gold_ab_stufe}: nach einem perfekten Ring oder wenn dein Leben unter {kerbe.gold_unter_leben|prozent} fällt, hast du im nächsten Zug eine vierte Kerbe.",
