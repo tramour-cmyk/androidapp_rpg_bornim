@@ -1,7 +1,7 @@
 extends SceneTree
 # 4.1/4.5 Ladezeit nach „Weiter“ mit und ohne Ladebild (Chef 08.12., 16:24 über Sokrates: Ladezeit vorher und nachher): legt einen
 # Spielstand an (Ort, Kachel, Uhrzeit aus den Argumenten), tippt im Hauptmenü auf „Weiter“ in echter Zeit (ohne Film) und gibt die
-# Zeile der Messung aus (Messung.weiter_aufgebaut). Mit --bild=<ordner> knipst es die Ladeblende und die Ortsblende danach.
+# Zeile der Messung aus (Messung.weiter_aufgebaut). Hinter dem Menü steht wie im Spiel keine 3D-Welt (ohne_welt). Mit --bild=<ordner> knipst es die Ladeblende und die Ortsblende danach.
 # Im Ordner godot: xvfb-run -a godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 \
 #   -s res://tests/ladebild_messung.gd -- [--karte=village] [--x=23] [--y=7] [--minuten=1380] [--bild=<ordner>]
 
@@ -32,6 +32,7 @@ func _lauf() -> void:
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 20: await process_frame
+	ohne_welt(spiel)
 	Hauptmenue.vorspann_gezeigt = true
 	var ebene := CanvasLayer.new()
 	ebene.layer = 50
@@ -56,6 +57,13 @@ func _lauf() -> void:
 	print("LADEMESSUNG ", Messung.weiter_zeile)
 	Spielstand.loesche(PLATZ)
 	quit()
+
+## 4.5 (Fund Schwarz nach „Weiter“, 09.12.): mit Argumenten baut spiel.gd _ready das Dorf hinter dem Menü; im Spiel steht dort keine
+## 3D-Welt. Mit ihr dauerte am Rechner jedes Bild etwa 280 ms statt 35 ms und das Schwarz kam an jedem Ort erst nach 1,3–1,8 s.
+static func ohne_welt(spiel: Node) -> void:
+	for n in ["gebiet", "held", "leute", "herde", "nebel"]:
+		var k = spiel.get(n)
+		if k != null: k.queue_free(); spiel.set(n, null)
 
 func knips(datei: String) -> void:
 	await RenderingServer.frame_post_draw
