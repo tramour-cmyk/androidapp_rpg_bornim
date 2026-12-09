@@ -1,4 +1,4 @@
-# Übergabe Sokrates (09.12., 08:05)
+# Übergabe Sokrates (09.12., 08:20)
 
 Lies diese Datei zuerst, dann CLAUDE.md und docs/PROJEKTPLAN.md. Die alte Sitzung: session_01Hmoj7A27oLXBKM8n2VLRJv.
 
@@ -16,7 +16,7 @@ Lies diese Datei zuerst, dann CLAUDE.md und docs/PROJEKTPLAN.md. Die alte Sitzun
 11. Die Nachtvollmacht vom 08.12., 23:14 („Chef im Ring“) ist erloschen.
 12. Stil „Knapp“, KISS. Beim Beraten ausführlich begründen, ohne Füllwerk.
 
-## Laufende Sitzungen (Stand 09.12., 08:05)
+## Laufende Sitzungen (Stand 09.12., 08:20)
 - **Raum und Flucht** (session_01Hmoj76zGM2zpRZQ6LxZ7F1): Kerben-Zweig `claude/kerben-an-1796726482` (081cf27, mit Bertas Regeln). Voller Lauf 48210221763 rot; APK `bornim-godot-apk-rot` (753 MB) liegt im Lauf, das ist Testbuild 313. Prüfliste `docs/entwurf/t313-kerben.md`. Wartet auf das Wort des Chefs (Entwurf unten).
 - **Berta Regeln in Kerben** (session_01Hmoj79UGPYWqAQV7xRDWuS): Regeln fertig (218d1e9). Wartet auf das Wort des Chefs im eigenen Chat, Bildfehler zu beheben (Entwurf unten). Ursachen in `docs/entwurf/kerben-regeln.md` auf ihrem Zweig.
 - **Anton Tests sichten** (session_01Hmoj79q1ZaDyPpXe6WAAnQ): Zweig `claude/tests-sichten-z0h0kn`, Lauf 48181312383 nur bekannt rot. Wartet auf die Kerben auf main. Fund schieben_399 (Huhn und Held auf einer Kachel) bei PROJEKTPLAN 2.3.
