@@ -49,34 +49,35 @@ S["enemy_down"] = [
     reverb(mix((shelf_low(pitch(T("wet_towel_on_floor-01.flac"), -5), 4), 0, 1.0), (T("chain_01.ogg"), 0.03, 0.35)), 0.15, 0.7),
     reverb(mix((shelf_low(pitch(T("wet_towel_on_floor-05.flac"), -6), 4), 0, 1.0), (T("dropLeather.ogg"), 0.02, 0.6)), 0.15, 0.7, seed=2),
     reverb(mix((shelf_low(pitch(T("wet_towel_on_floor-07.flac"), -4), 4), 0, 1.0), (T("bfh1_wood_falling_02.ogg"), 0.12, 0.5)), 0.15, 0.7, seed=3)]
-# ---- Monster-Laute
+# ---- Monster-Laute (4.7, 09.12.: trocken, den Hall gibt der Ort, raum.py)
+def trocken(x, *_, **__): return x
 sad = lambda a, b: lowpass(cut(L("Sad Dog.wav"), a, b, 0.004, 0.06), 3800, 4)
-S["monster_wolf_angriff"] = [reverb(pitch(T("dog-snarl.flac"), -2), 0.12, 0.6), reverb(pitch(T("dog-growl.flac"), -3), 0.12, 0.6, seed=2),
-    reverb(pitch(T("dog-growl.ogg"), -2), 0.12, 0.6, seed=3)]
-S["monster_wolf_schmerz"] = [reverb(pitch(sad(0.10, 0.42), -1), 0.12, 0.6), reverb(pitch(sad(2.83, 3.12), -1), 0.12, 0.6, seed=2),
-    reverb(pitch(T("dog-frieda-grunt-96khz-01.flac"), -3), 0.12, 0.6, seed=3)]
-S["monster_wolf_tod"] = [reverb(cut(pitch(sad(0.72, 1.62), -3), 0, None, 0.004, 0.5), 0.2, 1.0),
-    reverb(cut(pitch(T("dog-grumble.flac"), -5), 0, None, 0.01, 0.4), 0.2, 1.0, seed=2),
-    reverb(mix((cut(pitch(sad(3.15, 3.78), -3), 0, None, 0.004, 0.3), 0, 1.0), (darken(pitch(T("breath.ogg"), -4), 2500), 0.45, 0.5)), 0.2, 1.0, seed=3)]
-S["monster_goblin_angriff"] = [reverb(grit(pitch(T("goblin-12.wav"), -3)), 0.12, 0.6), reverb(grit(pitch(T("zombieYell1.wav"), 3)), 0.12, 0.6, seed=2),
-    reverb(grit(pitch(T("goblin-3.wav"), -3)), 0.12, 0.6, seed=3)]
-S["monster_goblin_schmerz"] = [reverb(grit(pitch(T("goblin-8.wav"), -2)), 0.12, 0.6), reverb(grit(pitch(T("goblin-1.wav"), -2)), 0.12, 0.6, seed=2),
-    reverb(grit(pitch(T("goblin-10.wav"), -2)), 0.12, 0.6, seed=3)]
-S["monster_goblin_tod"] = [reverb(grit(cut(pitch(T("goblin-15.wav"), -3), 0, None, 0.004, 0.2)), 0.18, 0.9),
-    reverb(grit(pitch(T("zombieDeath1.wav"), 2)), 0.18, 0.9, seed=2), reverb(grit(cut(pitch(T("goblin-9.wav"), -4), 0, None, 0.004, 0.25)), 0.18, 0.9, seed=3)]
+S["monster_wolf_angriff"] = [trocken(pitch(T("dog-snarl.flac"), -2), 0.12, 0.6), trocken(pitch(T("dog-growl.flac"), -3), 0.12, 0.6, seed=2),
+    trocken(pitch(T("dog-growl.ogg"), -2), 0.12, 0.6, seed=3)]
+S["monster_wolf_schmerz"] = [trocken(pitch(sad(0.10, 0.42), -1), 0.12, 0.6), trocken(pitch(sad(2.83, 3.12), -1), 0.12, 0.6, seed=2),
+    trocken(pitch(T("dog-frieda-grunt-96khz-01.flac"), -3), 0.12, 0.6, seed=3)]
+S["monster_wolf_tod"] = [trocken(cut(pitch(sad(0.72, 1.62), -3), 0, None, 0.004, 0.5), 0.2, 1.0),
+    trocken(cut(pitch(T("dog-grumble.flac"), -5), 0, None, 0.01, 0.4), 0.2, 1.0, seed=2),
+    trocken(mix((cut(pitch(sad(3.15, 3.78), -3), 0, None, 0.004, 0.3), 0, 1.0), (darken(pitch(T("breath.ogg"), -4), 2500), 0.45, 0.5)), 0.2, 1.0, seed=3)]
+S["monster_goblin_angriff"] = [trocken(grit(pitch(T("goblin-12.wav"), -3)), 0.12, 0.6), trocken(grit(pitch(T("zombieYell1.wav"), 3)), 0.12, 0.6, seed=2),
+    trocken(grit(pitch(T("goblin-3.wav"), -3)), 0.12, 0.6, seed=3)]
+S["monster_goblin_schmerz"] = [trocken(grit(pitch(T("goblin-8.wav"), -2)), 0.12, 0.6), trocken(grit(pitch(T("goblin-1.wav"), -2)), 0.12, 0.6, seed=2),
+    trocken(grit(pitch(T("goblin-10.wav"), -2)), 0.12, 0.6, seed=3)]
+S["monster_goblin_tod"] = [trocken(grit(cut(pitch(T("goblin-15.wav"), -3), 0, None, 0.004, 0.2)), 0.18, 0.9),
+    trocken(grit(pitch(T("zombieDeath1.wav"), 2)), 0.18, 0.9, seed=2), trocken(grit(cut(pitch(T("goblin-9.wav"), -4), 0, None, 0.004, 0.25)), 0.18, 0.9, seed=3)]
 hiss = lambda: highpass(pitch(T("breath.ogg"), -4), 1200)
 S["monster_skeleton_angriff"] = [
-    reverb(mix((rattle([0, 2, 6, 9]), 0, 1.0), (pitch(T("wood_hit_01.ogg"), 5), 0.22, 0.6), (hiss(), 0.0, 0.35)), 0.15, 0.8),
-    reverb(mix((rattle([1, 4, 8, 3, 5], 0.035), 0, 1.0), (hiss(), 0.05, 0.4)), 0.15, 0.8, seed=2),
-    reverb(mix((pitch(T("wood_hit_03.ogg"), 4), 0, 0.6), (rattle([7, 2, 6], 0.05), 0.05, 1.0), (pitch(T("wood_hit_03.ogg"), 4), 0.24, 0.5)), 0.15, 0.8, seed=3)]
+    trocken(mix((rattle([0, 2, 6, 9]), 0, 1.0), (pitch(T("wood_hit_01.ogg"), 5), 0.22, 0.6), (hiss(), 0.0, 0.35)), 0.15, 0.8),
+    trocken(mix((rattle([1, 4, 8, 3, 5], 0.035), 0, 1.0), (hiss(), 0.05, 0.4)), 0.15, 0.8, seed=2),
+    trocken(mix((pitch(T("wood_hit_03.ogg"), 4), 0, 0.6), (rattle([7, 2, 6], 0.05), 0.05, 1.0), (pitch(T("wood_hit_03.ogg"), 4), 0.24, 0.5)), 0.15, 0.8, seed=3)]
 S["monster_skeleton_schmerz"] = [
-    reverb(mix((T("wood_cracking_01.ogg"), 0, 0.8), (rattle([3, 7]), 0.05, 0.9)), 0.15, 0.8),
-    reverb(mix((T("wood_cracking_02.ogg"), 0, 0.8), (rattle([0, 5]), 0.06, 0.9)), 0.15, 0.8, seed=2),
-    reverb(mix((pitch(T("wood_hit_05.ogg"), 3), 0, 0.7), (rattle([9, 1, 6], 0.04), 0.03, 0.9)), 0.15, 0.8, seed=3)]
+    trocken(mix((T("wood_cracking_01.ogg"), 0, 0.8), (rattle([3, 7]), 0.05, 0.9)), 0.15, 0.8),
+    trocken(mix((T("wood_cracking_02.ogg"), 0, 0.8), (rattle([0, 5]), 0.06, 0.9)), 0.15, 0.8, seed=2),
+    trocken(mix((pitch(T("wood_hit_05.ogg"), 3), 0, 0.7), (rattle([9, 1, 6], 0.04), 0.03, 0.9)), 0.15, 0.8, seed=3)]
 S["monster_skeleton_tod"] = [
-    reverb(mix((rattle([0, 2, 4, 6, 8], 0.05), 0, 0.9), (T("bfh1_wood_falling_01.ogg"), 0.18, 0.8)), 0.2, 1.0),
-    reverb(mix((T("bfh1_wood_falling_02.ogg"), 0, 0.8), (rattle([1, 3, 5, 7, 9], 0.06), 0.12, 0.8), (shelf_low(pitch(T("wet_towel_on_floor-03.flac"), -5), 3), 0.5, 0.4)), 0.2, 1.0, seed=2),
-    reverb(mix((T("wood_falling_01.ogg"), 0, 0.8), (rattle([2, 6, 0, 8], 0.07), 0.1, 0.8)), 0.2, 1.0, seed=3)]
+    trocken(mix((rattle([0, 2, 4, 6, 8], 0.05), 0, 0.9), (T("bfh1_wood_falling_01.ogg"), 0.18, 0.8)), 0.2, 1.0),
+    trocken(mix((T("bfh1_wood_falling_02.ogg"), 0, 0.8), (rattle([1, 3, 5, 7, 9], 0.06), 0.12, 0.8), (shelf_low(pitch(T("wet_towel_on_floor-03.flac"), -5), 3), 0.5, 0.4)), 0.2, 1.0, seed=2),
+    trocken(mix((T("wood_falling_01.ogg"), 0, 0.8), (rattle([2, 6, 0, 8], 0.07), 0.1, 0.8)), 0.2, 1.0, seed=3)]
 
 # ---- Runde 2 (Welt, Zauber, Tränke, Umgebung): erst Hörproben, ins Spiel erst nach Wahl des Nutzers (R2_FREI)
 R2_START = len(S)
