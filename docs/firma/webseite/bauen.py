@@ -82,6 +82,7 @@ def main():
     for ordner in ("bilder", "schrift"):
         shutil.copytree(HIER / ordner, ziel / ordner)
     shutil.copy(HIER / "stil.css", ziel / "stil.css")
+    shutil.copy(HIER / "galerie.js", ziel / "galerie.js")
     shutil.copy(HIER / "htaccess", ziel / ".htaccess")
     for datei, lang, titel, quelle, anders in SEITEN:
         w = "../" * datei.count("/")
