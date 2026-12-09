@@ -11,11 +11,11 @@ Gilt für jede Probe, jedes Bild und jeden Film zu Figuren, Bewegung und Kampfor
 - **Prüfung vor dem Versand (783 W1, Chef 09.11., 20:12; ersetzt 461a, 480, 511):** Punkte mit „Prüfer: ja“ **und jede Auflage aus dem letzten Urteil des Chefs zu dieser Vorlage** (576, Vorentscheid Sokrates 04.11., 20:5x; Chef 20:49: „wieso wird mir so eine Grütze nochmal vorgelegt?“) prüft der Ersteller selbst **vor** dem Versand am Einzelbild (`PROBEBILD=`; fällt mit dem Umschalten, 1937), nur ja/nein oder gemessen, nie die Wirkung (373), ohne Helfer; einen Verstoß behebt er vorher. Bewegung: vor jedem Filmlauf ein Foto vom entscheidenden Moment in der Spielansicht; den Lauf gibt der Prüfer nur frei, wenn darauf die Lage aus der Meldung des Chefs zu sehen ist, bei alt gegen neu auch der Unterschied (2186 A, Chef 02.12., 11:27; ersetzt hier 783 W1 „ohne Probebild“). Je Aussehen-Thema eine Probe vor dem Chef (621 A, Chef 07.11., 16:4x); offene Punkte als Vermerk in einfachen Worten (646); keine Frage „neue Läufe?“ an ihn (480). Passt die Probe nicht: Rückfrage mit Wegen und Kosten; weitere Läufe gibt sein Urteil oder Sokrates frei (407, 480.1). Alle anderen Befunde kommen wie bisher nach dem Versand als Text (396).
 - **Bild oder Film als Test** (1128 A, Chef 13.11., 13:36): ein Prüfpunkt der Art Bild oder Film ist eine Vorlage wie hier, aus dem Lauf, der die APK baut (`LISTE-CHECK-BUILD-TEST.md` 9); je Gegenstand ein Bild, Vergleich alt gegen neu in einem Bild (`CLAUDE.md` 9).
 - „Maß“ = Zahl von uns, nur Richtwert, hält nicht an; „–“ = Wirkung, nur Selbstprüfung.
-- Abweichen darf nur der Chef; dann die Zeile an ihrem Ort ändern, mit Wortlaut und Zeit, am alten Archiveintrag „→ ersetzt durch …“ (461b). Perikles gleicht montags mit dem Wochenziel gegen das Archiv ab, Diogenes zählt Widersprüche (461b).
+- Abweichen darf nur der Chef; dann die Zeile an ihrem Ort ändern, mit Wortlaut und Zeit, am alten Archiveintrag „→ ersetzt durch …“ (461b).
 
-**Kennungen** (Prüfer ja, außer – und Maß):
+**Kennungen** (Prüfer ja, außer – und Maß; einen Prüfer gibt es seit 09.12. nicht mehr, „Prüfer ja“ heißt: wer vorlegt, prüft den Punkt selbst, `CLAUDE.md` 8):
 - `DESIGN-STIL.md` „Figuren und Bewegung“: A1 Spielshader · A2 Tusche nach Licht · A3 Signatur auch an Kaufmodellen · A4 Schatten unter dem Körper · A5 Held überall gleich (–) · A6 Ausrüstung räumlich (–) · B1 Kaufkörper, Köpfe, Hauttöne · B2 Grundkörper je Volk · B3 Tracht, Haar, Frisuren · B4 Kleidung geschlossen · B5 Schilde Kleriker und Krieger · B6 ruhend vor bewegt (–) · B7 Größen · C1 Atmen immer · C2 kein Stillstand (1 s Maß) · C3 kein Gleichtakt · C4 Ruhebewegungen wechseln (–) · D1 Übergänge weich (–) · D2 Gang aus dem Waffenpaket · D3 Gehen aufrecht, langsamer (–) · D4 Ortswechsel gelaufen, kein Gleiten · D5 Boss schreitet (–) · D6 nicht durcheinander.
-- `DESIGN-KAMPF.md` „Waffe, Schild und Kampf im Bild“: E1 Waffe getragen, nicht jeder gleich (417a) · E2 nach Paketvorlage · E3 nichts durch etwas (2 cm Maß) · E4 Sword & Shield · E5 Hinfallen, Aufstehen · E6 Kriegsaxt, Zweihänder · E7 Waffenformen nach Stufe · E8 Schild am Arm oder auf dem Rücken (417a) · F1 Schild vor dem Biss · F2 trifft das Ziel · F3 Reihenfolge · F4 Zusammenbruch · F5 Ausweichen · F6 Zauber nicht aus dem Körper.
+- `DESIGN-KAMPF.md` „Waffe, Schild und Kampf im Bild“: E1 Waffe getragen, nicht jeder gleich (417a) · E2 nach Paketvorlage · E3 nichts durch etwas (2 cm Maß) · E4 Sword & Shield · E5 Hinfallen, Aufstehen · E6 Kriegsaxt, Zweihänder · E7 Waffenformen nach Stufe · E8 Schild am Arm oder auf dem Rücken (417a) · F1 Schild vor dem Biss · F2 trifft das Ziel · F3 Reihenfolge · F4 Zusammenbruch · F5 Ausweichen · F6 Zauber nicht aus dem Körper · F7 nie den Rücken · F8 Zurechtrücken im eigenen Zug · F10 Angriff zielt aufs Ziel (F9 Kampftakt gestrichen, Chef 09.12., 19:22: Kampftempo ist Spielgefühl, Geschwindigkeitsstufen).
 - Hier, G Film und Vorlage:
 
 | Nr. | Prüfpunkt | Woher | Prüfer |
@@ -24,6 +24,15 @@ Gilt für jede Probe, jedes Bild und jeden Film zu Figuren, Bewegung und Kampfor
 | G2 | Keine fremden Bilder an den Schnitten | Prüferbefund (d) zu 406, kein Chefwort | Maß |
 | G3 | Text der Vorlage im generischen Maskulinum („Held“, nie „Heldin“) | 348.12f (28.10.), 408 (29.10.) | ja |
 | G4 | Film zeigt nur den Prüfgegenstand, etwa dreimal hintereinander, bis 15 s; Kamera so, dass man ihn gut sieht, nicht die Standardsicht | 1076 (Chef 12.11., 20:42 zu 1039, 20:54 zu 758); 1078 | ja |
+
+## Abnahmemittel
+
+Gilt für jede Vorlage an den Chef; die eine Stelle dafür, [Leitfaden](LEITFADEN.md) 3 verweist hierher.
+- **Das einfachste Mittel, das reicht** (Chef 07.12., 23:03; 09.12., 09:37 „Sound ist Sound“): Aussehen als Bild, Klang und Musik als Tondatei, Bewegung oder Bild mit Ton als Film; eine APK nur, wenn nichts davon reicht. Schicken lautlos mit `tools/meldung.sh` (`--bild`, `--film`, `--datei`); Kanäle nach `LEITFADEN.md` 3.
+- Bewegung gleich als Film, nicht als Standbild (Chef 04.12.). Bild in Spielkamera und Handygröße, alt neben neu, beschriftet (`profile/Figur.md`).
+- Dem Chef nur zeigen, was er als Spieler beurteilen kann (Chef 03.12.).
+- **Testfragen im Testbuild** (Chef 09.12., 19:29: „Ganz wichtig für die Testbuilds ist auch, dass die Testfragen im Testbuild drin sind. Ich kann nicht parallel irgendwo immer hin und her switchen.“): Die Fragen an den Chef zu einem Testbuild stehen im Spiel selbst (Reiter „Test“, aus der Prüfliste über `tools/pruefliste.py`), nicht nur in einem anderen Kanal.
+- Die Vorlage nennt „Geprüft an:“ und in einem Satz, wie sie Signatur, Düsternis und die Einheit von Bild und Klang erfüllt (Projektanweisung).
 
 ## Ansicht
 
@@ -55,9 +64,9 @@ Festgelegt mit dem Nutzer 11.10., 16:50 (Maßstab: Dorf und Räume). Gilt für D
   - Nicht nur die Logik lesen, sondern durch die echte Oberfläche filmen und die Bildfolge ansehen: Vorschau `FILM=klasse:gegner FILMTAPS=SFASSS` (S Szene/Weiter, F Kampf, A Angriff, D Abwehr) legt in Echtzeit alle 80 ms ein Bild ab. Mehrere Klassen und Waffen, mit und ohne Abwehr.
   - **Einmal in Echtzeit bei Tempo „Normal“ ansehen, nicht nur in Zeitlupe** (321): flüssig und erkennbar. Richtwerte gesamt: Stich, Biss 0,6 s; Schwert-, Axthieb 0,8 s; schwerer Hieb nach dem Ausholen 0,9 s mit kurzem Halt beim Aufschlag; Ausholen länger als der Schlag. Langsame Gegner (Zombie) länger, flinke kürzer, solange man es sieht.
 
-- **Sprungtest (Thema 12, 10.10.):** Jede Bewegung und jeder Übergang (Stehen, Atmen, Gehen, Drehen, Haltungen hinein und heraus, Gehen ↔ Stehen, Rudel folgt) wird Bild für Bild auf Sprünge geprüft: `JumpTest` in `core` (`./gradlew -p core test --tests '*JumpTest*'`), ohne Bild, in Sekunden. Ziel 0 Meldungen, wie bei den Kollisionen. Neue Bewegungen kommen dort als Prüffall hinzu.
+- **Sprünge (Thema 12, 10.10.):** Jede Bewegung und jeder Übergang (Stehen, Atmen, Gehen, Drehen, Haltungen hinein und heraus, Gehen ↔ Stehen, Rudel folgt) ist ohne Sprung. Der alte Kotlin-Sprungtest (`JumpTest` in `core`) ist mit Kotlin raus (Chef 09.12.); ein Godot-Gegenstück gibt es nicht, geprüft wird am Film.
 
 ## Leistung
 
-- **Erst messen, dann beschleunigen** (24.14): Zeiten im Test-Reiter oder mit `ARTMEM` messen, bevor optimiert wird.
+- **Erst messen, dann beschleunigen** (24.14): Zeiten im Test-Reiter oder mit `tools/bildrate.py` messen, bevor optimiert wird.
 - **Kein Absturz ohne Bericht** (30): Fehlertext holen, dann suchen.

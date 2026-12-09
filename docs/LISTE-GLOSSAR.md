@@ -2,15 +2,19 @@
 
 Vorgang 648 (Chef 08.11., 13:01–13:08: „für Menschen nutzbar. Selbsterklärend“; Kontext entscheidend, „Unterbegriff … zu dem Oberbegriff“). Je Sachgebiet ein Begriffsbaum: **gehört zu** (Oberbegriff) und **darunter** (Unterbegriffe); Spalte **nicht** nennt Wörter, die wir dafür nie benutzen. Am Ende Abkürzungen und ein Verzeichnis A–Z. Wird nicht laufend gepflegt: neue Begriffe trägt ein, wer sie einführt. **Fundstellen** zeigt das Werkzeug: `python3 tools/glossar.py <Begriff>` (Dateien, die ihn nennen); `python3 tools/glossar.py --pruefen` zählt, wo ein Wort aus „nicht“ noch steht.
 
-Namen im Spiel (Völker, Zauber, Monster, Regelwerte) stehen nicht hier, sondern in `DESIGN-BRS.md` Abschnitt 12 „Namen“ (Entscheidung 24). Neue Spielbegriffe legt Homer fest.
+Namen im Spiel (Völker, Zauber, Monster, Regelwerte) stehen nicht hier, sondern in `DESIGN-BRS.md` Abschnitt 12 „Namen“ (Entscheidung 24). Neue Spielbegriffe legen Chef und Sokrates gemeinsam fest (`LEITFADEN.md` 2). Fortgeschrieben 09.12. (Nordpol, Chef 09.12., 19:29: „das Glossar sollte man natürlich auch mal wieder fortschreiben“); „ungeprüft“ heißt: Name aus dem Code, noch nicht vom Chef bestätigt.
 
 ## 1 Firma und Rollen
 
+Seit 06.12. gibt es nur Chef, Sokrates und Threads (`LEITFADEN.md`); die übrigen Rollen sind die alte Firma, abgelegt in `alt/`.
+
 | Begriff | Bedeutung | gehört zu → darunter | nicht | steht in |
 |---|---|---|---|---|
+| **Sokrates** | Berater des Chefs im Projekt; startet Threads, entscheidet Kleinkram nach dem Leitfaden (Chef 09.12., 19:17) | Chef → Thread | – | `LEITFADEN.md` 2 |
+| **Thread** | eine Arbeit im Projekt mit eigenem Auftrag und Zweig, benannt nach der Buchstabiertafel (Anton, Berta …) | Sokrates | – | `LEITFADEN.md`, Projektanweisung |
 | **BornWire TCS** | unsere Firma; baut „Chroniken von Bornim“ | – → Chef, Rollen | – | `CLAUDE.md` „Wer wir sind“, `FIRMA.md` |
 | **Chef** | der Nutzer; entscheidet Grundsätzliches, testet Code vor `main` je Punkt in seiner Art, Kleinkram nicht (1173) | BornWire TCS | – | `CLAUDE.md` „Rollen“ |
-| **Rolle** | feste Aufgabe einer Sitzung: Sokrates, Homer, Perikles, Diogenes, Ford, Team Tom, Team Jerry | BornWire TCS → Sitzung | – | `CLAUDE.md` „Rollen“ |
+| **Rolle** | (alte Firma bis 06.12.) feste Aufgabe einer Sitzung: Sokrates, Homer, Perikles, Diogenes, Ford, Team Tom, Team Jerry | BornWire TCS → Sitzung | – | `CLAUDE.md` „Rollen“ |
 | **Team Tom**, **Team Jerry**, **Spike** | die drei Entwicklerrollen (Spike: Technik, 1328); Tuffy arbeitet als Zusatzentwickler bei Jerry | Rolle | – | `ROLLE-ENTWICKLUNG.md` |
 | **Sitzung** | eine laufende Claude-Code-Sitzung mit einer Rolle; jede Rolle gibt es genau einmal | Rolle → Übergabe, Nachfolger | Klon | `CLAUDE.md` „Wer wir sind“, `LISTE-RELEASE-NEUSTART.md` |
 | **Zentrale** | Toms Account (Max), auf dem alle laufen | BornWire TCS | – | `CLAUDE.md` „Rollen“, `FIRMA.md` |
@@ -19,6 +23,8 @@ Namen im Spiel (Völker, Zauber, Monster, Regelwerte) stehen nicht hier, sondern
 | **Testspieler** | ein Mensch außerhalb der Firma, der das Spiel vor der Veröffentlichung spielt (1737, Chef 20.11., 08:09: „Testspieler passt.“) | Chef | Tester | `STORY-PLAN-K1.md` |
 
 ## 2 Arbeit und Vorgänge
+
+Alte Firma bis 06.12.: nur zum Lesen alter Stellen; Vorgangsnummern werden weiter zitiert.
 
 | Begriff | Bedeutung | gehört zu → darunter | nicht | steht in |
 |---|---|---|---|---|
@@ -60,6 +66,8 @@ Namen im Spiel (Völker, Zauber, Monster, Regelwerte) stehen nicht hier, sondern
 
 ## 4 Betrieb
 
+Alte Firma bis 06.12., abgeschaltet (Chef 06.12., 15:09); Dateien in `alt/`.
+
 | Begriff | Bedeutung | gehört zu → darunter | nicht | steht in |
 |---|---|---|---|---|
 | **Ford-Lauf** | stündlicher Lauf von Ford: `startbar.py`, `lauf.py`, Starts | Ford | – | `LISTE-BETRIEB.md` |
@@ -79,8 +87,18 @@ Namen im Spiel (Völker, Zauber, Monster, Regelwerte) stehen nicht hier, sondern
 | **Ebene** | übereinanderliegende Teile eines Grundrisses | Grundriss | Stockwerk; nie für Kartenstufen | `CLAUDE.md` „Begriffe“ |
 | **MARS** | unser Kampfsystem; nach dem römischen Kriegsgott, zugleich **M**eisterschaft, **A**bsicht, **R**eaktion, **S**tellung (EN Mastery, Aim, Reaction, Stance) | – → Kampfort | – | `LISTE-MARS.md`, Vorgangsarchiv 761 |
 | **Kampfort** | wo gekämpft wird; was der Spieler sieht (Wald, Höhle) | MARS | Bühne | `LISTE-MARS.md`, `CLAUDE.md` „Begriffe“ |
-| **Kerbe** | was der Spieler im Zug tut, drei je Zug | MARS | Glut, Aktionspunkt | `DESIGN-GLUT.md` (1260 D) |
-| **Arena** | unsichtbare flache Ebene unter dem Kampfort: jede Figur mit Punkt, Umriss, Reichweite, frei in X und Y ohne Felder (Millimeterpapier); dort entscheiden die Regeln | MARS → Stellung, Beinarbeit | Blatt, Schachbrett, Brett (= Aushangbrett) | `DESIGN-GEGNER.md` 1 (Chef 17.11., 23:44) |
+| **Kerbe** | was der Spieler im Zug tut, drei je Zug, „drei leere Plätze zu deinen Füßen wie an einem Kerbholz“; Schlag, Schuss, Zauber, Trank schlagen je eine, Übriges wartet auf den Gegner; im Spiel an (Chef 09.12., 12:14) | MARS → Großer Schlag | Glut, Aktionspunkt | `DESIGN-GLUT.md` (1260 D), `texte.json` |
+| **Arena** | unsichtbare flache Ebene unter dem Kampfort: jede Figur mit Punkt, Umriss, Reichweite, frei in X und Y ohne Felder (Millimeterpapier); dort entscheiden die Regeln; 14 × 10 m, auf `main` (Chef 08.12.) | MARS → Stellung, Beinarbeit, Ebene (Kampf) | Blatt, Schachbrett, Brett (= Aushangbrett) | `DESIGN-GEGNER.md` 1 (Chef 17.11., 23:44) |
+| **Ebene (Kampf)** | ungeprüft: die Rechnung der Arena, die allein entscheidet; je Figur Punkt, Blick, Form, Angriffe, dazu Rand und Hindernisse; das Bild (3D) liest nur ab. Nicht dasselbe wie „Ebene“ eines Grundrisses | Arena | – | `godot/regeln/ebene.gd` (2188.2), `PROJEKTPLAN.md` 2.3 |
+| **Vorstoß** | der kurze Weg einer Figur im Angriff über ihren Punkt in der Ebene hinaus an das Ziel heran; Tiere mit Schritten hin und zurück; Untote und Krogg ohne Vorstoß (Chef 05.12., 19:46) | Beinarbeit | – | `godot/kampf/figur.gd` (2188.4), `PROJEKTPLAN.md` 2.3 |
+| **Großer Schlag** | Gegnerhandlung für 2 Kerben, immer angesagt und mit Ring; nie unangesagt | Kerbe → Ring, Taumeln | – | `DESIGN-GLUT.md`, `DESIGN-GEGNER.md` 8 |
+| **Ring** | der Kreis um einen Schlag, Schuss oder Zauber, den der Spieler im rechten Moment trifft; nur „perfekt“ zählt; Ring der Abwehr bei jedem großen Schlag der Gegner (1048 A, D) | Kerbe | – | `DESIGN-GLUT.md`, `DESIGN-KAMPF.md` |
+| **Flucht** | den Kampf verlassen; gelingt nicht sicher, kostet alle übrigen Kerben; nicht in der Sackgasse (mit Warnung) und nicht vor dem Boss (Chef 08.12., 10:20) | MARS → Sackgasse | – | `DESIGN-GEGNER.md` 8, `profile/Kampf.md` |
+| **Sackgasse** | Stellung, aus der keine Flucht geht; das Spiel warnt vor dem Bestätigen (Chef 07.12.) | Flucht | – | `PROJEKTPLAN.md` 2.3, `entwurf/raum-flucht.md` |
+| **Deckung** | ungeprüft: ein Hindernis in der Ebene, das Schüsse abhält; Reihen gibt es noch für Start, Deckung und Wechsel (Chef 09.12., 17:09); „Deckung und Schussbahn“ ist Schritt 5 in 2.3 | Ebene (Kampf) | – | `godot/regeln/ebene.gd`, `PROJEKTPLAN.md` 2.3 |
+| **Tempo** | Einstellung im Menü Kampf: Ruhig, Normal, Schnell (Sehr schnell nur im Testmodus); Kampftempo ist Spielgefühl und Chefsache (Chef 09.12., 19:22) | – | Kampftakt | `godot/skripte/menue.gd`, `bedienung.gd` |
+| **Pfad** | Spezialisierung des Helden beim Lehrmeister, je Gruppe zwei oder drei (etwa Wächter, Assassine, Magier); bringt neue Fähigkeiten, keine großen Zahlenaufschläge; Wechsel beim Lehrmeister | BRS → Gruppe | – | `DESIGN-BRS.md` 5 |
+| **Gruppe** (der Pfade) | ordnet die Pfade, keine eigene Stufe: Schutz (Bewahrer), Kampf (Kämpe), Schatten (Schattengänger), Wildnis (Waldgänger), Magie (Adept), Heilung (Heilkundiger). Ungeprüft: der Chef sprach am 09.12. von „Schleicher“ und „Zauberkundiger“; ob das Namen werden sollen, ist offen (`LEITFADEN.md` 7) | BRS → Pfad | – | `DESIGN-BRS.md` 5 |
 | **Stellung** | was man in der Arena einnehmen kann und was es bringt: nah, mittel, fern, gebunden; Seite, Rücken, einkreisen, versperren, Abstand halten | Arena → Sicht, nah, mittel, fern, gebunden (Chef 01.12., 11:42) | Aufstellung | `DESIGN-GEGNER.md` |
 | **Sicht** | Abstände misst immer die Figur, die am Zug ist; für den Helden „mittel“ kann für den Wolf „nah“ sein | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
 | **nah** | mein Nahangriff reicht | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |

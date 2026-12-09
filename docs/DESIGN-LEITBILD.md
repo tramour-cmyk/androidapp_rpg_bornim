@@ -19,5 +19,5 @@ Der rote Faden (Thema 44, mit dem Nutzer 12.10.). Wer unsicher ist, ob etwas ins
 9. **Fremde Inhalte nur mit Lizenz für kommerzielle Nutzung.** → `CLAUDE.md` Regel 6
 10. **Erst reden, dann bauen.** Vorschlag, Standbilder, Freigabe, dann Umsetzung. Eine Rückfrage ist keine Freigabe. → `CLAUDE.md` (der Chef entscheidet; Regel 3)
 11. **Selbst prüfen, dann zeigen.** Mit eigenen Werkzeugen und Standbildern; der Nutzer testet das Spiel, nicht die Grundlagen. → `DESIGN-ABNAHME.md`
-12. **Läuft flüssig auf echten Geräten.** Samsung A56 und Emulator; erst messen, dann beschleunigen; kein Absturz ohne Bericht. → `DESIGN-ABNAHME.md`
+12. **Läuft flüssig auf echten Geräten.** Samsung A56 und Poco, das Tablet nur ab und zu (Chef 09.12., 11:04); erst messen, dann beschleunigen; kein Absturz ohne Bericht. → `DESIGN-ABNAHME.md`
 13. **Fair bezahlen, nie nerven** (45c). Keine Werbung, keine Beutekisten oder Zufallskäufe, keine Wartezeiten oder Energie. Das Spiel ist ohne jeden Kauf gut spielbar und ausbalanciert; Käufe drängen sich nie auf. Nichts zu kaufen, was eine Abkürzung ist; was verkauft wird: vertraulich, im Artefakt [Geschäftsmodell](https://claude.ai/artifact/4rQZnKQ2XV9W2p91HncvCj) (246.2). → Beschlüsse, Thema 45
