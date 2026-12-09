@@ -32,7 +32,9 @@ def B(n, a=None, b=None, fo=0.04):
 def T(f): return trim(L(f))
 def grit(x, k=3.0, wet=0.45): return x * (1 - wet) + np.tanh(k * x / max(1e-9, np.max(np.abs(x)))) * np.max(np.abs(x)) * wet
 def tail(x, fo): return cut(x, 0, None, 0.004, fo)                  # weich ausklingen lassen
-def cave(x, wet=0.16, decay=0.8, seed=1): return reverb(highpass(x, 60), wet, decay, seed=seed)
+# 4.7 (Sokrates 09.12., 21:08, neuere Regel Raumklang je Ort, Chef 08.12.): die Stimmen trocken; den Hall gibt der Ort
+# (raum.py, klang.gd wählt die Fassung je Raum). Vorher war Höhlenhall eingebaut, in der Höhle hallte es doppelt
+def cave(x, wet=0.16, decay=0.8, seed=1): return highpass(x, 60)
 def fall(n, g=0.8): return (shelf_low(B(n), 3), g)                  # Körper fällt (BigSoundBank Body Fall)
 def lay(*parts):
     """parts: (signal, start_s, gain) oder ((signal, gain), start_s)"""
