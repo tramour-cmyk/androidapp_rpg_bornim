@@ -1331,6 +1331,17 @@ func start(react: Callable = Callable(), verjagen := false) -> Array:
 
 
 func _opening() -> void:
+	_eroeffnung_zeilen()
+	_smoke_bundle()
+	_cow()
+	eroeffnung = true
+	for foe in intents.keys():
+		_say_announce(by_id(foe))
+	eroeffnung = false
+
+
+## Beginn in beiden Wegen (_opening, kerbe.gd beginnen): Leben zu Kampfbeginn (1567), Zeilen „außer Atem“ und „gut gestärkt“
+func _eroeffnung_zeilen() -> void:
 	started = true
 	for p in all:
 		if p.side == "PARTY":
@@ -1339,12 +1350,6 @@ func _opening() -> void:
 		_say(fmt(X.MSG72_WINDED, lang, [lead().name(lang)]))
 	if fed:
 		_say(fmt(MSG399_FED, lang, [lead().name(lang)]))
-	_smoke_bundle()
-	_cow()
-	eroeffnung = true
-	for foe in intents.keys():
-		_say_announce(by_id(foe))
-	eroeffnung = false
 
 
 ## D4.1 (Battle.smokeBundle): the hero throws Morwen's smoke bundle as soon as Krogg shows up, by itself, before an ambush too.
@@ -1515,17 +1520,14 @@ func _skip_to_choice(react: Callable) -> void:
 			return
 
 
+var haltung_bleibt := false
+
+
 func _perform(f: Fighter, o: Array) -> void:
 	f.waited = o[0] == "wait"
 	f.cover_from = []
-	# 870.5: Haltungen und Griff halten bis zum eigenen nächsten Zug; Beistand zählt die eigenen Züge
-	if f.beistand > 0:
-		f.beistand -= 1
-	f.abstand = false
-	f.schildwall = false
-	for x in all:
-		if x.gegriffen_von == f.id:
-			x.gegriffen_von = ""
+	if not haltung_bleibt:     # der Tausch vorweg im Kerbenweg ist kein eigener Zug (kerbe.gd tausch_vorweg, handeln)
+		_haltungen_enden(f)
 	match o[0]:
 		"wait":
 			_say(fmt(pick("MSG72_WAITS"), lang, [f.name(lang)]), f.id)
@@ -1577,6 +1579,17 @@ func _perform(f: Fighter, o: Array) -> void:
 			_throw(f, o[1], by_id(o[2]))
 		"flee":
 			_flee(f)
+
+
+## 870.5: Haltungen und Griff halten bis zum eigenen nächsten Zug; Beistand zählt die eigenen Züge (auch im Kerbenweg, kerbe.gd handeln)
+func _haltungen_enden(f: Fighter) -> void:
+	if f.beistand > 0:
+		f.beistand -= 1
+	f.abstand = false
+	f.schildwall = false
+	for x in all:
+		if x.gegriffen_von == f.id:
+			x.gegriffen_von = ""
 
 
 func _again(f: Fighter, t: Fighter, weapon: bool):
@@ -2125,10 +2138,8 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 			t = x
 			break
 	# 870.5 Auf Abstand: wer ihn im Nahkampf angreift, läuft zuerst in die Spitze
-	if t.abstand and t.standing() and t.hero != null and String(foe.b.get("art", "nah")) == "nah":
-		_weapon_attack(t, foe, false, false, null, {"schaden": float(_hw("H_ABSTAND").get("gegenstoss_faktor", 0.5))})
-		if outcome != "ONGOING" or not foe.standing():
-			return
+	if _abstand_gegenstoss(foe, t):
+		return
 	var mode := _row_mode(foe, t, true, -1 if retarget else 0, cover)
 	var e := _brs_auf_held(foe, t, intent, mode)     # 870.5: nur nach dem BRS
 	var success: bool = e.treffer
@@ -2159,15 +2170,7 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 	if not success:
 		_say(fmt(wolf(foe, "MSG279_WOLFMISSES", "MSG72_MISSES"), lang, [foe.name(lang), t.name(lang)]), foe.id, t.id, 0, info)
 		return
-	var dmg := int(e.schaden)
-	var G: Dictionary = BrsKampf.w().get("gegenwirkung", {})
-	if foe.rasend:     # 870.5 Gegenwirkung Wildschwein
-		dmg = roundi(dmg * float(G.get("rasend_schaden", 1.5)))
-	if art_of(m) == "stirge" and t.status.has("BLEED"):     # 870.5 Gegenwirkung Blutflügler
-		dmg = roundi(dmg * float(G.get("blut_schaden", 1.5)))
-		if not schwaeche_gesagt.has("gegen|stirge"):
-			schwaeche_gesagt["gegen|stirge"] = true
-			_say(fmt(MSG870_GEGEN_FLUEGER, lang, [foe.name(lang)]), foe.id, t.id)
+	var dmg := roundi(int(e.schaden) * _gegenwirkung_schaden(foe, t))
 	if re != NONE:
 		_say(fmt(pick("MSG72_EVADES" if re == PERFECT else "MSG72_GOOD"), lang, [t.name(lang)]), t.id)
 	dmg = int(dmg * SHARE[re])
@@ -2194,6 +2197,30 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 		"WEB":
 			t.held = true
 			_say(fmt(pick("MSG130_WEBHOLDS"), lang, [foe.name(lang), t.name(lang)]), foe.id, t.id, 0, null, false, false, "WEB")
+
+
+## 870.5 Auf Abstand: wer [t] im Nahkampf angreift, läuft zuerst in die Spitze; true: der Angriff von [foe] ist damit zu Ende
+## (gefallen oder Kampf aus). Beide Wege (_strike, kerbe.gd auf_held)
+func _abstand_gegenstoss(foe: Fighter, t: Fighter) -> bool:
+	if not (t.abstand and t.standing() and t.hero != null and String(foe.b.get("art", "nah")) == "nah"):
+		return false
+	_weapon_attack(t, foe, false, false, null, {"schaden": float(_hw("H_ABSTAND").get("gegenstoss_faktor", 0.5))})
+	return outcome != "ONGOING" or not foe.standing()
+
+
+## 870.5 Gegenwirkungen im Schaden eines Gegnertreffers als Faktor: rasend (Wildschwein nach Feuer), Blutflügler gegen Blutende
+## (Zeile beim ersten Mal). Beide Wege (_strike, kerbe.gd auf_held)
+func _gegenwirkung_schaden(foe: Fighter, t: Fighter) -> float:
+	var G: Dictionary = BrsKampf.w().get("gegenwirkung", {})
+	var x := 1.0
+	if foe.rasend:     # 870.5 Gegenwirkung Wildschwein
+		x *= float(G.get("rasend_schaden", 1.5))
+	if art_of(foe.monster) == "stirge" and t.status.has("BLEED"):     # 870.5 Gegenwirkung Blutflügler
+		x *= float(G.get("blut_schaden", 1.5))
+		if not schwaeche_gesagt.has("gegen|stirge"):
+			schwaeche_gesagt["gegen|stirge"] = true
+			_say(fmt(MSG870_GEGEN_FLUEGER, lang, [foe.name(lang)]), foe.id, t.id)
+	return x
 
 
 # 72.10a.9, 219.3, 219.4, 336: what a perfect ring gives besides the blow caught. 870.5 (870a 3 A, ohne Klassen): nach dem, was
@@ -2373,15 +2400,15 @@ func _free_foe_spot(back := false):
 ## des Probekampfs (1020.2 C) bleiben hier.
 func _pick_intent(foe: Fighter) -> Dictionary:
 	var id := art_of(foe.monster)
-	if (id == WOLF or id == DIRE_WOLF) and test_gegnerzug == "pounce":     # 1020.2 C
+	if not kerbe and (id == WOLF or id == DIRE_WOLF) and test_gegnerzug == "pounce":     # 1020.2 C; mit Kerben in kerbe.gd planen
 		test_gegnerzug = ""
 		test_erzwungen.append("pounce")
 		return I_POUNCE
-	if id == GRAK and test_gegnerzug == "heavy":     # 1020.2 C
+	if not kerbe and id == GRAK and test_gegnerzug == "heavy":     # 1020.2 C; mit Kerben in kerbe.gd planen (sonst verbraucht die alte Ansage das Erzwingen vor der ersten Runde, RING949 Filmuhr)
 		test_gegnerzug = ""
 		test_erzwungen.append("heavy")
 		return I_HEAVY
-	if id == KROGG and test_gegnerzug == "paw":     # 1603: Beleg Kroggs Prankenhieb (Bild und Film), wie 1020.2 C
+	if not kerbe and id == KROGG and test_gegnerzug == "paw":     # 1603: Beleg Kroggs Prankenhieb (Bild und Film), wie 1020.2 C
 		test_gegnerzug = ""
 		test_erzwungen.append("paw")
 		return I_PAW
@@ -2526,6 +2553,9 @@ func _summon(by: Fighter) -> void:
 	all.append(g)
 	order.insert(order.find(by) + 1, g)
 	_say(fmt(X.MSG72_ANSWERS, lang, [[m.de, m.en][lang]]), g.id)
+	if kerbe and gk != null:     # im Kerbenweg plant der Gerufene mit der nächsten Runde (kerbe.gd aufnehmen)
+		gk.aufnehmen(g)
+		return
 	announce(g)
 	_say_announce(g)     # 986 (2): auch der Gerufene sagt im Bericht an (und bringt so seine Eingebung)
 
@@ -2776,10 +2806,19 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	_gegenwirkung(f, t, wd.get("typ"))
 	if not statuses or outcome != "ONGOING" or not t.standing():
 		return
+	if e.kritisch:
+		_krit_folgen(f, t, wsheet)
+
+
+## 296.2: was ein kritischer Waffentreffer außer dem Schaden tut: Klinge blutet, Wucht betäubt die Hälfte der Male (werte.json
+## „monsterregeln“ _quelle). Beide Wege (_brs_waffe, kerbe.gd held_schlag)
+func _krit_folgen(f: Fighter, t: Fighter, wsheet: Dictionary) -> void:
+	if not statuses or outcome != "ONGOING" or not t.standing():
+		return
 	var type := str(wsheet.get("type", "BLUDGEONING"))
-	if e.kritisch and type == "SLASHING":
+	if type == "SLASHING":
 		_inflict(t, "BLEED", 3, null, null, f)
-	if e.kritisch and type == "BLUDGEONING" and dice.chance(0.5):
+	if type == "BLUDGEONING" and dice.chance(0.5):
 		_inflict(t, "STUN", 1)
 
 
@@ -2946,6 +2985,9 @@ func _gegenwirkung(f: Fighter, t: Fighter, typ) -> void:
 		if _ebene_an() and not arena_punkte.has(g.id):     # 2188.4 Sichtung (ablesen_2188 SLUGS S5): sein Punkt steht ab jetzt fest
 			arena_punkte[g.id] = Arena.punkt(self, g)
 		_say(MSG870_GEGEN_SCHLEIM[lang], t.id, g.id)
+		if kerbe and gk != null:     # im Kerbenweg plant er mit der nächsten Runde (kerbe.gd aufnehmen)
+			gk.aufnehmen(g)
+			return
 		announce(g)
 		_say_announce(g)     # 986 (2): auch der abgespaltene Schleim sagt im Bericht an
 

@@ -85,6 +85,8 @@ func _blows(two: bool, extra: Array, order: Array, drawn := false) -> int:
 	mars.act(o)
 	var n := 0
 	for e in heard:
+		if n > 0 and str(e.get("cue")) in ["KERBE_WACHSCHUSS", "KERBE_GEGENSCHLAG"]:     # mit Kerben: die Antwort im Gegnerzug (DESIGN-GLUT Regel 7) ist kein Hieb des eigenen Zugs
+			break
 		if e.actor == "hero" and Mars.ist_angriff(e.roll):
 			n += 1
 		elif e.actor != null and e.actor != "hero" and n > 0:     # 702 C: Zeilen ohne Täter (Blutung) zählen nicht als fremder Zug
@@ -120,7 +122,14 @@ func _anspringen_702() -> void:
 			if e.has("text") and ("Zug verloren" in str(e.text) or "turn lost" in str(e.text)):
 				verloren += 1
 		heard.clear()
+		if mars.kerbe:     # mit Kerben springt nur der große Schlag an (Chef 08.12., 22:50 „4A“), selten: hier erzwungen, die Wölfe zu zäh zum Fallen
+			Mars.test_gegnerzug = "pounce"
+			for f in foes:
+				f.max_hp = 999
+				f.hp = 999
 		mars.act(["attack", mars.targets(hero)[0].id])
+	Mars.test_gegnerzug = ""
+	Mars.test_erzwungen.clear()
 	_check_s("Anspringen 702 C: aufgestanden, gleich am Zug ohne Platzwechsel, Zug verloren", "%s %s %d" % [auf > 0, auf == gleich, verloren], "true true 0")
 
 
