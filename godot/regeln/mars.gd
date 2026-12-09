@@ -2404,11 +2404,11 @@ func _pick_intent(foe: Fighter) -> Dictionary:
 		test_gegnerzug = ""
 		test_erzwungen.append("pounce")
 		return I_POUNCE
-	if id == GRAK and test_gegnerzug == "heavy":     # 1020.2 C
+	if not kerbe and id == GRAK and test_gegnerzug == "heavy":     # 1020.2 C; mit Kerben in kerbe.gd planen (sonst verbraucht die alte Ansage das Erzwingen vor der ersten Runde, RING949 Filmuhr)
 		test_gegnerzug = ""
 		test_erzwungen.append("heavy")
 		return I_HEAVY
-	if id == KROGG and test_gegnerzug == "paw":     # 1603: Beleg Kroggs Prankenhieb (Bild und Film), wie 1020.2 C
+	if not kerbe and id == KROGG and test_gegnerzug == "paw":     # 1603: Beleg Kroggs Prankenhieb (Bild und Film), wie 1020.2 C
 		test_gegnerzug = ""
 		test_erzwungen.append("paw")
 		return I_PAW
