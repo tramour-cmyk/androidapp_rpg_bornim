@@ -160,6 +160,7 @@ Vom Chef auf „nach Meilenstein, später“ gesetzt (Chef 04.12., 10:50); hier 
 - **Figuren und Völker:** 431 Völker als eigene Modelle · 1174 Körperregler in der Erschaffung · 2034 Rest der MakeHuman-Pakete als Auswahl · 852 Aschgeborene (sechstes Volk) · 1613 epische Waffen mit Effekt statt Färbung.
 - **Welt, Klang, Oberfläche:** 1629 Glanz bei epischer Beute · 145 Karten je Kapitel zum Drucken · 681 Trinkgeräusch in drei Varianten · 470.1 Held in der Erschaffung bildschirmgroß · 476 Symbole der Gegenstände aus den 3D-Modellen · 1534 Gegnerkunde in der Chronik · 839 Erklärtexte der Grundwerte im Reiter Held.
 - **Spielideen:** 1636 Gnade für den verwundeten Goblin · 1637 Lyras Fährte zwischen Wald und Höhle · 1638 Leuchtfunke vorschicken · 84.4 Lauschen beim Stehen · 48 Zufallsdungeons und Questhöhlen.
+- **Borins Schmiede (Chef 09.12., 22:22 über Sokrates, Wilhelm):** Borin ist der einzige Schmied, Dorran entfällt. 30/13 ist in Kapitel 1 Borins ausgebrannte Schmiede (Tür verkohlt, Klopftexte `[504.tuer.schmiede]`, erledigt); darum repariert er im Gasthaus. Offen: Grund des Feuers (Rätsel), in Kapitel 2 Wiederaufbau mit dem Helden (`kapitel2/STORY-PLAN-K2.md`, `STORY-ROTER-FADEN.md`), Aussehen der ausgebrannten Schmiede in der Dorfkarte (Bild noch nicht geändert).
 - **Kapitel 2 und später:** siehe Meilensteine oben (1235, 168.1, 956); Ideen ohne Vorgang in [`LISTE-IDEEN.md`](LISTE-IDEEN.md).
 
 ## Orte und Welt je Zeile (479, Chef 02.11., 20:14: „479 (1) ja. (2) A.“; ersetzen 2.11 und 4.3)

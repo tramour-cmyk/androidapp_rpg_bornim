@@ -163,7 +163,7 @@ Vorher (Chef 09.11., 11:21, 743 „alle verwerfen“): Spiel-Engine Godot, Monst
 ### Story
 
 - **Kapitel 2, Geschichte:** Spur des „Grauen Propheten“, „Tag der Asche“ als Bedrohung. → **später:** steht im Storyplan (41).
-- **Dorran, der Schmied** (wohnt heute hinter verschlossener Tür, „Er ist wohl in seiner Werkstatt“):
+- **Borins Schmiede** (vorher „Dorran, der Schmied“; Dorran entfällt, Chef 09.12., 22:22: Borin ist der einzige Schmied, seine Schmiede bei 30/13 ist ausgebrannt, in Kapitel 2 baut er sie mit dem Helden wieder auf; die Punkte unten gelten unverändert für Borin):
   - **Schmiede:** offene Werkstatt neben seinem Haus mit Esse, Amboss, Wassertrog; Funken, Hammerschläge, abends glüht die Esse.
   - **Einstieg als Quest:** Esse kalt, Goblins haben den Erzkarren auf der Waldstraße überfallen; **Eisenerz** aus der Blutzahnhöhle (Erzadern, Kisten) öffnet die Schmiede.
   - **Aufwerten:** Schaden oder RK um eine Stufe gegen Gold und Material (Eisenerz für Metall, Felle für Leder, Hauer und Giftdrüsen für besondere Werte); wenige Stufen je Teil, nie über die Obergrenze des Kapitels.
