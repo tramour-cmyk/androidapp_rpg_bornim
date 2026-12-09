@@ -392,7 +392,9 @@ func weiter(b: Button, p: int, ort: String) -> void:
 	var tw := create_tween()
 	tw.tween_property(ladeblende, "modulate:a", 1.0, weiter_ms("schwarz_ms") / 1000.0)
 	await tw.finished
-	for i in 2: await RenderingServer.frame_post_draw   # Schwarz mit Name und Glut steht auf dem Schirm, bevor das Spiel anhält
+	# Schwarz mit Name und Glut steht auf dem Schirm, bevor das Spiel anhält; 4.5 (Fund Schwarz nach „Weiter“, Sokrates 09.12., 00:57
+	# für den Chef): ein gezeichnetes Bild reicht, zwei hoben das Schwarz über 0,65 s (tests/weiter_schwarz_45.gd)
+	await RenderingServer.frame_post_draw
 	Messung.weiter_schwarz = Time.get_ticks_msec()
 	fertig.emit({"laden": true, "platz": p, "weiter": true, "ladebild": bild})
 
