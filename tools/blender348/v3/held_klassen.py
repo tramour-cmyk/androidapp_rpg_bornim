@@ -1685,6 +1685,36 @@ LEUTE_KLEID = ['apron', 'schal', 'latz', 'sun', 'sun_grund', 'sun_strahl', 'circ
 LEUTE_KOPF = {'helm': {'kauf': 'Knight_Head_Armet', 'statt': ['helm', 'helmrim', 'nasal']},
               'kapuze': {'kauf': 'Ranger_Head_Hood', 'statt': ['hood', 'kapuze', 'gugel']}}
 LEUTE_KAUF = [s for s in os.environ.get('LEUTE_KAUF', '').split(',') if s]
+
+
+# Viktor (Sokrates 09.12., 22:00 nach Chef 21:33 zum Zwerg; LISTE-FIGUREN.md „Völker“: gelten fuer Held, Leute und Soeldner): eine
+# Person mit leute.json kauf.volk (Borin: zwerg) steht auf dem Koerper ihres Volkes wie der Held (held_voelker.py): aus
+# held_L_<id>_<G>.glb wird held_<VOLK>_L_<id>_<G>.glb, Eintrag in leute-kauf.json mit „volk“, eigener Abbildung „G“ (heldfigur.gd
+# volk_G) und „person“ (keine Volkshaltung, die Person hat ihre eigene). Vorher stand Borin auf dem verkleinerten Menschen (0,78)
+def leute_voelker(lk, L, ids):
+    import held_voelker as HV
+    for i in ids:
+        volk = L[i].get('kauf', {}).get('volk', '')
+        g = 'W' if L[i].get('sex') == 'w' else 'M'
+        k = 'L_%s_%s' % (i, g)
+        if not volk or k not in lk['trachten']: continue
+        try:
+            r, e, G = HV.baue(volk, k, g, None, sys.modules[__name__], ZIEL)
+        except Exception as x:   # scheitert es, bleibt die Person auf dem Menschenkoerper (heldfigur.gd person_modell)
+            import traceback; traceback.print_exc()
+            print('LEUTEVOLK FEHLER', k, repr(x)); continue
+        t = dict(lk['trachten'][k]); t.update(r)
+        t.update({'volk': HV.KENNUNG[volk], 'G': G, 'person': True, 'einstellung': {a: round(b, 3) for a, b in e.items()}})
+        lk['trachten']['%s_%s' % (HV.KENNUNG[volk], k)] = t
+        print('LEUTEVOLK', k, HV.KENNUNG[volk], t['groesse_m'], 'm, Hand am Bein', t['hand_am_bein'])
+
+
+if os.environ.get('LEUTE_VOLK_NUR') == '1':   # am Rechner: nur die Volkskoerper der Leute (held_L_*.glb und leute-kauf.json liegen in ZIEL)
+    L = json.load(open(os.path.join(HIER, 'leute.json')))
+    lk = json.load(open(os.path.join(ZIEL, 'leute-kauf.json')))
+    leute_voelker(lk, L, [i for i in L if i != '_liesmich'])
+    json.dump(lk, open(os.path.join(ZIEL, 'leute-kauf.json'), 'w'), indent=1, ensure_ascii=False)
+    raise SystemExit(0)
 if LEUTE_KAUF:
     L = json.load(open(os.path.join(HIER, 'leute.json')))
     ids = [i for i in L if i != '_liesmich'] if LEUTE_KAUF == ['alle'] else LEUTE_KAUF
@@ -1702,6 +1732,7 @@ if LEUTE_KAUF:
         lk['trachten'][k] = {'kleid': 'leute:' + i, 'geschlecht': g, 'kopf': godot(QT.kopf_pos(arm)), 'dreiecke': dreiecke(netze),
                              'netze': sorted(o.name for o in netze)}
         print('LEUTE', k, lk['trachten'][k]['dreiecke'], 'Dreiecke')
+    leute_voelker(lk, L, ids)
     json.dump(lk, open(os.path.join(ZIEL, 'leute-kauf.json'), 'w'), indent=1, ensure_ascii=False)
     print('LEUTE KAUF OK', sorted(lk['trachten']))
     raise SystemExit(0)
