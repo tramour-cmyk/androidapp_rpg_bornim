@@ -1747,6 +1747,9 @@ var blick_dps := PARTEI_DREH_DPS
 
 ## 2179: vor dem Losgehen in [t] s zu [dir] drehen, mit Drehen_L/R (Tempo der Bewegung passend zur Drehung, wie leute.gd)
 func _drehe_vor(dir: Vector3, t: float) -> void:
+	# blick_2179 mit Kerben (Lauf 48199098514, GRIMM: die Drehung vor dem Hieb kam mitten in die Wende der Ruhe; war sie am Ziel,
+	# setzte die alte Wende den Rumpf auf ihre Kurve zurück, 21° in einem Bild): die Drehung vor dem Hieb löst die Wende ab
+	wende = ""
 	blick_soll = atan2(dir.x, dir.z)
 	var rest := angle_difference(rotation.y, blick_soll)
 	# 2199 (drehschritt_2199: der letzte Schritt der Drehung fiel ins erste Bild des Hiebs, 4,5° ohne Drehbewegung): fertig bei 90 %
@@ -5942,7 +5945,14 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		if anim.has_animation(tn):
 			_schild_halten(true)
 			_play(tn, 0.06)
-			get_tree().create_timer(anim.get_animation(tn).length - 0.1).timeout.connect(func() -> void: _schild_halten(false); _idle_wenn_frei())
+			# blick_2179 mit Kerben (Lauf 48199098514, RUDEL: der Held schlägt gleich nach dem Treffer zurück, das Ende des Zuckens
+			# löste die Wende vor dem Hieb durch die Grundhaltung ab, der Hieb setzte den Rumpf dann 46° in einem Bild): läuft schon
+			# die Wende, bleibt sie; sie hält den Schildarm selbst und endet in der Grundhaltung
+			get_tree().create_timer(anim.get_animation(tn).length - 0.1).timeout.connect(func() -> void:
+				if String(anim.current_animation).begins_with("Drehen"):
+					return
+				_schild_halten(false)
+				_idle_wenn_frei())
 	else:
 		# wolf_mess_438 (Lauf 47347345086: im Zucken schwang der Kleriker den Stab 6 cm in den Wolf, der ihn gebissen hatte): wer eine
 		# Waffe trägt, hält im Zucken beide Arme in ihrer Haltung wie der Schildarm (1363); Rumpf und Kopf zucken wie bisher
