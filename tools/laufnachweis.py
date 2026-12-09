@@ -120,6 +120,7 @@ def schritte(yml):
 
 def bedingt(cond):
     c = re.sub(r'\$\{\{|\}\}', '', cond).strip()
+    c = re.sub(r"matrix\.teil == 'apk'\s*&&", '', c).strip()   # Kaufmann: Teil apk läuft in jedem Lauf
     c = re.sub(r'(!\s*cancelled|always|success)\(\)\s*(&&)?', '', c).strip()
     return '' if c in ('', '()') else c
 

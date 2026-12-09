@@ -1,0 +1,17 @@
+# Tests, die im Bau rot melden, aber nicht sperren (tools/godot/pruefsatz.py --meldend; Muster wie in der Shell, * für beliebig).
+# Quelle: PROJEKTPLAN 2.3 „Welche Tests main sperren“ (Chef 09.12., 07:26 im Chat, auf Rat von Sokrates): bis „Bild rechnet nichts
+# mehr selbst“ fertig ist, sperren Tests, die messen, wo Figuren stehen und wohin sie schauen, weder main noch einen Testbuild;
+# sie melden nur. Danach sperren sie wieder: dann diese Liste leeren. Stufe „start“ (Import, Start, Skripte laden) sperrt immer.
+ablesen_2188
+ausholen_1000
+blick_2179
+wechsel_950
+welt_548
+drehschritt_kurz_2199
+biss_*
+dreh_*
+wolf_mess_438
+punkte_2147
+wege_15894
+# drehschritt_2199: dort ausdrücklich unter „Bild rechnet nichts mehr selbst“ als bekannt rot (c), Rumpf in Ruhe (PROJEKTPLAN 2.3)
+drehschritt_2199
