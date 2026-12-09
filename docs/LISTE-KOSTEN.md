@@ -1,8 +1,8 @@
 # Kosten je Bereich, Tag und Woche (651)
 
-Erzeugt 09.12., 21:30 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
+Erzeugt 09.12., 22:30 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
 
-**Gebucht:** 22.169 $ in 2652 Sitzungen · **über Commits zugeordnet:** 21.503 $ (97 %), davon 1.466 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 0 Ford-Sitzungen ohne Commit mit Sitzungszeile, 0,00 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 123 Sitzungen, 666 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.
+**Gebucht:** 22.170 $ in 2653 Sitzungen · **über Commits zugeordnet:** 21.503 $ (97 %), davon 1.466 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 0 Ford-Sitzungen ohne Commit mit Sitzungszeile, 0,00 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 123 Sitzungen, 666 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.
 
 ## Je Bereich und Teilbereich
 
@@ -16,8 +16,8 @@ Erzeugt 09.12., 21:30 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 | E Oberfläche (Menüs, Fenster, Bedienung, Schrift) | 846 $ | 4 % | 535 $ |
 | E Technik (Godot, Umzug, Build, Speichern, Werkzeuge der Teams) | 3.677 $ | 17 % | 3.557 $ |
 | E Kataloge (Figuren-, Gegenstandskatalog, erzeugte Seiten) | 68,70 $ | 0 % | 80,50 $ |
-| **G Gestaltung** | **973 $** | **5 %** | 893 $ |
-| G Story (Handlung, Spieltexte, Englisch) | 310 $ | 1 % | 281 $ |
+| **G Gestaltung** | **974 $** | **5 %** | 893 $ |
+| G Story (Handlung, Spieltexte, Englisch) | 311 $ | 1 % | 281 $ |
 | G Stil (Aussehen, Licht, Farbe, Design) | 398 $ | 2 % | 375 $ |
 | G Balance (Werte, Geld, Handel, Spielgefühl) | 265 $ | 1 % | 236 $ |
 | G Regeln (Regelwerk BRS) | 0,00 $ | 0 % | 0,00 $ |
@@ -37,7 +37,7 @@ Erzeugt 09.12., 21:30 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 
 | Woche | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| 07.12.–13.12. | 533 $ | 11,57 $ | 58,71 $ | 67,80 $ | 12,10 $ | **701 $** | 545 $ (78 %) | 58,71 $ (8 %) | 79,90 $ (11 %) |
+| 07.12.–13.12. | 533 $ | 12,32 $ | 58,71 $ | 67,80 $ | 12,10 $ | **701 $** | 546 $ (78 %) | 58,71 $ (8 %) | 79,90 $ (11 %) |
 | 30.11.–06.12. | 1.625 $ | 22,65 $ | 8,06 $ | 432 $ | 11,17 $ | **2.110 $** | 1.647 $ (78 %) | 8,06 $ (0 %) | 444 $ (21 %) |
 | 23.11.–29.11. | 1.102 $ | 18,30 $ | 13,93 $ | 704 $ | 14,00 $ | **1.908 $** | 1.120 $ (59 %) | 13,93 $ (1 %) | 718 $ (38 %) |
 | 16.11.–22.11. | 1.340 $ | 176 $ | 38,38 $ | 1.880 $ | 41,32 $ | **3.493 $** | 1.516 $ (43 %) | 38,38 $ (1 %) | 1.922 $ (55 %) |
@@ -67,7 +67,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 
 | Tag | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| Mi 09.12. | 169 $ | 5,83 $ | 10,68 $ | 30,00 $ | 9,93 $ | **238 $** | 175 $ (74 %) | 10,68 $ (4 %) | 39,93 $ (17 %) |
+| Mi 09.12. | 169 $ | 6,58 $ | 10,68 $ | 30,00 $ | 9,93 $ | **238 $** | 176 $ (74 %) | 10,68 $ (4 %) | 39,93 $ (17 %) |
 | Di 08.12. | 202 $ | 5,73 $ | 29,76 $ | 14,17 $ | 2,17 $ | **259 $** | 208 $ (80 %) | 29,76 $ (11 %) | 16,34 $ (6 %) |
 | Mo 07.12. | 162 $ | 0,00 $ | 18,27 $ | 23,63 $ | 0,00 $ | **204 $** | 162 $ (79 %) | 18,27 $ (9 %) | 23,63 $ (12 %) |
 | So 06.12. | 108 $ | 0,00 $ | 0,00 $ | 0,00 $ | 0,00 $ | **108 $** | 108 $ (100 %) | 0,00 $ (0 %) | 0,00 $ (0 %) |
@@ -120,7 +120,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 | Mo 19.10. | 123 $ | 41,61 $ | 6,19 $ | 31,06 $ | 6,79 $ | **212 $** | 165 $ (78 %) | 6,19 $ (3 %) | 37,85 $ (18 %) |
 | So 18.10. | 0,00 $ | 1,14 $ | 0,57 $ | 1,71 $ | 0,57 $ | **4,00 $** | 1,14 $ (29 %) | 0,57 $ (14 %) | 2,29 $ (57 %) |
 
-## Vorgänge ohne Betrag in der Liste, geschätzt (1060 Vorgänge, 3.403 $)
+## Vorgänge ohne Betrag in der Liste, geschätzt (1060 Vorgänge, 3.404 $)
 
 | Vorgang | Bereich | geschätzt | Titel |
 |---|---|---|---|
@@ -154,7 +154,7 @@ Weitere 1035 unter 25 Plätzen; ganz ohne Commit und ohne Betrag: 260 Zeilen.
 
 ## Abgleich Liste gegen Schätzung (größte Abweichungen)
 
-Liste 21.942 $, gebucht 22.169 $: die Liste bucht eine Sitzung auf die Vorgänge ihres Titels (mehrere zu gleichen Teilen), die Schätzung nach Commits; Beträge aus der Zeit vor `KOSTEN-GEBUCHT.tsv` oder doppelt gebuchte erscheinen nur in der Liste.
+Liste 21.942 $, gebucht 22.170 $: die Liste bucht eine Sitzung auf die Vorgänge ihres Titels (mehrere zu gleichen Teilen), die Schätzung nach Commits; Beträge aus der Zeit vor `KOSTEN-GEBUCHT.tsv` oder doppelt gebuchte erscheinen nur in der Liste.
 
 | Vorgang | Liste | geschätzt | Liste minus Schätzung |
 |---|---|---|---|
