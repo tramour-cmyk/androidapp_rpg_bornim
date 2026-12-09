@@ -1,5 +1,7 @@
 # 4.6 · Musik je Tageszeit, Hörproben neuer Stücke · Friedrich · 09.12., 09:57
 
+[Bild von 09.12., 10:05](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/09-1004-4.6-Friedrich.ogg) (eingetragen von meldung.sh, Friedrich)
+
 Chef 09.12. im Chat: „Ja, such neue Stücke und schick mir die Hörproben“; auf die Frage nach Telegram (Friedrich 09:55): „natürlich sollst du die Proben über Telegram schicken“. Alle Stücke CC0 1.0, Lizenz auf der Quellseite geprüft am 09.12.2026 (OpenGameArt). Je Probe 25 s je Stück, auf gleiche Lautheit gebracht, 1,5 s Pause dazwischen. Noch nichts im Spiel.
 
 | Probe | Nr. | Stück | Urheber | Quelle |
