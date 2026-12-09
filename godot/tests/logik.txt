@@ -96,7 +96,7 @@ fertigkeiten_762
 notiz_550
 tritte_560
 blende_594
-reihe_836
+tipp_heran
 eingebung_840
 ring_785
 bericht_1031

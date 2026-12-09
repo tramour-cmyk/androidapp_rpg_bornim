@@ -116,6 +116,21 @@ func _lauf() -> void:
 		await _tipp(_auf(kf.figures[f.id]))
 		await _warte(3)
 		_pruef(K.text("name.gegenschlag") == "Gegenschlag" and K.symbol_rects.has(Kerbe.GEGENSCHLAG), "Name am Zeichen Gegenschlag")
+		# Chef 09.12., 13:42: die Ziffern der Schlagfolge erklären sich bei langem Druck ([1267.tip.ziffern])
+		var ueber := 0
+		for i in K.ziffer_rects.size():
+			for j in range(i + 1, K.ziffer_rects.size()):
+				if (K.ziffer_rects[i] as Rect2).intersects(K.ziffer_rects[j]): ueber += 1
+		_pruef(ueber == 0 and K.ziffer_rects.size() >= 2, "Ziffern von %d Figuren überlappen sich nicht (%d Überlappungen)" % [K.ziffer_rects.size(), ueber])
+		var tzf: String = K.tip_an(K.ziffer_rects[0].get_center()) if not K.ziffer_rects.is_empty() else ""
+		_pruef(tzf == "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner antippst.", "langer Druck Ziffern (%d Felder): %s" % [K.ziffer_rects.size(), tzf])
+		if tzf != "":
+			kf.ui.show_tip(tzf)
+			await _warte(3)
+			await _knips("0b-tipp-ziffern")
+			kf.ui.tip.visible = false
+			kf.ui.tip_offen = false
+			await _warte(2)
 		await _tipp(_zeichen(Kerbbild.ZURUECK))
 		await _warte(3)
 		_pruef(_warnt(K), "Lösen aus nah gegen schnelle Wölfe, Gegenschlag: Warnung %s" % str(K.planzeilen()))
