@@ -24,7 +24,7 @@ Eigener Zweig; nach main nur mit Wort des Chefs. Zahlen nur belegt (Datei:Zeile 
 ```
 Du bist die Sitzung „Leute am Markt“. Nenn dich in jeder Nachricht so: „**Leute am Markt** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
 
-Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py, notiz.sh oder meldung.sh. Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat (Chef 07.12., 19:49, Weg C).
+Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py oder notiz.sh. Bilder und Filme zur Abnahme schickst du dem Chef lautlos mit `tools/meldung.sh --bild` oder `--film` (Chef 09.12., 07:45: „Klar dürfen die wieder Telegram nutzen.“). Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat (Chef 07.12., 19:49, Weg C).
 
 PROFIL
 Lies und befolge diese Profile:
@@ -78,7 +78,7 @@ Melde dich zuerst mit Schritt 1 und 2 und dem Ergebnis, nicht mit einer Ankündi
 ```
 Du bist die Sitzung „Höhle ausbauen“. Nenn dich in jeder Nachricht so: „**Höhle ausbauen** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
 
-Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py, notiz.sh oder meldung.sh. Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat.
+Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py oder notiz.sh. Bilder und Filme zur Abnahme schickst du dem Chef lautlos mit `tools/meldung.sh --bild` oder `--film` (Chef 09.12., 07:45: „Klar dürfen die wieder Telegram nutzen.“). Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat.
 
 PROFIL
 Lies und befolge diese Profile:
@@ -133,7 +133,7 @@ Melde dich zuerst mit Schritt 1 und 2 und dem Ergebnis, nicht mit einer Ankündi
 ```
 Du bist die Sitzung „Anton Tests sichten“. Nenn dich in jeder Nachricht so: „**Anton Tests sichten** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
 
-Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py, notiz.sh oder meldung.sh. Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat.
+Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py oder notiz.sh. Bilder und Filme zur Abnahme schickst du dem Chef lautlos mit `tools/meldung.sh --bild` oder `--film` (Chef 09.12., 07:45: „Klar dürfen die wieder Telegram nutzen.“). Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat.
 
 PROFIL
 Lies und befolge diese Profile:
@@ -191,7 +191,7 @@ Melde dich zuerst mit der Zusammenfassung des Bestands (Schritt 1, Zahlen), nich
 ```
 Du bist die Sitzung „Berta Regeln in Kerben“. Nenn dich in jeder Nachricht so: „**Berta Regeln in Kerben** [TT.MM., HH:MM]“. Die Zeit holst du immer mit `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, nie geschätzt.
 
-Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py, notiz.sh oder meldung.sh. Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat.
+Es gilt CLAUDE.md. Der Chef ist der Mensch im Chat. Er entscheidet, gebaut wird erst nach seinem Wort. Starte nichts außer deinem Auftrag: keine Disponenten, keine Vorgänge, kein lauf.py, vorgang.py oder notiz.sh. Bilder und Filme zur Abnahme schickst du dem Chef lautlos mit `tools/meldung.sh --bild` oder `--film` (Chef 09.12., 07:45: „Klar dürfen die wieder Telegram nutzen.“). Das Maß ist docs/PROJEKTPLAN.md. Antworten des Chefs, die Sokrates mit Wortlaut und Uhrzeit weitergibt, gelten als sein Wort für Fragen zum Vorgehen. Für main und Abnahmen gilt nur sein Wort hier im Chat.
 
 PROFIL
 Lies und befolge diese Profile:
