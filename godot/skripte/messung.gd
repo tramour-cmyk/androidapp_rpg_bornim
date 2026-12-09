@@ -86,10 +86,12 @@ static func weiter_aufgebaut(karte: String, aufbau_ms: float) -> void:
 	var groesste := schritte.keys()
 	groesste.sort_custom(func(a, b): return float(schritte[a]) > float(schritte[b]))
 	var teile := PackedStringArray(groesste.slice(0, 3).map(func(k): return "%s %.0f ms" % [k, schritte[k]]))
+	var aufgebaut := Time.get_ticks_msec()
 	await RenderingServer.frame_post_draw
 	var bild := Time.get_ticks_msec() - weiter_tipp
-	weiter_zeile = "Weiter (%s): erstes Bild nach %d ms; Schwarz nach %s, Ortsaufbau %.0f ms (%s)" % [karte, bild,
-		"–" if weiter_schwarz < 0 else "%d ms" % (weiter_schwarz - weiter_tipp), aufbau_ms, ", ".join(teile)]
+	# Samuel: dazu die Zeit vom Ende des Aufbaus bis zum ersten Bild (Shader, Pipelines, Hochladen; Pico 09.12.: gut 2 s ungeklärt)
+	weiter_zeile = "Weiter (%s): erstes Bild nach %d ms; Schwarz nach %s, Ortsaufbau %.0f ms (%s), danach bis zum Bild %d ms" % [karte, bild,
+		"–" if weiter_schwarz < 0 else "%d ms" % (weiter_schwarz - weiter_tipp), aufbau_ms, ", ".join(teile), Time.get_ticks_msec() - aufgebaut]
 	print("4.1 " + weiter_zeile)
 	weiter_tipp = -1; weiter_schwarz = -1
 

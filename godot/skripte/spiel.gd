@@ -221,6 +221,7 @@ func licht_nach_uhr(sofort := false) -> void:
 func betrete(id: String, t: Vector2i, blick: String) -> void:
 	var t0 := Time.get_ticks_usec()   # 399.1 Gerät: Ladezeit je Ort
 	Messung.schritt("")   # 1484 (b): Ladeschritte
+	Vorlader.betreten(id)   # Samuel: merkt, welche Modelle dieser Ort liest (vorlader.gd)
 	var grafik_satz := Grafik.ladepunkt(get_tree(), Sprache.aktiv() == "de")   # 698: Grafikstufe nur an Ladepunkten, vor dem Aufbau
 	if gebiet: gebiet.queue_free()
 	if held: held.queue_free()
@@ -291,6 +292,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	speichere()   # 399: wie alt beim Kartenwechsel
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: Automatisch hat gesenkt, einmal unten am Rand
 	Messung.schritt("Herde, Nebel, Klang, Rest")
+	Vorlader.betreten_fertig()
 	Messung.geladen(id, (Time.get_ticks_usec() - t0) / 1000.0)
 
 func speichere() -> void:
