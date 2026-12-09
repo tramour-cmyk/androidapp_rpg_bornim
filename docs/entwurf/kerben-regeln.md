@@ -203,6 +203,8 @@ Siegquoten: die Rechnung (`kerbe_rechnung_930`) spielt mit Blättern ohne zweite
 
 Auf main (Lauf 48150812300) rot und nicht mein Feld: biss_1284, wolf_mess_438, dreh_2065, drehschritt_2199, pim_verband_842; bekannt punkte_2147.
 Bilddateien ändere ich nur mit dem Wort des Chefs in meinem Chat (Auftrag: „Ursache im Bild: melden“). „Sicher“ heißt: am Rechner nachgestellt und Ursache gelesen; „vermutet“: aus der Fehlermeldung.
+Lauf 48253667596 (ec05e78, 09.12., 10:13): wechsel_950, ausholen_1000, welt_548, blick_2179, drehschritt_kurz_2199 grün. Nur mit Kerben noch rot: ablesen_2188, wege_15894, biss_2071 (3 Befunde: WOLVES 2, GRIMM 1), dreh_1072 (Absturz, Fund 5).
+
 
 | Test | Befund | Ursache | Vorschlag | Stand |
 |---|---|---|---|---|
@@ -223,4 +225,4 @@ Bilddateien ändere ich nur mit dem Wort des Chefs in meinem Chat (Auftrag: „U
 2. Einschüchtern nach Charisma (`mars.gd` 1417 `_cow`) liest „cha“ aus dem alten Blatt; der Held nach BRS hat das Feld nicht, die Regel wirkt in keinem Weg.
 3. Zustandstext Blutung „Heilung nur halb so stark“ (`mars.gd` 171) ist in keinem Weg gebaut.
 4. Flächenzauber treffen „die Reihe“ (`mars.gd` 1628) nach den alten Plätzen, nicht nach der Arena; gilt in beiden Wegen.
-5. Absturz (09.12., 08:36, am Rechner dreimal in Folge bei blick_2179 ganz, einmal bei ablesen_2188; im GitHub-Lauf bisher nie): `FATAL: Index … out of bounds (size() = 0)` in `ebene.gd` 111 `finde`, gerufen aus `figur.gd` `_ebene_form` ← `_nachbar_stoesst` ← `_process`. Ursache gelesen: die Regeln rechnen im Faden (`kampfort.gd` 1404 `worker`), `ebene.gd` 666 `_sync` leert dort `figuren`, während das Bild im Hauptfaden dieselbe Liste liest (seit 82aac3f, 2188.4). Am Handy wäre das ein Absturz mitten im Kampf. Greift in Ebene und Kampfort, nicht behoben.
+5. Absturz (09.12., 08:36, am Rechner dreimal in Folge bei blick_2179 ganz, einmal bei ablesen_2188; im GitHub-Lauf 48253667596 bei dreh_1072, Seed 9, GRIMM: „Aborted“): `FATAL: Index … out of bounds (size() = 0)` in `ebene.gd` 111 `finde`, gerufen aus `figur.gd` `_ebene_form` ← `_nachbar_stoesst` ← `_process`. Ursache gelesen: die Regeln rechnen im Faden (`kampfort.gd` 1404 `worker`), `ebene.gd` 666 `_sync` leert dort `figuren`, während das Bild im Hauptfaden dieselbe Liste liest (seit 82aac3f, 2188.4). Am Handy wäre das ein Absturz mitten im Kampf. Greift in Ebene und Kampfort, nicht behoben.
