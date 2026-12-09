@@ -15,6 +15,9 @@ def pruefe(name, ist, soll):
         print(f"FEHLER {name}: {ist!r} statt {soll!r}")
 
 
+pruefe("Betreff Kerben", kb.nach_betreff("Kerben-Regeln: Inventur"), "E Kampf")
+pruefe("Betreff Test", kb.nach_betreff("Tests sichten: Entwurf"), "Q QS")
+pruefe("Betreff unbekannt", kb.nach_betreff("Merge origin/main"), "? unbekannt")
 pruefe("teile", kb.teil_von({"E": 3, "G": 1, "Q": 2, "B": 4, "M": 1, "?": 9}), {"Spiel": 4, "Qualität": 2, "Verwaltung": 5})
 vg = {"10": ("E Welt", None, "Von Chef (18.11., 14:34, Fund, Build 298): Streitkolben fehlt", True),
       "11": ("E Welt", None, "Von Sokrates: Wegweiser", False)}
