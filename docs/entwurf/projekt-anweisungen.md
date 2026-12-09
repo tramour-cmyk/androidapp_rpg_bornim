@@ -59,8 +59,8 @@ ABSCHLUSS (bevor ein Thread „fertig“ meldet)
 - **Stand** (wird beim Übergang frisch erhoben): Kerben auf dem Weg nach main (Testbuild 313, Absturz-Behebung bei Raum und Flucht); meldende Gruppe auf main (e68b53e, Chef 09.12., 09:06); Emil „Bild rechnet nichts mehr selbst“ nach den Kerben, fertig wenn die Lagetests grün sind (Chef 09.12., 09:06; Liste im Projektplan 2.3 nachtragen); Friedrich Musik je Tageszeit läuft. Namen vergeben: Anton bis Friedrich. Nachtvollmacht vom 08.12. erloschen.
 - **Wegweiser:** Profile docs/profile/, Prüflisten docs/entwurf/t<n>-….md, Vorlage für Thread-Aufträge docs/entwurf/startnachrichten.md.
 
-## 3. Fragen an den Chef (nur diese)
+## 3. Entscheidungen des Chefs (09.12., 10:13)
 
-1. Pflegeregel fürs Gedächtnis wie in Teil 2: Ja?
-2. Eine Stelle für deine Antworten: Du antwortest nur im Projekt oder per 👍 in Telegram, nie im einzelnen Thread; Sokrates trägt es weiter. Ja?
-3. Neue Regel „Sokrates prüft Entwürfe vor dem Vorlegen mit zwei unabhängigen Prüfern“ (dein Wort vom 09.12. vor 09:45 so verstanden): Ja?
+- Pflegeregel fürs Gedächtnis (Teil 2): ja („1 ja“).
+- Sokrates prüft Entwürfe vor dem Vorlegen mit zwei unabhängigen Prüfern: ja („3 ja“).
+- Eine feste Stelle für seine Antworten: nein („Ich lasse mir nicht vorschreiben, wo ich arbeite und mit wem … Ich bin der Chef.“). Er antwortet, wo er will.
