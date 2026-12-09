@@ -29,17 +29,20 @@ func _lauf() -> void:
 	await create_timer(float(OS.get_environment("MENUE_MS") if OS.get_environment("MENUE_MS") != "" else "1500") / 1000.0).timeout
 	print("HOEHLE Menü %.0f ms (Vorlader %s)" % [(Time.get_ticks_usec() - t_menue) / 1000.0, "an" if Vorlader.an() else "aus"])
 	Messung.weiter_getippt()
+	print("HOEHLE Pipelines vor dem Aufbau %s" % [_pipelines()])
 	var t0 := Time.get_ticks_usec()
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)   # ohne Argument: Fortsetzen, starte, betrete den gespeicherten Ort
 	var aufbau := (Time.get_ticks_usec() - t0) / 1000.0
 	var schritte: Dictionary = Messung.schritte.duplicate()
 	var figuren: Array = Messung.figuren.duplicate()
+	print("HOEHLE Pipelines nach dem Aufbau %s" % [_pipelines()])
 	var t := Time.get_ticks_usec()
 	var bild := []
 	for i in 3:
 		await RenderingServer.frame_post_draw
 		bild.append((Time.get_ticks_usec() - t) / 1000.0)
+		print("HOEHLE Pipelines nach Bild %d (%.0f ms) %s" % [i + 1, bild[-1], _pipelines()])
 	print("HOEHLE Aufbau (Szene und betrete) %.0f ms, Laden %s ms; Bilder danach %s ms" % [aufbau, Messung.laden, bild])
 	var namen := schritte.keys()
 	namen.sort_custom(func(a, b): return float(schritte[a]) > float(schritte[b]))
@@ -54,3 +57,9 @@ func _lauf() -> void:
 	await create_timer(0.5).timeout
 	print("HOEHLE " + Messung.weiter_zeile)
 	quit(0)
+
+
+## Pipelines, die der Renderer bisher gebaut hat (Leinwand, Netz, Fläche, beim Zeichnen, Spezialisierung)
+func _pipelines() -> Array:
+	return [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE,
+		Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION].map(func(m): return int(Performance.get_monitor(m)))

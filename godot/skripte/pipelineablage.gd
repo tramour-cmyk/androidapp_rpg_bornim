@@ -1,0 +1,63 @@
+class_name PipelineAblage
+## Samuel (Pico 09.12.: nach dem Ortsaufbau gut 2 s bis zum ersten Bild): das erste Bild eines Orts wartet, bis der Grafiktreiber die
+## Pipelines gebaut hat. Godot legt sie in user://vulkan/pipelines.<Verfahren>.<Gerät>.cache ab, damit der nächste Start sie nicht neu
+## baut. In Godot 4.7.2 ist diese Ablage auf Android fast immer unbrauchbar (godotengine/godot#124983, #125523, kein Fix gemischt): wird
+## gespeichert, während noch Pipelines entstehen, schreibt der Treiber weniger, als Godot vorher abgefragt hat, und die Datei ist länger,
+## als ihr Kopf sagt; beim nächsten Start verwirft Godot sie ganz. Hier wird sie, wenn das Spiel ruht (Pause, nach dem Betreten), auf
+## Kopf plus angegebene Länge gekürzt; so lädt Godot sie wieder (Umgehung aus #124983). Kopf wie PipelineCacheHeader in
+## drivers/vulkan/rendering_device_driver_vulkan.h (4.7.2): magic, data_size (je 32 Bit), data_hash (64), vendor, device, driver (je 32),
+## uuid (16 Byte), driver_abi (8 Bit), auf 48 Byte aufgefüllt. Prüfung: tests/pipelineablage_test.gd.
+
+const ORDNER := "user://vulkan"
+const KOPF := 48
+const MAGIE := 869                 # 868 + VK_PIPELINE_CACHE_HEADER_VERSION_ONE
+static var beim_start := ""        # Befund beim Start, für die Feedback-Zeile (messung.gd)
+
+
+## Befund jeder Ablage: [Pfad, Länge, Länge laut Kopf] (Länge laut Kopf -1: kein Kopf von Godot)
+static func ablagen() -> Array:
+	var r := []
+	var d := DirAccess.open(ORDNER)
+	if d == null: return r
+	for n in d.get_files():
+		if not (n.begins_with("pipelines.") and n.ends_with(".cache")): continue
+		var p := ORDNER.path_join(n)
+		var f := FileAccess.open(p, FileAccess.READ)
+		if f == null: continue
+		var laenge := f.get_length()
+		var soll := -1
+		if laenge > KOPF and f.get_32() == MAGIE: soll = KOPF + f.get_32()
+		r.append([p, laenge, soll])
+	return r
+
+
+## eine Zeile für das Feedback: Größe und ob Godot die Ablage laden kann
+static func befund() -> String:
+	var t := PackedStringArray()
+	for a in ablagen():
+		var zustand := "gültig" if a[1] == a[2] else ("zu lang, verworfen" if a[2] > 0 and a[1] > a[2] else "unbekannt")
+		t.append("%s %d KB %s" % [String(a[0]).get_file(), int(a[1]) / 1024, zustand])
+	return ", ".join(t) if not t.is_empty() else "keine"
+
+
+static func start() -> void:
+	beim_start = befund()
+
+
+## kürzt jede zu lange Ablage auf Kopf plus angegebene Länge; gibt die Zahl der gekürzten zurück
+static func heile() -> int:
+	var n := 0
+	for a in ablagen():
+		if int(a[2]) <= KOPF or int(a[1]) <= int(a[2]): continue   # gültig, zu kurz (wird gerade geschrieben) oder fremd
+		var f := FileAccess.open(String(a[0]), FileAccess.READ)
+		if f == null: continue
+		var b := f.get_buffer(int(a[2]))
+		f.close()
+		if b.size() != int(a[2]): continue
+		var tmp := String(a[0]) + ".neu"
+		var w := FileAccess.open(tmp, FileAccess.WRITE)
+		if w == null: continue
+		w.store_buffer(b)
+		w.close()
+		if DirAccess.rename_absolute(tmp, String(a[0])) == OK: n += 1
+	return n
