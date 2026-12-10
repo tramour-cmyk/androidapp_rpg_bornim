@@ -1,0 +1,13 @@
+{
+ "_": "438a: Hinfallen und Aufstehen des Helden mit Schild (figur.gd knocked_down, rise). waffen, schilde: nur dafür ist die Armkorrektur (sturz_frei.json) an der Haut gemessen (tests/sturz_frei_438a.gd); alles andere zuckt wie bisher. lagen: Seite des Angreifers, vom Helden aus gesehen, darin die Lagen, die passen (er fällt vom Angreifer weg); die erste zuerst, nie dieselbe zweimal nacheinander. tempo: Vielfaches der gekauften Bewegung. blende_s: Übergang in die Bewegung.",
+ "waffen": ["longsword", "longsword_oakford"],
+ "schilde": ["round_shield"],
+ "lagen": {
+  "vorn": ["rueck", "rechts"],
+  "hinten": ["vorn", "rechts"],
+  "links": ["rechts", "rueck"],
+  "rechts": ["rueck", "vorn"]
+ },
+ "tempo": {"sturz": 1.2, "auf": 1.5},
+ "blende_s": 0.1
+}

@@ -460,6 +460,13 @@ const STURZ_FREI := "res://regeln/sturz_frei.json"
 static var sturz_frei: Dictionary = {}
 static var sturz_frei_fps := 30.0
 static var sturz_roh := false     # nur das Werkzeug: Bewegungen ohne die Drehungen laden
+## 438a: wer fällt wohin und wie schnell (regeln/sturz.json): „waffen“ (nur für sie ist die Armkorrektur gemessen), „lagen“ je Seite
+## des Angreifers (die erste passt am besten, die übrigen sind die Varianten), „tempo“ je Bewegung
+const STURZ_REGEL := "res://regeln/sturz.json"
+static var sturz_regel: Dictionary = {}
+static var sturz_zuletzt := ""     # keine Lage zweimal nacheinander, wenn es eine andere gibt
+var liegt_lage := ""               # liegt nach dem Sturz in dieser Lage, bis er aufsteht (rise)
+var platz_nach_liegen := Vector3.INF
 
 ## schreibt die Drehungen [d] = {Knochen: [[x, y, z, w] je Bild]} hinter die Schlüssel der Bewegung [an] (Schlüssel mal Drehung)
 static func mit_delta(an: Animation, d: Dictionary, fps: float) -> void:
@@ -521,6 +528,10 @@ func _kaufheld() -> Node3D:
 		if j is Dictionary:
 			sturz_frei = j.get("bewegungen", {})
 			sturz_frei_fps = float(j.get("fps", 30.0))
+	if sturz_regel.is_empty() and FileAccess.file_exists(STURZ_REGEL):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(STURZ_REGEL))
+		if j is Dictionary:
+			sturz_regel = j
 	var pfad := str(HeldFigur._pfad(m, sk))
 	var lib := anim.get_animation_library("")
 	for e in kampf_bew:
@@ -1288,6 +1299,8 @@ func _play(name: String, blend := 0.15) -> void:
 		name = "Sprungbiss"     # 348.12f: die Kaufratte springt mit dem Sprungbiss der Quelle an
 	if anim and name in ["Biss", "Hauer"] and not anim.has_animation(name) and anim.has_animation("Hieb"):
 		name = "Hieb"     # 348.12 Runde 3: Goblin auf dem CC0-Gerüst schlägt (sonst schnellt er nur vor)
+	if liegt_lage != "" and not (name.begins_with("Auf_") or name.begins_with("Sturz_")):
+		return     # 438a: wer liegt, bleibt liegen, bis er aufsteht (kein Zucken, keine Abwehr, keine Wende im Liegen)
 	if anim and anim.has_animation(name):
 		anim.clear_queue()     # 453: eine angehängte Grundhaltung (nach einer Ruhebewegung) gilt nicht mehr, sobald etwas anderes beginnt
 		# 2199 (wolf_mess_438: nach der Wende vor der Abwehr lief SS_ParryLeft mit dem Tempo der Wende doppelt so schnell, endete vor
@@ -1388,7 +1401,7 @@ func _gang_ss(nm: String) -> String:
 var _schleifen := 0     # 453 r3: wie oft die Grundschleife neu begann (Versatz je Wolf, für Prüfläufe fest)
 
 func _idle() -> void:
-	if down:
+	if down or liegt_lage != "":
 		return
 	# 2179-Ü45 (blick_2179: „steht auf“ und _idle_wenn_frei brachen die Wende des stehenden Helden bei 0,33–0,83 s ab, er drehte ohne
 	# Schritte): die Wende endet selbst in der Grundhaltung (_partei_blick)
@@ -1788,6 +1801,8 @@ var blick_dps := PARTEI_DREH_DPS
 
 ## 2179: vor dem Losgehen in [t] s zu [dir] drehen, mit Drehen_L/R (Tempo der Bewegung passend zur Drehung, wie leute.gd)
 func _drehe_vor(dir: Vector3, t: float) -> void:
+	if liegt_lage != "":
+		return     # 438a: wer liegt, dreht nicht
 	# blick_2179 mit Kerben (Lauf 48199098514, GRIMM: die Drehung vor dem Hieb kam mitten in die Wende der Ruhe; war sie am Ziel,
 	# setzte die alte Wende den Rumpf auf ihre Kurve zurück, 21° in einem Bild): die Drehung vor dem Hieb löst die Wende ab
 	wende = ""
@@ -1821,6 +1836,8 @@ var _schild_dreht := false
 func _partei_blick(dt: float) -> void:
 	# schild_406 (Lauf 47347345086: in Drehen_L/R schwang der Schildarm den Schild 8 cm in den Körper): in der Wende bleibt der
 	# Schildarm in seiner Haltung wie im Zucken (1363); Beine und Rumpf drehen wie bisher
+	if liegt_lage != "":
+		return     # 438a: wer liegt, dreht nicht
 	var dreht := _ss() and String(anim.current_animation).begins_with("Drehen")
 	if dreht != _schild_dreht:
 		_schild_dreht = dreht
@@ -2167,6 +2184,9 @@ func _dreh_ab() -> void:
 
 
 func glide_to(p: Vector3, eigener_zug := false) -> void:
+	if liegt_lage != "":
+		platz_nach_liegen = p     # 438a: wer liegt, rückt erst, wenn er steht
+		return
 	if p.is_equal_approx(home):
 		return
 	home = p
@@ -2910,7 +2930,7 @@ const WECHSEL_LANGSAM := 0.5     # langsamer als halbes Schritttempo laufen die 
 var _seite_von := Vector3.INF
 func zur_seite(nach: Vector3, angreifer: Variant) -> void:
 	var v := _wechsel_mps(true)
-	if v <= 0.0 or down:
+	if v <= 0.0 or down or liegt_lage != "":
 		return
 	_seite_von = position
 	var nm := _gang_ss("Gehen")
@@ -5960,6 +5980,8 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 	_schnaufen(0.8)
 	if dies:
 		die()
+	elif liegt_lage != "":
+		pass     # 438a: im Liegen nur Zittern und Blut
 	elif not weg.is_empty() and lunging():
 		pass     # 438: unterwegs nur das Zittern; vorher spielte es Treffer, dann Stehen und glitt so 1 m weiter
 	elif _ss() and not down:
@@ -5990,6 +6012,8 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 
 func dodge(after_ms: int, nm := "") -> void:
 	await get_tree().create_timer(after_ms / 1000.0).timeout
+	if liegt_lage != "":
+		return     # 438a: wer liegt, weicht nicht aus
 	_dreh_ab()
 	_schnaufen(0.8)
 	# 348.12f: mit Wurzelweg zur Seite oder zurück, wie die Quelle (Ausweichen links nicht: Kopf unter den Vorderbeinen, Prüfer r7),
@@ -6359,7 +6383,9 @@ func die() -> void:
 	dead_at = int(kampfort.clock_ms)
 	if _schatten_tw:
 		_schatten_tw.kill()
-	if anim and anim.has_animation("Tod"):
+	if liegt_lage != "":
+		pass     # 438a: wer am Boden liegend stirbt, bleibt liegen (die Sterbebewegung beginnt im Stand)
+	elif anim and anim.has_animation("Tod"):
 		# 596 (Chef 05.11., t266: „Sterbeanimation … von Wolf immer gleich und auf die gleiche Seite. Kann man es zumindest an der Achse
 		# spiegeln“; Keiler „tot sehr schnell und wenig smooth“): jeder Gegner fällt zufällig zur einen oder anderen Seite (Spiegelung
 		# quer zur Blickrichtung), aus der Bewegung weich in den Sturz statt in 0,05 s; hat er mehrere Sterbebewegungen (Tod, Tod2 …),
@@ -6619,8 +6645,49 @@ func _fade_out(x: float) -> void:
 		(sh.material_override as ShaderMaterial).set_shader_parameter("dichte", 0.78 * (1.0 - x))
 
 
-func knocked_down() -> void:
+## 438a: die Lage, in die [von] ihn stößt (weg vom Angreifer), „“ wenn er nicht fallen kann (ohne Schild, andere Waffe, Daten fehlen)
+func _sturz_lage(von: Vector3) -> String:
+	var w = _in_hand()
+	if not _ss() or down or w == null or not String(w.id) in sturz_regel.get("waffen", []) \
+			or not _schild() in sturz_regel.get("schilde", []):
+		return ""
+	var seite := "vorn"
+	if von != Vector3.INF:
+		var d := global_transform.basis.inverse() * (von - global_position)
+		if absf(d.x) > absf(d.z):
+			seite = "links" if d.x > 0.0 else "rechts"
+		elif d.z < 0.0:
+			seite = "hinten"
+	var wahl: Array = (sturz_regel.get("lagen", {}).get(seite, []) as Array).filter(func(x): return anim.has_animation("Sturz_" + x) \
+			and anim.has_animation("Auf_" + x))
+	if wahl.is_empty():
+		return ""
+	var andere := wahl.filter(func(x): return x != sturz_zuletzt)
+	return String(andere[0] if not andere.is_empty() else wahl[0])
+
+
+## [zu_boden] false: der Sprung traf, die Regeln lassen ihn aber stehen (er taumelt nur)
+func knocked_down(von := Vector3.INF, zu_boden := true) -> void:
 	_schnaufen(1.0)     # 910: angesprungen und gestürzt strengt an wie ein Treffer (sonst zählten die Bilder danach als Ruhe)
+	if liegt_lage != "":
+		return
+	# 438a (Chef 01.11.; 10.12., 20:12 Auswahl aus Marthas Sichtung, 22:18): der Held mit Schild fällt wirklich und bleibt liegen;
+	# die Arme führen Waffe und Schild dabei um Körper und Boden (sturz_frei.json, vorab gerechnet)
+	var lage := _sturz_lage(von) if zu_boden else ""
+	if lage != "":
+		_dreh_ab()
+		_schild_halten(false)
+		ausholen(false)
+		sturz_zuletzt = lage
+		tempo["Sturz_" + lage] = float(sturz_regel.get("tempo", {}).get("sturz", 1.0))
+		tempo["Auf_" + lage] = float(sturz_regel.get("tempo", {}).get("auf", 1.0))
+		liegt_lage = lage
+		# die Atemschicht rechnet ihre Achsen für den aufrechten Rumpf (atem.gd: oben aus der Welt); im Liegen hob sie die
+		# Schlüsselbeine quer und schob den Schild in den Schwertarm (sturz_kampf_438a). Bis er steht, ruht sie
+		if atem != null:
+			atem.active = false
+		_play("Sturz_" + lage, float(sturz_regel.get("blende_s", 0.1)))
+		return
 	if _ss() and not anim.has_animation("Sturz"):     # 406: mit Schild der schwere Treffer des Satzes, Schild oben
 		_play("SS_GetHitHeavyFront", 0.1)
 		get_tree().create_timer(anim.get_animation("SS_GetHitHeavyFront").length - 0.1).timeout.connect(_idle_wenn_frei)
@@ -6628,11 +6695,30 @@ func knocked_down() -> void:
 	_play("Sturz" if anim and anim.has_animation("Sturz") else "Treffer", 0.1)
 
 
-func rise() -> void:
+## gibt die Dauer in ms zurück (0: steht sofort), so lange wartet der Kampfort mit dem nächsten Schritt
+func rise() -> int:
+	if liegt_lage != "":     # 438a
+		var nm := "Auf_" + liegt_lage
+		var blende := float(sturz_regel.get("blende_s", 0.1))
+		_play(nm, blende)
+		var s: float = anim.get_animation(nm).length / float(tempo.get(nm, 1.0))
+		get_tree().create_timer(maxf(0.05, s - 0.2)).timeout.connect(func() -> void:
+			liegt_lage = ""
+			if not down:
+				if atem != null:
+					atem.tief_glatt = 0.0     # der Atem setzt weich wieder ein (atem.gd TIEF_S)
+					atem.active = true
+					atem.anstrengen(1.0)
+				_idle()
+				if platz_nach_liegen != Vector3.INF:
+					glide_to(platz_nach_liegen)
+			platz_nach_liegen = Vector3.INF)
+		return int(s * 1000.0)
 	if kauf and not (anim and anim.has_animation("Aufstehen")):
 		_idle()     # 406 (Messung film_406: nach „steht auf“ blieb der Kaufheld in Stehen, ohne Schild oben, bis zum nächsten Zug)
-		return
+		return 0
 	_play("Aufstehen" if anim and anim.has_animation("Aufstehen") else "Stehen", 0.2)
+	return 0
 
 
 func howl() -> void:

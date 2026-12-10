@@ -22,6 +22,7 @@ func _merk(sk: Skeleton3D) -> void:
 
 var fehler := 0
 var alle := false
+var schnauf := false
 var nur := ""
 var bew := []     # --bew=: diese Bewegungen statt Sturz_* und Auf_* (Vergleich mit dem, was im Kampf schon läuft)
 var schritt := 1.0 / 30.0
@@ -38,6 +39,8 @@ func _run() -> void:
 			klassen = Array(a.substr(10).split(","))
 		elif a.begins_with("--nur="):
 			nur = a.substr(6)
+		elif a == "--schnauf":
+			schnauf = true
 		elif a == "--alle":
 			alle = true
 		elif a.begins_with("--bew="):
@@ -96,6 +99,17 @@ func _figur(f: Node, klasse: String) -> void:
 	if namen.is_empty():
 		print("STURZFREI FEHLER %s: keine Sturzbewegung" % f.fighter.id)
 		fehler += 1
+	# gemessen wird, wer im Kampf wirklich fällt (regeln/sturz.json: Waffe und Schild); alle anderen zucken wie bisher
+	if bew.is_empty() and f._sturz_lage(Vector3.INF) == "":
+		print("STURZFREI %s (%s) fällt nicht (regeln/sturz.json), nichts zu messen" % [f.fighter.id, klasse])
+		return
+	if bew.is_empty():
+		var faellt := {}
+		for seite in f.sturz_regel.get("lagen", {}):
+			for l in f.sturz_regel.lagen[seite]:
+				faellt["Sturz_" + l] = true
+				faellt["Auf_" + l] = true
+		namen = namen.filter(func(x): return faellt.has(x))
 	var boden: float = f.global_position.y
 	for n in namen:
 		if nur != "" and n != nur:
@@ -113,46 +127,18 @@ func _figur(f: Node, klasse: String) -> void:
 		var tief_was := ""
 		while t <= lang + 0.001:
 			anim.speed_scale = 0.0     # die Pose des Bilds gehört genau zu dieser Zeit
+			if schnauf and f.atem != null:
+				f.atem.anstrengen(1.0)     # wie nach dem Stoß im Kampf: schwerer Atem
 			anim.seek(t, true)
 			await process_frame     # Anhänger, feste Faust und Schildhalt folgen der Pose wie im Spiel
 			var posen := _posen     # mit Atem, fester Faust und Schildhalt, wie das Bild sie zeigt
-			var V := Haut.haut(netz, posen)
-			var zu_sk: Transform3D = sk.global_transform.affine_inverse()
-			var hier := 0
-			var hier_t := {}
-			for w in waffen:
-				var at: BoneAttachment3D = w[1]
-				var rel: Transform3D = zu_sk * at.global_transform
-				var S := PackedVector3Array()
-				S.resize(w[2].size())
-				var kasten := AABB()
-				for i in w[2].size():
-					S[i] = rel * w[2][i]
-					if i == 0:
-						kasten = AABB(S[i], Vector3.ZERO)
-					else:
-						kasten = kasten.expand(S[i])
-					var y: float = (sk.global_transform * S[i]).y - boden
-					if -y * 100.0 > tief:
-						tief = -y * 100.0
-						tief_t = t
-						tief_was = w[0]
-				kasten = kasten.grow(0.01)
-				var tri: PackedInt32Array = netz.tri
-				for k in range(0, tri.size(), 3):
-					var a := V[tri[k]]
-					var b := V[tri[k + 1]]
-					var c := V[tri[k + 2]]
-					if not (kasten.has_point(a) or kasten.has_point(b) or kasten.has_point(c)):
-						continue
-					var kn: String = netz.knochen[tri[k]]
-					if kn.ends_with(w[4]) and (w[3] as Array).any(func(x): return kn.begins_with(x)):
-						continue
-					for i in range(0, S.size(), 2):
-						if Geometry3D.segment_intersects_triangle(S[i], S[i + 1], a, b, c) != null:
-							hier += 1
-							var key := "%s durch %s/%s" % [w[0], netz.name[tri[k]], kn]
-							hier_t[key] = int(hier_t.get(key, 0)) + 1
+			var r := Haut.bild(netz, waffen, posen, sk, boden)
+			var hier: int = r.n
+			var hier_t: Dictionary = r.teile
+			if float(r.tief) > tief:
+				tief = r.tief
+				tief_t = t
+				tief_was = r.tief_was
 			bilder += 1
 			if hier > 0:
 				mit += 1

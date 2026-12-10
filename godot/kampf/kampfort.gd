@@ -1688,14 +1688,16 @@ func _play_say(e: Dictionary) -> void:
 			and e.hp.get(target, 1) > 0 and figures.has(target):
 		var opfer = figures[target]
 		opfer.sturz_vorweg = true
-		get_tree().create_timer(int(lunge_ms * 0.42) / 1000.0).timeout.connect(func(): if is_instance_valid(opfer): opfer.knocked_down())
+		var von_wo: Vector3 = figures[actor].global_position     # 438a: er fällt vom Angreifer weg
+		var wirft := _kommt("POUNCED", target)     # 438a: zu Boden nur, wenn die Regeln es sagen; sonst taumelt er wie bisher
+		get_tree().create_timer(int(lunge_ms * 0.42) / 1000.0).timeout.connect(func(): if is_instance_valid(opfer): opfer.knocked_down(von_wo, wirft))
 	if e.cue == "POUNCED" and target != null:
 		if figures[target].sturz_vorweg:
 			figures[target].sturz_vorweg = false
 		else:
-			figures[target].knocked_down()
+			figures[target].knocked_down(figures[actor].global_position if actor != null and figures.has(actor) else Vector3.INF)
 	elif e.cue == "RISES" and actor != null:
-		figures[actor].rise()
+		busy_ms = maxi(busy_ms, figures[actor].rise())     # 438a: der nächste Schritt wartet, bis er steht
 	elif e.cue == "CIRCLE" and actor != null:
 		figures[actor].howl()
 	elif e.cue == "FOE_FLEES" and target != null and figures.has(target):     # 399.2a: die Jungwölfe laufen nach hinten davon
@@ -1950,6 +1952,18 @@ func _todesmeldung_vorweg(e: Dictionary) -> void:
 
 
 ## 438: die nächste wartende Meldung [cue] an [target] jetzt in die Zeile (die Bewegung dazu ist schon zu sehen)
+## 438a: steht eine Meldung mit [cue] für [target] schon an?
+func _kommt(cue: String, target: String) -> bool:
+	var ja := false
+	beats_lock.lock()
+	for b in beats:
+		if b.has("say") and b.say.get("cue") == cue and b.say.get("target") == target:
+			ja = true
+			break
+	beats_lock.unlock()
+	return ja
+
+
 func _vorweg(cue: String, target: String) -> void:
 	beats_lock.lock()
 	for b in beats:

@@ -132,3 +132,44 @@ static func waffen(f: Node, sk: Skeleton3D) -> Array:
 			frei.append("lowerarm")
 		out.append([was, at, seg, frei, "_l" if bn.ends_with("_l") else "_r"])
 	return out
+
+
+## ein Bild prüfen: Kanten von Waffe und Schild gegen die Dreiecke der Haut in [posen]; {n: Zahl der Schnitte, teile: {Text: Zahl},
+## tief: cm im Boden unter [boden] (Welt-y), tief_was}. Die haltende Hand zählt nicht, beim Schild auch der Unterarm nicht.
+static func bild(netz: Dictionary, waffen: Array, posen: Array, sk: Skeleton3D, boden: float) -> Dictionary:
+	var V := haut(netz, posen)
+	var zu_sk: Transform3D = sk.global_transform.affine_inverse()
+	var r := {"n": 0, "teile": {}, "tief": 0.0, "tief_was": ""}
+	for w in waffen:
+		var at: BoneAttachment3D = w[1]
+		var rel: Transform3D = zu_sk * at.global_transform
+		var S := PackedVector3Array()
+		S.resize(w[2].size())
+		var kasten := AABB()
+		for i in w[2].size():
+			S[i] = rel * w[2][i]
+			if i == 0:
+				kasten = AABB(S[i], Vector3.ZERO)
+			else:
+				kasten = kasten.expand(S[i])
+			var y: float = (sk.global_transform * S[i]).y - boden
+			if -y * 100.0 > r.tief:
+				r.tief = -y * 100.0
+				r.tief_was = w[0]
+		kasten = kasten.grow(0.01)
+		var tri: PackedInt32Array = netz.tri
+		for k in range(0, tri.size(), 3):
+			var a := V[tri[k]]
+			var b := V[tri[k + 1]]
+			var c := V[tri[k + 2]]
+			if not (kasten.has_point(a) or kasten.has_point(b) or kasten.has_point(c)):
+				continue
+			var kn: String = netz.knochen[tri[k]]
+			if kn.ends_with(w[4]) and (w[3] as Array).any(func(x): return kn.begins_with(x)):
+				continue
+			for i in range(0, S.size(), 2):
+				if Geometry3D.segment_intersects_triangle(S[i], S[i + 1], a, b, c) != null:
+					r.n += 1
+					var key := "%s durch %s/%s" % [w[0], netz.name[tri[k]], kn]
+					r.teile[key] = int(r.teile.get(key, 0)) + 1
+	return r
