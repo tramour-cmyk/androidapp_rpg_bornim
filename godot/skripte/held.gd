@@ -492,13 +492,26 @@ func _last_haltung(dt: float, moving: bool) -> void:
 	last_beuge.ziel = tief
 	if schwer and moving:
 		if atem != null: atem.anstrengen(float(t.get("atem_last", 0.0)) * tief)
+		# Chef 10.12., 07:33 („bei Last nehmen wir B“); damit es auf langen Wegen nicht eintönig wird: der Abstand zwischen zwei Atemzügen
+		# schwankt (keuchen_s von, bis), nach keuchen_folge Zügen eine längere Pause (keuchen_pause_s von, bis), nie dieselbe Aufnahme zweimal
 		last_atem -= dt
 		if last_atem <= 0.0:
-			last_atem = float(t.get("keuchen_s", 3.0))
+			var ks: Array = t.get("keuchen_s", [3.0, 3.0])
+			var kp: Array = t.get("keuchen_pause_s", ks)
+			last_zuege += 1
+			var pause := last_zuege >= int(t.get("keuchen_folge", 1000000))
+			if pause: last_zuege = 0
+			last_atem = last_zufall.randf_range(float(kp[0]), float(kp[1])) if pause else last_zufall.randf_range(float(ks[0]), float(ks[1]))
 			var kl := get_node_or_null("/root/Klang")
 			if kl and float(t.get("keuchen_pegel", 0.0)) > 0.0:
-				kl.call("effekt", "pant_woman" if String(wahl.get("aussehen", {}).get("geschlecht", "m")) == "w" else "pant_man", float(t["keuchen_pegel"]) * tief)
+				var id := "pant_woman" if String(wahl.get("aussehen", {}).get("geschlecht", "m")) == "w" else "pant_man"
+				var n: int = (kl.get("liste") as Dictionary).get("sfx", []).filter(func(x): return String(x).begins_with(id + "_")).size()
+				if n > 1: last_aufnahme = (last_aufnahme + last_zufall.randi_range(1, n - 1)) % n
+				kl.call("effekt", id, float(t["keuchen_pegel"]) * tief, 1.0, last_aufnahme if n > 1 else -1)
 var last_atem := 1.5
+var last_zuege := 0
+var last_aufnahme := 0
+var last_zufall := RandomNumberGenerator.new()
 
 # ---------------------------------------------------------------- Leuchtfunke (84.5)
 # 677 (Chef 08.11., 15:54, t269.15: „Benutzen aus der Tasche tut nichts“): wie alt (WorldScreen.kt 1443–1458, MapLight SPARK): der
