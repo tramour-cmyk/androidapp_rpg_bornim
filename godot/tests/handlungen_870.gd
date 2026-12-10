@@ -415,31 +415,29 @@ func _wissen_960() -> void:
 	_gedaechtnis()
 
 
-## Gedächtnis je Held (Chef 10.12., 12:42, Punkt 2): Flaggen des Spielstands aus früheren Kämpfen; werte.json welt „wissen_merken“
+## Gedächtnis je Held (Chef 10.12., 13:23, Karte 13:27 „1: Verstand“): gelernt nach (wissen_verstand_ab − Verstand) gewonnenen Kämpfen,
+## in denen die Schwäche wirkte (Flaggen „gelernt:<art>|<typ>#<n>“), mindestens wissen_siege_min
 func _gedaechtnis() -> void:
-	var welt: Dictionary = BrsKampf.w()["welt"]
-	var vorher = welt.get("wissen_merken")
-	var faelle := [["treffer", {"schwaeche:wolf|feuer": true}, true], ["treffer", {"gesehen:wolf": true, "besiegt:wolf": true, "schwaeche:boar|feuer": true}, false],
-		["sieg", {"besiegt:wolf": true}, true], ["sieg", {"gesehen:wolf": true, "schwaeche:wolf|feuer": true}, false],
-		["begegnung", {"gesehen:wolf": true}, true], ["begegnung", {"besiegt:boar": true}, false]]
+	var g1 := {"gelernt:wolf|feuer#1": true}
+	var g2 := {"gelernt:wolf|feuer#1": true, "gelernt:wolf|feuer#2": true}
+	var g3 := g2.merged({"gelernt:wolf|feuer#3": true})
+	var faelle := [[5, {}, false], [5, g1, true], [4, g1, false], [4, g2, true], [3, g2, false], [3, g3, true],
+		[2, g3, false], [5, {"gesehen:wolf": true, "besiegt:wolf": true, "gelernt:boar|feuer#1": true}, false]]
 	for fall in faelle:
-		welt["wissen_merken"] = fall[0]
 		var m = _kampf("Einhänder", {"Einhänder": 25}, ["wolf"])
-		m.by_id("hero").b.werte["verstand"] = 3
+		m.by_id("hero").b.werte["verstand"] = fall[0]
 		m.gesehen = fall[1]
 		m.start()
 		var w: String = m.wissen(m.by_id("f0"), 0)
-		pruefe("Gedächtnis %s %s: Wolf %s" % [fall[0], fall[1].keys(), "bekannt" if fall[2] else "unbekannt"],
+		pruefe("Gedächtnis Verstand %d %s: Wolf %s" % [fall[0], fall[1].keys(), "bekannt" if fall[2] else "unbekannt"],
 			w.begins_with("Verwundbar: Feuer.") if fall[2] else w == "Schwächen: unbekannt.", w)
-	if vorher == null: welt.erase("wissen_merken")
-	else: welt["wissen_merken"] = vorher
 	# alter Spielstand ohne die Flaggen lädt wie bisher, neue Flaggen überstehen Speichern und Laden
 	var alt := Zustand.aus_daten({"name": "Alrik", "flaggen": ["quest_started"]})
-	pruefe("Gedächtnis: alter Spielstand ohne Flaggen", alt.has("quest_started") and not alt.flaggen.keys().any(func(k): return String(k).begins_with("schwaeche:")), str(alt.flaggen))
+	pruefe("Gedächtnis: alter Spielstand ohne Flaggen", alt.has("quest_started") and not alt.flaggen.keys().any(func(k): return String(k).begins_with("gelernt:")), str(alt.flaggen))
 	var z := Zustand.new()
-	z.setze("schwaeche:wolf|feuer"); z.setze("gesehen:wolf"); z.setze("besiegt:wolf")
+	z.setze("gelernt:wolf|feuer#1"); z.setze("gesehen:wolf"); z.setze("besiegt:wolf")
 	var neu := Zustand.aus_daten(JSON.parse_string(JSON.stringify(z.als_daten())))
-	pruefe("Gedächtnis: Flaggen über Speichern und Laden", neu.has("schwaeche:wolf|feuer") and neu.has("gesehen:wolf") and neu.has("besiegt:wolf"), str(neu.flaggen))
+	pruefe("Gedächtnis: Flaggen über Speichern und Laden", neu.has("gelernt:wolf|feuer#1") and neu.has("gesehen:wolf") and neu.has("besiegt:wolf"), str(neu.flaggen))
 
 
 ## 870.5 (870a 8 A): Gegenwirkungen

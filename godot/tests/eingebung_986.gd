@@ -111,18 +111,22 @@ func _lauf() -> void:
 	print("Leibwache: %s, angreifbarer Wolf: %s, Einkreisen %s %s" % [wache != null, frei != null, kreis, "gut" if gut_w else "FALSCH"])
 	if not gut_w: f += 1
 	await _weg(a)
-	# (4) Gedächtnis je Held (Chef 10.12., 12:42, Punkt 2): der Kampfort schreibt in die Flaggen des Spielstands, welche Gegnerart der
-	# Held gesehen hat, welche Schwäche genannt wurde und wen er besiegt hat (Kampfort._merke_begegnung, _merke_wissen)
+	# (4) Gedächtnis je Held (Chef 10.12., 13:23, Karte 13:27): der Kampfort schreibt in die Flaggen des Spielstands, welche Gegnerart der
+	# Held gesehen hat; nur nach einem Sieg, wen er besiegt hat und je wirkender Schwäche „gelernt:<art>|<typ>#<n>“, einmal je Kampf
 	var sp := {}
-	a = await _kampf("WOLVES", sp)
-	m = a.kampf.mars
-	var beim_start := sp.has("gesehen:wolf") and not sp.has("besiegt:wolf")
-	m.schwaeche_gesagt["wolf|feuer"] = true
-	m.outcome = "WON"
-	a.kampf._merke_wissen()
-	var gut_m: bool = beim_start and sp.has("schwaeche:wolf|feuer") and sp.has("besiegt:wolf")
-	print("Kampf merkt sich: %s %s" % [sp.keys().filter(func(k): return not str(k).begins_with(Mars.GESEHEN_EINGEBUNG)), "gut" if gut_m else "FALSCH"])
+	var gut_m := true
+	for runde in [["LOST", ["gesehen:wolf"]], ["WON", ["gesehen:wolf", "besiegt:wolf", "gelernt:wolf|feuer#1"]], ["WON", ["gelernt:wolf|feuer#2"]]]:
+		a = await _kampf("WOLVES", sp)
+		m = a.kampf.mars
+		m.schwaeche_gesagt["wolf|feuer"] = true
+		m.outcome = runde[0]
+		a.kampf._merke_wissen()
+		a.kampf._merke_wissen()     # zweimal (Nochmal, Zurück) zählt einmal
+		var soll: Array = runde[1]
+		var ok: bool = soll.all(func(k): return sp.has(k)) and (runde[0] == "WON" or not sp.has("besiegt:wolf")) and not sp.has("gelernt:wolf|feuer#3")
+		print("Kampf merkt sich nach %s: %s %s" % [runde[0], sp.keys().filter(func(k): return not str(k).begins_with(Mars.GESEHEN_EINGEBUNG)), "gut" if ok else "FALSCH"])
+		gut_m = gut_m and ok
+		await _weg(a)
 	if not gut_m: f += 1
-	await _weg(a)
 	print("EINGEBUNG986 %s" % ("ok" if f == 0 else "FEHLER %d" % f))
 	quit(f)

@@ -2898,12 +2898,15 @@ func wissen(t: Fighter, sprache: int) -> String:
 		return ""
 	var art := art_of(t.monster)
 	var gesehen := schwaeche_gesagt.keys().any(func(k): return String(k).begins_with(art + "|"))
-	# Gedächtnis je Held (Chef 10.12., 12:42, Punkt 2): Flaggen des Spielstands aus früheren Kämpfen (Kampfort._merke_wissen); ab wann,
-	# sagt werte.json welt „wissen_merken“: treffer (eine Schwäche oder Stärke der Art genannt), sieg, begegnung
-	match String(BrsKampf.w().get("welt", {}).get("wissen_merken", "treffer")):
-		"begegnung": gesehen = gesehen or self.gesehen.has("gesehen:" + art)
-		"sieg": gesehen = gesehen or self.gesehen.has("besiegt:" + art)
-		_: gesehen = gesehen or self.gesehen.keys().any(func(k): return String(k).begins_with("schwaeche:" + art + "|"))
+	# Gedächtnis je Held (Chef 10.12., 13:23 und Karte 13:27 „1: Verstand“): gelernt ist eine Schwäche oder Stärke der Art nach so vielen
+	# gewonnenen Kämpfen, in denen sie wirkte (Flaggen „gelernt:<art>|<typ>#<n>“, Kampfort._merke_wissen), wie dem Verstand bis
+	# „wissen_verstand_ab“ fehlt, mindestens „wissen_siege_min“ (werte.json welt)
+	if not gesehen:
+		var welt: Dictionary = BrsKampf.w().get("welt", {})
+		var h: Fighter = find("hero")
+		var verstand := int(h.b["werte"].get("verstand", 0)) if h != null and h.b.get("werte") is Dictionary else 0
+		var siege := maxi(int(welt.get("wissen_siege_min", 1)), int(welt.get("wissen_verstand_ab", 6)) - verstand)
+		gesehen = self.gesehen.keys().any(func(k): return String(k).begins_with("gelernt:" + art + "|") and String(k).ends_with("#" + str(siege)))
 	if not kennt_schwaechen() and not gesehen:
 		return MSG960_UNBEKANNT[sprache]
 	var schwach := []
