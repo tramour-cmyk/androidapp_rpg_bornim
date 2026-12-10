@@ -49,7 +49,7 @@ Danach beginnt Quest 1: Rowenas „geschlafen wie ein Stein“ nimmt den letzten
 
 **Ältester Aldric:** Der Blutzahn-Stamm haust in einer Höhle am Nordende des Flüsterwalds. Früher waren diese Goblins feige.
 
-**Ältester Aldric:** Doch nun führt sie ein Hobgoblin namens Grak – grausam und gerissen.
+**Ältester Aldric:** Doch nun führt sie ein Goblin-Hauptmann namens Grak – grausam und gerissen.
 
 **Ältester Aldric:** Sie haben Schwester Lyra entführt und das Sonnenamulett gestohlen. Seit hundert Jahren schützt es Bornim vor der Finsternis.
 
@@ -115,7 +115,7 @@ Am Gitter in der Mitte der Höhle: *Du steckst den rostigen Schlüssel ins Schlo
 
 **Grak:** Und du wirst die nächste sein!
 
-*Kampf gegen Grak (Hobgoblin-Hauptmann).*
+*Kampf gegen Grak (Goblin-Hauptmann).*
 
 **Grak:** Unmöglich … der Prophet … wird euch … alle …
 
