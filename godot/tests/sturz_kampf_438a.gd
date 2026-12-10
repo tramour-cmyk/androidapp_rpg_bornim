@@ -85,7 +85,7 @@ func _run() -> void:
 			var liegt: bool = f.liegt_lage != ""
 			if liegt and not h.lag:
 				h.merge({"lag": true, "ab": n, "durch": 0, "teile": {}, "tief": 0.0, "hand": 0.0, "hand_wo": "", "becken": 0.0, "becken_wo": "",
-					"vor": null, "bew": {}, "nach": 0, "lage": f.liegt_lage}, true)
+					"vor": null, "bew": {}, "nach": 0, "lage": f.liegt_lage, "weit": 0.0}, true)
 				print("STURZKAMPF %s fällt, Bild %d, Lage %s, Meldung: %s" % [id, n, f.liegt_lage, str(kf.shown.get("text", ""))])
 			if not h.lag:
 				continue
@@ -120,6 +120,8 @@ func _run() -> void:
 					if w > h.becken:
 						h.becken = w
 						h.becken_wo = "%s %.2f s" % [nm, f.anim.current_animation_position]
+				var ab: Vector3 = jetzt.pelvis.origin - f.global_position
+				h["weit"] = maxf(float(h.get("weit", 0.0)), Vector2(ab.x, ab.z).length())
 				h.vor = jetzt
 			if h.nach >= 11 or f.down or (not liegt and nm != "SS_IdleCombat" and not nm.begins_with("Auf_")):
 				h.lag = false
@@ -128,9 +130,9 @@ func _run() -> void:
 						and (f.down or nm in ["SS_IdleCombat"] or not nm.begins_with("Auf_"))
 				if not gut:
 					fehler += 1
-				print("STURZKAMPF %s %s Lage %s: %.1f s vom Fall bis zum Stand, %d Bilder mit Durchstich %s, Boden %.1f cm, Hand dreht bis %.1f° je Bild (%s), Becken bis %.3f m je Bild (%s), Bewegungen %s, danach %s%s" % [
+				print("STURZKAMPF %s %s Lage %s: %.1f s vom Fall bis zum Stand, %d Bilder mit Durchstich %s, Boden %.1f cm, Hand dreht bis %.1f° je Bild (%s), Becken bis %.3f m je Bild (%s), Becken bis %.2f m neben seinem Punkt der Ebene, Bewegungen %s, danach %s%s" % [
 					"gut" if gut else "FEHLER", id, h.lage, (n - h.ab) / 30.0, h.durch, h.teile, h.tief, h.hand, h.hand_wo, h.becken, h.becken_wo,
-					h.bew, nm, " (gefallen)" if f.down else ""])
+					float(h.get("weit", 0.0)), h.bew, nm, " (gefallen)" if f.down else ""])
 		if stuerze >= genug:
 			break
 		if kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and kf.beats.is_empty():

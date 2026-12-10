@@ -17,7 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var saat := 7
 	var genug := 3
-	var zoom := 0.30     # der stehende Held füllt diesen Anteil der Bildhöhe
+	var zoom := 0.38     # der stehende Held füllt diesen Anteil der Bildhöhe
 	var ordner := ""
 	var grenze := 30 * 150
 	var mit_ui := false
@@ -76,6 +76,13 @@ func _run() -> void:
 	while n < grenze:
 		await process_frame
 		n += 1
+		# die Kamera bleibt auf dem Punkt des Helden in der Ebene (er geht im Kampf zum Gegner; im Sturz bleibt der Punkt stehen)
+		var hp := cam.unproject_position(held.global_position + Vector3(0, 0.9 * held.scale.y, 0))
+		var soll := Vector2(vs.x * 0.5, vs.y * 0.42)
+		var pp: float = cam.size / vs.y
+		var ziel := Vector2(kf.base_off.x + (hp.x - soll.x) * pp, kf.base_off.y - (hp.y - soll.y) * pp)
+		kf.base_off = kf.base_off.lerp(ziel, 0.08)
+		cam.frustum_offset = kf.base_off
 		var liegt: bool = held.liegt_lage != ""
 		if liegt and not lag:
 			lag = true

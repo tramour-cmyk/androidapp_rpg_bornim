@@ -459,6 +459,7 @@ const STURZ_BEW := "res://daten/sturz-bewegungen.bin"
 const STURZ_FREI := "res://regeln/sturz_frei.json"
 static var sturz_frei: Dictionary = {}
 static var sturz_frei_fps := 30.0
+static var sturz_frei_fps_je: Dictionary = {}     # Bewegung → Bilder je Sekunde, wo sie feiner gerechnet ist
 static var sturz_roh := false     # nur das Werkzeug: Bewegungen ohne die Drehungen laden
 ## 438a: wer fällt wohin und wie schnell (regeln/sturz.json): „waffen“ (nur für sie ist die Armkorrektur gemessen), „lagen“ je Seite
 ## des Angreifers (die erste passt am besten, die übrigen sind die Varianten), „tempo“ je Bewegung
@@ -528,6 +529,7 @@ func _kaufheld() -> Node3D:
 		if j is Dictionary:
 			sturz_frei = j.get("bewegungen", {})
 			sturz_frei_fps = float(j.get("fps", 30.0))
+			sturz_frei_fps_je = j.get("fps_je", {})
 	if sturz_regel.is_empty() and FileAccess.file_exists(STURZ_REGEL):
 		var j = JSON.parse_string(FileAccess.get_file_as_string(STURZ_REGEL))
 		if j is Dictionary:
@@ -546,7 +548,7 @@ func _kaufheld() -> Node3D:
 				for i in an.track_get_key_count(t): an.track_set_key_value(t, i, an.track_get_key_value(t, i) * f)
 		an.loop_mode = Animation.LOOP_LINEAR if e[1] in KAMPF_SCHLEIFEN else Animation.LOOP_NONE
 		if sturz_frei.has(e[1]) and not sturz_roh:
-			mit_delta(an, sturz_frei[e[1]], float(sturz_frei_fps))
+			mit_delta(an, sturz_frei[e[1]], float(sturz_frei_fps_je.get(e[1], sturz_frei_fps)))
 		if lib.has_animation(e[1]):
 			lib.remove_animation(e[1])
 		lib.add_animation(e[1], an)

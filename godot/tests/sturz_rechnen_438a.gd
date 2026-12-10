@@ -13,11 +13,13 @@ extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const Haut = preload("res://tests/haut_438a.gd")
 const Figur = preload("res://kampf/figur.gd")
-const FPS := 30.0
+var FPS := 30.0     # --fps=60: auch die Bilder dazwischen (das Spiel spielt schneller als die Quelle und trifft sie)
+var ende_ruhe := false     # --ende-ruhe: Versuch 11.12. (letztes Bild mit den Armen der Grundhaltung): 2 Bilder mit Durchstich mehr, nicht genommen
+var kf_glatt := 1.0  # Glätten und Preis der Zeit gelten je 1/30 s
 const ZELLE := 0.025
 const PUNKT_M := 0.03          # Abstand der Punkte auf den Kanten der Waffe
 const DURCHGAENGE := 5
-const NACH := 1               # Durchgänge zum Nachbessern nach dem letzten Glätten
+const NACH := 2               # Durchgänge zum Nachbessern nach dem letzten Glätten
 const BODEN_M := 0.03         # so hoch über dem Boden soll die Waffe bleiben
 const W_DREH := [2.0, 1.0, 0.3]     # Oberarm, Unterarm, Hand: Preis je rad²
 const W_ZEIT := 3.0
@@ -66,6 +68,11 @@ func _run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--paare="):
 			paare = Array(a.substr(8).split(","))
+		elif a == "--ende-ruhe":
+			ende_ruhe = true
+		elif a.begins_with("--fps="):
+			FPS = float(a.substr(6))
+			kf_glatt = FPS / 30.0
 		elif a.begins_with("--aus="):
 			aus = a.substr(6)
 	Figur.sturz_roh = true
@@ -135,7 +142,7 @@ func _run() -> void:
 		var letzt_an: Animation = roh["Auf_" + lage]
 		for w in waffen:
 			var v := PackedFloat64Array([0, 0, 0, 0, 0, 0, 0, 0, 0])
-			if ruhe_an != null:
+			if ruhe_an != null and ende_ruhe:
 				for k in 3:
 					var b := sk.find_bone(["upperarm", "lowerarm", "hand"][k] + String(w[4]))
 					var dq: Quaternion = _roh_dreh(letzt_an, b, letzt_an.length).inverse() * _roh_dreh(ruhe_an, b, 0.0)
@@ -195,8 +202,8 @@ func _run() -> void:
 					k_hand0 = _hand(PackedFloat64Array([0, 0, 0, 0, 0, 0, 0, 0, 0])).origin
 					k_fest = 1.0 / (0.04 * 0.04) if (k_welt * k_hand0).y - boden < 0.15 else 1.0 / (0.3 * 0.3)
 					k_vor = (x_alt[wi][i - 1] if nach else x[wi][i - 1]) if i > 0 else null
-					k_nach = (x_alt[wi][i + 1] if nach else x[wi][i + 1]) if (durchgang > 0 or i + 1 == N - 1) and i + 1 < N else null
-					if i == N - 1:
+					k_nach = (x_alt[wi][i + 1] if nach else x[wi][i + 1]) if (durchgang > 0 or (ende_ruhe and i + 1 == N - 1)) and i + 1 < N else null
+					if i == N - 1 and ende_ruhe:
 						rest += _stoss(jetzt)
 						continue     # das Ende steht fest
 					if nach and (i == 0 or _stoss(jetzt) <= 0.0):
@@ -218,8 +225,10 @@ func _run() -> void:
 			print("STURZRECHNEN %s Durchgang %d: %d Bilder, Rest %.1f Punkte in Haut oder Boden, %d Rechnungen, %.0f s" % [lage, durchgang + 1, N, rest, rechnungen,
 				(Time.get_ticks_msec() - t0) / 1000.0])
 			for wi in waffen.size():
-				x[wi] = _glaetten(x[wi], GLATT_NACH if durchgang >= DURCHGAENGE else (GLATT if durchgang < DURCHGAENGE - 1 else GLATT_ENDE))
-				x[wi][N - 1] = ende[wi]
+				if durchgang < DURCHGAENGE or ende_ruhe:
+					x[wi] = _glaetten(x[wi], kf_glatt * (GLATT_NACH if durchgang >= DURCHGAENGE else (GLATT if durchgang < DURCHGAENGE - 1 else GLATT_ENDE)))
+				if ende_ruhe:
+					x[wi][N - 1] = ende[wi]
 			var gs := 0.0
 			for wi in waffen.size():
 				for i in range(1, N):
@@ -397,7 +406,7 @@ func _kosten(v: PackedFloat64Array) -> float:
 			var d := 0.0
 			for j in 9:
 				d += (v[j] - nb[j]) * (v[j] - nb[j])
-			s += (W_ZEIT_NACH if k_nachbessern else W_ZEIT) * d
+			s += (W_ZEIT_NACH if k_nachbessern else W_ZEIT) * d * kf_glatt * kf_glatt
 	var h := _hand(v).origin
 	s += k_fest * h.distance_squared_to(k_hand0)
 	var hy := (k_welt * h).y - boden
