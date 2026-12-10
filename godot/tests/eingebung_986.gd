@@ -1,7 +1,7 @@
 extends SceneTree
 # 986 (Homer, STORY-BRS-KAMPF.md „Eingebungen der Ansagen (986)“): jede Ansage mit Eingebung bringt sie einmal je Spielstand gleich nach
 # ihrer Ansage (cue EINGEBUNG), das Knurren nach seiner ersten Zeile; bite und claw ohne. Dazu die Bauhinweise: (2) der von Grak gerufene
-# Goblin sagt im Bericht an; (3) Grimmzahns Leibwache sagt nie Einkreisen an, ein angreifbarer Wolf schon.
+# Goblin sagt im Bericht an; (3) Grimmzahns Leibwache sagt nie Einkreisen an, ein angreifbarer Wolf schon; (4) Gedächtnis je Held.
 # Aufruf: im Ordner godot mit -s res://tests/eingebung_986.gd
 const Aufruf = preload("res://kampf/aufruf.gd")
 const Mars = preload("res://regeln/mars.gd")
@@ -110,6 +110,19 @@ func _lauf() -> void:
 	var gut_w: bool = wache != null and frei != null and kreis.wache == 0 and kreis.frei > 0
 	print("Leibwache: %s, angreifbarer Wolf: %s, Einkreisen %s %s" % [wache != null, frei != null, kreis, "gut" if gut_w else "FALSCH"])
 	if not gut_w: f += 1
+	await _weg(a)
+	# (4) Gedächtnis je Held (Chef 10.12., 12:42, Punkt 2): der Kampfort schreibt in die Flaggen des Spielstands, welche Gegnerart der
+	# Held gesehen hat, welche Schwäche genannt wurde und wen er besiegt hat (Kampfort._merke_begegnung, _merke_wissen)
+	var sp := {}
+	a = await _kampf("WOLVES", sp)
+	m = a.kampf.mars
+	var beim_start := sp.has("gesehen:wolf") and not sp.has("besiegt:wolf")
+	m.schwaeche_gesagt["wolf|feuer"] = true
+	m.outcome = "WON"
+	a.kampf._merke_wissen()
+	var gut_m: bool = beim_start and sp.has("schwaeche:wolf|feuer") and sp.has("besiegt:wolf")
+	print("Kampf merkt sich: %s %s" % [sp.keys().filter(func(k): return not str(k).begins_with(Mars.GESEHEN_EINGEBUNG)), "gut" if gut_m else "FALSCH"])
+	if not gut_m: f += 1
 	await _weg(a)
 	print("EINGEBUNG986 %s" % ("ok" if f == 0 else "FEHLER %d" % f))
 	quit(f)

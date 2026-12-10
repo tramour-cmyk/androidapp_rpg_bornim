@@ -2871,8 +2871,8 @@ func _schwaeche(f: Fighter, t: Fighter, typ, info: Array) -> float:
 
 ## 960 (Homer 954.1; 870d gebilligt 11.11., 07:51: ab Verstand 6 sieht der Held Schwäche, Stärke und Gegenwirkung vorher): die Zeile
 ## des Ziel-Tipps (langes Drücken auf einen Gegner) nach [870.14.wissen], [870.14.wissen.gegen], [870.14.wissen.unbekannt]
-## (STORY-BRS-HELD.md); ohne Verstand 6 erst, wenn in diesem Kampf eine Schwäche oder Stärke der Art genannt wurde. Ein Bestiarium über
-## Kämpfe hinweg gibt es noch nicht.
+## (STORY-BRS-HELD.md); ohne Verstand 6 erst, wenn in diesem Kampf eine Schwäche oder Stärke der Art genannt wurde oder der Held sie
+## aus früheren Kämpfen kennt (Gedächtnis je Held, Flaggen im Spielstand). Ein Bestiarium-Menü gibt es noch nicht.
 const MSG960_WISSEN := ["Verwundbar: %s. Widersteht: %s.", "Vulnerable: %s. Resists: %s."]
 const MSG960_GEGEN := ["Vorsicht: %s.", "Beware: %s."]
 const MSG960_UNBEKANNT := ["Schwächen: unbekannt.", "Weaknesses: unknown."]
@@ -2898,6 +2898,12 @@ func wissen(t: Fighter, sprache: int) -> String:
 		return ""
 	var art := art_of(t.monster)
 	var gesehen := schwaeche_gesagt.keys().any(func(k): return String(k).begins_with(art + "|"))
+	# Gedächtnis je Held (Chef 10.12., 12:42, Punkt 2): Flaggen des Spielstands aus früheren Kämpfen (Kampfort._merke_wissen); ab wann,
+	# sagt werte.json welt „wissen_merken“: treffer (eine Schwäche oder Stärke der Art genannt), sieg, begegnung
+	match String(BrsKampf.w().get("welt", {}).get("wissen_merken", "treffer")):
+		"begegnung": gesehen = gesehen or self.gesehen.has("gesehen:" + art)
+		"sieg": gesehen = gesehen or self.gesehen.has("besiegt:" + art)
+		_: gesehen = gesehen or self.gesehen.keys().any(func(k): return String(k).begins_with("schwaeche:" + art + "|"))
 	if not kennt_schwaechen() and not gesehen:
 		return MSG960_UNBEKANNT[sprache]
 	var schwach := []
