@@ -93,6 +93,13 @@ jobs:
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json   # 1290: Bilder und Filme im Renderer des Handys (mobile, Vulkan in Software)
     steps:
       - uses: actions/checkout@v5
+      # NUR Testbuild 318 (Chef 10.12., 22:15: „ich werde jetzt nicht 2 verschiedene Builds … testen“): Richards Kampfort-Stand
+      # (claude/project-thread-11qspd) wird nur im Bau dazugemischt, nicht in diesen Zweig; vor main zurück
+      - name: Testbuild 318 mit Richards Kampfort (nur Testbuild)
+        run: |
+          git fetch --no-tags --unshallow origin claude/project-thread-11qspd:richard
+          git -c user.name=bau -c user.email=bau@invalid merge --no-edit -X ours richard
+          git log --oneline -3
       # Java nur fuer den Android-Export (keytool, apksigner), nicht mehr fuer core (870.9)
       - uses: actions/setup-java@v5
         with:
