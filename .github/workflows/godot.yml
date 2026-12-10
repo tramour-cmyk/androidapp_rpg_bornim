@@ -1134,6 +1134,9 @@ jobs:
           sed -i "/^\[application\]/a config/version=\"0.348.$GITHUB_RUN_NUMBER\"" godot/project.godot
           # 1326: Build-Name daneben (claude/build-290 -> „Build 290“, sonst der Zweig), hauptmenue.gd fassung()
           B="$GITHUB_REF_NAME"; case "$B" in claude/build-*) B="Build ${B#claude/build-}";; esac
+          # Chef 10.12., 19:29 („dass da immer die Bildnummer steht“): Testbuild von einem Zweig mit fester Prüfliste t<n> heißt „Build <n>“
+          T=$(grep -oE 'pruefliste\.py godot/daten/pruefliste\.json docs/[a-z]+/t[0-9]+' .github/workflows/godot.yml | grep -oE '[0-9]+$' | head -1 || true)
+          [ -n "$T" ] && B="Build $T"
           sed -i "/^\[application\]/a config/build=\"$B\"" godot/project.godot
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$K GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
           mkdir -p ~/.config/godot
