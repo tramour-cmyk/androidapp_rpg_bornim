@@ -346,8 +346,7 @@ func titel() -> void:
 		var h: Dictionary = stand.get("held", {})
 		var ort := String(stand.get("ort", {}).get("karte", ""))
 		Ladebild.vorlade(ort, int(stand.get("zustand", {}).get("minuten", 0)))   # 4.5: Bild für „Weiter“ schon jetzt im Hintergrund lesen
-		var alle = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
-		if alle is Dictionary and alle["karten"].has(ort): ort = Sprache.t(alle["karten"][ort]["name"])
+		ort = ortsname(ort)
 		var p := int(stand["platz"])
 		var wk := [null]   # der Knopf selbst; ein Lambda fängt Werte, nicht spätere Zuweisungen
 		wk[0] = hauptknopf("Weiter" if Sprache.aktiv() == "de" else "Continue", "%s · %s %d · %s" % [h.get("name", ""), Sprache.u("level"), int(h.get("stufe", 1)), ort],
@@ -419,6 +418,27 @@ func weiter(b: Button, p: int, ort: String) -> void:
 	hell.shadow_size = int(14 * DP)
 	for z in ["normal", "hover", "focus", "pressed"]: b.add_theme_stylebox_override(z, hell)
 	await get_tree().create_timer(weiter_ms("leucht_ms") / 1000.0).timeout
+	blende_und_laden(p, ort)
+
+# 4.5 (Chef 10.12., 17:56 „Ja, zu 1.“): auch „Laden“ in den Spielständen bekommt die Ladeblende mit Ortsbild wie „Weiter“;
+# Bild für Ort und Uhrzeit des gewählten Platzes (Ladebild.vorlade), dann derselbe Weg wie nach dem Leuchten von „Weiter“
+func aus_liste(p: int) -> void:
+	if gewaehlt: return
+	gewaehlt = true
+	Messung.weiter_getippt()
+	var stand := Spielstand.lade(p)
+	var karte := String(stand.get("ort", {}).get("karte", ""))
+	Ladebild.vorlade(karte, int(stand.get("zustand", {}).get("minuten", 0)))
+	blende_und_laden(p, ortsname(karte))
+
+## der Name des Orts aus karten.json (sonst die Kennung)
+static func ortsname(karte: String) -> String:
+	var alle = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
+	if alle is Dictionary and alle["karten"].has(karte): return Sprache.t(alle["karten"][karte]["name"])
+	return karte
+
+## Schwarz mit Ortsname, Glut und Ladebild einblenden; erst wenn es auf dem Schirm steht, beginnt der Aufbau (fertig)
+func blende_und_laden(p: int, ort: String) -> void:
 	ladeblende = Control.new()
 	ladeblende.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ladeblende.mouse_filter = Control.MOUSE_FILTER_STOP   # nichts dahinter nimmt ein Tippen
@@ -488,7 +508,7 @@ func spielstaende() -> void:
 	var s := Spielstaende.new()
 	add_child(s)
 	s.zurueck.connect(func(): s.queue_free(); titel())
-	s.laden.connect(func(p): fertig.emit({"laden": true, "platz": p}))
+	s.laden.connect(aus_liste)   # 4.5: mit Ladeblende und Ortsbild wie „Weiter“
 	s.neu.connect(func(p): s.queue_free(); erschaffung(p, true))
 
 # 399.1 Ueber das Spiel wie alt (App.kt AboutScreen): ein Kasten mit Titel, Text ([312.ueber], [312.srd], [312.eigen]), Schrift,
