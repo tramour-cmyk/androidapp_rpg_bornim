@@ -453,27 +453,6 @@
    "himmel": false,
    "tiere": false,
    "belichtung": 1.35
-  },
-  {
-   "name": "hoehle_lyra",
-   "ort": "cave",
-   "kachel": [
-    9,
-    3
-   ],
-   "auge": [
-    9.5,
-    1.4,
-    4.0
-   ],
-   "blick": [
-    8.5,
-    0.6,
-    1.0
-   ],
-   "himmel": false,
-   "tiere": false,
-   "belichtung": 1.6
   }
  ]
 }
