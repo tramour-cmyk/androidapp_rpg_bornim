@@ -42,7 +42,7 @@ void fragment() {
 			vec2 c = vec2(cos(wi), sin(wi)) * (0.72 + 0.08 * float(i));
 			a = max(a, ellipse(q, c, vec2(0.07 + 0.02 * float(i % 2)), 0.4));
 		}
-		a *= 0.85 + 0.15 * smoothstep(rand, 0.0, r);
+		a *= 0.95 + 0.05 * smoothstep(rand, 0.0, r);   // Chef 10.12., 20:07 („eher orange“): innen fast deckend, sonst schimmert brauner Weg durch
 		farbe = mix(blut_frisch.rgb, blut_alt.rgb, d.b);
 	}
 	ALBEDO = mix(vec3(1.0), farbe, clamp(a * d.g, 0.0, 1.0));

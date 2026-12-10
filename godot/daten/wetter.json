@@ -145,16 +145,16 @@
       0.85
     ],
     "blut_frisch": [
-      0.4,
-      0.03,
-      0.03
+      0.32,
+      0.0,
+      0.025
     ],
     "blut_alt": [
-      0.22,
-      0.09,
-      0.06
+      0.16,
+      0.005,
+      0.025
     ],
-    "blut_deckung": 0.9,
+    "blut_deckung": 1.0,
     "blut_trocknet": 0.5,
     "blut_laeuft_s": 6.0,
     "blut_anfang": 0.15,
