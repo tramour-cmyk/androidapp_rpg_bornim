@@ -535,6 +535,25 @@ jobs:
             done
             python3 -c "import json,sys; json.dump({k: json.load(open('%s/kobold-%s-info.json' % (sys.argv[1], k))) for k in ('kappe', 'schild', 'fell')}, open(sys.argv[2], 'w'))" $RUNNER_TEMP/kobold $D/kobold-info.json
           fi
+          # Goblins auf gekauftem Körper wie der Kobold (Chef 10.12., 16:29 „Packen wir die Goblins dann auch noch an?“, „1 ja“; Bilder
+          # gebilligt 19:26, Telegram 5555 und 5556; Filme der Krieger 19:49, 5559 und 5560; Späher 20:46 „passen“; Schamanen 21:49
+          # „Die Stabhaltung der Goblin-Schamanen passt.“): Tracht, Haar und Bewegungen von Quaternius, Stab aus Avramania, Omie und
+          # dem Schädel der Fantasy Props (alle CC0, goblin_gestalt.py), Klingen, Schild und Bogen aus waffen.py ($OUT); ersetzt die
+          # neun Kits aus goblin.py, dann verschlüsselt. Ohne Kaufpakete bleibt der Eigenbau.
+          GOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf All_Male.gltf Hair_Mohawk.gltf Hair_Long.gltf Hair_Ponytail_2.gltf mdvl_weapons_staff_01.glb sm_staff_magic.obj Skull.gltf Skull_Top.gltf; do
+            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || { GOB=; echo "Goblins: $f fehlt, es bleibt der Eigenbau"; }
+          done
+          if [ -n "$GOB" ]; then
+            for ak in "goblin leder kappe helm" "goblin_archer kapuze kappe fell" "goblin_shaman robe fell beides"; do
+              set -- $ak; a=$1; shift
+              for k in "$@"; do
+                ART=$a KIT=$k OUT=$RUNNER_TEMP/goblin CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$RUNNER_TEMP/out timeout 900 bl/bin/python -I tools/blender348/goblin_gestalt.py > $a-$k.log 2>&1 || { tail -40 $a-$k.log; exit 1; }
+                grep -E "^(BODEN Tod|HIEB|FERTIG)" $a-$k.log | cut -c1-200 || true
+                cp $RUNNER_TEMP/goblin/$a-$k.glb $D/$a-$k.bin; echo kampf/daten/$a-$k.bin >> $D/kauf.txt
+              done
+              python3 -c "import json,sys; json.dump({k: json.load(open('%s/%s-%s-info.json' % (sys.argv[1], sys.argv[2], k))) for k in sys.argv[4:]}, open(sys.argv[3], 'w'))" $RUNNER_TEMP/goblin $a $D/$a-info.json "$@"
+            done
+          fi
           # 494 Riesenspinne (LISTE-FIGUREN „Riesenspinne“, Kauf 348.12c): Protofactor „Darkness Spider“ mit unseren drei Häuten,
           # ausgedünnt auf 5.800 Dreiecke; nur mit Kaufpaketen, dann verschlüsselt (gekauft)
           if [ -n "$(find ${KAUF:-/kein} -name DARKNESS_SPIDER.FBX 2>/dev/null | head -1)" ]; then
