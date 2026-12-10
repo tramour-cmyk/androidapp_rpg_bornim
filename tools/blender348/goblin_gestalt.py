@@ -831,7 +831,9 @@ klein = KITS['h'] / 1.08 * 0.80     # Waffen der Goblins gegen die Menschenwaffe
 WR = waffe(KITS['r'], 'r', 'Waffe', klein) if KITS['r'] else None
 # links: der Schild heißt nicht „Waffe…“ (figur.gd zählt sonst den Schild als Klinge), Bogen und Stab ebenso
 # der Stab ist die Waffe des Schamanen (hieb_844 misst an ihm den Stoß); der Dolch der Nebenhand zählt nicht als Klinge
-L_NAME = {'round_shield-grob': 'Schild', 'shortbow': 'Bogen', 'staff-schamane': 'Waffe', 'dagger-rost': 'Nebenhand'}
+# Bogen heißt „Schild“ wie beim alten Späher: figur.gd cast_point nimmt ihn als Abflugpunkt des Pfeils (Chef 10.12., 22:13: der Pfeil
+# flog rechts unten los), schuss.gd richtet ihn beim Zielen auf
+L_NAME = {'round_shield-grob': 'Schild', 'shortbow': 'Schild', 'staff-schamane': 'Waffe', 'dagger-rost': 'Nebenhand'}
 if KITS['l'] == 'shortbow':     # der Bogen steht im Zielen senkrecht, der Rücken zum Gegner; in der Ruhe hängt er mit der Hand
     ARM.animation_data.action = BEWEGT['Zielen'][0]; sc.frame_set(BEWEGT['Zielen'][1] // 2); bpy.context.view_layer.update()
 elif KITS['l'] == 'staff-schamane':
