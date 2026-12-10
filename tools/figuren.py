@@ -478,7 +478,7 @@ def katalog(figuren=None):
              "schwaeche": [s for s, v in sw.items() if v > 1], "staerke": [s for s, v in sw.items() if 0 < v < 1],
              "immun": [s for s, v in sw.items() if v == 0], "immun_zustand": mr.get("immun", []), "sonder": mr.get("sonder", ""),
              "sonder_im_code": bool(mr.get("sonder")) and mr.get("sonder") != "NONE" and mr.get("sonder") in spielcode,
-             "schadensart": mr.get("typ", ""), "vorsicht": wissen.get(k, {}),
+             "schadensart": mr.get("typ", ""), "vorsicht": wissen.get(k) or q.get("vorsicht", {}).get(k, {}),
              "beute": mr.get("beute", []), "einzelstueck": mr.get("einzelstueck", []), "gold": gold,
              "handlungen": hand, "handlungen_aus": "kerbe.gd planen()" if kerbe_an else "werte.json absichten",
              "kartengruppe": f["kartengruppe"], "begleiter": begleiter.get(k, {}),
@@ -526,6 +526,9 @@ def katalog(figuren=None):
         e["tagesablauf"] = e["tagesablauf"] or i in lade(KARTEN).get("tagesablauf", {})
     erste = q.get("erste_begegnung", {})
     for p_, e in personen.items():
+        for feld in ("hintergrund", "besonderheiten"):     # Texte nur aus der Quelle (tools/figuren/figuren.json „leute“)
+            if q.get("leute", {}).get(p_, {}).get(feld):
+                e[feld] = q["leute"][p_][feld]
         geb = sorted({zu.get(o, o) for o in e["orte"]}, key=reihe.index)
         e["gebiet"], e["gebiete"] = erste.get(p_, geb[0] if geb else ""), geb
         # Sortieren nach dem Eigennamen (Sokrates 10.12., 13:05 „A Ja“): das Wort, das im deutschen und englischen Namen gleich
@@ -534,8 +537,12 @@ def katalog(figuren=None):
         gleich = [x for x in de.split() if x in en.split()]
         e["sortname"] = gleich[0] if len(gleich) == 1 else ""
     return {"_quelle": "erzeugt von tools/figuren.py --katalog (4.4.2); nicht von Hand ändern, Quellen im Kopf des Werkzeugs",
-            "gebiete": gebiete, "gruppen": q.get("gruppen", {}),
+            "gebiete": gebiete, "gruppen": q.get("gruppen", {}), "anzeige": {x: v for x, v in q.get("anzeige", {}).items() if not x.startswith("_")},
             "reiter": {"monster": monster, "leute": personen, "dorftiere": dorftiere(zu, reihe)}}
+
+
+def QUELLE_DATEN():
+    return lade(QUELLE)
 
 
 def dorftiere(zu, reihe):
@@ -562,7 +569,7 @@ def dorftiere(zu, reihe):
         if tier == "huhn":     # leute.gd dorftiere(): Hühner an jedem Heuballen (Zeichen „y“ der Karte)
             orte = [kn for kn, kv in lade(KARTEN)["karten"].items() if any("y" in z for z in kv.get("zeilen", []))]
         geb = sorted({zu.get(o, o) for o in orte}, key=reihe.index)
-        aus[tier] = {"name": {}, "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": "dorftiere/kauf_%s" % tier,
+        aus[tier] = {"name": QUELLE_DATEN().get("dorftiere", {}).get(tier, {}).get("name", {}), "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": "dorftiere/kauf_%s" % tier,
                      "aussehen": kauftier_felle().get(tier, []),
                      "pause": [von, bis], "fressen": fressen, "kampf": False}
     return aus
@@ -582,9 +589,22 @@ def katalog_luecken(kat):
             aus.append("leute %s: ohne Modell (leute.json)" % k)
         if not e["stimme"]:
             aus.append("leute %s: ohne Stimme" % k)
-        aus.append("leute %s: ohne Besonderheiten und Hintergrund (kein freigegebener Spieltext)" % k)
+        for feld in ("hintergrund", "besonderheiten"):
+            if feld not in e:
+                aus.append("leute %s: ohne %s" % (k, feld))
+    for k, e in kat["reiter"]["monster"].items():
+        if not e["vorsicht"]:
+            aus.append("monster %s: ohne Vorsicht" % k)
+    an = kat.get("anzeige", {})
+    m_ = kat["reiter"]["monster"].values()
+    for art, werte in (("sonder", {e["sonder"] for e in m_ if e["sonder"] not in ("", "NONE")}), ("handlung", {h for e in m_ for h in e["handlungen"]}),
+                       ("zustand", {z for e in m_ for z in e["immun_zustand"]}), ("gruppe", {e["gruppe"] for e in m_}),
+                       ("fell", {f for e in list(m_) + list(kat["reiter"]["dorftiere"].values()) for f in (e["modell"]["aussehen"] if isinstance(e["modell"], dict) else e.get("aussehen", []))})):
+        for w_ in sorted(werte - set(an.get(art, {}))):
+            aus.append("anzeige %s %s: ohne Text" % (art, w_))
     for k, e in kat["reiter"]["dorftiere"].items():
-        aus.append("dorftiere %s: ohne Namen (kein Spieltext)" % k)
+        if not e["name"]:
+            aus.append("dorftiere %s: ohne Namen" % k)
         if not e["gebiet"]:
             aus.append("dorftiere %s: Ort nur im Code (Heuballen)" % k)
     return aus

@@ -102,5 +102,22 @@
  "erste_begegnung": {
   "_quelle": "Gebiet der ersten Begegnung, wo die Karten es nicht sagen (Sokrates 10.12., 13:05 „B Ja“): Lyra wird in der Nacht der Ankunft geraubt, der Held trifft sie zuerst in der Höhle (STORY-ROTER-FADEN.md 47, 61)",
   "lyra": "cave"
+ },
+ "leute": {
+  "_quelle": "je Person (Kennung wie leute.json): hintergrund {de, en, marke}, besonderheiten {de, en}; nur freigegebene Texte (Chef), Ida"
+ },
+ "dorftiere": {
+  "_quelle": "je Tier: name {de, en}; nur freigegebene Texte"
+ },
+ "vorsicht": {
+  "_quelle": "je Kennung {de, en}: was dagegen hilft; für Arten ohne Eintrag in mars.gd WISSEN_GEGEN (der geht vor)"
+ },
+ "anzeige": {
+  "_quelle": "Anzeigetexte {de, en} je Kürzel: sonder (werte.json monsterregeln), handlung (kerbe.gd), zustand (immun), gruppe (werte.json kennungen), fell (Felle und Kits)",
+  "sonder": {},
+  "handlung": {},
+  "zustand": {},
+  "gruppe": {},
+  "fell": {}
  }
 }
