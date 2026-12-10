@@ -1,5 +1,5 @@
 {
- "_": "Ludwig 10.12. (Chef 10.12., 14:53): Relief der Kaufmodelle (Haut, Stoff, Fell, Haar) als Zusatz in toon.gdshader (relief, relief_tiefe). Nur die Normale, kein Glanz; Augen ohne. bilder: Farbbild beginnt mit … -> Reliefbild und Tiefe (0 aus). quellen: Datei im Kaufpaket (tools/godot/relief_bilder.py legt sie als daten/relief/<name>.bild ab); fehlt sie, bleibt toon.",
+ "_": "Ludwig 10.12. (Chef 10.12., 14:53): Relief der Kaufmodelle (Haut, Stoff, Fell, Haar) als Zusatz in toon.gdshader (relief, relief_tiefe). Nur die Normale, kein Glanz; Augen ohne. bilder: Farbbild beginnt mit … -> Reliefbild und Tiefe (0 aus). quellen: Datei im Kaufpaket, auch „Archiv.zip!Datei“ (tools/godot/relief_bilder.py legt sie als daten/relief/<name>.bild ab); fehlt sie, bleibt toon.",
  "gross": 1024,
  "schatten": 0.45,
  "kante": 0.25,
@@ -20,7 +20,19 @@
   {"beginnt": "grak_tracht", "relief": "ranger", "tiefe": 1.5},
   {"beginnt": "grak_mantel", "relief": "ranger", "tiefe": 1.5},
   {"beginnt": "dire_wolf-bemalung", "relief": "wolf", "tiefe": 1.5},
-  {"beginnt": "kaufwolf-bemalung", "relief": "wolf", "tiefe": 1.5}
+  {"beginnt": "kaufwolf-bemalung", "relief": "wolf", "tiefe": 1.5},
+  {"beginnt": "tex_skelett_knochen", "relief": "skelett", "tiefe": 1.5},
+  {"beginnt": "tex_skelett_sm_helmet", "relief": "skelett_helm", "tiefe": 1.5},
+  {"beginnt": "tex_skelett_sm_shield", "relief": "skelett_schild", "tiefe": 1.5},
+  {"beginnt": "tex_skelett_sm_sword", "relief": "skelett_schwert", "tiefe": 1.5},
+  {"beginnt": "tex_spinne_", "relief": "spinne", "tiefe": 1.5},
+  {"beginnt": "tex_grabhund_haar", "relief": "grabhund_haar", "tiefe": 1.5},
+  {"beginnt": "tex_grabhund_", "relief": "grabhund", "tiefe": 1.5},
+  {"beginnt": "giant_rat-kauf-", "relief": "ratte", "tiefe": 1.5},
+  {"beginnt": "tex_untoter_haut", "relief": "untoter", "tiefe": 1.5},
+  {"beginnt": "kauf_keiler-bemalung", "relief": "keiler", "tiefe": 1.5},
+  {"beginnt": "kauf_egel-bemalung", "relief": "egel", "tiefe": 1.5},
+  {"beginnt": "kauf_schnecke-bemalung", "relief": "schnecke", "tiefe": 1.5}
  ],
  "quellen": {
   "regular_male": "Universal.Base.Characters.Source/Base Characters/Textures/T_Regular_Male_Normal.png",
@@ -33,6 +45,18 @@
   "noble": "Modular.Character.Outfits.-.Fantasy.Source/Modular Character Outfits - Fantasy[Source]/Textures/Noble/T_Noble_Normal.png",
   "hair_1": "Universal.Base.Characters.Source/Hairstyles/Textures/T_Hair_1_Normal.png",
   "hair_2": "Universal.Base.Characters.Source/Hairstyles/Textures/T_Hair_2_Normal.png",
-  "wolf": "Animal.pack.deluxe/Assets/Animal pack deluxe/Textures/common_wolf_nrml4.tga"
+  "wolf": "Animal.pack.deluxe/Assets/Animal pack deluxe/Textures/common_wolf_nrml4.tga",
+  "skelett": "SKELETON_KNIGHT_ASSET.1/SKELETON_KNIGHT_PACKAGE/Assets/HEROIC FANTASY CREATURES FULL PACK VOL 1/Living Dead Pack/Skeleton Knight/Textures/T_SkeletonKnight_Normal.png",
+  "skelett_helm": "SKELETON_KNIGHT_ASSET.1/SKELETON_KNIGHT_PACKAGE/Assets/HEROIC FANTASY CREATURES FULL PACK VOL 1/Living Dead Pack/Skeleton Knight/Textures/T_Helmet_Normal.png",
+  "skelett_schild": "SKELETON_KNIGHT_ASSET.1/SKELETON_KNIGHT_PACKAGE/Assets/HEROIC FANTASY CREATURES FULL PACK VOL 1/Living Dead Pack/Skeleton Knight/Textures/T_Shield_Normal.png",
+  "skelett_schwert": "SKELETON_KNIGHT_ASSET.1/SKELETON_KNIGHT_PACKAGE/Assets/HEROIC FANTASY CREATURES FULL PACK VOL 1/Living Dead Pack/Skeleton Knight/Textures/T_1HandedSword_Normal.png",
+  "spinne": "ARANEAE_TENEBRAE_ASSET.1/DARKNESS_SPIDER_PACKAGE/Assets/HEROIC FANTASY CREATURES FULL PACK VOL 1/Fantasy Animals Pack/Darkness Spider/Textures/DarknessSpider_Normal.png",
+  "grabhund_haar": "BARGHEST_ASSET/BARGHEST_PACKAGE/Assets/HeroicFantasyCreaturesFullPackVol2/Barghest/Textures/T_BarghestHair_Normal.png",
+  "grabhund": "BARGHEST_ASSET/BARGHEST_PACKAGE/Assets/HeroicFantasyCreaturesFullPackVol2/Barghest/Textures/T_Barghest_Normal.png",
+  "ratte": "GIANT_RAT_ASSET/GIANT_RAT_PACKAGE/Assets/HEROIC FANTASY CREATURES FULL PACK VOL 1/Fantasy Animals Pack/Giant Rat/Textures/T_GiantRat_Normal.png",
+  "untoter": "evil.undead/Evil Undead/Textures.zip!Textures/T_EvilUndead_Normal.tga",
+  "keiler": "Animal.pack.deluxe/Assets/Animal pack deluxe/Textures/wild_boar_nrml10.tga",
+  "egel": "mobile.leeches.collection/MobileLeechesCollection/Assets/MobileLeeches/Textures/T_MobileLeech_02_Skin2_n.png",
+  "schnecke": "GIANT_SLUG_ASSET/GIANT_SLUG_Package/Assets/Monsters Full Pack Vol 1/Monsters Pack Vol 3/Giant Slug/Textures/T_GiantSlug_Normal.png"
  }
 }
