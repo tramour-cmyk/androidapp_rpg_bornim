@@ -103,7 +103,8 @@ Release `stufe1` im Kaufrepo: `ANIMSET.SWORD.SHIELD.unitypackage` (698119529), `
 | Ratte | Protofactor Ratte (18) | – |
 | Wolf, Wildschwein, Bär, Hirsch, Kaninchen u. a. | Janpec (je etwa 5–9) | Ausweichen, Treffer je Richtung |
 | Hundertfüßer | MadeCG (6) | – |
-| Goblins, Kobold | CC0-Gerüst mit UAL | – |
+| Goblins | CC0-Gerüst mit UAL | – |
+| Kobold | Kaufkörper (Quaternius) mit UAL Pro und UAL2, je Kit eigene Bewegungen (`kobold_gestalt.py` `KITS`) | Speerstoß beidhändig |
 
 ### Tiere und Monster (Bewegungen je Tier unten)
 
@@ -132,6 +133,8 @@ Alles Quaternius, CC0 (`License_Source.txt`/`License_Standard.txt` geprüft), Ge
 | Ganze Trachten: Knight, Knight_Cloth, Noble, Peasant, Ranger, Wizard je Male/Female; `All_Male`, `All_Female` | `Modular.Character.Outfits.-.Fantasy.Source.zip` (681373666) → `Exports/glTF (Godot-Unreal)/Outfits/` | privat | glTF; `All_Male/Female.blend` |
 | Einzelteile je Tracht: Arms, Body, Legs, Feet; Knight: Body_Armor/Cloth, Head_Armet, Head_Horns, Pauldron(s)_Round/Spike, Scarf; Noble: Head_Crown, Gorget, Pauldron(_Lion); Ranger: Head_Hood, Pauldron(s), Feet_Boots | dasselbe Zip → `…/Modular Parts/` | privat | glTF |
 | Standardfassung (nur Peasant, Ranger) | `Modular.Character.Outfits.-.Fantasy.Standard.zip` (681370524) | privat, itch | glTF, FBX |
+
+**In Gebrauch** (Kobold, Kaufmann 10.12., `kobold_gestalt.py`; Chef 10.12., 14:53 „Zu 1 ja“, Filme gebilligt 17:46 und 17:47): Tracht Male_Peasant (Arms, Body, Legs, Feet), Male_Ranger_Head_Hood (Kapuze, Kit kappe); Kopf und Hals aus Regular_Male_FullBody; Hair_Beard, Hair_Moustache, Hair_MuttonChops, Hair_Balding, Eyebrows_Thick; UAL Pro (`UAL1.glb`, Wurzelweg `UAL1_RM.glb`) Sword_Idle, Idle_Shield_Loop, Zombie_Idle_Loop, Walk_Loop, Walk_Formal_Loop, Crouch_Fwd_Loop, Jog_Fwd/Bwd/Right/Left_Loop, Sword_Attack, Sword_Attack_Standing, Sword_Block, Dodge_Right/Left, Hit_Chest, Hit_Head, Hit_Shoulder_L/R, Hit_Stomach, Hit_Knockback, Zombie_Scratch, Death01, Death02; UAL2 (`UAL2.glb`) Sword_Dash „Hieb“ der Speerträger, Sword_Regular_A/B, Sword_Light_C, Sword_UpperCut, Shield_OneShot (welche Bewegung aus welcher der beiden Bibliotheken kommt, steht je Kit in `KITS` `bew`; der Bau sucht beide ab)
 
 **In Gebrauch** (494 Krogg, Jerry 03.11., `krogg_gestalt.py`): Superhero_Male_FullBody (Körper, Hände, Gerüst; Kopf weg), Textur T_Superhero_Male_Dark; UAL Standard Idle_Loop „Stehen“, Sword_Idle (Waffenarm), Walk_Loop, Hit_Chest, Sword_Attack; UAL Pro Sword_Attack_Standing „Hieb“, Death02 „Tod“, Jog_Fwd/Bwd/Right/Left_Loop
 
