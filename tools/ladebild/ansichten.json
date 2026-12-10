@@ -417,25 +417,6 @@
    "tiere": false
   },
   {
-   "name": "wald_hoehle",
-   "ort": "forest",
-   "kachel": [
-    10,
-    2
-   ],
-   "auge": [
-    10.5,
-    1.5,
-    5.0
-   ],
-   "blick": [
-    10.5,
-    1.5,
-    0.0
-   ],
-   "tag": true
-  },
-  {
    "name": "tiefer_wald_eingang",
    "ort": "deep_forest",
    "kachel": [
