@@ -143,7 +143,9 @@ func blick() -> String:
 
 func geh_zu(ziel: Vector3) -> bool:
 	var b := karte.pos_kachel(ziel)
-	var ids := karte.weg(karte.pos_kachel(position), b)
+	var von := karte.pos_kachel(position)
+	if not karte.begehbar(von): von = kachel   # Paula 10.12.: an der Ecke eines Laternenfusses zaehlt die Kachel davor
+	var ids := karte.weg_held(von, b)
 	weg.clear()
 	if ids.is_empty(): return false   # 399.1: kein Weg, die Welt ruettelt (WorldScreen route == null)
 	for k in range(1, ids.size()): weg.append(karte.kachel_pos(ids[k]))
@@ -159,7 +161,7 @@ func sperrer(p: Vector3) -> Leute:
 	return null
 
 func frei(p: Vector3) -> bool:
-	if not karte.begehbar(karte.pos_kachel(p)): return false
+	if not karte.frei_mitte(p): return false   # Paula 10.12.: an einer Laterne sperrt nur ihr Fuss (Karte.fuss)
 	for l in leute:
 		if is_instance_valid(l) and l.sperrt(p): return false
 	return true
@@ -410,11 +412,16 @@ func _process(dt: float) -> void:
 				if not karte.sperrt(aus).is_empty() and zeit - stoss_zeit > 2.0:   # je Rand einmal, nicht je Kachel
 					gestossen = aus; stoss_zeit = zeit
 					stoesst.emit(aus)
+			# Paula 10.12.: am Fuss einer Laterne gleitet er an ihr vorbei (der Teil des Schritts quer zu ihr)
+			var gleit := Vector3.ZERO if vorn_frei or gegen else karte.um_fuss(np + d * RAND, step)
+			if gleit == Vector3.ZERO and not vorn_frei and not gegen: gleit = karte.um_fuss(np, step)
 			if vorn_frei:
 				position = np
 			elif gegen:
 				weg.clear()
 				break
+			elif gleit != Vector3.ZERO and frei(position + gleit) and frei(position + gleit + gleit.normalized() * RAND):
+				position += gleit
 			elif absf(step.x) > 1e-5 and frei(position + Vector3(step.x + signf(step.x) * RAND, 0, 0)):
 				position.x += step.x
 			elif absf(step.z) > 1e-5 and frei(position + Vector3(0, 0, step.z + signf(step.z) * RAND)):
@@ -467,7 +474,7 @@ func _process(dt: float) -> void:
 		if moving and anim.has_meta("halt"): anim.remove_meta("halt")
 		anim.speed_scale = takt(anim, tempo, v, dt) if moving else stand_takt(anim, dt)
 	var k := karte.pos_kachel(position)
-	if k != kachel:
+	if k != kachel and karte.begehbar(k):   # Paula 10.12.: an der Ecke eines Laternenfusses bleibt er auf der Kachel davor
 		kachel = k
 		steht_auf.emit(k)
 	if fackel: fackel.light_energy = fackel_kraft * (0.88 + 0.12 * sin(zeit * 17.0) * sin(zeit * 7.3))

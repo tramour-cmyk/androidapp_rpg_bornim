@@ -43,7 +43,7 @@
     "&": {"name":"FONT","begehbar":false,"schritt":1.0},
     "o": {"name":"COBBLE","begehbar":true,"schritt":0.85},
     "m": {"name":"STALL","begehbar":false,"schritt":1.0},
-    "l": {"name":"LAMP","begehbar":false,"schritt":1.0},
+    "l": {"name":"LAMP","begehbar":false,"schritt":1.0,"fuss":0.4},
     "b": {"name":"BARREL","begehbar":false,"schritt":1.0},
     "n": {"name":"BENCH","begehbar":false,"schritt":1.0},
     "h": {"name":"BRIDGE","begehbar":true,"schritt":0.85},
@@ -193,6 +193,10 @@
         "obst": [[14,12],[15,12]],
         "tuch": [[20,12],[21,12]],
         "kraeuter": [[12,16],[13,16]]
+      },
+      "ecken_frei": {
+        "_": "Paula 10.12. (Chef 18:03, kein Durchgang an der Laterne): das Fass am Obst- und am Tuchstand steht in seiner Kachel zum Stand hin versetzt (markt.json), die Ecke zur Laterne bleibt frei; die Wegsuche darf dort schraeg vorbei",
+        "kacheln": [[13,12],[22,12]]
       },
       "zeilen": [
         "TTTTTTTTTTTTTTTTT==TTTTTTTTTTTTTTTTT",

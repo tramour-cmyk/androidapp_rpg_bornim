@@ -154,6 +154,7 @@ kamera_615
 maus_673
 ruhe_test
 suedrand_540
+laterne_durchgang
 probeknoepfe_500
 lyra_635
 truhe_632
