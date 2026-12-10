@@ -741,7 +741,15 @@
         {"x":11,"y":4,"dach":"STRAW","wand":"TIMBER","gespiegelt":false,"merkmal":"NONE"},
         {"x":23,"y":4,"dach":"STRAW","wand":"PLANKS","gespiegelt":true,"merkmal":"NONE"},
         {"x":3,"y":12,"dach":"RED","wand":"STONE","gespiegelt":true,"merkmal":"NONE"},
-        {"x":29,"y":12,"dach":"SLATE","wand":"STONE","gespiegelt":false,"merkmal":"NONE"},
+        {
+          "x": 29,
+          "y": 12,
+          "dach": "SLATE",
+          "wand": "STONE",
+          "gespiegelt": false,
+          "merkmal": "NONE",
+          "zustand": "ausgebrannt"
+        },
         {"x":3,"y":18,"dach":"BLUE","wand":"STONE","gespiegelt":false,"merkmal":"NONE"},
         {"x":26,"y":18,"dach":"SLATE","wand":"STONE","gespiegelt":false,"merkmal":"BELL_TOWER"},
         {"x":11,"y":21,"dach":"SHINGLE","wand":"TIMBER","gespiegelt":true,"merkmal":"NONE"}
