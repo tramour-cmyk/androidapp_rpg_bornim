@@ -90,6 +90,8 @@ Release `stufe1` im Kaufrepo: `ANIMSET.SWORD.SHIELD.unitypackage` (698119529), `
 | Bow & Arrow | Stehen mit Bogen, gespannt, ohne Bogen, Umsehen; **Gehen und Rennen mit Bogen** (WalkBow, RunBow, RunFastBow, SprintBow), Gehen/Rennen gespannt und zielend 8 Richtungen; Hocken mit Bogen; Pfeil ziehen, Bogen ziehen, **Schießen** (Anfang, Ende, ganz), auch hockend; Treffer leicht/schwer gespannt und zielend je 4; Tod, Liegen, Aufstehen je 4. **Beigepackt: ganzes Bazooka-Set** (171 Dateien, für uns unbrauchbar) |
 | Injured | je 7 Arten (A–G): **in die Knie gehen**, verletzt knien, verletzt stehen, **verletzt gehen**, verletzt rennen, verletzt hinsetzen, verletzt sitzen, **vom Sitzen aufstehen** |
 
+**In Gebrauch** (438a Hinfallen und Aufstehen, Theodor 11.12., `tools/blender348/v3/sturz_kampf.py`; Auftrag Chef 10.12., 22:18; auf Zweig `claude/project-thread-qed38c`, Abnahme offen): aus Sword & Shield DeathFront, DeathBack, DeathRight, DeathLeft und GetBackUpFront, GetBackUpBack, GetBackUpRight, GetBackUpLeft (im Kampf gespielt: Front, Back, Right), IdleCombat zum Angleichen.
+
 ### Was wir mit Bewegungen abdecken (Stand 27.10., 21:1x; Nachtrag 01.11.: Schwert, Schildabwehr, Bogen, Gehen mit Waffe, Aufstehen jetzt aus den fünf Paketen oben)
 
 | Bedarf | Quelle im Bestand | Lücke |
