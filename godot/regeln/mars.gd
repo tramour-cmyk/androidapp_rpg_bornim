@@ -2714,7 +2714,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	}
 	if ebene != null:     # 2188.4: die Schritte der Ebene seit der letzten Meldung und die Punkte danach, das Bild spielt sie ab
 		# Vorstoß B (Chef 10.12., 06:09): ein Schlag ohne Zug der Ebene (Kerbensystem) bekommt Punkt, Blick und Vorstoß aus der Ebene
-		if _ebene_an() and ist_angriff(roll) and casting == null and actor != null and target != null:
+		# nur, wenn ein Bild zuhört (brs_kampf_478 lief ohne Bild 548 s statt 163 s)
+		if _ebene_an() and listener.is_valid() and not quick_run and ist_angriff(roll) and casting == null and actor != null and target != null:
 			var fa: Variant = find(actor)
 			var ft: Variant = find(target)
 			if fa != null and ft != null and fa.side != ft.side:

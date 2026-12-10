@@ -498,7 +498,8 @@ func angriff(f: Figur, t: Figur) -> bool:
 	drehen(f, (t.p - f.p).angle())
 	var ja := trifft(f, a, t)
 	_log("angriff", f, "ziel=%s angriff=%s treffer=%s luecke=%.2f" % [t.id, String(a["name"]).replace(" ", "_"), "ja" if ja else "nein", luecke_vorn(f, t)])
-	if fall == "kampf":     # Vorstoß B: der Schritt nennt dem Bild, wie weit die Angriffsbewegung vorstößt
+	# Vorstoß B: der Schritt nennt dem Bild, wie weit die Angriffsbewegung vorstößt; nur, wenn ein Bild zuhört (Rechenzeit ohne Bild)
+	if fall == "kampf" and (mars == null or mars.listener.is_valid() and not mars.quick_run):
 		var w: Array = wege[f.id]
 		w[w.size() - 1]["vor"] = vorstoss(f, t)
 	return ja
