@@ -263,7 +263,7 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) b = smoothstep(0.38, 0.5, l) * 0.45 + smoothstep(0.04, 0.12, l) * 0.55;   // Sonne, Mond: drei Stufen, weiche Kante
 	else b = ndl * smoothstep(0.0, 1.0, ATTENUATION) * mix(1.0, kette_lampe, v_kette + v_eisen);              // Lampen, Fackel: weicher Schein
 	if (LIGHT_IS_DIRECTIONAL) b = max(b, fill * (1.0 - v_hinten));   // 376.1: die Innenseite eines Kragens bleibt im Schatten
-	if (relief_schatten > 0.0) b *= 1.0 - relief_schatten * smoothstep(0.0, relief_kante, dot(v_glatt, LIGHT) - dot(NORMAL, LIGHT));
+	if (relief_tiefe > 0.0 && relief_schatten > 0.0) b *= 1.0 - relief_schatten * smoothstep(0.0, relief_kante, dot(v_glatt, LIGHT) - dot(NORMAL, LIGHT));
 	DIFFUSE_LIGHT += b * LIGHT_COLOR / PI;
 	if (v_eisen + v_kette > 0.0) {
 		float nh = clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0);

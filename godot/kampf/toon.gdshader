@@ -106,6 +106,6 @@ void light() {
 	// 507 (Prüfer Lauf 234, A1: in der Höhle Figuren glatt statt Toon): Lampen, Fackel, Feuer in Stufen wie die Sonne, weiche Kante
 	else b = smoothstep(0.30, 0.42, l) * 0.45 + smoothstep(0.03, 0.10, l) * 0.55;
 	if (LIGHT_IS_DIRECTIONAL) b = max(b, fill);
-	if (relief_schatten > 0.0) b *= 1.0 - relief_schatten * smoothstep(0.0, relief_kante, dot(v_glatt, LIGHT) - dot(NORMAL, LIGHT));
+	if (relief_tiefe > 0.0 && relief_schatten > 0.0) b *= 1.0 - relief_schatten * smoothstep(0.0, relief_kante, dot(v_glatt, LIGHT) - dot(NORMAL, LIGHT));
 	DIFFUSE_LIGHT += b * LIGHT_COLOR / PI;
 }

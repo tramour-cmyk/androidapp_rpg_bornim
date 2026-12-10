@@ -6,6 +6,15 @@ class_name Relief
 
 static var _daten: Dictionary
 static var _bilder := {}
+static var an := true          # Testmenü „Relief“: nur zum Messen der Bildrate am Handy
+static var _mats: Array = []   # [WeakRef auf Material, Tiefe] für den Schalter
+
+static func schalte(neu: bool) -> void:
+	an = neu
+	for e in _mats:
+		var m = (e[0] as WeakRef).get_ref()
+		if m: (m as ShaderMaterial).set_shader_parameter("relief_tiefe", e[1] if an else 0.0)
+	_mats = _mats.filter(func(e): return (e[0] as WeakRef).get_ref() != null)
 
 static func setze(m: ShaderMaterial, farbbild: Texture2D) -> void:
 	if farbbild == null or OS.get_environment("RELIEF") == "0": return
@@ -20,7 +29,8 @@ static func setze(m: ShaderMaterial, farbbild: Texture2D) -> void:
 		var b := _bild(String(e["relief"]))
 		if b != null and float(e["tiefe"]) > 0.0:
 			m.set_shader_parameter("relief", b)
-			m.set_shader_parameter("relief_tiefe", float(e["tiefe"]))
+			m.set_shader_parameter("relief_tiefe", float(e["tiefe"]) if an else 0.0)
+			_mats.append([weakref(m), float(e["tiefe"])])
 			m.set_shader_parameter("relief_schatten", float(OS.get_environment("RELIEF_SCHATTEN")) if OS.has_environment("RELIEF_SCHATTEN") else float(e.get("schatten", _daten["schatten"])))
 			m.set_shader_parameter("relief_kante", float(e.get("kante", _daten["kante"])))
 		return
