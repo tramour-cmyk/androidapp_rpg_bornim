@@ -40,20 +40,23 @@ KITS = {
                    bew={'Stehen': 'Sword_Idle', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Hieb': 'Sword_Dash', 'Hieb2': 'Sword_Regular_A', 'Hieb3': 'Sword_Attack', 'Abwehr': 'Sword_Block',
                         'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
-                        'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Hit_Knockback'}),
+                        'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Hit_Knockback', 'Tod4': 'Death02'},
+                   tod_dreh={'Tod3': 90, 'Tod4': 90}, takt_je={'Tod3': 1.4}),
     'schild': dict(h=0.78, r='spear-rost', l='round_shield-grob', tracht=0x262C24, bart='Hair_MuttonChops', haar='Hair_Balding',
                    dick=1.18, bein=0.55, kopf=1.4, beug='0,2,2,0,-4', haut=0x545A44, haarfarbe=0x3E3A34,
                    form=dict(breite=0.08, kiefer=0.15, nase=0.3, ohren=0.7, laenge=0.05, kinn=0.004), takt=1.12,
                    bew={'Stehen': 'Idle_Shield_Loop', 'Gehen': 'Walk_Formal_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Hieb': 'Sword_Dash', 'Hieb2': 'Shield_OneShot', 'Hieb3': 'Sword_Attack_Standing', 'Abwehr': 'Sword_Block',
                         'Ausweichen': 'Jog_Right_Loop', 'Ausweichen links': 'Jog_Left_Loop', 'Treffer': 'Hit_Shoulder_L',
-                        'Treffer2': 'Hit_Stomach', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Hit_Knockback'}),
+                        'Treffer2': 'Hit_Stomach', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Hit_Knockback', 'Tod4': 'Death01'},
+                   tod_dreh={'Tod3': -90, 'Tod4': 90}, takt_je={'Tod3': 1.4}),
     'fell':   dict(h=0.89, r='dagger-kobold', l='', tracht=0x3A2620, bart='Hair_Moustache', haar='', dick=0.85, bein=0.66, kopf=1.6,
                    beug='6,9,9,-6,-16', haut=0x6A6258, haarfarbe=0x6A5A48, form=dict(nase=0.75, kinn=0.02, ohren=1.5, laenge=0.30), takt=0.88,
                    bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Crouch_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Hieb': 'Sword_Light_C', 'Hieb2': 'Zombie_Scratch', 'Hieb3': 'Sword_UpperCut', 'Abwehr': 'Dodge_Left',
                         'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Head',
-                        'Treffer2': 'Hit_Shoulder_R', 'Tod': 'Hit_Knockback', 'Tod2': 'Death02', 'Tod3': 'Death01'}),
+                        'Treffer2': 'Hit_Shoulder_R', 'Tod': 'Hit_Knockback', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'},
+                   tod_dreh={'Tod3': 90, 'Tod4': 90}, takt_je={'Tod': 1.4}),
 }[KIT]
 HAUT = KITS['haut']     # steingrau mit Oliv (Entwurf A, Gesicht vom Chef für gut befunden)
 HAAR = KITS['haarfarbe']     # schmutzig grau
@@ -351,6 +354,13 @@ bpy.context.view_layer.objects.active = ARM
 bpy.ops.object.transform_apply(location=True, rotation=False, scale=True)
 print('MASS %.2f m, Kopf %.2f m, Faktor %.3f' % (grenzen()[1], (P['oben'] - P['kinn_z']) * KOPF_F * s_, s_))
 
+# Wurzel aufrecht (Kopf nach oben): so ist ihre Ruhelage im Spiel ohne Drehung, und tod_1141 liest an ihr ab, wie weit der
+# Sterbende am Ende gekippt ist (wie bei goblin.py)
+bpy.context.view_layer.objects.active = ARM
+bpy.ops.object.mode_set(mode='EDIT')
+_eb = ARM.data.edit_bones['root']; _l = max(_eb.length, 0.05); _eb.tail = _eb.head + Vector((0.0, 0.0, _l)); _eb.roll = 0.0
+bpy.ops.object.mode_set(mode='OBJECT')
+
 # ---------------------------------------------------------------- (6) Bewegungen aus der gekauften Bibliothek auf unser Gerüst
 ual = importiere(finde('UAL1.glb', 'Library.Pro'))
 UA = next(o for o in ual if o.type == 'ARMATURE')
@@ -422,7 +432,7 @@ sc.frame_set(0)
 for pb in ARM.pose.bones:
     if pb.name.endswith('_r') and pb.name.split('_')[0] in ('thumb', 'index', 'middle', 'ring', 'pinky'):
         FAUST_R[pb.name] = pb.rotation_quaternion.copy()
-BEWEGT = {z_: uebertrage(q_, z_, KURZ.get(q_), TAKT) for q_, z_ in ZU}
+BEWEGT = {z_: uebertrage(q_, z_, KURZ.get(q_), TAKT * KITS.get('takt_je', {}).get(z_, 1.0)) for q_, z_ in ZU}
 WEG = {}
 alt_ = set(bpy.data.actions)
 rm_ = importiere(finde('UAL1_RM.glb', 'Library.Pro'))
@@ -488,15 +498,16 @@ for z_, (a_, n_) in BEWEGT.items():
     if not z_.startswith('Tod'): continue
     ARM.animation_data.action = a_
     sc.frame_set(n_); bpy.context.view_layer.update()
-    kopf_ = (ARM.matrix_world @ ARM.pose.bones['Head'].matrix).translation
+    dreh_ = math.radians(KITS.get('tod_dreh', {}).get(z_, 0.0))     # seitlich fallen: der Sterbende dreht sich im Fallen weg
+    kopf_ = Matrix.Rotation(dreh_, 4, 'Z') @ (ARM.matrix_world @ ARM.pose.bones['Head'].matrix).translation
     hin = Vector((kopf_.x, kopf_.y, 0.0))
     if hin.length < 0.1: continue
     hin.normalize(); achse_ = Vector((0, 0, 1)).cross(hin)
     R0 = ARM.matrix_world @ ARM.data.bones['root'].matrix_local
     for f in range(n_ + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
-        Mb = ARM.matrix_world @ pbk.matrix
         g_ = f / max(n_, 1); g_ = g_ * g_ * (3 - 2 * g_)
+        Mb = Matrix.Rotation(dreh_ * g_, 4, 'Z') @ (ARM.matrix_world @ pbk.matrix)
         pbr.matrix = AWi @ (Matrix.Translation(R0.translation) @ Matrix.Rotation(math.radians(80.0) * g_, 4, achse_)
                             @ Matrix.Translation(-R0.translation) @ R0)     # um den eigenen Kopf der Wurzel: sie bleibt am Ort
         bpy.context.view_layer.update()

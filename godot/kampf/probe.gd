@@ -548,7 +548,7 @@ func _schau() -> void:
 		var t_ende := get_tree().create_timer(warte)
 		var bild := 0
 		while t_ende.time_left > 0.0:
-			for fg in foes:
+			for fg: Variant in foes:
 				if not fg.paws.is_empty():
 					fg._paw_shadow_update()
 				if OS.get_environment("RUTE_MESS") != "" and fg == foes[0]:
