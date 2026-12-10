@@ -1,5 +1,5 @@
 # Kampf · Build 317 · Testbuild Kampfort düster und flüssig
-Kampf · Richard · 10.12., 21:23 · [APK](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/48641159302/artifacts/16452529714)
+Kampf · Richard · 10.12., 21:59 · [APK](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/48641159302/artifacts/16452529714)
 
 Gegengelesen: Chef 08.12., 19:25 über Sokrates („Die Prüffragen landen wie immer direkt im Testbuild … Ich lese nichts extra“); Testfragen im Testbuild (Chef 09.12., 19:29).
 
