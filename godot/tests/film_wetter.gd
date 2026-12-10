@@ -82,6 +82,8 @@ func _lauf() -> void:
 		if a == "--mess": await mess(); quit(0); return
 		if a.begins_with("--wetterbilder="): await bilder(a.substr(15)); quit(0); return
 		if a == "--film=2": await film_spuren(); quit(0); return
+		if a == "--blitzprobe": await blitzprobe(); quit(0); return
+		if a == "--film=3": await film_gewitter_nebel(); quit(0); return
 	await film_wetter()
 	quit(0)
 
@@ -105,6 +107,36 @@ func film_wetter() -> void:
 	spiel.wetter.blitz_in = 0.2   # der zweite Blitz früher als im Spiel (dort 12 bis 30 s)
 	await warte(3.6)
 	print("WETTER Film 1 fertig")
+
+## Chef 10.12., 21:15 („Blitz und Donner fehlt mir gänzlich“): wie am Handy mit Nebel; je Lage aus t316 200 Suchen nach einem Blitzort
+func blitzprobe() -> void:
+	Testmodus.alles_sichtbar = false
+	var g: Dictionary = Wetter.daten()["gewitter"]
+	for s in [["Markt Mittag", STELLEN["markt"], false], ["Brunnen Nacht", STELLEN["brunnen"], true], ["Weg Mittag", STELLEN["weg"], false], ["Teich Mittag", STELLEN["teich"], false]]:
+		await hin(s[1], s[2])
+		for i in 10: await process_frame
+		var ja := 0
+		for i in 200:
+			if spiel.wetter.blitz_suchen(g) != null: ja += 1
+		print("BLITZPROBE ", s[0], ": ", ja, " von 200 Suchen fanden einen Ort")
+
+## Chef 10.12., 21:23: drei Fassungen des Gewitters nachts im Dorf mit Nebel wie am Handy (316.3), je ein Blitz mit Donner
+func film_gewitter_nebel() -> void:
+	Testmodus.alles_sichtbar = false
+	await hin(STELLEN["brunnen"], true)
+	wetter(Wetter.Art.REGEN, true)
+	titel.text = "Regen, 23 Uhr, Nebel an\n(zum Vergleich)"
+	await warte(3.0)
+	wetter(Wetter.Art.GEWITTER, true)
+	spiel.wetter.blitz_in = 100.0
+	for v in [["A", "nur Wetterleuchten, kein Strahl"], ["B", "Wetterleuchten und ferner Strahl"], ["C", "Einschlag hinter dem Helden"]]:
+		Wetter.variante_test = v[0]
+		titel.text = "Gewitter, 23 Uhr, Nebel an\n%s: %s" % v
+		await warte(0.8)
+		spiel.wetter.blitz_in = 0.01
+		await warte(5.4)
+		spiel.wetter.blitz_in = 100.0
+	print("WETTER Film 3 fertig")
 
 func film_spuren() -> void:
 	await hin(STELLEN["weg"], false)

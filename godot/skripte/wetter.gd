@@ -49,6 +49,8 @@ var regen_mi: MeshInstance3D
 var ringe_mi: MeshInstance3D
 var spritzer: GPUParticles3D
 var blitz: Node3D
+var himmel: DirectionalLight3D
+var _blitz_fern: Shader
 var blitz_in := 0.0
 var donner: Array = []                   # [ms, Pegel]
 var wind_weg := Vector3.ZERO
@@ -82,13 +84,19 @@ static func truebe(was: String) -> float:
 	return float(d["truebe"][was]) * stand
 
 ## Pegel der Regenschleife (klang.gd), draußen
+## 0 bis 1: wie weit der Regen über „Regen“ hinaus zum Gewitter geworden ist (stufen REGEN bis GEWITTER)
+static func heftig() -> float:
+	var st: Dictionary = daten().get("stufen", {})
+	var r := float(st.get("REGEN", 1.0)); var g := float(st.get("GEWITTER", 1.0))
+	return clampf((stand - r) / (g - r), 0.0, 1.0) if g > r else 0.0
+
 static func regen_pegel() -> float:
 	var d := daten()
 	return 0.0 if d.is_empty() else float(d["klang"]["regen"]) * stand
 
 static func regen_hoechst() -> float:
 	var d := daten()
-	return 0.0 if d.is_empty() else float(d["klang"]["regen"])
+	return 0.0 if d.is_empty() else float(d["klang"]["regen"]) * float(d["stufen"]["GEWITTER"])
 
 ## für R8 lightning.gd und splash.gd
 func get_camera() -> Camera3D:
@@ -127,7 +135,7 @@ func _process(dt: float) -> void:
 	var ziel := float(d["stufen"].get(Art.keys()[art], 0.0))
 	stand = move_toward(stand, ziel, dt / float(d["ein_s"] if ziel > stand else d["aus_s"]))
 	var now := Time.get_ticks_msec()
-	spuren.weather(stand, int(dt * 1000.0))
+	spuren.weather(minf(stand, 1.0), int(dt * 1000.0))
 	_tritt(now)
 	_leute_spuren(now)
 	_marken_uhr -= dt
@@ -149,6 +157,7 @@ func _verstecke() -> void:
 		if n: n.visible = false
 	if spritzer: spritzer.emitting = false
 	if blitz: blitz.call("tick", get_process_delta_time()); _blitzlicht()
+	if himmel: himmel.visible = false
 
 ## Mitte des Bildes am Boden (Kamera schräg, rechtwinklig): dort steht das Feld des Regens, nicht um die Kamera wie bei R8
 func _mitte() -> Vector3:
@@ -160,13 +169,6 @@ func _mitte() -> Vector3:
 	var t := (ground_height - o.y) / n.y
 	return o + n * t
 
-## Punkt am Boden unter dem Bildpunkt [rel] (0..1)
-func _am_boden(rel: Vector2) -> Vector3:
-	var vp := get_viewport().get_visible_rect().size
-	var o := kamera.project_ray_origin(vp * rel)
-	var n := kamera.project_ray_normal(vp * rel)
-	return o + n * ((ground_height - o.y) / n.y) if absf(n.y) > 0.01 else held.global_position
-
 func _regnen(d: Dictionary, dt: float, now: int) -> void:
 	_baue(d)
 	mitte = _mitte()
@@ -174,9 +176,15 @@ func _regnen(d: Dictionary, dt: float, now: int) -> void:
 	# Böen wie alt: gust aus zwei Sinus, dichter und schräger, dann wieder ruhiger
 	var takt: Array = r["boe_takt_ms"]
 	var boe := 0.5 + 0.5 * sin(now / float(takt[0])) * sin(now / float(takt[1]) + 1.3)
-	var k := stand * (1.0 - float(r["dichte_boe"]) + float(r["dichte_boe"]) * boe)
+	# Chef 10.12., 21:26 („Gewitter regnet heftiger und dunkler als Regen“): über Stärke 1 (stufen.GEWITTER) mehr Tropfen, stärkere
+	# Böen und mehr Wind (schräger); dunkler über truebe (wächst mit stand)
+	var hf: Dictionary = d["gewitter"]["heftiger"]
+	var h := heftig()
+	boe = clampf(0.5 + (boe - 0.5) * (1.0 + float(hf["boe"]) * h), 0.0, 1.0)
+	var k := minf(stand, 1.0) * (1.0 - float(r["dichte_boe"]) + float(r["dichte_boe"]) * boe)
 	var w: Array = r["wind"]
-	var wind := Vector3(float(w[0]), float(w[1]), float(w[2])) * (0.5 + float(r["wind_boe"]) * boe)
+	var wind := Vector3(float(w[0]), float(w[1]), float(w[2])) * (0.5 + float(r["wind_boe"]) * boe) * (1.0 + float(hf["wind"]) * h)
+	(regen_mi.material_override as ShaderMaterial).set_shader_parameter("density", minf(float(r["dichte"]) * (1.0 + float(hf["tropfen"]) * h), 1.0) * quality)
 	var feld := float(r["feld"])
 	wind_weg = Vector3(fposmod(wind_weg.x + wind.x * dt, feld), 0.0, fposmod(wind_weg.z + wind.z * dt, feld))
 	# Licht: am Tag voll, nachts so dunkel wie die Nacht (Signatur); der Blitz hellt kurz auf
@@ -215,23 +223,51 @@ func _regnen(d: Dictionary, dt: float, now: int) -> void:
 	# Gewitter: Blitz am oberen Bildrand, wenn es richtig regnet
 	if blitz:
 		var g: Dictionary = d["gewitter"]
-		if art == Art.GEWITTER and stand > 0.6:
+		if art == Art.GEWITTER and stand > float(g["ab_stand"]):
 			blitz_in -= dt
 			if blitz_in <= 0.0:
 				var a: Array = g["abstand_s"]
 				blitz_in = rng.randf_range(float(a[0]), float(a[1]))
-				var ob: Array = g["bild_oben"]; var qu: Array = g["bild_quer"]
-				# nur, wo der Boden zu sehen ist: im Nebel stünde Licht ohne sichtbare Quelle (Signatur)
-				var gefunden := false
-				for versuch in 16:
-					var at := _am_boden(Vector2(rng.randf_range(float(qu[0]), float(qu[1])), rng.randf_range(float(ob[0]), float(ob[1]))))
-					if _zu_sehen(at):
-						blitz.call("strike", rng.randf_range(0.7, 1.0), at)
-						gefunden = true
-						break
-				if not gefunden: blitz_in = 1.0   # gleich noch einmal versuchen
+				blitzen(g)
 		blitz.call("tick", dt)
 		_blitzlicht()
+		if himmel:
+			# Wetterleuchten (A, B): die ganze Szene kurz kalt aufgehellt, mit dem Aufblitzen des Pakets (flash)
+			himmel.light_energy = flash / maxf(float(g["aufblitz"]), 0.01) * float(g["himmel_licht"]) if variante() != "C" else 0.0
+			himmel.visible = himmel.light_energy > 0.01
+
+## Chef 10.12., 21:23 („Der Blitz muss ja nicht einschlagen, da geht es ja um die Erhellung … Kann man ja mal gucken, wenn du eine
+## Probe dazu hinkriegst“): drei Fassungen (Daten gewitter.variante, Testmodus/Film): A nur Wetterleuchten, ohne Strahl;
+## B Wetterleuchten und ein ferner Strahl oben im Bild; C Einschlag hinter dem Helden mit Lampe
+static var variante_test := ""
+func variante() -> String:
+	return variante_test if variante_test != "" else String(daten()["gewitter"].get("variante", "C"))
+
+func blitzen(g: Dictionary) -> void:
+	var v := variante()
+	var pa: Dictionary = blitz.get("params")
+	pa["bolt_chance"] = 0.0 if v == "A" else 1.0
+	pa["light_energy"] = float(g["licht"]) if v == "C" else 0.0
+	var bm := blitz.get("mat") as ShaderMaterial
+	# der Strahl steht am Himmel vor allem: nach dem Nebel gezeichnet (nebel.gd 127), sonst bleibt von ihm nur ein Stumpf
+	bm.shader = _blitz_fern
+	bm.render_priority = 127
+	if v == "A":
+		blitz.call("strike", rng.randf_range(0.7, 1.0))
+		return
+	if v == "B":
+		var ob: Array = g["fern_oben"]; var qu: Array = g["fern_quer"]
+		var vp := get_viewport().get_visible_rect().size
+		var rel := Vector2(rng.randf_range(float(qu[0]), float(qu[1])), rng.randf_range(float(ob[0]), float(ob[1])))
+		var o := kamera.project_ray_origin(vp * rel)
+		var n := kamera.project_ray_normal(vp * rel)
+		blitz.call("strike", rng.randf_range(0.7, 1.0), o + n * ((ground_height - o.y) / n.y) if absf(n.y) > 0.01 else held.global_position)
+		return
+	# Chef 10.12., 21:15 („Blitz und Donner fehlt mir gänzlich“): oben am Bildrand lag fast immer unerkundeter Nebel, der Blitz
+	# fand nie einen Platz. Jetzt im Ring hinter dem Helden (von der Kamera weg, im Bild), nur wo schon gesehen (Signatur)
+	var at = blitz_suchen(g)
+	if at == null: blitz_in = 1.0   # gleich noch einmal versuchen
+	else: blitz.call("strike", rng.randf_range(0.7, 1.0), at)
 
 ## wo ein Blitz einschlagen darf: freier Boden (nicht Dach, Baum, Wand: dahinter bliebe er verdeckt, sein Licht ohne Quelle),
 ## weit genug vom Helden und von den Leuten (ein Einschlag neben ihnen bliebe ohne Folge), und zu sehen (Nebel)
@@ -249,10 +285,30 @@ func _zu_sehen(p: Vector3) -> bool:
 	if leute and is_instance_valid(leute):
 		for l in leute.get_children():
 			if l is Node3D and (l as Node3D).visible and Vector2(p.x - l.global_position.x, p.z - l.global_position.z).length() < float(g["leute_weit"]) * Karte.TS: return false
-	var img = nebel.get("bild") if nebel and is_instance_valid(nebel) and nebel.get("an") else null
-	if img == null or Testmodus.alles_sichtbar: return true
-	var w := (img as Image).get_pixel(clampi(int(p.x / Karte.TS * Nebel.SUB), 0, img.get_width() - 1), clampi(int(p.z / Karte.TS * Nebel.SUB), 0, img.get_height() - 1)).r
-	return w < 0.5
+	# gesehen oder in Sicht (Nebel.nebel: 0 verborgen, 1 gesehen, 2 in Sicht); früher nur „in Sicht“, die reicht nicht bis held_weit
+	if nebel == null or not is_instance_valid(nebel) or not nebel.get("an") or Testmodus.alles_sichtbar: return true
+	return int(nebel.call("nebel", t.x, t.y)) >= 1
+
+## ein freier, gesehener Ort für den nächsten Blitz oder null (auch tests/film_wetter.gd --blitzprobe)
+func blitz_suchen(g: Dictionary):
+	for versuch in int(g["versuche"]):
+		var at := _blitz_ort(g)
+		if _zu_sehen(at): return at
+	return null
+
+## ein Ort für den Blitz: hinter dem Helden (von der Kamera weg), held_weit bis held_weit + ring Kacheln entfernt, im Bild
+func _blitz_ort(g: Dictionary) -> Vector3:
+	var hinten := -kamera.global_basis.z
+	hinten.y = 0.0
+	hinten = hinten.normalized() if hinten.length() > 0.01 else Vector3.FORWARD
+	var w := deg_to_rad(float(g["winkel"]))
+	var weit := rng.randf_range(float(g["held_weit"]), float(g["held_weit"]) + float(g["ring"])) * Karte.TS
+	var p := held.global_position + hinten.rotated(Vector3.UP, rng.randf_range(-w, w)) * weit
+	p.y = ground_height
+	var vp := get_viewport().get_visible_rect().size
+	var s := kamera.unproject_position(p) / vp
+	var rand := float(g["bildrand"])
+	return p if s.x > rand and s.x < 1.0 - rand and s.y > rand and s.y < 1.0 - rand else Vector3(-1e6, 0, -1e6)
 
 ## das Licht des Blitzes nur, solange er leuchtet (eine Lampe weniger je Netz am Handy)
 func _blitzlicht() -> void:
@@ -363,6 +419,17 @@ func _baue(d: Dictionary) -> void:
 		blitz.call("apply", {"intensity": 0.0, "color": farbe(g["farbe"]), "glow_color": farbe(g["schein"]), "branches": float(g["aeste"]),
 			"bolt_width": float(g["breite"]), "light_energy": float(g["licht"]), "flash": float(g["aufblitz"]), "bolt_chance": 1.0})
 		lightning_struck.connect(_on_blitz)
+		_blitz_fern = Shader.new()
+		_blitz_fern.code = (blitz.get("mat") as ShaderMaterial).shader.code.replace("depth_draw_never,", "depth_draw_never, depth_test_disabled,")
+		himmel = DirectionalLight3D.new()
+		himmel.name = "Wetterleuchten"
+		himmel.light_color = farbe(g["himmel_farbe"])
+		himmel.shadow_enabled = false
+		himmel.light_energy = 0.0
+		himmel.visible = false
+		var hr: Array = g["himmel_richtung"]
+		himmel.rotation_degrees = Vector3(float(hr[0]), float(hr[1]), 0.0)
+		add_child(himmel)
 
 ## Wasser je Kachel (Rot 1) für die Ringe; null, wenn der Ort kein Wasser hat
 func _wasser_maske(zeichen: Array) -> Image:

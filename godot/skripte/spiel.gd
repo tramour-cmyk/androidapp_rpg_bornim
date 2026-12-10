@@ -1469,7 +1469,13 @@ func test_tat(was: String, mit: Array) -> void:
 			GrasBausatz.an = not GrasBausatz.an
 			if gebiet: gebiet.gras_neu()
 		"wetter":   # W3 (Quelle 10.12.): aus, Regen, Gewitter; kommt und geht weich
-			Wetter.art = ((int(Wetter.art) + 1) % Wetter.Art.size()) as Wetter.Art
+			# Chef 10.12., 21:23 (Probe): Gewitter in den drei Fassungen A, B, C nacheinander, dann klar
+			if Wetter.art == Wetter.Art.GEWITTER and Wetter.variante_test != "C":
+				Wetter.variante_test = "B" if Wetter.variante_test == "A" else "C"
+			else:
+				Wetter.art = ((int(Wetter.art) + 1) % Wetter.Art.size()) as Wetter.Art
+				Wetter.variante_test = "A" if Wetter.art == Wetter.Art.GEWITTER else ""
+			if wetter: wetter.blitz_in = minf(wetter.blitz_in, 2.0)   # nach dem Umschalten bald ein Blitz
 		"kampfeffekte":   # 806: Lichtschächte im Kampfort, ab dem nächsten Kampf (Bodennebel seit Test 277 aus)
 			KampfEffekte.an = not KampfEffekte.an
 		"kampfmessen":   # 806: der nächste Kampf misst Bild-, Grafik- und Zeichenzeit je Baustein (Bausteine806)

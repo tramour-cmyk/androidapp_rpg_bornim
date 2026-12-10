@@ -72,21 +72,13 @@
     "saettigung": 0.3
   },
   "gewitter": {
-    "_": "R8 lightning.gd: Blitz schlaegt hinten am oberen Bildrand ein (sichtbare Quelle, fern vom Helden), Licht der Lampe am Blitz; Donner 1,8 bis 4,2 s danach wie alt",
+    "_": "R8 lightning.gd: Blitz schlägt hinter dem Helden ein (Ring held_weit bis held_weit+ring Kacheln, ±winkel Grad von der Kamera weg, im Bild, nur auf Gesehenem), Licht der Lampe am Blitz; Donner 1,8 bis 4,2 s danach wie alt; erst ab Regenstärke ab_stand",
     "abstand_s": [
       12.0,
       30.0
     ],
     "erster_s": 4.0,
-    "bild_oben": [
-      0.05,
-      0.25
-    ],
-    "bild_quer": [
-      0.15,
-      0.85
-    ],
-    "breite": 0.25,
+    "breite": 0.6,
     "aeste": 4,
     "farbe": [
       0.86,
@@ -121,8 +113,39 @@
       "WATER",
       "CAMPFIRE"
     ],
-    "held_weit": 7.0,
-    "leute_weit": 4.0
+    "held_weit": 4.0,
+    "leute_weit": 3.0,
+    "ring": 6.0,
+    "winkel": 80.0,
+    "bildrand": 0.04,
+    "versuche": 32,
+    "ab_stand": 0.6,
+    "variante": "C",
+    "himmel_licht": 1.6,
+    "himmel_farbe": [
+      0.72,
+      0.8,
+      1.0
+    ],
+    "fern_oben": [
+      0.12,
+      0.3
+    ],
+    "fern_quer": [
+      0.15,
+      0.85
+    ],
+    "_variante": "Chef 10.12., 21:23: A nur Wetterleuchten (ganze Szene kurz kalt hell, kein Strahl), B Wetterleuchten und ferner Strahl oben am Bildrand, C Einschlag hinter dem Helden mit Lampe",
+    "himmel_richtung": [
+      -60.0,
+      30.0
+    ],
+    "heftiger": {
+      "_": "Chef 10.12., 21:26: Gewitter heftiger und dunkler als Regen; je Teil Zuwachs bei vollem Gewitter (Trübe wächst mit der Stufe 1,4 mit)",
+      "tropfen": 0.6,
+      "wind": 0.9,
+      "boe": 0.6
+    }
   },
   "klang": {
     "_": "wie alt RainSound: nur unter freiem Himmel, hoechstens so laut",
@@ -166,6 +189,6 @@
     "AUS": 0.0,
     "SCHAUER": 0.35,
     "REGEN": 1.0,
-    "GEWITTER": 1.0
+    "GEWITTER": 1.4
   }
 }
