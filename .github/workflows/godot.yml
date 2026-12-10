@@ -521,6 +521,20 @@ jobs:
           python3 -c "import json,sys; s=json.load(open(sys.argv[1])).get('spiel',{}); d={'waffen':[],'groesse_cm':186,'geruest':'cc0'}; d.update(s); json.dump({'hauptmann':d},open(sys.argv[2],'w'))" \
             $RUNNER_TEMP/grak/grak-gestalt-info.json $D/hobgoblin_captain-info.json
           [ -n "$PRO" ] && echo kampf/daten/hobgoblin_captain-hauptmann.bin >> $D/kauf.txt || true
+          # Kobold nach der Sage auf gekauftem Körper (Chef 10.12., 14:53 „Zu 1 ja“; Filme gebilligt 10.12., 17:46 und 17:47, Telegram
+          # 5551 und 5552): Tracht, Kopf, Bart und Bewegungen von Quaternius aus dem Kauf (kobold_gestalt.py), Speer, Dolch und Schild
+          # aus waffen.py ($OUT); ersetzt die drei Kits aus goblin.py, dann verschlüsselt. Ohne Kaufpakete bleibt der Eigenbau.
+          KOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf Male_Peasant.gltf Male_Ranger.gltf Hair_Beard.gltf Eyebrows_Thick.gltf; do
+            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || KOB=
+          done
+          if [ -n "$KOB" ]; then
+            for k in kappe schild fell; do
+              KIT=$k OUT=$RUNNER_TEMP/kobold CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$RUNNER_TEMP/out timeout 900 bl/bin/python -I tools/blender348/kobold_gestalt.py > kobold-$k.log 2>&1 || { tail -40 kobold-$k.log; exit 1; }
+              grep -E "^(BODEN Tod|HIEB|FERTIG)" kobold-$k.log | cut -c1-200 || true
+              cp $RUNNER_TEMP/kobold/kobold-$k.glb $D/kobold-$k.bin; echo kampf/daten/kobold-$k.bin >> $D/kauf.txt
+            done
+            python3 -c "import json,sys; json.dump({k: json.load(open('%s/kobold-%s-info.json' % (sys.argv[1], k))) for k in ('kappe', 'schild', 'fell')}, open(sys.argv[2], 'w'))" $RUNNER_TEMP/kobold $D/kobold-info.json
+          fi
           # 494 Riesenspinne (LISTE-FIGUREN „Riesenspinne“, Kauf 348.12c): Protofactor „Darkness Spider“ mit unseren drei Häuten,
           # ausgedünnt auf 5.800 Dreiecke; nur mit Kaufpaketen, dann verschlüsselt (gekauft)
           if [ -n "$(find ${KAUF:-/kein} -name DARKNESS_SPIDER.FBX 2>/dev/null | head -1)" ]; then
