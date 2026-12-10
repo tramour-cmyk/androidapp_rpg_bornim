@@ -36,7 +36,7 @@ def zahl(name, vorgabe):
 # (dick: Rumpf quer; bein; kopf), Haltung (beug), Haut, Haar, Kopfform (form: Regler aus kopf.py, über FORM gelegt), Tracht, Waffen
 KITS = {
     'kappe':  dict(h=0.85, r='spear-rost', l='', tracht=0x2E2A22, bart='Hair_Beard', haar='kapuze', dick=0.92, bein=0.60, kopf=1.5,
-                   beug='2,3,3,0,-6', haut=0x5E5846, haarfarbe=0x77736A, form={}, takt=1.0,
+                   beug='2,3,3,0,-6', haut=0x5E5846, haarfarbe=0x77736A, form={}, takt=1.0, arm_aus=10,
                    bew={'Stehen': 'Sword_Idle', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Hieb': 'Sword_Dash', 'Hieb2': 'Sword_Regular_A', 'Hieb3': 'Sword_Attack', 'Abwehr': 'Sword_Block',
                         'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
@@ -377,6 +377,16 @@ def binde(o, a):
 FAUST_R = {}     # Finger der rechten Hand in der Schwerthaltung (Griff): in jeder Bewegung so, die Waffe bleibt in der Faust
 
 
+# Waffenarm etwas vom Körper weg (KITS arm_aus, Grad): die Schwerthaltung der Bibliothek führt die Faust am Becken des aufrechten
+# Mannes vorbei, beim Kobold mit dem Speer lag sie im Rumpf (hieb_844: Waffe durch den eigenen Körper)
+def _unter(n):
+    return [n] + [x for c in ARM.data.bones[n].children for x in _unter(c.name)]
+
+
+ARM_R = _unter('upperarm_r') if KITS.get('arm_aus') else []
+AUS_Q = Quaternion((0.0, 1.0, 0.0), -math.copysign(math.radians(KITS.get('arm_aus', 0.0)), ARM.data.bones['hand_r'].head_local.x))
+
+
 def uebertrage(q_name, z_name, bis=None, takt=1.0):
     q = bpy.data.actions[q_name]; binde(UA, q)
     a0, a1 = [int(round(v)) for v in q.frame_range]
@@ -388,6 +398,7 @@ def uebertrage(q_name, z_name, bis=None, takt=1.0):
         for b in reihen:
             pu = UA.pose.bones.get(b)
             D[b] = (pu.matrix.to_quaternion() @ r_ual[b].inverted()) if pu else Quaternion()
+        for b in ARM_R: D[b] = AUS_Q @ D[b]
         for b in reihen:
             pb = ARM.pose.bones[b]
             dp = D[eltern[b]] if eltern[b] else Quaternion()
@@ -468,6 +479,36 @@ for z_, (a_, n_) in BEWEGT.items():
         pbk.keyframe_insert('location', frame=f)
     sc.frame_set(n_); bpy.context.view_layer.update()
     print('BODEN %s: tiefster Punkt %.3f m, gehoben bis %.3f m, danach am Ende %.3f m' % (z_, min(tief), gl.max(), tiefster()))
+# Sterben in Fallrichtung: figur.gd (_tod_zur_richtung) wählt die Sterbebewegung, deren Wurzel am Ende in die Richtung des Stoßes
+# gekippt ist (Goblins: „die Wurzel kippt“). Die gekauften Tode kippen das Becken, die Wurzel bleibt stehen; darum kippt hier die
+# Wurzel mit zum Kopf hin und das Becken gleicht es aus: das Bild bleibt dasselbe, das Spiel kennt die Richtung.
+pbr = ARM.pose.bones['root']; pbr.rotation_mode = 'QUATERNION'
+AWi = ARM.matrix_world.inverted()
+for z_, (a_, n_) in BEWEGT.items():
+    if not z_.startswith('Tod'): continue
+    ARM.animation_data.action = a_
+    sc.frame_set(n_); bpy.context.view_layer.update()
+    kopf_ = (ARM.matrix_world @ ARM.pose.bones['Head'].matrix).translation
+    hin = Vector((kopf_.x, kopf_.y, 0.0))
+    if hin.length < 0.1: continue
+    hin.normalize(); achse_ = Vector((0, 0, 1)).cross(hin)
+    R0 = ARM.matrix_world @ ARM.data.bones['root'].matrix_local
+    for f in range(n_ + 1):
+        sc.frame_set(f); bpy.context.view_layer.update()
+        Mb = ARM.matrix_world @ pbk.matrix
+        g_ = f / max(n_, 1); g_ = g_ * g_ * (3 - 2 * g_)
+        pbr.matrix = AWi @ (Matrix.Translation(R0.translation) @ Matrix.Rotation(math.radians(80.0) * g_, 4, achse_)
+                            @ Matrix.Translation(-R0.translation) @ R0)     # um den eigenen Kopf der Wurzel: sie bleibt am Ort
+        bpy.context.view_layer.update()
+        pbk.matrix = AWi @ Mb; bpy.context.view_layer.update()
+        pbr.keyframe_insert('rotation_quaternion', frame=f)
+        pbk.keyframe_insert('rotation_quaternion', frame=f); pbk.keyframe_insert('location', frame=f)
+    print('TOD RICHTUNG %s: Wurzel kippt nach (%.2f, %.2f)' % (z_, hin.x, hin.y))
+pbr.rotation_quaternion = Quaternion(); pbr.location = (0.0, 0.0, 0.0)
+for z_, (a_, n_) in BEWEGT.items():     # alle anderen Bewegungen stellen die Wurzel wieder auf
+    if z_.startswith('Tod'): continue
+    ARM.animation_data.action = a_
+    for f in (0, n_): pbr.keyframe_insert('rotation_quaternion', frame=f)
 ARM.animation_data.action = BEWEGT['Stehen'][0]
 sc.frame_set(0); bpy.context.view_layer.update()
 
@@ -523,7 +564,115 @@ ARM.animation_data.action = griff_a
 sc.frame_set(0); bpy.context.view_layer.update()
 klein = KITS['h'] / 1.08 * 1.25
 WR = waffe(KITS['r'], 'r', 'Waffe', 1.0 if KITS['r'] == 'spear-rost' else klein)
-if KITS['l']: waffe(KITS['l'], 'l', 'Waffe_Schild', klein, schild=True)
+if KITS['l']: waffe(KITS['l'], 'l', 'Schild', klein, schild=True)     # nicht „Waffe…“: figur.gd zählt sonst den Schild als Klinge
+
+# ---------------------------------------------------------------- (7b) Waffe über dem Boden und nicht durch den eigenen Körper
+# (Test hieb_844: die Waffe bleibt im ganzen Hieb über dem Boden und geht nicht durch den Körper). Die gekauften Hiebe sind für ein
+# Schwert am aufrechten Mann gemacht; der Speer ist länger, der Kobold kürzer und dicker. Gemessen wie figur.gd (_hieb_bahn, koerper):
+# die Waffe als Strecke längs ihrer längsten Achse, der Körper als Kapseln von Gelenk zu Gelenk (Dicke nach dem Namen), ohne Arme
+# und Hände. Wo die Waffe anstößt, dreht das Handgelenk sie so wenig wie nötig weg (über die Bilder geglättet).
+TIER_DICKE = (('Tongue', .015), ('Jaw', .04), ('Ear', .02), ('Tail', .04), ('pfote', .04), ('Knee', .04), ('Ankle', .035), ('Leg', .05),
+              ('Spine', .16), ('ROOT', .16), ('Neck', .11), ('kopf', .1), ('hals', .11), ('Head', .08))
+ZIEL_DICKE = (('spine', .15), ('chest', .14), ('belly', .14), ('waist', .13), ('pelvis', .15), ('body', .15), ('torso', .15),
+              ('abdomen', .15), ('thorax', .12), ('neck', .08), ('head', .1), ('thigh', .08), ('upperarm', .06), ('upl', .05), ('upr', .05))
+FINGER = ('thumb', 'index', 'middle', 'ring', 'pinky')
+
+
+def spielname(n):     # Finger heißen im Spiel „hand_…“: figur.gd nimmt Arme und Hände nach dem Namen aus dem Körper aus
+    return 'hand_' + n if n.split('_')[0] in FINGER else n
+
+
+def kapseln_spiel():
+    out = []
+    for b_ in ARM.data.bones:
+        if b_.parent is None: continue
+        n = spielname(b_.name); r = next((d for k, d in TIER_DICKE if k in n), .05)
+        if r <= .051: r = next((d for k, d in ZIEL_DICKE if k in n.lower()), r)
+        if r < .03 or 'arm' in n.lower() or 'hand' in n.lower(): continue
+        out.append((b_.name, b_.parent.name, r))
+    return out
+
+
+KAPS = kapseln_spiel()
+_bb = np.array([list(c) for c in WR.bound_box]); _ax = int(np.argmax(_bb.max(0) - _bb.min(0)))
+_m = (_bb.max(0) + _bb.min(0)) / 2; _e0 = _m.copy(); _e1 = _m.copy(); _e0[_ax] = _bb[:, _ax].min(); _e1[_ax] = _bb[:, _ax].max()
+W_ENDEN = (Vector(_e0), Vector(_e1))
+RAND_B, RAND_K = 0.06, 0.008     # Abstand zum Boden und zum Körper, den die Korrektur lässt (m)
+
+
+def strecken_abstand(p1, q1, p2, q2):
+    d1 = q1 - p1; d2 = q2 - p2; r = p1 - p2; a = d1 @ d1; e = d2 @ d2; f = d2 @ r
+    if a < 1e-12 and e < 1e-12: return float(np.linalg.norm(r))
+    if a < 1e-12: s_ = 0.0; t = min(max(f / e, 0), 1)
+    else:
+        c = d1 @ r
+        if e < 1e-12: t = 0.0; s_ = min(max(-c / a, 0), 1)
+        else:
+            b_ = d1 @ d2; den = a * e - b_ * b_
+            s_ = min(max((b_ * f - c * e) / den, 0), 1) if den > 1e-12 else 0.0
+            t = (b_ * s_ + f) / e
+            if t < 0: t = 0.0; s_ = min(max(-c / a, 0), 1)
+            elif t > 1: t = 1.0; s_ = min(max((b_ - c) / a, 0), 1)
+    return float(np.linalg.norm(p1 + d1 * s_ - p2 - d2 * t))
+
+
+def waffe_frei(a, b, kaps, koerper=True):     # kleinster Überstand: Boden und Körper (>= 0 heißt frei)
+    frei = min(a[2], b[2]) - RAND_B
+    if koerper:
+        for p, q, r in kaps: frei = min(frei, strecken_abstand(a, b, p, q) - r - RAND_K)
+    return frei
+
+
+def dreh(achse, w):
+    return np.array(Matrix.Rotation(w, 3, Vector(achse)))
+
+
+_gitter = sorted(((i, j) for i in range(-16, 17) for j in range(-16, 17)), key=lambda ij: ij[0] ** 2 + ij[1] ** 2)
+for z_, (a_, n_) in BEWEGT.items():
+    if z_.startswith('Tod'): continue     # im Liegen liegt die Waffe am Boden
+    koerper_ = z_.startswith('Hieb') or z_ == 'Abwehr'
+    ARM.animation_data.action = a_
+    lage = []; wahl = []
+    for f in range(n_ + 1):
+        sc.frame_set(f); bpy.context.view_layer.update()
+        hw = np.array((ARM.matrix_world @ PB['hand_r'].matrix).translation)
+        a = np.array(WR.matrix_world @ W_ENDEN[0]); b = np.array(WR.matrix_world @ W_ENDEN[1])
+        kaps = [(np.array(ARM.matrix_world @ PB[p_].head), np.array(ARM.matrix_world @ PB[c_].head), r) for c_, p_, r in KAPS]
+        d = (b - a) / np.linalg.norm(b - a); u = np.cross(d, (0, 0, 1.0))
+        u = u / np.linalg.norm(u) if np.linalg.norm(u) > 1e-4 else np.array((1.0, 0, 0)); v = np.cross(d, u)
+        lage.append((hw, a, b, kaps, u, v))
+        if os.environ.get('WAFFE_LOG') and koerper_:
+            eng = sorted((strecken_abstand(a, b, p, q) - r, KAPS[i][0], strecken_abstand(hw, hw, p, q) - r) for i, (p, q, r) in enumerate(kaps))[:2]
+            print('  KN %s %d: %s' % (z_, f, ' '.join('%s z %.3f' % (n, (ARM.matrix_world @ PB[n].matrix).translation.z) for n in ('root', 'pelvis', 'foot_r', 'foot_l', 'hand_r', 'Head'))))
+            print('  WL %s %d: Boden %.3f, eng %s a %s b %s' % (z_, f, min(a[2], b[2]), [(round(e[0], 3), e[1], round(e[2], 3)) for e in eng], np.round(a, 2), np.round(b, 2)))
+        gef = (0, 0)
+        if waffe_frei(a, b, kaps, koerper_) < 0:
+            gef = None
+            for i, j in _gitter[1:]:
+                R = dreh(u, math.radians(5 * i)) @ dreh(v, math.radians(5 * j))
+                if waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) >= 0: gef = (i, j); break
+        wahl.append(gef)
+    if all(w == (0, 0) for w in wahl): continue
+    fest = sum(w is None for w in wahl)
+    roh = np.array([w if w is not None else (0, 0) for w in wahl], float) * 5
+    gl = np.array([roh[max(0, i - 2):i + 3].mean(0) for i in range(len(roh))])
+    rest = 0
+    for f in range(n_ + 1):
+        hw, a, b, kaps, u, v = lage[f]
+        w = gl[f]
+        R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
+        if wahl[f] is not None and waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) < 0:
+            w = roh[f]; R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
+        if abs(w[0]) + abs(w[1]) < 0.01: continue
+        sc.frame_set(f); bpy.context.view_layer.update()
+        pb = PB['hand_r']; M0 = ARM.matrix_world @ pb.matrix
+        Mn = Matrix.Translation(Vector(hw)) @ Matrix(R).to_4x4() @ Matrix.Translation(-Vector(hw)) @ M0
+        pb.matrix = ARM.matrix_world.inverted() @ Mn; bpy.context.view_layer.update()
+        pb.keyframe_insert('rotation_quaternion', frame=f)
+        a2 = np.array(WR.matrix_world @ W_ENDEN[0]); b2 = np.array(WR.matrix_world @ W_ENDEN[1])
+        if waffe_frei(a2, b2, kaps, koerper_) < -0.002: rest += 1
+    print('WAFFE FREI %s: %d von %d Bildern gedreht (bis %.0f Grad), %d ohne Lösung, %d danach noch im Weg' % (
+        z_, int((np.abs(roh).sum(1) > 0).sum()), n_ + 1, float(np.abs(roh).max()), fest, rest))
 
 bpy.data.actions.remove(griff_a)
 # Aufschlag des Hiebs fürs Spiel: Spitze der Waffe am weitesten vorn (wie Grak: Abstand m, Zeit s, Drehung Grad, Höhe m)
@@ -549,6 +698,8 @@ info = {'waffen': [], 'geruest': 'cc0', 'groesse_cm': round(grenzen()[1] * 100, 
         'dreiecke': drei, 'quellen': sorted(set(QUELLEN)), 'lizenz': 'Quaternius, CC0 1.0 (Lizenzdatei je Paket)'}
 for z_, (a_, n_) in BEWEGT.items():
     info[z_ + '_s'] = round(n_ / FPS, 3)
+for b_ in ARM.data.bones:     # Finger als „hand_…“ (spielname): figur.gd zählt sie sonst als Körper, durch den die Waffe geht
+    if b_.name != spielname(b_.name): b_.name = spielname(b_.name)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'kobold-%s.glb' % KIT), export_format='GLB', export_animations=True,
                           export_animation_mode='ACTIONS', export_skins=True, export_apply=False, export_yup=True,
