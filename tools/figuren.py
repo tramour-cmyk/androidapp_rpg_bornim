@@ -302,6 +302,14 @@ BLENDER = WURZEL / "tools/blender348"
 FELLE_BAU = {"giant_spider": ("kaufspinne.py", "HAEUTE"), "ghoul": ("kaufgrabhund.py", "HAEUTE")}
 
 
+def pruefe(treffer, was):
+    """Fund im Spielcode, den der Katalog liest; fehlt er (umbenannt, umgebaut), bricht das Werkzeug ab statt still leer zu
+    liefern (Prüfer D 10.12.)."""
+    if not treffer:
+        raise SystemExit("figuren.py: %s nicht gefunden; Werkzeug an den Code anpassen" % was)
+    return treffer
+
+
 def py_schluessel(datei, name, bedingung=None):
     """Schlüssel der Tabelle [name] = {…} in einem Bauskript (erste Ebene); mit [bedingung] die Tabelle im Block danach."""
     text = (BLENDER / datei).read_text(encoding="utf-8")
@@ -331,10 +339,12 @@ def koerper_je_art(aufruf_text, fig_text, konst, aufst, art_von):
     """aufruf.gd gegner(): Kennung -> Körper, den der Kampf lädt (Figur.ersatz_art je Gruppe; Wölfe kaufwolf, sobald gebaut;
     Grimmzahn eigenes Modell dire_wolf); ohne Ersatz die Kennung selbst."""
     m = re.search(r"Figur\.ersatz_art = \{(.*?)\}\.get", aufruf_text)
+    pruefe(m, "aufruf.gd Figur.ersatz_art")
     ersatz = {}
     for g, a in re.findall(r'"([A-Z0-9]+)":\s*([A-Za-z_."]+)', m.group(1) if m else ""):
         ersatz[g] = konst.get(a.split(".", 1)[1], a) if a.startswith("Figur.") else a.strip('"')
     m = re.search(r'if foe in \[(.*?)\] and FileAccess\.file_exists\("res://kampf/daten/kaufwolf', aufruf_text)
+    pruefe(m, "aufruf.gd kaufwolf-Gruppen")
     wolfgruppen = re.findall(r'"([A-Z0-9]+)"', m.group(1)) if m else []
     aus = {}
     for g, glieder in aufst.items():
@@ -425,6 +435,7 @@ def katalog(figuren=None):
     kerbe_an = bool(w.get("kerbe", {}).get("an"))
     kerb_je, kerb_allein, springen = kerben_handlungen(w)
     m = re.search(r"^const WISSEN_GEGEN := \{(.*?)^\}", MARS.read_text(encoding="utf-8"), re.M | re.S)
+    pruefe(m, "mars.gd WISSEN_GEGEN")
     wissen = {a: {"de": de, "en": en} for a, de, en in re.findall(r'"([a-z_]+)": \["([^"]+)", "([^"]+)"\]', m.group(1) if m else "")}
     rudel = w.get("merkmale", {}).get("rudel", {})
     begleiter = {}
@@ -469,6 +480,14 @@ def katalog(figuren=None):
         if h:
             e["hintergrund"] = h
         monster[k] = e
+    pruefe(kerb_je and kerb_allein, "kerbe.gd planen() Züge je Art")
+    pruefe(aufst and art_von, "aufruf.gd Aufstellungen")
+    leer = [k for k, e in monster.items() if not e["modell"]["aussehen"] or not e["handlungen"]]
+    pruefe(not leer, "Aussehen oder Handlungen für " + ", ".join(leer))
+    # Eigenname wie bei den Leuten (Sokrates 10.12., 13:05 „die Regel gilt für alle“): Hauptmann Grak / Captain Grak -> Grak
+    for e in monster.values():
+        gleich = [x for x in e["name"]["de"].replace(",", "").split() if x in e["name"]["en"].replace(",", "").split()]
+        e["sortname"] = gleich[0] if len(gleich) == 1 and gleich[0] not in (e["name"]["de"], ) else ""
     personen = {}
     eintraege = list(blatt.get("leute", []))
     bekannt = {p["id"] for p in eintraege}
@@ -511,6 +530,7 @@ def dorftiere(zu, reihe):
     TIERPAUSE, aber nicht gestellt (Chef 28.10., 16:12: „die Kuh muss da unten weg“). Modell: daten/dorftiere/kauf_<tier>-<fell>.bin."""
     text = LEUTE_GD.read_text(encoding="utf-8")
     m = re.search(r"^const DORFTIERE := (\{.*\})$", text, re.M)
+    pruefe(m, "leute.gd DORFTIERE")
     gestellt = {}
     for karte, liste in (json.loads(m.group(1)) if m else {}).items():
         for tier, _x, _y in liste:
@@ -518,6 +538,7 @@ def dorftiere(zu, reihe):
             if karte not in gestellt[tier]:
                 gestellt[tier].append(karte)
     m = re.search(r"^const TIERPAUSE := (\{.*\})$", text, re.M)
+    pruefe(m, "leute.gd TIERPAUSE")
     pause = json.loads(m.group(1)) if m else {}
     aus = {}
     for tier, (von, bis, fressen) in pause.items():

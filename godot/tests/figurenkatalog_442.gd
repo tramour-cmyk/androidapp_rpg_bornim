@@ -85,6 +85,19 @@ func _initialize() -> void:
 		_falsch("Wolf nicht im Körper kaufwolf")
 	if FigurenKatalog.figur("dorftiere", "huhn").get("gebiet", "") != "village":
 		_falsch("Huhn ohne Gebiet")
+	# Prüfer D 10.12.: Reihenfolge fest erwartet (nicht mit dem Schlüssel des Lesers nachgerechnet), Deutsch
+	var soll := {"leute": {"village": ["aldric", "borin", "bram", "gwenna", "jorin", "liska", "osric", "pim", "rowena", "thessa"]},
+		"monster": {"forest": ["goblin", "goblin_archer", "kobold", "stirge", "giant_bat", "giant_centipede", "giant_rat", "skeleton", "zombie", "boar", "wolf"],
+			"cave": ["hobgoblin_captain", "bugbear", "ochre_jelly"]}}
+	for reiter in soll:
+		for g in FigurenKatalog.nach_gebiet(reiter, 0):
+			if soll[reiter].has(g.gebiet) and g.figuren != soll[reiter][g.gebiet]:
+				_falsch("%s %s: Reihenfolge %s statt %s" % [reiter, g.gebiet, g.figuren, soll[reiter][g.gebiet]])
+	# jedes Monster mit Handlungen, Aussehen und Stimme (sonst las das Werkzeug den Code nicht)
+	for k in FigurenKatalog.figuren("monster"):
+		var f := FigurenKatalog.figur("monster", k)
+		if (f.get("handlungen", []) as Array).is_empty() or (f.modell.get("aussehen", []) as Array).is_empty() or String(f.get("stimme", "")) == "":
+			_falsch("Monster %s ohne Handlungen, Aussehen oder Stimme" % k)
 	print("FIGURENKATALOG442 %s (%d Monster, %d Leute)" % ["gut" if fehler == 0 else "%d Fehler" % fehler,
 		FigurenKatalog.figuren("monster").size(), personen.size()])
 	quit(0 if fehler == 0 else 1)

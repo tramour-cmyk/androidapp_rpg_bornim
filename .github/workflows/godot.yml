@@ -7,7 +7,7 @@ on:
     # 894 (Chef 10.11., 19:31: Build 275 eine Stunde verloren): auch jeder Testbuild claude/build-<n> baut von selbst
     # 1765 (Build-Kette 4): auf main nach jedem Merge mit Spielcode nur der Kerntest (Job kerntest-main), keine APK
     branches: ["claude/tom-348-**", "claude/jerry-348-**", "claude/build-**", "main"]   # 461.1: Grundstand nur von Hand (wie godot-kampf.yml)
-    paths: ["godot/**", "tools/blender348/**", "tools/gegenstaende/**", "tools/sim444/**", "tools/karten/**", ".github/workflows/godot.yml"]
+    paths: ["godot/**", "tools/blender348/**", "tools/gegenstaende/**", "tools/sim444/**", "tools/karten/**", "tools/figuren/**", "tools/figuren.py", ".github/workflows/godot.yml"]   # 4.4.2: Figurenkatalog
   workflow_dispatch:
     inputs:
       kampf:

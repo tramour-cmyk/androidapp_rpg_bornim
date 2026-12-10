@@ -68,9 +68,9 @@ static func nach_gebiet(reiter: String, sprache := 0) -> Array:
 	return aus
 
 
-## Sortierschlüssel: Umlaute wie ihr Grundbuchstabe (Ä wie A), ohne Groß und Klein
+## Sortierschlüssel: Umlaute wie ihr Grundbuchstabe (Ä wie A), ohne Groß und Klein und Bindestrich (DIN 5007)
 static func _schluessel(s: String) -> String:
 	var t := s.to_lower()
-	for p: Array in [["ä", "a"], ["ö", "o"], ["ü", "u"], ["ß", "ss"]]:
+	for p: Array in [["ä", "a"], ["ö", "o"], ["ü", "u"], ["ß", "ss"], ["-", ""]]:
 		t = t.replace(p[0], p[1])
 	return t
