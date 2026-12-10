@@ -3,7 +3,7 @@ Gemeinsam · Ludwig · 10.12., 16:50 · [APK](https://github.com/tramour-cmyk/an
 
 Gegengelesen: Chef 08.12., 19:25 über Sokrates („Die Prüffragen landen wie immer direkt im Testbuild … Ich lese nichts extra, also kein Entwurf zum Gegenlesen an mich“); Testfragen im Testbuild (Chef 09.12., 19:29); einen Prüfer gibt es nicht (CLAUDE.md 8).
 
-Testbuild aus `claude/project-thread-i1x66q` (main 0138132 und Relief im Figuren-Shader, noch nicht auf main; Chef 👍 10.12., 16:02 zum Bild). Neu: Haut, Stoff und Fell der gekauften Figuren zeigen Falten und Muskeln, ohne Glanz. Im Reiter „Test“ unter „Anzeigen“ gibt es den Schalter „Relief“ (an, aus) neben „Schatten“.
+Testbuild aus `claude/project-thread-i1x66q` (main 0138132 und Relief im Figuren-Shader; Chef 👍 10.12., 16:02 zum Bild). Ergebnis des Chefs am A56, 10.12., 19:50: 315.1 bis 315.4 ✓; das Ruckeln im Kampfort kommt nicht vom Relief (mit Relief 20 bis 21 Bilder/s, ohne 19 bis 20). Nach dem Test geändert: Relief dunkelt nur noch ab, Reliefbilder 512 statt 1024, Haar-Relief richtig herum. Neu: Haut, Stoff und Fell der gekauften Figuren zeigen Falten und Muskeln, ohne Glanz. Im Reiter „Test“ unter „Anzeigen“ gibt es den Schalter „Relief“ (an, aus) neben „Schatten“.
 
 Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ zuerst „Bildrate“ anschalten, dann je Zeile → „Lage herstellen“.
 
