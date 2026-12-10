@@ -4234,7 +4234,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Vorstoß B (Chef 10.12., 06:09): wie weit, rechnet die Ebene aus der Körperform (ebene.gd vorstoss) und schreibt es je Bewegung in
 	# den Schritt ([Treffer, daneben] in m in Blickrichtung); das Bild liest es nur
 	var vor := Vector3.ZERO
-	var weiten: Array = vor_ebene.get(nm, [])
+	var weiten: Array = vor_ebene.get(nm, vor_ebene.get("*", []))
 	if weiten.size() >= 2 and von != Vector3.INF:
 		var g := rotation.y if is_nan(gier) else gier
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])

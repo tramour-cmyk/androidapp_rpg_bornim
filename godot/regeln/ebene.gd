@@ -579,19 +579,26 @@ func _bild_blick(f: Figur) -> float:
 func vorstoss(f: Figur, t: Figur) -> Dictionary:
 	var out := {}
 	var V: Dictionary = W().get("vorstoss", {})
-	if V.is_empty() or f.form.is_empty() or t.form.is_empty() or not f.setzt_ab:
+	if V.is_empty() or not f.setzt_ab or bester(f).is_empty():
 		return out
 	var u := Vector2.from_angle(f.blick)
 	var tb := _bild_blick(t)
-	var leib_t := form_bei(t.form.get("koerper", []), t.p, tb)
-	if leib_t.is_empty():
-		return out
-	var halt: Dictionary = t.form.get("abwehr", t.form.get("kampf", {}))
 	var kt := kapsel_bei(t, t.p, tb)
+	var leib_t := form_bei(t.form.get("koerper", []), t.p, tb)
+	if leib_t.is_empty():     # Ziel ohne gemessenen Körper (ohne Gerüst, etwa der Egel): sein Umriss auf halber Höhe
+		leib_t = [[Vector3(kt[0].x, kt[0].y, 0.5 * t.hoehe), Vector3(kt[1].x, kt[1].y, 0.5 * t.hoehe), float(kt[2])]]
+	var halt: Dictionary = t.form.get("abwehr", t.form.get("kampf", {}))
 	var max_m := float(V["max_m"])
 	var fein := float(V["suche_m"])
-	for hn: String in f.form.get("angriffe", {}):
-		var a: Dictionary = f.form["angriffe"][hn]
+	var angriffe: Dictionary = f.form.get("angriffe", {})
+	if angriffe.is_empty():     # Angreifer ohne gemessene Bewegung: die Spitze der Regeln (Vorderkante + Reichweite) auf Höhe des Ziels, für jede Bewegung („*“)
+		var hoch := 0.0
+		for c: Array in leib_t:
+			hoch += 0.5 * (c[0].z + c[1].z) / leib_t.size()
+		var sp := float(f.k["vorn"]) + float(bester(f)["reichweite"])
+		angriffe = {"*": {"biss": String(bester(f)["name"]) == "Biss", "spitze": [[sp, 0.0, hoch, sp, 0.0, hoch, 0.0]], "leib": []}}
+	for hn: String in angriffe:
+		var a: Dictionary = angriffe[hn]
 		var biss := bool(a.get("biss", false))
 		var R: Dictionary = V["biss" if biss else "hieb"]
 		var hind := form_bei((halt.get("schild", []) as Array) + ((halt.get("waffe", []) as Array) if biss else []), t.p, tb)
