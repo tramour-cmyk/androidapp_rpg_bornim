@@ -19,7 +19,9 @@ func zaehle(n: int) -> int:
 	var k := 0
 	for i in n:
 		await process_frame
-		if hell() > 0.3: k += 1
+		if hell() > 0.3:
+			if k == 0: root.get_texture().get_image().save_png("user://scheibe_an.png")   # erstes Bild mit Scheibe
+			k += 1
 	return k
 
 func _lauf() -> void:
