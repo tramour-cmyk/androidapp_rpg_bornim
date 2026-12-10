@@ -1,6 +1,8 @@
-# Gemeinsam · Build 314 · Version folgt · Testbuild Nachtstücke, Morwen, Kampf in der Ebene, Last, Zwerg, Höhle laden
-Gemeinsam · Anton · 10.12., 09:00 · APK folgt
+# Gemeinsam · Build 314 · 0.348.763 · Testbuild Nachtstücke, Morwen, Kampf in der Ebene, Last, Zwerg, Höhle laden
+Gemeinsam · Anton · 10.12., 09:00 · [APK](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/48500800430/artifacts/16379039965)
 
+
+Rot, bekannt, nicht melden (Lauf 48500800430): abstand_536, aufruf_399, blick_2179, wolf_mess_438, blende_2085, typen kerbbild.gd 74/65; kein Start- oder Absturztest rot.
 Gegengelesen: Chef 08.12., 19:25 über Sokrates („Die Prüffragen landen wie immer direkt im Testbuild … Ich lese nichts extra, also kein Entwurf zum Gegenlesen an mich“); Testfragen im Testbuild (Chef 09.12., 19:29); einen Prüfer gibt es nicht (CLAUDE.md 8).
 
 Testbuild aus `claude/project-thread-ql6vn4` (main 3d87ad56 und Samuels Zweig „Höhle schneller laden“ 67a43f3, noch nicht auf main). Neu seit 313: Nachtnebel, Irrlichter, Funken und Dreibein im Wald; Morwens weiße Scheibe behoben; Kampf: die Figuren schauen, wohin die Regeln sagen; Laufen unter Last Fassung B; Zwerg und Hügelvolk unterwegs ein Fünftel langsamer; Höhle lädt mit Vorlader und repariert die Pipeline-Ablage.
