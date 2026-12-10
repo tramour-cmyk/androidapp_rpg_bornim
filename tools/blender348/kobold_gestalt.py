@@ -33,19 +33,19 @@ def zahl(name, vorgabe):
 
 # je Kit: Größe (m), Waffe rechts, links, Tracht (Farbe, auf die das Bild gezogen wird), Bart, Haar
 KITS = {
-    'kappe':  dict(h=0.84, r='spear-rost', l='', tracht=0x3A342A, bart='Hair_Beard', haar='Hair_Balding'),
-    'schild': dict(h=0.80, r='spear-rost', l='round_shield-grob', tracht=0x30362C, bart='Hair_MuttonChops', haar='Hair_Balding'),
-    'fell':   dict(h=0.87, r='dagger-kobold', l='', tracht=0x40302A, bart='Hair_Beard', haar=''),
+    'kappe':  dict(h=0.84, r='spear-rost', l='', tracht=0x2E2A22, bart='Hair_Beard', haar='Hair_Balding'),
+    'schild': dict(h=0.80, r='spear-rost', l='round_shield-grob', tracht=0x262C24, bart='Hair_MuttonChops', haar='Hair_Balding'),
+    'fell':   dict(h=0.87, r='dagger-kobold', l='', tracht=0x33261F, bart='Hair_Beard', haar=''),
 }[KIT]
-HAUT = int(os.environ.get('KHAUT', '0x6C6652'), 16)     # steingrau mit Oliv (Entwurf A, Gesicht vom Chef für gut befunden)
-HAAR = int(os.environ.get('KHAAR', '0x8C8672'), 16)     # schmutzig grau
+HAUT = int(os.environ.get('KHAUT', '0x5E5846'), 16)     # steingrau mit Oliv (Entwurf A, Gesicht vom Chef für gut befunden)
+HAAR = int(os.environ.get('KHAAR', '0x6A665A'), 16)     # schmutzig grau
 AUGE = 0xD89A20                                         # bernstein
 FORM = dict(K.FORMEN['hager'])
 FORM.update(nase=zahl('KNASE', 0.55), hoecker=0.012, nasenbreite=0.25, spitze=0.006, ohren=zahl('KOHR', 1.1), brauen=0.012,
             augen_gross=zahl('KAUGE', 0.5), augen_tief=0.003, bdick=0.8, bwinkel=0.006, kinn=0.012, laenge=0.22)
 # Anteile (Pose, dann als Ruhelage gesetzt): Bein lang und dick, Rumpf, Kopf, Hand; gebückt (Grad je Rückenknochen)
 BEIN_L, BEIN_D, RUMPF, KOPF_F, HAND_F = zahl('KBEIN', 0.60), 0.85, 0.85, zahl('KKOPF', 1.5), 1.2
-BEUGE = [float(x) for x in os.environ.get('KBEUG', '4,6,6,-4,-12').split(',')]     # spine_01..03, neck_01, Head
+BEUGE = [float(x) for x in os.environ.get('KBEUG', '2,3,3,0,-6').split(',')]     # spine_01..03, neck_01, Head
 QUELLEN = []
 
 
@@ -190,8 +190,19 @@ def auf_farbe(a, ziel, kontrast=1.0, rest=0.0):
     return b
 
 
+def schmutz(b, staerke, saat, ton=(0.55, 0.50, 0.38)):
+    # Dreck und Flecken: grobes und feines Rauschen dunkelt das Bild fleckig ab und zieht es ins Erdige (Lumpen, ungewaschen)
+    rs = np.random.RandomState(saat); Hh, Ww = b.shape[:2]
+    n = np.zeros((Hh, Ww), np.float32)
+    for k, g in ((6, 0.5), (14, 0.3), (40, 0.2)):
+        im = Image.fromarray((rs.rand(k, k) * 255).astype(np.uint8)).resize((Ww, Hh), Image.BICUBIC)
+        n += g * np.asarray(im, dtype=np.float32) / 255.0
+    n = np.clip((n - 0.35) / 0.4, 0, 1) ** 1.5
+    return b * (1 - staerke * n[..., None]) * (1 - 0.5 * staerke * n[..., None] * (1 - np.array(ton))[None, None, :])
+
+
 def faerbe_haut(a):
-    b = auf_farbe(a, HAUT, 1.25)
+    b = schmutz(auf_farbe(a, HAUT, 1.25), 0.45, 3)
     lum = a.mean(2); med = float(np.median(lum[lum > 0.08]))
     b[..., 2] *= np.clip(0.92 + 0.2 * (lum / med - 1), 0.75, 1.1)     # Tiefen wärmer, Lichter kälter
     return b
@@ -199,7 +210,7 @@ def faerbe_haut(a):
 
 def faerbe_tracht(a):
     # Lumpen: Stoff und Leder dunkel und stumpf, die eigene Farbe der Teile bleibt zu einem Drittel (Leder bleibt von Stoff verschieden)
-    return auf_farbe(a, KITS['tracht'], 0.6, 0.25)
+    return schmutz(auf_farbe(a, KITS['tracht'], 0.45, 0.2), 0.7, 7)
 
 
 def faerbe_auge(a):
@@ -255,7 +266,7 @@ for o in [KOPF] + list(T.values()):
         elif m.name.startswith('MI_Peasant'): umfaerben(o, i, 'tracht', faerbe_tracht)
 umfaerben(AUGEN, 0, 'auge', faerbe_auge, 256)
 for h in HAARE:
-    umfaerben(h, 0, 'haar', lambda a: auf_farbe(a, HAAR, 1.3), 512)
+    umfaerben(h, 0, 'haar', lambda a: schmutz(auf_farbe(a, HAAR, 1.7), 0.5, 11), 512)
 # nur das Farbbild ins Spiel (der Toon-Shader liest keine Normalen, Rauheit, ORM)
 for m in bpy.data.materials:
     if not m.node_tree: continue
