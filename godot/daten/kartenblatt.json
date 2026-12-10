@@ -275,7 +275,7 @@
     {
       "id": "morwen",
       "name": {"de":"Kräuterfrau Morwen","en":"Morwen the Herbalist"},
-      "was": {"de":"Hütte im Tiefen Wald","en":"hut in the Deep Whisperwood"},
+      "was": {"de":"Hütte im Tiefen Flüsterwald","en":"hut in the Deep Whisperwood"},
       "karte": "deep_forest",
       "x": 25,
       "y": 30
