@@ -34,6 +34,7 @@
     "klang_hinweis": "Chef 10.12., 10:48: A (unheimlich) und C (kalt) im Wechsel, je Irrlicht eine Schleife, lauter zum Irrlicht hin (Kacheln); tools/klang/irrlichter.py",
     "klang": {"weit": 6.0, "nah": 1.5, "pegel": 0.5, "blende_ms": 1500.0},
     "energie": 0.6,
+    "schein_hoehe": 0.12,
     "boden": 0.3
   },
   "feuer": {
