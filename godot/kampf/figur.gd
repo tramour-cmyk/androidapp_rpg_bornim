@@ -4073,7 +4073,9 @@ func _ebene_wende(von: float, nach: float) -> float:
 				if absf(angle_difference(rotation.y, nach)) < deg_to_rad(PARTEI_WENDE_MIN):
 					rotation.y = nach
 				blick_soll = NAN)
-			return td
+			# drehschritt_2199 (10.12.: der Rest der Wende, 1,34°, fiel ins erste Bild des Hiebs): die nächste Bewegung beginnt ein Bild später
+			tween.tween_interval(1.0 / 30.0)
+			return td + 1.0 / 30.0
 		var tk := absf(rad_to_deg(dw)) / PARTEI_DREH_VOR_DPS
 		tween.tween_property(self, "rotation:y", von + dw, tk)
 		return tk

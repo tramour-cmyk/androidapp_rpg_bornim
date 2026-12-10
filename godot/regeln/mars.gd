@@ -2704,9 +2704,6 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
 	if ebene != null:     # 2188.4: die Schritte der Ebene seit der letzten Meldung und die Punkte danach, das Bild spielt sie ab
-		if _ebene_an() and roll != null and actor != null and target != null and find(actor) != null and find(target) != null:
-			# 2.3 (Chef 09.12., 17:56): vor dem Angriff dreht jeder in der Ebene wie in Ruhe, das Ziel der Gruppe schaut zum Angreifer
-			ebene.schlag(find(actor), find(target))
 		var w: Dictionary = ebene.wege_nehmen()
 		if not w.is_empty():
 			e["wege"] = w

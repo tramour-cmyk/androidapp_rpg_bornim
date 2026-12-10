@@ -262,18 +262,18 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 		wege[f.id].append({"h": handlung, "p": f.p, "b": f.blick})
 
 
-## 2.3 (Chef 09.12., 17:56): wohin Held und Gefährten in Ruhe schauen (zum nächsten Feind, im Schlag zum Angreifer); vorher wählte das
-## das Bild (figur.gd _partei_blick). Ihr Blick in den Regeln (Figur.blick: Weg, Angriff) bleibt davon frei, sonst kostete die Drehung
-## zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
-var ruhe_blicke := {}
-
-
-## 2.3: der Blick jeder Figur jetzt, für die Gruppe ihr Blick in Ruhe (mars.gd _say schreibt ihn in die Meldung)
+## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Held und Gefährten schauen in
+## Ruhe zum nächsten stehenden Feind (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
+## Angriff) bleibt davon frei, sonst kostete die Drehung zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
 func blicke_jetzt() -> Dictionary:
 	var b := {}
 	_liste_schutz.lock()
 	for f: Figur in figuren:
-		b[f.id] = float(ruhe_blicke.get(f.id, f.blick)) if f.seite == "PARTY" else f.blick
+		b[f.id] = f.blick
+		if f.seite == "PARTY":
+			var nf := _naechster_am_rand(f)
+			if nf != null:
+				b[f.id] = (nf.p - f.p).angle()
 	_liste_schutz.unlock()
 	return b
 
@@ -892,15 +892,10 @@ func _zuwenden() -> void:
 	if fall != "kampf":
 		return
 	for f: Figur in figuren:
-		if f.fort:
+		if f.seite != "FOES" or f.fort:
 			continue
 		var x: Variant = mars.find(f.id) if mars != null else null
 		if x != null and (x.fled or not x.standing() or mars.flucht_grund.has(f.id)):
-			continue
-		if f.seite == "PARTY":     # 2179 (blick_2179): die Gruppe schaut in Ruhe zum nächsten Feind
-			var nf := _naechster_am_rand(f)
-			if nf != null:
-				ruhe_blicke[f.id] = (nf.p - f.p).angle()
 			continue
 		var t: Figur = null
 		var plan: Variant = mars.intents.get(f.id, null) if mars != null else null     # angesagt: zum Ziel der Ansage
@@ -922,46 +917,18 @@ func _zuwenden() -> void:
 			_log("drehen", f, "zu=%s" % t.id)
 
 
-## 2179 (blick_2179): der nächste Feind von [f], gemessen vom Standpunkt zum Rand (wie figur.gd gegner_ruhe und der Test)
+## 2179 (blick_2179): der nächste Feind von [f], gemessen von seinem Punkt zur Form des Feinds
 func _naechster_am_rand(f: Figur) -> Figur:
 	var t: Figur = null
 	var best := INF
 	for g: Figur in figuren:
-		if g.seite != f.seite and not g.fort:
+		var x: Variant = mars.find(g.id) if mars != null else null
+		if g.seite != f.seite and not g.fort and (x == null or x.standing()):
 			var d := Arena.kapsel_abstand([f.p, f.p, 0.0], kapsel(g))
 			if d < best:
 				best = d
 				t = g
 	return t
-
-
-## 2.3 (Chef 09.12., 17:56): ein Angriff von [x] auf [ziel] steht an (mars.gd _say, vor den Wegen der Meldung): jeder dreht wie in
-## Ruhe (_zuwenden); ist das Ziel Held oder Gefährte, schaut es zum Angreifer (vorher drehte das Bild in der Abwehr selbst)
-func schlag(x: RefCounted, ziel: RefCounted) -> void:
-	_faden_schutz.lock()
-	_schlag_in(x, ziel)
-	_faden_schutz.unlock()
-
-
-func _schlag_in(x: RefCounted, ziel: RefCounted) -> void:
-	if x == null or ziel == null or x.side == ziel.side:
-		return
-	_sync()
-	fall = "kampf"
-	var unterwegs: bool = _feld.has("pfad") and not (_feld["pfad"] as Array).is_empty()     # einer geht seinen geteilten Weg noch (teil)
-	if not unterwegs:
-		_zuwenden()
-	var f := finde(String(x.id))
-	var t := finde(String(ziel.id))
-	if f != null and t != null:
-		# die Gruppe: das Ziel schaut zum Angreifer (vorher figur.gd abwehr). Gegner bleiben bei ihrem Ziel (_zuwenden, dreh_1072
-		# „nicht zurückgedreht“: zum Angreifer gedreht standen sie bis 43° neben ihrem angesagten Ziel)
-		if t.seite == "PARTY":
-			ruhe_blicke[t.id] = (f.p - t.p).angle()
-	_drehungen_melden()
-	for g: Figur in figuren:
-		mars.arena_punkte[g.id] = g.p
-		blicke[g.id] = g.blick
 
 
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?
