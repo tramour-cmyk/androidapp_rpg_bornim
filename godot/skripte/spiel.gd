@@ -49,6 +49,7 @@ static func film_ohne_ziel(user_args: PackedStringArray, film_pfad: String) -> b
 
 
 func _ready() -> void:
+	PipelineAblage.start()   # Samuel: Befund der Pipeline-Ablage für die Feedback-Zeile (pipelineablage.gd)
 	# 492 (Diogenes 04.11., 14:0x: „HP/XP“, „Day 1“, „Bloodfang Cave“ in den Vergleichsbildern): Bildlaeufe am Bauserver laufen mit
 	# englischem Gebietsschema; Bilder fuer den Chef immer deutsch, ausser --sprache=en
 	var bildlauf := false
@@ -221,6 +222,7 @@ func licht_nach_uhr(sofort := false) -> void:
 func betrete(id: String, t: Vector2i, blick: String) -> void:
 	var t0 := Time.get_ticks_usec()   # 399.1 Gerät: Ladezeit je Ort
 	Messung.schritt("")   # 1484 (b): Ladeschritte
+	Vorlader.betreten(id)   # Samuel: merkt, welche Modelle dieser Ort liest (vorlader.gd)
 	var grafik_satz := Grafik.ladepunkt(get_tree(), Sprache.aktiv() == "de")   # 698: Grafikstufe nur an Ladepunkten, vor dem Aufbau
 	if gebiet: gebiet.queue_free()
 	if held: held.queue_free()
@@ -291,6 +293,9 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	speichere()   # 399: wie alt beim Kartenwechsel
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: Automatisch hat gesenkt, einmal unten am Rand
 	Messung.schritt("Herde, Nebel, Klang, Rest")
+	Vorlader.betreten_fertig()
+	# Samuel: wenn die Pipelines des Orts gebaut sind, die Ablage heilen, falls Android das Spiel später ohne Pause beendet
+	if not OS.get_cmdline_user_args().size(): get_tree().create_timer(15.0).timeout.connect(PipelineAblage.heile)
 	Messung.geladen(id, (Time.get_ticks_usec() - t0) / 1000.0)
 
 func speichere() -> void:
@@ -308,6 +313,7 @@ func buche_spielzeit() -> void:
 func _notification(what: int) -> void:   # 399: auch beim Verlassen der App (alt: onPause)
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		speichere()
+		if what == NOTIFICATION_APPLICATION_PAUSED: PipelineAblage.heile()   # Samuel: Android beendet oft ohne Schließen (pipelineablage.gd)
 		spiel_seit = -1   # 529: im Hintergrund zaehlt nichts (alt pausePlayClock)
 		# 1021: beendet Android das Spiel im Hintergrund, geht es beim naechsten Start gleich hier weiter (fortsetzen.gd)
 		if what == NOTIFICATION_APPLICATION_PAUSED and held and karte and not OS.get_cmdline_user_args().size():
