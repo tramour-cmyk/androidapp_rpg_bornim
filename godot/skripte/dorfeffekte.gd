@@ -507,7 +507,7 @@ const WISPS := "pack3_effects/spirit_wisps.tscn"
 static var _nd := {}
 static var nacht_teile := ["nebel", "irrlichter", "feuer"]   # nur der Vergleich vorher/nachher (tests/film_nacht_43.gd) nimmt Teile weg
 var nachtnebel: MeshInstance3D = null
-var irrlichter: Array = []                 # {fx, anker, art, ph}
+var irrlichter: Array = []                 # {fx, anker, art, ph, klang}
 var irr_knoten: Node3D = null
 
 static func nachtdaten() -> Dictionary:
@@ -608,7 +608,7 @@ func baue_irrlichter(d: Dictionary, liste: Array) -> void:
 		fx.scale = Vector3.ONE * float(a["gross"])
 		fx.position = anker
 		irr_knoten.add_child(fx)
-		irrlichter.append({"fx": fx, "anker": anker, "art": a, "ph": float(i) * 2.1})
+		irrlichter.append({"fx": fx, "anker": anker, "art": a, "ph": float(i) * 2.1, "klang": String(e.get("klang", ""))})   # Klang: klang.gd _irrlichter
 		i += 1
 
 func nachtstuecke(k: float) -> void:
