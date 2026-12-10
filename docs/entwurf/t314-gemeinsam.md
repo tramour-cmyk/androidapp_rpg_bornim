@@ -35,6 +35,6 @@ Ein Weg: über Build 313 installieren; mittags am A56 im Reiter „Test“ je Ze
 - 314.4 ✓
 - 314.5 ✓
 - 314.6 ✓ („elegant ist anders, aber passt“)
-- 314.7 offen (Pico, abends)
+- 314.7 ✓ (Pico 0.348.763: Weiter (cave) erstes Bild nach 2777 ms statt 6087 ms, Ortsaufbau 2070 ms, Pipeline-Ablage gültig, 30 Bilder/s, keine Fehler; Chef 10.12., 20:05)
 
 Chef 10.12., 11:38 im Chat (A56).
