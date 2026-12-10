@@ -1,5 +1,5 @@
 {
- "_quelle": "Figurenkatalog 4.4.2 (649, Profil Kataloge): was nur hier steht. hintergrund: Texte [428] (Homer, freigegeben Chef 01.11., 09:11; Nachfolger gelten, STORY-BRS-OBERFLAECHE.md 93), je Kennung aus werte.json „kennungen“; gruppen: Einleitung je Gruppe. Alles andere liest tools/figuren.py aus den Quellen des Spiels und erzeugt godot/daten/figuren.json.",
+ "_quelle": "Figurenkatalog 4.4.2 (649, Profil Kataloge): was nur hier steht. hintergrund: Texte [428] (Homer, freigegeben Chef 01.11., 09:11; Nachfolger gelten, STORY-BRS-OBERFLAECHE.md 93), je Kennung aus werte.json „kennungen“; gruppen: Einleitung je Gruppe. Alles andere liest tools/figuren.py aus den Quellen des Spiels und erzeugt godot/daten/figuren.json. Neufassungen grak, kobold (vorläufig), grabhund, krogg en: Ida, Chef 10.12., 13:12 „A, nehme ich so“ (über Sokrates; Wortlaut aus Commit af10403).",
  "hintergrund": {
   "giant_rat": {
    "marke": "428.ratte",
@@ -53,8 +53,8 @@
   },
   "kobold": {
    "marke": "428.kobold",
-   "de": "Kleine Echsen mit dem Kopf eines Drachen, die in Höhlen nisten und Gänge graben. Allein sind sie feige, im Rudel beißen sie zu; die Goblins dulden sie, weil sie die Drecksarbeit machen.",
-   "en": "Small lizards with a dragon's head that nest in caves and dig tunnels. Alone they are cowards, in a pack they bite; the goblins put up with them because they do the dirty work."
+   "de": "Kleine Echsenwesen, die im Unterholz des Flüsterwalds lauern und Fallen stellen. Allein sind sie feige, im Rudel stechen sie zu; die Goblins dulden sie, weil sie die Drecksarbeit machen.",
+   "en": "Small lizard-folk that lurk in the undergrowth of the Whisperwood and set traps. Alone they are cowards, in a pack they stab; the goblins put up with them because they do the dirty work."
   },
   "skeleton": {
    "marke": "428.skelett",
@@ -68,8 +68,8 @@
   },
   "ghoul": {
    "marke": "428.grabhund",
-   "de": "Er streicht nachts zwischen alten Gräbern umher und gibt keinen Laut. Die Alten in Bornim sagen, er wache über die Toten, nicht über die Lebenden.",
-   "en": "It prowls among old graves at night and makes no sound. The old folk of Bornim say it watches over the dead, not the living."
+   "de": "Er streicht nachts zwischen alten Gräbern umher; man hört ihn erst, wenn er knurrt. Die Alten in Bornim sagen, er wache über die Toten, nicht über die Lebenden.",
+   "en": "It prowls among old graves at night; you hear it only when it growls. The old folk of Bornim say it watches over the dead, not the living."
   },
   "ochre_jelly": {
    "marke": "428.saeureschnecke",
@@ -79,7 +79,7 @@
   "bugbear": {
    "marke": "428.krogg",
    "de": "Ein Bärenschrat, größer als jeder Goblin und trotz seiner Masse fast lautlos. Grak hat ihm den Schlüssel zu seiner Halle gegeben, denn an Krogg kommt keiner vorbei.",
-   "en": "Krogg is bigger than any goblin and, for all his bulk, almost silent. Grak gave him the key to his hall, for no one gets past Krogg."
+   "en": "A bearbrute, bigger than any goblin and, for all his bulk, almost silent. Grak gave him the key to his hall, for no one gets past Krogg."
   },
   "dire_wolf": {
    "marke": "428.grimmzahn",
@@ -88,8 +88,8 @@
   },
   "hobgoblin_captain": {
    "marke": "428.grak",
-   "de": "Ein Hobgoblin, der den feigen Blutzahn-Stamm mit der Axt geeint hat; wer ihm widersprach, liegt in seiner Halle. Seit er führt, rauben die Goblins nicht mehr nur, was sie brauchen.",
-   "en": "A hobgoblin who united the cowardly Bloodfang tribe with his axe; whoever spoke against him lies in his hall. Since he took command, the goblins no longer steal only what they need."
+   "de": "Ein Goblin, größer als ein Mensch, der den feigen Blutzahn-Stamm mit der Axt geeint hat; wer ihm widersprach, liegt in seiner Halle. Seit er führt, rauben die Goblins nicht mehr nur, was sie brauchen.",
+   "en": "A goblin taller than a man, who united the cowardly Bloodfang tribe with his axe; whoever spoke against him lies in his hall. Since he took command, the goblins no longer steal only what they need."
   }
  },
  "gruppen": {
