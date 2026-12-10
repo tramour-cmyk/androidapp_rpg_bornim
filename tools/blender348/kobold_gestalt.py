@@ -36,12 +36,24 @@ def zahl(name, vorgabe):
 # (dick: Rumpf quer; bein; kopf), Haltung (beug), Haut, Haar, Kopfform (form: Regler aus kopf.py, über FORM gelegt), Tracht, Waffen
 KITS = {
     'kappe':  dict(h=0.85, r='spear-rost', l='', tracht=0x2E2A22, bart='Hair_Beard', haar='kapuze', dick=0.92, bein=0.60, kopf=1.5,
-                   beug='2,3,3,0,-6', haut=0x5E5846, haarfarbe=0x77736A, form={}),
+                   beug='2,3,3,0,-6', haut=0x5E5846, haarfarbe=0x77736A, form={}, takt=1.0,
+                   bew={'Stehen': 'Sword_Idle', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                        'Hieb': 'Sword_Attack', 'Hieb2': 'Sword_Regular_A', 'Hieb3': 'Sword_Dash', 'Abwehr': 'Sword_Block',
+                        'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
+                        'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02'}),
     'schild': dict(h=0.78, r='spear-rost', l='round_shield-grob', tracht=0x262C24, bart='Hair_MuttonChops', haar='Hair_Balding',
                    dick=1.18, bein=0.55, kopf=1.4, beug='0,2,2,0,-4', haut=0x545A44, haarfarbe=0x3E3A34,
-                   form=dict(breite=0.08, kiefer=0.15, nase=0.3, ohren=0.7, laenge=0.05, kinn=0.004)),
+                   form=dict(breite=0.08, kiefer=0.15, nase=0.3, ohren=0.7, laenge=0.05, kinn=0.004), takt=1.12,
+                   bew={'Stehen': 'Idle_Shield_Loop', 'Gehen': 'Walk_Formal_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                        'Hieb': 'Sword_Attack_Standing', 'Hieb2': 'Shield_OneShot', 'Hieb3': 'Sword_Regular_B', 'Abwehr': 'Sword_Block',
+                        'Ausweichen': 'Jog_Right_Loop', 'Ausweichen links': 'Jog_Left_Loop', 'Treffer': 'Hit_Shoulder_L',
+                        'Treffer2': 'Hit_Stomach', 'Tod': 'Death02', 'Tod2': 'Death01'}),
     'fell':   dict(h=0.89, r='dagger-kobold', l='', tracht=0x3A2620, bart='Hair_Moustache', haar='', dick=0.85, bein=0.66, kopf=1.6,
-                   beug='6,9,9,-6,-16', haut=0x6A6258, haarfarbe=0x6A5A48, form=dict(nase=0.75, kinn=0.02, ohren=1.5, laenge=0.30)),
+                   beug='6,9,9,-6,-16', haut=0x6A6258, haarfarbe=0x6A5A48, form=dict(nase=0.75, kinn=0.02, ohren=1.5, laenge=0.30), takt=0.88,
+                   bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Crouch_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                        'Hieb': 'Sword_Light_C', 'Hieb2': 'Zombie_Scratch', 'Hieb3': 'Sword_UpperCut', 'Abwehr': 'Dodge_Left',
+                        'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Head',
+                        'Treffer2': 'Hit_Knockback', 'Tod': 'Death01', 'Tod2': 'Death02'}),
 }[KIT]
 HAUT = KITS['haut']     # steingrau mit Oliv (Entwurf A, Gesicht vom Chef für gut befunden)
 HAAR = KITS['haarfarbe']     # schmutzig grau
@@ -362,7 +374,10 @@ def binde(o, a):
         o.animation_data.action_slot = a.slots[0]
 
 
-def uebertrage(q_name, z_name, bis=None):
+FAUST_R = {}     # Finger der rechten Hand in der Schwerthaltung (Griff): in jeder Bewegung so, die Waffe bleibt in der Faust
+
+
+def uebertrage(q_name, z_name, bis=None, takt=1.0):
     q = bpy.data.actions[q_name]; binde(UA, q)
     a0, a1 = [int(round(v)) for v in q.frame_range]
     if bis: a1 = min(a1, a0 + bis)
@@ -376,22 +391,27 @@ def uebertrage(q_name, z_name, bis=None):
         for b in reihen:
             pb = ARM.pose.bones[b]
             dp = D[eltern[b]] if eltern[b] else Quaternion()
-            pb.rotation_quaternion = r_uns[b].inverted() @ (dp.inverted() @ D[b]) @ r_uns[b]
-            pb.keyframe_insert('rotation_quaternion', frame=f - a0)
+            pb.rotation_quaternion = FAUST_R.get(b) or (r_uns[b].inverted() @ (dp.inverted() @ D[b]) @ r_uns[b])
+            pb.keyframe_insert('rotation_quaternion', frame=(f - a0) * takt)
             if b == 'pelvis':
                 d_ = UA.pose.bones['pelvis'].matrix.translation - becken_ual
                 pb.location = r_uns[b].inverted() @ (d_ * mass)
-                pb.keyframe_insert('location', frame=f - a0)
-    return z, a1 - a0
+                pb.keyframe_insert('location', frame=(f - a0) * takt)
+    return z, int(round((a1 - a0) * takt))
 
 
 # Chef 14:46: mehrere Varianten für Angriff, Verteidigung, Sterben. Namen wie figur.gd sie kennt (Hieb, Treffer, Tod, Tod2,
 # Ausweichen …); weitere Varianten (Hieb2, Hieb3, Abwehr, Treffer2) liegen bereit, figur.gd spielt sie erst nach Abstimmung
-ZU = (('Sword_Idle', 'Stehen'), ('Walk_Loop', 'Gehen'), ('Jog_Fwd_Loop', 'Rennen'), ('Jog_Bwd_Loop', 'Zurück'),
-      ('Sword_Attack', 'Hieb'), ('Sword_Regular_A', 'Hieb2'), ('Sword_Regular_C', 'Hieb3'), ('Sword_Block', 'Abwehr'),
-      ('Dodge_Right', 'Ausweichen'), ('Dodge_Left', 'Ausweichen links'), ('Hit_Chest', 'Treffer'), ('Hit_Stomach', 'Treffer2'),
-      ('Death01', 'Tod'), ('Death02', 'Tod2'))
-BEWEGT = {z_: uebertrage(q_, z_) for q_, z_ in ZU}
+# Chef 10.12., 17:06: „Uniformität … Gleichtakt wollen wir definitiv nicht“: je Kit eigene Quellen (KITS bew) und eigener Takt
+ZU = tuple((q_, z_) for z_, q_ in KITS['bew'].items())
+KURZ = {'Jog_Right_Loop': 9, 'Jog_Left_Loop': 9}     # Schritt zur Seite: die ersten Bilder (wie Grak)
+TAKT = KITS['takt']
+griff_a, _ = uebertrage('Sword_Idle', 'Griff')
+sc.frame_set(0)
+for pb in ARM.pose.bones:
+    if pb.name.endswith('_r') and pb.name.split('_')[0] in ('thumb', 'index', 'middle', 'ring', 'pinky'):
+        FAUST_R[pb.name] = pb.rotation_quaternion.copy()
+BEWEGT = {z_: uebertrage(q_, z_, KURZ.get(q_), TAKT) for q_, z_ in ZU}
 WEG = {}
 alt_ = set(bpy.data.actions)
 rm_ = importiere(finde('UAL1_RM.glb', 'Library.Pro'))
@@ -401,15 +421,53 @@ for q_, z_ in ZU:
     if z_ not in ('Gehen', 'Rennen', 'Zurück', 'Ausweichen', 'Ausweichen links') or q_ not in neu_: continue
     binde(RA, neu_[q_])
     a0, a1 = [int(round(v)) for v in neu_[q_].frame_range]
+    if KURZ.get(q_): a1 = min(a1, a0 + KURZ[q_])
+    roh = []
     sc.frame_set(a0); w0 = (RA.matrix_world @ RA.pose.bones['root'].matrix).translation.copy()
     WEG[z_] = []
     for f in range(a0, a1 + 1):
         sc.frame_set(f); w_ = (RA.matrix_world @ RA.pose.bones['root'].matrix).translation - w0
-        WEG[z_].append([round(w_.x * mass, 4), round(-w_.y * mass, 4)])
+        roh.append([w_.x * mass, -w_.y * mass])
+    roh = np.array(roh); n_ = BEWEGT[z_][1]     # auf die Bilder im eigenen Takt umrechnen
+    t_ = np.linspace(0, len(roh) - 1, n_ + 1)
+    WEG[z_] = [[round(float(np.interp(t, range(len(roh)), roh[:, 0])), 4), round(float(np.interp(t, range(len(roh)), roh[:, 1])), 4)] for t in t_]
     print('WEG %s aus %s: %d Bilder, Ende %.2f m seitlich, %.2f m vor' % (z_, q_, len(WEG[z_]), WEG[z_][-1][0], WEG[z_][-1][1]))
 for o in rm_ + ual: bpy.data.objects.remove(o)
 for a_ in list(bpy.data.actions):
-    if a_.name not in BEWEGT: bpy.data.actions.remove(a_)
+    if a_.name not in BEWEGT and a_ is not griff_a: bpy.data.actions.remove(a_)
+# Boden (Chef 10.12., 17:06: „Der Kobold tot nach vorne … da versinken die Kobolde etwas in der Erde“): der Beckenweg der Bibliothek
+# ist auf die kurzen Beine verkleinert, Rumpf und Kopf sind aber dicker als dort; im Liegen lag der Körper darum unter dem Boden.
+# Je Bild der tiefste Punkt aller Netze; liegt er unter dem Boden, hebt das Becken den Körper um so viel (über die Bilder geglättet)
+NETZE = [o for o in bpy.data.objects if o.type == 'MESH']
+
+
+def tiefster():
+    dg_ = bpy.context.evaluated_depsgraph_get(); zmin = 9.0
+    for o in NETZE:
+        e_ = o.evaluated_get(dg_); co = np.empty(len(e_.data.vertices) * 3); e_.data.vertices.foreach_get('co', co)
+        M = np.array(e_.matrix_world)
+        zmin = min(zmin, float((co.reshape(-1, 3) @ M[2, :3] + M[2, 3]).min()))
+    return zmin
+
+
+pbk = ARM.pose.bones['pelvis']
+for z_, (a_, n_) in BEWEGT.items():
+    ARM.animation_data.action = a_
+    tief = []
+    for f in range(n_ + 1):
+        sc.frame_set(f); bpy.context.view_layer.update(); tief.append(tiefster())
+    heb = np.maximum(0.0, -np.array(tief))
+    if heb.max() < 0.004: continue
+    # glätten: nie weniger heben als nötig (laufendes Maximum über ±2 Bilder, dann Mittel über ±2)
+    mx = np.array([heb[max(0, i - 2):i + 3].max() for i in range(len(heb))])
+    gl = np.array([mx[max(0, i - 2):i + 3].mean() for i in range(len(mx))])
+    gl = np.maximum(gl, heb)
+    for f in range(n_ + 1):
+        sc.frame_set(f)
+        pbk.location = pbk.location + r_uns['pelvis'].inverted() @ Vector((0.0, 0.0, float(gl[f])))
+        pbk.keyframe_insert('location', frame=f)
+    sc.frame_set(n_); bpy.context.view_layer.update()
+    print('BODEN %s: tiefster Punkt %.3f m, gehoben bis %.3f m, danach am Ende %.3f m' % (z_, min(tief), gl.max(), tiefster()))
 ARM.animation_data.action = BEWEGT['Stehen'][0]
 sc.frame_set(0); bpy.context.view_layer.update()
 
@@ -461,10 +519,13 @@ def waffe(kennung, s, name, groesse=1.0, schild=False):
     return w
 
 
+ARM.animation_data.action = griff_a
+sc.frame_set(0); bpy.context.view_layer.update()
 klein = KITS['h'] / 1.08 * 1.25
 WR = waffe(KITS['r'], 'r', 'Waffe', 1.0 if KITS['r'] == 'spear-rost' else klein)
 if KITS['l']: waffe(KITS['l'], 'l', 'Waffe_Schild', klein, schild=True)
 
+bpy.data.actions.remove(griff_a)
 # Aufschlag des Hiebs fürs Spiel: Spitze der Waffe am weitesten vorn (wie Grak: Abstand m, Zeit s, Drehung Grad, Höhe m)
 ARM.animation_data.action = BEWEGT['Hieb'][0]
 best = (0.0, 0, Vector())
