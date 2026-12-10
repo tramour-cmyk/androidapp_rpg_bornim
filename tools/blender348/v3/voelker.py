@@ -37,13 +37,20 @@ ZIELE = {
     'mensch': {'koerper': 'Regular', 'h': 1.75},
     'elf':    {'koerper': 'Regular', 'h': 1.72, 'kopf': 1 / 8, 'bein': 0.56, 'schulter': ('rel', 0.90),
                'dick': 0.90, 'hand': 0.92, 'fuss': 0.92},                                      # schlank, feine Haende und Fuesse
-    'zwerg':  {'koerper': 'Regular', 'h': 1.35, 'kopf': 1 / 5, 'bein': 0.36, 'schulter': ('abs', 1.05),
+    'zwerg':  {'koerper': 'Regular', 'h': 1.35, 'kopf': 1 / 5, 'bein': 0.36, 'schulter': ('abs', 1.05), 'arm': 'mensch',
                'dick': 1.35, 'hals': 0.55, 'hand': 1.25, 'fuss': 1.05},                        # gedrungen, kurzer Hals, grosse Haende
     'huegel': {'koerper': 'Regular', 'h': 1.05, 'kopf': 1 / 6, 'bein': 0.49, 'schulter': ('rel', 1.00),
                'dick': 1.15, 'bauch': 1.2, 'hand': 1.0, 'fuss': 1.35},                         # rundlich, nicht breit; grosse Fuesse
     'ork':    {'koerper': 'Superhero', 'h': 1.85, 'schulter': ('abs', 1.20),
                'dick': 1.12, 'hals': 0.75, 'hand': 1.15},                                      # massig, kurzer dicker Hals
 }
+# Arm (Chef 09.12., 21:33 zum Zwerg im Hauptmenue: „als ob ihm eigentlich bloß die Beine abgeschnitten worden sind, weil seine Arme
+# auch so unendlich lang sind“): ohne Ziel behielt der Arm die Laenge des Menschen und wuchs mit dem Ganzen auf die Groesse, die Hand
+# des Zwergs hing bis unter das Knie. 'arm': 'mensch' = die haengende Hand reicht am Bein so weit hinab wie beim Menschen
+# (hand_am_bein: 0 Hueftgelenk, 1 Kniegelenk); eingestellt ueber die Laenge von Ober- und Unterarm, die Hand bleibt (Ziel 'hand')
+# ARM_HAENGT: in „Stehen“ haengt der Arm leicht abgespreizt und gebeugt, die Hand reicht 0,85 der gestreckten Laenge hinab (gemessen
+# am Menschen in Godot, tests/arm_volk.gd am 09.12.: Mann 0,572 m von 0,672 m, Frau 0,547 m von 0,642 m)
+ARM_HAENGT = 0.85
 # 431 Runde 4 (Chef 01.11., 20:3x, Archiv 431; 431b 02.11., 11:17): Merkmale aus merkmale.py (Form und Mass aus goblin.py),
 # am gekauften Kopf in der Ruhelage vor dem Formen der Knochen (die Masse dort sind die des Kaufkopfs, danach waechst alles mit)
 MERKMALE = {'elf': {'ohr': 'elf'}, 'huegel': {'ohr': 'huegel'}, 'ork': {'ohr': 'ork', 'hauer': 'ork'}}
@@ -184,6 +191,29 @@ def knochen_formen(arm, netze, e):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+def arm_mass(arm):
+    # an den Knochen in der Ruhelage (T-Pose): Arm = Schulter- bis Handgelenk, Hand = Handgelenk bis letztes Glied des Mittelfingers;
+    # haengend reicht die Hand bis Schultergelenk - ARM_HAENGT * (Arm + Hand)
+    B = arm.data.bones
+    L = lambda a, b: (B[a].head_local - B[b].head_local).length
+    Zm = lambda n: (B[n + '_l'].head_local.z + B[n + '_r'].head_local.z) / 2
+    a = L('upperarm_l', 'lowerarm_l') + L('lowerarm_l', 'hand_l')
+    hand = L('hand_l', 'middle_03_l')
+    schulter, huefte, knie = Zm('upperarm'), Zm('thigh'), Zm('calf')
+    return {'arm': a, 'hand': hand, 'schulter_z': schulter, 'huefte_z': huefte, 'knie_z': knie,
+            'hand_am_bein': (huefte - (schulter - ARM_HAENGT * (a + hand))) / (huefte - knie)}
+
+
+def arm_soll(z, m, mensch):
+    # Laenge des Arms, mit der die Hand am Bein so weit reicht wie beim Menschen; None: kein Ziel
+    if z.get('arm') != 'mensch' or not mensch: return None
+    return (m['schulter_z'] - m['huefte_z'] + mensch['hand_am_bein'] * (m['huefte_z'] - m['knie_z'])) / ARM_HAENGT - m['hand']
+
+
+def arm_stellen(e, m, soll):
+    if soll: e['arm'] = min(max(e['arm'] * soll / m['arm'], 0.3), 1.6)
+
+
 def ecken(netze):
     return [v.co.copy() for o in netze for v in o.data.vertices]
 
@@ -203,7 +233,8 @@ def messen(arm, netze):
             if st and st.group == gi.index and v.co.y < kopf.y - 0.02: kinn = min(kinn, v.co.z)
     huefte = (arm.data.bones['thigh_l'].head_local.z + arm.data.bones['thigh_r'].head_local.z) / 2 - sohle
     schulter = (arm.data.bones['upperarm_l'].head_local - arm.data.bones['upperarm_r'].head_local).length
-    return {'h': H, 'kopf': (scheitel - kinn) / H, 'bein': huefte / H, 'schulter': schulter, 'schulter_rel': schulter / H, 'sohle': sohle}
+    return {'h': H, 'kopf': (scheitel - kinn) / H, 'bein': huefte / H, 'schulter': schulter, 'schulter_rel': schulter / H, 'sohle': sohle,
+            **arm_mass(arm)}
 
 
 def auf_groesse(arm, alle, h_ist, sohle, h_soll):
@@ -284,8 +315,10 @@ def baue(volk, frau):
             art, k = z['schulter']
             s_ziel = ms['schulter'] * k if art == 'abs' else ms['schulter_rel'] * k * h_soll
             abw.append(abs(m['schulter'] * f / s_ziel - 1))
-        print('RUNDE %s %s %d: Kopf 1/%.2f Bein %.3f Schulter %.3f m (nach Groesse %.3f) Abweichung %s' % (
-            volk, 'frau' if frau else 'mann', runde, 1 / m['kopf'], m['bein'], m['schulter'], m['schulter'] * f, ['%.3f' % a for a in abw]))
+        a_soll = arm_soll(z, m, ms)
+        if a_soll: abw.append(abs(m['arm'] / a_soll - 1))
+        print('RUNDE %s %s %d: Kopf 1/%.2f Bein %.3f Schulter %.3f m (nach Groesse %.3f) Hand am Bein %.2f Abweichung %s' % (
+            volk, 'frau' if frau else 'mann', runde, 1 / m['kopf'], m['bein'], m['schulter'], m['schulter'] * f, m['hand_am_bein'], ['%.3f' % a for a in abw]))
         if abw and (beste is None or max(abw) < beste[0]): beste = (max(abw), dict(e))
         if not abw or max(abw) < 0.015: break
         if runde == 6:   # nicht eingelaufen: die beste Runde neu bauen
@@ -306,6 +339,7 @@ def baue(volk, frau):
             # 0,79-fach Schluesselbein gab 0,79-fach Breite; mit Hochzahl 2,5 schwang sie von Runde zu Runde weiter auf): Hochzahl 1
             e['schulter'] *= (s_ziel / (m['schulter'] * f))
             e['schulter'] = min(max(e['schulter'], 0.5), 2.2)
+        arm_stellen(e, m, a_soll)
     auf_groesse(arm, alle, m['h'], m['sohle'], h_soll)
     m2 = messen(arm, netze)
     for o in alle:
@@ -320,7 +354,7 @@ def baue(volk, frau):
     ms = MENSCH.get(frau)
     r = {'datei': name + '.glb', 'volk': VOLKSNAME[volk], 'frau': frau, 'koerper': z['koerper'], 'groesse_m': round(m2['h'], 3),
          'kopf_anteil': round(m2['kopf'], 4), 'kopf_1_durch': round(1 / m2['kopf'], 2), 'bein_anteil': round(m2['bein'], 3),
-         'schulter_m': round(m2['schulter'], 3),
+         'schulter_m': round(m2['schulter'], 3), 'hand_am_bein': round(m2['hand_am_bein'], 3),
          'schulter_gegen_mensch': round(m2['schulter'] / ms['schulter'], 3) if ms else 1.0,
          'schulter_rel_gegen_mensch': round(m2['schulter_rel'] / ms['schulter_rel'], 3) if ms else 1.0,
          'becken_m': round(arm.data.bones['pelvis'].head_local.z, 4),

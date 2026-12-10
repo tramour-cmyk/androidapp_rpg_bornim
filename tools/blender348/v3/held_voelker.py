@@ -230,8 +230,10 @@ def baue(volk, k, g, e, hk, ziel):
             art, kf = z['schulter']
             s_ziel = mensch['schulter'] * kf if art == 'abs' else mensch['schulter_rel'] * kf * h_soll
             abw.append(abs(m['schulter'] * f / s_ziel - 1))
-        print('RUNDE %s %s %d: Kopf 1/%.2f Bein %.3f Schulter %.3f Abweichung %s' % (volk, k, runde, 1 / m['kopf'], m['bein'],
-              m['schulter'] * f, ['%.3f' % a for a in abw]))
+        a_soll = VO.arm_soll(z, m, mensch)
+        if a_soll: abw.append(abs(m['arm'] / a_soll - 1))
+        print('RUNDE %s %s %d: Kopf 1/%.2f Bein %.3f Schulter %.3f Hand am Bein %.2f Abweichung %s' % (volk, k, runde, 1 / m['kopf'], m['bein'],
+              m['schulter'] * f, m['hand_am_bein'], ['%.3f' % a for a in abw]))
         if abw and (beste is None or max(abw) < beste[0]): beste = (max(abw), dict(e))
         if not abw or max(abw) < 0.015: break
         if runde == runden - 1:
@@ -245,6 +247,7 @@ def baue(volk, k, g, e, hk, ziel):
         if 'kopf' in z: e['kopf'] = min(max(e['kopf'] * (z['kopf'] / max(m['kopf'], 1e-3)) ** 1.15, 0.6), 2.2)
         if 'bein' in z: e['bein'] = min(max(e['bein'] * (z['bein'] / max(m['bein'], 1e-3)) ** 1.6, 0.3), 1.6)
         if s_ziel: e['schulter'] = min(max(e['schulter'] * (s_ziel / (m['schulter'] * f)), 0.5), 2.2)
+        VO.arm_stellen(e, m, a_soll)
     VO.auf_groesse(arm, alle, m['h'], m['sohle_figur'], h_soll)
     G = _G(probe[0], namen)
     for x in probe: alle.remove(x); bpy.data.objects.remove(x)
@@ -261,11 +264,12 @@ def baue(volk, k, g, e, hk, ziel):
     for me in [me for me in bpy.data.meshes if me.users == 0]: bpy.data.meshes.remove(me)   # sonst Leib_UNTERARM.001 (Godot: Name der Daten)
     hk.exportiere(os.path.join(ziel, name + '.glb'), [arm] + alle)
     r = {'groesse_m': round(m2['h'], 3), 'ziel_m': round(h_soll, 3), 'kopf_1_durch': round(1 / m2['kopf'], 2),
-         'bein_anteil': round(m2['bein'], 3), 'schulter_m': round(m2['schulter'], 3), 'sitz_ecken': n_sitz,
+         'bein_anteil': round(m2['bein'], 3), 'schulter_m': round(m2['schulter'], 3), 'hand_am_bein': round(m2['hand_am_bein'], 3),
+         'sitz_ecken': n_sitz,
          'kopf': hk.godot(QT.kopf_pos(arm)), 'dreiecke': hk.dreiecke([o for o in alle if o.type == 'MESH']),
          'netze': sorted(o.name for o in alle if o.type == 'MESH'), 'bilder_von': k}
     if hb: r['haut_bild'] = hb
-    print('HELDVOLK', name, json.dumps({x: r[x] for x in ('groesse_m', 'ziel_m', 'kopf_1_durch', 'bein_anteil', 'schulter_m', 'dreiecke')}))
+    print('HELDVOLK', name, json.dumps({x: r[x] for x in ('groesse_m', 'ziel_m', 'kopf_1_durch', 'bein_anteil', 'schulter_m', 'hand_am_bein', 'dreiecke')}))
     return r, e, G
 
 
