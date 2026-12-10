@@ -6702,18 +6702,19 @@ func rise() -> int:
 		var blende := float(sturz_regel.get("blende_s", 0.1))
 		_play(nm, blende)
 		var s: float = anim.get_animation(nm).length / float(tempo.get(nm, 1.0))
-		get_tree().create_timer(maxf(0.05, s - 0.2)).timeout.connect(func() -> void:
+		# erst am Ende der Bewegung in die Grundhaltung (vorher brach sie 0,2 s früher ab: die Hand drehte im Übergang 62° in einem Bild)
+		get_tree().create_timer(maxf(0.05, s - 0.03)).timeout.connect(func() -> void:
 			liegt_lage = ""
 			if not down:
 				if atem != null:
 					atem.tief_glatt = 0.0     # der Atem setzt weich wieder ein (atem.gd TIEF_S)
 					atem.active = true
 					atem.anstrengen(1.0)
-				_idle()
+				_play("SS_IdleCombat", float(sturz_regel.get("blende_stand_s", 0.2)))
 				if platz_nach_liegen != Vector3.INF:
 					glide_to(platz_nach_liegen)
 			platz_nach_liegen = Vector3.INF)
-		return int(s * 1000.0)
+		return int((s + float(sturz_regel.get("blende_stand_s", 0.2))) * 1000.0)
 	if kauf and not (anim and anim.has_animation("Aufstehen")):
 		_idle()     # 406 (Messung film_406: nach „steht auf“ blieb der Kaufheld in Stehen, ohne Schild oben, bis zum nächsten Zug)
 		return 0

@@ -17,13 +17,15 @@ const FPS := 30.0
 const ZELLE := 0.025
 const PUNKT_M := 0.03          # Abstand der Punkte auf den Kanten der Waffe
 const DURCHGAENGE := 5
-const NACH := 2               # Durchgänge zum Nachbessern nach dem letzten Glätten
+const NACH := 1               # Durchgänge zum Nachbessern nach dem letzten Glätten
 const BODEN_M := 0.03         # so hoch über dem Boden soll die Waffe bleiben
 const W_DREH := [2.0, 1.0, 0.3]     # Oberarm, Unterarm, Hand: Preis je rad²
 const W_ZEIT := 3.0
 const W_ZEIT_NACH := 25.0       # beim Nachbessern hängt ein Bild fest an seinen Nachbarn (sonst springt es)
 const GLATT := 2.5             # Bilder (Gauß)
 const GLATT_ENDE := 1.2
+const GLATT_NACH := 0.6        # nach dem Nachbessern noch einmal leicht glätten
+const RUHE := "SS_IdleCombat"  # das letzte Bild des Aufstehens hält die Arme wie die Grundhaltung (der Übergang dorthin bewegt sie dann kaum)
 
 var _posen := []
 var sk: Skeleton3D
@@ -128,6 +130,23 @@ func _run() -> void:
 			for i in N:
 				r.append(PackedFloat64Array([0, 0, 0, 0, 0, 0, 0, 0, 0]))
 			x.append(r)
+		var ende := []     # je Waffe: Drehungen des letzten Bilds, mit denen die Arme wie in der Grundhaltung stehen
+		var ruhe_an := anim.get_animation(RUHE) if anim.has_animation(RUHE) else null
+		var letzt_an: Animation = roh["Auf_" + lage]
+		for w in waffen:
+			var v := PackedFloat64Array([0, 0, 0, 0, 0, 0, 0, 0, 0])
+			if ruhe_an != null:
+				for k in 3:
+					var b := sk.find_bone(["upperarm", "lowerarm", "hand"][k] + String(w[4]))
+					var dq: Quaternion = _roh_dreh(letzt_an, b, letzt_an.length).inverse() * _roh_dreh(ruhe_an, b, 0.0)
+					var av := dq.get_axis() * dq.get_angle() if dq.get_angle() > 1e-6 else Vector3.ZERO
+					if dq.get_angle() > PI:
+						av = -dq.get_axis() * (TAU - dq.get_angle())
+					v[k * 3] = av.x; v[k * 3 + 1] = av.y; v[k * 3 + 2] = av.z
+			ende.append(v)
+			print("STURZRECHNEN %s %s: Ende wie %s, Drehung %.0f°/%.0f°/%.0f°" % [lage, w[0], RUHE, rad_to_deg(Vector3(v[0], v[1], v[2]).length()),
+				rad_to_deg(Vector3(v[3], v[4], v[5]).length()), rad_to_deg(Vector3(v[6], v[7], v[8]).length())])
+			x[ende.size() - 1][N - 1] = v
 		for durchgang in DURCHGAENGE + NACH:
 			var nach: bool = durchgang >= DURCHGAENGE     # Nachbessern: nur Bilder, die nach dem Glätten wieder stoßen, Nachbarn fest
 			k_nachbessern = nach
@@ -176,7 +195,10 @@ func _run() -> void:
 					k_hand0 = _hand(PackedFloat64Array([0, 0, 0, 0, 0, 0, 0, 0, 0])).origin
 					k_fest = 1.0 / (0.04 * 0.04) if (k_welt * k_hand0).y - boden < 0.15 else 1.0 / (0.3 * 0.3)
 					k_vor = (x_alt[wi][i - 1] if nach else x[wi][i - 1]) if i > 0 else null
-					k_nach = (x_alt[wi][i + 1] if nach else x[wi][i + 1]) if durchgang > 0 and i + 1 < N else null
+					k_nach = (x_alt[wi][i + 1] if nach else x[wi][i + 1]) if (durchgang > 0 or i + 1 == N - 1) and i + 1 < N else null
+					if i == N - 1:
+						rest += _stoss(jetzt)
+						continue     # das Ende steht fest
 					if nach and (i == 0 or _stoss(jetzt) <= 0.0):
 						continue
 					var best := jetzt
@@ -196,8 +218,8 @@ func _run() -> void:
 			print("STURZRECHNEN %s Durchgang %d: %d Bilder, Rest %.1f Punkte in Haut oder Boden, %d Rechnungen, %.0f s" % [lage, durchgang + 1, N, rest, rechnungen,
 				(Time.get_ticks_msec() - t0) / 1000.0])
 			for wi in waffen.size():
-				if durchgang < DURCHGAENGE:
-					x[wi] = _glaetten(x[wi], GLATT if durchgang < DURCHGAENGE - 1 else GLATT_ENDE)
+				x[wi] = _glaetten(x[wi], GLATT_NACH if durchgang >= DURCHGAENGE else (GLATT if durchgang < DURCHGAENGE - 1 else GLATT_ENDE))
+				x[wi][N - 1] = ende[wi]
 			var gs := 0.0
 			for wi in waffen.size():
 				for i in range(1, N):
