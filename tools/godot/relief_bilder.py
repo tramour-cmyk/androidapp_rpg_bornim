@@ -17,5 +17,5 @@ for name, q in d['quellen'].items():
     if max(im.size) > d['gross']:
         f = d['gross'] / max(im.size); im = im.resize((max(1, round(im.size[0] * f)), max(1, round(im.size[1] * f))), Image.LANCZOS)
     aus = os.path.join(ziel, name + '.bild')
-    im.save(aus, 'JPEG', quality=90)
+    im.save(aus, 'JPEG', quality=90, subsampling=0)   # volle Farbauflösung: die Farbkanäle sind hier Richtungen
     print('RELIEF', name, im.size, os.path.getsize(aus), 'Bytes')

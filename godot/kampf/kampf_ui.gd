@@ -1761,6 +1761,7 @@ func _draw_overlay() -> void:
 		tempo_rect = Rect2()
 		win_rect = Rect2()
 		lose_rect = Rect2()
+		mess_rects = []
 	else:
 		_draw_turns(sr)
 		_draw_bewegungen()
@@ -3297,6 +3298,7 @@ func _draw_switches(sr: Rect2) -> void:
 		tempo_rect = Rect2()
 		win_rect = Rect2()
 		lose_rect = Rect2()
+		mess_rects = []
 		return
 	var s := 40 * dp
 	# 1024 (Chef 12.11., 09:04, Wolfskampf Build 278: Schalterreihe halb vom Kasten verdeckt; schalter_1024): seit 992 ist die Szene
@@ -3356,9 +3358,9 @@ func _draw_switches(sr: Rect2) -> void:
 			overlay.draw_line(q.position, q.end, col, 2 * dp, true)
 			overlay.draw_line(Vector2(q.end.x, q.position.y), Vector2(q.position.x, q.end.y), col, 2 * dp, true)
 	# Chef 10.12., 19:43 („Da komme ich halt nie vom Kampfbildschirm aus in die Einstellungen“): die zwei Messschalter, die im Kampf
-	# wirken, als Zeichen wie im Reiter „Test“; goldener Rand = an. Tusche und Nebel der Welt gibt es im Kampfort nicht.
+	# wirken, R = Relief, S = Schatten; goldener Rand = an. Tusche und Nebel der Welt gibt es im Kampfort nicht.
 	var mi := 0
-	for z in [["◑", Relief.an], ["◐", not Testmodus.ohne_schatten]]:
+	for z: Array in [["R", Relief.an], ["S", not Testmodus.ohne_schatten]]:   # Buchstaben: ◑ und ◐ fehlen in der Kampfschrift
 		var mr := Rect2(links - (144 + 48 * mi) * dp, y, 48 * dp, 48 * dp)
 		mess_rects.append(mr)
 		var mb := Rect2(mr.position + Vector2(4, 4) * dp, Vector2(s, s))
