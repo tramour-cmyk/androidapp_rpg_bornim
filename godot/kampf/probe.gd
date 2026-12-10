@@ -542,7 +542,7 @@ func _schau() -> void:
 		lb.add_theme_font_size_override("font_size", fs)
 		var loop: bool = foes[0].anim.get_animation(nm).loop_mode != Animation.LOOP_NONE if foes[0].anim.has_animation(nm) else false
 		var warte := clampf(lang, 1.6, 2.4) if loop else clampf(lang + 0.3, 0.8, 3.0)
-		print("Schau %s: %.2f s, gezeigt %.2f s" % [nm, lang, warte])
+		print("Schau %s: %.2f s, gezeigt %.2f s, Bild %d" % [nm, lang, warte, Engine.get_process_frames()])
 		# 348.7 (Helfer 26.10., Film Lauf 118: beim Tod der Ratte blieben die Pfotenschatten stehen): die Figuren laufen hier
 		# ohne _process, die Pfotenschatten darum je Bild von Hand nachführen
 		var t_ende := get_tree().create_timer(warte)
