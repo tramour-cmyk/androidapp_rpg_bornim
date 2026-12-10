@@ -45,7 +45,7 @@ ARTEN = {'goblin': {
                   bew={'Stehen': 'Idle_Shield_Loop', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                        'Hieb': 'Sword_Regular_A', 'Hieb2': 'Sword_Light_C', 'Hieb3': 'Sword_Regular_C', 'Abwehr': 'Sword_Block',
                        'Ausweichen': 'Jog_Right_Loop', 'Ausweichen links': 'Jog_Left_Loop', 'Treffer': 'Hit_Shoulder_L',
-                       'Treffer2': 'Hit_Stomach', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Hit_Chest+Death01'}),
+                       'Treffer2': 'Hit_Stomach', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'}, tod_dreh={'Tod3': 90, 'Tod4': 90}),
     # Handbeil: der Kleine, Hagere mit der Kapuze, lauert tief, hackt von oben
     'kappe': dict(h=1.00, r='handaxe-rost', l='',
                   teile=['Male_Peasant_Body', 'Male_Peasant_Arms', 'Male_Ranger_Legs', 'Male_Peasant_Feet', 'Male_Ranger_Head_Hood',
@@ -56,7 +56,7 @@ ARTEN = {'goblin': {
                   bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Crouch_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                        'Hieb': 'Sword_Attack', 'Hieb2': 'Sword_Light_B', 'Hieb3': 'Sword_UpperCut', 'Abwehr': 'Dodge_Left',
                        'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Head',
-                       'Treffer2': 'Hit_Shoulder_R', 'Tod': 'Hit_Stomach+Death02', 'Tod2': 'Death02', 'Tod3': 'Death01'}),
+                       'Treffer2': 'Hit_Shoulder_R', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': -90, 'Tod4': -90}),
     # zwei Klingen: der Lange mit dem Hörnerhelm, sehnig, schnell, Stoffwams mit Schulterstück
     'helm': dict(h=1.18, r='scimitar-rost', l='dagger-rost',
                  teile=['Male_Knight_Body_Cloth', 'Male_Peasant_Arms', 'Male_Ranger_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Head_Horns',
@@ -67,7 +67,7 @@ ARTEN = {'goblin': {
                  bew={'Stehen': 'Sword_Idle', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                       'Hieb': 'Sword_Regular_B', 'Hieb2': 'Sword_Light_Combo', 'Hieb3': 'Sword_Dash', 'Abwehr': 'Sword_Block',
                       'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
-                      'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Hit_Chest+Death01', 'Tod3': 'Death02'}),
+                      'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': 90, 'Tod4': -90}),
 },
  # Späher: Kurzbogen links, die rechte Hand zieht die Sehne (gekaufte Bogenbewegungen der UAL2); leichter, hagerer als die Krieger
  'goblin_archer': {
@@ -83,7 +83,7 @@ ARTEN = {'goblin': {
                    bew={'Stehen': 'Idle_LookAround_Loop', 'Gehen': 'Crouch_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Spannen': 'Bow_Notch', 'Zielen': 'Bow_Aim_Neutral', 'Schuss': 'Bow_Shoot', 'Hieb': 'Kick', 'Abwehr': 'Dodge_Left',
                         'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
-                        'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Death01', 'Tod2': 'Hit_Stomach+Death02', 'Tod3': 'Death02'}),
+                        'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': -90, 'Tod4': -90}),
     # der Kleine mit dem Zopf: barhäuptig, flink, schießt schnell hintereinander
     'kappe': dict(h=0.98, r='', l='shortbow',
                   teile=['Male_Peasant_Body', 'Male_Ranger_Arms', 'Male_Peasant_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Acc_Scarf'],
@@ -94,7 +94,7 @@ ARTEN = {'goblin': {
                   bew={'Stehen': 'Bow_Aim_Down', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                        'Spannen': 'Bow_Notch', 'Zielen': 'Bow_Aim_Neutral', 'Schuss': 'Bow_RapidShoot_Loop', 'Hieb': 'Melee_Knee+Melee_Knee_Rec',
                        'Abwehr': 'Dodge_Right', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Head',
-                       'Treffer2': 'Hit_Stomach', 'Tod': 'Hit_Chest+Death01', 'Tod2': 'Death02', 'Tod3': 'Death01'}),
+                       'Treffer2': 'Hit_Stomach', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'}, tod_dreh={'Tod3': 90, 'Tod4': 90}),
     # der Alte mit dem Kamm: breit, Schulterstück, zielt lange
     'fell': dict(h=1.14, r='', l='shortbow',
                  teile=['Male_Knight_Body_Cloth', 'Male_Peasant_Arms', 'Male_Ranger_Legs', 'Male_Ranger_Feet_Boots', 'Male_Ranger_Acc_Pauldron',
@@ -105,7 +105,7 @@ ARTEN = {'goblin': {
                  bew={'Stehen': 'Idle_Loop', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                       'Spannen': 'Bow_Notch', 'Zielen': 'Bow_Aim_Neutral', 'Schuss': 'Bow_Shoot', 'Hieb': 'Melee_Hook+Melee_Hook_Rec',
                       'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Shoulder_R',
-                      'Treffer2': 'Hit_Chest', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Hit_Stomach+Death02'}),
+                      'Treffer2': 'Hit_Chest', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death01', 'Tod4': 'Death02'}, tod_dreh={'Tod3': -90, 'Tod4': 90}),
  },
  # Schamane: Stab mit Schädel links (Chef 26.10.: Hände getauscht), die Rechte zaubert (gekaufte Zaubergesten der UAL1); Augen grün
  'goblin_shaman': {
@@ -121,7 +121,7 @@ ARTEN = {'goblin': {
                       'Zauber': 'Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Exit',
                       'Zauber2': 'Spell_Double_Enter+Spell_Double_Shoot_Loop+Spell_Double_Shoot_Loop+Spell_Double_Exit',
                       'Hieb': 'Zombie_Scratch', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
-                      'Treffer': 'Hit_Chest', 'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Hit_Chest+Death01'}),
+                      'Treffer': 'Hit_Chest', 'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'}, tod_dreh={'Tod3': 90, 'Tod4': 90}),
     # der Wilde mit dem langen Haar (Zotteln lasen sich aus der Spielkamera als Klumpen): breit, Löwenschulter als Trophäe, tief gebückt
     'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.15, schaedel='Skull', schaedel_f=0.75, dunkel=0.5),
                  teile=['Male_Peasant_Body', 'Male_Wizard_Arms', 'Male_Peasant_Legs', 'Male_Peasant_Feet', 'Male_Noble_Acc_Pauldron_Lion',
@@ -133,7 +133,7 @@ ARTEN = {'goblin': {
                       'Zauber': 'Spell_Double_Enter+Spell_Double_Shoot_Loop+Spell_Double_Shoot_Loop+Spell_Double_Exit',
                       'Zauber2': 'Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Exit',
                       'Hieb': 'Melee_Hook+Melee_Hook_Rec', 'Abwehr': 'Dodge_Right', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
-                      'Treffer': 'Hit_Stomach', 'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Hit_Stomach+Death02', 'Tod2': 'Death01', 'Tod3': 'Death02'}),
+                      'Treffer': 'Hit_Stomach', 'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': -90, 'Tod4': -90}),
     # der Gehörnte: Robe, Hörnerhaube ohne Visier, Schal; der Größte der drei
     'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.7, schaedel='Skull_Top', schaedel_f=0.9, neig=25, dunkel=0.4),
                    teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Head_Horns',
@@ -145,7 +145,7 @@ ARTEN = {'goblin': {
                         'Zauber': 'Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Shoot+Spell_Simple_Exit',
                         'Zauber2': 'Spell_Double_Enter+Spell_Double_Idle_Loop+Spell_Double_Exit',
                         'Hieb': 'Kick', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
-                        'Treffer': 'Hit_Shoulder_R', 'Treffer2': 'Hit_Chest', 'Tod': 'Death02', 'Tod2': 'Hit_Chest+Death01', 'Tod3': 'Death01'}),
+                        'Treffer': 'Hit_Shoulder_R', 'Treffer2': 'Hit_Chest', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': 90, 'Tod4': -90}),
  }}
 KITS = ARTEN[ART][KIT]
 HAUT = KITS['haut']
@@ -518,6 +518,13 @@ bpy.context.view_layer.objects.active = ARM
 bpy.ops.object.transform_apply(location=True, rotation=False, scale=True)
 print('MASS %.2f m, Kopf %.2f m, Faktor %.3f' % (grenzen()[1], (P['oben'] - P['kinn_z']) * KOPF_F * s_, s_))
 
+# Wurzel aufrecht (Kopf nach oben): so ist ihre Ruhelage im Spiel ohne Drehung, und tod_1141 liest an ihr ab, wie weit der
+# Sterbende am Ende gekippt ist (wie bei goblin.py)
+bpy.context.view_layer.objects.active = ARM
+bpy.ops.object.mode_set(mode='EDIT')
+_eb = ARM.data.edit_bones['root']; _l = max(_eb.length, 0.05); _eb.tail = _eb.head + Vector((0.0, 0.0, _l)); _eb.roll = 0.0
+bpy.ops.object.mode_set(mode='OBJECT')
+
 # ---------------------------------------------------------------- (6) Bewegungen aus der gekauften Bibliothek auf unser Gerüst
 ual = importiere(finde('UAL1.glb', 'Library.Pro'))
 UA = next(o for o in ual if o.type == 'ARMATURE')
@@ -574,7 +581,7 @@ def uebertrage(q_name, z_name, bis=None, takt=1.0):     # q_name „A+B+C“: me
 
 
 # Chef 10.12., 20:16 zu Marthas Sichtung: „Tot geschleudert passt ja nicht so wirklich, weil so viel Kraft haben wir nicht“ (Hit_Knockback
-# nicht als Tod), Schildstoß „unspektakulär“: dritter Tod = Treffer und Fall hintereinander, Hieb2 mit Schild ein schneller Stich
+# nicht als Tod), Schildstoß „unspektakulär“: vier Tode wie beim Kobold (vornüber, rücklings, zur Seite gedreht: tod_dreh, tod_1141), Hieb2 mit Schild ein schneller Stich
 # Chef 14:46: mehrere Varianten für Angriff, Verteidigung, Sterben. Namen wie figur.gd sie kennt (Hieb, Treffer, Tod, Tod2,
 # Ausweichen …); weitere Varianten (Hieb2, Hieb3, Abwehr, Treffer2) liegen bereit, figur.gd spielt sie erst nach Abstimmung
 # Chef 10.12., 17:06: „Uniformität … Gleichtakt wollen wir definitiv nicht“: je Kit eigene Quellen (KITS bew) und eigener Takt
@@ -615,6 +622,22 @@ for q_, z_ in ZU:
     t_ = np.linspace(0, len(roh) - 1, n_ + 1)
     WEG[z_] = [[round(float(np.interp(t, range(len(roh)), roh[:, 0])), 4), round(float(np.interp(t, range(len(roh)), roh[:, 1])), 4)] for t in t_]
     print('WEG %s aus %s: %d Bilder, Ende %.2f m seitlich, %.2f m vor' % (z_, q_, len(WEG[z_]), WEG[z_][-1][0], WEG[z_][-1][1]))
+# Gänge ohne Wurzelweg in der Bibliothek (UAL2, z. B. Zombie_Walk): Weg aus dem Schritt gemessen, je Umlauf zweimal die Spanne,
+# die ein Fuß am Ort vor und zurück läuft, gleichmäßig über die Bilder
+for z_ in ('Gehen', 'Rennen', 'Zurück'):
+    if z_ in WEG or z_ not in BEWEGT: continue
+    ARM.animation_data.action = BEWEGT[z_][0]; n_ = BEWEGT[z_][1]; ys = []
+    for f in range(n_ + 1):
+        sc.frame_set(f); bpy.context.view_layer.update(); ys.append((ARM.matrix_world @ ARM.pose.bones['foot_l'].matrix).translation.y)
+    weit = 2.0 * (max(ys) - min(ys)) * (-1.0 if z_ == 'Zurück' else 1.0)
+    WEG[z_] = [[0.0, round(weit * f / n_, 4)] for f in range(n_ + 1)]
+    print('WEG %s gemessen am Fuß: %d Bilder, %.2f m vor' % (z_, n_ + 1, weit))
+# Gehtempo im Spiel (alte Goblins: 1,85 m/s mit tempo bis 2,2, aus goblin-info.json gerechnet): die Bewegung läuft im Spiel um
+# „tempo“ schneller (figur.gd _mps), höchstens 2,2 wie bisher, damit schleppende Gänge nicht hasten
+SPIEL = 1.5 * 0.88
+v_ = math.hypot(*WEG['Gehen'][-1]) / (BEWEGT['Gehen'][1] / FPS) * SPIEL
+TEMPO = {'Gehen': round(min(2.2, max(1.0, KITS.get('gang', 1.85) / v_)), 2)}
+print('TEMPO Gehen %.2f (ohne %.2f m/s im Spiel, Ziel %.2f)' % (TEMPO['Gehen'], v_, KITS.get('gang', 1.85)))
 for o in rm_ + ual: bpy.data.objects.remove(o)
 for a_ in list(bpy.data.actions):
     if a_.name not in BEWEGT and a_ is not griff_a: bpy.data.actions.remove(a_)
@@ -660,15 +683,16 @@ for z_, (a_, n_) in BEWEGT.items():
     if not z_.startswith('Tod'): continue
     ARM.animation_data.action = a_
     sc.frame_set(n_); bpy.context.view_layer.update()
-    kopf_ = (ARM.matrix_world @ ARM.pose.bones['Head'].matrix).translation
+    dreh_ = math.radians(KITS.get('tod_dreh', {}).get(z_, 0.0))     # seitlich fallen: der Sterbende dreht sich im Fallen weg
+    kopf_ = Matrix.Rotation(dreh_, 4, 'Z') @ (ARM.matrix_world @ ARM.pose.bones['Head'].matrix).translation
     hin = Vector((kopf_.x, kopf_.y, 0.0))
     if hin.length < 0.1: continue
     hin.normalize(); achse_ = Vector((0, 0, 1)).cross(hin)
     R0 = ARM.matrix_world @ ARM.data.bones['root'].matrix_local
     for f in range(n_ + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
-        Mb = ARM.matrix_world @ pbk.matrix
         g_ = f / max(n_, 1); g_ = g_ * g_ * (3 - 2 * g_)
+        Mb = Matrix.Rotation(dreh_ * g_, 4, 'Z') @ (ARM.matrix_world @ pbk.matrix)
         pbr.matrix = AWi @ (Matrix.Translation(R0.translation) @ Matrix.Rotation(math.radians(80.0) * g_, 4, achse_)
                             @ Matrix.Translation(-R0.translation) @ R0)     # um den eigenen Kopf der Wurzel: sie bleibt am Ort
         bpy.context.view_layer.update()
@@ -880,7 +904,6 @@ def dreh(achse, w):
 
 _gitter = sorted(((i, j) for i in range(-16, 17) for j in range(-16, 17)), key=lambda ij: ij[0] ** 2 + ij[1] ** 2)
 for z_, (a_, n_) in (BEWEGT.items() if WR else ()):
-    if z_.startswith('Tod'): continue     # im Liegen liegt die Waffe am Boden
     koerper_ = z_.startswith('Hieb') or z_ == 'Abwehr'
     ARM.animation_data.action = a_
     lage = []; wahl = []
@@ -945,12 +968,19 @@ drei = 0
 for o in bpy.data.objects:
     if o.type == 'MESH':
         o.data.calc_loop_triangles(); drei += len(o.data.loop_triangles)
-info = {'waffen': [], 'geruest': 'cc0', 'groesse_cm': round(grenzen()[1] * 100, 1), 'fps': FPS, 'weg': WEG, 'hieb': HIEB,
+info = {'waffen': [], 'geruest': 'cc0', 'groesse_cm': round(grenzen()[1] * 100, 1), 'fps': FPS, 'weg': WEG, 'tempo': TEMPO, 'hieb': HIEB,
         'dreiecke': drei, 'quellen': sorted(set(QUELLEN)), 'lizenz': 'Quaternius, CC0 1.0 (Lizenzdatei je Paket)'}
 for z_, (a_, n_) in BEWEGT.items():
     info[z_ + '_s'] = round(n_ / FPS, 3)
 for b_ in ARM.data.bones:     # Finger als „hand_…“ (spielname): figur.gd zählt sie sonst als Körper, durch den die Waffe geht
-    if b_.name != spielname(b_.name): b_.name = spielname(b_.name)
+    alt_n, neu_n = b_.name, spielname(b_.name)
+    if alt_n == neu_n: continue
+    b_.name = neu_n     # Blender zieht nur die Kurven der zugewiesenen Bewegung nach: die anderen von Hand
+    for a_ in bpy.data.actions:
+        for fc in [fc for la in a_.layers for st in la.strips for cb in st.channelbags for fc in cb.fcurves]:
+            if fc.data_path.startswith('pose.bones["%s"]' % alt_n):
+                fc.data_path = fc.data_path.replace('pose.bones["%s"]' % alt_n, 'pose.bones["%s"]' % neu_n)
+                if fc.group and fc.group.name == alt_n: fc.group.name = neu_n
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, '%s-%s.glb' % (ART, KIT)), export_format='GLB', export_animations=True,
                           export_animation_mode='ACTIONS', export_skins=True, export_apply=False, export_yup=True,
