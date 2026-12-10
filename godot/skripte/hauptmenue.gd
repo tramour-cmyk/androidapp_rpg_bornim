@@ -346,6 +346,7 @@ func titel() -> void:
 		var h: Dictionary = stand.get("held", {})
 		var ort := String(stand.get("ort", {}).get("karte", ""))
 		Ladebild.vorlade(ort, int(stand.get("zustand", {}).get("minuten", 0)))   # 4.5: Bild für „Weiter“ schon jetzt im Hintergrund lesen
+		Vorlader.starte(ort)   # Samuel: die Modelle des Orts nebenher lesen (vorlader.gd)
 		ort = ortsname(ort)
 		var p := int(stand["platz"])
 		var wk := [null]   # der Knopf selbst; ein Lambda fängt Werte, nicht spätere Zuweisungen
