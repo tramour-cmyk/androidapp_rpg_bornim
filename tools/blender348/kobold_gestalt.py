@@ -32,20 +32,27 @@ def zahl(name, vorgabe):
 
 
 # je Kit: Größe (m), Waffe rechts, links, Tracht (Farbe, auf die das Bild gezogen wird), Bart, Haar
+# Chef 10.12., 16:04: „die sollen vor allem nicht alle gleich ausschauen … Uniformität ist schlecht. Lebendig.“: je Kit eigene Statur
+# (dick: Rumpf quer; bein; kopf), Haltung (beug), Haut, Haar, Kopfform (form: Regler aus kopf.py, über FORM gelegt), Tracht, Waffen
 KITS = {
-    'kappe':  dict(h=0.84, r='spear-rost', l='', tracht=0x2E2A22, bart='Hair_Beard', haar='Hair_Balding'),
-    'schild': dict(h=0.80, r='spear-rost', l='round_shield-grob', tracht=0x262C24, bart='Hair_MuttonChops', haar='Hair_Balding'),
-    'fell':   dict(h=0.87, r='dagger-kobold', l='', tracht=0x33261F, bart='Hair_Beard', haar=''),
+    'kappe':  dict(h=0.85, r='spear-rost', l='', tracht=0x2E2A22, bart='Hair_Beard', haar='kapuze', dick=0.92, bein=0.60, kopf=1.5,
+                   beug='2,3,3,0,-6', haut=0x5E5846, haarfarbe=0x77736A, form={}),
+    'schild': dict(h=0.78, r='spear-rost', l='round_shield-grob', tracht=0x262C24, bart='Hair_MuttonChops', haar='Hair_Balding',
+                   dick=1.18, bein=0.55, kopf=1.4, beug='0,2,2,0,-4', haut=0x545A44, haarfarbe=0x3E3A34,
+                   form=dict(breite=0.08, kiefer=0.15, nase=0.3, ohren=0.7, laenge=0.05, kinn=0.004)),
+    'fell':   dict(h=0.89, r='dagger-kobold', l='', tracht=0x3A2620, bart='Hair_Moustache', haar='', dick=0.85, bein=0.66, kopf=1.6,
+                   beug='6,9,9,-6,-16', haut=0x6A6258, haarfarbe=0x6A5A48, form=dict(nase=0.75, kinn=0.02, ohren=1.5, laenge=0.30)),
 }[KIT]
-HAUT = int(os.environ.get('KHAUT', '0x5E5846'), 16)     # steingrau mit Oliv (Entwurf A, Gesicht vom Chef für gut befunden)
-HAAR = int(os.environ.get('KHAAR', '0x6A665A'), 16)     # schmutzig grau
+HAUT = KITS['haut']     # steingrau mit Oliv (Entwurf A, Gesicht vom Chef für gut befunden)
+HAAR = KITS['haarfarbe']     # schmutzig grau
 AUGE = 0xD89A20                                         # bernstein
 FORM = dict(K.FORMEN['hager'])
 FORM.update(nase=zahl('KNASE', 0.55), hoecker=0.012, nasenbreite=0.25, spitze=0.006, ohren=zahl('KOHR', 1.1), brauen=0.012,
             augen_gross=zahl('KAUGE', 0.5), augen_tief=0.003, bdick=0.8, bwinkel=0.006, kinn=0.012, laenge=0.22)
+FORM.update(KITS['form'])
 # Anteile (Pose, dann als Ruhelage gesetzt): Bein lang und dick, Rumpf, Kopf, Hand; gebückt (Grad je Rückenknochen)
-BEIN_L, BEIN_D, RUMPF, KOPF_F, HAND_F = zahl('KBEIN', 0.60), 0.85, 0.85, zahl('KKOPF', 1.5), 1.2
-BEUGE = [float(x) for x in os.environ.get('KBEUG', '2,3,3,0,-6').split(',')]     # spine_01..03, neck_01, Head
+BEIN_L, BEIN_D, RUMPF, KOPF_F, HAND_F, DICK = KITS['bein'], 0.85 * KITS['dick'], 0.85, KITS['kopf'], 1.2, KITS['dick']
+BEUGE = [float(x) for x in KITS['beug'].split(',')]     # spine_01..03, neck_01, Head
 QUELLEN = []
 
 
@@ -111,12 +118,18 @@ for o in kt:
     if o not in (KOPF, AUGEN): bpy.data.objects.remove(o)
 HAARE = []
 for n in (KITS['bart'], 'Hair_Moustache' if KITS['bart'] == 'Hair_Beard' else '', KITS['haar'], 'Eyebrows_Thick'):
-    if not n: continue
+    if not n or n == 'kapuze': continue
     ht = importiere(finde(n + '.gltf', 'Rigged to Head Bone'))
     h = next(o for o in ht if o.type == 'MESH')
     for o in ht:
         if o is not h: bpy.data.objects.remove(o)
     HAARE.append(h)
+if KITS['haar'] == 'kapuze':     # Chef 10.12., 16:02: „Halbglatze oder Kapuze … Die müssen nicht alle gleich ausschauen“: Kapuze der gekauften
+    rt = importiere(finde('Male_Ranger.gltf', 'Outfits'))     # Waldläufertracht
+    KAPUZE = next(o for o in rt if o.name.startswith('Male_Ranger_Head_Hood'))
+    for o in rt:
+        if o is not KAPUZE: bpy.data.objects.remove(o)
+    HAARE.append(KAPUZE)
 for o in [KOPF, AUGEN] + HAARE:
     an_ruestung(o, ARM)
 # wie Grak: Kopf, Hals und Brustansatz behalten; was die Tracht deckt, fällt weg, was durchstäche, rückt 4 mm unter den Stoff
@@ -266,7 +279,8 @@ for o in [KOPF] + list(T.values()):
         elif m.name.startswith('MI_Peasant'): umfaerben(o, i, 'tracht', faerbe_tracht)
 umfaerben(AUGEN, 0, 'auge', faerbe_auge, 256)
 for h in HAARE:
-    umfaerben(h, 0, 'haar', lambda a: schmutz(auf_farbe(a, HAAR, 1.7), 0.5, 11), 512)
+    if h.name.startswith('Male_Ranger'): umfaerben(h, 0, 'kapuze', lambda a: schmutz(auf_farbe(a, 0x2A2620, 0.5, 0.15), 0.7, 5))
+    else: umfaerben(h, 0, 'haar', lambda a: schmutz(auf_farbe(a, HAAR, 1.7), 0.25, 11), 512)
 # nur das Farbbild ins Spiel (der Toon-Shader liest keine Normalen, Rauheit, ORM)
 for m in bpy.data.materials:
     if not m.node_tree: continue
@@ -285,7 +299,7 @@ for s in 'lr':
     PB['thigh_' + s].scale = (BEIN_D, BEIN_L, BEIN_D)
     PB['clavicle_' + s].scale = (1 / RUMPF,) * 3
     PB['hand_' + s].scale = (HAND_F,) * 3
-PB['spine_01'].scale = (RUMPF,) * 3
+PB['spine_01'].scale = (RUMPF * DICK, RUMPF, RUMPF * DICK)
 PB['Head'].scale = (KOPF_F / RUMPF,) * 3
 bpy.context.view_layer.update()
 
