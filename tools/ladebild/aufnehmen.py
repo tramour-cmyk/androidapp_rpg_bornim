@@ -5,7 +5,7 @@ Voraussetzung: Spiel mit Kaufmodellen am Rechner gebaut (tools/godot/bau_am_rech
 
   python3 tools/ladebild/aufnehmen.py <ordner> [--nur=name,…]
       nimmt alle Ansichten aus tools/ladebild/ansichten.json auf (Ansichten mit "tag": true auch bei Tag als <name>_tag),
-      legt <ordner>/<name>.png ab und je Ort eine Übersicht <ordner>/uebersicht_<ort>.jpg
+      legt <ordner>/<name>.png ab und Tafeln mit je 2x2 Bildern <ordner>/tafel_NN.jpg
   python3 tools/ladebild/aufnehmen.py --einbauen <ordner> [--ohne=name,…]
       schreibt die Bilder als godot/daten/ladebild/<name>.bild (JPEG) und die Ansichten je Ort in godot/daten/ladebild.json "orte"
       ({name, kachel, tag}); das Spiel wählt daraus die Ansichten nahe der Kachel des Spielstands (ladebild.gd namen)
@@ -40,24 +40,27 @@ def aufnehmen(aus, nur):
     uebersicht(aus)
 
 
-def uebersicht(aus):
-    """je Ort ein Blatt: alle Bilder mit Namen darunter, Nacht und Tag nebeneinander"""
-    schrift = ImageFont.truetype(SCHRIFT, 22)
+def uebersicht(aus, markiert=()):
+    """Tafeln mit je 2x2 Bildern, Namen darunter (Chef 10.12., 20:20: „maximal 2 auf 2“); markierte Namen rot"""
+    schrift = ImageFont.truetype(SCHRIFT, 30)
+    for f in os.listdir(aus):
+        if f.startswith(("uebersicht_", "tafel_")):
+            os.remove(os.path.join(aus, f))
     orte = {}
     for a in ansichten():
         orte.setdefault(a["ort"], []).extend(namen_von(a))
-    for ort, l in orte.items():
-        da = [n for n in l if os.path.exists(os.path.join(aus, n + ".png"))]
-        if not da:
-            continue
-        b, h, sp = 360, 400, 4
-        blatt = Image.new("RGB", (sp * (b + 8) + 8, ((len(da) + sp - 1) // sp) * (h + 40) + 8), (0, 0, 0))
+    da = [n for l in orte.values() for n in l if os.path.exists(os.path.join(aus, n + ".png"))]
+    b, h, sp = 540, 600, 2
+    for t in range(0, len(da), 4):
+        blatt = Image.new("RGB", (sp * (b + 8) + 8, 2 * (h + 50) + 8), (0, 0, 0))
         z = ImageDraw.Draw(blatt)
-        for i, n in enumerate(da):
-            x, y = 8 + (i % sp) * (b + 8), 8 + (i // sp) * (h + 40)
+        for i, n in enumerate(da[t:t + 4]):
+            x, y = 8 + (i % sp) * (b + 8), 8 + (i // sp) * (h + 50)
             blatt.paste(Image.open(os.path.join(aus, n + ".png")).convert("RGB").resize((b, h)), (x, y))
-            z.text((x + 4, y + h + 6), n, font=schrift, fill=(217, 178, 90))
-        blatt.save(os.path.join(aus, "uebersicht_%s.jpg" % ort), quality=88)
+            rot = n in markiert
+            z.text((x + 4, y + h + 8), "%d  %s" % (t + i + 1, n) + ("  (Wackelkandidat)" if rot else ""), font=schrift,
+                   fill=(220, 60, 50) if rot else (217, 178, 90))
+        blatt.save(os.path.join(aus, "tafel_%02d.jpg" % (t // 4 + 1)), quality=88)
 
 
 def einbauen(aus, ohne):

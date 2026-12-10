@@ -206,26 +206,6 @@
    "tiere": false
   },
   {
-   "name": "wald_teich",
-   "ort": "forest",
-   "kachel": [
-    7,
-    13
-   ],
-   "auge": [
-    7.0,
-    1.0,
-    12.6
-   ],
-   "blick": [
-    3.0,
-    0.3,
-    14.8
-   ],
-   "nebel": false,
-   "tag": true
-  },
-  {
    "name": "tiefer_wald_teich",
    "ort": "deep_forest",
    "kachel": [
@@ -307,63 +287,6 @@
     28.5,
     2.0,
     5.0
-   ],
-   "tag": true
-  },
-  {
-   "name": "dorf_aeltester",
-   "ort": "village",
-   "kachel": [
-    5,
-    21
-   ],
-   "auge": [
-    7.5,
-    1.5,
-    23.5
-   ],
-   "blick": [
-    5.0,
-    2.0,
-    20.0
-   ],
-   "tag": true
-  },
-  {
-   "name": "dorf_nordtor",
-   "ort": "village",
-   "kachel": [
-    17,
-    2
-   ],
-   "auge": [
-    17.5,
-    1.5,
-    5.0
-   ],
-   "blick": [
-    17.5,
-    1.5,
-    0.0
-   ],
-   "tag": true
-  },
-  {
-   "name": "dorf_platz",
-   "ort": "village",
-   "kachel": [
-    15,
-    14
-   ],
-   "auge": [
-    13.0,
-    1.5,
-    16.0
-   ],
-   "blick": [
-    18.0,
-    1.0,
-    12.0
    ],
    "tag": true
   },
@@ -494,25 +417,6 @@
    "tiere": false
   },
   {
-   "name": "wald_eingang",
-   "ort": "forest",
-   "kachel": [
-    9,
-    29
-   ],
-   "auge": [
-    9.5,
-    1.5,
-    31.0
-   ],
-   "blick": [
-    10.0,
-    1.0,
-    25.0
-   ],
-   "tag": true
-  },
-  {
    "name": "wald_hoehle",
    "ort": "forest",
    "kachel": [
@@ -589,26 +493,6 @@
    "himmel": false,
    "tiere": false,
    "belichtung": 1.35
-  },
-  {
-   "name": "hoehle_krogg",
-   "ort": "cave",
-   "kachel": [
-    16,
-    10
-   ],
-   "auge": [
-    17.0,
-    1.5,
-    14.0
-   ],
-   "blick": [
-    16.0,
-    1.0,
-    8.0
-   ],
-   "himmel": false,
-   "tiere": false
   },
   {
    "name": "hoehle_lyra",
