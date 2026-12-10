@@ -5,18 +5,24 @@
     python3 tools/figuren.py --luecken        # nur die Lücken (Klang, Bewegung, Handlung, Aussehen unter drei, Chef 08.11.)
     python3 tools/figuren.py --pruefen DATEI  # Exit 1, wenn der Abschnitt in DATEI (LISTE-FIGUREN.md) veraltet ist
     python3 tools/figuren.py --modelle DIR    # dazu Bewegungen aus gebauten Modellen (*.glb, *.bin in DIR, Kampfbau)
+    python3 tools/figuren.py --katalog DATEI  # Figurenkatalog fürs Spiel (4.4.2) als JSON schreiben (Bau: godot/daten/figuren.json)
+    python3 tools/figuren.py --katalog-luecken  # was dem Katalog fehlt (Hintergrund, Modell, Stimme)
 
 Keine eigene Datendatei (649b: „keine neue Datei, die still veraltet“): das Werkzeug liest nur, was das Spiel schon liest.
 Art und Name: werte.json „kennungen“ (Quelle seit 870.3/1385); Werte: „monster“; Regeln und Beute: „monsterregeln“;
 Handlungen: „absichten“ „je_art“; Begleiter: „merkmale“ „rudel“; Klänge: kampfklang.json und die Dateien in
 daten/klang/sfx (je Anlass die Zahl der Fassungen); Auftritt: karten.json „begegnungen“ (Karte, Tag/Nacht, Anteil);
 Kampfgruppe: aufruf.gd gegner() (Aufstellung je Kartengruppe); Aussehen: Felle aus der Tabelle, Kits aus figur.gd;
-Bewegungen: Animationen der Modelle (Karte: godot/tiere/*.glb; Kampf: --modelle, die Modelle baut erst der Kampfbau).
+Bewegungen: Animationen der Modelle (Karte: godot/tiere/*.glb; Kampf: --modelle, die Modelle baut erst der Kampfbau; godot/tiere sind nur Anschau-Tiere im Test-APK, spiel.gd tiere_an_aus).
 Kampf (2188.1, Regelseite 2188, Chef 02.12., 12:30, 13:14): je Figur aus werte.json „arena“ Form (kapsel_je_art), Höhe
 (hoehe_je_art; Held und Söldner hoehe_volk), Sichtfeld (sicht_grad, kopf_drehen_grad), Angriffe (angriffe_je_art, angriffsarten),
 Fernangriff (fern_je_art, schussweite_je); gemessene Reichweite je Figur (reichweite_je_figur) vor dem Startwert; die Ebene
 liest nur dort.
-Ändert nichts im Spiel. Build 2 (Code liest aus der Tabelle) wartet auf das neue Gegnerverhalten (1589, 1605).
+Figurenkatalog fürs Spiel (4.4.2, Profil Kataloge; Chef 09.12., 19:31 „alle konsolidiert an einer Stelle“): --katalog schreibt
+Monster und Leute in eine Datei, aus der das Spiel liest (godot/regeln/figurenkatalog.gd; später das Bestiarium, Chef 10.12.,
+11:58, 12:38). Was nur dort steht (Hintergrund [428]), liegt in tools/figuren/figuren.json; Leute aus kartenblatt.json
+„leute“ und karten.json (Ort), Stimme wie ruf.gd aus tools/blender348/v3/leute.json, Gebiet = jede Karte außer Innenräumen.
+Ändert nichts am übrigen Spiel. Build 2 (Code liest aus der Tabelle) wartet auf das neue Gegnerverhalten (1589, 1605).
 """
 import json
 import re
@@ -33,6 +39,10 @@ AUFRUF = WURZEL / "godot/kampf/aufruf.gd"
 FIGUR = WURZEL / "godot/kampf/figur.gd"
 MARS = WURZEL / "godot/regeln/mars.gd"
 TIERE = WURZEL / "godot/tiere"
+QUELLE = WURZEL / "tools/figuren/figuren.json"
+BLATT = WURZEL / "godot/daten/kartenblatt.json"
+LEUTE = WURZEL / "tools/blender348/v3/leute.json"
+LEUTE_GD = WURZEL / "godot/skripte/leute.gd"
 
 ANFANG = "<!-- figuren.py: Anfang (erzeugt, nicht von Hand ändern; python3 tools/figuren.py) -->"
 ENDE = "<!-- figuren.py: Ende -->"
@@ -102,6 +112,11 @@ def klangzahl():
         if m:
             zahl[m.group(1)] = zahl.get(m.group(1), 0) + 1
     return zahl
+
+
+def klangdateien(stamm):
+    """Dateien <stamm>_<n>.ogg|wav|mp3 in daten/klang/sfx, sortiert."""
+    return sorted(f.name for f in SFX.iterdir() if re.fullmatch(re.escape(stamm) + r"_\d+\.(ogg|wav|mp3)", f.name)) if SFX.exists() else []
 
 
 def zahl(x):
@@ -264,7 +279,348 @@ def seite(figuren, modelle=False, quelle=None):
     return "\n".join(z) + "\n"
 
 
+def gebiet_von(blatt, karten):
+    """Karte -> Gebiet: jede Karte außer Innenräumen (karten.json „art“ INTERIOR) ist ein Gebiet; ein Innenraum gehört zur
+    Karte darüber (kartenblatt.json „karten“ „oben“)."""
+    kb = blatt["karten"]
+    aus = {}
+    for k in karten:
+        g = k
+        while karten.get(g, {}).get("art") == "INTERIOR" and kb.get(g, {}).get("oben"):
+            g = kb[g]["oben"]
+        aus[k] = g
+    return aus
+
+
+def stimme_person(p):
+    """Wie ruf.gd stimme(): Kind (klein), Frau, Mann; leer, wenn leute.json die Person nicht kennt."""
+    if not isinstance(p, dict):
+        return ""
+    if p.get("kind") or float(p.get("groesse", 1.0)) < 0.8:
+        return "hail_child"
+    return "hail_woman" if p.get("sex", "m") == "w" else "hail_man"
+
+
+KERBE = WURZEL / "godot/regeln/kerbe.gd"
+BLENDER = WURZEL / "tools/blender348"
+# Felle der gebauten Körper: Körper -> (Bauskript, Name der Tabelle); die Namen liest das Werkzeug dort (Prüfer A 10.12.)
+FELLE_BAU = {"giant_spider": ("kaufspinne.py", "HAEUTE"), "ghoul": ("kaufgrabhund.py", "HAEUTE")}
+
+
+def pruefe(treffer, was):
+    """Fund im Spielcode, den der Katalog liest; fehlt er (umbenannt, umgebaut), bricht das Werkzeug ab statt still leer zu
+    liefern (Prüfer D 10.12.)."""
+    if not treffer:
+        raise SystemExit("figuren.py: %s nicht gefunden; Werkzeug an den Code anpassen" % was)
+    return treffer
+
+
+def py_schluessel(datei, name, bedingung=None):
+    """Schlüssel der Tabelle [name] = {…} in einem Bauskript (erste Ebene); mit [bedingung] die Tabelle im Block danach."""
+    text = (BLENDER / datei).read_text(encoding="utf-8")
+    if bedingung:
+        text = text[text.find(bedingung):]
+    m = re.search(r"^\s*%s = \{\n(.*?)^\s*\}" % re.escape(name), text, re.M | re.S)
+    return re.findall(r"^\s*'([a-z_]+)':", m.group(1), re.M) if m else []
+
+
+def kauftier_felle():
+    """tools/blender348/kauftier.py TIERE: Tier -> Felle (Schlüssel von 'felle')."""
+    text = (BLENDER / "kauftier.py").read_text(encoding="utf-8")
+    aus, tier = {}, None
+    for z in text[text.find("TIERE = {"):].splitlines()[1:]:
+        if z.startswith("}"):
+            break
+        m = re.match(r"\s{4}'([a-z_]+)': \{", z)
+        if m:
+            tier = m.group(1)
+        m = re.search(r"'felle': \{(.*?)\}", z)
+        if m and tier:
+            aus[tier] = re.findall(r"'([a-z]+)':", m.group(1))
+    return aus
+
+
+def koerper_je_art(aufruf_text, fig_text, konst, aufst, art_von):
+    """aufruf.gd gegner(): Kennung -> Körper, den der Kampf lädt (Figur.ersatz_art je Gruppe; Wölfe kaufwolf, sobald gebaut;
+    Grimmzahn eigenes Modell dire_wolf); ohne Ersatz die Kennung selbst."""
+    m = re.search(r"Figur\.ersatz_art = \{(.*?)\}\.get", aufruf_text)
+    pruefe(m, "aufruf.gd Figur.ersatz_art")
+    ersatz = {}
+    for g, a in re.findall(r'"([A-Z0-9]+)":\s*([A-Za-z_."]+)', m.group(1) if m else ""):
+        ersatz[g] = konst.get(a.split(".", 1)[1], a) if a.startswith("Figur.") else a.strip('"')
+    m = re.search(r'if foe in \[(.*?)\] and FileAccess\.file_exists\("res://kampf/daten/kaufwolf', aufruf_text)
+    pruefe(m, "aufruf.gd kaufwolf-Gruppen")
+    wolfgruppen = re.findall(r'"([A-Z0-9]+)"', m.group(1)) if m else []
+    aus = {}
+    for g, glieder in aufst.items():
+        k = art_von.get(g) or (glieder[0] if len(set(glieder)) == 1 else "")
+        if not k:
+            continue
+        if g in ersatz:
+            aus.setdefault(k, ersatz[g])
+        elif g in wolfgruppen and k == "wolf":
+            aus[k] = "kaufwolf"
+    aus.setdefault("dire_wolf", "dire_wolf")
+    return aus
+
+
+def felle_je_koerper(koerper, k, fig_text):
+    """Aussehen (Felle oder Kits) des Körpers, aus der Quelle, die das Modell baut oder lädt."""
+    ersatz = dict(re.findall(r'"([a-z_]+)": \[([^\]]*)\]', re.search(r"^const ERSATZ_FELLE := \{(.*?)\}$", fig_text, re.M | re.S).group(1)))
+    if koerper.startswith("kauf_"):
+        return kauftier_felle().get(koerper[5:], [])
+    if koerper in ersatz and koerper != "boar":
+        return re.findall(r'"([^"]+)"', ersatz[koerper])
+    if koerper == "dire_wolf":
+        return py_schluessel("wolf.py", "COATS", "if ART == 'dire_wolf'")
+    if koerper in FELLE_BAU:
+        return py_schluessel(*FELLE_BAU[koerper])
+    if k in KITS:
+        return gd_liste(fig_text, KITS[k])
+    return []
+
+
+def kerben_handlungen(w):
+    """Handlungen im Kerbensystem (kerbe.gd planen(), werte.json „kerbe“ „an“): je Artname die Züge aus den Zweigen
+    „art == …“ (auch aus einer dort gerufenen Funktion, etwa _grak_waehlt); „allein“ = der Zweig fragt nur nach der Art, die
+    übrigen Zweige erreicht die Art nie. Dazu anspringen (werte.json „kerbe“ „anspringen_arten“)."""
+    text = KERBE.read_text(encoding="utf-8")
+
+    def rumpf(name):
+        r = text[text.find("func %s(" % name):]
+        return r[:r.find("\nfunc ", 10)]
+
+    zuege = lambda s: [x for a in re.findall(r'p\.art = "([a-z]+)"(?: if p\.gross else "([a-z]+)")?', s) for x in a if x]
+    je, allein, arten = {}, set(), []
+    for z in rumpf("planen").splitlines():
+        m = re.match(r"\t\t(?:el)?if (.*):\s*(#.*)?$", z)
+        if m:
+            arten = re.findall(r'art == "([^"]+)"', m.group(1))
+            if arten and re.fullmatch(r'art == "[^"]+"', m.group(1).strip()):
+                allein.update(arten)
+            for f in re.findall(r"(_[a-z_]+)\(g, p\)", m.group(1)):
+                for n in arten:
+                    je.setdefault(n, [])
+                    je[n] += [x for x in zuege(rumpf(f)) if x not in je[n]]
+        elif re.match(r"\t\telse", z):
+            arten = []
+        for n in arten:
+            je.setdefault(n, [])
+            je[n] += [x for x in zuege(z) if x not in je[n]]
+    for n, x in re.findall(r'\t\t\t+if [^\n]*art == "([^"]+)"[^\n]*:\n\t+p\.art = "([a-z]+)"', rumpf("planen")):   # tiefer, etwa Kroggs Prankenhieb
+        je.setdefault(n, [])
+        if x not in je[n]:
+            je[n].append(x)
+    return je, allein, w.get("kerbe", {}).get("anspringen_arten", [])
+
+
+def katalog(figuren=None):
+    """Figurenkatalog fürs Spiel: Gebiete in Reihenfolge der Karten, Reiter monster und leute (je Kennung)."""
+    figuren = figuren if figuren is not None else sammeln()
+    w = lade(WERTE)
+    q = lade(QUELLE)
+    karten = lade(KARTEN)["karten"]
+    blatt = lade(BLATT)
+    leute = lade(LEUTE)
+    zu = gebiet_von(blatt, karten)
+    reihe = [k for k in karten if zu.get(k, k) == k]
+    gebiete = [{"id": k, "de": karten[k]["name"]["de"], "en": karten[k]["name"]["en"]} for k in reihe]
+    # wo jemand steht: Kennung -> Karten (karten.json „leute“; Bosse als „monster:<kennung>“)
+    steht = {}
+    for kn, kv in karten.items():
+        for p in kv.get("leute") or []:
+            a = p.get("aussehen", "")
+            steht.setdefault(a[8:] if a.startswith("monster:") else p["id"], []).append(kn)
+    fig = FIGUR.read_text(encoding="utf-8")
+    auf = AUFRUF.read_text(encoding="utf-8")
+    konst = gd_konstanten(MARS.read_text(encoding="utf-8"))
+    konst.update(gd_konstanten(fig))
+    aufst, art_von = aufstellungen(auf, konst)
+    koerper_von = koerper_je_art(auf, fig, konst, aufst, art_von)
+    kerbe_an = bool(w.get("kerbe", {}).get("an"))
+    kerb_je, kerb_allein, springen = kerben_handlungen(w)
+    m = re.search(r"^const WISSEN_GEGEN := \{(.*?)^\}", MARS.read_text(encoding="utf-8"), re.M | re.S)
+    pruefe(m, "mars.gd WISSEN_GEGEN")
+    wissen = {a: {"de": de, "en": en} for a, de, en in re.findall(r'"([a-z_]+)": \["([^"]+)", "([^"]+)"\]', m.group(1) if m else "")}
+    rudel = w.get("merkmale", {}).get("rudel", {})
+    begleiter = {}
+    for g, a in (("RUDEL", "Jungwolf"), ("GRIMM", "Leibwache")):
+        k_ = next((k for k, t_ in w["kennungen"].items() if not k.startswith("_") and t_.get("kartengruppe") == g), "dire_wolf" if g == "GRIMM" else "")
+        if k_ and a in rudel:
+            begleiter[k_] = {"art": a, **{x: v for x, v in rudel[a].items() if not x.startswith("_")}}
+    for c, k_, feld in (("LEITWOLF", "wolf", "anfuehrer"), ("JUNGWOLF", "wolf", "name")):   # Namen im Rudelkampf (aufruf.gd)
+        m = re.search(r'^const %s := \{"de": "([^"]+)", "en": "([^"]+)"' % c, auf, re.M)
+        if m and k_ in begleiter:
+            begleiter[k_][feld] = {"de": m.group(1), "en": m.group(2)}
+    # Prüfer C 10.12.: manche Sonderregel in werte.json führt kein Spielcode aus; sonder_im_code sagt, ob der Code sie kennt
+    spielcode = "\n".join(x.read_text(encoding="utf-8") for x in (WURZEL / "godot").rglob("*.gd") if "/tests/" not in str(x))
+    monster = {}
+    for f in figuren:
+        k = f["kennung"]
+        w_ = f["werte"]
+        orte = [kn for kn in karten if any(a == k for z in ("tabelle", "nacht") for a, _ in (karten[kn].get("begegnungen") or {}).get(z) or [])]
+        orte += [kn for kn in steht.get(k, []) if kn not in orte]
+        geb = sorted({zu.get(o, o) for o in orte}, key=reihe.index)
+        sw = w_.get("schwaeche") or {}
+        mr = f["regeln"]
+        koerper = koerper_von.get(k, k)
+        name_art = w["kennungen"][k].get("art", "")
+        grund = ["schuss", "anlegen"] if w_.get("art", "nah") != "nah" else ["schlag"]
+        hand = list(kerb_je.get(name_art, []))
+        hand += [] if name_art in kerb_allein else [x for x in grund if x not in hand]
+        hand = hand if kerbe_an else f["handlungen"]
+        if kerbe_an and name_art in springen:
+            hand.append("anspringen")
+        gold = mr.get("gold") or w.get("wirtschaft", {}).get("beute", {}).get(name_art, {}).get("gold", [])
+        e = {"name": {"de": f["de"], "en": f["en"]}, "gruppe": f["gruppe"], "gebiet": geb[0] if geb else "", "gebiete": geb,
+             "einmalig": k in EINMALIG, "stufe": w_.get("stufe", 0), "leben": w_.get("leben", 0), "schutz": w_.get("ruestung", 0),
+             "angriff": w_.get("angriff", 0), "abwehr": w_.get("abwehr", 0), "schaden": w_.get("schaden", 0), "kampfart": w_.get("art", ""),
+             "schwaeche": [s for s, v in sw.items() if v > 1], "staerke": [s for s, v in sw.items() if 0 < v < 1],
+             "immun": [s for s, v in sw.items() if v == 0], "immun_zustand": mr.get("immun", []), "sonder": mr.get("sonder", ""),
+             "sonder_im_code": bool(mr.get("sonder")) and mr.get("sonder") != "NONE" and mr.get("sonder") in spielcode,
+             "schadensart": mr.get("typ", ""), "vorsicht": wissen.get(k) or q.get("vorsicht", {}).get(k, {}),
+             "beute": mr.get("beute", []), "einzelstueck": mr.get("einzelstueck", []), "gold": gold,
+             "handlungen": hand, "handlungen_aus": "kerbe.gd planen()" if kerbe_an else "werte.json absichten",
+             "kartengruppe": f["kartengruppe"], "begleiter": begleiter.get(k, {}),
+             "modell": {"koerper": koerper, "datei": "kampf/daten/%s-<fell>.bin" % koerper, "aussehen": felle_je_koerper(koerper, k, fig)},
+             "stimme": f["stimme"], "klaenge": f["klaenge"],
+             # Klangdateien je Anlass (daten/klang/sfx, Namen wie klang.gd) und Trefferklang (kampfklang.json monster_fx, fx_klang)
+             "klangdateien": {a_: klangdateien(("idle_%s" if a_ == "idle" else "%s_" + a_) % f["stimme"]) if f["stimme"] else [] for a_ in ANLAESSE},
+             "trefferklang": klangdateien(f["treffer"]) if f["treffer"] else [],
+             # Bewegungen auf der Karte (werte.json „kennungen“ ruhe, sitz); die des Kampfs stehen erst nach dem Kampfbau fest (--modelle)
+             "bewegungen_karte": f["ruhe"] + f["sitz"]}
+        h = q.get("hintergrund", {}).get(k)
+        if h:
+            e["hintergrund"] = h
+        monster[k] = e
+    pruefe(kerb_je and kerb_allein, "kerbe.gd planen() Züge je Art")
+    pruefe(aufst and art_von, "aufruf.gd Aufstellungen")
+    leer = [k for k, e in monster.items() if not e["modell"]["aussehen"] or not e["handlungen"]]
+    pruefe(not leer, "Aussehen oder Handlungen für " + ", ".join(leer))
+    # Eigenname wie bei den Leuten (Sokrates 10.12., 13:05 „die Regel gilt für alle“): Hauptmann Grak / Captain Grak -> Grak
+    for e in monster.values():
+        gleich = [x for x in e["name"]["de"].replace(",", "").split() if x in e["name"]["en"].replace(",", "").split()]
+        e["sortname"] = gleich[0] if len(gleich) == 1 and gleich[0] not in (e["name"]["de"], ) else ""
+    personen = {}
+    eintraege = list(blatt.get("leute", []))
+    bekannt = {p["id"] for p in eintraege}
+    for kn, kv in karten.items():
+        for p in kv.get("leute") or []:
+            if p["id"] not in bekannt and not p.get("aussehen", "").startswith("monster:"):
+                eintraege.append({"id": p["id"], "karte": kn})
+                bekannt.add(p["id"])
+    for p in eintraege:
+        i = p["id"]
+        person = i if i in leute else (i.rsplit("_", 1)[0] if i.rsplit("_", 1)[0] in leute else i)
+        e = personen.setdefault(person, {"name": {}, "rolle": {}, "kennungen": [], "orte": [], "modell": person if person in leute else "",
+                                          "stimme": stimme_person(leute.get(person)), "tagesablauf": False})
+        e["klangdateien"] = klangdateien(e["stimme"]) if e["stimme"] else []
+        e["kennungen"].append(i)
+        if p.get("name") and not e["name"]:
+            e["name"] = p["name"]
+        if p.get("was") and not e["rolle"]:
+            e["rolle"] = p["was"]
+        for o in steht.get(i, []) + [p.get("karte", "")]:
+            if o and o not in e["orte"]:
+                e["orte"].append(o)
+        e["tagesablauf"] = e["tagesablauf"] or i in lade(KARTEN).get("tagesablauf", {})
+    erste = q.get("erste_begegnung", {})
+    for p_, e in personen.items():
+        for feld in ("hintergrund", "besonderheiten"):     # Texte nur aus der Quelle (tools/figuren/figuren.json „leute“)
+            if q.get("leute", {}).get(p_, {}).get(feld):
+                e[feld] = q["leute"][p_][feld]
+        geb = sorted({zu.get(o, o) for o in e["orte"]}, key=reihe.index)
+        e["gebiet"], e["gebiete"] = erste.get(p_, geb[0] if geb else ""), geb
+        # Sortieren nach dem Eigennamen (Sokrates 10.12., 13:05 „A Ja“): das Wort, das im deutschen und englischen Namen gleich
+        # steht (Schwester Lyra / Sister Lyra -> Lyra); sonst der ganze Name
+        de, en = e["name"].get("de", ""), e["name"].get("en", "")
+        gleich = [x for x in de.split() if x in en.split()]
+        e["sortname"] = gleich[0] if len(gleich) == 1 else ""
+    return {"_quelle": "erzeugt von tools/figuren.py --katalog (4.4.2); nicht von Hand ändern, Quellen im Kopf des Werkzeugs",
+            "gebiete": gebiete, "gruppen": q.get("gruppen", {}), "anzeige": {x: v for x, v in q.get("anzeige", {}).items() if not x.startswith("_")},
+            "reiter": {"monster": monster, "leute": personen, "dorftiere": dorftiere(zu, reihe)}}
+
+
+def QUELLE_DATEN():
+    return lade(QUELLE)
+
+
+def dorftiere(zu, reihe):
+    """Dorftiere (Chef 10.12., 12:59: „NPCs sind auch die Tiere“): aus leute.gd DORFTIERE (Tier, Karte) und TIERPAUSE (Pause,
+    Anteil Fressen); Hühner stehen an den Heuballen (leute.gd dorftiere()), ihre Karte steht nicht in den Daten. Rind ist in
+    TIERPAUSE, aber nicht gestellt (Chef 28.10., 16:12: „die Kuh muss da unten weg“). Modell: daten/dorftiere/kauf_<tier>-<fell>.bin."""
+    text = LEUTE_GD.read_text(encoding="utf-8")
+    m = re.search(r"^const DORFTIERE := (\{.*\})$", text, re.M)
+    pruefe(m, "leute.gd DORFTIERE")
+    gestellt = {}
+    for karte, liste in (json.loads(m.group(1)) if m else {}).items():
+        for tier, _x, _y in liste:
+            gestellt.setdefault(tier, [])
+            if karte not in gestellt[tier]:
+                gestellt[tier].append(karte)
+    m = re.search(r"^const TIERPAUSE := (\{.*\})$", text, re.M)
+    pruefe(m, "leute.gd TIERPAUSE")
+    pause = json.loads(m.group(1)) if m else {}
+    aus = {}
+    for tier, (von, bis, fressen) in pause.items():
+        if tier != "huhn" and tier not in gestellt:
+            continue
+        orte = gestellt.get(tier, [])
+        if tier == "huhn":     # leute.gd dorftiere(): Hühner an jedem Heuballen (Zeichen „y“ der Karte)
+            orte = [kn for kn, kv in lade(KARTEN)["karten"].items() if any("y" in z for z in kv.get("zeilen", []))]
+        geb = sorted({zu.get(o, o) for o in orte}, key=reihe.index)
+        aus[tier] = {"name": QUELLE_DATEN().get("dorftiere", {}).get(tier, {}).get("name", {}), "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": "dorftiere/kauf_%s" % tier,
+                     "aussehen": kauftier_felle().get(tier, []),
+                     "pause": [von, bis], "fressen": fressen, "kampf": False}
+    return aus
+
+
+def katalog_luecken(kat):
+    aus = []
+    for k, e in kat["reiter"]["monster"].items():
+        if "hintergrund" not in e:
+            aus.append("monster %s: ohne Hintergrund" % k)
+        if not e["gebiet"]:
+            aus.append("monster %s: ohne Gebiet" % k)
+    for k, e in kat["reiter"]["leute"].items():
+        if not e["name"].get("en"):
+            aus.append("leute %s: ohne Namen" % k)
+        if not e["modell"]:
+            aus.append("leute %s: ohne Modell (leute.json)" % k)
+        if not e["stimme"]:
+            aus.append("leute %s: ohne Stimme" % k)
+        for feld in ("hintergrund", "besonderheiten"):
+            if feld not in e:
+                aus.append("leute %s: ohne %s" % (k, feld))
+    for k, e in kat["reiter"]["monster"].items():
+        if not e["vorsicht"]:
+            aus.append("monster %s: ohne Vorsicht" % k)
+    an = kat.get("anzeige", {})
+    m_ = kat["reiter"]["monster"].values()
+    for art, werte in (("sonder", {e["sonder"] for e in m_ if e["sonder"] not in ("", "NONE")}), ("handlung", {h for e in m_ for h in e["handlungen"]}),
+                       ("zustand", {z for e in m_ for z in e["immun_zustand"]}), ("gruppe", {e["gruppe"] for e in m_}),
+                       ("fell", {f for e in list(m_) + list(kat["reiter"]["dorftiere"].values()) for f in (e["modell"]["aussehen"] if isinstance(e["modell"], dict) else e.get("aussehen", []))})):
+        for w_ in sorted(werte - set(an.get(art, {}))):
+            aus.append("anzeige %s %s: ohne Text" % (art, w_))
+    for k, e in kat["reiter"]["dorftiere"].items():
+        if not e["name"]:
+            aus.append("dorftiere %s: ohne Namen" % k)
+        if not e["gebiet"]:
+            aus.append("dorftiere %s: Ort nur im Code (Heuballen)" % k)
+    return aus
+
+
 def main(argv):
+    if "--katalog" in argv:
+        kat = katalog()
+        Path(argv[argv.index("--katalog") + 1]).write_text(json.dumps(kat, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("figuren.py: Katalog mit %d Monstern, %d Leuten, %d Dorftieren" % (len(kat["reiter"]["monster"]), len(kat["reiter"]["leute"]), len(kat["reiter"]["dorftiere"])))
+        return 0
+    if "--katalog-luecken" in argv:
+        lk = katalog_luecken(katalog())
+        print("\n".join(lk))
+        print("%d Lücken im Katalog" % len(lk))
+        return 0
     modelle = argv[argv.index("--modelle") + 1] if "--modelle" in argv else None
     figuren = sammeln(modelle)
     if "--luecken" in argv:

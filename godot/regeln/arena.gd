@@ -113,6 +113,18 @@ static func kapsel_von(key: String) -> Dictionary:
 		"achse": String(ks[0]["achse"]), "vorn": _median(ks.map(func(k: Dictionary) -> float: return float(k["vorn"])))}
 
 
+## Vorstoß B (Chef 10.12., 06:09): die Körperform des Modells [key] (werte.json arena.form_je_art, gemessen mit tests/mass_2188.gd
+## FORMJ); ein Kit ohne eigene Form wie kit_wie, eine Art ohne Kit das erste Kit; {} ohne Messung
+static func form_von(key: String) -> Dictionary:
+	var je: Dictionary = w().get("form_je_art", {})
+	var k := String(w().get("kit_wie", {}).get(key, key))
+	if je.has(k):
+		return je[k]
+	var ks := je.keys().filter(func(x: String) -> bool: return x.begins_with(k + ":"))
+	ks.sort()
+	return {} if ks.is_empty() else je[ks[0]]
+
+
 ## 2188.2 (b), Regelseite 3 (Chef 02.12., 12:55): die Nahangriffe des Modells [key] als Regelzahlen, je Angriff {name, reichweite
 ## (m ab der Vorderkante), form (linie, bogen), von, bis (Grad), treffer (anfang, ende)} aus angriffe_je_art und angriffsarten;
 ## reichweite_je_figur geht vor; ein Kit ohne eigene Form wie kit_wie. Eine Art ohne Kit (im Kampf unbekannt): ihre Tabellenzeile

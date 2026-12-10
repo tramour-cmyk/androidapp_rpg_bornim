@@ -1215,6 +1215,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		bonus -= _f("ungunst")     # nach dem Prankenhieb offen
 		t.gl.offen = false
 	bonus += _zustand_treffer(f, tun == "Z_FUNKEN")
+	bonus += m.groesse_bonus(f, t)     # Größe beim Treffen (Chef 10.12., 07:38)
 	var chance := Brs.trefferchance(fw, float(t.b.abwehr), bonus)
 	var z: float = m.dice.randf()
 	if tun == "Z_FUNKEN" and m.gegner_ohne_rettung and t.side == "FOES":     # Testmenü „Rettung nie“ wie alt (Mars._brs_zauber)
@@ -1309,6 +1310,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
 	bonus += _zustand_treffer(g)
+	bonus += m.groesse_bonus(g, t)     # Größe beim Treffen (Chef 10.12., 07:38)
 	var chance := Brs.trefferchance(float(g.b.angriff), float(abw[1]), bonus)
 	var z: float = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
