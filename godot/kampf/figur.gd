@@ -3733,8 +3733,14 @@ func strike(other, e: Dictionary) -> int:
 		# Vorstoß B (Chef 10.12., 06:09): Punkt, Blick und Vorstoß stehen als „schlag“ in der Meldung (ebene.gd schlag); vorher las das
 		# Bild beides an sich selbst ab
 		var sg: Dictionary = e.get("schlag", {})
-		var hier: Vector2 = sg["p"] if sg.has("p") else kampfort._arena(position)
-		var b: float = float(sg["b"]) if sg.has("b") else (kampfort._arena(other.position) - hier).angle()
+		var hier: Vector2 = kampfort._arena(position)
+		var b: float = (kampfort._arena(other.position) - hier).angle()
+		# wie beim Schritt „drehen“ (ebene_spielen: „gehört an einen anderen Ort (neu gestellt): nicht spielen“): steht die Figur im Bild
+		# weiter als EBENE_FREMD_M neben dem Punkt der Meldung, wurde sie nach der Meldung von Hand neu gestellt (Test, snap_to; dreh_2065:
+		# die Schnecke schlug 2,5–4,3 m neben dem Punkt der Meldung in deren Richtung, vom Helden weg); dann gilt, wo sie steht
+		if sg.has("p") and sg.has("b") and (sg["p"] as Vector2).distance_to(hier) <= EBENE_FREMD_M:
+			hier = sg["p"]
+			b = float(sg["b"])
 		var st: Array = [{"h": "angriff", "p": hier, "b": b, "vor": sg.get("vor", {})}]
 		if fighter.monster != null:
 			nach_biss = true
@@ -3875,6 +3881,7 @@ func strike(other, e: Dictionary) -> int:
 ## Blick der Ebene; „absetzen“ geht rückwärts mit dem Blick der Ebene (nie den Rücken). Danach ist der letzte Punkt daheim. Gibt wie
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
+const EBENE_FREMD_M := 0.3     # so weit neben dem Punkt der Meldung steht nur, wer von Hand neu gestellt wurde (Rechengrenze, keine Spielzahl)
 static var EBENE_BLICK_IM_GEHEN := false     # Blick der Ebene je Schritt im Gehen: gab Querlauf (wege_15894 quer 9); die Ebene prüft dafür die Gehrichtung mit (ebene.gd schritt)
 const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "zurueck", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
 ## rückwärts mit dem Blick der Ebene: Absetzen (Gegner) und Zurückweichen (Raum und Flucht R1, Chef 08.12., 10:20)
@@ -3966,7 +3973,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			von = pts[pts.size() - 1]
 		elif h in ["drehen", "schuss", "kein_schuss"]:     # 2188.4 Sichtung (Chef 07.12., 4/6 a): stehend zum nächsten Feind oder Ziel, mit Schritten
 			var qd: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
-			if Vector2(qd.x - von.x, qd.z - von.z).length() > 0.3:     # die Drehung gehört an einen anderen Ort (neu gestellt): nicht spielen
+			if Vector2(qd.x - von.x, qd.z - von.z).length() > EBENE_FREMD_M:     # die Drehung gehört an einen anderen Ort (neu gestellt): nicht spielen
 				i += 1
 				fremd = i == schritte.size()     # 2.3 (dreh_2065): dann auch am Ende nicht zu ihrem Blick drehen
 				continue

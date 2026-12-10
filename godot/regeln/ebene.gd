@@ -577,12 +577,13 @@ func _bild_blick(f: Figur) -> float:
 ## Waffe des Ziels bleibt und die Spitze „luft“ vor Schild und Waffe; nie in andere Figuren, der eigene Punkt bleibt vor dem Umriss
 ## des Ziels, höchstens max_m. Wer sich nicht absetzt (Untote, Krogg), stößt nicht vor. Der Punkt der Figur bleibt.
 ## Schild und Waffe des Ziels in der Haltung „abwehr“ (wer einen Schild führt, stößt ihn vor), sonst „kampf“
-func vorstoss(f: Figur, t: Figur) -> Dictionary:
+func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	var out := {}
 	var V: Dictionary = W().get("vorstoss", {})
 	if V.is_empty() or not f.setzt_ab or bester(f).is_empty():
 		return out
-	var u := Vector2.from_angle(f.blick)
+	var fb := f.blick if is_nan(blick) else blick     # [blick]: mit diesem Blick statt dem der Figur (schlag: ihr Blick in den Regeln bleibt)
+	var u := Vector2.from_angle(fb)
 	var tb := _bild_blick(t)
 	var kt := kapsel_bei(t, t.p, tb)
 	var leib_t := form_bei(t.form.get("koerper", []), t.p, tb)
@@ -614,7 +615,7 @@ func vorstoss(f: Figur, t: Figur) -> Dictionary:
 			var best_l := INF
 			var da := false
 			while w <= max_m + GLEICH:
-				var l := form_luecke(form_bei(a["spitze"], f.p + u * w, f.blick), leib_t)
+				var l := form_luecke(form_bei(a["spitze"], f.p + u * w, fb), leib_t)
 				if l < best_l:
 					best_l = l
 					best = w
@@ -626,9 +627,9 @@ func vorstoss(f: Figur, t: Figur) -> Dictionary:
 				w = best
 			while w > GLEICH:
 				var q := f.p + u * w
-				var leib := form_bei(a.get("leib", []), q, f.blick)
-				var spitze := form_bei(a["spitze"], q, f.blick)
-				var k := kapsel_bei(f, q, f.blick)
+				var leib := form_bei(a.get("leib", []), q, fb)
+				var spitze := form_bei(a["spitze"], q, fb)
+				var k := kapsel_bei(f, q, fb)
 				if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and frei_fuer(f, k, [t]) \
 						and Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]):
 					break
@@ -1125,18 +1126,18 @@ func schlag(x: RefCounted, ziel: RefCounted) -> Dictionary:
 func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	if x == null or ziel == null:
 		return {}
-	_sync()
+	# ohne _sync und ohne den Blick der Figur zu ändern: die Meldung liest nur, was die Ebene nach der letzten Handlung weiß
 	var f := finde(x.id)
+	if f == null:
+		_sync()
+		f = finde(x.id)
 	if f == null or (wege.get(f.id, []) as Array).any(func(st: Dictionary) -> bool: return String(st["h"]) == "angriff"):
 		return {}
 	var t := finde(ziel.id)
 	if t == null:     # der Schlag hat das Ziel schon gefällt: seine Form am letzten Punkt
 		t = neu(ziel.id, ziel.side, _modell_key(ziel), Arena.punkt(mars, ziel), float(blicke.get(ziel.id, Arena.start_blick(mars, ziel))), [])
-	var b0 := f.blick
-	f.blick = (t.p - f.p).angle() if f.p.distance_to(t.p) > GLEICH else b0
-	var erg := {"p": f.p, "b": f.blick, "vor": vorstoss(f, t)}
-	f.blick = b0
-	return erg
+	var b := (t.p - f.p).angle() if f.p.distance_to(t.p) > GLEICH else f.blick
+	return {"p": f.p, "b": b, "vor": vorstoss(f, t, b)}
 
 
 func _modell_key(x: Variant) -> String:
