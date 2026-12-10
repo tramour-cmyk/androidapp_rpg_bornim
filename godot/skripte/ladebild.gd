@@ -21,14 +21,16 @@ static func daten() -> Dictionary:
 		if d is Dictionary: _daten = d
 	return _daten
 
-## wählt beim Aufbau des Hauptmenüs das Bild für den Ort und die Uhrzeit des Spielstands und liest es im Hintergrund; merkt die Wahl
-static func vorlade(karte: String, minuten: int) -> void:
+## wählt das Bild für den Ort, die Kachel und die Uhrzeit des Spielstands und liest es im Hintergrund; merkt die Wahl.
+## 4.5 (Chef 10.12., 18:14 „Wir nehmen A.“): das Bild zeigt, wo man landet: die Ansichten des Orts, deren Kachel der Kachel des
+## Spielstands am nächsten liegt (bis „teilort_spanne“ Kacheln weiter zählen mit, das gibt Blickwinkel); Abwechslung über Tag und Nacht
+## und diese Blickwinkel, nie über das ganze Gebiet. Ohne Kachel alle Ansichten des Orts.
+static func vorlade(karte: String, minuten: int, kachel := Vector2i(-1, -1)) -> void:
 	if _aufgabe >= 0: WorkerThreadPool.wait_for_task_completion(_aufgabe); _aufgabe = -1
 	wahl = ""
 	var d := daten()
-	var ort: Dictionary = d.get("orte", {}).get(karte, {})
 	var tag := minuten >= int(d.get("tag_von", 420)) and minuten < int(d.get("tag_bis", 1140))
-	var l: Array = ort.get("tag" if tag else "nacht", [])
+	var l := namen(d.get("orte", {}).get(karte, []), kachel, tag, float(d.get("teilort_spanne", 3)))
 	if l.is_empty(): return
 	var cfg := ConfigFile.new()
 	cfg.load(MERKER)
@@ -45,6 +47,17 @@ static func vorlade(karte: String, minuten: int) -> void:
 		var b := FileAccess.get_file_as_bytes(pfad)
 		var img := Image.new()
 		if img.load_jpg_from_buffer(b) == OK or img.load_png_from_buffer(b) == OK: _roh = img)
+
+## die Namen der Bilder am Teilort: Ansichten {name, kachel, tag} des Orts, die nächsten zur Kachel; bei Tag „<name>_tag“, wo es eins gibt
+static func namen(ansichten: Array, kachel: Vector2i, tag: bool, spanne: float) -> Array:
+	var nah := INF
+	if kachel.x >= 0:
+		for a in ansichten: nah = minf(nah, Vector2(kachel).distance_to(Vector2(a["kachel"][0], a["kachel"][1])))
+	var l := []
+	for a in ansichten:
+		if kachel.x >= 0 and Vector2(kachel).distance_to(Vector2(a["kachel"][0], a["kachel"][1])) > nah + spanne: continue
+		l.append(String(a["name"]) + ("_tag" if tag and bool(a.get("tag", false)) else ""))
+	return l
 
 static func _textur(pfad: String) -> Texture2D:
 	if _bild[0] == pfad: return _bild[1]
@@ -80,6 +93,22 @@ static func flaeche(pfad: String) -> Control:
 		b.position = Vector2(0, halter.size.y * float(d.get("oben", 0.36)))
 		b.size = Vector2(halter.size.x, halter.size.x * float(t.get_height()) / float(t.get_width())))
 	return halter
+
+## 4.1/4.5 die Ladeblende: Schwarz, darauf das Bild des Orts (wenn es lädt), Name, Zierleiste und Glut darüber; nimmt jedes Tippen.
+## Gibt [Blende, Bild] zurück, Bild "" ohne Bild. Für „Weiter“, die Spielstände (hauptmenue.gd) und lange Ortswechsel im Spiel (spiel.gd)
+static func blende(ort_name: String, bild: String) -> Array:
+	var lb := Control.new()
+	lb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lb.mouse_filter = Control.MOUSE_FILTER_STOP   # nichts dahinter nimmt ein Tippen
+	lb.add_child(Ortsblende.schwarz())
+	# 4.5 Ladebild (Chef 08.12., 16:24): das Bild des Orts unter Name und Glut; es bleibt in der Ortsblende danach (spiel.gd ortsworte)
+	var f: Control = flaeche(bild) if bild != "" else null
+	if f == null: bild = ""
+	else: lb.add_child(f)
+	var kopf := Ortsblende.kopf_mittig(Ortsblende.worte_spalte(ort_name, ""), Ladeglut.new())
+	if bild != "": kopf_oben(kopf)
+	lb.add_child(kopf)
+	return [lb, bild]
 
 ## Name, Zierleiste (und Satz) in den Raum über dem Bild statt in die Mitte des Schirms
 static func kopf_oben(kopf: Control) -> void:

@@ -1117,6 +1117,7 @@ func _paint(n: Node) -> void:
 			var m := _toon(Color.WHITE)
 			if tex:
 				m.set_shader_parameter("tex", tex)
+				Relief.setze(m, tex)   # Ludwig 10.12.: Relief der Kaufmodelle (daten/relief.json)
 			# 506 Grabhund (kaufgrabhund.py): Mähne und Schwanzhaar sind Haarkarten mit Durchsicht (glTF „MASK“); toon.gdshader schneidet aus
 			if src is BaseMaterial3D and (src as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 				m.set_shader_parameter("schnitt", (src as BaseMaterial3D).alpha_scissor_threshold)
