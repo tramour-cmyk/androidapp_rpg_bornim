@@ -21,7 +21,7 @@
     "!": {"name":"NOTICE","begehbar":false,"schritt":1.0,"kleinteil":true},
     "C": {"name":"CHEST","begehbar":false,"schritt":1.0,"kleinteil":true},
     "w": {"name":"WELL","begehbar":false,"schritt":1.0,"kleinteil":true},
-    "F": {"name":"CAMPFIRE","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "F": {"name":"CAMPFIRE","begehbar":false,"schritt":1.0},
     "X": {"name":"CAVE_WALL","begehbar":false,"schritt":1.0},
     "_": {"name":"CAVE_FLOOR","begehbar":true,"schritt":1.0},
     "E": {"name":"CAVE_ENTRANCE","begehbar":true,"schritt":1.0},
@@ -51,7 +51,7 @@
     "b": {"name":"BARREL","begehbar":false,"schritt":1.0,"kleinteil":true},
     "n": {"name":"BENCH","begehbar":false,"schritt":1.0,"kleinteil":true},
     "h": {"name":"BRIDGE","begehbar":true,"schritt":0.85},
-    "x": {"name":"FENCE","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "x": {"name":"FENCE","begehbar":false,"schritt":1.0},
     "c": {"name":"CROPS","begehbar":false,"schritt":1.0},
     "v": {"name":"VEG_BED","begehbar":false,"schritt":1.0},
     "y": {"name":"HAY","begehbar":false,"schritt":1.0,"kleinteil":true},
@@ -205,7 +205,7 @@
         "T..^^^^^^........==.......^^^^^....T",
         "T..^^^^^^..^^^^..==....^^.^^^^^....T",
         "T.p#W#D#Wb.#D#W..==....D#.W#D#Wb...T",
-        "T.....=S.b..=....==....=.S..=......T",
+        "T.....=S.b..=....==....=...S=......T",
         "T...!.=.....=....==....=....=......T",
         "T....==========================....T",
         "T.f..........pf..==...f.......T..f.T",
@@ -731,7 +731,7 @@
         },
         {"x":19,"y":29,"text":{"de":"Rabenschanze\nSchilfrode","en":"Rabenschanze\nSchilfrode"}},
         {
-          "x": 25,
+          "x": 27,
           "y": 6,
           "text": {
             "de": "Thessas Kramladen\nWaffen · Rüstungen · Tränke",
@@ -772,11 +772,7 @@
       "schutz": [],
       "fuesse": {
         "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (dorf.bin); nicht von Hand aendern",
-        "16,1": "fffffffffff8c78070060060060060060060",
-        "19,1": "000000000000000060060060060060060060",
         "15,2": "0000000000000f00f00f00f0000000000000",
-        "16,2": "060060060060060060060000000000000000",
-        "19,2": "060060060060060060060000000000000000",
         "20,2": "0000000000000f00f00f00f0000000000000",
         "21,2": "0000000000000000607fe000000000000000",
         "2,5": "000000ffffffffffffffffff01c01c01c000",
@@ -784,7 +780,7 @@
         "31,5": "0000000f01f83fc3fcbfcbff1ff0ff00f00f",
         "7,6": "01f0070070000000607fe000000000000000",
         "9,6": "8008000f01f83fc3fc3fc7fcff8ff0f80f80",
-        "25,6": "0010010000000000607fe000000000000000",
+        "27,6": "ffce00e00e00000360ffe000000000000000",
         "4,7": "000000000000000c03fff000000000000000",
         "13,9": "0000000f81feffe1fe1feffe1fe0f8000000",
         "8,11": "000000000000000ffffff000000000000000",
@@ -803,20 +799,9 @@
         "23,17": "0000000000000f00f00f00f0000000000000",
         "7,24": "3fe7fe7fe0700000000400601f01f80f80e0",
         "22,27": "00000000000000001c03c01f07f0ff07f000",
-        "3,28": "000000000000000000000000000000003003",
-        "4,28": "000000000000000000000000000000ffffff",
-        "5,28": "000000000000000000000000000000ffffff",
-        "6,28": "000000000000000000000000000000ffffff",
-        "7,28": "000000000000000000000000000000ffffff",
-        "8,28": "000000000000000000000000000000ffffff",
-        "9,28": "000000000000000000000000000000c00c00",
         "33,28": "0707f87feffefffffeffffff7feffc3f81b0",
-        "3,29": "003003003003003003003003003003003003",
-        "9,29": "c00c00c00c00c00c00c00c00c00c00c00c00",
         "19,29": "0000000000000000607fe000000000000000",
         "33,29": "1503fc7ffffffffffffffffffff7ff7fc080",
-        "3,30": "003003003003003003003000000000000000",
-        "9,30": "c00c00c00c00c00c00c00000000000000000",
         "11,30": "0800fc1fc7fe7ffffffff7fe7ff3f807c070"
       }
     },
@@ -1264,7 +1249,6 @@
         "16,4": "0000000003fc3fc3fc3fc3fc3fc000000000",
         "3,7": "1f0ff0ff8ff8ffcffcffeffeffffff7fe3fe",
         "14,8": "0000000f83fe7fe7ff7ff7ff7ff7ff3fe000",
-        "11,9": "060071f6ff4e3fe6ff1ff77e7ae7f81f00e0",
         "16,15": "0000000007fc7fc3fc3fc3fe3fe000000001",
         "3,19": "0000000007ff7ff7ff7ff7ff7ff006000001",
         "4,19": "000000000ffeffeffeffeffeffe7d87f8ffe",
@@ -1648,7 +1632,6 @@
         "10,29": "0000000007ff7ff7ff7ff7ff7ff780000000",
         "11,29": "000000000ffeffeffeffeffeff8000000000",
         "10,30": "0000781fe3ff3ff7ff7ff7ff7ff3ff1ff0fe",
-        "23,30": "0c60fc1fc3fc6f6ffe7fa77c77e1fc1f801c",
         "39,31": "0000003803f83fe3fe7fc7fc1fc01c000000",
         "9,32": "0000000003fe3fe3fc3fc7fc7fc000000000",
         "7,33": "0001f81fe3fe3ff3ff3ff3ff3ff1ff1fe010"
@@ -1747,8 +1730,7 @@
         "14,11": "8000601fc1fc3fe3fe3ff3ffffffffffffff",
         "19,13": "ffffffffffffbff3fc7fc5fc1fc1fc000000",
         "4,14": "00003c7fc7fc3fe3fe3fe3f0000000000000",
-        "19,14": "0000001fc3fc3fc3fc3fc3fc3fc3f8000000",
-        "16,15": "0000000000400600f81f0060020000000000"
+        "19,14": "0000001fc3fc3fc3fc3fc3fc3fc3f8000000"
       }
     }
   }

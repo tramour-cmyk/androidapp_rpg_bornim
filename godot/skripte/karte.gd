@@ -107,7 +107,7 @@ func schritt(t: Vector2i) -> float:
 
 # gemessene Fuesse der Dinge in Kachel t (Weltlage x, z der belegten Zellen), nur wo die Kachel nicht begehbar ist und gemessen wurde
 func fuesse(t: Vector2i) -> PackedVector2Array:
-	if begehbar(t) or not fuesse_karte.has(t): return PackedVector2Array()
+	if not fuesse_karte.has(t) or begehbar(t): return PackedVector2Array()   # has zuerst: billig fern von Kleinteilen
 	return fuesse_karte[t]
 
 func gemessen(t: Vector2i) -> bool: return fuesse_karte.has(t) and not begehbar(t)
@@ -181,6 +181,19 @@ func kachel_pos(t: Vector2i) -> Vector3:
 func pos_kachel(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x / TS), floori(p.z / TS))
 
+# Paula 10.12.: naechste begehbare Kachel um p (die eigene oder eine der acht darum), sonst `sonst`; fuer den Helden im Fuss einer Laterne
+func begehbar_nah(p: Vector3, sonst: Vector2i) -> Vector2i:
+	var t := pos_kachel(p)
+	if begehbar(t): return t
+	var best := sonst
+	var bd := INF
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var n: Vector2i = t + Vector2i(dx, dy)
+			var d := Vector2(p.x, p.z).distance_to(Vector2((n.x + 0.5) * TS, (n.y + 0.5) * TS))
+			if begehbar(n) and d < bd: bd = d; best = n
+	return best
+
 func baue_wege() -> void:
 	for g in [astar, astar_eck]:
 		g.region = Rect2i(0, 0, breite, hoehe)
@@ -214,7 +227,8 @@ func weg(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 
 # Paula 10.12.: Weg des Helden, auch schraeg an freien Ecken vorbei (Laterne, Fass am Stand)
 func weg_eck(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
-	return _weg(astar_eck, a, b)
+	var r := _weg(astar_eck, a, b)
+	return r if not r.is_empty() else weg(a, b)   # nimmt A* doch den teuren Weg hindurch: alte Regel
 
 func _weg(g: AStarGrid2D, a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var r: Array[Vector2i] = []

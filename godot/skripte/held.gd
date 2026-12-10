@@ -37,6 +37,7 @@ var fackel: OmniLight3D
 var flamme: MeshInstance3D
 var fackel_teil: Fackel   # 1140: fackel.gd, auch im Menü und im Kampfort
 var kachel := Vector2i(-1, -1)
+var auf := Vector2i(-1, -1)   # Paula 10.12.: Kachel, fuer die steht_auf zuletzt kam
 var zeit := 0.0
 var ruhe := "Stehen"                  # 397: jetzige Ruhebewegung (Gebiet.ruhe_naechste)
 var ruhe_bis := -1.0
@@ -131,7 +132,7 @@ func setze(t: Vector2i, blick := "DOWN") -> void:
 	position = karte.kachel_pos(t)
 	rotation.y = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(blick, 0.0)
 	weg.clear()
-	kachel = t
+	kachel = t; auf = t
 	steht_auf.emit(t)
 
 # 390 (Rast: Wiederkehrort wie Place.facing): die naechste der vier Richtungen von setze
@@ -473,10 +474,14 @@ func _process(dt: float) -> void:
 		if anim.current_animation != want: wechsel(anim, want, moving, tempo / maxf(0.01, v) if moving else 1.0, true)
 		if moving and anim.has_meta("halt"): anim.remove_meta("halt")
 		anim.speed_scale = takt(anim, tempo, v, dt) if moving else stand_takt(anim, dt)
+	# Paula 10.12.: im Fuss einer Laterne zaehlt die naechste begehbare Kachel; steht_auf erst, wenn er wirklich auf einer steht
 	var k := karte.pos_kachel(position)
-	if k != kachel and karte.begehbar(k):   # Paula 10.12.: an der Ecke eines Laternenfusses bleibt er auf der Kachel davor
-		kachel = k
-		steht_auf.emit(k)
+	if karte.begehbar(k):
+		if k != auf:
+			kachel = k; auf = k
+			steht_auf.emit(k)
+	else:
+		kachel = karte.begehbar_nah(position, kachel); auf = Vector2i(-1, -1)
 	if fackel: fackel.light_energy = fackel_kraft * (0.88 + 0.12 * sin(zeit * 17.0) * sin(zeit * 7.3))
 	if flamme:
 		var innen := flamme.get_child(1) as Node3D

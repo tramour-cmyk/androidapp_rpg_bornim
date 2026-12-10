@@ -29,6 +29,8 @@ func lauf(k: Karte, start: Vector2i, r: Vector3, ziel: Vector2i, sek: float) -> 
 		nah = minf(nah, Vector2(h.position.x - lc.x, h.position.z - lc.z).length())
 		if not k.frei_mitte(h.position): auf_fest = false
 		if not k.begehbar(h.kachel): auf_fest = false
+		var pk := k.pos_kachel(h.position)   # Pruefer 10.12.: held.kachel hoechstens eine Kachel neben der wahren Lage
+		if maxi(absi(pk.x - h.kachel.x), absi(pk.y - h.kachel.y)) > 1: auf_fest = false
 	var wo := h.kachel
 	h.free()
 	return [wo, nah, auf_fest]
@@ -73,5 +75,27 @@ func _lauf() -> void:
 		pruefe(l[2] and l[1] >= fuss - 0.01, "links %s im Fuss eines Dings" % r)
 		if l[0].y >= 12 and l[0].x <= 12: links = true
 	pruefe(links, "links an der Laterne kommt man nicht vorbei")
+	# Pruefer 10.12.: jeder gemessene Fuss liegt auf einem Kleinteil (veraltet sonst still, wenn ein Ort umgebaut wird)
+	var alle: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/karten.json"))
+	for kid in alle["karten"]:
+		var z: Array = alle["karten"][kid]["zeilen"]
+		for key in alle["karten"][kid].get("fuesse", {}):
+			if key == "_": continue
+			var xy: PackedStringArray = String(key).split(",")
+			var c := String(z[int(xy[1])])[int(xy[0])]
+			pruefe(alle["kacheln"][c].get("kleinteil", false), "%s: Fuss %s liegt auf %s, keinem Kleinteil" % [kid, key, c])
+	# Pruefer 10.12.: am Schlagbaum kommt der Held mit dem Joystick nicht vorbei (Zaun sperrt ganz), auch mit Auftrag nicht
+	var kb := Karte.lade("village", {"quest_started": true})
+	for fall in [[Vector2i(20, 3), Vector3(-1, 0, -1)], [Vector2i(15, 3), Vector3(1, 0, -1)], [Vector2i(17, 3), Vector3(0, 0, -1)]]:
+		var h := Held.new(kb)
+		root.add_child(h)
+		h.setze(fall[0], "UP")
+		var hinter := false
+		for i in 120:
+			h.richtung = (fall[1] as Vector3).normalized()
+			h._process(1.0 / 30.0)
+			if kb.pos_kachel(h.position).y <= 1: hinter = true
+		pruefe(not hinter, "Schlagbaum von %s umgangen" % fall[0])
+		h.free()
 	print("LATERNE %d Fehler" % fehler)
 	quit(1 if fehler else 0)
