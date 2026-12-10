@@ -463,8 +463,8 @@ EN: The stench reaches you before he does.
 Angriff: Biss / Bite
 
 `[24.gegner.grabhund.1]`
-Ein Hund, groß wie ein Kalb. Kein Laut kommt aus seiner Kehle.
-EN: A hound as big as a calf. No sound leaves its throat.
+Ein Hund, groß wie ein Kalb. Sein Knurren kommt tief aus der Kehle.
+EN: A hound as big as a calf. Its growl comes from deep in its throat.
 
 `[24.gegner.grabhund.2]`
 Unter der schwarzen Mähne ist seine Haut fahl wie die eines Toten.

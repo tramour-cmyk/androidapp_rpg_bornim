@@ -2688,6 +2688,15 @@ func _fort(foe: Fighter) -> void:
 		outcome = "WON"
 
 
+## Größe beim Treffen (Chef 10.12., 07:38: „ob unsere natürliche Größe halt auch beeinflusst, wie leicht ich getroffen werden kann“,
+## auch mit Hindernissen und Deckung; kein Extra-Ausgleich): Prozentpunkte auf die Trefferchance von [f] gegen [t] nach der Fläche,
+## die [f] vom Ziel sieht (ebene.gd groesse_punkte). Ohne Ebene oder solange arena.groesse.wirkung 0 ist (Stärke entscheidet der Chef): 0
+func groesse_bonus(f: Fighter, t: Fighter) -> float:
+	if f == null or t == null or not _ebene_an() or float(Arena.w().get("groesse", {}).get("wirkung", 0.0)) == 0.0:
+		return 0.0
+	return _ebene().groesse_punkte(f, t)
+
+
 ## One message with the state right after it, for the screen (SkirmishEvent).
 func _say(text: String, actor = null, target = null, damage := 0, roll = null, answer := false, wound := false, cue := "") -> void:
 	var hp := {}
@@ -2704,6 +2713,15 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
 	if ebene != null:     # 2188.4: die Schritte der Ebene seit der letzten Meldung und die Punkte danach, das Bild spielt sie ab
+		# Vorstoß B (Chef 10.12., 06:09): ein Schlag ohne Zug der Ebene (Kerbensystem) bekommt Punkt, Blick und Vorstoß aus der Ebene
+		# nur, wenn ein Bild zuhört (brs_kampf_478 lief ohne Bild 548 s statt 163 s)
+		if _ebene_an() and listener.is_valid() and not quick_run and ist_angriff(roll) and casting == null and actor != null and target != null:
+			var fa: Variant = find(actor)
+			var ft: Variant = find(target)
+			if fa != null and ft != null and fa.side != ft.side:
+				var sg: Dictionary = ebene.schlag(fa, ft)
+				if not sg.is_empty():
+					e["schlag"] = sg
 		var w: Dictionary = ebene.wege_nehmen()
 		if not w.is_empty():
 			e["wege"] = w
@@ -2785,7 +2803,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	f.geschlagen = true
 	grund *= float(mod.get("schaden", 1.0))
 	var e := BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
-			float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus, BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
+			float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
 			+ float(f.b.get("zusatz", {}).get("krit", 0)))     # 870.6: kritisch der Zusatzeigenschaften
 	if held_immer_krit and f == lead() and e.treffer and not e.kritisch:     # Testmenü „Kritisch“
 		e.kritisch = true
@@ -2836,7 +2854,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 	var e := {}
 	for i in 30:     # Testmenü „Rettung nie“: Gegner wehren keinen Zauber ab
 		e = BrsKampf.schlag(dice, fert, float(t.b.abwehr), grund,
-				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), _brs_bonus(mode, _treffer_mod(f, true)) + _beistand(f),
+				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), _brs_bonus(mode, _treffer_mod(f, true)) + _beistand(f) + groesse_bonus(f, t),
 				BrsKampf.krit_prozent(f.b.werte, schule, fert))     # 952 D
 		if e.treffer or not (gegner_ohne_rettung and t.side == "FOES"):
 			break
@@ -2871,10 +2889,13 @@ func _schwaeche(f: Fighter, t: Fighter, typ, info: Array) -> float:
 
 ## 960 (Homer 954.1; 870d gebilligt 11.11., 07:51: ab Verstand 6 sieht der Held Schwäche, Stärke und Gegenwirkung vorher): die Zeile
 ## des Ziel-Tipps (langes Drücken auf einen Gegner) nach [870.14.wissen], [870.14.wissen.gegen], [870.14.wissen.unbekannt]
-## (STORY-BRS-HELD.md); ohne Verstand 6 erst, wenn in diesem Kampf eine Schwäche oder Stärke der Art genannt wurde. Ein Bestiarium über
-## Kämpfe hinweg gibt es noch nicht.
+## (STORY-BRS-HELD.md); ohne Verstand 6 erst, wenn in diesem Kampf eine Schwäche oder Stärke der Art genannt wurde oder der Held sie
+## aus früheren Kämpfen kennt (Gedächtnis je Held, Flaggen im Spielstand). Ein Bestiarium-Menü gibt es noch nicht.
 const MSG960_WISSEN := ["Verwundbar: %s. Widersteht: %s.", "Vulnerable: %s. Resists: %s."]
 const MSG960_GEGEN := ["Vorsicht: %s.", "Beware: %s."]
+## die beiden Hälften von [870.14.wissen] einzeln, wenn der Held nur einen Teil kennt (Gedächtnis je Held, Chef 10.12., 13:53)
+const MSG960_VERWUNDBAR := ["Verwundbar: %s.", "Vulnerable: %s."]
+const MSG960_WIDERSTEHT := ["Widersteht: %s.", "Resists: %s."]
 const MSG960_UNBEKANNT := ["Schwächen: unbekannt.", "Weaknesses: unknown."]
 const WISSEN_GEGEN := {
 	"wolf": ["Feuer vertreibt das Rudel samt Beute und Erfahrung, sobald sein Leitwolf halb tot ist", "fire drives off the pack, loot, experience and all, once its leader is half dead"],
@@ -2897,20 +2918,42 @@ func wissen(t: Fighter, sprache: int) -> String:
 	if t == null or t.monster == null:
 		return ""
 	var art := art_of(t.monster)
-	var gesehen := schwaeche_gesagt.keys().any(func(k): return String(k).begins_with(art + "|"))
-	if not kennt_schwaechen() and not gesehen:
-		return MSG960_UNBEKANNT[sprache]
+	var alles := kennt_schwaechen()
+	# Gedächtnis je Held (Chef 10.12., 13:23, Karte 13:27 „1: Verstand“, 13:35 „Ja zu 1, 2, 3, 4“): ohne Verstand 6 kennt der Held je
+	# Schadensart, was in diesem Kampf genannt wurde oder was er gelernt hat: so viele gewonnene Kämpfe, in denen es wirkte (Flaggen
+	# „gelernt:<art>|<typ>#<n>“, Kampfort._merke_wissen; Stärke und Treffer der Gefährten zählen mit), wie dem Verstand bis
+	# „wissen_verstand_ab“ fehlt, mindestens „wissen_siege_min“ (werte.json welt). Der Tipp zeigt nur Bekanntes (13:53).
+	var welt: Dictionary = BrsKampf.w().get("welt", {})
+	var h: Fighter = find("hero")
+	var verstand := int(h.b["werte"].get("verstand", 0)) if h != null and h.b.get("werte") is Dictionary else 0
+	var siege := maxi(int(welt.get("wissen_siege_min", 1)), int(welt.get("wissen_verstand_ab", 6)) - verstand)
+	var kennt := func(ty: String) -> bool:
+		return alles or schwaeche_gesagt.has(art + "|" + ty) or self.gesehen.has("gelernt:" + art + "|" + ty + "#" + str(siege))
 	var schwach := []
 	var stark := []
 	var sw: Dictionary = t.b.get("schwaeche", {}) if t.b.get("schwaeche") is Dictionary else {}
 	for ty in sw:
+		if not kennt.call(String(ty)):
+			continue
 		var n: String = SCHADENSART.get(String(ty), [String(ty), String(ty)])[sprache]
 		if float(sw[ty]) > 1.0:
 			schwach.append(n)
 		elif float(sw[ty]) < 1.0:
 			stark.append(n)
-	var s: String = MSG960_WISSEN[sprache] % [", ".join(schwach) if not schwach.is_empty() else "–", ", ".join(stark) if not stark.is_empty() else "–"]
-	if WISSEN_GEGEN.has(art):
+	if not alles and schwach.is_empty() and stark.is_empty():
+		return MSG960_UNBEKANNT[sprache]
+	var s: String
+	if alles:
+		s = MSG960_WISSEN[sprache] % [", ".join(schwach) if not schwach.is_empty() else "–", ", ".join(stark) if not stark.is_empty() else "–"]
+	else:     # Chef 10.12., 13:53: nur Bekanntes, kein „?“ und kein „–“ („woher weiß ich denn, dass er noch einer Sache widersteht?“)
+		var teile := []
+		if not schwach.is_empty():
+			teile.append(MSG960_VERWUNDBAR[sprache] % ", ".join(schwach))
+		if not stark.is_empty():
+			teile.append(MSG960_WIDERSTEHT[sprache] % ", ".join(stark))
+		s = " ".join(teile)
+	var gegen_bekannt := alles or (art == WOLF and self.gesehen.has(GESEHEN_GEGEN_WOLF)) or schwaeche_gesagt.has("gegen|" + art)
+	if WISSEN_GEGEN.has(art) and gegen_bekannt:
 		s += " " + MSG960_GEGEN[sprache] % WISSEN_GEGEN[art][sprache]
 	return s
 
@@ -3021,4 +3064,4 @@ func _brs_auf_held(foe: Fighter, t: Fighter, intent: Dictionary, mode: int) -> D
 	if bool(foe.b.get("ueberfall", false)) and not foe.has_hit:     # 870.5: der erste Treffer des Überfalls mit Wucht (444 „erster_treffer_faktor“)
 		faktor *= float(_ueberfall().get("erster_treffer_faktor", 1.0))
 	return BrsKampf.schlag(dice, float(foe.b.angriff), float(abw[1]), float(foe.b.schaden) * faktor,
-			float(int(foe.b.stufe) - int(t.b.stufe)), BrsKampf.held_abzug(t.b, in_hand) + t.schutz, _brs_bonus(mode, _treffer_mod(foe)))     # 870.5: Bannschild, Arkanhaut
+			float(int(foe.b.stufe) - int(t.b.stufe)), BrsKampf.held_abzug(t.b, in_hand) + t.schutz, _brs_bonus(mode, _treffer_mod(foe)) + groesse_bonus(foe, t))     # 870.5: Bannschild, Arkanhaut
