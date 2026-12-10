@@ -649,7 +649,10 @@ for z_ in ('Gehen', 'Rennen', 'Zurück'):
 # „tempo“ schneller (figur.gd _mps), höchstens 2,2 wie bisher, damit schleppende Gänge nicht hasten
 SPIEL = 1.5 * 0.88
 v_ = math.hypot(*WEG['Gehen'][-1]) / (BEWEGT['Gehen'][1] / FPS) * SPIEL
-TEMPO = {'Gehen': round(min(2.2, max(1.0, KITS.get('gang', 1.85) / v_)), 2)}
+# Untergrenze 1,3 m/s: unter 1,2 m/s gilt eine Figur im Kampfort als langsam (kampfort.gd LANGSAM_MPS) und bekäme die Nahaufstellung
+# der Wiedergänger (anmarsch_506_1 rot bei den geduckten Gängen: 0,95 bis 1,03 m/s); Goblins sind in den Regeln nicht langsam
+GANG_MIN = 1.3
+TEMPO = {'Gehen': round(max(GANG_MIN / v_, min(2.2, max(1.0, KITS.get('gang', 1.85) / v_))), 2)}
 print('TEMPO Gehen %.2f (ohne %.2f m/s im Spiel, Ziel %.2f)' % (TEMPO['Gehen'], v_, KITS.get('gang', 1.85)))
 for o in rm_ + ual: bpy.data.objects.remove(o)
 for a_ in list(bpy.data.actions):
