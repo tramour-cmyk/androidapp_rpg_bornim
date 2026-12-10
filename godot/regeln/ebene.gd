@@ -20,6 +20,7 @@ class Figur:
 	var p := Vector2.ZERO
 	var blick := 0.0     # Winkel in der Ebene (rad), 0 = +x
 	var k := {}     # r, laenge, achse, vorn
+	var hoehe_ziel := -1.0     # Größe beim Treffen: Höhe als Ziel (Held und Gefährten nach ihrem Volk), -1: hoehe
 	var form := {}     # Vorstoß B: Körperform (werte.json arena.form_je_art): koerper, kampf/abwehr {schild, waffe}, angriffe
 	var hoehe := 1.75
 	var angriffe: Array = []     # arena.gd angriffe_von
@@ -838,6 +839,8 @@ func _sync() -> void:
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
 		f.tempo = Arena.tempo(mars, x)
+		if x.monster == null:
+			f.hoehe_ziel = float(W()["hoehe_volk"].get(mars._volk(x), f.hoehe))
 		f.denkweise = Arena.denkweise(x)
 		blick_sync[f.id] = f.blick
 	_liste_schutz.lock()
@@ -1066,6 +1069,46 @@ func _naechster_am_rand(f: Figur) -> Figur:
 				best = d
 				t = g
 	return t
+
+
+## Größe beim Treffen (Chef 10.12., 07:38: „ob unsere natürliche Größe halt auch beeinflusst, wie leicht ich getroffen werden kann“,
+## „Hindernisse und Deckung“): die Fläche in m², die [f] von [t] sieht: Breite des Umrisses quer zur Blicklinie mal Höhe; ein
+## Hindernis mit Deckung auf der Linie verdeckt das Ziel bis zu seiner eigenen Höhe (hinter dem hüfthohen Stein bleibt vom Kleinen
+## weniger übrig als vom Großen)
+func sichtflaeche(f: Figur, t: Figur) -> float:
+	var d := t.p - f.p
+	var quer := d.normalized().orthogonal() if d.length() > GLEICH else Vector2.UP
+	var k := kapsel(t)
+	var breite := 2.0 * float(k[2]) + absf(((k[1] as Vector2) - (k[0] as Vector2)).dot(quer))
+	var hoch := t.hoehe_ziel if t.hoehe_ziel > 0.0 else t.hoehe
+	var verdeckt := 0.0
+	for h: Dictionary in hindernisse:
+		if bool(h.get("deckung", false)) and not h.has("vieleck") and Arena.strecke_strecke(f.p, t.p, h["p"], h["p"]) <= float(h["r"]):
+			verdeckt = maxf(verdeckt, float(h.get("hoehe", 0.0)))
+	return breite * maxf(hoch - verdeckt, 0.0)
+
+
+## Prozentpunkte auf die Trefferchance von [x] gegen [ziel]: arena.groesse.wirkung je Verdopplung (Halbierung: minus) der sichtbaren
+## Fläche gegenüber dem Bezug (arena.groesse.bezug von vorn, ohne Deckung); ganz verdeckt wie die kleinste Fläche „flaeche_min“
+func groesse_punkte(x: RefCounted, ziel: RefCounted) -> float:
+	_faden_schutz.lock()
+	var erg := _groesse_in(x, ziel)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _groesse_in(x: RefCounted, ziel: RefCounted) -> float:
+	var G: Dictionary = W().get("groesse", {})
+	if x == null or ziel == null or float(G.get("wirkung", 0.0)) == 0.0:
+		return 0.0
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null:
+		return 0.0
+	var kb: Dictionary = Arena.kapsel_von(String(G["bezug"]))
+	var bezug := (2.0 * float(kb["r"]) + (float(kb["laenge"]) if String(kb["achse"]) == "quer" else 0.0)) * float(W()["hoehe_volk"]["Mensch"])
+	return float(G["wirkung"]) * log(maxf(sichtflaeche(f, t), float(G["flaeche_min"])) / bezug) / log(2.0)
 
 
 ## Vorstoß B (Chef 10.12., 06:09): ein Nahangriff von [x] auf [ziel] ohne Zug der Ebene (Kerbensystem: der Schlag kommt als
