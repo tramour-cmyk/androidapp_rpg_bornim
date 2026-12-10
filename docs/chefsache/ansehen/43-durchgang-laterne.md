@@ -1,3 +1,5 @@
 # 4.3 · Durchgang an der Laterne am Markt · Paula · 10.12., 18:31
 
+[Bild von 10.12., 18:30](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/10-1828-4.3-Paula.jpg) (eingetragen von meldung.sh, Paula)
+
 Chef 10.12., 18:03 (Handybild): an der Laterne am Markt kein Weg nach unten. Ursache und Behebung: Zweig `claude/project-thread-ba9wio` (3d4b485), PROJEKTPLAN 4.3 „Durchgang an der Laterne 12/11“. Hinderniskarte vorher/nachher unten.
