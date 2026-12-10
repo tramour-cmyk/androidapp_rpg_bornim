@@ -1556,6 +1556,7 @@ func _perform(f: Fighter, o: Array) -> void:
 					arena_punkte[mit.id] = pf
 				else:
 					arena_punkte.erase(f.id)
+				_ebene().tausch()     # 2.3 (Chef 09.12., 17:56): die Ebene liest die getauschten Punkte sofort
 			var aimed_anew := reaim()
 			_say(fmt(pick("MSG72_SWAPS"), lang, [f.name(lang)]), f.id)
 			for pair in aimed_anew:
@@ -2707,6 +2708,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		if not w.is_empty():
 			e["wege"] = w
 		e["punkte"] = arena_punkte.duplicate()
+		if _ebene_an():     # 2.3: wohin jeder nach dieser Meldung schaut; das Bild der Gruppe dreht dorthin (kampfort.gd _blicke_setzen)
+			e["blicke"] = ebene.blicke_jetzt()
 	if kerbe and gk != null:     # 930.7: die Kerben der Gruppe, wie sie mit dieser Meldung stehen (kampf/kerbbild.gd)
 		e["gl"] = gk.bild()
 	_log.append(e)

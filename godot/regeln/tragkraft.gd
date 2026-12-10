@@ -54,6 +54,9 @@ static func tempo(last_: float, grenze_: int) -> float:
 	if last_ <= grenze_: return 1.0
 	return maxf(float(t().get("tempo_min", 1.0)), float(grenze_) / last_)
 
+## wie er unter Last läuft (held.gd last_art): „heute“, „tempo“, „schwer“, „deckel“
+static func gang() -> String: return String(t().get("gang", "heute"))
+
 ## Anzeige „33 / 55“ (Chef 06.12.: ohne Einheit); aufgerundet, so steht ueber der Grenze nie eine Zahl, die noch passt
 static func anzeige(hw: BrsHeld, z: Zustand) -> String:
 	return "%d / %d" % [ceili(last(hw, z) - 0.001), grenze(hw, z)]

@@ -380,7 +380,8 @@ static var bew_vorlagen := {}             # Kennung -> [f, AnimationLibrary]
 static func bewegungen(m: Node3D, sk: Skeleton3D, art := RENNEN, waffen_rennen := WAFFEN_RENNEN) -> float:
 	Messung.teil("Bew. Rest")
 	var pfad := String(m.get_path_to(sk)) if sk.is_inside_tree() else str(_pfad(m, sk))
-	var k := "%s|%s|%s|%s|%s|%s" % [skelett_kennung(sk), pfad, im_raum(m, sk), art, waffen_rennen, "--takt_alt" in OS.get_cmdline_user_args()]
+	var k := "%s|%s|%s|%s|%s|%s|%s" % [skelett_kennung(sk), pfad, im_raum(m, sk), art, waffen_rennen, "--takt_alt" in OS.get_cmdline_user_args(),
+		gang_volk_modell(String(m.get_meta("tracht", "")))]
 	var teilen := OS.get_environment("BEWEGUNGEN_TEILEN") != "0"
 	if not teilen or not bew_vorlagen.has(k):
 		var neu := _bewegungen_bau(m, sk, art, waffen_rennen)
@@ -408,7 +409,55 @@ static func skelett_kennung(sk: Skeleton3D) -> String:
 	for b in sk.get_bone_count(): t.append("%s %s %d" % [sk.get_bone_name(b), sk.get_bone_rest(b), sk.get_bone_parent(b)])
 	return "|".join(t).md5_text()
 
+# Chef 10.12., 06:12 (Zwerg: „bei Gehen wirkte das schon sehr staksig“): der Zwerg läuft so schnell wie der Mensch, mit Beinen von gut
+# halber Länge; umgetaktet auf das Spieltempo macht er darum fast doppelt so viele Schritte je Sekunde (gang_mess_volk). Fassungen in
+# werte.json „gang_volk“.<Volk>.<Fassung>, gewählt mit „wahl“ (Vorgabe heute): „weit“ = der Oberschenkel schwingt um so viel weiter
+# (schritt_weiten: längerer Schritt, weniger Schritte), „tempo“ = so viel vom Tempo unterwegs (held.gd volk_tempo)
+static var zwerg_gang := ""              # Film und Test: übersteuert „wahl“
+static func gang_volk(volk_name: String) -> Dictionary:
+	var gv: Dictionary = BrsHeld.lade().get("gang_volk", {}).get(volk_name, {})
+	return gv.get(zwerg_gang if zwerg_gang != "" else String(gv.get("wahl", "heute")), {})
+
+static func gang_volk_modell(modell: String) -> Dictionary:
+	var tr: Dictionary = lade_info().get("trachten", {}).get(modell, {})
+	return gang_volk(String(tr["volk"])) if tr.has("volk") else {}
+
+## Oberschenkel schwingen k-mal so weit um ihre mittlere Lage; das Becken gleicht je Bild aus, was der tiefere Ballen dadurch steigt
+## oder sinkt (der Standfuß bleibt am Boden, der Flug im Rennen so hoch wie vorher)
+static func schritt_weiten(an: Animation, sk: Skeleton3D, raum: Transform3D, k: float) -> void:
+	var sp := _spuren(an)
+	if not sp.get("pelvis", {}).has("pos"): return
+	var vor := an.duplicate(true) as Animation
+	for bn in ["thigh_l", "thigh_r"]:
+		if not sp.get(bn, {}).has("rot"): return
+		var t: int = sp[bn]["rot"]
+		var n := an.track_get_key_count(t)
+		var q0 := an.track_get_key_value(t, 0) as Quaternion
+		var sum := Vector4.ZERO
+		for i in n:
+			var q := an.track_get_key_value(t, i) as Quaternion
+			if q.dot(q0) < 0.0: q = -q
+			sum += Vector4(q.x, q.y, q.z, q.w)
+		var mitte := Quaternion(sum.x, sum.y, sum.z, sum.w).normalized()
+		for i in n:
+			var d := (mitte.inverse() * (an.track_get_key_value(t, i) as Quaternion)).normalized()
+			if d.w < 0.0: d = -d
+			var w := d.get_angle()
+			an.track_set_key_value(t, i, (mitte * Quaternion(d.get_axis().normalized(), w * k)).normalized() if w > 0.0001 else mitte * d)
+	var pe := sk.find_bone("pelvis")
+	var bl := sk.find_bone("ball_l"); var br := sk.find_bone("ball_r")
+	if bl < 0 or br < 0: bl = sk.find_bone("foot_l"); br = sk.find_bone("foot_r")
+	var eltern := sk.get_bone_parent(pe)
+	var st: int = sp["pelvis"]["pos"]
+	for i in an.track_get_key_count(st):
+		var t := an.track_get_key_time(st, i)
+		var h0 := minf(knochen_lage(vor, sp, sk, raum, bl, t).origin.y, knochen_lage(vor, sp, sk, raum, br, t).origin.y)
+		var h1 := minf(knochen_lage(an, sp, sk, raum, bl, t).origin.y, knochen_lage(an, sp, sk, raum, br, t).origin.y)
+		var b := knochen_lage(vor, sp, sk, raum, eltern, t).basis if eltern >= 0 else raum.basis
+		an.track_set_key_value(st, i, (an.track_get_key_value(st, i) as Vector3) + b.inverse() * Vector3(0, h0 - h1, 0))
+
 static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_rennen: String) -> Array:
+	var weit := float(gang_volk_modell(String(m.get_meta("tracht", ""))).get("weit", 1.0))
 	if bew_lib == null:
 		var sc := Gebiet.lade_glb("res://daten/bewegungen.bin")
 		var ap0 := Gebiet.finde(sc, "AnimationPlayer") as AnimationPlayer
@@ -446,6 +495,8 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			elif ty == Animation.TYPE_POSITION_3D:
 				for i in an.track_get_key_count(t): an.track_set_key_value(t, i, an.track_get_key_value(t, i) * f)
 		if n in SCHLEIFEN or n.begins_with("Gehen_") or n.begins_with("Rennen_"): an.loop_mode = Animation.LOOP_LINEAR   # 417 Pakete
+		if weit != 1.0 and (n == "Gehen" or n == "Rennen" or n.begins_with("Gehen_") or n.begins_with("Rennen_") or n in RICHTUNG_NEU):
+			schritt_weiten(an, sk, im_raum(m, sk), weit)
 		if n == "Gehen" or n == "Rennen" or n.begins_with("Gehen_") or n.begins_with("Rennen_"):   # 416.4: Tritte fuer Held.wechsel
 			var key := n + "|" + (art if n == "Rennen" or mix else "") + ("|A" if mix else "") + ("|GA" if gmix else "")
 			if not tritt_cache.has(key): tritt_cache[key] = tritte(quelle, bew_sk, bew_raum)
@@ -459,7 +510,7 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			var v0 := _eigen("Rennen" if mix else ("Gehen" if gmix else n)) * f
 			var v := v0
 			if v0 > 0.01 and "--takt_alt" not in OS.get_cmdline_user_args():
-				var tk := "%s|%s|%s|%.4f|%.4f|%s" % [n, art, m.get_meta("tracht", ""), f, _beinlaenge(sk), str(mix) + str(gmix)]
+				var tk := "%s|%s|%s|%.4f|%.4f|%s|%.3f" % [n, art, m.get_meta("tracht", ""), f, _beinlaenge(sk), str(mix) + str(gmix), weit]
 				Messung.teil("Bew. kopieren")
 				if not stand_cache.has(tk): stand_cache[tk] = stand_tempo(an, sk, im_raum(m, sk))
 				Messung.teil("Bew. Tempo messen")
@@ -468,7 +519,7 @@ static func _bewegungen_bau(m: Node3D, sk: Skeleton3D, art: String, waffen_renne
 			var ziel: float = TAKT_RENNEN if n.begins_with("Rennen") else TAKT_GEHEN
 			if v > 0.01: umtakten(an, v / ziel)
 		if n in RICHTUNG_NEU:   # 1589.3: Tempo und Richtung ohne Gleiten an dieser Figur, nicht umgetaktet (Schrittfolge der Quelle)
-			var rk := "%s|%s|%.4f|%.4f" % [n, m.get_meta("tracht", ""), f, _beinlaenge(sk)]
+			var rk := "%s|%s|%.4f|%.4f|%.3f" % [n, m.get_meta("tracht", ""), f, _beinlaenge(sk), weit]
 			Messung.teil("Bew. kopieren")
 			if not stand_cache.has(rk): stand_cache[rk] = stand_vektor(an, sk, im_raum(m, sk))
 			var sv: Vector2 = stand_cache[rk]

@@ -1843,8 +1843,14 @@ func _partei_blick(dt: float) -> void:
 	if zg.length() < 0.01:
 		return
 	var blick := atan2(zg.x, zg.y)
-	var rest := angle_difference(rotation.y, blick)
 	_kopf_blick(blick)     # 2199-Ü10: der Kopf blickt zum Feind, auch voraus in der Wende
+	# 2.3 (Chef 09.12., 17:56): wohin der Rumpf schaut, rechnet die Ebene (ebene.gd _zuwenden, schlag); das Bild spielt die Wende
+	# dorthin, auch wenn Treffer oder Abwehr sie unterbrochen haben
+	if _ebene_bild():
+		if is_nan(ebene_blick):
+			return
+		blick = ebene_blick
+	var rest := angle_difference(rotation.y, blick)
 	# 2179-Ü50 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“) und
 	# 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
 	# und nur der Kopf blickt (Leute.KopfDreher), darüber die Wende mit Schritten
@@ -3898,9 +3904,16 @@ func drehen_nach(w: Array, wer: Variant) -> void:
 
 
 var _ebene_nachher: Array = []     # 2188.4 Sichtung: Drehungen, die kamen, während die Figur noch ging (spielen danach)
+var ebene_blick := NAN     # 2.3: Blick der Ebene als Drehung um Y; dorthin steht der Rumpf der Gruppe in Ruhe
+
+
 func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := false) -> int:
 	if down or schritte.is_empty():
 		return 0
+	# 2.3: kommt für die Gruppe nur Drehen, spielt _partei_blick die Wende zum Blick der Meldung (ebene_blick)
+	if fighter.monster == null:
+		if schritte.all(func(x: Dictionary) -> bool: return String(x.h) in ["drehen", "schuss", "kein_schuss"]):
+			return 0
 	# 2188.4 Sichtung (wolf_mess_438: eine Drehung der Ebene aus der Meldung eines anderen hielt den rennenden Wolf mitten im Weg an, er
 	# blieb im Nachbarn stehen): kommt nur Drehen, während er noch geht, dreht er nach dem Weg
 	if tween and tween.is_running() and gang != "dreh" and schritte.all(func(x: Dictionary) -> bool: return String(x.h) in ["drehen", "schuss", "kein_schuss"]):
@@ -3919,6 +3932,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	var von := position
 	var yaw := rotation.y
 	var i := 0
+	var fremd := false
 	gang = "anlauf"
 	bahn = [kampfort.ebene_welt(schritte[schritte.size() - 1]["p"])]
 	while i < schritte.size():
@@ -3951,6 +3965,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			var qd: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
 			if Vector2(qd.x - von.x, qd.z - von.z).length() > 0.3:     # die Drehung gehört an einen anderen Ort (neu gestellt): nicht spielen
 				i += 1
+				fremd = i == schritte.size()     # 2.3 (dreh_2065): dann auch am Ende nicht zu ihrem Blick drehen
 				continue
 			var yd: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
 			t += _ebene_wende(yaw, yd)
@@ -3972,7 +3987,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	# 2188.4 Sichtung (dreh_1072): am Ende des Wegs zum Blick der Ebene (der Weg endet in Gehrichtung; die Ratte stand nach dem
 	# Ausweichen 74° neben ihrem Ziel, bis eine spätere Meldung sie drehte)
 	var letzt: Dictionary = schritte[schritte.size() - 1]
-	if String(letzt["h"]) != "angriff" and letzt.has("b"):
+	if String(letzt["h"]) != "angriff" and letzt.has("b") and not fremd:
 		var ye: float = kampfort.ebene_yaw(float(letzt["b"]))
 		t += _ebene_wende(yaw, ye)
 		yaw = ye
@@ -4052,8 +4067,15 @@ func _ebene_wende(von: float, nach: float) -> float:
 				dauer = maxf(td, _drehteil_ende(n) / sp + 1.0 / 30.0)
 			td = dauer
 			tween.tween_interval(td)
-			tween.tween_callback(func() -> void: rotation.y = nach; blick_soll = NAN)
-			return td
+			# 2.3 (blick_2179 „Sprung“, drehschritt_2199: brach eine andere Bewegung die Wende ab, sprang der Rumpf hier bis 25° in einem
+			# Bild): nur der Rest der fertigen Wende; sonst bleibt der Rumpf, die nächste Drehung der Ebene beginnt dort
+			tween.tween_callback(func() -> void:
+				if absf(angle_difference(rotation.y, nach)) < deg_to_rad(PARTEI_WENDE_MIN):
+					rotation.y = nach
+				blick_soll = NAN)
+			# drehschritt_2199 (10.12.: der Rest der Wende, 1,34°, fiel ins erste Bild des Hiebs): die nächste Bewegung beginnt ein Bild später
+			tween.tween_interval(1.0 / 30.0)
+			return td + 1.0 / 30.0
 		var tk := absf(rad_to_deg(dw)) / PARTEI_DREH_VOR_DPS
 		tween.tween_property(self, "rotation:y", von + dw, tk)
 		return tk
@@ -4149,8 +4171,11 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 				p = p.lerp(q, fr)
 				if not ya.is_empty():
 					rotation.y = lerp_angle(float(ya[j - 1]), float(ya[j]), fr)
-				elif dreh and l > 0.01:
-					rotation.y = lerp_angle(rotation.y, atan2(q.x - vor.x, q.z - vor.z), 0.25)
+				elif dreh and l > 0.01 and x < tl:
+					# 2.3 (drehschritt_kurz_2199: der Gefährte drehte im letzten Bild des Wegs noch 0,19°, schon im Stehen): den Rest
+					# unter 1° im Gehen auf einmal, im letzten Bild nichts mehr
+					var zy := atan2(q.x - vor.x, q.z - vor.z)
+					rotation.y = zy if absf(angle_difference(rotation.y, zy)) < deg_to_rad(1.0) else lerp_angle(rotation.y, zy, 0.25)
 				break
 			s -= l
 			p = q
@@ -5900,7 +5925,7 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 	# neben dem Blick, wendet sie bis zum Beginn der Abwehr mit Schritten (_drehe_vor); vorher drehte _face_sanft den Rumpf ohne
 	# Schritte im Bild der Abwehr. Der Aufschlag bleibt, wann er ist (Zeit des Angreifers)
 	var partei_wende := fighter.monster == null and _wende_da()
-	if partei_wende and von != Vector3.INF and vor_ms > 100:
+	if partei_wende and von != Vector3.INF and vor_ms > 100 and not _ebene_bild():     # 2.3: mit der Ebene dreht sie das Ziel (ebene.gd schlag)
 		var zu := von - position
 		zu.y = 0.0
 		var dz := absf(angle_difference(rotation.y if is_nan(blick_soll) else blick_soll, atan2(zu.x, zu.z)))

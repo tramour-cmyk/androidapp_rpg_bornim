@@ -1529,12 +1529,20 @@ func _process(_dt: float) -> void:
 		return
 	playing = true
 	if b.has("say"):
+		_blicke_setzen(b.say)
 		await _play_say(b.say)
 	elif b.has("ring"):
 		await _play_ring(b.ring, b.intent)
 	elif b.has("done"):
 		_done()
 	playing = false
+
+
+## 2.3 (Chef 09.12., 17:56): wohin die Gruppe nach dieser Meldung schaut, steht in der Meldung (ebene.gd); das Bild dreht dorthin
+func _blicke_setzen(e: Dictionary) -> void:
+	for id: Variant in e.get("blicke", {}):
+		if figures.has(id) and figures[id].fighter.monster == null:
+			figures[id].ebene_blick = ebene_yaw(float(e.blicke[id]))
 
 
 var ebene_platz := {}     # 2188.4 Teil 2: Kennung → Platz der Regeln, wie ihn das Bild zuletzt sah (Platztausch)
@@ -1608,9 +1616,20 @@ func _play_say(e: Dictionary) -> void:
 	# 2188.4 Sichtung (dreh_1072, Schnecke): ebenso Schuss und Zauber: erst die Schritte der Ebene (Seitschritt, Drehung zum Ziel), dann der Schuss
 	if across and wege_offen.has(actor) and not (wege_offen[actor] as Array).any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") \
 			and figures.has(actor) and not figures[actor].down:
+		# 2.3 (ausholen_1000): die Ansage der Meldung gilt ab ihrer Zeile, nicht erst nach dem Weg des Handelnden (Hilde ging 2,4 s,
+		# Grak hielt die Axt so lange unten)
+		for id: Variant in e.intents:
+			if figures.has(id) and String((e.intents[id][0] as Dictionary).get("id", "")) == "heavy":
+				figures[id].ausholen(true)
 		figures[actor].ebene_spielen(wege_offen[actor], null)
 		wege_offen.erase(actor)
 		await get_tree().create_timer(figures[actor].busy_ms / 1000.0).timeout
+		# 2.3 (punkte_2147 KOBOLDS: der Held stand 0,10 m vor seinem Punkt): die Uhr läuft ein Bild vor dem Weg; der Schlag brach den
+		# Weg dann ab. Erst schlagen, wenn der Weg zu Ende gespielt ist (höchstens 30 Bilder)
+		var bilder := 0
+		while bilder < 30 and figures.has(actor) and figures[actor].tween != null and figures[actor].tween.is_running():
+			await get_tree().process_frame
+			bilder += 1
 	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED"):
 		var ew := e
 		# Schuss und Zauber spielen ihren Weg (Seitschritt) nicht selbst: der bleibt für unten

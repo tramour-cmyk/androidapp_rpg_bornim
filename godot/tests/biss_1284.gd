@@ -103,7 +103,15 @@ func _meldung(kf, e: Dictionary, n: int, kampf: String) -> void:
 	var txt := str(e.get("text", e.get("cue", "")))
 	if OS.get_environment("ALLE") != "":
 		print("BISS1284 Bild %d %s Meldung %s: %s roll %s" % [n, kampf, actor, txt, str(roll)])
-	if txt.contains(": Biss!") or txt.contains(": Sprungbiss!"):
+	# 2.3 (Chef 09.12., 17:56, Frage 3: „3 ja“): mit Kerben gibt es die Zeile „: Biss!“ vor dem Angriff nicht, der Test sah keinen
+	# Angriff (0 Angriffe, 1 Fehler); dort beginnt der Lauf mit der Würfelmeldung des Tiers gegen Held oder Gefährten. Prüfwerte unverändert
+	if roll != null and e.get("target") != null and kf.figures.has(e.get("target")) and kf.figures[e.get("target")].fighter.monster == null:
+		if lauf.has(actor) and lauf[actor]["text"] == txt:
+			return
+		if lauf.has(actor):
+			_ende(actor, kampf)
+		lauf[actor] = {"anims": [], "ziel": str(e.get("target")), "nah": INF, "seit": n, "ausgang": ausgang, "text": txt}
+	elif txt.contains(": Biss!") or txt.contains(": Sprungbiss!"):
 		if lauf.has(actor):
 			_ende(actor, kampf)
 		lauf[actor] = {"anims": [], "ziel": "", "nah": INF, "seit": n, "ausgang": "?", "text": txt}
