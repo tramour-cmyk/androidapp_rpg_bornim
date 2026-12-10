@@ -81,6 +81,22 @@ static func flaeche(pfad: String) -> Control:
 		b.size = Vector2(halter.size.x, halter.size.x * float(t.get_height()) / float(t.get_width())))
 	return halter
 
+## 4.1/4.5 die Ladeblende: Schwarz, darauf das Bild des Orts (wenn es lädt), Name, Zierleiste und Glut darüber; nimmt jedes Tippen.
+## Gibt [Blende, Bild] zurück, Bild "" ohne Bild. Für „Weiter“, die Spielstände (hauptmenue.gd) und lange Ortswechsel im Spiel (spiel.gd)
+static func blende(ort_name: String, bild: String) -> Array:
+	var lb := Control.new()
+	lb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	lb.mouse_filter = Control.MOUSE_FILTER_STOP   # nichts dahinter nimmt ein Tippen
+	lb.add_child(Ortsblende.schwarz())
+	# 4.5 Ladebild (Chef 08.12., 16:24): das Bild des Orts unter Name und Glut; es bleibt in der Ortsblende danach (spiel.gd ortsworte)
+	var f: Control = flaeche(bild) if bild != "" else null
+	if f == null: bild = ""
+	else: lb.add_child(f)
+	var kopf := Ortsblende.kopf_mittig(Ortsblende.worte_spalte(ort_name, ""), Ladeglut.new())
+	if bild != "": kopf_oben(kopf)
+	lb.add_child(kopf)
+	return [lb, bild]
+
 ## Name, Zierleiste (und Satz) in den Raum über dem Bild statt in die Mitte des Schirms
 static func kopf_oben(kopf: Control) -> void:
 	kopf.anchor_bottom = float(daten().get("oben", 0.36))

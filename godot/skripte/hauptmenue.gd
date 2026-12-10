@@ -439,18 +439,9 @@ static func ortsname(karte: String) -> String:
 
 ## Schwarz mit Ortsname, Glut und Ladebild einblenden; erst wenn es auf dem Schirm steht, beginnt der Aufbau (fertig)
 func blende_und_laden(p: int, ort: String) -> void:
-	ladeblende = Control.new()
-	ladeblende.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ladeblende.mouse_filter = Control.MOUSE_FILTER_STOP   # nichts dahinter nimmt ein Tippen
-	ladeblende.add_child(Ortsblende.schwarz())
-	# 4.5 Ladebild (Chef 08.12., 16:24): das Bild des Orts unter Name und Glut; es bleibt in der Ortsblende danach (spiel.gd starte)
-	var bild := Ladebild.wahl
-	var flaeche: Control = Ladebild.flaeche(bild) if bild != "" else null
-	if flaeche == null: bild = ""
-	else: ladeblende.add_child(flaeche)
-	var kopf := Ortsblende.kopf_mittig(Ortsblende.worte_spalte(ort, ""), Ladeglut.new())
-	if bild != "": Ladebild.kopf_oben(kopf)
-	ladeblende.add_child(kopf)
+	var lb := Ladebild.blende(ort, Ladebild.wahl)
+	ladeblende = lb[0]
+	var bild: String = lb[1]
 	ladeblende.modulate.a = 0.0
 	add_child(ladeblende)
 	var tw := create_tween()

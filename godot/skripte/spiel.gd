@@ -101,7 +101,7 @@ func _ready() -> void:
 	if fp > 0:
 		Fortsetzen.vergiss()
 		add_child(Helligkeit.schicht())
-		starte({"platz": fp, "laden": true})
+		starte({"platz": fp, "laden": true, "ladeblende": true})
 		return
 	if OS.get_cmdline_user_args().is_empty() and DisplayServer.get_name() != "headless":
 		# 1062 (Sokrates 12.11., 18:00; Läufe 384, 389 und 814: der ganze Film zeigte nur das Hauptmenü): ein Film des Spiels ohne
@@ -163,10 +163,12 @@ func starte(w: Dictionary) -> void:
 		var o: Dictionary = stand["ort"]
 		blende.color.a = 1.0
 		klang("verhuelle", [true])
+		var bild := String(w.get("ladebild", ""))
+		if w.get("ladeblende", false): bild = await ladeblende_vor(String(o["karte"]))   # 4.5: Rückkehr nach Android-Beenden
 		var aufbau0 := Time.get_ticks_usec()   # 4.1: Ortsaufbau nach „Weiter“ (Messung.weiter_aufgebaut)
 		betrete(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])), String(o["blick"]))
 		Messung.weiter_aufgebaut(karte.id, (Time.get_ticks_usec() - aufbau0) / 1000.0)
-		ortsworte("", false, w.get("weiter", false), String(w.get("ladebild", "")))   # 24.1 Spielbeginn: Name und Satz; 4.1 nach „Weiter“ steht der Name schon
+		ortsworte("", false, w.get("weiter", false) or lange(), bild)   # 24.1 Spielbeginn: Name und Satz; 4.1 nach „Weiter“ steht der Name schon
 		if neben_satz != "": ui.kurz(neben_satz)
 		return
 	zustand = Zustand.new()   # nichts vom vorigen Spiel: Flaggen, Gold, Taschen, Ort
@@ -188,8 +190,9 @@ func starte(w: Dictionary) -> void:
 	else: await zwischenbild("intro")
 	blende.color.a = 1.0
 	klang("verhuelle", [true])
+	var bild := await ladeblende_vor(String(Rast.START["karte"]))   # 4.5: der Aufbau der Schenke nach dem Vorspann
 	betrete(String(Rast.START["karte"]), Vector2i(int(Rast.START["x"]), int(Rast.START["y"])), String(Rast.START["blick"]))
-	ortsworte("", true)   # 24.1 Spielbeginn: Name und Satz
+	ortsworte("", true, lange(), bild)   # 24.1 Spielbeginn: Name und Satz
 
 ## 1291 (1291a D, Chef 16.11., 10:37: die Nebenhand hält nur Schild oder Fackel): eine Waffe in der Nebenhand aus einem alten
 ## Spielstand kommt beim Laden in die Tasche, mit einer Zeile Meldung ([1380.laden]); gibt die Meldung zurück ("" ohne Waffe)
@@ -905,7 +908,10 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		# state.respawn im Wiederkehrort selbst (Schenke neben dem Bett, Tempel nach der Heilung des Priesters), seit die Grundrisse stehen
 		if String(wk["karte"]) == karte.id: held.setze(Vector2i(int(wk["x"]), int(wk["y"])), String(wk["blick"]))
 		elif FileAccess.file_exists("res://daten/" + Gebiet.datei(String(wk["karte"])) + ".bin"):
+			var von := karte.id
+			var bild := await ladeblende_vor(String(wk["karte"]))   # 4.5: Erwachen an einem anderen Ort
 			betrete(String(wk["karte"]), Vector2i(int(wk["x"]), int(wk["y"])), String(wk["blick"]))
+			if lange(): kamera.springe(); await ortsworte(von, false, true, bild)
 		else:
 			var tuer := zurueck
 			for a in alle["karten"][karte.id].get("ausgaenge", []):
@@ -1658,6 +1664,28 @@ func einmessen(gezeigt := Callable()) -> void:
 	await tw.finished
 	e.queue_free()
 
+# 4.5 (Chef 10.12., 18:12: „alle Szenarien, wo halt es länger dauert“): vor einem langen Ortsaufbau außerhalb des Hauptmenüs
+# (Rückkehr, nachdem Android das Spiel beendet hat; neues Spiel nach dem Vorspann; Erwachen nach einer Niederlage an einem anderen
+# Ort; Morgen nach dem Kapitelende) dieselbe Ladeblende wie nach „Weiter“: Schwarz, Name, Glut, Bild des Orts. Türen nicht (Chef 18:12).
+# Gibt das Bild zurück; danach betrete() und ortsworte(…, lange(), bild). Ohne Bildschirm (Tests) und ohne intro.json nichts.
+var _ladeblende: Control
+
+func ladeblende_vor(karte_id: String) -> String:
+	if not Zwischenbild.da() or DisplayServer.get_name() == "headless": return ""
+	Ladebild.vorlade(karte_id, zustand.minuten)
+	var lb := Ladebild.blende(Hauptmenue.ortsname(karte_id), Ladebild.wahl)
+	_ladeblende = lb[0]
+	_ladeblende.modulate.a = 0.0
+	ui.add_child(_ladeblende)
+	var tw := create_tween()
+	tw.tween_property(_ladeblende, "modulate:a", 1.0, Hauptmenue.weiter_ms("schwarz_ms") / 1000.0)
+	await tw.finished
+	for i in 2: await RenderingServer.frame_post_draw   # die Blende steht auf dem Schirm, bevor der Aufbau das Spiel anhält
+	return String(lb[1])
+
+## steht eine Ladeblende (ladeblende_vor), bleibt der Name in der Ortsblende danach stehen
+func lange() -> bool: return _ladeblende != null
+
 func ortsworte(von: String, erster: bool, steht := false, bild := "") -> void:   # 4.5 bild: Ladebild aus „Weiter“, bleibt stehen
 	await einmessen()   # 698, 1365: vor den Worten des Orts, einmal beim ersten Start
 	if not Zwischenbild.da():
@@ -1673,6 +1701,7 @@ func ortsworte(von: String, erster: bool, steht := false, bild := "") -> void:  
 		if satz != null: Ortsblende.letzter["satz"] = satz
 	var o := Ortsblende.new(a, karte.name(), satz, steht, bild)
 	ui.add_child(o)
+	if _ladeblende: _ladeblende.queue_free(); _ladeblende = null   # 4.5: die Ortsblende steht an ihrer Stelle
 	blende.color.a = 0.0   # das Schwarz traegt jetzt die Ortsblende
 	await o.fertig
 	o.queue_free()
@@ -1728,8 +1757,12 @@ func morgen(ort: Dictionary) -> void:
 	blende.color.a = 1.0
 	var nachts := zustand.minuten >= 21 * 60 or zustand.minuten < 5 * 60   # Licht zur neuen Stunde wie raste()
 	if (licht.ziel > 0.5) != nachts: licht.umschalten()
+	var von := karte.id
+	var bild := ""
+	if String(ort["karte"]) != von: bild = await ladeblende_vor(String(ort["karte"]))   # 4.5: Morgen an einem anderen Ort
 	betrete(String(ort["karte"]), Vector2i(int(ort["x"]), int(ort["y"])), String(ort.get("blick", "DOWN")))
-	await abblenden(0.0)
+	if lange(): await ortsworte(von, false, true, bild)
+	else: await abblenden(0.0)
 	spiele(rest)
 
 func zwischenbild(art: String) -> void:
