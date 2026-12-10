@@ -1,5 +1,5 @@
 # Gemeinsam · Build 315 · Testbuild Relief im Figuren-Shader
-Gemeinsam · Ludwig · 10.12., 16:50
+Gemeinsam · Ludwig · 10.12., 16:50 · [APK](https://github.com/tramour-cmyk/androidapp_rpg_bornim/actions/runs/48585712090/artifacts/16425256654)
 
 Gegengelesen: Chef 08.12., 19:25 über Sokrates („Die Prüffragen landen wie immer direkt im Testbuild … Ich lese nichts extra, also kein Entwurf zum Gegenlesen an mich“); Testfragen im Testbuild (Chef 09.12., 19:29); einen Prüfer gibt es nicht (CLAUDE.md 8).
 
