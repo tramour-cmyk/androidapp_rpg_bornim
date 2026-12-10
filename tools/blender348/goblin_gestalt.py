@@ -110,7 +110,7 @@ ARTEN = {'goblin': {
  # Schamane: Stab mit Schädel links (Chef 26.10.: Hände getauscht), die Rechte zaubert (gekaufte Zaubergesten der UAL1); Augen grün
  'goblin_shaman': {
     # die rußschwarze Robe: hager, steht mit erhobener Hand
-    'robe': dict(h=1.04, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='omie', lang=1.25, dunkel=0.45),
+    'robe': dict(h=1.04, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='omie', lang=1.25, dunkel=0.45), stabarm_aus=40,
                  teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Wizard_Feet', 'Male_Wizard_Body_Belt',
                         'Male_Ranger_Head_Hood'],
                  farbe={'Male_Wizard': 0x1E1C1A, 'Male_Ranger_Head': 0x221C18},
@@ -123,7 +123,7 @@ ARTEN = {'goblin': {
                       'Hieb': 'Zombie_Scratch', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
                       'Treffer': 'Hit_Chest', 'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'}, tod_dreh={'Tod3': 90, 'Tod4': 90}),
     # der Wilde mit dem langen Haar (Zotteln lasen sich aus der Spielkamera als Klumpen): breit, Löwenschulter als Trophäe, tief gebückt
-    'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.15, dick=1.5, schaedel='Skull', schaedel_f=0.75, dunkel=0.5),
+    'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.15, dick=1.5, schaedel='Skull', schaedel_f=0.75, dunkel=0.5), stabarm_aus=50,
                  teile=['Male_Peasant_Body', 'Male_Wizard_Arms', 'Male_Peasant_Legs', 'Male_Peasant_Feet', 'Male_Noble_Acc_Pauldron_Lion',
                         'Male_Knight_Acc_Scarf'],
                  farbe={'Male_Peasant': 0x2A241C, 'Male_Wizard': 0x221E1A, 'Male_Noble': 0x4A4032, 'Male_Knight': 0x3C1C16},
@@ -135,7 +135,7 @@ ARTEN = {'goblin': {
                       'Hieb': 'Melee_Hook+Melee_Hook_Rec', 'Abwehr': 'Dodge_Right', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
                       'Treffer': 'Hit_Stomach', 'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': -90, 'Tod4': -90}),
     # der Gehörnte: Robe, Hörnerhaube ohne Visier, Schal; der Größte der drei
-    'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.6, dick=1.5, schaedel='Skull_Top', schaedel_f=0.9, neig=25, dunkel=0.4),
+    'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.6, dick=1.5, schaedel='Skull_Top', schaedel_f=0.9, neig=25, dunkel=0.4), stabarm_aus=30,
                    teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Head_Horns',
                           'Male_Knight_Acc_Scarf'],
                    farbe={'Male_Wizard': 0x2A1C1A, 'Male_Ranger': 0x221A14, 'Male_Knight_Head': 0x3A3A3C, 'Male_Knight_Acc': 0x1E1C1A},
@@ -571,7 +571,7 @@ def uebertrage(q_name, z_name, bis=None, takt=1.0):     # q_name „A+B+C“: me
         for b in reihen:
             pu = UA.pose.bones.get(b)
             D[b] = (pu.matrix.to_quaternion() @ r_ual[b].inverted()) if pu else Quaternion()
-        if STAB_D and not z_name.startswith('Tod'): D.update(STAB_D)     # der Stabarm steht in jeder Bewegung gleich im Raum
+        if STAB_D and not z_name.startswith(('Tod', 'Zauber')): D.update(STAB_D)     # der Stabarm steht in jeder Bewegung gleich im Raum
         for b in reihen:
             pb = ARM.pose.bones[b]
             dp = D[eltern[b]] if eltern[b] else Quaternion()
@@ -611,7 +611,8 @@ if KITS['l']:     # linke Faust aus der gekauften Schildhaltung (Dolch, Schild, 
 if KITS['l'] == 'staff-schamane':
     binde(UA, bpy.data.actions[KITS.get('stabarm', 'Idle_Shield_Loop')]); sc.frame_set(int(KITS.get('stabarm_bild', 0)))
     for b in ('upperarm_l', 'lowerarm_l', 'hand_l'):
-        STAB_D[b] = UA.pose.bones[b].matrix.to_quaternion() @ r_ual[b].inverted()
+        STAB_D[b] = (Quaternion((0, 0, 1), math.radians(KITS.get('stabarm_aus', 35))) @ UA.pose.bones[b].matrix.to_quaternion()
+                     @ r_ual[b].inverted())     # der Arm etwas nach außen: der Stab steht neben dem Körper, nicht vor dem Gesicht
     griff_a, _ = uebertrage('Sword_Idle', 'Griff')
 BEWEGT = {z_: uebertrage(q_, z_, KURZ.get(q_), TAKT) for q_, z_ in ZU}
 WEG = {}
@@ -836,6 +837,27 @@ elif KITS['l'] == 'staff-schamane':
     ARM.animation_data.action = BEWEGT['Stehen'][0]; sc.frame_set(0); bpy.context.view_layer.update()
 if KITS['l']: WL = waffe(KITS['l'], 'l', L_NAME.get(KITS['l'], 'Waffe_L'), 1.0 if KITS['l'] == 'staff-schamane' else klein,
                          schild='shield' in KITS['l'], auf=KITS['l'] in ('shortbow', 'staff-schamane'))
+
+# Zaubern mit dem Stab: die Zaubergesten der Bibliothek strecken den linken Arm, der den Stab trägt. Je weiter die Faust vor der
+# Schulter ist, desto weiter neigt das Handgelenk die Stabspitze zum Gegner (figur.gd: der Zauber verlässt die Stabspitze)
+if KITS['l'] == 'staff-schamane':
+    for z_, (a_, n_) in BEWEGT.items():
+        if not z_.startswith('Zauber'): continue
+        ARM.animation_data.action = a_; weit = 0.0
+        for f in range(n_ + 1):
+            sc.frame_set(f); bpy.context.view_layer.update()
+            pb = PB['hand_l']; M0 = ARM.matrix_world @ pb.matrix; hw = M0.translation.copy()
+            sch = (ARM.matrix_world @ PB['upperarm_l'].matrix).translation
+            arm_ = (ARM.matrix_world @ PB['lowerarm_l'].matrix).translation
+            lang_ = (arm_ - sch).length + (hw - arm_).length
+            e_ = min(1.0, max(0.0, ((sch.y - hw.y) / lang_ - 0.25) / 0.5)); weit = max(weit, e_)
+            ziel = Vector((0, 0, 1)).lerp(Vector((0, -0.75, 0.66)), e_).normalized()
+            ax = (WL.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()
+            q = ax.rotation_difference(ziel)
+            pb.matrix = ARM.matrix_world.inverted() @ (Matrix.Translation(hw) @ q.to_matrix().to_4x4() @ Matrix.Translation(-hw) @ M0)
+            bpy.context.view_layer.update(); pb.keyframe_insert('rotation_quaternion', frame=f)
+        print('STAB %s: Spitze bis %.0f %% zum Gegner geneigt' % (z_, weit * 100))
+    ARM.animation_data.action = BEWEGT['Stehen'][0]; sc.frame_set(0); bpy.context.view_layer.update()
 
 # Sehne des Bogens (Chef 10.12., 20:46: „dass die … den Bogen spannen, aber faktisch die Sehne halt vom Bogen nicht gespannt wird“):
 # die gerade Sehne des Bogens (waffen.py: ein Vierkant zwischen den Spitzen) fällt weg; eine neue aus zwei Stücken hängt mit den
