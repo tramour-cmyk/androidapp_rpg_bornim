@@ -791,7 +791,10 @@
   },
   "gang_volk": {
     "_quelle": "Chef 10.12., 06:12 (Zwerg geht staksig): Fassungen des Gangs je Volk (heldfigur.gd gang_volk); wahl = gueltige Fassung, Vorgabe heute, bis der Chef waehlt. weit: der Oberschenkel schwingt so viel weiter (laengerer Schritt, weniger Schritte je Sekunde); tempo: Anteil am Tempo unterwegs (Gehen und Rennen)",
-    "DWARF": {"wahl": "heute", "heute": {}, "weit": {"weit": 1.35}, "gemach": {"tempo": 0.8}, "beides": {"weit": 1.2, "tempo": 0.88}}
+    "DWARF": {"wahl": "gemach", "heute": {}, "weit": {"weit": 1.35}, "gemach": {"tempo": 0.8}, "beides": {"weit": 1.2, "tempo": 0.88}},
+    "_DWARF": "Chef 10.12., 07:33 (kleinere Schritte, also grundsaetzlich nicht so schnell) und 07:38 (zwischen B und C: Kannst du entscheiden, an Sokrates); Sokrates: B = gemach",
+    "HALFLING": {"wahl": "heute", "heute": {}, "gemach": {"tempo": 0.8}},
+    "_HALFLING": "Chef 10.12., 07:33 (der Halbling sollte theoretisch dann auch nicht so schnell sein wie ein Mensch): Fassung gemach als Film vorgelegt, wahl bleibt heute bis zu seinem Wort"
   },
   "monsterregeln": {
     "_quelle": "870.6 (LISTE-UMZUG-BRS.md 3: tabellen.json geloescht): was das Spiel je Kennung ausser den Werten (monster) braucht: Sonderregel im Kampf (MARS), Schadensart des Angriffs (Schnitt blutet, Wucht betaeubt bei kritisch), Gift im Verhaeltnis zum ueblichen (alt 1W4 gegen 1W6), immun gegen Zustaende, Gold nur, wo 'wirtschaft' 'beute' keins nennt (Bosse; Wurf gleichverteilt min bis max), Beute als Kennung der Dinge mit Chance (alt Monsters.kt; Spinnseide 870.6, A). Tierteile bleiben Beute, bis es Zerlegen im Spiel gibt; 'einzelstueck' [[Kennung, Chance]]: Einzelstueck dieser Gegnerart als Beute (633, alt Monsters.kt loot; beute.gd kampfbeute)",

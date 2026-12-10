@@ -5,7 +5,7 @@ extends SceneTree
 #   ERST=gehen: erst gehen, dann zurück rennen (sonst umgekehrt), GIER = Blickwinkel der Kamera (Vorgabe 0: von der Seite),
 #   LINKS = Spalte, an der er umkehrt (Vorgabe 3), RUNDEN = so oft hin und zurück (Vorgabe 1),
 #   ZOOM = Abstand der Kamera mal Kamera.NAH (Vorgabe 1,1; kleiner ist näher),
-#   VOLK (Vorgabe Mensch: HUMAN; DWARF), ZWERG = Fassung des Zwergengangs (HeldFigur.zwerg_gang), TITEL = Zeile oben,
+#   VOLK (Vorgabe Mensch: HUMAN; DWARF, HALFLING), ZWERG = Fassung des Gangs dieses Volkes (HeldFigur.zwerg_gang, werte.json gang_volk), TITEL = Zeile oben,
 #   BILD=<datei.png>: nur ein Standbild nach 1,2 s Rennen (Probe vor dem Filmlauf), UHR = Minuten des Tages (Vorgabe 600)
 # Aufruf im Ordner godot, mit Kaufmodellen:
 #   ART=tempo LAST=1 TITEL="…" xvfb-run -a godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 \
@@ -55,7 +55,7 @@ func _lauf() -> void:
 	if art != "": Held.last_gang = art
 	if OS.get_environment("ZWERG") != "": HeldFigur.zwerg_gang = OS.get_environment("ZWERG")
 	spiel.betrete("forest", Vector2i(12, 25), "LEFT")
-	var b := BrsHeld.neu("Zwerg" if volk == "DWARF" else "Mensch", "Jägerkind")
+	var b := BrsHeld.neu(String(HeldFigur.VOLK_MODELL.find_key(volk)), "Jägerkind")
 	b.ausstatten()
 	spiel.held.neu_figur({"herkunft": "Jägerkind", "volk": volk, "aussehen": HeldFigur.vorgabe("Jägerkind", "m", volk), "ausruestung": b.ausruestung})
 	if OS.get_environment("LAST") != "":
