@@ -113,6 +113,8 @@ jobs:
           python3 tools/karten/karten.py pruefen godot/daten/karten.json godot/daten/texte.json godot/daten/held.json godot/daten/intro.json godot/daten/kartenblatt.json godot/daten/klang/kampfklang.json
           # 473: Monsterwerte und Regeln BRS (Modell D) aus derselben Datei wie die Simulation 444 (godot/regeln/brs.gd)
           cp tools/sim444/werte.json godot/daten/
+          # 4.4.2 Figurenkatalog: Monster und Leute an einer Stelle, erzeugt aus den Quellen (godot/regeln/figurenkatalog.gd)
+          python3 tools/figuren.py --katalog godot/daten/figuren.json
           cp godot/bilder/logo-quer.svg godot/daten/logo.bild   # 292 Vorspann: Firmenzeichen scharf in jeder Groesse (hauptmenue.gd logo)
           # 458.2: Stufe und Preis aller Gegenstaende nur aus dem Gegenstandskatalog (godot/skripte/katalog.gd)
           cp tools/gegenstaende/gegenstaende.json godot/daten/
@@ -694,6 +696,7 @@ jobs:
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/ring_785.gd 2>&1 | grep -E "RING785|^\(|SCRIPT ERROR"   # 785.12 Ring erklärt (219T), Urteil in Farbe, „Gut“ bei Fehlschlag, Antwort der Klasse
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/bericht_1031.gd 2>&1 | grep -E "BERICHT1031|Eingebung:|Schaden:|SCRIPT ERROR"   # 1031 ganzer Bericht in den Farben der Kampfzeilen
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/kampfklang_939.gd 2>&1 | grep -E "KAMPFKLANG939|Geheul|Ring:|Sieg|SCRIPT ERROR"   # 939 Kampfklang wie alt (Ring, Geheul, Sieg)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/figurenkatalog_442.gd 2>&1 | grep -E "^(FALSCH|FIGURENKATALOG442)|SCRIPT ERROR"   # 4.4.2 Figurenkatalog vollständig, Bestiarium-Sortierung
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/eingebung_986.gd 2>&1 | grep -E "EINGEBUNG986|Kampf|SCRIPT ERROR"   # 986 Eingebungen nach BRS, Knurren, Gerufener sagt an, Leibwache ohne Einkreisen
           # 536 t268.20 (Jerry): Abstand der Ansagen der Wölfe zum Kopf, ohne und mit Namen, Schrift 1,0 und 1,3; meldet nur
           for f in 1.0 1.3; do SCHRIFT=$f timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/abstand_536.gd 2>&1 | grep -E "ABSTAND536|FEHLER|SCRIPT ERROR"; done   # Tests sichten: Grenze 60 dp × Schriftgröße (Chef 08.12.), sperrend
