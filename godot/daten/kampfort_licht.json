@@ -1,36 +1,72 @@
 {
-  "_": "Richard (Chef 10.12., 19:51: Kampfort düster und flüssig): Licht im Kampfort Wald bei Tag. Signatur: Licht aus sichtbarer Quelle (Sonne durch die Lichtschächte), darin warm, sonst kaltes Blauschwarz. Farben 0–1. 'wald' gilt; 'proben' sind Varianten zum Vergleich (Umgebung KAMPF_LICHT=<Name>), 'alt' ist der Stand bis 10.12. 'ferne_ohne_tusche': ferne Bäume mit Schablone 1 ohne Tuschelinie; am A56 kosteten die Bäume damit 26 ms Grafikzeit (Chef 10.12., 19:59), am Rechner ist die Schablone fast die ganze Baumzeit (tests/baeume_kosten.gd)",
+  "_": "Richard (Chef 10.12., 19:51: Kampfort düster und flüssig): Licht im Kampfort Wald bei Tag. Signatur: Licht aus sichtbarer Quelle (Sonne durch die Lichtschächte), darin warm, sonst kaltes Blauschwarz. Farben 0–1. 'wald' gilt (Chef 10.12., 21:19: „Licht für den Kampfort C.“); 'proben' sind Varianten zum Vergleich (Umgebung KAMPF_LICHT=<Name>), 'alt' ist der Stand bis 10.12. 'ferne_ohne_tusche': ferne Bäume mit Schablone 1 ohne Tuschelinie; am A56 kosteten die Bäume damit 26 ms Grafikzeit (Chef 10.12., 19:59), am Rechner ist die Schablone fast die ganze Baumzeit (tests/baeume_kosten.gd)",
   "wald": {
     "hintergrund": [
-      0.13,
-      0.17,
-      0.1
+      0.02,
+      0.03,
+      0.045
     ],
     "umgebung": [
-      0.62,
-      0.66,
-      0.75
+      0.3,
+      0.38,
+      0.56
     ],
-    "umgebung_staerke": 0.75,
-    "saettigung": 0.8,
-    "kontrast": 1.06,
+    "umgebung_staerke": 0.4,
+    "saettigung": 0.6,
+    "kontrast": 1.12,
     "dunst": [
-      0.09,
-      0.14,
-      0.15
+      0.025,
+      0.04,
+      0.06
     ],
     "sonne": [
-      1.0,
-      0.94,
-      0.82
+      0.82,
+      0.88,
+      1.0
     ],
-    "sonne_staerke": 1.3,
+    "sonne_staerke": 0.6,
     "ferne_ohne_tusche": false,
-    "tusche_fern_ab": 24.0
+    "tusche_fern_ab": 24.0,
+    "schacht_licht": {
+      "farbe": [
+        1.0,
+        0.78,
+        0.5
+      ],
+      "staerke": 6.0,
+      "reichweite": 1.4,
+      "weite": 1.5,
+      "abfall": 0.5
+    }
   },
   "proben": {
     "alt": {
-      "ferne_ohne_tusche": true
+      "hintergrund": [
+        0.13,
+        0.17,
+        0.1
+      ],
+      "umgebung": [
+        0.62,
+        0.66,
+        0.75
+      ],
+      "umgebung_staerke": 0.75,
+      "saettigung": 0.8,
+      "kontrast": 1.06,
+      "dunst": [
+        0.09,
+        0.14,
+        0.15
+      ],
+      "sonne": [
+        1.0,
+        0.94,
+        0.82
+      ],
+      "sonne_staerke": 1.3,
+      "ferne_ohne_tusche": true,
+      "schacht_licht": {}
     },
     "A": {
       "hintergrund": [

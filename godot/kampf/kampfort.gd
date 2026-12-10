@@ -421,15 +421,26 @@ func _setup_world() -> void:
 ## Richard (Chef 10.12., 19:51, „Kampfort düster und flüssig“): Licht des Walds bei Tag aus daten/kampfort_licht.json; Umgebung
 ## KAMPF_LICHT=<Probe> legt eine Variante darüber (Bildvergleich). Abend und Nacht rechnen danach wie bisher darauf
 static var _licht_daten := {}
+static var _licht_fuer := "-"
+## Testmenü Welt „Kampfort-Licht“: Probe aus kampfort_licht.json („“ = wie in den Daten), gilt ab dem nächsten Kampf
+static var licht_wahl := ""
 static func licht_daten() -> Dictionary:
-	if not _licht_daten.is_empty(): return _licht_daten
+	var probe := OS.get_environment("KAMPF_LICHT") if OS.get_environment("KAMPF_LICHT") != "" else licht_wahl
+	if _licht_fuer == probe: return _licht_daten
 	var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
 	if not j is Dictionary: return {}
 	var d: Dictionary = (j.get("wald", {}) as Dictionary).duplicate()
-	var probe := OS.get_environment("KAMPF_LICHT")
 	if probe != "": d.merge(j.get("proben", {}).get(probe, {}), true)
 	_licht_daten = d
+	_licht_fuer = probe
 	return d
+
+## Testmenü: nächste Probe im Wechsel (Daten, dann die Proben der Datei)
+static func licht_wechseln() -> void:
+	var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+	var folge: Array = [""]
+	if j is Dictionary: folge.append_array((j.get("proben", {}) as Dictionary).keys())
+	licht_wahl = folge[(folge.find(licht_wahl) + 1) % folge.size()]
 
 func _licht_aus_daten(env: Environment, sun: DirectionalLight3D) -> void:
 	var d := licht_daten()

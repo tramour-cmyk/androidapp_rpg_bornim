@@ -551,6 +551,10 @@ static func reiter(m: Menue) -> void:
 	if KampfEffekte.da():   # 806: Lichtschächte im Kampfort an oder aus, gilt ab dem nächsten Kampf (Bilder/s vorher und nachher; Bodennebel seit Test 277 aus)
 		welt2.append(zk.call(t.call("Lichtschächte", "Light shafts"), an_aus.call(KampfEffekte.an), t.call("Lichtschächte im Kampfort an oder aus; gilt ab dem nächsten Kampf.",
 			"Light shafts at the battle place on or off; from the next battle on."), func(): m.test.emit("kampfeffekte", []), "", "N", KampfEffekte.an))
+	# Richard 10.12. (Chef 19:51, Kampfort düster): Licht im Kampfort Wald nach daten/kampfort_licht.json oder einer ihrer Proben
+	welt2.append(zk.call(t.call("Kampfort-Licht", "Battle light"), Kampfort.licht_wahl if Kampfort.licht_wahl != "" else t.call("Daten", "data"),
+		t.call("Licht im Kampfort Wald im Wechsel: wie in den Daten, heute (alt), A, B, C; gilt ab dem nächsten Kampf.", "Light at the forest battle place in turn: as in the data, today (alt), A, B, C; from the next battle on."),
+		func(): Kampfort.licht_wechseln(), "", "L"))
 	# 806 (Fund t277.7): der nächste Kampf hält vor dem ersten Zug an und misst je Baustein Bild-, Grafik- und Zeichenzeit
 	welt2.append(zk.call(t.call("Kampf messen", "Measure battle"), null, t.call("Der nächste Kampf misst etwa 40 s lang, was jeder Baustein (Gras, Tusche, Schatten …) an Zeit kostet; Ergebnis über dem Kampfort und unter „Gerät zeigen“.",
 		"The next battle measures for about 40 s what each part (grass, ink, shadows …) costs; result above the battle place and under “Show device”."), func(): m.test.emit("kampfmessen", []), "", "M"))
