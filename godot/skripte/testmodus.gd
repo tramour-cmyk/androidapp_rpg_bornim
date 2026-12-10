@@ -66,6 +66,17 @@ static func _schalter_laden(c: ConfigFile) -> void:
 	probe_gegner = String(g.call("probe_gegner", probe_gegner)); probe_stufe = int(g.call("probe_stufe", probe_stufe))
 	probe_held = String(g.call("probe_held", probe_held))
 
+## W3: Zustand des Schalters „Wetter“, kurz unter dem Zeichen und als Meldung
+static func wetter_kurz() -> String:
+	var de := Sprache.aktiv() == "de"
+	match Wetter.art:
+		Wetter.Art.REGEN: return "Regen" if de else "rain"
+		Wetter.Art.GEWITTER: return "Gewitter" if de else "storm"
+	return "klar" if de else "clear"
+
+static func wetter_name() -> String:
+	return ("Wetter: " if Sprache.aktiv() == "de" else "Weather: ") + wetter_kurz()
+
 static func ist_an() -> bool:
 	lade()
 	return an
@@ -551,6 +562,10 @@ static func reiter(m: Menue) -> void:
 	if KampfEffekte.da():   # 806: Lichtschächte im Kampfort an oder aus, gilt ab dem nächsten Kampf (Bilder/s vorher und nachher; Bodennebel seit Test 277 aus)
 		welt2.append(zk.call(t.call("Lichtschächte", "Light shafts"), an_aus.call(KampfEffekte.an), t.call("Lichtschächte im Kampfort an oder aus; gilt ab dem nächsten Kampf.",
 			"Light shafts at the battle place on or off; from the next battle on."), func(): m.test.emit("kampfeffekte", []), "", "N", KampfEffekte.an))
+	# W3 (Quelle 10.12.): Regen, Blitz und Donner aus R8 erst als Schalter, damit die Bildrate am A56 gemessen werden kann
+	if Wetter.da():
+		welt2.append(zk.call(t.call("Wetter", "Weather"), wetter_kurz(), t.call("Reihum: klar, Regen, Gewitter. Der Regen kommt und geht weich; danach bleiben Fußspuren im nassen Boden.",
+			"In turn: clear, rain, thunderstorm. The rain comes and goes softly; afterwards footprints stay in the wet ground."), func(): m.test.emit("wetter", []), "", "R", Wetter.art != Wetter.Art.AUS))
 	# 806 (Fund t277.7): der nächste Kampf hält vor dem ersten Zug an und misst je Baustein Bild-, Grafik- und Zeichenzeit
 	welt2.append(zk.call(t.call("Kampf messen", "Measure battle"), null, t.call("Der nächste Kampf misst etwa 40 s lang, was jeder Baustein (Gras, Tusche, Schatten …) an Zeit kostet; Ergebnis über dem Kampfort und unter „Gerät zeigen“.",
 		"The next battle measures for about 40 s what each part (grass, ink, shadows …) costs; result above the battle place and under “Show device”."), func(): m.test.emit("kampfmessen", []), "", "M"))

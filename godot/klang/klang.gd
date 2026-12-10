@@ -893,6 +893,8 @@ func _ortsklang(dt_ms: float) -> void:
 			_fluss_weit = fluss_weit(_karte, t)
 		_schleife("fluss", "river", ziel(_fluss_weit, FLUSS_WEIT, FLUSS_NAH, FLUSS_MAX) * k, FLUSS_MAX, dt_ms, FADE_MS)
 		_irrlichter(dt_ms, k)
+	# W3 Regen (Quelle 10.12.; alt RainSound): nur unter freiem Himmel, so stark, wie es regnet; der Donner kommt aus skripte/wetter.gd
+	_schleife("regen", "rain", (Wetter.regen_pegel() if ortsart == "OUTSIDE" else 0.0) * k, Wetter.regen_hoechst(), dt_ms, FADE_MS)
 	# Tropfen in der Höhle, von selbst, der erste gleich
 	if ortsart == "CAVE" and _ort_ms >= _tropfen_ms:
 		if k > 0.0:

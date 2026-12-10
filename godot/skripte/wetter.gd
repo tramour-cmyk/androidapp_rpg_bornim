@@ -1,0 +1,498 @@
+class_name Wetter
+extends Node3D
+# W3/W4 Wetter und Spuren (Quelle 10.12.; Chef 10.12., 18:34 über Sokrates: „Ja zu einem Thread Wetter und Spuren“). Vorbild ist die
+# alte Kotlin-Fassung (Weather.kt, WorldScreen.kt drawRain, Tracks.kt): Regen kommt und geht weich (9 s), Böen machen ihn dichter und
+# schräger, Spritzer am Boden, Ringe auf dem Wasser, ein graues Tuch über den Farben; im Gewitter ab und zu ein Blitz, der Donner
+# 1,8 bis 4,2 s danach; keine Falter, keine Glühwürmchen im Regen. Spuren: Fußabdrücke im nassen Gras und Weg, mit Schlamm an den
+# Stiefeln ein paar blasse auf Stein und Dielen, eine Blutlache, wo ein Gegner fiel (Logik regeln/spuren.gd, hier nur gezeichnet).
+# Aus dem Kauf R8 Weather FX (nie ins Repo, nur im Bau, godot.yml „Effekt-Pakete“): rain.gdshader, ripples.gdshader, splash.gd,
+# lightning.gd mit bolt.gdshader; ohne die Wettersteuerung (die griffe in Himmel und Licht ein). Fehlt das Paket, regnet es nicht,
+# die Spuren bleiben. Signatur: der Blitz steht im Bild (am oberen Rand) und sein Licht kommt von ihm; Regen, Spritzer und Ringe
+# werden nachts so dunkel wie die Nacht, nie heller ohne Quelle. Zahlen in daten/wetter.json.
+# Erst ein Schalter im Testmodus („Wetter“: aus, Regen, Gewitter), damit die Bildrate am A56 gemessen werden kann.
+
+const DATEN := "res://daten/wetter.json"
+const WFX := "res://addons/weather_fx/"
+const Spuren = preload("res://regeln/spuren.gd")
+const SPUR_SHADER := "res://shader/spuren.gdshader"
+
+enum Art { AUS, REGEN, GEWITTER }
+static var art := Art.AUS                 # Testschalter (testmodus.gd „Wetter“), nicht gespeichert
+static var stand := 0.0                   # wie stark es gerade regnet, 0 bis 1 (alt Game.rainLevel), für Klang und Licht
+static var jetzt: Wetter = null
+static var _d := {}
+
+## für R8 lightning.gd (es meldet jeden Blitz hier)
+signal lightning_struck(strength: float)
+
+# was die Ebenen aus R8 von ihrem Wirt lesen (WeatherController3D)
+var ground_height := 0.0
+var quality := 1.0
+var light_level := 1.0
+var flash := 0.0
+var rng := RandomNumberGenerator.new()
+
+var spuren = Spuren.new()
+var karte: Karte
+var gebiet: Gebiet
+var held: Node3D
+var kamera: Camera3D
+var licht: Licht
+var leute: Node3D
+var nebel: Node            # 505 Nebel des Krieges: Regen nur, wo der Boden darunter zu sehen ist; Blitz nur dort
+var draussen := false
+var mitte := Vector3.ZERO
+var regen_mi: MeshInstance3D
+var ringe_mi: MeshInstance3D
+var spritzer: GPUParticles3D
+var blitz: Node3D
+var blitz_in := 0.0
+var donner: Array = []                   # [ms, Pegel]
+var wind_weg := Vector3.ZERO
+var marken: MultiMeshInstance3D
+var blutlachen: MultiMeshInstance3D
+var _hoehe := {}                          # Spur -> Höhe des Bodens (m), wo sie entstand
+var _marken_uhr := 0.0
+var _spritzer_uhr := 0.0
+var _licht_stand := -1.0
+var _tritt_ph := -1.0
+var _tritt_vor := Vector3.INF
+var _leute_vor := {}
+
+static func daten() -> Dictionary:
+	if _d.is_empty() and FileAccess.file_exists(DATEN):
+		_d = JSON.parse_string(FileAccess.get_file_as_string(DATEN))
+	return _d
+
+## ob das Paket R8 im Bau liegt
+static func da() -> bool:
+	for p in ["shaders_3d/rain.gdshader", "shaders_3d/ripples.gdshader", "shaders_3d/bolt.gdshader", "layers_3d/splash.gd",
+			"layers_3d/lightning.gd", "layers_3d/wfx_field_3d.gd", "shaders_3d/wfx_field.gdshaderinc"]:
+		if not ResourceLoader.exists(WFX + p): return false
+	return true
+
+## wie viel Sonne und Farbe der Regen nimmt (licht.gd stelle): Teil [was] aus „truebe“ mal Regen, draußen
+static func truebe(was: String) -> float:
+	var d := daten()
+	if d.is_empty() or jetzt == null or not jetzt.draussen: return 0.0
+	return float(d["truebe"][was]) * stand
+
+## Pegel der Regenschleife (klang.gd), draußen
+static func regen_pegel() -> float:
+	var d := daten()
+	return 0.0 if d.is_empty() else float(d["klang"]["regen"]) * stand
+
+static func regen_hoechst() -> float:
+	var d := daten()
+	return 0.0 if d.is_empty() else float(d["klang"]["regen"])
+
+## für R8 lightning.gd und splash.gd
+func get_camera() -> Camera3D:
+	return kamera
+
+static func farbe(a: Array) -> Color:
+	return Color(float(a[0]), float(a[1]), float(a[2]), float(a[3]) if a.size() > 3 else 1.0)
+
+func _init() -> void:
+	name = "Wetter"
+	rng.randomize()
+
+func _enter_tree() -> void:
+	jetzt = self
+
+func _exit_tree() -> void:
+	if jetzt == self: jetzt = null
+
+## spiel.gd nach dem Bau eines Orts
+func ort(k: Karte, g: Gebiet, h: Node3D, kam: Camera3D, l: Licht, lt: Node3D, nb: Node = null) -> void:
+	karte = k; gebiet = g; held = h; kamera = kam; licht = l; leute = lt; nebel = nb
+	draussen = String(k.daten.get("art", "")) in daten().get("draussen", [])
+	_tritt_ph = -1.0
+	_tritt_vor = Vector3.INF
+	_leute_vor.clear()
+	donner.clear()
+	blitz_in = float(daten().get("gewitter", {}).get("erster_s", 4.0))
+	if ringe_mi: ringe_mi.queue_free(); ringe_mi = null   # die Maske gehört zum Ort
+	_licht_stand = -1.0
+	_marken_uhr = 0.0
+
+# ---------------------------------------------------------------- Lauf
+func _process(dt: float) -> void:
+	var d := daten()
+	if d.is_empty() or karte == null or not is_instance_valid(held): return
+	var ziel := 0.0 if art == Art.AUS else 1.0
+	stand = move_toward(stand, ziel, dt / float(d["ein_s"] if ziel > stand else d["aus_s"]))
+	var now := Time.get_ticks_msec()
+	spuren.weather(stand, int(dt * 1000.0))
+	_tritt(now)
+	_leute_spuren(now)
+	_marken_uhr -= dt
+	if _marken_uhr <= 0.0:
+		_marken_uhr = 0.25
+		_marken_zeichnen(now)
+	if absf(stand - _licht_stand) > 0.01 or (stand == 0.0 and _licht_stand != 0.0):
+		_licht_stand = stand
+		if licht: licht.tuch()   # graues Tuch (licht.gd fragt truebe)
+		if gebiet:
+			for f in gebiet.falter: (f["n"] as Node3D).visible = licht.nacht < 0.5 and stand < 0.05   # wie gebiet.nacht, im Regen keine
+	var sichtbar := draussen and stand > 0.001 and da()
+	if sichtbar: _regnen(d, dt, now)
+	else: _verstecke()
+	_donnern(now)
+
+func _verstecke() -> void:
+	for n in [regen_mi, ringe_mi, spritzer]:
+		if n: n.visible = false
+	if spritzer: spritzer.emitting = false
+	if blitz: blitz.call("tick", get_process_delta_time()); _blitzlicht()
+
+## Mitte des Bildes am Boden (Kamera schräg, rechtwinklig): dort steht das Feld des Regens, nicht um die Kamera wie bei R8
+func _mitte() -> Vector3:
+	ground_height = held.global_position.y
+	var vp := get_viewport().get_visible_rect().size
+	var o := kamera.project_ray_origin(vp * 0.5)
+	var n := kamera.project_ray_normal(vp * 0.5)
+	if absf(n.y) < 0.01: return held.global_position
+	var t := (ground_height - o.y) / n.y
+	return o + n * t
+
+## Punkt am Boden unter dem Bildpunkt [rel] (0..1)
+func _am_boden(rel: Vector2) -> Vector3:
+	var vp := get_viewport().get_visible_rect().size
+	var o := kamera.project_ray_origin(vp * rel)
+	var n := kamera.project_ray_normal(vp * rel)
+	return o + n * ((ground_height - o.y) / n.y) if absf(n.y) > 0.01 else held.global_position
+
+func _regnen(d: Dictionary, dt: float, now: int) -> void:
+	_baue(d)
+	mitte = _mitte()
+	var r: Dictionary = d["regen"]
+	# Böen wie alt: gust aus zwei Sinus, dichter und schräger, dann wieder ruhiger
+	var takt: Array = r["boe_takt_ms"]
+	var boe := 0.5 + 0.5 * sin(now / float(takt[0])) * sin(now / float(takt[1]) + 1.3)
+	var k := stand * (1.0 - float(r["dichte_boe"]) + float(r["dichte_boe"]) * boe)
+	var w: Array = r["wind"]
+	var wind := Vector3(float(w[0]), float(w[1]), float(w[2])) * (0.5 + float(r["wind_boe"]) * boe)
+	var feld := float(r["feld"])
+	wind_weg = Vector3(fposmod(wind_weg.x + wind.x * dt, feld), 0.0, fposmod(wind_weg.z + wind.z * dt, feld))
+	# Licht: am Tag voll, nachts so dunkel wie die Nacht (Signatur); der Blitz hellt kurz auf
+	light_level = lerpf(1.0, float(r["licht_nacht"]), licht.nacht if licht else 0.0) * (1.0 - 0.5 * truebe("sonne"))
+	var hell := light_level + flash * 1.5
+	var rm := regen_mi.material_override as ShaderMaterial
+	regen_mi.visible = true
+	rm.set_shader_parameter("intensity", k)
+	rm.set_shader_parameter("wind", wind)
+	rm.set_shader_parameter("wind_weg", wind_weg)
+	rm.set_shader_parameter("mitte", mitte)
+	rm.set_shader_parameter("ground", ground_height)
+	rm.set_shader_parameter("scene_light", hell)
+	# nur über dem Ort: jenseits des Rands ist es schwarz (Nebel, Randwald), dort hellte der Regen ohne Quelle auf
+	var rand := float(r["rand_kacheln"]) * Karte.TS
+	rm.set_shader_parameter("ort_feld", Vector4(rand, rand, karte.breite * Karte.TS - rand, karte.hoehe * Karte.TS - rand))
+	rm.set_shader_parameter("rand_m", rand)
+	var nt = nebel.get("tex") if nebel and is_instance_valid(nebel) and nebel.get("an") else null
+	rm.set_shader_parameter("nebel_an", 1.0 if nt and not Testmodus.alles_sichtbar else 0.0)
+	if nt: rm.set_shader_parameter("nebel_karte", nt)
+	if ringe_mi:
+		var gm := ringe_mi.material_override as ShaderMaterial
+		ringe_mi.visible = true
+		gm.set_shader_parameter("intensity", k)
+		gm.set_shader_parameter("mitte", mitte)
+		gm.set_shader_parameter("ground", ground_height + float(d["ringe"]["hoehe"]))
+		gm.set_shader_parameter("scene_light", hell)
+	_spritzer_uhr -= dt
+	if spritzer and _spritzer_uhr <= 0.0:
+		_spritzer_uhr = 0.2
+		var s: Dictionary = d["spritzer"]
+		var c := farbe(s["farbe"])
+		spritzer.call("apply", {"density": float(s["dichte"]), "intensity": k, "color": Color(c.r * hell, c.g * hell, c.b * hell, c.a),
+			"splash_size": float(s["groesse"]), "bounce": float(s["sprung"]), "area": float(s["feld"])})
+	if spritzer: spritzer.global_position = Vector3(mitte.x, ground_height + 0.02, mitte.z)
+	# Gewitter: Blitz am oberen Bildrand, wenn es richtig regnet
+	if blitz:
+		var g: Dictionary = d["gewitter"]
+		if art == Art.GEWITTER and stand > 0.6:
+			blitz_in -= dt
+			if blitz_in <= 0.0:
+				var a: Array = g["abstand_s"]
+				blitz_in = rng.randf_range(float(a[0]), float(a[1]))
+				var ob: Array = g["bild_oben"]; var qu: Array = g["bild_quer"]
+				# nur, wo der Boden zu sehen ist: im Nebel stünde Licht ohne sichtbare Quelle (Signatur)
+				var gefunden := false
+				for versuch in 16:
+					var at := _am_boden(Vector2(rng.randf_range(float(qu[0]), float(qu[1])), rng.randf_range(float(ob[0]), float(ob[1]))))
+					if _zu_sehen(at):
+						blitz.call("strike", rng.randf_range(0.7, 1.0), at)
+						gefunden = true
+						break
+				if not gefunden: blitz_in = 1.0   # gleich noch einmal versuchen
+		blitz.call("tick", dt)
+		_blitzlicht()
+
+## wo ein Blitz einschlagen darf: freier Boden (nicht Dach, Baum, Wand: dahinter bliebe er verdeckt, sein Licht ohne Quelle),
+## weit genug vom Helden und von den Leuten (ein Einschlag neben ihnen bliebe ohne Folge), und zu sehen (Nebel)
+func _zu_sehen(p: Vector3) -> bool:
+	var t := karte.pos_kachel(p)
+	if t.x < 0 or t.y < 0 or t.x >= karte.breite or t.y >= karte.hoehe: return false
+	var g: Dictionary = daten()["gewitter"]
+	if not _boden(t) in g["boden"]: return false
+	# frei zur Kamera: steht ein Haus davor, bliebe der Blitz verdeckt
+	var raum := get_world_3d().direct_space_state
+	for h in [0.3, 3.0]:
+		var von := p + Vector3(0, h, 0)
+		if not raum.intersect_ray(PhysicsRayQueryParameters3D.create(von, von + kamera.global_basis.z * 80.0, Gebiet.DURCH_SCHICHT)).is_empty(): return false
+	if Vector2(p.x - held.global_position.x, p.z - held.global_position.z).length() < float(g["held_weit"]) * Karte.TS: return false
+	if leute and is_instance_valid(leute):
+		for l in leute.get_children():
+			if l is Node3D and (l as Node3D).visible and Vector2(p.x - l.global_position.x, p.z - l.global_position.z).length() < float(g["leute_weit"]) * Karte.TS: return false
+	var img = nebel.get("bild") if nebel and is_instance_valid(nebel) and nebel.get("an") else null
+	if img == null or Testmodus.alles_sichtbar: return true
+	var w := (img as Image).get_pixel(clampi(int(p.x / Karte.TS * Nebel.SUB), 0, img.get_width() - 1), clampi(int(p.z / Karte.TS * Nebel.SUB), 0, img.get_height() - 1)).r
+	return w < 0.5
+
+## das Licht des Blitzes nur, solange er leuchtet (eine Lampe weniger je Netz am Handy)
+func _blitzlicht() -> void:
+	var o = blitz.get("omni") if blitz else null
+	if o: (o as OmniLight3D).visible = (o as OmniLight3D).light_energy > 0.01
+
+func _on_blitz(staerke: float) -> void:
+	var g: Dictionary = daten()["gewitter"]
+	var ds: Array = g["donner_s"]; var dp: Array = g["donner_pegel"]
+	donner.append([Time.get_ticks_msec() + int(rng.randf_range(float(ds[0]), float(ds[1])) * 1000.0),
+		lerpf(float(dp[0]), float(dp[1]), clampf(staerke, 0.0, 1.0))])
+
+func _donnern(now: int) -> void:
+	for e in donner.duplicate():
+		if now >= int(e[0]):
+			donner.erase(e)
+			var kl = get_node_or_null("/root/Klang")
+			if kl: kl.effekt("thunder", float(e[1]))
+
+# ---------------------------------------------------------------- Bau (einmal, beim ersten Regen)
+func _feld_shader(datei: String, tausch: Array) -> Shader:
+	var code := (load(WFX + "shaders_3d/" + datei) as Shader).code
+	for t in tausch:
+		assert(code.contains(String(t[0])), "Wetter: R8 %s ohne „%s“" % [datei, t[0]])
+		code = code.replace(String(t[0]), String(t[1]))
+	var sh := Shader.new()
+	sh.code = code
+	return sh
+
+func _feld(mesh: Mesh, sh: Shader) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.top_level = true
+	mi.mesh = mesh
+	mi.custom_aabb = AABB(Vector3(-100000, -100000, -100000), Vector3(200000, 200000, 200000))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.render_priority = 1   # nach der Tusche (kamera.gd), sonst liegen Linien auf dem Regen
+	mi.material_override = m
+	add_child(mi)
+	return mi
+
+func _baue(d: Dictionary) -> void:
+	var Feld = load(WFX + "layers_3d/wfx_field_3d.gd")
+	if regen_mi == null:
+		var r: Dictionary = d["regen"]
+		# R8 rain: Feld um die Bildmitte am Boden statt um die Kamera; der Wind verschiebt über einen Weg (wind_weg), damit eine Böe die
+		# Tropfen nicht springen lässt (vel * TIME); schmal wie im Bild (rechtwinklige Kamera, keine Ferne); Licht ganz nach dem Ort
+		var sh := _feld_shader("rain.gdshader", [
+			["uniform float scene_light = 1.0;", "uniform float scene_light = 1.0;\nuniform vec3 mitte = vec3(0.0);\nuniform vec3 wind_weg = vec3(0.0);\nuniform vec4 ort_feld = vec4(-1e5, -1e5, 1e5, 1e5);\nuniform float rand_m = 0.0;"],
+			["+ vel * TIME;", "+ vec3(0.0, -fall, 0.0) * TIME + wind_weg;"],
+			["wfx_wrap(b, cam,", "wfx_wrap(b, mitte,"],
+			["float w = max(w0, dist * 0.0024);", "float w = w0;"],
+			["wfx_edge(p, cam, area)", "wfx_edge(p, mitte, area) * wetter_sicht(p, ground, -INV_VIEW_MATRIX[2].xyz)"],
+			["void vertex() {", "uniform sampler2D nebel_karte : filter_linear, repeat_disable;\nuniform float nebel_an = 0.0;\n// der Boden, vor dem der Tropfen im Bild steht (Blick der Kamera bis zum Boden): nur über dem Ort, und so viel, wie dort zu\n// sehen ist (505 Nebel: 1 nie gesehen); sonst hellte der Regen das Schwarz ohne Quelle auf\nfloat wetter_sicht(vec3 p, float boden, vec3 d) {\n\tvec3 q = p + d * ((boden - p.y) / min(d.y, -0.01));\n\tfloat innen = step(ort_feld.x, q.x) * step(ort_feld.y, q.z) * step(q.x, ort_feld.z) * step(q.z, ort_feld.w);\n\tfloat n = nebel_an * texture(nebel_karte, (q.xz - ort_feld.xy + vec2(rand_m)) / (ort_feld.zw - ort_feld.xy + vec2(2.0 * rand_m))).r;\n\treturn innen * (1.0 - n);\n}\n\nvoid vertex() {"],
+			["mix(1.0, scene_light, 0.45)", "scene_light"]])
+		regen_mi = _feld(Feld.build_mesh(int(r["zahl"]), 1), sh)
+		regen_mi.name = "Regen"
+		var m := regen_mi.material_override as ShaderMaterial
+		m.set_shader_parameter("density", float(r["dichte"]) * quality)
+		m.set_shader_parameter("speed", float(r["tempo"]))
+		m.set_shader_parameter("drop_length", float(r["laenge"]))
+		m.set_shader_parameter("drop_width", float(r["breite"]))
+		m.set_shader_parameter("color", farbe(r["farbe"]))
+		m.set_shader_parameter("area", float(r["feld"]))
+		m.set_shader_parameter("height", float(r["hoehe"]))
+	if ringe_mi == null and gebiet:
+		var g: Dictionary = d["ringe"]
+		var maske := _wasser_maske(g["wasser"])
+		if maske:
+			# R8 ripples: Ringe nur auf dem Wasser (Maske aus den Kacheln wie der Nachtnebel), um die Bildmitte
+			var sh := _feld_shader("ripples.gdshader", [
+				["uniform float scene_light = 1.0;", "uniform float scene_light = 1.0;\nuniform vec3 mitte = vec3(0.0);\nuniform sampler2D ort_maske : filter_linear, repeat_disable;\nuniform vec2 ort_groesse = vec2(1.0);"],
+				["varying float v_life;", "varying float v_life;\nvarying vec2 v_xz;"],
+				["vec3 cam = INV_VIEW_MATRIX[3].xyz;", "vec3 cam = mitte;"],
+				["VERTEX = p +", "v_xz = p.xz;\n\tVERTEX = p +"],
+				["mix(1.0, scene_light, 0.5)", "scene_light"],
+				["ALPHA = clamp((ring", "ALPHA = step(0.5, texture(ort_maske, v_xz / ort_groesse).r) * clamp((ring"]])
+			ringe_mi = _feld(Feld.build_mesh(1400, 1), sh)
+			ringe_mi.name = "Ringe"
+			var m := ringe_mi.material_override as ShaderMaterial
+			m.set_shader_parameter("density", float(g["dichte"]) * quality)
+			m.set_shader_parameter("rate", float(g["takt"]))
+			m.set_shader_parameter("ripple_size", float(g["groesse"]))
+			m.set_shader_parameter("color", farbe(g["farbe"]))
+			m.set_shader_parameter("area", float(g["feld"]))
+			m.set_shader_parameter("ort_maske", ImageTexture.create_from_image(maske))
+			m.set_shader_parameter("ort_groesse", Vector2(karte.breite, karte.hoehe) * Karte.TS)
+	if spritzer == null:
+		spritzer = (load(WFX + "layers_3d/splash.gd") as GDScript).new()
+		spritzer.name = "Spritzer"
+		add_child(spritzer)
+		spritzer.call("setup", self)
+		var q := spritzer.draw_pass_1 as QuadMesh
+		if q and q.material: (q.material as BaseMaterial3D).render_priority = 1
+	if blitz == null:
+		var g: Dictionary = d["gewitter"]
+		blitz = (load(WFX + "layers_3d/lightning.gd") as GDScript).new()
+		blitz.name = "Blitz"
+		add_child(blitz)
+		blitz.call("setup", self)
+		var o := blitz.get("omni") as OmniLight3D
+		o.omni_range = float(g["licht_reichweite"])
+		o.light_color = farbe(g["schein"]).lerp(Color.WHITE, 0.5)
+		o.visible = false
+		# Zeitgeber des Pakets aus (intensity 0): wann und wo es blitzt, bestimmt _regnen
+		blitz.call("apply", {"intensity": 0.0, "color": farbe(g["farbe"]), "glow_color": farbe(g["schein"]), "branches": float(g["aeste"]),
+			"bolt_width": float(g["breite"]), "light_energy": float(g["licht"]), "flash": float(g["aufblitz"]), "bolt_chance": 1.0})
+		lightning_struck.connect(_on_blitz)
+
+## Wasser je Kachel (Rot 1) für die Ringe; null, wenn der Ort kein Wasser hat
+func _wasser_maske(zeichen: Array) -> Image:
+	var img := Image.create(karte.breite, karte.hoehe, false, Image.FORMAT_R8)
+	var da_ := false
+	for r in karte.hoehe:
+		for c in karte.breite:
+			if karte.zeichen(Vector2i(c, r)) in zeichen:
+				img.set_pixel(c, r, Color(1, 0, 0)); da_ = true
+	return img if da_ else null
+
+# ---------------------------------------------------------------- Spuren
+func _boden(t: Vector2i) -> String:
+	var z := karte.zeichen(t)
+	return String(karte.kacheln[z]["name"]) if karte.kacheln.has(z) else ""
+
+## der Held: je Tritt eine Spur, wo der Fuß aufsetzt (Phase wie DorfEffekte.tritt)
+func _tritt(now: int) -> void:
+	if not (held is Held): return
+	var h := held as Held
+	if h.anim == null or h.tempo_jetzt < 0.15: _tritt_ph = -1.0; return
+	var cur := h.anim.current_animation
+	if not (cur.begins_with("Gehen") or cur.begins_with("Rennen")): _tritt_ph = -1.0; return
+	var ph := Held.schritt_phase(h.anim.get_animation(cur), h.anim.current_animation_position)
+	var vor := _tritt_ph
+	_tritt_ph = ph
+	if vor < 0.0: return
+	if not ((vor > 0.8 and ph < 0.2) or (vor < 0.5 and ph >= 0.5)): return
+	var links := ph >= 0.25
+	var p := h.global_position + h.global_basis.x.normalized() * 0.1 * (-1.0 if links else 1.0)
+	var richtung := h.global_position - _tritt_vor if _tritt_vor != Vector3.INF else -h.global_basis.z
+	_tritt_vor = h.global_position
+	var yaw := rad_to_deg(atan2(richtung.x, richtung.z))
+	var anz: int = spuren.marks.size()
+	var letzte = spuren.marks.back() if anz > 0 else null
+	spuren.stepped(karte.id, p.x / Karte.TS, p.z / Karte.TS, yaw, links, _boden(karte.pos_kachel(p)), draussen, cur.begins_with("Rennen"), now)
+	_hoehen_merken(letzte, h.global_position.y)
+
+## Dorfleute hinterlassen auch Spuren (alt 61), nach der Schrittlänge; Tiere nicht
+func _leute_spuren(now: int) -> void:
+	if leute == null or not is_instance_valid(leute) or spuren.wet < Spuren.WET * 0.5: return
+	var weit := float(daten()["spuren"]["leute_weit"])
+	for l in leute.get_children():
+		if not (l is Leute) or not l.visible or l.daten.has("tier"): continue
+		var p: Vector3 = l.global_position
+		if p.distance_to(held.global_position) > weit: continue
+		var id := l.get_instance_id()
+		var v: Vector3 = p - _leute_vor.get(id, p)
+		_leute_vor[id] = p
+		if v.length() < 0.001: continue
+		var letzte = spuren.marks.back() if spuren.marks.size() > 0 else null
+		spuren.walked(karte.id, p.x / Karte.TS, p.z / Karte.TS, rad_to_deg(atan2(v.x, v.z)), _boden(karte.pos_kachel(p)), draussen, false, now, str(id))
+		_hoehen_merken(letzte, p.y)
+
+## Blut, wo ein Gegner fiel (herde.gd nach dem Sieg)
+func blut(at: Vector3, seed: int) -> void:
+	if karte == null: return
+	var letzte = spuren.marks.back() if spuren.marks.size() > 0 else null
+	spuren.blood(karte.id, at.x / Karte.TS, at.z / Karte.TS, Time.get_ticks_msec(), seed)
+	_hoehen_merken(letzte, at.y)
+	_marken_uhr = 0.0
+
+func _hoehen_merken(letzte, y: float) -> void:
+	for i in range(spuren.marks.size() - 1, -1, -1):
+		var m = spuren.marks[i]
+		if m == letzte or _hoehe.has(m): break
+		_hoehe[m] = y
+
+func _marken_zeichnen(now: int) -> void:
+	var liste: Array = spuren.on(karte.id, now).filter(func(m): return m.kind != Spuren.DUST)
+	var neu := {}
+	for m in spuren.marks:
+		if _hoehe.has(m): neu[m] = _hoehe[m]
+	_hoehe = neu
+	var d: Dictionary = daten()["spuren"]
+	_zeichne_art(liste.filter(func(m): return m.kind == Spuren.PRINT), false, d, now)
+	_zeichne_art(liste.filter(func(m): return m.kind == Spuren.BLOOD), true, d, now)
+
+## Fußspuren dunkeln den Boden (multipliziert), Blut ist Farbe auf dem Boden, beleuchtet wie er (nachts dunkel)
+func _schicht(blut_: bool, d: Dictionary) -> MultiMeshInstance3D:
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "Blut" if blut_ else "Fußspuren"
+	mi.top_level = true
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	var pm := PlaneMesh.new()
+	pm.size = Vector2.ONE
+	mm.mesh = pm
+	mi.multimesh = mm
+	var mat := ShaderMaterial.new()
+	var sh := load(SPUR_SHADER) as Shader
+	if blut_:
+		var neu := Shader.new()
+		neu.code = sh.code.replace("render_mode blend_mul, unshaded,", "render_mode blend_mix, diffuse_lambert, specular_disabled,") \
+			.replace("ALBEDO = mix(vec3(1.0), farbe, clamp(a * d.g, 0.0, 1.0));\n\tALPHA = 1.0;", "ALBEDO = farbe;\n\tROUGHNESS = 1.0;\n\tALPHA = clamp(a * d.g, 0.0, 1.0);")
+		sh = neu
+	mat.shader = sh
+	mat.set_shader_parameter("fuss_farbe", farbe(d["fuss_farbe"]))
+	mat.set_shader_parameter("blut_frisch", farbe(d["blut_frisch"]))
+	mat.set_shader_parameter("blut_alt", farbe(d["blut_alt"]))
+	mi.material_override = mat
+	mi.custom_aabb = AABB(Vector3(-1000, -100, -1000), Vector3(2000, 200, 2000))
+	add_child(mi)
+	return mi
+
+func _zeichne_art(liste: Array, blut_: bool, d: Dictionary, now: int) -> void:
+	var mi: MultiMeshInstance3D = blutlachen if blut_ else marken
+	if liste.is_empty():
+		if mi: mi.visible = false
+		return
+	if mi == null:
+		mi = _schicht(blut_, d)
+		if blut_: blutlachen = mi
+		else: marken = mi
+	var mm := mi.multimesh
+	mm.instance_count = liste.size()
+	var fuss: Array = d["fuss"]; var bl: Array = d["blut"]
+	var ueber := float(d["ueber_boden"])
+	for i in liste.size():
+		var m = liste[i]
+		var y: float = float(_hoehe.get(m, held.global_position.y))
+		var z := RandomNumberGenerator.new()
+		z.seed = int(m.seed) * 7919 + 13
+		var gross := Vector3(float(fuss[0]) * (-1.0 if m.left else 1.0), 1.0, float(fuss[1]))
+		var dreh: float = deg_to_rad(float(m.yaw)) + PI
+		if blut_:
+			var g := z.randf_range(float(bl[0]), float(bl[1]))
+			gross = Vector3(g, 1.0, g * z.randf_range(0.7, 1.0))
+			dreh = z.randf() * TAU
+		var b := Basis(Vector3.UP, dreh) * Basis.from_scale(gross)
+		mm.set_instance_transform(i, Transform3D(b, Vector3(float(m.x) * Karte.TS, y + ueber + (0.002 if blut_ else 0.0), float(m.y) * Karte.TS)))
+		var deck: float = m.alpha(now) * float(d["blut_deckung"] if blut_ else d["fuss_deckung"])
+		var trocken := clampf(m.age(now) / float(d["blut_trocknet"]), 0.0, 1.0)
+		mm.set_instance_custom_data(i, Color(1.0 if blut_ else 0.0, deck, trocken, z.randf()))
+	mi.visible = true
