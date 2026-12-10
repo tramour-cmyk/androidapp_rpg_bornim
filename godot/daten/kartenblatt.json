@@ -243,7 +243,7 @@
     {
       "id": "gwenna",
       "name": {"de":"Gwenna","en":"Gwenna"},
-      "was": {"de":"wohnt hier mit ihrer Familie","en":"lives here with her family"},
+      "was": {"de":"wohnt hier; ihr Mann ist verschollen","en":"lives here; her husband is missing"},
       "karte": "village",
       "x": 5,
       "y": 14
@@ -275,7 +275,7 @@
     {
       "id": "morwen",
       "name": {"de":"Kräuterfrau Morwen","en":"Morwen the Herbalist"},
-      "was": {"de":"Hütte im Tiefen Wald","en":"hut in the Deep Whisperwood"},
+      "was": {"de":"Hütte im Tiefen Flüsterwald","en":"hut in the Deep Whisperwood"},
       "karte": "deep_forest",
       "x": 25,
       "y": 30

@@ -2889,10 +2889,13 @@ func _schwaeche(f: Fighter, t: Fighter, typ, info: Array) -> float:
 
 ## 960 (Homer 954.1; 870d gebilligt 11.11., 07:51: ab Verstand 6 sieht der Held Schwäche, Stärke und Gegenwirkung vorher): die Zeile
 ## des Ziel-Tipps (langes Drücken auf einen Gegner) nach [870.14.wissen], [870.14.wissen.gegen], [870.14.wissen.unbekannt]
-## (STORY-BRS-HELD.md); ohne Verstand 6 erst, wenn in diesem Kampf eine Schwäche oder Stärke der Art genannt wurde. Ein Bestiarium über
-## Kämpfe hinweg gibt es noch nicht.
+## (STORY-BRS-HELD.md); ohne Verstand 6 erst, wenn in diesem Kampf eine Schwäche oder Stärke der Art genannt wurde oder der Held sie
+## aus früheren Kämpfen kennt (Gedächtnis je Held, Flaggen im Spielstand). Ein Bestiarium-Menü gibt es noch nicht.
 const MSG960_WISSEN := ["Verwundbar: %s. Widersteht: %s.", "Vulnerable: %s. Resists: %s."]
 const MSG960_GEGEN := ["Vorsicht: %s.", "Beware: %s."]
+## die beiden Hälften von [870.14.wissen] einzeln, wenn der Held nur einen Teil kennt (Gedächtnis je Held, Chef 10.12., 13:53)
+const MSG960_VERWUNDBAR := ["Verwundbar: %s.", "Vulnerable: %s."]
+const MSG960_WIDERSTEHT := ["Widersteht: %s.", "Resists: %s."]
 const MSG960_UNBEKANNT := ["Schwächen: unbekannt.", "Weaknesses: unknown."]
 const WISSEN_GEGEN := {
 	"wolf": ["Feuer vertreibt das Rudel samt Beute und Erfahrung, sobald sein Leitwolf halb tot ist", "fire drives off the pack, loot, experience and all, once its leader is half dead"],
@@ -2915,20 +2918,42 @@ func wissen(t: Fighter, sprache: int) -> String:
 	if t == null or t.monster == null:
 		return ""
 	var art := art_of(t.monster)
-	var gesehen := schwaeche_gesagt.keys().any(func(k): return String(k).begins_with(art + "|"))
-	if not kennt_schwaechen() and not gesehen:
-		return MSG960_UNBEKANNT[sprache]
+	var alles := kennt_schwaechen()
+	# Gedächtnis je Held (Chef 10.12., 13:23, Karte 13:27 „1: Verstand“, 13:35 „Ja zu 1, 2, 3, 4“): ohne Verstand 6 kennt der Held je
+	# Schadensart, was in diesem Kampf genannt wurde oder was er gelernt hat: so viele gewonnene Kämpfe, in denen es wirkte (Flaggen
+	# „gelernt:<art>|<typ>#<n>“, Kampfort._merke_wissen; Stärke und Treffer der Gefährten zählen mit), wie dem Verstand bis
+	# „wissen_verstand_ab“ fehlt, mindestens „wissen_siege_min“ (werte.json welt). Der Tipp zeigt nur Bekanntes (13:53).
+	var welt: Dictionary = BrsKampf.w().get("welt", {})
+	var h: Fighter = find("hero")
+	var verstand := int(h.b["werte"].get("verstand", 0)) if h != null and h.b.get("werte") is Dictionary else 0
+	var siege := maxi(int(welt.get("wissen_siege_min", 1)), int(welt.get("wissen_verstand_ab", 6)) - verstand)
+	var kennt := func(ty: String) -> bool:
+		return alles or schwaeche_gesagt.has(art + "|" + ty) or self.gesehen.has("gelernt:" + art + "|" + ty + "#" + str(siege))
 	var schwach := []
 	var stark := []
 	var sw: Dictionary = t.b.get("schwaeche", {}) if t.b.get("schwaeche") is Dictionary else {}
 	for ty in sw:
+		if not kennt.call(String(ty)):
+			continue
 		var n: String = SCHADENSART.get(String(ty), [String(ty), String(ty)])[sprache]
 		if float(sw[ty]) > 1.0:
 			schwach.append(n)
 		elif float(sw[ty]) < 1.0:
 			stark.append(n)
-	var s: String = MSG960_WISSEN[sprache] % [", ".join(schwach) if not schwach.is_empty() else "–", ", ".join(stark) if not stark.is_empty() else "–"]
-	if WISSEN_GEGEN.has(art):
+	if not alles and schwach.is_empty() and stark.is_empty():
+		return MSG960_UNBEKANNT[sprache]
+	var s: String
+	if alles:
+		s = MSG960_WISSEN[sprache] % [", ".join(schwach) if not schwach.is_empty() else "–", ", ".join(stark) if not stark.is_empty() else "–"]
+	else:     # Chef 10.12., 13:53: nur Bekanntes, kein „?“ und kein „–“ („woher weiß ich denn, dass er noch einer Sache widersteht?“)
+		var teile := []
+		if not schwach.is_empty():
+			teile.append(MSG960_VERWUNDBAR[sprache] % ", ".join(schwach))
+		if not stark.is_empty():
+			teile.append(MSG960_WIDERSTEHT[sprache] % ", ".join(stark))
+		s = " ".join(teile)
+	var gegen_bekannt := alles or (art == WOLF and self.gesehen.has(GESEHEN_GEGEN_WOLF)) or schwaeche_gesagt.has("gegen|" + art)
+	if WISSEN_GEGEN.has(art) and gegen_bekannt:
 		s += " " + MSG960_GEGEN[sprache] % WISSEN_GEGEN[art][sprache]
 	return s
 
