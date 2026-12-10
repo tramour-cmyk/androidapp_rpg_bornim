@@ -200,22 +200,39 @@ func am_feuer(hm: Hauptmenue, h: HauptmenueHelden) -> void:
 	var mitte := Vector3(0, 0, 0.55)
 	boden(vp, 8.0, mitte, 1.9)
 	scheiter(vp, mitte)
-	var fo := feuer(vp, mitte, 1.1, 2.0)
-	_flackern(fo, 2.0)
+	# Chef 10.12., 11:08 („Rauch … wie aus einem schlechten Animationsfilm aus den 80ern“): gekauftes Lagerfeuer (REEBOO R7 campfire,
+	# wie die Höhle) mit Flammen, Glut und Funken, ohne seinen Rauch; das Licht unser eigenes, flackernd
+	if ResourceLoader.exists(HoehlenEffekte.FEUER):
+		var traeger := Node3D.new()
+		vp.add_child(traeger)
+		HoehlenEffekte.teil(traeger, HoehlenEffekte.FEUER, mitte, {"lagen": ["Flames", "Glow", "Embers"], "gross": 0.8, "menge": 1.0, "versatz": [0, 0.02, 0]})
+	var fo := OmniLight3D.new()
+	fo.position = mitte + Vector3(0, 0.6, 0.1)   # Mitte der Flammen: erreicht die Gesichter unter Kapuze und Hut
+	fo.omni_range = 6.0; fo.omni_attenuation = 0.9
+	fo.light_color = Color(1.0, 0.58, 0.26); fo.light_energy = 2.6
+	vp.add_child(fo)
+	_flackern(fo, 2.6)
 	# Halbkreis um das Feuer, jeder zum Feuer gewandt, der Kopf leicht zum Spieler
-	var lagen := [Vector3(-1.05, 0, 0.95), Vector3(-0.42, 0, -0.1), Vector3(0.42, 0, -0.1), Vector3(1.05, 0, 0.95)]
+	var lagen := [Vector3(-0.95, 0, 0.75), Vector3(-0.4, 0, -0.05), Vector3(0.4, 0, -0.05), Vector3(0.95, 0, 0.75)]   # Chef 11:10: die Äußeren näher ans Feuer
 	for i in h.figuren.size():
 		var f: Node3D = h.figuren[i]
 		f.position = lagen[i]
 		var zu := mitte - f.position
-		f.rotation.y = atan2(zu.x, zu.z) * 0.75
+		# Chef 11:13: alle gleich, dem Feuer zugewandt und zum Betrachter geöffnet (Dreiviertel); der Kopf dreht ein Drittel zurück
+		# die Klosterschülerin steht in ihrer Haltung schon schräger als die Wachsoldatin: weniger Drehung, sonst Profil
+		f.rotation.y = atan2(zu.x, zu.z) * (0.3 if i == 3 else 0.6)
+		for kd in f.find_children("*", "SkeletonModifier3D", true, false):
+			if kd is HauptmenueHelden.KopfDrehen:
+				# Klosterschülerin (Chef 11:13: Kapuze „völlig im Gesicht“): die Kapuze ist Teil der Kutte (Teil_MH_KUTTE), nicht
+				# abnehmbar; darum schaut sie mehr zum Betrachter, damit der Feuerschein unter die Kapuze fällt
+				(kd as HauptmenueHelden.KopfDrehen).grad = -rad_to_deg(f.rotation.y) * (0.75 if i == 3 else 0.33)
 	h.get_child(0).material.set_shader_parameter("farbe", Vector3(0.0, 0.0, 0.0))   # Schein hinter dem Bild aus: das Feuer leuchtet
 	h.custom_minimum_size = Vector2(hm.box.custom_minimum_size.x + 48 * AktionsKnopf.DP, h.custom_minimum_size.y * (1.15 if test else (1.3 if stand else 1.6)))   # passt zur Höhe, die die Knöpfe lassen
 	for c in vp.get_children():
 		if c is Camera3D:
 			c.fov = 30.0
-			c.position = Vector3(0, 1.75, 6.0)
-			c.rotation_degrees.x = -11.0
+			c.position = Vector3(0, 1.35, 6.0)   # tiefer: unter die Kapuzen
+			c.rotation_degrees.x = -7.0
 
 func _flackern(o: OmniLight3D, basis: float) -> void:
 	var tw := o.create_tween().set_loops()
