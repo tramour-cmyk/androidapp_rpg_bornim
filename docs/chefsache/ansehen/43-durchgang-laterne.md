@@ -1,5 +1,7 @@
 # 4.3 · Durchgang an der Laterne am Markt · Paula · 10.12., 18:31
 
+[Bild von 10.12., 19:52](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/10-1952-43-Paula-5.jpg) (eingetragen von meldung.sh, Paula)
+
 [Bild von 10.12., 19:52](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/10-1952-43-Paula-4.jpg) (eingetragen von meldung.sh, Paula)
 
 [Bild von 10.12., 19:52](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/10-1952-43-Paula-3.jpg) (eingetragen von meldung.sh, Paula)
