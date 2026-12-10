@@ -466,6 +466,7 @@ static var sturz_roh := false     # nur das Werkzeug: Bewegungen ohne die Drehun
 const STURZ_REGEL := "res://regeln/sturz.json"
 static var sturz_regel: Dictionary = {}
 static var sturz_zuletzt := ""     # keine Lage zweimal nacheinander, wenn es eine andere gibt
+var treffer_nr := 0                # 2.13: Treffer und Treffer2 im Wechsel
 var liegt_lage := ""               # liegt nach dem Sturz in dieser Lage, bis er aufsteht (rise)
 var platz_nach_liegen := Vector3.INF
 
@@ -932,6 +933,12 @@ func _arm_goblin() -> void:
 		for at in model.find_children("*", "BoneAttachment3D", true, false):
 			if not at.has_meta("was") and at.find_children("Waffe*", "MeshInstance3D", true, false).size() > 0:
 				at.set_meta("was", "waffe-im-modell")
+	# 2.13 Kobold (Chef 10.12., 22:19): ebenso der Schild im Modell (Netz „Schild“); der Bogen des Spähers heißt im Modell auch so
+	# (Otto 10.12., 22:24) und ist keiner
+	if fighter.monster != null and not Mars.koerper_of(fighter.monster) == Mars.SCOUT:
+		for at in model.find_children("*", "BoneAttachment3D", true, false):
+			if not at.has_meta("was") and at.find_children("Schild*", "MeshInstance3D", true, false).size() > 0:
+				at.set_meta("was", "shield-im-modell")
 	if Mars.koerper_of(fighter.monster) == Mars.SCOUT:     # 601: der Späher schießt sichtbar (schuss.gd)
 		var sch = preload("res://kampf/schuss.gd").new()
 		sch.name = "Schuss"
@@ -6005,8 +6012,15 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		var arme := not down and not traegt().is_empty()
 		if arme:
 			_schild_halten(true, false, WAFFEN_ARME)
-		_play("Treffer", 0.05)
-		get_tree().create_timer(0.45).timeout.connect(func() -> void:
+		# 2.13 Kobold (Chef 10.12., 22:19 „Ja zu 1 und 2“; 14:44 „Mehrere Variationen, was Angriff, Verteidigung, Sterben betrifft“): wer
+		# eine zweite Trefferbewegung hat (Kobold, Goblin: Treffer2), zuckt abwechselnd, nie zweimal gleich
+		var tn := "Treffer"
+		if fighter.monster != null and anim and anim.has_animation("Treffer2"):
+			treffer_nr += 1
+			tn = "Treffer2" if treffer_nr % 2 == 0 else "Treffer"
+		_play(tn, 0.05)
+		var ts: float = maxf(0.45, anim.get_animation(tn).length / float(tempo.get(tn, 1.0)) - 0.1) if tn != "Treffer" else 0.45
+		get_tree().create_timer(ts).timeout.connect(func() -> void:
 			if arme:
 				_schild_halten(false)
 			_idle_wenn_frei())
@@ -6028,6 +6042,11 @@ func dodge(after_ms: int, nm := "") -> void:
 	# auf ihrem Punkt
 	if _ebene_bild() and not down:
 		var na := nm if nm != "" else ("Ausweichen" if anim and anim.has_animation("Ausweichen") else "")
+		# 2.13 Kobold (Chef 10.12., 22:19): wer eine Abwehr hat (Kobold, Goblin), wehrt jeden zweiten Angriff ab, statt auszuweichen;
+		# mit Schild im Modell zwei von drei
+		if nm == "" and fighter.monster != null and anim and anim.has_animation("Abwehr"):
+			if (ausweich_nr % 3 != 0) if not schild_kapseln().is_empty() else (ausweich_nr % 2 == 0):
+				na = "Abwehr"
 		if na != "" and anim and anim.has_animation(na):
 			if fighter.monster == null:
 				_reichweite_merken(na)
