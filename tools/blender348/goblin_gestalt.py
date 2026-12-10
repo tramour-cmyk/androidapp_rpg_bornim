@@ -68,11 +68,89 @@ ARTEN = {'goblin': {
                       'Hieb': 'Sword_Regular_B', 'Hieb2': 'Sword_Light_Combo', 'Hieb3': 'Sword_Dash', 'Abwehr': 'Sword_Block',
                       'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
                       'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Hit_Knockback', 'Tod3': 'Death02'}),
-}}
+},
+ # Späher: Kurzbogen links, die rechte Hand zieht die Sehne (gekaufte Bogenbewegungen der UAL2); leichter, hagerer als die Krieger
+ 'goblin_archer': {
+    # der Lauerer mit der Kapuze: hager, lang, sieht sich um
+    'kapuze': dict(h=1.08, r='', l='shortbow',
+                   teile=['Male_Ranger_Body', 'Male_Ranger_Arms', 'Male_Ranger_Arms_Bracer', 'Male_Ranger_Legs', 'Male_Peasant_Feet',
+                          'Male_Ranger_Head_Hood'],
+                   farbe={'Male_Ranger_Body': 0x34301E, 'Male_Ranger_Arms': 0x2E2416, 'Male_Ranger_Legs': 0x2A2620,
+                          'Male_Ranger_Head': 0x2E2C1C, 'Male_Peasant': 0x2A2018},
+                   haare=[], haarfarbe=0x181410, dick=0.95, bein=0.60, kopf=1.5, arm=1.2, beug='4,6,6,-8,-12',
+                   haut=0x566038, form=dict(nase=0.8, hoecker=0.012, kinn=0.014, laenge=0.22, breite=-0.04, ohren=0.3), ohr=0.12, hauer=0.5,
+                   takt=1.0,
+                   bew={'Stehen': 'Idle_LookAround_Loop', 'Gehen': 'Crouch_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                        'Spannen': 'Bow_Notch', 'Zielen': 'Bow_Aim_Neutral', 'Schuss': 'Bow_Shoot', 'Hieb': 'Kick', 'Abwehr': 'Dodge_Left',
+                        'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
+                        'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Death01', 'Tod2': 'Hit_Knockback', 'Tod3': 'Death02'}),
+    # der Kleine mit dem Zopf: barhäuptig, flink, schießt schnell hintereinander
+    'kappe': dict(h=0.98, r='', l='shortbow',
+                  teile=['Male_Peasant_Body', 'Male_Ranger_Arms', 'Male_Peasant_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Acc_Scarf'],
+                  farbe={'Male_Peasant_Body': 0x3A2C1E, 'Male_Ranger_Arms': 0x2A2218, 'Male_Peasant_Legs': 0x26241E,
+                         'Male_Ranger_Feet': 0x241C14, 'Male_Knight': 0x40201A},
+                  haare=['Hair_Ponytail_2'], haarfarbe=0x14100C, dick=1.0, bein=0.52, kopf=1.6, arm=1.15, beug='5,7,7,-8,-14',
+                  haut=0x4A5A34, form=dict(breite=0.06, kiefer=0.14, nase=0.5, kinn=0.012, laenge=0.12), ohr=0.12, hauer=0.8, takt=0.85,
+                  bew={'Stehen': 'Bow_Aim_Down', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                       'Spannen': 'Bow_Notch', 'Zielen': 'Bow_Aim_Neutral', 'Schuss': 'Bow_RapidShoot_Loop', 'Hieb': 'Melee_Knee+Melee_Knee_Rec',
+                       'Abwehr': 'Dodge_Right', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Head',
+                       'Treffer2': 'Hit_Stomach', 'Tod': 'Hit_Knockback', 'Tod2': 'Death02', 'Tod3': 'Death01'}),
+    # der Alte mit dem Kamm: breit, Schulterstück, zielt lange
+    'fell': dict(h=1.14, r='', l='shortbow',
+                 teile=['Male_Knight_Body_Cloth', 'Male_Peasant_Arms', 'Male_Ranger_Legs', 'Male_Ranger_Feet_Boots', 'Male_Ranger_Acc_Pauldron',
+                        'Male_Ranger_Body_Belt_1'],
+                 farbe={'Male_Knight_Body': 0x2E2A1E, 'Male_Peasant': 0x2A261E, 'Male_Ranger_Legs': 0x30241A, 'Male_Ranger': 0x34281A},
+                 haare=['Hair_Mohawk'], haarfarbe=0x2A1A12, dick=1.1, bein=0.58, kopf=1.45, arm=1.2, beug='3,5,5,-6,-10',
+                 haut=0x5E6238, form=dict(nase=0.6, kinn=0.02, laenge=0.16, kiefer=0.16, brauen=0.012), ohr=0.11, hauer=1.0, takt=1.12,
+                 bew={'Stehen': 'Idle_Loop', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                      'Spannen': 'Bow_Notch', 'Zielen': 'Bow_Aim_Neutral', 'Schuss': 'Bow_Shoot', 'Hieb': 'Melee_Hook+Melee_Hook_Rec',
+                      'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Shoulder_R',
+                      'Treffer2': 'Hit_Chest', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Hit_Knockback'}),
+ },
+ # Schamane: Stab mit Schädel links (Chef 26.10.: Hände getauscht), die Rechte zaubert (gekaufte Zaubergesten der UAL1); Augen grün
+ 'goblin_shaman': {
+    # die rußschwarze Robe: hager, steht mit erhobener Hand
+    'robe': dict(h=1.04, r='', l='staff-schamane', auge=0x40D020,
+                 teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Wizard_Feet', 'Male_Wizard_Body_Belt',
+                        'Male_Ranger_Head_Hood'],
+                 farbe={'Male_Wizard': 0x1E1C1A, 'Male_Ranger_Head': 0x221C18},
+                 haare=[], haarfarbe=0x181410, dick=0.92, bein=0.56, kopf=1.55, arm=1.25, beug='6,8,8,-10,-16',
+                 haut=0x4A5C46, form=dict(nase=0.9, hoecker=0.018, kinn=0.018, laenge=0.28, breite=-0.08, ohren=0.3), ohr=0.12, hauer=0.4,
+                 takt=1.1,
+                 bew={'Stehen': 'Idle_Loop', 'Gehen': 'Walk_Formal_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                      'Zauber': 'Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Exit',
+                      'Zauber2': 'Spell_Double_Enter+Spell_Double_Shoot_Loop+Spell_Double_Shoot_Loop+Spell_Double_Exit',
+                      'Hieb': 'Zombie_Scratch', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
+                      'Treffer': 'Hit_Chest', 'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Hit_Knockback'}),
+    # der Wilde mit den Zotteln: breit, Löwenschulter als Trophäe, tief gebückt
+    'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020,
+                 teile=['Male_Peasant_Body', 'Male_Wizard_Arms', 'Male_Peasant_Legs', 'Male_Peasant_Feet', 'Male_Noble_Acc_Pauldron_Lion',
+                        'Male_Knight_Acc_Scarf'],
+                 farbe={'Male_Peasant': 0x2A241C, 'Male_Wizard': 0x221E1A, 'Male_Noble': 0x4A4032, 'Male_Knight': 0x3C1C16},
+                 haare=['Hair_LongDreads'], haarfarbe=0x3A342C, dick=1.12, bein=0.54, kopf=1.5, arm=1.2, beug='7,9,9,-12,-18',
+                 haut=0x5A5E3A, form=dict(breite=0.08, kiefer=0.18, nase=0.55, kinn=0.012, laenge=0.12), ohr=0.115, hauer=0.9, takt=0.95,
+                 bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                      'Zauber': 'Spell_Double_Enter+Spell_Double_Shoot_Loop+Spell_Double_Shoot_Loop+Spell_Double_Exit',
+                      'Zauber2': 'Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Exit',
+                      'Hieb': 'Melee_Hook+Melee_Hook_Rec', 'Abwehr': 'Dodge_Right', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
+                      'Treffer': 'Hit_Stomach', 'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Hit_Knockback', 'Tod2': 'Death01', 'Tod3': 'Death02'}),
+    # der Gehörnte: Robe, Hörnerhaube ohne Visier, Schal; der Größte der drei
+    'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020,
+                   teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Head_Horns',
+                          'Male_Knight_Acc_Scarf'],
+                   farbe={'Male_Wizard': 0x2A1C1A, 'Male_Ranger': 0x221A14, 'Male_Knight_Head': 0x3A3A3C, 'Male_Knight_Acc': 0x1E1C1A},
+                   haare=[], haarfarbe=0x181410, dick=1.0, bein=0.60, kopf=1.45, arm=1.2, beug='3,5,5,-6,-12',
+                   haut=0x5E6238, form=dict(nase=0.6, kinn=0.02, laenge=0.18, kiefer=0.08, brauen=0.014), ohr=0.105, hauer=0.7, takt=1.2,
+                   bew={'Stehen': 'Spell_Simple_Idle_Loop', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                        'Zauber': 'Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Shoot+Spell_Simple_Exit',
+                        'Zauber2': 'Spell_Double_Enter+Spell_Double_Idle_Loop+Spell_Double_Exit',
+                        'Hieb': 'Kick', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
+                        'Treffer': 'Hit_Shoulder_R', 'Treffer2': 'Hit_Chest', 'Tod': 'Death02', 'Tod2': 'Hit_Knockback', 'Tod3': 'Death01'}),
+ }}
 KITS = ARTEN[ART][KIT]
 HAUT = KITS['haut']
 HAAR = KITS['haarfarbe']
-AUGE = 0xE0B020                                         # gelb
+AUGE = KITS.get('auge', 0xE0B020)                       # gelb; Schamane grün
 ZAHN = 0xC8BC98
 FORM = dict(K.FORMEN['kantig'])
 FORM.update(nase=0.5, hoecker=0.010, nasenbreite=0.45, spitze=0.008, ohren=1.3, brauen=0.006,
@@ -369,7 +447,8 @@ for o in [KOPF] + list(T.values()):
             umfaerben(o, i, 'tracht_%06x' % z_, (lambda a, z_=z_, eisen=eisen: schmutz(schmutz(auf_farbe(a, z_, 0.6 if eisen else 0.5, 0.0 if eisen else 0.2), 0.85, 7), 0.5, 23, ton=(0.35, 0.3, 0.25))))
 umfaerben(AUGEN, 0, 'auge', faerbe_auge, 256)
 for h in HAARE:
-    umfaerben(h, 0, 'haar', lambda a: schmutz(auf_farbe(a, HAAR, 1.4), 0.25, 11), 512)
+    for i in range(len(h.data.materials)):     # Zotteln haben zwei Bilder
+        umfaerben(h, i, 'haar', lambda a: schmutz(auf_farbe(a, HAAR, 1.4), 0.25, 11), 512)
 # Hauer: Zahnfarbe als Eckfarbe auf weißem Bild
 mz = bpy.data.materials.new('Goblin_Zahn'); mz.use_nodes = True
 tz = mz.node_tree.nodes.new('ShaderNodeTexImage')
@@ -463,13 +542,19 @@ def binde(o, a):
 FAUST_R = {}     # Finger der rechten Hand in der Schwerthaltung (Griff): in jeder Bewegung so, die Waffe bleibt in der Faust
 
 
-def uebertrage(q_name, z_name, bis=None, takt=1.0):
-    q = bpy.data.actions[q_name]; binde(UA, q)
-    a0, a1 = [int(round(v)) for v in q.frame_range]
-    if bis: a1 = min(a1, a0 + bis)
-    z = bpy.data.actions.new(z_name); z.use_fake_user = True; ARM.animation_data.action = z
-    for f in range(a0, a1 + 1):
-        sc.frame_set(f)
+def uebertrage(q_name, z_name, bis=None, takt=1.0):     # q_name „A+B+C“: mehrere gekaufte Bewegungen hintereinander
+    z = bpy.data.actions.new(z_name); z.use_fake_user = True
+    bilder = []
+    for nr_, q_ in enumerate(q_name.split('+')):     # ab der zweiten ohne ihr erstes Bild (gleich dem letzten der vorigen)
+        b0, b1 = [int(round(v)) for v in bpy.data.actions[q_].frame_range]
+        bilder += [(q_, f) for f in range(b0 + (1 if nr_ else 0), b1 + 1)]
+    if bis: bilder = bilder[:bis + 1]
+    a0 = 0; jetzt = None
+    for i_, (q_, f_) in enumerate(bilder):
+        if q_ != jetzt: binde(UA, bpy.data.actions[q_]); jetzt = q_
+        ARM.animation_data.action = z
+        f = i_
+        sc.frame_set(f_)
         D = {}
         for b in reihen:
             pu = UA.pose.bones.get(b)
@@ -483,7 +568,7 @@ def uebertrage(q_name, z_name, bis=None, takt=1.0):
                 d_ = UA.pose.bones['pelvis'].matrix.translation - becken_ual
                 pb.location = r_uns[b].inverted() @ (d_ * mass)
                 pb.keyframe_insert('location', frame=(f - a0) * takt)
-    return z, int(round((a1 - a0) * takt))
+    return z, int(round((len(bilder) - 1) * takt))
 
 
 # Chef 14:46: mehrere Varianten für Angriff, Verteidigung, Sterben. Namen wie figur.gd sie kennt (Hieb, Treffer, Tod, Tod2,
@@ -494,8 +579,8 @@ KURZ = {'Jog_Right_Loop': 9, 'Jog_Left_Loop': 9}     # Schritt zur Seite: die er
 TAKT = KITS['takt']
 griff_a, _ = uebertrage('Sword_Idle', 'Griff')
 sc.frame_set(0)
-for pb in ARM.pose.bones:
-    if pb.name.endswith('_r') and pb.name.split('_')[0] in ('thumb', 'index', 'middle', 'ring', 'pinky'):
+for pb in ARM.pose.bones:     # Schamane: die Rechte bleibt offen (zaubern); Späher: geschlossen, sie zieht die Sehne
+    if (KITS['r'] or KITS['l'] == 'shortbow') and pb.name.endswith('_r') and pb.name.split('_')[0] in ('thumb', 'index', 'middle', 'ring', 'pinky'):
         FAUST_R[pb.name] = pb.rotation_quaternion.copy()
 if KITS['l']:     # linke Faust aus der gekauften Schildhaltung (Dolch, Schild, Bogen bleiben in der Hand)
     gl_a, _ = uebertrage('Idle_Shield_Loop', 'GriffL')
@@ -562,6 +647,36 @@ for z_, (a_, n_) in BEWEGT.items():
         pbk.keyframe_insert('location', frame=f)
     sc.frame_set(n_); bpy.context.view_layer.update()
     print('BODEN %s: tiefster Punkt %.3f m, gehoben bis %.3f m, danach am Ende %.3f m' % (z_, min(tief), gl.max(), tiefster()))
+# Sterben in Fallrichtung: figur.gd (_tod_zur_richtung) wählt die Sterbebewegung, deren Wurzel am Ende in die Richtung des Stoßes
+# gekippt ist (Goblins: „die Wurzel kippt“). Die gekauften Tode kippen das Becken, die Wurzel bleibt stehen; darum kippt hier die
+# Wurzel mit zum Kopf hin und das Becken gleicht es aus: das Bild bleibt dasselbe, das Spiel kennt die Richtung.
+pbr = ARM.pose.bones['root']; pbr.rotation_mode = 'QUATERNION'
+AWi = ARM.matrix_world.inverted()
+for z_, (a_, n_) in BEWEGT.items():
+    if not z_.startswith('Tod'): continue
+    ARM.animation_data.action = a_
+    sc.frame_set(n_); bpy.context.view_layer.update()
+    kopf_ = (ARM.matrix_world @ ARM.pose.bones['Head'].matrix).translation
+    hin = Vector((kopf_.x, kopf_.y, 0.0))
+    if hin.length < 0.1: continue
+    hin.normalize(); achse_ = Vector((0, 0, 1)).cross(hin)
+    R0 = ARM.matrix_world @ ARM.data.bones['root'].matrix_local
+    for f in range(n_ + 1):
+        sc.frame_set(f); bpy.context.view_layer.update()
+        Mb = ARM.matrix_world @ pbk.matrix
+        g_ = f / max(n_, 1); g_ = g_ * g_ * (3 - 2 * g_)
+        pbr.matrix = AWi @ (Matrix.Translation(R0.translation) @ Matrix.Rotation(math.radians(80.0) * g_, 4, achse_)
+                            @ Matrix.Translation(-R0.translation) @ R0)     # um den eigenen Kopf der Wurzel: sie bleibt am Ort
+        bpy.context.view_layer.update()
+        pbk.matrix = AWi @ Mb; bpy.context.view_layer.update()
+        pbr.keyframe_insert('rotation_quaternion', frame=f)
+        pbk.keyframe_insert('rotation_quaternion', frame=f); pbk.keyframe_insert('location', frame=f)
+    print('TOD RICHTUNG %s: Wurzel kippt nach (%.2f, %.2f)' % (z_, hin.x, hin.y))
+pbr.rotation_quaternion = Quaternion(); pbr.location = (0.0, 0.0, 0.0)
+for z_, (a_, n_) in BEWEGT.items():     # alle anderen Bewegungen stellen die Wurzel wieder auf
+    if z_.startswith('Tod'): continue
+    ARM.animation_data.action = a_
+    for f in (0, n_): pbr.keyframe_insert('rotation_quaternion', frame=f)
 ARM.animation_data.action = BEWEGT['Stehen'][0]
 sc.frame_set(0); bpy.context.view_layer.update()
 
@@ -576,13 +691,14 @@ def faust(s):
     return mitte, achse
 
 
-def waffe(kennung, s, name, groesse=1.0, schild=False):
+def waffe(kennung, s, name, groesse=1.0, schild=False, auf=False):     # auf: Achse senkrecht (Bogen im Zielen, Stab im Stehen)
     ws = importiere(os.path.join(WAFFEN, kennung + '.glb')); QUELLEN.pop()
     w = next(o for o in ws if o.type == 'MESH')
     for o in ws:
         if o is not w: bpy.data.objects.remove(o)
     w.name = name
     mitte, achse = faust(s)
+    if auf: achse = Vector((0.0, 0.0, 1.0))
     hand = (ARM.matrix_world @ PB['hand_' + s].matrix)
     if schild:     # Brett vor dem Unterarm: Fläche (−Y der Waffe) vom Körper weg, oben bleibt oben
         ua = (ARM.matrix_world @ PB['lowerarm_' + s].matrix)
@@ -597,6 +713,9 @@ def waffe(kennung, s, name, groesse=1.0, schild=False):
     w.parent = ARM; w.parent_type = 'BONE'; w.parent_bone = 'hand_' + s
     bpy.context.view_layer.update()
     w.matrix_world = M
+    if kennung == 'staff-schamane':     # der Stab steht mit dem Fuß am Boden, die Faust fasst, wo sie ist
+        bpy.context.view_layer.update()
+        w.matrix_world = Matrix.Translation((0, 0, 0.01 - min((w.matrix_world @ v.co).z for v in w.data.vertices))) @ w.matrix_world
     # Eckfarbe der Waffe („Color“, waffen.py) als „Col“ auf weißem Bild, wie der Shader liest
     me = w.data
     alt = me.color_attributes.get('Color')
@@ -616,8 +735,123 @@ def waffe(kennung, s, name, groesse=1.0, schild=False):
 ARM.animation_data.action = griff_a
 sc.frame_set(0); bpy.context.view_layer.update()
 klein = KITS['h'] / 1.08 * 0.80     # Waffen der Goblins gegen die Menschenwaffen verkleinert (figur.gd Runde 3)
-WR = waffe(KITS['r'], 'r', 'Waffe', klein)
-if KITS['l']: waffe(KITS['l'], 'l', 'Waffe_Schild' if 'shield' in KITS['l'] else 'Waffe_L', klein, schild='shield' in KITS['l'])
+WR = waffe(KITS['r'], 'r', 'Waffe', klein) if KITS['r'] else None
+# links: der Schild heißt nicht „Waffe…“ (figur.gd zählt sonst den Schild als Klinge), Bogen und Stab ebenso
+L_NAME = {'round_shield-grob': 'Schild', 'shortbow': 'Bogen', 'staff-schamane': 'Stab'}
+if KITS['l'] == 'shortbow':     # der Bogen steht im Zielen senkrecht, der Rücken zum Gegner; in der Ruhe hängt er mit der Hand
+    ARM.animation_data.action = BEWEGT['Zielen'][0]; sc.frame_set(BEWEGT['Zielen'][1] // 2); bpy.context.view_layer.update()
+elif KITS['l'] == 'staff-schamane':
+    ARM.animation_data.action = BEWEGT['Stehen'][0]; sc.frame_set(0); bpy.context.view_layer.update()
+if KITS['l']: WL = waffe(KITS['l'], 'l', L_NAME.get(KITS['l'], 'Waffe_L'), 1.0 if KITS['l'] == 'staff-schamane' else klein,
+                         schild='shield' in KITS['l'], auf=KITS['l'] in ('shortbow', 'staff-schamane'))
+
+# ---------------------------------------------------------------- (7b) Waffe über dem Boden und nicht durch den eigenen Körper
+# (Test hieb_844: die Waffe bleibt im ganzen Hieb über dem Boden und geht nicht durch den Körper). Die gekauften Hiebe sind für ein
+# Schwert am aufrechten Mann gemacht; der Speer ist länger, der Kobold kürzer und dicker. Gemessen wie figur.gd (_hieb_bahn, koerper):
+# die Waffe als Strecke längs ihrer längsten Achse, der Körper als Kapseln von Gelenk zu Gelenk (Dicke nach dem Namen), ohne Arme
+# und Hände. Wo die Waffe anstößt, dreht das Handgelenk sie so wenig wie nötig weg (über die Bilder geglättet).
+TIER_DICKE = (('Tongue', .015), ('Jaw', .04), ('Ear', .02), ('Tail', .04), ('pfote', .04), ('Knee', .04), ('Ankle', .035), ('Leg', .05),
+              ('Spine', .16), ('ROOT', .16), ('Neck', .11), ('kopf', .1), ('hals', .11), ('Head', .08))
+ZIEL_DICKE = (('spine', .15), ('chest', .14), ('belly', .14), ('waist', .13), ('pelvis', .15), ('body', .15), ('torso', .15),
+              ('abdomen', .15), ('thorax', .12), ('neck', .08), ('head', .1), ('thigh', .08), ('upperarm', .06), ('upl', .05), ('upr', .05))
+FINGER = ('thumb', 'index', 'middle', 'ring', 'pinky')
+
+
+def spielname(n):     # Finger heißen im Spiel „hand_…“: figur.gd nimmt Arme und Hände nach dem Namen aus dem Körper aus
+    return 'hand_' + n if n.split('_')[0] in FINGER else n
+
+
+def kapseln_spiel():
+    out = []
+    for b_ in ARM.data.bones:
+        if b_.parent is None: continue
+        n = spielname(b_.name); r = next((d for k, d in TIER_DICKE if k in n), .05)
+        if r <= .051: r = next((d for k, d in ZIEL_DICKE if k in n.lower()), r)
+        if r < .03 or 'arm' in n.lower() or 'hand' in n.lower(): continue
+        out.append((b_.name, b_.parent.name, r))
+    return out
+
+
+KAPS = kapseln_spiel()
+_bb = np.array([list(c) for c in (WR or WL).bound_box]); _ax = int(np.argmax(_bb.max(0) - _bb.min(0)))
+_m = (_bb.max(0) + _bb.min(0)) / 2; _e0 = _m.copy(); _e1 = _m.copy(); _e0[_ax] = _bb[:, _ax].min(); _e1[_ax] = _bb[:, _ax].max()
+W_ENDEN = (Vector(_e0), Vector(_e1))
+RAND_B, RAND_K = 0.06, 0.008     # Abstand zum Boden und zum Körper, den die Korrektur lässt (m)
+
+
+def strecken_abstand(p1, q1, p2, q2):
+    d1 = q1 - p1; d2 = q2 - p2; r = p1 - p2; a = d1 @ d1; e = d2 @ d2; f = d2 @ r
+    if a < 1e-12 and e < 1e-12: return float(np.linalg.norm(r))
+    if a < 1e-12: s_ = 0.0; t = min(max(f / e, 0), 1)
+    else:
+        c = d1 @ r
+        if e < 1e-12: t = 0.0; s_ = min(max(-c / a, 0), 1)
+        else:
+            b_ = d1 @ d2; den = a * e - b_ * b_
+            s_ = min(max((b_ * f - c * e) / den, 0), 1) if den > 1e-12 else 0.0
+            t = (b_ * s_ + f) / e
+            if t < 0: t = 0.0; s_ = min(max(-c / a, 0), 1)
+            elif t > 1: t = 1.0; s_ = min(max((b_ - c) / a, 0), 1)
+    return float(np.linalg.norm(p1 + d1 * s_ - p2 - d2 * t))
+
+
+def waffe_frei(a, b, kaps, koerper=True):     # kleinster Überstand: Boden und Körper (>= 0 heißt frei)
+    frei = min(a[2], b[2]) - RAND_B
+    if koerper:
+        for p, q, r in kaps: frei = min(frei, strecken_abstand(a, b, p, q) - r - RAND_K)
+    return frei
+
+
+def dreh(achse, w):
+    return np.array(Matrix.Rotation(w, 3, Vector(achse)))
+
+
+_gitter = sorted(((i, j) for i in range(-16, 17) for j in range(-16, 17)), key=lambda ij: ij[0] ** 2 + ij[1] ** 2)
+for z_, (a_, n_) in (BEWEGT.items() if WR else ()):
+    if z_.startswith('Tod'): continue     # im Liegen liegt die Waffe am Boden
+    koerper_ = z_.startswith('Hieb') or z_ == 'Abwehr'
+    ARM.animation_data.action = a_
+    lage = []; wahl = []
+    for f in range(n_ + 1):
+        sc.frame_set(f); bpy.context.view_layer.update()
+        hw = np.array((ARM.matrix_world @ PB['hand_r'].matrix).translation)
+        a = np.array(WR.matrix_world @ W_ENDEN[0]); b = np.array(WR.matrix_world @ W_ENDEN[1])
+        kaps = [(np.array(ARM.matrix_world @ PB[p_].head), np.array(ARM.matrix_world @ PB[c_].head), r) for c_, p_, r in KAPS]
+        d = (b - a) / np.linalg.norm(b - a); u = np.cross(d, (0, 0, 1.0))
+        u = u / np.linalg.norm(u) if np.linalg.norm(u) > 1e-4 else np.array((1.0, 0, 0)); v = np.cross(d, u)
+        lage.append((hw, a, b, kaps, u, v))
+        if os.environ.get('WAFFE_LOG') and koerper_:
+            eng = sorted((strecken_abstand(a, b, p, q) - r, KAPS[i][0], strecken_abstand(hw, hw, p, q) - r) for i, (p, q, r) in enumerate(kaps))[:2]
+            print('  KN %s %d: %s' % (z_, f, ' '.join('%s z %.3f' % (n, (ARM.matrix_world @ PB[n].matrix).translation.z) for n in ('root', 'pelvis', 'foot_r', 'foot_l', 'hand_r', 'Head'))))
+            print('  WL %s %d: Boden %.3f, eng %s a %s b %s' % (z_, f, min(a[2], b[2]), [(round(e[0], 3), e[1], round(e[2], 3)) for e in eng], np.round(a, 2), np.round(b, 2)))
+        gef = (0, 0)
+        if waffe_frei(a, b, kaps, koerper_) < 0:
+            gef = None
+            for i, j in _gitter[1:]:
+                R = dreh(u, math.radians(5 * i)) @ dreh(v, math.radians(5 * j))
+                if waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) >= 0: gef = (i, j); break
+        wahl.append(gef)
+    if all(w == (0, 0) for w in wahl): continue
+    fest = sum(w is None for w in wahl)
+    roh = np.array([w if w is not None else (0, 0) for w in wahl], float) * 5
+    gl = np.array([roh[max(0, i - 2):i + 3].mean(0) for i in range(len(roh))])
+    rest = 0
+    for f in range(n_ + 1):
+        hw, a, b, kaps, u, v = lage[f]
+        w = gl[f]
+        R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
+        if wahl[f] is not None and waffe_frei(hw + R @ (a - hw), hw + R @ (b - hw), kaps, koerper_) < 0:
+            w = roh[f]; R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
+        if abs(w[0]) + abs(w[1]) < 0.01: continue
+        sc.frame_set(f); bpy.context.view_layer.update()
+        pb = PB['hand_r']; M0 = ARM.matrix_world @ pb.matrix
+        Mn = Matrix.Translation(Vector(hw)) @ Matrix(R).to_4x4() @ Matrix.Translation(-Vector(hw)) @ M0
+        pb.matrix = ARM.matrix_world.inverted() @ Mn; bpy.context.view_layer.update()
+        pb.keyframe_insert('rotation_quaternion', frame=f)
+        a2 = np.array(WR.matrix_world @ W_ENDEN[0]); b2 = np.array(WR.matrix_world @ W_ENDEN[1])
+        if waffe_frei(a2, b2, kaps, koerper_) < -0.002: rest += 1
+    print('WAFFE FREI %s: %d von %d Bildern gedreht (bis %.0f Grad), %d ohne Lösung, %d danach noch im Weg' % (
+        z_, int((np.abs(roh).sum(1) > 0).sum()), n_ + 1, float(np.abs(roh).max()), fest, rest))
 
 bpy.data.actions.remove(griff_a)
 # Aufschlag des Hiebs fürs Spiel: Spitze der Waffe am weitesten vorn (wie Grak: Abstand m, Zeit s, Drehung Grad, Höhe m)
@@ -625,8 +859,8 @@ ARM.animation_data.action = BEWEGT['Hieb'][0]
 best = (0.0, 0, Vector())
 for f in range(BEWEGT['Hieb'][1] + 1):
     sc.frame_set(f); bpy.context.view_layer.update()
-    for v in WR.data.vertices:
-        w_ = WR.matrix_world @ v.co
+    for w_ in ([WR.matrix_world @ v.co for v in WR.data.vertices] if WR else     # ohne Waffe: Faust und Fuß (Haken, Tritt)
+               [(ARM.matrix_world @ PB[n_].matrix).translation for n_ in ('hand_r', 'ball_r', 'foot_r') if n_ in PB]):
         if -w_.y > best[0]: best = (-w_.y, f, w_.copy())
 HIEB = [round(math.hypot(best[2].x, best[2].y), 3), round(best[1] / FPS, 3), round(-math.degrees(math.atan2(best[2].x, -best[2].y)), 1),
         round(best[2].z, 2)]
@@ -643,6 +877,8 @@ info = {'waffen': [], 'geruest': 'cc0', 'groesse_cm': round(grenzen()[1] * 100, 
         'dreiecke': drei, 'quellen': sorted(set(QUELLEN)), 'lizenz': 'Quaternius, CC0 1.0 (Lizenzdatei je Paket)'}
 for z_, (a_, n_) in BEWEGT.items():
     info[z_ + '_s'] = round(n_ / FPS, 3)
+for b_ in ARM.data.bones:     # Finger als „hand_…“ (spielname): figur.gd zählt sie sonst als Körper, durch den die Waffe geht
+    if b_.name != spielname(b_.name): b_.name = spielname(b_.name)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, '%s-%s.glb' % (ART, KIT)), export_format='GLB', export_animations=True,
                           export_animation_mode='ACTIONS', export_skins=True, export_apply=False, export_yup=True,
