@@ -103,7 +103,7 @@ Release `stufe1` im Kaufrepo: `ANIMSET.SWORD.SHIELD.unitypackage` (698119529), `
 | Ratte | Protofactor Ratte (18) | – |
 | Wolf, Wildschwein, Bär, Hirsch, Kaninchen u. a. | Janpec (je etwa 5–9) | Ausweichen, Treffer je Richtung |
 | Hundertfüßer | MadeCG (6) | – |
-| Goblins | CC0-Gerüst mit UAL | – |
+| Goblins (Krieger, Späher, Schamane) | Kaufkörper (Quaternius) mit UAL Pro und UAL2, je Kit eigene Bewegungen (`goblin_gestalt.py` `ARTEN`) | Schuss des Spähers rechnet `schuss.gd` |
 | Kobold | Kaufkörper (Quaternius) mit UAL Pro und UAL2, je Kit eigene Bewegungen (`kobold_gestalt.py` `KITS`) | Speerstoß beidhändig |
 
 ### Tiere und Monster (Bewegungen je Tier unten)
@@ -135,6 +135,8 @@ Alles Quaternius, CC0 (`License_Source.txt`/`License_Standard.txt` geprüft), Ge
 | Standardfassung (nur Peasant, Ranger) | `Modular.Character.Outfits.-.Fantasy.Standard.zip` (681370524) | privat, itch | glTF, FBX |
 
 **In Gebrauch** (Kobold, Kaufmann 10.12., `kobold_gestalt.py`; Chef 10.12., 14:53 „Zu 1 ja“, Filme gebilligt 17:46 und 17:47): Tracht Male_Peasant (Arms, Body, Legs, Feet), Male_Ranger_Head_Hood (Kapuze, Kit kappe); Kopf und Hals aus Regular_Male_FullBody; Hair_Beard, Hair_Moustache, Hair_MuttonChops, Hair_Balding, Eyebrows_Thick; UAL Pro (`UAL1.glb`, Wurzelweg `UAL1_RM.glb`) Sword_Idle, Idle_Shield_Loop, Zombie_Idle_Loop, Walk_Loop, Walk_Formal_Loop, Crouch_Fwd_Loop, Jog_Fwd/Bwd/Right/Left_Loop, Sword_Attack, Sword_Attack_Standing, Sword_Block, Dodge_Right/Left, Hit_Chest, Hit_Stomach, Zombie_Scratch, Death01, Death02; UAL2 (`UAL2.glb`) Sword_Dash „Hieb“ der Speerträger, Sword_Regular_A, Sword_Light_B/C, Sword_UpperCut (Chef 10.12., 20:16: Hit_Knockback, Shield_OneShot, Hit_Head und Hit_Shoulder nicht; welche Bewegung aus welcher der beiden Bibliotheken kommt, steht je Kit in `KITS` `bew`; der Bau sucht beide ab)
+
+**In Gebrauch** (Goblins, Otto 10.12., `goblin_gestalt.py`; Chef 10.12., 16:29 „1 ja“, Bilder und Filme gebilligt 19:26, 19:49, 20:09, 21:49): Trachtenteile aus `All_Male.gltf` (Ranger, Peasant, Knight, Wizard, Noble gemischt: Body, Arms, Legs, Feet, Kapuze, Hörnerhelm ohne Visier, Schulterstücke, Gürtel, Armschienen, Schal); Kopf und Hals aus Regular_Male_FullBody; Hair_Mohawk, Hair_Long, Hair_Ponytail_2; UAL Pro (`UAL1.glb`, Wurzelweg `UAL1_RM.glb`) und UAL2 (`UAL2.glb`): Sword_Idle, Idle_Loop, Idle_LookAround_Loop, Idle_Shield_Loop, Zombie_Idle_Loop, Spell_Simple_Idle_Loop, Walk_Loop, Walk_Formal_Loop, Crouch_Fwd_Loop, Zombie_Walk_Fwd_Loop, Jog_Fwd/Bwd/Left/Right_Loop, Sword_Attack, Sword_Attack_Standing, Sword_Regular_A/B/C, Sword_Light_B/C, Sword_UpperCut, Sword_Dash, Shield_Dash, Zombie_Scratch, Sword_Block, Dodge_Left/Right, Hit_Chest, Hit_Stomach, Death01, Death02, Bow_Notch, Bow_Aim, Bow_Shoot, Spell_* (welche Bewegung je Kit, steht in `ARTEN` `bew`; Chef 20:16: Hit_Knockback, Shield_OneShot, Hit_Head und Hit_Shoulder nicht). Stab des Schamanen: Schaft Avramania `mdvl_weapons_staff_01.glb` oder Omie `sm_staff_magic.obj` (mit `sm_staff_magic_Mat_StaffMagic_BaseColor.tga`), Schädel `Skull.gltf`, `Skull_Top.gltf` aus Fantasy Props MegaKit Source; alle CC0.
 
 **In Gebrauch** (494 Krogg, Jerry 03.11., `krogg_gestalt.py`): Superhero_Male_FullBody (Körper, Hände, Gerüst; Kopf weg), Textur T_Superhero_Male_Dark; UAL Standard Idle_Loop „Stehen“, Sword_Idle (Waffenarm), Walk_Loop, Hit_Chest, Sword_Attack; UAL Pro Sword_Attack_Standing „Hieb“, Death02 „Tod“, Jog_Fwd/Bwd/Right/Left_Loop
 
