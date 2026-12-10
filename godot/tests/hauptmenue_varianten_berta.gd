@@ -10,6 +10,7 @@ extends SceneTree
 var aus := "/tmp"
 var v := "heute"
 var bilder := 1
+var einst := false  # --einstellungen: die Seite „Einstellungen“ des Hauptmenüs (292.4)
 var stand := false  # --stand: ein Spielstand da („Weiter“, „Spielstände“), auch ohne Testmodus
 var test := false   # --test: das Hauptmenü des Chefs: Testmodus an und ein Spielstand da („Weiter“, „Spielstände“, „Schnellstart“)
 
@@ -20,6 +21,7 @@ func _initialize() -> void:
 		if a.begins_with("--bilder="): bilder = int(a.substr(9))
 		if a == "--test": test = true; stand = true
 		if a == "--stand": stand = true
+		if a == "--einstellungen": einst = true
 	_lauf.call_deferred()
 
 func knips(n: String) -> void:
@@ -55,6 +57,7 @@ func _lauf() -> void:
 			"a": am_feuer(hm, h)
 			"b": fackeln(hm, h)
 		rand_weich(h)
+	if einst: hm.einstellungen()
 	for i in 25: await process_frame
 	await _bilder_machen()
 
