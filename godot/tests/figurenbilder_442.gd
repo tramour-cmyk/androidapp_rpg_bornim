@@ -3,15 +3,16 @@ extends SceneTree
 # Dorftiere wie im Spiel (spiel.tscn, Spielshader, Tageslicht 12 Uhr), Spielkamera nah, Held ausgeblendet, Ausschnitt um die Figur.
 # Monster fotografiert kampf/probe.tscn (NUR, NAH). Nur am Rechner mit Kaufmodellen, im Ordner godot:
 #   VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a -s "-screen 0 1080x2340x24" ~/godot/godot --rendering-driver vulkan
-#     --rendering-method mobile --path . --resolution 1080x2340 -s res://tests/figurenbilder_442.gd -- --aus=<ordner> [--nur=pim]
+#     --rendering-method mobile --path . --resolution 1080x2340 -s res://tests/figurenbilder_442.gd -- --aus=<ordner> [--nur=pim,huhn]
 var aus := "/tmp"
-var nur := ""
+var nur: PackedStringArray = []
 var spiel: Node
+const TIERHOEHE := {"huhn": 0.6, "kaninchen": 0.5, "ziege": 1.4}     # m, nur fuer den Bildausschnitt
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--aus="): aus = a.substr(6)
-		if a.begins_with("--nur="): nur = a.substr(6)
+		if a.begins_with("--nur="): nur = a.substr(6).split(",")
 	_lauf.call_deferred()
 
 func _warte(s: float) -> void:
@@ -31,11 +32,18 @@ func _nah(k: Kamera) -> void:
 ## Figur festhalten, der Kamera zuwenden, Ausschnitt um sie speichern
 func _knips(wer: Node3D, name: String, hoehe: float) -> void:
 	var held: Node3D = spiel.held
-	held.setze(wer.kachel, "UP")     # Kamera folgt dem Helden: er steht unsichtbar auf der Kachel der Figur
+	# Kamera folgt dem Helden: er steht unsichtbar auf der Kachel der Figur. In der Hoehle gibt nur seine Fackel Licht (Signatur:
+	# nie ohne Quelle aufhellen): dort steht er sichtbar daneben
+	var hoehle: bool = spiel.licht.hoehle
+	var platz: Vector2i = wer.kachel
+	if hoehle:
+		for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]:
+			if platz == wer.kachel and spiel.karte.begehbar(wer.kachel + d): platz = wer.kachel + d
+	held.setze(platz, "UP")
 	var k: Kamera = spiel.kamera
 	_nah(k)
 	await _warte(0.5)
-	held.visible = false
+	held.visible = hoehle
 	wer.visible = true     # Leute sind ausser Sichtweite des Helden unsichtbar; hier steht er daneben
 	wer.set("warte", 999.0)
 	wer.set("ziel", Vector2i(-1, -1))
@@ -81,9 +89,14 @@ func _lauf() -> void:
 	var tiere: Dictionary = reiter.get("dorftiere", {})
 	var offen: Array = []
 	for id in leute:
-		if nur == "" or nur == id: offen.append([id, leute[id].get("orte", []), false])
+		var orte: Array = leute[id].get("orte", []).duplicate()
+		var g := String(leute[id].get("gebiet", ""))
+		if g in orte:     # zuerst das Gebiet der ersten Begegnung (Lyra in der Hoehle, nicht im dunklen Tempel)
+			orte.erase(g)
+			orte.push_front(g)
+		if nur.is_empty() or id in nur: offen.append([id, orte, false])
 	for id in tiere:
-		if nur == "" or nur == id: offen.append([id, ["village"], true])
+		if nur.is_empty() or id in nur: offen.append([id, ["village"], true])
 	for o in offen:
 		var gefunden := false
 		for ort in o[1]:
@@ -92,12 +105,11 @@ func _lauf() -> void:
 			await _warte(1.5)
 			_ui_aus()
 			for l in spiel.leute.get_children():
-				if o[2]: print("FIGURENBILD Tier? ", l.daten.get("tier", "-"), " da ", l.get("da"))
 				if gefunden or not bool(l.get("da")): continue
 				var d: Dictionary = l.daten
 				var passt: bool = String(d.get("tier", "")) == o[0] if o[2] else (String(d.get("id", "")) == o[0] or String(d.get("aussehen", "")) == o[0])
 				if passt:
 					gefunden = true
-					await _knips(l, o[0], 0.9 if o[2] else 1.9)
+					await _knips(l, o[0], float(TIERHOEHE.get(o[0], 0.9)) if o[2] else 1.9)
 		if not gefunden: print("FIGURENBILD fehlt ", o[0], " in ", o[1])
 	quit(0)
