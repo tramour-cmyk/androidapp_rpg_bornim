@@ -447,6 +447,8 @@ def katalog(figuren=None):
         m = re.search(r'^const %s := \{"de": "([^"]+)", "en": "([^"]+)"' % c, auf, re.M)
         if m and k_ in begleiter:
             begleiter[k_][feld] = {"de": m.group(1), "en": m.group(2)}
+    # Prüfer C 10.12.: manche Sonderregel in werte.json führt kein Spielcode aus; sonder_im_code sagt, ob der Code sie kennt
+    spielcode = "\n".join(x.read_text(encoding="utf-8") for x in (WURZEL / "godot").rglob("*.gd") if "/tests/" not in str(x))
     monster = {}
     for f in figuren:
         k = f["kennung"]
@@ -470,6 +472,7 @@ def katalog(figuren=None):
              "angriff": w_.get("angriff", 0), "abwehr": w_.get("abwehr", 0), "schaden": w_.get("schaden", 0), "kampfart": w_.get("art", ""),
              "schwaeche": [s for s, v in sw.items() if v > 1], "staerke": [s for s, v in sw.items() if 0 < v < 1],
              "immun": [s for s, v in sw.items() if v == 0], "immun_zustand": mr.get("immun", []), "sonder": mr.get("sonder", ""),
+             "sonder_im_code": bool(mr.get("sonder")) and mr.get("sonder") != "NONE" and mr.get("sonder") in spielcode,
              "schadensart": mr.get("typ", ""), "vorsicht": wissen.get(k, {}),
              "beute": mr.get("beute", []), "einzelstueck": mr.get("einzelstueck", []), "gold": gold,
              "handlungen": hand, "handlungen_aus": "kerbe.gd planen()" if kerbe_an else "werte.json absichten",
@@ -549,6 +552,7 @@ def dorftiere(zu, reihe):
             orte = [kn for kn, kv in lade(KARTEN)["karten"].items() if any("y" in z for z in kv.get("zeilen", []))]
         geb = sorted({zu.get(o, o) for o in orte}, key=reihe.index)
         aus[tier] = {"name": {}, "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": "dorftiere/kauf_%s" % tier,
+                     "aussehen": kauftier_felle().get(tier, []),
                      "pause": [von, bis], "fressen": fressen, "kampf": False}
     return aus
 
