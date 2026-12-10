@@ -354,27 +354,6 @@
    "tiere": false
   },
   {
-   "name": "aeltester_tuer",
-   "ort": "elder",
-   "kachel": [
-    4,
-    4
-   ],
-   "auge": [
-    7.5,
-    1.4,
-    5.0
-   ],
-   "blick": [
-    2.0,
-    0.6,
-    1.5
-   ],
-   "himmel": false,
-   "fov": 55,
-   "tiere": false
-  },
-  {
    "name": "tempel_altar",
    "ort": "temple",
    "kachel": [
