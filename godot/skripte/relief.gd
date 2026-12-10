@@ -30,6 +30,7 @@ static func setze(m: ShaderMaterial, farbbild: Texture2D) -> void:
 		if b != null and float(e["tiefe"]) > 0.0:
 			m.set_shader_parameter("relief", b)
 			m.set_shader_parameter("relief_tiefe", float(e["tiefe"]) if an else 0.0)
+			_mats = _mats.filter(func(x): return (x[0] as WeakRef).get_ref() != null)   # sonst wächst die Liste mit jedem Ortswechsel (sprung_680)
 			_mats.append([weakref(m), float(e["tiefe"])])
 			m.set_shader_parameter("relief_schatten", float(OS.get_environment("RELIEF_SCHATTEN")) if OS.has_environment("RELIEF_SCHATTEN") else float(e.get("schatten", _daten["schatten"])))
 			m.set_shader_parameter("relief_kante", float(e.get("kante", _daten["kante"])))
