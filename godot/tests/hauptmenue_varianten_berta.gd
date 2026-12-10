@@ -10,6 +10,7 @@ extends SceneTree
 var aus := "/tmp"
 var v := "heute"
 var bilder := 1
+var stand := false  # --stand: ein Spielstand da („Weiter“, „Spielstände“), auch ohne Testmodus
 var test := false   # --test: das Hauptmenü des Chefs: Testmodus an und ein Spielstand da („Weiter“, „Spielstände“, „Schnellstart“)
 
 func _initialize() -> void:
@@ -17,12 +18,13 @@ func _initialize() -> void:
 		if a.begins_with("--aus="): aus = a.substr(6)
 		if a.begins_with("--v="): v = a.substr(4)
 		if a.begins_with("--bilder="): bilder = int(a.substr(9))
-		if a == "--test": test = true
+		if a == "--test": test = true; stand = true
+		if a == "--stand": stand = true
 	_lauf.call_deferred()
 
 func knips(n: String) -> void:
 	await RenderingServer.frame_post_draw
-	var p := "%s/%s%s.png" % [aus, n, "_test" if test else ""]
+	var p := "%s/%s%s.png" % [aus, n, "_test" if test else ("_stand" if stand else "")]
 	root.get_texture().get_image().save_png(p)
 	print("BERTABILD ", p)
 
@@ -30,9 +32,9 @@ func _lauf() -> void:
 	if not HauptmenueHelden.da():
 		print("BERTABILD ohne Kaufmodelle"); quit(0); return
 	DirAccess.make_dir_recursive_absolute(aus)
-	if test:
-		Testmodus.geladen = true
-		Testmodus.an = true
+	Testmodus.geladen = true
+	Testmodus.an = test
+	if stand:
 		var f := FileAccess.open(Spielstand.datei(4), FileAccess.WRITE)   # Probestand, am Ende wieder weg
 		f.store_string(JSON.stringify({"version": Spielstand.VERSION, "zustand": {"minuten": 600}, "held": {"name": "Ralph", "stufe": 3},
 			"ort": {"karte": "village"}, "gespeichert": 1}))
@@ -61,7 +63,7 @@ func _bilder_machen() -> void:
 		await knips("menue_%s%s" % [v, "" if bilder == 1 else "_%03d" % n])
 		if bilder > 1:
 			await process_frame   # 30 Bilder je s bei --fixed-fps 30
-	if test: DirAccess.remove_absolute(ProjectSettings.globalize_path(Spielstand.datei(4)))
+	if stand: DirAccess.remove_absolute(ProjectSettings.globalize_path(Spielstand.datei(4)))
 	quit(0)
 
 # ---------------------------------------------------------------- Bausteine
@@ -208,7 +210,7 @@ func am_feuer(hm: Hauptmenue, h: HauptmenueHelden) -> void:
 		var zu := mitte - f.position
 		f.rotation.y = atan2(zu.x, zu.z) * 0.75
 	h.get_child(0).material.set_shader_parameter("farbe", Vector3(0.0, 0.0, 0.0))   # Schein hinter dem Bild aus: das Feuer leuchtet
-	h.custom_minimum_size = Vector2(hm.box.custom_minimum_size.x + 48 * AktionsKnopf.DP, h.custom_minimum_size.y * (1.15 if test else 1.6))   # passt zur Höhe, die die Knöpfe lassen
+	h.custom_minimum_size = Vector2(hm.box.custom_minimum_size.x + 48 * AktionsKnopf.DP, h.custom_minimum_size.y * (1.15 if test else (1.3 if stand else 1.6)))   # passt zur Höhe, die die Knöpfe lassen
 	for c in vp.get_children():
 		if c is Camera3D:
 			c.fov = 30.0
@@ -234,7 +236,7 @@ func fackeln(hm: Hauptmenue, h: HauptmenueHelden) -> void:
 		h.figuren[i].rotation.y = deg_to_rad([20.0, 10.0, -10.0, -20.0][i])
 	h.get_child(0).material.set_shader_parameter("farbe", Vector3(0.05, 0.035, 0.02))
 	# größer: über die volle Breite, höher
-	h.custom_minimum_size = Vector2(hm.box.custom_minimum_size.x + 48 * AktionsKnopf.DP, h.custom_minimum_size.y * (1.15 if test else 1.6))   # passt zur Höhe, die die Knöpfe lassen
+	h.custom_minimum_size = Vector2(hm.box.custom_minimum_size.x + 48 * AktionsKnopf.DP, h.custom_minimum_size.y * (1.15 if test else (1.3 if stand else 1.6)))   # passt zur Höhe, die die Knöpfe lassen
 	for c in vp.get_children():
 		if c is Camera3D:
 			c.fov = 30.0
@@ -306,7 +308,7 @@ func in_bornim() -> void:
 	warm.global_position = feuer_w + Vector3(0, 0.5, 0)
 	_flackern(warm, 1.8)
 	var k: Kamera = spiel.kamera
-	spiel.held.global_position = feuer_w + zu_k * (1.3 if test else 0.0)   # die Kamera folgt ihm: das Feuer ins Fenster zwischen Titel und Knöpfen
+	spiel.held.global_position = feuer_w + zu_k * (1.3 if test else (0.8 if stand else 0.0))   # die Kamera folgt ihm: das Feuer ins Fenster zwischen Titel und Knöpfen
 	k.nah = true
 	k.zoom = lerpf(Kamera.NAH, k.fern, 0.2)
 	k.springe()
@@ -319,10 +321,10 @@ func in_bornim() -> void:
 	var sh := Shader.new(); sh.code = OBEN_UNTEN
 	var sm := ShaderMaterial.new(); sm.shader = sh
 	bg.material = sm
-	if test: sm.set_shader_parameter("oben", 0.15); sm.set_shader_parameter("unten", 0.52)
+	if stand: sm.set_shader_parameter("oben", 0.15 if test else 0.18); sm.set_shader_parameter("unten", 0.52 if test else 0.58)
 	for hh in hm.find_children("*", "HauptmenueHelden", true, false):
 		var leer := Control.new()
-		leer.custom_minimum_size = (hh as Control).custom_minimum_size * Vector2(1.0, 1.25 if test else 2.0)
+		leer.custom_minimum_size = (hh as Control).custom_minimum_size * Vector2(1.0, 1.25 if test else (1.55 if stand else 2.0))
 		hh.add_sibling(leer)
 		hh.queue_free()
 	for i in 25: await process_frame
