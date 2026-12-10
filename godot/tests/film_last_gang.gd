@@ -3,6 +3,8 @@ extends SceneTree
 # Der Held rennt im Wald Zeile 25 entlang und geht zurück, nahe Spielkamera, von der Seite. Oben steht die Fassung.
 # Umgebung: ART = heute|tempo|schwer|deckel (Held.last_gang), LAST=1 (so viel in der Tasche, dass das Tempo auf tempo_min fällt),
 #   ERST=gehen: erst gehen, dann zurück rennen (sonst umgekehrt), GIER = Blickwinkel der Kamera (Vorgabe 0: von der Seite),
+#   LINKS = Spalte, an der er umkehrt (Vorgabe 3), RUNDEN = so oft hin und zurück (Vorgabe 1),
+#   ZOOM = Abstand der Kamera mal Kamera.NAH (Vorgabe 1,1; kleiner ist näher),
 #   VOLK (Vorgabe Mensch: HUMAN; DWARF), ZWERG = Fassung des Zwergengangs (HeldFigur.zwerg_gang), TITEL = Zeile oben,
 #   BILD=<datei.png>: nur ein Standbild nach 1,2 s Rennen (Probe vor dem Filmlauf), UHR = Minuten des Tages (Vorgabe 600)
 # Aufruf im Ordner godot, mit Kaufmodellen:
@@ -35,6 +37,7 @@ func _gehe(spiel, nach_x: float, rennen: bool, s: float) -> void:
 	spiel.laufen_will = rennen
 	for n in int(s * 30.0):
 		spiel.held.richtung = richtung
+		spiel.zustand.ausdauer = 1.0; spiel.zustand.atemlos = false   # der Atem ist hier nicht der Prüfgegenstand: er geht ihm im Film nie aus
 		await process_frame
 		if n == 60: print("FILMLAST ", "Rennen" if rennen else "Gehen", " gedrückt: ", spiel.held.anim.current_animation, " Takt ", snappedf(spiel.held.anim.speed_scale, 0.01), " Tempo ", snappedf(spiel.held.tempo_jetzt, 0.01), " m/s")
 		if (spiel.held.position.x - nach_x) * richtung.x >= 0.0: break
@@ -71,11 +74,11 @@ func _lauf() -> void:
 		var k = spiel.ui.get(n)
 		if k: k.visible = false
 	var rechts := Vector2i(12, 25)   # Wald, Zeile 25 wie film_schritte_47: Gras, Weg, Gras
-	var links := Vector2i(3, 25)
+	var links := Vector2i(int(OS.get_environment("LINKS")) if OS.get_environment("LINKS") != "" else 3, 25)   # ab Spalte 5 hohes Gras: verdeckt dem Zwerg die Beine
 	spiel.held.setze(rechts, "LEFT")
 	var k: Kamera = spiel.kamera
 	k.nah = true
-	k.zoom = Kamera.NAH * 1.1
+	k.zoom = Kamera.NAH * (float(OS.get_environment("ZOOM")) if OS.get_environment("ZOOM") != "" else 1.1)
 	k.gieren_ziel = float(OS.get_environment("GIER")) if OS.get_environment("GIER") != "" else 0.0
 	k.springe()
 	_deck(OS.get_environment("TITEL"))
@@ -94,10 +97,11 @@ func _lauf() -> void:
 	var titel := OS.get_environment("TITEL")
 	var erst_rennen := OS.get_environment("ERST") != "gehen"
 	print("FILMLAST Start Bild ", Engine.get_frames_drawn())
-	for teil in 2:
-		var rennen := erst_rennen == (teil == 0)
+	for teil in 2 * (int(OS.get_environment("RUNDEN")) if OS.get_environment("RUNDEN") != "" else 1):
+		var rennen := erst_rennen == (teil % 2 == 0)
 		schild.text = "%s\n%s" % [titel, "Rennen" if rennen else "Gehen"]
-		await _gehe(spiel, xl if teil == 0 else xr, rennen, 4.5)
+		await _gehe(spiel, xl if teil % 2 == 0 else xr, rennen, 4.5)
 		for i in 12: await process_frame
 	print("FILMLAST Ende Bild ", Engine.get_frames_drawn())
+	if kl: for z in kl.protokoll_zeilen(): print("KLANG ", z)
 	quit(0)
