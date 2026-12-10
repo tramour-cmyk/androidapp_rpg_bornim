@@ -22,34 +22,43 @@ func _ui_aus() -> void:
 		var k = spiel.ui.get(n)
 		if k: k.visible = false
 
-func _neben(wer: Node3D) -> Vector2i:
-	var k: Vector2i = wer.kachel
-	for d in [Vector2i(0, 2), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, -2), Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
-		if spiel.karte.begehbar(k + d): return k + d
-	return k + Vector2i(0, 1)
+func _nah(k: Kamera) -> void:
+	k.nah = true
+	k.zoom = Kamera.NAH
+	k.size = Kamera.NAH
+	k.springe()
 
 ## Figur festhalten, der Kamera zuwenden, Ausschnitt um sie speichern
 func _knips(wer: Node3D, name: String, hoehe: float) -> void:
 	var held: Node3D = spiel.held
-	held.setze(_neben(wer), "UP")
-	var k: Camera3D = spiel.kamera
-	spiel.kamera.zoom = Kamera.NAH
-	spiel.kamera.nah = true
-	spiel.kamera.springe()
+	held.setze(wer.kachel, "UP")     # Kamera folgt dem Helden: er steht unsichtbar auf der Kachel der Figur
+	var k: Kamera = spiel.kamera
+	_nah(k)
 	await _warte(0.5)
 	held.visible = false
+	wer.visible = true     # Leute sind ausser Sichtweite des Helden unsichtbar; hier steht er daneben
 	wer.set("warte", 999.0)
 	wer.set("ziel", Vector2i(-1, -1))
+	wer.set_process(false)     # stehen bleiben (Liska ging aus dem Bild)
+	wer.set_physics_process(false)
 	wer.position = spiel.karte.kachel_pos(wer.kachel)
+	var ap = wer.get("anim")
+	if ap and ap.has_animation("Stehen"): ap.play("Stehen")
 	var r := atan2(k.global_position.x - wer.global_position.x, k.global_position.z - wer.global_position.z)
 	wer.set("blick", r)
 	wer.rotation.y = r
 	await _warte(1.5)
 	wer.rotation.y = r
+	_nah(k)
+	await _warte(0.3)
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
-	var fuss := k.unproject_position(wer.global_position)
-	var kopf := k.unproject_position(wer.global_position + Vector3(0, hoehe, 0))
+	var c := root.get_camera_3d()
+	var fuss := c.unproject_position(wer.global_position)
+	var kopf := c.unproject_position(wer.global_position + Vector3(0, hoehe, 0))
+	var f: float = float(img.get_width()) / root.get_visible_rect().size.x     # Bild kleiner als die Sicht (Fenster gestreckt)
+	fuss *= f
+	kopf *= f
 	var h: float = maxf(absf(fuss.y - kopf.y), 40.0) * 1.35
 	var mitte := (fuss + kopf) * 0.5
 	var r2 := Rect2i(Vector2i(int(mitte.x - h * 0.4), int(mitte.y - h * 0.5)), Vector2i(int(h * 0.8), int(h)))
@@ -83,9 +92,10 @@ func _lauf() -> void:
 			await _warte(1.5)
 			_ui_aus()
 			for l in spiel.leute.get_children():
-				if gefunden or not l.visible or not bool(l.get("da")): continue
+				if o[2]: print("FIGURENBILD Tier? ", l.daten.get("tier", "-"), " da ", l.get("da"))
+				if gefunden or not bool(l.get("da")): continue
 				var d: Dictionary = l.daten
-				var passt: bool = String(d.get("tier", "")) == o[0] if o[2] else String(d.get("id", "")) == o[0]
+				var passt: bool = String(d.get("tier", "")) == o[0] if o[2] else (String(d.get("id", "")) == o[0] or String(d.get("aussehen", "")) == o[0])
 				if passt:
 					gefunden = true
 					await _knips(l, o[0], 0.9 if o[2] else 1.9)
