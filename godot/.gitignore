@@ -19,6 +19,8 @@ daten/*
 !daten/nachtstuecke.json
 # 292.4 Hauptmenü am Feuer (Berta 10.12.), Zahlen
 !daten/hauptmenue.json
+# 4.3 Licht im Kampfort Wald (Richard 10.12.), Zahlen
+!daten/kampfort_licht.json
 !daten/karte-*.bild
 !daten/land-*.bild
 !daten/ding-*.bild

@@ -367,6 +367,8 @@ func _setup_world() -> void:
 	# gespart wie ohne Baumschatten); beim Verlassen wieder die des Projekts (Dorf, Tom)
 	if OS.get_environment("ALT_806") == "":
 		RenderingServer.directional_shadow_atlas_set_size(schattenkarte(), true)
+	if ort != "hoehle":
+		_licht_aus_daten(env, sun)
 	if tageszeit == "abend":     # 399.2: nur Funktion, Feinschliff auf der Feintuning-Liste
 		sun.light_energy *= 0.75
 		sun.light_color = Color(1.0, 0.74, 0.52)
@@ -409,9 +411,38 @@ func _setup_world() -> void:
 	_sun = sun
 	if tusche() == "licht":     # 348.13 Probe (Tom): Tusche nach Licht wie kamera.gd; Welt, Gruppe, Gegner (signatur.gd)
 		_ink_mats.append_array(Signatur.tusche_licht(cam))
+		if ort != "hoehle" and not licht_daten().get("ferne_ohne_tusche", true):     # Richard 10.12.: ferne Bäume ohne Linie nach der Tiefe statt Schablone
+			for m in _ink_mats: m.set_shader_parameter("fern_ab", licht_daten().get("tusche_fern_ab", 10000.0))
 	elif tusche() != "0":     # Prüflauf: TUSCHE=0 misst, was die Linie ausmacht
 		_ink(tu, 1.3, 1.25)
 		_ink(tu_held, 0.8, 1.0)
+
+
+## Richard (Chef 10.12., 19:51, „Kampfort düster und flüssig“): Licht des Walds bei Tag aus daten/kampfort_licht.json; Umgebung
+## KAMPF_LICHT=<Probe> legt eine Variante darüber (Bildvergleich). Abend und Nacht rechnen danach wie bisher darauf
+static var _licht_daten := {}
+static func licht_daten() -> Dictionary:
+	if not _licht_daten.is_empty(): return _licht_daten
+	var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+	if not j is Dictionary: return {}
+	var d: Dictionary = (j.get("wald", {}) as Dictionary).duplicate()
+	var probe := OS.get_environment("KAMPF_LICHT")
+	if probe != "": d.merge(j.get("proben", {}).get(probe, {}), true)
+	_licht_daten = d
+	return d
+
+func _licht_aus_daten(env: Environment, sun: DirectionalLight3D) -> void:
+	var d := licht_daten()
+	if d.is_empty(): return
+	var farbe := func(k: String) -> Color: return Color(d[k][0], d[k][1], d[k][2])
+	env.background_color = farbe.call("hintergrund")
+	env.ambient_light_color = farbe.call("umgebung")
+	env.ambient_light_energy = d.umgebung_staerke
+	env.adjustment_saturation = d.saettigung
+	env.adjustment_contrast = d.kontrast
+	env.fog_light_color = farbe.call("dunst")
+	sun.light_color = farbe.call("sonne")
+	sun.light_energy = d.sonne_staerke
 
 
 func _ink(sh: Shader, width: float, thick: float) -> void:
@@ -505,7 +536,8 @@ func _toon_all(n: Node) -> void:
 			var m := ShaderMaterial.new()
 			var rn: String = src.resource_name if src else ""
 			# ferne Bäume ohne Tuschelinie: Schablone 1 wie Blüten (kampfort_wald.py FERN)
-			m.shader = _inkless_toon() if rn.ends_with("_fern") else load("res://kampf/toon.gdshader")
+			# Richard 10.12.: die Schablone kostete am A56 fast die ganze Zeit der Bäume (daten/kampfort_licht.json „ferne_ohne_tusche“)
+			m.shader = _inkless_toon() if rn.ends_with("_fern") and licht_daten().get("ferne_ohne_tusche", true) else load("res://kampf/toon.gdshader")
 			if src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
 				m.set_shader_parameter("tex", (src as BaseMaterial3D).albedo_texture)
 			else:
