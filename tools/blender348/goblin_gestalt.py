@@ -40,8 +40,8 @@ ARTEN = {'goblin': {
                   teile=['Male_Ranger_Body', 'Male_Ranger_Body_Belt_1', 'Male_Ranger_Arms', 'Male_Ranger_Arms_Bracer', 'Male_Peasant_Legs',
                          'Male_Ranger_Feet_Boots', 'Male_Knight_Acc_Pauldron_Spike'],
                   farbe={'Male_Ranger': 0x3A2A1C, 'Male_Peasant': 0x24221E, 'Male_Knight': 0x34363A},
-                  haare=['Hair_Mohawk'], haarfarbe=0x181410, dick=1.15, bein=0.62, kopf=1.35, arm=1.12, beug='3,5,5,-2,-10',
-                  haut=0x4A5A34, form=dict(breite=0.10, kiefer=0.22, nase=0.45, kinn=0.010, laenge=0.10), ohr=0.075, hauer=1.0, takt=1.0,
+                  haare=['Hair_Mohawk'], haarfarbe=0x181410, dick=1.15, bein=0.55, kopf=1.5, arm=1.15, beug='5,7,7,-6,-12',
+                  haut=0x4A5A34, form=dict(breite=0.10, kiefer=0.22, nase=0.45, kinn=0.010, laenge=0.10), ohr=0.115, hauer=1.0, takt=1.0,
                   bew={'Stehen': 'Idle_Shield_Loop', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                        'Hieb': 'Sword_Regular_A', 'Hieb2': 'Shield_OneShot', 'Hieb3': 'Sword_Regular_C', 'Abwehr': 'Sword_Block',
                        'Ausweichen': 'Jog_Right_Loop', 'Ausweichen links': 'Jog_Left_Loop', 'Treffer': 'Hit_Shoulder_L',
@@ -51,8 +51,8 @@ ARTEN = {'goblin': {
                   teile=['Male_Peasant_Body', 'Male_Peasant_Arms', 'Male_Ranger_Legs', 'Male_Peasant_Feet', 'Male_Ranger_Head_Hood',
                          'Male_Knight_Acc_Scarf'],
                   farbe={'Male_Peasant': 0x2C2A20, 'Male_Ranger_Legs': 0x30241A, 'Male_Ranger_Head': 0x2A1E18, 'Male_Knight': 0x3C1C16},
-                  haare=[], haarfarbe=0x181410, dick=0.90, bein=0.60, kopf=1.45, arm=1.18, beug='3,4,4,-6,-14',
-                  haut=0x4A5C46, form=dict(nase=0.85, hoecker=0.016, kinn=0.016, laenge=0.26, breite=-0.06, ohren=0.3), ohr=0.095, hauer=0.6, takt=0.9,
+                  haare=[], haarfarbe=0x181410, dick=1.0, bein=0.52, kopf=1.6, arm=1.2, beug='6,8,8,-10,-16',
+                  haut=0x4A5C46, form=dict(nase=0.85, hoecker=0.016, kinn=0.016, laenge=0.26, breite=-0.06, ohren=0.3), ohr=0.12, hauer=0.6, takt=0.9,
                   bew={'Stehen': 'Sword_Idle', 'Gehen': 'Crouch_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                        'Hieb': 'Sword_Heavy_A', 'Hieb2': 'Sword_Light_B', 'Hieb3': 'Sword_UpperCut', 'Abwehr': 'Dodge_Left',
                        'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Head',
@@ -62,9 +62,9 @@ ARTEN = {'goblin': {
                  teile=['Male_Knight_Body_Cloth', 'Male_Peasant_Arms', 'Male_Ranger_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Head_Horns',
                         'Male_Ranger_Acc_Pauldron'],
                  farbe={'Male_Knight_Body': 0x3A2420, 'Male_Knight_Head': 0x3A3A3C, 'Male_Peasant': 0x2A2A24, 'Male_Ranger': 0x2E2418},
-                 haare=[], haarfarbe=0x181410, dick=1.0, bein=0.70, kopf=1.3, arm=1.15, beug='4,6,6,-3,-10',
-                 haut=0x5E6238, form=dict(nase=0.6, kinn=0.02, laenge=0.18, kiefer=0.08, brauen=0.014), ohr=0.0, hauer=0.8, takt=0.82,
-                 bew={'Stehen': 'Idle_Loop', 'Gehen': 'Walk_Formal_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
+                 haare=[], haarfarbe=0x181410, dick=1.05, bein=0.60, kopf=1.45, arm=1.2, beug='0,0,0,-12,-22',
+                 haut=0x5E6238, form=dict(nase=0.6, kinn=0.02, laenge=0.18, kiefer=0.08, brauen=0.014), ohr=0.105, hauer=0.8, takt=0.82,
+                 bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                       'Hieb': 'Sword_Light_Combo', 'Hieb2': 'Sword_Regular_B', 'Hieb3': 'Sword_Dash', 'Abwehr': 'Sword_Block',
                       'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
                       'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Hit_Knockback', 'Tod3': 'Death02'}),
@@ -142,6 +142,17 @@ for o in teile:
     else: bpy.data.objects.remove(o)
 fehlt = [t for t in KITS['teile'] if t not in T]
 assert not fehlt, fehlt
+
+# Lumpen: der Saum von Wams und Kittel ausgefranst (Randecken unten zufällig weg; das Paket hat keine Risse)
+rs_ = np.random.RandomState(sum(map(ord, KIT)))
+for n, o in T.items():
+    if '_Body' not in n or 'Belt' in n: continue
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+    zs = np.array([v.co.z for v in bm.verts]); grenze = zs.min() + 0.3 * (zs.max() - zs.min())
+    for runde in range(2):
+        rand = [v for v in bm.verts if v.is_boundary and v.co.z < grenze and rs_.rand() < 0.4]
+        bmesh.ops.delete(bm, geom=rand, context='VERTS'); bm.verts.ensure_lookup_table()
+    bm.to_mesh(o.data); bm.free()
 
 # ---------------------------------------------------------------- (2) Kopf und Hals der Kauffigur, Haar
 kt = importiere(finde('Regular_Male_FullBody.gltf'))
@@ -355,7 +366,7 @@ for o in [KOPF] + list(T.values()):
         if m.name.startswith('MI_Regular'): umfaerben(o, i, 'haut', faerbe_haut)
         else:
             z_ = farbe_von(o.name); eisen = z_ in (0x34363A, 0x3A3A3C)
-            umfaerben(o, i, 'tracht_%06x' % z_, (lambda a, z_=z_, eisen=eisen: schmutz(auf_farbe(a, z_, 0.6 if eisen else 0.5, 0.0 if eisen else 0.2), 0.6, 7)))
+            umfaerben(o, i, 'tracht_%06x' % z_, (lambda a, z_=z_, eisen=eisen: schmutz(schmutz(auf_farbe(a, z_, 0.6 if eisen else 0.5, 0.0 if eisen else 0.2), 0.85, 7), 0.5, 23, ton=(0.35, 0.3, 0.25))))
 umfaerben(AUGEN, 0, 'auge', faerbe_auge, 256)
 for h in HAARE:
     umfaerben(h, 0, 'haar', lambda a: schmutz(auf_farbe(a, HAAR, 1.4), 0.25, 11), 512)
