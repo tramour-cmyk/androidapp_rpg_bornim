@@ -1,7 +1,7 @@
 # Goblins auf gekauftem Körper, nach der Methode Kobold (kobold_gestalt.py, Kaufmann 10.12.; Chef 10.12., 16:29 „1 ja“, 16:49
 # „in der grafischen Überarbeitung von Goblin … Fable … Und dass das mit den Animationen auch läuft“; 16:04 „die sollen vor allem
 # nicht alle gleich ausschauen … Uniformität ist schlecht. Lebendig.“; 17:06 „Gleichtakt wollen wir definitiv nicht“).
-# Alles aus dem Bestand (LISTE-BESTAND, Quaternius, CC0 1.0): Trachtenteile aus Modular Character Outfits Fantasy (Source: Ranger,
+# Alles aus dem Bestand (LISTE-BESTAND, CC0 1.0; Quaternius, der Stab des Schamanen von Avramania und Omie): Trachtenteile aus Modular Character Outfits Fantasy (Source: Ranger,
 # Peasant, Knight, Wizard gemischt), Kopf und Hals Regular_Male_FullBody, Haare aus Universal Base Characters, Bewegungen aus der
 # Universal Animation Library 1 (Pro) und 2. Eigen sind Maße und Farben (Kopfform v3/kopf.py, lange Ohren, Anteile, Haltung,
 # Haut grün in drei Tönen, Tracht zu dunklem Leder und Lumpen gefärbt, Augen gelb mit Schlitz) und zwei kleine Hauer wie bei Grak.
@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'v3'))
 import kopf as K
 
-OUT = os.environ.get('OUT', os.path.expanduser('~/koboldg'))
+OUT = os.environ.get('OUT', os.path.expanduser('~/gob'))
 CC0 = os.environ.get('CC0', os.path.expanduser('~/cc0'))
 KAUF = os.environ.get('KAUF', '/home/user/bornim-kaufmodelle')
 WAFFEN = os.environ.get('WAFFEN', os.path.expanduser('~/waffen'))
@@ -1045,6 +1045,17 @@ HIEB = [round(math.hypot(best[2].x, best[2].y), 3), round(best[1] / FPS, 3), rou
 print('HIEB Spitze %.2f m vor dem Ursprung nach %.2f s, %.2f m hoch' % (HIEB[0], HIEB[1], HIEB[3]))
 ARM.animation_data.action = BEWEGT['Stehen'][0]
 sc.frame_set(0); bpy.context.view_layer.update()
+# Stab des Schamanen: Ursprung des Netzes an die Spitze (figur.gd cast_point lässt den Zauber am Ursprung des Netzes „Waffe“ los;
+# mit dem Ursprung am Fuß flöge er vom Boden ab, Prüfer 10.12.)
+if KITS['l'] == 'staff-schamane':
+    _wp = [WL.matrix_world @ v.co for v in WL.data.vertices]; _top = max(p.z for p in _wp)
+    _sp = [v.co for v, p in zip(WL.data.vertices, _wp) if p.z > _top - 0.03]
+    _m = sum(_sp, Vector()) / len(_sp)
+    _mw = WL.matrix_world.copy()
+    WL.data.transform(Matrix.Translation(-_m)); WL.data.update()
+    WL.matrix_world = _mw @ Matrix.Translation(_m)
+    bpy.context.view_layer.update()
+    print('STAB Ursprung an der Spitze: %.2f m über dem Boden' % WL.matrix_world.translation.z)
 
 # ---------------------------------------------------------------- (8) Ausgabe
 drei = 0
@@ -1052,7 +1063,7 @@ for o in bpy.data.objects:
     if o.type == 'MESH':
         o.data.calc_loop_triangles(); drei += len(o.data.loop_triangles)
 info = {'waffen': [], 'geruest': 'cc0', 'groesse_cm': round(grenzen()[1] * 100, 1), 'fps': FPS, 'weg': WEG, 'tempo': TEMPO, 'hieb': HIEB,
-        'dreiecke': drei, 'quellen': sorted(set(QUELLEN)), 'lizenz': 'Quaternius, CC0 1.0 (Lizenzdatei je Paket)'}
+        'dreiecke': drei, 'quellen': sorted(set(QUELLEN)), 'lizenz': 'Quaternius; Stab des Schamanen Avramania, Omie und Quaternius; alle CC0 1.0 (Lizenzdatei je Paket)'}
 for z_, (a_, n_) in BEWEGT.items():
     info[z_ + '_s'] = round(n_ / FPS, 3)
 for b_ in ARM.data.bones:     # Finger als „hand_…“ (spielname): figur.gd zählt sie sonst als Körper, durch den die Waffe geht
