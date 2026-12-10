@@ -1645,7 +1645,7 @@ func _play_say(e: Dictionary) -> void:
 			wege_offen.erase(id)     # wer fällt oder flieht, spielt seinen Weg nicht (flee_off)
 		elif not w.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
 			var nur_drehen := w.all(func(x: Dictionary) -> bool: return String(x.h) == "drehen")
-			if nur_drehen and id != actor and id != target and actor != null and figures.has(actor):     # 2.3: das Ziel dreht gleich zum Angreifer
+			if nur_drehen and id != actor and actor != null and figures.has(actor):
 				# 2188.4 Sichtung (wege_15894 durch: der Grabhund drehte sich zum Helden, während der im Hieb vorstieß): wer sich nur dreht,
 				# dreht, wenn der am Zug wieder steht
 				figures[id].drehen_nach(w, figures[actor])

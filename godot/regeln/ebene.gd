@@ -935,9 +935,8 @@ func _naechster_am_rand(f: Figur) -> Figur:
 	return t
 
 
-## 2.3 (Chef 09.12., 17:56): ein Angriff von [x] auf [ziel] steht an (mars.gd _say, vor den Wegen der Meldung): erst dreht jeder wie in
-## Ruhe (_zuwenden), dann drehen Angreifer und Ziel zueinander (vorher drehte das Bild in Angriff und Abwehr selbst); stößt eine
-## Drehung an, bleibt der Blick
+## 2.3 (Chef 09.12., 17:56): ein Angriff von [x] auf [ziel] steht an (mars.gd _say, vor den Wegen der Meldung): jeder dreht wie in
+## Ruhe (_zuwenden); ist das Ziel Held oder Gefährte, schaut es zum Angreifer (vorher drehte das Bild in der Abwehr selbst)
 func schlag(x: RefCounted, ziel: RefCounted) -> void:
 	_faden_schutz.lock()
 	_schlag_in(x, ziel)
@@ -955,13 +954,10 @@ func _schlag_in(x: RefCounted, ziel: RefCounted) -> void:
 	var f := finde(String(x.id))
 	var t := finde(String(ziel.id))
 	if f != null and t != null:
-		for paar: Array in [[t, f], [f, t]]:
-			var b: float = ((paar[1] as Figur).p - (paar[0] as Figur).p).angle()
-			if (paar[0] as Figur).seite == "PARTY":     # die Gruppe: nur ihr Blick in Ruhe, das Ziel schaut zum Angreifer
-				if paar[0] == t:
-					ruhe_blicke[t.id] = b
-			elif absf(angle_difference((paar[0] as Figur).blick, b)) >= deg_to_rad(1.0) and drehen(paar[0], b, false, paar[1]) >= 0:
-				_log("drehen", paar[0], "zu=%s" % (paar[1] as Figur).id)
+		# die Gruppe: das Ziel schaut zum Angreifer (vorher figur.gd abwehr). Gegner bleiben bei ihrem Ziel (_zuwenden, dreh_1072
+		# „nicht zurückgedreht“: zum Angreifer gedreht standen sie bis 43° neben ihrem angesagten Ziel)
+		if t.seite == "PARTY":
+			ruhe_blicke[t.id] = (f.p - t.p).angle()
 	_drehungen_melden()
 	for g: Figur in figuren:
 		mars.arena_punkte[g.id] = g.p

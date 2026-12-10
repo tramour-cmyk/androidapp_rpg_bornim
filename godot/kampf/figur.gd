@@ -4169,8 +4169,11 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 				p = p.lerp(q, fr)
 				if not ya.is_empty():
 					rotation.y = lerp_angle(float(ya[j - 1]), float(ya[j]), fr)
-				elif dreh and l > 0.01:
-					rotation.y = lerp_angle(rotation.y, atan2(q.x - vor.x, q.z - vor.z), 0.25)
+				elif dreh and l > 0.01 and x < tl:
+					# 2.3 (drehschritt_kurz_2199: der Gefährte drehte im letzten Bild des Wegs noch 0,19°, schon im Stehen): den Rest
+					# unter 1° im Gehen auf einmal, im letzten Bild nichts mehr
+					var zy := atan2(q.x - vor.x, q.z - vor.z)
+					rotation.y = zy if absf(angle_difference(rotation.y, zy)) < deg_to_rad(1.0) else lerp_angle(rotation.y, zy, 0.25)
 				break
 			s -= l
 			p = q
