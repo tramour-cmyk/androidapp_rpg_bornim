@@ -525,7 +525,34 @@ func _lichtung_806() -> void:
 	var cam_l := Vector2(-0.866 * 15.0, 0.5 * 15.0)
 	for quer: float in [-5.5, 4.5]:
 		var q := cam_l + Vector2(0.866, -0.5) * 22.0 + Vector2(0.5, 0.866) * quer
-		KampfEffekte.staub(forest, Vector3(q.x, 0.0, q.y), 1.6)
+		var fx := KampfEffekte.staub(forest, Vector3(q.x, 0.0, q.y), 1.6)
+		if fx: _schacht_licht(fx)
+
+
+## Richard 10.12. (Signatur: Licht aus sichtbarer Quelle, darin warm): ein Kegel warmen Lichts längs des Lichtschachts auf den
+## Boden, ohne Schatten; Zahlen „schacht_licht“ in daten/kampfort_licht.json, fehlt der Eintrag, kein Licht
+func _schacht_licht(fx: Node3D) -> void:
+	var d: Dictionary = licht_daten().get("schacht_licht", {})
+	var schacht := fx.get_node_or_null("Shaft") as MeshInstance3D
+	if d.is_empty() or schacht == null or not schacht.mesh is CylinderMesh:
+		return
+	var cm := schacht.mesh as CylinderMesh
+	var gb := schacht.global_transform.basis
+	var achse := gb.y.normalized()
+	var oben := schacht.global_position + gb.y * cm.height * 0.5
+	var lang: float = gb.y.length() * cm.height
+	var breit: float = gb.x.length() * cm.top_radius
+	var l := SpotLight3D.new()
+	l.name = "Schachtlicht"
+	l.light_color = Color(d.farbe[0], d.farbe[1], d.farbe[2])
+	l.light_energy = d.staerke
+	l.shadow_enabled = false
+	l.spot_range = lang * d.reichweite
+	l.spot_angle = rad_to_deg(atan(breit * d.weite / lang))
+	l.spot_attenuation = d.get("abfall", 1.0)
+	add_child(l)
+	l.global_position = oben
+	l.look_at(oben - achse, Vector3.FORWARD if absf(achse.dot(Vector3.UP)) > 0.99 else Vector3.UP)
 
 
 func _toon_all(n: Node) -> void:
