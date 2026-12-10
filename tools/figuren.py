@@ -13,7 +13,7 @@ Art und Name: werte.json „kennungen“ (Quelle seit 870.3/1385); Werte: „mon
 Handlungen: „absichten“ „je_art“; Begleiter: „merkmale“ „rudel“; Klänge: kampfklang.json und die Dateien in
 daten/klang/sfx (je Anlass die Zahl der Fassungen); Auftritt: karten.json „begegnungen“ (Karte, Tag/Nacht, Anteil);
 Kampfgruppe: aufruf.gd gegner() (Aufstellung je Kartengruppe); Aussehen: Felle aus der Tabelle, Kits aus figur.gd;
-Bewegungen: Animationen der Modelle (Karte: godot/tiere/*.glb; Kampf: --modelle, die Modelle baut erst der Kampfbau).
+Bewegungen: Animationen der Modelle (Karte: godot/tiere/*.glb; Kampf: --modelle, die Modelle baut erst der Kampfbau; godot/tiere sind nur Anschau-Tiere im Test-APK, spiel.gd tiere_an_aus).
 Kampf (2188.1, Regelseite 2188, Chef 02.12., 12:30, 13:14): je Figur aus werte.json „arena“ Form (kapsel_je_art), Höhe
 (hoehe_je_art; Held und Söldner hoehe_volk), Sichtfeld (sicht_grad, kopf_drehen_grad), Angriffe (angriffe_je_art, angriffsarten),
 Fernangriff (fern_je_art, schussweite_je); gemessene Reichweite je Figur (reichweite_je_figur) vor dem Startwert; die Ebene
@@ -296,6 +296,109 @@ def stimme_person(p):
     return "hail_woman" if p.get("sex", "m") == "w" else "hail_man"
 
 
+KERBE = WURZEL / "godot/regeln/kerbe.gd"
+BLENDER = WURZEL / "tools/blender348"
+# Felle der gebauten Körper: Körper -> (Bauskript, Name der Tabelle); die Namen liest das Werkzeug dort (Prüfer A 10.12.)
+FELLE_BAU = {"giant_spider": ("kaufspinne.py", "HAEUTE"), "ghoul": ("kaufgrabhund.py", "HAEUTE")}
+
+
+def py_schluessel(datei, name, bedingung=None):
+    """Schlüssel der Tabelle [name] = {…} in einem Bauskript (erste Ebene); mit [bedingung] die Tabelle im Block danach."""
+    text = (BLENDER / datei).read_text(encoding="utf-8")
+    if bedingung:
+        text = text[text.find(bedingung):]
+    m = re.search(r"^\s*%s = \{\n(.*?)^\s*\}" % re.escape(name), text, re.M | re.S)
+    return re.findall(r"^\s*'([a-z_]+)':", m.group(1), re.M) if m else []
+
+
+def kauftier_felle():
+    """tools/blender348/kauftier.py TIERE: Tier -> Felle (Schlüssel von 'felle')."""
+    text = (BLENDER / "kauftier.py").read_text(encoding="utf-8")
+    aus, tier = {}, None
+    for z in text[text.find("TIERE = {"):].splitlines()[1:]:
+        if z.startswith("}"):
+            break
+        m = re.match(r"\s{4}'([a-z_]+)': \{", z)
+        if m:
+            tier = m.group(1)
+        m = re.search(r"'felle': \{(.*?)\}", z)
+        if m and tier:
+            aus[tier] = re.findall(r"'([a-z]+)':", m.group(1))
+    return aus
+
+
+def koerper_je_art(aufruf_text, fig_text, konst, aufst, art_von):
+    """aufruf.gd gegner(): Kennung -> Körper, den der Kampf lädt (Figur.ersatz_art je Gruppe; Wölfe kaufwolf, sobald gebaut;
+    Grimmzahn eigenes Modell dire_wolf); ohne Ersatz die Kennung selbst."""
+    m = re.search(r"Figur\.ersatz_art = \{(.*?)\}\.get", aufruf_text)
+    ersatz = {}
+    for g, a in re.findall(r'"([A-Z0-9]+)":\s*([A-Za-z_."]+)', m.group(1) if m else ""):
+        ersatz[g] = konst.get(a.split(".", 1)[1], a) if a.startswith("Figur.") else a.strip('"')
+    m = re.search(r'if foe in \[(.*?)\] and FileAccess\.file_exists\("res://kampf/daten/kaufwolf', aufruf_text)
+    wolfgruppen = re.findall(r'"([A-Z0-9]+)"', m.group(1)) if m else []
+    aus = {}
+    for g, glieder in aufst.items():
+        k = art_von.get(g) or (glieder[0] if len(set(glieder)) == 1 else "")
+        if not k:
+            continue
+        if g in ersatz:
+            aus.setdefault(k, ersatz[g])
+        elif g in wolfgruppen and k == "wolf":
+            aus[k] = "kaufwolf"
+    aus.setdefault("dire_wolf", "dire_wolf")
+    return aus
+
+
+def felle_je_koerper(koerper, k, fig_text):
+    """Aussehen (Felle oder Kits) des Körpers, aus der Quelle, die das Modell baut oder lädt."""
+    ersatz = dict(re.findall(r'"([a-z_]+)": \[([^\]]*)\]', re.search(r"^const ERSATZ_FELLE := \{(.*?)\}$", fig_text, re.M | re.S).group(1)))
+    if koerper.startswith("kauf_"):
+        return kauftier_felle().get(koerper[5:], [])
+    if koerper in ersatz and koerper != "boar":
+        return re.findall(r'"([^"]+)"', ersatz[koerper])
+    if koerper == "dire_wolf":
+        return py_schluessel("wolf.py", "COATS", "if ART == 'dire_wolf'")
+    if koerper in FELLE_BAU:
+        return py_schluessel(*FELLE_BAU[koerper])
+    if k in KITS:
+        return gd_liste(fig_text, KITS[k])
+    return []
+
+
+def kerben_handlungen(w):
+    """Handlungen im Kerbensystem (kerbe.gd planen(), werte.json „kerbe“ „an“): je Artname die Züge aus den Zweigen
+    „art == …“ (auch aus einer dort gerufenen Funktion, etwa _grak_waehlt); „allein“ = der Zweig fragt nur nach der Art, die
+    übrigen Zweige erreicht die Art nie. Dazu anspringen (werte.json „kerbe“ „anspringen_arten“)."""
+    text = KERBE.read_text(encoding="utf-8")
+
+    def rumpf(name):
+        r = text[text.find("func %s(" % name):]
+        return r[:r.find("\nfunc ", 10)]
+
+    zuege = lambda s: [x for a in re.findall(r'p\.art = "([a-z]+)"(?: if p\.gross else "([a-z]+)")?', s) for x in a if x]
+    je, allein, arten = {}, set(), []
+    for z in rumpf("planen").splitlines():
+        m = re.match(r"\t\t(?:el)?if (.*):\s*(#.*)?$", z)
+        if m:
+            arten = re.findall(r'art == "([^"]+)"', m.group(1))
+            if arten and re.fullmatch(r'art == "[^"]+"', m.group(1).strip()):
+                allein.update(arten)
+            for f in re.findall(r"(_[a-z_]+)\(g, p\)", m.group(1)):
+                for n in arten:
+                    je.setdefault(n, [])
+                    je[n] += [x for x in zuege(rumpf(f)) if x not in je[n]]
+        elif re.match(r"\t\telse", z):
+            arten = []
+        for n in arten:
+            je.setdefault(n, [])
+            je[n] += [x for x in zuege(z) if x not in je[n]]
+    for n, x in re.findall(r'\t\t\t+if [^\n]*art == "([^"]+)"[^\n]*:\n\t+p\.art = "([a-z]+)"', rumpf("planen")):   # tiefer, etwa Kroggs Prankenhieb
+        je.setdefault(n, [])
+        if x not in je[n]:
+            je[n].append(x)
+    return je, allein, w.get("kerbe", {}).get("anspringen_arten", [])
+
+
 def katalog(figuren=None):
     """Figurenkatalog fürs Spiel: Gebiete in Reihenfolge der Karten, Reiter monster und leute (je Kennung)."""
     figuren = figuren if figuren is not None else sammeln()
@@ -313,6 +416,26 @@ def katalog(figuren=None):
         for p in kv.get("leute") or []:
             a = p.get("aussehen", "")
             steht.setdefault(a[8:] if a.startswith("monster:") else p["id"], []).append(kn)
+    fig = FIGUR.read_text(encoding="utf-8")
+    auf = AUFRUF.read_text(encoding="utf-8")
+    konst = gd_konstanten(MARS.read_text(encoding="utf-8"))
+    konst.update(gd_konstanten(fig))
+    aufst, art_von = aufstellungen(auf, konst)
+    koerper_von = koerper_je_art(auf, fig, konst, aufst, art_von)
+    kerbe_an = bool(w.get("kerbe", {}).get("an"))
+    kerb_je, kerb_allein, springen = kerben_handlungen(w)
+    m = re.search(r"^const WISSEN_GEGEN := \{(.*?)^\}", MARS.read_text(encoding="utf-8"), re.M | re.S)
+    wissen = {a: {"de": de, "en": en} for a, de, en in re.findall(r'"([a-z_]+)": \["([^"]+)", "([^"]+)"\]', m.group(1) if m else "")}
+    rudel = w.get("merkmale", {}).get("rudel", {})
+    begleiter = {}
+    for g, a in (("RUDEL", "Jungwolf"), ("GRIMM", "Leibwache")):
+        k_ = next((k for k, t_ in w["kennungen"].items() if not k.startswith("_") and t_.get("kartengruppe") == g), "dire_wolf" if g == "GRIMM" else "")
+        if k_ and a in rudel:
+            begleiter[k_] = {"art": a, **{x: v for x, v in rudel[a].items() if not x.startswith("_")}}
+    for c, k_, feld in (("LEITWOLF", "wolf", "anfuehrer"), ("JUNGWOLF", "wolf", "name")):   # Namen im Rudelkampf (aufruf.gd)
+        m = re.search(r'^const %s := \{"de": "([^"]+)", "en": "([^"]+)"' % c, auf, re.M)
+        if m and k_ in begleiter:
+            begleiter[k_][feld] = {"de": m.group(1), "en": m.group(2)}
     monster = {}
     for f in figuren:
         k = f["kennung"]
@@ -321,13 +444,26 @@ def katalog(figuren=None):
         orte += [kn for kn in steht.get(k, []) if kn not in orte]
         geb = sorted({zu.get(o, o) for o in orte}, key=reihe.index)
         sw = w_.get("schwaeche") or {}
+        mr = f["regeln"]
+        koerper = koerper_von.get(k, k)
+        name_art = w["kennungen"][k].get("art", "")
+        grund = ["schuss", "anlegen"] if w_.get("art", "nah") != "nah" else ["schlag"]
+        hand = list(kerb_je.get(name_art, []))
+        hand += [] if name_art in kerb_allein else [x for x in grund if x not in hand]
+        hand = hand if kerbe_an else f["handlungen"]
+        if kerbe_an and name_art in springen:
+            hand.append("anspringen")
+        gold = mr.get("gold") or w.get("wirtschaft", {}).get("beute", {}).get(name_art, {}).get("gold", [])
         e = {"name": {"de": f["de"], "en": f["en"]}, "gruppe": f["gruppe"], "gebiet": geb[0] if geb else "", "gebiete": geb,
              "einmalig": k in EINMALIG, "stufe": w_.get("stufe", 0), "leben": w_.get("leben", 0), "schutz": w_.get("ruestung", 0),
              "angriff": w_.get("angriff", 0), "abwehr": w_.get("abwehr", 0), "schaden": w_.get("schaden", 0), "kampfart": w_.get("art", ""),
              "schwaeche": [s for s, v in sw.items() if v > 1], "staerke": [s for s, v in sw.items() if 0 < v < 1],
-             "immun": [s for s, v in sw.items() if v == 0], "sonder": f["regeln"].get("sonder", ""), "schadensart": f["regeln"].get("typ", ""),
-             "beute": [b for b, _ in f["regeln"].get("beute", [])], "handlungen": f["handlungen"],
-             "modell": {"karte": ("tiere/" + KARTENMODELL[k]) if k in KARTENMODELL else "", "kampf": k, "aussehen": f["aussehen"]},
+             "immun": [s for s, v in sw.items() if v == 0], "immun_zustand": mr.get("immun", []), "sonder": mr.get("sonder", ""),
+             "schadensart": mr.get("typ", ""), "vorsicht": wissen.get(k, {}),
+             "beute": mr.get("beute", []), "einzelstueck": mr.get("einzelstueck", []), "gold": gold,
+             "handlungen": hand, "handlungen_aus": "kerbe.gd planen()" if kerbe_an else "werte.json absichten",
+             "kartengruppe": f["kartengruppe"], "begleiter": begleiter.get(k, {}),
+             "modell": {"koerper": koerper, "datei": "kampf/daten/%s-<fell>.bin" % koerper, "aussehen": felle_je_koerper(koerper, k, fig)},
              "stimme": f["stimme"], "klaenge": f["klaenge"]}
         h = q.get("hintergrund", {}).get(k)
         if h:
@@ -355,9 +491,15 @@ def katalog(figuren=None):
             if o and o not in e["orte"]:
                 e["orte"].append(o)
         e["tagesablauf"] = e["tagesablauf"] or i in lade(KARTEN).get("tagesablauf", {})
-    for e in personen.values():
+    erste = q.get("erste_begegnung", {})
+    for p_, e in personen.items():
         geb = sorted({zu.get(o, o) for o in e["orte"]}, key=reihe.index)
-        e["gebiet"], e["gebiete"] = (geb[0] if geb else ""), geb
+        e["gebiet"], e["gebiete"] = erste.get(p_, geb[0] if geb else ""), geb
+        # Sortieren nach dem Eigennamen (Sokrates 10.12., 13:05 „A Ja“): das Wort, das im deutschen und englischen Namen gleich
+        # steht (Schwester Lyra / Sister Lyra -> Lyra); sonst der ganze Name
+        de, en = e["name"].get("de", ""), e["name"].get("en", "")
+        gleich = [x for x in de.split() if x in en.split()]
+        e["sortname"] = gleich[0] if len(gleich) == 1 else ""
     return {"_quelle": "erzeugt von tools/figuren.py --katalog (4.4.2); nicht von Hand ändern, Quellen im Kopf des Werkzeugs",
             "gebiete": gebiete, "gruppen": q.get("gruppen", {}),
             "reiter": {"monster": monster, "leute": personen, "dorftiere": dorftiere(zu, reihe)}}
@@ -382,6 +524,8 @@ def dorftiere(zu, reihe):
         if tier != "huhn" and tier not in gestellt:
             continue
         orte = gestellt.get(tier, [])
+        if tier == "huhn":     # leute.gd dorftiere(): Hühner an jedem Heuballen (Zeichen „y“ der Karte)
+            orte = [kn for kn, kv in lade(KARTEN)["karten"].items() if any("y" in z for z in kv.get("zeilen", []))]
         geb = sorted({zu.get(o, o) for o in orte}, key=reihe.index)
         aus[tier] = {"name": {}, "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": "dorftiere/kauf_%s" % tier,
                      "pause": [von, bis], "fressen": fressen, "kampf": False}

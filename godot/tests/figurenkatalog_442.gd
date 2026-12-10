@@ -60,7 +60,7 @@ func _initialize() -> void:
 				if i <= letzte:
 					_falsch("%s: Gebiet %s außer der Reihe" % [reiter, g.gebiet])
 				letzte = i
-				var namen: Array = g.figuren.map(func(k): return FigurenKatalog._schluessel(FigurenKatalog.name(reiter, k, sprache)))
+				var namen: Array = g.figuren.map(func(k): return FigurenKatalog._schluessel(FigurenKatalog.sortname(reiter, k, sprache)))
 				var sortiert := namen.duplicate()
 				sortiert.sort()
 				if namen != sortiert:
@@ -71,6 +71,20 @@ func _initialize() -> void:
 			alle.sort()
 			if gesehen != alle:
 				_falsch("%s: nach_gebiet zeigt nicht jede Figur genau einmal" % reiter)
+	# Sokrates 10.12., 13:05: Lyra unter der Höhle (erste Begegnung), Leute nach dem Eigennamen
+	if FigurenKatalog.figur("leute", "lyra").get("gebiet", "") != "cave":
+		_falsch("Lyra nicht unter der Höhle")
+	if FigurenKatalog.sortname("leute", "lyra") != "Lyra" or FigurenKatalog.sortname("leute", "garrick", 1) != "Garrick":
+		_falsch("Leute nicht nach dem Eigennamen")
+	# Prüfer A 10.12.: Körper wie im Kampf, Felle aus dem Bau
+	for k in ["wolf", "boar", "giant_centipede", "giant_spider", "ghoul", "dire_wolf"]:
+		var mo: Dictionary = FigurenKatalog.figur("monster", k).get("modell", {})
+		if (mo.get("aussehen", []) as Array).size() < 2:
+			_falsch("Monster %s ohne Aussehen" % k)
+	if FigurenKatalog.figur("monster", "wolf").modell.koerper != "kaufwolf":
+		_falsch("Wolf nicht im Körper kaufwolf")
+	if FigurenKatalog.figur("dorftiere", "huhn").get("gebiet", "") != "village":
+		_falsch("Huhn ohne Gebiet")
 	print("FIGURENKATALOG442 %s (%d Monster, %d Leute)" % ["gut" if fehler == 0 else "%d Fehler" % fehler,
 		FigurenKatalog.figuren("monster").size(), personen.size()])
 	quit(0 if fehler == 0 else 1)

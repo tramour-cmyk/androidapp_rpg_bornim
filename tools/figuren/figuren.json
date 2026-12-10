@@ -98,5 +98,9 @@
    "de": "Warum die Toten im Flüsterwald nicht ruhen, weiß in Bornim niemand. Lyra betet dagegen an, Borin rät zum Hammer.",
    "en": "Why the dead of the Whisperwood will not rest, no one in Bornim knows. Lyra prays against it; Borin recommends a hammer."
   }
+ },
+ "erste_begegnung": {
+  "_quelle": "Gebiet der ersten Begegnung, wo die Karten es nicht sagen (Sokrates 10.12., 13:05 „B Ja“): Lyra wird in der Nacht der Ankunft geraubt, der Held trifft sie zuerst in der Höhle (STORY-ROTER-FADEN.md 47, 61)",
+  "lyra": "cave"
  }
 }

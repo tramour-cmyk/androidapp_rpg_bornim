@@ -4,7 +4,7 @@ extends RefCounted
 # relevanten Informationen“): liest daten/figuren.json, das tools/figuren.py --katalog im Bau aus den Quellen erzeugt
 # (Schritt „Karten und Texte“). Zwei Reiter, „monster“ und „leute“; je Figur Name, Gebiet, Werte, Schwächen, Stärken, Modell,
 # Stimme, Hintergrund. Für das Bestiarium (Chef 10.12., 11:58, 12:38): nach Gebiet in der Reihenfolge der Karten, darin
-# alphabetisch, damit man findet, ohne lange zu scrollen. Eine Figur steht unter dem Gebiet, in dem man ihr zuerst begegnet.
+# alphabetisch nach dem Eigennamen, damit man findet, ohne lange zu scrollen. Eine Figur steht unter dem Gebiet, in dem man ihr zuerst begegnet.
 const DATEI := "res://daten/figuren.json"
 const REITER := ["monster", "leute"]   # Reiter des Bestiariums; dazu „dorftiere“ (Chef 10.12., 12:59), dort nicht gezeigt
 
@@ -35,6 +35,12 @@ static func name(reiter: String, kennung: String, sprache := 0) -> String:
 	return String(figur(reiter, kennung).get("name", {}).get(["de", "en"][sprache], kennung))
 
 
+## Wonach sortiert wird: der Eigenname ohne Titel (Lyra statt Schwester Lyra; Sokrates 10.12., 13:05), sonst der Name
+static func sortname(reiter: String, kennung: String, sprache := 0) -> String:
+	var s := String(figur(reiter, kennung).get("sortname", ""))
+	return s if s != "" else name(reiter, kennung, sprache)
+
+
 static func gebiet_name(gebiet: String, sprache := 0) -> String:
 	for g: Dictionary in daten().get("gebiete", []):
 		if g.id == gebiet:
@@ -57,7 +63,7 @@ static func nach_gebiet(reiter: String, sprache := 0) -> Array:
 		var ids := alle.keys().filter(func(k: Variant) -> bool: return alle[k].get("gebiet", "") == g.id)
 		if ids.is_empty():
 			continue
-		ids.sort_custom(func(a: Variant, b: Variant) -> bool: return _schluessel(name(reiter, a, sprache)) < _schluessel(name(reiter, b, sprache)))
+		ids.sort_custom(func(a: Variant, b: Variant) -> bool: return _schluessel(sortname(reiter, a, sprache)) < _schluessel(sortname(reiter, b, sprache)))
 		aus.append({"gebiet": g.id, "name": String(g[["de", "en"][sprache]]), "figuren": ids})
 	return aus
 
