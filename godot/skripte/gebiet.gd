@@ -582,9 +582,16 @@ func durchsicht(m: ShaderMaterial, mark := 0) -> void:
 		laub.append(x)
 		x = x.next_pass as ShaderMaterial
 
-func nah(_an: bool, held_pos: Vector3) -> void:
-	for m in laub: m.set_shader_parameter("cut_pos", held_pos + Vector3(0, 0.9, 0))
-	zellen_nah(held_pos)
+# Cäsar 10.12. (Chef 10.12., 11:03: Knopf zum Sprechen da, Morwen nicht zu sehen; Kamera gedreht, Laub oder Huette davor): die Person
+# in Sprechweite (spiel.gd person_nah) bekommt dieselbe Durchsicht wie der Held, Laub und Haus als Ganzes
+var partner: Node3D = null
+func nah(_an: bool, held_pos: Vector3, wer: Node3D = null) -> void:
+	partner = wer
+	for m in laub:
+		m.set_shader_parameter("cut_pos", held_pos + Vector3(0, 0.9, 0))
+		m.set_shader_parameter("cut2_on", 1.0 if wer else 0.0)
+		if wer: m.set_shader_parameter("cut_pos2", wer.global_position + Vector3(0, 0.9, 0))
+	zellen_nah(held_pos, wer.global_position if wer else held_pos)
 
 # 1484a: Name ohne Zelle („Dorf_Netz_Z3_-2“ -> „Dorf_Netz“), sonst leer
 static func zell_basis(nm: String) -> String:
@@ -630,16 +637,18 @@ func zelle_setzen(z: Dictionary, an: bool) -> void:
 # 1484a: Durchsicht in den Zellen, die das Loch beruehren koennen: Strecke vom Helden (1,2 m dahinter) zur Kamera bis 25 m ueber ihm,
 # Zelle um den Lochrand (toon.gdshader deck: 2 × cut_weit quer) und 0,5 m Spiel erweitert
 const ZELL_RAND := 2.0 * 1.3 + 0.5
-func zellen_nah(held_pos: Vector3) -> void:
+func zellen_nah(held_pos: Vector3, wer_pos := held_pos) -> void:
 	if zellen.is_empty(): return
 	var cam := kamera if kamera else get_viewport().get_camera_3d()
 	if cam == null: return
 	var zur := cam.global_transform.basis.z.normalized()   # vom Bild zur Kamera
-	var mitte := held_pos + Vector3(0, 0.9, 0)
-	var a := mitte - zur * 1.2
-	var b := mitte + zur * (25.0 / maxf(zur.y, 0.2))
+	var strecken := []
+	for p in [held_pos, wer_pos]:
+		var mitte: Vector3 = p + Vector3(0, 0.9, 0)
+		strecken.append([mitte - zur * 1.2, mitte + zur * (25.0 / maxf(zur.y, 0.2))])
 	for z in zellen:
-		zelle_setzen(z, (z["box"] as AABB).grow(ZELL_RAND).intersects_segment(a, b) != null)
+		var box := (z["box"] as AABB).grow(ZELL_RAND)
+		zelle_setzen(z, box.intersects_segment(strecken[0][0], strecken[0][1]) != null or box.intersects_segment(strecken[1][0], strecken[1][1]) != null)
 
 # ---------------------------------------------------------------- Durchsicht als Ganzes (DESIGN-STIL „Karte und Raeume“, alt WorldScreen.hides)
 # Haus, Stand, Brunnen, Laterne, Schild: verdeckt das Ding den Oberkoerper des Helden (Strahlen von Huefte bis Kopf zur Kamera),
@@ -685,9 +694,19 @@ func _physics_process(_dt: float) -> void:
 	var zur := kamera.global_basis.z          # zur Kamera (sie blickt nach -z)
 	var quer := kamera.global_basis.x
 	var treffer := {}
+	var koerper: Array = [held.global_position]
+	if partner and is_instance_valid(partner): koerper.append(partner.global_position)   # Cäsar 10.12.: auch die Person in Sprechweite
+	for fuss in koerper:
+		var tr := {}
+		_strahlen(raum, fuss, zur, quer, tr)
+		for gk in tr: treffer[gk] = maxi(int(treffer.get(gk, 0)), int(tr[gk]))
+	# erst ab 4 von 9 Strahlen: ein Pfahl vor dem Helden laesst ihn sichtbar und wird nicht zum grauen Schleier (Helfer an drehen, Laterne)
+	for key in gruppen: gruppen[key]["ziel"] = DURCH_A if treffer.get(key, 0) >= 4 else 1.0
+
+func _strahlen(raum: PhysicsDirectSpaceState3D, fuss: Vector3, zur: Vector3, quer: Vector3, treffer: Dictionary) -> void:
 	for h in [1.05, 1.4, 1.7]:                # Huefte bis Kopf (Held 1,8 m)
 		for s in [-0.12, 0.0, 0.12]:              # Rumpfbreite; 0,2 traf das Standdach neben dem Umhang (Helfer an drehen)
-			var von: Vector3 = held.global_position + Vector3(0, h, 0) + quer * s
+			var von: Vector3 = fuss + Vector3(0, h, 0) + quer * s
 			var q := PhysicsRayQueryParameters3D.create(von, von + zur * 40.0, DURCH_SCHICHT)
 			var aus: Array[RID] = []
 			for k in 3:                       # bis drei Dinge hintereinander
@@ -697,8 +716,6 @@ func _physics_process(_dt: float) -> void:
 				var gk: String = (r["collider"] as Node).get_meta("gruppe")
 				treffer[gk] = treffer.get(gk, 0) + 1
 				aus.append(r["rid"])
-	# erst ab 4 von 9 Strahlen: ein Pfahl vor dem Helden laesst ihn sichtbar und wird nicht zum grauen Schleier (Helfer an drehen, Laterne)
-	for key in gruppen: gruppen[key]["ziel"] = DURCH_A if treffer.get(key, 0) >= 4 else 1.0
 
 func blende_gruppen(dt: float) -> void:
 	for key in gruppen:
