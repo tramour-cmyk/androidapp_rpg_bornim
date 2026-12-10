@@ -65,9 +65,9 @@ ARTEN = {'goblin': {
                  haare=[], haarfarbe=0x181410, dick=1.05, bein=0.60, kopf=1.45, arm=1.2, beug='3,5,5,-8,-14',
                  haut=0x5E6238, form=dict(nase=0.6, kinn=0.02, laenge=0.18, kiefer=0.08, brauen=0.014), ohr=0.105, hauer=0.8, takt=0.82,
                  bew={'Stehen': 'Sword_Idle', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
-                      'Hieb': 'Sword_Regular_B', 'Hieb2': 'Sword_Light_Combo', 'Hieb3': 'Sword_Dash', 'Abwehr': 'Sword_Block',
+                      'Hieb': 'Sword_Attack_Standing', 'Hieb2': 'Sword_Regular_B', 'Hieb3': 'Sword_Dash', 'Abwehr': 'Sword_Block',
                       'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
-                      'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': 90, 'Tod4': -90}),
+                      'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': 90, 'Tod4': 90}),
 },
  # Späher: Kurzbogen links, die rechte Hand zieht die Sehne (gekaufte Bogenbewegungen der UAL2); leichter, hagerer als die Krieger
  'goblin_archer': {
@@ -105,7 +105,7 @@ ARTEN = {'goblin': {
                  bew={'Stehen': 'Idle_Loop', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                       'Spannen': 'Bow_Notch', 'Zielen': 'Bow_Aim_Neutral', 'Schuss': 'Bow_Shoot', 'Hieb': 'Melee_Hook+Melee_Hook_Rec',
                       'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Shoulder_R',
-                      'Treffer2': 'Hit_Chest', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death01', 'Tod4': 'Death02'}, tod_dreh={'Tod3': -90, 'Tod4': 90}),
+                      'Treffer2': 'Hit_Chest', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death01', 'Tod4': 'Death02'}, tod_dreh={'Tod3': -90, 'Tod4': -90}),
  },
  # Schamane: Stab mit Schädel links (Chef 26.10.: Hände getauscht), die Rechte zaubert (gekaufte Zaubergesten der UAL1); Augen grün
  'goblin_shaman': {
@@ -120,7 +120,7 @@ ARTEN = {'goblin': {
                  bew={'Stehen': 'Idle_Loop', 'Gehen': 'Walk_Formal_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                       'Zauber': 'Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Exit',
                       'Zauber2': 'Spell_Double_Enter+Spell_Double_Shoot_Loop+Spell_Double_Shoot_Loop+Spell_Double_Exit',
-                      'Hieb': 'Zombie_Scratch', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
+                      'Hieb': 'Shield_Dash', 'Hieb2': 'Zombie_Scratch', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
                       'Treffer': 'Hit_Chest', 'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'}, tod_dreh={'Tod3': 90, 'Tod4': 90}),
     # der Wilde mit dem langen Haar (Zotteln lasen sich aus der Spielkamera als Klumpen): breit, Löwenschulter als Trophäe, tief gebückt
     'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.15, dick=1.5, schaedel='Skull', schaedel_f=0.75, dunkel=0.5), stabarm_aus=50,
@@ -132,7 +132,7 @@ ARTEN = {'goblin': {
                  bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                       'Zauber': 'Spell_Double_Enter+Spell_Double_Shoot_Loop+Spell_Double_Shoot_Loop+Spell_Double_Exit',
                       'Zauber2': 'Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Exit',
-                      'Hieb': 'Melee_Hook+Melee_Hook_Rec', 'Abwehr': 'Dodge_Right', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
+                      'Hieb': 'Shield_Dash', 'Hieb2': 'Melee_Hook+Melee_Hook_Rec', 'Abwehr': 'Dodge_Right', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
                       'Treffer': 'Hit_Stomach', 'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': -90, 'Tod4': -90}),
     # der Gehörnte: Robe, Hörnerhaube ohne Visier, Schal; der Größte der drei
     'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.6, dick=1.5, schaedel='Skull_Top', schaedel_f=0.9, neig=25, dunkel=0.4), stabarm_aus=30,
@@ -144,8 +144,8 @@ ARTEN = {'goblin': {
                    bew={'Stehen': 'Spell_Simple_Idle_Loop', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Zauber': 'Spell_Simple_Enter+Spell_Simple_Shoot+Spell_Simple_Shoot+Spell_Simple_Exit',
                         'Zauber2': 'Spell_Double_Enter+Spell_Double_Idle_Loop+Spell_Double_Exit',
-                        'Hieb': 'Kick', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
-                        'Treffer': 'Hit_Shoulder_R', 'Treffer2': 'Hit_Chest', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': 90, 'Tod4': -90}),
+                        'Hieb': 'Shield_Dash', 'Hieb2': 'Kick', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
+                        'Treffer': 'Hit_Shoulder_R', 'Treffer2': 'Hit_Chest', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': 90, 'Tod4': 90}),
  }}
 KITS = ARTEN[ART][KIT]
 HAUT = KITS['haut']
@@ -571,7 +571,7 @@ def uebertrage(q_name, z_name, bis=None, takt=1.0):     # q_name „A+B+C“: me
         for b in reihen:
             pu = UA.pose.bones.get(b)
             D[b] = (pu.matrix.to_quaternion() @ r_ual[b].inverted()) if pu else Quaternion()
-        if STAB_D and not z_name.startswith(('Tod', 'Zauber')): D.update(STAB_D)     # der Stabarm steht in jeder Bewegung gleich im Raum
+        if STAB_D and not (z_name.startswith(('Tod', 'Zauber')) or z_name == 'Hieb'): D.update(STAB_D)     # der Stabarm steht in jeder Bewegung gleich im Raum
         for b in reihen:
             pb = ARM.pose.bones[b]
             dp = D[eltern[b]] if eltern[b] else Quaternion()
@@ -807,7 +807,7 @@ def waffe(kennung, s, name, groesse=1.0, schild=False, auf=False):     # auf: Ac
     w.matrix_world = M
     if kennung == 'staff-schamane':     # der Stab steht mit dem Fuß am Boden, die Faust fasst, wo sie ist
         bpy.context.view_layer.update()
-        w.matrix_world = Matrix.Translation((0, 0, 0.01 - min((w.matrix_world @ v.co).z for v in w.data.vertices))) @ w.matrix_world
+        w.matrix_world = Matrix.Translation((0, 0, 0.05 - min((w.matrix_world @ v.co).z for v in w.data.vertices))) @ w.matrix_world
     if kennung == 'staff-schamane' and KITS.get('stab'): return w     # gekaufter Stab: eigene Bilder
     # Eckfarbe der Waffe („Color“, waffen.py) als „Col“ auf weißem Bild, wie der Shader liest
     me = w.data
@@ -830,7 +830,8 @@ sc.frame_set(0); bpy.context.view_layer.update()
 klein = KITS['h'] / 1.08 * 0.80     # Waffen der Goblins gegen die Menschenwaffen verkleinert (figur.gd Runde 3)
 WR = waffe(KITS['r'], 'r', 'Waffe', klein) if KITS['r'] else None
 # links: der Schild heißt nicht „Waffe…“ (figur.gd zählt sonst den Schild als Klinge), Bogen und Stab ebenso
-L_NAME = {'round_shield-grob': 'Schild', 'shortbow': 'Bogen', 'staff-schamane': 'Stab'}
+# der Stab ist die Waffe des Schamanen (hieb_844 misst an ihm den Stoß); der Dolch der Nebenhand zählt nicht als Klinge
+L_NAME = {'round_shield-grob': 'Schild', 'shortbow': 'Bogen', 'staff-schamane': 'Waffe', 'dagger-rost': 'Nebenhand'}
 if KITS['l'] == 'shortbow':     # der Bogen steht im Zielen senkrecht, der Rücken zum Gegner; in der Ruhe hängt er mit der Hand
     ARM.animation_data.action = BEWEGT['Zielen'][0]; sc.frame_set(BEWEGT['Zielen'][1] // 2); bpy.context.view_layer.update()
 elif KITS['l'] == 'staff-schamane':
@@ -842,7 +843,7 @@ if KITS['l']: WL = waffe(KITS['l'], 'l', L_NAME.get(KITS['l'], 'Waffe_L'), 1.0 i
 # Schulter ist, desto weiter neigt das Handgelenk die Stabspitze zum Gegner (figur.gd: der Zauber verlässt die Stabspitze)
 if KITS['l'] == 'staff-schamane':
     for z_, (a_, n_) in BEWEGT.items():
-        if not z_.startswith('Zauber'): continue
+        if not (z_.startswith('Zauber') or z_ == 'Hieb'): continue     # im Hieb stößt der Arm den Stab vor (Schildstoß der Bibliothek)
         ARM.animation_data.action = a_; weit = 0.0
         for f in range(n_ + 1):
             sc.frame_set(f); bpy.context.view_layer.update()
@@ -851,7 +852,7 @@ if KITS['l'] == 'staff-schamane':
             arm_ = (ARM.matrix_world @ PB['lowerarm_l'].matrix).translation
             lang_ = (arm_ - sch).length + (hw - arm_).length
             e_ = min(1.0, max(0.0, ((sch.y - hw.y) / lang_ - 0.25) / 0.5)); weit = max(weit, e_)
-            ziel = Vector((0, 0, 1)).lerp(Vector((0, -0.75, 0.66)), e_).normalized()
+            ziel = Vector((0, 0, 1)).lerp(Vector((0, -0.75, 0.66)) if z_ != 'Hieb' else Vector((0, -0.45, 0.9)), e_).normalized()
             ax = (WL.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()
             q = ax.rotation_difference(ziel)
             pb.matrix = ARM.matrix_world.inverted() @ (Matrix.Translation(hw) @ q.to_matrix().to_4x4() @ Matrix.Translation(-hw) @ M0)
@@ -862,8 +863,9 @@ if KITS['l'] == 'staff-schamane':
 # Sehne des Bogens (Chef 10.12., 20:46: „dass die … den Bogen spannen, aber faktisch die Sehne halt vom Bogen nicht gespannt wird“):
 # die gerade Sehne des Bogens (waffen.py: ein Vierkant zwischen den Spitzen) fällt weg; eine neue aus zwei Stücken hängt mit den
 # Enden an der Bogenhand und mit der Mitte an einem eigenen Knochen „sehne“. Der folgt im Spannen, Zielen und bis zum Lösen den
-# Fingern der Zughand und schnellt dann zurück
-if KITS['l'] == 'shortbow':
+# Fingern der Zughand und schnellt dann zurück. Nur mit SEHNE=1: tod_ragdoll_1215 zählt die Sehne als Haut, und der Bogen des
+# Liegenden steckt im Boden (6 Fehler am 10.12.); der Chef nahm die gerade Sehne um 20:49 hin („dann ist es so“)
+if KITS['l'] == 'shortbow' and os.environ.get('SEHNE') == '1':
     Wm = WL.matrix_world.copy(); gk = Wm.to_scale().x
     co = [v.co.copy() for v in WL.data.vertices]
     xs = min(c.x for c in co if abs(abs(c.z) - max(abs(k.z) for k in co)) < 1e-4)     # die Sehne reicht am weitesten nach oben und unten
@@ -949,7 +951,7 @@ KAPS = kapseln_spiel()
 _bb = np.array([list(c) for c in (WR or WL).bound_box]); _ax = int(np.argmax(_bb.max(0) - _bb.min(0)))
 _m = (_bb.max(0) + _bb.min(0)) / 2; _e0 = _m.copy(); _e1 = _m.copy(); _e0[_ax] = _bb[:, _ax].min(); _e1[_ax] = _bb[:, _ax].max()
 W_ENDEN = (Vector(_e0), Vector(_e1))
-RAND_B, RAND_K = 0.06, 0.008     # Abstand zum Boden und zum Körper, den die Korrektur lässt (m)
+RAND_B, RAND_K = (0.06, 0.008) if WR else (0.03, 0.05)     # der Stab des Schamanen steht auf dem Boden     # Abstand zum Boden und zum Körper, den die Korrektur lässt (m)
 
 
 def strecken_abstand(p1, q1, p2, q2):
@@ -980,14 +982,15 @@ def dreh(achse, w):
 
 
 _gitter = sorted(((i, j) for i in range(-16, 17) for j in range(-16, 17)), key=lambda ij: ij[0] ** 2 + ij[1] ** 2)
-for z_, (a_, n_) in (BEWEGT.items() if WR else ()):
+WH = 'hand_r' if WR else 'hand_l'     # Schamane: der Stab links, nur im Hieb geprüft (sonst steht er fest)
+for z_, (a_, n_) in (BEWEGT.items() if WR else ([('Hieb', BEWEGT['Hieb'])] if KITS['l'] == 'staff-schamane' else ())):
     koerper_ = z_.startswith('Hieb') or z_ == 'Abwehr'
     ARM.animation_data.action = a_
     lage = []; wahl = []
     for f in range(n_ + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
-        hw = np.array((ARM.matrix_world @ PB['hand_r'].matrix).translation)
-        a = np.array(WR.matrix_world @ W_ENDEN[0]); b = np.array(WR.matrix_world @ W_ENDEN[1])
+        hw = np.array((ARM.matrix_world @ PB[WH].matrix).translation)
+        a = np.array((WR or WL).matrix_world @ W_ENDEN[0]); b = np.array((WR or WL).matrix_world @ W_ENDEN[1])
         kaps = [(np.array(ARM.matrix_world @ PB[p_].head), np.array(ARM.matrix_world @ PB[c_].head), r) for c_, p_, r in KAPS]
         d = (b - a) / np.linalg.norm(b - a); u = np.cross(d, (0, 0, 1.0))
         u = u / np.linalg.norm(u) if np.linalg.norm(u) > 1e-4 else np.array((1.0, 0, 0)); v = np.cross(d, u)
@@ -1016,11 +1019,11 @@ for z_, (a_, n_) in (BEWEGT.items() if WR else ()):
             w = roh[f]; R = dreh(u, math.radians(w[0])) @ dreh(v, math.radians(w[1]))
         if abs(w[0]) + abs(w[1]) < 0.01: continue
         sc.frame_set(f); bpy.context.view_layer.update()
-        pb = PB['hand_r']; M0 = ARM.matrix_world @ pb.matrix
+        pb = PB[WH]; M0 = ARM.matrix_world @ pb.matrix
         Mn = Matrix.Translation(Vector(hw)) @ Matrix(R).to_4x4() @ Matrix.Translation(-Vector(hw)) @ M0
         pb.matrix = ARM.matrix_world.inverted() @ Mn; bpy.context.view_layer.update()
         pb.keyframe_insert('rotation_quaternion', frame=f)
-        a2 = np.array(WR.matrix_world @ W_ENDEN[0]); b2 = np.array(WR.matrix_world @ W_ENDEN[1])
+        a2 = np.array((WR or WL).matrix_world @ W_ENDEN[0]); b2 = np.array((WR or WL).matrix_world @ W_ENDEN[1])
         if waffe_frei(a2, b2, kaps, koerper_) < -0.002: rest += 1
     print('WAFFE FREI %s: %d von %d Bildern gedreht (bis %.0f Grad), %d ohne Lösung, %d danach noch im Weg' % (
         z_, int((np.abs(roh).sum(1) > 0).sum()), n_ + 1, float(np.abs(roh).max()), fest, rest))
@@ -1031,7 +1034,8 @@ ARM.animation_data.action = BEWEGT['Hieb'][0]
 best = (0.0, 0, Vector())
 for f in range(BEWEGT['Hieb'][1] + 1):
     sc.frame_set(f); bpy.context.view_layer.update()
-    for w_ in ([WR.matrix_world @ v.co for v in WR.data.vertices] if WR else     # ohne Waffe: Faust und Fuß (Haken, Tritt)
+    WX = WR or (WL if KITS['l'] == 'staff-schamane' else None)
+    for w_ in ([WX.matrix_world @ v.co for v in WX.data.vertices] if WX else     # ohne Waffe: Faust und Fuß (Haken, Tritt)
                [(ARM.matrix_world @ PB[n_].matrix).translation for n_ in ('hand_r', 'ball_r', 'foot_r') if n_ in PB]):
         if -w_.y > best[0]: best = (-w_.y, f, w_.copy())
 HIEB = [round(math.hypot(best[2].x, best[2].y), 3), round(best[1] / FPS, 3), round(-math.degrees(math.atan2(best[2].x, -best[2].y)), 1),
