@@ -110,7 +110,7 @@ ARTEN = {'goblin': {
  # Schamane: Stab mit Schädel links (Chef 26.10.: Hände getauscht), die Rechte zaubert (gekaufte Zaubergesten der UAL1); Augen grün
  'goblin_shaman': {
     # die rußschwarze Robe: hager, steht mit erhobener Hand
-    'robe': dict(h=1.04, r='', l='staff-schamane', auge=0x40D020,
+    'robe': dict(h=1.04, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='omie', lang=1.25, dunkel=0.45),
                  teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Wizard_Feet', 'Male_Wizard_Body_Belt',
                         'Male_Ranger_Head_Hood'],
                  farbe={'Male_Wizard': 0x1E1C1A, 'Male_Ranger_Head': 0x221C18},
@@ -123,7 +123,7 @@ ARTEN = {'goblin': {
                       'Hieb': 'Zombie_Scratch', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
                       'Treffer': 'Hit_Chest', 'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Hit_Knockback'}),
     # der Wilde mit dem langen Haar (Zotteln lasen sich aus der Spielkamera als Klumpen): breit, Löwenschulter als Trophäe, tief gebückt
-    'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020,
+    'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.15, schaedel='Skull', schaedel_f=0.75, dunkel=0.5),
                  teile=['Male_Peasant_Body', 'Male_Wizard_Arms', 'Male_Peasant_Legs', 'Male_Peasant_Feet', 'Male_Noble_Acc_Pauldron_Lion',
                         'Male_Knight_Acc_Scarf'],
                  farbe={'Male_Peasant': 0x2A241C, 'Male_Wizard': 0x221E1A, 'Male_Noble': 0x4A4032, 'Male_Knight': 0x3C1C16},
@@ -135,7 +135,7 @@ ARTEN = {'goblin': {
                       'Hieb': 'Melee_Hook+Melee_Hook_Rec', 'Abwehr': 'Dodge_Right', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
                       'Treffer': 'Hit_Stomach', 'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Hit_Knockback', 'Tod2': 'Death01', 'Tod3': 'Death02'}),
     # der Gehörnte: Robe, Hörnerhaube ohne Visier, Schal; der Größte der drei
-    'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020,
+    'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.7, schaedel='Skull_Top', schaedel_f=0.9, neig=25, dunkel=0.4),
                    teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Head_Horns',
                           'Male_Knight_Acc_Scarf'],
                    farbe={'Male_Wizard': 0x2A1C1A, 'Male_Ranger': 0x221A14, 'Male_Knight_Head': 0x3A3A3C, 'Male_Knight_Acc': 0x1E1C1A},
@@ -341,6 +341,8 @@ def farbknoten(mat):
 
 
 def lade(bild, kante):
+    if not bild.filepath:     # im GLB eingebettet: erst ablegen
+        bild.filepath_raw = os.path.join(OUT, 'tex', bild.name + '.png'); bild.file_format = 'PNG'; bild.save()
     im = Image.open(bpy.path.abspath(bild.filepath)).convert('RGB')
     if im.size[0] != kante: im = im.resize((kante, kante), Image.LANCZOS)
     return np.asarray(im, dtype=np.float32) / 255.0
@@ -691,11 +693,61 @@ def faust(s):
     return mitte, achse
 
 
+# Stab des Schamanen aus gekauften Teilen (Sokrates 10.12., 20:01 am Probebild: der Eigenbau-Schädel „hell, rundlich, spielzeughaft“):
+# Schaft von Avramania („Weapons & Shields“, CC0) oder Omie („Staff Magic“, CC0), Schädel aus dem Fantasy Props MegaKit (Quaternius,
+# CC0, wie im Goblinlager); je Kit eigene Länge und eigener Kopf, die Bilder dunkel und fleckig gezogen. Fuß am Ursprung, längs +Z
+def stab_kauf(plan):
+    if plan['schaft'] == 'omie':
+        ordner = os.path.dirname(finde('sm_staff_magic.obj'))
+        vor = set(bpy.data.objects); bpy.ops.wm.obj_import(filepath=os.path.join(ordner, 'sm_staff_magic.obj'))
+        st = next(o for o in bpy.data.objects if o not in vor and o.type == 'MESH'); QUELLEN.append('sm_staff_magic.obj')
+        m = bpy.data.materials.new('Stab_Omie'); m.use_nodes = True
+        ti = m.node_tree.nodes.new('ShaderNodeTexImage')
+        ti.image = bpy.data.images.load(os.path.join(ordner, 'sm_staff_magic_Mat_StaffMagic_BaseColor.tga'))
+        m.node_tree.links.new(ti.outputs['Color'], m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+        st.data.materials.clear(); st.data.materials.append(m)
+    else:
+        neu = importiere(finde('mdvl_weapons_staff_01.glb'))
+        st = next(o for o in neu if o.type == 'MESH')
+        for o in neu:
+            if o is not st: bpy.data.objects.remove(o)
+    teile = [st]
+    bpy.context.view_layer.update()
+    z = [(st.matrix_world @ v.co).z for v in st.data.vertices]; f = plan['lang'] / (max(z) - min(z))
+    st.matrix_world = Matrix.Scale(f, 4) @ Matrix.Translation((0, 0, -min(z))) @ st.matrix_world
+    if plan.get('schaedel'):
+        neu = importiere(finde(plan['schaedel'] + '.gltf', 'Exports/glTF'))
+        sk = next(o for o in neu if o.type == 'MESH')
+        for o in neu:
+            if o is not sk: bpy.data.objects.remove(o)
+        g = plan.get('schaedel_f', 0.8)     # Gesicht (−Y) nach +X zum Gegner, etwas gesenkt, auf der Spitze
+        sk.matrix_world = (Matrix.Translation((0, 0, plan['lang'] - 0.03)) @ Matrix.Rotation(math.radians(90), 4, 'Z')
+                           @ Matrix.Rotation(math.radians(plan.get('neig', 12)), 4, 'X') @ Matrix.Scale(g, 4))
+        teile.append(sk)
+    for o in teile:
+        for i in range(len(o.data.materials)):
+            ton_ = np.array((0.50, 0.44, 0.33), np.float32) if o is not st else np.float32(plan.get('dunkel', 0.5))     # Knochen alt und gelbbraun
+            umfaerben(o, i, 'stab_' + o.name[:5], lambda a, ton_=ton_: schmutz(schmutz(a * ton_, 0.6, 31), 0.4, 5, ton=(0.3, 0.26, 0.2)), 512)
+        for ca in list(o.data.color_attributes): o.data.color_attributes.remove(ca)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in teile: o.select_set(True)
+    bpy.context.view_layer.objects.active = st
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if len(teile) > 1: bpy.ops.object.join()
+    ca = st.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+    for d in ca.data: d.color = (1, 1, 1, 1)
+    st.data.color_attributes.active_color = ca; st.data.color_attributes.render_color_index = st.data.color_attributes.find('Col')
+    return st
+
+
 def waffe(kennung, s, name, groesse=1.0, schild=False, auf=False):     # auf: Achse senkrecht (Bogen im Zielen, Stab im Stehen)
-    ws = importiere(os.path.join(WAFFEN, kennung + '.glb')); QUELLEN.pop()
-    w = next(o for o in ws if o.type == 'MESH')
-    for o in ws:
-        if o is not w: bpy.data.objects.remove(o)
+    if kennung == 'staff-schamane' and KITS.get('stab'):
+        w = stab_kauf(KITS['stab'])
+    else:
+        ws = importiere(os.path.join(WAFFEN, kennung + '.glb')); QUELLEN.pop()
+        w = next(o for o in ws if o.type == 'MESH')
+        for o in ws:
+            if o is not w: bpy.data.objects.remove(o)
     w.name = name
     mitte, achse = faust(s)
     if auf: achse = Vector((0.0, 0.0, 1.0))
@@ -716,6 +768,7 @@ def waffe(kennung, s, name, groesse=1.0, schild=False, auf=False):     # auf: Ac
     if kennung == 'staff-schamane':     # der Stab steht mit dem Fuß am Boden, die Faust fasst, wo sie ist
         bpy.context.view_layer.update()
         w.matrix_world = Matrix.Translation((0, 0, 0.01 - min((w.matrix_world @ v.co).z for v in w.data.vertices))) @ w.matrix_world
+    if kennung == 'staff-schamane' and KITS.get('stab'): return w     # gekaufter Stab: eigene Bilder
     # Eckfarbe der Waffe („Color“, waffen.py) als „Col“ auf weißem Bild, wie der Shader liest
     me = w.data
     alt = me.color_attributes.get('Color')
