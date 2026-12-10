@@ -10,17 +10,19 @@ extends SceneTree
 var aus := "/tmp"
 var v := "heute"
 var bilder := 1
+var test := false   # --test: das Hauptmenü des Chefs: Testmodus an und ein Spielstand da („Weiter“, „Spielstände“, „Schnellstart“)
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--aus="): aus = a.substr(6)
 		if a.begins_with("--v="): v = a.substr(4)
 		if a.begins_with("--bilder="): bilder = int(a.substr(9))
+		if a == "--test": test = true
 	_lauf.call_deferred()
 
 func knips(n: String) -> void:
 	await RenderingServer.frame_post_draw
-	var p := "%s/%s.png" % [aus, n]
+	var p := "%s/%s%s.png" % [aus, n, "_test" if test else ""]
 	root.get_texture().get_image().save_png(p)
 	print("BERTABILD ", p)
 
@@ -28,6 +30,16 @@ func _lauf() -> void:
 	if not HauptmenueHelden.da():
 		print("BERTABILD ohne Kaufmodelle"); quit(0); return
 	DirAccess.make_dir_recursive_absolute(aus)
+	if test:
+		Testmodus.geladen = true
+		Testmodus.an = true
+		var f := FileAccess.open(Spielstand.datei(4), FileAccess.WRITE)   # Probestand, am Ende wieder weg
+		f.store_string(JSON.stringify({"version": Spielstand.VERSION, "zustand": {"minuten": 600}, "held": {"name": "Ralph", "stufe": 3},
+			"ort": {"karte": "village"}, "gespeichert": 1}))
+		f.close()
+	if v == "c":
+		await in_bornim()
+		return
 	Hauptmenue.vorspann_gezeigt = true
 	var hm := Hauptmenue.new(null)
 	root.add_child(hm)
@@ -38,13 +50,18 @@ func _lauf() -> void:
 		h.set_process(false)
 		h._v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		match v:
-			"a": am_feuer(h)
+			"a": am_feuer(hm, h)
 			"b": fackeln(hm, h)
+		rand_weich(h)
 	for i in 25: await process_frame
+	await _bilder_machen()
+
+func _bilder_machen() -> void:
 	for n in bilder:
 		await knips("menue_%s%s" % [v, "" if bilder == 1 else "_%03d" % n])
 		if bilder > 1:
-			for i in 2: await process_frame   # 30 Bilder je s bei --fixed-fps 60
+			await process_frame   # 30 Bilder je s bei --fixed-fps 30
+	if test: DirAccess.remove_absolute(ProjectSettings.globalize_path(Spielstand.datei(4)))
 	quit(0)
 
 # ---------------------------------------------------------------- Bausteine
@@ -81,13 +98,7 @@ func feuer(vp: Node, at: Vector3, gross: float, energie: float) -> OmniLight3D:
 	var gr := Gradient.new(); gr.set_color(0, Color(1.0, 0.85, 0.45, 0.9)); gr.add_point(0.4, Color(1.0, 0.5, 0.15, 0.8)); gr.set_color(gr.get_point_count() - 1, Color(0.6, 0.15, 0.05, 0))
 	fl.color_ramp = gr
 	var qm := QuadMesh.new(); qm.size = Vector2(0.14, 0.18) * gross
-	var pm := StandardMaterial3D.new()
-	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	pm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	pm.vertex_color_use_as_albedo = true
-	pm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	qm.material = pm
+	qm.material = Gebiet.punkt_mat(true)   # weicher Punkt wie die Lagerfeuer im Dorf
 	fl.mesh = qm
 	fl.position = at
 	vp.add_child(fl)
@@ -129,11 +140,26 @@ func scheiter(vp: Node, at: Vector3) -> void:
 		st.position = at + Vector3(cos(a) * 0.34, 0.03, sin(a) * 0.34)
 		vp.add_child(st)
 
-func boden(vp: Node, groesse: float) -> void:
+const BODEN := """shader_type spatial;
+render_mode specular_disabled;
+uniform vec3 mitte = vec3(0.0);
+uniform float weit = 2.5;
+varying vec3 w;
+void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float d = length(w.xz - mitte.xz);
+	float n = fract(sin(dot(floor(w.xz * 9.0), vec2(12.9898, 78.233))) * 43758.5453);
+	ALBEDO = vec3(0.15, 0.12, 0.09) * (0.8 + 0.3 * n) * (1.0 - smoothstep(weit * 0.5, weit, d));
+	ROUGHNESS = 1.0;
+}
+"""
+func boden(vp: Node, groesse: float, mitte := Vector3.ZERO, weit := 2.5) -> void:
 	var b := MeshInstance3D.new()
 	var pm := PlaneMesh.new(); pm.size = Vector2(groesse, groesse)
 	b.mesh = pm
-	var m := StandardMaterial3D.new(); m.albedo_color = Color(0.13, 0.11, 0.09); m.roughness = 1.0
+	var sh := Shader.new(); sh.code = BODEN
+	var m := ShaderMaterial.new(); m.shader = sh
+	m.set_shader_parameter("mitte", mitte); m.set_shader_parameter("weit", weit)
 	b.material_override = m
 	vp.add_child(b)
 
@@ -141,34 +167,53 @@ func fackel(vp: Node, at: Vector3) -> OmniLight3D:
 	var pfahl := MeshInstance3D.new()
 	var cy := CylinderMesh.new(); cy.top_radius = 0.035; cy.bottom_radius = 0.045; cy.height = at.y
 	pfahl.mesh = cy
-	var m := StandardMaterial3D.new(); m.albedo_color = Color(0.14, 0.09, 0.05)
+	var m := StandardMaterial3D.new(); m.albedo_color = Color(0.32, 0.22, 0.13)
 	pfahl.material_override = m
 	pfahl.position = Vector3(at.x, at.y / 2.0, at.z)
 	vp.add_child(pfahl)
-	return feuer(vp, at, 0.55, 1.6)
+	return feuer(vp, at, 1.0, 1.6)
+
+const RAND := """shader_type canvas_item;
+void fragment() {
+	vec2 d = min(UV, 1.0 - UV);
+	float a = smoothstep(0.0, 0.16, d.x) * smoothstep(0.0, 0.2, d.y);
+	COLOR = vec4(0.0, 0.0, 0.0, 1.0 - a);
+}
+"""
+## die Kanten des Bilds weich ins Schwarz des Menüs, damit kein Kasten zu sehen ist
+func rand_weich(h: Control) -> void:
+	var r := ColorRect.new()
+	var sh := Shader.new(); sh.code = RAND
+	var m := ShaderMaterial.new(); m.shader = sh
+	r.material = m
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(r)
 
 # ---------------------------------------------------------------- A Am Feuer
-func am_feuer(h: HauptmenueHelden) -> void:
+func am_feuer(hm: Hauptmenue, h: HauptmenueHelden) -> void:
 	var vp := h._v
 	licht_weg(vp)
 	mond(vp, 0.35)
-	boden(vp, 8.0)
 	var mitte := Vector3(0, 0, 0.55)
+	boden(vp, 8.0, mitte, 1.9)
 	scheiter(vp, mitte)
-	var fo := feuer(vp, mitte, 1.0, 2.4)
-	_flackern(fo, 2.4)
+	var fo := feuer(vp, mitte, 1.1, 2.0)
+	_flackern(fo, 2.0)
 	# Halbkreis um das Feuer, jeder zum Feuer gewandt, der Kopf leicht zum Spieler
-	var lagen := [Vector3(-1.25, 0, 0.75), Vector3(-0.45, 0, -0.15), Vector3(0.45, 0, -0.15), Vector3(1.25, 0, 0.75)]
+	var lagen := [Vector3(-1.05, 0, 0.95), Vector3(-0.42, 0, -0.1), Vector3(0.42, 0, -0.1), Vector3(1.05, 0, 0.95)]
 	for i in h.figuren.size():
 		var f: Node3D = h.figuren[i]
 		f.position = lagen[i]
 		var zu := mitte - f.position
 		f.rotation.y = atan2(zu.x, zu.z) * 0.75
+	h.get_child(0).material.set_shader_parameter("farbe", Vector3(0.0, 0.0, 0.0))   # Schein hinter dem Bild aus: das Feuer leuchtet
+	h.custom_minimum_size = Vector2(hm.box.custom_minimum_size.x + 48 * AktionsKnopf.DP, h.custom_minimum_size.y * (1.15 if test else 1.6))   # passt zur Höhe, die die Knöpfe lassen
 	for c in vp.get_children():
 		if c is Camera3D:
-			c.position += Vector3(0, 0.25, 0.4)
-			c.rotation_degrees.x = -7.0
-	h.get_child(0).material.set_shader_parameter("farbe", Vector3(0.10, 0.05, 0.02))   # Schein hinter dem Bild fast aus
+			c.fov = 30.0
+			c.position = Vector3(0, 1.75, 6.0)
+			c.rotation_degrees.x = -11.0
 
 func _flackern(o: OmniLight3D, basis: float) -> void:
 	var tw := o.create_tween().set_loops()
@@ -180,18 +225,105 @@ func fackeln(hm: Hauptmenue, h: HauptmenueHelden) -> void:
 	var vp := h._v
 	licht_weg(vp)
 	mond(vp, 0.45)
-	boden(vp, 10.0)
-	for x in [-1.75, 1.75]:
-		_flackern(fackel(vp, Vector3(x, 1.75, 0.2)), 1.6)
+	boden(vp, 10.0, Vector3(0, 0, 0.1), 2.3)
+	for x in [-1.3, 1.3]:
+		_flackern(fackel(vp, Vector3(x, 1.55, 0.75)), 2.2)
 	var lagen := [Vector3(-1.0, 0, 0.3), Vector3(-0.35, 0, -0.55), Vector3(0.35, 0, -0.55), Vector3(1.0, 0, 0.3)]
 	for i in h.figuren.size():
 		h.figuren[i].position = lagen[i]
 		h.figuren[i].rotation.y = deg_to_rad([20.0, 10.0, -10.0, -20.0][i])
 	h.get_child(0).material.set_shader_parameter("farbe", Vector3(0.05, 0.035, 0.02))
 	# größer: über die volle Breite, höher
-	h.custom_minimum_size = Vector2(hm.box.custom_minimum_size.x + 48 * AktionsKnopf.DP, h.custom_minimum_size.y * 1.6)
+	h.custom_minimum_size = Vector2(hm.box.custom_minimum_size.x + 48 * AktionsKnopf.DP, h.custom_minimum_size.y * (1.15 if test else 1.6))   # passt zur Höhe, die die Knöpfe lassen
 	for c in vp.get_children():
 		if c is Camera3D:
 			c.fov = 30.0
 			c.position = Vector3(0, 1.25, 5.2)
 			c.rotation_degrees.x = -4.0
+
+# ---------------------------------------------------------------- C In Bornim
+const OBEN_UNTEN := """shader_type canvas_item;
+uniform float oben = 0.22;
+uniform float unten = 0.64;
+void fragment() {
+	float y = UV.y;
+	float a = 1.0 - smoothstep(oben, oben + 0.1, y) + smoothstep(unten, unten + 0.1, y);   // oben Titel, unten Knöpfe auf Schwarz, dazwischen die Welt
+	COLOR = vec4(0.0, 0.0, 0.0, clamp(a, 0.0, 0.93));
+}
+"""
+func in_bornim() -> void:
+	var spiel = (load("res://spiel.tscn") as PackedScene).instantiate()
+	root.add_child(spiel)
+	for i in 20: await process_frame
+	for n in ["mess", "oben", "leiste", "textfeld"]:
+		var k = spiel.ui.get(n)
+		if k: k.visible = false
+	spiel.zustand.minuten = 23 * 60
+	spiel.betrete("forest", Vector2i(11, 11), "UP")   # Garricks Feuer (forest-info.json „feuer“ 13,34/11,02 m: Kachel 11/9)
+	if spiel.herde: spiel.herde.aus = true
+	for i in 30: await process_frame
+	for n in ["mess", "oben", "leiste", "textfeld"]:
+		var k = spiel.ui.get(n)
+		if k: k.visible = false
+	spiel.licht.ziel = 1.0
+	spiel.licht.stelle(1.0); spiel._nacht(1.0)
+	spiel.ui.visible = false
+	var feuer_w := Vector3(13.34, 0, 11.02)
+	# der Held des Spiels als Wachsoldatin weg; die vier des Menüs ums Feuer
+	spiel.held.visible = false
+	if spiel.leute: spiel.leute.visible = false   # Garrick und die Seinen aus dem Bild: nur die vier
+	# Bogen hinter dem Feuer, in Richtung der Spielkamera gemessen (die Sicht ist diagonal)
+	var cam: Camera3D = spiel.get_viewport().get_camera_3d()
+	var re := cam.global_basis.x; re.y = 0; re = re.normalized()
+	var zu_k := cam.global_basis.z; zu_k.y = 0; zu_k = zu_k.normalized()
+	var lagen := []
+	for p in [[-1.2, 0.15], [-0.45, -0.75], [0.45, -0.75], [1.2, 0.15]]:
+		lagen.append(re * p[0] + zu_k * p[1])
+	for i in HauptmenueHelden.HELDEN.size():
+		var hd: Dictionary = HauptmenueHelden.HELDEN[i]
+		var w := HauptmenueHelden.wahl(hd)
+		var mats := []
+		var m: Node3D = HeldFigur.baue(w, mats)
+		if m == null: continue
+		var trg := Node3D.new()
+		spiel.gebiet.add_child(trg)
+		trg.global_position = feuer_w + lagen[i]
+		var zu: Vector3 = feuer_w - trg.global_position
+		var zum_feuer := atan2(zu.x, zu.z)
+		trg.rotation.y = lerp_angle(zum_feuer, atan2(zu_k.x, zu_k.z), 0.5)   # halb zum Feuer, halb zum Spieler
+		trg.add_child(m)
+		var anim := Gebiet.finde(m, "AnimationPlayer") as AnimationPlayer
+		var hl := HauptmenueHelden.haltung(m, w, String(hd["haltung"]), float(hd.get("arm", 0.0))) if anim else ""
+		if anim and hl == "":
+			Gebiet.bewegungen(anim, ["Stehen"])
+			hl = "Stehen" if anim.has_animation("Stehen") else ""
+		if hl != "":
+			anim.play(hl)
+			anim.seek(anim.get_animation(hl).length * (0.15 + 0.2 * i), true)
+	var warm := OmniLight3D.new()   # Entwurf: das Feuer als warme Insel in der kalten Nacht (heute nachts fast weiß)
+	warm.light_color = Color(1.0, 0.55, 0.25); warm.light_energy = 1.8; warm.omni_range = 3.6; warm.omni_attenuation = 1.0
+	spiel.gebiet.add_child(warm)
+	warm.global_position = feuer_w + Vector3(0, 0.5, 0)
+	_flackern(warm, 1.8)
+	var k: Kamera = spiel.kamera
+	spiel.held.global_position = feuer_w + zu_k * (1.3 if test else 0.0)   # die Kamera folgt ihm: das Feuer ins Fenster zwischen Titel und Knöpfen
+	k.nah = true
+	k.zoom = lerpf(Kamera.NAH, k.fern, 0.2)
+	k.springe()
+	for i in 10: await process_frame
+	Hauptmenue.vorspann_gezeigt = true
+	var hm := Hauptmenue.new(null)
+	root.add_child(hm)
+	for i in 3: await process_frame
+	var bg := hm.get_child(0) as ColorRect   # Schwarz des Menüs: nur oben und unten, dazwischen die Welt
+	var sh := Shader.new(); sh.code = OBEN_UNTEN
+	var sm := ShaderMaterial.new(); sm.shader = sh
+	bg.material = sm
+	if test: sm.set_shader_parameter("oben", 0.15); sm.set_shader_parameter("unten", 0.52)
+	for hh in hm.find_children("*", "HauptmenueHelden", true, false):
+		var leer := Control.new()
+		leer.custom_minimum_size = (hh as Control).custom_minimum_size * Vector2(1.0, 1.25 if test else 2.0)
+		hh.add_sibling(leer)
+		hh.queue_free()
+	for i in 25: await process_frame
+	await _bilder_machen()
