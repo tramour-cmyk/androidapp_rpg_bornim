@@ -298,6 +298,62 @@ func _vorstoss() -> void:
 		ok("Vorstoß " + String(fall[0]), float(paar[0]) > 0.0 and am_ziel and float(t[1]) >= luft - fein and float(d[1]) >= luft - fein and float(paar[1]) <= float(paar[0]) \
 				and float(d[0]) >= float(t[0]),
 			"Wolf stößt %.2f m vor (daneben %.2f): Zähne %.2f m zum Körper, Schild und Klinge %.2f m frei; daneben %.2f m vor dem Körper" % [paar[0], paar[1], t[0], t[1], d[0]])
+	# Gegenprüfung 10.12. (Prüfer C): Hieb des Helden, Ersatzbewegung „*“, Ziel ohne gemessenen Körper, Spinne (schießt in den Regeln,
+	# beißt im Bild), Held ohne Waffe als Ziel (kein Schild, keine Klinge)
+	var e3 := _neu("vorstoss_hieb")
+	var h3 := e3.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
+	var g3 := e3.neu("goblin", "FOES", "Goblin", Vector2(2.2, 0.0))
+	g3.blick = PI
+	var v3: Dictionary = e3.vorstoss(h3, g3)
+	var hieb_ok := not v3.is_empty()
+	var text3 := ""
+	for hn: String in h3.form["angriffe"]:
+		var pr: Array = v3.get(hn, [])
+		if pr.size() < 2:
+			hieb_ok = false
+			text3 += "%s fehlt; " % hn
+			continue
+		var a3: Dictionary = h3.form["angriffe"][hn]
+		var leib_g := Ebene.form_bei(g3.form["koerper"], g3.p, e3._bild_blick(g3))
+		var l_t := Ebene.form_luecke(Ebene.form_bei(a3["spitze"], h3.p + Vector2(float(pr[0]), 0.0), 0.0), leib_g)
+		var l_d := Ebene.form_luecke(Ebene.form_bei(a3["spitze"], h3.p + Vector2(float(pr[1]), 0.0), 0.0), leib_g)
+		var l_leib := Ebene.form_luecke(Ebene.form_bei(a3["leib"], h3.p + Vector2(float(pr[0]), 0.0), 0.0), leib_g)
+		# die Klinge ist im gemessenen Bild der Bewegung im Körper; oder sie kommt ihm nirgends näher (über den kleinen Goblin
+		# schwingt sie hinweg), dann steht der Held dort, wo sie ihm am nächsten ist
+		var l_min := INF
+		for i in int(float(V["max_m"]) / float(V["suche_m"])) + 1:
+			l_min = minf(l_min, Ebene.form_luecke(Ebene.form_bei(a3["spitze"], h3.p + Vector2(i * float(V["suche_m"]), 0.0), 0.0), leib_g))
+		if not (float(pr[1]) <= float(pr[0]) and l_d >= l_t - fein and l_leib >= float(V["hieb"]["luft"]) - fein \
+				and (l_t <= -float(V["hieb"]["tief"]) + fein or float(pr[0]) >= float(V["max_m"]) - fein or l_leib <= float(V["hieb"]["luft"]) + fein or l_t <= l_min + fein)):
+			hieb_ok = false
+		text3 += "%s %.2f m (daneben %.2f), Klinge %.2f m zum Körper; " % [hn, pr[0], pr[1], l_t]
+	ok("Vorstoß Hieb", hieb_ok and v3.has("*"), "Held auf Goblin: " + text3 + "Ersatz „*“ %s" % str(v3.get("*", [])))
+	var e4 := _neu("vorstoss_egel")
+	var h4 := e4.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
+	var eg := e4.neu("egel", "FOES", "Riesenegel", Vector2(2.0, 0.0))
+	eg.blick = PI
+	var v4: Dictionary = e4.vorstoss(h4, eg)
+	ok("Vorstoß Ziel ohne Körper", (eg.form.get("koerper", []) as Array).is_empty() and v4.has("Hieb") and float(v4["Hieb"][0]) > 0.0 and float(v4["Hieb"][1]) <= float(v4["Hieb"][0]),
+		"der Egel hat keinen gemessenen Körper, der Held stößt zum Umriss auf halber Höhe %s vor" % str(v4.get("Hieb", [])))
+	var e5 := _neu("vorstoss_spinne")
+	var h5 := e5.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
+	var sp5 := e5.neu("spinne", "FOES", "Riesenspinne", Vector2(2.6, 0.0))
+	sp5.blick = PI
+	var v5: Dictionary = e5.vorstoss(sp5, h5)
+	var sp_ok := true
+	for hn: String in ["Biss", "Bisskette", "*"]:
+		var pr5: Array = v5.get(hn, [])
+		sp_ok = sp_ok and pr5.size() == 2 and float(pr5[0]) > 0.0 and float(pr5[1]) <= float(pr5[0])
+	ok("Vorstoß Spinne", sp_ok, "die Spinne stößt mit Biss, Bisskette und jeder anderen Bewegung vor: %s" % str(v5))
+	var e6 := _neu("vorstoss_faust")
+	var h6 := e6.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
+	var mit: Array = e6.vorstoss(e6.neu("wolf", "FOES", "Wolf", Vector2(0.3, -2.7), PI / 2.0), h6).get("Biss", [])
+	h6.form = h6.form.duplicate()
+	h6.form.erase("kampf")
+	h6.form.erase("abwehr")
+	var ohne: Array = e6.vorstoss(e6.figuren[1], h6).get("Biss", [])
+	ok("Vorstoß ohne Schild", mit.size() == 2 and ohne.size() == 2 and float(ohne[1]) >= float(mit[1]) and float(ohne[0]) >= float(mit[0]),
+		"von der Schildseite: mit Schild %s, ohne Schild und Klinge (Held ohne Waffe) %s" % [str(mit), str(ohne)])
 	var e2 := _neu("vorstoss_stur")
 	var h2 := e2.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
 	var sk := e2.neu("skelett", "FOES", "Skelett:schwert", Vector2(2.0, 0.0))

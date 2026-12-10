@@ -362,6 +362,9 @@ func _formj(art: String, o, halt: String) -> void:
 		key = "%s:%s" % [key, art.get_slice(":", 1)]
 	if key == "":
 		return
+	# die Regeln führen Held und Gefährten nur unter „held:…“ mit ihrer Waffe (Arena.modell): die Form misst die Figur, die so heißt
+	if o.fighter.monster == null and art != key:
+		return
 	var inv: Transform3D = Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
 	var lok := func(ks: Array, tr: Transform3D) -> Array:
 		var out := []
@@ -403,5 +406,14 @@ func _formj(art: String, o, halt: String) -> void:
 			continue
 		form["angriffe"][hn] = {"t": snappedf(float(bahn[best][0]), 0.01), "biss": o.bite.has(hn), "spitze": lok.call(bahn[best][1], Transform3D.IDENTITY),
 			"leib": lok.call((bahn[best][2] as Array).filter(func(c): return float(c[2]) >= KOERPER_AB * s or o.fighter.monster == null), Transform3D.IDENTITY)}
+	# ohne messbaren Weg der Zähne (kein Gerüst mit Kopfkapseln, etwa die Spinne): die Reichweite des Bisses aus den Daten der Figur
+	# (bite: [Reichweite, Zeit, Winkel], wie figur.gd _vorstoss vor Vorstoß B) als Punkt auf halber eigener Höhe, „ohne_weg“
+	if o.fighter.monster != null:
+		for hn in o.bite:
+			if form["angriffe"].has(hn) or o.anim == null or not o.anim.has_animation(hn):
+				continue
+			var d := snappedf(float(o.bite[hn][0]) * s - float(o.SCHNAUZE_NAEHER.get(o.art(), 0.0)), 0.01)
+			var h := snappedf(0.5 * o.hoehe_oben(), 0.01)
+			form["angriffe"][hn] = {"t": snappedf(float(o.bite[hn][1]), 0.01), "biss": true, "ohne_weg": true, "spitze": [[d, 0.0, h, d, 0.0, h, 0.0]], "leib": []}
 	_halte(o, halt)
 	print("FORMJ %s %s" % [key, JSON.stringify(form)])

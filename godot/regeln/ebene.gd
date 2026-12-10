@@ -581,7 +581,7 @@ func _bild_blick(f: Figur) -> float:
 func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	var out := {}
 	var V: Dictionary = W().get("vorstoss", {})
-	if V.is_empty() or not f.setzt_ab or bester(f).is_empty():
+	if V.is_empty() or not f.setzt_ab:
 		return out
 	var fb := f.blick if is_nan(blick) else blick     # [blick]: mit diesem Blick statt dem der Figur (schlag: ihr Blick in den Regeln bleibt)
 	var u := Vector2.from_angle(fb)
@@ -589,17 +589,22 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	var kt := kapsel_bei(t, t.p, tb)
 	var leib_t := form_bei(t.form.get("koerper", []), t.p, tb)
 	if leib_t.is_empty():     # Ziel ohne gemessenen Körper (ohne Gerüst, etwa der Egel): sein Umriss auf halber Höhe
-		leib_t = [[Vector3(kt[0].x, kt[0].y, 0.5 * t.hoehe), Vector3(kt[1].x, kt[1].y, 0.5 * t.hoehe), float(kt[2])]]
+		var eh := float(V["ersatz_hoehe"]) * t.hoehe
+		leib_t = [[Vector3(kt[0].x, kt[0].y, eh), Vector3(kt[1].x, kt[1].y, eh), float(kt[2])]]
+	# Schild und Waffe des Ziels in der Abwehr, wenn es eine hat: die Messung gibt „abwehr“ nur, wer Schwert und Schild führt (wie
+	# figur.gd blockt(), vorher ABWEHR_VOR). Versuch 10.12.: beim Treffer die Kampfhaltung, dann endet der Biss von vorn 0,67 m vor
+	# dem Körper (ebene_2188 „Vorstoß vorn“); darum für Treffer und daneben dieselbe Haltung
 	var halt: Dictionary = t.form.get("abwehr", t.form.get("kampf", {}))
 	var max_m := float(V["max_m"])
 	var fein := float(V["suche_m"])
-	var angriffe: Dictionary = f.form.get("angriffe", {})
-	if angriffe.is_empty():     # Angreifer ohne gemessene Bewegung: die Spitze der Regeln (Vorderkante + Reichweite) auf Höhe des Ziels, für jede Bewegung („*“)
+	var angriffe: Dictionary = (f.form.get("angriffe", {}) as Dictionary).duplicate()
+	# für jede Bewegung ohne Messung („*“): die Spitze der Regeln (Vorderkante + Reichweite) auf Höhe des Ziels
+	if not bester(f).is_empty():
 		var hoch := 0.0
 		for c: Array in leib_t:
 			hoch += 0.5 * (c[0].z + c[1].z) / leib_t.size()
 		var sp := float(f.k["vorn"]) + float(bester(f)["reichweite"])
-		angriffe = {"*": {"biss": String(bester(f)["name"]) == "Biss", "spitze": [[sp, 0.0, hoch, sp, 0.0, hoch, 0.0]], "leib": []}}
+		angriffe["*"] = {"biss": String(bester(f)["name"]) == "Biss", "spitze": [[sp, 0.0, hoch, sp, 0.0, hoch, 0.0]], "leib": []}
 	for hn: String in angriffe:
 		var a: Dictionary = angriffe[hn]
 		var biss := bool(a.get("biss", false))
@@ -637,6 +642,11 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 				w -= fein
 			paar.append(snappedf(maxf(w, 0.0), 0.01))
 		out[hn] = paar
+	if not out.is_empty() and not out.has("*"):     # ohne Nahangriff in den Regeln (die Spinne schießt dort): die kürzeste gemessene Weite
+		var kurz := [INF, INF]
+		for hn: String in out:
+			kurz = [minf(kurz[0], out[hn][0]), minf(kurz[1], out[hn][1])]
+		out["*"] = kurz
 	return out
 
 
@@ -840,6 +850,8 @@ func _sync() -> void:
 		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
+		if x.monster == null and Arena.modell(x) == "":
+			f.form = _form_fuer(x)
 		f.tempo = Arena.tempo(mars, x)
 		if x.monster == null:
 			f.hoehe_ziel = float(W()["hoehe_volk"].get(mars._volk(x), f.hoehe))
@@ -1109,6 +1121,8 @@ func _groesse_in(x: RefCounted, ziel: RefCounted) -> float:
 	if f == null or t == null:
 		return 0.0
 	var kb: Dictionary = Arena.kapsel_von(String(G["bezug"]))
+	if kb.is_empty():
+		return 0.0
 	var bezug := (2.0 * float(kb["r"]) + (float(kb["laenge"]) if String(kb["achse"]) == "quer" else 0.0)) * float(W()["hoehe_volk"]["Mensch"])
 	return float(G["wirkung"]) * log(maxf(sichtflaeche(f, t), float(G["flaeche_min"])) / bezug) / log(2.0)
 
@@ -1146,6 +1160,17 @@ func _modell_key(x: Variant) -> String:
 	if key == "":
 		key = "held:FIGHTER:longsword" if x.monster == null else ""
 	return key
+
+
+## Körperform von [x]: wie sein Modell; Held oder Gefährte mit einer Waffe ohne Messung (etwa die Faust) hat den Körper des
+## Bezugsmodells, aber weder Schild noch Klinge
+func _form_fuer(x: Variant) -> Dictionary:
+	var form := Arena.form_von(_modell_key(x))
+	if x.monster == null and Arena.modell(x) == "" and not form.is_empty():
+		form = form.duplicate()
+		form.erase("kampf")
+		form.erase("abwehr")
+	return form
 
 
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?
