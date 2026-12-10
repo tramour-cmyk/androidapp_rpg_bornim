@@ -67,6 +67,40 @@ func _ready() -> void:
 
 static var ueber_zuerst := false
 
+## 292.4: das Knistern des Lagerfeuers im Hauptmenü (Schleife über den Effektregler), aus, wenn das Menü geht
+func feuerklang(an_: bool) -> void:
+	var k := klang()
+	var d: Dictionary = HauptmenueFeuer.daten().get("klang", {})
+	if k and not d.is_empty(): k.schleife_stellen("hauptmenue_feuer", String(d["schleife"]), float(d["pegel"]) if an_ else 0.0)
+
+func _exit_tree() -> void:
+	feuerklang(false)
+
+## 292.4: Lautstärke (Gesamt, Musik, Effekte), Helligkeit und Grafik wie im Systemmenü (menue.gd system), als Schirm wie „Über“
+func einstellungen() -> void:
+	var de := Sprache.aktiv() == "de"
+	var t := func(d: String, e: String) -> String: return d if de else e
+	var d := Spielstaende.schirm(self, t.call("Einstellungen", "Settings"), func(): titel(), 0.0)
+	var v: VBoxContainer = d["inhalt"]
+	var k := klang()
+	if k:
+		v.add_child(Stil.zeile(t.call("Lautstärke", "Volume").to_upper(), 14, Stil.GOLD, 3.0))
+		for r in [["all", t.call("Gesamt", "Overall"), true], ["music", t.call("Musik", "Music"), false], ["fx", t.call("Effekte und Ortsklang", "Effects and ambience"), true]]:
+			var an_: bool = k.musik_an if r[0] == "music" else (k.effekte_an if r[0] == "fx" else true)
+			v.add_child(Menue.Regler.new(String(r[1]), int(k.lautstaerke[r[0]]) if an_ else 0, t.call("Aus", "Off"),
+				func(w: int): k.stelle(r[0], w), (func(): k.effekt("click", 0.35)) if r[2] else Callable()))
+		v.add_child(Stil.luecke(12))
+	v.add_child(Stil.zeile(t.call("Helligkeit", "Brightness").to_upper(), 14, Stil.GOLD, 3.0))
+	v.add_child(Menue.Regler.new(t.call("Dunkle Töne", "Shadows"), Helligkeit.lade(), t.call("Aus", "Off"), func(w: int): Helligkeit.setze(w), Callable()))
+	v.add_child(Menue.Probezeichen.new())
+	v.add_child(Stil.txt(t.call("So einstellen, dass das Zeichen gerade noch zu sehen ist. Die Höhle bleibt dunkel.", "Adjust until the sign is barely visible. The cave stays dark."), 13, Spielstaende.ANGABE))
+	v.add_child(Stil.luecke(12))
+	v.add_child(Stil.zeile(t.call("Grafik", "Graphics").to_upper(), 14, Stil.GOLD, 3.0))
+	var gk := [null]
+	gk[0] = Stil.knopf(Grafik.name_wahl(de), func(): Grafik.weiter(get_tree()); (gk[0] as Button).text = Grafik.name_wahl(de).to_upper())
+	v.add_child(gk[0])
+	v.add_child(Stil.txt(t.call(Menue.GRAFIK_SATZ[0], Menue.GRAFIK_SATZ[1]), 13, Spielstaende.ANGABE))
+
 # 1418 (Chef 16.11., 12:40: „aus Versehen kommt man einmal auf zurück und dann beendet sich das Spiel. Das ist mir zu flott“): Rückfrage
 # wie jede andere (Spielstaende.frage), Texte [1419.*] (Homer, STORY-MENUE.md); Zurück und Tippen daneben wie „Abbrechen“ (Rueckfrage).
 # Kein Satz darunter: im Hauptmenü läuft kein Spiel, jeder Weg hierher speichert vorher
@@ -299,10 +333,15 @@ func titel() -> void:
 	abstand(18)
 	# 867 (Vorentscheid Sokrates 13.11., 03:14, Vorlage 6 passt): die vier Helden des Spiels statt des alten Bilds der Kotlin-Figuren;
 	# ohne gekaufte Figuren (am Rechner) das alte Bild
-	if HauptmenueHelden.da(): mittig(HauptmenueHelden.new(330.0))
+	var stand := Spielstand.lade()   # 399.1: der zuletzt gespeicherte der vier Plaetze
+	# 292.4 (Chef 10.12., 11:28, Entwurf A): die vier am Lagerfeuer über die volle Breite; die Höhe lässt den Knöpfen darunter Platz
+	# (Chef 11:08: „Weiter“ immer einplanen), Zahlen in daten/hauptmenue.json
+	if HauptmenueHelden.da() and HauptmenueFeuer.an():
+		mittig(HauptmenueHelden.new(box.custom_minimum_size.x / DP + 48.0, HauptmenueFeuer.hoehe_dp(not stand.is_empty(), Testmodus.ist_an())))
+		feuerklang(true)
+	elif HauptmenueHelden.da(): mittig(HauptmenueHelden.new(330.0))
 	else: bild(BILD, 330)
 	abstand(22)
-	var stand := Spielstand.lade()   # 399.1: der zuletzt gespeicherte der vier Plaetze
 	if not stand.is_empty():
 		var h: Dictionary = stand.get("held", {})
 		var ort := String(stand.get("ort", {}).get("karte", ""))
@@ -330,9 +369,14 @@ func titel() -> void:
 		sn.custom_minimum_size.x = 280 * DP
 		mittig(sn)
 		abstand(12)
-	var ue := Stil.knopf(Sprache.u("about"), ueber)   # wie alt: „Über das Spiel“ unter der Reihe, 280 dp
-	ue.custom_minimum_size.x = 280 * DP
-	mittig(ue)
+	# 292.4 (Chef 10.12., 10:22: Musik oder Gesamtlautstärke im Spiel auf 0 gedreht, „dann kriege ich das auch nicht mehr eingeschaltet“):
+	# „Einstellungen“ neben „Über das Spiel“ öffnet Lautstärke, Helligkeit und Grafik wie im Systemmenü, auch ohne laufendes Spiel
+	var reihe2 := HBoxContainer.new()
+	reihe2.custom_minimum_size.x = 280 * DP
+	reihe2.add_theme_constant_override("separation", int(10 * DP))
+	reihe2.add_child(Stil.knopf("Einstellungen" if Sprache.aktiv() == "de" else "Settings", einstellungen))
+	reihe2.add_child(Stil.knopf(Sprache.u("about"), ueber))   # wie alt: „Über das Spiel“ unter der Reihe
+	mittig(reihe2)
 	abstand(18)
 	# 489 (Chef 03.11., 07:07): wie alt (App.kt) Sprache, Musik und Effekte als drei kleine Zeichen, 22 dp Abstand; Musik und Effekte
 	# schalten stumm (Klang.schalte), die Regler im Spielmenü bleiben
