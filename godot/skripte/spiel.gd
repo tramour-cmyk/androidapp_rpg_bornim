@@ -2083,7 +2083,7 @@ func _process(dt: float) -> void:
 		ui.leiste.zeige(held_werte(), zustand, licht.nacht > 0.65)
 	kamera.folge(minf(1.0, dt * 5.0))
 	ui.windrose.richte(kamera.nord_winkel())
-	gebiet.nah(kamera.nah, held.position)
+	gebiet.nah(kamera.nah, held.position, person_nah())   # Cäsar 10.12.: Durchsicht auch fuer die Person in Sprechweite
 	zeiten.append(dt)
 	if zeiten.size() > 240: zeiten.pop_front()
 	if Testmodus.standort: ui.standort = "%s %d/%d" % [karte.id, held.kachel.x, held.kachel.y]

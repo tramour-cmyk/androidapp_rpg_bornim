@@ -472,7 +472,10 @@ func _process(dt: float) -> void:
 		var a: Dictionary = il["art"]
 		var u := zeit * TAU / float(a["takt"]) + float(il["ph"])
 		var weg := float(a["weg"])
-		(il["fx"] as Node3D).position = (il["anker"] as Vector3) + Vector3(sin(u) * weg, 0.15 * sin(u * 2.3), sin(u * 0.7 + 1.1) * weg * 0.6)
+		(il["fx"] as Node3D).position = (il["anker"] as Vector3) + Vector3(sin(u) * weg, 0.0, sin(u * 0.7 + 1.1) * weg * 0.6)
+		# Chef 10.12., 11:29 („plötzlich die Umgebung hell … abrupt“): nur die Lichter heben und senken sich; der Schein bleibt flach
+		# über dem Boden (vorher tauchte er mit ±0,15 m durch den Boden und blitzte beim Auftauchen auf, Zacharias)
+		if il["kopf"]: (il["kopf"] as Node3D).position.y = 0.15 * sin(u * 2.3) / (il["fx"] as Node3D).scale.y
 	for f in fackeln:
 		if not f["brennt"]: continue
 		var o: OmniLight3D = f["licht"]
@@ -507,7 +510,7 @@ const WISPS := "pack3_effects/spirit_wisps.tscn"
 static var _nd := {}
 static var nacht_teile := ["nebel", "irrlichter", "feuer"]   # nur der Vergleich vorher/nachher (tests/film_nacht_43.gd) nimmt Teile weg
 var nachtnebel: MeshInstance3D = null
-var irrlichter: Array = []                 # {fx, anker, art, ph}
+var irrlichter: Array = []                 # {fx, anker, art, ph, klang, kopf}
 var irr_knoten: Node3D = null
 
 static func nachtdaten() -> Dictionary:
@@ -608,7 +611,10 @@ func baue_irrlichter(d: Dictionary, liste: Array) -> void:
 		fx.scale = Vector3.ONE * float(a["gross"])
 		fx.position = anker
 		irr_knoten.add_child(fx)
-		irrlichter.append({"fx": fx, "anker": anker, "art": a, "ph": float(i) * 2.1})
+		var schein := fx.get_node_or_null("Glow") as Node3D
+		if schein: schein.position.y = float(d["schein_hoehe"]) / fx.scale.y   # über Unebenheiten des Bodens, nie darin
+		irrlichter.append({"fx": fx, "anker": anker, "art": a, "ph": float(i) * 2.1, "klang": String(e.get("klang", "")),
+			"kopf": fx.get_node_or_null("Wisps")})   # Klang: klang.gd _irrlichter
 		i += 1
 
 func nachtstuecke(k: float) -> void:

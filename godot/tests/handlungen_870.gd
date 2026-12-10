@@ -403,7 +403,7 @@ func _wissen_960() -> void:
 	Mars.gegner_ohne_rettung = true
 	m._brs_zauber(m.by_id("hero"), m.by_id("f0"), BrsKampf.w()["zauber"]["Funkenpfeil"])
 	Mars.gegner_ohne_rettung = false
-	pruefe("960 Verstand 3, nach dem Feuer: Wolf verwundbar gegen Feuer", m.wissen(m.by_id("f0"), 0).begins_with("Verwundbar: Feuer. Widersteht: –."), m.wissen(m.by_id("f0"), 0))
+	pruefe("960 Verstand 3, nach dem Feuer: Wolf verwundbar gegen Feuer", m.wissen(m.by_id("f0"), 0) == "Verwundbar: Feuer.", m.wissen(m.by_id("f0"), 0))     # Chef 10.12., 13:35 „Ja zu 1“, 13:53: nur Bekanntes
 	var x = _kampf("Einhänder", {"Einhänder": 25}, ["skeleton"])
 	x.by_id("hero").b.werte["verstand"] = 6
 	x.start()
@@ -412,6 +412,43 @@ func _wissen_960() -> void:
 	w.by_id("hero").b.werte["verstand"] = 7
 	w.start()
 	pruefe("960 Verstand 7: Wolf mit Vorsicht (englisch)", w.wissen(w.by_id("f0"), 1).ends_with("Beware: fire drives off the pack, loot, experience and all, once its leader is half dead."), w.wissen(w.by_id("f0"), 1))
+	_gedaechtnis()
+
+
+## Gedächtnis je Held (Chef 10.12., 13:23, Karte 13:27 „1: Verstand“): gelernt nach (wissen_verstand_ab − Verstand) gewonnenen Kämpfen,
+## in denen die Schwäche wirkte (Flaggen „gelernt:<art>|<typ>#<n>“), mindestens wissen_siege_min
+func _gedaechtnis() -> void:
+	var g1 := {"gelernt:wolf|feuer#1": true}
+	var g2 := {"gelernt:wolf|feuer#1": true, "gelernt:wolf|feuer#2": true}
+	var g3 := g2.merged({"gelernt:wolf|feuer#3": true})
+	var faelle := [[5, {}, false], [5, g1, true], [4, g1, false], [4, g2, true], [3, g2, false], [3, g3, true],
+		[2, g3, false], [5, {"gesehen:wolf": true, "besiegt:wolf": true, "gelernt:boar|feuer#1": true}, false]]
+	for fall in faelle:
+		var m = _kampf("Einhänder", {"Einhänder": 25}, ["wolf"])
+		m.by_id("hero").b.werte["verstand"] = fall[0]
+		m.gesehen = fall[1]
+		m.start()
+		var w: String = m.wissen(m.by_id("f0"), 0)
+		pruefe("Gedächtnis Verstand %d %s: Wolf %s" % [fall[0], fall[1].keys(), "bekannt" if fall[2] else "unbekannt"],
+			w == "Verwundbar: Feuer." if fall[2] else w == "Schwächen: unbekannt.", w)
+	# nur Gelerntes (Chef 13:35 „Ja zu 1, 2“, 13:53 ohne „?“): Skelett, Stärke Stich gelernt; Wolf mit Vorsicht erst nach dem Feuer-Erlebnis
+	var x = _kampf("Einhänder", {"Einhänder": 25}, ["skeleton"])
+	x.by_id("hero").b.werte["verstand"] = 5
+	x.gesehen = {"gelernt:skeleton|stich#1": true}
+	x.start()
+	pruefe("Gedächtnis: Skelett nur Stich bekannt", x.wissen(x.by_id("f0"), 0) == "Widersteht: Stich.", x.wissen(x.by_id("f0"), 0))
+	var v = _kampf("Einhänder", {"Einhänder": 25}, ["wolf"])
+	v.by_id("hero").b.werte["verstand"] = 5
+	v.gesehen = {"gelernt:wolf|feuer#1": true, Mars.GESEHEN_GEGEN_WOLF: true}
+	v.start()
+	pruefe("Gedächtnis: Wolf mit Vorsicht nach dem Rudel vor dem Feuer", v.wissen(v.by_id("f0"), 0).begins_with("Verwundbar: Feuer. Vorsicht:"), v.wissen(v.by_id("f0"), 0))
+	# alter Spielstand ohne die Flaggen lädt wie bisher, neue Flaggen überstehen Speichern und Laden
+	var alt := Zustand.aus_daten({"name": "Alrik", "flaggen": ["quest_started"]})
+	pruefe("Gedächtnis: alter Spielstand ohne Flaggen", alt.has("quest_started") and not alt.flaggen.keys().any(func(k): return String(k).begins_with("gelernt:")), str(alt.flaggen))
+	var z := Zustand.new()
+	z.setze("gelernt:wolf|feuer#1"); z.setze("gesehen:wolf"); z.setze("besiegt:wolf")
+	var neu := Zustand.aus_daten(JSON.parse_string(JSON.stringify(z.als_daten())))
+	pruefe("Gedächtnis: Flaggen über Speichern und Laden", neu.has("gelernt:wolf|feuer#1") and neu.has("gesehen:wolf") and neu.has("besiegt:wolf"), str(neu.flaggen))
 
 
 ## 870.5 (870a 8 A): Gegenwirkungen

@@ -3730,9 +3730,18 @@ func strike(other, e: Dictionary) -> int:
 	if _ebene_bild() and kampfort.has_method("_arena"):
 		# 2188.4 Teil 2: die Ebene gab keinen Angriff (etwa die Spinne: in den Regeln Fernkampf, im Bild ein Biss); er greift an, wo er
 		# steht, ohne eigenen Weg
+		# Vorstoß B (Chef 10.12., 06:09): Punkt, Blick und Vorstoß stehen als „schlag“ in der Meldung (ebene.gd schlag); vorher las das
+		# Bild beides an sich selbst ab
+		var sg: Dictionary = e.get("schlag", {})
 		var hier: Vector2 = kampfort._arena(position)
 		var b: float = (kampfort._arena(other.position) - hier).angle()
-		var st: Array = [{"h": "angriff", "p": hier, "b": b}]
+		# wie beim Schritt „drehen“ (ebene_spielen: „gehört an einen anderen Ort (neu gestellt): nicht spielen“): steht die Figur im Bild
+		# weiter als EBENE_FREMD_M neben dem Punkt der Meldung, wurde sie nach der Meldung von Hand neu gestellt (Test, snap_to; dreh_2065:
+		# die Schnecke schlug 2,5–4,3 m neben dem Punkt der Meldung in deren Richtung, vom Helden weg); dann gilt, wo sie steht
+		if sg.has("p") and sg.has("b") and (sg["p"] as Vector2).distance_to(hier) <= EBENE_FREMD_M:
+			hier = sg["p"]
+			b = float(sg["b"])
+		var st: Array = [{"h": "angriff", "p": hier, "b": b, "vor": sg.get("vor", {})}]
 		if fighter.monster != null:
 			nach_biss = true
 		_schnaufen(1.0)
@@ -3872,6 +3881,8 @@ func strike(other, e: Dictionary) -> int:
 ## Blick der Ebene; „absetzen“ geht rückwärts mit dem Blick der Ebene (nie den Rücken). Danach ist der letzte Punkt daheim. Gibt wie
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
 const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt"]
+## so weit neben dem Punkt der Meldung steht nur, wer von Hand neu gestellt wurde (werte.json arena.meldung_fremd_m)
+static var EBENE_FREMD_M: float = float(Arena.w()["meldung_fremd_m"])
 static var EBENE_BLICK_IM_GEHEN := false     # Blick der Ebene je Schritt im Gehen: gab Querlauf (wege_15894 quer 9); die Ebene prüft dafür die Gehrichtung mit (ebene.gd schritt)
 const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "absetzen", "zurueck", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
 ## rückwärts mit dem Blick der Ebene: Absetzen (Gegner) und Zurückweichen (Raum und Flucht R1, Chef 08.12., 10:20)
@@ -3963,7 +3974,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			von = pts[pts.size() - 1]
 		elif h in ["drehen", "schuss", "kein_schuss"]:     # 2188.4 Sichtung (Chef 07.12., 4/6 a): stehend zum nächsten Feind oder Ziel, mit Schritten
 			var qd: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
-			if Vector2(qd.x - von.x, qd.z - von.z).length() > 0.3:     # die Drehung gehört an einen anderen Ort (neu gestellt): nicht spielen
+			if Vector2(qd.x - von.x, qd.z - von.z).length() > EBENE_FREMD_M:     # die Drehung gehört an einen anderen Ort (neu gestellt): nicht spielen
 				i += 1
 				fremd = i == schritte.size()     # 2.3 (dreh_2065): dann auch am Ende nicht zu ihrem Blick drehen
 				continue
@@ -3976,7 +3987,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			t += _ebene_wende(yaw, yb)
 			yaw = yb
 			t_anlauf = t
-			var r: Array = _ebene_angriff(other, leap, von, daneben)
+			var r: Array = _ebene_angriff(other, leap, von, daneben, schritte[i].get("vor", {}), yb)
 			if auf < 0.0:
 				auf = t + float(r[1])
 			t += float(r[0])
@@ -4191,7 +4202,7 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 
 
 ## 2188.4 Teil 2: die Angriffsbewegung am Punkt (ohne eigenen Weg); gibt [Dauer, Zeit bis zum Aufschlag] zurück
-func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false) -> Array:
+func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
 	if fighter.monster == null:
@@ -4227,8 +4238,14 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		bl -= t0
 	# 2188.4 Teil 2 (Chef 05.12., 19:46: „Ja, dann mach das so“, Vorstoß im Angriff): der Umriss der Ebene ist breiter als der Körper
 	# (Arme, Schild), die Zähne sitzen hinter der Schnauzenspitze; darum stößt die Angriffsbewegung bis zum Aufschlag vor, bis Zähne oder
-	# Klinge am Körper des Ziels sind (daneben knapp davor), und kehrt bis zu ihrem Ende auf den Punkt der Ebene zurück
-	var vor := _vorstoss(other, nm, von, daneben)
+	# Klinge am Körper des Ziels sind (daneben knapp davor), und kehrt bis zu ihrem Ende auf den Punkt der Ebene zurück.
+	# Vorstoß B (Chef 10.12., 06:09): wie weit, rechnet die Ebene aus der Körperform (ebene.gd vorstoss) und schreibt es je Bewegung in
+	# den Schritt ([Treffer, daneben] in m in Blickrichtung); das Bild liest es nur
+	var vor := Vector3.ZERO
+	var weiten: Array = vor_ebene.get(nm, vor_ebene.get("*", []))
+	if weiten.size() >= 2 and von != Vector3.INF:
+		var g := rotation.y if is_nan(gier) else gier
+		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
 	var nm_a := nm
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
 	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
@@ -4261,68 +4278,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	return [bl, auf]
 
 
-## 2188.4 Teil 2: so weit (Welt, waagerecht) stößt der Angriff [nm] von [von] zum Ziel vor, damit er am Körper ankommt; nur vorwärts,
-## höchstens VORSTOSS_MAX. Abstände wie bisher beim Biss (_bite_plan), Hieb (_hieb) und Schlag des Helden (348.7)
-const VORSTOSS_MAX := 1.0
 const VORSTOSS_ZURUECK_S := 0.25
-func _vorstoss(other: Variant, nm: String, von: Vector3, daneben: bool) -> Vector3:
-	if other == null or von == Vector3.INF:
-		return Vector3.ZERO
-	var flat := Vector3(other.position.x - von.x, 0.0, other.position.z - von.z)
-	if flat.length() < 0.01:
-		return Vector3.ZERO
-	var dir := flat.normalized()
-	var stand := flat.length()
-	if fighter.monster == null:
-		stand = HERO_R + other.body_r() + HERO_REACH + (HIEB_VOR if _ss() else 0.0) + (VERFEHLT_M if daneben else 0.0)
-	elif bite.has(nm):
-		stand = other.vorne(-dir, ZUNGE.has(art()), hoehe_oben()) + float(bite[nm][0]) * model.scale.x - float(SCHNAUZE_NAEHER.get(art(), 0.0))
-		if other.has_method("blockt") and other.blockt():
-			stand += ABWEHR_VOR
-		if other.has_method("stab_kapseln") and not other.stab_kapseln().is_empty():
-			stand += STAB_LUFT
-		if daneben:
-			stand += BISS_DANEBEN if hoehe_oben() < BISS_KLEIN_M else VERFEHLT_M
-		else:
-			stand -= BISS_TIEF
-	elif nm == "Hieb" or nm == "Prankenhieb":
-		var h: Array = pranke if nm == "Prankenhieb" else hieb
-		if h.size() >= 1:
-			stand = other.body_r() - AXT_IM_RAND + float(h[0]) * model.scale.x + (VERFEHLT_M if daneben else 0.0)
-	# wie _bite_plan/_hieb (709): der Weg von Zähnen oder Klinge durch die Bewegung gegen den Körper des Ziels; Körper, Schild und Klinge
-	# des Ziels bleiben dabei frei. Ohne gemessenen Weg der Abstand oben
-	var bw := 0.0
-	if bite.has(nm):
-		bw = deg_to_rad(float(bite[nm][2]))
-	elif nm == "Hieb" and fighter.monster != null and hieb.size() >= 3:
-		bw = deg_to_rad(float(hieb[2]))
-	var bb: Array = _hieb_bahn(nm, bw) if not (nm == "Hieb" and fighter.monster != null and not traegt().any(func(g: Variant) -> bool: return g[2] != "" and not String(g[2]).to_lower().contains("shield"))) else []
-	if not bb.is_empty():
-		var biss := bite.has(nm)
-		var soll: float = ((BISS_DANEBEN if hoehe_oben() < BISS_KLEIN_M else VERFEHLT_M) if daneben else -BISS_TIEF) if biss else (VERFEHLT_M if daneben else -HIEB_TIEF)
-		var hind: Array = other.schild_kapseln() + (other.klingen_kapseln() + other.stab_kapseln() if biss else [])
-		var pl: Array = hieb_plan(bb, other.koerper(), other.position, dir, soll, BISS_LUFT if biss else HIEB_KOERPER_LUFT, hind)
-		if float(pl[2]) > 0.0:
-			stand = float(pl[0])
-	var weit := clampf(flat.length() - stand, 0.0, VORSTOSS_MAX)
-	# Untote und Krogg setzen sich nicht ab (wege_15894 stur): kein Vorstoß, sie schlagen vom Punkt der Ebene
-	if fighter.monster != null and not Arena.setzt_ab(String(fighter.monster.get("id", ""))):
-		weit = 0.0
-	# nicht in andere Figuren hinein (wege_15894 durch)
-	var yv := atan2(dir.x, dir.z)
-	while weit > 0.02 and kampfort and kampfort.figures.values().any(func(x: Variant) -> bool: return x != self and x != other and x.visible and not x.down \
-			and Arena.kapsel_abstand(kapsel_bei(Vector2(von.x + dir.x * weit, von.z + dir.z * weit), yv), x.umriss_kapsel()) < 0.0):
-		weit -= 0.05
-	# die eigene Mitte bleibt außerhalb des Ziels (wege_15894 durch: Ratte und Held mit der Mitte im Ziel)
-	var kz: Array = other.umriss_kapsel()
-	while weit > 0.02:
-		var ke := kapsel_bei(Vector2(von.x + dir.x * weit, von.z + dir.z * weit), yv)
-		# auch der Standpunkt selbst (wege_15894 durch: Held mit dem Standpunkt 0,34 m im Grabhund, die Mitte der Kapsel lag davor frei)
-		if Arena.punkt_kapsel(0.5 * (ke[0] + ke[1]), kz) >= float(kz[2]) and Arena.punkt_kapsel(Vector2(von.x + dir.x * weit, von.z + dir.z * weit), kz) >= float(kz[2]):
-			break
-		weit -= 0.05
-	weit = maxf(weit, 0.0)
-	return dir * weit
 
 
 ## 403 (M Perikles: „Held gleitet im Kampf, Fehler“): der Kaufheld geht (weiter als RUN_FROM: rennt) im Tempo seiner Schritte bis

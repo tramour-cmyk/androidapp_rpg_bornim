@@ -207,6 +207,7 @@ func setup(party: Array, foes: Array, p_tables: Dictionary, potions: Dictionary,
 	mars = Mars.new(party, foes, tables, dice, words, lang, bool(p_progress.get("atemlos", false)), String(p_progress.get("eroeffnung", "NORMAL")))
 	mars.fed = bool(p_progress.get("satt", false))
 	mars.gesehen = flaggen     # 840: Eingebungen einmal je Spielstand (836: Zustand.flaggen, aufruf.gd setzt flaggen vor setup)
+	_merke_begegnung()     # Gedächtnis je Held: welche Gegnerarten er kennt
 	mars.smoke = int(p_progress.get("rauch", 0))     # D4.1, 494: Morwens Rauchbündel gegen Krogg (aufruf.gd lage „rauch“)
 	for k in potions:
 		mars.potions[k] = int(potions[k])
@@ -2178,7 +2179,47 @@ func _geheul_beim_erscheinen() -> void:
 		klang.effekt("howl")
 
 
+## Gedächtnis je Held (Chef 10.12., 12:42, Punkt 2; wie die Chronik als Flaggen im Spielstand, ein Held je Spielstand):
+## „gesehen:<art>“ ab dem ersten Kampf gegen die Art, „besiegt:<art>“ nach einem gewonnenen Kampf, und je gewonnenem Kampf, in dem
+## eine Schwäche oder Stärke wirkte (Mars.schwaeche_gesagt), „gelernt:<art>|<schadensart>#<n>“, n = 1, 2, … (Chef 10.12., 13:23: „ich
+## habe etwas versucht und es war effektiv und ich habe den Kampf gewonnen“). Wie viele Siege es braucht, sagt der Verstand (Mars.wissen).
+const MERK_GESEHEN := "gesehen:"
+const MERK_BESIEGT := "besiegt:"
+const MERK_GELERNT := "gelernt:"
+var _gemerkt := false
+
+func _gegnerarten() -> Array:
+	var l := []
+	for f in mars.all:
+		var art := Mars.art_of(f.monster)
+		if f.side == "FOES" and art != "" and not art in l:
+			l.append(art)
+	return l
+
+func _merke_begegnung() -> void:
+	for art in _gegnerarten():
+		flaggen[MERK_GESEHEN + art] = true
+
+func _merke_wissen() -> void:
+	if mars == null or _gemerkt:
+		return
+	_gemerkt = true
+	_merke_begegnung()     # auch wer erst im Kampf dazukam (Grak ruft Hilfe)
+	if mars.outcome != "WON":
+		return
+	for art in _gegnerarten():
+		flaggen[MERK_BESIEGT + art] = true
+	for k in mars.schwaeche_gesagt:
+		if String(k).begins_with("gegen|"):     # Gegenwirkung (Blutflügler), keine Schwäche der Art
+			continue
+		var n := 1
+		while flaggen.has(MERK_GELERNT + String(k) + "#" + str(n)):
+			n += 1
+		flaggen[MERK_GELERNT + String(k) + "#" + str(n)] = true
+
+
 func again() -> void:
+	_merke_wissen()
 	var fn := again_fn
 	queue_free()
 	if fn.is_valid():
@@ -2188,6 +2229,7 @@ func again() -> void:
 func finish() -> void:
 	if mars == null:
 		return
+	_merke_wissen()
 	if on_end.is_valid():
 		on_end.call(mars.outcome)
 	queue_free()

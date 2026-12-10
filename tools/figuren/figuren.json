@@ -1,0 +1,577 @@
+{
+ "_quelle": "Figurenkatalog 4.4.2 (649, Profil Kataloge): was nur hier steht. hintergrund: Texte [428] (Homer, freigegeben Chef 01.11., 09:11; Nachfolger gelten, STORY-BRS-OBERFLAECHE.md 93), je Kennung aus werte.json „kennungen“; gruppen: Einleitung je Gruppe. Alles andere liest tools/figuren.py aus den Quellen des Spiels und erzeugt godot/daten/figuren.json. Neufassungen grak, kobold (vorläufig), grabhund, krogg en: Ida, Chef 10.12., 13:12 „A, nehme ich so“ (über Sokrates; Wortlaut aus Commit af10403).",
+ "hintergrund": {
+  "giant_rat": {
+   "marke": "428.ratte",
+   "de": "Sie kam mit den Kornsäcken der Händler und blieb, wo Abfall liegt: in Kellern, Gräben, im hohen Gras am Waldrand. Allein ist sie feige, zu dritt dreist.",
+   "en": "It came with the traders' grain sacks and stayed wherever refuse lies: in cellars, ditches, the tall grass at the forest's edge. Alone it is a coward, in threes it grows bold."
+  },
+  "wolf": {
+   "marke": "428.wolf",
+   "de": "Die Wölfe des Flüsterwalds jagen im Rudel und folgen dem Stärksten. In harten Wintern kommen sie bis an die Felder von Bornim; Thessa zahlt gut für ihre Felle.",
+   "en": "The wolves of the Whisperwood hunt in packs and follow the strongest. In hard winters they come right up to Bornim's fields; Thessa pays well for their pelts."
+  },
+  "boar": {
+   "marke": "428.keiler",
+   "de": "Es wühlt im Unterholz nach Eicheln und Wurzeln und geht jedem aus dem Weg, der es in Ruhe lässt. Wer ihm zu nahe kommt, lernt, was ein Keiler mit seinen Hauern anrichtet.",
+   "en": "It roots through the undergrowth for acorns and roots and keeps out of the way of anyone who leaves it be. Whoever comes too close learns what a boar can do with its tusks."
+  },
+  "giant_centipede": {
+   "marke": "428.hundertfuesser",
+   "de": "Er lebt unter Laub und morschem Holz und kommt heraus, wenn es regnet. Sein Gift lähmt eine Maus; einem Menschen brennt es tagelang im Blut.",
+   "en": "It lives under leaves and rotten wood and comes out when it rains. Its venom stuns a mouse; in a man it burns in the blood for days."
+  },
+  "giant_spider": {
+   "marke": "428.spinne",
+   "de": "Sie spannt ihre Netze zwischen den Stämmen des Tiefen Flüsterwalds, wo kaum Licht durchkommt, und wartet. Morwen kauft ihre Giftdrüsen, denn aus Gift macht sie Gegengift.",
+   "en": "It spins its webs between the trunks of the Deep Whisperwood, where hardly any light gets through, and waits. Morwen buys its venom glands, for out of poison she makes antidote."
+  },
+  "giant_bat": {
+   "marke": "428.fledermaus",
+   "de": "Bei Tag hängt sie zu Hunderten unter der Decke der Höhle, bei Nacht jagt sie über dem Wald. Sie sieht kaum etwas, aber sie hört jeden Schritt.",
+   "en": "By day they hang by the hundred from the cave's ceiling; by night they hunt above the forest. They can barely see, but they hear every step."
+  },
+  "stirge": {
+   "marke": "428.egel",
+   "de": "Er lebt in Tümpeln und nassem Gras und wartet auf Wärme. Hat er sich festgesaugt, lässt er erst los, wenn er voll ist oder tot.",
+   "en": "It lives in pools and wet grass and waits for warmth. Once it has latched on, it lets go only when it is full, or dead."
+  },
+  "goblin": {
+   "marke": "428.goblin",
+   "de": "Die Goblins des Blutzahn-Stamms hausen in der Höhle am Nordende des Flüsterwalds und leben von dem, was sie rauben. Allein laufen sie davon, in der Horde kennen sie keine Furcht; sie gehorchen dem, der am härtesten zuschlägt.",
+   "en": "The goblins of the Bloodfang tribe dwell in the cave at the northern end of the Whisperwood and live on what they steal. Alone they run; in a horde they know no fear. They obey whoever hits hardest."
+  },
+  "goblin_archer": {
+   "marke": "428.spaeher",
+   "de": "Die Späher liegen im hohen Gras und beobachten die Wege, lange bevor die Horde kommt. Sie schießen aus dem Verborgenen und sind fort, ehe man sie sieht.",
+   "en": "The scouts lie in the tall grass and watch the roads long before the horde arrives. They shoot from hiding and are gone before anyone sees them."
+  },
+  "goblin_shaman": {
+   "marke": "428.schamane",
+   "de": "Er spricht mit den Knochen an seinem Stab, und der Stamm fürchtet ihn mehr als den Hauptmann. Woher seine Flüche kommen, weiß er selbst nicht genau; er weiß nur, dass sie wirken.",
+   "en": "He speaks to the bones on his staff, and the tribe fears him more than its captain. Where his curses come from he does not quite know himself; only that they work."
+  },
+  "kobold": {
+   "marke": "428.kobold",
+   "de": "Kleine Echsenwesen, die im Unterholz des Flüsterwalds lauern und Fallen stellen. Allein sind sie feige, im Rudel stechen sie zu; die Goblins dulden sie, weil sie die Drecksarbeit machen.",
+   "en": "Small lizard-folk that lurk in the undergrowth of the Whisperwood and set traps. Alone they are cowards, in a pack they stab; the goblins put up with them because they do the dirty work."
+  },
+  "skeleton": {
+   "marke": "428.skelett",
+   "de": "Knochen von Toten, die keine Ruhe fanden. Bei Nacht stehen sie auf und tragen das rostige Eisen, mit dem man sie begraben hat.",
+   "en": "The bones of the dead who found no rest. At night they rise, bearing the rusted iron they were buried with."
+  },
+  "zombie": {
+   "marke": "428.wiedergaenger",
+   "de": "Was einmal ein Mensch war, kriecht aus der Erde und sucht den Weg zurück zu den Lebenden. Man riecht ihn lange, bevor man ihn sieht, und Weihwasser fürchtet er mehr als jede Klinge.",
+   "en": "What was once a man crawls out of the earth and seeks its way back to the living. You smell it long before you see it, and it fears holy water more than any blade."
+  },
+  "ghoul": {
+   "marke": "428.grabhund",
+   "de": "Er streicht nachts zwischen alten Gräbern umher; man hört ihn erst, wenn er knurrt. Die Alten in Bornim sagen, er wache über die Toten, nicht über die Lebenden.",
+   "en": "It prowls among old graves at night; you hear it only when it growls. The old folk of Bornim say it watches over the dead, not the living."
+  },
+  "ochre_jelly": {
+   "marke": "428.saeureschnecke",
+   "de": "Lang wie ein Pferd und so langsam, dass man sie für Fels hält, bis sie sich bewegt. Ihre Spur frisst sich in den Stein; was sie umschließt, kommt nicht wieder heraus.",
+   "en": "As long as a horse and so slow that you take it for rock until it moves. Its trail eats into the stone; whatever it engulfs does not come out again."
+  },
+  "bugbear": {
+   "marke": "428.krogg",
+   "de": "Ein Bärenschrat, größer als jeder Goblin und trotz seiner Masse fast lautlos. Grak hat ihm den Schlüssel zu seiner Halle gegeben, denn an Krogg kommt keiner vorbei.",
+   "en": "A bearbrute, bigger than any goblin and, for all his bulk, almost silent. Grak gave him the key to his hall, for no one gets past Krogg."
+  },
+  "dire_wolf": {
+   "marke": "428.grimmzahn",
+   "de": "Er führt die Wölfe des Tiefen Flüsterwalds, groß wie ein Pony und älter als jeder Wolf, an den sich Morwen erinnert. Seine Augen glühen rot, und niemand weiß, warum.",
+   "en": "He leads the wolves of the Deep Whisperwood, as big as a pony and older than any wolf Morwen remembers. His eyes glow red, and no one knows why."
+  },
+  "hobgoblin_captain": {
+   "marke": "428.grak",
+   "de": "Ein Goblin, größer als ein Mensch, der den feigen Blutzahn-Stamm mit der Axt geeint hat; wer ihm widersprach, liegt in seiner Halle. Seit er führt, rauben die Goblins nicht mehr nur, was sie brauchen.",
+   "en": "A goblin taller than a man, who united the cowardly Bloodfang tribe with his axe; whoever spoke against him lies in his hall. Since he took command, the goblins no longer steal only what they need."
+  }
+ },
+ "gruppen": {
+  "Untoter": {
+   "marke": "428.untote",
+   "de": "Warum die Toten im Flüsterwald nicht ruhen, weiß in Bornim niemand. Lyra betet dagegen an, Borin rät zum Hammer.",
+   "en": "Why the dead of the Whisperwood will not rest, no one in Bornim knows. Lyra prays against it; Borin recommends a hammer."
+  }
+ },
+ "erste_begegnung": {
+  "_quelle": "Gebiet der ersten Begegnung, wo die Karten es nicht sagen (Sokrates 10.12., 13:05 „B Ja“): Lyra wird in der Nacht der Ankunft geraubt, der Held trifft sie zuerst in der Höhle (STORY-ROTER-FADEN.md 47, 61)",
+  "lyra": "cave"
+ },
+ "leute": {
+  "_quelle": "je Person (Kennung wie leute.json): hintergrund {de, en, marke}, besonderheiten {de, en}; nur freigegebene Texte (Chef), Ida; Texte Ida 10.12. (katalog-texte.md Fassung 2, jeweils Rat)",
+  "aldric": {
+   "besonderheiten": {
+    "de": "Gibt den Auftrag, Lyra und das Amulett zurückzuholen, dazu zwei Heiltränke und 50 Gold; zum Lohn den Ring seines Vaters und 200 Gold.",
+    "en": "Gives the quest to bring back Lyra and the amulet, with two healing potions and 50 gold; as reward his father's ring and 200 gold."
+   },
+   "hintergrund": {
+    "de": "Der Älteste von Bornim, alt und hager, mit weißem Bart. Seit hundert Jahren schützt das Sonnenamulett das Dorf, und nun ist es fort.",
+    "en": "The elder of Bornim, old and gaunt, with a white beard. For a hundred years the Sun Amulet has shielded the village, and now it is gone.",
+    "marke": "ida.leute.aldric"
+   }
+  },
+  "rowena": {
+   "besonderheiten": {
+    "de": "Wirtin im Schlafenden Greif: Rast an der Theke; macht aus rohem Fleisch Eintopf.",
+    "en": "Innkeeper of the Sleeping Griffin: rest at the counter; turns raw meat into stew."
+   },
+   "hintergrund": {
+    "de": "Wirtin im Schlafenden Greif, herzlich und resolut. Sie weckt den Fremden am Morgen nach dem Überfall.",
+    "en": "Innkeeper of the Sleeping Griffin, warm and firm. She wakes the stranger on the morning after the raid.",
+    "marke": "ida.leute.rowena"
+   }
+  },
+  "borin": {
+   "besonderheiten": {
+    "de": "Repariert Ausrüstung am Tisch in der Schänke; Auftrag „Hauer für den Schmied“; rät gegen Skelette zu Wuchtwaffen.",
+    "en": "Repairs gear at his table in the inn; quest “Tusks for the smith”; advises crushing weapons against skeletons."
+   },
+   "hintergrund": {
+    "de": "Ein Zwerg und der einzige Schmied in Bornim. Seine Schmiede ist ausgebrannt; nun flickt er am Tisch in der Schänke.",
+    "en": "A dwarf and the only smith in Bornim. His forge has burned out; now he mends gear at a table in the inn.",
+    "marke": "ida.leute.borin"
+   }
+  },
+  "thessa": {
+   "besonderheiten": {
+    "de": "Kramladen: Tränke, Verbände, Brandflaschen, Weihwasser, Reparaturset; Auftrag „Felle für den Winter“.",
+    "en": "General store: potions, bandages, firebottles, holy water, repair kit; quest “Pelts for the winter”."
+   },
+   "hintergrund": {
+    "de": "Händlerin im Kramladen, geschäftstüchtig, im Reiseumhang in Rost und Ocker.",
+    "en": "Merchant of the general store, shrewd, in a travelling cloak of rust and ochre.",
+    "marke": "ida.leute.thessa"
+   }
+  },
+  "osric": {
+   "besonderheiten": {
+    "de": "Heilt Leben und Mana im Tempel, ohne Lohn; verkauft Verbände.",
+    "en": "Restores life and mana at the temple, free of charge; sells bandages."
+   },
+   "hintergrund": {
+    "de": "Bruder im Tempel des Morgenlichts. Er heilt jeden, der darum bittet, doch sein Licht reicht nicht bis in den Wald.",
+    "en": "A brother at the Temple of the Dawnlight. He heals anyone who asks, but his light does not reach into the forest.",
+    "marke": "ida.leute.osric"
+   }
+  },
+  "lyra": {
+   "besonderheiten": {
+    "de": "Wird aus Graks Halle befreit; schenkt Weihwasser; legt das Amulett zurück auf den Altar.",
+    "en": "Is freed from Grak's hall; gives holy water; returns the amulet to the altar."
+   },
+   "hintergrund": {
+    "de": "Priesterin des Morgenlichts. In der Nacht des Überfalls verschleppten die Goblins sie mit dem Sonnenamulett.",
+    "en": "Priestess of the Dawnlight. On the night of the raid the goblins carried her off with the Sun Amulet.",
+    "marke": "ida.leute.lyra"
+   }
+  },
+  "jorin": {
+   "besonderheiten": {
+    "de": "Öffnet den Schlagbaum am Nordweg; Auftrag „Feuer am Steinkreis“.",
+    "en": "Opens the barrier on the north road; quest “Fire at the standing stones”."
+   },
+   "hintergrund": {
+    "de": "Die Wache am Schlagbaum des Nordwegs, pflichtbewusst. Ohne das Wort des Ältesten lässt er niemanden in den Flüsterwald.",
+    "en": "The guard at the north road barrier, dutiful. Without the elder's word he lets no one into the Whisperwood.",
+    "marke": "ida.leute.jorin"
+   }
+  },
+  "bram": {
+   "besonderheiten": {
+    "de": "Erzählt vom Feld und von den Wölfen.",
+    "en": "Talks about his field and the wolves."
+   },
+   "hintergrund": {
+    "de": "Bauer mit dem Feld im Süden, bodenständig. Das Korn steht gut, aber die Wölfe holen ihm die Hühner.",
+    "en": "Farmer with the field in the south, down to earth. The grain stands well, but the wolves take his hens.",
+    "marke": "ida.leute.bram"
+   }
+  },
+  "gwenna": {
+   "besonderheiten": {
+    "de": "Auftrag „Gwennas Ring“.",
+    "en": "Quest “Gwenna's ring”."
+   },
+   "hintergrund": {
+    "de": "Fischerin. Die Goblins schleppten ihren Mann in ihre Höhle, und er kam nicht zurück. Seitdem bleibt ihre Tür verriegelt.",
+    "en": "A fisherwoman. The goblins dragged her husband into their cave, and he did not come back. Since then her door stays bolted.",
+    "marke": "ida.leute.gwenna"
+   }
+  },
+  "pim": {
+   "besonderheiten": {
+    "de": "Läuft im Dorf herum; mit Überreden schickt man ihn heim.",
+    "en": "Runs around the village; Persuasion sends him home."
+   },
+   "hintergrund": {
+    "de": "Ein Junge aus dem Dorf, neugierig und schwärmerisch. Wenn er groß ist, will er ein Held werden.",
+    "en": "A boy from the village, curious and starry-eyed. When he grows up, he wants to be a hero.",
+    "marke": "ida.leute.pim"
+   }
+  },
+  "liska": {
+   "besonderheiten": {
+    "de": "Erzählt, was im Dorf geredet wird.",
+    "en": "Tells what the village is talking about."
+   },
+   "hintergrund": {
+    "de": "Magd im Schlafenden Greif, scheu, aber klatschfreudig. Was sie hört, erzählt sie ausgeschmückt weiter.",
+    "en": "Maid at the Sleeping Griffin, shy but fond of gossip. What she hears, she passes on embellished.",
+    "marke": "ida.leute.liska"
+   }
+  },
+  "garrick": {
+   "besonderheiten": {
+    "de": "Lagerfeuer zum Rasten; schenkt zwei Heiltränke; verrät, dass Krogg den Schlüssel trägt.",
+    "en": "Campfire for resting; gives two healing potions; reveals that Krogg carries the key."
+   },
+   "hintergrund": {
+    "de": "Jäger aus Bornim, wortkarg. An seinem Lagerfeuer im Flüsterwald kann man rasten, und er weiß, was die Goblins reden.",
+    "en": "A hunter from Bornim, a man of few words. At his campfire in the Whisperwood one can rest, and he knows what the goblins say.",
+    "marke": "ida.leute.garrick"
+   }
+  },
+  "morwen": {
+   "besonderheiten": {
+    "de": "Verkauft Tränke und Weihwasser; braut aus Heilkräutern Tränke; gibt ein Rauchbündel gegen Krogg; Auftrag „Gift gegen Gift“; ihr Feuer hält die Biester fern.",
+    "en": "Sells potions and holy water; brews potions from healing herbs; gives a smoke bundle against Krogg; quest “Venom for venom”; her fire keeps the beasts away."
+   },
+   "hintergrund": {
+    "de": "Kräuterfrau im Tiefen Flüsterwald, alt und verschlossen. Der Rauch ihrer Kräuter hält die Biester von ihrem Feuer fern.",
+    "en": "An herbalist in the Deep Whisperwood, old and secretive. The smoke of her herbs keeps the beasts from her fire.",
+    "marke": "ida.leute.morwen"
+   }
+  }
+ },
+ "dorftiere": {
+  "_quelle": "je Tier: name {de, en}; nur freigegebene Texte",
+  "huhn": {
+   "name": {
+    "de": "Huhn",
+    "en": "Chicken"
+   }
+  },
+  "ziege": {
+   "name": {
+    "de": "Ziege",
+    "en": "Goat"
+   }
+  },
+  "kaninchen": {
+   "name": {
+    "de": "Kaninchen",
+    "en": "Rabbit"
+   }
+  }
+ },
+ "vorsicht": {
+  "_quelle": "je Kennung {de, en}: was dagegen hilft; für Arten ohne Eintrag in mars.gd WISSEN_GEGEN (der geht vor)",
+  "kobold": {
+   "de": "lauert, solange du fern bist",
+   "en": "lurks while you keep your distance"
+  },
+  "giant_centipede": {
+   "de": "sein Biss vergiftet",
+   "en": "its bite poisons"
+  },
+  "skeleton": {
+   "de": "Weihwasser trifft ihn",
+   "en": "holy water hurts it"
+  },
+  "giant_bat": {
+   "de": "flattert Hieben davon",
+   "en": "flutters away from blows"
+  },
+  "goblin_shaman": {
+   "de": "heilt die Seinen und stärkt sie",
+   "en": "heals and strengthens his own"
+  },
+  "ghoul": {
+   "de": "Weihwasser trifft ihn, sein Biss kann lähmen",
+   "en": "holy water hurts it, its bite can paralyze"
+  },
+  "bugbear": {
+   "de": "Morwens Rauch lässt seinen Schlag fehlgehen",
+   "en": "Morwen's smoke makes his blow go astray"
+  },
+  "dire_wolf": {
+   "de": "reißt um und kommt mit Leibwache",
+   "en": "knocks you down and comes with a guard"
+  },
+  "hobgoblin_captain": {
+   "de": "ruft Hilfe oder heilt sich",
+   "en": "calls for help or heals himself"
+  }
+ },
+ "anzeige": {
+  "_quelle": "Anzeigetexte {de, en} je Kürzel: sonder (werte.json monsterregeln), handlung (kerbe.gd), zustand (immun), gruppe (werte.json kennungen), fell (Felle und Kits)",
+  "sonder": {
+   "BLOOD_DRAIN": {
+    "de": "Blutsaugen",
+    "en": "Blood drain"
+   },
+   "EVASIVE": {
+    "de": "Flatterhaft",
+    "en": "Fluttering"
+   },
+   "KNOCKDOWN": {
+    "de": "Umreißen",
+    "en": "Knockdown"
+   },
+   "PARALYZE": {
+    "de": "Lähmung",
+    "en": "Paralysis"
+   },
+   "POISON": {
+    "de": "Gift",
+    "en": "Poison"
+   },
+   "SHAMAN": {
+    "de": "Zauber",
+    "en": "Spells"
+   },
+   "SURPRISE_ATTACK": {
+    "de": "Aus dem Dunkel",
+    "en": "From the dark"
+   },
+   "UNDEAD_FORTITUDE": {
+    "de": "Fällt nicht",
+    "en": "Will not fall"
+   }
+  },
+  "handlung": {
+   "anlegen": {
+    "de": "Anlegen",
+    "en": "Take aim"
+   },
+   "anspringen": {
+    "de": "Anspringen",
+    "en": "Pounce"
+   },
+   "prankenhieb": {
+    "de": "Prankenhieb",
+    "en": "Paw swipe"
+   },
+   "rufen": {
+    "de": "Hilfe rufen",
+    "en": "Call for help"
+   },
+   "sammeln": {
+    "de": "Kraft sammeln",
+    "en": "Gather strength"
+   },
+   "netz": {
+    "de": "Netz werfen",
+    "en": "Throw web"
+   },
+   "stab": {
+    "de": "Stich",
+    "en": "Stab"
+   },
+   "schlag": {
+    "de": "Hieb",
+    "en": "Slash"
+   },
+   "schuss": {
+    "de": "Schuss",
+    "en": "Shot"
+   },
+   "heilen": {
+    "de": "Heilen",
+    "en": "Heal"
+   },
+   "kraft": {
+    "de": "Kraft geben",
+    "en": "Lend strength"
+   },
+   "lauern": {
+    "de": "Lauern",
+    "en": "Lurk"
+   },
+   "sturz": {
+    "de": "Sturzflug",
+    "en": "Dive"
+   }
+  },
+  "zustand": {
+   "BLEED": {
+    "de": "Blutend",
+    "en": "Bleeding"
+   },
+   "BLIND": {
+    "de": "Geblendet",
+    "en": "Blinded"
+   },
+   "POISON": {
+    "de": "Vergiftet",
+    "en": "Poisoned"
+   },
+   "STUN": {
+    "de": "Betäubt",
+    "en": "Stunned"
+   }
+  },
+  "gruppe": {
+   "Bärenschrat": {
+    "de": "Bärenschrat",
+    "en": "bearbrute"
+   },
+   "Goblin-Hauptmann": {
+    "de": "Goblin-Hauptmann",
+    "en": "goblin captain"
+   },
+   "Goblin": {
+    "de": "Goblin",
+    "en": "Goblin"
+   },
+   "Kobold": {
+    "de": "Kobold",
+    "en": "Kobold"
+   },
+   "Untoter": {
+    "de": "Untoter",
+    "en": "Undead"
+   },
+   "Tier": {
+    "de": "Tier",
+    "en": "Beast"
+   }
+  },
+  "fell": {
+   "asche": {
+    "de": "Asche",
+    "en": "Ash"
+   },
+   "beides": {
+    "de": "Robe und Fell",
+    "en": "Robe and fur"
+   },
+   "blauschwarz": {
+    "de": "Blauschwarz",
+    "en": "Blue-black"
+   },
+   "braun": {
+    "de": "Braun",
+    "en": "Brown"
+   },
+   "dunkel": {
+    "de": "Dunkel",
+    "en": "Dark"
+   },
+   "fahl": {
+    "de": "Fahl",
+    "en": "Pallid"
+   },
+   "fell": {
+    "de": "Fell",
+    "en": "Fur"
+   },
+   "gelbgrau": {
+    "de": "Gelbgrau",
+    "en": "Yellow-gray"
+   },
+   "grabgrau": {
+    "de": "Grabgrau",
+    "en": "Grave gray"
+   },
+   "grau": {
+    "de": "Grau",
+    "en": "Gray"
+   },
+   "graublau": {
+    "de": "Graublau",
+    "en": "Blue-gray"
+   },
+   "graubraun": {
+    "de": "Graubraun",
+    "en": "Gray-brown"
+   },
+   "hauptmann": {
+    "de": "Hauptmannsrüstung",
+    "en": "Captain's armor"
+   },
+   "hell": {
+    "de": "Hell",
+    "en": "Light"
+   },
+   "helm": {
+    "de": "Helm",
+    "en": "Helmet"
+   },
+   "hemd": {
+    "de": "Hemd",
+    "en": "Shirt"
+   },
+   "kappe": {
+    "de": "Kappe",
+    "en": "Cap"
+   },
+   "kapuze": {
+    "de": "Kapuze",
+    "en": "Hood"
+   },
+   "kette": {
+    "de": "Kettenhemd",
+    "en": "Mail"
+   },
+   "krogg": {
+    "de": "Krogg",
+    "en": "Krogg"
+   },
+   "leder": {
+    "de": "Leder",
+    "en": "Leather"
+   },
+   "lumpen": {
+    "de": "Lumpen",
+    "en": "Rags"
+   },
+   "natur": {
+    "de": "Natur",
+    "en": "Natural"
+   },
+   "ocker": {
+    "de": "Ocker",
+    "en": "Ochre"
+   },
+   "robe": {
+    "de": "Robe",
+    "en": "Robe"
+   },
+   "rost": {
+    "de": "Rost",
+    "en": "Rust"
+   },
+   "schild": {
+    "de": "Schild",
+    "en": "Shield"
+   },
+   "schimmer": {
+    "de": "Schimmer",
+    "en": "Shimmer"
+   },
+   "schlamm": {
+    "de": "Schlamm",
+    "en": "Mud"
+   },
+   "schwarz": {
+    "de": "Schwarz",
+    "en": "Black"
+   },
+   "schwert": {
+    "de": "Schwert",
+    "en": "Sword"
+   },
+   "speer": {
+    "de": "Speer",
+    "en": "Spear"
+   }
+  }
+ }
+}

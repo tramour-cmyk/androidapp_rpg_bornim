@@ -53,8 +53,11 @@ var figuren: Array[Node3D] = []
 static func da() -> bool:
 	return FileAccess.file_exists("res://daten/bewegungen.bin") and not (HeldFigur.lade_info().get("trachten", {}) as Dictionary).is_empty()
 
-func _init(breite_dp := 330.0) -> void:
-	custom_minimum_size = Vector2(breite_dp, breite_dp * 0.625) * DP   # Seitenverhaeltnis des alten Bilds (600 x 375)
+var feuer := false   # 292.4: die vier am Lagerfeuer (HauptmenueFeuer), lebendig statt Standbild
+
+func _init(breite_dp := 330.0, hoehe_dp := -1.0) -> void:
+	custom_minimum_size = Vector2(breite_dp, breite_dp * 0.625 if hoehe_dp <= 0.0 else hoehe_dp) * DP   # Seitenverhaeltnis des alten Bilds (600 x 375)
+	feuer = hoehe_dp > 0.0 and HauptmenueFeuer.an()
 	# 867 (Chef 12.11., 20:01: „mit einem vernünftigen Licht“; Vorlage 18:00: der Schein endete unten und seitlich mit harter Kante):
 	# Schein als Ellipse um die Fuesse, nach allen Seiten weich ins Schwarz (kein Rand des Bilds sichtbar)
 	var licht := ColorRect.new()
@@ -147,6 +150,9 @@ func _init(breite_dp := 330.0) -> void:
 			sk.add_child(kd)
 		trg.set_meta("haltung", hl)
 		figuren.append(trg)
+	if feuer:
+		HauptmenueFeuer.richte(self, v, sm)
+		add_child(HauptmenueFeuer.rand_weich())
 
 ## 867: die Haltung n aus daten/menue-<n>.bin (Protofactor-Satz auf dem Geruest der UAL, zauber385.py) auf die Figur m wie
 ## HeldFigur.bewegungen (nur Drehungen, Becken im Verhaeltnis der Beckenhoehe); die Waffe in die Faust wie die Paketbewegungen
@@ -564,6 +570,6 @@ static func wahl(h: Dictionary) -> Dictionary:
 	return {"herkunft": String(h["herkunft"]), "volk": HeldFigur.volk_modell(String(h["volk"])), "aussehen": a, "ausruestung": b.ausruestung}
 
 func _process(_dt: float) -> void:
-	if _v and _bilder < 8:   # Standbild: erst zeichnen, wenn Groesse und Haltung stehen, dann aus
+	if _v and _bilder < 8 and not feuer:   # Standbild: erst zeichnen, wenn Groesse und Haltung stehen, dann aus
 		_bilder += 1
 		if _bilder == 8: _v.render_target_update_mode = SubViewport.UPDATE_DISABLED
