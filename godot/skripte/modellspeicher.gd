@@ -21,6 +21,7 @@ static func kopie(p: String, spuren_kuerzen := true) -> Node3D:
 	if OS.get_environment("MODELLSPEICHER") == "0":
 		return lade_neu(p, spuren_kuerzen)
 	var k := "%s|%s" % [p, spuren_kuerzen]
+	Vorlader.notiere(p)   # Samuel: auch aus dem Speicher, damit die Liste des Orts vollständig bleibt (vorlader.gd)
 	if not _vorlagen.has(k):
 		var v := lade_neu(p, spuren_kuerzen)
 		if v == null:
@@ -44,18 +45,21 @@ static func lade_neu(p: String, spuren_kuerzen := true) -> Node3D:
 	if not FileAccess.file_exists(p):
 		return null
 	Messung.teil("Vorlauf")   # 2086
-	var roh := Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p)
-	Messung.teil("Lesen")
-	BildTeiler.anmelden()   # 2086 (c): gleiche Bilder (Haar, Auge, Stoff, Haut) einmal entpacken, geteilt
+	Vorlader.notiere(p)
 	var doc := GLTFDocument.new()
-	var st := GLTFState.new()
-	BildTeiler.an = OS.get_environment("BILDTEILER") != "0"
-	var ok := doc.append_from_buffer(roh, "", st)
-	BildTeiler.an = false
-	if ok != OK:
-		push_error("glTF %s nicht lesbar" % p)
-		return null
-	BildTeiler.teile(st)
+	var st := Vorlader.nimm(p)   # Samuel: nebenher schon gelesen, während das Hauptmenü stand (vorlader.gd)
+	if st == null:
+		var roh := Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p)
+		Messung.teil("Lesen")
+		BildTeiler.anmelden()   # 2086 (c): gleiche Bilder (Haar, Auge, Stoff, Haut) einmal entpacken, geteilt
+		st = GLTFState.new()
+		BildTeiler.an = OS.get_environment("BILDTEILER") != "0"
+		var ok := doc.append_from_buffer(roh, "", st)
+		BildTeiler.an = false
+		if ok != OK:
+			push_error("glTF %s nicht lesbar" % p)
+			return null
+	if OS.get_environment("BILDTEILER") != "0": BildTeiler.teile(st)
 	Messung.teil("glTF lesen")
 	gebaut += 1
 	var sz := doc.generate_scene(st, 30.0, false, spuren_kuerzen) as Node3D
