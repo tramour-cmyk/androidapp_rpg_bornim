@@ -1,0 +1,38 @@
+{
+ "_": "Ludwig 10.12. (Chef 10.12., 14:53): Relief der Kaufmodelle (Haut, Stoff, Fell, Haar) als Zusatz in toon.gdshader (relief, relief_tiefe). Nur die Normale, kein Glanz; Augen ohne. bilder: Farbbild beginnt mit … -> Reliefbild und Tiefe (0 aus). quellen: Datei im Kaufpaket (tools/godot/relief_bilder.py legt sie als daten/relief/<name>.bild ab); fehlt sie, bleibt toon.",
+ "gross": 1024,
+ "schatten": 0.45,
+ "kante": 0.25,
+ "bilder": [
+  {"beginnt": "T_Regular_Male", "relief": "regular_male", "tiefe": 1.5},
+  {"beginnt": "T_Regular_Female", "relief": "regular_female", "tiefe": 1.5},
+  {"beginnt": "T_Superhero_Male", "relief": "superhero_male", "tiefe": 1.5},
+  {"beginnt": "T_Superhero_Female", "relief": "superhero_female", "tiefe": 1.5},
+  {"beginnt": "T_Peasant", "relief": "peasant", "tiefe": 1.5},
+  {"beginnt": "T_Ranger", "relief": "ranger", "tiefe": 1.5},
+  {"beginnt": "T_Knight", "relief": "knight", "tiefe": 1.5},
+  {"beginnt": "T_Noble", "relief": "noble", "tiefe": 1.5},
+  {"beginnt": "T_Hair_1", "relief": "hair_1", "tiefe": 1.5},
+  {"beginnt": "T_Hair_2", "relief": "hair_2", "tiefe": 1.5},
+  {"beginnt": "krogg_", "relief": "superhero_male", "tiefe": 2.2, "schatten": 0.55},
+  {"beginnt": "grak_kopf", "relief": "superhero_male", "tiefe": 1.5},
+  {"beginnt": "grak_haende", "relief": "regular_male", "tiefe": 1.5},
+  {"beginnt": "grak_tracht", "relief": "ranger", "tiefe": 1.5},
+  {"beginnt": "grak_mantel", "relief": "ranger", "tiefe": 1.5},
+  {"beginnt": "dire_wolf-bemalung", "relief": "wolf", "tiefe": 1.5},
+  {"beginnt": "kaufwolf-bemalung", "relief": "wolf", "tiefe": 1.5}
+ ],
+ "quellen": {
+  "regular_male": "Universal.Base.Characters.Source/Base Characters/Textures/T_Regular_Male_Normal.png",
+  "regular_female": "Universal.Base.Characters.Source/Base Characters/Textures/T_Regular_Female_Normal.png",
+  "superhero_male": "Universal.Base.Characters.Source/Base Characters/Textures/T_Superhero_Male_Normal.png",
+  "superhero_female": "Universal.Base.Characters.Source/Base Characters/Textures/T_Superhero_Female_Normal.png",
+  "peasant": "Modular.Character.Outfits.-.Fantasy.Source/Modular Character Outfits - Fantasy[Source]/Textures/Peasant/T_Peasant_Normal.png",
+  "ranger": "Modular.Character.Outfits.-.Fantasy.Source/Modular Character Outfits - Fantasy[Source]/Textures/Ranger/T_Ranger_Normal.png",
+  "knight": "Modular.Character.Outfits.-.Fantasy.Source/Modular Character Outfits - Fantasy[Source]/Textures/Knight/T_Knight_Normal.png",
+  "noble": "Modular.Character.Outfits.-.Fantasy.Source/Modular Character Outfits - Fantasy[Source]/Textures/Noble/T_Noble_Normal.png",
+  "hair_1": "Universal.Base.Characters.Source/Hairstyles/Textures/T_Hair_1_Normal.png",
+  "hair_2": "Universal.Base.Characters.Source/Hairstyles/Textures/T_Hair_2_Normal.png",
+  "wolf": "Animal.pack.deluxe/Assets/Animal pack deluxe/Textures/common_wolf_nrml4.tga"
+ }
+}

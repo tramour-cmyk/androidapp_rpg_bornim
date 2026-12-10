@@ -16,6 +16,13 @@ uniform float nach = 0.0;          // 463: Aermel (UV2.y > 0,5, held_klassen.py 
 uniform float weg = 0.0;           // 348.7: Ausblenden des Toten (0 da, 1 weg), als Raster, damit Tiefe und Tusche bleiben
 uniform float schnitt = 0.0;       // 506 Grabhund: Haarkarten (glTF MASK) unter diesem Alpha ausgeschnitten, auch im Schatten
 uniform float glow_tex = 0.0;      // 995 Grabhund: Augen leuchten in ihrer gemalten Farbe (Pupille bleibt schwarz), im Schatten lesbar
+// Ludwig 10.12. (Chef 10.12., 14:53): Relief der Kaufmodelle (Haut, Stoff, Fell) als Zusatz, nur die Normale für das Stufenlicht,
+// kein Glanz (Signatur); Bild und Tiefe je Farbbild aus daten/relief.json (skripte/relief.gd), 0 = aus
+uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float relief_tiefe = 0.0;
+uniform float relief_schatten = 0.0;   // Flanken, die sich vom Licht wegneigen, so viel dunkler (nur dunkler, nie heller: kein Licht ohne Quelle)
+uniform float relief_kante = 0.2;      // ab dieser Neigung gegen die glatte Fläche voll dunkel, weiche Stufe
+varying vec3 v_glatt;                  // Normale ohne Relief (fragment -> light)
 varying vec3 wpos;
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -81,6 +88,11 @@ void fragment() {
 	// 1141 (Probebild 13.11.: gespiegelte Tote aus 596 fast schwarz): der Renderer Compatibility hält bei gespiegeltem Modell (scale.z < 0)
 	// die Vorderseiten für Rückseiten und dreht ihre Normale nach innen; dann zeigt sie von der Kamera weg und wird zurückgedreht
 	if (determinant(mat3(MODEL_MATRIX)) < 0.0 && dot(NORMAL, VIEW) < 0.0) NORMAL = -NORMAL;
+	v_glatt = NORMAL;
+	if (relief_tiefe > 0.0) {
+		vec3 rn = texture(relief, UV).rgb * 2.0 - 1.0;
+		NORMAL = normalize(TANGENT * rn.x * relief_tiefe + BINORMAL * rn.y * relief_tiefe + NORMAL * max(rn.z, 0.05));
+	}
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;      // kein Glanz aus der Umgebung (sonst Plastik)
 	METALLIC = 0.0;
@@ -94,5 +106,6 @@ void light() {
 	// 507 (Prüfer Lauf 234, A1: in der Höhle Figuren glatt statt Toon): Lampen, Fackel, Feuer in Stufen wie die Sonne, weiche Kante
 	else b = smoothstep(0.30, 0.42, l) * 0.45 + smoothstep(0.03, 0.10, l) * 0.55;
 	if (LIGHT_IS_DIRECTIONAL) b = max(b, fill);
+	if (relief_schatten > 0.0) b *= 1.0 - relief_schatten * smoothstep(0.0, relief_kante, dot(v_glatt, LIGHT) - dot(NORMAL, LIGHT));
 	DIFFUSE_LIGHT += b * LIGHT_COLOR / PI;
 }

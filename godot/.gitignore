@@ -19,6 +19,8 @@ daten/*
 !daten/nachtstuecke.json
 # 292.4 Hauptmenü am Feuer (Berta 10.12.), Zahlen
 !daten/hauptmenue.json
+# Relief der Kaufmodelle (Ludwig 10.12.), Zuordnung und Zahlen; die Bilder daten/relief/ sind Bau
+!daten/relief.json
 !daten/karte-*.bild
 !daten/land-*.bild
 !daten/ding-*.bild

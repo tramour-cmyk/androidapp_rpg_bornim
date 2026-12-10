@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+# Ludwig 10.12. (Chef 10.12., 14:53): Reliefbilder der Kaufpakete für toon.gdshader (godot/daten/relief.json „quellen“) nach
+# godot/daten/relief/<name>.bild (JPEG, höchstens „gross“ Punkte). Rohdateien bleiben im Kaufrepo, das Ergebnis ist Bau (ignoriert).
+# Aufruf im Repo: python3 tools/godot/relief_bilder.py [KAUF-Ordner mit den entpackten Paketen]
+import json, os, sys
+from PIL import Image
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+KAUF = sys.argv[1] if len(sys.argv) > 1 else '/home/user/bornim-kaufmodelle/anhang/stufe1'
+d = json.load(open(os.path.join(REPO, 'godot/daten/relief.json')))
+ziel = os.path.join(REPO, 'godot/daten/relief'); os.makedirs(ziel, exist_ok=True)
+for name, q in d['quellen'].items():
+    p = os.path.join(KAUF, q)
+    if not os.path.exists(p):
+        print('RELIEF fehlt', name, q); continue
+    im = Image.open(p).convert('RGB')
+    if max(im.size) > d['gross']:
+        f = d['gross'] / max(im.size); im = im.resize((max(1, round(im.size[0] * f)), max(1, round(im.size[1] * f))), Image.LANCZOS)
+    aus = os.path.join(ziel, name + '.bild')
+    im.save(aus, 'JPEG', quality=90)
+    print('RELIEF', name, im.size, os.path.getsize(aus), 'Bytes')
