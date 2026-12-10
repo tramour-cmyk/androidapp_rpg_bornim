@@ -120,7 +120,7 @@
     "bildrand": 0.04,
     "versuche": 32,
     "ab_stand": 0.6,
-    "variante": "C",
+    "variante": "A",
     "himmel_licht": 1.6,
     "himmel_farbe": [
       0.72,
@@ -135,7 +135,7 @@
       0.15,
       0.85
     ],
-    "_variante": "Chef 10.12., 21:23: A nur Wetterleuchten (ganze Szene kurz kalt hell, kein Strahl), B Wetterleuchten und ferner Strahl oben am Bildrand, C Einschlag hinter dem Helden mit Lampe",
+    "_variante": "Chef 10.12., 21:55: „Gewitter A“ (nur Wetterleuchten). B ferner Strahl und C Einschlag bleiben als Wahl in den Daten",
     "himmel_richtung": [
       -60.0,
       30.0
@@ -149,7 +149,8 @@
   },
   "klang": {
     "_": "wie alt RainSound: nur unter freiem Himmel, hoechstens so laut",
-    "regen": 0.22
+    "regen": 0.22,
+    "tiere_still_ab": 0.6
   },
   "spuren": {
     "_": "Zeichnung der Spuren aus regeln/spuren.gd (Laengen in m); fuss_farbe multipliziert den Boden (1 = unveraendert), Blut ist Farbe, beleuchtet",

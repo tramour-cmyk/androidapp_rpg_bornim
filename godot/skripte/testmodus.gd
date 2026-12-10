@@ -72,7 +72,7 @@ static func wetter_kurz() -> String:
 	match Wetter.art:
 		Wetter.Art.SCHAUER: return "Schauer" if de else "shower"
 		Wetter.Art.REGEN: return "Regen" if de else "rain"
-		Wetter.Art.GEWITTER: return ("Gewitter " if de else "storm ") + Wetter.variante_test
+		Wetter.Art.GEWITTER: return "Gewitter" if de else "storm"
 	return "klar" if de else "clear"
 
 static func wetter_name() -> String:
@@ -565,8 +565,8 @@ static func reiter(m: Menue) -> void:
 			"Light shafts at the battle place on or off; from the next battle on."), func(): m.test.emit("kampfeffekte", []), "", "N", KampfEffekte.an))
 	# W3 (Quelle 10.12.): Regen, Blitz und Donner aus R8 erst als Schalter, damit die Bildrate am A56 gemessen werden kann
 	if Wetter.da():
-		welt2.append(zk.call(t.call("Wetter", "Weather"), wetter_kurz(), t.call("Reihum: klar, Schauer, Regen, Gewitter A (nur Wetterleuchten), B (dazu ferner Strahl), C (Einschlag). Der Regen setzt langsam ein und klingt langsam aus; danach bleiben Fußspuren im nassen Boden.",
-			"In turn: clear, shower, rain, thunderstorm A (sheet lightning only), B (plus a distant bolt), C (strike). The rain sets in slowly and fades slowly; afterwards footprints stay in the wet ground."), func(): m.test.emit("wetter", []), "", "R", Wetter.art != Wetter.Art.AUS))
+		welt2.append(zk.call(t.call("Wetter", "Weather"), wetter_kurz(), t.call("Reihum: klar, Schauer, Regen, Gewitter (Wetterleuchten und Donner). Der Regen setzt langsam ein und klingt langsam aus; danach bleiben Fußspuren im nassen Boden.",
+			"In turn: clear, shower, rain, thunderstorm (sheet lightning and thunder). The rain sets in slowly and fades slowly; afterwards footprints stay in the wet ground."), func(): m.test.emit("wetter", []), "", "R", Wetter.art != Wetter.Art.AUS))
 	# 806 (Fund t277.7): der nächste Kampf hält vor dem ersten Zug an und misst je Baustein Bild-, Grafik- und Zeichenzeit
 	welt2.append(zk.call(t.call("Kampf messen", "Measure battle"), null, t.call("Der nächste Kampf misst etwa 40 s lang, was jeder Baustein (Gras, Tusche, Schatten …) an Zeit kostet; Ergebnis über dem Kampfort und unter „Gerät zeigen“.",
 		"The next battle measures for about 40 s what each part (grass, ink, shadows …) costs; result above the battle place and under “Show device”."), func(): m.test.emit("kampfmessen", []), "", "M"))

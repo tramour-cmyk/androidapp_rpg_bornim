@@ -90,6 +90,11 @@ static func heftig() -> float:
 	var r := float(st.get("REGEN", 1.0)); var g := float(st.get("GEWITTER", 1.0))
 	return clampf((stand - r) / (g - r), 0.0, 1.0) if g > r else 0.0
 
+## 1 bis 0: wie laut Vögel, Grillen und Eule noch sind; 0 ab der Regenstärke klang.tiere_still_ab (klang.gd _wildlaute)
+static func tiere_still() -> float:
+	var d := daten()
+	return 1.0 if d.is_empty() else clampf(1.0 - stand / float(d["klang"]["tiere_still_ab"]), 0.0, 1.0)
+
 static func regen_pegel() -> float:
 	var d := daten()
 	return 0.0 if d.is_empty() else float(d["klang"]["regen"]) * stand

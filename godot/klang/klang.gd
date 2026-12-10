@@ -1009,9 +1009,12 @@ func _wildlaute(lage: String) -> void:
 		return
 	var nachts := _nachts() if lage != "STILL" else false
 	if _ort_ms >= _leben_ms:
-		var id := leben(wild, nachts, false, _zufall) if lage != "STILL" else ""     # Regen gibt es in Godot noch nicht
+		# Chef 10.12., 21:55 („Bei Regen, Starkregen und Gewitter … macht Vogelgezwitscher keinen Sinn“): das kleine Leben wird mit
+		# dem Regen leiser und schweigt ab Wetter.tiere_still() (wie alt WildSound.life bei Regen); im Haus zählt der Regen nicht
+		var still := Wetter.tiere_still() if ortsart == "OUTSIDE" else 1.0
+		var id := leben(wild, nachts, still <= 0.0, _zufall) if lage != "STILL" else ""
 		if id != "":
-			effekt(id, LEBEN * ort_faktor(lage, id))     # 1750: im Kampf Vögel und Eule 0, Grillen halb
+			effekt(id, LEBEN * ort_faktor(lage, id) * still)     # 1750: im Kampf Vögel und Eule 0, Grillen halb
 		_leben_ms = _ort_ms + LEBEN_MS[0] + _zufall.randf_range(0.0, LEBEN_MS[1])
 	if _ort_ms >= _fern_ms:
 		var id := fern(wild)
