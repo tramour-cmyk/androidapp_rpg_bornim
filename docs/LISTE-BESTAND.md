@@ -137,6 +137,8 @@ Alles Quaternius, CC0 (`License_Source.txt`/`License_Standard.txt` geprüft), Ge
 
 **In Gebrauch** (348.12 Grak, Jerry 28.10., `grak_gestalt.py`, Abruf `cc0_laden.sh`): Superhero_Male_FullBody (nur Kopf, Hals, Brustansatz), Male_Ranger ohne Kapuze (Pauldron gespiegelt), Texturen T_Superhero_Male_Dark, T_Regular_Male_Dark_BaseColor, T_Ranger_BaseColor, T_Eye_Brown (umgefärbt); UAL Standard Idle_Loop „Stehen“, Walk_Loop „Gehen“, Hit_Chest „Treffer“; UAL Pro Death02 „Tod“, Jog_Fwd_Loop „Rennen“, Jog_Bwd_Loop „Zurück“, Jog_Right/Left_Loop „Ausweichen“ (9 Bilder), Weg am Boden aus `UAL1_RM.glb` (`UAL=`; 29.10.).
 
+**In Gebrauch** (2.13 Relief im Figuren-Shader, Ludwig 10.12.; Chef 10.12., 21:21 „Ja zu main“; `godot/daten/relief.json`, `tools/godot/relief_bilder.py`): die Normalbilder (nur diese, auf 512 verkleinert, als Zusatz in `toon.gdshader`, kein Glanz) aus Quaternius Universal Base Characters (Regular und Superhero, Male und Female; Haar 1 und 2 aus „Normals Unity - Godot“), Quaternius Modular Character Outfits Fantasy (Peasant, Ranger, Knight, Noble), Janpec Animal Pack Deluxe (Wolf, Wildschwein), Protofactor Skeleton Knight (Körper, Helm, Schild, Einhandschwert), Darkness Spider, Barghest (Körper, Haar), Giant Rat, Giant Slug, wernerkurt Evil Undead, Mobile Leeches Collection (Leech 02 Skin2).
+
 ## Tiere und Monster
 
 **Janpec Braunbär** (privat, siehe oben; im Einsatz 494 Krogg, `krogg_gestalt.py`: nur Kopf mit Ohren und Kiefer aus `Models/Bear_Rig.fbx`, Farbbild `Textures/brown_bear_col4_unity.tga`): Idle, Walk, Run, Attack, Eat, Die; Netz 2.361 Ecken, Kopf 1.259.
