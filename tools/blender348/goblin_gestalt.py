@@ -123,7 +123,7 @@ ARTEN = {'goblin': {
                       'Hieb': 'Zombie_Scratch', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
                       'Treffer': 'Hit_Chest', 'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'}, tod_dreh={'Tod3': 90, 'Tod4': 90}),
     # der Wilde mit dem langen Haar (Zotteln lasen sich aus der Spielkamera als Klumpen): breit, Löwenschulter als Trophäe, tief gebückt
-    'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.15, schaedel='Skull', schaedel_f=0.75, dunkel=0.5),
+    'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.15, dick=1.5, schaedel='Skull', schaedel_f=0.75, dunkel=0.5),
                  teile=['Male_Peasant_Body', 'Male_Wizard_Arms', 'Male_Peasant_Legs', 'Male_Peasant_Feet', 'Male_Noble_Acc_Pauldron_Lion',
                         'Male_Knight_Acc_Scarf'],
                  farbe={'Male_Peasant': 0x2A241C, 'Male_Wizard': 0x221E1A, 'Male_Noble': 0x4A4032, 'Male_Knight': 0x3C1C16},
@@ -135,7 +135,7 @@ ARTEN = {'goblin': {
                       'Hieb': 'Melee_Hook+Melee_Hook_Rec', 'Abwehr': 'Dodge_Right', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
                       'Treffer': 'Hit_Stomach', 'Treffer2': 'Hit_Shoulder_L', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death02', 'Tod4': 'Death01'}, tod_dreh={'Tod3': -90, 'Tod4': -90}),
     # der Gehörnte: Robe, Hörnerhaube ohne Visier, Schal; der Größte der drei
-    'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.7, schaedel='Skull_Top', schaedel_f=0.9, neig=25, dunkel=0.4),
+    'beides': dict(h=1.16, r='', l='staff-schamane', auge=0x40D020, stab=dict(schaft='avra', lang=1.6, dick=1.5, schaedel='Skull_Top', schaedel_f=0.9, neig=25, dunkel=0.4),
                    teile=['Male_Wizard_Body', 'Male_Wizard_Arms', 'Male_Wizard_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Head_Horns',
                           'Male_Knight_Acc_Scarf'],
                    farbe={'Male_Wizard': 0x2A1C1A, 'Male_Ranger': 0x221A14, 'Male_Knight_Head': 0x3A3A3C, 'Male_Knight_Acc': 0x1E1C1A},
@@ -551,6 +551,9 @@ def binde(o, a):
 FAUST_R = {}     # Finger der rechten Hand in der Schwerthaltung (Griff): in jeder Bewegung so, die Waffe bleibt in der Faust
 
 
+STAB_D = {}     # Schamane: linker Arm in der Haltung, die den Stab aufrecht trägt (s. u.)
+
+
 def uebertrage(q_name, z_name, bis=None, takt=1.0):     # q_name „A+B+C“: mehrere gekaufte Bewegungen hintereinander
     z = bpy.data.actions.new(z_name); z.use_fake_user = True
     bilder = []
@@ -568,6 +571,7 @@ def uebertrage(q_name, z_name, bis=None, takt=1.0):     # q_name „A+B+C“: me
         for b in reihen:
             pu = UA.pose.bones.get(b)
             D[b] = (pu.matrix.to_quaternion() @ r_ual[b].inverted()) if pu else Quaternion()
+        if STAB_D and not z_name.startswith('Tod'): D.update(STAB_D)     # der Stabarm steht in jeder Bewegung gleich im Raum
         for b in reihen:
             pb = ARM.pose.bones[b]
             dp = D[eltern[b]] if eltern[b] else Quaternion()
@@ -600,6 +604,14 @@ if KITS['l']:     # linke Faust aus der gekauften Schildhaltung (Dolch, Schild, 
         if pb.name.endswith('_l') and pb.name.split('_')[0] in ('thumb', 'index', 'middle', 'ring', 'pinky'):
             FAUST_R[pb.name] = pb.rotation_quaternion.copy()
     bpy.data.actions.remove(gl_a)
+# Chef 10.12., 20:46 zum Schamanenfilm: „weil die den Zauberstab … nicht richtig halten … das passt einfach nicht“. Der Stab hing starr
+# an der Hand eines Arms, der jede Bewegung mitmachte (hängend, schwingend). Jetzt trägt der linke Arm den Stab in allen Bewegungen
+# außer dem Sterben in einer festen Haltung aus der Bibliothek (Vorgabe Schildhaltung: Unterarm gehoben, Faust aufrecht), im Raum
+# gleich, was auch der Rumpf tut: der Stab steht aufrecht in der geschlossenen Faust
+if KITS['l'] == 'staff-schamane':
+    binde(UA, bpy.data.actions[KITS.get('stabarm', 'Idle_Shield_Loop')]); sc.frame_set(int(KITS.get('stabarm_bild', 0)))
+    for b in ('upperarm_l', 'lowerarm_l', 'hand_l'):
+        STAB_D[b] = UA.pose.bones[b].matrix.to_quaternion() @ r_ual[b].inverted()
     griff_a, _ = uebertrage('Sword_Idle', 'Griff')
 BEWEGT = {z_: uebertrage(q_, z_, KURZ.get(q_), TAKT) for q_, z_ in ZU}
 WEG = {}
@@ -740,7 +752,7 @@ def stab_kauf(plan):
     teile = [st]
     bpy.context.view_layer.update()
     z = [(st.matrix_world @ v.co).z for v in st.data.vertices]; f = plan['lang'] / (max(z) - min(z))
-    st.matrix_world = Matrix.Scale(f, 4) @ Matrix.Translation((0, 0, -min(z))) @ st.matrix_world
+    st.matrix_world = Matrix.Diagonal((f * plan.get('dick', 1.0), f * plan.get('dick', 1.0), f, 1.0)) @ Matrix.Translation((0, 0, -min(z))) @ st.matrix_world
     if plan.get('schaedel'):
         neu = importiere(finde(plan['schaedel'] + '.gltf', 'Exports/glTF'))
         sk = next(o for o in neu if o.type == 'MESH')
@@ -776,6 +788,7 @@ def waffe(kennung, s, name, groesse=1.0, schild=False, auf=False):     # auf: Ac
             if o is not w: bpy.data.objects.remove(o)
     w.name = name
     mitte, achse = faust(s)
+    print('FAUST %s: Achse von selbst %s' % (s, tuple(round(c, 2) for c in achse)))
     if auf: achse = Vector((0.0, 0.0, 1.0))
     hand = (ARM.matrix_world @ PB['hand_' + s].matrix)
     if schild:     # Brett vor dem Unterarm: Fläche (−Y der Waffe) vom Körper weg, oben bleibt oben
@@ -824,21 +837,63 @@ elif KITS['l'] == 'staff-schamane':
 if KITS['l']: WL = waffe(KITS['l'], 'l', L_NAME.get(KITS['l'], 'Waffe_L'), 1.0 if KITS['l'] == 'staff-schamane' else klein,
                          schild='shield' in KITS['l'], auf=KITS['l'] in ('shortbow', 'staff-schamane'))
 
-# Stab bleibt aufrecht (Filmprüfung 10.12.: der starr an der Hand hängende Stab lag beim Gehen und Zaubern waagerecht vor dem Bauch):
-# je Bild dreht das linke Handgelenk den Stab bis auf ein Fünftel seiner Neigung zurück in die Senkrechte; im Sterben fällt er mit
-if KITS['l'] == 'staff-schamane':
+# Sehne des Bogens (Chef 10.12., 20:46: „dass die … den Bogen spannen, aber faktisch die Sehne halt vom Bogen nicht gespannt wird“):
+# die gerade Sehne des Bogens (waffen.py: ein Vierkant zwischen den Spitzen) fällt weg; eine neue aus zwei Stücken hängt mit den
+# Enden an der Bogenhand und mit der Mitte an einem eigenen Knochen „sehne“. Der folgt im Spannen, Zielen und bis zum Lösen den
+# Fingern der Zughand und schnellt dann zurück
+if KITS['l'] == 'shortbow':
+    Wm = WL.matrix_world.copy(); gk = Wm.to_scale().x
+    co = [v.co.copy() for v in WL.data.vertices]
+    xs = min(c.x for c in co if abs(abs(c.z) - max(abs(k.z) for k in co)) < 1e-4)     # die Sehne reicht am weitesten nach oben und unten
+    alt_s = [i for i, c in enumerate(co) if abs(c.x - xs) < 0.0047 and abs(c.y) < 0.0047]
+    oben = max(co[i].z for i in alt_s); unten = min(co[i].z for i in alt_s); xm = sum(co[i].x for i in alt_s) / len(alt_s)
+    bm = bmesh.new(); bm.from_mesh(WL.data); bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in alt_s], context='VERTS'); bm.to_mesh(WL.data); bm.free()
+    ARM.animation_data.action = BEWEGT['Stehen'][0]; sc.frame_set(0); bpy.context.view_layer.update()
+    A2R = ARM.data.bones['hand_l'].matrix_local @ PB['hand_l'].matrix.inverted() @ ARM.matrix_world.inverted()     # Welt -> Ruhelage
+    Wm = WL.matrix_world.copy()
+    pts = [A2R @ (Wm @ Vector((xm, 0, z_))) for z_ in (unten, 0.0, oben)]
+    bpy.context.view_layer.objects.active = ARM; bpy.ops.object.mode_set(mode='EDIT')
+    eb = ARM.data.edit_bones.new('sehne'); eb.head = pts[1]; eb.tail = pts[1] + Vector((0, 0, 0.04)); eb.parent = ARM.data.edit_bones['hand_l']
+    bpy.ops.object.mode_set(mode='OBJECT')
+    PB = ARM.pose.bones; PB['sehne'].rotation_mode = 'QUATERNION'
+    d_ = 0.004 * gk / 0.8; verts = []; faces = []
+    for p_ in pts:
+        verts += [p_ + Vector((dx, dy, 0)) for dx, dy in ((-d_, -d_), (d_, -d_), (d_, d_), (-d_, d_))]
+    for k_ in (0, 4):
+        faces += [(k_ + j, k_ + (j + 1) % 4, k_ + 4 + (j + 1) % 4, k_ + 4 + j) for j in range(4)]
+    me = bpy.data.meshes.new('Sehne'); me.from_pydata(verts, [], faces); me.update()
+    SE = bpy.data.objects.new('Sehne', me); bpy.context.scene.collection.objects.link(SE)
+    for gn, idx in (('hand_l', [0, 1, 2, 3, 8, 9, 10, 11]), ('sehne', [4, 5, 6, 7])):
+        SE.vertex_groups.new(name=gn).add(idx, 1.0, 'REPLACE')
+    SE.parent = ARM; SE.modifiers.new('Armature', 'ARMATURE').object = ARM
+    me.uv_layers.new(); ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+    for d in ca.data: d.color = (0.16, 0.14, 0.10, 1.0)     # Darm, dunkel
+    me.materials.append(WL.data.materials[0])
     for z_, (a_, n_) in BEWEGT.items():
-        if z_.startswith('Tod'): continue
-        ARM.animation_data.action = a_
+        q_ = KITS['bew'][z_]
+        if not q_.startswith('Bow_'): continue
+        ARM.animation_data.action = a_; fest = q_.startswith('Bow_Aim'); los = None
         for f in range(n_ + 1):
             sc.frame_set(f); bpy.context.view_layer.update()
-            ax = (WL.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized()
-            q = ax.rotation_difference(Vector((0, 0, 1)))
-            q = Quaternion().slerp(q, 0.8)
-            pb = PB['hand_l']; M0 = ARM.matrix_world @ pb.matrix; hw = M0.translation.copy()
-            pb.matrix = ARM.matrix_world.inverted() @ (Matrix.Translation(hw) @ q.to_matrix().to_4x4() @ Matrix.Translation(-hw) @ M0)
-            bpy.context.view_layer.update()
-            pb.keyframe_insert('rotation_quaternion', frame=f)
+            pb = PB['sehne']; pb.location = (0, 0, 0); bpy.context.view_layer.update()
+            ruhe = (ARM.matrix_world @ pb.matrix).translation.copy()
+            zug = sum(((ARM.matrix_world @ PB[n].matrix).translation for n in ('index_02_r', 'middle_02_r')), Vector()) / 2
+            ab = (zug - ruhe).length
+            if q_ == 'Bow_Notch' and not fest and ab < 0.10: fest = True     # die Hand greift die Sehne
+            if q_.startswith('Bow_Shoot') or q_.startswith('Bow_Rapid'):     # gezogen, bis die Hand sich von der Wange löst
+                if f == 0: fest = True; ab0 = ab
+                elif fest and (ab < ab0 * 0.8 or ab > ab0 * 1.25 or f > n_ * 0.4): fest = False; los = f
+            ziel = zug if fest and ab < 0.75 * (oben - unten) * gk else ruhe
+            if los is not None and f - los < 2: ziel = ruhe.lerp(zug, 0.3 * (1 - (f - los) / 2))
+            M = ARM.matrix_world @ pb.matrix; M.translation = ziel
+            pb.matrix = ARM.matrix_world.inverted() @ M; bpy.context.view_layer.update()
+            pb.keyframe_insert('location', frame=f)
+        print('SEHNE %s (%s): gelöst bei Bild %s von %d' % (z_, q_, los, n_))
+    for z_, (a_, n_) in BEWEGT.items():     # in allen anderen Bewegungen ruht die Sehne
+        if KITS['bew'][z_].startswith('Bow_'): continue
+        ARM.animation_data.action = a_; PB['sehne'].location = (0, 0, 0)
+        for f in (0, n_): PB['sehne'].keyframe_insert('location', frame=f)
     ARM.animation_data.action = BEWEGT['Stehen'][0]; sc.frame_set(0); bpy.context.view_layer.update()
 
 # ---------------------------------------------------------------- (7b) Waffe über dem Boden und nicht durch den eigenen Körper
