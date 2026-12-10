@@ -52,7 +52,7 @@ func hin(s: Array, nacht: bool) -> void:
 func wetter(art: Wetter.Art, sofort: bool) -> void:
 	Wetter.art = art
 	if sofort:
-		Wetter.stand = 0.0 if art == Wetter.Art.AUS else 1.0
+		Wetter.stand = float(Wetter.daten()["stufen"].get(Wetter.Art.keys()[art], 0.0))
 		spiel.wetter.spuren.settle(Wetter.stand)
 	spiel.wetter._licht_stand = -1.0
 
@@ -91,7 +91,7 @@ func film_wetter() -> void:
 	titel.text = "Dorf, Mittag\nRegen setzt ein"
 	await warte(0.8)
 	wetter(Wetter.Art.REGEN, false)
-	Wetter.stand = 0.35   # der Anfang des Einsatzes (9 s) verkürzt
+	Wetter.stand = 0.35   # der langsame Anfang (40 s, daten/wetter.json) im Film verkürzt
 	await warte(4.2)
 	await hin(STELLEN["teich"], false)
 	wetter(Wetter.Art.REGEN, true)
@@ -116,10 +116,10 @@ func film_spuren() -> void:
 	Wetter.stand = 0.25
 	await geh(Vector3(1, 0, 0), 3.0)
 	await geh(Vector3(0, 0, 1), 1.2)
-	titel.text = "Wo ein Gegner fiel"
+	titel.text = "Zurück vom Kampf: Blut, wo der Gegner fiel\n(läuft aus, wie im Spiel nach dem Sieg)"
 	var p: Vector3 = spiel.held.global_position + Vector3(0.9, 0, -0.6)
 	spiel.wetter.blut(p, 7)
-	await warte(3.5)
+	await warte(7.0)
 	print("WETTER Film 2 fertig")
 
 func bild(dir: String, name_: String) -> void:

@@ -4,8 +4,8 @@
     "TOWN",
     "FOREST"
   ],
-  "ein_s": 9.0,
-  "aus_s": 9.0,
+  "ein_s": 40.0,
+  "aus_s": 40.0,
   "regen": {
     "_": "R8 rain.gdshader, um die Mitte des Bildes am Boden; Boeen wie alt (gust aus zwei Sinus) machen ihn dichter und schraeger",
     "zahl": 14000,
@@ -156,7 +156,16 @@
     ],
     "blut_deckung": 0.9,
     "blut_trocknet": 0.5,
+    "blut_laeuft_s": 6.0,
+    "blut_anfang": 0.15,
     "ueber_boden": 0.012,
     "leute_weit": 12.0
+  },
+  "stufen": {
+    "_": "Stärke je Schalterstellung (Chef 10.12., 19:53: leichter Schauer oder heftig); der Weg dorthin dauert ein_s/aus_s je ganzer Stärke",
+    "AUS": 0.0,
+    "SCHAUER": 0.35,
+    "REGEN": 1.0,
+    "GEWITTER": 1.0
   }
 }

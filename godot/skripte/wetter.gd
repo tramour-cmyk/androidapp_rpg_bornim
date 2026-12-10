@@ -16,7 +16,10 @@ const WFX := "res://addons/weather_fx/"
 const Spuren = preload("res://regeln/spuren.gd")
 const SPUR_SHADER := "res://shader/spuren.gdshader"
 
-enum Art { AUS, REGEN, GEWITTER }
+# Chef 10.12., 19:53 (über Sokrates): „dass ein Regen grundsätzlich langsam anfängt und dann ausklingt … dann bleibt es ein leichter
+# Schauer oder es wird halt heftig, aber nicht … von einer Sekunde auf die andere Vollregen“: Stufen in daten/wetter.json „stufen“,
+# jeder Wechsel gleitet in „ein_s“ / „aus_s“ je ganzer Stärke
+enum Art { AUS, SCHAUER, REGEN, GEWITTER }
 static var art := Art.AUS                 # Testschalter (testmodus.gd „Wetter“), nicht gespeichert
 static var stand := 0.0                   # wie stark es gerade regnet, 0 bis 1 (alt Game.rainLevel), für Klang und Licht
 static var jetzt: Wetter = null
@@ -53,6 +56,7 @@ var marken: MultiMeshInstance3D
 var blutlachen: MultiMeshInstance3D
 var _hoehe := {}                          # Spur -> Höhe des Bodens (m), wo sie entstand
 var _marken_uhr := 0.0
+var _blut_waechst := false
 var _spritzer_uhr := 0.0
 var _licht_stand := -1.0
 var _tritt_ph := -1.0
@@ -120,7 +124,7 @@ func ort(k: Karte, g: Gebiet, h: Node3D, kam: Camera3D, l: Licht, lt: Node3D, nb
 func _process(dt: float) -> void:
 	var d := daten()
 	if d.is_empty() or karte == null or not is_instance_valid(held): return
-	var ziel := 0.0 if art == Art.AUS else 1.0
+	var ziel := float(d["stufen"].get(Art.keys()[art], 0.0))
 	stand = move_toward(stand, ziel, dt / float(d["ein_s"] if ziel > stand else d["aus_s"]))
 	var now := Time.get_ticks_msec()
 	spuren.weather(stand, int(dt * 1000.0))
@@ -128,7 +132,7 @@ func _process(dt: float) -> void:
 	_leute_spuren(now)
 	_marken_uhr -= dt
 	if _marken_uhr <= 0.0:
-		_marken_uhr = 0.25
+		_marken_uhr = 0.0 if _blut_waechst else 0.25   # breitet sich Blut aus: jedes Bild zeichnen
 		_marken_zeichnen(now)
 	if absf(stand - _licht_stand) > 0.01 or (stand == 0.0 and _licht_stand != 0.0):
 		_licht_stand = stand
@@ -435,6 +439,7 @@ func _marken_zeichnen(now: int) -> void:
 	_hoehe = neu
 	var d: Dictionary = daten()["spuren"]
 	_zeichne_art(liste.filter(func(m): return m.kind == Spuren.PRINT), false, d, now)
+	_blut_waechst = false
 	_zeichne_art(liste.filter(func(m): return m.kind == Spuren.BLOOD), true, d, now)
 
 ## Fußspuren dunkeln den Boden (multipliziert), Blut ist Farbe auf dem Boden, beleuchtet wie er (nachts dunkel)
@@ -487,7 +492,10 @@ func _zeichne_art(liste: Array, blut_: bool, d: Dictionary, now: int) -> void:
 		var gross := Vector3(float(fuss[0]) * (-1.0 if m.left else 1.0), 1.0, float(fuss[1]))
 		var dreh: float = deg_to_rad(float(m.yaw)) + PI
 		if blut_:
-			var g := z.randf_range(float(bl[0]), float(bl[1]))
+			# Chef 10.12., 19:55 (Fleck „aus dem Nirgendwo“): die Lache läuft vom Gefallenen aus, statt aufzuploppen
+			var lauf := clampf(float(now - m.at) / (float(d["blut_laeuft_s"]) * 1000.0), 0.0, 1.0)
+			if lauf < 1.0: _blut_waechst = true
+			var g := z.randf_range(float(bl[0]), float(bl[1])) * lerpf(float(d["blut_anfang"]), 1.0, 1.0 - pow(1.0 - lauf, 2.0))
 			gross = Vector3(g, 1.0, g * z.randf_range(0.7, 1.0))
 			dreh = z.randf() * TAU
 		var b := Basis(Vector3.UP, dreh) * Basis.from_scale(gross)
