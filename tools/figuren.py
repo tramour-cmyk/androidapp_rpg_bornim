@@ -114,6 +114,11 @@ def klangzahl():
     return zahl
 
 
+def klangdateien(stamm):
+    """Dateien <stamm>_<n>.ogg|wav|mp3 in daten/klang/sfx, sortiert."""
+    return sorted(f.name for f in SFX.iterdir() if re.fullmatch(re.escape(stamm) + r"_\d+\.(ogg|wav|mp3)", f.name)) if SFX.exists() else []
+
+
 def zahl(x):
     return ("%g" % x).replace(".", ",") if isinstance(x, float) else str(x)
 
@@ -478,7 +483,12 @@ def katalog(figuren=None):
              "handlungen": hand, "handlungen_aus": "kerbe.gd planen()" if kerbe_an else "werte.json absichten",
              "kartengruppe": f["kartengruppe"], "begleiter": begleiter.get(k, {}),
              "modell": {"koerper": koerper, "datei": "kampf/daten/%s-<fell>.bin" % koerper, "aussehen": felle_je_koerper(koerper, k, fig)},
-             "stimme": f["stimme"], "klaenge": f["klaenge"]}
+             "stimme": f["stimme"], "klaenge": f["klaenge"],
+             # Klangdateien je Anlass (daten/klang/sfx, Namen wie klang.gd) und Trefferklang (kampfklang.json monster_fx, fx_klang)
+             "klangdateien": {a_: klangdateien(("idle_%s" if a_ == "idle" else "%s_" + a_) % f["stimme"]) if f["stimme"] else [] for a_ in ANLAESSE},
+             "trefferklang": klangdateien(f["treffer"]) if f["treffer"] else [],
+             # Bewegungen auf der Karte (werte.json „kennungen“ ruhe, sitz); die des Kampfs stehen erst nach dem Kampfbau fest (--modelle)
+             "bewegungen_karte": f["ruhe"] + f["sitz"]}
         h = q.get("hintergrund", {}).get(k)
         if h:
             e["hintergrund"] = h
@@ -504,6 +514,7 @@ def katalog(figuren=None):
         person = i if i in leute else (i.rsplit("_", 1)[0] if i.rsplit("_", 1)[0] in leute else i)
         e = personen.setdefault(person, {"name": {}, "rolle": {}, "kennungen": [], "orte": [], "modell": person if person in leute else "",
                                           "stimme": stimme_person(leute.get(person)), "tagesablauf": False})
+        e["klangdateien"] = klangdateien(e["stimme"]) if e["stimme"] else []
         e["kennungen"].append(i)
         if p.get("name") and not e["name"]:
             e["name"] = p["name"]
