@@ -655,7 +655,10 @@ func weiche(d: Vector2i) -> bool:
 	return false
 
 func held_kachel() -> Vector2i:
-	return karte.pos_kachel(held.position) if held else Vector2i(-99, -99)
+	if not held: return Vector2i(-99, -99)
+	var k := karte.pos_kachel(held.position)
+	if not karte.begehbar(k) and held is Held: return (held as Held).kachel   # Paula 10.12.: an einer Laternenecke die Kachel davor
+	return k
 
 func nah_am_held(t: Vector2i) -> bool:
 	var h := held_kachel()
