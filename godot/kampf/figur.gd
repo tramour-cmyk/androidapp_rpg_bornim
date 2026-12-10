@@ -933,12 +933,9 @@ func _arm_goblin() -> void:
 		for at in model.find_children("*", "BoneAttachment3D", true, false):
 			if not at.has_meta("was") and at.find_children("Waffe*", "MeshInstance3D", true, false).size() > 0:
 				at.set_meta("was", "waffe-im-modell")
-	# 2.13 Kobold (Chef 10.12., 22:19): ebenso der Schild im Modell (Netz „Schild“); der Bogen des Spähers heißt im Modell auch so
-	# (Otto 10.12., 22:24) und ist keiner
-	if fighter.monster != null and not Mars.koerper_of(fighter.monster) == Mars.SCOUT:
-		for at in model.find_children("*", "BoneAttachment3D", true, false):
-			if not at.has_meta("was") and at.find_children("Schild*", "MeshInstance3D", true, false).size() > 0:
-				at.set_meta("was", "shield-im-modell")
+	# 2.13 Kobold (Chef 10.12., 22:19: Schild im Modell soll als Schild zählen), Versuch 11.12. zurückgenommen: mit der Marke
+	# „shield-im-modell“ am Anhänger mit dem Netz „Schild“ (nicht beim Späher, sein Bogen heißt auch so) misst hieb_844, dass der
+	# Kobold mit Schild im „Hieb“ 4,9 cm durch den eigenen Schild schlägt (kobold_gestalt.py); erst das, dann die Marke
 	if Mars.koerper_of(fighter.monster) == Mars.SCOUT:     # 601: der Späher schießt sichtbar (schuss.gd)
 		var sch = preload("res://kampf/schuss.gd").new()
 		sch.name = "Schuss"
@@ -6042,10 +6039,9 @@ func dodge(after_ms: int, nm := "") -> void:
 	# auf ihrem Punkt
 	if _ebene_bild() and not down:
 		var na := nm if nm != "" else ("Ausweichen" if anim and anim.has_animation("Ausweichen") else "")
-		# 2.13 Kobold (Chef 10.12., 22:19): wer eine Abwehr hat (Kobold, Goblin), wehrt jeden zweiten Angriff ab, statt auszuweichen;
-		# mit Schild im Modell zwei von drei
+		# 2.13 Kobold (Chef 10.12., 22:19): wer eine Abwehr hat (Kobold, Goblin), wehrt jeden zweiten Angriff ab, statt auszuweichen
 		if nm == "" and fighter.monster != null and anim and anim.has_animation("Abwehr"):
-			if (ausweich_nr % 3 != 0) if not schild_kapseln().is_empty() else (ausweich_nr % 2 == 0):
+			if ausweich_nr % 2 == 0:
 				na = "Abwehr"
 		if na != "" and anim and anim.has_animation(na):
 			if fighter.monster == null:
