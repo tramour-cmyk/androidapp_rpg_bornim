@@ -68,6 +68,11 @@ func _feind(kf, f):
 	var mit: bool = eb != null and sh is Dictionary and sh.has("punkte") and sh.has("blicke") and sh.punkte.has(f.fighter.id)
 	for o in kf.figures.values():
 		if o.fighter.side != f.fighter.side and o.visible and not o.down and o.dead_at < 0:
+			# Chef 10.12., 09:15 („Ja, zu eins auf jeden Fall ja … Ich drehe mich erst um, wenn der andere verschwunden ist. Ja, Bullshit.“):
+			# der Held darf sich zum nächsten Gegner drehen, während der besiegte noch zusammenbricht. Wer nach der gezeigten Meldung
+			# kein Leben mehr hat, zählt darum nicht mehr als nächster Feind, auch wenn er im Bild noch fällt
+			if sh is Dictionary and sh.has("hp") and int(sh.hp.get(o.fighter.id, 1)) <= 0:
+				continue
 			var r: float = o.clearance(f.position)
 			if mit:
 				var oid: String = o.fighter.id

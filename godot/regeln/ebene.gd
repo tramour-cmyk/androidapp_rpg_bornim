@@ -20,6 +20,7 @@ class Figur:
 	var p := Vector2.ZERO
 	var blick := 0.0     # Winkel in der Ebene (rad), 0 = +x
 	var k := {}     # r, laenge, achse, vorn
+	var form := {}     # Vorstoß B: Körperform (werte.json arena.form_je_art): koerper, kampf/abwehr {schild, waffe}, angriffe
 	var hoehe := 1.75
 	var angriffe: Array = []     # arena.gd angriffe_von
 	var fern := -1.0     # Schussweite, -1 keine
@@ -70,6 +71,7 @@ func neu(id: String, seite: String, key: String, p: Vector2, blick := INF, liste
 		f.hoehe = float(A["hoehe_volk"]["Mensch"])
 	else:
 		f.hoehe = float(A["hoehe_je_art"].get(form_key, A["hoehe_je_art"].get(_erstes_kit(A["hoehe_je_art"], form_key), 1.0)))
+	f.form = Arena.form_von(key)
 	f.angriffe = Arena.angriffe_von(key)
 	var fk: Variant = A["fern_je_art"].get(key, A["fern_je_art"].get(key.split(":")[0], null))
 	f.fern = -1.0 if fk == null else float(A["schussweite_je"][fk])
@@ -495,7 +497,137 @@ func angriff(f: Figur, t: Figur) -> bool:
 	drehen(f, (t.p - f.p).angle())
 	var ja := trifft(f, a, t)
 	_log("angriff", f, "ziel=%s angriff=%s treffer=%s luecke=%.2f" % [t.id, String(a["name"]).replace(" ", "_"), "ja" if ja else "nein", luecke_vorn(f, t)])
+	if fall == "kampf":     # Vorstoß B: der Schritt nennt dem Bild, wie weit die Angriffsbewegung vorstößt
+		var w: Array = wege[f.id]
+		w[w.size() - 1]["vor"] = vorstoss(f, t)
 	return ja
+
+
+# --------------------------------------------------------------------------------------------------------------- Körperform
+
+## Vorstoß B (Chef 10.12., 06:09; Emil Schritt 5, Befund a): die Kapseln [ks] der Körperform ([vor, seit, hoch, vor, seit, hoch, r] im
+## eigenen Raum, werte.json arena.form_je_art) einer Figur am Punkt [p] mit Blick [b]: [[a, b, r] …], Vector3(x, y der Ebene, Höhe)
+static func form_bei(ks: Array, p: Vector2, b: float) -> Array:
+	var u := Vector2.from_angle(b)
+	var s := Vector2(u.y, -u.x)     # eigenes +x (Bild: Basis(UP, Gier) * x) in der Ebene
+	var out := []
+	for c: Array in ks:
+		var a2 := p + u * float(c[0]) + s * float(c[1])
+		var b2 := p + u * float(c[3]) + s * float(c[4])
+		out.append([Vector3(a2.x, a2.y, float(c[2])), Vector3(b2.x, b2.y, float(c[5])), float(c[6])])
+	return out
+
+
+## kleinster Abstand zweier Strecken im Raum (Rechnung, keine Spielzahl)
+static func _strecken_raum(p1: Vector3, q1: Vector3, p2: Vector3, q2: Vector3) -> float:
+	var d1 := q1 - p1
+	var d2 := q2 - p2
+	var r := p1 - p2
+	var a := d1.dot(d1)
+	var e := d2.dot(d2)
+	var f := d2.dot(r)
+	var s := 0.0
+	var t := 0.0
+	if a <= 1e-9 and e <= 1e-9:
+		return p1.distance_to(p2)
+	if a <= 1e-9:
+		t = clampf(f / e, 0.0, 1.0)
+	else:
+		var c := d1.dot(r)
+		if e <= 1e-9:
+			s = clampf(-c / a, 0.0, 1.0)
+		else:
+			var b := d1.dot(d2)
+			var nenner := a * e - b * b
+			if nenner > 1e-9:
+				s = clampf((b * f - c * e) / nenner, 0.0, 1.0)
+			t = (b * s + f) / e
+			if t < 0.0:
+				t = 0.0
+				s = clampf(-c / a, 0.0, 1.0)
+			elif t > 1.0:
+				t = 1.0
+				s = clampf((b - c) / a, 0.0, 1.0)
+	return (p1 + d1 * s).distance_to(p2 + d2 * t)
+
+
+## kleinste Lücke zwischen den Kapseln [x] und [y] (unter 0: ineinander); INF, wenn eine Liste leer ist
+static func form_luecke(x: Array, y: Array) -> float:
+	var m := INF
+	for a: Array in x:
+		for b: Array in y:
+			m = minf(m, _strecken_raum(a[0], a[1], b[0], b[1]) - float(a[2]) - float(b[2]))
+	return m
+
+
+## wohin [f] im Bild schaut: Gegner ihr Blick, Held und Gefährten zum nächsten stehenden Feind (wie blicke_jetzt)
+func _bild_blick(f: Figur) -> float:
+	if f.seite == "PARTY":
+		var nf := _naechster_am_rand(f)
+		if nf != null:
+			return (nf.p - f.p).angle()
+	return f.blick
+
+
+## Vorstoß B (Chef 10.12., 06:09: die Ebene rechnet den Vorstoß, „Spitze am Körper, nicht im Schild“; vorher rechnete das Bild:
+## figur.gd _vorstoss mit hieb_plan). [f] steht zum Ziel [t] gedreht. Je Angriffsbewegung von [f] (form.angriffe) zwei Weiten in m in
+## Blickrichtung, [Treffer, daneben]: so weit rückt er im Angriff vor, bis seine Spitze (Klinge, Zähne) arena.vorstoss „tief“ im
+## Körper des Ziels ist (daneben: „daneben“ davor); von dort so weit zurück, bis sein Leib „luft“ vor Körper, Schild und (beim Biss)
+## Waffe des Ziels bleibt und die Spitze „luft“ vor Schild und Waffe; nie in andere Figuren, der eigene Punkt bleibt vor dem Umriss
+## des Ziels, höchstens max_m. Wer sich nicht absetzt (Untote, Krogg), stößt nicht vor. Der Punkt der Figur bleibt.
+## Schild und Waffe des Ziels in der Haltung „abwehr“ (wer einen Schild führt, stößt ihn vor), sonst „kampf“
+func vorstoss(f: Figur, t: Figur) -> Dictionary:
+	var out := {}
+	var V: Dictionary = W().get("vorstoss", {})
+	if V.is_empty() or f.form.is_empty() or t.form.is_empty() or not f.setzt_ab:
+		return out
+	var u := Vector2.from_angle(f.blick)
+	var tb := _bild_blick(t)
+	var leib_t := form_bei(t.form.get("koerper", []), t.p, tb)
+	if leib_t.is_empty():
+		return out
+	var halt: Dictionary = t.form.get("abwehr", t.form.get("kampf", {}))
+	var kt := kapsel_bei(t, t.p, tb)
+	var max_m := float(V["max_m"])
+	var fein := float(V["suche_m"])
+	for hn: String in f.form.get("angriffe", {}):
+		var a: Dictionary = f.form["angriffe"][hn]
+		var biss := bool(a.get("biss", false))
+		var R: Dictionary = V["biss" if biss else "hieb"]
+		var hind := form_bei((halt.get("schild", []) as Array) + ((halt.get("waffe", []) as Array) if biss else []), t.p, tb)
+		var luft := float(R["luft"])
+		var paar := []
+		for daneben: bool in [false, true]:
+			var soll := -float(R["tief"])
+			if daneben:
+				soll = float(R["daneben_klein"]) if biss and f.hoehe < float(R["klein_m"]) else float(R["daneben"])
+			var w := 0.0
+			var best := 0.0
+			var best_l := INF
+			var da := false
+			while w <= max_m + GLEICH:
+				var l := form_luecke(form_bei(a["spitze"], f.p + u * w, f.blick), leib_t)
+				if l < best_l:
+					best_l = l
+					best = w
+				if l <= soll:
+					da = true
+					break
+				w += fein
+			if not da:
+				w = best
+			while w > GLEICH:
+				var q := f.p + u * w
+				var leib := form_bei(a.get("leib", []), q, f.blick)
+				var spitze := form_bei(a["spitze"], q, f.blick)
+				var k := kapsel_bei(f, q, f.blick)
+				if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and frei_fuer(f, k, [t]) \
+						and Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]):
+					break
+				w -= fein
+			paar.append(snappedf(maxf(w, 0.0), 0.01))
+		out[hn] = paar
+	return out
 
 
 ## Absetzen (Regelseite 5): absetzen_schritte rückwärts vom Feind [von] weg, sonst schräg rückwärts (Arena.SCHRAEG_GRAD), Blick zum
@@ -694,9 +826,7 @@ func _sync() -> void:
 	for x: Variant in mars.all:
 		if not x.standing():
 			continue
-		var key := Arena.modell(x)
-		if key == "":
-			key = "held:FIGHTER:longsword" if x.monster == null else ""
+		var key := _modell_key(x)
 		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
@@ -929,6 +1059,41 @@ func _naechster_am_rand(f: Figur) -> Figur:
 				best = d
 				t = g
 	return t
+
+
+## Vorstoß B (Chef 10.12., 06:09): ein Nahangriff von [x] auf [ziel] ohne Zug der Ebene (Kerbensystem: der Schlag kommt als
+## Würfelmeldung; Arten, die in den Regeln schießen und im Bild beißen). mars.gd _say schreibt das Ergebnis als „schlag“ in die
+## Meldung: {p: Punkt, b: Blick zum Ziel, vor: vorstoss()}; das Bild spielt den Angriff dort (vorher baute es den Schritt selbst).
+## Leer, wenn die Ebene den Angriff schon als Schritt führt (zug). Der Blick der Figur in den Regeln bleibt
+func schlag(x: RefCounted, ziel: RefCounted) -> Dictionary:
+	_faden_schutz.lock()
+	var erg := _schlag_in(x, ziel)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
+	if x == null or ziel == null:
+		return {}
+	_sync()
+	var f := finde(x.id)
+	if f == null or (wege.get(f.id, []) as Array).any(func(st: Dictionary) -> bool: return String(st["h"]) == "angriff"):
+		return {}
+	var t := finde(ziel.id)
+	if t == null:     # der Schlag hat das Ziel schon gefällt: seine Form am letzten Punkt
+		t = neu(ziel.id, ziel.side, _modell_key(ziel), Arena.punkt(mars, ziel), float(blicke.get(ziel.id, Arena.start_blick(mars, ziel))), [])
+	var b0 := f.blick
+	f.blick = (t.p - f.p).angle() if f.p.distance_to(t.p) > GLEICH else b0
+	var erg := {"p": f.p, "b": f.blick, "vor": vorstoss(f, t)}
+	f.blick = b0
+	return erg
+
+
+func _modell_key(x: Variant) -> String:
+	var key := Arena.modell(x)
+	if key == "":
+		key = "held:FIGHTER:longsword" if x.monster == null else ""
+	return key
 
 
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?

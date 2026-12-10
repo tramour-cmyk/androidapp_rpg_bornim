@@ -382,7 +382,9 @@
     "loesen_schritte": 1,
     "_drehen": "Vorschlag 2188.2, Leitung entscheidet (Regelseite 4): Drehen kostet je angefangene 90 Grad so viele Schritte vom Weg des Zugs (kreis: Menschengestalt, kapsel: Länge über 0); eine Kapsel dreht nur, wo jede Zwischenstellung in Stufen von pruef_grad frei ist (Anstoßen langer Kapseln), sonst bleibt der Blick",
     "drehen": {"schritte_je_90": {"kreis": 0, "kapsel": 1}, "pruef_grad": 15},
-    "fern_je_art": {"soeldner:ROGUE:shortbow": "shortbow", "held:ROGUE:shortbow": "shortbow", "Riesenspinne": "giant_spider_netz", "Goblin-Späher": "goblin_archer", "Goblin-Schamane": "goblin_shaman", "Säureschnecke": "ochre_jelly_saeure"}
+    "fern_je_art": {"soeldner:ROGUE:shortbow": "shortbow", "held:ROGUE:shortbow": "shortbow", "Riesenspinne": "giant_spider_netz", "Goblin-Späher": "goblin_archer", "Goblin-Schamane": "goblin_shaman", "Säureschnecke": "ochre_jelly_saeure"},
+    "_vorstoss": "Vorstoß B (Chef 10.12., 06:09: die Ebene rechnet den Vorstoß aus der Körperform, ebene.gd vorstoss): Zahlen unverändert aus figur.gd übernommen, wo sie bis 10.12. im Code standen (max_m VORSTOSS_MAX; biss: tief BISS_TIEF, luft BISS_LUFT, daneben VERFEHLT_M, daneben_klein BISS_DANEBEN für Beißer unter klein_m BISS_KLEIN_M Höhe; hieb: tief HIEB_TIEF, luft HIEB_KOERPER_LUFT, daneben VERFEHLT_M); suche_m ist die Schrittweite der Suche (Rechengenauigkeit)",
+    "vorstoss": {"max_m": 1.0, "suche_m": 0.02, "biss": {"tief": 0.01, "luft": 0.05, "daneben": 0.3, "daneben_klein": 0.12, "klein_m": 0.7}, "hieb": {"tief": 0.02, "luft": 0.02, "daneben": 0.3}}
   },
 
   "merkmale": {
