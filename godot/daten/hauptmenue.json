@@ -1,0 +1,20 @@
+{
+  "_hinweis": "292.4 Hauptmenü am Feuer (Chef 10.12., 11:28: „Lagerfeuer, Ausrichtung, sonst das passt alles. Aber vielleicht nicht gar so heftig atmen“). Meter im Bild der vier Helden, Grad, Anteile. Gelesen von skripte/hauptmenue_feuer.gd.",
+  "an": true,
+  "hoehe_dp": {"neu": 330, "stand": 268, "test": 237},
+  "kamera": {"fov": 30.0, "pos": [0.0, 1.35, 6.0], "neigung": -7.0},
+  "umgebung": {"farbe": [0.10, 0.12, 0.19], "kraft": 0.55},
+  "mond": {"farbe": [0.55, 0.65, 0.95], "kraft": 0.35, "richtung": [-35.0, 160.0, 0.0]},
+  "feuer": {"mitte": [0.0, 0.0, 0.55], "lagen": ["Flames", "Glow", "Embers"], "gross": 0.8, "menge": 1.0, "versatz": [0.0, 0.02, 0.0]},
+  "licht": {"hoehe": [0.0, 0.6, 0.1], "farbe": [1.0, 0.58, 0.26], "kraft": 2.6, "reich": 6.0, "abfall": 0.9, "flackern": [0.8, 1.15], "takt_s": [0.06, 0.16]},
+  "boden": {"groesse": 8.0, "weit": 1.9, "farbe": [0.15, 0.12, 0.09]},
+  "scheite": {"zahl": 5, "kreis": 0.14, "laenge": 0.55, "steine": 9, "steinkreis": 0.34},
+  "helden": [
+    {"pos": [-0.95, 0.0, 0.75], "zum_feuer": 0.6, "kopf_zurueck": 0.33},
+    {"pos": [-0.4, 0.0, -0.05], "zum_feuer": 0.6, "kopf_zurueck": 0.33},
+    {"pos": [0.4, 0.0, -0.05], "zum_feuer": 0.6, "kopf_zurueck": 0.33},
+    {"pos": [0.95, 0.0, 0.75], "zum_feuer": 0.3, "kopf_zurueck": 0.75}
+  ],
+  "atem_tempo": 0.55,
+  "klang": {"schleife": "crackle", "pegel": 0.45}
+}

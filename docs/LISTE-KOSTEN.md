@@ -1,19 +1,19 @@
 # Kosten je Bereich, Tag und Woche (651)
 
-Erzeugt 10.12., 12:43 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
+Erzeugt 10.12., 13:05 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
 
-**Gebucht:** 22.333 $ in 2660 Sitzungen · **über Commits zugeordnet:** 21.667 $ (97 %), davon 1.501 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 0 Ford-Sitzungen ohne Commit mit Sitzungszeile, 0,00 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 123 Sitzungen, 666 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.
+**Gebucht:** 22.347 $ in 2661 Sitzungen · **über Commits zugeordnet:** 21.681 $ (97 %), davon 1.501 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 0 Ford-Sitzungen ohne Commit mit Sitzungszeile, 0,00 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 123 Sitzungen, 666 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.
 
 ## Je Bereich und Teilbereich
 
 | Bereich | geschätzt | Anteil | laut Liste |
 |---|---|---|---|
-| **E Entwicklung** | **14.086 $** | **65 %** | 12.456 $ |
+| **E Entwicklung** | **14.100 $** | **65 %** | 12.456 $ |
 | E Welt (Orte, Dorf, Wald, Höhle, Innenräume, Karten) | 1.053 $ | 5 % | 669 $ |
 | E Figuren (Leute, Held, Monster, Tiere, Bewegungen) | 2.870 $ | 13 % | 2.519 $ |
 | E Kampf (MARS, Kampfort, Einbau der Regeln) | 5.431 $ | 25 % | 5.012 $ |
 | E Klang (Musik, Geräusche) | 140 $ | 1 % | 84,13 $ |
-| E Oberfläche (Menüs, Fenster, Bedienung, Schrift) | 846 $ | 4 % | 535 $ |
+| E Oberfläche (Menüs, Fenster, Bedienung, Schrift) | 860 $ | 4 % | 535 $ |
 | E Technik (Godot, Umzug, Build, Speichern, Werkzeuge der Teams) | 3.677 $ | 17 % | 3.557 $ |
 | E Kataloge (Figuren-, Gegenstandskatalog, erzeugte Seiten) | 68,70 $ | 0 % | 80,50 $ |
 | **G Gestaltung** | **974 $** | **4 %** | 893 $ |
@@ -37,7 +37,7 @@ Erzeugt 10.12., 12:43 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 
 | Woche | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| 07.12.–13.12. | 697 $ | 12,32 $ | 58,71 $ | 67,80 $ | 12,10 $ | **865 $** | 709 $ (82 %) | 58,71 $ (7 %) | 79,90 $ (9 %) |
+| 07.12.–13.12. | 711 $ | 12,32 $ | 58,71 $ | 67,80 $ | 12,10 $ | **879 $** | 723 $ (82 %) | 58,71 $ (7 %) | 79,90 $ (9 %) |
 | 30.11.–06.12. | 1.625 $ | 22,65 $ | 8,06 $ | 432 $ | 11,17 $ | **2.110 $** | 1.647 $ (78 %) | 8,06 $ (0 %) | 444 $ (21 %) |
 | 23.11.–29.11. | 1.102 $ | 18,30 $ | 13,93 $ | 704 $ | 14,00 $ | **1.908 $** | 1.120 $ (59 %) | 13,93 $ (1 %) | 718 $ (38 %) |
 | 16.11.–22.11. | 1.340 $ | 176 $ | 38,38 $ | 1.880 $ | 41,32 $ | **3.493 $** | 1.516 $ (43 %) | 38,38 $ (1 %) | 1.922 $ (55 %) |
@@ -67,7 +67,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 
 | Tag | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| Do 10.12. | 109 $ | 0,00 $ | 0,00 $ | 0,00 $ | 0,00 $ | **109 $** | 109 $ (100 %) | 0,00 $ (0 %) | 0,00 $ (0 %) |
+| Do 10.12. | 122 $ | 0,00 $ | 0,00 $ | 0,00 $ | 0,00 $ | **122 $** | 122 $ (100 %) | 0,00 $ (0 %) | 0,00 $ (0 %) |
 | Mi 09.12. | 224 $ | 6,58 $ | 10,68 $ | 30,00 $ | 9,93 $ | **293 $** | 231 $ (79 %) | 10,68 $ (4 %) | 39,93 $ (14 %) |
 | Di 08.12. | 202 $ | 5,73 $ | 29,76 $ | 14,17 $ | 2,17 $ | **259 $** | 208 $ (80 %) | 29,76 $ (11 %) | 16,34 $ (6 %) |
 | Mo 07.12. | 162 $ | 0,00 $ | 18,27 $ | 23,63 $ | 0,00 $ | **204 $** | 162 $ (79 %) | 18,27 $ (9 %) | 23,63 $ (12 %) |
@@ -121,7 +121,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 | Mo 19.10. | 123 $ | 41,61 $ | 6,19 $ | 31,06 $ | 6,79 $ | **212 $** | 165 $ (78 %) | 6,19 $ (3 %) | 37,85 $ (18 %) |
 | So 18.10. | 0,00 $ | 1,14 $ | 0,57 $ | 1,71 $ | 0,57 $ | **4,00 $** | 1,14 $ (29 %) | 0,57 $ (14 %) | 2,29 $ (57 %) |
 
-## Vorgänge ohne Betrag in der Liste, geschätzt (1060 Vorgänge, 3.524 $)
+## Vorgänge ohne Betrag in der Liste, geschätzt (1060 Vorgänge, 3.538 $)
 
 | Vorgang | Bereich | geschätzt | Titel |
 |---|---|---|---|
@@ -145,17 +145,17 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 | 493 | E Kampf | 17,43 $ | Kampforte Wald: Waldrand, Teich, Baum, Felsen, Steinkreis (Orte O9; Wo |
 | 574 | E Technik | 14,76 $ | Laufprotokoll Build 257 (Handy): „Lambda capture … was freed“ dreimal, |
 | 644a | E Kampf | 14,42 $ | Rückfrage: Mindeststufe zum Tragen, Stärke je Gegenstandsstufe, Abstan |
+| 292.4 | G Stil | 14,33 $ | Hauptmenü B am Feuer: Feuerlicht, Animation, Klang (aus 292.3 zurückge |
 | 277 | B Abläufe | 14,31 $ | Bilder der Chefsache gehen beim Push von selbst nach Telegram (Chef 21 |
 | 296.3 | E Kampf | 13,90 $ | MARS-Schmuck: Todesschrei, Flucht/Zerfall, Zustände gezeichnet, Sieger |
 | 24 | E Oberfläche | 13,61 $ | Animationen fehlen nach Start/Kartenwechsel; Zwischenbildschirm für Or |
 | 1146 | B Abläufe | 13,60 $ | Von Jerry (1025): probelauf.py zählt auch ein Testprogramm ohne Bildbe |
-| 560 | E Figuren | 12,95 $ | Monster auf der Karte drehen sich zum Helden, wenn sie ihn wahrnehmen, |
 
 Weitere 1035 unter 25 Plätzen; ganz ohne Commit und ohne Betrag: 260 Zeilen.
 
 ## Abgleich Liste gegen Schätzung (größte Abweichungen)
 
-Liste 21.942 $, gebucht 22.333 $: die Liste bucht eine Sitzung auf die Vorgänge ihres Titels (mehrere zu gleichen Teilen), die Schätzung nach Commits; Beträge aus der Zeit vor `KOSTEN-GEBUCHT.tsv` oder doppelt gebuchte erscheinen nur in der Liste.
+Liste 21.942 $, gebucht 22.347 $: die Liste bucht eine Sitzung auf die Vorgänge ihres Titels (mehrere zu gleichen Teilen), die Schätzung nach Commits; Beträge aus der Zeit vor `KOSTEN-GEBUCHT.tsv` oder doppelt gebuchte erscheinen nur in der Liste.
 
 | Vorgang | Liste | geschätzt | Liste minus Schätzung |
 |---|---|---|---|
