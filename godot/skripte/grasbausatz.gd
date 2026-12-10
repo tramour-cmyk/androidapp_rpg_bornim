@@ -61,7 +61,20 @@ static func stoff(vorlage: String) -> ShaderMaterial:
 		if c is Color: m.set_shader_parameter(k, Color.from_hsv((c as Color).h, (c as Color).s * SATT, (c as Color).v * HELL, (c as Color).a))
 	for k in ["tip_emission", "emission"]:
 		if m.get_shader_parameter(k) != null: m.set_shader_parameter(k, 0.0)
+	m.shader = heil(m.shader)
 	return m
+
+# Fund 4.3 (Xanthippe 10.12.): weiße Scheibe bei Morwen. Im Gras des Kits wird v_h zwischen den Ecken knapp unter 0; pow(v_h, …)
+# ist dann NaN, der Bildpunkt ungültig, und das Glühen (licht.gd 1270) bläst ihn im Renderer Forward+ zur blinkenden Scheibe auf.
+# Das Kit bleibt unberührt (Lizenz, nur im Bau); wir nehmen seinen Shader mit v_h nicht unter 0, wie korn_shader in gebiet.gd.
+static var _heil := {}
+static func heil(sh: Shader) -> Shader:
+	if sh == null or not sh.code.contains("pow(v_h,"): return sh
+	if not _heil.has(sh.resource_path):
+		var neu := Shader.new()
+		neu.code = sh.code.replace("pow(v_h,", "pow(max(v_h, 0.0),")
+		_heil[sh.resource_path] = neu
+	return _heil[sh.resource_path]
 
 static func netz(name: String) -> Mesh:
 	var p := KIT + "meshes/%s.res" % name

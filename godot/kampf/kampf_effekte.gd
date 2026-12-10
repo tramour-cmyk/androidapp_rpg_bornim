@@ -24,12 +24,12 @@ static func da_staub() -> bool:
 	return an and Grafik.kits() and ResourceLoader.exists(STAUB)
 
 ## Bodennebel um die Kamera (der Shader legt die Lagen selbst um sie), Lagen bis `hoch` m über dem Boden
-static func nebel(eltern: Node3D, hoch := 1.0, dichte := 0.55) -> MeshInstance3D:
+static func nebel(eltern: Node3D, hoch := 1.0, dichte := 0.55, lagen := NEBEL_LAGEN) -> MeshInstance3D:
 	if not da_nebel():
 		return null
 	var ecken := PackedVector3Array()
-	for i in NEBEL_LAGEN:
-		var y := float(i) / float(NEBEL_LAGEN - 1)
+	for i in lagen:
+		var y := float(i) / float(lagen - 1)
 		ecken.append_array([Vector3(-1, y, -1), Vector3(1, y, -1), Vector3(-1, y, 1), Vector3(1, y, 1)])
 	var verts := PackedVector3Array()
 	var uv := PackedVector2Array()
