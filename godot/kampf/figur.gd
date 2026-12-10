@@ -450,6 +450,36 @@ const KAMPF_BEW := "res://daten/kampf-bewegungen.bin"
 const KAMPF_SCHLEIFEN := ["Kampfstehen", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards"]
 ## 406: was held_kampf.py zu den Bewegungen misst (Tempo von Gehen und Rennen, Griff von Schild und Schwert, Aufschlag)
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
+## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
+const STURZ_BEW := "res://daten/sturz-bewegungen.bin"
+## 438a (Chef 02.11., 14:49: beide „sind in der Lage, mit ihren Waffen beim Aufstehen sich durch das rechte Bein zu stechen“; die
+## Korrektur zur Laufzeit von damals sprang bis 13 cm in einem Bild): je Sturzbewegung und Bild eine kleine Drehung für Oberarm,
+## Unterarm und Hand beider Seiten, vorab gerechnet und geglättet (tests/sturz_rechnen_438a.gd), hier beim Laden in die Bewegung
+## geschrieben; zur Laufzeit rechnet nichts. Ob es stimmt, misst tests/sturz_frei_438a.gd an der Haut.
+const STURZ_FREI := "res://regeln/sturz_frei.json"
+static var sturz_frei: Dictionary = {}
+static var sturz_frei_fps := 30.0
+static var sturz_roh := false     # nur das Werkzeug: Bewegungen ohne die Drehungen laden
+
+## schreibt die Drehungen [d] = {Knochen: [[x, y, z, w] je Bild]} hinter die Schlüssel der Bewegung [an] (Schlüssel mal Drehung)
+static func mit_delta(an: Animation, d: Dictionary, fps: float) -> void:
+	for t in an.get_track_count():
+		if an.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bn := String(an.track_get_path(t)).get_slice(":", 1)
+		if not d.has(bn):
+			continue
+		var reihe: Array = d[bn]
+		if reihe.is_empty():
+			continue
+		for i in an.track_get_key_count(t):
+			var x: float = an.track_get_key_time(t, i) * fps
+			var i0 := clampi(int(floor(x)), 0, reihe.size() - 1)
+			var i1 := mini(i0 + 1, reihe.size() - 1)
+			var a: Array = reihe[i0]
+			var b: Array = reihe[i1]
+			var q := Quaternion(a[0], a[1], a[2], a[3]).slerp(Quaternion(b[0], b[1], b[2], b[3]), clampf(x - i0, 0.0, 1.0))
+			an.track_set_key_value(t, i, (an.track_get_key_value(t, i) as Quaternion) * q)
 var kauf := false
 var ss_f := 1.0      # 406: Größe des Kaufkörpers gegen das Gerüst der Bewegungen (Tempo)
 static var kampf_bew: Array = []     # [Animation, Name] je Bewegung, einmal geladen
@@ -471,18 +501,26 @@ func _kaufheld() -> Node3D:
 	if anim == null or sk == null:
 		return m
 	if kampf_bew.is_empty():
-		var sc := Gebiet.lade_glb(KAMPF_BEW)
-		var ap0 := _find(sc, "AnimationPlayer") as AnimationPlayer
-		if ap0:
-			for n in ap0.get_animation_list():
-				kampf_bew.append([ap0.get_animation(n).duplicate(true), String(n)])
-		sc.free()
+		for datei: String in [KAMPF_BEW, STURZ_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py)
+			if not FileAccess.file_exists(datei):
+				continue
+			var sc := Gebiet.lade_glb(datei)
+			var ap0 := _find(sc, "AnimationPlayer") as AnimationPlayer
+			if ap0:
+				for n in ap0.get_animation_list():
+					kampf_bew.append([ap0.get_animation(n).duplicate(true), String(n)])
+			sc.free()
 	var f := sk.get_bone_rest(sk.find_bone("pelvis")).origin.length() / HeldFigur.bew_becken
 	ss_f = f
 	if kampf_info.is_empty() and FileAccess.file_exists(KAMPF_INFO):
 		var j = JSON.parse_string(FileAccess.get_file_as_string(KAMPF_INFO))
 		if j is Dictionary:
 			kampf_info = j
+	if sturz_frei.is_empty() and FileAccess.file_exists(STURZ_FREI):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(STURZ_FREI))
+		if j is Dictionary:
+			sturz_frei = j.get("bewegungen", {})
+			sturz_frei_fps = float(j.get("fps", 30.0))
 	var pfad := str(HeldFigur._pfad(m, sk))
 	var lib := anim.get_animation_library("")
 	for e in kampf_bew:
@@ -496,6 +534,8 @@ func _kaufheld() -> Node3D:
 			elif ty == Animation.TYPE_POSITION_3D:
 				for i in an.track_get_key_count(t): an.track_set_key_value(t, i, an.track_get_key_value(t, i) * f)
 		an.loop_mode = Animation.LOOP_LINEAR if e[1] in KAMPF_SCHLEIFEN else Animation.LOOP_NONE
+		if sturz_frei.has(e[1]) and not sturz_roh:
+			mit_delta(an, sturz_frei[e[1]], float(sturz_frei_fps))
 		if lib.has_animation(e[1]):
 			lib.remove_animation(e[1])
 		lib.add_animation(e[1], an)

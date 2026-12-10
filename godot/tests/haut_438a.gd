@@ -1,0 +1,134 @@
+# 438a: Haut einer Figur von Hand gerechnet (wie durchstich_1631), für sturz_frei_438a (Messung) und sturz_rechnen_438a (Werkzeug)
+extends RefCounted
+
+
+## Kanten eines Netzes als Streckenpaare im Raum [rel]; jede Kante einmal
+static func kanten(mesh: Mesh, rel: Transform3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var gesehen := {}
+	for s in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(s)
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var ix = a[Mesh.ARRAY_INDEX]
+		if ix == null:
+			ix = PackedInt32Array(range(vs.size()))
+		for k in range(0, ix.size(), 3):
+			for e in 3:
+				var p := vs[ix[k + e]]
+				var q := vs[ix[k + (e + 1) % 3]]
+				var key := [p.snapped(Vector3.ONE * 0.001), q.snapped(Vector3.ONE * 0.001)]
+				if key[0] > key[1]:
+					key = [key[1], key[0]]
+				if gesehen.has(key):
+					continue
+				gesehen[key] = true
+				out.append(rel * p)
+				out.append(rel * q)
+	return out
+
+
+## Haut der Figur: Ecken, Dreiecke, je Ecke der Knochen mit dem größten Gewicht und der Name des Netzes, Bindungen je Netz
+static func sammle(sk: Skeleton3D) -> Dictionary:
+	var V := PackedVector3Array()
+	var tri := PackedInt32Array()
+	var knochen := PackedStringArray()
+	var name := PackedStringArray()
+	var teile := []
+	for me_ in sk.find_children("*", "MeshInstance3D", true, false):
+		var me := me_ as MeshInstance3D
+		if me.skin == null or me.mesh == null or not me.is_visible_in_tree():
+			continue
+		var bb := PackedInt32Array()
+		var bp := []
+		for k in me.skin.get_bind_count():
+			var bn := me.skin.get_bind_name(k)
+			bb.append(sk.find_bone(bn) if bn != "" else me.skin.get_bind_bone(k))
+			bp.append(me.skin.get_bind_pose(k))
+		for s in me.mesh.get_surface_count():
+			var a := me.mesh.surface_get_arrays(s)
+			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var bs = a[Mesh.ARRAY_BONES]
+			var ws = a[Mesh.ARRAY_WEIGHTS]
+			var ix = a[Mesh.ARRAY_INDEX]
+			if vs.is_empty() or bs == null or ws == null:
+				continue
+			if ix == null:
+				ix = PackedInt32Array(range(vs.size()))
+			var formen := me.mesh.surface_get_blend_shape_arrays(s)
+			if not formen.is_empty():
+				vs = vs.duplicate()
+				var basis_v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				for fi in formen.size():
+					var w := me.get_blend_shape_value(fi)
+					if absf(w) < 0.001:
+						continue
+					var fv: PackedVector3Array = formen[fi][Mesh.ARRAY_VERTEX]
+					for i in vs.size():
+						vs[i] += (fv[i] - basis_v[i]) * w
+			var n: int = bs.size() / vs.size()
+			var b0 := V.size()
+			V.append_array(vs)
+			for i in vs.size():
+				var best := 0
+				for k in n:
+					if ws[i * n + k] > ws[i * n + best]:
+						best = k
+				var bi: int = bb[bs[i * n + best]]
+				knochen.append(sk.get_bone_name(bi) if bi >= 0 else "")
+				name.append(String(me.name))
+			for k in ix.size():
+				tri.append(b0 + ix[k])
+			teile.append([b0, vs.size(), bs, ws, n, bb, bp])
+	return {"V": V, "tri": tri, "knochen": knochen, "name": name, "teile": teile}
+
+
+## Ecken in der Pose [posen] (Knochen im Raum des Gerüsts)
+static func haut(netz: Dictionary, posen: Array) -> PackedVector3Array:
+	var V0: PackedVector3Array = netz["V"]
+	var V := PackedVector3Array()
+	V.resize(V0.size())
+	for tl in netz["teile"]:
+		var b0: int = tl[0]
+		var anz: int = tl[1]
+		var bs = tl[2]
+		var ws = tl[3]
+		var n: int = tl[4]
+		var bb: PackedInt32Array = tl[5]
+		var bp: Array = tl[6]
+		var M := []
+		for k in bb.size():
+			M.append((posen[bb[k]] as Transform3D) * (bp[k] as Transform3D) if bb[k] >= 0 else Transform3D.IDENTITY)
+		for i in anz:
+			var p := Vector3.ZERO
+			var v := V0[b0 + i]
+			for k in n:
+				var w: float = ws[i * n + k]
+				if w <= 0.0:
+					continue
+				p += ((M[bs[i * n + k]] as Transform3D) * v) * w
+			V[b0 + i] = p
+	return V
+
+
+## Waffe und Schild in den Händen: [was, Anhänger, Kanten im Raum des Anhängers, Knochen der Seite, die nicht zählen, Seite]
+static func waffen(f: Node, sk: Skeleton3D) -> Array:
+	var out := []
+	for at_ in f.find_children("*", "BoneAttachment3D", true, false):
+		var at := at_ as BoneAttachment3D
+		var bn := sk.get_bone_name(at.bone_idx)
+		if not (bn.begins_with("hand") or bn.begins_with("lowerarm")):
+			continue     # Haar und Bart hängen am Kopf
+		var seg := PackedVector3Array()
+		for mm_ in at.find_children("*", "MeshInstance3D", true, false):
+			var mm := mm_ as MeshInstance3D
+			if mm.mesh == null or not mm.is_visible_in_tree():
+				continue
+			seg.append_array(kanten(mm.mesh, at.global_transform.affine_inverse() * mm.global_transform))
+		if seg.is_empty():
+			continue
+		var was := String(at.get_meta("was", at.name))
+		var frei := ["hand", "thumb", "index", "middle", "ring", "pinky"]
+		if was.contains("shield") or bn.begins_with("lowerarm"):
+			frei.append("lowerarm")
+		out.append([was, at, seg, frei, "_l" if bn.ends_with("_l") else "_r"])
+	return out
