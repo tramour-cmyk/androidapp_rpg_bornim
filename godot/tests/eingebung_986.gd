@@ -119,11 +119,12 @@ func _lauf() -> void:
 		a = await _kampf("WOLVES", sp)
 		m = a.kampf.mars
 		m.schwaeche_gesagt["wolf|feuer"] = true
+		m.schwaeche_gesagt["gegen|stirge"] = true     # Gegenwirkung, wird nicht gelernt
 		m.outcome = runde[0]
 		a.kampf._merke_wissen()
 		a.kampf._merke_wissen()     # zweimal (Nochmal, Zurück) zählt einmal
 		var soll: Array = runde[1]
-		var ok: bool = soll.all(func(k): return sp.has(k)) and (runde[0] == "WON" or not sp.has("besiegt:wolf")) and not sp.has("gelernt:wolf|feuer#3")
+		var ok: bool = soll.all(func(k): return sp.has(k)) and (runde[0] == "WON" or not sp.has("besiegt:wolf")) and not sp.has("gelernt:wolf|feuer#3") and not sp.keys().any(func(k): return str(k).begins_with("gelernt:gegen"))
 		print("Kampf merkt sich nach %s: %s %s" % [runde[0], sp.keys().filter(func(k): return not str(k).begins_with(Mars.GESEHEN_EINGEBUNG)), "gut" if ok else "FALSCH"])
 		gut_m = gut_m and ok
 		await _weg(a)

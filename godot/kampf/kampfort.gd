@@ -2210,6 +2210,8 @@ func _merke_wissen() -> void:
 	for art in _gegnerarten():
 		flaggen[MERK_BESIEGT + art] = true
 	for k in mars.schwaeche_gesagt:
+		if String(k).begins_with("gegen|"):     # Gegenwirkung (Blutflügler), keine Schwäche der Art
+			continue
 		var n := 1
 		while flaggen.has(MERK_GELERNT + String(k) + "#" + str(n)):
 			n += 1
