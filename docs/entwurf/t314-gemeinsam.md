@@ -29,3 +29,12 @@ Ein Weg: über Build 313 installieren; mittags am A56 im Reiter „Test“ je Ze
 - 314.7: ort=cave:2:11:RIGHT
 
 ## Ergebnis
+- 314.1 ✓
+- 314.2 ✓
+- 314.3 ✓
+- 314.4 ✓
+- 314.5 ✓
+- 314.6 ✓ („elegant ist anders, aber passt“)
+- 314.7 offen (Pico, abends)
+
+Chef 10.12., 11:38 im Chat (A56).
