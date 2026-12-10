@@ -310,6 +310,8 @@ func _gehe(x: RefCounted, nach: Vector2) -> void:
 
 ## Teil eines Stücks: [x] geht bis [nach]; ein Rest unter der Rechengenauigkeit ist kein eigenes Wegstück
 func _teil(x: RefCounted, nach: Vector2) -> void:
+	if m._ebene_an():     # 2.3 (Chef 09.12., 17:56): der Punkt eines Teilstücks ist ein Schritt der Ebene, nie ein Punkt dazwischen
+		nach = m._ebene().teil(x, nach)
 	if Arena.punkt(m, x).distance_to(nach) > Arena.GLEICH:
 		_gehe(x, nach)
 	else:
@@ -348,6 +350,9 @@ func _auf_fern(x: RefCounted, von: RefCounted) -> void:
 		d = Vector2(1.0 if x.side == "FOES" else -1.0, 0.0)
 	var r := maxf(px.distance_to(pv), vv(x, von) + nah_m(x, von) + feld_m())
 	var ziel := pv + d.normalized() * r
+	if m._ebene_an():     # 2.3 (Chef 09.12., 17:56): die Ebene geht die Schritte (frei, im Rand), das Bild spielt sie
+		_gehe(x, m._ebene().loesen(x, von, r))
+		return
 	if m._ebene_an():     # nie über den Rand (brs_kampf_478: die Fledermaus löste sich nach draußen, x 8,5 bei Rand 7, keiner erreichte sie mehr)
 		var E = m._ebene()
 		E._sync()
@@ -995,7 +1000,11 @@ func held_zug(f, p: Dictionary) -> void:
 			var d := pf - mitte
 			if d.length() < Arena.GLEICH:
 				d = Vector2(-1.0 if f.side == "PARTY" else 1.0, 0.0)
-			_gehe(f, pf + d.normalized() * feld_ebene_m())
+			if m._ebene_an():     # 2.3 (Chef 09.12., 17:56): die Ebene geht das Feld (weg vom nächsten Feind, R1), das Bild spielt es
+				m._ebene().zurueck(f, int(Arena.w()["kerbe_weg_schritte"]))
+				_gehe(f, Arena.punkt(m, f))
+			else:
+				_gehe(f, pf + d.normalized() * feld_ebene_m())
 		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
 		# 1275 (Regel 3: „außer die Haltung ist Wehr“): auch die vorgeschlagene Wehr (AUTO) schützt, nicht nur die ausdrücklich gewählte
 		_setzt_nach(f, (vorschlag_haltung(f) if h == AUTO else h) == WEHR, nahe)
@@ -1206,6 +1215,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 		bonus -= _f("ungunst")     # nach dem Prankenhieb offen
 		t.gl.offen = false
 	bonus += _zustand_treffer(f, tun == "Z_FUNKEN")
+	bonus += m.groesse_bonus(f, t)     # Größe beim Treffen (Chef 10.12., 07:38)
 	var chance := Brs.trefferchance(fw, float(t.b.abwehr), bonus)
 	var z: float = m.dice.randf()
 	if tun == "Z_FUNKEN" and m.gegner_ohne_rettung and t.side == "FOES":     # Testmenü „Rettung nie“ wie alt (Mars._brs_zauber)
@@ -1300,6 +1310,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
 	bonus += _zustand_treffer(g)
+	bonus += m.groesse_bonus(g, t)     # Größe beim Treffen (Chef 10.12., 07:38)
 	var chance := Brs.trefferchance(float(g.b.angriff), float(abw[1]), bonus)
 	var z: float = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
@@ -1428,13 +1439,24 @@ func _abbruch(g: RefCounted) -> bool:
 	return bool(g.gl.get("abgebrochen", false))
 
 
+## 2.3 „Bild rechnet nichts mehr selbst“ (Chef 09.12., 17:56: „zu Nummer 1 ja“; punkte_2147: Ratte 2 und 3 standen bei der Zielwahl 2,07
+## und 3,50 m neben ihrem Punkt): rückt [g] heran, ohne dass eine Meldung folgt (kein Angriff in Reichweite), lagen seine Schritte der
+## Ebene bis zur nächsten Meldung (Hieb des Helden). Jetzt gehen sie am Ende seines Zugs ans Bild, wie ohne Kerben (mars.gd _foe_turn)
+func _weg_melden(g: Variant) -> void:
+	if g != null and m._ebene_an() and m.ebene != null and not (m.ebene.wege as Dictionary).is_empty() and m.outcome == "ONGOING":
+		m._say("", g.id, null, 0, null, false, false, "EBENE_WEG")
+
+
 func gegner_zug() -> void:
 	ringe = 0
 	var P: Dictionary = w()["plan"]
 	var foes := gegner()
 	var leit = m.all.filter(func(x): return x.side == "FOES")[0] if not foes.is_empty() else null
 	var hetzt: bool = leit != null and leit.gl.art == "Grimmzahn" and leit.standing()
+	var davor: Variant = null
 	for g in foes:
+		_weg_melden(davor)
+		davor = g
 		var f: Variant = _ziel_von(g)
 		if f == null or m.outcome != "ONGOING":
 			return
@@ -1573,6 +1595,7 @@ func gegner_zug() -> void:
 		elif kerbe > 0 and art in w()["lauern_arten"]:     # Regel 17: übrige Kerben lauert
 			g.gl.lauert = 1
 			g.gl.kerben_bereit = kerbe
+	_weg_melden(davor)
 
 
 ## Umreißen (werte.json „merkmale“ „umreissen“; Anspringen, Chef 08.12., 22:50 „4A“): [f] liegt, sein nächster Zug hat eine Kerbe

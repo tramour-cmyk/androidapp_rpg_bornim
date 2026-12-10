@@ -94,7 +94,7 @@ Jorin sagt, selbst Goblins meiden die Steine im Süden des Waldes, und doch bren
 `[62i.ort.markt]` (Markt am Brunnen; Quelle Liska)
 Liska sagt, auf dem Markt am Brunnen gebe es frisches Obst, und die Kräuterstände röchen herrlich.
 
-**Personen** (Edrik, Kael, Dorran trifft der Held nie; sie sind dabei, weil ihre Türen im Spiel sind)
+**Personen** (Edrik und Kael trifft der Held nie; sie sind dabei, weil ihre Türen im Spiel sind)
 
 `[62i.pers.aldric]` (Quelle Rowena)
 Rowena sagt, Aldric habe Bornim durch zwei schlechte Winter geführt, aber so verzweifelt habe sie ihn nie gesehen.
@@ -144,8 +144,7 @@ Liska sagt, Edrik backe noch, aber er öffne niemandem mehr die Tür, seit die G
 `[62i.pers.kael]` (Der alte Kael; Quelle Gwenna; Spur zu Kapitel 2)
 Gwenna sagt, der alte Kael habe schon vom Grauen Propheten erzählt, als sie ein Kind war.
 
-`[62i.pers.dorran]` (Schmied Dorran; Quelle Borin)
-Borin sagt, Dorran sei für einen Menschen ein ordentlicher Schmied, nur die Griffe mache er schlecht.
+`[62i.pers.dorran]` entfällt (Chef 09.12., 22:22 über Sokrates: Borin ist der einzige Schmied, Dorran entfällt); die Zeile steht in Git.
 
 `[62i.pers.krogg]` (Quelle Jäger Garrick)
 Garrick sagt, der Bärenschrat Krogg trage den Schlüssel zu Graks Halle und hause im Ostflügel der Höhle.
@@ -193,8 +192,10 @@ Geh weiter. Ich hab in meinem Leben genug an fremde Türen klopfen hören.
 `[73b.gwenna.nacht]` (Gwenna, nur nachts; tagsüber `[41.gwenna.tuer]`)
 Nicht nachts. Nicht mehr.
 
-`[73b.dorran.nacht]` (Schmied Dorran, nur nachts; tagsüber bleibt „Das Haus von Schmied Dorran. Er ist wohl in seiner Werkstatt.“)
-Die Esse ist kalt. Komm morgen.
+`[73b.dorran.nacht]` entfällt; an 30/13 steht Borins ausgebrannte Schmiede, niemand spricht, Tag und Nacht erzählt `[504.tuer.schmiede]` (Wortlaut 1 in `karten.json`, Varianten in `STORY-VARIANTEN-K1-WALD.md`) (Chef 09.12., 22:22 über Sokrates: Borin ist der einzige Schmied, Dorran entfällt).
+Tag: Borins Schmiede. Ausgebrannt, die Tür verkohlt.
+Nacht: Die Tür ist verkohlt. Dahinter ist es still und kalt.
+Der Grund des Feuers bleibt offen (Rätsel für später, Kapitel 2).
 
 `[73b.pim.tag]` (Pims Mutter von drinnen, tagsüber; bisher „Hier wohnt Pim mit seinen Eltern. Die Tür ist verschlossen.“)
 Pim ist nicht da. Wenn du ihn am Schlagbaum siehst, schick ihn heim.
@@ -202,11 +203,11 @@ Pim ist nicht da. Wenn du ihn am Schlagbaum siehst, schick ihn heim.
 `[73b.pim.nacht]` (Pims Mutter, nachts)
 Pim schläft. Und du solltest um diese Zeit auch nicht draußen sein.
 
-`[629.sprecher]` (Homer 07.11., Vorgang 629, Chef 611: „Beim Klopfen an Türen steht nicht da, wessen Haus es ist oder wer spricht“): Jede gesprochene Zeile hinter einer Tür (im Code `voice(…)` in `Story.lockedDoor`, mit allen Wortlauten 2 und 3 in `[504.tuer.…]`) bekommt den Namen der Stimme wie jede andere gesprochene Zeile im Dorf, darum ohne Anführungszeichen. Der Name sagt zugleich, wessen Haus es ist; ein Zusatz „hinter der Tür“ entfällt, das Klopfen sagt es schon. Erzählte Zeilen (`T(…)`: Tag bei Gwenna und Dorran) bleiben ohne Namen, sie nennen das Haus selbst.
+`[629.sprecher]` (Homer 07.11., Vorgang 629, Chef 611: „Beim Klopfen an Türen steht nicht da, wessen Haus es ist oder wer spricht“): Jede gesprochene Zeile hinter einer Tür (im Code `voice(…)` in `Story.lockedDoor`, mit allen Wortlauten 2 und 3 in `[504.tuer.…]`) bekommt den Namen der Stimme wie jede andere gesprochene Zeile im Dorf, darum ohne Anführungszeichen. Der Name sagt zugleich, wessen Haus es ist; ein Zusatz „hinter der Tür“ entfällt, das Klopfen sagt es schon. Erzählte Zeilen (`T(…)`: Tag bei Gwenna, Tag und Nacht an Borins Schmiede) bleiben ohne Namen, sie nennen das Haus selbst.
 - 12/5 Bäcker Edrik — Edrik the Baker
 - 23/5 Der alte Kael — Old Kael
 - 5/14 Gwenna — Gwenna (nur nachts; tagsüber Erzähler)
-- 30/13 Schmied Dorran — Dorran the Smith (nur nachts; tagsüber Erzähler)
+- 30/13 Borins Schmiede: keine Stimme, Tag und Nacht Erzähler (vorher Schmied Dorran)
 - 13/22 Pims Mutter — Pim's Mother (Tag und Nacht)
 
 ## Südrand des Dorfes (67)

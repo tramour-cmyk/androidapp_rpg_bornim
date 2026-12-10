@@ -17,6 +17,7 @@ einschuechtern_841
 uhr_licht_555
 sicht_2124
 kampfklang_939
+figurenkatalog_442
 wildschwein_494
 klang_test
 spur_1753
@@ -129,6 +130,7 @@ ring_vergleich_557
 knopf_630
 roben_524
 klangschalter_489
+einstellungen_2924
 brs_470
 fortsetzen_1021
 versatz_1006

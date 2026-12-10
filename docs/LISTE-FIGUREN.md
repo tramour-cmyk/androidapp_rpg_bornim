@@ -27,13 +27,13 @@ Nachschlagen (70.5, Nutzer 14.10.): wie wiederkehrende Leute und einmalige Monst
 | Liska | schlank, Magd | Kopftuch | verblichenes Rot | scheu, klatschfreudig | Nicken | – | Dorf |
 | Der alte Kael | sehr alt, gebeugt | Wolldecke um die Schultern, angesengte Laterne; Familienzeichen Raute mit Balken (alte Hausmarke; dasselbe Zeichen über der Tür seines Elternhauses in Aschfurt, 6d); in Kapitel 1 steht die Laterne auf einem kniehohen Steinsockel neben seiner Tür, Zeichen in den Sockel gemeißelt, nachts schwach bernsteinfarben brennend (80, 80a) | Wolldecke | verbittert, wissend | Merkmal: Laterne heben (80) | Husten, Stock auf Holz; sitzt nach der Tempelszene vor dem Haus, dreht die Laterne, schaut nach Süden | eigenes Haus |
 
-Noch ohne Aussehen: Bäcker Edrik (verängstigt; Schlüssel `[73b.edrik]` „Ich mach nicht auf. Für niemanden.“), Schmied Dorran (arbeitsam; `[73b.dorran.nacht]` „Die Esse ist kalt. Komm morgen.“).
+Noch ohne Aussehen: Bäcker Edrik (verängstigt; Schlüssel `[73b.edrik]` „Ich mach nicht auf. Für niemanden.“). Schmied Dorran entfällt (Chef 09.12., 22:22): Borin ist der einzige Schmied, bei 30/13 steht seine ausgebrannte Schmiede.
 
 **Einmalige Monster**
 
 | Figur | Umriss, Statur | Merkmal | Farben | Charakter | Schlüssel | Ort |
 |---|---|---|---|---|---|---|
-| Krogg der Grobian (Grottenschrat) | über 2 m, zottig, schwer, lange Arme, gebeugte Schultern | Morgenstern, schwarz von altem Blut; Schlüssel am Gürtel | Fell lohfarben bis rostbraun, dunkle Mähne | dumpf, hörig | „Schlüssel gehört Krogg! Grak sagt: niemand kommt durch!“ | Höhle, Ostflügel |
+| Krogg der Grobian (Bärenschrat) | über 2 m, zottig, schwer, lange Arme, gebeugte Schultern | Morgenstern, schwarz von altem Blut; Schlüssel am Gürtel | Fell lohfarben bis rostbraun, dunkle Mähne | dumpf, hörig | „Schlüssel gehört Krogg! Grak sagt: niemand kommt durch!“ | Höhle, Ostflügel |
 | Hauptmann Grak (Hobgoblin) | größer und breiter als ein Mensch, aufrecht und gedrillt | Kriegsaxt in beiden Händen, roter Hauptmannsumhang, barhäuptig mit Haarknoten und Kriegsbemalung | Haut dunkelorange bis rotbraun, Halbplatte | grausam, gerissen | „Der Prophet zahlt in Gold für jede Seele, die ich ihm bringe.“ | Höhle, Halle im Norden |
 | Grimmzahn (Leitwolf) | Wolf, ein Fünftel größer | Narbe übers Auge, eingerissenes Ohr, rot glühende Augen | fast schwarz | herrisch | `[24.gegner.grimmzahn.2]` „Das Rudel verstummt. Grimmzahn tritt vor.“ | Tiefer Flüsterwald, Norden |
 | Der Graue Prophet | nie zu sehen | Siegel: offenes graues Auge | Grau | offen (Storyplan) | „Der Tag der Asche naht.“ (Brief) | – |

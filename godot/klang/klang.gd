@@ -892,6 +892,7 @@ func _ortsklang(dt_ms: float) -> void:
 			_fluss_bei = t
 			_fluss_weit = fluss_weit(_karte, t)
 		_schleife("fluss", "river", ziel(_fluss_weit, FLUSS_WEIT, FLUSS_NAH, FLUSS_MAX) * k, FLUSS_MAX, dt_ms, FADE_MS)
+		_irrlichter(dt_ms, k)
 	# Tropfen in der Höhle, von selbst, der erste gleich
 	if ortsart == "CAVE" and _ort_ms >= _tropfen_ms:
 		if k > 0.0:
@@ -908,6 +909,33 @@ func _ortsklang(dt_ms: float) -> void:
 				effekt(e, EREIGNIS * k)
 				_letztes = e
 		_ereignis_ms = _ort_ms + 12000.0 + _zufall.randf_range(0.0, 18000.0)
+
+
+## 4.3 Irrlichter (Chef 10.12., 10:48): je Irrlicht seine Schleife (unheimlich oder kalt, im Wechsel), lauter zum Irrlicht hin,
+## nur solange die Irrlichter zu sehen sind (nachts); Zahlen in daten/nachtstuecke.json „irrlichter“ „klang“
+var _irr_n := 0
+func _irrlichter(dt_ms: float, k: float) -> void:
+	var d := DorfEffekte.nachtdaten()
+	if d.is_empty() or not d["irrlichter"].has("klang"):
+		return
+	var kl: Dictionary = d["irrlichter"]["klang"]
+	var fx = DorfEffekte.jetzt
+	var liste: Array = fx.irrlichter if fx != null and is_instance_valid(fx) else []
+	var sichtbar: bool = not liste.is_empty() and fx.irr_knoten != null and fx.irr_knoten.visible
+	_irr_n = maxi(_irr_n, liste.size())
+	for i in _irr_n:
+		var soll := 0.0
+		var name := ""
+		if i < liste.size():
+			var il: Dictionary = liste[i]
+			name = String(il.get("klang", ""))
+			if sichtbar and name != "" and is_instance_valid(il["fx"]):
+				var w: Vector3 = (il["fx"] as Node3D).global_position - _held.global_position
+				soll = ziel(Vector2(w.x, w.z).length() / Karte.TS, float(kl["weit"]), float(kl["nah"]), float(kl["pegel"])) * k
+		if name == "" and _schleifen.has("irrlicht_%d" % i):
+			name = "irrlicht"
+		if name != "":
+			_schleife("irrlicht_%d" % i, name, soll, float(kl["pegel"]), dt_ms, float(kl["blende_ms"]))
 
 
 # ---------------------------------------------------------------- Kleines Leben, ferne Laute (WildSound.kt; 84, D3.15; 517)

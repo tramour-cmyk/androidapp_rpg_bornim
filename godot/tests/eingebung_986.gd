@@ -1,7 +1,7 @@
 extends SceneTree
 # 986 (Homer, STORY-BRS-KAMPF.md „Eingebungen der Ansagen (986)“): jede Ansage mit Eingebung bringt sie einmal je Spielstand gleich nach
 # ihrer Ansage (cue EINGEBUNG), das Knurren nach seiner ersten Zeile; bite und claw ohne. Dazu die Bauhinweise: (2) der von Grak gerufene
-# Goblin sagt im Bericht an; (3) Grimmzahns Leibwache sagt nie Einkreisen an, ein angreifbarer Wolf schon.
+# Goblin sagt im Bericht an; (3) Grimmzahns Leibwache sagt nie Einkreisen an, ein angreifbarer Wolf schon; (4) Gedächtnis je Held.
 # Aufruf: im Ordner godot mit -s res://tests/eingebung_986.gd
 const Aufruf = preload("res://kampf/aufruf.gd")
 const Mars = preload("res://regeln/mars.gd")
@@ -111,5 +111,23 @@ func _lauf() -> void:
 	print("Leibwache: %s, angreifbarer Wolf: %s, Einkreisen %s %s" % [wache != null, frei != null, kreis, "gut" if gut_w else "FALSCH"])
 	if not gut_w: f += 1
 	await _weg(a)
+	# (4) Gedächtnis je Held (Chef 10.12., 13:23, Karte 13:27): der Kampfort schreibt in die Flaggen des Spielstands, welche Gegnerart der
+	# Held gesehen hat; nur nach einem Sieg, wen er besiegt hat und je wirkender Schwäche „gelernt:<art>|<typ>#<n>“, einmal je Kampf
+	var sp := {}
+	var gut_m := true
+	for runde in [["LOST", ["gesehen:wolf"]], ["WON", ["gesehen:wolf", "besiegt:wolf", "gelernt:wolf|feuer#1"]], ["WON", ["gelernt:wolf|feuer#2"]]]:
+		a = await _kampf("WOLVES", sp)
+		m = a.kampf.mars
+		m.schwaeche_gesagt["wolf|feuer"] = true
+		m.schwaeche_gesagt["gegen|stirge"] = true     # Gegenwirkung, wird nicht gelernt
+		m.outcome = runde[0]
+		a.kampf._merke_wissen()
+		a.kampf._merke_wissen()     # zweimal (Nochmal, Zurück) zählt einmal
+		var soll: Array = runde[1]
+		var ok: bool = soll.all(func(k): return sp.has(k)) and (runde[0] == "WON" or not sp.has("besiegt:wolf")) and not sp.has("gelernt:wolf|feuer#3") and not sp.keys().any(func(k): return str(k).begins_with("gelernt:gegen"))
+		print("Kampf merkt sich nach %s: %s %s" % [runde[0], sp.keys().filter(func(k): return not str(k).begins_with(Mars.GESEHEN_EINGEBUNG)), "gut" if ok else "FALSCH"])
+		gut_m = gut_m and ok
+		await _weg(a)
+	if not gut_m: f += 1
 	print("EINGEBUNG986 %s" % ("ok" if f == 0 else "FEHLER %d" % f))
 	quit(f)

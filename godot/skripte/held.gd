@@ -19,6 +19,15 @@ var gang_w := 0.0                      # m/s ohne Gleiten der Paketbewegungen
 var renn_w := 0.0
 static var schnell := 1.0              # 555 Testmenue „Schnell“: Gehen und Laufen dreifach, damit das Durchspielen flott geht
 var last_faktor := 1.0                 # 2.9 Tragkraft: wer mehr traegt als seine Grenze, geht langsamer (Tragkraft.tempo; spiel.gd setzt es)
+# Chef 10.12., 06:12 („nach Last … sieht dann beim Rennen wieder aus, als würde er in Zeitlupe rennen … ich bleibe in der Luft“): die Last
+# senkte Tempo und Rennschwelle zugleich, das Rennen lief darum bis halb so schnell ab, der Flug doppelt so lang. Tragkraft.gang() (werte.json
+# tragkraft.gang) wählt, wie er unter Last läuft: „heute“ wie bisher; „tempo“ die Bewegung nach dem wahren Tempo (unter der Rennschwelle
+# ohne Last geht er, in vollem Takt); „schwer“ dazu vorgebeugt (lastbeuge.gd) und hörbarer Atem; „deckel“ die Last deckelt nur das
+# Höchsttempo, Gehen bleibt, wie es ist
+var volk_tempo := 1.0                  # Zwergengang „tempo“ (HeldFigur.gang_volk): Anteil am Tempo unterwegs, Gehen und Rennen
+static var last_gang := ""             # Film und Test: übersteuert werte.json
+var last_beuge: Lastbeuge
+static func last_art() -> String: return last_gang if last_gang != "" else Tragkraft.gang()
 var tempo_jetzt := 0.0                 # Chef 25.10., 18:20: „Übergang von Gehen zu Rennen ist zu krass“: das Tempo steigt und faellt weich
 const BESCHL := 5.0                    # m/s²: von Gehen (2,1) auf Rennen (4,3) in gut 0,4 s
 var weg: Array[Vector3] = []
@@ -75,7 +84,7 @@ func neu_figur(w: Dictionary) -> void:
 	if modell:
 		remove_child(modell)
 		modell.queue_free()
-	modell = null; anim = null; atem = null; fackel = null; flamme = null
+	modell = null; anim = null; atem = null; fackel = null; flamme = null; last_beuge = null
 	mats.clear()
 	waffengang = ""; gang_w = 0.0; renn_w = 0.0
 	wahl = w
@@ -100,6 +109,7 @@ func baue_figur() -> void:
 	for m in mats: (m as ShaderMaterial).set_shader_parameter("kette_lampe", 0.35)
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/held-info.json")) if not kauf else \
 		{"gehen_m_je_s": modell.get_meta("gehen_m_je_s"), "rennen_m_je_s": modell.get_meta("rennen_m_je_s"), "faust_L": modell.get_meta("faust_L")}
+	volk_tempo = float(HeldFigur.gang_volk_modell(String(modell.get_meta("tracht", ""))).get("tempo", 1.0)) if kauf else 1.0
 	gang = float(info.get("gehen_m_je_s", gang))
 	renn = float(info.get("rennen_m_je_s", 0.0))
 	if kauf and modell.has_meta("gang_gehen_m_je_s"):
@@ -338,6 +348,11 @@ func _process(dt: float) -> void:
 		tempo = kps * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell * last_faktor
 		# aus dem Stand mit ANLAUF los (416.4), schneller oder langsamer werden weich
 		var geh_t := karte.gehen * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell * last_faktor
+		if last_art() == "deckel":   # die Last deckelt nur das Höchsttempo: Rennen mal Faktor, Gehen bleibt (tempo_min 0,5: Rennen = Gehen)
+			var ohne := Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell
+			tempo = minf(kps, karte.laufen * last_faktor) * ohne
+			geh_t = minf(karte.gehen, karte.laufen * last_faktor) * ohne
+		tempo *= volk_tempo; geh_t *= volk_tempo
 		var ab := ABBREMS   # 416.4: langsamer werden ohne Halt (Rennen -> Gehen) gut 1 s
 		if richtung.length() <= 0.15 and weg.size() > 0:   # 416.4: vor dem Ende des Wegs langsamer
 			var bis := Vector2(weg[0].x - position.x, weg[0].z - position.z).length()
@@ -422,7 +437,11 @@ func _process(dt: float) -> void:
 		if not moving: tempo_jetzt = 0.0
 		# 1285 (Chef 15.11., 12:09: „immer im Sprint … ganz kleine Joystick-Bewegungen“, nachgestellt joystick_1285): mit „Schnell“ (555)
 		# zaehlt das Gehtempo dreifach wie oben, sonst lag schon der kleinste Ausschlag (3,2 m/s) ueber 1,45 Gehtempo und er rannte
+		# unter Last (ausser „heute“) entscheidet das wahre Tempo, ob er rennt: Schwelle ohne Last
 		var geh_t := karte.gehen * Karte.TS / karte.schritt(karte.pos_kachel(position)) * schnell * last_faktor
+		if last_art() != "heute": geh_t /= maxf(0.01, last_faktor)
+		geh_t *= volk_tempo
+		_last_haltung(dt, moving)
 		var cur := anim.current_animation
 		var paket := waffengang != "" and (cur.begins_with("Rennen_" + waffengang) or cur.begins_with("Gehen_" + waffengang))
 		var rennt := rennt_jetzt(anim, moving and renn > 0.0, tempo, soll_jetzt, geh_t, faellt, abbremsen, renn_w if paket else renn,
@@ -457,6 +476,42 @@ func _process(dt: float) -> void:
 		innen.scale = Vector3.ONE * (0.85 + 0.2 * sin(zeit * 17.0 + 1.3))
 	if fackel and traegt_fackel: richte_fackel()   # Runde 5b: erst nach dem Schritt (vorher blieb die Fackel ein Bild zurueck)
 	richte_funke(dt)   # 677
+
+# „schwer“: je weiter über der Grenze, desto tiefer vorgebeugt (auch im Stehen), im Gehen atmet er sichtbar und hörbar schwerer
+func _last_haltung(dt: float, moving: bool) -> void:
+	var schwer := last_art() == "schwer" and last_faktor < 0.999
+	if last_beuge == null:
+		if not schwer: return
+		var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
+		if sk == null: return
+		last_beuge = Lastbeuge.new()
+		sk.add_child(last_beuge)
+	var t := Tragkraft.t()
+	var tief := clampf((1.0 - last_faktor) / maxf(0.01, 1.0 - float(t.get("tempo_min", 0.5))), 0.0, 1.0) if schwer else 0.0
+	last_beuge.grad = float(t.get("beuge_grad", 0.0))
+	last_beuge.ziel = tief
+	if schwer and moving:
+		if atem != null: atem.anstrengen(float(t.get("atem_last", 0.0)) * tief)
+		# Chef 10.12., 07:33 („bei Last nehmen wir B“); damit es auf langen Wegen nicht eintönig wird: der Abstand zwischen zwei Atemzügen
+		# schwankt (keuchen_s von, bis), nach keuchen_folge Zügen eine längere Pause (keuchen_pause_s von, bis), nie dieselbe Aufnahme zweimal
+		last_atem -= dt
+		if last_atem <= 0.0:
+			var ks: Array = t.get("keuchen_s", [3.0, 3.0])
+			var kp: Array = t.get("keuchen_pause_s", ks)
+			last_zuege += 1
+			var pause := last_zuege >= int(t.get("keuchen_folge", 1000000))
+			if pause: last_zuege = 0
+			last_atem = last_zufall.randf_range(float(kp[0]), float(kp[1])) if pause else last_zufall.randf_range(float(ks[0]), float(ks[1]))
+			var kl := get_node_or_null("/root/Klang")
+			if kl and float(t.get("keuchen_pegel", 0.0)) > 0.0:
+				var id := "pant_woman" if String(wahl.get("aussehen", {}).get("geschlecht", "m")) == "w" else "pant_man"
+				var n: int = (kl.get("liste") as Dictionary).get("sfx", []).filter(func(x): return String(x).begins_with(id + "_")).size()
+				if n > 1: last_aufnahme = (last_aufnahme + last_zufall.randi_range(1, n - 1)) % n
+				kl.call("effekt", id, float(t["keuchen_pegel"]) * tief, 1.0, last_aufnahme if n > 1 else -1)
+var last_atem := 1.5
+var last_zuege := 0
+var last_aufnahme := 0
+var last_zufall := RandomNumberGenerator.new()
 
 # ---------------------------------------------------------------- Leuchtfunke (84.5)
 # 677 (Chef 08.11., 15:54, t269.15: „Benutzen aus der Tasche tut nichts“): wie alt (WorldScreen.kt 1443–1458, MapLight SPARK): der

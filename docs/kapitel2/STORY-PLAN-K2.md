@@ -150,14 +150,15 @@ Regel aus DESIGN-STIL: jede Figur an Umriss und festem Merkmal erkennbar, auch v
 - Lyra hört seine Stimme im Traum.
 - Am Steinkreis: kalte Asche, ein grauer Fetzen mit offenem Auge, Stiefelspuren nach Norden. Kein Goblin, ein Mensch.
 - Grimmzahns rot glühende Augen: nur ein Wolf, oder auch schon sein Werk?
-- Noch ohne Auftritt: Bäcker Edrik, der alte Kael, Schmied Dorran.
+- Noch ohne Auftritt: Bäcker Edrik, der alte Kael.
+- **Borins Schmiede (festgehalten, Chef 09.12., 22:22 über Sokrates):** Borin ist der einzige Schmied; Dorran entfällt. In Kapitel 1 steht bei 30/13 seine ausgebrannte Schmiede mit verkohlter Tür, darum repariert er im Gasthaus. Der Grund des Feuers ist offen und bleibt ein Rätsel (Vermutung: eine Spur zum Grauen Propheten, nicht beschlossen). In Kapitel 2 baut Borin die Schmiede mit dem Helden wieder auf; dort öffnen sich Schmieden und Runenkunde (Projektplan 3.2, `LISTE-IDEEN.md`). Der Held trägt Material bei, Einzelheiten bei der Story-Arbeit zu Kapitel 2 mit dem Chef.
 
 **Vorgaben aus den Notizen**
 
 - Stufe am Ende: 8. Ausrüstungsdeckel +2 / +3 (`DESIGN-BALANCE.md`).
 - Neue Region, Karten deutlich größer als in Kapitel 1. Ideen dort: Sumpf oder Ruinenstadt.
 - Monster auf der Liste: Banditen, Kultisten, Gnoll, Worg, Harpyie, Belebte Rüstung, Mimik, Oger, Eulenbär. Untote: Schatten, Gruft-Unhold, Irrlicht. Bosse: Banditenhauptmann, Ogerhäuptling, Gelatinewürfel.
-- Möglich: Lyra oder Garrick als Begleiter, Gesprächsoptionen nach Charisma, Schmied Dorran mit Werkstatt.
+- Möglich: Lyra oder Garrick als Begleiter, Gesprächsoptionen nach Charisma, Borins wieder aufgebaute Schmiede (siehe oben).
 
 **Fragen für unser Gespräch**
 

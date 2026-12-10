@@ -99,7 +99,7 @@ def messen(arm, netze):
     huefte = (arm.data.bones['thigh_l'].head_local.z + arm.data.bones['thigh_r'].head_local.z) / 2 - sohle
     schulter = (arm.data.bones['upperarm_l'].head_local - arm.data.bones['upperarm_r'].head_local).length
     return {'h': H, 'kopf': (scheitel - kinn) / H, 'bein': huefte / H, 'schulter': schulter, 'schulter_rel': schulter / H,
-            'sohle': sohle, 'sohle_figur': sohle}
+            'sohle': sohle, 'sohle_figur': sohle, **VO.arm_mass(arm)}
 
 
 def _loese(objs, arm):
@@ -300,8 +300,10 @@ def baue(volk, t, g, mensch):
             art, k = z['schulter']
             s_ziel = mensch['schulter'] * k if art == 'abs' else mensch['schulter_rel'] * k * h_soll
             abw.append(abs(m['schulter'] * f / s_ziel - 1))
-        print('RUNDE %s %s %s %d: Kopf 1/%.2f Bein %.3f Schulter %.3f Abweichung %s' % (volk, t, g, runde, 1 / m['kopf'], m['bein'],
-              m['schulter'] * f, ['%.3f' % a for a in abw]))
+        a_soll = VO.arm_soll(z, m, mensch)
+        if a_soll: abw.append(abs(m['arm'] / a_soll - 1))
+        print('RUNDE %s %s %s %d: Kopf 1/%.2f Bein %.3f Schulter %.3f Hand am Bein %.2f Abweichung %s' % (volk, t, g, runde, 1 / m['kopf'],
+              m['bein'], m['schulter'] * f, m['hand_am_bein'], ['%.3f' % a for a in abw]))
         if volk == 'mensch': break
         if abw and (beste is None or max(abw) < beste[0]): beste = (max(abw), dict(e))
         if not abw or max(abw) < 0.015: break
@@ -314,6 +316,7 @@ def baue(volk, t, g, mensch):
         if 'kopf' in z: e['kopf'] = min(max(e['kopf'] * (z['kopf'] / max(m['kopf'], 1e-3)) ** 1.15, 0.6), 2.2)
         if 'bein' in z: e['bein'] = min(max(e['bein'] * (z['bein'] / max(m['bein'], 1e-3)) ** 1.6, 0.3), 1.6)
         if s_ziel: e['schulter'] = min(max(e['schulter'] * (s_ziel / (m['schulter'] * f)), 0.5), 2.2)
+        VO.arm_stellen(e, m, a_soll)
     if volk == 'mensch':
         h_soll = m['h']   # der Mensch bleibt, wie er ist (Bezug)
     VO.auf_groesse(arm, alle, m['h'], m['sohle_figur'], h_soll)
@@ -333,7 +336,7 @@ def baue(volk, t, g, mensch):
                               export_vertex_color='ACTIVE')
     r = {'datei': name + '.glb', 'volk': VO.VOLKSNAME[volk], 'volk_kurz': volk, 'tracht': t, 'geschlecht': g,
          'groesse_m': round(m2['h'], 3), 'ziel_m': round(h_soll, 3), 'kopf_1_durch': round(1 / m2['kopf'], 2),
-         'bein_anteil': round(m2['bein'], 3), 'schulter_m': round(m2['schulter'], 3),
+         'bein_anteil': round(m2['bein'], 3), 'schulter_m': round(m2['schulter'], 3), 'hand_am_bein': round(m2['hand_am_bein'], 3),
          'einstellung': {k: round(v, 3) for k, v in e.items()} if volk != 'mensch' else {},
          'koerper': VO.ZIELE[volk]['koerper'], 'sitz_ecken': n_sitz}
     print('VOLKTRACHT', json.dumps(r, ensure_ascii=False))

@@ -600,6 +600,7 @@ def house(cells, style):
                 box(DORF, (cx + s * 38 - (0 if s > 0 else 30), yf - 12, zz - 2), (cx + s * 38 + (30 if s > 0 else 0), yf - 9, zz + 74), lambda p, n: sc(lin(0x5A4636), 2.6))
         if box_ok:                       # Blumenkasten, drei Arten (Chef 25.10., 08:42 und 09:06: nie alle gleich), je Haus gestreut
             kind = next(BOXN); art = kind % 3; FL = [0xC83A3A, 0xE8D8B0, 0xD8A030, 0xB04A8A, 0x8A6AC8, 0xE89A4A]
+            if BRENNT[0]: art = -1      # ausgebranntes Haus (ausgebrannt()): kein Kasten, die Zählung der anderen Häuser bleibt
             if art == 0:                 # Holzkasten, Polster aus Laub, rot, weiss, gelb
                 with use('holz'): box(DORF, (cx - 32, yf - 26, zz - 22), (cx + 32, yf - 9, zz - 8), W1)
                 with use('laub'):
@@ -619,7 +620,7 @@ def house(cells, style):
                 with use('weiss'):
                     for k in range(9):   # Blueten oben und an den Ranken
                         blob(DORF, Vector((cx - 27 + k * 6.8 + 2 * h1(k, kind, 33), yf - 22 - 4 * (k % 2), zz + 1 - 9 * (k % 3 == 2))), 3.4, lin(FL[3 + (k + kind) % 2]), sub=1, seed=k)
-            else:                        # drei Tontoepfe mit Kraeutern, weisse Bluetchen
+            elif art == 2:               # drei Tontoepfe mit Kraeutern, weisse Bluetchen
                 for k in range(3):
                     px_ = cx - 22 + k * 22; hk = 12 + 4 * h1(k, kind, 34)
                     with use('weiss'):
@@ -1025,11 +1026,63 @@ def kithaus(cells, style):
         if k == 'W': LIGHTS.append(dict(art='fenster', pos=[cx + u * 100 * s, yf - 30, 170 * s]))
     print('KITHAUS %d,%d %s Laenge %.2f vorn %s' % (c0, r0, RAUM[(dc, r1)]['id'], L, ' '.join('%s%.2f/%.2f' % (k, u, b) for u, b, k in vorn)))
     return (c0, c1, r0, r1)
+# Ausgebranntes Haus (Borins Schmiede 30/13, Chef 09.12., 22:22 und 10.12., 10:48: „natürlich muss … das Dorf in der Gebietskarte
+# ausgebrannt aussehen“; Zacharias): Feld „zustand“: „ausgebrannt“ am Haus in karten.json (Kapitel 2 baut es wieder auf). Das Haus wird
+# wie sonst gebaut, dann verkohlt: Wände nach oben schwärzer (Ruß über Tür und Fenstern), das Dach in der Mitte eingestürzt mit
+# verkohlten Sparren, drinnen Asche; Glas schwarz und ohne Schein, kein Licht an Tür und Fenstern, kein Rauch aus dem Kamin.
+ZUSTAND = {(h_['x'], h_['y']): h_.get('zustand', '') for h_ in K['haeuser']}
+DACHSTOFF = {'stroh', 'schindel', 'schindel2', 'schindel3', 'schiefer', 'schiefer2', 'ziegel', 'ziegel2', 'ziegelgrau', 'ziegelbraun'}
+def verdichten(P, behalten):
+    """nur die Flächen [behalten] (Indizes) bleiben, Punkte und Farben mit"""
+    V, C, F, UV, M, S = [], [], [], [], [], set()
+    for i in behalten:
+        n0 = len(V); f = P.F[i]
+        V += [P.V[k] for k in f]; C += [P.C[k] for k in f]; F.append(tuple(range(n0, n0 + len(f))))
+        UV.append(P.UV[i]); M.append(P.M[i])
+        if i in P.S: S.add(len(F) - 1)
+    P.V, P.C, P.F, P.UV, P.M, P.S = V, C, F, UV, M, S
+BRENNT = [False]
+def ausgebrannt(cells, st, *bau):
+    n = len(LIGHTS)
+    BRENNT[0] = True
+    try: res = house_gedreht(cells, st, *bau)
+    finally: BRENNT[0] = False
+    del LIGHTS[n:]                                              # niemand wohnt hier: kein Schein an Tür und Fenstern, kein Kaminrauch
+    xs = [v.x for v in DORF.V]; ys = [v.y for v in DORF.V]; zs = [v.z for v in DORF.V]
+    mx, my = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2; rx, ry = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
+    dach_z = min(v.z for f, m in zip(DORF.F, DORF.M) if m in DACHSTOFF for v in (DORF.V[k] for k in f)) if any(m in DACHSTOFF for m in DORF.M) else max(zs) * 0.7
+    asche = lin(0x6A625A); russ = lin(0x3A332D); holzkohle = lin(0x2E2620)
+    def kohle(c, v):
+        h = ss(40, dach_z, v.z)                                 # unten Feldstein mit Ruß, nach oben verkohlt (Stein bleibt lesbar)
+        f = 0.70 - 0.25 * h + 0.18 * (vn(v.x / 60, v.y / 60 + v.z / 45, 77) - 0.5)
+        return mixc(sc(c, max(0.2, f)), russ, 0.10 + 0.30 * h)
+    behalten = []
+    for i, (f, m) in enumerate(zip(DORF.F, DORF.M)):
+        mitte = sum((DORF.V[k] for k in f), Vector()) / len(f)
+        loch = (((mitte.x - mx) / (rx * 0.62)) ** 2 + ((mitte.y - my) / (ry * 0.85)) ** 2) < 1.0 + 0.35 * (vn(mitte.x / 70, mitte.y / 70, 78) - 0.5)
+        if m in DACHSTOFF and loch: continue                    # eingestürzt
+        behalten.append(i)
+        for k in f: DORF.C[k] = kohle(DORF.C[k], DORF.V[k])
+    verdichten(DORF, behalten)
+    for f, uv, m in zip(GLAS.F, GLAS.UV, GLAS.M):               # Fenster: Glas zersprungen, dahinter schwarz, kein Nachtschein
+        with use('weiss'): add_face(DORF, [GLAS.V[k] for k in f], lin(0x0E0C0B), uv)
+    GLAS.V, GLAS.C, GLAS.F, GLAS.UV, GLAS.M, GLAS.S = [], [], [], [], [], set()
+    with use('erde'):                                           # Asche auf dem Boden drinnen (durch das Dachloch zu sehen)
+        add_face(DORF, [Vector((mx - rx * 0.9, my - ry * 0.85, 4)), Vector((mx + rx * 0.9, my - ry * 0.85, 4)),
+                        Vector((mx + rx * 0.9, my + ry * 0.85, 4)), Vector((mx - rx * 0.9, my + ry * 0.85, 4))], asche)
+    with use('balken'):                                         # verkohlte Sparren und Firstbalken über dem Loch, zwei abgebrochen
+        for j, u in enumerate((-0.45, -0.15, 0.15, 0.45)):
+            x = mx + u * rx; lang = 0.9 if j % 3 else 0.45
+            box(DORF, (x - 7, my - ry * lang, dach_z - 6), (x + 7, my + ry * 0.9, dach_z + 8), holzkohle)
+        box(DORF, (mx - rx * 0.55, my - 8, max(zs) - 40), (mx + rx * 0.2, my + 8, max(zs) - 26), holzkohle)
+    print('AUSGEBRANNT %d,%d Dach ab %.0f cm, %d Flächen' % (res[0], res[2], dach_z, len(DORF.F)))
+    return res
 for cells in comps():
     st = next((v for (sx, sy), v in STYLE.items() if (sx, sy) in cells), None) or ('STRAW', 'TIMBER', 0, 'NONE')
     if PROBE in cells: fn, a_ = probehaus, (cells, st)
     elif KITHAUS and any((c, r) in RAUM for c, r in cells): fn, a_ = house_gedreht, (cells, st, kithaus)
     else: fn, a_ = house_gedreht, (cells, st)
+    if any(ZUSTAND.get(q) == 'ausgebrannt' for q in cells): fn, a_ = ausgebrannt, (cells, st) + tuple(a_[2:])
     HOUSES.append(gruppe('haus', min(cells)[0], min(cells, key=lambda q: (q[1], q[0]))[1], fn, *a_))
 
 # ---------------------------------------------------------------- Dinge auf dem Platz
@@ -1138,6 +1191,7 @@ MARKT_STAND = {tuple(int(v) for v in k.split(',')): s for k, s in MARKT['staende
 MARKT_NEBEN = {tuple(k) for s in MARKT['staende'].values() for k in s.get('kacheln', [])}
 PROPS = {}
 PROPS_PIX = {}
+PROPS_Q = os.path.join(os.environ.get('KAUF', '/home/user/bornim-kaufmodelle'), 'anhang/stufe1/Fantasy.Props.MegaKit.Source/Exports/glTF')
 def srgb_lin(x): return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
 def props_netz(name, grenze=None):
     """Flaechen eines Teils des Fantasy Props MegaKit (cm, Fussmitte im Ursprung, Front nach -Y): [(Ecken, Farben, Bausatzstoff,
@@ -1145,7 +1199,10 @@ def props_netz(name, grenze=None):
     grenze = grenze or MARKT['grenze_dreiecke']
     if (name, grenze) in PROPS: return PROPS[(name, grenze)]
     import glob
-    d = glob.glob(glob.escape(os.path.expanduser(os.environ.get('CC0', '~/cc0'))) + '/fantasy-props-megakit/*/glTF')[0]
+    # 4.3 Nachtstücke: Teile nur in der [Source]-Fassung (CampfireTripod) aus dem Kaufrepo (privat, CC0), sonst die freie Fassung
+    ds = glob.glob(glob.escape(os.path.expanduser(os.environ.get('CC0', '~/cc0'))) + '/fantasy-props-megakit/*/glTF') + [PROPS_Q]
+    d = next((x for x in ds if os.path.exists(os.path.join(x, name + '.gltf'))), None)
+    if d is None: return None
     vor = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(d, name + '.gltf'))
     neu = [o for o in bpy.data.objects if o not in vor and o.type == 'MESH']
@@ -1268,7 +1325,7 @@ def eigen_teil(art, M, t):
                 if sy > 0: pts.reverse()
                 m_flaeche(M, pts, sc(farbe, 0.9), 'stoff')
 def setze_teil(name, M, ent, hell, plane, ton=None, grenze=None):
-    for pts, cols, mn, sm in props_netz(name, grenze):
+    for pts, cols, mn, sm in props_netz(name, grenze) or []:
         wp = [M @ q for q in pts]
         st = MARKT['stoffe'].get(mn)
         if st:   # unser gemaltes Material (UV planar), getoent; die Plane in der Farbe des Haendlers
@@ -2266,6 +2323,13 @@ def lagerfeuer(c, r):
             q = p + Vector(((h1(c, k, 658) - 0.5) * 30, (h1(r, k, 659) - 0.5) * 30, 3))
             blob(DORF, q, 5 + 3 * h1(c, r + k, 660), lin(0xE06A2A if k % 2 else 0xB83A1A), sub=1, squash=0.6, seed=k)
     LIGHTS.append(dict(art='feuer', pos=[p.x, p.y, 32]))
+    # 4.3 Nachtstücke (Chef 09.12., 22:11: „ein bisschen drumherum … um gewisse Szenen aufzupeppen“): Dreibein mit Kessel über dem
+    # Feuer (Fantasy Props MegaKit [Source] CampfireTripod, Holz und Eisen in unseren Stoffen), Zahlen in markt.json „dreibein“
+    db = MARKT.get('dreibein')
+    if db:
+        M = (Matrix.Translation(p) @ Matrix.Rotation(math.radians(db['dreh'] + 40 * h1(c, r, 661)), 4, 'Z') @ Matrix.Scale(db['mass'], 4)
+             @ Matrix.Translation(Vector(db['kessel'])))   # Kessel über die Feuermitte (das Teil steht nicht mittig um ihn)
+        setze_teil(db['teil'], M, db['ton']['entsaettigen'], db['ton']['hell'], W1, grenze=db['grenze'])
 def kiste(c, r):
     """Truhe wie MapWoodIso CHEST: Bretter, Eisenbaender, Schloss; steht schraeg in der Kachel"""
     p = trocken(tile_c(c, r)); a = math.radians(-14 + 28 * h1(c, r, 671))

@@ -207,6 +207,7 @@ func setup(party: Array, foes: Array, p_tables: Dictionary, potions: Dictionary,
 	mars = Mars.new(party, foes, tables, dice, words, lang, bool(p_progress.get("atemlos", false)), String(p_progress.get("eroeffnung", "NORMAL")))
 	mars.fed = bool(p_progress.get("satt", false))
 	mars.gesehen = flaggen     # 840: Eingebungen einmal je Spielstand (836: Zustand.flaggen, aufruf.gd setzt flaggen vor setup)
+	_merke_begegnung()     # Gedächtnis je Held: welche Gegnerarten er kennt
 	mars.smoke = int(p_progress.get("rauch", 0))     # D4.1, 494: Morwens Rauchbündel gegen Krogg (aufruf.gd lage „rauch“)
 	for k in potions:
 		mars.potions[k] = int(potions[k])
@@ -1529,12 +1530,20 @@ func _process(_dt: float) -> void:
 		return
 	playing = true
 	if b.has("say"):
+		_blicke_setzen(b.say)
 		await _play_say(b.say)
 	elif b.has("ring"):
 		await _play_ring(b.ring, b.intent)
 	elif b.has("done"):
 		_done()
 	playing = false
+
+
+## 2.3 (Chef 09.12., 17:56): wohin die Gruppe nach dieser Meldung schaut, steht in der Meldung (ebene.gd); das Bild dreht dorthin
+func _blicke_setzen(e: Dictionary) -> void:
+	for id: Variant in e.get("blicke", {}):
+		if figures.has(id) and figures[id].fighter.monster == null:
+			figures[id].ebene_blick = ebene_yaw(float(e.blicke[id]))
 
 
 var ebene_platz := {}     # 2188.4 Teil 2: Kennung → Platz der Regeln, wie ihn das Bild zuletzt sah (Platztausch)
@@ -1608,9 +1617,20 @@ func _play_say(e: Dictionary) -> void:
 	# 2188.4 Sichtung (dreh_1072, Schnecke): ebenso Schuss und Zauber: erst die Schritte der Ebene (Seitschritt, Drehung zum Ziel), dann der Schuss
 	if across and wege_offen.has(actor) and not (wege_offen[actor] as Array).any(func(x: Dictionary) -> bool: return String(x.h) == "angriff") \
 			and figures.has(actor) and not figures[actor].down:
+		# 2.3 (ausholen_1000): die Ansage der Meldung gilt ab ihrer Zeile, nicht erst nach dem Weg des Handelnden (Hilde ging 2,4 s,
+		# Grak hielt die Axt so lange unten)
+		for id: Variant in e.intents:
+			if figures.has(id) and String((e.intents[id][0] as Dictionary).get("id", "")) == "heavy":
+				figures[id].ausholen(true)
 		figures[actor].ebene_spielen(wege_offen[actor], null)
 		wege_offen.erase(actor)
 		await get_tree().create_timer(figures[actor].busy_ms / 1000.0).timeout
+		# 2.3 (punkte_2147 KOBOLDS: der Held stand 0,10 m vor seinem Punkt): die Uhr läuft ein Bild vor dem Weg; der Schlag brach den
+		# Weg dann ab. Erst schlagen, wenn der Weg zu Ende gespielt ist (höchstens 30 Bilder)
+		var bilder := 0
+		while bilder < 30 and figures.has(actor) and figures[actor].tween != null and figures[actor].tween.is_running():
+			await get_tree().process_frame
+			bilder += 1
 	if across and (e.roll != null or e.spell != null or e.cue == "DUCKED"):
 		var ew := e
 		# Schuss und Zauber spielen ihren Weg (Seitschritt) nicht selbst: der bleibt für unten
@@ -2159,7 +2179,47 @@ func _geheul_beim_erscheinen() -> void:
 		klang.effekt("howl")
 
 
+## Gedächtnis je Held (Chef 10.12., 12:42, Punkt 2; wie die Chronik als Flaggen im Spielstand, ein Held je Spielstand):
+## „gesehen:<art>“ ab dem ersten Kampf gegen die Art, „besiegt:<art>“ nach einem gewonnenen Kampf, und je gewonnenem Kampf, in dem
+## eine Schwäche oder Stärke wirkte (Mars.schwaeche_gesagt), „gelernt:<art>|<schadensart>#<n>“, n = 1, 2, … (Chef 10.12., 13:23: „ich
+## habe etwas versucht und es war effektiv und ich habe den Kampf gewonnen“). Wie viele Siege es braucht, sagt der Verstand (Mars.wissen).
+const MERK_GESEHEN := "gesehen:"
+const MERK_BESIEGT := "besiegt:"
+const MERK_GELERNT := "gelernt:"
+var _gemerkt := false
+
+func _gegnerarten() -> Array:
+	var l := []
+	for f in mars.all:
+		var art := Mars.art_of(f.monster)
+		if f.side == "FOES" and art != "" and not art in l:
+			l.append(art)
+	return l
+
+func _merke_begegnung() -> void:
+	for art in _gegnerarten():
+		flaggen[MERK_GESEHEN + art] = true
+
+func _merke_wissen() -> void:
+	if mars == null or _gemerkt:
+		return
+	_gemerkt = true
+	_merke_begegnung()     # auch wer erst im Kampf dazukam (Grak ruft Hilfe)
+	if mars.outcome != "WON":
+		return
+	for art in _gegnerarten():
+		flaggen[MERK_BESIEGT + art] = true
+	for k in mars.schwaeche_gesagt:
+		if String(k).begins_with("gegen|"):     # Gegenwirkung (Blutflügler), keine Schwäche der Art
+			continue
+		var n := 1
+		while flaggen.has(MERK_GELERNT + String(k) + "#" + str(n)):
+			n += 1
+		flaggen[MERK_GELERNT + String(k) + "#" + str(n)] = true
+
+
 func again() -> void:
+	_merke_wissen()
 	var fn := again_fn
 	queue_free()
 	if fn.is_valid():
@@ -2169,6 +2229,7 @@ func again() -> void:
 func finish() -> void:
 	if mars == null:
 		return
+	_merke_wissen()
 	if on_end.is_valid():
 		on_end.call(mars.outcome)
 	queue_free()

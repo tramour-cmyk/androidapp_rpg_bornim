@@ -15,6 +15,10 @@ daten/*
 !daten/hoehle_fels.json
 # 4.3 Mondspur je Gebiet (Chef 08.12., 22:41)
 !daten/wasser.json
+# 4.3 Nachtstücke (Ulrich 09.12.): Nachtnebel, Irrlichter, Funken am Feuer, Zahlen
+!daten/nachtstuecke.json
+# 292.4 Hauptmenü am Feuer (Berta 10.12.), Zahlen
+!daten/hauptmenue.json
 !daten/karte-*.bild
 !daten/land-*.bild
 !daten/ding-*.bild

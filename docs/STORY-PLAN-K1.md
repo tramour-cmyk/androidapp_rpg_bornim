@@ -49,7 +49,7 @@ Danach beginnt Quest 1: Rowenas „geschlafen wie ein Stein“ nimmt den letzten
 
 **Ältester Aldric:** Der Blutzahn-Stamm haust in einer Höhle am Nordende des Flüsterwalds. Früher waren diese Goblins feige.
 
-**Ältester Aldric:** Doch nun führt sie ein Hobgoblin namens Grak – grausam und gerissen.
+**Ältester Aldric:** Doch nun führt sie ein Goblin-Hauptmann namens Grak – grausam und gerissen.
 
 **Ältester Aldric:** Sie haben Schwester Lyra entführt und das Sonnenamulett gestohlen. Seit hundert Jahren schützt es Bornim vor der Finsternis.
 
@@ -115,7 +115,7 @@ Am Gitter in der Mitte der Höhle: *Du steckst den rostigen Schlüssel ins Schlo
 
 **Grak:** Und du wirst die nächste sein!
 
-*Kampf gegen Grak (Hobgoblin-Hauptmann).*
+*Kampf gegen Grak (Goblin-Hauptmann).*
 
 **Grak:** Unmöglich … der Prophet … wird euch … alle …
 
@@ -272,7 +272,7 @@ Sieben Stellen, an denen die Geschichte hakt. Nichts davon ist dringend, alles k
 
 1. **Das Auge kommt zweimal, aber Aldric merkt es nicht.** Jorin bringt den Fetzen mit dem offenen Auge „an den Ältesten“, oft noch vor Grak. Beim Brief reagiert Aldric auf das graue Auge, als sähe er es zum ersten Mal. Vorschlag: eine Zeile bei Aldric, falls der Fetzen abgegeben ist („Dasselbe Auge wie auf Jorins Fetzen …“).
 2. **Gwenna trauert, redet aber vom Fischen.** Laut Aushang ist ihr Mann in der Höhle verschollen. Im Dorf klagt sie nur über Wölfe, nach dem Kapitel jubelt sie („Ich hab's ja immer gewusst“). Vorschlag: ihre Dorfzeilen an den Verlust anpassen.
-3. **Wer ist der Schmied?** Borin sucht „Hauer für den Schmied“ und sitzt in der Schänke. Gleichzeitig gibt es Schmied Dorran, der nie auftaucht. Entweder Borin ist der Schmied, oder der Auftrag kommt von Dorran.
+3. **Wer ist der Schmied?** *Entschieden (Chef 09.12., 22:22 über Sokrates):* Borin ist der einzige Schmied, Dorran entfällt. Sein Haus bei 30/13 ist Borins ausgebrannte Schmiede mit verkohlter Tür; darum repariert Borin im Gasthaus. Den Grund des Feuers kennt noch niemand (Rätsel für später); in Kapitel 2 baut Borin die Schmiede mit dem Helden wieder auf (`kapitel2/STORY-PLAN-K2.md`, „Borins Schmiede“).
 4. **Das Amulett kehrt nicht sichtbar in den Tempel zurück.** Aldric nimmt es an sich, die Schlusstafel sagt, es leuchte wieder im Tempel. Dazwischen fehlt die Szene, für die Jerry schon die Musik vorgesehen hat (37a).
 5. **Das Ende ist heller als der Rest.** Freibier, Hühner, die ruhig schlafen, „mit bloßen Händen besiegt“: lustig, aber gegen „düster, erwachsen“. Zwei Figuren sagen fast dasselbe (Jorin und Bram „schlafen wieder ruhig“).
 6. **Lyra stellt sich vor, als kenne man sich nicht.** Sie ist die Priesterin des eigenen Dorftempels. Ob der Held sie kennt, hängt davon ab, ob er aus Bornim stammt. Das sollten wir einmal festlegen.

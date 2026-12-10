@@ -20,6 +20,8 @@ class Figur:
 	var p := Vector2.ZERO
 	var blick := 0.0     # Winkel in der Ebene (rad), 0 = +x
 	var k := {}     # r, laenge, achse, vorn
+	var hoehe_ziel := -1.0     # Größe beim Treffen: Höhe als Ziel (Held und Gefährten nach ihrem Volk), -1: hoehe
+	var form := {}     # Vorstoß B: Körperform (werte.json arena.form_je_art): koerper, kampf/abwehr {schild, waffe}, angriffe
 	var hoehe := 1.75
 	var angriffe: Array = []     # arena.gd angriffe_von
 	var fern := -1.0     # Schussweite, -1 keine
@@ -70,6 +72,7 @@ func neu(id: String, seite: String, key: String, p: Vector2, blick := INF, liste
 		f.hoehe = float(A["hoehe_volk"]["Mensch"])
 	else:
 		f.hoehe = float(A["hoehe_je_art"].get(form_key, A["hoehe_je_art"].get(_erstes_kit(A["hoehe_je_art"], form_key), 1.0)))
+	f.form = Arena.form_von(key)
 	f.angriffe = Arena.angriffe_von(key)
 	var fk: Variant = A["fern_je_art"].get(key, A["fern_je_art"].get(key.split(":")[0], null))
 	f.fern = -1.0 if fk == null else float(A["schussweite_je"][fk])
@@ -260,6 +263,22 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 		if not wege.has(f.id):
 			wege[f.id] = []
 		wege[f.id].append({"h": handlung, "p": f.p, "b": f.blick})
+
+
+## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Held und Gefährten schauen in
+## Ruhe zum nächsten stehenden Feind (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
+## Angriff) bleibt davon frei, sonst kostete die Drehung zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
+func blicke_jetzt() -> Dictionary:
+	var b := {}
+	_liste_schutz.lock()
+	for f: Figur in figuren:
+		b[f.id] = f.blick
+		if f.seite == "PARTY":
+			var nf := _naechster_am_rand(f)
+			if nf != null:
+				b[f.id] = (nf.p - f.p).angle()
+	_liste_schutz.unlock()
+	return b
 
 
 ## 2188.4: die Schritte seit dem letzten Abholen, danach leer
@@ -479,7 +498,156 @@ func angriff(f: Figur, t: Figur) -> bool:
 	drehen(f, (t.p - f.p).angle())
 	var ja := trifft(f, a, t)
 	_log("angriff", f, "ziel=%s angriff=%s treffer=%s luecke=%.2f" % [t.id, String(a["name"]).replace(" ", "_"), "ja" if ja else "nein", luecke_vorn(f, t)])
+	# Vorstoß B: der Schritt nennt dem Bild, wie weit die Angriffsbewegung vorstößt; nur, wenn ein Bild zuhört (Rechenzeit ohne Bild)
+	if fall == "kampf" and (mars == null or mars.listener.is_valid() and not mars.quick_run):
+		var w: Array = wege[f.id]
+		w[w.size() - 1]["vor"] = vorstoss(f, t)
 	return ja
+
+
+# --------------------------------------------------------------------------------------------------------------- Körperform
+
+## Vorstoß B (Chef 10.12., 06:09; Emil Schritt 5, Befund a): die Kapseln [ks] der Körperform ([vor, seit, hoch, vor, seit, hoch, r] im
+## eigenen Raum, werte.json arena.form_je_art) einer Figur am Punkt [p] mit Blick [b]: [[a, b, r] …], Vector3(x, y der Ebene, Höhe)
+static func form_bei(ks: Array, p: Vector2, b: float) -> Array:
+	var u := Vector2.from_angle(b)
+	var s := Vector2(u.y, -u.x)     # eigenes +x (Bild: Basis(UP, Gier) * x) in der Ebene
+	var out := []
+	for c: Array in ks:
+		var a2 := p + u * float(c[0]) + s * float(c[1])
+		var b2 := p + u * float(c[3]) + s * float(c[4])
+		out.append([Vector3(a2.x, a2.y, float(c[2])), Vector3(b2.x, b2.y, float(c[5])), float(c[6])])
+	return out
+
+
+## kleinster Abstand zweier Strecken im Raum (Rechnung, keine Spielzahl)
+static func _strecken_raum(p1: Vector3, q1: Vector3, p2: Vector3, q2: Vector3) -> float:
+	var d1 := q1 - p1
+	var d2 := q2 - p2
+	var r := p1 - p2
+	var a := d1.dot(d1)
+	var e := d2.dot(d2)
+	var f := d2.dot(r)
+	var s := 0.0
+	var t := 0.0
+	if a <= 1e-9 and e <= 1e-9:
+		return p1.distance_to(p2)
+	if a <= 1e-9:
+		t = clampf(f / e, 0.0, 1.0)
+	else:
+		var c := d1.dot(r)
+		if e <= 1e-9:
+			s = clampf(-c / a, 0.0, 1.0)
+		else:
+			var b := d1.dot(d2)
+			var nenner := a * e - b * b
+			if nenner > 1e-9:
+				s = clampf((b * f - c * e) / nenner, 0.0, 1.0)
+			t = (b * s + f) / e
+			if t < 0.0:
+				t = 0.0
+				s = clampf(-c / a, 0.0, 1.0)
+			elif t > 1.0:
+				t = 1.0
+				s = clampf((b - c) / a, 0.0, 1.0)
+	return (p1 + d1 * s).distance_to(p2 + d2 * t)
+
+
+## kleinste Lücke zwischen den Kapseln [x] und [y] (unter 0: ineinander); INF, wenn eine Liste leer ist
+static func form_luecke(x: Array, y: Array) -> float:
+	var m := INF
+	for a: Array in x:
+		for b: Array in y:
+			m = minf(m, _strecken_raum(a[0], a[1], b[0], b[1]) - float(a[2]) - float(b[2]))
+	return m
+
+
+## wohin [f] im Bild schaut: Gegner ihr Blick, Held und Gefährten zum nächsten stehenden Feind (wie blicke_jetzt)
+func _bild_blick(f: Figur) -> float:
+	if f.seite == "PARTY":
+		var nf := _naechster_am_rand(f)
+		if nf != null:
+			return (nf.p - f.p).angle()
+	return f.blick
+
+
+## Vorstoß B (Chef 10.12., 06:09: die Ebene rechnet den Vorstoß, „Spitze am Körper, nicht im Schild“; vorher rechnete das Bild:
+## figur.gd _vorstoss mit hieb_plan). [f] steht zum Ziel [t] gedreht. Je Angriffsbewegung von [f] (form.angriffe) zwei Weiten in m in
+## Blickrichtung, [Treffer, daneben]: so weit rückt er im Angriff vor, bis seine Spitze (Klinge, Zähne) arena.vorstoss „tief“ im
+## Körper des Ziels ist (daneben: „daneben“ davor); von dort so weit zurück, bis sein Leib „luft“ vor Körper, Schild und (beim Biss)
+## Waffe des Ziels bleibt und die Spitze „luft“ vor Schild und Waffe; nie in andere Figuren, der eigene Punkt bleibt vor dem Umriss
+## des Ziels, höchstens max_m. Wer sich nicht absetzt (Untote, Krogg), stößt nicht vor. Der Punkt der Figur bleibt.
+## Schild und Waffe des Ziels in der Haltung „abwehr“ (wer einen Schild führt, stößt ihn vor), sonst „kampf“
+func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
+	var out := {}
+	var V: Dictionary = W().get("vorstoss", {})
+	if V.is_empty() or not f.setzt_ab:
+		return out
+	var fb := f.blick if is_nan(blick) else blick     # [blick]: mit diesem Blick statt dem der Figur (schlag: ihr Blick in den Regeln bleibt)
+	var u := Vector2.from_angle(fb)
+	var tb := _bild_blick(t)
+	var kt := kapsel_bei(t, t.p, tb)
+	var leib_t := form_bei(t.form.get("koerper", []), t.p, tb)
+	if leib_t.is_empty():     # Ziel ohne gemessenen Körper (ohne Gerüst, etwa der Egel): sein Umriss auf halber Höhe
+		var eh := float(V["ersatz_hoehe"]) * t.hoehe
+		leib_t = [[Vector3(kt[0].x, kt[0].y, eh), Vector3(kt[1].x, kt[1].y, eh), float(kt[2])]]
+	# Schild und Waffe des Ziels in der Abwehr, wenn es eine hat: die Messung gibt „abwehr“ nur, wer Schwert und Schild führt (wie
+	# figur.gd blockt(), vorher ABWEHR_VOR). Versuch 10.12.: beim Treffer die Kampfhaltung, dann endet der Biss von vorn 0,67 m vor
+	# dem Körper (ebene_2188 „Vorstoß vorn“); darum für Treffer und daneben dieselbe Haltung
+	var halt: Dictionary = t.form.get("abwehr", t.form.get("kampf", {}))
+	var max_m := float(V["max_m"])
+	var fein := float(V["suche_m"])
+	var angriffe: Dictionary = (f.form.get("angriffe", {}) as Dictionary).duplicate()
+	# für jede Bewegung ohne Messung („*“): die Spitze der Regeln (Vorderkante + Reichweite) auf Höhe des Ziels
+	if not bester(f).is_empty():
+		var hoch := 0.0
+		for c: Array in leib_t:
+			hoch += 0.5 * (c[0].z + c[1].z) / leib_t.size()
+		var sp := float(f.k["vorn"]) + float(bester(f)["reichweite"])
+		angriffe["*"] = {"biss": String(bester(f)["name"]) == "Biss", "spitze": [[sp, 0.0, hoch, sp, 0.0, hoch, 0.0]], "leib": []}
+	for hn: String in angriffe:
+		var a: Dictionary = angriffe[hn]
+		var biss := bool(a.get("biss", false))
+		var R: Dictionary = V["biss" if biss else "hieb"]
+		var hind := form_bei((halt.get("schild", []) as Array) + ((halt.get("waffe", []) as Array) if biss else []), t.p, tb)
+		var luft := float(R["luft"])
+		var paar := []
+		for daneben: bool in [false, true]:
+			var soll := -float(R["tief"])
+			if daneben:
+				soll = float(R["daneben_klein"]) if biss and f.hoehe < float(R["klein_m"]) else float(R["daneben"])
+			var w := 0.0
+			var best := 0.0
+			var best_l := INF
+			var da := false
+			while w <= max_m + GLEICH:
+				var l := form_luecke(form_bei(a["spitze"], f.p + u * w, fb), leib_t)
+				if l < best_l:
+					best_l = l
+					best = w
+				if l <= soll:
+					da = true
+					break
+				w += fein
+			if not da:
+				w = best
+			while w > GLEICH:
+				var q := f.p + u * w
+				var leib := form_bei(a.get("leib", []), q, fb)
+				var spitze := form_bei(a["spitze"], q, fb)
+				var k := kapsel_bei(f, q, fb)
+				if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and frei_fuer(f, k, [t]) \
+						and Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]):
+					break
+				w -= fein
+			paar.append(snappedf(maxf(w, 0.0), 0.01))
+		out[hn] = paar
+	if not out.is_empty() and not out.has("*"):     # ohne Nahangriff in den Regeln (die Spinne schießt dort): die kürzeste gemessene Weite
+		var kurz := [INF, INF]
+		for hn: String in out:
+			kurz = [minf(kurz[0], out[hn][0]), minf(kurz[1], out[hn][1])]
+		out["*"] = kurz
+	return out
 
 
 ## Absetzen (Regelseite 5): absetzen_schritte rückwärts vom Feind [von] weg, sonst schräg rückwärts (Arena.SCHRAEG_GRAD), Blick zum
@@ -664,6 +832,10 @@ static func fuer(m: RefCounted) -> RefCounted:
 	return e
 
 
+## 2.3 (Chef 09.12., 17:56; wie Fund 5 Berta): das Bedienfeld fragt im Faden des Bilds nach „nah“ (kerbbild.gd über kerbe.gd ab); nah
+## liest die Figuren neu (_sync) und stellt Blick und Punkt kurz um. Seit die Regeln ihre Punkte aus der Ebene nehmen (teil, loesen),
+## darf das nicht in ihre Rechnung fallen: es läuft immer nur ein Aufruf von außen zur selben Zeit
+var _faden_schutz := Mutex.new()
 var blick_sync := {}     # Blick je Figur beim letzten _sync (2188.4 Sichtung: stille Drehung melden)
 func _sync() -> void:
 	for f: Figur in figuren:
@@ -674,13 +846,15 @@ func _sync() -> void:
 	for x: Variant in mars.all:
 		if not x.standing():
 			continue
-		var key := Arena.modell(x)
-		if key == "":
-			key = "held:FIGHTER:longsword" if x.monster == null else ""
+		var key := _modell_key(x)
 		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
+		if x.monster == null and Arena.modell(x) == "":
+			f.form = _form_fuer(x)
 		f.tempo = Arena.tempo(mars, x)
+		if x.monster == null:
+			f.hoehe_ziel = float(W()["hoehe_volk"].get(mars._volk(x), f.hoehe))
 		f.denkweise = Arena.denkweise(x)
 		blick_sync[f.id] = f.blick
 	_liste_schutz.lock()
@@ -700,18 +874,154 @@ func _zurueck() -> void:
 ## heran (Regeln wie heranruecken, nie weiter weg, A3, A4), die Schritte gehen ans Bild; gibt den neuen Punkt zurück (mars.arena_punkte
 ## setzt kerbe.gd)
 func feld(x: RefCounted, ziel: RefCounted, schritte: int) -> Vector2:
+	_faden_schutz.lock()
+	var erg := _feld_in(x, ziel, schritte)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _feld_in(x: RefCounted, ziel: RefCounted, schritte: int) -> Vector2:
 	_sync()
 	var f := finde(x.id)
 	var t := finde(ziel.id)
 	if f == null or t == null:
 		return Arena.punkt(mars, x)
 	fall = "kampf"
+	_feld = {"id": f.id, "ab": (wege.get(f.id, []) as Array).size(), "von": f.p, "blick": f.blick, "rest": []}
 	heranruecken(f, t, schritte)
 	_zuwenden()
 	_drehungen_melden()
 	for g: Figur in figuren:
 		blicke[g.id] = g.blick
+	_feld["ziel"] = f.p
+	_feld["blick_ziel"] = f.blick
 	return f.p
+
+
+## 2.3 „Bild rechnet nichts mehr selbst“ (Chef 09.12., 17:56: Punkte schreibt nur die Ebene; ablesen_2188 „nicht von der Ebene“): ein
+## Teil des letzten Felds von [x] (kerbe.gd _teil: an der Grenze der Reichweite antwortet der andere). [nach] liegt auf der Geraden
+## Start–Ende des Felds; die Figur hält am ersten Schritt der Ebene, der mindestens so weit ist (nie zwischen zwei Schritten), die
+## Schritte danach gehen erst mit dem nächsten Teil ans Bild. Gibt ihren Punkt zurück
+var _feld := {}
+func teil(x: RefCounted, nach: Vector2) -> Vector2:
+	_faden_schutz.lock()
+	var erg := _teil_in(x, nach)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _teil_in(x: RefCounted, nach: Vector2) -> Vector2:
+	var f := finde(x.id)
+	if f == null or _feld.is_empty() or String(_feld["id"]) != String(x.id) or not _feld.has("ziel"):
+		return nach
+	if not _feld.has("pfad"):     # beim ersten Teil: die Schritte dieses Felds aus wege nehmen, sie gehen Teil für Teil zurück
+		var alle: Array = wege.get(f.id, [])
+		var ab := mini(int(_feld["ab"]), alle.size())
+		_feld["pfad"] = alle.slice(ab)
+		alle.resize(ab)
+		if alle.is_empty():
+			wege.erase(f.id)
+		_feld["lang"] = 0.0     # so weit auf dem Pfad ist die Figur schon
+		_feld["hier"] = _feld["von"]
+	var pfad: Array = _feld["pfad"]
+	var von: Vector2 = _feld["von"]
+	var ziel: Vector2 = _feld["ziel"]
+	var ganz_gerade := von.distance_to(ziel)
+	var ganz := 0.0
+	var a := von
+	for st: Dictionary in pfad:
+		ganz += a.distance_to(st["p"])
+		a = st["p"]
+	# [nach] liegt auf der Geraden Start–Ende; derselbe Anteil auf dem Pfad der Ebene (gerader Pfad: derselbe Punkt)
+	var soll := ganz if ganz_gerade <= GLEICH or nach.distance_to(ziel) <= GLEICH else ganz * clampf(von.distance_to(nach) / ganz_gerade, 0.0, 1.0)
+	var raus: Array = []
+	var lang := 0.0
+	a = von
+	var rest: Array = []
+	var hier: Vector2 = _feld["hier"]
+	var blick := f.blick
+	for i in pfad.size():
+		var st: Dictionary = pfad[i]
+		var l := a.distance_to(st["p"])
+		if lang + l <= soll + GLEICH:     # ganzer Schritt
+			raus.append(st)
+			hier = st["p"]
+			blick = float(st["b"])
+		elif soll > lang + GLEICH and soll > float(_feld["lang"]) + GLEICH:     # die Grenze liegt in diesem Schritt: ein kürzerer Schritt bis dorthin
+			var q := a.lerp(st["p"], (soll - lang) / l)
+			raus.append({"h": st["h"], "p": q, "b": st["b"]})
+			hier = q
+			blick = float(st["b"])
+			rest = [st] + pfad.slice(i + 1)
+			break
+		else:
+			rest = pfad.slice(i)
+			break
+		lang += l
+		a = st["p"]
+	# was schon gegangen ist, zählt nicht doppelt: der Pfad beginnt ab jetzt hier
+	_feld["pfad"] = rest
+	_feld["von"] = hier
+	_feld["lang"] = 0.0
+	if not raus.is_empty():
+		if not wege.has(f.id):
+			wege[f.id] = []
+		(wege[f.id] as Array).append_array(raus)
+	_feld["hier"] = hier
+	f.p = hier if not rest.is_empty() else ziel
+	f.blick = blick if not rest.is_empty() else float(_feld["blick_ziel"])
+	blicke[f.id] = f.blick
+	return f.p
+
+
+## 2.3 (Chef 09.12., 17:56): [x] geht von [von] weg, bis die Mitten [weite_m] auseinander sind (Lösen, „Auf Abstand“, Schleudern im
+## Kerbensystem; vorher setzte kerbe.gd den Punkt selbst, ohne Schritte, das Bild blieb stehen): Schritte wie absetzen (rückwärts,
+## Blick zum Feind, frei und im Rand), der letzte so kurz wie nötig; auch für Arten, die sich sonst nicht absetzen. Gibt den neuen Punkt zurück
+func loesen(x: RefCounted, von: RefCounted, weite_m: float) -> Vector2:
+	_faden_schutz.lock()
+	var erg := _loesen_in(x, von, weite_m)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _loesen_in(x: RefCounted, von: RefCounted, weite_m: float) -> Vector2:
+	_sync()
+	var f := finde(x.id)
+	var t := finde(von.id)
+	if f == null or t == null:
+		return Arena.punkt(mars, x)
+	fall = "kampf"
+	var s := float(W()["schritt_m"])
+	for i in 20:
+		var fehlt := weite_m - f.p.distance_to(t.p)
+		if fehlt <= GLEICH * 0.01:
+			break
+		var weg := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2(-1.0 if f.seite == "PARTY" else 1.0, 0.0)
+		var ok := false
+		for g: float in [0.0, Arena.SCHRAEG_GRAD, -Arena.SCHRAEG_GRAD]:
+			var q := f.p + weg.rotated(deg_to_rad(g)) * minf(s, fehlt)     # der letzte Schritt darf kürzer sein
+			var b := (t.p - q).angle()
+			if stellung_frei(f, q, b):
+				f.p = q
+				f.blick = b
+				_log("absetzen", f)
+				ok = true
+				break
+		if not ok:
+			break
+	_zurueck()
+	return f.p
+
+
+## 2.3 (Chef 09.12., 17:56): nach einem Platztausch (mars.gd, die Punkte der beiden sind getauscht) liest die Ebene ihre Figuren neu
+func tausch() -> void:
+	_faden_schutz.lock()
+	_tausch_in()
+	_faden_schutz.unlock()
+
+
+func _tausch_in() -> void:
+	_sync()
 
 
 ## 2188.4 Sichtung (dreh_1072, Schnecke 20° neben dem Blick der Ebene): eine Drehung ohne eigenen Schritt (drehen am Platz vor Angriff,
@@ -761,8 +1071,117 @@ func _zuwenden() -> void:
 			_log("drehen", f, "zu=%s" % t.id)
 
 
+## 2179 (blick_2179): der nächste Feind von [f], gemessen von seinem Punkt zur Form des Feinds
+func _naechster_am_rand(f: Figur) -> Figur:
+	var t: Figur = null
+	var best := INF
+	for g: Figur in figuren:
+		var x: Variant = mars.find(g.id) if mars != null else null
+		if g.seite != f.seite and not g.fort and (x == null or x.standing()):
+			var d := Arena.kapsel_abstand([f.p, f.p, 0.0], kapsel(g))
+			if d < best:
+				best = d
+				t = g
+	return t
+
+
+## Größe beim Treffen (Chef 10.12., 07:38: „ob unsere natürliche Größe halt auch beeinflusst, wie leicht ich getroffen werden kann“,
+## „Hindernisse und Deckung“): die Fläche in m², die [f] von [t] sieht: Breite des Umrisses quer zur Blicklinie mal Höhe; ein
+## Hindernis mit Deckung auf der Linie verdeckt das Ziel bis zu seiner eigenen Höhe (hinter dem hüfthohen Stein bleibt vom Kleinen
+## weniger übrig als vom Großen)
+func sichtflaeche(f: Figur, t: Figur) -> float:
+	var d := t.p - f.p
+	var quer := d.normalized().orthogonal() if d.length() > GLEICH else Vector2.UP
+	var k := kapsel(t)
+	var breite := 2.0 * float(k[2]) + absf(((k[1] as Vector2) - (k[0] as Vector2)).dot(quer))
+	var hoch := t.hoehe_ziel if t.hoehe_ziel > 0.0 else t.hoehe
+	var verdeckt := 0.0
+	for h: Dictionary in hindernisse:
+		if bool(h.get("deckung", false)) and not h.has("vieleck") and Arena.strecke_strecke(f.p, t.p, h["p"], h["p"]) <= float(h["r"]):
+			verdeckt = maxf(verdeckt, float(h.get("hoehe", 0.0)))
+	return breite * maxf(hoch - verdeckt, 0.0)
+
+
+## Prozentpunkte auf die Trefferchance von [x] gegen [ziel]: arena.groesse.wirkung je Verdopplung (Halbierung: minus) der sichtbaren
+## Fläche gegenüber dem Bezug (arena.groesse.bezug von vorn, ohne Deckung); ganz verdeckt wie die kleinste Fläche „flaeche_min“
+func groesse_punkte(x: RefCounted, ziel: RefCounted) -> float:
+	_faden_schutz.lock()
+	var erg := _groesse_in(x, ziel)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _groesse_in(x: RefCounted, ziel: RefCounted) -> float:
+	var G: Dictionary = W().get("groesse", {})
+	if x == null or ziel == null or float(G.get("wirkung", 0.0)) == 0.0:
+		return 0.0
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null:
+		return 0.0
+	var kb: Dictionary = Arena.kapsel_von(String(G["bezug"]))
+	if kb.is_empty():
+		return 0.0
+	var bezug := (2.0 * float(kb["r"]) + (float(kb["laenge"]) if String(kb["achse"]) == "quer" else 0.0)) * float(W()["hoehe_volk"]["Mensch"])
+	return float(G["wirkung"]) * log(maxf(sichtflaeche(f, t), float(G["flaeche_min"])) / bezug) / log(2.0)
+
+
+## Vorstoß B (Chef 10.12., 06:09): ein Nahangriff von [x] auf [ziel] ohne Zug der Ebene (Kerbensystem: der Schlag kommt als
+## Würfelmeldung; Arten, die in den Regeln schießen und im Bild beißen). mars.gd _say schreibt das Ergebnis als „schlag“ in die
+## Meldung: {p: Punkt, b: Blick zum Ziel, vor: vorstoss()}; das Bild spielt den Angriff dort (vorher baute es den Schritt selbst).
+## Leer, wenn die Ebene den Angriff schon als Schritt führt (zug). Der Blick der Figur in den Regeln bleibt
+func schlag(x: RefCounted, ziel: RefCounted) -> Dictionary:
+	_faden_schutz.lock()
+	var erg := _schlag_in(x, ziel)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
+	if x == null or ziel == null:
+		return {}
+	# ohne _sync und ohne den Blick der Figur zu ändern: die Meldung liest nur, was die Ebene nach der letzten Handlung weiß
+	var f := finde(x.id)
+	if f == null:
+		_sync()
+		f = finde(x.id)
+	if f == null or (wege.get(f.id, []) as Array).any(func(st: Dictionary) -> bool: return String(st["h"]) == "angriff"):
+		return {}
+	var t := finde(ziel.id)
+	if t == null:     # der Schlag hat das Ziel schon gefällt: seine Form am letzten Punkt
+		t = neu(ziel.id, ziel.side, _modell_key(ziel), Arena.punkt(mars, ziel), float(blicke.get(ziel.id, Arena.start_blick(mars, ziel))), [])
+	var b := (t.p - f.p).angle() if f.p.distance_to(t.p) > GLEICH else f.blick
+	return {"p": f.p, "b": b, "vor": vorstoss(f, t, b)}
+
+
+func _modell_key(x: Variant) -> String:
+	var key := Arena.modell(x)
+	if key == "":
+		key = "held:FIGHTER:longsword" if x.monster == null else ""
+	return key
+
+
+## Körperform von [x]: wie sein Modell; Held oder Gefährte mit einer Waffe ohne Messung (etwa die Faust) hat den Körper des
+## Bezugsmodells, aber weder Schild noch Klinge
+func _form_fuer(x: Variant) -> Dictionary:
+	var form := Arena.form_von(_modell_key(x))
+	if x.monster == null and Arena.modell(x) == "" and not form.is_empty():
+		form = form.duplicate()
+		form.erase("kampf")
+		form.erase("abwehr")
+	return form
+
+
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?
 func nah(x: RefCounted, ziel: RefCounted, px := Vector2.INF, pz := Vector2.INF) -> bool:
+	_faden_schutz.lock()
+	var erg := _nah_in(x, ziel, px, pz)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _nah_in(x: RefCounted, ziel: RefCounted, px: Vector2, pz: Vector2) -> bool:
 	_sync()
 	var f := finde(x.id)
 	var t := finde(ziel.id)
@@ -782,6 +1201,13 @@ func nah(x: RefCounted, ziel: RefCounted, px := Vector2.INF, pz := Vector2.INF) 
 ## im Zug von [x] gegen [ziel]: Fernkampf die Schussbahn, sonst Heranrücken (Weg Arena.weg_schritte). Gibt true, wenn das Ziel in
 ## Reichweite ist und der Angriff (Schuss) stattfindet: nur dann würfelt MARS (Chef 05.12., 18:32, DESIGN-GEGNER.md 5)
 func zug(x: RefCounted, ziel: RefCounted) -> bool:
+	_faden_schutz.lock()
+	var erg := _zug_in(x, ziel)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _zug_in(x: RefCounted, ziel: RefCounted) -> bool:
 	if x == null or ziel == null:
 		return false
 	_sync()
@@ -850,6 +1276,13 @@ func _erreicht(t: Figur, f: Figur, p: Vector2, b: float) -> bool:
 ## Raum und Flucht R1: [x] weicht im Kampf höchstens [schritte] Schritte zurück (zurueckweichen); die Schritte gehen ans Bild, die
 ## Punkte nach mars.arena_punkte. Gibt die Zahl der gegangenen Schritte
 func zurueck(x: RefCounted, schritte: int) -> int:
+	_faden_schutz.lock()
+	var erg := _zurueck_in(x, schritte)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _zurueck_in(x: RefCounted, schritte: int) -> int:
 	_sync()
 	var f := finde(x.id)
 	if f == null:
@@ -862,6 +1295,12 @@ func zurueck(x: RefCounted, schritte: int) -> int:
 
 ## Flucht von [x] bis zum Rand
 func fliehe(x: RefCounted) -> void:
+	_faden_schutz.lock()
+	_fliehe_in(x)
+	_faden_schutz.unlock()
+
+
+func _fliehe_in(x: RefCounted) -> void:
 	_sync()
 	var f := finde(x.id)
 	if f != null:

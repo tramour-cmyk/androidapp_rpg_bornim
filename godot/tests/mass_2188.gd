@@ -232,6 +232,7 @@ func _figur(art: String, o) -> void:
 	print("FORMX %s schwanz %s" % [art, schw])
 	_ruhe(art, o, nz["koerper"], vorn)
 	_angriffe(art, o, vorn)
+	_formj(art, o, halt)
 
 
 ## 2188.4 Sichtung (Chef 07.12., 17:04, Punkt 7, wolf_mess_438 „Wolf in Wolf“): die Form über alle Ruhehaltungen, der größte Umriss gilt;
@@ -343,3 +344,76 @@ func _angriffe(art: String, o, vorn: float) -> void:
 		hat = true
 	if not hat:
 		print("ANGRIFF %s: kein Nahangriff" % art)
+
+
+## 2.3 Vorstoß B (Chef 10.12., 06:09): die Körperform je Figur für die Ebene (werte.json arena.form_je_art, eingetragen von
+## tools/sim444/form_eintragen.py). Zeile FORMJ <Schlüssel wie kapsel_je_art> <JSON>. Kapseln [vor, seit, hoch, vor, seit, hoch, r]
+## in m im eigenen Raum (vor = Blickrichtung, seit = eigenes +x, hoch über dem Boden), gemessen wie das Bild sie bisher selbst
+## las (figur.gd koerper, schild_kapseln, klingen_kapseln, stab_kapseln, _hieb_bahn):
+## koerper: Körper als Ziel in der Kampfhaltung, ab KOERPER_AB Halbmesser (Rumpf, Kopf, Schenkel; ohne Läufe, Finger, Schwanz)
+## schild, waffe: je Haltung „kampf“ (Grundhaltung) und „abwehr“ (Schild vorgestoßen, Mitte von SS_BlockMedium1)
+## angriffe: je Angriffsbewegung das Bild, in dem die Spitze am weitesten vorn ist: spitze (Klinge oder Kopf, Kiefer, Zunge) und
+## leib (der eigene Körper mit Schild in diesem Bild)
+const KOERPER_AB := 0.075
+const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]
+func _formj(art: String, o, halt: String) -> void:
+	var key := Arena.modell(o.fighter)
+	if o.fighter.monster != null and art.contains(":"):
+		key = "%s:%s" % [key, art.get_slice(":", 1)]
+	if key == "":
+		return
+	# die Regeln führen Held und Gefährten nur unter „held:…“ mit ihrer Waffe (Arena.modell): die Form misst die Figur, die so heißt
+	if o.fighter.monster == null and art != key:
+		return
+	var inv: Transform3D = Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
+	var lok := func(ks: Array, tr: Transform3D) -> Array:
+		var out := []
+		for c in ks:
+			var a: Vector3 = tr * (c[0] as Vector3)
+			var b: Vector3 = tr * (c[1] as Vector3)
+			out.append([snappedf(a.z, 0.01), snappedf(a.x, 0.01), snappedf(a.y, 0.01), snappedf(b.z, 0.01), snappedf(b.x, 0.01), snappedf(b.y, 0.01), snappedf(float(c[2]), 0.01)])
+		return out
+	_halte(o, halt)
+	var s: float = absf(o.model.global_transform.basis.get_scale().x) if o.fighter.monster != null else 1.0
+	var form := {"haltung": halt, "koerper": lok.call(o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s), inv),
+		"kampf": {"schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}, "angriffe": {}}
+	if o.fighter.monster == null and o._ss() and _halte(o, "SS_BlockMedium1"):
+		o.anim.seek(o.anim.get_animation("SS_BlockMedium1").length * 0.5, true)
+		var sk = o._find(o.model, "Skeleton3D")
+		if sk:
+			sk.force_update_all_bone_transforms()
+		form["abwehr"] = {"schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}
+	_halte(o, halt)
+	for hn in FORM_ANGRIFFE:
+		if o.anim == null or not o.anim.has_animation(hn):
+			continue
+		var bw := 0.0
+		if o.bite.has(hn):
+			bw = deg_to_rad(float(o.bite[hn][2]))
+		elif hn == "Hieb" and o.fighter.monster != null and o.hieb.size() >= 3:
+			bw = deg_to_rad(float(o.hieb[2]))
+		o.hieb_bahn.erase(hn)
+		var bahn: Array = o._hieb_bahn(hn, bw)
+		var best := -1
+		var weit := -INF
+		for i in bahn.size():
+			for w in bahn[i][1]:
+				var z := maxf((w[0] as Vector3).z, (w[1] as Vector3).z) + float(w[2])
+				if z > weit:
+					weit = z
+					best = i
+		if best < 0:
+			continue
+		form["angriffe"][hn] = {"t": snappedf(float(bahn[best][0]), 0.01), "biss": o.bite.has(hn), "spitze": lok.call(bahn[best][1], Transform3D.IDENTITY),
+			"leib": lok.call((bahn[best][2] as Array).filter(func(c): return float(c[2]) >= KOERPER_AB * s or o.fighter.monster == null), Transform3D.IDENTITY)}
+	# ohne messbaren Weg der Zähne (kein Gerüst mit Kopfkapseln, etwa die Spinne): die Reichweite des Bisses aus den Daten der Figur
+	# (bite: [Reichweite, Zeit, Winkel], wie figur.gd _vorstoss vor Vorstoß B) als Punkt auf halber eigener Höhe, „ohne_weg“
+	if o.fighter.monster != null:
+		for hn in o.bite:
+			if form["angriffe"].has(hn) or o.anim == null or not o.anim.has_animation(hn):
+				continue
+			var d := snappedf(float(o.bite[hn][0]) * s - float(o.SCHNAUZE_NAEHER.get(o.art(), 0.0)), 0.01)
+			var h := snappedf(0.5 * o.hoehe_oben(), 0.01)
+			form["angriffe"][hn] = {"t": snappedf(float(o.bite[hn][1]), 0.01), "biss": true, "ohne_weg": true, "spitze": [[d, 0.0, h, d, 0.0, h, 0.0]], "leib": []}
+	_halte(o, halt)
+	print("FORMJ %s %s" % [key, JSON.stringify(form)])

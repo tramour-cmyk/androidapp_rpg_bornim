@@ -63,6 +63,7 @@ Alle CC0 1.0, Lizenz auf der Quellseite geprüft am 11.10.2026 (BigSoundBank: �
 | Klang | Aufnahme(n) | Urheber, Paket | Quelle |
 |---|---|---|---|
 | `wind`, `hall` | wind background noise 2 | bashar3a, Mild wind background noise | https://opengameart.org/content/mild-wind-background-noise |
+| `irrlicht_unheimlich_1`, `irrlicht_kalt_1` (4.3 Irrlichter, `tools/klang/irrlichter.py` Fassungen a und c; Chef 10.12., 10:48 „1, ja“: A und C im Wechsel, B fällt weg; Lizenz geprüft 10.12.2026: CC0 1.0) | ethereal_chant Subclip 03, 11, fout-01; wind background noise 2, qubodup-PowerDrain, magical_6 | owlishmedia, Creepy incoherent chanting; qubodup, 3 dark magic spells; bashar3a, Mild wind background noise; qubodup, Energy Drain; jaggedstone, Magic Spell SFX | https://opengameart.org/content/creepy-incoherent-chanting , https://opengameart.org/content/3-dark-magic-spells , https://opengameart.org/content/mild-wind-background-noise , https://opengameart.org/content/energy-drain , https://opengameart.org/content/magic-spell-sfx |
 | `wind`, `hall` | park_ambience_wind (`wind_3` über 1,8 kHz gedämpft: Vogelrufe des Parks weg, 517) | thimras, Park ambiences | https://opengameart.org/content/park-ambiences |
 | `creak` | creak1, creak3 | Kenney, RPG Audio | https://kenney.nl/assets/rpg-audio |
 | `creak` | tree_creak | antumdeluge, Tree creaking | https://opengameart.org/content/tree-creaking |

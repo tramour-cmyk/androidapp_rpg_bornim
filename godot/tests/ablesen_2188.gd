@@ -132,7 +132,10 @@ func _kampf(foe: String, s: int, k: int) -> String:
 				luecke_max = [n - gezeigt_n, "%s Seed %d Bild %d" % [foe, s, n]]
 			gezeigt_n = n
 			gezeigt = kf.shown
-			spur.append(str(gezeigt.get("punkte", {})))
+			# 2.3 (09.12.: „zweiter Lauf andere Punkte“, Unterschied nur Zeile 0 „{  }“ gegen die erste Meldung): der Stand vor der ersten
+			# Meldung (kampfort.gd _state_now, ohne Punkte) ist keine Meldung; ob ein Bild ihn noch sieht, hängt am Faden der Regeln
+			if gezeigt.has("punkte"):
+				spur.append(str(gezeigt.punkte))
 			for id in gezeigt.get("punkte", {}):
 				if vorher.has(id) and not (vorher[id] as Vector2).is_equal_approx(gezeigt.punkte[id]):
 					bewegt += 1

@@ -440,12 +440,11 @@ static func schlagbaum(s: Zustand) -> Dictionary: return BARRIER_QUEST if s.has(
 # karten.json (Stand zu Beginn). Bisher nur 12/5 nach Kapitel 1
 # 629.1 (Homer 07.11., [629.sprecher] in STORY-K1-WELT.md; Chef 611: „Beim Klopfen an Türen steht nicht da, wessen Haus es ist oder
 # wer spricht“): gesprochene Klopfzeilen haben den Namen der Stimme wie jede Dorfzeile, ohne Anfuehrungszeichen; Erzaehltes (Tag bei
-# Gwenna und Dorran) bleibt ohne Namen
+# Gwenna und an der ausgebrannten Schmiede bei 30/13, Chef 09.12., 22:22) bleibt ohne Namen
 const KLOPF_STIMME := {
 	Vector2i(12, 5): {"de": "Bäcker Edrik", "en": "Edrik the Baker"},
 	Vector2i(23, 5): {"de": "Der alte Kael", "en": "Old Kael"},
 	Vector2i(5, 14): {"de": "Gwenna", "en": "Gwenna"},
-	Vector2i(30, 13): {"de": "Schmied Dorran", "en": "Dorran the Smith"},
 	Vector2i(13, 22): {"de": "Pims Mutter", "en": "Pim's Mother"},
 }
 static func klopf_sprecher(karte_id: String, t: Vector2i, liste: Array) -> Array:

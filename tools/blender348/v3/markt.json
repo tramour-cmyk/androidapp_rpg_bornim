@@ -75,5 +75,6 @@
         {"eigen": "buendel", "pos": [44, -50, 24], "kipp": 180, "anzahl": [3, 1], "abstand": [9, 0], "streu": 60, "farben": ["8A9A80", "4A5A3A", "6A7A4A"]}
       ]
     }
-  }
+  },
+  "dreibein": {"_": "4.3 Nachtstücke (Ulrich 09.12.), dorf.py lagerfeuer: Dreibein mit Kessel am Lagerfeuer", "teil": "CampfireTripod", "mass": 0.72, "dreh": 20, "kessel": [32, 0, 0], "grenze": 1200, "ton": {"entsaettigen": 0.4, "hell": 0.7}}
 }

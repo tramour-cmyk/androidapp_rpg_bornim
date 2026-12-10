@@ -600,8 +600,8 @@ const TEXT_MARKE := {
 	"„Geh weiter. Ich hab in meinem Leben genug an fremde Türen klopfen hören.“": "504.tuer.kael",
 	"Hier wohnt Gwenna. Seit ihr Mann nicht zurückkam, bleibt die Tür verschlossen.": "504.tuer.gwenna",
 	"„Nicht nachts. Nicht mehr.“": "504.tuer.gwenna.nacht",
-	"Das Haus von Schmied Dorran. Er ist wohl in seiner Werkstatt.": "504.tuer.dorran",
-	"„Die Esse ist kalt. Komm morgen.“": "504.tuer.dorran.nacht",
+	"Borins Schmiede. Ausgebrannt, die Tür verkohlt.": "504.tuer.schmiede",
+	"Die Tür ist verkohlt. Dahinter ist es still und kalt.": "504.tuer.schmiede.nacht",
 	"„Pim ist nicht da. Wenn du ihn am Schlagbaum siehst, schick ihn heim.“": "504.tuer.pim",
 	"„Pim schläft. Und du solltest um diese Zeit auch nicht draußen sein.“": "504.tuer.pim.nacht",
 	"Der Schlagbaum ist unten. Ohne Erlaubnis des Ältesten kommst du hier nicht durch.": "504.schlagbaum",
@@ -2083,7 +2083,7 @@ func _process(dt: float) -> void:
 		ui.leiste.zeige(held_werte(), zustand, licht.nacht > 0.65)
 	kamera.folge(minf(1.0, dt * 5.0))
 	ui.windrose.richte(kamera.nord_winkel())
-	gebiet.nah(kamera.nah, held.position)
+	gebiet.nah(kamera.nah, held.position, person_nah())   # Cäsar 10.12.: Durchsicht auch fuer die Person in Sprechweite
 	zeiten.append(dt)
 	if zeiten.size() > 240: zeiten.pop_front()
 	if Testmodus.standort: ui.standort = "%s %d/%d" % [karte.id, held.kachel.x, held.kachel.y]

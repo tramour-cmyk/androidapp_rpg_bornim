@@ -89,6 +89,24 @@ func _flanke(kf, g: String, fid) -> void:
 			if not is_finite(abstand) or abstand <= 0.0:
 				abstand = 2.4 * f._scale()
 			var pos: Vector3 = h.position + achse.rotated(Vector3.UP, deg_to_rad(w * seite)) * abstand
+			# 2.3 (Chef 10.12., 06:06 über Sokrates: „E-Mail … 2 ja“; Prüfwerte unverändert): der Platz von Hand muss auch in der Ebene
+			# frei sein (Form zum Helden gedreht), sonst kann dort keine Drehung der Ebene enden; so weit nach außen, bis er frei ist
+			if kf.mars._ebene_an() and OS.get_environment("PLATZ_ALT") == "":
+				_parken(kf, fid)
+				var e2: Variant = kf.mars._ebene()
+				var ef2: Variant = e2.finde(str(fid))
+				var eh: Variant = e2.finde("hero")
+				var k2 := 0
+				while ef2 != null and eh != null and k2 < 30:
+					var p2: Vector2 = kf._arena(pos)
+					var kap: Array = e2.kapsel_bei(ef2, p2, (eh.p - p2).angle())
+					if e2.frei_fuer(ef2, kap) and e2.im_rand(kap):
+						break
+					abstand += 0.1
+					k2 += 1
+					pos = h.position + achse.rotated(Vector3.UP, deg_to_rad(w * seite)) * abstand
+				if k2 > 0:
+					print("  Platz %+.0f°: %.1f m weiter außen (Ebene)" % [w * seite, 0.1 * k2])
 			if f.tween and f.tween.is_running():
 				f.tween.kill()
 			f.position = Vector3(pos.x, f.position.y, pos.z)
@@ -105,6 +123,7 @@ func _flanke(kf, g: String, fid) -> void:
 				if ef != null:
 					ef.blick = kf.mars._ebene().blicke[str(fid)]
 					ef.p = kf.mars.arena_punkte[str(fid)]
+			_parken(kf, fid)
 			kf.platz_eigen[fid] = Mars.FRONT
 			f.aim = null
 			f.announce(f.angesagt, h)
@@ -164,3 +183,29 @@ func _flanke(kf, g: String, fid) -> void:
 				print("FEHLER 2065 Dreh: " + zeile)
 			else:
 				print("  " + zeile)
+
+
+## 2.3 (Chef 10.12., 06:06 über Sokrates: „E-Mail … 2 ja“): nur Held und gemessene Figur sind im Bild; die übrigen Gegner
+## stehen in der Ebene (sie rechnet mit allen) am fernen Rand, sonst stünde die von Hand gestellte Figur in ihnen und keine Drehung wäre frei
+func _parken(kf, fid) -> void:
+	if not kf.mars._ebene_an():
+		return
+	var e: Variant = kf.mars._ebene()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for q: Vector2 in e.rand:
+		lo = lo.min(q)
+		hi = hi.max(q)
+	if not is_finite(lo.x):
+		return
+	var hx: float = (kf.mars.arena_punkte.get("hero", Vector2.ZERO) as Vector2).x
+	var x: float = (hi.x - 1.0) if hx < 0.5 * (lo.x + hi.x) else (lo.x + 1.0)
+	var i := 0
+	for o in kf.mars.all:
+		if o.side == "FOES" and str(o.id) != str(fid) and o.standing():
+			var p := Vector2(x, lo.y + 1.0 + 1.6 * i)
+			kf.mars.arena_punkte[str(o.id)] = p
+			var ef: Variant = e.finde(str(o.id))
+			if ef != null:
+				ef.p = p
+			i += 1

@@ -1,0 +1,47 @@
+{
+  "herkunft": "4.3 Nachtstücke (Ulrich, 09.12.; Chef 21:24 „vor allem … nachts … mit leichten Effekten“, Auswahl Sokrates 22:07): Nachtnebel, Irrlichter, Drumherum am Lagerfeuer; Code skripte/dorfeffekte.gd",
+  "nebel": {
+    "orte": ["forest", "deep_forest"],
+    "ab_nacht": 0.35,
+    "hoch": 0.9,
+    "dichte": 2.0,
+    "muster": 0.3,
+    "lagen": 3,
+    "farbe": [0.55, 0.6, 0.7],
+    "maske": {
+      "wasser": ["~"],
+      "offen": [".", ",", "f", "=", "r", "^"],
+      "wasser_rand": 2,
+      "wasser_k": 1.0,
+      "offen_k": 0.55,
+      "unschaerfe": 3
+    }
+  },
+  "irrlichter": {
+    "ab_nacht": 0.55,
+    "orte": {
+      "deep_forest": [
+        {"kachel": [35, 28], "art": 0, "klang": "irrlicht_unheimlich"},
+        {"kachel": [38, 32], "art": 1, "klang": "irrlicht_kalt"},
+        {"kachel": [8, 15], "art": 2, "klang": "irrlicht_unheimlich"}
+      ]
+    },
+    "arten": [
+      {"name": "kalt blau", "farbe": [0.3, 0.45, 1.0], "kern": [0.6, 0.75, 1.0], "gross": 1.8, "kreis": 0.35, "schweben": 0.45, "weg": 1.6, "takt": 23.0},
+      {"name": "grünlich", "farbe": [0.25, 0.85, 0.45], "kern": [0.6, 1.0, 0.75], "gross": 1.6, "kreis": 0.28, "schweben": 0.35, "weg": 1.2, "takt": 31.0},
+      {"name": "blass türkis", "farbe": [0.25, 0.75, 0.8], "kern": [0.62, 0.95, 0.95], "gross": 2.0, "kreis": 0.22, "schweben": 0.55, "weg": 2.0, "takt": 37.0}
+    ],
+    "klang_hinweis": "Chef 10.12., 10:48: A (unheimlich) und C (kalt) im Wechsel, je Irrlicht eine Schleife, lauter zum Irrlicht hin (Kacheln); tools/klang/irrlichter.py",
+    "klang": {"weit": 6.0, "nah": 1.5, "pegel": 0.5, "blende_ms": 1500.0},
+    "energie": 0.6,
+    "schein_hoehe": 0.12,
+    "boden": 0.3
+  },
+  "feuer": {
+    "orte": ["forest", "deep_forest"],
+    "lagen": ["Embers"],
+    "gross": 1.0,
+    "menge": 0.7,
+    "versatz": [0, 0.1, 0]
+  }
+}

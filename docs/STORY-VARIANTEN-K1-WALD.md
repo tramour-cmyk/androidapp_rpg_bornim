@@ -70,10 +70,10 @@ Quelle der Wortlaute 1: `Story.kt` (Türen 73b, über `MapExport.kt` nach Godot)
 2. Gwennas Haus. Die Tür ist verriegelt, wie jeden Tag, seit ihr Mann nicht zurückkam. · Wer ist da? … Geh. Bitte. — EN: Gwenna's house. The door is bolted, as every day since her husband didn't come back. · Who's there? … Go. Please.
 3. Niemand öffnet. Seit ihr Mann nicht zurückkam, ist Gwenna tagsüber am Fluss. · Ich mach nachts nicht mehr auf. Für keinen. — EN: No one answers. Since her husband didn't come back, Gwenna spends her days by the river. · I don't open at night anymore. Not for anyone.
 
-`[504.tuer.dorran]` (Tag, Erzähler) / `[504.tuer.dorran.nacht]` (`[73b.dorran.nacht]`)
-1. bisher: „Das Haus von Schmied Dorran. Er ist wohl in seiner Werkstatt.“ · „Die Esse ist kalt. Komm morgen.“
-2. Dorrans Haus. Niemand da; er steht sicher an der Esse. · Es ist Nacht. Schmiede schlafen auch. — EN: Dorran's house. Nobody home; he's surely at the forge. · It's night. Smiths sleep too.
-3. Keiner öffnet. Um diese Zeit ist Dorran in seiner Werkstatt. · Wer will um diese Zeit etwas vom Schmied? Morgen. — EN: No one answers. At this hour Dorran is in his workshop. · Who wants anything from the smith at this hour? Tomorrow.
+`[504.tuer.schmiede]` (Tag, Erzähler) / `[504.tuer.schmiede.nacht]` (Nacht, Erzähler; niemand spricht, die Schmiede ist ausgebrannt; Chef 09.12., 22:22 über Sokrates: Borin ist der einzige Schmied, Dorran entfällt)
+1. bisher: „Borins Schmiede. Ausgebrannt, die Tür verkohlt.“ · „Die Tür ist verkohlt. Dahinter ist es still und kalt.“
+2. Die Tür ist schwarz und verzogen. Hier stand einmal Borins Esse. · Kein Funke in der Esse, kein Licht. Es riecht noch nach Asche. — EN: The door is black and warped. This is where Borin's forge once stood. · Not a spark in the forge, no light. It still smells of ash.
+3. Ruß an den Wänden, die Tür verkohlt. Von Borins Schmiede ist nur das Gerippe geblieben. · Die verkohlte Tür gibt nicht nach. Nachts sieht man hier nur schwarze Balken. — EN: Soot on the walls, the door charred. All that is left of Borin's smithy is the shell. · The charred door will not give. At night all you see here is black beams.
 
 `[504.tuer.pim]` (Tag, `[73b.pim.tag]`) / `[504.tuer.pim.nacht]` (`[73b.pim.nacht]`)
 1. bisher: „Pim ist nicht da. Wenn du ihn am Schlagbaum siehst …“ · „Pim schläft. Und du solltest …“

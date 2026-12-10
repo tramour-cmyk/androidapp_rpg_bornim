@@ -923,36 +923,36 @@ const V := {
 			]
 		]
 	},
-	"504.tuer.dorran": {
+	"504.tuer.schmiede": {
 		"w": false,
 		"v": [
 			[
 				[
-					"Dorrans Haus. Niemand da; er steht sicher an der Esse.",
-					"Dorran's house. Nobody home; he's surely at the forge."
+					"Die Tür ist schwarz und verzogen. Hier stand einmal Borins Esse.",
+					"The door is black and warped. This is where Borin's forge once stood."
 				]
 			],
 			[
 				[
-					"Keiner öffnet. Um diese Zeit ist Dorran in seiner Werkstatt.",
-					"No one answers. At this hour Dorran is in his workshop."
+					"Ruß an den Wänden, die Tür verkohlt. Von Borins Schmiede ist nur das Gerippe geblieben.",
+					"Soot on the walls, the door charred. All that is left of Borin's smithy is the shell."
 				]
 			]
 		]
 	},
-	"504.tuer.dorran.nacht": {
+	"504.tuer.schmiede.nacht": {
 		"w": false,
 		"v": [
 			[
 				[
-					"Es ist Nacht. Schmiede schlafen auch.",
-					"It's night. Smiths sleep too."
+					"Kein Funke in der Esse, kein Licht. Es riecht noch nach Asche.",
+					"Not a spark in the forge, no light. It still smells of ash."
 				]
 			],
 			[
 				[
-					"Wer will um diese Zeit etwas vom Schmied? Morgen.",
-					"Who wants anything from the smith at this hour? Tomorrow."
+					"Die verkohlte Tür gibt nicht nach. Nachts sieht man hier nur schwarze Balken.",
+					"The charred door will not give. At night all you see here is black beams."
 				]
 			]
 		]

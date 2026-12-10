@@ -17,6 +17,7 @@ extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
+const Arena = preload("res://regeln/arena.gd")
 const FPS := 30.0
 const BLICK_MAX := 30.0      # Auftrag 2179 (6): höchstens 30° nach Ende der Drehung (wie dreh_2065 DREH_MAX)
 const SPRUNG_MAX := 20.0     # Auftrag 2179 (1): kein Bild mit mehr als 20° Drehung auf einmal
@@ -55,12 +56,31 @@ func _lauf() -> void:
 	quit(fehler)
 
 
+## 2.3 (Chef 10.12., 06:06 über Sokrates: „E-Mail 1 ja“; Grenzen unverändert): mit der Ebene ist der nächste Feind der, den die Ebene
+## wählt: gemessen vom Punkt der Figur zur Form der Ebene im Stand der gezeigten Meldung (ebene.gd _naechster_am_rand). Vorher an der
+## Bildform (Kasten um das Modell samt Waffe); standen zwei Feinde fast gleich nah, wählten Bild und Ebene verschieden (GRIMM: Ebene
+## Wolf 0,62 m, Grimm 0,63 m; Bild Wolf 0,83 m, Grimm 0,50 m). Der Winkel wird weiter im Bild gemessen
 func _feind(kf, f):
 	var best = null
 	var rand := INF
+	var sh: Variant = kf.shown
+	var eb: Variant = kf.mars._ebene() if kf.mars._ebene_an() else null
+	var mit: bool = eb != null and sh is Dictionary and sh.has("punkte") and sh.has("blicke") and sh.punkte.has(f.fighter.id)
 	for o in kf.figures.values():
 		if o.fighter.side != f.fighter.side and o.visible and not o.down and o.dead_at < 0:
+			# Chef 10.12., 09:15 („Ja, zu eins auf jeden Fall ja … Ich drehe mich erst um, wenn der andere verschwunden ist. Ja, Bullshit.“):
+			# der Held darf sich zum nächsten Gegner drehen, während der besiegte noch zusammenbricht. Wer nach der gezeigten Meldung
+			# kein Leben mehr hat, zählt darum nicht mehr als nächster Feind, auch wenn er im Bild noch fällt
+			if sh is Dictionary and sh.has("hp") and int(sh.hp.get(o.fighter.id, 1)) <= 0:
+				continue
 			var r: float = o.clearance(f.position)
+			if mit:
+				var oid: String = o.fighter.id
+				var key := Arena.modell(o.fighter)
+				if not sh.punkte.has(oid) or not sh.blicke.has(oid) or key == "":
+					continue     # nach den Regeln dieser Meldung gefallen oder fort
+				var pm: Vector2 = sh.punkte[f.fighter.id]
+				r = Arena.kapsel_abstand([pm, pm, 0.0], eb.kapsel(eb.neu(oid, o.fighter.side, key, sh.punkte[oid], float(sh.blicke[oid]), [])))
 			if r < rand:
 				rand = r
 				best = o

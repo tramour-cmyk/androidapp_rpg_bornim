@@ -110,6 +110,7 @@ Die Rabenschanze ist Wahl, keine Pflicht; jeder Hinweis steht an zwei Stellen, d
 - **Der Tag der Asche:** die Nacht, in der Aschfurt brannte. Sie kehrt wieder, wenn beide Hälften fallen.
 - **Die Grauen:** ein Kult; der Prophet ist für ihn ein Mensch, kein Gott. Kael: Der Prophet von damals kann nicht der heutige sein.
 - **Kaels Laterne:** In Aschfurt steht ein Haus mit ihrem Familienzeichen, neben der Tür ein leerer Haken.
+- **Borins Schmiede (Chef 09.12., 22:22):** Borin ist der einzige Schmied, Dorran entfällt. In Kapitel 1 steht seine Schmiede ausgebrannt (30/13, Tür verkohlt), darum repariert er im Gasthaus. Warum sie brannte, bleibt offen. In Kapitel 2 baut er sie mit dem Helden wieder auf.
 - **Letzter Satz des Priesters:** „Ein Auge schließt sich, ein anderes öffnet sich.“
 
 ## Am Ende weiß der Held

@@ -653,16 +653,16 @@
             "tag": [
               {
                 "text": {
-                  "de": "Das Haus von Schmied Dorran. Er ist wohl in seiner Werkstatt.",
-                  "en": "The house of Dorran the smith. He must be in his workshop."
+                  "de": "Borins Schmiede. Ausgebrannt, die Tür verkohlt.",
+                  "en": "Borin's smithy. Burnt out, the door charred."
                 }
               }
             ],
             "nacht": [
               {
                 "text": {
-                  "de": "„Die Esse ist kalt. Komm morgen.“",
-                  "en": "“The forge is cold. Come back tomorrow.”"
+                  "de": "Die Tür ist verkohlt. Dahinter ist es still und kalt.",
+                  "en": "The door is charred. Behind it, all is still and cold."
                 }
               }
             ]
@@ -741,7 +741,15 @@
         {"x":11,"y":4,"dach":"STRAW","wand":"TIMBER","gespiegelt":false,"merkmal":"NONE"},
         {"x":23,"y":4,"dach":"STRAW","wand":"PLANKS","gespiegelt":true,"merkmal":"NONE"},
         {"x":3,"y":12,"dach":"RED","wand":"STONE","gespiegelt":true,"merkmal":"NONE"},
-        {"x":29,"y":12,"dach":"SLATE","wand":"STONE","gespiegelt":false,"merkmal":"NONE"},
+        {
+          "x": 29,
+          "y": 12,
+          "dach": "SLATE",
+          "wand": "STONE",
+          "gespiegelt": false,
+          "merkmal": "NONE",
+          "zustand": "ausgebrannt"
+        },
         {"x":3,"y":18,"dach":"BLUE","wand":"STONE","gespiegelt":false,"merkmal":"NONE"},
         {"x":26,"y":18,"dach":"SLATE","wand":"STONE","gespiegelt":false,"merkmal":"BELL_TOWER"},
         {"x":11,"y":21,"dach":"SHINGLE","wand":"TIMBER","gespiegelt":true,"merkmal":"NONE"}

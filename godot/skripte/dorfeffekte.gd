@@ -70,7 +70,8 @@ func szene(datei: String) -> PackedScene:
 ## baut, was der Ort braucht; vom Gebiet nach baue_leben und baue_lampen
 func baue() -> void:
 	var id := gebiet.karte.id
-	if not id in ORTE:   # 1420: Wald nur mit Fußstaub
+	if not id in ORTE:   # 1420: Wald nur mit Fußstaub; 4.3 dazu die Nachtstücke
+		baue_nachtstuecke()
 		nacht(nacht_k)
 		return
 	if id == "village":
@@ -467,6 +468,14 @@ func _process(dt: float) -> void:
 			var gp := p as GPUParticles3D
 			gp.amount_ratio = zug
 			(gp.process_material as ParticleProcessMaterial).gravity = Vector3(richtung.x * lean, 0.3 * RAUCH_K, richtung.y * lean)
+	for il in irrlichter:   # langsam schwebend, je Art ein eigener Weg (Lissajous) um den Ankerpunkt
+		var a: Dictionary = il["art"]
+		var u := zeit * TAU / float(a["takt"]) + float(il["ph"])
+		var weg := float(a["weg"])
+		(il["fx"] as Node3D).position = (il["anker"] as Vector3) + Vector3(sin(u) * weg, 0.0, sin(u * 0.7 + 1.1) * weg * 0.6)
+		# Chef 10.12., 11:29 („plötzlich die Umgebung hell … abrupt“): nur die Lichter heben und senken sich; der Schein bleibt flach
+		# über dem Boden (vorher tauchte er mit ±0,15 m durch den Boden und blitzte beim Auftauchen auf, Zacharias)
+		if il["kopf"]: (il["kopf"] as Node3D).position.y = 0.15 * sin(u * 2.3) / (il["fx"] as Node3D).scale.y
 	for f in fackeln:
 		if not f["brennt"]: continue
 		var o: OmniLight3D = f["licht"]
@@ -475,6 +484,7 @@ func _process(dt: float) -> void:
 
 func nacht(k: float) -> void:
 	nacht_k = k
+	nachtstuecke(k)
 	for p in staub:   # 990: Staub nur im Licht der Fenster, abends verblasst er mit dem Tageslicht (814 bekannt: leuchtete abends)
 		if not is_instance_valid(p): continue
 		p.amount_ratio = clampf(1.0 - k * 1.4, 0.0, 1.0)
@@ -489,3 +499,131 @@ func nacht(k: float) -> void:
 		fx.visible = brennt
 		(f["licht"] as OmniLight3D).visible = brennt
 		if brennt and fx.has_method("play"): fx.call("play")
+
+# ---------------------------------------------------------------- 4.3 Nachtstücke (Flüsterwald, Tiefer Flüsterwald)
+## 4.3 (Ulrich 09.12.; Chef 21:24: „vor allem … nachts … mit leichten Effekten“; Auswahl Sokrates 22:07 und 22:13): Nachtnebel
+## (R8 mist über KampfEffekte.nebel), nur über Wasser und offenem Boden, nicht unter Bäumen (Maske aus den Kacheln); Irrlichter
+## (R4 spirit_wisps) an unheimlichen Stellen, wenige, groß, kalt, langsam, in drei Arten; Funken über den Lagerfeuern (R7 campfire,
+## nur „Embers“, wie die Höhle). Unsere Flamme und unser Rauch bleiben. Zahlen in daten/nachtstuecke.json.
+const NACHTDATEN := "res://daten/nachtstuecke.json"
+const WISPS := "pack3_effects/spirit_wisps.tscn"
+static var _nd := {}
+static var nacht_teile := ["nebel", "irrlichter", "feuer"]   # nur der Vergleich vorher/nachher (tests/film_nacht_43.gd) nimmt Teile weg
+var nachtnebel: MeshInstance3D = null
+var irrlichter: Array = []                 # {fx, anker, art, ph, klang, kopf}
+var irr_knoten: Node3D = null
+
+static func nachtdaten() -> Dictionary:
+	if _nd.is_empty() and FileAccess.file_exists(NACHTDATEN):
+		_nd = JSON.parse_string(FileAccess.get_file_as_string(NACHTDATEN))
+	return _nd
+
+func baue_nachtstuecke() -> void:
+	var d := nachtdaten()
+	if d.is_empty(): return
+	var id := gebiet.karte.id
+	if id in d["nebel"]["orte"] and "nebel" in nacht_teile: baue_nachtnebel(d["nebel"])
+	var orte: Dictionary = d["irrlichter"]["orte"]
+	if orte.has(id) and "irrlichter" in nacht_teile: baue_irrlichter(d["irrlichter"], orte[id])
+	if id in d["feuer"]["orte"] and "feuer" in nacht_teile:
+		for l in gebiet.info["lichter"]:
+			if l["art"] == "feuer": HoehlenEffekte.teil(self, HoehlenEffekte.FEUER, Gebiet.gpos(l["pos"]), d["feuer"])
+
+## Bodennebel des Kampforts, hier mit Maske: voll über Wasser und am Ufer, dünner auf Wegen und Lichtungen, unter Bäumen nichts
+func baue_nachtnebel(n: Dictionary) -> void:
+	var mi := KampfEffekte.nebel(self, float(n["hoch"]), float(n["dichte"]), int(n["lagen"]))
+	if mi == null: return
+	mi.name = "Nachtnebel"
+	var alt := mi.material_override as ShaderMaterial
+	var sh := Shader.new()
+	sh.code = alt.shader.code.replace("void vertex()", "uniform sampler2D ort_maske : filter_linear, repeat_disable;\nuniform vec2 ort_groesse = vec2(1.0);\n\nvoid vertex()") \
+		.replace("ALPHA = clamp(", "ALPHA = texture(ort_maske, v_world.xz / ort_groesse).r * clamp(")
+	var m := alt.duplicate() as ShaderMaterial
+	m.shader = sh
+	var c: Array = n["farbe"]
+	m.set_shader_parameter("color", Color(c[0], c[1], c[2], 1.0))
+	m.set_shader_parameter("scale", float(n["muster"]))   # Schwaden von einigen Metern statt einer gleichmäßigen Decke über dem Bild
+	m.set_shader_parameter("ort_maske", ImageTexture.create_from_image(nebel_maske(gebiet.karte, n["maske"])))
+	m.set_shader_parameter("ort_groesse", Vector2(gebiet.karte.breite, gebiet.karte.hoehe) * Karte.TS)
+	mi.material_override = m
+	nachtnebel = mi
+
+## je Kachel ein Wert 0..1 (Rot), weichgezeichnet; die Karte zeichnet ihn linear zwischen den Kacheln
+static func nebel_maske(k: Karte, m: Dictionary) -> Image:
+	var b := k.breite; var h := k.hoehe
+	var wert := PackedFloat32Array(); wert.resize(b * h)
+	var rand := int(m["wasser_rand"])
+	for r in h:
+		for c in b:
+			var z := k.zeichen(Vector2i(c, r))
+			var v := float(m["offen_k"]) if z in m["offen"] else 0.0
+			for dy in range(-rand, rand + 1):
+				for dx in range(-rand, rand + 1):
+					if k.zeichen(Vector2i(c + dx, r + dy)) in m["wasser"]:
+						v = maxf(v, float(m["wasser_k"]) * (1.0 - float(maxi(absi(dx), absi(dy))) / float(rand + 1)))
+			wert[r * b + c] = v
+	for i in int(m["unschaerfe"]):
+		var neu := PackedFloat32Array(); neu.resize(b * h)
+		for r in h:
+			for c in b:
+				var s := 0.0; var n := 0
+				for dy in [-1, 0, 1]:
+					for dx in [-1, 0, 1]:
+						var x: int = clampi(c + dx, 0, b - 1); var y: int = clampi(r + dy, 0, h - 1)
+						s += wert[y * b + x]; n += 1
+				neu[r * b + c] = s / n
+		wert = neu
+	var img := Image.create(b, h, false, Image.FORMAT_R8)
+	for r in h:
+		for c in b:
+			img.set_pixel(c, r, Color(wert[r * b + c], 0, 0))
+	return img
+
+func baue_irrlichter(d: Dictionary, liste: Array) -> void:
+	var sz := szene(WISPS)
+	if sz == null: return
+	irr_knoten = Node3D.new()
+	irr_knoten.name = "Irrlichter"
+	add_child(irr_knoten)
+	var i := 0
+	for e in liste:
+		var a: Dictionary = d["arten"][int(e["art"])]
+		var fx := sz.instantiate() as Node3D
+		ohne(fx, ["Light", "Motes"])   # kein Licht (am Handy teuer), kein Schwarm (Glühwürmchen sind eigene)
+		var f: Array = a["farbe"]; var kc: Array = a["kern"]
+		for gp in fx.find_children("*", "GPUParticles3D", true, false):
+			var p := gp as GPUParticles3D
+			p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if not p.material_override is ShaderMaterial: continue
+			var m := (p.material_override as ShaderMaterial).duplicate() as ShaderMaterial
+			m.set_shader_parameter("color", Color(f[0], f[1], f[2], 1.0))
+			if p.name == "Wisps":
+				m.set_shader_parameter("core_color", Color(kc[0], kc[1], kc[2], 1.0))
+				m.set_shader_parameter("orbit_speed", float(a["kreis"]))
+				m.set_shader_parameter("bob_height", float(a["schweben"]))
+				m.set_shader_parameter("emission_energy", float(d["energie"]))
+			else:
+				m.set_shader_parameter("emission_energy", float(d["boden"]))
+			m.render_priority = 1
+			p.material_override = m
+		var t := Vector2i(int(e["kachel"][0]), int(e["kachel"][1]))
+		var anker := gebiet.karte.kachel_pos(t)   # Fuß am Boden: der Schein liegt dort, die Lichter schweben je nach Größe 0,7 bis 1,8 m hoch
+		fx.scale = Vector3.ONE * float(a["gross"])
+		fx.position = anker
+		irr_knoten.add_child(fx)
+		var schein := fx.get_node_or_null("Glow") as Node3D
+		if schein: schein.position.y = float(d["schein_hoehe"]) / fx.scale.y   # über Unebenheiten des Bodens, nie darin
+		irrlichter.append({"fx": fx, "anker": anker, "art": a, "ph": float(i) * 2.1, "klang": String(e.get("klang", "")),
+			"kopf": fx.get_node_or_null("Wisps")})   # Klang: klang.gd _irrlichter
+		i += 1
+
+func nachtstuecke(k: float) -> void:
+	var d := nachtdaten()
+	if d.is_empty(): return
+	if nachtnebel:
+		var a := float(d["nebel"]["ab_nacht"])
+		var st := smoothstep(a, a + 0.3, k)
+		(nachtnebel.material_override as ShaderMaterial).set_shader_parameter("intensity", st)
+		nachtnebel.visible = st > 0.01
+	if irr_knoten:
+		irr_knoten.visible = k >= float(d["irrlichter"]["ab_nacht"])
