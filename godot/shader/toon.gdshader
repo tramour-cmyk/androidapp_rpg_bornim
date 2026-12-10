@@ -257,7 +257,8 @@ void fragment() {
 	}
 }
 void light() {
-	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	// Relief hellt nie auf (Prüfer 10.12.): die Lichtstufen rechnen mit der glatten Normale, das Relief dunkelt nur ab
+	float ndl = clamp(dot(relief_tiefe > 0.0 ? v_glatt : NORMAL, LIGHT), 0.0, 1.0);
 	float l = ndl * mix(ATTENUATION, 1.0, LIGHT_IS_DIRECTIONAL ? v_innen : 0.0);   // 2131: Innenseite ohne Schatten der Sonne
 	float b;
 	if (LIGHT_IS_DIRECTIONAL) b = smoothstep(0.38, 0.5, l) * 0.45 + smoothstep(0.04, 0.12, l) * 0.55;   // Sonne, Mond: drei Stufen, weiche Kante

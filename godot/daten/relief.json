@@ -1,6 +1,6 @@
 {
  "_": "Ludwig 10.12. (Chef 10.12., 14:53): Relief der Kaufmodelle (Haut, Stoff, Fell, Haar) als Zusatz in toon.gdshader (relief, relief_tiefe). Nur die Normale, kein Glanz; Augen ohne. bilder: Farbbild beginnt mit … -> Reliefbild und Tiefe (0 aus). quellen: Datei im Kaufpaket, auch „Archiv.zip!Datei“ (tools/godot/relief_bilder.py legt sie als daten/relief/<name>.bild ab); fehlt sie, bleibt toon.",
- "gross": 1024,
+ "gross": 512,
  "schatten": 0.45,
  "kante": 0.25,
  "bilder": [

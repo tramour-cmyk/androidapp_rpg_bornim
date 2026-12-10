@@ -99,7 +99,8 @@ void fragment() {
 	EMISSION = eckfarbe(glow_col * glow + eckfarbe(COLOR.rgb) * (1.0 - COLOR.a) * glut + t.rgb * glow_tex);   // 1289: wie Compatibility
 }
 void light() {
-	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	// Relief hellt nie auf (Prüfer 10.12.): die Lichtstufen rechnen mit der glatten Normale, das Relief dunkelt nur ab
+	float ndl = clamp(dot(relief_tiefe > 0.0 ? v_glatt : NORMAL, LIGHT), 0.0, 1.0);
 	float l = ndl * ATTENUATION;
 	float b;
 	if (LIGHT_IS_DIRECTIONAL) b = smoothstep(0.38, 0.5, l) * 0.45 + smoothstep(0.04, 0.12, l) * 0.55;   // Sonne, Mond: drei Stufen, weiche Kante
