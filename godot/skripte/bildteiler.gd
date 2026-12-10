@@ -21,7 +21,9 @@ static func anmelden() -> void:
 
 
 func _parse_image_data(state: GLTFState, image_data: PackedByteArray, _mime_type: String, ret_image: Image) -> Error:
-	if not an: return OK
+	# Samuel: nebenher (Vorlader) nur die Kennung merken und immer entpacken; teile() im Hauptfaden tauscht danach
+	var nebenher := OS.get_thread_caller_id() != OS.get_main_thread_id()
+	if not an and not nebenher: return OK
 	var hc := HashingContext.new()
 	hc.start(HashingContext.HASH_MD5)
 	hc.update(image_data)
@@ -29,7 +31,7 @@ func _parse_image_data(state: GLTFState, image_data: PackedByteArray, _mime_type
 	var l: Array = state.get_additional_data(DATEN) if state.get_additional_data(DATEN) is Array else []
 	l.append(k)
 	state.set_additional_data(DATEN, l)
-	if _bilder.has(k): ret_image.copy_from(_punkt)   # schon geladen: nicht entpacken
+	if not nebenher and _bilder.has(k): ret_image.copy_from(_punkt)   # schon geladen: nicht entpacken
 	return OK
 
 

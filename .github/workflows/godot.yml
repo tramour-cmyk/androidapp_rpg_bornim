@@ -856,6 +856,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/karten_regeln.gd 2>&1 | grep -E "FALSCH|KARTENREGELN|SCRIPT ERROR"   # 870.9 Kartenregeln der alten Kotlin-Tests (Karten von Hand, tools/karten)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/starttexte_540.gd 2>&1 | grep -E "FEHLER|STARTTEXTE|SCRIPT ERROR"   # 540 Suedrand, Schlagbaum, 12/5, Tipp
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/suedrand_540.gd 2>&1 | grep -E "FEHLER|SUEDRAND540|SCRIPT ERROR"   # 540 t274.12: auch schräg an den Südrand stoßen
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/laterne_durchgang.gd 2>&1 | grep -E "FEHLER|LATERNE|SCRIPT ERROR"   # Paula 10.12.: am Markt rechts an der Laterne vorbei (Fuss, freie Ecke)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/auftraege_542.gd 2>&1 | grep -E "FEHLER|AUFTRAEGE|SCRIPT ERROR"   # 542 Fetzen, Gwennas Ring, Aldrics Ring
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/lage_542.gd 2>&1 | grep -E "FEHLER|LAGE542|SCRIPT ERROR"   # 542 Weg der Prüfzeilen 285: Lage, Brett, Stein, Truhe, Abgabe, Aldrics Ring
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/lage_785_8.gd 2>&1 | tee lage7858.log | grep -E "FEHLER|LAGE7858|SCRIPT ERROR"; grep -q "^LAGE7858 0 Fehler" lage7858.log   # 785.8 Lage auftrag=, unerkundet= (Fund t286.6)
@@ -958,6 +959,7 @@ jobs:
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/kasten_860.gd 2>&1 | grep -E "FEHLER|KASTEN860|SCRIPT ERROR"   # 860 Chronik und Kartenfilter ohne Kasten
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . -s res://tests/schnellstart_1020.gd 2>&1 | grep -E "FEHLER|SCHNELLSTART1020|SCRIPT ERROR"   # 1020.1 A Schnellstart, Lage merken/zurück
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/fortsetzen_1021.gd 2>&1 | grep -E "FEHLER|FORTSETZEN1021|SCRIPT ERROR"   # 1021 nach Ende im Hintergrund gleich weiter
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/pipelineablage_test.gd 2>&1 | tee pipelineablage.log | grep -E "FEHLER|PIPELINEABLAGE|SCRIPT ERROR"; grep -q "^PIPELINEABLAGE 0 Fehler" pipelineablage.log   # Samuel: Pipeline-Ablage heilen (Godot #124983)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/testmenue_470.gd 2>&1 | grep -E "FEHLER|TESTMENUE470"   # 470a B: Erschaffung BRS nur im Testmenue
           timeout 180 ~/godot/godot --headless --path . -s res://tests/brs_held_834.gd 2>&1 | tee brs834.log | grep -E "FALSCH|BRS834|SCRIPT ERROR"; grep -q "^BRS834 0 Fehler" brs834.log   # 834 Testmenue: neues Spiel mit Held nach BRS
           timeout 120 ~/godot/godot --headless --path . -s res://tests/testmenue_555.gd 2>&1 | tee testmenue555.log | grep -E "FEHLER|TESTMENUE555|SCRIPT ERROR"; grep -q "^TESTMENUE555 0 Fehler" testmenue555.log   # 555, 554 Testmenue wie alt und schneller

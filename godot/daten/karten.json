@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "_leib": "Paula 10.12. (Chef 18:34: „dass halt eben ein kleiner Eimer nicht hier einen 3 Meter Radius sperrt“): ein Kleinteil (kacheln kleinteil) sperrt nur seinen Fuss, gemessen am gebauten Ort mit tools/blender348/v3/fuesse.py (Karte „fuesse“: Kachel -> Bits je Zelle, fuss_raster mal fuss_raster, zeilenweise von Nordwest); belegt ist eine Zelle, wenn zwischen fuss_hoehe[0] und fuss_hoehe[1] (m ueber Grund) etwas steht. leib: so weit (m) bleibt die Koerpermitte von Held und Leuten von einer belegten Zelle",
+  "leib": 0.2,
+  "fuss_raster": 12,
+  "fuss_hoehe": [0.12,1.8],
   "kacheln": {
     ".": {"name":"GRASS","begehbar":true,"schritt":1.0},
     ",": {"name":"TALL_GRASS","begehbar":true,"schritt":1.5},
@@ -7,64 +11,64 @@
     "=": {"name":"PATH","begehbar":true,"schritt":0.85},
     "T": {"name":"TREE","begehbar":false,"schritt":1.0},
     "~": {"name":"WATER","begehbar":false,"schritt":1.0},
-    "r": {"name":"ROCK","begehbar":false,"schritt":1.0},
+    "r": {"name":"ROCK","begehbar":false,"schritt":1.0,"kleinteil":true},
     "^": {"name":"ROOF","begehbar":false,"schritt":1.0},
     "M": {"name":"ROOF_BLUE","begehbar":false,"schritt":1.0},
     "#": {"name":"WALL","begehbar":false,"schritt":1.0},
     "W": {"name":"WINDOW","begehbar":false,"schritt":1.0},
     "D": {"name":"DOOR","begehbar":true,"schritt":1.0},
-    "S": {"name":"SIGN","begehbar":false,"schritt":1.0},
-    "!": {"name":"NOTICE","begehbar":false,"schritt":1.0},
-    "C": {"name":"CHEST","begehbar":false,"schritt":1.0},
-    "w": {"name":"WELL","begehbar":false,"schritt":1.0},
+    "S": {"name":"SIGN","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "!": {"name":"NOTICE","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "C": {"name":"CHEST","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "w": {"name":"WELL","begehbar":false,"schritt":1.0,"kleinteil":true},
     "F": {"name":"CAMPFIRE","begehbar":false,"schritt":1.0},
     "X": {"name":"CAVE_WALL","begehbar":false,"schritt":1.0},
     "_": {"name":"CAVE_FLOOR","begehbar":true,"schritt":1.0},
     "E": {"name":"CAVE_ENTRANCE","begehbar":true,"schritt":1.0},
     "+": {"name":"CAVE_EXIT","begehbar":true,"schritt":1.0},
-    "t": {"name":"TORCH","begehbar":false,"schritt":1.0},
+    "t": {"name":"TORCH","begehbar":false,"schritt":1.0,"kleinteil":true},
     "L": {"name":"GATE","begehbar":false,"schritt":1.0},
     "k": {"name":"WOOD_FLOOR","begehbar":true,"schritt":1.0},
     "R": {"name":"RUG","begehbar":true,"schritt":1.0},
     "K": {"name":"COUNTER","begehbar":false,"schritt":1.0},
-    "Y": {"name":"TABLE","begehbar":false,"schritt":1.0},
+    "Y": {"name":"TABLE","begehbar":false,"schritt":1.0,"kleinteil":true},
     "B": {"name":"BED","begehbar":false,"schritt":1.0},
     "Q": {"name":"SHELF","begehbar":false,"schritt":1.0},
-    "P": {"name":"PLANT","begehbar":false,"schritt":1.0},
+    "P": {"name":"PLANT","begehbar":false,"schritt":1.0,"kleinteil":true},
     "A": {"name":"ALTAR","begehbar":false,"schritt":1.0},
     "Z": {"name":"HEARTH","begehbar":false,"schritt":1.0},
     "J": {"name":"CLUTTER","begehbar":true,"schritt":1.3},
-    "d": {"name":"DESK","begehbar":false,"schritt":1.0},
-    "a": {"name":"TRUNK","begehbar":false,"schritt":1.0},
-    "s": {"name":"ARMCHAIR","begehbar":false,"schritt":1.0},
+    "d": {"name":"DESK","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "a": {"name":"TRUNK","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "s": {"name":"ARMCHAIR","begehbar":false,"schritt":1.0,"kleinteil":true},
     "V": {"name":"HANGING","begehbar":true,"schritt":1.0},
-    "U": {"name":"RACK","begehbar":false,"schritt":1.0},
-    "N": {"name":"CANDLES","begehbar":false,"schritt":1.0},
+    "U": {"name":"RACK","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "N": {"name":"CANDLES","begehbar":false,"schritt":1.0,"kleinteil":true},
     "&": {"name":"FONT","begehbar":false,"schritt":1.0},
     "o": {"name":"COBBLE","begehbar":true,"schritt":0.85},
     "m": {"name":"STALL","begehbar":false,"schritt":1.0},
-    "l": {"name":"LAMP","begehbar":false,"schritt":1.0},
-    "b": {"name":"BARREL","begehbar":false,"schritt":1.0},
-    "n": {"name":"BENCH","begehbar":false,"schritt":1.0},
+    "l": {"name":"LAMP","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "b": {"name":"BARREL","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "n": {"name":"BENCH","begehbar":false,"schritt":1.0,"kleinteil":true},
     "h": {"name":"BRIDGE","begehbar":true,"schritt":0.85},
     "x": {"name":"FENCE","begehbar":false,"schritt":1.0},
     "c": {"name":"CROPS","begehbar":false,"schritt":1.0},
     "v": {"name":"VEG_BED","begehbar":false,"schritt":1.0},
-    "y": {"name":"HAY","begehbar":false,"schritt":1.0},
-    "q": {"name":"WASHLINE","begehbar":false,"schritt":1.0},
+    "y": {"name":"HAY","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "q": {"name":"WASHLINE","begehbar":false,"schritt":1.0,"kleinteil":true},
     "z": {"name":"BARRIER","begehbar":false,"schritt":1.0},
-    "p": {"name":"YARD","begehbar":false,"schritt":1.0},
+    "p": {"name":"YARD","begehbar":false,"schritt":1.0,"kleinteil":true},
     "g": {"name":"GLOWSHROOM","begehbar":true,"schritt":1.1},
-    "G": {"name":"CRYSTAL","begehbar":false,"schritt":1.0},
-    "i": {"name":"STALAGMITE","begehbar":false,"schritt":1.0},
+    "G": {"name":"CRYSTAL","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "i": {"name":"STALAGMITE","begehbar":false,"schritt":1.0,"kleinteil":true},
     "%": {"name":"RUBBLE","begehbar":true,"schritt":1.3},
     "j": {"name":"BONES","begehbar":true,"schritt":1.1},
-    "u": {"name":"CRATE","begehbar":false,"schritt":1.0},
+    "u": {"name":"CRATE","begehbar":false,"schritt":1.0,"kleinteil":true},
     "e": {"name":"BEDROLL","begehbar":true,"schritt":1.0},
     "H": {"name":"SUPPORT","begehbar":true,"schritt":1.0},
     "*": {"name":"SKYLIGHT","begehbar":true,"schritt":1.0},
-    "O": {"name":"LOG","begehbar":false,"schritt":1.0},
-    "I": {"name":"MENHIR","begehbar":false,"schritt":1.0}
+    "O": {"name":"LOG","begehbar":false,"schritt":1.0,"kleinteil":true},
+    "I": {"name":"MENHIR","begehbar":false,"schritt":1.0,"kleinteil":true}
   },
   "busch_schritt": 1.5,
   "schlagbaum": {
@@ -201,7 +205,7 @@
         "T..^^^^^^........==.......^^^^^....T",
         "T..^^^^^^..^^^^..==....^^.^^^^^....T",
         "T.p#W#D#Wb.#D#W..==....D#.W#D#Wb...T",
-        "T.....=S.b..=....==....=.S..=......T",
+        "T.....=S.b..=....==....=...S=......T",
         "T...!.=.....=....==....=....=......T",
         "T....==========================....T",
         "T.f..........pf..==...f.......T..f.T",
@@ -727,7 +731,7 @@
         },
         {"x":19,"y":29,"text":{"de":"Rabenschanze\nSchilfrode","en":"Rabenschanze\nSchilfrode"}},
         {
-          "x": 25,
+          "x": 27,
           "y": 6,
           "text": {
             "de": "Thessas Kramladen\nWaffen · Rüstungen · Tränke",
@@ -765,7 +769,41 @@
         {"x":26,"y":20,"n":6,"d":3,"vorn":"W#D#W#","seite":"#W#"},
         {"x":11,"y":22,"n":4,"d":2,"vorn":"W#D#","seite":"W#"}
       ],
-      "schutz": []
+      "schutz": [],
+      "fuesse": {
+        "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (dorf.bin); nicht von Hand aendern",
+        "15,2": "0000000000000f00f00f00f0000000000000",
+        "20,2": "0000000000000f00f00f00f0000000000000",
+        "21,2": "0000000000000000607fe000000000000000",
+        "2,5": "000000ffffffffffffffffff01c01c01c000",
+        "9,5": "c0f80f8ff9ffbffbfcbfcbfc9f88f0800800",
+        "31,5": "0000000f01f83fc3fcbfcbff1ff0ff00f00f",
+        "7,6": "01f0070070000000607fe000000000000000",
+        "9,6": "8008000f01f83fc3fc3fc7fcff8ff0f80f80",
+        "27,6": "ffce00e00e00000360ffe000000000000000",
+        "4,7": "000000000000000c03fff000000000000000",
+        "13,9": "0000000f81feffe1fe1feffe1fe0f8000000",
+        "8,11": "000000000000000ffffff000000000000000",
+        "9,11": "000000000000000ffffff000000000000000",
+        "10,11": "000000000000000ffdfff000000000000000",
+        "11,11": "0001c03e07f07f07f07f03fc1dc01c000000",
+        "12,11": "0000000000000f00f00f00f0000000000000",
+        "23,11": "0000000000000f00f00f00f0000000000000",
+        "13,12": "07f0fe0fe0fe0ff07f007007003000000000",
+        "22,12": "7e07e07e07e0fe0fe0bc0800800e00c00000",
+        "28,13": "001001fffffffffffffffffe01c01c01c000",
+        "14,16": "3c07c07e03e0bf01f81f80fc0fc07e07e03c",
+        "16,16": "0001f83fc7fe7fe7ff7ff7ff7fe3fc1f8000",
+        "21,16": "03c03e07e07e0fc1f81f83f03f07e07c03c0",
+        "12,17": "77f07f03c0180f00f00f00f0000000000000",
+        "23,17": "0000000000000f00f00f00f0000000000000",
+        "7,24": "3fe7fe7fe0700000000400601f01f80f80e0",
+        "22,27": "00000000000000001c03c01f07f0ff07f000",
+        "33,28": "0707f87feffefffffeffffff7feffc3f81b0",
+        "19,29": "0000000000000000607fe000000000000000",
+        "33,29": "1503fc7ffffffffffffffffffff7ff7fc080",
+        "11,30": "0800fc1fc7fe7ffffffff7fe7ff3f807c070"
+      }
     },
     "inn": {
       "id": "inn",
@@ -803,7 +841,21 @@
       "kisten": [],
       "schilder": [],
       "haeuser": [],
-      "schutz": []
+      "schutz": [],
+      "fuesse": {
+        "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (inn.bin); nicht von Hand aendern",
+        "6,1": "fff0000000000601f81f83fc3fc1f81f8000",
+        "7,1": "fff000000ffffffffffffffffff000000000",
+        "8,1": "fff003001001d81f81f81f81ff9fffc7f07f",
+        "7,2": "000ffffffffffffffffffffffffffffff000",
+        "3,4": "000ffffffffffffffffffffffffffffff000",
+        "6,4": "000ffffffffffffffffffffffffffffff000",
+        "7,4": "000ffffffffffffffffffffffffffffff000",
+        "1,5": "e00e7ce7eefeefeefee7ee38e00e07cf7fff",
+        "6,5": "000000000ffffffffffffffffff000000000",
+        "7,5": "000000000ffffffffffffffffff000000000",
+        "8,6": "f83f83f83ffbfffc7f07f07b001001003fff"
+      }
     },
     "shop": {
       "id": "shop",
@@ -829,7 +881,15 @@
       "kisten": [],
       "schilder": [],
       "haeuser": [],
-      "schutz": []
+      "schutz": [],
+      "fuesse": {
+        "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (shop.bin); nicht von Hand aendern",
+        "7,1": "fffc03e07ffffff7ff403403001001001001",
+        "1,2": "80080081887e87e8fecfecfec7ec18c00c00",
+        "1,3": "c00c00cc0be0ff0ff0ff0ff0be0dc0c00c00",
+        "7,4": "0017c1fc1fc1fc1fc1ff1ff17f17f3023003",
+        "1,5": "cfecfecfecffc7fc3fc3fc0fc00800c00fff"
+      }
     },
     "elder": {
       "id": "elder",
@@ -855,7 +915,14 @@
       "kisten": [],
       "schilder": [],
       "haeuser": [],
-      "schutz": []
+      "schutz": [],
+      "fuesse": {
+        "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (elder.bin); nicht von Hand aendern",
+        "3,1": "fff8008618f13f93f83fc1fc0f00e0000000",
+        "7,1": "fff0030017ff7ff7ff7ff7ff7ff001001001",
+        "7,2": "001e01fe11e11e11e11e11e11e1fe1e01001",
+        "1,3": "bff80787f87887887887887887887f807800"
+      }
     },
     "temple": {
       "id": "temple",
@@ -884,7 +951,21 @@
       "kisten": [],
       "schilder": [],
       "haeuser": [],
-      "schutz": []
+      "schutz": [],
+      "fuesse": {
+        "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (temple.bin); nicht von Hand aendern",
+        "2,1": "fff0000601f81f83fc3fc1f81f8060000000",
+        "6,1": "fff0000601f81f83fc3fc1f81f8060000000",
+        "5,2": "00000000c06c0f00f00f0000000000000000",
+        "2,3": "000000000ffffffffffffffffff000000000",
+        "3,3": "000000000ffffffffffffffffff000000000",
+        "5,3": "000000000ffffffffffffffffff000000000",
+        "6,3": "000000000ffffffffffffffffff000000000",
+        "2,4": "000000000ffffffffffffffffff000000000",
+        "3,4": "000000000ffffffffffffffffff000000000",
+        "5,4": "000000000ffffffffffffffffff000000000",
+        "6,4": "000000000ffffffffffffffffff000000000"
+      }
     },
     "forest": {
       "id": "forest",
@@ -1159,6 +1240,25 @@
           ["wolf",24], ["skeleton",18], ["zombie",14], ["giant_bat",14], ["goblin",10],
           ["kobold",10], ["stirge",10]
         ]
+      },
+      "fuesse": {
+        "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (forest.bin); nicht von Hand aendern",
+        "12,1": "fffffffffffffff3e27fe000000000000000",
+        "15,2": "00000000000f7ff7ff7ff7ff7ff7f0000000",
+        "16,2": "00000007effeffeffeffeffef00000000000",
+        "16,4": "0000000003fc3fc3fc3fc3fc3fc000000000",
+        "3,7": "1f0ff0ff8ff8ffcffcffeffeffffff7fe3fe",
+        "14,8": "0000000f83fe7fe7ff7ff7ff7ff7ff3fe000",
+        "16,15": "0000000007fc7fc3fc3fc3fe3fe000000001",
+        "3,19": "0000000007ff7ff7ff7ff7ff7ff006000001",
+        "4,19": "000000000ffeffeffeffeffeffe7d87f8ffe",
+        "15,22": "f81ff7ffffffffffffffffffffffffffffff",
+        "2,24": "00000001c1fc7fc7fc3fe3fe3f8380000000",
+        "15,24": "ffffffffffffffffffbfdbfc078000000000",
+        "13,25": "0000000000781fc7fc3f83f81f80e0000000",
+        "17,25": "0000001f31fb1ff3ff3ff1ff1ff030000000",
+        "14,27": "0000003f03703f83f81f81f80f0060000000",
+        "11,28": "0000000000000000607fe000000000000000"
       }
     },
     "deep_forest": {
@@ -1514,6 +1614,27 @@
           ["wolf",22], ["skeleton",16], ["zombie",12], ["giant_bat",16], ["ghoul",6], ["kobold",10],
           ["giant_spider",10], ["stirge",8]
         ]
+      },
+      "fuesse": {
+        "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (deep_forest.bin); nicht von Hand aendern",
+        "27,4": "0000000003fe3fe3fc3fc7fc7fc000000000",
+        "37,7": "0000000003fe3fe3fc3fc7fc7fc000000000",
+        "33,8": "3f81c000001ffff7ff7ff7ff7ff7f9600000",
+        "34,8": "0000001feffeffeffeffeffef80800000000",
+        "10,13": "0e00403fe7fffffffffffbff3ff1ff0fe038",
+        "38,13": "1fc3fe7ff7ff7ff7fffff7ff3ff3ff1ff03b",
+        "6,14": "0010000c01f03f87f87fc3fc1fc0f8030000",
+        "10,14": "30023807c0fc0fc0fc1fc1fc1f8000000000",
+        "5,16": "0000000000f81f83f83fc3fc078000000000",
+        "11,16": "0000001e01f83fc3fc3fe1fc1fc0f8000000",
+        "3,19": "000040040040040060060040040040040000",
+        "15,19": "0f87fc7fe7fefffffffffffffffff0000000",
+        "10,29": "0000000007ff7ff7ff7ff7ff7ff780000000",
+        "11,29": "000000000ffeffeffeffeffeff8000000000",
+        "10,30": "0000781fe3ff3ff7ff7ff7ff7ff3ff1ff0fe",
+        "39,31": "0000003803f83fe3fe7fc7fc1fc01c000000",
+        "9,32": "0000000003fe3fe3fc3fc7fc7fc000000000",
+        "7,33": "0001f81fe3fe3ff3ff3ff3ff3ff1ff1fe010"
       }
     },
     "cave": {
@@ -1593,6 +1714,23 @@
           ["goblin",22], ["goblin_archer",12], ["goblin_shaman",8], ["skeleton",14], ["zombie",9],
           ["giant_bat",12], ["giant_rat",6], ["ghoul",6], ["giant_spider",5], ["ochre_jelly",3]
         ]
+      },
+      "fuesse": {
+        "_": "gemessen mit tools/blender348/v3/fuesse.py am gebauten Ort (cave.bin); nicht von Hand aendern",
+        "6,1": "ffffffffffffffffffffffffffffffffffff",
+        "7,1": "fbce04e80ff03f87f87fc7f8ff8ff01e0000",
+        "15,1": "ffffffffffffffffffffffffffffffffffff",
+        "6,3": "8008008301fcbfebfebfebfeffeff8f10f31",
+        "15,3": "0010000401fe3ff3ff7ff7ff3ff3ff1ff03f",
+        "3,6": "ffffffffffffffffffffffffffffffffffff",
+        "6,6": "ffffffffffffffffffffffffffffffffffff",
+        "3,8": "0000003003fc3fe3fe7fc7fc3fc01c000000",
+        "18,8": "0000000043fc7fc7fc3fe3fe3fc300000000",
+        "5,10": "0000381fc3fe7fe7ff7ff7ff7fe3fe1f8000",
+        "14,11": "8000601fc1fc3fe3fe3ff3ffffffffffffff",
+        "19,13": "ffffffffffffbff3fc7fc5fc1fc1fc000000",
+        "4,14": "00003c7fc7fc3fe3fe3fe3f0000000000000",
+        "19,14": "0000001fc3fc3fc3fc3fc3fc3fc3f8000000"
       }
     }
   }

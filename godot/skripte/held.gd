@@ -37,6 +37,7 @@ var fackel: OmniLight3D
 var flamme: MeshInstance3D
 var fackel_teil: Fackel   # 1140: fackel.gd, auch im Menü und im Kampfort
 var kachel := Vector2i(-1, -1)
+var auf := Vector2i(-1, -1)   # Paula 10.12.: Kachel, fuer die steht_auf zuletzt kam
 var zeit := 0.0
 var ruhe := "Stehen"                  # 397: jetzige Ruhebewegung (Gebiet.ruhe_naechste)
 var ruhe_bis := -1.0
@@ -131,7 +132,7 @@ func setze(t: Vector2i, blick := "DOWN") -> void:
 	position = karte.kachel_pos(t)
 	rotation.y = {"UP": PI, "DOWN": 0.0, "LEFT": -PI / 2, "RIGHT": PI / 2}.get(blick, 0.0)
 	weg.clear()
-	kachel = t
+	kachel = t; auf = t
 	steht_auf.emit(t)
 
 # 390 (Rast: Wiederkehrort wie Place.facing): die naechste der vier Richtungen von setze
@@ -143,7 +144,9 @@ func blick() -> String:
 
 func geh_zu(ziel: Vector3) -> bool:
 	var b := karte.pos_kachel(ziel)
-	var ids := karte.weg(karte.pos_kachel(position), b)
+	var von := karte.pos_kachel(position)
+	if not karte.begehbar(von): von = kachel   # Paula 10.12.: an der Ecke eines Laternenfusses zaehlt die Kachel davor
+	var ids := karte.weg_eck(von, b)
 	weg.clear()
 	if ids.is_empty(): return false   # 399.1: kein Weg, die Welt ruettelt (WorldScreen route == null)
 	for k in range(1, ids.size()): weg.append(karte.kachel_pos(ids[k]))
@@ -159,7 +162,7 @@ func sperrer(p: Vector3) -> Leute:
 	return null
 
 func frei(p: Vector3) -> bool:
-	if not karte.begehbar(karte.pos_kachel(p)): return false
+	if not karte.frei_mitte(p): return false   # Paula 10.12.: an einer Laterne sperrt nur ihr Fuss (Karte.fuss)
 	for l in leute:
 		if is_instance_valid(l) and l.sperrt(p): return false
 	return true
@@ -410,11 +413,16 @@ func _process(dt: float) -> void:
 				if not karte.sperrt(aus).is_empty() and zeit - stoss_zeit > 2.0:   # je Rand einmal, nicht je Kachel
 					gestossen = aus; stoss_zeit = zeit
 					stoesst.emit(aus)
+			# Paula 10.12.: am Fuss einer Laterne gleitet er an ihr vorbei (der Teil des Schritts quer zu ihr)
+			var gleit := Vector3.ZERO if vorn_frei or gegen else karte.um_fuss(np + d * RAND, step)
+			if gleit == Vector3.ZERO and not vorn_frei and not gegen: gleit = karte.um_fuss(np, step)
 			if vorn_frei:
 				position = np
 			elif gegen:
 				weg.clear()
 				break
+			elif gleit != Vector3.ZERO and frei(position + gleit) and frei(position + gleit + gleit.normalized() * RAND):
+				position += gleit
 			elif absf(step.x) > 1e-5 and frei(position + Vector3(step.x + signf(step.x) * RAND, 0, 0)):
 				position.x += step.x
 			elif absf(step.z) > 1e-5 and frei(position + Vector3(0, 0, step.z + signf(step.z) * RAND)):
@@ -466,10 +474,14 @@ func _process(dt: float) -> void:
 		if anim.current_animation != want: wechsel(anim, want, moving, tempo / maxf(0.01, v) if moving else 1.0, true)
 		if moving and anim.has_meta("halt"): anim.remove_meta("halt")
 		anim.speed_scale = takt(anim, tempo, v, dt) if moving else stand_takt(anim, dt)
+	# Paula 10.12.: im Fuss einer Laterne zaehlt die naechste begehbare Kachel; steht_auf erst, wenn er wirklich auf einer steht
 	var k := karte.pos_kachel(position)
-	if k != kachel:
-		kachel = k
-		steht_auf.emit(k)
+	if karte.begehbar(k):
+		if k != auf:
+			kachel = k; auf = k
+			steht_auf.emit(k)
+	else:
+		kachel = karte.begehbar_nah(position, kachel); auf = Vector2i(-1, -1)
 	if fackel: fackel.light_energy = fackel_kraft * (0.88 + 0.12 * sin(zeit * 17.0) * sin(zeit * 7.3))
 	if flamme:
 		var innen := flamme.get_child(1) as Node3D
