@@ -258,7 +258,7 @@ func blitzen(g: Dictionary) -> void:
 	bm.shader = _blitz_fern
 	bm.render_priority = 127
 	if v == "A":
-		blitz.call("strike", rng.randf_range(0.7, 1.0))
+		blitz.call("strike", _wie_nah(g))
 		return
 	if v == "B":
 		var ob: Array = g["fern_oben"]; var qu: Array = g["fern_quer"]
@@ -266,13 +266,13 @@ func blitzen(g: Dictionary) -> void:
 		var rel := Vector2(rng.randf_range(float(qu[0]), float(qu[1])), rng.randf_range(float(ob[0]), float(ob[1])))
 		var o := kamera.project_ray_origin(vp * rel)
 		var n := kamera.project_ray_normal(vp * rel)
-		blitz.call("strike", rng.randf_range(0.7, 1.0), o + n * ((ground_height - o.y) / n.y) if absf(n.y) > 0.01 else held.global_position)
+		blitz.call("strike", _wie_nah(g), o + n * ((ground_height - o.y) / n.y) if absf(n.y) > 0.01 else held.global_position)
 		return
 	# Chef 10.12., 21:15 („Blitz und Donner fehlt mir gänzlich“): oben am Bildrand lag fast immer unerkundeter Nebel, der Blitz
 	# fand nie einen Platz. Jetzt im Ring hinter dem Helden (von der Kamera weg, im Bild), nur wo schon gesehen (Signatur)
 	var at = blitz_suchen(g)
 	if at == null: blitz_in = 1.0   # gleich noch einmal versuchen
-	else: blitz.call("strike", rng.randf_range(0.7, 1.0), at)
+	else: blitz.call("strike", _wie_nah(g), at)
 
 ## wo ein Blitz einschlagen darf: freier Boden (nicht Dach, Baum, Wand: dahinter bliebe er verdeckt, sein Licht ohne Quelle),
 ## weit genug vom Helden und von den Leuten (ein Einschlag neben ihnen bliebe ohne Folge), und zu sehen (Nebel)
@@ -320,18 +320,27 @@ func _blitzlicht() -> void:
 	var o = blitz.get("omni") if blitz else null
 	if o: (o as OmniLight3D).visible = (o as OmniLight3D).light_energy > 0.01
 
+## Chef 10.12., 22:14 („Donner 3, wenn wir … 2 Sekunden und Donner 2 bei 4 Sekunden … Variation und keine Monotonie“; 22:14 „klingt doch
+## auch gut“ zu hellerem Leuchten beim nahen): erst der Abstand zum Donner, danach die Stärke des Blitzes; nah = heller und „thunder_near“
+var _donner_s := 3.0
+func _wie_nah(g: Dictionary) -> float:
+	var ds: Array = g["donner_s"]
+	_donner_s = rng.randf_range(float(ds[0]), float(ds[1]))
+	var st: Array = g["staerke_nah"] if _donner_s <= float(g["donner_nah_bis"]) else g["staerke_fern"]
+	return rng.randf_range(float(st[0]), float(st[1]))
+
 func _on_blitz(staerke: float) -> void:
 	var g: Dictionary = daten()["gewitter"]
-	var ds: Array = g["donner_s"]; var dp: Array = g["donner_pegel"]
-	donner.append([Time.get_ticks_msec() + int(rng.randf_range(float(ds[0]), float(ds[1])) * 1000.0),
-		lerpf(float(dp[0]), float(dp[1]), clampf(staerke, 0.0, 1.0))])
+	var dp: Array = g["donner_pegel"]
+	donner.append([Time.get_ticks_msec() + int(_donner_s * 1000.0), lerpf(float(dp[0]), float(dp[1]), clampf(staerke, 0.0, 1.0)),
+		"thunder_near" if _donner_s <= float(g["donner_nah_bis"]) else "thunder"])
 
 func _donnern(now: int) -> void:
 	for e in donner.duplicate():
 		if now >= int(e[0]):
 			donner.erase(e)
 			var kl = get_node_or_null("/root/Klang")
-			if kl: kl.effekt("thunder", float(e[1]))
+			if kl: kl.effekt(String(e[2]), float(e[1]))
 
 # ---------------------------------------------------------------- Bau (einmal, beim ersten Regen)
 func _feld_shader(datei: String, tausch: Array) -> Shader:

@@ -145,7 +145,17 @@
       "tropfen": 0.6,
       "wind": 0.9,
       "boe": 0.6
-    }
+    },
+    "donner_nah_bis": 3.0,
+    "staerke_nah": [
+      0.9,
+      1.0
+    ],
+    "staerke_fern": [
+      0.45,
+      0.7
+    ],
+    "_donner": "Chef 10.12., 22:14: Donner nach Abstand: bis donner_nah_bis Sekunden „thunder_near“ (nah, Anschlag) und helleres Leuchten (staerke_nah), sonst „thunder“ (fern, klarer) und schwächer (staerke_fern)"
   },
   "klang": {
     "_": "wie alt RainSound: nur unter freiem Himmel, hoechstens so laut",

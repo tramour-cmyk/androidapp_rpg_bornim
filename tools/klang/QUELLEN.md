@@ -257,9 +257,9 @@ Alle CC0 1.0. Freesound (09.12.2026, 4.7): Lizenz „Creative Commons 0“ je Qu
 | Grabhund (`ghoul`, neu 09.12., 4.7) | Freesound: 404920 „Dog Growl - Beast / Creature“ (coldvet), 619045 „Large Dog Aggressive Bark“ (mrrap4food), 733320 „25 low growl“ (annieroze), 827541 „Barking and Yelping“ (qubodup), 157283 „ANIMAL_PUG_DOG_BARK_YELP_GROAN_BREATH_NICKER_MONSTER_H4N_NTG3_20120528.wav“ (samueljustice00), 724927 „Dog death cry“ (greyfeather), 505828 „dog whine 2“ (jedg); BigSoundBank 2106 „Zombie #1“ (leise darunter); Körperfall 2452, 2454, 2456 | Freesound-Urheber wie genannt; BigSoundBank | https://freesound.org/people/coldvet/sounds/404920/ , https://freesound.org/people/mrrap4food/sounds/619045/ , https://freesound.org/people/annieroze/sounds/733320/ , https://freesound.org/people/qubodup/sounds/827541/ , https://freesound.org/people/samueljustice00/sounds/157283/ , https://freesound.org/people/greyfeather/sounds/724927/ , https://freesound.org/people/jedg/sounds/505828/ |
 | Säureschnecke (`ochre_jelly`) | Gore 2583, 2587, 2594; 0334 „Tripes“; 1280, 1281, 3177 „Stomach Gurgling“; burble_01, _02, eat_04 | BigSoundBank; rubberduck | https://bigsoundbank.com/search?CatID=GORE |
 
-## Runde 10 (D3.10 Regen und Donner, im Spiel: `rain_1–3`, `thunder_1–3`)
+## Runde 10 (D3.10 Regen und Donner, im Spiel: `rain_1–3`, `thunder_1–3`, `thunder_near_1–3`)
 
-BigSoundBank, Joseph Sardin, CC0 1.0 („CC0 (public domain): Free and royalty-free“, Quellseite geprüft 16.10.2026). Rezept: `tools/klang/regen.py` (Regen je 12 s nahtlos; Donner nur unter 700 Hz, weich einsetzend, mit Hall: fern).
+BigSoundBank, Joseph Sardin, CC0 1.0 („CC0 (public domain): Free and royalty-free“, Quellseite geprüft 16.10.2026). Rezept: `tools/klang/regen.py` (Regen je 12 s nahtlos; Donner seit Chef 10.12., 22:14 zweifach aus denselben Aufnahmen: `thunder` fern und klarer bis 2500 Hz, `thunder_near` nah mit Anschlag; vorher nur unter 700 Hz).
 
 | Klang | Aufnahme | Quelle |
 |---|---|---|

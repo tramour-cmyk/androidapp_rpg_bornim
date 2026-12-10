@@ -1,7 +1,7 @@
 """
 Regen und Donner (D3.10): drei nahtlose 12-s-Schleifen Regen und drei ferne Donner aus CC0-Aufnahmen (QUELLEN.md,
-„Runde 10“). Der Donner bleibt fern wie bisher (10.10., 1c): kein Krachen, nur ein tiefes Rollen, das anschwillt und
-verebbt.
+„Runde 10“). Donner (Chef 10.12., 22:14): „thunder“ fern und klarer (Donner 2), „thunder_near“ nah mit Anschlag (Donner 3);
+welcher kommt, richtet sich nach dem Abstand zum Blitz (skripte/wetter.gd). Früher nur fern unter 700 Hz (10.10., 1c).
 
     python3 tools/klang/regen.py <ordner mit den Aufnahmen>                  # nach godot/daten/klang/sfx
     python3 tools/klang/regen.py <ordner mit den Aufnahmen> --proben <ziel>  # Hörproben (WAV)
@@ -26,17 +26,25 @@ def loop(x, a, lp, hp=150):
     y[:k] = seg[:k] * np.sin(t) + seg[n:n + k] * np.cos(t)   # gleiche Leistung: das Ende läuft in den Anfang
     return norm(y, -1.0, -20)
 
-def far(x, a, b, seed):
-    """Ferner Donner: nur das Tiefe (unter 700 Hz), weich einsetzend, Hall der Landschaft, langsam verebbend."""
-    y = cut(lowpass(highpass(x, 35, 2), 700, 4), a, b, 0.35, 2.5)
-    return norm(reverb(y, 0.3, 2.5, 600, seed, 0.05), -1.0, -16)
-
 RAIN = [loop(L("bsb_0124.mp3"), 2.0, 7000),    # Starkregen, gleichmäßig
         loop(L("bsb_0740.mp3"), 30.0, 6000),   # Starkregen, dichter und dunkler
         loop(L("bsb_1019.mp3"), 42.0, 8000)]   # Sommerregen, einzelne dicke Tropfen hörbar
-THUNDER = [far(L("bsb_3116.mp3"), 0.4, 15.0, 1),   # ein Schlag, schwillt an und verebbt
-           far(L("bsb_3182.mp3"), 0.3, 18.0, 2),   # rollt mehrmals
-           far(L("bsb_3179.mp3"), 0.0, 11.0, 3)]   # kurz und dumpf
+def klarer(x, a, b, seed):
+    """Chef 10.12., 22:14 (Donner 2 „bei 4 Sekunden“): ferner Donner, aber klarer: bis 2500 Hz, schneller einsetzend, weniger Hall."""
+    y = cut(lowpass(highpass(x, 35, 2), 2500, 4), a, b, 0.08, 2.0)
+    return norm(reverb(y, 0.18, 2.0, 1800, seed, 0.03), -1.0, -16)
+
+def nah(x, a, b, seed):
+    """Chef 10.12., 22:14 (Donner 3 „bei 2 Sekunden“): naher Donner, volles Band mit dem Anschlag, kaum Hall."""
+    y = cut(lowpass(highpass(x, 30, 2), 7000, 4), a, b, 0.01, 1.5)
+    return norm(reverb(y, 0.1, 1.5, 4000, seed, 0.02), -1.0, -16)
+
+THUNDER = [klarer(L("bsb_3116.mp3"), 0.4, 15.0, 1),   # ein Schlag, schwillt an und verebbt
+           klarer(L("bsb_3182.mp3"), 0.3, 18.0, 2),   # rollt mehrmals
+           klarer(L("bsb_3179.mp3"), 0.0, 11.0, 3)]   # kurz und dumpf
+THUNDER_NEAR = [nah(L("bsb_3116.mp3"), 0.4, 15.0, 4),
+                nah(L("bsb_3182.mp3"), 0.3, 18.0, 5),
+                nah(L("bsb_3179.mp3"), 0.0, 11.0, 6)]
 
 proben = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == "--proben" else None
 out = proben or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "godot", "daten", "klang", "sfx")
@@ -50,7 +58,7 @@ if proben:
     th = THUNDER[1] * 0.8; bed[int(4 * SR): int(4 * SR) + len(th)] += th[: len(bed) - int(4 * SR)]
     sf.write(os.path.join(out, "gewitter_probe.wav"), np.clip(bed, -1, 1), SR, subtype="PCM_16")
     sys.exit()
-for name, takes in (("rain", RAIN), ("thunder", THUNDER)):
+for name, takes in (("rain", RAIN), ("thunder", THUNDER), ("thunder_near", THUNDER_NEAR)):
     for i, y in enumerate(takes):
         tmp = os.path.join(out, "_tmp.wav"); sf.write(tmp, np.clip(y, -1, 1), SR, subtype="PCM_16")
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-ac", "1", "-ar", "44100", "-c:a", "libvorbis", "-q:a", "3",
