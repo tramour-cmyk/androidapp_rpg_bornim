@@ -2875,6 +2875,9 @@ func _schwaeche(f: Fighter, t: Fighter, typ, info: Array) -> float:
 ## aus früheren Kämpfen kennt (Gedächtnis je Held, Flaggen im Spielstand). Ein Bestiarium-Menü gibt es noch nicht.
 const MSG960_WISSEN := ["Verwundbar: %s. Widersteht: %s.", "Vulnerable: %s. Resists: %s."]
 const MSG960_GEGEN := ["Vorsicht: %s.", "Beware: %s."]
+## die beiden Hälften von [870.14.wissen] einzeln, wenn der Held nur einen Teil kennt (Gedächtnis je Held, Chef 10.12., 13:53)
+const MSG960_VERWUNDBAR := ["Verwundbar: %s.", "Vulnerable: %s."]
+const MSG960_WIDERSTEHT := ["Widersteht: %s.", "Resists: %s."]
 const MSG960_UNBEKANNT := ["Schwächen: unbekannt.", "Weaknesses: unknown."]
 const WISSEN_GEGEN := {
 	"wolf": ["Feuer vertreibt das Rudel samt Beute und Erfahrung, sobald sein Leitwolf halb tot ist", "fire drives off the pack, loot, experience and all, once its leader is half dead"],
@@ -2901,7 +2904,7 @@ func wissen(t: Fighter, sprache: int) -> String:
 	# Gedächtnis je Held (Chef 10.12., 13:23, Karte 13:27 „1: Verstand“, 13:35 „Ja zu 1, 2, 3, 4“): ohne Verstand 6 kennt der Held je
 	# Schadensart, was in diesem Kampf genannt wurde oder was er gelernt hat: so viele gewonnene Kämpfe, in denen es wirkte (Flaggen
 	# „gelernt:<art>|<typ>#<n>“, Kampfort._merke_wissen; Stärke und Treffer der Gefährten zählen mit), wie dem Verstand bis
-	# „wissen_verstand_ab“ fehlt, mindestens „wissen_siege_min“ (werte.json welt). Der Tipp zeigt nur Bekanntes, den Rest als „?“.
+	# „wissen_verstand_ab“ fehlt, mindestens „wissen_siege_min“ (werte.json welt). Der Tipp zeigt nur Bekanntes (13:53).
 	var welt: Dictionary = BrsKampf.w().get("welt", {})
 	var h: Fighter = find("hero")
 	var verstand := int(h.b["werte"].get("verstand", 0)) if h != null and h.b.get("werte") is Dictionary else 0
@@ -2921,10 +2924,16 @@ func wissen(t: Fighter, sprache: int) -> String:
 			stark.append(n)
 	if not alles and schwach.is_empty() and stark.is_empty():
 		return MSG960_UNBEKANNT[sprache]
-	if not alles:
-		schwach.append("?")
-		stark.append("?")
-	var s: String = MSG960_WISSEN[sprache] % [", ".join(schwach) if not schwach.is_empty() else "–", ", ".join(stark) if not stark.is_empty() else "–"]
+	var s: String
+	if alles:
+		s = MSG960_WISSEN[sprache] % [", ".join(schwach) if not schwach.is_empty() else "–", ", ".join(stark) if not stark.is_empty() else "–"]
+	else:     # Chef 10.12., 13:53: nur Bekanntes, kein „?“ und kein „–“ („woher weiß ich denn, dass er noch einer Sache widersteht?“)
+		var teile := []
+		if not schwach.is_empty():
+			teile.append(MSG960_VERWUNDBAR[sprache] % ", ".join(schwach))
+		if not stark.is_empty():
+			teile.append(MSG960_WIDERSTEHT[sprache] % ", ".join(stark))
+		s = " ".join(teile)
 	var gegen_bekannt := alles or (art == WOLF and self.gesehen.has(GESEHEN_GEGEN_WOLF)) or schwaeche_gesagt.has("gegen|" + art)
 	if WISSEN_GEGEN.has(art) and gegen_bekannt:
 		s += " " + MSG960_GEGEN[sprache] % WISSEN_GEGEN[art][sprache]
