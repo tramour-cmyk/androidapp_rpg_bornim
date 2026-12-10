@@ -1,14 +1,186 @@
 {
-  "_": "4.1/4.5 Ladebild je Ort nach „Weiter“ (Chef 08.12., Auswahl 15:04, Gestaltung D und 2a 16:24, über Sokrates). Bilder daten/ladebild/<name>.bild, gerendert mit tools/ladebild/ansichten.json. Tag gilt von tag_von bis tag_bis (Minuten des Spielstands), sonst Nacht. oben: obere Kante des Bilds als Anteil der Schirmhöhe; darüber stehen Name, Zierleiste und Glut, in der Ortsblende danach der Satz. rand: weicher Übergang ins Schwarz als Anteil von Breite und Höhe. Höhle seit 4.3 (Chef 08.12., Abnahme Film): Feuer im Lager, Teich; Tag und Nacht gleich (kein Himmel).",
+  "_": "4.1/4.5 Ladebild je Ort nach „Weiter“ (Chef 08.12., Auswahl 15:04, Gestaltung D und 2a 16:24, über Sokrates). Bilder daten/ladebild/<name>.bild, gerendert mit tools/ladebild/ansichten.json. Tag gilt von tag_von bis tag_bis (Minuten des Spielstands), sonst Nacht. oben: obere Kante des Bilds als Anteil der Schirmhöhe; darüber stehen Name, Zierleiste und Glut, in der Ortsblende danach der Satz. rand: weicher Übergang ins Schwarz als Anteil von Breite und Höhe. Höhle seit 4.3 (Chef 08.12., Abnahme Film): Feuer im Lager, Teich; Tag und Nacht gleich (kein Himmel). 4.5 (Chef 10.12., 18:14 „Wir nehmen A.“): \"orte\" schreibt tools/ladebild/aufnehmen.py --einbauen aus tools/ladebild/ansichten.json, je Ort Ansichten {name, kachel, tag}; das Spiel nimmt die Ansichten nahe der Kachel des Spielstands (bis teilort_spanne Kacheln weiter als die nächste), bei Tag <name>_tag, wo tag gilt.",
   "tag_von": 420,
   "tag_bis": 1140,
   "oben": 0.36,
-  "rand": [0.16, 0.2],
+  "rand": [
+    0.16,
+    0.2
+  ],
   "orte": {
-    "village": {"nacht": ["dorf_bruecke", "dorf_brunnen", "dorf_tempel", "dorf_schilf"], "tag": ["dorf_bruecke_tag", "dorf_brunnen_tag"]},
-    "inn": {"nacht": ["schenke_tresen", "schenke_herd"], "tag": ["schenke_tresen", "schenke_herd"]},
-    "forest": {"nacht": ["wald_feuer"], "tag": ["wald_feuer_tag"]},
-    "deep_forest": {"nacht": ["tiefer_wald_ruine"], "tag": ["tiefer_wald_ruine_tag"]},
-    "cave": {"nacht": ["hoehle_feuer", "hoehle_teich"], "tag": ["hoehle_feuer", "hoehle_teich"]}
-  }
+    "village": [
+      {
+        "name": "dorf_bruecke",
+        "kachel": [
+          17,
+          29
+        ],
+        "tag": true
+      },
+      {
+        "name": "dorf_brunnen",
+        "kachel": [
+          19,
+          19
+        ],
+        "tag": true
+      },
+      {
+        "name": "dorf_schilf",
+        "kachel": [
+          15,
+          24
+        ]
+      },
+      {
+        "name": "dorf_tempel",
+        "kachel": [
+          25,
+          23
+        ],
+        "tag": true
+      },
+      {
+        "name": "dorf_schenke",
+        "kachel": [
+          6,
+          7
+        ],
+        "tag": true
+      },
+      {
+        "name": "dorf_laden",
+        "kachel": [
+          28,
+          7
+        ],
+        "tag": true
+      }
+    ],
+    "inn": [
+      {
+        "name": "schenke_tresen",
+        "kachel": [
+          4,
+          6
+        ]
+      },
+      {
+        "name": "schenke_herd",
+        "kachel": [
+          4,
+          6
+        ]
+      }
+    ],
+    "forest": [
+      {
+        "name": "wald_feuer",
+        "kachel": [
+          13,
+          11
+        ],
+        "tag": true
+      }
+    ],
+    "deep_forest": [
+      {
+        "name": "tiefer_wald_ruine",
+        "kachel": [
+          26,
+          32
+        ],
+        "tag": true
+      },
+      {
+        "name": "tiefer_wald_teich",
+        "kachel": [
+          34,
+          33
+        ],
+        "tag": true
+      },
+      {
+        "name": "tiefer_wald_eingang",
+        "kachel": [
+          1,
+          18
+        ],
+        "tag": true
+      },
+      {
+        "name": "tiefer_wald_grimm",
+        "kachel": [
+          22,
+          5
+        ],
+        "tag": true
+      }
+    ],
+    "cave": [
+      {
+        "name": "hoehle_feuer",
+        "kachel": [
+          18,
+          16
+        ]
+      },
+      {
+        "name": "hoehle_teich",
+        "kachel": [
+          5,
+          15
+        ]
+      },
+      {
+        "name": "hoehle_eingang",
+        "kachel": [
+          10,
+          18
+        ]
+      }
+    ],
+    "shop": [
+      {
+        "name": "laden_tresen",
+        "kachel": [
+          4,
+          5
+        ]
+      },
+      {
+        "name": "laden_ecke",
+        "kachel": [
+          4,
+          5
+        ]
+      }
+    ],
+    "elder": [
+      {
+        "name": "aeltester_stube",
+        "kachel": [
+          4,
+          4
+        ]
+      }
+    ],
+    "temple": [
+      {
+        "name": "tempel_altar",
+        "kachel": [
+          4,
+          5
+        ]
+      },
+      {
+        "name": "tempel_seite",
+        "kachel": [
+          4,
+          5
+        ]
+      }
+    ]
+  },
+  "teilort_spanne": 3
 }

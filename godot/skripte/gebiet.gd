@@ -188,10 +188,15 @@ static func maske_bild(id: String) -> Image:
 	return img if img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)) == OK else null
 
 static func lade_glb(p: String) -> Node3D:
+	Vorlader.notiere(p, true)   # Samuel: was ein Ort liest, liest und baut das nächste Mal das Hauptmenü nebenher (vorlader.gd)
+	var fertig := Vorlader.szene(p)
+	if fertig: return fertig
 	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	var err := doc.append_from_buffer(entschluessele(FileAccess.get_file_as_bytes(p), p), "", state)
-	if err != OK: push_error("glTF %s: %d" % [p, err])
+	var state := Vorlader.nimm(p)
+	if state == null:
+		state = GLTFState.new()
+		var err := doc.append_from_buffer(entschluessele(FileAccess.get_file_as_bytes(p), p), "", state)
+		if err != OK: push_error("glTF %s: %d" % [p, err])
 	return doc.generate_scene(state) as Node3D
 
 # 348.12i: gekaufte Modelle liegen verschluesselt im APK (tools/blender348/verschluesseln.sh: „BKV1“, IV, AES-256-CBC mit PKCS7)
@@ -476,6 +481,7 @@ static func male(n: Node, g: Gebiet = null, mark := 0, aus: Array = []) -> void:
 				var tex: Texture2D = null
 				if src is BaseMaterial3D: tex = (src as BaseMaterial3D).albedo_texture
 				m.set_shader_parameter("tex", mip(tex) if tex else bild("weiss"))
+				Relief.setze(m, tex)   # Ludwig 10.12.: Relief der Kaufmodelle (daten/relief.json)
 				# 831: Blattkarten der Bausatz-Baeume (glTF MASK) wie dort ausgeschnitten, vor der Durchsicht (kette nimmt schnitt mit)
 				if src is BaseMaterial3D and (src as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 					m.set_shader_parameter("schnitt", (src as BaseMaterial3D).alpha_scissor_threshold)
