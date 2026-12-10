@@ -81,14 +81,14 @@ KOBOLD = {
 # moos: Moosmann, dürr wie Reisig, Haut wie Rinde, Moos und Flechten am Leib, glanzlose Augen
 ENTWURF = os.environ.get('ENTWURF', '')
 KOBOLD_SAGE = {
-    'kappe': dict(haut=0x7A766A, wams=True, wams_rgb=0x2A241E, fell=False, kopf=None, groesse=0.95, statur='schlank', waffen=['spear-rost', '']),
-    'schild': dict(haut=0x726F66, wams=True, wams_rgb=0x30281E, fell=False, kopf=None, groesse=0.9, statur='schlank', waffen=['spear-rost', 'round_shield-grob']),
-    'fell': dict(haut=0x7E786A, wams=True, wams_rgb=0x262420, fell=False, kopf=None, groesse=0.98, statur='mittel', waffen=['dagger-kobold', '']),
+    'kappe': dict(haut=0x565044, wams=True, wams_rgb=0x2A241E, fell=False, kopf=None, groesse=0.95, statur='schlank', waffen=['spear-rost', '']),
+    'schild': dict(haut=0x504C42, wams=True, wams_rgb=0x30281E, fell=False, kopf=None, groesse=0.9, statur='schlank', waffen=['spear-rost', 'round_shield-grob']),
+    'fell': dict(haut=0x5A5444, wams=True, wams_rgb=0x262420, fell=False, kopf=None, groesse=0.98, statur='mittel', waffen=['dagger-kobold', '']),
 }
 KOBOLD_MOOS = {
-    'kappe': dict(haut=0x3E3428, wams=False, fell=True, kopf=None, groesse=0.95, statur='schlank', waffen=['spear-rost', '']),
-    'schild': dict(haut=0x443A2A, wams=False, fell=True, kopf=None, groesse=0.9, statur='schlank', waffen=['spear-rost', 'round_shield-grob']),
-    'fell': dict(haut=0x3A3228, wams=False, fell=True, kopf=None, groesse=0.98, statur='schlank', waffen=['dagger-kobold', '']),
+    'kappe': dict(haut=0x33291F, wams=False, fell=True, kopf=None, groesse=0.95, statur='schlank', waffen=['spear-rost', '']),
+    'schild': dict(haut=0x382E20, wams=False, fell=True, kopf=None, groesse=0.9, statur='schlank', waffen=['spear-rost', 'round_shield-grob']),
+    'fell': dict(haut=0x2F281F, wams=False, fell=True, kopf=None, groesse=0.98, statur='schlank', waffen=['dagger-kobold', '']),
 }
 GRAK_KIT = {
     # Runde 2 (Prüfer r1: der Steppmantel rostorange statt dunkelrot): Rot zum Karmin hin (Farbton 5° → 348°, gleiche Helligkeit)
@@ -305,7 +305,7 @@ def treiber():
             # 75° Drehung); der Hals senkt den Kopf um KNICK zurück
             a_ = '-30 - 0.8 * br'
             assert lauer.count(a_) == 1, a_; lauer = lauer.replace(a_, '-30 + KNICK - 0.8 * br')
-            lauer = lauer.replace('KDREH', os.environ.get('KDREH', '-75' if ECHSE else '-25')).replace('KNICK', os.environ.get('KNICK', '22' if ECHSE else '8')).replace('KHALS', os.environ.get('KHALS', '16'))
+            lauer = lauer.replace('KDREH', os.environ.get('KDREH', '-75' if ECHSE else '-25')).replace('KNICK', os.environ.get('KNICK', '22' if ECHSE else '-30')).replace('KHALS', os.environ.get('KHALS', '16'))
         src = src.replace(alt, lauer.replace('ARM_L', arm_l).replace('(75, 85, 14)', arm_r).replace('VOR', str(k.get('vor', 0))) + "bake_action('Stehen', 90, pose_lauer)")
         # Schamane: Augen glühen grün (Eckfarbe mit Alpha 0, toon.gdshader glut); rig.py setzt die Eckfarben sonst alle auf Weiß
         a3 = "    c = np.ones(len(me.vertices) * 4, np.float32); ca.data.foreach_set('color', c)\n"
@@ -572,15 +572,15 @@ def nach():
         fl_ = mixh(SKIN, 0x3A342C, 0.55)
         M['gesicht'] = mat('sgesicht', SKIN, grain=0.3, blot=0.45, ink=True, scar=fl_, rust=(fl_, 0.3))
         HAUT2 = mat('shaut', SKIN, grain=0.3, blot=0.45, rust=(fl_, 0.3))
-        M['auge'] = mat('sauge', 0x8A8468, grain=0, blot=0); M['pupille'] = mat('spupille', 0x14100C, grain=0, blot=0)
-        M['haar'] = mat('sbart', 0x8C877A, grain=0.5, blot=0.5, streak=0.9)
+        M['auge'] = mat('sauge', 0x4A4636, grain=0, blot=0); M['pupille'] = mat('spupille', 0x14100C, grain=0, blot=0)
+        M['haar'] = mat('sbart', 0x716C60, grain=0.5, blot=0.5, streak=0.9)
     if MOOS:   # Rinde mit Längsrillen, Moos in Flecken; im Gesicht helle Flechte, die Augen dunkel und stumpf
-        M['gesicht'] = mat('mgesicht', mixh(SKIN, 0x6E6E58, 0.3), grain=0.5, blot=0.6, ink=True, streak=0.9, rust=(0x7C8064, 0.55))
-        HAUT2 = mat('mhaut', SKIN, grain=0.5, blot=0.6, streak=0.9, rust=(0x35441E, 0.75))
+        M['gesicht'] = mat('mgesicht', mixh(SKIN, 0x7A6248, 0.45), grain=0.5, blot=0.5, ink=True, streak=0.9, rust=(0x7C8064, 0.12))
+        HAUT2 = mat('mhaut', SKIN, grain=0.5, blot=0.6, streak=0.9, rust=(0x35441E, 0.3))
         M['auge'] = mat('mauge', 0x12100C, grain=0, blot=0); M['pupille'] = mat('mpupille', 0x12100C, grain=0, blot=0)
         M['zweig'] = mat('mzweig', 0x2C2218, grain=0.4, blot=0.4)
         M['moos'] = mat('mmoos', 0x35441E, grain=0.8, blot=0.6)
-        M['fell'] = mat('mmoosfell', 0x2E3C1A, grain=0.8, blot=0.6, streak=0.9)
+        M['fell'] = mat('mmoosfell', 0x232E14, grain=0.8, blot=0.6, streak=0.9)
     # Wams: der Kittel aus held3 (Material „tabard“) wird Leder, roh
     # Späher Runde 1c (Prüfer 1b: Schultern rosa-beige, heller als alt): Wams dunkler
     # 348.12 Prüflauf WDIAG=1: Wams rein rot (Helfer 2g: beige Fläche an Bauch, Hüfte, Hals; Wams oder Haut?)
@@ -651,6 +651,7 @@ def nach():
         HAND = 2.5   # Runde 1c (Prüfer 1b: Hände klein)
         HAND = 3.1   # Runde 3 (Diogenes r2c (a): Hände klein, Faust kaum erkennbar)
         FUSS = 1.95  # Runde 3c (Prüfer 3b: „Clownsfüße“, mit dem Schwanz ein Känguru-Dreibein): kleiner
+        if ENTWURF: HAND, FUSS = 2.2, 1.6   # Entwurf r2 (Nahbild r1: Hände wie Felsbrocken)
     for s in 'RL':
         sh = J['sh' + s][0].copy()
         arm_bones = [('sh' + s, 'up' + s), ('up' + s, 'el' + s), ('el' + s, 'fo' + s), ('fo' + s, 'wr' + s)]
@@ -813,8 +814,8 @@ def nach():
             knot = max(0.0, noise.noise(v.co * (5.0 / k)))
             mouth = math.exp(-((y - (-0.27 + 0.03 * math.sin(x * 40.0))) / 0.025) ** 4) * max(0.0, 1 - (abs(x) / 0.17) ** 4) * front   # Riss
             sock = sum(math.exp(-(((x - sd * 0.15) / 0.085) ** 2 + ((y + 0.005) / 0.07) ** 2)) for sd in (-1, 1)) * front
-            v.co = v.co + v.normal * (k * (0.016 * rille + 0.02 * knot - 0.07 * sock - 0.05 * mouth))
-            INK.append(min(1.0, 1.3 * mouth + 1.3 * sock + 0.45 * max(0.0, -rille))); SCAR.append(0.0); continue
+            v.co = v.co + v.normal * (k * (0.03 * rille + 0.02 * knot - 0.07 * sock - 0.05 * mouth))
+            INK.append(min(1.0, 1.3 * mouth + 1.3 * sock + 0.8 * max(0.0, -rille))); SCAR.append(0.0); continue
         if KOB:
             # Schuppen: flache Buckel (Zellen aus dem Rauschen), Nüstern an der Schnauzenspitze, dunkler Rand am Maul (koboldFace)
             sc = 0.008 * max(0.0, noise.noise(v.co * (14.0 / k)) + 0.15)
@@ -961,6 +962,7 @@ def nach():
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1.0)
         # Schamane Runde 3 (nachgestellt: grüne Schlitze 1–3 px tief unter der Braue): größer und weiter vorn, mitten in der Höhle
         ey, ez = (0.032, 0.385) if ART == 'goblin_shaman' else ((0.02, 0.37) if GRAK else (0.016, 0.36))
+        if ENTWURF: ey, ez = 0.02, (0.335 if SAGE else 0.3)   # Entwurf r3 (Nahbild r2: Augen als flache Scheiben vor dem Gesicht): in der Höhle
         for v in bm.verts: v.co = D(sd * 0.16 + v.co.x * 0.065, -0.01 + v.co.z * ey + 0.083 * 0.065 * v.co.x * sd, ez - v.co.y * 0.035)
         me = bpy.data.meshes.new('eye'); bm.to_mesh(me); bm.free()
         eo = bpy.data.objects.new('eye', me); scn.collection.objects.link(eo); me.materials.append(M['auge'])
@@ -968,6 +970,7 @@ def nach():
         for p in me.polygons: p.use_smooth = True
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=1.0)
         pr = (0.022, 0.024, 0.413) if ART == 'goblin_shaman' else ((0.012, 0.016, 0.396) if GRAK else (0.012, 0.015, 0.387))
+        if ENTWURF: pr = (0.014, 0.016, ez + 0.027)
         for v in bm.verts: v.co = D(sd * 0.15 + v.co.x * pr[0], -0.011 + v.co.z * pr[1], pr[2] - v.co.y * 0.012)
         me = bpy.data.meshes.new('eye_pupille'); bm.to_mesh(me); bm.free()
         po = bpy.data.objects.new('eye_pupille', me); scn.collection.objects.link(po); me.materials.append(M['pupille'])
@@ -1022,10 +1025,9 @@ def nach():
         if SAGE:
             parts = []
             bl = (1.0, 0.75, 1.15)[sa]                           # Bartlänge
-            cone((0.0, -0.3, 0.3), (0.0, -0.3 - 0.45 * bl, 0.3), 0.2, 0.12)
-            cone((0.0, -0.3 - 0.45 * bl, 0.3), (0.04, -0.3 - 0.8 * bl, 0.26), 0.12, 0.035)
-            cone((-0.12, -0.3, 0.26), (-0.17, -0.3 - 0.5 * bl, 0.24), 0.12, 0.035)
-            cone((0.13, -0.3, 0.26), (0.11, -0.3 - 0.62 * bl, 0.22), 0.11, 0.035)
+            ell((0.0, -0.33, 0.27), (0.2, 0.12, 0.14))                                           # Ansatz an Kinn und Kiefer
+            for x_, l_, z_, r_ in ((0.0, 0.8, 0.3, 0.085), (-0.1, 0.55, 0.27, 0.07), (0.11, 0.66, 0.26, 0.07), (-0.19, 0.36, 0.2, 0.055), (0.2, 0.44, 0.19, 0.055)):
+                cone((x_, -0.33, z_), (x_ * 1.25 + 0.03 * math.sin(x_ * 40.0), -0.33 - l_ * bl, z_ - 0.04), r_, 0.02)   # verfilzte Strähnen, ungleich lang
             for sd in (-1, 1):
                 cone((sd * 0.05, -0.2, 0.45), (sd * 0.21, -0.43, 0.36), 0.05, 0.03, n=5)        # hängender Schnurrbart
                 ell((sd * 0.16, 0.115, 0.41), (0.11, 0.035, 0.045))                                # buschige Brauen
@@ -1038,7 +1040,7 @@ def nach():
             zw = (((0.08, 0.5, -0.08), (0.3, 0.98, -0.26), 0.055, 0.028), ((0.2, 0.74, -0.17), (0.46, 0.88, -0.1), 0.032, 0.016),
                   ((-0.1, 0.5, -0.1), (-0.3, 0.86, -0.3), 0.05, 0.024), ((-0.22, 0.7, -0.22), (-0.2, 1.0, -0.4), 0.028, 0.014),
                   ((0.0, 0.55, 0.02), (0.03, 0.72, 0.1), 0.035, 0.02))
-            for a_, b_, ra, rb in (zw if sa == 0 else zw[2:] if sa == 1 else zw[:2] + zw[4:]): cone(a_, b_, ra, rb, n=6)
+            for a_, b_, ra, rb in (zw if sa == 0 else zw[2:] if sa == 1 else zw[:2] + zw[4:]): cone(a_, tuple(a_[i_] + (b_[i_] - a_[i_]) * 1.25 for i_ in range(3)), ra * 1.4, rb * 1.4, n=6)
             klump('head_zweig', M['zweig'], 0.014, 0.004)
             parts = []
             ell((-0.18, 0.4, -0.1), (0.21, 0.1, 0.23)); ell((0.15, 0.3, -0.25), (0.19, 0.12, 0.19))
@@ -1414,7 +1416,7 @@ def nach():
         kill = [f for f in bm.faces if not all(m2[v.index] for v in f.verts)]
         bmesh.ops.delete(bm, geom=kill, context='FACES'); bm.normal_update()
         for v in bm.verts:
-            v.co = v.co + v.normal * (1.6 + 0.8 * noise.noise(v.co * 0.4))
+            v.co = v.co + v.normal * (1.6 + 0.8 * noise.noise(v.co * 0.4)) * (0.45 if MOOS else 1.0)
         me = bpy.data.meshes.new('fell'); bm.to_mesh(me); bm.free()
         fo = bpy.data.objects.new('fell', me); scn.collection.objects.link(fo); me.materials.append(M['fell'])
         fo.matrix_world = src.matrix_world.copy(); fo.parent = root; fo.matrix_parent_inverse = root.matrix_world.inverted()
@@ -1424,7 +1426,7 @@ def nach():
         if ART in ('goblin_archer', 'goblin_shaman', 'kobold'):
             # Runde 1b (Prüfer 1a: Fell „wie ein dunkler Pulli“): Zotten am unteren Saum in hellerem Fell (Dress furLight 0x4A3C30)
             # Kobold Runde 3c: Zotten am Saum des Umhangs, damit er als Fell liest
-            M['fellhell'] = mat('gfellhell', 0x6E7454 if MOOS else 0x3A2E24 if KOB else 0x4A3C30, grain=0.6, blot=0.3)
+            M['fellhell'] = mat('gfellhell', 0x4E5A34 if MOOS else 0x3A2E24 if KOB else 0x4A3C30, grain=0.6, blot=0.3)
             bpy.context.view_layer.update()
             FV = np.array([fo.matrix_world @ v.co for v in fo.data.vertices]); c0 = FV.mean(0)
             ang = np.arctan2(FV[:, 0] - c0[0], FV[:, 1] - c0[1])
