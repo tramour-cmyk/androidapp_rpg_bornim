@@ -1138,6 +1138,7 @@ MARKT_STAND = {tuple(int(v) for v in k.split(',')): s for k, s in MARKT['staende
 MARKT_NEBEN = {tuple(k) for s in MARKT['staende'].values() for k in s.get('kacheln', [])}
 PROPS = {}
 PROPS_PIX = {}
+PROPS_Q = os.path.join(os.environ.get('KAUF', '/home/user/bornim-kaufmodelle'), 'anhang/stufe1/Fantasy.Props.MegaKit.Source/Exports/glTF')
 def srgb_lin(x): return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
 def props_netz(name, grenze=None):
     """Flaechen eines Teils des Fantasy Props MegaKit (cm, Fussmitte im Ursprung, Front nach -Y): [(Ecken, Farben, Bausatzstoff,
@@ -1145,7 +1146,10 @@ def props_netz(name, grenze=None):
     grenze = grenze or MARKT['grenze_dreiecke']
     if (name, grenze) in PROPS: return PROPS[(name, grenze)]
     import glob
-    d = glob.glob(glob.escape(os.path.expanduser(os.environ.get('CC0', '~/cc0'))) + '/fantasy-props-megakit/*/glTF')[0]
+    # 4.3 Nachtstücke: Teile nur in der [Source]-Fassung (CampfireTripod) aus dem Kaufrepo (privat, CC0), sonst die freie Fassung
+    ds = glob.glob(glob.escape(os.path.expanduser(os.environ.get('CC0', '~/cc0'))) + '/fantasy-props-megakit/*/glTF') + [PROPS_Q]
+    d = next((x for x in ds if os.path.exists(os.path.join(x, name + '.gltf'))), None)
+    if d is None: return None
     vor = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(d, name + '.gltf'))
     neu = [o for o in bpy.data.objects if o not in vor and o.type == 'MESH']
@@ -1268,7 +1272,7 @@ def eigen_teil(art, M, t):
                 if sy > 0: pts.reverse()
                 m_flaeche(M, pts, sc(farbe, 0.9), 'stoff')
 def setze_teil(name, M, ent, hell, plane, ton=None, grenze=None):
-    for pts, cols, mn, sm in props_netz(name, grenze):
+    for pts, cols, mn, sm in props_netz(name, grenze) or []:
         wp = [M @ q for q in pts]
         st = MARKT['stoffe'].get(mn)
         if st:   # unser gemaltes Material (UV planar), getoent; die Plane in der Farbe des Haendlers
@@ -2266,6 +2270,13 @@ def lagerfeuer(c, r):
             q = p + Vector(((h1(c, k, 658) - 0.5) * 30, (h1(r, k, 659) - 0.5) * 30, 3))
             blob(DORF, q, 5 + 3 * h1(c, r + k, 660), lin(0xE06A2A if k % 2 else 0xB83A1A), sub=1, squash=0.6, seed=k)
     LIGHTS.append(dict(art='feuer', pos=[p.x, p.y, 32]))
+    # 4.3 Nachtstücke (Chef 09.12., 22:11: „ein bisschen drumherum … um gewisse Szenen aufzupeppen“): Dreibein mit Kessel über dem
+    # Feuer (Fantasy Props MegaKit [Source] CampfireTripod, Holz und Eisen in unseren Stoffen), Zahlen in markt.json „dreibein“
+    db = MARKT.get('dreibein')
+    if db:
+        M = (Matrix.Translation(p) @ Matrix.Rotation(math.radians(db['dreh'] + 40 * h1(c, r, 661)), 4, 'Z') @ Matrix.Scale(db['mass'], 4)
+             @ Matrix.Translation(Vector(db['kessel'])))   # Kessel über die Feuermitte (das Teil steht nicht mittig um ihn)
+        setze_teil(db['teil'], M, db['ton']['entsaettigen'], db['ton']['hell'], W1, grenze=db['grenze'])
 def kiste(c, r):
     """Truhe wie MapWoodIso CHEST: Bretter, Eisenbaender, Schloss; steht schraeg in der Kachel"""
     p = trocken(tile_c(c, r)); a = math.radians(-14 + 28 * h1(c, r, 671))
