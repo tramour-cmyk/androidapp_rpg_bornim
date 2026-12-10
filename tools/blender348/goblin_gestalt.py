@@ -89,7 +89,7 @@ ARTEN = {'goblin': {
                   teile=['Male_Peasant_Body', 'Male_Ranger_Arms', 'Male_Peasant_Legs', 'Male_Ranger_Feet_Boots', 'Male_Knight_Acc_Scarf'],
                   farbe={'Male_Peasant_Body': 0x3A2C1E, 'Male_Ranger_Arms': 0x2A2218, 'Male_Peasant_Legs': 0x26241E,
                          'Male_Ranger_Feet': 0x241C14, 'Male_Knight': 0x40201A},
-                  haare=['Hair_Ponytail_2'], haarfarbe=0x14100C, dick=1.0, bein=0.52, kopf=1.6, arm=1.15, beug='5,7,7,-8,-14',
+                  haare=['Hair_Ponytail_2'], haarfarbe=0x14100C, dick=1.0, bein=0.52, kopf=1.6, arm=1.15, beug='4,5,5,-16,-24',
                   haut=0x4A5A34, form=dict(breite=0.06, kiefer=0.14, nase=0.5, kinn=0.012, laenge=0.12), ohr=0.12, hauer=0.8, takt=0.85,
                   bew={'Stehen': 'Bow_Aim_Down', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                        'Spannen': 'Bow_Notch', 'Zielen': 'Bow_Aim_Neutral', 'Schuss': 'Bow_RapidShoot_Loop', 'Hieb': 'Melee_Knee+Melee_Knee_Rec',
@@ -122,12 +122,12 @@ ARTEN = {'goblin': {
                       'Zauber2': 'Spell_Double_Enter+Spell_Double_Shoot_Loop+Spell_Double_Shoot_Loop+Spell_Double_Exit',
                       'Hieb': 'Zombie_Scratch', 'Abwehr': 'Dodge_Left', 'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left',
                       'Treffer': 'Hit_Chest', 'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Hit_Knockback'}),
-    # der Wilde mit den Zotteln: breit, Löwenschulter als Trophäe, tief gebückt
+    # der Wilde mit dem langen Haar (Zotteln lasen sich aus der Spielkamera als Klumpen): breit, Löwenschulter als Trophäe, tief gebückt
     'fell': dict(h=1.10, r='', l='staff-schamane', auge=0x40D020,
                  teile=['Male_Peasant_Body', 'Male_Wizard_Arms', 'Male_Peasant_Legs', 'Male_Peasant_Feet', 'Male_Noble_Acc_Pauldron_Lion',
                         'Male_Knight_Acc_Scarf'],
                  farbe={'Male_Peasant': 0x2A241C, 'Male_Wizard': 0x221E1A, 'Male_Noble': 0x4A4032, 'Male_Knight': 0x3C1C16},
-                 haare=['Hair_LongDreads'], haarfarbe=0x3A342C, dick=1.12, bein=0.54, kopf=1.5, arm=1.2, beug='7,9,9,-12,-18',
+                 haare=['Hair_Long'], haarfarbe=0x3A342C, dick=1.12, bein=0.54, kopf=1.5, arm=1.2, beug='2,3,3,-18,-26',
                  haut=0x5A5E3A, form=dict(breite=0.08, kiefer=0.18, nase=0.55, kinn=0.012, laenge=0.12), ohr=0.115, hauer=0.9, takt=0.95,
                  bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Zombie_Walk_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                       'Zauber': 'Spell_Double_Enter+Spell_Double_Shoot_Loop+Spell_Double_Shoot_Loop+Spell_Double_Exit',
