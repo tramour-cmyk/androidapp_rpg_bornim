@@ -1,8 +1,8 @@
 extends SceneTree
 # Paula 10.12. (Chef 18:03, Handybild: am Markt von der Waescheleine ueber Laterne, Eimer bis zum Obststand „nicht mehr nach unten
 # durch … weder links an der Laterne vorbei, noch unten, noch rechts“): Laterne 12/11 und Fass des Obststands 13/12 sperrten je eine
-# ganze Kachel, schraeg dazwischen durfte niemand. Jetzt sperrt die Laterne nur ihren Fuss (karten.json „fuss“), die Ecke zum Fass
-# ist frei (village „ecken_frei“). Geprueft: Weg beim Tippen, Gang mit dem Joystick, nie im Fuss, nie durch eine Kachel hindurch.
+# ganze Kachel, schraeg dazwischen durfte niemand. Jetzt sperrt die Laterne nur ihren Fuss, die Ecke zum Fass
+# ist frei; links sperren Zuber und Eimer 11/11 nur ihre Fuesse (gemessen, village „fuesse“, tools/blender348/v3/fuesse.py). Geprueft: Weg beim Tippen, Gang mit dem Joystick, nie im Fuss, nie durch eine Kachel hindurch.
 # Ohne Bild. Aufruf: im Ordner godot mit -s res://tests/laterne_durchgang.gd -> „LATERNE n Fehler“
 
 const LATERNE := Vector2i(12, 11)
@@ -35,19 +35,20 @@ func lauf(k: Karte, start: Vector2i, r: Vector3, ziel: Vector2i, sek: float) -> 
 
 func _lauf() -> void:
 	var k := Karte.lade("village")
-	var fuss := k.fuss(LATERNE)
-	pruefe(fuss > 0.0, "Laterne ohne Fuss")
+	pruefe(k.gemessen(LATERNE) and k.fuesse(LATERNE).size() > 0, "Laterne ohne gemessenen Fuss")
+	pruefe(k.gemessen(Vector2i(11, 11)) and k.fuesse(Vector2i(11, 11)).size() > 0, "Zuber und Eimer 11/11 ohne gemessenen Fuss")
+	pruefe(k.ecke_frei(Vector2i(13, 12)), "Ecke zwischen Laterne 12/11 und Fass 13/12 nicht frei")
+	var fuss := k.leib   # naeher kommt die Koerpermitte keiner belegten Zelle (geprueft je Bild mit frei_mitte)
 	pruefe(not k.begehbar(LATERNE), "Laterne begehbar")
 	# Tippen: von der Wiese oberhalb der Laterne auf das Pflaster darunter, rechts an ihr vorbei (schraeg zwischen Laterne und Fass)
-	var w := k.weg_held(Vector2i(12, 10), Vector2i(12, 13))
+	var w := k.weg_eck(Vector2i(12, 10), Vector2i(12, 13))
 	print("Weg 12/10 -> 12/13: ", w)
 	pruefe(w.size() > 0 and w.size() <= 5, "Weg 12/10 -> 12/13 hat %d Kacheln (bisher ueber 13 Kacheln aussen herum)" % w.size())
 	for p in w: pruefe(k.begehbar(p), "Weg fuehrt durch %s" % p)
-	pruefe(k.weg_held(Vector2i(13, 11), Vector2i(12, 12)).size() == 2, "kein schraeger Schritt 13/11 -> 12/12")
-	pruefe(k.weg_held(Vector2i(13, 11), LATERNE).is_empty(), "Weg auf die Laterne")
-	pruefe(k.weg(Vector2i(13, 11), Vector2i(12, 12)).size() > 2, "Leute gehen schraeg an der Laterne vorbei (sie bleiben im Bogen haengen)")
+	pruefe(k.weg_eck(Vector2i(13, 11), Vector2i(12, 12)).size() == 2, "kein schraeger Schritt 13/11 -> 12/12")
+	pruefe(k.weg_eck(Vector2i(13, 11), LATERNE).is_empty(), "Weg auf die Laterne")
 	# an einer Hausecke bleibt es wie bisher: schraeg nur zwischen zwei freien Kacheln (Haus 3..8/18..20, Weg 9/17 -> 8/16 ist frei)
-	var e := k.weg_held(Vector2i(9, 18), Vector2i(8, 17))
+	var e := k.weg_eck(Vector2i(9, 18), Vector2i(8, 17))
 	pruefe(e.size() == 3, "an der Hausecke 8/18 schraeg vorbei: %s" % [e])
 	# Held, getippt
 	var g := lauf(k, Vector2i(12, 10), Vector3.ZERO, Vector2i(12, 13), 6.0)
@@ -64,5 +65,13 @@ func _lauf() -> void:
 		var s := lauf(k, Vector2i(12, 10), r.normalized(), Vector2i.ZERO, 2.0)
 		print("Joystick %s: steht auf %s, Naehe %.2f m" % [r, s[0], s[1]])
 		pruefe(s[1] >= fuss - 0.01 and s[2], "Joystick %s im Fuss der Laterne" % r)
+	# links an der Laterne vorbei, zwischen Laterne und Eimer (Chef: „weder links … noch rechts“)
+	var links := false
+	for r in [Vector3(0.2, 0, 1), Vector3(0.35, 0, 1), Vector3(-0.25, 0, 1)]:
+		var l := lauf(k, Vector2i(11, 10) if r.x > 0 else Vector2i(12, 10), r.normalized(), Vector2i.ZERO, 2.5)
+		print("links %s: steht auf %s, Naehe %.2f m, nie im Fuss %s" % [r, l[0], l[1], l[2]])
+		pruefe(l[2] and l[1] >= fuss - 0.01, "links %s im Fuss eines Dings" % r)
+		if l[0].y >= 12 and l[0].x <= 12: links = true
+	pruefe(links, "links an der Laterne kommt man nicht vorbei")
 	print("LATERNE %d Fehler" % fehler)
 	quit(1 if fehler else 0)
