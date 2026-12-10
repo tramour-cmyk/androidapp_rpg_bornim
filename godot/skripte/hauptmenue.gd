@@ -345,7 +345,7 @@ func titel() -> void:
 	if not stand.is_empty():
 		var h: Dictionary = stand.get("held", {})
 		var ort := String(stand.get("ort", {}).get("karte", ""))
-		Ladebild.vorlade(ort, int(stand.get("zustand", {}).get("minuten", 0)))   # 4.5: Bild für „Weiter“ schon jetzt im Hintergrund lesen
+		Ladebild.vorlade(ort, int(stand.get("zustand", {}).get("minuten", 0)), kachel(stand))   # 4.5: Bild für „Weiter“ schon jetzt im Hintergrund lesen
 		ort = ortsname(ort)
 		var p := int(stand["platz"])
 		var wk := [null]   # der Knopf selbst; ein Lambda fängt Werte, nicht spätere Zuweisungen
@@ -428,8 +428,13 @@ func aus_liste(p: int) -> void:
 	Messung.weiter_getippt()
 	var stand := Spielstand.lade(p)
 	var karte := String(stand.get("ort", {}).get("karte", ""))
-	Ladebild.vorlade(karte, int(stand.get("zustand", {}).get("minuten", 0)))
+	Ladebild.vorlade(karte, int(stand.get("zustand", {}).get("minuten", 0)), kachel(stand))
 	blende_und_laden(p, ortsname(karte))
+
+## die Kachel des Helden im Spielstand
+static func kachel(stand: Dictionary) -> Vector2i:
+	var o: Dictionary = stand.get("ort", {})
+	return Vector2i(int(o.get("x", -1)), int(o.get("y", -1)))
 
 ## der Name des Orts aus karten.json (sonst die Kennung)
 static func ortsname(karte: String) -> String:

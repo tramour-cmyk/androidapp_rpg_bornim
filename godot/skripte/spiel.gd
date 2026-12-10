@@ -164,7 +164,7 @@ func starte(w: Dictionary) -> void:
 		blende.color.a = 1.0
 		klang("verhuelle", [true])
 		var bild := String(w.get("ladebild", ""))
-		if w.get("ladeblende", false): bild = await ladeblende_vor(String(o["karte"]))   # 4.5: Rückkehr nach Android-Beenden
+		if w.get("ladeblende", false): bild = await ladeblende_vor(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])))   # 4.5: Rückkehr nach Android-Beenden
 		var aufbau0 := Time.get_ticks_usec()   # 4.1: Ortsaufbau nach „Weiter“ (Messung.weiter_aufgebaut)
 		betrete(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])), String(o["blick"]))
 		Messung.weiter_aufgebaut(karte.id, (Time.get_ticks_usec() - aufbau0) / 1000.0)
@@ -190,7 +190,7 @@ func starte(w: Dictionary) -> void:
 	else: await zwischenbild("intro")
 	blende.color.a = 1.0
 	klang("verhuelle", [true])
-	var bild := await ladeblende_vor(String(Rast.START["karte"]))   # 4.5: der Aufbau der Schenke nach dem Vorspann
+	var bild := await ladeblende_vor(String(Rast.START["karte"]), Vector2i(int(Rast.START["x"]), int(Rast.START["y"])))   # 4.5: der Aufbau der Schenke nach dem Vorspann
 	betrete(String(Rast.START["karte"]), Vector2i(int(Rast.START["x"]), int(Rast.START["y"])), String(Rast.START["blick"]))
 	ortsworte("", true, lange(), bild)   # 24.1 Spielbeginn: Name und Satz
 
@@ -909,7 +909,7 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		if String(wk["karte"]) == karte.id: held.setze(Vector2i(int(wk["x"]), int(wk["y"])), String(wk["blick"]))
 		elif FileAccess.file_exists("res://daten/" + Gebiet.datei(String(wk["karte"])) + ".bin"):
 			var von := karte.id
-			var bild := await ladeblende_vor(String(wk["karte"]))   # 4.5: Erwachen an einem anderen Ort
+			var bild := await ladeblende_vor(String(wk["karte"]), Vector2i(int(wk["x"]), int(wk["y"])))   # 4.5: Erwachen an einem anderen Ort
 			betrete(String(wk["karte"]), Vector2i(int(wk["x"]), int(wk["y"])), String(wk["blick"]))
 			if lange(): kamera.springe(); await ortsworte(von, false, true, bild)
 		else:
@@ -1670,9 +1670,9 @@ func einmessen(gezeigt := Callable()) -> void:
 # Gibt das Bild zurück; danach betrete() und ortsworte(…, lange(), bild). Ohne Bildschirm (Tests) und ohne intro.json nichts.
 var _ladeblende: Control
 
-func ladeblende_vor(karte_id: String) -> String:
+func ladeblende_vor(karte_id: String, kachel: Vector2i) -> String:
 	if not Zwischenbild.da() or DisplayServer.get_name() == "headless": return ""
-	Ladebild.vorlade(karte_id, zustand.minuten)
+	Ladebild.vorlade(karte_id, zustand.minuten, kachel)
 	var lb := Ladebild.blende(Hauptmenue.ortsname(karte_id), Ladebild.wahl)
 	_ladeblende = lb[0]
 	_ladeblende.modulate.a = 0.0
@@ -1759,7 +1759,7 @@ func morgen(ort: Dictionary) -> void:
 	if (licht.ziel > 0.5) != nachts: licht.umschalten()
 	var von := karte.id
 	var bild := ""
-	if String(ort["karte"]) != von: bild = await ladeblende_vor(String(ort["karte"]))   # 4.5: Morgen an einem anderen Ort
+	if String(ort["karte"]) != von: bild = await ladeblende_vor(String(ort["karte"]), Vector2i(int(ort["x"]), int(ort["y"])))   # 4.5: Morgen an einem anderen Ort
 	betrete(String(ort["karte"]), Vector2i(int(ort["x"]), int(ort["y"])), String(ort.get("blick", "DOWN")))
 	if lange(): await ortsworte(von, false, true, bild)
 	else: await abblenden(0.0)
