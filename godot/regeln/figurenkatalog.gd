@@ -6,7 +6,7 @@ extends RefCounted
 # Stimme, Hintergrund. Für das Bestiarium (Chef 10.12., 11:58, 12:38): nach Gebiet in der Reihenfolge der Karten, darin
 # alphabetisch, damit man findet, ohne lange zu scrollen. Eine Figur steht unter dem Gebiet, in dem man ihr zuerst begegnet.
 const DATEI := "res://daten/figuren.json"
-const REITER := ["monster", "leute"]
+const REITER := ["monster", "leute"]   # Reiter des Bestiariums; dazu „dorftiere“ (Chef 10.12., 12:59), dort nicht gezeigt
 
 static var _daten: Variant = null
 

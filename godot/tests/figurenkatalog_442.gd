@@ -48,6 +48,9 @@ func _initialize() -> void:
 			_falsch("Person %s: Name nicht wie kartenblatt.json" % p.id)
 		if not String(e.get("gebiet", "")) in gebiete:
 			_falsch("Person %s ohne Gebiet" % p.id)
+	for tier in ["huhn", "ziege", "kaninchen"]:   # leute.gd DORFTIERE und Hühner am Heuballen (Chef 10.12., 12:59: „NPCs sind auch die Tiere“)
+		if FigurenKatalog.figur("dorftiere", tier).is_empty():
+			_falsch("Dorftier %s fehlt" % tier)
 	for reiter in FigurenKatalog.REITER:
 		for sprache in [0, 1]:
 			var gesehen := []

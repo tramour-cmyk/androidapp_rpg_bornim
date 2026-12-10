@@ -42,6 +42,7 @@ TIERE = WURZEL / "godot/tiere"
 QUELLE = WURZEL / "tools/figuren/figuren.json"
 BLATT = WURZEL / "godot/daten/kartenblatt.json"
 LEUTE = WURZEL / "tools/blender348/v3/leute.json"
+LEUTE_GD = WURZEL / "godot/skripte/leute.gd"
 
 ANFANG = "<!-- figuren.py: Anfang (erzeugt, nicht von Hand ändern; python3 tools/figuren.py) -->"
 ENDE = "<!-- figuren.py: Ende -->"
@@ -358,7 +359,33 @@ def katalog(figuren=None):
         geb = sorted({zu.get(o, o) for o in e["orte"]}, key=reihe.index)
         e["gebiet"], e["gebiete"] = (geb[0] if geb else ""), geb
     return {"_quelle": "erzeugt von tools/figuren.py --katalog (4.4.2); nicht von Hand ändern, Quellen im Kopf des Werkzeugs",
-            "gebiete": gebiete, "gruppen": q.get("gruppen", {}), "reiter": {"monster": monster, "leute": personen}}
+            "gebiete": gebiete, "gruppen": q.get("gruppen", {}),
+            "reiter": {"monster": monster, "leute": personen, "dorftiere": dorftiere(zu, reihe)}}
+
+
+def dorftiere(zu, reihe):
+    """Dorftiere (Chef 10.12., 12:59: „NPCs sind auch die Tiere“): aus leute.gd DORFTIERE (Tier, Karte) und TIERPAUSE (Pause,
+    Anteil Fressen); Hühner stehen an den Heuballen (leute.gd dorftiere()), ihre Karte steht nicht in den Daten. Rind ist in
+    TIERPAUSE, aber nicht gestellt (Chef 28.10., 16:12: „die Kuh muss da unten weg“). Modell: daten/dorftiere/kauf_<tier>-<fell>.bin."""
+    text = LEUTE_GD.read_text(encoding="utf-8")
+    m = re.search(r"^const DORFTIERE := (\{.*\})$", text, re.M)
+    gestellt = {}
+    for karte, liste in (json.loads(m.group(1)) if m else {}).items():
+        for tier, _x, _y in liste:
+            gestellt.setdefault(tier, [])
+            if karte not in gestellt[tier]:
+                gestellt[tier].append(karte)
+    m = re.search(r"^const TIERPAUSE := (\{.*\})$", text, re.M)
+    pause = json.loads(m.group(1)) if m else {}
+    aus = {}
+    for tier, (von, bis, fressen) in pause.items():
+        if tier != "huhn" and tier not in gestellt:
+            continue
+        orte = gestellt.get(tier, [])
+        geb = sorted({zu.get(o, o) for o in orte}, key=reihe.index)
+        aus[tier] = {"name": {}, "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": "dorftiere/kauf_%s" % tier,
+                     "pause": [von, bis], "fressen": fressen, "kampf": False}
+    return aus
 
 
 def katalog_luecken(kat):
@@ -376,6 +403,10 @@ def katalog_luecken(kat):
         if not e["stimme"]:
             aus.append("leute %s: ohne Stimme" % k)
         aus.append("leute %s: ohne Besonderheiten und Hintergrund (kein freigegebener Spieltext)" % k)
+    for k, e in kat["reiter"]["dorftiere"].items():
+        aus.append("dorftiere %s: ohne Namen (kein Spieltext)" % k)
+        if not e["gebiet"]:
+            aus.append("dorftiere %s: Ort nur im Code (Heuballen)" % k)
     return aus
 
 
@@ -383,7 +414,7 @@ def main(argv):
     if "--katalog" in argv:
         kat = katalog()
         Path(argv[argv.index("--katalog") + 1]).write_text(json.dumps(kat, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print("figuren.py: Katalog mit %d Monstern, %d Leuten" % (len(kat["reiter"]["monster"]), len(kat["reiter"]["leute"])))
+        print("figuren.py: Katalog mit %d Monstern, %d Leuten, %d Dorftieren" % (len(kat["reiter"]["monster"]), len(kat["reiter"]["leute"]), len(kat["reiter"]["dorftiere"])))
         return 0
     if "--katalog-luecken" in argv:
         lk = katalog_luecken(katalog())
