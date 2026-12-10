@@ -75,19 +75,35 @@ KOBOLD = {
 # Hauer, kahl bis auf den Kriegerzopf, bernsteinfarbene Augen, schwarze Kriegsbemalung über den Augen, Narbe); dunkelroter
 # Steppmantel (Doll coatMat), dunkle Hose, schwarze Stiefel, Halbplatte mit Schulterstücken, roter Hauptmannsumhang, kein Helm;
 # Großaxt in beiden Händen. Haut dunkler als Doll 0x8A3E28 (Leitbild: nie heller als alt)
+# Kobold-Entwürfe ohne Echse (Chef 10.12., 13:35 über Sokrates: keine D&D-Bezüge, erst sehen): ENTWURF=sage|moos baut auf
+# demselben Körper mit denselben Kits, Waffen und Bewegungen einen anderen Kopf, andere Haut und Kleidung; ohne ENTWURF wie bisher
+# sage: verwilderter Hausgeist, hager, graue runzlige Haut, altes Gesicht, verfilzter Bart, zerlumpter Bauernkittel
+# moos: Moosmann, dürr wie Reisig, Haut wie Rinde, Moos und Flechten am Leib, glanzlose Augen
+ENTWURF = os.environ.get('ENTWURF', '')
+KOBOLD_SAGE = {
+    'kappe': dict(haut=0x7A766A, wams=True, wams_rgb=0x2A241E, fell=False, kopf=None, groesse=0.95, statur='schlank', waffen=['spear-rost', '']),
+    'schild': dict(haut=0x726F66, wams=True, wams_rgb=0x30281E, fell=False, kopf=None, groesse=0.9, statur='schlank', waffen=['spear-rost', 'round_shield-grob']),
+    'fell': dict(haut=0x7E786A, wams=True, wams_rgb=0x262420, fell=False, kopf=None, groesse=0.98, statur='mittel', waffen=['dagger-kobold', '']),
+}
+KOBOLD_MOOS = {
+    'kappe': dict(haut=0x3E3428, wams=False, fell=True, kopf=None, groesse=0.95, statur='schlank', waffen=['spear-rost', '']),
+    'schild': dict(haut=0x443A2A, wams=False, fell=True, kopf=None, groesse=0.9, statur='schlank', waffen=['spear-rost', 'round_shield-grob']),
+    'fell': dict(haut=0x3A3228, wams=False, fell=True, kopf=None, groesse=0.98, statur='schlank', waffen=['dagger-kobold', '']),
+}
 GRAK_KIT = {
     # Runde 2 (Prüfer r1: der Steppmantel rostorange statt dunkelrot): Rot zum Karmin hin (Farbton 5° → 348°, gleiche Helligkeit)
     'hauptmann': dict(haut=0x6A3220, wams=True, wams_rgb=0x4A1620, fell=False, kopf=None, groesse=1.0, statur='kraeftig', vor=0,
                       waffen=['greataxe-grak', ''], umhang='5A1612', hose='2A2622', aermel='4A1620'),
 }
 ART = os.environ.get('ART', 'goblin')
-ARTEN = {'goblin': KITS, 'goblin_archer': SPAEHER, 'goblin_shaman': SCHAMANE, 'kobold': KOBOLD, 'hobgoblin_captain': GRAK_KIT}
+ARTEN = {'goblin': KITS, 'goblin_archer': SPAEHER, 'goblin_shaman': SCHAMANE, 'kobold': {'sage': KOBOLD_SAGE, 'moos': KOBOLD_MOOS}.get(ENTWURF, KOBOLD), 'hobgoblin_captain': GRAK_KIT}
 KOB = ART == 'kobold'
+ECHSE, SAGE, MOOS = KOB and not ENTWURF, KOB and ENTWURF == 'sage', KOB and ENTWURF == 'moos'
 GRAK = ART == 'hobgoblin_captain'
 # Kobold-Unterkiefer (Doll-Kopfraum y, z): Gelenk unter dem Auge, Richtung 28° unter der Waagerechten
 KG, KR = (-0.12, 0.0), (-0.34, 0.94)   # Runde 1e (Prüfer 1d: Grinsen wie ein Joker): 20° statt 28°
 H_GOB = 80.0 if KOB else (186.0 if GRAK else 108.0)     # Doll: goblin -> 108 cm, kobold -> 80 cm, hobgoblin -> 186 cm
-HEADS = 3.2 if KOB else (7.2 if GRAK else 4.2)        # Kopflängen wie Doll (Runde 4, Chef 21:12: Kopf 1:1 nach der Vorlage; Runde 2/3 hatten 3,6)
+HEADS = float(os.environ.get('KKOEPFE', '3.6')) if KOB and ENTWURF else 3.2 if KOB else (7.2 if GRAK else 4.2)        # Kopflängen wie Doll (Runde 4, Chef 21:12: Kopf 1:1 nach der Vorlage; Runde 2/3 hatten 3,6)
 # Kobold Runde 2 (Sokrates (a): Kopf nicht groß, Beine nicht kurz, nackte dürre Menschenkörper): Kopf 1/3,2 statt 1/3,7,
 # Beine 0,5 statt 0,62, Rumpf um 1,25 kräftiger (held3 BW), das Lendentuch zurück (Abschnitt 5)
 # Gang (rig.py): flink, geduckt, die langen Arme schwingen (FoeArt: „stooped and springing“)
@@ -289,7 +305,7 @@ def treiber():
             # 75° Drehung); der Hals senkt den Kopf um KNICK zurück
             a_ = '-30 - 0.8 * br'
             assert lauer.count(a_) == 1, a_; lauer = lauer.replace(a_, '-30 + KNICK - 0.8 * br')
-            lauer = lauer.replace('KDREH', os.environ.get('KDREH', '-75')).replace('KNICK', os.environ.get('KNICK', '22')).replace('KHALS', os.environ.get('KHALS', '16'))
+            lauer = lauer.replace('KDREH', os.environ.get('KDREH', '-75' if ECHSE else '-25')).replace('KNICK', os.environ.get('KNICK', '22' if ECHSE else '8')).replace('KHALS', os.environ.get('KHALS', '16'))
         src = src.replace(alt, lauer.replace('ARM_L', arm_l).replace('(75, 85, 14)', arm_r).replace('VOR', str(k.get('vor', 0))) + "bake_action('Stehen', 90, pose_lauer)")
         # Schamane: Augen glühen grün (Eckfarbe mit Alpha 0, toon.gdshader glut); rig.py setzt die Eckfarben sonst alle auf Weiß
         a3 = "    c = np.ones(len(me.vertices) * 4, np.float32); ca.data.foreach_set('color', c)\n"
@@ -314,7 +330,7 @@ def treiber():
             a8 = "    elif n in ('handR', 'wristR'): RIGID[n] = 'HANDR' if GERUEST == 'cc0' else 'foR-wrR'"
         assert src.count(a8) == 1, 'rig.py: Hände geändert'
         if KOB:
-            src = src.replace(a9, "    if o.name.startswith(('eye', 'head_zahn', 'head_horn', 'head_maul', 'head_kamm', 'head_kragen')): o.vertex_groups.new(name='fest')")
+            src = src.replace(a9, "    if o.name.startswith(('eye', 'head_zahn', 'head_horn', 'head_maul', 'head_kamm', 'head_kragen', 'head_bart', 'head_zweig', 'head_moos')): o.vertex_groups.new(name='fest')")
             # Kobold: der Schwanz hängt starr am Becken (pelvis-hipR hängt an der Wurzel, nicht am Rumpf, der sich vorbeugt)
             # Runde 2b (Prüfer Probe 1: Schwanz im Spiel waagerecht): seit b252a3de2 stand diese Zeile unter „if GRAK“, der Schwanz
             # des Kobolds nahm die nächsten Glieder (Oberschenkel); wieder beim Kobold
@@ -385,7 +401,7 @@ def treiber():
             assert h3.count(a6) == 1, 'held3.py: Finger geändert'
             h3 = h3.replace(a6, "((L * 0.46, CU[sg][0]), (L * 0.30, CU[sg][1]), (L * 0.24, CU[sg][2]))")
             h3 = h3.replace("def hand(wrist, fore, sg):", "CU = " + cu + "\ndef hand(wrist, fore, sg):", 1)
-            if KOB:   # Runde 2 (Sokrates (a): Rumpf kräftiger): Umfang wie held3 BW, je Statur um 1,25 mehr
+            if ECHSE:   # Runde 2 (Sokrates (a): Rumpf kräftiger): Umfang wie held3 BW, je Statur um 1,25 mehr
                 a10 = "FEM = FG['sex'] == 'w'\n"
                 assert h3.count(a10) == 1, 'held3.py: Statur geändert'
                 h3 = h3.replace(a10, "BW *= 1.25\n" + a10)
@@ -551,6 +567,20 @@ def nach():
         'rost': mat('grost', 0x201E1C, grain=0.35, blot=0.8, rust=(0x4A3020, 0.2), glanz=0x4A4640),
         'rostrand': mat('grostrand', 0x4A2E1C, grain=0.5, blot=0.9, rust=(0x2A2420, 0.4)),
     }
+    HAUT2 = None
+    if SAGE:   # graue, fleckige Altershaut; Augen blass und matt (nur Gold, Feuer, Magie glänzen); Bart und Haar schmutzig grau
+        fl_ = mixh(SKIN, 0x3A342C, 0.55)
+        M['gesicht'] = mat('sgesicht', SKIN, grain=0.3, blot=0.45, ink=True, scar=fl_, rust=(fl_, 0.3))
+        HAUT2 = mat('shaut', SKIN, grain=0.3, blot=0.45, rust=(fl_, 0.3))
+        M['auge'] = mat('sauge', 0x8A8468, grain=0, blot=0); M['pupille'] = mat('spupille', 0x14100C, grain=0, blot=0)
+        M['haar'] = mat('sbart', 0x8C877A, grain=0.5, blot=0.5, streak=0.9)
+    if MOOS:   # Rinde mit Längsrillen, Moos in Flecken; im Gesicht helle Flechte, die Augen dunkel und stumpf
+        M['gesicht'] = mat('mgesicht', mixh(SKIN, 0x6E6E58, 0.3), grain=0.5, blot=0.6, ink=True, streak=0.9, rust=(0x7C8064, 0.55))
+        HAUT2 = mat('mhaut', SKIN, grain=0.5, blot=0.6, streak=0.9, rust=(0x35441E, 0.75))
+        M['auge'] = mat('mauge', 0x12100C, grain=0, blot=0); M['pupille'] = mat('mpupille', 0x12100C, grain=0, blot=0)
+        M['zweig'] = mat('mzweig', 0x2C2218, grain=0.4, blot=0.4)
+        M['moos'] = mat('mmoos', 0x35441E, grain=0.8, blot=0.6)
+        M['fell'] = mat('mmoosfell', 0x2E3C1A, grain=0.8, blot=0.6, streak=0.9)
     # Wams: der Kittel aus held3 (Material „tabard“) wird Leder, roh
     # Späher Runde 1c (Prüfer 1b: Schultern rosa-beige, heller als alt): Wams dunkler
     # 348.12 Prüflauf WDIAG=1: Wams rein rot (Helfer 2g: beige Fläche an Bauch, Hüfte, Hals; Wams oder Haut?)
@@ -603,6 +633,11 @@ def nach():
         bpy.data.objects.remove(bpy.data.objects['chain'])
     body = bpy.data.objects['body']
     for p in body.data.polygons: p.material_index = 0       # Haut überall (held3: unter der Kleidung dunkles Tuch)
+    if HAUT2:
+        for o in meshes():
+            for i_, m_ in enumerate(o.data.materials):
+                if m_ is not None and m_.name == 'skin': o.data.materials[i_] = HAUT2
+        M['haut'] = HAUT2
 
     # ---- 2. Maße wie Doll (goblin): Arme 1,16, Hände 1,3, Füße 1,3; Ziel in Zentimetern, am Ende auf H_GOB skaliert
     ARM = 1.08 if KOB else 1.16
@@ -683,7 +718,25 @@ def nach():
             v.co = D(c[0] + v.co.x * rx, c[1] + l_ * ay + d_ * az, c[2] + l_ * az - d_ * ay)
         me = bpy.data.meshes.new('gk'); bm.to_mesh(me); bm.free()
         o = bpy.data.objects.new('gk', me); scn.collection.objects.link(o); parts.append(o)
-    if KOB:
+    if SAGE:
+        # altes, hageres Gesicht: hoher schmaler Schädel, Wangenknochen, eingefallene Wangen, langes spitzes Kinn, Hakennase
+        ell((0.0, 0.08, -0.03), (0.33, 0.37, 0.39))
+        for sd in (-1, 1): ell((sd * 0.2, -0.04, 0.2), (0.11, 0.07, 0.11))
+        ell((0.0, -0.2, 0.12), (0.25, 0.22, 0.27))
+        ell((0.0, -0.4, 0.24), (0.13, 0.11, 0.13))
+        ell((0.0, 0.1, 0.31), (0.33, 0.075, 0.13))
+        cone((0.0, 0.06, 0.4), (0.0, -0.07, 0.62), 0.08, 0.065)
+        cone((0.0, -0.07, 0.62), (0.0, -0.2, 0.56), 0.065, 0.03, n=6)
+        cone((0.0, -0.6, -0.2), (0.0, -0.1, -0.1), 0.17, 0.16)
+    elif MOOS:
+        # wie ein Aststumpf: hoher schmaler Schädel, oben abgebrochen, schmaler Kiefer, Rindenwulst über tiefen Augenhöhlen, Astknoten als Nase
+        ell((0.0, 0.1, -0.03), (0.3, 0.42, 0.35))
+        cone((0.0, 0.32, -0.06), (0.05, 0.6, -0.14), 0.22, 0.13, n=6)
+        ell((0.0, -0.24, 0.1), (0.21, 0.26, 0.24))
+        ell((0.0, 0.1, 0.3), (0.31, 0.065, 0.11))
+        cone((0.0, 0.03, 0.36), (0.0, -0.1, 0.52), 0.065, 0.04, n=6)
+        cone((0.0, -0.6, -0.2), (0.0, -0.1, -0.1), 0.13, 0.13)
+    elif KOB:
         # Doll.koboldHead: kleiner runder Schädel, lange schmale Schnauze, am Ende etwas nach unten, der Kiefer offen darunter
         # Runde 1e (Prüfer 1d: runde Schädeldecke wie ein kahler Menschenkopf, von vorn ein hohes schmales Gesicht): flacher,
         # breiter Schädel, die Stirn läuft als Keil in die Schnauze (Echse), Augenwülste seitlich
@@ -745,6 +798,23 @@ def nach():
     INK = []; SCAR = []; KALK = []; RUSS = []
     for v in bm.verts:
         x, y, z = inv(v.co)
+        if SAGE:
+            front = max(0.0, min(1.0, (z - 0.12) / 0.12))
+            wr = 0.012 * math.sin(y * 55.0) * max(0.0, min(1.0, (y - 0.12) / 0.05)) * front              # Stirnfalten
+            falt = 0.008 * math.sin((y + abs(x) * 0.8) * 70.0) * front * max(0.0, min(1.0, (0.08 - y) / 0.1))   # Falten an Wange und Hals
+            cheek = sum(math.exp(-(((x - sd * 0.2) / 0.09) ** 2 + ((y + 0.17) / 0.1) ** 2)) for sd in (-1, 1)) * front
+            mouth = math.exp(-((y - (-0.27 - 0.1 * (x / 0.2) ** 2)) / 0.03) ** 4) * max(0.0, 1 - (abs(x) / 0.2) ** 4) * front
+            sock = sum(math.exp(-(((x - sd * 0.16) / 0.09) ** 2 + ((y + 0.005) / 0.055) ** 2)) for sd in (-1, 1)) * front
+            v.co = v.co + v.normal * (k * (wr + falt - 0.05 * cheek - 0.04 * mouth - 0.025 * sock))
+            INK.append(min(1.0, 1.2 * mouth + 0.9 * sock + 0.4 * cheek)); SCAR.append(0.0); continue
+        if MOOS:
+            front = max(0.0, min(1.0, (z - 0.12) / 0.12))
+            rille = math.sin(x * 38.0 + 3.0 * noise.noise(v.co * (3.0 / k)))                                 # Längsrillen der Rinde
+            knot = max(0.0, noise.noise(v.co * (5.0 / k)))
+            mouth = math.exp(-((y - (-0.27 + 0.03 * math.sin(x * 40.0))) / 0.025) ** 4) * max(0.0, 1 - (abs(x) / 0.17) ** 4) * front   # Riss
+            sock = sum(math.exp(-(((x - sd * 0.15) / 0.085) ** 2 + ((y + 0.005) / 0.07) ** 2)) for sd in (-1, 1)) * front
+            v.co = v.co + v.normal * (k * (0.016 * rille + 0.02 * knot - 0.07 * sock - 0.05 * mouth))
+            INK.append(min(1.0, 1.3 * mouth + 1.3 * sock + 0.45 * max(0.0, -rille))); SCAR.append(0.0); continue
         if KOB:
             # Schuppen: flache Buckel (Zellen aus dem Rauschen), Nüstern an der Schnauzenspitze, dunkler Rand am Maul (koboldFace)
             sc = 0.008 * max(0.0, noise.noise(v.co * (14.0 / k)) + 0.15)
@@ -834,7 +904,7 @@ def nach():
         # Runde 6b (Prüfer 6a: das ferne Ohr steht in der Aufsicht weiter steil): die Spitze hängt etwas
         P0, P1, P2 = (0.36, -0.04, -0.06), (0.66, -0.01, -0.2), (1.0, -0.04, -0.34)
         W0, W1 = 0.17, 0.13
-        if GRAK:   # Doll hobgoblin: spitz, zurückgesetzt, kleiner als beim Goblin, Spitze nach hinten oben
+        if GRAK or SAGE:   # Doll hobgoblin: spitz, zurückgesetzt, kleiner als beim Goblin, Spitze nach hinten oben
             P0, P1, P2 = (0.33, -0.02, -0.04), (0.45, 0.05, -0.12), (0.6, 0.14, -0.22); W0, W1 = 0.1, 0.07
         n_u, n_v = 14, 7
         V_ = []; F_ = []
@@ -919,7 +989,7 @@ def nach():
         zo.data.materials.append(M['haar'])
         for p in zo.data.polygons: p.use_smooth = True
         zo.parent = root; zo.matrix_parent_inverse = root.matrix_world.inverted()
-    for i, (ox, oz) in enumerate(((0.0, -0.1), (0.07, -0.05), (-0.06, -0.14)) if not K['kopf'] and not GRAK else ()):
+    for i, (ox, oz) in enumerate(((0.0, -0.1), (0.07, -0.05), (-0.06, -0.14)) if not K['kopf'] and not GRAK and not ENTWURF else ()):
         # Runde 5b (Prüfer 5a: schwebte über dem flachen Schädel): auf die Kopfhaut, Oberkante y 0,32, hinten abfallend
         pts = [D(ox + 0.02 * t, 0.315 - 0.14 * t * t, oz - 0.3 * t) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
         V_ = []; F_ = []
@@ -931,7 +1001,50 @@ def nach():
         so = hs.modifiers.new('so', 'SOLIDIFY'); so.thickness = 0.012 * k; so.offset = 0
         bpy.context.view_layer.objects.active = hs; bpy.ops.object.modifier_apply(modifier='so')
 
-    if KOB:
+    if KOB and ENTWURF:
+        # ---- 4e. Entwürfe: keine Hauer und Zähne; sage: Bart, Brauen, strähniges Haar um die Glatze; moos: tote Zweige, Moospolster
+        for o in [o for o in meshes() if o.name.startswith(('head_zahn',) + (('ear',) if MOOS else ()))]:
+            bpy.data.objects.remove(o)
+        def klump(name, m, vox, rauh):
+            bpy.ops.object.select_all(action='DESELECT')
+            for o in parts: o.select_set(True)
+            bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join()
+            o = bpy.context.active_object; o.name = name
+            rm = o.modifiers.new('vox', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = vox * k
+            bpy.ops.object.modifier_apply(modifier='vox')
+            bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update()
+            for v in bm.verts: v.co = v.co + v.normal * (k * rauh * noise.noise(v.co * (9.0 / k)))
+            bm.to_mesh(o.data); bm.free()
+            o.data.materials.append(m)
+            for p in o.data.polygons: p.use_smooth = True
+            o.parent = root; o.matrix_parent_inverse = root.matrix_world.inverted()
+        sa = {'kappe': 0, 'schild': 1, 'fell': 2}.get(kit, 0)   # je Kit etwas anders (drei Varianten)
+        if SAGE:
+            parts = []
+            bl = (1.0, 0.75, 1.15)[sa]                           # Bartlänge
+            cone((0.0, -0.3, 0.3), (0.0, -0.3 - 0.45 * bl, 0.3), 0.2, 0.12)
+            cone((0.0, -0.3 - 0.45 * bl, 0.3), (0.04, -0.3 - 0.8 * bl, 0.26), 0.12, 0.035)
+            cone((-0.12, -0.3, 0.26), (-0.17, -0.3 - 0.5 * bl, 0.24), 0.12, 0.035)
+            cone((0.13, -0.3, 0.26), (0.11, -0.3 - 0.62 * bl, 0.22), 0.11, 0.035)
+            for sd in (-1, 1):
+                cone((sd * 0.05, -0.2, 0.45), (sd * 0.21, -0.43, 0.36), 0.05, 0.03, n=5)        # hängender Schnurrbart
+                ell((sd * 0.16, 0.115, 0.41), (0.11, 0.035, 0.045))                                # buschige Brauen
+                cone((sd * 0.31, 0.12, 0.0), (sd * 0.37, -0.45, -0.05), 0.09, 0.035)             # Strähnen über den Ohren
+                cone((sd * 0.2, 0.2, -0.3), (sd * 0.27, -0.5, -0.32), 0.12, 0.04)
+            cone((0.0, 0.25, -0.38), (0.0, -0.55, -0.42), 0.17, 0.06)                             # Nacken, die Glatze bleibt frei
+            klump('head_bart', M['haar'], 0.025, 0.02)
+        if MOOS:
+            parts = []
+            zw = (((0.08, 0.5, -0.08), (0.3, 0.98, -0.26), 0.055, 0.028), ((0.2, 0.74, -0.17), (0.46, 0.88, -0.1), 0.032, 0.016),
+                  ((-0.1, 0.5, -0.1), (-0.3, 0.86, -0.3), 0.05, 0.024), ((-0.22, 0.7, -0.22), (-0.2, 1.0, -0.4), 0.028, 0.014),
+                  ((0.0, 0.55, 0.02), (0.03, 0.72, 0.1), 0.035, 0.02))
+            for a_, b_, ra, rb in (zw if sa == 0 else zw[2:] if sa == 1 else zw[:2] + zw[4:]): cone(a_, b_, ra, rb, n=6)
+            klump('head_zweig', M['zweig'], 0.014, 0.004)
+            parts = []
+            ell((-0.18, 0.4, -0.1), (0.21, 0.1, 0.23)); ell((0.15, 0.3, -0.25), (0.19, 0.12, 0.19))
+            ell(((0.29, -0.3, 0.29)[sa], -0.08, -0.08), (0.08, 0.2, 0.16))
+            klump('head_moos', M['moos'], 0.025, 0.03)
+    if ECHSE:
         # ---- 4k. Kobold: statt Ohren, Hauern, Goblinaugen und Strähnen (oben für den Goblin gebaut) Doll.koboldHead/koboldFace
         for o in [o for o in meshes() if o.name.startswith(('ear', 'head_zahn', 'eye', 'hair_straehne'))]:
             bpy.data.objects.remove(o)
@@ -1237,6 +1350,8 @@ def nach():
                 kegel('helm_zahn', (sd * t_, 0.35, 0.56), (sd * t_, 0.27, 0.57), 0.02, 0.005, M['knochen'], 5)
 
     if KOB: M['lappen'] = mat('klappen', 0x4A463A, grain=0.3, blot=0.6)   # Runde 3c: graues Sackleinen (oben bei M)
+    if SAGE: M['lappen'] = mat('slappen', mixh(K['wams_rgb'], 0x4A4438, 0.35), grain=0.3, blot=0.7)   # zerfranster Saum des Kittels
+    if MOOS: M['lappen'] = mat('mlappen', 0x2E3018, grain=0.6, blot=0.6)   # Bast und Moos
     if KOB and os.environ.get('KDIAG'): M['lappen'] = mat('kdlappen', 0xFF8000, grain=0, blot=0)   # Runde 3: Lendentuch orange
     # ---- 5. Lendentuch: Band um die Hüfte und zwei zerfranste Lappen vorn und hinten (Doll: „a rag round its loins“)
     bpy.context.view_layer.update()
@@ -1309,7 +1424,7 @@ def nach():
         if ART in ('goblin_archer', 'goblin_shaman', 'kobold'):
             # Runde 1b (Prüfer 1a: Fell „wie ein dunkler Pulli“): Zotten am unteren Saum in hellerem Fell (Dress furLight 0x4A3C30)
             # Kobold Runde 3c: Zotten am Saum des Umhangs, damit er als Fell liest
-            M['fellhell'] = mat('gfellhell', 0x3A2E24 if KOB else 0x4A3C30, grain=0.6, blot=0.3)
+            M['fellhell'] = mat('gfellhell', 0x6E7454 if MOOS else 0x3A2E24 if KOB else 0x4A3C30, grain=0.6, blot=0.3)
             bpy.context.view_layer.update()
             FV = np.array([fo.matrix_world @ v.co for v in fo.data.vertices]); c0 = FV.mean(0)
             ang = np.arctan2(FV[:, 0] - c0[0], FV[:, 1] - c0[1])
@@ -1504,7 +1619,7 @@ def nach():
                 kugel('kette_hoehle', P_ + N_ * 0.2 * k + Vector((sd * 0.06 * k, 0, 0.02 * k)), (0.04 * k, 0.02 * k, 0.04 * k), M['band'])
 
     # ---- 6k. Kobold: heller Bauch (Doll: Brust und Bauch vorn, bias 0,12) und der dicke Schwanz bis auf den Boden
-    if KOB:
+    if ECHSE:
         M['bauch'] = mat('kbauch', mixh(K['bauch'], 0x8A7A62, 0.3), grain=0.3, blot=0.35)
         if os.environ.get('KDIAG'): M['bauch'] = mat('kdbauch', 0xFFFFFF, grain=0, blot=0)   # Runde 3c: Bauch weiß
         body.data.materials.append(M['bauch']); bi_ = len(body.data.materials) - 1
@@ -1582,7 +1697,7 @@ def nach():
     # gleichmäßig auf 6000 Dreiecke (Modellregel 7); vorher Kopf 49k, Kappe 41k, Hände je 20k von 144k, der Kopf behielt 4 %.
     # Jetzt jedes Teil vorher auf sein Maß, Zähne, Hörner, Maul, Kamm und Augen bleiben ganz (rig.py: Gruppe „fest“)
     if KOB or GRAK:   # Grak: Kopf, Hände, Zopf ebenso auf ihr Maß, Kleidung und Platte zur Hälfte
-        ZIEL = {'head': 1700, 'helm_kappe': 300, 'helm_kappe_rand': 200, 'handL': 500, 'handR': 500, 'body': 1500, 'schwanz': 300}
+        ZIEL = {'head': 1700, 'helm_kappe': 300, 'helm_kappe_rand': 200, 'handL': 500, 'handR': 500, 'body': 1500, 'schwanz': 300, 'head_bart': 600, 'head_zweig': 260, 'head_moos': 220}
         if GRAK:   # erster Bau: 36 600 Dreiecke vor dem Abbau (Umhang 11 800, Handgelenke je 7 600, Ohren je 1 900), der Kopf
             # bekäme beim gleichmäßigen Abbau auf 6000 nur 280; jetzt zusammen etwa 8000
             ZIEL = {'head': 1700, 'handL': 350, 'handR': 350, 'body': 1000, 'hair_zopf': 120, 'ear': 140, 'wristR': 120, 'wristL': 120,
