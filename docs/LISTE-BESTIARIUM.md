@@ -153,8 +153,8 @@ Er spricht mit den Knochen an seinem Stab, und der Stamm fürchtet ihn mehr als 
 EN: He speaks to the bones on his staff, and the tribe fears him more than its captain. Where his curses come from he does not quite know himself; only that they work.
 
 `[428.kobold]` **Kobold**
-Kleine Echsenwesen, die im Unterholz des Flüsterwalds lauern und Fallen stellen. Allein sind sie feige, im Rudel stechen sie zu; die Goblins dulden sie, weil sie die Drecksarbeit machen.
-EN: Small lizard-folk that lurk in the undergrowth of the Whisperwood and set traps. Alone they are cowards, in a pack they stab; the goblins put up with them because they do the dirty work.
+Kleine Echsen mit dem Kopf eines Drachen, die in Höhlen nisten und Gänge graben. Allein sind sie feige, im Rudel beißen sie zu; die Goblins dulden sie, weil sie die Drecksarbeit machen.
+EN: Small lizards with a dragon's head that nest in caves and dig tunnels. Alone they are cowards, in a pack they bite; the goblins put up with them because they do the dirty work.
 
 **Untote**
 
@@ -179,8 +179,8 @@ Er frisst, was andere begraben haben, und seine Klauen lähmen. Wer gelähmt am 
 EN: It eats what others have buried, and its claws paralyse. Whoever lies paralysed on the ground is already dead to it.
 
 `[428.grabhund]` **Grabhund** (Nachfolger des Ghuls)
-Er streicht nachts zwischen alten Gräbern umher; man hört ihn erst, wenn er knurrt. Die Alten in Bornim sagen, er wache über die Toten, nicht über die Lebenden.
-EN: It prowls among old graves at night; you hear it only when it growls. The old folk of Bornim say it watches over the dead, not the living.
+Er streicht nachts zwischen alten Gräbern umher und gibt keinen Laut. Die Alten in Bornim sagen, er wache über die Toten, nicht über die Lebenden.
+EN: It prowls among old graves at night and makes no sound. The old folk of Bornim say it watches over the dead, not the living.
 
 **Schleim**
 
@@ -196,15 +196,15 @@ EN: As long as a horse and so slow that you take it for rock until it moves. Its
 
 `[428.krogg]` **Krogg der Grobian**
 Ein Bärenschrat, größer als jeder Goblin und trotz seiner Masse fast lautlos. Grak hat ihm den Schlüssel zu seiner Halle gegeben, denn an Krogg kommt keiner vorbei.
-EN: A bearbrute, bigger than any goblin and, for all his bulk, almost silent. Grak gave him the key to his hall, for no one gets past Krogg.
+EN: Krogg is bigger than any goblin and, for all his bulk, almost silent. Grak gave him the key to his hall, for no one gets past Krogg.
 
 `[428.grimmzahn]` **Grimmzahn, der Leitwolf**
 Er führt die Wölfe des Tiefen Flüsterwalds, groß wie ein Pony und älter als jeder Wolf, an den sich Morwen erinnert. Seine Augen glühen rot, und niemand weiß, warum.
 EN: He leads the wolves of the Deep Whisperwood, as big as a pony and older than any wolf Morwen remembers. His eyes glow red, and no one knows why.
 
 `[428.grak]` **Hauptmann Grak**
-Ein Goblin, größer als ein Mensch, der den feigen Blutzahn-Stamm mit der Axt geeint hat; wer ihm widersprach, liegt in seiner Halle. Seit er führt, rauben die Goblins nicht mehr nur, was sie brauchen.
-EN: A goblin taller than a man, who united the cowardly Bloodfang tribe with his axe; whoever spoke against him lies in his hall. Since he took command, the goblins no longer steal only what they need.
+Ein Hobgoblin, der den feigen Blutzahn-Stamm mit der Axt geeint hat; wer ihm widersprach, liegt in seiner Halle. Seit er führt, rauben die Goblins nicht mehr nur, was sie brauchen.
+EN: A hobgoblin who united the cowardly Bloodfang tribe with his axe; whoever spoke against him lies in his hall. Since he took command, the goblins no longer steal only what they need.
 
 ## Später
 
