@@ -36,27 +36,27 @@ def zahl(name, vorgabe):
 # (dick: Rumpf quer; bein; kopf), Haltung (beug), Haut, Haar, Kopfform (form: Regler aus kopf.py, über FORM gelegt), Tracht, Waffen
 KITS = {
     'kappe':  dict(h=0.85, r='spear-rost', l='', tracht=0x2E2A22, bart='Hair_Beard', haar='kapuze', dick=0.92, bein=0.60, kopf=1.5,
-                   beug='2,3,3,0,-6', haut=0x5E5846, haarfarbe=0x77736A, form={}, takt=1.0, arm_aus=10,
+                   beug='2,3,3,0,-6', haut=0x5E5846, haarfarbe=0x77736A, form={}, takt=1.0, arm_aus=10, gang=1.03,
                    bew={'Stehen': 'Sword_Idle', 'Gehen': 'Walk_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Hieb': 'Sword_Dash', 'Hieb2': 'Sword_Regular_A', 'Hieb3': 'Sword_Attack', 'Abwehr': 'Sword_Block',
                         'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
-                        'Treffer2': 'Hit_Head', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Hit_Knockback', 'Tod4': 'Death02'},
-                   tod_dreh={'Tod3': 90, 'Tod4': 90}, takt_je={'Tod3': 1.4}),
+                        'Treffer2': 'Hit_Stomach', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'},
+                   tod_dreh={'Tod3': 90, 'Tod4': 90}),
     'schild': dict(h=0.78, r='spear-rost', l='round_shield-grob', tracht=0x262C24, bart='Hair_MuttonChops', haar='Hair_Balding',
                    dick=1.18, bein=0.55, kopf=1.4, beug='0,2,2,0,-4', haut=0x545A44, haarfarbe=0x3E3A34,
-                   form=dict(breite=0.08, kiefer=0.15, nase=0.3, ohren=0.7, laenge=0.05, kinn=0.004), takt=1.12,
+                   form=dict(breite=0.08, kiefer=0.15, nase=0.3, ohren=0.7, laenge=0.05, kinn=0.004), takt=1.12, gang=1.03,
                    bew={'Stehen': 'Idle_Shield_Loop', 'Gehen': 'Walk_Formal_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
-                        'Hieb': 'Sword_Dash', 'Hieb2': 'Shield_OneShot', 'Hieb3': 'Sword_Attack_Standing', 'Abwehr': 'Sword_Block',
-                        'Ausweichen': 'Jog_Right_Loop', 'Ausweichen links': 'Jog_Left_Loop', 'Treffer': 'Hit_Shoulder_L',
-                        'Treffer2': 'Hit_Stomach', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Hit_Knockback', 'Tod4': 'Death01'},
-                   tod_dreh={'Tod3': -90, 'Tod4': 90}, takt_je={'Tod3': 1.4}),
+                        'Hieb': 'Sword_Dash', 'Hieb2': 'Sword_Light_B', 'Hieb3': 'Sword_Attack_Standing', 'Abwehr': 'Sword_Block',
+                        'Ausweichen': 'Jog_Right_Loop', 'Ausweichen links': 'Jog_Left_Loop', 'Treffer': 'Hit_Chest',
+                        'Treffer2': 'Hit_Stomach', 'Tod': 'Death02', 'Tod2': 'Death01', 'Tod3': 'Death02', 'Tod4': 'Death01'},
+                   tod_dreh={'Tod3': 90, 'Tod4': 90}),
     'fell':   dict(h=0.89, r='dagger-kobold', l='', tracht=0x3A2620, bart='Hair_Moustache', haar='', dick=0.85, bein=0.66, kopf=1.6,
-                   beug='6,9,9,-6,-16', haut=0x6A6258, haarfarbe=0x6A5A48, form=dict(nase=0.75, kinn=0.02, ohren=1.5, laenge=0.30), takt=0.88,
+                   beug='6,9,9,-6,-16', haut=0x6A6258, haarfarbe=0x6A5A48, form=dict(nase=0.75, kinn=0.02, ohren=1.5, laenge=0.30), takt=0.88, gang=1.03,
                    bew={'Stehen': 'Zombie_Idle_Loop', 'Gehen': 'Crouch_Fwd_Loop', 'Rennen': 'Jog_Fwd_Loop', 'Zurück': 'Jog_Bwd_Loop',
                         'Hieb': 'Sword_Light_C', 'Hieb2': 'Zombie_Scratch', 'Hieb3': 'Sword_UpperCut', 'Abwehr': 'Dodge_Left',
-                        'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Head',
-                        'Treffer2': 'Hit_Shoulder_R', 'Tod': 'Hit_Knockback', 'Tod2': 'Death02', 'Tod3': 'Death01', 'Tod4': 'Death02'},
-                   tod_dreh={'Tod3': 90, 'Tod4': 90}, takt_je={'Tod': 1.4}),
+                        'Ausweichen': 'Dodge_Right', 'Ausweichen links': 'Dodge_Left', 'Treffer': 'Hit_Chest',
+                        'Treffer2': 'Hit_Stomach', 'Tod': 'Death01', 'Tod2': 'Death02', 'Tod3': 'Death02', 'Tod4': 'Death01'},
+                   tod_dreh={'Tod3': -90, 'Tod4': -90}),
 }[KIT]
 HAUT = KITS['haut']     # steingrau mit Oliv (Entwurf A, Gesicht vom Chef für gut befunden)
 HAAR = KITS['haarfarbe']     # schmutzig grau
@@ -453,6 +453,12 @@ for q_, z_ in ZU:
     t_ = np.linspace(0, len(roh) - 1, n_ + 1)
     WEG[z_] = [[round(float(np.interp(t, range(len(roh)), roh[:, 0])), 4), round(float(np.interp(t, range(len(roh)), roh[:, 1])), 4)] for t in t_]
     print('WEG %s aus %s: %d Bilder, Ende %.2f m seitlich, %.2f m vor' % (z_, q_, len(WEG[z_]), WEG[z_][-1][0], WEG[z_][-1][1]))
+# Gehtempo im Spiel (gang, m/s; alter Kobold 1,03 m/s, kampfort.gd _langsam): der kleine Körper macht kurze Schritte, die Bewegung
+# läuft im Spiel um „tempo“ schneller (figur.gd _mps); SPIEL = Bildvergrößerung der Gegner (kampfort.gd FOE_SIZE * WOLF_SIZE)
+SPIEL = 1.5 * 0.88
+v_ = math.hypot(*WEG['Gehen'][-1]) / (BEWEGT['Gehen'][1] / FPS) * SPIEL
+TEMPO = {'Gehen': round(max(1.0, KITS['gang'] / v_), 2)}
+print('TEMPO Gehen %.2f (ohne %.2f m/s im Spiel, Ziel %.2f)' % (TEMPO['Gehen'], v_, KITS['gang']))
 for o in rm_ + ual: bpy.data.objects.remove(o)
 for a_ in list(bpy.data.actions):
     if a_.name not in BEWEGT and a_ is not griff_a: bpy.data.actions.remove(a_)
@@ -640,7 +646,6 @@ def dreh(achse, w):
 
 _gitter = sorted(((i, j) for i in range(-16, 17) for j in range(-16, 17)), key=lambda ij: ij[0] ** 2 + ij[1] ** 2)
 for z_, (a_, n_) in BEWEGT.items():
-    if z_.startswith('Tod'): continue     # im Liegen liegt die Waffe am Boden
     koerper_ = z_.startswith('Hieb') or z_ == 'Abwehr'
     ARM.animation_data.action = a_
     lage = []; wahl = []
@@ -705,12 +710,19 @@ drei = 0
 for o in bpy.data.objects:
     if o.type == 'MESH':
         o.data.calc_loop_triangles(); drei += len(o.data.loop_triangles)
-info = {'waffen': [], 'geruest': 'cc0', 'groesse_cm': round(grenzen()[1] * 100, 1), 'fps': FPS, 'weg': WEG, 'hieb': HIEB,
+info = {'waffen': [], 'geruest': 'cc0', 'groesse_cm': round(grenzen()[1] * 100, 1), 'fps': FPS, 'weg': WEG, 'tempo': TEMPO, 'hieb': HIEB,
         'dreiecke': drei, 'quellen': sorted(set(QUELLEN)), 'lizenz': 'Quaternius, CC0 1.0 (Lizenzdatei je Paket)'}
 for z_, (a_, n_) in BEWEGT.items():
     info[z_ + '_s'] = round(n_ / FPS, 3)
 for b_ in ARM.data.bones:     # Finger als „hand_…“ (spielname): figur.gd zählt sie sonst als Körper, durch den die Waffe geht
-    if b_.name != spielname(b_.name): b_.name = spielname(b_.name)
+    alt_n, neu_n = b_.name, spielname(b_.name)
+    if alt_n == neu_n: continue
+    b_.name = neu_n     # Blender zieht nur die Kurven der zugewiesenen Bewegung nach: die anderen von Hand
+    for a_ in bpy.data.actions:
+        for fc in [fc for la in a_.layers for st in la.strips for cb in st.channelbags for fc in cb.fcurves]:
+            if fc.data_path.startswith('pose.bones["%s"]' % alt_n):
+                fc.data_path = fc.data_path.replace('pose.bones["%s"]' % alt_n, 'pose.bones["%s"]' % neu_n)
+                if fc.group and fc.group.name == alt_n: fc.group.name = neu_n
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'kobold-%s.glb' % KIT), export_format='GLB', export_animations=True,
                           export_animation_mode='ACTIONS', export_skins=True, export_apply=False, export_yup=True,

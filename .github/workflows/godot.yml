@@ -524,7 +524,10 @@ jobs:
           # Kobold nach der Sage auf gekauftem Körper (Chef 10.12., 14:53 „Zu 1 ja“; Filme gebilligt 10.12., 17:46 und 17:47, Telegram
           # 5551 und 5552): Tracht, Kopf, Bart und Bewegungen von Quaternius aus dem Kauf (kobold_gestalt.py), Speer, Dolch und Schild
           # aus waffen.py ($OUT); ersetzt die drei Kits aus goblin.py, dann verschlüsselt. Ohne Kaufpakete bleibt der Eigenbau.
-          if [ -n "$PRO" ] && [ -n "$(find ${KAUF:-/kein} -name UAL2.glb 2>/dev/null | head -1)" ] && [ -n "$(find ${KAUF:-/kein} -name Regular_Male_FullBody.gltf 2>/dev/null | head -1)" ]; then
+          KOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf Male_Peasant.gltf Male_Ranger.gltf Hair_Beard.gltf Eyebrows_Thick.gltf; do
+            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || KOB=
+          done
+          if [ -n "$KOB" ]; then
             for k in kappe schild fell; do
               KIT=$k OUT=$RUNNER_TEMP/kobold CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$RUNNER_TEMP/out timeout 900 bl/bin/python -I tools/blender348/kobold_gestalt.py > kobold-$k.log 2>&1 || { tail -40 kobold-$k.log; exit 1; }
               grep -E "^(BODEN Tod|HIEB|FERTIG)" kobold-$k.log | cut -c1-200 || true
