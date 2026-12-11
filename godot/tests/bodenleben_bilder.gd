@@ -1,7 +1,7 @@
 extends SceneTree
 # Wilhelm 11.12. (Proben Boden und Kleintiere, bodenleben.gd): ein Bild aus der Spielkamera an einer Stelle der Gebietskarte und die
 # Kosten: Zeichenaufrufe, Dreiecke, mittlere Bildzeit über die letzten Bilder (am Rechner nur als Verhältnis brauchbar).
-# Variante über die Umgebung BODENLEBEN (leer = heute). Aufruf:
+# Variante über die Umgebung BODENLEBEN (AUS = ohne Bodenleben, leer = Vorgabe der Daten). Aufruf:
 #   BODENLEBEN=AB godot --path . --rendering-method mobile -s res://tests/bodenleben_bilder.gd -- --bild=<datei.png> --ort=forest
 #     --kachel=9,29 --blick=UP [--nacht] [--messen=20] [--warten=40]
 

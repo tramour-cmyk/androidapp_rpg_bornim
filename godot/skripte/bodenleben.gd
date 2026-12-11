@@ -6,8 +6,9 @@ extends Node3D
 #   A Boden: altes Laub, Nadeln, Zweige (tools/godot/waldstreu.py) und Moos fleckweise im Bodenshader, dichter unter den Kronen
 #   B Streu: Kiesel mit Moos, Totholz, Pilzgruppen am Waldrand als je ein MultiMesh (drei Zeichenaufrufe)
 #   C Leben: Krähen picken auf Wiese und Weg und fliegen auf, wenn der Held kommt (alt MapBirds), fallendes Laub im Wald (alt
-#      WorldScreen drawCritters), nachts Falter um Feuer und Laternen (im Licht ihrer Quelle)
-# Schalter: Umgebung BODENLEBEN (etwa „A“, „AB“, „ABC“); ohne Schalter baut nichts (Probe, nicht im Spiel).
+#      WorldScreen drawCritters)
+#   (Chef 11.12., 11:02: A und C in den Testbuild, B nur im Wald, Falter gestrichen)
+# Schalter: Vorgabe „vorgabe“ in den Daten; Umgebung BODENLEBEN (etwa „A“, „AB“) wählt für Proben; Testmenü schaltet aus.
 
 const DATEN := "res://daten/bodenleben.json"
 static var _d := {}
@@ -15,14 +16,20 @@ static var _streu: ImageTexture
 
 var gebiet: Gebiet
 var teile := ""
-var kraehen: Array = []      # {n, fl: [Node3D, Node3D], kopf, heim, zust, t, ph, ziel}
-var falter: Array = []       # {n, fl: [..], c, r, ph, sp}
+var kraehen: Array = []      # {n, leib, kopf, fl: [[Gelenk, Seite]], heim, zust, t, ph, weg}
+var kraehen_mm: Array[MultiMesh] = []   # Rumpf, angelegte Flügel, Kopf, Schwinge links, rechts
 var laub: CPUParticles3D
 var zeit := 0.0
 var zufall := RandomNumberGenerator.new()
 
+static var ein := true   # Testmenü Welt „Bodenleben“ (aus = alles wie vor dem 11.12.), gilt ab dem nächsten Ortswechsel
+
+## welche Teile gebaut werden: Umgebung BODENLEBEN für Proben am Rechner, sonst die Vorgabe der Daten, wenn der Schalter an ist
 static func schalter() -> String:
-	return OS.get_environment("BODENLEBEN").to_upper()
+	var e := OS.get_environment("BODENLEBEN").to_upper()
+	if e == "AUS": return ""   # Proben am Rechner: Stand ohne Bodenleben
+	if e != "": return e
+	return String(daten().get("vorgabe", "")).to_upper() if ein else ""
 
 static func daten() -> Dictionary:
 	if _d.is_empty() and FileAccess.file_exists(DATEN):
@@ -40,6 +47,15 @@ static func an(g: Gebiet) -> void:
 	g.add_child(b)
 	b.baue()
 
+## Testmenü: gleich am Ort neu bauen (aus = Boden ohne Streu und Moos, keine Krähen, kein Laub)
+static func neu(g: Gebiet) -> void:
+	var alt := g.get_node_or_null("BodenLeben")
+	if alt:
+		g.remove_child(alt); alt.queue_free()
+	if g.boden:
+		g.boden.set_shader_parameter("streu_k", 0.0); g.boden.set_shader_parameter("moos_k", 0.0)
+	an(g)
+
 func _wert(teil: String, schl: String, sonst):
 	var v = daten()[teil].get(schl, sonst)
 	return v.get(gebiet.karte.id, sonst) if v is Dictionary else v
@@ -51,7 +67,6 @@ func baue() -> void:
 	if "C" in teile:
 		baue_kraehen()
 		baue_laub()
-		baue_falter()
 
 # ---------------------------------------------------------------- A Boden
 func baue_boden() -> void:
@@ -211,10 +226,9 @@ func baue_streu() -> void:
 	print("BODENLEBEN B %s: Kiesel %d, Zweige %d, Pilzgruppen %d" % [k.id, kiesel.size(), zweige.size(), pilze.size()])
 
 # ---------------------------------------------------------------- C Leben
-## Krähe: Rumpf, Kopf, Schnabel, Schwanz; Flügel eigene Netze an Gelenken (am Boden angelegt, im Flug schlagend)
-func baue_kraehe(mat: ShaderMaterial) -> Dictionary:
-	var n := Node3D.new()
-	var leib := Node3D.new(); n.add_child(leib)
+## Krähe: Rumpf, angelegte Flügel, Kopf mit Schnabel, zwei Schwingen; je Teil ein Netz für alle Krähen (Chef 11.12., 11:02:
+## „Krähen als ein MultiMesh“), so kosten alle Krähen eines Orts fünf Zeichenaufrufe statt fünf je Krähe
+func netze_kraehe() -> Array:
 	# Nebelkrähe (in Brandenburg die Krähe, gut 45 cm): Rumpf aschgrau, Kopf, Latz, Flügel, Schwanz und Beine schwarz; liest sich auf
 	# dunklem Gras. Rumpf vorn gehoben, Flügel im Sitzen angelegt (Ellipsoide), im Flug flache Schwingen
 	var schwarz := _farbe(daten()["c"]["kraehe_schwarz"]); var grau := _farbe(daten()["c"]["kraehe_grau"])
@@ -224,22 +238,14 @@ func baue_kraehe(mat: ShaderMaterial) -> Dictionary:
 	_ei(st, Vector3(0, 0.12, -0.19), Vector3(0.042, 0.016, 0.11), schwarz, Basis(Vector3.RIGHT, 0.3))   # Schwanz
 	for sgn in [-1.0, 1.0]:
 		_rohr(st, [Vector3(0.025 * sgn, 0.1, 0.0), Vector3(0.026 * sgn, 0.05, 0.015), Vector3(0.027 * sgn, 0.0, 0.025)], 0.007, 0.005, schwarz, schwarz)
-	var rumpf := MeshInstance3D.new(); rumpf.mesh = st.commit(); rumpf.material_override = mat
-	leib.add_child(rumpf)
 	var sw := SurfaceTool.new(); sw.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for sgn in [-1.0, 1.0]:
 		_ei(sw, Vector3(0.058 * sgn, 0.185, -0.04), Vector3(0.024, 0.055, 0.16), schwarz, Basis(Vector3.RIGHT, -0.22))
-	var angelegt := MeshInstance3D.new(); angelegt.mesh = sw.commit(); angelegt.material_override = mat
-	leib.add_child(angelegt)
-	var kopf := Node3D.new(); kopf.position = Vector3(0, 0.255, 0.13); leib.add_child(kopf)
 	var sk := SurfaceTool.new(); sk.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_ei(sk, Vector3.ZERO, Vector3(0.042, 0.045, 0.055), schwarz)
 	_ei(sk, Vector3(0, -0.008, 0.07), Vector3(0.011, 0.013, 0.042), Color(0.05, 0.05, 0.05), Basis(Vector3.RIGHT, 0.15))   # Schnabel
-	var km := MeshInstance3D.new(); km.mesh = sk.commit(); km.material_override = mat
-	kopf.add_child(km)
-	var fl := []
+	var netze := [st.commit(), sw.commit(), sk.commit()]
 	for sgn in [-1.0, 1.0]:
-		var g := Node3D.new(); g.position = Vector3(0.06 * sgn, 0.19, 0.03); leib.add_child(g)
 		var sf := SurfaceTool.new(); sf.begin(Mesh.PRIMITIVE_TRIANGLES)
 		# Schwinge: Arm breit, Hand mit gespreizten Spitzen (drei Zacken)
 		var p := [Vector3(0, 0, 0.05), Vector3(0.2 * sgn, 0, 0.06), Vector3(0.36 * sgn, 0, 0.0), Vector3(0.33 * sgn, 0, -0.06),
@@ -247,11 +253,19 @@ func baue_kraehe(mat: ShaderMaterial) -> Dictionary:
 		for i in range(1, p.size() - 1):
 			for v in [p[0], p[i], p[i + 1]]:
 				sf.set_color(schwarz); sf.set_normal(Vector3.UP); sf.add_vertex(v)
-		var wm := MeshInstance3D.new(); wm.mesh = sf.commit(); wm.material_override = mat
-		g.add_child(wm)
-		g.visible = false
+		netze.append(sf.commit())
+	return netze
+
+## eine Krähe als Gerüst ohne Netz: die Gelenke bewegt _kraehen, ihre Lage geht jedes Bild in die MultiMeshes
+func baue_kraehe() -> Dictionary:
+	var n := Node3D.new()
+	var leib := Node3D.new(); n.add_child(leib)
+	var kopf := Node3D.new(); kopf.position = Vector3(0, 0.255, 0.13); leib.add_child(kopf)
+	var fl := []
+	for sgn in [-1.0, 1.0]:
+		var g := Node3D.new(); g.position = Vector3(0.06 * sgn, 0.19, 0.03); leib.add_child(g)
 		fl.append([g, sgn])
-	return {"n": n, "leib": leib, "kopf": kopf, "fl": fl, "angelegt": angelegt}
+	return {"n": n, "leib": leib, "kopf": kopf, "fl": fl}
 
 func _ei(st: SurfaceTool, o: Vector3, r: Vector3, c: Color, b := Basis()) -> void:
 	var ri := 5; var ra := 8
@@ -285,13 +299,25 @@ func baue_kraehen() -> void:
 		if wahl.is_empty(): continue
 		var mitte: Vector2i = wahl[z.randi() % wahl.size()]
 		for i in int(gruppen[gi]):
-			var kr := baue_kraehe(mat)
+			var kr := baue_kraehe()
 			add_child(kr["n"])
 			var heim := k.kachel_pos(mitte) + Vector3(z.randf_range(-0.9, 0.9), 0, z.randf_range(-0.9, 0.9)) * Karte.TS
 			kr["n"].position = heim
 			kr["n"].rotation.y = z.randf() * TAU
 			kr.merge({"heim": heim, "zust": "sitzt", "t": z.randf_range(0.0, 2.0), "ph": z.randf() * TAU, "weg": Vector3.ZERO})
 			kraehen.append(kr)
+	if kraehen.is_empty(): return
+	for netz in netze_kraehe():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = netz
+		mm.instance_count = kraehen.size()
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm; mi.material_override = mat
+		mi.top_level = true   # Lagen kommen in Weltkoordinaten
+		add_child(mi)
+		kraehen_mm.append(mm)
+	_kraehen_zeichnen()
 
 ## fallendes Laub: wenige Blätter in einem Kasten um den Helden, in der Welt (nicht am Bild), matt, nachts dunkler
 func baue_laub() -> void:
@@ -326,32 +352,6 @@ func baue_laub() -> void:
 	laub.position = Vector3(0, float(f[1]), 0)
 	add_child(laub)
 
-## Nachtfalter: an jedem Feuer und jeder Laterne ein paar, im Licht ihrer Quelle; nur nachts
-func baue_falter() -> void:
-	var orte := []
-	for f in gebiet.feuer: orte.append([(f["licht"] as Node3D).global_position, int(daten()["c"]["falter_je_feuer"]), 0.6])
-	for o in gebiet.lampen: orte.append([o.global_position, int(daten()["c"]["falter_je_laterne"]), 0.35])
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(0.78, 0.66, 0.5)   # graubraun, warm angestrahlt
-	var z := RandomNumberGenerator.new(); z.seed = 1214
-	for o in orte:
-		for i in int(o[1]):
-			var n := Node3D.new()
-			var fl := []
-			for sgn in [-1.0, 1.0]:
-				var g := Node3D.new(); n.add_child(g)
-				var w := MeshInstance3D.new()
-				var q := QuadMesh.new(); q.size = Vector2(0.03, 0.025)
-				w.mesh = q; w.material_override = m
-				w.rotation_degrees = Vector3(-90, 0, 0); w.position = Vector3(0.016 * sgn, 0, 0)
-				g.add_child(w)
-				fl.append([g, sgn])
-			add_child(n)
-			n.visible = false
-			falter.append({"n": n, "fl": fl, "c": o[0], "r": float(o[2]) * z.randf_range(0.6, 1.3), "ph": z.randf() * TAU, "sp": z.randf_range(1.2, 2.2)})
-
 func _process(dt: float) -> void:
 	zeit += dt
 	var nacht := gebiet.nacht_jetzt
@@ -360,18 +360,6 @@ func _process(dt: float) -> void:
 		laub.emitting = nacht < 0.6
 		laub.visible = nacht < 0.6
 		if held: laub.global_position = Vector3(held.global_position.x, laub.position.y, held.global_position.z)
-	for f in falter:
-		var n: Node3D = f["n"]
-		n.visible = nacht > 0.5
-		if not n.visible: continue
-		var t: float = zeit * float(f["sp"]) + float(f["ph"])
-		var r: float = f["r"]
-		var p: Vector3 = f["c"] + Vector3(sin(t) * r + 0.15 * sin(t * 3.7), 0.1 * sin(t * 2.3) + 0.08 * sin(t * 5.3), cos(t * 1.3) * r * 0.8)
-		var v := p - n.position
-		n.position = p
-		if v.length() > 1e-4: n.rotation.y = atan2(v.x, v.z)
-		var flap := sin(zeit * 38.0 + float(f["ph"])) * 1.2
-		for w in f["fl"]: (w[0] as Node3D).rotation.z = flap * float(w[1])
 	_kraehen(dt, nacht, held)
 
 func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
@@ -398,8 +386,6 @@ func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 				leib.rotation.x = 0.5 * pk
 				var atem := sin(zeit * 2.1 + float(kr["ph"])) * 0.004
 				leib.position.y = atem
-				for w in kr["fl"]: (w[0] as Node3D).visible = false
-				(kr["angelegt"] as Node3D).visible = true
 				if kr["t"] < -0.18:
 					var h: Array = c["kraehe_hacken_s"]
 					kr["t"] = zufall.randf_range(float(h[0]), float(h[1]))
@@ -414,10 +400,7 @@ func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 				leib.rotation.x = -0.25
 				kopf.position = Vector3(0, 0.255, 0.13)
 				var flap := sin(zeit * 22.0) * 0.9
-				(kr["angelegt"] as Node3D).visible = false
-				for w in kr["fl"]:
-					(w[0] as Node3D).visible = true
-					(w[0] as Node3D).rotation = Vector3(0, 0, flap * float(w[1]))
+				for w in kr["fl"]: (w[0] as Node3D).rotation = Vector3(0, 0, flap * float(w[1]))
 				if t > 3.0:
 					kr["zust"] = "weg"; n.visible = false
 					var z: Array = c["kraehe_zurueck_s"]
@@ -427,3 +410,19 @@ func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 				var fern := Vector2(hp.x - kr["heim"].x, hp.z - kr["heim"].z).length() > flieht * 3.0
 				if kr["t"] <= 0.0 and fern:
 					n.position = kr["heim"]; kr["zust"] = "sitzt"; kr["t"] = 1.0
+	_kraehen_zeichnen()
+
+## Lage jeder Krähe in die fünf MultiMeshes; wer nicht zu sehen ist, bekommt Größe null
+func _kraehen_zeichnen() -> void:
+	if kraehen_mm.is_empty(): return
+	var null_lage := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+	for i in kraehen.size():
+		var kr: Dictionary = kraehen[i]
+		var da := (kr["n"] as Node3D).visible
+		var fliegt: bool = kr["zust"] == "fliegt"
+		var leib: Transform3D = (kr["leib"] as Node3D).global_transform
+		kraehen_mm[0].set_instance_transform(i, leib if da else null_lage)
+		kraehen_mm[1].set_instance_transform(i, leib if da and not fliegt else null_lage)
+		kraehen_mm[2].set_instance_transform(i, (kr["kopf"] as Node3D).global_transform if da else null_lage)
+		for s in 2:
+			kraehen_mm[3 + s].set_instance_transform(i, (kr["fl"][s][0] as Node3D).global_transform if da and fliegt else null_lage)

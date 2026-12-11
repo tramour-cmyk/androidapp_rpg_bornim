@@ -1431,7 +1431,7 @@ func oeffne_menue(reiter := "") -> void:
 	m.test.connect(func(was: String, mit: Array):   # 399.1 Reiter „Test“: erst das Menue zu, dann in der Welt
 		# 555 (Chef 11:52: „Wenn ich auf Kartenzoom klicke, dann bin ich sofort aus dem Testmenü draußen“): Schalter bleiben wie alt im
 		# Menue, die Wirkung steht als kurze Meldung; nur Orts-, Kampf- und Schirmwechsel schliessen
-		if was in ["zoom", "nacht", "tiere", "gras", "kampfeffekte", "kampfmessen"]:
+		if was in ["zoom", "nacht", "tiere", "gras", "bodenleben", "kampfeffekte", "kampfmessen"]:
 			test_tat(was, [])
 			var de := Sprache.aktiv() == "de"
 			match was:
@@ -1439,6 +1439,7 @@ func oeffne_menue(reiter := "") -> void:
 				"nacht": m.meldung(("Nacht, 23:00 Uhr" if de else "Night, 11 pm") if licht.ziel > 0.5 else ("Tag, 12:00 Uhr" if de else "Day, noon"))
 				"tiere": m.meldung("Tiere umgeschaltet" if de else "Animals toggled")
 				"gras": m.meldung(("Gras: Grass & Wind" if de else "Grass: Grass & Wind") if GrasBausatz.an else ("Gras: unser altes" if de else "Grass: our old one"))
+				"bodenleben": m.meldung(("Bodenleben an" if de else "Ground life on") if BodenLeben.ein else ("Bodenleben aus" if de else "Ground life off"))
 				"kampfeffekte": m.meldung(("Lichtschächte an" if de else "Light shafts on") if KampfEffekte.an else ("Lichtschächte aus" if de else "Light shafts off"))
 				"kampfmessen": m.meldung(("Der nächste Kampf misst jeden Baustein (etwa 40 s)" if de else "The next battle measures each part (about 40 s)") if Bausteine806.naechster else ("Kampf messen aus" if de else "Battle measuring off"))
 			return
@@ -1475,6 +1476,9 @@ func test_tat(was: String, mit: Array) -> void:
 		"gras":   # 804: Gras des Kits gegen unser altes, zum Vergleich und fuer die Bilder/s vorher und nachher
 			GrasBausatz.an = not GrasBausatz.an
 			if gebiet: gebiet.gras_neu()
+		"bodenleben":   # Wilhelm (Chef 11.12., 11:02): Waldstreu, Moos, Streu, Krähen und Laub der Gebietskarten, gleich am Ort
+			BodenLeben.ein = not BodenLeben.ein
+			if gebiet: BodenLeben.neu(gebiet)
 		"kampfeffekte":   # 806: Lichtschächte im Kampfort, ab dem nächsten Kampf (Bodennebel seit Test 277 aus)
 			KampfEffekte.an = not KampfEffekte.an
 		"kampfmessen":   # 806: der nächste Kampf misst Bild-, Grafik- und Zeichenzeit je Baustein (Bausteine806)

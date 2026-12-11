@@ -1,5 +1,6 @@
 {
-  "_": "Wilhelm 11.12.2026 (Chef 11.12., 08:09: Boden der Gebietskarten wie ein Teppich, wenig Tiere). Probe, nicht im Spiel: BODENLEBEN=A,B,C (Umgebung) schaltet die Varianten; ohne Schalter bleibt alles wie bisher. A Waldstreu und Moos im Bodenshader, B Streu als MultiMesh (Kiesel, Totholz, Pilze), C Kleintiere (Krähen, fallendes Laub, Nachtfalter am Feuer). C: Krähen in Gruppen, die erste nahe dem Lagerfeuer (Reste am Lager).",
+  "_": "Wilhelm 11.12.2026 (Chef 11.12., 08:09: Boden der Gebietskarten wie ein Teppich, wenig Tiere; Chef 11.12., 11:02: A und C, B nur im Wald, Falter gestrichen). Vorgabe im Spiel: vorgabe (A Waldstreu und Moos im Bodenshader, B Streu als MultiMesh: Kiesel, Totholz, Pilze, C Krähen und fallendes Laub); Testmenü Welt „Bodenleben“ schaltet alles aus, Umgebung BODENLEBEN=A,B,C wählt für Proben. C: Krähen in Gruppen, die erste nahe dem Lagerfeuer (Reste am Lager).",
+  "vorgabe": "ABC",
   "orte": [
     "village",
     "forest",
@@ -30,17 +31,17 @@
   },
   "b": {
     "kiesel_je_kachel": {
-      "village": 0.35,
+      "village": 0.0,
       "forest": 0.6,
       "deep_forest": 0.7
     },
     "zweig_je_kachel": {
-      "village": 0.08,
+      "village": 0.0,
       "forest": 0.35,
       "deep_forest": 0.45
     },
     "pilze_je_baumrand": {
-      "village": 0.08,
+      "village": 0.0,
       "forest": 0.3,
       "deep_forest": 0.4
     },
@@ -116,8 +117,6 @@
       5.0,
       7.0
     ],
-    "falter_je_feuer": 5,
-    "falter_je_laterne": 3,
     "kraehen_am_feuer_kacheln": [
       3.5,
       5.0
