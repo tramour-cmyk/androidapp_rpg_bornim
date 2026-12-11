@@ -50,7 +50,7 @@ const HAUT_EICHUNG := Vector3(0.355, 0.219, 0.270)
 const HAUT_EICHUNG_VOLK := {"HALF_ORC": Vector3(0.2516, 0.2516, 0.2516)}
 const HAUT_FARBE := 0.5
 # Bewegungen, die sich wiederholen (wie held.gd Gebiet.bewegungen)
-const SCHLEIFEN := ["Stehen", "Gehen", "Rennen", "Stehen_2", "Stehen_3", "Sitzen", "Gesten", "Bodensitz", "Nicken", "Hocken", "Waermen", "Waermen_2",
+const SCHLEIFEN := ["Stehen", "Gehen", "Rennen", "Stehen_2", "Stehen_3", "Sitzen", "Gesten", "Bodensitz", "Nicken", "Hocken",
 	"Rueckwaerts", "Rueckwaerts_L", "Rueckwaerts_R", "Seitschritt_L", "Seitschritt_R"]
 # 1589.3 (Perikles 1600, DESIGN-GEGNER.md 5 und 11.2, Tom 17.11.): rueckwaerts gerade und schraeg, Seitschritt, das Gesicht bleibt vorn
 # (UAL2, held_klassen.py RICHTUNGEN). Wahl je Richtung wie ein BlendSpace2D im Modus „diskret“ (Godot: die Bewegung, deren Punkt am

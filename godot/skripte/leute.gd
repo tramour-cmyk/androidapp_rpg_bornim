@@ -496,6 +496,13 @@ func baue_kauf(info_datei: String) -> bool:
 	ruhe_nacht = HeldFigur.ruhe_nacht_von(String(daten.get("person", daten["id"])))   # 11.12.
 	var hsk := Gebiet.finde(modell, "Skeleton3D")
 	if hsk: haltung = hsk.get_node_or_null("Haltung") as HeldFigur.Haltung
+	if hsk:   # 11.12.: Arme am Feuer (waermen, spaehen, stochern), nach der Haltung, damit sie darueber liegt
+		feuerhaende = Feuerhaende.new()
+		feuerhaende.name = "Feuerhaende"
+		feuerhaende.koerper = self
+		var bd: Vector2i = {"UP": Vector2i(0, -1), "DOWN": Vector2i(0, 1), "LEFT": Vector2i(-1, 0), "RIGHT": Vector2i(1, 0)}.get(String(daten.get("blick", "DOWN")), Vector2i(0, 1))
+		feuerhaende.feuer = karte.kachel_pos(kachel + bd)   # Garrick: das Feuer liegt eine Kachel in Blickrichtung (abwehr wie 531)
+		hsk.add_child(feuerhaende)
 	wende_kurve = kauf_wende(anim)   # 1040.1
 	gang = float(modell.get_meta("gehen_m_je_s", HeldFigur.TAKT_GEHEN))
 	var alt := 1.08
@@ -744,7 +751,8 @@ func _process(dt: float) -> void:
 		if anim.current_animation != "Gehen": anim.play("Gehen", 0.2)     # 560: wendet mit Tritten
 		anim.speed_scale = Streuner.TRITT_TEMPO
 		return
-	var soll_anim := pause
+	var soll_anim := ruhe_anim(pause)   # 11.12.: Waermen laeuft auf Stehen, Schueren auf Hocken (Arme: feuerhaende.gd)
+	if feuerhaende: feuerhaende.pose = arme_pose(pause)
 	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
 	if not taetig.is_empty() and not taetig.has("runde") and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
 	if anim and anim.current_animation != soll_anim and wende == "":
@@ -756,6 +764,7 @@ func _process(dt: float) -> void:
 
 # 11.12. (Chef 06:29, Garrick; alt MapFolk.kt squatAt): Ruhe-Folgen aus daten/ruhe.json. Zieht ruhe_naechste eine Folge (Hocken,
 # Bodensitz), kommt erst „rein“, dann die Schleife (schleifen von, bis), dann „raus“; danach wieder Stehen
+var feuerhaende: Feuerhaende = null      # 11.12.: Arme ueber der Ruhe (Garrick waermt, spaeht, stochert)
 var haltung: HeldFigur.Haltung = null   # 11.12.: Grundstand der Person (heldfigur.gd), Blende beim Wechsel
 static var _ruhe := {}
 static func ruhe_daten() -> Dictionary:
@@ -763,6 +772,16 @@ static func ruhe_daten() -> Dictionary:
 		var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/ruhe.json"))
 		if j is Dictionary: _ruhe = j
 	return _ruhe
+
+## 11.12.: die Bewegung, die fuer die Ruhe n laeuft (daten/ruhe.json folgen.<n>.basis, sonst n)
+static func ruhe_anim(n: String) -> String:
+	return String(ruhe_daten().get("folgen", {}).get(n, {}).get("basis", n))
+
+## 11.12.: Pose der Arme bei der Ruhe n fuer diese Person (feuerhaende.gd), "" keine
+func arme_pose(n: String) -> String:
+	var je: Dictionary = ruhe_daten().get("arme_je", {}).get(String(daten.get("person", daten.get("id", ""))), {})
+	if je.has(n): return String(je[n])
+	return String(ruhe_daten().get("folgen", {}).get(n, {}).get("arme", ""))
 
 func nachts() -> bool:
 	return nacht_k >= float(ruhe_daten().get("nacht_ab", 0.5))
@@ -782,16 +801,16 @@ func folge_an() -> void:
 		return
 	var schleife := pause
 	var sch: Array = f.get("schleifen_nacht" if nachts() and f.has("schleifen_nacht") else "schleifen", [1, 1])
-	var lang := anim.get_animation(schleife).length * zufall.randi_range(int(sch[0]), int(sch[1]))
+	var lang := anim.get_animation(ruhe_anim(schleife)).length * zufall.randi_range(int(sch[0]), int(sch[1]))
 	var rein := String(f.get("rein", ""))
 	var raus := String(f.get("raus", ""))
 	var mitte := String(f.get("mitte", ""))   # 11.12.: dazwischen einmal (Garrick stochert in der Glut, alt STOKE)
 	var teile: Array = []
 	if rein != "" and anim.has_animation(rein): teile.append([rein, anim.get_animation(rein).length])
-	if mitte != "" and anim.has_animation(mitte) and zufall.randf() < float(f.get("mitte_anteil", 1.0)):
+	if mitte != "" and anim.has_animation(ruhe_anim(mitte)) and zufall.randf() < float(f.get("mitte_anteil", 1.0)):
 		var a := lang * zufall.randf_range(0.3, 0.6)
 		teile.append([schleife, a])
-		teile.append([mitte, anim.get_animation(mitte).length * int(f.get("mitte_mal", 1))])
+		teile.append([mitte, anim.get_animation(ruhe_anim(mitte)).length * int(f.get("mitte_mal", 1))])
 		teile.append([schleife, lang - a])
 	else:
 		teile.append([schleife, lang])
@@ -804,12 +823,14 @@ func folge_an() -> void:
 	ruhe_bis = float(erst[1])
 	ruhe_folge = teile
 	nick_t = 0.0
+	nick_abschnitt = -1
 
 ## 11.12. (Chef 07:34 „Eindüsen am Feuer“; alt MapFolk.kt dozing): nachts in einer Folge mit „einnicken“ sinkt der Kopf nach einer
 ## Weile auf die Brust; alle paar Sekunden faehrt er manchmal kurz hoch. Gibt den Nickwinkel (Grad nach vorn) fuer die Haltung
 var nick_t := 0.0
 var nick := 0.0
 var nick_zuck := -1.0
+var nick_abschnitt := -1
 func einnicken(dt: float) -> void:
 	var f: Dictionary = {}
 	for k in ruhe_daten().get("folgen", {}):
@@ -823,8 +844,10 @@ func einnicken(dt: float) -> void:
 			soll = float(e.get("tief_grad", 25.0))
 			var alle := float(e.get("zucken_alle_s", 6.0))
 			var p := fmod(nick_t - ab, alle)
-			if p < dt:   # neuer Abschnitt: zuckt er diesmal hoch, und wann
-				nick_zuck = zufall.randf_range(1.0, alle - 1.0) if zufall.randf() < float(e.get("zucken_anteil", 0.5)) else -1.0
+			var abschnitt := int((nick_t - ab) / alle)
+			if abschnitt != nick_abschnitt:   # neuer Abschnitt: zuckt er diesmal hoch, und wann
+				nick_abschnitt = abschnitt
+				nick_zuck = zufall.randf_range(1.5, alle - 1.0) if zufall.randf() < float(e.get("zucken_anteil", 0.5)) else -1.0
 			if nick_zuck >= 0.0 and p >= nick_zuck and p < nick_zuck + float(e.get("zucken_s", 0.45)): soll = 0.0
 	var tempo := float(e.get("sinken_grad_je_s", 15.0)) if soll > nick else float(e.get("hoch_grad_je_s", 120.0))
 	nick = move_toward(nick, soll, tempo * dt)

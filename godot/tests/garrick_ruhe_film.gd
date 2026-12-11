@@ -5,13 +5,11 @@ extends SceneTree
 # und gekuerzt; im Spiel waehlt der Zufall (leute.gd, daten/ruhe.json), dazwischen 5-10 s Stehen.
 #   --tag:   Spaehen, Haende waermen, Greifen, Hocken mit Stochern, Trinken
 #   --nacht: Hinsetzen, Sitzen und Einnicken, Aufstehen, Spaehen
-#   --probe: Haende waermen A (Spell_Double_Idle) und B (Idle_Torch) nebeneinander in der Zeit
 # Aufruf im Ordner godot (braucht die Kaufmodelle):
 #   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 540x1170x24" godot --rendering-driver vulkan
 #   --rendering-method mobile --path . --resolution 540x1170 --write-movie <datei>.avi --fixed-fps 30 -s res://tests/garrick_ruhe_film.gd -- --tag
 
-const NAMEN := {"Stehen": "Stehen (Pause)", "Stehen_2": "Spähen, umsehen", "Waermen": "Hände am Feuer wärmen", "Waermen_2": "Hände wärmen B",
-	"Ruhe_Greifen": "Zum Feuer greifen", "Ruhe_Trinken": "Trinken", "Hocken_rein": "Hinhocken", "Hocken": "Am Feuer hocken",
+const NAMEN := {"Stehen": "Stehen (Pause)", "Stehen_2": "Spähen, Hand an der Stirn", "Waermen": "Hände am Feuer wärmen", 	"Ruhe_Greifen": "Zum Feuer greifen", "Ruhe_Trinken": "Trinken", "Hocken_rein": "Hinhocken", "Hocken": "Am Feuer hocken",
 	"Schueren": "In der Glut stochern", "Hocken_raus": "Aufstehen", "Bodensitz_rein": "Hinsetzen", "Bodensitz": "Am Boden sitzen",
 	"Bodensitz_raus": "Aufstehen"}
 
@@ -22,7 +20,7 @@ var schild: Label
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
-		if a in ["--tag", "--nacht", "--probe"]: art = a.substr(2)
+		if a in ["--tag", "--nacht"]: art = a.substr(2)
 	_lauf.call_deferred()
 
 func warte(s: float) -> void:
@@ -44,6 +42,7 @@ func folge(teile: Array) -> void:
 	g.pause = erst[0]
 	g.ruhe_bis = float(erst[1])
 	g.nick_t = 0.0
+	g.nick_abschnitt = -1
 	print("GARRICKRUHE %s %.1f s" % [" ".join(PackedStringArray(teile.map(func(x): return x[0]))), dauer])
 	await warte(dauer + 0.05)
 
@@ -91,10 +90,6 @@ func _lauf() -> void:
 			await folge([["Bodensitz_rein", lang("Bodensitz_rein")], ["Bodensitz", 16.0], ["Bodensitz_raus", lang("Bodensitz_raus")]])
 			await stehe(1.2)
 			await folge([["Stehen_2", lang("Stehen_2")]])
-		"probe":
-			await folge([["Waermen", 4.0]])
-			await stehe(1.0)
-			await folge([["Waermen_2", 4.0]])
 		_:
 			await folge([["Stehen_2", lang("Stehen_2")]])
 			await stehe(1.0)
@@ -102,7 +97,7 @@ func _lauf() -> void:
 			await stehe(1.0)
 			await folge([["Ruhe_Greifen", lang("Ruhe_Greifen")]])
 			await stehe(1.0)
-			await folge([["Hocken_rein", lang("Hocken_rein")], ["Hocken", 1.5], ["Schueren", lang("Schueren")], ["Hocken", 1.5],
+			await folge([["Hocken_rein", lang("Hocken_rein")], ["Hocken", 1.5], ["Schueren", 5.8], ["Hocken", 1.5],
 				["Hocken_raus", lang("Hocken_raus")]])
 			await stehe(1.0)
 			await folge([["Ruhe_Trinken", lang("Ruhe_Trinken")]])

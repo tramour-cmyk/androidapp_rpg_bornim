@@ -1505,9 +1505,8 @@ BEWEGUNGEN = [('Stehen', 'Idle_Loop'), ('Gehen', 'Walk_Loop'), ('Rennen', 'Jog_F
               ('Ruhe_Greifen', 'Interact'),
               # 4.3 Leute am Markt (Chef 07.12.): Haendler am Stand zeigt Ware (karten.json taetigkeiten.stand)
               ('Tresen_Zeigen', 'Counter_Show'), ('Tisch_Heben', 'PickUp_Table'), ('Aufheben', 'PickUp_Kneeling'),
-              # 11.12. (Chef 07:34, Garrick „Eindüsen am Feuer, Stochern im Feuer“; alt MapFolk.kt WARM, STOKE, SQUAT): Haende vorn zum
-              # Feuer (Probe fuer Waermen), kniend in der Glut arbeiten (Stochern), Hinhocken und Aufstehen
-              ('Waermen', 'Spell_Double_Idle_Loop'), ('Waermen_2', 'Idle_Torch_Loop'), ('Schueren', 'Fixing_Kneeling'),
+              # 11.12. (Chef 07:34, Garrick am Feuer; alt MapFolk.kt SQUAT): Hinhocken und Aufstehen. Waermen und Stochern sind keine
+              # Kaufbewegung (Spell_Double_Idle, Idle_Torch, Fixing_Kneeling am Bild verworfen), sondern Arme ueber Stehen und Hocken (feuerhaende.gd)
               ('Hocken_rein', 'Crouch_Enter'), ('Hocken_raus', 'Crouch_Exit')]
 # 4.3 Leute am Markt (Chef 07.12., 21:0x): Gesten aus der UAL2 (gleiches Geruest), Namen fuer karten.json taetigkeiten
 UAL2_ALLTAG = [('Arme_Verschraenkt', 'Idle_FoldArms'), ('Ja_Nicken', 'Yes'), ('Kopf_Nein', 'Idle_No')]

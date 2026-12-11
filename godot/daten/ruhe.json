@@ -1,5 +1,5 @@
 {
-	"_": "Ruhe der Leute, Folgen und Nacht (Ulrich 11.12., Chef 06:29: Garrick „genau eine Bewegung … Da hatte der alte Kotlin Garrick definitiv mehr zu tun“). Alt (MapFolk.kt 569-640 squatAt): Garrick hockt am Feuer, tags 9-19 s, nachts oefter und laenger und nickt ein. folgen: eine Ruhebewegung aus mehreren Teilen: rein (einmal), die Schleife „schleifen“ [von, bis] mal (nachts „schleifen_nacht“), raus (einmal); blende: Ueberblendung in s hinein und hinaus. nacht: Ruhebewegungen je Person, wenn nacht_k mindestens nacht_ab ist (heldfigur.gd RUHE_JE gilt tags). Wer hockt oder sitzt und vom Helden angesprochen oder angeschaut wird, steht auf (raus). mitte: dazwischen einmal (mitte_anteil Chance, mitte_mal Wiederholungen), Garrick stochert beim Hocken in der Glut (alt STOKE). einnicken: nachts in der Schleife sinkt der Kopf nach nach_s um tief_grad (sinken_grad_je_s), alle zucken_alle_s faehrt er mit Chance zucken_anteil fuer zucken_s hoch (alt MapFolk.kt dozing, 6 s, 55 %, 0,45 s).",
+	"_": "Ruhe der Leute, Folgen und Nacht (Ulrich 11.12., Chef 06:29: Garrick „genau eine Bewegung … Da hatte der alte Kotlin Garrick definitiv mehr zu tun“). Alt (MapFolk.kt 569-640 squatAt): Garrick hockt am Feuer, tags 9-19 s, nachts oefter und laenger und nickt ein. folgen: eine Ruhebewegung aus mehreren Teilen: rein (einmal), die Schleife „schleifen“ [von, bis] mal (nachts „schleifen_nacht“), raus (einmal); blende: Ueberblendung in s hinein und hinaus. nacht: Ruhebewegungen je Person, wenn nacht_k mindestens nacht_ab ist (heldfigur.gd RUHE_JE gilt tags). Wer hockt oder sitzt und vom Helden angesprochen oder angeschaut wird, steht auf (raus). mitte: dazwischen einmal (mitte_anteil Chance, mitte_mal Wiederholungen), Garrick stochert beim Hocken in der Glut (alt STOKE). einnicken: nachts in der Schleife sinkt der Kopf nach nach_s um tief_grad (sinken_grad_je_s), alle zucken_alle_s faehrt er mit Chance zucken_anteil fuer zucken_s hoch (alt MapFolk.kt dozing, 6 s, 55 %, 0,45 s). basis: die Bewegung darunter, arme: Pose der Arme darueber (feuerhaende.gd), fuer Ruhen ohne eigene Kaufbewegung (Waermen, Schueren). arme_je: Pose der Arme je Person bei einer Bewegung (Garrick spaeht mit der Hand an der Stirn). arme: Zahlen der Posen.",
 	"nacht_ab": 0.5,
 	"folgen": {
 		"Hocken": {
@@ -7,7 +7,7 @@
 			"raus": "Hocken_raus",
 			"mitte": "Schueren",
 			"mitte_anteil": 0.7,
-			"mitte_mal": 1,
+			"mitte_mal": 2,
 			"schleifen": [
 				3,
 				6
@@ -32,13 +32,29 @@
 			"blende": 0.4,
 			"einnicken": {
 				"nach_s": 4.0,
-				"tief_grad": 28,
+				"tief_grad": 34,
 				"sinken_grad_je_s": 12,
 				"hoch_grad_je_s": 140,
 				"zucken_alle_s": 6.0,
 				"zucken_anteil": 0.55,
 				"zucken_s": 0.45
 			}
+		},
+		"Waermen": {
+			"basis": "Stehen",
+			"arme": "waermen",
+			"schleifen": [
+				2,
+				3
+			]
+		},
+		"Schueren": {
+			"basis": "Hocken",
+			"arme": "stochern",
+			"schleifen": [
+				1,
+				1
+			]
 		}
 	},
 	"nacht": {
@@ -50,5 +66,19 @@
 			"Bodensitz",
 			"Ruhe_Greifen"
 		]
+	},
+	"arme_je": {
+		"garrick": {
+			"Stehen_2": "spaehen"
+		}
+	},
+	"arme": {
+		"blende_s": 0.45,
+		"reiben_s": 0.9,
+		"stoss_s": 1.1,
+		"feuer_m": 1.1,
+		"stock_m": 0.85,
+		"stock_farbe": "6a5038",
+		"glut_farbe": "ff7a2a"
 	}
 }
