@@ -66,6 +66,18 @@ static func _schalter_laden(c: ConfigFile) -> void:
 	probe_gegner = String(g.call("probe_gegner", probe_gegner)); probe_stufe = int(g.call("probe_stufe", probe_stufe))
 	probe_held = String(g.call("probe_held", probe_held))
 
+## W3: Zustand des Schalters „Wetter“, kurz unter dem Zeichen und als Meldung
+static func wetter_kurz() -> String:
+	var de := Sprache.aktiv() == "de"
+	match Wetter.art:
+		Wetter.Art.SCHAUER: return "Schauer" if de else "shower"
+		Wetter.Art.REGEN: return "Regen" if de else "rain"
+		Wetter.Art.GEWITTER: return "Gewitter" if de else "storm"
+	return "klar" if de else "clear"
+
+static func wetter_name() -> String:
+	return ("Wetter: " if Sprache.aktiv() == "de" else "Weather: ") + wetter_kurz()
+
 static func ist_an() -> bool:
 	lade()
 	return an
@@ -435,7 +447,8 @@ static func reiter(m: Menue) -> void:
 	m.zeichenreihe([zk.call(t.call("Tusche", "Ink"), an_aus.call(not ohne_tusche), mess_satz, func(): ohne_tusche = not ohne_tusche, "", "✒", not ohne_tusche),
 		zk.call(t.call("Tusche nach Lampen", "Ink by lamps"), an_aus.call(not ohne_tuschelampen), mess_satz, func(): ohne_tuschelampen = not ohne_tuschelampen, "", "✒", not ohne_tuschelampen),
 		zk.call(t.call("Nebel", "Fog"), an_aus.call(not ohne_nebel), mess_satz, func(): ohne_nebel = not ohne_nebel, "", "▒", not ohne_nebel),
-		zk.call(t.call("Schatten", "Shadows"), an_aus.call(not ohne_schatten), mess_satz, func(): ohne_schatten = not ohne_schatten, "", "◐", not ohne_schatten)])
+		zk.call(t.call("Schatten", "Shadows"), an_aus.call(not ohne_schatten), mess_satz, func(): ohne_schatten = not ohne_schatten, "", "◐", not ohne_schatten),
+		zk.call(t.call("Relief", "Relief"), an_aus.call(Relief.an), mess_satz, func(): Relief.schalte(not Relief.an), "", "◑", Relief.an)])   # Ludwig 10.12.: Bildrate mit und ohne Relief am Handy
 	var r_jetzt := RenderingServer.get_current_rendering_method()
 	var r_naechst := renderer_naechster()
 	m.zeichenreihe([zk.call(t.call("Takt", "Frame cap"), (t.call("frei", "free") if TAKTE[takt_i] == 0 else "%d" % TAKTE[takt_i]),
@@ -556,6 +569,10 @@ static func reiter(m: Menue) -> void:
 	welt2.append(zk.call(t.call("Kampfort-Licht", "Battle light"), kfs.licht_wahl if kfs.licht_wahl != "" else t.call("Daten", "data"),
 		t.call("Licht im Kampfort Wald im Wechsel: wie in den Daten, heute (alt), A, B, C; gilt ab dem nächsten Kampf.", "Light at the forest battle place in turn: as in the data, today (alt), A, B, C; from the next battle on."),
 		func(): kfs.licht_wechseln(), "", "L"))
+	# W3 (Quelle 10.12.): Regen, Blitz und Donner aus R8 erst als Schalter, damit die Bildrate am A56 gemessen werden kann
+	if Wetter.da():
+		welt2.append(zk.call(t.call("Wetter", "Weather"), wetter_kurz(), t.call("Reihum: klar, Schauer, Regen, Gewitter (Wetterleuchten und Donner). Der Regen setzt langsam ein und klingt langsam aus; danach bleiben Fußspuren im nassen Boden.",
+			"In turn: clear, shower, rain, thunderstorm (sheet lightning and thunder). The rain sets in slowly and fades slowly; afterwards footprints stay in the wet ground."), func(): m.test.emit("wetter", []), "", "R", Wetter.art != Wetter.Art.AUS))
 	# 806 (Fund t277.7): der nächste Kampf hält vor dem ersten Zug an und misst je Baustein Bild-, Grafik- und Zeichenzeit
 	welt2.append(zk.call(t.call("Kampf messen", "Measure battle"), null, t.call("Der nächste Kampf misst etwa 40 s lang, was jeder Baustein (Gras, Tusche, Schatten …) an Zeit kostet; Ergebnis über dem Kampfort und unter „Gerät zeigen“.",
 		"The next battle measures for about 40 s what each part (grass, ink, shadows …) costs; result above the battle place and under “Show device”."), func(): m.test.emit("kampfmessen", []), "", "M"))

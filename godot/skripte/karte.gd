@@ -19,10 +19,31 @@ var buesche := {}                      # Vector2i -> true: Baum als Busch, langs
 var ausgaenge := {}                    # Vector2i -> Dictionary
 var flaggen := {}                      # Spielstand, solange es keinen gibt (Schlagbaum, Tor)
 var astar := AStarGrid2D.new()
+var astar_eck := EckNetz.new()        # Paula 10.12.: der Held auch schraeg an freien Ecken vorbei (weg_eck)
+
+# Paula 10.12.: Netz, das schraeg nur an einer freien Ecke vorbei darf (ecke_frei: Eckpunkt -> true; je Ecke gemessen, nicht je
+# Kachel: das Fass am Obststand laesst die Ecke zur Laterne frei, die zum Stand nicht). Jede andere Schraege kostet so viel wie kein
+# Weg ueber die Karte, und _weg verwirft einen Weg mit ihr
+class EckNetz extends AStarGrid2D:
+	var ecke_frei := {}
+	var nie := 1.0
+	func _compute_cost(von: Vector2i, nach: Vector2i) -> float:
+		if von.x == nach.x or von.y == nach.y: return float(absi(nach.x - von.x) + absi(nach.y - von.y))
+		return sqrt(2.0) if ecke_frei.has(Vector2i(maxi(von.x, nach.x), maxi(von.y, nach.y))) else nie
+
 var gehen := 1.84                      # Kacheln je Sekunde auf Gras (FreeWalk.WALK)
 var laufen := 3.68                     # FreeWalk.RUN
 var busch_schritt := 1.5
 var schlagbaum := {}                   # Anstossen am Schlagbaum (Game.barrier), {de, en}
+# Paula 10.12. (Chef 18:03: an der Laterne am Markt „weder links … noch rechts an ihr vorbei“; 18:34: „dass halt eben ein kleiner
+# Eimer nicht hier einen 3 Meter Radius sperrt“, grundsaetzlich): ein Kleinteil (kacheln „kleinteil“: Laterne, Fass, Eimer, Schild …)
+# sperrt nur, was an ihm unter Kopfhoehe wirklich steht, gemessen am gebauten Ort (tools/blender348/v3/fuesse.py -> Karte „fuesse“:
+# Kachel -> Bits je Zelle, fuss_raster mal fuss_raster), und den Leib darum („leib“). Sind die Ecken der Kachel frei, darf die
+# Wegsuche des Helden (weg_eck) schraeg daran vorbei, nie hindurch. Leute und Tiere gehen weiter nach weg(): sie gehen im Bogen von
+# Kachelmitte zu Kachelmitte und kaemen durch eine Ecke nicht (nacht_607: Liska, Gwenna blieben haengen). Ohne Messung sperrt die ganze Kachel wie bisher.
+var fuesse_karte := {}                 # Vector2i -> PackedVector2Array: belegte Zellen (Karte „fuesse“, gemessen)
+var zelle := TS                        # m: Seite einer Zelle der Fuesse (TS / fuss_raster)
+var leib := 0.0                        # m: so weit bleibt die Koerpermitte vom Fuss eines Dings (karten.json „leib“)
 
 # flaggen: der Spielstand (Zustand.flaggen, geteilt), vor dem Wegnetz, damit offene Schlagbaeume und Tore darin begehbar sind
 static func lade(karte_id: String, flaggen_: Dictionary = {}) -> Karte:
@@ -46,6 +67,18 @@ static func lade(karte_id: String, flaggen_: Dictionary = {}) -> Karte:
 	k.zeilen = PackedStringArray(k.daten["zeilen"])
 	for b in k.daten["buesche"]: k.buesche[Vector2i(int(b[0]), int(b[1]))] = true
 	for a in k.daten["ausgaenge"]: k.ausgaenge[Vector2i(int(a["x"]), int(a["y"]))] = a
+	k.leib = float(alle.get("leib", 0.0))
+	var n := int(alle.get("fuss_raster", 1))
+	k.zelle = TS / n
+	for key in k.daten.get("fuesse", {}):
+		if key == "_": continue
+		var t := Vector2i(int(key.split(",")[0]), int(key.split(",")[1]))
+		var bits := String(k.daten["fuesse"][key]).hex_decode()
+		var zellen := PackedVector2Array()
+		for i in n * n:
+			if bits.size() > i / 8 and (bits[i / 8] >> (7 - i % 8)) & 1:
+				zellen.append(Vector2((t.x + (i % n + 0.5) / n) * TS, (t.y + (i / n + 0.5) / n) * TS))
+		k.fuesse_karte[t] = zellen
 	k.baue_wege()
 	return k
 
@@ -72,6 +105,63 @@ func schritt(t: Vector2i) -> float:
 	if zeichen(t) == "T" and buesche.has(t): return busch_schritt
 	return float(kacheln.get(zeichen(t), {}).get("schritt", 1.0))
 
+# gemessene Fuesse der Dinge in Kachel t (Weltlage x, z der belegten Zellen), nur wo die Kachel nicht begehbar ist und gemessen wurde
+func fuesse(t: Vector2i) -> PackedVector2Array:
+	if not fuesse_karte.has(t) or begehbar(t): return PackedVector2Array()   # has zuerst: billig fern von Kleinteilen
+	return fuesse_karte[t]
+
+func gemessen(t: Vector2i) -> bool: return fuesse_karte.has(t) and not begehbar(t)
+
+# naechste belegte Zelle der Kachel t, die naeher als der Leib an q liegt (Vector2.INF: keine)
+func _stoesst(t: Vector2i, q: Vector2) -> Vector2:
+	var best := Vector2.INF
+	var nah := leib + zelle * 0.5
+	for z in fuesse(t):
+		var d := q.distance_to(z)
+		if d < nah: nah = d; best = z
+	return best
+
+# Eckpunkt e (zwischen den Kacheln e-(1,1) … e) ist frei: jede der vier Kacheln begehbar oder gemessen, und kein Ding naeher als der Leib
+func ecke_frei(e: Vector2i) -> bool:
+	for d in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
+		var t: Vector2i = e + d
+		if not begehbar(t) and not gemessen(t): return false
+		if _stoesst(t, Vector2(e.x * TS, e.y * TS)) != Vector2.INF: return false
+	return true
+
+# naechstes gemessenes Ding naeher als der Leib an q, in der Kachel von q und den acht darum (Vector2.INF: keins)
+func _ding_nah(q: Vector2) -> Vector2:
+	var t := Vector2i(floori(q.x / TS), floori(q.y / TS))
+	var best := Vector2.INF
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var z := _stoesst(t + Vector2i(dx, dy), q)
+			if z != Vector2.INF and (best == Vector2.INF or q.distance_to(z) < q.distance_to(best)): best = z
+	return best
+
+# darf die Mitte des Helden (oder einer Person) hier stehen? Begehbare oder gemessene Kachel, und kein gemessenes Ding naeher als der
+# Leib (auch aus den Nachbarkacheln: ein Eimer am Rand der Nachbarkachel)
+func frei_mitte(p: Vector3) -> bool:
+	var t := pos_kachel(p)
+	if not begehbar(t) and not gemessen(t): return false
+	return _ding_nah(Vector2(p.x, p.z)) == Vector2.INF
+
+# an einem Ding entlang gleiten: der Teil von step, der nicht auf das Ding zu fuehrt (p ist ihm zu nah), sonst ZERO
+func um_fuss(p: Vector3, step: Vector3) -> Vector3:
+	var t := pos_kachel(p)
+	if not begehbar(t) and not gemessen(t): return Vector3.ZERO
+	var z := _ding_nah(Vector2(p.x, p.z))
+	if z == Vector2.INF: return Vector3.ZERO
+	var n := Vector3(p.x - z.x, 0.0, p.z - z.y)
+	if n.length() < 1e-4: return Vector3.ZERO
+	n = n.normalized()
+	if step.dot(n) >= 0.0: return Vector3.ZERO
+	var quer := step - n * step.dot(n)
+	quer.y = 0.0
+	# nur, wer mehr quer als auf das Ding zu geht, gleitet; frontal bleibt er stehen wie an einer Wand (joystick_1285: sonst zitterte
+	# er am Pfahl hin und her und fiel ins Gehen)
+	return quer if quer.length() > absf(step.dot(n)) else Vector3.ZERO
+
 func ausgang(t: Vector2i) -> Dictionary:
 	return ausgaenge.get(t, {})
 
@@ -91,22 +181,63 @@ func kachel_pos(t: Vector2i) -> Vector3:
 func pos_kachel(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x / TS), floori(p.z / TS))
 
+# Paula 10.12.: naechste begehbare Kachel um p (die eigene oder eine der acht darum), sonst `sonst`; fuer den Helden im Fuss einer Laterne
+func begehbar_nah(p: Vector3, sonst: Vector2i) -> Vector2i:
+	var t := pos_kachel(p)
+	if begehbar(t): return t
+	var best := sonst
+	var bd := INF
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var n: Vector2i = t + Vector2i(dx, dy)
+			var d := Vector2(p.x, p.z).distance_to(Vector2((n.x + 0.5) * TS, (n.y + 0.5) * TS))
+			if begehbar(n) and d < bd: bd = d; best = n
+	return best
+
 func baue_wege() -> void:
-	astar.region = Rect2i(0, 0, breite, hoehe)
-	astar.cell_size = Vector2.ONE
-	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	astar.update()
+	for g in [astar, astar_eck]:
+		g.region = Rect2i(0, 0, breite, hoehe)
+		g.cell_size = Vector2.ONE
+		g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		g.update()
+	astar_eck.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ALWAYS   # Schraegen entscheidet EckNetz._compute_cost
+	astar_eck.update()
+	# Paula 10.12.: Kacheln mit freien Ecken sind im Netz offen (schraeg vorbei), aber so teuer wie kein Weg ueber die Karte, und weg()
+	# verwirft jeden Weg hindurch
+	var nie := float(breite * hoehe)
+	astar_eck.nie = nie
+	astar_eck.ecke_frei.clear()
+	for y in range(1, hoehe):
+		for x in range(1, breite):
+			if ecke_frei(Vector2i(x, y)): astar_eck.ecke_frei[Vector2i(x, y)] = true
 	for y in hoehe:
 		for x in breite:
 			var t := Vector2i(x, y)
-			astar.set_point_solid(t, not begehbar(t))
-			if buesche.has(t): astar.set_point_weight_scale(t, 3.0)
+			var offen := begehbar(t)
+			astar.set_point_solid(t, not offen)
+			astar_eck.set_point_solid(t, not offen and not gemessen(t))
+			if not offen and gemessen(t): astar_eck.set_point_weight_scale(t, nie)
+			if buesche.has(t):
+				astar.set_point_weight_scale(t, 3.0)
+				astar_eck.set_point_weight_scale(t, 3.0)
 
 # Weg von a nach b ueber Kachelmitten; leer, wenn b nicht erreichbar ist
 func weg(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
+	return _weg(astar, a, b)
+
+# Paula 10.12.: Weg des Helden, auch schraeg an freien Ecken vorbei (Laterne, Fass am Stand)
+func weg_eck(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
+	var r := _weg(astar_eck, a, b)
+	return r if not r.is_empty() else weg(a, b)   # nimmt A* doch den teuren Weg hindurch: alte Regel
+
+func _weg(g: AStarGrid2D, a: Vector2i, b: Vector2i) -> Array[Vector2i]:
 	var r: Array[Vector2i] = []
 	if not begehbar(a) or not begehbar(b): return r
-	for p in astar.get_id_path(a, b): r.append(p)
+	for p in g.get_id_path(a, b):
+		if not begehbar(p): return [] as Array[Vector2i]   # nur an freien Ecken vorbei, nie hindurch
+		if not r.is_empty() and p.x != r[-1].x and p.y != r[-1].y and g == astar_eck and not astar_eck.ecke_frei.has(Vector2i(maxi(p.x, r[-1].x), maxi(p.y, r[-1].y))):
+			return [] as Array[Vector2i]
+		r.append(p)
 	return r
 
 # 1674: Weg wie weg(), aber ohne die Kachel sperr (der Held steht dort); leer, wenn es so keinen gibt

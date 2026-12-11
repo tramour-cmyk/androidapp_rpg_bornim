@@ -89,10 +89,12 @@ static func weiter_aufgebaut(karte: String, aufbau_ms: float) -> void:
 	var groesste := schritte.keys()
 	groesste.sort_custom(func(a, b): return float(schritte[a]) > float(schritte[b]))
 	var teile := PackedStringArray(groesste.slice(0, 3).map(func(k): return "%s %.0f ms" % [k, schritte[k]]))
+	var aufgebaut := Time.get_ticks_msec()
 	await RenderingServer.frame_post_draw
 	var bild := Time.get_ticks_msec() - weiter_tipp
-	weiter_zeile = "Weiter (%s): erstes Bild nach %d ms; Schwarz nach %s, Ortsaufbau %.0f ms (%s)" % [karte, bild,
-		"–" if weiter_schwarz < 0 else "%d ms" % (weiter_schwarz - weiter_tipp), aufbau_ms, ", ".join(teile)]
+	# Samuel: dazu die Zeit vom Ende des Aufbaus bis zum ersten Bild (Shader, Pipelines, Hochladen; Pico 09.12.: gut 2 s ungeklärt)
+	weiter_zeile = "Weiter (%s): erstes Bild nach %d ms; Schwarz nach %s, Ortsaufbau %.0f ms (%s), danach bis zum Bild %d ms" % [karte, bild,
+		"–" if weiter_schwarz < 0 else "%d ms" % (weiter_schwarz - weiter_tipp), aufbau_ms, ", ".join(teile), Time.get_ticks_msec() - aufgebaut]
 	print("4.1 " + weiter_zeile)
 	weiter_tipp = -1; weiter_schwarz = -1
 
@@ -176,6 +178,7 @@ static func zeilen(vp: Viewport = null) -> Array:
 	z.append("Blende: bereit nach %s, längste Bildpause %s; danach 10 s: längste %s, über 50 ms: %s" % ["–" if bereit_ms < 0.0 else "%.1f s" % (bereit_ms / 1000.0), f.call(blende_ms), f.call(danach_laengste), str(danach_langsam) if danach_laengste >= 0.0 else "–"])
 	if not laden.is_empty(): z.append("Ladezeit je Ort: " + ", ".join(PackedStringArray(laden.keys().map(func(k): return "%s %.0f ms" % [k, laden[k]]))))
 	if weiter_zeile != "": z.append(weiter_zeile)
+	z.append("Pipeline-Ablage beim Start: %s; jetzt: %s" % [PipelineAblage.beim_start, PipelineAblage.befund()])   # Samuel (pipelineablage.gd)
 	z.append("Kampfort bereit nach: %s" % ("–" if kampf_ms < 0.0 else "%.1f s" % (kampf_ms / 1000.0)))
 	var kw := kampf_werte()
 	if not kw.is_empty(): z.append("Letzter Kampf (%s): %.0f s, Bilder je Sekunde %.0f im Schnitt, langsamstes 1 %%: %.0f ms, längste Bildpause %.0f ms, über 50 ms: %d; höchstens %d Zeichenaufrufe, %dk Dreiecke, Grafikspeicher %.0f MB" % [

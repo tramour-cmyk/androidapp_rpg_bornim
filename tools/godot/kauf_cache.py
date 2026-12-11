@@ -87,7 +87,18 @@ OHNE = ('godot/daten/leute/', 'godot/daten/tiere/', 'godot/daten/dorftiere/', 'g
 # aus dem Repo nach godot/daten kopiert, gehören zu keinem Block. Der Zweig bau/klassen-97f55… trug werte.json, gegenstaende.json,
 # pruefliste.json, logo.bild; holen legte sie über den Stand des Laufs (alte Regelwerte, alte Prüfliste im Reiter „Test“). Nie ablegen,
 # nie holen.
-QUELLEN = ('godot/daten/werte.json', 'godot/daten/gegenstaende.json', 'godot/daten/pruefliste.json', 'godot/daten/logo.bild')
+# W3 (Quelle 11.12., Chef 06:32: Build 318 meldete „Invalid access … 'tiere_still_ab'“): im Bau lag eine ältere wetter.json als im Zweig
+# (assets/daten/wetter.json 4172 statt 4492 Byte), über holen aus einem Block; die Zahlen des Wetters stehen im Repo, nie im Cache
+QUELLEN = ('godot/daten/werte.json', 'godot/daten/gegenstaende.json', 'godot/daten/pruefliste.json', 'godot/daten/logo.bild',
+           'godot/daten/wetter.json')
+# Allgemein (Sokrates 11.12. zum Fund wetter.json): jede eingecheckte Datendatei kommt aus dem Repo, nie aus dem Cache. Ausnahme
+# karten.json: der Schritt dorf ergänzt sie (leib, fuss_hoehe, fuss_raster), die ergänzte Fassung gehört zum Block
+BAU_ERGAENZT = ('godot/daten/karten.json',)
+
+
+def _eingecheckt():
+    r = subprocess.run(['git', 'ls-files', '-z', '--', *ORDNER], cwd=REPO, capture_output=True, text=True)
+    return {n for n in r.stdout.split('\0') if n} - set(BAU_ERGAENZT) if r.returncode == 0 else set()
 # 1115: was der Block leute selbst ablegt (Leute und alle Waffen); die übrigen Blöcke lassen es weiter draußen
 LEUTE_TEILE = ('godot/daten/leute/', 'godot/daten/waffen/')
 WAFFEN = ('godot/daten/waffen/shield.bin', 'godot/daten/waffen/round_shield.bin')
@@ -480,7 +491,8 @@ def holen(bloecke=None):
             if ZUSATZ not in namen:
                 print('KAUF-CACHE Zweig unvollständig', block, k, flush=True)
                 return 1
-            namen = [n for n in namen if n not in (ZUSATZ, EINGABEN) and n not in QUELLEN]
+            repo = _eingecheckt()
+            namen = [n for n in namen if n not in (ZUSATZ, EINGABEN) and n not in QUELLEN and n not in repo]
             if any(n.startswith(('/', '..')) or '/../' in n or not n.startswith(tuple(o + '/' for o in ORDNER)) for n in namen):
                 sys.exit('KAUF-CACHE fremder Pfad im Zweig')
             fehlt = _teile_pruefen(namen)
@@ -639,7 +651,9 @@ def _block_dateien(block):
         neu = sorted(p for p, w in b['stand'].items() if a['stand'].get(p) != w and p.startswith(LEUTE_TEILE)
                      and p != 'godot/daten/leute/leute.json')   # die Kopie von leute.json legt der Schritt immer neu hin
     else:
+        repo = _eingecheckt()
         neu = sorted(p for p, w in b['stand'].items() if a['stand'].get(p) != w and not p.startswith(OHNE) and p not in QUELLEN
+                     and p not in repo
                      and (not p.startswith('godot/daten/waffen/') or p in WAFFEN))
     alt_liste = list(a['liste'])
     zusatz = []

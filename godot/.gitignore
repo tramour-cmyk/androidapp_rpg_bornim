@@ -21,6 +21,10 @@ daten/*
 !daten/hauptmenue.json
 # 4.3 Licht im Kampfort Wald (Richard 10.12.), Zahlen
 !daten/kampfort_licht.json
+# W3/W4 Wetter und Spuren (Quelle 10.12.), Zahlen
+!daten/wetter.json
+# Relief der Kaufmodelle (Ludwig 10.12.), Zuordnung und Zahlen; die Bilder daten/relief/ sind Bau
+!daten/relief.json
 !daten/karte-*.bild
 !daten/land-*.bild
 !daten/ding-*.bild
