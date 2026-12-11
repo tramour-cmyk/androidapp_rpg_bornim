@@ -25,6 +25,9 @@ daten/*
 !daten/relief.json
 # 4.3 Licht im Kampfort Wald (Richard 10.12.), Zahlen
 !daten/kampfort_licht.json
+# Wilhelm 11.12.: Proben Boden und Kleintiere der Gebietskarten (bodenleben.gd), Zahlen und gemalte Waldstreu (tools/godot/waldstreu.py)
+!daten/bodenleben.json
+!daten/waldstreu.bild
 !daten/karte-*.bild
 !daten/land-*.bild
 !daten/ding-*.bild

@@ -906,6 +906,7 @@ func baue_leben() -> void:
 		HoehlenEffekte.baue(self, info, _fels_daten)
 	gluehwuermchen = Gluehwuermchen.new(karte)   # 514: statt Teilchen nur an den Blumenbeeten („blumen“)
 	add_child(gluehwuermchen)
+	BodenLeben.an(self)   # Wilhelm 11.12.: Boden und Kleintiere (bodenleben.gd, Chef 11.12., 11:02)
 
 func baue_schweben(at: Vector3, farbe: Color, feld: Vector3, n: int, gross: float, hell: float) -> CPUParticles3D:
 	var ff := CPUParticles3D.new()
