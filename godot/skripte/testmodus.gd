@@ -567,6 +567,11 @@ static func reiter(m: Menue) -> void:
 	if KampfEffekte.da():   # 806: Lichtschächte im Kampfort an oder aus, gilt ab dem nächsten Kampf (Bilder/s vorher und nachher; Bodennebel seit Test 277 aus)
 		welt2.append(zk.call(t.call("Lichtschächte", "Light shafts"), an_aus.call(KampfEffekte.an), t.call("Lichtschächte im Kampfort an oder aus; gilt ab dem nächsten Kampf.",
 			"Light shafts at the battle place on or off; from the next battle on."), func(): m.test.emit("kampfeffekte", []), "", "N", KampfEffekte.an))
+	# Richard 10.12. (Chef 19:51, Kampfort düster): Licht im Kampfort Wald nach daten/kampfort_licht.json oder einer ihrer Proben
+	var kfs: GDScript = load("res://kampf/kampfort.gd")
+	welt2.append(zk.call(t.call("Kampfort-Licht", "Battle light"), kfs.licht_wahl if kfs.licht_wahl != "" else t.call("Daten", "data"),
+		t.call("Licht im Kampfort Wald im Wechsel: wie in den Daten, heute (alt), A, B, C; gilt ab dem nächsten Kampf.", "Light at the forest battle place in turn: as in the data, today (alt), A, B, C; from the next battle on."),
+		func(): kfs.licht_wechseln(), "", "L"))
 	# W3 (Quelle 10.12.): Regen, Blitz und Donner aus R8 erst als Schalter, damit die Bildrate am A56 gemessen werden kann
 	if Wetter.da():
 		welt2.append(zk.call(t.call("Wetter", "Weather"), wetter_kurz(), t.call("Reihum: klar, Schauer, Regen, Gewitter (Wetterleuchten und Donner). Der Regen setzt langsam ein und klingt langsam aus; danach bleiben Fußspuren im nassen Boden.",

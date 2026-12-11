@@ -10,6 +10,7 @@ const LANGSAM_MS := 50.0          # wie alt VeilMemory: Bildpausen ueber 50 ms z
 const DANACH_MS := 10000          # die 10 s nach dem Ortswechsel
 
 static var bilder: Array = []     # die letzten 600 Bildzeiten in ms
+static var zooms: Array = []      # Richard 11.12. (Chef 10:30): Zoom der Weltkamera (Bildbreite m) je Bild wie bilder; −1 im Kampf
 static var laengste := 0.0        # seit dem Start
 static var laengste_wo := ""
 static var ort := ""              # Karte und Kachel jetzt
@@ -28,11 +29,13 @@ static var kampf_bilder: Array = []   # Bildzeiten des letzten Kampfs in ms (hö
 static var kampf_spitze := {}     # Höchstwerte im letzten Kampf: Zeichenaufrufe, Dreiecke, Grafikspeicher
 const KAMPF_MAX := 36000          # zehn Minuten bei 60 Bildern je Sekunde
 
-static func bild(dt: float, wo: String) -> void:
+static func bild(dt: float, wo: String, zoom := -1.0) -> void:
 	var ms := dt * 1000.0
 	ort = wo
 	bilder.append(ms)
+	zooms.append(zoom)
 	if bilder.size() > 600: bilder.pop_front()
+	while zooms.size() > bilder.size(): zooms.pop_front()
 	if ms > laengste: laengste = ms; laengste_wo = wo
 	if _in_blende: blende_ms = maxf(blende_ms, ms)
 	elif gewechselt_ms >= 0 and Time.get_ticks_msec() - gewechselt_ms <= DANACH_MS:
@@ -165,12 +168,20 @@ static func zeilen(vp: Viewport = null) -> Array:
 		schnitt /= s.size()
 		var eins: float = s[int(s.size() * 0.99) - 1] if s.size() >= 100 else s[-1]
 		z.append("Bilder je Sekunde: %.0f im Schnitt der letzten %d, langsamstes 1 %%: %.0f ms" % [1000.0 / maxf(schnitt, 0.1), s.size(), eins])
+	var zw: Array = zooms.filter(func(x): return x >= 0.0)
+	if not zw.is_empty():   # Richard 11.12. (Chef 10:30: „wie weit ich aufgezoomt habe“): Bildbreite der Weltkamera, Kampfbilder ohne
+		var zs := 0.0
+		for x in zw: zs += x
+		z.append("Zoom (Bildbreite der Karte): jetzt %s, im Schnitt der letzten %d Bilder auf der Karte %.1f m (nah %.1f m, Grundansicht %.1f m, weit %.1f m)" % [
+			"%.1f m" % zooms[-1] if float(zooms[-1]) >= 0.0 else "– (Kampf)", zw.size(), zs / zw.size(), Kamera.NAH, Kamera.FERN, Kamera.WEIT])
 	z.append("Längste Bildpause seit dem Start: %s%s" % [f.call(laengste if not bilder.is_empty() else -1.0), (" (%s)" % laengste_wo) if laengste_wo != "" else ""])
 	z.append("Blende: bereit nach %s, längste Bildpause %s; danach 10 s: längste %s, über 50 ms: %s" % ["–" if bereit_ms < 0.0 else "%.1f s" % (bereit_ms / 1000.0), f.call(blende_ms), f.call(danach_laengste), str(danach_langsam) if danach_laengste >= 0.0 else "–"])
 	if not laden.is_empty(): z.append("Ladezeit je Ort: " + ", ".join(PackedStringArray(laden.keys().map(func(k): return "%s %.0f ms" % [k, laden[k]]))))
 	if weiter_zeile != "": z.append(weiter_zeile)
 	z.append("Pipeline-Ablage beim Start: %s; jetzt: %s" % [PipelineAblage.beim_start, PipelineAblage.befund()])   # Samuel (pipelineablage.gd)
 	z.append("Kampfort bereit nach: %s" % ("–" if kampf_ms < 0.0 else "%.1f s" % (kampf_ms / 1000.0)))
+	var kfs: GDScript = load("res://kampf/kampfort.gd")     # Richard 11.12.: ferne Kulisse, wie oft gerechnet
+	z.append("Ferne Kulisse im Kampf seit dem Start: %d-mal gerechnet" % kfs.kulisse_mal)
 	var kw := kampf_werte()
 	if not kw.is_empty(): z.append("Letzter Kampf (%s): %.0f s, Bilder je Sekunde %.0f im Schnitt, langsamstes 1 %%: %.0f ms, längste Bildpause %.0f ms, über 50 ms: %d; höchstens %d Zeichenaufrufe, %dk Dreiecke, Grafikspeicher %.0f MB" % [
 		kampf_wo, kw["sek"], kw["fps"], kw["eins"], kw["laengste"], kw["langsam"], int(kampf_spitze["zeichen"]), int(kampf_spitze["dreiecke"] / 1000.0), float(kampf_spitze["grafik"])])
