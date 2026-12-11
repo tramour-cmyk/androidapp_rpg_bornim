@@ -315,9 +315,13 @@ func bild(pfad: String, breite_dp: float) -> TextureRect:
 
 ## 1326 (Chef 15.11., 20:33): Fassung und Build unter dem Firmenzeichen und in „Über“, etwa „v0.348.487 · Build 290“; beides setzt
 ## der Bau (godot.yml „Android-Export“), am Rechner leer. 870.20: ohne „SRD 5.1 · CC BY 4.0“, kein Wert rechnet mehr nach dem SRD.
+## Chef 11.12., 07:41 („mit dieser Bildnummer kann ich nichts anfangen … muss auch immer auf dem Homescreen und überall stehen, welcher
+## konkrete Build das ist“): steht ein Testbuild fest („Build 319“), zeigt die Zeile nur ihn; die Fassung 0.348.x nur ohne Testbuild.
 static func fassung() -> String:
-	var v := String(ProjectSettings.get_setting("application/config/version", ""))
 	var b := String(ProjectSettings.get_setting("application/config/build", ""))
+	if b.begins_with("Build "):
+		return b
+	var v := String(ProjectSettings.get_setting("application/config/version", ""))
 	return " · ".join(PackedStringArray((["v" + v] if v != "" else []) + ([b] if b != "" else [])))
 
 func titel() -> void:
