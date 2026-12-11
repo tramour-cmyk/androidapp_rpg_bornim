@@ -34,28 +34,28 @@ while read -r art g id m a; do
   [ "$a" = - ] || echo $art >> $ROH/auge.txt
 done <<'L'
 giant_rat RATTE rat 9 -
-kobold KOBOLDS gob1 8.9 0
+kobold KOBOLDS gob1 5.7 0
 stirge LEECHES leech 7.5 -
 boar BOARS boar 7.4 -
 giant_centipede CENTIPEDES centipede 4.5 -
 goblin GOBLINS gob1 8.5 35
-goblin_archer SCOUTS gob2 9.3 0
-skeleton SKELETT skel1 18.2 0
-zombie WIEDERGAENGER zombie1 16.6 0
+goblin_archer SCOUTS gob2 9.3 -35
+skeleton SKELETT skel1 13.3 0
+zombie WIEDERGAENGER zombie1 12.1 0
 giant_bat FLEDERMAUS bat 7.4 -
-goblin_shaman SHAMANS gob3 10.5 0
+goblin_shaman SHAMANS gob3 10.5 35
 giant_spider SPINNE spider 7 -
 ghoul GRABHUND hound1 10.5 -
 ochre_jelly SLUGS slug 9 -
-bugbear KROGG krogg 21.3 0
+bugbear KROGG krogg 18.5 0
 dire_wolf GRIMM grimm 19 -
-hobgoblin_captain GRAK grak 18.6 0
+hobgoblin_captain GRAK grak 15.3 0
 wolf RUDEL wolf1 12 -
 L
 
 # Leute auf Augenhoehe (540x1170; Lyra im Tempel neben Osric, Chef 11.12., 09:26) und Dorftiere schraeg (1080x2340, sonst zu klein)
 LEUTE=$(python3 -c "import json;print(','.join(json.load(open('$REPO/godot/daten/figuren.json'))['reiter']['leute']))")
-timeout 1200 "${G[@]}" --resolution 540x1170 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/leute --nur=$LEUTE --auge --ort=lyra:temple --flagge=lyra_rescued > $ROH/leute.log 2>&1 || true
+timeout 1200 "${G[@]}" --resolution 540x1170 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/leute --nur=$LEUTE --auge --ort=lyra:temple --flagge=lyra_rescued --blick=borin:-40:18,aldric:0:20,liska:0:15 > $ROH/leute.log 2>&1 || true
 timeout 1500 "${G[@]}" --resolution 1080x2340 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/tiere_bild --nur=huhn,ziege,kaninchen > $ROH/tiere.log 2>&1 || true
 grep -h "FIGURENBILD" $ROH/*.log || true
 
@@ -65,8 +65,16 @@ from PIL import Image, ImageDraw, ImageFont
 repo, roh, ziel = sys.argv[1:4]
 k = json.load(open(repo + "/godot/daten/figuren.json"))["reiter"]
 auge = set(open(roh + "/auge.txt").read().split())
+def augenbild(im):
+    # Augenhoehe: die Kamera schneidet den Boden vor der Figur weg (near), darunter bleibt leerer Hintergrund; Ausschnitt endet am Bodenrand
+    w, h = im.size
+    bg = im.getpixel((w // 2, h - 5))
+    y = h - 1
+    while y > 0 and all(sum(abs(a - b) for a, b in zip(im.getpixel((x, y)), bg)) < 12 for x in range(0, w, 27)): y -= 1
+    unten = min(h, max(690, y + 15))
+    return im.crop((0, unten - 690, 540, unten))
 def quelle(r, i):
-    if r == "monster" and i in auge: return Image.open(f"{roh}/{i}.png").crop((0, 100, 540, 815)).resize((282, 373), Image.LANCZOS)   # Augenhoehe: ganze Figur
+    if r == "monster" and i in auge: return augenbild(Image.open(f"{roh}/{i}.png").convert("RGB")).resize((282, 360), Image.LANCZOS)
     if r == "monster": return Image.open(f"{roh}/{i}.png").crop((0, 450, 540, 990)).resize((360, 360), Image.LANCZOS)   # Kopf in der Mitte, Leib darunter
     p = f"{roh}/leute/{i}.png" if r == "leute" else f"{roh}/tiere_bild/{i}.png"
     im = Image.open(p)
