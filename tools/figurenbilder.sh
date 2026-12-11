@@ -28,7 +28,7 @@ python3 "$REPO/tools/figuren.py" --katalog "$REPO/godot/daten/figuren.json"
 
 # Monster: Kennung, Kartengruppe, Figur im Kampf, Abstand der Nahkamera (m; nach werte.json arena hoehe_je_art, kleine von Hand)
 while read -r art g id m; do
-  GEGNER=$g OHNEUI=1 NUR=$id NAH=$id NAHM=$m timeout 300 "${G[@]}" res://kampf/probe.tscn --resolution 540x1170 -- --bild=$ROH/$art.png > $ROH/$art.log 2>&1 \
+  GEGNER=$g OHNEUI=1 OHNEHELD=1 NUR=$id NAH=$id NAHM=$m timeout 300 "${G[@]}" res://kampf/probe.tscn --resolution 540x1170 -- --bild=$ROH/$art.png > $ROH/$art.log 2>&1 \
     || echo "FIGURENBILDER $art fehlt (siehe $ROH/$art.log)"
 done <<'L'
 giant_rat RATTE rat 9

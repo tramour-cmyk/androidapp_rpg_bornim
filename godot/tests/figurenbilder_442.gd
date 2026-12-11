@@ -40,6 +40,7 @@ func _knips(wer: Node3D, name: String, hoehe: float) -> void:
 		for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]:
 			if platz == wer.kachel and spiel.karte.begehbar(wer.kachel + d): platz = wer.kachel + d
 	held.setze(platz, "UP")
+	if hoehle: held.fackel_neu(true, false, true)     # Sokrates 11.12.: Lyra war fast schwarz; Fackel in der Hand wie beim Spieler mit Fackel
 	var k: Kamera = spiel.kamera
 	_nah(k)
 	await _warte(0.5)

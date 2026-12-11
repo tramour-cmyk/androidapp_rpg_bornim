@@ -127,6 +127,11 @@ func _still(path: String) -> void:
 		for id in fight.figures:
 			if fight.figures[id].fighter.monster != null and id != OS.get_environment("NUR"):
 				fight.figures[id].visible = false
+	# 4.4.2 Figurenbild (Sokrates 11.12.: Krogg freistellen, vorn stand der Held): OHNEHELD=1 blendet auch die Helden aus
+	if OS.get_environment("OHNEHELD") != "":
+		for id in fight.figures:
+			if fight.figures[id].fighter.monster == null:
+				fight.figures[id].visible = false
 	if hal != "":
 		for id in fight.figures:
 			var fg = fight.figures[id]
