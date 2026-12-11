@@ -420,6 +420,11 @@ KLANG_GD = WURZEL / "godot/klang/klang.gd"
 # der deutsche Name der Art, bei Skelett und Wiedergänger „Art:Kit“
 ARENA_MASSE = {"hoehe": "hoehe_je_art", "kapsel": "kapsel_je_art", "angriffe": "angriffe_je_art", "reichweite": "reichweite_je_figur",
                "fernangriff": "fern_je_art", "gang": "gang_je_art", "startabstand": "startabstand"}
+# leute.json je Person (Prüfer G 11.12.: ein neuer oder umbenannter Schlüssel bricht laut ab)
+KOERPER = ["sex", "kind", "alt", "groesse", "statur", "bauch", "gang", "geh", "ruhe", "kopfhaltung", "arme", "gebeugt", "sitzt", "traegt"]
+KLEIDUNG = ["kopf", "hemd", "sleeve", "rock", "pants", "umhang", "umhang_lang", "schuerze", "tabard", "latz", "schal", "tuch", "haut", "haar",
+            "haar_unter", "frisur", "zopf", "bart", "bartlang", "reif", "sonne"]
+KAUFKOPF = ["kauf", "gesicht", "kopfform", "lang"]
 VERHALTEN = ("denkweise", "rolle", "rudel", "rudel_ab", "wachsamkeit", "ueberfall", "umreissen", "boss")
 
 
@@ -491,9 +496,12 @@ def tierlaute():
     aus = {}
     teile = re.split(r'^\t"([a-z_]+)": \{', m.group(1) if m else "", flags=re.M)
     for tier, block in zip(teile[1::2], teile[2::2]):
+        anl = set(re.findall(r'"([a-z_]+)": \[', block))
+        pruefe(anl <= {"fressen", "anfang", "ruf", "held"}, "klang.gd TIERLAUT bekannte Anlässe (%s)" % ", ".join(sorted(anl)))
         st = re.split(r'"(fressen|anfang|ruf|held)":', block)
         for anlass, rest in zip(st[1::2], st[2::2]):
             namen = list(dict.fromkeys(re.findall(r'\["([a-z_]+)"', rest)))
+            pruefe(all(klangdateien(n) for n in namen), "Dateien zu TIERLAUT %s %s" % (tier, anlass))
             aus.setdefault(tier, {})[anlass] = [f for n in namen for f in klangdateien(n)]
     pruefe(aus, "klang.gd TIERLAUT je Tier")
     return aus
@@ -643,15 +651,15 @@ def katalog(figuren=None):
         e["auftritt"] = auftritt
         e["tagesablauf"] = {i: kj["tagesablauf"][i] for i in e["kennungen"] if i in kj.get("tagesablauf", {})}
         lj = leute.get(p_) if isinstance(leute.get(p_), dict) else {}
-        e["koerper"] = {x: ohne_notizen(lj[x]) for x in ("sex", "kind", "alt", "groesse", "statur", "bauch", "gang", "geh", "ruhe", "kopfhaltung", "arme",
-                                           "gebeugt", "sitzt", "traegt") if x in lj}
-        e["kleidung"] = {x: lj[x] for x in ("kopf", "hemd", "sleeve", "rock", "pants", "umhang", "umhang_lang", "schuerze", "tabard", "latz",
-                                            "schal", "tuch", "haut", "haar", "haar_unter", "frisur", "zopf", "bart", "bartlang", "reif", "sonne") if x in lj}
+        fremd = set(lj) - set(KOERPER + KLEIDUNG + KAUFKOPF)
+        pruefe(not fremd, "leute.json %s: unbekannte Schlüssel %s (in figuren.py KOERPER, KLEIDUNG oder KAUFKOPF einordnen)" % (p_, sorted(fremd)))
+        e["koerper"] = {x: ohne_notizen(lj[x]) for x in KOERPER if x in lj}
+        e["kleidung"] = {x: lj[x] for x in KLEIDUNG if x in lj}
         e["laden"] = laden.get(p_, {"waren": [], "dienste": []})
         # Tätigkeiten aus dem Tagesablauf (sechstes Feld, karten.json „taetigkeiten“)
         e["taetigkeiten"] = {t: ohne_notizen(kj["taetigkeiten"][t]) for plan in e["tagesablauf"].values() for z in plan
                              if len(z) > 5 and z[5] in kj.get("taetigkeiten", {}) for t in [z[5]]}
-        e["modell_kauf"] = ohne_notizen({x: lj[x] for x in ("kauf", "gesicht", "kopfform", "lang") if x in lj})
+        e["modell_kauf"] = ohne_notizen({x: lj[x] for x in KAUFKOPF if x in lj})
         for feld in ("hintergrund", "besonderheiten"):     # Texte nur aus der Quelle (tools/figuren/figuren.json „leute“)
             if q.get("leute", {}).get(p_, {}).get(feld):
                 e[feld] = q["leute"][p_][feld]
