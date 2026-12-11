@@ -1,5 +1,5 @@
 {
- "_": "438a: Hinfallen und Aufstehen des Helden mit Schild (figur.gd knocked_down, rise). waffen, schilde: nur dafür ist die Armkorrektur (sturz_frei.json) an der Haut gemessen (tests/sturz_frei_438a.gd); alles andere zuckt wie bisher. lagen: Seite des Angreifers, vom Helden aus gesehen, darin die Lagen, die passen (er fällt vom Angreifer weg); die erste zuerst, nie dieselbe zweimal nacheinander. tempo: Vielfaches der gekauften Bewegung. blende_s: Übergang in die Bewegung, blende_stand_s: vom Ende des Aufstehens in die Kampfhaltung.",
+ "_": "438a: Hinfallen und Aufstehen des Helden mit Schild (figur.gd knocked_down, rise). waffen, schilde: nur dafür ist die Armkorrektur (sturz_frei.json) an der Haut gemessen (tests/sturz_frei_438a.gd); alles andere zuckt wie bisher. lagen: Seite des Angreifers, vom Helden aus gesehen, darin die Lagen, die passen (er fällt vom Angreifer weg); die erste zuerst, nie dieselbe zweimal nacheinander. tempo: Vielfaches der gekauften Bewegung. unten_s: Zeit in der Sturzbewegung, zu der er am Boden ist; danach läuft sie mit tempo.nachfedern zu Ende, dann rappelt er sich sofort auf (Chef 11.12., 06:21). halt_s: je Lage die Zeiten in der Aufstehbewegung, an denen er bis zu seinem Zug bleibt (erste: auf den Knien, zweite: angeschlagen gebückt), im Wechsel; halt_versatz: so weit (m, quer und längs, von der Figur aus) steht das Becken in dieser Haltung neben dem Punkt der Figur (gemessen an der Bewegung); um so viel rückt das Modell im Fallen ab ruecken_ab_s, damit er über seinem Punkt der Ebene kniet. halt_wiegen_s, halt_takt_s: so weit und so langsam wiegt die Haltung vor und zurück. blende_s: Übergang in die Bewegung, blende_stand_s: vom Ende des Aufstehens in die Kampfhaltung.",
  "waffen": ["longsword", "longsword_oakford"],
  "schilde": ["round_shield"],
  "lagen": {
@@ -8,7 +8,13 @@
   "links": ["rechts", "rueck"],
   "rechts": ["rueck", "vorn"]
  },
- "tempo": {"sturz": 1.2, "auf": 1.3},
+ "tempo": {"sturz": 1.2, "nachfedern": 1.8, "auf": 1.3},
+ "unten_s": {"rueck": 1.35, "rechts": 1.4, "vorn": 1.8, "links": 1.4},
+ "halt_s": {"rueck": [2.1, 2.4], "rechts": [2.0, 2.25], "vorn": [1.7, 1.95]},
+ "halt_versatz": {"rueck": [[0.09, -0.47], [0.07, -0.35]], "rechts": [[-0.36, -0.02], [-0.20, -0.07]], "vorn": [[-0.01, 0.29], [0.02, 0.13]]},
+ "ruecken_ab_s": 0.6,
+ "halt_wiegen_s": 0.1,
+ "halt_takt_s": 2.2,
  "blende_s": 0.1,
  "blende_stand_s": 0.3
 }

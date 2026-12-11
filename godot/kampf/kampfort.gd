@@ -1684,12 +1684,15 @@ func _play_say(e: Dictionary) -> void:
 	# „wirft sich auf …“ (POUNCED) kommt als eigene Meldung nach dem Sprungbiss, wenn der Wolf schon wieder daheim steht; der Held fiel
 	# dann ohne Wolf. Jetzt fällt er beim Aufprall des Sprungs (mars.gd: ein Sprung, der trifft und ihn stehen lässt, wirft ihn um),
 	# und die Meldung danach zeigt nur noch den Text.
-	if lunge_ms > 0 and actor != null and target != null and figures[actor].letzter_sprung and e.damage > 0 \
+	# 438a (Chef 11.12., 06:16: „Grimmzahn beißt irgendwo hin … Dann fällt der Held um“; sturz_kampf_438a: unter den Kerben-Regeln ist
+	# der Schlag, der umreißt, kein Sprung, der Held fiel erst mit der Meldung danach, 0,7 s nach dem Biss, als der Wolf schon
+	# zurückwich): er fällt beim Aufschlag jedes Angriffs, nach dem die Regeln ihn umreißen (POUNCED steht an), nicht nur beim Sprung
+	var wirft: bool = lunge_ms > 0 and actor != null and target != null and _kommt("POUNCED", target)
+	if lunge_ms > 0 and actor != null and target != null and (figures[actor].letzter_sprung or wirft) and e.damage > 0 \
 			and e.hp.get(target, 1) > 0 and figures.has(target):
 		var opfer = figures[target]
 		opfer.sturz_vorweg = true
 		var von_wo: Vector3 = figures[actor].global_position     # 438a: er fällt vom Angreifer weg
-		var wirft: bool = _kommt("POUNCED", target)     # 438a: zu Boden nur, wenn die Regeln es sagen; sonst taumelt er wie bisher
 		get_tree().create_timer(int(lunge_ms * 0.42) / 1000.0).timeout.connect(func(): if is_instance_valid(opfer): opfer.knocked_down(von_wo, wirft))
 	if e.cue == "POUNCED" and target != null:
 		if figures[target].sturz_vorweg:

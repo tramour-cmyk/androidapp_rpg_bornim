@@ -9,6 +9,13 @@ extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Haut = preload("res://tests/haut_438a.gd")
+const LUFT_M := 0.05     # wie treffen_709
+const FENSTER := 80      # Bilder, über die der kleinste Abstand zählt (Anlauf, Aufschlag)
+const NACH := 35         # so viele Bilder nach der Meldung wird gewertet
+var offen := {}
+const KOPF := ["Head", "Jaw", "Tongue", "kopf", "Fang", "fang", "Mouth", "mouth"]
+var luecken := {}
+var bisse := 0
 const BODEN_CM := 2.0          # E3
 const HAND_GRAD := 30.0        # --laut druckt jedes Bild, in dem eine Hand weiter dreht (nur Bericht: die gekaufte Bewegung dreht selbst bis 53°)
 
@@ -76,9 +83,52 @@ func _run() -> void:
 	while n < bilder:
 		await process_frame
 		n += 1
-		if laut and not is_same(kf.shown, letzte) and kf.shown != null:
+		# Chef 11.12., 06:16 („Den Helden beißt er nicht … ein zweiter Wolf beißt dann dahin, wo der Held stand“): je Bild der Abstand
+		# von Kopf und Kiefer jedes Gegners zum Körper jedes Helden; trifft ein Biss (Meldung mit Schaden), muss er in den Bildern
+		# davor den Körper erreicht haben (wie treffen_709: höchstens LUFT_M Luft), auch am Gestürzten
+		for gid in kf.figures:
+			var g = kf.figures[gid]
+			if g.fighter.monster == null or g.down:
+				continue
+			var kopf: Array = g.kapseln().filter(func(c): return c.size() > 3 and KOPF.any(func(w): return String(c[3]).contains(w)))
+			for id in helden:
+				var best := INF
+				for c in helden[id].f.koerper() + helden[id].f.schild_kapseln():     # der Biss in den Schild zählt wie in treffen_709
+					for w in kopf:
+						var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
+						best = minf(best, pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2]))
+				var key := "%s>%s" % [gid, id]
+				if not luecken.has(key):
+					luecken[key] = []
+				luecken[key].append(best)
+				if luecken[key].size() > FENSTER:
+					luecken[key].pop_front()
+		if not is_same(kf.shown, letzte) and kf.shown != null:
 			letzte = kf.shown
-			print("STURZKAMPF   Bild %d [%s] %s" % [n, str(kf.shown.get("cue", "")), str(kf.shown.get("text", ""))])
+			if laut:
+				print("STURZKAMPF   Bild %d [%s] %s" % [n, str(kf.shown.get("cue", "")), str(kf.shown.get("text", ""))])
+			var key2 := "%s>%s" % [str(kf.shown.get("actor", "")), str(kf.shown.get("target", ""))]
+			if laut and kf.figures.has(kf.shown.get("actor", "")) and kf.figures.has(kf.shown.get("target", "")) and luecken.has(key2):
+				var fa = kf.figures[kf.shown.actor]
+				var fz = kf.figures[kf.shown.target]
+				print("STURZKAMPF     %s steht %.2f m vom Ziel (Daheim %.2f m), Schritte der Ebene: %s" % [kf.shown.actor,
+					Vector2(fa.position.x - fz.position.x, fa.position.z - fz.position.z).length(),
+					Vector2(fa.home.x - fz.position.x, fa.home.z - fz.position.z).length(),
+					str((kf.shown.get("wege", {}) as Dictionary).get(kf.shown.actor, [])).left(400)])
+			if luecken.has(key2) and int(kf.shown.get("damage", 0)) > 0:
+				offen[key2] = n + NACH     # die Meldung steht zweimal (vor und beim Aufschlag): die spätere zählt
+		for key3 in offen.keys():
+			if n < offen[key3]:
+				continue
+			offen.erase(key3)
+			var nah: float = (luecken[key3] as Array).min()
+			var ziel = kf.figures[key3.get_slice(">", 1)]
+			var ok: bool = nah <= LUFT_M
+			bisse += 1
+			if not ok:
+				fehler += 1
+			print("STURZKAMPF %s Biss %s, Bild %d: Schnauze bis %.2f m am Körper, Ziel %s" % ["gut" if ok else "FEHLER", key3, n, nah,
+				("gestürzt (%s, %s)" % [ziel.liegt_lage, ziel.sturz_stufe]) if ziel.liegt_lage != "" else "steht"])
 		for id in helden:
 			var h: Dictionary = helden[id]
 			var f = h.f

@@ -6401,7 +6401,15 @@ func die() -> void:
 	if _schatten_tw:
 		_schatten_tw.kill()
 	if liegt_lage != "":
-		pass     # 438a: wer am Boden liegend stirbt, bleibt liegen (die Sterbebewegung beginnt im Stand)
+		# 438a: wer am Boden stirbt, bleibt liegen (die Sterbebewegung beginnt im Stand); wer sich schon aufrappelt oder kniet, sinkt
+		# auf demselben Weg zurück (die Aufstehbewegung rückwärts)
+		_halt_ende()
+		sturz_nr += 1
+		if sturz_stufe in ["auf", "halt"]:
+			var pos: float = anim.current_animation_position
+			var nm_a := "Auf_" + liegt_lage
+			anim.play(nm_a, 0.0, -float(tempo.get(nm_a, 1.0)))
+			anim.seek(pos, true)
 	elif anim and anim.has_animation("Tod"):
 		# 596 (Chef 05.11., t266: „Sterbeanimation … von Wolf immer gleich und auf die gleiche Seite. Kann man es zumindest an der Achse
 		# spiegeln“; Keiler „tot sehr schnell und wenig smooth“): jeder Gegner fällt zufällig zur einen oder anderen Seite (Spiegelung
@@ -6704,6 +6712,7 @@ func knocked_down(von := Vector3.INF, zu_boden := true) -> void:
 		if atem != null:
 			atem.active = false
 		_play("Sturz_" + lage, float(sturz_regel.get("blende_s", 0.1)))
+		_aufrappeln(lage)
 		return
 	if _ss() and not anim.has_animation("Sturz"):     # 406: mit Schild der schwere Treffer des Satzes, Schild oben
 		_play("SS_GetHitHeavyFront", 0.1)
@@ -6712,26 +6721,152 @@ func knocked_down(von := Vector3.INF, zu_boden := true) -> void:
 	_play("Sturz" if anim and anim.has_animation("Sturz") else "Treffer", 0.1)
 
 
+## 438a (Chef 11.12., 06:21: „ich versuche zumindest wieder auf die Knie zu kommen … Entweder, dass ich dann so angeschlagen rumstehe
+## … oder dass ich halt noch auf den Knien bin … dann ist es vielleicht auch wieder für den Wolf leichter, irgendein Ziel
+## anzugreifen, das nicht flach auf dem Boden liegt“): nach dem Sturz rappelt er sich sofort auf, bis in die Haltung [halt_s] der
+## Aufstehbewegung (regeln/sturz.json: je Lage Knie oder angeschlagen, im Wechsel), und bleibt dort, leicht bewegt, bis zu seinem Zug
+## (rise). Jedes Bild ist eines der gemessenen Aufstehbewegung (sturz_frei_438a)
+var sturz_stufe := ""          # "faellt", "auf" (rappelt sich auf), "halt" (Knie oder angeschlagen), "" steht
+var steht_auf := false         # sein Zug kam schon (RISES): er hält nicht mehr an
+var halt_tw: Tween = null
+var halt_bei := 0.0
+var versatz_tw: Tween = null
+var modell_grund := Vector3.INF
+var sturz_nr := 0              # zählt die Stürze dieser Figur (Wechsel der Haltung, gilt nur noch der jüngste Zeitgeber)
+static var halt_zuletzt := -1
+
+func sturz_rest_s() -> float:
+	var st := "Sturz_" + liegt_lage
+	if sturz_stufe != "faellt" or anim.current_animation != st:
+		return 0.0
+	var lang: float = anim.current_animation_length
+	var pos: float = anim.current_animation_position
+	var tp := float(tempo.get(st, 1.0))
+	var tp2 := float(sturz_regel.get("tempo", {}).get("nachfedern", tp))
+	var unten := float(sturz_regel.get("unten_s", {}).get(liegt_lage, lang))
+	return (maxf(0.0, unten - pos) / tp + (lang - maxf(pos, unten)) / tp2) if pos < lang else 0.0
+
+
+func _aufrappeln(lage: String) -> void:
+	sturz_nr += 1
+	var nr := sturz_nr
+	sturz_stufe = "faellt"
+	steht_auf = false
+	var st := "Sturz_" + lage
+	var tp := float(tempo.get(st, 1.0))
+	var lang: float = anim.get_animation(st).length
+	# am Boden angekommen, läuft der Rest der Sturzbewegung (Nachfedern) schneller: er bleibt nicht liegen
+	var unten := float(sturz_regel.get("unten_s", {}).get(lage, lang))
+	var tp2 := float(sturz_regel.get("tempo", {}).get("nachfedern", tp))
+	get_tree().create_timer(unten / tp).timeout.connect(func() -> void:
+		if nr == sturz_nr and not down and sturz_stufe == "faellt" and anim.current_animation == st:
+			anim.play(st, -1, tp2))
+	# die Haltung, in der er bleibt, wählt er schon jetzt: im Fallen rückt das Modell so, dass er darin über seinem Punkt der Ebene
+	# kniet (Chef 11.12., 06:16: der Wolf „beißt dann dahin, wo der Held stand“; die gekaufte Bewegung trägt ihn sonst bis 0,86 m weg)
+	var halte: Array = sturz_regel.get("halt_s", {}).get(lage, [])
+	var vers: Array = sturz_regel.get("halt_versatz", {}).get(lage, [])
+	if not halte.is_empty():
+		halt_zuletzt = (halt_zuletzt + 1) % halte.size()
+		halt_bei = float(halte[halt_zuletzt])
+		if halt_zuletzt < vers.size() and model != null:
+			modell_grund = model.position
+			var ziel: Vector3 = modell_grund - Vector3(float(vers[halt_zuletzt][0]), 0.0, float(vers[halt_zuletzt][1]))
+			var ab := float(sturz_regel.get("ruecken_ab_s", 0.0))
+			versatz_tw = create_tween()
+			versatz_tw.tween_interval(ab / tp)
+			versatz_tw.tween_property(model, "position", ziel, maxf(0.05, (unten - ab) / tp)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	get_tree().create_timer(unten / tp + maxf(0.0, lang - unten) / tp2 - 0.03).timeout.connect(func() -> void:
+		if nr != sturz_nr or down or liegt_lage != lage:
+			return
+		sturz_stufe = "auf"
+		var nm := "Auf_" + lage
+		var tpa := float(tempo.get(nm, 1.0))
+		_play(nm, 0.0)
+		if steht_auf or halte.is_empty():
+			_steht_nach(anim.get_animation(nm).length / tpa)
+			return
+		get_tree().create_timer(halt_bei / tpa).timeout.connect(func() -> void:
+			if nr == sturz_nr and not down and liegt_lage == lage and not steht_auf:
+				_halt_an(nm)))
+
+
+## hält die Aufstehbewegung bei halt_bei an und wiegt sie leicht vor und zurück (lebendig, ohne ein ungemessenes Bild)
+func _halt_an(nm: String) -> void:
+	sturz_stufe = "halt"
+	anim.play(nm, 0.0, 0.0)
+	anim.seek(halt_bei, true)
+	var a := float(sturz_regel.get("halt_wiegen_s", 0.0))
+	var dauer := float(sturz_regel.get("halt_takt_s", 2.0))
+	if a <= 0.0:
+		return
+	halt_tw = create_tween().set_loops()
+	var setze := func(v: float) -> void:
+		if anim.current_animation == nm:
+			anim.seek(halt_bei + v, true)
+	halt_tw.tween_method(setze, 0.0, -a, dauer * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	halt_tw.tween_method(setze, -a, 0.0, dauer * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _halt_ende() -> void:
+	if halt_tw != null:
+		halt_tw.kill()
+		halt_tw = null
+
+
+## nach [s] Sekunden steht er: Grundhaltung, Atem, Platz
+func _steht_nach(s: float) -> void:
+	var nr := sturz_nr
+	# die gekaufte Bewegung führt ihn beim Aufrichten an ihren Ursprung zurück; das Modell rückt dabei um denselben Weg zurück: er
+	# richtet sich über seinem Punkt auf, statt 0,5 m vor ihn zu treten (dort stand er im Wolf)
+	if model != null and modell_grund != Vector3.INF:
+		if versatz_tw != null:
+			versatz_tw.kill()
+		versatz_tw = create_tween()
+		versatz_tw.tween_property(model, "position", modell_grund, maxf(0.05, s - 0.03)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# erst am Ende der Bewegung in die Grundhaltung (vorher brach sie 0,2 s früher ab: die Hand drehte im Übergang 62° in einem Bild)
+	get_tree().create_timer(maxf(0.05, s - 0.03)).timeout.connect(func() -> void:
+		if nr != sturz_nr:
+			return
+		liegt_lage = ""
+		sturz_stufe = ""
+		steht_auf = false
+		if versatz_tw != null:
+			versatz_tw.kill()
+			versatz_tw = null
+		if model != null and modell_grund != Vector3.INF:
+			model.position = modell_grund
+			modell_grund = Vector3.INF
+		if not down:
+			if atem != null:
+				atem.tief_glatt = 0.0     # der Atem setzt weich wieder ein (atem.gd TIEF_S)
+				atem.active = true
+				atem.anstrengen(1.0)
+			_play("SS_IdleCombat", float(sturz_regel.get("blende_stand_s", 0.2)))
+			if platz_nach_liegen != Vector3.INF:
+				glide_to(platz_nach_liegen)
+		platz_nach_liegen = Vector3.INF)
+
+
 ## gibt die Dauer in ms zurück (0: steht sofort), so lange wartet der Kampfort mit dem nächsten Schritt
 func rise() -> int:
 	if liegt_lage != "":     # 438a
 		var nm := "Auf_" + liegt_lage
-		var blende := float(sturz_regel.get("blende_s", 0.1))
-		_play(nm, blende)
-		var s: float = anim.get_animation(nm).length / float(tempo.get(nm, 1.0))
-		# erst am Ende der Bewegung in die Grundhaltung (vorher brach sie 0,2 s früher ab: die Hand drehte im Übergang 62° in einem Bild)
-		get_tree().create_timer(maxf(0.05, s - 0.03)).timeout.connect(func() -> void:
-			liegt_lage = ""
-			if not down:
-				if atem != null:
-					atem.tief_glatt = 0.0     # der Atem setzt weich wieder ein (atem.gd TIEF_S)
-					atem.active = true
-					atem.anstrengen(1.0)
-				_play("SS_IdleCombat", float(sturz_regel.get("blende_stand_s", 0.2)))
-				if platz_nach_liegen != Vector3.INF:
-					glide_to(platz_nach_liegen)
-			platz_nach_liegen = Vector3.INF)
-		return int((s + float(sturz_regel.get("blende_stand_s", 0.2))) * 1000.0)
+		var tp := float(tempo.get(nm, 1.0))
+		var rest: float = anim.get_animation(nm).length / tp     # noch zu spielende Zeit bis er steht
+		steht_auf = true
+		if sturz_stufe == "halt":
+			_halt_ende()
+			var pos: float = anim.current_animation_position
+			anim.play(nm, 0.0, tp)
+			anim.seek(pos, true)
+			rest = (anim.get_animation(nm).length - pos) / tp
+			_steht_nach(rest)
+		elif sturz_stufe == "auf":     # rappelt sich gerade auf: er hält nicht mehr an (_halt_an sieht steht_auf)
+			rest = (anim.get_animation(nm).length - anim.current_animation_position) / tp
+			_steht_nach(rest)
+		else:     # fällt noch: Rest des Sturzes, dann das ganze Aufstehen (_aufrappeln ruft _steht_nach)
+			rest += sturz_rest_s()
+		return int((rest + float(sturz_regel.get("blende_stand_s", 0.2))) * 1000.0)
 	if kauf and not (anim and anim.has_animation("Aufstehen")):
 		_idle()     # 406 (Messung film_406: nach „steht auf“ blieb der Kaufheld in Stehen, ohne Schild oben, bis zum nächsten Zug)
 		return 0
