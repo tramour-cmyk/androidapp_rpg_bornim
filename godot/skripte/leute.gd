@@ -882,15 +882,20 @@ func ruhe_blende(von: String, nach: String) -> float:
 ## Schritten (drehe_stehend, Drehen_L/R) zu einer Seite; danach zurueck zur alten Blickrichtung, gemaechlich (dreh_rad_je_s)
 var spaeh_heim := INF          # Blickrichtung vor dem Wegdrehen; INF: dreht nicht weg
 var spaeh_rate := 0.0          # rad/s beim Weg- und Zurueckdrehen, 0: wie sonst
-func spaeh_wende() -> void:
+var spaeh_tempo_min := 0.7     # kleinstes Abspieltempo der Wende dabei
+var spaeh_warte := 0.0         # s seit dem Ende des Spaehens: erst die Hand sinken lassen, dann zurueckdrehen
+func spaeh_wende(dt: float) -> void:
 	var f: Dictionary = ruhe_daten().get("folgen", {}).get(pause, {})
 	if f.has("dreh_grad") and spaeh_heim == INF and zugewandt_bis == 0 and not schaut:
 		var g: Array = f["dreh_grad"]
 		spaeh_heim = blick
+		spaeh_warte = 0.0
 		spaeh_rate = float(f.get("dreh_rad_je_s", DREH_STEH))
+		spaeh_tempo_min = float(f.get("dreh_tempo_min", 0.7))
 		blick = spaeh_heim + deg_to_rad(zufall.randf_range(float(g[0]), float(g[1]))) * (1.0 if zufall.randf() < 0.5 else -1.0)
-	elif not f.has("dreh_grad"):
-		spaeh_ende()
+	elif not f.has("dreh_grad") and spaeh_heim != INF:
+		spaeh_warte += dt
+		if spaeh_warte >= float(ruhe_daten().get("folgen", {}).get("Spaehen", {}).get("zurueck_nach_s", 0.0)): spaeh_ende()
 	if spaeh_heim == INF and spaeh_rate > 0.0 and absf(angle_difference(rotation.y, blick)) < WENDE_FEIN and wende == "": spaeh_rate = 0.0
 
 func spaeh_ende() -> void:
@@ -974,7 +979,7 @@ func stehen(dt: float) -> void:
 		rotation.y = drehe(rotation.y, blick, Streuner.DREH * dt)
 		tritt_bis = Streuner.tritt_bis(tritt_bis, angle_difference(vorher, rotation.y), dt, Time.get_ticks_msec())     # 1040
 	else:
-		spaeh_wende()
+		spaeh_wende(dt)
 		var rate := DREH_ZU if zugewandt_bis > 0 or schaut else (spaeh_rate if spaeh_rate > 0.0 else DREH_STEH)
 		drehe_stehend(dt, rate)     # 416.8 (Tom): Wende mit Schritten
 	if still or not da: return
@@ -1339,7 +1344,7 @@ func drehe_stehend(dt: float, rate: float) -> void:
 		if gleich: anim.seek(0.0, true)
 		# 1040.1: dem wandernden Ziel im eigenen Tempo der Bewegung (der Schritt soll als Schritt lesbar sein), sonst nach rate
 		var tempo := 1.0 if nachholen else rate * anim.get_animation(n).length / absf(k[k.size() - 1])
-		anim.speed_scale = clampf(tempo, 0.7, 2.0)
+		anim.speed_scale = clampf(tempo, spaeh_tempo_min if spaeh_rate > 0.0 else 0.7, 2.0)   # 11.12.: Spaehen gemaechlicher
 		nachholen = folgt > 0.0
 		return
 	if folgt > 0.0 and n != "": return     # 1040.1: haelt still, bis das Ziel WENDE_FOLGE voraus ist

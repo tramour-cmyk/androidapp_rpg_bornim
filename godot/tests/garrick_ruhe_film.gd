@@ -93,10 +93,10 @@ func _lauf() -> void:
 			await folge([["Bodensitz_rein", lang("Bodensitz_rein")], ["Bodensitz", 13.0], ["Bodensitz_raus", lang("Bodensitz_raus")]])
 			await stehe(1.2)
 			await folge([["Spaehen", lang("Spaehen") * 2.0 + 2.0]])
-			await stehe(3.0)
+			await stehe(4.0)
 		_:
 			await folge([["Spaehen", lang("Spaehen") * 2.0 + 2.0]])
-			await stehe(3.0)
+			await stehe(4.0)
 			await folge([["Waermen", 4.5]])
 			await stehe(1.0)
 			await folge([["Ruhe_Greifen", lang("Ruhe_Greifen")]])
