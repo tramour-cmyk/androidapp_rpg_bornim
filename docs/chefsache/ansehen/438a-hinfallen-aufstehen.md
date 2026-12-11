@@ -10,3 +10,8 @@ Geprüft an: dem Film selbst (Einzelbilder vom Fall, vom Liegen und vom Aufstehe
 - Signatur, Düsternis, Bild und Klang: Spielshader und Tusche wie im Kampfort, Waldlicht unverändert; der Film ist stumm, einen Klang für Aufprall und Aufstehen gibt es noch nicht.
 
 Fragen an den Chef: 1. Passt das Tempo (Fall 1,2-fach, Aufstehen 1,3-fach)? 2. „Zur linken Seite“ aus deiner Auswahl wird nicht frei vom Schwertarm; dafür fallen „rücklings“ und „nach rechts“ aus demselben Paket. Ja dazu?
+
+## 11.12., 06:53: neue Filme nach dem Urteil des Chefs (06:16, 06:21)
+- `/mnt/project-files/theodor/sturz-438a-3-knie.mp4` (10,4 s): Sturz rücklings, sofort aufrappeln, auf den Knien hinter dem Schild, Biss von Wolf 2 am Knienden, aufrichten.
+- `/mnt/project-files/theodor/sturz-438a-4-angeschlagen.mp4` (7,6 s): Sturz nach rechts, angeschlagen gebückt, Biss, aufrichten.
+- Geprüft an: Einzelbildern aus dem Rohfilm (Bilder 690–1000 und 1255–1420) und `tests/sturz_kampf_438a.gd --seed=7` (Biss Wolf 2 erreicht den Körper; Grimmzahn 6–7 cm vor dem Schild, er beißt von seinem Platz aus 3,29 m; 2 + 1 Bilder mit Streifer). Ohne Ton.
