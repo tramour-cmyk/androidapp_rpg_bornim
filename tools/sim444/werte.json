@@ -826,6 +826,10 @@
     "last_stoff": {"Kraut": 0.1, "Pilz": 0.1, "Fleisch": 0.3, "Knochen": 0.3, "Zahn": 0.3, "Kralle": 0.3, "Fell": 1, "Leder": 1, "Stoff": 1, "Erz": 2, "Metall": 2},
     "_last_stoff": "Sammelgut und Nahrung (nicht anlegbar) nach Katalog material, gilt auch fuer kuenftiges; Abweichung nur mit Spalte last im Gegenstandskatalog"
   },
+  "rueckenschild": {
+    "_quelle": "Chef 11.12., 08:22 (Build 318, Ausrüstung: Schild schwebt in der Luft, nicht direkt am Rücken): der Rückenschild rückt an Körper und Kleidung heran, bis er an der nächsten Stelle so weit (Meter, Ruhehaltung Stehen; heldfigur.gd anlegen_ruecken, Xanthippe) frei steht; negativ: er drückt so tief in Umhang und Stoff (bei 0,005 blieb er am Umhang über den Schulterblättern hängen; bei -0,02 im Bild nichts durchgestochen)",
+    "luft": -0.02
+  },
   "gang_volk": {
     "_quelle": "Chef 10.12., 06:12 (Zwerg geht staksig): Fassungen des Gangs je Volk (heldfigur.gd gang_volk); wahl = gueltige Fassung, Vorgabe heute, bis der Chef waehlt. weit: der Oberschenkel schwingt so viel weiter (laengerer Schritt, weniger Schritte je Sekunde); tempo: Anteil am Tempo unterwegs (Gehen und Rennen)",
     "DWARF": {"wahl": "gemach", "heute": {}, "weit": {"weit": 1.35}, "gemach": {"tempo": 0.8}, "beides": {"weit": 1.2, "tempo": 0.88}},

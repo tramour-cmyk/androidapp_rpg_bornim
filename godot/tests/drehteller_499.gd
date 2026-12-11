@@ -12,7 +12,9 @@ const GANG := {"Wachsoldat": "einhand", "Klosterschüler": "", "Herumtreiber": "
 const SCHILD := {"Wachsoldat": true, "Klosterschüler": false, "Herumtreiber": false, "Zauberlehrling": false}
 const FAUST_M := 0.03
 const RUECKEN_M := 0.06
-const SPALT_M := 0.055   # 499: Spalt an der Unterkante des Schilds (Prüfer Lauf 1: 5–7 cm war zu viel); Tests sichten (Chef 08.12., 22:11: „Grenze auf den Stand meiner Abnahme des Rückenschilds 06.12.“): 656f6cb552 „Spalt unten 10 → 5 cm“, gemessen 5,2 cm
+const SPALT_M := 0.045   # Xanthippe (Chef 11.12., 08:22, Build 318: Schild „schwebt … in der Luft und nicht direkt am Rücken“): Brett ohne Griff rückt an, gemessen unten 4,0 cm (vorher 5,2), oben 5,1 cm (vorher 6,9, bisher ungeprüft)
+const SPALT_OBEN_M := 0.055
+# 499: Spalt an der Unterkante des Schilds (Prüfer Lauf 1: 5–7 cm war zu viel); Tests sichten (Chef 08.12., 22:11: „Grenze auf den Stand meiner Abnahme des Rückenschilds 06.12.“): 656f6cb552 „Spalt unten 10 → 5 cm“, gemessen 5,2 cm
 
 var fehler := 0
 
@@ -123,6 +125,7 @@ func klasse(k: String, bild: bool, aus: String) -> void:
 					diagnose(modell, sk, mi as MeshInstance3D)
 					print("  Schild-Spalt: unten %.3f m, oben %.3f m (Höhe %.2f bis %.2f)" % [du, do_, y0, y1])
 					pruefe(du <= SPALT_M, "%s: Schild unten %.0f cm vom Rücken" % [k, du * 100])
+					pruefe(do_ <= SPALT_OBEN_M, "%s: Schild oben %.0f cm vom Rücken" % [k, do_ * 100])
 		if bild: await bilder(dt, k, aus)
 		dt.queue_free()
 		for i in 3: await process_frame

@@ -14,6 +14,8 @@ const SOLL := {"Wachsoldat": "round_shield", "FIGHTER": "round_shield", "CLERIC"
 # (tabellen.json „probe“ nennen noch die Klasse), damit Drachenschild mit Sonne weiter geprüft wird
 const PROBE := {"Wachsoldat": "FIGHTER", "Klosterschüler": "CLERIC"}
 const DREIECKE := {"round_shield": 452, "shield": 864}     # kaufschild.py: PolyMech 15, Omie 2 (4.4.1: Griffstange statt Leiste)
+# Xanthippe (Chef 11.12., 08:22: Schild schwebt am Rücken): auf dem Rücken ohne die Dreiecke des Griffs (heldfigur.gd ohne_griff), 452 - 64
+const DREIECKE_RUECKEN := {"round_shield": 388}
 const RAND_HINTEN := {"round_shield": 0.02, "shield": 0.04}   # 4.4.1: Brett 1,7 bzw. 3,8 cm hinter der Fessel
 # Grenzen knapp über dem Stand 01.11., damit nichts schlechter wird. Vorher mit den Schilden aus waffen.py: Rücken 4,1 bis 7,2 cm
 # (Schulter, Oberarm an der Oberkante; Lage aus 376.1), Kampf bis 5,8 cm (Kleriker, Ausweichen)
@@ -513,7 +515,7 @@ func _run() -> void:
 		if rs == null:
 			continue
 		var d := _dreiecke(rs)
-		_check(d == DREIECKE[SOLL[k]], "%s: Kaufschild %s (%d Dreiecke, soll %d)" % [k, SOLL[k], d, DREIECKE[SOLL[k]]])
+		_check(d == DREIECKE_RUECKEN[SOLL[k]], "%s: Kaufschild %s ohne Griff (%d Dreiecke, soll %d)" % [k, SOLL[k], d, DREIECKE_RUECKEN[SOLL[k]]])
 		# 4.4.1 (Chef 06.12., 19:28 über Sokrates, Bild: Schild schwebt auf dem Rücken): der Rücken misst nur das Brett, nie den Griff
 		# (mit Griff 7,3 bzw. 7,8 cm, der Schild stand 5 cm weiter ab)
 		var rh := HeldFigur.rand_hinten(SOLL[k])
