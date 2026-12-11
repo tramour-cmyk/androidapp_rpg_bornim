@@ -63,9 +63,9 @@ func _beginne() -> void:
 		schritte.append(["ohne Kantenglättung", func(): vp.screen_space_aa = aa, func(): vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED])
 	if kf._aufl_vorher > aufl:     # Richard 11.12.: Waldkampf läuft schon in 75 % (kampfort_licht.json „aufloesung_kampf“), gemessen wird volle Auflösung
 		var voll: float = kf._aufl_vorher
-		schritte.append(["3D in voller Auflösung", func(): vp.scaling_3d_scale = aufl, func(): vp.scaling_3d_scale = voll])
+		schritte.append(["3D in voller Auflösung", func() -> void: vp.scaling_3d_scale = aufl, func() -> void: vp.scaling_3d_scale = voll])
 	else:
-		schritte.append(["3D in 75 % Auflösung", func(): vp.scaling_3d_scale = aufl, func(): vp.scaling_3d_scale = aufl * 0.75])
+		schritte.append(["3D in 75 % Auflösung", func() -> void: vp.scaling_3d_scale = aufl, func() -> void: vp.scaling_3d_scale = aufl * 0.75])
 	if not wald.is_empty(): schritte.append(["ohne Bäume und Boden", sicht.bind(wald, true), sicht.bind(wald, false)])
 	# 806 (278.19: ohne Schatten −27 ms, ohne Bäume und Boden −42 ms): beide Hebel aufgeteilt
 	var baeume: Array = wald.filter(func(c): return not (c is MeshInstance3D and (c as MeshInstance3D).mesh is PlaneMesh))
@@ -75,16 +75,16 @@ func _beginne() -> void:
 		schritte.append(["ohne Boden", sicht.bind(boden, true), sicht.bind(boden, false)])
 	# Richard 11.12. (Build 318: Bäume 40 ms): was am Laub kostet, je Hebel; Shader werden getauscht und danach zurückgesetzt
 	var flaechen: Array = []     # [MeshInstance3D, Fläche, ShaderMaterial, Shader, fern]
-	for b in baeume:
-		for mi in (b as Node).find_children("*", "MeshInstance3D", true, false) + ([b] if b is MeshInstance3D else []):
-			for i in (mi as MeshInstance3D).mesh.get_surface_count():
-				var sm = (mi as MeshInstance3D).get_surface_override_material(i)
+	for b: Node in baeume:
+		for mi: Node in (b as Node).find_children("*", "MeshInstance3D", true, false) + ([b] if b is MeshInstance3D else []):
+			for i: int in (mi as MeshInstance3D).mesh.get_surface_count():
+				var sm: Material = (mi as MeshInstance3D).get_surface_override_material(i)
 				if sm is ShaderMaterial:
-					var q = (mi as MeshInstance3D).mesh.surface_get_material(i)
+					var q: Material = (mi as MeshInstance3D).mesh.surface_get_material(i)
 					flaechen.append([mi, i, sm, (sm as ShaderMaterial).shader, q != null and String(q.resource_name).ends_with("_fern")])
 	if not flaechen.is_empty():
 		var umbau := func(was: String, an: bool) -> void:
-			for f in flaechen:
+			for f: Array in flaechen:
 				if not is_instance_valid(f[0]): continue
 				if an:
 					(f[2] as ShaderMaterial).shader = f[3]
@@ -99,7 +99,7 @@ func _beginne() -> void:
 				(f[2] as ShaderMaterial).shader = sh
 		schritte.append(["Laub ohne Ausschneiden", umbau.bind("aus", true), umbau.bind("aus", false)])
 		schritte.append(["Bäume nur Vorderseiten", umbau.bind("rueck", true), umbau.bind("rueck", false)])
-		if flaechen.any(func(f): return f[4]): schritte.append(["ohne ferne Bäume", umbau.bind("fern", true), umbau.bind("fern", false)])
+		if flaechen.any(func(f: Array) -> bool: return f[4]): schritte.append(["ohne ferne Bäume", umbau.bind("fern", true), umbau.bind("fern", false)])
 	var netze: Array = []
 	for b in baeume:
 		netze.append_array((b as Node).find_children("*", "MeshInstance3D", true, false).filter(func(m): return (m as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))

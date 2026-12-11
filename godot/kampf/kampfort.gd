@@ -420,7 +420,7 @@ func _setup_world() -> void:
 	if tusche() == "licht":     # 348.13 Probe (Tom): Tusche nach Licht wie kamera.gd; Welt, Gruppe, Gegner (signatur.gd)
 		_ink_mats.append_array(Signatur.tusche_licht(cam))
 		if ort != "hoehle" and not licht_daten().get("ferne_ohne_tusche", true):     # Richard 10.12.: ferne Bäume ohne Linie nach der Tiefe statt Schablone
-			for m in _ink_mats: m.set_shader_parameter("fern_ab", licht_daten().get("tusche_fern_ab", 10000.0))
+			for m: ShaderMaterial in _ink_mats: m.set_shader_parameter("fern_ab", licht_daten().get("tusche_fern_ab", 10000.0))
 	elif tusche() != "0":     # Prüflauf: TUSCHE=0 misst, was die Linie ausmacht
 		_ink(tu, 1.3, 1.25)
 		_ink(tu_held, 0.8, 1.0)
@@ -435,7 +435,7 @@ static var licht_wahl := ""
 static func licht_daten() -> Dictionary:
 	var probe := OS.get_environment("KAMPF_LICHT") if OS.get_environment("KAMPF_LICHT") != "" else licht_wahl
 	if _licht_fuer == probe: return _licht_daten
-	var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
 	if not j is Dictionary: return {}
 	var d: Dictionary = (j.get("wald", {}) as Dictionary).duplicate()
 	if probe != "": d.merge(j.get("proben", {}).get(probe, {}), true)
@@ -445,7 +445,7 @@ static func licht_daten() -> Dictionary:
 
 ## Testmenü: nächste Probe im Wechsel (Daten, dann die Proben der Datei)
 static func licht_wechseln() -> void:
-	var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
 	var folge: Array = [""]
 	if j is Dictionary: folge.append_array((j.get("proben", {}) as Dictionary).keys())
 	licht_wahl = folge[(folge.find(licht_wahl) + 1) % folge.size()]
