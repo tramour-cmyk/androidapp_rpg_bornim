@@ -745,11 +745,15 @@ func _process(dt: float) -> void:
 	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
 	if not taetig.is_empty() and not taetig.has("runde") and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
 	if anim and anim.current_animation != soll_anim and wende == "":
-		anim.play(soll_anim, ruhe_blende(anim.current_animation, soll_anim))
+		var bl := ruhe_blende(anim.current_animation, soll_anim)
+		anim.play(soll_anim, bl)
+		if haltung == null and modell: haltung = Gebiet.finde(modell, "Skeleton3D").get_node_or_null("Haltung") as HeldFigur.Haltung if Gebiet.finde(modell, "Skeleton3D") else null
+		if haltung: haltung.grund_blende = maxf(bl, HeldFigur.Haltung.DAME_BLENDE)   # 11.12.: Grundstand so weich wie die Bewegung
 		anim.speed_scale = 1.0
 
 # 11.12. (Chef 06:29, Garrick; alt MapFolk.kt squatAt): Ruhe-Folgen aus daten/ruhe.json. Zieht ruhe_naechste eine Folge (Hocken,
 # Bodensitz), kommt erst „rein“, dann die Schleife (schleifen von, bis), dann „raus“; danach wieder Stehen
+var haltung: HeldFigur.Haltung = null   # 11.12.: Grundstand der Person (heldfigur.gd), Blende beim Wechsel
 static var _ruhe := {}
 static func ruhe_daten() -> Dictionary:
 	if _ruhe.is_empty() and FileAccess.file_exists("res://daten/ruhe.json"):

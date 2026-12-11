@@ -2241,6 +2241,9 @@ class Haltung extends SkeletonModifier3D:
 	var arme: Dictionary = {}
 	var grund_w := -1.0
 	var arm_w := -1.0
+	# 11.12. (Bildpruefer Garrick-Film: Aufstehen aus dem Hocken „springt in 2 Bildern“): der Grundstand blendet so lange wie die
+	# Bewegung (leute.gd setzt es bei jedem Wechsel, daten/ruhe.json blende), in Spielzeit statt Uhrzeit
+	var grund_blende := DAME_BLENDE
 	var _grund_t := 0
 	var grund_mass := Vector3.ZERO   # Knoechel auseinander in Hueftgelenkabstaenden, Knie links/rechts gebeugt (Grad), nach dem letzten _grund
 	const GRUND_FUSS := 1.25
@@ -2254,7 +2257,7 @@ class Haltung extends SkeletonModifier3D:
 		var cur := String(anim.current_animation) if anim else "Stehen"
 		var soll := 1.0 if cur.begins_with("Stehen") or cur.begins_with("Ruhe_") or cur in GRUND_AUCH else 0.0
 		var soll_a := 1.0 if cur in ARM_RUHE else 0.0
-		var dt := clampf((jetzt - _grund_t) / 1000.0, 0.0, 0.1) / DAME_BLENDE
+		var dt := clampf(get_process_delta_time(), 0.0, 0.1) / maxf(grund_blende, 0.01)
 		grund_w = soll if grund_w < 0.0 else move_toward(grund_w, soll, dt)
 		arm_w = soll_a if arm_w < 0.0 else move_toward(arm_w, soll_a, dt)
 		_grund_t = jetzt
