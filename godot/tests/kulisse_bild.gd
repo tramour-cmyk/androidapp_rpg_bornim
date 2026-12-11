@@ -41,10 +41,43 @@ func _run() -> void:
 		for f: MeshInstance3D in kf._fernen: f.visible = an
 		if an: kf.cam.cull_mask |= kf.KULISSE_EBENE
 		else: kf.cam.cull_mask &= ~kf.KULISSE_EBENE
+	# Linse wie im Kampf: Grundstellung, ganz aufgezogen (rand_z 0,8), Schlag-Zoom (1,5-fach auf Krogg), Ruck (5 % seitlich)
+	var base_size: float = kf.base_size
+	var base_off: Vector2 = kf.base_off
+	var feind: Vector2 = kf._near_of(kf.figures.values().filter(func(f: Node) -> bool: return f.fighter.side != "PARTY")[0].position)
+	var lagen := {
+		"grund": func() -> void: kf.cam.size = base_size; kf.cam.frustum_offset = base_off,
+		"auf": func() -> void: kf.rand_z = 0.8; kf._rand_anwenden(),
+		"zoom": func() -> void: kf.cam.size = base_size / 1.5; kf.cam.frustum_offset = feind + (base_off - feind) / 1.5,
+		"ruck": func() -> void: kf.cam.size = base_size; kf.cam.frustum_offset = base_off + Vector2(base_size * 0.05, 0.0),
+	}
+	kf.set_process(false)     # die Linse bleibt, wie hier gesetzt (sonst führt _rand_kamera sie zwischen den Bildern zurück)
+	for name: String in lagen:
+		for paar: Array in [["echt", true], ["kulisse", false]]:
+			(lagen[name] as Callable).call()
+			echt.call(paar[1])
+			for i in 3:
+				await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(ordner.path_join("%s-%s.png" % [name, paar[0]]))
+	kf.set_process(true)
+	kf.rand_z = 1.0
+	kf._rand_anwenden()
+	# Kasten wächst (wie zu Beginn des Heldenzugs): rechnet die Kulisse neu?
+	var vorher: int = kf.kulisse_mal
+	kf._fit_camera()
+	for i in 10:
+		await RenderingServer.frame_post_draw
+	var nach_kasten: int = kf.kulisse_mal
+	# Augenhöhe stark verändert: muss neu rechnen, und das Bild muss danach wieder stimmen
+	kf._kulisse_stand.w += 1.0
+	kf._fit_camera()
+	for i in 10:
+		await RenderingServer.frame_post_draw
+	print("KULISSE gerechnet %d-mal, nach _fit_camera %d-mal, nach Höhenwechsel %d-mal" % [vorher, nach_kasten, kf.kulisse_mal])
 	for paar: Array in [["echt", true], ["kulisse", false]]:
 		echt.call(paar[1])
 		for i in 3:
 			await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png(ordner.path_join(paar[0] + ".png"))
+		root.get_texture().get_image().save_png(ordner.path_join("neu-%s.png" % paar[0]))
 	print("KULISSE Bilder in ", ordner)
 	quit(0)

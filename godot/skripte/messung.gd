@@ -180,6 +180,8 @@ static func zeilen(vp: Viewport = null) -> Array:
 	if weiter_zeile != "": z.append(weiter_zeile)
 	z.append("Pipeline-Ablage beim Start: %s; jetzt: %s" % [PipelineAblage.beim_start, PipelineAblage.befund()])   # Samuel (pipelineablage.gd)
 	z.append("Kampfort bereit nach: %s" % ("–" if kampf_ms < 0.0 else "%.1f s" % (kampf_ms / 1000.0)))
+	var kfs: GDScript = load("res://kampf/kampfort.gd")     # Richard 11.12.: ferne Kulisse, wie oft gerechnet
+	z.append("Ferne Kulisse im Kampf seit dem Start: %d-mal gerechnet" % kfs.kulisse_mal)
 	var kw := kampf_werte()
 	if not kw.is_empty(): z.append("Letzter Kampf (%s): %.0f s, Bilder je Sekunde %.0f im Schnitt, langsamstes 1 %%: %.0f ms, längste Bildpause %.0f ms, über 50 ms: %d; höchstens %d Zeichenaufrufe, %dk Dreiecke, Grafikspeicher %.0f MB" % [
 		kampf_wo, kw["sek"], kw["fps"], kw["eins"], kw["laengste"], kw["langsam"], int(kampf_spitze["zeichen"]), int(kampf_spitze["dreiecke"] / 1000.0), float(kampf_spitze["grafik"])])

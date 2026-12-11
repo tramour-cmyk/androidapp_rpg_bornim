@@ -31,9 +31,10 @@
     "aufloesung_kampf": 0.75,
     "ferne_kulisse": {
       "tiefe": 2.5,
-      "rand": 1.25,
+      "rand": 1.6,
       "aufloesung": 0.75,
-      "schwelle": 0.5
+      "schwelle": 0.5,
+      "hoehe_spiel": 0.3
     }
   },
   "proben": {

@@ -585,7 +585,9 @@ const KULISSE_EBENE := 1 << 19
 const SONNE_EBENE := 1 << 18
 var _fernen: Array[MeshInstance3D] = []
 var _kulisse: MeshInstance3D = null
-var _kulisse_stand := Vector4.ZERO
+var _kulisse_sv: SubViewport = null
+var _kulisse_stand := Vector4.ZERO     # gerechnet für: Linsengröße, Versatz x, y, Augenhöhe
+static var kulisse_mal := 0             # Gerätedaten: wie oft die Kulisse gerechnet wurde (seit dem Start)
 var _kulisse_laeuft := false
 var _welt_env: Environment = null
 
@@ -647,27 +649,34 @@ func _kulisse_backen() -> void:
 	var d: Dictionary = licht_daten().get("ferne_kulisse", {})
 	if _fernen.is_empty() or _kulisse_laeuft or cam == null or d.is_empty():
 		return
-	var stand := Vector4(base_size, base_off.x, base_off.y, cam.position.y)
-	if _kulisse != null and stand.is_equal_approx(_kulisse_stand):
+	var rand: float = float(d.get("rand", 1.6))
+	if _kulisse != null and _kulisse_deckt(float(d.get("hoehe_spiel", 0.3))):
 		return
 	_kulisse_laeuft = true
-	_kulisse_stand = stand
-	var rand: float = float(d.get("rand", 1.25))
 	var vs := get_viewport().get_visible_rect().size
-	var sv := SubViewport.new()
+	# das Bild bleibt auf der Grafik (Viewport rechnet nur auf Anstoß): kein Zurückholen, das den Augenblick anhielte
+	if _kulisse_sv == null:
+		_kulisse_sv = SubViewport.new()
+		_kulisse_sv.name = "KulissenBild"
+		_kulisse_sv.transparent_bg = true
+		_kulisse_sv.use_hdr_2d = true     # dunkle Töne sonst in 8 Bit linear gestuft
+		_kulisse_sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_kulisse_sv.msaa_3d = get_viewport().msaa_3d
+		var k := Camera3D.new()
+		k.projection = Camera3D.PROJECTION_FRUSTUM
+		k.cull_mask = KULISSE_EBENE | SONNE_EBENE
+		if _sun != null: _sun.layers |= SONNE_EBENE     # die Sonne hat selbst Ebenen: ohne gemeinsame Ebene rechnet die Kulisse nur mit Umgebungslicht
+		_kulisse_sv.add_child(k)
+		add_child(_kulisse_sv)
+		k.current = true
+	var sv := _kulisse_sv
+	var k := sv.get_child(0) as Camera3D
 	sv.size = Vector2i((vs * rand * float(d.get("aufloesung", 0.75))).round())
-	sv.transparent_bg = true
-	sv.use_hdr_2d = true     # dunkle Töne sonst in 8 Bit linear gestuft
-	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
-	sv.msaa_3d = get_viewport().msaa_3d
-	var k := Camera3D.new()
-	k.projection = Camera3D.PROJECTION_FRUSTUM
 	k.near = cam.near
 	k.far = cam.far
 	k.size = base_size * rand
 	k.frustum_offset = base_off
-	k.cull_mask = KULISSE_EBENE | SONNE_EBENE
-	if _sun != null: _sun.layers |= SONNE_EBENE     # die Sonne hat selbst Ebenen: ohne gemeinsame Ebene rechnet die Kulisse nur mit Umgebungslicht
+	k.global_transform = cam.global_transform
 	# Licht und Dunst ins Bild, Farbverlauf (Tonwerte, Sättigung, Kontrast) und Glühen erst im Hauptbild, sonst doppelt
 	if _welt_env != null:
 		var e := _welt_env.duplicate() as Environment
@@ -676,14 +685,11 @@ func _kulisse_backen() -> void:
 		e.adjustment_enabled = false
 		e.glow_enabled = false
 		k.environment = e
-	sv.add_child(k)
-	add_child(sv)
-	k.global_transform = cam.global_transform
-	k.current = true
 	for f: MeshInstance3D in _fernen: f.visible = true
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	var bild := sv.get_texture().get_image()
+	_kulisse_stand = Vector4(base_size * rand, base_off.x, base_off.y, cam.position.y)
 	for f: MeshInstance3D in _fernen: f.visible = false
 	cam.cull_mask &= ~KULISSE_EBENE     # erst jetzt: bis das Bild da ist, zeigt die Hauptkamera die echten Bäume
 	# Fläche in Kameramaß: Ecken des Kulissenbilds in der Tiefe, wo die Tusche schon aufgehört hat
@@ -691,7 +697,6 @@ func _kulisse_backen() -> void:
 	var hoch: float = k.size * tiefe / k.near
 	var groesse := Vector2(hoch * float(sv.size.x) / float(sv.size.y), hoch)
 	var mitte := k.frustum_offset * tiefe / k.near
-	sv.queue_free()
 	if _kulisse == null:
 		_kulisse = MeshInstance3D.new()
 		_kulisse.name = "FerneKulisse"
@@ -700,13 +705,35 @@ func _kulisse_backen() -> void:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://kampf/kulisse.gdshader")
 		m.render_priority = Material.RENDER_PRIORITY_MIN     # vor allem Durchscheinenden (Lichtschächte, Staub) gezeichnet
+		m.set_shader_parameter("bild", sv.get_texture())
+		m.set_shader_parameter("schwelle", float(d.get("schwelle", 0.5)))
 		_kulisse.material_override = m
 		cam.add_child(_kulisse)
 	(_kulisse.mesh as QuadMesh).size = groesse
 	_kulisse.position = Vector3(mitte.x, mitte.y, -tiefe)
-	(_kulisse.material_override as ShaderMaterial).set_shader_parameter("bild", ImageTexture.create_from_image(bild))
-	(_kulisse.material_override as ShaderMaterial).set_shader_parameter("schwelle", float(d.get("schwelle", 0.5)))
 	_kulisse_laeuft = false
+	kulisse_mal += 1
+
+
+## Deckt das Kulissenbild noch alles, was die Linse zeigen kann (Grundstellung, ganz aufgezogen bis rand_z 0,8 um die Szenenmitte,
+## dazu der Ruck)? Und steht die Kamera noch fast gleich hoch? Sonst neu rechnen (_fit_camera nach einem größeren Kasten).
+func _kulisse_deckt(hoehe_spiel: float) -> bool:
+	if absf(cam.position.y - _kulisse_stand.w) > hoehe_spiel:
+		return false
+	var vs := get_viewport().get_visible_rect().size
+	var asp := vs.x / vs.y
+	var c := scene_rect().size / 2.0
+	var per := base_size / vs.y
+	var rp := Vector2(base_off.x + (c.x - vs.x / 2.0) * per, base_off.y - (c.y - vs.y / 2.0) * per)
+	var weit := base_size / 0.8 * 1.05     # rand_z bis 0,8 (_rand_kamera), 5 % für den Ruck
+	var mitte := rp + (base_off - rp) / 0.8
+	var halb_noetig := Vector2(weit * asp, weit) / 2.0
+	var halb_da := Vector2(_kulisse_stand.x * asp, _kulisse_stand.x) / 2.0
+	var mitte_da := Vector2(_kulisse_stand.y, _kulisse_stand.z)
+	for m: Vector2 in [mitte, base_off]:
+		if absf(m.x - mitte_da.x) + halb_noetig.x > halb_da.x or absf(m.y - mitte_da.y) + halb_noetig.y > halb_da.y:
+			return false
+	return true
 
 
 func _toon_all(n: Node) -> void:
