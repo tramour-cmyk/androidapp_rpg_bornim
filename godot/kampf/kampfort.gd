@@ -1797,7 +1797,7 @@ func _play_say(e: Dictionary) -> void:
 		if biss:
 			_blut_bei_kontakt(actor, target, lands, func():
 				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, "")
-				_fx_biss(actor, target, true), func(): _fx_biss(actor, target, false))
+				_fx_biss(actor, target, true))     # endet der Biss am Schild: kein Effekt (der der Parade leuchtet dort golden über die halbe Szene, Probebild 11.12.)
 		get_tree().create_timer(lands / 1000.0).timeout.connect(func():
 			var blutet: bool = wound and not biss
 			if Wucht.jolt_dp(w) > 0.0:
