@@ -361,6 +361,28 @@ const KOERPER_AB := 0.075
 ## (er liegt hinter dem Schild). Knochen und Dicke wie figur.gd MENSCH_KAPSELN
 const GLIEDER := [["calf_l", "foot_l", 0.06], ["calf_r", "foot_r", 0.06], ["upperarm_r", "lowerarm_r", 0.06], ["lowerarm_r", "hand_r", 0.05]]
 const GLIEDER_OHNE_SCHILD := [["upperarm_l", "lowerarm_l", 0.06], ["lowerarm_l", "hand_l", 0.05]]
+const MAUL_SEIT := 0.15     # so weit seitlich der Mitte zählt das Netz als Maul (Messvorschrift, aufschlag_438a.gd)
+
+
+## Netz der Figur im Bild [t] der Bewegung [hn]: [vorderster Punkt in der Mitte (seit, hoch, vor), halbe Breite dort auf 2 cm Tiefe]
+func _maul(o, hn: String, t: float) -> Array:
+	o.anim.play(hn, 0.0)
+	o.anim.seek(t, true)
+	var sk = o._find(o.model, "Skeleton3D")
+	if sk:
+		sk.force_update_all_bone_transforms()
+	var pts: Array = _netz(o)["koerper"]
+	var vorn := Vector3(0, 0, -INF)
+	for q in pts:
+		if absf((q as Vector3).x) <= MAUL_SEIT and (q as Vector3).z > vorn.z:
+			vorn = q
+	var halb := 0.0
+	for q in pts:
+		if absf((q as Vector3).x) <= MAUL_SEIT and (q as Vector3).z >= vorn.z - 0.02:
+			halb = maxf(halb, absf((q as Vector3).x))
+	return [vorn, halb]
+
+
 func _glieder(o) -> Array:
 	var out := []
 	var sk := o._find(o.model, "Skeleton3D") as Skeleton3D
@@ -465,6 +487,14 @@ func _formj(art: String, o, halt: String) -> void:
 				for i in bahn.size():
 					if absf(float(bahn[i][0]) - float(hp[1])) < absf(float(bahn[best][0]) - float(hp[1])):
 						best = i
+		# 438a (Sokrates 11.12., 10:39 „Die Maße aus dem Bild gelten, also das, was der Spieler sieht“; aufschlag_438a.gd: die
+		# Kopfkapsel des Grabhunds endet 1,04 m vor ihm, seine Schnauze im Netz 1,29 m): beim Biss eines Tiers zählt auch der
+		# vorderste Punkt des Netzes in der Mitte (seitlich höchstens MAUL_SEIT), wenn er vor den Kapseln liegt
+		if o.fighter.monster != null and (o.bite.has(hn) or hn.to_lower().contains("biss")):
+			var mv: Vector3 = _maul(o, hn, float(bahn[best][0]))[0]
+			if mv.z > weit + 0.02:
+				print("MAUL %s %s %.2f s: Kapseln bis %.2f, Netz bis %.2f (hoch %.2f)" % [key, hn, float(bahn[best][0]), weit, mv.z, mv.y])
+				spitze_roh = spitze_roh + [[mv, mv, 0.0]]
 		if diag:
 			print("BAHN %s %s hieb %s pranke %s tempo %s beste %d" % [key, hn, str(o.hieb), str(o.pranke), str(o.tempo.get(hn, 1.0)), best])
 			for i in bahn.size():
@@ -477,27 +507,24 @@ func _formj(art: String, o, halt: String) -> void:
 		for hn in o.bite:
 			if form["angriffe"].has(hn) or o.anim == null or not o.anim.has_animation(hn):
 				continue
-			var d := snappedf(float(o.bite[hn][0]) * s - float(o.SCHNAUZE_NAEHER.get(o.art(), 0.0)), 0.01)
-			var h := snappedf(0.5 * o.hoehe_oben(), 0.01)
-			# 438a (treffer_koerper_438a: der Punkt fuhr zwischen den Unterschenkeln des Helden durch, Egel und Spinne bissen 8 bis
-			# 11 cm ins Leere): das Maul ist so breit wie das Netz der Figur dort, wo der Biss endet (alle Punkte ab der Reichweite
-			# nach vorn, im Bild des Bisses); die Spitze ist diese Strecke quer
-			o.anim.play(hn, 0.0)
-			o.anim.seek(float(o.bite[hn][1]), true)
-			var sk2 = o._find(o.model, "Skeleton3D")
-			if sk2:
-				sk2.force_update_all_bone_transforms()
-			var pts: Array = _netz(o)["koerper"]
-			var vorn_max := -INF
-			for q in pts:
-				vorn_max = maxf(vorn_max, (q as Vector3).z)
-			var halb := 0.0
-			if vorn_max >= d:     # sonst endet der Biss vor dem Netz (Spinne: Beine vorn, Reichweite der Daten davor): Punkt wie bisher
-				for q in pts:
-					if (q as Vector3).z >= d:
-						halb = maxf(halb, absf((q as Vector3).x))
-			halb = snappedf(halb, 0.01)
-			print("MAUL %s %s reichweite %.2f netz vorn %.2f halbe breite %.2f" % [key, hn, d, vorn_max, halb])
-			form["angriffe"][hn] = {"t": snappedf(float(o.bite[hn][1]), 0.01), "biss": true, "ohne_weg": true, "spitze": [[d, -halb, h, d, halb, h, 0.0]], "leib": []}
+			# 438a (Sokrates 11.12., 10:39; aufschlag_438a.gd: die Bissweite der Daten liegt bei der Spinne 0,78 m vor ihr, ihr Netz
+			# reicht in der Mitte nur bis 0,63 m; als Punkt fuhr der Biss zwischen den Unterschenkeln des Helden durch): es gilt das
+			# Bild, in dem das Netz in der Mitte am weitesten vorn ist; die Spitze ist dort eine Strecke quer, so breit wie das Netz
+			# in der Mitte auf den letzten 2 cm
+			var l2: float = o.anim.get_animation(hn).length
+			var bt := 0.0
+			var bm := [Vector3(0, 0, -INF), 0.0]
+			var t2 := 0.0
+			while t2 <= l2 + 0.001:
+				var m2: Array = _maul(o, hn, t2)
+				if (m2[0] as Vector3).z > (bm[0] as Vector3).z:
+					bm = m2
+					bt = t2
+				t2 += 1.0 / 30.0
+			var d := snappedf((bm[0] as Vector3).z, 0.01)
+			var h := snappedf((bm[0] as Vector3).y, 0.01)
+			var halb := snappedf(float(bm[1]), 0.01)
+			print("MAUL %s %s %.2f s: Daten %.2f m, Netz Mitte vorn %.2f (hoch %.2f), halbe Breite %.2f" % [key, hn, bt, float(o.bite[hn][0]) * s, d, h, halb])
+			form["angriffe"][hn] = {"t": snappedf(bt, 0.01), "biss": true, "ohne_weg": true, "spitze": [[d, -halb, h, d, halb, h, 0.0]], "leib": []}
 	_halte(o, halt)
 	print("FORMJ %s %s" % [key, JSON.stringify(form)])
