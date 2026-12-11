@@ -6,7 +6,7 @@ In die Prüfliste des Builds übernehmen, Nummern nach dem Build. Vorher im Reit
 | # | Team | Nr. | Art | Wo und wie | Passt | Falsch |
 |---|---|---|---|---|---|---|
 | .1 | Kampf | 4.1 | Handy | Lage → „Lage herstellen“ (Probekampf Krogg); einen Kampf spielen, Bildrate im Kampf ablesen | Im Kampf etwa 30 Bilder/s, kein Ruckeln (Build 318: 22) | Deutlich unter 30 Bilder/s oder es ruckelt |
-| .2 | Kampf | 4.1 | Handy | Wie .1, vorher im Reiter „Test“ unter „Welt“ „Kampf messen“ antippen, dann rund 40 s nichts tippen; Bild von „Gerät zeigen“ | Zeile „alles an“ höchstens 33 ms Grafik | „alles an“ über 40 ms (die Zeilen zum Laub sagen dann, woran es liegt) |
+| .2 | Kampf | 4.1 | Handy | Wie .1, vorher im Reiter „Test“ unter „Welt“ „Kampf messen“ antippen, dann rund 40 s nichts tippen; Bild von „Gerät zeigen“ | Zeile „alles an“ höchstens 33 ms Grafik; Zeile „3D in voller Auflösung“ zeigt, ob es auch mit 100 % reicht (dann zurück auf 100 %) | „alles an“ über 40 ms (die Zeilen zum Laub sagen dann, woran es liegt) |
 | .3 | Kampf | 4.3 | Handy | Wie .1, den Kampfort ansehen | Bild wie in 318, nur etwas weicher; Schrift scharf | Bild verwaschen oder Linien flimmern |
 
 ## Lagen

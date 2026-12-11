@@ -61,7 +61,11 @@ func _beginne() -> void:
 		schritte.append(["ohne Schatten", func(): kf._sun.shadow_enabled = true, func(): kf._sun.shadow_enabled = false])
 	if aa != Viewport.SCREEN_SPACE_AA_DISABLED:
 		schritte.append(["ohne Kantenglättung", func(): vp.screen_space_aa = aa, func(): vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED])
-	schritte.append(["3D in 75 % Auflösung", func(): vp.scaling_3d_scale = aufl, func(): vp.scaling_3d_scale = aufl * 0.75])
+	if kf._aufl_vorher > aufl:     # Richard 11.12.: Waldkampf läuft schon in 75 % (kampfort_licht.json „aufloesung_kampf“), gemessen wird volle Auflösung
+		var voll: float = kf._aufl_vorher
+		schritte.append(["3D in voller Auflösung", func(): vp.scaling_3d_scale = aufl, func(): vp.scaling_3d_scale = voll])
+	else:
+		schritte.append(["3D in 75 % Auflösung", func(): vp.scaling_3d_scale = aufl, func(): vp.scaling_3d_scale = aufl * 0.75])
 	if not wald.is_empty(): schritte.append(["ohne Bäume und Boden", sicht.bind(wald, true), sicht.bind(wald, false)])
 	# 806 (278.19: ohne Schatten −27 ms, ohne Bäume und Boden −42 ms): beide Hebel aufgeteilt
 	var baeume: Array = wald.filter(func(c): return not (c is MeshInstance3D and (c as MeshInstance3D).mesh is PlaneMesh))
