@@ -2021,7 +2021,8 @@ func gitter_neu(schwenk := false) -> void:
 func _process(dt: float) -> void:
 	if held == null: return
 	if blende.color.a < 0.5: Grafik.bild(get_tree(), dt)   # 698 Automatisch: misst mit, senkt erst am nächsten Ladepunkt
-	Messung.bild(dt, ("Kampf " + Messung.kampf_wo) if kampf != null else "%s %d/%d" % [karte.id, held.kachel.x, held.kachel.y])   # 399.1 Gerät: Messwerte wie alt
+	Messung.bild(dt, ("Kampf " + Messung.kampf_wo) if kampf != null else "%s %d/%d" % [karte.id, held.kachel.x, held.kachel.y],
+		kamera.zoom if kampf == null and kamera != null else -1.0)   # 399.1 Gerät: Messwerte wie alt; Zoom der Karte (Richard 11.12.)
 	if kampf != null:
 		Messung.kampf_bild(dt)
 		_kampf_messe()
