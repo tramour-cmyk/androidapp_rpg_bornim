@@ -4275,6 +4275,7 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 
 ## 2188.4 Teil 2: die Angriffsbewegung am Punkt (ohne eigenen Weg); gibt [Dauer, Zeit bis zum Aufschlag] zurück
 var _vor_hin_s := 0.0     # 438a: so lange geht ein Tier seinen Vorstoß hin (Schritte vor dem Biss)
+var _arme_aus_wehr := false     # 438a: knocked_down hält beide Arme schon in der Abwehr der Ebene
 var _wehr_name := ""     # 438a: die zuletzt von der Ebene genannte Abwehr dieser Figur
 var vorstoss_ab_ms := -1     # 438a: so lange nach dem Aufruf von strike beginnt der Vorstoß des letzten Angriffs (-1 ohne Angabe)
 var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie die Ebene sie nennt ([Treffer, daneben]); leer ohne Angabe
@@ -6029,7 +6030,12 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 	elif _ss() and not down:
 		var tn := "SS_GetHitHeavyFront" if schwer else "SS_GetHitLightFront"
 		if anim.has_animation(tn):
-			_schild_halten(true)
+			# 438a (biss_2071, GRIMM: Grimmzahn hat den Kopf nach der Regel am Körper, im Zucken schwang das Schwert 1 Bild lang
+			# 6 bis 16 cm durch ihn): aus der Abwehr, die die Ebene zu diesem Treffer nannte, bleiben beide Arme in ihr (dort
+			# sind Schild und Klinge frei von der Spitze, ebene.gd vorstoss), wie unten bei Stab und Dolch; Rumpf und Kopf zucken
+			if not (_arme_aus_wehr and schild_halt != null and schild_halt.active):     # knocked_down hält sie schon
+				_schild_halten(true, false, WAFFEN_ARME if _wehr_name != "" and String(anim.assigned_animation) == _wehr_name else SCHILD_ARM)
+			_arme_aus_wehr = false
 			_play(tn, 0.06)
 			# blick_2179 mit Kerben (Lauf 48199098514, RUDEL: der Held schlägt gleich nach dem Treffer zurück, das Ende des Zuckens
 			# löste die Wende vor dem Hieb durch die Grundhaltung ab, der Hieb setzte den Rumpf dann 46° in einem Bild): läuft schon
@@ -6756,6 +6762,9 @@ func knocked_down(von := Vector3.INF, zu_boden := true) -> void:
 		_aufrappeln(lage)
 		return
 	if _ss() and not anim.has_animation("Sturz"):     # 406: mit Schild der schwere Treffer des Satzes, Schild oben
+		if _wehr_name != "" and String(anim.assigned_animation) == _wehr_name:     # 438a: wie in hurt, beide Arme bleiben in der Abwehr
+			_schild_halten(true, false, WAFFEN_ARME)
+			_arme_aus_wehr = true
 		_play("SS_GetHitHeavyFront", 0.1)
 		get_tree().create_timer(anim.get_animation("SS_GetHitHeavyFront").length - 0.1).timeout.connect(_idle_wenn_frei)
 		return
