@@ -39,7 +39,7 @@ stirge LEECHES leech 7.5 -
 boar BOARS boar 7.4 -
 giant_centipede CENTIPEDES centipede 4.5 -
 goblin GOBLINS gob1 8.5 35
-goblin_archer SCOUTS gob2 9.3 -35
+goblin_archer SCOUTS gob2 9.3 -80
 skeleton SKELETT skel1 13.3 0
 zombie WIEDERGAENGER zombie1 12.1 0
 giant_bat FLEDERMAUS bat 7.4 -
@@ -55,7 +55,7 @@ L
 
 # Leute auf Augenhoehe (540x1170; Lyra im Tempel neben Osric, Chef 11.12., 09:26) und Dorftiere schraeg (1080x2340, sonst zu klein)
 LEUTE=$(python3 -c "import json;print(','.join(json.load(open('$REPO/godot/daten/figuren.json'))['reiter']['leute']))")
-timeout 1200 "${G[@]}" --resolution 540x1170 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/leute --nur=$LEUTE --auge --ort=lyra:temple --flagge=lyra_rescued --blick=borin:-40:18,aldric:0:20,liska:0:15 > $ROH/leute.log 2>&1 || true
+timeout 1200 "${G[@]}" --resolution 540x1170 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/leute --nur=$LEUTE --auge --ort=lyra:temple --flagge=lyra_rescued --blick=borin:0:15,aldric:-45:15,liska:0:15 --platz=borin:3:2,aldric:4:2 > $ROH/leute.log 2>&1 || true
 timeout 1500 "${G[@]}" --resolution 1080x2340 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/tiere_bild --nur=huhn,ziege,kaninchen > $ROH/tiere.log 2>&1 || true
 grep -h "FIGURENBILD" $ROH/*.log || true
 
