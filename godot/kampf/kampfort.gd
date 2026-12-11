@@ -1997,9 +1997,14 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false
 	richt = richt.normalized() if richt.length() > 0.01 else Vector3.FORWARD
 	var hoehe: float = tf.head().y - tf.position.y
 	if am_koerper:
-		TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6, hoehe, richt)
+		# 438a (Prüfer zu Film 14): Blut und Funken dort, wo die Schnauze den Körper berührt, nicht auf fester Brusthöhe
+		var ort: Vector3 = tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6
+		var kp: Vector3 = af.schnauze_kontakt(tf)[1] if af.has_method("schnauze_kontakt") else Vector3.INF
+		if kp != Vector3.INF:
+			ort = to_local(kp)
+		TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, ort, hoehe, richt)
 		if streif:     # 438a Streifer: Funken zum Blut, beim Biss erst bei Kontakt
-			TrefferFx.zeige(TrefferFx.fuer_anlass("streifer"), self, tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6, hoehe, richt)
+			TrefferFx.zeige(TrefferFx.fuer_anlass("streifer"), self, ort, hoehe, richt)
 		return
 	var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
 	if schild == null or not schild.visible:

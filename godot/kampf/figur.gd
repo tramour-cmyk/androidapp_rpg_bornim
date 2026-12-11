@@ -6821,15 +6821,26 @@ func sturz_dauer_ms(von: Vector3) -> int:
 ## kleinster Abstand von Kopf und Kiefer dieses Tiers zum Körper von [other] (m; INF ohne Kopfknochen)
 const KOPF_TEILE := ["Head", "Jaw", "Tongue", "kopf", "Fang", "fang", "Mouth", "mouth"]
 func schnauze_luecke(other: Variant) -> float:
+	return float(schnauze_kontakt(other)[0])
+
+
+## 438a (Prüfer zu Film 14: Funken und Blut saßen höher oder tiefer als der Biss): [Lücke Schnauze–Körper, Punkt am Körper von
+## [other], dem die Schnauze am nächsten ist (Welt)]; ohne Kopfkapsel [INF, Vector3.INF]
+func schnauze_kontakt(other: Variant) -> Array:
 	var best := INF
+	var punkt := Vector3.INF
 	var ziel: Array = other.koerper()
 	for w: Array in kapseln():
 		if w.size() < 4 or not KOPF_TEILE.any(func(x: String) -> bool: return String(w[3]).contains(x)):
 			continue
 		for c: Array in ziel:
 			var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
-			best = minf(best, pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2]))
-	return best
+			var l := pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2])
+			if l < best:
+				best = l
+				var r := pq[0] - pq[1]
+				punkt = pq[1] + (r.normalized() * float(c[2]) if r.length() > 0.001 else Vector3.ZERO)
+	return [best, punkt]
 
 
 func sturz_rest_s() -> float:
