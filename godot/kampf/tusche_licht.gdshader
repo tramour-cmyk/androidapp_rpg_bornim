@@ -24,6 +24,7 @@ uniform float fuss_bis = 0.3;     // 348.13a Runde 6 (Helfer 17:13: Stiefel fran
 uniform float hoch_bis = 2.6;     // 348.13a: Meter ueber dem Boden; darueber (Kronen am Rand der Lichtung) keine breite Linie
 uniform float knick = 0.06;        // Meter: Krümmung der Tiefe, ab der eine Linie entsteht
 uniform vec3 ink : source_color = vec3(0.07, 0.05, 0.04);
+uniform float fern_ab = 10000.0;  // Richard 10.12.: Meter vor der Kamera; dahinter keine Linie (ferne Bäume im Kampfort ohne Schablone 1, kampfort_licht.json)
 uniform float dbg = 0.0;          // 348.13a Runde 9: Messlauf (probe.gd TUSCHE_TEIL)
 void vertex() { POSITION = vec4(VERTEX.xy, 1.0, 1.0); }
 float lz(vec2 uv, mat4 ip) {
@@ -141,7 +142,7 @@ void fragment() {
 	float sl_y = min(lz(SCREEN_UV - vec2(0, p2.y), INV_PROJECTION_MATRIX), lz(SCREEN_UV + vec2(0, p2.y), INV_PROJECTION_MATRIX)) - z;
 	edge *= 1.0 - smoothstep(hinten_ab, hinten_ab * 1.6, max(sl_x, sl_y)) * innen * step(0.5, richtung);
 	ALBEDO = ink;
-	ALPHA = max(edge * a_licht * (1.0 - hinten), breit);
+	ALPHA = max(edge * a_licht * (1.0 - hinten), breit) * (1.0 - smoothstep(fern_ab, fern_ab + 2.0, z));
 	if (dbg > 0.5) {   // 348.13a Runde 9 Messlauf: Farbe je Durchgang, hell = breites Band, halb = Kante; deckend ab 0,3
 		ALBEDO = ink * (breit > 0.01 && breit >= edge * a_licht * (1.0 - hinten) ? 1.0 : 0.5);
 		ALPHA = step(0.3, ALPHA);
