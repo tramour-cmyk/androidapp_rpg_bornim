@@ -288,9 +288,9 @@ func fuss_neu() -> void:
 	var n := Menue.stueckzahl(liste)
 	var k := Spielstaende.knopf("haupt", "%s (%d) · %s" % [Sprache.u("sell"), n, preis_text(Menue.erloes(hw, liste))], func(): frage_verkauf_mehrere(), false, n > 0)
 	k.name = "VerkaufenAlle"
-	var breite := (get_viewport_rect().size.x - 2 * 20 * DP - 8 * DP) / 2.0
-	Menue.passe_knopf(k, breite)
-	fuss_box.add_child(Spielstaende.knopfzeile(Spielstaende.knopf("neben", abbrechen(), func(): ende_auswahl(), true), k))
+	var zeile := Spielstaende.knopfzeile(Spielstaende.knopf("neben", abbrechen(), func(): ende_auswahl(), true), k)
+	Menue.passe_knopfzeile(zeile, get_viewport_rect().size.x - 2 * 20 * DP)   # Pruefer: „VERKAUFEN (14) · 158 G“ brach um; die Wahl bekommt mehr Breite
+	fuss_box.add_child(zeile)
 
 func frage_verkauf_mehrere() -> void:
 	var de := de_()
@@ -335,7 +335,8 @@ func alle_gewoehnlichen(gew: Array) -> void:
 	for g in gew: summe += Laden.verkaufspreis_von(hw, g)
 	dialog("Alle gewöhnlichen verkaufen?" if de else "Sell all common items?", Stil.GOLD,
 		[Stil.zeile(Laden.anzahl_gegenstaende(gew.size(), de).to_upper(), 14, Stil.GOLD, 3.0), Stil.txt(", ".join(PackedStringArray(gew.map(func(g): return Beute.name(g)))), 14, Stil.DIM),
-		Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold + summe], 15, Stil.DIM)],   # 525 (Helfer): Gold vorher → nachher
+		Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold + summe], 15, Stil.DIM),   # 525 (Helfer): Gold vorher → nachher
+		Menue.last_aenderung(hw, z, -Menue.last_von_liste(gew.map(func(g): return {"ausruestung": g})))],   # Viktor (Chef 11.12., 06:37)
 		[[("Verkaufen · " if de else "Sell · ") + preis_text(summe), tu], [abbrechen(), func(): pass]])
 
 # ---------------------------------------------------------------- Brauen (Morwen)

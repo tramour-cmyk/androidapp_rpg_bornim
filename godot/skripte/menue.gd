@@ -888,8 +888,9 @@ func frage_ding(id: String) -> void:
 	for k in LadenSchirm.kurz(id, hw): zeilen.append(Stil.txt(String(k), 15))   # 1663 (Chef 18.11., 14:17): die Wirkung
 	var info := Sprache.t(dd.get("info", ""))
 	if info != "": zeilen.append(Stil.txt(info, 15))
+	zeilen.append(Stil.txt(Menue.last_je(id), 14, Stil.DIM))   # Viktor (Chef 11.12., 06:39)
 	# Viktor (Chef 11.12., 06:30: „einen Wegwerfknopf“): jeder Vorrat ausser Questdingen laesst sich wegwerfen, mit Mengenwahl
-	var weg_: Array = [] if Menue.questding(id) else [["Wegwerfen" if de else "Discard", func(): frage_weg_menge(id, z.anzahl(id))]]
+	var weg_: Array = [] if Menue.questding(id) else [["Wegwerfen" if de else "Discard", func(): frage_weg_menge(id, 1)]]
 	if id == String(Reparatur.w().get("set_id", "repair_kit")):   # 3.5 Reparaturset: erst waehlen, was es flickt
 		dialog(Laden.name(id), farbe, zeilen, [[Sprache.u("use"), func(): set_wahl()]] + weg_ + [[abbrechen(), func(): pass]])
 	elif trinkbar:
@@ -1101,11 +1102,13 @@ func frage_wegwerfen(g: Dictionary) -> void:
 	if entwurf == "B" and Spielstaende.vorlage2:   # 557 Vorlage 2: Rueckfrage ohne Rahmen
 		Spielstaende.frage(self, "Wirklich wegwerfen?" if de else "Really discard?", [
 			Stil.txt(Menue.name_mit_seltenheit(g), 16, farbe_von(g)),
+			Menue.last_aenderung(hw, z, -Tragkraft.last_gear(g)),   # Viktor (Chef 11.12., 06:37)
 			Stil.txt(("Der Gegenstand ist danach verloren. Beim Händler bekämst du dafür %d Gold." if de else "The item will be gone for good. A trader would pay you %d gold for it.") % preis, 15)],
 			"KREUZ", "Wegwerfen" if de else "Discard", Stil.WARN, func(): wirf_weg(g))
 		return
 	dialog("Wirklich wegwerfen?" if de else "Really discard?", farbe_von(g), [
 		Stil.txt("%s (%s)" % [Beute.name(g), Sprache.t(BrsHeld.daten()["seltenheiten"][String(g["rarity"])].get("name", g["rarity"]))], 16, farbe_von(g)),
+		Menue.last_aenderung(hw, z, -Tragkraft.last_gear(g)),
 		Stil.txt(("Der Gegenstand ist danach verloren. Beim Händler bekämst du dafür %d Gold." if de else "The item will be gone for good. A trader would pay you %d gold for it.") % preis, 15)],
 		[["Wegwerfen" if de else "Discard", func(): wirf_weg(g)], [abbrechen(), func(): pass]])
 
@@ -1168,6 +1171,7 @@ func mit_wahl(p: HBoxContainer, schluessel: String, _grund: String) -> void:
 		p.set_meta("wahl", schluessel)
 	p.add_child(k)
 	p.move_child(k, 0)
+	for l in p.find_children("*", "Label", true, false): (l as Label).max_lines_visible = -1   # Pruefer: mit Kaestchen ist die Spalte schmaler, der Name nie abgeschnitten
 
 func tippe_zeile(schluessel: String, grund: String, sonst: Callable) -> void:
 	if not auswahl:
@@ -1335,7 +1339,10 @@ static func last_aenderung(hw: BrsHeld, z: Zustand, um: float) -> Label:
 	var vor := Tragkraft.last(hw, z)
 	var nach := maxf(0.0, vor + um)
 	var gr := Tragkraft.grenze(hw, z)
-	var l := Stil.txt("%s: %d → %d / %d" % [Menue.last_wort(), ceili(vor - 0.001), ceili(nach - 0.001), gr], 14, ZUSTAND_ROT if nach > gr else Spielstaende.ANGABE)
+	var a := str(ceili(vor - 0.001)); var b := str(ceili(nach - 0.001))
+	if a == b and not is_zero_approx(um):   # Pruefer: 3 Kraeuter (0,3) zeigten „41 → 41“; dann mit einer Stelle hinter dem Komma
+		a = Menue.zahl(snappedf(vor, 0.1)); b = Menue.zahl(snappedf(nach, 0.1))
+	var l := Stil.txt("%s: %s → %s / %d" % [Menue.last_wort(), a, b, gr], 14, ZUSTAND_ROT if nach > gr else Spielstaende.ANGABE)
 	l.name = "LastAenderung"
 	return l
 

@@ -121,7 +121,12 @@ func _lauf() -> void:
 	pruefe(lk != null and lk.text == "Last " + Tragkraft.anzeige(hw, z), "Laden: Last oben (%s)" % [lk.text if lk else ""])
 	pruefe(texte(l).contains(Menue.last_stueck(t1)) and texte(l).contains(Menue.last_je("potion")), "Laden: Gewicht je Gegenstand")
 	var la := Menue.last_aenderung(hw, z, -Tragkraft.last_gear(t1))
-	pruefe(la.text.begins_with("Last: ") and la.text.contains("→"), "Last vorher → nachher (%s)" % la.text)
+	var vor_ := ceili(Tragkraft.last(hw, z) - 0.001)
+	var nach_ := ceili(Tragkraft.last(hw, z) - Tragkraft.last_gear(t1) - 0.001)
+	pruefe(la.text.replace("\u00a0", " ") == "Last: %d → %d / %d" % [vor_, nach_, Tragkraft.grenze(hw, z)] and nach_ < vor_, "Last vorher → nachher beim Verkauf sinkt (%s)" % la.text)
+	var lk2 := Menue.last_aenderung(hw, z, 0.3)
+	pruefe(lk2.text.contains(","), "kleine Änderung mit Nachkommastelle (%s)" % lk2.text)
+	lk2.free()
 	la.free()
 	l.auswahl = true; l.baue()
 	await process_frame
