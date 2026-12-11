@@ -9,17 +9,17 @@
   "a": {
     "bild_m": 1.7,
     "streu": {
-      "village": 0.55,
+      "village": 0.85,
       "forest": 1.0,
       "deep_forest": 1.0
     },
     "streu_wald": {
-      "village": -0.08,
+      "village": 0.06,
       "forest": 0.12,
       "deep_forest": 0.18
     },
     "moos": {
-      "village": 0.25,
+      "village": 0.55,
       "forest": 0.7,
       "deep_forest": 0.9
     },
@@ -97,6 +97,12 @@
         3
       ],
       "deep_forest": []
+    },
+    "kraehen_anker": {
+      "village": [
+        15,
+        10
+      ]
     },
     "kraehe_flieht_kacheln": 2.6,
     "kraehe_zurueck_s": [

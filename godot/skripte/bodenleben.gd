@@ -296,6 +296,10 @@ func baue_kraehen() -> void:
 		if gi == 0 and not gebiet.feuer.is_empty():   # die erste Gruppe sucht die Reste am Lager
 			var fk := k.pos_kachel((gebiet.feuer[0]["licht"] as Node3D).global_position)
 			wahl = frei.filter(func(t: Vector2i) -> bool: return Vector2(t - fk).length() >= float(am_feuer[0]) and Vector2(t - fk).length() <= float(am_feuer[1]))
+		elif gi == 0 and not (_wert("c", "kraehen_anker", []) as Array).is_empty():   # ohne Feuer (Dorf): am Anker der Daten, im Blick beim Ankommen (Chef 11.12., 11:47)
+			var an: Array = _wert("c", "kraehen_anker", [])
+			var ak := Vector2i(int(an[0]), int(an[1]))
+			wahl = frei.filter(func(t: Vector2i) -> bool: return Vector2(t - ak).length() <= 1.5)
 		if wahl.is_empty(): continue
 		var mitte: Vector2i = wahl[z.randi() % wahl.size()]
 		for i in int(gruppen[gi]):
