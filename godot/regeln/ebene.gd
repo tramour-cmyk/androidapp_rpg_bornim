@@ -705,8 +705,8 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 func _stoesst(f: Figur) -> bool:
 	if f.setzt_ab:
 		return true
-	# aus (werte.json arena.vorstoss.sture_beisser false), solange wege_15894 „stur“ den Rückweg aus dem Vorstoß als Zurückweichen
-	# eines Untoten zählt (GRABHUNDE 2 Befunde); die Teständerung braucht das Wort des Chefs
+	# Schalter werte.json arena.vorstoss.sture_beisser; an seit Chef 11.12., 11:10 (👍 Telegram 5646), wege_15894 „stur“ nimmt den
+	# Rückweg aus dem eigenen Vorstoß aus
 	if not bool(W().get("vorstoss", {}).get("sture_beisser", false)):
 		return false
 	for hn: String in (f.form.get("angriffe", {}) as Dictionary):

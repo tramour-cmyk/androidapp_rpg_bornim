@@ -9,7 +9,7 @@
 #  ruecken Absetzen mit Gesicht: ein Gegner, der sich vom nächsten Helden entfernt, blickt zu ihm (nie der Rücken außer auf der Flucht);
 #          nur beim Absetzen und im Stand, nicht im Anlauf zu einem ferneren Ziel (Sokrates 25.11., 15:26 zu Ü21: das ist vorwärts gehen)
 #  stur    Untote (Skelett, Wiedergänger, Grabhund) und Krogg setzen sich nicht ab (entfernen sich nicht vom nächsten Helden,
-#          außer beim Ausweichen)
+#          außer beim Ausweichen und auf dem Rückweg aus dem eigenen Vorstoß, Chef 11.12., 11:10)
 #  1526    wer vorn Platz macht (außer Untoten und Krogg, die bleiben) (Reihe vorn → hinten, ein anderer hinten → vorn), weicht nur so
 #          weit, dass der Nachrücker vorbeikommt (Sokrates 24.11., 21:50, 1526 (b)): steht danach höchstens sein Umriss plus der des
 #          Nachrückers plus seine halbe Weglänge (Kapsel quer zum Weg, figur.weg_laenge) von seinem Punkt beim Tausch (ist sein erster
@@ -263,7 +263,10 @@ func _kampf(foe: String) -> void:
 			else:
 				s.rueck = 0.0
 			# stur: Untote und Krogg entfernen sich nicht vom Helden
-			if String(o.fighter.monster.get("id", "")) in STUR and weg_vom and not weicht:
+			# 438a (Chef 11.12., 11:10, 👍 auf Telegram, Nachricht 5646, zu „Grabhund darf beim Biss vorstoßen und wege_15894 nimmt den Rückweg
+			# vom eigenen Biss aus“): der Rückweg aus dem Vorstoß (gang „hieb“ und „zurück“, Teile des eigenen Schlags) ist kein Absetzen
+			var vom_biss: bool = gang_vor in ["hieb", "zurück"] or o.gang in ["hieb", "zurück"]
+			if String(o.fighter.monster.get("id", "")) in STUR and weg_vom and not weicht and not vom_biss:
 				s.stur += -zu.normalized().dot(d)
 				if s.stur > STUR_M and s.stur + zu.normalized().dot(d) <= STUR_M:
 					befund.stur += 1
