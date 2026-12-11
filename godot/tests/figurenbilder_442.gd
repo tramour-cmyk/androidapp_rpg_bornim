@@ -8,6 +8,8 @@ var aus := "/tmp"
 var nur: PackedStringArray = []
 var zuerst := {}     # --ort=lyra:temple: diesen Ort zuerst (Chef 11.12., 09:26: Lyra im Tempel neben Osric)
 var flaggen: PackedStringArray = []
+var platz_von := {}     # --platz=borin:3:2: Figur fuers Bild auf diese Kachel stellen (Sokrates 11.12.: Borin ans Feuer)
+var blick := {}     # --blick=borin:40:0,liska:0:15: Kamera um die Figur drehen und von oben neigen (Grad), am Vordergrund vorbei
 var auge := false     # --auge: Leute auf Augenhoehe (Chef 11.12., 09:26), sonst Spielkamera schraeg von oben
 var spiel: Node
 const TIERHOEHE := {"huhn": 0.6, "kaninchen": 0.5, "ziege": 1.4}     # m, nur fuer den Bildausschnitt
@@ -17,6 +19,10 @@ func _initialize() -> void:
 		if a.begins_with("--aus="): aus = a.substr(6)
 		if a.begins_with("--nur="): nur = a.substr(6).split(",")
 		if a == "--auge": auge = true
+		if a.begins_with("--blick="):
+			for z in a.substr(8).split(","): blick[z.get_slice(":", 0)] = Vector2(float(z.get_slice(":", 1)), float(z.get_slice(":", 2)))
+		if a.begins_with("--platz="):
+			for z in a.substr(8).split(","): platz_von[z.get_slice(":", 0)] = Vector2i(int(z.get_slice(":", 1)), int(z.get_slice(":", 2)))
 		if a.begins_with("--flagge="): flaggen = a.substr(9).split(",")     # Stand der Geschichte, z. B. lyra_rescued (Lyra im Tempel)
 		if a.begins_with("--ort="):
 			for z in a.substr(6).split(","): zuerst[z.get_slice(":", 0)] = z.get_slice(":", 1)
@@ -42,6 +48,9 @@ func _knips(wer: Node3D, name: String, hoehe: float) -> void:
 	# Kamera folgt dem Helden: er steht unsichtbar auf der Kachel der Figur. In der Hoehle gibt nur seine Fackel Licht (Signatur:
 	# nie ohne Quelle aufhellen): dort steht er sichtbar daneben
 	var hoehle: bool = spiel.licht.hoehle
+	if name in platz_von:
+		wer.kachel = platz_von[name]
+		wer.position = spiel.karte.kachel_pos(wer.kachel)
 	var platz: Vector2i = wer.kachel
 	if hoehle:
 		# Sokrates 11.12.: eine Kachel neben ihr ueberstrahlt die Fackel Lyras Gewand; auf Augenhoehe steht der Held zwei Kacheln weg
@@ -72,6 +81,9 @@ func _knips(wer: Node3D, name: String, hoehe: float) -> void:
 	var ak: Camera3D = null
 	if auge:     # waagerecht aus der Richtung der Spielkamera, Mitte der Figur
 		var w := Vector3(k.global_position.x - wer.global_position.x, 0, k.global_position.z - wer.global_position.z).normalized()
+		var bl: Vector2 = blick.get(name, Vector2.ZERO)
+		w = w.rotated(Vector3.UP, deg_to_rad(bl.x))
+		w = (w * cos(deg_to_rad(bl.y)) + Vector3.UP * sin(deg_to_rad(bl.y))).normalized()
 		var m := wer.global_position + Vector3(0, hoehe * 0.5, 0)
 		ak = Camera3D.new()
 		ak.fov = 30.0
@@ -80,6 +92,11 @@ func _knips(wer: Node3D, name: String, hoehe: float) -> void:
 		ak.near = hoehe * 3.5 - 0.8     # was naeher als 0,8 m vor der Figur steht (Baum, Gras), schneidet die Kamera weg
 		ak.look_at(m)
 		ak.make_current()
+		var rk := atan2(ak.global_position.x - wer.global_position.x, ak.global_position.z - wer.global_position.z)
+		wer.set("blick", rk)     # Sokrates 11.12.: Aldric war abgewandt; die Figur schaut in die Augenkamera
+		wer.rotation.y = rk
+		await _warte(0.3)
+		wer.rotation.y = rk
 	await _warte(0.3)
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()

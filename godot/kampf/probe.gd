@@ -179,6 +179,12 @@ func _still(path: String) -> void:
 		print("Haltung %s: %s, Ansage %s" % [id, fg.anim.current_animation if fg.anim else "-", fight.shown.intents.get(id, [{}])[0].get("effect", "")])
 	if OS.get_environment("NAH") != "":     # NAH=gob2: Nahaufnahme des Kopfes aus Richtung der Kampfkamera (Gesicht prüfen)
 		var fg = fight.figures[OS.get_environment("NAH")]
+		if OS.get_environment("AUGEPOS") != "":     # 4.4.2 (Sokrates 11.12.): Figur fuers Bild auf freien Weg stellen, x,z in m; sie bleibt dort stehen
+			var xz := OS.get_environment("AUGEPOS").split(",")
+			fg.set_process(false)
+			fg.set_physics_process(false)
+			fg.global_position = Vector3(float(xz[0]), fg.global_position.y, float(xz[1]))
+			await get_tree().create_timer(0.3).timeout
 		var kopf: Vector3 = fg.head() - Vector3(0, 0.12, 0)
 		var sk_n := _skeleton(fig_of(OS.get_environment("NAH")))
 		if sk_n != null and sk_n.find_bone("neck-neckTop") >= 0:     # Kobold Runde 3d (3c: NAH=gob1 zeigte nur Boden): der Kopf am Halsknochen
@@ -209,6 +215,8 @@ func _still(path: String) -> void:
 			var hoehe: float = float(OS.get_environment("NAHM")) * 1.55 / 12.0     # NAHM = 12 * Hoehe / 1,55 (figurenbilder.sh)
 			ziel = Vector3(kopf.x, kopf.y - hoehe * 0.5, kopf.z)
 			nah.fov = 30.0     # Figur etwa halbe Bildhoehe
+			var neig := deg_to_rad(float(OS.get_environment("AUGENEIG")))     # AUGENEIG: Grad von oben, ueber das Gras
+			weg = (weg * cos(neig) + Vector3.UP * sin(neig)).normalized()
 			nah.position = ziel + weg * hoehe * 6.5     # 3,5 fuellte das ganze Bild, 5,5 schnitt den Schild des Goblins ab
 			nah.near = hoehe * 6.5 - 1.2     # Gras und Blumen naeher als 1,2 m vor der Figur schneidet die Kamera weg
 			nah.look_at(ziel)
