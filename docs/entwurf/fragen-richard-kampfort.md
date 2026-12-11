@@ -14,3 +14,10 @@ In die Prüfliste des Builds übernehmen, Nummern nach dem Build. Vorher im Reit
 - .1: probe=KROGG
 - .2: probe=KROGG
 - .3: probe=KROGG
+
+## Nachtrag 11.12., 13:40: ferne Kulisse (Stand ab Commit dieses Nachtrags)
+
+| # | Team | Nr. | Art | Wo und wie | Passt | Falsch |
+|---|---|---|---|---|---|---|
+| .4 | Kampf | 4.1 | Handy | Lage probe=KROGG; im Reiter „Test“ unter „Welt“ „Kampf messen“, 40 s nichts tippen; Bild von „Gerät zeigen“ | „alles an“ höchstens 33 ms Grafik; Zeile „3D in voller Auflösung“ höchstens 33 ms (dann geht 75 % zurück auf 100 %) | „alles an“ über 33 ms |
+| .5 | Kampf | 4.3 | Handy | Wie .4, den Wald hinten ansehen, auch beim Heranzoomen eines Schlags | Ferne Bäume wie vorher, kein Rand, kein Springen | Ferne Bäume fehlen, haben einen Rand oder springen beim Zoom |

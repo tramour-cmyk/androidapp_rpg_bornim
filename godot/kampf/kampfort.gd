@@ -243,6 +243,7 @@ func _ready() -> void:
 	_umriss_messen.call_deferred()
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
+	_kulisse_backen.call_deferred()
 	ui.refresh()
 	# 402: die Blende vor dem Kampf wie alt (progress „blende“: aus der Welt, nicht in Proben und Tests)
 	if bool(progress.get("blende", false)):
@@ -364,6 +365,7 @@ func _setup_world() -> void:
 	env.fog_density = 1.0
 	var we := WorldEnvironment.new()
 	we.environment = env
+	_welt_env = env
 	we.add_to_group("grafik_gluehen")     # 1270.4: Grafik.setze schaltet das Glühen mit
 	add_child(we)
 	var sun := DirectionalLight3D.new()
@@ -513,6 +515,7 @@ func _build_forest() -> void:
 			for mi in n.find_children("*" if OS.get_environment("ALT_806") == "" else "Rahmen*", "MeshInstance3D", true, false):     # ALT_806=1: wie vorher (Vergleichsbild)
 				(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			forest.add_child(n)
+			_ferne_abtrennen(n)
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(140, 140)
@@ -572,6 +575,138 @@ func _schacht_licht(fx: Node3D) -> void:
 	add_child(l)
 	l.global_position = oben
 	l.look_at(oben - achse, Vector3.FORWARD if absf(achse.dot(Vector3.UP)) > 0.99 else Vector3.UP)
+
+
+## Richard 11.12. (A56, Build 319 „Kampf messen“: ohne ferne Bäume 32 → 18 ms Grafik): die fernen Bäume (Stoffe „…_fern“, über
+## 24 m vor der Kamera, kampfort_wald.py FERN) werden einmal in ein Bild gerechnet und als Kulisse gezeigt. Die Kamera steht fest,
+## Zoom und Ruck verschieben nur den Ausschnitt; darum stimmt eine Fläche in fester Tiefe vor der Kamera. Zahlen „ferne_kulisse“ in
+## daten/kampfort_licht.json (tiefe hinter fern_ab der Tusche, rand für Zoom und Ruck, aufloesung des Bilds)
+const KULISSE_EBENE := 1 << 19
+const SONNE_EBENE := 1 << 18
+var _fernen: Array[MeshInstance3D] = []
+var _kulisse: MeshInstance3D = null
+var _kulisse_stand := Vector4.ZERO
+var _kulisse_laeuft := false
+var _welt_env: Environment = null
+
+func _ferne_abtrennen(wurzel: Node) -> void:
+	var d: Dictionary = licht_daten().get("ferne_kulisse", {})
+	if d.is_empty():
+		return
+	# nur Dreiecke ganz hinter der Kulisse; was davor liegt (auch ein Stein mit „_fern“-Stoff), bleibt echt (Kamera blickt längs −z)
+	var grenze: float = float(licht_daten().get("tusche_fern_ab", 24.0)) + float(d.get("tiefe", 2.5))
+	for mi: MeshInstance3D in wurzel.find_children("*", "MeshInstance3D", true, false) + ([wurzel] if wurzel is MeshInstance3D else []):
+		if not mi.mesh is ArrayMesh:
+			continue
+		var alt := mi.mesh as ArrayMesh
+		var welt := mi.global_transform
+		var nah := ArrayMesh.new()
+		var fern := ArrayMesh.new()
+		var nah_stoffe: Array[Material] = []
+		var fern_stoffe: Array[Material] = []
+		for i: int in alt.get_surface_count():
+			var q: Material = alt.surface_get_material(i)
+			var a: Array = alt.surface_get_arrays(i)
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var vorn := PackedInt32Array()
+			var hinten := PackedInt32Array()
+			if q != null and String(q.resource_name).ends_with("_fern") and not idx.is_empty() and alt.surface_get_primitive_type(i) == Mesh.PRIMITIVE_TRIANGLES:
+				var pos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				for t: int in range(0, idx.size(), 3):
+					var z: float = maxf(maxf((welt * pos[idx[t]]).z, (welt * pos[idx[t + 1]]).z), (welt * pos[idx[t + 2]]).z)
+					(hinten if -z > grenze else vorn).append_array(idx.slice(t, t + 3))
+			else:
+				vorn = idx
+			for teil: Array in [[nah, nah_stoffe, vorn], [fern, fern_stoffe, hinten]]:
+				var ziel: ArrayMesh = teil[0]
+				var ix: PackedInt32Array = teil[2]
+				if ix.is_empty() and not (teil[0] == nah and idx.is_empty()):
+					continue
+				var b := a.duplicate()
+				if not idx.is_empty(): b[Mesh.ARRAY_INDEX] = ix
+				ziel.add_surface_from_arrays(alt.surface_get_primitive_type(i), b)
+				ziel.surface_set_material(ziel.get_surface_count() - 1, q)
+				(teil[1] as Array[Material]).append(mi.get_surface_override_material(i))
+		if fern.get_surface_count() == 0:
+			continue
+		mi.mesh = nah
+		for i: int in nah_stoffe.size():
+			mi.set_surface_override_material(i, nah_stoffe[i])
+		var f := MeshInstance3D.new()
+		f.name = "FerneBaeume"
+		f.layers = KULISSE_EBENE
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.mesh = fern
+		for i: int in fern_stoffe.size():
+			f.set_surface_override_material(i, fern_stoffe[i])
+		mi.add_child(f)
+		_fernen.append(f)
+
+
+func _kulisse_backen() -> void:
+	var d: Dictionary = licht_daten().get("ferne_kulisse", {})
+	if _fernen.is_empty() or _kulisse_laeuft or cam == null or d.is_empty():
+		return
+	var stand := Vector4(base_size, base_off.x, base_off.y, cam.position.y)
+	if _kulisse != null and stand.is_equal_approx(_kulisse_stand):
+		return
+	_kulisse_laeuft = true
+	_kulisse_stand = stand
+	var rand: float = float(d.get("rand", 1.25))
+	var vs := get_viewport().get_visible_rect().size
+	var sv := SubViewport.new()
+	sv.size = Vector2i((vs * rand * float(d.get("aufloesung", 0.75))).round())
+	sv.transparent_bg = true
+	sv.use_hdr_2d = true     # dunkle Töne sonst in 8 Bit linear gestuft
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	sv.msaa_3d = get_viewport().msaa_3d
+	var k := Camera3D.new()
+	k.projection = Camera3D.PROJECTION_FRUSTUM
+	k.near = cam.near
+	k.far = cam.far
+	k.size = base_size * rand
+	k.frustum_offset = base_off
+	k.cull_mask = KULISSE_EBENE | SONNE_EBENE
+	if _sun != null: _sun.layers |= SONNE_EBENE     # die Sonne hat selbst Ebenen: ohne gemeinsame Ebene rechnet die Kulisse nur mit Umgebungslicht
+	# Licht und Dunst ins Bild, Farbverlauf (Tonwerte, Sättigung, Kontrast) und Glühen erst im Hauptbild, sonst doppelt
+	if _welt_env != null:
+		var e := _welt_env.duplicate() as Environment
+		e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		e.tonemap_exposure = 1.0
+		e.adjustment_enabled = false
+		e.glow_enabled = false
+		k.environment = e
+	sv.add_child(k)
+	add_child(sv)
+	k.global_transform = cam.global_transform
+	k.current = true
+	for f: MeshInstance3D in _fernen: f.visible = true
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var bild := sv.get_texture().get_image()
+	for f: MeshInstance3D in _fernen: f.visible = false
+	cam.cull_mask &= ~KULISSE_EBENE     # erst jetzt: bis das Bild da ist, zeigt die Hauptkamera die echten Bäume
+	# Fläche in Kameramaß: Ecken des Kulissenbilds in der Tiefe, wo die Tusche schon aufgehört hat
+	var tiefe: float = float(licht_daten().get("tusche_fern_ab", 24.0)) + float(d.get("tiefe", 2.5))
+	var hoch: float = k.size * tiefe / k.near
+	var groesse := Vector2(hoch * float(sv.size.x) / float(sv.size.y), hoch)
+	var mitte := k.frustum_offset * tiefe / k.near
+	sv.queue_free()
+	if _kulisse == null:
+		_kulisse = MeshInstance3D.new()
+		_kulisse.name = "FerneKulisse"
+		_kulisse.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_kulisse.mesh = QuadMesh.new()
+		var m := ShaderMaterial.new()
+		m.shader = load("res://kampf/kulisse.gdshader")
+		m.render_priority = Material.RENDER_PRIORITY_MIN     # vor allem Durchscheinenden (Lichtschächte, Staub) gezeichnet
+		_kulisse.material_override = m
+		cam.add_child(_kulisse)
+	(_kulisse.mesh as QuadMesh).size = groesse
+	_kulisse.position = Vector3(mitte.x, mitte.y, -tiefe)
+	(_kulisse.material_override as ShaderMaterial).set_shader_parameter("bild", ImageTexture.create_from_image(bild))
+	(_kulisse.material_override as ShaderMaterial).set_shader_parameter("schwelle", float(d.get("schwelle", 0.5)))
+	_kulisse_laeuft = false
 
 
 func _toon_all(n: Node) -> void:
@@ -765,7 +900,7 @@ func _grass() -> void:
 		fwd += 0.5
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for a in [0.0, PI * 0.5]:
+	for a: float in [0.0, PI * 0.5]:
 		var r := Vector3(cos(a), 0, sin(a)) * 0.5
 		var quad := [-r, r, r + Vector3.UP, -r + Vector3.UP]
 		var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
@@ -905,6 +1040,8 @@ func _fit_camera() -> void:
 	cam.frustum_offset = mitte + (cam.frustum_offset - mitte) * AUFZUG
 	base_size = cam.size
 	base_off = cam.frustum_offset
+	if not _fernen.is_empty() and _kulisse != null:
+		_kulisse_backen.call_deferred()
 	if forest:
 		forest.position = _ground(0, 0)
 	for fig in figures.values():

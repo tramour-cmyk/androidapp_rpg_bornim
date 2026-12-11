@@ -59,6 +59,9 @@ func _beginne() -> void:
 	schritte.append(["alles an", func(): pass, func(): pass])
 	if not nebel.is_empty(): schritte.append(["ohne Bodennebel", sicht.bind(nebel, true), sicht.bind(nebel, false)])
 	if not schacht.is_empty(): schritte.append(["ohne Lichtschächte", sicht.bind(schacht, true), sicht.bind(schacht, false)])
+	if kf.get("_kulisse") != null:     # Richard 11.12.: ferne Bäume als Bild (kampfort.gd _kulisse_backen)
+		var kul: Node3D = kf._kulisse
+		schritte.append(["ohne ferne Kulisse", func() -> void: kul.visible = true, func() -> void: kul.visible = false])
 	if not kegel.is_empty(): schritte.append(["ohne Kegellicht der Schächte", sicht.bind(kegel, true), sicht.bind(kegel, false)])
 	if not kit.is_empty(): schritte.append(["ohne Gras des Kits", sicht.bind(kit, true), sicht.bind(kit, false)])
 	if not halme.is_empty(): schritte.append(["ohne unser Gras", sicht.bind(halme, true), sicht.bind(halme, false)])
