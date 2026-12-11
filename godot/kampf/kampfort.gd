@@ -1793,11 +1793,11 @@ func _play_say(e: Dictionary) -> void:
 		# 438a (Chef 11.12., 06:58: „die Wölfe müssen den Helden treffen, weil wenn sie nicht treffen, kann ich nicht bluten“): beißt
 		# ein Tier einen Helden, spritzt Blut nur, wenn die Schnauze den Körper erreicht hat (gemessen kurz vor und beim Aufschlag);
 		# endet der Biss am Schild, bleibt es beim Ruck
-		var biss: bool = wound and lunge_ms > 0 and fx == null and figures.has(actor) and figures[actor].fighter.monster != null \
-				and not figures[actor]._zweibeiner() and figures[target].fighter.monster == null \
-				and figures[actor].schnauze_luecke(figures[target]) < INF
+		var biss: bool = wound and _ist_biss(actor, target, lunge_ms, fx)
 		if biss:
-			_blut_bei_kontakt(actor, target, lands, func(): ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, ""))
+			_blut_bei_kontakt(actor, target, lands, func():
+				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, "")
+				_fx_biss(actor, target, true), func(): _fx_biss(actor, target, false))
 		get_tree().create_timer(lands / 1000.0).timeout.connect(func():
 			var blutet: bool = wound and not biss
 			if Wucht.jolt_dp(w) > 0.0:
@@ -1969,7 +1969,31 @@ func _todesmeldung_vorweg(e: Dictionary) -> void:
 ## 438a: steht eine Meldung mit [cue] für [target] schon an?
 ## 438a (Chef 11.12., 06:58): Blut eines Bisses erst, wenn die Schnauze den Körper erreicht (frühestens beim Aufschlag nach
 ## [lands_ms], spätestens blut_nachlauf_ms danach); erreicht sie ihn nicht, spritzt nichts
-func _blut_bei_kontakt(actor: Variant, target: Variant, lands_ms: int, blut: Callable) -> void:
+func _ist_biss(actor: Variant, target: Variant, lunge_ms: int, fx: Variant) -> bool:
+	return lunge_ms > 0 and fx == null and actor != null and target != null and figures.has(actor) and figures.has(target) \
+			and figures[actor].fighter.monster != null and not figures[actor]._zweibeiner() and figures[target].fighter.monster == null \
+			and figures[actor].schnauze_luecke(figures[target]) < INF
+
+
+## der gekaufte Effekt zum Biss: am Körper der Treffer (Blut), sonst der Aufprall am Schild wie bei der Parade
+func _fx_biss(actor: Variant, target: Variant, am_koerper: bool) -> void:
+	if not TrefferFx.aktiv() or not figures.has(actor) or not figures.has(target):
+		return
+	var af: Variant = figures[actor]
+	var tf: Variant = figures[target]
+	var richt: Vector3 = (tf.position - af.position) * Vector3(1, 0, 1)
+	richt = richt.normalized() if richt.length() > 0.01 else Vector3.FORWARD
+	var hoehe: float = tf.head().y - tf.position.y
+	if am_koerper:
+		TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6, hoehe, richt)
+		return
+	var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
+	if schild == null or not schild.visible:
+		return
+	TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, to_local(schild.global_position) - richt * 0.1, 1.8, -richt)
+
+
+func _blut_bei_kontakt(actor: Variant, target: Variant, lands_ms: int, blut: Callable, sonst := Callable()) -> void:
 	var kontakt_m := float(Figur.sturz_regel.get("blut_kontakt_m", 0.05))
 	var ende := float(lands_ms) + float(Figur.sturz_regel.get("blut_nachlauf_ms", 0.0))
 	var t := 0.0
@@ -1984,6 +2008,8 @@ func _blut_bei_kontakt(actor: Variant, target: Variant, lands_ms: int, blut: Cal
 		if beruehrt and t >= float(lands_ms):
 			blut.call()
 			return
+	if sonst.is_valid():
+		sonst.call()
 
 
 func _kommt(cue: String, target: String) -> bool:
@@ -2084,7 +2110,7 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 	if e.damage > 0:
 		var brust: Vector3 = tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6
 		var namen := []
-		if e.wound and blood_level() > 0:
+		if e.wound and blood_level() > 0 and not _ist_biss(actor, target, lunge_ms, fx):     # 438a: beim Biss erst bei Kontakt (_fx_biss)
 			namen.append(TrefferFx.fuer_anlass("treffer"))
 		if _crit(e):
 			namen.append(TrefferFx.fuer_anlass("kritisch"))
