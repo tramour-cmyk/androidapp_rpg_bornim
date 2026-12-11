@@ -9,7 +9,7 @@ extends SceneTree
 #   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 540x1170x24" godot --rendering-driver vulkan
 #   --rendering-method mobile --path . --resolution 540x1170 --write-movie <datei>.avi --fixed-fps 30 -s res://tests/garrick_ruhe_film.gd -- --tag
 
-const NAMEN := {"Stehen": "Stehen (Pause)", "Stehen_2": "Spähen, Hand an der Stirn", "Waermen": "Hände am Feuer wärmen", 	"Ruhe_Greifen": "Zum Feuer greifen", "Ruhe_Trinken": "Trinken", "Hocken_rein": "Hinhocken", "Hocken": "Am Feuer hocken",
+const NAMEN := {"Stehen": "Stehen (Pause)", "Stehen_2": "Spähen, Hand an der Stirn", "Waermen": "Hände am Feuer wärmen", 	"Ruhe_Greifen": "Umschauen (die alte Bewegung)", "Ruhe_Trinken": "Trinken", "Hocken_rein": "Hinhocken", "Hocken": "Am Feuer hocken",
 	"Schueren": "In der Glut stochern", "Hocken_raus": "Aufstehen", "Bodensitz_rein": "Hinsetzen", "Bodensitz": "Am Boden sitzen",
 	"Bodensitz_raus": "Aufstehen"}
 
