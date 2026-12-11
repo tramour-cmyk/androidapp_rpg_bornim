@@ -11,6 +11,7 @@ var laden: Laden
 var seite := "kaufen"              # kaufen, verkaufen, brauen
 var gold_: Label
 var notiz: Label
+var last_: Label
 
 func _init(h: BrsHeld, zu_: Zustand, l: Laden) -> void:
 	super(h, zu_)
@@ -83,6 +84,9 @@ func baue() -> void:
 	var de := de_()
 	kopf.text = (Sprache.t(Laden.HUETTE) if laden.brauen else Sprache.u("shop")).to_upper()
 	gold_.text = "%d %s" % [z.gold, Sprache.u("gold")]   # 557 (Chef 19:54): Gold überall „23 Gold“
+	if last_ != null:
+		last_.text = "%s %s" % [Menue.last_wort(), Tragkraft.anzeige(hw, z)]
+		last_.add_theme_color_override("font_color", ZUSTAND_ROT if Tragkraft.last(hw, z) > Tragkraft.grenze(hw, z) else Stil.BRIGHT)
 	for c in leiste.get_children():
 		leiste.remove_child(c)
 		c.queue_free()
@@ -129,6 +133,7 @@ func kaufen() -> void:
 		var id := String(id_)
 		var p := Laden.kaufpreis(hw, id)
 		var unter := LadenSchirm.kurz(id, hw)   # 582: Kurzangabe wie alt (ShopScreen.kt 244), der Langtext erst im Kasten
+		unter.append(Menue.last_je(id))   # Viktor (Chef 11.12., 06:39)
 		if z.anzahl(id) > 0: unter.append(("Im Besitz: " if de else "Owned: ") + str(z.anzahl(id)))
 		reihe(Menue.vorrat_bild(id), Laden.name(id), farbe_ding(id) if z.gold >= p else Stil.DIM, unter, preis_text(p), func(): menge(id, true, 1))
 	if laden.brauen or laden.nur_vorraete: return   # Morwen handelt nur mit Kraeutern und Traenken, Osric nur mit Verbänden (842)
@@ -196,7 +201,7 @@ func stueck_reihe(g: Dictionary, kauf: bool, matt: bool) -> void:
 	var u = Vergleich.von(hw, g).urteil() if hw.kann_tragen(g) else null
 	var bild := Menue.stueck_rahmen(g, 42)
 	if not hw.kann_tragen(g): bild = LadenSchirm.mit_zeichen(bild, 42)
-	reihe(bild, Beute.name(g), farbe_von(g), [Beute.listen_zeile(g)], preis_text(p), func(): stueck(g, kauf), matt, "" if kauf else "g:%d" % int(g["uid"]))
+	reihe(bild, Beute.name(g), farbe_von(g), [Beute.listen_zeile(g), Menue.last_stueck(g)], preis_text(p), func(): stueck(g, kauf), matt, "" if kauf else "g:%d" % int(g["uid"]))
 	if u == 1 or u == -1:
 		var r := inhalt.get_child(inhalt.get_child_count() - 1) as HBoxContainer
 		var pf := Stil.zeile("▲" if u == 1 else "▼", 18, AUF if u == 1 else Stil.WARN)
@@ -249,7 +254,7 @@ func verkaufen() -> void:
 	if verk.is_empty(): zeile(Sprache.u("nothing"), 14, Stil.DIM)
 	for id_ in verk:
 		var id := String(id_)
-		reihe(Menue.vorrat_bild(id), "%s  ×%d" % [Laden.name(id), z.anzahl(id)], farbe_ding(id), LadenSchirm.kurz(id, hw),
+		reihe(Menue.vorrat_bild(id), "%s  ×%d" % [Laden.name(id), z.anzahl(id)], farbe_ding(id), LadenSchirm.kurz(id, hw) + [Menue.last_je(id)],
 			preis_text(Laden.verkaufspreis(hw, id)), func(): menge(id, false, 1), false, "d:" + id)
 	# 491: bei Morwen fehlt nur das Kaufen von Ausruestung; verkaufen geht wie alt (ShopScreen.kt 252 `!(brewing && buying)`)
 	luecke(8)
@@ -303,7 +308,7 @@ func frage_verkauf_mehrere() -> void:
 		return
 	dialog("Verkaufen?" if de else "Sell?", Stil.GOLD,
 		[Stil.zeile(Laden.anzahl_gegenstaende(Menue.stueckzahl(liste), de).to_upper(), 14, Stil.GOLD, 3.0), Stil.txt(Menue.namen_von(liste), 14, Stil.DIM),
-		Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold + summe], 15, Stil.DIM)],
+		Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold + summe], 15, Stil.DIM), Menue.last_aenderung(hw, z, -Menue.last_von_liste(liste))],
 		[[("Verkaufen · " if de else "Sell · ") + preis_text(summe), tu], [abbrechen(), func(): pass]])
 
 # GearIcon ohne Stueck: dunkler Grund, Rand Veil.dim zu 35 %
@@ -513,6 +518,7 @@ func menge_c(id: String, kauf: bool, n: int, most: int, alle := false) -> void:
 		v.add_child(wr)
 		v.add_child(Stil.txt(Sprache.t(Laden.BESITZ) + "%d → %d" % [z.anzahl(id), z.anzahl(id) + (n if kauf else -n)], 14, Spielstaende.ANGABE))
 		v.add_child(Stil.txt("%d %s → %d %s" % [z.gold, Sprache.u("gold"), z.gold - preis if kauf else z.gold + preis, Sprache.u("gold")], 14, Spielstaende.ANGABE))
+		v.add_child(Menue.last_aenderung(hw, z, Tragkraft.last_von(id) * n * (1 if kauf else -1)))   # Viktor (Chef 11.12., 06:37)
 	v.add_child(Spielstaende.linie())
 	var tu := func():
 		if alle and not kauf and n >= 2 and Bedienung.rueckfragen:   # 59e: alles von einem Ding verkaufen fragt noch einmal
@@ -534,6 +540,7 @@ func stueck(g: Dictionary, kauf: bool) -> void:
 	var ok := not kauf or z.gold >= p
 	var zl: Array = stueck_zeilen(g)
 	zl.append(Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold - p if kauf else z.gold + p], 15, Stil.DIM if ok else Spielstaende.mangel()))
+	zl.append(Menue.last_aenderung(hw, z, Tragkraft.last_gear(g) * (1 if kauf else -1)))   # Viktor (Chef 11.12., 06:37)
 	if not ok: zl.append(Stil.txt(Sprache.u("notEnoughGold"), 15, Spielstaende.mangel()))
 	var tu := func():
 		if kauf: sage(laden.kaufe_ausruestung(z, hw, g))
@@ -611,7 +618,13 @@ func _ready_b() -> void:
 	spalte.add_child(Spielstaende.zier())
 	gold_ = Stil.zeile("", 15, Stil.BRIGHT)
 	gold_.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	spalte.add_child(gold_)
+	gold_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	last_ = Stil.zeile("", 15, Stil.BRIGHT)   # Viktor (Chef 11.12., 06:37): die Last links neben dem Gold
+	last_.name = "Last"
+	var kg := HBoxContainer.new()
+	kg.add_child(last_)
+	kg.add_child(gold_)
+	spalte.add_child(kg)
 	spalte.add_child(Stil.luecke(4))
 	leiste = HBoxContainer.new()
 	leiste.add_theme_constant_override("separation", 0)

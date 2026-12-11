@@ -527,6 +527,7 @@ func tasche() -> void:
 		var info := Sprache.t(dd.get("info", ""))
 		var spalte: VBoxContainer = p.get_child(1)   # nach dem Bild
 		for k in LadenSchirm.kurz(String(id), hw): spalte.add_child(Stil.txt(String(k), 13))   # 1663: Wirkung wie im Laden
+		spalte.add_child(Stil.txt(Menue.last_je(String(id)), 13, Stil.DIM))   # Viktor (Chef 11.12., 06:39): Gewicht je Gegenstand
 		if info != "": spalte.add_child(Stil.txt(info, 13, Stil.DIM))
 		inhalt.add_child(p)
 		var sl := "" if Menue.questding(String(id)) else "d:" + String(id)
@@ -542,6 +543,7 @@ func tasche() -> void:
 	for g in dinge:
 		# ▲ besser in allem, ▼ schlechter; nichts, wenn gemischt oder gleich (GearUi.kt upgradeVerdict)
 		var p := ausruestungszeile(g)
+		(p.get_child(1) as VBoxContainer).add_child(Stil.txt(Menue.last_stueck(g), 12, Stil.DIM))   # Viktor (Chef 11.12., 06:39)
 		inhalt.add_child(p)
 		var sl := "" if Menue.einzelstueck(g) else "g:%d" % int(g["uid"])
 		mit_wahl(p, sl, "einzel")
@@ -1262,6 +1264,7 @@ func frage_weg_mehrere() -> void:
 	Spielstaende.frage(self, "Wirklich wegwerfen?" if de else "Really discard?", [
 		Stil.zeile(Laden.anzahl_gegenstaende(Menue.stueckzahl(liste), de).to_upper(), 14, Stil.GOLD, 3.0),
 		Stil.txt(Menue.namen_von(liste), 14, Stil.DIM),
+		Menue.last_aenderung(hw, z, -Menue.last_von_liste(liste)),
 		Stil.txt(("Die Gegenstände sind danach verloren. Beim Händler bekämst du dafür %d Gold." if de else "The items will be gone for good. A trader would pay you %d gold for them.") % Menue.erloes(hw, liste), 15)],
 		"KREUZ", "Wegwerfen" if de else "Discard", Stil.WARN, tu)
 
@@ -1298,6 +1301,7 @@ func frage_weg_menge(id: String, n_: int, alle := false) -> void:
 		ap.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		zl.append(ap)
 		zl.append(Stil.txt(Sprache.t(Laden.BESITZ) + "%d → %d" % [most, most - n], 14, Spielstaende.ANGABE))
+	zl.append(Menue.last_aenderung(hw, z, -Tragkraft.last_von(id) * n))
 	zl.append(Stil.txt(("Weg ist weg. Beim Händler bekämst du dafür %d Gold." if de else "Gone is gone. A trader would pay you %d gold for it.") % (Laden.verkaufspreis(hw, id) * n if Laden.verkaeuflich(id) else 0), 15))
 	h["s"] = Spielstaende.frage(self, "Wirklich wegwerfen?" if de else "Really discard?", zl, "KREUZ",
 		("Wegwerfen ×%d" if de else "Discard ×%d") % n if n > 1 else ("Wegwerfen" if de else "Discard"), Stil.WARN, tu)
@@ -1307,6 +1311,33 @@ func wirf_weg_vorrat(id: String, n: int) -> void:
 	z.weg(id, n)
 	meldung(("%s weggeworfen." if de_() else "%s discarded.") % Laden.mit_anzahl(id, n))
 	baue()
+
+# Viktor (Chef 11.12., 06:37: „hier fehlt mir noch die Last … bei Verkaufen und Kaufen, damit man … beurteilen kann, ob man ein
+# Problem kriegt … ob er endlich wieder ausreichend wenig Gewicht hat“; 06:39: „das Gewicht fehlt auch grundsätzlich bei den Items“):
+# Gewicht je Gegenstand („Last 3“, Vorrat „Last 0,5 je Stück“) und vor jedem Handel und Wegwerfen „Last 41 → 38 / 40“, rot, solange
+# es über der Grenze bleibt oder darüber kommt. Zahlen aus Tragkraft (werte.json „tragkraft“).
+static func zahl(x: float) -> String:
+	var t := str(int(x)) if is_equal_approx(x, roundf(x)) else "%.1f" % x
+	return t.replace(".", ",") if Sprache.aktiv() == "de" else t
+
+static func last_wort() -> String: return "Last" if Sprache.aktiv() == "de" else "Load"
+static func last_je(id: String) -> String:
+	return "%s %s%s" % [Menue.last_wort(), Menue.zahl(Tragkraft.last_von(id)), " je Stück" if Sprache.aktiv() == "de" else " each"]
+static func last_stueck(g: Dictionary) -> String: return "%s %s" % [Menue.last_wort(), Menue.zahl(Tragkraft.last_gear(g))]
+
+static func last_von_liste(liste: Array) -> float:
+	var n := 0.0
+	for e: Dictionary in liste: n += Tragkraft.last_gear(e["ausruestung"]) if e.has("ausruestung") else Tragkraft.last_von(String(e["ding"])) * int(e["anzahl"])
+	return n
+
+## „Last 41 → 38 / 40“; rot, wenn es danach über der Grenze ist
+static func last_aenderung(hw: BrsHeld, z: Zustand, um: float) -> Label:
+	var vor := Tragkraft.last(hw, z)
+	var nach := maxf(0.0, vor + um)
+	var gr := Tragkraft.grenze(hw, z)
+	var l := Stil.txt("%s: %d → %d / %d" % [Menue.last_wort(), ceili(vor - 0.001), ceili(nach - 0.001), gr], 14, ZUSTAND_ROT if nach > gr else Spielstaende.ANGABE)
+	l.name = "LastAenderung"
+	return l
 
 static func zahl_knopf(t: String, tat: Callable, an: bool) -> Control:
 	var l := Stil.zeile(t, 30, Stil.BRIGHT if an else Stil.DIM)

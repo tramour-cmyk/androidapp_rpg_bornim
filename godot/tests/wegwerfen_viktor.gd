@@ -51,6 +51,7 @@ func _lauf() -> void:
 	m.baue()
 	await process_frame
 	pruefe(knopf(m, "Auswaehlen") != null, "Tasche: Knopf Auswählen")
+	pruefe(texte(m).contains(Menue.last_stueck(schwert)) and texte(m).contains(Menue.last_je("potion")), "Tasche: Gewicht je Gegenstand (%s)" % Menue.last_stueck(schwert))
 	pruefe(wahlzeilen(m).is_empty(), "ohne Auswahl keine Kästchen")
 	m.auswahl = true
 	m.baue()
@@ -115,6 +116,13 @@ func _lauf() -> void:
 	l.seite = "verkaufen"; l.baue()
 	await process_frame
 	pruefe(knopf(l, "Auswaehlen") != null, "Laden: Knopf Auswählen auf Verkaufen")
+	# Chef 06:37, 06:39: Last im Laden, Gewicht je Gegenstand
+	var lk := knopf(l, "Last") as Label
+	pruefe(lk != null and lk.text == "Last " + Tragkraft.anzeige(hw, z), "Laden: Last oben (%s)" % [lk.text if lk else ""])
+	pruefe(texte(l).contains(Menue.last_stueck(t1)) and texte(l).contains(Menue.last_je("potion")), "Laden: Gewicht je Gegenstand")
+	var la := Menue.last_aenderung(hw, z, -Tragkraft.last_gear(t1))
+	pruefe(la.text.begins_with("Last: ") and la.text.contains("→"), "Last vorher → nachher (%s)" % la.text)
+	la.free()
 	l.auswahl = true; l.baue()
 	await process_frame
 	var lz := wahlzeilen(l).map(func(h): return String(h.get_meta("wahl")))
