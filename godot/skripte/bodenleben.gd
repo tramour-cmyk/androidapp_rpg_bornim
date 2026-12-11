@@ -2,13 +2,15 @@ class_name BodenLeben
 extends Node3D
 # Wilhelm (11.12.2026, Chef 11.12., 08:09: „eigentlich haben wir einen polierten Teppich, darauf stehen vereinzelt unterschiedliche
 # Grasbüschel und Blumen … Was für Fauna haben wir denn? … können wir das lebendiger gestalten? Frisst es das zu viele FPS weg?“):
-# drei Proben, wie die Gebietskarten draußen lebendiger werden, jede für sich schaltbar, Zahlen in daten/bodenleben.json.
+# drei Teile, wie die Gebietskarten draußen lebendiger werden, jede für sich schaltbar, Zahlen in daten/bodenleben.json.
 #   A Boden: altes Laub, Nadeln, Zweige (tools/godot/waldstreu.py) und Moos fleckweise im Bodenshader, dichter unter den Kronen
-#   B Streu: Kiesel mit Moos, Totholz, Pilzgruppen am Waldrand als je ein MultiMesh (drei Zeichenaufrufe)
+#   B Streu: Kiesel mit Moos, Totholz, Pilzgruppen am Waldrand (nur Wald), Laubhäufchen an Kanten und Moospolster am Mauerfuß
+#      (auch Dorf), je ein MultiMesh
 #   C Leben: Krähen picken auf Wiese und Weg und fliegen auf, wenn der Held kommt (alt MapBirds), fallendes Laub im Wald (alt
 #      WorldScreen drawCritters)
 #   (Chef 11.12., 11:02: A und C in den Testbuild, B nur im Wald, Falter gestrichen)
-# Schalter: Vorgabe „vorgabe“ in den Daten; Umgebung BODENLEBEN (etwa „A“, „AB“) wählt für Proben; Testmenü schaltet aus.
+# Schalter: Vorgabe „vorgabe“ in den Daten; Umgebung BODENLEBEN (etwa „A“, „AB“, „AUS“) wählt für Proben; Testmenü schaltet reihum
+# an, ohne Boden, ohne Streu, ohne Krähen und Laub, aus (Build 320.4: 24/23/24/23/24 Bilder/s, Chef 11.12., 18:51).
 
 const DATEN := "res://daten/bodenleben.json"
 static var _d := {}
@@ -85,6 +87,7 @@ func baue() -> void:
 	if "C" in teile:
 		baue_kraehen()
 		baue_laub()
+	set_process(laub != null or not kraehen.is_empty())   # ohne Krähen und Laub nichts je Bild
 
 # ---------------------------------------------------------------- A Boden
 func baue_boden() -> void:
@@ -220,7 +223,7 @@ func netz_laub() -> ArrayMesh:
 		var mitte := o + b * Vector3(0, -0.002, 0)
 		for j in 10:
 			var p0: Vector3 = rand[j]; var p1: Vector3 = rand[(j + 1) % 10]
-			for v in [mitte, p0, p1, mitte, p1, p0]:   # beide Seiten
+			for v in [mitte, p1, p0]:   # eine Seite reicht (Windung nach oben, sonst dunkel), der Toon-Shader zeichnet ohne Rückseiten-Aussortieren (cull_disabled)
 				st.set_color(c); st.set_normal(Vector3.UP); st.add_vertex(v)
 	return st.commit()
 
@@ -449,6 +452,7 @@ func baue_laub() -> void:
 	q.material = m
 	laub.mesh = q
 	laub.position = Vector3(0, float(f[1]), 0)
+	laub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(laub)
 
 func _process(dt: float) -> void:
@@ -498,7 +502,7 @@ func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 				n.position += kr["weg"] * dt * (2.0 + 4.0 * t) + Vector3.UP * dt * (1.6 + 1.2 * t)
 				leib.rotation.x = -0.25
 				kopf.position = Vector3(0, 0.255, 0.13)
-				var flap := sin(zeit * 22.0) * 0.9
+				var flap := sin(zeit * 22.0 * (0.9 + 0.2 * fposmod(float(kr["ph"]), 1.0)) + float(kr["ph"])) * 0.9   # nie zwei im Gleichtakt (Signatur und Leben)
 				for w in kr["fl"]: (w[0] as Node3D).rotation = Vector3(0, 0, flap * float(w[1]))
 				if t > 3.0:
 					kr["zust"] = "weg"; n.visible = false
