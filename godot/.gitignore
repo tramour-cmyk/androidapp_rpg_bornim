@@ -24,6 +24,7 @@ daten/*
 # Wilhelm 11.12.: Proben Boden und Kleintiere der Gebietskarten (bodenleben.gd), Zahlen und gemalte Waldstreu (tools/godot/waldstreu.py)
 !daten/bodenleben.json
 !daten/waldstreu.bild
+!daten/streu_rausch.bild
 !daten/karte-*.bild
 !daten/land-*.bild
 !daten/ding-*.bild

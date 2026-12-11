@@ -17,7 +17,9 @@ uniform vec3 insel_farbe : source_color = vec3(1.0, 0.66, 0.3);   // Lauf 14: wi
 uniform float insel_kraft = 0.6;   // 348.9 nachts wie alt
 // Wilhelm 11.12. (Probe A, bodenleben.gd): altes Laub, Nadeln, Zweige (waldstreu.bild) und Moos fleckweise auf der Wiese, dichter im
 // Schatten der Kronen (Maske b); 0: wie bisher
-uniform sampler2D streu : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D streu : source_color, filter_linear_mipmap, repeat_enable;   // Build 319.5: ohne anisotrop (am Handy teuer)
+uniform sampler2D streu_rausch : filter_linear_mipmap, repeat_enable;   // gebackene Flecken (tools/godot/streu_rausch.py): r Laub, g Moos, b fein
+uniform float streu_rausch_m = 16.0;
 uniform float streu_k = 0.0;
 uniform float streu_wald = 0.0;    // Grenze verschoben: Wald mehr Streu, Dorf weniger
 uniform float moos_k = 0.0;
@@ -79,12 +81,13 @@ void fragment() {
 	vec3 col = mix(g * (1.0 - 0.22 * verge) + vec3(0.03, 0.02, 0.0) * verge, e, earth);
 	if (streu_k > 0.0) {
 		float unter = smoothstep(0.05, 0.45, m.b);
-		float sn = vnoise(p * 0.55 + 7.3) * 0.55 + vnoise(p * 1.7 + 2.1) * 0.3 + vnoise(p * 4.3) * 0.15;   // Chef 11.12., 11:02: Flecken feiner
+		vec3 rs = texture(streu_rausch, p / streu_rausch_m).rgb;   // Build 319.5: Flecken gebacken statt sechsmal Rauschen je Bildpunkt
+		float sn = rs.r;   // Chef 11.12., 11:02: Flecken feiner
 		float s = smoothstep(0.44, 0.74, sn + unter * 0.3 + streu_wald) * streu_k * (1.0 - 0.7 * earth) * (1.0 - verge * 0.5);
 		col = mix(col, texture(streu, p / streu_m).rgb, s);
-		float mn = vnoise(p * 1.2 + 13.0) * 0.65 + vnoise(p * 3.6 + 5.0) * 0.35;
+		float mn = rs.g;
 		float mo = smoothstep(0.54, 0.8, mn + unter * 0.15) * moos_k * (1.0 - earth) * (1.0 - s * 0.6);
-		col = mix(col, moos_farbe * (0.6 + 0.6 * vnoise(p * 7.0)) * (1.0 - 0.35 * m.b), mo);
+		col = mix(col, moos_farbe * (0.6 + 0.6 * rs.b) * (1.0 - 0.35 * m.b), mo);
 	}
 	float cl = dot(c, vec3(0.33));
 	float cob = smoothstep(0.42, 0.58, m.g + (cl - 0.3) * 0.5);

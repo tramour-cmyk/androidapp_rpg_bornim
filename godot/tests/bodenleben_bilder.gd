@@ -3,7 +3,7 @@ extends SceneTree
 # Kosten: Zeichenaufrufe, Dreiecke, mittlere Bildzeit über die letzten Bilder (am Rechner nur als Verhältnis brauchbar).
 # Variante über die Umgebung BODENLEBEN (AUS = ohne Bodenleben, leer = Vorgabe der Daten). Aufruf:
 #   BODENLEBEN=AB godot --path . --rendering-method mobile -s res://tests/bodenleben_bilder.gd -- --bild=<datei.png> --ort=forest
-#     --kachel=9,29 --blick=UP [--nacht] [--messen=20] [--warten=40]
+#     --kachel=9,29 --blick=UP [--nacht] [--messen=20] [--warten=40] [--zoom=10.2]
 
 func _initialize() -> void:
 	_lauf.call_deferred()
@@ -15,6 +15,7 @@ func _lauf() -> void:
 		if s == "--nacht": nacht = true
 		elif s.begins_with("--") and s.contains("="):
 			a[s.substr(2, s.find("=") - 2)] = s.substr(s.find("=") + 1)
+	if a.has("zoom"): Kamera.test_kacheln = float(a["zoom"])   # weiteste Sicht wie Fingerzoom ganz heraus (10,2 Kacheln)
 	var spiel = load("res://spiel.tscn").instantiate()
 	root.add_child(spiel)
 	for i in 5: await process_frame

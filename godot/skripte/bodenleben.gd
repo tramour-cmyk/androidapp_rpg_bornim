@@ -13,6 +13,7 @@ extends Node3D
 const DATEN := "res://daten/bodenleben.json"
 static var _d := {}
 static var _streu: ImageTexture
+static var _rausch: ImageTexture
 
 var gebiet: Gebiet
 var teile := ""
@@ -22,14 +23,31 @@ var laub: CPUParticles3D
 var zeit := 0.0
 var zufall := RandomNumberGenerator.new()
 
-static var ein := true   # Testmenü Welt „Bodenleben“ (aus = alles wie vor dem 11.12.), gilt ab dem nächsten Ortswechsel
+static var ein := true   # Testmenü Welt „Bodenleben“ (aus = alles wie vor dem 11.12.), gilt gleich am Ort
+# Build 319.5 (Chef: 22/23 Bilder/s aus, 20/21 an): das Testmenü schaltet reihum Teile weg, damit das Handy zeigt, was kostet
+const STUFEN := [["", "an", "on"], ["A", "ohne Boden", "no ground"], ["B", "ohne Streu", "no litter"], ["C", "ohne Krähen und Laub", "no crows, leaves"]]
+static var ohne := 0     # Stufe, solange ein: welcher Teil fehlt
 
 ## welche Teile gebaut werden: Umgebung BODENLEBEN für Proben am Rechner, sonst die Vorgabe der Daten, wenn der Schalter an ist
 static func schalter() -> String:
 	var e := OS.get_environment("BODENLEBEN").to_upper()
 	if e == "AUS": return ""   # Proben am Rechner: Stand ohne Bodenleben
 	if e != "": return e
-	return String(daten().get("vorgabe", "")).to_upper() if ein else ""
+	if not ein: return ""
+	var v := String(daten().get("vorgabe", "")).to_upper()
+	var weg: String = STUFEN[ohne % STUFEN.size()][0]
+	return v.replace(weg, "") if weg != "" else v
+
+## Testmenü: reihum an, ohne Boden, ohne Streu, ohne Krähen, aus
+static func weiter() -> void:
+	if not ein:
+		ein = true; ohne = 0
+	elif ohne + 1 < STUFEN.size(): ohne += 1
+	else: ein = false
+
+static func name_stufe(de: bool) -> String:
+	if not ein: return "aus" if de else "off"
+	return STUFEN[ohne % STUFEN.size()][1 if de else 2]
 
 static func daten() -> Dictionary:
 	if _d.is_empty() and FileAccess.file_exists(DATEN):
@@ -77,7 +95,14 @@ func baue_boden() -> void:
 		if img.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/waldstreu.bild")) != OK: return
 		img.generate_mipmaps()
 		_streu = ImageTexture.create_from_image(img)
+	if _rausch == null:
+		var img := Image.new()
+		if img.load_png_from_buffer(FileAccess.get_file_as_bytes("res://daten/streu_rausch.bild")) != OK: return
+		img.generate_mipmaps()
+		_rausch = ImageTexture.create_from_image(img)
 	m.set_shader_parameter("streu", _streu)
+	m.set_shader_parameter("streu_rausch", _rausch)
+	m.set_shader_parameter("streu_rausch_m", float(daten()["a"]["rausch_m"]))
 	m.set_shader_parameter("streu_m", float(daten()["a"]["bild_m"]))
 	m.set_shader_parameter("streu_k", float(_wert("a", "streu", 0.0)))
 	m.set_shader_parameter("streu_wald", float(_wert("a", "streu_wald", 0.0)))

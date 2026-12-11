@@ -8,6 +8,7 @@
   ],
   "a": {
     "bild_m": 1.7,
+    "rausch_m": 16.0,
     "streu": {
       "village": 0.4,
       "forest": 1.0,
