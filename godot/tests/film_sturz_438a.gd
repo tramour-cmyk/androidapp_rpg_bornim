@@ -83,6 +83,29 @@ func _run() -> void:
 		var ziel := Vector2(kf.base_off.x + (hp.x - soll.x) * pp, kf.base_off.y - (hp.y - soll.y) * pp)
 		kf.base_off = kf.base_off.lerp(ziel, 0.08)
 		cam.frustum_offset = kf.base_off
+		# Bericht wie biss_2071: steckt ein Beißer im Biss in der Klinge eines Menschen, steht das Bild im Protokoll (zum Wiederfinden)
+		for bz in kf.figures.values():
+			if bz.fighter.monster == null or not bz.visible or bz.down or bz.anim == null or not String(bz.anim.current_animation).contains("iss"):
+				continue
+			for mz in kf.figures.values():
+				if mz.fighter.monster != null or not mz.visible or mz.down:
+					continue
+				for ge in mz.traegt():
+					if ["shield", "bow", "staff"].any(func(w: String) -> bool: return String(ge[2]).to_lower().contains(w)):
+						continue
+					var kinv: Transform3D = (ge[0] as Transform3D).affine_inverse()
+					var kbox: AABB = ge[1]
+					var ksc: float = absf((ge[0] as Transform3D).basis.get_scale().x)
+					var ktief := -INF
+					for kp in bz.kapseln():
+						for kj in 5:
+							var kq: Vector3 = kinv * (kp[0] as Vector3).lerp(kp[1], kj / 4.0)
+							var kdx := maxf(kbox.position.x - kq.x, kq.x - kbox.end.x)
+							var kdy := maxf(kbox.position.y - kq.y, kq.y - kbox.end.y)
+							var kdz := maxf(kbox.position.z - kq.z, kq.z - kbox.end.z)
+							ktief = maxf(ktief, kp[2] - (maxf(kdx, maxf(kdy, kdz)) if kdx <= 0 and kdy <= 0 and kdz <= 0 else Vector3(maxf(kdx, 0), maxf(kdy, 0), maxf(kdz, 0)).length()) * ksc)
+					if ktief > 0.03:
+						print("FILM Klinge Bild %d: %s im Biss %.3f m in %s von %s (%s)" % [Engine.get_frames_drawn() - start, bz.fighter.id, ktief, ge[2], mz.fighter.id, mz.anim.assigned_animation])
 		var liegt: bool = held.liegt_lage != ""
 		if liegt and not lag:
 			lag = true
