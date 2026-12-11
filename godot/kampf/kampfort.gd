@@ -1771,12 +1771,14 @@ func _play_say(e: Dictionary) -> void:
 			var wt: Array = figures[actor].ebene_wehr if art in ["nah", "sprung"] and figures.has(actor) else []
 			if wt.size() >= 2 and String(wt[0]) != "" and e.hp[id] > 0 and figures[id].blockt():
 				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
+			if OS.get_environment("SCHAU_FEHL") != "" and target == id:
+				print("TREFFER %s -> %s: %d Schaden%s, Bild %d + %d ms" % [actor, id, was - e.hp[id], ", Streifer" if bool(e.get("streif", false)) else "", Engine.get_frames_drawn(), lands])
 			figures[id].hurt(lands, e.hp[id] <= 0, (was - e.hp[id]) * 4 >= mx, art,
 					(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF)     # 2071: das Zittern nie zum Angreifer
 		elif target == id and _missed(e) and across and _fehl_art(actor) == "daneben":
 			# 438a (Chef 11.12., 10:56): daneben ohne Abwehr, das Ziel bleibt stehen, der Angriff endet vor ihm (ebene.gd vorstoss „frei“)
 			if OS.get_environment("SCHAU_FEHL") != "":
-				print("FEHLWURF %s -> %s: daneben" % [actor, id])
+				print("FEHLWURF %s -> %s: daneben, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across and figures[id].blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":     # 949: perfekter Ring weicht aus; 438a: wer nach der Regel ausweicht, pariert nicht
 			# 406.2: gelungene Abwehr nach der Seite des Angreifers, gegen tiefe Gegner tief
 			var af = figures.get(actor)
@@ -1786,12 +1788,12 @@ func _play_say(e: Dictionary) -> void:
 			var wd: Array = af.ebene_wehr if af != null else []     # 438a: die Abwehr, deren Schild den Angriff nach der Ebene fängt
 			figures[id].abwehr(lands, art, von, true, af != null and af.niedrig(), String(wd[1]) if wd.size() >= 2 else "", af.vorstoss_ab_ms if af != null else -1)
 			if OS.get_environment("SCHAU_FEHL") != "":
-				print("FEHLWURF %s -> %s: Abwehr" % [actor, id])
+				print("FEHLWURF %s -> %s: Abwehr, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across:
 			# 438 (Prüfer Film r2: Klinge durch Wolf 2 ohne Treffer): wer ausweicht, ist schon weg, wenn der Hieb ankommt
 			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
-				print("FEHLWURF %s -> %s: Ausweichen" % [actor, id])
+				print("FEHLWURF %s -> %s: Ausweichen, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx)
 	# 249 (wie im alten MARS, SkirmishScreen.kt): beim Aufschlag rückt ein kritischer oder tödlicher Schlag die Szene heran
 	# und ruckt sie in Schlagrichtung; ein Hieb, Biss oder Schuss, der trifft, lässt Blut spritzen, weg vom Schlagenden
