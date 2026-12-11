@@ -2110,10 +2110,17 @@ const DAMEN := ["lyra"]
 # vierte Ruhebewegung, sonst umsehen
 const RUHE_JE := {"aldric": ["Stehen_2", "Gesten"], "rowena": ["Ruhe_Tresen", "Gesten"], "osric": ["Ruhe_Greifen", "Stehen_2"],
 	"jorin": ["Stehen_2"], "thessa": ["Ruhe_Tresen", "Gesten", "Ruhe_Greifen"], "borin": ["Ruhe_Trinken"],
-	"garrick": ["Stehen_2", "Ruhe_Greifen", "Ruhe_Trinken"], "morwen": ["Ruhe_Greifen"], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen"],
+	"garrick": ["Stehen_2", "Stehen_2", "Hocken", "Ruhe_Greifen", "Ruhe_Trinken"], "morwen": ["Ruhe_Greifen"], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen"],
 	"pim": ["Ruhe_Greifen", "Gesten", "Stehen_2"], "bram": ["Ruhe_Greifen", "Ruhe_Trinken"], "liska": ["Gesten"]}
+# 11.12. (Chef 06:29, Garrick „genau eine Bewegung“; alt MapFolk.kt squatAt): Garrick spaeht oefter, hockt am Feuer (Hocken als Folge,
+# daten/ruhe.json), nachts sitzt er am Boden (ruhe_nacht_von)
 static func ruhe_von(id: String) -> Array:
 	return ["Stehen"] + RUHE_JE.get(id, Gebiet.RUHE.slice(1))
+
+# 11.12.: Ruhebewegungen nachts (daten/ruhe.json „nacht“), ohne Eintrag wie tags
+static func ruhe_nacht_von(id: String) -> Array:
+	var n: Array = Leute.ruhe_daten().get("nacht", {}).get(id, [])
+	return ["Stehen"] + n if not n.is_empty() else ruhe_von(id)
 
 static func person(id: String, mats: Array) -> Node3D:
 	var mo := person_modell(id)

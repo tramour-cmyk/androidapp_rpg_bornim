@@ -44,6 +44,9 @@ var pause := "Stehen"                  # Dorftiere: Stehen oder Fressen in der P
 var zufall := RandomNumberGenerator.new()
 var ruhe_bis := -1.0                   # 397: Wechsel der Ruhebewegung (Gebiet.ruhe_naechste), nur bei pause Stehen
 var ruhe_liste: Array = Gebiet.RUHE     # 1044 zurueck: eigene Ruhebewegungen je Person (HeldFigur.ruhe_von)
+var ruhe_nacht: Array = Gebiet.RUHE     # 11.12.: nachts (HeldFigur.ruhe_nacht_von, daten/ruhe.json)
+var ruhe_folge: Array = []              # 11.12.: was von einer Folge (Hocken, Bodensitz) noch kommt, je [Bewegung, Dauer s]
+var ruhe_raus := ""                     # 11.12.: Aufstehen der laufenden Folge (Bodensitz_raus), wenn der Held stoert
 var streifen_n := 0                    # Kacheln um heim (alt wander; mit Tagesplan der des Orts)
 var drinnen := false                   # 390 (5la): an der Tuer fuer die Nacht hineingegangen: nicht zu sehen, nicht im Weg
 static var uhr := Callable()           # 390: Minute des Tages (spiel.gd, Zustand.minuten)
@@ -490,6 +493,7 @@ func baue_kauf(info_datei: String) -> bool:
 	add_child(modell)
 	anim = modell.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	ruhe_liste = HeldFigur.ruhe_von(String(daten.get("person", daten["id"])))   # 1044 zurueck
+	ruhe_nacht = HeldFigur.ruhe_nacht_von(String(daten.get("person", daten["id"])))   # 11.12.
 	wende_kurve = kauf_wende(anim)   # 1040.1
 	gang = float(modell.get_meta("gehen_m_je_s", HeldFigur.TAKT_GEHEN))
 	var alt := 1.08
@@ -718,12 +722,18 @@ func _process(dt: float) -> void:
 				taetig_klang(pause)   # Liska redet weiter
 	# 11.12. (Chef 06:29: Garrick „die ganze Zeit die Hand an seinen Kopf … Nonstop“): seit 1044 kommen Ruhebewegungen ohne „Stehen“
 	# im Namen (Ruhe_Trinken, Ruhe_Greifen, Gesten …); die Bedingung kannte nur „Stehen*“, wer eine davon zog, blieb fuer immer darin
-	elif anim and (pause.begins_with("Stehen") or ruhe_liste.has(pause)):   # 397
+	elif anim and (pause.begins_with("Stehen") or ruhe_liste.has(pause) or ruhe_nacht.has(pause) or ruhe_teil(pause)):   # 397
 		if ruhe_bis < 0.0: ruhe_bis = anim.get_animation("Stehen").length * zufall.randi_range(2, 4)
 		ruhe_bis -= dt
 		if ruhe_bis <= 0.0:
-			var r := Gebiet.ruhe_naechste(anim, pause, zufall, ruhe_liste)
-			pause = r[0]; ruhe_bis = float(r[1])
+			if not ruhe_folge.is_empty():   # 11.12.: naechster Teil der Folge (Schleife, Aufstehen)
+				var f: Array = ruhe_folge.pop_front()
+				pause = f[0]; ruhe_bis = float(f[1])
+				if ruhe_folge.is_empty(): ruhe_raus = ""
+			else:
+				var r := Gebiet.ruhe_naechste(anim, pause, zufall, ruhe_nacht if nachts() else ruhe_liste)
+				pause = r[0]; ruhe_bis = float(r[1])
+				folge_an()
 	stehen(dt)
 	if ziel.x >= 0: return
 	tempo_jetzt = 0.0
@@ -735,8 +745,76 @@ func _process(dt: float) -> void:
 	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
 	if not taetig.is_empty() and not taetig.has("runde") and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
 	if anim and anim.current_animation != soll_anim and wende == "":
-		anim.play(soll_anim, Held.ueberblendung(anim.current_animation, false))
+		anim.play(soll_anim, ruhe_blende(anim.current_animation, soll_anim))
 		anim.speed_scale = 1.0
+
+# 11.12. (Chef 06:29, Garrick; alt MapFolk.kt squatAt): Ruhe-Folgen aus daten/ruhe.json. Zieht ruhe_naechste eine Folge (Hocken,
+# Bodensitz), kommt erst „rein“, dann die Schleife (schleifen von, bis), dann „raus“; danach wieder Stehen
+static var _ruhe := {}
+static func ruhe_daten() -> Dictionary:
+	if _ruhe.is_empty() and FileAccess.file_exists("res://daten/ruhe.json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/ruhe.json"))
+		if j is Dictionary: _ruhe = j
+	return _ruhe
+
+func nachts() -> bool:
+	return nacht_k >= float(ruhe_daten().get("nacht_ab", 0.5))
+
+## Teil einer Folge (rein, raus) zaehlt zur Ruhe
+func ruhe_teil(n: String) -> bool:
+	for f in ruhe_daten().get("folgen", {}).values():
+		if String(f.get("rein", "")) == n or String(f.get("raus", "")) == n: return true
+	return false
+
+func folge_an() -> void:
+	var f: Dictionary = ruhe_daten().get("folgen", {}).get(pause, {})
+	if f.is_empty(): return
+	if schaut or zugewandt_bis > 0:   # der Held steht bei ihm: nicht hinhocken oder hinsetzen
+		pause = "Stehen"
+		ruhe_bis = anim.get_animation("Stehen").length * zufall.randi_range(2, 4)
+		return
+	var sch: Array = f.get("schleifen_nacht" if nachts() and f.has("schleifen_nacht") else "schleifen", [1, 1])
+	var lang := anim.get_animation(pause).length * zufall.randi_range(int(sch[0]), int(sch[1]))
+	var rein := String(f.get("rein", ""))
+	var raus := String(f.get("raus", ""))
+	ruhe_folge.clear()
+	ruhe_raus = ""
+	if rein != "" and anim.has_animation(rein):
+		ruhe_folge.append([pause, lang])
+		pause = rein
+		ruhe_bis = anim.get_animation(rein).length
+	else:
+		ruhe_bis = lang
+	if raus != "" and anim.has_animation(raus):
+		ruhe_folge.append([raus, anim.get_animation(raus).length])
+		ruhe_raus = raus
+
+## Ueberblendung in eine Folge und aus ihr heraus (daten/ruhe.json blende), sonst wie Held
+func ruhe_blende(von: String, nach: String) -> float:
+	var fo: Dictionary = ruhe_daten().get("folgen", {})
+	for n in [von, nach]:
+		for k in fo:
+			if (k == n or String(fo[k].get("rein", "")) == n or String(fo[k].get("raus", "")) == n) and fo[k].has("blende"):
+				return float(fo[k]["blende"])
+	return Held.ueberblendung(von, false)
+
+## der Held stoert (schaut her, spricht): wer hockt oder sitzt, steht auf; aus einer Folge mit „raus“ ueber diese, sonst gleich Stehen.
+## sofort (ein Tier kommt, alt „he starts up“): gleich ins Stehen, ohne „raus“
+func ruhe_aufstehen(sofort := false) -> void:
+	if sofort and (ruhe_teil(pause) or ruhe_daten().get("folgen", {}).has(pause)):
+		pause = "Stehen"
+		ruhe_bis = -1.0
+		ruhe_folge.clear()
+		ruhe_raus = ""
+	elif ruhe_raus != "" and pause != ruhe_raus:
+		pause = ruhe_raus
+		ruhe_bis = anim.get_animation(ruhe_raus).length
+		ruhe_folge.clear()
+		ruhe_raus = ""
+	elif ruhe_daten().get("folgen", {}).has(pause):
+		pause = "Stehen"
+		ruhe_bis = -1.0
+		ruhe_folge.clear()
 
 # 531: Garrick wehrt am Schutzort ein Tier mit der Fackel ab (herde.gd abgewehrt, abwehr.gd); so lange steht er und schaut zum Tier
 var abwehr: Abwehr
@@ -747,6 +825,7 @@ func wehre_ab(wo: Vector3) -> void:
 		abwehr = Abwehr.baue(sk, self)
 		abwehr.nacht_k = nacht_k
 	if abwehr.laeuft(): return
+	ruhe_aufstehen(true)   # 11.12.: hockt oder sitzt er, springt er auf
 	# 531 Film: das Feuer liegt eine Kachel in seiner Blickrichtung (Story.kt: Garrick links vom Feuer, Blick RECHTS)
 	var k := (karte.kachel_pos(Vector2i(1, 0)) - karte.kachel_pos(Vector2i(0, 0))).length()
 	abwehr.los(wo, global_position + Vector3(sin(blick), 0, cos(blick)) * k)
@@ -776,7 +855,9 @@ func stehen(dt: float) -> void:
 			ruhe_bis = -1.0   # die Ruhebewegung beginnt neu
 	else:
 		if s:
-			if not schaut: blick_vorher = blick
+			if not schaut:
+				blick_vorher = blick
+				ruhe_aufstehen()   # 11.12.: wer hockt oder sitzt, steht auf
 			schaut = true
 			blick = atan2(held.global_position.x - global_position.x, held.global_position.z - global_position.z)
 		elif schaut:
@@ -1208,6 +1289,7 @@ func schaut_her(dt: float) -> bool:
 # 416.8: dem Helden zuwenden (spiel.gd sprich)
 func wende_zu() -> void:
 	if zugewandt_bis == 0 and not schaut: blick_vorher = blick
+	if anim: ruhe_aufstehen()   # 11.12.
 	zugewandt_bis = Time.get_ticks_msec() + int(ZUGEWANDT * 1000)
 
 # dreht a hoechstens um schritt auf b zu (feste Rate statt lerp: grosse Wenden dauern laenger, kleine bleiben weich)

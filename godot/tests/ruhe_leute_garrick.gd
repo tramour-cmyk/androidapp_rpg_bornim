@@ -11,6 +11,8 @@ const DAUER := 180.0   # s Spielzeit je Ort
 
 var spiel
 var fehler := 0
+var nacht := false
+var gesehen := {}
 
 func _initialize() -> void:
 	_lauf.call_deferred()
@@ -24,6 +26,15 @@ func _lauf() -> void:
 	spiel.zustand.minuten = 10 * 60
 	for o in ORTE:
 		await ort(String(o[0]), o[1])
+	# 11.12. nachts: Garrick sitzt auch am Boden (daten/ruhe.json nacht)
+	spiel.licht.umschalten()
+	spiel.zustand.minuten = 23 * 60
+	nacht = true
+	await ort("forest", Vector2i(10, 10))
+	for n in ["Hocken", "Stehen_2"]:
+		if not gesehen.has("forest/garrick/" + n): fehler += 1; print("FEHLER garrick tags ohne %s" % n)
+	for n in ["Bodensitz_rein", "Bodensitz", "Bodensitz_raus"]:
+		if not gesehen.has("forest-nacht/garrick/" + n): fehler += 1; print("FEHLER garrick nachts ohne %s" % n)
 	print("RUHELEUTE %d Fehler" % fehler)
 	quit(1 if fehler else 0)
 
@@ -50,15 +61,22 @@ func ort(id: String, t: Vector2i) -> void:
 	for l in leute:
 		var pid := String(l.daten.get("person", l.daten.get("id", "")))
 		var fo: Array = folge[l]
-		print("RUHE %s/%s: %s" % [id, pid, " ".join(PackedStringArray(fo.map(func(e): return "%s %.1f" % [e[0], e[1]])))])
+		for e in fo: gesehen["%s%s/%s/%s" % [id, "-nacht" if nacht else "", pid, e[0]]] = true
+		print("RUHE %s%s/%s: %s" % [id, "-nacht" if nacht else "", pid, " ".join(PackedStringArray(fo.map(func(e): return "%s %.1f" % [e[0], e[1]])))])
 		for i in fo.size():
 			var n := String(fo[i][0])
 			if n == "Stehen" or not l.anim.has_animation(n) or i == fo.size() - 1: continue
-			var soll: float = l.anim.get_animation(n).length
+			var soll: float = l.anim.get_animation(n).length * folge_mal(n)
 			if float(fo[i][1]) > soll * 2.0 + 1.0:
 				fehler += 1
 				print("FEHLER %s: %s %.1f s statt %.1f s (haengt fest)" % [pid, n, fo[i][1], soll])
 		var letzt: Array = fo[fo.size() - 1] if not fo.is_empty() else ["", 0.0]
-		if letzt[0] != "Stehen" and l.anim.has_animation(String(letzt[0])) and float(letzt[1]) > l.anim.get_animation(String(letzt[0])).length * 2.0 + 1.0:
+		if letzt[0] != "Stehen" and l.anim.has_animation(String(letzt[0])) and float(letzt[1]) > l.anim.get_animation(String(letzt[0])).length * folge_mal(String(letzt[0])) * 2.0 + 1.0:
 			fehler += 1
 			print("FEHLER %s: endet in %s seit %.1f s (haengt fest)" % [pid, letzt[0], letzt[1]])
+
+## Folgen (daten/ruhe.json) laufen ihre Schleife mehrmals: hoechstens so oft
+func folge_mal(n: String) -> float:
+	var f: Dictionary = Leute.ruhe_daten().get("folgen", {}).get(n, {})
+	if f.is_empty(): return 1.0
+	return maxf(float(f.get("schleifen", [1, 1])[1]), float(f.get("schleifen_nacht", [1, 1])[1]))
