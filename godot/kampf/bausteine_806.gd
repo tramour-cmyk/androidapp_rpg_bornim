@@ -129,6 +129,11 @@ func _beginne() -> void:
 	var alle_aus: Array = schritte.slice(1).map(func(s): return s[2])
 	schritte.append(["alles aus", func(): for c in alle_an: c.call(), func(): for c in alle_aus: c.call()])
 	zeilen = ["Kampf messen (806, %s, ohne Bildgrenze): Bild / Grafik (GPU) / Zeichnen (CPU) in ms" % Messung.kampf_wo]
+	# Richard 11.12. (A56 Build 320: Bild überall 33 ms trotz max_fps 0): was wirklich gilt, Bildschirmtakt und Android-Taktung (Swappy)
+	zeilen.append("Takt jetzt: max_fps %d, VSync %d (0 aus, 1 an), Bildschirm %.0f Hz, Swappy an %s, Art %s" % [Engine.max_fps,
+		DisplayServer.window_get_vsync_mode(), DisplayServer.screen_get_refresh_rate(),
+		str(ProjectSettings.get_setting("display/window/frame_pacing/android/enable_frame_pacing", "–")),
+		str(ProjectSettings.get_setting("display/window/frame_pacing/android/swappy_mode", "–"))])
 	_weiter()
 
 

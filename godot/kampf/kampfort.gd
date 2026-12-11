@@ -243,6 +243,10 @@ func _ready() -> void:
 	_umriss_messen.call_deferred()
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
+	# Richard 11.12. (A56 Build 320: ohne ferne Kulisse +0 ms, ohne ferne Bäume −11 ms): vorher wurde vor _fit_camera getrennt, der Wald
+	# rückte danach um d0 nach hinten; so kamen nur Dreiecke ab etwa 40 m ins Bild (tests/fern_zaehlen.gd)
+	if _fern_wurzel != null and _fernen.is_empty():
+		_ferne_abtrennen(_fern_wurzel)
 	_kulisse_backen.call_deferred()
 	ui.refresh()
 	# 402: die Blende vor dem Kampf wie alt (progress „blende“: aus der Welt, nicht in Proben und Tests)
@@ -515,7 +519,7 @@ func _build_forest() -> void:
 			for mi in n.find_children("*" if OS.get_environment("ALT_806") == "" else "Rahmen*", "MeshInstance3D", true, false):     # ALT_806=1: wie vorher (Vergleichsbild)
 				(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			forest.add_child(n)
-			_ferne_abtrennen(n)
+			_fern_wurzel = n     # getrennt wird erst nach _fit_camera, wenn der Wald an seinem Platz steht
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(140, 140)
@@ -584,6 +588,7 @@ func _schacht_licht(fx: Node3D) -> void:
 const KULISSE_EBENE := 1 << 19
 const SONNE_EBENE := 1 << 18
 var _fernen: Array[MeshInstance3D] = []
+var _fern_wurzel: Node = null
 var _kulisse: MeshInstance3D = null
 var _kulisse_sv: SubViewport = null
 var _kulisse_stand := Vector4.ZERO     # gerechnet für: Linsengröße, Versatz x, y, Augenhöhe
@@ -601,7 +606,7 @@ func _ferne_abtrennen(wurzel: Node) -> void:
 		if not mi.mesh is ArrayMesh:
 			continue
 		var alt := mi.mesh as ArrayMesh
-		var welt := mi.global_transform
+		var welt := cam.global_transform.affine_inverse() * mi.global_transform     # Tiefe ab der Kamera
 		var nah := ArrayMesh.new()
 		var fern := ArrayMesh.new()
 		var nah_stoffe: Array[Material] = []

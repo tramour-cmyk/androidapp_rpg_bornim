@@ -363,7 +363,8 @@ func _process(_dt: float) -> void:
 	overlay.queue_redraw()
 	# Kampf lesbar (E2, Chef 08.12., 16:24 über Sokrates; unten wie jedes Erklärfenster, Chef 08.12., 17:2x): im ersten Kampf mit
 	# Kerben, sobald der Held wählt, einmal je Spielstand die Erklärung; sie bleibt, bis ein Tipp sie schließt
-	if kerbe != null and not kampfort.flaggen.has(HINWEIS_KERBEN) and kerbe.waehlender() != null and kerbe.text("erster_kampf") != "":
+	# Richard 11.12. (A56 Build 320: Messliste und Erklärung übereinander unlesbar): im Kampf mit „Kampf messen“ kommt die Erklärung erst im nächsten Kampf
+	if kerbe != null and not kampfort.flaggen.has(HINWEIS_KERBEN) and not kampfort.has_node("Bausteine806") and kerbe.waehlender() != null and kerbe.text("erster_kampf") != "":
 		kampfort.flaggen[HINWEIS_KERBEN] = true
 		show_tip(kerbe.text("erster_kampf"), true)
 	if kerbe != null and log_area != null:     # Kampf lesbar: die Planzeilen folgen jedem Tipp am Daumen
