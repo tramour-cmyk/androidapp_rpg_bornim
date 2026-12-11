@@ -420,7 +420,7 @@ func _hinein(f: Figur, t: Figur, a: Dictionary, d: Vector2, kontakt: float) -> f
 	var voll := float(a["reichweite"]) * 0.5
 	var V: Dictionary = W().get("vorstoss", {})
 	var angriffe: Dictionary = f.form.get("angriffe", {})
-	if f.setzt_ab or V.is_empty() or angriffe.is_empty():
+	if _stoesst(f) or V.is_empty() or angriffe.is_empty():
 		return voll
 	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (t.form.get("glieder", []) as Array), t.p, _bild_blick(t))
 	if leib_t.is_empty():
@@ -465,7 +465,7 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
 	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
-	var bis_platz := not f.setzt_ab and platz != Vector2.INF
+	var bis_platz := not _stoesst(f) and platz != Vector2.INF
 	while rest > 0 and (not trifft(f, a, t) or (bis_platz and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]))):
 		var h := schritt(f, ziel, "heranruecken", zum, false, t)
 		if h == "":
@@ -612,12 +612,12 @@ func _bild_blick(f: Figur) -> float:
 ## Blickrichtung, [Treffer, daneben]: so weit rückt er im Angriff vor, bis seine Spitze (Klinge, Zähne) arena.vorstoss „tief“ im
 ## Körper des Ziels ist (daneben: „daneben“ davor); von dort so weit zurück, bis sein Leib „luft“ vor Körper, Schild und (beim Biss)
 ## Waffe des Ziels bleibt und die Spitze „luft“ vor Schild und Waffe; nie in andere Figuren, der eigene Punkt bleibt vor dem Umriss
-## des Ziels, höchstens max_m. Wer sich nicht absetzt (Untote, Krogg), stößt nicht vor. Der Punkt der Figur bleibt.
+## des Ziels, höchstens max_m. Wer sich nicht absetzt und nicht beißt (Skelett, Wiedergänger, Krogg), stößt nicht vor (_stoesst). Der Punkt der Figur bleibt.
 ## Schild und Waffe des Ziels in der Haltung „abwehr“ (wer einen Schild führt, stößt ihn vor), sonst „kampf“
 func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	var out := {}
 	var V: Dictionary = W().get("vorstoss", {})
-	if V.is_empty() or not f.setzt_ab:
+	if V.is_empty() or not _stoesst(f):
 		return out
 	var fb := f.blick if is_nan(blick) else blick     # [blick]: mit diesem Blick statt dem der Figur (schlag: ihr Blick in den Regeln bleibt)
 	var tb := _bild_blick(t)
@@ -693,6 +693,21 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	if not namen.is_empty() and not out.is_empty():
 		out["wehr"] = wahl
 	return out
+
+
+## stößt [f] im Angriff vor? Wer sich absetzt, und (438a, Sokrates 11.12., 10:50: „Er stößt im Biss vor wie jedes andere Tier“) wer
+## beißt, auch wenn er sich nie absetzt (Grabhund: seine Schnauze käme sonst nur mit überlappenden Umrissen an den Körper)
+func _stoesst(f: Figur) -> bool:
+	if f.setzt_ab:
+		return true
+	# aus (werte.json arena.vorstoss.sture_beisser false), solange wege_15894 „stur“ den Rückweg aus dem Vorstoß als Zurückweichen
+	# eines Untoten zählt (GRABHUNDE 2 Befunde); die Teständerung braucht das Wort des Chefs
+	if not bool(W().get("vorstoss", {}).get("sture_beisser", false)):
+		return false
+	for hn: String in (f.form.get("angriffe", {}) as Dictionary):
+		if bool(f.form["angriffe"][hn].get("biss", false)):
+			return true
+	return false
 
 
 ## 438a: reihum durch die Abwehrbewegungen je Ziel (vorstoss)
