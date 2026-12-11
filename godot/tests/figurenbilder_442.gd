@@ -6,6 +6,9 @@ extends SceneTree
 #     --rendering-method mobile --path . --resolution 1080x2340 -s res://tests/figurenbilder_442.gd -- --aus=<ordner> [--nur=pim,huhn]
 var aus := "/tmp"
 var nur: PackedStringArray = []
+var zuerst := {}     # --ort=lyra:temple: diesen Ort zuerst (Chef 11.12., 09:26: Lyra im Tempel neben Osric)
+var flaggen: PackedStringArray = []
+var auge := false     # --auge: Leute auf Augenhoehe (Chef 11.12., 09:26), sonst Spielkamera schraeg von oben
 var spiel: Node
 const TIERHOEHE := {"huhn": 0.6, "kaninchen": 0.5, "ziege": 1.4}     # m, nur fuer den Bildausschnitt
 
@@ -13,6 +16,10 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--aus="): aus = a.substr(6)
 		if a.begins_with("--nur="): nur = a.substr(6).split(",")
+		if a == "--auge": auge = true
+		if a.begins_with("--flagge="): flaggen = a.substr(9).split(",")     # Stand der Geschichte, z. B. lyra_rescued (Lyra im Tempel)
+		if a.begins_with("--ort="):
+			for z in a.substr(6).split(","): zuerst[z.get_slice(":", 0)] = z.get_slice(":", 1)
 	_lauf.call_deferred()
 
 func _warte(s: float) -> void:
@@ -37,7 +44,10 @@ func _knips(wer: Node3D, name: String, hoehe: float) -> void:
 	var hoehle: bool = spiel.licht.hoehle
 	var platz: Vector2i = wer.kachel
 	if hoehle:
-		for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]:
+		# Sokrates 11.12.: eine Kachel neben ihr ueberstrahlt die Fackel Lyras Gewand; auf Augenhoehe steht der Held zwei Kacheln weg
+		var nb: Array = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(1, 1), Vector2i(-1, 1)]
+		if auge: nb = [Vector2i(-2, 1), Vector2i(2, 1), Vector2i(-2, 0), Vector2i(2, 0), Vector2i(0, 2)] + nb
+		for d in nb:
 			if platz == wer.kachel and spiel.karte.begehbar(wer.kachel + d): platz = wer.kachel + d
 	held.setze(platz, "UP")
 	if hoehle: held.fackel_neu(true, false, true)     # Sokrates 11.12.: Lyra war fast schwarz; Fackel in der Hand wie beim Spieler mit Fackel
@@ -59,6 +69,17 @@ func _knips(wer: Node3D, name: String, hoehe: float) -> void:
 	await _warte(1.5)
 	wer.rotation.y = r
 	_nah(k)
+	var ak: Camera3D = null
+	if auge:     # waagerecht aus der Richtung der Spielkamera, Mitte der Figur
+		var w := Vector3(k.global_position.x - wer.global_position.x, 0, k.global_position.z - wer.global_position.z).normalized()
+		var m := wer.global_position + Vector3(0, hoehe * 0.5, 0)
+		ak = Camera3D.new()
+		ak.fov = 30.0
+		root.add_child(ak)
+		ak.global_position = m + w * hoehe * 3.5
+		ak.near = hoehe * 3.5 - 0.8     # was naeher als 0,8 m vor der Figur steht (Baum, Gras), schneidet die Kamera weg
+		ak.look_at(m)
+		ak.make_current()
 	await _warte(0.3)
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
@@ -76,6 +97,7 @@ func _knips(wer: Node3D, name: String, hoehe: float) -> void:
 	img.get_region(r2).save_png(p)
 	img.save_png("%s/ganz_%s.png" % [aus, name])
 	print("FIGURENBILD %s %s Ausschnitt %s" % [name, wer.kachel, r2])
+	if ak: ak.queue_free()
 	held.visible = true
 
 func _lauf() -> void:
@@ -85,6 +107,7 @@ func _lauf() -> void:
 	root.add_child(spiel)
 	for i in 5: await process_frame
 	spiel.zustand.minuten = 12 * 60
+	for f in flaggen: spiel.zustand.setze(f)
 	var reiter: Dictionary = kat.get("reiter", {})
 	var leute: Dictionary = reiter.get("leute", {})
 	var tiere: Dictionary = reiter.get("dorftiere", {})
@@ -95,6 +118,9 @@ func _lauf() -> void:
 		if g in orte:     # zuerst das Gebiet der ersten Begegnung (Lyra in der Hoehle, nicht im dunklen Tempel)
 			orte.erase(g)
 			orte.push_front(g)
+		if id in zuerst and zuerst[id] in orte:
+			orte.erase(zuerst[id])
+			orte.push_front(zuerst[id])
 		if nur.is_empty() or id in nur: offen.append([id, orte, false])
 	for id in tiere:
 		if nur.is_empty() or id in nur: offen.append([id, ["village"], true])
