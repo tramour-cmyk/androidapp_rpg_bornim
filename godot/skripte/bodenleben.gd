@@ -242,22 +242,30 @@ func baue_streu() -> void:
 			var z := k.zeichen(t)
 			var mitte := k.kachel_pos(t)
 			if z in [".", ",", "f", "=", "o"]:
-				# Laub auf Weg und Pflaster und am Wegrand; Moos an der Kante zu Mauer oder Haus
-				var am_weg := Vector2i.ZERO
+				# Laub sammelt sich an Kanten (Sokrates 11.12., 12:06: „wie Konfetti … an Wegrändern, Mauerfüßen, Fässern und in
+				# Pflasterecken sammeln, in der Wegmitte dünn“): je Kante zu Mauer, Gras oder Weg ein Häufchen dicht am Rand
+				var weg := z in ["=", "o"]
+				var kanten: Array[Vector2i] = []
 				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 					var nz2 := k.zeichen(t + d)
-					if nz2 in wand and zufall.randf() < nm:
-						var b := Basis(Vector3.UP, atan2(float(d.y), float(d.x)) + PI * 0.5) * Basis.from_scale(Vector3(zufall.randf_range(0.8, 1.0), 1.0, 1.0))
-						moos.append(Transform3D(b, mitte + Vector3(d.x, 0, d.y) * ts * 0.44))
-					if nz2 in ["=", "o"] and not z in ["=", "o"]: am_weg = d
-				var ml := nlw if z in ["=", "o"] else (nlr if am_weg != Vector2i.ZERO else 0.0)
-				while zufall.randf() < ml:
-					ml -= 1.0
-					var s := zufall.randf_range(0.7, 1.2)
-					var b := Basis(Vector3.UP, zufall.randf() * TAU) * Basis.from_scale(Vector3(s, 1.0, s))
-					var p := Vector3(zufall.randf_range(-0.45, 0.45), 0.0, zufall.randf_range(-0.45, 0.45))
-					if am_weg != Vector2i.ZERO: p = Vector3(am_weg.x, 0, am_weg.y) * 0.42 + p * 0.35   # dicht an den Rand geweht
-					laub.append(Transform3D(b, mitte + p * ts))
+					if nz2 in wand:
+						kanten.append(d)
+						if zufall.randf() < nm:
+							var b := Basis(Vector3.UP, atan2(float(d.y), float(d.x)) + PI * 0.5) * Basis.from_scale(Vector3(zufall.randf_range(0.8, 1.0), 1.0, 1.0))
+							moos.append(Transform3D(b, mitte + Vector3(d.x, 0, d.y) * ts * 0.44))
+					elif weg != (nz2 in ["=", "o"]) or not k.begehbar(t + d): kanten.append(d)
+				for d in kanten:
+					var ml := nlr
+					while zufall.randf() < ml:
+						ml -= 1.0
+						var quer := Vector3(-d.y, 0, d.x) * zufall.randf_range(-0.4, 0.4)
+						var p := Vector3(d.x, 0, d.y) * zufall.randf_range(0.36, 0.46) + quer
+						var s := zufall.randf_range(0.7, 1.2)
+						laub.append(Transform3D(Basis(Vector3.UP, zufall.randf() * TAU) * Basis.from_scale(Vector3(s, 1.0, s)), mitte + p * ts))
+				if weg and zufall.randf() < nlw:   # Wegmitte: selten ein einzelnes Häufchen
+					var s := zufall.randf_range(0.5, 0.8)
+					laub.append(Transform3D(Basis(Vector3.UP, zufall.randf() * TAU) * Basis.from_scale(Vector3(s, 1.0, s)),
+						mitte + Vector3(zufall.randf_range(-0.3, 0.3), 0.0, zufall.randf_range(-0.3, 0.3)) * ts))
 			if not z in [".", ",", "f", "="]: continue
 			var baumrand := false
 			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:

@@ -86,14 +86,14 @@
       2.1
     ],
     "laub_je_wegkachel": {
-      "village": 0.9,
-      "forest": 0.25,
-      "deep_forest": 0.25
+      "village": 0.12,
+      "forest": 0.05,
+      "deep_forest": 0.05
     },
     "laub_je_wegrand": {
-      "village": 1.2,
-      "forest": 0.4,
-      "deep_forest": 0.4
+      "village": 0.75,
+      "forest": 0.35,
+      "deep_forest": 0.35
     },
     "moos_je_mauerkante": {
       "village": 0.85,
@@ -139,19 +139,19 @@
     ],
     "farbe_moospolster": [
       [
-        0.2,
-        0.3,
-        0.09
+        0.11,
+        0.15,
+        0.06
       ],
       [
+        0.09,
+        0.12,
+        0.05
+      ],
+      [
+        0.13,
         0.16,
-        0.25,
-        0.08
-      ],
-      [
-        0.26,
-        0.33,
-        0.12
+        0.07
       ]
     ]
   },
