@@ -6883,6 +6883,13 @@ func _aufrappeln(lage: String) -> void:
 			versatz_tw = create_tween()
 			versatz_tw.tween_interval(ab / tp)
 			versatz_tw.tween_property(model, "position", ziel, maxf(0.05, (unten - ab) / tp)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# 438a (Film 17: beim Sturz steckten Schild und Schwert 14 Bilder lang bis 13 cm in Grimmzahns Kopf, der noch im Biss steht): der
+	# Stoß wirft ihn ein Stück vom Angreifer weg (sturz.json „stoss_weg“); beim Aufrichten rückt das Modell zurück (_steht_nach)
+	var weg: Array = sturz_regel.get("stoss_weg", {}).get(lage, [])
+	if halte.is_empty() and weg.size() >= 2 and model != null:
+		modell_grund = model.position
+		versatz_tw = create_tween()
+		versatz_tw.tween_property(model, "position", modell_grund - Vector3(float(weg[0]), 0.0, float(weg[1])), maxf(0.05, float(sturz_regel.get("stoss_weg_s", 0.2)) / tp)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	get_tree().create_timer(unten / tp + maxf(0.0, lang - unten) / tp2 - 0.03).timeout.connect(func() -> void:
 		if nr != sturz_nr or down or liegt_lage != lage:
 			return

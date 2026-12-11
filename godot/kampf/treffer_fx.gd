@@ -130,6 +130,7 @@ static func zeige(name: String, eltern: Node3D, at: Vector3, hoehe := 1.8, blick
 		if x.length() > 0.01:
 			n.basis = Basis(x.normalized(), z.cross(x.normalized()), z)
 	n.scale = Vector3.ONE * float(e.get("groesse", 1.0)) * clampf(hoehe / 1.8, 0.5, 2.0)
+	n.position -= n.basis.y.normalized() * float(e.get("mitte_y", 0.0)) * n.scale.y     # 438a: der Effekt sitzt im Paket um so viel über seinem Ursprung (Funken der Parade 1,2); so steht seine Mitte an [at]
 	if fx.has_method("play"):
 		fx.call("play")
 	gezeigt[name] = int(gezeigt.get(name, 0)) + 1
