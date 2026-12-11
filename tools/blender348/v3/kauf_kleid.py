@@ -214,24 +214,41 @@ umhang_dbg(VK0, 'unser'); umhang_dbg(VK1, 'je Knochen')
 
 # ---------------------------------------------------------------- 5. Restunterschied der Koerper als Feld
 D = np.zeros_like(VB1)
+# Zacharias (Sokrates 11.12.: Rowenas Rumpf „wie aufgeblasen“; gemessen halbe Breite Hemd 19-21 cm, Kaufkoerper 11-15 cm): in unserer
+# Haltung haengt der Kaufarm neben der Flanke; unsere breitere Flanke fand als naechste Stelle den Arm, nicht den Rumpf, das Feld zog
+# das Hemd dort nicht ein. ACHSEL_NAHT=1: Rumpfecken suchen nur Rumpfflaechen, Armecken nur Armflaechen (je groesstes Gewicht)
+_fbvh = None
+if os.environ.get('ACHSEL_NAHT') == '1':
+    _qarm = np.array([nm.startswith(('upperarm_', 'lowerarm_', 'hand_', 'thumb', 'index', 'middle', 'ring', 'pinky')) for nm in Q_KN])
+    _qa_f = np.array([WQ[list(f_), :][:, _qarm].sum(1).mean() > 0.5 for f_ in QF])
+    _fbvh = {k_: BVHTree.FromPolygons([Vector(v) for v in QV], [f_ for f_, a_ in zip(QF, _qa_f) if a_ == k_]) for k_ in (True, False)}
+    _rarm = np.array([nm.startswith(('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')) for nm in R_KN])
+    _barm = WB[:, _rarm].sum(1) > 0.5
 for i, v in enumerate(VB1):
-    c, nrm, _, _ = qbvh.find_nearest(Vector(v))
+    c, nrm, _, _ = (_fbvh[bool(_barm[i])] if _fbvh else qbvh).find_nearest(Vector(v))
     if c is not None: D[i] = np.array(c) - v
 # glaetten ueber die Nachbarn im Raum (die Koerperteile sind getrennte Netze)
-kdb = KDTree(len(VB1))
-for i, v in enumerate(VB1): kdb.insert(Vector(v), i)
-kdb.balance()
-for _ in range(3):
-    D2 = D.copy()
-    for i, v in enumerate(VB1):
-        nb = [j for _, j, _ in kdb.find_n(Vector(v), 12)]
-        D2[i] = D[nb].mean(0)
-    D = D2
+# Zacharias: mit ACHSEL_NAHT glaetten und uebertragen Rumpf und Arm je fuer sich (sonst mischt der haengende Arm das Feld der Flanke weg)
+_seiten = [(np.ones(len(VB1), bool), np.ones(len(VK1), bool))] if _fbvh is None else \
+    [(_barm == k_, (WK[:, _rarm].sum(1) > 0.5) == k_) for k_ in (True, False)]
 VK2 = np.empty_like(VK1)
-for i, v in enumerate(VK1):
-    nb = kdb.find_n(Vector(v), 8)
-    w = np.array([1.0 / max(d, 0.005) ** 2 for _, _, d in nb]); j = [j for _, j, _ in nb]
-    VK2[i] = v + (w[:, None] * D[j]).sum(0) / w.sum()
+for _bm_, _km_ in _seiten:
+    _bi = np.where(_bm_)[0]
+    if not len(_bi): VK2[_km_] = VK1[_km_]; continue
+    kdb = KDTree(len(_bi))
+    for k_, i in enumerate(_bi): kdb.insert(Vector(VB1[i]), int(i))
+    kdb.balance()
+    for _ in range(3):
+        D2 = D.copy()
+        for i in _bi:
+            nb = [j for _, j, _ in kdb.find_n(Vector(VB1[i]), 12)]
+            D2[i] = D[nb].mean(0)
+        D = D2
+    for i in np.where(_km_)[0]:
+        v = VK1[i]
+        nb = kdb.find_n(Vector(v), 8)
+        w = np.array([1.0 / max(d, 0.005) ** 2 for _, _, d in nb]); j = [j for _, j, _ in nb]
+        VK2[i] = v + (w[:, None] * D[j]).sum(0) / w.sum()
 
 # Helfer 20:2x (Kragen verdeckt Kinn und Mund, Kinn sticht durch): unser Kettenkragen reicht am Kaufkopf 2-3 cm ueber das Kinn,
 # Schritt 7 drueckte dann das Kinn hinter den Kragen. Vorn (zum Kinn hin) weich unter die Kinnunterkante, hinten bleibt er hoch
@@ -274,8 +291,10 @@ SCHALE_R = float(os.environ.get('SCHALE_R', '0.04'))   # Lagenpaare liegen nach 
 _lt = tl[ist_kleid]
 HUELLE = np.isin(_lt, [TEILNAMEN.index(t) for t in ('cloak', 'robe') if t in TEILNAMEN]) if SCHALE_R > 0 else np.zeros(len(VK2), bool)
 _noetig = {}
+# Zacharias: wie beim Feld (oben) schiebt der haengende Kaufarm Rumpfkleidung nicht nach aussen (ACHSEL_NAHT=1, je groesstes Gewicht)
+_karm = WK[:, _rarm].sum(1) > 0.5 if _fbvh else None
 for i, v in enumerate(VK2):
-    c, nrm, _, _ = qbvh.find_nearest(Vector(v))
+    c, nrm, _, _ = (_fbvh[bool(_karm[i])] if _fbvh else qbvh).find_nearest(Vector(v))
     if c is None: continue
     a = (Vector(v) - c).dot(nrm)
     if a < RAND:
@@ -294,6 +313,11 @@ if HUELLE.any():
     for i, d in _neu.items(): VK2[i] = VK2[i] + d
     print('SCHALE HINAUS', len(_noetig), 'Ecken der Huelle im Koerper,', _mit, 'mitgeschoben')
 print('KLEIDUNG HINAUS', raus, 'von', len(VK2))
+if os.environ.get('BREIT_DBG') == '1':
+    _qa2 = WQ[:, _qarm].sum(1) < 0.5; _ka2 = (WK[:, _rarm].sum(1) < 0.5) & (_lt == TEILNAMEN.index('chain')); _ba2 = WB[:, _rarm].sum(1) < 0.5
+    for _z in (1.0, 1.05, 1.1, 1.15, 1.2, 1.25):
+        f_ = lambda P, m: '%.0f' % (100 * np.abs(P[m & (np.abs(P[:, 2] - _z) < 0.015), 0]).max()) if (m & (np.abs(P[:, 2] - _z) < 0.015)).any() else '-'
+        print('BREIT_DBG z %.2f kauf %s unser %s feld %s hemd %s' % (_z, f_(QV, _qa2), f_(VB1, _ba2), f_(VK2_VOR, _ka2), f_(VK2, _ka2)))
 umhang_dbg(VK2, 'hinaus')
 # 475 Lauf 2 (Chef 04.11., 20:49: „mit irgendwelchen Verhüllungen im Gesicht … genau der gleiche Scheiß wie das letzte Mal“), am Rechner
 # nachgestellt (Kopfbilder Garrick, Liska, Jorin, Morwen aus Lauf 1 nachgebaut): unsere Kopfteile aus held3 (Kapuze, Gugel, Helm,
@@ -620,6 +644,61 @@ for f_ in _bm.faces:
 bmesh.ops.delete(_bm, geom=_weg, context='FACES_ONLY')
 _bm.to_mesh(kme); _bm.free()
 print('ACHSEL 1515', len(_weg), 'lange Flaechen Arm-Rumpf weg')
+# Zacharias (Chef 11.12., 12:49: Bram, Rowena, Thessa „das Shirt hängen bleibt und mitgezogen wird“): in unserer Haltung (haengende
+# Arme) ist das Hemd unter der Achsel ein Stueck: Flaechen verbinden die Innenseite des Aermels mit der Flanke bis 25 cm unter dem
+# Schultergelenk (gemessen Rowena: 36 Flaechen, 858 cm² bei 45 Grad gehobenem Oberarm, sonst flach an der Seite). Geht der Arm vom Koerper
+# (Hand in die Seite, am Guertel, Gehen), spannt sich das Hemd wie ein Ballon vom Ellbogen zur Huefte. ACHSEL_NAHT=1 (Leute, held_klassen.py):
+# unter der Achsel (ACHSEL_NAHT_TIEF unter dem Schultergelenk, in unserer Haltung) trennt eine Naht Arm- und Rumpfseite: Kanten zwischen
+# einer Flaeche am Arm (Armgewicht ueber die Haelfte) und einer am Rumpf werden aufgetrennt, die Armseite verliert ihre Rumpfgewichte, die
+# Rumpfseite ihre Armgewichte. In haengender Haltung liegt alles wie bisher; hebt sich der Arm, oeffnet sich die Seitennaht
+_naht = os.environ.get('ACHSEL_NAHT') == '1'
+_aufgetrennt = 0
+if _naht:
+    _tief = float(os.environ.get('ACHSEL_NAHT_TIEF', '0.16'))   # Rowena: 0,02 Loch an der Achsel, 0,06 Fetzen, 0,16 am glattesten
+    _armj = np.array([nm.startswith(('upperarm_', 'lowerarm_', 'hand_') + _fing) for nm in Q_KN])
+    _rumpfj = np.array([nm == 'pelvis' or nm.startswith(('spine', 'thigh')) for nm in Q_KN])
+    _az = min(QP_MAT['upperarm_' + s].translation.z for s in 'lr' if 'upperarm_' + s in QP_MAT) - _tief
+    _nt = [TEILNAMEN.index(t) for t in ('chain', 'sleeves', 'tabard') if t in TEILNAMEN]
+    _aw = WKq[:, _armj].sum(1)
+    _bm = bmesh.new(); _bm.from_mesh(kme); _bm.verts.ensure_lookup_table(); _bm.edges.ensure_lookup_table()
+    # Armanteil ueber die Kanten glaetten (ACHSEL_NAHT_GLATT Runden): die Naht laeuft glatt statt als Treppe (Rowena: Fetzen an der Achsel)
+    _ek = np.array([(e.verts[0].index, e.verts[1].index) for e in _bm.edges]).reshape(-1, 2)
+    for _ in range(int(os.environ.get('ACHSEL_NAHT_GLATT', '4'))):
+        _s = np.zeros(len(_aw)); _c = np.zeros(len(_aw))
+        np.add.at(_s, _ek[:, 0], _aw[_ek[:, 1]]); np.add.at(_s, _ek[:, 1], _aw[_ek[:, 0]]); np.add.at(_c, _ek.ravel(), 1)
+        _aw = np.where(_c > 0, 0.5 * _aw + 0.5 * _s / np.maximum(_c, 1), _aw)
+    _ol = _bm.verts.layers.int.new('naht_orig')
+    for v in _bm.verts: v[_ol] = v.index
+    def _seite(f_):   # True Arm, False Rumpf, None nicht betroffen (anderes Teil, ueber der Achsel)
+        ix_ = [v.index for v in f_.verts]
+        if LT[ix_[0]] not in _nt or VK2[ix_, 2].mean() > _az: return None
+        return bool(_aw[ix_].mean() > 0.5)
+    _sf = {f_.index: _seite(f_) for f_ in _bm.faces}
+    _kanten = [e for e in _bm.edges if len(e.link_faces) == 2 and None not in [_sf[f_.index] for f_ in e.link_faces]
+               and _sf[e.link_faces[0].index] != _sf[e.link_faces[1].index]]
+    _seite_f = {f_: _sf[f_.index] for f_ in _bm.faces}
+    bmesh.ops.split_edges(_bm, edges=_kanten)
+    _bm.verts.ensure_lookup_table()
+    _orig = np.array([v[_ol] for v in _bm.verts])
+    _Wn = WKq[_orig].copy()
+    for v in _bm.verts:
+        s_ = {_seite_f.get(f_) for f_ in v.link_faces} - {None}
+        if len(s_) != 1: continue
+        w_ = _Wn[v.index].copy()
+        w_[_rumpfj if s_ == {True} else _armj] = 0.0
+        if w_.sum() < 0.05:   # hing fast ganz an der anderen Seite: Mittel der Nachbarn auf ihrer Seite (sonst spannt sie die Flaeche zurueck)
+            for e_ in v.link_edges:
+                u_ = WKq[e_.other_vert(v)[_ol]].copy(); u_[_rumpfj if s_ == {True} else _armj] = 0.0; w_ += u_
+        if w_.sum() < 0.05: continue
+        # Ruhelage neu: in unserer Haltung bleibt die Ecke, wo die alten Gewichte sie hinlegten (wie VK3, mit LAGEN ZURUECK)
+        _alt = np.tensordot(WKq[v[_ol]], SA, axes=1) @ np.r_[tuple(v.co), 1.0]
+        _Wn[v.index] = w_ / w_.sum(); _aufgetrennt += 1
+        v.co = Vector((np.linalg.inv(np.tensordot(_Wn[v.index], SA, axes=1)) @ _alt)[:3])
+    _bm.verts.layers.int.remove(_ol)
+    _bm.to_mesh(kme); _bm.free()
+    if not (_orig[:len(LT)] == np.arange(len(LT))).all(): raise SystemExit('ACHSEL NAHT: Eckennummern verschoben')
+    WKq = _Wn; LT = LT[_orig]; KOPF_WEG = KOPF_WEG[_orig]   # neue Ecken am Ende, alte behalten ihre Nummer (OHNE_TEIL unten)
+    print('ACHSEL NAHT', len(_kanten), 'Kanten unter der Achsel aufgetrennt,', _aufgetrennt, 'Ecken neu gewichtet')
 for g in list(kleid.vertex_groups): kleid.vertex_groups.remove(g)
 for j, n in enumerate(Q_KN):
     idx = np.where(WKq[:, j] > 1e-3)[0]
