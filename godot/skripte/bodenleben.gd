@@ -426,23 +426,29 @@ func baue_laub() -> void:
 	var zahl := int(_wert("c", "laub", 0))
 	if zahl <= 0: return
 	var f: Array = daten()["c"]["laub_feld_m"]
+	var lt: Dictionary = daten()["c"]["laub_teilchen"]
 	laub = CPUParticles3D.new()
-	laub.amount = zahl; laub.lifetime = 9.0; laub.preprocess = 9.0
+	laub.amount = zahl; laub.lifetime = float(lt["lebensdauer_s"]); laub.preprocess = laub.lifetime
 	laub.local_coords = false
 	laub.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	laub.emission_box_extents = Vector3(float(f[0]), 0.5, float(f[2]))
 	laub.direction = Vector3(0.3, -1, 0.1); laub.spread = 25.0
-	laub.gravity = Vector3(0.05, -0.12, 0.02)
-	laub.initial_velocity_min = 0.25; laub.initial_velocity_max = 0.45
-	laub.angular_velocity_min = -120; laub.angular_velocity_max = 120
+	var fa: Array = lt["fall"]; var tp: Array = lt["tempo"]
+	laub.gravity = Vector3(float(fa[0]), float(fa[1]), float(fa[2]))
+	laub.initial_velocity_min = float(tp[0]); laub.initial_velocity_max = float(tp[1])
+	laub.angular_velocity_min = -float(lt["drehen_grad_s"]); laub.angular_velocity_max = float(lt["drehen_grad_s"])
 	laub.particle_flag_rotate_y = true
-	laub.scale_amount_min = 0.8; laub.scale_amount_max = 1.3
+	var sk: Array = lt["skala"]
+	laub.scale_amount_min = float(sk[0]); laub.scale_amount_max = float(sk[1])
+	var fb: Array = lt["farben"]   # Anfang, Mitte, Ende; ein- und ausgeblendet
+	var c0 := _farbe(fb[0]); var c1 := _farbe(fb[1]); var c2 := _farbe(fb[2])
 	var g := Gradient.new()
-	g.set_color(0, Color(0.42, 0.30, 0.15, 0.0)); g.add_point(0.1, Color(0.42, 0.30, 0.15, 1.0))
-	g.add_point(0.5, Color(0.36, 0.33, 0.16, 1.0)); g.add_point(0.9, Color(0.45, 0.24, 0.12, 1.0))
-	g.set_color(g.get_point_count() - 1, Color(0.45, 0.24, 0.12, 0.0))
+	g.set_color(0, Color(c0, 0.0)); g.add_point(0.1, Color(c0, 1.0))
+	g.add_point(0.5, Color(c1, 1.0)); g.add_point(0.9, Color(c2, 1.0))
+	g.set_color(g.get_point_count() - 1, Color(c2, 0.0))
 	laub.color_ramp = g
-	var q := QuadMesh.new(); q.size = Vector2(0.07, 0.045)
+	var bg: Array = lt["blatt_m"]
+	var q := QuadMesh.new(); q.size = Vector2(float(bg[0]), float(bg[1]))
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -492,19 +498,22 @@ func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 				if kr["t"] < -0.18:
 					var h: Array = c["kraehe_hacken_s"]
 					kr["t"] = zufall.randf_range(float(h[0]), float(h[1]))
-					if zufall.randf() < 0.35:
-						n.rotation.y += zufall.randf_range(-1.2, 1.2)
-						var schritt := Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)) * 0.12
-						if (n.position + schritt - kr["heim"]).length() < 0.6: n.position += schritt
+					var hu: Dictionary = c["kraehe_huepfen"]
+					if zufall.randf() < float(hu["anteil"]):
+						n.rotation.y += zufall.randf_range(-float(hu["wenden_rad"]), float(hu["wenden_rad"]))
+						var schritt := Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)) * float(hu["schritt_m"])
+						if (n.position + schritt - kr["heim"]).length() < float(hu["heim_m"]): n.position += schritt
 			"fliegt":
 				kr["t"] += dt
 				var t: float = kr["t"]
-				n.position += kr["weg"] * dt * (2.0 + 4.0 * t) + Vector3.UP * dt * (1.6 + 1.2 * t)
+				var fl: Dictionary = c["kraehe_flug"]
+				var vt: Array = fl["tempo"]; var st: Array = fl["steigen"]   # m/s am Anfang und Zunahme je s
+				n.position += kr["weg"] * dt * (float(vt[0]) + float(vt[1]) * t) + Vector3.UP * dt * (float(st[0]) + float(st[1]) * t)
 				leib.rotation.x = -0.25
 				kopf.position = Vector3(0, 0.255, 0.13)
-				var flap := sin(zeit * 22.0 * (0.9 + 0.2 * fposmod(float(kr["ph"]), 1.0)) + float(kr["ph"])) * 0.9   # nie zwei im Gleichtakt (Signatur und Leben)
+				var flap := sin(zeit * float(fl["schlag"]) * (0.9 + 0.2 * fposmod(float(kr["ph"]), 1.0)) + float(kr["ph"])) * 0.9   # nie zwei im Gleichtakt (Signatur und Leben)
 				for w in kr["fl"]: (w[0] as Node3D).rotation = Vector3(0, 0, flap * float(w[1]))
-				if t > 3.0:
+				if t > float(fl["dauer_s"]):
 					kr["zust"] = "weg"; n.visible = false
 					var z: Array = c["kraehe_zurueck_s"]
 					kr["t"] = zufall.randf_range(float(z[0]), float(z[1]))
