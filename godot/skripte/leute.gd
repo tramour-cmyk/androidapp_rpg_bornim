@@ -716,7 +716,9 @@ func _process(dt: float) -> void:
 				pause = String(taetig["grund"])
 				ruhe_bis = taetig_grund_dauer()
 				taetig_klang(pause)   # Liska redet weiter
-	elif anim and pause.begins_with("Stehen"):   # 397
+	# 11.12. (Chef 06:29: Garrick „die ganze Zeit die Hand an seinen Kopf … Nonstop“): seit 1044 kommen Ruhebewegungen ohne „Stehen“
+	# im Namen (Ruhe_Trinken, Ruhe_Greifen, Gesten …); die Bedingung kannte nur „Stehen*“, wer eine davon zog, blieb fuer immer darin
+	elif anim and (pause.begins_with("Stehen") or ruhe_liste.has(pause)):   # 397
 		if ruhe_bis < 0.0: ruhe_bis = anim.get_animation("Stehen").length * zufall.randi_range(2, 4)
 		ruhe_bis -= dt
 		if ruhe_bis <= 0.0:
