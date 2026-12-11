@@ -23,13 +23,14 @@ var t := 0.0
 var stock: MeshInstance3D
 var becher: MeshInstance3D
 var _b := {}
+var _fehlt := false   # Modell ohne Armknochen (Tiere): nie wieder suchen (Pruefer 11.12.)
 
 func _zahl(k: String, sonst: float) -> float:
 	return float(Leute.ruhe_daten().get("arme", {}).get(k, sonst))
 
 func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
-	if sk == null or koerper == null: return
+	if sk == null or koerper == null or _fehlt: return
 	t += maxf(delta, 0.0)
 	var ein := float(Leute.ruhe_daten().get("arme", {}).get("blende_s_je", {}).get(pose if pose != "" else _zeige, _zahl("blende_s", 0.45)))
 	if pose != "" and (pose == _zeige or w <= 0.0):
@@ -45,7 +46,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	if _b.is_empty():
 		for n in ["upperarm_r", "lowerarm_r", "hand_r", "upperarm_l", "lowerarm_l", "hand_l", "Head", "spine_02", "spine_03"]:
 			_b[n] = sk.find_bone(n)
-			if _b[n] < 0: _b.clear(); return
+			if _b[n] < 0: _b.clear(); _fehlt = true; return
 		_b["middle_01_r"] = sk.find_bone("middle_01_r")   # darf fehlen
 	_auf = move_toward(_auf, aufrichten_grad, delta * _zahl("aufrichten_grad_je_s", 40.0))
 	if absf(_auf) > 0.01: _aufrichten(sk, _auf)
@@ -59,10 +60,10 @@ func _process_modification_with_delta(delta: float) -> void:
 	if feuer != Vector3.INF:
 		var f: Vector3 = inv * (feuer - koerper.global_position)
 		f = f - oben * f.dot(oben)
-		if f.length() > 0.05 and f.normalized().dot(vorn) > 0.2: zum_feuer = f.normalized()
+		if f.length() > 0.05 and f.normalized().dot(vorn) > _zahl("feuer_vorn_dot", 0.2): zum_feuer = f.normalized()
 	var fquer := zum_feuer.cross(oben).normalized()
 	var e := smoothstep(0.0, 1.0, w)
-	var m := (sk.get_bone_global_pose(_b["lowerarm_r"]).origin - sk.get_bone_global_pose(_b["upperarm_r"]).origin).length() / 0.28   # Einheiten je Meter (Oberarm etwa 0,28 m)
+	var m := (sk.get_bone_global_pose(_b["lowerarm_r"]).origin - sk.get_bone_global_pose(_b["upperarm_r"]).origin).length() / _zahl("oberarm_m", 0.28)   # Einheiten je Meter
 	match _zeige:
 		"waermen":
 			var reib := sin(t * TAU / _zahl("reiben_s", 0.9)) * _zahl("reiben_m", 0.04) * m
@@ -90,7 +91,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		"trinken":
 			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
 			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
-			var soll_nah := clampf((_zahl("trinken_nah_m", 0.40) - (hand - kopf).length() / m) / 0.12, 0.0, 1.0) * e
+			var soll_nah := clampf((_zahl("trinken_nah_m", 0.40) - (hand - kopf).length() / m) / _zahl("trinken_nah_spanne_m", 0.12), 0.0, 1.0) * e
 			_nah = move_toward(_nah, soll_nah, delta / _zahl("trinken_kopf_s", 0.6))
 			var nah := _nah
 			var hg := sk.get_bone_global_pose(_b["Head"])
@@ -102,8 +103,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			var feuer_w: Vector3 = (feuer if feuer != Vector3.INF else koerper.global_position + Vector3(sin(r), 0.0, cos(r)) * _zahl("feuer_m", 1.1)) + Vector3.UP * 0.05
 			var schulter := sk.get_bone_global_pose(_b["upperarm_r"]).origin
 			var zu := (sk.global_transform.affine_inverse() * feuer_w - schulter).normalized()
-			var ober := (zu * 0.6 - oben * 0.5 + quer * 0.2).normalized()
-			var unter := (zu + oben * (0.25 - 0.3 * stoss)).normalized()
+			var ober := (zu * _zahl("stoch_ober_zu", 0.6) - oben * _zahl("stoch_ober_ab", 0.5) + quer * _zahl("stoch_ober_quer", 0.2)).normalized()
+			var unter := (zu + oben * (_zahl("stoch_unter_hoch", 0.25) - _zahl("stoch_unter_stoss", 0.3) * stoss)).normalized()
 			_richte(sk, _b["upperarm_r"], _b["lowerarm_r"], ober, e)
 			_richte(sk, _b["lowerarm_r"], _b["hand_r"], unter, e)
 			_stock(sk, unter)
@@ -113,7 +114,7 @@ func _stock(sk: Skeleton3D, unter: Vector3) -> void:
 	if stock == null:
 		stock = MeshInstance3D.new()
 		var cm := CylinderMesh.new()
-		cm.top_radius = 0.012; cm.bottom_radius = 0.016; cm.height = _zahl("stock_m", 0.85)
+		cm.top_radius = _zahl("stock_r_oben_m", 0.012); cm.bottom_radius = _zahl("stock_r_unten_m", 0.016); cm.height = _zahl("stock_m", 0.85)
 		cm.radial_segments = 6
 		stock.mesh = cm
 		var mt := Licht.matt(StandardMaterial3D.new())
@@ -123,7 +124,7 @@ func _stock(sk: Skeleton3D, unter: Vector3) -> void:
 		koerper.add_child(stock)
 		var glut := MeshInstance3D.new()   # glimmendes Ende: nur Feuer glaenzt (Signatur)
 		var gm := SphereMesh.new()
-		gm.radius = 0.02; gm.height = 0.04; gm.radial_segments = 6; gm.rings = 3
+		gm.radius = _zahl("glut_r_m", 0.02); gm.height = _zahl("glut_r_m", 0.02) * 2.0; gm.radial_segments = 6; gm.rings = 3
 		glut.mesh = gm
 		var glm := StandardMaterial3D.new()
 		glm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -136,7 +137,7 @@ func _stock(sk: Skeleton3D, unter: Vector3) -> void:
 	var x := y.cross(Vector3.UP).normalized() if absf(y.y) < 0.95 else Vector3.RIGHT
 	var l := _zahl("stock_m", 0.85)
 	var k := smoothstep(0.2, 1.0, w)
-	stock.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(k, 0.01)), hand.origin + y * (l * 0.5 - 0.08) * k)
+	stock.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(k, 0.01)), hand.origin + y * (l * 0.5 - _zahl("stock_griff_m", 0.08)) * k)
 
 ## Hand der Seite zum Punkt ziel (Raum des Skeletts), Ellbogen zur Seite pol: Ober- und Unterarm als zwei Knochen. Mit Anteil a
 ## wandert das Ziel von der Hand der Kaufbewegung zum Punkt und der Ellbogen von seiner Lage zu pol (Bildpruefer 11.12.: gedrehte
@@ -168,7 +169,7 @@ func _becher(sk: Skeleton3D, zum_mund: Vector3, nah: float, k: float) -> void:
 	if becher == null:
 		becher = MeshInstance3D.new()
 		var cm := CylinderMesh.new()
-		cm.top_radius = _zahl("becher_r", 0.045); cm.bottom_radius = _zahl("becher_r", 0.045) * 0.85; cm.height = _zahl("becher_h", 0.12)
+		cm.top_radius = _zahl("becher_r", 0.045); cm.bottom_radius = _zahl("becher_r", 0.045) * _zahl("becher_unten_anteil", 0.85); cm.height = _zahl("becher_h", 0.13)
 		cm.radial_segments = 8
 		becher.mesh = cm
 		var mt := Licht.matt(StandardMaterial3D.new())

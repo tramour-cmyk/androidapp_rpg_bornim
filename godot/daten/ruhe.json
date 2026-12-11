@@ -1,5 +1,5 @@
 {
-	"_": "Ruhe der Leute, Folgen und Nacht (Ulrich 11.12., Chef 06:29: Garrick „genau eine Bewegung … Da hatte der alte Kotlin Garrick definitiv mehr zu tun“). Alt (MapFolk.kt 569-640 squatAt): Garrick hockt am Feuer, tags 9-19 s, nachts oefter und laenger und nickt ein. folgen: eine Ruhebewegung aus mehreren Teilen: rein (einmal), die Schleife „schleifen“ [von, bis] mal (nachts „schleifen_nacht“), raus (einmal); blende: Ueberblendung in s hinein und hinaus. nacht: Ruhebewegungen je Person, wenn nacht_k mindestens nacht_ab ist (heldfigur.gd RUHE_JE gilt tags). Wer hockt oder sitzt und vom Helden angesprochen oder angeschaut wird, steht auf (raus). mitte: dazwischen einmal (mitte_anteil Chance, mitte_mal Wiederholungen), Garrick stochert beim Hocken in der Glut (alt STOKE). einnicken: nachts in der Schleife sinkt der Kopf nach nach_s um tief_grad (sinken_grad_je_s), alle zucken_alle_s faehrt er mit Chance zucken_anteil fuer zucken_s hoch (alt MapFolk.kt dozing 6 s, 55 %, 0,45 s; Bildpruefer 11.12.: so kaum zu sehen und starr, darum oefter und tiefer). basis: die Bewegung darunter, arme: Pose der Arme darueber (feuerhaende.gd), fuer Ruhen ohne eigene Kaufbewegung (Waermen, Schueren). arme_je: Pose der Arme je Person bei einer Bewegung (Garrick spaeht mit der Hand an der Stirn). arme: Zahlen der Posen. trinken: Becher in der Hand bei Ruhe_Trinken, Kopf zurueck. Spaehen: auf Stehen (Stehen_2 bringt selbst die Hand ans Gesicht), Hand aussen herum zur Stirn (spaeh_bogen_m), blende_s_je: langsamer ein und aus. tempo: Abspieltempo je Bewegung (Sokrates 11.12., 11:12: Hinhocken, Aufstehen, Hinsetzen etwa 0,8 bis 1 s). ende_s: Bewegung dort abgeschnitten (Trinken ohne Armschwung am Ende). aufrichten_grad: Rumpf in der Hocke aufgerichtet. blende_je: Ueberblendung je Bewegung in s. dreh_grad: zu Beginn mit Schritten so weit (zufaellig links oder rechts) wegdrehen, hoechstens 90 Grad, sonst sieht man nur den Ruecken (Bildpruefer 11.12.), danach zurueck, Tempo dreh_rad_je_s (Chef 11.12., 12:20). dreh_tempo_min: kleinstes Tempo der Wende (sonst 0,7); zurueck_nach_s: so lange nach dem Spaehen erst die Hand senken, dann zurueckdrehen.",
+	"_": "Ruhe der Leute, Folgen und Nacht (Ulrich 11.12., Chef 06:29: Garrick „genau eine Bewegung … Da hatte der alte Kotlin Garrick definitiv mehr zu tun“). Alt (MapFolk.kt 569-640 squatAt): Garrick hockt am Feuer, tags 9-19 s, nachts oefter und laenger und nickt ein. folgen: eine Ruhebewegung aus mehreren Teilen: rein (einmal), die Schleife „schleifen“ [von, bis] mal (nachts „schleifen_nacht“), raus (einmal); blende: Ueberblendung in s hinein und hinaus. nacht: Ruhebewegungen je Person, wenn nacht_k mindestens nacht_ab ist (heldfigur.gd RUHE_JE gilt tags). Wer hockt oder sitzt und vom Helden angesprochen oder angeschaut wird, steht auf (raus). mitte: dazwischen einmal (mitte_anteil Chance, mitte_mal Wiederholungen), Garrick stochert beim Hocken in der Glut (alt STOKE). einnicken: nachts in der Schleife sinkt der Kopf nach nach_s um tief_grad (sinken_grad_je_s), alle zucken_alle_s faehrt er mit Chance zucken_anteil fuer zucken_s hoch (alt MapFolk.kt dozing 6 s, 55 %, 0,45 s; Bildpruefer 11.12.: so kaum zu sehen und starr, darum oefter und tiefer). basis: die Bewegung darunter, arme: Pose der Arme darueber (feuerhaende.gd), fuer Ruhen ohne eigene Kaufbewegung (Waermen, Schueren). arme_je: Pose der Arme je Person bei einer Bewegung (Garrick spaeht mit der Hand an der Stirn). arme: Zahlen der Posen. trinken: Becher in der Hand bei Ruhe_Trinken, Kopf zurueck. Spaehen: auf Stehen (Stehen_2 bringt selbst die Hand ans Gesicht), Hand aussen herum zur Stirn (spaeh_bogen_m), blende_s_je: langsamer ein und aus. tempo: Abspieltempo je Bewegung (Sokrates 11.12., 11:12: Hinhocken, Aufstehen, Hinsetzen etwa 0,8 bis 1 s). ende_s: Bewegung dort abgeschnitten (Trinken ohne Armschwung am Ende). aufrichten_grad: Rumpf in der Hocke aufgerichtet. blende_je: Ueberblendung je Bewegung in s. dreh_grad: zu Beginn mit Schritten so weit (zufaellig links oder rechts) wegdrehen, hoechstens 90 Grad, sonst sieht man nur den Ruecken (Bildpruefer 11.12.), danach zurueck, Tempo dreh_rad_je_s (Chef 11.12., 12:20). dreh_tempo_min: kleinstes Tempo der Wende (sonst 0,7); zurueck_nach_s: so lange nach dem Spaehen erst die Hand senken, dann zurueckdrehen. Zahlen der Arme (Pruefer 11.12.: aus dem Code): feuer_vorn_dot (Feuer gilt als vorn), oberarm_m (Masstab des Modells), trinken_nah_spanne_m, stoch_* (Armrichtung beim Stochern), stock_r_*, glut_r_m, stock_griff_m, becher_unten_anteil. mitte_bei: Anteil der Schleife vor dem Einschub. zucken_ab_s, zucken_rand_s: fruehester Zeitpunkt des Hochzuckens im Abschnitt und Abstand zu seinem Ende.",
 	"nacht_ab": 0.5,
 	"folgen": {
 		"Hocken": {
@@ -17,7 +17,11 @@
 				8
 			],
 			"blende": 0.5,
-			"aufrichten_grad": 25
+			"aufrichten_grad": 25,
+			"mitte_bei": [
+				0.3,
+				0.6
+			]
 		},
 		"Bodensitz": {
 			"rein": "Bodensitz_rein",
@@ -38,7 +42,9 @@
 				"hoch_grad_je_s": 200,
 				"zucken_alle_s": 4.0,
 				"zucken_anteil": 0.85,
-				"zucken_s": 0.5
+				"zucken_s": 0.5,
+				"zucken_ab_s": 1.5,
+				"zucken_rand_s": 1.0
 			}
 		},
 		"Waermen": {
@@ -119,7 +125,20 @@
 		"aufrichten_grad_je_s": 40,
 		"becher_weg_w": 0.15,
 		"spaeh_bogen_zurueck_m": 0.3,
-		"trinken_kopf_s": 0.6
+		"trinken_kopf_s": 0.6,
+		"feuer_vorn_dot": 0.2,
+		"oberarm_m": 0.28,
+		"trinken_nah_spanne_m": 0.12,
+		"stoch_ober_zu": 0.6,
+		"stoch_ober_ab": 0.5,
+		"stoch_ober_quer": 0.2,
+		"stoch_unter_hoch": 0.25,
+		"stoch_unter_stoss": 0.3,
+		"stock_r_oben_m": 0.012,
+		"stock_r_unten_m": 0.016,
+		"glut_r_m": 0.02,
+		"stock_griff_m": 0.08,
+		"becher_unten_anteil": 0.85
 	},
 	"tempo": {
 		"Hocken_rein": 0.5,

@@ -820,7 +820,8 @@ func folge_an() -> void:
 	var teile: Array = []
 	if rein != "" and anim.has_animation(rein): teile.append([rein, ruhe_laenge(anim, rein)])
 	if mitte != "" and anim.has_animation(ruhe_anim(mitte)) and zufall.randf() < float(f.get("mitte_anteil", 1.0)):
-		var a := lang * zufall.randf_range(0.3, 0.6)
+		var mb: Array = f.get("mitte_bei", [0.3, 0.6])   # Anteil der Schleife vor dem Einschub
+		var a := lang * zufall.randf_range(float(mb[0]), float(mb[1]))
 		teile.append([schleife, a])
 		teile.append([mitte, ruhe_laenge(anim, mitte) * int(f.get("mitte_mal", 1))])
 		teile.append([schleife, lang - a])
@@ -859,7 +860,7 @@ func einnicken(dt: float) -> void:
 			var abschnitt := int((nick_t - ab) / alle)
 			if abschnitt != nick_abschnitt:   # neuer Abschnitt: zuckt er diesmal hoch, und wann
 				nick_abschnitt = abschnitt
-				nick_zuck = zufall.randf_range(1.5, alle - 1.0) if zufall.randf() < float(e.get("zucken_anteil", 0.5)) else -1.0
+				nick_zuck = zufall.randf_range(float(e.get("zucken_ab_s", 1.5)), alle - float(e.get("zucken_rand_s", 1.0))) if zufall.randf() < float(e.get("zucken_anteil", 0.5)) else -1.0
 			if nick_zuck >= 0.0 and p >= nick_zuck and p < nick_zuck + float(e.get("zucken_s", 0.45)): soll = 0.0
 	var tempo := float(e.get("sinken_grad_je_s", 15.0)) if soll > nick else float(e.get("hoch_grad_je_s", 120.0))
 	nick = move_toward(nick, soll, tempo * dt)
@@ -896,7 +897,14 @@ func spaeh_wende(dt: float) -> void:
 	elif not f.has("dreh_grad") and spaeh_heim != INF:
 		spaeh_warte += dt
 		if spaeh_warte >= float(ruhe_daten().get("folgen", {}).get("Spaehen", {}).get("zurueck_nach_s", 0.0)): spaeh_ende()
-	if spaeh_heim == INF and spaeh_rate > 0.0 and absf(angle_difference(rotation.y, blick)) < WENDE_FEIN and wende == "": spaeh_rate = 0.0
+	if spaeh_heim == INF and spaeh_rate > 0.0 and absf(angle_difference(rotation.y, blick)) < WENDE_AB and wende == "": spaeh_rate = 0.0
+
+## 11.12. (Pruefer): steht er gerade aus Hocke oder Sitz auf, wendet er sich erst danach (sonst Drehschritte am Boden)
+func steht_auf() -> bool:
+	if ruhe_bis <= 0.0: return false
+	for f in ruhe_daten().get("folgen", {}).values():
+		if String(f.get("raus", "")) == pause: return true
+	return false
 
 func spaeh_ende() -> void:
 	if spaeh_heim == INF: return
@@ -981,7 +989,7 @@ func stehen(dt: float) -> void:
 	else:
 		spaeh_wende(dt)
 		var rate := DREH_ZU if zugewandt_bis > 0 or schaut else (spaeh_rate if spaeh_rate > 0.0 else DREH_STEH)
-		drehe_stehend(dt, rate)     # 416.8 (Tom): Wende mit Schritten
+		if not steht_auf(): drehe_stehend(dt, rate)     # 416.8 (Tom): Wende mit Schritten; 11.12.: erst nach dem Aufstehen
 	if still or not da: return
 	if zugewandt_bis > 0 or schaut: return
 	if Time.get_ticks_msec() < ruft_bis: return   # 399.1 (306): wer ruft, haelt still, bis das zweite Zeichen vorbei ist
@@ -1330,7 +1338,7 @@ func drehe_stehend(dt: float, rate: float) -> void:
 		if spielt and not vorbei and t < anim.current_animation_length - 0.02: return
 		wende = ""
 		if absf(angle_difference(rotation.y, blick)) <= ab:
-			anim.play(pause, 0.3)
+			anim.play(ruhe_anim(pause), 0.3, ruhe_tempo(pause))   # Pruefer 11.12.: „Spaehen“ ist keine Kaufbewegung
 			anim.speed_scale = 1.0
 			return
 	var rest := angle_difference(rotation.y, blick)
