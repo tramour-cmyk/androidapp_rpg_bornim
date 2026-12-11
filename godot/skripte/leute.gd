@@ -752,12 +752,14 @@ func _process(dt: float) -> void:
 		anim.speed_scale = Streuner.TRITT_TEMPO
 		return
 	var soll_anim := ruhe_anim(pause)   # 11.12.: Waermen laeuft auf Stehen, Schueren auf Hocken (Arme: feuerhaende.gd)
-	if feuerhaende: feuerhaende.pose = arme_pose(pause)
+	if feuerhaende:
+		feuerhaende.pose = arme_pose(pause)
+		feuerhaende.aufrichten_grad = float(ruhe_daten().get("folgen", {}).get(soll_anim, {}).get("aufrichten_grad", 0.0))
 	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
 	if not taetig.is_empty() and not taetig.has("runde") and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
 	if anim and anim.current_animation != soll_anim and wende == "":
 		var bl := ruhe_blende(anim.current_animation, soll_anim)
-		anim.play(soll_anim, bl)
+		anim.play(soll_anim, bl, ruhe_tempo(pause))
 		if haltung == null and modell: haltung = Gebiet.finde(modell, "Skeleton3D").get_node_or_null("Haltung") as HeldFigur.Haltung if Gebiet.finde(modell, "Skeleton3D") else null
 		if haltung: haltung.grund_blende = maxf(bl, HeldFigur.Haltung.DAME_BLENDE)   # 11.12.: Grundstand so weich wie die Bewegung
 		anim.speed_scale = 1.0
@@ -776,6 +778,15 @@ static func ruhe_daten() -> Dictionary:
 ## 11.12.: die Bewegung, die fuer die Ruhe n laeuft (daten/ruhe.json folgen.<n>.basis, sonst n)
 static func ruhe_anim(n: String) -> String:
 	return String(ruhe_daten().get("folgen", {}).get(n, {}).get("basis", n))
+
+## 11.12. (Sokrates 11:12: Hinhocken, Aufstehen, Hinsetzen zu schnell; Trinken endet mit Armschwung): Tempo je Bewegung
+## (daten/ruhe.json „tempo“, 1 = wie gekauft) und Ende je Bewegung („ende_s“, abgeschnitten); Laenge in Spielsekunden
+static func ruhe_tempo(n: String) -> float:
+	return maxf(float(ruhe_daten().get("tempo", {}).get(n, 1.0)), 0.05)
+
+static func ruhe_laenge(ap: AnimationPlayer, n: String) -> float:
+	var l: float = ap.get_animation(ruhe_anim(n)).length
+	return minf(l, float(ruhe_daten().get("ende_s", {}).get(n, l))) / ruhe_tempo(n)
 
 ## 11.12.: Pose der Arme bei der Ruhe n fuer diese Person (feuerhaende.gd), "" keine
 func arme_pose(n: String) -> String:
@@ -801,22 +812,22 @@ func folge_an() -> void:
 		return
 	var schleife := pause
 	var sch: Array = f.get("schleifen_nacht" if nachts() and f.has("schleifen_nacht") else "schleifen", [1, 1])
-	var lang := anim.get_animation(ruhe_anim(schleife)).length * zufall.randi_range(int(sch[0]), int(sch[1]))
+	var lang := ruhe_laenge(anim, schleife) * zufall.randi_range(int(sch[0]), int(sch[1]))
 	var rein := String(f.get("rein", ""))
 	var raus := String(f.get("raus", ""))
 	var mitte := String(f.get("mitte", ""))   # 11.12.: dazwischen einmal (Garrick stochert in der Glut, alt STOKE)
 	var teile: Array = []
-	if rein != "" and anim.has_animation(rein): teile.append([rein, anim.get_animation(rein).length])
+	if rein != "" and anim.has_animation(rein): teile.append([rein, ruhe_laenge(anim, rein)])
 	if mitte != "" and anim.has_animation(ruhe_anim(mitte)) and zufall.randf() < float(f.get("mitte_anteil", 1.0)):
 		var a := lang * zufall.randf_range(0.3, 0.6)
 		teile.append([schleife, a])
-		teile.append([mitte, anim.get_animation(ruhe_anim(mitte)).length * int(f.get("mitte_mal", 1))])
+		teile.append([mitte, ruhe_laenge(anim, mitte) * int(f.get("mitte_mal", 1))])
 		teile.append([schleife, lang - a])
 	else:
 		teile.append([schleife, lang])
 	ruhe_raus = ""
 	if raus != "" and anim.has_animation(raus):
-		teile.append([raus, anim.get_animation(raus).length])
+		teile.append([raus, ruhe_laenge(anim, raus)])
 		ruhe_raus = raus
 	var erst: Array = teile.pop_front()
 	pause = erst[0]
@@ -872,7 +883,7 @@ func ruhe_aufstehen(sofort := false) -> void:
 		ruhe_raus = ""
 	elif ruhe_raus != "" and pause != ruhe_raus:
 		pause = ruhe_raus
-		ruhe_bis = anim.get_animation(ruhe_raus).length
+		ruhe_bis = ruhe_laenge(anim, ruhe_raus)
 		ruhe_folge.clear()
 		ruhe_raus = ""
 	elif ruhe_daten().get("folgen", {}).has(pause):

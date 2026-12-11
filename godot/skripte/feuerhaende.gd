@@ -12,6 +12,8 @@ extends SkeletonModifier3D
 # Zahlen in daten/ruhe.json „arme“.
 
 var pose := ""                 # gewuenscht jetzt ("" keine)
+var aufrichten_grad := 0.0     # 11.12. (Sokrates 11:12: „liegt fast seitlich am Boden statt zu hocken“): Rumpf in der Hocke aufrichten
+var _auf := 0.0
 var koerper: Node3D            # Leute-Knoten: Blickrichtung rotation.y
 var feuer := Vector3.INF       # Welt: die Feuerstelle (leute.gd: eine Kachel in Blickrichtung der Karte), INF: vor ihm
 var _zeige := ""               # die Pose, die gerade ein- oder ausblendet
@@ -36,13 +38,17 @@ func _process_modification_with_delta(delta: float) -> void:
 		w = move_toward(w, 0.0, delta / ein)
 	var gross := smoothstep(0.2, 1.0, w)   # Stock und Becher wachsen mit der Pose aus der Hand und schwinden mit ihr (Bildpruefer: „plötzlich da“)
 	if stock: stock.visible = _zeige == "stochern" and gross > 0.02
-	if becher: becher.visible = _zeige == "trinken" and gross > 0.02
-	if w <= 0.001 or _zeige == "": return
+	# der Becher waechst beim Greifen aus der Hand, beim Wegstecken bleibt er gross, bis die Hand am Guertel ist (Sokrates 11:12)
+	var becher_k := gross if pose == "trinken" else (1.0 if w > _zahl("becher_weg_w", 0.15) else 0.0)
+	if becher: becher.visible = _zeige == "trinken" and becher_k > 0.02
 	if _b.is_empty():
-		for n in ["upperarm_r", "lowerarm_r", "hand_r", "upperarm_l", "lowerarm_l", "hand_l", "Head"]:
+		for n in ["upperarm_r", "lowerarm_r", "hand_r", "upperarm_l", "lowerarm_l", "hand_l", "Head", "spine_02", "spine_03"]:
 			_b[n] = sk.find_bone(n)
 			if _b[n] < 0: _b.clear(); return
 		_b["middle_01_r"] = sk.find_bone("middle_01_r")   # darf fehlen
+	_auf = move_toward(_auf, aufrichten_grad, delta * _zahl("aufrichten_grad_je_s", 40.0))
+	if absf(_auf) > 0.01: _aufrichten(sk, _auf)
+	if w <= 0.001 or _zeige == "": return
 	var inv := sk.global_basis.inverse()
 	var oben: Vector3 = (inv * Vector3.UP).normalized()
 	var r := koerper.global_rotation.y
@@ -66,6 +72,7 @@ func _process_modification_with_delta(delta: float) -> void:
 				var ziel := kopf + (oben * -_zahl("waermen_tief_m", 0.42) + hin * _zahl("waermen_vor_m", 0.36) + fquer * s * _zahl("waermen_quer_m", 0.07)) * m
 				ziel += (fquer * 1.0 + oben * s) * reib
 				_greife(sk, seite, ziel, -oben + fquer * s * 0.8, e)
+				_flach(sk, seite, e)
 		"spaehen":
 			var hk := sk.get_bone_global_pose(_b["Head"])
 			var kv := vorn   # die Hand bleibt ueber den Augen, der Kopf sieht sich darunter um (alt PEER; dem Kopfknochen zu folgen sprang)
@@ -74,6 +81,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			_greife(sk, "r", ziel, kq + oben * 0.5, e, kq * _zahl("spaeh_bogen_m", 0.25) * m)   # Ellbogen hoch und aussen
 			if _b["middle_01_r"] >= 0:   # die Finger quer ueber die Stirn, wie ein Schirm
 				_richte(sk, _b["hand_r"], _b["middle_01_r"], -kq + kv * 0.3, e)
+			_flach(sk, "r", e)
 			# der Kopf schaut unter der Hand langsam von Seite zu Seite (alt PEER headTurn -28 bis 30)
 			var hg := sk.get_bone_global_pose(_b["Head"])
 			hg.basis = Basis(oben, deg_to_rad(_zahl("spaeh_kopf_grad", 28.0)) * sin(t * TAU / _zahl("spaeh_schwenk_s", 4.0)) * e) * hg.basis
@@ -85,7 +93,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			var hg := sk.get_bone_global_pose(_b["Head"])
 			hg.basis = Basis(quer, deg_to_rad(_zahl("trinken_kopf_grad", 18.0)) * nah) * hg.basis
 			sk.set_bone_global_pose(_b["Head"], hg)
-			_becher(sk, (kopf - hand).normalized(), nah)
+			_becher(sk, (kopf - hand).normalized(), nah, becher_k)
 		"stochern":
 			var stoss := maxf(0.0, sin(t * TAU / _zahl("stoss_s", 1.1)))
 			var feuer_w: Vector3 = (feuer if feuer != Vector3.INF else koerper.global_position + Vector3(sin(r), 0.0, cos(r)) * _zahl("feuer_m", 1.1)) + Vector3.UP * 0.05
@@ -153,7 +161,7 @@ func _greife(sk: Skeleton3D, seite: String, ziel: Vector3, pol: Vector3, a: floa
 	_richte(sk, ub, hb, z - sk.get_bone_global_pose(ub).origin, 1.0)
 
 ## ein Becher in der rechten Hand (Ruhe_Trinken), die Oeffnung zum Mund, je naeher die Hand dem Kopf ist
-func _becher(sk: Skeleton3D, zum_mund: Vector3, nah: float) -> void:
+func _becher(sk: Skeleton3D, zum_mund: Vector3, nah: float, k: float) -> void:
 	if becher == null:
 		becher = MeshInstance3D.new()
 		var cm := CylinderMesh.new()
@@ -169,7 +177,25 @@ func _becher(sk: Skeleton3D, zum_mund: Vector3, nah: float) -> void:
 	var y: Vector3 = Vector3.UP.lerp((sk.global_basis * zum_mund).normalized(), nah * 0.8).normalized()
 	var x := y.cross(Vector3.FORWARD).normalized() if absf(y.z) < 0.95 else Vector3.RIGHT
 	var vor: Vector3 = (sk.global_basis * (sk.get_bone_global_pose(_b["middle_01_r"]).origin - sk.get_bone_global_pose(_b["hand_r"]).origin)) if _b["middle_01_r"] >= 0 else Vector3.ZERO
-	becher.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(smoothstep(0.2, 1.0, w), 0.01)), hand.origin + vor * 0.5 + Vector3.UP * _zahl("becher_hoch_m", 0.05))
+	becher.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(k, 0.01)), hand.origin + vor * 0.5 + Vector3.UP * _zahl("becher_hoch_m", 0.05))
+
+## die Finger der Seite gestreckt (Ruhelage des Geruests), die Hand flach statt Faust (Sokrates 11:12 zum Spaehen)
+func _flach(sk: Skeleton3D, seite: String, a: float) -> void:
+	for f in ["index", "middle", "ring", "pinky"]:
+		for g in ["01", "02", "03"]:
+			var i := sk.find_bone("%s_%s_%s" % [f, g, seite])
+			if i < 0: continue
+			sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i).slerp(sk.get_bone_rest(i).basis.get_rotation_quaternion(), a))
+
+## Rumpf um grad (Grad) nach hinten aufrichten, auf zwei Wirbel verteilt
+func _aufrichten(sk: Skeleton3D, grad: float) -> void:
+	var inv := sk.global_basis.inverse()
+	var r := koerper.global_rotation.y
+	var quer: Vector3 = (inv * Vector3(sin(r), 0.0, cos(r))).normalized().cross((inv * Vector3.UP).normalized()).normalized()
+	for n in ["spine_02", "spine_03"]:
+		var g := sk.get_bone_global_pose(_b[n])
+		g.basis = Basis(quer, deg_to_rad(grad) * 0.5) * g.basis
+		sk.set_bone_global_pose(_b[n], g)
 
 ## Knochen b so drehen, dass er zum Kind k hin in Richtung d zeigt, mit Anteil a (wie abwehr.gd)
 func _richte(sk: Skeleton3D, b: int, k: int, d: Vector3, a: float) -> void:

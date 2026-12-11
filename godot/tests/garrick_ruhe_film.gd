@@ -50,7 +50,7 @@ func folge(teile: Array) -> void:
 	await warte(dauer + 0.05)
 
 func lang(n: String) -> float:
-	return g.anim.get_animation(Leute.ruhe_anim(n)).length
+	return Leute.ruhe_laenge(g.anim, n)
 
 func stehe(s: float) -> void:
 	g.pause = "Stehen"
@@ -90,11 +90,11 @@ func _lauf() -> void:
 	await stehe(1.5)
 	match art:
 		"nacht":
-			await folge([["Bodensitz_rein", lang("Bodensitz_rein")], ["Bodensitz", 16.0], ["Bodensitz_raus", lang("Bodensitz_raus")]])
+			await folge([["Bodensitz_rein", lang("Bodensitz_rein")], ["Bodensitz", 13.0], ["Bodensitz_raus", lang("Bodensitz_raus")]])
 			await stehe(1.2)
-			await folge([["Spaehen", lang("Spaehen")]])
+			await folge([["Spaehen", lang("Spaehen") * 2.0]])
 		_:
-			await folge([["Spaehen", lang("Spaehen")]])
+			await folge([["Spaehen", lang("Spaehen") * 2.0]])
 			await stehe(1.0)
 			await folge([["Waermen", 4.5]])
 			await stehe(1.0)
