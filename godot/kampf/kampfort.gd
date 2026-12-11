@@ -1807,7 +1807,7 @@ func _play_say(e: Dictionary) -> void:
 		if biss:
 			_blut_bei_kontakt(actor, target, lands, func():
 				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, "")
-				_fx_biss(actor, target, true))     # endet der Biss am Schild: kein Effekt (der der Parade leuchtet dort golden über die halbe Szene, Probebild 11.12.)
+				_fx_biss(actor, target, true, bool(e.get("streif", false))))     # endet der Biss am Schild: kein Effekt (der der Parade leuchtet dort golden über die halbe Szene, Probebild 11.12.)
 		get_tree().create_timer(lands / 1000.0).timeout.connect(func():
 			var blutet: bool = wound and not biss
 			if Wucht.jolt_dp(w) > 0.0:
@@ -1986,7 +1986,7 @@ func _ist_biss(actor: Variant, target: Variant, lunge_ms: int, fx: Variant) -> b
 
 
 ## der gekaufte Effekt zum Biss: am Körper der Treffer (Blut), sonst der Aufprall am Schild wie bei der Parade
-func _fx_biss(actor: Variant, target: Variant, am_koerper: bool) -> void:
+func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false) -> void:
 	if not TrefferFx.aktiv() or not figures.has(actor) or not figures.has(target):
 		return
 	var af: Variant = figures[actor]
@@ -1996,6 +1996,8 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool) -> void:
 	var hoehe: float = tf.head().y - tf.position.y
 	if am_koerper:
 		TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6, hoehe, richt)
+		if streif:     # 438a Streifer: Funken zum Blut, beim Biss erst bei Kontakt
+			TrefferFx.zeige(TrefferFx.fuer_anlass("streifer"), self, tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6, hoehe, richt)
 		return
 	var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
 	if schild == null or not schild.visible:
@@ -2132,7 +2134,7 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 			namen.append(TrefferFx.fuer_anlass("treffer"))
 		if _crit(e):
 			namen.append(TrefferFx.fuer_anlass("kritisch"))
-		if bool(e.get("streif", false)):     # 438a Streifer: die Rüstung schluckt die volle Hälfte, Funken zum Blut
+		if bool(e.get("streif", false)) and not _ist_biss(actor, target, lunge_ms, fx):     # 438a Streifer: die Rüstung schluckt die volle Hälfte, Funken zum Blut (beim Biss bei Kontakt, _fx_biss)
 			namen.append(TrefferFx.fuer_anlass("streifer"))
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("STREIFER %s -> %s: %d Schaden" % [actor, target, e.damage])
@@ -2141,7 +2143,9 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		get_tree().create_timer(wann).timeout.connect(func() -> void:
 			for n: String in namen:
 				TrefferFx.zeige(n, self, brust, hoehe, richt))
-	elif _missed(e) and tf.blockt() and e.cue != "EVADED":
+	elif _missed(e) and _fehl_art(actor) == "daneben":
+		pass     # 438a: daneben ohne Abwehr, kein Effekt der Parade
+	elif _missed(e) and tf.blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":
 		var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
 		var at: Vector3 = to_local(schild.global_position) if schild != null and schild.visible else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf)
 		at -= richt * 0.1     # vor dem Schild, auf der Seite des Angreifers

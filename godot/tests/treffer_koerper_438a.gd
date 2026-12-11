@@ -2,8 +2,8 @@
 # für alle Beißer- und Angreiferarten aus dem Katalog“): Messwerkzeug, nur Ebene. Je Angreiferart (werte.json arena.form_je_art),
 # je Ziel (Held mit Schwert und Schild, Dolch, Bogen, Stab) und je Winkel um das Ziel (0° = wohin es schaut): endet der Vorstoß der
 # Ebene (ebene.gd vorstoss) beim Treffer mit der Spitze am Körper des Ziels (Rumpf, Kopf, Schenkel, Glieder; in der Abwehrhaltung,
-# die die Ebene nennt)? Zeile TK je Fall, TK-SUMME je Angreifer und Ziel, Exit 1, wenn ein Treffer nicht am Körper endet
-# oder ein Fehlschlag im Körper, in Schild oder Waffe endet oder nicht an dem, womit die Regel abwehrt (Zeile TK-DANEBEN).
+# die die Ebene nennt)? Zeile TK je Fall, TK-SUMME je Angreifer und Ziel, Exit 1, wenn ein Treffer nicht am Körper endet.
+# Fehlschläge (im Körper, in Schild oder Waffe, nicht an dem, womit die Regel abwehrt; Zeile TK-DANEBEN) meldet er nur.
 # Run: godot --headless --path godot -s res://tests/treffer_koerper_438a.gd [-- --ebene=<Pfad zu einer anderen ebene.gd> --laut]
 extends SceneTree
 
@@ -113,4 +113,6 @@ func _initialize() -> void:
 			print("TK-SUMME %s > %s: %s" % [art, ziel, ("ohne Vorstoß, " if stur else "") + ("alle am Körper" if schlecht.is_empty() else "nicht am Körper: " + ", ".join(schlecht))])
 	print("TK438A %s: %d Treffer gemessen, %d enden nicht am Körper, davon %d von vorn (0°)" % [pfad, faelle, fehl, fehl0])
 	print("TK438A Fehlschläge: %d gemessen, %d falsch; mit genannter Abwehrbewegung %s von %s" % [d_faelle, d_fehl, str(d_name), str(d_alle)])
-	quit(1 if fehl > 0 or d_fehl > 0 else 0)
+	# Der Fehlschlag-Teil meldet nur (Chef 11.12., 12:06, Karte im Thread: „Fehlschlag-Teil meldet nur“; PROJEKTPLAN 2.3), bis die Ebene
+	# das Ausweichen rechnet; der Treffer-Teil sperrt (Chef 11.12., 11:08)
+	quit(1 if fehl > 0 else 0)
