@@ -15,6 +15,7 @@ var held: Held
 var leute: Node3D                                # 348.6 Leute der Karte (leute.gd)
 var kamera: Kamera
 var licht: Licht
+var wetter: Wetter   # W3/W4 Wetter und Spuren (Quelle 10.12.)
 var ui: Steuerung
 var blende: ColorRect
 var zeiten: Array = []
@@ -60,6 +61,8 @@ func _ready() -> void:
 	if not bildlauf and DisplayServer.get_name() != "headless": Testmodus.takt_setzen(Testmodus.TAKT_SPIEL)   # 1270.6: fest 30
 	licht = Licht.new()
 	add_child(licht)
+	wetter = Wetter.new()
+	add_child(wetter)
 	kamera = Kamera.new()
 	add_child(kamera)
 	ui = Steuerung.new()
@@ -288,6 +291,7 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 		var nb = get("nebel")   # 505 (eigener Zweig): ausser Sicht vergehen sie mit dem Nebel
 		if nb: gebiet.gluehwuermchen.sicht = nb.zeigt
 	kamera.springe()
+	wetter.ort(karte, gebiet, held, kamera, licht, leute, nebel)   # W3/W4
 	ui.ort.text = karte.name()
 	klang("ort", [karte, held])   # 399.3 (Jerry): Ortsmusik, Schritte nach dem Boden
 	_nacht(licht.nacht)
@@ -1431,7 +1435,7 @@ func oeffne_menue(reiter := "") -> void:
 	m.test.connect(func(was: String, mit: Array):   # 399.1 Reiter „Test“: erst das Menue zu, dann in der Welt
 		# 555 (Chef 11:52: „Wenn ich auf Kartenzoom klicke, dann bin ich sofort aus dem Testmenü draußen“): Schalter bleiben wie alt im
 		# Menue, die Wirkung steht als kurze Meldung; nur Orts-, Kampf- und Schirmwechsel schliessen
-		if was in ["zoom", "nacht", "tiere", "gras", "kampfeffekte", "kampfmessen"]:
+		if was in ["zoom", "nacht", "tiere", "gras", "kampfeffekte", "kampfmessen", "wetter"]:
 			test_tat(was, [])
 			var de := Sprache.aktiv() == "de"
 			match was:
@@ -1440,6 +1444,7 @@ func oeffne_menue(reiter := "") -> void:
 				"tiere": m.meldung("Tiere umgeschaltet" if de else "Animals toggled")
 				"gras": m.meldung(("Gras: Grass & Wind" if de else "Grass: Grass & Wind") if GrasBausatz.an else ("Gras: unser altes" if de else "Grass: our old one"))
 				"kampfeffekte": m.meldung(("Lichtschächte an" if de else "Light shafts on") if KampfEffekte.an else ("Lichtschächte aus" if de else "Light shafts off"))
+				"wetter": m.meldung(Testmodus.wetter_name())
 				"kampfmessen": m.meldung(("Der nächste Kampf misst jeden Baustein (etwa 40 s)" if de else "The next battle measures each part (about 40 s)") if Bausteine806.naechster else ("Kampf messen aus" if de else "Battle measuring off"))
 			return
 		m.zu.emit()
@@ -1475,6 +1480,9 @@ func test_tat(was: String, mit: Array) -> void:
 		"gras":   # 804: Gras des Kits gegen unser altes, zum Vergleich und fuer die Bilder/s vorher und nachher
 			GrasBausatz.an = not GrasBausatz.an
 			if gebiet: gebiet.gras_neu()
+		"wetter":   # W3 (Quelle 10.12.): aus, Regen, Gewitter; kommt und geht weich
+			Wetter.art = ((int(Wetter.art) + 1) % Wetter.Art.size()) as Wetter.Art
+			if wetter: wetter.blitz_in = minf(wetter.blitz_in, 2.0)   # nach dem Umschalten bald ein Blitz
 		"kampfeffekte":   # 806: Lichtschächte im Kampfort, ab dem nächsten Kampf (Bodennebel seit Test 277 aus)
 			KampfEffekte.an = not KampfEffekte.an
 		"kampfmessen":   # 806: der nächste Kampf misst Bild-, Grafik- und Zeichenzeit je Baustein (Bausteine806)

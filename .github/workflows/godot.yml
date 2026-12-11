@@ -178,7 +178,12 @@ jobs:
             echo "R7: $(ls $d/effects | tr '\n' ' ')"; else echo "R7: nicht da"; fi
           w=$(find "$KAUF/anhang/stufe1" -maxdepth 4 -type d -path '*Weather_FX*/addons/weather_fx' 2>/dev/null | head -1)
           if [ -n "$w" ]; then d=godot/addons/weather_fx/shaders_3d; mkdir -p $d
-            cp "$w/shaders_3d/mist.gdshader" "$w/shaders_3d/wfx_field.gdshaderinc" $d/; echo "R8: $(ls $d | tr '\n' ' ')"; else echo "R8: nicht da"; fi
+            cp "$w/shaders_3d/mist.gdshader" "$w/shaders_3d/wfx_field.gdshaderinc" $d/; echo "R8: $(ls $d | tr '\n' ' ')"
+            # W3 Wetter (Quelle 10.12., skripte/wetter.gd): Regen, Ringe, Spritzer, Blitz, ohne die Wettersteuerung
+            cp "$w/shaders_3d/rain.gdshader" "$w/shaders_3d/ripples.gdshader" "$w/shaders_3d/bolt.gdshader" $d/
+            mkdir -p godot/addons/weather_fx/layers_3d
+            for f in wfx_field_3d splash lightning; do cp "$w/layers_3d/$f.gd" godot/addons/weather_fx/layers_3d/; done
+            echo "R8 Wetter: $(ls godot/addons/weather_fx/layers_3d | tr '\n' ' ')"; else echo "R8: nicht da"; fi
       - name: Beams-Probe (415, privat)
         run: |
           d=$(find "$KAUF/anhang/beams" -type d -path '*addons/reeboo_beams' 2>/dev/null | head -1)
@@ -539,6 +544,25 @@ jobs:
               cp $RUNNER_TEMP/kobold/kobold-$k.glb $D/kobold-$k.bin; echo kampf/daten/kobold-$k.bin >> $D/kauf.txt
             done
             python3 -c "import json,sys; json.dump({k: json.load(open('%s/kobold-%s-info.json' % (sys.argv[1], k))) for k in ('kappe', 'schild', 'fell')}, open(sys.argv[2], 'w'))" $RUNNER_TEMP/kobold $D/kobold-info.json
+          fi
+          # Goblins auf gekauftem Körper wie der Kobold (Chef 10.12., 16:29 „Packen wir die Goblins dann auch noch an?“, „1 ja“; Bilder
+          # gebilligt 19:26, Telegram 5555 und 5556; Filme der Krieger 19:49, 5559 und 5560; Späher 20:46 „passen“; Schamanen 21:49
+          # „Die Stabhaltung der Goblin-Schamanen passt.“): Tracht, Haar und Bewegungen von Quaternius, Stab aus Avramania, Omie und
+          # dem Schädel der Fantasy Props (alle CC0, goblin_gestalt.py), Klingen, Schild und Bogen aus waffen.py ($OUT); ersetzt die
+          # neun Kits aus goblin.py, dann verschlüsselt. Ohne Kaufpakete bleibt der Eigenbau.
+          GOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf All_Male.gltf Hair_Mohawk.gltf Hair_Long.gltf Hair_Ponytail_2.gltf mdvl_weapons_staff_01.glb sm_staff_magic.obj Skull.gltf Skull_Top.gltf; do
+            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || { GOB=; echo "Goblins: $f fehlt, es bleibt der Eigenbau"; }
+          done
+          if [ -n "$GOB" ]; then
+            for ak in "goblin leder kappe helm" "goblin_archer kapuze kappe fell" "goblin_shaman robe fell beides"; do
+              set -- $ak; a=$1; shift
+              for k in "$@"; do
+                ART=$a KIT=$k OUT=$RUNNER_TEMP/goblin CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$RUNNER_TEMP/out timeout 900 bl/bin/python -I tools/blender348/goblin_gestalt.py > $a-$k.log 2>&1 || { tail -40 $a-$k.log; exit 1; }
+                grep -E "^(BODEN Tod|HIEB|FERTIG)" $a-$k.log | cut -c1-200 || true
+                cp $RUNNER_TEMP/goblin/$a-$k.glb $D/$a-$k.bin; echo kampf/daten/$a-$k.bin >> $D/kauf.txt
+              done
+              python3 -c "import json,sys; json.dump({k: json.load(open('%s/%s-%s-info.json' % (sys.argv[1], sys.argv[2], k))) for k in sys.argv[4:]}, open(sys.argv[3], 'w'))" $RUNNER_TEMP/goblin $a $D/$a-info.json "$@"
+            done
           fi
           # 494 Riesenspinne (LISTE-FIGUREN „Riesenspinne“, Kauf 348.12c): Protofactor „Darkness Spider“ mit unseren drei Häuten,
           # ausgedünnt auf 5.800 Dreiecke; nur mit Kaufpaketen, dann verschlüsselt (gekauft)
@@ -906,6 +930,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/gang_1632.gd 2>&1 | grep -E "^FEHLER|GANG1632|SCRIPT ERROR"   # 1632 Gangprüfung: kein Fußgleiten, kein Trippeln je Waffe und Gangart (Spike)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/waffe_948.gd 2>&1 | grep -E "^  |WAFFE948|SCRIPT ERROR"   # 948 B jede Klinge 3 cm an der Wurzel, 1 cm dick; Dolch in der Hand je Herkunft (Jerry)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/tasche_521.gd 2>&1 | grep -E "^(gut|FEHLER|TASCHE521)|SCRIPT ERROR"   # 521, 523 Ausruestungszeile wie alt
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/wegwerfen_viktor.gd 2>&1 | grep -E "^(gut|FEHLER|WEGWERFEN)|SCRIPT ERROR"   # Viktor Wegwerfen und Mehrfachauswahl (Tasche, Laden)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/untersuchen_541.gd 2>&1 | grep -E "FEHLER|UNTERSUCHEN|SCRIPT ERROR"   # 541 Untersuchen, Angriff mit dem Knopf
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/garrick_531.gd 2>&1 | grep -E "^(gut|FEHLER|GARRICK531|ohne)|SCRIPT ERROR"   # 531 Garrick wehrt mit der Fackel ab
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/schweben_531.gd 2>&1 | grep -E "^(gut|FEHLER|SCHWEBEN531 [0-9])|SCRIPT ERROR"   # 531.2 Köcher, Bogen, Gurt liegen an, Gurt nicht im Körper (ersetzt gurt_531)
@@ -1145,6 +1170,7 @@ jobs:
       - name: Android-Export
         if: ${{ matrix.teil == 'apk' && (!cancelled()) }}   # 918: APK auch nach rotem Prüfschritt
         run: |
+          git diff --quiet HEAD -- godot/daten/wetter.json && echo "W3 wetter.json wie im Zweig" || { echo "::warning::W3 wetter.json im Bau verändert (Quelle 11.12.)"; git diff --stat HEAD -- godot/daten/wetter.json; }
           K=~/bornim-godot-schluessel/debug.keystore
           [ -f $K ] || { echo "Schluessel fehlt: Godot-Schluessel (godot-schluessel.yml) auf main laufen lassen"; exit 1; }
           keytool -list -keystore $K -storepass android | grep -i "SHA-256\|SHA256"
@@ -1176,7 +1202,11 @@ jobs:
           # 1485 (Chef 16.11., 20:22: Link von Build 293, installiert lief 286): die Datei im Artefakt trägt Version und Build, damit
           # am Gerät keine ältere Datei gleichen Namens (bornim-godot.apk) installiert wird; der Name des Artefakts bleibt
           B="$GITHUB_REF_NAME"; case "$B" in claude/build-*) B="build-${B#claude/build-}";; *) B="$(echo "${B#claude/}" | tr -c 'A-Za-z0-9.\n-' '-')";; esac
-          F="bornim-0.348.$GITHUB_RUN_NUMBER-$B.apk"
+          # Chef 11.12., 07:41 (nur Testbuild-Nummern, nie 0.348.x): Testbuild mit Prüfliste t<n> heißt build-<n>; jeder neue Build braucht
+          # eine neue Prüfliste t<n> mit neuer Nummer, nie zweimal dieselbe
+          T=$(grep -oE 'pruefliste\.py godot/daten/pruefliste\.json docs/[a-z]+/t[0-9]+' .github/workflows/godot.yml | grep -oE '[0-9]+$' | head -1 || true)
+          [ -n "$T" ] && B="build-$T"
+          F="bornim-$B-0.348.$GITHUB_RUN_NUMBER.apk"
           [ -f bornim-godot.apk ] && cp bornim-godot.apk "$F"
           echo "APK_DATEI=$F" >> $GITHUB_ENV
           echo "1485: APK im Artefakt heißt $F"
