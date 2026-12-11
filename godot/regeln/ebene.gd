@@ -641,6 +641,9 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	var ab := int(wehr_nr.get(t.id, 0))
 	if not namen.is_empty():
 		wehr_nr[t.id] = ab + 1
+	# 438a (Chef 11.12., 10:56: „abwehren kann er mit Schild oder Waffen“, oder er weicht aus): die Regel rechnet den besten der drei
+	# Werte (BrsKampf.held_abwehr); danach fängt beim Fehlschlag der Schild oder die Waffe, oder das Ziel weicht aus (keine Abwehrbewegung)
+	var art_ab := abwehr_art(t)
 	var lagen := {"": [leib_t, halt]}
 	for nm: String in namen:
 		var wl: Dictionary = wehr[nm]
@@ -665,15 +668,16 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 		for daneben: bool in [false, true]:
 			var erg := []
 			var name := ""
-			for i: int in namen.size():
+			for i: int in (0 if daneben and art_ab == "Ausweichen" else namen.size()):
 				var nm: String = namen[(ab + i) % namen.size()]
-				var e2 := _stoss(f, fb, a, biss, R, lagen[nm][0], lagen[nm][1], t, kt, tb, daneben, max_m, fein)
+				var e2 := _stoss(f, fb, a, biss, R, lagen[nm][0], lagen[nm][1], t, kt, tb, daneben, max_m, fein, daneben and art_ab == "Waffe")
 				# Treffer: die Spitze ist am Körper; daneben: der Schild hält sie („luft“ davor, näher am Schild als am Körper), und in
 				# dieser Haltung käme auch ein Treffer nicht an ihm vorbei
 				var passt: bool = float(e2[1]) <= -float(R["tief"]) + fein + GLEICH
 				if daneben:
-					passt = float(e2[2]) <= float(R["luft"]) + fein + GLEICH and float(e2[2]) >= float(R["luft"]) - fein - GLEICH \
-							and float(e2[1]) > float(e2[2]) \
+					var gf := float(e2[3]) if art_ab == "Waffe" else float(e2[2])     # Lücke zu dem, was fängt
+					passt = gf <= float(R["luft"]) + fein + GLEICH and gf >= float(R["luft"]) - fein - GLEICH \
+							and float(e2[1]) > gf and (art_ab != "Waffe" or float(e2[2]) > gf) and (art_ab != "Schild" or float(e2[3]) >= gf - GLEICH) \
 							and float(_stoss(f, fb, a, biss, R, lagen[nm][0], lagen[nm][1], t, kt, tb, false, max_m, fein)[1]) > -float(R["tief"]) + fein + GLEICH
 				if passt:
 					erg = e2
@@ -683,6 +687,7 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 				erg = _stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, daneben, max_m, fein)
 			paar.append(snappedf(maxf(float(erg[0]), 0.0), 0.01))
 			gewaehlt.append(name)
+		gewaehlt.append(art_ab)
 		out[hn] = paar
 		wahl[hn] = gewaehlt
 	if not out.is_empty() and not out.has("*"):     # ohne Nahangriff in den Regeln (die Spinne schießt dort): die kürzeste gemessene Weite
@@ -717,12 +722,14 @@ var wehr_nr := {}
 ## ein Vorstoß von [f] (Blick [fb]) mit der Bewegung [a] gegen den Körper [leib_t] des Ziels [t] in der Haltung [halt] (schild,
 ## waffe): [Weite m, Lücke Spitze–Körper, Lücke Spitze–Schild] am Ende
 func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_t: Array, halt: Dictionary, t: Figur, kt: Array, tb: float,
-		daneben: bool, max_m: float, fein: float) -> Array:
+		daneben: bool, max_m: float, fein: float, mit_waffe := false) -> Array:
 	var u := Vector2.from_angle(fb)
 	var schild := form_bei(halt.get("schild", []), t.p, tb)
+	var waffe := form_bei(halt.get("waffe", []), t.p, tb)
 	# 438a: wer keinen Schild führt, hält dem Treffer eines Bisses nichts entgegen (Wolf gegen den Stab: der Biss endete 0,17 m vor
 	# dem Körper); daneben fängt ihn die Waffe wie bisher
-	var hind := schild + (form_bei(halt.get("waffe", []), t.p, tb) if biss and (daneben or not schild.is_empty()) else [])
+	# [mit_waffe]: die Parade mit der Waffe fängt auch den Hieb
+	var hind := schild + (waffe if mit_waffe or (biss and (daneben or not schild.is_empty())) else [])
 	var luft := float(R["luft"])
 	var soll := -float(R["tief"])
 	if daneben:
@@ -765,7 +772,20 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 		w -= fein
 	w = maxf(w, 0.0)
 	var sp := form_bei(a["spitze"], f.p + u * w, fb)
-	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild)]
+	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild), form_luecke(sp, waffe)]
+
+
+## 438a: Abwehrart je Figur fest vorgegeben (Tests ohne Regelblatt)
+var abwehr_fest := {}
+
+
+## 438a: womit [t] nach der Regel abwehrt: „Schild“, „Waffe“, „Ausweichen“; "" ohne Regelblatt (Gegner, Ebene allein im Test)
+func abwehr_art(t: Figur) -> String:
+	if abwehr_fest.has(t.id):
+		return String(abwehr_fest[t.id])
+	if mars == null or not mars.has_method("abwehr_name"):
+		return ""
+	return String(mars.abwehr_name(t.id))
 
 
 ## Absetzen (Regelseite 5): absetzen_schritte rückwärts vom Feind [von] weg, sonst schräg rückwärts (Arena.SCHRAEG_GRAD), Blick zum

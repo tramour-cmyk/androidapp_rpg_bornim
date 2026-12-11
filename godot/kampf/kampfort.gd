@@ -1773,7 +1773,8 @@ func _play_say(e: Dictionary) -> void:
 				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
 			figures[id].hurt(lands, e.hp[id] <= 0, (was - e.hp[id]) * 4 >= mx, art,
 					(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF)     # 2071: das Zittern nie zum Angreifer
-		elif target == id and _missed(e) and across and figures[id].blockt() and e.cue != "EVADED":     # 949: perfekter Ring weicht aus
+		elif target == id and _missed(e) and across and figures[id].blockt() and e.cue != "EVADED" \
+				and not (figures.has(actor) and (figures[actor].ebene_wehr as Array).size() >= 3 and String(figures[actor].ebene_wehr[2]) == "Ausweichen"):     # 949: perfekter Ring weicht aus; 438a: wer nach der Regel ausweicht, pariert nicht
 			# 406.2: gelungene Abwehr nach der Seite des Angreifers, gegen tiefe Gegner tief
 			var af = figures.get(actor)
 			var von := Vector3.INF     # 662: vom Platz, an dem der Angriff ankommt, nicht von dort, wo er losläuft

@@ -2,7 +2,8 @@
 # für alle Beißer- und Angreiferarten aus dem Katalog“): Messwerkzeug, nur Ebene. Je Angreiferart (werte.json arena.form_je_art),
 # je Ziel (Held mit Schwert und Schild, Dolch, Bogen, Stab) und je Winkel um das Ziel (0° = wohin es schaut): endet der Vorstoß der
 # Ebene (ebene.gd vorstoss) beim Treffer mit der Spitze am Körper des Ziels (Rumpf, Kopf, Schenkel, Glieder; in der Abwehrhaltung,
-# die die Ebene nennt)? Zeile TK je Fall, TK-SUMME je Angreifer und Ziel, Exit 1, wenn ein Treffer nicht am Körper endet.
+# die die Ebene nennt)? Zeile TK je Fall, TK-SUMME je Angreifer und Ziel, Exit 1, wenn ein Treffer nicht am Körper endet
+# oder ein Fehlschlag im Körper, in Schild oder Waffe endet oder nicht an dem, womit die Regel abwehrt (Zeile TK-DANEBEN).
 # Run: godot --headless --path godot -s res://tests/treffer_koerper_438a.gd [-- --ebene=<Pfad zu einer anderen ebene.gd> --laut]
 extends SceneTree
 
@@ -24,6 +25,10 @@ func _initialize() -> void:
 	var faelle := 0
 	var fehl := 0
 	var fehl0 := 0
+	var d_faelle := 0
+	var d_fehl := 0
+	var d_name := {}
+	var d_alle := {}
 	for art: String in formen:
 		if art.begins_with("held:"):
 			continue
@@ -44,6 +49,42 @@ func _initialize() -> void:
 					stur = true
 					for hn0: String in w.form.get("angriffe", {}):
 						vor[hn0] = [0.0, 0.0]
+				# Fehlschlag je Abwehrart der Regel (Chef 11.12., 10:56: abgewehrt mit Schild oder Waffe, ausgewichen): die Spitze endet nie
+				# im Körper, nie in Schild oder Waffe; nennt die Ebene eine Abwehrbewegung, endet sie an dem, was die Regel nennt
+				for ab: String in ["Schild", "Waffe", "Ausweichen"]:
+					if stur or (ab == "Schild" and (h.form.get("abwehr", h.form.get("kampf", {})).get("schild", []) as Array).is_empty()):
+						continue
+					e.abwehr_fest = {"held": ab}
+					e.wehr_nr = {}
+					var vd: Dictionary = e.vorstoss(w, h)
+					for hn2: String in vd:
+						var a2: Dictionary = w.form.get("angriffe", {}).get(hn2, {})
+						if hn2 in ["*", "wehr"] or (a2.get("spitze", []) as Array).is_empty():
+							continue
+						var wn := String((vd.get("wehr", {}) as Dictionary).get(hn2, ["", ""])[1])
+						var lg: Dictionary = h.form["wehr"][wn] if wn != "" else h.form
+						var halt2: Dictionary = lg if wn != "" else h.form.get("abwehr", h.form.get("kampf", {}))
+						var sp2: Array = Ebene.form_bei(a2["spitze"], w.p + Vector2.from_angle(w.blick) * float(vd[hn2][1]), w.blick)
+						var l_leib: float = Ebene.form_luecke(sp2, Ebene.form_bei((lg.get("koerper", []) as Array) + (lg.get("glieder", []) as Array), h.p, 0.0))
+						var l_s: float = Ebene.form_luecke(sp2, Ebene.form_bei(halt2.get("schild", []), h.p, 0.0))
+						var l_w: float = Ebene.form_luecke(sp2, Ebene.form_bei(halt2.get("waffe", []), h.p, 0.0))
+						var faengt := l_s if ab == "Schild" else l_w
+						d_faelle += 1
+						d_name[ab] = int(d_name.get(ab, 0)) + (1 if wn != "" else 0)
+						d_alle[ab] = int(d_alle.get(ab, 0)) + 1
+						var falsch := ""
+						if l_leib < -fein:
+							falsch = "Spitze %.2f m im Körper" % -l_leib
+						elif minf(l_s, l_w) < -fein:
+							falsch = "Spitze %.2f m in Schild oder Waffe" % -minf(l_s, l_w)
+						elif wn != "" and ab != "Ausweichen" and absf(faengt - float(V["biss" if bool(a2.get("biss", false)) else "hieb"]["luft"])) > fein:
+							falsch = "Abwehr %s, aber %s %.2f m weg" % [wn, ab, faengt]
+						elif wn != "" and ab == "Ausweichen":
+							falsch = "Ausweichen mit Abwehrbewegung %s" % wn
+						if falsch != "":
+							d_fehl += 1
+							print("TK-DANEBEN %s > %s %d° %s %s: %s" % [art, ziel, g, hn2, ab, falsch])
+				e.abwehr_fest = {}
 				var gemessen: Array = vor.keys().filter(func(n: String) -> bool: return n != "*" and n != "wehr")
 				for hn: String in (gemessen if not gemessen.is_empty() else ["*"]):
 					var a: Dictionary = w.form.get("angriffe", {}).get(hn, {})
@@ -69,4 +110,5 @@ func _initialize() -> void:
 						print("TK %s > %s %d° %s: vor %.2f, Spitze–Körper %.2f%s%s" % [art, ziel, g, hn, vor[hn][0], lk, ", Abwehr " + nm if nm != "" else "", "" if gut else " NICHT AM KÖRPER"])
 			print("TK-SUMME %s > %s: %s" % [art, ziel, ("ohne Vorstoß, " if stur else "") + ("alle am Körper" if schlecht.is_empty() else "nicht am Körper: " + ", ".join(schlecht))])
 	print("TK438A %s: %d Treffer gemessen, %d enden nicht am Körper, davon %d von vorn (0°)" % [pfad, faelle, fehl, fehl0])
-	quit(1 if fehl > 0 else 0)
+	print("TK438A Fehlschläge: %d gemessen, %d falsch; mit genannter Abwehrbewegung %s von %s" % [d_faelle, d_fehl, str(d_name), str(d_alle)])
+	quit(1 if fehl > 0 or d_fehl > 0 else 0)

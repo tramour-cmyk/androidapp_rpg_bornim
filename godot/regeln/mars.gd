@@ -2755,6 +2755,18 @@ func _statuses() -> Dictionary:
 
 # ---------------------------------------------------------------- 478: Schläge nach dem BRS (Modell D, brs_kampf.gd)
 
+## 438a (Chef 11.12., 10:56): womit die Figur [id] einen Nahangriff nach der Regel abwehrt: der beste Wert aus Ausweichen, Schild und
+## halber Waffenfertigkeit (BrsKampf.held_abwehr) als „Ausweichen“, „Schild“ oder „Waffe“; "" für Gegner (ihre Abwehr ist nur eine Zahl)
+func abwehr_name(id: String) -> String:
+	var t: Variant = find(id)
+	if t == null or t.hero == null or (t.b as Dictionary).is_empty():
+		return ""
+	var wt = t.weapon()
+	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
+	var nm := String(BrsKampf.held_abwehr(t.b, "nah", tw, not t.drawn)[0])
+	return nm if nm in ["Ausweichen", "Schild"] else "Waffe"
+
+
 ## Vorteil und Nachteil des MARS (mode −1..1) und Segen, Sättigung, Schwächung (Punkte auf den W20) als Prozentpunkte der Trefferchance
 func _brs_bonus(mode: int, prozent: float) -> float:
 	return float(mode) * absf(BrsKampf.nachteil()) + prozent

@@ -268,36 +268,9 @@ func _schussbahn() -> Array:
 func _vorstoss() -> void:
 	var V: Dictionary = Ebene.W()["vorstoss"]
 	var fein := float(V["suche_m"]) + 0.011
-	for fall: Array in [["vorn", Vector2(2.7, 0.0)], ["Schildseite", Vector2(0.3, -2.7)], ["Schwertseite", Vector2(0.3, 2.7)]]:
-		var e := _neu("vorstoss_" + String(fall[0]))
-		var h := e.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
-		e.neu("goblin", "FOES", "Goblin", Vector2(1.4, 0.0))     # der nächste Feind: zu ihm schaut der Held
-		var w := e.neu("wolf", "FOES", "Wolf", fall[1])
-		if String(fall[0]) == "vorn":
-			e.figuren.remove_at(1)
-		w.blick = (h.p - w.p).angle()
-		var vor: Dictionary = e.vorstoss(w, h)
-		var paar: Array = vor.get("Biss", [])
-		if paar.size() < 2:
-			ok("Vorstoß " + String(fall[0]), false, "keine Weiten für „Biss“ (Messung form_je_art fehlt?)")
-			continue
-		var a: Dictionary = w.form["angriffe"]["Biss"]
-		var tb: float = e._bild_blick(h)
-		var leib_h := Ebene.form_bei(h.form["koerper"], h.p, tb)
-		var halt: Dictionary = h.form.get("abwehr", h.form["kampf"])
-		var hind := Ebene.form_bei(halt["schild"] + halt["waffe"], h.p, tb)
-		var u := Vector2.from_angle(w.blick)
-		var mess := func(weit: float) -> Array:
-			var sp := Ebene.form_bei(a["spitze"], w.p + u * weit, w.blick)
-			var lb := Ebene.form_bei(a["leib"], w.p + u * weit, w.blick)
-			return [Ebene.form_luecke(sp, leib_h), minf(Ebene.form_luecke(sp, hind), Ebene.form_luecke(lb, hind))]
-		var t: Array = mess.call(float(paar[0]))
-		var d: Array = mess.call(float(paar[1]))
-		var luft := float(V["biss"]["luft"])
-		var am_ziel: bool = float(t[0]) <= -float(V["biss"]["tief"]) + fein or float(t[1]) <= luft + fein or float(paar[0]) >= float(V["max_m"]) - fein
-		ok("Vorstoß " + String(fall[0]), float(paar[0]) > 0.0 and am_ziel and float(t[1]) >= luft - fein and float(d[1]) >= luft - fein and float(paar[1]) <= float(paar[0]) \
-				and float(d[0]) >= float(t[0]),
-			"Wolf stößt %.2f m vor (daneben %.2f): Zähne %.2f m zum Körper, Schild und Klinge %.2f m frei; daneben %.2f m vor dem Körper" % [paar[0], paar[1], t[0], t[1], d[0]])
+	# Schritt 5 (Chef 11.12., 11:08, über Sokrates: „Ja, dann machen wir das mal so“ zu „ein Treffertest ersetzt die drei alten und
+	# sperrt main“): die Fälle vorn, Schildseite, Schwertseite und „ohne Schild“ maßen gegen die feste Haltung „abwehr“; die Ebene wählt
+	# jetzt die Abwehrbewegung je Angriff. Das misst treffer_koerper_438a für jede Art, jeden Helden und acht Winkel.
 	# Gegenprüfung 10.12. (Prüfer C): Hieb des Helden, Ersatzbewegung „*“, Ziel ohne gemessenen Körper, Spinne (schießt in den Regeln,
 	# beißt im Bild), Held ohne Waffe als Ziel (kein Schild, keine Klinge)
 	var e3 := _neu("vorstoss_hieb")
@@ -345,15 +318,6 @@ func _vorstoss() -> void:
 		var pr5: Array = v5.get(hn, [])
 		sp_ok = sp_ok and pr5.size() == 2 and float(pr5[0]) > 0.0 and float(pr5[1]) <= float(pr5[0])
 	ok("Vorstoß Spinne", sp_ok, "die Spinne stößt mit Biss, Bisskette und jeder anderen Bewegung vor: %s" % str(v5))
-	var e6 := _neu("vorstoss_faust")
-	var h6 := e6.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
-	var mit: Array = e6.vorstoss(e6.neu("wolf", "FOES", "Wolf", Vector2(0.3, -2.7), PI / 2.0), h6).get("Biss", [])
-	h6.form = h6.form.duplicate()
-	h6.form.erase("kampf")
-	h6.form.erase("abwehr")
-	var ohne: Array = e6.vorstoss(e6.figuren[1], h6).get("Biss", [])
-	ok("Vorstoß ohne Schild", mit.size() == 2 and ohne.size() == 2 and float(ohne[1]) >= float(mit[1]) and float(ohne[0]) >= float(mit[0]),
-		"von der Schildseite: mit Schild %s, ohne Schild und Klinge (Held ohne Waffe) %s" % [str(mit), str(ohne)])
 	var e2 := _neu("vorstoss_stur")
 	var h2 := e2.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
 	var sk := e2.neu("skelett", "FOES", "Skelett:schwert", Vector2(2.0, 0.0))
