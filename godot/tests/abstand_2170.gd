@@ -24,7 +24,7 @@ const Aufruf = preload("res://kampf/aufruf.gd")
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
 	"SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]
 
-const NEU_MESSEN := ["bugbear", "hobgoblin_captain", "skeleton:speer", "kobold"]     # 2188.1 (c): Krogg, Grak, Speer
+const NEU_MESSEN := ["bugbear", "hobgoblin_captain", "skeleton:speer", "kobold", "goblin", "goblin_archer", "goblin_shaman"]     # 2188.1 (c): Krogg, Grak, Speer
 var gesehen := {}
 var n_fig := 0
 var n_ang := 0

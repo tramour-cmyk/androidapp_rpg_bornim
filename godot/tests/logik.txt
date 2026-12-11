@@ -133,6 +133,7 @@ klangschalter_489
 einstellungen_2924
 brs_470
 fortsetzen_1021
+pipelineablage_test
 versatz_1006
 titel_585
 pfeil_601
@@ -154,6 +155,7 @@ kamera_615
 maus_673
 ruhe_test
 suedrand_540
+laterne_durchgang
 probeknoepfe_500
 lyra_635
 truhe_632
@@ -185,6 +187,7 @@ tuer_1268
 klopfen_629
 halt_1268
 tasche_521
+wegwerfen_viktor
 obergrenze_701
 atem_4532
 kerbe_930

@@ -2688,6 +2688,15 @@ func _fort(foe: Fighter) -> void:
 		outcome = "WON"
 
 
+## Größe beim Treffen (Chef 10.12., 07:38: „ob unsere natürliche Größe halt auch beeinflusst, wie leicht ich getroffen werden kann“,
+## auch mit Hindernissen und Deckung; kein Extra-Ausgleich): Prozentpunkte auf die Trefferchance von [f] gegen [t] nach der Fläche,
+## die [f] vom Ziel sieht (ebene.gd groesse_punkte). Ohne Ebene oder solange arena.groesse.wirkung 0 ist (Stärke entscheidet der Chef): 0
+func groesse_bonus(f: Fighter, t: Fighter) -> float:
+	if f == null or t == null or not _ebene_an() or float(Arena.w().get("groesse", {}).get("wirkung", 0.0)) == 0.0:
+		return 0.0
+	return _ebene().groesse_punkte(f, t)
+
+
 ## One message with the state right after it, for the screen (SkirmishEvent).
 func _say(text: String, actor = null, target = null, damage := 0, roll = null, answer := false, wound := false, cue := "") -> void:
 	var hp := {}
@@ -2704,6 +2713,15 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
 	if ebene != null:     # 2188.4: die Schritte der Ebene seit der letzten Meldung und die Punkte danach, das Bild spielt sie ab
+		# Vorstoß B (Chef 10.12., 06:09): ein Schlag ohne Zug der Ebene (Kerbensystem) bekommt Punkt, Blick und Vorstoß aus der Ebene
+		# nur, wenn ein Bild zuhört (brs_kampf_478 lief ohne Bild 548 s statt 163 s)
+		if _ebene_an() and listener.is_valid() and not quick_run and ist_angriff(roll) and casting == null and actor != null and target != null:
+			var fa: Variant = find(actor)
+			var ft: Variant = find(target)
+			if fa != null and ft != null and fa.side != ft.side:
+				var sg: Dictionary = ebene.schlag(fa, ft)
+				if not sg.is_empty():
+					e["schlag"] = sg
 		var w: Dictionary = ebene.wege_nehmen()
 		if not w.is_empty():
 			e["wege"] = w
@@ -2785,7 +2803,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	f.geschlagen = true
 	grund *= float(mod.get("schaden", 1.0))
 	var e := BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
-			float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus, BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
+			float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
 			+ float(f.b.get("zusatz", {}).get("krit", 0)))     # 870.6: kritisch der Zusatzeigenschaften
 	if held_immer_krit and f == lead() and e.treffer and not e.kritisch:     # Testmenü „Kritisch“
 		e.kritisch = true
@@ -2836,7 +2854,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 	var e := {}
 	for i in 30:     # Testmenü „Rettung nie“: Gegner wehren keinen Zauber ab
 		e = BrsKampf.schlag(dice, fert, float(t.b.abwehr), grund,
-				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), _brs_bonus(mode, _treffer_mod(f, true)) + _beistand(f),
+				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), _brs_bonus(mode, _treffer_mod(f, true)) + _beistand(f) + groesse_bonus(f, t),
 				BrsKampf.krit_prozent(f.b.werte, schule, fert))     # 952 D
 		if e.treffer or not (gegner_ohne_rettung and t.side == "FOES"):
 			break
@@ -3046,4 +3064,4 @@ func _brs_auf_held(foe: Fighter, t: Fighter, intent: Dictionary, mode: int) -> D
 	if bool(foe.b.get("ueberfall", false)) and not foe.has_hit:     # 870.5: der erste Treffer des Überfalls mit Wucht (444 „erster_treffer_faktor“)
 		faktor *= float(_ueberfall().get("erster_treffer_faktor", 1.0))
 	return BrsKampf.schlag(dice, float(foe.b.angriff), float(abw[1]), float(foe.b.schaden) * faktor,
-			float(int(foe.b.stufe) - int(t.b.stufe)), BrsKampf.held_abzug(t.b, in_hand) + t.schutz, _brs_bonus(mode, _treffer_mod(foe)))     # 870.5: Bannschild, Arkanhaut
+			float(int(foe.b.stufe) - int(t.b.stufe)), BrsKampf.held_abzug(t.b, in_hand) + t.schutz, _brs_bonus(mode, _treffer_mod(foe)) + groesse_bonus(foe, t))     # 870.5: Bannschild, Arkanhaut
