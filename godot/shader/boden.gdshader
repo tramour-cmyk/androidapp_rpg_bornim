@@ -15,6 +15,14 @@ uniform int inseln_n = 0;
 uniform float night = 0.0;
 uniform vec3 insel_farbe : source_color = vec3(1.0, 0.66, 0.3);   // Lauf 14: wirkte kalt, gruenlich
 uniform float insel_kraft = 0.6;   // 348.9 nachts wie alt
+// Wilhelm 11.12. (Probe A, bodenleben.gd): altes Laub, Nadeln, Zweige (waldstreu.bild) und Moos fleckweise auf der Wiese, dichter im
+// Schatten der Kronen (Maske b); 0: wie bisher
+uniform sampler2D streu : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float streu_k = 0.0;
+uniform float streu_wald = 0.0;    // Grenze verschoben: Wald mehr Streu, Dorf weniger
+uniform float moos_k = 0.0;
+uniform vec3 moos_farbe : source_color = vec3(0.16, 0.19, 0.07);
+uniform float streu_m = 1.7;       // Meter je Bild
 // 1022 (Chef 12.11., 08:26; 20:07 „sanfter Übergang und dann dunkel“; alt MapEdge.fade, 27m „super“): hinter dem Kartenrand laeuft
 // alles weich ins Schwarz, Boden, Wasser, Halme und alles darauf gleich (gebiet.gd rand_karte). Gemessen im Bild, nicht am Boden: alt war
 // der Boden im Bild unverkuerzt (eine Kachel tief = eine Kachel hoch), bei 30 Grad Blick ist eine Kachel in Blickrichtung nur halb so
@@ -69,6 +77,15 @@ void fragment() {
 	float earth = smoothstep(0.42, 0.62, m.r + (el - 0.38) * 0.6 + (nz - 0.5) * 0.12);
 	float verge = smoothstep(0.08, 0.4, m.r) * (1.0 - earth);                   // plattgetretener Rand am Weg
 	vec3 col = mix(g * (1.0 - 0.22 * verge) + vec3(0.03, 0.02, 0.0) * verge, e, earth);
+	if (streu_k > 0.0) {
+		float unter = smoothstep(0.05, 0.45, m.b);
+		float sn = vnoise(p * 0.23 + 7.3) * 0.6 + vnoise(p * 0.9 + 2.1) * 0.3 + vnoise(p * 3.1) * 0.1;
+		float s = smoothstep(0.5, 0.66, sn + unter * 0.3 + streu_wald) * streu_k * (1.0 - 0.7 * earth) * (1.0 - verge * 0.5);
+		col = mix(col, texture(streu, p / streu_m).rgb, s);
+		float mn = vnoise(p * 0.55 + 13.0) * 0.7 + vnoise(p * 2.3 + 5.0) * 0.3;
+		float mo = smoothstep(0.6, 0.72, mn + unter * 0.15) * moos_k * (1.0 - earth) * (1.0 - s * 0.6);
+		col = mix(col, moos_farbe * (0.6 + 0.6 * vnoise(p * 7.0)) * (1.0 - 0.35 * m.b), mo);
+	}
 	float cl = dot(c, vec3(0.33));
 	float cob = smoothstep(0.42, 0.58, m.g + (cl - 0.3) * 0.5);
 	col = mix(col, c, cob);
