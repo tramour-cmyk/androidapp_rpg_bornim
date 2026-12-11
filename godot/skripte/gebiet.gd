@@ -228,10 +228,11 @@ static func entpacke(b: PackedByteArray) -> PackedByteArray:
 const RUHE := ["Stehen", "Stehen_2"]
 # 1044 zurueck (Chef 13.11., 09:35): [liste] die Ruhebewegungen dieser Person (HeldFigur.ruhe_von), Stehen zuerst; ohne wie RUHE
 static func ruhe_naechste(anim: AnimationPlayer, jetzt: String, z: RandomNumberGenerator, liste: Array = RUHE) -> Array:
-	var da := liste.filter(func(n): return anim.has_animation(n))
+	# 11.12.: eine Ruhe ohne eigene Bewegung (daten/ruhe.json „basis“, Garrick waermt die Haende) zaehlt, wenn ihre Basis da ist
+	var da := liste.filter(func(n): return anim.has_animation(Leute.ruhe_anim(n)))
 	if jetzt != "Stehen" or da.size() < 2: return ["Stehen", anim.get_animation("Stehen").length * z.randi_range(2, 4)]
 	var n: String = da[z.randi_range(1, da.size() - 1)]
-	return [n, anim.get_animation(n).length]
+	return [n, Leute.ruhe_laenge(anim, n)]
 
 # 453.2 (Chef 01.11., 13:0x, Archiv 453.1: „aufs ganze Spiel übertragen … als ob die Leute halt wirklich leben“): Held und Leute atmen
 # als eigene Schicht wie Held und Soeldner im Kampfort (kampf/atem.gd, Tuffy 453.1, dieselbe Datei): ruhig, je Figur eigener Takt und

@@ -17,6 +17,8 @@ daten/*
 !daten/wasser.json
 # 4.3 Nachtstücke (Ulrich 09.12.): Nachtnebel, Irrlichter, Funken am Feuer, Zahlen
 !daten/nachtstuecke.json
+# Ruhe der Leute: Folgen (Hocken, Bodensitz) und Nacht (Ulrich 11.12., Garrick), Zahlen
+!daten/ruhe.json
 # 292.4 Hauptmenü am Feuer (Berta 10.12.), Zahlen
 !daten/hauptmenue.json
 # W3/W4 Wetter und Spuren (Quelle 10.12.), Zahlen
