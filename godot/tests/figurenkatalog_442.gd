@@ -98,6 +98,27 @@ func _initialize() -> void:
 		var f := FigurenKatalog.figur("monster", k)
 		if (f.get("handlungen", []) as Array).is_empty() or (f.modell.get("aussehen", []) as Array).is_empty() or String(f.get("stimme", "")) == "":
 			_falsch("Monster %s ohne Handlungen, Aussehen oder Stimme" % k)
+	# Sokrates 11.12., 07:45 (vorhandene Daten in den Katalog): Verhalten, Maße, Erfahrung je Monster; Laden, Auftritt,
+	# Tagesablauf, Körper je Person; Klänge je Dorftier
+	for k in FigurenKatalog.figuren("monster"):
+		var f := FigurenKatalog.figur("monster", k)
+		if String((f.get("verhalten", {}) as Dictionary).get("denkweise", "")) == "" or not (f.get("masse", {}) as Dictionary).has("hoehe") \
+				or int(f.get("erfahrung_basis", 0)) <= 0:
+			_falsch("Monster %s ohne Verhalten, Höhe oder Erfahrung" % k)
+	if not FigurenKatalog.figur("monster", "wolf").get("beruhigbar", false) or (FigurenKatalog.figur("monster", "wolf").get("zerlegen", []) as Array).is_empty():
+		_falsch("Wolf nicht beruhigbar oder ohne Teile zum Zerlegen")
+	if not (FigurenKatalog.figur("leute", "thessa").get("laden", []) as Array).has("potion"):
+		_falsch("Thessa verkauft keinen Trank")
+	if not (FigurenKatalog.figur("leute", "jorin").get("auftritt", {}) as Dictionary).get("jorin", {}).has("runde"):
+		_falsch("Jorin ohne Wachgang")
+	if (FigurenKatalog.figur("leute", "pim").get("tagesablauf", {}) as Dictionary).is_empty():
+		_falsch("Pim ohne Tagesablauf")
+	for k in personen:
+		if (FigurenKatalog.figur("leute", k).get("koerper", {}) as Dictionary).is_empty():
+			_falsch("Person %s ohne Körper (leute.json)" % k)
+	for k in FigurenKatalog.figuren("dorftiere"):
+		if (FigurenKatalog.figur("dorftiere", k).get("klangdateien", {}) as Dictionary).is_empty():
+			_falsch("Dorftier %s ohne Klänge" % k)
 	print("FIGURENKATALOG442 %s (%d Monster, %d Leute)" % ["gut" if fehler == 0 else "%d Fehler" % fehler,
 		FigurenKatalog.figuren("monster").size(), personen.size()])
 	quit(0 if fehler == 0 else 1)
