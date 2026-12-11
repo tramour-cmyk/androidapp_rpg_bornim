@@ -349,7 +349,8 @@ func titel() -> void:
 	if not stand.is_empty():
 		var h: Dictionary = stand.get("held", {})
 		var ort := String(stand.get("ort", {}).get("karte", ""))
-		Ladebild.vorlade(ort, int(stand.get("zustand", {}).get("minuten", 0)))   # 4.5: Bild für „Weiter“ schon jetzt im Hintergrund lesen
+		Ladebild.vorlade(ort, int(stand.get("zustand", {}).get("minuten", 0)), kachel(stand))   # 4.5: Bild für „Weiter“ schon jetzt im Hintergrund lesen
+		Vorlader.starte(ort)   # Samuel: die Modelle des Orts nebenher lesen (vorlader.gd)
 		ort = ortsname(ort)
 		var p := int(stand["platz"])
 		var wk := [null]   # der Knopf selbst; ein Lambda fängt Werte, nicht spätere Zuweisungen
@@ -432,8 +433,13 @@ func aus_liste(p: int) -> void:
 	Messung.weiter_getippt()
 	var stand := Spielstand.lade(p)
 	var karte := String(stand.get("ort", {}).get("karte", ""))
-	Ladebild.vorlade(karte, int(stand.get("zustand", {}).get("minuten", 0)))
+	Ladebild.vorlade(karte, int(stand.get("zustand", {}).get("minuten", 0)), kachel(stand))
 	blende_und_laden(p, ortsname(karte))
+
+## die Kachel des Helden im Spielstand
+static func kachel(stand: Dictionary) -> Vector2i:
+	var o: Dictionary = stand.get("ort", {})
+	return Vector2i(int(o.get("x", -1)), int(o.get("y", -1)))
 
 ## der Name des Orts aus karten.json (sonst die Kennung)
 static func ortsname(karte: String) -> String:
@@ -443,18 +449,9 @@ static func ortsname(karte: String) -> String:
 
 ## Schwarz mit Ortsname, Glut und Ladebild einblenden; erst wenn es auf dem Schirm steht, beginnt der Aufbau (fertig)
 func blende_und_laden(p: int, ort: String) -> void:
-	ladeblende = Control.new()
-	ladeblende.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ladeblende.mouse_filter = Control.MOUSE_FILTER_STOP   # nichts dahinter nimmt ein Tippen
-	ladeblende.add_child(Ortsblende.schwarz())
-	# 4.5 Ladebild (Chef 08.12., 16:24): das Bild des Orts unter Name und Glut; es bleibt in der Ortsblende danach (spiel.gd starte)
-	var bild := Ladebild.wahl
-	var flaeche: Control = Ladebild.flaeche(bild) if bild != "" else null
-	if flaeche == null: bild = ""
-	else: ladeblende.add_child(flaeche)
-	var kopf := Ortsblende.kopf_mittig(Ortsblende.worte_spalte(ort, ""), Ladeglut.new())
-	if bild != "": Ladebild.kopf_oben(kopf)
-	ladeblende.add_child(kopf)
+	var lb := Ladebild.blende(ort, Ladebild.wahl)
+	ladeblende = lb[0]
+	var bild: String = lb[1]
 	ladeblende.modulate.a = 0.0
 	add_child(ladeblende)
 	var tw := create_tween()

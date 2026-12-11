@@ -48,7 +48,20 @@ const GERUESTE := {
 }
 
 
+## Bogen, der im Modell an der Hand hängt (Netz unmittelbar unter dem Anhänger der linken Hand, goblin_gestalt.py), und seine Ruhelage dort:
+## im Schuss steht er aufrecht, die Sehne zum Schützen (Chef 10.12., 22:11 Film 7: der Bogen lag beim Zielen waagerecht)
+var _bogen: MeshInstance3D = null
+var _bogen_ruhe := Transform3D.IDENTITY
+
+
 func einrichten(sk: Skeleton3D) -> bool:
+	_bogen = null
+	for at in sk.get_children():
+		if at is BoneAttachment3D and _bogen == null and (at as BoneAttachment3D).bone_name in ["hand_l", "foL-wrL"]:
+			for mi in at.get_children():
+				if mi is MeshInstance3D:
+					_bogen = mi
+					_bogen_ruhe = mi.transform
 	for art in GERUESTE:
 		var g: Dictionary = GERUESTE[art]
 		var ok := true
@@ -131,6 +144,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	t += maxf(delta, 0.0)
 	if t >= DAUER:
 		t = -1.0
+		if _bogen != null:
+			_bogen.transform = _bogen_ruhe
 		fertig.emit()
 		return
 	var ph := phasen(t)
@@ -138,6 +153,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	var w_zug: float = ph[1]
 	var w_nach: float = ph[2]
 	if w_bogen <= 0.0005:
+		if _bogen != null:
+			_bogen.transform = _bogen_ruhe
 		return
 	var inv := sk.global_transform.affine_inverse()
 	var z: Vector3 = inv * ziel
@@ -171,6 +188,16 @@ func _process_modification_with_delta(delta: float) -> void:
 		_ziele(sk, al[2], hand(sk, "arm_l") - _o(sk, al[2]), unter, w_bogen)
 	else:
 		_ziele(sk, al[2], sk.get_bone_global_pose(al[2]).basis.y, auf, w_bogen * 0.6)
+	# 2b Bogen im Modell: dreht in der Faust, bis er aufrecht quer zur Schussrichtung steht (Längsachse +y des Netzes nach oben oder
+	# unten, was näher liegt; sein +x zum Ziel, die Sehne zum Schützen); der Griff bleibt, wo er in der Hand sitzt
+	if _bogen != null:
+		var hb: Basis = sk.get_bone_global_pose(al[2]).basis.orthonormalized()
+		var hoch := (Vector3.UP - auf * Vector3.UP.dot(auf)).normalized()
+		if (hb * _bogen_ruhe.basis.y).dot(hoch) < 0.0:
+			hoch = -hoch
+		var soll := Quaternion((hb.inverse() * Basis(auf, hoch, auf.cross(hoch))).orthonormalized())
+		var ruhe := Quaternion(_bogen_ruhe.basis.orthonormalized())
+		_bogen.transform.basis = Basis(ruhe.slerp(soll, w_bogen)) * Basis.from_scale(_bogen_ruhe.basis.get_scale())
 	# 3 Zughand: von der Bogenhand (Sehne greifen) bis vor die Wange, nach dem Lösen ein Stück zurück
 	var bogen := hand(sk, "arm_l")
 	var hals: Vector3 = _o(sk, _r.hals) if _r.hals >= 0 else (_o(sk, _r.wirbel[-1]) + Vector3.UP * breite * 0.6)

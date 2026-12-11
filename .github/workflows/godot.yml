@@ -93,13 +93,6 @@ jobs:
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json   # 1290: Bilder und Filme im Renderer des Handys (mobile, Vulkan in Software)
     steps:
       - uses: actions/checkout@v5
-      # NUR Testbuild 318 (Chef 10.12., 22:15: „ich werde jetzt nicht 2 verschiedene Builds … testen“): Richards Kampfort-Stand
-      # (claude/project-thread-11qspd) wird nur im Bau dazugemischt, nicht in diesen Zweig; vor main zurück
-      - name: Testbuild 318 mit Richards Kampfort (nur Testbuild)
-        run: |
-          git fetch --no-tags --unshallow origin claude/project-thread-11qspd:richard
-          git -c user.name=bau -c user.email=bau@invalid merge --no-edit -X ours richard
-          git log --oneline -3
       # Java nur fuer den Android-Export (keytool, apksigner), nicht mehr fuer core (870.9)
       - uses: actions/setup-java@v5
         with:
@@ -126,7 +119,7 @@ jobs:
           # 458.2: Stufe und Preis aller Gegenstaende nur aus dem Gegenstandskatalog (godot/skripte/katalog.gd)
           cp tools/gegenstaende/gegenstaende.json godot/daten/
           # 1020.1 (Chef 12.11., 08:09): die neueste Prüfliste von main (ansehen/t<n>, sonst entwurf/t<n>) ins Spiel, Reiter „Test“
-          python3 tools/pruefliste.py godot/daten/pruefliste.json docs/entwurf/t318-wetter.md   # NUR Testbuild-Zweig (Quelle), vor main zurück
+          python3 tools/pruefliste.py godot/daten/pruefliste.json
       # 348.12e gekaufte Modelle aus dem privaten Repo bornim-kaufmodelle (348.12c a), danach unter $KAUF;
       # nie hierher committen, nie als Artefakt; ohne Geheimnis KAUF_TOKEN baut alles ohne Kaufmodelle
       - name: Gekaufte Modelle (privat)
@@ -271,6 +264,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 > /dev/null
           [ -x bl/bin/python ] || { rm -rf bl; python -m venv bl && bl/bin/pip -q install bpy==5.2.3 numpy pillow; }
           python3 -I tools/blender348/kaufquelle_test.py > /dev/null || python3 -I tools/blender348/kaufquelle_test.py   # 980: von doppelten Kaufdateien nur Binär-FBX (Spinne, Lauf 43051633587)
+      # Ludwig 10.12. (Chef 10.12., 14:53; 👍 16:02): Reliefbilder der Kaufpakete für toon.gdshader (godot/daten/relief.json) nach
+      # godot/daten/relief; fehlt ein Paket, bleibt die Figur ohne Relief
+      - name: Relief der Kaufmodelle (privat)
+        run: |
+          $([ -x bl/bin/python ] && echo bl/bin/python || echo python3) tools/godot/relief_bilder.py "$KAUF/anhang/stufe1"
       # 348.6 Held und Leute auf dem CC0-Geruest (348.12): Knochen und Bewegungen aus Quaternius' Universal Animation Library (CC0 1.0)
       - uses: actions/cache@v4
         with:
@@ -533,6 +531,39 @@ jobs:
           python3 -c "import json,sys; s=json.load(open(sys.argv[1])).get('spiel',{}); d={'waffen':[],'groesse_cm':186,'geruest':'cc0'}; d.update(s); json.dump({'hauptmann':d},open(sys.argv[2],'w'))" \
             $RUNNER_TEMP/grak/grak-gestalt-info.json $D/hobgoblin_captain-info.json
           [ -n "$PRO" ] && echo kampf/daten/hobgoblin_captain-hauptmann.bin >> $D/kauf.txt || true
+          # Kobold nach der Sage auf gekauftem Körper (Chef 10.12., 14:53 „Zu 1 ja“; Filme gebilligt 10.12., 17:46 und 17:47, Telegram
+          # 5551 und 5552): Tracht, Kopf, Bart und Bewegungen von Quaternius aus dem Kauf (kobold_gestalt.py), Speer, Dolch und Schild
+          # aus waffen.py ($OUT); ersetzt die drei Kits aus goblin.py, dann verschlüsselt. Ohne Kaufpakete bleibt der Eigenbau.
+          KOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf Male_Peasant.gltf Male_Ranger.gltf Hair_Beard.gltf Eyebrows_Thick.gltf; do
+            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || KOB=
+          done
+          if [ -n "$KOB" ]; then
+            for k in kappe schild fell; do
+              KIT=$k OUT=$RUNNER_TEMP/kobold CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$RUNNER_TEMP/out timeout 900 bl/bin/python -I tools/blender348/kobold_gestalt.py > kobold-$k.log 2>&1 || { tail -40 kobold-$k.log; exit 1; }
+              grep -E "^(BODEN Tod|HIEB|FERTIG)" kobold-$k.log | cut -c1-200 || true
+              cp $RUNNER_TEMP/kobold/kobold-$k.glb $D/kobold-$k.bin; echo kampf/daten/kobold-$k.bin >> $D/kauf.txt
+            done
+            python3 -c "import json,sys; json.dump({k: json.load(open('%s/kobold-%s-info.json' % (sys.argv[1], k))) for k in ('kappe', 'schild', 'fell')}, open(sys.argv[2], 'w'))" $RUNNER_TEMP/kobold $D/kobold-info.json
+          fi
+          # Goblins auf gekauftem Körper wie der Kobold (Chef 10.12., 16:29 „Packen wir die Goblins dann auch noch an?“, „1 ja“; Bilder
+          # gebilligt 19:26, Telegram 5555 und 5556; Filme der Krieger 19:49, 5559 und 5560; Späher 20:46 „passen“; Schamanen 21:49
+          # „Die Stabhaltung der Goblin-Schamanen passt.“): Tracht, Haar und Bewegungen von Quaternius, Stab aus Avramania, Omie und
+          # dem Schädel der Fantasy Props (alle CC0, goblin_gestalt.py), Klingen, Schild und Bogen aus waffen.py ($OUT); ersetzt die
+          # neun Kits aus goblin.py, dann verschlüsselt. Ohne Kaufpakete bleibt der Eigenbau.
+          GOB=1; for f in UAL1.glb UAL1_RM.glb UAL2.glb Regular_Male_FullBody.gltf All_Male.gltf Hair_Mohawk.gltf Hair_Long.gltf Hair_Ponytail_2.gltf mdvl_weapons_staff_01.glb sm_staff_magic.obj Skull.gltf Skull_Top.gltf; do
+            [ -n "$(find ${KAUF:-/kein} $HOME/cc0 -name $f 2>/dev/null | head -1)" ] || { GOB=; echo "Goblins: $f fehlt, es bleibt der Eigenbau"; }
+          done
+          if [ -n "$GOB" ]; then
+            for ak in "goblin leder kappe helm" "goblin_archer kapuze kappe fell" "goblin_shaman robe fell beides"; do
+              set -- $ak; a=$1; shift
+              for k in "$@"; do
+                ART=$a KIT=$k OUT=$RUNNER_TEMP/goblin CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$RUNNER_TEMP/out timeout 900 bl/bin/python -I tools/blender348/goblin_gestalt.py > $a-$k.log 2>&1 || { tail -40 $a-$k.log; exit 1; }
+                grep -E "^(BODEN Tod|HIEB|FERTIG)" $a-$k.log | cut -c1-200 || true
+                cp $RUNNER_TEMP/goblin/$a-$k.glb $D/$a-$k.bin; echo kampf/daten/$a-$k.bin >> $D/kauf.txt
+              done
+              python3 -c "import json,sys; json.dump({k: json.load(open('%s/%s-%s-info.json' % (sys.argv[1], sys.argv[2], k))) for k in sys.argv[4:]}, open(sys.argv[3], 'w'))" $RUNNER_TEMP/goblin $a $D/$a-info.json "$@"
+            done
+          fi
           # 494 Riesenspinne (LISTE-FIGUREN „Riesenspinne“, Kauf 348.12c): Protofactor „Darkness Spider“ mit unseren drei Häuten,
           # ausgedünnt auf 5.800 Dreiecke; nur mit Kaufpaketen, dann verschlüsselt (gekauft)
           if [ -n "$(find ${KAUF:-/kein} -name DARKNESS_SPIDER.FBX 2>/dev/null | head -1)" ]; then
@@ -863,6 +894,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/karten_regeln.gd 2>&1 | grep -E "FALSCH|KARTENREGELN|SCRIPT ERROR"   # 870.9 Kartenregeln der alten Kotlin-Tests (Karten von Hand, tools/karten)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/starttexte_540.gd 2>&1 | grep -E "FEHLER|STARTTEXTE|SCRIPT ERROR"   # 540 Suedrand, Schlagbaum, 12/5, Tipp
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/suedrand_540.gd 2>&1 | grep -E "FEHLER|SUEDRAND540|SCRIPT ERROR"   # 540 t274.12: auch schräg an den Südrand stoßen
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/laterne_durchgang.gd 2>&1 | grep -E "FEHLER|LATERNE|SCRIPT ERROR"   # Paula 10.12.: am Markt rechts an der Laterne vorbei (Fuss, freie Ecke)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/auftraege_542.gd 2>&1 | grep -E "FEHLER|AUFTRAEGE|SCRIPT ERROR"   # 542 Fetzen, Gwennas Ring, Aldrics Ring
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/lage_542.gd 2>&1 | grep -E "FEHLER|LAGE542|SCRIPT ERROR"   # 542 Weg der Prüfzeilen 285: Lage, Brett, Stein, Truhe, Abgabe, Aldrics Ring
           set -o pipefail; timeout 240 ~/godot/godot --headless --path . -s res://tests/lage_785_8.gd 2>&1 | tee lage7858.log | grep -E "FEHLER|LAGE7858|SCRIPT ERROR"; grep -q "^LAGE7858 0 Fehler" lage7858.log   # 785.8 Lage auftrag=, unerkundet= (Fund t286.6)
@@ -898,6 +930,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/gang_1632.gd 2>&1 | grep -E "^FEHLER|GANG1632|SCRIPT ERROR"   # 1632 Gangprüfung: kein Fußgleiten, kein Trippeln je Waffe und Gangart (Spike)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/waffe_948.gd 2>&1 | grep -E "^  |WAFFE948|SCRIPT ERROR"   # 948 B jede Klinge 3 cm an der Wurzel, 1 cm dick; Dolch in der Hand je Herkunft (Jerry)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/tasche_521.gd 2>&1 | grep -E "^(gut|FEHLER|TASCHE521)|SCRIPT ERROR"   # 521, 523 Ausruestungszeile wie alt
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/wegwerfen_viktor.gd 2>&1 | grep -E "^(gut|FEHLER|WEGWERFEN)|SCRIPT ERROR"   # Viktor Wegwerfen und Mehrfachauswahl (Tasche, Laden)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/untersuchen_541.gd 2>&1 | grep -E "FEHLER|UNTERSUCHEN|SCRIPT ERROR"   # 541 Untersuchen, Angriff mit dem Knopf
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/garrick_531.gd 2>&1 | grep -E "^(gut|FEHLER|GARRICK531|ohne)|SCRIPT ERROR"   # 531 Garrick wehrt mit der Fackel ab
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . -s res://tests/schweben_531.gd 2>&1 | grep -E "^(gut|FEHLER|SCHWEBEN531 [0-9])|SCRIPT ERROR"   # 531.2 Köcher, Bogen, Gurt liegen an, Gurt nicht im Körper (ersetzt gurt_531)
@@ -965,6 +998,7 @@ jobs:
           set -o pipefail; timeout 180 ~/godot/godot --headless --path . -s res://tests/kasten_860.gd 2>&1 | grep -E "FEHLER|KASTEN860|SCRIPT ERROR"   # 860 Chronik und Kartenfilter ohne Kasten
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . -s res://tests/schnellstart_1020.gd 2>&1 | grep -E "FEHLER|SCHNELLSTART1020|SCRIPT ERROR"   # 1020.1 A Schnellstart, Lage merken/zurück
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/fortsetzen_1021.gd 2>&1 | grep -E "FEHLER|FORTSETZEN1021|SCRIPT ERROR"   # 1021 nach Ende im Hintergrund gleich weiter
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/pipelineablage_test.gd 2>&1 | tee pipelineablage.log | grep -E "FEHLER|PIPELINEABLAGE|SCRIPT ERROR"; grep -q "^PIPELINEABLAGE 0 Fehler" pipelineablage.log   # Samuel: Pipeline-Ablage heilen (Godot #124983)
           timeout 120 ~/godot/godot --headless --path . -s res://tests/testmenue_470.gd 2>&1 | grep -E "FEHLER|TESTMENUE470"   # 470a B: Erschaffung BRS nur im Testmenue
           timeout 180 ~/godot/godot --headless --path . -s res://tests/brs_held_834.gd 2>&1 | tee brs834.log | grep -E "FALSCH|BRS834|SCRIPT ERROR"; grep -q "^BRS834 0 Fehler" brs834.log   # 834 Testmenue: neues Spiel mit Held nach BRS
           timeout 120 ~/godot/godot --headless --path . -s res://tests/testmenue_555.gd 2>&1 | tee testmenue555.log | grep -E "FEHLER|TESTMENUE555|SCRIPT ERROR"; grep -q "^TESTMENUE555 0 Fehler" testmenue555.log   # 555, 554 Testmenue wie alt und schneller

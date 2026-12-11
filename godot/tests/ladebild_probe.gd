@@ -4,8 +4,8 @@ extends SceneTree
 # Bildregie nur hier, das Spiel bleibt unverändert: Nachthimmel mit Mond (das Spiel blickt von oben), Laternenlicht mit Schatten,
 # Lichtinseln am Boden kräftiger, Tusche kräftiger (Chef 10:49), Belichtung. Alle Zahlen in der Datei der Ansichten
 # (tools/ladebild/ansichten.json): "regie" gilt für alle, jede Ansicht darf einzelne Werte überschreiben.
-# Ansicht: {"name", "ort", "kachel": [x, y], "auge": [x, h, z], "blick": [x, h, z], "fov", "minuten"}; auge und blick in Kacheln
-# (x, z) und Metern (h).
+# Ansicht: {"name", "ort", "kachel": [x, y], "auge": [x, h, z], "blick": [x, h, z], "fov", "minuten", "tag"}; auge und blick in Kacheln
+# (x, z) und Metern (h). Alle Bilder neu aufnehmen: tools/ladebild/aufnehmen.py.
 # Aufruf im Ordner godot (nach tools/godot/bau_am_rechner.py --cache --laden; project.godot danach mit git checkout zurück):
 #   xvfb-run -a godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 1080x1200 \
 #   -s res://tests/ladebild_probe.gd -- --ansichten=<datei.json> --aus=<ordner> [--nur=<name,…>]
@@ -30,10 +30,20 @@ func _lauf() -> void:
 	root.add_child(spiel)
 	for i in 5: await process_frame
 	Testmodus.alles_sichtbar = true   # kein Kartennebel: das Bild zeigt den Ort, nicht was der Held gesehen hat
+	# 4.5 (Chef 10.12., 18:14): eine Ansicht mit "tag": true gibt es auch bei Tag, als „<name>_tag“ zur Uhrzeit "tag_minuten"
+	var alle := []
 	for a0 in d["ansichten"]:
-		var v: Dictionary = (d.get("regie", {}) as Dictionary).duplicate()
-		v.merge(a0, true)
+		var v0: Dictionary = (d.get("regie", {}) as Dictionary).duplicate()
+		v0.merge(a0, true)
+		alle.append(v0)
+		if bool(v0.get("tag", false)):
+			var t: Dictionary = v0.duplicate()
+			t["name"] = String(v0["name"]) + "_tag"
+			t["minuten"] = int(v0.get("tag_minuten", 720))
+			alle.append(t)
+	for v: Dictionary in alle:
 		if not nur.is_empty() and not String(v["name"]) in nur: continue
+		spiel.kampf_laeuft = true   # 4.5: kein Kampf mitten in der Aufnahme (Gegner neben der Kachel, Begegnung)
 		spiel.zustand.minuten = int(v.get("minuten", 23 * 60))
 		var k: Array = v["kachel"]
 		spiel.betrete(String(v["ort"]), Vector2i(int(k[0]), int(k[1])), String(v.get("richtung", "UP")))
@@ -65,6 +75,8 @@ func _lauf() -> void:
 		var e: Environment = spiel.licht.env
 		e.tonemap_exposure = float(v.get("belichtung", 1.0))
 		if not bool(v.get("nebel", true)) and spiel.nebel and spiel.nebel.flaeche: spiel.nebel.flaeche.visible = false
+		# 4.5: der Nachtnebel (nachtstuecke.json, 0,9 m hoch) ist von oben ein Schleier, auf Augenhöhe eine weiße Fläche über Boden und Feuer
+		if not bool(v.get("nachtnebel", true)) and DorfEffekte.jetzt and DorfEffekte.jetzt.nachtnebel: DorfEffekte.jetzt.nachtnebel.visible = false
 		await process_frame
 		await process_frame
 		print("LADEBILD ", v["name"], " grafik ", Grafik.aktiv, " kam ", kam.global_position)

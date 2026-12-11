@@ -88,6 +88,7 @@ var dice_rect := Rect2()
 var tempo_rect := Rect2()      # 600: Tempo (im Spiel), links neben den Würfeln
 var win_rect := Rect2()        # 272 (Testmodus): Haken gewinnt, Kreuz verliert sofort
 var lose_rect := Rect2()
+var mess_rects: Array = []     # Chef 10.12., 19:43 (Testmodus): Messschalter Relief und Schatten auch im Kampf, links neben dem Kreuz
 
 
 func t(de: String, en: String) -> String:
@@ -305,6 +306,13 @@ func _scene_input(ev) -> void:
 		kampfort.test_end(false)
 	elif win_rect.has_point(p):
 		kampfort.test_end(true)
+	elif mess_rects.size() == 2 and (mess_rects[0] as Rect2).has_point(p):
+		Relief.schalte(not Relief.an)
+		overlay.queue_redraw()
+	elif mess_rects.size() == 2 and (mess_rects[1] as Rect2).has_point(p):
+		Testmodus.ohne_schatten = not Testmodus.ohne_schatten
+		Testmodus.leistung_anwenden(get_tree())
+		overlay.queue_redraw()
 	elif not kampfort.ring_open and _status_tip(p) != "":
 		show_tip(_status_tip(p))     # 536: ein Tipp auf ein Zustandsschild erklärt es
 	else:
@@ -1753,6 +1761,7 @@ func _draw_overlay() -> void:
 		tempo_rect = Rect2()
 		win_rect = Rect2()
 		lose_rect = Rect2()
+		mess_rects = []
 	else:
 		_draw_turns(sr)
 		_draw_bewegungen()
@@ -3289,6 +3298,7 @@ func _draw_switches(sr: Rect2) -> void:
 		tempo_rect = Rect2()
 		win_rect = Rect2()
 		lose_rect = Rect2()
+		mess_rects = []
 		return
 	var s := 40 * dp
 	# 1024 (Chef 12.11., 09:04, Wolfskampf Build 278: Schalterreihe halb vom Kasten verdeckt; schalter_1024): seit 992 ist die Szene
@@ -3325,6 +3335,7 @@ func _draw_switches(sr: Rect2) -> void:
 			overlay.draw_polyline(PackedVector2Array([Vector2(x0, mitte.y - hoch), Vector2(x0 + breit, mitte.y), Vector2(x0, mitte.y + hoch)]), tcol, 1.8 * dp, true)
 	# 272 (Chef 20.10., nur im Testmodus, TestEndUi.kt): links neben den Würfeln Kreuz (verlieren) und Haken (gewinnen), solange
 	# der Kampf läuft und kein Ring offen ist; das angetippte leuchtet, bis es gilt
+	mess_rects = []
 	win_rect = Rect2()
 	lose_rect = Rect2()
 	if not Testmodus.ist_an() or not laeuft() or kampfort.ring_open:
@@ -3346,6 +3357,16 @@ func _draw_switches(sr: Rect2) -> void:
 		else:
 			overlay.draw_line(q.position, q.end, col, 2 * dp, true)
 			overlay.draw_line(Vector2(q.end.x, q.position.y), Vector2(q.position.x, q.end.y), col, 2 * dp, true)
+	# Chef 10.12., 19:43 („Da komme ich halt nie vom Kampfbildschirm aus in die Einstellungen“): die zwei Messschalter, die im Kampf
+	# wirken, R = Relief, S = Schatten; goldener Rand = an. Tusche und Nebel der Welt gibt es im Kampfort nicht.
+	var mi := 0
+	for z: Array in [["R", Relief.an], ["S", not Testmodus.ohne_schatten]]:   # Buchstaben: ◑ und ◐ fehlen in der Kampfschrift
+		var mr := Rect2(links - (144 + 48 * mi) * dp, y, 48 * dp, 48 * dp)
+		mess_rects.append(mr)
+		var mb := Rect2(mr.position + Vector2(4, 4) * dp, Vector2(s, s))
+		_chip(mb, Color.BLACK, GOLD if z[1] else RIM, 1.0)
+		overlay.draw_string(font, Vector2(mb.position.x, mb.position.y + mb.size.y * 0.5 + font.get_ascent(sp(18)) * 0.4), String(z[0]), HORIZONTAL_ALIGNMENT_CENTER, mb.size.x, sp(18), Color(GOLD, 0.9 if z[1] else 0.5))
+		mi += 1
 
 
 ## Where the stroke from a sign to its own head starts: from below when the sign is above, else from the near edge.

@@ -104,3 +104,5 @@ for p in 404/404920_5965692 619/619045_781461 829/829986_16968183 733/733320_135
     f="fs_$(basename "$p" | cut -d_ -f1).mp3"
     [ -s "$f" ] || { curl -sSfL -m 300 -o "$f" "https://cdn.freesound.org/previews/$p-hq.mp3"; sleep 3; }
 done
+# Schuss des Bogens (arrow_1–3, Chef 11.12.2026): Longbow Release 1, saturdaysoundguy, CC0
+f=fs_394178.mp3; [ -s "$f" ] || { curl -sSfL -m 120 -A "Mozilla/5.0" -o "$f" "https://cdn.freesound.org/previews/394/394178_7280678-hq.mp3"; sleep 3; }
