@@ -41,7 +41,7 @@ goblin_archer SCOUTS gob2 9.3
 skeleton SKELETT skel1 18.2
 zombie WIEDERGAENGER zombie1 16.6
 giant_bat FLEDERMAUS bat 7.4
-goblin_shaman SHAMANS gob1 10.5
+goblin_shaman SHAMANS gob3 10.5
 giant_spider SPINNE spider 7
 ghoul GRABHUND hound1 10.5
 ochre_jelly SLUGS slug 9
