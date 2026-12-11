@@ -350,11 +350,27 @@ func _angriffe(art: String, o, vorn: float) -> void:
 ## tools/sim444/form_eintragen.py). Zeile FORMJ <Schlüssel wie kapsel_je_art> <JSON>. Kapseln [vor, seit, hoch, vor, seit, hoch, r]
 ## in m im eigenen Raum (vor = Blickrichtung, seit = eigenes +x, hoch über dem Boden), gemessen wie das Bild sie bisher selbst
 ## las (figur.gd koerper, schild_kapseln, klingen_kapseln, stab_kapseln, _hieb_bahn):
-## koerper: Körper als Ziel in der Kampfhaltung, ab KOERPER_AB Halbmesser (Rumpf, Kopf, Schenkel; ohne Läufe, Finger, Schwanz)
+## koerper: Körper als Ziel in der Kampfhaltung, ab KOERPER_AB Halbmesser (Rumpf, Kopf, Schenkel; ohne Läufe, Finger, Schwanz); glieder: Unterschenkel und Arme des Menschen (438a)
 ## schild, waffe: je Haltung „kampf“ (Grundhaltung) und „abwehr“ (Schild vorgestoßen, Mitte von SS_BlockMedium1)
 ## angriffe: je Angriffsbewegung das Bild, in dem die Spitze am weitesten vorn ist: spitze (Klinge oder Kopf, Kiefer, Zunge) und
 ## leib (der eigene Körper mit Schild in diesem Bild)
 const KOERPER_AB := 0.075
+## 438a (Chef 11.12., 08:30: „Würfel und Geometrie der Ebene müssen eins sein“; Fund: der Körper des Helden endete bei 0,44 m, Ratte,
+## Spinne, Hundertfüßer und Egel erreichten ihn nie): die Glieder des Menschen als Ziel, Unterschenkel und Arme; der Schildarm nicht
+## (er liegt hinter dem Schild). Knochen und Dicke wie figur.gd MENSCH_KAPSELN
+const GLIEDER := [["calf_l", "foot_l", 0.06], ["calf_r", "foot_r", 0.06], ["upperarm_r", "lowerarm_r", 0.06], ["lowerarm_r", "hand_r", 0.05]]
+const GLIEDER_OHNE_SCHILD := [["upperarm_l", "lowerarm_l", 0.06], ["lowerarm_l", "hand_l", 0.05]]
+func _glieder(o) -> Array:
+	var out := []
+	var sk := o._find(o.model, "Skeleton3D") as Skeleton3D
+	if sk == null or o.fighter.monster != null:
+		return out
+	for c: Array in GLIEDER + ([] if o._ss() else GLIEDER_OHNE_SCHILD):
+		var i0 := sk.find_bone(c[0])
+		var i1 := sk.find_bone(c[1])
+		if i0 >= 0 and i1 >= 0:
+			out.append([sk.global_transform * sk.get_bone_global_pose(i0).origin, sk.global_transform * sk.get_bone_global_pose(i1).origin, float(c[2])])
+	return out
 const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]
 func _formj(art: String, o, halt: String) -> void:
 	var key := Arena.modell(o.fighter)
@@ -377,12 +393,29 @@ func _formj(art: String, o, halt: String) -> void:
 	var s: float = absf(o.model.global_transform.basis.get_scale().x) if o.fighter.monster != null else 1.0
 	var form := {"haltung": halt, "koerper": lok.call(o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s), inv),
 		"kampf": {"schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}, "angriffe": {}}
+	if o.fighter.monster == null and not _glieder(o).is_empty():
+		form["glieder"] = lok.call(_glieder(o), inv)
 	if o.fighter.monster == null and o._ss() and _halte(o, "SS_BlockMedium1"):
 		o.anim.seek(o.anim.get_animation("SS_BlockMedium1").length * 0.5, true)
 		var sk = o._find(o.model, "Skeleton3D")
 		if sk:
 			sk.force_update_all_bone_transforms()
 		form["abwehr"] = {"schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}
+		# 438a (Chef 11.12., 08:26/08:28: Treffer sichtbar am Schild vorbei, Fehlangriff sichtbar am Schild; die Ebene rechnet, das Bild
+		# spielt ab): je Abwehrbewegung (kampf-bewegungen.json kontakt, SS_Block…, SS_Parry…) im Bild des Kontakts Körper, Schild und
+		# Waffe; ebene.gd vorstoss wählt daraus die Abwehr, die den Angriff fängt, oder die, an der er vorbeikommt
+		form["wehr"] = {}
+		var kt: Dictionary = o.kampf_info.get("kontakt", {})
+		var wn: Array = kt.keys().filter(func(n: String) -> bool: return n.begins_with("SS_Block") or n.begins_with("SS_Parry"))
+		wn.sort()
+		for nm: String in wn:
+			if not _halte(o, nm):
+				continue
+			o.anim.seek(float(kt[nm]), true)
+			if sk:
+				sk.force_update_all_bone_transforms()
+			form["wehr"][nm] = {"t": float(kt[nm]), "koerper": lok.call(o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s), inv),
+				"glieder": lok.call(_glieder(o), inv), "schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}
 	_halte(o, halt)
 	for hn in FORM_ANGRIFFE:
 		if o.anim == null or not o.anim.has_animation(hn):
