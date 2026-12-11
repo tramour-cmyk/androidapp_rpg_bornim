@@ -61,7 +61,7 @@ func _initialize() -> void:
 					var vd: Dictionary = e.vorstoss(w, h)
 					for hn2: String in vd:
 						var a2: Dictionary = w.form.get("angriffe", {}).get(hn2, {})
-						if hn2 in ["*", "wehr"] or (a2.get("spitze", []) as Array).is_empty():
+						if hn2 in ["*", "wehr", "frei", "seit", "frei_seit"] or (a2.get("spitze", []) as Array).is_empty():
 							continue
 						var wn := String((vd.get("wehr", {}) as Dictionary).get(hn2, ["", ""])[1])
 						var lg: Dictionary = h.form["wehr"][wn] if wn != "" else h.form
@@ -87,7 +87,7 @@ func _initialize() -> void:
 							d_fehl += 1
 							print("TK-DANEBEN %s > %s %d° %s %s: %s" % [art, ziel, g, hn2, ab, falsch])
 				e.abwehr_fest = {}
-				var gemessen: Array = vor.keys().filter(func(n: String) -> bool: return not n in ["*", "wehr", "frei", "seit"])
+				var gemessen: Array = vor.keys().filter(func(n: String) -> bool: return not n in ["*", "wehr", "frei", "seit", "frei_seit"])
 				for hn: String in (gemessen if not gemessen.is_empty() else ["*"]):
 					var a: Dictionary = w.form.get("angriffe", {}).get(hn, {})
 					var biss: bool = bool(a.get("biss", false)) if not a.is_empty() else String(Ebene.bester(w)["name"]) == "Biss"

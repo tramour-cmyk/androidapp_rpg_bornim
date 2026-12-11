@@ -4342,7 +4342,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
 		# 438a: seitlicher Versatz des Vorstoßes beim Treffer, wie die Ebene ihn rechnet (ebene.gd vorstoss „seit“)
 		var sv: Dictionary = vor_ebene.get("seit", {})
-		if not daneben and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
+		if daneben and fehl_art == "daneben" and ebene_wehr.size() >= 3 and String(ebene_wehr[2]) == "daneben":
+			sv = vor_ebene.get("frei_seit", {})     # daneben: seitlich am Ziel vorbei
+		if (not daneben or fehl_art == "daneben") and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
 			var s3: Vector3 = kampfort.ebene_welt(sv[nm]) - kampfort.ebene_welt(Vector2.ZERO)
 			vor += Vector3(s3.x, 0.0, s3.z)
 	var nm_a := nm
