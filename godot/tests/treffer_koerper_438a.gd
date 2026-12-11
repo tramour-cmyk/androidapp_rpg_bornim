@@ -40,9 +40,10 @@ func _initialize() -> void:
 					continue
 				w.p = d * e.angriffsplatz(w, h, false)
 				var vor: Dictionary = e.vorstoss(w, h)
-				if vor.is_empty():
+				if vor.is_empty():     # wer sich nicht absetzt (Untote, Krogg), stößt nicht vor: der Schlag muss vom Platz aus reichen
 					stur = true
-					continue
+					for hn0: String in w.form.get("angriffe", {}):
+						vor[hn0] = [0.0, 0.0]
 				var gemessen: Array = vor.keys().filter(func(n: String) -> bool: return n != "*" and n != "wehr")
 				for hn: String in (gemessen if not gemessen.is_empty() else ["*"]):
 					var a: Dictionary = w.form.get("angriffe", {}).get(hn, {})
@@ -66,6 +67,6 @@ func _initialize() -> void:
 						schlecht.append("%d° %s %.2f m" % [g, hn, lk])
 					if laut:
 						print("TK %s > %s %d° %s: vor %.2f, Spitze–Körper %.2f%s%s" % [art, ziel, g, hn, vor[hn][0], lk, ", Abwehr " + nm if nm != "" else "", "" if gut else " NICHT AM KÖRPER"])
-			print("TK-SUMME %s > %s: %s" % [art, ziel, "stößt nicht vor" if stur else ("alle am Körper" if schlecht.is_empty() else "nicht am Körper: " + ", ".join(schlecht))])
+			print("TK-SUMME %s > %s: %s" % [art, ziel, ("ohne Vorstoß, " if stur else "") + ("alle am Körper" if schlecht.is_empty() else "nicht am Körper: " + ", ".join(schlecht))])
 	print("TK438A %s: %d Treffer gemessen, %d enden nicht am Körper, davon %d von vorn (0°)" % [pfad, faelle, fehl, fehl0])
 	quit(1 if fehl > 0 else 0)

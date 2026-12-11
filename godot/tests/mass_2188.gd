@@ -11,6 +11,7 @@ extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const Arena = preload("res://regeln/arena.gd")
 const Aufruf = preload("res://kampf/aufruf.gd")
+const Haut = preload("res://tests/haut_438a.gd")
 const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBOLDS", "SHAMANS", "BOARS", "CENTIPEDES",
 	"LEECHES", "SLUGS", "BATS", "SKELETONS", "WIEDERGAENGER3", "GRABHUNDE", "KROGG", "GRAK"]
 const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"]]
@@ -414,6 +415,16 @@ func _formj(art: String, o, halt: String) -> void:
 			o.anim.seek(float(kt[nm]), true)
 			if sk:
 				sk.force_update_all_bone_transforms()
+				# nur Abwehrbewegungen, in deren Bild des Kontakts Schild und Waffe nicht in der eigenen Haut stecken (wie
+				# sturz_kampf_438a misst; Chef 11.12., 06:58: „kann es nicht sein, dass ich mir Schilder oder Schwerter durch meine
+				# Körperteile stecke“): die Ebene nennt die anderen nicht
+				var hp := []
+				for bi in (sk as Skeleton3D).get_bone_count():
+					hp.append((sk as Skeleton3D).get_bone_global_pose(bi))
+				var hr: Dictionary = Haut.bild(Haut.sammle(sk), Haut.waffen(o, sk), hp, sk, o.global_position.y)
+				if hr.n > 0:
+					print("WEHR-AUS %s %s: %s" % [key, nm, hr.teile])
+					continue
 			form["wehr"][nm] = {"t": float(kt[nm]), "koerper": lok.call(o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s), inv),
 				"glieder": lok.call(_glieder(o), inv), "schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}
 	_halte(o, halt)
@@ -437,7 +448,28 @@ func _formj(art: String, o, halt: String) -> void:
 					best = i
 		if best < 0:
 			continue
-		form["angriffe"][hn] = {"t": snappedf(float(bahn[best][0]), 0.01), "biss": o.bite.has(hn), "spitze": lok.call(bahn[best][1], Transform3D.IDENTITY),
+		var spitze_roh: Array = bahn[best][1]
+		# 438a (Chef 11.12., 08:30; treffer_koerper_438a: Graks Hieb endete 0,6–0,9 m neben dem Ziel, im Bild der weitesten Spitze
+		# schwingt die Axt noch seitlich aus; Skelett und Wiedergänger tragen keine benannte Waffe, _hieb_bahn nahm den Kopf): der Hieb
+		# eines Gegners mit gemessenem Aufschlag zählt dort, wo das Bild ihn seit 348.12 ins Ziel dreht (figur.gd hieb, pranke:
+		# [Weite vor dem Ursprung, Aufschlag s, Winkel, Höhe], mal Maßstab des Modells): ein Punkt in Blickrichtung
+		var hp: Array = o.hieb if hn == "Hieb" else (o.pranke if hn == "Prankenhieb" else [])
+		if o.fighter.monster != null and hp.size() >= 4:
+			var pt := Vector3(0.0, float(hp[3]) * s, float(hp[0]) * s)
+			# mit benannter Waffe (Grak, Kobold, Goblin) bleibt die gemessene Klinge, der Punkt des Aufschlags kommt dazu; ohne
+			# (Skelett, Wiedergänger, Krogg: _hieb_bahn nahm den Kopf) zählt nur der Punkt, im Bild des Aufschlags
+			if o.traegt().any(func(g): return g[2] != "" and not String(g[2]).to_lower().contains("shield")):
+				spitze_roh = spitze_roh + [[pt, pt, 0.0]]
+			else:
+				spitze_roh = [[pt, pt, 0.0]]
+				for i in bahn.size():
+					if absf(float(bahn[i][0]) - float(hp[1])) < absf(float(bahn[best][0]) - float(hp[1])):
+						best = i
+		if diag:
+			print("BAHN %s %s hieb %s pranke %s tempo %s beste %d" % [key, hn, str(o.hieb), str(o.pranke), str(o.tempo.get(hn, 1.0)), best])
+			for i in bahn.size():
+				print("BAHN   %.2f %s" % [bahn[i][0], str(lok.call(bahn[i][1], Transform3D.IDENTITY))])
+		form["angriffe"][hn] = {"t": snappedf(float(bahn[best][0]), 0.01), "biss": o.bite.has(hn) or hn.to_lower().contains("biss"), "spitze": lok.call(spitze_roh, Transform3D.IDENTITY),
 			"leib": lok.call((bahn[best][2] as Array).filter(func(c): return float(c[2]) >= KOERPER_AB * s or o.fighter.monster == null), Transform3D.IDENTITY)}
 	# ohne messbaren Weg der Zähne (kein Gerüst mit Kopfkapseln, etwa die Spinne): die Reichweite des Bisses aus den Daten der Figur
 	# (bite: [Reichweite, Zeit, Winkel], wie figur.gd _vorstoss vor Vorstoß B) als Punkt auf halber eigener Höhe, „ohne_weg“

@@ -3695,6 +3695,8 @@ func spell_oder_fern(e: Dictionary) -> bool:
 	return e.spell != null or fighter.ranged()
 
 func strike(other, e: Dictionary) -> int:
+	ebene_wehr = []     # 438a: gilt nur für den Angriff, zu dem die Ebene sie nennt
+	vorstoss_ab_ms = -1
 	# 1340 (tod_ragdoll_1215: ein Angriff, der schon in der Reihe stand, lief nach dem Tod und spielte „Gehen“ und „Hieb“ auf dem
 	# liegenden Körper, die Wurzel sprang zurück): ein Toter schlägt nicht mehr
 	if down:
@@ -4055,6 +4057,9 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			yaw = yb
 			t_anlauf = t
 			var r: Array = _ebene_angriff(other, leap, von, daneben, schritte[i].get("vor", {}), yb)
+			# 438a: ab dann rückt der Angreifer in seinen Vorstoß; bis er ihn zum Anteil wehr_steht_anteil (sturz.json) gegangen ist,
+			# steht die Abwehr des Ziels
+			vorstoss_ab_ms = int((t + _vor_hin_s * float(sturz_regel.get("wehr_steht_anteil", 0.0))) * 1000.0)
 			if auf < 0.0:
 				auf = t + float(r[1])
 			t += float(r[0])
@@ -4269,6 +4274,10 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 
 
 ## 2188.4 Teil 2: die Angriffsbewegung am Punkt (ohne eigenen Weg); gibt [Dauer, Zeit bis zum Aufschlag] zurück
+var _vor_hin_s := 0.0     # 438a: so lange geht ein Tier seinen Vorstoß hin (Schritte vor dem Biss)
+var _wehr_name := ""     # 438a: die zuletzt von der Ebene genannte Abwehr dieser Figur
+var vorstoss_ab_ms := -1     # 438a: so lange nach dem Aufruf von strike beginnt der Vorstoß des letzten Angriffs (-1 ohne Angabe)
+var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie die Ebene sie nennt ([Treffer, daneben]); leer ohne Angabe
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
@@ -4310,6 +4319,11 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# den Schritt ([Treffer, daneben] in m in Blickrichtung); das Bild liest es nur
 	var vor := Vector3.ZERO
 	var weiten: Array = vor_ebene.get(nm, vor_ebene.get("*", []))
+	# 438a (Chef 11.12., 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“): nennt die Ebene zu diesem Angriff
+	# die Abwehr des Ziels ([beim Treffer, daneben], ebene.gd vorstoss „wehr“), merkt sie sich der Angreifer; kampfort.gd lässt das
+	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
+	var ww: Dictionary = vor_ebene.get("wehr", {})
+	ebene_wehr = ww.get(nm, ww.get("*", []))
 	if weiten.size() >= 2 and von != Vector3.INF:
 		var g := rotation.y if is_nan(gier) else gier
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
@@ -4321,6 +4335,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		var yv := atan2(vor.x, vor.z)
 		t_hin_s = float(_ebene_weg(von, yv, [von + vor], false, yv)[0])
 		auf += t_hin_s
+	_vor_hin_s = t_hin_s
 	tween.tween_callback(func() -> void:
 		gang = "hieb"
 		if oben and ausholer != null and ausholer.an:
@@ -5919,7 +5934,9 @@ func blockt() -> bool:
 	return _ss() and not down
 
 
-func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, tief := false) -> void:
+## [name] (438a): die Abwehrbewegung, die die Ebene nennt, statt der eigenen Wahl
+## [steht_ms]: bis dahin steht der Schild schon im Bild des Kontakts und bleibt dort bis zum Aufschlag (der Angreifer rückt ab dann vor)
+func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, tief := false, name := "", steht_ms := -1) -> void:
 	if not _ss():
 		return
 	var liste: Array = (ABWEHR.get(art, ABWEHR["nah"]) as Array).filter(func(x): return anim.has_animation(x))
@@ -5934,10 +5951,20 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 	if nm == _abwehr_letzt and liste.size() > 1:
 		abwehr_nr += 1
 		nm = liste[(abwehr_nr + hash(String(fighter.id))) % liste.size()]
+	if name != "" and anim.has_animation(name):
+		nm = name
+		_wehr_name = name
 	_abwehr_letzt = nm
 	abwehr_nr += 1
 	var k: float = float(kampf_info.get("kontakt", {}).get(nm, 0.25))
 	var vor_ms := lands_ms - int(k * 1000.0)
+	# 438a (Probefilm 11.12.: der Wolf rückte in seinen Vorstoß, bevor der Schild oben war, sein Kopf stand im Schild): die Abwehr, die
+	# die Ebene nennt, steht, wenn der Angreifer vorrückt, und hält im Bild des Kontakts bis zum Aufschlag
+	var halte_ms := 0
+	if name != "" and nm == name and steht_ms >= 0 and steht_ms - int(k * 1000.0) < vor_ms:
+		var frueh := maxi(0, steht_ms - int(k * 1000.0))
+		halte_ms = vor_ms - frueh
+		vor_ms = frueh
 	if OS.get_environment("MESS") != "":     # film_406 MESS: Schild steht beim Aufschlag (Kontakt gegen Aufschlag)
 		var seite := ""
 		if von != Vector3.INF:
@@ -5964,7 +5991,16 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 	if vor_ms < 0:     # zu spät angesagt: so weit vorgespult, dass der Schild beim Aufschlag steht
 		anim.seek(minf(-vor_ms / 1000.0, k), true)
 	_schnaufen(0.6)
-	var rest: float = anim.get_animation(nm).length - maxf(0.0, -vor_ms / 1000.0)
+	if halte_ms > 0:
+		await get_tree().create_timer(k).timeout
+		if String(anim.current_animation) != nm or down:
+			return
+		anim.pause()
+		await get_tree().create_timer(halte_ms / 1000.0).timeout
+		if String(anim.assigned_animation) != nm or anim.is_playing() or down:
+			return     # der Treffer (hurt) oder der Sturz hat schon übernommen
+		anim.play()
+	var rest: float = anim.get_animation(nm).length - maxf(0.0, -vor_ms / 1000.0) - (k if halte_ms > 0 else 0.0)
 	# 601.1 (Chef 16.11., 12:24, t291.8: „zucken tut der Held definitiv nicht“; zucken_6011: der Pfeil traf 0,27 s nach Beginn der
 	# Abwehr, SS_GetHitLightFront (1,03 s) brach nach 0,33 s ab, weil das Ende der Abwehr in Ruhe schaltete): nur in Ruhe, wenn
 	# noch die Abwehr läuft
@@ -6711,7 +6747,12 @@ func knocked_down(von := Vector3.INF, zu_boden := true) -> void:
 		# Schlüsselbeine quer und schob den Schild in den Schwertarm (sturz_kampf_438a). Bis er steht, ruht sie
 		if atem != null:
 			atem.active = false
-		_play("Sturz_" + lage, float(sturz_regel.get("blende_s", 0.1)))
+		# 438a: aus der Abwehr, die die Ebene nannte (Schild hoch im Bild des Kontakts), schnitt der Schild im Übergang durch
+		# Umhang und Oberarm (sturz_kampf_438a, 2 Bilder); von dort eigene Blende
+		var aus_wehr := _wehr_name != "" and String(anim.assigned_animation) == _wehr_name
+		_play("Sturz_" + lage, float(sturz_regel.get("blende_aus_abwehr_s" if aus_wehr else "blende_s", 0.1)))
+		if aus_wehr:
+			anim.advance(0.0)     # das erste Bild des Sturzes gilt sofort, nicht erst im nächsten Bild
 		_aufrappeln(lage)
 		return
 	if _ss() and not anim.has_animation("Sturz"):     # 406: mit Schild der schwere Treffer des Satzes, Schild oben

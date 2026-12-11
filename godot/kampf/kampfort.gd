@@ -1766,6 +1766,11 @@ func _play_say(e: Dictionary) -> void:
 						tt.art = String(e.wucht)
 					tt.von = to_global(taeter.angriff_von) if taeter.angriff_von != Vector3.INF else taeter.global_position
 				figures[id].tod_treffer = tt
+			# 438a (Chef 11.12., 08:26: „da muss ein sichtbarer Treffer sein“): nennt die Ebene zum Treffer eine Abwehr, an der der Angriff
+			# vorbeikommt (der Schild zu hoch für den Wolf, zu tief für Grimmzahn), spielt der Getroffene sie vor dem Aufschlag
+			var wt: Array = figures[actor].ebene_wehr if art in ["nah", "sprung"] and figures.has(actor) else []
+			if wt.size() >= 2 and String(wt[0]) != "" and e.hp[id] > 0 and figures[id].blockt():
+				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
 			figures[id].hurt(lands, e.hp[id] <= 0, (was - e.hp[id]) * 4 >= mx, art,
 					(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF)     # 2071: das Zittern nie zum Angreifer
 		elif target == id and _missed(e) and across and figures[id].blockt() and e.cue != "EVADED":     # 949: perfekter Ring weicht aus
@@ -1774,7 +1779,8 @@ func _play_say(e: Dictionary) -> void:
 			var von := Vector3.INF     # 662: vom Platz, an dem der Angriff ankommt, nicht von dort, wo er losläuft
 			if af != null:
 				von = to_global(af.angriff_von) if af.angriff_von != Vector3.INF else af.global_position
-			figures[id].abwehr(lands, art, von, true, af != null and af.niedrig())
+			var wd: Array = af.ebene_wehr if af != null else []     # 438a: die Abwehr, deren Schild den Angriff nach der Ebene fängt
+			figures[id].abwehr(lands, art, von, true, af != null and af.niedrig(), String(wd[1]) if wd.size() >= 2 else "", af.vorstoss_ab_ms if af != null else -1)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Abwehr" % [actor, id])
 		elif target == id and _missed(e) and across:

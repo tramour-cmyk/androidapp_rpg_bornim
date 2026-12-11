@@ -18,5 +18,9 @@
  "halt_wiegen_s": 0.1,
  "halt_takt_s": 2.2,
  "blende_s": 0.1,
- "blende_stand_s": 0.3
+ "blende_stand_s": 0.3,
+ "_blende_aus_abwehr_s": "438a: Übergang in den Sturz aus einer Abwehr, die die Ebene nannte (mit blende_s schnitt der Schild 2 Bilder lang durch Umhang und Oberarm)",
+ "blende_aus_abwehr_s": 0.0,
+ "_wehr_steht_anteil": "438a (Chef 11.12., 08:26): die Abwehr, die die Ebene zum Angriff nennt, steht im Bild des Kontakts, wenn der Angreifer diesen Anteil seines Vorstoßes gegangen ist, und hält bis zum Aufschlag",
+ "wehr_steht_anteil": 0.9
 }

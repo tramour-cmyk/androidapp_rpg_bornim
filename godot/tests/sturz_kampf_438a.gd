@@ -10,8 +10,8 @@ extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const Haut = preload("res://tests/haut_438a.gd")
 const LUFT_M := 0.05     # wie treffen_709
-const FENSTER := 60      # Bilder bis zur Wertung, über die der kleinste Abstand zählt (ab der ersten Zeile der Meldung; 80 nahm bei Wolf 1 die Berührung im Stehen vor dem Angriff mit)
-const NACH := 35         # so viele Bilder nach der Meldung wird gewertet
+const FENSTER := 75      # Bilder bis zur Wertung, über die der kleinste Abstand zählt (ab der ersten Zeile der Meldung; 80 nahm bei Wolf 1 die Berührung im Stehen vor dem Angriff mit)
+const NACH := 50         # so viele Bilder nach der Meldung wird gewertet (35 wertete einen Biss mit Vorstoß in Schritten zweimal: die Meldung steht vor dem Angriff und beim Aufschlag, bis 42 Bilder auseinander)
 var offen := {}
 const KOPF := ["Head", "Jaw", "Tongue", "kopf", "Fang", "fang", "Mouth", "mouth"]
 var luecken := {}
@@ -132,6 +132,11 @@ func _run() -> void:
 					Vector2(fa.home.x - fz.position.x, fa.home.z - fz.position.z).length(),
 					str((kf.shown.get("wege", {}) as Dictionary).get(kf.shown.actor, [])).left(400)])
 				print("STURZKAMPF     Schlag der Ebene: %s" % str(kf.shown.get("schlag", {})).left(300))
+				if kf.mars.ebene != null:
+					var zl := ""
+					for ef in kf.mars.ebene.figuren:
+						zl += " %s (%.2f, %.2f) Blick %d°%s" % [ef.id, ef.p.x, ef.p.y, roundi(rad_to_deg(ef.blick)), " fort" if ef.fort else ""]
+					print("STURZKAMPF     Figuren der Ebene:%s" % zl)
 			if luecken.has(key2) and int(kf.shown.get("damage", 0)) > 0:
 				offen[key2] = n + NACH     # die Meldung steht zweimal (vor und beim Aufschlag): die spätere zählt
 		for key3 in offen.keys():

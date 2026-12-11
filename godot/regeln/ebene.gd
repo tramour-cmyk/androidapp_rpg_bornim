@@ -584,10 +584,9 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	if V.is_empty() or not f.setzt_ab:
 		return out
 	var fb := f.blick if is_nan(blick) else blick     # [blick]: mit diesem Blick statt dem der Figur (schlag: ihr Blick in den Regeln bleibt)
-	var u := Vector2.from_angle(fb)
 	var tb := _bild_blick(t)
 	var kt := kapsel_bei(t, t.p, tb)
-	var leib_t := form_bei(t.form.get("koerper", []), t.p, tb)
+	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (t.form.get("glieder", []) as Array), t.p, tb)
 	if leib_t.is_empty():     # Ziel ohne gemessenen Körper (ohne Gerüst, etwa der Egel): sein Umriss auf halber Höhe
 		var eh := float(V["ersatz_hoehe"]) * t.hoehe
 		leib_t = [[Vector3(kt[0].x, kt[0].y, eh), Vector3(kt[1].x, kt[1].y, eh), float(kt[2])]]
@@ -595,6 +594,21 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	# figur.gd blockt(), vorher ABWEHR_VOR). Versuch 10.12.: beim Treffer die Kampfhaltung, dann endet der Biss von vorn 0,67 m vor
 	# dem Körper (ebene_2188 „Vorstoß vorn“); darum für Treffer und daneben dieselbe Haltung
 	var halt: Dictionary = t.form.get("abwehr", t.form.get("kampf", {}))
+	# 438a (Chef 11.12., 08:26: „da muss ein sichtbarer Treffer sein bzw. ein sichtbarer Fehlangriff (da in diesem Fall mit Schild
+	# abgewehrt)“; 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“): wer Abwehrbewegungen hat (form „wehr“,
+	# gemessen im Bild des Kontakts), bekommt von der Ebene je Angriff zwei genannt: beim Treffer eine, an der die Spitze vorbei an den
+	# Körper kommt (der Schild zu hoch für den Wolf, zu tief für Grimmzahn), daneben eine, deren Schild die Spitze fängt. Reihum, damit
+	# es wechselt; passt keine, gilt die Haltung „abwehr“ wie bisher und kein Name. Das Bild spielt die genannte nur ab
+	var wehr: Dictionary = t.form.get("wehr", {})
+	var namen: Array = wehr.keys()
+	namen.sort()
+	var ab := int(wehr_nr.get(t.id, 0))
+	if not namen.is_empty():
+		wehr_nr[t.id] = ab + 1
+	var lagen := {"": [leib_t, halt]}
+	for nm: String in namen:
+		var wl: Dictionary = wehr[nm]
+		lagen[nm] = [form_bei((wl.get("koerper", []) as Array) + (wl.get("glieder", []) as Array), t.p, tb), wl]
 	var max_m := float(V["max_m"])
 	var fein := float(V["suche_m"])
 	var angriffe: Dictionary = (f.form.get("angriffe", {}) as Dictionary).duplicate()
@@ -605,49 +619,100 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 			hoch += 0.5 * (c[0].z + c[1].z) / leib_t.size()
 		var sp := float(f.k["vorn"]) + float(bester(f)["reichweite"])
 		angriffe["*"] = {"biss": String(bester(f)["name"]) == "Biss", "spitze": [[sp, 0.0, hoch, sp, 0.0, hoch, 0.0]], "leib": []}
+	var wahl := {}
 	for hn: String in angriffe:
 		var a: Dictionary = angriffe[hn]
 		var biss := bool(a.get("biss", false))
 		var R: Dictionary = V["biss" if biss else "hieb"]
-		var hind := form_bei((halt.get("schild", []) as Array) + ((halt.get("waffe", []) as Array) if biss else []), t.p, tb)
-		var luft := float(R["luft"])
 		var paar := []
+		var gewaehlt := []
 		for daneben: bool in [false, true]:
-			var soll := -float(R["tief"])
-			if daneben:
-				soll = float(R["daneben_klein"]) if biss and f.hoehe < float(R["klein_m"]) else float(R["daneben"])
-			var w := 0.0
-			var best := 0.0
-			var best_l := INF
-			var da := false
-			while w <= max_m + GLEICH:
-				var l := form_luecke(form_bei(a["spitze"], f.p + u * w, fb), leib_t)
-				if l < best_l:
-					best_l = l
-					best = w
-				if l <= soll:
-					da = true
+			var erg := []
+			var name := ""
+			for i: int in namen.size():
+				var nm: String = namen[(ab + i) % namen.size()]
+				var e2 := _stoss(f, fb, a, biss, R, lagen[nm][0], lagen[nm][1], t, kt, tb, daneben, max_m, fein)
+				# Treffer: die Spitze ist am Körper; daneben: der Schild hält sie („luft“ davor, näher am Schild als am Körper), und in
+				# dieser Haltung käme auch ein Treffer nicht an ihm vorbei
+				var passt: bool = float(e2[1]) <= -float(R["tief"]) + fein + GLEICH
+				if daneben:
+					passt = float(e2[2]) <= float(R["luft"]) + fein + GLEICH and float(e2[2]) >= float(R["luft"]) - fein - GLEICH \
+							and float(e2[1]) > float(e2[2]) \
+							and float(_stoss(f, fb, a, biss, R, lagen[nm][0], lagen[nm][1], t, kt, tb, false, max_m, fein)[1]) > -float(R["tief"]) + fein + GLEICH
+				if passt:
+					erg = e2
+					name = nm
 					break
-				w += fein
-			if not da:
-				w = best
-			while w > GLEICH:
-				var q := f.p + u * w
-				var leib := form_bei(a.get("leib", []), q, fb)
-				var spitze := form_bei(a["spitze"], q, fb)
-				var k := kapsel_bei(f, q, fb)
-				if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and frei_fuer(f, k, [t]) \
-						and Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]):
-					break
-				w -= fein
-			paar.append(snappedf(maxf(w, 0.0), 0.01))
+			if erg.is_empty():
+				erg = _stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, daneben, max_m, fein)
+			paar.append(snappedf(maxf(float(erg[0]), 0.0), 0.01))
+			gewaehlt.append(name)
 		out[hn] = paar
+		wahl[hn] = gewaehlt
 	if not out.is_empty() and not out.has("*"):     # ohne Nahangriff in den Regeln (die Spinne schießt dort): die kürzeste gemessene Weite
 		var kurz := [INF, INF]
 		for hn: String in out:
 			kurz = [minf(kurz[0], out[hn][0]), minf(kurz[1], out[hn][1])]
 		out["*"] = kurz
+	if not namen.is_empty() and not out.is_empty():
+		out["wehr"] = wahl
 	return out
+
+
+## 438a: reihum durch die Abwehrbewegungen je Ziel (vorstoss)
+var wehr_nr := {}
+
+
+## ein Vorstoß von [f] (Blick [fb]) mit der Bewegung [a] gegen den Körper [leib_t] des Ziels [t] in der Haltung [halt] (schild,
+## waffe): [Weite m, Lücke Spitze–Körper, Lücke Spitze–Schild] am Ende
+func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_t: Array, halt: Dictionary, t: Figur, kt: Array, tb: float,
+		daneben: bool, max_m: float, fein: float) -> Array:
+	var u := Vector2.from_angle(fb)
+	var schild := form_bei(halt.get("schild", []), t.p, tb)
+	# 438a: wer keinen Schild führt, hält dem Treffer eines Bisses nichts entgegen (Wolf gegen den Stab: der Biss endete 0,17 m vor
+	# dem Körper); daneben fängt ihn die Waffe wie bisher
+	var hind := schild + (form_bei(halt.get("waffe", []), t.p, tb) if biss and (daneben or not schild.is_empty()) else [])
+	var luft := float(R["luft"])
+	var soll := -float(R["tief"])
+	if daneben:
+		soll = float(R["daneben_klein"]) if biss and f.hoehe < float(R["klein_m"]) else float(R["daneben"])
+	# 438a (sturz_kampf_438a, GRIMM: der Söldner stand 0,9 m neben dem Helden, der breite Umriss Grimmzahns kam an ihm nicht vorbei,
+	# der Biss endete 0,3 m vor dem Helden): andere Figuren sperren den Vorstoß mit ihrer gemessenen Körperform („luft“ davor), nur
+	# ohne Messung mit dem Umriss; Hindernisse wie bisher
+	var mit_form := [t]
+	var andere := []
+	for x: Figur in figuren:
+		if x != f and x != t and not x.fort and not (x.form.get("koerper", []) as Array).is_empty():
+			mit_form.append(x)
+			andere += form_bei((x.form.get("koerper", []) as Array) + (x.form.get("glieder", []) as Array), x.p, _bild_blick(x))
+	var w := 0.0
+	var best := 0.0
+	var best_l := INF
+	var da := false
+	while w <= max_m + GLEICH:
+		var l := form_luecke(form_bei(a["spitze"], f.p + u * w, fb), leib_t)
+		if l < best_l:
+			best_l = l
+			best = w
+		if l <= soll:
+			da = true
+			break
+		w += fein
+	if not da:
+		w = best
+	while w > GLEICH:
+		var q := f.p + u * w
+		var leib := form_bei(a.get("leib", []), q, fb)
+		var spitze := form_bei(a["spitze"], q, fb)
+		var k := kapsel_bei(f, q, fb)
+		if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and frei_fuer(f, k, mit_form) \
+				and form_luecke(leib + spitze, andere) >= luft \
+				and (not leib.is_empty() or (Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]))):
+			break
+		w -= fein
+	w = maxf(w, 0.0)
+	var sp := form_bei(a["spitze"], f.p + u * w, fb)
+	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild)]
 
 
 ## Absetzen (Regelseite 5): absetzen_schritte rückwärts vom Feind [von] weg, sonst schräg rückwärts (Arena.SCHRAEG_GRAD), Blick zum

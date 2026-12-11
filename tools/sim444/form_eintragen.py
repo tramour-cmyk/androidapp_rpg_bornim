@@ -23,7 +23,8 @@ HINWEIS = ('Vorstoß B (Chef 10.12., 06:09): Körperform je Figur für die Ebene
            'Kopf, Schenkel); kampf, abwehr: Schild und Waffe je Haltung (abwehr: Schild vorgestoßen); angriffe: je Angriffsbewegung das Bild mit der '
            'weitesten Spitze: spitze (Klinge oder Kopf, Kiefer, Zunge), leib (eigener Körper mit Schild), biss (Biss oder Hieb), t (s der Bewegung). '
            '438a (11.12.): glieder: Unterschenkel und Arme des Menschen (ohne Schildarm); wehr: je Abwehrbewegung im Bild des Kontakts (t) '
-           'koerper, glieder, schild, waffe. Beide liest die Ebene noch nicht (Entwurf wartet auf die Klärung Würfel und Ebene)')
+           'koerper, glieder, schild, waffe, nur Bewegungen, in denen Schild und Waffe nicht in der eigenen Haut stecken; ebene.gd vorstoss '
+           'wählt daraus die Abwehr zum Treffer und zum Fehlangriff')
 
 # werte.json ist von Hand gesetzt (eine Zeile je Schlüssel): nur die beiden Zeilen im Abschnitt arena ersetzen, sonst nichts anfassen
 zeilen = open(WERTE, encoding='utf-8').read().split('\n')
