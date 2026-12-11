@@ -3696,6 +3696,7 @@ func spell_oder_fern(e: Dictionary) -> bool:
 
 func strike(other, e: Dictionary) -> int:
 	ebene_wehr = []     # 438a: gilt nur für den Angriff, zu dem die Ebene sie nennt
+	fehl_art = String(e.get("fehl", "")) if e.get("fehl") != null else ""
 	vorstoss_ab_ms = -1
 	# 1340 (tod_ragdoll_1215: ein Angriff, der schon in der Reihe stand, lief nach dem Tod und spielte „Gehen“ und „Hieb“ auf dem
 	# liegenden Körper, die Wurzel sprang zurück): ein Toter schlägt nicht mehr
@@ -4278,6 +4279,7 @@ var _vor_hin_s := 0.0     # 438a: so lange geht ein Tier seinen Vorstoß hin (Sc
 var _arme_aus_wehr := false     # 438a: knocked_down hält beide Arme schon in der Abwehr der Ebene
 var _wehr_name := ""     # 438a: die zuletzt von der Ebene genannte Abwehr dieser Figur
 var vorstoss_ab_ms := -1     # 438a: so lange nach dem Aufruf von strike beginnt der Vorstoß des letzten Angriffs (-1 ohne Angabe)
+var fehl_art := ""     # 438a: Ausgang des letzten Fehlschlags nach der Regel (Meldung „fehl“: daneben, Schild, Waffe, Ausweichen)
 var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie die Ebene sie nennt ([Treffer, daneben]); leer ohne Angabe
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
@@ -4325,6 +4327,16 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
 	var ww: Dictionary = vor_ebene.get("wehr", {})
 	ebene_wehr = ww.get(nm, ww.get("*", []))
+	# 438a „daneben“ (die Regel: der Wurf hätte auch ohne Abwehr verfehlt): das Ziel wehrt nicht ab, der Angriff endet nach der Ebene
+	# vor ihm („frei“); stünde die Spitze dabei im Körper (-1), weicht das Ziel aus
+	if daneben and fehl_art != "":
+		ebene_wehr = [String(ebene_wehr[0]) if ebene_wehr.size() >= 1 else "", String(ebene_wehr[1]) if ebene_wehr.size() >= 2 else "", fehl_art]
+		var fr: Dictionary = vor_ebene.get("frei", {})
+		if fehl_art == "daneben" and fr.has(nm):
+			if float(fr[nm]) < 0.0:
+				ebene_wehr[2] = "Ausweichen"
+			elif weiten.size() >= 2:
+				weiten = [weiten[0], float(fr[nm])]
 	if weiten.size() >= 2 and von != Vector3.INF:
 		var g := rotation.y if is_nan(gier) else gier
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])

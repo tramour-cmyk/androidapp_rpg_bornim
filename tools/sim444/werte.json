@@ -895,7 +895,7 @@
       "betaeubt":    {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/shocked.tscn"},
       "verlangsamt": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/chilled.tscn"}
     },
-    "anlass": {"treffer": "blut", "kritisch": "kritisch", "parade": "parade", "ausweichen": "luftzug"},
+    "anlass": {"treffer": "blut", "kritisch": "kritisch", "parade": "parade", "ausweichen": "luftzug", "streifer": "parade"},
     "waffengruppe": {
       "Faustkampf": {}, "Dolche": {"hieb": "klingenspur"}, "Einhänder": {"hieb": "klingenspur"}, "Zweihänder": {"hieb": "klingenspur"},
       "Stangenwaffen": {"hieb": "klingenspur"}, "Stumpfe Waffen": {"treffer": "staubschlag"},

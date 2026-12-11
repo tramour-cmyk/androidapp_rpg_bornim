@@ -659,6 +659,7 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 		var sp := float(f.k["vorn"]) + float(bester(f)["reichweite"])
 		angriffe["*"] = {"biss": String(bester(f)["name"]) == "Biss", "spitze": [[sp, 0.0, hoch, sp, 0.0, hoch, 0.0]], "leib": []}
 	var wahl := {}
+	var frei := {}
 	for hn: String in angriffe:
 		var a: Dictionary = angriffe[hn]
 		var biss := bool(a.get("biss", false))
@@ -689,6 +690,10 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 			gewaehlt.append(name)
 		gewaehlt.append(art_ab)
 		out[hn] = paar
+		# 438a „daneben“ ohne Abwehr: das Ziel bleibt in seiner Haltung stehen, der Angriff endet „daneben“ vor ihm; -1, wenn die
+		# Spitze dabei im Körper stünde (der Angreifer steht schon zu nah): dann weicht das Ziel im Bild aus
+		var fr := _stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, true, max_m, fein)
+		frei[hn] = snappedf(maxf(float(fr[0]), 0.0), 0.01) if float(fr[1]) >= 0.0 else -1.0
 		wahl[hn] = gewaehlt
 	if not out.is_empty() and not out.has("*"):     # ohne Nahangriff in den Regeln (die Spinne schießt dort): die kürzeste gemessene Weite
 		var kurz := [INF, INF]
@@ -697,6 +702,8 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 		out["*"] = kurz
 	if not namen.is_empty() and not out.is_empty():
 		out["wehr"] = wahl
+	if not out.is_empty():
+		out["frei"] = frei
 	return out
 
 

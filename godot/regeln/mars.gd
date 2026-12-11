@@ -2712,6 +2712,23 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"spell": casting, "cue": cue if cue != "" else null,
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
+	# 438a (Chef 11.12., 10:56: „oder er wehrt nicht ab und ich schlage sozusagen daneben“; Ableitung Sokrates 11.12., 11:27, ohne neue
+	# Zahl): ein Fehlwurf gegen einen Helden ist „daneben“, wenn er auch ohne dessen Abwehr verfehlt hätte (Wurf über der Chance ohne
+	# Abwehr = Chance + Abwehrwert × trefferchance_je_punkt; an den Grenzen trefferchance_min/max nur genähert), sonst abgewehrt mit
+	# dem, was die Regel als besten Wert nimmt (abwehr_name). Der perfekte Ring („EVADED“) ist Ausweichen
+	if ist_angriff(roll) and casting == null and target != null and roll is Array and (roll as Array).size() > 4 and String(roll[0]) == "BRS" and not bool(roll[4]):
+		var an := abwehr_name(String(target))
+		if an != "":
+			var ft2: Variant = find(target)
+			var wt2 = ft2.weapon()
+			var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, wt2 != null and wt2 != ft2.main_weapon())
+			var wert := float(BrsKampf.held_abwehr(ft2.b, "nah", tw2, not ft2.drawn)[1])
+			var ohne := float(roll[3]) + wert * float(BrsKampf.w()["kampf"]["trefferchance_je_punkt"])
+			e["fehl"] = "Ausweichen" if cue == "EVADED" else ("daneben" if float(roll[1]) > ohne else an)
+	if ist_angriff(roll) and damage > 0 and wound:
+		if BrsKampf.Brs.letzter_streif:
+			e["streif"] = true
+		BrsKampf.Brs.letzter_streif = false
 	if ebene != null:     # 2188.4: die Schritte der Ebene seit der letzten Meldung und die Punkte danach, das Bild spielt sie ab
 		# Vorstoß B (Chef 10.12., 06:09): ein Schlag ohne Zug der Ebene (Kerbensystem) bekommt Punkt, Blick und Vorstoß aus der Ebene
 		# nur, wenn ein Bild zuhört (brs_kampf_478 lief ohne Bild 548 s statt 163 s)

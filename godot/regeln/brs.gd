@@ -95,9 +95,16 @@ static func schaden_roh(grund: float, fertigkeit: float, d: float, z_glueck: flo
 	return s
 
 ## Abzug der Rüstung, nie unter 0, gerundet wie die Simulation.
+## 438a: war der zuletzt gerechnete Treffer ein Streifer (nur für das Bild, mars.gd _say liest es gleich nach der Rechnung)
+static var letzter_streif := false
+
+
 static func endschaden(s: float, abzug: float) -> float:
 	# 481.2 A (Chef 15.11., 12:44): Rüstung und Schild ziehen höchstens „abzug_deckel“ eines Treffers ab (Helden und Gegner)
-	var r := maxf(0.0, s - minf(abzug, float(kampf().get("abzug_deckel", 1.0)) * s))
+	var deckel := float(kampf().get("abzug_deckel", 1.0)) * s
+	# 438a Streifer (Chef 11.12., 10:57; Sokrates 11:27: nur im Bild): die Rüstung schluckt den vollen Deckel dieses Treffers
+	letzter_streif = s > 0.0 and abzug > 0.0 and abzug >= deckel
+	var r := maxf(0.0, s - minf(abzug, deckel))
 	return float(runde(r)) if bool(kampf().get("schaden_runden", true)) else r
 
 ## Ein Schlag mit Würfeln aus rng in der Reihenfolge der Simulation (Treffer, Glück, kritisch, Streuung); 0 heißt daneben.

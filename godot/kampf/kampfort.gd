@@ -1773,8 +1773,11 @@ func _play_say(e: Dictionary) -> void:
 				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
 			figures[id].hurt(lands, e.hp[id] <= 0, (was - e.hp[id]) * 4 >= mx, art,
 					(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF)     # 2071: das Zittern nie zum Angreifer
-		elif target == id and _missed(e) and across and figures[id].blockt() and e.cue != "EVADED" \
-				and not (figures.has(actor) and (figures[actor].ebene_wehr as Array).size() >= 3 and String(figures[actor].ebene_wehr[2]) == "Ausweichen"):     # 949: perfekter Ring weicht aus; 438a: wer nach der Regel ausweicht, pariert nicht
+		elif target == id and _missed(e) and across and _fehl_art(actor) == "daneben":
+			# 438a (Chef 11.12., 10:56): daneben ohne Abwehr, das Ziel bleibt stehen, der Angriff endet vor ihm (ebene.gd vorstoss „frei“)
+			if OS.get_environment("SCHAU_FEHL") != "":
+				print("FEHLWURF %s -> %s: daneben" % [actor, id])
+		elif target == id and _missed(e) and across and figures[id].blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":     # 949: perfekter Ring weicht aus; 438a: wer nach der Regel ausweicht, pariert nicht
 			# 406.2: gelungene Abwehr nach der Seite des Angreifers, gegen tiefe Gegner tief
 			var af = figures.get(actor)
 			var von := Vector3.INF     # 662: vom Platz, an dem der Angriff ankommt, nicht von dort, wo er losläuft
@@ -2066,6 +2069,14 @@ func fire_light(id: String, after_ms: float, ms: float, big: bool) -> void:
 
 ## Daneben: ein Angriff, der nicht trifft, oder ein Rettungswurf, der alles abwehrt (roll[4] heißt beim Angriff „trifft“,
 ## beim Rettungswurf „gerettet“; bisher galt eine gerettete Heilige Flamme als Treffer ohne Ausweichen)
+## 438a: Ausgang des Fehlschlags von [actor] nach Regel und Ebene (figur.gd ebene_wehr[2]): daneben, Schild, Waffe, Ausweichen; "" ohne Angabe
+func _fehl_art(actor: Variant) -> String:
+	if actor == null or not figures.has(actor):
+		return ""
+	var w: Array = figures[actor].ebene_wehr
+	return String(w[2]) if w.size() >= 3 else ""
+
+
 func _missed(e: Dictionary) -> bool:
 	if e.roll == null:
 		return false
@@ -2121,6 +2132,10 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 			namen.append(TrefferFx.fuer_anlass("treffer"))
 		if _crit(e):
 			namen.append(TrefferFx.fuer_anlass("kritisch"))
+		if bool(e.get("streif", false)):     # 438a Streifer: die Rüstung schluckt die volle Hälfte, Funken zum Blut
+			namen.append(TrefferFx.fuer_anlass("streifer"))
+			if OS.get_environment("SCHAU_FEHL") != "":
+				print("STREIFER %s -> %s: %d Schaden" % [actor, target, e.damage])
 		if by.monster == null and fx == null:
 			namen.append(TrefferFx.fuer_waffe(gruppe, "treffer"))
 		get_tree().create_timer(wann).timeout.connect(func() -> void:
