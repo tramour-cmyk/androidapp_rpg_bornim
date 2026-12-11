@@ -753,7 +753,8 @@ func _process(dt: float) -> void:
 		return
 	var soll_anim := ruhe_anim(pause)   # 11.12.: Waermen laeuft auf Stehen, Schueren auf Hocken (Arme: feuerhaende.gd)
 	if feuerhaende:
-		feuerhaende.pose = arme_pose(pause)
+		# 11.12.: beim Spaehen die Hand erst an die Stirn, wenn er sich hingedreht hat
+		feuerhaende.pose = arme_pose(pause) if wende == "" and absf(angle_difference(rotation.y, blick)) < WENDE_AB else ""
 		feuerhaende.aufrichten_grad = float(ruhe_daten().get("folgen", {}).get(soll_anim, {}).get("aufrichten_grad", 0.0))
 	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
 	if not taetig.is_empty() and not taetig.has("runde") and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
@@ -876,9 +877,31 @@ func ruhe_blende(von: String, nach: String) -> float:
 				return float(fo[k]["blende"])
 	return Held.ueberblendung(von, false)
 
+## 11.12. (Chef 12:20 zu Garrick: „natürlich mit Schritten drehen und mal woanders hinspähen und sich dann wieder halt gemütlich
+## zum Feuer umdrehen … nicht wie im Playmobil-Männchen“): eine Ruhe mit „dreh_grad“ (daten/ruhe.json, Spaehen) wendet ihn mit
+## Schritten (drehe_stehend, Drehen_L/R) zu einer Seite; danach zurueck zur alten Blickrichtung, gemaechlich (dreh_rad_je_s)
+var spaeh_heim := INF          # Blickrichtung vor dem Wegdrehen; INF: dreht nicht weg
+var spaeh_rate := 0.0          # rad/s beim Weg- und Zurueckdrehen, 0: wie sonst
+func spaeh_wende() -> void:
+	var f: Dictionary = ruhe_daten().get("folgen", {}).get(pause, {})
+	if f.has("dreh_grad") and spaeh_heim == INF and zugewandt_bis == 0 and not schaut:
+		var g: Array = f["dreh_grad"]
+		spaeh_heim = blick
+		spaeh_rate = float(f.get("dreh_rad_je_s", DREH_STEH))
+		blick = spaeh_heim + deg_to_rad(zufall.randf_range(float(g[0]), float(g[1]))) * (1.0 if zufall.randf() < 0.5 else -1.0)
+	elif not f.has("dreh_grad"):
+		spaeh_ende()
+	if spaeh_heim == INF and spaeh_rate > 0.0 and absf(angle_difference(rotation.y, blick)) < WENDE_FEIN and wende == "": spaeh_rate = 0.0
+
+func spaeh_ende() -> void:
+	if spaeh_heim == INF: return
+	blick = spaeh_heim
+	spaeh_heim = INF
+
 ## der Held stoert (schaut her, spricht): wer hockt oder sitzt, steht auf; aus einer Folge mit „raus“ ueber diese, sonst gleich Stehen.
 ## sofort (ein Tier kommt, alt „he starts up“): gleich ins Stehen, ohne „raus“
 func ruhe_aufstehen(sofort := false) -> void:
+	spaeh_ende()
 	if sofort and (ruhe_teil(pause) or ruhe_daten().get("folgen", {}).has(pause)):
 		pause = "Stehen"
 		ruhe_bis = -1.0
@@ -934,8 +957,8 @@ func stehen(dt: float) -> void:
 	else:
 		if s:
 			if not schaut:
+				ruhe_aufstehen()   # 11.12.: wer hockt oder sitzt, steht auf (und wer wegspaeht, blickt wieder wie vorher)
 				blick_vorher = blick
-				ruhe_aufstehen()   # 11.12.: wer hockt oder sitzt, steht auf
 			schaut = true
 			blick = atan2(held.global_position.x - global_position.x, held.global_position.z - global_position.z)
 		elif schaut:
@@ -951,7 +974,9 @@ func stehen(dt: float) -> void:
 		rotation.y = drehe(rotation.y, blick, Streuner.DREH * dt)
 		tritt_bis = Streuner.tritt_bis(tritt_bis, angle_difference(vorher, rotation.y), dt, Time.get_ticks_msec())     # 1040
 	else:
-		drehe_stehend(dt, DREH_ZU if zugewandt_bis > 0 or schaut else DREH_STEH)     # 416.8 (Tom): Wende mit Schritten
+		spaeh_wende()
+		var rate := DREH_ZU if zugewandt_bis > 0 or schaut else (spaeh_rate if spaeh_rate > 0.0 else DREH_STEH)
+		drehe_stehend(dt, rate)     # 416.8 (Tom): Wende mit Schritten
 	if still or not da: return
 	if zugewandt_bis > 0 or schaut: return
 	if Time.get_ticks_msec() < ruft_bis: return   # 399.1 (306): wer ruft, haelt still, bis das zweite Zeichen vorbei ist
@@ -1366,8 +1391,8 @@ func schaut_her(dt: float) -> bool:
 
 # 416.8: dem Helden zuwenden (spiel.gd sprich)
 func wende_zu() -> void:
-	if zugewandt_bis == 0 and not schaut: blick_vorher = blick
 	if anim: ruhe_aufstehen()   # 11.12.
+	if zugewandt_bis == 0 and not schaut: blick_vorher = blick
 	zugewandt_bis = Time.get_ticks_msec() + int(ZUGEWANDT * 1000)
 
 # dreht a hoechstens um schritt auf b zu (feste Rate statt lerp: grosse Wenden dauern laenger, kleine bleiben weich)
