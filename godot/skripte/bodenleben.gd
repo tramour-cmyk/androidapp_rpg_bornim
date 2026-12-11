@@ -174,6 +174,45 @@ func netz_pilze() -> ArrayMesh:
 				st.set_color(c * 0.45); st.set_normal(Vector3.DOWN); st.add_vertex(v)
 	return st.commit()
 
+## Laubhäufchen: einige Blätter in Herbstfarben, leicht gewölbt, beidseitig (Sokrates 11.12., 11:55 nach Chef 11:54: im Dorf
+## „wo ist denn dann noch was anderes?“ – einzelne Blätter erkennbar, am Wegrand und zwischen den Pflastersteinen)
+func netz_laub() -> ArrayMesh:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var farben: Array = daten()["b"]["farbe_laub"]
+	var bm: Array = daten()["b"]["blatt_m"]
+	var z := RandomNumberGenerator.new(); z.seed = 1215
+	for i in 12:
+		var o := Vector3(z.randf_range(-0.2, 0.2), 0.004 + 0.002 * i, z.randf_range(-0.2, 0.2))
+		var l := z.randf_range(float(bm[0]), float(bm[1])); var w := l * z.randf_range(0.38, 0.55)
+		var b := Basis(Vector3.UP, z.randf() * TAU)
+		var c := _farbe(farben[z.randi() % farben.size()]) * z.randf_range(0.85, 1.1)
+		c.a = 1.0
+		var rand := []
+		for j in 10:   # Umriss: Spitze vorn, Stiel hinten, Ränder leicht hoch
+			var a := TAU * j / 10.0
+			var x := sin(a) * w * 0.5 * (1.0 - 0.35 * maxf(cos(a), 0.0))
+			rand.append(o + b * Vector3(x, 0.006 * absf(sin(a)) + 0.008 * maxf(cos(a), 0.0), cos(a) * l * 0.5))
+		var mitte := o + b * Vector3(0, -0.002, 0)
+		for j in 10:
+			var p0: Vector3 = rand[j]; var p1: Vector3 = rand[(j + 1) % 10]
+			for v in [mitte, p0, p1, mitte, p1, p0]:   # beide Seiten
+				st.set_color(c); st.set_normal(Vector3.UP); st.add_vertex(v)
+	return st.commit()
+
+## Moospolster am Mauerfuß: eine Reihe flacher Buckel längs X (ein Kachelrand)
+func netz_moos() -> ArrayMesh:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var farben: Array = daten()["b"]["farbe_moospolster"]
+	var z := RandomNumberGenerator.new(); z.seed = 1216
+	var x := -0.5
+	while x < 0.5:
+		var r := Vector3(z.randf_range(0.07, 0.14), z.randf_range(0.03, 0.06), z.randf_range(0.06, 0.12))
+		var c := _farbe(farben[z.randi() % farben.size()]) * z.randf_range(0.85, 1.15)
+		c.a = 1.0
+		_ei(st, Vector3(x, 0.0, z.randf_range(-0.02, 0.03)), r, c)
+		x += z.randf_range(0.06, 0.16)
+	return st.commit()
+
 func _streu_netz(m: Mesh, xf: Array[Transform3D]) -> void:
 	if xf.is_empty(): return
 	var mm := MultiMesh.new()
@@ -193,12 +232,33 @@ func baue_streu() -> void:
 	var kiesel: Array[Transform3D] = []; var zweige: Array[Transform3D] = []; var pilze: Array[Transform3D] = []
 	var nk := float(_wert("b", "kiesel_je_kachel", 0.0)); var nz := float(_wert("b", "zweig_je_kachel", 0.0))
 	var np := float(_wert("b", "pilze_je_baumrand", 0.0))
+	var laub: Array[Transform3D] = []; var moos: Array[Transform3D] = []
+	var nlw := float(_wert("b", "laub_je_wegkachel", 0.0)); var nlr := float(_wert("b", "laub_je_wegrand", 0.0))
+	var nm := float(_wert("b", "moos_je_mauerkante", 0.0))
+	var wand: Array = daten()["b"]["mauer_zeichen"]
 	for r in k.hoehe:
 		for c in k.breite:
 			var t := Vector2i(c, r)
 			var z := k.zeichen(t)
-			if not z in [".", ",", "f", "="]: continue
 			var mitte := k.kachel_pos(t)
+			if z in [".", ",", "f", "=", "o"]:
+				# Laub auf Weg und Pflaster und am Wegrand; Moos an der Kante zu Mauer oder Haus
+				var am_weg := Vector2i.ZERO
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var nz2 := k.zeichen(t + d)
+					if nz2 in wand and zufall.randf() < nm:
+						var b := Basis(Vector3.UP, atan2(float(d.y), float(d.x)) + PI * 0.5) * Basis.from_scale(Vector3(zufall.randf_range(0.8, 1.0), 1.0, 1.0))
+						moos.append(Transform3D(b, mitte + Vector3(d.x, 0, d.y) * ts * 0.44))
+					if nz2 in ["=", "o"] and not z in ["=", "o"]: am_weg = d
+				var ml := nlw if z in ["=", "o"] else (nlr if am_weg != Vector2i.ZERO else 0.0)
+				while zufall.randf() < ml:
+					ml -= 1.0
+					var s := zufall.randf_range(0.7, 1.2)
+					var b := Basis(Vector3.UP, zufall.randf() * TAU) * Basis.from_scale(Vector3(s, 1.0, s))
+					var p := Vector3(zufall.randf_range(-0.45, 0.45), 0.0, zufall.randf_range(-0.45, 0.45))
+					if am_weg != Vector2i.ZERO: p = Vector3(am_weg.x, 0, am_weg.y) * 0.42 + p * 0.35   # dicht an den Rand geweht
+					laub.append(Transform3D(b, mitte + p * ts))
+			if not z in [".", ",", "f", "="]: continue
 			var baumrand := false
 			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				if k.zeichen(t + d) == "T": baumrand = true
@@ -223,7 +283,9 @@ func baue_streu() -> void:
 	_streu_netz(netz_kiesel(), kiesel)
 	_streu_netz(netz_zweig(), zweige)
 	_streu_netz(netz_pilze(), pilze)
-	print("BODENLEBEN B %s: Kiesel %d, Zweige %d, Pilzgruppen %d" % [k.id, kiesel.size(), zweige.size(), pilze.size()])
+	_streu_netz(netz_laub(), laub)
+	_streu_netz(netz_moos(), moos)
+	print("BODENLEBEN B %s: Kiesel %d, Zweige %d, Pilzgruppen %d, Laub %d, Moos %d" % [k.id, kiesel.size(), zweige.size(), pilze.size(), laub.size(), moos.size()])
 
 # ---------------------------------------------------------------- C Leben
 ## Krähe: Rumpf, angelegte Flügel, Kopf mit Schnabel, zwei Schwingen; je Teil ein Netz für alle Krähen (Chef 11.12., 11:02:

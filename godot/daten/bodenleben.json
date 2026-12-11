@@ -9,17 +9,17 @@
   "a": {
     "bild_m": 1.7,
     "streu": {
-      "village": 0.85,
+      "village": 0.4,
       "forest": 1.0,
       "deep_forest": 1.0
     },
     "streu_wald": {
-      "village": 0.06,
+      "village": -0.08,
       "forest": 0.12,
       "deep_forest": 0.18
     },
     "moos": {
-      "village": 0.55,
+      "village": 0.25,
       "forest": 0.7,
       "deep_forest": 0.9
     },
@@ -84,6 +84,75 @@
     "pilz_gross": [
       1.3,
       2.1
+    ],
+    "laub_je_wegkachel": {
+      "village": 0.9,
+      "forest": 0.25,
+      "deep_forest": 0.25
+    },
+    "laub_je_wegrand": {
+      "village": 1.2,
+      "forest": 0.4,
+      "deep_forest": 0.4
+    },
+    "moos_je_mauerkante": {
+      "village": 0.85,
+      "forest": 0.85,
+      "deep_forest": 0.85
+    },
+    "mauer_zeichen": [
+      "#",
+      "W",
+      "D",
+      "^"
+    ],
+    "blatt_m": [
+      0.11,
+      0.17
+    ],
+    "farbe_laub": [
+      [
+        0.55,
+        0.4,
+        0.16
+      ],
+      [
+        0.44,
+        0.28,
+        0.13
+      ],
+      [
+        0.5,
+        0.24,
+        0.12
+      ],
+      [
+        0.6,
+        0.5,
+        0.22
+      ],
+      [
+        0.38,
+        0.32,
+        0.2
+      ]
+    ],
+    "farbe_moospolster": [
+      [
+        0.2,
+        0.3,
+        0.09
+      ],
+      [
+        0.16,
+        0.25,
+        0.08
+      ],
+      [
+        0.26,
+        0.33,
+        0.12
+      ]
     ]
   },
   "c": {

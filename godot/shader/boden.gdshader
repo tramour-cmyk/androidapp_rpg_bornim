@@ -80,10 +80,10 @@ void fragment() {
 	if (streu_k > 0.0) {
 		float unter = smoothstep(0.05, 0.45, m.b);
 		float sn = vnoise(p * 0.55 + 7.3) * 0.55 + vnoise(p * 1.7 + 2.1) * 0.3 + vnoise(p * 4.3) * 0.15;   // Chef 11.12., 11:02: Flecken feiner
-		float s = smoothstep(0.5, 0.66, sn + unter * 0.3 + streu_wald) * streu_k * (1.0 - 0.7 * earth) * (1.0 - verge * 0.5);
+		float s = smoothstep(0.44, 0.74, sn + unter * 0.3 + streu_wald) * streu_k * (1.0 - 0.7 * earth) * (1.0 - verge * 0.5);
 		col = mix(col, texture(streu, p / streu_m).rgb, s);
 		float mn = vnoise(p * 1.2 + 13.0) * 0.65 + vnoise(p * 3.6 + 5.0) * 0.35;
-		float mo = smoothstep(0.6, 0.72, mn + unter * 0.15) * moos_k * (1.0 - earth) * (1.0 - s * 0.6);
+		float mo = smoothstep(0.54, 0.8, mn + unter * 0.15) * moos_k * (1.0 - earth) * (1.0 - s * 0.6);
 		col = mix(col, moos_farbe * (0.6 + 0.6 * vnoise(p * 7.0)) * (1.0 - 0.35 * m.b), mo);
 	}
 	float cl = dot(c, vec3(0.33));
