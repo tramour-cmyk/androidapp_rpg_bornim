@@ -1793,20 +1793,13 @@ func _play_say(e: Dictionary) -> void:
 		# 438a (Chef 11.12., 06:58: „die Wölfe müssen den Helden treffen, weil wenn sie nicht treffen, kann ich nicht bluten“): beißt
 		# ein Tier einen Helden, spritzt Blut nur, wenn die Schnauze den Körper erreicht hat (gemessen kurz vor und beim Aufschlag);
 		# endet der Biss am Schild, bleibt es beim Ruck
-		var biss_nah := [0.0]
-		if wound and lunge_ms > 0 and fx == null and figures.has(actor) and figures[actor].fighter.monster != null \
-				and not figures[actor]._zweibeiner() and figures[target].fighter.monster == null:
-			biss_nah[0] = INF
-			for vorher_ms: int in [100, 66, 33, 0]:
-				get_tree().create_timer(maxi(0, lands - vorher_ms) / 1000.0).timeout.connect(func():
-					if figures.has(actor) and figures.has(target):
-						var l: float = figures[actor].schnauze_luecke(figures[target])
-						biss_nah[0] = minf(biss_nah[0], l if l < INF else 0.0))
-		var kontakt_m := float(Figur.sturz_regel.get("blut_kontakt_m", 0.05))
+		var biss: bool = wound and lunge_ms > 0 and fx == null and figures.has(actor) and figures[actor].fighter.monster != null \
+				and not figures[actor]._zweibeiner() and figures[target].fighter.monster == null \
+				and figures[actor].schnauze_luecke(figures[target]) < INF
+		if biss:
+			_blut_bei_kontakt(actor, target, lands, func(): ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, ""))
 		get_tree().create_timer(lands / 1000.0).timeout.connect(func():
-			var blutet := wound
-			if biss_nah[0] > 0.0 and figures.has(actor) and figures.has(target):
-				blutet = minf(biss_nah[0], figures[actor].schnauze_luecke(figures[target])) <= kontakt_m
+			var blutet: bool = wound and not biss
 			if Wucht.jolt_dp(w) > 0.0:
 				# 438 (Prüfer Film 08:18: Kamera zoomt 0:38 ruckartig): kam der Schlag, während der vorige noch heranrückte,
 				# sprang die Linse auf Grundstellung und von dort neu heran; jetzt beginnt er, wo die Linse gerade steht
@@ -1974,6 +1967,25 @@ func _todesmeldung_vorweg(e: Dictionary) -> void:
 
 ## 438: die nächste wartende Meldung [cue] an [target] jetzt in die Zeile (die Bewegung dazu ist schon zu sehen)
 ## 438a: steht eine Meldung mit [cue] für [target] schon an?
+## 438a (Chef 11.12., 06:58): Blut eines Bisses erst, wenn die Schnauze den Körper erreicht (frühestens beim Aufschlag nach
+## [lands_ms], spätestens blut_nachlauf_ms danach); erreicht sie ihn nicht, spritzt nichts
+func _blut_bei_kontakt(actor: Variant, target: Variant, lands_ms: int, blut: Callable) -> void:
+	var kontakt_m := float(Figur.sturz_regel.get("blut_kontakt_m", 0.05))
+	var ende := float(lands_ms) + float(Figur.sturz_regel.get("blut_nachlauf_ms", 0.0))
+	var t := 0.0
+	var beruehrt := false
+	while t <= ende:
+		await get_tree().process_frame
+		t += get_process_delta_time() * 1000.0
+		if not figures.has(actor) or not figures.has(target):
+			return
+		if not beruehrt and figures[actor].schnauze_luecke(figures[target]) <= kontakt_m:
+			beruehrt = true
+		if beruehrt and t >= float(lands_ms):
+			blut.call()
+			return
+
+
 func _kommt(cue: String, target: String) -> bool:
 	var ja: bool = false
 	beats_lock.lock()

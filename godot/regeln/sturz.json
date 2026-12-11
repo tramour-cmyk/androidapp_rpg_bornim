@@ -1,18 +1,19 @@
 {
- "_": "438a: Hinfallen und Aufstehen des Helden mit Schild (figur.gd knocked_down, rise). waffen, schilde: nur dafür ist die Armkorrektur (sturz_frei.json) an der Haut gemessen (tests/sturz_frei_438a.gd); alles andere zuckt wie bisher. lagen: Seite des Angreifers, vom Helden aus gesehen, darin die Lagen, die passen (er fällt vom Angreifer weg); die erste zuerst, nie dieselbe zweimal nacheinander. tempo: Vielfaches der gekauften Bewegung. unten_s: Zeit in der Sturzbewegung, zu der er am Boden ist; danach läuft sie mit tempo.nachfedern zu Ende, dann rappelt er sich sofort auf (Chef 11.12., 06:21). blut_kontakt_m: beißt ein Tier einen Helden, spritzt Blut nur, wenn die Schnauze dem Körper so nahe kam (Chef 11.12., 06:58: „wenn sie nicht treffen, kann ich nicht bluten“; Grenze wie tests/treffen_709.gd). halt_s (leer seit 11.12., 07:3x: er steht gleich ganz auf und steht angeschlagen in der Kampfhaltung, weil die Ebene nur diese Haltung kennt; kniend bissen die Wölfe in den Schild; Beispiel rueck [2.1, 2.4], Versatz [[0.09, -0.47], [0.07, -0.35]]): je Lage die Zeiten in der Aufstehbewegung, an denen er bis zu seinem Zug bleibt (erste: auf den Knien, zweite: angeschlagen gebückt), im Wechsel; halt_versatz: so weit (m, quer und längs, von der Figur aus) steht das Becken in dieser Haltung neben dem Punkt der Figur (gemessen an der Bewegung); um so viel rückt das Modell im Fallen ab ruecken_ab_s, damit er über seinem Punkt der Ebene kniet. halt_wiegen_s, halt_takt_s: so weit und so langsam wiegt die Haltung vor und zurück. blende_s: Übergang in die Bewegung, blende_stand_s: vom Ende des Aufstehens in die Kampfhaltung.",
+ "_": "438a: Hinfallen und Aufstehen des Helden mit Schild (figur.gd knocked_down, rise). waffen, schilde: nur dafür ist die Armkorrektur (sturz_frei.json) an der Haut gemessen (tests/sturz_frei_438a.gd); alles andere zuckt wie bisher. lagen (seit 11.12. ohne rueck: in Auf_rueck streift das Schwert bei 1,36 s in einem von 389 Bildern den Umhang, sturz_frei_438a; rechts und vorn sind bei 120 Bildern/s frei; vorn fällt aber dem Angreifer von vorn in die Schnauze und streift im Übergang zur Kampfhaltung in einem Bild den Umhang, sturz_kampf_438a; darum fällt er vorerst nur nach rechts, wenn der Angreifer vorn oder links steht, sonst taumelt er wie bisher): Seite des Angreifers, vom Helden aus gesehen, darin die Lagen, die passen (er fällt vom Angreifer weg); die erste zuerst, nie dieselbe zweimal nacheinander. tempo: Vielfaches der gekauften Bewegung. unten_s: Zeit in der Sturzbewegung, zu der er am Boden ist; danach läuft sie mit tempo.nachfedern zu Ende, dann rappelt er sich sofort auf (Chef 11.12., 06:21). blut_kontakt_m: beißt ein Tier einen Helden, spritzt Blut nur, wenn die Schnauze dem Körper so nahe kam (Chef 11.12., 06:58: „wenn sie nicht treffen, kann ich nicht bluten“; Grenze wie tests/treffen_709.gd), frühestens beim Aufschlag, spätestens blut_nachlauf_ms danach. halt_s (leer seit 11.12., 07:3x: er steht gleich ganz auf und steht angeschlagen in der Kampfhaltung, weil die Ebene nur diese Haltung kennt; kniend bissen die Wölfe in den Schild; Beispiel rueck [2.1, 2.4], Versatz [[0.09, -0.47], [0.07, -0.35]]): je Lage die Zeiten in der Aufstehbewegung, an denen er bis zu seinem Zug bleibt (erste: auf den Knien, zweite: angeschlagen gebückt), im Wechsel; halt_versatz: so weit (m, quer und längs, von der Figur aus) steht das Becken in dieser Haltung neben dem Punkt der Figur (gemessen an der Bewegung); um so viel rückt das Modell im Fallen ab ruecken_ab_s, damit er über seinem Punkt der Ebene kniet. halt_wiegen_s, halt_takt_s: so weit und so langsam wiegt die Haltung vor und zurück. blende_s: Übergang in die Bewegung, blende_stand_s: vom Ende des Aufstehens in die Kampfhaltung.",
  "waffen": ["longsword", "longsword_oakford"],
  "schilde": ["round_shield"],
  "lagen": {
-  "vorn": ["rueck", "rechts"],
-  "hinten": ["vorn", "rechts"],
-  "links": ["rechts", "rueck"],
-  "rechts": ["rueck", "vorn"]
+  "vorn": ["rechts"],
+  "hinten": [],
+  "links": ["rechts"],
+  "rechts": []
  },
  "tempo": {"sturz": 1.2, "nachfedern": 1.8, "auf": 1.3},
  "unten_s": {"rueck": 1.35, "rechts": 1.4, "vorn": 1.8, "links": 1.4},
  "halt_s": {},
  "halt_versatz": {},
  "blut_kontakt_m": 0.05,
+ "blut_nachlauf_ms": 300,
  "ruecken_ab_s": 0.6,
  "halt_wiegen_s": 0.1,
  "halt_takt_s": 2.2,

@@ -10,12 +10,14 @@ extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const Haut = preload("res://tests/haut_438a.gd")
 const LUFT_M := 0.05     # wie treffen_709
-const FENSTER := 80      # Bilder, über die der kleinste Abstand zählt (Anlauf, Aufschlag)
+const FENSTER := 60      # Bilder bis zur Wertung, über die der kleinste Abstand zählt (ab der ersten Zeile der Meldung; 80 nahm bei Wolf 1 die Berührung im Stehen vor dem Angriff mit)
 const NACH := 35         # so viele Bilder nach der Meldung wird gewertet
 var offen := {}
 const KOPF := ["Head", "Jaw", "Tongue", "kopf", "Fang", "fang", "Mouth", "mouth"]
 var luecken := {}
 var schild_l := {}
+var blut_bild := {}
+var blut_nr := -1.0
 var bisse := 0
 const BODEN_CM := 2.0          # E3
 const HAND_GRAD := 30.0        # --laut druckt jedes Bild, in dem eine Hand weiter dreht (nur Bericht: die gekaufte Bewegung dreht selbst bis 53°)
@@ -113,6 +115,10 @@ func _run() -> void:
 				luecken[key].append(best)
 				if luecken[key].size() > FENSTER:
 					luecken[key].pop_front()
+		var bl: Dictionary = kf.ui.bleeding
+		if not bl.is_empty() and float(bl.get("t0", -1.0)) != blut_nr:     # t0: der Zähler seed beginnt nach jedem Verblassen neu
+			blut_nr = float(bl.get("t0", -1.0))
+			blut_bild["%s>%s" % [str(bl.get("by", "")), str(bl.get("on", ""))]] = n
 		if not is_same(kf.shown, letzte) and kf.shown != null:
 			letzte = kf.shown
 			if laut:
@@ -134,12 +140,20 @@ func _run() -> void:
 			offen.erase(key3)
 			var nah: float = (luecken[key3] as Array).min()
 			var ziel = kf.figures[key3.get_slice(">", 1)]
-			var ok: bool = nah <= LUFT_M
+			# Chef 11.12., 06:58 („wenn sie nicht treffen, kann ich nicht bluten“): erreicht die Schnauze den Körper nicht (der Biss endet
+			# am Schild), darf kein Blut spritzen; erreicht sie ihn, ist es ein Treffer
+			var blut: bool = blut_bild.has(key3) and n - int(blut_bild[key3]) <= FENSTER
+			var ok: bool = (nah <= LUFT_M) == blut     # Kontakt und Blut gehören zusammen (die Probe-Kämpfe haben Blut an)
 			bisse += 1
 			if not ok:
 				fehler += 1
-			print("STURZKAMPF %s Biss %s, Bild %d: Schnauze bis %.2f m am Körper (am Schild %.2f m), Ziel %s" % ["gut" if ok else "FEHLER", key3, n, nah, (schild_l[key3] as Array).min(),
-				("gestürzt (%s, %s)" % [ziel.liegt_lage, ziel.sturz_stufe]) if ziel.liegt_lage != "" else "steht"])
+			if not ok:
+				var reihe: Array = luecken[key3]
+				print("STURZKAMPF   Abstand je Bild (letzte %d, Bild %d zuletzt): %s" % [reihe.size(), n, " ".join(reihe.map(func(v): return "%.2f" % v))])
+			if laut or not ok or nah > LUFT_M or ziel.liegt_lage != "":
+				print("STURZKAMPF %s Biss %s, Bild %d: Schnauze bis %.2f m am Körper (am Schild %.2f m), %s, Ziel %s" % ["gut" if ok else "FEHLER", key3, n, nah,
+					(schild_l[key3] as Array).min(), "Blut" if blut else "kein Blut",
+					("gestürzt (%s, %s)" % [ziel.liegt_lage, ziel.sturz_stufe]) if ziel.liegt_lage != "" else "steht"])
 		for id in helden:
 			var h: Dictionary = helden[id]
 			var f = h.f

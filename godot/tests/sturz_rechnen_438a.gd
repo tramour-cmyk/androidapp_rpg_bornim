@@ -14,6 +14,7 @@ const Probe = preload("res://kampf/probe.gd")
 const Haut = preload("res://tests/haut_438a.gd")
 const Figur = preload("res://kampf/figur.gd")
 var FPS := 30.0     # --fps=60: auch die Bilder dazwischen (das Spiel spielt schneller als die Quelle und trifft sie)
+var von_datei := ""
 var ende_ruhe := false     # --ende-ruhe: Versuch 11.12. (letztes Bild mit den Armen der Grundhaltung): 2 Bilder mit Durchstich mehr, nicht genommen
 var kf_glatt := 1.0  # Glätten und Preis der Zeit gelten je 1/30 s
 const ZELLE := 0.025
@@ -24,6 +25,8 @@ const BODEN_M := 0.03         # so hoch über dem Boden soll die Waffe bleiben
 const W_DREH := [2.0, 1.0, 0.3]     # Oberarm, Unterarm, Hand: Preis je rad²
 const W_ZEIT := 3.0
 const W_ZEIT_NACH := 25.0       # beim Nachbessern hängt ein Bild fest an seinen Nachbarn (sonst springt es)
+const NEUSTARTS := 40
+const NEUSTART_RAD := 0.3
 const GLATT := 2.5             # Bilder (Gauß)
 const GLATT_ENDE := 1.2
 const GLATT_NACH := 0.6        # nach dem Nachbessern noch einmal leicht glätten
@@ -75,6 +78,8 @@ func _run() -> void:
 			kf_glatt = FPS / 30.0
 		elif a.begins_with("--aus="):
 			aus = a.substr(6)
+		elif a.begins_with("--von="):     # von diesem Ergebnis aus nur nachbessern (gleiche --fps), mit Neustarts an Bildern, die noch stoßen
+			von_datei = a.substr(6)
 	Figur.sturz_roh = true
 	var p = Probe.new()
 	p.hero_cls = "FIGHTER"
@@ -154,8 +159,25 @@ func _run() -> void:
 			print("STURZRECHNEN %s %s: Ende wie %s, Drehung %.0f°/%.0f°/%.0f°" % [lage, w[0], RUHE, rad_to_deg(Vector3(v[0], v[1], v[2]).length()),
 				rad_to_deg(Vector3(v[3], v[4], v[5]).length()), rad_to_deg(Vector3(v[6], v[7], v[8]).length())])
 			x[ende.size() - 1][N - 1] = v
-		for durchgang in DURCHGAENGE + NACH:
-			var nach: bool = durchgang >= DURCHGAENGE     # Nachbessern: nur Bilder, die nach dem Glätten wieder stoßen, Nachbarn fest
+		var haupt := DURCHGAENGE
+		if von_datei != "":
+			haupt = 0
+			var alt: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(von_datei))["bewegungen"]
+			for wi in waffen.size():
+				for k in 3:
+					var bn: String = ["upperarm", "lowerarm", "hand"][k] + String(waffen[wi][4])
+					var j := {}
+					for i in N:
+						var n: String = folge[i][0]
+						j[n] = int(j.get(n, -1)) + 1
+						var q: Array = alt[n][bn][mini(j[n], alt[n][bn].size() - 1)]
+						var qq := Quaternion(q[0], q[1], q[2], q[3]).normalized()
+						var av := qq.get_axis() * qq.get_angle() if qq.get_angle() > 1e-6 else Vector3.ZERO
+						if qq.get_angle() > PI:
+							av = -qq.get_axis() * (TAU - qq.get_angle())
+						x[wi][i][k * 3] = av.x; x[wi][i][k * 3 + 1] = av.y; x[wi][i][k * 3 + 2] = av.z
+		for durchgang in haupt + NACH:
+			var nach: bool = durchgang >= haupt     # Nachbessern: nur Bilder, die nach dem Glätten wieder stoßen, Nachbarn fest
 			k_nachbessern = nach
 			var x_alt := []
 			for wi in waffen.size():
@@ -240,16 +262,31 @@ func _run() -> void:
 								kb = kk
 								best = kand
 					best = _suche(best, kb) if i > 0 else PackedFloat64Array([0, 0, 0, 0, 0, 0, 0, 0, 0])     # Anfang: Kampfhaltung
+					# stößt das Bild beim Nachbessern noch, von zufällig versetzten Anfängen neu suchen; es zählt zuerst, dass nichts stößt
+					if nach and i > 0 and _stoss(best) > 0.0:
+						var zufall := RandomNumberGenerator.new()
+						zufall.seed = i * 977 + wi
+						for versuch in NEUSTARTS:
+							var kand := best.duplicate()
+							for j in 9:
+								kand[j] += zufall.randf_range(-NEUSTART_RAD, NEUSTART_RAD)
+							kand = _suche(kand, _kosten(kand))
+							var sk_ := _stoss(kand)
+							var sb := _stoss(best)
+							if sk_ < sb or (sk_ == sb and _kosten(kand) < _kosten(best)):
+								best = kand
+							if _stoss(best) <= 0.0:
+								break
 					x[wi][i] = best
 					var st := _stoss(best)
 					rest += st
-					if st > 0.0 and durchgang == DURCHGAENGE + NACH - 1:
+					if st > 0.0 and durchgang == haupt + NACH - 1:
 						print("STURZRECHNEN   Rest %s %.2f s %s: %.1f" % [n, folge[i][1], w[0], st])
 			print("STURZRECHNEN %s Durchgang %d: %d Bilder, Rest %.1f Punkte in Haut oder Boden, %d Rechnungen, %.0f s" % [lage, durchgang + 1, N, rest, rechnungen,
 				(Time.get_ticks_msec() - t0) / 1000.0])
 			for wi in waffen.size():
-				if durchgang < DURCHGAENGE or ende_ruhe:
-					x[wi] = _glaetten(x[wi], kf_glatt * (GLATT_NACH if durchgang >= DURCHGAENGE else (GLATT if durchgang < DURCHGAENGE - 1 else GLATT_ENDE)))
+				if durchgang < haupt or ende_ruhe:
+					x[wi] = _glaetten(x[wi], kf_glatt * (GLATT_NACH if durchgang >= haupt else (GLATT if durchgang < haupt - 1 else GLATT_ENDE)))
 				if ende_ruhe:
 					x[wi][N - 1] = ende[wi]
 			var gs := 0.0
