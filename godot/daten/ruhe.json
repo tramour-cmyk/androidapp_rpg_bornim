@@ -68,7 +68,7 @@
 				60,
 				120
 			],
-			"dreh_rad_je_s": 0.6,
+			"dreh_rad_je_s": 0.45,
 			"dreh_tempo_min": 0.4,
 			"zurueck_nach_s": 1.0
 		}
