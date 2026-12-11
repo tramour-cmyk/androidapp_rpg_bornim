@@ -220,6 +220,10 @@ func _ready() -> void:
 		_refused.call_deferred()
 		return
 	_setup_world()
+	# Richard 11.12. (A56, Build 318: 3D in 75 % spart 17 ms): Faktor „aufloesung_kampf“ aus daten/kampfort_licht.json, nur im Wald
+	if ort != "hoehle" and float(licht_daten().get("aufloesung_kampf", 1.0)) < 1.0:
+		_aufl_vorher = get_tree().root.scaling_3d_scale
+		get_tree().root.scaling_3d_scale = _aufl_vorher * float(licht_daten().aufloesung_kampf)
 	ui = Ui.new()
 	ui.kampfort = self
 	add_child(ui)
@@ -320,7 +324,11 @@ const SCHATTENKARTE := 2048     # 806; Projekt 4096
 ## 1645: im Kampfort höchstens die halbe Karte (806), nie mehr als die Grafikstufe (Niedrig 1024)
 static func schattenkarte() -> int: return mini(SCHATTENKARTE, Grafik.sonne_px())
 
+var _aufl_vorher := -1.0
+
 func _exit_tree() -> void:
+	if _aufl_vorher > 0.0:
+		get_tree().root.scaling_3d_scale = _aufl_vorher
 	RenderingServer.directional_shadow_atlas_set_size(Grafik.sonne_px(), true)     # 806, 1645: zurück auf die Grafikstufe, nicht fest 4096
 	if _tempo_an:
 		Engine.time_scale = 1.0
