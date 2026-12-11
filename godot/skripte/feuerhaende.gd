@@ -5,7 +5,7 @@ extends SkeletonModifier3D
 # Spell_Double „zeigt ins Leere“, Fixing_Kneeling „kein Stochern“). Wie abwehr.gd: Ober- und Unterarm in Richtungen gedreht, weich
 # hinein und hinaus (alt IDLE_EASE_MS 450). Posen:
 #   waermen:  beide Haende nah beieinander vor der Brust zum Feuer, reiben aneinander vorbei (alt WARM: rh/lh bei Hoehe 64, vor 19)
-#   spaehen:  die rechte Hand flach ueber den Augen, Ellbogen hoch und aussen; der Kopf sieht sich darunter um (alt PEER: rh 2/95/9)
+#   spaehen:  die rechte Hand flach vor der Stirn, Ellbogen hoch und aussen; der Kopf schwenkt darunter (alt PEER)
 #   stochern: der rechte Arm stoesst einen Stock in die Glut vor ihm, kurz und wiederholt (alt STOKE, Stock wie dort)
 #   trinken:  ueber Ruhe_Trinken ein Becher in der rechten Hand, der Kopf neigt sich zurueck, wenn die Hand am Mund ist
 # 11.12. Bildpruefer: Richtungen allein zeigten „ins Leere“ und „Hand an der Nase“; jetzt Zielpunkte mit Ellbogen (zwei Knochen).
@@ -70,10 +70,14 @@ func _process_modification_with_delta(delta: float) -> void:
 			var hk := sk.get_bone_global_pose(_b["Head"])
 			var kv := vorn   # die Hand bleibt ueber den Augen, der Kopf sieht sich darunter um (alt PEER; dem Kopfknochen zu folgen sprang)
 			var kq := kv.cross(oben).normalized()
-			var ziel := hk.origin + (oben * _zahl("spaeh_hoch_m", 0.14) + kv * _zahl("spaeh_vor_m", 0.11) + kq * _zahl("spaeh_quer_m", 0.08)) * m
-			_greife(sk, "r", ziel, kq - oben * 0.2, e)   # Ellbogen weit aussen, etwas tiefer (alt PEER elbowAt 24/86/6)
+			var ziel := hk.origin + (oben * _zahl("spaeh_hoch_m", 0.20) + kv * _zahl("spaeh_vor_m", 0.12) + kq * _zahl("spaeh_quer_m", 0.08)) * m
+			_greife(sk, "r", ziel, kq + oben * 0.5, e)   # Ellbogen hoch und aussen
 			if _b["middle_01_r"] >= 0:   # die Finger quer ueber die Stirn, wie ein Schirm
 				_richte(sk, _b["hand_r"], _b["middle_01_r"], -kq + kv * 0.3, e)
+			# der Kopf schaut unter der Hand langsam von Seite zu Seite (alt PEER headTurn -28 bis 30)
+			var hg := sk.get_bone_global_pose(_b["Head"])
+			hg.basis = Basis(oben, deg_to_rad(_zahl("spaeh_kopf_grad", 28.0)) * sin(t * TAU / _zahl("spaeh_schwenk_s", 4.0)) * e) * hg.basis
+			sk.set_bone_global_pose(_b["Head"], hg)
 		"trinken":
 			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
 			var kopf := sk.get_bone_global_pose(_b["Head"]).origin

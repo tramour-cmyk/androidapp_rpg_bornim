@@ -85,14 +85,16 @@
 		"waermen_tief_m": 0.35,
 		"waermen_vor_m": 0.55,
 		"waermen_quer_m": 0.07,
-		"spaeh_hoch_m": 0.14,
-		"spaeh_vor_m": 0.11,
+		"spaeh_hoch_m": 0.2,
+		"spaeh_vor_m": 0.12,
 		"spaeh_quer_m": 0.08,
 		"trinken_kopf_grad": 25,
 		"becher_farbe": "5a4630",
 		"becher_r": 0.045,
 		"becher_h": 0.13,
 		"trinken_nah_m": 0.4,
-		"becher_hoch_m": 0.05
+		"becher_hoch_m": 0.05,
+		"spaeh_kopf_grad": 28,
+		"spaeh_schwenk_s": 4.0
 	}
 }
