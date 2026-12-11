@@ -492,6 +492,21 @@ func _schau() -> void:
 	lb.add_theme_constant_override("outline_size", int(vs.x / 90.0))
 	cl.add_child(lb)
 	var titel := OS.get_environment("SCHAU_TITEL")
+	# Kobold auf gekauftem Körper (Chef 10.12., 14:46: Bewegungen zur Abnahme): SCHAU_NAH=<m> stellt die Kamera so nah an den Gegner
+	# SCHAU_ZIEL (Vorgabe gob1), ganzer Körper, aus Richtung der Kampfkamera, um SCHAU_WINKEL Grad um die Hochachse gedreht
+	var nah: Camera3D = null
+	var zsk: Skeleton3D = null
+	if OS.get_environment("SCHAU_NAH") != "":
+		var zid := OS.get_environment("SCHAU_ZIEL") if OS.get_environment("SCHAU_ZIEL") != "" else "gob1"
+		zsk = _skeleton(fig_of(zid)) if fight.figures.has(zid) else null
+		if zsk != null and zsk.find_bone("Head") >= 0:
+			nah = Camera3D.new()
+			fight.add_child(nah)
+			nah.fov = 20.0
+			nah.make_current()
+			if OS.get_environment("SCHAU_ALLEIN") != "":
+				for fg in foes:
+					fg.visible = fg == fight.figures[zid]
 	# 348.12f Restrunde: SCHAU_LISTE=Biss,Sprungbiss,… zeigt diese Bewegungen statt der festen Folge
 	var liste: Array = SCHAU
 	if OS.get_environment("SCHAU_LISTE") != "":
@@ -511,6 +526,15 @@ func _schau() -> void:
 			print("Schau: %s fehlt" % nm)
 			continue
 		lb.text = (titel + ": " if titel != "" else "") + z[1]
+		if nah != null and z == liste[0]:     # einmal ausrichten, wenn die Figur in der ersten Bewegung steht (Kopfgelenk, SCHAU_TIEF m darunter)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var mitte: Vector3 = zsk.global_transform * zsk.get_bone_global_pose(zsk.find_bone("Head")).origin - Vector3(0, float(OS.get_environment("SCHAU_TIEF")), 0)
+			var weg: Vector3 = (fight.cam.global_position - mitte).normalized().rotated(Vector3.UP, deg_to_rad(float(OS.get_environment("SCHAU_WINKEL"))))
+			nah.global_position = mitte + weg * float(OS.get_environment("SCHAU_NAH"))
+			nah.look_at(mitte)
+			fight.ink_ziel = mitte
+			print("Schau nah: Mitte %s" % mitte)
 		# 348.12f r7 (Prüfer r6: „Ausweichen zurück“ rechts abgeschnitten): Schrift so klein, dass der Titel in 90 % der Breite passt
 		var fs := int(vs.x / 14.0)
 		while fs > 12 and lb.get_theme_font("font").get_string_size(lb.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vs.x * 0.9:
@@ -518,13 +542,13 @@ func _schau() -> void:
 		lb.add_theme_font_size_override("font_size", fs)
 		var loop: bool = foes[0].anim.get_animation(nm).loop_mode != Animation.LOOP_NONE if foes[0].anim.has_animation(nm) else false
 		var warte := clampf(lang, 1.6, 2.4) if loop else clampf(lang + 0.3, 0.8, 3.0)
-		print("Schau %s: %.2f s, gezeigt %.2f s" % [nm, lang, warte])
+		print("Schau %s: %.2f s, gezeigt %.2f s, Bild %d" % [nm, lang, warte, Engine.get_process_frames()])
 		# 348.7 (Helfer 26.10., Film Lauf 118: beim Tod der Ratte blieben die Pfotenschatten stehen): die Figuren laufen hier
 		# ohne _process, die Pfotenschatten darum je Bild von Hand nachführen
 		var t_ende := get_tree().create_timer(warte)
 		var bild := 0
 		while t_ende.time_left > 0.0:
-			for fg in foes:
+			for fg: Variant in foes:
 				if not fg.paws.is_empty():
 					fg._paw_shadow_update()
 				if OS.get_environment("RUTE_MESS") != "" and fg == foes[0]:

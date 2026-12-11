@@ -50,6 +50,7 @@ static func film_ohne_ziel(user_args: PackedStringArray, film_pfad: String) -> b
 
 
 func _ready() -> void:
+	PipelineAblage.start()   # Samuel: Befund der Pipeline-Ablage für die Feedback-Zeile (pipelineablage.gd)
 	# 492 (Diogenes 04.11., 14:0x: „HP/XP“, „Day 1“, „Bloodfang Cave“ in den Vergleichsbildern): Bildlaeufe am Bauserver laufen mit
 	# englischem Gebietsschema; Bilder fuer den Chef immer deutsch, ausser --sprache=en
 	var bildlauf := false
@@ -104,7 +105,7 @@ func _ready() -> void:
 	if fp > 0:
 		Fortsetzen.vergiss()
 		add_child(Helligkeit.schicht())
-		starte({"platz": fp, "laden": true})
+		starte({"platz": fp, "laden": true, "ladeblende": true})
 		return
 	if OS.get_cmdline_user_args().is_empty() and DisplayServer.get_name() != "headless":
 		# 1062 (Sokrates 12.11., 18:00; Läufe 384, 389 und 814: der ganze Film zeigte nur das Hauptmenü): ein Film des Spiels ohne
@@ -166,10 +167,12 @@ func starte(w: Dictionary) -> void:
 		var o: Dictionary = stand["ort"]
 		blende.color.a = 1.0
 		klang("verhuelle", [true])
+		var bild := String(w.get("ladebild", ""))
+		if w.get("ladeblende", false): bild = await ladeblende_vor(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])))   # 4.5: Rückkehr nach Android-Beenden
 		var aufbau0 := Time.get_ticks_usec()   # 4.1: Ortsaufbau nach „Weiter“ (Messung.weiter_aufgebaut)
 		betrete(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])), String(o["blick"]))
 		Messung.weiter_aufgebaut(karte.id, (Time.get_ticks_usec() - aufbau0) / 1000.0)
-		ortsworte("", false, w.get("weiter", false), String(w.get("ladebild", "")))   # 24.1 Spielbeginn: Name und Satz; 4.1 nach „Weiter“ steht der Name schon
+		ortsworte("", false, w.get("weiter", false) or lange(), bild)   # 24.1 Spielbeginn: Name und Satz; 4.1 nach „Weiter“ steht der Name schon
 		if neben_satz != "": ui.kurz(neben_satz)
 		return
 	zustand = Zustand.new()   # nichts vom vorigen Spiel: Flaggen, Gold, Taschen, Ort
@@ -191,8 +194,9 @@ func starte(w: Dictionary) -> void:
 	else: await zwischenbild("intro")
 	blende.color.a = 1.0
 	klang("verhuelle", [true])
+	var bild := await ladeblende_vor(String(Rast.START["karte"]), Vector2i(int(Rast.START["x"]), int(Rast.START["y"])))   # 4.5: der Aufbau der Schenke nach dem Vorspann
 	betrete(String(Rast.START["karte"]), Vector2i(int(Rast.START["x"]), int(Rast.START["y"])), String(Rast.START["blick"]))
-	ortsworte("", true)   # 24.1 Spielbeginn: Name und Satz
+	ortsworte("", true, lange(), bild)   # 24.1 Spielbeginn: Name und Satz
 
 ## 1291 (1291a D, Chef 16.11., 10:37: die Nebenhand hält nur Schild oder Fackel): eine Waffe in der Nebenhand aus einem alten
 ## Spielstand kommt beim Laden in die Tasche, mit einer Zeile Meldung ([1380.laden]); gibt die Meldung zurück ("" ohne Waffe)
@@ -224,6 +228,7 @@ func licht_nach_uhr(sofort := false) -> void:
 func betrete(id: String, t: Vector2i, blick: String) -> void:
 	var t0 := Time.get_ticks_usec()   # 399.1 Gerät: Ladezeit je Ort
 	Messung.schritt("")   # 1484 (b): Ladeschritte
+	Vorlader.betreten(id)   # Samuel: merkt, welche Modelle dieser Ort liest (vorlader.gd)
 	var grafik_satz := Grafik.ladepunkt(get_tree(), Sprache.aktiv() == "de")   # 698: Grafikstufe nur an Ladepunkten, vor dem Aufbau
 	if gebiet: gebiet.queue_free()
 	if held: held.queue_free()
@@ -295,6 +300,9 @@ func betrete(id: String, t: Vector2i, blick: String) -> void:
 	speichere()   # 399: wie alt beim Kartenwechsel
 	if grafik_satz != "": ui.kurz(grafik_satz)   # 698: Automatisch hat gesenkt, einmal unten am Rand
 	Messung.schritt("Herde, Nebel, Klang, Rest")
+	Vorlader.betreten_fertig()
+	# Samuel: wenn die Pipelines des Orts gebaut sind, die Ablage heilen, falls Android das Spiel später ohne Pause beendet
+	if not OS.get_cmdline_user_args().size(): get_tree().create_timer(15.0).timeout.connect(PipelineAblage.heile)
 	Messung.geladen(id, (Time.get_ticks_usec() - t0) / 1000.0)
 
 func speichere() -> void:
@@ -312,6 +320,7 @@ func buche_spielzeit() -> void:
 func _notification(what: int) -> void:   # 399: auch beim Verlassen der App (alt: onPause)
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		speichere()
+		if what == NOTIFICATION_APPLICATION_PAUSED: PipelineAblage.heile()   # Samuel: Android beendet oft ohne Schließen (pipelineablage.gd)
 		spiel_seit = -1   # 529: im Hintergrund zaehlt nichts (alt pausePlayClock)
 		# 1021: beendet Android das Spiel im Hintergrund, geht es beim naechsten Start gleich hier weiter (fortsetzen.gd)
 		if what == NOTIFICATION_APPLICATION_PAUSED and held and karte and not OS.get_cmdline_user_args().size():
@@ -408,7 +417,7 @@ func naechster_nachbar(b: Vector2i) -> Vector2i:
 		var tresen := karte.zeichen(n) == "K"
 		if tresen: n += d   # 416.7 (Navigation.route): wer hinter dem Tresen steht, wird von davor angesprochen, nicht von hinten
 		if not karte.begehbar(n): continue
-		var w := karte.weg(held.kachel, n)
+		var w := karte.weg_eck(held.kachel, n)
 		if w.is_empty() and n != held.kachel: continue
 		var wn := w.size() - (1000 if tresen else 0)
 		if wn < best_n: best_n = wn; best = n
@@ -909,7 +918,10 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		# state.respawn im Wiederkehrort selbst (Schenke neben dem Bett, Tempel nach der Heilung des Priesters), seit die Grundrisse stehen
 		if String(wk["karte"]) == karte.id: held.setze(Vector2i(int(wk["x"]), int(wk["y"])), String(wk["blick"]))
 		elif FileAccess.file_exists("res://daten/" + Gebiet.datei(String(wk["karte"])) + ".bin"):
+			var von := karte.id
+			var bild := await ladeblende_vor(String(wk["karte"]), Vector2i(int(wk["x"]), int(wk["y"])))   # 4.5: Erwachen an einem anderen Ort
 			betrete(String(wk["karte"]), Vector2i(int(wk["x"]), int(wk["y"])), String(wk["blick"]))
+			if lange(): kamera.springe(); await ortsworte(von, false, true, bild)
 		else:
 			var tuer := zurueck
 			for a in alle["karten"][karte.id].get("ausgaenge", []):
@@ -1666,6 +1678,28 @@ func einmessen(gezeigt := Callable()) -> void:
 	await tw.finished
 	e.queue_free()
 
+# 4.5 (Chef 10.12., 18:12: „alle Szenarien, wo halt es länger dauert“): vor einem langen Ortsaufbau außerhalb des Hauptmenüs
+# (Rückkehr, nachdem Android das Spiel beendet hat; neues Spiel nach dem Vorspann; Erwachen nach einer Niederlage an einem anderen
+# Ort; Morgen nach dem Kapitelende) dieselbe Ladeblende wie nach „Weiter“: Schwarz, Name, Glut, Bild des Orts. Türen nicht (Chef 18:12).
+# Gibt das Bild zurück; danach betrete() und ortsworte(…, lange(), bild). Ohne Bildschirm (Tests) und ohne intro.json nichts.
+var _ladeblende: Control
+
+func ladeblende_vor(karte_id: String, kachel: Vector2i) -> String:
+	if not Zwischenbild.da() or DisplayServer.get_name() == "headless": return ""
+	Ladebild.vorlade(karte_id, zustand.minuten, kachel)
+	var lb := Ladebild.blende(Hauptmenue.ortsname(karte_id), Ladebild.wahl)
+	_ladeblende = lb[0]
+	_ladeblende.modulate.a = 0.0
+	ui.add_child(_ladeblende)
+	var tw := create_tween()
+	tw.tween_property(_ladeblende, "modulate:a", 1.0, Hauptmenue.weiter_ms("schwarz_ms") / 1000.0)
+	await tw.finished
+	for i in 2: await RenderingServer.frame_post_draw   # die Blende steht auf dem Schirm, bevor der Aufbau das Spiel anhält
+	return String(lb[1])
+
+## steht eine Ladeblende (ladeblende_vor), bleibt der Name in der Ortsblende danach stehen
+func lange() -> bool: return _ladeblende != null
+
 func ortsworte(von: String, erster: bool, steht := false, bild := "") -> void:   # 4.5 bild: Ladebild aus „Weiter“, bleibt stehen
 	await einmessen()   # 698, 1365: vor den Worten des Orts, einmal beim ersten Start
 	if not Zwischenbild.da():
@@ -1681,6 +1715,7 @@ func ortsworte(von: String, erster: bool, steht := false, bild := "") -> void:  
 		if satz != null: Ortsblende.letzter["satz"] = satz
 	var o := Ortsblende.new(a, karte.name(), satz, steht, bild)
 	ui.add_child(o)
+	if _ladeblende: _ladeblende.queue_free(); _ladeblende = null   # 4.5: die Ortsblende steht an ihrer Stelle
 	blende.color.a = 0.0   # das Schwarz traegt jetzt die Ortsblende
 	await o.fertig
 	o.queue_free()
@@ -1736,8 +1771,12 @@ func morgen(ort: Dictionary) -> void:
 	blende.color.a = 1.0
 	var nachts := zustand.minuten >= 21 * 60 or zustand.minuten < 5 * 60   # Licht zur neuen Stunde wie raste()
 	if (licht.ziel > 0.5) != nachts: licht.umschalten()
+	var von := karte.id
+	var bild := ""
+	if String(ort["karte"]) != von: bild = await ladeblende_vor(String(ort["karte"]), Vector2i(int(ort["x"]), int(ort["y"])))   # 4.5: Morgen an einem anderen Ort
 	betrete(String(ort["karte"]), Vector2i(int(ort["x"]), int(ort["y"])), String(ort.get("blick", "DOWN")))
-	await abblenden(0.0)
+	if lange(): await ortsworte(von, false, true, bild)
+	else: await abblenden(0.0)
 	spiele(rest)
 
 func zwischenbild(art: String) -> void:
@@ -3063,7 +3102,7 @@ func hoehle_bilder() -> void:
 		var ziel: Vector2i = o[1]
 		# Lauf 308: der Weg in die Halle trat auf Graks Kachel (y 4), sein Gespräch und der Kampf liefen in die Fassung B; in die
 		# Halle darum ohne Weg
-		for t in ([] if o[0] == "halle" else karte.weg(held.kachel, ziel)):
+		for t in ([] if o[0] == "halle" else karte.weg_eck(held.kachel, ziel)):
 			var d: Vector2i = t - held.kachel
 			held.setze(t, "UP" if d.y < 0 else ("DOWN" if d.y > 0 else ("LEFT" if d.x < 0 else ("RIGHT" if d.x > 0 else String(o[2])))))
 			kamera.springe()

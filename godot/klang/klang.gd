@@ -494,7 +494,12 @@ var _tod_gerufen := {}                   # 296.3: Gegner (id), deren Todesschrei
 ## kritisch, Zauber nach Art, Heilung, Gift, Fallen; der Schwung der Gruppe vor dem Treffer, die Stimme des Gegners.
 ## [treffer_ms]: wann der Treffer im Kampfort landet (Anlauf und Biss dauern dort länger als die 170 ms des alten Ausfalls);
 ## Schwung und Schrei halten den alten Abstand dazu; -1: wie alt
+## wann der Pfeil dieser Meldung die Sehne verlässt (ms ab jetzt; kampfort.gd setzt es vor kampf(), sonst 0)
+var pfeil_los_ms := 0
+
 func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
+	var pfeil_ab := pfeil_los_ms     # Chef 10.12., 21:57: der Schuss klingt mit dem Abflug des Pfeils, nicht vorher
+	pfeil_los_ms = 0
 	var by = mars.find(e.actor) if e.actor != null else null
 	var tg = mars.find(e.target) if e.target != null else null
 	if _tod_kampf != mars:
@@ -522,7 +527,7 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 					_bald(0, func(): stimme(art_von(tg.monster), "tod", _elite(tg)))
 			"HERO_FALLS", "KNOCKED_OUT": _bald(0, func(): effekt("hero_down"))
 			"POUNCED": _bald(0, func(): effekt("hit_smash", 0.6))     # Rückläufer t53: zu Boden geworfen
-			"DUCKED": _bald(0, func(): effekt("arrow"))               # Rückläufer t58: der Pfeil zischt vorbei
+			"DUCKED": _bald(pfeil_ab, func(): effekt("arrow"))               # Rückläufer t58: der Pfeil zischt vorbei
 		return
 	var krit: bool = e.roll != null and e.roll[4] and ((e.roll[0] == "ATTACK" and e.roll[1] == 20) or (e.roll[0] == "BRS" and e.roll.size() > 7 and e.roll[7]))     # 478: auch nach dem BRS
 	# 296.3 (Chef 08.11., 21:28, t270.11: „Feuerpfeil auf den Jungwolf. 0 Lebenspunkte, fällt tot um. Und dann irgendwann kommt ein
@@ -543,7 +548,7 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 		return
 	var art := _angriff(by)
 	var ausfall := art != "ARROW"
-	var landet := (treffer_ms if treffer_ms >= 0 else LANDS_MS) if ausfall else 0
+	var landet := (treffer_ms if treffer_ms >= 0 else LANDS_MS) if ausfall else pfeil_ab
 	if by.side == "PARTY" and ausfall:
 		var w = by.weapon()
 		var schwer: bool = w != null and (bool(w.get("two", false)) or String(w.get("id", "")) in SCHWER)
@@ -554,9 +559,10 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 			var stirbt: bool = int(e.hp.get(tg.id, 1)) <= 0
 			if stirbt:
 				_tod_gerufen[tg.id] = true     # 296.3: der Todesschrei kam mit dem Hieb, nicht noch einmal beim Sturz
-			_bald(landet + CRY_MS - LANDS_MS, func(): stimme(art_von(tg.monster), "tod" if stirbt else "schmerz", _elite(tg)))
+			# der Getroffene schreit, wenn der Pfeil ankommt (treffer_ms), nicht beim Abschuss
+			_bald((landet if ausfall else maxi(treffer_ms, landet)) + CRY_MS - LANDS_MS, func(): stimme(art_von(tg.monster), "tod" if stirbt else "schmerz", _elite(tg)))
 	elif art == "ARROW":
-		_bald(0, func(): effekt("arrow"))
+		_bald(pfeil_ab, func(): effekt("arrow"))
 	else:
 		_bald(landet, func(): effekt("miss"))
 

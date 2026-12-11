@@ -108,6 +108,13 @@ vec3 drei_n(vec3 p, vec3 n, vec3 w) {   // Normalenkarte der staerksten Seite, W
 	return normalize(vec3(t.x + n.x, t.y + n.y, abs(t.z) * n.z));
 }
 #endif
+// Ludwig 10.12. (Chef 10.12., 14:53): Relief der Kaufmodelle (Haut, Stoff, Fell) als Zusatz, nur die Normale für das Stufenlicht,
+// kein Glanz (Signatur); Bild und Tiefe je Farbbild aus daten/relief.json (skripte/relief.gd), 0 = aus
+uniform sampler2D relief : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float relief_tiefe = 0.0;
+uniform float relief_schatten = 0.0;   // Flanken, die sich vom Licht wegneigen, so viel dunkler (nur dunkler, nie heller: kein Licht ohne Quelle)
+uniform float relief_kante = 0.2;      // ab dieser Neigung gegen die glatte Fläche voll dunkel, weiche Stufe
+varying vec3 v_glatt;                  // Normale ohne Relief (fragment -> light)
 varying vec3 wpos;
 varying float v_eisen;
 varying float v_kette;
@@ -224,6 +231,11 @@ void fragment() {
 	v_eisen = metall * (1.0 - smoothstep(0.15, 0.35, COLOR.a));
 	v_kette = metall * smoothstep(0.15, 0.35, COLOR.a) * (1.0 - smoothstep(0.65, 0.85, COLOR.a));
 	AO = mix(1.0, kette_umgebung, v_kette);
+	v_glatt = NORMAL;
+	if (relief_tiefe > 0.0) {
+		vec3 rn = texture(relief, UV).rgb * 2.0 - 1.0;
+		NORMAL = normalize(TANGENT * rn.x * relief_tiefe + BINORMAL * rn.y * relief_tiefe + NORMAL * max(rn.z, 0.05));
+	}
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;      // kein Glanz aus der Umgebung (sonst Plastik)
 	METALLIC = 0.0;
@@ -245,12 +257,14 @@ void fragment() {
 	}
 }
 void light() {
-	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	// Relief hellt nie auf (Prüfer 10.12.): die Lichtstufen rechnen mit der glatten Normale, das Relief dunkelt nur ab
+	float ndl = clamp(dot(relief_tiefe > 0.0 ? v_glatt : NORMAL, LIGHT), 0.0, 1.0);
 	float l = ndl * mix(ATTENUATION, 1.0, LIGHT_IS_DIRECTIONAL ? v_innen : 0.0);   // 2131: Innenseite ohne Schatten der Sonne
 	float b;
 	if (LIGHT_IS_DIRECTIONAL) b = smoothstep(0.38, 0.5, l) * 0.45 + smoothstep(0.04, 0.12, l) * 0.55;   // Sonne, Mond: drei Stufen, weiche Kante
 	else b = ndl * smoothstep(0.0, 1.0, ATTENUATION) * mix(1.0, kette_lampe, v_kette + v_eisen);              // Lampen, Fackel: weicher Schein
 	if (LIGHT_IS_DIRECTIONAL) b = max(b, fill * (1.0 - v_hinten));   // 376.1: die Innenseite eines Kragens bleibt im Schatten
+	if (relief_tiefe > 0.0 && relief_schatten > 0.0) b *= 1.0 - relief_schatten * smoothstep(0.0, relief_kante, dot(v_glatt, LIGHT) - dot(NORMAL, LIGHT));
 	DIFFUSE_LIGHT += b * LIGHT_COLOR / PI;
 	if (v_eisen + v_kette > 0.0) {
 		float nh = clamp(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0, 1.0);
