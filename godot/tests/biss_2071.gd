@@ -23,6 +23,11 @@ const ZEIT := 3.0
 ## Kopf, Kiefer und Körper in der Klinge bleiben FEHLER
 const FLUEGEL_TEILE := ["finger", "daumen", "thumb", "wing", "fluegel", "flügel"]
 const FLUEGEL_BILDER := 2
+## Chef 11.12., 10:53 (👍 auf Telegram, Nachricht 5640, zur Frage „2 Bilder lang steckt die Klinge des Helden in Grimmzahns Kiefer.
+## Dulden wie beim Fledermausflügel (👍) oder umbauen (👎)?“ mit Tafel 438a-klinge-im-beisser-2x2.png): seit 438a endet der Biss, der
+## trifft, am Körper (Chef 08:26); zuckt oder fällt der Getroffene oder wehrt er einen anderen ab, streift seine Klinge den Kopf des
+## Beißers. Bis so viele Bilder in Folge nur Auskunft, länger FEHLER
+const KLINGE_BILDER := 2
 const KEINE_KLINGE := ["shield", "bow", "staff", "quarterstaff"]
 
 var fehler := 0
@@ -141,16 +146,19 @@ func _kampf(foe: String) -> void:
 						befund[fk] = [fe[0] + 1, maxf(fe[1], tief_fluegel), fe[2]]
 					if tief > KOERPER_M:
 						var key := "%s/%s→%s Biss in Klinge %s" % [foe, a.fighter.id, b.fighter.id, g[2]]
-						var e: Array = befund.get(key, [0, -INF, bild])
-						befund[key] = [e[0] + 1, maxf(e[1], tief), e[2]]
+						var e: Array = befund.get(key, [0, -INF, bild, -9, 0, 0])
+						var folge: int = (int(e[4]) + 1) if int(e[3]) == bild - 1 else 1     # Bilder in Folge
+						befund[key] = [e[0] + 1, maxf(e[1], tief), e[2], bild, folge, maxi(int(e[5]), folge)]
 				if hat:
 					var art := "%s:%s" % [foe, String(a.fighter.monster.get("id", "?"))]
 					arten[art] = int(arten.get(art, 0)) + 1
 	for key in befund:
 		var e: Array = befund[key]
 		# Kopf im Körper nur Auskunft (2071: andere Ursachen als die Klinge, Rückmeldung)
-		var nur_auskunft: bool = String(key).ends_with("Kopf im Körper") or (String(key).contains("Flügel streift Klinge") and int(e[0]) <= FLUEGEL_BILDER)
-		print("%s 2071 %s: ab Bild %d, %d Bilder, tiefste %.3f m" % ["AUSKUNFT" if nur_auskunft else "FEHLER", key, e[2], e[0], e[1]])
+		var nur_auskunft: bool = String(key).ends_with("Kopf im Körper") or (String(key).contains("Flügel streift Klinge") and int(e[0]) <= FLUEGEL_BILDER) \
+				or (String(key).contains("Biss in Klinge") and int(e[5]) <= KLINGE_BILDER)
+		print("%s 2071 %s: ab Bild %d, %d Bilder%s, tiefste %.3f m" % ["AUSKUNFT" if nur_auskunft else "FEHLER", key, e[2], e[0],
+			(", längste Folge %d" % int(e[5])) if e.size() > 5 else "", e[1]])
 		if not nur_auskunft:
 			fehler += 1
 	print("BISS2071 %s: %.1f s, %s, %d Befunde" % [foe, bild * ZEIT / 30.0, mars.outcome, befund.size()])

@@ -15,6 +15,10 @@ func _figur(art: String, o) -> void:
 	var s: float = absf(o.model.global_transform.basis.get_scale().x)
 	var inv: Transform3D = Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
 	print("AUFSCHLAG %s Maßstab %.2f hieb %s pranke %s bite %s tempo %s" % [art, s, str(o.hieb), str(o.pranke), str(o.bite), str(o.tempo)])
+	var lang := {}
+	for an in o.anim.get_animation_list():
+		lang[an] = snappedf(o.anim.get_animation(an).length, 0.001)
+	print("AUFSCHLAG %s Längen der Bewegungen (s): %s" % [art, str(lang)])
 	var sk = o._find(o.model, "Skeleton3D")
 	for hn in ANGRIFFE:
 		if not o.anim.has_animation(hn):
