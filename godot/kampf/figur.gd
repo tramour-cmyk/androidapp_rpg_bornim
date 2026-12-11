@@ -1671,7 +1671,7 @@ func _shake() -> void:
 	taumel_off = inv * Vector3(sway, 0, 0)
 	if h <= 0.0:
 		hurt_at = -1.0
-		model.position = model_rest + taumel_off
+		model.position = model_rest + taumel_off + stoss_off
 		return
 	# B302-Ü31 (aufschlag_2024: Kopf bewegt +0,13 s nach dem Aufschlag): das Zittern beginnt beim Treffer (Stelle ab hurt_at) und
 	# schlägt zuerst vom Angreifer weg; vorher lief es nach der Uhr, und begann es zum Angreifer hin, nahm 2071 die erste Halbwelle weg
@@ -1687,7 +1687,7 @@ func _shake() -> void:
 				v = -v
 			if v.dot(d) > 0.0:
 				v -= d * v.dot(d)
-	model.position = model_rest + inv * (v + Vector3(sway, 0, 0))
+	model.position = model_rest + inv * (v + Vector3(sway, 0, 0)) + stoss_off
 
 
 ## 1036 (alt BattleScreen: „stunned: the body sways, dazed“, sin(t / 380 ms) · 3,5 dp): wer betäubt ist, schwankt seitlich, weich
@@ -6855,6 +6855,22 @@ func sturz_rest_s() -> float:
 	return (maxf(0.0, unten - pos) / tp + (lang - maxf(pos, unten)) / tp2) if pos < lang else 0.0
 
 
+## 438a: Versatz des Modells durch den Stoß beim Umreißen; eigener Wert neben dem Zittern (_shake setzt die Lage des Modells in
+## den ersten 450 ms jedes Bild neu)
+var stoss_off := Vector3.ZERO
+var stoss_tw: Tween = null
+
+
+func _stoss_tw(ziel: Vector3, s: float) -> void:
+	if stoss_tw != null:
+		stoss_tw.kill()
+	stoss_tw = create_tween()
+	stoss_tw.tween_method(func(v: Vector3) -> void:
+		if model != null:
+			model.position += v - stoss_off
+		stoss_off = v, stoss_off, ziel, s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
 func _aufrappeln(lage: String) -> void:
 	sturz_nr += 1
 	var nr := sturz_nr
@@ -6887,9 +6903,7 @@ func _aufrappeln(lage: String) -> void:
 	# Stoß wirft ihn ein Stück vom Angreifer weg (sturz.json „stoss_weg“); beim Aufrichten rückt das Modell zurück (_steht_nach)
 	var weg: Array = sturz_regel.get("stoss_weg", {}).get(lage, [])
 	if halte.is_empty() and weg.size() >= 2 and model != null:
-		modell_grund = model.position
-		versatz_tw = create_tween()
-		versatz_tw.tween_property(model, "position", modell_grund - Vector3(float(weg[0]), 0.0, float(weg[1])), maxf(0.05, float(sturz_regel.get("stoss_weg_s", 0.2)) / tp)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_stoss_tw(-Vector3(float(weg[0]), 0.0, float(weg[1])), maxf(0.05, float(sturz_regel.get("stoss_weg_s", 0.2)) / tp))
 	get_tree().create_timer(unten / tp + maxf(0.0, lang - unten) / tp2 - 0.03).timeout.connect(func() -> void:
 		if nr != sturz_nr or down or liegt_lage != lage:
 			return
@@ -6933,6 +6947,8 @@ func _steht_nach(s: float) -> void:
 	var nr := sturz_nr
 	# die gekaufte Bewegung führt ihn beim Aufrichten an ihren Ursprung zurück; das Modell rückt dabei um denselben Weg zurück: er
 	# richtet sich über seinem Punkt auf, statt 0,5 m vor ihn zu treten (dort stand er im Wolf)
+	if model != null and stoss_off != Vector3.ZERO:
+		_stoss_tw(Vector3.ZERO, maxf(0.05, s - 0.03))
 	if model != null and modell_grund != Vector3.INF:
 		if versatz_tw != null:
 			versatz_tw.kill()

@@ -728,6 +728,11 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		# Waffe. Darum geht der Vorstoß um den Umriss des Ziels seitlich versetzt am Körper vorbei (die Seite, auf der er weiter kommt);
 		# geht das auf keiner Seite, bleibt es beim geraden Weg
 		# nur, wer nicht breiter ist als das Ziel (Probefilm 16: Grimmzahn schob sonst seinen ganzen Leib über den Helden)
+		if not am_platz and float(kapsel_bei(f, f.p, fb)[2]) > float(kt[2]) and float(fr[1]) >= 0.0:
+			# wer breiter ist (Grimmzahn, Film 17: „daneben“ endete 5 cm vor der Schwertspitze und las sich als Biss ins Schwert), bleibt
+			# gerade, hält aber von Schild und Waffe denselben Abstand wie vom Körper („daneben“)
+			var ds := float(R["daneben_klein"]) if biss and f.hoehe < float(R["klein_m"]) else float(R["daneben"])
+			frei[hn] = snappedf(maxf(float(_stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, true, max_m, fein, false, 0.0, ds)[0]), 0.0), 0.01)
 		if not am_platz and float(kapsel_bei(f, f.p, fb)[2]) <= float(kt[2]):
 			var weit := 0.0
 			for sm: float in [float(kt[2]), -float(kt[2])]:
@@ -777,7 +782,7 @@ var wehr_nr := {}
 ## ein Vorstoß von [f] (Blick [fb]) mit der Bewegung [a] gegen den Körper [leib_t] des Ziels [t] in der Haltung [halt] (schild,
 ## waffe): [Weite m, Lücke Spitze–Körper, Lücke Spitze–Schild] am Ende
 func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_t: Array, halt: Dictionary, t: Figur, kt: Array, tb: float,
-		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0) -> Array:
+		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0, luft_spitze := -1.0) -> Array:
 	var u := Vector2.from_angle(fb)
 	var ab := f.p + u.orthogonal() * seit     # [seit]: der Vorstoß geht um so viel seitlich versetzt (vorstoss „seit“)
 	var schild := form_bei(halt.get("schild", []), t.p, tb)
@@ -821,7 +826,7 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 		var leib := form_bei(a.get("leib", []), q, fb)
 		var spitze := form_bei(a["spitze"], q, fb)
 		var k := kapsel_bei(f, q, fb)
-		if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and frei_fuer(f, k, mit_form) \
+		if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and (luft_spitze < 0.0 or form_luecke(spitze, schild + waffe) >= luft_spitze) and frei_fuer(f, k, mit_form) \
 				and form_luecke(leib + spitze, andere) >= luft \
 				and Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]):
 			break
