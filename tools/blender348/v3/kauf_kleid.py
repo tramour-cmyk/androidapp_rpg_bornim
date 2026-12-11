@@ -620,6 +620,61 @@ for f_ in _bm.faces:
 bmesh.ops.delete(_bm, geom=_weg, context='FACES_ONLY')
 _bm.to_mesh(kme); _bm.free()
 print('ACHSEL 1515', len(_weg), 'lange Flaechen Arm-Rumpf weg')
+# Zacharias (Chef 11.12., 12:49: Bram, Rowena, Thessa „das Shirt hängen bleibt und mitgezogen wird“): in unserer Haltung (haengende
+# Arme) ist das Hemd unter der Achsel ein Stueck: Flaechen verbinden die Innenseite des Aermels mit der Flanke bis 25 cm unter dem
+# Schultergelenk (gemessen Rowena: 36 Flaechen, 858 cm² bei 45 Grad gehobenem Oberarm, sonst flach an der Seite). Geht der Arm vom Koerper
+# (Hand in die Seite, am Guertel, Gehen), spannt sich das Hemd wie ein Ballon vom Ellbogen zur Huefte. ACHSEL_NAHT=1 (Leute, held_klassen.py):
+# unter der Achsel (ACHSEL_NAHT_TIEF unter dem Schultergelenk, in unserer Haltung) trennt eine Naht Arm- und Rumpfseite: Kanten zwischen
+# einer Flaeche am Arm (Armgewicht ueber die Haelfte) und einer am Rumpf werden aufgetrennt, die Armseite verliert ihre Rumpfgewichte, die
+# Rumpfseite ihre Armgewichte. In haengender Haltung liegt alles wie bisher; hebt sich der Arm, oeffnet sich die Seitennaht
+_naht = os.environ.get('ACHSEL_NAHT') == '1'
+_aufgetrennt = 0
+if _naht:
+    _tief = float(os.environ.get('ACHSEL_NAHT_TIEF', '0.12'))   # Rowena: 0,02 Loch an der Achsel, 0,06 Fetzen, 0,12 am glattesten
+    _armj = np.array([nm.startswith(('upperarm_', 'lowerarm_', 'hand_') + _fing) for nm in Q_KN])
+    _rumpfj = np.array([nm == 'pelvis' or nm.startswith(('spine', 'thigh')) for nm in Q_KN])
+    _az = min(QP_MAT['upperarm_' + s].translation.z for s in 'lr' if 'upperarm_' + s in QP_MAT) - _tief
+    _nt = [TEILNAMEN.index(t) for t in ('chain', 'sleeves', 'tabard') if t in TEILNAMEN]
+    _aw = WKq[:, _armj].sum(1)
+    _bm = bmesh.new(); _bm.from_mesh(kme); _bm.verts.ensure_lookup_table(); _bm.edges.ensure_lookup_table()
+    # Armanteil ueber die Kanten glaetten (ACHSEL_NAHT_GLATT Runden): die Naht laeuft glatt statt als Treppe (Rowena: Fetzen an der Achsel)
+    _ek = np.array([(e.verts[0].index, e.verts[1].index) for e in _bm.edges]).reshape(-1, 2)
+    for _ in range(int(os.environ.get('ACHSEL_NAHT_GLATT', '4'))):
+        _s = np.zeros(len(_aw)); _c = np.zeros(len(_aw))
+        np.add.at(_s, _ek[:, 0], _aw[_ek[:, 1]]); np.add.at(_s, _ek[:, 1], _aw[_ek[:, 0]]); np.add.at(_c, _ek.ravel(), 1)
+        _aw = np.where(_c > 0, 0.5 * _aw + 0.5 * _s / np.maximum(_c, 1), _aw)
+    _ol = _bm.verts.layers.int.new('naht_orig')
+    for v in _bm.verts: v[_ol] = v.index
+    def _seite(f_):   # True Arm, False Rumpf, None nicht betroffen (anderes Teil, ueber der Achsel)
+        ix_ = [v.index for v in f_.verts]
+        if LT[ix_[0]] not in _nt or VK2[ix_, 2].mean() > _az: return None
+        return bool(_aw[ix_].mean() > 0.5)
+    _sf = {f_.index: _seite(f_) for f_ in _bm.faces}
+    _kanten = [e for e in _bm.edges if len(e.link_faces) == 2 and None not in [_sf[f_.index] for f_ in e.link_faces]
+               and _sf[e.link_faces[0].index] != _sf[e.link_faces[1].index]]
+    _seite_f = {f_: _sf[f_.index] for f_ in _bm.faces}
+    bmesh.ops.split_edges(_bm, edges=_kanten)
+    _bm.verts.ensure_lookup_table()
+    _orig = np.array([v[_ol] for v in _bm.verts])
+    _Wn = WKq[_orig].copy()
+    for v in _bm.verts:
+        s_ = {_seite_f.get(f_) for f_ in v.link_faces} - {None}
+        if len(s_) != 1: continue
+        w_ = _Wn[v.index].copy()
+        w_[_rumpfj if s_ == {True} else _armj] = 0.0
+        if w_.sum() < 0.05:   # hing fast ganz an der anderen Seite: Mittel der Nachbarn auf ihrer Seite (sonst spannt sie die Flaeche zurueck)
+            for e_ in v.link_edges:
+                u_ = WKq[e_.other_vert(v)[_ol]].copy(); u_[_rumpfj if s_ == {True} else _armj] = 0.0; w_ += u_
+        if w_.sum() < 0.05: continue
+        # Ruhelage neu: in unserer Haltung bleibt die Ecke, wo die alten Gewichte sie hinlegten (wie VK3, mit LAGEN ZURUECK)
+        _alt = np.tensordot(WKq[v[_ol]], SA, axes=1) @ np.r_[tuple(v.co), 1.0]
+        _Wn[v.index] = w_ / w_.sum(); _aufgetrennt += 1
+        v.co = Vector((np.linalg.inv(np.tensordot(_Wn[v.index], SA, axes=1)) @ _alt)[:3])
+    _bm.verts.layers.int.remove(_ol)
+    _bm.to_mesh(kme); _bm.free()
+    if not (_orig[:len(LT)] == np.arange(len(LT))).all(): raise SystemExit('ACHSEL NAHT: Eckennummern verschoben')
+    WKq = _Wn; LT = LT[_orig]; KOPF_WEG = KOPF_WEG[_orig]   # neue Ecken am Ende, alte behalten ihre Nummer (OHNE_TEIL unten)
+    print('ACHSEL NAHT', len(_kanten), 'Kanten unter der Achsel aufgetrennt,', _aufgetrennt, 'Ecken neu gewichtet')
 for g in list(kleid.vertex_groups): kleid.vertex_groups.remove(g)
 for j, n in enumerate(Q_KN):
     idx = np.where(WKq[:, j] > 1e-3)[0]
