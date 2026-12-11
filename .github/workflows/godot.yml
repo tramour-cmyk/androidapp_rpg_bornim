@@ -1136,6 +1136,7 @@ jobs:
       - name: Android-Export
         if: ${{ matrix.teil == 'apk' && (!cancelled()) }}   # 918: APK auch nach rotem Prüfschritt
         run: |
+          git diff --quiet HEAD -- godot/daten/wetter.json && echo "W3 wetter.json wie im Zweig" || { echo "::warning::W3 wetter.json im Bau verändert (Quelle 11.12.)"; git diff --stat HEAD -- godot/daten/wetter.json; }
           K=~/bornim-godot-schluessel/debug.keystore
           [ -f $K ] || { echo "Schluessel fehlt: Godot-Schluessel (godot-schluessel.yml) auf main laufen lassen"; exit 1; }
           keytool -list -keystore $K -storepass android | grep -i "SHA-256\|SHA256"

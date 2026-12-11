@@ -87,7 +87,10 @@ OHNE = ('godot/daten/leute/', 'godot/daten/tiere/', 'godot/daten/dorftiere/', 'g
 # aus dem Repo nach godot/daten kopiert, gehören zu keinem Block. Der Zweig bau/klassen-97f55… trug werte.json, gegenstaende.json,
 # pruefliste.json, logo.bild; holen legte sie über den Stand des Laufs (alte Regelwerte, alte Prüfliste im Reiter „Test“). Nie ablegen,
 # nie holen.
-QUELLEN = ('godot/daten/werte.json', 'godot/daten/gegenstaende.json', 'godot/daten/pruefliste.json', 'godot/daten/logo.bild')
+# W3 (Quelle 11.12., Chef 06:32: Build 318 meldete „Invalid access … 'tiere_still_ab'“): im Bau lag eine ältere wetter.json als im Zweig
+# (assets/daten/wetter.json 4172 statt 4492 Byte), über holen aus einem Block; die Zahlen des Wetters stehen im Repo, nie im Cache
+QUELLEN = ('godot/daten/werte.json', 'godot/daten/gegenstaende.json', 'godot/daten/pruefliste.json', 'godot/daten/logo.bild',
+           'godot/daten/wetter.json')
 # 1115: was der Block leute selbst ablegt (Leute und alle Waffen); die übrigen Blöcke lassen es weiter draußen
 LEUTE_TEILE = ('godot/daten/leute/', 'godot/daten/waffen/')
 WAFFEN = ('godot/daten/waffen/shield.bin', 'godot/daten/waffen/round_shield.bin')
