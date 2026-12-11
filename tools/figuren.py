@@ -561,7 +561,11 @@ def katalog(figuren=None):
              "beruhigbar": name_art in w.get("wirtschaft", {}).get("tiere_beruhigen", {}).get("arten", []),
              "zerlegen": w.get("wirtschaft", {}).get("zerlegen", {}).get("teile", {}).get(name_art, []),
              "erfahrung_basis": w["erfahrung"]["je_gegner_faktor"] * w_.get("stufe", 0) ** 2 * (w["erfahrung"]["boss_faktor"] if w_.get("boss") else 1),
-             "stimme_tempo": lade(KLANG).get("stimme", {}).get(k, {}).get("tempo", 1.0)}
+             "stimme_tempo": lade(KLANG).get("stimme", {}).get(k, {}).get("tempo", 1.0),
+             # Merkmale je Exemplar (werte.json merkmale.exemplar, 1411b A); Effekte (werte.json fx.monster, kampfklang.json monster_fx)
+             "merkmale": {m_: ohne_notizen(v) for g_ in w.get("merkmale", {}).get("exemplar", {}).get("gruppen", {}).values()
+                          if name_art in g_.get("arten", []) for m_, v in g_.get("merkmale", {}).items()},
+             "fx": {**w.get("fx", {}).get("monster", {}).get(k, {}), "treffer": lade(KLANG).get("monster_fx", {}).get(k, "")}}
         h = q.get("hintergrund", {}).get(k)
         if h:
             e["hintergrund"] = h
@@ -615,6 +619,10 @@ def katalog(figuren=None):
         e["kleidung"] = {x: lj[x] for x in ("kopf", "hemd", "sleeve", "rock", "pants", "umhang", "umhang_lang", "schuerze", "tabard", "latz",
                                             "schal", "tuch", "haut", "haar", "haar_unter", "frisur", "zopf", "bart", "bartlang", "reif", "sonne") if x in lj}
         e["laden"] = laden.get(p_, [])
+        # Tätigkeiten aus dem Tagesablauf (sechstes Feld, karten.json „taetigkeiten“)
+        e["taetigkeiten"] = {t: ohne_notizen(kj["taetigkeiten"][t]) for plan in e["tagesablauf"].values() for z in plan
+                             if len(z) > 5 and z[5] in kj.get("taetigkeiten", {}) for t in [z[5]]}
+        e["modell_kauf"] = ohne_notizen({x: lj[x] for x in ("kauf", "gesicht", "kopfform", "lang") if x in lj})
         for feld in ("hintergrund", "besonderheiten"):     # Texte nur aus der Quelle (tools/figuren/figuren.json „leute“)
             if q.get("leute", {}).get(p_, {}).get(feld):
                 e[feld] = q["leute"][p_][feld]
