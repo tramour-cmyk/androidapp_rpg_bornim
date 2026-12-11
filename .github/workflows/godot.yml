@@ -93,13 +93,6 @@ jobs:
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json   # 1290: Bilder und Filme im Renderer des Handys (mobile, Vulkan in Software)
     steps:
       - uses: actions/checkout@v5
-      # NUR Testbuild 318 (Chef 10.12., 22:15: „ich werde jetzt nicht 2 verschiedene Builds … testen“): Richards Kampfort-Stand
-      # (claude/project-thread-11qspd) wird nur im Bau dazugemischt, nicht in diesen Zweig; vor main zurück
-      - name: Testbuild 318 mit Richards Kampfort (nur Testbuild)
-        run: |
-          git fetch --no-tags --unshallow origin claude/project-thread-11qspd:richard
-          git -c user.name=bau -c user.email=bau@invalid merge --no-edit -X ours richard
-          git log --oneline -3
       # Java nur fuer den Android-Export (keytool, apksigner), nicht mehr fuer core (870.9)
       - uses: actions/setup-java@v5
         with:
@@ -126,7 +119,7 @@ jobs:
           # 458.2: Stufe und Preis aller Gegenstaende nur aus dem Gegenstandskatalog (godot/skripte/katalog.gd)
           cp tools/gegenstaende/gegenstaende.json godot/daten/
           # 1020.1 (Chef 12.11., 08:09): die neueste Prüfliste von main (ansehen/t<n>, sonst entwurf/t<n>) ins Spiel, Reiter „Test“
-          python3 tools/pruefliste.py godot/daten/pruefliste.json docs/entwurf/t318-wetter.md   # NUR Testbuild-Zweig (Quelle), vor main zurück
+          python3 tools/pruefliste.py godot/daten/pruefliste.json
       # 348.12e gekaufte Modelle aus dem privaten Repo bornim-kaufmodelle (348.12c a), danach unter $KAUF;
       # nie hierher committen, nie als Artefakt; ohne Geheimnis KAUF_TOKEN baut alles ohne Kaufmodelle
       - name: Gekaufte Modelle (privat)
