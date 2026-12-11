@@ -20,6 +20,8 @@ var t := 0.0
 var summe := {"bild": 0.0, "gpu": 0.0, "cpu": 0.0, "n": 0}
 var basis := -1.0
 var stand := ""
+var takt_vorher := -1               # Richard 11.12. (Chef 13:09): ohne 30er-Grenze messen, danach zurück
+var sync_vorher := DisplayServer.VSYNC_ENABLED
 
 
 func _init(kampfort) -> void:
@@ -35,6 +37,10 @@ func _ready() -> void:
 ## erst, wenn die Blende weg ist und keine Meldung mehr spielt (Figuren stehen, Kamera ruht)
 func _beginne() -> void:
 	var vp := get_viewport()
+	takt_vorher = Engine.max_fps
+	sync_vorher = DisplayServer.window_get_vsync_mode()
+	Engine.max_fps = 0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 	var sicht := func(knoten: Array, v: bool) -> void:
 		for k in knoten:
@@ -119,7 +125,7 @@ func _beginne() -> void:
 	var alle_an: Array = schritte.slice(1).map(func(s): return s[1])
 	var alle_aus: Array = schritte.slice(1).map(func(s): return s[2])
 	schritte.append(["alles aus", func(): for c in alle_an: c.call(), func(): for c in alle_aus: c.call()])
-	zeilen = ["Kampf messen (806, %s): Bild / Grafik (GPU) / Zeichnen (CPU) in ms" % Messung.kampf_wo]
+	zeilen = ["Kampf messen (806, %s, ohne Bildgrenze): Bild / Grafik (GPU) / Zeichnen (CPU) in ms" % Messung.kampf_wo]
 	_weiter()
 
 
@@ -134,6 +140,7 @@ func _weiter() -> void:
 		stand = "\n".join(PackedStringArray(zeilen))
 		kf.messpause = false
 		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), false)
+		_takt_zurueck()
 		set_process(false)
 		return
 	schritte[i][2].call()         # aus
@@ -166,7 +173,15 @@ func _process(dt: float) -> void:
 	_weiter()
 
 
+func _takt_zurueck() -> void:
+	if takt_vorher < 0: return
+	Engine.max_fps = takt_vorher
+	DisplayServer.window_set_vsync_mode(sync_vorher)
+	takt_vorher = -1
+
+
 func _exit_tree() -> void:
+	_takt_zurueck()
 	if is_instance_valid(kf): kf.messpause = false
 	if i >= 0 and i < schritte.size():     # Kampf vorbei, bevor die Messung durch war: was aus ist, wieder an
 		schritte[i][1].call()
