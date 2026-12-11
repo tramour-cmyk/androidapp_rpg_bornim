@@ -2110,7 +2110,7 @@ const DAMEN := ["lyra"]
 # vierte Ruhebewegung, sonst umsehen
 const RUHE_JE := {"aldric": ["Stehen_2", "Gesten"], "rowena": ["Ruhe_Tresen", "Gesten"], "osric": ["Ruhe_Greifen", "Stehen_2"],
 	"jorin": ["Stehen_2"], "thessa": ["Ruhe_Tresen", "Gesten", "Ruhe_Greifen"], "borin": ["Ruhe_Trinken"],
-	"garrick": ["Waermen", "Waermen", "Stehen_2", "Stehen_2", "Hocken", "Ruhe_Greifen", "Ruhe_Trinken"], "morwen": ["Ruhe_Greifen"], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen"],
+	"garrick": ["Waermen", "Waermen", "Spaehen", "Stehen_2", "Hocken", "Ruhe_Greifen", "Ruhe_Trinken"], "morwen": ["Ruhe_Greifen"], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen"],
 	"pim": ["Ruhe_Greifen", "Gesten", "Stehen_2"], "bram": ["Ruhe_Greifen", "Ruhe_Trinken"], "liska": ["Gesten"]}
 # 11.12. (Chef 06:29, Garrick „genau eine Bewegung“; alt MapFolk.kt squatAt): Garrick spaeht oefter, hockt am Feuer (Hocken als Folge,
 # daten/ruhe.json), nachts sitzt er am Boden (ruhe_nacht_von)

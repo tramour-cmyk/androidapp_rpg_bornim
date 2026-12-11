@@ -28,7 +28,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null or koerper == null: return
 	t += maxf(delta, 0.0)
-	var ein := _zahl("blende_s", 0.45)
+	var ein := float(Leute.ruhe_daten().get("arme", {}).get("blende_s_je", {}).get(pose if pose != "" else _zeige, _zahl("blende_s", 0.45)))
 	if pose != "" and (pose == _zeige or w <= 0.0):
 		_zeige = pose
 		w = move_toward(w, 1.0, delta / ein)
@@ -71,7 +71,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			var kv := vorn   # die Hand bleibt ueber den Augen, der Kopf sieht sich darunter um (alt PEER; dem Kopfknochen zu folgen sprang)
 			var kq := kv.cross(oben).normalized()
 			var ziel := hk.origin + (oben * _zahl("spaeh_hoch_m", 0.20) + kv * _zahl("spaeh_vor_m", 0.12) + kq * _zahl("spaeh_quer_m", 0.08)) * m
-			_greife(sk, "r", ziel, kq + oben * 0.5, e)   # Ellbogen hoch und aussen
+			_greife(sk, "r", ziel, kq + oben * 0.5, e, kq * _zahl("spaeh_bogen_m", 0.25) * m)   # Ellbogen hoch und aussen
 			if _b["middle_01_r"] >= 0:   # die Finger quer ueber die Stirn, wie ein Schirm
 				_richte(sk, _b["hand_r"], _b["middle_01_r"], -kq + kv * 0.3, e)
 			# der Kopf schaut unter der Hand langsam von Seite zu Seite (alt PEER headTurn -28 bis 30)
@@ -130,7 +130,7 @@ func _stock(sk: Skeleton3D, unter: Vector3) -> void:
 ## Hand der Seite zum Punkt ziel (Raum des Skeletts), Ellbogen zur Seite pol: Ober- und Unterarm als zwei Knochen. Mit Anteil a
 ## wandert das Ziel von der Hand der Kaufbewegung zum Punkt und der Ellbogen von seiner Lage zu pol (Bildpruefer 11.12.: gedrehte
 ## Knochen einzeln ueberblendet rissen den Arm erst senkrecht hoch)
-func _greife(sk: Skeleton3D, seite: String, ziel: Vector3, pol: Vector3, a: float) -> void:
+func _greife(sk: Skeleton3D, seite: String, ziel: Vector3, pol: Vector3, a: float, bogen := Vector3.ZERO) -> void:
 	var ob: int = _b["upperarm_" + seite]
 	var ub: int = _b["lowerarm_" + seite]
 	var hb: int = _b["hand_" + seite]
@@ -139,7 +139,7 @@ func _greife(sk: Skeleton3D, seite: String, ziel: Vector3, pol: Vector3, a: floa
 	var h0 := sk.get_bone_global_pose(hb).origin
 	var la := (e0 - s0).length()
 	var lb := (h0 - e0).length()
-	var z := h0.lerp(ziel, a)
+	var z := h0.lerp(ziel, a) + bogen * sin(a * PI)   # auf dem Weg aussen herum, nicht vor dem Gesicht hoch
 	var d := z - s0
 	var l := clampf(d.length(), 0.01, (la + lb) * 0.999)
 	var dn := d.normalized()

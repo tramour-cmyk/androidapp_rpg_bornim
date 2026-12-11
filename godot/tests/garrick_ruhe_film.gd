@@ -9,7 +9,7 @@ extends SceneTree
 #   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 540x1170x24" godot --rendering-driver vulkan
 #   --rendering-method mobile --path . --resolution 540x1170 --write-movie <datei>.avi --fixed-fps 30 -s res://tests/garrick_ruhe_film.gd -- --tag
 
-const NAMEN := {"Stehen": "Stehen (Pause)", "Stehen_2": "Spähen, Hand an der Stirn", "Waermen": "Hände am Feuer wärmen", 	"Ruhe_Greifen": "Umschauen (die alte Bewegung)", "Ruhe_Trinken": "Trinken", "Hocken_rein": "Hinhocken", "Hocken": "Am Feuer hocken",
+const NAMEN := {"Stehen": "Stehen (Pause)", "Spaehen": "Spähen, Hand an der Stirn", "Stehen_2": "Stehen, umsehen", "Waermen": "Hände am Feuer wärmen", 	"Ruhe_Greifen": "Umschauen (die alte Bewegung)", "Ruhe_Trinken": "Trinken", "Hocken_rein": "Hinhocken", "Hocken": "Am Feuer hocken",
 	"Schueren": "In der Glut stochern", "Hocken_raus": "Aufstehen", "Bodensitz_rein": "Hinsetzen", "Bodensitz": "Am Boden sitzen",
 	"Bodensitz_raus": "Aufstehen"}
 
@@ -50,7 +50,7 @@ func folge(teile: Array) -> void:
 	await warte(dauer + 0.05)
 
 func lang(n: String) -> float:
-	return g.anim.get_animation(n).length
+	return g.anim.get_animation(Leute.ruhe_anim(n)).length
 
 func stehe(s: float) -> void:
 	g.pause = "Stehen"
@@ -92,9 +92,9 @@ func _lauf() -> void:
 		"nacht":
 			await folge([["Bodensitz_rein", lang("Bodensitz_rein")], ["Bodensitz", 16.0], ["Bodensitz_raus", lang("Bodensitz_raus")]])
 			await stehe(1.2)
-			await folge([["Stehen_2", lang("Stehen_2")]])
+			await folge([["Spaehen", lang("Spaehen")]])
 		_:
-			await folge([["Stehen_2", lang("Stehen_2")]])
+			await folge([["Spaehen", lang("Spaehen")]])
 			await stehe(1.0)
 			await folge([["Waermen", 4.5]])
 			await stehe(1.0)
