@@ -77,8 +77,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			var hk := sk.get_bone_global_pose(_b["Head"])
 			var kv := vorn   # die Hand bleibt ueber den Augen, der Kopf sieht sich darunter um (alt PEER; dem Kopfknochen zu folgen sprang)
 			var kq := kv.cross(oben).normalized()
-			var ziel := hk.origin + (oben * _zahl("spaeh_hoch_m", 0.20) + kv * _zahl("spaeh_vor_m", 0.12) + kq * _zahl("spaeh_quer_m", 0.08)) * m
-			_greife(sk, "r", ziel, kq + oben * 0.5, e, kq * _zahl("spaeh_bogen_m", 0.25) * m)   # Ellbogen hoch und aussen
+			var ziel := hk.origin + (oben * _zahl("spaeh_hoch_m", 0.17) + kv * _zahl("spaeh_vor_m", 0.12) + kq * _zahl("spaeh_quer_m", 0.08)) * m
+			_greife(sk, "r", ziel, kq + oben * 0.5, e, (kq * _zahl("spaeh_bogen_m", 0.25) - kv * _zahl("spaeh_bogen_zurueck_m", 0.15)) * m)   # Ellbogen hoch und aussen
 			if _b["middle_01_r"] >= 0:   # die Finger quer ueber die Stirn, wie ein Schirm
 				_richte(sk, _b["hand_r"], _b["middle_01_r"], -kq + kv * 0.3, e)
 			_flach(sk, "r", e)

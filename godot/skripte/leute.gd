@@ -867,6 +867,9 @@ func einnicken(dt: float) -> void:
 ## Ueberblendung in eine Folge und aus ihr heraus (daten/ruhe.json blende), sonst wie Held
 func ruhe_blende(von: String, nach: String) -> float:
 	var fo: Dictionary = ruhe_daten().get("folgen", {})
+	var je: Dictionary = ruhe_daten().get("blende_je", {})   # 11.12.: je Bewegung (Trinken weich zurueck, Bildpruefer „ruckt“)
+	for n in [von, nach]:
+		if je.has(n): return float(je[n])
 	for n in [von, nach]:
 		for k in fo:
 			if (k == n or String(fo[k].get("rein", "")) == n or String(fo[k].get("raus", "")) == n or String(fo[k].get("mitte", "")) == n) and fo[k].has("blende"):

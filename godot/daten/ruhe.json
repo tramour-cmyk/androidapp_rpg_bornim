@@ -1,5 +1,5 @@
 {
-	"_": "Ruhe der Leute, Folgen und Nacht (Ulrich 11.12., Chef 06:29: Garrick „genau eine Bewegung … Da hatte der alte Kotlin Garrick definitiv mehr zu tun“). Alt (MapFolk.kt 569-640 squatAt): Garrick hockt am Feuer, tags 9-19 s, nachts oefter und laenger und nickt ein. folgen: eine Ruhebewegung aus mehreren Teilen: rein (einmal), die Schleife „schleifen“ [von, bis] mal (nachts „schleifen_nacht“), raus (einmal); blende: Ueberblendung in s hinein und hinaus. nacht: Ruhebewegungen je Person, wenn nacht_k mindestens nacht_ab ist (heldfigur.gd RUHE_JE gilt tags). Wer hockt oder sitzt und vom Helden angesprochen oder angeschaut wird, steht auf (raus). mitte: dazwischen einmal (mitte_anteil Chance, mitte_mal Wiederholungen), Garrick stochert beim Hocken in der Glut (alt STOKE). einnicken: nachts in der Schleife sinkt der Kopf nach nach_s um tief_grad (sinken_grad_je_s), alle zucken_alle_s faehrt er mit Chance zucken_anteil fuer zucken_s hoch (alt MapFolk.kt dozing 6 s, 55 %, 0,45 s; Bildpruefer 11.12.: so kaum zu sehen und starr, darum oefter und tiefer). basis: die Bewegung darunter, arme: Pose der Arme darueber (feuerhaende.gd), fuer Ruhen ohne eigene Kaufbewegung (Waermen, Schueren). arme_je: Pose der Arme je Person bei einer Bewegung (Garrick spaeht mit der Hand an der Stirn). arme: Zahlen der Posen. trinken: Becher in der Hand bei Ruhe_Trinken, Kopf zurueck. Spaehen: auf Stehen (Stehen_2 bringt selbst die Hand ans Gesicht), Hand aussen herum zur Stirn (spaeh_bogen_m), blende_s_je: langsamer ein und aus. tempo: Abspieltempo je Bewegung (Sokrates 11.12., 11:12: Hinhocken, Aufstehen, Hinsetzen etwa 0,8 bis 1 s). ende_s: Bewegung dort abgeschnitten (Trinken ohne Armschwung am Ende). aufrichten_grad: Rumpf in der Hocke aufgerichtet.",
+	"_": "Ruhe der Leute, Folgen und Nacht (Ulrich 11.12., Chef 06:29: Garrick „genau eine Bewegung … Da hatte der alte Kotlin Garrick definitiv mehr zu tun“). Alt (MapFolk.kt 569-640 squatAt): Garrick hockt am Feuer, tags 9-19 s, nachts oefter und laenger und nickt ein. folgen: eine Ruhebewegung aus mehreren Teilen: rein (einmal), die Schleife „schleifen“ [von, bis] mal (nachts „schleifen_nacht“), raus (einmal); blende: Ueberblendung in s hinein und hinaus. nacht: Ruhebewegungen je Person, wenn nacht_k mindestens nacht_ab ist (heldfigur.gd RUHE_JE gilt tags). Wer hockt oder sitzt und vom Helden angesprochen oder angeschaut wird, steht auf (raus). mitte: dazwischen einmal (mitte_anteil Chance, mitte_mal Wiederholungen), Garrick stochert beim Hocken in der Glut (alt STOKE). einnicken: nachts in der Schleife sinkt der Kopf nach nach_s um tief_grad (sinken_grad_je_s), alle zucken_alle_s faehrt er mit Chance zucken_anteil fuer zucken_s hoch (alt MapFolk.kt dozing 6 s, 55 %, 0,45 s; Bildpruefer 11.12.: so kaum zu sehen und starr, darum oefter und tiefer). basis: die Bewegung darunter, arme: Pose der Arme darueber (feuerhaende.gd), fuer Ruhen ohne eigene Kaufbewegung (Waermen, Schueren). arme_je: Pose der Arme je Person bei einer Bewegung (Garrick spaeht mit der Hand an der Stirn). arme: Zahlen der Posen. trinken: Becher in der Hand bei Ruhe_Trinken, Kopf zurueck. Spaehen: auf Stehen (Stehen_2 bringt selbst die Hand ans Gesicht), Hand aussen herum zur Stirn (spaeh_bogen_m), blende_s_je: langsamer ein und aus. tempo: Abspieltempo je Bewegung (Sokrates 11.12., 11:12: Hinhocken, Aufstehen, Hinsetzen etwa 0,8 bis 1 s). ende_s: Bewegung dort abgeschnitten (Trinken ohne Armschwung am Ende). aufrichten_grad: Rumpf in der Hocke aufgerichtet. blende_je: Ueberblendung je Bewegung in s.",
 	"nacht_ab": 0.5,
 	"folgen": {
 		"Hocken": {
@@ -94,7 +94,7 @@
 		"waermen_tief_m": 0.35,
 		"waermen_vor_m": 0.55,
 		"waermen_quer_m": 0.07,
-		"spaeh_hoch_m": 0.2,
+		"spaeh_hoch_m": 0.17,
 		"spaeh_vor_m": 0.12,
 		"spaeh_quer_m": 0.08,
 		"trinken_kopf_grad": 25,
@@ -110,15 +110,19 @@
 			"spaehen": 0.8
 		},
 		"aufrichten_grad_je_s": 40,
-		"becher_weg_w": 0.15
+		"becher_weg_w": 0.15,
+		"spaeh_bogen_zurueck_m": 0.15
 	},
 	"tempo": {
 		"Hocken_rein": 0.5,
 		"Hocken_raus": 0.5,
-		"Bodensitz_rein": 0.45,
-		"Bodensitz_raus": 0.45
+		"Bodensitz_rein": 0.75,
+		"Bodensitz_raus": 0.75
 	},
 	"ende_s": {
 		"Ruhe_Trinken": 1.75
+	},
+	"blende_je": {
+		"Ruhe_Trinken": 0.8
 	}
 }
