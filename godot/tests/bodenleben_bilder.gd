@@ -36,12 +36,19 @@ func _lauf() -> void:
 	for i in int(a["warten"]): await process_frame
 	spiel.ui.textfeld.visible = false
 	var n := int(a["messen"])
+	var vp := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	await process_frame
 	var t0 := Time.get_ticks_usec()
-	for i in n: await process_frame
+	var gpu := 0.0; var cpu := 0.0
+	for i in n:
+		await process_frame
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp)
 	var ms := (Time.get_ticks_usec() - t0) / 1000.0 / n
 	await RenderingServer.frame_post_draw
 	var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 	var pr := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	if a["bild"] != "": root.get_texture().get_image().save_png(a["bild"])
-	print("BODENLEBEN-MESSUNG ort=%s kachel=%s nacht=%s variante=%s aufrufe=%d dreiecke=%d bildzeit_ms=%.1f" % [a["ort"], a["kachel"], nacht, OS.get_environment("BODENLEBEN"), dc, pr, ms])
+	print("BODENLEBEN-MESSUNG ort=%s kachel=%s nacht=%s variante=%s aufrufe=%d dreiecke=%d bildzeit_ms=%.1f gpu_ms=%.1f cpu_ms=%.1f" % [a["ort"], a["kachel"], nacht, OS.get_environment("BODENLEBEN"), dc, pr, ms, gpu / n, cpu / n])
 	quit()

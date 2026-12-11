@@ -215,34 +215,45 @@ func baue_streu() -> void:
 func baue_kraehe(mat: ShaderMaterial) -> Dictionary:
 	var n := Node3D.new()
 	var leib := Node3D.new(); n.add_child(leib)
-	# Nebelkrähe (in Brandenburg die Krähe): Rumpf aschgrau, Kopf, Kehle, Flügel und Schwanz schwarz; liest sich auf dunklem Gras
+	# Nebelkrähe (in Brandenburg die Krähe, gut 45 cm): Rumpf aschgrau, Kopf, Latz, Flügel, Schwanz und Beine schwarz; liest sich auf
+	# dunklem Gras. Rumpf vorn gehoben, Flügel im Sitzen angelegt (Ellipsoide), im Flug flache Schwingen
 	var schwarz := _farbe(daten()["c"]["kraehe_schwarz"]); var grau := _farbe(daten()["c"]["kraehe_grau"])
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_ei(st, Vector3(0, 0.13, 0), Vector3(0.075, 0.07, 0.15), grau)
-	_ei(st, Vector3(0, 0.12, -0.2), Vector3(0.05, 0.014, 0.11), schwarz)   # Schwanz
+	_ei(st, Vector3(0, 0.16, 0), Vector3(0.068, 0.072, 0.14), grau, Basis(Vector3.RIGHT, -0.35))
+	_ei(st, Vector3(0, 0.205, 0.1), Vector3(0.05, 0.055, 0.05), schwarz)                                # Latz
+	_ei(st, Vector3(0, 0.12, -0.19), Vector3(0.042, 0.016, 0.11), schwarz, Basis(Vector3.RIGHT, 0.3))   # Schwanz
+	for sgn in [-1.0, 1.0]:
+		_rohr(st, [Vector3(0.025 * sgn, 0.1, 0.0), Vector3(0.026 * sgn, 0.05, 0.015), Vector3(0.027 * sgn, 0.0, 0.025)], 0.007, 0.005, schwarz, schwarz)
 	var rumpf := MeshInstance3D.new(); rumpf.mesh = st.commit(); rumpf.material_override = mat
-	rumpf.mesh = rumpf.mesh
 	leib.add_child(rumpf)
-	var kopf := Node3D.new(); kopf.position = Vector3(0, 0.19, 0.13); leib.add_child(kopf)
+	var sw := SurfaceTool.new(); sw.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for sgn in [-1.0, 1.0]:
+		_ei(sw, Vector3(0.058 * sgn, 0.185, -0.04), Vector3(0.024, 0.055, 0.16), schwarz, Basis(Vector3.RIGHT, -0.22))
+	var angelegt := MeshInstance3D.new(); angelegt.mesh = sw.commit(); angelegt.material_override = mat
+	leib.add_child(angelegt)
+	var kopf := Node3D.new(); kopf.position = Vector3(0, 0.255, 0.13); leib.add_child(kopf)
 	var sk := SurfaceTool.new(); sk.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_ei(sk, Vector3.ZERO, Vector3(0.05, 0.05, 0.055), schwarz)
-	_ei(sk, Vector3(0, -0.01, 0.07), Vector3(0.014, 0.014, 0.045), Color(0.06, 0.055, 0.05))
+	_ei(sk, Vector3.ZERO, Vector3(0.042, 0.045, 0.055), schwarz)
+	_ei(sk, Vector3(0, -0.008, 0.07), Vector3(0.011, 0.013, 0.042), Color(0.05, 0.05, 0.05), Basis(Vector3.RIGHT, 0.15))   # Schnabel
 	var km := MeshInstance3D.new(); km.mesh = sk.commit(); km.material_override = mat
 	kopf.add_child(km)
 	var fl := []
 	for sgn in [-1.0, 1.0]:
-		var g := Node3D.new(); g.position = Vector3(0.06 * sgn, 0.17, 0.05); leib.add_child(g)
+		var g := Node3D.new(); g.position = Vector3(0.06 * sgn, 0.19, 0.03); leib.add_child(g)
 		var sf := SurfaceTool.new(); sf.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var spitze := Vector3(0.34 * sgn, 0, -0.12); var vorn := Vector3(0.18 * sgn, 0, 0.05)
-		for v in [Vector3(0, 0, 0.04), vorn, spitze, Vector3(0, 0, 0.04), spitze, Vector3(0.02 * sgn, 0, -0.12)]:
-			sf.set_color(schwarz); sf.set_normal(Vector3.UP); sf.add_vertex(v)
+		# Schwinge: Arm breit, Hand mit gespreizten Spitzen (drei Zacken)
+		var p := [Vector3(0, 0, 0.05), Vector3(0.2 * sgn, 0, 0.06), Vector3(0.36 * sgn, 0, 0.0), Vector3(0.33 * sgn, 0, -0.06),
+			Vector3(0.3 * sgn, 0, -0.03), Vector3(0.27 * sgn, 0, -0.1), Vector3(0.22 * sgn, 0, -0.07), Vector3(0.12 * sgn, 0, -0.12), Vector3(0, 0, -0.1)]
+		for i in range(1, p.size() - 1):
+			for v in [p[0], p[i], p[i + 1]]:
+				sf.set_color(schwarz); sf.set_normal(Vector3.UP); sf.add_vertex(v)
 		var wm := MeshInstance3D.new(); wm.mesh = sf.commit(); wm.material_override = mat
 		g.add_child(wm)
+		g.visible = false
 		fl.append([g, sgn])
-	n.set_meta("leib", leib)
-	return {"n": n, "leib": leib, "kopf": kopf, "fl": fl}
+	return {"n": n, "leib": leib, "kopf": kopf, "fl": fl, "angelegt": angelegt}
 
-func _ei(st: SurfaceTool, o: Vector3, r: Vector3, c: Color) -> void:
+func _ei(st: SurfaceTool, o: Vector3, r: Vector3, c: Color, b := Basis()) -> void:
 	var ri := 5; var ra := 8
 	for i in ri:
 		for j in ra:
@@ -252,7 +263,7 @@ func _ei(st: SurfaceTool, o: Vector3, r: Vector3, c: Color) -> void:
 				q.append(Vector3(sin(th) * cos(ph), cos(th), sin(th) * sin(ph)))
 			for k in [0, 2, 1, 0, 3, 2]:
 				var u: Vector3 = q[k]
-				st.set_color(c); st.set_normal(u); st.add_vertex(o + u * r)
+				st.set_color(c); st.set_normal((b * (u / r)).normalized() if r.x > 0 else u); st.add_vertex(o + b * (u * r))
 
 func baue_kraehen() -> void:
 	var gruppen: Array = _wert("c", "kraehen", [])
@@ -383,11 +394,12 @@ func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 				kr["t"] -= dt
 				# picken: Kopf nach vorn unten und zurück; ab und zu ein Hüpfer und eine Wendung
 				var pk := clampf(1.0 - absf(kr["t"]) / 0.18, 0.0, 1.0) if kr["t"] < 0.18 else 0.0
-				kopf.position = Vector3(0, 0.19 - 0.12 * pk, 0.13 + 0.06 * pk)
+				kopf.position = Vector3(0, 0.255 - 0.15 * pk, 0.13 + 0.07 * pk)
 				leib.rotation.x = 0.5 * pk
 				var atem := sin(zeit * 2.1 + float(kr["ph"])) * 0.004
 				leib.position.y = atem
-				for w in kr["fl"]: (w[0] as Node3D).rotation = Vector3(0, -1.35 * float(w[1]), -0.25 * float(w[1]))   # angelegt
+				for w in kr["fl"]: (w[0] as Node3D).visible = false
+				(kr["angelegt"] as Node3D).visible = true
 				if kr["t"] < -0.18:
 					var h: Array = c["kraehe_hacken_s"]
 					kr["t"] = zufall.randf_range(float(h[0]), float(h[1]))
@@ -400,9 +412,12 @@ func _kraehen(dt: float, nacht: float, held: Node3D) -> void:
 				var t: float = kr["t"]
 				n.position += kr["weg"] * dt * (2.0 + 4.0 * t) + Vector3.UP * dt * (1.6 + 1.2 * t)
 				leib.rotation.x = -0.25
-				kopf.position = Vector3(0, 0.19, 0.13)
+				kopf.position = Vector3(0, 0.255, 0.13)
 				var flap := sin(zeit * 22.0) * 0.9
-				for w in kr["fl"]: (w[0] as Node3D).rotation = Vector3(0, 0, flap * float(w[1]))
+				(kr["angelegt"] as Node3D).visible = false
+				for w in kr["fl"]:
+					(w[0] as Node3D).visible = true
+					(w[0] as Node3D).rotation = Vector3(0, 0, flap * float(w[1]))
 				if t > 3.0:
 					kr["zust"] = "weg"; n.visible = false
 					var z: Array = c["kraehe_zurueck_s"]
