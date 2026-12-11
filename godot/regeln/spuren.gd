@@ -119,8 +119,23 @@ func walked(map: String, x: float, y: float, yaw: float, ground: String, outdoor
 	# der Fuß setzt neben der Linie auf, links oder rechts davon
 	var r := deg_to_rad(yaw)
 	var side := (-1 if left_foot else 1) * SIDE
-	var fx := x + cos(r) * side
-	var fy := y - sin(r) * side
+	_foot(f, map, x + cos(r) * side, y - sin(r) * side, x, y, yaw, left_foot, ground, outdoors, running, now)
+
+
+## W4 (Quelle 10.12.): ein Fuß, der eben aufsetzt, dort, wo er aufsetzt ([x], [y] in Feldern); für den Helden, dessen Schritte
+## die Figur kennt (skripte/wetter.gd), statt nach der Schrittlänge wie [method walked].
+func stepped(map: String, x: float, y: float, yaw: float, left_foot: bool, ground: String, outdoors: bool, running: bool, now: int, who := HERO) -> void:
+	if not draft:
+		return
+	if not _feet.has(who):
+		_feet[who] = {"mud": 0, "stride": 0.0, "left": false, "x": NAN, "y": NAN, "map": ""}
+	var f: Dictionary = _feet[who]
+	f.map = map; f.x = x; f.y = y; f.left = left_foot
+	_foot(f, map, x, y, x, y, yaw, left_foot, ground, outdoors, running, now)
+
+
+func _foot(f: Dictionary, map: String, fx: float, fy: float, x: float, y: float, yaw: float, left_foot: bool, ground: String, outdoors: bool, running: bool, now: int) -> void:
+	var r := deg_to_rad(yaw)
 	var soft := ground in ["GRASS", "PATH", "FLOWERS"]
 	var muddy := outdoors and soft and wet >= WET
 	if muddy:
