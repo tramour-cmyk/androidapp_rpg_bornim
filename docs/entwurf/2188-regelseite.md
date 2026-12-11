@@ -28,6 +28,20 @@ Stand 02.12., 13:20. **Gebilligt** (Chef 13:14, „passt so, 👍“; Reichweite
 
 **Treffer am Körper, Fehlangriff an Schild oder Waffe** (Chef 11.12., 08:26: „Aber da muss ein sichtbarer Treffer sein bzw. ein sichtbarer Fehlangriff (da in diesem Fall mit Schild abgewehrt)“; 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“; 08:30: fundamentaler Grundsatz): Sagen die Würfel Treffer, endet der Angriff in der Ebene mit der Spitze (Zähne, Klinge) am Körper des Ziels, am Schild vorbei in Rumpf, Bein oder Arm. Sagen sie Fehlangriff, endet er an Schild oder Waffe des Ziels oder das Ziel weicht aus. Die Ebene rechnet beides (`ebene.gd` `vorstoss`) und nennt dem Bild die Abwehrhaltung des Ziels dazu: beim Treffer eine, an der die Spitze vorbeikommt (der Schild zu hoch für den Wolf, zu tief für Grimmzahn), beim Fehlangriff eine, deren Schild die Spitze fängt. Das Bild spielt sie nur ab und rechnet nichts. Ersetzt 709c („Schildunterkante“) und die Vertretung vom 25.11. („Seitschritt am Schild vorbei“). Messwerkzeug: `godot/tests/treffer_koerper_438a.gd`.
 
+**Ausgänge eines Angriffs** (Chef 11.12., 10:56: „entweder ich treffe meinen Gegner, dann verwunde ich ihn oder töte ihn, oder ich treffe ihn nicht, weil er ausweicht, abwehrt, und abwehren kann er mit Schild oder Waffen, oder er wehrt nicht ab und ich schlage sozusagen daneben oder beiße daneben“; 10:57 Rüstung und Deckung dazu; 10:58: „das muss ja auf der Ebene berechnet werden, dass ich eine Deckung habe“). Jeder Ausgang ist ein eigener Fall der Ebene und im Bild zu sehen. Bestand am 11.12., 11:08 (gelesen in mars.gd, kerbe.gd, brs_kampf.gd, brs.gd, ebene.gd, kampfort.gd, figur.gd):
+
+| Ausgang | Regel heute | Ebene heute | Bild heute |
+|---|---|---|---|
+| Treffer (Wunde, Tod) | ja | Spitze am Körper (vorstoss, Treffer) | Zucken, Blut bei Kontakt |
+| Abwehr mit Schild | nur als Zahl: `held_abwehr` nimmt den besten Wert aus Ausweichen, Schild, Waffe; der Name geht nicht in die Meldung | Fehlschlag endet an Schild oder Waffe der genannten Abwehrbewegung, ohne Unterschied | Schildträger pariert jeden Fehlschlag (kampfort.gd, `blockt`) |
+| Abwehr mit Waffe (Parade) | wie oben (halbe Waffenfertigkeit), nicht benannt | wie oben | fehlt als eigener Fall; Abwehrbewegungen sind nur für Kämpfer mit Langschwert und Schild gemessen |
+| Ausweichen | wie oben, nicht benannt; eigener Fall nur beim perfekten Ring („EVADED“) | fehlt (kein Schritt, kein Platz) | wer keinen Schild führt, weicht bei jedem Fehlschlag aus |
+| Daneben (ohne Abwehr) | fehlt: jeder Fehlwurf ist „verfehlt“, ohne Grund | fehlt | fehlt (immer Parade oder Ausweichen) |
+| Rüstung | zieht vom Schaden ab, höchstens die Hälfte (`abzug_deckel` 0,5); 0 Schaden nur durch Runden | Treffer am Körper | Blut wie bei jedem Treffer; Funken fehlen |
+| Deckung | fehlt als Ausgang | Hindernis mit „deckung“ verkleinert nur die sichtbare Fläche (Größe beim Treffen); kein Kampfort setzt heute Hindernisse | fehlt |
+| Streifer | fehlt (es gibt nur Glückstreffer und kritisch) | fehlt | fehlt |
+
+
 **Form von oben** (Chef 02.12., 12:30): Ein Angriff hat außer der Reichweite eine Form. **Linie** (Stich, Stoß, Biss): gerade nach vorn in Blickrichtung, trifft das erste Ziel auf der Linie. **Kreisbogen von–bis** (Hieb, Schwung): Winkel von links (−) bis rechts (+) um die Blickrichtung, Halbmesser = Vorderkante + Reichweite; dazu, wann er trifft: **Anfang** (die erste Form, die der Bogen berührt) oder **Ende** (nur am Endwinkel). Ob ein Schwung mehrere trifft, regeln die Flächenangriffe später (Abschnitt 8). Leitung 22:20 (Frage 2188.2): Getroffen wird im ganzen Bogen; „Anfang“ und „Ende“ sagen nur, wann der Treffer fällt, nicht wo.
 
 **Neu gemessen (2188.4, Chef 05.12., wie Form):** die Reichweite gilt je Figur aus `reichweite_je_figur` (Spitze im Trefferbild ab der neuen Vorderkante; unter 0 gilt 0, der Kopf kommt dann nicht über Schnurrhaare, Beine oder Flügel hinaus; Kits je Kit, die Art ohne Kit der Median), etwa Biss Wolf 0,18, Grimmzahn 0,31, Ratte 0; die Startwerte unten gelten nur noch für Figuren ohne Messung. Winkel der Hiebe sind gemessen (Ausgabe), aber noch nicht übernommen.
