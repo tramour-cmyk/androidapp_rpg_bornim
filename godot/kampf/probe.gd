@@ -209,8 +209,8 @@ func _still(path: String) -> void:
 			var hoehe: float = float(OS.get_environment("NAHM")) * 1.55 / 12.0     # NAHM = 12 * Hoehe / 1,55 (figurenbilder.sh)
 			ziel = Vector3(kopf.x, kopf.y - hoehe * 0.5, kopf.z)
 			nah.fov = 30.0     # Figur etwa halbe Bildhoehe
-			nah.position = ziel + weg * hoehe * 5.5     # 3,5 fuellte das ganze Bild (Kampfort-Bildausschnitt)
-			nah.near = hoehe * 5.5 - 1.2     # Gras und Blumen naeher als 1,2 m vor der Figur schneidet die Kamera weg
+			nah.position = ziel + weg * hoehe * 6.5     # 3,5 fuellte das ganze Bild, 5,5 schnitt den Schild des Goblins ab
+			nah.near = hoehe * 6.5 - 1.2     # Gras und Blumen naeher als 1,2 m vor der Figur schneidet die Kamera weg
 			nah.look_at(ziel)
 		if OS.get_environment("AUGE") == "":
 			nah.position = ziel + weg * float(OS.get_environment("NAHM") if OS.get_environment("NAHM") != "" else "1.4")

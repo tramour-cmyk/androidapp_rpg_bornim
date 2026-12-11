@@ -26,35 +26,36 @@ if ! ls $D/*.bin >/dev/null 2>&1; then
 fi
 python3 "$REPO/tools/figuren.py" --katalog "$REPO/godot/daten/figuren.json"
 
-# Monster: Kennung, Kartengruppe, Figur im Kampf, Abstand der Nahkamera (m; nach werte.json arena hoehe_je_art, kleine von Hand)
-while read -r art g id m; do
-  GEGNER=$g OHNEUI=1 OHNEHELD=1 NUR=$id NAH=$id NAHM=$m timeout 300 "${G[@]}" res://kampf/probe.tscn --resolution 540x1170 -- --bild=$ROH/$art.png > $ROH/$art.log 2>&1 \
+# Monster: Kennung, Kartengruppe, Figur im Kampf, Abstand der Nahkamera (m; nach werte.json arena hoehe_je_art, kleine von Hand),
+# aufrechte auf Augenhoehe (Chef 11.12., 09:26, 👍 09:39 auf die Probe): Drehung der Kamera in Grad, „-“ = schraeg von oben
+while read -r art g id m a; do
+  AUGE=$([ "$a" = - ] || echo 1) AUGEDREH=$([ "$a" = - ] && echo 0 || echo $a) GEGNER=$g OHNEUI=1 OHNEHELD=1 NUR=$id NAH=$id NAHM=$m timeout 300 "${G[@]}" res://kampf/probe.tscn --resolution 540x1170 -- --bild=$ROH/$art.png > $ROH/$art.log 2>&1 \
     || echo "FIGURENBILDER $art fehlt (siehe $ROH/$art.log)"
+  [ "$a" = - ] || echo $art >> $ROH/auge.txt
 done <<'L'
-giant_rat RATTE rat 9
-kobold KOBOLDS gob1 8.9
-stirge LEECHES leech 7.5
-boar BOARS boar 7.4
-giant_centipede CENTIPEDES centipede 4.5
-goblin GOBLINS gob1 8.5
-goblin_archer SCOUTS gob2 9.3
-skeleton SKELETT skel1 18.2
-zombie WIEDERGAENGER zombie1 16.6
-giant_bat FLEDERMAUS bat 7.4
-goblin_shaman SHAMANS gob3 10.5
-giant_spider SPINNE spider 7
-ghoul GRABHUND hound1 10.5
-ochre_jelly SLUGS slug 9
-bugbear KROGG krogg 21.3
-dire_wolf GRIMM grimm 19
-hobgoblin_captain GRAK grak 18.6
-wolf RUDEL wolf1 12
+giant_rat RATTE rat 9 -
+kobold KOBOLDS gob1 8.9 0
+stirge LEECHES leech 7.5 -
+boar BOARS boar 7.4 -
+giant_centipede CENTIPEDES centipede 4.5 -
+goblin GOBLINS gob1 8.5 35
+goblin_archer SCOUTS gob2 9.3 0
+skeleton SKELETT skel1 18.2 0
+zombie WIEDERGAENGER zombie1 16.6 0
+giant_bat FLEDERMAUS bat 7.4 -
+goblin_shaman SHAMANS gob3 10.5 0
+giant_spider SPINNE spider 7 -
+ghoul GRABHUND hound1 10.5 -
+ochre_jelly SLUGS slug 9 -
+bugbear KROGG krogg 21.3 0
+dire_wolf GRIMM grimm 19 -
+hobgoblin_captain GRAK grak 18.6 0
+wolf RUDEL wolf1 12 -
 L
 
-# Leute (540x1170) und Dorftiere (1080x2340, sonst zu klein); Lyra in der Hoehle haengt danach, darum einzeln mit Zeitgrenze
-LEUTE=$(python3 -c "import json;print(','.join(i for i in json.load(open('$REPO/godot/daten/figuren.json'))['reiter']['leute'] if i!='lyra'))")
-timeout 1200 "${G[@]}" --resolution 540x1170 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/leute --nur=$LEUTE > $ROH/leute.log 2>&1 || true
-timeout 600 "${G[@]}" --resolution 540x1170 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/leute --nur=lyra > $ROH/lyra.log 2>&1 || true
+# Leute auf Augenhoehe (540x1170; Lyra im Tempel neben Osric, Chef 11.12., 09:26) und Dorftiere schraeg (1080x2340, sonst zu klein)
+LEUTE=$(python3 -c "import json;print(','.join(json.load(open('$REPO/godot/daten/figuren.json'))['reiter']['leute']))")
+timeout 1200 "${G[@]}" --resolution 540x1170 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/leute --nur=$LEUTE --auge --ort=lyra:temple --flagge=lyra_rescued > $ROH/leute.log 2>&1 || true
 timeout 1500 "${G[@]}" --resolution 1080x2340 -s res://tests/figurenbilder_442.gd -- --aus=$ROH/tiere_bild --nur=huhn,ziege,kaninchen > $ROH/tiere.log 2>&1 || true
 grep -h "FIGURENBILD" $ROH/*.log || true
 
@@ -63,7 +64,9 @@ import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 repo, roh, ziel = sys.argv[1:4]
 k = json.load(open(repo + "/godot/daten/figuren.json"))["reiter"]
+auge = set(open(roh + "/auge.txt").read().split())
 def quelle(r, i):
+    if r == "monster" and i in auge: return Image.open(f"{roh}/{i}.png").crop((0, 100, 540, 815)).resize((282, 373), Image.LANCZOS)   # Augenhoehe: ganze Figur
     if r == "monster": return Image.open(f"{roh}/{i}.png").crop((0, 450, 540, 990)).resize((360, 360), Image.LANCZOS)   # Kopf in der Mitte, Leib darunter
     p = f"{roh}/leute/{i}.png" if r == "leute" else f"{roh}/tiere_bild/{i}.png"
     im = Image.open(p)
