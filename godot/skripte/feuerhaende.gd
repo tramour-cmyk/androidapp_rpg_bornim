@@ -14,6 +14,7 @@ extends SkeletonModifier3D
 var pose := ""                 # gewuenscht jetzt ("" keine)
 var aufrichten_grad := 0.0     # 11.12. (Sokrates 11:12: „liegt fast seitlich am Boden statt zu hocken“): Rumpf in der Hocke aufrichten
 var _auf := 0.0
+var _nah := 0.0   # trinken: Kopf zurueck, geglaettet (Bildpruefer: Kopf sprang am Ende in 3 Bildern nach vorn)
 var koerper: Node3D            # Leute-Knoten: Blickrichtung rotation.y
 var feuer := Vector3.INF       # Welt: die Feuerstelle (leute.gd: eine Kachel in Blickrichtung der Karte), INF: vor ihm
 var _zeige := ""               # die Pose, die gerade ein- oder ausblendet
@@ -89,7 +90,9 @@ func _process_modification_with_delta(delta: float) -> void:
 		"trinken":
 			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
 			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
-			var nah := clampf((_zahl("trinken_nah_m", 0.40) - (hand - kopf).length() / m) / 0.12, 0.0, 1.0) * e
+			var soll_nah := clampf((_zahl("trinken_nah_m", 0.40) - (hand - kopf).length() / m) / 0.12, 0.0, 1.0) * e
+			_nah = move_toward(_nah, soll_nah, delta / _zahl("trinken_kopf_s", 0.6))
+			var nah := _nah
 			var hg := sk.get_bone_global_pose(_b["Head"])
 			hg.basis = Basis(quer, deg_to_rad(_zahl("trinken_kopf_grad", 18.0)) * nah) * hg.basis
 			sk.set_bone_global_pose(_b["Head"], hg)

@@ -105,19 +105,20 @@
 		"becher_hoch_m": 0.05,
 		"spaeh_kopf_grad": 28,
 		"spaeh_schwenk_s": 4.0,
-		"spaeh_bogen_m": 0.25,
+		"spaeh_bogen_m": 0.3,
 		"blende_s_je": {
 			"spaehen": 0.8
 		},
 		"aufrichten_grad_je_s": 40,
 		"becher_weg_w": 0.15,
-		"spaeh_bogen_zurueck_m": 0.15
+		"spaeh_bogen_zurueck_m": 0.3,
+		"trinken_kopf_s": 0.6
 	},
 	"tempo": {
 		"Hocken_rein": 0.5,
 		"Hocken_raus": 0.5,
-		"Bodensitz_rein": 0.75,
-		"Bodensitz_raus": 0.75
+		"Bodensitz_rein": 0.9,
+		"Bodensitz_raus": 0.9
 	},
 	"ende_s": {
 		"Ruhe_Trinken": 1.75
