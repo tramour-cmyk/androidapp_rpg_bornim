@@ -597,6 +597,8 @@ func ausruestungszeile(g: Dictionary) -> HBoxContainer:
 	if u != null:
 		var pf := Stil.txt({1: "▲", -1: "▼", 0: "◆"}[int(u)], 18, {1: BESSER, -1: AKZENT, 0: Stil.BRIGHT}[int(u)])
 		pf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pf.size_flags_horizontal = Control.SIZE_SHRINK_END   # Chef 11.12., 07:30 („mach's breiter“): der Pfeil nahm die halbe Breite, Namen brachen um
+		pf.autowrap_mode = TextServer.AUTOWRAP_OFF
 		r.add_child(pf)
 	r.set_meta("tragbar", ok)
 	r.set_meta("pfeil", 0 if u == null else int(u))
