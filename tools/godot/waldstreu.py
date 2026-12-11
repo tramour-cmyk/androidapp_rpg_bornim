@@ -26,7 +26,7 @@ erde_hell = np.array([74, 58, 42]); erde_dunkel = np.array([34, 27, 21])
 grund = erde_dunkel + (erde_hell - erde_dunkel) * n[..., None]
 bild = Image.fromarray(grund.clip(0, 255).astype(np.uint8), 'RGB')
 
-LAUB = [(112, 78, 40), (96, 62, 34), (128, 96, 52), (84, 70, 40), (70, 56, 36), (118, 70, 38), (92, 84, 50), (60, 44, 30)]
+LAUB = [(84, 72, 50), (74, 62, 44), (92, 84, 58), (78, 74, 48), (62, 54, 40), (70, 62, 46), (86, 82, 56), (54, 46, 36)]   # Chef 11.12., 11:02: nicht rostfarben; Grauoliv und Dunkelbraun
 
 def umlauf(fn):
     for dx in (-N, 0, N):
@@ -78,7 +78,7 @@ for lage, (zahl, hell) in enumerate([(520, 0.6), (420, 0.8), (260, 1.0)]):
 # Fichtennadeln
 for _ in range(900):
     x, y = R.random(2) * N; a = R.random() * math.tau; L = R.uniform(4, 8)
-    farbe = tuple(int(v) for v in R.choice([(88, 64, 38), (66, 52, 34), (100, 78, 46)]))
+    farbe = tuple(int(v) for v in R.choice([(74, 62, 44), (60, 52, 38), (84, 72, 52)]))
     umlauf(lambda dx, dy: d.line([(x + dx, y + dy), (x + dx + math.cos(a) * L, y + dy + math.sin(a) * L)], fill=farbe, width=1))
 # Kiesel
 for _ in range(40):
