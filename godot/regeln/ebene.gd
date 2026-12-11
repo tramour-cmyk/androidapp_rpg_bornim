@@ -537,7 +537,8 @@ func angriff(f: Figur, t: Figur) -> bool:
 	# Vorstoß B: der Schritt nennt dem Bild, wie weit die Angriffsbewegung vorstößt; nur, wenn ein Bild zuhört (Rechenzeit ohne Bild)
 	if fall == "kampf" and (mars == null or mars.listener.is_valid() and not mars.quick_run):
 		var w: Array = wege[f.id]
-		w[w.size() - 1]["vor"] = vorstoss(f, t)
+		var v0 := vorstoss(f, t)
+		w[w.size() - 1]["vor"] = v0 if not v0.is_empty() else wehr_am_platz(f, t)
 	return ja
 
 
@@ -615,9 +616,26 @@ func _bild_blick(f: Figur) -> float:
 ## des Ziels, höchstens max_m. Wer sich nicht absetzt und nicht beißt (Skelett, Wiedergänger, Krogg), stößt nicht vor (_stoesst). Der Punkt der Figur bleibt.
 ## Schild und Waffe des Ziels in der Haltung „abwehr“ (wer einen Schild führt, stößt ihn vor), sonst „kampf“
 func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
+	if not _stoesst(f):
+		return {}
+	return _vorstoss_in(f, t, blick, false)
+
+
+## 438a: wer nicht vorstößt (Untote, Krogg), schlägt von seinem Platz; die Ebene nennt trotzdem die Abwehrbewegung des Ziels, an der
+## der Schlag beim Treffer vorbeikommt und die ihn beim Fehlschlag fängt: {"wehr": …, "frei": …} wie vorstoss, ohne Weiten
+func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
+	var v := _vorstoss_in(f, t, blick, true)
+	var out := {}
+	for k: String in ["wehr", "frei"]:
+		if v.has(k):
+			out[k] = v[k]
+	return out
+
+
+func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionary:
 	var out := {}
 	var V: Dictionary = W().get("vorstoss", {})
-	if V.is_empty() or not _stoesst(f):
+	if V.is_empty():
 		return out
 	var fb := f.blick if is_nan(blick) else blick     # [blick]: mit diesem Blick statt dem der Figur (schlag: ihr Blick in den Regeln bleibt)
 	var tb := _bild_blick(t)
@@ -648,7 +666,7 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 	for nm: String in namen:
 		var wl: Dictionary = wehr[nm]
 		lagen[nm] = [form_bei((wl.get("koerper", []) as Array) + (wl.get("glieder", []) as Array), t.p, tb), wl]
-	var max_m := float(V["max_m"])
+	var max_m := 0.0 if am_platz else float(V["max_m"])
 	var fein := float(V["suche_m"])
 	var angriffe: Dictionary = (f.form.get("angriffe", {}) as Dictionary).duplicate()
 	# für jede Bewegung ohne Messung („*“): die Spitze der Regeln (Vorderkante + Reichweite) auf Höhe des Ziels
@@ -690,7 +708,7 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 			# 438a: zielt der Angriff genau auf die Körpermitte, geht die Spitze bei schmalen Zielen seitlich vorbei (Egel zwischen den
 			# Unterschenkeln, Kobold von schräg: 4 bis 9 cm neben dem Körper). Dann versetzt die Ebene den Vorstoß seitlich
 			# (arena.vorstoss.seit_m, der Reihe nach), bis die Spitze am Körper ist; das Bild geht den Versatz mit („seit“)
-			if not daneben and float(erg[1]) > -float(R["tief"]) + fein + GLEICH:
+			if not daneben and not am_platz and float(erg[1]) > -float(R["tief"]) + fein + GLEICH:
 				for sm: float in (V.get("seit_m", []) as Array):
 					var e3 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, sm)
 					if float(e3[1]) <= -float(R["tief"]) + fein + GLEICH:
@@ -1311,7 +1329,8 @@ func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	if t == null:     # der Schlag hat das Ziel schon gefällt: seine Form am letzten Punkt
 		t = neu(ziel.id, ziel.side, _modell_key(ziel), Arena.punkt(mars, ziel), float(blicke.get(ziel.id, Arena.start_blick(mars, ziel))), [])
 	var b := (t.p - f.p).angle() if f.p.distance_to(t.p) > GLEICH else f.blick
-	return {"p": f.p, "b": b, "vor": vorstoss(f, t, b)}
+	var v1 := vorstoss(f, t, b)
+	return {"p": f.p, "b": b, "vor": v1 if not v1.is_empty() else wehr_am_platz(f, t, b)}
 
 
 func _modell_key(x: Variant) -> String:

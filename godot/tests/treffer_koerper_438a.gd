@@ -49,6 +49,8 @@ func _initialize() -> void:
 					stur = true
 					for hn0: String in w.form.get("angriffe", {}):
 						vor[hn0] = [0.0, 0.0]
+					if e.has_method("wehr_am_platz"):     # die Abwehrbewegung, die die Ebene zum Schlag vom Platz nennt
+						vor.merge(e.wehr_am_platz(w, h))
 				# Fehlschlag je Abwehrart der Regel (Chef 11.12., 10:56: abgewehrt mit Schild oder Waffe, ausgewichen): die Spitze endet nie
 				# im Körper, nie in Schild oder Waffe; nennt die Ebene eine Abwehrbewegung, endet sie an dem, was die Regel nennt
 				for ab: String in ["Schild", "Waffe", "Ausweichen"]:
@@ -85,7 +87,7 @@ func _initialize() -> void:
 							d_fehl += 1
 							print("TK-DANEBEN %s > %s %d° %s %s: %s" % [art, ziel, g, hn2, ab, falsch])
 				e.abwehr_fest = {}
-				var gemessen: Array = vor.keys().filter(func(n: String) -> bool: return n != "*" and n != "wehr")
+				var gemessen: Array = vor.keys().filter(func(n: String) -> bool: return not n in ["*", "wehr", "frei", "seit"])
 				for hn: String in (gemessen if not gemessen.is_empty() else ["*"]):
 					var a: Dictionary = w.form.get("angriffe", {}).get(hn, {})
 					var biss: bool = bool(a.get("biss", false)) if not a.is_empty() else String(Ebene.bester(w)["name"]) == "Biss"
