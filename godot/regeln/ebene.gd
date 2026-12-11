@@ -660,6 +660,7 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 		angriffe["*"] = {"biss": String(bester(f)["name"]) == "Biss", "spitze": [[sp, 0.0, hoch, sp, 0.0, hoch, 0.0]], "leib": []}
 	var wahl := {}
 	var frei := {}
+	var seit := {}
 	for hn: String in angriffe:
 		var a: Dictionary = angriffe[hn]
 		var biss := bool(a.get("biss", false))
@@ -686,6 +687,16 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 					break
 			if erg.is_empty():
 				erg = _stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, daneben, max_m, fein)
+			# 438a: zielt der Angriff genau auf die Körpermitte, geht die Spitze bei schmalen Zielen seitlich vorbei (Egel zwischen den
+			# Unterschenkeln, Kobold von schräg: 4 bis 9 cm neben dem Körper). Dann versetzt die Ebene den Vorstoß seitlich
+			# (arena.vorstoss.seit_m, der Reihe nach), bis die Spitze am Körper ist; das Bild geht den Versatz mit („seit“)
+			if not daneben and float(erg[1]) > -float(R["tief"]) + fein + GLEICH:
+				for sm: float in (V.get("seit_m", []) as Array):
+					var e3 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, sm)
+					if float(e3[1]) <= -float(R["tief"]) + fein + GLEICH:
+						erg = e3
+						seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
+						break
 			paar.append(snappedf(maxf(float(erg[0]), 0.0), 0.01))
 			gewaehlt.append(name)
 		gewaehlt.append(art_ab)
@@ -704,6 +715,8 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 		out["wehr"] = wahl
 	if not out.is_empty():
 		out["frei"] = frei
+	if not seit.is_empty():
+		out["seit"] = seit
 	return out
 
 
@@ -729,8 +742,9 @@ var wehr_nr := {}
 ## ein Vorstoß von [f] (Blick [fb]) mit der Bewegung [a] gegen den Körper [leib_t] des Ziels [t] in der Haltung [halt] (schild,
 ## waffe): [Weite m, Lücke Spitze–Körper, Lücke Spitze–Schild] am Ende
 func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_t: Array, halt: Dictionary, t: Figur, kt: Array, tb: float,
-		daneben: bool, max_m: float, fein: float, mit_waffe := false) -> Array:
+		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0) -> Array:
 	var u := Vector2.from_angle(fb)
+	var ab := f.p + u.orthogonal() * seit     # [seit]: der Vorstoß geht um so viel seitlich versetzt (vorstoss „seit“)
 	var schild := form_bei(halt.get("schild", []), t.p, tb)
 	var waffe := form_bei(halt.get("waffe", []), t.p, tb)
 	# 438a: wer keinen Schild führt, hält dem Treffer eines Bisses nichts entgegen (Wolf gegen den Stab: der Biss endete 0,17 m vor
@@ -757,7 +771,7 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 	var best_l := INF
 	var da := false
 	while w <= max_m + GLEICH:
-		var l := form_luecke(form_bei(a["spitze"], f.p + u * w, fb), leib_t)
+		var l := form_luecke(form_bei(a["spitze"], ab + u * w, fb), leib_t)
 		if l < best_l:
 			best_l = l
 			best = w
@@ -768,7 +782,7 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 	if not da:
 		w = best
 	while w > GLEICH:
-		var q := f.p + u * w
+		var q := ab + u * w
 		var leib := form_bei(a.get("leib", []), q, fb)
 		var spitze := form_bei(a["spitze"], q, fb)
 		var k := kapsel_bei(f, q, fb)
@@ -778,7 +792,7 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 			break
 		w -= fein
 	w = maxf(w, 0.0)
-	var sp := form_bei(a["spitze"], f.p + u * w, fb)
+	var sp := form_bei(a["spitze"], ab + u * w, fb)
 	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild), form_luecke(sp, waffe)]
 
 

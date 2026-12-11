@@ -4340,6 +4340,11 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	if weiten.size() >= 2 and von != Vector3.INF:
 		var g := rotation.y if is_nan(gier) else gier
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
+		# 438a: seitlicher Versatz des Vorstoßes beim Treffer, wie die Ebene ihn rechnet (ebene.gd vorstoss „seit“)
+		var sv: Dictionary = vor_ebene.get("seit", {})
+		if not daneben and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
+			var s3: Vector3 = kampfort.ebene_welt(sv[nm]) - kampfort.ebene_welt(Vector2.ZERO)
+			vor += Vector3(s3.x, 0.0, s3.z)
 	var nm_a := nm
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
 	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF

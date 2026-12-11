@@ -98,7 +98,7 @@ func _initialize() -> void:
 					var sp_form: Array = a.get("spitze", [])
 					if sp_form.is_empty():
 						continue     # Bewegung ohne Messung („*“): die Ebene rechnet mit einem Punkt auf mittlerer Höhe, kein Bild dazu
-					var sp: Array = Ebene.form_bei(sp_form, w.p + Vector2.from_angle(w.blick) * float(vor[hn][0]), w.blick)
+					var sp: Array = Ebene.form_bei(sp_form, w.p + Vector2.from_angle(w.blick) * float(vor[hn][0]) + (vor.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO), w.blick)
 					var lk: float = Ebene.form_luecke(sp, leib)
 					faelle += 1
 					var gut: bool = lk <= -float(R["tief"]) + fein
