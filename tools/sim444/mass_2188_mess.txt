@@ -97,6 +97,9 @@ FORMRUHE giant_spider haltungen Stehen,Lefzen | breite 1.71 (x -0.86..0.85) vorn
 ANGRIFF giant_spider Biss treffer 0.50 s reichweite_treffer -0.24 | weiteste 0.01 bei 0.37 s | koerper_vor 0.01 | winkel -
 ANGRIFF giant_spider Sprungbiss treffer 0.60 s reichweite_treffer -0.23 | weiteste -0.20 bei 0.13 s | koerper_vor -0.20 | winkel -
 ANGRIFF giant_spider Bisskette treffer 0.50 s reichweite_treffer -0.23 | weiteste 0.02 bei 1.37 s | koerper_vor 0.02 | winkel -
+MAUL Riesenspinne Biss reichweite 0.78 netz vorn 0.66 halbe breite 0.00
+MAUL Riesenspinne Sprungbiss reichweite 0.81 netz vorn 0.67 halbe breite 0.00
+MAUL Riesenspinne Bisskette reichweite 0.78 netz vorn 0.67 halbe breite 0.00
 FORMJ Riesenspinne {"angriffe":{"Biss":{"biss":true,"leib":[],"ohne_weg":true,"spitze":[[0.78,0.0,0.24,0.78,0.0,0.24,0.0]],"t":0.5},"Bisskette":{"biss":true,"leib":[],"ohne_weg":true,"spitze":[[0.78,0.0,0.24,0.78,0.0,0.24,0.0]],"t":0.5},"Sprungbiss":{"biss":true,"leib":[],"ohne_weg":true,"spitze":[[0.81,0.0,0.24,0.81,0.0,0.24,0.0]],"t":0.6}},"haltung":"Stehen","kampf":{"schild":[],"waffe":[]},"koerper":[[0.06,0.0,-0.05,-0.05,0.0,0.25,0.15],[-0.05,0.0,0.25,-0.11,0.0,0.24,0.15],[-0.11,0.0,0.24,-0.22,0.0,0.26,0.15],[-0.22,0.0,0.26,-0.35,0.0,0.26,0.15],[-0.05,0.0,0.25,-0.03,0.0,0.25,0.12]]}
 FORM goblin haltung Stehen | koerper breite 0.69 (x -0.35..0.35) vorn 0.75 hinten -0.12 -> kapsel r 0.35 laenge 0.18 achse laengs vorn 0.75 | mit schild vorn 0.75 x -0.35..0.44 | ebene heute r 0.35 laenge 0.18 achse laengs vorn 0.75 | skala 1.00
 FORMX goblin schwanz -
@@ -132,7 +135,8 @@ FORM stirge haltung Stehen | koerper breite 0.53 (x -0.28..0.26) vorn 0.53 hinte
 FORMX stirge schwanz -
 FORMRUHE stirge haltungen Stehen,Drohen | breite 0.59 (x -0.30..0.29) vorn 0.53 (ruhe 0.53) hinten -0.50 -> kapsel r 0.30 laenge 0.43 achse laengs vorn 0.53
 ANGRIFF stirge Biss treffer 0.23 s reichweite_treffer -0.05 | weiteste 0.07 bei 0.43 s | koerper_vor 0.07 | winkel -7..4
-FORMJ Riesenegel {"angriffe":{"Biss":{"biss":true,"leib":[],"ohne_weg":true,"spitze":[[0.41,0.0,0.11,0.41,0.0,0.11,0.0]],"t":0.23}},"haltung":"Stehen","kampf":{"schild":[],"waffe":[]},"koerper":[]}
+MAUL Riesenegel Biss reichweite 0.41 netz vorn 0.47 halbe breite 0.16
+FORMJ Riesenegel {"angriffe":{"Biss":{"biss":true,"leib":[],"ohne_weg":true,"spitze":[[0.41,-0.16,0.11,0.41,0.16,0.11,0.0]],"t":0.23}},"haltung":"Stehen","kampf":{"schild":[],"waffe":[]},"koerper":[]}
 FORM ochre_jelly haltung Stehen | koerper breite 0.64 (x -0.32..0.32) vorn 1.78 hinten -1.20 -> kapsel r 0.32 laenge 2.34 achse laengs vorn 1.78 | mit schild vorn 1.78 x -0.32..0.32 | ebene heute r 0.32 laenge 2.34 achse laengs vorn 1.78 | skala 1.00
 FORMX ochre_jelly schwanz -
 FORMRUHE ochre_jelly haltungen Stehen | breite 0.64 (x -0.32..0.32) vorn 1.78 (ruhe 1.78) hinten -1.20 -> kapsel r 0.32 laenge 2.34 achse laengs vorn 1.78

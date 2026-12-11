@@ -381,7 +381,7 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 					lo = m
 				else:
 					hi = m
-			var p := t.p + d * (hi + float(a["reichweite"]) * 0.5)
+			var p := t.p + d * (hi + _hinein(f, t, a, d, hi))
 			f.p = p
 			f.blick = (-d).angle()
 			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
@@ -408,7 +408,41 @@ func angriffsplatz(f: Figur, t: Figur, mit_absetzen := true) -> float:
 		else:
 			hi = m
 	var ab := float(W()["absetzen_schritte"]) * float(W()["schritt_m"]) if mit_absetzen and f.setzt_ab else 0.0
-	return hi + float(a["reichweite"]) * 0.5 + ab
+	return hi + _hinein(f, t, a, d, hi) + ab
+
+
+## 438a (Sokrates 11.12., 10:09 nach dem Kampfgrundsatz des Chefs, 08:26: ein Treffer endet sichtbar am Körper): so weit über die
+## Berührung der Umrisse ([kontakt], Richtung [d] vom Ziel) hinaus steht [f] zum Angriff [a] vor [t]. Sonst die halbe Reichweite
+## (Regelseite 5). Wer nicht vorstößt (Untote, Krogg, Grabhund: setzt_ab false) und gemessene Angriffe hat, steht so nah, dass die
+## Spitze jeder seiner Bewegungen von dort den gemessenen Körper des Ziels erreicht („tief“, arena.vorstoss): der weiteste solche
+## Abstand innerhalb der Reichweite in Schritten von suche_m; reicht keiner, der mit der kleinsten Lücke
+func _hinein(f: Figur, t: Figur, a: Dictionary, d: Vector2, kontakt: float) -> float:
+	var voll := float(a["reichweite"]) * 0.5
+	var V: Dictionary = W().get("vorstoss", {})
+	var angriffe: Dictionary = f.form.get("angriffe", {})
+	if f.setzt_ab or V.is_empty() or angriffe.is_empty():
+		return voll
+	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (t.form.get("glieder", []) as Array), t.p, _bild_blick(t))
+	if leib_t.is_empty():
+		return voll
+	var fein := float(V["suche_m"])
+	var b := (-d).angle()
+	var best := voll
+	var best_l := INF
+	var x := float(a["reichweite"]) - fein     # von der vollen Reichweite an: der Aufschlag des Skeletts liegt 1,65 m vor ihm
+	while x >= -GLEICH:
+		var q := t.p + d * (kontakt + maxf(x, 0.0))
+		var l := -INF     # die Bewegung, die am wenigsten reicht, entscheidet (das Bild wählt unter ihnen)
+		for hn: String in angriffe:
+			var R: Dictionary = V["biss" if bool(angriffe[hn].get("biss", false)) else "hieb"]
+			l = maxf(l, form_luecke(form_bei(angriffe[hn]["spitze"], q, b), leib_t) + float(R["tief"]))
+		if l <= fein + GLEICH:
+			return maxf(x, 0.0)
+		if l < best_l:
+			best_l = l
+			best = maxf(x, 0.0)
+		x -= fein
+	return best
 
 
 ## Heranrücken (Regelseite 5): kürzester freier Weg zum Platz am Ziel, Schritt für Schritt, bis der Angriff trifft; höchstens [weg]
@@ -430,7 +464,9 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		rest -= 1
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
-	while rest > 0 and not trifft(f, a, t):
+	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
+	var bis_platz := not f.setzt_ab and platz != Vector2.INF
+	while rest > 0 and (not trifft(f, a, t) or (bis_platz and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]))):
 		var h := schritt(f, ziel, "heranruecken", zum, false, t)
 		if h == "":
 			_log("wartet", f)
@@ -685,6 +721,8 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 		if x != f and x != t and not x.fort and not (x.form.get("koerper", []) as Array).is_empty():
 			mit_form.append(x)
 			andere += form_bei((x.form.get("koerper", []) as Array) + (x.form.get("glieder", []) as Array), x.p, _bild_blick(x))
+	# 438a, gemessen und zurückgenommen: ohne die Bedingung „eigener Punkt und Körpermitte vor dem Umriss des Ziels“ kämen Egel,
+	# Fledermaus, Ratte an den Körper (treffer_koerper_438a 390 → 340 offen), wege_15894 zählt das aber als „durch“ (56 statt 2)
 	var w := 0.0
 	var best := 0.0
 	var best_l := INF
@@ -707,7 +745,7 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 		var k := kapsel_bei(f, q, fb)
 		if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and frei_fuer(f, k, mit_form) \
 				and form_luecke(leib + spitze, andere) >= luft \
-				and (not leib.is_empty() or (Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]))):
+				and Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]):
 			break
 		w -= fein
 	w = maxf(w, 0.0)

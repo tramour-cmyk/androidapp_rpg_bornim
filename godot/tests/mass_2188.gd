@@ -479,6 +479,25 @@ func _formj(art: String, o, halt: String) -> void:
 				continue
 			var d := snappedf(float(o.bite[hn][0]) * s - float(o.SCHNAUZE_NAEHER.get(o.art(), 0.0)), 0.01)
 			var h := snappedf(0.5 * o.hoehe_oben(), 0.01)
-			form["angriffe"][hn] = {"t": snappedf(float(o.bite[hn][1]), 0.01), "biss": true, "ohne_weg": true, "spitze": [[d, 0.0, h, d, 0.0, h, 0.0]], "leib": []}
+			# 438a (treffer_koerper_438a: der Punkt fuhr zwischen den Unterschenkeln des Helden durch, Egel und Spinne bissen 8 bis
+			# 11 cm ins Leere): das Maul ist so breit wie das Netz der Figur dort, wo der Biss endet (alle Punkte ab der Reichweite
+			# nach vorn, im Bild des Bisses); die Spitze ist diese Strecke quer
+			o.anim.play(hn, 0.0)
+			o.anim.seek(float(o.bite[hn][1]), true)
+			var sk2 = o._find(o.model, "Skeleton3D")
+			if sk2:
+				sk2.force_update_all_bone_transforms()
+			var pts: Array = _netz(o)["koerper"]
+			var vorn_max := -INF
+			for q in pts:
+				vorn_max = maxf(vorn_max, (q as Vector3).z)
+			var halb := 0.0
+			if vorn_max >= d:     # sonst endet der Biss vor dem Netz (Spinne: Beine vorn, Reichweite der Daten davor): Punkt wie bisher
+				for q in pts:
+					if (q as Vector3).z >= d:
+						halb = maxf(halb, absf((q as Vector3).x))
+			halb = snappedf(halb, 0.01)
+			print("MAUL %s %s reichweite %.2f netz vorn %.2f halbe breite %.2f" % [key, hn, d, vorn_max, halb])
+			form["angriffe"][hn] = {"t": snappedf(float(o.bite[hn][1]), 0.01), "biss": true, "ohne_weg": true, "spitze": [[d, -halb, h, d, halb, h, 0.0]], "leib": []}
 	_halte(o, halt)
 	print("FORMJ %s %s" % [key, JSON.stringify(form)])
