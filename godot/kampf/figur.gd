@@ -6735,6 +6735,34 @@ var modell_grund := Vector3.INF
 var sturz_nr := 0              # zählt die Stürze dieser Figur (Wechsel der Haltung, gilt nur noch der jüngste Zeitgeber)
 static var halt_zuletzt := -1
 
+## so lange dauern Sturz und Aufstehen (ms), wenn [von] ihn jetzt umstößt; 0, wenn er nicht zu Boden geht. Der Kampfort wartet so
+## lange mit dem nächsten Schritt: wer fällt, wird erst wieder angegriffen, wenn er steht (die Ebene kennt nur den Stehenden)
+func sturz_dauer_ms(von: Vector3) -> int:
+	var lage := _sturz_lage(von)
+	if lage == "" or liegt_lage != "":
+		return 0
+	var T: Dictionary = sturz_regel.get("tempo", {})
+	var lang: float = anim.get_animation("Sturz_" + lage).length
+	var unten := float(sturz_regel.get("unten_s", {}).get(lage, lang))
+	var s := unten / float(T.get("sturz", 1.0)) + maxf(0.0, lang - unten) / float(T.get("nachfedern", T.get("sturz", 1.0))) \
+			+ anim.get_animation("Auf_" + lage).length / float(T.get("auf", 1.0)) + float(sturz_regel.get("blende_stand_s", 0.2))
+	return int(s * 1000.0)
+
+
+## kleinster Abstand von Kopf und Kiefer dieses Tiers zum Körper von [other] (m; INF ohne Kopfknochen)
+const KOPF_TEILE := ["Head", "Jaw", "Tongue", "kopf", "Fang", "fang", "Mouth", "mouth"]
+func schnauze_luecke(other: Variant) -> float:
+	var best := INF
+	var ziel: Array = other.koerper()
+	for w: Array in kapseln():
+		if w.size() < 4 or not KOPF_TEILE.any(func(x: String) -> bool: return String(w[3]).contains(x)):
+			continue
+		for c: Array in ziel:
+			var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
+			best = minf(best, pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2]))
+	return best
+
+
 func sturz_rest_s() -> float:
 	var st := "Sturz_" + liegt_lage
 	if sturz_stufe != "faellt" or anim.current_animation != st:

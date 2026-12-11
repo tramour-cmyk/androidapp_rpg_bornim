@@ -15,6 +15,7 @@ const NACH := 35         # so viele Bilder nach der Meldung wird gewertet
 var offen := {}
 const KOPF := ["Head", "Jaw", "Tongue", "kopf", "Fang", "fang", "Mouth", "mouth"]
 var luecken := {}
+var schild_l := {}
 var bisse := 0
 const BODEN_CM := 2.0          # E3
 const HAND_GRAD := 30.0        # --laut druckt jedes Bild, in dem eine Hand weiter dreht (nur Bericht: die gekaufte Bewegung dreht selbst bis 53°)
@@ -92,11 +93,20 @@ func _run() -> void:
 				continue
 			var kopf: Array = g.kapseln().filter(func(c): return c.size() > 3 and KOPF.any(func(w): return String(c[3]).contains(w)))
 			for id in helden:
-				var best := INF
-				for c in helden[id].f.koerper() + helden[id].f.schild_kapseln():     # der Biss in den Schild zählt wie in treffen_709
-					for w in kopf:
+				var best := INF     # Abstand zum Körper (Chef 11.12., 06:58: „die Wölfe müssen den Helden treffen“): der Schild zählt nicht
+				var best_s := INF
+				for w in kopf:
+					for c in helden[id].f.koerper():
 						var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
 						best = minf(best, pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2]))
+					for c in helden[id].f.schild_kapseln():
+						var pq2: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
+						best_s = minf(best_s, pq2[0].distance_to(pq2[1]) - float(w[2]) - float(c[2]))
+				if not schild_l.has("%s>%s" % [gid, id]):
+					schild_l["%s>%s" % [gid, id]] = []
+				schild_l["%s>%s" % [gid, id]].append(best_s)
+				if schild_l["%s>%s" % [gid, id]].size() > FENSTER:
+					schild_l["%s>%s" % [gid, id]].pop_front()
 				var key := "%s>%s" % [gid, id]
 				if not luecken.has(key):
 					luecken[key] = []
@@ -115,6 +125,7 @@ func _run() -> void:
 					Vector2(fa.position.x - fz.position.x, fa.position.z - fz.position.z).length(),
 					Vector2(fa.home.x - fz.position.x, fa.home.z - fz.position.z).length(),
 					str((kf.shown.get("wege", {}) as Dictionary).get(kf.shown.actor, [])).left(400)])
+				print("STURZKAMPF     Schlag der Ebene: %s" % str(kf.shown.get("schlag", {})).left(300))
 			if luecken.has(key2) and int(kf.shown.get("damage", 0)) > 0:
 				offen[key2] = n + NACH     # die Meldung steht zweimal (vor und beim Aufschlag): die spätere zählt
 		for key3 in offen.keys():
@@ -127,7 +138,7 @@ func _run() -> void:
 			bisse += 1
 			if not ok:
 				fehler += 1
-			print("STURZKAMPF %s Biss %s, Bild %d: Schnauze bis %.2f m am Körper, Ziel %s" % ["gut" if ok else "FEHLER", key3, n, nah,
+			print("STURZKAMPF %s Biss %s, Bild %d: Schnauze bis %.2f m am Körper (am Schild %.2f m), Ziel %s" % ["gut" if ok else "FEHLER", key3, n, nah, (schild_l[key3] as Array).min(),
 				("gestürzt (%s, %s)" % [ziel.liegt_lage, ziel.sturz_stufe]) if ziel.liegt_lage != "" else "steht"])
 		for id in helden:
 			var h: Dictionary = helden[id]

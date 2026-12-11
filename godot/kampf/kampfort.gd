@@ -1693,6 +1693,8 @@ func _play_say(e: Dictionary) -> void:
 		var opfer = figures[target]
 		opfer.sturz_vorweg = true
 		var von_wo: Vector3 = figures[actor].global_position     # 438a: er fällt vom Angreifer weg
+		if wirft:     # der nächste Schritt wartet, bis er wieder steht
+			busy_ms = maxi(busy_ms, int(lunge_ms * 0.42) + opfer.sturz_dauer_ms(von_wo))
 		get_tree().create_timer(int(lunge_ms * 0.42) / 1000.0).timeout.connect(func(): if is_instance_valid(opfer): opfer.knocked_down(von_wo, wirft))
 	if e.cue == "POUNCED" and target != null:
 		if figures[target].sturz_vorweg:
@@ -1788,7 +1790,23 @@ func _play_say(e: Dictionary) -> void:
 		var w := Wucht.of(crit, e.damage, tg.max_hp, e.hp.get(target, 1) <= 0)
 		var gore := 1.0 - float(e.hp.get(target, 0)) / maxi(tg.max_hp, 1)
 		var wound: bool = e.wound and blood_level() > 0
+		# 438a (Chef 11.12., 06:58: „die Wölfe müssen den Helden treffen, weil wenn sie nicht treffen, kann ich nicht bluten“): beißt
+		# ein Tier einen Helden, spritzt Blut nur, wenn die Schnauze den Körper erreicht hat (gemessen kurz vor und beim Aufschlag);
+		# endet der Biss am Schild, bleibt es beim Ruck
+		var biss_nah := [0.0]
+		if wound and lunge_ms > 0 and fx == null and figures.has(actor) and figures[actor].fighter.monster != null \
+				and not figures[actor]._zweibeiner() and figures[target].fighter.monster == null:
+			biss_nah[0] = INF
+			for vorher_ms: int in [100, 66, 33, 0]:
+				get_tree().create_timer(maxi(0, lands - vorher_ms) / 1000.0).timeout.connect(func():
+					if figures.has(actor) and figures.has(target):
+						var l: float = figures[actor].schnauze_luecke(figures[target])
+						biss_nah[0] = minf(biss_nah[0], l if l < INF else 0.0))
+		var kontakt_m := float(Figur.sturz_regel.get("blut_kontakt_m", 0.05))
 		get_tree().create_timer(lands / 1000.0).timeout.connect(func():
+			var blutet := wound
+			if biss_nah[0] > 0.0 and figures.has(actor) and figures.has(target):
+				blutet = minf(biss_nah[0], figures[actor].schnauze_luecke(figures[target])) <= kontakt_m
 			if Wucht.jolt_dp(w) > 0.0:
 				# 438 (Prüfer Film 08:18: Kamera zoomt 0:38 ruckartig): kam der Schlag, während der vorige noch heranrückte,
 				# sprang die Linse auf Grundstellung und von dort neu heran; jetzt beginnt er, wo die Linse gerade steht
@@ -1796,7 +1814,7 @@ func _play_say(e: Dictionary) -> void:
 				var z0_: float = cam_z if not hit.is_empty() or rand_z >= 1.0 else rand_z
 				var p0_: Vector2 = cam_p if not hit.is_empty() or rand_z >= 1.0 else rand_p
 				hit = {"by": actor, "on": target, "w": w, "t0": clock_ms, "z0": z0_, "p0": p0_}
-			if wound:
+			if blutet:
 				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, tg.monster.id if tg.monster != null else ""))
 	# 399.2 (Chef 28.10., 16:10: „wenn nur noch zwei Wölfe da sind und die dann in einer Linie stehen, dann läuft der hintere Wolf
 	# durch den vorderen“; umweg_399 Lauf 168): greift einer von hinten an, tauscht er mit dem vorderen den Platz (mars.gd

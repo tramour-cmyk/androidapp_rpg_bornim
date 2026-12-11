@@ -19,7 +19,7 @@ var kf_glatt := 1.0  # Glätten und Preis der Zeit gelten je 1/30 s
 const ZELLE := 0.025
 const PUNKT_M := 0.03          # Abstand der Punkte auf den Kanten der Waffe
 const DURCHGAENGE := 5
-const NACH := 2               # Durchgänge zum Nachbessern nach dem letzten Glätten
+const NACH := 4               # Durchgänge zum Nachbessern nach dem letzten Glätten
 const BODEN_M := 0.03         # so hoch über dem Boden soll die Waffe bleiben
 const W_DREH := [2.0, 1.0, 0.3]     # Oberarm, Unterarm, Hand: Preis je rad²
 const W_ZEIT := 3.0
@@ -171,10 +171,33 @@ func _run() -> void:
 				anim.seek(folge[i][1], true)
 				await process_frame
 				var V := Haut.haut(netz, _posen)
-				k_gitter = _gitter(V, netz.tri, art)
+				var gitter_haut := _gitter(V, netz.tri, art)
 				k_welt = sk.global_transform
+				# Chef 11.12., 06:58 („oder das Schwert durch das Schild stecke“): für jede Waffe steht die andere, wo sie nach dem letzten
+				# Durchgang ist, als Hindernis im Gitter (wie Körper)
+				var gitter_je := []
+				for wi in waffen.size():
+					var gz: Dictionary = gitter_haut.duplicate()
+					for wj in waffen.size():
+						if wj == wi or waffen[wj].size() < 6:
+							continue
+						var mm: Transform3D = k_welt.affine_inverse() * (waffen[wj][1] as Node3D).global_transform
+						var D: PackedVector3Array = waffen[wj][5]
+						var VV := PackedVector3Array()
+						VV.resize(D.size())
+						for q in D.size():
+							VV[q] = mm * D[q]
+						var tt := PackedInt32Array(range(D.size()))
+						var aa := PackedByteArray()
+						aa.resize(D.size())
+						aa.fill(1)
+						var g2 := _gitter(VV, tt, aa)
+						for z in g2:
+							gz[z] = int(gz.get(z, 0)) | int(g2[z])
+					gitter_je.append(gz)
 				for wi in waffen.size():
 					var w: Array = waffen[wi]
+					k_gitter = gitter_je[wi]
 					var seite: String = w[4]
 					var kette := [sk.find_bone("upperarm" + seite), sk.find_bone("lowerarm" + seite), sk.find_bone("hand" + seite)]
 					k_gp = _posen[sk.get_bone_parent(kette[0])]

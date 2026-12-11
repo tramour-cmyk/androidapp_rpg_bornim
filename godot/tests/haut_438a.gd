@@ -119,18 +119,30 @@ static func waffen(f: Node, sk: Skeleton3D) -> Array:
 		if not (bn.begins_with("hand") or bn.begins_with("lowerarm")):
 			continue     # Haar und Bart hängen am Kopf
 		var seg := PackedVector3Array()
+		var drei := PackedVector3Array()     # Dreiecke des Netzes im Raum des Anhängers (Chef 11.12., 06:58: Schwert nie durch den Schild)
 		for mm_ in at.find_children("*", "MeshInstance3D", true, false):
 			var mm := mm_ as MeshInstance3D
 			if mm.mesh == null or not mm.is_visible_in_tree():
 				continue
-			seg.append_array(kanten(mm.mesh, at.global_transform.affine_inverse() * mm.global_transform))
+			var rel_m: Transform3D = at.global_transform.affine_inverse() * mm.global_transform
+			seg.append_array(kanten(mm.mesh, rel_m))
+			for si in mm.mesh.get_surface_count():
+				var arr := mm.mesh.surface_get_arrays(si)
+				var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var ix = arr[Mesh.ARRAY_INDEX]
+				if ix == null or ix.is_empty():
+					for v in vs:
+						drei.append(rel_m * v)
+				else:
+					for j in ix:
+						drei.append(rel_m * vs[j])
 		if seg.is_empty():
 			continue
 		var was := String(at.get_meta("was", at.name))
 		var frei := ["hand", "thumb", "index", "middle", "ring", "pinky"]
 		if was.contains("shield") or bn.begins_with("lowerarm"):
 			frei.append("lowerarm")
-		out.append([was, at, seg, frei, "_l" if bn.ends_with("_l") else "_r"])
+		out.append([was, at, seg, frei, "_l" if bn.ends_with("_l") else "_r", drei])
 	return out
 
 
@@ -140,6 +152,29 @@ static func bild(netz: Dictionary, waffen: Array, posen: Array, sk: Skeleton3D, 
 	var V := haut(netz, posen)
 	var zu_sk: Transform3D = sk.global_transform.affine_inverse()
 	var r := {"n": 0, "teile": {}, "tief": 0.0, "tief_was": ""}
+	# Waffe gegen Waffe: die Kanten der einen gegen die Dreiecke der anderen (Schwert durch Schild)
+	for w in waffen:
+		for w2 in waffen:
+			if is_same(w, w2) or w.size() < 6 or w2.size() < 6:
+				continue
+			var m: Transform3D = (w2[1] as Node3D).global_transform.affine_inverse() * (w[1] as Node3D).global_transform
+			var D: PackedVector3Array = w2[5]
+			var kasten2 := AABB(D[0], Vector3.ZERO) if not D.is_empty() else AABB()
+			for q in D:
+				kasten2 = kasten2.expand(q)
+			var treffer := 0
+			for i in range(0, w[2].size(), 2):
+				var p0: Vector3 = m * w[2][i]
+				var p1: Vector3 = m * w[2][i + 1]
+				if not kasten2.intersects_segment(p0, p1):
+					continue
+				for k in range(0, D.size(), 3):
+					if Geometry3D.segment_intersects_triangle(p0, p1, D[k], D[k + 1], D[k + 2]) != null:
+						treffer += 1
+			if treffer > 0:
+				r.n += treffer
+				var key2 := "%s durch %s" % [w[0], w2[0]]
+				r.teile[key2] = int(r.teile.get(key2, 0)) + treffer
 	for w in waffen:
 		var at: BoneAttachment3D = w[1]
 		var rel: Transform3D = zu_sk * at.global_transform
