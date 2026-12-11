@@ -178,7 +178,12 @@ jobs:
             echo "R7: $(ls $d/effects | tr '\n' ' ')"; else echo "R7: nicht da"; fi
           w=$(find "$KAUF/anhang/stufe1" -maxdepth 4 -type d -path '*Weather_FX*/addons/weather_fx' 2>/dev/null | head -1)
           if [ -n "$w" ]; then d=godot/addons/weather_fx/shaders_3d; mkdir -p $d
-            cp "$w/shaders_3d/mist.gdshader" "$w/shaders_3d/wfx_field.gdshaderinc" $d/; echo "R8: $(ls $d | tr '\n' ' ')"; else echo "R8: nicht da"; fi
+            cp "$w/shaders_3d/mist.gdshader" "$w/shaders_3d/wfx_field.gdshaderinc" $d/; echo "R8: $(ls $d | tr '\n' ' ')"
+            # W3 Wetter (Quelle 10.12., skripte/wetter.gd): Regen, Ringe, Spritzer, Blitz, ohne die Wettersteuerung
+            cp "$w/shaders_3d/rain.gdshader" "$w/shaders_3d/ripples.gdshader" "$w/shaders_3d/bolt.gdshader" $d/
+            mkdir -p godot/addons/weather_fx/layers_3d
+            for f in wfx_field_3d splash lightning; do cp "$w/layers_3d/$f.gd" godot/addons/weather_fx/layers_3d/; done
+            echo "R8 Wetter: $(ls godot/addons/weather_fx/layers_3d | tr '\n' ' ')"; else echo "R8: nicht da"; fi
       - name: Beams-Probe (415, privat)
         run: |
           d=$(find "$KAUF/anhang/beams" -type d -path '*addons/reeboo_beams' 2>/dev/null | head -1)
@@ -1165,6 +1170,7 @@ jobs:
       - name: Android-Export
         if: ${{ matrix.teil == 'apk' && (!cancelled()) }}   # 918: APK auch nach rotem Prüfschritt
         run: |
+          git diff --quiet HEAD -- godot/daten/wetter.json && echo "W3 wetter.json wie im Zweig" || { echo "::warning::W3 wetter.json im Bau verändert (Quelle 11.12.)"; git diff --stat HEAD -- godot/daten/wetter.json; }
           K=~/bornim-godot-schluessel/debug.keystore
           [ -f $K ] || { echo "Schluessel fehlt: Godot-Schluessel (godot-schluessel.yml) auf main laufen lassen"; exit 1; }
           keytool -list -keystore $K -storepass android | grep -i "SHA-256\|SHA256"
@@ -1196,7 +1202,11 @@ jobs:
           # 1485 (Chef 16.11., 20:22: Link von Build 293, installiert lief 286): die Datei im Artefakt trägt Version und Build, damit
           # am Gerät keine ältere Datei gleichen Namens (bornim-godot.apk) installiert wird; der Name des Artefakts bleibt
           B="$GITHUB_REF_NAME"; case "$B" in claude/build-*) B="build-${B#claude/build-}";; *) B="$(echo "${B#claude/}" | tr -c 'A-Za-z0-9.\n-' '-')";; esac
-          F="bornim-0.348.$GITHUB_RUN_NUMBER-$B.apk"
+          # Chef 11.12., 07:41 (nur Testbuild-Nummern, nie 0.348.x): Testbuild mit Prüfliste t<n> heißt build-<n>; jeder neue Build braucht
+          # eine neue Prüfliste t<n> mit neuer Nummer, nie zweimal dieselbe
+          T=$(grep -oE 'pruefliste\.py godot/daten/pruefliste\.json docs/[a-z]+/t[0-9]+' .github/workflows/godot.yml | grep -oE '[0-9]+$' | head -1 || true)
+          [ -n "$T" ] && B="build-$T"
+          F="bornim-$B-0.348.$GITHUB_RUN_NUMBER.apk"
           [ -f bornim-godot.apk ] && cp bornim-godot.apk "$F"
           echo "APK_DATEI=$F" >> $GITHUB_ENV
           echo "1485: APK im Artefakt heißt $F"

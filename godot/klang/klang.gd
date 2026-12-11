@@ -899,6 +899,8 @@ func _ortsklang(dt_ms: float) -> void:
 			_fluss_weit = fluss_weit(_karte, t)
 		_schleife("fluss", "river", ziel(_fluss_weit, FLUSS_WEIT, FLUSS_NAH, FLUSS_MAX) * k, FLUSS_MAX, dt_ms, FADE_MS)
 		_irrlichter(dt_ms, k)
+	# W3 Regen (Quelle 10.12.; alt RainSound): nur unter freiem Himmel, so stark, wie es regnet; der Donner kommt aus skripte/wetter.gd
+	_schleife("regen", "rain", (Wetter.regen_pegel() if ortsart == "OUTSIDE" else 0.0) * k, Wetter.regen_hoechst(), dt_ms, FADE_MS)
 	# Tropfen in der Höhle, von selbst, der erste gleich
 	if ortsart == "CAVE" and _ort_ms >= _tropfen_ms:
 		if k > 0.0:
@@ -1013,9 +1015,12 @@ func _wildlaute(lage: String) -> void:
 		return
 	var nachts := _nachts() if lage != "STILL" else false
 	if _ort_ms >= _leben_ms:
-		var id := leben(wild, nachts, false, _zufall) if lage != "STILL" else ""     # Regen gibt es in Godot noch nicht
+		# Chef 10.12., 21:55 („Bei Regen, Starkregen und Gewitter … macht Vogelgezwitscher keinen Sinn“): das kleine Leben wird mit
+		# dem Regen leiser und schweigt ab Wetter.tiere_still() (wie alt WildSound.life bei Regen); im Haus zählt der Regen nicht
+		var still := Wetter.tiere_still() if ortsart == "OUTSIDE" else 1.0
+		var id := leben(wild, nachts, still <= 0.0, _zufall) if lage != "STILL" else ""
 		if id != "":
-			effekt(id, LEBEN * ort_faktor(lage, id))     # 1750: im Kampf Vögel und Eule 0, Grillen halb
+			effekt(id, LEBEN * ort_faktor(lage, id) * still)     # 1750: im Kampf Vögel und Eule 0, Grillen halb
 		_leben_ms = _ort_ms + LEBEN_MS[0] + _zufall.randf_range(0.0, LEBEN_MS[1])
 	if _ort_ms >= _fern_ms:
 		var id := fern(wild)

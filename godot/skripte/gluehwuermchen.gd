@@ -149,7 +149,7 @@ func _process(dt: float) -> void:
 	if kern == null: return
 	# alt: day < 0,4, sanft eingeblendet (fade = 1 - day / 0,4); hier Tag = 1 - nacht
 	var tagl := 1.0 - nacht
-	var an := tagl < 0.4 and (zustand == null or heute(int(zustand.tag), int(zustand.minuten)))
+	var an := tagl < 0.4 and Wetter.stand < 0.05 and (zustand == null or heute(int(zustand.tag), int(zustand.minuten)))
 	visible = an
 	if not an: return
 	var fade := clampf(1.0 - tagl / 0.4, 0.0, 1.0)

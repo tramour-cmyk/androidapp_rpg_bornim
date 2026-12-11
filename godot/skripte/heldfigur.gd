@@ -986,6 +986,13 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 			anker = im_raum(m, sk) * (lagen[mi] as Transform3D)
 		var k := rueckenschild_mass(m, sk)   # 431: am kleineren Volkskoerper kleiner (Sokrates 25.11., 08:08)
 		t.basis = t.basis * Basis.from_scale(Vector3.ONE * k)
+		# Chef 11.12., 08:22 (Build 318, Ausrüstung: „schwebt das Schild doch wieder deutlich in der Luft und nicht direkt am Rücken“):
+		# die Gerade oben liegt hinter der Wirbelsäule (|x| < 0,12), dazu 3 cm und die Wölbung des Rands; der Schild stand darum 3 bis
+		# 14 cm von Körper und Kleidung ab. Er rückt jetzt heran, bis an der nächsten Stelle nur die Luft aus werte.json bleibt
+		if not lagen.is_empty():
+			# ohne Griff: er reicht in der Mitte tiefer hinter das Brett als der Rand (rand_hinten) und steckt am Rücken unter dem Schild;
+			# mit ihm blieb das Brett 3 bis 5 cm vom Rücken (Bild Xanthippe 11.12.: von der Seite schwebt das Brett auf dem Griff)
+			t = anlegen_ruecken(t, brett_punkte(schild, weg), haut_punkte(m, sk, true, null, lagen, INF))   # ganze Breite: sonst stach beim Zwerg der Umhang durch
 		_haenge(m, sk, mi, anker, schild, t, "RueckenSchild")
 		aussen = minf(aussen, (oben.z + unten.z) * 0.5) - 0.10 - weg   # Schild mit Buckel (376.1 Lauf 2: bei 7 cm durchdrang der Buckel das Schwert)
 	# 417 Runde 6: Godot benennt den zweiten gleichnamigen Knoten „@Getragen@…“ bzw. „@Tragen@…“; „Getragen*“ fand ihn nicht, beim
@@ -1830,6 +1837,86 @@ static func rueckenschild_mass(m: Node3D, sk: Skeleton3D) -> float:
 	var a := sk.get_bone_global_rest(ul).origin.distance_to(sk.get_bone_global_rest(ur).origin)
 	return clampf(a / float(SCHULTER_MENSCH.get(String(tr.get("geschlecht", "M")), 0.384)), 0.4, 1.0)
 
+## Chef 11.12., 08:22: Spalt eines Rückenschilds (Lage t, Ecken im Modell, Vorderseite +Z nach hinten) zu Körper und Kleidung, entlang
+## der Schildachse. Feld in der Schildebene zu 2 cm: je Zelle die körpernächste Schildecke gegen die schildnächste Körperecke.
+## Vector3(kleinster Spalt, kleinster im unteren Fünftel, kleinster im oberen Fünftel); INF, wo nichts gegenübersteht
+static func schild_spalt(t: Transform3D, ecken: PackedVector3Array, koerper: PackedVector3Array) -> Vector3:
+	var n := -t.basis.z.normalized()   # zum Körper
+	var u := t.basis.x.normalized(); var w := t.basis.y.normalized()
+	var zelle := 0.02
+	var schild := {}   # Zelle -> größte Tiefe einer Schildecke zum Körper hin
+	var w0 := INF; var w1 := -INF
+	for e in ecken:
+		var p := t * e
+		var c := Vector2i(floori(p.dot(u) / zelle), floori(p.dot(w) / zelle))
+		schild[c] = maxf(float(schild.get(c, -INF)), p.dot(n))
+		w0 = minf(w0, p.dot(w)); w1 = maxf(w1, p.dot(w))
+	var r := Vector3(INF, INF, INF)
+	var fuenftel := (w1 - w0) * 0.2
+	for q in koerper:
+		var c := Vector2i(floori(q.dot(u) / zelle), floori(q.dot(w) / zelle))
+		if not schild.has(c): continue
+		var d := q.dot(n) - float(schild[c])
+		r.x = minf(r.x, d)
+		if q.dot(w) < w0 + fuenftel: r.y = minf(r.y, d)
+		if q.dot(w) > w1 - fuenftel: r.z = minf(r.z, d)
+	return r
+
+## Chef 11.12., 08:22: Rückenschild an Körper und Kleidung legen: entlang seiner Achse zum Körper gerückt, bis an der nächsten Stelle nur
+## die Luft (werte.json rueckenschild.luft; negativ: so tief in Umhang und Stoff) bleibt; nur heran, nie weiter weg (Zopf, Kapuze).
+## Ohne Gegenüber bleibt t
+static func anlegen_ruecken(t: Transform3D, ecken: PackedVector3Array, koerper: PackedVector3Array) -> Transform3D:
+	if ecken.is_empty() or koerper.is_empty(): return t
+	var luft := float(BrsHeld.lade().get("rueckenschild", {}).get("luft", 0.0))
+	var sp := schild_spalt(t, ecken, koerper)
+	if sp.x == INF: return t
+	var tt := t
+	tt.origin += -t.basis.z.normalized() * maxf(0.0, sp.x - luft)
+	return tt
+
+## Chef 11.12., 08:22: Punkte auf der ganzen Fläche des Bretts (ohne Griff, wie ohne_griff), etwa alle 1 cm: die Schilde haben große
+## Flächen ohne Ecken, nur mit den Ecken stach der Umhang des Zwergs mitten durch das Brett
+static func brett_punkte(was: String, rand: float) -> PackedVector3Array:
+	var aus := PackedVector3Array()
+	var d := Gebiet.lade_glb("res://daten/waffen/%s.bin" % was)
+	if d == null: return aus
+	for mi in d.find_children("*", "MeshInstance3D", true, false) + ([d] if d is MeshInstance3D else []):
+		var tr := im_raum(d, mi)
+		var me := (mi as MeshInstance3D).mesh
+		for s in me.get_surface_count():
+			var arr := me.surface_get_arrays(s)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+			for i in range(0, idx.size() - 2, 3):
+				var a := tr * vs[idx[i]]; var b := tr * vs[idx[i + 1]]; var c := tr * vs[idx[i + 2]]
+				if [a, b, c].any(func(p): return absf(p.x) < Halt.RAND_AB and -p.z > rand): continue
+				var n := clampi(int(maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a))) / 0.01), 1, 60)
+				for j in n + 1:
+					for k in n + 1 - j:
+						aus.append(a + (b - a) * (float(j) / n) + (c - a) * (float(k) / n))
+	d.free()
+	return aus
+
+## Chef 11.12., 08:22: am Rücken steckt der Griff zwischen Brett und Rücken; von der Seite sah das Brett auf ihm wie auf einem Steg
+## schwebend aus. Ohne die Dreiecke des Griffs (Mitte, |x| < Halt.RAND_AB, tiefer hinter dem Brett als der Rand: rand_hinten)
+static func ohne_griff(mi: MeshInstance3D, rand: float) -> void:
+	var alt := mi.mesh
+	if alt == null: return
+	var neu := ArrayMesh.new()
+	for s in alt.get_surface_count():
+		var arr := alt.surface_get_arrays(s)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(vs.size()))
+		var griff := func(i: int) -> bool: return absf(vs[i].x) < Halt.RAND_AB and -vs[i].z > rand
+		var bleibt := PackedInt32Array()
+		for i in range(0, idx.size() - 2, 3):
+			if griff.call(idx[i]) or griff.call(idx[i + 1]) or griff.call(idx[i + 2]): continue   # auch die Stege vom Brett zum Griff
+			bleibt.append_array([idx[i], idx[i + 1], idx[i + 2]])
+		arr[Mesh.ARRAY_INDEX] = bleibt
+		neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		neu.surface_set_material(neu.get_surface_count() - 1, alt.surface_get_material(s))
+	mi.mesh = neu
+
 static func _haenge(m: Node3D, sk: Skeleton3D, bi: int, brust: Transform3D, was: String, t: Transform3D, nm: String) -> void:
 	var ba := BoneAttachment3D.new()
 	ba.name = nm
@@ -1839,6 +1926,9 @@ static func _haenge(m: Node3D, sk: Skeleton3D, bi: int, brust: Transform3D, was:
 	if d == null: return
 	d.transform = brust.affine_inverse() * t
 	ba.add_child(d)
+	if nm == "RueckenSchild":
+		for sm in d.find_children("*", "MeshInstance3D", true, false) + ([d] if d is MeshInstance3D else []):
+			if (sm as Node3D).transform.is_equal_approx(Transform3D.IDENTITY) or sm == d: ohne_griff(sm as MeshInstance3D, rand_hinten(was))
 	Gebiet.male(d, null, 2, [])
 
 # ---------------------------------------------------------------- 416.4 Rennen umformen (ohne Baum: Vorwaertskinematik aus den Spuren)

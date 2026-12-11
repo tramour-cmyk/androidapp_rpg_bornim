@@ -289,6 +289,7 @@ func nach_kampf(s: Streuner, ende: String) -> void:
 		if i >= 0:
 			liste.remove_at(i)
 			bestand[karte.id].remove_at(i)
+		if Wetter.jetzt: Wetter.jetzt.blut(s.global_position, s.get_instance_id())   # W4 (Quelle 10.12.): Blut, wo er fiel
 		if not wiederkehr.has(karte.id): wiederkehr[karte.id] = []
 		wiederkehr[karte.id].append(int(spiel.zustand.schritte) + Streuner.WIEDER_SCHRITTE)
 		s.queue_free()
