@@ -23,13 +23,16 @@ func _initialize() -> void:
 		if a in ["--tag", "--nacht"]: art = a.substr(2)
 	_lauf.call_deferred()
 
+var nickt := false
+
 func warte(s: float) -> void:
 	for i in maxi(1, roundi(s * 30.0)):
 		await process_frame
 		if spiel.ui.textfeld: spiel.ui.textfeld.visible = false
 		var n := String(g.pause)
 		var t: String = NAMEN.get(n, n)
-		if n == "Bodensitz" and g.nick > 5.0: t = "Am Boden sitzen, nickt ein"
+		nickt = n == "Bodensitz" and (nickt or g.nick > 5.0)   # bleibt stehen, auch wenn er kurz hochruckt
+		if nickt: t = "Am Boden sitzen, nickt ein"
 		schild.text = t
 
 ## spielt die Teile [[Bewegung, Sekunden]] nacheinander (wie eine Folge aus daten/ruhe.json), dann Stehen

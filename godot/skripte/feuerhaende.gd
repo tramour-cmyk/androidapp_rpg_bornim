@@ -20,6 +20,7 @@ var t := 0.0
 var stock: MeshInstance3D
 var becher: MeshInstance3D
 var _b := {}
+var _kopf_vorn := Vector3.ZERO   # spaehen: die Achse des Kopfknochens, die zu Beginn nach vorn zeigt (die Hand folgt dem Kopf)
 
 func _zahl(k: String, sonst: float) -> float:
 	return float(Leute.ruhe_daten().get("arme", {}).get(k, sonst))
@@ -34,9 +35,12 @@ func _process_modification_with_delta(delta: float) -> void:
 		w = move_toward(w, 1.0, delta / ein)
 	else:
 		w = move_toward(w, 0.0, delta / ein)
-	if stock: stock.visible = _zeige == "stochern" and w > 0.3
-	if becher: becher.visible = _zeige == "trinken" and w > 0.3
-	if w <= 0.001 or _zeige == "": return
+	var gross := smoothstep(0.2, 1.0, w)   # Stock und Becher wachsen mit der Pose aus der Hand und schwinden mit ihr (Bildpruefer: „plötzlich da“)
+	if stock: stock.visible = _zeige == "stochern" and gross > 0.02
+	if becher: becher.visible = _zeige == "trinken" and gross > 0.02
+	if w <= 0.001 or _zeige == "":
+		_kopf_vorn = Vector3.ZERO
+		return
 	if _b.is_empty():
 		for n in ["upperarm_r", "lowerarm_r", "hand_r", "upperarm_l", "lowerarm_l", "hand_l", "Head"]:
 			_b[n] = sk.find_bone(n)
@@ -65,17 +69,21 @@ func _process_modification_with_delta(delta: float) -> void:
 				ziel += (fquer * 1.0 + oben * s) * reib
 				_greife(sk, seite, ziel, -oben + fquer * s * 0.8, e)
 		"spaehen":
-			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
-			var ziel := kopf + (oben * _zahl("spaeh_hoch_m", 0.13) + vorn * _zahl("spaeh_vor_m", 0.13) + quer * _zahl("spaeh_quer_m", 0.07)) * m
-			_greife(sk, "r", ziel, quer + oben * 0.6, e)
+			var hk := sk.get_bone_global_pose(_b["Head"])
+			if _kopf_vorn == Vector3.ZERO: _kopf_vorn = hk.basis.inverse() * vorn
+			var kv: Vector3 = hk.basis * _kopf_vorn
+			kv = (kv - oben * kv.dot(oben)).normalized()
+			var kq := kv.cross(oben).normalized()
+			var ziel := hk.origin + (oben * _zahl("spaeh_hoch_m", 0.21) + kv * _zahl("spaeh_vor_m", 0.12) + kq * _zahl("spaeh_quer_m", 0.09)) * m
+			_greife(sk, "r", ziel, kq + oben * 0.8, e)
 			if _b["middle_01_r"] >= 0:   # die Finger quer ueber die Stirn, wie ein Schirm
-				_richte(sk, _b["hand_r"], _b["middle_01_r"], -quer + vorn * 0.35, e)
+				_richte(sk, _b["hand_r"], _b["middle_01_r"], -kq + kv * 0.3, e)
 		"trinken":
 			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
 			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
 			var nah := clampf((_zahl("trinken_nah_m", 0.40) - (hand - kopf).length() / m) / 0.12, 0.0, 1.0) * e
 			var hg := sk.get_bone_global_pose(_b["Head"])
-			hg.basis = Basis(quer, deg_to_rad(-_zahl("trinken_kopf_grad", 18.0)) * nah) * hg.basis
+			hg.basis = Basis(quer, deg_to_rad(_zahl("trinken_kopf_grad", 18.0)) * nah) * hg.basis
 			sk.set_bone_global_pose(_b["Head"], hg)
 			_becher(sk, (kopf - hand).normalized(), nah)
 		"stochern":
@@ -116,7 +124,8 @@ func _stock(sk: Skeleton3D, unter: Vector3) -> void:
 	var y: Vector3 = (sk.global_basis * unter).normalized()
 	var x := y.cross(Vector3.UP).normalized() if absf(y.y) < 0.95 else Vector3.RIGHT
 	var l := _zahl("stock_m", 0.85)
-	stock.global_transform = Transform3D(Basis(x, y, x.cross(y)), hand.origin + y * (l * 0.5 - 0.08))
+	var k := smoothstep(0.2, 1.0, w)
+	stock.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(k, 0.01)), hand.origin + y * (l * 0.5 - 0.08) * k)
 
 ## Hand der Seite zum Punkt ziel (Raum des Skeletts), Ellbogen zur Seite pol: Ober- und Unterarm als zwei Knochen
 func _greife(sk: Skeleton3D, seite: String, ziel: Vector3, pol: Vector3, a: float) -> void:
@@ -153,7 +162,7 @@ func _becher(sk: Skeleton3D, zum_mund: Vector3, nah: float) -> void:
 	var y: Vector3 = Vector3.UP.lerp((sk.global_basis * zum_mund).normalized(), nah * 0.8).normalized()
 	var x := y.cross(Vector3.FORWARD).normalized() if absf(y.z) < 0.95 else Vector3.RIGHT
 	var vor: Vector3 = (sk.global_basis * (sk.get_bone_global_pose(_b["middle_01_r"]).origin - sk.get_bone_global_pose(_b["hand_r"]).origin)) if _b["middle_01_r"] >= 0 else Vector3.ZERO
-	becher.global_transform = Transform3D(Basis(x, y, x.cross(y)), hand.origin + vor * 0.5 + Vector3.UP * _zahl("becher_hoch_m", 0.05))
+	becher.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(smoothstep(0.2, 1.0, w), 0.01)), hand.origin + vor * 0.5 + Vector3.UP * _zahl("becher_hoch_m", 0.05))
 
 ## Knochen b so drehen, dass er zum Kind k hin in Richtung d zeigt, mit Anteil a (wie abwehr.gd)
 func _richte(sk: Skeleton3D, b: int, k: int, d: Vector3, a: float) -> void:
