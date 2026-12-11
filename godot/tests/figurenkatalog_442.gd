@@ -102,13 +102,20 @@ func _initialize() -> void:
 	# Tagesablauf, Körper je Person; Klänge je Dorftier
 	for k in FigurenKatalog.figuren("monster"):
 		var f := FigurenKatalog.figur("monster", k)
-		if String((f.get("verhalten", {}) as Dictionary).get("denkweise", "")) == "" or not (f.get("masse", {}) as Dictionary).has("hoehe") \
-				or int(f.get("erfahrung_basis", 0)) <= 0:
+		var masse: Dictionary = f.get("masse", {})
+		var hoehe_da: bool = masse.has("hoehe") or (not (masse.get("je_kit", {}) as Dictionary).is_empty() \
+			and (masse.get("je_kit", {}) as Dictionary).values().all(func(v: Dictionary) -> bool: return v.has("hoehe")))
+		if String((f.get("verhalten", {}) as Dictionary).get("denkweise", "")) == "" or not hoehe_da or int(f.get("erfahrung_basis", 0)) <= 0:
 			_falsch("Monster %s ohne Verhalten, Höhe oder Erfahrung" % k)
 	if not FigurenKatalog.figur("monster", "wolf").get("beruhigbar", false) or (FigurenKatalog.figur("monster", "wolf").get("zerlegen", []) as Array).is_empty():
 		_falsch("Wolf nicht beruhigbar oder ohne Teile zum Zerlegen")
-	if not (FigurenKatalog.figur("leute", "thessa").get("laden", []) as Array).has("potion"):
+	if not ((FigurenKatalog.figur("leute", "thessa").get("laden", {}) as Dictionary).get("waren", []) as Array).has("potion"):
 		_falsch("Thessa verkauft keinen Trank")
+	if not ((FigurenKatalog.figur("leute", "borin").get("laden", {}) as Dictionary).get("dienste", []) as Array).has("reparatur"):
+		_falsch("Borin repariert nicht")
+	# Prüfer G 11.12.: Kits einer Art mit eigenem Eintrag (Kobold:fell) gingen verloren
+	if not ((FigurenKatalog.figur("monster", "kobold").get("masse", {}) as Dictionary).get("je_kit", {}) as Dictionary).has("fell"):
+		_falsch("Kobold ohne Kit fell in den Maßen")
 	if not (FigurenKatalog.figur("leute", "jorin").get("auftritt", {}) as Dictionary).get("jorin", {}).has("runde"):
 		_falsch("Jorin ohne Wachgang")
 	if (FigurenKatalog.figur("leute", "pim").get("tagesablauf", {}) as Dictionary).is_empty():
