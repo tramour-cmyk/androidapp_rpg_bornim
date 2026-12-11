@@ -41,6 +41,7 @@ func _beginne() -> void:
 			if is_instance_valid(k): k.visible = v
 	var nebel: Array = kf.find_children("Bodennebel", "", true, false)
 	var schacht: Array = kf.find_children("*Lichtschacht*", "", true, false)
+	var kegel: Array = kf.find_children("Schachtlicht", "SpotLight3D", true, false)   # Richard 11.12.: Licht C, Kegel in den Schächten
 	var kit: Array = kf.kit_gras.duplicate()
 	var halme: Array = kf.find_children("*", "MultiMeshInstance3D", true, false).filter(func(m): return not kit.has(m))
 	var tusche: Array = kf.cam.get_children().filter(func(c): return c is MeshInstance3D and (c as MeshInstance3D).mesh is QuadMesh)
@@ -52,6 +53,7 @@ func _beginne() -> void:
 	schritte.append(["alles an", func(): pass, func(): pass])
 	if not nebel.is_empty(): schritte.append(["ohne Bodennebel", sicht.bind(nebel, true), sicht.bind(nebel, false)])
 	if not schacht.is_empty(): schritte.append(["ohne Lichtschächte", sicht.bind(schacht, true), sicht.bind(schacht, false)])
+	if not kegel.is_empty(): schritte.append(["ohne Kegellicht der Schächte", sicht.bind(kegel, true), sicht.bind(kegel, false)])
 	if not kit.is_empty(): schritte.append(["ohne Gras des Kits", sicht.bind(kit, true), sicht.bind(kit, false)])
 	if not halme.is_empty(): schritte.append(["ohne unser Gras", sicht.bind(halme, true), sicht.bind(halme, false)])
 	if not tusche.is_empty(): schritte.append(["ohne Tusche", sicht.bind(tusche, true), sicht.bind(tusche, false)])

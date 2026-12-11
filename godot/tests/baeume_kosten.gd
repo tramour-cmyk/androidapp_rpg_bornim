@@ -64,6 +64,8 @@ func _run() -> void:
 		for w in wald: w.visible = v
 	var stufen := [
 		["alles an", func(): pass],
+		["ohne Kegellicht", func(): for l in kf.find_children("Schachtlicht", "SpotLight3D", true, false): l.visible = false],
+		["Kegellicht wieder an", func(): for l in kf.find_children("Schachtlicht", "SpotLight3D", true, false): l.visible = true],
 		["ohne Bäume", func(): sicht.call(false)],
 		["Bäume ohne Ausschneiden", func(): sicht.call(true); umbau.call(true, false)],
 		["Bäume ohne Rückseiten", func(): zurueck.call(); umbau.call(false, true)],
