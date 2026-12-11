@@ -50,7 +50,7 @@ const HAUT_EICHUNG := Vector3(0.355, 0.219, 0.270)
 const HAUT_EICHUNG_VOLK := {"HALF_ORC": Vector3(0.2516, 0.2516, 0.2516)}
 const HAUT_FARBE := 0.5
 # Bewegungen, die sich wiederholen (wie held.gd Gebiet.bewegungen)
-const SCHLEIFEN := ["Stehen", "Gehen", "Rennen", "Stehen_2", "Stehen_3", "Sitzen", "Gesten", "Bodensitz", "Nicken", "Hocken",
+const SCHLEIFEN := ["Stehen", "Gehen", "Rennen", "Stehen_2", "Stehen_3", "Sitzen", "Gesten", "Bodensitz", "Nicken", "Hocken", "Waermen", "Waermen_2",
 	"Rueckwaerts", "Rueckwaerts_L", "Rueckwaerts_R", "Seitschritt_L", "Seitschritt_R"]
 # 1589.3 (Perikles 1600, DESIGN-GEGNER.md 5 und 11.2, Tom 17.11.): rueckwaerts gerade und schraeg, Seitschritt, das Gesicht bleibt vorn
 # (UAL2, held_klassen.py RICHTUNGEN). Wahl je Richtung wie ein BlendSpace2D im Modus „diskret“ (Godot: die Bewegung, deren Punkt am
@@ -2110,7 +2110,7 @@ const DAMEN := ["lyra"]
 # vierte Ruhebewegung, sonst umsehen
 const RUHE_JE := {"aldric": ["Stehen_2", "Gesten"], "rowena": ["Ruhe_Tresen", "Gesten"], "osric": ["Ruhe_Greifen", "Stehen_2"],
 	"jorin": ["Stehen_2"], "thessa": ["Ruhe_Tresen", "Gesten", "Ruhe_Greifen"], "borin": ["Ruhe_Trinken"],
-	"garrick": ["Stehen_2", "Stehen_2", "Hocken", "Ruhe_Greifen", "Ruhe_Trinken"], "morwen": ["Ruhe_Greifen"], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen"],
+	"garrick": ["Waermen", "Waermen", "Stehen_2", "Stehen_2", "Hocken", "Ruhe_Greifen", "Ruhe_Trinken"], "morwen": ["Ruhe_Greifen"], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen"],
 	"pim": ["Ruhe_Greifen", "Gesten", "Stehen_2"], "bram": ["Ruhe_Greifen", "Ruhe_Trinken"], "liska": ["Gesten"]}
 # 11.12. (Chef 06:29, Garrick „genau eine Bewegung“; alt MapFolk.kt squatAt): Garrick spaeht oefter, hockt am Feuer (Hocken als Folge,
 # daten/ruhe.json), nachts sitzt er am Boden (ruhe_nacht_von)
@@ -2183,6 +2183,7 @@ class Haltung extends SkeletonModifier3D:
 	var gebeugt := 0.0
 	var kopf := Vector3.ZERO
 	var kopf_gross := 1.0
+	var nick := 0.0   # 11.12.: Grad nach vorn dazu (leute.gd einnicken: Garrick nickt nachts am Feuer ein)
 	# 1044 (Chef 12.11., 16:08; Vorentscheid Sokrates 13.11., 00:09, Weg 2): Frauen stehen ausserhalb des Kampfs wie eine Dame, nicht
 	# breitbeinig wie die UAL-Ruhe: Fuesse zusammen, Gewicht auf dem rechten Bein (Becken dorthin, linke Huefte sinkt, linkes Knie locker
 	# vor), aufrecht, Haende vorn uebereinander (rechte oben); das Atmen der Ruhe bleibt (nur Lage, keine eigene Zeit). Nur in „Stehen…“,
@@ -2217,8 +2218,9 @@ class Haltung extends SkeletonModifier3D:
 			for n in ["spine_01", "spine_02", "spine_03"]:
 				var i := sk.find_bone(n)
 				if i >= 0: _drehe(sk, i, Basis(Vector3.RIGHT, deg_to_rad(gebeugt / 3.0)))
-		if kopf.length() > 0.1:
-			var r := Basis(Vector3.UP, deg_to_rad(kopf.y)) * Basis(Vector3.RIGHT, deg_to_rad(kopf.x)) * Basis(Vector3.BACK, deg_to_rad(kopf.z))
+		var kk := kopf + Vector3(nick, 0.0, 0.0)
+		if kk.length() > 0.1:
+			var r := Basis(Vector3.UP, deg_to_rad(kk.y)) * Basis(Vector3.RIGHT, deg_to_rad(kk.x)) * Basis(Vector3.BACK, deg_to_rad(kk.z))
 			var q := r.get_rotation_quaternion()
 			for n in ["neck_01", "Head"]:
 				var i := sk.find_bone(n)

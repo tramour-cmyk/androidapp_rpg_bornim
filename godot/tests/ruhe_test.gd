@@ -33,7 +33,7 @@ func _init() -> void:
 	var nur := spieler(["Stehen"])
 	if Gebiet.ruhe_naechste(nur, "Stehen", z)[0] != "Stehen": fehler += 1; print("FEHLER ohne Kauf")
 	# 1044 zurueck (Chef 13.11., 09:35): je Person eigene Ruhebewegungen, keine zwei gleich, nie Muede, jede kommt vor
-	var alle := spieler(["Stehen", "Stehen_2", "Stehen_3", "Gesten", "Ruhe_Tresen", "Ruhe_Trinken", "Ruhe_Weinen", "Ruhe_Greifen", "Hocken"])   # Hocken: Garrick (11.12.)
+	var alle := spieler(["Stehen", "Stehen_2", "Stehen_3", "Gesten", "Ruhe_Tresen", "Ruhe_Trinken", "Ruhe_Weinen", "Ruhe_Greifen", "Hocken", "Waermen"])   # Hocken: Garrick (11.12.)
 	var mengen := {}
 	for id in HeldFigur.RUHE_JE:
 		var l: Array = HeldFigur.ruhe_von(id)

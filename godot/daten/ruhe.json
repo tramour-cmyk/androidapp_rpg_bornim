@@ -1,11 +1,54 @@
 {
-	"_": "Ruhe der Leute, Folgen und Nacht (Ulrich 11.12., Chef 06:29: Garrick „genau eine Bewegung … Da hatte der alte Kotlin Garrick definitiv mehr zu tun“). Alt (MapFolk.kt 569-640 squatAt): Garrick hockt am Feuer, tags 9-19 s, nachts oefter und laenger und nickt ein. folgen: eine Ruhebewegung aus mehreren Teilen: rein (einmal), die Schleife „schleifen“ [von, bis] mal (nachts „schleifen_nacht“), raus (einmal); blende: Ueberblendung in s hinein und hinaus. nacht: Ruhebewegungen je Person, wenn nacht_k mindestens nacht_ab ist (heldfigur.gd RUHE_JE gilt tags). Wer hockt oder sitzt und vom Helden angesprochen oder angeschaut wird, steht auf (raus).",
+	"_": "Ruhe der Leute, Folgen und Nacht (Ulrich 11.12., Chef 06:29: Garrick „genau eine Bewegung … Da hatte der alte Kotlin Garrick definitiv mehr zu tun“). Alt (MapFolk.kt 569-640 squatAt): Garrick hockt am Feuer, tags 9-19 s, nachts oefter und laenger und nickt ein. folgen: eine Ruhebewegung aus mehreren Teilen: rein (einmal), die Schleife „schleifen“ [von, bis] mal (nachts „schleifen_nacht“), raus (einmal); blende: Ueberblendung in s hinein und hinaus. nacht: Ruhebewegungen je Person, wenn nacht_k mindestens nacht_ab ist (heldfigur.gd RUHE_JE gilt tags). Wer hockt oder sitzt und vom Helden angesprochen oder angeschaut wird, steht auf (raus). mitte: dazwischen einmal (mitte_anteil Chance, mitte_mal Wiederholungen), Garrick stochert beim Hocken in der Glut (alt STOKE). einnicken: nachts in der Schleife sinkt der Kopf nach nach_s um tief_grad (sinken_grad_je_s), alle zucken_alle_s faehrt er mit Chance zucken_anteil fuer zucken_s hoch (alt MapFolk.kt dozing, 6 s, 55 %, 0,45 s).",
 	"nacht_ab": 0.5,
 	"folgen": {
-		"Hocken": {"schleifen": [3, 6], "schleifen_nacht": [4, 8], "blende": 0.8},
-		"Bodensitz": {"rein": "Bodensitz_rein", "raus": "Bodensitz_raus", "schleifen": [8, 14], "schleifen_nacht": [12, 24], "blende": 0.4}
+		"Hocken": {
+			"rein": "Hocken_rein",
+			"raus": "Hocken_raus",
+			"mitte": "Schueren",
+			"mitte_anteil": 0.7,
+			"mitte_mal": 1,
+			"schleifen": [
+				3,
+				6
+			],
+			"schleifen_nacht": [
+				4,
+				8
+			],
+			"blende": 0.5
+		},
+		"Bodensitz": {
+			"rein": "Bodensitz_rein",
+			"raus": "Bodensitz_raus",
+			"schleifen": [
+				8,
+				14
+			],
+			"schleifen_nacht": [
+				14,
+				28
+			],
+			"blende": 0.4,
+			"einnicken": {
+				"nach_s": 4.0,
+				"tief_grad": 28,
+				"sinken_grad_je_s": 12,
+				"hoch_grad_je_s": 140,
+				"zucken_alle_s": 6.0,
+				"zucken_anteil": 0.55,
+				"zucken_s": 0.45
+			}
+		}
 	},
 	"nacht": {
-		"garrick": ["Stehen_2", "Hocken", "Bodensitz", "Bodensitz", "Ruhe_Greifen"]
+		"garrick": [
+			"Waermen",
+			"Stehen_2",
+			"Hocken",
+			"Bodensitz",
+			"Bodensitz",
+			"Ruhe_Greifen"
+		]
 	}
 }

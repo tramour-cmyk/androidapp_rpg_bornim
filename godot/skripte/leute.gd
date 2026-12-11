@@ -494,6 +494,8 @@ func baue_kauf(info_datei: String) -> bool:
 	anim = modell.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	ruhe_liste = HeldFigur.ruhe_von(String(daten.get("person", daten["id"])))   # 1044 zurueck
 	ruhe_nacht = HeldFigur.ruhe_nacht_von(String(daten.get("person", daten["id"])))   # 11.12.
+	var hsk := Gebiet.finde(modell, "Skeleton3D")
+	if hsk: haltung = hsk.get_node_or_null("Haltung") as HeldFigur.Haltung
 	wende_kurve = kauf_wende(anim)   # 1040.1
 	gang = float(modell.get_meta("gehen_m_je_s", HeldFigur.TAKT_GEHEN))
 	var alt := 1.08
@@ -735,6 +737,7 @@ func _process(dt: float) -> void:
 				pause = r[0]; ruhe_bis = float(r[1])
 				folge_an()
 	stehen(dt)
+	if anim and (nick > 0.0 or pause == "Bodensitz"): einnicken(dt)   # 11.12.
 	if ziel.x >= 0: return
 	tempo_jetzt = 0.0
 	if monster and anim and anim.has_animation("Gehen") and (absf(angle_difference(rotation.y, blick)) > Streuner.DREH_TRITT or Time.get_ticks_msec() < tritt_bis):
@@ -767,7 +770,7 @@ func nachts() -> bool:
 ## Teil einer Folge (rein, raus) zaehlt zur Ruhe
 func ruhe_teil(n: String) -> bool:
 	for f in ruhe_daten().get("folgen", {}).values():
-		if String(f.get("rein", "")) == n or String(f.get("raus", "")) == n: return true
+		if String(f.get("rein", "")) == n or String(f.get("raus", "")) == n or String(f.get("mitte", "")) == n: return true
 	return false
 
 func folge_an() -> void:
@@ -777,28 +780,62 @@ func folge_an() -> void:
 		pause = "Stehen"
 		ruhe_bis = anim.get_animation("Stehen").length * zufall.randi_range(2, 4)
 		return
+	var schleife := pause
 	var sch: Array = f.get("schleifen_nacht" if nachts() and f.has("schleifen_nacht") else "schleifen", [1, 1])
-	var lang := anim.get_animation(pause).length * zufall.randi_range(int(sch[0]), int(sch[1]))
+	var lang := anim.get_animation(schleife).length * zufall.randi_range(int(sch[0]), int(sch[1]))
 	var rein := String(f.get("rein", ""))
 	var raus := String(f.get("raus", ""))
-	ruhe_folge.clear()
-	ruhe_raus = ""
-	if rein != "" and anim.has_animation(rein):
-		ruhe_folge.append([pause, lang])
-		pause = rein
-		ruhe_bis = anim.get_animation(rein).length
+	var mitte := String(f.get("mitte", ""))   # 11.12.: dazwischen einmal (Garrick stochert in der Glut, alt STOKE)
+	var teile: Array = []
+	if rein != "" and anim.has_animation(rein): teile.append([rein, anim.get_animation(rein).length])
+	if mitte != "" and anim.has_animation(mitte) and zufall.randf() < float(f.get("mitte_anteil", 1.0)):
+		var a := lang * zufall.randf_range(0.3, 0.6)
+		teile.append([schleife, a])
+		teile.append([mitte, anim.get_animation(mitte).length * int(f.get("mitte_mal", 1))])
+		teile.append([schleife, lang - a])
 	else:
-		ruhe_bis = lang
+		teile.append([schleife, lang])
+	ruhe_raus = ""
 	if raus != "" and anim.has_animation(raus):
-		ruhe_folge.append([raus, anim.get_animation(raus).length])
+		teile.append([raus, anim.get_animation(raus).length])
 		ruhe_raus = raus
+	var erst: Array = teile.pop_front()
+	pause = erst[0]
+	ruhe_bis = float(erst[1])
+	ruhe_folge = teile
+	nick_t = 0.0
+
+## 11.12. (Chef 07:34 „Eindüsen am Feuer“; alt MapFolk.kt dozing): nachts in einer Folge mit „einnicken“ sinkt der Kopf nach einer
+## Weile auf die Brust; alle paar Sekunden faehrt er manchmal kurz hoch. Gibt den Nickwinkel (Grad nach vorn) fuer die Haltung
+var nick_t := 0.0
+var nick := 0.0
+var nick_zuck := -1.0
+func einnicken(dt: float) -> void:
+	var f: Dictionary = {}
+	for k in ruhe_daten().get("folgen", {}):
+		if k == pause: f = ruhe_daten()["folgen"][k]
+	var e: Dictionary = f.get("einnicken", {})
+	var soll := 0.0
+	if not e.is_empty() and nachts() and not schaut and zugewandt_bis == 0:
+		nick_t += dt
+		var ab: float = float(e.get("nach_s", 4.0))
+		if nick_t > ab:
+			soll = float(e.get("tief_grad", 25.0))
+			var alle := float(e.get("zucken_alle_s", 6.0))
+			var p := fmod(nick_t - ab, alle)
+			if p < dt:   # neuer Abschnitt: zuckt er diesmal hoch, und wann
+				nick_zuck = zufall.randf_range(1.0, alle - 1.0) if zufall.randf() < float(e.get("zucken_anteil", 0.5)) else -1.0
+			if nick_zuck >= 0.0 and p >= nick_zuck and p < nick_zuck + float(e.get("zucken_s", 0.45)): soll = 0.0
+	var tempo := float(e.get("sinken_grad_je_s", 15.0)) if soll > nick else float(e.get("hoch_grad_je_s", 120.0))
+	nick = move_toward(nick, soll, tempo * dt)
+	if haltung: haltung.nick = nick
 
 ## Ueberblendung in eine Folge und aus ihr heraus (daten/ruhe.json blende), sonst wie Held
 func ruhe_blende(von: String, nach: String) -> float:
 	var fo: Dictionary = ruhe_daten().get("folgen", {})
 	for n in [von, nach]:
 		for k in fo:
-			if (k == n or String(fo[k].get("rein", "")) == n or String(fo[k].get("raus", "")) == n) and fo[k].has("blende"):
+			if (k == n or String(fo[k].get("rein", "")) == n or String(fo[k].get("raus", "")) == n or String(fo[k].get("mitte", "")) == n) and fo[k].has("blende"):
 				return float(fo[k]["blende"])
 	return Held.ueberblendung(von, false)
 
