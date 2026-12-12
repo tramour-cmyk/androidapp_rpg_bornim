@@ -61,7 +61,7 @@ func _initialize() -> void:
 					var vd: Dictionary = e.vorstoss(w, h)
 					for hn2: String in vd:
 						var a2: Dictionary = w.form.get("angriffe", {}).get(hn2, {})
-						if hn2 in ["*", "wehr", "frei", "seit", "frei_seit"] or (a2.get("spitze", []) as Array).is_empty():
+						if hn2 in ["*", "wehr", "frei", "seit", "frei_seit", "blick"] or (a2.get("spitze", []) as Array).is_empty():
 							continue
 						var wn := String((vd.get("wehr", {}) as Dictionary).get(hn2, ["", ""])[1])
 						var lg: Dictionary = h.form["wehr"][wn] if wn != "" else h.form
@@ -87,7 +87,7 @@ func _initialize() -> void:
 							d_fehl += 1
 							print("TK-DANEBEN %s > %s %d° %s %s: %s" % [art, ziel, g, hn2, ab, falsch])
 				e.abwehr_fest = {}
-				var gemessen: Array = vor.keys().filter(func(n: String) -> bool: return not n in ["*", "wehr", "frei", "seit", "frei_seit"])
+				var gemessen: Array = vor.keys().filter(func(n: String) -> bool: return not n in ["*", "wehr", "frei", "seit", "frei_seit", "blick"])
 				for hn: String in (gemessen if not gemessen.is_empty() else ["*"]):
 					var a: Dictionary = w.form.get("angriffe", {}).get(hn, {})
 					var biss: bool = bool(a.get("biss", false)) if not a.is_empty() else String(Ebene.bester(w)["name"]) == "Biss"
@@ -100,7 +100,7 @@ func _initialize() -> void:
 					var sp_form: Array = a.get("spitze", [])
 					if sp_form.is_empty():
 						continue     # Bewegung ohne Messung („*“): die Ebene rechnet mit einem Punkt auf mittlerer Höhe, kein Bild dazu
-					var sp: Array = Ebene.form_bei(sp_form, w.p + Vector2.from_angle(w.blick) * float(vor[hn][0]) + (vor.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO), w.blick)
+					var sp: Array = Ebene.form_bei(sp_form, w.p + Vector2.from_angle(w.blick) * float(vor[hn][0]) + (vor.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO), float(vor.get("blick", w.blick)))     # „blick“: der Sture zielt (ebene.gd wehr_am_platz)
 					var lk: float = Ebene.form_luecke(sp, leib)
 					faelle += 1
 					var gut: bool = lk <= -float(R["tief"]) + fein

@@ -539,6 +539,10 @@ func angriff(f: Figur, t: Figur) -> bool:
 		var w: Array = wege[f.id]
 		var v0 := vorstoss(f, t)
 		w[w.size() - 1]["vor"] = v0 if not v0.is_empty() else wehr_am_platz(f, t)
+		if (w[w.size() - 1]["vor"] as Dictionary).has("blick"):     # 438a Teil 2: der Sture zielt (wehr_am_platz)
+			f.blick = float(w[w.size() - 1]["vor"]["blick"])
+			if w[w.size() - 1].has("b"):
+				w[w.size() - 1]["b"] = f.blick
 	return ja
 
 
@@ -624,8 +628,22 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 ## 438a: wer nicht vorstößt (Untote, Krogg), schlägt von seinem Platz; die Ebene nennt trotzdem die Abwehrbewegung des Ziels, an der
 ## der Schlag beim Treffer vorbeikommt und die ihn beim Fehlschlag fängt: {"wehr": …, "frei": …} wie vorstoss, ohne Weiten
 func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
+	var nr0 := int(wehr_nr.get(t.id, 0))
 	var v := _vorstoss_in(f, t, blick, true)
 	var out := {}
+	# 438a Teil 2 (Skelett mit Speer: der Stoß auf Halshöhe ging 1 bis 7 cm am Hals vorbei, Schritte macht der Sture nicht): er zielt,
+	# dreht sich also um wenige Grad (arena.vorstoss.ziel_grad, der Reihe nach), bis die Spitze beim Treffer am Körper ist; „blick“
+	# nennt den neuen Blick, die Ebene und das Bild drehen ihn dorthin
+	if int(v.get("_offen", 0)) > 0:
+		var b0 := f.blick if is_nan(blick) else blick
+		for g: float in (W().get("vorstoss", {}).get("ziel_grad", []) as Array):
+			wehr_nr[t.id] = nr0
+			var v2 := _vorstoss_in(f, t, b0 + deg_to_rad(g), true)
+			if int(v2.get("_offen", 0)) == 0:
+				v = v2
+				out["blick"] = b0 + deg_to_rad(g)
+				break
+		wehr_nr[t.id] = nr0 + 1
 	for k: String in ["wehr", "frei"]:
 		if v.has(k):
 			out[k] = v[k]
@@ -746,6 +764,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 			gewaehlt.append(name)
 		gewaehlt.append(art_ab)
 		out[hn] = paar
+		if am_platz and hn != "*" and float(_stoss(f, fb, a, biss, R, lagen[String(gewaehlt[0])][0], lagen[String(gewaehlt[0])][1], t, kt, tb, false, max_m, fein)[1]) > -float(R["tief"]) + fein + GLEICH:
+			out["_offen"] = int(out.get("_offen", 0)) + 1     # vom Platz kommt die Spitze beim Treffer nicht an den Körper (wehr_am_platz zielt dann)
 		# 438a „daneben“ ohne Abwehr: das Ziel bleibt in seiner Haltung stehen, der Angriff endet „daneben“ vor ihm; -1, wenn die
 		# Spitze dabei im Körper stünde (der Angreifer steht schon zu nah): dann weicht das Ziel im Bild aus
 		var fr := _stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, true, max_m, fein)
@@ -1416,7 +1436,10 @@ func _schlag_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 		t = neu(ziel.id, ziel.side, _modell_key(ziel), Arena.punkt(mars, ziel), float(blicke.get(ziel.id, Arena.start_blick(mars, ziel))), [])
 	var b := (t.p - f.p).angle() if f.p.distance_to(t.p) > GLEICH else f.blick
 	var v1 := vorstoss(f, t, b)
-	return {"p": f.p, "b": b, "vor": v1 if not v1.is_empty() else wehr_am_platz(f, t, b)}
+	if v1.is_empty():
+		v1 = wehr_am_platz(f, t, b)
+		b = float(v1.get("blick", b))     # 438a Teil 2: der Sture zielt
+	return {"p": f.p, "b": b, "vor": v1}
 
 
 func _modell_key(x: Variant) -> String:
