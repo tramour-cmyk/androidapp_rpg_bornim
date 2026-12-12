@@ -18,7 +18,8 @@ for t in $TAGS; do
   else nochmal gh release download $t -R $R -D $K/anhang/$t --skip-existing; fi
 done
 if [ -d $K/anhang ]; then
-  find $K/anhang -name '*.zip' | while read -r z; do [ -d "${z%.zip}" ] || unzip -q -o "$z" -d "${z%.zip}"; done
+  # Cäsar 12.12.: die festen CC0-Pakete (Version cc0) packt cc0_laden.sh nach ~/cc0 aus, nicht hier
+  find $K/anhang -path $K/anhang/cc0 -prune -o -name '*.zip' -print | while read -r z; do [ -d "${z%.zip}" ] || unzip -q -o "$z" -d "${z%.zip}"; done
   # Sokrates 26.10.: Protofactor liefert .rar (Ratte, Version stufe1); 7z, sonst bsdtar oder unrar; ein Archiv, das keiner oeffnet, meldet sich.
   # Lauf 82: GiantRat.4.14.rar liess 7z abstuerzen, bsdtar scheiterte, unrar fehlt: zuerst unar (RAR5), auf dem Runner nachinstalliert
   if [ -n "$(find $K/anhang -name '*.rar' | head -1)" ] && ! { command -v unar && command -v unrar; } > /dev/null && command -v sudo > /dev/null; then
