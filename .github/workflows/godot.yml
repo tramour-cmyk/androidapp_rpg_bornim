@@ -278,7 +278,7 @@ jobs:
         run: |
           # 376 Gwennas Haus aus dem Dorfbausatz, 348.6 Naturbausatz (dorf.py dinge_mehr), 399.5 Moebelbausatz (raum.py): alle sechs
           # Pakete in einem Aufruf. Cäsar 12.12. (Lauf 48968537940): feste Fassungen aus dem Kaufrepo (Version cc0), nicht frisch von itch;
-          # Quaternius hatte die Kleidung am 11.12. erneuert. Ohne Kaufrepo (Fork) itch mit Warnung.
+          # Quaternius hatte die Kleidung am 11.12. erneuert. Ohne Kaufrepo (Fork, kein KAUF_TOKEN) fehlen die Zips: Ende 1, nichts aus dem Netz.
           CC0_FEST=${KAUF:-/kein}/anhang/cc0 bash tools/blender348/v3/cc0_laden.sh ~/cc0
       - name: Modelle bauen (Held, Dorf)
         if: env.KAUF_ALLES != 'treffer'
