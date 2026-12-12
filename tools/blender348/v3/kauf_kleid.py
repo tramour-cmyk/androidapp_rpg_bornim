@@ -229,26 +229,37 @@ for i, v in enumerate(VB1):
     if c is not None: D[i] = np.array(c) - v
 # glaetten ueber die Nachbarn im Raum (die Koerperteile sind getrennte Netze)
 # Zacharias: mit ACHSEL_NAHT glaetten und uebertragen Rumpf und Arm je fuer sich (sonst mischt der haengende Arm das Feld der Flanke weg)
-_seiten = [(np.ones(len(VB1), bool), np.ones(len(VK1), bool))] if _fbvh is None else \
-    [(_barm == k_, (WK[:, _rarm].sum(1) > 0.5) == k_) for k_ in (True, False)]
-VK2 = np.empty_like(VK1)
-for _bm_, _km_ in _seiten:
-    _bi = np.where(_bm_)[0]
-    if not len(_bi): VK2[_km_] = VK1[_km_]; continue
+# Zacharias 12.12. (durchstich_1631: Lagen am selben Ort fielen je nach Gewicht auf verschiedene Seiten und stachen durcheinander):
+# getrennt nur Hemd, Aermel, Robe (chain, sleeves, robe; ohne Aermel stach das Hemd bei Lyra/Liska durch), gemischt nach Armanteil; alle anderen Teile wie vorher ein Feld
+D0 = D.copy()
+def _feld(bmaske, kmaske):
+    # Feld der Koerperecken bmaske geglaettet, uebertragen auf die Kleidungsecken kmaske; Rueckgabe Verschiebung je Kleidungsecke
+    aus = np.zeros((len(VK1), 3))
+    _bi = np.where(bmaske)[0]
+    if not len(_bi) or not kmaske.any(): return aus
     kdb = KDTree(len(_bi))
-    for k_, i in enumerate(_bi): kdb.insert(Vector(VB1[i]), int(i))
+    for i in _bi: kdb.insert(Vector(VB1[i]), int(i))
     kdb.balance()
+    D = D0.copy()
     for _ in range(3):
         D2 = D.copy()
         for i in _bi:
             nb = [j for _, j, _ in kdb.find_n(Vector(VB1[i]), 12)]
             D2[i] = D[nb].mean(0)
         D = D2
-    for i in np.where(_km_)[0]:
-        v = VK1[i]
-        nb = kdb.find_n(Vector(v), 8)
+    for i in np.where(kmaske)[0]:
+        nb = kdb.find_n(Vector(VK1[i]), 8)
         w = np.array([1.0 / max(d, 0.005) ** 2 for _, _, d in nb]); j = [j for _, j, _ in nb]
-        VK2[i] = v + (w[:, None] * D[j]).sum(0) / w.sum()
+        aus[i] = (w[:, None] * D[j]).sum(0) / w.sum()
+    return aus
+_alle_b = np.ones(len(VB1), bool)
+if _fbvh is None:
+    VK2 = VK1 + _feld(_alle_b, np.ones(len(VK1), bool))
+else:
+    _hemd = np.isin(tl[ist_kleid], [TEILNAMEN.index(t) for t in os.environ.get('ACHSEL_TEILE', 'chain,sleeves,robe').split(',') if t in TEILNAMEN])
+    _ka_ = np.clip(WK[:, _rarm].sum(1), 0.0, 1.0)
+    VK2 = VK1 + _feld(_alle_b, ~_hemd) + _ka_[:, None] * _feld(_barm, _hemd) + (1.0 - _ka_)[:, None] * _feld(~_barm, _hemd)
+    print('ACHSEL FELD Hemd getrennt', int(_hemd.sum()), 'Ecken, uebrige', int((~_hemd).sum()))
 
 # Helfer 20:2x (Kragen verdeckt Kinn und Mund, Kinn sticht durch): unser Kettenkragen reicht am Kaufkopf 2-3 cm ueber das Kinn,
 # Schritt 7 drueckte dann das Kinn hinter den Kragen. Vorn (zum Kinn hin) weich unter die Kinnunterkante, hinten bleibt er hoch
@@ -294,7 +305,7 @@ _noetig = {}
 # Zacharias: wie beim Feld (oben) schiebt der haengende Kaufarm Rumpfkleidung nicht nach aussen (ACHSEL_NAHT=1, je groesstes Gewicht)
 _karm = WK[:, _rarm].sum(1) > 0.5 if _fbvh else None
 for i, v in enumerate(VK2):
-    c, nrm, _, _ = (_fbvh[bool(_karm[i])] if _fbvh else qbvh).find_nearest(Vector(v))
+    c, nrm, _, _ = (_fbvh[bool(_karm[i])] if _fbvh and _hemd[i] else qbvh).find_nearest(Vector(v))   # 12.12.: nur Hemd, Aermel, Robe getrennt (wie Feld)
     if c is None: continue
     a = (Vector(v) - c).dot(nrm)
     if a < RAND:
