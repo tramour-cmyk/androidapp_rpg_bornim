@@ -3748,6 +3748,7 @@ func strike(other, e: Dictionary) -> int:
 	if ausgeholt() and (spell_oder_fern(e) or kauf or not kann_ausholen()):
 		ausholen(false)     # 1000: nur der Axthieb (_hieb) schlägt aus der gehaltenen Lage
 	angriff_von = Vector3.INF
+	biss_vorstoss_gegen = null
 	angriff_ziel = other     # 1589.4: wen er angreift (wege_15894: geradewegs heran)
 	var spell: bool = e.spell != null
 	var ranged: bool = fighter.ranged()
@@ -4049,6 +4050,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 	tween = create_tween()
 	angriff_ziel = other
 	angriff_von = Vector3.INF
+	biss_vorstoss_gegen = null
 	var t := 0.0
 	var auf := -1.0
 	var t_anlauf := -1.0
@@ -4322,6 +4324,7 @@ var _arme_aus_wehr := false     # 438a: knocked_down hält beide Arme schon in d
 var _wehr_name := ""     # 438a: die zuletzt von der Ebene genannte Abwehr dieser Figur
 var vorstoss_ab_ms := -1     # 438a: so lange nach dem Aufruf von strike beginnt der Vorstoß des letzten Angriffs (-1 ohne Angabe)
 var fehl_art := ""     # 438a: Ausgang des letzten Fehlschlags nach der Regel (Meldung „fehl“: daneben, Schild, Waffe, Ausweichen)
+var biss_vorstoss_gegen = null     # das Ziel, solange diese Figur im Vorstoß ihres Bisses ist; sonst null
 var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie die Ebene sie nennt ([Treffer, daneben]); leer ohne Angabe
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
@@ -4393,6 +4396,10 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
 	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
 	var t_hin_s := 0.0
+	# Chef 12.12., 22:50 (im Biss darf die Körpermitte in den Umriss des Ziels): solange der Beißer in seinem Vorstoß ist, nennt er
+	# sein Ziel (tests/wege_15894.gd nimmt genau das von „durch“ aus)
+	var im_biss: bool = bite.has(nm) and vor.length() > 0.02
+	tween.tween_callback(func() -> void: biss_vorstoss_gegen = other if im_biss else null)
 	if schritte:
 		var yv := atan2(vor.x, vor.z)
 		t_hin_s = float(_ebene_weg(von, yv, [von + vor], false, yv)[0])
@@ -4419,6 +4426,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		bl = t_hin + t_zur
 	else:
 		tween.tween_interval(bl)
+	tween.tween_callback(func() -> void: biss_vorstoss_gegen = null)
 	return [bl, auf]
 
 
