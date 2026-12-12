@@ -10,6 +10,7 @@ extends "res://tests/durchstich_1631.gd"
 
 var bilder := 4
 const SZELLE := 0.02
+const TIEF_WEIT := 0.10
 var summe := {}
 var ruhe_je := {}
 var nur_ruhe := false
@@ -216,11 +217,12 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 	for c in sk.get_children():
 		if c is HeldFigur.Haltung: haltung = c
 	ap.speed_scale = 0.0
-	var su := {"hoehe": snappedf(hoehe, 0.001), "ecken": V0.size(), "durch_max": 0, "durch_bew": "", "durch_sum": 0, "zug_max": 0, "zug_bew": "", "bew": bewegungen.size(), "starr": {}, "wo": {}}
+	var su := {"hoehe": snappedf(hoehe, 0.001), "ecken": V0.size(), "durch_max": 0, "durch_bew": "", "durch_sum": 0, "zug_max": 0, "zug_bew": "", "bew": bewegungen.size(), "starr": {}, "wo": {}, "paare": {}, "tief_sum": 0, "tief_cm": 0.0}
 	for bew in bewegungen:
 		if not ap.has_animation(bew): continue
 		var an := ap.get_animation(bew)
 		var durch := 0; var zug := 0; var wo := {}
+		var tief_n := 0; var tief_m := 0.0   # Prüfer 12.12.: Durchstiche tiefer als DURCH_WEIT (3 cm) bis TIEF_WEIT mitmessen
 		var st_zeile := {}
 		for b in bilder:
 			var t := an.length * float(b) / float(bilder)
@@ -244,18 +246,25 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 			var N: PackedVector3Array = lage[1]
 			var gitter := _gitter(V, netz["tri"])
 			var rand := _rand_gitter(V, netz["rand"])
-			var n := 0
+			var n := 0; var nt := 0; var tm := 0.0
 			var wo_b := {}
 			for i in deckt:
 				var l: int = deckt[i]
 				var h := _strahl(V, netz, gitter, V[i] - N[i] * 0.001, -N[i], DURCH_WEIT, l, true)
-				if h[0] < 0 or h[2] < DURCH_MIN: continue
+				if h[0] < 0:
+					var h2 := _strahl(V, netz, gitter, V[i] - N[i] * 0.001, -N[i], TIEF_WEIT, l, true)
+					if h2[0] >= 0 and not _nah_rand(rand, V, h2[3], l):
+						nt += 1; tm = maxf(tm, float(h2[2]))
+					continue
+				if h[2] < DURCH_MIN: continue
 				if _nah_rand(rand, V, h[3], l): continue
 				n += 1
 				var k := "%s>%s" % [netz["lname"][netz["lage"][i]], netz["lname"][l]]
 				wo_b[k] = wo_b.get(k, 0) + 1
 			if n > durch:
 				durch = n; wo = wo_b
+			if nt > tief_n: tief_n = nt
+			tief_m = maxf(tief_m, tm)
 			zug = maxi(zug, _zug(V, netz["tri"], laengen))
 			# starre Teile: Ecken von Körper/Kleid im Raum des Teils; innen = ungerade Zahl von Wänden des Teils über der Ecke
 			# (entlang seiner dünnen Achse), Tiefe und Spalt = Abstand zur nächsten Wand entlang dieser Achse
@@ -271,7 +280,7 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 				var sg: Dictionary = s[3]
 				var sv: PackedVector3Array = s[4]
 				# je Ecke im Umriss des Teils: Abstand unter der untersten (dm) und über der obersten Wand (dp), m; beide negativ = zwischen den Wänden
-				var dm := PackedFloat32Array(); var dp := PackedFloat32Array()
+				var dm := PackedFloat32Array(); var dp := PackedFloat32Array(); var di := PackedInt32Array()
 				var in_hand: bool = not String(s[0]).begins_with("Ruecken")
 				for i in V.size():
 					if in_hand and hand_lage.has(netz["lage"][i]): continue   # die Faust um den Griff zählt nicht
@@ -291,13 +300,13 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 						var h: float = u * A[ax] + w * B[ax] + (1.0 - u - w) * C[ax]
 						hmin = minf(hmin, h); hmax = maxf(hmax, h)
 					if hmin == INF: continue
-					dm.append((hmin - p[ax]) * skal); dp.append((p[ax] - hmax) * skal)
+					dm.append((hmin - p[ax]) * skal); dp.append((p[ax] - hmax) * skal); di.append(i)
 				# Körperseite: wo mehr Ecken außerhalb liegen
 				var n_m := 0; var n_p := 0
 				for j in dm.size():
 					if dm[j] > 0.0: n_m += 1
 					elif dp[j] > 0.0: n_p += 1
-				var innen := 0; var tief := 0.0; var spalt := INF
+				var innen := 0; var tief := 0.0; var spalt := INF; var von := {}
 				for j in dm.size():
 					var nah: float = dm[j] if n_m >= n_p else dp[j]     # Abstand vor der körpernahen Wand (negativ: dahinter)
 					var fern: float = dp[j] if n_m >= n_p else dm[j]    # hinter der fernen Wand (positiv: ganz durch)
@@ -307,9 +316,12 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 						# Klingenebene (Bein hinter dem hängenden Schwert) mit im Teil
 						if fern < 0.0:
 							innen += 1; tief = maxf(tief, minf(-nah, -fern))
+							var q := _netzname(netz["lname"][netz["lage"][di[j]]]); von[q] = int(von.get(q, 0)) + 1
 					elif fern < 0.10:
 						innen += 1; tief = maxf(tief, -nah)
-				var z: Dictionary = st_zeile.get(s[0], {"innen": 0, "tief": 0.0, "spalt_min": INF, "spalt_max": 0.0})
+						var q := _netzname(netz["lname"][netz["lage"][di[j]]]); von[q] = int(von.get(q, 0)) + 1
+				var z: Dictionary = st_zeile.get(s[0], {"innen": 0, "tief": 0.0, "spalt_min": INF, "spalt_max": 0.0, "von": {}})
+				if innen > z["innen"]: z["von"] = von
 				z["innen"] = maxi(z["innen"], innen); z["tief"] = maxf(z["tief"], tief)
 				if spalt < INF:
 					z["spalt_min"] = minf(z["spalt_min"], spalt); z["spalt_max"] = maxf(z["spalt_max"], spalt)
@@ -319,7 +331,10 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 		var st_txt := []
 		for k in st_zeile:
 			var z: Dictionary = st_zeile[k]
-			st_txt.append("%s innen %d tief %.1f cm Spalt %.1f–%.1f cm" % [k, z["innen"], z["tief"] * 100.0, (z["spalt_min"] if z["spalt_min"] < INF else -0.01) * 100.0, z["spalt_max"] * 100.0])
+			var vk: Array = z["von"].keys()
+			vk.sort_custom(func(x, y): return z["von"][x] > z["von"][y])
+			st_txt.append("%s innen %d tief %.1f cm Spalt %.1f–%.1f cm von [%s]" % [k, z["innen"], z["tief"] * 100.0, (z["spalt_min"] if z["spalt_min"] < INF else -0.01) * 100.0, z["spalt_max"] * 100.0,
+				", ".join(vk.slice(0, 4).map(func(x): return "%s %d" % [x, z["von"][x]]))])
 			var g: Dictionary = su["starr"].get(k, {"innen_max": 0, "innen_bew": "", "tief_max": 0.0, "spalt_max": 0.0, "spalt_bew": "", "bew_innen": 0})
 			if z["innen"] > g["innen_max"]:
 				g["innen_max"] = z["innen"]; g["innen_bew"] = bew
@@ -328,8 +343,12 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 				g["spalt_max"] = snappedf(z["spalt_max"] * 100.0, 0.1); g["spalt_bew"] = bew
 			if z["innen"] > 0: g["bew_innen"] += 1
 			su["starr"][k] = g
-		print("PASS %s %s: durch %d, Zug %d | %s | %s" % [name, bew, durch, zug, ", ".join(oben.slice(0, 3).map(func(x): return "%s: %d" % [x, wo[x]])), "; ".join(st_txt)])
+		print("PASS %s %s: durch %d, tiefer %d (bis %.1f cm), Zug %d | %s | %s" % [name, bew, durch, tief_n, tief_m * 100.0, zug, ", ".join(oben.slice(0, 3).map(func(x): return "%s: %d" % [x, wo[x]])), "; ".join(st_txt)])
 		su["durch_sum"] += durch
+		su["tief_sum"] += tief_n; su["tief_cm"] = snappedf(maxf(su["tief_cm"], tief_m * 100.0), 0.1)
+		for k in wo:   # je Paar (Netzname ohne Stücknummer), Summe über alle Bewegungen: das Hauptmaß
+			var kk := " > ".join(Array(String(k).split(">")).map(func(x): return _netzname(x)))
+			su["paare"][kk] = int(su["paare"].get(kk, 0)) + int(wo[k])
 		if durch > su["durch_max"]:
 			su["durch_max"] = durch; su["durch_bew"] = bew
 		if zug > su["zug_max"]:

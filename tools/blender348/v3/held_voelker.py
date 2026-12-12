@@ -218,7 +218,7 @@ def baue(volk, k, g, e, hk, ziel):
         arm, netze, alle, probe, namen = _vorbereiten(volk, p, frau, hk)
         Rl, alt = lose_merken(arm, netze + probe)
         VO.knochen_formen(arm, netze + probe, e)
-        if volk != 'ork': lose_nachziehen(arm, netze + probe, e, Rl, alt)
+        if volk != 'ork' and os.environ.get('LOSE_AUS') != '1': lose_nachziehen(arm, netze + probe, e, Rl, alt)   # LOSE_AUS: Messprobe Berta 12.12.
         m = VT.messen(arm, netze)
         if runden == 1: break
         f = h_soll / m['h']
@@ -241,7 +241,7 @@ def baue(volk, k, g, e, hk, ziel):
             arm, netze, alle, probe, namen = _vorbereiten(volk, p, frau, hk)
             Rl, alt = lose_merken(arm, netze + probe)
             VO.knochen_formen(arm, netze + probe, e)
-            if volk != 'ork': lose_nachziehen(arm, netze + probe, e, Rl, alt)
+            if volk != 'ork' and os.environ.get('LOSE_AUS') != '1': lose_nachziehen(arm, netze + probe, e, Rl, alt)   # LOSE_AUS: Messprobe Berta 12.12.
             m = VT.messen(arm, netze)
             break
         if 'kopf' in z: e['kopf'] = min(max(e['kopf'] * (z['kopf'] / max(m['kopf'], 1e-3)) ** 1.15, 0.6), 2.2)
