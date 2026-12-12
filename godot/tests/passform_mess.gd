@@ -4,13 +4,15 @@
 # starre Teile (Rückenschild, Waffe: Netze ohne Hautbindung): Ecken von Körper/Kleid im Teil (innen, Tiefe cm) und kleinster Abstand der übrigen zur Wand des Teils (Spalt, cm), je entlang der dünnen Achse des Teils.
 # Run: godot --headless --path godot -s res://tests/passform_mess.gd -- [--volk=HUMAN,DWARF,HALFLING,HALF_ORC,ELF]
 #   [--statur=schlank,normal,kraeftig] [--g=m,w] [--herkunft=Wanderer] [--stuecke=hood,chain_mail,cloak,shield] [--bew=<Anfang>,…]
-#   [--bilder=4] [--mix=0.5 (Statur-Schlüssel anteilig, Reglerwert zwischen normal und Rand)] [--ohne=HEAD,CLOAK (Plätze leer)]
+#   [--dehnung=1 (nur Ruhelage: Netzmaße, Dehnung jeder Figur gegen die erste)] [--bilder=4] [--mix=0.5 (Statur-Schlüssel anteilig, Reglerwert zwischen normal und Rand)] [--ohne=HEAD,CLOAK (Plätze leer)]
 # Ausgabe: je Figur und Bewegung eine Zeile PASS …; am Ende PASSSUMME je Figur (JSON).
 extends "res://tests/durchstich_1631.gd"
 
 var bilder := 4
 const SZELLE := 0.02
 var summe := {}
+var ruhe_je := {}
+var nur_ruhe := false
 
 func _arg(n: String, vor: String) -> String:
 	for a in OS.get_cmdline_user_args():
@@ -30,6 +32,7 @@ func _lauf() -> void:
 	var bew_nur := Array(_arg("bew", "").split(",", false))
 	var mix := float(_arg("mix", "1.0"))
 	bilder = int(_arg("bilder", "4"))
+	nur_ruhe = _arg("dehnung", "") != ""   # --dehnung=1: nur Ruhelage, Netzmaße und Dehnung jeder Figur gegen die erste
 	var platz := {"hood": "HEAD", "chain_mail": "CHEST", "cloak": "CLOAK", "shield": "OFF_HAND"}
 	for volk in voelker:
 		for g in gs:
@@ -61,8 +64,68 @@ func _lauf() -> void:
 						if bew_nur.is_empty() or bew_nur.any(func(x): return String(b).begins_with(x)): bew.append(String(b))
 				bew.sort()
 				await _mess(name, m, bew)
+	if nur_ruhe and ruhe_je.size() > 1:
+		var erste: String = ruhe_je.keys()[0]
+		for n in ruhe_je.keys().slice(1): _dehnung(ruhe_je[erste], ruhe_je[n], erste, n)
 	print("PASSSUMME " + JSON.stringify(summe))
 	quit(0)
+
+# je Netz (Name der Lage ohne Stücknummer) in der Ruhelage: Breite x, Höhe y (von–bis), Tiefe z (von–bis), m
+func _netzname(l: String) -> String:
+	return l.get_slice("#", 0).get_slice(".", 0)
+
+func _netzmasse(netz: Dictionary, V: PackedVector3Array) -> Array:
+	var lo := {}; var hi := {}
+	for i in V.size():
+		var n := _netzname(netz["lname"][netz["lage"][i]])
+		if not lo.has(n):
+			lo[n] = V[i]; hi[n] = V[i]
+		else:
+			lo[n] = (lo[n] as Vector3).min(V[i]); hi[n] = (hi[n] as Vector3).max(V[i])
+	var aus := []
+	for n in lo:
+		aus.append("%s: breit %.3f, y %.3f–%.3f, z %.3f–%.3f" % [n, hi[n].x - lo[n].x, lo[n].y, hi[n].y, lo[n].z, hi[n].z])
+	return aus
+
+# Dehnung je Netz zwischen zwei Figuren mit gleichen Netzen (Ruhelage): je Dreieck die Streckung längs der größten und der kleinsten
+# Richtung (Wurzeln der Eigenwerte von g⁻¹G aus den Kanten), Median je Netz. 1,00/1,00 = unverändert; s_groß/s_klein = Verzerrung
+func _dehnung(a: Array, b: Array, na: String, nb: String) -> void:
+	var netz: Dictionary = a[0]; var Va: PackedVector3Array = a[1]; var Vb: PackedVector3Array = b[1]
+	var nb_netz: Dictionary = b[0]
+	if Va.size() != Vb.size() or netz["tri"].size() != nb_netz["tri"].size():
+		# gleiche Netze suchen: nach Namen und Eckenzahl
+		pass
+	var je_a := {}; var je_b := {}
+	for x in [[netz, je_a], [nb_netz, je_b]]:
+		var tri: PackedInt32Array = x[0]["tri"]
+		for t in range(0, tri.size(), 3):
+			var n := _netzname(x[0]["lname"][x[0]["lage"][tri[t]]])
+			if not x[1].has(n): x[1][n] = PackedInt32Array()
+			x[1][n].append(t)
+	for n in je_a:
+		if not je_b.has(n) or je_a[n].size() != je_b[n].size(): continue
+		var gross := []; var klein := []
+		var ta: PackedInt32Array = netz["tri"]; var tb: PackedInt32Array = nb_netz["tri"]
+		for j in je_a[n].size():
+			var i := int(je_a[n][j]); var k := int(je_b[n][j])
+			var e1 := Va[ta[i + 1]] - Va[ta[i]]; var e2 := Va[ta[i + 2]] - Va[ta[i]]
+			var f1 := Vb[tb[k + 1]] - Vb[tb[k]]; var f2 := Vb[tb[k + 2]] - Vb[tb[k]]
+			var g11 := e1.dot(e1); var g12 := e1.dot(e2); var g22 := e2.dot(e2)
+			var det := g11 * g22 - g12 * g12
+			if det < 1e-16: continue
+			var h11 := f1.dot(f1); var h12 := f1.dot(f2); var h22 := f2.dot(f2)
+			# M = g⁻¹ H
+			var m11 := (g22 * h11 - g12 * h12) / det; var m12 := (g22 * h12 - g12 * h22) / det
+			var m21 := (-g12 * h11 + g11 * h12) / det; var m22 := (-g12 * h12 + g11 * h22) / det
+			var sp := m11 + m22; var dt := m11 * m22 - m12 * m21
+			var w := sqrt(maxf(0.0, sp * sp * 0.25 - dt))
+			gross.append(sqrt(maxf(0.0, sp * 0.5 + w))); klein.append(sqrt(maxf(0.0, sp * 0.5 - w)))
+		if gross.is_empty(): continue
+		gross.sort(); klein.sort()
+		var verz := []
+		for j in gross.size(): verz.append(0.0)
+		print("PASSDEHNUNG %s -> %s %s: %d Dreiecke, Median groß %.2f klein %.2f (Verhältnis %.2f), 90 %% groß %.2f, 10 %% klein %.2f" % [na, nb, n, gross.size(),
+			gross[gross.size() / 2], klein[klein.size() / 2], gross[gross.size() / 2] / maxf(klein[klein.size() / 2], 1e-6), gross[int(gross.size() * 0.9)], klein[int(klein.size() * 0.1)]])
 
 # starre Teile: sichtbare Netze ohne Hautbindung unter der Figur -> [Name, Knoten, AABB im eigenen Raum]
 func _starre(m: Node3D) -> Array:
@@ -127,6 +190,12 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 	for li in netz["lname"].size():
 		if "HAND" in String(netz["lname"][li]).to_upper(): hand_lage[li] = true
 	print("PASSFIGUR %s: Höhe %.3f m, %d Ecken, davon %d bedeckt, Lagen %d, starr %s" % [name, hoehe, V0.size(), deckt.size(), netz["lname"].size(), ", ".join(starr.map(func(x): return x[0]))])
+	for z in _netzmasse(netz, V0): print("PASSNETZ %s %s" % [name, z])
+	ruhe_je[name] = [netz, V0]
+	if nur_ruhe:
+		m.queue_free()
+		await process_frame
+		return
 	sk.skeleton_updated.connect(_nach_update.bind(sk))
 	var haltung: Node = null
 	for c in sk.get_children():
