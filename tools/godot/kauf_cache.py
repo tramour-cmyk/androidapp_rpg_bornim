@@ -262,6 +262,10 @@ def _liste_eingaben(block):
     caches = [json.dumps(s.get('with', {}), sort_keys=True) for s in _schritte() if 'actions/cache' in str(s.get('uses', ''))
               and str(s.get('with', {}).get('path', '')) in ('bl', '~/cc0')]
     z.append('caches %s' % hashlib.sha256('\n'.join(caches).encode()).hexdigest()[:16])
+    # Cäsar 12.12. (gegengeprüft, Chef 12.12., 18:17): jeder Block liest ~/cc0 (figur und leute über geruest.py die UAL, dorf die
+    # Bausätze, klassen die Kleidung, kampf grak/goblin); die festen Pakete und ihr Lader gehen mit ihrem Inhalt in die Kennung
+    for f in (BL + '/v3/cc0_fest.txt', BL + '/v3/cc0_laden.sh'):
+        z.append('%s %s' % (f, hashlib.sha256(open(os.path.join(REPO, f), 'rb').read()).hexdigest()[:16]))
     if b.get('leute_ids'):
         z.append('leute-ids %s' % hashlib.sha256(' '.join(leute_ids()).encode()).hexdigest()[:16])
     if b['karten']:
