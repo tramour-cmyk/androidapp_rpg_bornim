@@ -2750,6 +2750,8 @@ func _draw_blood() -> void:
 		if p >= 1.0:
 			bleeding = {}
 		return
+	if bool(bleeding.get("ohne_bild", false)):     # 438a: der Biss zeigt sein Blut als Effekt am Körper (kampfort._fx_biss)
+		return
 	var on = k.figures[bleeding.on]
 	var to := _foot(on)
 	var from := _foot(k.figures[bleeding.by]) if k.figures.has(bleeding.by) else to

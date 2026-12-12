@@ -1783,6 +1783,9 @@ func _play_say(e: Dictionary) -> void:
 					(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF)     # 2071: das Zittern nie zum Angreifer
 		elif target == id and _missed(e) and across and _fehl_art(actor) == "daneben":
 			# 438a (Chef 11.12., 10:56): daneben ohne Abwehr, das Ziel bleibt stehen, der Angriff endet vor ihm (ebene.gd vorstoss „frei“)
+			# Teil 2 (Sokrates 13.12., 00:00): schnappt ein Tier daneben, nimmt der Held den Oberkörper kurz zurück
+			if figures.has(actor) and figures[actor].anim != null and figures[actor].anim.has_animation("Biss") and figures[id].fighter.monster == null:
+				figures[id].nimmt_zurueck(lands, figures[actor].global_position)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: daneben, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across and figures[id].blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":     # 949: perfekter Ring weicht aus; 438a: wer nach der Regel ausweicht, pariert nicht
@@ -1816,6 +1819,9 @@ func _play_say(e: Dictionary) -> void:
 		if biss:
 			_blut_bei_kontakt(actor, target, lands, func():
 				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, "")
+				# Film 25: die gemalten runden Tropfen lagen als Scheiben über Held und Söldnerin; mit dem Effekt am Körper bleiben sie weg
+				if TrefferFx.aktiv() and TrefferFx.fuer_anlass("biss") != "" and TrefferFx.szene(TrefferFx.fuer_anlass("biss")) != null:
+					ui.bleeding["ohne_bild"] = true
 				_fx_biss(actor, target, true, bool(e.get("streif", false))))     # endet der Biss am Schild: kein Effekt (der der Parade leuchtet dort golden über die halbe Szene, Probebild 11.12.)
 		get_tree().create_timer(lands / 1000.0).timeout.connect(func():
 			var blutet: bool = wound and not biss
@@ -2011,12 +2017,34 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false
 			ort = to_local(kp)
 		# Film 24 (zwei Prüfer: das Blut saß im Bild an der Schnauze des Wolfs, der gelbe Stern des Streifers las sich als Abwehr): das
 		# Blut spritzt vom Angreifer weg über den Gebissenen; Zähne schlagen keine Funken, der Streifer zeigt nur Blut
-		TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, ort, hoehe, -richt)
+		# Film 25 (zwei Prüfer: das Blut hing an der Schnauze, als der Held schon fiel; flache rote Scheiben): der Effekt des Bisses hängt
+		# am Gebissenen und geht mit ihm; ohne eigenen Eintrag (fx.anlass.biss) wie bisher
+		var bb := TrefferFx.fuer_anlass("biss")
+		if bb != "" and tf is Node3D:
+			# der Effekt bleibt Kind des Kampforts (im Baum der Figur zählte sein Netz in ihren Umriss) und folgt ihr Bild für Bild
+			var fx := TrefferFx.zeige(bb, self, ort, hoehe, -richt)
+			if fx != null:
+				_folge(fx, tf as Node3D, float(Figur.sturz_regel.get("blut_folgt_s", 0.0)))
+		else:
+			TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, ort, hoehe, -richt)
 		return
 	var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
 	if schild == null or not schild.visible:
 		return
 	TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, to_local(schild.global_position) - richt * 0.1, 1.8, -richt)
+
+
+
+## 438a: [fx] geht [dauer_s] lang mit [mit] mit (der Gebissene fällt, sein Blut bleibt an ihm)
+func _folge(fx: Node3D, mit: Node3D, dauer_s: float) -> void:
+	var ab: Vector3 = fx.global_position - mit.global_position
+	var t := 0.0
+	while t < dauer_s:
+		await get_tree().process_frame
+		if not is_instance_valid(fx) or not is_instance_valid(mit):
+			return
+		t += get_process_delta_time()
+		fx.global_position = mit.global_position + ab
 
 
 func _blut_bei_kontakt(actor: Variant, target: Variant, lands_ms: int, blut: Callable, sonst := Callable()) -> void:

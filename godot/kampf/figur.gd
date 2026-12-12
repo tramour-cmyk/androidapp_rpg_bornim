@@ -4392,6 +4392,29 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		if (not daneben or fehl_art == "daneben") and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
 			var s3: Vector3 = kampfort.ebene_welt(sv[nm]) - kampfort.ebene_welt(Vector2.ZERO)
 			vor += Vector3(s3.x, 0.0, s3.z)
+	# 438a Teil 2 (zwei Prüfer zu Film 24 und 25: „daneben“ nicht lesbar, der Beißer nickt nur; Sokrates 13.12., 00:00: „Der Angreifer
+	# schnappt sichtbar seitlich ins Leere“): beißt ein Tier nach der Regel daneben, schwenkt sein Modell im Biss zur Seite, am Ziel
+	# vorbei (nach der Seite seines seitlichen Versatzes der Ebene, sonst weg vom nächsten Dritten); sein Punkt und Blick bleiben
+	var schnapp_grad := 0.0
+	if daneben and fehl_art == "daneben" and bite.has(nm) and ebene_wehr.size() >= 3 and String(ebene_wehr[2]) == "daneben" and von != Vector3.INF:
+		var g2 := rotation.y if is_nan(gier) else gier
+		var rechts := Vector3(cos(g2), 0.0, -sin(g2))
+		var seite := 0.0
+		var gerade := Vector3(sin(g2), 0.0, cos(g2)) * vor.dot(Vector3(sin(g2), 0.0, cos(g2)))
+		if (vor - gerade).length() > 0.02:
+			seite = signf((vor - gerade).dot(rechts))
+		elif kampfort != null and "figures" in kampfort:
+			var nah := INF
+			for o in kampfort.figures.values():
+				if o == self or o == other or not o.visible:
+					continue
+				var d: Vector3 = o.position - other.position
+				if d.length() < nah:
+					nah = d.length()
+					seite = -signf(d.dot(rechts))
+		if seite == 0.0:
+			seite = 1.0
+		schnapp_grad = -seite * float((sturz_regel.get("daneben", {}) as Dictionary).get("schnapp_grad", 0.0))
 	var nm_a := nm
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
 	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
@@ -4416,7 +4439,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			ausholer.aus_sofort()
 			schlag_kommt = false
 		else:
-			_play(nm_a, 0.08))
+			_play(nm_a, 0.08)
+		if schnapp_grad != 0.0:
+			_schnappe_seitlich(schnapp_grad, maxf(auf - t_hin_s, 0.1)))
 	if schritte:
 		tween.tween_interval(bl)
 		bl += t_hin_s + float(_ebene_weg(von + vor, gy, [von], true, gy)[0])
@@ -4430,6 +4455,54 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		tween.tween_interval(bl)
 	tween.tween_callback(func() -> void: biss_vorstoss_gegen = null)
 	return [bl, auf]
+
+
+var _schnapp_tw: Tween
+var _neig_tw: Tween
+
+## 438a Teil 2: das Modell schwenkt bis zum Aufschlag um [grad] um die Hochachse (links +) und danach zurück
+func _schnappe_seitlich(grad: float, bis_s: float) -> void:
+	if model == null:
+		return
+	var d: Dictionary = sturz_regel.get("daneben", {})
+	if _schnapp_tw and _schnapp_tw.is_running():
+		_schnapp_tw.custom_step(100.0)
+	var b0: Basis = model.basis
+	var dreh := func(a: float) -> void:
+		if is_instance_valid(model):
+			model.basis = Basis(Vector3.UP, a) * b0
+	_schnapp_tw = create_tween()
+	_schnapp_tw.tween_method(dreh, 0.0, deg_to_rad(grad), bis_s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_schnapp_tw.tween_interval(float(d.get("halt_s", 0.1)))
+	_schnapp_tw.tween_method(dreh, deg_to_rad(grad), 0.0, float(d.get("zurueck_s", 0.3))).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## 438a Teil 2 (Sokrates 13.12., 00:00: „der Held nimmt den Oberkörper kurz zurück“): beißt ein Tier daneben, neigt sich das Ziel
+## kurz vor dem Aufschlag vom Angreifer ([von], Welt) weg und richtet sich wieder auf; es bleibt auf seinem Punkt
+func nimmt_zurueck(lands_ms: int, von: Vector3) -> void:
+	var d: Dictionary = sturz_regel.get("daneben", {})
+	var grad := float(d.get("neigen_grad", 0.0))
+	if grad <= 0.0 or model == null or von == Vector3.INF:
+		return
+	var hin := float(d.get("neigen_hin_s", 0.15))
+	await get_tree().create_timer(maxf(lands_ms / 1000.0 - hin, 0.0)).timeout
+	if liegt_lage != "" or down or not is_instance_valid(model):
+		return
+	var weg: Vector3 = (global_position - von) * Vector3(1, 0, 1)
+	if weg.length() < 0.01:
+		return
+	var lokal: Vector3 = global_transform.basis.orthonormalized().inverse() * weg.normalized()
+	var achse := Vector3.UP.cross(lokal).normalized()
+	if _neig_tw and _neig_tw.is_running():
+		_neig_tw.custom_step(100.0)
+	var b0: Basis = model.basis
+	var neig := func(a: float) -> void:
+		if is_instance_valid(model):
+			model.basis = Basis(achse, a) * b0
+	_neig_tw = create_tween()
+	_neig_tw.tween_method(neig, 0.0, deg_to_rad(grad), hin).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_neig_tw.tween_interval(float(d.get("halt_s", 0.1)))
+	_neig_tw.tween_method(neig, deg_to_rad(grad), 0.0, float(d.get("zurueck_s", 0.3))).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 const VORSTOSS_ZURUECK_S := 0.25
