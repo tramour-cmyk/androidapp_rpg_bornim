@@ -203,6 +203,16 @@ def _ork_koerper(arm, netze, alle, k, g, hk):
     return netze, alle, hb
 
 
+def _binden(volk, netze, hk):
+    # Dora 13.12. (Probe, sokrates/dora-auftrag.md): Kleid an den Menschenkoerper heften, bevor er zum Volk umgeformt wird; ersetzt
+    # lose_nachziehen. Ork: eigener Grundkoerper (Superheld), hier noch der alte Weg
+    if volk == 'ork' or not getattr(hk, 'BINDUNG', False): return None
+    import bindung as BD
+    ref = [o for o in netze if hk.bezug(o)]
+    kleid = [o for o in netze if o.type == 'MESH' and not hk.ist_koerper_netz(o)]
+    return BD.Bindung(ref, kleid) if ref and kleid else None
+
+
 def baue(volk, k, g, e, hk, ziel):
     """held_<k>.glb -> held_<VOLK>_<k>.glb; e: Einstellung der Knochen (None: wie volk_tracht.baue einmessen). Gibt (Eintrag, e) zurueck."""
     z = VO.ZIELE[volk]
@@ -216,9 +226,10 @@ def baue(volk, k, g, e, hk, ziel):
     beste = None
     for runde in range(runden):
         arm, netze, alle, probe, namen = _vorbereiten(volk, p, frau, hk)
+        bd = _binden(volk, netze, hk)
         Rl, alt = lose_merken(arm, netze + probe)
         VO.knochen_formen(arm, netze + probe, e)
-        if volk != 'ork' and os.environ.get('LOSE_AUS') != '1': lose_nachziehen(arm, netze + probe, e, Rl, alt)   # LOSE_AUS: Messprobe Berta 12.12.
+        if volk != 'ork' and os.environ.get('LOSE_AUS') != '1' and bd is None: lose_nachziehen(arm, netze + probe, e, Rl, alt)   # LOSE_AUS: Messprobe Berta 12.12.
         m = VT.messen(arm, netze)
         if runden == 1: break
         f = h_soll / m['h']
@@ -239,9 +250,10 @@ def baue(volk, k, g, e, hk, ziel):
         if runde == runden - 1:
             e = beste[1]
             arm, netze, alle, probe, namen = _vorbereiten(volk, p, frau, hk)
+            bd = _binden(volk, netze, hk)
             Rl, alt = lose_merken(arm, netze + probe)
             VO.knochen_formen(arm, netze + probe, e)
-            if volk != 'ork' and os.environ.get('LOSE_AUS') != '1': lose_nachziehen(arm, netze + probe, e, Rl, alt)   # LOSE_AUS: Messprobe Berta 12.12.
+            if volk != 'ork' and os.environ.get('LOSE_AUS') != '1' and bd is None: lose_nachziehen(arm, netze + probe, e, Rl, alt)   # LOSE_AUS: Messprobe Berta 12.12.
             m = VT.messen(arm, netze)
             break
         if 'kopf' in z: e['kopf'] = min(max(e['kopf'] * (z['kopf'] / max(m['kopf'], 1e-3)) ** 1.15, 0.6), 2.2)
@@ -249,6 +261,7 @@ def baue(volk, k, g, e, hk, ziel):
         if s_ziel: e['schulter'] = min(max(e['schulter'] * (s_ziel / (m['schulter'] * f)), 0.5), 2.2)
         VO.arm_stellen(e, m, a_soll)
     VO.auf_groesse(arm, alle, m['h'], m['sohle_figur'], h_soll)
+    if bd is not None: bd.anwenden([o for o in netze if hk.bezug(o)])   # Dora 13.12.: Kleid aus der Bindung auf den fertigen Volkskoerper
     G = _G(probe[0], namen)
     for x in probe: alle.remove(x); bpy.data.objects.remove(x)
     m2 = VT.messen(arm, netze)

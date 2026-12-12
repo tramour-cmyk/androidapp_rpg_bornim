@@ -570,6 +570,33 @@ def statur(arm, netze, nachbarn=12):
         print('STATUR', name, 'groesste Verschiebung %.1f cm' % (100 * float(np.linalg.norm(D, axis=1).max())))
 
 
+# Dora 13.12. (Probe Bindung, sokrates/dora-auftrag.md): BINDUNG=1 (Vorgabe im Zweig) rechnet die Statur nur am Koerper; die Kleidung
+# folgt ihm ueber die Bindung an den Bezugskoerper (bindung.py), statt mit eigenem statur()-Aufruf. BINDUNG=0: alter Weg (Vergleich).
+BINDUNG = os.environ.get('BINDUNG', '1') == '1'
+KOERPER_TEILE = ('Eye', 'Brow', 'Teeth', 'Tongue')   # zum Koerper, nicht zur Kleidung (Augen, Brauen)
+
+
+def ist_koerper_netz(o):
+    n = o.name.lower()
+    return 'regular' in n or 'superhero' in n or o.name.startswith('Leib_') or o.name.startswith(KOERPER_TEILE)
+
+
+def bezug(o):   # Flaechen, an die Kleidung geheftet wird: Kaufkopf und Leibstuecke (nicht Augen, Brauen)
+    n = o.name.lower()
+    return 'regular' in n or 'superhero' in n or o.name.startswith('Leib_')
+
+
+def statur_gebunden(arm, netze):
+    import bindung as BD
+    ms = [o for o in netze if o.type == 'MESH']
+    koerper = [o for o in ms if ist_koerper_netz(o)]
+    kleid = [o for o in ms if not ist_koerper_netz(o)]
+    statur(arm, koerper)
+    ref = [o for o in koerper if bezug(o)]
+    if not kleid or not ref: return
+    BD.Bindung(ref, kleid).anwenden(ref, formen_dazu=['statur_' + n for n in STATUR])
+
+
 def schlank(objs, gross=1024):
     # Godot liest nur das Farbbild (gebiet.gd male): Normalen-, Rauheits- und ORM-Bilder ab, Farbbilder hoechstens gross Punkte
     # (Zauberer mit allen Bildern in voller Groesse 49 MB)
@@ -733,7 +760,7 @@ def kaempfer(k, g, figur='', fuesse='', stiefel_bis=0.0, liste='trachten.json', 
     sch = None
     if held:   # 431h
         netze, sch = schrank(arm, netze, k, g, json.load(open(os.path.join(env['OUT'], 'teile.json'))))
-    statur(arm, netze)
+    statur_gebunden(arm, netze) if BINDUNG and held else statur(arm, netze)   # Dora 13.12.: Probe Bindung (nur der Held)
     schrank_fertig(netze, k, sch)
     vorrang_marke(netze, os.path.join(env['OUT'], 'teile.json'))
     if held: teil_ablegen(k, netze, arm)   # 431h Stufe 2: Kettenhemd, Robe fuer den Kleiderschrank
@@ -1294,7 +1321,8 @@ def schrank_datei(g):
         info[kenn] = {'platz': platz, 'netze': namen}
         print('SCHRANK', g, kenn, namen, sum(len(o.data.polygons) for o in ms), 'Flaechen')
     leiber = leib(arm, g)
-    statur(arm, teile + leiber)   # gleich geglaettet wie am Helden (Koerper und Kleidung gehen zusammen)
+    bd = schrank_binden(arm, teile, g) if BINDUNG else None   # Dora 13.12.: Probe Bindung statt eigenem statur()
+    if bd is None: statur(arm, teile + leiber)   # gleich geglaettet wie am Helden (Koerper und Kleidung gehen zusammen)
     dk = leib_deckung(leiber, teile, {kenn: v['netze'] for kenn, v in info.items()}, 'SCHRANK_' + g)
     for kenn, v in info.items():
         v['leib'] = sorted(set([lo for lo, ps in dk.items() if kenn in ps] + SCHRANK_DECKT.get(kenn, [])))
@@ -1307,7 +1335,59 @@ def schrank_datei(g):
         exportiere(p, [arm] + [o for o in teile if o.name in v['netze']], farbe=True, bild='JPEG')
         v['mb'] = round(os.path.getsize(p) / 1e6, 2); ges += v['mb']
     print('SCHRANK DATEIEN', g, len(info), 'Teile', round(ges, 2), 'MB', {k: v['mb'] for k, v in info.items()})
+    if bd is not None: schrank_voelker(bd, teile, info, g)
     return info
+
+
+# Dora 13.12. (Probe Bindung): Bezugskoerper des Schranks = Koerper der Wachtracht des Menschen (gleiches Kaufgeruest); die Teile werden
+# einmal an ihn geheftet und bekommen die Statur aus ihm, je Volk (Elf, Zwerg, Huegelvolk) im Bau fertig auf den Volkskoerper gesetzt
+# (schrank_<VOLK>_<G>_<TEIL>.glb, Skelett des Volkes); heldfigur.gd nimmt diese Datei statt der Knochenabbildung G.
+SCHRANK_BEZUG = 'WACHE'
+
+
+def _bezug_laden(p):
+    objs = QT.importiere(p)
+    a = next(o for o in objs if o.type == 'ARMATURE')
+    ref = sorted([o for o in objs if o.type == 'MESH' and bezug(o)], key=lambda o: o.name.split('.')[0])
+    return objs, a, ref
+
+
+def schrank_binden(arm, teile, g):
+    import bindung as BD
+    p = os.path.join(ZIEL, 'held_%s_%s.glb' % (SCHRANK_BEZUG, g))
+    if not os.path.exists(p): print('BINDUNG SCHRANK ohne Bezug', p); return None
+    objs, a, ref = _bezug_laden(p)
+    ab = max((a.matrix_world @ a.data.bones[b.name].head_local - arm.matrix_world @ b.head_local).length
+             for b in arm.data.bones if b.name in a.data.bones)
+    print('BINDUNG SCHRANK Bezug %s, Geruest weicht hoechstens %.2f mm ab' % (os.path.basename(p), 1000 * ab))
+    bd = BD.Bindung(ref, teile)
+    bd.anwenden(ref, formen_dazu=['statur_' + n for n in STATUR])
+    for o in objs: bpy.data.objects.remove(o)
+    return bd
+
+
+def schrank_voelker(bd, teile, info, g):
+    import held_voelker as HV
+    for kv in [HV.KENNUNG[v] for v in VOELKER if v != 'ork']:
+        p = os.path.join(ZIEL, 'held_%s_%s_%s.glb' % (kv, SCHRANK_BEZUG, g))
+        if not os.path.exists(p): print('BINDUNG SCHRANK ohne Volk', p); continue
+        objs, a, ref = _bezug_laden(p)
+        try:
+            bd.anwenden(ref)
+        except RuntimeError as x:
+            print('BINDUNG SCHRANK FEHLER', kv, g, x)
+            for o in objs: bpy.data.objects.remove(o)
+            continue
+        for o in teile:
+            mw = o.matrix_world.copy(); o.parent = a; o.matrix_world = mw
+            for m in o.modifiers:
+                if m.type == 'ARMATURE': m.object = a
+        for kenn, v in info.items():
+            exportiere(os.path.join(ZIEL, 'schrank_%s_%s_%s.glb' % (kv, g, kenn)), [a] + [o for o in teile if o.name in v['netze']],
+                       farbe=True, bild='JPEG')
+        print('BINDUNG SCHRANK', kv, g, len(info), 'Teile')
+        for o in teile: o.parent = None
+        for o in objs: bpy.data.objects.remove(o)
 
 
 def tracht(k, g, f):
@@ -1345,7 +1425,7 @@ def tracht(k, g, f):
     KO.toene_haut(haut, p, (1.0, 1.0, 1.0), 0.0, mat=lambda n: 'Regular' in n)   # glatt rasiert; Bart als Netz (haare.glb)
     schluessel([haut, augen] + brauen if augen else [haut] + brauen, p, augen)
     netze, sch = schrank(arm, netze, k, g)   # 431h
-    statur(arm, netze)
+    statur_gebunden(arm, netze) if BINDUNG else statur(arm, netze)   # Dora 13.12.: Probe Bindung
     schrank_fertig(netze, k, sch)
     exportiere(os.path.join(ZIEL, 'held_%s.glb' % k), [arm] + netze)
     return arm, netze

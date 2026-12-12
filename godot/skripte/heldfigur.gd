@@ -692,16 +692,20 @@ static func teil_von(base: String) -> Array:
 static func schrank_an(m: Node3D, g: String, fremd: Array, sch: Dictionary) -> void:
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 	if sk == null: return
+	# Dora 13.12. (Probe Bindung): Teil im Bau fertig auf den Volkskoerper gesetzt (schrank_<VOLK>_<G>_<TEIL>.bin), dann ohne G
+	var vk := String(lade_info().get("trachten", {}).get(String(m.get_meta("tracht", "")), {}).get("volk", ""))
 	for t in fremd:
 		var datei := "res://daten/schrank_%s_%s.bin" % [g, t]   # je Teil eine Datei, einmal je Spielstart geladen
+		var gebunden := vk != "" and FileAccess.file_exists("res://daten/schrank_%s_%s_%s.bin" % [vk, g, t])
+		if gebunden: datei = "res://daten/schrank_%s_%s_%s.bin" % [vk, g, t]
 		if not FileAccess.file_exists(datei): continue
 		if not schrank_szenen.has(datei): schrank_szenen[datei] = Gebiet.lade_glb(datei)
 		var sz: Node3D = schrank_szenen[datei]
 		if sz == null: continue
-		teil_an(m, sz, Array(sch[t].get("netze", [])))
+		teil_an(m, sz, Array(sch[t].get("netze", [])), false, gebunden)
 
 # Netze eines Schrankteils (Szene mit Skelett des Kaufkoerpers) ans Skelett des Helden; frei: die Szene danach freigeben (2031)
-static func teil_an(m: Node3D, sz: Node3D, netze: Array, frei := false) -> void:
+static func teil_an(m: Node3D, sz: Node3D, netze: Array, frei := false, gebunden := false) -> void:
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
 	if sk == null or sz == null: return
 	var ssk := Gebiet.finde(sz, "Skeleton3D") as Skeleton3D
@@ -716,7 +720,7 @@ static func teil_an(m: Node3D, sz: Node3D, netze: Array, frei := false) -> void:
 			if bn == "" and ssk: bn = ssk.get_bone_name(q.skin.get_bind_bone(i))
 			var bind := q.skin.get_bind_pose(i)
 			# 431: am Volkskoerper waechst das Teil mit wie die Tracht (Bindung = Ruhelage des Volkes invers * G * Ruhelage des Menschen)
-			if volk and ssk and sk.find_bone(bn) >= 0 and ssk.find_bone(bn) >= 0:
+			if volk and not gebunden and ssk and sk.find_bone(bn) >= 0 and ssk.find_bone(bn) >= 0:
 				bind = sk.get_bone_global_rest(sk.find_bone(bn)).affine_inverse() * volk_G(modell, bn) * ssk.get_bone_global_rest(ssk.find_bone(bn)) * bind
 			skin.add_named_bind(bn, bind)
 		var mi := MeshInstance3D.new()
