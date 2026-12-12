@@ -796,6 +796,8 @@ func _stoesst(f: Figur) -> bool:
 
 ## 438a: reihum durch die Abwehrbewegungen je Ziel (vorstoss)
 var wehr_nr := {}
+var diag_an := false     # 438a Messwerkzeug: _stoss schreibt je zurückgenommener Weite nach diag, was ihn aufhielt
+var diag := []
 
 
 ## 438a (Film 19, Tafel 07): wie steil der Schild einer Haltung [halt] steht, in Grad (90 = aufrecht, 0 = waagerecht wie ein Tablett),
@@ -866,6 +868,10 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 				and form_luecke(leib + spitze, andere) >= luft \
 				and Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]):
 			break
+		if diag_an:     # 438a Messwerkzeug (tests/treffer_grund_438a.gd): was hält den Vorstoß bei dieser Weite auf?
+			diag.append([snappedf(w, 0.01), {"Leib an Körper": form_luecke(leib, leib_t) < luft, "Leib an Schild/Waffe": form_luecke(leib, hind) < luft,
+					"Spitze an Schild/Waffe": form_luecke(spitze, hind) < luft, "andere Figur": not frei_fuer(f, k, mit_form) or form_luecke(leib + spitze, andere) < luft,
+					"eigener Punkt im Umriss": Arena.punkt_kapsel(q, kt) < float(kt[2]), "Körpermitte im Umriss": Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) < float(kt[2])}])
 		w -= fein
 	w = maxf(w, 0.0)
 	var sp := form_bei(a["spitze"], ab + u * w, fb)
