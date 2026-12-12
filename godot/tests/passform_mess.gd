@@ -1,0 +1,253 @@
+# Berta (12.12., Ursachenanalyse Kleidung/Ausrüstung; Auftrag sokrates/berta-auftrag.md): ein Messwerkzeug für alle Familien, kein Test
+# (Ende immer 0, keine Grenzen). Misst den Helden je Volk, Statur und Geschlecht mit denselben Stücken in ALLEN Bewegungen des
+# AnimationPlayers, mit dem Messkern von durchstich_1631.gd (Ecken, die durch die Lage darüber stechen; gezogene Dreiecke), dazu
+# starre Teile (Rückenschild, Waffe: Netze ohne Hautbindung): Ecken von Körper/Kleid im Teil (innen, Tiefe cm) und kleinster Abstand der übrigen zur Wand des Teils (Spalt, cm), je entlang der dünnen Achse des Teils.
+# Run: godot --headless --path godot -s res://tests/passform_mess.gd -- [--volk=HUMAN,DWARF,HALFLING,HALF_ORC,ELF]
+#   [--statur=schlank,normal,kraeftig] [--g=m,w] [--herkunft=Wanderer] [--stuecke=hood,chain_mail,cloak,shield] [--bew=<Anfang>,…]
+#   [--bilder=4] [--mix=0.5 (Statur-Schlüssel anteilig, Reglerwert zwischen normal und Rand)] [--ohne=HEAD,CLOAK (Plätze leer)]
+# Ausgabe: je Figur und Bewegung eine Zeile PASS …; am Ende PASSSUMME je Figur (JSON).
+extends "res://tests/durchstich_1631.gd"
+
+var bilder := 4
+const SZELLE := 0.02
+var summe := {}
+
+func _arg(n: String, vor: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--" + n + "="): return a.substr(n.length() + 3)
+	return vor
+
+func _lauf() -> void:
+	if not HauptmenueHelden.da():
+		print("PASS ohne Kauf")
+		quit(0)
+		return
+	var voelker := _arg("volk", "HUMAN,DWARF,HALFLING,HALF_ORC").split(",")
+	var staturen := _arg("statur", "schlank,normal,kraeftig").split(",")
+	var gs := _arg("g", "m").split(",")
+	var herkunft := _arg("herkunft", "Wanderer")
+	var stuecke := _arg("stuecke", "hood,chain_mail,cloak,shield").split(",")
+	var bew_nur := Array(_arg("bew", "").split(",", false))
+	var mix := float(_arg("mix", "1.0"))
+	bilder = int(_arg("bilder", "4"))
+	var platz := {"hood": "HEAD", "chain_mail": "CHEST", "cloak": "CLOAK", "shield": "OFF_HAND"}
+	for volk in voelker:
+		for g in gs:
+			for st in staturen:
+				var hw := BrsHeld.fuer_spiel("Test", String(HeldFigur.VOLK_MODELL.find_key(volk)), herkunft)
+				var aus: Dictionary = hw.ausruestung.duplicate()
+				for s in stuecke:
+					if s == "": continue
+					var e := Katalog.eintrag(s)
+					var p := String(platz.get(s, ""))
+					if p == "": p = {"kopf": "HEAD", "oberkoerper": "CHEST", "arme": "ARMS", "beine": "LEGS", "umhang": "CLOAK"}.get(String(e.get("platz", "")), "MAIN_HAND")
+					aus[p] = {"base": s}
+				var m := HeldFigur.baue({"herkunft": herkunft, "volk": volk, "aussehen": {"geschlecht": g, "statur": st}, "ausruestung": aus}, [])
+				if m == null:
+					print("PASS %s %s %s: kein Modell" % [volk, g, st])
+					continue
+				if absf(mix - 1.0) > 0.001 and st != "normal":
+					for mi in m.find_children("*", "MeshInstance3D", true, false):
+						var me := (mi as MeshInstance3D).mesh as ArrayMesh
+						if me == null: continue
+						for i in me.get_blend_shape_count():
+							if String(me.get_blend_shape_name(i)) == "statur_" + st: (mi as MeshInstance3D).set_blend_shape_value(i, mix)
+				var name := "%s_%s_%s" % [volk, g, st] + ("" if absf(mix - 1.0) < 0.001 else "@%.2f" % mix)
+				var ap := m.get_node_or_null("AnimationPlayer") as AnimationPlayer
+				var bew := []
+				if ap:
+					for b in ap.get_animation_list():
+						if b == "RESET": continue
+						if bew_nur.is_empty() or bew_nur.any(func(x): return String(b).begins_with(x)): bew.append(String(b))
+				bew.sort()
+				await _mess(name, m, bew)
+	print("PASSSUMME " + JSON.stringify(summe))
+	quit(0)
+
+# starre Teile: sichtbare Netze ohne Hautbindung unter der Figur -> [Name, Knoten, AABB im eigenen Raum]
+func _starre(m: Node3D) -> Array:
+	var aus := []
+	for me_ in m.find_children("*", "MeshInstance3D", true, false):
+		var me := me_ as MeshInstance3D
+		if me.skin != null or me.mesh == null or not me.is_visible_in_tree(): continue
+		var nm := String(me.name)
+		if AUSSER.any(func(x): return x in nm): continue
+		var p := me.get_parent(); var kette := nm
+		while p != null and p != m and not (p is Skeleton3D):
+			kette = String(p.name) + "/" + kette
+			p = p.get_parent()
+		var bx := me.mesh.get_aabb()
+		var ax := bx.size.min_axis_index(); var a1 := (ax + 1) % 3; var a2 := (ax + 2) % 3
+		var sv := PackedVector3Array(); var sg := {}
+		for su in me.mesh.get_surface_count():
+			var a := me.mesh.surface_get_arrays(su)
+			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var ix = a[Mesh.ARRAY_INDEX]
+			if ix == null: ix = PackedInt32Array(range(vs.size()))
+			for t in range(0, ix.size(), 3):
+				var b0 := sv.size()
+				var A := vs[ix[t]]; var B := vs[ix[t + 1]]; var C := vs[ix[t + 2]]
+				sv.append(A); sv.append(B); sv.append(C)
+				for x in range(floori(minf(A[a1], minf(B[a1], C[a1])) / SZELLE), floori(maxf(A[a1], maxf(B[a1], C[a1])) / SZELLE) + 1):
+					for y in range(floori(minf(A[a2], minf(B[a2], C[a2])) / SZELLE), floori(maxf(A[a2], maxf(B[a2], C[a2])) / SZELLE) + 1):
+						var k := Vector2i(x, y)
+						if sg.has(k): sg[k].append(b0)
+						else: sg[k] = [b0]
+		aus.append([kette, me, bx, sg, sv])
+	return aus
+
+func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
+	root.add_child(m)
+	await process_frame
+	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
+	var ap := m.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if sk == null or ap == null:
+		m.queue_free()
+		return
+	var netz := _sammle(sk)
+	if netz.is_empty():
+		m.queue_free()
+		return
+	netz_lage = netz["lage"]
+	var rest := []
+	for i in sk.get_bone_count(): rest.append(sk.get_bone_global_rest(i))
+	var lage0 := _haut(netz, rest)
+	var V0: PackedVector3Array = lage0[0]
+	var N0: PackedVector3Array = lage0[1]
+	var hoehe := 0.0
+	for v in V0: hoehe = maxf(hoehe, v.y)
+	var gitter0 := _gitter(V0, netz["tri"])
+	var deckt := {}
+	for i in V0.size():
+		var h := _strahl(V0, netz, gitter0, V0[i] + N0[i] * 0.001, N0[i], WEIT, netz["lage"][i], false)
+		if h[0] >= 0: deckt[i] = h[1]
+	var laengen := _kanten(V0, netz["tri"])
+	var starr := _starre(m)
+	var hand_lage := {}
+	for li in netz["lname"].size():
+		if "HAND" in String(netz["lname"][li]).to_upper(): hand_lage[li] = true
+	print("PASSFIGUR %s: Höhe %.3f m, %d Ecken, davon %d bedeckt, Lagen %d, starr %s" % [name, hoehe, V0.size(), deckt.size(), netz["lname"].size(), ", ".join(starr.map(func(x): return x[0]))])
+	sk.skeleton_updated.connect(_nach_update.bind(sk))
+	var haltung: Node = null
+	for c in sk.get_children():
+		if c is HeldFigur.Haltung: haltung = c
+	ap.speed_scale = 0.0
+	var su := {"hoehe": snappedf(hoehe, 0.001), "ecken": V0.size(), "durch_max": 0, "durch_bew": "", "durch_sum": 0, "zug_max": 0, "zug_bew": "", "bew": bewegungen.size(), "starr": {}, "wo": {}}
+	for bew in bewegungen:
+		if not ap.has_animation(bew): continue
+		var an := ap.get_animation(bew)
+		var durch := 0; var zug := 0; var wo := {}
+		var st_zeile := {}
+		for b in bilder:
+			var t := an.length * float(b) / float(bilder)
+			ap.play(bew, 0.0)
+			ap.seek(t, true)
+			if haltung:
+				haltung.grund_w = -1.0; haltung.arm_w = -1.0; haltung.dame_w = -1.0
+			_posen = []
+			_warte = true
+			await process_frame
+			await process_frame
+			if _posen.is_empty(): continue
+			var lage := _haut(netz, _posen)
+			var V: PackedVector3Array = lage[0]
+			var N: PackedVector3Array = lage[1]
+			var gitter := _gitter(V, netz["tri"])
+			var rand := _rand_gitter(V, netz["rand"])
+			var n := 0
+			var wo_b := {}
+			for i in deckt:
+				var l: int = deckt[i]
+				var h := _strahl(V, netz, gitter, V[i] - N[i] * 0.001, -N[i], DURCH_WEIT, l, true)
+				if h[0] < 0 or h[2] < DURCH_MIN: continue
+				if _nah_rand(rand, V, h[3], l): continue
+				n += 1
+				var k := "%s>%s" % [netz["lname"][netz["lage"][i]], netz["lname"][l]]
+				wo_b[k] = wo_b.get(k, 0) + 1
+			if n > durch:
+				durch = n; wo = wo_b
+			zug = maxi(zug, _zug(V, netz["tri"], laengen))
+			# starre Teile: Ecken von Körper/Kleid im Raum des Teils; innen = ungerade Zahl von Wänden des Teils über der Ecke
+			# (entlang seiner dünnen Achse), Tiefe und Spalt = Abstand zur nächsten Wand entlang dieser Achse
+			for s in starr:
+				var me := s[1] as MeshInstance3D
+				var rel := sk.global_transform.affine_inverse() * me.global_transform
+				var inv := rel.affine_inverse()
+				var bx: AABB = s[2]
+				var ax := bx.size.min_axis_index()
+				var a1 := (ax + 1) % 3; var a2 := (ax + 2) % 3
+				var lo := bx.position; var hi := bx.position + bx.size
+				var skal: float = rel.basis.get_scale()[ax]
+				var sg: Dictionary = s[3]
+				var sv: PackedVector3Array = s[4]
+				# je Ecke im Umriss des Teils: Abstand unter der untersten (dm) und über der obersten Wand (dp), m; beide negativ = zwischen den Wänden
+				var dm := PackedFloat32Array(); var dp := PackedFloat32Array()
+				var in_hand: bool = not String(s[0]).begins_with("Ruecken")
+				for i in V.size():
+					if in_hand and hand_lage.has(netz["lage"][i]): continue   # die Faust um den Griff zählt nicht
+					var p: Vector3 = inv * V[i]
+					if p[a1] < lo[a1] or p[a1] > hi[a1] or p[a2] < lo[a2] or p[a2] > hi[a2]: continue
+					if p[ax] < lo[ax] - 0.3 / skal or p[ax] > hi[ax] + 0.3 / skal: continue
+					var k := Vector2i(floori(p[a1] / SZELLE), floori(p[a2] / SZELLE))
+					if not sg.has(k): continue
+					var hmin := INF; var hmax := -INF
+					for ti in sg[k]:
+						var A := sv[ti]; var B := sv[ti + 1]; var C := sv[ti + 2]
+						var d := (B[a2] - C[a2]) * (A[a1] - C[a1]) + (C[a1] - B[a1]) * (A[a2] - C[a2])
+						if absf(d) < 1e-12: continue
+						var u := ((B[a2] - C[a2]) * (p[a1] - C[a1]) + (C[a1] - B[a1]) * (p[a2] - C[a2])) / d
+						var w := ((C[a2] - A[a2]) * (p[a1] - C[a1]) + (A[a1] - C[a1]) * (p[a2] - C[a2])) / d
+						if u < 0.0 or w < 0.0 or u + w > 1.0: continue
+						var h: float = u * A[ax] + w * B[ax] + (1.0 - u - w) * C[ax]
+						hmin = minf(hmin, h); hmax = maxf(hmax, h)
+					if hmin == INF: continue
+					dm.append((hmin - p[ax]) * skal); dp.append((p[ax] - hmax) * skal)
+				# Körperseite: wo mehr Ecken außerhalb liegen
+				var n_m := 0; var n_p := 0
+				for j in dm.size():
+					if dm[j] > 0.0: n_m += 1
+					elif dp[j] > 0.0: n_p += 1
+				var innen := 0; var tief := 0.0; var spalt := INF
+				for j in dm.size():
+					var nah: float = dm[j] if n_m >= n_p else dp[j]     # Abstand vor der körpernahen Wand (negativ: dahinter)
+					var fern: float = dp[j] if n_m >= n_p else dm[j]    # hinter der fernen Wand (positiv: ganz durch)
+					if nah > 0.0: spalt = minf(spalt, nah)
+					elif fern < 0.10:
+						innen += 1; tief = maxf(tief, -nah)
+				var z: Dictionary = st_zeile.get(s[0], {"innen": 0, "tief": 0.0, "spalt_min": INF, "spalt_max": 0.0})
+				z["innen"] = maxi(z["innen"], innen); z["tief"] = maxf(z["tief"], tief)
+				if spalt < INF:
+					z["spalt_min"] = minf(z["spalt_min"], spalt); z["spalt_max"] = maxf(z["spalt_max"], spalt)
+				st_zeile[s[0]] = z
+		var oben := wo.keys()
+		oben.sort_custom(func(x, y): return wo[x] > wo[y])
+		var st_txt := []
+		for k in st_zeile:
+			var z: Dictionary = st_zeile[k]
+			st_txt.append("%s innen %d tief %.1f cm Spalt %.1f–%.1f cm" % [k, z["innen"], z["tief"] * 100.0, (z["spalt_min"] if z["spalt_min"] < INF else -0.01) * 100.0, z["spalt_max"] * 100.0])
+			var g: Dictionary = su["starr"].get(k, {"innen_max": 0, "innen_bew": "", "tief_max": 0.0, "spalt_max": 0.0, "spalt_bew": "", "bew_innen": 0})
+			if z["innen"] > g["innen_max"]:
+				g["innen_max"] = z["innen"]; g["innen_bew"] = bew
+			g["tief_max"] = snappedf(maxf(g["tief_max"], z["tief"] * 100.0), 0.1)
+			if z["spalt_max"] * 100.0 > g["spalt_max"]:
+				g["spalt_max"] = snappedf(z["spalt_max"] * 100.0, 0.1); g["spalt_bew"] = bew
+			if z["innen"] > 0: g["bew_innen"] += 1
+			su["starr"][k] = g
+		print("PASS %s %s: durch %d, Zug %d | %s | %s" % [name, bew, durch, zug, ", ".join(oben.slice(0, 3).map(func(x): return "%s: %d" % [x, wo[x]])), "; ".join(st_txt)])
+		su["durch_sum"] += durch
+		if durch > su["durch_max"]:
+			su["durch_max"] = durch; su["durch_bew"] = bew
+		if zug > su["zug_max"]:
+			su["zug_max"] = zug; su["zug_bew"] = bew
+		for k in wo: su["wo"][k] = maxi(int(su["wo"].get(k, 0)), int(wo[k]))
+	# nur die fünf größten Lagenpaare behalten
+	var ks: Array = su["wo"].keys()
+	ks.sort_custom(func(x, y): return su["wo"][x] > su["wo"][y])
+	var w5 := {}
+	for k in ks.slice(0, 5): w5[k] = su["wo"][k]
+	su["wo"] = w5
+	summe[name] = su
+	print("PASSFIGURSUMME %s %s" % [name, JSON.stringify(su)])
+	sk.skeleton_updated.disconnect(_nach_update)
+	m.queue_free()
+	await process_frame
