@@ -26,8 +26,9 @@
 #                                    klassen, vor_kampf, kampf)
 #   kauf_cache.py holen              die Blöcke mit Treffer, die nicht ohnehin neu gebaut werden, nach godot/daten, godot/kampf/daten
 #   kauf_cache.py ablegen            je gebautem Block die zwischen seinen Marken neuen oder geänderten Dateien als Zweig schieben
-#   kauf_cache.py vergleich          Gegenprobe nach einem vollen Bau ohne Cache: jede Datei jedes Blockzweigs Byte für Byte gegen den
-#                                    Bau; Ende 1 bei Abweichung (dann deckt die Kennung eine Eingabe nicht; Perikles 10.11., zu 854)
+#   kauf_cache.py vergleich          Gegenprobe nach einem vollen Bau ohne Cache: jede Datei jedes Blockzweigs gegen den Bau, Byte für
+#                                    Byte, sonst Zahlen mit Toleranz und Aufbau genau (glb_vergleich.py, Cäsar 13.12.); Ende 1 bei
+#                                    Abweichung (dann deckt die Kennung eine Eingabe nicht; Perikles 10.11., zu 854)
 #   kauf_cache.py halb BLOCK GRUND   geduldeter Fehler im Block (1112): der Block wird in diesem Lauf nicht abgelegt
 #   kauf_cache.py aufraeumen         je Block nur die neuesten KAUF_CACHE_BEHALTEN Zweige (3) und den der eigenen Kennung, Zwischen-
 #                                    zweige bau/teil/* älter als 3 Stunden weg (1113; nur der Bauserver darf löschen)
