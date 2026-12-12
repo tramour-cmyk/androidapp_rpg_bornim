@@ -1,0 +1,30 @@
+name: CC0 fest (Version cc0 im Kaufrepo)
+
+# Cäsar 12.12. (Lauf 48968537940 rot: Quaternius erneuerte „Modular Character Outfits – Fantasy“ am 11.12.): legt die sechs freien
+# Quaternius-Pakete als Version „cc0“ im privaten Kaufrepo ab, damit cc0_laden.sh (CC0_FEST) jede Fassung fest hat. Jedes Zip muss
+# zur Prüfsumme in tools/blender348/v3/cc0_fest.txt passen, sonst nichts abgelegt. Die Kleidung kommt aus der Version stufe1
+# (Standard vom 27.10.), die übrigen fünf von itch. Läuft einmal; gibt es die Version schon, ändert er nichts.
+on:
+  push:
+    branches: ["claude/caesar-cc0-fest-*"]
+    paths: [".github/workflows/cc0-fest.yml", "tools/blender348/v3/cc0_fest.txt"]
+  workflow_dispatch:
+
+jobs:
+  ablegen:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Pakete holen, prüfen, ablegen
+        env:
+          GH_TOKEN: ${{ secrets.KAUF_TOKEN }}
+        run: |
+          R=tramour-cmyk/bornim-kaufmodelle; Z=$RUNNER_TEMP/cc0; mkdir -p $Z
+          if gh release view cc0 -R $R > /dev/null 2>&1; then echo "Version cc0 gibt es schon:"; gh release view cc0 -R $R --json assets -q '.assets[]|.name+" "+(.size|tostring)'; exit 0; fi
+          gh release download stufe1 -R $R -p 'Modular.Character.Outfits.-.Fantasy.Standard.zip' -O $Z/modular-character-outfits-fantasy.zip
+          NUR_ZIP=1 PAKETE="universal-base-characters universal-animation-library medieval-village-megakit stylized-nature-megakit fantasy-props-megakit" \
+            bash tools/blender348/v3/cc0_laden.sh $Z
+          (cd $Z && grep -v '^#' $GITHUB_WORKSPACE/tools/blender348/v3/cc0_fest.txt | awk '{print $2"  "$1".zip"}' | sha256sum -c)
+          gh release create cc0 -R $R --title "cc0: feste Fassungen der freien Quaternius-Pakete" \
+            --notes "Cäsar 12.12.2026, Lauf $GITHUB_RUN_ID: sechs freie Quaternius-Pakete (CC0 1.0) für cc0_laden.sh (CC0_FEST); Prüfsummen in tools/blender348/v3/cc0_fest.txt." $Z/*.zip
+          gh release view cc0 -R $R --json assets -q '.assets[]|.name+" "+(.size|tostring)'
