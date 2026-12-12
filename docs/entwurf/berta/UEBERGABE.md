@@ -38,6 +38,7 @@ Ganze Matrix: `docs/entwurf/berta/neu3.sh`. Auswertung: `paare.py`, `tab.py`. Ba
 Beide Bauschalter ändern die Cache-Kennung „klassen“. So nicht nach main; wer das Werkzeug übernimmt, nimmt die Zeilen heraus oder lässt sie vom Chef billigen.
 
 ## Protokollorte
+- `docs/entwurf/berta/neu4/`: Prüflauf Frau und Elf.
 - `docs/entwurf/berta/neu3/`: Matrix und Schildproben, Fassung 3 (gilt).
 - `docs/entwurf/berta/neu/`: Gegenproben Fassung 1 und 2 (Dehnung, Statur, Lagen, Streuung, Kapuze).
 - `docs/entwurf/berta/*.txt` direkt im Ordner: alter Stand 6c31d35, gilt nicht mehr.
@@ -47,7 +48,7 @@ Beide Bauschalter ändern die Cache-Kennung „klassen“. So nicht nach main; w
 ## Offene Messungen
 1. Waffe in der Hand: 82–144 Ecken, bis 1,9 cm; Ursache nicht gesucht.
 2. Kampf (`kampf/figur.gd`, GOB_*, _hold) und Leute (Garrick usw.): nicht gemessen, nur gelesen.
-3. Frau und Elf: nicht gemessen.
+3. Frau und Elf: gemessen 12.12., 22:58 (Nachtrag im Bericht, `neu4/`, `neu4.sh`), ein Lauf ohne Gegenproben. Neu offen: Zopf der Zwergin im Körper (1254 Ecken, 11,8 cm im Stehen), andere Haarteile nicht als starr erfasst; Schild bei der Frau doppelt (2389); „tiefer“ bei der Frau doppelt, Grund offen.
 4. Streuung des Baus an Cäsars Stand: nur am eigenen Bau gemessen (Wachtracht ohne Schrankteile).
 5. Statur 3b: STATUR_QUER erklärt rund 40 % des Zuwachses, der Rest ist offen; Umkehr bei Zwerg und Hügelvolk ist Vermutung.
 6. Dehnung für Wachtracht-Kleid und Stiefel: Eckenreihenfolge nicht belegt.

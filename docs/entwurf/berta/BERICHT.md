@@ -1,6 +1,6 @@
 # Warum Kleidung und Ausrüstung nur am Normalkörper sitzen
 
-**Berta** [12.12., 21:35] · Fassung 3 mit Textrunde, nach drei unabhängigen Prüfungen und den Chefworten vom 12.12., 21:05, 21:09 und 21:10 · Ursachenanalyse nach Auftrag `sokrates/berta-auftrag.md` · nur gemessen, nichts behoben · Zweig `claude/project-thread-21iw66`
+**Berta** [12.12., 21:35] · Fassung 3 mit Textrunde und Nachtrag Frau und Elf, nach drei unabhängigen Prüfungen und den Chefworten vom 12.12., 21:05, 21:09 und 21:10 · Ursachenanalyse nach Auftrag `sokrates/berta-auftrag.md` · nur gemessen, nichts behoben · Zweig `claude/project-thread-21iw66`
 
 Gemessen am grünen Stand von Cäsar (Lauf 48999907991; Blöcke figur 5a194b37, klassen 6e26b3d1, leute 42e7ca6b, kampf aece2360, dorf e15722b8; Dateien per Prüfsumme gegen den Zweig geprüft). Messwerkzeug: `godot/tests/passform_mess.gd` (ein Werkzeug für alle Familien, kein Test). Jede Zahl steht in einem Protokoll unter `docs/entwurf/berta/`.
 
@@ -326,6 +326,37 @@ Dazu: Die Korrekturen je Körper stehen als 17 Einträge im Code (`halt.gd:158`)
 | Waffe in der Hand | offen | 82–144 Ecken, bis 1,9 cm | offen | nein | gemessen, Ursache offen |
 | Waffe und Schild im Kampf, GOB_* | Regeln und Faktoren im Code | gelesen | offen | nein | gelesen |
 | Statur allgemein | 3a belegt; 3b zu 40 % geklärt; 3c Vermutung | +32 % beim Menschen | Schild ja; 60-%-Regel erklärt rund 40 % des Zuwachses | nein | zum Teil offen |
+
+## Nachtrag: Prüflauf Frau und Elf (12.12., 22:58)
+
+Gemessen wie die Matrix oben (43 Bewegungen, gleicher Stand, gleiche Stücke), zwölf Läufe: Frau in fünf Völkern, Elf als Mann, je Wanderer und Wachtracht. Protokolle: `docs/entwurf/berta/neu4/`, Skript `neu4.sh`. Nur gemessen, ein Lauf, keine Gegenproben.
+
+**Summe „durch“ (schlank / normal / kräftig):**
+
+| Figur | Wanderer (Schrankteile) | Wachtracht |
+|---|---|---|
+| Mensch Frau | 4046 / 4832 / 4494 | 2873 / 3468 / 3896 |
+| Zwergin | 4851 / 5687 / 6715 | 4135 / 5107 / 5906 |
+| Hügelvolk Frau | 3728 / 3949 / 4155 | 4793 / 5172 / 4804 |
+| Orkstämmige | 3056 / 3629 / 3959 | 3086 / 3209 / 3561 |
+| Elfin | 3366 / 4054 / 3319 | 3561 / 3724 / 3732 |
+| Elf Mann | 4504 / 4303 / 3800 | 3395 / 3267 / 4240 |
+
+**Was sich bestätigt (gemessen):**
+- Kettenhemd oder Kleid gegen Umhang ist auch bei Frau und Elf in jeder Figur der größte Posten. Am stärksten beim Hügelvolk: Frau Wanderer normal 2990 von 3949 (76 %), Wachtracht 4034 von 5172 (78 %).
+- Die Zwergin ist wie der Zwerg die schlechteste Figur (bis 6715). Stiefel in der Wachtracht 577 / 909 / 1051.
+- Der Rückenschild steckt beim Rennen im Arm, im Stehen fast nicht (9 bis 22 Ecken, bis 2,4 cm; Elf Mann Wanderer 58).
+
+**Was neu ist (gemessen):**
+1. **Der Schild ist bei der Frau schlimmer als beim Mann.** Mensch Frau Wanderer, Rennen: 2389 Ecken bis 10,8 cm (Mann 1142). Davon Hemdärmel 1325, Kettenhemd 1036. Elfin 1812, Orkstämmige 760, Hügelvolk 372, Zwergin 321. Elf Mann 1222 bis 12,3 cm.
+2. **Der Zopf der Zwergin steckt im Körper,** schon im Stehen: 1254 Ecken bis 11,8 cm (Körper 906, Kleid 296, Umhang 52), beim Rennen 1437 bis 12,3 cm. Das ist ein starres Haarteil und damit dieselbe Familie wie der Schild (Halterungen). Andere Haarteile hat der Lauf nicht als starr erfasst; ob sie ebenso sitzen, ist **nicht gemessen**.
+3. **Bei der Frau am Wanderer ist „tiefer“ etwa doppelt so hoch wie beim Mann:** Mensch Frau 33 000 bis 36 000, Zwergin 27 000 bis 34 000 (Männer 10 000 bis 18 000). „tiefer“ ist eine obere Schranke; woher der Unterschied kommt, ist **nicht eingegrenzt**.
+4. **Umhang durch Kapuze** ist beim Elf (Mann) ein eigener Posten: 681 / 592 / 785; Mensch Frau 360 / 391 / 400.
+5. **Hand durch Kleid** in der Wachtracht bei „normal“ und „kräftig“: Zwergin 737 / 746, Elf Mann kräftig 420, Mensch Frau kräftig 347, Orkstämmige kräftig 360.
+6. **Die Statur wirkt nicht einheitlich:** Beim Elf Mann (Wanderer) und der Elfin ist „kräftig“ besser als „normal“; bei Mensch Frau, Zwergin und Orkstämmiger schlechter. Das stützt Ursache 3: Der Mechanismus ist nicht geklärt.
+7. **Die 224 Fehler „Index out of bounds“ treten nur beim Orkstämmigen Mann auf,** bei der Frau null (gemessen in allen zwölf Läufen: null).
+
+**Folge für den Prüflauf (gefolgert):** Frau und Elf gehören fest in die Abnahme; sie zeigen Fehler, die der Mann nicht zeigt (Schild doppelt, Zopf). Haarteile müssen als starre Teile mitgeprüft werden.
 
 ## Offen und Funde
 
