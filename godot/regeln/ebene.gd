@@ -659,6 +659,16 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	var ab := int(wehr_nr.get(t.id, 0))
 	if not namen.is_empty():
 		wehr_nr[t.id] = ab + 1
+		# 438a (Film 19, Tafel 07: beim Treffer des Wolfs lag der Schild flach wie ein Tablett vor dem Helden): reihum wie bisher, aber
+		# zuerst die Abwehrbewegungen, deren Schild steil genug steht (arena.vorstoss.schild_steil_grad); die flachen nur, wenn keine
+		# steile passt. Der Treffer kommt dann an einem Schild vorbei, der zur falschen Seite oder zu tief steht
+		var reihe := []
+		for i: int in namen.size():
+			reihe.append(namen[(ab + i) % namen.size()])
+		var steil := float(V.get("schild_steil_grad", 0.0))
+		namen = reihe.filter(func(n: String) -> bool: return schild_neigung(wehr[n]) >= steil) \
+				+ reihe.filter(func(n: String) -> bool: return schild_neigung(wehr[n]) < steil)
+		ab = 0
 	# 438a (Chef 11.12., 10:56: „abwehren kann er mit Schild oder Waffen“, oder er weicht aus): die Regel rechnet den besten der drei
 	# Werte (BrsKampf.held_abwehr); danach fängt beim Fehlschlag der Schild oder die Waffe, oder das Ziel weicht aus (keine Abwehrbewegung)
 	var art_ab := abwehr_art(t)
@@ -700,6 +710,15 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 					passt = gf <= float(R["luft"]) + fein + GLEICH and gf >= float(R["luft"]) - fein - GLEICH \
 							and float(e2[1]) > gf and (art_ab != "Waffe" or float(e2[2]) > gf) and (art_ab != "Schild" or float(e2[3]) >= gf - GLEICH) \
 							and float(_stoss(f, fb, a, biss, R, lagen[nm][0], lagen[nm][1], t, kt, tb, false, max_m, fein)[1]) > -float(R["tief"]) + fein + GLEICH
+				# 438a (Film 19): ehe ein flacher Schild drankommt, versucht die Ebene den seitlichen Versatz an den steilen
+				if not passt and not daneben and not am_platz and schild_neigung(wehr[nm]) >= float(V.get("schild_steil_grad", 0.0)):
+					for sm: float in (V.get("seit_m", []) as Array):
+						var e4 := _stoss(f, fb, a, biss, R, lagen[nm][0], lagen[nm][1], t, kt, tb, false, max_m, fein, false, sm)
+						if float(e4[1]) <= -float(R["tief"]) + fein + GLEICH:
+							e2 = e4
+							seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
+							passt = true
+							break
 				if passt:
 					erg = e2
 					name = nm
@@ -777,6 +796,23 @@ func _stoesst(f: Figur) -> bool:
 
 ## 438a: reihum durch die Abwehrbewegungen je Ziel (vorstoss)
 var wehr_nr := {}
+
+
+## 438a (Film 19, Tafel 07): wie steil der Schild einer Haltung [halt] steht, in Grad (90 = aufrecht, 0 = waagerecht wie ein Tablett),
+## aus seinen gemessenen Durchmessern (form „schild“: Strecken über die Scheibe); 90 ohne Schild
+static func schild_neigung(halt: Dictionary) -> float:
+	var s: Array = halt.get("schild", [])
+	var n := Vector3.ZERO
+	for i: int in s.size():
+		for j: int in range(i + 1, s.size()):
+			var a := Vector3(s[i][3] - s[i][0], s[i][4] - s[i][1], s[i][5] - s[i][2])
+			var b := Vector3(s[j][3] - s[j][0], s[j][4] - s[j][1], s[j][5] - s[j][2])
+			var k := a.cross(b)
+			if k.length() > n.length():     # das Paar, das am besten quer zueinander liegt
+				n = k
+	if n.length() < 1e-9:
+		return 90.0
+	return rad_to_deg(acos(clampf(absf(n.normalized().z), 0.0, 1.0)))
 
 
 ## ein Vorstoß von [f] (Blick [fb]) mit der Bewegung [a] gegen den Körper [leib_t] des Ziels [t] in der Haltung [halt] (schild,
