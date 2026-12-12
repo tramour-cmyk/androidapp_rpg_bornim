@@ -1389,7 +1389,9 @@ var klinge_tief = null
 func _klinge_ziel() -> float:
 	if klinge_tief == null or anim == null or down or liegt_lage != "" or not _ss():
 		return 0.0
-	if not String(anim.current_animation) in klinge_regel.get("bewegungen", []) or (tween and tween.is_running()):
+	# steht die Bewegung (nach dem eigenen Hieb hält der Spieler an), gilt die zuletzt gesetzte
+	var bew := String(anim.current_animation) if anim.is_playing() else String(anim.assigned_animation)
+	if not bew in klinge_regel.get("bewegungen", []) or (tween and tween.is_running()):
 		return 0.0
 	var w = _in_hand()
 	if w == null or not String(w.id) in klinge_regel.get("waffen", []) or not _schild() in klinge_regel.get("schilde", []):

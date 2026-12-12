@@ -22,6 +22,8 @@ func _run() -> void:
 	var grenze := 30 * 150
 	var mit_ui := false
 	var bild_bei: Array[int] = []
+	var gegner := "GRIMM"
+	var biss_bilder := 0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seed="):
 			saat = int(a.substr(7))
@@ -34,6 +36,10 @@ func _run() -> void:
 		elif a.begins_with("--bild_bei="):     # Einzelbilder an diesen Bildnummern nach --bilder=<ordner> (ohne Film)
 			for x in a.substr(11).split(","):
 				bild_bei.append(int(x))
+		elif a.begins_with("--gegner="):     # anderer Probekampf (BATS, RATS …)
+			gegner = a.substr(9)
+		elif a.begins_with("--biss_bilder="):     # so viele Einzelbilder, je eines je 2 Bilder, solange ein Tier im Biss ist und dem Helden nah
+			biss_bilder = int(a.substr(14))
 		elif a == "--ui":
 			mit_ui = true
 		elif a.begins_with("--grenze="):
@@ -42,7 +48,7 @@ func _run() -> void:
 	var p = Probe.new()
 	p.hero_cls = "FIGHTER"
 	p.merc_cls = "CLERIC"
-	p.foe = "GRIMM"
+	p.foe = gegner
 	root.add_child(p)
 	await process_frame
 	p._start(saat)
@@ -156,7 +162,6 @@ func _run() -> void:
 						if d2 < eng:
 							eng = d2
 							davor = (0.5 * (w0 + w1)).dot(vor) < (0.5 * ((kp[0] as Vector3) + (kp[1] as Vector3))).dot(vor)
-						print("DD %d %s %s: eng %.1f px, raum %.2f, px/m %.1f, cam.size %.2f, vs %s, w0 %s w1 %s -> %s %s, kopf %s r %.2f -> %s" % [n, bz.fighter.id, ge[2], eng, raum, px, cam.size, str(vs), str(w0), str(w1), str(cam.unproject_position(w0)), str(cam.unproject_position(w1)), str(kopf_b[0][0]), float(kopf_b[0][2]), str(cam.unproject_position(kopf_b[0][0]))])
 					if eng < 0.0 and davor and raum > 0.0 and int(deck_bild.get(bz.fighter.id + mz.fighter.id, -1)) != n:
 						deck_bild[bz.fighter.id + mz.fighter.id] = n
 						deck_klinge[bz.fighter.id] = int(deck_klinge.get(bz.fighter.id, 0)) + 1
@@ -175,10 +180,18 @@ func _run() -> void:
 								print("FILM Deckung Bild %d: Kopf von %s vor dem Kopf des Helden (%s)" % [n, bz.fighter.id, bz.anim.assigned_animation])
 							break
 					break
+		if biss_bilder > 0 and ordner != "" and n % 2 == 0:
+			for bz in kf.figures.values():
+				if bz.fighter.monster != null and bz.visible and not bz.down and bz.anim != null and String(bz.anim.current_animation).contains("iss") and bz.schnauze_luecke(held) < 0.6:
+					await RenderingServer.frame_post_draw
+					root.get_texture().get_image().save_png("%s/biss_%05d.png" % [ordner, n])
+					print("FILM Biss Bild %d: %s %s, Schnauze–Körper %.2f m" % [n, bz.fighter.id, bz.anim.current_animation, bz.schnauze_luecke(held)])
+					biss_bilder -= 1
+					break
 		if n in bild_bei and ordner != "":
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/bild_%05d.png" % [ordner, n])
-			print("FILM Bild %d gesichert: Held %s, Höhe %.2f m, Klinge gesenkt %.2f; Höhen %s" % [n, held.anim.current_animation, held.hoehe_oben(), held.klinge_tief.gewicht if held.klinge_tief != null else -1.0,
+			print("FILM Bild %d gesichert: Held %s|%s, Höhe %.2f m, Klinge gesenkt %.2f; Höhen %s" % [n, held.anim.current_animation, held.anim.assigned_animation, held.hoehe_oben(), held.klinge_tief.gewicht if held.klinge_tief != null else -1.0,
 					str(kf.figures.values().map(func(x) -> String: return "%s %.2f" % [x.fighter.id, x.hoehe_oben()]))])
 		var liegt: bool = held.liegt_lage != ""
 		if liegt and not lag:

@@ -4,7 +4,7 @@
  "schilde": ["round_shield"],
  "bewegungen": ["SS_IdleCombat"],
  "ab_hoehe": 1.1,
- "knochen": [["lowerarm_r", "vor", 35], ["hand_r", "vor", 75]],
+ "knochen": [["lowerarm_r", "vor", 40], ["hand_r", "vor", 95]],
  "senken_s": 0.35,
  "heben_s": 0.12
 }

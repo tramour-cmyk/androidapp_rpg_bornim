@@ -844,6 +844,9 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 			andere += form_bei((x.form.get("koerper", []) as Array) + (x.form.get("glieder", []) as Array), x.p, _bild_blick(x))
 	# 438a, gemessen und zurückgenommen: ohne die Bedingung „eigener Punkt und Körpermitte vor dem Umriss des Ziels“ kämen Egel,
 	# Fledermaus, Ratte an den Körper (treffer_koerper_438a 390 → 340 offen), wege_15894 zählt das aber als „durch“ (56 statt 2)
+	# 438a Teil 2, Probe für die Regelfrage (Schalter arena.vorstoss.biss.im_umriss, aus): im Biss dürfen eigener Punkt und Körpermitte
+	# in den Umriss des Ziels; der Leib bleibt wie immer „luft“ vor dem Körper
+	var im_umriss := biss and bool(R.get("im_umriss", false))
 	var w := 0.0
 	var best := 0.0
 	var best_l := INF
@@ -866,7 +869,7 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 		var k := kapsel_bei(f, q, fb)
 		if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and (luft_spitze < 0.0 or form_luecke(spitze, schild + waffe) >= luft_spitze) and frei_fuer(f, k, mit_form) \
 				and form_luecke(leib + spitze, andere) >= luft \
-				and Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]):
+				and (im_umriss or (Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]))):
 			break
 		if diag_an:     # 438a Messwerkzeug (tests/treffer_grund_438a.gd): was hält den Vorstoß bei dieser Weite auf?
 			diag.append([snappedf(w, 0.01), {"Leib an Körper": form_luecke(leib, leib_t) < luft, "Leib an Schild/Waffe": form_luecke(leib, hind) < luft,
