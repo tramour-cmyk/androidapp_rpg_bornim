@@ -899,7 +899,7 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 			andere += form_bei((x.form.get("koerper", []) as Array) + (x.form.get("glieder", []) as Array), x.p, _bild_blick(x))
 	# 438a, gemessen und zurückgenommen: ohne die Bedingung „eigener Punkt und Körpermitte vor dem Umriss des Ziels“ kämen Egel,
 	# Fledermaus, Ratte an den Körper (treffer_koerper_438a 390 → 340 offen), wege_15894 zählt das aber als „durch“ (56 statt 2)
-	# 438a Teil 2, Probe für die Regelfrage (Schalter arena.vorstoss.biss.im_umriss, aus): im Biss dürfen eigener Punkt und Körpermitte
+	# 438a Teil 2, Chef 12.12., 22:50 „Ja zu 1“ (Schalter arena.vorstoss.biss.im_umriss, an): im Biss dürfen eigener Punkt und Körpermitte
 	# in den Umriss des Ziels; der Leib bleibt wie immer „luft“ vor dem Körper
 	var im_umriss := biss and bool(R.get("im_umriss", false))
 	var w := 0.0

@@ -1539,6 +1539,7 @@ func _process(_dt: float) -> void:
 	_ruhebewegung()
 	if klinge_tief != null:
 		klinge_tief.ziel = _klinge_ziel()
+		klinge_tief.im_sturz = anim != null and String(anim.current_animation).begins_with("Sturz_")
 
 
 ## 453 (Chef 01.11., 11:05: „Was mir aber völlig fehlt, sind diese Ruheanimationen. Also ich weiß nicht, ob die Wölfe atmen, ob die

@@ -7,13 +7,14 @@ extends SkeletonModifier3D
 var regel := {}          # regeln/klinge.json
 var ziel := 0.0          # 0 = aus, 1 = gesenkt (figur.gd setzt es je Bild)
 var gewicht := 0.0
+var im_sturz := false     # figur.gd: der Held fällt gerade; dann hebt die Klinge langsam (Film 23, Bilder 849 und 1582: sie schlug sonst im ersten Bild des Sturzes hoch durch Grimmzahns Schnauze)
 
 
 func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null or regel.is_empty():
 		return
-	var dauer := float(regel.get("senken_s" if ziel > gewicht else "heben_s", 0.2))
+	var dauer := float(regel.get("senken_s" if ziel > gewicht else ("heben_sturz_s" if im_sturz else "heben_s"), 0.2))
 	gewicht = move_toward(gewicht, ziel, maxf(delta, 0.0) / maxf(dauer, 0.001))
 	if gewicht < 0.001:
 		return

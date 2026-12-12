@@ -27,8 +27,12 @@ func _initialize() -> void:
 			var biss := bool(a.get("biss", false))
 			var R: Dictionary = V["biss" if biss else "hieb"]
 			for nm: String in lagen:
-				var lg: Dictionary = lagen[nm]
-				var halt: Dictionary = lg if nm != "" else h.form.get("abwehr", h.form.get("kampf", {}))
+				var tf: bool = e.klinge_tief(w, h) and not OS.get_cmdline_user_args().has("--ohne_tief")     # gesenkte Klinge wie die Ebene
+				var lg: Dictionary = Ebene.gesenkt(lagen[nm], tf) if nm != "" else lagen[nm]
+				if nm == "" and tf:
+					lg = h.form.duplicate()
+					lg["glieder"] = Ebene.gesenkt(h.form.get("kampf", {}), true).get("glieder", h.form.get("glieder", []))
+				var halt: Dictionary = lg if nm != "" else Ebene.gesenkt(h.form.get("abwehr", h.form.get("kampf", {})), tf)
 				var leib: Array = Ebene.form_bei((lg.get("koerper", []) as Array) + (lg.get("glieder", []) as Array), h.p, 0.0)
 				e.diag_an = true
 				e.diag = []
