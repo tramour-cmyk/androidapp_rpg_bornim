@@ -353,7 +353,7 @@ Gemessen wie die Matrix oben (43 Bewegungen, gleicher Stand, gleiche Stücke), z
 3. **Bei der Frau am Wanderer ist „tiefer“ etwa doppelt so hoch wie beim Mann:** Mensch Frau 33 000 bis 36 000, Zwergin 27 000 bis 34 000 (Männer 10 000 bis 18 000). „tiefer“ ist eine obere Schranke; woher der Unterschied kommt, ist **nicht eingegrenzt**.
 4. **Umhang durch Kapuze** ist beim Elf (Mann) ein eigener Posten: 681 / 592 / 785; Mensch Frau 360 / 391 / 400.
 5. **Hand durch Kleid** in der Wachtracht bei „normal“ und „kräftig“: Zwergin 737 / 746, Elf Mann kräftig 420, Mensch Frau kräftig 347, Orkstämmige kräftig 360.
-6. **Die Statur wirkt nicht einheitlich:** Beim Elf Mann (Wanderer) und der Elfin ist „kräftig“ besser als „normal“; bei Mensch Frau, Zwergin und Orkstämmiger schlechter. Das stützt Ursache 3: Der Mechanismus ist nicht geklärt.
+6. **Die Statur wirkt nicht einheitlich:** Am Wanderer ist „kräftig“ besser als „normal“ bei Mensch Frau (4832 → 4494), Elfin (4054 → 3319) und Elf Mann (4303 → 3800), schlechter bei Zwergin, Hügelvolk Frau und Orkstämmiger. In der Wachtracht ist „kräftig“ fast überall schlechter (Ausnahme Hügelvolk Frau 5172 → 4804). Das stützt Ursache 3: Der Mechanismus ist nicht geklärt.
 7. **Die 224 Fehler „Index out of bounds“ treten nur beim Orkstämmigen Mann auf,** bei der Frau null (gemessen in allen zwölf Läufen: null).
 
 **Folge für den Prüflauf (gefolgert):** Frau und Elf gehören fest in die Abnahme; sie zeigen Fehler, die der Mann nicht zeigt (Schild doppelt, Zopf). Haarteile müssen als starre Teile mitgeprüft werden.
@@ -363,7 +363,7 @@ Gemessen wie die Matrix oben (43 Bewegungen, gleicher Stand, gleiche Stücke), z
 - Kleiderbau nicht byte-gleich (Stufe 2), Stelle nicht eingegrenzt. An Cäsar.
 - Orkstämmiger: je Figur 224 Fehler „Index out of bounds“ in `heldfigur.gd:2059/2061` (gleich_takten ändert Schlüsselzeiten in der Schleife). Nicht behoben.
 - `schrank_M_KETTE` trug am alten Stand die Statur-Schlüssel doppelt (statur_schlank.001); am neuen Stand nicht nachgeprüft.
-- Frauenkörper, Elf, die Leute (Garrick) und der Kampf sind nicht gemessen; das Werkzeug kann Frau und Elf (`--g=w`, `--volk=ELF`), die Läufe fehlen.
+- Die Leute (Garrick) und der Kampf sind nicht gemessen. Frau und Elf: siehe Nachtrag (ein Lauf, ohne Gegenproben).
 - Ursache 3b ist zu rund 40 % geklärt, der Rest offen; 3c (Umkehr bei Zwerg und Hügelvolk) ist eine Vermutung.
 - Nicht gemessen: Umhang mit Schlitzen oder ausgeblendetem Ärmel; ein anderer Knochen für den Schild; die Bindung selbst (Stufe 3). Das sind Erwartungen, keine Belege.
 - Zwei Messproben stehen als Schalter im Bau (`STATUR_QUER` in held_klassen.py, `LOSE_AUS` in held_voelker.py, Vorgaben unverändert). Sie ändern die Cache-Kennung „klassen“ und dürfen so nicht nach main.
