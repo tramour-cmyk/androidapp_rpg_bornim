@@ -2009,9 +2009,9 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false
 		var kp: Vector3 = af.schnauze_kontakt(tf)[1] if af.has_method("schnauze_kontakt") else Vector3.INF
 		if kp != Vector3.INF:
 			ort = to_local(kp)
-		TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, ort, hoehe, richt)
-		if streif:     # 438a Streifer: Funken zum Blut, beim Biss erst bei Kontakt
-			TrefferFx.zeige(TrefferFx.fuer_anlass("streifer"), self, ort, hoehe, richt)
+		# Film 24 (zwei Prüfer: das Blut saß im Bild an der Schnauze des Wolfs, der gelbe Stern des Streifers las sich als Abwehr): das
+		# Blut spritzt vom Angreifer weg über den Gebissenen; Zähne schlagen keine Funken, der Streifer zeigt nur Blut
+		TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, ort, hoehe, -richt)
 		return
 	var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
 	if schild == null or not schild.visible:
