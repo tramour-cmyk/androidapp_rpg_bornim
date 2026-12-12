@@ -737,13 +737,13 @@ def ablegen():
             continue
         teile = sum(1 for e in _eintraege(neu) if TEIL.match(e[0]))
         print('KAUF-CACHE abgelegt', block, k, len(neu), 'Dateien', sum(os.path.getsize(os.path.join(REPO, f)) for f in neu) // 2**20,
-              'MB', '(%d Teile)' % teile if teile else '', flush=True)
+              'MB', '(%d Teile)' % teile if teile else '', 'gebaut auf', prozessor(), flush=True)   # Cäsar 13.12.: für die Gegenprobe
     return 1 if misslungen else 0
 
 
 def vergleich():
     alle = _fern('refs/heads/bau/*') or {}
-    anders, gesamt, geprueft = [], 0, []
+    anders, nah, gesamt, geprueft = [], [], 0, []
     # 1111: nur Zweige, die es vor dem Bau gab (pruefen --neu, KAUF_GEGENPROBE); ein eben abgelegter gliche sich selbst
     gegen = os.environ.get('KAUF_GEGENPROBE')
     for block in BLOECKE:
@@ -772,13 +772,34 @@ def vergleich():
             gesamt += len(namen)
             for n in namen:
                 p = os.path.join(REPO, n)
-                if not os.path.exists(p) or open(p, 'rb').read() != open(os.path.join(t, n), 'rb').read():
-                    anders.append(block + ': ' + n)
-    for n in anders[:20]:
+                if not os.path.exists(p):
+                    anders.append(block + ': ' + n + ' (fehlt)')
+                elif open(p, 'rb').read() != open(os.path.join(t, n), 'rb').read():
+                    # Cäsar 13.12. (Teil B, Sokrates 00:35): auf anderem Prozessor weicht die letzte Stelle ab; Zahlen mit
+                    # Toleranz, Aufbau und Reihenfolge genau (glb_vergleich.py). Python mit PIL für Bilder, sonst genau.
+                    r = subprocess.run([_py_bild(), '-I', os.path.join(REPO, 'tools/godot/glb_vergleich.py'), os.path.join(t, n), p],
+                                       capture_output=True, text=True)
+                    z = (r.stdout.strip() or r.stderr.strip()[-200:] or 'kein Ergebnis').splitlines()[-1]
+                    (nah if r.returncode == 0 else anders).append(block + ': ' + n + ' (' + z + ')')
+    for n in nah:
+        print('KAUF-CACHE nah', n, flush=True)
+    for n in anders:
         print('KAUF-CACHE weicht ab', n, flush=True)
-    print('KAUF-CACHE Gegenprobe', gesamt, 'Dateien,', len(anders), 'abweichend', '(%s)' % (', '.join(geprueft) or 'kein Block'),
-          flush=True)
+    print('KAUF-CACHE Gegenprobe', gesamt, 'Dateien,', len(nah), 'nah (Zahlen in Toleranz),', len(anders), 'abweichend',
+          '(%s), Prozessor %s' % (', '.join(geprueft) or 'kein Block', prozessor()), flush=True)
     return 1 if anders else 0
+
+
+def prozessor():
+    try:
+        return next(z.split(':', 1)[1].strip() for z in open('/proc/cpuinfo') if z.startswith('model name'))
+    except (OSError, StopIteration):
+        return 'unbekannt'
+
+
+def _py_bild():
+    p = os.path.join(REPO, 'bl', 'bin', 'python')   # Blender-Python hat PIL (godot.yml: pillow fest)
+    return p if os.path.exists(p) else sys.executable
 
 
 # 1113 (Diogenes D191.3): das Kaufrepo wuchs in drei Tagen auf 524 MB (21 Zweige bau/*); jede Änderung an Leuten oder Held legt

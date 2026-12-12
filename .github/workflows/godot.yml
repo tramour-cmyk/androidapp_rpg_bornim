@@ -646,7 +646,7 @@ jobs:
           if [ -n "${KAUF_GEGENPROBE:-}" ]; then
             python3 tools/godot/kauf_cache.py vergleich > $RUNNER_TEMP/vergleich.log 2>&1 || { echo "::error::Kauf-Cache: Gegenprobe weicht ab (1111)"; probe=1; }
             cat $RUNNER_TEMP/vergleich.log
-            { echo "### Kauf-Cache: Gegenprobe (1111)"; grep -E "^KAUF-CACHE" $RUNNER_TEMP/vergleich.log | tail -25; } >> $GITHUB_STEP_SUMMARY
+            { echo "### Kauf-Cache: Gegenprobe (1111)"; grep -E "^KAUF-CACHE (weicht|Gegenprobe)" $RUNNER_TEMP/vergleich.log | tail -25; } >> $GITHUB_STEP_SUMMARY   # Cäsar 13.12.: „nah“ nur im Log
           fi
           [ $ende = 0 ] && [ $probe != 0 ] && exit 1
           if [ $ende != 0 ]; then
