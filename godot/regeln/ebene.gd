@@ -735,7 +735,14 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 						erg = e3
 						seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
 						break
-			paar.append(snappedf(maxf(float(erg[0]), 0.0), 0.01))
+			# 438a Teil 2: reicht auch das nicht und es ist ein Hieb, tritt der Angreifer im Schlag zurück (arena.vorstoss.hieb.rueck_m):
+			# die Weite wird negativ, das Bild fährt sie wie jede andere
+			var rueck := 0.0 if biss or daneben or am_platz else float(R.get("rueck_m", 0.0))
+			if rueck > 0.0 and float(erg[1]) > -float(R["tief"]) + fein + GLEICH and not seit.has(hn):
+				var e5 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, 0.0, -1.0, rueck)
+				if float(e5[1]) <= -float(R["tief"]) + fein + GLEICH:
+					erg = e5
+			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
 			gewaehlt.append(name)
 		gewaehlt.append(art_ab)
 		out[hn] = paar
@@ -820,7 +827,7 @@ static func schild_neigung(halt: Dictionary) -> float:
 ## ein Vorstoß von [f] (Blick [fb]) mit der Bewegung [a] gegen den Körper [leib_t] des Ziels [t] in der Haltung [halt] (schild,
 ## waffe): [Weite m, Lücke Spitze–Körper, Lücke Spitze–Schild] am Ende
 func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_t: Array, halt: Dictionary, t: Figur, kt: Array, tb: float,
-		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0, luft_spitze := -1.0) -> Array:
+		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0, luft_spitze := -1.0, rueck := 0.0) -> Array:
 	var u := Vector2.from_angle(fb)
 	var ab := f.p + u.orthogonal() * seit     # [seit]: der Vorstoß geht um so viel seitlich versetzt (vorstoss „seit“)
 	var schild := form_bei(halt.get("schild", []), t.p, tb)
@@ -860,6 +867,18 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 			da = true
 			break
 		w += fein
+	# 438a Teil 2 (Goblin von schräg, Grak von hinten: der Aufschlag ihres Hiebs liegt weiter vorn als das Ziel steht, die Klinge
+	# schlägt hinter dem Körper durch die Luft): [rueck] > 0 sucht rückwärts, bis die Spitze am Körper ist; nur, wenn der Platz frei ist
+	if not da and rueck > 0.0:
+		var wr := -fein
+		while wr >= -rueck - GLEICH:
+			var qr := ab + u * wr
+			var spr := form_bei(a["spitze"], qr, fb)
+			if form_luecke(spr, leib_t) <= soll:
+				if frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(form_bei(a.get("leib", []), qr, fb) + spr, andere) >= luft and form_luecke(spr, hind) >= luft:
+					return [wr, form_luecke(spr, leib_t), form_luecke(spr, schild), form_luecke(spr, waffe)]
+				break
+			wr -= fein
 	if not da:
 		w = best
 	while w > GLEICH:

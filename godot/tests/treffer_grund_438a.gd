@@ -41,6 +41,13 @@ func _initialize() -> void:
 							grund[k] = "%s bis %.2f m" % [String(grund.get(k, "ab %.2f" % z[0])).split(" bis")[0], z[0]]
 				if nm != "" and not OS.get_cmdline_user_args().has("--alle"):
 					continue
+				if OS.get_cmdline_user_args().has("--raster"):     # Lücke Spitze–Körper je Weite (auch rückwärts) und seitlichem Versatz, ohne Hindernisse
+					var u := Vector2.from_angle(w.blick)
+					for wi: int in range(-5, 6):
+						var zeile := "TG-RASTER %s %s° %s Weite %+.1f:" % [teil[0], teil[2], hn, wi * 0.1]
+						for si: int in range(-3, 4):
+							zeile += " %.2f" % Ebene.form_luecke(Ebene.form_bei(a["spitze"], w.p + u * (wi * 0.1) + u.orthogonal() * (si * 0.1), w.blick), leib)
+						print(zeile, "  (seitlich -0.3 … +0.3)")
 				print("TG %s > %s %s° %s%s, Abwehr %s: Platz %.2f m vom Ziel, Weite %.2f, Spitze–Körper %.2f; zurückgenommen wegen %s" % [teil[0], teil[1], teil[2], hn,
 						" (stur)" if stur else "", nm if nm != "" else "Haltung", w.p.length(), r[0], r[1], str(grund) if not grund.is_empty() else "nichts (weiter reicht die Spitze nicht)"])
 	quit(0)
