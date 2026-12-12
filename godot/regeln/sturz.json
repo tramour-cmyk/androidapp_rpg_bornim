@@ -28,6 +28,8 @@
  "wehr_steht_anteil": 0.9,
  "_blut_folgt_s": "438a Teil 2 (Prüfer Film 25: das Blut hing an der Schnauze, als der Held schon fiel): so lange geht das Blut des Bisses mit dem Gebissenen mit",
  "blut_folgt_s": 0.6,
+ "_blut_hoch": "Anteil, mit dem das Blut des Bisses nach oben statt vom Angreifer weg spritzt (0 = ganz weg, 1 = senkrecht)",
+ "blut_hoch": 0.7,
  "_daneben": "438a Teil 2 (Sokrates 13.12., 00:00, nach zwei Prüfern zu Film 25; Chef 11.12., 10:56: jeder Ausgang sichtbar): beißt ein Tier nach der Regel daneben, schwenkt sein Modell bis zum Aufschlag um schnapp_grad zur Seite am Ziel vorbei; ein Held als Ziel neigt sich neigen_hin_s vor dem Aufschlag um neigen_grad vom Angreifer weg; beide halten halt_s und kehren in zurueck_s zurück. Nur im Bild, Punkt und Blick der Ebene bleiben",
  "daneben": {"schnapp_grad": 22, "neigen_grad": 10, "neigen_hin_s": 0.18, "halt_s": 0.12, "zurueck_s": 0.3}
 }

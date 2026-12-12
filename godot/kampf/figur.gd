@@ -4414,7 +4414,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 					seite = -signf(d.dot(rechts))
 		if seite == 0.0:
 			seite = 1.0
-		schnapp_grad = -seite * float((sturz_regel.get("daneben", {}) as Dictionary).get("schnapp_grad", 0.0))
+		schnapp_grad = seite * float((sturz_regel.get("daneben", {}) as Dictionary).get("schnapp_grad", 0.0))
 	var nm_a := nm
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
 	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
