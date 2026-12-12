@@ -32,6 +32,8 @@ func _lauf() -> void:
 	var bew_nur := Array(_arg("bew", "").split(",", false))
 	var mix := float(_arg("mix", "1.0"))
 	bilder = int(_arg("bilder", "4"))
+	HeldFigur.probe_schildpose = _arg("schildpose", "Stehen")   # Gegenprobe: Haltung, in der der Rückenschild angelegt wird
+	HeldFigur.probe_formen = _arg("schildformen", "") == "1"    # Gegenprobe: Formschlüssel (Statur) beim Anlegen mitrechnen
 	nur_ruhe = _arg("dehnung", "") != ""   # --dehnung=1: nur Ruhelage, Netzmaße und Dehnung jeder Figur gegen die erste
 	var platz := {"hood": "HEAD", "chain_mail": "CHEST", "cloak": "CLOAK", "shield": "OFF_HAND"}
 	for volk in voelker:
