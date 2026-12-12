@@ -291,6 +291,11 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 					var nah: float = dm[j] if n_m >= n_p else dp[j]     # Abstand vor der körpernahen Wand (negativ: dahinter)
 					var fern: float = dp[j] if n_m >= n_p else dm[j]    # hinter der fernen Wand (positiv: ganz durch)
 					if nah > 0.0: spalt = minf(spalt, nah)
+					elif in_hand:
+						# in der Hand (geschlossener Körper: Klinge, Stab): nur zwischen den Wänden zählt, sonst läge alles jenseits der
+						# Klingenebene (Bein hinter dem hängenden Schwert) mit im Teil
+						if fern < 0.0:
+							innen += 1; tief = maxf(tief, minf(-nah, -fern))
 					elif fern < 0.10:
 						innen += 1; tief = maxf(tief, -nah)
 				var z: Dictionary = st_zeile.get(s[0], {"innen": 0, "tief": 0.0, "spalt_min": INF, "spalt_max": 0.0})
