@@ -165,6 +165,22 @@ Eine Zeile je Quelle, die wir nutzen oder gekauft haben; was wir davon haben, st
 | Schriften: EB Garamond, Alegreya, Cinzel, IM Fell, Fondamento | `tools/schrift/QUELLEN.md` | OFL 1.1 | frei | Schrift | ja |
 | Blender, Godot, fontTools | https://www.blender.org, https://godotengine.org, https://github.com/fonttools/fonttools | Blender GPL (gilt nicht für unsere Modelle), Godot MIT, fontTools MIT | frei | Werkzeuge | ja (Godot im Spiel genannt, 497) |
 
+### Feste Fassungen der freien Quaternius-Pakete (Cäsar 12.12.)
+
+**Regel (Chef 12.12., 17:50):** „dann soll er die jetzt fest in die Kaufrepo legen und wir nehmen aber dann nur die. Und wenn es ein Update gibt, dann prüfen wir das erst und nicht einfach irgendwo herziehen.“ Der Bau nimmt die sechs freien Pakete nur aus der Version `cc0` im privaten Kaufrepo (`cc0_laden.sh` mit `CC0_FEST`, Prüfsummen in `tools/blender348/v3/cc0_fest.txt`); fehlt ein Zip oder passt die Prüfsumme nicht, bricht der Bau ab, nichts aus dem Netz. Ein Update kommt erst nach Prüfung und mit Wort des Chefs. Anlass: Quaternius erneuerte „Modular Character Outfits – Fantasy“ am 11.12. (itch-Upload 11.12., 00:49 UTC; anderes Gerüst in Ruhe), der Neubau mit main wurde rot (Lauf 48968537940).
+
+| Datei in Version `cc0` | itch | SHA-256 (Anfang) | Herkunft |
+|---|---|---|---|
+| `universal-base-characters.zip` (128 968 391 B) | [universal-base-characters](https://quaternius.itch.io/universal-base-characters) | fdbf1804c90dfc1e | itch, Upload 16.12.2025; byte-gleich mit `stufe1/Universal.Base.Characters.Standard.zip` (27.10.) |
+| `modular-character-outfits-fantasy.zip` (294 347 394 B) | [modular-character-outfits-fantasy](https://quaternius.itch.io/modular-character-outfits-fantasy) | c3468b18871cc8c8 | `stufe1/Modular.Character.Outfits.-.Fantasy.Standard.zip` (27.10.), alte Fassung (heute auf itch im Ordner Legacy, dort ohne Bilder); Netze byte-gleich mit Legacy |
+| `universal-animation-library.zip` (15 904 933 B) | [universal-animation-library](https://quaternius.itch.io/universal-animation-library) | cc73fc4e495b8295 | itch, Upload 16.06.2026; byte-gleich mit `stufe1/Universal.Animation.Library.Standard.zip` (26.10.) |
+| `medieval-village-megakit.zip` (161 003 471 B) | [medieval-village-megakit](https://quaternius.itch.io/medieval-village-megakit) | e60dea67c10f30dc | itch, Upload 21.01.2025 |
+| `stylized-nature-megakit.zip` (104 088 529 B) | [stylized-nature-megakit](https://quaternius.itch.io/stylized-nature-megakit) | 298f6732b872e4cf | itch, Upload 30.07.2024 |
+| `fantasy-props-megakit.zip` (150 213 360 B) | [fantasy-props-megakit](https://quaternius.itch.io/fantasy-props-megakit) | 8b6f7e806d222e58 | itch, Upload 02.06.2025 |
+
+Alle Uploads außer der Kleidung liegen vor dem 09.12., also die Fassung des guten Stands. Abgelegt per `cc0-fest.yml` (Lauf 48999787238), volle Prüfsummen in `cc0_fest.txt`. Lizenz je Paket CC0 1.0 (`License*.txt`, von `cc0_laden.sh` geprüft). Dazu fest: `numpy==2.5.5`, `pillow==13.0.0` (beide vor dem 09.12. erschienen, `godot.yml`). Nicht fest: `mesa-vulkan-drivers` per apt (nur gemeldet).
+
+
 **Lücken und Widersprüche (zur Klärung):**
 1. **Unity Asset Store:** unten „Ausrüstung genau“, „Lizenzrahmen“ sagt „Unity Asset Store nein“ (2.2.1 verbietet Assets als Eingabe für KI-Programme), unten „Gegen Geld“ nennt ihn zulässig; gekauft wurden danach Protofactor-Animsets und Janpec unter dieser EULA. Ob unsere Arbeitsweise (KI-Sitzungen bearbeiten die Dateien mit Skripten) darunter fällt, ist eine Rechtsfrage für den Chef; Weg: Zustimmung der Händler einholen (780 A, Brief `tun/780`). **Protofactor (alle sechs Animsets) 10.11., 04:48**, Antwort an info@bornwire.de auf die Anfrage vom 09.11. (beschrieben: KI-Assistenten führen Skripte auf den Dateien aus, Übertragen, Vorschaubilder, Import; kein Training, keine Weitergabe): „Looks like the license already covers that usage.“ Das ist die schriftliche Aussage des Anbieters, dass unsere Nutzung erlaubt ist; E-Mail bewahrt der Chef auf (nicht ins Repo). Janpec: Chef 09.12., 18:32: „Ja, mit der Lizenz haben wir schon länger uns rumgeschlagen und ja, die Lizenz nehmen wir als in Ordnung an.“
 2. **MIT-Teil in REEBOO** (David Hoskins, Hashfunktionen in Grass, Water, Surface), **geschlossen (1727b; Hinweis im Hauptmenü steht, 781):** MIT verlangt den Lizenzhinweis; die Lizenzregel fordert bei freien Lizenzen die verlangte Nennung im Hauptmenü, „ohne Pflicht zur Nennung“ gilt nur für Gekauftes (1727b). Lösung: Hinweis in „Über das Spiel“ wie bei Godot (497).
