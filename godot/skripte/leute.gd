@@ -44,6 +44,9 @@ var pause := "Stehen"                  # Dorftiere: Stehen oder Fressen in der P
 var zufall := RandomNumberGenerator.new()
 var ruhe_bis := -1.0                   # 397: Wechsel der Ruhebewegung (Gebiet.ruhe_naechste), nur bei pause Stehen
 var ruhe_liste: Array = Gebiet.RUHE     # 1044 zurueck: eigene Ruhebewegungen je Person (HeldFigur.ruhe_von)
+var ruhe_nacht: Array = Gebiet.RUHE     # 11.12.: nachts (HeldFigur.ruhe_nacht_von, daten/ruhe.json)
+var ruhe_folge: Array = []              # 11.12.: was von einer Folge (Hocken, Bodensitz) noch kommt, je [Bewegung, Dauer s]
+var ruhe_raus := ""                     # 11.12.: Aufstehen der laufenden Folge (Bodensitz_raus), wenn der Held stoert
 var streifen_n := 0                    # Kacheln um heim (alt wander; mit Tagesplan der des Orts)
 var drinnen := false                   # 390 (5la): an der Tuer fuer die Nacht hineingegangen: nicht zu sehen, nicht im Weg
 static var uhr := Callable()           # 390: Minute des Tages (spiel.gd, Zustand.minuten)
@@ -490,6 +493,16 @@ func baue_kauf(info_datei: String) -> bool:
 	add_child(modell)
 	anim = modell.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	ruhe_liste = HeldFigur.ruhe_von(String(daten.get("person", daten["id"])))   # 1044 zurueck
+	ruhe_nacht = HeldFigur.ruhe_nacht_von(String(daten.get("person", daten["id"])))   # 11.12.
+	var hsk := Gebiet.finde(modell, "Skeleton3D")
+	if hsk: haltung = hsk.get_node_or_null("Haltung") as HeldFigur.Haltung
+	if hsk:   # 11.12.: Arme am Feuer (waermen, spaehen, stochern), nach der Haltung, damit sie darueber liegt
+		feuerhaende = Feuerhaende.new()
+		feuerhaende.name = "Feuerhaende"
+		feuerhaende.koerper = self
+		var bd: Vector2i = {"UP": Vector2i(0, -1), "DOWN": Vector2i(0, 1), "LEFT": Vector2i(-1, 0), "RIGHT": Vector2i(1, 0)}.get(String(daten.get("blick", "DOWN")), Vector2i(0, 1))
+		feuerhaende.feuer = karte.kachel_pos(kachel + bd)   # Garrick: das Feuer liegt eine Kachel in Blickrichtung (abwehr wie 531)
+		hsk.add_child(feuerhaende)
 	wende_kurve = kauf_wende(anim)   # 1040.1
 	gang = float(modell.get_meta("gehen_m_je_s", HeldFigur.TAKT_GEHEN))
 	var alt := 1.08
@@ -716,25 +729,206 @@ func _process(dt: float) -> void:
 				pause = String(taetig["grund"])
 				ruhe_bis = taetig_grund_dauer()
 				taetig_klang(pause)   # Liska redet weiter
-	elif anim and pause.begins_with("Stehen"):   # 397
+	# 11.12. (Chef 06:29: Garrick „die ganze Zeit die Hand an seinen Kopf … Nonstop“): seit 1044 kommen Ruhebewegungen ohne „Stehen“
+	# im Namen (Ruhe_Trinken, Ruhe_Greifen, Gesten …); die Bedingung kannte nur „Stehen*“, wer eine davon zog, blieb fuer immer darin
+	elif anim and (pause.begins_with("Stehen") or ruhe_liste.has(pause) or ruhe_nacht.has(pause) or ruhe_teil(pause)):   # 397
 		if ruhe_bis < 0.0: ruhe_bis = anim.get_animation("Stehen").length * zufall.randi_range(2, 4)
 		ruhe_bis -= dt
 		if ruhe_bis <= 0.0:
-			var r := Gebiet.ruhe_naechste(anim, pause, zufall, ruhe_liste)
-			pause = r[0]; ruhe_bis = float(r[1])
+			if not ruhe_folge.is_empty():   # 11.12.: naechster Teil der Folge (Schleife, Aufstehen)
+				var f: Array = ruhe_folge.pop_front()
+				pause = f[0]; ruhe_bis = float(f[1])
+				if ruhe_folge.is_empty(): ruhe_raus = ""
+			else:
+				var r := Gebiet.ruhe_naechste(anim, pause, zufall, ruhe_nacht if nachts() else ruhe_liste)
+				pause = r[0]; ruhe_bis = float(r[1])
+				folge_an()
 	stehen(dt)
+	if anim and (nick > 0.0 or pause == "Bodensitz"): einnicken(dt)   # 11.12.
 	if ziel.x >= 0: return
 	tempo_jetzt = 0.0
 	if monster and anim and anim.has_animation("Gehen") and (absf(angle_difference(rotation.y, blick)) > Streuner.DREH_TRITT or Time.get_ticks_msec() < tritt_bis):
 		if anim.current_animation != "Gehen": anim.play("Gehen", 0.2)     # 560: wendet mit Tritten
 		anim.speed_scale = Streuner.TRITT_TEMPO
 		return
-	var soll_anim := pause
+	var soll_anim := ruhe_anim(pause)   # 11.12.: Waermen laeuft auf Stehen, Schueren auf Hocken (Arme: feuerhaende.gd)
+	if feuerhaende:
+		# 11.12.: beim Spaehen die Hand erst an die Stirn, wenn er sich hingedreht hat
+		feuerhaende.pose = arme_pose(pause) if wende == "" and absf(angle_difference(rotation.y, blick)) < WENDE_AB else ""
+		feuerhaende.aufrichten_grad = float(ruhe_daten().get("folgen", {}).get(soll_anim, {}).get("aufrichten_grad", 0.0))
 	# 4.3: wendet sie sich vom Stand weg (Held hinter ihr), steht sie normal statt mit den Haenden in der Luft
 	if not taetig.is_empty() and not taetig.has("runde") and absf(angle_difference(rotation.y, taetig_blick)) > deg_to_rad(float(taetig.get("abwenden_grad", 45))): soll_anim = "Stehen"
 	if anim and anim.current_animation != soll_anim and wende == "":
-		anim.play(soll_anim, Held.ueberblendung(anim.current_animation, false))
+		var bl := ruhe_blende(anim.current_animation, soll_anim)
+		anim.play(soll_anim, bl, ruhe_tempo(pause))
+		if haltung == null and modell: haltung = Gebiet.finde(modell, "Skeleton3D").get_node_or_null("Haltung") as HeldFigur.Haltung if Gebiet.finde(modell, "Skeleton3D") else null
+		if haltung: haltung.grund_blende = maxf(bl, HeldFigur.Haltung.DAME_BLENDE)   # 11.12.: Grundstand so weich wie die Bewegung
 		anim.speed_scale = 1.0
+
+# 11.12. (Chef 06:29, Garrick; alt MapFolk.kt squatAt): Ruhe-Folgen aus daten/ruhe.json. Zieht ruhe_naechste eine Folge (Hocken,
+# Bodensitz), kommt erst „rein“, dann die Schleife (schleifen von, bis), dann „raus“; danach wieder Stehen
+var feuerhaende: Feuerhaende = null      # 11.12.: Arme ueber der Ruhe (Garrick waermt, spaeht, stochert)
+var haltung: HeldFigur.Haltung = null   # 11.12.: Grundstand der Person (heldfigur.gd), Blende beim Wechsel
+static var _ruhe := {}
+static func ruhe_daten() -> Dictionary:
+	if _ruhe.is_empty() and FileAccess.file_exists("res://daten/ruhe.json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/ruhe.json"))
+		if j is Dictionary: _ruhe = j
+	return _ruhe
+
+## 11.12.: die Bewegung, die fuer die Ruhe n laeuft (daten/ruhe.json folgen.<n>.basis, sonst n)
+static func ruhe_anim(n: String) -> String:
+	return String(ruhe_daten().get("folgen", {}).get(n, {}).get("basis", n))
+
+## 11.12. (Sokrates 11:12: Hinhocken, Aufstehen, Hinsetzen zu schnell; Trinken endet mit Armschwung): Tempo je Bewegung
+## (daten/ruhe.json „tempo“, 1 = wie gekauft) und Ende je Bewegung („ende_s“, abgeschnitten); Laenge in Spielsekunden
+static func ruhe_tempo(n: String) -> float:
+	return maxf(float(ruhe_daten().get("tempo", {}).get(n, 1.0)), 0.05)
+
+static func ruhe_laenge(ap: AnimationPlayer, n: String) -> float:
+	var l: float = ap.get_animation(ruhe_anim(n)).length
+	return minf(l, float(ruhe_daten().get("ende_s", {}).get(n, l))) / ruhe_tempo(n)
+
+## 11.12.: Pose der Arme bei der Ruhe n fuer diese Person (feuerhaende.gd), "" keine
+func arme_pose(n: String) -> String:
+	var je: Dictionary = ruhe_daten().get("arme_je", {}).get(String(daten.get("person", daten.get("id", ""))), {})
+	if je.has(n): return String(je[n])
+	return String(ruhe_daten().get("folgen", {}).get(n, {}).get("arme", ""))
+
+func nachts() -> bool:
+	return nacht_k >= float(ruhe_daten().get("nacht_ab", 0.5))
+
+## Teil einer Folge (rein, raus) zaehlt zur Ruhe
+func ruhe_teil(n: String) -> bool:
+	for f in ruhe_daten().get("folgen", {}).values():
+		if String(f.get("rein", "")) == n or String(f.get("raus", "")) == n or String(f.get("mitte", "")) == n: return true
+	return false
+
+func folge_an() -> void:
+	var f: Dictionary = ruhe_daten().get("folgen", {}).get(pause, {})
+	if f.is_empty(): return
+	if schaut or zugewandt_bis > 0:   # der Held steht bei ihm: nicht hinhocken oder hinsetzen
+		pause = "Stehen"
+		ruhe_bis = anim.get_animation("Stehen").length * zufall.randi_range(2, 4)
+		return
+	var schleife := pause
+	var sch: Array = f.get("schleifen_nacht" if nachts() and f.has("schleifen_nacht") else "schleifen", [1, 1])
+	var lang := ruhe_laenge(anim, schleife) * zufall.randi_range(int(sch[0]), int(sch[1]))
+	var rein := String(f.get("rein", ""))
+	var raus := String(f.get("raus", ""))
+	var mitte := String(f.get("mitte", ""))   # 11.12.: dazwischen einmal (Garrick stochert in der Glut, alt STOKE)
+	var teile: Array = []
+	if rein != "" and anim.has_animation(rein): teile.append([rein, ruhe_laenge(anim, rein)])
+	if mitte != "" and anim.has_animation(ruhe_anim(mitte)) and zufall.randf() < float(f.get("mitte_anteil", 1.0)):
+		var mb: Array = f.get("mitte_bei", [0.3, 0.6])   # Anteil der Schleife vor dem Einschub
+		var a := lang * zufall.randf_range(float(mb[0]), float(mb[1]))
+		teile.append([schleife, a])
+		teile.append([mitte, ruhe_laenge(anim, mitte) * int(f.get("mitte_mal", 1))])
+		teile.append([schleife, lang - a])
+	else:
+		teile.append([schleife, lang])
+	ruhe_raus = ""
+	if raus != "" and anim.has_animation(raus):
+		teile.append([raus, ruhe_laenge(anim, raus)])
+		ruhe_raus = raus
+	var erst: Array = teile.pop_front()
+	pause = erst[0]
+	ruhe_bis = float(erst[1])
+	ruhe_folge = teile
+	nick_t = 0.0
+	nick_abschnitt = -1
+
+## 11.12. (Chef 07:34 „Eindüsen am Feuer“; alt MapFolk.kt dozing): nachts in einer Folge mit „einnicken“ sinkt der Kopf nach einer
+## Weile auf die Brust; alle paar Sekunden faehrt er manchmal kurz hoch. Gibt den Nickwinkel (Grad nach vorn) fuer die Haltung
+var nick_t := 0.0
+var nick := 0.0
+var nick_zuck := -1.0
+var nick_abschnitt := -1
+func einnicken(dt: float) -> void:
+	var f: Dictionary = {}
+	for k in ruhe_daten().get("folgen", {}):
+		if k == pause: f = ruhe_daten()["folgen"][k]
+	var e: Dictionary = f.get("einnicken", {})
+	var soll := 0.0
+	if not e.is_empty() and nachts() and not schaut and zugewandt_bis == 0:
+		nick_t += dt
+		var ab: float = float(e.get("nach_s", 4.0))
+		if nick_t > ab:
+			soll = float(e.get("tief_grad", 25.0))
+			var alle := float(e.get("zucken_alle_s", 6.0))
+			var p := fmod(nick_t - ab, alle)
+			var abschnitt := int((nick_t - ab) / alle)
+			if abschnitt != nick_abschnitt:   # neuer Abschnitt: zuckt er diesmal hoch, und wann
+				nick_abschnitt = abschnitt
+				nick_zuck = zufall.randf_range(float(e.get("zucken_ab_s", 1.5)), alle - float(e.get("zucken_rand_s", 1.0))) if zufall.randf() < float(e.get("zucken_anteil", 0.5)) else -1.0
+			if nick_zuck >= 0.0 and p >= nick_zuck and p < nick_zuck + float(e.get("zucken_s", 0.45)): soll = 0.0
+	var tempo := float(e.get("sinken_grad_je_s", 15.0)) if soll > nick else float(e.get("hoch_grad_je_s", 120.0))
+	nick = move_toward(nick, soll, tempo * dt)
+	if haltung: haltung.nick = nick
+
+## Ueberblendung in eine Folge und aus ihr heraus (daten/ruhe.json blende), sonst wie Held
+func ruhe_blende(von: String, nach: String) -> float:
+	var fo: Dictionary = ruhe_daten().get("folgen", {})
+	var je: Dictionary = ruhe_daten().get("blende_je", {})   # 11.12.: je Bewegung (Trinken weich zurueck, Bildpruefer „ruckt“)
+	for n in [von, nach]:
+		if je.has(n): return float(je[n])
+	for n in [von, nach]:
+		for k in fo:
+			if (k == n or String(fo[k].get("rein", "")) == n or String(fo[k].get("raus", "")) == n or String(fo[k].get("mitte", "")) == n) and fo[k].has("blende"):
+				return float(fo[k]["blende"])
+	return Held.ueberblendung(von, false)
+
+## 11.12. (Chef 12:20 zu Garrick: „natürlich mit Schritten drehen und mal woanders hinspähen und sich dann wieder halt gemütlich
+## zum Feuer umdrehen … nicht wie im Playmobil-Männchen“): eine Ruhe mit „dreh_grad“ (daten/ruhe.json, Spaehen) wendet ihn mit
+## Schritten (drehe_stehend, Drehen_L/R) zu einer Seite; danach zurueck zur alten Blickrichtung, gemaechlich (dreh_rad_je_s)
+var spaeh_heim := INF          # Blickrichtung vor dem Wegdrehen; INF: dreht nicht weg
+var spaeh_rate := 0.0          # rad/s beim Weg- und Zurueckdrehen, 0: wie sonst
+var spaeh_tempo_min := 0.7     # kleinstes Abspieltempo der Wende dabei
+var spaeh_warte := 0.0         # s seit dem Ende des Spaehens: erst die Hand sinken lassen, dann zurueckdrehen
+func spaeh_wende(dt: float) -> void:
+	var f: Dictionary = ruhe_daten().get("folgen", {}).get(pause, {})
+	if f.has("dreh_grad") and spaeh_heim == INF and zugewandt_bis == 0 and not schaut:
+		var g: Array = f["dreh_grad"]
+		spaeh_heim = blick
+		spaeh_warte = 0.0
+		spaeh_rate = float(f.get("dreh_rad_je_s", DREH_STEH))
+		spaeh_tempo_min = float(f.get("dreh_tempo_min", 0.7))
+		blick = spaeh_heim + deg_to_rad(zufall.randf_range(float(g[0]), float(g[1]))) * (1.0 if zufall.randf() < 0.5 else -1.0)
+	elif not f.has("dreh_grad") and spaeh_heim != INF:
+		spaeh_warte += dt
+		if spaeh_warte >= float(ruhe_daten().get("folgen", {}).get("Spaehen", {}).get("zurueck_nach_s", 0.0)): spaeh_ende()
+	if spaeh_heim == INF and spaeh_rate > 0.0 and absf(angle_difference(rotation.y, blick)) < WENDE_AB and wende == "": spaeh_rate = 0.0
+
+## 11.12. (Pruefer): steht er gerade aus Hocke oder Sitz auf, wendet er sich erst danach (sonst Drehschritte am Boden)
+func steht_auf() -> bool:
+	if ruhe_bis <= 0.0: return false
+	for f in ruhe_daten().get("folgen", {}).values():
+		if String(f.get("raus", "")) == pause: return true
+	return false
+
+func spaeh_ende() -> void:
+	if spaeh_heim == INF: return
+	blick = spaeh_heim
+	spaeh_heim = INF
+
+## der Held stoert (schaut her, spricht): wer hockt oder sitzt, steht auf; aus einer Folge mit „raus“ ueber diese, sonst gleich Stehen.
+## sofort (ein Tier kommt, alt „he starts up“): gleich ins Stehen, ohne „raus“
+func ruhe_aufstehen(sofort := false) -> void:
+	spaeh_ende()
+	if sofort and (ruhe_teil(pause) or ruhe_daten().get("folgen", {}).has(pause)):
+		pause = "Stehen"
+		ruhe_bis = -1.0
+		ruhe_folge.clear()
+		ruhe_raus = ""
+	elif ruhe_raus != "" and pause != ruhe_raus:
+		pause = ruhe_raus
+		ruhe_bis = ruhe_laenge(anim, ruhe_raus)
+		ruhe_folge.clear()
+		ruhe_raus = ""
+	elif ruhe_daten().get("folgen", {}).has(pause):
+		pause = "Stehen"
+		ruhe_bis = -1.0
+		ruhe_folge.clear()
 
 # 531: Garrick wehrt am Schutzort ein Tier mit der Fackel ab (herde.gd abgewehrt, abwehr.gd); so lange steht er und schaut zum Tier
 var abwehr: Abwehr
@@ -745,6 +939,7 @@ func wehre_ab(wo: Vector3) -> void:
 		abwehr = Abwehr.baue(sk, self)
 		abwehr.nacht_k = nacht_k
 	if abwehr.laeuft(): return
+	ruhe_aufstehen(true)   # 11.12.: hockt oder sitzt er, springt er auf
 	# 531 Film: das Feuer liegt eine Kachel in seiner Blickrichtung (Story.kt: Garrick links vom Feuer, Blick RECHTS)
 	var k := (karte.kachel_pos(Vector2i(1, 0)) - karte.kachel_pos(Vector2i(0, 0))).length()
 	abwehr.los(wo, global_position + Vector3(sin(blick), 0, cos(blick)) * k)
@@ -774,7 +969,9 @@ func stehen(dt: float) -> void:
 			ruhe_bis = -1.0   # die Ruhebewegung beginnt neu
 	else:
 		if s:
-			if not schaut: blick_vorher = blick
+			if not schaut:
+				ruhe_aufstehen()   # 11.12.: wer hockt oder sitzt, steht auf (und wer wegspaeht, blickt wieder wie vorher)
+				blick_vorher = blick
 			schaut = true
 			blick = atan2(held.global_position.x - global_position.x, held.global_position.z - global_position.z)
 		elif schaut:
@@ -790,7 +987,9 @@ func stehen(dt: float) -> void:
 		rotation.y = drehe(rotation.y, blick, Streuner.DREH * dt)
 		tritt_bis = Streuner.tritt_bis(tritt_bis, angle_difference(vorher, rotation.y), dt, Time.get_ticks_msec())     # 1040
 	else:
-		drehe_stehend(dt, DREH_ZU if zugewandt_bis > 0 or schaut else DREH_STEH)     # 416.8 (Tom): Wende mit Schritten
+		spaeh_wende(dt)
+		var rate := DREH_ZU if zugewandt_bis > 0 or schaut else (spaeh_rate if spaeh_rate > 0.0 else DREH_STEH)
+		if not steht_auf(): drehe_stehend(dt, rate)     # 416.8 (Tom): Wende mit Schritten; 11.12.: erst nach dem Aufstehen
 	if still or not da: return
 	if zugewandt_bis > 0 or schaut: return
 	if Time.get_ticks_msec() < ruft_bis: return   # 399.1 (306): wer ruft, haelt still, bis das zweite Zeichen vorbei ist
@@ -1139,7 +1338,7 @@ func drehe_stehend(dt: float, rate: float) -> void:
 		if spielt and not vorbei and t < anim.current_animation_length - 0.02: return
 		wende = ""
 		if absf(angle_difference(rotation.y, blick)) <= ab:
-			anim.play(pause, 0.3)
+			anim.play(ruhe_anim(pause), 0.3, ruhe_tempo(pause))   # Pruefer 11.12.: „Spaehen“ ist keine Kaufbewegung
 			anim.speed_scale = 1.0
 			return
 	var rest := angle_difference(rotation.y, blick)
@@ -1153,7 +1352,7 @@ func drehe_stehend(dt: float, rate: float) -> void:
 		if gleich: anim.seek(0.0, true)
 		# 1040.1: dem wandernden Ziel im eigenen Tempo der Bewegung (der Schritt soll als Schritt lesbar sein), sonst nach rate
 		var tempo := 1.0 if nachholen else rate * anim.get_animation(n).length / absf(k[k.size() - 1])
-		anim.speed_scale = clampf(tempo, 0.7, 2.0)
+		anim.speed_scale = clampf(tempo, spaeh_tempo_min if spaeh_rate > 0.0 else 0.7, 2.0)   # 11.12.: Spaehen gemaechlicher
 		nachholen = folgt > 0.0
 		return
 	if folgt > 0.0 and n != "": return     # 1040.1: haelt still, bis das Ziel WENDE_FOLGE voraus ist
@@ -1205,6 +1404,7 @@ func schaut_her(dt: float) -> bool:
 
 # 416.8: dem Helden zuwenden (spiel.gd sprich)
 func wende_zu() -> void:
+	if anim: ruhe_aufstehen()   # 11.12.
 	if zugewandt_bis == 0 and not schaut: blick_vorher = blick
 	zugewandt_bis = Time.get_ticks_msec() + int(ZUGEWANDT * 1000)
 

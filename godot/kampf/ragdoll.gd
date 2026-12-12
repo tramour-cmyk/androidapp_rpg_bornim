@@ -284,6 +284,13 @@ func _vermessen() -> void:
 		var fern := Vector3.ZERO
 		for i in glieder.size():
 			punkte.append(PackedVector3Array())
+		# Ecken des ganzen Modells: die Stichprobe (1500 Ecken) gilt für das Modell, nicht je Fläche (Goblins und Kobolde auf gekauftem
+		# Körper haben 11 bis 13 Flächen: je Tod 15 bis 21 ms am Rechner, drei zugleich 57 ms in einem Bild; alte Goblins 3 ms)
+		var gesamt := 0
+		for mi in sk.get_parent().find_children("*", "MeshInstance3D", true, false):
+			if (mi as MeshInstance3D).mesh != null and (mi as MeshInstance3D).skin != null and not (mi as MeshInstance3D).get_parent() is BoneAttachment3D:
+				for f in (mi as MeshInstance3D).mesh.get_surface_count():
+					gesamt += (mi as MeshInstance3D).mesh.surface_get_array_len(f)
 		for mi in sk.get_parent().find_children("*", "MeshInstance3D", true, false):
 			var netz := (mi as MeshInstance3D).mesh
 			var haut := (mi as MeshInstance3D).skin
@@ -305,7 +312,7 @@ func _vermessen() -> void:
 				if kn == null or gw == null or ecken.is_empty():
 					continue
 				var je: int = kn.size() / ecken.size()
-				var schritt := maxi(1, ecken.size() / 1500)
+				var schritt := maxi(1, gesamt / 1500)
 				for e in range(0, ecken.size(), schritt):
 					var best := 0
 					for q in range(1, je):

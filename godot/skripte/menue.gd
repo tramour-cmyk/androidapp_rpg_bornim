@@ -56,7 +56,7 @@ func _init(h: BrsHeld, zu_: Zustand) -> void:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Rand.ruecke(self, Rand.oben(get_viewport()))   # 399.4: unter der Kamera des Handys
-	Zurueck.melde(self, func(): zu.emit())   # 416.1: Android-Zurück wie „Schließen“
+	Zurueck.melde(self, func(): zurueck_taste())   # 416.1: Android-Zurück wie „Schließen“; Viktor: in der Auswahl erst die Auswahl beenden
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -93,7 +93,10 @@ func _ready() -> void:
 	rolle.add_child(inhalt)
 	# 618 (Chef 07.11., 22:21: „Zurück für alles“): was ins Spiel zurueckfuehrt, heisst „Zurück“ wie die Zurueck-Taste von Android
 	spalte.add_child(Spielstaende.linie())   # 630 (549a): schlichte Linie, darunter „‹ ZURÜCK“ links
-	spalte.add_child(Spielstaende.knopfzeile(Spielstaende.knopf("neben", Sprache.u("back"), func(): zu.emit(), true), null))
+	fuss_box = VBoxContainer.new()   # Viktor: in der Auswahl stehen hier „‹ ABBRECHEN“ und „× WEGWERFEN (n)“
+	fuss_box.name = "Fuss"
+	fuss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spalte.add_child(fuss_box)
 	baue()
 
 var _gebaut := ""   # der Reiter, den baue() zuletzt zeigte
@@ -123,6 +126,7 @@ func baue() -> void:
 		"karte": inhalt.add_child(Kartenreiter.new(z, ort, rolle.size.y, func(): reiter = "chronik"; baue()))
 		"test": Testmodus.reiter(self)
 		_: system()
+	fuss_neu()
 	# die Karte schiebt und zoomt selbst, der Kasten rollt dann nicht
 	rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if reiter == "karte" else ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	await get_tree().process_frame
@@ -138,6 +142,7 @@ func tippe_reiter(r: String) -> void:
 		zu.emit()
 		return
 	if r != "karte": karte_direkt = false
+	auswahl = false; gewaehlt.clear()
 	reiter = r; schliesse_erklaerung(); baue()
 
 func wort(r: String) -> String:
@@ -499,6 +504,7 @@ func tasche() -> void:
 	var lr := posten("Last" if de else "Load", Tragkraft.anzeige(hw, z), Stil.BRIGHT, platz_)
 	if Tragkraft.last(hw, z) > Tragkraft.grenze(hw, z): (lr.get_child(lr.get_child_count() - 1) as Label).add_theme_color_override("font_color", ZUSTAND_ROT)
 	inhalt.add_child(lr)
+	auswahl_kopf("Tippe an, was weg soll." if de else "Tap what should go.")
 	# 523 (Abgleich 512) wie alt (84.5): der Funke brennt bis zur naechsten Rast; „Löschen“, weg ist weg
 	if z.funke:
 		var fr := HBoxContainer.new()
@@ -521,9 +527,12 @@ func tasche() -> void:
 		var info := Sprache.t(dd.get("info", ""))
 		var spalte: VBoxContainer = p.get_child(1)   # nach dem Bild
 		for k in LadenSchirm.kurz(String(id), hw): spalte.add_child(Stil.txt(String(k), 13))   # 1663: Wirkung wie im Laden
+		spalte.add_child(Stil.txt(Menue.last_je(String(id)), 13, Stil.DIM))   # Viktor (Chef 11.12., 06:39): Gewicht je Gegenstand
 		if info != "": spalte.add_child(Stil.txt(info, 13, Stil.DIM))
 		inhalt.add_child(p)
-		tippbar(p, func(): frage_ding(String(id)))
+		var sl := "" if Menue.questding(String(id)) else "d:" + String(id)
+		mit_wahl(p, sl, "quest")
+		tippbar(p, func(): tippe_zeile(sl, "quest", func(): frage_ding(String(id))))
 	luecke(10)
 	var dinge: Array = z.beutel.duplicate()
 	dinge.sort_custom(vor)
@@ -534,8 +543,11 @@ func tasche() -> void:
 	for g in dinge:
 		# ▲ besser in allem, ▼ schlechter; nichts, wenn gemischt oder gleich (GearUi.kt upgradeVerdict)
 		var p := ausruestungszeile(g)
+		(p.get_child(1) as VBoxContainer).add_child(Stil.txt(Menue.last_stueck(g), 12, Stil.DIM))   # Viktor (Chef 11.12., 06:39)
 		inhalt.add_child(p)
-		tippbar(p, func(): frage_stueck(g))
+		var sl := "" if Menue.einzelstueck(g) else "g:%d" % int(g["uid"])
+		mit_wahl(p, sl, "einzel")
+		tippbar(p, func(): tippe_zeile(sl, "einzel", func(): frage_stueck(g)))
 
 # nach Seltenheit, dann Gegenstandsstufe, absteigend (alt: rarity, slot, ilvl)
 const REIHE := ["COMMON", "UNCOMMON", "RARE", "VERY_RARE", "EPIC", "DIVINE"]
@@ -585,6 +597,8 @@ func ausruestungszeile(g: Dictionary) -> HBoxContainer:
 	if u != null:
 		var pf := Stil.txt({1: "▲", -1: "▼", 0: "◆"}[int(u)], 18, {1: BESSER, -1: AKZENT, 0: Stil.BRIGHT}[int(u)])
 		pf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pf.size_flags_horizontal = Control.SIZE_SHRINK_END   # Chef 11.12., 07:30 („mach's breiter“): der Pfeil nahm die halbe Breite, Namen brachen um
+		pf.autowrap_mode = TextServer.AUTOWRAP_OFF
 		r.add_child(pf)
 	r.set_meta("tragbar", ok)
 	r.set_meta("pfeil", 0 if u == null else int(u))
@@ -876,11 +890,16 @@ func frage_ding(id: String) -> void:
 	for k in LadenSchirm.kurz(id, hw): zeilen.append(Stil.txt(String(k), 15))   # 1663 (Chef 18.11., 14:17): die Wirkung
 	var info := Sprache.t(dd.get("info", ""))
 	if info != "": zeilen.append(Stil.txt(info, 15))
+	zeilen.append(Stil.txt(Menue.last_je(id), 14, Stil.DIM))   # Viktor (Chef 11.12., 06:39)
+	# Viktor (Chef 11.12., 06:30: „einen Wegwerfknopf“): jeder Vorrat ausser Questdingen laesst sich wegwerfen, mit Mengenwahl
+	var weg_: Array = [] if Menue.questding(id) else [["Wegwerfen" if de else "Discard", func(): frage_weg_menge(id, 1)]]
 	if id == String(Reparatur.w().get("set_id", "repair_kit")):   # 3.5 Reparaturset: erst waehlen, was es flickt
-		dialog(Laden.name(id), farbe, zeilen, [[Sprache.u("use"), func(): set_wahl()], [abbrechen(), func(): pass]])
+		dialog(Laden.name(id), farbe, zeilen, [[Sprache.u("use"), func(): set_wahl()]] + weg_ + [[abbrechen(), func(): pass]])
 	elif trinkbar:
 		var wort := ("Essen" if de else "Eat") if art == "FOOD" else Sprache.u("use")
-		dialog(Laden.name(id), farbe, zeilen, [[wort, func(): benutze_mit_klang(id, art); baue()], [abbrechen(), func(): pass]])
+		dialog(Laden.name(id), farbe, zeilen, [[wort, func(): benutze_mit_klang(id, art); baue()]] + weg_ + [[abbrechen(), func(): pass]])
+	elif not weg_.is_empty():
+		dialog(Laden.name(id), farbe, zeilen, weg_ + [[Sprache.u("close"), func(): pass]])
 	else:
 		dialog(Laden.name(id), farbe, zeilen, [["OK", func(): pass]])
 
@@ -1085,11 +1104,13 @@ func frage_wegwerfen(g: Dictionary) -> void:
 	if entwurf == "B" and Spielstaende.vorlage2:   # 557 Vorlage 2: Rueckfrage ohne Rahmen
 		Spielstaende.frage(self, "Wirklich wegwerfen?" if de else "Really discard?", [
 			Stil.txt(Menue.name_mit_seltenheit(g), 16, farbe_von(g)),
+			Menue.last_aenderung(hw, z, -Tragkraft.last_gear(g)),   # Viktor (Chef 11.12., 06:37)
 			Stil.txt(("Der Gegenstand ist danach verloren. Beim Händler bekämst du dafür %d Gold." if de else "The item will be gone for good. A trader would pay you %d gold for it.") % preis, 15)],
 			"KREUZ", "Wegwerfen" if de else "Discard", Stil.WARN, func(): wirf_weg(g))
 		return
 	dialog("Wirklich wegwerfen?" if de else "Really discard?", farbe_von(g), [
 		Stil.txt("%s (%s)" % [Beute.name(g), Sprache.t(BrsHeld.daten()["seltenheiten"][String(g["rarity"])].get("name", g["rarity"]))], 16, farbe_von(g)),
+		Menue.last_aenderung(hw, z, -Tragkraft.last_gear(g)),
 		Stil.txt(("Der Gegenstand ist danach verloren. Beim Händler bekämst du dafür %d Gold." if de else "The item will be gone for good. A trader would pay you %d gold for it.") % preis, 15)],
 		[["Wegwerfen" if de else "Discard", func(): wirf_weg(g)], [abbrechen(), func(): pass]])
 
@@ -1098,6 +1119,245 @@ func wirf_weg(g: Dictionary) -> void:
 	if i >= 0: z.beutel.remove_at(i)
 	meldung(("%s weggeworfen." if de_() else "%s discarded.") % Beute.name(g))
 	baue()
+
+# ---------------------------------------------------------------- Wegwerfen und Mehrfachauswahl
+# Viktor (Chef 11.12., 06:30: „wenn wir noch einen Wegwerfknopf hätten … eine Multi-Auswahl treffen könnte und dann wegwerfen
+# könnte. Und die Multi-Auswahl würde mir auch im Laden helfen … auf einmal verkaufen“): „Auswählen“ oben in der Tasche (und im Laden
+# auf „Verkaufen“) schaltet die Auswahl an; Antippen setzt dann ein Häkchen statt das Fenster zu öffnen; unten „‹ ABBRECHEN“ und
+# „× WEGWERFEN (n)“ (im Laden „VERKAUFEN (n) · x GOLD ›“), eine Rückfrage für alles (Bedienung.rueckfragen). Vorräte zählen als ganzer
+# Stapel. Questdinge (art KEY) wirft man nie weg, wie man sie nie verkauft; Einzelstücke nur einzeln mit Rückfrage, nicht in der Auswahl.
+var auswahl := false
+var gewaehlt := {}                 # „d:<id>“ ein Vorrat als ganzer Stapel, „g:<uid>“ ein Stück Ausrüstung
+var fuss_box: VBoxContainer        # unten: „‹ ZURÜCK“ oder in der Auswahl „‹ ABBRECHEN“ und die Tat
+const NICHT_WAEHLBAR := {"quest": {"de": "Questgegenstände bleiben beim Helden.", "en": "Quest items stay with the hero."},
+	"einzel": {"de": "Einzelstücke nur einzeln wegwerfen.", "en": "Discard unique items one at a time."}}
+
+static func questding(id: String) -> bool: return String(Laden.ding(id).get("art", "")) == "KEY"
+static func einzelstueck(g: Dictionary) -> bool:
+	var u: Variant = g.get("unique")
+	return u != null and String(u) != "" and String(u) != "false"
+
+func zurueck_taste() -> void:
+	if auswahl: ende_auswahl()
+	else: zu.emit()
+
+func ende_auswahl() -> void:
+	auswahl = false
+	gewaehlt.clear()
+	baue()
+
+## oben in der Liste: „AUSWÄHLEN ›“ rechts; in der Auswahl statt dessen der Hinweis [satz] und wie viel gewählt ist
+func auswahl_kopf(satz: String) -> void:
+	if not auswahl:
+		var k := Spielstaende.knopf("neben", "Auswählen" if de_() else "Select", func(): auswahl = true; gewaehlt.clear(); baue())
+		k.name = "Auswaehlen"
+		inhalt.add_child(Spielstaende.knopfzeile(null, k))
+		return
+	var l := Stil.txt(satz, 14, Stil.DIM)
+	l.name = "AuswahlSatz"
+	l.custom_minimum_size.y = 48 * DP
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	inhalt.add_child(l)
+
+## in der Auswahl vorn ein Kästchen; nicht Wählbares ([schluessel] leer) matt, ohne Kästchen
+func mit_wahl(p: HBoxContainer, schluessel: String, _grund: String) -> void:
+	if not auswahl: return
+	var k: Control
+	if schluessel == "":
+		k = Control.new()
+		k.custom_minimum_size = Vector2(22, 22) * DP
+		k.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.modulate.a = 0.4
+	else:
+		k = Menue.wahl_kaestchen(gewaehlt.has(schluessel))
+		p.set_meta("wahl", schluessel)
+	p.add_child(k)
+	p.move_child(k, 0)
+	for l in p.find_children("*", "Label", true, false): (l as Label).max_lines_visible = -1   # Pruefer: mit Kaestchen ist die Spalte schmaler, der Name nie abgeschnitten
+
+func tippe_zeile(schluessel: String, grund: String, sonst: Callable) -> void:
+	if not auswahl:
+		sonst.call()
+		return
+	if schluessel == "":
+		meldung(Sprache.t(NICHT_WAEHLBAR[grund]))
+		return
+	if gewaehlt.has(schluessel): gewaehlt.erase(schluessel)
+	else: gewaehlt[schluessel] = true
+	baue()
+
+## Kästchen 22 dp: dunkler Grund, Rand matt; gewählt Rand und Haken in Gold
+static func wahl_kaestchen(an: bool) -> Control:
+	var c := Control.new()
+	c.name = "Wahl"
+	c.set_meta("gewaehlt", an)
+	c.custom_minimum_size = Vector2(22, 22) * DP
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		var r := Rect2(Vector2.ONE * DP, c.size - Vector2.ONE * 2 * DP)
+		c.draw_rect(r, Color("0e0c0a"))
+		c.draw_rect(r, Stil.GOLD if an else Color(Stil.DIM, 0.8), false, maxf(1.0, 1.5 * DP))
+		if an: c.draw_polyline(PackedVector2Array([c.size * Vector2(0.24, 0.52), c.size * Vector2(0.43, 0.72), c.size * Vector2(0.78, 0.28)]), Stil.GOLD, maxf(1.5, 2.2 * DP), true))
+	return c
+
+## die gewählten Dinge, wie sie noch da sind: [{"ding": id, "anzahl": n}] und [{"ausruestung": g}]; Geschütztes fällt heraus
+static func gewaehlte(z: Zustand, schluessel: Array) -> Array:
+	var aus: Array = []
+	for s: String in schluessel:
+		if s.begins_with("d:"):
+			var id := s.substr(2)
+			if z.anzahl(id) > 0 and not Menue.questding(id): aus.append({"ding": id, "anzahl": z.anzahl(id)})
+		elif s.begins_with("g:"):
+			for g: Dictionary in z.beutel:
+				if int(g["uid"]) == int(s.substr(2)) and not Menue.einzelstueck(g): aus.append({"ausruestung": g})
+	return aus
+
+static func stueckzahl(liste: Array) -> int:
+	var n := 0
+	for e: Dictionary in liste: n += int(e.get("anzahl", 1))
+	return n
+
+static func namen_von(liste: Array) -> String:
+	return ", ".join(PackedStringArray(liste.map(func(e): return Beute.name(e["ausruestung"]) if e.has("ausruestung") else Laden.mit_anzahl(String(e["ding"]), int(e["anzahl"])))))
+
+## was ein Händler für alles zahlen würde
+static func erloes(hw: BrsHeld, liste: Array) -> int:
+	var p := 0
+	for e: Dictionary in liste:
+		if e.has("ausruestung"): p += Laden.verkaufspreis_von(hw, e["ausruestung"]) if Laden.ausruestung_verkaeuflich(e["ausruestung"]) else 0
+		elif Laden.verkaeuflich(String(e["ding"])): p += Laden.verkaufspreis(hw, String(e["ding"])) * int(e["anzahl"])
+	return p
+
+## wirft alles Gewählte weg (Geschütztes nie); gibt die Zahl der Gegenstände
+static func wirf_weg_alle(z: Zustand, schluessel: Array) -> int:
+	var liste := Menue.gewaehlte(z, schluessel)
+	for e: Dictionary in liste:
+		if e.has("ausruestung"): z.beutel.erase(e["ausruestung"])
+		else: z.weg(String(e["ding"]), int(e["anzahl"]))
+	return Menue.stueckzahl(liste)
+
+static func gegenstaende_text(n: int, de: bool) -> String:
+	if de: return "1 Gegenstand" if n == 1 else "%d Gegenstände" % n
+	return "1 item" if n == 1 else "%d items" % n
+
+func fuss_neu() -> void:
+	if fuss_box == null: return
+	for c in fuss_box.get_children():
+		fuss_box.remove_child(c)
+		c.queue_free()
+	if not auswahl or reiter != "tasche":
+		fuss_box.add_child(Spielstaende.knopfzeile(Spielstaende.knopf("neben", Sprache.u("back"), func(): zu.emit(), true), null))
+		return
+	var n := Menue.stueckzahl(Menue.gewaehlte(z, gewaehlt.keys()))
+	var weg_ := Spielstaende.knopf("gefahr", ("Wegwerfen (%d)" if de_() else "Discard (%d)") % n, func(): frage_weg_mehrere(), false, n > 0)
+	weg_.name = "WegwerfenAlle"
+	fuss_box.add_child(Spielstaende.knopfzeile(Spielstaende.knopf("neben", abbrechen(), func(): ende_auswahl(), true), weg_))
+
+func frage_weg_mehrere() -> void:
+	var de := de_()
+	var liste := Menue.gewaehlte(z, gewaehlt.keys())
+	if liste.is_empty(): return
+	var tu := func():
+		var n := Menue.wirf_weg_alle(z, gewaehlt.keys())
+		auswahl = false
+		gewaehlt.clear()
+		meldung(("%s weggeworfen." if de else "%s discarded.") % Menue.gegenstaende_text(n, de))
+		baue()
+	if not Bedienung.rueckfragen:
+		tu.call()
+		return
+	Spielstaende.frage(self, "Wirklich wegwerfen?" if de else "Really discard?", [
+		Stil.zeile(Laden.anzahl_gegenstaende(Menue.stueckzahl(liste), de).to_upper(), 14, Stil.GOLD, 3.0),
+		Stil.txt(Menue.namen_von(liste), 14, Stil.DIM),
+		Menue.last_aenderung(hw, z, -Menue.last_von_liste(liste)),
+		Stil.txt(("Die Gegenstände sind danach verloren. Beim Händler bekämst du dafür %d Gold." if de else "The items will be gone for good. A trader would pay you %d gold for them.") % Menue.erloes(hw, liste), 15)],
+		"KREUZ", "Wegwerfen" if de else "Discard", Stil.WARN, tu)
+
+## einen Vorrat wegwerfen: „−  n  +“ und ALLE wie der Mengenkasten im Laden; bei einem Stück gleich die Rückfrage
+func frage_weg_menge(id: String, n_: int, alle := false) -> void:
+	var de := de_()
+	var most := z.anzahl(id)
+	if most < 1: return
+	var n := clampi(n_, 1, most)
+	var tu := func(): wirf_weg_vorrat(id, n)
+	if most == 1 and not Bedienung.rueckfragen:
+		tu.call()
+		return
+	var zl: Array = [Stil.txt(Laden.name(id) if most > 1 else Laden.mit_anzahl(id, n), 16, Color(SELTEN.get(String(Laden.ding(id).get("seltenheit", "COMMON")), "e6ddcb")))]
+	var h := {}
+	if most > 1:
+		var neu_ := func(nn: int, ia: bool): (h["s"] as Node).queue_free(); frage_weg_menge(id, nn, ia)
+		var mr := HBoxContainer.new()
+		mr.name = "Menge"
+		mr.alignment = BoxContainer.ALIGNMENT_CENTER
+		mr.add_theme_constant_override("separation", int(10 * DP))
+		mr.add_child(Menue.zahl_knopf("−", func(): neu_.call(n - 1, false), n > 1))
+		var zahl := Stil.zeile(str(n), 34, Stil.BRIGHT)
+		zahl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		zahl.custom_minimum_size.x = 64 * DP
+		zahl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mr.add_child(zahl)
+		mr.add_child(Menue.zahl_knopf("+", func(): neu_.call(n + 1, false), n < most))
+		zl.append(mr)
+		var al := Stil.zeile(Sprache.t(Laden.ALLE).to_upper(), 15, Stil.BRIGHT if alle or n == most else Stil.GOLD, 2.0)
+		al.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		al.custom_minimum_size.y = 40 * DP
+		var ap := Spielstaende.tippbar(al, func(): neu_.call(most, true))
+		ap.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		zl.append(ap)
+		zl.append(Stil.txt(Sprache.t(Laden.BESITZ) + "%d → %d" % [most, most - n], 14, Spielstaende.ANGABE))
+	zl.append(Menue.last_aenderung(hw, z, -Tragkraft.last_von(id) * n))
+	zl.append(Stil.txt(("Weg ist weg. Beim Händler bekämst du dafür %d Gold." if de else "Gone is gone. A trader would pay you %d gold for it.") % (Laden.verkaufspreis(hw, id) * n if Laden.verkaeuflich(id) else 0), 15))
+	h["s"] = Spielstaende.frage(self, "Wirklich wegwerfen?" if de else "Really discard?", zl, "KREUZ",
+		("Wegwerfen ×%d" if de else "Discard ×%d") % n if n > 1 else ("Wegwerfen" if de else "Discard"), Stil.WARN, tu)
+
+func wirf_weg_vorrat(id: String, n: int) -> void:
+	if Menue.questding(id) or n < 1 or z.anzahl(id) < n: return
+	z.weg(id, n)
+	meldung(("%s weggeworfen." if de_() else "%s discarded.") % Laden.mit_anzahl(id, n))
+	baue()
+
+# Viktor (Chef 11.12., 06:37: „hier fehlt mir noch die Last … bei Verkaufen und Kaufen, damit man … beurteilen kann, ob man ein
+# Problem kriegt … ob er endlich wieder ausreichend wenig Gewicht hat“; 06:39: „das Gewicht fehlt auch grundsätzlich bei den Items“):
+# Gewicht je Gegenstand („Last 3“, Vorrat „Last 0,5 je Stück“) und vor jedem Handel und Wegwerfen „Last 41 → 38 / 40“, rot, solange
+# es über der Grenze bleibt oder darüber kommt. Zahlen aus Tragkraft (werte.json „tragkraft“).
+static func zahl(x: float) -> String:
+	var t := str(int(x)) if is_equal_approx(x, roundf(x)) else "%.1f" % x
+	return t.replace(".", ",") if Sprache.aktiv() == "de" else t
+
+static func last_wort() -> String: return "Last" if Sprache.aktiv() == "de" else "Load"
+static func last_je(id: String) -> String:
+	return "%s %s%s" % [Menue.last_wort(), Menue.zahl(Tragkraft.last_von(id)), " je Stück" if Sprache.aktiv() == "de" else " each"]
+static func last_stueck(g: Dictionary) -> String: return "%s %s" % [Menue.last_wort(), Menue.zahl(Tragkraft.last_gear(g))]
+
+static func last_von_liste(liste: Array) -> float:
+	var n := 0.0
+	for e: Dictionary in liste: n += Tragkraft.last_gear(e["ausruestung"]) if e.has("ausruestung") else Tragkraft.last_von(String(e["ding"])) * int(e["anzahl"])
+	return n
+
+## „Last 41 → 38 / 40“; rot, wenn es danach über der Grenze ist
+static func last_aenderung(hw: BrsHeld, z: Zustand, um: float) -> Label:
+	var vor := Tragkraft.last(hw, z)
+	var nach := maxf(0.0, vor + um)
+	var gr := Tragkraft.grenze(hw, z)
+	var a := str(ceili(vor - 0.001)); var b := str(ceili(nach - 0.001))
+	if a == b and not is_zero_approx(um):   # Pruefer: 3 Kraeuter (0,3) zeigten „41 → 41“; dann mit einer Stelle hinter dem Komma
+		a = Menue.zahl(snappedf(vor, 0.1)); b = Menue.zahl(snappedf(nach, 0.1))
+	var l := Stil.txt("%s: %s → %s / %d" % [Menue.last_wort(), a, b, gr], 14, ZUSTAND_ROT if nach > gr else Spielstaende.ANGABE)
+	l.name = "LastAenderung"
+	return l
+
+static func zahl_knopf(t: String, tat: Callable, an: bool) -> Control:
+	var l := Stil.zeile(t, 30, Stil.BRIGHT if an else Stil.DIM)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.custom_minimum_size = Vector2(56, 56) * DP
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var p := Spielstaende.tippbar(l, tat if an else func(): pass)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	p.set_meta("an", an)
+	return p
 
 func de_() -> bool: return Sprache.aktiv() == "de"
 
@@ -1747,9 +2007,8 @@ func system() -> void:
 		meldung(Sprache.t(HINWEIS))
 	var t := func(d: String, e: String) -> String: return d if de else e
 	var an := func(b: bool) -> String: return t.call("An", "On") if b else t.call("Aus", "Off")
-	var ver := String(ProjectSettings.get_setting("application/config/version", ""))
 	luecke(6)
-	zeile("Version %s (Build %s)" % [ver, ver.get_slice(".", ver.get_slice_count(".") - 1)] if ver != "" else "Version –", 13, Stil.DIM)
+	zeile(Hauptmenue.fassung() if Hauptmenue.fassung() != "" else "Version –", 13, Stil.DIM)   # Chef 11.12., 07:41: Testbuild-Nummer, nicht 0.348.x
 	luecke(10)
 	var z_ := func(name_: String, wert, satz: String, tut: Callable, an_ := true, zeichen_ := "", buchstabe := "") -> Zeichenknopf:
 		return Zeichenknopf.new(name_, wert, satz, func(): _tue(tut), erklaere_zeichen, an_, zeichen_, buchstabe)
@@ -2043,6 +2302,7 @@ func anleitung() -> void:
 static func geraeteangaben() -> String:
 	var gr := DisplayServer.screen_get_size()
 	var z_ := [
+		"Testbuild: %s" % String(ProjectSettings.get_setting("application/config/build", "–")),   # Chef 11.12., 07:41: zuerst die Testbuild-Nummer
 		"Version: %s" % String(ProjectSettings.get_setting("application/config/version", "")),
 		"Gerät: %s" % OS.get_model_name(),
 		"System: %s %s" % [OS.get_name(), OS.get_version()],

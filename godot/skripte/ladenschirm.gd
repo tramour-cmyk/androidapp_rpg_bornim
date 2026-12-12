@@ -11,6 +11,7 @@ var laden: Laden
 var seite := "kaufen"              # kaufen, verkaufen, brauen
 var gold_: Label
 var notiz: Label
+var last_: Label
 
 func _init(h: BrsHeld, zu_: Zustand, l: Laden) -> void:
 	super(h, zu_)
@@ -27,7 +28,7 @@ static var entwurf_b := "B"   # 557 eingeschaltet (Archiv 05.11., 08:18: „557 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Rand.ruecke(self, Rand.oben(get_viewport()))   # 399.4: unter der Kamera des Handys
-	Zurueck.melde(self, func(): zu.emit())   # 416.1
+	Zurueck.melde(self, func(): zurueck_taste())   # 416.1; Viktor: in der Auswahl erst die Auswahl beenden
 	if entwurf_b == "B":
 		_ready_b()
 		return
@@ -83,6 +84,9 @@ func baue() -> void:
 	var de := de_()
 	kopf.text = (Sprache.t(Laden.HUETTE) if laden.brauen else Sprache.u("shop")).to_upper()
 	gold_.text = "%d %s" % [z.gold, Sprache.u("gold")]   # 557 (Chef 19:54): Gold überall „23 Gold“
+	if last_ != null:
+		last_.text = "%s %s" % [Menue.last_wort(), Tragkraft.anzeige(hw, z)]
+		last_.add_theme_color_override("font_color", ZUSTAND_ROT if Tragkraft.last(hw, z) > Tragkraft.grenze(hw, z) else Stil.BRIGHT)
 	for c in leiste.get_children():
 		leiste.remove_child(c)
 		c.queue_free()
@@ -90,8 +94,8 @@ func baue() -> void:
 	if laden.brauen: seiten.append(["brauen", "Brauen" if de else "Brew"])
 	for s in seiten:
 		var w: String = s[0]
-		if entwurf_b == "B": leiste.add_child(_seite_b(String(s[1]), w == seite, func(): seite = w; baue()))
-		else: leiste.add_child(Stil.knopf(String(s[1]), func(): seite = w; baue(), w == seite))
+		if entwurf_b == "B": leiste.add_child(_seite_b(String(s[1]), w == seite, func(): seite = w; auswahl = false; gewaehlt.clear(); baue()))
+		else: leiste.add_child(Stil.knopf(String(s[1]), func(): seite = w; auswahl = false; gewaehlt.clear(); baue(), w == seite))
 	for c in inhalt.get_children():
 		inhalt.remove_child(c)
 		c.queue_free()
@@ -99,6 +103,7 @@ func baue() -> void:
 		"brauen": brauen_b() if entwurf_b == "B" else brauen()
 		"verkaufen": verkaufen()
 		_: kaufen()
+	fuss_neu()
 	await get_tree().process_frame
 	if is_instance_valid(rolle): rolle.scroll_vertical = y
 
@@ -109,13 +114,15 @@ func kopfzeile(t: String) -> void:
 func preis_text(p: int) -> String: return Sprache.u("price", [p])
 
 # eine Zeile: Bild, Name (Farbe), darunter matt, rechts der Preis; antippen
-func reihe(bild: Control, name_: String, farbe: Color, unter: Array, rechts: String, tat: Callable, matt := false) -> void:
+# Viktor: [wahl] „d:<id>“ oder „g:<uid>“ beim Verkaufen; in der Auswahl setzt Antippen dann das Häkchen
+func reihe(bild: Control, name_: String, farbe: Color, unter: Array, rechts: String, tat: Callable, matt := false, wahl := "") -> void:
 	var p := posten(name_, rechts, farbe, bild)
 	var sp: VBoxContainer = p.get_child(1 if bild else 0)
 	for u in unter: sp.add_child(Stil.txt(String(u), 12, Stil.DIM))
 	if matt: p.modulate.a = 0.5
 	inhalt.add_child(p)
-	tippbar(p, tat)
+	if wahl != "": mit_wahl(p, wahl, "")
+	tippbar(p, (func(): tippe_zeile(wahl, "", tat)) if wahl != "" else tat)
 
 # ---------------------------------------------------------------- Kaufen
 func kaufen() -> void:
@@ -126,6 +133,7 @@ func kaufen() -> void:
 		var id := String(id_)
 		var p := Laden.kaufpreis(hw, id)
 		var unter := LadenSchirm.kurz(id, hw)   # 582: Kurzangabe wie alt (ShopScreen.kt 244), der Langtext erst im Kasten
+		unter.append(Menue.last_je(id))   # Viktor (Chef 11.12., 06:39)
 		if z.anzahl(id) > 0: unter.append(("Im Besitz: " if de else "Owned: ") + str(z.anzahl(id)))
 		reihe(Menue.vorrat_bild(id), Laden.name(id), farbe_ding(id) if z.gold >= p else Stil.DIM, unter, preis_text(p), func(): menge(id, true, 1))
 	if laden.brauen or laden.nur_vorraete: return   # Morwen handelt nur mit Kraeutern und Traenken, Osric nur mit Verbänden (842)
@@ -193,7 +201,7 @@ func stueck_reihe(g: Dictionary, kauf: bool, matt: bool) -> void:
 	var u = Vergleich.von(hw, g).urteil() if hw.kann_tragen(g) else null
 	var bild := Menue.stueck_rahmen(g, 42)
 	if not hw.kann_tragen(g): bild = LadenSchirm.mit_zeichen(bild, 42)
-	reihe(bild, Beute.name(g), farbe_von(g), [Beute.listen_zeile(g)], preis_text(p), func(): stueck(g, kauf), matt)
+	reihe(bild, Beute.name(g), farbe_von(g), [Beute.listen_zeile(g), Menue.last_stueck(g)], preis_text(p), func(): stueck(g, kauf), matt, "" if kauf else "g:%d" % int(g["uid"]))
 	if u == 1 or u == -1:
 		var r := inhalt.get_child(inhalt.get_child_count() - 1) as HBoxContainer
 		var pf := Stil.zeile("▲" if u == 1 else "▼", 18, AUF if u == 1 else Stil.WARN)
@@ -207,6 +215,7 @@ const ANGELEGT := ["HEAD", "CLOAK", "CHEST", "ARMS", "LEGS", "AMULET", "RING", "
 
 func verkaufen() -> void:
 	var de := de_()
+	if fuss_box != null: auswahl_kopf("Tippe an, was du verkaufen willst." if de else "Tap what you want to sell.")   # Viktor (Chef 11.12., 06:30)
 	# 59.2: die neun angelegten Stuecke als Leiste, um auf einen Blick zu sehen, was besser ist
 	if not laden.brauen:
 		kopfzeile("Angelegt" if de else "Equipped")
@@ -227,8 +236,8 @@ func verkaufen() -> void:
 			r.add_child(b)
 		inhalt.add_child(r)
 		luecke(8)
-	# 59.4: zurueckkaufen, was bei diesem Besuch verkauft wurde, zum Erloes
-	if not laden.rueckkauf.is_empty():
+	# 59.4: zurueckkaufen, was bei diesem Besuch verkauft wurde, zum Erloes (nicht in der Auswahl, dort zaehlt nur, was weg soll)
+	if not laden.rueckkauf.is_empty() and not auswahl:
 		kopfzeile(Sprache.t(Laden.ZURUECK))
 		for i in laden.rueckkauf.size():
 			var s: Dictionary = laden.rueckkauf[i]
@@ -245,8 +254,8 @@ func verkaufen() -> void:
 	if verk.is_empty(): zeile(Sprache.u("nothing"), 14, Stil.DIM)
 	for id_ in verk:
 		var id := String(id_)
-		reihe(Menue.vorrat_bild(id), "%s  ×%d" % [Laden.name(id), z.anzahl(id)], farbe_ding(id), LadenSchirm.kurz(id, hw),
-			preis_text(Laden.verkaufspreis(hw, id)), func(): menge(id, false, 1))
+		reihe(Menue.vorrat_bild(id), "%s  ×%d" % [Laden.name(id), z.anzahl(id)], farbe_ding(id), LadenSchirm.kurz(id, hw) + [Menue.last_je(id)],
+			preis_text(Laden.verkaufspreis(hw, id)), func(): menge(id, false, 1), false, "d:" + id)
 	# 491: bei Morwen fehlt nur das Kaufen von Ausruestung; verkaufen geht wie alt (ShopScreen.kt 252 `!(brewing && buying)`)
 	luecke(8)
 	# 458.2a: Einzelstuecke (Preis 0 im Katalog) erscheinen nicht, wie Handlungsgegenstaende
@@ -257,7 +266,7 @@ func verkaufen() -> void:
 		return Beute.PLAETZE.find(String(Beute.grundform(String(a["base"]))["slot"])) < Beute.PLAETZE.find(String(Beute.grundform(String(b["base"]))["slot"])))
 	kopfzeile("%s (%d)" % [Sprache.t(Laden.AUSRUESTUNG), dinge.size()])
 	var gew := dinge.filter(func(g): return String(g["rarity"]) == "COMMON")
-	if not gew.is_empty():
+	if not gew.is_empty() and not auswahl:
 		var b := Stil.knopf(Sprache.t(Laden.GEWOEHNLICHE), func(): alle_gewoehnlichen(gew))
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.clip_text = false   # 503 (Chef 03.11., 07:40): mit clip_text und SHRINK war der Knopf 0 breit, ohne Text
@@ -265,6 +274,42 @@ func verkaufen() -> void:
 		inhalt.add_child(b)
 	if dinge.is_empty(): zeile(Sprache.u("nothing"), 14, Stil.DIM)
 	ware_liste(dinge, false)
+
+# Viktor (Chef 11.12., 06:30: „mehrere Dinge gleich auswählen … und dann auf einmal verkaufen“): unten in der Auswahl
+func fuss_neu() -> void:
+	if fuss_box == null: return
+	for c in fuss_box.get_children():
+		fuss_box.remove_child(c)
+		c.queue_free()
+	if not auswahl or seite != "verkaufen":
+		fuss_box.add_child(Spielstaende.knopfzeile(Spielstaende.knopf("neben", Sprache.u("back"), func(): zu.emit(), true), null))
+		return
+	var liste := Menue.gewaehlte(z, gewaehlt.keys())
+	var n := Menue.stueckzahl(liste)
+	var k := Spielstaende.knopf("haupt", "%s (%d) · %s" % [Sprache.u("sell"), n, preis_text(Menue.erloes(hw, liste))], func(): frage_verkauf_mehrere(), false, n > 0)
+	k.name = "VerkaufenAlle"
+	var zeile := Spielstaende.knopfzeile(Spielstaende.knopf("neben", abbrechen(), func(): ende_auswahl(), true), k)
+	Menue.passe_knopfzeile(zeile, get_viewport_rect().size.x - 2 * 20 * DP)   # Pruefer: „VERKAUFEN (14) · 158 G“ brach um; die Wahl bekommt mehr Breite
+	fuss_box.add_child(zeile)
+
+func frage_verkauf_mehrere() -> void:
+	var de := de_()
+	var liste := Menue.gewaehlte(z, gewaehlt.keys())
+	if liste.is_empty(): return
+	var summe := Menue.erloes(hw, liste)
+	var tu := func():
+		var r := laden.verkaufe_alle(z, hw, gewaehlt.keys())
+		auswahl = false
+		gewaehlt.clear()
+		sage(Laden.alle_text(int(r["stueck"]), int(r["gold"]), de))
+		baue()
+	if not Bedienung.rueckfragen:
+		tu.call()
+		return
+	dialog("Verkaufen?" if de else "Sell?", Stil.GOLD,
+		[Stil.zeile(Laden.anzahl_gegenstaende(Menue.stueckzahl(liste), de).to_upper(), 14, Stil.GOLD, 3.0), Stil.txt(Menue.namen_von(liste), 14, Stil.DIM),
+		Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold + summe], 15, Stil.DIM), Menue.last_aenderung(hw, z, -Menue.last_von_liste(liste))],
+		[[("Verkaufen · " if de else "Sell · ") + preis_text(summe), tu], [abbrechen(), func(): pass]])
 
 # GearIcon ohne Stueck: dunkler Grund, Rand Veil.dim zu 35 %
 static func leer_rahmen(dp: float) -> Control:
@@ -290,7 +335,8 @@ func alle_gewoehnlichen(gew: Array) -> void:
 	for g in gew: summe += Laden.verkaufspreis_von(hw, g)
 	dialog("Alle gewöhnlichen verkaufen?" if de else "Sell all common items?", Stil.GOLD,
 		[Stil.zeile(Laden.anzahl_gegenstaende(gew.size(), de).to_upper(), 14, Stil.GOLD, 3.0), Stil.txt(", ".join(PackedStringArray(gew.map(func(g): return Beute.name(g)))), 14, Stil.DIM),
-		Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold + summe], 15, Stil.DIM)],   # 525 (Helfer): Gold vorher → nachher
+		Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold + summe], 15, Stil.DIM),   # 525 (Helfer): Gold vorher → nachher
+		Menue.last_aenderung(hw, z, -Menue.last_von_liste(gew.map(func(g): return {"ausruestung": g})))],   # Viktor (Chef 11.12., 06:37)
 		[[("Verkaufen · " if de else "Sell · ") + preis_text(summe), tu], [abbrechen(), func(): pass]])
 
 # ---------------------------------------------------------------- Brauen (Morwen)
@@ -473,6 +519,7 @@ func menge_c(id: String, kauf: bool, n: int, most: int, alle := false) -> void:
 		v.add_child(wr)
 		v.add_child(Stil.txt(Sprache.t(Laden.BESITZ) + "%d → %d" % [z.anzahl(id), z.anzahl(id) + (n if kauf else -n)], 14, Spielstaende.ANGABE))
 		v.add_child(Stil.txt("%d %s → %d %s" % [z.gold, Sprache.u("gold"), z.gold - preis if kauf else z.gold + preis, Sprache.u("gold")], 14, Spielstaende.ANGABE))
+		v.add_child(Menue.last_aenderung(hw, z, Tragkraft.last_von(id) * n * (1 if kauf else -1)))   # Viktor (Chef 11.12., 06:37)
 	v.add_child(Spielstaende.linie())
 	var tu := func():
 		if alle and not kauf and n >= 2 and Bedienung.rueckfragen:   # 59e: alles von einem Ding verkaufen fragt noch einmal
@@ -494,6 +541,7 @@ func stueck(g: Dictionary, kauf: bool) -> void:
 	var ok := not kauf or z.gold >= p
 	var zl: Array = stueck_zeilen(g)
 	zl.append(Stil.txt("%s: %d → %d" % [Sprache.u("gold"), z.gold, z.gold - p if kauf else z.gold + p], 15, Stil.DIM if ok else Spielstaende.mangel()))
+	zl.append(Menue.last_aenderung(hw, z, Tragkraft.last_gear(g) * (1 if kauf else -1)))   # Viktor (Chef 11.12., 06:37)
 	if not ok: zl.append(Stil.txt(Sprache.u("notEnoughGold"), 15, Spielstaende.mangel()))
 	var tu := func():
 		if kauf: sage(laden.kaufe_ausruestung(z, hw, g))
@@ -571,7 +619,13 @@ func _ready_b() -> void:
 	spalte.add_child(Spielstaende.zier())
 	gold_ = Stil.zeile("", 15, Stil.BRIGHT)
 	gold_.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	spalte.add_child(gold_)
+	gold_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	last_ = Stil.zeile("", 15, Stil.BRIGHT)   # Viktor (Chef 11.12., 06:37): die Last links neben dem Gold
+	last_.name = "Last"
+	var kg := HBoxContainer.new()
+	kg.add_child(last_)
+	kg.add_child(gold_)
+	spalte.add_child(kg)
 	spalte.add_child(Stil.luecke(4))
 	leiste = HBoxContainer.new()
 	leiste.add_theme_constant_override("separation", 0)
@@ -600,7 +654,10 @@ func _ready_b() -> void:
 	spalte.add_child(nk)
 	spalte.add_child(Spielstaende.linie())
 	if Spielstaende.vorlage2:   # 557 Runde 4 (Chef 17:40: „Bei 9 steht Schließen, steht aber mittig“): „‹ SCHLIESSEN“ links, gleich gross
-		spalte.add_child(Spielstaende.knopfzeile(Spielstaende.knopf("neben", Sprache.u("back"), func(): zu.emit(), true), null))
+		fuss_box = VBoxContainer.new()   # Viktor: in der Auswahl „‹ ABBRECHEN“ und „VERKAUFEN (n) · x GOLD ›“ (fuss_neu)
+		fuss_box.name = "Fuss"
+		fuss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		spalte.add_child(fuss_box)
 	else:
 		var sch := Spielstaende.nebenwahl("", "‹  " + Sprache.u("back"), func(): zu.emit())   # 618
 		sch.size_flags_horizontal = Control.SIZE_EXPAND_FILL

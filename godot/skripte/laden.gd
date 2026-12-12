@@ -148,6 +148,33 @@ func verkaufe_ausruestung(z: Zustand, hw: BrsHeld, i: int) -> String:
 	z.uebe("Handeln")   # 471
 	return Sprache.u("sold", [Beute.name(g)])
 
+# Viktor (Chef 11.12., 06:30): alles Gewaehlte auf einmal (Menue.gewaehlte: Vorraete als ganzer Stapel); ein Handel wie sellAllCommon.
+# Nur Verkaeufliches; gibt {stueck, gold}
+func verkaufe_alle(z: Zustand, hw: BrsHeld, schluessel: Array) -> Dictionary:
+	var n := 0
+	var gold := 0
+	for e: Dictionary in Menue.gewaehlte(z, schluessel):
+		if e.has("ausruestung"):
+			var g: Dictionary = e["ausruestung"]
+			if not ausruestung_verkaeuflich(g): continue
+			var p := verkaufspreis_von(hw, g)
+			z.beutel.erase(g)
+			z.gold += p; gold += p; n += 1
+			_verkauft({"ausruestung": g, "anzahl": 1, "preis": p})
+		else:
+			var id := String(e["ding"])
+			var m := int(e["anzahl"])
+			if not verkaeuflich(id): continue
+			var p := verkaufspreis(hw, id) * m
+			z.weg(id, m)
+			z.gold += p; gold += p; n += m
+			_verkauft({"ding": id, "anzahl": m, "preis": p})
+	if n > 0: z.uebe("Handeln")   # 471: ein Handel
+	return {"stueck": n, "gold": gold}
+
+static func alle_text(n: int, gold: int, de: bool) -> String:
+	return ("%s verkauft für %d Gold." if de else "Sold %s for %d gold.") % [Menue.gegenstaende_text(n, de), gold]
+
 # Game.sellAllCommon: alles Gewoehnliche auf einmal; gibt die Zahl
 func verkaufe_gewoehnliches(z: Zustand, hw: BrsHeld) -> int:
 	var weg_ := z.beutel.filter(func(g): return String(g["rarity"]) == "COMMON" and ausruestung_verkaeuflich(g))

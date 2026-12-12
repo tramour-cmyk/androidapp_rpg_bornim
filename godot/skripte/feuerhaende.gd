@@ -1,0 +1,211 @@
+class_name Feuerhaende
+extends SkeletonModifier3D
+# 11.12. (Chef 07:34 zu Garrick: „Eindüsen am Feuer, Erstocher dem Feuer … Hast du das mit der Kotlin-Version … abgeglichen?“; alt
+# MapFolk.kt idleRig WARM, PEER, squatRig STOKE): Arme ueber der laufenden Bewegung, weil kein Kaufpaket das hat (Bildpruefer 11.12.:
+# Spell_Double „zeigt ins Leere“, Fixing_Kneeling „kein Stochern“). Wie abwehr.gd: Ober- und Unterarm in Richtungen gedreht, weich
+# hinein und hinaus (alt IDLE_EASE_MS 450). Posen:
+#   waermen:  beide Haende nah beieinander vor der Brust zum Feuer, reiben aneinander vorbei (alt WARM: rh/lh bei Hoehe 64, vor 19)
+#   spaehen:  die rechte Hand flach vor der Stirn, Ellbogen hoch und aussen; der Kopf schwenkt darunter (alt PEER)
+#   stochern: der rechte Arm stoesst einen Stock in die Glut vor ihm, kurz und wiederholt (alt STOKE, Stock wie dort)
+#   trinken:  ueber Ruhe_Trinken ein Becher in der rechten Hand, der Kopf neigt sich zurueck, wenn die Hand am Mund ist
+# 11.12. Bildpruefer: Richtungen allein zeigten „ins Leere“ und „Hand an der Nase“; jetzt Zielpunkte mit Ellbogen (zwei Knochen).
+# Zahlen in daten/ruhe.json „arme“.
+
+var pose := ""                 # gewuenscht jetzt ("" keine)
+var aufrichten_grad := 0.0     # 11.12. (Sokrates 11:12: „liegt fast seitlich am Boden statt zu hocken“): Rumpf in der Hocke aufrichten
+var _auf := 0.0
+var _nah := 0.0   # trinken: Kopf zurueck, geglaettet (Bildpruefer: Kopf sprang am Ende in 3 Bildern nach vorn)
+var koerper: Node3D            # Leute-Knoten: Blickrichtung rotation.y
+var feuer := Vector3.INF       # Welt: die Feuerstelle (leute.gd: eine Kachel in Blickrichtung der Karte), INF: vor ihm
+var _zeige := ""               # die Pose, die gerade ein- oder ausblendet
+var w := 0.0
+var t := 0.0
+var stock: MeshInstance3D
+var becher: MeshInstance3D
+var _b := {}
+var _fehlt := false   # Modell ohne Armknochen (Tiere): nie wieder suchen (Pruefer 11.12.)
+
+func _zahl(k: String, sonst: float) -> float:
+	return float(Leute.ruhe_daten().get("arme", {}).get(k, sonst))
+
+func _process_modification_with_delta(delta: float) -> void:
+	var sk := get_skeleton()
+	if sk == null or koerper == null or _fehlt: return
+	t += maxf(delta, 0.0)
+	var ein := float(Leute.ruhe_daten().get("arme", {}).get("blende_s_je", {}).get(pose if pose != "" else _zeige, _zahl("blende_s", 0.45)))
+	if pose != "" and (pose == _zeige or w <= 0.0):
+		_zeige = pose
+		w = move_toward(w, 1.0, delta / ein)
+	else:
+		w = move_toward(w, 0.0, delta / ein)
+	var gross := smoothstep(0.2, 1.0, w)   # Stock und Becher wachsen mit der Pose aus der Hand und schwinden mit ihr (Bildpruefer: „plötzlich da“)
+	if stock: stock.visible = _zeige == "stochern" and gross > 0.02
+	# der Becher waechst beim Greifen aus der Hand, beim Wegstecken bleibt er gross, bis die Hand am Guertel ist (Sokrates 11:12)
+	var becher_k := gross if pose == "trinken" else (1.0 if w > _zahl("becher_weg_w", 0.15) else 0.0)
+	if becher: becher.visible = _zeige == "trinken" and becher_k > 0.02
+	if _b.is_empty():
+		for n in ["upperarm_r", "lowerarm_r", "hand_r", "upperarm_l", "lowerarm_l", "hand_l", "Head", "spine_02", "spine_03"]:
+			_b[n] = sk.find_bone(n)
+			if _b[n] < 0: _b.clear(); _fehlt = true; return
+		_b["middle_01_r"] = sk.find_bone("middle_01_r")   # darf fehlen
+	_auf = move_toward(_auf, aufrichten_grad, delta * _zahl("aufrichten_grad_je_s", 40.0))
+	if absf(_auf) > 0.01: _aufrichten(sk, _auf)
+	if w <= 0.001 or _zeige == "": return
+	var inv := sk.global_basis.inverse()
+	var oben: Vector3 = (inv * Vector3.UP).normalized()
+	var r := koerper.global_rotation.y
+	var vorn: Vector3 = (inv * Vector3(sin(r), 0.0, cos(r))).normalized()
+	var quer := vorn.cross(oben).normalized()   # rechte Seite der Figur (wie abwehr.gd)
+	var zum_feuer := vorn   # waermen und stochern zielen auf die Feuerstelle, auch wenn er etwas schraeg steht
+	if feuer != Vector3.INF:
+		var f: Vector3 = inv * (feuer - koerper.global_position)
+		f = f - oben * f.dot(oben)
+		if f.length() > 0.05 and f.normalized().dot(vorn) > _zahl("feuer_vorn_dot", 0.2): zum_feuer = f.normalized()
+	var fquer := zum_feuer.cross(oben).normalized()
+	var e := smoothstep(0.0, 1.0, w)
+	var m := (sk.get_bone_global_pose(_b["lowerarm_r"]).origin - sk.get_bone_global_pose(_b["upperarm_r"]).origin).length() / _zahl("oberarm_m", 0.28)   # Einheiten je Meter
+	match _zeige:
+		"waermen":
+			var reib := sin(t * TAU / _zahl("reiben_s", 0.9)) * _zahl("reiben_m", 0.04) * m
+			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
+			for s: float in [1.0, -1.0]:
+				var seite := "r" if s > 0.0 else "l"
+				var hin := (vorn + zum_feuer).normalized()   # vor die Brust, zur Feuerseite gedreht (ein Arm nicht quer ueber die Brust)
+				var ziel := kopf + (oben * -_zahl("waermen_tief_m", 0.42) + hin * _zahl("waermen_vor_m", 0.36) + fquer * s * _zahl("waermen_quer_m", 0.07)) * m
+				ziel += (fquer * 1.0 + oben * s) * reib
+				_greife(sk, seite, ziel, -oben + fquer * s * 0.8, e)
+				_flach(sk, seite, e)
+		"spaehen":
+			var hk := sk.get_bone_global_pose(_b["Head"])
+			var kv := vorn   # die Hand bleibt ueber den Augen, der Kopf sieht sich darunter um (alt PEER; dem Kopfknochen zu folgen sprang)
+			var kq := kv.cross(oben).normalized()
+			var ziel := hk.origin + (oben * _zahl("spaeh_hoch_m", 0.17) + kv * _zahl("spaeh_vor_m", 0.12) + kq * _zahl("spaeh_quer_m", 0.08)) * m
+			_greife(sk, "r", ziel, kq + oben * 0.5, e, (kq * _zahl("spaeh_bogen_m", 0.25) - kv * _zahl("spaeh_bogen_zurueck_m", 0.15)) * m)   # Ellbogen hoch und aussen
+			if _b["middle_01_r"] >= 0:   # die Finger quer ueber die Stirn, wie ein Schirm
+				_richte(sk, _b["hand_r"], _b["middle_01_r"], -kq + kv * 0.3, e)
+			_flach(sk, "r", e)
+			# der Kopf schaut unter der Hand langsam von Seite zu Seite (alt PEER headTurn -28 bis 30)
+			var hg := sk.get_bone_global_pose(_b["Head"])
+			hg.basis = Basis(oben, deg_to_rad(_zahl("spaeh_kopf_grad", 28.0)) * sin(t * TAU / _zahl("spaeh_schwenk_s", 4.0)) * e) * hg.basis
+			sk.set_bone_global_pose(_b["Head"], hg)
+		"trinken":
+			var hand := sk.get_bone_global_pose(_b["hand_r"]).origin
+			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
+			var soll_nah := clampf((_zahl("trinken_nah_m", 0.40) - (hand - kopf).length() / m) / _zahl("trinken_nah_spanne_m", 0.12), 0.0, 1.0) * e
+			_nah = move_toward(_nah, soll_nah, delta / _zahl("trinken_kopf_s", 0.6))
+			var nah := _nah
+			var hg := sk.get_bone_global_pose(_b["Head"])
+			hg.basis = Basis(quer, deg_to_rad(_zahl("trinken_kopf_grad", 18.0)) * nah) * hg.basis
+			sk.set_bone_global_pose(_b["Head"], hg)
+			_becher(sk, (kopf - hand).normalized(), nah, becher_k)
+		"stochern":
+			var stoss := maxf(0.0, sin(t * TAU / _zahl("stoss_s", 1.1)))
+			var feuer_w: Vector3 = (feuer if feuer != Vector3.INF else koerper.global_position + Vector3(sin(r), 0.0, cos(r)) * _zahl("feuer_m", 1.1)) + Vector3.UP * 0.05
+			var schulter := sk.get_bone_global_pose(_b["upperarm_r"]).origin
+			var zu := (sk.global_transform.affine_inverse() * feuer_w - schulter).normalized()
+			var ober := (zu * _zahl("stoch_ober_zu", 0.6) - oben * _zahl("stoch_ober_ab", 0.5) + quer * _zahl("stoch_ober_quer", 0.2)).normalized()
+			var unter := (zu + oben * (_zahl("stoch_unter_hoch", 0.25) - _zahl("stoch_unter_stoss", 0.3) * stoss)).normalized()
+			_richte(sk, _b["upperarm_r"], _b["lowerarm_r"], ober, e)
+			_richte(sk, _b["lowerarm_r"], _b["hand_r"], unter, e)
+			_stock(sk, unter)
+
+## der Stock in der rechten Faust, laengs des Unterarms weiter in die Glut (alt STOKE: weapon-Richtung vom Unterarm hinab)
+func _stock(sk: Skeleton3D, unter: Vector3) -> void:
+	if stock == null:
+		stock = MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = _zahl("stock_r_oben_m", 0.012); cm.bottom_radius = _zahl("stock_r_unten_m", 0.016); cm.height = _zahl("stock_m", 0.85)
+		cm.radial_segments = 6
+		stock.mesh = cm
+		var mt := Licht.matt(StandardMaterial3D.new())
+		mt.albedo_color = Color(String(Leute.ruhe_daten().get("arme", {}).get("stock_farbe", "4a3826")))
+		stock.material_override = mt
+		stock.top_level = true
+		koerper.add_child(stock)
+		var glut := MeshInstance3D.new()   # glimmendes Ende: nur Feuer glaenzt (Signatur)
+		var gm := SphereMesh.new()
+		gm.radius = _zahl("glut_r_m", 0.02); gm.height = _zahl("glut_r_m", 0.02) * 2.0; gm.radial_segments = 6; gm.rings = 3
+		glut.mesh = gm
+		var glm := StandardMaterial3D.new()
+		glm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glm.albedo_color = Color(String(Leute.ruhe_daten().get("arme", {}).get("glut_farbe", "ff7a2a")))
+		glut.material_override = glm
+		glut.position = Vector3(0.0, cm.height * 0.5, 0.0)
+		stock.add_child(glut)
+	var hand := sk.global_transform * sk.get_bone_global_pose(_b["hand_r"])
+	var y: Vector3 = (sk.global_basis * unter).normalized()
+	var x := y.cross(Vector3.UP).normalized() if absf(y.y) < 0.95 else Vector3.RIGHT
+	var l := _zahl("stock_m", 0.85)
+	var k := smoothstep(0.2, 1.0, w)
+	stock.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(k, 0.01)), hand.origin + y * (l * 0.5 - _zahl("stock_griff_m", 0.08)) * k)
+
+## Hand der Seite zum Punkt ziel (Raum des Skeletts), Ellbogen zur Seite pol: Ober- und Unterarm als zwei Knochen. Mit Anteil a
+## wandert das Ziel von der Hand der Kaufbewegung zum Punkt und der Ellbogen von seiner Lage zu pol (Bildpruefer 11.12.: gedrehte
+## Knochen einzeln ueberblendet rissen den Arm erst senkrecht hoch)
+func _greife(sk: Skeleton3D, seite: String, ziel: Vector3, pol: Vector3, a: float, bogen := Vector3.ZERO) -> void:
+	var ob: int = _b["upperarm_" + seite]
+	var ub: int = _b["lowerarm_" + seite]
+	var hb: int = _b["hand_" + seite]
+	var s0 := sk.get_bone_global_pose(ob).origin
+	var e0 := sk.get_bone_global_pose(ub).origin
+	var h0 := sk.get_bone_global_pose(hb).origin
+	var la := (e0 - s0).length()
+	var lb := (h0 - e0).length()
+	var z := h0.lerp(ziel, a) + bogen * sin(a * PI)   # auf dem Weg aussen herum, nicht vor dem Gesicht hoch
+	var d := z - s0
+	var l := clampf(d.length(), 0.01, (la + lb) * 0.999)
+	var dn := d.normalized()
+	var p0 := (e0 - s0) - dn * (e0 - s0).dot(dn)
+	var p1 := pol - dn * pol.dot(dn)
+	var p := p0.normalized().lerp(p1.normalized(), a) if p0.length() > 1e-4 and p1.length() > 1e-4 else p1
+	if p.length() < 1e-4: p = pol.cross(dn)
+	var ca := clampf((la * la + l * l - lb * lb) / (2.0 * la * l), -1.0, 1.0)
+	var ell := s0 + (dn * ca + p.normalized() * sqrt(1.0 - ca * ca)) * la
+	_richte(sk, ob, ub, ell - s0, 1.0)
+	_richte(sk, ub, hb, z - sk.get_bone_global_pose(ub).origin, 1.0)
+
+## ein Becher in der rechten Hand (Ruhe_Trinken), die Oeffnung zum Mund, je naeher die Hand dem Kopf ist
+func _becher(sk: Skeleton3D, zum_mund: Vector3, nah: float, k: float) -> void:
+	if becher == null:
+		becher = MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = _zahl("becher_r", 0.045); cm.bottom_radius = _zahl("becher_r", 0.045) * _zahl("becher_unten_anteil", 0.85); cm.height = _zahl("becher_h", 0.13)
+		cm.radial_segments = 8
+		becher.mesh = cm
+		var mt := Licht.matt(StandardMaterial3D.new())
+		mt.albedo_color = Color(String(Leute.ruhe_daten().get("arme", {}).get("becher_farbe", "5a4630")))
+		becher.material_override = mt
+		becher.top_level = true
+		koerper.add_child(becher)
+	var hand := sk.global_transform * sk.get_bone_global_pose(_b["hand_r"])
+	var y: Vector3 = Vector3.UP.lerp((sk.global_basis * zum_mund).normalized(), nah * 0.8).normalized()
+	var x := y.cross(Vector3.FORWARD).normalized() if absf(y.z) < 0.95 else Vector3.RIGHT
+	var vor: Vector3 = (sk.global_basis * (sk.get_bone_global_pose(_b["middle_01_r"]).origin - sk.get_bone_global_pose(_b["hand_r"]).origin)) if _b["middle_01_r"] >= 0 else Vector3.ZERO
+	becher.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(k, 0.01)), hand.origin + vor * 0.5 + Vector3.UP * _zahl("becher_hoch_m", 0.05))
+
+## die Finger der Seite gestreckt (Ruhelage des Geruests), die Hand flach statt Faust (Sokrates 11:12 zum Spaehen)
+func _flach(sk: Skeleton3D, seite: String, a: float) -> void:
+	for f in ["index", "middle", "ring", "pinky"]:
+		for g in ["01", "02", "03"]:
+			var i := sk.find_bone("%s_%s_%s" % [f, g, seite])
+			if i < 0: continue
+			sk.set_bone_pose_rotation(i, sk.get_bone_pose_rotation(i).slerp(sk.get_bone_rest(i).basis.get_rotation_quaternion(), a))
+
+## Rumpf um grad (Grad) nach hinten aufrichten, auf zwei Wirbel verteilt
+func _aufrichten(sk: Skeleton3D, grad: float) -> void:
+	var inv := sk.global_basis.inverse()
+	var r := koerper.global_rotation.y
+	var quer: Vector3 = (inv * Vector3(sin(r), 0.0, cos(r))).normalized().cross((inv * Vector3.UP).normalized()).normalized()
+	for n in ["spine_02", "spine_03"]:
+		var g := sk.get_bone_global_pose(_b[n])
+		g.basis = Basis(quer, deg_to_rad(grad) * 0.5) * g.basis
+		sk.set_bone_global_pose(_b[n], g)
+
+## Knochen b so drehen, dass er zum Kind k hin in Richtung d zeigt, mit Anteil a (wie abwehr.gd)
+func _richte(sk: Skeleton3D, b: int, k: int, d: Vector3, a: float) -> void:
+	var g := sk.get_bone_global_pose(b)
+	var jetzt := sk.get_bone_global_pose(k).origin - g.origin
+	if jetzt.length() < 1e-4 or d.length() < 1e-4: return
+	var q := Quaternion.IDENTITY.slerp(Quaternion(jetzt.normalized(), d.normalized()), a)
+	g.basis = Basis(q) * g.basis
+	sk.set_bone_global_pose(b, g)

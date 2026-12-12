@@ -219,8 +219,19 @@ func stelle(k: float) -> void:
 			stimmung.set_shader_parameter("anteil", 0.5)
 			stimmung.set_shader_parameter("rand", 0.26)
 	else: toene(1.0 - k)
+	_tuch_basis = [sonne.light_energy, env.ambient_light_energy, env.adjustment_saturation]
+	tuch()
 	schwarz_fuss()
 	nacht_geaendert.emit(k)
+
+## W3 (Quelle 10.12.; alt drawRain „a grey veil: the colours drain under the rain“): im Regen draußen weniger Sonne, Umgebung und
+## Farbe (Wetter.truebe, daten/wetter.json „truebe“); skripte/wetter.gd ruft es, während der Regen kommt und geht
+var _tuch_basis := []
+func tuch() -> void:
+	if _tuch_basis.is_empty(): return
+	sonne.light_energy = float(_tuch_basis[0]) * (1.0 - Wetter.truebe("sonne"))
+	env.ambient_light_energy = float(_tuch_basis[1]) * (1.0 - Wetter.truebe("umgebung"))
+	env.adjustment_saturation = float(_tuch_basis[2]) * (1.0 - Wetter.truebe("saettigung"))
 
 ## 505 Lauf 2 (Chef 16:12, Zu 505, zweiter Durchgang (1): „nie gesehen“ wirklich schwarz, Wert 0): Kontrast unter 1 hebt Schwarz
 ## nach dem Tonemapping auf 0,5 (1 − Kontrast) (Tag 0,87: 16,6 von 255), auch den Nebel, die Tusche und das Randdunkel.

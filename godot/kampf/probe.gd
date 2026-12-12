@@ -127,6 +127,11 @@ func _still(path: String) -> void:
 		for id in fight.figures:
 			if fight.figures[id].fighter.monster != null and id != OS.get_environment("NUR"):
 				fight.figures[id].visible = false
+	# 4.4.2 Figurenbild (Sokrates 11.12.: Krogg freistellen, vorn stand der Held): OHNEHELD=1 blendet auch die Helden aus
+	if OS.get_environment("OHNEHELD") != "":
+		for id in fight.figures:
+			if fight.figures[id].fighter.monster == null:
+				fight.figures[id].visible = false
 	if hal != "":
 		for id in fight.figures:
 			var fg = fight.figures[id]
@@ -174,6 +179,12 @@ func _still(path: String) -> void:
 		print("Haltung %s: %s, Ansage %s" % [id, fg.anim.current_animation if fg.anim else "-", fight.shown.intents.get(id, [{}])[0].get("effect", "")])
 	if OS.get_environment("NAH") != "":     # NAH=gob2: Nahaufnahme des Kopfes aus Richtung der Kampfkamera (Gesicht prüfen)
 		var fg = fight.figures[OS.get_environment("NAH")]
+		if OS.get_environment("AUGEPOS") != "":     # 4.4.2 (Sokrates 11.12.): Figur fuers Bild auf freien Weg stellen, x,z in m; sie bleibt dort stehen
+			var xz := OS.get_environment("AUGEPOS").split(",")
+			fg.set_process(false)
+			fg.set_physics_process(false)
+			fg.global_position = Vector3(float(xz[0]), fg.global_position.y, float(xz[1]))
+			await get_tree().create_timer(0.3).timeout
 		var kopf: Vector3 = fg.head() - Vector3(0, 0.12, 0)
 		var sk_n := _skeleton(fig_of(OS.get_environment("NAH")))
 		if sk_n != null and sk_n.find_bone("neck-neckTop") >= 0:     # Kobold Runde 3d (3c: NAH=gob1 zeigte nur Boden): der Kopf am Halsknochen
@@ -198,8 +209,20 @@ func _still(path: String) -> void:
 			weg = fig.global_basis.z.normalized()
 			if fig.neck:
 				weg = weg.rotated(Vector3.UP, deg_to_rad(float(OS.get_environment("NAHVORN"))))
-		nah.position = kopf + weg * float(OS.get_environment("NAHM") if OS.get_environment("NAHM") != "" else "1.4")
-		nah.look_at(kopf)
+		var ziel := kopf
+		if OS.get_environment("AUGE") != "":     # 4.4.2 (Chef 11.12., 09:26): aufrechte Figuren auf Augenhoehe, waagerecht auf die Mitte
+			weg = Vector3(weg.x, 0, weg.z).normalized().rotated(Vector3.UP, deg_to_rad(float(OS.get_environment("AUGEDREH"))))     # AUGEDREH: Grad, z. B. am Schild vorbei
+			var hoehe: float = float(OS.get_environment("NAHM")) * 1.55 / 12.0     # NAHM = 12 * Hoehe / 1,55 (figurenbilder.sh)
+			ziel = Vector3(kopf.x, kopf.y - hoehe * 0.5, kopf.z)
+			nah.fov = 30.0     # Figur etwa halbe Bildhoehe
+			var neig := deg_to_rad(float(OS.get_environment("AUGENEIG")))     # AUGENEIG: Grad von oben, ueber das Gras
+			weg = (weg * cos(neig) + Vector3.UP * sin(neig)).normalized()
+			nah.position = ziel + weg * hoehe * 6.5     # 3,5 fuellte das ganze Bild, 5,5 schnitt den Schild des Goblins ab
+			nah.near = hoehe * 6.5 - 1.2     # Gras und Blumen naeher als 1,2 m vor der Figur schneidet die Kamera weg
+			nah.look_at(ziel)
+		if OS.get_environment("AUGE") == "":
+			nah.position = ziel + weg * float(OS.get_environment("NAHM") if OS.get_environment("NAHM") != "" else "1.4")
+			nah.look_at(ziel)
 		nah.make_current()
 		fight.ink_ziel = kopf     # 457.2: Tusche wie im Spiel in dieser Nähe (breite Linie, Strichstärke nach Bildbreite)
 		if fight.ui != null:     # ui ist CanvasLayer, kein CanvasItem: die Anzeige blieb in der Nahaufnahme stehen
@@ -542,7 +565,7 @@ func _schau() -> void:
 		lb.add_theme_font_size_override("font_size", fs)
 		var loop: bool = foes[0].anim.get_animation(nm).loop_mode != Animation.LOOP_NONE if foes[0].anim.has_animation(nm) else false
 		var warte := clampf(lang, 1.6, 2.4) if loop else clampf(lang + 0.3, 0.8, 3.0)
-		print("Schau %s: %.2f s, gezeigt %.2f s" % [nm, lang, warte])
+		print("Schau %s: %.2f s, gezeigt %.2f s, Bild %d" % [nm, lang, warte, Engine.get_process_frames()])
 		# 348.7 (Helfer 26.10., Film Lauf 118: beim Tod der Ratte blieben die Pfotenschatten stehen): die Figuren laufen hier
 		# ohne _process, die Pfotenschatten darum je Bild von Hand nachführen
 		var t_ende := get_tree().create_timer(warte)

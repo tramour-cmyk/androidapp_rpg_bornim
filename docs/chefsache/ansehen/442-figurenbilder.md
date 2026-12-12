@@ -1,0 +1,15 @@
+# 442 · Figurenkatalog: Bild je Figur (34) · Friedrich · 10.12., 17:00
+
+[Bild von 11.12., 11:28](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/11-1128-442-Friedrich-6.jpg) (eingetragen von meldung.sh, Friedrich)
+
+[Bild von 11.12., 11:28](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/11-1128-442-Friedrich-5.jpg) (eingetragen von meldung.sh, Friedrich)
+
+[Bild von 11.12., 11:28](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/11-1128-442-Friedrich-4.jpg) (eingetragen von meldung.sh, Friedrich)
+
+[Bild von 11.12., 11:28](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/11-1128-442-Friedrich-3.jpg) (eingetragen von meldung.sh, Friedrich)
+
+[Bild von 11.12., 11:28](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/11-1128-442-Friedrich-2.jpg) (eingetragen von meldung.sh, Friedrich)
+
+[Bild von 11.12., 11:28](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/11-1128-442-Friedrich.jpg) (eingetragen von meldung.sh, Friedrich)
+
+Alle 34 Figuren des Katalogs als Spielbild (Chef 10.12., 15:00 „Ja zu 2“): 18 Monster im Kampfort (`kampf/probe.tscn`, NUR/NAH), 13 Leute und 3 Dorftiere im Dorf, im Haus oder in der Höhle (`godot/tests/figurenbilder_442.gd`, 12 Uhr). Handyrenderer (Vulkan mobile), Kaufmodelle aus dem Bau am Rechner. Kobold und Relief ändern sich noch, deren Bilder kommen neu. Übersicht mit Bildern: Artefakt „Figurenkatalog Bornim“. Zweig claude/project-thread-e9u2hk.
