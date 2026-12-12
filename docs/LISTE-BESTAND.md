@@ -34,6 +34,8 @@ Namen aus `UAL1.glb` (Pro); `_Loop` weggelassen; **fett** = auch in Standard.
 
 **In Gebrauch** (4.3 Leute am Markt, Chef am Film abgenommen 07./08.12.; `UAL1.glb` Pro, CC0, `License.txt` geprüft 07.12.; Namen `held_klassen.py` BEWEGUNGEN, Tätigkeiten `karten.json` „taetigkeiten“): Counter_Show (Tresen_Zeigen: Bram am Stand), PickUp_Table (Tisch_Heben: Bram), PickUp_Kneeling (Aufheben: Pim hebt den Reifen auf); dazu die schon gebauten Idle_Talking (Gesten: Bram, Liska), Idle_LookAround (Stehen_2: Pim, Liska, Gwenna) und Jog_Fwd (Rennen: Pim mit dem Reifen). Reifen und Stock sind Eigenbau (`reifen.gd`).
 
+**In Gebrauch** (W9 Garrick am Feuer, Ulrich 11.12.; Build 320.6 ✓ Chef 11.12., 18:51, Ja zu main 21:46; `UAL1.glb` Pro, CC0; Namen `held_klassen.py` BEWEGUNGEN, Folgen `daten/ruhe.json`): Crouch_Enter (Hocken_rein), Crouch_Exit (Hocken_raus); dazu die schon gebauten Crouch_Idle (Hocken), GroundSit (Bodensitz), Turn90_L/R (Drehen_L/R beim Spähen), Drink (Ruhe_Trinken), Interact (Ruhe_Greifen). Stock, Glut und Becher sind Eigenbau (`feuerhaende.gd`).
+
 ### Menschen: Quaternius Universal Animation Library 2 (UAL2, gekauft 16.11., 09:41; geprüft 1386, Spike 16.11.)
 
 | Datei (Asset-Id) | Ort | Lizenz | Format |

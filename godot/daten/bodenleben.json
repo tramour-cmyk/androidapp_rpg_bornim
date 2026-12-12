@@ -1,0 +1,267 @@
+{
+  "_": "Wilhelm 11.12.2026 (Chef 11.12., 08:09: Boden der Gebietskarten wie ein Teppich, wenig Tiere; Chef 11.12., 11:02: A und C, B nur im Wald, Falter gestrichen; Chef 11:54: im Dorf sichtbarer). Vorgabe im Spiel: vorgabe. A Waldstreu und Moos im Bodenshader (Flecken gebacken, daten/streu_rausch.bild), B Streu als MultiMesh: Kiesel, Totholz, Pilze nur im Wald, Laubhäufchen an Kanten und Moospolster am Mauerfuß auch im Dorf, C Krähen und fallendes Laub. Testmenü Welt „Bodenleben“ schaltet reihum an, ohne Boden, ohne Streu, ohne Krähen und Laub, aus; Umgebung BODENLEBEN=A,B,C oder AUS wählt für Proben.",
+  "vorgabe": "ABC",
+  "orte": [
+    "village",
+    "forest",
+    "deep_forest"
+  ],
+  "a": {
+    "bild_m": 1.7,
+    "rausch_m": 16.0,
+    "streu": {
+      "village": 0.4,
+      "forest": 1.0,
+      "deep_forest": 1.0
+    },
+    "streu_wald": {
+      "village": -0.08,
+      "forest": 0.12,
+      "deep_forest": 0.18
+    },
+    "moos": {
+      "village": 0.25,
+      "forest": 0.7,
+      "deep_forest": 0.9
+    },
+    "moos_farbe": [
+      0.16,
+      0.19,
+      0.07
+    ]
+  },
+  "b": {
+    "kiesel_je_kachel": {
+      "village": 0.0,
+      "forest": 0.6,
+      "deep_forest": 0.7
+    },
+    "zweig_je_kachel": {
+      "village": 0.0,
+      "forest": 0.35,
+      "deep_forest": 0.45
+    },
+    "pilze_je_baumrand": {
+      "village": 0.0,
+      "forest": 0.3,
+      "deep_forest": 0.4
+    },
+    "farbe_kiesel": [
+      0.47,
+      0.46,
+      0.42
+    ],
+    "farbe_moos": [
+      0.17,
+      0.21,
+      0.11
+    ],
+    "farbe_holz": [
+      0.34,
+      0.28,
+      0.21
+    ],
+    "farbe_pilz": [
+      [
+        0.46,
+        0.3,
+        0.17
+      ],
+      [
+        0.55,
+        0.44,
+        0.28
+      ],
+      [
+        0.36,
+        0.24,
+        0.15
+      ]
+    ],
+    "kiesel_m": [
+      0.06,
+      0.17
+    ],
+    "pilz_gross": [
+      1.3,
+      2.1
+    ],
+    "laub_je_wegkachel": {
+      "village": 0.12,
+      "forest": 0.05,
+      "deep_forest": 0.05
+    },
+    "laub_je_wegrand": {
+      "village": 0.75,
+      "forest": 0.35,
+      "deep_forest": 0.35
+    },
+    "moos_je_mauerkante": {
+      "village": 0.85,
+      "forest": 0.85,
+      "deep_forest": 0.85
+    },
+    "mauer_zeichen": [
+      "#",
+      "W",
+      "D",
+      "^"
+    ],
+    "blatt_m": [
+      0.11,
+      0.17
+    ],
+    "farbe_laub": [
+      [
+        0.55,
+        0.4,
+        0.16
+      ],
+      [
+        0.44,
+        0.28,
+        0.13
+      ],
+      [
+        0.5,
+        0.24,
+        0.12
+      ],
+      [
+        0.6,
+        0.5,
+        0.22
+      ],
+      [
+        0.38,
+        0.32,
+        0.2
+      ]
+    ],
+    "farbe_moospolster": [
+      [
+        0.11,
+        0.15,
+        0.06
+      ],
+      [
+        0.09,
+        0.12,
+        0.05
+      ],
+      [
+        0.13,
+        0.16,
+        0.07
+      ]
+    ]
+  },
+  "c": {
+    "kraehen": {
+      "village": [
+        3
+      ],
+      "forest": [
+        3,
+        2,
+        3
+      ],
+      "deep_forest": []
+    },
+    "kraehen_anker": {
+      "village": [
+        15,
+        10
+      ]
+    },
+    "kraehe_flieht_kacheln": 2.6,
+    "kraehe_zurueck_s": [
+      40.0,
+      90.0
+    ],
+    "kraehe_hacken_s": [
+      0.6,
+      2.2
+    ],
+    "laub": {
+      "village": 0,
+      "forest": 14,
+      "deep_forest": 10
+    },
+    "laub_feld_m": [
+      9.0,
+      5.0,
+      7.0
+    ],
+    "kraehen_am_feuer_kacheln": [
+      3.5,
+      5.0
+    ],
+    "kraehe_schwarz": [
+      0.04,
+      0.04,
+      0.045
+    ],
+    "kraehe_grau": [
+      0.36,
+      0.36,
+      0.37
+    ],
+    "kraehe_huepfen": {
+      "anteil": 0.35,
+      "wenden_rad": 1.2,
+      "schritt_m": 0.12,
+      "heim_m": 0.6
+    },
+    "kraehe_flug": {
+      "tempo": [
+        2.0,
+        4.0
+      ],
+      "steigen": [
+        1.6,
+        1.2
+      ],
+      "schlag": 22.0,
+      "dauer_s": 3.0
+    },
+    "laub_teilchen": {
+      "lebensdauer_s": 9.0,
+      "fall": [
+        0.05,
+        -0.12,
+        0.02
+      ],
+      "tempo": [
+        0.25,
+        0.45
+      ],
+      "drehen_grad_s": 120.0,
+      "skala": [
+        0.8,
+        1.3
+      ],
+      "blatt_m": [
+        0.07,
+        0.045
+      ],
+      "farben": [
+        [
+          0.42,
+          0.3,
+          0.15
+        ],
+        [
+          0.36,
+          0.33,
+          0.16
+        ],
+        [
+          0.45,
+          0.24,
+          0.12
+        ]
+      ]
+    }
+  }
+}
