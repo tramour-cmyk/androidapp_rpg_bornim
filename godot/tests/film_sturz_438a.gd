@@ -70,6 +70,10 @@ func _run() -> void:
 	var start := Engine.get_frames_drawn()
 	print("FILM Start Bild %d, Zoom %.2f" % [start, z])
 	var stuerze := 0
+	var deck_klinge := {}
+	var deck_kopf := {}
+	var deck_bild := {}
+	var laut := OS.get_cmdline_user_args().has("--laut")
 	var lag := false
 	var nach := 0
 	var n := 0
@@ -106,6 +110,65 @@ func _run() -> void:
 							ktief = maxf(ktief, kp[2] - (maxf(kdx, maxf(kdy, kdz)) if kdx <= 0 and kdy <= 0 and kdz <= 0 else Vector3(maxf(kdx, 0), maxf(kdy, 0), maxf(kdz, 0)).length()) * ksc)
 					if ktief > 0.03:
 						print("FILM Klinge Bild %d: %s im Biss %.3f m in %s von %s (%s)" % [Engine.get_frames_drawn() - start, bz.fighter.id, ktief, ge[2], mz.fighter.id, mz.anim.assigned_animation])
+		# 438a Teil 2 (Film 19: die Schwertspitze steht im Bild an Schnauze oder Auge des Beißers, die Schnauze vor dem Kopf des Helden;
+		# gemessen war kein Durchstich): Deckung im Bild. Je Bild, in dem ein Beißer steht: liegt die Klinge eines Menschen im Bild
+		# über dem Kopf des Beißers (Abstand der Strecken im Bild unter ihrem Halbmesser) und davor, obwohl sie im Raum frei ist?
+		# Und liegt der Kopf des Beißers im Bild über dem Kopf des Helden und davor?
+		for bz in kf.figures.values():
+			if bz.fighter.monster == null or not bz.visible or bz.down:
+				continue
+			var kopf_b := []
+			for kp in bz.kapseln():
+				if kp.size() >= 4 and bz.KOPF_TEILE.any(func(x: String) -> bool: return String(kp[3]).contains(x)):
+					kopf_b.append(kp)
+			if kopf_b.is_empty():
+				continue
+			var vor := -cam.global_transform.basis.z
+			var px: float = vs.y / cam.size     # Bildpunkte je Meter
+			for mz in kf.figures.values():
+				if mz.fighter.monster != null or not mz.visible or mz.down or mz.liegt_lage != "":
+					continue
+				for ge in mz.traegt():
+					if String(ge[2]) == "" or ["shield", "bow", "staff"].any(func(w: String) -> bool: return String(ge[2]).to_lower().contains(w)):
+						continue
+					var gb: AABB = ge[1]
+					var la := gb.get_longest_axis_index()
+					var m0 := gb.get_center()
+					var e0 := m0
+					var e1 := m0
+					e0[la] = gb.position[la]
+					e1[la] = gb.end[la]
+					var w0: Vector3 = (ge[0] as Transform3D) * e0
+					var w1: Vector3 = (ge[0] as Transform3D) * e1
+					var eng := INF
+					var raum := INF
+					var davor := false
+					for kp in kopf_b:
+						var pq := Geometry2D.get_closest_points_between_segments(cam.unproject_position(w0), cam.unproject_position(w1), cam.unproject_position(kp[0]), cam.unproject_position(kp[1]))
+						var d2 := pq[0].distance_to(pq[1]) - float(kp[2]) * px
+						var p3 := Geometry3D.get_closest_points_between_segments(w0, w1, kp[0], kp[1])
+						raum = minf(raum, p3[0].distance_to(p3[1]) - float(kp[2]))
+						if d2 < eng:
+							eng = d2
+							davor = (0.5 * (w0 + w1)).dot(vor) < (0.5 * ((kp[0] as Vector3) + (kp[1] as Vector3))).dot(vor)
+					if eng < 0.0 and davor and raum > 0.0 and int(deck_bild.get(bz.fighter.id + mz.fighter.id, -1)) != n:
+						deck_bild[bz.fighter.id + mz.fighter.id] = n
+						deck_klinge[bz.fighter.id] = int(deck_klinge.get(bz.fighter.id, 0)) + 1
+						if laut:
+							print("FILM Deckung Bild %d: %s von %s vor dem Kopf von %s, im Raum %.2f m frei (%s)" % [n, ge[2], mz.fighter.id, bz.fighter.id, raum, mz.anim.assigned_animation])
+				if mz != held:
+					continue
+				for hk in mz.kapseln():
+					if hk.size() < 4 or not String(hk[3]).contains("Head"):
+						continue
+					for kp in kopf_b:
+						var pq2 := Geometry2D.get_closest_points_between_segments(cam.unproject_position(hk[0]), cam.unproject_position(hk[1]), cam.unproject_position(kp[0]), cam.unproject_position(kp[1]))
+						if pq2[0].distance_to(pq2[1]) - (float(kp[2]) + float(hk[2])) * px < 0.0 and (0.5 * ((kp[0] as Vector3) + (kp[1] as Vector3))).dot(vor) < (0.5 * ((hk[0] as Vector3) + (hk[1] as Vector3))).dot(vor):
+							deck_kopf[bz.fighter.id] = int(deck_kopf.get(bz.fighter.id, 0)) + 1
+							if laut:
+								print("FILM Deckung Bild %d: Kopf von %s vor dem Kopf des Helden (%s)" % [n, bz.fighter.id, bz.anim.assigned_animation])
+							break
+					break
 		var liegt: bool = held.liegt_lage != ""
 		if liegt and not lag:
 			lag = true
@@ -132,5 +195,6 @@ func _run() -> void:
 				var cur = kf.mars.current()
 				var ts: Array = kf.mars.targets(cur)
 				kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
-	print("FILM Ende Bild %d, %d Stürze, Ausgang %s" % [Engine.get_frames_drawn() - start, stuerze, kf.mars.outcome])
+	print("FILM Deckung: Klinge vor dem Kopf des Beißers (im Raum frei) %s Bilder; Kopf des Beißers vor dem Kopf des Helden %s Bilder" % [str(deck_klinge), str(deck_kopf)])
+	print("FILM Ende Bild %d (%d gezählt), %d Stürze, Ausgang %s" % [Engine.get_frames_drawn() - start, n, stuerze, kf.mars.outcome])
 	quit(0)

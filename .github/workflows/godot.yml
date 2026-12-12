@@ -355,6 +355,11 @@ jobs:
           cp $RUNNER_TEMP/klassen/kampf-bewegungen.glb $D/kampf-bewegungen.bin && echo daten/kampf-bewegungen.bin >> $D/kauf.txt
           # 406 (Tuffy): Tempo, Griff und Kontaktzeiten der Bewegungen aus Sword & Shield (figur.gd kampf_info); nur Zahlen
           cp $RUNNER_TEMP/klassen/kampf-bewegungen.json $D/
+          # 438a (Theodor 12.12.): Hinfallen und Aufstehen des Kaufhelden (Sturz_/Auf_ je Lage aus Sword & Shield), gekauft (kauf.txt);
+          # ohne die Datei taumelt der Held nur (figur.gd STURZ_BEW)
+          KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/sturz_kampf.py > sturz_kampf.log 2>&1 \
+            && cp $RUNNER_TEMP/klassen/sturz-bewegungen.glb $D/sturz-bewegungen.bin && echo daten/sturz-bewegungen.bin >> $D/kauf.txt \
+            && cp $RUNNER_TEMP/klassen/sturz-bewegungen.json $D/ && grep "^STURZ BEWEGUNGEN" sturz_kampf.log || { tail -5 sturz_kampf.log; echo "STURZ BEWEGUNGEN fehlen"; }
           ls -l $D/held_*.bin $D/haare.bin $D/haare_w.bin $D/bewegungen.bin $D/kampf-bewegungen.bin
           # 867 (Vorentscheid Sokrates 13.11., 03:14, Vorlage 6 passt): die Haltungen der Menuehelden (zauber385.py aus den gekauften
           # Protofactor-Saetzen auf das Geruest der UAL, wie im Pruefschritt „Hauptmenübild (867)“) ins Spiel, gekauft (kauf.txt)
