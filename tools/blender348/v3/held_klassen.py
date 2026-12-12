@@ -760,6 +760,9 @@ def kaempfer(k, g, figur='', fuesse='', stiefel_bis=0.0, liste='trachten.json', 
     sch = None
     if held:   # 431h
         netze, sch = schrank(arm, netze, k, g, json.load(open(os.path.join(env['OUT'], 'teile.json'))))
+    if held:   # Dora 13.12.: Probe Armschlitze im Umhang (SCHLITZ=1), vor Statur und Bindung, vor teil_ablegen (Schrank-Umhang gleich)
+        import umhang_schlitz as US
+        US.schlitze(netze, g)
     statur_gebunden(arm, netze) if BINDUNG and held else statur(arm, netze)   # Dora 13.12.: Probe Bindung (nur der Held)
     schrank_fertig(netze, k, sch)
     vorrang_marke(netze, os.path.join(env['OUT'], 'teile.json'))
