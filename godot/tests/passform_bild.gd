@@ -4,7 +4,7 @@ extends SceneTree
 # Aufruf im Ordner godot, mit Kaufmodellen:
 #   xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/passform_bild.gd --
 #     --aus=<ordner> --name=<datei> --volk=DWARF --herkunft=Wanderer --stuecke=hood,chain_mail,cloak,shield --statur=normal
-#     --bew=Stehen --zeit=0.4 --dreh=180
+#     --bew=Stehen --zeit=0.4 --dreh=180 [--eigen=1 --weit=2.4 --blick=0.9]
 func _arg(n: String, vor: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + n + "="): return a.substr(n.length() + 3)
@@ -50,6 +50,14 @@ func _lauf() -> void:
 	k.zoom = Kamera.NAH
 	k.gieren_ziel = 0.0
 	k.springe()
+	if _arg("eigen", "0") == "1":   # eigene Kamera auf Augenhöhe, 2,4 m vor der Figur (Beleg, nicht Spielbild)
+		var c := Camera3D.new()
+		c.fov = 38.0
+		root.add_child(c)
+		var z: Vector3 = spiel.held.global_position + Vector3(0.0, float(_arg("blick", "0.9")), 0.0)
+		c.global_position = z + Vector3(0.0, 0.25, float(_arg("weit", "2.4")))
+		c.look_at(z)
+		c.make_current()
 	for i in 10: await process_frame
 	await RenderingServer.frame_post_draw
 	var p := "%s/%s.png" % [aus, _arg("name", "bild")]

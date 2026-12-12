@@ -3,7 +3,7 @@
 cd /home/user/androidapp_rpg_bornim
 export KAUF=/home/user/bornim-kaufmodelle RUNNER_TEMP=/home/user/rt Q=$HOME/cc0
 while ! grep -q STUFE_A_FERTIG /home/user/s2/stufeA.log; do sleep 10; done
-for x in kl1 kl2; do
+for x in kl2; do
   ( time TRACHTEN=WACHE GESCHLECHT=M VOELKER= SCHRANK=0 OUT=/home/user/s2/c ZIEL=/home/user/s2/$x bl/bin/python -I tools/blender348/v3/held_klassen.py ) > /home/user/s2/$x.log 2>&1 || echo "FEHLER $x"
 done
 for x in v1 v2; do
