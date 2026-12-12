@@ -1367,6 +1367,41 @@ func _atem_an() -> void:
 	atem.eigen_kampf(hash(String(fighter.id)))     # 453.1 Feld 2: im Kampf „einen Tick schneller“, Steigerung sichtbar
 	atem.ausgleich = true     # 453.1 (Chef 19:5x): der fernere Held atmet im Bild so deutlich wie der nähere
 	sk.add_child(atem)
+	# 438a Teil 2: gesenkte Klinge gegen Gegner, die ihn überragen (kampf/klinge_tief.gd, regeln/klinge.json)
+	if klinge_regel.is_empty() and FileAccess.file_exists(KLINGE_REGEL):
+		var kj = JSON.parse_string(FileAccess.get_file_as_string(KLINGE_REGEL))
+		if kj is Dictionary:
+			klinge_regel = kj
+	if not klinge_regel.is_empty() and OS.get_environment("OHNE_KLINGE_TIEF") == "":
+		klinge_tief = preload("res://kampf/klinge_tief.gd").new()
+		klinge_tief.name = "KlingeTief"
+		klinge_tief.regel = klinge_regel
+		sk.add_child(klinge_tief)
+
+
+const KLINGE_REGEL := "res://regeln/klinge.json"
+static var klinge_regel: Dictionary = {}
+var klinge_tief = null
+
+
+## 438a Teil 2: senkt er jetzt die Klinge? Nur in der Ruhe der Kampfhaltung (klinge.json bewegungen), mit der gemessenen Waffe und
+## dem gemessenen Schild, und nur, wenn der nächste Gegner ihn überragt
+func _klinge_ziel() -> float:
+	if klinge_tief == null or anim == null or down or liegt_lage != "" or not _ss():
+		return 0.0
+	if not String(anim.current_animation) in klinge_regel.get("bewegungen", []) or (tween and tween.is_running()):
+		return 0.0
+	var w = _in_hand()
+	if w == null or not String(w.id) in klinge_regel.get("waffen", []) or not _schild() in klinge_regel.get("schilde", []):
+		return 0.0
+	var g = gegner_ruhe()
+	if g == null or not is_instance_valid(g) or g.down:
+		return 0.0
+	var mein := hoehe_oben()
+	var sein: float = g.hoehe_oben()
+	if is_inf(mein) or is_inf(sein) or sein < mein * float(klinge_regel.get("ab_hoehe", INF)):
+		return 0.0
+	return 1.0
 
 
 ## jede Spur hält ihren ersten Schlüssel (die Bibliothek gehört nur dieser Figur, HeldFigur.baue und _kaufheld kopieren)
@@ -1498,6 +1533,8 @@ func _process(_dt: float) -> void:
 	if halt and halt.drehen and (not (tween and tween.is_running()) or anim and not _steht_ruhig(String(anim.current_animation))):
 		halt.los(false)
 	_ruhebewegung()
+	if klinge_tief != null:
+		klinge_tief.ziel = _klinge_ziel()
 
 
 ## 453 (Chef 01.11., 11:05: „Was mir aber völlig fehlt, sind diese Ruheanimationen. Also ich weiß nicht, ob die Wölfe atmen, ob die

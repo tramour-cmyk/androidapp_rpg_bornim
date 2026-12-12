@@ -1,0 +1,10 @@
+{
+ "_": "438a Teil 2 (Theodor 12.12., Film 19; Aussehen, kein Chefwort, Abnahme am Film): gesenkte Klinge in der Ruhe der Kampfhaltung, wenn der nächste Gegner den Helden überragt (figur.gd _klinge_ziel, kampf/klinge_tief.gd). waffen, schilde: nur dafür. bewegungen: nur in diesen Bewegungen gesenkt, sonst blendet die Schicht aus. ab_hoehe: der Gegner ist mindestens so viel mal so hoch wie der Held (Grimmzahn 2,1 m gegen 1,8 m; der Wolf 1,2 m bleibt darunter). knochen: [Knochen, Achse, Grad] vom Rumpf zur Hand; Achse vor = um die Querachse nach vorn unten, seit = um die Längsachse, dreh = um die Hochachse. senken_s, heben_s: Dauer des Übergangs.",
+ "waffen": ["longsword", "longsword_oakford"],
+ "schilde": ["round_shield"],
+ "bewegungen": ["SS_IdleCombat"],
+ "ab_hoehe": 1.1,
+ "knochen": [["lowerarm_r", "vor", 35], ["hand_r", "vor", 75]],
+ "senken_s": 0.35,
+ "heben_s": 0.12
+}

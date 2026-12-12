@@ -21,6 +21,7 @@ func _run() -> void:
 	var ordner := ""
 	var grenze := 30 * 150
 	var mit_ui := false
+	var bild_bei: Array[int] = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seed="):
 			saat = int(a.substr(7))
@@ -30,6 +31,9 @@ func _run() -> void:
 			zoom = float(a.substr(7))
 		elif a.begins_with("--bilder="):
 			ordner = a.substr(9)
+		elif a.begins_with("--bild_bei="):     # Einzelbilder an diesen Bildnummern nach --bilder=<ordner> (ohne Film)
+			for x in a.substr(11).split(","):
+				bild_bei.append(int(x))
 		elif a == "--ui":
 			mit_ui = true
 		elif a.begins_with("--grenze="):
@@ -171,6 +175,11 @@ func _run() -> void:
 								print("FILM Deckung Bild %d: Kopf von %s vor dem Kopf des Helden (%s)" % [n, bz.fighter.id, bz.anim.assigned_animation])
 							break
 					break
+		if n in bild_bei and ordner != "":
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/bild_%05d.png" % [ordner, n])
+			print("FILM Bild %d gesichert: Held %s, Höhe %.2f m, Klinge gesenkt %.2f; Höhen %s" % [n, held.anim.current_animation, held.hoehe_oben(), held.klinge_tief.gewicht if held.klinge_tief != null else -1.0,
+					str(kf.figures.values().map(func(x) -> String: return "%s %.2f" % [x.fighter.id, x.hoehe_oben()]))])
 		var liegt: bool = held.liegt_lage != ""
 		if liegt and not lag:
 			lag = true
