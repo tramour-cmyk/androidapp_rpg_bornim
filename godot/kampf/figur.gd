@@ -1382,6 +1382,7 @@ func _atem_an() -> void:
 const KLINGE_REGEL := "res://regeln/klinge.json"
 static var klinge_regel: Dictionary = {}
 var klinge_tief = null
+var wehr_gegen = null     # der Angreifer, gegen den die laufende Abwehr gilt (kampfort.gd)
 
 
 ## 438a Teil 2: senkt er jetzt die Klinge? Nur in der Ruhe der Kampfhaltung (klinge.json bewegungen), mit der gemessenen Waffe und
@@ -1396,8 +1397,9 @@ func _klinge_ziel() -> float:
 	var w = _in_hand()
 	if w == null or not String(w.id) in klinge_regel.get("waffen", []) or not _schild() in klinge_regel.get("schilde", []):
 		return 0.0
-	var g = gegner_ruhe()
-	if g == null or not is_instance_valid(g) or g.down:
+	# in der Abwehr zählt der Angreifer, gegen den sie gilt (kampfort.gd setzt wehr_gegen), wie in der Ebene (ebene.gd klinge_tief)
+	var g = wehr_gegen if bew != "SS_IdleCombat" and wehr_gegen != null and is_instance_valid(wehr_gegen) else gegner_ruhe()
+	if g == null or not is_instance_valid(g) or g.down or g.anim == null or not g.anim.has_animation("Biss"):     # nur gegen Beißer
 		return 0.0
 	var mein := hoehe_oben()
 	var sein: float = g.hoehe_oben()

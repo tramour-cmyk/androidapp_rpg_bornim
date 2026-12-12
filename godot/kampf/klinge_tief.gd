@@ -17,7 +17,11 @@ func _process_modification_with_delta(delta: float) -> void:
 	gewicht = move_toward(gewicht, ziel, maxf(delta, 0.0) / maxf(dauer, 0.001))
 	if gewicht < 0.001:
 		return
-	var g := smoothstep(0.0, 1.0, gewicht)
+	senke(sk, smoothstep(0.0, 1.0, gewicht))
+
+
+## senkt die Klinge im Skelett [sk] zum Anteil [g] (0 bis 1); auch die Messung der Ebene ruft das (tests/mass_2188.gd, form „tief“)
+func senke(sk: Skeleton3D, g: float) -> void:
 	# Achsen im Raum des Skeletts wie atem.gd: oben aus der Welt, links aus den Oberarmen, vorn daraus
 	var oben: Vector3 = (sk.global_basis.inverse() * Vector3.UP).normalized()
 	var ol := sk.find_bone("upperarm_l")

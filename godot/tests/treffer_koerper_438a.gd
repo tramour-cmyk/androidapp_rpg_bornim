@@ -64,8 +64,13 @@ func _initialize() -> void:
 						if hn2 in ["*", "wehr", "frei", "seit", "frei_seit", "blick"] or (a2.get("spitze", []) as Array).is_empty():
 							continue
 						var wn := String((vd.get("wehr", {}) as Dictionary).get(hn2, ["", ""])[1])
-						var lg: Dictionary = h.form["wehr"][wn] if wn != "" else h.form
-						var halt2: Dictionary = lg if wn != "" else h.form.get("abwehr", h.form.get("kampf", {}))
+						# Teil 2: senkt das Ziel gegen diesen Angreifer die Klinge, gilt die gesenkte Haltung (ebene.gd klinge_tief, gesenkt)
+						var tf2: bool = e.has_method("klinge_tief") and e.klinge_tief(w, h)
+						var lg: Dictionary = Ebene.gesenkt(h.form["wehr"][wn], tf2) if wn != "" else h.form
+						if wn == "" and tf2:
+							lg = h.form.duplicate()
+							lg["glieder"] = Ebene.gesenkt(h.form.get("kampf", {}), true).get("glieder", h.form.get("glieder", []))
+						var halt2: Dictionary = lg if wn != "" else (Ebene.gesenkt(h.form.get("abwehr", h.form.get("kampf", {})), tf2) if tf2 else h.form.get("abwehr", h.form.get("kampf", {})))
 						var sp2: Array = Ebene.form_bei(a2["spitze"], w.p + Vector2.from_angle(w.blick) * float(vd[hn2][1]), w.blick)
 						var l_leib: float = Ebene.form_luecke(sp2, Ebene.form_bei((lg.get("koerper", []) as Array) + (lg.get("glieder", []) as Array), h.p, 0.0))
 						var l_s: float = Ebene.form_luecke(sp2, Ebene.form_bei(halt2.get("schild", []), h.p, 0.0))
@@ -94,8 +99,12 @@ func _initialize() -> void:
 					var R: Dictionary = V["biss" if biss else "hieb"]
 					var lage: Dictionary = h.form
 					var nm := String((vor.get("wehr", {}) as Dictionary).get(hn, ["", ""])[0])
+					var tf: bool = e.has_method("klinge_tief") and e.klinge_tief(w, h)
 					if nm != "":
-						lage = h.form["wehr"][nm]
+						lage = Ebene.gesenkt(h.form["wehr"][nm], tf) if tf else h.form["wehr"][nm]
+					elif tf:
+						lage = h.form.duplicate()
+						lage["glieder"] = Ebene.gesenkt(h.form.get("kampf", {}), true).get("glieder", h.form.get("glieder", []))
 					var leib: Array = Ebene.form_bei((lage.get("koerper", []) as Array) + (lage.get("glieder", []) as Array), h.p, 0.0)
 					var sp_form: Array = a.get("spitze", [])
 					if sp_form.is_empty():

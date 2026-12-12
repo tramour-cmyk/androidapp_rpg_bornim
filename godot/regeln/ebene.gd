@@ -658,14 +658,17 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	var fb := f.blick if is_nan(blick) else blick     # [blick]: mit diesem Blick statt dem der Figur (schlag: ihr Blick in den Regeln bleibt)
 	var tb := _bild_blick(t)
 	var kt := kapsel_bei(t, t.p, tb)
-	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (t.form.get("glieder", []) as Array), t.p, tb)
+	# 438a Teil 2 (Sokrates 12.12., 22:08, nach Chef 11.12., 08:26/08:28 „Die Ebene rechnet, das 3D-Bild zeigt nur“): senkt das Ziel
+	# gegen diesen Angreifer die Klinge (klinge_tief), rechnet die Ebene Waffe und Arme in der gesenkten Haltung (form „tief“)
+	var tief := klinge_tief(f, t)
+	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (gesenkt(t.form.get("kampf", {}), tief).get("glieder", t.form.get("glieder", [])) as Array), t.p, tb)
 	if leib_t.is_empty():     # Ziel ohne gemessenen Körper (ohne Gerüst, etwa der Egel): sein Umriss auf halber Höhe
 		var eh := float(V["ersatz_hoehe"]) * t.hoehe
 		leib_t = [[Vector3(kt[0].x, kt[0].y, eh), Vector3(kt[1].x, kt[1].y, eh), float(kt[2])]]
 	# Schild und Waffe des Ziels in der Abwehr, wenn es eine hat: die Messung gibt „abwehr“ nur, wer Schwert und Schild führt (wie
 	# figur.gd blockt(), vorher ABWEHR_VOR). Versuch 10.12.: beim Treffer die Kampfhaltung, dann endet der Biss von vorn 0,67 m vor
 	# dem Körper (ebene_2188 „Vorstoß vorn“); darum für Treffer und daneben dieselbe Haltung
-	var halt: Dictionary = t.form.get("abwehr", t.form.get("kampf", {}))
+	var halt: Dictionary = gesenkt(t.form.get("abwehr", t.form.get("kampf", {})), tief)
 	# 438a (Chef 11.12., 08:26: „da muss ein sichtbarer Treffer sein bzw. ein sichtbarer Fehlangriff (da in diesem Fall mit Schild
 	# abgewehrt)“; 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“): wer Abwehrbewegungen hat (form „wehr“,
 	# gemessen im Bild des Kontakts), bekommt von der Ebene je Angriff zwei genannt: beim Treffer eine, an der die Spitze vorbei an den
@@ -692,7 +695,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	var art_ab := abwehr_art(t)
 	var lagen := {"": [leib_t, halt]}
 	for nm: String in namen:
-		var wl: Dictionary = wehr[nm]
+		var wl: Dictionary = gesenkt(wehr[nm], tief)
 		lagen[nm] = [form_bei((wl.get("koerper", []) as Array) + (wl.get("glieder", []) as Array), t.p, tb), wl]
 	var max_m := 0.0 if am_platz else float(V["max_m"])
 	var fein := float(V["suche_m"])
@@ -804,6 +807,31 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	if not frei_seit.is_empty():
 		out["frei_seit"] = frei_seit
 	return out
+
+
+## 438a Teil 2: senkt [t] gegen den Angreifer [f] die Klinge? Wie das Bild (figur.gd _klinge_ziel, regeln/klinge.json): nur wer die
+## gesenkte Haltung gemessen hat (form kampf „tief“), gegen einen Beißer, der ihn um ab_hoehe überragt
+static var klinge_regel := {}
+func klinge_tief(f: Figur, t: Figur) -> bool:
+	if not (t.form.get("kampf", {}) as Dictionary).has("tief"):
+		return false
+	if klinge_regel.is_empty():
+		klinge_regel = JSON.parse_string(FileAccess.get_file_as_string("res://regeln/klinge.json"))
+	if f.hoehe < t.hoehe * float(klinge_regel.get("ab_hoehe", INF)):
+		return false
+	for hn: String in (f.form.get("angriffe", {}) as Dictionary):
+		if bool(f.form["angriffe"][hn].get("biss", false)):
+			return true
+	return false
+
+
+## die Haltung [h] (schild, waffe, glieder) mit gesenkter Klinge, wenn [tief] und gemessen (form „tief“: waffe, glieder)
+static func gesenkt(h: Dictionary, tief: bool) -> Dictionary:
+	if not tief or not h.has("tief"):
+		return h
+	var o := h.duplicate()
+	o.merge(h["tief"], true)
+	return o
 
 
 ## stößt [f] im Angriff vor? Wer sich absetzt, und (438a, Sokrates 11.12., 10:50: „Er stößt im Biss vor wie jedes andere Tier“) wer

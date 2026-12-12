@@ -395,6 +395,20 @@ func _glieder(o) -> Array:
 			out.append([sk.global_transform * sk.get_bone_global_pose(i0).origin, sk.global_transform * sk.get_bone_global_pose(i1).origin, float(c[2])])
 	return out
 const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]
+## Waffe und Glieder von [o] in der jetzigen Haltung mit gesenkter Klinge; danach steht die Haltung wieder wie vorher
+func _tief(o, sk, lok: Callable, inv: Transform3D) -> Dictionary:
+	var vorher := []
+	for bi in (sk as Skeleton3D).get_bone_count():
+		vorher.append((sk as Skeleton3D).get_bone_pose(bi))
+	o.klinge_tief.senke(sk, 1.0)
+	(sk as Skeleton3D).force_update_all_bone_transforms()
+	var out := {"waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv), "glieder": lok.call(_glieder(o), inv)}
+	for bi in (sk as Skeleton3D).get_bone_count():
+		(sk as Skeleton3D).set_bone_pose(bi, vorher[bi])
+	(sk as Skeleton3D).force_update_all_bone_transforms()
+	return out
+
+
 func _formj(art: String, o, halt: String) -> void:
 	var key := Arena.modell(o.fighter)
 	if o.fighter.monster != null and art.contains(":"):
@@ -418,12 +432,20 @@ func _formj(art: String, o, halt: String) -> void:
 		"kampf": {"schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}, "angriffe": {}}
 	if o.fighter.monster == null and not _glieder(o).is_empty():
 		form["glieder"] = lok.call(_glieder(o), inv)
+	# 438a Teil 2 (Sokrates 12.12., 22:08: die gesenkte Klinge auch in der Ebene führen): wer die Klinge gegen Größere senkt
+	# (kampf/klinge_tief.gd, regeln/klinge.json), bekommt je Haltung zusätzlich „tief“: Waffe und Glieder mit gesenkter Klinge
+	var tief_an: bool = o.fighter.monster == null and o.get("klinge_tief") != null and o._in_hand() != null \
+			and String(o._in_hand().id) in o.klinge_regel.get("waffen", []) and o._schild() in o.klinge_regel.get("schilde", [])
+	if tief_an:
+		form["kampf"]["tief"] = _tief(o, o._find(o.model, "Skeleton3D"), lok, inv)
 	if o.fighter.monster == null and o._ss() and _halte(o, "SS_BlockMedium1"):
 		o.anim.seek(o.anim.get_animation("SS_BlockMedium1").length * 0.5, true)
 		var sk = o._find(o.model, "Skeleton3D")
 		if sk:
 			sk.force_update_all_bone_transforms()
 		form["abwehr"] = {"schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}
+		if tief_an:
+			form["abwehr"]["tief"] = _tief(o, sk, lok, inv)
 		# 438a (Chef 11.12., 08:26/08:28: Treffer sichtbar am Schild vorbei, Fehlangriff sichtbar am Schild; die Ebene rechnet, das Bild
 		# spielt ab): je Abwehrbewegung (kampf-bewegungen.json kontakt, SS_Block…, SS_Parry…) im Bild des Kontakts Körper, Schild und
 		# Waffe; ebene.gd vorstoss wählt daraus die Abwehr, die den Angriff fängt, oder die, an der er vorbeikommt
@@ -449,6 +471,8 @@ func _formj(art: String, o, halt: String) -> void:
 					continue
 			form["wehr"][nm] = {"t": float(kt[nm]), "koerper": lok.call(o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s), inv),
 				"glieder": lok.call(_glieder(o), inv), "schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}
+			if tief_an:
+				form["wehr"][nm]["tief"] = _tief(o, sk, lok, inv)
 	_halte(o, halt)
 	for hn in FORM_ANGRIFFE:
 		if o.anim == null or not o.anim.has_animation(hn):

@@ -1775,6 +1775,7 @@ func _play_say(e: Dictionary) -> void:
 			# vorbeikommt (der Schild zu hoch für den Wolf, zu tief für Grimmzahn), spielt der Getroffene sie vor dem Aufschlag
 			var wt: Array = figures[actor].ebene_wehr if art in ["nah", "sprung"] and figures.has(actor) else []
 			if wt.size() >= 2 and String(wt[0]) != "" and e.hp[id] > 0 and figures[id].blockt():
+				figures[id].wehr_gegen = figures[actor]
 				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
 			if OS.get_environment("SCHAU_FEHL") != "" and target == id:
 				print("TREFFER %s -> %s: %d Schaden%s, Bild %d + %d ms" % [actor, id, was - e.hp[id], ", Streifer" if bool(e.get("streif", false)) else "", Engine.get_frames_drawn(), lands])
@@ -1791,6 +1792,7 @@ func _play_say(e: Dictionary) -> void:
 			if af != null:
 				von = to_global(af.angriff_von) if af.angriff_von != Vector3.INF else af.global_position
 			var wd: Array = af.ebene_wehr if af != null else []     # 438a: die Abwehr, deren Schild den Angriff nach der Ebene fängt
+			figures[id].wehr_gegen = af
 			figures[id].abwehr(lands, art, von, true, af != null and af.niedrig(), String(wd[1]) if wd.size() >= 2 else "", af.vorstoss_ab_ms if af != null else -1)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Abwehr, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
