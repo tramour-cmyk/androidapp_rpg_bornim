@@ -560,7 +560,7 @@ def statur(arm, netze, nachbarn=12):
             if not m.any(): continue
             t = np.clip(((WW[m] - A[j]) @ AB[j]) / L2[j], 0, 1)
             R = WW[m] - (A[j] + t[:, None] * AB[j])
-            if rumpf[j]: R[:, 0] *= 0.6
+            if rumpf[j]: R[:, 0] *= float(os.environ.get('STATUR_QUER', '0.6'))   # Berta 12.12.: Messprobe, Vorgabe unverändert 0,6
             D[m] += w[m, None] * f[j] * R
         for o, a0, n in teile:
             if not o.data.shape_keys: o.shape_key_add(name='Basis', from_mix=False)

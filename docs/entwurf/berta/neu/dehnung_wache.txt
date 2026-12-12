@@ -31,21 +31,40 @@ PASSNETZ HALF_ORC_m_normal Kleid_LEGS: breit 0.463, y 0.217–0.990, z -0.182–
 PASSNETZ HALF_ORC_m_normal Leib_HAND: breit 2.002, y 1.399–1.524, z -0.116–0.045
 PASSNETZ HALF_ORC_m_normal Male_Ranger_Feet_Boots: breit 0.489, y -0.013–0.581, z -0.206–0.172
 PASSNETZ HALF_ORC_m_normal Regular_Male_OnlyHead_Ork: breit 0.239, y 1.576–1.850, z -0.144–0.116
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal: Eckenzahl 26144 gegen 26410, Dreiecke 30906 gegen 30906 (je Netz unten geprüft)
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Kleid_CHEST: 786 von 8436 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Kleid_CHEST: 8436 Dreiecke, Median groß 1.41 klein 0.84 (Verhältnis 1.68), 90 % groß 1.42, 10 % klein 0.66
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Kleid_CLOAK: 2994 von 3748 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Kleid_CLOAK: 3748 Dreiecke, Median groß 1.37 klein 0.97 (Verhältnis 1.42), 90 % groß 1.42, 10 % klein 0.44
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Kleid_LEGS: 3318 von 3318 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Kleid_LEGS: 3318 Dreiecke, Median groß 1.41 klein 0.46 (Verhältnis 3.05), 90 % groß 1.41, 10 % klein 0.41
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Leib_HAND: 323 von 3438 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Leib_HAND: 3438 Dreiecke, Median groß 1.30 klein 1.30 (Verhältnis 1.00), 90 % groß 1.30, 10 % klein 1.30
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Male_Ranger_Feet_Boots: 2101 von 9172 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Male_Ranger_Feet_Boots: 9172 Dreiecke, Median groß 1.41 klein 0.53 (Verhältnis 2.63), 90 % groß 1.41, 10 % klein 0.44
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal RegularMale: 2794 von 2794 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal RegularMale: 2794 Dreiecke, Median groß 1.16 klein 1.16 (Verhältnis 1.00), 90 % groß 1.25, 10 % klein 0.84
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal: Eckenzahl 26144 gegen 26361, Dreiecke 30906 gegen 30906 (je Netz unten geprüft)
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Kleid_CHEST: 786 von 8436 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Kleid_CHEST: 8436 Dreiecke, Median groß 0.68 klein 0.59 (Verhältnis 1.15), 90 % groß 0.82, 10 % klein 0.54
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Kleid_CLOAK: 2994 von 3748 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Kleid_CLOAK: 3748 Dreiecke, Median groß 0.68 klein 0.57 (Verhältnis 1.19), 90 % groß 0.81, 10 % klein 0.50
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Kleid_LEGS: 3318 von 3318 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Kleid_LEGS: 3318 Dreiecke, Median groß 0.68 klein 0.51 (Verhältnis 1.35), 90 % groß 0.68, 10 % klein 0.50
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Leib_HAND: 3438 von 3438 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Leib_HAND: 3438 Dreiecke, Median groß 0.59 klein 0.59 (Verhältnis 1.00), 90 % groß 0.59, 10 % klein 0.59
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Male_Ranger_Feet_Boots: 2101 von 9172 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Male_Ranger_Feet_Boots: 9172 Dreiecke, Median groß 0.68 klein 0.52 (Verhältnis 1.32), 90 % groß 0.80, 10 % klein 0.50
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal RegularMale: 2794 von 2794 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal RegularMale: 2794 Dreiecke, Median groß 0.75 klein 0.75 (Verhältnis 1.00), 90 % groß 0.76, 10 % klein 0.62
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal: Eckenzahl 26144 gegen 26620, Dreiecke 30906 gegen 31118 (je Netz unten geprüft)
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Kleid_CHEST: 786 von 8436 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Kleid_CHEST: 8436 Dreiecke, Median groß 1.24 klein 1.03 (Verhältnis 1.20), 90 % groß 1.76, 10 % klein 0.79
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Kleid_CLOAK: 2994 von 3748 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Kleid_CLOAK: 3748 Dreiecke, Median groß 1.16 klein 1.03 (Verhältnis 1.13), 90 % groß 1.47, 10 % klein 0.79
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Kleid_LEGS: 3318 von 3318 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Kleid_LEGS: 3318 Dreiecke, Median groß 1.30 klein 1.03 (Verhältnis 1.26), 90 % groß 1.69, 10 % klein 0.93
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Male_Ranger_Feet_Boots: 2612 von 9172 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Male_Ranger_Feet_Boots: 9172 Dreiecke, Median groß 1.15 klein 1.03 (Verhältnis 1.12), 90 % groß 1.63, 10 % klein 0.92
 PASSSUMME {}
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE

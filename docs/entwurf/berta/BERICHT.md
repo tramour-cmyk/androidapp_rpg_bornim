@@ -1,19 +1,21 @@
 # Warum Kleidung und Ausrüstung nur am Normalkörper sitzen
 
-**Berta** [12.12., 20:33] · Ursachenanalyse nach Auftrag `sokrates/berta-auftrag.md` · nur gemessen, nichts behoben · Zweig `claude/project-thread-21iw66`
+**Berta** [12.12., 20:57] · Fassung 2, berichtigt nach unabhängiger Prüfung am Code (Chef 12.12., 20:42) · Ursachenanalyse nach Auftrag `sokrates/berta-auftrag.md` · nur gemessen, nichts behoben · Zweig `claude/project-thread-21iw66`
 
 Gemessen am grünen Stand von Cäsar (Lauf 48999907991; Blöcke figur 5a194b37, klassen 6e26b3d1, leute 42e7ca6b, kampf aece2360, dorf e15722b8; Dateien per Prüfsumme gegen den Zweig geprüft). Messwerkzeug: `godot/tests/passform_mess.gd` (ein Werkzeug für alle Familien, kein Test). Jede Zahl steht in einem Protokoll unter `docs/entwurf/berta/`.
 
 ## Das Ergebnis in sechs Sätzen
 
-1. **Es gibt keinen gemeinsamen Bezug zwischen Körper und Kleid.** Ein Stück kommt auf fünf getrennten Wegen an den Körper, jeder mit eigenen festen Metern. Dasselbe Stück sitzt je Weg anders, und jeder Flicken an einem Weg verschiebt die anderen.
+1. **Es gibt keinen gemeinsamen Bezug zwischen Körper und Kleid.** Ein Stück kommt über zwei Ketten und drei Einzelwege an den Körper (Stufe 1), jeder Schritt mit eigenen festen Metern. Dasselbe Stück sitzt je Weg anders, und jeder Flicken an einem Weg verschiebt die anderen.
 2. **Andere Völker bekommen kein angepasstes Kleid, sondern ein gedehntes.** Das Kettenhemd des Zwergs ist das Menschenhemd, 1,41-fach quer und 0,84-fach längs gezogen.
-3. **Die Statur verformt jedes Netz für sich um seine eigenen Knochen.** Ärmel und Umhang wandern dabei gegeneinander; Rechnungen im Spiel (Rückenschild) kennen die Statur gar nicht.
+3. **Die Statur verschlechtert den Sitz messbar, der Mechanismus ist nur zum Teil geklärt.** Belegt ist: Rechnungen im Spiel (Rückenschild) kennen die Statur gar nicht. Warum Ärmel und Umhang bei „kräftig“ stärker ineinander geraten, ist offen (eine Vermutung geprüft, sie erklärt nur einen kleinen Teil).
 4. **Starre Teile werden in einer einzigen Haltung angelegt.** Der Rückenschild sitzt im Stehen und steckt beim Rennen bis 12,8 cm im Körper.
 5. **Lose Teile folgen dem Körper nicht in der Bewegung.** Der Umhang folgt dem Arm absichtlich nicht; der Ärmel schwingt hinein. Das ist der größte Einzelposten in jeder Figur.
 6. **Geprüft wird nur der Mensch in Normalstatur in Ruhe.** Alle anderen Körper und Bewegungen hat kein Test je gesehen.
 
-Der Rat in einem Satz: **Ein Bezugskörper, eine Bindung, alles im Bau gebacken**, so wie es MakeHuman, Roblox, Unreal, BodySlide und Daz tun (Abschnitt Recherche). Das kostet am Handy keine Rechenzeit, weil zur Laufzeit nur fertige Netze laufen.
+Der Rat in einem Satz: **Erst die vier kleinen Schritte mit gemessener Wirkung, dann entscheiden, ob der große Umbau (ein Bezugskörper, eine Bindung, alles im Bau gebacken) nötig ist** (Abschnitt „Kleine Schritte oder großer Umbau“). Beides kostet am Handy keine Rechenzeit, weil zur Laufzeit nur fertige Netze laufen.
+
+Grenze der Messung: Gezählt werden Ecken, die zwischen 0,5 und 3 cm durch die Lage darüber stechen (`durchstich_1631.gd:17–18`). Tiefere Durchstiche zählt „durch“ nicht; sie stecken zum Teil in „Zug“ (gezogene Dreiecke) und bei starren Teilen in der Tiefe in cm. Die Summen sind also eher zu klein als zu groß.
 
 Kennzeichnung im ganzen Bericht: **gemessen** (Zahl mit Protokoll), **gelesen** (Datei:Zeile), **gefolgert** (Schluss daraus), **offen** (nicht belegt).
 ## Stufe 1: Bauzeit oder Spielzeit?
@@ -28,7 +30,13 @@ Kennzeichnung im ganzen Bericht: **gemessen** (Zahl mit Protokoll), **gelesen** 
 | Schrankteile (Kettenhemd, Umhang, Kapuze als Gegenstand), Haare | für den Menschen gebaut, im Spiel je Knochen mit einer Abbildung an den Volkskörper gebunden | `held-klassen.json` „voelker“; `heldfigur.gd` kleide |
 | Schild, Waffen | starr an einem Knochen; Lage wird beim Anlegen einmal gerechnet | `heldfigur.gd:923` bewaffne; `halt.gd`; `kampf/figur.gd:905` |
 
-Folge: Es gibt **fünf getrennte Wege**, auf denen ein Kleid an einen Körper kommt, jeder mit eigenen festen Metern: (1) eigene Kleidung auf den Kaufkörper (`kauf_kleid.py`), (2) Volk über Knochenmaße (`held_voelker.py`, `volk_tracht.py`), (3) Statur-Formschlüssel (`held_klassen.py` statur), (4) Schrankteile über die Knochenabbildung im Spiel, (5) MakeHuman-Stücke (`kleid_mh.py`). Dazu kommen die Halterungen in Godot. Kein Weg kennt die Ergebnisse der anderen.
+Folge: Ein Kleid kommt über **zwei Ketten und drei Einzelwege** an den Körper. Die Schritte einer Kette laufen hintereinander, die Ketten und Einzelwege kennen einander nicht:
+
+- **Kette Tracht:** Kauftracht am Menschen → `statur()` rechnet die Statur-Schlüssel (`held_klassen.py:736`, ein Aufruf für alle Netze der Tracht, Gewichte gemeinsam geglättet) → für jedes Volk wird das Ergebnis samt Schlüsseln über Knochenmaße umgebaut (`held_voelker.py:206–255`: knochen_formen, lose Teile nachziehen, auf Größe, `volk_tracht.sitz`). Die Statur wird für das Volk nicht neu gerechnet; nur der Orkkörper bekommt einen eigenen Aufruf für Kopf und Leib (`:193`), ohne die Kleidung.
+- **Kette Schrankteil (Gegenstand):** eigener Bau am Menschen mit eigenem `statur()`-Aufruf (`held_klassen.py:1297`, andere Nachbarn beim Glätten als in der Tracht) → im Spiel je Knochen über eine Abbildung an den Volkskörper gebunden. Diese Kette kennt das Nachziehen loser Teile und den Sitz der Volkskette nicht.
+- **Einzelweg Leute:** eigene Kleidung aus held3 auf den Kaufkörper (`kauf_kleid.py`).
+- **Einzelweg MakeHuman-Stück** (`kleid_mh.py`).
+- **Einzelweg Halterungen** in Godot (Schild, Waffe).
 
 Was geprüft wird: `godot/tests/durchstich_1631.gd` misst den Helden nur als Menschen, Statur normal, nur in Ruhebewegungen (Zeile 49–65). Für Zwerg, Hügelvolk, Orkstämmigen, schlank und kräftig, Gehen und Rennen gibt es keinen Durchstich-Test. Die Fehler dort hat bisher nur der Chef am Handy gesehen.
 ## Stufe 2: Baut der Bau gleichbleibend?
@@ -85,11 +93,11 @@ Protokolle: `docs/entwurf/berta/neu/wanderer_*.txt`, `wache_*.txt`; Auswertung `
 ![Umhang und Ärmel](tafel_umhang.jpg)
 ![Kettenhemd je Volk, Kapuze](tafel_kette.jpg)
 
-### Ursache 1: Kein gemeinsamer Bezug, fünf getrennte Wege (Familie Umhang)
+### Ursache 1: Kein gemeinsamer Bezug, zwei Ketten für dasselbe Stück (Familie Umhang)
 
 **Satz:** Dasselbe Stück wird je nach Herkunft auf einem anderen Weg an den Körper gebracht; die Wege kennen einander nicht.
 
-**Beleg (gemessen):** Derselbe Umhang am Zwerg ist in der Wachtracht 0,878 m breit (Weg „Volk über Knochenmaße“ mit Nachziehen loser Teile, `held_voelker.py:88, :101`), als Gegenstand aus dem Schrank 0,989 m (Weg „Knochenabbildung im Spiel“). Hügelvolk 0,471 gegen 0,533 m.
+**Beleg (gemessen):** Derselbe Umhang am Zwerg ist in der Wachtracht 0,878 m breit (Kette Tracht: Volk über Knochenmaße mit Nachziehen loser Teile, `held_voelker.py:88, :101`), als Gegenstand aus dem Schrank 0,989 m (Kette Schrankteil: Knochenabbildung im Spiel). Hügelvolk 0,471 gegen 0,533 m.
 **Gegenprobe:** Beim Menschen, wo beide Wege nichts umformen, ist der Umhang auf beiden Wegen gleich: 0,704 m. Beim Orkstämmigen 0,833 gegen 0,833 m (Nachziehen greift dort kaum). Der Unterschied entsteht also allein durch den Weg. (`neu/dehnung_*.txt`, Bild oben: Zwerg links Wachtracht, rechts Gegenstand)
 
 **Wurzelbehebung:** Jedes Stück genau einmal an einen Bezugskörper binden (Lage jeder Kleid-Ecke relativ zur Körperoberfläche). Volk und Statur sind Formen dieses einen Körpers; das Kleid wird aus der Bindung für jede Form neu ausgerechnet und im Bau gebacken. Tracht und Schrankteil nehmen denselben Weg. Rechenkosten am A56: keine zur Laufzeit (fertige Netze wie heute); Bauzeit länger.
@@ -106,9 +114,13 @@ Protokolle: `docs/entwurf/berta/neu/wanderer_*.txt`, `wache_*.txt`; Auswertung `
 |---|---|---|---|
 | Kettenhemd | 1,41 × 0,84 (Verhältnis 1,68) | 0,68 × 0,59 (1,15) | 1,15–1,24 × 1,03 (1,11–1,20) |
 | Hose | 1,41 × 0,46–0,52 (2,7–3,1) | 1,33–1,35 | 1,13–1,26 |
-| Stiefel | 1,41 × 0,53 (2,6) | 1,32 | 1,12 |
+| Stiefel (Reihenfolge unbelegt) | 1,41 × 0,53 (2,6) | 1,32 | 1,12 |
 | Umhang | 1,42–1,45 | 1,19–1,22 | 1,13 |
 | Kapuze | 1,02 | 1,01 | 1,01 |
+
+**Beleg der Reihenfolge (Prüfer):** Die Rechnung vergleicht Dreieck für Dreieck; das Werkzeug prüft jetzt, ob beide Dateien dieselben Eckennummern je Dreieck haben (Zeile `PASSREIHE`). Für die Schrankteile stimmt es vollständig: Kettenhemd 8436 von 8436, Umhang 3748 von 3748, Kapuze 2136 von 2136, Hose 1112 von 1112; Wachtracht-Hose 3318 von 3318. Für das Kleid der Wachtracht (786 von 8436) und die Stiefel (2101 von 9172) sind die Nummern verschoben, dort ist die Reihenfolge **nicht belegt**; die Tabelle nennt darum für Kettenhemd, Umhang und Hose die Werte der belegten Netze. Die Stiefelzeile ist unbelegt.
+
+Lesehilfe: Der Zwerg soll kürzer sein, 0,84 längs ist zum großen Teil gewollt. Aussagekräftig ist das Verhältnis quer zu längs: Bei 1,00 wäre das Stück nur kleiner, bei 1,68 ist es verzerrt.
 
 **Gegenprobe:** Die Kapuze hängt am Kopf, der gleichmäßig skaliert wird; sie bleibt unverzerrt (1,01–1,02) und ist das einzige Stück, das an allen Völkern gleich aussieht. Auch Kopf, Hände und Hemdärmel des Zwergs bleiben bei 1,00: Verzerrt wird, was an ungleichmäßig skalierten Knochen hängt (Rumpf, Beine). Im Bild (Zwerg): Ringe des Kettenhemds quer gezogen.
 
@@ -116,16 +128,20 @@ Protokolle: `docs/entwurf/berta/neu/wanderer_*.txt`, `wache_*.txt`; Auswertung `
 
 **Wird überflüssig:** die Dehnung über `voelker.py` mass/knochen_formen für Kleidung (für den Körper bleibt sie).
 
-### Ursache 3: Statur verformt jedes Netz für sich (Familien Umhang, Schild, alle Lagen)
+### Ursache 3: Statur (Familien Schild, Umhang; Mechanismus zum Teil offen)
 
-**Satz:** Der Statur-Schlüssel streckt jede Ecke quer zu ihren eigenen Knochen (`held_klassen.py:512–570`): der Ärmel wächst um den Armknochen, der Umhang um die Wirbelsäule, „die Arme hängen am selben Platz“. Die Lagen verschieben sich gegeneinander. Was das Spiel danach selbst rechnet, kennt die Statur nicht.
+**Berichtigung:** In Fassung 1 stand, die Statur verforme „jedes Netz für sich“. Das ist am Code widerlegt (Prüfer): `statur()` glättet die Gewichte gemeinsam über alle Netze eines Aufrufs (`held_klassen.py:524–548`, 12 nächste Ecken aller Netze), damit Lagen an derselben Stelle gleich mitgehen. Richtig ist:
 
-**Beleg (gemessen):** Mensch, Summe durch: normal 3704, kräftig 4906 (+32 %); Wachtracht 4125 → 5250. Paar Ärmel-durch-Umhang im Stehen mit Armen in Ruhelage: normal 5 Ecken, kräftig 37. Bei Zwerg und Hügelvolk in der Wachtracht ist es umgekehrt (schlank schlechter als kräftig): Die Statur wirkt je Volk anders, weil sie auf schon gedehnte Netze trifft.
-**Gegenprobe Schild:** Der Rückenschild wird an Punkten angelegt, die ohne Formschlüssel gelesen werden (`heldfigur.gd:1739` haut_punkte). Mensch kräftig im Stehen: 36 Ecken bis 4,1 cm im Schild. Mit den Schlüsseln eingerechnet (Probe `--schildformen=1`, sonst nichts geändert): 5 Ecken, 1,3 cm. Schlank: vorher 0,2 cm Luft, mit Schlüsseln 2,0 cm Eindruck, genau das Soll aus `werte.json` (rueckenschild.luft −0,02). (`neu/probe_schild_*.txt`)
+**3a, belegt: Das Spiel rechnet die Statur beim Anlegen des Schilds nicht ein.** Der Rückenschild wird an Punkten angelegt, die ohne Formschlüssel gelesen werden (`heldfigur.gd:1739` haut_punkte). Mensch kräftig im Stehen: 36 Ecken bis 4,1 cm im Schild. Gegenprobe, nur die Schlüssel eingerechnet (`--schildformen=1`): 5 Ecken, 1,3 cm. Schlank: vorher 0,2 cm Luft, mit Schlüsseln 2,0 cm Eindruck, genau das Soll aus `werte.json` (rueckenschild.luft −0,02). (`neu/probe_schild_*.txt`)
 
-**Wurzelbehebung:** Statur als Form des Bezugskörpers; die Kleidung bekommt sie aus der Bindung (wie BodySlide „Conform“, Daz „Auto-Follow“). Damit sind auch Zwischenwerte (Regler dick/dünn, groß/klein) möglich, ohne neue Fehler. Halterungen rechnen am verformten Netz. Rechenkosten A56: gebacken je Figur einmal beim Ankleiden (Godot kann die gemischte Form in ein festes Netz backen); im Bild danach keine. Nicht am Gerät gemessen.
+**3b, gemessen, Ursache offen: „kräftig“ bringt Ärmel und Umhang ineinander.** Mensch, Summe durch: normal 3704, kräftig 4906 (+32 %); Wachtracht 4125 → 5250. Mit ruhenden Armen (also ohne Bewegung als Ursache) bleiben im Stehen bei normal 6 Ecken des Ärmels im Umhang, bei kräftig 38.
+Geprüfte Vermutung: Der Rumpf wird quer nur zu 60 % gestreckt (`held_klassen.py:563`), der Umhang hängt am Rumpf, der Ärmel am Arm. **Gegenprobe mit zwei eigenen Bauten** auf demselben Eingang (Wachtracht Mann, einmal 0,6, einmal 1,0 über die Messprobe `STATUR_QUER`, Vorgabe unverändert): kräftig, vier Bewegungen, Summe durch 470 gegen 466, also keine Wirkung; nur mit ruhenden Armen 335 gegen 302, das Paar im Stehen 38 gegen 25. Die 60-%-Regel erklärt also etwa ein Drittel des ruhenden Anteils und nichts vom bewegten. Der Rest ist **offen**. Vermutung (nicht belegt): Der Ärmel wächst um den Armknochen, der Umhang um die Wirbelsäule; die gemeinsame Glättung gleicht das nur über wenige Zentimeter aus. (`neu/statur_klb*.txt`, `statur_klq*.txt`)
 
-**Wird überflüssig:** `held_klassen.py:512–570` (statur_faktor, statur mit eigener Glättung über 12 Nachbarn).
+**3c, Vermutung: Umkehr bei Zwerg und Hügelvolk.** In der Wachtracht ist dort schlank schlechter als kräftig (Zwerg 5675 / 5682 / 5554; Hügelvolk 4826 / 4504 / 4020), beim Menschen und Orkstämmigen umgekehrt. Gelesen ist nur: Die Statur-Schlüssel werden am Menschen gerechnet und für das Volk mit umgebaut, nicht neu gerechnet (`held_voelker.py:206–255`). Dass das die Umkehr erklärt, ist **nicht belegt**.
+
+**Streuung:** Drei Bauten desselben Eingangs (Stufe 2, Dateien verschieden) geben in der Messung zeilengleiche Ergebnisse (`neu/streu_kl1..3.txt`). Die Unterschiede zwischen den Staturen liegen also nicht in der Streuung des Baus. Zwischen meinem Bau und Cäsars Stand weichen die Zahlen ab (anderes held3-Ergebnis); Vergleiche gelten nur innerhalb eines Stands.
+
+**Wurzelbehebung:** für 3a klein (siehe „Kleine Schritte“). Für 3b erst die Ursache eingrenzen; im großen Umbau entfiele `statur()` ganz, weil die Kleidung die Form des Körpers aus der Bindung bekäme (wie BodySlide „Conform“, Daz „Auto-Follow“), dann wären auch Zwischenwerte (Regler) möglich. Rechenkosten A56: gebacken, keine zur Laufzeit; nicht am Gerät gemessen.
 
 ### Ursache 4: Starres Teil, in einer Haltung angelegt (Familie Rückenschild)
 
@@ -154,7 +170,7 @@ Protokolle: `docs/entwurf/berta/neu/wanderer_*.txt`, `wache_*.txt`; Auswertung `
 **Satz:** Was unter was liegt, wird über Abstände in Metern gesucht und das Untere „eingezogen“, statt es auszublenden.
 
 **Beleg (gemessen):** Beinteil des Kettenhemds gegen Hose: Mensch 755, Zwerg 552, Hügelvolk 582 Ecken. Hemdärmel durch Kettenhemd: Zwerg 199–272. Kapuzenkragen gegen Umhang: Zwerg 139–294. Im Bild: braune und weiße Splitter an den Schultern des Kettenhemds bei Mensch und Zwerg. Für den Körper selbst gibt es die Lösung schon: Körperteile (`Leib_*`) werden je Stück über eine Liste ausgeblendet (`heldfigur.gd:637–680`).
-**Gegenprobe:** nicht gemessen; blendet man das untere Netz aus, ist das Paar per Aufbau null.
+**Gegenprobe (gemessen, `--weg=Male_Peasant_Legs,Male_Peasant_Arms`, sonst nichts geändert, vier Bewegungen):** Die Paare gegen Hose und Hemdärmel verschwinden wie erwartet. Die Summe sinkt aber nur wenig: Mensch 352 → 316 (−10 %), Zwerg 482 → 366 (−24 %). Grund: Ein Teil der Ecken, die vorher gegen die Hose zählten, zählt danach gegen den Umhang (Ärmel-durch-Umhang im Stehen 53 → 67). Ausblenden heilt also die Splitter an Schultern und Beinen, nicht die Summe. (`neu/probe_lagen_weg.txt`)
 
 **Wurzelbehebung (Chef 12.12.: „einfach auszublenden, was drunter liegt“):** Jedes Stück bringt eine Liste mit, welche Flächen der Lagen darunter es verdeckt (wie MakeHuman-Delete-Gruppen, Masken in Baldur’s Gate 3). Reicht für: Hemd unter Kettenhemd, Hose unter Kettenhemd, Kragen unter Kapuze, Kapuzenkragen unter Umhang. **Reicht nicht** für: Ärmel gegen Umhang (beide sichtbar, Ursache 5), Schild und Waffe (Ursache 4), Verzerrung (Ursache 2). Rechenkosten: keine, eher weniger Dreiecke.
 
@@ -184,6 +200,19 @@ Protokolle: `docs/entwurf/berta/neu/wanderer_*.txt`, `wache_*.txt`; Auswertung `
 
 Gemessen (Wanderer, Kurzschwert in der Hand, Handflächen ausgenommen): in 43 von 43 Bewegungen liegen Ecken des Körpers zwischen den Wänden der Klinge, Mensch 82 Ecken bis 1,3 cm, Zwerg bis 1,9 cm, Orkstämmiger 144 Ecken. Ursache nicht eingegrenzt (**offen**). Gelesen: Im Kampf entscheidet eine Regelkette je Figurentyp und Waffe über die Lage (`kampf/figur.gd:905–1035`, SCHILD_LAGE `:590`, KNICK_GRAD je Tracht `:4754`); Goblins bekommen Menschenwaffen mit festen Faktoren im Code (GOB_WAFFE 0,8; GOB_SCHILD 0,65; GOB_BOGEN, `:96–103`). Kein Test misst den Helden je Volk mit Waffe im Kampf. Die Wurzelbehebung ist dieselbe wie beim Schild: Griff und Versatz als Daten je Körper und Waffe.
 
+## Kleine Schritte oder großer Umbau (Für und Wider)
+
+| Schritt | Was | Gemessene oder erwartbare Wirkung | Wider |
+|---|---|---|---|
+| K1 Statur beim Schild einrechnen | `haut_punkte` liest die Formschlüssel mit (Messprobe liegt als Schalter vor) | gemessen: kräftig 4,1 → 1,3 cm, schlank trifft das Soll 2,0 cm | hilft nur im Stehen und nur dem Schild |
+| K2 Schildlage über mehrere Haltungen | beim Anlegen nicht nur „Stehen“, sondern die engste Lage aus Stehen, Gehen, Rennen | gemessen als Grenzfall: in Rennen angelegt 1142 → 220 Ecken, dafür 5,2 cm Luft im Stehen | starr an einem Knochen bleibt es ein Kompromiss; „schwebt“ hat der Chef am 11.12. schon bemängelt. Anderer Knochen (oberer Rücken) ist nicht gemessen |
+| K3 Ausblende-Listen zuerst | jedes Stück nennt die Flächen der Lage darunter, die es verdeckt | gemessen: Splitter gegen Hose und Hemd weg, Summe −10 % (Mensch) bis −24 % (Zwerg) | ändert nichts an Ärmel gegen Umhang, Schild, Verzerrung |
+| K4 Kleid folgt dem Körper („Conform“, nur Körper → Kleid) | Volk und Statur werden am Körper gerechnet und auf die Kleidung übertragen; Tracht und Schrankteil nehmen denselben Schritt im Bau | erwartbar (nicht gemessen): Umhang je Kette gleich breit (heute 0,88 gegen 0,99 m), Statur-Lagen bleiben beieinander | mittlerer Umbau im Heldenbau; die Verzerrung am Zwerg bleibt, solange es keinen eigenen Schnitt gibt |
+| K5 Umhang und Ärmel | Umhang schneiden oder Ärmel darunter ausblenden; oder bewegtes Tuch | gemessen als Grenzfall: mit ruhenden Armen 53 → 5 | Aussehen entscheidet der Chef; bewegtes Tuch kostet Rechenzeit (nicht gemessen) |
+| Großer Umbau | ein Bezugskörper, eine Bindung, alles gebacken (K3 bis K5 darin enthalten) | löst Ursachen 1, 2 (mit Schnitt), 3, 6, 7, 8 an der Wurzel; Regler und neue Völker ohne neue Flicken | alle Trachten und Leute neu gebaut, alle Grenzen der Tests neu zu messen, main lange gesperrt; Nutzen erst am Ende sichtbar; die Bindung selbst kann neue Fehler bringen (bei Roblox bekannt) |
+
+**Meine Meinung:** K1 und K3 zuerst, sie sind klein und gemessen. K2 als Daten je Volk, mit einem zweiten Knochen geprüft. Dann K4 an einer Tracht und am Zwerg als Probe: K4 ist der Kern des großen Umbaus, an ihm zeigt sich, ob die Bindung hält, bevor alles umgebaut wird. Gegen den großen Umbau in einem Zug spricht, dass zwei meiner Ursachen noch offen sind (3b, Waffe) und der Bau selbst nicht gleichbleibend ist. Die Entscheidung liegt beim Chef.
+
 ## Schnitte je Körpergröße (Empfehlung, gefolgert aus der Dehnung)
 
 - **Ein Schnitt reicht** für Mensch, Elf, Orkstämmigen und Hügelvolk: Verzerrung des Kettenhemds 1,11 bis 1,20, im Bild nicht störend (Hügelvolk im Bild oben). Voraussetzung ist die Bindung aus Ursache 1.
@@ -195,15 +224,15 @@ Gemessen (Wanderer, Kurzschwert in der Hand, Handflächen ausgenommen): in 43 vo
 
 | Familie | Ursache | Beleg | Gegenprobe | Ausblenden reicht? | Stand |
 |---|---|---|---|---|---|
-| Rückenschild | 4 eine Haltung; 3 Statur nicht eingerechnet | 1142 Ecken, 12,8 cm (Rennen) | ja, beide | nein | belegt |
-| Umhang (Breite je Weg) | 1 fünf Wege | Zwerg 0,878 gegen 0,989 m | ja (Mensch gleich) | nein | belegt |
-| Umhang und Ärmel | 5 folgt dem Arm nicht; 3 Statur | 1508 von 3704 | ja (53 → 5) | nein | belegt |
-| Kettenhemd | 2 gedehnt; 6 Lagen | 1,41 × 0,84; 755 Ecken gegen Hose | Kapuze als Vergleich; Lagen per Aufbau | für die Lagen ja | belegt, Lagen-Gegenprobe nicht gemessen |
+| Rückenschild | 4 eine Haltung; 3a Statur nicht eingerechnet | 1142 Ecken, 12,8 cm (Rennen) | ja, beide | nein | belegt |
+| Umhang (Breite je Kette) | 1 zwei Ketten | Zwerg 0,878 gegen 0,989 m | ja (Mensch gleich) | nein | belegt |
+| Umhang und Ärmel | 5 folgt dem Arm nicht; 3b Statur (offen) | 1508 von 3704 | ja (53 → 5) | nein | belegt |
+| Kettenhemd | 2 gedehnt; 6 Lagen | Verhältnis 1,68 (Reihenfolge belegt); 755 Ecken gegen Hose | Kapuze als Vergleich; Lagen gemessen (−10 bis −24 %) | für die Splitter ja | belegt |
 | Hemd und Achsel (Leute) | 7 Haltung beim Anpassen | Zacharias’ Zahlen | offen | nein | gelesen |
 | Kapuze | 8 fünf Flicken; Orkkopf | 6 / 10 / 20 Ecken | ja (Kopf getauscht) | Kragen ja | Held belegt, Garrick offen |
 | Waffe in der Hand | offen | 82–144 Ecken, bis 1,9 cm | offen | nein | gemessen, Ursache offen |
 | Waffe und Schild im Kampf, GOB_* | Regeln und Faktoren im Code | gelesen | offen | nein | gelesen |
-| Statur allgemein | 3 | +32 % beim Menschen | zum Teil (Schild) | nein | belegt |
+| Statur allgemein | 3a belegt; 3b, 3c offen | +32 % beim Menschen | Schild ja; 60-%-Regel geprüft, erklärt wenig | nein | zum Teil offen |
 
 ## Offen und Funde
 
@@ -211,7 +240,8 @@ Gemessen (Wanderer, Kurzschwert in der Hand, Handflächen ausgenommen): in 43 vo
 - Orkstämmiger: je Figur 224 Fehler „Index out of bounds“ in `heldfigur.gd:2059/2061` (gleich_takten ändert Schlüsselzeiten in der Schleife). Nicht behoben.
 - `schrank_M_KETTE` trug am alten Stand die Statur-Schlüssel doppelt (statur_schlank.001); am neuen Stand nicht nachgeprüft.
 - Frauenkörper, Elf, die Leute (Garrick) und der Kampf sind nicht gemessen; das Werkzeug kann Frau und Elf (`--g=w`, `--volk=ELF`), die Läufe fehlen.
+- Ursache 3b (Statur, Ärmel und Umhang) und 3c (Umkehr bei Zwerg und Hügelvolk) sind offen.
 - Rechenkosten am A56 sind durchweg abgeleitet, nicht am Gerät gemessen. Sicher ist nur: Was im Bau gebacken wird, kostet zur Laufzeit nichts. Für ein bewegtes Tuch (Ursache 5a) braucht es eine Messung vor der Entscheidung.
 - Die Bilder sind Belegbilder mit eigener Kamera und Mittagslicht, keine Vorlage nach der Signatur.
 
-Geprüft an: 24 Messläufen der Matrix, 9 Gegenproben, Dateiprüfsummen gegen Cäsars Zweig, drei Bildtafeln selbst gesichtet (Schild steckt beim Rennen in Arm und Umhang; Zwergenumhang als Gegenstand breiter und an den Seiten gezackt; Ärmel sticht durch den Umhang; Kettenhemd des Zwergs quer gezogen, Splitter an den Schultern).
+Geprüft an: 24 Messläufen der Matrix, 12 Gegenproben (davon eine mit zwei eigenen Bauten), Streuung über drei Bauten, Dateiprüfsummen gegen Cäsars Zweig, drei Bildtafeln selbst gesichtet (Schild steckt beim Rennen in Arm und Umhang; Zwergenumhang als Gegenstand breiter und an den Seiten gezackt; Ärmel sticht durch den Umhang; Kettenhemd des Zwergs quer gezogen, Splitter an den Schultern).

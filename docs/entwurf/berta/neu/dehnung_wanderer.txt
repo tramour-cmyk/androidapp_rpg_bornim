@@ -39,28 +39,53 @@ PASSNETZ HALF_ORC_m_normal Teil_RANGER_HOOD: breit 0.353, y 1.579–1.907, z -0.
 PASSNETZ HALF_ORC_m_normal Teil_KETTE_0: breit 1.479, y 0.008–1.693, z -0.162–0.142
 PASSNETZ HALF_ORC_m_normal Teil_KETTE_1: breit 0.871, y 0.930–1.664, z -0.162–0.057
 PASSNETZ HALF_ORC_m_normal Teil_UMHANG: breit 0.833, y 0.446–1.678, z -0.278–0.082
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal: Eckenzahl 18984 gegen 18985, Dreiecke 27452 gegen 27452 (je Netz unten geprüft)
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Male_Peasant_Arms: 1955 von 5338 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Male_Peasant_Arms: 5338 Dreiecke, Median groß 1.30 klein 1.30 (Verhältnis 1.00), 90 % groß 1.41, 10 % klein 0.80
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Male_Peasant_Feet: 2588 von 2588 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Male_Peasant_Feet: 2588 Dreiecke, Median groß 1.40 klein 0.60 (Verhältnis 2.33), 90 % groß 1.41, 10 % klein 0.36
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Male_Peasant_Legs: 1112 von 1112 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Male_Peasant_Legs: 1112 Dreiecke, Median groß 1.41 klein 0.52 (Verhältnis 2.71), 90 % groß 1.42, 10 % klein 0.41
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal RegularMale_001: 3088 von 3088 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal RegularMale_001: 3088 Dreiecke, Median groß 1.16 klein 1.16 (Verhältnis 1.00), 90 % groß 1.31, 10 % klein 0.72
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Teil_RANGER_HOOD: 2136 von 2136 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Teil_RANGER_HOOD: 2136 Dreiecke, Median groß 1.18 klein 1.16 (Verhältnis 1.02), 90 % groß 1.40, 10 % klein 0.79
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Teil_KETTE_0: 8436 von 8436 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Teil_KETTE_0: 8436 Dreiecke, Median groß 1.41 klein 0.84 (Verhältnis 1.68), 90 % groß 1.42, 10 % klein 0.66
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Teil_KETTE_1: 1006 von 1006 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Teil_KETTE_1: 1006 Dreiecke, Median groß 1.41 klein 0.91 (Verhältnis 1.54), 90 % groß 1.43, 10 % klein 0.60
+PASSREIHE HUMAN_m_normal -> DWARF_m_normal Teil_UMHANG: 3748 von 3748 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Teil_UMHANG: 3748 Dreiecke, Median groß 1.41 klein 0.97 (Verhältnis 1.45), 90 % groß 1.42, 10 % klein 0.44
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Male_Peasant_Arms: 5338 von 5338 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Male_Peasant_Arms: 5338 Dreiecke, Median groß 0.59 klein 0.59 (Verhältnis 1.00), 90 % groß 0.68, 10 % klein 0.59
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Male_Peasant_Feet: 2588 von 2588 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Male_Peasant_Feet: 2588 Dreiecke, Median groß 0.68 klein 0.53 (Verhältnis 1.30), 90 % groß 0.80, 10 % klein 0.47
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Male_Peasant_Legs: 1112 von 1112 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Male_Peasant_Legs: 1112 Dreiecke, Median groß 0.68 klein 0.51 (Verhältnis 1.33), 90 % groß 0.81, 10 % klein 0.49
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal RegularMale_001: 3088 von 3088 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal RegularMale_001: 3088 Dreiecke, Median groß 0.75 klein 0.75 (Verhältnis 1.00), 90 % groß 0.76, 10 % klein 0.56
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Teil_RANGER_HOOD: 2136 von 2136 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Teil_RANGER_HOOD: 2136 Dreiecke, Median groß 0.75 klein 0.74 (Verhältnis 1.01), 90 % groß 0.75, 10 % klein 0.59
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Teil_KETTE_0: 8436 von 8436 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Teil_KETTE_0: 8436 Dreiecke, Median groß 0.68 klein 0.59 (Verhältnis 1.15), 90 % groß 0.82, 10 % klein 0.54
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Teil_KETTE_1: 1006 von 1006 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Teil_KETTE_1: 1006 Dreiecke, Median groß 0.68 klein 0.59 (Verhältnis 1.17), 90 % groß 0.81, 10 % klein 0.51
+PASSREIHE HUMAN_m_normal -> HALFLING_m_normal Teil_UMHANG: 3748 von 3748 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Teil_UMHANG: 3748 Dreiecke, Median groß 0.70 klein 0.57 (Verhältnis 1.22), 90 % groß 0.82, 10 % klein 0.50
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal: Eckenzahl 18984 gegen 18988, Dreiecke 27452 gegen 27470 (je Netz unten geprüft)
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Male_Peasant_Arms: 1745 von 5338 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Male_Peasant_Arms: 5338 Dreiecke, Median groß 1.29 klein 1.09 (Verhältnis 1.18), 90 % groß 2.08, 10 % klein 0.77
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Male_Peasant_Feet: 2588 von 2588 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Male_Peasant_Feet: 2588 Dreiecke, Median groß 1.15 klein 1.03 (Verhältnis 1.12), 90 % groß 1.68, 10 % klein 0.96
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Male_Peasant_Legs: 1112 von 1112 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Male_Peasant_Legs: 1112 Dreiecke, Median groß 1.17 klein 1.03 (Verhältnis 1.13), 90 % groß 1.55, 10 % klein 0.99
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Teil_RANGER_HOOD: 2136 von 2136 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Teil_RANGER_HOOD: 2136 Dreiecke, Median groß 1.04 klein 1.03 (Verhältnis 1.01), 90 % groß 1.19, 10 % klein 0.88
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Teil_KETTE_0: 8436 von 8436 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Teil_KETTE_0: 8436 Dreiecke, Median groß 1.15 klein 1.04 (Verhältnis 1.11), 90 % groß 1.24, 10 % klein 0.97
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Teil_KETTE_1: 1006 von 1006 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Teil_KETTE_1: 1006 Dreiecke, Median groß 1.16 klein 1.07 (Verhältnis 1.08), 90 % groß 1.23, 10 % klein 0.98
+PASSREIHE HUMAN_m_normal -> HALF_ORC_m_normal Teil_UMHANG: 3748 von 3748 Dreiecken mit denselben Eckennummern
 PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Teil_UMHANG: 3748 Dreiecke, Median groß 1.16 klein 1.03 (Verhältnis 1.13), 90 % groß 1.31, 10 % klein 0.95
 PASSSUMME {}
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE

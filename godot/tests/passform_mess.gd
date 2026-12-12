@@ -4,7 +4,7 @@
 # starre Teile (Rückenschild, Waffe: Netze ohne Hautbindung): Ecken von Körper/Kleid im Teil (innen, Tiefe cm) und kleinster Abstand der übrigen zur Wand des Teils (Spalt, cm), je entlang der dünnen Achse des Teils.
 # Run: godot --headless --path godot -s res://tests/passform_mess.gd -- [--volk=HUMAN,DWARF,HALFLING,HALF_ORC,ELF]
 #   [--statur=schlank,normal,kraeftig] [--g=m,w] [--herkunft=Wanderer] [--stuecke=hood,chain_mail,cloak,shield] [--bew=<Anfang>,…]
-#   [--dehnung=1 (nur Ruhelage: Netzmaße, Dehnung jeder Figur gegen die erste)] [--bilder=4] [--mix=0.5 (Statur-Schlüssel anteilig, Reglerwert zwischen normal und Rand)] [--ohne=HEAD,CLOAK (Plätze leer)]
+#   [--dehnung=1 (nur Ruhelage: Netzmaße, Dehnung jeder Figur gegen die erste)] [--bilder=4] [--mix=0.5 (Statur-Schlüssel anteilig, Reglerwert zwischen normal und Rand)] [--weg=Male_Peasant_Legs,… (Gegenprobe Lagen: Netze mit diesem Namensanfang ausblenden)]
 # Ausgabe: je Figur und Bewegung eine Zeile PASS …; am Ende PASSSUMME je Figur (JSON).
 extends "res://tests/durchstich_1631.gd"
 
@@ -59,6 +59,9 @@ func _lauf() -> void:
 						if me == null: continue
 						for i in me.get_blend_shape_count():
 							if String(me.get_blend_shape_name(i)) == "statur_" + st: (mi as MeshInstance3D).set_blend_shape_value(i, mix)
+				for wn in Array(_arg("weg", "").split(",", false)):   # Gegenprobe Lagen (Prüfer 12.12.): untere Lage ausblenden
+					for mi in m.find_children("*", "MeshInstance3D", true, false):
+						if String(mi.name).begins_with(wn): (mi as MeshInstance3D).visible = false
 				var name := "%s_%s_%s" % [volk, g, st] + ("" if absf(mix - 1.0) < 0.001 else "@%.2f" % mix)
 				var ap := m.get_node_or_null("AnimationPlayer") as AnimationPlayer
 				var bew := []
@@ -97,8 +100,7 @@ func _dehnung(a: Array, b: Array, na: String, nb: String) -> void:
 	var netz: Dictionary = a[0]; var Va: PackedVector3Array = a[1]; var Vb: PackedVector3Array = b[1]
 	var nb_netz: Dictionary = b[0]
 	if Va.size() != Vb.size() or netz["tri"].size() != nb_netz["tri"].size():
-		# gleiche Netze suchen: nach Namen und Eckenzahl
-		pass
+		print("PASSREIHE %s -> %s: Eckenzahl %d gegen %d, Dreiecke %d gegen %d (je Netz unten geprüft)" % [na, nb, Va.size(), Vb.size(), netz["tri"].size() / 3, nb_netz["tri"].size() / 3])
 	var je_a := {}; var je_b := {}
 	for x in [[netz, je_a], [nb_netz, je_b]]:
 		var tri: PackedInt32Array = x[0]["tri"]
@@ -110,6 +112,15 @@ func _dehnung(a: Array, b: Array, na: String, nb: String) -> void:
 		if not je_b.has(n) or je_a[n].size() != je_b[n].size(): continue
 		var gross := []; var klein := []
 		var ta: PackedInt32Array = netz["tri"]; var tb: PackedInt32Array = nb_netz["tri"]
+		# Prüfer 12.12.: gleiche Reihenfolge belegen: je Dreieck dieselben Eckennummern (ab der kleinsten Nummer des Netzes)
+		var ba := 1 << 30; var bb := 1 << 30
+		for j in je_a[n].size():
+			for c in 3: ba = mini(ba, ta[int(je_a[n][j]) + c]); bb = mini(bb, tb[int(je_b[n][j]) + c])
+		var gleich := 0
+		for j in je_a[n].size():
+			var i0 := int(je_a[n][j]); var k0 := int(je_b[n][j])
+			if ta[i0] - ba == tb[k0] - bb and ta[i0 + 1] - ba == tb[k0 + 1] - bb and ta[i0 + 2] - ba == tb[k0 + 2] - bb: gleich += 1
+		print("PASSREIHE %s -> %s %s: %d von %d Dreiecken mit denselben Eckennummern" % [na, nb, n, gleich, je_a[n].size()])
 		for j in je_a[n].size():
 			var i := int(je_a[n][j]); var k := int(je_b[n][j])
 			var e1 := Va[ta[i + 1]] - Va[ta[i]]; var e2 := Va[ta[i + 2]] - Va[ta[i]]
