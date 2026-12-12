@@ -110,7 +110,7 @@ Protokolle: `docs/entwurf/berta/neu/wanderer_*.txt`, `wache_*.txt`; Auswertung `
 | Umhang | 1,42–1,45 | 1,19–1,22 | 1,13 |
 | Kapuze | 1,02 | 1,01 | 1,01 |
 
-**Gegenprobe:** Die Kapuze hängt am Kopf, der gleichmäßig skaliert wird; sie bleibt unverzerrt (1,01–1,02) und ist das einzige Stück, das an allen Völkern gleich aussieht. Am Körper des Zwergs (Haut) ist das Verhältnis ebenfalls 1,00: Nur die Kleidung wird verzerrt, weil sie ungleichmäßig skalierten Knochen folgt. Im Bild (Zwerg): Ringe des Kettenhemds quer gezogen.
+**Gegenprobe:** Die Kapuze hängt am Kopf, der gleichmäßig skaliert wird; sie bleibt unverzerrt (1,01–1,02) und ist das einzige Stück, das an allen Völkern gleich aussieht. Auch Kopf, Hände und Hemdärmel des Zwergs bleiben bei 1,00: Verzerrt wird, was an ungleichmäßig skalierten Knochen hängt (Rumpf, Beine). Im Bild (Zwerg): Ringe des Kettenhemds quer gezogen.
 
 **Wurzelbehebung:** wie Ursache 1; dazu je Stück entscheiden, ab welcher Verzerrung ein eigener Schnitt nötig ist (siehe „Schnitte“). Rechenkosten Laufzeit: keine.
 
@@ -153,7 +153,7 @@ Protokolle: `docs/entwurf/berta/neu/wanderer_*.txt`, `wache_*.txt`; Auswertung `
 
 **Satz:** Was unter was liegt, wird über Abstände in Metern gesucht und das Untere „eingezogen“, statt es auszublenden.
 
-**Beleg (gemessen):** Beinteil des Kettenhemds gegen Hose: Mensch 755, Zwerg 552, Hügelvolk 582 Ecken. Hemdärmel durch Kettenhemd: Zwerg 199–272. Kapuzenkragen gegen Umhang: Zwerg 139–294. Im Bild: braune und weiße Splitter an den Schultern des Kettenhemds bei Mensch und Zwerg. Für den Körper selbst gibt es die Lösung schon: Körperteile (`Leib_*`) werden je Stück über eine Liste ausgeblendet (`heldfigur.gd:637–680`), dort misst das Werkzeug fast nichts.
+**Beleg (gemessen):** Beinteil des Kettenhemds gegen Hose: Mensch 755, Zwerg 552, Hügelvolk 582 Ecken. Hemdärmel durch Kettenhemd: Zwerg 199–272. Kapuzenkragen gegen Umhang: Zwerg 139–294. Im Bild: braune und weiße Splitter an den Schultern des Kettenhemds bei Mensch und Zwerg. Für den Körper selbst gibt es die Lösung schon: Körperteile (`Leib_*`) werden je Stück über eine Liste ausgeblendet (`heldfigur.gd:637–680`).
 **Gegenprobe:** nicht gemessen; blendet man das untere Netz aus, ist das Paar per Aufbau null.
 
 **Wurzelbehebung (Chef 12.12.: „einfach auszublenden, was drunter liegt“):** Jedes Stück bringt eine Liste mit, welche Flächen der Lagen darunter es verdeckt (wie MakeHuman-Delete-Gruppen, Masken in Baldur’s Gate 3). Reicht für: Hemd unter Kettenhemd, Hose unter Kettenhemd, Kragen unter Kapuze, Kapuzenkragen unter Umhang. **Reicht nicht** für: Ärmel gegen Umhang (beide sichtbar, Ursache 5), Schild und Waffe (Ursache 4), Verzerrung (Ursache 2). Rechenkosten: keine, eher weniger Dreiecke.
