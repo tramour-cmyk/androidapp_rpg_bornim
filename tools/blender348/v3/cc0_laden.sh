@@ -4,7 +4,7 @@
 # Cäsar 12.12. (Lauf 48968537940 rot): Quaternius hat „Modular Character Outfits – Fantasy“ am 11.12. erneuert (anderes Geruest in
 # Ruhe, Wald- und Bauerntracht passten nicht mehr zum Kleiderschrank). Darum feste Fassungen: CC0_FEST=<ordner mit <spiel>.zip>
 # (Bauserver: $KAUF/anhang/cc0, Version „cc0“ im privaten Kaufrepo) geht vor itch; je Paket merkt .fest die Pruefsumme des Zips,
-# ein Paket mit anderer oder ohne Marke wird neu ausgepackt. Ohne CC0_FEST: itch wie bisher, mit Warnung (Fassung nicht fest).
+# ein Paket mit anderer oder ohne Marke wird neu ausgepackt; fehlt ein Zip, Ende 1. Ohne CC0_FEST (nur von Hand): itch mit Warnung.
 set -e
 O=${1:-$HOME/cc0}; mkdir -p "$O"
 ALLE="universal-base-characters modular-character-outfits-fantasy universal-animation-library medieval-village-megakit stylized-nature-megakit fantasy-props-megakit"
@@ -31,7 +31,9 @@ fest() {   # <spiel> <zip>; Pruefsumme gegen cc0_fest.txt
 }
 for p in ${PAKETE:-$ALLE}; do
   if [ -n "${CC0_FEST:-}" ] && [ -f "$CC0_FEST/$p.zip" ]; then fest $p "$CC0_FEST/$p.zip"
-  elif [ -d "$O/$p" ] && [ -z "${CC0_FEST:-}" ]; then echo "CC0 $p schon da (ohne feste Fassung)"
+  # Chef 12.12., 17:49: „dann nehmen wir nur die und keine aktualisierten. Und geschweige denn irgendwas aus dem Netz ziehen.“
+  elif [ -n "${CC0_FEST:-}" ]; then echo "CC0 $p: $CC0_FEST/$p.zip fehlt, nichts aus dem Netz (Chef 12.12.)"; exit 1
+  elif [ -d "$O/$p" ]; then echo "CC0 $p schon da (ohne feste Fassung)"
   else echo "::warning::CC0 $p von itch, Fassung nicht fest (CC0_FEST=${CC0_FEST:-leer})"; itch $p; fi
 done
 echo "fertig: $O"
