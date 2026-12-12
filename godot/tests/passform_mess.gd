@@ -13,6 +13,7 @@ const SZELLE := 0.02
 var summe := {}
 var ruhe_je := {}
 var nur_ruhe := false
+var arm_ruhe := false
 
 func _arg(n: String, vor: String) -> String:
 	for a in OS.get_cmdline_user_args():
@@ -32,6 +33,7 @@ func _lauf() -> void:
 	var bew_nur := Array(_arg("bew", "").split(",", false))
 	var mix := float(_arg("mix", "1.0"))
 	bilder = int(_arg("bilder", "4"))
+	arm_ruhe = _arg("armruhe", "") == "1"
 	HeldFigur.probe_schildpose = _arg("schildpose", "Stehen")   # Gegenprobe: Haltung, in der der Rückenschild angelegt wird
 	HeldFigur.probe_formen = _arg("schildformen", "") == "1"    # Gegenprobe: Formschlüssel (Statur) beim Anlegen mitrechnen
 	nur_ruhe = _arg("dehnung", "") != ""   # --dehnung=1: nur Ruhelage, Netzmaße und Dehnung jeder Figur gegen die erste
@@ -220,6 +222,12 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 			await process_frame
 			await process_frame
 			if _posen.is_empty(): continue
+			if arm_ruhe:   # Gegenprobe: Arme bleiben wie in der Ruhelage am Schlüsselbein (nur die Armbewegung fällt weg)
+				for bi in sk.get_bone_count():
+					var bn := sk.get_bone_name(bi)
+					if not (bn.begins_with("upperarm") or bn.begins_with("lowerarm") or bn.begins_with("hand") or bn.begins_with("thumb") or bn.begins_with("index") or bn.begins_with("middle") or bn.begins_with("ring") or bn.begins_with("pinky")): continue
+					var pa := sk.get_bone_parent(bi)
+					if pa >= 0: _posen[bi] = (_posen[pa] as Transform3D) * sk.get_bone_rest(bi)
 			var lage := _haut(netz, _posen)
 			var V: PackedVector3Array = lage[0]
 			var N: PackedVector3Array = lage[1]
