@@ -23,6 +23,7 @@ func _run() -> void:
 	var mit_ui := false
 	var bild_bei: Array[int] = []
 	var gegner := "GRIMM"
+	var seite := false
 	var biss_bilder := 0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seed="):
@@ -40,6 +41,8 @@ func _run() -> void:
 			gegner = a.substr(9)
 		elif a.begins_with("--biss_bilder="):     # so viele Einzelbilder, je eines je 2 Bilder, solange ein Tier im Biss ist und dem Helden nah
 			biss_bilder = int(a.substr(14))
+		elif a == "--seite":     # eigene Kamera von der Seite, schräg von oben, auf Held und nächsten Gegner (Abstand im Biss beurteilen)
+			seite = true
 		elif a == "--ui":
 			mit_ui = true
 		elif a.begins_with("--grenze="):
@@ -84,6 +87,11 @@ func _run() -> void:
 	var deck_kopf := {}
 	var deck_bild := {}
 	var laut := OS.get_cmdline_user_args().has("--laut")
+	var seit_cam: Camera3D = null
+	if seite:
+		seit_cam = Camera3D.new()
+		seit_cam.fov = 28.0
+		cam.get_parent().add_child(seit_cam)
 	var lag := false
 	var nach := 0
 	var n := 0
@@ -97,6 +105,19 @@ func _run() -> void:
 		var ziel := Vector2(kf.base_off.x + (hp.x - soll.x) * pp, kf.base_off.y - (hp.y - soll.y) * pp)
 		kf.base_off = kf.base_off.lerp(ziel, 0.08)
 		cam.frustum_offset = kf.base_off
+		if seit_cam != null:
+			var nah = null
+			for o in kf.figures.values():
+				if o.fighter.side != held.fighter.side and o.visible and (nah == null or o.global_position.distance_to(held.global_position) < nah.global_position.distance_to(held.global_position)):
+					nah = o
+			if nah != null:
+				var d: Vector3 = nah.global_position - held.global_position
+				d.y = 0.0
+				d = d.normalized()
+				var mitte: Vector3 = held.global_position + d * 0.35 + Vector3(0, 0.7, 0)
+				seit_cam.global_position = seit_cam.global_position.lerp(mitte + d.cross(Vector3.UP) * 4.2 + Vector3(0, 1.6, 0), 1.0 if n < 3 else 0.1)
+				seit_cam.look_at(mitte)
+				seit_cam.make_current()
 		# Bericht wie biss_2071: steckt ein Beißer im Biss in der Klinge eines Menschen, steht das Bild im Protokoll (zum Wiederfinden)
 		for bz in kf.figures.values():
 			if bz.fighter.monster == null or not bz.visible or bz.down or bz.anim == null or not String(bz.anim.current_animation).contains("iss"):
