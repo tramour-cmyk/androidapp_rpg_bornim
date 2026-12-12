@@ -313,7 +313,7 @@ if HUELLE.any():
     for i, d in _neu.items(): VK2[i] = VK2[i] + d
     print('SCHALE HINAUS', len(_noetig), 'Ecken der Huelle im Koerper,', _mit, 'mitgeschoben')
 print('KLEIDUNG HINAUS', raus, 'von', len(VK2))
-if os.environ.get('BREIT_DBG') == '1':
+if os.environ.get('BREIT_DBG') == '1' and os.environ.get('ACHSEL_NAHT') == '1':   # _qarm, _rarm gibt es nur mit der Naht
     _qa2 = WQ[:, _qarm].sum(1) < 0.5; _ka2 = (WK[:, _rarm].sum(1) < 0.5) & (_lt == TEILNAMEN.index('chain')); _ba2 = WB[:, _rarm].sum(1) < 0.5
     for _z in (1.0, 1.05, 1.1, 1.15, 1.2, 1.25):
         f_ = lambda P, m: '%.0f' % (100 * np.abs(P[m & (np.abs(P[:, 2] - _z) < 0.015), 0]).max()) if (m & (np.abs(P[:, 2] - _z) < 0.015)).any() else '-'
