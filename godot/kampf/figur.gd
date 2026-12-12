@@ -4400,9 +4400,12 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# sein Ziel (tests/wege_15894.gd nimmt genau das von „durch“ aus)
 	var im_biss: bool = bite.has(nm) and vor.length() > 0.02
 	tween.tween_callback(func() -> void: biss_vorstoss_gegen = other if im_biss else null)
+	# 438a Teil 2 (Film 24, Tafel 06; Messung sturz_kampf_438a --nah: der Wolf stand im Biss 17° neben dem Blick der Ebene, weil er
+	# mit seitlichem Versatz in Gehrichtung schaute; die Schnauze blieb 15 cm vor dem Körper im Schild): er geht den Vorstoß mit dem
+	# Blick der Ebene, hin und zurück
+	var gy := rotation.y if is_nan(gier) else gier
 	if schritte:
-		var yv := atan2(vor.x, vor.z)
-		t_hin_s = float(_ebene_weg(von, yv, [von + vor], false, yv)[0])
+		t_hin_s = float(_ebene_weg(von, gy, [von + vor], false, gy, [gy])[0])
 		auf += t_hin_s
 	_vor_hin_s = t_hin_s
 	tween.tween_callback(func() -> void:
@@ -4416,8 +4419,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			_play(nm_a, 0.08))
 	if schritte:
 		tween.tween_interval(bl)
-		var yv := atan2(vor.x, vor.z)
-		bl += t_hin_s + float(_ebene_weg(von + vor, yv, [von], true, yv)[0])
+		bl += t_hin_s + float(_ebene_weg(von + vor, gy, [von], true, gy)[0])
 	elif vor.length() > 0.02 and von != Vector3.INF:
 		var t_hin := clampf(auf, 0.1, bl)
 		var t_zur := maxf(bl - t_hin, VORSTOSS_ZURUECK_S)

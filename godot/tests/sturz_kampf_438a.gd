@@ -11,7 +11,7 @@ const Probe = preload("res://kampf/probe.gd")
 const Haut = preload("res://tests/haut_438a.gd")
 const LUFT_M := 0.05     # wie treffen_709
 const FENSTER := 75      # Bilder bis zur Wertung, über die der kleinste Abstand zählt (ab der ersten Zeile der Meldung; 80 nahm bei Wolf 1 die Berührung im Stehen vor dem Angriff mit)
-const NACH := 50         # so viele Bilder nach der Meldung wird gewertet (35 wertete einen Biss mit Vorstoß in Schritten zweimal: die Meldung steht vor dem Angriff und beim Aufschlag, bis 42 Bilder auseinander)
+const NACH := 60         # so viele Bilder nach der Meldung wird gewertet (35 wertete einen Biss mit Vorstoß in Schritten zweimal: die Meldung steht vor dem Angriff und beim Aufschlag, bis 51 Bilder auseinander, Saat 3; bei 50 kam die Wertung ein Bild vor dem Blut)
 var offen := {}
 const KOPF := ["Head", "Jaw", "Tongue", "kopf", "Fang", "fang", "Mouth", "mouth"]
 var luecken := {}
@@ -24,6 +24,7 @@ const HAND_GRAD := 30.0        # --laut druckt jedes Bild, in dem eine Hand weit
 
 var fehler := 0
 var laut := false
+var nah_an := false
 var gegner := "GRIMM"     # Grimmzahn reißt um (werte.json merkmale umreissen), dazu das Anspringen der Wölfe
 var posen := {}     # Kennung → Posen des Bilds
 
@@ -52,6 +53,8 @@ func _run() -> void:
 			gegner = a.substr(9)
 		elif a == "--roh":     # Vergleich: die gekauften Bewegungen ohne Armkorrektur
 			load("res://kampf/figur.gd").sturz_roh = true
+		elif a == "--nah":
+			nah_an = true
 		elif a == "--laut":
 			laut = true
 		elif a.begins_with("--stuerze="):
@@ -104,6 +107,16 @@ func _run() -> void:
 					for c in helden[id].f.schild_kapseln():
 						var pq2: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
 						best_s = minf(best_s, pq2[0].distance_to(pq2[1]) - float(w[2]) - float(c[2]))
+				# Messwerkzeug (--nah): je Bild, in dem die Schnauze näher als 0,4 m ist, Haltung und Blick von Ziel und Beißer im Bild gegen die Ebene
+				if nah_an and best < 0.4 and kf.mars.ebene != null:
+					var hf = helden[id].f
+					var ef = kf.mars.ebene.finde(id)
+					var eg = kf.mars.ebene.finde(gid)
+					if ef != null and eg != null:
+						print("STURZKAMPF   NAH Bild %d %s>%s: Körper %.2f, Schild %.2f | Ziel %s %.2f s, Blick Bild %d° Ebene %d° (Bild der Ebene %d°), Punkt Bild-Ebene %.2f m | Beißer %s %.2f s, Blick Bild %d° Ebene %d°, Punkt Bild-Ebene %.2f m" % [n, gid, id, best, best_s,
+							hf.anim.current_animation, hf.anim.current_animation_position, roundi(rad_to_deg(hf.rotation.y)), roundi(rad_to_deg(kf.ebene_yaw(ef.blick))), roundi(rad_to_deg(kf.ebene_yaw(kf.mars.ebene._bild_blick(ef)))),
+							hf.position.distance_to(kf.ebene_welt(ef.p)),
+							g.anim.current_animation, g.anim.current_animation_position, roundi(rad_to_deg(g.rotation.y)), roundi(rad_to_deg(kf.ebene_yaw(eg.blick))), g.position.distance_to(kf.ebene_welt(eg.p))])
 				if not schild_l.has("%s>%s" % [gid, id]):
 					schild_l["%s>%s" % [gid, id]] = []
 				schild_l["%s>%s" % [gid, id]].append(best_s)
@@ -148,7 +161,9 @@ func _run() -> void:
 			# Chef 11.12., 06:58 („wenn sie nicht treffen, kann ich nicht bluten“): erreicht die Schnauze den Körper nicht (der Biss endet
 			# am Schild), darf kein Blut spritzen; erreicht sie ihn, ist es ein Treffer
 			var blut: bool = blut_bild.has(key3) and n - int(blut_bild[key3]) <= FENSTER
-			var ok: bool = (nah <= LUFT_M) == blut     # Kontakt und Blut gehören zusammen (die Probe-Kämpfe haben Blut an)
+			# Teil 2 (Film 24, Tafel 06: der Wolf traf nach der Regel, seine Schnauze blieb 15 cm vor dem Körper, kein Blut; das galt hier
+			# als gut): ein Biss mit Schaden muss den Körper erreichen und bluten
+			var ok: bool = nah <= LUFT_M and blut
 			bisse += 1
 			if not ok:
 				fehler += 1
