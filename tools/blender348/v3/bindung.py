@@ -76,6 +76,30 @@ class Koerper:
     def zeichen(self):
         return self._z
 
+    def speichern(self, p):
+        # Form des Koerpers als Datei (Basis und alle Schluessel), z. B. der fertige Volkskoerper fuer den Schrank
+        d = {'T': self.T, 'namen': np.array([z[0] for z in self._z]), 'anzahl': np.array([z[1] for z in self._z]),
+             'formen': np.array(self.formen), 'V__basis': self.V()}
+        for f in self.formen: d['V_' + f] = self.V(f)
+        np.savez_compressed(p, **d)
+
+
+class KoerperDatei:
+    # wie Koerper, aus Koerper.speichern
+    def __init__(self, p):
+        d = np.load(p)
+        self.T = d['T']; self.formen = [str(x) for x in d['formen']]
+        self._z = list(zip([str(x) for x in d['namen']], [int(x) for x in d['anzahl']]))
+        self.n = int(sum(x[1] for x in self._z))
+        self._V = {None: d['V__basis']}
+        for f in self.formen: self._V[f] = d['V_' + f]
+
+    def V(self, key=None):
+        return self._V.get(key, self._V[None])
+
+    def zeichen(self):
+        return self._z
+
 
 def _rahmen(V, T, tri):
     a, b, c = V[T[tri, 0]], V[T[tri, 1]], V[T[tri, 2]]
@@ -158,7 +182,7 @@ class Bindung:
     def anwenden(self, koerper_neu, formen_dazu=()):
         """Kleid auf die Formen des neuen Koerpers (gleiche Netze, gleiche Ecken; z. B. derselbe Koerper nach dem Volk) setzen.
         formen_dazu: Formschluessel, die das Kleid neu bekommt (Statur am Menschen: Koerper hat sie, Kleid noch nicht)."""
-        kn = koerper_neu if isinstance(koerper_neu, Koerper) else Koerper(koerper_neu)
+        kn = koerper_neu if isinstance(koerper_neu, (Koerper, KoerperDatei)) else Koerper(koerper_neu)
         if [x[1] for x in kn.zeichen()] != [x[1] for x in self.k.zeichen()]:
             raise RuntimeError('BINDUNG: anderer Koerper %s gegen %s' % (kn.zeichen(), self.k.zeichen()))
         Vs = {}

@@ -153,9 +153,60 @@ def _vorbereiten(volk, p, frau, hk):
         _ohren_mit_schluesseln(haut, augen, mk['ohr'])
     probe = [probe]
     netze = netze + probe; alle = alle + probe
+    ORK_BD.clear()
+    if VO.ZIELE[volk]['koerper'] == 'Superhero' and ORK_BINDUNG and getattr(hk, 'BINDUNG', False):
+        netze, alle = _ork_bezug_vor(netze, alle, hk)
     if VO.ZIELE[volk]['koerper'] == 'Superhero':
         netze, alle = VT.auf_superheld(arm, netze, alle, frau)
+    if ORK_BD: _ork_bezug_auf(netze)
     return arm, [o for o in netze if o not in probe], alle, probe, namen
+
+
+# Dora 13.12. (Probe, Frage „eine Bindung fuer beide Koerper?“): ORK_BINDUNG=1 heftet das Kleid auch beim Orkstaemmigen an den
+# Menschenkoerper. Der Menschenkoerper wird als Bezug mitgenommen (Kopie), geht mit dem Kleid auf das Geruest des Superhelden und wird
+# dann auf dessen Oberflaeche gelegt (naechster Punkt): so ist der Superheld eine Form des Menschenkoerpers (gleiche Ecken), und das Kleid
+# folgt ihm ueber dieselbe Bindung. Danach wie die anderen Voelker; der Bezug faellt vor der Ausgabe weg, VT.sitz entfaellt.
+ORK_BINDUNG = os.environ.get('ORK_BINDUNG', '0') == '1'
+ORK_BD = []   # [Bindung, Bezugsnetze] der laufenden Runde
+
+
+def _ork_bezug_vor(netze, alle, hk):
+    import bindung as BD
+    ref = sorted([o for o in netze if hk.bezug(o)], key=lambda o: o.name.split('.')[0])
+    kleid = [o for o in netze if o.type == 'MESH' and not hk.ist_koerper_netz(o) and o.name != 'VolkProbe']
+    kopien = []
+    for o in ref:
+        c = o.copy(); c.data = o.data.copy(); c.name = 'BezugKopie_' + o.name.split('.')[0]
+        c.data.materials.clear()
+        bpy.context.scene.collection.objects.link(c)
+        kopien.append(c)
+    ORK_BD[:] = [BD.Bindung(ref, kleid), kopien]
+    return netze + kopien, alle + kopien
+
+
+def _ork_bezug_auf(netze):
+    from mathutils.bvhtree import BVHTree
+    kopien = ORK_BD[1]
+    sh = [o for o in netze if VT.ist_koerper(o)]
+    V, F = [], []
+    for o in sh:
+        b = len(V); mw = o.matrix_world
+        V += [mw @ v.co for v in o.data.vertices]; F += [[b + i for i in p.vertices] for p in o.data.polygons]
+    baum = BVHTree.FromPolygons(V, F)
+    wege = []
+    for o in kopien:
+        mw = o.matrix_world; mi = mw.inverted()
+        keys = list(o.data.shape_keys.key_blocks) if o.data.shape_keys else []
+        for v in o.data.vertices:
+            p = mw @ v.co
+            loc = baum.find_nearest(p)[0]
+            d = mi @ loc - v.co
+            wege.append(d.length)
+            v.co += d
+            for kb in keys: kb.data[v.index].co += d
+    import numpy as np
+    w = np.array(wege)
+    print('ORK BEZUG auf den Superhelden gelegt: %d Ecken, Weg Median %.1f cm, 95 %% %.1f cm, hoechstens %.1f cm' % (len(w), 100 * np.median(w), 100 * np.percentile(w, 95), 100 * w.max()))
 
 
 def _ork_koerper(arm, netze, alle, k, g, hk):
@@ -206,9 +257,10 @@ def _ork_koerper(arm, netze, alle, k, g, hk):
 def _binden(volk, netze, hk):
     # Dora 13.12. (Probe, sokrates/dora-auftrag.md): Kleid an den Menschenkoerper heften, bevor er zum Volk umgeformt wird; ersetzt
     # lose_nachziehen. Ork: eigener Grundkoerper (Superheld), hier noch der alte Weg
+    if ORK_BD: return ORK_BD[0]
     if volk == 'ork' or not getattr(hk, 'BINDUNG', False): return None
     import bindung as BD
-    ref = [o for o in netze if hk.bezug(o)]
+    ref = sorted([o for o in netze if hk.bezug(o)], key=lambda o: o.name.split('.')[0])
     kleid = [o for o in netze if o.type == 'MESH' and not hk.ist_koerper_netz(o)]
     return BD.Bindung(ref, kleid) if ref and kleid else None
 
@@ -261,11 +313,24 @@ def baue(volk, k, g, e, hk, ziel):
         if s_ziel: e['schulter'] = min(max(e['schulter'] * (s_ziel / (m['schulter'] * f)), 0.5), 2.2)
         VO.arm_stellen(e, m, a_soll)
     VO.auf_groesse(arm, alle, m['h'], m['sohle_figur'], h_soll)
-    if bd is not None: bd.anwenden([o for o in netze if hk.bezug(o)])   # Dora 13.12.: Kleid aus der Bindung auf den fertigen Volkskoerper
+    if bd is not None:   # Dora 13.12.: Kleid aus der Bindung auf den fertigen Volkskoerper
+        import bindung as BD
+        if ORK_BD:   # Ork: Form des Bezugs = die auf den Superhelden gelegte Kopie des Menschenkoerpers
+            kv = BD.Koerper(ORK_BD[1]); bd.anwenden(kv)
+            for o in ORK_BD[1]:
+                for lst in (netze, alle):
+                    if o in lst: lst.remove(o)
+                bpy.data.objects.remove(o)
+            kv = None
+        else:
+            kv = BD.Koerper(sorted([o for o in netze if hk.bezug(o)], key=lambda o: o.name.split('.')[0]))
+        if kv is not None: bd.anwenden(kv)
+        if kv is not None and k.startswith(hk.SCHRANK_BEZUG + '_'):   # Bezug des Schranks: Form des Volkskoerpers fuer schrank_voelker
+            kv.speichern(os.path.join(ziel, 'bezug_%s_%s.npz' % (KENNUNG[volk], g)))
     G = _G(probe[0], namen)
     for x in probe: alle.remove(x); bpy.data.objects.remove(x)
     m2 = VT.messen(arm, netze)
-    n_sitz = VT.sitz(netze, volk == 'ork')
+    n_sitz = VT.sitz(netze, volk == 'ork' and bd is None)   # Dora 13.12.: Ork mit Bindung ohne Sitz-Nachschub
     hb = None
     if volk == 'ork':
         netze, alle, hb = _ork_koerper(arm, netze, alle, k, g, hk)

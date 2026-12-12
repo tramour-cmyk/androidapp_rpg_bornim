@@ -1371,12 +1371,14 @@ def schrank_binden(arm, teile, g):
 
 def schrank_voelker(bd, teile, info, g):
     import held_voelker as HV
+    import bindung as BD
     for kv in [HV.KENNUNG[v] for v in VOELKER if v != 'ork']:
         p = os.path.join(ZIEL, 'held_%s_%s_%s.glb' % (kv, SCHRANK_BEZUG, g))
-        if not os.path.exists(p): print('BINDUNG SCHRANK ohne Volk', p); continue
-        objs, a, ref = _bezug_laden(p)
+        pb = os.path.join(ZIEL, 'bezug_%s_%s.npz' % (kv, g))
+        if not os.path.exists(p) or not os.path.exists(pb): print('BINDUNG SCHRANK ohne Volk', p, pb); continue
+        objs, a, _ = _bezug_laden(p)   # nur das Skelett des Volkes; der Koerper aus dem Bau des Volkes (gleiche Ecken wie der Bezug)
         try:
-            bd.anwenden(ref)
+            bd.anwenden(BD.KoerperDatei(pb))
         except RuntimeError as x:
             print('BINDUNG SCHRANK FEHLER', kv, g, x)
             for o in objs: bpy.data.objects.remove(o)
