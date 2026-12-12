@@ -2200,10 +2200,17 @@ const DAMEN := ["lyra"]
 # vierte Ruhebewegung, sonst umsehen
 const RUHE_JE := {"aldric": ["Stehen_2", "Gesten"], "rowena": ["Ruhe_Tresen", "Gesten"], "osric": ["Ruhe_Greifen", "Stehen_2"],
 	"jorin": ["Stehen_2"], "thessa": ["Ruhe_Tresen", "Gesten", "Ruhe_Greifen"], "borin": ["Ruhe_Trinken"],
-	"garrick": ["Stehen_2", "Ruhe_Greifen", "Ruhe_Trinken"], "morwen": ["Ruhe_Greifen"], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen"],
+	"garrick": ["Waermen", "Waermen", "Spaehen", "Stehen_2", "Hocken", "Ruhe_Greifen", "Ruhe_Trinken"], "morwen": ["Ruhe_Greifen"], "gwenna": ["Stehen_2", "Stehen_2", "Stehen_2", "Ruhe_Weinen"],
 	"pim": ["Ruhe_Greifen", "Gesten", "Stehen_2"], "bram": ["Ruhe_Greifen", "Ruhe_Trinken"], "liska": ["Gesten"]}
+# 11.12. (Chef 06:29, Garrick „genau eine Bewegung“; alt MapFolk.kt squatAt): Garrick spaeht oefter, hockt am Feuer (Hocken als Folge,
+# daten/ruhe.json), nachts sitzt er am Boden (ruhe_nacht_von)
 static func ruhe_von(id: String) -> Array:
 	return ["Stehen"] + RUHE_JE.get(id, Gebiet.RUHE.slice(1))
+
+# 11.12.: Ruhebewegungen nachts (daten/ruhe.json „nacht“), ohne Eintrag wie tags
+static func ruhe_nacht_von(id: String) -> Array:
+	var n: Array = Leute.ruhe_daten().get("nacht", {}).get(id, [])
+	return ["Stehen"] + n if not n.is_empty() else ruhe_von(id)
 
 static func person(id: String, mats: Array) -> Node3D:
 	var mo := person_modell(id)
@@ -2266,6 +2273,7 @@ class Haltung extends SkeletonModifier3D:
 	var gebeugt := 0.0
 	var kopf := Vector3.ZERO
 	var kopf_gross := 1.0
+	var nick := 0.0   # 11.12.: Grad nach vorn dazu (leute.gd einnicken: Garrick nickt nachts am Feuer ein)
 	# 1044 (Chef 12.11., 16:08; Vorentscheid Sokrates 13.11., 00:09, Weg 2): Frauen stehen ausserhalb des Kampfs wie eine Dame, nicht
 	# breitbeinig wie die UAL-Ruhe: Fuesse zusammen, Gewicht auf dem rechten Bein (Becken dorthin, linke Huefte sinkt, linkes Knie locker
 	# vor), aufrecht, Haende vorn uebereinander (rechte oben); das Atmen der Ruhe bleibt (nur Lage, keine eigene Zeit). Nur in „Stehen…“,
@@ -2300,8 +2308,9 @@ class Haltung extends SkeletonModifier3D:
 			for n in ["spine_01", "spine_02", "spine_03"]:
 				var i := sk.find_bone(n)
 				if i >= 0: _drehe(sk, i, Basis(Vector3.RIGHT, deg_to_rad(gebeugt / 3.0)))
-		if kopf.length() > 0.1:
-			var r := Basis(Vector3.UP, deg_to_rad(kopf.y)) * Basis(Vector3.RIGHT, deg_to_rad(kopf.x)) * Basis(Vector3.BACK, deg_to_rad(kopf.z))
+		var kk := kopf + Vector3(nick, 0.0, 0.0)
+		if kk.length() > 0.1:
+			var r := Basis(Vector3.UP, deg_to_rad(kk.y)) * Basis(Vector3.RIGHT, deg_to_rad(kk.x)) * Basis(Vector3.BACK, deg_to_rad(kk.z))
 			var q := r.get_rotation_quaternion()
 			for n in ["neck_01", "Head"]:
 				var i := sk.find_bone(n)
@@ -2324,6 +2333,9 @@ class Haltung extends SkeletonModifier3D:
 	var arme: Dictionary = {}
 	var grund_w := -1.0
 	var arm_w := -1.0
+	# 11.12. (Bildpruefer Garrick-Film: Aufstehen aus dem Hocken „springt in 2 Bildern“): der Grundstand blendet so lange wie die
+	# Bewegung (leute.gd setzt es bei jedem Wechsel, daten/ruhe.json blende), in Spielzeit statt Uhrzeit
+	var grund_blende := DAME_BLENDE
 	var _grund_t := 0
 	var grund_mass := Vector3.ZERO   # Knoechel auseinander in Hueftgelenkabstaenden, Knie links/rechts gebeugt (Grad), nach dem letzten _grund
 	const GRUND_FUSS := 1.25
@@ -2337,7 +2349,7 @@ class Haltung extends SkeletonModifier3D:
 		var cur := String(anim.current_animation) if anim else "Stehen"
 		var soll := 1.0 if cur.begins_with("Stehen") or cur.begins_with("Ruhe_") or cur in GRUND_AUCH else 0.0
 		var soll_a := 1.0 if cur in ARM_RUHE else 0.0
-		var dt := clampf((jetzt - _grund_t) / 1000.0, 0.0, 0.1) / DAME_BLENDE
+		var dt := clampf(get_process_delta_time(), 0.0, 0.1) / maxf(grund_blende, 0.01)
 		grund_w = soll if grund_w < 0.0 else move_toward(grund_w, soll, dt)
 		arm_w = soll_a if arm_w < 0.0 else move_toward(arm_w, soll_a, dt)
 		_grund_t = jetzt

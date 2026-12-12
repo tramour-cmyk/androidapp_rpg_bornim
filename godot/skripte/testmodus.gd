@@ -38,7 +38,7 @@ static func _schalter() -> Dictionary:
 	var Mars = load("res://regeln/mars.gd")
 	return {"bildrate": bildrate, "standort": standort, "klang": klang, "unsterblich": Mars.held_unsterblich, "schnell": Held.schnell > 1.0,
 		"beachten_nicht": Herde.beachten_nicht, "alles_sichtbar": alles_sichtbar, "krit": Mars.held_immer_krit, "ohne_rettung": Mars.gegner_ohne_rettung,
-		"gras_kit": GrasBausatz.an, "lichtschaechte": KampfEffekte.an, "zoom": Kamera.test_kacheln, "schnell_herkunft": schnell_herkunft,
+		"gras_kit": GrasBausatz.an, "bodenleben": BodenLeben.ein, "bodenleben_ohne": BodenLeben.ohne, "lichtschaechte": KampfEffekte.an, "zoom": Kamera.test_kacheln, "schnell_herkunft": schnell_herkunft,
 		"eroeffnung": eroeffnung, "kampfort": kampfort, "probe_gegner": probe_gegner, "probe_stufe": probe_stufe, "probe_held": probe_held}
 
 static func schalter_speichern(auch_ohne_fenster := false) -> void:
@@ -59,7 +59,7 @@ static func _schalter_laden(c: ConfigFile) -> void:
 	Herde.beachten_nicht = bool(g.call("beachten_nicht", false))
 	alles_sichtbar = bool(g.call("alles_sichtbar", false))
 	Mars.held_immer_krit = bool(g.call("krit", false)); Mars.gegner_ohne_rettung = bool(g.call("ohne_rettung", false))
-	GrasBausatz.an = bool(g.call("gras_kit", GrasBausatz.an)); KampfEffekte.an = bool(g.call("lichtschaechte", KampfEffekte.an))
+	GrasBausatz.an = bool(g.call("gras_kit", GrasBausatz.an)); BodenLeben.ein = bool(g.call("bodenleben", BodenLeben.ein)); BodenLeben.ohne = int(g.call("bodenleben_ohne", 0)); KampfEffekte.an = bool(g.call("lichtschaechte", KampfEffekte.an))
 	Kamera.test_kacheln = float(g.call("zoom", 0.0))
 	schnell_herkunft = String(g.call("schnell_herkunft", schnell_herkunft))
 	eroeffnung = String(g.call("eroeffnung", eroeffnung)); kampfort = String(g.call("kampfort", kampfort))
@@ -561,6 +561,9 @@ static func reiter(m: Menue) -> void:
 	if GrasBausatz.da():   # 804: Gras des Kits oder unser altes, gleich am Ort; Bilder/s vorher und nachher unter „Messen“
 		welt2.append(zk.call(t.call("Gras", "Grass"), t.call("Kit", "kit") if GrasBausatz.an else t.call("alt", "old"), t.call("Gras und Blumen aus Grass & Wind oder unser altes Gras, gleich hier am Ort.",
 			"Grass and flowers from Grass & Wind or our old grass, right here."), func(): m.test.emit("gras", []), "", "G", GrasBausatz.an))
+	# Wilhelm (Chef 11.12., 11:02): Bodenleben der Gebietskarten an oder aus, gleich am Ort; Bilder/s vorher und nachher unter „Messen“
+	welt2.append(zk.call(t.call("Bodenleben", "Ground life"), BodenLeben.name_stufe(Sprache.aktiv() == "de"), t.call("Laub, Moos, Kiesel, Totholz, Pilze, Krähen und fallendes Laub auf den Gebietskarten, gleich hier am Ort; reihum an, ohne Boden, ohne Streu, ohne Krähen und Laub, aus (Bilder/s je Stufe ablesen).",
+		"Leaf litter, moss, pebbles, deadwood, mushrooms, crows and falling leaves on the area maps, right here; in turn on, no ground, no litter, no crows and leaves, off (read frames/s for each)."), func(): m.test.emit("bodenleben", []), "", "B", BodenLeben.ein))
 	if KampfEffekte.da():   # 806: Lichtschächte im Kampfort an oder aus, gilt ab dem nächsten Kampf (Bilder/s vorher und nachher; Bodennebel seit Test 277 aus)
 		welt2.append(zk.call(t.call("Lichtschächte", "Light shafts"), an_aus.call(KampfEffekte.an), t.call("Lichtschächte im Kampfort an oder aus; gilt ab dem nächsten Kampf.",
 			"Light shafts at the battle place on or off; from the next battle on."), func(): m.test.emit("kampfeffekte", []), "", "N", KampfEffekte.an))

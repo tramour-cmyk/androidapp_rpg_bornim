@@ -1505,7 +1505,10 @@ BEWEGUNGEN = [('Stehen', 'Idle_Loop'), ('Gehen', 'Walk_Loop'), ('Rennen', 'Jog_F
               ('Ruhe_Tresen', 'Counter_Idle_Loop'), ('Ruhe_Trinken', 'Drink'), ('Ruhe_Weinen', 'Crying'),
               ('Ruhe_Greifen', 'Interact'),
               # 4.3 Leute am Markt (Chef 07.12.): Haendler am Stand zeigt Ware (karten.json taetigkeiten.stand)
-              ('Tresen_Zeigen', 'Counter_Show'), ('Tisch_Heben', 'PickUp_Table'), ('Aufheben', 'PickUp_Kneeling')]
+              ('Tresen_Zeigen', 'Counter_Show'), ('Tisch_Heben', 'PickUp_Table'), ('Aufheben', 'PickUp_Kneeling'),
+              # 11.12. (Chef 07:34, Garrick am Feuer; alt MapFolk.kt SQUAT): Hinhocken und Aufstehen. Waermen und Stochern sind keine
+              # Kaufbewegung (Spell_Double_Idle, Idle_Torch, Fixing_Kneeling am Bild verworfen), sondern Arme ueber Stehen und Hocken (feuerhaende.gd)
+              ('Hocken_rein', 'Crouch_Enter'), ('Hocken_raus', 'Crouch_Exit')]
 # 4.3 Leute am Markt (Chef 07.12., 21:0x): Gesten aus der UAL2 (gleiches Geruest), Namen fuer karten.json taetigkeiten
 UAL2_ALLTAG = [('Arme_Verschraenkt', 'Idle_FoldArms'), ('Ja_Nicken', 'Yes'), ('Kopf_Nein', 'Idle_No')]
 # 1040.1 (Chef 13.11., 15:58, t283: „alle wie auf dem Drehteller“; vierter Anlauf): die Leute stehen seit 475 auf dem Kaufkoerper

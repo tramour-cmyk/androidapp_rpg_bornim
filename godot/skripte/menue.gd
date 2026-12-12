@@ -2007,9 +2007,8 @@ func system() -> void:
 		meldung(Sprache.t(HINWEIS))
 	var t := func(d: String, e: String) -> String: return d if de else e
 	var an := func(b: bool) -> String: return t.call("An", "On") if b else t.call("Aus", "Off")
-	var ver := String(ProjectSettings.get_setting("application/config/version", ""))
 	luecke(6)
-	zeile("Version %s (Build %s)" % [ver, ver.get_slice(".", ver.get_slice_count(".") - 1)] if ver != "" else "Version –", 13, Stil.DIM)
+	zeile(Hauptmenue.fassung() if Hauptmenue.fassung() != "" else "Version –", 13, Stil.DIM)   # Chef 11.12., 07:41: Testbuild-Nummer, nicht 0.348.x
 	luecke(10)
 	var z_ := func(name_: String, wert, satz: String, tut: Callable, an_ := true, zeichen_ := "", buchstabe := "") -> Zeichenknopf:
 		return Zeichenknopf.new(name_, wert, satz, func(): _tue(tut), erklaere_zeichen, an_, zeichen_, buchstabe)
@@ -2303,6 +2302,7 @@ func anleitung() -> void:
 static func geraeteangaben() -> String:
 	var gr := DisplayServer.screen_get_size()
 	var z_ := [
+		"Testbuild: %s" % String(ProjectSettings.get_setting("application/config/build", "–")),   # Chef 11.12., 07:41: zuerst die Testbuild-Nummer
 		"Version: %s" % String(ProjectSettings.get_setting("application/config/version", "")),
 		"Gerät: %s" % OS.get_model_name(),
 		"System: %s %s" % [OS.get_name(), OS.get_version()],
