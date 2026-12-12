@@ -124,7 +124,8 @@ func _run() -> void:
 			if kopf_b.is_empty():
 				continue
 			var vor := -cam.global_transform.basis.z
-			var px: float = vs.y / cam.size     # Bildpunkte je Meter
+			# Bildpunkte je Meter am Kopf des Beißers (die Kamera ist perspektivisch mit versetztem Sichtkegel)
+			var px: float = cam.unproject_position(kopf_b[0][0]).distance_to(cam.unproject_position((kopf_b[0][0] as Vector3) + cam.global_transform.basis.x))
 			for mz in kf.figures.values():
 				if mz.fighter.monster != null or not mz.visible or mz.down or mz.liegt_lage != "":
 					continue
@@ -151,6 +152,7 @@ func _run() -> void:
 						if d2 < eng:
 							eng = d2
 							davor = (0.5 * (w0 + w1)).dot(vor) < (0.5 * ((kp[0] as Vector3) + (kp[1] as Vector3))).dot(vor)
+						print("DD %d %s %s: eng %.1f px, raum %.2f, px/m %.1f, cam.size %.2f, vs %s, w0 %s w1 %s -> %s %s, kopf %s r %.2f -> %s" % [n, bz.fighter.id, ge[2], eng, raum, px, cam.size, str(vs), str(w0), str(w1), str(cam.unproject_position(w0)), str(cam.unproject_position(w1)), str(kopf_b[0][0]), float(kopf_b[0][2]), str(cam.unproject_position(kopf_b[0][0]))])
 					if eng < 0.0 and davor and raum > 0.0 and int(deck_bild.get(bz.fighter.id + mz.fighter.id, -1)) != n:
 						deck_bild[bz.fighter.id + mz.fighter.id] = n
 						deck_klinge[bz.fighter.id] = int(deck_klinge.get(bz.fighter.id, 0)) + 1
