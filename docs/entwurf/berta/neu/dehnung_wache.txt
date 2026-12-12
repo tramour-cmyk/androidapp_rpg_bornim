@@ -1,0 +1,149 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+PASSFIGUR HUMAN_m_normal: Höhe 1.810 m, 26144 Ecken, davon 5626 bedeckt, Lagen 62, starr RueckenSchild/@Node3D@16/shield, Getragen/longsword
+PASSNETZ HUMAN_m_normal Kleid_CHEST: breit 1.369, y -0.002–1.670, z -0.146–0.123
+PASSNETZ HUMAN_m_normal Kleid_CLOAK: breit 0.704, y 0.424–1.641, z -0.245–0.060
+PASSNETZ HUMAN_m_normal Kleid_LEGS: breit 0.340, y 0.202–0.950, z -0.146–0.062
+PASSNETZ HUMAN_m_normal Leib_HAND: breit 1.799, y 1.367–1.477, z -0.120–0.016
+PASSNETZ HUMAN_m_normal Male_Ranger_Feet_Boots: breit 0.356, y -0.004–0.556, z -0.170–0.168
+PASSNETZ HUMAN_m_normal RegularMale: breit 0.176, y 1.529–1.810, z -0.106–0.118
+PASSFIGUR DWARF_m_normal: Höhe 1.350 m, 26410 Ecken, davon 5948 bedeckt, Lagen 62, starr RueckenSchild/@Node3D@19/shield, Getragen/longsword
+PASSNETZ DWARF_m_normal Kleid_CHEST: breit 1.197, y 0.007–1.156, z -0.199–0.172
+PASSNETZ DWARF_m_normal Kleid_CLOAK: breit 0.878, y 0.226–1.164, z -0.310–0.127
+PASSNETZ DWARF_m_normal Kleid_LEGS: breit 0.477, y 0.147–0.477, z -0.175–0.101
+PASSNETZ DWARF_m_normal Leib_HAND: breit 1.757, y 0.868–1.012, z -0.115–0.062
+PASSNETZ DWARF_m_normal Male_Ranger_Feet_Boots: breit 0.501, y 0.002–0.315, z -0.203–0.219
+PASSNETZ DWARF_m_normal RegularMale: breit 0.204, y 1.074–1.350, z -0.133–0.128
+PASSFIGUR HALFLING_m_normal: Höhe 1.050 m, 26361 Ecken, davon 4730 bedeckt, Lagen 62, starr RueckenSchild/@Node3D@22/shield, Getragen/longsword
+PASSNETZ HALFLING_m_normal Kleid_CHEST: breit 0.809, y 0.005–0.935, z -0.115–0.100
+PASSNETZ HALFLING_m_normal Kleid_CLOAK: breit 0.471, y 0.241–0.920, z -0.159–0.052
+PASSNETZ HALFLING_m_normal Kleid_LEGS: breit 0.256, y 0.131–0.509, z -0.093–0.046
+PASSNETZ HALFLING_m_normal Leib_HAND: breit 1.064, y 0.753–0.818, z -0.064–0.016
+PASSNETZ HALFLING_m_normal Male_Ranger_Feet_Boots: breit 0.268, y 0.001–0.311, z -0.108–0.157
+PASSNETZ HALFLING_m_normal RegularMale: breit 0.142, y 0.853–1.050, z -0.077–0.091
+PASSFIGUR HALF_ORC_m_normal: Höhe 1.850 m, 26620 Ecken, davon 5918 bedeckt, Lagen 64, starr RueckenSchild/@Node3D@25/shield, Getragen/longsword
+PASSNETZ HALF_ORC_m_normal Hauer: breit 0.050, y 1.644–1.675, z 0.075–0.094
+PASSNETZ HALF_ORC_m_normal Kleid_CHEST: breit 1.482, y 0.002–1.694, z -0.191–0.161
+PASSNETZ HALF_ORC_m_normal Kleid_CLOAK: breit 0.833, y 0.446–1.684, z -0.278–0.082
+PASSNETZ HALF_ORC_m_normal Kleid_LEGS: breit 0.463, y 0.217–0.990, z -0.182–0.096
+PASSNETZ HALF_ORC_m_normal Leib_HAND: breit 2.002, y 1.399–1.524, z -0.116–0.045
+PASSNETZ HALF_ORC_m_normal Male_Ranger_Feet_Boots: breit 0.489, y -0.013–0.581, z -0.206–0.172
+PASSNETZ HALF_ORC_m_normal Regular_Male_OnlyHead_Ork: breit 0.239, y 1.576–1.850, z -0.144–0.116
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Kleid_CHEST: 8436 Dreiecke, Median groß 1.41 klein 0.84 (Verhältnis 1.68), 90 % groß 1.42, 10 % klein 0.66
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Kleid_CLOAK: 3748 Dreiecke, Median groß 1.37 klein 0.97 (Verhältnis 1.42), 90 % groß 1.42, 10 % klein 0.44
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Kleid_LEGS: 3318 Dreiecke, Median groß 1.41 klein 0.46 (Verhältnis 3.05), 90 % groß 1.41, 10 % klein 0.41
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Leib_HAND: 3438 Dreiecke, Median groß 1.30 klein 1.30 (Verhältnis 1.00), 90 % groß 1.30, 10 % klein 1.30
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Male_Ranger_Feet_Boots: 9172 Dreiecke, Median groß 1.41 klein 0.53 (Verhältnis 2.63), 90 % groß 1.41, 10 % klein 0.44
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal RegularMale: 2794 Dreiecke, Median groß 1.16 klein 1.16 (Verhältnis 1.00), 90 % groß 1.25, 10 % klein 0.84
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Kleid_CHEST: 8436 Dreiecke, Median groß 0.68 klein 0.59 (Verhältnis 1.15), 90 % groß 0.82, 10 % klein 0.54
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Kleid_CLOAK: 3748 Dreiecke, Median groß 0.68 klein 0.57 (Verhältnis 1.19), 90 % groß 0.81, 10 % klein 0.50
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Kleid_LEGS: 3318 Dreiecke, Median groß 0.68 klein 0.51 (Verhältnis 1.35), 90 % groß 0.68, 10 % klein 0.50
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Leib_HAND: 3438 Dreiecke, Median groß 0.59 klein 0.59 (Verhältnis 1.00), 90 % groß 0.59, 10 % klein 0.59
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Male_Ranger_Feet_Boots: 9172 Dreiecke, Median groß 0.68 klein 0.52 (Verhältnis 1.32), 90 % groß 0.80, 10 % klein 0.50
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal RegularMale: 2794 Dreiecke, Median groß 0.75 klein 0.75 (Verhältnis 1.00), 90 % groß 0.76, 10 % klein 0.62
+PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Kleid_CHEST: 8436 Dreiecke, Median groß 1.24 klein 1.03 (Verhältnis 1.20), 90 % groß 1.76, 10 % klein 0.79
+PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Kleid_CLOAK: 3748 Dreiecke, Median groß 1.16 klein 1.03 (Verhältnis 1.13), 90 % groß 1.47, 10 % klein 0.79
+PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Kleid_LEGS: 3318 Dreiecke, Median groß 1.30 klein 1.03 (Verhältnis 1.26), 90 % groß 1.69, 10 % klein 0.93
+PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Male_Ranger_Feet_Boots: 9172 Dreiecke, Median groß 1.15 klein 1.03 (Verhältnis 1.12), 90 % groß 1.63, 10 % klein 0.92
+PASSSUMME {}
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: 264 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 44 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 92 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 92 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.

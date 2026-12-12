@@ -1,0 +1,133 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+PASSFIGUR HUMAN_m_normal: Höhe 1.865 m, 11824 Ecken, davon 1588 bedeckt, Lagen 16, starr Getragen/shortsword
+PASSNETZ HUMAN_m_normal Male_Peasant_Arms: breit 1.799, y 1.367–1.530, z -0.140–0.029
+PASSNETZ HUMAN_m_normal Male_Peasant_Body: breit 0.747, y 0.921–1.559, z -0.184–0.125
+PASSNETZ HUMAN_m_normal Male_Peasant_Feet: breit 0.351, y -0.004–0.448, z -0.162–0.168
+PASSNETZ HUMAN_m_normal Male_Peasant_Legs: breit 0.423, y 0.403–1.054, z -0.152–0.077
+PASSNETZ HUMAN_m_normal RegularMale_001: breit 0.321, y 1.469–1.810, z -0.127–0.118
+PASSNETZ HUMAN_m_normal Teil_RANGER_HOOD: breit 0.303, y 1.525–1.865, z -0.193–0.141
+PASS HUMAN_m_normal Kopf_Nein: durch 7, Zug 40 | RegularMale_001>Teil_RANGER_HOOD: 6, Male_Peasant_Body#0>Teil_RANGER_HOOD: 1 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS HUMAN_m_normal Nicken: durch 7, Zug 75 | RegularMale_001>Teil_RANGER_HOOD: 6, Male_Peasant_Body#0>Teil_RANGER_HOOD: 1 | Getragen/shortsword innen 5 tief 1.1 cm Spalt 0.1–0.1 cm
+PASS HUMAN_m_normal Rennen: durch 11, Zug 95 | RegularMale_001>Teil_RANGER_HOOD: 9, Male_Peasant_Feet#1>Male_Peasant_Legs: 2 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS HUMAN_m_normal Rennen_axt: durch 13, Zug 296 | RegularMale_001>Teil_RANGER_HOOD: 9, Male_Peasant_Body#0>Teil_RANGER_HOOD: 2, Teil_RANGER_HOOD>Male_Peasant_Body#0: 2 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS HUMAN_m_normal Rennen_bogen: durch 9, Zug 206 | RegularMale_001>Teil_RANGER_HOOD: 7, Male_Peasant_Feet#1>Male_Peasant_Legs: 2 | Getragen/shortsword innen 9 tief 0.5 cm Spalt 0.0–0.1 cm
+PASS HUMAN_m_normal Rennen_einhand: durch 13, Zug 243 | RegularMale_001>Teil_RANGER_HOOD: 10, Male_Peasant_Body#0>Teil_RANGER_HOOD: 3 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS HUMAN_m_normal Rennen_schild: durch 9, Zug 251 | RegularMale_001>Teil_RANGER_HOOD: 6, Male_Peasant_Body#0>Teil_RANGER_HOOD: 3 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS HUMAN_m_normal Stehen: durch 7, Zug 30 | RegularMale_001>Teil_RANGER_HOOD: 6, Male_Peasant_Body#0>Teil_RANGER_HOOD: 1 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS HUMAN_m_normal Stehen_2: durch 7, Zug 73 | RegularMale_001>Teil_RANGER_HOOD: 6, Male_Peasant_Body#0>Teil_RANGER_HOOD: 1 | Getragen/shortsword innen 13 tief 1.1 cm Spalt 0.1–0.1 cm
+PASS HUMAN_m_normal Stehen_3: durch 12, Zug 94 | RegularMale_001>Teil_RANGER_HOOD: 9, Male_Peasant_Body#3>Male_Peasant_Body#4: 2, Male_Peasant_Body#0>Teil_RANGER_HOOD: 1 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASSFIGURSUMME HUMAN_m_normal {"bew":10,"durch_bew":"Rennen_axt","durch_max":13,"durch_sum":95,"ecken":11824,"hoehe":1.865,"starr":{"Getragen/shortsword":{"bew_innen":10,"innen_bew":"Stehen_2","innen_max":13,"spalt_bew":"Kopf_Nein","spalt_max":0.1,"tief_max":1.1}},"wo":{"Male_Peasant_Body#0>Teil_RANGER_HOOD":3,"Male_Peasant_Body#3>Male_Peasant_Body#4":2,"Male_Peasant_Feet#1>Male_Peasant_Legs":2,"RegularMale_001>Teil_RANGER_HOOD":10,"Teil_RANGER_HOOD>Male_Peasant_Body#0":2},"zug_bew":"Rennen_axt","zug_max":296}
+PASSFIGUR HALF_ORC_m_normal: Höhe 1.907 m, 11830 Ecken, davon 1592 bedeckt, Lagen 18, starr Getragen/shortsword
+PASSNETZ HALF_ORC_m_normal Hauer: breit 0.050, y 1.644–1.675, z 0.075–0.094
+PASSNETZ HALF_ORC_m_normal Male_Peasant_Arms: breit 2.003, y 1.397–1.601, z -0.178–0.052
+PASSNETZ HALF_ORC_m_normal Male_Peasant_Body: breit 0.831, y 0.957–1.618, z -0.208–0.156
+PASSNETZ HALF_ORC_m_normal Male_Peasant_Feet: breit 0.490, y -0.012–0.491, z -0.198–0.172
+PASSNETZ HALF_ORC_m_normal Male_Peasant_Legs: breit 0.541, y 0.423–1.113, z -0.177–0.125
+PASSNETZ HALF_ORC_m_normal Regular_Male_OnlyHead_Ork: breit 0.239, y 1.576–1.850, z -0.144–0.116
+PASSNETZ HALF_ORC_m_normal Teil_RANGER_HOOD: breit 0.353, y 1.579–1.907, z -0.210–0.139
+PASS HALF_ORC_m_normal Kopf_Nein: durch 24, Zug 44 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 20, Male_Peasant_Body#0>Teil_RANGER_HOOD: 4 | Getragen/shortsword innen 22 tief 1.2 cm Spalt 0.0–0.0 cm
+PASS HALF_ORC_m_normal Nicken: durch 24, Zug 87 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 20, Male_Peasant_Body#0>Teil_RANGER_HOOD: 4 | Getragen/shortsword innen 67 tief 1.2 cm Spalt 0.0–0.0 cm
+PASS HALF_ORC_m_normal Rennen: durch 24, Zug 99 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 20, Male_Peasant_Body#0>Teil_RANGER_HOOD: 3, Male_Peasant_Feet#1>Male_Peasant_Legs: 1 | Getragen/shortsword innen 22 tief 1.2 cm Spalt 0.0–0.0 cm
+PASS HALF_ORC_m_normal Rennen_axt: durch 13, Zug 318 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 9, Male_Peasant_Body#0>Teil_RANGER_HOOD: 4 | Getragen/shortsword innen 22 tief 1.2 cm Spalt 0.0–0.0 cm
+PASS HALF_ORC_m_normal Rennen_bogen: durch 22, Zug 255 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 18, Male_Peasant_Body#0>Teil_RANGER_HOOD: 4 | Getragen/shortsword innen 41 tief 1.2 cm Spalt 0.0–0.0 cm
+PASS HALF_ORC_m_normal Rennen_einhand: durch 11, Zug 283 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 5, Male_Peasant_Body#0>Teil_RANGER_HOOD: 4, Male_Peasant_Feet#3>Male_Peasant_Legs: 2 | Getragen/shortsword innen 22 tief 1.2 cm Spalt 0.0–0.0 cm
+PASS HALF_ORC_m_normal Rennen_schild: durch 12, Zug 287 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 5, Male_Peasant_Body#0>Teil_RANGER_HOOD: 4, Male_Peasant_Feet#3>Male_Peasant_Legs: 2 | Getragen/shortsword innen 22 tief 1.2 cm Spalt 0.0–0.0 cm
+PASS HALF_ORC_m_normal Stehen: durch 24, Zug 47 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 20, Male_Peasant_Body#0>Teil_RANGER_HOOD: 4 | Getragen/shortsword innen 22 tief 1.2 cm Spalt 0.0–0.0 cm
+PASS HALF_ORC_m_normal Stehen_2: durch 22, Zug 121 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 18, Male_Peasant_Body#0>Teil_RANGER_HOOD: 4 | Getragen/shortsword innen 35 tief 1.2 cm Spalt 0.0–0.0 cm
+PASS HALF_ORC_m_normal Stehen_3: durch 28, Zug 82 | Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD: 21, Male_Peasant_Body#0>Teil_RANGER_HOOD: 4, Male_Peasant_Body#0>Male_Peasant_Body#4: 2 | Getragen/shortsword innen 22 tief 1.2 cm Spalt 0.0–0.0 cm
+PASSFIGURSUMME HALF_ORC_m_normal {"bew":10,"durch_bew":"Stehen_3","durch_max":28,"durch_sum":204,"ecken":11830,"hoehe":1.907,"starr":{"Getragen/shortsword":{"bew_innen":10,"innen_bew":"Nicken","innen_max":67,"spalt_bew":"Stehen_3","spalt_max":0.0,"tief_max":1.2}},"wo":{"Male_Peasant_Body#0>Male_Peasant_Body#4":2,"Male_Peasant_Body#0>Teil_RANGER_HOOD":4,"Male_Peasant_Feet#1>Male_Peasant_Legs":1,"Male_Peasant_Feet#3>Male_Peasant_Legs":2,"Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD":21},"zug_bew":"Rennen_axt","zug_max":318}
+PASSFIGUR DWARF_m_normal: Höhe 1.415 m, 11825 Ecken, davon 1682 bedeckt, Lagen 16, starr Getragen/shortsword
+PASSNETZ DWARF_m_normal Male_Peasant_Arms: breit 1.757, y 0.868–1.088, z -0.144–0.062
+PASSNETZ DWARF_m_normal Male_Peasant_Body: breit 0.699, y 0.456–1.119, z -0.242–0.176
+PASSNETZ DWARF_m_normal Male_Peasant_Feet: breit 0.493, y 0.002–0.271, z -0.197–0.219
+PASSNETZ DWARF_m_normal Male_Peasant_Legs: breit 0.594, y 0.233–0.578, z -0.193–0.117
+PASSNETZ DWARF_m_normal RegularMale_001: breit 0.368, y 1.003–1.350, z -0.160–0.128
+PASSNETZ DWARF_m_normal Teil_RANGER_HOOD: breit 0.342, y 1.067–1.415, z -0.239–0.156
+PASS DWARF_m_normal Kopf_Nein: durch 12, Zug 62 | RegularMale_001>Teil_RANGER_HOOD: 9, Male_Peasant_Body#0>Teil_RANGER_HOOD: 2, Male_Peasant_Arms.0#0>Male_Peasant_Body#0: 1 | Getragen/shortsword innen 11 tief 1.4 cm Spalt 0.1–0.1 cm
+PASS DWARF_m_normal Nicken: durch 31, Zug 138 | Male_Peasant_Body#3>Male_Peasant_Legs: 16, RegularMale_001>Teil_RANGER_HOOD: 10, Male_Peasant_Body#0>Teil_RANGER_HOOD: 2 | Getragen/shortsword innen 7 tief 0.9 cm Spalt 0.1–0.1 cm
+PASS DWARF_m_normal Rennen: durch 33, Zug 129 | Male_Peasant_Body#3>Male_Peasant_Legs: 10, Male_Peasant_Feet#1>Male_Peasant_Legs: 10, RegularMale_001>Teil_RANGER_HOOD: 8 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS DWARF_m_normal Rennen_axt: durch 32, Zug 361 | Male_Peasant_Body#3>Male_Peasant_Legs: 10, Male_Peasant_Feet#1>Male_Peasant_Legs: 10, RegularMale_001>Teil_RANGER_HOOD: 6 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS DWARF_m_normal Rennen_bogen: durch 31, Zug 286 | Male_Peasant_Body#3>Male_Peasant_Legs: 10, Male_Peasant_Feet#1>Male_Peasant_Legs: 10, RegularMale_001>Teil_RANGER_HOOD: 9 | Getragen/shortsword innen 18 tief 1.0 cm Spalt 0.0–0.1 cm
+PASS DWARF_m_normal Rennen_einhand: durch 31, Zug 335 | Male_Peasant_Body#3>Male_Peasant_Legs: 10, Male_Peasant_Feet#1>Male_Peasant_Legs: 10, RegularMale_001>Teil_RANGER_HOOD: 7 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS DWARF_m_normal Rennen_schild: durch 31, Zug 330 | Male_Peasant_Body#3>Male_Peasant_Legs: 10, Male_Peasant_Feet#1>Male_Peasant_Legs: 10, RegularMale_001>Teil_RANGER_HOOD: 7 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASS DWARF_m_normal Stehen: durch 13, Zug 62 | RegularMale_001>Teil_RANGER_HOOD: 10, Male_Peasant_Body#0>Teil_RANGER_HOOD: 2, Male_Peasant_Arms.0#0>Male_Peasant_Body#0: 1 | Getragen/shortsword innen 11 tief 1.4 cm Spalt 0.1–0.1 cm
+PASS DWARF_m_normal Stehen_2: durch 12, Zug 132 | RegularMale_001>Teil_RANGER_HOOD: 9, Male_Peasant_Body#0>Teil_RANGER_HOOD: 2, Male_Peasant_Arms.0#0>Male_Peasant_Body#0: 1 | Getragen/shortsword innen 61 tief 1.5 cm Spalt 0.0–0.1 cm
+PASS DWARF_m_normal Stehen_3: durch 38, Zug 99 | RegularMale_001>Teil_RANGER_HOOD: 12, Male_Peasant_Feet#3>Male_Peasant_Legs: 11, Male_Peasant_Feet#1>Male_Peasant_Legs: 9 | Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm
+PASSFIGURSUMME DWARF_m_normal {"bew":10,"durch_bew":"Stehen_3","durch_max":38,"durch_sum":264,"ecken":11825,"hoehe":1.415,"starr":{"Getragen/shortsword":{"bew_innen":10,"innen_bew":"Stehen_2","innen_max":61,"spalt_bew":"Kopf_Nein","spalt_max":0.1,"tief_max":1.5}},"wo":{"Male_Peasant_Body#0>Teil_RANGER_HOOD":2,"Male_Peasant_Body#3>Male_Peasant_Legs":16,"Male_Peasant_Feet#1>Male_Peasant_Legs":10,"Male_Peasant_Feet#3>Male_Peasant_Legs":11,"RegularMale_001>Teil_RANGER_HOOD":12},"zug_bew":"Rennen_axt","zug_max":361}
+PASSSUMME {"DWARF_m_normal":{"bew":10,"durch_bew":"Stehen_3","durch_max":38,"durch_sum":264,"ecken":11825,"hoehe":1.415,"starr":{"Getragen/shortsword":{"bew_innen":10,"innen_bew":"Stehen_2","innen_max":61,"spalt_bew":"Kopf_Nein","spalt_max":0.1,"tief_max":1.5}},"wo":{"Male_Peasant_Body#0>Teil_RANGER_HOOD":2,"Male_Peasant_Body#3>Male_Peasant_Legs":16,"Male_Peasant_Feet#1>Male_Peasant_Legs":10,"Male_Peasant_Feet#3>Male_Peasant_Legs":11,"RegularMale_001>Teil_RANGER_HOOD":12},"zug_bew":"Rennen_axt","zug_max":361},"HALF_ORC_m_normal":{"bew":10,"durch_bew":"Stehen_3","durch_max":28,"durch_sum":204,"ecken":11830,"hoehe":1.907,"starr":{"Getragen/shortsword":{"bew_innen":10,"innen_bew":"Nicken","innen_max":67,"spalt_bew":"Stehen_3","spalt_max":0.0,"tief_max":1.2}},"wo":{"Male_Peasant_Body#0>Male_Peasant_Body#4":2,"Male_Peasant_Body#0>Teil_RANGER_HOOD":4,"Male_Peasant_Feet#1>Male_Peasant_Legs":1,"Male_Peasant_Feet#3>Male_Peasant_Legs":2,"Regular_Male_OnlyHead_Ork>Teil_RANGER_HOOD":21},"zug_bew":"Rennen_axt","zug_max":318},"HUMAN_m_normal":{"bew":10,"durch_bew":"Rennen_axt","durch_max":13,"durch_sum":95,"ecken":11824,"hoehe":1.865,"starr":{"Getragen/shortsword":{"bew_innen":10,"innen_bew":"Stehen_2","innen_max":13,"spalt_bew":"Kopf_Nein","spalt_max":0.1,"tief_max":1.1}},"wo":{"Male_Peasant_Body#0>Teil_RANGER_HOOD":3,"Male_Peasant_Body#3>Male_Peasant_Body#4":2,"Male_Peasant_Feet#1>Male_Peasant_Legs":2,"RegularMale_001>Teil_RANGER_HOOD":10,"Teil_RANGER_HOOD>Male_Peasant_Body#0":2},"zug_bew":"Rennen_axt","zug_max":296}}
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: 208 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 38 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 10 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 66 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
