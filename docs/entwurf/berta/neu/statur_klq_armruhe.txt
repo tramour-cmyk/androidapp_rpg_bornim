@@ -1,0 +1,121 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+PASSFIGUR HUMAN_m_schlank: Höhe 1.810 m, 23380 Ecken, davon 4613 bedeckt, Lagen 60, starr RueckenSchild/@Node3D@16/shield, Getragen/longsword
+PASSNETZ HUMAN_m_schlank Kleid_CHEST: breit 1.369, y -0.001–1.668, z -0.135–0.105
+PASSNETZ HUMAN_m_schlank Kleid_CLOAK: breit 0.678, y 0.439–1.639, z -0.220–0.053
+PASSNETZ HUMAN_m_schlank Kleid_LEGS: breit 0.320, y 0.202–0.951, z -0.137–0.049
+PASSNETZ HUMAN_m_schlank Leib_HAND: breit 1.799, y 1.367–1.476, z -0.120–0.016
+PASSNETZ HUMAN_m_schlank Male_Ranger_Feet_Boots: breit 0.356, y -0.011–0.465, z -0.164–0.169
+PASSNETZ HUMAN_m_schlank RegularMale: breit 0.176, y 1.528–1.810, z -0.106–0.118
+PASS HUMAN_m_schlank Gehen: durch 43, Zug 93 | Kleid_CHEST#4>Kleid_LEGS#1: 15, Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–0.9 cm; Getragen/longsword innen 1 tief 1.0 cm Spalt 1.2–19.2 cm
+PASS HUMAN_m_schlank Gehen_axt: durch 54, Zug 280 | Kleid_CHEST#4>Kleid_LEGS#1: 15, Kleid_CHEST#1>Kleid_CLOAK#0: 9, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–0.9 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 26.1–28.7 cm
+PASS HUMAN_m_schlank Gehen_bogen: durch 47, Zug 264 | Kleid_CHEST#4>Kleid_LEGS#1: 15, Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–0.9 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 5.1–21.3 cm
+PASS HUMAN_m_schlank Gehen_einhand: durch 48, Zug 250 | Kleid_CHEST#4>Kleid_LEGS#1: 15, Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–0.9 cm; Getragen/longsword innen 4 tief 0.8 cm Spalt 1.6–28.1 cm
+PASS HUMAN_m_schlank Gehen_schild: durch 51, Zug 247 | Kleid_CHEST#4>Kleid_LEGS#1: 15, Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–0.9 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.3–2.8 cm
+PASS HUMAN_m_schlank Hocken: durch 53, Zug 288 | Kleid_CHEST#4>Kleid_CHEST#1: 7, Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.9–1.2 cm; Getragen/longsword innen 2 tief 1.0 cm Spalt 0.4–8.7 cm
+PASS HUMAN_m_schlank Hocken_raus: durch 58, Zug 274 | Kleid_CHEST#5>Kleid_CHEST#4: 16, Kleid_CHEST#0>Kleid_CHEST#4: 12, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.9–0.9 cm; Getragen/longsword innen 2 tief 0.9 cm Spalt 8.0–16.4 cm
+PASS HUMAN_m_schlank Hocken_rein: durch 58, Zug 255 | Kleid_CHEST#5>Kleid_CHEST#4: 16, Kleid_CHEST#0>Kleid_CHEST#4: 12, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.9–0.9 cm; Getragen/longsword innen 1 tief 1.3 cm Spalt 0.2–8.9 cm
+PASS HUMAN_m_schlank Rennen: durch 30, Zug 224 | Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7, Kleid_LEGS#1>Kleid_CHEST#4: 5 | RueckenSchild/@Node3D@16/shield innen 18 tief 2.6 cm Spalt 0.0–3.4 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 11.8–30.7 cm
+PASS HUMAN_m_schlank Rennen_axt: durch 43, Zug 510 | Kleid_CHEST#1>Kleid_CLOAK#0: 14, Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.5–3.8 cm; Getragen/longsword innen 1 tief 0.6 cm Spalt 2.7–29.3 cm
+PASS HUMAN_m_schlank Rennen_bogen: durch 39, Zug 427 | Kleid_CHEST#1>Kleid_CLOAK#0: 11, Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.6–3.8 cm; Getragen/longsword innen 10 tief 0.5 cm Spalt 0.0–1.3 cm
+PASS HUMAN_m_schlank Rennen_einhand: durch 39, Zug 514 | Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7, Kleid_CHEST#1>Kleid_CLOAK#0: 6 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.7–3.8 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 7.1–24.6 cm
+PASS HUMAN_m_schlank Rennen_schild: durch 42, Zug 523 | Kleid_CHEST#1>Kleid_CLOAK#0: 9, Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.7–3.8 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 7.6–20.4 cm
+PASS HUMAN_m_schlank Stehen: durch 31, Zug 100 | Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7, Kleid_CHEST#4>Kleid_LEGS#1: 4 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.9–0.9 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 0.1–5.0 cm
+PASS HUMAN_m_schlank Stehen_2: durch 38, Zug 114 | Leib_HAND#0>Kleid_CHEST#1: 7, Leib_HAND#1>Kleid_CHEST#1: 7, Kleid_CHEST#1>Kleid_CLOAK#0: 5 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.6–1.1 cm; Getragen/longsword innen 4 tief 0.4 cm Spalt 0.5–15.7 cm
+PASS HUMAN_m_schlank Stehen_3: durch 61, Zug 314 | Kleid_CHEST#1>Kleid_CLOAK#0: 13, Kleid_CHEST#4>Kleid_LEGS#1: 8, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 1.9–2.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 6.9–15.2 cm
+PASSFIGURSUMME HUMAN_m_schlank {"bew":16,"durch_bew":"Stehen_3","durch_max":61,"durch_sum":735,"ecken":23380,"hoehe":1.81,"starr":{"Getragen/longsword":{"bew_innen":8,"innen_bew":"Rennen_bogen","innen_max":10,"spalt_bew":"Rennen","spalt_max":30.7,"tief_max":1.3},"RueckenSchild/@Node3D@16/shield":{"bew_innen":1,"innen_bew":"Rennen","innen_max":18,"spalt_bew":"Rennen_axt","spalt_max":3.8,"tief_max":2.6}},"wo":{"Kleid_CHEST#0>Kleid_CHEST#4":12,"Kleid_CHEST#1>Kleid_CLOAK#0":14,"Kleid_CHEST#4>Kleid_LEGS#1":15,"Kleid_CHEST#5>Kleid_CHEST#4":16,"Male_Ranger_Feet_Boots#24>Male_Ranger_Feet_Boots#22":7},"zug_bew":"Rennen_schild","zug_max":523}
+PASSFIGUR HUMAN_m_normal: Höhe 1.810 m, 23380 Ecken, davon 4789 bedeckt, Lagen 60, starr RueckenSchild/@Node3D@19/shield, Getragen/longsword
+PASSNETZ HUMAN_m_normal Kleid_CHEST: breit 1.369, y -0.002–1.670, z -0.146–0.123
+PASSNETZ HUMAN_m_normal Kleid_CLOAK: breit 0.704, y 0.424–1.641, z -0.245–0.060
+PASSNETZ HUMAN_m_normal Kleid_LEGS: breit 0.340, y 0.202–0.950, z -0.146–0.062
+PASSNETZ HUMAN_m_normal Leib_HAND: breit 1.799, y 1.367–1.477, z -0.120–0.016
+PASSNETZ HUMAN_m_normal Male_Ranger_Feet_Boots: breit 0.377, y -0.011–0.466, z -0.176–0.169
+PASSNETZ HUMAN_m_normal RegularMale: breit 0.176, y 1.529–1.810, z -0.106–0.118
+PASS HUMAN_m_normal Gehen: durch 42, Zug 102 | Kleid_CHEST#4>Kleid_LEGS#1: 12, Leib_HAND#1>Kleid_CHEST#1: 10, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@19/shield innen 18 tief 2.1 cm Spalt 0.0–0.1 cm; Getragen/longsword innen 1 tief 1.0 cm Spalt 1.0–18.6 cm
+PASS HUMAN_m_normal Gehen_axt: durch 51, Zug 297 | Kleid_CHEST#4>Kleid_LEGS#1: 12, Leib_HAND#1>Kleid_CHEST#1: 10, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@19/shield innen 18 tief 2.1 cm Spalt 0.0–0.1 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 25.9–28.7 cm
+PASS HUMAN_m_normal Gehen_bogen: durch 54, Zug 311 | Kleid_CHEST#4>Kleid_LEGS#1: 12, Leib_HAND#1>Kleid_CHEST#1: 10, Kleid_CHEST#1>Kleid_CLOAK#0: 8 | RueckenSchild/@Node3D@19/shield innen 18 tief 2.1 cm Spalt 0.0–0.1 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.6–20.4 cm
+PASS HUMAN_m_normal Gehen_einhand: durch 52, Zug 277 | Kleid_CHEST#4>Kleid_LEGS#1: 12, Leib_HAND#1>Kleid_CHEST#1: 10, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@19/shield innen 18 tief 2.1 cm Spalt 0.0–0.1 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 8.3–28.1 cm
+PASS HUMAN_m_normal Gehen_schild: durch 55, Zug 290 | Kleid_CHEST#4>Kleid_LEGS#1: 12, Leib_HAND#1>Kleid_CHEST#1: 10, Kleid_CHEST#1>Kleid_CLOAK#0: 8 | RueckenSchild/@Node3D@19/shield innen 18 tief 2.1 cm Spalt 0.0–0.1 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.6–2.1 cm
+PASS HUMAN_m_normal Hocken: durch 67, Zug 333 | Kleid_CHEST#0>Kleid_CHEST#1: 12, Leib_HAND#1>Kleid_CHEST#1: 10, Kleid_CLOAK#0>Kleid_CHEST#1: 8 | RueckenSchild/@Node3D@19/shield innen 8 tief 1.7 cm Spalt 0.1–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 5.3–11.4 cm
+PASS HUMAN_m_normal Hocken_raus: durch 64, Zug 317 | Kleid_CHEST#0>Kleid_CHEST#1: 10, Leib_HAND#1>Kleid_CHEST#1: 10, Kleid_CLOAK#0>Kleid_CHEST#1: 9 | RueckenSchild/@Node3D@19/shield innen 8 tief 1.9 cm Spalt 0.0–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 7.1–16.1 cm
+PASS HUMAN_m_normal Hocken_rein: durch 55, Zug 296 | Leib_HAND#1>Kleid_CHEST#1: 10, Leib_HAND#0>Kleid_CHEST#1: 7, Kleid_CHEST#0>Kleid_CHEST#1: 6 | RueckenSchild/@Node3D@19/shield innen 9 tief 1.9 cm Spalt 0.0–0.2 cm; Getragen/longsword innen 3 tief 1.1 cm Spalt 6.7–8.3 cm
+PASS HUMAN_m_normal Rennen: durch 39, Zug 233 | Leib_HAND#1>Kleid_CHEST#1: 10, Leib_HAND#0>Kleid_CHEST#1: 7, Kleid_CLOAK#0>Kleid_CHEST#1: 6 | RueckenSchild/@Node3D@19/shield innen 53 tief 4.8 cm Spalt 0.1–0.4 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 7.3–29.5 cm
+PASS HUMAN_m_normal Rennen_axt: durch 53, Zug 536 | Kleid_CHEST#1>Kleid_CLOAK#0: 10, Leib_HAND#1>Kleid_CHEST#1: 10, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@19/shield innen 10 tief 2.2 cm Spalt 0.1–0.6 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 0.6–29.9 cm
+PASS HUMAN_m_normal Rennen_bogen: durch 48, Zug 486 | Leib_HAND#1>Kleid_CHEST#1: 10, Kleid_CHEST#1>Kleid_CLOAK#0: 7, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@19/shield innen 10 tief 2.2 cm Spalt 0.1–0.6 cm; Getragen/longsword innen 15 tief 0.7 cm Spalt 0.1–1.0 cm
+PASS HUMAN_m_normal Rennen_einhand: durch 57, Zug 567 | Kleid_CHEST#1>Kleid_CLOAK#0: 22, Leib_HAND#1>Kleid_CHEST#1: 10, Kleid_CHEST#4>Kleid_CHEST#1: 8 | RueckenSchild/@Node3D@19/shield innen 10 tief 2.2 cm Spalt 0.1–0.6 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.6–24.1 cm
+PASS HUMAN_m_normal Rennen_schild: durch 57, Zug 572 | Kleid_CHEST#1>Kleid_CLOAK#0: 19, Leib_HAND#1>Kleid_CHEST#1: 10, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@19/shield innen 10 tief 2.2 cm Spalt 0.1–0.6 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.8–18.3 cm
+PASS HUMAN_m_normal Stehen: durch 41, Zug 100 | Leib_HAND#1>Kleid_CHEST#1: 10, Leib_HAND#0>Kleid_CHEST#1: 7, Kleid_CHEST#1>Kleid_CLOAK#0: 6 | RueckenSchild/@Node3D@19/shield innen 9 tief 1.5 cm Spalt 0.0–0.0 cm; Getragen/longsword innen 2 tief 0.8 cm Spalt 4.0–7.4 cm
+PASS HUMAN_m_normal Stehen_2: durch 57, Zug 109 | Kleid_CHEST#1>Kleid_CLOAK#0: 18, Leib_HAND#1>Kleid_CHEST#1: 10, Leib_HAND#0>Kleid_CHEST#1: 7 | RueckenSchild/@Node3D@19/shield innen 16 tief 2.5 cm Spalt 0.0–0.5 cm; Getragen/longsword innen 4 tief 0.8 cm Spalt 0.0–16.9 cm
+PASS HUMAN_m_normal Stehen_3: durch 90, Zug 356 | Kleid_CHEST#1>Kleid_CLOAK#0: 42, Leib_HAND#1>Kleid_CHEST#1: 10, Kleid_CHEST#4>Kleid_LEGS#1: 8 | RueckenSchild/@Node3D@19/shield innen 2 tief 0.8 cm Spalt 0.6–0.9 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.1–13.6 cm
+PASSFIGURSUMME HUMAN_m_normal {"bew":16,"durch_bew":"Stehen_3","durch_max":90,"durch_sum":882,"ecken":23380,"hoehe":1.81,"starr":{"Getragen/longsword":{"bew_innen":5,"innen_bew":"Rennen_bogen","innen_max":15,"spalt_bew":"Rennen_axt","spalt_max":29.9,"tief_max":1.1},"RueckenSchild/@Node3D@19/shield":{"bew_innen":16,"innen_bew":"Rennen","innen_max":53,"spalt_bew":"Stehen_3","spalt_max":0.9,"tief_max":4.8}},"wo":{"Kleid_CHEST#0>Kleid_CHEST#1":12,"Kleid_CHEST#1>Kleid_CLOAK#0":42,"Kleid_CHEST#4>Kleid_LEGS#1":12,"Kleid_CLOAK#0>Kleid_CHEST#1":9,"Leib_HAND#1>Kleid_CHEST#1":10},"zug_bew":"Rennen_schild","zug_max":572}
+PASSFIGUR HUMAN_m_kraeftig: Höhe 1.810 m, 23380 Ecken, davon 4892 bedeckt, Lagen 60, starr RueckenSchild/@Node3D@22/shield, Getragen/longsword
+PASSNETZ HUMAN_m_kraeftig Kleid_CHEST: breit 1.369, y -0.003–1.671, z -0.172–0.147
+PASSNETZ HUMAN_m_kraeftig Kleid_CLOAK: breit 0.821, y 0.398–1.644, z -0.279–0.071
+PASSNETZ HUMAN_m_kraeftig Kleid_LEGS: breit 0.364, y 0.201–0.950, z -0.159–0.079
+PASSNETZ HUMAN_m_kraeftig Leib_HAND: breit 1.799, y 1.367–1.478, z -0.120–0.016
+PASSNETZ HUMAN_m_kraeftig Male_Ranger_Feet_Boots: breit 0.404, y -0.011–0.466, z -0.192–0.169
+PASSNETZ HUMAN_m_kraeftig RegularMale: breit 0.176, y 1.529–1.810, z -0.108–0.118
+PASS HUMAN_m_kraeftig Gehen: durch 80, Zug 115 | Kleid_CHEST#1>Kleid_CLOAK#0: 21, Kleid_CHEST#4>Kleid_LEGS#1: 13, Leib_HAND#1>Kleid_CHEST#1: 13 | RueckenSchild/@Node3D@22/shield innen 36 tief 4.8 cm Spalt 0.1–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.9–17.5 cm
+PASS HUMAN_m_kraeftig Gehen_axt: durch 69, Zug 324 | Leib_HAND#1>Kleid_CHEST#1: 13, Kleid_CHEST#4>Kleid_LEGS#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 36 tief 4.8 cm Spalt 0.1–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 25.7–28.5 cm
+PASS HUMAN_m_kraeftig Gehen_bogen: durch 75, Zug 379 | Kleid_CHEST#1>Kleid_CLOAK#0: 14, Leib_HAND#1>Kleid_CHEST#1: 13, Kleid_CHEST#4>Kleid_LEGS#1: 13 | RueckenSchild/@Node3D@22/shield innen 36 tief 4.8 cm Spalt 0.1–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 8.5–19.7 cm
+PASS HUMAN_m_kraeftig Gehen_einhand: durch 76, Zug 330 | Kleid_CHEST#1>Kleid_CLOAK#0: 14, Leib_HAND#1>Kleid_CHEST#1: 13, Kleid_CHEST#4>Kleid_LEGS#1: 13 | RueckenSchild/@Node3D@22/shield innen 36 tief 4.8 cm Spalt 0.1–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 7.0–28.0 cm
+PASS HUMAN_m_kraeftig Gehen_schild: durch 69, Zug 365 | Leib_HAND#1>Kleid_CHEST#1: 13, Kleid_CHEST#4>Kleid_LEGS#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 36 tief 4.8 cm Spalt 0.1–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 0.7–1.2 cm
+PASS HUMAN_m_kraeftig Hocken: durch 85, Zug 409 | Kleid_CHEST#1>Kleid_CLOAK#0: 16, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 16 tief 4.1 cm Spalt 0.1–0.4 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.6–10.7 cm
+PASS HUMAN_m_kraeftig Hocken_raus: durch 83, Zug 379 | Kleid_CHEST#1>Kleid_CLOAK#0: 13, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 17 tief 4.6 cm Spalt 0.0–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 6.0–16.1 cm
+PASS HUMAN_m_kraeftig Hocken_rein: durch 79, Zug 349 | Kleid_CHEST#1>Kleid_CLOAK#0: 16, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 17 tief 4.7 cm Spalt 0.1–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.7–7.8 cm
+PASS HUMAN_m_kraeftig Rennen: durch 67, Zug 262 | Kleid_CHEST#1>Kleid_CLOAK#0: 20, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 91 tief 6.0 cm Spalt 0.1–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 5.6–28.0 cm
+PASS HUMAN_m_kraeftig Rennen_axt: durch 80, Zug 617 | Kleid_CHEST#1>Kleid_CLOAK#0: 29, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 15 tief 6.0 cm Spalt 0.1–1.0 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.1–30.4 cm
+PASS HUMAN_m_kraeftig Rennen_bogen: durch 67, Zug 557 | Kleid_CHEST#1>Kleid_CLOAK#0: 15, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 14 tief 6.0 cm Spalt 0.1–1.0 cm; Getragen/longsword innen 15 tief 0.7 cm Spalt 0.0–5.1 cm
+PASS HUMAN_m_kraeftig Rennen_einhand: durch 74, Zug 647 | Kleid_CHEST#1>Kleid_CLOAK#0: 24, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 14 tief 6.0 cm Spalt 0.1–1.0 cm; Getragen/longsword innen 7 tief 0.3 cm Spalt 0.1–23.4 cm
+PASS HUMAN_m_kraeftig Rennen_schild: durch 83, Zug 642 | Kleid_CHEST#1>Kleid_CLOAK#0: 33, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 14 tief 6.0 cm Spalt 0.1–1.0 cm; Getragen/longsword innen 2 tief 0.9 cm Spalt 0.2–6.2 cm
+PASS HUMAN_m_kraeftig Stehen: durch 70, Zug 107 | Kleid_CHEST#1>Kleid_CLOAK#0: 25, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 17 tief 4.7 cm Spalt 0.2–0.2 cm; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.6–6.2 cm
+PASS HUMAN_m_kraeftig Stehen_2: durch 68, Zug 113 | Kleid_CHEST#1>Kleid_CLOAK#0: 25, Leib_HAND#1>Kleid_CHEST#1: 13, Leib_HAND#0>Kleid_CHEST#1: 11 | RueckenSchild/@Node3D@22/shield innen 32 tief 5.0 cm Spalt 0.0–0.2 cm; Getragen/longsword innen 4 tief 0.4 cm Spalt 0.5–14.0 cm
+PASS HUMAN_m_kraeftig Stehen_3: durch 86, Zug 380 | Kleid_CHEST#1>Kleid_CLOAK#0: 26, Leib_HAND#1>Kleid_CHEST#1: 13, Kleid_CHEST#4>Kleid_LEGS#1: 12 | RueckenSchild/@Node3D@22/shield innen 8 tief 2.0 cm Spalt 0.1–1.1 cm; Getragen/longsword innen 2 tief 1.0 cm Spalt 0.3–3.1 cm
+PASSFIGURSUMME HUMAN_m_kraeftig {"bew":16,"durch_bew":"Stehen_3","durch_max":86,"durch_sum":1211,"ecken":23380,"hoehe":1.81,"starr":{"Getragen/longsword":{"bew_innen":5,"innen_bew":"Rennen_bogen","innen_max":15,"spalt_bew":"Rennen_axt","spalt_max":30.4,"tief_max":1.0},"RueckenSchild/@Node3D@22/shield":{"bew_innen":16,"innen_bew":"Rennen","innen_max":91,"spalt_bew":"Stehen_3","spalt_max":1.1,"tief_max":6.0}},"wo":{"Kleid_CHEST#1>Kleid_CLOAK#0":33,"Kleid_CHEST#4>Kleid_CHEST#1":8,"Kleid_CHEST#4>Kleid_LEGS#1":13,"Leib_HAND#0>Kleid_CHEST#1":11,"Leib_HAND#1>Kleid_CHEST#1":13},"zug_bew":"Rennen_einhand","zug_max":647}
+PASSSUMME {"HUMAN_m_kraeftig":{"bew":16,"durch_bew":"Stehen_3","durch_max":86,"durch_sum":1211,"ecken":23380,"hoehe":1.81,"starr":{"Getragen/longsword":{"bew_innen":5,"innen_bew":"Rennen_bogen","innen_max":15,"spalt_bew":"Rennen_axt","spalt_max":30.4,"tief_max":1.0},"RueckenSchild/@Node3D@22/shield":{"bew_innen":16,"innen_bew":"Rennen","innen_max":91,"spalt_bew":"Stehen_3","spalt_max":1.1,"tief_max":6.0}},"wo":{"Kleid_CHEST#1>Kleid_CLOAK#0":33,"Kleid_CHEST#4>Kleid_CHEST#1":8,"Kleid_CHEST#4>Kleid_LEGS#1":13,"Leib_HAND#0>Kleid_CHEST#1":11,"Leib_HAND#1>Kleid_CHEST#1":13},"zug_bew":"Rennen_einhand","zug_max":647},"HUMAN_m_normal":{"bew":16,"durch_bew":"Stehen_3","durch_max":90,"durch_sum":882,"ecken":23380,"hoehe":1.81,"starr":{"Getragen/longsword":{"bew_innen":5,"innen_bew":"Rennen_bogen","innen_max":15,"spalt_bew":"Rennen_axt","spalt_max":29.9,"tief_max":1.1},"RueckenSchild/@Node3D@19/shield":{"bew_innen":16,"innen_bew":"Rennen","innen_max":53,"spalt_bew":"Stehen_3","spalt_max":0.9,"tief_max":4.8}},"wo":{"Kleid_CHEST#0>Kleid_CHEST#1":12,"Kleid_CHEST#1>Kleid_CLOAK#0":42,"Kleid_CHEST#4>Kleid_LEGS#1":12,"Kleid_CLOAK#0>Kleid_CHEST#1":9,"Leib_HAND#1>Kleid_CHEST#1":10},"zug_bew":"Rennen_schild","zug_max":572},"HUMAN_m_schlank":{"bew":16,"durch_bew":"Stehen_3","durch_max":61,"durch_sum":735,"ecken":23380,"hoehe":1.81,"starr":{"Getragen/longsword":{"bew_innen":8,"innen_bew":"Rennen_bogen","innen_max":10,"spalt_bew":"Rennen","spalt_max":30.7,"tief_max":1.3},"RueckenSchild/@Node3D@16/shield":{"bew_innen":1,"innen_bew":"Rennen","innen_max":18,"spalt_bew":"Rennen_axt","spalt_max":3.8,"tief_max":2.6}},"wo":{"Kleid_CHEST#0>Kleid_CHEST#4":12,"Kleid_CHEST#1>Kleid_CLOAK#0":14,"Kleid_CHEST#4>Kleid_LEGS#1":15,"Kleid_CHEST#5>Kleid_CHEST#4":16,"Male_Ranger_Feet_Boots#24>Male_Ranger_Feet_Boots#22":7},"zug_bew":"Rennen_schild","zug_max":523}}
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: 119 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 23 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 37 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 8 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 37 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
