@@ -211,6 +211,7 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 	for li in netz["lname"].size():
 		if "HAND" in String(netz["lname"][li]).to_upper(): hand_lage[li] = true
 	var loch_lage := {}; var loch_ecken := 0; var loch_maske := 0
+	var war_loch := {}; var stich_je := {}   # je Ecke der Ruhemaske: je Loch gewesen; Zahl der Bilder mit Durchstich
 	for li in netz["lname"].size():
 		if loch_namen.any(func(x): return _netzname(netz["lname"][li]).begins_with(x)): loch_lage[li] = true
 	if not loch_lage.is_empty():
@@ -270,8 +271,10 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 						# in Ruhe gedeckt (fiele mit einer Ruhemaske weg), jetzt frei; sticht die Ecke nur durch ihre Decklage (die liegt
 						# bis TIEF_WEIT hinter ihr), ist das kein Loch, sondern der Durchstich, den die Maske entfernt
 						if deckt.has(i) and not loch_lage.has(deckt[i]):
-							if _strahl(V, netz, gitter, V[i] - N[i] * 0.001, -N[i], TIEF_WEIT, deckt[i], true)[0] < 0: lm += 1
-							else: ld += 1
+							if _strahl(V, netz, gitter, V[i] - N[i] * 0.001, -N[i], TIEF_WEIT, deckt[i], true)[0] < 0:
+								lm += 1; war_loch[i] = true
+							else:
+								ld += 1; stich_je[i] = int(stich_je.get(i, 0)) + 1
 				loch = maxi(loch, lf); loch_m = maxi(loch_m, lm); loch_d = maxi(loch_d, ld)
 			var n := 0; var nt := 0; var tm := 0.0
 			var wo_b := {}
@@ -390,6 +393,14 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 	var w5 := {}
 	for k in ks.slice(0, 5): w5[k] = su["wo"][k]
 	su["wo"] = w5
+	if not loch_lage.is_empty():
+		# Maske „immer gedeckt“: Ecken der Ruhemaske, die in keinem Bild ein Loch waren; wie viele Durchstiche (je Bild gezählt) sie nimmt
+		var st_alle := 0; var st_immer := 0
+		for i in stich_je:
+			st_alle += int(stich_je[i])
+			if not war_loch.has(i): st_immer += int(stich_je[i])
+		su["loch_immer_ecken"] = loch_maske - war_loch.size(); su["loch_stich_bilder"] = st_alle; su["loch_stich_bilder_immer"] = st_immer
+		print("PASSLOCHMASKE %s: Ruhemaske %d Ecken, davon nie Loch %d; Durchstiche je Bild gezählt %d, davon an Ecken, die nie Loch waren, %d" % [name, loch_maske, loch_maske - war_loch.size(), st_alle, st_immer])
 	summe[name] = su
 	print("PASSFIGURSUMME %s %s" % [name, JSON.stringify(su)])
 	sk.skeleton_updated.disconnect(_nach_update)

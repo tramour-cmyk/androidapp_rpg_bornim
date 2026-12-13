@@ -1,74 +1,80 @@
-# Gegenprobe Lagen: Umhang an die Außenfläche der Lage darunter (Emil, 13.12., 11:05)
+# Gegenprobe Lagen: Umhang an die Lage darunter gebunden (Emil, 13.12., 11:45)
 
-**Ergebnis: Die Vermutung trägt nicht.** In keiner Fassung sinkt die Summe der Durchstiche an der Zwergin kräftig, weder am alten Weg noch mit Doras Bindung. Nur wenn unter dem Umhang allein das Kettenhemd liegt und der Umhang dessen Knochengewichte übernimmt, fällt das Paar Kette gegen Umhang um rund ein Drittel; zwei Drittel bleiben.
+**Ergebnis:** An der Zwergin kräftig entfernt der Weg das Problem nicht. Geht der Umhang in der Bewegung mit dem Kettenhemd mit, fällt das Paar Kettenhemd gegen Umhang um ein Fünftel bis ein Viertel, die Summe aller Durchstiche um 2 bis 4 %. Die Lage allein (ohne Mitgehen) bringt nichts. Belegt ist das an einer Figur und einer Statur; widerlegt für alle Figuren ist die Vermutung damit nicht, ein Entferner ist sie nach diesen Zahlen aber nicht.
 
-**Zur Frage des Chefs (10:57):** Die Probe ist kein Sonderweg für das Kettenhemd. Das Werkzeug bindet den Umhang an die Fläche, die man ihm als „darunter“ gibt. Gemessen sind zwei Fälle: nur das Kettenhemd und Kettenhemd samt Ärmeln und Hose der Bauerntracht. Der Einwand trifft aber einen echten Preis des allgemeinen Wegs: Die Form des Umhangs hängt dann davon ab, was der Held darunter trägt. Bei vielen Oberteilen heißt das ein Umhang je Oberteil, Volk, Statur und Geschlecht, im Bau vorgerechnet oder beim Anlegen im Spiel gerechnet. Nach diesen Zahlen lohnt sich das nicht.
+**Zur Frage des Chefs (10:57):** Der Einwand trifft. Gemessen ist nur der Fall mit Kettenhemd. Das Werkzeug selbst ist kein Sonderweg: Es bindet den Umhang an die Fläche, die man ihm als „darunter“ gibt (gemessen: nur Kettenhemd; Kettenhemd samt Ärmeln und Hose der Bauerntracht). Der allgemeine Weg hat aber genau den Preis, den der Chef nennt: Form und Bewegung des Umhangs hängen davon ab, was der Held darunter trägt, also ein Umhang je Oberteil, Volk, Statur und Geschlecht, vorgerechnet oder beim Anlegen gerechnet. Für 2 bis 4 % lohnt das nicht.
 
 ## Wie geprüft wurde
 
-Kein Neubau. Die Probe (skripte/umhang_aussen.py) nimmt die fertigen Schrankdateien der Stände alt1 und fe1 (beide gebaut mit OPENBLAS_CORETYPE=Haswell, OPENBLAS_NUM_THREADS=1) und ersetzt nur die Datei des Umhangs; alles andere ist Byte für Byte der Ausgang. Kontrolle: Umhang nur geladen und wieder geschrieben ergibt genau die Ausgangszahlen (6638 und 7429). Figur: Zwergin kräftig, Wanderin (Kapuze, Kettenhemd, Umhang, Rückenschild), „durch“ über 43 Bewegungen.
-- **Lage:** Jede Ecke des Umhangs behält ihren Abstand zur Fläche darunter (wie am Menschen in Normalstatur), für Statur und Volk neu gerechnet aus der Form des Kettenhemds.
+Kein Neubau. Die Probe (skripte/umhang_aussen.py) nimmt die fertigen Dateien der Stände alt1 (alter Weg) und fe1 (Doras Bindung), beide gebaut mit OPENBLAS_CORETYPE=Haswell und OPENBLAS_NUM_THREADS=1, und ersetzt nur die Datei des Umhangs. Kontrolle: Umhang nur geladen und wieder geschrieben ergibt genau die Ausgangszahlen (6638 und 7429). Figur: Zwergin kräftig als Wanderin (Bauerntracht, Kapuze, Kettenhemd, Umhang, Rückenschild). Zahl: Ecken, die durch ein anderes Stück stechen, Summe über 43 Bewegungen.
+- **Lage:** Jede Ecke des Umhangs nahe am Kettenhemd behält ihren Abstand zu ihm (wie am Menschen in Normalstatur), neu gerechnet für Statur und Volk. Ecken ohne Lage darunter (Saum) bleiben wie heute.
 - **Mindestabstand:** dazu wenigstens 1 cm, wo der Umhang anliegt.
-- **Gewichte:** dazu übernimmt der Umhang nahe am Kettenhemd dessen Knochengewichte (geht in der Bewegung mit).
-- Am alten Weg kommt nur die Statur aus dem Kettenhemd, das Volk weiter über die Knochen (anders gibt es der alte Weg nicht her).
+- **Mitgehen:** dazu hängt der Umhang nahe am Kettenhemd an denselben Knochen wie dieses.
+- Am alten Weg kommt nur die Statur aus dem Kettenhemd, das Volk weiter über die Knochen.
 
 ## Zahlen
 
-Mit Bauerntracht, wie im Spiel (Summe / Kette gegen Umhang / Hemd und Hose gegen Umhang):
+Mit Bauerntracht, wie im Spiel (Summe / Kettenhemd gegen Umhang / Hemd, Hose, Schuhe gegen Umhang):
 
 | Fassung | alter Weg | Doras Bindung |
 |---|---|---|
 | wie heute | 6638 / 1558 / 361 | 7429 / 1666 / 501 |
-| Lage | 6868 / 1542 / 609 | 8347 / 1806 / 1350 |
-| Lage, Mindestabstand | 7238 / 1691 / 541 | 8162 / 1569 / 1246 |
-| Lage, Gewichte | 6839 / 1348 / 671 | 8239 / 1389 / 1611 |
-| Lage, Mindestabstand, Gewichte | 6939 / 1303 / 542 | 8123 / 1399 / 1535 |
-| Fläche = Kettenhemd und Bauerntracht, Lage | 6785 / 1446 / 534 | nicht gebaut |
-| dasselbe mit Gewichten | 6913 / 1560 / 473 | nicht gebaut |
+| Lage | 6613 / 1485 / 375 | 7525 / 1793 / 494 |
+| Lage, Mindestabstand | 7124 / 1707 / 407 | 7379 / 1590 / 424 |
+| Lage, Mitgehen | 6531 / 1247 / 439 | 7288 / 1355 / 631 |
+| Lage, Mindestabstand, Mitgehen | 6673 / 1198 / 359 | 7129 / 1258 / 523 |
+| Fläche = Kettenhemd und Bauerntracht, Lage | 6693 / 1427 / 507 | nicht gebaut |
+| dasselbe mit Mitgehen | 6727 / 1415 / 445 | nicht gebaut |
 
-Ohne Bauerntracht (unter dem Umhang nur das Kettenhemd; Summe / Kette gegen Umhang):
+Ohne Bauerntracht (unter dem Umhang liegt nur das Kettenhemd; Summe / Kettenhemd gegen Umhang):
 
 | Fassung | alter Weg | Doras Bindung |
 |---|---|---|
 | wie heute | 3921 / 2252 | 3694 / 2429 |
-| Lage | 3882 / 2165 | 3757 / 2374 |
-| Lage, Mindestabstand | 4255 / 2256 | 3589 / 2166 |
-| Lage, Gewichte | 3382 / 1581 (−14 % / −30 %) | 2922 / 1553 (−21 % / −36 %) |
-| Lage, Mindestabstand, Gewichte | 3661 / 1585 | 2985 / 1566 |
+| Lage | 3833 / 2114 | 3759 / 2341 |
+| Lage, Mindestabstand | 4248 / 2260 | 3604 / 2163 |
+| Lage, Mitgehen | 3285 / 1479 | 2901 / 1531 |
+| Lage, Mindestabstand, Mitgehen | 3504 / 1451 | 2874 / 1440 |
 
-Lesart: Die Lage allein ändert fast nichts. Die Gewichte nehmen dem Paar Kette gegen Umhang ein Drittel, aber mit Bauerntracht stechen dafür die Ärmel durch den Umhang (Doras Bindung: 501 auf 1611). Auch mit der vollen Fläche darunter (Kettenhemd und Bauerntracht) wird die Summe am alten Weg nicht besser. Für Doras Bindung ließ sich diese Fassung so nicht bauen: Die Ärmel haben in der Datei des Menschen 5814, in der der Zwergin 6030 Ecken. Das ist eine Lücke der Probe.
+Lesart: Mit Mitgehen fällt das Zielpaar mit Bauerntracht um 19 bis 24 %, ohne sie um 34 bis 41 %. Rund 1200 bis 1500 bleiben in jedem Fall. Ein Teil des Gewinns geht mit Bauerntracht an anderer Stelle verloren (Hemd, Hose, Schuhe gegen Umhang steigen bei Doras Bindung von 501 auf 631). Offen: Die volle Fläche darunter ist am alten Weg schlechter als das Kettenhemd allein; warum, ist nicht untersucht. Für Doras Bindung ließ sie sich so nicht bauen (die Ärmel haben in der Datei des Menschen 5814, in der der Zwergin 6030 Ecken).
+
+**Berichtigung:** Die erste Fassung dieser Probe (im Bericht von 11:05) ließ auch den Saum des Umhangs am Rand des Kettenhemds hängen. Er rutschte dabei bis 8,5 cm tiefer, Hose und Schuhe stachen durch (Summe bei Doras Bindung bis 8347). Ein Prüfer fand das; die Tabellen oben sind die nachgebesserte Probe. Die alten Protokolle liegen unter _u, _um, _uw, _umw, _h, _hw, die neuen tragen eine 2.
 
 ## Loch-Maß (neu in passform_mess.gd, Schalter --loch=)
 
-Es zählt Ecken der Stücke, die man ausblenden will, über denen in der Bewegung keine andere Lage liegt: Dort stünde ein Loch. Für eine Maske aus der Ruhelage trennt es Loch (die Decklage ist weg) von Durchstich (die Ecke sticht nur durch ihre Decklage; den nimmt die Maske weg).
+Es schützt davor, dass Ausblenden die Zahl schönt. Es zählt Ecken der Stücke, die man ausblenden will, über denen in einer Bewegung keine andere Lage mehr liegt (bis 8 cm): Dort stünde ein Loch. Gemessen an der Bauerntracht der Zwergin kräftig. „Ruhelage“ ist die Bauhaltung mit abgespreizten Armen, nicht das Stehen.
 
-| Bauerntracht der Zwergin kräftig | alter Weg | Doras Bindung |
+| | alter Weg | Doras Bindung |
 |---|---|---|
-| Ecken gesamt | 8910 | 9048 |
-| im Stehen frei (ganze Tracht ausblenden hieße Loch) | 7005 | 6920 |
-| in Ruhe gedeckt (Maske) | 1477 | 1536 |
-| davon Loch im Stehen | 159 | 125 |
-| Loch, Summe über 43 Bewegungen | 8231 | 7230 |
-| Durchstich der Maskenecken, Summe (nimmt die Maske weg) | 4003 | 4147 |
+| Ecken der Bauerntracht (die Stände sind getrennte Bauten) | 8910 | 9048 |
+| davon im Stehen von keiner Lage gedeckt, also sichtbar | 7005 | 6920 |
+| in der Ruhelage gedeckt (Maske aus der Ruhelage) | 1477 | 1536 |
+| davon im Stehen ohne Decke (Loch) | 159 | 125 |
+| Löcher dieser Maske, Summe über 43 Bewegungen | 8231 | 7230 |
+| Durchstiche, die diese Maske wegnimmt (gleiche Zählung) | 4003 | 4147 |
+| Ecken der Maske, die in keiner Bewegung ein Loch sind | 518 | 661 |
+| Anteil der Durchstiche, den diese sichere Maske noch nimmt | 37 % | 37 % |
 
-Eine Maske aus der Ruhelage öffnet also Löcher an etwa jeder zehnten ihrer Ecken schon im Stehen. Ob man das Loch sieht, hängt davon ab, was darunter gezeichnet wird; das misst das Maß nicht.
+Also: Die ganze Bauerntracht auszublenden geht nicht (vier Fünftel sind sichtbar). Eine Maske aus der Ruhelage öffnet rund doppelt so viele Löcher, wie sie Durchstiche nimmt. Eine Maske, die nur nimmt, was in allen 43 Bewegungen gedeckt bleibt, ist ein Drittel so groß und nimmt gut ein Drittel der Durchstiche. Grenzen des Maßes: Es zählt Ecken, keine Fläche, und unabhängig vom Blick; ob man ein Loch sieht, hängt davon ab, was darunter gezeichnet wird. Die 4003 und 4147 zählen tiefer (bis 10 cm) als die Summe oben und sind kein Teil von ihr.
 
 ## Bild
 
-tafel_umhang_am_kettenhemd.jpg: Zwergin kräftig im Stehen von der Seite; oben alter Weg, unten Doras Bindung; links wie heute, rechts „Lage, Gewichte“. Rechts liegt der Umhang enger am Rücken, dafür tritt der Ärmel des Kettenhemds weiter aus dem Umhang, die vordere Kante franst aus, und unten rechts hängt ein Zipfel des Umhangs über den Stiefel. Besser sieht es nicht aus.
+tafel_umhang_am_kettenhemd.jpg: Zwergin kräftig im Stehen von der Seite; oben alter Weg, unten Doras Bindung; links wie heute, rechts „Lage, Mitgehen“. Rechts liegt der Umhang enger am Rücken. Dafür tritt der Ärmel des Kettenhemds weiter aus dem Umhang, und die Kante des Umhangs an der Brust franst aus. Der Hemdärmel sticht unverändert durch. Besser sieht es nicht aus.
 
-Geprüft an: selbst angesehen, dazu vier Bilder von hinten (nicht angehängt: rechts ragen Arm und bei Doras Bindung die Stiefel aus dem Umhang). Messbild im Prüflicht, keine Vorlage zu Signatur oder Düsternis.
+Geprüft an: selbst angesehen, dazu vier Bilder von hinten (nicht angehängt; rechts ragt der Arm weiter aus dem Umhang, der Saum ist wie heute). Messbild im Prüflicht, keine Vorlage zu Signatur oder Düsternis.
 
-## Urteil und Rat (Meinung)
+## Urteil und Rat (Meinung, wo nicht anders gesagt)
 
-Vier Wege, Kleid im Bau an etwas zu binden (Haut, Haut mit Streckung, Lage darunter, Lage darunter mit Gewichten), verteilen die Durchstiche nur um. Der Grund, den alle Messungen gemeinsam haben: Jedes Stück bewegt sich mit eigenen Gewichten an eigenen Knochen, und ein weites Stück über einem engen kann im Bau nicht für 43 Bewegungen zugleich passen. Was die Zahlen stützen:
-1. Enge Lage unter enger Lage nicht zeichnen (größter Posten, 46 bis 53 %), mit dem Loch-Maß als Wächter und einer Maske, die nur nimmt, was in allen Bewegungen gedeckt bleibt.
-2. Für den Umhang hilft kein Binden. Dort bleibt die Entscheidung des Chefs bei Frage C: bewegtes Tuch mit Kollision im Spiel, oder ein Umhang, der so geschnitten ist, dass er Arme und Schultern frei lässt.
+Gemessen: Vier Arten, Kleid im Bau an etwas zu binden (Haut; Haut mit Streckung; Lage darunter; Lage darunter mit Mitgehen), haben die Summe an der Zwergin kräftig nicht um mehr als 4 % gesenkt. Vermutung zum Grund, nicht gemessen: Ein weites Stück über einem engen kann im Bau nicht für 43 Bewegungen zugleich passen, solange jedes an eigenen Knochen hängt.
+1. Enge Lage unter enger Lage nicht zeichnen ist der einzige Schritt mit großem belegtem Hebel (Posten 46 bis 53 % der Summe), aber nur mit der sicheren Maske und dem Loch-Maß als Wächter. Dann bleibt nach heutiger Messung gut ein Drittel dieses Postens weg, nicht alles.
+2. Für den Umhang ist an dieser Figur nichts belegt, das ihn löst: Binden nicht, und ruhende Arme allein auch nicht (Vorlage: es bleiben 1019 und 1802). Das gehört dem Chef bei Frage C gesagt, bevor er zwischen Schlitzen und bewegtem Tuch wählt.
 
 ## Funde (nicht untersucht, nicht behoben)
 
 - Das Gesicht der Zwergin wirkt im Messbild männlich und kahl.
 - Gelbe Flecken an beiden Schultern neben der Kapuze.
-- Schrankdateien tragen tote Formschlüssel statur_schlank.001 und statur_kraeftig.001 (Reste aus der Wachtracht; das Spiel nutzt nur die ohne .001).
+- Die Dateien der Schrankteile tragen tote Formschlüssel statur_schlank.001 und statur_kraeftig.001 (das Spiel nutzt nur die ohne .001).
 
-Quellen: docs/entwurf/emil/logs/<stand>/wanderer_DWARF_w_k.log (mit Bauerntracht), _kweg (ohne), _kloch (Loch-Maß). Stände: alt1_r/fe1_r Kontrolle, _u Lage, _um Mindestabstand, _uw Gewichte, _umw beides, _h/_hw Fläche mit Bauerntracht. Auszählung skripte/klassen.py.
+Geprüft von zwei unabhängigen Prüfern an der Fassung von 11:05 (Zahlen gegen Protokolle, Skript, Loch-Maß, Bilder; offene Frage). Ihre Befunde sind eingearbeitet. Die nachgebesserte Probe und die beiden letzten Zeilen des Loch-Maßes kamen danach und sind von einem dritten Prüfer nachgerechnet (siehe Meldung).
+
+Quellen: docs/entwurf/emil/logs/<stand>/wanderer_DWARF_w_k.log (mit Bauerntracht), _kweg (ohne), alt1 und fe1 _kloch (Loch-Maß, Zeilen PASSLOCH und PASSLOCHMASKE). Stände: alt1_r/fe1_r Kontrolle, _u2 Lage, _um2 Mindestabstand, _uw2 Mitgehen, _umw2 beides, alt1_h2/_hw2 Fläche mit Bauerntracht. Auszählung skripte/klassen.py.

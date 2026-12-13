@@ -13,6 +13,7 @@ import bindung as BD
 EIN, AUS, G = os.environ['EIN'], os.environ['AUS'], os.environ.get('G', 'W')
 VOLK, MODUS, MIND = os.environ.get('VOLK', ''), os.environ.get('MODUS', 'u'), float(os.environ.get('MIND', '-1'))
 STATUR = ['statur_kraeftig', 'statur_schlank']
+FERN = os.environ.get('FERN', '0') == '1'   # 1 = Ecken ohne Lage darunter (weiter als NAH+WEIT von ihr) bleiben wie im Ausgang, dazwischen weich (Pruefer 13.12.: sonst haengt der Saum an den Saumdreiecken des Kettenhemds und verrutscht)
 GEW = os.environ.get('GEW', '0') == '1'   # 1 = Umhang nahe am Kettenhemd bekommt dessen Knochengewichte (geht in der Bewegung mit)
 
 
@@ -38,7 +39,7 @@ def gewichte_mitfuehren(bd, ke, um, ziel):
         t = T[h['tri']]; b = h['bary']
         Wn = b[:, :1] * Wk[t[:, 0]] + b[:, 1:2] * Wk[t[:, 1]] + b[:, 2:] * Wk[t[:, 2]]
         We = gewichte(z, namen)[0]
-        a = np.clip((np.abs(h['off'][:, 2]) - BD.NAH) / max(BD.WEIT, 1e-6), 0, 1)[:, None]
+        a = np.clip(((np.linalg.norm(h['off'], axis=1) if FERN else np.abs(h['off'][:, 2])) - BD.NAH) / max(BD.WEIT, 1e-6), 0, 1)[:, None]
         W = (1 - a) * Wn + a * We
         klein = np.sort(W, axis=1)[:, -4][:, None]   # hoechstens vier Knochen je Ecke
         W = np.where(W >= klein, W, 0.0); W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
@@ -112,8 +113,17 @@ for (n, k), (h, P) in bd.daten.items():
         nah = (np.abs(z) < BD.NAH) & (z < MIND)
         z[nah] = MIND
         print('UMHANG AUSSEN Mindestabstand %.1f cm an %d Ecken' % (100 * MIND, int(nah.sum())))
+def fern(o, k, vorher, neu):
+    if not FERN: return neu
+    a = np.clip((np.linalg.norm(bd.daten[(o.name, None)][0]['off'], axis=1) - BD.NAH) / max(BD.WEIT, 1e-6), 0, 1)[:, None]
+    return vorher + (1 - a) * (neu - vorher)
+
+
 if not VOLK:
     bd.anwenden(BD.Koerper(ke), formen_dazu=STATUR)
+    for o in um:
+        for k in [None] + STATUR:
+            if (o.name, k) in alt: BD._setze(o, fern(o, k, alt[(o.name, k)], BD._co(o, k)), k)
     for o in um:
         for k in [None] + STATUR:
             if (o.name, k) in alt: print('UMHANG AUSSEN %s %s: gegen vorher im Mittel %.1f mm, hoechstens %.1f mm' % (o.name, k, 1000 * float(np.linalg.norm(BD._co(o, k) - alt[(o.name, k)], axis=1).mean()), 1000 * float(np.linalg.norm(BD._co(o, k) - alt[(o.name, k)], axis=1).max())))
@@ -130,7 +140,7 @@ else:
     for o, z in zip(um, uv):
         if len(o.data.vertices) != len(z.data.vertices): raise SystemExit('UMHANG AUSSEN FEHLER andere Eckenzahl %s %s' % (o.name, z.name))
         for k in [None] + STATUR:
-            neu = BD._co(o, k); vorher = BD._co(z, k)
+            vorher = BD._co(z, k); neu = fern(o, k, vorher, BD._co(o, k))
             print('UMHANG AUSSEN %s %s: gegen vorher im Mittel %.1f mm, hoechstens %.1f mm' % (z.name, k, 1000 * float(np.linalg.norm(neu - vorher, axis=1).mean()), 1000 * float(np.linalg.norm(neu - vorher, axis=1).max())))
             BD._setze(z, neu, k)
     if GEW: gewichte_mitfuehren(bd, kv, um, uv)
