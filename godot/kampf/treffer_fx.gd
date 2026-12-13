@@ -222,6 +222,34 @@ static func _daempfe(name: String, fx: Node, e: Dictionary) -> void:
 		if (n is Light3D and not bool(e.get("lichter", true))) or String(n.name) in weg:
 			n.get_parent().remove_child(n)
 			n.free()
+	# 438a Teil 2 (Sokrates 13.12., 08:30: das Blut des Bisses „wie eine flache, glatte rote Fläche … nicht wie Spritzer“): je Teil des
+	# Effekts (Name des Knotens) Zahl, Dauer, Tempo, Streuung, Größe der Teilchen und Maße des Vierecks aus den Daten (fx.effekte „teile“)
+	var teile: Dictionary = e.get("teile", {})
+	for p in fx.find_children("*", "GPUParticles3D", true, false):
+		var T: Dictionary = teile.get(String(p.name), {})
+		if T.is_empty():
+			continue
+		var gp := p as GPUParticles3D
+		if T.has("anzahl"):
+			gp.amount = int(T["anzahl"])
+		if T.has("dauer_s"):
+			gp.lifetime = float(T["dauer_s"])
+		if T.has("masse") and gp.draw_pass_1 is QuadMesh:
+			gp.draw_pass_1 = _kopie(name + "|netz", gp.draw_pass_1, func(r: Resource) -> void:
+				(r as QuadMesh).size = Vector2(float(T["masse"][0]), float(T["masse"][1])))
+		if gp.process_material is ParticleProcessMaterial:
+			gp.process_material = _kopie(name + "|teil", gp.process_material, func(r: Resource) -> void:
+				var pm := r as ParticleProcessMaterial
+				if T.has("tempo"):
+					pm.initial_velocity_min = float(T["tempo"][0])
+					pm.initial_velocity_max = float(T["tempo"][1])
+				if T.has("streuung_grad"):
+					pm.spread = float(T["streuung_grad"])
+				if T.has("groesse"):
+					pm.scale_min = float(T["groesse"][0])
+					pm.scale_max = float(T["groesse"][1])
+				if T.has("fall"):
+					pm.gravity = Vector3(0.0, -float(T["fall"]), 0.0))
 	var glanz := float(e.get("glanz", 1.0))
 	var grau := float(e.get("grau", 0.0))
 	var hell := float(e.get("hell", 1.0))
