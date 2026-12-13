@@ -2030,6 +2030,13 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false
 			# Film 28 (Bild 1502: nach oben sprühte das Blut Grimmzahn über das Gesicht): es sprüht vom Maul weg, nach oben, wenn der
 			# Kopf des Beißers tiefer ist als der des Gebissenen (Wolf), sonst nach unten (Grimmzahn beißt von oben)
 			var auf := 1.0 if af.head().y <= tf.head().y else -1.0
+			# Film 28 (zwei Prüfer, Bild 1176: das Blut lag über dem Kopf des Wolfs und las sich als Treffer des Helden, die Menge wie
+			# ein voller Biss; Sokrates 13.12., 02:28: „das Blut spritzt zum Helden hin“): beißt der Kleinere, spritzt es mehr vom
+			# Angreifer weg (blut_hoch_klein), der Streifer blutet weniger (blut_streif_anteil)
+			if auf > 0.0:
+				hoch = float(Figur.sturz_regel.get("blut_hoch_klein", hoch))
+			if streif:
+				hoehe *= float(Figur.sturz_regel.get("blut_streif_anteil", 1.0))
 			var fx := TrefferFx.zeige(bb, self, ort, hoehe, (-Vector3.UP * hoch * auf - richt * (1.0 - hoch)).normalized())     # der Effekt sprüht gegen seine Blickrichtung (Film 27: mit +UP hing das Blut als Band nach unten)
 			if fx != null:
 				_folge(fx, (tf.model if tf.model != null else tf) as Node3D, float(Figur.sturz_regel.get("blut_folgt_s", 0.0)))

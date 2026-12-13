@@ -689,6 +689,12 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		var steil := float(V.get("schild_steil_grad", 0.0))
 		namen = reihe.filter(func(n: String) -> bool: return schild_neigung(wehr[n]) >= steil) \
 				+ reihe.filter(func(n: String) -> bool: return schild_neigung(wehr[n]) < steil)
+		# 438a Teil 2 (Film 28, zwei Prüfer; Sokrates 13.12., 02:28: „tiefe Abwehr gegen kleine Beißer. Schild vor dem Leib, Schwerthand
+		# zur Seite“): gegen einen Beißer, der kleiner ist als das Ziel, zuerst die Abwehrbewegungen, deren Schild auf seiner Höhe steht
+		# und deren Waffe nicht vor dem Schild liegt; sonst lag die Schwertfaust auf dem Kopf des Wolfs (SS_ParryLeft)
+		if f.hoehe < t.hoehe and _beisst(f):
+			namen = namen.filter(func(n: String) -> bool: return wehr_tief(wehr[n], f.hoehe)) \
+					+ namen.filter(func(n: String) -> bool: return not wehr_tief(wehr[n], f.hoehe))
 		ab = 0
 	# 438a (Chef 11.12., 10:56: „abwehren kann er mit Schild oder Waffen“, oder er weicht aus): die Regel rechnet den besten der drei
 	# Werte (BrsKampf.held_abwehr); danach fängt beim Fehlschlag der Schild oder die Waffe, oder das Ziel weicht aus (keine Abwehrbewegung)
@@ -847,6 +853,31 @@ func _stoesst(f: Figur) -> bool:
 		if bool(f.form["angriffe"][hn].get("biss", false)):
 			return true
 	return false
+
+
+func _beisst(f: Figur) -> bool:
+	for hn: String in (f.form.get("angriffe", {}) as Dictionary):
+		if bool(f.form["angriffe"][hn].get("biss", false)):
+			return true
+	return false
+
+
+## 438a Teil 2: steht der Schild der Haltung [halt] auf der Höhe eines Beißers der Höhe [hoch] (Unterkante nicht darüber) und liegt
+## die Waffe nicht vor dem Schild (vorn = +x der Messung)? Ohne Schild oder Waffe: nein
+static func wehr_tief(halt: Dictionary, hoch: float) -> bool:
+	var s: Array = halt.get("schild", [])
+	var w: Array = halt.get("waffe", [])
+	if s.is_empty() or w.is_empty():
+		return false
+	var unten := INF
+	var vorn_s := 0.0
+	for c: Array in s:
+		unten = minf(unten, minf(float(c[2]), float(c[5])))
+		vorn_s += 0.5 * (float(c[0]) + float(c[3])) / s.size()
+	var vorn_w := -INF
+	for c: Array in w:
+		vorn_w = maxf(vorn_w, maxf(float(c[0]), float(c[3])))
+	return unten <= hoch and vorn_w <= vorn_s
 
 
 ## 438a: reihum durch die Abwehrbewegungen je Ziel (vorstoss)
