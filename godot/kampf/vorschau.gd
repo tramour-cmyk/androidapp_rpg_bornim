@@ -124,7 +124,7 @@ func knopf(f, reach: Array) -> String:
 
 ## ein Tipp auf das Ziel [mk] mit dem Plan [p]: steht schon dessen Vorschau, löst er aus (zweiter Tipp), sonst stellt er sie
 func tipp(f, p: Dictionary, mk: String) -> bool:
-	if steht() and marke == mk and (mk != "platz" or _gleicher_platz(p)):
+	if steht() and marke == mk and mk != "flucht" and (mk != "platz" or _gleicher_platz(p)):     # Auftrag: der zweite Tipp löst nur bei Gegner oder Platz aus
 		if reicht():
 			bestaetigen(f)
 		return true
@@ -133,13 +133,9 @@ func tipp(f, p: Dictionary, mk: String) -> bool:
 
 
 ## (6) eine Handlung der Knopfzeile (Reaktion, Decken, Können, Tasche, Wechsel; Auftrag: „ob auf Gegner, Platz oder Handlung“) als
-## Vorschau mit ihrem Namen [name]; [o] ist der Befehl wie bisher. Ein zweiter Tipp auf dieselbe Handlung oder „Bestätigen“ löst aus
+## Vorschau mit ihrem Namen [name]; [o] ist der Befehl wie bisher. Ausgelöst wird nur mit „Bestätigen“
 func handlung(f, o: Array, name: String) -> void:
-	var mk := "h:" + var_to_str(o)
-	if steht() and marke == mk:
-		if reicht():
-			bestaetigen(f)
-		return
+	var mk := "h:" + var_to_str(o)     # Auftrag: der zweite Tipp löst nur bei Gegner oder Platz aus; eine Handlung löst „Bestätigen“ aus
 	plan = {"order": o, "name": name}
 	marke = mk
 	r = _handlung_r(f, o)

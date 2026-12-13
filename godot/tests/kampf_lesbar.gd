@@ -125,7 +125,7 @@ func _lauf() -> void:
 				if (K.ziffer_rects[i] as Rect2).intersects(K.ziffer_rects[j]): ueber += 1
 		_pruef(ueber == 0 and K.ziffer_rects.size() >= 2, "Ziffern von %d Figuren überlappen sich nicht (%d Überlappungen)" % [K.ziffer_rects.size(), ueber])
 		var tzf: String = K.tip_an(K.ziffer_rects[0].get_center()) if not K.ziffer_rects.is_empty() else ""
-		_pruef(tzf == "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner antippst.", "langer Druck Ziffern (%d Felder): %s" % [K.ziffer_rects.size(), tzf])
+		_pruef(tzf == "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner angreifst.", "langer Druck Ziffern (%d Felder): %s" % [K.ziffer_rects.size(), tzf])
 		if tzf != "":
 			kf.ui.show_tip(tzf)
 			await _warte(3)

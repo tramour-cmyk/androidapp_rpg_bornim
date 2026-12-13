@@ -370,17 +370,27 @@ func _handlung() -> void:
 	kb.vs.handlung(h, ["guard"], "Decken")
 	if gegenprobe:
 		kb.vs.bestaetigen(h)     # Gegenprobe: schon der erste Tipp löst aus
-	var erst := ort.befehle.size()
 	var steht: bool = kb.vs.steht()
-	kb.vs.handlung(h, ["guard"], "Decken")
+	kb.vs.handlung(h, ["guard"], "Decken")     # der zweite Tipp auf eine Handlung löst nicht aus (Auftrag: nur Gegner oder Platz)
+	var erst := ort.befehle.size()
+	kb.vs.knopf(h, [])
 	ok("Handlung erst Vorschau", erst == 0 and steht and ort.befehle.size() == 1 and ort.befehle[0] == ["guard"],
-		"nach dem ersten Tipp %d Befehle (Soll 0, Vorschau %s), nach dem zweiten %s (Soll [guard])" % [erst, steht, ort.befehle])
+		"nach zwei Tipps %d Befehle (Soll 0, Vorschau %s), nach Bestätigen %s (Soll [guard])" % [erst, steht, ort.befehle])
+	kb.vs.leeren()
+	var n1 := ort.befehle.size()
+	kb.vs.tipp(h, {"tun": Kerbe.FLIEHEN}, "flucht")
+	if gegenprobe:
+		kb.vs.bestaetigen(h)     # Gegenprobe: Flucht ohne Bestätigen-Knopf
+	kb.vs.tipp(h, {"tun": Kerbe.FLIEHEN}, "flucht")
+	ok("Flucht nur mit Bestätigen", ort.befehle.size() - n1 == 0 and kb.vs.marke == "flucht",
+		"nach zwei Tipps auf Flucht %d neue Befehle (Soll 0), Vorschau %s" % [ort.befehle.size() - n1, kb.vs.marke])
+	kb.vs.leeren()
 	h.gl.trank_genommen = true
 	var n0 := ort.befehle.size()
 	kb.vs.handlung(h, ["drink", "potion", "hero"], "Trank")
 	var reicht: bool = kb.vs.reicht()
+	kb.vs.handlung(h, ["drink", "potion", "hero"], "Trank")
 	if gegenprobe:
 		kb.vs.r["reicht"] = true     # Gegenprobe: ohne Sperre
-	kb.vs.handlung(h, ["drink", "potion", "hero"], "Trank")
 	kb.vs.knopf(h, [])
 	ok("Handlung reicht nicht gesperrt", not reicht and ort.befehle.size() - n0 == 0, "reicht %s (Soll nein), neue Befehle %d (Soll 0)" % [reicht, ort.befehle.size() - n0])

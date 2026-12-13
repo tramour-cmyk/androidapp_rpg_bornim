@@ -110,11 +110,11 @@ Die Ansage zeigt nicht immer alles. Vier Stufen:
 
 ## 7. Bedienung (Hochformat)
 
-1. **Ein Tipp auf den Gegner** = Weg und Tun; die übrigen Kerben gehen in die vorgeschlagene Haltung: nah Gegenschlag, fern Wachschuss, gegen einen angesagten großen Schlag **oder einen Gegner, der aus fern schießt** (Chef 01.12., 11:42), Wehr (930.5: gegen Wolf mit Späher war Gegenschlag der falsche Vorschlag, Kräutersammler 42 statt 66 Siege je 100 mit Wehr). Wer nichts plant, spielt wie heute mit einem Tipp.
+1. **Ein Tipp auf den Gegner** = Weg und Tun; die übrigen Kerben gehen in die vorgeschlagene Haltung: nah Gegenschlag, fern Wachschuss, gegen einen angesagten großen Schlag **oder einen Gegner, der aus fern schießt** (Chef 01.12., 11:42), Wehr (930.5: gegen Wolf mit Späher war Gegenschlag der falsche Vorschlag, Kräutersammler 42 statt 66 Siege je 100 mit Wehr). Wer nichts plant, spielt wie heute mit einem Tipp. *Ersetzt durch (6) (Chef 13.12., 22:09 „Ja zu deiner Nummer 2 zur Vorschau bei jedem Tipp“): ein Tipp auf Gegner, Platz oder Handlung zeigt nur die Vorschau (Kosten in Kerben, Rest, Chance, Weg); ausgelöst wird mit „Bestätigen“ (der frühere Knopf „Angriff“) oder einem zweiten Tipp auf denselben Gegner oder Platz.*
 2. **Zweiter Tipp** (auf den Helden oder lang drücken): drei Symbole am Daumen (Gegenschlag oder Wachschuss, Wehr, Vertiefen), der Vorschlag vorgewählt; je Tipp auf ein Symbol wandert eine Kerbe dorthin.
 3. **Vorschau** vor dem Bestätigen: Ziffern „1“, „2“ über den Figuren in Schlagfolge.
 4. **Immer sichtbar:** großer Schlag (goldener Rahmen), „lauert“ (Speerspitze); Kerben des Gegners nur auf Stufe 3 und beim Antippen.
-5. Knopfzeilen heute (`kampf_ui.gd` 951–990): Angriff, Können, Tasche, Wechsel bleiben; **Abwehr wird Haltung**; Flucht, Auto bleiben.
+5. Knopfzeilen heute (`kampf_ui.gd` 951–990; *seit (6) heißt „Angriff“ im Kerbensystem „Bestätigen“*): Angriff, Können, Tasche, Wechsel bleiben; **Abwehr wird Haltung**; Flucht, Auto bleiben.
 6. **Held Auto** spielt mit dem Vorschlag aus 1; Söldner Auto ebenso.
 
 ## 8. Bild und Klang

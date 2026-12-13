@@ -299,6 +299,9 @@ func _scene_input(ev) -> void:
 	var p: Vector2 = ev.position
 	if kerbe != null:
 		kerbe.gedrueckt(p)
+	if kerbe != null and (dice_rect.has_point(p) or karte_rect.has_point(p) or tempo_rect.has_point(p) or lose_rect.has_point(p) \
+			or win_rect.has_point(p) or mess_rects.any(func(x: Rect2) -> bool: return x.has_point(p))):
+		kerbe.druck_t0 = 0     # (6) ein Schalter ist kein Tipp in die Szene: das Loslassen stellt keine Vorschau und nimmt keine weg
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
 	elif karte_rect.has_point(p) and kerbe != null:     # (6) Draufsicht auf und zu

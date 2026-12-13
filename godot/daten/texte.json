@@ -989,8 +989,8 @@
       "marke": "1267.tip.kerben (geändert, Chef 08.12., 17:17)"
     },
     "tip.ziffern": {
-      "de": "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner antippst.",
-      "en": "This is the order in which everyone strikes if you tap a foe now.",
+      "de": "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner angreifst.",
+      "en": "This is the order in which everyone strikes if you attack a foe now.",
       "marke": "1267.tip.ziffern"
     },
     "tip.vertiefen": {
