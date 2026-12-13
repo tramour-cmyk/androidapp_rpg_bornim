@@ -17,6 +17,8 @@ var fest_g := 0.0       # Anteil, weich ein und aus
 var fest_je_s := 3.0    # regeln/sturz.json kampf_ruhe
 ## „geduckt und lauernd“ (Sokrates 13.12., 13:07): mit [fest] senkt der Hals den Kopf um so viele Grad (sturz.json kampf_ruhe)
 var tief_grad := 0.0
+var tief_jetzt := 0.0
+const TIEF_GRAD_JE_S := 30.0     # weich, nie in einem Bild
 
 
 func _process_modification_with_delta(delta: float) -> void:
@@ -41,7 +43,8 @@ func _process_modification_with_delta(delta: float) -> void:
 				dreh -= rad_to_deg(v.signed_angle_to(dv.normalized(), up)) * fest_g
 	dreh = clampf(dreh, -MAX_DEG, MAX_DEG)
 	turned = dreh
-	var tief := tief_grad * fest_g
+	tief_jetzt = move_toward(tief_jetzt, tief_grad * fest_g, TIEF_GRAD_JE_S * maxf(delta, 1.0 / 60.0))
+	var tief := tief_jetzt
 	if absf(dreh) < 0.1 and absf(tief) < 0.1:
 		return
 	var hb := sk.find_bone("hals")

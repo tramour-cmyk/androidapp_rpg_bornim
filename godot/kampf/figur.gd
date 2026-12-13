@@ -1540,7 +1540,8 @@ func _process(_dt: float) -> void:
 	if neck:
 		var kr: Dictionary = sturz_regel.get("kampf_ruhe", {})
 		neck.fest = anim != null and not down and _steht_ruhig(String(anim.current_animation)) and _kampf_ruhe()
-		neck.tief_grad = float(kr.get("kopf_tief_grad", 0.0))
+		# nur in der Grundhaltung: mit dem Knurren zusammen hing die Nase am Boden (Film 37, Prüfer A: „Schnüffeln“, 858–906)
+		neck.tief_grad = float(kr.get("kopf_tief_grad", 0.0)) if anim != null and String(anim.current_animation) in RUHE else 0.0
 		neck.fest_je_s = float(kr.get("kopf_fest_je_s", 3.0))
 	if klinge_tief != null:
 		klinge_tief.ziel = _klinge_ziel()
