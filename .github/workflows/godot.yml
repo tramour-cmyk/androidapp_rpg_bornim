@@ -663,8 +663,10 @@ jobs:
           fi
       # 1113 (Diogenes D191.3): je Block bleiben die neuesten 3 Zweige und der eigene, alte Zwischenzweige bau/teil/* gehen weg;
       # nur der Bauserver darf im Kaufrepo löschen. Misslingt es, wird der Schritt rot, der Bau geht weiter
+      # Cäsar 13.12. (Chef 13:04 „1 ja, 2 ja“): aufgeräumt wird nur im Lauf auf main; dort bleibt die eigene Kennung immer stehen.
+      # Läufe auf Zweigen löschen nichts mehr; sie verdrängten am 13.12. die Zweige von main (Lauf 49076773789)
       - name: Kauf-Cache aufraeumen (1113)
-        if: env.KAUF_ALLES == 'bauen' && matrix.teil == 'apk'
+        if: env.KAUF_ALLES == 'bauen' && matrix.teil == 'apk' && github.ref == 'refs/heads/main'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.KAUF_TOKEN }}
