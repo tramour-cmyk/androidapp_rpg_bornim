@@ -1,6 +1,6 @@
 # Kerbensystem: Kampfregeln zum Bauen (930)
 
-**Regel: siehe** `docs/regeln/raum-flucht.md` (Raum und Flucht) und die Regelseite der Ebene `docs/entwurf/2188-regelseite.md` (kommt nach `docs/regeln/`). Wo eine Regelseite dasselbe regelt, gilt die Regelseite (Chef 13.12., 21:52 „2 ja“, `docs/LEITFADEN.md` 8).
+**Regel: siehe** `docs/regeln/raum-flucht.md` (Raum und Flucht) und die Regelseite der Ebene `docs/regeln/2188-regelseite.md`. Wo eine Regelseite dasselbe regelt, gilt die Regelseite (Chef 13.12., 21:52 „2 ja“, `docs/LEITFADEN.md` 8).
 
 **Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (entschieden 11:42) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
 

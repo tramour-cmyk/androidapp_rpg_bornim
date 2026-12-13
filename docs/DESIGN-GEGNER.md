@@ -1,6 +1,6 @@
 # Gegnerverhalten (Regelblatt 1589.1)
 
-**Regel: siehe** `docs/regeln/raum-flucht.md` (Raum und Flucht) und die Regelseite der Ebene `docs/entwurf/2188-regelseite.md` (kommt nach `docs/regeln/`). Wo eine Regelseite dasselbe regelt, gilt die Regelseite (Chef 13.12., 21:52 „2 ja“, `docs/LEITFADEN.md` 8).
+**Regel: siehe** `docs/regeln/raum-flucht.md` (Raum und Flucht) und die Regelseite der Ebene `docs/regeln/2188-regelseite.md`. Wo eine Regelseite dasselbe regelt, gilt die Regelseite (Chef 13.12., 21:52 „2 ja“, `docs/LEITFADEN.md` 8).
 
 **Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (entschieden 11:42) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
 
@@ -154,7 +154,7 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 
 **Schussbahn mit Höhe** (Chef 12:19: „Ja, so machen.“; Anlass 12:08 „so ein langer Elf schießt über einen Halbling oder Zwerg drüber“): Jede Form trägt eine Höhe. Ein Schuss geht über eine deutlich kleinere Figur hinweg (Elf über Zwerg, Hügelvolk, Wolf, Ratte; Krogg über Goblins); wer überschossen wird, gibt keine Deckung. Sonst nicht durch eigene Leute: Seitschritt oder anderes Ziel. Für Helden wie Gegner. Ersetzt im Kopf von `regeln/arena.gd` „Schüsse gehen über Wesen hinweg“.
 
-**Figurenkatalog** (Chef 12:30, Frage: „kommt das dann mit in den Figurenkatalog rein?“; Antwort Sokrates 12:33 ja, Billigung mit der Regelseite): je Figur ihr 2D-Objekt im Katalog 649 (Umriss von oben, Höhe, Blickrichtung mit Sichtfeld, Kopfdrehung kostet eine Handlung, jeder Angriff mit Form: Linie oder Bogen von–bis, Treffer am Anfang oder Ende), Draufsicht-Bild je Figur mit eingezeichneten Angriffen; die Ebene liest nur dort. Regelseite: `docs/entwurf/2188-regelseite.md`.
+**Figurenkatalog** (Chef 12:30, Frage: „kommt das dann mit in den Figurenkatalog rein?“; Antwort Sokrates 12:33 ja, Billigung mit der Regelseite): je Figur ihr 2D-Objekt im Katalog 649 (Umriss von oben, Höhe, Blickrichtung mit Sichtfeld, Kopfdrehung kostet eine Handlung, jeder Angriff mit Form: Linie oder Bogen von–bis, Treffer am Anfang oder Ende), Draufsicht-Bild je Figur mit eingezeichneten Angriffen; die Ebene liest nur dort. Regelseite: `docs/regeln/2188-regelseite.md`.
 
 **Später** (eigene Vorgänge nach Schritt 4): Deckung hinter Fels und Baum, Flanke und Rücken, freier Schlag beim Vorbeilaufen, Bodenkosten, Sichtlinie, Flächenangriffe. *Freier Schlag beim Vorbeifliehen ist jetzt Muss-Punkt (5a), für beide Seiten, offen (Chef 13.12., 16:39: „… das gilt für beide Seiten. Auch wenn der Held direkt vorbeiflieht an den Monstern, dann kriegen die auch noch einen Freischlag.“; `PROJEKTPLAN.md` 2.3).*
 

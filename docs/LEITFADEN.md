@@ -94,7 +94,7 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 |---|---|
 | `CLAUDE.md` | Sockel |
 | `docs/LEITFADEN.md` | diese Datei: wer entscheidet, wie gearbeitet wird |
-| `docs/regeln/` | gebilligte Regelseiten, die gültige Quelle je Regel: `regeln/raum-flucht.md` (Raum und Flucht). Die Regelseite der Ebene `entwurf/2188-regelseite.md` kommt nach dem Merge von Ärgers Zweig hierher, bis dahin steht sie dort (Chef 13.12., 21:52 „1 ja“ auf Sokrates 21:50) |
+| `docs/regeln/` | gebilligte Regelseiten, die gültige Quelle je Regel: `regeln/raum-flucht.md` (Raum und Flucht), `regeln/2188-regelseite.md` (Regelseite der Ebene, hier seit 13.12. nach dem Merge von Ärgers Zweig; Chef 13.12., 21:52 „1 ja“ auf Sokrates 21:50) |
 | `docs/PROJEKTPLAN.md` | Stand, Abnahmeliste Kapitel 1, was offen ist; er soll nur noch den Stand führen und für Regeln auf `docs/regeln/` verweisen (Chef 13.12., 21:52; Umbau offen) |
 | `docs/DESIGN-LEITBILD.md` | wie das Spiel im Ganzen sein soll; gilt bei Widerspruch |
 | `docs/DESIGN-STIL.md` | Bild, Klang, Oberfläche, Signatur |
