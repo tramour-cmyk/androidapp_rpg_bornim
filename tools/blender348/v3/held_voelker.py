@@ -175,12 +175,12 @@ def _ork_bezug_vor(netze, alle, hk):
     ref = sorted([o for o in netze if hk.bezug(o)], key=lambda o: o.name.split('.')[0])
     kleid = [o for o in netze if o.type == 'MESH' and not hk.ist_koerper_netz(o) and o.name != 'VolkProbe']
     kopien = []
-    for o in ref:
-        c = o.copy(); c.data = o.data.copy(); c.name = 'BezugKopie_' + o.name.split('.')[0]
+    for i, o in enumerate(ref):   # Name ohne „Regular“/„Leib_“: sonst gilt die Kopie als Koerper und faellt in auf_superheld weg
+        c = o.copy(); c.data = o.data.copy(); c.name = 'BezugKopie_%02d' % i
         c.data.materials.clear()
         bpy.context.scene.collection.objects.link(c)
         kopien.append(c)
-    ORK_BD[:] = [BD.Bindung(ref, kleid), kopien]
+    ORK_BD[:] = [BD.Bindung(ref, kleid), sorted(kopien, key=lambda o: o.name.split('.')[0])]
     return netze + kopien, alle + kopien
 
 
@@ -316,7 +316,8 @@ def baue(volk, k, g, e, hk, ziel):
     if bd is not None:   # Dora 13.12.: Kleid aus der Bindung auf den fertigen Volkskoerper
         import bindung as BD
         if ORK_BD:   # Ork: Form des Bezugs = die auf den Superhelden gelegte Kopie des Menschenkoerpers
-            kv = BD.Koerper(ORK_BD[1]); bd.anwenden(kv)
+            kv = BD.Koerper(sorted(ORK_BD[1], key=lambda o: o.name.split('.')[0])); bd.anwenden(kv)
+            if k.startswith(hk.SCHRANK_BEZUG + '_'): kv.speichern(os.path.join(ziel, 'bezug_%s_%s.npz' % (KENNUNG[volk], g)))
             for o in ORK_BD[1]:
                 for lst in (netze, alle):
                     if o in lst: lst.remove(o)

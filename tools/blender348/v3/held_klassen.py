@@ -1372,7 +1372,7 @@ def schrank_binden(arm, teile, g):
 def schrank_voelker(bd, teile, info, g):
     import held_voelker as HV
     import bindung as BD
-    for kv in [HV.KENNUNG[v] for v in VOELKER if v != 'ork']:
+    for kv in [HV.KENNUNG[v] for v in VOELKER if v != 'ork' or HV.ORK_BINDUNG]:
         p = os.path.join(ZIEL, 'held_%s_%s_%s.glb' % (kv, SCHRANK_BEZUG, g))
         pb = os.path.join(ZIEL, 'bezug_%s_%s.npz' % (kv, g))
         if not os.path.exists(p) or not os.path.exists(pb): print('BINDUNG SCHRANK ohne Volk', p, pb); continue
