@@ -786,8 +786,8 @@ def vergleich():
         print('KAUF-CACHE nah', n, flush=True)
     for n in anders:
         print('KAUF-CACHE weicht ab', n, flush=True)
-    print('KAUF-CACHE Gegenprobe', gesamt, 'Dateien,', len(nah), 'nah (Zahlen in Toleranz),', len(anders), 'abweichend',
-          '(%s), Prozessor %s' % (', '.join(geprueft) or 'kein Block', prozessor()), flush=True)
+    print('KAUF-CACHE Gegenprobe', gesamt, 'Dateien,', len(anders), 'abweichend', '(%s);' % (', '.join(geprueft) or 'kein Block'),
+          len(nah), 'nah (Zahlen in Toleranz), Prozessor', prozessor(), flush=True)
     return 1 if anders else 0
 
 

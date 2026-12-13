@@ -629,7 +629,7 @@ def baue(haut_name):
     bpy.ops.export_scene.gltf(filepath=pfad, export_format='GLB', use_selection=True, export_animations=True, export_skins=True,
                               export_animation_mode='NLA_TRACKS', export_yup=True, export_apply=False,
                               export_image_format='JPEG', export_jpeg_quality=88)
-    INFO['sekunden_bau'] = round(time.time() - T0, 1)
+    print('SEKUNDEN_BAU', round(time.time() - T0, 1))   # Cäsar 13.12.: Bauzeit ins Log, nicht in die Datei (Gegenprobe Lauf 49041736463)
     print('GLB %s %d Bytes' % (pfad, os.path.getsize(pfad)))
     return INFO
 

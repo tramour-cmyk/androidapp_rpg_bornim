@@ -691,7 +691,7 @@ def baue(kit_name):
                               export_image_format='JPEG', export_jpeg_quality=88, export_vertex_color='ACTIVE',
                               export_optimize_animation_keep_anim_object=True, export_optimize_animation_keep_anim_armature=True,
                               export_all_vertex_colors=False)
-    INFO['sekunden_bau'] = round(time.time() - T0, 1)
+    print('SEKUNDEN_BAU', round(time.time() - T0, 1))   # Cäsar 13.12.: Bauzeit ins Log, nicht in die Datei (Gegenprobe Lauf 49041736463)
     print('GLB %s %d Bytes' % (pfad, os.path.getsize(pfad)))
     return INFO
 

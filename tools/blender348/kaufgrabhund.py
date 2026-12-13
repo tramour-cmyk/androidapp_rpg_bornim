@@ -746,7 +746,7 @@ def baue(haut_name):
                               export_animation_mode='NLA_TRACKS', export_yup=True, export_apply=False,
                               export_image_format='AUTO',
                               export_optimize_animation_keep_anim_object=True, export_optimize_animation_keep_anim_armature=True)
-    INFO['sekunden_bau'] = round(time.time() - T0, 1)
+    print('SEKUNDEN_BAU', round(time.time() - T0, 1))   # Cäsar 13.12.: Bauzeit ins Log, nicht in die Datei (Gegenprobe Lauf 49041736463)
     print('GLB %s %d Bytes' % (pfad, os.path.getsize(pfad)))
     return INFO
 
