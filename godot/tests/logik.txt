@@ -196,6 +196,7 @@ kerbe_regeln
 ebene_faden_2188
 kerbe_arena_2152
 zurueck_raum
+weg_raum
 kampf_lesbar
 kerbe_bedienung_9307
 film_kerbe_9307
@@ -227,3 +228,4 @@ tragkraft_29
 abnutzung_35
 reparatur_35
 markt_saetze_43
+uvkugel_wache

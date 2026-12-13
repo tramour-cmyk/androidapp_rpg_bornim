@@ -1774,8 +1774,47 @@ var flieht := false     # 717: nur auf der Flucht zeigt ein Gegner dem Helden de
 func flee_off(away: Vector3) -> void:
 	announce(null)
 	flieht = true
+	# Raum und Flucht Schritt 3 (Chef 11.12., 08:26: die Ebene rechnet, das Bild zeigt nur): hat die Ebene den Fluchtweg gerechnet
+	# (kampfort.gd flucht_pfad: um Hindernisse, durch den Ausgang), läuft er ihn und in der letzten Richtung weiter aus dem Bild
+	var pfad: Array = kampfort.flucht_pfad.get(fighter.id, []) if kampfort != null else []
+	if not pfad.is_empty() and weg.has("Rennen") and not down:
+		_flucht_laufen(pfad)
+		return
 	glide_to(home + away * 9.0)
 	get_tree().create_timer(3.0).timeout.connect(func(): visible = false)
+
+
+const FLUCHT_AUS_M := 9.0     # so weit hinter dem Ausgang läuft er weiter, dann ist er fort (wie bisher 9 m)
+const FLUCHT_ECKE_M := 0.05     # Rechengenauigkeit: kürzere Stücke zählen nicht
+func _flucht_laufen(pfad: Array) -> void:
+	var pts: Array[Vector3] = [position]
+	for q: Vector3 in pfad:
+		if Vector2(q.x - pts[-1].x, q.z - pts[-1].z).length() > FLUCHT_ECKE_M:
+			pts.append(Vector3(q.x, position.y, q.z))
+	if pts.size() < 2:
+		pts.append(position + Vector3(0.0, 0.0, -1.0))
+	var aus := pts[-1] - pts[-2]
+	pts.append(pts[-1] + aus.normalized() * FLUCHT_AUS_M)
+	var lang: Array[float] = [0.0]
+	for i in range(1, pts.size()):
+		lang.append(lang[-1] + pts[i].distance_to(pts[i - 1]))
+	_dreh_ab()
+	if tween:
+		tween.kill()
+	tween = create_tween()
+	var d0 := pts[1] - pts[0]
+	_turn(tween, atan2(d0.x, d0.z), false)
+	tween.tween_callback(func() -> void: _play("Rennen", 0.15))
+	var dauer := lang[-1] / maxf(_mps("Rennen"), 0.05)
+	tween.tween_method(func(s: float) -> void:
+		var i := 1
+		while i < pts.size() - 1 and lang[i] < s:
+			i += 1
+		var d := pts[i] - pts[i - 1]
+		position = pts[i - 1] + d * clampf((s - lang[i - 1]) / maxf(lang[i] - lang[i - 1], 0.001), 0.0, 1.0)
+		rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), 0.2), 0.0, lang[-1], dauer)
+	tween.tween_callback(func() -> void: visible = false)
+	home = pts[-1]
 
 
 ## 438 (Chef 31.10., 23:31, Film 403: die Wölfe „wie als ob sie wieder gleiten würden“; Messung tests/wolf_mess_438.gd): der Rumpf

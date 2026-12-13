@@ -91,6 +91,11 @@ jobs:
       TEIL: ${{ matrix.teil }}
       TEILE: "4"   # Zahl der Testteile in matrix.teil
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json   # 1290: Bilder und Filme im Renderer des Handys (mobile, Vulkan in Software)
+      # Cäsar 13.12. (Prozessor-Probe cpu-probe.yml): OpenBLAS in numpy wählt je Prozessor andere Rechenkerne (AVX-512 oder AVX2); dann
+      # weichen Gewichte in rig.py an der letzten Stelle ab, und der Held je Klasse baut andere Ecken (bis 0,39 m). Fest: Haswell, ein
+      # Faden; sechs Jobs auf vier Prozessoren bauten so gleich. Gilt auch am Rechner (bau_am_rechner.py liest es hier) und in der Kennung
+      OPENBLAS_CORETYPE: Haswell
+      OPENBLAS_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v5
       # Java nur fuer den Android-Export (keytool, apksigner), nicht mehr fuer core (870.9)
@@ -264,6 +269,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 > /dev/null
           [ -x bl/bin/python ] || { rm -rf bl; python -m venv bl && bl/bin/pip -q install bpy==5.2.3 numpy==2.5.5 pillow==13.0.0; }
           python3 -I tools/blender348/kaufquelle_test.py > /dev/null || python3 -I tools/blender348/kaufquelle_test.py   # 980: von doppelten Kaufdateien nur Binär-FBX (Spinne, Lauf 43051633587)
+          # Cäsar 12.12. (Teil B): Blender-Probe UV-Kugeln, zwei Prozesse, uvkugel.py muss gleich bauen; meldet nur, sperrt nicht
+          for i in a b; do bl/bin/python -I tools/blender348/uvkugel_probe.py > $RUNNER_TEMP/uvk-$i.txt 2> /dev/null || true; done
+          # Prüfer 13.12.: ohne pipefail kam die Warnung nie; jetzt warnt jedes Ende ungleich 0 (FEHLER oder kein Bau)
+          bl/bin/python -I tools/blender348/uvkugel_probe.py --vergleich $RUNNER_TEMP/uvk-a.txt $RUNNER_TEMP/uvk-b.txt > $RUNNER_TEMP/uvk.txt 2>&1 || echo "::warning::UV-Kugel-Probe: uvkugel.py baut je Lauf anders oder gar nicht (Teil B)"
+          grep -E "^FEHLER|UVKUGELPROBE" $RUNNER_TEMP/uvk.txt || true
       # Ludwig 10.12. (Chef 10.12., 14:53; 👍 16:02): Reliefbilder der Kaufpakete für toon.gdshader (godot/daten/relief.json) nach
       # godot/daten/relief; fehlt ein Paket, bleibt die Figur ohne Relief
       - name: Relief der Kaufmodelle (privat)
@@ -273,7 +283,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/cc0
-          key: cc0-quaternius-5
+          key: cc0-fest-${{ hashFiles('tools/blender348/v3/cc0_fest.txt') }}   # Cäsar 12.12.: folgt den festen Paketen (cc0_fest.txt)
       - name: CC0-Pakete (Quaternius)
         run: |
           # 376 Gwennas Haus aus dem Dorfbausatz, 348.6 Naturbausatz (dorf.py dinge_mehr), 399.5 Moebelbausatz (raum.py): alle sechs
@@ -648,7 +658,7 @@ jobs:
           if [ -n "${KAUF_GEGENPROBE:-}" ]; then
             python3 tools/godot/kauf_cache.py vergleich > $RUNNER_TEMP/vergleich.log 2>&1 || { echo "::error::Kauf-Cache: Gegenprobe weicht ab (1111)"; probe=1; }
             cat $RUNNER_TEMP/vergleich.log
-            { echo "### Kauf-Cache: Gegenprobe (1111)"; grep -E "^KAUF-CACHE" $RUNNER_TEMP/vergleich.log | tail -25; } >> $GITHUB_STEP_SUMMARY
+            { echo "### Kauf-Cache: Gegenprobe (1111)"; grep -E "^KAUF-CACHE (weicht|Gegenprobe)" $RUNNER_TEMP/vergleich.log | tail -25; } >> $GITHUB_STEP_SUMMARY   # Cäsar 13.12.: „nah“ nur im Log
           fi
           [ $ende = 0 ] && [ $probe != 0 ] && exit 1
           if [ $ende != 0 ]; then
@@ -658,6 +668,8 @@ jobs:
           fi
       # 1113 (Diogenes D191.3): je Block bleiben die neuesten 3 Zweige und der eigene, alte Zwischenzweige bau/teil/* gehen weg;
       # nur der Bauserver darf im Kaufrepo löschen. Misslingt es, wird der Schritt rot, der Bau geht weiter
+      # Cäsar 13.12. (Chef 13:04 „1 ja, 2 ja“): die Zweige, die main nutzt, bleiben immer (KAUF_CACHE_SCHONEN, Kennungen aus dem Stand
+      # von main gerechnet); am 13.12. verdrängte ein Zweiglauf mit neuen Kennungen die von main (Lauf 49076773789)
       - name: Kauf-Cache aufraeumen (1113)
         if: env.KAUF_ALLES == 'bauen' && matrix.teil == 'apk'
         continue-on-error: true
@@ -665,7 +677,12 @@ jobs:
           GH_TOKEN: ${{ secrets.KAUF_TOKEN }}
         run: |
           python3 -c "import yaml" 2> /dev/null || python3 -m pip install -q pyyaml
-          python3 tools/godot/kauf_cache.py aufraeumen
+          M=$RUNNER_TEMP/stand-main; rm -rf $M; mkdir -p $M
+          git fetch -q --depth 1 origin main && git archive FETCH_HEAD | tar -x -C $M \
+            && S=$(cd $M && python3 tools/godot/kauf_cache.py kennung | awk 'NF == 2 {printf "bau/%s-%s ", $1, $2}') && [ -n "$S" ] \
+            || { echo "::warning::KAUF-CACHE aufräumen: Kennungen von main nicht gerechnet, nichts gelöscht"; exit 1; }
+          echo "KAUF-CACHE aufräumen: main schont $S"
+          KAUF_CACHE_SCHONEN="$S" python3 tools/godot/kauf_cache.py aufraeumen
       - name: Kaufmodelle verschluesseln (348.12i)
         run: |
           K=$(openssl rand -hex 32)
@@ -755,6 +772,7 @@ jobs:
           set -o pipefail; SEEDS=1,2 timeout 300 ~/godot/godot --headless --path . -s res://tests/schalter_1024.gd 2>&1 | grep -E "^(gut|FALSCH)|SCHALTER1024|SCRIPT ERROR"   # 1024 t278.8 Schalter nie unter dem Kasten, auch wenn er im Zug wächst
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/ruhe_977.gd 2>&1 | grep -E "RUHE977|SCRIPT ERROR"   # 977 Grimmzahn mit Ruhebewegung
           set -o pipefail; (cd .. && bash tools/godot/kauf_cache_probe.sh 2> /dev/null | grep -E "^FALSCH|KAUFCACHE854")   # 854 Kennung je Block (ohne Kaufrepo)
+          set -o pipefail; (cd .. && python3 tools/godot/glb_vergleich_probe.py | grep -E "^FALSCH|GLBVERGLEICH")   # Cäsar 13.12.: Gegenprobe mit Toleranz, Aufbau genau
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/platztausch_863.gd 2>&1 | grep -E "^(gut|FALSCH|     )|PLATZTAUSCH863|SCRIPT ERROR"   # 863 Nahkämpfer von hinten tauschen den Platz (alle Gegner)
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/eingebung_1296.gd 2>&1 | grep -E "^(gut|FALSCH)|EINGEBUNG1296|SCRIPT ERROR"   # 1296 Eingebung zum Wechsel erst, wenn vor dem Helden kein Sprung mehr kommt
           set -o pipefail; timeout 600 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/meldung_1305.gd 2>&1 | grep -E "^(gut|FALSCH)|MELDUNG1305|SCRIPT ERROR"   # 1305 jeder Angriff eines Gegners meldet sich, auch mit 0 Schaden (sonst Platztausch ohne Bild)
@@ -1023,6 +1041,7 @@ jobs:
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/treffer_koerper_438a.gd 2>&1 | grep -E "^TK438A|SCRIPT ERROR"   # 438a Schritt 5 (Chef 11.12., 11:08): jeder Treffer der Ebene endet am Körper, jede Art gegen jeden Helden aus acht Winkeln; ersetzt biss_1284, treffen_709 und die Vorstoß-Fälle von ebene_2188; sperrt
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/arena_15892.gd 2>&1 | grep -E "^FALSCH|ARENA15892|SCRIPT ERROR"   # 1589.2 Arena Stufe 1: Ziel je Denkweise, Trägheit, Versperren, Flucht (Moritz)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/abstand_2170_code.gd 2>&1 | grep -E "^(FALSCH|BEFUND)|ABSTAND2170|SCRIPT ERROR"   # 2170 Stufe 2: eine Ableitung nah/mittel/fern/gebunden, arena.gd gegen arena.py je Paar und Sicht (Tanja)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/uvkugel_wache.gd 2>&1 | grep -E "^FEHLER|UVKUGEL|SCRIPT ERROR"   # Cäsar 12.12. (Teil B): UV-Kugeln nur aus uvkugel.py, Textwache
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/nahziel_15896.gd 2>&1 | grep -E "^FALSCH|NAHZIEL15896|SCRIPT ERROR"   # 1589.6 Nahkampfziele aus der Arena, keine Reihe, alle Arten Kapitel 1 und gemischte Gruppen (Kampf)
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/punkte_2147.gd 2>&1 | grep -E "^(PUNKTE2147|FEHLER)|SCRIPT ERROR"   # 2147 Arena.punkt = Standort der Figur im Kampfort, alle Arten Kapitel 1 und gemischte Gruppen (Kampf)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/katalog_kampf_2188.gd 2>&1 | grep -E "^(KATALOG2188|FEHLER)|SCRIPT ERROR"   # 2188.1 Kampfteil im Figurenkatalog: Angriffe, Fernangriff, Höhe je Figur wie Regelseite 2188 (Kampf)
@@ -1033,6 +1052,7 @@ jobs:
           set -o pipefail; timeout 300 ~/godot/godot --headless --path . -s res://tests/ebene_faden_2188.gd 2>&1 | grep -E "EBENEFADEN2188|FATAL|SCRIPT ERROR"   # Fund 5 Berta: _sync im Faden der Regeln, finde im Bild, kein Absturz
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_arena_2152.gd 2>&1 | grep -E "^(FALSCH|offen)|KERBE2152|SCRIPT ERROR"   # 2152 Kerben in der Arena: Weg in Metern, Antwort im Weg (Katja)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/zurueck_raum.gd 2>&1 | grep -E "^(gut|FALSCH)|ZURUECK|SCRIPT ERROR"   # Raum und Flucht R1, R2: Zurückweichen in der Ebene, frei und gegen Kerben, Rand als Wand, um den Söldner (Raum und Flucht)
+          set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/weg_raum.gd 2>&1 | grep -E "^(FALSCH)|WEGRAUM|SCRIPT ERROR"   # Raum und Flucht Schritt 3 (R3 bis R5): Wegsuche um Hindernisse, Flucht nur durch Ausgänge, Sackgasse, Daten je Kampfort (Anton)
           set -o pipefail; timeout 120 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/kampf_lesbar.gd 2>&1 | grep -E "^LESBAR (FEHLER|[0-9]+ Fehler)|SCRIPT ERROR"   # Kampf lesbar: Planzeilen, Warnung beim Lösen, Namen am Daumen, Tipps der Kerben, Entwürfe verborgen (Kampf lesbar)
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/kerbe_bedienung_9307.gd 2>&1 | grep -E "^(FALSCH)|KERBE9307B|SCRIPT ERROR"   # 930.7 Kerbmarken, Vorschau, Daumenmenü ohne Bild (Tuffy)
           set -o pipefail; timeout 180 ~/godot/godot --headless --fixed-fps 30 --path . -s res://tests/film_kerbe_9307.gd 2>&1 | grep -E "^KERBE9307 (FEHLER|Runde [0-9]+ [0-9]|Mittel|[0-9]+ Fehler)|SCRIPT ERROR"   # 930.7 Kerbbedienung durch die Oberfläche: Tipps auf Held, Daumen, Wolf spielen den Zug (Tuffy)
@@ -1142,8 +1162,8 @@ jobs:
           # (lavapipe), nach allen anderen Tests, damit der Prozessor frei ist; am Rechner blende kalt 236 s, warm 165 s, dunkel 11 s
           sudo apt-get install -y -qq mesa-vulkan-drivers xvfb > /dev/null 2>&1 || true
           export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
-          rm -rf ~/.cache/mesa_shader_cache; timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/blende_2085.gd -- --blende2085=kalt 2>&1 | grep -E "^BLENDE2085 kalt [a-z]+ |SCRIPT ERROR" | cut -c1-120   # 2085 kalt (Ablage des Treibers leer)
-          timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/blende_2085.gd -- --blende2085=warm 2>&1 | grep -E "^BLENDE2085 [A-ZÄÖÜ]|^BLENDE2085 [0-9]|SCRIPT ERROR"   # 2085: die ersten 3 Bilder nach der Blende kalt höchstens 1,5-fach warm
+          rm -rf ~/.cache/mesa_shader_cache; timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/blende_2085.gd -- --blende2085=kalt 2>&1 | grep -E "^BLENDE2085 kalt [a-z]+ |SCRIPT ERROR" | cut -c1-2000   # 2085 kalt (ganz, mit Pipeline-Zählern) (Ablage des Treibers leer)
+          timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/blende_2085.gd -- --blende2085=warm 2>&1 | grep -E "^BLENDE2085 [A-ZÄÖÜ]|^BLENDE2085 [0-9]|^BLENDE2085 warm kampf |SCRIPT ERROR" | cut -c1-2000   # 2085 (warm kampf ganz zum Vergleich): die ersten 3 Bilder nach der Blende kalt höchstens 1,5-fach warm
           timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/dunkel_2127.gd 2>&1 | grep -E "^DUNKEL2127 ERGEBNIS|FEHLER|SCRIPT ERROR"   # 2127 dunkle Grundfarben bleiben unterscheidbar
           # 918: Ende; rot.txt geht mit den Bildern ins Artefakt (bornim-godot-bilder) und steht hier im Protokoll
           trap - ERR

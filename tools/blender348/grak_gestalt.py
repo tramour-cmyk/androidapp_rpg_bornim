@@ -9,6 +9,14 @@
 # Aufruf: OUT=<ordner> CC0=<cc0-ordner> WAFFEN=<ordner mit greataxe-grak.glb> python -I grak_gestalt.py
 #         -> <OUT>/grak-gestalt.glb, grak-gestalt-info.json (Masse, Quellen)
 import bpy, bmesh, os, sys, json, math, colorsys
+# Cäsar 12.12. (Teil B): UV-Kugeln nur aus uvkugel.py (feste Flaechenreihenfolge, Blender 5.2 ordnet sie je Lauf anders)
+def _uvk():
+    import importlib.util as u, os
+    for d in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
+        p = os.path.join(d, 'uvkugel.py')
+        if os.path.exists(p): s = u.spec_from_file_location('uvkugel', p); m = u.module_from_spec(s); s.loader.exec_module(m); return m
+    raise SystemExit('uvkugel.py fehlt neben ' + __file__)
+UVK = _uvk()
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
 from PIL import Image, ImageDraw, ImageFilter
@@ -222,7 +230,7 @@ def hinten(zt):     # Hinterkopf: hinterste Ecke nahe der Mitte (am Scheitel ist
 zk = oben - 0.022
 knoten = Vector((0.0, min(hinten(zk), P['mitte'][1] + 0.06) - 0.010, oben - 0.004))
 bm = bmesh.new()
-bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=10, radius=1.0)
+UVK.uvkugel(bm, u_segments=14, v_segments=10, radius=1.0)
 for v in bm.verts:
     v.co = Vector((v.co.x * 0.034, v.co.y * 0.036, v.co.z * 0.030)) + knoten
 bahn = [Vector((0.0, hinten(zt) + 0.011, zt)) for zt in np.linspace(oben - 0.035, P['mund_z'] - 0.015, 8)]
@@ -287,6 +295,11 @@ bm.normal_update()
 for v in bm.verts:
     v.co = v.co + v.normal * 0.014
 bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.007)
+# Cäsar 13.12. (Teil B, Lauf 49041736463 und zwei Bauten am Rechner): solidify legt die Flächen je Lauf in anderer Reihenfolge an,
+# Ecken und Dreiecke gleich; Flächen nach ihren Ecken sortieren, dann baut Grak byte-gleich
+bm.verts.index_update(); bm.faces.index_update()
+_rang = {f.index: k for k, f in enumerate(sorted(bm.faces, key=lambda f: tuple(sorted(v.index for v in f.verts))))}
+bm.faces.sort(key=lambda f: _rang[f.index]); bm.faces.index_update()
 me = bpy.data.meshes.new('Grak_Brustplatte'); bm.to_mesh(me); bm.free()
 pl = bpy.data.objects.new('Grak_Brustplatte', me); bpy.context.scene.collection.objects.link(pl)
 pl.matrix_world = LEIB.matrix_world.copy(); pl['farbe'] = STAHL
