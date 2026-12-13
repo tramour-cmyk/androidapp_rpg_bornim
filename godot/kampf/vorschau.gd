@@ -2,7 +2,7 @@ extends RefCounted
 ## (6) Raum und Flucht Schritt 4 (PROJEKTPLAN 2.3 (6), Reihe (e) Schritt 4; Auftrag Fassung 10): Vorschau bei jedem Tipp, Bestätigen
 ## und Draufsicht. Chef 09.12., 14:15: erst Kosten sehen, dann bestätigen, eigener Knopf; Chef 13.12., 22:06: „verschiedene
 ## Möglichkeiten ausprobieren und sehen, was es kostet“; 22:09: „Ja zu deiner Nummer 2 zur Vorschau bei jedem Tipp.“
-## Jeder Tipp (Gegner, Platz, Flucht) stellt eine Vorschau: Kosten in Kerben, Rest, Chance, Weg der Geisterfigur. Ausgelöst wird nur
+## Jeder Tipp (Gegner, Platz, Flucht, Handlung der Knopfzeile) stellt eine Vorschau: Kosten in Kerben, Rest, Chance, Weg der Geisterfigur. Ausgelöst wird nur
 ## mit „Bestätigen“ oder einem zweiten Tipp aufs selbe Ziel; reichen die Kerben nicht, ist beides gesperrt. Die Rechnung ist
 ## kerbe.gd rechnung (dieselbe wie bei der Ausführung). Die Draufsicht zeigt die Ebene von oben, gedreht wie das Bild (die Achse zum
 ## Gegner zeigt dorthin, wohin sie im Bild zeigt). Nur mit Kerben an.
@@ -19,7 +19,6 @@ const TUSCHE := Color(0, 0, 0, 0.9)
 const GOLD := Color("#D9BC82")          # kampf_ui BRIGHT: Held, Plan
 const GOLD_MATT := Color("#948A78")     # kampf_ui DIM
 const ROT := Color("#B0413A")           # Gegner rot (DESIGN-STIL Oberfläche)
-const GEIST_A := 0.45
 ## Umriss der Geisterfigur, von vorn, in Anteilen der Körperhöhe (Fuß in der Mitte bei 0, Scheitel bei 1): Kopf, Schultern, Arme, Beine
 const UMRISS := [Vector2(0.03, 0.0), Vector2(0.05, 0.25), Vector2(0.06, 0.47), Vector2(0.09, 0.5), Vector2(0.11, 0.62), Vector2(0.12, 0.78),
 	Vector2(0.09, 0.82), Vector2(0.045, 0.84), Vector2(0.05, 0.9), Vector2(0.04, 0.96), Vector2(0.0, 0.985), Vector2(-0.04, 0.96),
@@ -78,6 +77,9 @@ func setzen(f, p: Dictionary, mk: String) -> void:
 func neu_rechnen(f) -> void:
 	if plan.is_empty() or f == null:
 		return
+	if plan.has("order"):
+		r = _handlung_r(f, plan["order"])
+		return
 	var p: Dictionary = plan.duplicate()
 	if p.get("tun", "") != Kerbe.FLIEHEN:
 		var dm: Dictionary = kb.plan(f, String(p.get("ziel", "")), String(p.get("tun", Kerbe.WAFFE)))
@@ -95,9 +97,13 @@ func bestaetigen(f) -> bool:
 	if not reicht() or f == null:
 		return false
 	var p := plan.duplicate()
+	if String(p.get("haltung", Kerbe.AUTO)) == Kerbe.AUTO and r.has("haltung"):     # der gezeigte Haltungsvorschlag gilt (nicht neu am Ziel)
+		p["haltung"] = String(r["haltung"])
 	leeren()
 	kb.offen = false
-	if p.get("tun", "") == Kerbe.FLIEHEN:
+	if p.has("order"):     # Handlung der Knopfzeile: der Befehl wie bisher
+		ui.kampfort.order(p["order"])
+	elif p.get("tun", "") == Kerbe.FLIEHEN:
 		ui.kampfort.order(["flee"])
 	else:
 		ui.kampfort.order(["KERBE", p])
@@ -126,6 +132,36 @@ func tipp(f, p: Dictionary, mk: String) -> bool:
 	return true
 
 
+## (6) eine Handlung der Knopfzeile (Reaktion, Decken, Können, Tasche, Wechsel; Auftrag: „ob auf Gegner, Platz oder Handlung“) als
+## Vorschau mit ihrem Namen [name]; [o] ist der Befehl wie bisher. Ein zweiter Tipp auf dieselbe Handlung oder „Bestätigen“ löst aus
+func handlung(f, o: Array, name: String) -> void:
+	var mk := "h:" + var_to_str(o)
+	if steht() and marke == mk:
+		if reicht():
+			bestaetigen(f)
+		return
+	plan = {"order": o, "name": name}
+	marke = mk
+	r = _handlung_r(f, o)
+	ui.refresh()
+
+
+## Rechnung zu einer Handlung: Trank, Tausch und Waffe gehen vorweg, der Zug geht weiter (kerbe.gd trank_vorweg, tausch_vorweg,
+## waffe_vorweg); alles andere ist ein Plan wie bei der Ausführung (kerbe.gd plan_aus, rechnung)
+func _handlung_r(f, o: Array) -> Dictionary:
+	var m = _m()
+	var gk = m.gk
+	match String(o[0]):
+		"drink":
+			return {"vorweg": gk._i("trank"), "reicht": gk.kann_trinken(f), "weiter": true}
+		"swap":
+			return {"vorweg": 0, "reicht": gk.kann_tauschen(f), "weiter": true}
+		"draw":
+			return {"vorweg": 0, "reicht": m.can_draw(f), "weiter": true}
+	var p: Dictionary = o[1] if String(o[0]) == "KERBE" else gk.plan_aus(f, o)
+	return gk.rechnung(f, p)
+
+
 func _gleicher_platz(p: Dictionary) -> bool:
 	return plan.get("hin") is Vector2 and p.get("hin") is Vector2 and (plan["hin"] as Vector2).distance_to(p["hin"]) <= _tipp_m()
 
@@ -133,13 +169,13 @@ func _gleicher_platz(p: Dictionary) -> bool:
 ## so weit (in m der Ebene) darf ein zweiter Tipp neben dem Geisterplatz liegen: das 24-dp-Fenster des Tipps (kerbbild.gd losgelassen)
 func _tipp_m() -> float:
 	if karte and _s > 0.0:
-		return 24.0 * ui.dp / _s
+		return kb.TIPP_DP * ui.dp / _s
 	var k = ui.kampfort
 	if not k.has_method("screen_of"):     # ohne Bild (Kerntest): die Rechengenauigkeit des Rasters
 		return RASTER_M
 	var a: Vector2 = k.screen_of(k.ebene_welt(plan["hin"]))
 	var b: Vector2 = k.screen_of(k.ebene_welt(plan["hin"] + Vector2(1, 0)))
-	return 24.0 * ui.dp / maxf(a.distance_to(b), 1.0)
+	return kb.TIPP_DP * ui.dp / maxf(a.distance_to(b), 1.0)
 
 
 # ---------------------------------------------------------------- Umrechnung Bild ↔ Ebene
@@ -404,7 +440,10 @@ func _geist(f) -> void:
 		anker = c + Vector2(0, -(ui._tall(k.figures.get(f.id)) if k.figures.get(f.id) != null else 30 * dp) - 10 * dp)
 	elif marke != "" and marke != "flucht" and k.figures.has(marke):
 		var fig = k.figures[marke]
-		anker = (bild_von(_punkt(fig.fighter)) - Vector2(0, 26 * dp)) if karte else k.screen_of(fig.head()) - Vector2(0, 14 * dp)
+		if not karte:     # im Bild unter den Füßen des Ziels: über dem Kopf steht seine Ansage
+			_kosten(f, ui._foot(fig) + Vector2(0, 10 * dp), true)
+			return
+		anker = bild_von(_punkt(fig.fighter)) - Vector2(0, 26 * dp)
 	else:
 		var fig = k.figures.get(f.id)
 		if fig != null:
@@ -420,6 +459,8 @@ func _kosten(f, anker: Vector2, unten := false) -> void:
 	var dp: float = ui.dp
 	var marken := marken_plan(f)
 	var zeilen: Array = []
+	if String(plan.get("name", "")) != "":
+		zeilen.append([String(plan["name"]), GOLD])
 	if bool(r.get("flucht", false)):
 		zeilen.append(["%d %%" % int(r.get("chance", 0)), GOLD])
 	if not reicht():
@@ -458,6 +499,10 @@ func marken_plan(f) -> Array:
 	if bool(r.get("flucht", false)):
 		for i in n:
 			aus.append([Kerbe.M_GESCHLAGEN, ""])
+		return aus
+	if bool(r.get("weiter", false)):     # vorweg (Trank, Tausch, Waffe): der Rest bleibt frei, der Zug geht weiter
+		for i in n:
+			aus.append([Kerbe.M_GESCHLAGEN if i < int(r.get("vorweg", 0)) else Kerbe.M_FREI, ""])
 		return aus
 	for i in int(r.get("loesen", 0)) + int(r.get("weg_kerben", 0)):
 		aus.append([Kerbe.M_GESCHLAGEN, ""])

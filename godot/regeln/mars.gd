@@ -1762,7 +1762,7 @@ func flucht_chance(f: Fighter) -> int:
 	for x in all:
 		if x.side == "FOES" and x.standing() and (schnell == null or _grundwert(x, "gewandtheit") > _grundwert(schnell, "gewandtheit")):
 			schnell = x
-	if schnell == null:
+	if schnell == null:     # kein Gegner steht mehr: sicher (Prozent, keine Spielzahl)
 		return 100
 	# 532 (alt Battle.kt 616): betrunken flieht er mit Ungunst
 	var bonus := -absf(BrsKampf.nachteil()) if f.status.has("DRUNK") else 0.0

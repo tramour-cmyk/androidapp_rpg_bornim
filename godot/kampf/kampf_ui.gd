@@ -1146,7 +1146,7 @@ func _build_orders() -> void:
 			var vs = kerbe.vs if m.kerbe and kerbe != null else null
 			var bestaetigen: bool = vs != null and not matt
 			var top := [
-				_button(t("Bestätigen", "Confirm") if bestaetigen else t("Angriff", "Attack"),
+				_button(t("Bestätigen", "Confirm") if vs != null else t("Angriff", "Attack"),     # auch gesperrt (Gegnerzug) dieselbe Beschriftung
 						(vs.reicht() if vs.steht() else not reach.is_empty()) if bestaetigen else not reach.is_empty(), func():
 					if bestaetigen:
 						if vs.knopf(f, reach) == "liste":
@@ -1162,7 +1162,7 @@ func _build_orders() -> void:
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr
-				low = [_button(kerbe.text("name.reaktion"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true, _kerb_tip("tip.reaktion", []))]     # Chef 09.12., 11:49: „Ja zu Reaktion“
+				low = [_button(kerbe.text("name.reaktion"), not matt, func(): _handlung(f, ["KERBE", kerbe.plan_haltung(f)], kerbe.text("name.reaktion")), false, true, _kerb_tip("tip.reaktion", []))]     # Chef 09.12., 11:49: „Ja zu Reaktion“
 			# 296.2: fliehen wie im klassischen Kampf, nie vor einem Boss
 			if not m.all.any(func(x): return x.side == "FOES" and x.boss()):
 				low.append(_button(t("Flucht", "Run"), not matt and m.can_flee(f), func():
@@ -1171,7 +1171,7 @@ func _build_orders() -> void:
 					else:
 						k.order(["flee"]), false, true))
 			if f.hero != null and String(f.hero.get("cls", "")) == "FIGHTER":     # 870.4: der Held nach BRS hat keine Klasse
-				low.append(_button(t("Decken", "Cover"), not matt and not m.guardable(f).is_empty(), func(): k.order(["guard"]), false, true, Tips.COVER))
+				low.append(_button(t("Decken", "Cover"), not matt and not m.guardable(f).is_empty(), func(): _handlung(f, ["guard"], t("Decken", "Cover")), false, true, Tips.COVER))
 			var merc = m.find("merc")
 			if merc != null:
 				low.append(_button(t("Söldner ", "Mercenary ") + (t("Auto", "auto") if merc.auto else t("selbst", "manual")), true, func():
@@ -1221,11 +1221,11 @@ func _build_orders() -> void:
 						continue
 				var label: String = _spot_name(s) + ((" ⇄ " + who.name(lang)) if who != null else t(" (frei)", " (free)"))
 				var spot: Vector2i = s
-				items.append(_button(label, m.can_swap(f), func(): k.order(["swap", spot, false])))
+				items.append(_button(label, m.can_swap(f), func(): _handlung(f, ["swap", spot, false], label)))
 				if spare != null:
-					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): k.order(["swap", spot, true])))
+					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): _handlung(f, ["swap", spot, true], label + " + " + spare[["de", "en"][lang]])))
 			if spare != null:
-				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]], m.can_draw(f) if m.kerbe else true, func(): k.order(["draw"])))     # 1275: einmal je Zug
+				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]], m.can_draw(f) if m.kerbe else true, func(): _handlung(f, ["draw"], t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]])))     # 1275: einmal je Zug
 			items.append(back)
 			_choices(items)
 		"skills":
@@ -1243,9 +1243,9 @@ func _build_orders() -> void:
 				items.append(_button([sk.de, sk.en][lang] + extra, m.blocked(f, s) == null, func():
 					var reach: Array = m.aim_at(f, skill)
 					if Mars.ziel_von(skill) == "SELF":
-						k.order(["use", skill, f.id])
+						_handlung(f, ["use", skill, f.id], [sk.de, sk.en][lang])
 					elif reach.size() == 1:
-						k.order(["use", skill, reach[0].id])
+						_handlung(f, ["use", skill, reach[0].id], [sk.de, sk.en][lang])
 					else:
 						_set_pick("skill_at", skill)))
 			items.append(back)
@@ -1258,7 +1258,7 @@ func _build_orders() -> void:
 					row = t("Reihe vorn: ", "Front row: ") if tg.place.x == Mars.FRONT else t("Reihe hinten: ", "Back row: ")
 				var id: String = tg.id
 				var skill: String = pick_arg
-				items.append(_button(row + _target_label(tg), true, func(): k.order(["use", skill, id])))
+				items.append(_button(row + _target_label(tg), true, func(): _handlung(f, ["use", skill, id], [m.skills[skill].de, m.skills[skill].en][lang])))
 			items.append(back)
 			_choices(items)
 		"bag":
@@ -1305,7 +1305,7 @@ func _build_orders() -> void:
 					var id: String = tg.id
 					var item: String = pick_arg
 					# 532 (alt ALREADY_FULL): wem der Trank nichts bringt (volles Leben, beim Kräutertrank auch keine Zustände), der ist nicht wählbar
-					items.append(_button("%s  %d/%d" % [tg.name(lang), tg.hp, tg.max_hp], m.drink_helps(item, tg), func(): k.order(["drink", item, id])))
+					items.append(_button("%s  %d/%d" % [tg.name(lang), tg.hp, tg.max_hp], m.drink_helps(item, tg), func(): _handlung(f, ["drink", item, id], [m.items[item].de, m.items[item].en][lang])))
 			items.append(back)
 			_choices(items)
 		"throw_at":
@@ -1313,9 +1313,20 @@ func _build_orders() -> void:
 			for tg in m.throw_targets(pick_arg):
 				var id: String = tg.id
 				var item: String = pick_arg
-				items.append(_button(_target_label(tg), true, func(): k.order(["throw", item, id])))
+				items.append(_button(_target_label(tg), true, func(): _handlung(f, ["throw", item, id], [m.items[item].de, m.items[item].en][lang])))
 			items.append(back)
 			_choices(items)
+
+
+## (6) Auftrag F10 „Jeder Tipp, ob auf Gegner, Platz oder Handlung, zeigt eine Vorschau“: im Kerbensystem stellt eine Handlung der
+## Knopfzeile erst ihre Vorschau (Kosten in Kerben, Name), ausgelöst wird mit „Bestätigen“ oder einem zweiten Tipp; sonst wie bisher
+func _handlung(f, o: Array, name: String) -> void:
+	if kampfort.mars.kerbe and kerbe != null:
+		kerbe.vs.handlung(f, o, name)
+		if pick != "main":
+			_set_pick("main")
+	else:
+		kampfort.order(o)
 
 
 ## Kampf lesbar: Tipp [key] aus texte.json „kerben“ als [de, en] für _button, sonst [sonst]

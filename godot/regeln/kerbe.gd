@@ -614,20 +614,21 @@ func rechnung(f, p: Dictionary) -> Dictionary:
 			if int(r["weg_kerben"]) > kerbe:
 				r["reicht"] = false
 			kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
+			var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"     # wie held_zug: ohne Heranrücken trifft, wer fern wirkt
 			for g: RefCounted in gegner():
-				if g.standing() and (aktion_fern(f) == WAFFE or m._ebene().nah(f, g, hin)):
+				if g.standing() and (fern or m._ebene().nah(f, g, hin)):
 					r["ziele"].append(g.id)
 			r["sackgasse"] = m._ebene().sackgasse_von(f, hin)
 	elif zurueck_ > 0:     # R1 über das Daumenmenü: Felder über die freien hinaus kosten je eine Kerbe
 		r["felder"] = zurueck_
 		r["frei"] = mini(frei_, zurueck_)
-		r["weg_kerben"] = maxi(0, zurueck_ - frei_)
+		r["weg_kerben"] = maxi(0, zurueck_ - frei_) * _i("schritt")
 		kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
 	var ziel_id := String(p.get("ziel", ""))
 	var t_ziel = m.by_id(ziel_id) if ziel_id != "" else null
-	if tun != WARTEN and t_ziel != null and not hin is Vector2 and zurueck_ < 1 and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern") \
-			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann Kerben bis auf eine
-		var hr: Array = m._ebene().heran_felder(f, t_ziel, je, frei_ + maxi(0, kerbe - 1))
+	if tun != WARTEN and tun != WURF and t_ziel != null and not tun in OHNE_ZIEL and not hin is Vector2 and zurueck_ < 1 and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern") \
+			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann je Feld ein Schritt bis auf eine Kerbe
+		var hr: Array = m._ebene().heran_felder(f, t_ziel, je, frei_ + ceili(float(maxi(0, kerbe - 1)) / float(maxi(1, _i("schritt")))))
 		r["felder"] = int(hr[0])
 		r["pfad"] = hr[2]
 		r["frei"] = mini(frei_, int(hr[0]))
@@ -639,7 +640,7 @@ func rechnung(f, p: Dictionary) -> Dictionary:
 			r["heran"] = false
 			return r
 	if tun != WARTEN and ziel_id != "":
-		var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
+		var kosten := _i("kraft_schoepfen") if tun == "H_KRAFT" else tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 		var erreicht: bool = not hin is Vector2 or ziel_id in r["ziele"]
 		if not erreicht or kerbe < kosten:
 			r["reicht"] = false
@@ -1135,7 +1136,7 @@ func held_zug(f, p: Dictionary) -> void:
 		if tk.has(String(f.gl.haltung)) and int(f.gl.bereit) > 0:
 			m._say(m.fmt(m.pick(String(tk[String(f.gl.haltung)])), m.lang, [f.name(m.lang)]), f.id)
 		return
-	if tun == "H_KRAFT" or tun == "Z_BANN" or tun == "Z_WUND" or tun == "Z_HAUT" or tun == "Z_BEISTAND":     # Regel 11, Zauber ohne Ziel
+	if tun in OHNE_ZIEL:     # Regel 11, Zauber ohne Ziel
 		var name := String(m.HANDLUNG.get(tun, m.ZAUBER.get(tun, tun)))
 		var kk := (_i("kraft_schoepfen") if tun == "H_KRAFT" else tun_kosten(name))
 		kerbe -= kk
@@ -1226,6 +1227,7 @@ func _zurueckweichen(f, felder: int, kerbe: int, frei_: int, h: String) -> Array
 ## erst die freien Felder, dann je Feld eine Kerbe; nie mehr, als die Rechnung zeigt. Gibt [Kerben, freie Felder]; leer, wenn der
 ## Held fiel, der Kampf aus ist oder die Kerben nicht reichen (dann geschieht nichts, das Bedienfeld sperrt so einen Plan)
 var rechnung_ziele: Array = []
+const OHNE_ZIEL := ["H_KRAFT", "Z_BANN", "Z_WUND", "Z_HAUT", "Z_BEISTAND"]     # Regel 11: ohne Heranrücken, ohne erreichbares Ziel
 func _gehen(f, p: Dictionary, kerbe: int, frei_: int, h: String) -> Array:
 	var r := rechnung(f, p)
 	rechnung_ziele = r["ziele"]
@@ -1259,6 +1261,11 @@ func _gehen(f, p: Dictionary, kerbe: int, frei_: int, h: String) -> Array:
 	m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 	if not f.standing() or m.outcome != "ONGOING":
 		return []
+	if pfad.size() > 0 and Arena.punkt(m, f).distance_to(pfad[pfad.size() - 1]) > Arena.GLEICH:     # Weg verstellt (etwa beim Nachsetzen):
+		var fern: bool = m.ZAUBER.has(String(p.get("tun", ""))) or _waffe(f).art == "fern"     # zugeschlagen wird nur, was von hier ohne Heranrücken geht
+		rechnung_ziele = rechnung_ziele.filter(func(id: String) -> bool:
+			var g = m.by_id(id)
+			return g != null and g.standing() and (fern or m._ebene().nah(f, g)))
 	return [kerbe, frei_]
 
 

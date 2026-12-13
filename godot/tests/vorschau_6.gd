@@ -9,8 +9,9 @@ extends SceneTree
 #     nur die Vorschau.
 #  3. Sackgasse: die Warnung „nur per Durchbruch“ steht, wo die Prüfung vom Geisterplatz aus wahr ist (ebene.gd sackgasse_bei).
 #  4. Ein Gefährte (Söldner „merc“) wird geplant und geht den geplanten Weg.
-# Gegenprobe: VORSCHAU_GEGENPROBE=1 bricht je Fall die Regel (anderer Platz als vorgeschaut, Auslösen schon beim ersten Tipp, Warnung
-# ohne Sackgasse, Gefährte geht woandershin); der Test muss rot sein.
+# Gegenprobe: VORSCHAU_GEGENPROBE=1 bricht je Fall die Regel (anderer Platz als vorgeschaut, Auslösen schon beim ersten Tipp, Sperre
+# aus, ✗ wirkt nicht, Warnung ohne Sackgasse, Gefährte geht woandershin, Haltung neu am Ziel); jede Prüfung muss für sich rot sein.
+#  5. Haltungsvorschlag beim Bestätigen; Handlungen der Knopfzeile (Decken, Trank) erst als Vorschau, gesperrt, wenn es nicht reicht.
 # Run: godot --headless --path godot -s res://tests/vorschau_6.gd   (Exit 0 = alle gut)
 
 const Mars = preload("res://regeln/mars.gd")
@@ -61,6 +62,8 @@ func _initialize() -> void:
 	_bestaetigen()
 	_sackgasse()
 	_gefaehrte()
+	_haltung_weg()
+	_handlung()
 	print("VORSCHAU %s: %d gut, %d falsch" % ["gut" if fehler == 0 else "FALSCH", gut, fehler])
 	quit(0 if fehler == 0 else 1)
 
@@ -255,28 +258,42 @@ func _bestaetigen() -> void:
 	ok("Erster Tipp nur Vorschau", erst == 0 and zweit == 1 and int(h.gl.kerben) == k0,
 		"nach dem ersten Tipp %d Befehle (Soll 0), nach dem zweiten aufs selbe Ziel %d (Soll 1), Kerben unberührt %s" % [erst, zweit, int(h.gl.kerben) == k0])
 	# ein anderer Platz ist ein neues Ziel: wieder nur Vorschau
-	kb.vs.tipp(h, p, "platz")
-	kb.vs.tipp(h, {"tun": Kerbe.WARTEN, "hin": Vector2(-3.0, 2.5)}, "platz")
-	ok("Anderes Ziel nur Vorschau", ort.befehle.size() == 1 and kb.vs.steht(), "Befehle %d (Soll 1), Vorschau steht %s" % [ort.befehle.size(), kb.vs.steht()])
-	# Knopf löst die stehende Vorschau aus
-	kb.vs.knopf(h, [])
-	ok("Knopf löst aus", ort.befehle.size() == 2 and not kb.vs.steht(), "Befehle %d (Soll 2)" % ort.befehle.size())
-	# ✗: Vorschau weg, nichts bezahlt
-	kb.vs.tipp(h, p, "platz")
 	kb.vs.leeren()
+	var n0 := ort.befehle.size()
+	kb.vs.tipp(h, p, "platz")
+	kb.vs.tipp(h, p if gegenprobe else {"tun": Kerbe.WARTEN, "hin": Vector2(-3.0, 2.5)}, "platz")     # Gegenprobe: dasselbe Ziel
+	ok("Anderes Ziel nur Vorschau", ort.befehle.size() - n0 == 0 and kb.vs.steht(), "neue Befehle %d (Soll 0), Vorschau steht %s" % [ort.befehle.size() - n0, kb.vs.steht()])
+	# Knopf löst die stehende Vorschau aus
+	n0 = ort.befehle.size()
+	if gegenprobe:
+		kb.vs.leeren()     # Gegenprobe: der Knopf findet keine Vorschau
 	kb.vs.knopf(h, [])
-	ok("Vorschau weg", ort.befehle.size() == 2 and int(h.gl.kerben) == k0, "Befehle %d (Soll 2), Kerben %d (Soll %d)" % [ort.befehle.size(), int(h.gl.kerben), k0])
+	ok("Knopf löst aus", ort.befehle.size() - n0 == 1 and not kb.vs.steht(), "neue Befehle %d (Soll 1)" % (ort.befehle.size() - n0))
+	# ✗: Vorschau weg, nichts bezahlt
+	n0 = ort.befehle.size()
+	kb.vs.tipp(h, p, "platz")
+	if not gegenprobe:     # Gegenprobe: ✗ wirkt nicht
+		kb.vs.leeren()
+	kb.vs.knopf(h, [])
+	ok("Vorschau weg", ort.befehle.size() - n0 == 0 and int(h.gl.kerben) == k0, "neue Befehle %d (Soll 0), Kerben %d (Soll %d)" % [ort.befehle.size() - n0, int(h.gl.kerben), k0])
 	# Knopf ohne Vorschau mit einem Ziel: setzt nur die Vorschau
+	n0 = ort.befehle.size()
 	kb.vs.knopf(h, [m.all[1]])
-	ok("Knopf ohne Vorschau", ort.befehle.size() == 2 and kb.vs.steht() and kb.vs.marke == "g0", "Befehle %d (Soll 2), Vorschau auf %s" % [ort.befehle.size(), kb.vs.marke])
+	if gegenprobe:
+		kb.vs.bestaetigen(h)     # Gegenprobe: der Knopf löst gleich aus
+	ok("Knopf ohne Vorschau", ort.befehle.size() - n0 == 0 and kb.vs.steht() and kb.vs.marke == "g0", "neue Befehle %d (Soll 0), Vorschau auf %s" % [ort.befehle.size() - n0, kb.vs.marke])
 	kb.vs.leeren()
 	# reicht nicht: zu weit (mehr Felder als freie plus Kerben); weder zweiter Tipp noch Knopf lösen aus
 	var weit := {"tun": Kerbe.WARTEN, "hin": Vector2(6.0, 4.0)}
+	n0 = ort.befehle.size()
 	kb.vs.tipp(h, weit, "platz")
 	var reicht: bool = kb.vs.reicht()
+	if gegenprobe:
+		kb.vs.r["reicht"] = true     # Gegenprobe: ohne Sperre
+	kb.vs.tipp(h, weit, "platz")
 	kb.vs.tipp(h, weit, "platz")
 	kb.vs.knopf(h, [])
-	ok("Reicht nicht gesperrt", not reicht and ort.befehle.size() == 2, "reicht %s (Soll nein), Befehle %d (Soll 2)" % [reicht, ort.befehle.size()])
+	ok("Reicht nicht gesperrt", not reicht and ort.befehle.size() - n0 == 0, "reicht %s (Soll nein), neue Befehle %d (Soll 0)" % [reicht, ort.befehle.size() - n0])
 
 
 ## 3: Warnung „nur per Durchbruch“ genau dort, wo vom Geisterplatz kein Weg hinaus führt
@@ -317,3 +334,53 @@ func _gefaehrte() -> void:
 	var d := _gleich(m, s, p, r)
 	ok("Gefährte geplant", (r["pfad"] as PackedVector2Array).size() >= 2 and d == "" and _p(m, s).distance_to(hin) < EPS,
 		"Söldner nach %s: steht bei %s; %s" % [hin, _p(m, s), d if d != "" else "Ausführung wie Vorschau"])
+
+
+## 1f: Haltungsvorschlag beim Bestätigen (Prüfer 13.12.): ein Bogenschütze geht aus der Nähe weg. Die Vorschau rechnet am alten Platz
+## (nah: Wehr); ausgeführt wird, was das Bestätigen schickt, und das ist dieselbe Haltung (nicht neu am Ziel gewählt: Wachschuss)
+func _haltung_weg() -> void:
+	var h := _figur("hero", Vector2i(Mars.FRONT, 0), {"waffe": "Bogen", "id": "shortbow"})
+	var m := _kampf([h], ["goblin"])
+	var g = m.all[1]
+	m.arena_punkte[g.id] = _p(m, h) + Vector2(float(Arena.kapsel_figur(h)["vorn"]) + float(Arena.kapsel_figur(g)["vorn"]) + 0.1, 0.0)
+	m.gk.zug_beginnen(h)
+	var kb := _bild(m)
+	var ort: Ort = kb.ui.kampfort
+	var feld_m := float(Arena.w()["kerbe_weg_schritte"]) * float(Arena.w()["schritt_m"])
+	var p := {"tun": Kerbe.WARTEN, "hin": _p(m, h) + Vector2(-feld_m * 1.5, 0.0), "haltung": Kerbe.AUTO}
+	kb.vs.tipp(h, p, "platz")
+	var r: Dictionary = kb.vs.r.duplicate()
+	kb.vs.tipp(h, p, "platz")
+	var q: Dictionary = ort.befehle[0][1] if ort.befehle.size() == 1 and ort.befehle[0][0] == "KERBE" else {}
+	if gegenprobe:
+		q = p     # Gegenprobe: der Plan ohne den gezeigten Vorschlag
+	m.gk.held_zug(h, q)
+	ok("Gleich Haltung nach dem Weg", int(r["halt"]) > 0 and String(h.gl.haltung) == String(r["haltung"]) and m.gk.ab(g, h) != Kerbe.NAH,
+		"Vorschau %s mit %d Kerben, ausgeführt %s mit %d; danach fern %s" % [r["haltung"], int(r["halt"]), h.gl.haltung, int(h.gl.bereit), m.gk.ab(g, h) != Kerbe.NAH])
+
+
+## 2b: eine Handlung der Knopfzeile (Decken, Trank) zeigt erst die Vorschau; ein zweiter Tipp darauf löst den Befehl wie bisher aus;
+## reicht es nicht (der Trank schon getrunken), ist sie gesperrt
+func _handlung() -> void:
+	var h := _figur("hero", Vector2i(Mars.FRONT, 0))
+	var m := _kampf([h], ["goblin"])
+	m.gk.zug_beginnen(h)
+	var kb := _bild(m)
+	var ort: Ort = kb.ui.kampfort
+	kb.vs.handlung(h, ["guard"], "Decken")
+	if gegenprobe:
+		kb.vs.bestaetigen(h)     # Gegenprobe: schon der erste Tipp löst aus
+	var erst := ort.befehle.size()
+	var steht: bool = kb.vs.steht()
+	kb.vs.handlung(h, ["guard"], "Decken")
+	ok("Handlung erst Vorschau", erst == 0 and steht and ort.befehle.size() == 1 and ort.befehle[0] == ["guard"],
+		"nach dem ersten Tipp %d Befehle (Soll 0, Vorschau %s), nach dem zweiten %s (Soll [guard])" % [erst, steht, ort.befehle])
+	h.gl.trank_genommen = true
+	var n0 := ort.befehle.size()
+	kb.vs.handlung(h, ["drink", "potion", "hero"], "Trank")
+	var reicht: bool = kb.vs.reicht()
+	if gegenprobe:
+		kb.vs.r["reicht"] = true     # Gegenprobe: ohne Sperre
+	kb.vs.handlung(h, ["drink", "potion", "hero"], "Trank")
+	kb.vs.knopf(h, [])
+	ok("Handlung reicht nicht gesperrt", not reicht and ort.befehle.size() - n0 == 0, "reicht %s (Soll nein), neue Befehle %d (Soll 0)" % [reicht, ort.befehle.size() - n0])

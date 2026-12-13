@@ -129,7 +129,7 @@ func _lauf() -> void:
 	var ks := _knoepfe(ui)
 	var namen: Array = ks.map(func(b): return b.text)
 	# seit 751 A stehen beim Gegnerzug die Knöpfe dessen, der als Nächster aus der Gruppe zieht (Söldner mit „Decken“), matt da
-	for soll_da in ["ANGRIFF", "KÖNNEN", "TASCHE", "WECHSEL", "REAKTION" if k.mars.kerbe else "ABWEHR"]:     # mit Kerben heißt der Knopf Reaktion (kampf_ui.gd; Chef 09.12., 11:49: „Ja zu Reaktion“)
+	for soll_da in ["BESTÄTIGEN" if k.mars.kerbe else "ANGRIFF", "KÖNNEN", "TASCHE", "WECHSEL", "REAKTION" if k.mars.kerbe else "ABWEHR"]:     # mit Kerben heißt der Knopf Reaktion (kampf_ui.gd; Chef 09.12., 11:49: „Ja zu Reaktion“); (6) Angriff heißt mit Kerben Bestätigen, auch matt
 		if not namen.has(soll_da):
 			print("FEHLER Knöpfe beim Gegnerzug %s, beim Helden %s" % [namen, namen_held]); fehler += 1
 			break

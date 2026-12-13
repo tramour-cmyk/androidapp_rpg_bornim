@@ -104,6 +104,11 @@ func _lauf() -> void:
 			continue
 		if r == haltung_runde:
 			await _knopf("REAKTION", "Reaktion")
+			await _warte(int(0.6 * FPS) if film else 2)
+			if kf.busy or not kf.ui.kerbe.vs.steht():     # (6): der erste Tipp zeigt nur die Vorschau
+				print("KERBE9307 FEHLER: Reaktion ohne Vorschau ausgelöst")
+				fehler += 1
+			await _knopf("BESTÄTIGEN", "Bestätigen")
 			await _bilder_des_zugs(r)
 			continue
 		if r == 1 or r == 4:
@@ -175,6 +180,11 @@ func _leiste_tasche_angriff(f, film: bool) -> void:
 	await _knopf("", "Trank", func(b): return b.text.contains("×"))
 	await _warte(int(0.7 * FPS) if film else 2)
 	await _knopf(String(f.name(0)).to_upper(), "Held trinkt")
+	await _warte(int(0.6 * FPS) if film else 2)
+	if int(m.potions.get("potion", 0)) < 1 or not kf.ui.kerbe.vs.steht():     # (6): der erste Tipp zeigt nur die Vorschau
+		print("KERBE9307 FEHLER: Trank ohne Vorschau getrunken")
+		fehler += 1
+	await _knopf("BESTÄTIGEN", "Bestätigen")
 	var t0 := n
 	await _warte(2)
 	while (kf.busy or kf.playing or not kf.beats.is_empty()) and n - t0 < int(10 * FPS):

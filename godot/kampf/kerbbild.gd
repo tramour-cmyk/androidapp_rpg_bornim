@@ -724,6 +724,9 @@ func _vorschau(f) -> void:
 
 # ---------------------------------------------------------------- Tippen (kampf_ui._scene_input)
 
+const TIPP_DP := 24.0     # so weit darf der Finger beim Tipp wandern (und ein zweiter Tipp neben dem Geisterplatz liegen)
+
+
 func gedrueckt(p: Vector2) -> void:
 	druck_t0 = int(ui.uhr.call())     # Uhr des Kampforts: im Film die Bildzeit (ein langsam gerechnetes Bild ist kein langes Drücken)
 	druck_p = p
@@ -731,7 +734,7 @@ func gedrueckt(p: Vector2) -> void:
 
 ## Losgelassen an [p]: war es ein kurzer Tipp (kein langes Drücken, 536), wirkt er; true, wenn er etwas tat
 func losgelassen(p: Vector2) -> bool:
-	var kurz: bool = druck_t0 > 0 and int(ui.uhr.call()) - druck_t0 < int(ui.LANG_S * 1000.0) and p.distance_to(druck_p) < 24 * ui.dp
+	var kurz: bool = druck_t0 > 0 and int(ui.uhr.call()) - druck_t0 < int(ui.LANG_S * 1000.0) and p.distance_to(druck_p) < TIPP_DP * ui.dp
 	druck_t0 = 0
 	return kurz and tippen(p)
 
@@ -778,9 +781,7 @@ func tippen(p: Vector2) -> bool:
 			ui.log_line(text("nicht_heran").replace("{ziel}", g.name(ui.lang)).replace("{vorn}", vorn.name(ui.lang)))
 			ui.refresh()
 		return true
-	if not m._ebene_an():
-		return false
-	var q: Vector2 = vs.ebene_von(p)
+	var q: Vector2 = vs.ebene_von(p) if m._ebene_an() else Vector2.INF
 	if q == Vector2.INF:     # außerhalb der Kampffläche: Vorschau weg, nichts bezahlt
 		if vs.steht():
 			vs.leeren()
