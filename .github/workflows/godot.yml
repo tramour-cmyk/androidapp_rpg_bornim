@@ -91,6 +91,11 @@ jobs:
       TEIL: ${{ matrix.teil }}
       TEILE: "4"   # Zahl der Testteile in matrix.teil
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json   # 1290: Bilder und Filme im Renderer des Handys (mobile, Vulkan in Software)
+      # Cäsar 13.12. (Prozessor-Probe cpu-probe.yml): OpenBLAS in numpy wählt je Prozessor andere Rechenkerne (AVX-512 oder AVX2); dann
+      # weichen Gewichte in rig.py an der letzten Stelle ab, und der Held je Klasse baut andere Ecken (bis 0,39 m). Fest: Haswell, ein
+      # Faden; sechs Jobs auf vier Prozessoren bauten so gleich. Gilt auch am Rechner (bau_am_rechner.py liest es hier) und in der Kennung
+      OPENBLAS_CORETYPE: Haswell
+      OPENBLAS_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v5
       # Java nur fuer den Android-Export (keytool, apksigner), nicht mehr fuer core (870.9)

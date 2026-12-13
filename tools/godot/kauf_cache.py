@@ -142,6 +142,11 @@ def _schritte():
     return yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']['steps']
 
 
+def _job_env():
+    import yaml
+    return {k: str(v) for k, v in (yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk'].get('env') or {}).items()}
+
+
 def _schritt(name):
     st = [s for s in _schritte() if s.get('name', '').startswith(name)]
     return st[0] if st else None
@@ -263,6 +268,8 @@ def _liste_eingaben(block):
     caches = [json.dumps(s.get('with', {}), sort_keys=True) for s in _schritte() if 'actions/cache' in str(s.get('uses', ''))
               and str(s.get('with', {}).get('path', '')) in ('bl', '~/cc0')]
     z.append('caches %s' % hashlib.sha256('\n'.join(caches).encode()).hexdigest()[:16])
+    # Cäsar 13.12.: die feste Wahl der Rechenkerne (OPENBLAS_* im Job apk) ändert die gebauten Modelle, also in die Kennung
+    z.append('rechenkerne %s' % ' '.join('%s=%s' % kv for kv in sorted(_job_env().items()) if kv[0].startswith('OPENBLAS_')))
     # Cäsar 12.12. (gegengeprüft, Chef 12.12., 18:17): jeder Block liest ~/cc0 (figur und leute über geruest.py die UAL, dorf die
     # Bausätze, klassen die Kleidung, kampf grak/goblin); die festen Pakete und ihr Lader gehen mit ihrem Inhalt in die Kennung
     for f in (BL + '/v3/cc0_fest.txt', BL + '/v3/cc0_laden.sh'):
