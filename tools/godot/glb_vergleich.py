@@ -10,6 +10,9 @@ import array, io, json, os, struct, sys
 
 TOL = float(os.environ.get('KAUF_CACHE_TOL', '1e-5'))            # Gleitzahlen: m, Gewichte, UV, Schlüsselbilder
 TOL_FARBE = int(os.environ.get('KAUF_CACHE_TOL_FARBE', '1'))     # Bildpunkte und normierte Ganzzahlen: Stufen
+# Chef 13.12., 14:38 „Ja zu Nummer 1“ (Sokrates 14:40: „Die Tierbilder bekommen beim Vergleich eine kleine Toleranz“): JPEG vergrößert
+# eine Stufe aus numpy (Potenzen auf AVX-512 anders als auf AVX2) auf 2 bis 5 (Gegenprobe 49101476721, EPYC 7763 gegen Xeon 6975P-C)
+TOL_JPEG = int(os.environ.get('KAUF_CACHE_TOL_JPEG', '6'))       # Bildpunkte in JPEG-Bildern: Stufen
 TYP = {5120: 'b', 5121: 'B', 5122: 'h', 5123: 'H', 5125: 'I', 5126: 'f'}
 GROESSE = {'b': 1, 'B': 1, 'h': 2, 'H': 2, 'I': 4, 'f': 4}
 ANZ = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT2': 4, 'MAT3': 9, 'MAT4': 16}
@@ -60,7 +63,7 @@ def bild(x, y, wo):
     if p.size != q.size or p.mode != q.mode:
         raise Anders('%s: Bild %s %s statt %s %s' % (wo, q.size, q.mode, p.size, p.mode))
     d = max(e[1] for e in ImageChops.difference(p.convert('RGBA'), q.convert('RGBA')).getextrema())
-    if d > TOL_FARBE:
+    if d > (TOL_JPEG if p.format == 'JPEG' and q.format == 'JPEG' else TOL_FARBE):
         raise Anders('%s: Bildpunkt um %d' % (wo, d))
     merke('Farbe', d)
     return float(d)
@@ -153,7 +156,7 @@ def vergleiche(pa, pb):
         if not (ga and gb):
             raise Anders('nur eine Datei ist glb')
         return glb_vergleich(ga, gb)
-    if x[:8] == b'\x89PNG\r\n\x1a\n':
+    if x[:8] == b'\x89PNG\r\n\x1a\n' or x[:3] == b'\xff\xd8\xff':
         return bild(x, y, 'Bild')
     try:
         a, b = json.loads(x), json.loads(y)

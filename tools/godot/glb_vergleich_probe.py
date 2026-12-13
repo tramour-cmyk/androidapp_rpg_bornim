@@ -76,5 +76,24 @@ with tempfile.TemporaryDirectory() as t:
         if ist != soll:
             falsch += 1
             print('FALSCH %s: %s statt %s (%s)' % (name, ist, soll, (r.stdout + r.stderr).strip()[-200:]))
+# Chef 13.12., 14:38: JPEG mit kleiner Toleranz (Stufen), PNG bleibt bei 1 Stufe
+try:
+    from PIL import Image
+except ImportError:     # ohne PIL vergleicht glb_vergleich Bilder nur genau; dann keine Bildfälle
+    Image = None
+BILDER = [] if Image is None else [('JPEG um 4 Stufen', 'JPEG', 4, 'NAH'), ('JPEG um 30 Stufen', 'JPEG', 30, 'ANDERS'), ('PNG um 4 Stufen', 'PNG', 4, 'ANDERS')]
+with tempfile.TemporaryDirectory() as t:
+    for name, fmt, um, soll in BILDER:
+        pfade = []
+        for k, w in enumerate((100, 100 + um)):
+            pf = os.path.join(t, '%d.%s' % (k, fmt.lower()))
+            Image.new('RGB', (16, 16), (w, w, w)).save(pf, fmt, quality=100) if fmt == 'JPEG' else Image.new('RGB', (16, 16), (w, w, w)).save(pf, fmt)
+            pfade.append(pf)
+        r = subprocess.run([sys.executable, '-I', os.path.join(HIER, 'glb_vergleich.py')] + pfade, capture_output=True, text=True)
+        ist = (r.stdout.split() or ['?'])[0]
+        FAELLE.append(name)
+        if ist != soll:
+            falsch += 1
+            print('FALSCH %s: %s statt %s (%s)' % (name, ist, soll, (r.stdout + r.stderr).strip()[-200:]))
 print('GLBVERGLEICH %d Fälle, %d falsch' % (len(FAELLE), falsch))
 sys.exit(1 if falsch else 0)
