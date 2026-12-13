@@ -1,0 +1,1492 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+BODENLEBEN B village: Kiesel 0, Zweige 0, Pilzgruppen 0, Laub 686, Moos 100
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _ready (res://skripte/spiel.gd:129)
+       [4] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _ready (res://skripte/spiel.gd:129)
+       [4] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _ready (res://skripte/spiel.gd:129)
+       [4] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _ready (res://skripte/spiel.gd:129)
+       [4] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _ready (res://skripte/spiel.gd:129)
+       [4] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _ready (res://skripte/spiel.gd:129)
+       [6] _lauf (res://tests/huhnflucht_814.gd:31)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _ready (res://skripte/spiel.gd:129)
+       [4] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _ready (res://skripte/spiel.gd:129)
+              [5] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _ready (res://skripte/spiel.gd:129)
+              [6] _lauf (res://tests/huhnflucht_814.gd:31)
+BODENLEBEN B village: Kiesel 0, Zweige 0, Pilzgruppen 0, Laub 686, Moos 100
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_buffer (core/io/file_access_memory.cpp:131)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: seek (core/io/file_access_memory.cpp:100)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Parameter "data" is null.
+   at: get_length (core/io/file_access_memory.cpp:117)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF: Error parsing .gltf JSON data: Unknown error getting token at line: 0
+   at: _parse (modules/gltf/gltf_document.cpp:6696)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_buffer (modules/gltf/gltf_document.cpp:7327)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:57)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: glTF res://daten/dorftiere/kauf_huhn-test.bin nicht lesbar
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] lade_neu (res://skripte/modellspeicher.gd:60)
+       [1] kopie (res://skripte/modellspeicher.gd:26)
+       [2] _bau (res://skripte/leute.gd:364)
+       [3] _ready (res://skripte/leute.gd:323)
+       [4] betrete (res://skripte/spiel.gd:266)
+       [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ERROR: Required object "rp_child" is null.
+   at: add_child (scene/main/node.cpp:1715)
+   GDScript backtrace (most recent call first):
+       [0] _bau (res://skripte/leute.gd:366)
+       [1] _ready (res://skripte/leute.gd:323)
+       [2] betrete (res://skripte/spiel.gd:266)
+       [3] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_children' on a null value.
+          at: male (res://skripte/gebiet.gd:520)
+          GDScript backtrace (most recent call first):
+              [0] male (res://skripte/gebiet.gd:520)
+              [1] _bau (res://skripte/leute.gd:367)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] _bau (res://skripte/leute.gd:388)
+              [2] _ready (res://skripte/leute.gd:323)
+              [3] betrete (res://skripte/spiel.gd:266)
+              [4] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] atem_an (res://skripte/gebiet.gd:244)
+              [2] _bau (res://skripte/leute.gd:393)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+SCRIPT ERROR: Cannot call method 'get_class' on a null value.
+          at: finde (res://skripte/gebiet.gd:303)
+          GDScript backtrace (most recent call first):
+              [0] finde (res://skripte/gebiet.gd:303)
+              [1] tier_atem_an (res://skripte/gebiet.gd:265)
+              [2] _bau (res://skripte/leute.gd:394)
+              [3] _ready (res://skripte/leute.gd:323)
+              [4] betrete (res://skripte/spiel.gd:266)
+              [5] _lauf (res://tests/huhnflucht_814.gd:34)
+ok      Hühner im Dorf: 6
+ok      eingeklemmtes Huhn gefunden
+HUHNFLUCHT814 eingeklemmt: Huhn (33, 30), Held (32, 30), Abstand 1.00, flucht true, Fluchtkachel (-1, -1), pause Stehen
+ok      eingeklemmt: aufgeschreckt (flucht)
+ok      eingeklemmt: läuft nicht ohne Fluchtkachel
+ok      eingeklemmt: steht wachsam (Stehen, nicht Fressen)
+ok      Held weg: nicht mehr auf der Flucht
+ok      Huhn für den Streifgang gefunden
+HUHNFLUCHT814 unterwegs: Huhn (32, 28) -> (32, 29), Held (32, 27), Abstand 1.01, flucht true, ziel (31, 28)
+ok      unterwegs: aufgeschreckt (flucht)
+HUHNFLUCHT814 0 Fehler
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 273 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 62 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 73 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 73 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
