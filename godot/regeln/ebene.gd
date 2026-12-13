@@ -1304,7 +1304,7 @@ func absetzen(f: Figur, von: Figur, schritte := -1) -> int:
 	return n
 
 
-## Raum und Flucht R1, R2 (docs/entwurf/raum-flucht.md, Chef 08.12., 10:20): Zurückweichen ist freies Gehen nach hinten. [f] geht
+## Raum und Flucht R1, R2 (docs/regeln/raum-flucht.md, Chef 08.12., 10:20): Zurückweichen ist freies Gehen nach hinten. [f] geht
 ## höchstens [schritte] Schritte weg vom nächsten Feind, Blick zu ihm (nie den Rücken), gerade oder schräg; steht eine Figur im Weg,
 ## um sie herum (AUSWEICH_GRAD bis ±80°, Frage 2 A); der Rand ist eine Wand (stellung_frei ohne Flucht), kein Gleiten an ihm entlang. Unterwegs [bei_schritt].
 ## Gibt die Zahl der gegangenen Schritte

@@ -1,4 +1,4 @@
-# Raum und Flucht, Schritt 2 (docs/entwurf/raum-flucht.md R1, R2; Chef 08.12., 10:20, Abnahme am Film): Zurückweichen durch die echte
+# Raum und Flucht, Schritt 2 (docs/regeln/raum-flucht.md R1, R2; Chef 08.12., 10:20, Abnahme am Film): Zurückweichen durch die echte
 # Oberfläche, Kerbensystem an nur in diesem Lauf (probe.gd kerbe_an; werte.json „kerbe.an“ bleibt, wie es ist). Das Jägerkind mit dem
 # Heiler hinten gegen [GEGNER] (Standard Wiedergänger): je Runde Tipp auf den Helden, [ZURUECK] Tipps auf „zurück“ (erst frei, dann je
 # Feld eine Kerbe), Tipp auf den Gegner: der Held weicht in der Ebene zurück (um den Heiler herum, nie über den Rand), dann schießt er.

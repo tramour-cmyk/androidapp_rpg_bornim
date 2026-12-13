@@ -1,4 +1,4 @@
-# Raum und Flucht, Schritt 3 (PROJEKTPLAN 2.3 Muss-Punkt (5); docs/entwurf/raum-flucht.md R3 bis R5; Chef 07.12., 13:37/15:0x; Chef
+# Raum und Flucht, Schritt 3 (PROJEKTPLAN 2.3 Muss-Punkt (5); docs/regeln/raum-flucht.md R3 bis R5; Chef 07.12., 13:37/15:0x; Chef
 # 08.12., 10:20 Frage 5 „Ausgänge für alle“; Chef 09.12., 14:15): Hindernisse und Ausgänge als Daten, Wegsuche der Ebene.
 #  1. Wegsuche (regeln/weg.gd): gerade, wenn frei; um Kreis und Vieleck herum mit Abstand der eigenen Breite; kürzester Weg; zu eng
 #     oder zugestellt: kein Weg.

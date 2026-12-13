@@ -1089,7 +1089,7 @@ func held_zug(f, p: Dictionary) -> void:
 	_setze_haltung(f, kerbe - kosten - nd, h)
 
 
-## Raum und Flucht R1 (docs/entwurf/raum-flucht.md, Chef 08.12., 10:20, Frage 1 A): [f] weicht [felder] Felder zurück, je Feld
+## Raum und Flucht R1 (docs/regeln/raum-flucht.md, Chef 08.12., 10:20, Frage 1 A): [f] weicht [felder] Felder zurück, je Feld
 ## kerbe_weg_schritte Schritte der Ebene, erst die freien (Regel 2), dann je Feld eine Kerbe (wie überall, damit auch ein Langsamer
 ## zurückweichen kann). Aus nah zuerst Lösen (Regel 3: kostet 1, ein schneller naher Gegner setzt nach, außer in Wehr); Lösen gibt
 ## keinen Weg. Ein Feld, das am Rand oder an anderen endet, kostet nur, wenn ein Schritt davon ging. Gibt [Kerben, freie Felder]

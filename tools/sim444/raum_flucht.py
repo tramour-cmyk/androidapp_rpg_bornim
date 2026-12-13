@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rechnung zur Regelseite docs/entwurf/raum-flucht.md (PROJEKTPLAN 2.3, Reihe (e) Schritt 1).
+"""Rechnung zur Regelseite docs/regeln/raum-flucht.md (PROJEKTPLAN 2.3, Reihe (e) Schritt 1).
 
 Nur Rechnung, kein Spielcode. Zahlen aus tools/sim444/werte.json; Formen und Prüfungen wie godot/regeln/ebene.gd
 (kapsel_bei, im_rand, frei_fuer, stellung_frei mit 4 Zwischenstufen, schritt mit AUSWEICH_GRAD, flucht). Hindernisse: keine

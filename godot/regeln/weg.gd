@@ -1,4 +1,4 @@
-# Raum und Flucht Schritt 3 (PROJEKTPLAN 2.3 Muss-Punkt (5); docs/entwurf/raum-flucht.md R3 bis R5; Chef 07.12., 13:37 und 15:0x;
+# Raum und Flucht Schritt 3 (PROJEKTPLAN 2.3 Muss-Punkt (5); docs/regeln/raum-flucht.md R3 bis R5; Chef 07.12., 13:37 und 15:0x;
 # Chef 09.12., 14:15): Wegsuche der Ebene. Reine Geometrie ohne Spielzahlen: der kürzeste freie Weg einer Figur der Breite [r]
 # (Halbmesser) von einem Punkt zu einem Ziel oder zu einem Ausgang, um Sperren (Hindernisse, Figuren) herum und innerhalb der
 # Wände. Die Ebene (regeln/ebene.gd) geht den Weg Schritt für Schritt und prüft jeden Schritt wie bisher mit der echten Form; das

@@ -1,5 +1,5 @@
 extends SceneTree
-# Raum und Flucht, Schritt 2 (docs/entwurf/raum-flucht.md R1, R2; Chef 08.12., 10:20: Frage 1 A mit Kerben, Frage 2 A): Zurückweichen ist
+# Raum und Flucht, Schritt 2 (docs/regeln/raum-flucht.md R1, R2; Chef 08.12., 10:20: Frage 1 A mit Kerben, Frage 2 A): Zurückweichen ist
 # freies Gehen nach hinten, in der Ebene gerechnet. Im Kerbensystem (kerbe.gd held_zug, Plan „zurueck“ = Felder): erst die freien
 # Felder, dann je Feld eine Kerbe, je Feld kerbe_weg_schritte Schritte; Blick zum nächsten Feind, nie den Rücken; der Rand ist eine
 # Wand; um den Söldner herum; aus nah zuerst Lösen (1 Kerbe, der schnelle Nahe setzt nach, außer in Wehr); danach das Tun im selben Zug.
