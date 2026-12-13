@@ -50,6 +50,7 @@ var insel_liste := PackedVector4Array()
 var lampen: Array[OmniLight3D] = []
 var raumlicht: Raumlicht   # 399.5 Grundriss
 var falter: Array = []
+var teich: Teichleben                 # 509 Frösche und Libellen am Waldteich (teichleben.gd)
 var rauch: Array[CPUParticles3D] = []
 var gluehwuermchen: Gluehwuermchen   # 514 wie alt (Fireflies) auf Wiesen, am Wasser, am Waldrand, ueber Feldern
 var zeit := 0.0
@@ -541,6 +542,7 @@ func nacht(k: float) -> void:
 	if korn_mat: korn_mat.set_shader_parameter("night", k)
 	for f in falter: (f["n"] as Node3D).visible = k < 0.5
 	if gluehwuermchen: gluehwuermchen.nacht = k
+	if teich: teich.nacht_k = k
 	for r in rauch: r.color = Color(0.70, 0.68, 0.65, 0.55).lerp(Color(0.31, 0.29, 0.28, 0.5), k)
 
 # Laub vor dem Helden, nach der Tusche (Prioritaet 1, 2 wie Rauch), sonst Tuschering an der Lochkante: erst nur Tiefe (vorderste
@@ -902,6 +904,9 @@ func baue_leben() -> void:
 		# 492 (Abgleich, alt WorldScreen 2192-2202, 2315-2380): Staub im Lichtstrahl, Sporen ueber den Leuchtpilzen, immer
 		elif l["art"] == "staub": baue_schweben(at, Color(1.0, 0.97, 0.88), Vector3(0.3, 2.2, 0.3), 10, 0.025, 0.25)
 		elif l["art"] == "sporen": baue_schweben(at, Color(0.38, 0.95, 0.88), Vector3(0.45, 0.35, 0.45), 6, 0.03, 0.5)
+	if wald:   # 509 (Ulrich, neu auf main): Frösche und Libellen an den Teichen wie alt (PondLife.kt), Plätze aus dem Ufer der Maske
+		teich = Teichleben.baue(karte, mimg, held)
+		add_child(teich)
 	if info.get("hoehle", false):   # 4.3: Funken, Staub, Nebel aus den Paketen (hoehleneffekte.gd)
 		if _fels_daten.is_empty(): _fels_daten = JSON.parse_string(FileAccess.get_file_as_string("res://daten/hoehle_fels.json"))
 		HoehlenEffekte.baue(self, info, _fels_daten)
@@ -998,6 +1003,7 @@ static func punkt_mat(leuchtet: bool) -> StandardMaterial3D:
 
 func _process(dt: float) -> void:
 	zeit += dt
+	if teich: teich.held = held
 	blende_gruppen(dt)
 	for m in himmel:
 		if m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: m.albedo_color.a = strahl_basis * (0.82 + 0.18 * sin(zeit / 1.4))
