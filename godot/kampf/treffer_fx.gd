@@ -234,6 +234,8 @@ static func _daempfe(name: String, fx: Node, e: Dictionary) -> void:
 			gp.amount = int(T["anzahl"])
 		if T.has("dauer_s"):
 			gp.lifetime = float(T["dauer_s"])
+		if T.has("ballung"):     # 1 = alle Teilchen im selben Augenblick, kleiner = über die Dauer gestaffelt
+			gp.explosiveness = float(T["ballung"])
 		if T.has("masse") and gp.draw_pass_1 is QuadMesh:
 			gp.draw_pass_1 = _kopie(name + "|netz", gp.draw_pass_1, func(r: Resource) -> void:
 				(r as QuadMesh).size = Vector2(float(T["masse"][0]), float(T["masse"][1])))
@@ -248,6 +250,9 @@ static func _daempfe(name: String, fx: Node, e: Dictionary) -> void:
 				if T.has("groesse"):
 					pm.scale_min = float(T["groesse"][0])
 					pm.scale_max = float(T["groesse"][1])
+				if T.has("kugel_m"):     # die Teilchen beginnen in einer Kugel dieses Halbmessers statt in einem Punkt
+					pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+					pm.emission_sphere_radius = float(T["kugel_m"])
 				if T.has("fall"):
 					pm.gravity = Vector3(0.0, -float(T["fall"]), 0.0))
 	var glanz := float(e.get("glanz", 1.0))
