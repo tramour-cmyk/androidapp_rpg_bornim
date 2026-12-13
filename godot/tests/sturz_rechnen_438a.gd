@@ -244,6 +244,13 @@ func _run() -> void:
 						rel0.append(k_rel)
 					rel_weit[wi] = maxf(rel_weit[wi], k_rel.origin.distance_to(rel0[wi].origin) + (k_rel.basis.x - rel0[wi].basis.x).length() * 0.3)
 					k_maske = 1 | (4 if seite == "_r" else 2)
+					k_fern = []
+					if seite == "_r":
+						for fn in FERN:
+							var fb := sk.find_bone(fn)
+							if fb >= 0:
+								var ft: Transform3D = _posen[fb]
+								k_fern.append([ft.origin + ft.basis.y.normalized() * float(FERN[fn][1]), float(FERN[fn][0])])
 					k_hand0 = _hand(PackedFloat64Array([0, 0, 0, 0, 0, 0, 0, 0, 0])).origin
 					k_fest = 1.0 / (0.04 * 0.04) if (k_welt * k_hand0).y - boden < 0.15 else 1.0 / (0.3 * 0.3)
 					k_vor = (x_alt[wi][i - 1] if nach else x[wi][i - 1]) if i > 0 else null
@@ -427,6 +434,12 @@ func _gitter(V: PackedVector3Array, tri: PackedInt32Array, art: PackedByteArray)
 ## Punkte der Waffe in der Haut oder unter dem Boden (gewichtet); dazu der eigene Oberarm als Kapsel aus der gesuchten Pose (im
 ## Gitter steht er noch, wo er im letzten Durchgang war)
 const OBERARM_R := 0.10
+## 438a Teil 2 (Film 37, zwei Prüfer: im Liegen lag das Schwert quer über Brust, Kinn und Hals, beim Aufrichten stand es im Nacken;
+## Chef 10.12.: ohne sich „mit dem Schwert abzustechen“): die Klinge (Waffe der rechten Hand) hält Abstand von Kopf und Brust.
+## Kugeln um Kopf und Brust (Raum des Gerüsts), je Punkt darin ein Preis, kleiner als ein Durchstich
+const FERN := {"head": [0.30, 0.08], "spine_03": [0.26, 0.0]}     # Knochen: [Radius m, so weit über dem Gelenk]
+const FERN_PREIS := 0.5
+var k_fern := []     # [Mitte, Radius] je Kugel, leer für den Schild
 func _stoss(v: PackedFloat64Array) -> float:
 	var gu := k_gp * Transform3D(Basis((k_q0[0] as Quaternion) * _dq(v, 0)), k_pos[0])
 	var gl := gu * Transform3D(Basis((k_q0[1] as Quaternion) * _dq(v, 1)), k_pos[1])
@@ -453,6 +466,10 @@ func _stoss(v: PackedFloat64Array) -> float:
 			s += 1.0
 		elif (zelle >> 3) & k_maske != 0:
 			s += 0.4
+		for f in k_fern:
+			var df: float = q.distance_to(f[0])
+			if df < float(f[1]):
+				s += FERN_PREIS * (1.0 - df / float(f[1]))
 	return s
 
 

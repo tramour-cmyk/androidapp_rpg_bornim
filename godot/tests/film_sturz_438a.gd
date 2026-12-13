@@ -99,7 +99,15 @@ func _run() -> void:
 		await process_frame
 		n += 1
 		# die Kamera bleibt auf dem Punkt des Helden in der Ebene (er geht im Kampf zum Gegner; im Sturz bleibt der Punkt stehen)
-		var hp := cam.unproject_position(held.global_position + Vector3(0, 0.9 * held.scale.y, 0))
+		# 438a Teil 2 (Film 37, zwei Prüfer: beim Sturz nach hinten lag der Kopf 1 s außerhalb des Bilds; der Liegende reicht bis
+		# 1,8 m hinter seinen Punkt): solange er fällt oder liegt, folgt die herangezogene Kamera des Films seinem Becken
+		var hm: Vector3 = held.global_position
+		if String(held.liegt_lage) != "":
+			var hsk := held.find_children("*", "Skeleton3D", true, false)
+			if not hsk.is_empty() and (hsk[0] as Skeleton3D).find_bone("pelvis") >= 0:
+				var bw: Vector3 = (hsk[0] as Skeleton3D).global_transform * (hsk[0] as Skeleton3D).get_bone_global_pose((hsk[0] as Skeleton3D).find_bone("pelvis")).origin
+				hm = Vector3(bw.x, hm.y, bw.z)
+		var hp := cam.unproject_position(hm + Vector3(0, 0.9 * held.scale.y, 0))
 		var soll := Vector2(vs.x * 0.5, vs.y * 0.42)
 		var pp: float = cam.size / vs.y
 		var ziel := Vector2(kf.base_off.x + (hp.x - soll.x) * pp, kf.base_off.y - (hp.y - soll.y) * pp)
