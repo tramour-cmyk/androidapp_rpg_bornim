@@ -4,7 +4,7 @@ extends SceneTree
 # Aufruf im Ordner godot, mit Kaufmodellen:
 #   xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/passform_bild.gd --
 #     --aus=<ordner> --name=<datei> --volk=DWARF --herkunft=Wanderer --stuecke=hood,chain_mail,cloak,shield --statur=normal
-#     --bew=Stehen --zeit=0.4 --dreh=180 [--eigen=1 --weit=2.4 --blick=0.9]
+#     --bew=Stehen --zeit=0.4 --dreh=180 [--g=w] [--eigen=1 --weit=2.4 --blick=0.9]
 func _arg(n: String, vor: String) -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--" + n + "="): return a.substr(n.length() + 3)
@@ -32,7 +32,7 @@ func _lauf() -> void:
 	var ausr: Dictionary = hw.ausruestung.duplicate()
 	var platz := {"hood": "HEAD", "chain_mail": "CHEST", "cloak": "CLOAK", "shield": "OFF_HAND"}
 	for s in _arg("stuecke", "").split(",", false): ausr[String(platz.get(s, "MAIN_HAND"))] = {"base": s}
-	var a := HeldFigur.vorgabe(herkunft, "m", volk)
+	var a := HeldFigur.vorgabe(herkunft, _arg("g", "m"), volk)   # Emil 13.12.: --g=w für die Frau
 	a["statur"] = _arg("statur", "normal")
 	spiel.held.neu_figur({"herkunft": herkunft, "volk": volk, "aussehen": a, "ausruestung": ausr})
 	for i in 5: await process_frame
