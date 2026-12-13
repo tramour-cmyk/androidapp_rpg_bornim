@@ -17,6 +17,11 @@ RUNDEN = int(os.environ.get('BINDUNG_RUNDEN', '30'))
 # Gegenprobe Statur (Sokrates 13.12., 03:18): 1 = in einer Form (Statur) waechst der Abstand zum Koerper mit der Groesse des
 # Dreiecks mit (Wurzel der Flaeche gegen die Basis desselben Koerpers); 0 = Abstand fest in Metern
 MIT = os.environ.get('BINDUNG_MIT', '0') == '1'
+# Gegenprobe Lagen (Dora 13.12.): 'feld' = jede Kleidecke folgt dem gewichteten Mittel der Verschiebung der FELD_K naechsten
+# Koerperecken (Lagen an derselben Stelle bekommen fast dieselbe Verschiebung, keine Kreuzung an Achsel und Schritt);
+# 'dreieck' = naechstes Dreieck mit Abstand entlang der Normale (bisher)
+ART = os.environ.get('BINDUNG_ART', 'dreieck')
+FELD_K = int(os.environ.get('BINDUNG_FELD_K', '16'))
 
 
 def _mw(o):
@@ -138,7 +143,21 @@ def _groesse(V, T, tri):
     return np.sqrt(np.maximum(np.linalg.norm(np.cross(b - a, c - a), axis=1), 1e-14))
 
 
+def feld_heften(P, V, kd):
+    idx = np.empty((len(P), FELD_K), dtype=np.int64); w = np.empty((len(P), FELD_K))
+    for i, p in enumerate(P):
+        r = kd.find_n(p, FELD_K)
+        idx[i] = [x[1] for x in r]
+        d = np.array([x[2] for x in r])
+        w[i] = 1.0 / (d + 0.005) ** 2
+    w /= w.sum(1, keepdims=True)
+    return {'idx': idx, 'w': w, 'v0': V[idx], 'off': np.zeros((len(P), 3)) + np.linalg.norm(P - V[idx[:, 0]], axis=1)[:, None]}
+
+
 def lesen(bd, V, T, Vbasis=None):
+    if 'idx' in bd:
+        # Verschiebung der Koerperecken gegen ihre Lage beim Heften, gewichtet; Lage = Punkt beim Heften + Verschiebung
+        return bd['p0'] + (bd['w'][:, :, None] * (V[bd['idx']] - bd['v0'])).sum(1)
     a, b, c, n, e1, e2 = _rahmen(V, T, bd['tri'])
     br = bd['bary']; o = bd['off']
     if Vbasis is not None:
@@ -195,10 +214,20 @@ class Bindung:
                 kf = key if key in self.k.formen else None
                 if kf not in bvhs:
                     V = self.k.V(kf)
-                    bvhs[kf] = (V, BVHTree.FromPolygons(V.tolist(), self.k.T.tolist(), all_triangles=True))
+                    if ART == 'feld':
+                        from mathutils.kdtree import KDTree
+                        bvh = KDTree(len(V))
+                        for i, v in enumerate(V): bvh.insert(v, i)
+                        bvh.balance()
+                    else:
+                        bvh = BVHTree.FromPolygons(V.tolist(), self.k.T.tolist(), all_triangles=True)
+                    bvhs[kf] = (V, bvh)
                 V, bvh = bvhs[kf]
                 P = _co(o, key)
-                h = heften(P, V, self.k.T, bvh)
+                if ART == 'feld':
+                    h = feld_heften(P, V, bvh); h['p0'] = P
+                else:
+                    h = heften(P, V, self.k.T, bvh)
                 if MIT and kf is not None and kf.startswith('statur_'):
                     h['r0'] = _groesse(V, self.k.T, h['tri']) / _groesse(self.k.V(None), self.k.T, h['tri'])
                 self.daten[(o.name, key)] = (h, P)
