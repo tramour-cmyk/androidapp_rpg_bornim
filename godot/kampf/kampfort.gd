@@ -2027,9 +2027,12 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false
 			# der Effekt bleibt Kind des Kampforts (im Baum der Figur zählte sein Netz in ihren Umriss) und folgt ihr Bild für Bild
 			# Film 26 (Tafel 06: das Blut des Wolfsbisses spritzte hinten aus dem Rücken): es spritzt nach oben, nur leicht vom Angreifer weg
 			var hoch := float(Figur.sturz_regel.get("blut_hoch", 0.0))
-			var fx := TrefferFx.zeige(bb, self, ort, hoehe, (-Vector3.UP * hoch - richt * (1.0 - hoch)).normalized())     # der Effekt sprüht gegen seine Blickrichtung (Film 27: mit +UP hing das Blut als Band nach unten)
+			# Film 28 (Bild 1502: nach oben sprühte das Blut Grimmzahn über das Gesicht): es sprüht vom Maul weg, nach oben, wenn der
+			# Kopf des Beißers tiefer ist als der des Gebissenen (Wolf), sonst nach unten (Grimmzahn beißt von oben)
+			var auf := 1.0 if af.head().y <= tf.head().y else -1.0
+			var fx := TrefferFx.zeige(bb, self, ort, hoehe, (-Vector3.UP * hoch * auf - richt * (1.0 - hoch)).normalized())     # der Effekt sprüht gegen seine Blickrichtung (Film 27: mit +UP hing das Blut als Band nach unten)
 			if fx != null:
-				_folge(fx, tf as Node3D, float(Figur.sturz_regel.get("blut_folgt_s", 0.0)))
+				_folge(fx, (tf.model if tf.model != null else tf) as Node3D, float(Figur.sturz_regel.get("blut_folgt_s", 0.0)))
 		else:
 			TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, ort, hoehe, -richt)
 		return
