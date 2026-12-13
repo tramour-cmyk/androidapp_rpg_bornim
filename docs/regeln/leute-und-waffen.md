@@ -9,3 +9,7 @@ Pim bleibt bis zum Heimschicken am Schlagbaum; den Reifen hat er erst danach (be
 ## 2. Stab im Kampf (Chef 05.12.)
 
 Stab bleibt im Kampf einhändig, zählt nach den Regeln als vielseitig
+
+## 3. Kleinteile sperren nur ihren Fuß (Plan 4.3, Chef 10.12., 18:03 und 18:34)
+
+Chef 10.12., 18:03, Handybild: an der Laterne 12/11 am Markt „weder links an der Laterne vorbei, noch unten, noch rechts“; 18:34: „Das mit dem, dass irgendwelche Kleinteile ein Riesenfeld sperren, das hatten wir auch früher schon öfter … dass halt eben ein kleiner Eimer nicht hier einen 3 Meter Radius sperrt.“

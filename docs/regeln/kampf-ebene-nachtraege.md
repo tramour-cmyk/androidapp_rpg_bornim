@@ -61,3 +61,29 @@ Chef 08:26 „1 ja. Aber da muss ein sichtbarer Treffer sein bzw. ein sichtbarer
 ## 14. Biss: Körpermitte im Umriss (Plan 4.4.3, Chef 12.12., 22:50)
 
 (d) **Chef 12.12., 22:50 „Ja zu 1“** (Frage Sokrates: „im Biss darf die Körpermitte in den Umriss, der Körper selbst bleibt draußen“; Bilder `/mnt/project-files/theodor/438a-regelfrage-fledermaus-seite.jpg`): Schalter `arena.vorstoss.biss.im_umriss` an; ändert die Regel vom 25.11. nur für den Biss.
+
+## 15. Biss am tiefsten Punkt der Bewegung (Plan 4.4.3, 438a Teil 2, Film 27)
+
+Entscheid Sokrates (nicht Chef), wörtlich: Sokrates 13.12., 00:48 „Die Ebene misst den Biss am tiefsten Punkt der Bewegung“
+
+## 16. Tiefe Abwehr gegen kleine Beißer (Plan 4.4.3, 438a Teil 2)
+
+Entscheid Sokrates (nicht Chef), wörtlich: Sokrates 13.12., 02:28 „tiefe Abwehr gegen kleine Beißer. Schild vor dem Leib, Schwerthand zur Seite“
+
+## 17. Gegner in Ruhe und Sturz nach hinten (Plan 4.4.3, Filme 37 und 38)
+
+Entscheid Sokrates (nicht Chef), wörtlich: Sokrates 13:07: Gegner schauen im Kampf in Ruhe zu ihrem Ziel, „geduckt und lauernd, ohne Kopf zur Kamera und ohne Schnüffeln“; 12:27 und 14:13: Sturz nach hinten, „von vorn heißt nach hinten“ (13.12.).
+
+## 18. Biss: Ruck erst nach dem Treffer mit Blut (Plan 4.4.3, Chef 13.12., 19:45)
+
+Chef 13.12., 19:45: „Ich denke, dass die Bewegung, dass es dann besser animiert aussieht, aber halt dann erst nach dem Treffer mit Blut. Dann geht's ja wieder“
+
+## 19. Liegen nach dem Sturz: Lösung für die freie Kamera (Plan 4.4.3, Chef 13.12., 16:17)
+
+Chef 16:17: „Das Spiel an sich bleibt aber nicht, weil wir irgendwann doch die freie Kamera wollen.“
+
+**Festgehaltene Lösung für später (Chef 16:17, zur freien Kamera, Zeile „Raum, Flucht, Kamera“ (h) und Kamera 1402):** „Hand zur Seite ausgeklappt, Schwert ausgeklappt und dann so aufstehen und dann halt wieder normal weitermachen. Wenn es dann später mal so ist. Aber dann haben wir schon eine Lösung nachgehalten, die ginge.“ Also: den Schwertarm im Liegen in eine feste Haltung führen (Arm zur Seite, Klinge am Boden vom Körper weg), statt ihn je Bild zu rechnen; jetzt nicht gebaut (Sokrates 16:18).
+
+## 20. Kein Blut gegen die Rechnung (Plan 4.4.3, Film 32)
+
+Sokrates 13.12., 09:56 (nicht Chef), wörtlich: „kein Blut gegen die Rechnung“.

@@ -70,3 +70,14 @@ Festgelegt mit dem Nutzer 11.10., 16:50 (Maßstab: Dorf und Räume). Gilt für D
 
 - **Erst messen, dann beschleunigen** (24.14): Zeiten im Test-Reiter oder mit `tools/bildrate.py` messen, bevor optimiert wird.
 - **Kein Absturz ohne Bericht** (30): Fehlertext holen, dann suchen.
+
+
+## Aus dem Projektplan übernommen (13.12., Thread Christian; Wortlaut unverändert)
+
+Prüfmaße, Bauvorgaben und Klangvorgaben, die bisher im Projektplan standen (Chef 13.12., 22:41: „Wie wir was berechnen, aber wie das Spiel funktioniert per se“ gehört auf Regelseiten, Aussehen, Maße und Prüfmaße hierher; Sokrates 13.12., 23:00). Im Plan steht dort nur noch ein Verweis.
+
+1. **Testtoleranz Biss in Klinge** (438a): Chef 11.12., 10:53 👍 auf Telegram (Nachricht 5640) zu „2 Bilder lang steckt die Klinge des Helden in Grimmzahns Kiefer. Dulden wie beim Fledermausflügel?“: biss_2071 duldet „Biss in Klinge“ bis 2 Bilder in Folge (`KLINGE_BILDER`).
+2. **Build-Name im Spiel:** Chef 10.12., 19:29: „Da hat man es eigentlich darauf verständigt, dass da immer die Bildnummer steht“ (im Hauptmenü stand „v0.348.774 project-thread-i1x66q“). Im Hauptmenü und im Spiel steht „Build <n>“ mit der Nummer der Prüfliste, nie der Zweigname. Umgesetzt in `godot.yml` (liest die Nummer aus der festen Prüflistenzeile `pruefliste.py … docs/…/t<n>-…`) Commit 1e36fd692b, auf `main` mit dem Relief (10.12.).
+3. **Musik je Tageszeit** (Klang, Friedrich; auf main `a743b8a62a` Merge `07a3e14657`): Dorf Tag 7 (Market Day nur zur Marktzeit, solange Bram am Stand steht), Dorf Nacht 4, Wald Tag 8, Wald Nacht 4, Höhle 8 ohne Tageszeit; 15 neue CC0-Stücke (Quellen `tools/klang/QUELLEN.md`), Zuordnung `godot/daten/klang/musik_tageszeit.json`; Wechsel der Tageszeit am Ort erst mit dem nächsten Stück.
+4. **Keuchen** (Klang): höchstens drei Atemzüge (Chef 08.12., Filme Höhle und Schenke: „Passt, danke sehr.“)
+5. **Freie Pakete:** Chef 12.12., 17:50: „dann soll er die jetzt fest in die Kaufrepo legen und wir nehmen aber dann nur die. Und wenn es ein Update gibt, dann prüfen wir das erst und nicht einfach irgendwo herziehen.“ Regel: freie Pakete nur aus Version `cc0` im Kaufrepo, Update nur nach Prüfung und Wort des Chefs; Liste mit Prüfsummen in `LISTE-QUELLEN.md`.
