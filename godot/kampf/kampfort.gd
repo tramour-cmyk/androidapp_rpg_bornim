@@ -1135,6 +1135,7 @@ func _stand(foe: bool, back: bool, slot: int, alone: bool) -> Vector2:
 ## geht an die Stelle, die dieser Platz schon hat (beim Tausch die des anderen, nach vorn die des Gefallenen; stelle_platz,
 ## Seite|Platz → Stelle), sonst lagen zwei auf einer Stelle (umweg_399)
 var stelle_fest := {}
+var flucht_pfad := {}     # Kennung → Weltpunkte der Fluchtschritte der Ebene (Schritt 3), für figur.gd flee_off
 var stelle_platz := {}
 ## 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): der Platz einer Figur ist ihr Punkt der Regeln (Arena.punkt: die
 ## Ebene schreibt ihn, vor ihrem ersten Schritt der Startpunkt), nicht ein Stellplatz des Bilds
@@ -1645,6 +1646,9 @@ func _play_say(e: Dictionary) -> void:
 	for id: Variant in wege_offen.keys():
 		var w: Array = wege_offen[id]
 		if not figures.has(id) or figures[id].down or w.any(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "fort"]):
+			# Raum und Flucht Schritt 3: wer flieht, läuft den Weg der Ebene (um Hindernisse, durch den Ausgang; figur.gd flee_off)
+			if figures.has(id) and not figures[id].down:
+				flucht_pfad[id] = w.filter(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "ausweichen"]).map(func(x: Dictionary) -> Vector3: return ebene_welt(x.p))
 			wege_offen.erase(id)     # wer fällt oder flieht, spielt seinen Weg nicht (flee_off)
 		elif not w.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
 			var nur_drehen := w.all(func(x: Dictionary) -> bool: return String(x.h) == "drehen")
