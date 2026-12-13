@@ -18,7 +18,7 @@ const SPRUNG_MS := 380                # LEAP
 const SCHWIMM_MS := 1800              # SWIM
 const RUF_MS := 3100                  # CROAK_MS
 const SPIEGEL := -0.10                # Wasserspiegel (dorf.py vh: bei w = 0,5)
-const GROESSE := 1.0                  # Frosch: etwa 0,2 m lang (alt gezeichnet 0,36 m); Libelle 0,13 m Leib, 0,2 m Spanne
+const GROESSE := 1.5                  # Frosch: etwa 0,3 m lang (alt gezeichnet 0,36 m; Ulrich 13.12.: mit 0,2 m aus der Spielkamera kaum zu sehen); Libelle 0,13 m Leib, 0,2 m Spanne
 # PondSound.kt, in Kacheln
 const FROSCH_WEIT := 7.0
 const FROSCH_NAH := 1.5

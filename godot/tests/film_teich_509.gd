@@ -32,6 +32,9 @@ func _mess(was: String, t: Teichleben, f: Dictionary) -> void:
 	var lagen := ["sitzt", "springt", "unter", "taucht auf", "schwimmt", "klettert"]
 	var fn: Node3D = f["n"]
 	var lib := t.libellen.map(func(l): return _im_bild((l["n"] as Node3D).global_position))
+	var cam: Camera3D = root.get_viewport().get_camera_3d()
+	var sp := cam.unproject_position(fn.global_position) if cam else Vector2.ZERO
+	print("Teich 509 %s: Frosch bei %s am Schirm" % [was, sp])
 	print("Teich 509 %s: Frosch %s, im Bild %s, Libellen im Bild %s, Held %s" % [was, lagen[int(f["lage"])], _im_bild(fn.global_position), lib, spiel.held.kachel])
 
 func _lauf() -> void:
@@ -49,13 +52,21 @@ func _lauf() -> void:
 		print("Teich 509 FEHLER: kein Teichleben im Wald (%s)" % ("kein Knoten" if t == null else "keine Frösche"))
 		quit(1); return
 	print("Teich 509: %d Frösche, %d Libellen" % [t.froesche.size(), t.libellen.size()])
+	# Ulrich 13.12.: der Frosch am weitesten vom Kartenrand (am Rand schiebt die Kamera den Ausschnitt zurück in die Karte)
 	var f: Dictionary = t.froesche[0]
+	var km: Karte = spiel.karte
+	var bester := -1.0
+	for g in t.froesche:
+		var q: Vector2 = g["ufer"] / Karte.TS
+		var r := minf(minf(q.x, km.breite - q.x), minf(q.y, km.hoehe - q.y))
+		print("Teich 509 Frosch bei Kachel %s, %.1f Kacheln vom Rand" % [q.floor(), r])
+		if r > bester: bester = r; f = g
 	var u: Vector2 = f["ufer"]; var wv: Vector2 = f["wasser"]
 	var weg := (u - wv).normalized()
 	var k: Karte = spiel.karte
 	# Stand: gut 3 m vom Frosch landeinwärts, auf begehbarem Feld
 	var start := Vector2i(-1, -1)
-	for d in [3.2, 3.6, 2.8, 4.0, 2.4]:
+	for d in [4.0, 4.4, 3.8, 4.8, 3.6]:   # Ulrich 13.12.: weiter als ZURUECK (3,26 m), sonst taucht er nie auf
 		for dreh in [0.0, 0.4, -0.4, 0.8, -0.8]:
 			var p: Vector2 = u + weg.rotated(float(dreh)) * float(d)
 			var kt: Vector2i = k.pos_kachel(Vector3(p.x, 0, p.y))
@@ -64,10 +75,20 @@ func _lauf() -> void:
 	if start.x < 0:
 		print("Teich 509 FEHLER: kein Standplatz beim Frosch"); quit(1); return
 	spiel.held.setze(start, _blick(-weg))
+	spiel.kamera.zoom = float(OS.get_environment("ZOOM")) if OS.get_environment("ZOOM") != "" else 3.4   # Ulrich 13.12.: näher (G4), Fingerzoom wie im Spiel
+	# Ulrich 13.12.: die Spielkamera blickt auf die Mitte zwischen Held und Frosch statt auf den Helden (G4: Gegenstand gut sichtbar)
+	var anker := Node3D.new()
+	spiel.add_child(anker)
+	anker.global_position = spiel.held.global_position * 0.3 + Vector3(u.x, 0, u.y) * 0.7
+	spiel.kamera.ziel = anker
 	spiel.kamera.springe()
 	spiel.ui.textfeld.visible = false
 	await _warte(6.0)
 	_mess("Stand", t, f)
+	if OS.get_environment("PROBEBILD") != "":   # Ulrich 13.12.: Probebild vom Stand vor dem Filmlauf (DESIGN-ABNAHME „Vor jeder Vorlage“)
+		await RenderingServer.frame_post_draw
+		root.get_viewport().get_texture().get_image().save_png(OS.get_environment("PROBEBILD"))
+		quit(0); return
 	# ans Ufer: der Frosch springt
 	spiel.held.geh_zu(k.kachel_pos(k.pos_kachel(Vector3(u.x, 0, u.y))))   # aufs Feld des Froschs (Ufer, begehbar)
 	await _warte(4.0)
