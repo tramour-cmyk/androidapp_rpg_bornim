@@ -1,5 +1,5 @@
 {
-  "_": "Richard (Chef 10.12., 19:51: Kampfort düster und flüssig): Licht im Kampfort Wald bei Tag. Signatur: Licht aus sichtbarer Quelle (Sonne durch die Lichtschächte), darin warm, sonst kaltes Blauschwarz. Farben 0–1. 'wald' gilt (Chef 10.12., 21:19: „Licht für den Kampfort C.“); 'proben' sind Varianten zum Vergleich (Umgebung KAMPF_LICHT=<Name>), 'alt' ist der Stand bis 10.12. 'ferne_ohne_tusche': ferne Bäume mit Schablone 1 ohne Tuschelinie; am A56 kosteten die Bäume damit 26 ms Grafikzeit (Chef 10.12., 19:59), am Rechner ist die Schablone fast die ganze Baumzeit (tests/baeume_kosten.gd) Richard 11.12. (Build 318, A56: Bäume 40 statt 26 ms): 'schacht_licht' aus: das Kegellicht ist Hauptverdacht für die Bäume (Probe C_kegel = Stand Build 318; ein gemalter Bodenschein half nicht, die Schächte treffen den Boden außerhalb des Bilds); 'aufloesung_kampf' ist der Faktor auf die 3D-Auflösung der Grafikstufe im Kampf (A56: 75 % spart 17 ms). 'ferne_kulisse': die fernen Bäume (über 24 m) als einmal gerechnetes Bild (A56 Build 319: ohne ferne Bäume 32 → 18 ms); tiefe = Meter hinter tusche_fern_ab, rand = Zuschlag für Zoom und Ruck, aufloesung = Anteil des Schirms, schwelle = Ausschnitt des Laubs; Probe C_ohne_kulisse = Stand Build 319.",
+  "_": "Richard (Chef 10.12., 19:51: Kampfort düster und flüssig): Licht im Kampfort Wald bei Tag. Signatur: Licht aus sichtbarer Quelle (Sonne durch die Lichtschächte), darin warm, sonst kaltes Blauschwarz. Farben 0–1. 'wald' gilt (Chef 10.12., 21:19: „Licht für den Kampfort C.“); 'proben' sind Varianten zum Vergleich (Umgebung KAMPF_LICHT=<Name>), 'alt' ist der Stand bis 10.12. 'ferne_ohne_tusche': ferne Bäume mit Schablone 1 ohne Tuschelinie; am A56 kosteten die Bäume damit 26 ms Grafikzeit (Chef 10.12., 19:59), am Rechner ist die Schablone fast die ganze Baumzeit (tests/baeume_kosten.gd) Richard 11.12. (Build 318, A56: Bäume 40 statt 26 ms): 'schacht_licht' aus: das Kegellicht ist Hauptverdacht für die Bäume (Probe C_kegel = Stand Build 318; ein gemalter Bodenschein half nicht, die Schächte treffen den Boden außerhalb des Bilds); 'aufloesung_kampf' ist der Faktor auf die 3D-Auflösung der Grafikstufe im Kampf (A56: 75 % spart 17 ms). 'ferne_kulisse': die fernen Bäume (über 24 m) als einmal gerechnetes Bild (A56 Build 319: ohne ferne Bäume 32 → 18 ms); tiefe = Meter hinter tusche_fern_ab, rand = Zuschlag für Zoom und Ruck, aufloesung = Anteil des Schirms, schwelle = Ausschnitt des Laubs, hoehe_spiel = Meter Augenhöhe ohne Neurechnen, ruck_rand = Anteil für den Ruck; tusche_fern_weich = Meter, über die die Tusche hinter tusche_fern_ab ausläuft; Probe C_ohne_kulisse = Stand Build 319.",
   "wald": {
     "hintergrund": [
       0.02,
@@ -27,6 +27,7 @@
     "sonne_staerke": 0.6,
     "ferne_ohne_tusche": false,
     "tusche_fern_ab": 24.0,
+    "tusche_fern_weich": 2.0,
     "schacht_licht": {},
     "aufloesung_kampf": 0.75,
     "ferne_kulisse": {
@@ -34,7 +35,8 @@
       "rand": 1.6,
       "aufloesung": 0.75,
       "schwelle": 0.5,
-      "hoehe_spiel": 0.3
+      "hoehe_spiel": 0.3,
+      "ruck_rand": 0.05
     }
   },
   "proben": {

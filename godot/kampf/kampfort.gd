@@ -426,7 +426,7 @@ func _setup_world() -> void:
 	if tusche() == "licht":     # 348.13 Probe (Tom): Tusche nach Licht wie kamera.gd; Welt, Gruppe, Gegner (signatur.gd)
 		_ink_mats.append_array(Signatur.tusche_licht(cam))
 		if ort != "hoehle" and not licht_daten().get("ferne_ohne_tusche", true):     # Richard 10.12.: ferne Bäume ohne Linie nach der Tiefe statt Schablone
-			for m: ShaderMaterial in _ink_mats: m.set_shader_parameter("fern_ab", licht_daten().get("tusche_fern_ab", 10000.0))
+			for m: ShaderMaterial in _ink_mats: m.set_shader_parameter("fern_ab", licht_daten().get("tusche_fern_ab", 10000.0)); m.set_shader_parameter("fern_weich", licht_daten().get("tusche_fern_weich", 2.0))
 	elif tusche() != "0":     # Prüflauf: TUSCHE=0 misst, was die Linie ausmacht
 		_ink(tu, 1.3, 1.25)
 		_ink(tu_held, 0.8, 1.0)
@@ -586,12 +586,14 @@ func _schacht_licht(fx: Node3D) -> void:
 ## Zoom und Ruck verschieben nur den Ausschnitt; darum stimmt eine Fläche in fester Tiefe vor der Kamera. Zahlen „ferne_kulisse“ in
 ## daten/kampfort_licht.json (tiefe hinter fern_ab der Tusche, rand für Zoom und Ruck, aufloesung des Bilds)
 const KULISSE_EBENE := 1 << 19
+const RAND_Z_MIN := 0.8     # _rand_kamera zieht höchstens so weit auf; die Kulisse deckt das ab
 const SONNE_EBENE := 1 << 18
 var _fernen: Array[MeshInstance3D] = []
 var _fern_wurzel: Node = null
 var _kulisse: MeshInstance3D = null
 var _kulisse_sv: SubViewport = null
 var _kulisse_stand := Vector4.ZERO     # gerechnet für: Linsengröße, Versatz x, y, Augenhöhe
+var _kulisse_asp := 1.0                # gerechnet für: Seitenverhältnis des Bilds
 static var kulisse_mal := 0             # Gerätedaten: wie oft die Kulisse gerechnet wurde (seit dem Start)
 var _kulisse_laeuft := false
 var _welt_env: Environment = null
@@ -691,10 +693,16 @@ func _kulisse_backen() -> void:
 		e.glow_enabled = false
 		k.environment = e
 	for f: MeshInstance3D in _fernen: f.visible = true
+	# Prüfer 13.12.: der Stand des Bilds gilt für den Augenblick des Anstoßes, nicht für den nach dem Warten
+	var stand := Vector4(base_size * rand, base_off.x, base_off.y, cam.position.y)
+	var asp := vs.x / vs.y
 	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
-	_kulisse_stand = Vector4(base_size * rand, base_off.x, base_off.y, cam.position.y)
+	if not is_inside_tree():
+		return
+	_kulisse_stand = stand
+	_kulisse_asp = asp
 	for f: MeshInstance3D in _fernen: f.visible = false
 	cam.cull_mask &= ~KULISSE_EBENE     # erst jetzt: bis das Bild da ist, zeigt die Hauptkamera die echten Bäume
 	# Fläche in Kameramaß: Ecken des Kulissenbilds in der Tiefe, wo die Tusche schon aufgehört hat
@@ -718,6 +726,8 @@ func _kulisse_backen() -> void:
 	_kulisse.position = Vector3(mitte.x, mitte.y, -tiefe)
 	_kulisse_laeuft = false
 	kulisse_mal += 1
+	if not _kulisse_deckt(float(d.get("hoehe_spiel", 0.3))):     # Kasten oder Fenster änderten sich während des Rechnens
+		_kulisse_backen.call_deferred()
 
 
 ## Deckt das Kulissenbild noch alles, was die Linse zeigen kann (Grundstellung, ganz aufgezogen bis rand_z 0,8 um die Szenenmitte,
@@ -730,10 +740,10 @@ func _kulisse_deckt(hoehe_spiel: float) -> bool:
 	var c := scene_rect().size / 2.0
 	var per := base_size / vs.y
 	var rp := Vector2(base_off.x + (c.x - vs.x / 2.0) * per, base_off.y - (c.y - vs.y / 2.0) * per)
-	var weit := base_size / 0.8 * 1.05     # rand_z bis 0,8 (_rand_kamera), 5 % für den Ruck
-	var mitte := rp + (base_off - rp) / 0.8
+	var weit := base_size / RAND_Z_MIN * (1.0 + float(licht_daten().get("ferne_kulisse", {}).get("ruck_rand", 0.05)))     # ganz aufgezogen, dazu der Ruck
+	var mitte := rp + (base_off - rp) / RAND_Z_MIN
 	var halb_noetig := Vector2(weit * asp, weit) / 2.0
-	var halb_da := Vector2(_kulisse_stand.x * asp, _kulisse_stand.x) / 2.0
+	var halb_da := Vector2(_kulisse_stand.x * _kulisse_asp, _kulisse_stand.x) / 2.0
 	var mitte_da := Vector2(_kulisse_stand.y, _kulisse_stand.z)
 	for m: Vector2 in [mitte, base_off]:
 		if absf(m.x - mitte_da.x) + halb_noetig.x > halb_da.x or absf(m.y - mitte_da.y) + halb_noetig.y > halb_da.y:
@@ -1217,7 +1227,7 @@ func _rand_kamera() -> void:
 					var d2: Vector2 = (screen_of(fig.position + v + dv) - c) / rand_z
 					if absf(d2.x) > 1.0:
 						need = minf(need, (c.x - m) / absf(d2.x))
-	need = clampf(need, 0.8, 1.0)
+	need = clampf(need, RAND_Z_MIN, 1.0)
 	rand_z = lerpf(rand_z, need, RAND_RAUS if need < rand_z else RAND_REIN)
 	if absf(rand_z - 1.0) < 0.001:
 		rand_z = 1.0

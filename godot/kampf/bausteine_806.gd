@@ -50,7 +50,7 @@ func _beginne() -> void:
 	var kegel: Array = kf.find_children("Schachtlicht", "SpotLight3D", true, false)   # Richard 11.12.: Licht C, Kegel in den Schächten
 	var kit: Array = kf.kit_gras.duplicate()
 	var halme: Array = kf.find_children("*", "MultiMeshInstance3D", true, false).filter(func(m): return not kit.has(m))
-	var tusche: Array = kf.cam.get_children().filter(func(c): return c is MeshInstance3D and (c as MeshInstance3D).mesh is QuadMesh)
+	var tusche: Array = kf.cam.get_children().filter(func(c): return c is MeshInstance3D and (c as MeshInstance3D).mesh is QuadMesh and c != kf.get("_kulisse"))     # Prüfer 13.12.: die Kulisse ist keine Tusche
 	var wald: Array = []
 	if kf.forest: wald = kf.forest.get_children().filter(func(c): return not (c is MultiMeshInstance3D) and not String(c.name).contains("Lichtschacht"))
 	var figuren: Array = kf.figures.values()
@@ -75,6 +75,7 @@ func _beginne() -> void:
 		schritte.append(["3D in voller Auflösung", func() -> void: vp.scaling_3d_scale = aufl, func() -> void: vp.scaling_3d_scale = voll])
 	else:
 		schritte.append(["3D in 75 % Auflösung", func() -> void: vp.scaling_3d_scale = aufl, func() -> void: vp.scaling_3d_scale = aufl * 0.75])
+	if kf.get("_kulisse") != null: wald.append(kf._kulisse)     # Prüfer 13.12.: die fernen Bäume als Bild gehören zu den Bäumen
 	if not wald.is_empty(): schritte.append(["ohne Bäume und Boden", sicht.bind(wald, true), sicht.bind(wald, false)])
 	# 806 (278.19: ohne Schatten −27 ms, ohne Bäume und Boden −42 ms): beide Hebel aufgeteilt
 	var baeume: Array = wald.filter(func(c): return not (c is MeshInstance3D and (c as MeshInstance3D).mesh is PlaneMesh))
