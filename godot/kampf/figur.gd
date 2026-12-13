@@ -4466,6 +4466,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 
 
 var _schnapp_tw: Tween
+var _biss_halt := false     # 438a Teil 2: nach einem Biss hält er die genannte Abwehr, bis der Beißer zurück ist
+var _biss_ruck := false     # 438a Teil 2: dieser Treffer ist ein Biss mit Ruck (hurt zuckt dann nicht aus der Abwehr)
 var _neig_tw: Tween
 
 ## 438a Teil 2: das Modell schwenkt bis zum Aufschlag um [grad] um die Hochachse (links +) und danach zurück
@@ -4520,6 +4522,7 @@ func ruckt_vom_biss(lands_ms: int, von: Vector3) -> void:
 	var m := float(d.get("weg_m", 0.0))
 	if m <= 0.0 or model == null or von == Vector3.INF:
 		return
+	_biss_ruck = true
 	await get_tree().create_timer(lands_ms / 1000.0).timeout
 	if liegt_lage != "" or down or not is_instance_valid(model) or stoss_off != Vector3.ZERO:
 		return
@@ -6170,8 +6173,8 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 			return
 		anim.pause()
 		await get_tree().create_timer(halte_ms / 1000.0).timeout
-		if String(anim.assigned_animation) != nm or anim.is_playing() or down:
-			return     # der Treffer (hurt) oder der Sturz hat schon übernommen
+		if String(anim.assigned_animation) != nm or anim.is_playing() or down or _biss_halt:
+			return     # der Treffer (hurt) oder der Sturz hat schon übernommen; nach einem Biss hält er die Abwehr, bis der Beißer weg ist
 		anim.play()
 	var rest: float = anim.get_animation(nm).length - maxf(0.0, -vor_ms / 1000.0) - (k if halte_ms > 0 else 0.0)
 	# 601.1 (Chef 16.11., 12:24, t291.8: „zucken tut der Held definitiv nicht“; zucken_6011: der Pfeil traf 0,27 s nach Beginn der
@@ -6201,7 +6204,21 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		pass     # 438: unterwegs nur das Zittern; vorher spielte es Treffer, dann Stehen und glitt so 1 m weiter
 	elif _ss() and not down:
 		var tn := "SS_GetHitHeavyFront" if schwer else "SS_GetHitLightFront"
-		if anim.has_animation(tn):
+		# 438a Teil 2 (zwei Prüfer zu Film 27, Bild 1171; Sokrates 13.12., 01:37): im Zucken aus der genannten Abwehr drehte der Rumpf
+		# den gehaltenen Schild fast waagerecht über den Wolf und 17 cm in dessen Schnauze. Wird er aus dieser Abwehr gebissen, bleibt
+		# er in ihr und ruckt nur vom Beißer weg (ruckt_vom_biss), dann zurück in die Grundhaltung
+		if _biss_ruck and not schwer and _wehr_name != "" and String(anim.assigned_animation) == _wehr_name:
+			_biss_ruck = false
+			_biss_halt = true
+			if anim.is_playing():
+				anim.pause()
+			var d: Dictionary = sturz_regel.get("biss_ruck", {})
+			get_tree().create_timer(float(d.get("hin_s", 0.1)) + float(d.get("halt_s", 0.3))).timeout.connect(func() -> void:
+				_biss_halt = false
+				if liegt_lage == "" and not down:
+					_idle_wenn_frei())
+		elif anim.has_animation(tn):
+			_biss_ruck = false
 			# 438a (biss_2071, GRIMM: Grimmzahn hat den Kopf nach der Regel am Körper, im Zucken schwang das Schwert 1 Bild lang
 			# 6 bis 16 cm durch ihn): aus der Abwehr, die die Ebene zu diesem Treffer nannte, bleiben beide Arme in ihr (dort
 			# sind Schild und Klinge frei von der Spitze, ebene.gd vorstoss), wie unten bei Stab und Dolch; Rumpf und Kopf zucken
