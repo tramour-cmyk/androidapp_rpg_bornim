@@ -1,7 +1,7 @@
 # Raum und Flucht Schritt 3, Film zur Vorlage (kein Test): Probekampf am Kampfort PLATZ (ORT=hoehle für die Höhle) aus der
 # Spielkamera. Auf dem Boden liegen die Daten der Ebene (regeln/kampforte.json): Wand dunkelrot, Ausgang grün, Hindernis orange.
 # Nach dem ersten Zug der Gruppe fliehen die Gegner (Ansage der Flucht wie im Spiel gesetzt, mars.gd _fort): die Ebene rechnet den
-# Weg zum Ausgang (weiß eingezeichnet), das Bild läuft ihn. OHNE_LINIEN=1: derselbe Ablauf ohne Linien (so sieht es im Spiel aus).
+# Weg zum Ausgang (weiß eingezeichnet), das Bild läuft ihn. STELLE= stellt Figuren um. OHNE_LINIEN=1: derselbe Ablauf ohne Linien (so sieht es im Spiel aus).
 # Aufruf im Ordner godot (Renderer wie am Handy):
 #   PLATZ=teich xvfb-run -a ~/godot/godot --path . --rendering-driver vulkan --rendering-method mobile --resolution 540x1170 \
 #     --fixed-fps 30 --write-movie x.avi -s res://tests/film_weg_raum.gd
@@ -95,6 +95,38 @@ func _lauf() -> void:
 	while kf.verhuellt:
 		await process_frame
 	var e: Ebene = kf.mars._ebene()
+	# STELLE="hero=-1.5,-3.6;wolf1=3,-1": Figuren vor dem Kampf umstellen (Meter der Ebene), damit ein Hindernis im Weg liegt
+	for teil: String in OS.get_environment("STELLE").split(";", false):
+		var kv := teil.split("=")
+		var xy := kv[1].split_floats(",")
+		var q := Vector2(xy[0], xy[1])
+		var fig: Variant = kf.figures[kv[0]]
+		kf.mars.arena_punkte[kv[0]] = q
+		for f: Variant in e.figuren:
+			if f.id == kv[0]:
+				f.p = q
+		var w: Vector3 = kf.ebene_welt(q)
+		fig.snap_to(Vector3(w.x, fig.position.y, w.z))
+		fig.home = fig.position
+	for f: Variant in e.figuren:
+		print("FILMWEG steht %s %s" % [f.id, f.p])
+	# WEG="hero>wolf1": den Weg der Ebene von der einen zur anderen Figur ausgeben und (mit Linien) hell einzeichnen
+	var wv := OS.get_environment("WEG").split(">", false)
+	if wv.size() == 2:
+		var fa: Variant = null
+		var fb: Variant = null
+		for f: Variant in e.figuren:
+			if f.id == wv[0]:
+				fa = f
+			if f.id == wv[1]:
+				fb = f
+		var weg := e.weg_zum(fa, fb.p, [fb])
+		print("FILMWEG Weg %s: %s" % [OS.get_environment("WEG"), weg])
+		if linien:
+			var vor: Vector2 = fa.p
+			for q: Vector2 in weg:
+				_band(kf, vor, q, Color(1.0, 1.0, 0.6), 0.05, 0.06)
+				vor = q
 	schild.text = "%s%s" % [e.ort, "\nWand dunkelrot, Ausgang grün, Hindernis orange" if linien else ""]
 	if linien:
 		_daten_zeichnen(kf, e)
