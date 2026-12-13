@@ -28,13 +28,13 @@
  "wehr_steht_anteil": 0.2,
  "_blut_folgt_s": "438a Teil 2 (Prüfer Film 25: das Blut hing an der Schnauze, als der Held schon fiel): so lange geht das Blut des Bisses mit dem Gebissenen mit",
  "blut_folgt_s": 0.6,
- "_biss_ruck": "438a Teil 2 (Messung sturz_kampf_438a --nah: in der Trefferbewegung kippte der Held 15 cm in die Schnauze): wird ein Held gebissen und fällt nicht, ruckt sein Modell beim Aufschlag weg_m vom Beißer weg (in hin_s), hält halt_s und kehrt in zurueck_s zurück; nur im Bild",
- "biss_ruck": {"weg_m": 0.18, "hin_s": 0.08, "halt_s": 0.9, "zurueck_s": 0.3},
+ "_biss_ruck": "438a Teil 2 (Messung sturz_kampf_438a --nah: in der Trefferbewegung kippte der Held 15 cm in die Schnauze): wird ein Held gebissen und fällt nicht, ruckt sein Modell beim Aufschlag weg_m vom Beißer weg (in hin_s), hält halt_s und kehrt in zurueck_s zurück; dazu zuckt der Oberkörper um zuck_grad vom Beißer weg und ist nach zuck_zurueck_s wieder aufrecht (Sokrates 13.12., 10:13); nur im Bild",
+ "biss_ruck": {"weg_m": 0.18, "hin_s": 0.08, "halt_s": 0.9, "zurueck_s": 0.3, "zuck_grad": 14, "zuck_zurueck_s": 0.35},
  "_blut_hoch": "Anteil, mit dem das Blut des Bisses nach oben statt vom Angreifer weg spritzt (0 = ganz weg, 1 = senkrecht)",
  "blut_hoch": 0.85,
  "_blut_hoch_klein": "438a Teil 2 (Film 28, Sokrates 13.12., 02:28): derselbe Anteil, wenn der Kopf des Beißers tiefer ist als der des Gebissenen (Wolf): Probe 0.4 (mehr zum Gebissenen hin): das Blut trat eine halbe Schildbreite neben der Schnauze am Bauch aus (zwei Prüfer zu Film 30); 1.0 = senkrecht, die Tropfen steigen kurz und fallen an der Bissstelle. blut_streif_anteil: Größe des Bluts beim Streifer gegenüber dem vollen Biss",
  "blut_hoch_klein": 1.0,
- "blut_streif_anteil": 0.6,
+ "blut_streif_anteil": 0.85,
  "_daneben": "438a Teil 2 (Sokrates 13.12., 00:00, nach zwei Prüfern zu Film 25; Chef 11.12., 10:56: jeder Ausgang sichtbar): beißt ein Tier nach der Regel daneben, schwenkt sein Modell bis zum Aufschlag um schnapp_grad zur Seite am Ziel vorbei; ein Held als Ziel neigt sich neigen_hin_s vor dem Aufschlag um neigen_grad vom Angreifer weg; beide halten halt_s und kehren in zurueck_s zurück. Nur im Bild, Punkt und Blick der Ebene bleiben",
  "daneben": {"schnapp_grad": 22, "neigen_grad": 10, "neigen_hin_s": 0.18, "halt_s": 0.12, "zurueck_s": 0.3}
 }

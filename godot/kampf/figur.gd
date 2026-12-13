@@ -4531,6 +4531,20 @@ func ruckt_vom_biss(lands_ms: int, von: Vector3) -> void:
 		return
 	var lokal: Vector3 = global_transform.basis.orthonormalized().inverse() * weg.normalized() * m
 	_stoss_tw(lokal, float(d.get("hin_s", 0.1)))
+	# Film 32 (zwei Prüfer, Sokrates 13.12., 10:13: der Streifer las sich als abgewehrt, „ein kurzes Zucken des Helden“): der
+	# Oberkörper zuckt dazu vom Beißer weg (zuck_grad) und richtet sich gleich wieder auf
+	var zg := float(d.get("zuck_grad", 0.0))
+	if zg > 0.0:
+		var achse := Vector3.UP.cross(lokal.normalized()).normalized()
+		if _neig_tw and _neig_tw.is_running():
+			_neig_tw.custom_step(100.0)
+		var b0: Basis = model.basis
+		var neig := func(a: float) -> void:
+			if is_instance_valid(model):
+				model.basis = Basis(achse, a) * b0
+		_neig_tw = create_tween()
+		_neig_tw.tween_method(neig, 0.0, deg_to_rad(zg), float(d.get("hin_s", 0.1))).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_neig_tw.tween_method(neig, deg_to_rad(zg), 0.0, float(d.get("zuck_zurueck_s", 0.3))).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await get_tree().create_timer(float(d.get("hin_s", 0.1)) + float(d.get("halt_s", 0.3))).timeout
 	if liegt_lage == "" and not down and is_instance_valid(model) and stoss_off.is_equal_approx(lokal):
 		_stoss_tw(Vector3.ZERO, float(d.get("zurueck_s", 0.3)))
