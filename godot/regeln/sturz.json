@@ -36,5 +36,7 @@
  "blut_hoch_klein": 1.0,
  "blut_streif_anteil": 1.25,
  "_daneben": "438a Teil 2 (Sokrates 13.12., 00:00, nach zwei Prüfern zu Film 25; Chef 11.12., 10:56: jeder Ausgang sichtbar): beißt ein Tier nach der Regel daneben, schwenkt sein Modell bis zum Aufschlag um schnapp_grad zur Seite am Ziel vorbei; ein Held als Ziel neigt sich neigen_hin_s vor dem Aufschlag um neigen_grad vom Angreifer weg; beide halten halt_s und kehren in zurueck_s zurück. Nur im Bild, Punkt und Blick der Ebene bleiben",
- "daneben": {"schnapp_grad": 22, "neigen_grad": 10, "neigen_hin_s": 0.18, "halt_s": 0.12, "zurueck_s": 0.3}
+ "daneben": {"schnapp_grad": 22, "neigen_grad": 10, "neigen_hin_s": 0.18, "halt_s": 0.12, "zurueck_s": 0.3},
+ "_kampf_ruhe": "438a Teil 2 (Chef 13.12., 12:19: der rechte Wolf steht auch nicht in Kampfbereitschaft; Sokrates 13:07: im Kampf in Ruhe zum Ziel schauen, geduckt und lauernd, ohne Kopf zur Kamera und ohne Schnüffeln; Wölfe und Grimmzahn): mit einem Feind vor sich entfallen die Ruhebewegungen ohne und das Hecheln, der Kopf bleibt auf dem Ziel (das Umblicken der Bewegung wird mit kopf_fest_je_s Anteil je Sekunde herausgedreht) und der Hals senkt ihn um kopf_tief_grad. Nur im Bild",
+ "kampf_ruhe": {"ohne": ["Scharren", "Umsehen", "UmsehenL", "UmsehenR", "HockeUmsehenL", "HockeUmsehenR"], "kopf_tief_grad": 15, "kopf_fest_je_s": 3}
 }

@@ -1537,6 +1537,11 @@ func _process(_dt: float) -> void:
 	if halt and halt.drehen and (not (tween and tween.is_running()) or anim and not _steht_ruhig(String(anim.current_animation))):
 		halt.los(false)
 	_ruhebewegung()
+	if neck:
+		var kr: Dictionary = sturz_regel.get("kampf_ruhe", {})
+		neck.fest = anim != null and not down and _steht_ruhig(String(anim.current_animation)) and _kampf_ruhe()
+		neck.tief_grad = float(kr.get("kopf_tief_grad", 0.0))
+		neck.fest_je_s = float(kr.get("kopf_fest_je_s", 3.0))
 	if klinge_tief != null:
 		klinge_tief.ziel = _klinge_ziel()
 		klinge_tief.im_sturz = anim != null and String(anim.current_animation).begins_with("Sturz_")
@@ -1567,6 +1572,9 @@ const RUHE_DAZU := {"kauf_egel": ["Drohen"]}
 const RUHE_HECHELN := {"Stehen": "Hecheln", "Hocke": "HockeHecheln"}
 const RUHE_GESTEN := ["Lefzen", "Scharren", "ScharrenR", "Knurren", "Hecheln", "HockeKnurren", "HockeUmsehenL", "HockeUmsehenR", "HockeHecheln",
 	"Umsehen", "Drohen", "Lauern"]
+## 438a Teil 2: Wolf und Grimmzahn mit einem Feind vor sich (regeln/sturz.json kampf_ruhe)
+func _kampf_ruhe() -> bool:
+	return fighter.monster != null and Mars.koerper_of(fighter.monster) == Mars.WOLF and sturz_regel.has("kampf_ruhe") and gegner_ruhe() != null
 const RUHE_MS := [3000, 7000]
 const RUHE_LAUT := {"Knurren": [1, 0.4], "HockeKnurren": [1, 0.4], "Hecheln": [2, 0.3], "HockeHecheln": [2, 0.3]}
 const RUHE_LAUT_ABSTAND_MS := 1800
@@ -1658,7 +1666,10 @@ func _ruhebewegung() -> void:
 	if not RUHE.has(grund) or grund != ("Hocke" if pouncing else "Stehen") or (tween and tween.is_running()):
 		return
 	var now := _ruhe_uhr()
-	var hecheln := nach_biss and anim.has_animation(RUHE_HECHELN[grund])
+	# 438a Teil 2 (Chef 13.12., 12:19: „steht auch nicht in Kampfbereitschaft“; Sokrates 13:07: im Kampf in Ruhe zum Ziel schauen,
+	# „ohne Kopf zur Kamera und ohne Schnüffeln“): wer einen Feind vor sich hat, hechelt, scharrt und sieht sich nicht um
+	var im_kampf := _kampf_ruhe()
+	var hecheln := nach_biss and anim.has_animation(RUHE_HECHELN[grund]) and not im_kampf
 	if hecheln and fidget_at == 0:
 		fidget_at = now + 300
 	elif fidget_at == 0:
@@ -1674,7 +1685,8 @@ func _ruhebewegung() -> void:
 	var wahl: String = RUHE_HECHELN[grund] if hecheln else ""
 	if wahl == "":
 		var da: Array = (RUHE[grund] + (RUHE_DAZU.get(art(), []) if grund == "Stehen" else [])).filter(
-			func(n): return anim.has_animation(n if n != "Scharren" else scharren_name()) and _umsehen_frei(String(n)))
+			func(n): return anim.has_animation(n if n != "Scharren" else scharren_name()) and _umsehen_frei(String(n)) \
+					and not (im_kampf and String(n) in ((sturz_regel.get("kampf_ruhe", {}) as Dictionary).get("ohne", []) as Array)))
 		var liste: Array = da.filter(func(n): return n != ruhe_vor)
 		if liste.is_empty():     # 595: wer nur eine Geste hat (Schnecke: Umsehen), wiederholt sie, statt nach der ersten für immer zu ruhen
 			liste = da
