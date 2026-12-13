@@ -8,5 +8,5 @@
  "senken_s": 0.35,
  "heben_s": 0.12,
  "heben_sturz_s": 0.4,
- "heben_sturz_je_lage": {"rueck": 0.1}
+ "heben_sturz_je_lage": {"rueck": 0.2}
 }
