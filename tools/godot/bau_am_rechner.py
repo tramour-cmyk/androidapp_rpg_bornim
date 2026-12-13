@@ -98,8 +98,11 @@ def umgebung():
     os.symlink(heim, bl)
 
 def schritte(namen):
-    steps = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']['steps']
+    job = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']
+    steps = job['steps']
     env = dict(os.environ, RUNNER_TEMP=RT, GITHUB_WORKSPACE=REPO, KAUF=KAUF, GITHUB_ENV=os.devnull, GODOT='4.7.2')
+    # Cäsar 13.12.: Rechenkerne wie auf dem Bauserver (OPENBLAS_* im Job apk), sonst baut der Held je Klasse am Rechner anders
+    env.update({k: str(v) for k, v in (job.get('env') or {}).items() if k.startswith('OPENBLAS_')})
     os.makedirs(RT, exist_ok=True)
     for n in namen:
         st = [s for s in steps if s.get('name', '').startswith(n)]

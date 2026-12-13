@@ -143,6 +143,8 @@ def treiber():
         shutil.rmtree(T, ignore_errors=True); os.makedirs(T)
         for f in ('held3.py', 'rig.py') + (('geruest.py',) if GERUEST == 'cc0' else ()):
             shutil.copy(os.path.join(V3, f), T)
+        # Cäsar 12.12. (Teil B): held3.py holt die UV-Kugeln aus uvkugel.py neben sich
+        shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uvkugel.py'), T)
         if GERUEST == 'cc0':
             # 348.12 Runde 2 (Chef 16:21 „cc0 nochmal“; Prüfer Runde 1: aufrecht, X-Beine, Arme hängen): die Ruhe der Leute zieht Arme
             # und Beine zu unserer Ruhelage zurück und richtet den Rumpf auf; der Goblin behält Spreizung und Vorneigung der Quelle
@@ -440,9 +442,19 @@ def treiber():
     print('GOBLIN FERTIG', ART, list(info))
 
 
+# Cäsar 12.12. (Teil B): UV-Kugeln nur aus uvkugel.py (feste Flaechenreihenfolge, Blender 5.2 ordnet sie je Lauf anders)
+def _uvk():
+    import importlib.util as u, os
+    for d in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
+        p = os.path.join(d, 'uvkugel.py')
+        if os.path.exists(p): s = u.spec_from_file_location('uvkugel', p); m = u.module_from_spec(s); s.loader.exec_module(m); return m
+    raise SystemExit('uvkugel.py fehlt neben ' + __file__)
+
+
 # ---------------------------------------------------------------- Nachbearbeitung in Blender (aus dem Treiber mit --nach)
 def nach():
     import bpy, bmesh, math
+    UVK = _uvk()
     import numpy as np
     from mathutils import Vector, Matrix
     from mathutils import noise
@@ -963,7 +975,7 @@ def nach():
     # Augen: schmal, gelb, tief unter der Braue, mit dunklem Schlitz (Doll goblinFace: Strich von (0,1; −0,01) nach (0,22; 0),
     # außen etwas höher; Runde 4: Runde 2/3 hatten runde Punktaugen, „drollig“)
     for sd in (-1, 1):
-        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1.0)
+        bm = bmesh.new(); UVK.uvkugel(bm, u_segments=16, v_segments=10, radius=1.0)
         # Schamane Runde 3 (nachgestellt: grüne Schlitze 1–3 px tief unter der Braue): größer und weiter vorn, mitten in der Höhle
         ey, ez = (0.032, 0.385) if ART == 'goblin_shaman' else ((0.02, 0.37) if GRAK else (0.016, 0.36))
         if ENTWURF: ey, ez = (0.022 if SAGE else 0.02), (0.345 if SAGE else 0.3)   # Entwurf r3 (Nahbild r2: Augen als flache Scheiben vor dem Gesicht): in der Höhle
@@ -972,7 +984,7 @@ def nach():
         eo = bpy.data.objects.new('eye', me); scn.collection.objects.link(eo); me.materials.append(M['auge'])
         eo.parent = root; eo.matrix_parent_inverse = root.matrix_world.inverted()
         for p in me.polygons: p.use_smooth = True
-        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=1.0)
+        bm = bmesh.new(); UVK.uvkugel(bm, u_segments=8, v_segments=6, radius=1.0)
         pr = (0.022, 0.024, 0.413) if ART == 'goblin_shaman' else ((0.012, 0.016, 0.396) if GRAK else (0.012, 0.015, 0.387))
         if ENTWURF: pr = (0.013, 0.03, ez + 0.028) if SAGE else (0.014, 0.016, ez + 0.027)
         for v in bm.verts: v.co = D(sd * 0.15 + v.co.x * pr[0], -0.011 + v.co.z * pr[1], pr[2] - v.co.y * 0.012)
@@ -1070,7 +1082,7 @@ def nach():
         M['auge'] = mat('kauge', 0x56300E, grain=0, blot=0)          # Runde 3d/3e (Prüfer 3c: RGB 254/187/65; 3d: noch kräftig)
         M['pupille'] = mat('kpupille', 0x100804, grain=0, blot=0)
         def kteil(name, c, r, m, along=None, seg=(12, 8)):
-            bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=seg[0], v_segments=seg[1], radius=1.0)
+            bm = bmesh.new(); UVK.uvkugel(bm, u_segments=seg[0], v_segments=seg[1], radius=1.0)
             ay, az = along if along else (0.0, 1.0); n_ = math.hypot(ay, az); ay, az = ay / n_, az / n_
             for v in bm.verts:
                 l_, d_ = -v.co.y * r[2], v.co.z * r[1]
@@ -1182,7 +1194,7 @@ def nach():
             # Runde 3 (Prüfer 2c: nur ein oranger Punkt, kein Schlitz): Auge länger und höher, die Pupille ein breiterer senkrechter Schlitz
             # Runde 3c (Prüfer 3b: Auge rund): flacher Schlitz
             for nm, rr, mm, off in (('eye', (0.085, 0.032, 0.03), M['auge'], 0.012), ('eye_pupille', (0.006, 0.03, 0.016), M['pupille'], 0.032)):
-                bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1.0)
+                bm = bmesh.new(); UVK.uvkugel(bm, u_segments=12, v_segments=8, radius=1.0)
                 up_ = N_.cross(a_).normalized()
                 for v in bm.verts:
                     v.co = P_ + N_ * (off * k) + a_ * (v.co.x * rr[0] * k) + up_ * (v.co.z * rr[1] * k) + N_ * (v.co.y * rr[2] * k)
@@ -1328,7 +1340,7 @@ def nach():
         M['horn'] = mat('ghorn', 0x4A4034, grain=0.25, blot=0.4)
         M['hoehle'] = mat('ghoehle', 0x140C0A, grain=0, blot=0)
         def teil(name, c, r, m, seg=(14, 9)):
-            bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=seg[0], v_segments=seg[1], radius=1.0)
+            bm = bmesh.new(); UVK.uvkugel(bm, u_segments=seg[0], v_segments=seg[1], radius=1.0)
             for v in bm.verts: v.co = D(c[0] + v.co.x * r[0], c[1] + v.co.z * r[1], c[2] - v.co.y * r[2])
             me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
             o = bpy.data.objects.new(name, me); scn.collection.objects.link(o); me.materials.append(m)
@@ -1497,7 +1509,7 @@ def nach():
             up_ = J['up' + s_][0]; g_ = -1.0 if s_ == 'R' else 1.0     # rechts ist x < 0
             for nm_, rad, mitte, neig, ab in (('schulter', (0.19, 0.21, 0.16), (0.04, 0.0, 0.05), 28, -0.30),
                                               ('schulter_schiene', (0.20, 0.215, 0.10), (0.07, 0.0, -0.04), 40, -0.10)):
-                bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1.0)
+                bm = bmesh.new(); UVK.uvkugel(bm, u_segments=12, v_segments=8, radius=1.0)
                 bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < ab], context='VERTS')
                 if nm_ == 'schulter_schiene':     # nur ein Band: die Kappe oben weg
                     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 0.55], context='VERTS')
@@ -1593,7 +1605,7 @@ def nach():
             hit = tree.ray_cast(Vector((x, shm.y - 60, z)), Vector((0, 1, 0)))
             return (hit[0] + hit[1] * 0.35 * 0.06 * k, hit[1]) if hit[0] else (None, None)
         def kugel(name, c, r, m, seg=(6, 4)):
-            bm2 = bmesh.new(); bmesh.ops.create_uvsphere(bm2, u_segments=seg[0], v_segments=seg[1], radius=1.0)
+            bm2 = bmesh.new(); UVK.uvkugel(bm2, u_segments=seg[0], v_segments=seg[1], radius=1.0)
             for v in bm2.verts: v.co = c + Vector((v.co.x * r[0], v.co.y * r[1], v.co.z * r[2]))
             me = bpy.data.meshes.new(name); bm2.to_mesh(me); bm2.free()
             o = bpy.data.objects.new(name, me); scn.collection.objects.link(o); me.materials.append(m)
