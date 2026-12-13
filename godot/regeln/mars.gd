@@ -469,6 +469,9 @@ var flucht_grund := {}
 ## 2188.2 (d): die Ebene (regeln/ebene.gd) rückt heran, schießt und flieht im Zug der Figur und schreibt arena_punkte; aus, solange
 ## das Kerbensystem an ist (kerbe.gd setzt seine Punkte selbst)
 var ebene: RefCounted = null
+## Raum und Flucht Schritt 3: Kennung des Kampforts („wald:teich“, regeln/kampforte.json) für Rand, Ausgänge und Hindernisse der
+## Ebene; "" (Proben, Tests): Rechteck rand_m, ganz Ausgang. Setzt kampf/kampfort.gd setup vor dem ersten Zug
+var kampfort := ""
 ## 2188.4: wer im Zug schon vor dem Ring herangerückt ist und in Reichweite steht (_strike rückt dann nicht noch einmal)
 var ebene_vorab := {}
 ## 1589.2 (Prüfer 22.11., 19:42; DESIGN-GEGNER.md 6 „einen Zug vorher“): je Fliehendem der Zählerstand der Ansage und wer der Gruppe
@@ -1988,6 +1991,8 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 	if intent.effect == "FLEE":     # 1589.2: fort erst, wenn die Gruppe seit der Ansage gehandelt hat; bis dahin bleibt die Ansage
 		if _flucht_bereit(foe):
 			_fort(foe)
+			if foe.standing() and not foe.fled:     # Schritt 3: kein Weg hinaus (Sackgasse): er bleibt und behält die Ansage
+				intents[foe.id] = plan
 		else:
 			intents[foe.id] = plan
 		return
@@ -2677,8 +2682,12 @@ func _fort(foe: Fighter) -> void:
 	var zeile := fmt(MSG1601_RUDEL if grund == "rudel" else (MSG1601_GRAK if grund == "grak" else MSG1601_FORT), lang, [foe.name(lang)])
 	var erst := true
 	for x: Fighter in mit:
-		if _ebene_an():     # 2188.2 (d): Flucht bis zum Rand
-			_ebene().fliehe(x)
+		# 2188.2 (d): Flucht bis zum Rand. Schritt 3 (R3; Chef 08.12., 10:20 Frage 5): nur durch einen Ausgang; wer keinen Weg
+		# dorthin hat (Sackgasse), bleibt und behält die Ansage (er versucht es im nächsten Zug wieder)
+		if _ebene_an() and not _ebene().fliehe(x):
+			if x != foe:
+				continue
+			return
 		x.fled = true
 		x.von_selbst = true
 		intents.erase(x.id)

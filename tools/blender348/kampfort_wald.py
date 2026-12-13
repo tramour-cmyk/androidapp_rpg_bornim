@@ -368,7 +368,11 @@ elif SPOT == 'baum':
     stamm(*vor(1.2, 3.0), *vor(4.6, 4.5), 0.34, 7)
 elif SPOT == 'felsen':
     # ForestCam boulder (quer, Tiefe): (−2,8, 1,8) 0,75 · (−3,9, 2,9) 0,55 · (3,2, 2,4) 0,6 · (−3,3, 0,6) 0,35; quer enger
-    for (q, t, r, s_) in ((-2.4, 1.6, 0.75, 81), (-3.3, 2.8, 0.55, 82), (3.4, 2.2, 0.6, 83), (-2.6, 0.6, 0.35, 84)):
+    # Raum und Flucht Schritt 3 (Chef 13.12., 11:51: „Hindernisse oder Objekte sich in der Arena“; Sokrates 14:42; Chef 16:01 zum
+    # Film: „schon mal ein Anfang“): der große Block steht im Feld (1,2 | −2,6), hinter der Kampflinie und zwischen den Seiten,
+    # auf keinem Startplatz; vorher (−2,4, 1,6) am Rand. Rand, Ausgänge und Hindernis liest tools/sim444/kampfort_daten.py ab
+    fels(1.2, -2.6, 0.75, 81)
+    for (q, t, r, s_) in ((-3.3, 2.8, 0.55, 82), (3.4, 2.2, 0.6, 83), (-2.6, 0.6, 0.35, 84)):
         fels(*vor(t, q), r, s_)
 elif SPOT == 'steinkreis':
     # ForestCam: x = midX − 3,6·cos t, d = far + 1,3 + 2,6·sin t; hier Halbmesser quer 3,4, um 0,3 nach rechts, Tiefe 1,6 + 2,4·sin t
