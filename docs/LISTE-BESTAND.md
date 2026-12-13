@@ -196,6 +196,8 @@ Alles Quaternius, CC0 (`License_Source.txt`/`License_Standard.txt` geprüft), Ge
 
 Fehlt im Paket: Hund, Katze, Pferd, Schaf, Vögel außer Huhn und Gans.
 
+**In Gebrauch** (509 Teichleben im Flüsterwald, Ulrich 13.12.; Abnahme des Chefs offen; `tools/blender348/kauftier.py` TIER=frosch, im Spiel `godot/skripte/teichleben.gd`, `daten/dorftiere/kauf_frosch-<haut>.bin`): Frosch `Models/common_frog_rig_exp.FBX` mit den drei Häuten `common_frog_col_unity`, `common_frog_col_v2_unity`, `common_frog_col_v3_unity` (gruen, braun, dunkel; entsättigt, dunkler); Bewegungen idle „Stehen“, walk „Gehen“ (Schwimmen), run „Rennen“ (Sprung), die „Tod“ (gebaut, nicht genutzt).
+
 ## Dinge, Möbel, Waffen
 
 **RenderHub „Medieval Market Asset Pack“** (MagicCGIStudios), `medieval.market.asset.pack.zip` (681425039), privat, RenderHub Extended Use; nur `Medieval_Market_Asset_Pack.blend` (Blender 2.79, 233 MB, Texturen eingebettet), keine Einzeldateien. Objektnamen aus der Datei:
