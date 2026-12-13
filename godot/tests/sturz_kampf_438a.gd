@@ -4,6 +4,8 @@
 #   Springen (nur Bericht, keine Grenze): größte Drehung einer Hand in einem Bild (Grad), größter Weg des Beckens in einem Bild (m)
 #   Ablauf: er fällt, bleibt liegen (kein Zucken, keine Wende), steht in seinem Zug auf und endet in der Grundhaltung
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/sturz_kampf_438a.gd [-- --seed=7 --bilder=2700 --stuerze=2 --gegner=GRIMM --laut]
+# Saaten (Chef 13.12., 20:01, Form des Prüfers): 7 und 11 prüfen die Bisse (seit dem Kampfort aus Antons Schritt 3 fällt der Held dort
+# nicht mehr, sie melden dann „fiel keiner“); 3 ist die Saat mit Sturz
 # Ende 1 bei Durchstich, Sprung über der Grenze, falschem Ablauf oder wenn im Lauf keiner fiel.
 extends SceneTree
 
@@ -13,6 +15,13 @@ const LUFT_M := 0.05     # wie treffen_709
 const FENSTER := 75      # Bilder bis zur Wertung, über die der kleinste Abstand zählt (ab der ersten Zeile der Meldung; 80 nahm bei Wolf 1 die Berührung im Stehen vor dem Angriff mit)
 const NACH := 60         # so viele Bilder nach der Meldung wird gewertet (35 wertete einen Biss mit Vorstoß in Schritten zweimal: die Meldung steht vor dem Angriff und beim Aufschlag, bis 51 Bilder auseinander, Saat 3; bei 50 kam die Wertung ein Bild vor dem Blut)
 var offen := {}
+# Ärger 13.12. (Chef 20:01 „1 und 2, ja“ zu Sokrates 19:50, Form des Prüfers): die Meldung steht schon vor dem Anlauf; seit dem
+# Kampfort aus Antons Schritt 3 läuft ein Angreifer bis 5,5 m um Figuren herum, die Wertung kam vor dem Biss. Jetzt läuft sie ab der
+# letzten Meldung und wartet, solange der Angreifer im Bild noch den Weg der Ebene läuft (gang „anlauf“), höchstens OBERGRENZE Bilder
+# nach der ersten Meldung; dann wird gewertet, ein Biss mit Schaden, der nie ankommt, ist rot. Die Anforderung bleibt: Kontakt bis
+# LUFT_M und Blut
+const OBERGRENZE := 300
+var erste := {}
 const KOPF := ["Head", "Jaw", "Tongue", "kopf", "Fang", "fang", "Mouth", "mouth"]
 var luecken := {}
 var schild_l := {}
@@ -152,10 +161,17 @@ func _run() -> void:
 					print("STURZKAMPF     Figuren der Ebene:%s" % zl)
 			if luecken.has(key2) and int(kf.shown.get("damage", 0)) > 0:
 				offen[key2] = n + NACH     # die Meldung steht zweimal (vor und beim Aufschlag): die spätere zählt
+				if not erste.has(key2):
+					erste[key2] = n
 		for key3 in offen.keys():
 			if n < offen[key3]:
 				continue
+			var ang = kf.figures.get(key3.get_slice(">", 0))
+			if ang != null and String(ang.gang) == "anlauf" and n - int(erste.get(key3, n)) < OBERGRENZE:
+				offen[key3] = n + NACH     # NACH Bilder ab der Ankunft
+				continue
 			offen.erase(key3)
+			erste.erase(key3)
 			var nah: float = (luecken[key3] as Array).min()
 			var ziel = kf.figures[key3.get_slice(">", 1)]
 			# Chef 11.12., 06:58 („wenn sie nicht treffen, kann ich nicht bluten“): erreicht die Schnauze den Körper nicht (der Biss endet
