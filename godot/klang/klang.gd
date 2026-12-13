@@ -8,7 +8,7 @@ extends Node
 # Raumklang wie Room.kt: die Fassungen in daten/klang/raum (einst app/src/main/assets/raum, Vorschau RAUMKLANG=spiel), samt der synthetischen.
 # Kleines Leben und ferne Laute wie WildSound.kt (517): Vögel am Tag, Grillen und Eule nachts, im Tiefen Wald fernes Wolfsheulen,
 # in der Höhle Grollen im Berg.
-# Noch nicht hier (Folgeschritte 399.3): Leute (Tassen, Stühle, D1.10), Teich, Hühner, pickende Vögel, Regen (gibt es in Godot noch nicht),
+# Teich: teichleben.gd (509). Noch nicht hier (Folgeschritte 399.3): Leute (Tassen, Stühle, D1.10), Hühner, pickende Vögel, Regen (gibt es in Godot noch nicht),
 # 1753: Bemerkgrenze (Threat) mit Streicherspur in spur.gd.
 # Schwarzblende wie Hush.kt und VeilGate (Music.kt): solange sie steht, schweigen die Effekte (außer Klick und Tür), danach
 # kommen sie in 400 ms wieder; neue Musik und der Höhlenteppich erst nach der Blende und 500 ms Ruhe.
@@ -843,6 +843,15 @@ func _ort_betreten() -> void:
 	wild = wild_art(String(_karte.daten.get("art", "")), String(_karte.id))
 	_leben_ms = LEBEN_MS[0] + _zufall.randf_range(0.0, LEBEN_MS[1])
 	_fern_ms = FERN_ERST_MS[0] + _zufall.randf_range(0.0, FERN_ERST_MS[1])
+
+
+## 509 Teich (PondSound.kt, teichleben.gd): ob Einzelklänge jetzt erklingen dürfen, und der Chor der Frösche in der Dämmerung als
+## Schleife wie Feuer und Fluss (beim Ortswechsel klingt er mit den anderen aus)
+func ruhig() -> bool:
+	return _ruhig()
+
+func teich_chor(soll: float, hoechst: float, dt_ms: float) -> void:
+	_schleife("teich", "frog_chorus", soll, hoechst, dt_ms, FADE_MS)
 
 
 ## Ruhig: auf der Karte, nicht im Kampf, kein Menü (WorldScreen.kt calm: Mode.Explore und kein Menü)

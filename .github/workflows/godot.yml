@@ -435,7 +435,7 @@ jobs:
           fi
       # 348.6 Dorftiere (Chefrunde 28.10., 08:09: „lieber ein paar Tiere zuerst ‚Platzieren‘“): die gekauften Tiere aus 387, gebaut mit
       # Jerrys kauftier.py (Tiere = 387 Bereich Jerry; liegt das Skript noch nicht in diesem Zweig, von seinem Zweig wie waffen.py);
-      # Huhn, Rind, Ziege, Kaninchen (Leute.dorftiere stellt sie auf); ohne Kauf (KAUF_TOKEN) keine Dorftiere
+      # Huhn, Rind, Ziege, Kaninchen (Leute.dorftiere stellt sie auf), Frosch (509, teichleben.gd am Waldteich); ohne Kauf (KAUF_TOKEN) keine Dorftiere
       - name: Dorftiere bauen (387, gekauft)
         run: |
           [ -n "$(find $KAUF -name '*_Rig.fbx' 2>/dev/null | head -1)" ] || { echo "ohne Kauf keine Dorftiere"; exit 0; }
@@ -449,7 +449,7 @@ jobs:
           bau() { OUT=$RUNNER_TEMP/dorftiere TIER=$1 timeout 900 bl/bin/python -I $S/kauftier.py > $RUNNER_TEMP/dorftier-$1.log 2>&1 || { echo "$1 fehlt"; tail -20 $RUNNER_TEMP/dorftier-$1.log; }
             grep -E "MASS|TEMPO|FEHLT|FERTIG" $RUNNER_TEMP/dorftier-$1.log | cut -c1-200; }
           export -f bau
-          echo huhn rind ziege kaninchen | tr ' ' '\n' | xargs -P 4 -I{} bash -c 'bau {}'
+          echo huhn rind ziege kaninchen frosch | tr ' ' '\n' | xargs -P 4 -I{} bash -c 'bau {}'
           D=godot/daten/dorftiere; mkdir -p $D
           for f in $RUNNER_TEMP/dorftiere/kauf_*.glb; do [ -f "$f" ] && cp $f $D/$(basename $f .glb).bin; done
           cp $RUNNER_TEMP/dorftiere/kauf_*-info.json $D/ 2>/dev/null || true
@@ -1066,6 +1066,7 @@ jobs:
           set -o pipefail; timeout 200 ~/godot/godot --headless --path . -s res://tests/anmarsch_506_1.gd 2>&1 | tee anmarsch506.log | grep -E "Tempo|FALSCH|ANMARSCH506|SCRIPT ERROR"; grep -q "^ANMARSCH506 0 Fehler" anmarsch506.log   # 506.1 langsame Gegner näher am Helden
           timeout 120 ~/godot/godot --headless --path . -s res://tests/varianten_504.gd 2>&1 | tee varianten504.log | grep -E "FEHLER|VARIANTEN504|SCRIPT ERROR"; grep -q "^VARIANTEN504 0 Fehler" varianten504.log   # 504.1 Gespraeche in Varianten
           timeout 300 ~/godot/godot --headless --path . -s res://tests/wald_490.gd 2>&1 | tee wald490.log | grep -E "FEHLER|WALD490|SCRIPT ERROR"; grep -q "^WALD490 0 Fehler" wald490.log   # 490
+          timeout 120 ~/godot/godot --headless --path . -s res://tests/teich_509.gd 2>&1 | tee teich509.log | grep -E "FEHLER|TEICH509|SCRIPT ERROR"; grep -q "^TEICH509 gut, 0 Fehler" teich509.log   # 509 Frösche, Libellen am Teich (Ulrich 13.12.)
           timeout 300 ~/godot/godot --headless --path . -s res://tests/zellen_1484a.gd 2>&1 | tee zellen1484a.log | grep -E "FEHLER|ZELLEN1484A|SCRIPT ERROR"; grep -q "^ZELLEN1484A 0 Fehler" zellen1484a.log   # 1484a
           timeout 120 ~/godot/godot --headless --path . -s res://tests/wenden_560.gd 2>&1 | tee wenden560.log | grep -E "FEHLER|WENDEN560|SCRIPT ERROR"; grep -q "^WENDEN560 0 Fehler" wenden560.log   # 560 Monster wenden mit Tritten
           timeout 120 ~/godot/godot --headless --path . -s res://tests/gang_744.gd 2>&1 | tee gang744.log | grep -E "FEHLER|GANG744|SCRIPT ERROR"; grep -q "^GANG744 0 Fehler" gang744.log   # 744 A Bewegungsbaustein: Bogen, Verweilen, Ruhebewegung
