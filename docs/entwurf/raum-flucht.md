@@ -77,7 +77,7 @@ Folge: Zurückweichen über 3 Schritte plus Schuss passt nicht in 2,4 s. Gegen W
 
 ## 5. Schritt 3 (gebaut, Zweig claude/project-thread-wx290g, Stand 13.12.)
 
-Auftrag Sokrates 13.12., 14:40 (Chef 13.12., 11:06 und 11:51). Nur Rechnung und Daten; Draufsicht, Geisterfigur, Bestätigen, Sackgassen-Warnung (Schritt 4), Deckung (5), Kamera (6) sind nicht gebaut.
+Auftrag Sokrates 13.12., 14:40 (Chef 13.12., 11:06 und 11:51). Rechnung und Daten, dazu zwei Kulissenteile ins Feld (siehe Kulisse); selbst bewegen, verstecken, planen und bestätigen kann der Spieler damit noch nicht: Draufsicht, Geisterfigur, Bestätigen, Sackgassen-Warnung (Schritt 4), Deckung (5), Kamera (6) sind nicht gebaut.
 
 - **Daten** `godot/regeln/kampforte.json`: je „ort:platz“ `rand` (Vieleck in Metern, in 14 × 10), `ausgaenge` (Nummern der Randkanten, die offen sind), `hindernisse` (Name, Kreis `p`/`r` oder `vieleck`, `weg`, `schuss`, `deckung`, `hoehe`). Die Datei wird **erzeugt, nicht von Hand geschrieben**: Kulisse bauen, `godot/tests/kampfort_vermessen.gd` misst jeden Ort von oben, `tools/sim444/kampfort_daten.py` leitet daraus Rand, Ausgänge und Hindernisse ab und legt sie zur Kontrolle über die Messung (Zeile „Widerspruch“ je Ort). Was sich nicht messen lässt, steht mit Grund in `tools/sim444/kampfort_hand.json` (Höhle: Ausgang ist der Weg, den die Gruppe kam).
 - **Wegsuche** `godot/regeln/weg.gd`: gerade Linie, sonst kürzester Weg um Ecken der Hindernisse und Figuren (Sichtgraph, A*). Wände sind die Randkanten ohne Ausgang.
@@ -85,7 +85,7 @@ Auftrag Sokrates 13.12., 14:40 (Chef 13.12., 11:06 und 11:51). Nur Rechnung und 
 - **Bild spielt ab:** `kampfort.gd` `flucht_pfad`, `figur.gd` `flee_off`: der Fliehende läuft den Weg der Ebene.
 - **Kulisse:** Am Ort Baum liegt der Stamm, am Ort Felsen steht der große Block im Feld (`tools/blender348/kampfort_wald.py`; Sokrates 13.12., 14:42 zu Chef 11:51 „Hindernisse … verstecken“). Vorher stand außer Teich und Rahmen-Eiche nichts im Feld.
 - **Test** `godot/tests/weg_raum.gd` (logik.txt, godot.yml), Gegenprobe `WEG_GEGENPROBE=1`. Film zur Vorlage: `godot/tests/film_weg_raum.gd`.
-- **Offen (Fragen an den Chef, Funde):** Gegner in der Sackgasse bleibt und kämpft weiter, ohne eigenen Text. In Höhle Halle, Teich, Lager führt der einzige Ausgang an der Gruppe vorbei. Flucht des Helden läuft weiter nur als Probe ohne Weg (Frage 3, eigener Punkt). Testmodus „flucht“ setzt die Flucht ohne Ebene. Höhle Gang und Lager sind messbar rundum zu, Ausgang darum von Hand.
+- **Offen (Fragen an den Chef, Funde):** Gegner in der Sackgasse bleibt und kämpft weiter, ohne eigenen Text. Im Höhlen-Lager führt der einzige Ausgang an der Gruppe vorbei (Halle ist nach der Messung an allen vier Seiten offen, Teich an drei, Eingang und Gang haben zusätzlich den Mund in der Rückwand). Im Wald ist fast der ganze Rand Ausgang, eine Sackgasse entsteht dort nur durch Einkreisen. Sackgasse sperrt die Flucht der Gegner schon jetzt, ohne Warnung (Chef 08.12., 10:20: „Einkreisen sperrt die Flucht erst, wenn die Warnung sichtbar ist“ – galt dem Helden; für Gegner Frage an den Chef). Im Gang heißen drei schmale, hohe Hindernisse „ding“ (Stoff nicht erkannt). Flucht des Helden läuft weiter nur als Probe ohne Weg (Frage 3, eigener Punkt). Testmodus „flucht“ setzt die Flucht ohne Ebene. Höhle Gang und Lager sind messbar rundum zu, Ausgang darum von Hand.
 
 ## 4. Schritt 2 (gebaut, Zweig claude/raum-flucht-nq3b7m)
 
