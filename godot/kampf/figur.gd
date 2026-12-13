@@ -7118,7 +7118,15 @@ func _aufrappeln(lage: String) -> void:
 	# Stoß wirft ihn ein Stück vom Angreifer weg (sturz.json „stoss_weg“); beim Aufrichten rückt das Modell zurück (_steht_nach)
 	var weg: Array = sturz_regel.get("stoss_weg", {}).get(lage, [])
 	if halte.is_empty() and weg.size() >= 2 and model != null:
-		_stoss_tw(-Vector3(float(weg[0]), 0.0, float(weg[1])), maxf(0.05, float(sturz_regel.get("stoss_weg_s", 0.2)) / tp))
+		var ziel0 := -Vector3(float(weg[0]), 0.0, float(weg[1]))
+		var ws := maxf(0.05, float(sturz_regel.get("stoss_weg_s", 0.2)) / tp)
+		_stoss_tw(ziel0, ws)
+		# seitlich erst danach, im Taumeln (mit dem Stoß zusammen war er vor dem Kontakt weg: Biss ohne Blut, sturz_kampf_438a)
+		var seit := _sturz_weiche(lage)
+		if absf(seit) > 0.001:
+			get_tree().create_timer(ws).timeout.connect(func() -> void:
+				if nr == sturz_nr and not down and liegt_lage == lage and sturz_stufe == "faellt":
+					_stoss_tw(ziel0 - Vector3(seit, 0.0, 0.0), maxf(0.05, float((sturz_regel.get("raum", {}) as Dictionary).get(lage, {}).get("weiche_s", 0.5)) / tp)))
 	get_tree().create_timer(unten / tp + maxf(0.0, lang - unten) / tp2 - 0.03).timeout.connect(func() -> void:
 		if nr != sturz_nr or down or liegt_lage != lage:
 			return
@@ -7132,6 +7140,32 @@ func _aufrappeln(lage: String) -> void:
 		get_tree().create_timer(halt_bei / tpa).timeout.connect(func() -> void:
 			if nr == sturz_nr and not down and liegt_lage == lage and not steht_auf:
 				_halt_an(nm)))
+
+
+## 438a Teil 2 (Film 37, Prüfer B: der Held fiel nach hinten in den Gefährten neben sich, dessen Fuß stand im Bein des Liegenden;
+## gemessen: Gefährte 0,91 m links, der Liegende reicht mit Fuß und Schild bis 0,65 m): so weit (m, nach rechts positiv) weicht der
+## Stoß seitlich aus, damit der Liegende (sturz.json raum: breit_m je Seite, lang_m nach hinten, vor_m nach vorn) neben den Stehenden
+## liegt; höchstens weiche_max_m, 0 wenn auf beiden Seiten einer steht. Nur im Bild, wie stoss_weg
+func _sturz_weiche(lage: String) -> float:
+	var R: Dictionary = (sturz_regel.get("raum", {}) as Dictionary).get(lage, {})
+	if R.is_empty() or kampfort == null or not "figures" in kampfort:
+		return 0.0
+	var links := 0.0
+	var rechts := 0.0
+	for o: Variant in kampfort.figures.values():
+		if o == self or not is_instance_valid(o) or o.down:
+			continue
+		var r: Vector3 = global_transform.basis.inverse() * (o.global_position - global_position)
+		if r.z < -float(R.get("lang_m", 0.0)) or r.z > float(R.get("vor_m", 0.0)):
+			continue
+		var fehlt := float(R.get("breit_m", 0.0)) - (absf(r.x) - float(o.umriss_r()))
+		if fehlt > 0.0 and r.x > 0.0:
+			links = maxf(links, fehlt)
+		elif fehlt > 0.0:
+			rechts = maxf(rechts, fehlt)
+	if links > 0.0 and rechts > 0.0:
+		return 0.0
+	return minf(links, float(R.get("weiche_max_m", 0.0))) if links > 0.0 else -minf(rechts, float(R.get("weiche_max_m", 0.0)))
 
 
 ## hält die Aufstehbewegung bei halt_bei an und wiegt sie leicht vor und zurück (lebendig, ohne ein ungemessenes Bild)
