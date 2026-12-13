@@ -108,6 +108,18 @@ TIERE = {
                  'biss_weitest': True,
                  # Liste 4: schlammbraun, kränklich gelbgrau, dunkel ocker; nirgends rosa
                  'felle': {'schlamm': (0x4E3E2C, 0x221A12, 0x6E5A42), 'gelbgrau': (0x7E7A5E, 0x3A3628, 0x9C9678), 'ocker': (0x664624, 0x281A0C, 0x86663A)}},
+    # 509 (Ulrich 13.12., Sokrates 21:13: Kauf-Frosch statt Kugeln, Signatur „echte Formen“): Janpec Grasfrosch, drei Häute des Kaufs
+    # (col, col_v2, col_v3) als drei Varianten in der Farbe des Kaufs (entsättigt, dunkler); Haut ohne Fellstriche; 0,25 m lang (alt
+    # gezeichnet 0,36 m, echt 6–9 cm: kleiner ist er aus der Spielkamera nicht zu sehen). Springen und Schwimmen setzt teichleben.gd
+    # aus Rennen und Gehen zusammen (der Kauf hat nur Stehen, Gehen, Rennen, Tod)
+    'frosch': {'rig': 'common_frog_rig_exp.FBX', 'anim': 'common_frog_%s_anim.FBX', 'tex': 'common_frog_col_unity*',
+               'formen': {'gruen': ('common_frog_rig_exp.FBX', 'common_frog_col_unity'), 'braun': ('common_frog_rig_exp.FBX', 'common_frog_col_v2_unity'),
+                          'dunkel': ('common_frog_rig_exp.FBX', 'common_frog_col_v3_unity')},
+               'namen': {'Stehen': 'idle', 'Gehen': 'walk', 'Rennen': 'run', 'Tod': 'die'},
+               'felle': {'gruen': None, 'braun': None, 'dunkel': None}, 'laenge': 0.25, 'ohne_striche': True,
+               # jede Bewegungsdatei trägt die ganze Zeitleiste des Kaufs (Bild 1–628); die Bewegung selbst liegt dort, wo die IK-Ketten
+               # Schlüssel haben (gemessen 13.12.): Ruhe 51–246, Rennen (ein Satz) 301–321, Gehen 401–439, Tod 601–628
+               'bereich': {'Stehen': (51, 246), 'Rennen': (301, 321), 'Gehen': (401, 439), 'Tod': (601, 628)}},
 }
 # Runde 2: Bewegungen, die in der Quelle rückwärts liegen (gemessen: Tod des Keilers beginnt liegend, 0,44 m unter dem Boden, und
 # endet stehend)
@@ -424,6 +436,8 @@ def baue(fell):
         if a is None:
             print('KEINE BEWEGUNG', nm, os.path.basename(f[0])); continue
         a.use_fake_user = True; a.name = 'q_' + nm; akt[nm] = a
+        if nm in T.get('bereich', {}):     # 509 Frosch: nur der Teil der Zeitleiste, der zu dieser Bewegung gehört
+            a.use_frame_range = True; a.frame_start, a.frame_end = T['bereich'][nm]
         print('BEWEGUNG', nm, '<-', os.path.basename(f[0]), 'Bilder', tuple(round(x, 1) for x in a.frame_range))
     for nm in RUECKWAERTS.get(TIER, []):
         if nm in akt:
@@ -448,7 +462,7 @@ def baue(fell):
     bel = uv_belegt(meshes)
     farben = T['felle'][fell]
     INFO = {'fps': FPS, 'fell': fell, 'dreiecke': tris(meshes), 'knochen': len(rig.data.bones), 'quelle': 'gekauft (387): %s' % os.path.basename(fbx)}
-    bild = bpy.data.images.load(bemalung(tex, fell, farben, bel, fellstriche(meshes, np.random.default_rng(23), np.zeros((TEX, TEX), bool)), T.get('behalten')))
+    bild = bpy.data.images.load(bemalung(tex, fell, farben, bel, (np.ones((TEX, TEX), np.float32) if T.get('ohne_striche') else fellstriche(meshes, np.random.default_rng(23), np.zeros((TEX, TEX), bool))), T.get('behalten')))
     mat = bpy.data.materials.new('%s-%s' % (ID, fell)); mat.use_nodes = True
     bs = mat.node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = 1.0
     im = mat.node_tree.nodes.new('ShaderNodeTexImage'); im.image = bild

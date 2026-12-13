@@ -17,6 +17,10 @@ const ZURUECK := 90.0 * PX            # PondLife.BACK
 const SPRUNG_MS := 380                # LEAP
 const SCHWIMM_MS := 1800              # SWIM
 const RUF_MS := 3100                  # CROAK_MS
+# Ulrich 13.12.: Sitz am Ufer (Wasserfeld) jenseits der Halme (gebiet.gd: Gras nur bis 0,4), sonst sitzt er unsichtbar im Gras;
+# alt 0,36–0,47; bei 0,48 liegt der Boden noch über dem Wasserspiegel (boden: -0,07 m)
+const UFER_VON := 0.42
+const UFER_BIS := 0.48
 const SPIEGEL := -0.10                # Wasserspiegel (dorf.py vh: bei w = 0,5)
 const GROESSE := 1.5                  # Frosch: etwa 0,3 m lang (alt gezeichnet 0,36 m; Ulrich 13.12.: mit 0,2 m aus der Spielkamera kaum zu sehen); Libelle 0,13 m Leib, 0,2 m Spanne
 # PondSound.kt, in Kacheln
@@ -30,6 +34,12 @@ const CHOR_NAH := 2.0
 const CHOR_MAX := 0.14
 
 enum { SITZT, SPRINGT, UNTER, AUFTAUCHEN, SCHWIMMT, KLETTERT }
+# Ulrich 13.12. (Sokrates 21:13: Kauf-Frosch statt Kugeln, Signatur „echte Formen“): der gekaufte Grasfrosch (kauftier.py TIER=frosch,
+# drei Häute), wo der Bau ihn abgelegt hat; ohne Kauf (Tests ohne Bild) der alte Frosch aus Kugeln
+const KAUF := "res://daten/dorftiere/kauf_frosch-%s.bin"
+const HAEUTE := ["gruen", "braun", "dunkel"]
+const KAUF_SPRUNG := 0.667            # s, Bewegung Rennen des Kaufs (ein Satz), im Sprung auf SPRUNG_MS gestaucht
+const KAUF_TIEF := 0.075              # m: schwimmend liegt der Kauf-Frosch so tief, dass Augen und Rücken aus dem Wasser sehen
 
 var karte: Karte
 var maske: Image
@@ -41,6 +51,8 @@ var uhr := 0                          # ms seit dem Bau (alt: clock)
 var _chor := 0.0
 var _hoeren := true                   # Tests: ohne Klang
 var _mats := {}                       # Farbe -> ShaderMaterial (je Karte, Licht.nach_licht hält sie)
+var _kauf_mats: Array = []            # Stoffe der Kauf-Frösche (nachts Füllung wie leute.gd)
+var _nacht_war := -1.0
 
 # ---------------------------------------------------------------- Bau
 
@@ -87,7 +99,7 @@ func finde() -> void:
 				var hier := w(x, z)
 				var zch := karte.zeichen(t)
 				if hier > 0.68: tief.append(Vector2(x, z))
-				if hier >= 0.36 and hier <= 0.47 and zch != "T" and zch != "~":
+				if hier >= UFER_VON and hier <= UFER_BIS and zch != "T" and zch != "~":
 					var e := 3.0 * PX
 					var g := Vector2(w(x + e, z) - w(x - e, z), w(x, z + e) - w(x, z - e))
 					if g.length() > 1e-4:
@@ -171,6 +183,7 @@ func _ring(an: Node3D) -> MeshInstance3D:
 
 ## Ein Frosch (Farben wie drawPondLife): Rücken oliv, heller Rückenstreif, Kehle fahl, Schenkel dunkel; Nase nach +z
 func _frosch(ufer: Vector2, wasser: Vector2, saat: int) -> Dictionary:
+	if FileAccess.file_exists(KAUF % HAEUTE[0]): return _kauf_frosch(ufer, wasser, saat)
 	var rumpf := Color("4c5530"); var oben := Color("65703e"); var bauch := Color("9a9468"); var dunkel := Color("22261a"); var auge := Color("b09a48")
 	var n := Node3D.new()
 	var k := Node3D.new()                     # Körper: atmet, streckt sich im Sprung
@@ -190,6 +203,38 @@ func _frosch(ufer: Vector2, wasser: Vector2, saat: int) -> Dictionary:
 	var r1 := _ring(self); var r2 := _ring(self)
 	return {"ufer": ufer, "wasser": wasser, "saat": saat, "lage": SITZT, "seit": -1, "n": n, "k": k, "kehle": kehle,
 		"teile": teile, "ringe": [r1, r2], "slot": -1}
+
+## Ulrich 13.12.: der gekaufte Grasfrosch, je Frosch eine andere Haut, eigene Bewegungen und eigener Atem (gebiet.gd tier_atem_an)
+func _kauf_frosch(ufer: Vector2, wasser: Vector2, saat: int) -> Dictionary:
+	var n := Node3D.new()
+	var k := Node3D.new()
+	n.add_child(k)
+	var modell := ModellSpeicher.kopie(KAUF % HAEUTE[froesche.size() % HAEUTE.size()])
+	k.add_child(modell)
+	Gebiet.male(modell, null, 2, _kauf_mats)
+	var anim := Gebiet.finde(modell, "AnimationPlayer") as AnimationPlayer
+	if anim:
+		Gebiet.bewegungen(anim, ["Stehen", "Gehen"])
+		anim.play("Stehen")
+		anim.seek(float(saat % 6000) / 1000.0, true)   # nicht alle im selben Atemzug
+	Gebiet.tier_atem_an(modell, saat ^ 509)
+	add_child(n)
+	var r1 := _ring(self); var r2 := _ring(self)
+	return {"ufer": ufer, "wasser": wasser, "saat": saat, "lage": SITZT, "seit": -1, "n": n, "k": k, "kehle": null,
+		"anim": anim, "spielt": "Stehen", "teile": {}, "ringe": [r1, r2], "slot": -1}
+
+## Bewegung des Kauf-Froschs nach seiner Lage: sitzt = Ruhe, Sprung = ein Satz (Rennen), im Wasser paddelt er (Gehen)
+func _kauf_bewegung(f: Dictionary, lage: int) -> void:
+	var anim: AnimationPlayer = f.get("anim")
+	if anim == null: return
+	var soll := "Stehen"; var tempo := 1.0
+	match lage:
+		SPRINGT, KLETTERT: soll = "Rennen"; tempo = KAUF_SPRUNG * 1000.0 / SPRUNG_MS
+		SCHWIMMT: soll = "Gehen"
+		AUFTAUCHEN: soll = "Gehen"; tempo = 0.35
+	if soll != String(f["spielt"]) and anim.has_animation(soll):
+		anim.play(soll, 0.12, tempo)
+		f["spielt"] = soll
 
 ## Eine Libelle: schlanker Leib, Kopf dunkler, vier schmale Flügel, die mehr flimmern als Form zeigen (drawPondLife)
 func _libelle(c: Vector2, saat: int, dunkel: bool, stellen: Array) -> Dictionary:
@@ -242,6 +287,9 @@ func schritt(ms: int) -> Array:
 	var daemmerung := nacht_k > 0.45          # alt: daylight < 0.55
 	var fliegen := nacht_k < 0.6              # alt: daylight > 0.4 und kein Regen (Regen gibt es in Godot noch nicht)
 	var klaenge: Array = []
+	if not _kauf_mats.is_empty() and not is_equal_approx(_nacht_war, nacht_k):   # wie leute.gd: nachts weniger Füllung
+		_nacht_war = nacht_k
+		for m in _kauf_mats: (m as ShaderMaterial).set_shader_parameter("fill", 0.42 * (1.0 - nacht_k))
 	for f in froesche: _frosch_schritt(f, hp, daemmerung, klaenge)
 	for l in libellen: _libelle_schritt(l, hp, fliegen, klaenge)
 	_klang(klaenge, hp, daemmerung, ms)
@@ -288,7 +336,9 @@ func _frosch_schritt(f: Dictionary, hp: Vector2, daemmerung: bool, klaenge: Arra
 	var zum_wasser := (wasser - ufer).normalized()
 	var dreh_slot := floori((uhr + saat * 211) / 17000.0)
 	var blick := -zum_wasser if mische(dreh_slot, saat, 9) % 3 == 0 else zum_wasser
-	var n: Node3D = f["n"]; var k: Node3D = f["k"]; var kehle: Node3D = f["kehle"]
+	var n: Node3D = f["n"]; var k: Node3D = f["k"]; var kehle = f["kehle"]
+	var kauf: bool = kehle == null
+	if kauf: _kauf_bewegung(f, lage)
 	var r1: MeshInstance3D = f["ringe"][0]; var r2: MeshInstance3D = f["ringe"][1]
 	r1.visible = false; r2.visible = false
 	n.visible = true
@@ -304,8 +354,10 @@ func _frosch_schritt(f: Dictionary, hp: Vector2, daemmerung: bool, klaenge: Arra
 			var cu := fposmod(uhr + saat * 97, RUF_MS) / float(RUF_MS)
 			var schwill := sin(cu / 0.35 * PI) if ruft(saat, slot, daemmerung) and cu < 0.35 else 0.0
 			var kv := 0.3 * atem + schwill
-			kehle.scale = Vector3(1.1, 0.6 + 0.45 * kv, 0.9 + 0.2 * kv)
-			k.scale = Vector3(1.0, 1.0 + 0.03 * atem, 1.0)
+			if not kauf:
+				kehle.scale = Vector3(1.1, 0.6 + 0.45 * kv, 0.9 + 0.2 * kv)
+				k.scale = Vector3(1.0, 1.0 + 0.03 * atem, 1.0)
+			else: k.scale = Vector3(1.0 + 0.06 * schwill, 1.0 + 0.04 * schwill, 1.0)   # Ruf: der Leib schwillt kurz (der Kauf hat keine Kehle)
 			richtung = blick
 			if neu_slot and ruft(saat, slot, daemmerung):
 				var v := _pegel(hp.distance_to(ufer) / Karte.TS, FROSCH_WEIT, FROSCH_NAH, FROSCH_MAX)
@@ -313,7 +365,7 @@ func _frosch_schritt(f: Dictionary, hp: Vector2, daemmerung: bool, klaenge: Arra
 		SPRINGT:
 			var u := dt / float(SPRUNG_MS)
 			pos = ufer.lerp(wasser, u); hub = 7.0 * PX * sin(u * PI)
-			k.scale = Vector3(0.9, 0.85, 1.35)
+			if not kauf: k.scale = Vector3(0.9, 0.85, 1.35)
 		UNTER:
 			n.visible = false
 			pos = wasser
@@ -331,9 +383,10 @@ func _frosch_schritt(f: Dictionary, hp: Vector2, daemmerung: bool, klaenge: Arra
 			var von := ufer + (wasser - ufer) * 0.35
 			pos = von.lerp(ufer, u); hub = 4.0 * PX * sin(u * PI)
 			richtung = -zum_wasser
-			k.scale = Vector3(0.95, 0.9, 1.2)
+			if not kauf: k.scale = Vector3(0.95, 0.9, 1.2)
 	var y := boden(pos.x, pos.y)
-	if lage == AUFTAUCHEN or lage == SCHWIMMT: y = SPIEGEL - 0.05 * GROESSE   # nur Augen und Kopfdach über dem Wasser
+	if (lage == AUFTAUCHEN or lage == SCHWIMMT) and kauf: y = SPIEGEL - KAUF_TIEF
+	elif lage == AUFTAUCHEN or lage == SCHWIMMT: y = SPIEGEL - 0.05 * GROESSE   # nur Augen und Kopfdach über dem Wasser
 	else: y = maxf(y, SPIEGEL) if lage != SITZT else y
 	n.position = Vector3(pos.x, y + hub, pos.y)
 	n.rotation.y = atan2(richtung.x, richtung.y)

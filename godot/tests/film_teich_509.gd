@@ -61,6 +61,7 @@ func _lauf() -> void:
 		var r := minf(minf(q.x, km.breite - q.x), minf(q.y, km.hoehe - q.y))
 		print("Teich 509 Frosch bei Kachel %s, %.1f Kacheln vom Rand" % [q.floor(), r])
 		if r > bester: bester = r; f = g
+	if OS.get_environment("FROSCH") != "": f = t.froesche[int(OS.get_environment("FROSCH"))]   # Ulrich: einen bestimmten zeigen
 	var u: Vector2 = f["ufer"]; var wv: Vector2 = f["wasser"]
 	var weg := (u - wv).normalized()
 	var k: Karte = spiel.karte

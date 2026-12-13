@@ -39,7 +39,7 @@ func _initialize() -> void:
 	for f in t.froesche:
 		var u: Vector2 = f["ufer"]
 		var wv := t.w(u.x, u.y)
-		pruefe(wv >= 0.36 and wv <= 0.47 and k.zeichen(k.pos_kachel(Vector3(u.x, 0, u.y))) != "~", "Frosch am Ufer (Wasserfeld %.2f)" % wv)
+		pruefe(wv >= Teichleben.UFER_VON and wv <= Teichleben.UFER_BIS and k.zeichen(k.pos_kachel(Vector3(u.x, 0, u.y))) != "~", "Frosch am Ufer (Wasserfeld %.2f)" % wv)
 		pruefe(t.w(f["wasser"].x, f["wasser"].y) > 0.58, "springt ins Wasser")
 	# Tag, Held fern: alle sitzen, Libellen fliegen, keine Sprünge im Bild
 	t.nacht_k = 0.0
