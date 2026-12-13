@@ -40,6 +40,7 @@ var libellen: Array = []
 var uhr := 0                          # ms seit dem Bau (alt: clock)
 var _chor := 0.0
 var _hoeren := true                   # Tests: ohne Klang
+var _mats := {}                       # Farbe -> ShaderMaterial (je Karte, Licht.nach_licht hält sie)
 
 # ---------------------------------------------------------------- Bau
 
@@ -132,7 +133,10 @@ static func _tex(c: Color) -> ImageTexture:
 ## Toon wie die Büsche (gebiet.gd male: Tusche im Zeichner nach dem Licht, Schablone 1 ohne Bildschirmlinie, sonst wird ein
 ## Frosch von 22 cm zum schwarzen Fleck)
 func _toon(c: Color) -> ShaderMaterial:
+	var key := c.to_html()
+	if _mats.has(key): return _mats[key]   # Ulrich 13.12.: ein Stoff je Farbe statt je Kugel (Handy: weniger Zustandswechsel)
 	var m := ShaderMaterial.new()
+	_mats[key] = m
 	m.shader = Gebiet.toon_mark(1)
 	m.set_shader_parameter("tex", _tex(c))
 	m.set_shader_parameter("kontur", 1.0)
@@ -296,7 +300,7 @@ func _frosch_schritt(f: Dictionary, hp: Vector2, daemmerung: bool, klaenge: Arra
 	f["slot"] = slot
 	match lage:
 		SITZT:
-			var atem := 0.5 + 0.5 * sin(uhr / 260.0 + saat)
+			var atem := 0.5 + 0.5 * sin(uhr / (230.0 + saat % 70) + saat)   # Ulrich 13.12.: jeder Frosch im eigenen Takt (Signatur „Leben“)
 			var cu := fposmod(uhr + saat * 97, RUF_MS) / float(RUF_MS)
 			var schwill := sin(cu / 0.35 * PI) if ruft(saat, slot, daemmerung) and cu < 0.35 else 0.0
 			var kv := 0.3 * atem + schwill
@@ -346,7 +350,8 @@ func _ringe(r1: MeshInstance3D, r2: MeshInstance3D, p: Vector2, ring: float, sch
 		mi.visible = true
 		mi.position = Vector3(p.x, SPIEGEL + 0.005, p.y)
 		mi.scale = Vector3(r, 0.02, r)
-		(mi.material_override as StandardMaterial3D).albedo_color.a = a * (1.0 - 0.6 * nacht_k)
+		var hell := 1.0 - 0.75 * nacht_k   # Ulrich 13.12.: nachts dunkler, nie ohne Quelle aufhellen (Signatur)
+		(mi.material_override as StandardMaterial3D).albedo_color = Color(0.72 * hell, 0.77 * hell, 0.74 * hell, a * (1.0 - 0.6 * nacht_k))
 
 func _libelle_schritt(l: Dictionary, hp: Vector2, fliegen: bool, klaenge: Array) -> void:
 	var n: Node3D = l["n"]
