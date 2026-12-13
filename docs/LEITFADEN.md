@@ -62,7 +62,7 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 |---|---|---|
 | Kerben | im Spiel an, auf `main` (Chef 09.12., 12:14, `PROJEKTPLAN.md` 2.3) | `profile/Kampf.md`, `README.md` |
 | Kampfraum | Arena 14 × 10 m auf `main` (Chef 08.12.); Reihen nur für Start, Deckung und Wechsel (Chef 09.12., 17:09) | `profile/Kampf.md`, `README.md` |
-| Flucht | keine Flucht in der Sackgasse (mit Warnung) und vor dem Boss, sonst wählbar (Chef 08.12., 10:20) | `regeln/raum-flucht.md` R3, `DESIGN-GEGNER.md` 8 |
+| Flucht | keine Flucht in der Sackgasse (mit Warnung) und vor dem Boss, sonst wählbar (Chef 08.12., 10:20) *(„keine Flucht“ ersetzt durch Durchbruch, Chef 13.12., 22:08, `regeln/raum-flucht.md` R3)* | `regeln/raum-flucht.md` R3, `DESIGN-GEGNER.md` 8 |
 | Testgeräte | A56 und Poco; Tablet nur ab und zu; Emulator raus (Chef 09.12., 11:04) | `DESIGN-LEITBILD.md` 12, `profile/Technik.md` |
 | Prüfer, Werkzeug nach `main` | kein Prüfer; nach `main` nach `CLAUDE.md` 8 und Abschnitt 2 hier | `profile/Technik.md`, `profile/Werkzeug.md` |
 | Meldewege | Telegram nur Bild, Ton, Film (Chef 09.12., 17:11) | `profile/Klang.md`; alte Firma in `alt/` |
@@ -96,7 +96,7 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 |---|---|
 | `CLAUDE.md` | Sockel |
 | `docs/LEITFADEN.md` | diese Datei: wer entscheidet, wie gearbeitet wird |
-| `docs/regeln/` | gebilligte Regelseiten, die gültige Quelle je Regel: `regeln/raum-flucht.md` (Raum und Flucht), `regeln/2188-regelseite.md` (Regelseite der Ebene, hier seit 13.12. nach dem Merge von Ärgers Zweig; Chef 13.12., 21:52 „1 ja“ auf Sokrates 21:50) |
+| `docs/regeln/` | gebilligte Regelseiten, die gültige Quelle je Regel: `regeln/raum-flucht.md` (Raum und Flucht), `regeln/kerben.md`, `regeln/wissen.md`, `regeln/draufsicht-und-kamera.md`, `regeln/fortschritt-und-handwerk.md`, `regeln/schleichen-und-last.md`, `regeln/bedienung-tasche-laden.md`, `regeln/leute-und-waffen.md`, `regeln/kampf-ebene-nachtraege.md` (am 13.12. aus dem Projektplan übernommen, Wortlaut unverändert; Sokrates 22:50), `regeln/2188-regelseite.md` (Regelseite der Ebene, hier seit 13.12. nach dem Merge von Ärgers Zweig; Chef 13.12., 21:52 „1 ja“ auf Sokrates 21:50) |
 | `docs/PROJEKTPLAN.md` | was wir noch mit dem Spiel vorhaben, in welcher Reihenfolge, Stand und Abnahmeliste Kapitel 1; **keine Regeln**: wo eine Aufgabe an einer Regel hängt, steht ein Verweis auf die Regelseite (Chef 13.12., 21:52; 22:41; Umbau am 13.12., Rest in `docs/regeln/offen.md` B) |
 | `docs/regeln/offen.md` | offene Regelfragen und Widersprüche, nummeriert und mit Quelle; die einzige Stelle dafür, nicht der Projektplan |
 | `docs/DESIGN-LEITBILD.md` | wie das Spiel im Ganzen sein soll; gilt bei Widerspruch |

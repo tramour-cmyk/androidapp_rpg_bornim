@@ -1,0 +1,19 @@
+# Bedienung: Tasche, Laden, „Weiter“ und Ladeblende
+
+**Ort:** Diese Regeln standen bisher im Projektplan und sind am 13.12. nach `docs/regeln/` übernommen (Thread Christian; Sokrates 13.12., 22:50: „Übernimm dort den Chef-Wortlaut aus dem Plan wörtlich mit Datum, ohne etwas umzuformulieren.“). Der Wortlaut ist unverändert aus dem Plan kopiert; im Plan steht nur noch ein Verweis. Ersetzt ein späteres Chefwort einen Satz, wird der alte Satz als „ersetzt durch …“ markiert, nicht umformuliert (Chef 13.12., 21:52). Offene Fragen: `docs/regeln/offen.md`. Das BRS dazu: `docs/DESIGN-BRS.md`.
+
+## 1. Wegwerfen, Mehrfachauswahl, Last im Laden (Chef 11.12.)
+
+Chef 11.12., 06:30: „wenn wir noch einen Wegwerfknopf hätten … Multi-Auswahl … und dann wegwerfen … im Laden … auf einmal verkaufen“; 06:37: Last beim Kaufen und Verkaufen; 06:39: „das Gewicht fehlt auch grundsätzlich bei den Items“): Tasche und Laden „Verkaufen“ mit „Auswählen“, Kästchen, „× Wegwerfen (n)“ bzw. „Verkaufen (n) · x G“, eine Rückfrage; Vorrat einzeln wegwerfen mit Mengenwahl ab 1; Questdinge (art KEY) nie weg, Einzelstücke nicht in der Auswahl (einzeln wie bisher); Last oben im Laden, Gewicht je Gegenstand, „Last vorher → nachher“ in Rückfragen und Mengenkästen
+
+## 2. „Weiter“ im Hauptmenü (Chef 07.12.)
+
+(2) sofort beim Tippen: „Weiter“ leuchtet golden, die übrigen Knöpfe sind gesperrt, Überblendung in Schwarz mit Ortsname und glimmender Glut bis der Ort steht
+
+## 3. Laden aus der Liste (Plan 4.1, Chef 10.12., 17:56)
+
+**Erledigt (Thread Nordpol):** Chef 10.12., 17:56 im Chat „Ja, zu 1.“ (Rat Sokrates 17:56: Liste bekommt die Ladeblende mit Ortsbild); „Laden“ in den Spielständen nimmt denselben Weg wie „Weiter“ (`hauptmenue.gd` `aus_liste`, `blende_und_laden`).
+
+## 4. Ladeblende (Plan 4.1)
+
+Ladeblende mit Ortsbild auch bei Rückkehr nach Android-Beenden, neuem Spiel nach dem Vorspann, Niederlage und Morgen an anderem Ort; Türen nicht

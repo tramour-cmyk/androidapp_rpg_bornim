@@ -1,0 +1,17 @@
+# Kerben: Entscheide des Chefs zu Gegnern, Gepäck und Wechsel
+
+**Ort:** Diese Regeln standen bisher im Projektplan 2.3 und sind am 13.12. nach `docs/regeln/` übernommen (Thread Christian; Sokrates 13.12., 22:50: „Übernimm dort den Chef-Wortlaut aus dem Plan wörtlich mit Datum, ohne etwas umzuformulieren.“). Der Wortlaut ist unverändert aus dem Plan kopiert; im Plan steht nur noch ein Verweis. Ersetzt ein späteres Chefwort einen Satz, wird der alte Satz als „ersetzt durch …“ markiert, nicht umformuliert (Chef 13.12., 21:52). Offene Fragen: `docs/regeln/offen.md`.
+
+Das Kerbensystem selbst steht in `docs/DESIGN-GLUT.md`; Raum und Flucht in `docs/regeln/raum-flucht.md`. Hier stehen nur die Entscheide, die bisher allein im Plan lagen (Sitzung Berta, Kerben-Zweig; Inventur `docs/entwurf/kerben-regeln.md` liegt nur auf dem Zweig `claude/berta-kerben-regeln-96761493`).
+
+## 1. Entscheide vom 08.12. (Plan 2.3, „Regeln in Kerben“)
+
+Wort des Chefs (im Chat, 08.12., 22:50): „1A 2A 3A 4A 5 Rat“: (1) Von hinten: Gegner setzen die erste Runde aus; Atemlos: eine Kerbe weniger (67336b1); (2) freie Antwort nach perfektem Ring bleibt gestrichen; (3) Gegner wählen ihr Ziel wie alt aus der Arena, auch Gefährten, Schildwall fängt (76f8e0f); (4) großer Schlag von Wolf und Grimmzahn ist Anspringen und reißt um (0cef57c); (5) Grak ruft Hilfe und sammelt Kraft (b9d5511, 5cc960d). Zusatz (Chef 08.12., 22:06 über Sokrates): die zweite Waffe kommt nur noch aus dem Gepäck (2e62964, bbb2f40); mit jedem heutigen Startgepäck gibt es keine, also keinen Waffenwechsel.
+
+## 2. Weitere Entscheide zu Kerben (Plan 2.3, „Regeln in Kerben“, dort unter „Offen“ (b) bis (f))
+
+(b) Einkreisen (Rudel) und In den Schatten (Späher), Chef „5 Rat“: später; (c) „Schnell ›“ mit Kerben bleibt gesperrt (Sokrates 09.12., 00:08 im Namen des Chefs, Chef 08.12., 23:14: „Du bist dann Chef im Ring …“); (d) hinten ohne Fernwaffe: Nahkampf nur in Reichweite (geprüft, Kerntest), Chef bestätigt; (e) Pfeile im Gepäck: Bogen und Armbrust schießen unbegrenzt; (f) im Reiter Test gibt es ohne Gepäck keine zweite Waffe mehr.
+
+## 3. Eingebung zum Wechsel (Plan 2.3)
+
+**Eingebung zum Wechsel mit Kerben** (Chef 08.12., 16:24: „nicht jetzt“): Die Kerben kennen kein Anspringen und keine Flanke, daher kommt keine Eingebung zum Wechsel (`eingebung_1296`, Test angepasst). Offen.

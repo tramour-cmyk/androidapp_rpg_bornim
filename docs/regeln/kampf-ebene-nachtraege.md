@@ -1,0 +1,63 @@
+# Kampf auf der Ebene: Nachträge aus dem Projektplan (Sturz, Treffer, Reichweite, Deckung, Meldungen)
+
+**Ort:** Diese Regeln standen bisher im Projektplan und sind am 13.12. nach `docs/regeln/` übernommen (Thread Christian; Sokrates 13.12., 22:50: „Übernimm dort den Chef-Wortlaut aus dem Plan wörtlich mit Datum, ohne etwas umzuformulieren.“). Der Wortlaut ist unverändert aus dem Plan kopiert; im Plan steht nur noch ein Verweis. Ersetzt ein späteres Chefwort einen Satz, wird der alte Satz als „ersetzt durch …“ markiert, nicht umformuliert (Chef 13.12., 21:52). Offene Fragen: `docs/regeln/offen.md`. Das BRS dazu: `docs/DESIGN-BRS.md`.
+
+## 1. Liegen nach dem Sturz (Plan 4.4.3)
+
+die Regeln kennen das Liegen schon (Kerben: eine Kerbe weniger, nächster Angriff mit Ungunst, kein Platzwechsel nach dem Aufstehen)
+
+## 2. Nach dem Sturz auf die Knie oder angeschlagen stehen (Plan 4.4.3, Chef 11.12., 06:21)
+
+**Richtung Chef 11.12., 06:21:** „ich versuche zumindest wieder auf die Knie zu kommen … Entweder, dass ich dann so angeschlagen rumstehe … oder dass ich halt noch auf den Knien bin … dann ist es vielleicht auch wieder für den Wolf leichter, irgendein Ziel anzugreifen, das nicht flach auf dem Boden liegt.“
+
+## 3. Treffer und Blut (Plan 4.4.3, Chef 11.12., 06:58)
+
+**Regel Chef 06:58:** „die Monster, die Wölfe müssen den Helden treffen, weil wenn sie nicht treffen, kann ich nicht bluten. Okay? Und wenn ich aufstehe, kann es nicht sein, dass ich mir Schilder oder Schwerter durch meine Körperteile stecke oder das Schwert durch das Schild stecke.“
+
+## 4. Angriffsplatz und gemessene Maße (Plan 4.4.3, Sokrates 11.12.)
+
+Sokrates 10:09 „Der Angriffsplatz rückt auf die gemessene Reichweite heran, die Regel bleibt“, 10:39 „Die Maße aus dem Bild gelten, also das, was der Spieler sieht. Gleiche Regel- und Datenwerte daran an und schwäche keinen Test“
+
+## 5. Das gemessene Bild gilt (Plan 4.4.3, Sokrates 11.12., 10:43)
+
+Sokrates 11.12., 10:43 „Danach gilt das gemessene Bild“
+
+## 6. Wiedergänger-Reichweite (Plan 4.4.3, Sokrates 11.12., 10:50)
+
+Wiedergänger (Sokrates 10:50): Regelreichweite der Klaue nach Messung 1,08 bis 1,16 m statt 0,39 bis 0,41 m (die genannten 1,35 m gehörten zur alten Kapsel). Ausgleich, groesse_mess.gd, 200 Kämpfe: Kämpfer gegen drei Wiedergänger Siegquote 0,56/0,62 → 0,42/0,42, Leben am Ende 32 % → 28 %; Magier 0,88/0,92 → 0,84/0,94; einzelner Wiedergänger unverändert 1,00.
+
+## 7. Wiedergänger-Reichweite gebilligt (Plan 4.4.3)
+
+(A, Nachricht 5645, zu „Wiedergänger bekommt seine richtige Reichweite“, Kämpfer gegen drei gewinnt 42 % statt etwa 60 %): gebilligt, der Wert bleibt.
+
+## 8. Grabhund stößt im Biss vor (Plan 4.4.3)
+
+(B, Nachricht 5646, zu „Grabhund darf beim Biss vorstoßen und wege_15894 nimmt den Rückweg vom eigenen Biss aus“)
+
+## 9. Abwehrart in der Meldung (Plan 4.4.3, Sokrates 11.12.)
+
+Die Regel nennt der Ebene die Abwehr des Helden (`mars.abwehr_name`: Schild, Waffe, Ausweichen; `ebene.gd abwehr_art`), die Ebene wählt danach die Abwehrbewegung des Fehlschlags, das Bild weicht aus statt zu parieren, wenn die Regel Ausweichen sagt.
+
+## 10. Streifer bei voll geschluckter Wunde (Plan 4.4.3, Sokrates 11.12.)
+
+Streifer nur im Bild: schluckt die Rüstung den vollen Deckel (`brs.gd endschaden`, Meldung „streif“), kommen zum Blut die Funken des Effekts „parade“ (`fx.anlass.streifer`).
+
+## 11. Deckung als Ausgang eines Angriffs (Plan 4.4.3, Chef 11.12., 10:57 und 10:58)
+
+10:57 Rüstung und Deckung dazu (Deckung: „dann treffe ich den Gegner auch nicht, weil dann schlage ich ja die Deckung“); 10:58 „das muss ja auf der Ebene berechnet werden, dass ich eine Deckung habe“
+
+Zweite Fundstelle derselben Chefworte (Plan 4.4.3, Eintrag zu den Ausgängen eines Angriffs):
+
+Chef 11.12., 10:57: „Deckung, dann treffe ich den Gegner auch nicht, weil dann schlage ich ja die Deckung“; 10:58: „das muss ja auf der Ebene berechnet werden, dass ich eine Deckung habe … und sehe, wie die Deckung geschlagen wird“
+
+## 12. Kampfmeldungen nach F10 (Plan 4.4.3)
+
+**F10-Kampfmeldungen (Chef 16:43 „Ja zu 1.“, 16:57 „2 Ja, 3 Ja, 4 Ja“):** Fehlangriff nennt Ausweichen, Schild oder Waffe (STORY-SPIEL.md `[279.fehl.*]`, `[279.wolf.fehl.*]`; mars.fehl_art/fehl_text), „Der Sprung geht ins Leere“ bleibt nach Reihenwechsel, Monster weichen aus.
+
+## 13. Treffer und Fehlangriff sichtbar (Plan 4.4.3, Chef 11.12., 08:26 bis 08:30)
+
+Chef 08:26 „1 ja. Aber da muss ein sichtbarer Treffer sein bzw. ein sichtbarer Fehlangriff (da in diesem Fall mit Schild abgewehrt)“, 08:28 „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“, 08:30 Würfel und Geometrie müssen eins sein
+
+## 14. Biss: Körpermitte im Umriss (Plan 4.4.3, Chef 12.12., 22:50)
+
+(d) **Chef 12.12., 22:50 „Ja zu 1“** (Frage Sokrates: „im Biss darf die Körpermitte in den Umriss, der Körper selbst bleibt draußen“; Bilder `/mnt/project-files/theodor/438a-regelfrage-fledermaus-seite.jpg`): Schalter `arena.vorstoss.biss.im_umriss` an; ändert die Regel vom 25.11. nur für den Biss.
