@@ -47,7 +47,7 @@ Gegenprobe mit vier Bauten, gleiche Messung (Mensch, Zwerg, Hügelvolk, M und W,
 | Bau | Bindung | Statur der Kleidung | Figuren schlechter (von 36) | Summe durch (a1: 166936) |
 |---|---|---|---|---|
 | p2 | Dreieck, Abstand fest | aus dem Körper gebunden | 11 | 154090 |
-| m | Dreieck, Abstand wächst mit (`BINDUNG_MIT`) | aus dem Körper gebunden | 10 (Teilmenge von p2) | – |
+| m | Dreieck, Abstand wächst mit (`BINDUNG_MIT`) | aus dem Körper gebunden | 11 (fast dieselben wie p2) | – |
 | e | Dreieck, Abstand fest | eigene Formen (`STATUR_EIGEN`) | 6 | 154030 |
 | f | Feld (`BINDUNG_ART=feld`) | aus dem Körper gebunden | 9 | 146024 |
 | **fe** | **Feld** | **eigene Formen** | **5** | **146597** |
