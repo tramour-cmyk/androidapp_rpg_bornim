@@ -674,11 +674,19 @@ def kaempfer(k, g, figur='', fuesse='', stiefel_bis=0.0, liste='trachten.json', 
         env['KLEID_MEHR'] = ','.join(LEUTE_KLEID)
         env['KOPF_FREI'] = '1'   # 475 Lauf 2: unsere Kopfteile weg, bevor sie die Gesichtshaut wegnehmen (kauf_kleid.py)
         env.setdefault('ACHSEL_NAHT', '1')   # Zacharias (Chef 11.12., 12:49): Hemd unter der Achsel aufgetrennt, kein Ballon am Oberarm (kauf_kleid.py)
-        # Zeppelin 13.12. (Sokrates: Leute „einmal dran“, je Figur einmal durchrechnen): leute.json kauf.achsel je Person, naht 0 aus,
-        # teile = ACHSEL_TEILE (gemessen: Garrick Gurt 1,1 cm im Koerper, Borin Zug 32 beim Trinken mit Naht; Bram Zug 14 mit Hemdfeld)
+        # Zeppelin 13.12. (Sokrates: Leute „einmal dran“, je Figur einmal durchrechnen): leute.json kauf.achsel je Person: naht 0 (aus) oder 1,
+        # feld_teile/naht_teile ersetzen die Listen aus achsel.json (gemessen: Garrick Gurt 1,1 cm im Koerper, Borin Zug 32 beim Trinken
+        # mit Naht; Bram Zug 14 mit dem Hemd im Restfeld). Fehleingaben brechen ab, statt still etwas anderes zu bauen
         _ach = json.load(open(os.path.join(HIER, liste))).get(figur, {}).get('kauf', {}).get('achsel', {})
-        if 'naht' in _ach: env['ACHSEL_NAHT'] = str(_ach['naht'])
-        if 'teile' in _ach: env['ACHSEL_TEILE'] = _ach['teile']
+        _falsch = sorted(k_ for k_ in _ach if not k_.startswith('_') and k_ not in ('naht', 'feld_teile', 'naht_teile'))
+        if _falsch: raise SystemExit('leute.json %s kauf.achsel: unbekannt %s' % (figur, _falsch))
+        if 'naht' in _ach:
+            if type(_ach['naht']) is not int or _ach['naht'] not in (0, 1): raise SystemExit('leute.json %s kauf.achsel.naht: 0 oder 1, nicht %r' % (figur, _ach['naht']))
+            env['ACHSEL_NAHT'] = str(_ach['naht'])
+        for k_, e_ in (('feld_teile', 'ACHSEL_TEILE'), ('naht_teile', 'ACHSEL_NAHT_TEILE')):
+            if k_ in _ach:
+                if not isinstance(_ach[k_], str) or not _ach[k_]: raise SystemExit('leute.json %s kauf.achsel.%s: Teile mit Komma, nicht %r' % (figur, k_, _ach[k_]))
+                env[e_] = _ach[k_]
         # 1090 (Vorentscheid Sokrates 13.11., 02:46, „1090 A“): unter der Robe keine Hose, wie beim Helden im Zaubergewand (376.1,
         # trachten.json „ohne“); gemessen an Lyra: die Hose lag bis 4 cm am Bein, die Robe 15 bis 30 cm aussen, im Stand stiess sie
         # zwischen den Schienbeinen und an den Knien durch (dunkle Flecken, 1044)
