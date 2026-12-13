@@ -11,6 +11,7 @@ Inhaltsverzeichnis: jede Zeile sagt in einem Satz, was in der Datei steht und wo
 - [Vorgangsarchiv](VORGANGSARCHIV.md): was du bis 04.12. entschieden hast, neueste oben; eingefroren, zum Nachschlagen. Was davon gilt, steht in den gepflegten Dateien.
 - [Leitbild](DESIGN-LEITBILD.md): wie das Spiel im Ganzen sein soll; gilt, wenn sich zwei Dateien widersprechen.
 - [Leitfaden](LEITFADEN.md): wer was entscheidet (Chef, Sokrates, Threads) und wie gearbeitet wird; jede Regel mit dem Datum des Chefworts.
+- [Regelseiten](regeln/): gebilligte Regeln des Chefs, je Regel eine gültige Quelle (Chef 13.12., 21:52); heute [Raum und Flucht](regeln/raum-flucht.md).
 - [Regeln (BRS)](DESIGN-BRS.md): unser eigenes Rollenspielsystem, wie es gilt (für uns; für Spieler erklärt es das Spielerhandbuch unter „Das Spiel“).
 - [Alle Stufen auf einen Blick](DESIGN-BRS.md#alle-stufen-auf-einen-blick): jede Stufenleiter im Spiel (Heldenstufe, Ränge der Fertigkeiten, Ruf, Güte, Seltenheit, Zustand …) mit ihren Stufen, wovon sie abhängt und wo die Einzelheiten stehen.
 - [Querschnitt je Kampfstil](DESIGN-BRS.md#querschnitt-jede-kampfregel-je-kampfstil): jede Kampfregel gegen Krieger, Kämpe, Schütze, Späher, Magier, Heiler (Ist im Code); wer eine Kampfregel, Waffe oder Schule einführt, trägt sie dort ein (984).
@@ -46,7 +47,7 @@ Arbeitslisten; du musst sie nicht lesen.
 
 - [Vorgänge](LISTE-VORGAENGE.md): die alte Liste aller Aufgaben bis 06.12., erledigte im [Archiv](LISTE-VORGAENGE-ARCHIV.md); eingefroren, Nummern werden noch zitiert.
 - [Muster einer Vorlage](chefsache/MUSTER.md): so muss eine Datei in der Chefsache aufgebaut sein.
-- [Checkliste MARS](LISTE-MARS.md): was im Kampfsystem (MARS) schon geht und was noch fehlt.
+- [Checkliste MARS](alt/LISTE-MARS.md): was im Kampfsystem (MARS) schon geht und was noch fehlt. *Ersetzt: Stand 13.11., seit 13.12. in `alt/`; den Stand führt der Projektplan 2.3 (Chef 13.12., 21:52).*
 - [Umzug nach Godot](LISTE-UMZUG-348.md): Regeln für den Neubau des Spiels in Godot, dem neuen Spielbaukasten; die Fassung bis 10.11. liegt in [alt/](alt/LISTE-UMZUG-348.md).
 - [Abgleich alt](LISTE-ABGLEICH-ALT.md): was die alte Handy-Fassung je Ort und Figur hatte, damit im Neubau nichts verloren geht.
 - [Abgleich Oberfläche](LISTE-ABGLEICH-OBERFLAECHE.md): jeder Schirm und jede Bedienung alt gegen Godot, je Lücke ein Vorgang 785.n (785).

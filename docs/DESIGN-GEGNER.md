@@ -1,5 +1,7 @@
 # Gegnerverhalten (Regelblatt 1589.1)
 
+**Regel: siehe** `docs/regeln/raum-flucht.md` (Raum und Flucht) und die Regelseite der Ebene `docs/entwurf/2188-regelseite.md` (kommt nach `docs/regeln/`). Wo eine Regelseite dasselbe regelt, gilt die Regelseite (Chef 13.12., 21:52 „2 ja“, `docs/LEITFADEN.md` 8).
+
 **Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (entschieden 11:42) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
 
 **Entschieden 1589.1 A, Lohn A (Chef 17.11., 22:33): „Ansonsten folge ich deinem Votum … Mit A und Lohn können wir auch annehmen.“** **Begriffe (Chef 17.11., 23:44, „Ja, so machen.“, `LISTE-GLOSSAR.md` 5):** **Arena** (bisher „Blatt“), **Stellung**, **Beinarbeit**, **Denkweise**; Code `regeln/arena.gd`. In „Ergänzungen“ (Verlauf) steht noch „Blatt“ = Arena.
@@ -15,7 +17,7 @@ Das ganze Regelblatt gilt mit den Ergänzungen der vier Gegenleser, eingearbeite
   1. Gemessen wird immer aus **Sicht** der Figur, die am Zug ist. Der Wolf kann für den Helden „mittel“ sein und der Held für den Wolf „nah“.
   2. **Nah:** mein Nahangriff reicht. Wer die längere Waffe hat, erreicht den anderen zuerst.
   3. **Mittel:** Weg und Schlag gehen noch in diesem Zug. Ein schneller Wolf hat mehr „mittel“ als ein Untoter.
-  4. **Fern:** alles darüber; hier wirken Bogen und Zauber bis zu ihrer Schussweite. Fliehen heißt, den Rand der Arena erreichen.
+  4. **Fern:** alles darüber; hier wirken Bogen und Zauber bis zu ihrer Schussweite. Fliehen heißt, den Rand der Arena erreichen. *Ersetzt durch R4: „Fliehen heißt, einen Ausgang zu erreichen.“ (Chef 08.12., 10:20: „R1–R5 so“; `docs/regeln/raum-flucht.md`).*
   5. **Gebunden:** ein Zustand statt eines Abstands. Griff, Netz, festgesaugter Egel und Liegen wirken gleich: kein Weg, bis man sich löst.
   6. Der Weg zählt in **Schritten** fester Länge. So bleiben Kerben ganze Zahlen, und der Wachschuss löst je Schritt aus. Das Wort „Feld“ fällt weg.
   7. **Waffenlängen** heißen kurz, normal, lang; „mittel“ ist nur noch ein Abstand.
@@ -24,7 +26,7 @@ Das ganze Regelblatt gilt mit den Ergänzungen der vier Gegenleser, eingearbeite
   Zahlen (Schrittlänge, Reichweiten, Schussweiten) kommen aus Messung und Rechnung 444 (Vorgang 2170); Film vor `main`. Wörter: `LISTE-GLOSSAR.md` 5.
 - **Die Plätze im MARS sind nicht mehr bindend** (Chef 22:33: „nicht mehr so ganz fix auf die ursprünglichen Gitterpositionen gebunden, die wir ja einblenden können“). Die Regeln rechnen mit den Punkten in der Arena; ein Raster der alten Plätze wird nicht mehr eingeblendet (Chef 08.12., 17:43: Raster im Kampf entfernt). **Vorn** heißt: näher am Feind als die eigenen Leute (Sokrates 2166).
 - Jede Regel unten wird in der Arena entschieden, nie im Bild. Der Blickwinkel der Kamera ändert keine Regel (Abschnitt 10).
-- Das Blatt gilt im MARS auch ohne Kerben. Ob das Kerbensystem ins Spiel kommt, ist ein eigener Entscheid. Bis dahin sprechen Abschnitt 4 und 9 vom großen Schlag, angesagt, nicht von Kerben (Jerry, Perikles; Sokrates 2166).
+- Das Blatt gilt im MARS auch ohne Kerben. Ob das Kerbensystem ins Spiel kommt, ist ein eigener Entscheid. *Ersetzt: Kerben sind im ganzen Spiel an seit Testbuild 313, abgenommen Chef 09.12., 12:14 („… Fertig;-)“, `PROJEKTPLAN.md` 2.3 „Kerben am Gerät“).* Bis dahin sprechen Abschnitt 4 und 9 vom großen Schlag, angesagt, nicht von Kerben (Jerry, Perikles; Sokrates 2166).
 
 ## 1a. Waffe und Abstand (abgeleitet aus Chef 22:33)
 
@@ -85,7 +87,7 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 ## 6. Flucht (entschieden: Chef 17.11., 22:03; Lohn A 22:33)
 
 - **Selten und lesbar.** Ein Rudel ohne Anführer (gefallen oder keiner dabei) flieht, sobald die Hälfte besiegt ist, angesagt (Chef 01.12., 11:12, Punkt 11). Bei Grimmzahn gilt außerdem: Fällt er unter die Hälfte, flieht das Rudel vor Feuer (915). **Fällt Grak, fliehen die Goblins** wie das Rudel ohne Grimmzahn (Homer, `[428.goblin]`). Ein Goblin oder Kobold, der ohne Rudel kämpft, flieht unter ¼ Leben (Sokrates 2166). Die letzte Riesenratte flieht, sobald sie verwundet ist („Allein ist sie feige“, `[428.ratte]`). **Untote, Säureschnecke und Bosse fliehen nie.**
-- **Ablauf** (wie in `DESIGN-KAMPF.md`, Chef 14:23): Der Gegner sagt die Flucht einen Zug vorher an und ist nach seinem nächsten Zug fort. Fort heißt: am Rand der Arena (Abschnitt 1). Bis dahin treffen ihn Schuss und Zauber in Schussweite. Ein Nahkämpfer erreicht ihn nur, wenn er für ihn nah oder mittel steht (Abschnitt 1). Steht der Fliehende nah, setzt der Held nach (Rand und Schussweite: Chef 01.12., 11:42; Nachsetzen: Sokrates 2166).
+- **Ablauf** (wie in `DESIGN-KAMPF.md`, Chef 14:23): Der Gegner sagt die Flucht einen Zug vorher an und ist nach seinem nächsten Zug fort. Fort heißt: am Rand der Arena (Abschnitt 1). *Ersetzt durch R4: am Ausgang (Chef 08.12., 10:20: „R1–R5 so“; `docs/regeln/raum-flucht.md`).* Bis dahin treffen ihn Schuss und Zauber in Schussweite. Ein Nahkämpfer erreicht ihn nur, wenn er für ihn nah oder mittel steht (Abschnitt 1). Steht der Fliehende nah, setzt der Held nach (Rand und Schussweite: Chef 01.12., 11:42; Nachsetzen: Sokrates 2166).
 - **Lohn A:** Flieht ein Gegner von selbst, gibt es die volle Erfahrung und die halbe Beute; der Kampf zählt als gewonnen, wer ihn festhält, bekommt alles. Das ersetzt „Beute weg“ in `DESIGN-KAMPF.md`, Baustein 1, Zeile Flucht (Verweis: Sokrates 2166). **Wer Gegner mit Feuer vertreibt, bekommt weder Beute noch Erfahrung,** wie entschieden (870c 3 A, 915): der Preis des Feuers. Den Unterschied zeigen eigene Ansage und Kampfzeile (705a B).
 - **Ansagen und Lohnzeile:** `STORY-BRS-KAMPF.md`, Abschnitt „Flucht und Absprache der Gegner“, Marken `[1601.…]` (Homer 1601).
 
@@ -102,7 +104,7 @@ Die Denkweise sagt, was ein Gegner will. Die Rolle sagt, wo er steht und wie er 
 - Jeder große Schlag ist angesagt und hat den Ring (1048 A). **Nie ein unangesagter großer Schlag.** Mehr als zwei große Schläge in einer Runde gibt es nicht (Chef 01.12., 11:12, Punkt 9).
 - Wie genau der Spieler die Absicht liest, hängt von der Lesestufe ab (1288b).
 - **Täuschen** nur so: großer Schlag angesagt, kleiner geführt; nie umgekehrt (Chef 01.12., 11:12, Punkt 8). Täuschen können nur drei Arten: Goblin-Späher, Grimmzahn, Grak (`DESIGN-GLUT.md` 20; Sokrates 2166). Der Hinterhalt mit dem Rücken (1532) ist die angesagte Ausnahme beim Überfall.
-- Eine Flucht des Helden steht zur Wahl, gelingt aber nicht sicher; keine Flucht in der Sackgasse (mit Warnung) und vor dem Boss (Chef 08.12., 10:20, `entwurf/raum-flucht.md` R3; ersetzt „immer“ vom 01.12.); sie kostet alle übrigen Kerben (Chef 01.12., 11:12, Punkt 10).
+- Eine Flucht des Helden steht zur Wahl, gelingt aber nicht sicher; keine Flucht in der Sackgasse (mit Warnung) und vor dem Boss (Chef 08.12., 10:20, `regeln/raum-flucht.md` R3; ersetzt „immer“ vom 01.12.); sie kostet alle übrigen Kerben (Chef 01.12., 11:12, Punkt 10).
 
 ## 9. Je Art (Grundlage Tabelle „Gegner im Glutsystem“ in `DESIGN-AKTIONSPUNKTE.md`; mit `werte.json` abgleichen, Lücken als Einzelvorgang, Perikles)
 
@@ -154,7 +156,7 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 
 **Figurenkatalog** (Chef 12:30, Frage: „kommt das dann mit in den Figurenkatalog rein?“; Antwort Sokrates 12:33 ja, Billigung mit der Regelseite): je Figur ihr 2D-Objekt im Katalog 649 (Umriss von oben, Höhe, Blickrichtung mit Sichtfeld, Kopfdrehung kostet eine Handlung, jeder Angriff mit Form: Linie oder Bogen von–bis, Treffer am Anfang oder Ende), Draufsicht-Bild je Figur mit eingezeichneten Angriffen; die Ebene liest nur dort. Regelseite: `docs/entwurf/2188-regelseite.md`.
 
-**Später** (eigene Vorgänge nach Schritt 4): Deckung hinter Fels und Baum, Flanke und Rücken, freier Schlag beim Vorbeilaufen, Bodenkosten, Sichtlinie, Flächenangriffe.
+**Später** (eigene Vorgänge nach Schritt 4): Deckung hinter Fels und Baum, Flanke und Rücken, freier Schlag beim Vorbeilaufen, Bodenkosten, Sichtlinie, Flächenangriffe. *Freier Schlag beim Vorbeifliehen ist jetzt Muss-Punkt (5a), für beide Seiten, offen (Chef 13.12., 16:39: „… das gilt für beide Seiten. Auch wenn der Held direkt vorbeiflieht an den Monstern, dann kriegen die auch noch einen Freischlag.“; `PROJEKTPLAN.md` 2.3).*
 
 **Stehende Gegner drehen mit** (Chef 07.12., 17:04, Sichtung 2188.4, 4/6 a): nach jeder Handlung dreht jeder stehende Gegner zum nächsten Feind (angesagt: zum Ziel der Ansage), ohne Zeit; das Bild spielt die Drehung mit Schritten (`ebene.gd` `_zuwenden`). Wer flieht, dreht nicht; stößt die Drehung an, bleibt der Blick. **Später:** wenn Schleichen und Angriff in den Rücken gebaut werden, wird das Drehen eingeschränkt (z. B. nur zum Angreifer).
 
@@ -167,11 +169,13 @@ Die Reihenfolge der Bosse (Abschnitt 3, „Plan“) legt Jerry beim Bau mit Home
 2. **Startabstand der vorderen Reihen nach Eröffnung:** normal 6,3 m (Schnelle sind im ersten Zug dran, Normale im zweiten, Langsame im dritten: der Fernkämpfer hat freie Schüsse), Überfall auf uns etwa 4 m und Gegner auch seitlich, wir überraschen 6,3 m mit erstem Zug. Die hintere Reihe steht gut 1 m weiter zurück. In `werte.json` als Grundwert je Eröffnung plus Zuschlag, nie fest im Code, damit Fähigkeiten ihn später verschieben. **Überfall gebaut** (Chef 06.12., 20:25 Vorschlag 1–3, „A“): gilt für jede Eröffnung „Gegner zuerst“ (Hinterhalt im hohen Gras, von hinten erreicht) und das Merkmal Überfall (Krogg); die vordere Reihe der Gegner steht `ueberfall_vor_m` (2,3 m) näher, also etwa 4 m; die hintere Reihe steht seitlich der Gruppe (`FOES:seitlich:0/1` (−1,0 | ∓4,2), etwa 4 m vom nächsten, allein auf der Seite des Söldners) mit Blick zur Gruppe (`arena.gd` start_punkt, start_blick; Test `arena_15892`).
 3. **Schussweiten nach Art:** Bogen, Armbrust, Zauber über die ganze Fläche (18 m, Diagonale 17,2 m), Gegenspiel Deckung, Schussbahn und Ungunst im Nahkampf; Wurfwaffen (Dolch, Beil, Speer) und Flaschen (Brand, Weihwasser) 10 m; Netz der Spinne 6 m; Säure der Schnecke 4 m. Die alten 5 m stammten aus der Kerbenregel „nah + 2 Felder“.
 
-**Raum und Flucht (Chef 08.12., 10:20, Regelseite `docs/entwurf/raum-flucht.md` R1–R5):** Zurückweichen ist freies Gehen nach hinten, Blick zum Gegner, erst die freien Felder, dann je Feld eine Kerbe (3 Schritte), danach ein Tun im selben Zug; um Verbündete herum; der Rand ist eine Wand. Sackgasse (kein freier Weg zu einem Ausgang): keine Flucht, Warnung vor dem Bestätigen; Einkreisen sperrt die Flucht erst, wenn die Warnung sichtbar ist (Schritt 3/4). Rand als Vieleck mit Lücken als Ausgänge, für Helden und Gegner. Flucht des Helden mit Weg: eigener Punkt nach Schritt 2. Ersetzt „Flucht steht immer zur Wahl“ (DESIGN-KAMPF 363), „weit ist die letzte Stufe“ (DESIGN-AKTIONSPUNKTE 389, 410), „keine Wand“ (DESIGN-KAMPF 315, 323) und „Fort heißt: am Rand“ (Abschnitt 6: am Ausgang).
+**Raum und Flucht (Chef 08.12., 10:20, Regelseite `docs/regeln/raum-flucht.md` R1–R5):** Zurückweichen ist freies Gehen nach hinten, Blick zum Gegner, erst die freien Felder, dann je Feld eine Kerbe (3 Schritte), danach ein Tun im selben Zug; um Verbündete herum; der Rand ist eine Wand. Sackgasse (kein freier Weg zu einem Ausgang): keine Flucht, Warnung vor dem Bestätigen; Einkreisen sperrt die Flucht erst, wenn die Warnung sichtbar ist (Schritt 3/4). Rand als Vieleck mit Lücken als Ausgänge, für Helden und Gegner. Flucht des Helden mit Weg: eigener Punkt nach Schritt 2. Ersetzt „Flucht steht immer zur Wahl“ (DESIGN-KAMPF 363), „weit ist die letzte Stufe“ (DESIGN-AKTIONSPUNKTE 389, 410), „keine Wand“ (DESIGN-KAMPF 315, 323) und „Fort heißt: am Rand“ (Abschnitt 6: am Ausgang).
 
 **Später (Fähigkeiten, nichts davon jetzt bauen; die Startaufstellung bleibt offen dafür):** Wachsam oder Spurenleser erkennt einen Überfall (Start normal statt nah); Schleichen eröffnet als „wir überraschen“ mit eigener Aufstellung, näher, auch im Rücken oder seitlich der Gegner (die Startaufstellung muss dann freie Punkte kennen, nicht nur zwei Reihen), Angriff in den Rücken mit Vorteil (die Ebene kennt den Blick jeder Figur); Kundschafter lässt die eigene hintere Reihe weiter zurück oder seitlich starten.
 
 ## 11. Bau (Perikles 22:15, entschieden mit 1589.1 A)
+
+*Verlauf: Bauplan vom 17.–21.11. mit Rollen der alten Firma; die alte Ordnung ist seit Chef 06.12., 15:09 abgeschaltet (`LEITFADEN.md` 6).*
 
 Je Stufe ein Vorgang mit eigenem Build, ab Sa 21.11., 20:00 (vorher Stillstand, 1594); nichts davon in Build 299.
 1. **Arena unsichtbar** (Jerry): `regeln/arena.gd` mit Punkt, Umriss, Reichweite; Abstand abgeleitet (Abschnitt 1); Zielwahl je Denkweise mit Trägheit und Versperren (Strecken-Kreis-Prüfung); Flucht; Ungunst der Fernwaffe im Nahkampf (1a); Rechnung 444 lernt die Arena in derselben Stufe. Prüfbar mit Logiktest gegen die heutigen Wege.

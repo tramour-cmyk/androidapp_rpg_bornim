@@ -2,7 +2,7 @@
 
 Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jeden Thread. Jede Regel nennt das Chefwort mit Datum. Entstanden aus Ludwigs Leitfaden (09.12., 19:10), durchgesehen vom Chef mit Sokrates am 09.12., 19:10–19:23; eingetragen von Nordpol.
 
-**Vorrang:** Das Wort des Chefs und `CLAUDE.md` gehen allem vor. Ein neueres Chefwort schlägt ein älteres; Entscheidungen sind nicht in Stein gemeißelt, die neueste Lage gilt (Chef 09.12., 19:10). Widersprechen sich Leitbild, Stil und Abnahme, gilt `DESIGN-LEITBILD.md`. Archive (`VORGANGSARCHIV.md`, `LISTE-VORGAENGE*.md`, `vorgang/`, `entwurf/`, `alt/`) sind eingefroren: Keine Regel gilt nur von dort.
+**Vorrang:** Das Wort des Chefs und `CLAUDE.md` gehen allem vor. Ein neueres Chefwort schlägt ein älteres; Entscheidungen sind nicht in Stein gemeißelt, die neueste Lage gilt (Chef 09.12., 19:10). Widersprechen sich Leitbild, Stil und Abnahme, gilt `DESIGN-LEITBILD.md`. Archive (`VORGANGSARCHIV.md`, `LISTE-VORGAENGE*.md`, `vorgang/`, `entwurf/`, `alt/`) sind eingefroren: Keine Regel gilt nur von dort. *Für gebilligte Regelseiten ersetzt durch `docs/regeln/` (Chef 13.12., 21:52, siehe 8).*
 
 ## 1. Ziel und Maßstab
 
@@ -88,15 +88,18 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 
 ## 8. Wo was steht
 
+**Eine gültige Quelle je Regel** (Chef 13.12., 21:52 „2 ja“ auf Sokrates 21:50: „Ja zu einer gültigen Quelle je Regel? Deine gebilligten Regelseiten kämen dann aus „entwurf“ in einen eigenen Ordner „regeln“. Der Projektplan führt nur noch den Stand und verweist auf sie, und die DESIGN-Seiten tragen oben den Hinweis „Regel: siehe …“.“). Für die Arbeit an Stufe 2 gilt (Chef 13.12., 21:52 „1 ja“ auf Sokrates 21:50): „Übernommen wird nur dein Wortlaut mit Datum, alte Sätze werden als „ersetzt durch …“ markiert statt umformuliert.“
+
 | Datei | Inhalt |
 |---|---|
 | `CLAUDE.md` | Sockel |
 | `docs/LEITFADEN.md` | diese Datei: wer entscheidet, wie gearbeitet wird |
-| `docs/PROJEKTPLAN.md` | Stand, Abnahmeliste Kapitel 1, was offen ist |
+| `docs/regeln/` | gebilligte Regelseiten, die gültige Quelle je Regel: `regeln/raum-flucht.md` (Raum und Flucht). Die Regelseite der Ebene `entwurf/2188-regelseite.md` kommt nach dem Merge von Ärgers Zweig hierher, bis dahin steht sie dort (Chef 13.12., 21:52 „1 ja“ auf Sokrates 21:50) |
+| `docs/PROJEKTPLAN.md` | Stand, Abnahmeliste Kapitel 1, was offen ist; er soll nur noch den Stand führen und für Regeln auf `docs/regeln/` verweisen (Chef 13.12., 21:52; Umbau offen) |
 | `docs/DESIGN-LEITBILD.md` | wie das Spiel im Ganzen sein soll; gilt bei Widerspruch |
 | `docs/DESIGN-STIL.md` | Bild, Klang, Oberfläche, Signatur |
 | `docs/DESIGN-ABNAHME.md` | Vor jeder Vorlage, Ort fertig, Prüfpunkte G |
-| `docs/DESIGN-KAMPF.md` „Was gilt“, `DESIGN-GEGNER.md`, `DESIGN-GLUT.md` | Kampf |
+| `docs/DESIGN-KAMPF.md` „Was gilt“, `DESIGN-GEGNER.md`, `DESIGN-GLUT.md` | Kampf; *wo eine Regelseite in `docs/regeln/` dasselbe regelt, ersetzt durch die Regelseite; diese Seiten sollen oben „Regel: siehe …“ tragen (Chef 13.12., 21:52; nachgetragen in Teil 2 von Stufe 2, offen)* |
 | `docs/DESIGN-BRS.md` | Regeln |
 | `docs/profile/` | Arbeitskarten je Fach; sie verweisen auf die Dateien oben |
 | `docs/STORY-*` | Spieltext-Quellen; roter Faden in `STORY-ROTER-FADEN.md` |

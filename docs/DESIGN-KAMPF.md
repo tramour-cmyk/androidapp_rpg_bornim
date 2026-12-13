@@ -1,5 +1,7 @@
 # Kampfsystem neu denken
 
+**Regel: siehe** `docs/regeln/raum-flucht.md` (Raum und Flucht) und die Regelseite der Ebene `docs/entwurf/2188-regelseite.md` (kommt nach `docs/regeln/`). Wo eine Regelseite dasselbe regelt, gilt die Regelseite (Chef 13.12., 21:52 „2 ja“, `docs/LEITFADEN.md` 8). Was zu Waffe, Schild und Kampf im Bild gilt (E, F), steht weiter hier.
+
 **Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (entschieden 11:42) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
 
 Stand 14.10.2026. Original seit 16.10. hier (99g); vorher Docs-Dokument „Bornim – Kampfsystem neu denken“ auf Max. Was entschieden ist, steht im Vorgangsarchiv (`VORGANGSARCHIV.md`, 72.x); was zu Waffe, Schild und Kampf im Bild gilt, steht im nächsten Abschnitt.
@@ -36,7 +38,7 @@ Was der Chef zu Waffe, Schild und Kampf im Bild entschieden hat, steht nur hier 
 | F7 | Ein Gegner zeigt nie den Rücken, außer auf der Flucht. Nach dem Angriff bleibt er am Gegner dran; zurück nur mit Grund (ein Angriff trifft ihn, großer Schlag des Helden angesagt, Feuer, ein Zauber, Platz machen). Zurück kurz rückwärts oder schräg rückwärts, längere Wege halb gedreht mit Blick zum Gegner; keine Schienenbahnen. Er schaut zu seinem Ziel, nicht immer zum Helden. Für den Helden gilt dasselbe (`DESIGN-GEGNER.md` 5) | 717 C (09.11., 08:58); Chef 01.12., 11:12 (2166, Punkt 1, 2, 3, 7) | ja |
 | F8 | Zurechtrücken der Gegner beginnt in ihrem eigenen Zug und darf in den Zug des Helden hinein auslaufen (nie erst dort anfangen): seine Knöpfe kommen sofort, beim Losgehen wartet er nur auf sein eigenes Ziel; das Zurechtrücken dauert nie länger als das Wählen | 717.1 A (09.11., 09:03) | ja |
 | F9 | ~~Kampftakt nach dem Sollbild „Wolfsrudel, eine Runde“ (Runde höchstens 14,6 s, Held 2,4 s …)~~ **gestrichen**: Kampftempo ist Spielgefühl, darüber entscheidet der Chef; das Spiel hat Geschwindigkeitsstufen. Alter Wortlaut in Git vor diesem Commit | Chef 09.12., 19:22 (Durchsicht Leitfaden) | – |
-| F10 | Jeder Angriff zielt dorthin, wo das Ziel steht, nie in die Luft; die Trefferquote bleibt, abwehren und ausweichen bleiben möglich: ein Fehlwurf zeigt immer Abwehr (Schild oder Waffe) oder Ausweichen (F5), nie einen Schlag, Biss oder Stich ins Leere; gilt für alle Angreifer, Held wie Gegner | Chef 25.11., 17:00, 17:02 (über Alter Ego), Wortlaut 17:53 (direkt an Alter Ego: „Der Angriff kann natürlich abgewehrt werden … grundsätzlich wird dahin angegriffen, wo halt der Held steht“) | ja |
+| F10 | Jeder Angriff zielt dorthin, wo das Ziel steht, nie in die Luft; die Trefferquote bleibt, abwehren und ausweichen bleiben möglich: ein Fehlwurf zeigt immer Abwehr (Schild oder Waffe) oder Ausweichen (F5), nie einen Schlag, Biss oder Stich ins Leere; gilt für alle Angreifer, Held wie Gegner | Chef 25.11., 17:00, 17:02 (über Alter Ego), Wortlaut 17:53 (direkt an Alter Ego: „Der Angriff kann natürlich abgewehrt werden … grundsätzlich wird dahin angegriffen, wo halt der Held steht“); bestätigt Chef 13.12., 12:20: „Danebenbisse gibt es nicht. Ein Danebenbiss würde heißen, dass er abgewehrt wird oder der Held ausweicht“ (`PROJEKTPLAN.md` 4.4.3, 438a Teil 2; gekürzt in 2.3 Punkt (10)); Ausgänge eines Angriffs (Chef 11.12., 10:56/10:57): `PROJEKTPLAN.md` 2.3 Punkt (10) | ja |
 
 **Ab hier Verlauf** (Gespräch 14.10. bis 11.11.; Sokrates 2166): es gilt oben E und F, dazu `DESIGN-GEGNER.md` und `DESIGN-GLUT.md`.
 
@@ -49,6 +51,8 @@ Der Kern ist die Kombination aus **Absicht** und **Reaktion**. Das eine gibt dem
 Alles baut auf dem auf, was es schon gibt: Abwehr mit Gegenschlag, Ausholen vor dem Schlag, Sonderangriffe der Monster. Es ist also kein neues Spiel, sondern eine Erweiterung. Die Grundsatzentscheidung (Thema **72b**) steht in den Rückfragen am Ende. Die Magierfrage **26d** löst sich dabei mit.
 
 ## So läuft ein Kampf heute
+
+*Stand 14.10., Verlauf (siehe „Ab hier Verlauf“ oben).*
 
 Heute ist jeder Kampf ein Zweikampf über ein Menü, abwechselnd Held und Gegner (Stand `main`, 14.10.).
 
@@ -360,7 +364,7 @@ Die Regeln unten folgen einem Modell: **Punkte** (Block I). Die Fassung vom Mitt
     - **Entschieden 1048 D (Chef 12.11., 20:05), ersetzt II.3:** Ring beim eigenen Angriff bei jedem Schlag, Schuss und Zauber; er läuft während der Bewegung mit, hält nichts an, schließt sich im Treffer; nur perfekt zählt (stärkere Wirkung, Zahl Jerry 1068), gut und daneben wie ohne Ring, Auto nie perfekt. Kampfhandlungen (Schildstoß, Wuchtschlag) und Hinterhalt (R2, R3) bleiben offen in dieser Seite.
     - **Entschieden 1048 A, H:** Ring der Abwehr bei jedem großen Schlag der Gegner (Anspringen, Schwerer Hieb, Durchbrechen, Netz, Gift sammeln, Kroggs Prankenhieb zuerst im goldenen Ring; die zweite Farbe in Regel 9 bleibt offen), diese Schläge härter, so dass „gut“ dem bisherigen Schaden entspricht; kleine Schläge, Flanke, Einkreisen, Schüsse ohne Ring. Bau Jerry 1068 nach 1039.
     - Das **Ringtempo** (II.1): Weniger Leben macht ihn schneller, Fertigkeit und Trank langsamer, ohne Deckel (Chef 12:53, „das ist das Leben“). In Kapitel 1 steht das Leben für die Wunden des Chefs (12:40), denn Wunden gibt es erst ab Kapitel 2 (72c), `mars.gd` kennt keine (Perikles X2). Die Ausdauer wirkt auf den Ring nur, wenn man erschöpft ist: Dann zittert er in diesem einen Zug. Ob der Ring springt, ist II.4.
-    - Einen Ausweg in jeder Runde gibt es nicht (Chef 12:56). Die Gefahr muss vorher lesbar sein, und die Flucht steht immer zur Wahl, gelingt aber nicht sicher. Die Flucht heute, nach Gewandtheit und nie vor einem Boss (`mars.gd` 1373–1395), bleibt.
+    - Einen Ausweg in jeder Runde gibt es nicht (Chef 12:56). Die Gefahr muss vorher lesbar sein, und die Flucht steht immer zur Wahl, gelingt aber nicht sicher. *Ersetzt durch R3: keine Flucht in der Sackgasse (Chef 08.12., 10:20: „R3 ändert das Profil Kampf („Flucht steht immer zur Wahl“ fällt), mit meinem Wort.“; `docs/regeln/raum-flucht.md`).* Die Flucht heute, nach Gewandtheit und nie vor einem Boss (`mars.gd` 1373–1395), bleibt.
 
 ### Was dabei mitgeändert wird
 
