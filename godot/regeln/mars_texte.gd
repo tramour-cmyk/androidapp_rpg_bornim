@@ -5,7 +5,10 @@
 const MSG72_ANNOUNCES = ["{0} kündigt an: {1}.", "{0} announces: {1}."]
 const MSG72_FOEUSES = ["{0}: {1}!", "{0}: {1}!"]
 const MSG72_HITS = [["{0} trifft {1}: {2} Schaden.", "{0} hits {1}: {2} damage."], ["{0} erwischt {1}: {2} Schaden.", "{0} catches {1}: {2} damage."], ["{0} landet einen Treffer bei {1}: {2} Schaden.", "{0} lands a blow on {1}: {2} damage."]]
-const MSG72_MISSES = [["{0} verfehlt {1}.", "{0} misses {1}."], ["Der Angriff von {0} geht an {1} vorbei.", "{0}'s attack goes wide of {1}."], ["{0} zielt auf {1}, doch daneben.", "{0} goes for {1}, but misses."]]
+# F10 (Chef 13.12., 12:20 und 16:57 „2 Ja“): ein Fehlangriff nennt die Reaktion des Ziels, nie „verfehlt“ oder „ins Leere“
+const MSG279_FEHL_AUS = [["{1} weicht {0} aus.", "{1} dodges {0}."], ["{1} dreht sich weg, der Angriff von {0} trifft nicht.", "{1} twists away; {0}'s attack does not land."], ["{1} tritt zur Seite, {0} kommt nicht durch.", "{1} sidesteps; {0} does not get through."]]
+const MSG279_FEHL_SCHILD = [["{1} fängt den Angriff von {0} mit dem Schild ab.", "{1} catches {0}'s attack on the shield."], ["Der Schild von {1} hält {0} auf.", "{1}'s shield stops {0}."], ["{0} trifft nur den Schild von {1}.", "{0} hits only {1}'s shield."]]
+const MSG279_FEHL_WAFFE = [["{1} pariert den Angriff von {0}.", "{1} parries {0}'s attack."], ["{1} schlägt den Angriff von {0} zur Seite.", "{1} knocks {0}'s attack aside."], ["{0} trifft nur die Waffe von {1}.", "{0} hits only {1}'s weapon."]]
 const MSG72_WAITS = [["{0} geht in Abwehrhaltung.", "{0} takes a defensive stance."], ["{0} hebt die Deckung.", "{0} raises a guard."], ["{0} wartet in Abwehr.", "{0} waits on guard."]]
 # 2188.4 (Chef 07.12.: „Die Texte schreibst du selbst, ich prüfe sie“): der ganze Zug in Haltung Gegenschlag bzw. Wachschuss (kerbe.gd)
 const KERBE_HALT_GEGENSCHLAG = [["{0} hält die Waffe bereit.", "{0} holds the weapon ready."], ["{0} lauert auf den Ersten, der herankommt.", "{0} waits for the first to come close."], ["{0} wartet mit gesenkter Waffe auf den Schritt des Feindes.", "{0} waits, weapon low, for the enemy's step."]]
@@ -41,7 +44,7 @@ const MSG72_NOTARGET = ["Kein Ziel in Sicht.", "No target in sight."]
 const MSG72_NOBATTLE = ["In diesem Kampf schon genutzt.", "Already used in this battle."]     # [870.14.nobattle]
 const MSG72_NOREST = ["Erst nach dem Langen Ausruhen wieder.", "Not again until a Long Rest."]     # [870.14.norest]
 const MSG72_GOOD = [["{0} fängt den Schlag halb ab.", "{0} half catches the blow."], ["{0} nimmt dem Schlag die halbe Wucht.", "{0} takes half the force out of the blow."], ["{0} lenkt den Schlag halb ab.", "{0} turns the blow half aside."]]
-const MSG72_EVADES = [["{0} weicht dem Schlag ganz aus.", "{0} evades the blow entirely."], ["{0} dreht sich weg, der Schlag geht ins Leere.", "{0} twists away; the blow finds nothing."], ["{0} ist fort, bevor der Schlag ankommt.", "{0} is gone before the blow lands."]]
+const MSG72_EVADES = [["{0} weicht dem Schlag ganz aus.", "{0} evades the blow entirely."], ["{0} dreht sich weg, der Schlag trifft nicht.", "{0} twists away; the blow does not land."], ["{0} ist fort, bevor der Schlag ankommt.", "{0} is gone before the blow lands."]]
 
 # Msg130
 const MSG130_AT = ["(auf {0})", "(at {0})"]
@@ -71,5 +74,7 @@ const MSG301_REAIMS = [["{0} knurrt wütend und fährt ungelenk zu {1} herum.", 
 # Msg279
 const MSG279_RISES = [["{0} stützt sich ab und kommt wieder hoch: Zug verloren.", "{0} pushes up and gets back to their feet: turn lost."], ["{0} atmet durch und steht wieder auf: Zug verloren.", "{0} draws a breath and stands again: turn lost."], ["{0} rappelt sich auf: Zug verloren.", "{0} scrambles up: turn lost."]]
 const MSG279_WOLFHITS = [["{0} beißt {1}: {2} Schaden.", "{0} bites {1}: {2} damage."], ["{0} schnappt zu und erwischt {1}: {2} Schaden.", "{0} snaps and catches {1}: {2} damage."], ["{0} schlägt die Zähne in {1}: {2} Schaden.", "{0} sinks its teeth into {1}: {2} damage."], ["{0} reißt an {1}: {2} Schaden.", "{0} tears at {1}: {2} damage."]]
-const MSG279_WOLFMISSES = [["{0} schnappt nach {1} und verfehlt.", "{0} snaps at {1} and misses."], ["{0} beißt daneben.", "{0} bites at nothing."], ["Die Zähne von {0} schlagen ins Leere.", "{0}'s teeth close on air."]]
+const MSG279_WOLFFEHL_AUS = [["{0} schnappt nach {1}, doch {1} weicht aus.", "{0} snaps at {1}, but {1} dodges."], ["{1} dreht sich weg, die Zähne von {0} fassen nicht.", "{1} twists away; {0}'s teeth find no hold."], ["{1} weicht dem Biss von {0} aus.", "{1} evades {0}'s bite."]]
+const MSG279_WOLFFEHL_SCHILD = [["{0} beißt in den Schild von {1}.", "{0} bites into {1}'s shield."], ["Der Schild von {1} fängt den Biss von {0} ab.", "{1}'s shield catches {0}'s bite."], ["Die Zähne von {0} schlagen auf den Schild von {1}.", "{0}'s teeth crack against {1}'s shield."]]
+const MSG279_WOLFFEHL_WAFFE = [["{1} wehrt den Biss von {0} mit der Waffe ab.", "{1} fends off {0}'s bite with the weapon."], ["{1} schlägt die Schnauze von {0} zur Seite.", "{1} knocks {0}'s muzzle aside."], ["{0} schnappt zu, {1} hält die Waffe dazwischen.", "{0} snaps; {1} gets the weapon in between."]]
 const MSG279_WOLFFALLS = [["{0} fällt.", "{0} falls."], ["{0} jault auf und bleibt liegen.", "{0} yelps and stays down."], ["{0} sackt winselnd zusammen.", "{0} slumps, whimpering."]]

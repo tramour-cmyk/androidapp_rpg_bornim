@@ -2169,7 +2169,7 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 		_perfect_answer(t, foe, info)
 		return
 	if not success:
-		_say(fmt(wolf(foe, "MSG279_WOLFMISSES", "MSG72_MISSES"), lang, [foe.name(lang), t.name(lang)]), foe.id, t.id, 0, info)
+		_say(fehl_text(foe, t, info), foe.id, t.id, 0, info)
 		return
 	var dmg := roundi(int(e.schaden) * _gegenwirkung_schaden(foe, t))
 	if re != NONE:
@@ -2716,19 +2716,10 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	# Zahl): ein Fehlwurf gegen einen Helden ist „daneben“, wenn er auch ohne dessen Abwehr verfehlt hätte (Wurf über der Chance ohne
 	# Abwehr = Chance + Abwehrwert × trefferchance_je_punkt; an den Grenzen trefferchance_min/max nur genähert), sonst abgewehrt mit
 	# dem, was die Regel als besten Wert nimmt (abwehr_name). Der perfekte Ring („EVADED“) ist Ausweichen
-	if ist_angriff(roll) and casting == null and target != null and roll is Array and (roll as Array).size() > 4 and String(roll[0]) == "BRS" and not bool(roll[4]):
-		var an := abwehr_name(String(target))
-		if an != "":
-			var ft2: Variant = find(target)
-			var wt2 = ft2.weapon()
-			var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, wt2 != null and wt2 != ft2.main_weapon())
-			var wert := float(BrsKampf.held_abwehr(ft2.b, "nah", tw2, not ft2.drawn)[1])
-			var ohne := float(roll[3]) + wert * float(BrsKampf.w()["kampf"]["trefferchance_je_punkt"])
-			# Chef 13.12., 12:20 („Danebenbisse gibt es nicht. Ein Danebenbiss würde heißen, dass er abgewehrt wird oder der Held
-			# ausweicht … Also muss es eine Reaktion auf der anderen Seite geben“; DESIGN-KAMPF.md F10, 25.11.: nie ein Schlag, Biss
-			# oder Stich ins Leere, für alle Angreifer): hätte der Wurf auch ohne Abwehr verfehlt, weicht das Ziel aus; „daneben“
-			# als eigenen Ausgang gibt es nicht mehr
-			e["fehl"] = "Ausweichen" if cue == "EVADED" or float(roll[1]) > ohne else an
+	if ist_angriff(roll) and casting == null and target != null and abwehr_name(String(target)) != "":
+		var fa2 := fehl_art(String(target), roll, cue)
+		if fa2 != "":
+			e["fehl"] = fa2
 	if ist_angriff(roll) and damage > 0 and wound:
 		if BrsKampf.Brs.letzter_streif:
 			e["streif"] = true
@@ -2778,6 +2769,33 @@ func _statuses() -> Dictionary:
 
 ## 438a (Chef 11.12., 10:56): womit die Figur [id] einen Nahangriff nach der Regel abwehrt: der beste Wert aus Ausweichen, Schild und
 ## halber Waffenfertigkeit (BrsKampf.held_abwehr) als „Ausweichen“, „Schild“ oder „Waffe“; "" für Gegner (ihre Abwehr ist nur eine Zahl)
+## 438a, F10 (Chef 13.12., 12:20: „Danebenbisse gibt es nicht. Ein Danebenbiss würde heißen, dass er abgewehrt wird oder der Held
+## ausweicht … Also muss es eine Reaktion auf der anderen Seite geben“; DESIGN-KAMPF.md F10, 25.11.: nie ein Schlag, Biss oder Stich
+## ins Leere, für alle Angreifer): der Ausgang eines Fehlwurfs gegen [id], „Ausweichen“, „Schild“ oder „Waffe“; „“ ohne Fehlwurf.
+## Hätte der Wurf auch ohne Abwehr verfehlt (Wurf über Chance + Abwehrwert × trefferchance_je_punkt; Ableitung Sokrates 11.12., 11:27,
+## ohne neue Zahl), weicht das Ziel aus, sonst wehrt es mit dem ab, was die Regel als besten Wert nimmt (abwehr_name). Der perfekte
+## Ring („EVADED“) ist Ausweichen. Monster weichen aus (Chef 13.12., 16:57 „4 Ja“)
+func fehl_art(id: String, roll: Variant, cue := "") -> String:
+	if not (roll is Array) or (roll as Array).size() <= 4 or String(roll[0]) != "BRS" or bool(roll[4]):
+		return ""
+	var an := abwehr_name(id)
+	if an == "" or cue == "EVADED":
+		return "Ausweichen"
+	var ft2: Variant = find(id)
+	var wt2: Variant = ft2.weapon()
+	var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, wt2 != null and wt2 != ft2.main_weapon())
+	var wert := float(BrsKampf.held_abwehr(ft2.b, "nah", tw2, not ft2.drawn)[1])
+	var ohne := float(roll[3]) + wert * float(BrsKampf.w()["kampf"]["trefferchance_je_punkt"])
+	return "Ausweichen" if float(roll[1]) > ohne else an
+
+
+## F10: die Zeile im Kampfbericht zu einem Fehlangriff von [f] auf [t]; sie nennt denselben Ausgang, den das Bild zeigt (fehl_art)
+const FEHL_ZEILE := {"Schild": "SCHILD", "Waffe": "WAFFE"}
+func fehl_text(f: Fighter, t: Fighter, roll: Variant) -> String:
+	var z: String = FEHL_ZEILE.get(fehl_art(t.id, roll), "AUS")
+	return fmt(wolf(f, "MSG279_WOLFFEHL_" + z, "MSG279_FEHL_" + z), lang, [f.name(lang), t.name(lang)])
+
+
 func abwehr_name(id: String) -> String:
 	var t: Variant = find(id)
 	if t == null or t.hero == null or (t.b as Dictionary).is_empty():
@@ -2850,7 +2868,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 		_say(fmt(MSG535_FLUTTERS, lang, [t.name(lang)]), f.id, t.id, 0, info)
 		return
 	if not hit:
-		_say(fmt(wolf(f, "MSG279_WOLFMISSES", "MSG72_MISSES"), lang, [f.name(lang), t.name(lang)]), f.id, t.id, 0, info)
+		_say(fehl_text(f, t, info), f.id, t.id, 0, info)
 		return
 	var schw := _schwaeche(f, t, wd.get("typ"), info)     # 870.5 (870a 8 A)
 	var n := roundi(float(e.schaden) * schw)
@@ -2893,7 +2911,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 			break
 	var info := ["BRS", e.wurf, 0, e.chance, e.treffer, mode, false, bool(e.kritisch)]
 	if not e.treffer:
-		_say(fmt(wolf(f, "MSG279_WOLFMISSES", "MSG72_MISSES"), lang, [f.name(lang), t.name(lang)]), f.id, t.id, 0, info)
+		_say(fehl_text(f, t, info), f.id, t.id, 0, info)
 		return
 	var schw := _schwaeche(f, t, z.get("typ"), info)     # 870.5 (870a 8 A)
 	var n := maxi(0, roundi(float(e.schaden) * schw * (_schaden_faktor(f) if schw > 0.0 else 1.0)))

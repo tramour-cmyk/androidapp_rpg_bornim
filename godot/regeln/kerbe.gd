@@ -1223,7 +1223,7 @@ func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := fals
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
 	m.casting = null
 	if z >= chance:
-		m._say(m.fmt(m.wolf(f, "MSG279_WOLFMISSES", "MSG72_MISSES"), m.lang, [f.name(m.lang), t.name(m.lang)]), f.id, t.id, 0, info, antwort)
+		m._say(m.fehl_text(f, t, info), f.id, t.id, 0, info, antwort)
 		return false
 	var krit := 0.0 if antwort else BrsKampf.krit_prozent(f.b.werte, fert_name, fw)
 	if not antwort and tun == WAFFE:
@@ -1320,7 +1320,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 		Ms.test_erzwungen.append("ausweichen")
 		info[4] = false
 	if not bool(info[4]):
-		m._say(m.fmt(m.wolf(g, "MSG279_WOLFMISSES", "MSG72_MISSES"), m.lang, [g.name(m.lang), t.name(m.lang)]), g.id, t.id, 0, info)
+		m._say(m.fehl_text(g, t, info), g.id, t.id, 0, info)
 		return null
 	var anteil := 1.0
 	if gross:
