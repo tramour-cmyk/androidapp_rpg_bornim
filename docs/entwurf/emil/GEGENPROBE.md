@@ -53,3 +53,41 @@ Die Vermutung „Nähte verschweißen“ ist widerlegt. Woher „tiefer“ kommt
 - Offen bleibt auch dann: Messung des Ausgangsstands für alle übrigen Figuren (gebaut sind alle Völker, gemessen nur die Figuren der Gegenprobe).
 
 **Geprüft an:** Zahlen aus `tabelle_gegenprobe.txt` und den Protokollen `logs/<stand>/` (Zeilen PASS und PASSFIGURSUMME), Paare mit `skripte/paare.py`. Keine Bilder, keine zwei Prüfer (Zwischenmeldung nach Halt, nicht die Meldung von Teil A).
+
+---
+
+# Zweite Gegenprobe: Bindung überträgt die örtliche Umformung (Sokrates 13.12., 09:59)
+
+**Emil** [13.12., 10:10]
+
+**Ergebnis: Auch diese Gegenprobe trägt nach der Regel des Auftrags nicht.** Ich halte an.
+
+Stand af (`BINDUNG_ART=affin BINDUNG_FELD_K=32`, Patch `probe_affin_und_schalter.patch`): Jede Kleidecke bekommt die bestpassende Streckung und Drehung ihrer 32 nächsten Körperecken, quer zur Haut nur die Drehung (Abstand in Metern). Die Statur kommt nur aus dem Körper über die Bindung, ohne Statur-Code am Kleid. Gepaart mit fe1 (gleiche Rohtracht), feste Rechenkerne in der Shell. Ein Bau, eine Einstellung, keine Abstimmung der Zahlen.
+
+| Figur („durch“) | alt | fe1 | n1 | af | af gegen den besseren Stand |
+|---|---|---|---|---|---|
+| Zwergin Wanderer kräftig | 6637 | 7429 | 7261 | 7849 | +1212 schlechter |
+| Zwergin Wanderer normal | 5686 | 5776 | 5776 | 5677 | gleich (−9) |
+| Zwergin Wanderer schlank | 4824 | 5279 | 5664 | 4867 | +43 schlechter (Streuung alt 4, fe 28) |
+| Zwerg Wanderer Mann normal | 4727 | 4921 | 4921 | 5137 | +410 schlechter |
+| Mensch Wache Mann kräftig / normal / schlank | 5267 / 4121 / 3484 | wie alt | 4660 / 4121 / 4001 | 4560 / 4143 / 3897 | schlank +413 schlechter |
+| Mensch Wanderer Mann kräftig / normal / schlank | 5028 / 3703 / 3424 | wie alt | 3989 / 3703 / 4123 | 4236 / 3703 / 3669 | schlank +245 schlechter |
+
+Summe über die drei Staturen: Zwergin Wanderer alt 17147, fe1 18484, n1 18701, af 18393. Mensch Wache Mann alt 12872, n1 12782, af 12600. Mensch Wanderer Mann alt 12155, n1 11815, af 11608.
+
+## Warum (belegt an den Paaren)
+1. Die örtliche Umformung hilft dort, wo ich sie vermutet hatte, aber nicht überall: Zwergin normal und schlank erreichen alt. Zwerg Mann normal bleibt schlechter: Umhang durch Kapuze alt 4, fe 533, af 370; Kette (Teil 1) durch Umhang 89, 384, 268. Zwergin kräftig wird schlechter als jeder andere Stand: Arme durch Kette alt 1099, fe 1944, af 2307.
+2. Am Menschen verschiebt jede körpergeführte Statur (Doras p2 und f, n1, af) die Durchstiche gleich: kräftig besser, schlank schlechter, beide näher an „normal“. Wache Mann, Kette durch Umhang: alt 1591 / 2188 / 2826 (schlank / normal / kräftig), af 2043 / 2188 / 2137, n1 1982 / 2188 / 2318. Der alte Weg war bei schlank besser als bei normal und bei kräftig schlechter; der Vorteil bei schlank geht mit der Körperführung verloren, der Nachteil bei kräftig auch.
+
+## Mein Urteil
+- Belegt: Sieben Fassungen (Doras p2, m, e, f, fe; meine n1 und af) erfüllen die Regel „keine Figur schlechter als der bessere Ausgangsstand“ nicht. Die Bindung verteilt die Durchstiche um, sie entfernt sie nicht. In der Summe ist sie am Menschen leicht besser, an der Zwergin im Wanderer rund 7 % schlechter, an Zwerg und Hügelvolk in der Wachtracht laut Dora deutlich besser.
+- Vermutung zur Ursache: Jedes Stück wird für sich an die Haut gebunden, die ihm am nächsten liegt (Kapuze an den Kopf, Umhangkragen an die Schulter, Ärmel an den Arm, Kette an den Rumpf). Wo sich diese Hautstellen gegeneinander bewegen (großer Zwergenkopf, dicker Rumpf neben dem Arm), kreuzen sich die Stücke, egal wie genau jedes einzelne seiner Haut folgt. Das kann keine Bindung an den Körper allein lösen, weil der Held die Stücke frei kombiniert und jedes Stück einzeln vorgerechnet wird.
+- Folge: Die größten Posten sind Kleid gegen Kleid (Kette durch Umhang, Arme durch Kette, Umhang durch Kapuze). Dafür braucht es die Reihenfolge der Lagen und eine Antwort auf Frage C (verdeckte Flächen oder Schlitze), die dieser Auftrag ausschließt. Das ist die Entscheidung des Chefs.
+- Die Statur kann trotzdem aus einer Quelle kommen (n1 oder af, beide ohne statur() je Stück, ein Code für alle Völker). Dann muss aber die Regel 8 fallen: Schlanke Figuren verlieren 250 bis 700 Durchstiche gegen alt, kräftige gewinnen 600 bis 1000.
+
+## Was ich vorschlage (Entscheidung bei Sokrates und Chef)
+1. Regel 8 ändern: Maßstab ist die Summe je Volk, Tracht und Geschlecht über die drei Staturen und das Bild, nicht jede einzelne Figur gegen den besseren von zwei Ständen. Mit dieser Regel messe ich n1 und af über alle Figuren (alle Völker sind gebaut) und nehme den besseren als den einen Weg für Teil A.
+2. Oder: Teil A hier beenden, den Stand fe als Übergang behalten (ausdrücklich ein Flicken: eigenes statur() je Stück) und zuerst Frage C und die Lagen klären.
+Mein Rat ist 1, zusammen mit der Frage C an den Chef; ohne C bleibt der größte Posten bei jedem Weg stehen. Was ich nicht weiß: ob af und n1 an Elf, Ork und Hügelvolk in der Summe halten, das ist nicht gemessen.
+
+**Geprüft an:** `tabelle_gegenprobe.txt`, Protokolle `logs/af/`, Paare mit `skripte/paare.py`. Keine Bilder, keine zwei Prüfer (Zwischenmeldung nach Halt).
