@@ -221,6 +221,11 @@ func _ruhe_dreh(rd: Dictionary, id, f, art: String, n: int) -> void:
 		rd.erase(id)
 		if e.get("mitten", false):
 			return     # Anfang nicht gesehen
+		# 438a Teil 2 (13.12., RATS wolf2 Bild 177: die Ratte begann eine Ruhedrehung um 8,9°, ein Bild später übernahm ihr Anlauf und
+		# drehte mit 8° je Bild weiter; in genau diesem Bild stand sie 0,1° neben dem alten Ziel und galt als fertig): läuft die
+		# Drehung zu Ende, setzt figur.gd ruhe_dreh zurück; steht es noch, hat ein anderer Auftrag übernommen = abgebrochen
+		if f.get("ruhe_dreh") == true:
+			return
 		if absf(rad_to_deg(angle_difference(f.rotation.y, e.ziel))) > 1.0:
 			return     # abgebrochen
 		var grad := rad_to_deg(absf(angle_difference(e.yaw, f.rotation.y)))
