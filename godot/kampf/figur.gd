@@ -4570,13 +4570,30 @@ func nimmt_zurueck(lands_ms: int, von: Vector3) -> void:
 
 ## 438a Teil 2 (sturz_kampf_438a --nah: in der Trefferbewegung kippte der Held 15 cm in die Schnauze des Wolfs): wird ein Held
 ## gebissen und fällt nicht, ruckt sein Modell beim Aufschlag ein Stück vom Beißer ([von], Welt) weg und kehrt zurück; sein Punkt bleibt
-func ruckt_vom_biss(lands_ms: int, von: Vector3) -> void:
+## Ärger 13.12. (Sokrates 13.12., 19:40, Weg A; Chef 11.12., 08:26 „die Ebene rechnet, das Bild zeigt nur“): der Ruck begann beim
+## Aufschlag, bei kurzem Vorstoß bevor die Schnauze am Körper war (Saat 3, Grimmzahn von der Seite: die Schnauze erreichte den Körper
+## der Ebene, der Held war im Bild 0,14 bis 0,28 m weg). Er wartet darum nach dem Aufschlag auf die Berührung ([beisser]
+## schnauze_luecke höchstens biss_ruck.kontakt_m) oder bis die Schnauze wieder zurückgeht, längstens biss_ruck.warte_s
+func ruckt_vom_biss(lands_ms: int, von: Vector3, beisser: Variant = null) -> void:
 	var d: Dictionary = sturz_regel.get("biss_ruck", {})
 	var m := float(d.get("weg_m", 0.0))
 	if m <= 0.0 or model == null or von == Vector3.INF:
 		return
 	_biss_ruck = true
 	await get_tree().create_timer(lands_ms / 1000.0).timeout
+	if beisser != null and is_instance_valid(beisser) and beisser.has_method("schnauze_luecke"):
+		var grenze := float(d.get("kontakt_m", 0.0))
+		var bis := float(d.get("warte_s", 0.0))
+		var alt := INF
+		while bis > 0.0 and is_instance_valid(beisser):
+			var l: float = beisser.schnauze_luecke(self)
+			if l <= grenze or l > alt + Arena.GLEICH:
+				break
+			alt = l
+			await get_tree().process_frame
+			bis -= get_process_delta_time()
+		if is_instance_valid(beisser):
+			von = beisser.global_position
 	if liegt_lage != "" or down or not is_instance_valid(model) or stoss_off != Vector3.ZERO:
 		return
 	var weg: Vector3 = (global_position - von) * Vector3(1, 0, 1)
