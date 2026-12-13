@@ -1,4 +1,4 @@
-# Gegenprobe Lagen: Umhang an die Lage darunter gebunden (Emil, 13.12., 11:45)
+# Gegenprobe Lagen: Umhang an die Lage darunter gebunden (Emil, 13.12., 11:20)
 
 **Ergebnis:** An der Zwergin kräftig entfernt der Weg das Problem nicht. Geht der Umhang in der Bewegung mit dem Kettenhemd mit, fällt das Paar Kettenhemd gegen Umhang um ein Fünftel bis ein Viertel, die Summe aller Durchstiche um 2 bis 4 %. Die Lage allein (ohne Mitgehen) bringt nichts. Belegt ist das an einer Figur und einer Statur; widerlegt für alle Figuren ist die Vermutung damit nicht, ein Entferner ist sie nach diesen Zahlen aber nicht.
 
@@ -38,7 +38,7 @@ Ohne Bauerntracht (unter dem Umhang liegt nur das Kettenhemd; Summe / Kettenhemd
 
 Lesart: Mit Mitgehen fällt das Zielpaar mit Bauerntracht um 19 bis 24 %, ohne sie um 34 bis 41 %. Rund 1200 bis 1500 bleiben in jedem Fall. Ein Teil des Gewinns geht mit Bauerntracht an anderer Stelle verloren (Hemd, Hose, Schuhe gegen Umhang steigen bei Doras Bindung von 501 auf 631). Offen: Die volle Fläche darunter ist am alten Weg schlechter als das Kettenhemd allein; warum, ist nicht untersucht. Für Doras Bindung ließ sie sich so nicht bauen (die Ärmel haben in der Datei des Menschen 5814, in der der Zwergin 6030 Ecken).
 
-**Berichtigung:** Die erste Fassung dieser Probe (im Bericht von 11:05) ließ auch den Saum des Umhangs am Rand des Kettenhemds hängen. Er rutschte dabei bis 8,5 cm tiefer, Hose und Schuhe stachen durch (Summe bei Doras Bindung bis 8347). Ein Prüfer fand das; die Tabellen oben sind die nachgebesserte Probe. Die alten Protokolle liegen unter _u, _um, _uw, _umw, _h, _hw, die neuen tragen eine 2.
+**Berichtigung:** Die erste Fassung dieser Probe (Commit d09862f) ließ auch den Saum des Umhangs am Rand des Kettenhemds hängen. Er rutschte dabei bis 8,5 cm tiefer, Hose und Schuhe stachen durch (Summe bei Doras Bindung bis 8347). Ein Prüfer fand das; die Tabellen oben sind die nachgebesserte Probe. Die alten Protokolle liegen unter _u, _um, _uw, _umw, _h, _hw, die neuen tragen eine 2.
 
 ## Loch-Maß (neu in passform_mess.gd, Schalter --loch=)
 
@@ -55,7 +55,7 @@ Es schützt davor, dass Ausblenden die Zahl schönt. Es zählt Ecken der Stücke
 | Ecken der Maske, die in keiner Bewegung ein Loch sind | 518 | 661 |
 | Anteil der Durchstiche, den diese sichere Maske noch nimmt | 37 % | 37 % |
 
-Also: Die ganze Bauerntracht auszublenden geht nicht (vier Fünftel sind sichtbar). Eine Maske aus der Ruhelage öffnet rund doppelt so viele Löcher, wie sie Durchstiche nimmt. Eine Maske, die nur nimmt, was in allen 43 Bewegungen gedeckt bleibt, ist ein Drittel so groß und nimmt gut ein Drittel der Durchstiche. Grenzen des Maßes: Es zählt Ecken, keine Fläche, und unabhängig vom Blick; ob man ein Loch sieht, hängt davon ab, was darunter gezeichnet wird. Die 4003 und 4147 zählen tiefer (bis 10 cm) als die Summe oben und sind kein Teil von ihr.
+Also: Die ganze Bauerntracht auszublenden geht nicht (vier Fünftel sind sichtbar). Eine Maske aus der Ruhelage öffnet rund doppelt so viele Löcher, wie sie Durchstiche nimmt. Eine Maske, die nur nimmt, was in allen 43 Bewegungen gedeckt bleibt, hat 35 bis 43 % der Ecken und nimmt 37 % der Durchstiche. Grenzen des Maßes: Es zählt Ecken, keine Fläche, und unabhängig vom Blick; ob man ein Loch sieht, hängt davon ab, was darunter gezeichnet wird. Die 4003 und 4147 zählen tiefer (bis 10 cm) als die Summe oben und sind kein Teil von ihr.
 
 ## Bild
 
@@ -75,6 +75,6 @@ Gemessen: Vier Arten, Kleid im Bau an etwas zu binden (Haut; Haut mit Streckung;
 - Gelbe Flecken an beiden Schultern neben der Kapuze.
 - Die Dateien der Schrankteile tragen tote Formschlüssel statur_schlank.001 und statur_kraeftig.001 (das Spiel nutzt nur die ohne .001).
 
-Geprüft von zwei unabhängigen Prüfern an der Fassung von 11:05 (Zahlen gegen Protokolle, Skript, Loch-Maß, Bilder; offene Frage). Ihre Befunde sind eingearbeitet. Die nachgebesserte Probe und die beiden letzten Zeilen des Loch-Maßes kamen danach und sind von einem dritten Prüfer nachgerechnet (siehe Meldung).
+Geprüft von zwei unabhängigen Prüfern an der ersten Fassung (Commit d09862f) (Zahlen gegen Protokolle, Skript, Loch-Maß, Bilder; offene Frage). Ihre Befunde sind eingearbeitet. Die nachgebesserte Probe und die beiden letzten Zeilen des Loch-Maßes kamen danach und sind von einem dritten Prüfer nachgerechnet (siehe Meldung).
 
 Quellen: docs/entwurf/emil/logs/<stand>/wanderer_DWARF_w_k.log (mit Bauerntracht), _kweg (ohne), alt1 und fe1 _kloch (Loch-Maß, Zeilen PASSLOCH und PASSLOCHMASKE). Stände: alt1_r/fe1_r Kontrolle, _u2 Lage, _um2 Mindestabstand, _uw2 Mitgehen, _umw2 beides, alt1_h2/_hw2 Fläche mit Bauerntracht. Auszählung skripte/klassen.py.
