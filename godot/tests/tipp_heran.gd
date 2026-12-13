@@ -77,6 +77,10 @@ func _lauf() -> void:
 	var z = ziele[0]
 	await _tipp(kf.ui._foot(kf.figures[z.id]) - Vector2(0, kf.ui._tall(kf.figures[z.id]) * 0.45))
 	await _warte(3)
-	_pruef(kf.busy or kf.playing, "Tipp auf %s (Ziel): der Zug läuft" % z.id)
+	# (6) Chef 13.12., 22:09: der erste Tipp zeigt nur die Vorschau, der zweite aufs selbe Ziel löst aus
+	_pruef(not kf.busy and not kf.playing and K.vs.steht() and K.vs.marke == z.id, "erster Tipp auf %s (Ziel): nur Vorschau, kein Zug" % z.id)
+	await _tipp(kf.ui._foot(kf.figures[z.id]) - Vector2(0, kf.ui._tall(kf.figures[z.id]) * 0.45))
+	await _warte(3)
+	_pruef(kf.busy or kf.playing, "zweiter Tipp auf %s (Ziel): der Zug läuft" % z.id)
 	print("HERAN %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)

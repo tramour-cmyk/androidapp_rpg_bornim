@@ -629,6 +629,7 @@ func rechnung(f, p: Dictionary) -> Dictionary:
 			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann Kerben bis auf eine
 		var hr: Array = m._ebene().heran_felder(f, t_ziel, je, frei_ + maxi(0, kerbe - 1))
 		r["felder"] = int(hr[0])
+		r["pfad"] = hr[2]
 		r["frei"] = mini(frei_, int(hr[0]))
 		r["weg_kerben"] = (int(hr[0]) - int(r["frei"])) * _i("schritt")
 		kerbe -= int(r["weg_kerben"])

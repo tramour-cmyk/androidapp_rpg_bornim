@@ -2005,7 +2005,7 @@ static func pfad_schritte(pfad: PackedVector2Array) -> int:
 
 ## (6) Vorschau des Heranrückens (Tipp auf einen Gegner ohne Geisterplatz), ohne Wirkung: Feld für Feld wie feld() (je [je]
 ## Schritte, danach drehen sich die Gegner zu wie im Kampf), höchstens [hoechstens] Felder, bis [x] [ziel] erreicht. Zufall, Wege,
-## Blicke und Protokoll stehen danach wie vorher. Gibt [Felder, erreicht]
+## Blicke und Protokoll stehen danach wie vorher. Gibt [Felder, erreicht, Weg als Punkte ab seinem Punkt]
 func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> Array:
 	_faden_schutz.lock()
 	var st := rng.state
@@ -2017,15 +2017,19 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 	_sync()
 	var f := finde(x.id)
 	var t := finde(ziel.id)
-	var aus := [0, false]
+	var aus := [0, false, PackedVector2Array()]
 	if f != null and t != null and not bester(f).is_empty():
 		fall = "kampf"
 		var n := 0
+		var pfad := PackedVector2Array([f.p])
 		while not _trifft_zu(f, t) and n < hoechstens:
+			var ab := (wege.get(f.id, []) as Array).size()
 			heranruecken(f, t, je)
+			for schr: Dictionary in (wege.get(f.id, []) as Array).slice(ab):
+				pfad.append(schr["p"])
 			_zuwenden()
 			n += 1
-		aus = [n, _trifft_zu(f, t)]
+		aus = [n, _trifft_zu(f, t), pfad]
 	rng.state = st
 	wege = w
 	protokoll.resize(pl)

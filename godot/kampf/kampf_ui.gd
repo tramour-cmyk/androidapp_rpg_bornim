@@ -85,6 +85,7 @@ var tafel_ecken := 0
 var tafel_us := 0
 var spell_seed := 0
 var dice_rect := Rect2()
+var karte_rect := Rect2()     # (6) Schalter Draufsicht
 var tempo_rect := Rect2()      # 600: Tempo (im Spiel), links neben den Würfeln
 var win_rect := Rect2()        # 272 (Testmodus): Haken gewinnt, Kreuz verliert sofort
 var lose_rect := Rect2()
@@ -300,6 +301,9 @@ func _scene_input(ev) -> void:
 		kerbe.gedrueckt(p)
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
+	elif karte_rect.has_point(p) and kerbe != null:     # (6) Draufsicht auf und zu
+		kerbe.vs.karte = not kerbe.vs.karte
+		refresh()
 	elif tempo_rect.has_point(p):
 		kampfort.tempo_wechseln()
 	elif lose_rect.has_point(p):
@@ -1166,10 +1170,6 @@ func _build_orders() -> void:
 						kerbe.vs.tipp(f, {"tun": Kerbbild.Kerbe.FLIEHEN}, "flucht")
 					else:
 						k.order(["flee"]), false, true))
-			if m.kerbe and kerbe != null and m._ebene_an():     # (6) Draufsicht auf und zu (Knopfzeile, DESIGN-GLUT Bedienung 5)
-				low.append(_button(t("Draufsicht", "Map"), not matt, func():
-					kerbe.vs.karte = not kerbe.vs.karte
-					refresh(), kerbe.vs.karte, true))
 			if f.hero != null and String(f.hero.get("cls", "")) == "FIGHTER":     # 870.4: der Held nach BRS hat keine Klasse
 				low.append(_button(t("Decken", "Cover"), not matt and not m.guardable(f).is_empty(), func(): k.order(["guard"]), false, true, Tips.COVER))
 			var merc = m.find("merc")
@@ -1801,6 +1801,8 @@ func _draw_overlay() -> void:
 		_roll_tag(sr, k.figures[roll_shown[0]], roll_shown[1], roll_shown[2], 1.0 - clampf(float(age - ROLL_MS) / ROLL_FADE_MS, 0, 1))
 	if kerbe != null:
 		kerbe.oberste(sr)     # (6) Draufsicht, Geisterfigur, Kosten der Vorschau, ✗ (über Namen und Ansagen, unter dem Ring)
+		if kerbe.vs.karte and not ended:
+			_draw_switches(sr)     # die Schalter bleiben über der Draufsicht bedienbar
 	# the ring: a large ring closing on a small one round the one attacked (RingAround)
 	if ring_target != "" and k.figures.has(ring_target):
 		var fig = k.figures[ring_target]
@@ -3366,6 +3368,21 @@ func _draw_switches(sr: Rect2) -> void:
 		for i in stufe + 1:
 			var x0 := mitte.x + (i - stufe * 0.5) * breit * 1.1 - breit * 0.5
 			overlay.draw_polyline(PackedVector2Array([Vector2(x0, mitte.y - hoch), Vector2(x0 + breit, mitte.y), Vector2(x0, mitte.y + hoch)]), tcol, 1.8 * dp, true)
+	# (6) Raum und Flucht Schritt 4: Schalter Draufsicht links daneben, solange der Spieler plant (eine Raute wie die Kampffläche von
+	# oben); in der Knopfzeile schob ein sechster Knopf den Kasten über den Rand (schirm_833), darum hier bei den Schaltern
+	karte_rect = Rect2()
+	if kerbe != null and kerbe.waehlender() != null and kampfort.mars._ebene_an():
+		karte_rect = Rect2(links - 48 * dp, y, 48 * dp, 48 * dp)
+		links -= 48 * dp
+		var an: bool = kerbe.vs.karte
+		var kb := Rect2(karte_rect.position + Vector2(4, 4) * dp, Vector2(s, s))
+		_chip(kb, Color.BLACK, GOLD if an else RIM, 1.0)
+		var kc := kb.get_center()
+		var kr := kb.size.x * 0.3
+		var raute := PackedVector2Array([kc + Vector2(0, -kr * 0.7), kc + Vector2(kr, 0), kc + Vector2(0, kr * 0.7), kc + Vector2(-kr, 0), kc + Vector2(0, -kr * 0.7)])
+		overlay.draw_polyline(raute, Color(GOLD, 0.9 if an else 0.55), 1.5 * dp, true)
+		overlay.draw_circle(kc + Vector2(-kr * 0.3, kr * 0.1), 2.0 * dp, Color(GOLD, 0.9 if an else 0.55))
+		overlay.draw_circle(kc + Vector2(kr * 0.4, -kr * 0.1), 2.0 * dp, Color(WARN, 0.9 if an else 0.55))
 	# 272 (Chef 20.10., nur im Testmodus, TestEndUi.kt): links neben den Würfeln Kreuz (verlieren) und Haken (gewinnen), solange
 	# der Kampf läuft und kein Ring offen ist; das angetippte leuchtet, bis es gilt
 	mess_rects = []

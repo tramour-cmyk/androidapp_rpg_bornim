@@ -20,6 +20,11 @@ const GOLD := Color("#D9BC82")          # kampf_ui BRIGHT: Held, Plan
 const GOLD_MATT := Color("#948A78")     # kampf_ui DIM
 const ROT := Color("#B0413A")           # Gegner rot (DESIGN-STIL Oberfläche)
 const GEIST_A := 0.45
+## Umriss der Geisterfigur, von vorn, in Anteilen der Körperhöhe (Fuß in der Mitte bei 0, Scheitel bei 1): Kopf, Schultern, Arme, Beine
+const UMRISS := [Vector2(0.03, 0.0), Vector2(0.05, 0.25), Vector2(0.06, 0.47), Vector2(0.09, 0.5), Vector2(0.11, 0.62), Vector2(0.12, 0.78),
+	Vector2(0.09, 0.82), Vector2(0.045, 0.84), Vector2(0.05, 0.9), Vector2(0.04, 0.96), Vector2(0.0, 0.985), Vector2(-0.04, 0.96),
+	Vector2(-0.05, 0.9), Vector2(-0.045, 0.84), Vector2(-0.09, 0.82), Vector2(-0.12, 0.78), Vector2(-0.11, 0.62), Vector2(-0.09, 0.5),
+	Vector2(-0.06, 0.47), Vector2(-0.05, 0.25), Vector2(-0.03, 0.0), Vector2(-0.005, 0.0), Vector2(0.0, 0.42), Vector2(0.005, 0.0)]
 
 var ui
 var kb     # kerbbild.gd
@@ -354,15 +359,22 @@ func _geist(f) -> void:
 	var dp: float = ui.dp
 	var k = ui.kampfort
 	var anker := Vector2.INF
-	if plan.get("hin") is Vector2:
-		var pfad: PackedVector2Array = r.get("pfad", PackedVector2Array())
+	var ziel_fig = k.figures.get(marke) if marke != "" and k.figures.has(marke) else null
+	if ziel_fig != null:     # das Ziel des Tipps markiert: roter Ring am Boden (in der Draufsicht der dicke Ring am Kreis)
+		if not karte:
+			ui._ground_ring(ziel_fig.position, 0.75 if load("res://kampf/figur.gd").vier(ziel_fig.fighter) else 0.55, Color(ROT, 0.95), 3.0 * dp, Color(ROT, 0.12))
+		else:
+			o.draw_arc(bild_von(_punkt(ziel_fig.fighter)), 22 * dp, 0, TAU, 40, Color(ROT, 0.9), 2.2 * dp, true)
+	var weg_pfad: PackedVector2Array = r.get("pfad", PackedVector2Array())
+	if plan.get("hin") is Vector2 or weg_pfad.size() >= 2:
+		var pfad: PackedVector2Array = weg_pfad
 		var pts := PackedVector2Array()
 		for q in pfad:
 			pts.append(bild_von(q))
 		for i in range(1, pts.size()):
 			o.draw_line(pts[i - 1], pts[i], TUSCHE, 4.0 * dp, true)
 			_gestrichelt(pts[i - 1], pts[i], Color(GOLD, 0.9), 2.0 * dp, 7 * dp)
-		var hin: Vector2 = plan["hin"]
+		var hin: Vector2 = plan["hin"] if plan.get("hin") is Vector2 else pfad[pfad.size() - 1]
 		var c := bild_von(hin)
 		var rad: float
 		if karte:
@@ -375,23 +387,21 @@ func _geist(f) -> void:
 			rad = 0.55
 			var w: Vector3 = k.ebene_welt(hin)
 			ui._ground_ring(Vector3(w.x, fig.position.y if fig != null else w.y, w.z), rad, Color(GOLD, 0.85), 2.4 * dp, Color(GOLD, 0.14))
-			if fig != null:     # die Geisterfigur: ein durchscheinender Umriss in Heldengröße am Geisterplatz, Tuschelinie
+			if fig != null:     # die Geisterfigur: durchscheinender Umriss eines Menschen in Heldengröße, Tuschelinie (Sokrates 13.12., 23:12)
 				var h: float = ui._tall(fig)
-				var leib := PackedVector2Array()
-				for i in 24:     # Rumpf und Beine als schmale Ellipse, Kopf als Kreis
-					var a := TAU * i / 24.0
-					leib.append(c + Vector2(0, -h * 0.4) + Vector2(cos(a) * h * 0.13, sin(a) * h * 0.4))
-				var kopf := c + Vector2(0, -h * 0.9)
-				o.draw_colored_polygon(leib, Color(GOLD, 0.16))
-				o.draw_circle(kopf, h * 0.085, Color(GOLD, 0.16))
-				var z := leib.duplicate()
-				z.append(leib[0])
-				o.draw_polyline(z, Color(TUSCHE, 0.7), 3.0 * dp, true)
-				o.draw_polyline(z, Color(GOLD, GEIST_A + 0.2), 1.3 * dp, true)
-				o.draw_arc(kopf, h * 0.085, 0, TAU, 20, Color(TUSCHE, 0.7), 3.0 * dp, true)
-				o.draw_arc(kopf, h * 0.085, 0, TAU, 20, Color(GOLD, GEIST_A + 0.2), 1.3 * dp, true)
+				var umriss := PackedVector2Array()
+				for q: Vector2 in UMRISS:
+					umriss.append(c + Vector2(q.x, -q.y) * h)
+				o.draw_colored_polygon(umriss, Color(GOLD, 0.14))
+				var z := umriss.duplicate()
+				z.append(umriss[0])
+				o.draw_polyline(z, Color(TUSCHE, 0.75), 3.2 * dp, true)
+				o.draw_polyline(z, Color(GOLD, 0.8), 1.3 * dp, true)
 			rad = 24 * dp
-		anker = c + Vector2(0, -(rad if karte else ui._tall(k.figures.get(f.id)) if k.figures.get(f.id) != null else 30 * dp) - 10 * dp)
+		if karte:     # in der Draufsicht unter dem Geist, damit es das Ziel nicht verdeckt
+			_kosten(f, c + Vector2(0, rad + 8 * dp), true)
+			return
+		anker = c + Vector2(0, -(ui._tall(k.figures.get(f.id)) if k.figures.get(f.id) != null else 30 * dp) - 10 * dp)
 	elif marke != "" and marke != "flucht" and k.figures.has(marke):
 		var fig = k.figures[marke]
 		anker = (bild_von(_punkt(fig.fighter)) - Vector2(0, 26 * dp)) if karte else k.screen_of(fig.head()) - Vector2(0, 14 * dp)
@@ -405,7 +415,7 @@ func _geist(f) -> void:
 
 ## das Kostenschild über dem Geist: je Kerbe des Zugs ein Platz wie am Kerbholz; reicht es nicht, ist das Schild matt mit
 ## „reicht nicht“; Flucht: Chance in Prozent und das Zeichen des Nachsetzens; Sackgasse: „nur per Durchbruch“
-func _kosten(f, anker: Vector2) -> void:
+func _kosten(f, anker: Vector2, unten := false) -> void:
 	var o: CanvasItem = ui.overlay
 	var dp: float = ui.dp
 	var marken := marken_plan(f)
@@ -422,7 +432,7 @@ func _kosten(f, anker: Vector2) -> void:
 	for z: Array in zeilen:
 		breit = maxf(breit, ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
 	var hoch := 26.0 * dp + zeilen.size() * fs * 1.25
-	var box := Rect2(anker - Vector2(breit * 0.5 + 8 * dp, hoch), Vector2(breit + 16 * dp, hoch))
+	var box := Rect2(anker - Vector2(breit * 0.5 + 8 * dp, 0.0 if unten else hoch), Vector2(breit + 16 * dp, hoch))
 	var vr: Rect2 = o.get_viewport_rect()
 	box.position.x = clampf(box.position.x, 4 * dp, vr.size.x - box.size.x - 4 * dp)
 	box.position.y = maxf(box.position.y, ui.oben_frei())
