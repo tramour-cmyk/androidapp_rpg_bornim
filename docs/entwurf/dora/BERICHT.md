@@ -39,3 +39,32 @@ Der Weg trägt für das Volk: ein Weg für Tracht und Schrank, Umhang am Zwerg a
 - 224 Fehler am Orkstämmigen (gleich_takten) unverändert, nur gemeldet.
 
 Protokolle: `logs/<stand>/`, Tabellen `tabelle.txt`, `tabelle_ork.txt`, Auswertung `auswert.py`.
+
+## Teil 2: Statur nachgebessert (Auftrag Sokrates 13.12., 03:18)
+
+Gegenprobe mit vier Bauten, gleiche Messung (Mensch, Zwerg, Hügelvolk, M und W, alle 43 Bewegungen). Streuung a1/a2 je Figur höchstens 86; „schlechter“ heißt mehr als 90 über dem Ausgangsstand.
+
+| Bau | Bindung | Statur der Kleidung | Figuren schlechter (von 36) | Summe durch (a1: 166936) |
+|---|---|---|---|---|
+| p2 | Dreieck, Abstand fest | aus dem Körper gebunden | 11 | 154090 |
+| m | Dreieck, Abstand wächst mit (`BINDUNG_MIT`) | aus dem Körper gebunden | 10 (Teilmenge von p2) | – |
+| e | Dreieck, Abstand fest | eigene Formen (`STATUR_EIGEN`) | 6 | 154030 |
+| f | Feld (`BINDUNG_ART=feld`) | aus dem Körper gebunden | 9 | 146024 |
+| **fe** | **Feld** | **eigene Formen** | **5** | **146597** |
+
+- Vermutung „fester Abstand“: widerlegt. Mitwachsender Abstand ändert wenig (Mensch Frau schlank 3805 → 3578, vorher 2871).
+- Vermutung „eigene Staturformen“: bestätigt. Mit ihnen ist der Mensch in allen 12 Figuren gleich wie vorher (in der Streuung), Frau schlank Wache 2873 (vorher 2871).
+- Neu: Bindung als Verschiebungsfeld (jede Kleidecke folgt dem gewichteten Mittel der 16 nächsten Körperecken; Lagen an derselben Stelle gehen gleich mit). Senkt Zwerg und Hügelvolk weiter: Zwerg Wache M 16911 → 11768, Hügelvolk Wache W 14725 → 9677.
+- fe, Summen M (a1 → fe): Zwerg Wache 16911 → 11768, Zwerg Wanderer 15258 → 14141, Hügelvolk Wache 13340 → 8751, Hügelvolk Wanderer 13739 → 11179, Mensch Wache 12906 → 12904, Mensch Wanderer 12229 → 12154. Frauen: Zwergin Wanderer 17187 → 18532 (schlechter), sonst gleich oder besser.
+- Umhang Zwerg mit fe: 0,816 m auf beiden Wegen (Hügelvolk 0,645 m).
+
+**Was in fe noch schlechter ist:**
+1. Zwerg Wanderer (Schrankteile) bei M normal 4738 → 4901 und bei allen drei Zwerginnen (kräftig 6669 → 7422). Gelesen in den Paaren: Kette durch Umhang, Arme durch Kette, Umhang durch Kapuze. Vermutung: Der Schrankumhang war vorher am Zwerg 0,989 m breit und stand weit ab; jetzt ist er so breit wie der Trachtenumhang (das verlangte der Auftrag), und die Kette darunter sticht öfter durch.
+2. Rückenschild am Zwerg in allen Figuren (Rennen M normal 258 → 500, Zwergin normal 321 → 983). Gemessen: Der Spalt zwischen Schild und Umhang sinkt von bis 3,3 cm auf bis 0,5 cm, weil der Schild an den engeren Umhang angelegt wird; die Ecken im Schild kommen von Kette und Armen. Das ist Bertas Ursache 4 (Schild in der Bahn des Ellbogens), sie liegt in heldfigur.gd und nicht in der Bindung. Im Bild Zwergin kräftig Rennen steckt vorher der Umhang sichtbar im Schild, mit fe nicht mehr.
+3. Hügelvolk Mann kräftig Wanderer 4616 → 4739 (knapp, +123).
+
+**Abweichung vom ersten Auftrag:** fe ruft für die Schrankteile wieder ein eigenes `statur()` auf (mit dem Körper zusammen geglättet, wie vorher). Die Bindung trägt diese Formen nur über das Volk. Ein Weg für Tracht und Schrank bleibt es (dieselben zwei Schritte für beide).
+
+**Ork:** nicht neu gebaut (fe ändert den Ork-Weg nicht; `ORK_BINDUNG` bleibt aus).
+
+Tafeln: `tafel_fe_zwerg.jpg` (vorher/fe, Wachtracht und Schrank), `tafel_fe_zwergin_rennen.jpg`. Tabellen: `tabelle_statur.txt` (a1 a2 p2 e f fe), `tabelle_mit.txt` (m).
