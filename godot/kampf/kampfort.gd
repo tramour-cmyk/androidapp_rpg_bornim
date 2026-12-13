@@ -206,6 +206,8 @@ func setup(party: Array, foes: Array, p_tables: Dictionary, potions: Dictionary,
 	# NORMAL, AMBUSHED Gegner zuerst, HERO_FIRST Held zuerst)
 	mars = Mars.new(party, foes, tables, dice, words, lang, bool(p_progress.get("atemlos", false)), String(p_progress.get("eroeffnung", "NORMAL")))
 	mars.fed = bool(p_progress.get("satt", false))
+	mars.kampfort = "%s:%s" % [ort, platz]     # Raum und Flucht Schritt 3: Rand, Ausgänge, Hindernisse der Ebene (regeln/kampforte.json)
+	mars._ebene()     # stellt am vermessenen Ort gleich auf (ebene.gd aufstellen_am_ort), bevor das Bild die Plätze liest
 	mars.gesehen = flaggen     # 840: Eingebungen einmal je Spielstand (836: Zustand.flaggen, aufruf.gd setzt flaggen vor setup)
 	_merke_begegnung()     # Gedächtnis je Held: welche Gegnerarten er kennt
 	mars.smoke = int(p_progress.get("rauch", 0))     # D4.1, 494: Morwens Rauchbündel gegen Krogg (aufruf.gd lage „rauch“)
