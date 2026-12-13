@@ -245,12 +245,14 @@ func _run() -> void:
 					rel_weit[wi] = maxf(rel_weit[wi], k_rel.origin.distance_to(rel0[wi].origin) + (k_rel.basis.x - rel0[wi].basis.x).length() * 0.3)
 					k_maske = 1 | (4 if seite == "_r" else 2)
 					k_fern = []
+					k_hoch = (k_welt.basis.inverse() * Vector3.UP).normalized()
 					if seite == "_r":
 						for fn in FERN:
 							var fb := sk.find_bone(fn)
 							if fb >= 0:
 								var ft: Transform3D = _posen[fb]
-								k_fern.append([ft.origin + ft.basis.y.normalized() * float(FERN[fn][1]), float(FERN[fn][0])])
+								var fm: Vector3 = ft.origin + ft.basis.y.normalized() * float(FERN[fn][1])
+								k_fern.append([fm, float(FERN[fn][0]), (k_welt * fm).y - boden < FERN_LIEGT_M])
 					k_hand0 = _hand(PackedFloat64Array([0, 0, 0, 0, 0, 0, 0, 0, 0])).origin
 					k_fest = 1.0 / (0.04 * 0.04) if (k_welt * k_hand0).y - boden < 0.15 else 1.0 / (0.3 * 0.3)
 					k_vor = (x_alt[wi][i - 1] if nach else x[wi][i - 1]) if i > 0 else null
@@ -437,9 +439,14 @@ const OBERARM_R := 0.10
 ## 438a Teil 2 (Film 37, zwei Prüfer: im Liegen lag das Schwert quer über Brust, Kinn und Hals, beim Aufrichten stand es im Nacken;
 ## Chef 10.12.: ohne sich „mit dem Schwert abzustechen“): die Klinge (Waffe der rechten Hand) hält Abstand von Kopf und Brust.
 ## Kugeln um Kopf und Brust (Raum des Gerüsts), je Punkt darin ein Preis, kleiner als ein Durchstich
-const FERN := {"head": [0.30, 0.08], "spine_03": [0.26, 0.0]}     # Knochen: [Radius m, so weit über dem Gelenk]
+## Rechenlauf 1 (Kugeln): die Klinge stand danach schräg ÜBER Brust und Gesicht, im Bild von oben lag sie weiter quer darüber.
+## Liegt der Körper (Mitte der Kugel tiefer als FERN_LIEGT_M über dem Boden), zählt darum nur der waagerechte Abstand: die Klinge
+## darf auch nicht über Kopf, Brust und Bauch stehen, sie liegt daneben
+const FERN := {"head": [0.30, 0.08], "spine_03": [0.26, 0.0], "spine_01": [0.22, 0.0], "pelvis": [0.20, 0.0]}     # Knochen: [Radius m, so weit über dem Gelenk]
+const FERN_LIEGT_M := 0.5
 const FERN_PREIS := 0.5
-var k_fern := []     # [Mitte, Radius] je Kugel, leer für den Schild
+var k_fern := []     # [Mitte, Radius, liegt] je Kugel, leer für den Schild
+var k_hoch := Vector3.UP
 func _stoss(v: PackedFloat64Array) -> float:
 	var gu := k_gp * Transform3D(Basis((k_q0[0] as Quaternion) * _dq(v, 0)), k_pos[0])
 	var gl := gu * Transform3D(Basis((k_q0[1] as Quaternion) * _dq(v, 1)), k_pos[1])
@@ -467,7 +474,10 @@ func _stoss(v: PackedFloat64Array) -> float:
 		elif (zelle >> 3) & k_maske != 0:
 			s += 0.4
 		for f in k_fern:
-			var df: float = q.distance_to(f[0])
+			var dq3: Vector3 = q - f[0]
+			if f[2]:
+				dq3 -= k_hoch * dq3.dot(k_hoch)
+			var df: float = dq3.length()
 			if df < float(f[1]):
 				s += FERN_PREIS * (1.0 - df / float(f[1]))
 	return s
