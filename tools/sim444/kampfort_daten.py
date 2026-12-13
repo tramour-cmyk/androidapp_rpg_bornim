@@ -92,6 +92,9 @@ def huelle_einfach(h, tol):
     return aus
 
 
+VERSTECK_AB = [0.0]     # aus kampforte.json regeln.versteck_ab_m
+
+
 def ort(kennung, ordner, rm, hand):
     bild = np.array(Image.open(os.path.join(ordner, kennung.replace(':', '-') + '-roh.png')).convert('RGB'))
     steht = bild[:, :, 0] > 100; hoch = bild[:, :, 1] / 255.0 * 4.0; wasser = (bild[:, :, 2] > 150) & ~steht; stoff = bild[:, :, 2] // 30
@@ -119,7 +122,11 @@ def ort(kennung, ordner, rm, hand):
         else:
             eintrag['vieleck'] = [[round(x, 2), round(y, 2)] for x, y in huelle_einfach(hu, 0.05)]
         # sperrt Weg: immer. Sperrt Schuss und gibt Deckung nach der Höhe (ebene.gd bahn, sichtflaeche); Wasser nie
-        eintrag.update(weg=True, schuss=not ist_wasser, deckung=not ist_wasser, hoehe=round(min(top, 4.0), 2))
+        # Chef 13.12., 16:01 und 16:07: ein halbhoher Fels sperrt den Weg am Boden und gibt Deckung (dahinter stellen, mit dem Bogen
+        # darüber schießen), zum Verstecken oder Anschleichen reicht er nicht. versteck: erst ab regeln.versteck_ab_m Höhe.
+        # Ob ein Schuss darüber geht, rechnet die Ebene aus hoehe (ebene.gd bahn, werte.json schuss_ueber_m). In Schritt 3 wirkt nur weg.
+        hoehe_m = round(min(top, 4.0), 2)
+        eintrag.update(weg=True, schuss=not ist_wasser, deckung=not ist_wasser, versteck=not ist_wasser and hoehe_m >= VERSTECK_AB[0], hoehe=hoehe_m)
         hindernisse.append(eintrag)
     rest = zu & ~weg
     # Rand: Strahlen aus der Mitte
@@ -202,6 +209,7 @@ def main():
     rm = json.load(open(os.path.join(REPO, 'tools/sim444/werte.json'), encoding='utf-8'))['arena']['rand_m']
     ziel = os.path.join(REPO, 'godot/regeln/kampforte.json')
     alt = json.load(open(ziel, encoding='utf-8'))
+    VERSTECK_AB[0] = float(alt['regeln']['versteck_ab_m'])
     hand = json.load(open(os.path.join(REPO, 'tools/sim444/kampfort_hand.json'), encoding='utf-8'))
     orte = {}
     for k in ORTE:
@@ -211,7 +219,8 @@ def main():
               ', '.join('%s %s' % (x['name'], x.get('p', 'Vieleck')) for x in o['hindernisse']) or 'keine'))
     alt['orte'] = orte
     with open(ziel, 'w', encoding='utf-8') as f:
-        f.write('{\n "_": %s,\n "orte": {\n' % json.dumps(alt['_'], ensure_ascii=False))
+        # "regeln" (Schalter und Zahlen von Hand) bleibt, wie es in der Datei steht
+        f.write('{\n "_": %s,\n "regeln": %s,\n "orte": {\n' % (json.dumps(alt['_'], ensure_ascii=False), json.dumps(alt['regeln'], ensure_ascii=False)))
         for i, k in enumerate(ORTE):
             o = orte[k]
             f.write('  %s: {\n   "rand": %s,\n   "ausgaenge": %s,\n   "hindernisse": [%s]\n  }%s\n' % (

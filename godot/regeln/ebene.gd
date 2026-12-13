@@ -61,13 +61,21 @@ static func W() -> Dictionary:
 # --------------------------------------------------------------------------------------------------------------- Kampfort
 
 static var _orte := {}
+static var _ort_regeln := {}
 ## Daten der Kampforte (regeln/kampforte.json „orte“): je Kennung Rand (Vieleck in m), Ausgänge (Kanten), Hindernisse
 static func orte() -> Dictionary:
 	if _orte.is_empty():
 		var roh: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://regeln/kampforte.json"))
 		if roh is Dictionary and (roh as Dictionary).get("orte") is Dictionary:
 			_orte = roh["orte"]
+			_ort_regeln = roh.get("regeln", {})
 	return _orte
+
+
+## Schalter und Zahlen zu den Kampforten (kampforte.json „regeln“)
+static func ort_regeln() -> Dictionary:
+	orte()
+	return _ort_regeln
 
 
 static func _punkte(liste: Array) -> PackedVector2Array:
@@ -100,6 +108,9 @@ func ort_setzen(kennung: String) -> bool:
 			x["vieleck"] = _punkte(h["vieleck"])
 		else:
 			x["p"] = Vector2(float(h["p"][0]), float(h["p"][1]))
+		if not bool(ort_regeln().get("schuss_deckung", false)):     # Schritt 5 schaltet ein: bis dahin sperren Hindernisse nur den Weg
+			x["schuss"] = false
+			x["deckung"] = false
 		hindernisse.append(x)
 	return true
 
@@ -137,6 +148,11 @@ func breite(f: Figur) -> float:
 	return float(f.k["r"]) + (float(f.k["laenge"]) * 0.5 if String(f.k["achse"]) == "quer" else 0.0)
 
 
+## Kreis, in den die Form in jeder Drehung passt (lange Figuren: für den Weg, wenn der schmale am Drehen scheitert)
+func umkreis(f: Figur) -> float:
+	return float(f.k["r"]) + float(f.k["laenge"]) * 0.5
+
+
 ## was [f] den Weg sperrt: Hindernisse mit „sperrt Weg“ und die anderen stehenden Figuren (durch Feinde kein Weg, Verbündete nie
 ## ineinander; Regelseite 2188 Abschnitt 5), außer [ohne]
 func sperren(f: Figur, ohne := [], mit_figuren := true) -> Array:
@@ -158,8 +174,8 @@ func weg_zum(f: Figur, ziel: Vector2, ohne := []) -> PackedVector2Array:
 
 
 ## kürzester freier Weg von [f] hinaus durch einen Ausgang (letzter Punkt hinter dem Ausgang; leer: kein Weg, Sackgasse)
-func weg_hinaus(f: Figur) -> PackedVector2Array:
-	var r := breite(f)
+func weg_hinaus(f: Figur, weit := false) -> PackedVector2Array:
+	var r := umkreis(f) if weit else breite(f)
 	return Weg.suche(f.p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f), waende(true), true)
 
 
@@ -170,12 +186,16 @@ func sackgasse(f: Figur) -> bool:
 
 ## der nächste Punkt zu [f].p, an dem [f] (mit seinem Blick) frei und im Rand steht: der eigene, sonst in Ringen von 0,1 m bis
 ## [weit] m (16 Richtungen, die erste freie, von der ein Weg zu einem Ausgang führt); Vector2.INF: keiner
-func freier_platz(f: Figur, weit := 3.0) -> Vector2:
+const PLATZ_RING_M := 0.1     # Rechengenauigkeit der Platzsuche (Ringabstand, Richtungen je Ring), keine Spielzahl
+const PLATZ_RICHTUNGEN := 16
+func freier_platz(f: Figur, weit := -1.0) -> Vector2:
+	if weit < 0.0:
+		weit = float(ort_regeln().get("aufstellen_weit_m", 0.0))
 	var p0 := f.p
 	var aus := Vector2.INF
-	for ring in range(0, int(weit * 10.0) + 1):
-		for i in (16 if ring > 0 else 1):
-			var q := p0 + Vector2.from_angle(TAU * i / 16.0) * (ring * 0.1)
+	for ring in range(0, int(weit / PLATZ_RING_M) + 1):
+		for i in (PLATZ_RICHTUNGEN if ring > 0 else 1):
+			var q := p0 + Vector2.from_angle(TAU * i / float(PLATZ_RICHTUNGEN)) * (ring * PLATZ_RING_M)
 			var k := kapsel_bei(f, q, f.blick)
 			if frei_fuer(f, k) and im_rand(k) and _angebunden(f, q):
 				aus = q
@@ -515,7 +535,7 @@ func schritt(f: Figur, ziel: Vector2, handlung: String, blick_nach: Callable, fl
 		if q.distance_to(ziel) >= d.length() - GLEICH:
 			continue
 		# Untote und Krogg setzen sich nicht ab (Chef 05.12., 22:03: „A“): kein Schritt weiter weg vom nächsten Feind
-		if not f.setzt_ab and _feind_abstand(f, q) > _feind_abstand(f, f.p) + GLEICH:
+		if not f.setzt_ab and not (flucht and ort != "") and _feind_abstand(f, q) > _feind_abstand(f, f.p) + GLEICH:
 			continue
 		# Heranrücken nie weg vom Ziel [zu] (Chef 06.12., „A“, Funde 305: Rückschritt vor dem Angriff, wer nicht frei drehen kann)
 		if zu != null and q.distance_to(zu.p) > f.p.distance_to(zu.p) + GLEICH:
@@ -618,6 +638,16 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		# (Regelseite 5: „kürzester freier Weg“); auf dem Umweg darf ein Schritt vom Ziel wegführen
 		var zw := _umweg(f, ziel, t)
 		var h := schritt(f, zw, "heranruecken", zum, false, t if zw == ziel else null)
+		if h == "" and hat_raum():
+			# am Kampfort steckt er sonst fest (lange Form quer am Hindernis, kein Platz zum Drehen): Weg für den Umkreis der Form
+			# planen, mit Blick in Gehrichtung gehen, sonst mit dem alten Blick; gedreht wird, sobald Platz ist
+			var weit := Weg.suche(f.p, PackedVector2Array([ziel]), umkreis(f), rand, sperren(f, [t]), waende(false))
+			var zw2: Vector2 = zw if weit.is_empty() else weit[0]
+			var gb := (zw2 - f.p).angle()
+			var zu2: Figur = t if zw2 == ziel else null
+			h = schritt(f, zw2, "heranruecken", func(_q: Vector2) -> float: return gb, false, zu2)
+			if h == "":
+				h = schritt(f, zw2, "heranruecken", func(_q: Vector2) -> float: return f.blick, false, zu2)
 		if h == "":
 			_log("wartet", f)
 			break
@@ -951,12 +981,13 @@ func flucht(f: Figur) -> bool:
 ## einem Ausgang und hinaus, ohne Schrittgrenze, Blick in Wegrichtung. Kein Weg (Sackgasse): er bleibt, Zeile „sackgasse“, false.
 ## [kein_ausweg] merkt es für die Regeln (mars.gd _fort)
 var kein_ausweg := {}
+const FLUCHT_VERSUCHE := 4     # Rechengrenze, keine Spielzahl
 func _flucht_ausgang(f: Figur) -> bool:
 	kein_ausweg.erase(f.id)
-	for versuch in 4:     # neu planen, wenn ein Schritt des Wegs an der echten Form scheitert
-		var pfad := weg_hinaus(f)
+	for versuch in FLUCHT_VERSUCHE:     # neu planen, wenn ein Schritt des Wegs an der echten Form scheitert
+		var pfad := weg_hinaus(f, versuch % 2 == 1)     # abwechselnd schmal (Breite) und weit (Umkreis) geplant
 		if pfad.is_empty():
-			break
+			continue
 		var steckt := false
 		for z: Vector2 in pfad:
 			var zz: Vector2 = z
@@ -969,7 +1000,9 @@ func _flucht_ausgang(f: Figur) -> bool:
 					return true
 				if f.p.distance_to(zz) < GLEICH:
 					break
-				if schritt(f, zz, "flucht", weg_blick, true) == "":
+				# kann er sich am Platz nicht in Wegrichtung drehen (lange Form an Wand oder Kulisse), geht er mit dem alten Blick los
+				# und dreht, sobald Platz ist
+				if schritt(f, zz, "flucht", weg_blick, true) == "" and schritt(f, zz, "flucht", func(_q: Vector2) -> float: return f.blick, true) == "":
 					steckt = true
 					break
 				if bei_schritt.is_valid() and bool(bei_schritt.call(f, f.p)):

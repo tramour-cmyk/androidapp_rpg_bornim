@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_flucht()
 	_sackgasse()
 	_regeln()
+	_arten()
 	_daten()
 	print("WEGRAUM %d gut, %d falsch" % [gut, fehler])
 	quit(1 if fehler > 0 else 0)
@@ -285,6 +286,50 @@ func _sackgasse() -> void:
 	ok("Sackgasse Held", not vor and e2.sackgasse(h2), "Held in der Ecke: frei keine Sackgasse (%s), von drei Wölfen eingekreist Sackgasse (%s)" % [not vor, e2.sackgasse(h2)])
 
 
+## lange und sture Arten am echten Ort (Prüferbefund 13.12.): Grimmzahn (lang) und Skelett (setzt sich nicht ab) fliehen vom
+## Startplatz der Gegner an jedem Kampfort hinaus, auch mit dem Helden am Platz, nie durch Wand oder Kulisse; Heranrücken von dort
+## kommt beim Helden an. Schuss und Deckung der Hindernisse bleiben bis Schritt 5 aus (kampforte.json regeln schuss_deckung)
+func _arten() -> void:
+	var start: Dictionary = Arena.w()["start_je_platz"]
+	var pf: Array = start["FOES:vorn:allein"]
+	var pp: Array = start["PARTY:vorn:allein"]
+	var schlecht := PackedStringArray()
+	var faelle := 0
+	for kennung: String in Ebene.orte():
+		for art: String in ["Grimmzahn", "Skelett:schwert", "Wolf"]:
+			for tun: String in ["flucht", "heran"]:
+				var e := Ebene.new(3)
+				e.ort_setzen(kennung)
+				e.fall = "arten"
+				var h: Ebene.Figur = e.neu("h", "PARTY", HELD, Vector2(float(pp[0]), float(pp[1])), 0.0)
+				h.p = e.freier_platz(h)
+				var f: Ebene.Figur = e.neu("x", "FOES", art, Vector2(float(pf[0]), float(pf[1])), PI)
+				f.p = e.freier_platz(f)
+				var z := [0]
+				_wacht(e, z, tun == "flucht")
+				faelle += 1
+				if tun == "flucht":
+					if not e.flucht(f) or z[0] > 0:
+						schlecht.append("%s %s flieht nicht (fort %s, Verstöße %d)" % [kennung, art, f.fort, z[0]])
+				else:
+					for zug in 12:
+						if e.trifft(f, Ebene.bester(f), h):
+							break
+						e.heranruecken(f, h, 9)
+					if not e.trifft(f, Ebene.bester(f), h) or z[0] > 0:
+						schlecht.append("%s %s kommt nicht an (Verstöße %d)" % [kennung, art, z[0]])
+	ok("Arten am Ort", schlecht.is_empty() and faelle > 0, "%d Fälle (lang, stur, Wolf; Flucht und Heranrücken an jedem Ort): %s" % [faelle, "alle gut" if schlecht.is_empty() else "; ".join(schlecht)])
+	var e2 := Ebene.new(1)
+	e2.ort_setzen("wald:lichtung")
+	var eiche: Dictionary = e2.hindernisse[0]
+	var mitte: Vector2 = eiche["p"]
+	var s: Ebene.Figur = e2.neu("s", "FOES", "Goblin-Späher", mitte + Vector2(2.5, 0.0), PI)
+	var z2: Ebene.Figur = e2.neu("h", "PARTY", "held:ROGUE:shortbow", mitte - Vector2(1.2, 0.0), 0.0)
+	var an := bool(Ebene.ort_regeln().get("schuss_deckung", false))
+	ok("Schuss erst Schritt 5", an or (e2.bahn(s, z2) == "" and not bool(eiche["schuss"]) and not bool(eiche["deckung"])),
+		"Schalter schuss_deckung %s: Schussbahn über die Eiche „%s“ (aus: frei, Hindernisse sperren nur den Weg)" % [an, e2.bahn(s, z2)])
+
+
 ## in den Regeln: wer in der Sackgasse steht, ist nach der Flucht nicht fort und behält die Ansage (mars.gd _fort); mit Ausgang ist
 ## er fort
 func _regeln() -> void:
@@ -306,10 +351,10 @@ func _regeln() -> void:
 		m.kampfort = "test:regeln"
 		m.flucht_grund[foe.id] = "allein"
 		m.intents[foe.id] = [m.I_FLEE, []]
-		m._fort(foe)
+		m._foe_turn(foe, Callable())     # sein Zug wie im Kampf (nimmt die Ansage, ruft _fort)
 		var e: Ebene = m._ebene()
 		ok("Regeln Sackgasse" if zu else "Regeln Ausgang", foe.fled == (not zu) and e.ort == "test:regeln" and m._flieht(foe) == zu,
-			"Ort %s Ausgang: Wolf fort %s, Ansage der Flucht bleibt %s" % ["ohne" if zu else "mit", foe.fled, m._flieht(foe)])
+			"Ort %s Ausgang: Wolf nach seinem Zug fort %s, Ansage der Flucht bleibt %s" % ["ohne" if zu else "mit", foe.fled, m._flieht(foe)])
 	Ebene.orte().erase("test:regeln")
 	# Aufstellen am vermessenen Ort: Überfall (hintere Gegner seitlich) an jedem Kampfort, niemand in Kulisse, Wand oder einem anderen
 	var schlecht := PackedStringArray()

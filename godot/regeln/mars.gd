@@ -1991,6 +1991,8 @@ func _foe_turn(foe: Fighter, react: Callable) -> void:
 	if intent.effect == "FLEE":     # 1589.2: fort erst, wenn die Gruppe seit der Ansage gehandelt hat; bis dahin bleibt die Ansage
 		if _flucht_bereit(foe):
 			_fort(foe)
+			if foe.standing() and not foe.fled:     # Schritt 3: kein Weg hinaus (Sackgasse): er bleibt und behält die Ansage
+				intents[foe.id] = plan
 		else:
 			intents[foe.id] = plan
 		return
