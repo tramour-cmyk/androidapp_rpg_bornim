@@ -2724,7 +2724,11 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 			var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, wt2 != null and wt2 != ft2.main_weapon())
 			var wert := float(BrsKampf.held_abwehr(ft2.b, "nah", tw2, not ft2.drawn)[1])
 			var ohne := float(roll[3]) + wert * float(BrsKampf.w()["kampf"]["trefferchance_je_punkt"])
-			e["fehl"] = "Ausweichen" if cue == "EVADED" else ("daneben" if float(roll[1]) > ohne else an)
+			# Chef 13.12., 12:20 („Danebenbisse gibt es nicht. Ein Danebenbiss würde heißen, dass er abgewehrt wird oder der Held
+			# ausweicht … Also muss es eine Reaktion auf der anderen Seite geben“; DESIGN-KAMPF.md F10, 25.11.: nie ein Schlag, Biss
+			# oder Stich ins Leere, für alle Angreifer): hätte der Wurf auch ohne Abwehr verfehlt, weicht das Ziel aus; „daneben“
+			# als eigenen Ausgang gibt es nicht mehr
+			e["fehl"] = "Ausweichen" if cue == "EVADED" or float(roll[1]) > ohne else an
 	if ist_angriff(roll) and damage > 0 and wound:
 		if BrsKampf.Brs.letzter_streif:
 			e["streif"] = true

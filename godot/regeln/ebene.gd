@@ -779,25 +779,14 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		# Spitze dabei im Körper stünde (der Angreifer steht schon zu nah): dann weicht das Ziel im Bild aus
 		var fr := _stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, true, max_m, fein)
 		frei[hn] = snappedf(maxf(float(fr[0]), 0.0), 0.01) if float(fr[1]) >= 0.0 else -1.0
-		# Film 14 (zwei Prüfer, 11.12.): geradeaus endete „daneben“ an Schwertspitze oder Schildkante und las sich als Biss in die
-		# Waffe. Darum geht der Vorstoß um den Umriss des Ziels seitlich versetzt am Körper vorbei (die Seite, auf der er weiter kommt);
-		# geht das auf keiner Seite, bleibt es beim geraden Weg
-		# nur, wer nicht breiter ist als das Ziel (Probefilm 16: Grimmzahn schob sonst seinen ganzen Leib über den Helden)
-		if not am_platz and float(kapsel_bei(f, f.p, fb)[2]) > float(kt[2]) and float(fr[1]) >= 0.0:
-			# wer breiter ist (Grimmzahn, Film 17: „daneben“ endete 5 cm vor der Schwertspitze und las sich als Biss ins Schwert), bleibt
-			# gerade, hält aber von Schild und Waffe denselben Abstand wie vom Körper („daneben“)
+		# Film 14 und 17 (zwei Prüfer, 11.12.): geradeaus endete „daneben“ an Schwertspitze oder Schildkante und las sich als Biss in
+		# die Waffe. Darum hält der Vorstoß beim „daneben“ von Schild und Waffe denselben Abstand wie vom Körper
+		# Film 35 (Chef 13.12., 12:17: der rechte Wolf „hat das erste Mal auch ins Nirgendwo gebissen“, „steht falsch“; gemessen: er
+		# ging seitlich am Ziel vorbei, 72° neben dem Helden in Grimmzahn hinein, und stand danach 58° neben seinem Ziel): der
+		# seitliche Weg am Ziel vorbei (frei_seit) entfällt, jeder Beißer bleibt gerade wie Grimmzahn
+		if not am_platz and float(fr[1]) >= 0.0:
 			var ds := float(R["daneben_klein"]) if biss and f.hoehe < float(R["klein_m"]) else float(R["daneben"])
 			frei[hn] = snappedf(maxf(float(_stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, true, max_m, fein, false, 0.0, ds)[0]), 0.0), 0.01)
-		if not am_platz and float(kapsel_bei(f, f.p, fb)[2]) <= float(kt[2]):
-			var weit := 0.0
-			for sm: float in [float(kt[2]), -float(kt[2])]:
-				var fs := _stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, true, max_m, fein, false, sm)
-				# nie tiefer als der Vorstoß zum Treffer (Probefilm 15: Grimmzahn schoss sonst 1 m am Helden vorbei bis zum Gefährten)
-				var tiefe := minf(float(fs[0]), float(paar[0]))
-				if float(fs[1]) >= 0.0 and float(fs[2]) >= float(R["luft"]) - GLEICH and float(fs[3]) >= float(R["luft"]) - GLEICH and tiefe > weit:
-					weit = tiefe
-					frei[hn] = snappedf(weit, 0.01)
-					frei_seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
 		wahl[hn] = gewaehlt
 	if not out.is_empty() and not out.has("*"):     # ohne Nahangriff in den Regeln (die Spinne schießt dort): die kürzeste gemessene Weite
 		var kurz := [INF, INF]
