@@ -14,6 +14,9 @@ NAH = float(os.environ.get('BINDUNG_NAH', '0.03'))     # m: bis zu diesem Abstan
 WEIT = float(os.environ.get('BINDUNG_WEIT', '0.10'))   # m: ab NAH+WEIT wird die Verschiebung so stark wie moeglich geglaettet
 GLATT = float(os.environ.get('BINDUNG_GLATT', '0.9'))  # hoechster Anteil der Nachbarn
 RUNDEN = int(os.environ.get('BINDUNG_RUNDEN', '30'))
+# Gegenprobe Statur (Sokrates 13.12., 03:18): 1 = in einer Form (Statur) waechst der Abstand zum Koerper mit der Groesse des
+# Dreiecks mit (Wurzel der Flaeche gegen die Basis desselben Koerpers); 0 = Abstand fest in Metern
+MIT = os.environ.get('BINDUNG_MIT', '0') == '1'
 
 
 def _mw(o):
@@ -130,9 +133,18 @@ def heften(P, V, T, bvh=None):
     return {'tri': tri, 'bary': bary, 'off': off}
 
 
-def lesen(bd, V, T):
+def _groesse(V, T, tri):
+    a, b, c = V[T[tri, 0]], V[T[tri, 1]], V[T[tri, 2]]
+    return np.sqrt(np.maximum(np.linalg.norm(np.cross(b - a, c - a), axis=1), 1e-14))
+
+
+def lesen(bd, V, T, Vbasis=None):
     a, b, c, n, e1, e2 = _rahmen(V, T, bd['tri'])
     br = bd['bary']; o = bd['off']
+    if Vbasis is not None:
+        # Verhaeltnis jetzt gegen das Verhaeltnis beim Heften (Kleid an einer Statur des Koerpers geheftet: dort schon mitgewachsen)
+        r = _groesse(V, T, bd['tri']) / _groesse(Vbasis, T, bd['tri']) / bd.get('r0', 1.0)
+        o = o.copy(); o[:, 2] *= np.clip(r, 0.5, 2.0)
     return br[:, :1] * a + br[:, 1:2] * b + br[:, 2:] * c + o[:, :1] * e1 + o[:, 1:2] * e2 + o[:, 2:] * n
 
 
@@ -186,7 +198,10 @@ class Bindung:
                     bvhs[kf] = (V, BVHTree.FromPolygons(V.tolist(), self.k.T.tolist(), all_triangles=True))
                 V, bvh = bvhs[kf]
                 P = _co(o, key)
-                self.daten[(o.name, key)] = (heften(P, V, self.k.T, bvh), P)
+                h = heften(P, V, self.k.T, bvh)
+                if MIT and kf is not None and kf.startswith('statur_'):
+                    h['r0'] = _groesse(V, self.k.T, h['tri']) / _groesse(self.k.V(None), self.k.T, h['tri'])
+                self.daten[(o.name, key)] = (h, P)
         print('BINDUNG geheftet', len(self.kleid), 'Netze,', sum(len(o.data.vertices) for o in self.kleid), 'Ecken an',
               self.k.n, 'Koerperecken, Formen', self.k.formen)
 
@@ -210,7 +225,9 @@ class Bindung:
                 if kf not in Vs: Vs[kf] = kn.V(kf)
                 # Verschiebung gegen die gebundene Lage derselben Form, gleich geglaettet fuer jede Form (linear: der
                 # Schluessel traegt nur die Formdifferenz)
-                stuecke.append((o, P0, P0 + glaetten(o, lesen(bd, Vs[kf], self.k.T) - P0, bd['off'][:, 2])))
+                if None not in Vs: Vs[None] = kn.V(None)
+                vb = Vs[None] if (MIT and kf is not None and kf.startswith('statur_')) else None
+                stuecke.append((o, P0, P0 + glaetten(o, lesen(bd, Vs[kf], self.k.T, vb) - P0, bd['off'][:, 2])))
             if not stuecke: continue
             P0a = np.concatenate([x[1] for x in stuecke]); Pa = np.concatenate([x[2] for x in stuecke])
             inv = _gleich(P0a)

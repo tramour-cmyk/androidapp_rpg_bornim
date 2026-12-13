@@ -573,6 +573,9 @@ def statur(arm, netze, nachbarn=12):
 # Dora 13.12. (Probe Bindung, sokrates/dora-auftrag.md): BINDUNG=1 (Vorgabe im Zweig) rechnet die Statur nur am Koerper; die Kleidung
 # folgt ihm ueber die Bindung an den Bezugskoerper (bindung.py), statt mit eigenem statur()-Aufruf. BINDUNG=0: alter Weg (Vergleich).
 BINDUNG = os.environ.get('BINDUNG', '1') == '1'
+# Gegenprobe Statur (Sokrates 13.12., 03:18): 1 = Kleidung behaelt ihre eigenen Staturformen (statur() an Koerper und Kleidung
+# zusammen wie vorher), die Bindung traegt sie nur ueber das Volk
+STATUR_EIGEN = os.environ.get('STATUR_EIGEN', '0') == '1'
 KOERPER_TEILE = ('Eye', 'Brow', 'Teeth', 'Tongue')   # zum Koerper, nicht zur Kleidung (Augen, Brauen)
 
 
@@ -591,6 +594,7 @@ def statur_gebunden(arm, netze):
     ms = [o for o in netze if o.type == 'MESH']
     koerper = [o for o in ms if ist_koerper_netz(o)]
     kleid = [o for o in ms if not ist_koerper_netz(o)]
+    if STATUR_EIGEN: return statur(arm, ms)
     statur(arm, koerper)
     ref = [o for o in koerper if bezug(o)]
     if not kleid or not ref: return
@@ -1324,6 +1328,7 @@ def schrank_datei(g):
         info[kenn] = {'platz': platz, 'netze': namen}
         print('SCHRANK', g, kenn, namen, sum(len(o.data.polygons) for o in ms), 'Flaechen')
     leiber = leib(arm, g)
+    if BINDUNG and STATUR_EIGEN: statur(arm, teile + leiber)
     bd = schrank_binden(arm, teile, g) if BINDUNG else None   # Dora 13.12.: Probe Bindung statt eigenem statur()
     if bd is None: statur(arm, teile + leiber)   # gleich geglaettet wie am Helden (Koerper und Kleidung gehen zusammen)
     dk = leib_deckung(leiber, teile, {kenn: v['netze'] for kenn, v in info.items()}, 'SCHRANK_' + g)
@@ -1364,7 +1369,7 @@ def schrank_binden(arm, teile, g):
              for b in arm.data.bones if b.name in a.data.bones)
     print('BINDUNG SCHRANK Bezug %s, Geruest weicht hoechstens %.2f mm ab' % (os.path.basename(p), 1000 * ab))
     bd = BD.Bindung(ref, teile)
-    bd.anwenden(ref, formen_dazu=['statur_' + n for n in STATUR])
+    bd.anwenden(ref, formen_dazu=[] if STATUR_EIGEN else ['statur_' + n for n in STATUR])
     for o in objs: bpy.data.objects.remove(o)
     return bd
 
