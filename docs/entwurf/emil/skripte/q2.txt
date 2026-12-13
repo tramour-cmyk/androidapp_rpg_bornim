@@ -1,0 +1,6 @@
+n1 wanderer DWARF w
+altp wanderer DWARF w
+feg wanderer DWARF w
+n1 wanderer DWARF m _n --statur=normal
+altp wanderer DWARF m _n --statur=normal
+feg wanderer DWARF m _n --statur=normal

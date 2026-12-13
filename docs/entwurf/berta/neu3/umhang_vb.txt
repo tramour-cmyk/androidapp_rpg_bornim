@@ -1,0 +1,74 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+PASSFIGUR DWARF_m_normal: Höhe 1.350 m, 23429 Ecken, davon 4600 bedeckt, Lagen 60, starr RueckenSchild/@Node3D@16/shield, Getragen/longsword
+PASSNETZ DWARF_m_normal Kleid_CHEST: breit 1.196, y 0.013–1.156, z -0.199–0.172
+PASSNETZ DWARF_m_normal Kleid_CLOAK: breit 0.878, y 0.229–1.164, z -0.310–0.127
+PASSNETZ DWARF_m_normal Kleid_LEGS: breit 0.477, y 0.152–0.478, z -0.174–0.101
+PASSNETZ DWARF_m_normal Leib_HAND: breit 1.756, y 0.868–1.012, z -0.116–0.061
+PASSNETZ DWARF_m_normal Male_Ranger_Feet_Boots: breit 0.530, y -0.000–0.276, z -0.214–0.221
+PASSNETZ DWARF_m_normal RegularMale: breit 0.205, y 1.074–1.350, z -0.133–0.128
+PASSSUMME {}
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: 166 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 30 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 55 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 8 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 55 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.

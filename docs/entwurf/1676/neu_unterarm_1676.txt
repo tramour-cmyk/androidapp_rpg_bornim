@@ -1,0 +1,43 @@
+UNTERARM1676 Wachsoldat M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Wachsoldat M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Wachsoldat W Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 61.7 cm
+UNTERARM1676 Wachsoldat W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 Zauberlehrling M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Zauberlehrling M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Zauberlehrling W Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 61.7 cm
+UNTERARM1676 Zauberlehrling W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 Jägerkind M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Jägerkind M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Jägerkind W Gehen: Unterarm unter Umhang links 0 rechts 1 (Bild -1/3; wie umhang_1570 links 0 rechts 1), Umhang breit 61.7 cm
+FEHLER Jägerkind W Gehen: Umhang über dem Unterarm (links 0, rechts 1 Ecken)
+UNTERARM1676 Jägerkind W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 Klosterschüler M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Klosterschüler M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 19 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Klosterschüler W Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 61.7 cm
+UNTERARM1676 Klosterschüler W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 Wanderer M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Wanderer M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Wanderer W Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 61.7 cm
+UNTERARM1676 Wanderer W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 3 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 Wachsoldat M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Wachsoldat M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Wachsoldat W Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 61.7 cm
+UNTERARM1676 Wachsoldat W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 Zauberlehrling M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Zauberlehrling M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Zauberlehrling W Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 61.7 cm
+UNTERARM1676 Zauberlehrling W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 Jägerkind M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Jägerkind M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Jägerkind W Gehen: Unterarm unter Umhang links 0 rechts 1 (Bild -1/3; wie umhang_1570 links 0 rechts 1), Umhang breit 61.7 cm
+UNTERARM1676 Jägerkind W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 Klosterschüler M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Klosterschüler M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 19 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Klosterschüler W Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 61.7 cm
+UNTERARM1676 Klosterschüler W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 Wanderer M Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 71.5 cm
+UNTERARM1676 Wanderer M Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 84.2 cm
+UNTERARM1676 Wanderer W Gehen: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 0 rechts 0), Umhang breit 61.7 cm
+UNTERARM1676 Wanderer W Gehen_axt: Unterarm unter Umhang links 0 rechts 0 (Bild -1/-1; wie umhang_1570 links 3 rechts 0), Umhang breit 75.2 cm
+UNTERARM1676 20 Fälle, Ecken unter Umhang links 0 rechts 1 (wie umhang_1570 links 22 rechts 1), 568 s
+UNTERARM1676 1 Fehler

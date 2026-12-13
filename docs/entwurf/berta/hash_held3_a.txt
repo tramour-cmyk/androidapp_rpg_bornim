@@ -1,0 +1,46 @@
+HASH Cylinder 28 16 ecken=bc2406b2 flaechen=9251006f uv=0077b4d1 gewichte=d41d8cd9 ecken_sortiert=acf9be1e
+HASH Cylinder.001 28 16 ecken=bc2406b2 flaechen=9251006f uv=0077b4d1 gewichte=d41d8cd9 ecken_sortiert=acf9be1e
+HASH Cylinder.002 28 16 ecken=bc2406b2 flaechen=9251006f uv=0077b4d1 gewichte=d41d8cd9 ecken_sortiert=acf9be1e
+HASH Cylinder.003 28 16 ecken=bc2406b2 flaechen=9251006f uv=0077b4d1 gewichte=d41d8cd9 ecken_sortiert=acf9be1e
+HASH Cylinder.004 28 16 ecken=bc2406b2 flaechen=9251006f uv=0077b4d1 gewichte=d41d8cd9 ecken_sortiert=acf9be1e
+HASH Sphere 100 112 ecken=98d4f9a5 flaechen=c20928b7 uv=505bc1a0 gewichte=d41d8cd9 ecken_sortiert=657579f4
+HASH Sphere.001 100 112 ecken=000e1fd4 flaechen=c20928b7 uv=dcb2b8ec gewichte=d41d8cd9 ecken_sortiert=0bba4840
+HASH Sphere.002 100 112 ecken=adc0ec1c flaechen=c20928b7 uv=0fef5e56 gewichte=d41d8cd9 ecken_sortiert=4ea10057
+HASH Sphere.003 100 112 ecken=adc0ec1c flaechen=c20928b7 uv=0fef5e56 gewichte=d41d8cd9 ecken_sortiert=4ea10057
+HASH Sphere.004 100 112 ecken=dafdf539 flaechen=9343b9d3 uv=32c4989b gewichte=d41d8cd9 ecken_sortiert=0f1e5def
+HASH Sphere.005 100 112 ecken=000e1fd4 flaechen=c20928b7 uv=dcb2b8ec gewichte=d41d8cd9 ecken_sortiert=0bba4840
+HASH Sphere.006 100 112 ecken=ff486391 flaechen=9343b9d3 uv=8924f5a9 gewichte=d41d8cd9 ecken_sortiert=9818f511
+HASH Sphere.007 100 112 ecken=ff486391 flaechen=9343b9d3 uv=8924f5a9 gewichte=d41d8cd9 ecken_sortiert=9818f511
+HASH Sphere.008 100 112 ecken=17428eb8 flaechen=c20928b7 uv=0617b2fe gewichte=d41d8cd9 ecken_sortiert=f38b0094
+HASH Sphere.009 100 112 ecken=17428eb8 flaechen=c20928b7 uv=0617b2fe gewichte=d41d8cd9 ecken_sortiert=f38b0094
+HASH Sphere.010 114 128 ecken=cb59afc7 flaechen=cfd2d8f8 uv=f89f77d2 gewichte=d41d8cd9 ecken_sortiert=fcc24f52
+HASH belt 438 436 ecken=231f190d flaechen=ef1ede20 gewichte=d41d8cd9 ecken_sortiert=bc267acd
+HASH body 2927 2920 ecken=3b3ac424 flaechen=4982ee51 gewichte=d41d8cd9 ecken_sortiert=68de5507
+HASH boots 1358 1344 ecken=d421c959 flaechen=d2af3803 gewichte=d41d8cd9 ecken_sortiert=a40aca66
+HASH boss 266 288 ecken=a53241a9 flaechen=305995d2 uv=c0b51d32 gewichte=d41d8cd9 ecken_sortiert=91638344
+HASH buckle 8 6 ecken=c5898ad7 flaechen=d5d6e4c0 uv=505949ec gewichte=d41d8cd9 ecken_sortiert=7cff573b
+HASH chain 1520 1510 ecken=5aa89d29 flaechen=dd62d454 gewichte=d41d8cd9 ecken_sortiert=40b99bb1
+HASH clasp 182 200 ecken=41651513 flaechen=f314c7d5 uv=c6e11518 gewichte=d41d8cd9 ecken_sortiert=b3cda002
+HASH clasp.001 182 200 ecken=41651513 flaechen=f314c7d5 uv=c6e11518 gewichte=d41d8cd9 ecken_sortiert=b3cda002
+HASH cloak 5880 5878 ecken=6c230087 flaechen=9a88c1e8 gewichte=d41d8cd9 ecken_sortiert=5a6b9cff
+HASH cuff 138 128 ecken=b0d56845 flaechen=f08aa749 gewichte=d41d8cd9 ecken_sortiert=4c6c4295
+HASH ear 266 288 ecken=a53241a9 flaechen=3c5fe8c3 uv=d0766cfd gewichte=d41d8cd9 ecken_sortiert=91638344
+HASH ear.001 266 288 ecken=a53241a9 flaechen=3aa42aca uv=23bf465f gewichte=d41d8cd9 ecken_sortiert=91638344
+HASH eye 146 160 ecken=85d8a215 flaechen=359da4be gewichte=d41d8cd9 ecken_sortiert=6f8570a4
+HASH eye.001 146 160 ecken=85d8a215 flaechen=359da4be gewichte=d41d8cd9 ecken_sortiert=6f8570a4
+HASH handL 7890 7888 ecken=ede71473 flaechen=a66e63e8 gewichte=d41d8cd9 ecken_sortiert=d2369eda
+HASH handR 7816 7814 ecken=6c413bc6 flaechen=dbffb458 gewichte=d41d8cd9 ecken_sortiert=8841c069
+HASH head 10242 20480 ecken=c7cf8150 flaechen=7b7a23e7 gewichte=d41d8cd9 ecken_sortiert=a9fb2c70
+HASH helm 8620 17056 ecken=980a8d80 flaechen=30c12a26 gewichte=d41d8cd9 ecken_sortiert=94d909aa
+HASH helmrim 852 1345 ecken=0d150d68 flaechen=f7293ce3 gewichte=d41d8cd9 ecken_sortiert=c809960b
+HASH lid 285 280 ecken=3c43e09b flaechen=29c78582 gewichte=d41d8cd9 ecken_sortiert=a9151b8d
+HASH lid.001 256 252 ecken=bf701e0d flaechen=bd14f883 gewichte=d41d8cd9 ecken_sortiert=014efd3f
+HASH lid.002 285 280 ecken=3c43e09b flaechen=29c78582 gewichte=d41d8cd9 ecken_sortiert=a9151b8d
+HASH lid.003 256 252 ecken=bf701e0d flaechen=bd14f883 gewichte=d41d8cd9 ecken_sortiert=014efd3f
+HASH pants 1554 1544 ecken=20e32576 flaechen=419e9a9a gewichte=d41d8cd9 ecken_sortiert=46a7c094
+HASH shield 2073 2064 ecken=7096ab42 flaechen=3ae4aa06 gewichte=d41d8cd9 ecken_sortiert=feacfd9c
+HASH sleeves 2200 2182 ecken=0c6a2f3f flaechen=513eef58 gewichte=d41d8cd9 ecken_sortiert=bb566128
+HASH tabard 2100 2098 ecken=b67d83a6 flaechen=85fbe013 gewichte=d41d8cd9 ecken_sortiert=32ba2dee
+HASH tabard.001 2100 2098 ecken=e8c7e8e9 flaechen=85fbe013 gewichte=d41d8cd9 ecken_sortiert=fda01c69
+HASH wristL 1790 1788 ecken=edccc4b0 flaechen=909c1821 gewichte=d41d8cd9 ecken_sortiert=1e93dead
+HASH wristR 1790 1788 ecken=79b2ee21 flaechen=9d47f8d3 gewichte=d41d8cd9 ecken_sortiert=876e3940

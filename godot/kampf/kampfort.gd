@@ -222,6 +222,12 @@ func _ready() -> void:
 		_refused.call_deferred()
 		return
 	_setup_world()
+	# Richard 11.12. (A56, Build 318: 3D in 75 % spart 17 ms): Faktor „aufloesung_kampf“ aus daten/kampfort_licht.json;
+	# Ärger 2, 13.12. (Build 321, Halle: 75 % spart 11 ms): auch in der Höhle, eigene Zahl dort
+	var faktor := aufloesung_kampf(ort)
+	if faktor < 1.0:
+		_aufl_vorher = get_tree().root.scaling_3d_scale
+		get_tree().root.scaling_3d_scale = _aufl_vorher * faktor
 	ui = Ui.new()
 	ui.kampfort = self
 	add_child(ui)
@@ -241,6 +247,11 @@ func _ready() -> void:
 	_umriss_messen.call_deferred()
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
+	# Richard 11.12. (A56 Build 320: ohne ferne Kulisse +0 ms, ohne ferne Bäume −11 ms): vorher wurde vor _fit_camera getrennt, der Wald
+	# rückte danach um d0 nach hinten; so kamen nur Dreiecke ab etwa 40 m ins Bild (tests/fern_zaehlen.gd)
+	if _fern_wurzel != null and _fernen.is_empty():
+		_ferne_abtrennen(_fern_wurzel)
+	_kulisse_backen.call_deferred()
 	ui.refresh()
 	# 402: die Blende vor dem Kampf wie alt (progress „blende“: aus der Welt, nicht in Proben und Tests)
 	if bool(progress.get("blende", false)):
@@ -322,7 +333,11 @@ const SCHATTENKARTE := 2048     # 806; Projekt 4096
 ## 1645: im Kampfort höchstens die halbe Karte (806), nie mehr als die Grafikstufe (Niedrig 1024)
 static func schattenkarte() -> int: return mini(SCHATTENKARTE, Grafik.sonne_px())
 
+var _aufl_vorher := -1.0
+
 func _exit_tree() -> void:
+	if _aufl_vorher > 0.0:
+		get_tree().root.scaling_3d_scale = _aufl_vorher
 	RenderingServer.directional_shadow_atlas_set_size(Grafik.sonne_px(), true)     # 806, 1645: zurück auf die Grafikstufe, nicht fest 4096
 	if _tempo_an:
 		Engine.time_scale = 1.0
@@ -358,6 +373,7 @@ func _setup_world() -> void:
 	env.fog_density = 1.0
 	var we := WorldEnvironment.new()
 	we.environment = env
+	_welt_env = env
 	we.add_to_group("grafik_gluehen")     # 1270.4: Grafik.setze schaltet das Glühen mit
 	add_child(we)
 	var sun := DirectionalLight3D.new()
@@ -369,6 +385,8 @@ func _setup_world() -> void:
 	# gespart wie ohne Baumschatten); beim Verlassen wieder die des Projekts (Dorf, Tom)
 	if OS.get_environment("ALT_806") == "":
 		RenderingServer.directional_shadow_atlas_set_size(schattenkarte(), true)
+	if ort != "hoehle":
+		_licht_aus_daten(env, sun)
 	if tageszeit == "abend":     # 399.2: nur Funktion, Feinschliff auf der Feintuning-Liste
 		sun.light_energy *= 0.75
 		sun.light_color = Color(1.0, 0.74, 0.52)
@@ -411,9 +429,56 @@ func _setup_world() -> void:
 	_sun = sun
 	if tusche() == "licht":     # 348.13 Probe (Tom): Tusche nach Licht wie kamera.gd; Welt, Gruppe, Gegner (signatur.gd)
 		_ink_mats.append_array(Signatur.tusche_licht(cam))
+		if ort != "hoehle" and not licht_daten().get("ferne_ohne_tusche", true):     # Richard 10.12.: ferne Bäume ohne Linie nach der Tiefe statt Schablone
+			for m: ShaderMaterial in _ink_mats: m.set_shader_parameter("fern_ab", licht_daten().get("tusche_fern_ab", 10000.0)); m.set_shader_parameter("fern_weich", licht_daten().get("tusche_fern_weich", 2.0))
 	elif tusche() != "0":     # Prüflauf: TUSCHE=0 misst, was die Linie ausmacht
 		_ink(tu, 1.3, 1.25)
 		_ink(tu_held, 0.8, 1.0)
+
+
+## Richard (Chef 10.12., 19:51, „Kampfort düster und flüssig“): Licht des Walds bei Tag aus daten/kampfort_licht.json; Umgebung
+## KAMPF_LICHT=<Probe> legt eine Variante darüber (Bildvergleich). Abend und Nacht rechnen danach wie bisher darauf
+static var _licht_daten := {}
+static var _licht_fuer := "-"
+## Testmenü Welt „Kampfort-Licht“: Probe aus kampfort_licht.json („“ = wie in den Daten), gilt ab dem nächsten Kampf
+static var licht_wahl := ""
+static func licht_daten() -> Dictionary:
+	var probe := OS.get_environment("KAMPF_LICHT") if OS.get_environment("KAMPF_LICHT") != "" else licht_wahl
+	if _licht_fuer == probe: return _licht_daten
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+	if not j is Dictionary: return {}
+	var d: Dictionary = (j.get("wald", {}) as Dictionary).duplicate()
+	if probe != "": d.merge(j.get("proben", {}).get(probe, {}), true)
+	_licht_daten = d
+	_licht_fuer = probe
+	return d
+
+## Faktor auf die 3D-Auflösung im Kampf je Ort (daten/kampfort_licht.json: Wald samt Probe, Höhle eigener Eintrag)
+static func aufloesung_kampf(o: String) -> float:
+	if o != "hoehle": return float(licht_daten().get("aufloesung_kampf", 1.0))
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+	if not j is Dictionary: return 1.0
+	return float((j.get("hoehle", {}) as Dictionary).get("aufloesung_kampf", 1.0))
+
+## Testmenü: nächste Probe im Wechsel (Daten, dann die Proben der Datei)
+static func licht_wechseln() -> void:
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+	var folge: Array = [""]
+	if j is Dictionary: folge.append_array((j.get("proben", {}) as Dictionary).keys())
+	licht_wahl = folge[(folge.find(licht_wahl) + 1) % folge.size()]
+
+func _licht_aus_daten(env: Environment, sun: DirectionalLight3D) -> void:
+	var d := licht_daten()
+	if d.is_empty(): return
+	var farbe := func(k: String) -> Color: return Color(d[k][0], d[k][1], d[k][2])
+	env.background_color = farbe.call("hintergrund")
+	env.ambient_light_color = farbe.call("umgebung")
+	env.ambient_light_energy = d.umgebung_staerke
+	env.adjustment_saturation = d.saettigung
+	env.adjustment_contrast = d.kontrast
+	env.fog_light_color = farbe.call("dunst")
+	sun.light_color = farbe.call("sonne")
+	sun.light_energy = d.sonne_staerke
 
 
 func _ink(sh: Shader, width: float, thick: float) -> void:
@@ -465,6 +530,7 @@ func _build_forest() -> void:
 			for mi in n.find_children("*" if OS.get_environment("ALT_806") == "" else "Rahmen*", "MeshInstance3D", true, false):     # ALT_806=1: wie vorher (Vergleichsbild)
 				(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			forest.add_child(n)
+			_fern_wurzel = n     # getrennt wird erst nach _fit_camera, wenn der Wald an seinem Platz steht
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(140, 140)
@@ -496,7 +562,204 @@ func _lichtung_806() -> void:
 	var cam_l := Vector2(-0.866 * 15.0, 0.5 * 15.0)
 	for quer: float in [-5.5, 4.5]:
 		var q := cam_l + Vector2(0.866, -0.5) * 22.0 + Vector2(0.5, 0.866) * quer
-		KampfEffekte.staub(forest, Vector3(q.x, 0.0, q.y), 1.6)
+		var fx := KampfEffekte.staub(forest, Vector3(q.x, 0.0, q.y), 1.6)
+		if fx: _schacht_licht(fx)
+
+
+## Richard 10.12. (Signatur: Licht aus sichtbarer Quelle, darin warm): ein Kegel warmen Lichts längs des Lichtschachts auf den
+## Boden, ohne Schatten; Zahlen „schacht_licht“ in daten/kampfort_licht.json, fehlt der Eintrag, kein Licht
+func _schacht_licht(fx: Node3D) -> void:
+	var d: Dictionary = licht_daten().get("schacht_licht", {})
+	var schacht := fx.get_node_or_null("Shaft") as MeshInstance3D
+	if d.is_empty() or schacht == null or not schacht.mesh is CylinderMesh:
+		return
+	var cm := schacht.mesh as CylinderMesh
+	var gb := schacht.global_transform.basis
+	var achse := gb.y.normalized()
+	var oben := schacht.global_position + gb.y * cm.height * 0.5
+	var lang: float = gb.y.length() * cm.height
+	var breit: float = gb.x.length() * cm.top_radius
+	var l := SpotLight3D.new()
+	l.name = "Schachtlicht"
+	l.light_color = Color(d.farbe[0], d.farbe[1], d.farbe[2])
+	l.light_energy = d.staerke
+	l.shadow_enabled = false
+	l.spot_range = lang * d.reichweite
+	l.spot_angle = rad_to_deg(atan(breit * d.weite / lang))
+	l.spot_attenuation = d.get("abfall", 1.0)
+	add_child(l)
+	l.global_position = oben
+	l.look_at(oben - achse, Vector3.FORWARD if absf(achse.dot(Vector3.UP)) > 0.99 else Vector3.UP)
+
+
+## Richard 11.12. (A56, Build 319 „Kampf messen“: ohne ferne Bäume 32 → 18 ms Grafik): die fernen Bäume (Stoffe „…_fern“, über
+## 24 m vor der Kamera, kampfort_wald.py FERN) werden einmal in ein Bild gerechnet und als Kulisse gezeigt. Die Kamera steht fest,
+## Zoom und Ruck verschieben nur den Ausschnitt; darum stimmt eine Fläche in fester Tiefe vor der Kamera. Zahlen „ferne_kulisse“ in
+## daten/kampfort_licht.json (tiefe hinter fern_ab der Tusche, rand für Zoom und Ruck, aufloesung des Bilds)
+const KULISSE_EBENE := 1 << 19
+const RAND_Z_MIN := 0.8     # _rand_kamera zieht höchstens so weit auf; die Kulisse deckt das ab
+const SONNE_EBENE := 1 << 18
+var _fernen: Array[MeshInstance3D] = []
+var _fern_wurzel: Node = null
+var _kulisse: MeshInstance3D = null
+var _kulisse_sv: SubViewport = null
+var _kulisse_stand := Vector4.ZERO     # gerechnet für: Linsengröße, Versatz x, y, Augenhöhe
+var _kulisse_asp := 1.0                # gerechnet für: Seitenverhältnis des Bilds
+static var kulisse_mal := 0             # Gerätedaten: wie oft die Kulisse gerechnet wurde (seit dem Start)
+var _kulisse_laeuft := false
+var _welt_env: Environment = null
+
+func _ferne_abtrennen(wurzel: Node) -> void:
+	var d: Dictionary = licht_daten().get("ferne_kulisse", {})
+	if d.is_empty():
+		return
+	# nur Dreiecke ganz hinter der Kulisse; was davor liegt (auch ein Stein mit „_fern“-Stoff), bleibt echt (Kamera blickt längs −z)
+	var grenze: float = float(licht_daten().get("tusche_fern_ab", 24.0)) + float(d.get("tiefe", 2.5))
+	for mi: MeshInstance3D in wurzel.find_children("*", "MeshInstance3D", true, false) + ([wurzel] if wurzel is MeshInstance3D else []):
+		if not mi.mesh is ArrayMesh:
+			continue
+		var alt := mi.mesh as ArrayMesh
+		var welt := cam.global_transform.affine_inverse() * mi.global_transform     # Tiefe ab der Kamera
+		var nah := ArrayMesh.new()
+		var fern := ArrayMesh.new()
+		var nah_stoffe: Array[Material] = []
+		var fern_stoffe: Array[Material] = []
+		for i: int in alt.get_surface_count():
+			var q: Material = alt.surface_get_material(i)
+			var a: Array = alt.surface_get_arrays(i)
+			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var vorn := PackedInt32Array()
+			var hinten := PackedInt32Array()
+			if q != null and String(q.resource_name).ends_with("_fern") and not idx.is_empty() and alt.surface_get_primitive_type(i) == Mesh.PRIMITIVE_TRIANGLES:
+				var pos: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+				for t: int in range(0, idx.size(), 3):
+					var z: float = maxf(maxf((welt * pos[idx[t]]).z, (welt * pos[idx[t + 1]]).z), (welt * pos[idx[t + 2]]).z)
+					(hinten if -z > grenze else vorn).append_array(idx.slice(t, t + 3))
+			else:
+				vorn = idx
+			for teil: Array in [[nah, nah_stoffe, vorn], [fern, fern_stoffe, hinten]]:
+				var ziel: ArrayMesh = teil[0]
+				var ix: PackedInt32Array = teil[2]
+				if ix.is_empty() and not (teil[0] == nah and idx.is_empty()):
+					continue
+				var b := a.duplicate()
+				if not idx.is_empty(): b[Mesh.ARRAY_INDEX] = ix
+				ziel.add_surface_from_arrays(alt.surface_get_primitive_type(i), b)
+				ziel.surface_set_material(ziel.get_surface_count() - 1, q)
+				(teil[1] as Array[Material]).append(mi.get_surface_override_material(i))
+		if fern.get_surface_count() == 0:
+			continue
+		mi.mesh = nah
+		for i: int in nah_stoffe.size():
+			mi.set_surface_override_material(i, nah_stoffe[i])
+		var f := MeshInstance3D.new()
+		f.name = "FerneBaeume"
+		f.layers = KULISSE_EBENE
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.mesh = fern
+		for i: int in fern_stoffe.size():
+			f.set_surface_override_material(i, fern_stoffe[i])
+		mi.add_child(f)
+		_fernen.append(f)
+
+
+func _kulisse_backen() -> void:
+	var d: Dictionary = licht_daten().get("ferne_kulisse", {})
+	if _fernen.is_empty() or _kulisse_laeuft or cam == null or d.is_empty():
+		return
+	var rand: float = float(d.get("rand", 1.6))
+	if _kulisse != null and _kulisse_deckt(float(d.get("hoehe_spiel", 0.3))):
+		return
+	_kulisse_laeuft = true
+	var vs := get_viewport().get_visible_rect().size
+	# das Bild bleibt auf der Grafik (Viewport rechnet nur auf Anstoß): kein Zurückholen, das den Augenblick anhielte
+	if _kulisse_sv == null:
+		_kulisse_sv = SubViewport.new()
+		_kulisse_sv.name = "KulissenBild"
+		_kulisse_sv.transparent_bg = true
+		_kulisse_sv.use_hdr_2d = true     # dunkle Töne sonst in 8 Bit linear gestuft
+		_kulisse_sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_kulisse_sv.msaa_3d = get_viewport().msaa_3d
+		var k := Camera3D.new()
+		k.projection = Camera3D.PROJECTION_FRUSTUM
+		k.cull_mask = KULISSE_EBENE | SONNE_EBENE
+		if _sun != null: _sun.layers |= SONNE_EBENE     # die Sonne hat selbst Ebenen: ohne gemeinsame Ebene rechnet die Kulisse nur mit Umgebungslicht
+		_kulisse_sv.add_child(k)
+		add_child(_kulisse_sv)
+		k.current = true
+	var sv := _kulisse_sv
+	var k := sv.get_child(0) as Camera3D
+	sv.size = Vector2i((vs * rand * float(d.get("aufloesung", 0.75))).round())
+	k.near = cam.near
+	k.far = cam.far
+	k.size = base_size * rand
+	k.frustum_offset = base_off
+	k.global_transform = cam.global_transform
+	# Licht und Dunst ins Bild, Farbverlauf (Tonwerte, Sättigung, Kontrast) und Glühen erst im Hauptbild, sonst doppelt
+	if _welt_env != null:
+		var e := _welt_env.duplicate() as Environment
+		e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		e.tonemap_exposure = 1.0
+		e.adjustment_enabled = false
+		e.glow_enabled = false
+		k.environment = e
+	for f: MeshInstance3D in _fernen: f.visible = true
+	# Prüfer 13.12.: der Stand des Bilds gilt für den Augenblick des Anstoßes, nicht für den nach dem Warten
+	var stand := Vector4(base_size * rand, base_off.x, base_off.y, cam.position.y)
+	var asp := vs.x / vs.y
+	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	if not is_inside_tree():
+		return
+	_kulisse_stand = stand
+	_kulisse_asp = asp
+	for f: MeshInstance3D in _fernen: f.visible = false
+	cam.cull_mask &= ~KULISSE_EBENE     # erst jetzt: bis das Bild da ist, zeigt die Hauptkamera die echten Bäume
+	# Fläche in Kameramaß: Ecken des Kulissenbilds in der Tiefe, wo die Tusche schon aufgehört hat
+	var tiefe: float = float(licht_daten().get("tusche_fern_ab", 24.0)) + float(d.get("tiefe", 2.5))
+	var hoch: float = k.size * tiefe / k.near
+	var groesse := Vector2(hoch * float(sv.size.x) / float(sv.size.y), hoch)
+	var mitte := k.frustum_offset * tiefe / k.near
+	if _kulisse == null:
+		_kulisse = MeshInstance3D.new()
+		_kulisse.name = "FerneKulisse"
+		_kulisse.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_kulisse.mesh = QuadMesh.new()
+		var m := ShaderMaterial.new()
+		m.shader = load("res://kampf/kulisse.gdshader")
+		m.render_priority = Material.RENDER_PRIORITY_MIN     # vor allem Durchscheinenden (Lichtschächte, Staub) gezeichnet
+		m.set_shader_parameter("bild", sv.get_texture())
+		m.set_shader_parameter("schwelle", float(d.get("schwelle", 0.5)))
+		_kulisse.material_override = m
+		cam.add_child(_kulisse)
+	(_kulisse.mesh as QuadMesh).size = groesse
+	_kulisse.position = Vector3(mitte.x, mitte.y, -tiefe)
+	_kulisse_laeuft = false
+	kulisse_mal += 1
+	if not _kulisse_deckt(float(d.get("hoehe_spiel", 0.3))):     # Kasten oder Fenster änderten sich während des Rechnens
+		_kulisse_backen.call_deferred()
+
+
+## Deckt das Kulissenbild noch alles, was die Linse zeigen kann (Grundstellung, ganz aufgezogen bis rand_z 0,8 um die Szenenmitte,
+## dazu der Ruck)? Und steht die Kamera noch fast gleich hoch? Sonst neu rechnen (_fit_camera nach einem größeren Kasten).
+func _kulisse_deckt(hoehe_spiel: float) -> bool:
+	if absf(cam.position.y - _kulisse_stand.w) > hoehe_spiel:
+		return false
+	var vs := get_viewport().get_visible_rect().size
+	var asp := vs.x / vs.y
+	var c := scene_rect().size / 2.0
+	var per := base_size / vs.y
+	var rp := Vector2(base_off.x + (c.x - vs.x / 2.0) * per, base_off.y - (c.y - vs.y / 2.0) * per)
+	var weit := base_size / RAND_Z_MIN * (1.0 + float(licht_daten().get("ferne_kulisse", {}).get("ruck_rand", 0.05)))     # ganz aufgezogen, dazu der Ruck
+	var mitte := rp + (base_off - rp) / RAND_Z_MIN
+	var halb_noetig := Vector2(weit * asp, weit) / 2.0
+	var halb_da := Vector2(_kulisse_stand.x * _kulisse_asp, _kulisse_stand.x) / 2.0
+	var mitte_da := Vector2(_kulisse_stand.y, _kulisse_stand.z)
+	for m: Vector2 in [mitte, base_off]:
+		if absf(m.x - mitte_da.x) + halb_noetig.x > halb_da.x or absf(m.y - mitte_da.y) + halb_noetig.y > halb_da.y:
+			return false
+	return true
 
 
 func _toon_all(n: Node) -> void:
@@ -507,7 +770,8 @@ func _toon_all(n: Node) -> void:
 			var m := ShaderMaterial.new()
 			var rn: String = src.resource_name if src else ""
 			# ferne Bäume ohne Tuschelinie: Schablone 1 wie Blüten (kampfort_wald.py FERN)
-			m.shader = _inkless_toon() if rn.ends_with("_fern") else load("res://kampf/toon.gdshader")
+			# Richard 10.12.: die Schablone kostete am A56 fast die ganze Zeit der Bäume (daten/kampfort_licht.json „ferne_ohne_tusche“)
+			m.shader = _inkless_toon() if rn.ends_with("_fern") and licht_daten().get("ferne_ohne_tusche", true) else load("res://kampf/toon.gdshader")
 			if src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
 				m.set_shader_parameter("tex", (src as BaseMaterial3D).albedo_texture)
 			else:
@@ -689,7 +953,7 @@ func _grass() -> void:
 		fwd += 0.5
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for a in [0.0, PI * 0.5]:
+	for a: float in [0.0, PI * 0.5]:
 		var r := Vector3(cos(a), 0, sin(a)) * 0.5
 		var quad := [-r, r, r + Vector3.UP, -r + Vector3.UP]
 		var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
@@ -829,6 +1093,8 @@ func _fit_camera() -> void:
 	cam.frustum_offset = mitte + (cam.frustum_offset - mitte) * AUFZUG
 	base_size = cam.size
 	base_off = cam.frustum_offset
+	if not _fernen.is_empty() and _kulisse != null:
+		_kulisse_backen.call_deferred()
 	if forest:
 		forest.position = _ground(0, 0)
 	for fig in figures.values():
@@ -972,7 +1238,7 @@ func _rand_kamera() -> void:
 					var d2: Vector2 = (screen_of(fig.position + v + dv) - c) / rand_z
 					if absf(d2.x) > 1.0:
 						need = minf(need, (c.x - m) / absf(d2.x))
-	need = clampf(need, 0.8, 1.0)
+	need = clampf(need, RAND_Z_MIN, 1.0)
 	rand_z = lerpf(rand_z, need, RAND_RAUS if need < rand_z else RAND_REIN)
 	if absf(rand_z - 1.0) < 0.001:
 		rand_z = 1.0

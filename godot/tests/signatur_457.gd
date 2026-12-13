@@ -68,7 +68,9 @@ func _run() -> void:
 	var kf = p.fight
 	_check(kf._sun.shadow_enabled, "Kampfort: Sonne mit Schatten")
 	_check(kf._sun.rotation_degrees.is_equal_approx(Vector3(-45, 55, 0)), "Kampfort: Sonne −45, 55: %s" % kf._sun.rotation_degrees)
-	_check(_nah(kf._sun.shadow_opacity, 0.7) and _nah(kf._sun.light_energy, 1.3), "Kampfort: Schatten 0,7, Licht 1,3")
+	# Richard 10.12.: Stärke der Sonne im Wald aus daten/kampfort_licht.json (Licht C, Chef 10.12., 21:19: „Licht für den Kampfort C.“; vorher 1,3)
+	var staerke: float = kf.licht_daten().get("sonne_staerke", 1.3)
+	_check(_nah(kf._sun.shadow_opacity, 0.7) and _nah(kf._sun.light_energy, staerke), "Kampfort: Schatten 0,7, Licht %.2f (Daten %.2f)" % [kf._sun.light_energy, staerke])
 	_vergleich(kf, "Kampfort")
 	kf.cam.size = kf.base_size / 1.25     # Schlagzoom (_hit_camera)
 	_vergleich(kf, "Kampfort im Zoom")

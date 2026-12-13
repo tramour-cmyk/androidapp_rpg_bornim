@@ -1,0 +1,6 @@
+n1 wache HUMAN m
+altp wache HUMAN m
+n1 wanderer HUMAN m
+altp wanderer HUMAN m
+fe1 wache HUMAN m
+fe1 wanderer HUMAN m

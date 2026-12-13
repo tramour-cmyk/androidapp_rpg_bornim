@@ -1,0 +1,2 @@
+feg wache HALFLING w _n --statur=normal
+feg wache HALFLING m _k --statur=kraeftig
