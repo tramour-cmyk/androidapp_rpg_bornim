@@ -18,6 +18,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kaufquelle     # 980: von doppelten Kaufdateien nur, was Blender liest (Binär-FBX)
 T0 = time.time()
 import bpy
+# Cäsar 12.12. (Teil B): UV-Kugeln nur aus uvkugel.py (feste Flaechenreihenfolge, Blender 5.2 ordnet sie je Lauf anders)
+def _uvk():
+    import importlib.util as u, os
+    for d in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
+        p = os.path.join(d, 'uvkugel.py')
+        if os.path.exists(p): s = u.spec_from_file_location('uvkugel', p); m = u.module_from_spec(s); s.loader.exec_module(m); return m
+    raise SystemExit('uvkugel.py fehlt neben ' + __file__)
+UVK = _uvk()
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
 from kaufratte import lin, srgb, tris, aktion_von, weg as entferne, slot, welt_netz, importiere
@@ -274,7 +282,7 @@ def augen(rig, koerper):
         punkte = [np.array([x, y, z]), np.array([-x, y, z])]
     obs = []
     for i, m in enumerate(punkte):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=0.0075, location=(float(m[0]), float(m[1]) - 0.004, float(m[2])))
+        UVK.uvkugel_obj(segments=8, ring_count=5, radius=0.0075, location=(float(m[0]), float(m[1]) - 0.004, float(m[2])))
         o = bpy.context.active_object
         o.name = 'Glut%d' % i
         c = lin(GLUT)
@@ -683,7 +691,7 @@ def baue(kit_name):
                               export_image_format='JPEG', export_jpeg_quality=88, export_vertex_color='ACTIVE',
                               export_optimize_animation_keep_anim_object=True, export_optimize_animation_keep_anim_armature=True,
                               export_all_vertex_colors=False)
-    INFO['sekunden_bau'] = round(time.time() - T0, 1)
+    print('SEKUNDEN_BAU', round(time.time() - T0, 1))   # Cäsar 13.12.: Bauzeit ins Log, nicht in die Datei (Gegenprobe Lauf 49041736463)
     print('GLB %s %d Bytes' % (pfad, os.path.getsize(pfad)))
     return INFO
 

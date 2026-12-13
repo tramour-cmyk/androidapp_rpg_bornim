@@ -30,19 +30,9 @@ SCHRITTE = ['Karten und Texte'] + privat() + ['CC0-Pakete', 'Modelle bauen', 'He
 
 def laden():
     # Anhänge der Version stufe1 über die API (der Zugang kommt vom Proxy der Sitzung), dann entpacken wie kauf_laden.sh
-    api = 'https://api.github.com/repos/tramour-cmyk/bornim-kaufmodelle/releases/tags/stufe1'
-    rel = json.load(urllib.request.urlopen(api))
-    ziel = os.path.join(KAUF, 'anhang', 'stufe1'); os.makedirs(ziel, exist_ok=True)
-    for a in rel['assets']:
-        p = os.path.join(ziel, a['name'])
-        if os.path.exists(p) and os.path.getsize(p) == a['size']:
-            continue
-        for versuch in range(3):
-            r = subprocess.run(['curl', '-sSL', '-o', p + '.part', '-H', 'Accept: application/octet-stream', a['url']])
-            if r.returncode == 0 and os.path.getsize(p + '.part') == a['size']:
-                os.replace(p + '.part', p); print('geladen', a['name'], flush=True); break
-        else:
-            print('FEHLT', a['name'], flush=True)
+    # Cäsar 12.12.: dazu die festen CC0-Pakete (Version cc0), die der Schritt „CC0-Pakete“ mit CC0_FEST auspackt
+    for tag in ('stufe1', 'cc0'):
+        _anhaenge(tag)
     # kauf_laden.sh entpackt nur (ohne gh: ein stilles gh im PATH, das keine Versionen meldet). Nur einmal: ein zweiter Lauf packt
     # auch die Zips in den ausgepackten Ordnern aus (Universal.Base.Characters.Source/Engine Projects/Godot), dann findet
     # held_klassen.py dort Haare ohne Bilder (ZeroDivisionError in bildfarbe)
@@ -55,6 +45,21 @@ def laden():
     env = dict(os.environ, PATH=leer + ':' + os.environ['PATH'], GH_TOKEN='nur-entpacken')
     subprocess.run(['bash', 'tools/blender348/kauf_laden.sh', KAUF], cwd=REPO, env=env, check=True, stdout=subprocess.DEVNULL)
     open(marke, 'w').close()
+
+def _anhaenge(tag):
+    api = 'https://api.github.com/repos/tramour-cmyk/bornim-kaufmodelle/releases/tags/' + tag
+    rel = json.load(urllib.request.urlopen(api))
+    ziel = os.path.join(KAUF, 'anhang', tag); os.makedirs(ziel, exist_ok=True)
+    for a in rel['assets']:
+        p = os.path.join(ziel, a['name'])
+        if os.path.exists(p) and os.path.getsize(p) == a['size']:
+            continue
+        for versuch in range(3):
+            r = subprocess.run(['curl', '-sSL', '-o', p + '.part', '-H', 'Accept: application/octet-stream', a['url']])
+            if r.returncode == 0 and os.path.getsize(p + '.part') == a['size']:
+                os.replace(p + '.part', p); print('geladen', a['name'], flush=True); break
+        else:
+            print('FEHLT', a['name'], flush=True)
 
 # 2151 (Fund Kampf 709, 30.11., 22:15: frische Sitzung, „bl/bin/python: No such file“): wie godot.yml „Blender als Python-Modul“
 # (apt-Bibliotheken, bpy==5.2.3 numpy pillow, Python 3.13); am Rechner mit uv unter ~/bl (tools/pruef348/rechner.sh), Verweis bl im Repo
@@ -84,7 +89,7 @@ def umgebung():
         if not os.access(uv, os.X_OK):
             sys.exit('Blender-Umgebung: uv fehlt (2151)')
         print('== UMGEBUNG Blender als Python-Modul unter', heim, flush=True)
-        for a in (['venv', '-p', '3.13', heim], ['pip', 'install', '-p', py, 'bpy==5.2.3', 'numpy', 'pillow']):
+        for a in (['venv', '-p', '3.13', heim], ['pip', 'install', '-p', py, 'bpy==5.2.3', 'numpy==2.5.5', 'pillow==13.0.0']):
             r = subprocess.run([uv] + a)
             if r.returncode:
                 sys.exit('Blender-Umgebung: uv %s endet mit %d (2151)' % (' '.join(a), r.returncode))
@@ -93,8 +98,11 @@ def umgebung():
     os.symlink(heim, bl)
 
 def schritte(namen):
-    steps = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']['steps']
+    job = yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']
+    steps = job['steps']
     env = dict(os.environ, RUNNER_TEMP=RT, GITHUB_WORKSPACE=REPO, KAUF=KAUF, GITHUB_ENV=os.devnull, GODOT='4.7.2')
+    # Cäsar 13.12.: Rechenkerne wie auf dem Bauserver (OPENBLAS_* im Job apk), sonst baut der Held je Klasse am Rechner anders
+    env.update({k: str(v) for k, v in (job.get('env') or {}).items() if k.startswith('OPENBLAS_')})
     os.makedirs(RT, exist_ok=True)
     for n in namen:
         st = [s for s in steps if s.get('name', '').startswith(n)]
@@ -117,6 +125,8 @@ def cache(mit_laden):
     # ihre Teile richten sich danach (am Rechner gelten die Bedingungen „if:“ der Schritte nicht, darum hier)
     kc = [sys.executable, os.path.join(REPO, 'tools/godot/kauf_cache.py')]
     os.environ.update(RUNNER_TEMP=RT, KAUF=KAUF)
+    if mit_laden:   # Cäsar 12.12.: vor „CC0-Pakete“, der die festen CC0-Pakete aus anhang/cc0 nimmt
+        laden()
     schritte(['Karten und Texte', 'CC0-Pakete'])
     e = os.path.join(RT, 'kauf_env'); os.makedirs(RT, exist_ok=True); open(e, 'w').close()
     subprocess.run(kc + ['pruefen', '--env', e], cwd=REPO)

@@ -1589,6 +1589,16 @@ func _ringe_bauen() -> void:
 		kampfort.add_child(_ringe)
 	_ring_mesh.clear_surfaces()
 	if _ring_liste.is_empty() and _scheiben.is_empty():
+		# 2085 (blende_2085 Kampf Ratte kalt 1,8–2,4-fach warm): unter der Kampfblende hat Ringe noch keine Fläche, ihre Pipeline
+		# entstand erst im ersten Bild nach der Blende. Solange die Blende steht, ein unsichtbares Dreieck (ein Punkt, Alpha 0)
+		# unter einer Figur, damit der Treiber sie unter der Blende baut.
+		if kampfort.verhuellt and not kampfort.figures.is_empty():
+			var p: Vector3 = kampfort.figures.values()[0].global_position + Vector3(0, RING_HOCH, 0)
+			_ring_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+			for i: int in 3:
+				_ring_mesh.surface_set_color(Color(0, 0, 0, 0))
+				_ring_mesh.surface_add_vertex(p)
+			_ring_mesh.surface_end()
 		return
 	_ring_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for e in _scheiben:     # 930.7: unter den Ringen, je Scheibe ein Fächer

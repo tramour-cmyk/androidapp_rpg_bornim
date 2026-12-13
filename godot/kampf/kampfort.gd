@@ -72,7 +72,7 @@ var ring_faktor := 1.0
 ## 249: Blut wie im alten Spiel, Stufe 1 (wenige kleine Tropfen) ist dort die Vorgabe; 0 aus, 2 mehr mit Flecken am Boden.
 ## Der Schalter im Menü kommt mit Toms Systemmenü.
 
-var mars
+var mars: Variant
 var tables: Dictionary
 var on_end: Callable
 ## Starts the same fight anew ("Nochmal").
