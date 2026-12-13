@@ -17,7 +17,7 @@ set -euo pipefail
 QUELLE=$(cd "$(dirname "$0")/../.." && pwd)
 T=$(mktemp -d); [ -n "${BEHALTEN:-}" ] && echo "Probe in $T" || trap 'rm -rf "$T"' EXIT
 R=$T/repo; mkdir -p $R/tools/godot $R/.github/workflows $R/godot/daten $R/godot/kampf/daten
-cp -r $QUELLE/tools/blender348 $R/tools/; cp $QUELLE/tools/godot/kauf_cache.py $R/tools/godot/
+cp -r $QUELLE/tools/blender348 $R/tools/; cp $QUELLE/tools/godot/kauf_cache.py $QUELLE/tools/godot/glb_vergleich.py $R/tools/godot/   # Prüfer 13.12.: Gegenprobe mit glb_vergleich
 cp $QUELLE/.github/workflows/godot.yml $R/.github/workflows/
 KARTEN_LEER='{"karten": {"village": {"leute": []}, "inn": {"leute": []}, "shop": {"leute": []}, "elder": {"leute": []}, "temple": {"leute": []}, "forest": {"leute": []}, "deep_forest": {"leute": []}, "cave": {"leute": []}}}'   # 1115: alle Karten, die „Leute bauen“ liest
 echo "$KARTEN_LEER" > $R/godot/daten/karten.json
@@ -222,6 +222,11 @@ pruefe '[ $ok = 1 ]' "1113: je Block höchstens 3, der eigene bleibt ($vorher Zw
 pruefe '[ $(git --git-dir=$T/kauf.git for-each-ref refs/heads/bau/teil | wc -l) = 0 ]' "1113: alte Zwischenzweige weg"
 lauf dreizehn
 pruefe '[ "$KAUF_ALLES" = treffer ]' "1113: danach trifft alles"
+# Cäsar 13.12. (Chef 13:04 „1 ja, 2 ja“): Zweige, die main nutzt (KAUF_CACHE_SCHONEN), bleiben, auch wenn sie nicht unter den neuesten sind
+alt=$(git --git-dir=$T/kauf.git for-each-ref --sort=committerdate --format='%(refname:short)' 'refs/heads/bau/figur-*' | head -1)
+eigen=bau/figur-$($KC kennung figur | cut -d' ' -f2)
+(cd $R && KAUF_CACHE_BEHALTEN=1 KAUF_CACHE_SCHONEN="$alt bau/figur-00000000000000000000" $KC aufraeumen > $T/auf3.log)
+pruefe '[ "$alt" != "$eigen" ] && git --git-dir=$T/kauf.git rev-parse -q --verify refs/heads/$alt > /dev/null && git --git-dir=$T/kauf.git rev-parse -q --verify refs/heads/$eigen > /dev/null && [ $(git --git-dir=$T/kauf.git for-each-ref "refs/heads/bau/figur-*" | wc -l) = 2 ]' "1113: Zweig von main bleibt ($alt), sonst nur der eigene"
 
 # 1126: ein gleichzeitiger Lauf räumt den Treffer zwischen pruefen und holen weg; holen nimmt ihn aus dem Gesicherten
 vorher=$(inhalt)

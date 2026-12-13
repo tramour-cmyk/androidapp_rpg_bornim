@@ -26,8 +26,9 @@
 #                                    klassen, vor_kampf, kampf)
 #   kauf_cache.py holen              die Blöcke mit Treffer, die nicht ohnehin neu gebaut werden, nach godot/daten, godot/kampf/daten
 #   kauf_cache.py ablegen            je gebautem Block die zwischen seinen Marken neuen oder geänderten Dateien als Zweig schieben
-#   kauf_cache.py vergleich          Gegenprobe nach einem vollen Bau ohne Cache: jede Datei jedes Blockzweigs Byte für Byte gegen den
-#                                    Bau; Ende 1 bei Abweichung (dann deckt die Kennung eine Eingabe nicht; Perikles 10.11., zu 854)
+#   kauf_cache.py vergleich          Gegenprobe nach einem vollen Bau ohne Cache: jede Datei jedes Blockzweigs gegen den Bau, Byte für
+#                                    Byte, sonst Zahlen mit Toleranz und Aufbau genau (glb_vergleich.py, Cäsar 13.12.); Ende 1 bei
+#                                    Abweichung (dann deckt die Kennung eine Eingabe nicht; Perikles 10.11., zu 854)
 #   kauf_cache.py halb BLOCK GRUND   geduldeter Fehler im Block (1112): der Block wird in diesem Lauf nicht abgelegt
 #   kauf_cache.py aufraeumen         je Block nur die neuesten KAUF_CACHE_BEHALTEN Zweige (3) und den der eigenen Kennung, Zwischen-
 #                                    zweige bau/teil/* älter als 3 Stunden weg (1113; nur der Bauserver darf löschen)
@@ -139,6 +140,11 @@ def versionen():
 def _schritte():
     import yaml   # erst hier: merke läuft nach setup-python ohne PyYAML (Lauf 343)
     return yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk']['steps']
+
+
+def _job_env():
+    import yaml
+    return {k: str(v) for k, v in (yaml.safe_load(open(os.path.join(REPO, '.github/workflows/godot.yml')))['jobs']['apk'].get('env') or {}).items()}
 
 
 def _schritt(name):
@@ -262,6 +268,12 @@ def _liste_eingaben(block):
     caches = [json.dumps(s.get('with', {}), sort_keys=True) for s in _schritte() if 'actions/cache' in str(s.get('uses', ''))
               and str(s.get('with', {}).get('path', '')) in ('bl', '~/cc0')]
     z.append('caches %s' % hashlib.sha256('\n'.join(caches).encode()).hexdigest()[:16])
+    # Cäsar 13.12.: die feste Wahl der Rechenkerne (OPENBLAS_* im Job apk) ändert die gebauten Modelle, also in die Kennung
+    z.append('rechenkerne %s' % ' '.join('%s=%s' % kv for kv in sorted(_job_env().items()) if kv[0].startswith('OPENBLAS_')))
+    # Cäsar 12.12. (gegengeprüft, Chef 12.12., 18:17): jeder Block liest ~/cc0 (figur und leute über geruest.py die UAL, dorf die
+    # Bausätze, klassen die Kleidung, kampf grak/goblin); die festen Pakete und ihr Lader gehen mit ihrem Inhalt in die Kennung
+    for f in (BL + '/v3/cc0_fest.txt', BL + '/v3/cc0_laden.sh'):
+        z.append('%s %s' % (f, hashlib.sha256(open(os.path.join(REPO, f), 'rb').read()).hexdigest()[:16]))
     if b.get('leute_ids'):
         z.append('leute-ids %s' % hashlib.sha256(' '.join(leute_ids()).encode()).hexdigest()[:16])
     if b['karten']:
@@ -733,13 +745,13 @@ def ablegen():
             continue
         teile = sum(1 for e in _eintraege(neu) if TEIL.match(e[0]))
         print('KAUF-CACHE abgelegt', block, k, len(neu), 'Dateien', sum(os.path.getsize(os.path.join(REPO, f)) for f in neu) // 2**20,
-              'MB', '(%d Teile)' % teile if teile else '', flush=True)
+              'MB', '(%d Teile)' % teile if teile else '', 'gebaut auf', prozessor(), flush=True)   # Cäsar 13.12.: für die Gegenprobe
     return 1 if misslungen else 0
 
 
 def vergleich():
     alle = _fern('refs/heads/bau/*') or {}
-    anders, gesamt, geprueft = [], 0, []
+    anders, nah, gesamt, geprueft = [], [], 0, []
     # 1111: nur Zweige, die es vor dem Bau gab (pruefen --neu, KAUF_GEGENPROBE); ein eben abgelegter gliche sich selbst
     gegen = os.environ.get('KAUF_GEGENPROBE')
     for block in BLOECKE:
@@ -768,13 +780,34 @@ def vergleich():
             gesamt += len(namen)
             for n in namen:
                 p = os.path.join(REPO, n)
-                if not os.path.exists(p) or open(p, 'rb').read() != open(os.path.join(t, n), 'rb').read():
-                    anders.append(block + ': ' + n)
-    for n in anders[:20]:
+                if not os.path.exists(p):
+                    anders.append(block + ': ' + n + ' (fehlt)')
+                elif open(p, 'rb').read() != open(os.path.join(t, n), 'rb').read():
+                    # Cäsar 13.12. (Teil B, Sokrates 00:35): auf anderem Prozessor weicht die letzte Stelle ab; Zahlen mit
+                    # Toleranz, Aufbau und Reihenfolge genau (glb_vergleich.py). Python mit PIL für Bilder, sonst genau.
+                    r = subprocess.run([_py_bild(), '-I', os.path.join(REPO, 'tools/godot/glb_vergleich.py'), os.path.join(t, n), p],
+                                       capture_output=True, text=True)
+                    z = (r.stdout.strip() or r.stderr.strip()[-200:] or 'kein Ergebnis').splitlines()[-1]
+                    (nah if r.returncode == 0 else anders).append(block + ': ' + n + ' (' + z + ')')
+    for n in nah:
+        print('KAUF-CACHE nah', n, flush=True)
+    for n in anders:
         print('KAUF-CACHE weicht ab', n, flush=True)
-    print('KAUF-CACHE Gegenprobe', gesamt, 'Dateien,', len(anders), 'abweichend', '(%s)' % (', '.join(geprueft) or 'kein Block'),
-          flush=True)
+    print('KAUF-CACHE Gegenprobe', gesamt, 'Dateien,', len(anders), 'abweichend', '(%s);' % (', '.join(geprueft) or 'kein Block'),
+          len(nah), 'nah (Zahlen in Toleranz), Prozessor', prozessor(), flush=True)
     return 1 if anders else 0
+
+
+def prozessor():
+    try:
+        return next(z.split(':', 1)[1].strip() for z in open('/proc/cpuinfo') if z.startswith('model name'))
+    except (OSError, StopIteration):
+        return 'unbekannt'
+
+
+def _py_bild():
+    p = os.path.join(REPO, 'bl', 'bin', 'python')   # Blender-Python hat PIL (godot.yml: pillow fest)
+    return p if os.path.exists(p) else sys.executable
 
 
 # 1113 (Diogenes D191.3): das Kaufrepo wuchs in drei Tagen auf 524 MB (21 Zweige bau/*); jede Änderung an Leuten oder Held legt
@@ -784,6 +817,10 @@ def vergleich():
 # Größe des Repos sinkt erst, wenn GitHub die Objekte ohne Zweig selbst wegräumt.
 BEHALTEN = int(os.environ.get('KAUF_CACHE_BEHALTEN', '3'))
 TEIL_STUNDEN = float(os.environ.get('KAUF_CACHE_TEIL_STUNDEN', '3'))
+# Cäsar 13.12. (Chef 13:04 „1 ja, 2 ja“): Zweige, die main nutzt, bleiben immer. godot.yml rechnet die Kennungen von main aus
+# dessen Stand und übergibt die Zweignamen (bau/<block>-<Kennung>, durch Leerzeichen getrennt); am 13.12. verdrängten neue Kennungen eines
+# Zweiglaufs die von main (Lauf 49076773789).
+SCHONEN = set(os.environ.get('KAUF_CACHE_SCHONEN', '').split())
 
 
 def aufraeumen(jetzt=None):
@@ -828,7 +865,7 @@ def _aufraeumen(alle, zeiten, jetzt, t):
     for block, refs in je_block.items():
         eigen = 'refs/heads/' + zweig(block)
         refs.sort(key=lambda r: zeiten.get(r, jetzt), reverse=True)
-        bleibt = set(refs[:BEHALTEN]) | ({eigen} & set(refs))
+        bleibt = set(refs[:BEHALTEN]) | ({eigen} & set(refs)) | set(r for r in refs if r[len('refs/heads/'):] in SCHONEN)
         weg += [r for r in refs if r not in bleibt]
         print('KAUF-CACHE aufräumen %-8s %d Zweige, %d bleiben' % (block, len(refs), len(bleibt)), flush=True)
     if fremd:

@@ -1,6 +1,14 @@
 # Held (Kaempfer) aus Code: Koerper per Skin-Modifier, Kleidung per Raycast/Schale, Passes fuer Toon-Nachbearbeitung.
 # Masse und Farben aus core/.../art/Doll.kt, Dress.kt, CharacterArt.kt, Appearance.kt (Mensch, Mann, mittel, 175 cm).
 import bpy, bmesh, math, sys, os, json, time
+# Cäsar 12.12. (Teil B): UV-Kugeln nur aus uvkugel.py (feste Flaechenreihenfolge, Blender 5.2 ordnet sie je Lauf anders)
+def _uvk():
+    import importlib.util as u, os
+    for d in (os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
+        p = os.path.join(d, 'uvkugel.py')
+        if os.path.exists(p): s = u.spec_from_file_location('uvkugel', p); m = u.module_from_spec(s); s.loader.exec_module(m); return m
+    raise SystemExit('uvkugel.py fehlt neben ' + __file__)
+UVK = _uvk()
 import numpy as np
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -638,13 +646,13 @@ for sg in (1, -1):
     # 348.6 (Runde 2b: in der Nahstufe kein Auge zu sehen, nur Haut unter dem Helmrand): von 30 Grad oben verdeckten Braue und
     # Oberlid das tief liegende Auge ganz; wie Doll (Augenweiss nach aussen, dunkle Pupille) groesser, weiter vorn, Lid offener
     R = 1.5; c = Vector((x, (hit[0].y if hit[0] else -9) + R - 0.9, 0.9))
-    b2 = bmesh.new(); bmesh.ops.create_uvsphere(b2, u_segments=16, v_segments=10, radius=R)   # Runde 5 (1): bleibt beim Abbau ganz (rig.py), darum grob
+    b2 = bmesh.new(); UVK.uvkugel(b2, u_segments=16, v_segments=10, radius=R)   # Runde 5 (1): bleibt beim Abbau ganz (rig.py), darum grob
     m2 = bpy.data.meshes.new('eye'); b2.to_mesh(m2); b2.free()
     eo = bpy.data.objects.new('eye', m2); link(eo); eo.location = head.location + c; eo.data.materials.append(MATS['eye'])
     eo.rotation_euler = (0, 0, math.radians(-sg * 10))  # Runde 4 (1): Kopf verdeckt die Innenseite des Augapfels, Pupille sass am inneren Rand (schielte); +12 drehte sie noch weiter zur Nase; -10 setzt sie in die Mitte des sichtbaren Weiss (nachgemessen)
     for p in m2.polygons: p.use_smooth = True
     for keep, lmat in ((lambda el: el > 32, 'lidup'), (lambda el: el < -34, 'lid')):
-        b3 = bmesh.new(); bmesh.ops.create_uvsphere(b3, u_segments=40, v_segments=24, radius=R + 0.16)
+        b3 = bmesh.new(); UVK.uvkugel(b3, u_segments=40, v_segments=24, radius=R + 0.16)
         kill = [f_ for f_ in b3.faces if any((not keep(math.degrees(math.asin(max(-1, min(1, v.co.normalized().z)))))) or v.co.normalized().y > 0.55 for v in f_.verts)]
         bmesh.ops.delete(b3, geom=kill, context='FACES')
         m3 = bpy.data.meshes.new('lid'); b3.to_mesh(m3); b3.free()
@@ -655,7 +663,7 @@ for sg in (1, -1):
 for p in hme.polygons: p.use_smooth = True
 # Ohren
 for sg in (1, -1):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=24, ring_count=12)
+    UVK.uvkugel_obj(radius=1, segments=24, ring_count=12)
     e = bpy.context.active_object; e.name = 'ear'
     e.scale = (0.9, 2.0, 3.0); e.location = head.location + P(sg * 7.0, -0.5, -0.8)
     e.rotation_euler = (0, sg * -0.25, 0)
@@ -714,7 +722,7 @@ elif FG['kopf'] == 'tuch':
     _hb_ = BVHTree.FromPolygons([tuple(v.co) for v in tu.data.vertices], [tuple(p_.vertices) for p_ in tu.data.polygons])
     nk = _hb_.ray_cast(Vector((0, 40, -3.5)), Vector((0, -1, 0)))
     nk = nk[0] if nk[0] else Vector((0, 9, -3.5))
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=16, ring_count=8)
+    UVK.uvkugel_obj(radius=1, segments=16, ring_count=8)
     kn = bpy.context.active_object; kn.name = 'tuch_knoten'; kn.parent = root
     kn.location = head.location + nk + Vector((0, 1.0, 0)); kn.scale = (2.4, 1.6, 1.7); kn.data.materials.append(MATS['tuch'])
     pts_ = []                                                     # Zipfel: Dreieck vom Knoten ueber den Nacken
@@ -930,7 +938,7 @@ if FG['kopf'] == 'haar' and FG['lang']:
             hh = zb.ray_cast(Vector((0, 60, z)), Vector((0, -1, 0)))
             y = (hh[0].y if hh[0] else 10.0); rr = 2.5 - 0.9 * t_
             ctr = Vector((0.9 * (1 if i % 2 else -1), y + rr * 0.7, z))
-            bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=14, ring_count=8)
+            UVK.uvkugel_obj(radius=1, segments=14, ring_count=8)
             e = bpy.context.active_object; e.location = ctr; e.scale = (rr, rr * 0.8, rr * 1.35); e.rotation_euler = (0, (1 if i % 2 else -1) * 0.5, 0)
             e.data.materials.append(MATS['hair'])
         fuse([o for o in bpy.data.objects if o not in before], 'hairbraid', voxel=0.25)
@@ -950,7 +958,7 @@ if FG['reif']:
     grid_obj('circlet', Gr, 'gold', 0.35)
 # Spangen an den Schultern (Gold)
 for sg in ((1, -1) if cl else ()):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=20, ring_count=10)
+    UVK.uvkugel_obj(radius=1, segments=20, ring_count=10)
     e = bpy.context.active_object; e.name = 'clasp'; e.parent = root
     hc = cloak_bvh.ray_cast(P(sg * shoulderX * 0.62, shoulderY + 1, 40), P(0, 0, -1) - P(0, 0, 0))
     e.location = (hc[0] if hc[0] else P(sg * 11, shoulderY, 8)) + P(0, 0, 1.2)
@@ -967,7 +975,7 @@ def capsule(a, b, ra, rb, mat):
     c.data.materials.append(MATS[mat])
     for p in c.data.polygons: p.use_smooth = True
     for pnt, rr in ((a, ra), (b, rb)):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=rr, segments=14, ring_count=8)
+        UVK.uvkugel_obj(radius=rr, segments=14, ring_count=8)
         s_ = bpy.context.active_object; s_.parent = root; s_.location = pnt; s_.data.materials.append(MATS[mat])
         for p in s_.data.polygons: p.use_smooth = True
 def rot(v, axis, deg): return Matrix.Rotation(math.radians(deg), 3, axis) @ v
@@ -1029,7 +1037,7 @@ if FG['schwert']:
     e_ = hilt.cross(P(1, 0, 0)).normalized()
     capsule(g0 - e_ * 10.0, g0 + e_ * 10.0, 0.75, 0.75, 'fit')   # Parierstange
     capsule(g0, g0 + hilt * 14.0, 1.35, 1.35, 'grip')
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=16, ring_count=8); pm_ = bpy.context.active_object; pm_.parent = root
+    UVK.uvkugel_obj(radius=1, segments=16, ring_count=8); pm_ = bpy.context.active_object; pm_.parent = root
     pm_.location = g0 + hilt * 15.6; pm_.scale = (2.0, 2.0, 2.0); pm_.data.materials.append(MATS['fit'])
 
 # ---------------------------------------------------------------- Schild (heater, Dress.kt), am linken Unterarm
@@ -1071,7 +1079,7 @@ def shield():
     at_ = o.data.attributes.new('rim', 'FLOAT', 'POINT'); at_.data.foreach_set('value', rim)
     so = o.modifiers.new('so', 'SOLIDIFY'); so.thickness = 2.0; so.offset = -1
     # Buckel
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=24, ring_count=12)
+    UVK.uvkugel_obj(radius=1, segments=24, ring_count=12)
     boss = bpy.context.active_object; boss.name = 'boss'
     boss.scale = (0.035 * H, 0.035 * H, 0.022 * H * 0.8); boss.location = (0, 0, 0.3)
     boss.data.materials.append(MATS['fit'])
