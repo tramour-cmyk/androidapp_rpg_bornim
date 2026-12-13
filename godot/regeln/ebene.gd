@@ -597,10 +597,24 @@ static func _strecken_raum(p1: Vector3, q1: Vector3, p2: Vector3, q2: Vector3) -
 ## kleinste Lücke zwischen den Kapseln [x] und [y] (unter 0: ineinander); INF, wenn eine Liste leer ist
 static func form_luecke(x: Array, y: Array) -> float:
 	var m := INF
+	# Rechenzeit (438a Teil 2, gemessen 13.12.: die Schnauzenbahn eines Bisses hat 91 Kapseln, ein Vorstoß kostete etwa 18 ms): ein
+	# Paar, dessen Hüllkugeln schon weiter auseinander liegen als die kleinste Lücke bisher, kann sie nicht mehr verkleinern und
+	# wird nicht gerechnet. Das Ergebnis bleibt dasselbe (FORM_GROB: Spielraum der Rechnung, keine Spielzahl)
+	var ym: Array[Vector3] = []
+	var yr := PackedFloat32Array()
+	for b: Array in y:
+		ym.append(((b[0] as Vector3) + (b[1] as Vector3)) * 0.5)
+		yr.append((b[0] as Vector3).distance_to(b[1]) * 0.5 + float(b[2]))
 	for a: Array in x:
-		for b: Array in y:
+		var am: Vector3 = ((a[0] as Vector3) + (a[1] as Vector3)) * 0.5
+		var ar: float = (a[0] as Vector3).distance_to(a[1]) * 0.5 + float(a[2])
+		for j: int in y.size():
+			if am.distance_to(ym[j]) - ar - yr[j] >= m + FORM_GROB:
+				continue
+			var b: Array = y[j]
 			m = minf(m, _strecken_raum(a[0], a[1], b[0], b[1]) - float(a[2]) - float(b[2]))
 	return m
+const FORM_GROB := 0.001
 
 
 ## wohin [f] im Bild schaut: Gegner ihr Blick, Held und Gefährten zum nächsten stehenden Feind (wie blicke_jetzt)
@@ -904,6 +918,34 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0, luft_spitze := -1.0, rueck := 0.0) -> Array:
 	if eilt:     # der Rest des Zugs läuft ohne Bild: auch die laufende Rechnung endet sofort, ihr Ergebnis sieht niemand
 		return [0.0, INF, INF, INF]
+	if diag_an:
+		return _stoss_roh(f, fb, a, biss, R, leib_t, halt, t, kt, tb, daneben, max_m, fein, mit_waffe, seit, luft_spitze, rueck)
+	# 438a Teil 2 (gemessen 13.12.: ein Biss auf den Helden mit Schild rechnete 0,4 bis 0,9 s, dieselben Vorstöße je Angriff zwei-
+	# bis dreimal; Sokrates 15:41 nach Chef 12.12., 12:29 „flüssig entscheidet“): dieselbe Frage bei derselben Lage aller Figuren
+	# rechnet die Ebene nur einmal. Der Schlüssel nennt alles, wovon das Ergebnis abhängt; die Formen der Figuren stehen fest
+	var lage := []
+	for x: Figur in figuren:
+		lage.append([x.id, x.p, _bild_blick(x), x.fort])
+	var key := [f.id, f.p, fb, a, biss, leib_t, halt, t.id, t.p, tb, daneben, max_m, fein, mit_waffe, seit, luft_spitze, rueck, lage]
+	_stoss_schloss.lock()
+	var da: Variant = _stoss_merk.get(key)
+	_stoss_schloss.unlock()
+	if da != null:
+		return (da as Array).duplicate()
+	var erg := _stoss_roh(f, fb, a, biss, R, leib_t, halt, t, kt, tb, daneben, max_m, fein, mit_waffe, seit, luft_spitze, rueck)
+	_stoss_schloss.lock()
+	if _stoss_merk.size() >= STOSS_MERK_MAX:
+		_stoss_merk.clear()
+	_stoss_merk[key] = erg.duplicate()
+	_stoss_schloss.unlock()
+	return erg
+
+
+const STOSS_MERK_MAX := 4000     # Einträge; darüber beginnt die Merkliste neu (Speicher, keine Spielzahl)
+var _stoss_merk := {}
+var _stoss_schloss := Mutex.new()
+func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_t: Array, halt: Dictionary, t: Figur, kt: Array, tb: float,
+		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0, luft_spitze := -1.0, rueck := 0.0) -> Array:
 	var u := Vector2.from_angle(fb)
 	var ab := f.p + u.orthogonal() * seit     # [seit]: der Vorstoß geht um so viel seitlich versetzt (vorstoss „seit“)
 	var schild := form_bei(halt.get("schild", []), t.p, tb)
@@ -934,7 +976,20 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 	var best := 0.0
 	var best_l := INF
 	var da := false
-	while w <= max_m + GLEICH:
+	# Rechenzeit (438a Teil 2): die Spitze rückt je Schritt um fein vor, die Lücke ändert sich je Schritt höchstens um fein. Der
+	# erste Durchgang überspringt darum die Schritte, an denen sie soll noch nicht erreichen kann, und findet denselben ersten
+	# Schritt mit Lücke <= soll; erreicht er soll nie, rechnet der Durchgang darunter wie bisher jeden Schritt (kleinste Lücke)
+	while not diag_an and w <= max_m + GLEICH:
+		var l0 := form_luecke(form_bei(a["spitze"], ab + u * w, fb), leib_t)
+		if l0 <= soll:
+			da = true
+			break
+		w += fein
+		for _j: int in maxi(0, int(floor((l0 - soll) / fein - 0.01))):
+			w += fein
+	if not da:
+		w = 0.0
+	while not da and w <= max_m + GLEICH:
 		var l := form_luecke(form_bei(a["spitze"], ab + u * w, fb), leib_t)
 		if l < best_l:
 			best_l = l
@@ -962,7 +1017,8 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 		var leib := form_bei(a.get("leib", []), q, fb)
 		var spitze := form_bei(a["spitze"], q, fb)
 		var k := kapsel_bei(f, q, fb)
-		if minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind)) >= luft and (luft_spitze < 0.0 or form_luecke(spitze, schild + waffe) >= luft_spitze) and frei_fuer(f, k, mit_form) \
+		var eng := minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind))
+		if eng >= luft and (luft_spitze < 0.0 or form_luecke(spitze, schild + waffe) >= luft_spitze) and frei_fuer(f, k, mit_form) \
 				and form_luecke(leib + spitze, andere) >= luft \
 				and (im_umriss or (Arena.punkt_kapsel(q, kt) >= float(kt[2]) and Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) >= float(kt[2]))):
 			break
@@ -971,6 +1027,11 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 					"Spitze an Schild/Waffe": form_luecke(spitze, hind) < luft, "andere Figur": not frei_fuer(f, k, mit_form) or form_luecke(leib + spitze, andere) < luft,
 					"eigener Punkt im Umriss": Arena.punkt_kapsel(q, kt) < float(kt[2]), "Körpermitte im Umriss": Arena.punkt_kapsel(0.5 * (k[0] + k[1]), kt) < float(kt[2])}])
 		w -= fein
+		# wie oben: fehlt dem Leib noch mehr als ein Schritt bis „luft“, bleibt es auch an den nächsten Schritten zu eng
+		for _j: int in (0 if diag_an else maxi(0, int(floor((luft - eng) / fein - 0.01)))):
+			if w <= GLEICH:
+				break
+			w -= fein
 	w = maxf(w, 0.0)
 	var sp := form_bei(a["spitze"], ab + u * w, fb)
 	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild), form_luecke(sp, waffe)]
