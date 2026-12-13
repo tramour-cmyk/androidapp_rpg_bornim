@@ -619,8 +619,12 @@ func _bild_blick(f: Figur) -> float:
 ## Waffe des Ziels bleibt und die Spitze „luft“ vor Schild und Waffe; nie in andere Figuren, der eigene Punkt bleibt vor dem Umriss
 ## des Ziels, höchstens max_m. Wer sich nicht absetzt und nicht beißt (Skelett, Wiedergänger, Krogg), stößt nicht vor (_stoesst). Der Punkt der Figur bleibt.
 ## Schild und Waffe des Ziels in der Haltung „abwehr“ (wer einen Schild führt, stößt ihn vor), sonst „kampf“
+## 438a Teil 2 (aufruf_399 „Testende zu spät“, Hinweis Übermut 13.12., 14:53; gemessen: ein Biss auf den Helden mit Schild rechnet
+## 0,4 bis 0,9 s, der Rest eines Gegnerzugs 1,9 s, auf main 0,09 s): läuft der Rest des Zugs ohne Bild (kampfort._skip_beats, Chef
+## 05.11. „muss vorher wirken“), rechnet die Ebene keinen Vorstoß mehr, ihn sähe niemand
+var eilt := false
 func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
-	if not _stoesst(f):
+	if eilt or not _stoesst(f):
 		return {}
 	return _vorstoss_in(f, t, blick, false)
 
@@ -628,6 +632,8 @@ func vorstoss(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 ## 438a: wer nicht vorstößt (Untote, Krogg), schlägt von seinem Platz; die Ebene nennt trotzdem die Abwehrbewegung des Ziels, an der
 ## der Schlag beim Treffer vorbeikommt und die ihn beim Fehlschlag fängt: {"wehr": …, "frei": …} wie vorstoss, ohne Weiten
 func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
+	if eilt:
+		return {}
 	var nr0 := int(wehr_nr.get(t.id, 0))
 	var v := _vorstoss_in(f, t, blick, true)
 	var out := {}
@@ -896,6 +902,8 @@ static func schild_neigung(halt: Dictionary) -> float:
 ## waffe): [Weite m, Lücke Spitze–Körper, Lücke Spitze–Schild] am Ende
 func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_t: Array, halt: Dictionary, t: Figur, kt: Array, tb: float,
 		daneben: bool, max_m: float, fein: float, mit_waffe := false, seit := 0.0, luft_spitze := -1.0, rueck := 0.0) -> Array:
+	if eilt:     # der Rest des Zugs läuft ohne Bild: auch die laufende Rechnung endet sofort, ihr Ergebnis sieht niemand
+		return [0.0, INF, INF, INF]
 	var u := Vector2.from_angle(fb)
 	var ab := f.p + u.orthogonal() * seit     # [seit]: der Vorstoß geht um so viel seitlich versetzt (vorstoss „seit“)
 	var schild := form_bei(halt.get("schild", []), t.p, tb)

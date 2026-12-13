@@ -1432,6 +1432,8 @@ func test_end(win: bool) -> void:
 		return
 	if busy:
 		end_asked = win
+		if mars.ebene != null:
+			mars.ebene.set("eilt", true)     # 438a Teil 2: der Rest des Zugs läuft ohne Bild, die Ebene rechnet keinen Vorstoß mehr
 		if ring_open:
 			_answer_ring(Mars.GOOD)
 		return
@@ -2288,6 +2290,8 @@ func _done() -> void:
 	if worker and worker.is_started():
 		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
 	zuege += 1
+	if mars.ebene != null:
+		mars.ebene.set("eilt", false)
 	if end_asked != null and mars.outcome == "ONGOING":
 		test_end(bool(end_asked))
 		return
