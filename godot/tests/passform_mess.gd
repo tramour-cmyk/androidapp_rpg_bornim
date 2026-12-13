@@ -4,6 +4,9 @@
 # starre Teile (Rückenschild, Waffe: Netze ohne Hautbindung): Ecken von Körper/Kleid im Teil (innen, Tiefe cm) und kleinster Abstand der übrigen zur Wand des Teils (Spalt, cm), je entlang der dünnen Achse des Teils.
 # Run: godot --headless --path godot -s res://tests/passform_mess.gd -- [--volk=HUMAN,DWARF,HALFLING,HALF_ORC,ELF]
 #   [--statur=schlank,normal,kraeftig] [--g=m,w] [--herkunft=Wanderer] [--stuecke=hood,chain_mail,cloak,shield] [--bew=<Anfang>,…]
+#   [--loch=Female_Peasant,… (Loch-Maß, Emil 13.12.: Ecken der genannten Netze, die in der Bewegung keine andere Lage deckt; blendete man
+#   diese Netze aus, stünde dort ein Loch. Ohne --weg laufen lassen. Je Bewegung der größte Wert der Bilder, PASSLOCH und loch_sum;
+#   loch_maske: nur die Ecken, die in der Ruhelage gedeckt sind, also mit einer Maske aus der Ruhelage wegfielen)]
 #   [--dehnung=1 (nur Ruhelage: Netzmaße, Dehnung jeder Figur gegen die erste)] [--bilder=4] [--mix=0.5 (Statur-Schlüssel anteilig, Reglerwert zwischen normal und Rand)] [--weg=Male_Peasant_Legs,… (Gegenprobe Lagen: Netze mit diesem Namensanfang ausblenden)]
 # Ausgabe: je Figur und Bewegung eine Zeile PASS …; am Ende PASSSUMME je Figur (JSON).
 extends "res://tests/durchstich_1631.gd"
@@ -15,6 +18,7 @@ var summe := {}
 var ruhe_je := {}
 var nur_ruhe := false
 var arm_ruhe := false
+var loch_namen := []
 
 func _arg(n: String, vor: String) -> String:
 	for a in OS.get_cmdline_user_args():
@@ -35,6 +39,7 @@ func _lauf() -> void:
 	var mix := float(_arg("mix", "1.0"))
 	bilder = int(_arg("bilder", "4"))
 	arm_ruhe = _arg("armruhe", "") == "1"
+	loch_namen = Array(_arg("loch", "").split(",", false))
 	HeldFigur.probe_schildpose = _arg("schildpose", "Stehen")   # Gegenprobe: Haltung, in der der Rückenschild angelegt wird
 	HeldFigur.probe_formen = _arg("schildformen", "") == "1"    # Gegenprobe: Formschlüssel (Statur) beim Anlegen mitrechnen
 	nur_ruhe = _arg("dehnung", "") != ""   # --dehnung=1: nur Ruhelage, Netzmaße und Dehnung jeder Figur gegen die erste
@@ -205,6 +210,14 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 	var hand_lage := {}
 	for li in netz["lname"].size():
 		if "HAND" in String(netz["lname"][li]).to_upper(): hand_lage[li] = true
+	var loch_lage := {}; var loch_ecken := 0; var loch_maske := 0
+	for li in netz["lname"].size():
+		if loch_namen.any(func(x): return _netzname(netz["lname"][li]).begins_with(x)): loch_lage[li] = true
+	if not loch_lage.is_empty():
+		for i in V0.size():
+			if loch_lage.has(netz["lage"][i]):
+				loch_ecken += 1
+				if deckt.has(i) and not loch_lage.has(deckt[i]): loch_maske += 1
 	print("PASSFIGUR %s: Höhe %.3f m, %d Ecken, davon %d bedeckt, Lagen %d, starr %s" % [name, hoehe, V0.size(), deckt.size(), netz["lname"].size(), ", ".join(starr.map(func(x): return x[0]))])
 	for z in _netzmasse(netz, V0): print("PASSNETZ %s %s" % [name, z])
 	ruhe_je[name] = [netz, V0]
@@ -217,13 +230,14 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 	for c in sk.get_children():
 		if c is HeldFigur.Haltung: haltung = c
 	ap.speed_scale = 0.0
-	var su := {"hoehe": snappedf(hoehe, 0.001), "ecken": V0.size(), "durch_max": 0, "durch_bew": "", "durch_sum": 0, "zug_max": 0, "zug_bew": "", "bew": bewegungen.size(), "starr": {}, "wo": {}, "paare": {}, "tief_sum": 0, "tief_cm": 0.0}
+	var su := {"hoehe": snappedf(hoehe, 0.001), "ecken": V0.size(), "durch_max": 0, "durch_bew": "", "durch_sum": 0, "zug_max": 0, "zug_bew": "", "bew": bewegungen.size(), "starr": {}, "wo": {}, "paare": {}, "tief_sum": 0, "tief_cm": 0.0, "loch_sum": 0, "loch_ecken": loch_ecken, "loch_maske_sum": 0, "loch_maske_durch_sum": 0, "loch_maske_ecken": loch_maske}
 	for bew in bewegungen:
 		if not ap.has_animation(bew): continue
 		var an := ap.get_animation(bew)
 		var durch := 0; var zug := 0; var wo := {}
 		var tief_n := 0; var tief_m := 0.0   # Prüfer 12.12.: Durchstiche tiefer als DURCH_WEIT (3 cm) bis TIEF_WEIT mitmessen
 		var st_zeile := {}
+		var loch := 0; var loch_m := 0; var loch_d := 0
 		for b in bilder:
 			var t := an.length * float(b) / float(bilder)
 			ap.play(bew, 0.0)
@@ -246,6 +260,19 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 			var N: PackedVector3Array = lage[1]
 			var gitter := _gitter(V, netz["tri"])
 			var rand := _rand_gitter(V, netz["rand"])
+			if not loch_lage.is_empty():   # Loch-Maß: Ecken der Lochnetze, über denen (entlang der Normale, bis WEIT) keine andere Lage liegt
+				var lf := 0; var lm := 0; var ld := 0
+				for i in V.size():
+					if not loch_lage.has(netz["lage"][i]): continue
+					var hl := _strahl(V, netz, gitter, V[i] + N[i] * 0.001, N[i], WEIT, netz["lage"][i], false)
+					if hl[0] < 0 or loch_lage.has(hl[1]):
+						lf += 1
+						# in Ruhe gedeckt (fiele mit einer Ruhemaske weg), jetzt frei; sticht die Ecke nur durch ihre Decklage (die liegt
+						# bis TIEF_WEIT hinter ihr), ist das kein Loch, sondern der Durchstich, den die Maske entfernt
+						if deckt.has(i) and not loch_lage.has(deckt[i]):
+							if _strahl(V, netz, gitter, V[i] - N[i] * 0.001, -N[i], TIEF_WEIT, deckt[i], true)[0] < 0: lm += 1
+							else: ld += 1
+				loch = maxi(loch, lf); loch_m = maxi(loch_m, lm); loch_d = maxi(loch_d, ld)
 			var n := 0; var nt := 0; var tm := 0.0
 			var wo_b := {}
 			for i in deckt:
@@ -345,6 +372,9 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 			su["starr"][k] = g
 		print("PASS %s %s: durch %d, tiefer %d (bis %.1f cm), Zug %d | %s | %s" % [name, bew, durch, tief_n, tief_m * 100.0, zug, ", ".join(oben.slice(0, 3).map(func(x): return "%s: %d" % [x, wo[x]])), "; ".join(st_txt)])
 		su["durch_sum"] += durch
+		if not loch_lage.is_empty():
+			su["loch_sum"] += loch; su["loch_maske_sum"] += loch_m; su["loch_maske_durch_sum"] += loch_d
+			print("PASSLOCH %s %s: %d von %d Ecken frei; von %d in Ruhe gedeckten %d Loch, %d Durchstich" % [name, bew, loch, loch_ecken, loch_maske, loch_m, loch_d])
 		su["tief_sum"] += tief_n; su["tief_cm"] = snappedf(maxf(su["tief_cm"], tief_m * 100.0), 0.1)
 		for k in wo:   # je Paar (Netzname ohne Stücknummer), Summe über alle Bewegungen: das Hauptmaß
 			var kk := " > ".join(Array(String(k).split(">")).map(func(x): return _netzname(x)))
