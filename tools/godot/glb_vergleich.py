@@ -81,6 +81,45 @@ def sicht(j, b, i):
     return b[o:o + v['byteLength']]
 
 
+def lies(j, b, sicht_nr, versatz, t, anz, k, schritt=None):
+    """anz Elemente zu k Werten vom Typ t ab versatz in der Pufferansicht; schritt = byteStride (sonst dicht)"""
+    roh = sicht(j, b, sicht_nr)
+    g = GROESSE[t] * k
+    schritt = schritt or g
+    if schritt == g:
+        return array.array(t, roh[versatz:versatz + anz * g])
+    out = array.array(t)
+    for e in range(anz):
+        out.frombytes(roh[versatz + e * schritt:versatz + e * schritt + g])
+    return out
+
+
+def werte(j, b, a):
+    """alle Werte eines Zugriffs als array, mit Sparse-Ersetzungen (die Indizes prüft sparse_idx genau)"""
+    t, k = TYP[a['componentType']], ANZ[a['type']]
+    if 'bufferView' in a:
+        v = j['bufferViews'][a['bufferView']]
+        x = lies(j, b, a['bufferView'], a.get('byteOffset', 0), t, a['count'], k, v.get('byteStride'))
+    else:
+        x = array.array(t, bytes(GROESSE[t] * k * a['count']))
+    sp = a.get('sparse')
+    if sp:
+        it = TYP[sp['indices']['componentType']]
+        idx = lies(j, b, sp['indices']['bufferView'], sp['indices'].get('byteOffset', 0), it, sp['count'], 1)
+        val = lies(j, b, sp['values']['bufferView'], sp['values'].get('byteOffset', 0), t, sp['count'], k)
+        for n, e in enumerate(idx):
+            x[e * k:(e + 1) * k] = val[n * k:(n + 1) * k]
+    return x
+
+
+def sparse_idx(j, b, a):
+    sp = a.get('sparse')
+    if not sp:
+        return None
+    return list(lies(j, b, sp['indices']['bufferView'], sp['indices'].get('byteOffset', 0), TYP[sp['indices']['componentType']],
+                     sp['count'], 1))
+
+
 def glb_vergleich(ga, gb):
     (ja, ba), (jb, bb) = ga, gb
     # Lage im Puffer darf sich verschieben (ein Bild wird 4 Byte kürzer); Aufbau sonst genau, Zahlen (min/max) mit Toleranz
@@ -88,11 +127,9 @@ def glb_vergleich(ga, gb):
     zahlen(ohne(ja), ohne(jb), 'gltf')
     for i, (a, c) in enumerate(zip(ja.get('accessors', []), jb.get('accessors', []))):
         t = TYP[a['componentType']]
-        n = a['count'] * ANZ[a['type']]
-        if 'bufferView' not in a:
-            continue
-        x, y = (array.array(t, sicht(j, bf, z['bufferView'])[z.get('byteOffset', 0):z.get('byteOffset', 0) + n * GROESSE[t]])
-                for j, bf, z in ((ja, ba, a), (jb, bb, c)))
+        x, y = werte(ja, ba, a), werte(jb, bb, c)   # Prüfer 13.12.: auch Sparse (Formschlüssel) und byteStride
+        if sparse_idx(ja, ba, a) != sparse_idx(jb, bb, c):
+            raise Anders('Zugriff %d: andere Sparse-Indizes' % i)
         if x == y:
             continue
         tol = TOL if t == 'f' else (TOL_FARBE if a.get('normalized') else 0)

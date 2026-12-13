@@ -17,7 +17,7 @@ set -euo pipefail
 QUELLE=$(cd "$(dirname "$0")/../.." && pwd)
 T=$(mktemp -d); [ -n "${BEHALTEN:-}" ] && echo "Probe in $T" || trap 'rm -rf "$T"' EXIT
 R=$T/repo; mkdir -p $R/tools/godot $R/.github/workflows $R/godot/daten $R/godot/kampf/daten
-cp -r $QUELLE/tools/blender348 $R/tools/; cp $QUELLE/tools/godot/kauf_cache.py $R/tools/godot/
+cp -r $QUELLE/tools/blender348 $R/tools/; cp $QUELLE/tools/godot/kauf_cache.py $QUELLE/tools/godot/glb_vergleich.py $R/tools/godot/   # Prüfer 13.12.: Gegenprobe mit glb_vergleich
 cp $QUELLE/.github/workflows/godot.yml $R/.github/workflows/
 KARTEN_LEER='{"karten": {"village": {"leute": []}, "inn": {"leute": []}, "shop": {"leute": []}, "elder": {"leute": []}, "temple": {"leute": []}, "forest": {"leute": []}, "deep_forest": {"leute": []}, "cave": {"leute": []}}}'   # 1115: alle Karten, die „Leute bauen“ liest
 echo "$KARTEN_LEER" > $R/godot/daten/karten.json

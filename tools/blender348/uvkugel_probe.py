@@ -21,7 +21,7 @@ def bauen():
     import importlib.util as u
     s = u.spec_from_file_location('uvkugel', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uvkugel.py'))
     UVK = u.module_from_spec(s); s.loader.exec_module(UVK)
-    groessen = [(16, 10), (40, 24), (28, 18), (24, 12), (16, 8), (14, 8), (20, 10), (12, 8), (8, 6), (14, 10), (8, 5)]
+    groessen = [(16, 10), (40, 24), (28, 18), (24, 12), (16, 8), (14, 8), (20, 10), (12, 8), (8, 6), (14, 10), (8, 5), (14, 9), (6, 4)]   # Prüfer 13.12.: goblin-Vorgaben
     for us, vs in groessen:
         for art in ('uvkugel', 'roh'):
             bm = bmesh.new()
@@ -42,7 +42,7 @@ def vergleich(a, b):
         if za[k] == zb.get(k): continue
         if ' uvkugel ' in k: fehler += 1; print('FEHLER', k, za[k].strip(), zb.get(k, 'fehlt').strip())
         else: print('ROH', k, 'je Lauf anders')
-    print('UVKUGELPROBE %d Kugeln, %d uvkugel ungleich' % (len(za), fehler))
+    print('UVKUGELPROBE %d Kugeln, davon %d aus uvkugel, %d uvkugel ungleich' % (len(za), sum(' uvkugel ' in k for k in za), fehler))
     return 1 if fehler or not za else 0
 
 

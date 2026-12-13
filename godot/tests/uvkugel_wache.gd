@@ -6,7 +6,7 @@
 extends SceneTree
 
 const WURZEL := "../tools/blender348"
-const MUSTER := ["create_uvsphere(", "primitive_uv_sphere_add(", "'uv_sphere'"]
+const MUSTER := ["create_uvsphere(", "primitive_uv_sphere_add(", "'uv_sphere'", "\"uv_sphere\""]
 # v3/pruefblatt.py: Fackelkopf nur im Pruefbild (render, hide_render), geht in keine Spieldatei und in keinen Kauf-Cache-Block
 const AUSNAHMEN := ["uvkugel.py", "v3/pruefblatt.py"]
 
