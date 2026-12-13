@@ -2018,10 +2018,12 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false
 		var kp: Vector3 = af.schnauze_kontakt(tf)[1] if af.has_method("schnauze_kontakt") else Vector3.INF
 		if kp != Vector3.INF:
 			ort = to_local(kp)
-		# zwei Prüfer zu Film 29 und 30: das Blut sitzt dort, wo die Spitze der Schnauze den Körper trifft
-		var sp: Vector3 = af.schnauze_spitze_an(tf, to_global(af.position + richt) - to_global(af.position)) if af.has_method("schnauze_spitze_an") else Vector3.INF
+		# zwei Prüfer zu Film 29 bis 31: das Blut sitzt an der Spitze der Schnauze (dort sind die Zähne im Bild am Körper)
+		var sp: Vector3 = af.schnauze_spitze(to_global(af.position + richt) - to_global(af.position)) if af.has_method("schnauze_spitze") else Vector3.INF
 		if sp != Vector3.INF:
 			ort = to_local(sp)
+		if OS.get_environment("DBGBLUT") != "":
+			print("DBGBLUT ", actor, ">", target, " kontakt ", kp, " spitze ", sp)
 		# Film 24 (zwei Prüfer: das Blut saß im Bild an der Schnauze des Wolfs, der gelbe Stern des Streifers las sich als Abwehr): das
 		# Blut spritzt vom Angreifer weg über den Gebissenen; Zähne schlagen keine Funken, der Streifer zeigt nur Blut
 		# Film 25 (zwei Prüfer: das Blut hing an der Schnauze, als der Held schon fiel; flache rote Scheiben): der Effekt des Bisses hängt
@@ -2043,7 +2045,7 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false
 				hoehe *= float(Figur.sturz_regel.get("blut_streif_anteil", 1.0))
 			var fx := TrefferFx.zeige(bb, self, ort, hoehe, (-Vector3.UP * hoch * auf - richt * (1.0 - hoch)).normalized())     # der Effekt sprüht gegen seine Blickrichtung (Film 27: mit +UP hing das Blut als Band nach unten)
 			if fx != null:
-				_folge(fx, (tf.model if tf.model != null else tf) as Node3D, float(Figur.sturz_regel.get("blut_folgt_s", 0.0)))
+				_folge(fx, (tf.model if tf.model != null else tf) as Node3D, float(Figur.sturz_regel.get("blut_folgt_s", 0.0)), tf)
 		else:
 			TrefferFx.zeige(TrefferFx.fuer_anlass("treffer"), self, ort, hoehe, -richt)
 		return
@@ -2055,7 +2057,9 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false
 
 
 ## 438a: [fx] geht [dauer_s] lang mit [mit] mit (der Gebissene fällt, sein Blut bleibt an ihm)
-func _folge(fx: Node3D, mit: Node3D, dauer_s: float) -> void:
+## [steht]: die Figur dazu; hält sie nach dem Biss ihre Abwehr und ruckt nur vom Beißer weg (figur.gd _biss_halt), bleibt das Blut an
+## der Schnauze stehen (zwei Prüfer zu Film 29 bis 31: es wanderte mit dem Ruck 18 cm von der Bissstelle weg an den Bauch)
+func _folge(fx: Node3D, mit: Node3D, dauer_s: float, steht: Variant = null) -> void:
 	var ab: Vector3 = fx.global_position - mit.global_position
 	var t := 0.0
 	while t < dauer_s:
@@ -2063,6 +2067,9 @@ func _folge(fx: Node3D, mit: Node3D, dauer_s: float) -> void:
 		if not is_instance_valid(fx) or not is_instance_valid(mit):
 			return
 		t += get_process_delta_time()
+		if steht != null and is_instance_valid(steht) and bool(steht.get("_biss_halt")):
+			ab = fx.global_position - mit.global_position
+			continue
 		fx.global_position = mit.global_position + ab
 
 

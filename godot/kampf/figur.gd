@@ -7013,10 +7013,11 @@ func schnauze_kontakt(other: Variant) -> Array:
 	return [best, punkt]
 
 
-## 438a Teil 2 (zwei Prüfer zu Film 29 und 30: das Blut des Wolfsbisses trat am Bauch aus, die Schnauze lag am Schildarm): der Punkt
-## am Körper von [other], der der Spitze der Schnauze am nächsten ist; die Spitze ist das Ende der Kopfkapseln, das am weitesten in
-## Richtung [richt] liegt (Welt). Nur für das Bild des Bluts; ob der Biss berührt, misst weiter schnauze_kontakt. Ohne Kopf Vector3.INF
-func schnauze_spitze_an(other: Variant, richt: Vector3) -> Vector3:
+## 438a Teil 2 (zwei Prüfer zu Film 29 bis 31: das Blut des Wolfsbisses trat am Bauch aus, die Schnauze lag am Schildarm; gemessen:
+## der Punkt am Körper lag 1,02 m hoch an der Kapsel des Rumpfs, weil die Kapseln des Helden seiner gebeugten Abwehr nicht folgen):
+## die Spitze der Schnauze, das Ende der Kopfkapseln, das am weitesten in Richtung [richt] liegt (Welt). Nur für das Bild des Bluts;
+## ob der Biss berührt, misst weiter schnauze_kontakt. Ohne Kopf Vector3.INF
+func schnauze_spitze(richt: Vector3) -> Vector3:
 	var spitze := Vector3.INF
 	var weit := -INF
 	for w: Array in kapseln():
@@ -7026,19 +7027,8 @@ func schnauze_spitze_an(other: Variant, richt: Vector3) -> Vector3:
 			var d := (e - global_position).dot(richt) + float(w[2])
 			if d > weit:
 				weit = d
-				spitze = e
-	if spitze == Vector3.INF:
-		return spitze
-	var best := INF
-	var punkt := Vector3.INF
-	for c: Array in other.koerper():
-		var q: Vector3 = Geometry3D.get_closest_point_to_segment(spitze, c[0], c[1])
-		var l := spitze.distance_to(q) - float(c[2])
-		if l < best:
-			best = l
-			var r := spitze - q
-			punkt = q + (r.normalized() * float(c[2]) if r.length() > 0.001 else Vector3.ZERO)
-	return punkt
+				spitze = e + richt.normalized() * float(w[2])
+	return spitze
 
 
 func sturz_rest_s() -> float:
