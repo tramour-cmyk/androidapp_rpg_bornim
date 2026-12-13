@@ -8,6 +8,7 @@ var regel := {}          # regeln/klinge.json
 var ziel := 0.0          # 0 = aus, 1 = gesenkt (figur.gd setzt es je Bild)
 var gewicht := 0.0
 var im_sturz := false     # figur.gd: der Held fällt gerade; dann hebt die Klinge langsam (Film 23, Bilder 849 und 1582: sie schlug sonst im ersten Bild des Sturzes hoch durch Grimmzahns Schnauze)
+var sturz_lage := ""     # figur.gd: Lage des Sturzes (rueck, rechts …); heben_sturz_je_lage nennt je Lage eine eigene Dauer (Sturz nach hinten: mit 0,4 s ging das Schwert in 4 Bildern durch Umhang und Schild)
 
 
 func _process_modification_with_delta(delta: float) -> void:
@@ -15,6 +16,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	if sk == null or regel.is_empty():
 		return
 	var dauer := float(regel.get("senken_s" if ziel > gewicht else ("heben_sturz_s" if im_sturz else "heben_s"), 0.2))
+	if im_sturz and ziel <= gewicht and (regel.get("heben_sturz_je_lage", {}) as Dictionary).has(sturz_lage):
+		dauer = float(regel["heben_sturz_je_lage"][sturz_lage])
 	gewicht = move_toward(gewicht, ziel, maxf(delta, 0.0) / maxf(dauer, 0.001))
 	if gewicht < 0.001:
 		return
