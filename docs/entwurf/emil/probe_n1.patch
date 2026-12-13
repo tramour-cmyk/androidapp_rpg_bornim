@@ -1,0 +1,253 @@
+--- tools/blender348/v3/held_klassen.py	2026-12-13 08:50:36.605486491 +0000
++++ /home/user/neu/tools/blender348/v3/held_klassen.py	2026-12-13 07:41:53.764975199 +0000
+@@ -519,18 +519,22 @@
+     return 1.0
+ 
+ 
+-def statur(arm, netze, nachbarn=12):
+-    # Formschluessel je Statur an jedem Netz: jede Ecke quer zu ihren Knochen gestreckt (Abstand zur Knochenstrecke mal Faktor), im Rumpf
+-    # in der Tiefe ganz, in der Breite zu 60 % (Masse sitzt an Brust und Bauch; die Arme haengen am selben Platz). Die Gewichte sind ueber
+-    # alle Netze geglaettet (Mittel der naechsten Ecken aller Netze): Koerper, Kleidung und Umhang an derselben Stelle gehen gleich mit,
+-    # weiter aussen weiter, die Lagen bleiben uebereinander
++def grundkoerper(netze):
++    # Emil 13.12.: Netze des Grundkoerpers (Kaufkopf und Leibstuecke), wenn die Figur einen ganzen hat (Held); sonst None (Leute:
++    # die Kleidung ist die Figur, sie ist dann selbst die Quelle)
++    ref = [o for o in netze if o.type == 'MESH' and bezug(o)]
++    return ref if any(o.name.startswith('Leib_') for o in ref) else None
++
++
++def statur_quelle(arm, qs, nachbarn=12):
++    # Quelle der Statur: Knochenstrecken des Geruests und die Hautgewichte der Netze qs an ihren Ecken, ueber die naechsten Ecken
++    # geglaettet. Als Datei ablegbar (statur_speichern), damit der Schrank dieselbe Quelle liest wie die Tracht.
+     from mathutils.kdtree import KDTree
+     mw = arm.matrix_world
+     kn = [b.name for b in arm.data.bones]
+     A = np.array([tuple(mw @ b.head_local) for b in arm.data.bones]); B = np.array([tuple(mw @ b.tail_local) for b in arm.data.bones])
+-    rumpf = np.array([b.lower().startswith(('pelvis', 'spine')) for b in kn])
+-    alle_W, alle_G, teile = [], [], []
+-    for o in netze:
++    alle_W, alle_G = [], []
++    for o in qs:
+         W = KO._welt(o)
+         G = np.zeros((len(W), len(kn)), dtype=np.float32)
+         gi = {vg.index: (kn.index(vg.name) if vg.name in kn else -1) for vg in o.vertex_groups}
+@@ -539,17 +543,46 @@
+                 j = gi.get(e.group, -1)
+                 if j >= 0: G[v.index, j] += e.weight
+         sm = G.sum(1, keepdims=True); G = np.where(sm > 0, G / np.maximum(sm, 1e-9), 0)
+-        teile.append((o, sum(len(x) for x in alle_W), len(W)))
+         alle_W.append(W); alle_G.append(G)
+-    WW = np.concatenate(alle_W); GG = np.concatenate(alle_G)
+-    kd = KDTree(len(WW))
+-    for i, w in enumerate(WW): kd.insert(w, i)
++    WQ = np.concatenate(alle_W); GG = np.concatenate(alle_G)
++    kd = KDTree(len(WQ))
++    for i, w in enumerate(WQ): kd.insert(w, i)
+     kd.balance()
+-    GL = np.empty_like(GG)
+-    for i, w in enumerate(WW):
++    GQ = np.empty_like(GG)
++    for i, w in enumerate(WQ):
+         idx = [j for _, j, _ in kd.find_n(w, nachbarn)]
+-        GL[i] = GG[idx].mean(0)
+-    # Abstand jeder Ecke zu jeder Knochenstrecke (Vektor von der Strecke zur Ecke)
++        GQ[i] = GG[idx].mean(0)
++    return {'kn': kn, 'A': A, 'B': B, 'W': WQ, 'G': GQ, 'kd': kd}
++
++
++def statur_speichern(q, p):
++    np.savez_compressed(p, kn=np.array(q['kn']), A=q['A'], B=q['B'], W=q['W'], G=q['G'])
++
++
++def statur_laden(p):
++    from mathutils.kdtree import KDTree
++    d = np.load(p)
++    q = {'kn': [str(x) for x in d['kn']], 'A': d['A'], 'B': d['B'], 'W': d['W'], 'G': d['G']}
++    q['kd'] = KDTree(len(q['W']))
++    for i, w in enumerate(q['W']): q['kd'].insert(w, i)
++    q['kd'].balance()
++    return q
++
++
++def statur_gewichte(q, W):
++    # Gewichte der Quelle an den Stellen W: die STATUR_K naechsten Ecken der Quelle, nach Abstand gewichtet
++    G = np.empty((len(W), len(q['kn'])), dtype=np.float32)
++    for i, w in enumerate(W):
++        r = q['kd'].find_n(w, STATUR_K)
++        g = 1.0 / (np.array([x[2] for x in r]) + STATUR_EPS) ** 2
++        G[i] = (g[:, None] * q['G'][[x[1] for x in r]]).sum(0) / g.sum()
++    return G
++
++
++def statur_setzen(q, teile, WW, GL):
++    # teile: (Netz, erste Zeile, Zahl) in WW (Lage der Ecken) und GL (Gewichte je Knochen)
++    kn, A, B = q['kn'], q['A'], q['B']
++    rumpf = np.array([b.lower().startswith(('pelvis', 'spine')) for b in kn])
+     AB = B - A; L2 = np.maximum((AB * AB).sum(1), 1e-9)
+     for name, bw in STATUR.items():
+         f = np.array([statur_faktor(n, bw) for n in kn]) - 1.0
+@@ -559,23 +592,51 @@
+             m = w > 1e-4
+             if not m.any(): continue
+             t = np.clip(((WW[m] - A[j]) @ AB[j]) / L2[j], 0, 1)
+-            R = WW[m] - (A[j] + t[:, None] * AB[j])
+-            if rumpf[j]: R[:, 0] *= float(os.environ.get('STATUR_QUER', '0.6'))   # Berta 12.12.: Messprobe, Vorgabe unverändert 0,6
++            R = WW[m] - (A[j] + t[:, None] * AB[j])   # Vektor von der Knochenstrecke zur Ecke
++            if rumpf[j]: R[:, 0] *= STATUR_QUER
+             D[m] += w[m, None] * f[j] * R
+         for o, a0, n in teile:
+             if not o.data.shape_keys: o.shape_key_add(name='Basis', from_mix=False)
+             Mi = np.array(o.matrix_world.inverted())
+-            sk = o.shape_key_add(name='statur_' + name, from_mix=False)
++            sk = o.data.shape_keys.key_blocks.get('statur_' + name) or o.shape_key_add(name='statur_' + name, from_mix=False)
+             sk.data.foreach_set('co', ((WW[a0:a0 + n] + D[a0:a0 + n]) @ Mi[:3, :3].T + Mi[:3, 3]).ravel())
+-        print('STATUR', name, 'groesste Verschiebung %.1f cm' % (100 * float(np.linalg.norm(D, axis=1).max())))
++        gr = max(teile, key=lambda x: float(np.linalg.norm(D[x[1]:x[1] + x[2]], axis=1).max()) if x[2] else 0.0)
++        print('STATUR', name, 'groesste Verschiebung %.1f cm an %s,' % (100 * float(np.linalg.norm(D, axis=1).max()), gr[0].name), len(teile), 'Netze')
+ 
+ 
+-# Dora 13.12. (Probe Bindung, sokrates/dora-auftrag.md): BINDUNG=1 (Vorgabe im Zweig) rechnet die Statur nur am Koerper; die Kleidung
+-# folgt ihm ueber die Bindung an den Bezugskoerper (bindung.py), statt mit eigenem statur()-Aufruf. BINDUNG=0: alter Weg (Vergleich).
+-BINDUNG = os.environ.get('BINDUNG', '1') == '1'
+-# Gegenprobe Statur (Sokrates 13.12., 03:18): 1 = Kleidung behaelt ihre eigenen Staturformen (statur() an Koerper und Kleidung
+-# zusammen wie vorher), die Bindung traegt sie nur ueber das Volk
+-STATUR_EIGEN = os.environ.get('STATUR_EIGEN', '0') == '1'
++def statur_teile(q, netze):
++    # Netze, die nicht zur Quelle gehoeren (Kleidung, Umhang, Schrankteil): Gewichte der Quelle an ihrer Stelle
++    teile, WW, GL, a0 = [], [], [], 0
++    for o in netze:
++        W = KO._welt(o)
++        teile.append((o, a0, len(W))); a0 += len(W)
++        WW.append(W); GL.append(statur_gewichte(q, W))
++    if teile: statur_setzen(q, teile, np.concatenate(WW), np.concatenate(GL))
++
++
++def statur(arm, netze, quelle=None):
++    # Formschluessel je Statur an jedem Netz, aus EINER Quelle (Emil 13.12., sokrates/statur-auftrag.md): die Form ist eine Regel des
++    # Grundkoerpers im Raum. Je Ecke: quer zu den Knochen gestreckt (Abstand zur Knochenstrecke mal Faktor), im Rumpf in der Tiefe
++    # ganz, in der Breite zu 60 % (Masse sitzt an Brust und Bauch; die Arme haengen am selben Platz). Zu welchen Knochen eine Stelle
++    # gehoert, sagen allein die Hautgewichte der Quelle (quelle: Grundkoerper; None: alle Netze, Figur ohne Grundkoerper). Jedes andere
++    # Netz (Kleidung, Umhang, Schrankteil) liest diese Gewichte an seiner Stelle ab: Lagen an derselben Stelle bekommen dieselbe
++    # Streckung um denselben Knochen und bleiben uebereinander, gleich fuer Tracht und Schrankteil, je Volk am fertigen Volkskoerper.
++    netze = [o for o in netze if o.type == 'MESH']
++    qs = list(quelle) if quelle else netze
++    q = statur_quelle(arm, qs)
++    teile, a0 = [], 0
++    for o in qs:
++        n = len(o.data.vertices); teile.append((o, a0, n)); a0 += n
++    statur_setzen(q, teile, q['W'], q['G'])
++    statur_teile(q, [o for o in netze if o not in qs])
++    return q
++
++
++STATUR_VOLK = os.environ.get('STATUR_VOLK', '1') == '1'   # Probe Emil: Statur am fertigen Volkskoerper neu
++STATUR_QUER = 0.6   # Anteil der Statur quer am Rumpf
++STATUR_K = 16       # so viele naechste Ecken der Quelle geben einer Kleidecke die Gewichte
++STATUR_EPS = 0.005  # m: Abstand, unter dem die naechste Ecke der Quelle allein gilt
++BINDUNG = True
+ KOERPER_TEILE = ('Eye', 'Brow', 'Teeth', 'Tongue')   # zum Koerper, nicht zur Kleidung (Augen, Brauen)
+ 
+ 
+@@ -589,18 +650,6 @@
+     return 'regular' in n or 'superhero' in n or o.name.startswith('Leib_')
+ 
+ 
+-def statur_gebunden(arm, netze):
+-    import bindung as BD
+-    ms = [o for o in netze if o.type == 'MESH']
+-    koerper = [o for o in ms if ist_koerper_netz(o)]
+-    kleid = [o for o in ms if not ist_koerper_netz(o)]
+-    if STATUR_EIGEN: return statur(arm, ms)
+-    statur(arm, koerper)
+-    ref = [o for o in koerper if bezug(o)]
+-    if not kleid or not ref: return
+-    BD.Bindung(ref, kleid).anwenden(ref, formen_dazu=['statur_' + n for n in STATUR])
+-
+-
+ def schlank(objs, gross=1024):
+     # Godot liest nur das Farbbild (gebiet.gd male): Normalen-, Rauheits- und ORM-Bilder ab, Farbbilder hoechstens gross Punkte
+     # (Zauberer mit allen Bildern in voller Groesse 49 MB)
+@@ -671,7 +720,12 @@
+ def held3_tracht(figur, sex='m', liste='trachten.json'):
+     # Tracht aus held3.py und rig.py (FIGUR aus trachten.json, „held“: unser Held) in einem eigenen Ordner; Texturen und Karten aus OUT;
+     # sex w: dieselbe Tracht auf unserem Frauenkoerper (held3.py SEX); 475: liste leute.json fuer die Leute des Dorfs
+-    o = os.path.join(ZIEL, 'roh_%s_%s' % (figur, sex)); os.makedirs(o, exist_ok=True)
++    o = os.path.join(ZIEL, 'roh_%s_%s' % (figur, sex))
++    if os.environ.get('ROH_VON'):   # EMIL-PROBE (nicht committen): fertige Rohtracht eines anderen Stands uebernehmen (gepaarter Vergleich)
++        import shutil
++        if not os.path.isdir(o): shutil.copytree(os.path.join(os.environ['ROH_VON'], os.path.basename(o)), o, symlinks=True)
++        return o
++    os.makedirs(o, exist_ok=True)
+     if not os.path.exists(os.path.join(o, 'tex')): os.symlink(os.path.join(OUT, 'tex'), os.path.join(o, 'tex'))
+     env = dict(os.environ, OUT=o, FIGUR=figur, LEUTE=os.path.join(HIER, liste), SEX=sex)
+     # 376.1 Urteil Tracht (Chef 01.11., 20:2x: Farbstreifen durch den Umhang, Flecken in der Robe): rig.py baute auf 6000 Dreiecke fuer die
+@@ -764,7 +818,8 @@
+     sch = None
+     if held:   # 431h
+         netze, sch = schrank(arm, netze, k, g, json.load(open(os.path.join(env['OUT'], 'teile.json'))))
+-    statur_gebunden(arm, netze) if BINDUNG and held else statur(arm, netze)   # Dora 13.12.: Probe Bindung (nur der Held)
++    q = statur(arm, netze, grundkoerper(netze))
++    if held: statur_speichern(q, os.path.join(ZIEL, 'statur_HUMAN_%s.npz' % k))
+     schrank_fertig(netze, k, sch)
+     if held:   # Dora 13.12.: Probe Armschlitze im Umhang (SCHLITZ=1), an der fertigen Lage (wie gemessen), vor teil_ablegen (Schrank-Umhang gleich)
+         import umhang_schlitz as US
+@@ -1328,9 +1383,8 @@
+         info[kenn] = {'platz': platz, 'netze': namen}
+         print('SCHRANK', g, kenn, namen, sum(len(o.data.polygons) for o in ms), 'Flaechen')
+     leiber = leib(arm, g)
+-    if BINDUNG and STATUR_EIGEN: statur(arm, teile + leiber)
+-    bd = schrank_binden(arm, teile, g) if BINDUNG else None   # Dora 13.12.: Probe Bindung statt eigenem statur()
+-    if bd is None: statur(arm, teile + leiber)   # gleich geglaettet wie am Helden (Koerper und Kleidung gehen zusammen)
++    bd = schrank_binden(arm, teile, g)
++    statur_teile(statur_laden(os.path.join(ZIEL, 'statur_HUMAN_%s_%s.npz' % (SCHRANK_BEZUG, g))), teile)
+     dk = leib_deckung(leiber, teile, {kenn: v['netze'] for kenn, v in info.items()}, 'SCHRANK_' + g)
+     for kenn, v in info.items():
+         v['leib'] = sorted(set([lo for lo, ps in dk.items() if kenn in ps] + SCHRANK_DECKT.get(kenn, [])))
+@@ -1369,7 +1423,6 @@
+              for b in arm.data.bones if b.name in a.data.bones)
+     print('BINDUNG SCHRANK Bezug %s, Geruest weicht hoechstens %.2f mm ab' % (os.path.basename(p), 1000 * ab))
+     bd = BD.Bindung(ref, teile)
+-    bd.anwenden(ref, formen_dazu=[] if STATUR_EIGEN else ['statur_' + n for n in STATUR])
+     for o in objs: bpy.data.objects.remove(o)
+     return bd
+ 
+@@ -1384,6 +1437,7 @@
+         objs, a, _ = _bezug_laden(p)   # nur das Skelett des Volkes; der Koerper aus dem Bau des Volkes (gleiche Ecken wie der Bezug)
+         try:
+             bd.anwenden(BD.KoerperDatei(pb))
++            if STATUR_VOLK: statur_teile(statur_laden(os.path.join(ZIEL, 'statur_%s_%s_%s.npz' % (kv, SCHRANK_BEZUG, g))), teile)
+         except RuntimeError as x:
+             print('BINDUNG SCHRANK FEHLER', kv, g, x)
+             for o in objs: bpy.data.objects.remove(o)
+@@ -1435,7 +1489,8 @@
+     KO.toene_haut(haut, p, (1.0, 1.0, 1.0), 0.0, mat=lambda n: 'Regular' in n)   # glatt rasiert; Bart als Netz (haare.glb)
+     schluessel([haut, augen] + brauen if augen else [haut] + brauen, p, augen)
+     netze, sch = schrank(arm, netze, k, g)   # 431h
+-    statur_gebunden(arm, netze) if BINDUNG else statur(arm, netze)   # Dora 13.12.: Probe Bindung
++    q = statur(arm, netze, grundkoerper(netze))
++    statur_speichern(q, os.path.join(ZIEL, 'statur_HUMAN_%s.npz' % k))
+     schrank_fertig(netze, k, sch)
+     exportiere(os.path.join(ZIEL, 'held_%s.glb' % k), [arm] + netze)
+     return arm, netze
+--- tools/blender348/v3/held_voelker.py	2026-12-13 07:17:05.425285819 +0000
++++ /home/user/neu/tools/blender348/v3/held_voelker.py	2026-12-13 07:42:23.705340117 +0000
+@@ -241,7 +241,7 @@
+         for i, m in enumerate(o.data.materials):
+             if m and m.name in MENSCH_MAT:
+                 m2 = m.copy(); m2.name = m.name + '_Ork'; o.data.materials[i] = m2
+-    hk.statur(arm, neu)
++    if not hk.STATUR_VOLK: hk.statur(arm, neu)
+     sch = hk.SCHRANK_INFO.get(k)
+     if sch:
+         hk.unter_schluessel(leiber, netze, sch['teile'], sch['leib'])
+@@ -336,6 +336,10 @@
+     if volk == 'ork':
+         netze, alle, hb = _ork_koerper(arm, netze, alle, k, g, hk)
+     alle = [o for o in alle if o.name in bpy.data.objects]
++    if hk.STATUR_VOLK:   # Emil 13.12.: Statur am fertigen Volkskoerper aus derselben Regel, fuer jedes Volk gleich
++        ms = [o for o in alle if o.type == 'MESH' and o.vertex_groups]   # ohne die Hilfskugel der Kaufdatei (Icosphere, ohne Gewichte)
++        q = hk.statur(arm, ms, hk.grundkoerper(ms))
++        hk.statur_speichern(q, os.path.join(ziel, 'statur_%s_%s.npz' % (KENNUNG[volk], k)))
+     for o in alle:
+         mw = o.matrix_world.copy(); o.parent = arm; o.matrix_world = mw
+     name = 'held_%s_%s' % (KENNUNG[volk], k)
