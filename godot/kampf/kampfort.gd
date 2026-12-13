@@ -2022,8 +2022,6 @@ func _fx_biss(actor: Variant, target: Variant, am_koerper: bool, streif := false
 		var sp: Vector3 = af.schnauze_spitze(to_global(af.position + richt) - to_global(af.position)) if af.has_method("schnauze_spitze") else Vector3.INF
 		if sp != Vector3.INF:
 			ort = to_local(sp)
-		if OS.get_environment("DBGBLUT") != "":
-			print("DBGBLUT ", actor, ">", target, " kontakt ", kp, " spitze ", sp)
 		# Film 24 (zwei Prüfer: das Blut saß im Bild an der Schnauze des Wolfs, der gelbe Stern des Streifers las sich als Abwehr): das
 		# Blut spritzt vom Angreifer weg über den Gebissenen; Zähne schlagen keine Funken, der Streifer zeigt nur Blut
 		# Film 25 (zwei Prüfer: das Blut hing an der Schnauze, als der Held schon fiel; flache rote Scheiben): der Effekt des Bisses hängt
