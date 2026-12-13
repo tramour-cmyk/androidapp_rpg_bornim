@@ -4396,13 +4396,14 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# schnappt sichtbar seitlich ins Leere“): beißt ein Tier nach der Regel daneben, schwenkt sein Modell im Biss zur Seite, am Ziel
 	# vorbei (nach der Seite seines seitlichen Versatzes der Ebene, sonst weg vom nächsten Dritten); sein Punkt und Blick bleiben
 	var schnapp_grad := 0.0
+	var vorbei := false
 	if daneben and fehl_art == "daneben" and bite.has(nm) and ebene_wehr.size() >= 3 and String(ebene_wehr[2]) == "daneben" and von != Vector3.INF:
 		var g2 := rotation.y if is_nan(gier) else gier
 		var rechts := Vector3(cos(g2), 0.0, -sin(g2))
 		var seite := 0.0
 		var gerade := Vector3(sin(g2), 0.0, cos(g2)) * vor.dot(Vector3(sin(g2), 0.0, cos(g2)))
 		if (vor - gerade).length() > 0.02:
-			seite = signf((vor - gerade).dot(rechts))
+			vorbei = true     # geht schon nach der Ebene seitlich am Ziel vorbei: kein Schwenk dazu
 		elif kampfort != null and "figures" in kampfort:
 			var nah := INF
 			for o in kampfort.figures.values():
@@ -4414,7 +4415,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 					seite = -signf(d.dot(rechts))
 		if seite == 0.0:
 			seite = 1.0
-		schnapp_grad = seite * float((sturz_regel.get("daneben", {}) as Dictionary).get("schnapp_grad", 0.0))
+		if not vorbei:
+			schnapp_grad = seite * float((sturz_regel.get("daneben", {}) as Dictionary).get("schnapp_grad", 0.0))
 	var nm_a := nm
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
 	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
@@ -4428,7 +4430,13 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Blick der Ebene, hin und zurück
 	var gy := rotation.y if is_nan(gier) else gier
 	if schritte:
-		t_hin_s = float(_ebene_weg(von, gy, [von + vor], false, gy, [gy])[0])
+		# geht er nach der Ebene seitlich am Ziel vorbei („daneben“), schaut er wie bisher in Gehrichtung (wege_15894 „quer“: der
+		# Grabhund ging sonst 47° neben seinem Blick)
+		if vorbei:
+			var yv := atan2(vor.x, vor.z)
+			t_hin_s = float(_ebene_weg(von, yv, [von + vor], false, yv)[0])
+		else:
+			t_hin_s = float(_ebene_weg(von, gy, [von + vor], false, gy, [gy])[0])
 		auf += t_hin_s
 	_vor_hin_s = t_hin_s
 	tween.tween_callback(func() -> void:
@@ -4444,7 +4452,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			_schnappe_seitlich(schnapp_grad, maxf(auf - t_hin_s, 0.1)))
 	if schritte:
 		tween.tween_interval(bl)
-		bl += t_hin_s + float(_ebene_weg(von + vor, gy, [von], true, gy)[0])
+		bl += t_hin_s + float((_ebene_weg(von + vor, atan2(vor.x, vor.z), [von], true, atan2(vor.x, vor.z)) if vorbei else _ebene_weg(von + vor, gy, [von], true, gy))[0])
 	elif vor.length() > 0.02 and von != Vector3.INF:
 		var t_hin := clampf(auf, 0.1, bl)
 		var t_zur := maxf(bl - t_hin, VORSTOSS_ZURUECK_S)
@@ -4503,6 +4511,26 @@ func nimmt_zurueck(lands_ms: int, von: Vector3) -> void:
 	_neig_tw.tween_method(neig, 0.0, deg_to_rad(grad), hin).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_neig_tw.tween_interval(float(d.get("halt_s", 0.1)))
 	_neig_tw.tween_method(neig, deg_to_rad(grad), 0.0, float(d.get("zurueck_s", 0.3))).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## 438a Teil 2 (sturz_kampf_438a --nah: in der Trefferbewegung kippte der Held 15 cm in die Schnauze des Wolfs): wird ein Held
+## gebissen und fällt nicht, ruckt sein Modell beim Aufschlag ein Stück vom Beißer ([von], Welt) weg und kehrt zurück; sein Punkt bleibt
+func ruckt_vom_biss(lands_ms: int, von: Vector3) -> void:
+	var d: Dictionary = sturz_regel.get("biss_ruck", {})
+	var m := float(d.get("weg_m", 0.0))
+	if m <= 0.0 or model == null or von == Vector3.INF:
+		return
+	await get_tree().create_timer(lands_ms / 1000.0).timeout
+	if liegt_lage != "" or down or not is_instance_valid(model) or stoss_off != Vector3.ZERO:
+		return
+	var weg: Vector3 = (global_position - von) * Vector3(1, 0, 1)
+	if weg.length() < 0.01:
+		return
+	var lokal: Vector3 = global_transform.basis.orthonormalized().inverse() * weg.normalized() * m
+	_stoss_tw(lokal, float(d.get("hin_s", 0.1)))
+	await get_tree().create_timer(float(d.get("hin_s", 0.1)) + float(d.get("halt_s", 0.3))).timeout
+	if liegt_lage == "" and not down and is_instance_valid(model) and stoss_off.is_equal_approx(lokal):
+		_stoss_tw(Vector3.ZERO, float(d.get("zurueck_s", 0.3)))
 
 
 const VORSTOSS_ZURUECK_S := 0.25

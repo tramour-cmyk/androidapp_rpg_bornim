@@ -1779,6 +1779,9 @@ func _play_say(e: Dictionary) -> void:
 				figures[id].abwehr(lands, art, Vector3.INF, false, false, String(wt[0]), figures[actor].vorstoss_ab_ms)
 			if OS.get_environment("SCHAU_FEHL") != "" and target == id:
 				print("TREFFER %s -> %s: %d Schaden%s, Bild %d + %d ms" % [actor, id, was - e.hp[id], ", Streifer" if bool(e.get("streif", false)) else "", Engine.get_frames_drawn(), lands])
+			# Teil 2: beißt ein Tier einen Helden, ruckt der vom Beißer weg (sturz.json biss_ruck)
+			if target == id and across and figures.has(actor) and figures[id].fighter.monster == null and _ist_biss(actor, target, lunge_ms, fx):
+				figures[id].ruckt_vom_biss(lands, figures[actor].global_position)
 			figures[id].hurt(lands, e.hp[id] <= 0, (was - e.hp[id]) * 4 >= mx, art,
 					(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF)     # 2071: das Zittern nie zum Angreifer
 		elif target == id and _missed(e) and across and _fehl_art(actor) == "daneben":

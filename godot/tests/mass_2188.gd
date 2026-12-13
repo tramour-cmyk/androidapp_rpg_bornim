@@ -394,6 +394,9 @@ func _glieder(o) -> Array:
 		if i0 >= 0 and i1 >= 0:
 			out.append([sk.global_transform * sk.get_bone_global_pose(i0).origin, sk.global_transform * sk.get_bone_global_pose(i1).origin, float(c[2])])
 	return out
+const BISS_BAHN_BILDER := 8.0
+const GANG_BILDER := 4     # 438a Teil 2: so viele Bilder des Gangs zählen mit ihrer Schnauze zur Spitze des Bisses
+const BISS_BAHN_M := 0.25     # 438a Teil 2: so weit hinter der weitesten Stelle zählt die Schnauze eines Beißers noch zur Spitze
 const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]
 ## Waffe und Glieder von [o] in der jetzigen Haltung mit gesenkter Klinge; danach steht die Haltung wieder wie vorher
 func _tief(o, sk, lok: Callable, inv: Transform3D) -> Dictionary:
@@ -519,6 +522,58 @@ func _formj(art: String, o, halt: String) -> void:
 			if mv.z > weit + 0.02:
 				print("MAUL %s %s %.2f s: Kapseln bis %.2f, Netz bis %.2f (hoch %.2f)" % [key, hn, float(bahn[best][0]), weit, mv.z, mv.y])
 				spitze_roh = spitze_roh + [[mv, mv, 0.0]]
+		# 438a Teil 2 (Sokrates 13.12., 00:48: „Die Ebene misst den Biss am tiefsten Punkt der Bewegung“; sturz_kampf_438a --nah: die
+		# Schnauze des Wolfs stand 0,1 s vor dem Bild der weitesten Spitze 7 cm tiefer im Helden und 3 Bilder 16 cm im Schild): beim Biss
+		# eines Tiers zählt die Schnauze in allen Bildern der Bewegung, in denen sie höchstens BISS_BAHN_M hinter der weitesten Stelle
+		# liegt; so steht sie in keinem Bild tiefer im Ziel oder im Schild, als die Ebene rechnet
+		if o.fighter.monster != null and (o.bite.has(hn) or hn.to_lower().contains("biss")) and (o.hieb if hn == "Hieb" else []).is_empty():
+			var dazu := 0
+			var da := {}
+			for w in spitze_roh:
+				da[str(lok.call([w], Transform3D.IDENTITY))] = true
+			var nahe := []
+			for i in bahn.size():
+				if i == best:
+					continue
+				var wz := -INF
+				for w in bahn[i][1]:
+					wz = maxf(wz, maxf((w[0] as Vector3).z, (w[1] as Vector3).z) + float(w[2]))
+				if wz >= weit - BISS_BAHN_M:
+					nahe.append(i)
+			# höchstens BISS_BAHN_BILDER Bilder, gleichmäßig über die Bewegung (Rechenzeit der Ebene)
+			var schritt := maxi(1, ceili(float(nahe.size()) / BISS_BAHN_BILDER))
+			for ni in range(0, nahe.size(), schritt):
+				var i: int = nahe[ni]
+				for w in bahn[i][1]:
+					var k := str(lok.call([w], Transform3D.IDENTITY))
+					if not da.has(k):
+						da[k] = true
+						spitze_roh = spitze_roh + [w]
+						dazu += 1
+			# das Tier geht seinen Vorstoß in Schritten und beißt dann am Platz (figur.gd _ebene_angriff): auch die Schnauze im Gang
+			# zählt (Messung: am Ende des Hingehens stand sie 2 Bilder 8 cm im Körper und 17 cm im Schild)
+			var gang := 0
+			if o.anim.has_animation("Gehen"):
+				var invb := Transform3D(Basis(Vector3.UP, o.rotation.y - bw), o.global_position).affine_inverse()
+				var gl: float = o.anim.get_animation("Gehen").length
+				var skg = o._find(o.model, "Skeleton3D")
+				o.anim.play("Gehen", 0.0)
+				for gi in GANG_BILDER:
+					o.anim.seek(gl * gi / GANG_BILDER, true)
+					if skg:
+						skg.force_update_all_bone_transforms()
+					for c in o.kapseln():
+						var cn := String(c[3]).to_lower() if c.size() > 3 else ""
+						if not o.BISS_TEILE.any(func(x: String) -> bool: return cn.contains(x)):
+							continue
+						var w := [invb * (c[0] as Vector3), invb * (c[1] as Vector3), c[2]]
+						var k := str(lok.call([w], Transform3D.IDENTITY))
+						if not da.has(k):
+							da[k] = true
+							spitze_roh = spitze_roh + [w]
+							gang += 1
+				_halte(o, halt)
+			print("BISSBAHN %s %s: %d Kapseln aus anderen Bildern dazu, %d aus dem Gang" % [key, hn, dazu, gang])
 		if diag:
 			print("BAHN %s %s hieb %s pranke %s tempo %s beste %d" % [key, hn, str(o.hieb), str(o.pranke), str(o.tempo.get(hn, 1.0)), best])
 			for i in bahn.size():
