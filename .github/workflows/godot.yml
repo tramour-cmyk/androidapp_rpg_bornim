@@ -1156,8 +1156,8 @@ jobs:
           # (lavapipe), nach allen anderen Tests, damit der Prozessor frei ist; am Rechner blende kalt 236 s, warm 165 s, dunkel 11 s
           sudo apt-get install -y -qq mesa-vulkan-drivers xvfb > /dev/null 2>&1 || true
           export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
-          rm -rf ~/.cache/mesa_shader_cache; timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/blende_2085.gd -- --blende2085=kalt 2>&1 | grep -E "^BLENDE2085 kalt [a-z]+ |SCRIPT ERROR" | cut -c1-120   # 2085 kalt (Ablage des Treibers leer)
-          timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/blende_2085.gd -- --blende2085=warm 2>&1 | grep -E "^BLENDE2085 [A-ZÄÖÜ]|^BLENDE2085 [0-9]|SCRIPT ERROR"   # 2085: die ersten 3 Bilder nach der Blende kalt höchstens 1,5-fach warm
+          rm -rf ~/.cache/mesa_shader_cache; timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/blende_2085.gd -- --blende2085=kalt 2>&1 | grep -E "^BLENDE2085 kalt [a-z]+ |SCRIPT ERROR" | cut -c1-2000   # 2085 kalt (ganz, mit Pipeline-Zählern) (Ablage des Treibers leer)
+          timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/blende_2085.gd -- --blende2085=warm 2>&1 | grep -E "^BLENDE2085 [A-ZÄÖÜ]|^BLENDE2085 [0-9]|^BLENDE2085 warm kampf |SCRIPT ERROR" | cut -c1-2000   # 2085 (warm kampf ganz zum Vergleich): die ersten 3 Bilder nach der Blende kalt höchstens 1,5-fach warm
           timeout 900 xvfb-run -a ~/godot/godot --rendering-driver vulkan --rendering-method mobile --path . --resolution 540x1170 -s res://tests/dunkel_2127.gd 2>&1 | grep -E "^DUNKEL2127 ERGEBNIS|FEHLER|SCRIPT ERROR"   # 2127 dunkle Grundfarben bleiben unterscheidbar
           # 918: Ende; rot.txt geht mit den Bildern ins Artefakt (bornim-godot-bilder) und steht hier im Protokoll
           trap - ERR

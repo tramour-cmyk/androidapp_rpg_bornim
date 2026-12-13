@@ -94,11 +94,11 @@ func _jetzt() -> float:
 
 ## Wählt der Spieler gerade (kein Zug spielt, kein Ring, Hauptauswahl)? Dann der, der am Zug ist, sonst null
 func waehlender():
-	var k = _k()
-	var m = _m()
+	var k: Variant = _k()
+	var m: Variant = _m()
 	if not m.kerbe or m.gk == null or k.busy or k.playing or m.outcome != "ONGOING" or k.ring_open or k.tor != "" or ui.pick != "main":
 		return null
-	var f = m.current()
+	var f: Variant = m.current()
 	if f == null or f.side != "PARTY" or not f.standing() or m.pilot_next():
 		return null
 	var key := "%s:%d" % [f.id, int(m.gk.runde)]
@@ -181,7 +181,7 @@ func meldung(vor: Dictionary, e: Dictionary) -> void:
 	for id in neu:
 		var a: Array = (vor.get(id, {}) as Dictionary).get("m", [])
 		var b: Array = neu[id].get("m", [])
-		var fig = _k().figures.get(id)
+		var fig: Variant = _k().figures.get(id)
 		if fig == null:
 			continue
 		for i in mini(a.size(), b.size()):
@@ -216,7 +216,7 @@ func _klang(id: String) -> void:
 		return
 	if OS.get_environment("DBG9307") != "":
 		print("KLANG %s bei %.2f s" % [id, _jetzt() / 1000.0])
-	var klang = Engine.get_main_loop().root.get_node_or_null("Klang") if Engine.get_main_loop() is SceneTree else null
+	var klang: Variant = Engine.get_main_loop().root.get_node_or_null("Klang") if Engine.get_main_loop() is SceneTree else null
 	if klang != null:
 		klang.effekt(id, float(PEGEL.get(id, 0.7)))
 
@@ -233,7 +233,7 @@ func _glanz(fig, ab: float, stufe: int) -> void:
 func _waffe_meshes(fig) -> Array:
 	if fig == null or not is_instance_valid(fig) or fig.model == null:
 		return []
-	var w = fig.model.find_child("Waffe", true, false)
+	var w: Variant = fig.model.find_child("Waffe", true, false)
 	if w == null:
 		return []
 	return w.find_children("*", "MeshInstance3D", true, false)
@@ -243,7 +243,7 @@ func _waffe_meshes(fig) -> Array:
 
 ## Ort des Platzes [i] von [n] am Fußring von [fig]: zur Kamera hin, nebeneinander
 func _stein(fig, i: int, n: int) -> Vector3:
-	var k = _k()
+	var k: Variant = _k()
 	var r := (0.75 if Figur.vier(fig.fighter) else 0.55) + VOR_RING_M
 	var cam_l: Vector3 = k.to_local(k.cam.global_position) if k.cam != null else fig.position + Vector3(0, 0, 10)
 	var d := Vector3(cam_l.x - fig.position.x, 0.0, cam_l.z - fig.position.z)
@@ -257,8 +257,8 @@ var _holz: Array = []     # je Figur die Bildpunkte ihrer Plätze (die Goldlinie
 
 ## Je Bild aus kampf_ui._draw_overlay vor dem Bau der Ringe: Stand der Plätze, frische Schnitte (mit Klang), Glanz der Waffe
 func zeichnen(sr: Rect2) -> void:
-	var k = _k()
-	var m = _m()
+	var k: Variant = _k()
+	var m: Variant = _m()
 	_oben.clear()
 	_holz.clear()
 	holz_rects.clear()
