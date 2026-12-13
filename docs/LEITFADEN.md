@@ -62,7 +62,7 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 |---|---|---|
 | Kerben | im Spiel an, auf `main` (Chef 09.12., 12:14, `PROJEKTPLAN.md` 2.3) | `profile/Kampf.md`, `README.md` |
 | Kampfraum | Arena 14 × 10 m auf `main` (Chef 08.12.); Reihen nur für Start, Deckung und Wechsel (Chef 09.12., 17:09) | `profile/Kampf.md`, `README.md` |
-| Flucht | keine Flucht in der Sackgasse (mit Warnung) und vor dem Boss, sonst wählbar (Chef 08.12., 10:20) | `DESIGN-GEGNER.md` 8 |
+| Flucht | keine Flucht in der Sackgasse (mit Warnung) und vor dem Boss, sonst wählbar (Chef 08.12., 10:20) | `regeln/raum-flucht.md` R3, `DESIGN-GEGNER.md` 8 |
 | Testgeräte | A56 und Poco; Tablet nur ab und zu; Emulator raus (Chef 09.12., 11:04) | `DESIGN-LEITBILD.md` 12, `profile/Technik.md` |
 | Prüfer, Werkzeug nach `main` | kein Prüfer; nach `main` nach `CLAUDE.md` 8 und Abschnitt 2 hier | `profile/Technik.md`, `profile/Werkzeug.md` |
 | Meldewege | Telegram nur Bild, Ton, Film (Chef 09.12., 17:11) | `profile/Klang.md`; alte Firma in `alt/` |
@@ -88,6 +88,8 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 
 ## 8. Wo was steht
 
+**Regeln und Projektplan sind zwei Paar Schuhe** (Chef 13.12., 22:41: „offene Fragen, Widersprüche, wieder verschiedene Orte, wo was rumliegen kann. Leute, wir brauchen eine Projektliste, aber die Projektliste ist doch nicht die Regelfragen-Klärliste. Weil das eine ist das, was haben wir noch mit dem Spiel vor, was müssen wir tun, wie priorisieren wir das? Und das andere sind Regeln. Wie wir was berechnen, aber wie das Spiel funktioniert per se. Okay, aus meiner Sicht 2 Paar Schuhe, also haben Regelsachen auch nichts in der Projektliste verloren.“). Darum: Regeln stehen in `docs/regeln/`, offene Regelfragen in `docs/regeln/offen.md`, der Projektplan enthält keine Regeln. Wer prüft oder baut, schaut für eine Regel nur in `docs/regeln/` nach (dort auch bei Widerspruch zu `DESIGN-*`-Seiten: die Regelseite gilt).
+
 **Eine gültige Quelle je Regel** (Chef 13.12., 21:52 „2 ja“ auf Sokrates 21:50: „Ja zu einer gültigen Quelle je Regel? Deine gebilligten Regelseiten kämen dann aus „entwurf“ in einen eigenen Ordner „regeln“. Der Projektplan führt nur noch den Stand und verweist auf sie, und die DESIGN-Seiten tragen oben den Hinweis „Regel: siehe …“.“). Für die Arbeit an Stufe 2 gilt (Chef 13.12., 21:52 „1 ja“ auf Sokrates 21:50): „Übernommen wird nur dein Wortlaut mit Datum, alte Sätze werden als „ersetzt durch …“ markiert statt umformuliert.“
 
 | Datei | Inhalt |
@@ -95,7 +97,8 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 | `CLAUDE.md` | Sockel |
 | `docs/LEITFADEN.md` | diese Datei: wer entscheidet, wie gearbeitet wird |
 | `docs/regeln/` | gebilligte Regelseiten, die gültige Quelle je Regel: `regeln/raum-flucht.md` (Raum und Flucht), `regeln/2188-regelseite.md` (Regelseite der Ebene, hier seit 13.12. nach dem Merge von Ärgers Zweig; Chef 13.12., 21:52 „1 ja“ auf Sokrates 21:50) |
-| `docs/PROJEKTPLAN.md` | Stand, Abnahmeliste Kapitel 1, was offen ist; er soll nur noch den Stand führen und für Regeln auf `docs/regeln/` verweisen (Chef 13.12., 21:52; Umbau offen) |
+| `docs/PROJEKTPLAN.md` | was wir noch mit dem Spiel vorhaben, in welcher Reihenfolge, Stand und Abnahmeliste Kapitel 1; **keine Regeln**: wo eine Aufgabe an einer Regel hängt, steht ein Verweis auf die Regelseite (Chef 13.12., 21:52; 22:41; Umbau am 13.12., Rest in `docs/regeln/offen.md` B) |
+| `docs/regeln/offen.md` | offene Regelfragen und Widersprüche, nummeriert und mit Quelle; die einzige Stelle dafür, nicht der Projektplan |
 | `docs/DESIGN-LEITBILD.md` | wie das Spiel im Ganzen sein soll; gilt bei Widerspruch |
 | `docs/DESIGN-STIL.md` | Bild, Klang, Oberfläche, Signatur |
 | `docs/DESIGN-ABNAHME.md` | Vor jeder Vorlage, Ort fertig, Prüfpunkte G |

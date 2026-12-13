@@ -40,7 +40,7 @@ Stand 08.12., 10:10, Sitzung „Raum und Flucht“. **Gebilligt (Chef 08.12., 10
 
 **Was es bringt** (Gegnerweg je Zug ohne Kerben, Ausgabe Teil 3): 3,5 m zurück kosten den Langsamen (2,1 m je Zug) 1,7 Züge, den Normalen (4,2 m) 0,8 Züge, den Schnellen (6,3 m) 0,6 Züge. Gegen Wölfe kauft Zurückweichen also keinen ganzen Zug; gegen Wiedergänger und Säureschnecke höchstens zwei, dann steht der Held am Rand. Der Rand begrenzt das endlose Abstandhalten, das AKTIONSPUNKTE 389 mit „weit ist die letzte Stufe“ lösen wollte.
 
-**Tempo** (Maß: Runde Wolfsrudel höchstens 14,6 s, Held je Handlung höchstens 2,4 s; DESIGN-KAMPF 38, F9): Rückwärts geht der Held mit 1,31 m/s (UAL2 Walk_Bwd mit Wurzelweg) bis 1,5 m/s (Zurück mit Schild); beide Werte Stand 08.12. (damals `skripte/heldfigur.gd` 1835, `kampf/figur.gd` 4311–4316), am 13.12. nicht nachgemessen.
+**Tempo** (Maß: Runde Wolfsrudel höchstens 14,6 s, Held je Handlung höchstens 2,4 s; DESIGN-KAMPF 38, F9) *(Maß ersetzt: F9 ist gestrichen, `DESIGN-KAMPF.md` Z. 40; Chef 09.12., 19:22: „Kampftempo ist Spielgefühl, darüber entscheidet der Chef“)*: Rückwärts geht der Held mit 1,31 m/s (UAL2 Walk_Bwd mit Wurzelweg) bis 1,5 m/s (Zurück mit Schild); beide Werte Stand 08.12. (damals `skripte/heldfigur.gd` 1835, `kampf/figur.gd` 4311–4316), am 13.12. nicht nachgemessen.
 
 | Weg rückwärts | Zeit |
 |---|---|
@@ -49,7 +49,7 @@ Stand 08.12., 10:10, Sitzung „Raum und Flucht“. **Gebilligt (Chef 08.12., 10
 | 5 Schritte, 3,5 m (ganzer Platz) | 2,3–2,7 s |
 | 6 Schritte, 4,2 m (ganzer Zug ohne Kerben) | 2,8–3,2 s |
 
-Folge: Zurückweichen über 3 Schritte plus Schuss passt nicht in 2,4 s. Gegen Wölfe (Maß F9) lohnt Zurückweichen kaum (oben), der Takt der Wolfsrunde bleibt also meist unberührt; die Zeit fällt gegen Langsame an, wo es kein Sollbild gibt. Flucht vorwärts: 3,5 m gehend 1,6 s, rennend 0,8 s (`werte.json` `gang_je_art` Held 2,13 / 4,27 m/s).
+Folge: Zurückweichen über 3 Schritte plus Schuss passt nicht in 2,4 s. Gegen Wölfe (Maß F9 *ersetzt: gestrichen, Chef 09.12., 19:22, siehe Tempo oben*) lohnt Zurückweichen kaum (oben), der Takt der Wolfsrunde bleibt also meist unberührt; die Zeit fällt gegen Langsame an, wo es kein Sollbild gibt. Flucht vorwärts: 3,5 m gehend 1,6 s, rennend 0,8 s (`werte.json` `gang_je_art` Held 2,13 / 4,27 m/s).
 
 ## 2. Regeln (gebilligt Chef 08.12., 10:20)
 
@@ -73,7 +73,7 @@ Folge: Zurückweichen über 3 Schritte plus Schuss passt nicht in 2,4 s. Gegen W
 
 ## 3. Fragen an den Chef (beantwortet 10:20, Wortlaut oben)
 
-1. **Wie weit weicht der Held zurück, solange es keine Draufsicht gibt (bis Schritt 4)?** A: ein Tipp „Zurückweichen“ geht den freien Weg (normal 3 Schritte, 2,1 m; schnell 6; langsam 0), danach ein Tun im selben Zug. B: ganzer Weg des Zugs (6/9/3 ohne Kerben), dann ist der Zug vorbei. **Rat A.** Spieler: ein Tipp, dann schießen oder zaubern, wie Chef 12:28. Taktik: Abstand kostet Weg, Rüstung (langsam) macht das Zurückweichen unmöglich, eine echte Wahl. Aufwand: gleich. Tempo: 1,4–1,6 s rückwärts, das Tun danach geht über die 2,4 s (F9), gegen Wölfe aber selten gewählt.
+1. **Wie weit weicht der Held zurück, solange es keine Draufsicht gibt (bis Schritt 4)?** A: ein Tipp „Zurückweichen“ geht den freien Weg (normal 3 Schritte, 2,1 m; schnell 6; langsam 0), danach ein Tun im selben Zug. B: ganzer Weg des Zugs (6/9/3 ohne Kerben), dann ist der Zug vorbei. **Rat A.** Spieler: ein Tipp, dann schießen oder zaubern, wie Chef 12:28. Taktik: Abstand kostet Weg, Rüstung (langsam) macht das Zurückweichen unmöglich, eine echte Wahl. Aufwand: gleich. Tempo: 1,4–1,6 s rückwärts, das Tun danach geht über die 2,4 s (F9 *ersetzt: gestrichen, Chef 09.12., 19:22, siehe Tempo*), gegen Wölfe aber selten gewählt.
 2. **Der Söldner steht genau hinter dem Held** (y 0,35 beide, 1,9 m; `werte.json` 374). Gerade zurück geht nur 1 Schritt. A: der Held weicht um ihn herum (Winkel bis ±80° wie beim Ausweichen, `ebene.gd` 13), Rechnung 6–7 Schritte. B: der hintere Startpunkt rückt seitlich (Zahl in `werte.json`). **Rat A.** Keine neue Regel (Regelseite 2188 Abschnitt 5: Herumgehen erlaubt), kein neuer Startplatz, den Tests wie `arena_15892` und `abstand_567` erst wieder lernen müssten. Aufwand klein.
 3. **Flucht des Helden mit Weg?** Heute nur die Probe (Befund oben). Vorschlag: wie bei Gegnern auf kürzestem freiem Weg zum Ausgang, ohne Schrittgrenze (Regelseite 2188 Abschnitt 5); Probe wie heute vorher; misslingt sie, bleibt er stehen, der Zug ist weg. **Rat ja, aber als eigener Punkt nach Schritt 2**, nicht in Schritt 2. Spieler: er sieht den Held wirklich gehen. Taktik: erst so wirkt die Sackgasse. Aufwand: mittel (Bild spielt den Weg, Kampfende danach).
 4. **Sackgasse:** Gilt Einkreisen durch Feinde als Sackgasse (dann keine Flucht, heute geht sie)? Und kommt Prüfung samt Warnung erst mit Schritt 3 und 4, nicht in Schritt 2? **Rat ja zu beidem.** Durch Feinde kein Weg ist schon Regel; ein Eingekreister, der doch entkommt, widerspricht dem Bild. Vor Schritt 3 gibt es keine Ausgänge, die Warnung bräuchte die Draufsicht.
