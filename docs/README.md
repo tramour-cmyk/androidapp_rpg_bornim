@@ -47,7 +47,7 @@ Arbeitslisten; du musst sie nicht lesen.
 
 - [Vorgänge](LISTE-VORGAENGE.md): die alte Liste aller Aufgaben bis 06.12., erledigte im [Archiv](LISTE-VORGAENGE-ARCHIV.md); eingefroren, Nummern werden noch zitiert.
 - [Muster einer Vorlage](chefsache/MUSTER.md): so muss eine Datei in der Chefsache aufgebaut sein.
-- [Checkliste MARS](LISTE-MARS.md): was im Kampfsystem (MARS) schon geht und was noch fehlt.
+- [Checkliste MARS](alt/LISTE-MARS.md): was im Kampfsystem (MARS) schon geht und was noch fehlt. *Ersetzt: Stand 13.11., seit 13.12. in `alt/`; den Stand führt der Projektplan 2.3 (Chef 13.12., 21:52).*
 - [Umzug nach Godot](LISTE-UMZUG-348.md): Regeln für den Neubau des Spiels in Godot, dem neuen Spielbaukasten; die Fassung bis 10.11. liegt in [alt/](alt/LISTE-UMZUG-348.md).
 - [Abgleich alt](LISTE-ABGLEICH-ALT.md): was die alte Handy-Fassung je Ort und Figur hatte, damit im Neubau nichts verloren geht.
 - [Abgleich Oberfläche](LISTE-ABGLEICH-OBERFLAECHE.md): jeder Schirm und jede Bedienung alt gegen Godot, je Lücke ein Vorgang 785.n (785).

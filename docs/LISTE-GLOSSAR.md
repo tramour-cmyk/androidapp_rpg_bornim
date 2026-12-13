@@ -85,8 +85,8 @@ Alte Firma bis 06.12., abgeschaltet (Chef 06.12., 15:09); Dateien in `alt/`.
 | **Gebietskarte** | Karte unter freiem Himmel (Dorf, Wald) | Landkarte → Grundriss | – | `CLAUDE.md` „Begriffe“ |
 | **Grundriss** | Karte hinter einem Eingang (Haus, Höhle) | Gebietskarte → Ebene | – | `CLAUDE.md` „Begriffe“ |
 | **Ebene** | übereinanderliegende Teile eines Grundrisses | Grundriss | Stockwerk; nie für Kartenstufen | `CLAUDE.md` „Begriffe“ |
-| **MARS** | unser Kampfsystem; nach dem römischen Kriegsgott, zugleich **M**eisterschaft, **A**bsicht, **R**eaktion, **S**tellung (EN Mastery, Aim, Reaction, Stance) | – → Kampfort | – | `LISTE-MARS.md`, Vorgangsarchiv 761 |
-| **Kampfort** | wo gekämpft wird; was der Spieler sieht (Wald, Höhle) | MARS | Bühne | `LISTE-MARS.md`, `CLAUDE.md` „Begriffe“ |
+| **MARS** | unser Kampfsystem; nach dem römischen Kriegsgott, zugleich **M**eisterschaft, **A**bsicht, **R**eaktion, **S**tellung (EN Mastery, Aim, Reaction, Stance) | – → Kampfort | – | `alt/LISTE-MARS.md`, Vorgangsarchiv 761 |
+| **Kampfort** | wo gekämpft wird; was der Spieler sieht (Wald, Höhle) | MARS | Bühne | `alt/LISTE-MARS.md`, `CLAUDE.md` „Begriffe“ |
 | **Kerbe** | was der Spieler im Zug tut, drei je Zug, „drei leere Plätze zu deinen Füßen wie an einem Kerbholz“; Schlag, Schuss, Zauber, Trank schlagen je eine, Übriges wartet auf den Gegner; im Spiel an (Chef 09.12., 12:14) | MARS → Großer Schlag | Glut, Aktionspunkt | `DESIGN-GLUT.md` (1260 D), `texte.json` |
 | **Arena** | unsichtbare flache Ebene unter dem Kampfort: jede Figur mit Punkt, Umriss, Reichweite, frei in X und Y ohne Felder (Millimeterpapier); dort entscheiden die Regeln; 14 × 10 m, auf `main` (Chef 08.12.) | MARS → Stellung, Beinarbeit, Ebene (Kampf) | Blatt, Schachbrett, Brett (= Aushangbrett) | `DESIGN-GEGNER.md` 1 (Chef 17.11., 23:44) |
 | **Ebene (Kampf)** | ungeprüft: die Rechnung der Arena, die allein entscheidet; je Figur Punkt, Blick, Form, Angriffe, dazu Rand und Hindernisse; das Bild (3D) liest nur ab. Nicht dasselbe wie „Ebene“ eines Grundrisses | Arena | – | `godot/regeln/ebene.gd` (2188.2), `PROJEKTPLAN.md` 2.3 |
@@ -95,6 +95,10 @@ Alte Firma bis 06.12., abgeschaltet (Chef 06.12., 15:09); Dateien in `alt/`.
 | **Ring** | der Kreis um einen Schlag, Schuss oder Zauber, den der Spieler im rechten Moment trifft; nur „perfekt“ zählt; Ring der Abwehr bei jedem großen Schlag der Gegner (1048 A, D) | Kerbe | – | `DESIGN-GLUT.md`, `DESIGN-KAMPF.md` |
 | **Flucht** | den Kampf verlassen; gelingt nicht sicher, kostet alle übrigen Kerben; nicht in der Sackgasse (mit Warnung) und nicht vor dem Boss (Chef 08.12., 10:20) | MARS → Sackgasse | – | `DESIGN-GEGNER.md` 8, `profile/Kampf.md` |
 | **Sackgasse** | Stellung, aus der keine Flucht geht; das Spiel warnt vor dem Bestätigen (Chef 07.12.) | Flucht | – | `PROJEKTPLAN.md` 2.3, `regeln/raum-flucht.md` |
+| **Ausgang** | markierter Teil des Randes in der Arena; fliehen heißt, einen Ausgang zu erreichen; ohne vermessenen Rand ist das Rechteck 14 × 10 ganz Ausgang | Flucht | – | `regeln/raum-flucht.md` R4 (Chef 08.12., 10:20) |
+| **Zurückweichen** | der Held oder ein Gefährte geht im eigenen Zug frei nach hinten, Blick zum nächsten Feind; danach darf er im selben Zug handeln | Stellung | – | `regeln/raum-flucht.md` R1 (Chef 08.12., 10:20) |
+| **Freischlag** | offen, nicht gebaut: freier Schlag gegen eine Figur, die direkt vorbeiflieht; gilt für beide Seiten | Flucht | – | `PROJEKTPLAN.md` 2.3 (5a) (Chef 13.12., 16:39) |
+| **Fehlangriff** | ein Angriff, der nicht trifft, zeigt immer Abwehr (Schild oder Waffe) oder Ausweichen; ein bloßes „daneben“ gibt es nicht | MARS | daneben | `PROJEKTPLAN.md` 2.3 Punkt (10), `DESIGN-KAMPF.md` F10 (bestätigt Chef 13.12., 12:20) |
 | **Deckung** | ungeprüft: ein Hindernis in der Ebene, das Schüsse abhält; Reihen gibt es noch für Start, Deckung und Wechsel (Chef 09.12., 17:09); „Deckung und Schussbahn“ ist Schritt 5 in 2.3 | Ebene (Kampf) | – | `godot/regeln/ebene.gd`, `PROJEKTPLAN.md` 2.3 |
 | **Tempo** | Einstellung im Menü Kampf: Ruhig, Normal, Schnell (Sehr schnell nur im Testmodus); Kampftempo ist Spielgefühl und Chefsache (Chef 09.12., 19:22) | – | Kampftakt | `godot/skripte/menue.gd`, `bedienung.gd` |
 | **Pfad** | Spezialisierung des Helden beim Lehrmeister, je Gruppe zwei oder drei (etwa Wächter, Assassine, Magier); bringt neue Fähigkeiten, keine großen Zahlenaufschläge; Wechsel beim Lehrmeister | BRS → Gruppe | – | `DESIGN-BRS.md` 5 |
@@ -103,14 +107,14 @@ Alte Firma bis 06.12., abgeschaltet (Chef 06.12., 15:09); Dateien in `alt/`.
 | **Sicht** | Abstände misst immer die Figur, die am Zug ist; für den Helden „mittel“ kann für den Wolf „nah“ sein | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
 | **nah** | mein Nahangriff reicht | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
 | **mittel** | Weg und Schlag gehen noch in diesem Zug; nur ein Abstand, keine Waffenlänge | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
-| **fern** | alles über mittel; Bogen und Zauber wirken bis zu ihrer Schussweite; fliehen heißt, den Rand der Arena erreichen | Stellung | weit (als Abstand) | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
+| **fern** | alles über mittel; Bogen und Zauber wirken bis zu ihrer Schussweite; fliehen heißt, den Rand der Arena erreichen *(ersetzt durch R4: einen Ausgang erreichen, Chef 08.12., 10:20)* | Stellung | weit (als Abstand) | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
 | **gebunden** | Zustand statt Abstand: Griff, Netz, festgesaugter Egel, Liegen; kein Weg, bis man sich löst | Stellung | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
 | **Schritt** | Einheit des Wegs im Kampf, feste Länge; das Wort „Feld“ fällt im Kampf weg | Arena | – | `DESIGN-GEGNER.md` 1 (Chef 01.12., 11:42) |
 | **Waffenlänge** | kurz, normal, lang | MARS | mittel (als Waffenlänge) | `DESIGN-KAMPF.md` 930 Regel 6 (Chef 01.12., 11:42) |
 | **Taumeln** | ein Gegner hat seit seiner Ansage ein Fünftel seines Lebens verloren; sein angesagter großer Schlag geht ins Leere (Brechen). Nicht dasselbe: der Taumel nach perfektem Ring (Baustein 2) und das Zurücktaumeln durch Schildstoß oder Wuchtschlag (930 Regel 5), beides Verlauf | MARS | – | `DESIGN-GLUT.md` 19 (1352a A; Sokrates 2166) |
 | **Beinarbeit** | wie eine Figur zu ihrer Stellung kommt und das in 3D zeigt: vorwärts, rückwärts, Seitschritt, vorbeigehen | Arena | – | `DESIGN-GEGNER.md` 5 |
 | **Denkweise** | warum ein Gegner so handelt: Instinkt, List, Stur, Plan | MARS | – | `DESIGN-GEGNER.md` 2 |
-| **Aufstellung** | wer zu Kampfbeginn vorn und hinten steht, wer mit wem tauscht | MARS | Stellung | `LISTE-MARS.md` |
+| **Aufstellung** | wer zu Kampfbeginn vorn und hinten steht, wer mit wem tauscht | MARS | Stellung | `alt/LISTE-MARS.md` |
 | **Gefährte**, **Söldner** | Menschen an der Seite des Helden; andere, die mitgehen: **Begleiter** | – | – | `CLAUDE.md` „Begriffe“ |
 | **Hauptmenü** | erster Schirm mit Auswahl | – | Titelbild | `CLAUDE.md` „Begriffe“ (292) |
 | **BRS** | Bornimer Rollenspielsystem, unsere Regeln | – → Glossar des Spielsystems | – | `DESIGN-BRS.md` |
@@ -128,7 +132,7 @@ Alte Firma bis 06.12., abgeschaltet (Chef 06.12., 15:09); Dateien in `alt/`.
 | D<n> | Befund von Diogenes (D85.1 = Lauf 85, Befund 1) | `PRUEFBERICHT.md` |
 | E, G, Q, B, M | Hauptthemen Entwicklung, Gestaltung, Qualität, Betrieb, Markt | `tools/bereiche.py` |
 | M, K, M? | Muss, Kür, offen (Perikles entscheidet) | `LISTE-VORGAENGE.md` (Kopf) |
-| MARS | unser Kampfsystem; nach dem römischen Kriegsgott, zugleich Meisterschaft, Absicht, Reaktion, Stellung | `LISTE-MARS.md`, Vorgangsarchiv 761 |
+| MARS | unser Kampfsystem; nach dem römischen Kriegsgott, zugleich Meisterschaft, Absicht, Reaktion, Stellung | `alt/LISTE-MARS.md`, Vorgangsarchiv 761 |
 | QS, QM | Qualitätssicherung (Builds, Prüflisten), Qualitätsmessung (Prüfläufe, Kennzahlen) | `FIRMA.md` |
 | SRD | System Reference Document 5.1 (CC BY 4.0), wird ersetzt | `CLAUDE.md` |
 | tN, tN.k | Test des Chefs an Build N, Punkt k | `LISTE-BAUEN-TESTEN.md` |

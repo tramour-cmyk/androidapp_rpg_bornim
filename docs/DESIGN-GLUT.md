@@ -1,8 +1,10 @@
 # Kerbensystem: Kampfregeln zum Bauen (930)
 
+**Regel: siehe** `docs/regeln/raum-flucht.md` (Raum und Flucht) und die Regelseite der Ebene `docs/entwurf/2188-regelseite.md` (kommt nach `docs/regeln/`). Wo eine Regelseite dasselbe regelt, gilt die Regelseite (Chef 13.12., 21:52 „2 ja“, `docs/LEITFADEN.md` 8).
+
 **Gespräch Chef 01.12.:** Bewegung, 26 Funde, Abstände (entschieden 11:42) in `docs/gespraeche/2026-12-01-kampfregeln.md`.
 
-Sokrates, 14.11., 20:12. Ein Regelwerk für Jerry, Tom, Homer und Diogenes: was gebaut wird, in welcher Reihenfolge, woran man es prüft. Der Gesprächsverlauf mit dem Chef, die Vorbilder, beide Rechnungen und alle verworfenen Wege stehen in [Aktionspunkte](DESIGN-AKTIONSPUNKTE.md); was hier steht, ersetzt die Regelseite 930 in [Kampf](DESIGN-KAMPF.md) („Entwurf zur Entscheidung: Handgemenge und Abstand“). **Stand 16.11.:** Bau Stufe 0 bis 2 entschieden (930 A, 14.11., 20:19) und gebaut (930.5, 930.6, 1266), ab Build 291, auf `main`, im Spiel ausgeschaltet (`kerbe.an` aus, nur in den Proben an; Sokrates 2166); einzeln entschieden 1260 D (Name), 1288a A (Verstreichen), 1288b A (Lesen spürbar), alles im Vorgangsarchiv. Die übrigen Zahlen und Regeln hier sind Entwurf, bis der Chef sie am Spiel beurteilt.
+Sokrates, 14.11., 20:12. Ein Regelwerk für Jerry, Tom, Homer und Diogenes: was gebaut wird, in welcher Reihenfolge, woran man es prüft. Der Gesprächsverlauf mit dem Chef, die Vorbilder, beide Rechnungen und alle verworfenen Wege stehen in [Aktionspunkte](DESIGN-AKTIONSPUNKTE.md); was hier steht, ersetzt die Regelseite 930 in [Kampf](DESIGN-KAMPF.md) („Entwurf zur Entscheidung: Handgemenge und Abstand“). **Stand 16.11.:** Bau Stufe 0 bis 2 entschieden (930 A, 14.11., 20:19) und gebaut (930.5, 930.6, 1266), ab Build 291, auf `main`, im Spiel ausgeschaltet (`kerbe.an` aus, nur in den Proben an; Sokrates 2166) *(ersetzt: Kerben sind im ganzen Spiel an seit Testbuild 313, abgenommen Chef 09.12., 12:14 („… Fertig;-)“, `PROJEKTPLAN.md` 2.3 „Kerben am Gerät“))*; einzeln entschieden 1260 D (Name), 1288a A (Verstreichen), 1288b A (Lesen spürbar), alles im Vorgangsarchiv. Die übrigen Zahlen und Regeln hier sind Entwurf, bis der Chef sie am Spiel beurteilt.
 
 Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Planen, Antworten“ gefällt (10:20); Ansage nicht immer mit Ziel, gekoppelt an Werte (11:18). **Name 1260 D** (15.11., 10:07): die Punkte heißen **Kerbe / Notch** (im Entwurf „Glut“); ungeschlagene Kerben **verstreichen** / Lapse (Homer 1265). Dateinamen (`DESIGN-GLUT.md`, `glut2.py`, Code `glut`) bleiben, bis Jerry den Code umbenennt (1266). Im Handbuch nie „Aktionspunkte“ (Chef 14.11., 22:49).
 
@@ -43,7 +45,7 @@ Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Plan
 1. **Drei Kerben je Zug.** Nie weniger als 1: Umreißen und Netz nehmen je 1, stapeln aber nicht darunter. Betäubt: Zug fällt aus wie heute.
 2. **Freier Schritt nach Tempo**, einmal je Zug: schnell 6 Schritte, normal 3, langsam 0 (Tempo aus Gewandtheit und Last, `DESIGN-BRS.md`); je Kerbe 3 weitere Schritte; ein Schritt 0,7 m (Chef 01.12., 11:42; Zahlen 2188 Regelseite, Chef 02.12., 13:14; vorher 2/1/0 und 1 Kerbe je Schritt aus der Zeit der Felder).
 3. **Lösen** aus nah kostet 1 und gibt keinen neuen freien Schritt; ein noch nicht genutzter darf danach gegangen werden. Ein schneller naher Gegner setzt nach (Schlag mit Ring), außer die Haltung ist Wehr.
-4. **Abstand:** nah, mittel, fern (`DESIGN-GEGNER.md` 1); ein Kampf beginnt auf Abstand, beim Überfall nah, nach Schleichen wählt der Held (930 Regel 8). Fliehen heißt, den Rand der Arena erreichen (Chef 01.12., 11:42).
+4. **Abstand:** nah, mittel, fern (`DESIGN-GEGNER.md` 1); ein Kampf beginnt auf Abstand, beim Überfall nah, nach Schleichen wählt der Held (930 Regel 8). Fliehen heißt, den Rand der Arena erreichen (Chef 01.12., 11:42). *Ersetzt durch R4: „Fliehen heißt, einen Ausgang zu erreichen.“ (Chef 08.12., 10:20: „R1–R5 so“; `docs/regeln/raum-flucht.md`).*
 5. **Platztausch** in der eigenen Reihe kostet den freien Schritt (wie heute der Wechsel); nur mit Grund, nacheinander (Chef 01.12., 11:12, Punkt 4).
 6. **Ein Tun je Zug für 1 Kerbe.** Schwere Handlungen kosten 2 (Tun mit festem Vertiefen, ohne dessen Schadensplus): Glutstrahlen, Flammenfächer, Glutkugel, Wuchtschlag, Schädelstoß, Durchschlag, Zwei auf einmal, Schildstoß.
 7. **Übrige Kerben frei teilen:**
@@ -133,6 +135,8 @@ Nach 1260 D (15.11.): Kerbholz statt Feuer, damit die Punkte sich von Glutkugel,
 
 ## 10. Bauplan
 
+*Stand: Kerben sind im ganzen Spiel an seit Testbuild 313, abgenommen Chef 09.12., 12:14 („… Fertig;-)“, `PROJEKTPLAN.md` 2.3 „Kerben am Gerät“); der Schalter steht an (`tools/sim444/werte.json` „kerbe“ „an“: true).*
+
 Je Stufe ein Prüfpunkt; die nächste beginnt erst, wenn der vorige geprüft ist. Kosten nach dem, was ähnliche Vorgänge gekostet haben (709.1 Bisse 75 $, 1072 Laufwege 30 $, 930.3 Rechnung 9 $); Schätzung, keine Zusage.
 
 | Stufe | Was | Wer | Prüfpunkt | Kosten |
@@ -149,6 +153,8 @@ Je Stufe ein Prüfpunkt; die nächste beginnt erst, wenn der vorige geprüft ist
 
 ## 11. Schnittstellen im Code (heute, auf `main`)
 
+*Stand 16.11.; Zeilennummern nicht nachgeprüft.*
+
 - Ansage: `regeln/mars.gd` 239–264 `_intent(id, de, en, kind, extra, strong, ring, breakable, effect, break_any)`; 17 Ansagen. Neu: Felder `glut` (Kerben, Name im Code bis 1266), `lauert`, `taeuscht`, Stufe je Betrachter.
 - Zeichnung der Ansage: `kampf/kampf_ui.gd` 2333–2540 `_draw_intents` (Chip, Zeichen, Goldkreis für Ring, WARN-Rand); Erklärung bei langem Drücken 1206–1245, Texte `kampf/marstips.gd`.
 - Ring: `kampf/kampfort.gd` 59–61 (`RING_MS` 1100, `PERFECT_MS` 90, `GOOD_MS` 260), `tap()` 1117–1121, `_answer_ring` 1124–1133; gezeichnet `kampf_ui.gd` 1462–1485. Wehr: langsamer Ring = größeres Fenster, Zahl in Stufe 0.
@@ -159,7 +165,7 @@ Je Stufe ein Prüfpunkt; die nächste beginnt erst, wenn der vorige geprüft ist
 
 ## 12. Offen beim Chef
 
-1. **Los für Stufe 0 bis 2** (Rechnung, Regelkern hinter Schalter, Film der Bedienung), danach Gespräch über den Film, bevor 3 bis 6 beginnen.
+1. **Los für Stufe 0 bis 2** (Rechnung, Regelkern hinter Schalter, Film der Bedienung), danach Gespräch über den Film, bevor 3 bis 6 beginnen. *Stand: Kerben sind im ganzen Spiel an seit Testbuild 313, abgenommen Chef 09.12., 12:14 („… Fertig;-)“, `PROJEKTPLAN.md` 2.3 „Kerben am Gerät“).*
 2. Zahlen sind Vorschläge (Vertiefen 25 %, halbe Antworten, höchstens zwei große Schläge je Runde; Sokrates 2166); sie kommen aus Stufe 0 und am Ende aus seinem Test.
 3. Goldkerbe ab Heldenstufe 4 und nur einmal je Kampf.
 4. **Aus 930.5 fürs Gespräch nach dem Film** (Prüfung Sokrates 14.11., 20:45, nachgerechnet, gleiche Zahlen): Kräutersammler gegen Skelett fällt von 76 auf 39 Siege je 100 (Dolch sticht, Skelett halbiert Stich; dazu gibt Fassung 2 den Ring nur noch auf großen Schlägen, 1048 A); Wolf mit Späher für schwache Herkünfte zu hart (Kräutersammler 42, eine Stufe darunter 4). Beides Balance, nicht Regelkern; Zahlen kommen in `werte.json`, damit sie ohne Umbau zu ändern sind.
@@ -168,7 +174,7 @@ Je Stufe ein Prüfpunkt; die nächste beginnt erst, wenn der vorige geprüft ist
    - **Wirkung:** Sieg unverändert (Stufe gleich 95 je 100, eine Stufe darunter 84), Runden +0,1 bzw. +0,3; Vertiefen je Kampf 8,7 → 6,2; leer: Kräutersammler 1–3,5 Züge je Kampf, Wachsoldat 0,2–1,8 (Geübte und Zähe halten länger, wie gewollt). Dominanz: „immer vertiefen“ vorn in 11 von 96 Zellen (ohne Ausdauer 14), eine Stufe darunter 22 (ohne 26, Maß 24).
    - **Weg B verworfen:** Kraftakt (vierte Kerbe gegen Ausdauer) kürzt Kämpfe um 0,5 Runden und macht „immer voll“ vorherrschend (39 von 96).
    - **Stärkstes Gegenargument:** fast ohne Wirkung auf den Sieg, weil eine nicht vertiefte Kerbe als Haltung fast gleich viel bringt; ein neuer Balken ohne neue Wahl (Perikles X9). Auch mit Taumeln (Regel 19) lohnt Sparen nicht messbar: „Ausdauer für die Ansage zurückhalten“ liegt gleichauf mit „immer vertiefen“ (±0,2 Punkte), „nur gegen die Ansage vertiefen“ 1 Punkt dahinter. Ausdauer bringt also Gefühl und sichtbares Wachsen, keine Rechenwahl.
-   - **Antwort, Votum:** Weg A als Richtung beschließen, gebaut erst nach dem Test des Kerbensystems im Build (Bauplan 10, Stufe 6; heute `kerbe.an` aus): ob „immer vertiefen“ sich langweilig spielt, zeigt der Daumen des Chefs, nicht der Autopilot. Dann ein Balken, Kosten, graue Kerben, „Warten“ wird „Atem holen“, kein neuer Knopf; Kosten etwa 15–25 $.
+   - **Antwort, Votum:** Weg A als Richtung beschließen, gebaut erst nach dem Test des Kerbensystems im Build (Bauplan 10, Stufe 6; heute `kerbe.an` aus *(ersetzt: Kerben sind im ganzen Spiel an seit Testbuild 313, abgenommen Chef 09.12., 12:14 („… Fertig;-)“, `PROJEKTPLAN.md` 2.3 „Kerben am Gerät“))*): ob „immer vertiefen“ sich langweilig spielt, zeigt der Daumen des Chefs, nicht der Autopilot. Dann ein Balken, Kosten, graue Kerben, „Warten“ wird „Atem holen“, kein neuer Knopf; Kosten etwa 15–25 $.
    - **Prüfpunkte ans Team beim Bau:** (1) ein Vorrat für Karte und Kampf (heute Sekunden `ausdauer_s` gegen Punkte), Rennen vor dem Kampf zählt nicht; (2) Gegner ohne Ausdauer, ihre Kerben sind ihr Maß; (3) Warnzeile vor dem letzten Vertiefen, Wortlaut Homer.
 6. **Vorschlag 1533 Gegner ohne Zahlen, Kenntnis je Art** (Idee Chef 17.11., 08:44/08:52; nicht entschieden).
    - **Sachverhalt:** alt zeigte der Gegnerkasten Stufe, Herausforderungsgrad und Lebensbalken (`BattleScreen.kt` 1656–1678, `EnemyBox`); neu nur einen Balken ohne Zahl über dem Gegner (`kampf_ui.gd` 1474), die Starttafel „Schnell“ nennt Stufen (785.10).
