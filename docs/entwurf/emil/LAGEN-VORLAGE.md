@@ -1,4 +1,4 @@
-# Vorlage: Der Weg mit Lagen (Emil, 13.12., 10:30)
+# Vorlage: Der Weg mit Lagen (Emil, 13.12., 10:20)
 
 **Antwort in einem Satz:** Kein Weg mit Lagen ist als Entferner belegt. Nicht-Zeichnen nimmt an der Zwergin kräftig höchstens die Hälfte der Durchstiche; was bleibt, ist vor allem Kettenhemd gegen Umhang, und dafür gibt es bisher nur eine ungemessene Vermutung.
 
@@ -18,7 +18,7 @@ Gebaut wurde nichts, nur gemessen an vorhandenen Ständen (gebaut mit OPENBLAS_C
 
 1. **Nicht zeichnen bringt höchstens die Hälfte.** Die Messung blendet die ganze Bauerntracht aus, auch sichtbare Ärmel, Hosenbeine und Schuhe; sie ist die Obergrenze. Kette gegen Umhang steigt dabei um rund 700 (gemessen; Ursache nicht geprüft). Berta maß am Mann weniger: Mensch −11 %, Zwerg −31 % (16 Bewegungen).
 2. **Die Arme sind an dieser Figur nicht der Hauptgrund.** Selbst ohne Bauerntracht und mit ruhenden Armen bleiben 2289 (alt) und 3170 (fe), davon 1019 und 1802 Kette gegen Umhang. Frage C (Schlitze oder bewegtes Tuch) löst das an der Zwergin also nicht allein. Am Mann (Mensch, Wache, normal) fällt dasselbe Paar mit ruhenden Armen von 2210 auf 384; ob Volk, Statur oder Tracht den Unterschied macht, ist nicht getrennt gemessen.
-3. Der Rest: Kapuze gegen Umhang und Kette (zusammen rund 600 bis 800), Kette gegen sich selbst (375 bis 895).
+3. Der Rest: Kapuze gegen Umhang und Kette (zusammen rund 530 bis 700), Kette gegen sich selbst (375 bis 895).
 
 ## Der Weg, der daraus folgt
 
