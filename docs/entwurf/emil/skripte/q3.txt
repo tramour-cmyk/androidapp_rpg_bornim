@@ -1,0 +1,2 @@
+fen wache HALFLING w _n --statur=normal
+fen wache HALFLING m _k --statur=kraeftig

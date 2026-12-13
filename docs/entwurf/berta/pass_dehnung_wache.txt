@@ -1,0 +1,1711 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+PASSFIGUR HUMAN_m_normal: Höhe 1.810 m, 23380 Ecken, davon 4786 bedeckt, Lagen 60, starr RueckenSchild/@Node3D@16/shield, Getragen/longsword
+PASSNETZ HUMAN_m_normal Kleid_CHEST: breit 1.369, y -0.002–1.670, z -0.146–0.123
+PASSNETZ HUMAN_m_normal Kleid_CLOAK: breit 0.704, y 0.424–1.641, z -0.245–0.060
+PASSNETZ HUMAN_m_normal Kleid_LEGS: breit 0.340, y 0.202–0.950, z -0.146–0.062
+PASSNETZ HUMAN_m_normal Leib_HAND: breit 1.799, y 1.367–1.477, z -0.120–0.016
+PASSNETZ HUMAN_m_normal Male_Ranger_Feet_Boots: breit 0.377, y -0.011–0.466, z -0.176–0.169
+PASSNETZ HUMAN_m_normal RegularMale: breit 0.176, y 1.529–1.810, z -0.106–0.118
+PASSFIGUR DWARF_m_normal: Höhe 1.350 m, 23429 Ecken, davon 4599 bedeckt, Lagen 60, starr RueckenSchild/@Node3D@19/shield, Getragen/longsword
+PASSNETZ DWARF_m_normal Kleid_CHEST: breit 1.196, y 0.013–1.156, z -0.199–0.172
+PASSNETZ DWARF_m_normal Kleid_CLOAK: breit 0.878, y 0.229–1.164, z -0.310–0.127
+PASSNETZ DWARF_m_normal Kleid_LEGS: breit 0.477, y 0.152–0.478, z -0.174–0.101
+PASSNETZ DWARF_m_normal Leib_HAND: breit 1.756, y 0.868–1.012, z -0.116–0.061
+PASSNETZ DWARF_m_normal Male_Ranger_Feet_Boots: breit 0.530, y -0.000–0.276, z -0.214–0.221
+PASSNETZ DWARF_m_normal RegularMale: breit 0.205, y 1.074–1.350, z -0.133–0.128
+PASSFIGUR HALFLING_m_normal: Höhe 1.050 m, 23424 Ecken, davon 4230 bedeckt, Lagen 60, starr RueckenSchild/@Node3D@22/shield, Getragen/longsword
+PASSNETZ HALFLING_m_normal Kleid_CHEST: breit 0.811, y 0.009–0.934, z -0.116–0.100
+PASSNETZ HALFLING_m_normal Kleid_CLOAK: breit 0.473, y 0.242–0.918, z -0.160–0.053
+PASSNETZ HALFLING_m_normal Kleid_LEGS: breit 0.258, y 0.135–0.505, z -0.093–0.047
+PASSNETZ HALFLING_m_normal Leib_HAND: breit 1.067, y 0.750–0.816, z -0.064–0.017
+PASSNETZ HALFLING_m_normal Male_Ranger_Feet_Boots: breit 0.284, y 0.000–0.267, z -0.113–0.160
+PASSNETZ HALFLING_m_normal RegularMale: breit 0.143, y 0.851–1.050, z -0.077–0.092
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2046)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2048)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:48)
+       [5] _mess (res://tests/passform_mess.gd:198)
+PASSFIGUR HALF_ORC_m_normal: Höhe 1.850 m, 23578 Ecken, davon 4610 bedeckt, Lagen 62, starr RueckenSchild/@Node3D@25/shield, Getragen/longsword
+PASSNETZ HALF_ORC_m_normal Hauer: breit 0.050, y 1.644–1.675, z 0.074–0.093
+PASSNETZ HALF_ORC_m_normal Kleid_CHEST: breit 1.481, y 0.004–1.694, z -0.191–0.161
+PASSNETZ HALF_ORC_m_normal Kleid_CLOAK: breit 0.833, y 0.447–1.684, z -0.278–0.082
+PASSNETZ HALF_ORC_m_normal Kleid_LEGS: breit 0.463, y 0.218–0.990, z -0.178–0.096
+PASSNETZ HALF_ORC_m_normal Leib_HAND: breit 2.000, y 1.399–1.525, z -0.116–0.044
+PASSNETZ HALF_ORC_m_normal Male_Ranger_Feet_Boots: breit 0.494, y -0.006–0.490, z -0.203–0.174
+PASSNETZ HALF_ORC_m_normal Regular_Male_OnlyHead_Ork: breit 0.239, y 1.576–1.850, z -0.144–0.115
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Kleid_CHEST: 8436 Dreiecke, Median groß 1.41 klein 0.84 (Verhältnis 1.68), 90 % groß 1.42, 10 % klein 0.66
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Kleid_CLOAK: 3748 Dreiecke, Median groß 1.37 klein 0.97 (Verhältnis 1.42), 90 % groß 1.42, 10 % klein 0.43
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Kleid_LEGS: 3318 Dreiecke, Median groß 1.41 klein 0.45 (Verhältnis 3.09), 90 % groß 1.41, 10 % klein 0.41
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Leib_HAND: 3438 Dreiecke, Median groß 1.30 klein 1.30 (Verhältnis 1.00), 90 % groß 1.30, 10 % klein 1.30
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal Male_Ranger_Feet_Boots: 7056 Dreiecke, Median groß 1.41 klein 0.61 (Verhältnis 2.30), 90 % groß 1.41, 10 % klein 0.43
+PASSDEHNUNG HUMAN_m_normal -> DWARF_m_normal RegularMale: 2794 Dreiecke, Median groß 1.16 klein 1.16 (Verhältnis 1.00), 90 % groß 1.25, 10 % klein 0.84
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Kleid_CHEST: 8436 Dreiecke, Median groß 0.69 klein 0.60 (Verhältnis 1.15), 90 % groß 0.82, 10 % klein 0.53
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Kleid_CLOAK: 3748 Dreiecke, Median groß 0.68 klein 0.57 (Verhältnis 1.20), 90 % groß 0.82, 10 % klein 0.49
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Kleid_LEGS: 3318 Dreiecke, Median groß 0.69 klein 0.50 (Verhältnis 1.38), 90 % groß 0.69, 10 % klein 0.49
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Leib_HAND: 3438 Dreiecke, Median groß 0.60 klein 0.60 (Verhältnis 1.00), 90 % groß 0.60, 10 % klein 0.60
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal Male_Ranger_Feet_Boots: 7056 Dreiecke, Median groß 0.69 klein 0.53 (Verhältnis 1.30), 90 % groß 0.81, 10 % klein 0.50
+PASSDEHNUNG HUMAN_m_normal -> HALFLING_m_normal RegularMale: 2794 Dreiecke, Median groß 0.76 klein 0.76 (Verhältnis 1.00), 90 % groß 0.77, 10 % klein 0.62
+PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Kleid_CHEST: 8436 Dreiecke, Median groß 1.24 klein 1.03 (Verhältnis 1.21), 90 % groß 1.78, 10 % klein 0.78
+PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Kleid_CLOAK: 3748 Dreiecke, Median groß 1.16 klein 1.03 (Verhältnis 1.13), 90 % groß 1.47, 10 % klein 0.79
+PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Kleid_LEGS: 3318 Dreiecke, Median groß 1.30 klein 1.03 (Verhältnis 1.26), 90 % groß 1.67, 10 % klein 0.92
+PASSDEHNUNG HUMAN_m_normal -> HALF_ORC_m_normal Male_Ranger_Feet_Boots: 7056 Dreiecke, Median groß 1.15 klein 1.03 (Verhältnis 1.12), 90 % groß 1.65, 10 % klein 0.87
+PASSSUMME {}
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+WARNING: 264 ObjectDB instances were leaked at exit (run with `--verbose` for details).

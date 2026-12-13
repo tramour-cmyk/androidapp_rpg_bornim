@@ -1,0 +1,87 @@
+diff --git a/tools/blender348/v3/bindung.py b/tools/blender348/v3/bindung.py
+index e1a0bb3..5784d61 100644
+--- a/tools/blender348/v3/bindung.py
++++ b/tools/blender348/v3/bindung.py
+@@ -22,6 +22,7 @@ MIT = os.environ.get('BINDUNG_MIT', '0') == '1'
+ # 'dreieck' = naechstes Dreieck mit Abstand entlang der Normale (bisher)
+ ART = os.environ.get('BINDUNG_ART', 'dreieck')
+ FELD_K = int(os.environ.get('BINDUNG_FELD_K', '16'))
++AFFIN_L = float(os.environ.get('BINDUNG_AFFIN_L', '2.5e-5'))   # m^2: so stark gilt quer zur Haut die Drehung statt der Daten
+ 
+ 
+ def _mw(o):
+@@ -155,6 +156,21 @@ def feld_heften(P, V, kd):
+ 
+ 
+ def lesen(bd, V, T, Vbasis=None):
++    if 'idx' in bd and ART == 'affin':
++        # Emil 13.12. (Gegenprobe, Sokrates 09:59): die oertliche Umformung des Koerpers, nicht nur seine Verschiebung. Je Kleidecke
++        # die bestpassende Abbildung A (Streckung, Scherung, Drehung) ihrer naechsten Koerperecken von der Lage beim Heften in die
++        # neue Lage; quer zur Haut, wo die Ecken nichts sagen, gilt die Drehung allein (Abstand zur Haut bleibt in Metern).
++        w = bd['w'][:, :, None]
++        c0 = (w * bd['v0']).sum(1); c1 = (w * V[bd['idx']]).sum(1)
++        X = bd['v0'] - c0[:, None, :]; Y = V[bd['idx']] - c1[:, None, :]
++        Sxx = np.einsum('nk,nki,nkj->nij', bd['w'], X, X); Syx = np.einsum('nk,nki,nkj->nij', bd['w'], Y, X)
++        # Drehung der Flaeche (beste starre Passung der Ecken), dann A: laengs der Haut aus den Ecken, quer dazu die Drehung
++        U, _, Vt = np.linalg.svd(Syx)
++        d = np.sign(np.linalg.det(U @ Vt))
++        U[:, :, 2] *= d[:, None]
++        R = U @ Vt
++        A = (Syx + AFFIN_L * R) @ np.linalg.inv(Sxx + AFFIN_L * np.eye(3)[None])
++        return c1 + np.einsum('nij,nj->ni', A, bd['p0'] - c0)
+     if 'idx' in bd:
+         # Verschiebung der Koerperecken gegen ihre Lage beim Heften, gewichtet; Lage = Punkt beim Heften + Verschiebung
+         return bd['p0'] + (bd['w'][:, :, None] * (V[bd['idx']] - bd['v0'])).sum(1)
+@@ -180,6 +196,7 @@ def _nachbarn(o):
+     inv = _gleich(_co(o))
+     order = np.argsort(inv, kind='stable'); g = inv[order]
+     gl = order[1:][g[1:] == g[:-1]]; vor = order[:-1][g[1:] == g[:-1]]
++    if os.environ.get('NAHT', '1') == '0': return E   # EMIL-PROBE (nicht committen)
+     return np.concatenate([E, np.stack([vor, gl], 1)]) if len(gl) else E
+ 
+ 
+@@ -214,7 +231,7 @@ class Bindung:
+                 kf = key if key in self.k.formen else None
+                 if kf not in bvhs:
+                     V = self.k.V(kf)
+-                    if ART == 'feld':
++                    if ART in ('feld', 'affin'):
+                         from mathutils.kdtree import KDTree
+                         bvh = KDTree(len(V))
+                         for i, v in enumerate(V): bvh.insert(v, i)
+@@ -224,7 +241,7 @@ class Bindung:
+                     bvhs[kf] = (V, bvh)
+                 V, bvh = bvhs[kf]
+                 P = _co(o, key)
+-                if ART == 'feld':
++                if ART in ('feld', 'affin'):
+                     h = feld_heften(P, V, bvh); h['p0'] = P
+                 else:
+                     h = heften(P, V, self.k.T, bvh)
+@@ -262,7 +279,7 @@ class Bindung:
+             inv = _gleich(P0a)
+             n = inv.max() + 1
+             M = np.stack([np.bincount(inv, Pa[:, c], n) for c in range(3)], 1) / np.bincount(inv, minlength=n)[:, None]
+-            Pa = M[inv]
++            if os.environ.get('NAHT', '1') != '0': Pa = M[inv]   # EMIL-PROBE (nicht committen): Gegenprobe ohne Verschweissen
+             a = 0
+             for o, P0, _ in stuecke:
+                 P = Pa[a:a + len(P0)]; a += len(P0)
+diff --git a/tools/blender348/v3/held_klassen.py b/tools/blender348/v3/held_klassen.py
+index 309044f..eb8e706 100644
+--- a/tools/blender348/v3/held_klassen.py
++++ b/tools/blender348/v3/held_klassen.py
+@@ -671,7 +671,12 @@ def beine_weg(o):
+ def held3_tracht(figur, sex='m', liste='trachten.json'):
+     # Tracht aus held3.py und rig.py (FIGUR aus trachten.json, „held“: unser Held) in einem eigenen Ordner; Texturen und Karten aus OUT;
+     # sex w: dieselbe Tracht auf unserem Frauenkoerper (held3.py SEX); 475: liste leute.json fuer die Leute des Dorfs
+-    o = os.path.join(ZIEL, 'roh_%s_%s' % (figur, sex)); os.makedirs(o, exist_ok=True)
++    o = os.path.join(ZIEL, 'roh_%s_%s' % (figur, sex))
++    if os.environ.get('ROH_VON'):   # EMIL-PROBE (nicht committen): fertige Rohtracht eines anderen Stands uebernehmen (gepaarter Vergleich)
++        import shutil
++        if not os.path.isdir(o): shutil.copytree(os.path.join(os.environ['ROH_VON'], os.path.basename(o)), o, symlinks=True)
++        return o
++    os.makedirs(o, exist_ok=True)
+     if not os.path.exists(os.path.join(o, 'tex')): os.symlink(os.path.join(OUT, 'tex'), os.path.join(o, 'tex'))
+     env = dict(os.environ, OUT=o, FIGUR=figur, LEUTE=os.path.join(HIER, liste), SEX=sex)
+     # 376.1 Urteil Tracht (Chef 01.11., 20:2x: Farbstreifen durch den Umhang, Flecken in der Robe): rig.py baute auf 6000 Dreiecke fuer die

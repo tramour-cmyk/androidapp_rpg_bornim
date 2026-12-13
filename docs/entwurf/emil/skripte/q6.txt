@@ -1,0 +1,4 @@
+af wanderer DWARF w
+af wanderer DWARF m _n --statur=normal
+af wache HUMAN m
+af wanderer HUMAN m

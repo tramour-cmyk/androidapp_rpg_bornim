@@ -1,0 +1,6 @@
+HASH Eyebrows 646 984 ecken=718191b5 flaechen=9c5843ae uv=73c95046 gewichte=7b08ba8e ecken_sortiert=7b90a48c
+HASH Eyes 556 768 ecken=146c27b5 flaechen=a0ebf973 uv=2819813c gewichte=2e1f8355 ecken_sortiert=878878d7
+HASH Icosphere 42 80 ecken=4a111471 flaechen=a38cdabc uv=c18051d6 gewichte=d41d8cd9 ecken_sortiert=8a4213b4
+HASH Kleid 11100 14964 ecken=58d2a33e flaechen=e447cbb2 uv=e1754a9b gewichte=261349eb ecken_sortiert=72bbe4eb
+HASH Male_Ranger_Feet_Boots 8082 7056 ecken=2a94b902 flaechen=7274854e uv=bb70a7e3 gewichte=1bd02a98 ecken_sortiert=ffa2aedd
+HASH RegularMale 3704 6071 ecken=c931061f flaechen=b6029981 uv=aad83fff gewichte=983ef1f3 ecken_sortiert=1dcd42f6

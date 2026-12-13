@@ -1,0 +1,4 @@
+HASH Eyebrows 646 984 ecken=b20612db flaechen=9c5843ae uv=73c95046 gewichte=80033178 ecken_sortiert=9380c811
+HASH Eyes 556 768 ecken=1f79ab44 flaechen=a0ebf973 uv=2819813c gewichte=0fe7c430 ecken_sortiert=878878d7
+HASH Kleid 7843 7639 ecken=d8322126 flaechen=8f159fae uv=7352dc30 gewichte=fab3698d ecken_sortiert=31d345fc
+HASH RegularMale 3806 6189 ecken=5320d889 flaechen=c9d9dcce uv=073239fb gewichte=1284d87b ecken_sortiert=5a41ab91
