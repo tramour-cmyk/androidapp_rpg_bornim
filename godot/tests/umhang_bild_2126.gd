@@ -22,6 +22,8 @@ var stelle := "1.2"
 var seite := "r"
 var bewegung := ""
 var alt := false
+var dreh := 0.0                       # Tango 13.12.: Grad zusätzlich (90: linke Seite zur Kamera)
+var anteil := -1.0                    # Tango 13.12.: Zeitpunkt als Anteil der Bewegung statt höchster Hand
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -34,6 +36,8 @@ func _initialize() -> void:
 		if a.begins_with("--stelle="): stelle = a.substr(9)
 		if a.begins_with("--seite="): seite = a.substr(8)
 		if a.begins_with("--bewegung="): bewegung = a.substr(11)
+		if a.begins_with("--dreh="): dreh = float(a.substr(7))
+		if a.begins_with("--anteil="): anteil = float(a.substr(9))
 		if a == "--alt": alt = true
 	UmhangHang.aus = alt
 	(_kampf if fall == "kampf" else _welt).call_deferred()
@@ -184,9 +188,11 @@ func _kampf() -> void:
 	vorn.y = 0.0
 	vorn = vorn.normalized()
 	fg.position = mitte
-	fg.rotation = Vector3(0, atan2(vorn.x, vorn.z) + PI, 0)   # Rücken zur Kamera
+	fg.rotation = Vector3(0, atan2(vorn.x, vorn.z) + PI + deg_to_rad(dreh), 0)   # Rücken zur Kamera (dazu --dreh)
 	var halt := bewegung if bewegung != "" and fg.anim.has_animation(bewegung) else "SS_IdleCombat"
+	if bewegung == "?": print("BEW2126 ", ",".join(Array(fg.anim.get_animation_list()).filter(func(x): return not String(x).contains("/") or true)))
 	var t := _zeit(fg.anim, sk, halt, 1, 1.0)
+	if anteil >= 0.0: t = anteil * fg.anim.get_animation(halt).length
 	await process_frame
 	var vs: Vector2 = root.get_visible_rect().size
 	var fuss := cam.unproject_position(mitte)
