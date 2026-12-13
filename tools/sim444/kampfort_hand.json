@@ -1,0 +1,8 @@
+{
+ "_": "Raum und Flucht Schritt 3: was tools/sim444/kampfort_daten.py an der Kulisse nicht messen kann, von Hand und mit Grund. ausgang_seite: Seiten des Rechtecks, die Ausgang sind, auch wenn dahinter Wand steht (x- = hinter der Gruppe: der Weg, den sie kam; in der Höhle laufen die Seitenwände dort an der Kamera vorbei, kampfort_hoehle.py wand_punkt). ausgang_mund: [quer zur Bildmitte in m, halbe Breite in m] des Lochs in der Rückwand (kampfort_hoehle.py MUND, nur Eingang und Gang haben eines, MIT_MUND); der Boden steigt dort an, darum sieht die Messung keinen Durchgang.",
+ "hoehle:eingang": {"ausgang_seite": ["x-"], "ausgang_mund": [[-1.2, 3.4]]},
+ "hoehle:gang": {"ausgang_seite": ["x-"], "ausgang_mund": [[0.8, 1.15]]},
+ "hoehle:halle": {"ausgang_seite": ["x-"]},
+ "hoehle:teich": {"ausgang_seite": ["x-"]},
+ "hoehle:lager": {"ausgang_seite": ["x-"]}
+}

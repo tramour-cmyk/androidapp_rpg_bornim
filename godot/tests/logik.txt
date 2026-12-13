@@ -195,6 +195,7 @@ kerbe_regeln
 ebene_faden_2188
 kerbe_arena_2152
 zurueck_raum
+weg_raum
 kampf_lesbar
 kerbe_bedienung_9307
 film_kerbe_9307
