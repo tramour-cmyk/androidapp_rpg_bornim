@@ -24,6 +24,9 @@ func _run() -> void:
 	var bild_bei: Array[int] = []
 	var gegner := "GRIMM"
 	var seite := false
+	var blick_frei: Array = []
+	var frei_cam: Camera3D = null
+	var frei_vorn := Vector3.ZERO
 	var biss_bilder := 0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seed="):
@@ -41,6 +44,8 @@ func _run() -> void:
 			gegner = a.substr(9)
 		elif a.begins_with("--biss_bilder="):     # so viele Einzelbilder, je eines je 2 Bilder, solange ein Tier im Biss ist und dem Helden nah
 			biss_bilder = int(a.substr(14))
+		elif a.begins_with("--blick="):     # Chef 13.12., 16:20: derselbe Sturz „aus einer anderen Perspektive“: Grad um den Helden (0 = vor ihm), Abstand m, Höhe m
+			blick_frei = Array(a.substr(8).split(",")).map(func(x: String) -> float: return float(x))
 		elif a == "--seite":     # eigene Kamera von der Seite, schräg von oben, auf Held und nächsten Gegner (Abstand im Biss beurteilen)
 			seite = true
 		elif a == "--ui":
@@ -113,6 +118,20 @@ func _run() -> void:
 		var ziel := Vector2(kf.base_off.x + (hp.x - soll.x) * pp, kf.base_off.y - (hp.y - soll.y) * pp)
 		kf.base_off = kf.base_off.lerp(ziel, 0.08)
 		cam.frustum_offset = kf.base_off
+		if blick_frei.size() >= 3:
+			if frei_cam == null:
+				frei_cam = Camera3D.new()
+				frei_cam.fov = 46.0
+				cam.get_parent().add_child(frei_cam)
+			if String(held.liegt_lage) == "" or frei_vorn == Vector3.ZERO:     # die Richtung steht, solange er fällt und liegt
+				frei_vorn = held.global_transform.basis.z
+				frei_vorn.y = 0.0
+				frei_vorn = frei_vorn.normalized()
+			var fz: Vector3 = hm + Vector3(0, 0.5, 0)
+			var fp: Vector3 = fz + frei_vorn.rotated(Vector3.UP, deg_to_rad(float(blick_frei[0]))) * float(blick_frei[1]) + Vector3(0, float(blick_frei[2]) - 0.5, 0)
+			frei_cam.global_position = frei_cam.global_position.lerp(fp, 1.0 if n < 3 else 0.08)
+			frei_cam.look_at(fz)
+			frei_cam.make_current()
 		if seit_cam != null:
 			var nah = null
 			for o in kf.figures.values():
