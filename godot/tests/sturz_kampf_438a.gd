@@ -4,9 +4,10 @@
 #   Springen (nur Bericht, keine Grenze): größte Drehung einer Hand in einem Bild (Grad), größter Weg des Beckens in einem Bild (m)
 #   Ablauf: er fällt, bleibt liegen (kein Zucken, keine Wende), steht in seinem Zug auf und endet in der Grundhaltung
 # Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/sturz_kampf_438a.gd [-- --seed=7 --bilder=2700 --stuerze=2 --gegner=GRIMM --laut]
-# Saaten (Chef 13.12., 20:01, Form des Prüfers): 7 und 11 prüfen die Bisse (seit dem Kampfort aus Antons Schritt 3 fällt der Held dort
-# nicht mehr, sie melden dann „fiel keiner“); 3 ist die Saat mit Sturz
-# Ende 1 bei Durchstich, Sprung über der Grenze, falschem Ablauf oder wenn im Lauf keiner fiel.
+# Saaten (Chef 13.12., 20:01, Form des Prüfers): --saaten=3,7,11 fährt die Kämpfe nacheinander; 7 und 11 prüfen die Bisse (seit dem
+# Kampfort aus Antons Schritt 3 fällt der Held dort nicht mehr), 3 ist die Saat mit Sturz; über alle Saaten zusammen muss einer fallen
+# Ende 1 bei Durchstich, Sprung über der Grenze, falschem Ablauf, einem Biss mit Schaden ohne Kontakt und Blut oder ohne Wertung bis
+# zum Ende, oder wenn in keiner Saat einer fiel.
 extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
@@ -50,12 +51,16 @@ func _merk(sk: Skeleton3D, id: String) -> void:
 
 
 func _run() -> void:
-	var saat := 7
+	var saaten: Array[int] = [7]
 	var bilder := 30 * 90
 	var genug := 2
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seed="):
-			saat = int(a.substr(7))
+			saaten = [int(a.substr(7))]
+		elif a.begins_with("--saaten="):
+			saaten.clear()
+			for x in a.substr(9).split(","):
+				saaten.append(int(x))
 		elif a.begins_with("--bilder="):
 			bilder = int(a.substr(9))
 		elif a.begins_with("--gegner="):
@@ -68,6 +73,24 @@ func _run() -> void:
 			laut = true
 		elif a.begins_with("--stuerze="):
 			genug = int(a.substr(10))
+	var alle := 0
+	for saat in saaten:
+		alle += await _kampf(saat, bilder, genug)
+	if alle == 0:
+		print("STURZKAMPF FEHLER: in den Saaten %s fiel keiner, nichts gemessen" % str(saaten))
+		fehler += 1
+	print("STURZKAMPF %d Stürze, %d Fehler, Saaten %s" % [alle, fehler, str(saaten)])
+	quit(1 if fehler > 0 else 0)
+
+
+func _kampf(saat: int, bilder: int, genug: int) -> int:
+	offen = {}
+	erste = {}
+	luecken = {}
+	schild_l = {}
+	blut_bild = {}
+	blut_nr = -1.0
+	posen = {}
 	seed(saat)
 	var p = Probe.new()
 	p.hero_cls = "FIGHTER"
@@ -95,7 +118,7 @@ func _run() -> void:
 	var stuerze := 0
 	var n := 0
 	var letzte = null
-	while n < bilder:
+	while n < bilder or (not offen.is_empty() and n < bilder + OBERGRENZE + NACH):     # offene Bisse noch werten
 		await process_frame
 		n += 1
 		# Chef 11.12., 06:16 („Den Helden beißt er nicht … ein zweiter Wolf beißt dann dahin, wo der Held stand“): je Bild der Abstand
@@ -244,7 +267,7 @@ func _run() -> void:
 				print("STURZKAMPF %s %s Lage %s: %.1f s vom Fall bis zum Stand, %d Bilder mit Durchstich %s, Boden %.1f cm, Hand dreht bis %.1f° je Bild (%s), Becken bis %.3f m je Bild (%s), Becken bis %.2f m neben seinem Punkt der Ebene, Bewegungen %s, danach %s%s" % [
 					"gut" if gut else "FEHLER", id, h.lage, (n - h.ab) / 30.0, h.durch, h.teile, h.tief, h.hand, h.hand_wo, h.becken, h.becken_wo,
 					float(h.get("weit", 0.0)), h.bew, nm, " (gefallen)" if f.down else ""])
-		if stuerze >= genug:
+		if stuerze >= genug and offen.is_empty():
 			break
 		if kf.mars.outcome != "ONGOING" and not kf.busy and not kf.playing and kf.beats.is_empty():
 			break
@@ -255,11 +278,17 @@ func _run() -> void:
 				var c = kf.mars.current()
 				var ts: Array = kf.mars.targets(c)
 				kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])
-	if stuerze == 0:
-		print("STURZKAMPF FEHLER: in %d Bildern (Saat %d) fiel keiner, nichts gemessen" % [n, saat])
+	# Form des Prüfers (Chef 13.12., 20:01): ein Biss mit Schaden, der bis zum Ende nicht gewertet wurde, ist rot (verfiel vorher stumm)
+	for key4 in offen.keys():
+		print("STURZKAMPF FEHLER Biss %s: bis Bild %d (Saat %d) nicht gewertet" % [key4, n, saat])
 		fehler += 1
-	print("STURZKAMPF %d Stürze, %d Fehler, %d Bilder, Ausgang %s" % [stuerze, fehler, n, kf.mars.outcome])
-	quit(1 if fehler > 0 else 0)
+	if stuerze == 0:
+		print("STURZKAMPF   in %d Bildern (Saat %d) fiel keiner (rot nur, wenn in keiner Saat einer fällt)" % [n, saat])
+	print("STURZKAMPF Saat %d: %d Stürze, %d Fehler bis hier, %d Bilder, Ausgang %s" % [saat, stuerze, fehler, n, kf.mars.outcome])
+	p.queue_free()
+	for i in 4:
+		await process_frame
+	return stuerze
 
 
 func _find(n: Node, cls: String) -> Node:
