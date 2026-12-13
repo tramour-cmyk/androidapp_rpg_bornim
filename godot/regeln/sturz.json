@@ -3,7 +3,7 @@
  "waffen": ["longsword", "longsword_oakford"],
  "schilde": ["round_shield"],
  "lagen": {
-  "vorn": ["rechts"],
+  "vorn": ["rueck"],
   "hinten": [],
   "links": ["rechts"],
   "rechts": []
@@ -13,7 +13,7 @@
  "halt_s": {},
  "halt_versatz": {},
  "_stoss_weg": "438a (Film 17): so weit (m, quer und längs, von der Figur aus wie halt_versatz) wirft ihn der Stoß in stoss_weg_s vom Angreifer weg, damit Schild und Schwert im Fallen nicht im Kopf des Beißers stecken; beim Aufrichten rückt er zurück",
- "stoss_weg": {"rechts": [0.0, 0.4]},
+ "stoss_weg": {"rechts": [0.0, 0.4], "rueck": [0.0, 0.4]},
  "stoss_weg_s": 0.2,
  "blut_kontakt_m": 0.05,
  "blut_nachlauf_ms": 300,
