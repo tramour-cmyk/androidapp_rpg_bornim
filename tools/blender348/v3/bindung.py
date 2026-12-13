@@ -136,9 +136,20 @@ def lesen(bd, V, T):
     return br[:, :1] * a + br[:, 1:2] * b + br[:, 2:] * c + o[:, :1] * e1 + o[:, 1:2] * e2 + o[:, 2:] * n
 
 
+def _gleich(P, tol=1e-4):
+    # Gruppen gleicher Lage (Naehte: Ecken doppelt an derselben Stelle); Rueckgabe Gruppennummer je Ecke
+    _, inv = np.unique(np.round(P / tol).astype(np.int64), axis=0, return_inverse=True)
+    return inv.ravel()
+
+
 def _nachbarn(o):
     E = np.empty(len(o.data.edges) * 2, dtype=np.int64); o.data.edges.foreach_get('vertices', E)
-    return E.reshape(-1, 2)
+    E = E.reshape(-1, 2)
+    # Naehte: Ecken an gleicher Stelle gelten als verbunden (sonst reisst das Kleid an der Naht auf)
+    inv = _gleich(_co(o))
+    order = np.argsort(inv, kind='stable'); g = inv[order]
+    gl = order[1:][g[1:] == g[:-1]]; vor = order[:-1][g[1:] == g[:-1]]
+    return np.concatenate([E, np.stack([vor, gl], 1)]) if len(gl) else E
 
 
 def glaetten(o, U, abstand):
@@ -187,15 +198,28 @@ class Bindung:
             raise RuntimeError('BINDUNG: anderer Koerper %s gegen %s' % (kn.zeichen(), self.k.zeichen()))
         Vs = {}
         groesste = 0.0
-        for o in self.kleid:
-            for key in [None] + _keys(o) + [f for f in formen_dazu if f not in _keys(o)]:
+        alle_keys = sorted({k for o in self.kleid for k in _keys(o)} | set(formen_dazu))
+        for key in [None] + alle_keys:
+            # je Form alle Netze zusammen: Ecken an gleicher Stelle (Naehte, auch zwischen Netzen) bekommen dieselbe Lage
+            stuecke = []
+            for o in self.kleid:
+                if key is not None and key not in _keys(o) and key not in formen_dazu: continue
                 src = (o.name, key) if (o.name, key) in self.daten else (o.name, None)
                 bd, P0 = self.daten[src]
                 kf = key if key in self.k.formen else None
                 if kf not in Vs: Vs[kf] = kn.V(kf)
                 # Verschiebung gegen die gebundene Lage derselben Form, gleich geglaettet fuer jede Form (linear: der
                 # Schluessel traegt nur die Formdifferenz)
-                P = P0 + glaetten(o, lesen(bd, Vs[kf], self.k.T) - P0, bd['off'][:, 2])
+                stuecke.append((o, P0, P0 + glaetten(o, lesen(bd, Vs[kf], self.k.T) - P0, bd['off'][:, 2])))
+            if not stuecke: continue
+            P0a = np.concatenate([x[1] for x in stuecke]); Pa = np.concatenate([x[2] for x in stuecke])
+            inv = _gleich(P0a)
+            n = inv.max() + 1
+            M = np.stack([np.bincount(inv, Pa[:, c], n) for c in range(3)], 1) / np.bincount(inv, minlength=n)[:, None]
+            Pa = M[inv]
+            a = 0
+            for o, P0, _ in stuecke:
+                P = Pa[a:a + len(P0)]; a += len(P0)
                 if key is not None:
                     groesste = max(groesste, float(np.linalg.norm(P - _co(o), axis=1).max()))
                 _setze(o, P, key)
