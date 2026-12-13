@@ -11,6 +11,10 @@ on:
 jobs:
   probe:
     runs-on: ubuntu-24.04
+    env:
+      # Gegenprobe (13.12.): OpenBLAS (numpy) wählt je Prozessor andere Rechenkerne; fest Haswell (AVX2) und ein Faden
+      OPENBLAS_CORETYPE: Haswell
+      OPENBLAS_NUM_THREADS: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -20,6 +24,7 @@ jobs:
       - name: Prozessor
         run: |
           echo "PROZESSOR $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
+          echo "OPENBLAS $OPENBLAS_CORETYPE $OPENBLAS_NUM_THREADS"
       - name: Gekaufte Modelle (privat)
         env:
           GH_TOKEN: ${{ secrets.KAUF_TOKEN }}
