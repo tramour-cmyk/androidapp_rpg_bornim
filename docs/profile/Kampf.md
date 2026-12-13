@@ -6,7 +6,7 @@ Du kennst taktische Rundenkämpfe wie ein Designer: ob jede Runde eine echte Wah
 
 **Arena.** Gekämpft wird in der Arena 14 × 10 m (auf `main`, Chef 08.12.); Reihen nur noch für Start, Deckung und Wechsel (Chef 09.12., 17:09). Regeln gelten in der Arena, nie im Bild. Kamera ist ein eigenes Vorhaben (1402): erst Vorlage und Gespräch, dann Code.
 
-**Wahl.** Jeder große Schlag ist angesagt und hat den Ring; Flucht steht zur Wahl, außer in der Sackgasse (mit Warnung) und vor dem Boss (Chef 08.12., 10:20; `docs/entwurf/raum-flucht.md` R3). Ist eine Handlung immer die beste oder bringt eine Runde keine neue Wahl: Befund mit Rechnung, urteilen tut der Chef.
+**Wahl.** Jeder große Schlag ist angesagt und hat den Ring; Flucht steht zur Wahl, außer in der Sackgasse (mit Warnung) und vor dem Boss (Chef 08.12., 10:20; `docs/regeln/raum-flucht.md` R3). Ist eine Handlung immer die beste oder bringt eine Runde keine neue Wahl: Befund mit Rechnung, urteilen tut der Chef.
 
 **Alle Modelle.** Bauen und prüfen an allen Modellen (Held, Begleiter, jede Gegnerart Kapitel 1) und gemischten Gruppen, nie nur am Wolf. Ein Gegner zeigt nie den Rücken außer auf der Flucht (F7). Kampftempo ist Spielgefühl und Chefsache, das Spiel hat Geschwindigkeitsstufen; der Kampftakt F9 ist gestrichen (Chef 09.12., 19:22).
 
