@@ -1695,7 +1695,7 @@ func _play_say(e: Dictionary) -> void:
 		var von_wo: Vector3 = figures[actor].global_position     # 438a: er fällt vom Angreifer weg
 		if wirft:     # der nächste Schritt wartet, bis er wieder steht
 			busy_ms = maxi(busy_ms, int(lunge_ms * 0.42) + opfer.sturz_dauer_ms(von_wo))
-		get_tree().create_timer(int(lunge_ms * 0.42) / 1000.0).timeout.connect(func(): if is_instance_valid(opfer): opfer.knocked_down(von_wo, wirft))
+		get_tree().create_timer(int(lunge_ms * 0.42) / 1000.0).timeout.connect(func() -> void: if is_instance_valid(opfer): opfer.knocked_down(von_wo, wirft))
 	if e.cue == "POUNCED" and target != null:
 		if figures[target].sturz_vorweg:
 			figures[target].sturz_vorweg = false
@@ -1820,7 +1820,7 @@ func _play_say(e: Dictionary) -> void:
 		# endet der Biss am Schild, bleibt es beim Ruck
 		var biss: bool = wound and _ist_biss(actor, target, lunge_ms, fx)
 		if biss:
-			_blut_bei_kontakt(actor, target, lands, func():
+			_blut_bei_kontakt(actor, target, lands, func() -> void:
 				ui.bleed(actor, target, w == Wucht.CRIT or (w == Wucht.KILL and crit), gore, "")
 				# Film 25: die gemalten runden Tropfen lagen als Scheiben über Held und Söldnerin; mit dem Effekt am Körper bleiben sie weg
 				if TrefferFx.aktiv() and TrefferFx.fuer_anlass("biss") != "" and TrefferFx.szene(TrefferFx.fuer_anlass("biss")) != null:

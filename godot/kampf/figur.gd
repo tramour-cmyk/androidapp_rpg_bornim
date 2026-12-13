@@ -526,13 +526,13 @@ func _kaufheld() -> Node3D:
 		if j is Dictionary:
 			kampf_info = j
 	if sturz_frei.is_empty() and FileAccess.file_exists(STURZ_FREI):
-		var j = JSON.parse_string(FileAccess.get_file_as_string(STURZ_FREI))
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(STURZ_FREI))
 		if j is Dictionary:
 			sturz_frei = j.get("bewegungen", {})
 			sturz_frei_fps = float(j.get("fps", 30.0))
 			sturz_frei_fps_je = j.get("fps_je", {})
 	if sturz_regel.is_empty() and FileAccess.file_exists(STURZ_REGEL):
-		var j = JSON.parse_string(FileAccess.get_file_as_string(STURZ_REGEL))
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(STURZ_REGEL))
 		if j is Dictionary:
 			sturz_regel = j
 	var pfad := str(HeldFigur._pfad(m, sk))
@@ -1369,7 +1369,7 @@ func _atem_an() -> void:
 	sk.add_child(atem)
 	# 438a Teil 2: gesenkte Klinge gegen Gegner, die ihn überragen (kampf/klinge_tief.gd, regeln/klinge.json)
 	if klinge_regel.is_empty() and FileAccess.file_exists(KLINGE_REGEL):
-		var kj = JSON.parse_string(FileAccess.get_file_as_string(KLINGE_REGEL))
+		var kj: Variant = JSON.parse_string(FileAccess.get_file_as_string(KLINGE_REGEL))
 		if kj is Dictionary:
 			klinge_regel = kj
 	if not klinge_regel.is_empty() and OS.get_environment("OHNE_KLINGE_TIEF") == "":
@@ -1381,8 +1381,8 @@ func _atem_an() -> void:
 
 const KLINGE_REGEL := "res://regeln/klinge.json"
 static var klinge_regel: Dictionary = {}
-var klinge_tief = null
-var wehr_gegen = null     # der Angreifer, gegen den die laufende Abwehr gilt (kampfort.gd)
+var klinge_tief: Variant = null
+var wehr_gegen: Variant = null     # der Angreifer, gegen den die laufende Abwehr gilt (kampfort.gd)
 
 
 ## 438a Teil 2: senkt er jetzt die Klinge? Nur in der Ruhe der Kampfhaltung (klinge.json bewegungen), mit der gemessenen Waffe und
@@ -1398,7 +1398,7 @@ func _klinge_ziel() -> float:
 	if w == null or not String(w.id) in klinge_regel.get("waffen", []) or not _schild() in klinge_regel.get("schilde", []):
 		return 0.0
 	# in der Abwehr zählt der Angreifer, gegen den sie gilt (kampfort.gd setzt wehr_gegen), wie in der Ebene (ebene.gd klinge_tief)
-	var g = wehr_gegen if bew != "SS_IdleCombat" and wehr_gegen != null and is_instance_valid(wehr_gegen) else gegner_ruhe()
+	var g: Variant = wehr_gegen if bew != "SS_IdleCombat" and wehr_gegen != null and is_instance_valid(wehr_gegen) else gegner_ruhe()
 	if g == null or not is_instance_valid(g) or g.down or g.anim == null or not g.anim.has_animation("Biss"):     # nur gegen Beißer
 		return 0.0
 	var mein := hoehe_oben()
@@ -4338,7 +4338,7 @@ var _arme_aus_wehr := false     # 438a: knocked_down hält beide Arme schon in d
 var _wehr_name := ""     # 438a: die zuletzt von der Ebene genannte Abwehr dieser Figur
 var vorstoss_ab_ms := -1     # 438a: so lange nach dem Aufruf von strike beginnt der Vorstoß des letzten Angriffs (-1 ohne Angabe)
 var fehl_art := ""     # 438a: Ausgang des letzten Fehlschlags nach der Regel (Meldung „fehl“: daneben, Schild, Waffe, Ausweichen)
-var biss_vorstoss_gegen = null     # das Ziel, solange diese Figur im Vorstoß ihres Bisses ist; sonst null
+var biss_vorstoss_gegen: Variant = null     # das Ziel, solange diese Figur im Vorstoß ihres Bisses ist; sonst null
 var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie die Ebene sie nennt ([Treffer, daneben]); leer ohne Angabe
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
