@@ -75,6 +75,18 @@ Folge: Zurückweichen über 3 Schritte plus Schuss passt nicht in 2,4 s. Gegen W
 4. **Sackgasse:** Gilt Einkreisen durch Feinde als Sackgasse (dann keine Flucht, heute geht sie)? Und kommt Prüfung samt Warnung erst mit Schritt 3 und 4, nicht in Schritt 2? **Rat ja zu beidem.** Durch Feinde kein Weg ist schon Regel; ein Eingekreister, der doch entkommt, widerspricht dem Bild. Vor Schritt 3 gibt es keine Ausgänge, die Warnung bräuchte die Draufsicht.
 5. **Ausgänge für alle:** Fliehen auch Gegner nur durch die Lücken? **Rat ja.** Eine Regel für beide Seiten, lesbar. Ein Fliehender braucht dann länger, bleibt aber bei „nach seinem nächsten Zug fort“ (DESIGN-GEGNER 6), weil der Fluchtweg keine Schrittgrenze hat; das Nachsetzen des Helden wird dadurch etwas leichter.
 
+## 5. Schritt 3 (gebaut, Zweig claude/project-thread-wx290g, Stand 13.12.)
+
+Auftrag Sokrates 13.12., 14:40 (Chef 13.12., 11:06 und 11:51). Nur Rechnung und Daten; Draufsicht, Geisterfigur, Bestätigen, Sackgassen-Warnung (Schritt 4), Deckung (5), Kamera (6) sind nicht gebaut.
+
+- **Daten** `godot/regeln/kampforte.json`: je „ort:platz“ `rand` (Vieleck in Metern, in 14 × 10), `ausgaenge` (Nummern der Randkanten, die offen sind), `hindernisse` (Name, Kreis `p`/`r` oder `vieleck`, `weg`, `schuss`, `deckung`, `hoehe`). Die Datei wird **erzeugt, nicht von Hand geschrieben**: Kulisse bauen, `godot/tests/kampfort_vermessen.gd` misst jeden Ort von oben, `tools/sim444/kampfort_daten.py` leitet daraus Rand, Ausgänge und Hindernisse ab und legt sie zur Kontrolle über die Messung (Zeile „Widerspruch“ je Ort). Was sich nicht messen lässt, steht mit Grund in `tools/sim444/kampfort_hand.json` (Höhle: Ausgang ist der Weg, den die Gruppe kam).
+- **Wegsuche** `godot/regeln/weg.gd`: gerade Linie, sonst kürzester Weg um Ecken der Hindernisse und Figuren (Sichtgraph, A*). Wände sind die Randkanten ohne Ausgang.
+- **Ebene** `ebene.gd`: `ort_setzen`, `weg_zum`, `weg_hinaus`, `sackgasse` (für die Warnung in Schritt 4), `freier_platz`, `aufstellen_am_ort`. Heranrücken geht um Hindernisse herum; Flucht läuft zum nächsten erreichbaren Ausgang; wer keinen Weg hinaus hat, bleibt (Regel „durch Feinde kein Weg“, Abschnitt 2). Ohne Ortsdaten (Tests, leere Arena) rechnet die Ebene wie vorher.
+- **Bild spielt ab:** `kampfort.gd` `flucht_pfad`, `figur.gd` `flee_off`: der Fliehende läuft den Weg der Ebene.
+- **Kulisse:** Am Ort Baum liegt der Stamm, am Ort Felsen steht der große Block im Feld (`tools/blender348/kampfort_wald.py`; Sokrates 13.12., 14:42 zu Chef 11:51 „Hindernisse … verstecken“). Vorher stand außer Teich und Rahmen-Eiche nichts im Feld.
+- **Test** `godot/tests/weg_raum.gd` (logik.txt, godot.yml), Gegenprobe `WEG_GEGENPROBE=1`. Film zur Vorlage: `godot/tests/film_weg_raum.gd`.
+- **Offen (Fragen an den Chef, Funde):** Gegner in der Sackgasse bleibt und kämpft weiter, ohne eigenen Text. In Höhle Halle, Teich, Lager führt der einzige Ausgang an der Gruppe vorbei. Flucht des Helden läuft weiter nur als Probe ohne Weg (Frage 3, eigener Punkt). Testmodus „flucht“ setzt die Flucht ohne Ebene. Höhle Gang und Lager sind messbar rundum zu, Ausgang darum von Hand.
+
 ## 4. Schritt 2 (gebaut, Zweig claude/raum-flucht-nq3b7m)
 
 - Ebene: `ebene.gd` `zurueckweichen` (je Schritt weg vom nächsten Feind, Blick zu ihm, Winkel bis ±80° um Verbündete, Rand als Wand) und `zurueck` für den Kampf.
