@@ -39,6 +39,10 @@
       "ruck_rand": 0.05
     }
   },
+  "hoehle": {
+    "_": "Ärger 2, 13.12. (A56, Build 321, Kampf messen in der Halle: 3D in 75 % spart 11 ms, 37 → 26 ms; Sokrates: auch in allen Höhlen-Kampforten): Faktor auf die 3D-Auflösung der Grafikstufe im Kampf, wie aufloesung_kampf im Wald.",
+    "aufloesung_kampf": 0.75
+  },
   "proben": {
     "alt": {
       "hintergrund": [

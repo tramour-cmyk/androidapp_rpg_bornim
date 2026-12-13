@@ -70,7 +70,7 @@ func _beginne() -> void:
 		schritte.append(["ohne Schatten", func(): kf._sun.shadow_enabled = true, func(): kf._sun.shadow_enabled = false])
 	if aa != Viewport.SCREEN_SPACE_AA_DISABLED:
 		schritte.append(["ohne Kantenglättung", func(): vp.screen_space_aa = aa, func(): vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED])
-	if kf._aufl_vorher > aufl:     # Richard 11.12.: Waldkampf läuft schon in 75 % (kampfort_licht.json „aufloesung_kampf“), gemessen wird volle Auflösung
+	if kf._aufl_vorher > aufl:     # Richard 11.12.: Kampf läuft schon in 75 % (kampfort_licht.json „aufloesung_kampf“, Wald und Höhle), gemessen wird volle Auflösung
 		var voll: float = kf._aufl_vorher
 		schritte.append(["3D in voller Auflösung", func() -> void: vp.scaling_3d_scale = aufl, func() -> void: vp.scaling_3d_scale = voll])
 	else:

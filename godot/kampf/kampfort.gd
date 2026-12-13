@@ -222,10 +222,12 @@ func _ready() -> void:
 		_refused.call_deferred()
 		return
 	_setup_world()
-	# Richard 11.12. (A56, Build 318: 3D in 75 % spart 17 ms): Faktor „aufloesung_kampf“ aus daten/kampfort_licht.json, nur im Wald
-	if ort != "hoehle" and float(licht_daten().get("aufloesung_kampf", 1.0)) < 1.0:
+	# Richard 11.12. (A56, Build 318: 3D in 75 % spart 17 ms): Faktor „aufloesung_kampf“ aus daten/kampfort_licht.json;
+	# Ärger 2, 13.12. (Build 321, Halle: 75 % spart 11 ms): auch in der Höhle, eigene Zahl dort
+	var faktor := aufloesung_kampf(ort)
+	if faktor < 1.0:
 		_aufl_vorher = get_tree().root.scaling_3d_scale
-		get_tree().root.scaling_3d_scale = _aufl_vorher * float(licht_daten().aufloesung_kampf)
+		get_tree().root.scaling_3d_scale = _aufl_vorher * faktor
 	ui = Ui.new()
 	ui.kampfort = self
 	add_child(ui)
@@ -450,6 +452,13 @@ static func licht_daten() -> Dictionary:
 	_licht_daten = d
 	_licht_fuer = probe
 	return d
+
+## Faktor auf die 3D-Auflösung im Kampf je Ort (daten/kampfort_licht.json: Wald samt Probe, Höhle eigener Eintrag)
+static func aufloesung_kampf(o: String) -> float:
+	if o != "hoehle": return float(licht_daten().get("aufloesung_kampf", 1.0))
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfort_licht.json"))
+	if not j is Dictionary: return 1.0
+	return float((j.get("hoehle", {}) as Dictionary).get("aufloesung_kampf", 1.0))
 
 ## Testmenü: nächste Probe im Wechsel (Daten, dann die Proben der Datei)
 static func licht_wechseln() -> void:
