@@ -1,0 +1,2080 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+ERROR: Attempt to open script 'res://addons/grass_wind_kit/wind/grass_wind.gd' resulted in error 'File not found'.
+   at: load_source_code (modules/gdscript/gdscript.cpp:1139)
+ERROR: Failed loading resource: res://addons/grass_wind_kit/wind/grass_wind.gd.
+   at: _load (core/io/resource_loader.cpp:317)
+ERROR: Failed to instantiate an autoload, can't load from path: res://addons/grass_wind_kit/wind/grass_wind.gd.
+   at: start (main/main.cpp:4533)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->positions.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1986)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->positions.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2068)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->positions.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1986)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->positions.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2068)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (rt->rotations.size() = 40).
+   at: track_get_key_time (scene/resources/animation.cpp:1998)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2063)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+ERROR: Index (uint32_t)p_key_idx = 40 is out of bounds (tt->rotations.size() = 40).
+   at: track_set_key_time (scene/resources/animation.cpp:2078)
+   GDScript backtrace (most recent call first):
+       [0] gleich_takten (res://skripte/heldfigur.gd:2065)
+       [1] _bewegungen_bau (res://skripte/heldfigur.gd:526)
+       [2] bewegungen (res://skripte/heldfigur.gd:387)
+       [3] baue (res://skripte/heldfigur.gd:279)
+       [4] _lauf (res://tests/passform_mess.gd:53)
+PASSFIGUR HALF_ORC_m_schlank: Höhe 1.850 m, 26743 Ecken, davon 5314 bedeckt, Lagen 589, starr RueckenSchild/@Node3D@16/shield, Getragen/longsword
+PASSNETZ HALF_ORC_m_schlank Hauer: breit 0.050, y 1.644–1.675, z 0.075–0.094
+PASSNETZ HALF_ORC_m_schlank Kleid_CHEST: breit 1.480, y 0.006–1.703, z -0.168–0.149
+PASSNETZ HALF_ORC_m_schlank Kleid_CLOAK: breit 0.797, y 0.447–1.682, z -0.250–0.071
+PASSNETZ HALF_ORC_m_schlank Kleid_LEGS: breit 0.446, y 0.218–0.990, z -0.164–0.081
+PASSNETZ HALF_ORC_m_schlank Leib_HAND: breit 2.002, y 1.399–1.524, z -0.116–0.045
+PASSNETZ HALF_ORC_m_schlank Male_Ranger_Feet_Boots: breit 0.467, y 0.002–0.580, z -0.189–0.171
+PASSNETZ HALF_ORC_m_schlank Regular_Male_OnlyHead_Ork: breit 0.226, y 1.576–1.850, z -0.134–0.115
+PASS HALF_ORC_m_schlank Arme_Verschraenkt: durch 33, tiefer 106 (bis 9.8 cm), Zug 140 | Kleid_CHEST#7>Kleid_LEGS#1: 6, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 4 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.0–0.0 cm von []; Getragen/longsword innen 81 tief 1.2 cm Spalt 0.0–0.0 cm von [Kleid_CHEST 35, Kleid_CLOAK 34, Regular_Male_OnlyHead_Ork 12]
+PASS HALF_ORC_m_schlank Aufheben: durch 65, tiefer 153 (bis 10.0 cm), Zug 403 | Kleid_CHEST#4>Kleid_CLOAK#0: 13, Kleid_CHEST#7>Kleid_CHEST#4: 6, Male_Ranger_Feet_Boots#5>Male_Ranger_Feet_Boots#0: 5 | RueckenSchild/@Node3D@16/shield innen 2 tief 0.4 cm Spalt 0.0–0.5 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 0 tief 0.0 cm Spalt 6.3–28.7 cm von []
+PASS HALF_ORC_m_schlank Bodensitz: durch 95, tiefer 106 (bis 9.2 cm), Zug 427 | Kleid_CHEST#8>Kleid_CHEST#7: 26, Kleid_CHEST#1>Kleid_CHEST#7: 23, Kleid_CHEST#1>Kleid_CHEST#4: 8 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.5–0.6 cm von []; Getragen/longsword innen 0 tief 0.0 cm Spalt 3.4–4.7 cm von []
+PASS HALF_ORC_m_schlank Bodensitz_raus: durch 91, tiefer 137 (bis 9.9 cm), Zug 446 | Kleid_CHEST#8>Kleid_CHEST#7: 26, Kleid_CHEST#1>Kleid_CHEST#7: 23, Kleid_CHEST#1>Kleid_CHEST#4: 8 | RueckenSchild/@Node3D@16/shield innen 7 tief 1.6 cm Spalt 0.0–0.6 cm von [Kleid_CLOAK 7]; Getragen/longsword innen 3 tief 0.8 cm Spalt 0.2–5.4 cm von [Kleid_CLOAK 3]
+PASS HALF_ORC_m_schlank Bodensitz_rein: durch 96, tiefer 123 (bis 9.9 cm), Zug 443 | Kleid_CHEST#1>Kleid_CHEST#7: 24, Kleid_CHEST#8>Kleid_CHEST#7: 24, Kleid_CHEST#1>Kleid_CHEST#4: 8 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–0.8 cm von []; Getragen/longsword innen 2 tief 1.4 cm Spalt 7.2–17.8 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_schlank Drehen180_L: durch 56, tiefer 139 (bis 9.9 cm), Zug 132 | Kleid_CHEST#7>Kleid_LEGS#1: 13, Kleid_CHEST#4>Kleid_CLOAK#1: 8, Kleid_CHEST#4>Kleid_CLOAK#0: 6 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–0.2 cm von []; Getragen/longsword innen 2 tief 1.5 cm Spalt 0.0–6.0 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_schlank Drehen180_R: durch 46, tiefer 132 (bis 10.0 cm), Zug 131 | Kleid_CHEST#4>Kleid_CLOAK#1: 8, Kleid_CHEST#4>Kleid_CLOAK#0: 5, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–0.1 cm von []; Getragen/longsword innen 2 tief 1.4 cm Spalt 0.0–6.0 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_schlank Drehen_L: durch 57, tiefer 142 (bis 9.9 cm), Zug 136 | Kleid_CHEST#7>Kleid_LEGS#1: 10, Regular_Male_OnlyHead_Ork>Kleid_CHEST#4: 9, Kleid_CHEST#4>Kleid_CLOAK#1: 8 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–2.0 cm von []; Getragen/longsword innen 4 tief 1.4 cm Spalt 0.5–7.3 cm von [Kleid_CLOAK 4]
+PASS HALF_ORC_m_schlank Drehen_R: durch 41, tiefer 123 (bis 9.9 cm), Zug 116 | Kleid_CHEST#4>Kleid_CLOAK#1: 8, Kleid_CHEST#4>Kleid_CLOAK#0: 5, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 9 tief 2.2 cm Spalt 0.1–0.7 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 2 tief 1.6 cm Spalt 3.8–7.2 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_schlank Gehen: durch 43, tiefer 141 (bis 9.8 cm), Zug 116 | Kleid_CHEST#4>Kleid_CLOAK#0: 8, Kleid_CHEST#7>Kleid_LEGS#0: 6, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 7 tief 1.9 cm Spalt 0.1–0.7 cm von [Kleid_CLOAK 7]; Getragen/longsword innen 1 tief 0.2 cm Spalt 4.2–8.7 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_schlank Gehen_axt: durch 66, tiefer 156 (bis 10.0 cm), Zug 291 | Kleid_CHEST#4>Kleid_CLOAK#1: 21, Kleid_CHEST#7>Kleid_LEGS#1: 10, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 7 tief 1.9 cm Spalt 0.1–0.7 cm von [Kleid_CLOAK 7]; Getragen/longsword innen 0 tief 0.0 cm Spalt 14.1–22.0 cm von []
+PASS HALF_ORC_m_schlank Gehen_bogen: durch 54, tiefer 142 (bis 9.5 cm), Zug 273 | Kleid_CHEST#4>Kleid_CLOAK#1: 11, Kleid_CHEST#7>Kleid_LEGS#1: 10, Kleid_CHEST#4>Kleid_CLOAK#0: 6 | RueckenSchild/@Node3D@16/shield innen 7 tief 1.9 cm Spalt 0.1–0.7 cm von [Kleid_CLOAK 7]; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.6–18.2 cm von []
+PASS HALF_ORC_m_schlank Gehen_einhand: durch 43, tiefer 156 (bis 9.6 cm), Zug 271 | Kleid_CHEST#7>Kleid_LEGS#1: 10, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 4 | RueckenSchild/@Node3D@16/shield innen 7 tief 1.9 cm Spalt 0.1–0.7 cm von [Kleid_CLOAK 7]; Getragen/longsword innen 1 tief 0.7 cm Spalt 0.4–21.6 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_schlank Gehen_schild: durch 60, tiefer 125 (bis 9.9 cm), Zug 304 | Kleid_CHEST#4>Kleid_CLOAK#0: 21, Kleid_CHEST#4>Kleid_CLOAK#1: 10, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 7 tief 1.9 cm Spalt 0.1–0.7 cm von [Kleid_CLOAK 7]; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.5–3.1 cm von []
+PASS HALF_ORC_m_schlank Gesten: durch 54, tiefer 106 (bis 9.7 cm), Zug 129 | Kleid_CHEST#4>Kleid_CLOAK#0: 15, Kleid_CHEST#4>Kleid_CLOAK#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 1 tief 0.1 cm Spalt 0.0–0.4 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 0 tief 0.0 cm Spalt 18.7–21.6 cm von []
+PASS HALF_ORC_m_schlank Hocken: durch 94, tiefer 138 (bis 10.0 cm), Zug 359 | Kleid_CHEST#4>Kleid_CLOAK#1: 17, Kleid_CHEST#4>Kleid_CHEST#7: 13, Kleid_CHEST#4>Kleid_CLOAK#0: 13 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.6–0.8 cm von []; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.8–10.9 cm von []
+PASS HALF_ORC_m_schlank Hocken_raus: durch 89, tiefer 140 (bis 10.0 cm), Zug 333 | Kleid_CHEST#4>Kleid_CLOAK#1: 16, Kleid_CHEST#4>Kleid_CLOAK#0: 13, Kleid_CHEST#7>Kleid_CHEST#4: 12 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.2–0.6 cm von []; Getragen/longsword innen 0 tief 0.0 cm Spalt 7.1–14.3 cm von []
+PASS HALF_ORC_m_schlank Hocken_rein: durch 73, tiefer 144 (bis 10.0 cm), Zug 306 | Kleid_CHEST#4>Kleid_CLOAK#1: 10, Kleid_CHEST#4>Kleid_CLOAK#0: 10, Kleid_CHEST#7>Kleid_CHEST#4: 10 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.1–0.6 cm von []; Getragen/longsword innen 2 tief 1.4 cm Spalt 5.5–7.6 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_schlank Ja_Nicken: durch 41, tiefer 123 (bis 9.9 cm), Zug 131 | Kleid_CHEST#4>Kleid_CLOAK#1: 8, Kleid_CHEST#4>Kleid_CLOAK#0: 5, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.0–0.0 cm von []; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.4–7.2 cm von []
+PASS HALF_ORC_m_schlank Kopf_Nein: durch 41, tiefer 135 (bis 9.8 cm), Zug 126 | Kleid_CHEST#4>Kleid_CLOAK#1: 8, Kleid_CHEST#4>Kleid_CLOAK#0: 5, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.0–0.0 cm von []; Getragen/longsword innen 0 tief 0.0 cm Spalt 3.6–7.2 cm von []
+PASS HALF_ORC_m_schlank Nicken: durch 46, tiefer 166 (bis 10.0 cm), Zug 175 | Kleid_CHEST#4>Kleid_CLOAK#1: 7, Kleid_CHEST#7>Kleid_CHEST#4: 7, Kleid_CHEST#4>Kleid_CHEST#7: 5 | RueckenSchild/@Node3D@16/shield innen 1 tief 0.1 cm Spalt 0.1–0.4 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 43 tief 1.0 cm Spalt 0.0–0.0 cm von [Kleid_CHEST 36, Kleid_LEGS 6, Kleid_CLOAK 1]
+PASS HALF_ORC_m_schlank Rennen: durch 78, tiefer 122 (bis 9.9 cm), Zug 245 | Kleid_CHEST#4>Kleid_CLOAK#1: 24, Kleid_CHEST#4>Kleid_CLOAK#0: 17, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 314 tief 13.2 cm Spalt 0.0–2.5 cm von [Kleid_CHEST 301, Kleid_CLOAK 13]; Getragen/longsword innen 0 tief 0.0 cm Spalt 15.3–27.6 cm von []
+PASS HALF_ORC_m_schlank Rennen_axt: durch 70, tiefer 140 (bis 9.9 cm), Zug 538 | Kleid_CHEST#4>Kleid_CLOAK#0: 39, Kleid_CHEST#7>Kleid_CHEST#4: 5, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 143 tief 8.8 cm Spalt 0.0–2.5 cm von [Kleid_CHEST 143]; Getragen/longsword innen 0 tief 0.0 cm Spalt 9.8–30.0 cm von []
+PASS HALF_ORC_m_schlank Rennen_bogen: durch 74, tiefer 132 (bis 9.9 cm), Zug 448 | Kleid_CHEST#4>Kleid_CLOAK#0: 24, Kleid_CHEST#4>Kleid_CLOAK#1: 16, Kleid_CHEST#7>Kleid_CHEST#4: 5 | RueckenSchild/@Node3D@16/shield innen 50 tief 4.4 cm Spalt 0.2–2.5 cm von [Kleid_CHEST 50]; Getragen/longsword innen 15 tief 1.0 cm Spalt 0.0–1.6 cm von [Regular_Male_OnlyHead_Ork 12, Kleid_CHEST 2, Kleid_CLOAK 1]
+PASS HALF_ORC_m_schlank Rennen_einhand: durch 64, tiefer 121 (bis 9.9 cm), Zug 497 | Kleid_CHEST#4>Kleid_CLOAK#0: 20, Kleid_CHEST#7>Kleid_CHEST#4: 7, Kleid_CHEST#4>Kleid_CLOAK#1: 5 | RueckenSchild/@Node3D@16/shield innen 2 tief 0.2 cm Spalt 0.2–2.5 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 3 tief 0.6 cm Spalt 0.0–22.9 cm von [Kleid_CLOAK 3]
+PASS HALF_ORC_m_schlank Rennen_schild: durch 59, tiefer 121 (bis 9.9 cm), Zug 519 | Kleid_CHEST#4>Kleid_CLOAK#0: 15, Kleid_CHEST#7>Kleid_CHEST#4: 7, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 2 tief 0.2 cm Spalt 0.2–2.5 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.6–14.2 cm von []
+PASS HALF_ORC_m_schlank Rueckwaerts: durch 48, tiefer 131 (bis 9.9 cm), Zug 49 | Kleid_CHEST#4>Kleid_CLOAK#0: 13, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 4 | RueckenSchild/@Node3D@16/shield innen 1 tief 0.1 cm Spalt 0.3–0.6 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.3–7.6 cm von []
+PASS HALF_ORC_m_schlank Rueckwaerts_L: durch 49, tiefer 151 (bis 9.9 cm), Zug 47 | Kleid_CHEST#7>Kleid_LEGS#1: 8, Kleid_CHEST#4>Kleid_CLOAK#1: 6, Regular_Male_OnlyHead_Ork>Kleid_CHEST#4: 5 | RueckenSchild/@Node3D@16/shield innen 1 tief 0.1 cm Spalt 0.0–0.4 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 0 tief 0.0 cm Spalt 5.0–9.4 cm von []
+PASS HALF_ORC_m_schlank Rueckwaerts_R: durch 55, tiefer 129 (bis 10.0 cm), Zug 52 | Kleid_CHEST#4>Kleid_CLOAK#0: 12, Regular_Male_OnlyHead_Ork>Kleid_CHEST#4: 5, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 51 tief 1.9 cm Spalt 0.0–0.7 cm von [Kleid_CHEST 44, Kleid_CLOAK 7]; Getragen/longsword innen 4 tief 1.3 cm Spalt 2.2–11.2 cm von [Kleid_CLOAK 4]
+PASS HALF_ORC_m_schlank Ruhe_Greifen: durch 46, tiefer 120 (bis 9.9 cm), Zug 127 | Kleid_CHEST#4>Kleid_CLOAK#1: 8, Kleid_CHEST#4>Kleid_CLOAK#0: 8, Kleid_CHEST#7>Kleid_LEGS#1: 6 | RueckenSchild/@Node3D@16/shield innen 1 tief 0.0 cm Spalt 0.0–0.4 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 2 tief 1.4 cm Spalt 3.7–7.3 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_schlank Ruhe_Tresen: durch 47, tiefer 102 (bis 9.9 cm), Zug 17 | Kleid_CHEST#4>Kleid_CLOAK#0: 7, Kleid_CHEST#7>Kleid_LEGS#1: 6, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 1 tief 0.1 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 0 tief 0.0 cm Spalt -1.0–0.0 cm von []
+PASS HALF_ORC_m_schlank Ruhe_Trinken: durch 47, tiefer 122 (bis 9.9 cm), Zug 139 | Kleid_CHEST#4>Kleid_CLOAK#0: 11, Kleid_CLOAK#7>Kleid_CLOAK#0: 6, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 3 tief 0.4 cm Spalt 0.0–0.4 cm von [Kleid_CLOAK 3]; Getragen/longsword innen 120 tief 1.6 cm Spalt 0.0–7.2 cm von [Regular_Male_OnlyHead_Ork 112, Hauer 8]
+PASS HALF_ORC_m_schlank Ruhe_Weinen: durch 69, tiefer 136 (bis 9.8 cm), Zug 256 | Kleid_CHEST#4>Kleid_CLOAK#0: 22, Kleid_CHEST#7>Kleid_LEGS#1: 11, Kleid_CHEST#4>Kleid_CLOAK#1: 5 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.0–1.5 cm von []; Getragen/longsword innen 29 tief 1.2 cm Spalt 0.0–27.0 cm von [Regular_Male_OnlyHead_Ork 29]
+PASS HALF_ORC_m_schlank Seitschritt_L: durch 51, tiefer 158 (bis 10.0 cm), Zug 192 | Kleid_CHEST#7>Kleid_LEGS#1: 12, Kleid_CHEST#4>Kleid_CLOAK#1: 7, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 9 tief 2.0 cm Spalt 0.0–0.7 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.7–18.0 cm von []
+PASS HALF_ORC_m_schlank Seitschritt_R: durch 49, tiefer 136 (bis 9.7 cm), Zug 164 | Kleid_CHEST#7>Kleid_LEGS#1: 11, Kleid_CHEST#4>Kleid_CLOAK#0: 6, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 2.1–2.4 cm von []; Getragen/longsword innen 9 tief 1.1 cm Spalt 0.2–3.2 cm von [Kleid_LEGS 8, Kleid_CLOAK 1]
+PASS HALF_ORC_m_schlank Sitzen: durch 43, tiefer 159 (bis 9.9 cm), Zug 155 | Kleid_CHEST#7>Kleid_CHEST#4: 7, Kleid_CHEST#4>Kleid_CLOAK#1: 6, Kleid_CHEST#4>Kleid_CHEST#7: 5 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.0–0.1 cm von []; Getragen/longsword innen 26 tief 0.9 cm Spalt 0.0–0.0 cm von [Kleid_CHEST 18, Kleid_LEGS 7, Kleid_CLOAK 1]
+PASS HALF_ORC_m_schlank Sitzen_raus: durch 97, tiefer 163 (bis 9.9 cm), Zug 208 | Kleid_CHEST#8>Kleid_CHEST#7: 22, Kleid_CHEST#1>Kleid_CHEST#7: 18, Kleid_CHEST#4>Kleid_CLOAK#1: 9 | RueckenSchild/@Node3D@16/shield innen 1 tief 0.1 cm Spalt 0.0–0.5 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 29 tief 1.1 cm Spalt 0.0–1.2 cm von [Kleid_CHEST 20, Kleid_LEGS 6, Kleid_CLOAK 3]
+PASS HALF_ORC_m_schlank Sitzen_rein: durch 88, tiefer 157 (bis 10.0 cm), Zug 176 | Kleid_CHEST#8>Kleid_CHEST#7: 22, Kleid_CHEST#1>Kleid_CHEST#7: 18, Kleid_CHEST#4>Kleid_CLOAK#1: 10 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.0–0.4 cm von []; Getragen/longsword innen 28 tief 1.0 cm Spalt 0.0–6.8 cm von [Kleid_CHEST 19, Kleid_LEGS 8, Kleid_CLOAK 1]
+PASS HALF_ORC_m_schlank Stehen: durch 41, tiefer 132 (bis 9.8 cm), Zug 126 | Kleid_CHEST#4>Kleid_CLOAK#1: 8, Kleid_CHEST#4>Kleid_CLOAK#0: 5, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.0–0.0 cm von []; Getragen/longsword innen 0 tief 0.0 cm Spalt 3.6–7.2 cm von []
+PASS HALF_ORC_m_schlank Stehen_2: durch 60, tiefer 134 (bis 10.0 cm), Zug 153 | Kleid_CHEST#4>Kleid_CLOAK#0: 11, Regular_Male_OnlyHead_Ork>Kleid_CHEST#4: 7, Kleid_CHEST#7>Kleid_LEGS#1: 6 | RueckenSchild/@Node3D@16/shield innen 2 tief 0.2 cm Spalt 0.0–0.4 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 2 tief 1.2 cm Spalt 0.8–15.1 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_schlank Stehen_3: durch 57, tiefer 112 (bis 9.9 cm), Zug 320 | Kleid_CHEST#4>Kleid_CLOAK#0: 20, Kleid_CHEST#4>Kleid_CLOAK#1: 6, Kleid_CHEST#7>Kleid_LEGS#1: 5 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 3.0–3.0 cm von []; Getragen/longsword innen 2 tief 1.2 cm Spalt 0.0–2.8 cm von [Kleid_LEGS 2]
+PASS HALF_ORC_m_schlank Tisch_Heben: durch 68, tiefer 123 (bis 10.0 cm), Zug 135 | Kleid_CHEST#4>Kleid_CLOAK#0: 17, Kleid_CHEST#7>Kleid_LEGS#1: 12, Kleid_CHEST#4>Kleid_CLOAK#1: 8 | RueckenSchild/@Node3D@16/shield innen 199 tief 6.0 cm Spalt 0.0–0.1 cm von [Kleid_CHEST 193, Kleid_CLOAK 6]; Getragen/longsword innen 4 tief 1.4 cm Spalt 0.3–7.2 cm von [Kleid_CLOAK 4]
+PASS HALF_ORC_m_schlank Tresen_Zeigen: durch 61, tiefer 102 (bis 10.0 cm), Zug 18 | Kleid_CHEST#4>Kleid_CLOAK#1: 14, Kleid_CHEST#4>Kleid_CLOAK#0: 7, Kleid_CHEST#7>Kleid_LEGS#1: 6 | RueckenSchild/@Node3D@16/shield innen 1 tief 0.1 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 0 tief 0.0 cm Spalt -1.0–0.0 cm von []
+PASSFIGURSUMME HALF_ORC_m_schlank {"bew":43,"durch_bew":"Sitzen_raus","durch_max":97,"durch_sum":2605,"ecken":26743,"hoehe":1.85,"paare":{"Kleid_CHEST > Kleid_CHEST":475,"Kleid_CHEST > Kleid_CLOAK":725,"Kleid_CHEST > Kleid_LEGS":205,"Kleid_CHEST > Male_Ranger_Feet_Boots":2,"Kleid_CLOAK > Kleid_CHEST":110,"Kleid_CLOAK > Kleid_CLOAK":55,"Kleid_CLOAK > Kleid_LEGS":20,"Kleid_CLOAK > Male_Ranger_Feet_Boots":15,"Kleid_LEGS > Kleid_CHEST":16,"Kleid_LEGS > Kleid_CLOAK":7,"Kleid_LEGS > Male_Ranger_Feet_Boots":376,"Leib_HAND > Kleid_CHEST":163,"Male_Ranger_Feet_Boots > Kleid_CLOAK":3,"Male_Ranger_Feet_Boots > Kleid_LEGS":7,"Male_Ranger_Feet_Boots > Male_Ranger_Feet_Boots":357,"Regular_Male_OnlyHead_Ork > Kleid_CHEST":48,"Regular_Male_OnlyHead_Ork > Kleid_CLOAK":21},"starr":{"Getragen/longsword":{"bew_innen":24,"innen_bew":"Ruhe_Trinken","innen_max":120,"spalt_bew":"Rennen_axt","spalt_max":30.0,"tief_max":1.6},"RueckenSchild/@Node3D@16/shield":{"bew_innen":26,"innen_bew":"Rennen","innen_max":314,"spalt_bew":"Stehen_3","spalt_max":3.0,"tief_max":13.2}},"tief_cm":10.0,"tief_sum":5736,"wo":{"Kleid_CHEST#1>Kleid_CHEST#7":24,"Kleid_CHEST#4>Kleid_CLOAK#0":39,"Kleid_CHEST#4>Kleid_CLOAK#1":24,"Kleid_CHEST#7>Kleid_LEGS#1":13,"Kleid_CHEST#8>Kleid_CHEST#7":26},"zug_bew":"Rennen_axt","zug_max":538}
+PASSFIGUR HALF_ORC_m_normal: Höhe 1.850 m, 26743 Ecken, davon 5312 bedeckt, Lagen 593, starr RueckenSchild/@Node3D@19/shield, Getragen/longsword
+PASSNETZ HALF_ORC_m_normal Hauer: breit 0.050, y 1.644–1.675, z 0.075–0.094
+PASSNETZ HALF_ORC_m_normal Kleid_CHEST: breit 1.480, y 0.005–1.703, z -0.184–0.162
+PASSNETZ HALF_ORC_m_normal Kleid_CLOAK: breit 0.810, y 0.448–1.693, z -0.259–0.073
+PASSNETZ HALF_ORC_m_normal Kleid_LEGS: breit 0.466, y 0.218–0.989, z -0.175–0.094
+PASSNETZ HALF_ORC_m_normal Leib_HAND: breit 2.002, y 1.399–1.524, z -0.116–0.045
+PASSNETZ HALF_ORC_m_normal Male_Ranger_Feet_Boots: breit 0.479, y 0.002–0.578, z -0.200–0.171
+PASSNETZ HALF_ORC_m_normal Regular_Male_OnlyHead_Ork: breit 0.239, y 1.576–1.850, z -0.144–0.116
+PASS HALF_ORC_m_normal Arme_Verschraenkt: durch 38, tiefer 123 (bis 10.0 cm), Zug 150 | Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_CHEST#8>Kleid_LEGS#1: 6, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 5 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 78 tief 1.4 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 35, Kleid_CHEST 31, Regular_Male_OnlyHead_Ork 12]
+PASS HALF_ORC_m_normal Aufheben: durch 78, tiefer 152 (bis 10.0 cm), Zug 468 | Kleid_CHEST#5>Kleid_CLOAK#0: 12, Kleid_CHEST#8>Kleid_CHEST#5: 12, Kleid_CHEST#1>Kleid_CHEST#5: 8 | RueckenSchild/@Node3D@19/shield innen 3 tief 1.3 cm Spalt 0.0–0.9 cm von [Kleid_CLOAK 3]; Getragen/longsword innen 0 tief 0.0 cm Spalt 5.1–28.5 cm von []
+PASS HALF_ORC_m_normal Bodensitz: durch 48, tiefer 111 (bis 10.0 cm), Zug 462 | Kleid_CHEST#1>Kleid_CHEST#5: 8, Kleid_CHEST#1>Kleid_CHEST#8: 6, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 5 | RueckenSchild/@Node3D@19/shield innen 1 tief 0.5 cm Spalt 0.4–0.4 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.0–5.0 cm von []
+PASS HALF_ORC_m_normal Bodensitz_raus: durch 81, tiefer 142 (bis 10.0 cm), Zug 492 | Kleid_CHEST#1>Kleid_CHEST#5: 11, Kleid_CHEST#8>Kleid_CHEST#5: 10, Kleid_CHEST#5>Kleid_CHEST#8: 8 | RueckenSchild/@Node3D@19/shield innen 20 tief 2.3 cm Spalt 0.0–0.4 cm von [Kleid_CLOAK 20]; Getragen/longsword innen 6 tief 0.9 cm Spalt 0.0–5.4 cm von [Kleid_CLOAK 6]
+PASS HALF_ORC_m_normal Bodensitz_rein: durch 59, tiefer 147 (bis 10.0 cm), Zug 483 | Kleid_CHEST#1>Kleid_CHEST#8: 17, Kleid_CHEST#1>Kleid_CHEST#5: 5, Kleid_CHEST#8>Kleid_LEGS#0: 4 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–0.6 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 1 tief 1.3 cm Spalt 6.2–17.7 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_normal Drehen180_L: durch 56, tiefer 161 (bis 10.0 cm), Zug 129 | Kleid_CHEST#8>Kleid_LEGS#1: 13, Kleid_CHEST#5>Kleid_CLOAK#1: 7, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 4 tief 1.3 cm Spalt 0.5–5.0 cm von [Kleid_LEGS 4]
+PASS HALF_ORC_m_normal Drehen180_R: durch 57, tiefer 153 (bis 10.0 cm), Zug 144 | Kleid_CHEST#5>Kleid_CLOAK#0: 11, Kleid_CHEST#5>Kleid_CLOAK#1: 9, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 2 tief 1.3 cm Spalt 2.8–15.8 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_normal Drehen_L: durch 59, tiefer 165 (bis 10.0 cm), Zug 143 | Kleid_CHEST#8>Kleid_LEGS#1: 11, Regular_Male_OnlyHead_Ork>Kleid_CHEST#5: 10, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–1.3 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 4 tief 1.4 cm Spalt 0.6–6.6 cm von [Kleid_CLOAK 4]
+PASS HALF_ORC_m_normal Drehen_R: durch 44, tiefer 149 (bis 10.0 cm), Zug 117 | Kleid_CHEST#5>Kleid_CLOAK#0: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 5 | RueckenSchild/@Node3D@19/shield innen 12 tief 3.1 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 12]; Getragen/longsword innen 1 tief 1.4 cm Spalt 2.7–6.2 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_normal Gehen: durch 52, tiefer 151 (bis 10.0 cm), Zug 123 | Kleid_CHEST#8>Kleid_LEGS#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_CHEST#5>Kleid_CLOAK#1: 7 | RueckenSchild/@Node3D@19/shield innen 16 tief 3.0 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 16]; Getragen/longsword innen 1 tief 0.9 cm Spalt 2.6–7.7 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_normal Gehen_axt: durch 63, tiefer 173 (bis 10.0 cm), Zug 340 | Kleid_CHEST#5>Kleid_CLOAK#1: 14, Kleid_CHEST#8>Kleid_LEGS#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 16 tief 3.0 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 16]; Getragen/longsword innen 0 tief 0.0 cm Spalt 13.4–20.3 cm von []
+PASS HALF_ORC_m_normal Gehen_bogen: durch 57, tiefer 160 (bis 10.0 cm), Zug 287 | Kleid_CHEST#5>Kleid_CLOAK#1: 11, Kleid_CHEST#8>Kleid_LEGS#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 16 tief 3.0 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 16]; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.7–17.6 cm von []
+PASS HALF_ORC_m_normal Gehen_einhand: durch 45, tiefer 161 (bis 10.0 cm), Zug 291 | Kleid_CHEST#8>Kleid_LEGS#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 5 | RueckenSchild/@Node3D@19/shield innen 16 tief 3.0 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 16]; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.5–20.9 cm von []
+PASS HALF_ORC_m_normal Gehen_schild: durch 55, tiefer 126 (bis 10.0 cm), Zug 335 | Kleid_CHEST#5>Kleid_CLOAK#0: 18, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_CHEST#5>Kleid_CLOAK#1: 6 | RueckenSchild/@Node3D@19/shield innen 16 tief 3.0 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 16]; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.7–2.7 cm von []
+PASS HALF_ORC_m_normal Gesten: durch 55, tiefer 118 (bis 10.0 cm), Zug 141 | Kleid_CHEST#5>Kleid_CLOAK#1: 16, Kleid_CHEST#5>Kleid_CLOAK#0: 8, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.4 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 0 tief 0.0 cm Spalt 16.6–20.0 cm von []
+PASS HALF_ORC_m_normal Hocken: durch 87, tiefer 158 (bis 10.0 cm), Zug 421 | Kleid_CHEST#5>Kleid_CLOAK#0: 16, Kleid_CHEST#1>Kleid_CHEST#5: 13, Kleid_CHEST#8>Kleid_CHEST#5: 12 | RueckenSchild/@Node3D@19/shield innen 1 tief 0.1 cm Spalt 0.1–0.5 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.2–10.0 cm von []
+PASS HALF_ORC_m_normal Hocken_raus: durch 80, tiefer 158 (bis 10.0 cm), Zug 391 | Kleid_CHEST#5>Kleid_CLOAK#0: 15, Kleid_CHEST#8>Kleid_CHEST#5: 15, Kleid_CHEST#5>Kleid_CLOAK#1: 13 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.2 cm Spalt 0.3–0.5 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 0 tief 0.0 cm Spalt 6.5–11.1 cm von []
+PASS HALF_ORC_m_normal Hocken_rein: durch 73, tiefer 170 (bis 10.0 cm), Zug 341 | Kleid_CHEST#8>Kleid_CHEST#5: 15, Kleid_CHEST#5>Kleid_CLOAK#0: 12, Kleid_CHEST#5>Kleid_CLOAK#1: 10 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.0–0.4 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 1 tief 1.3 cm Spalt 4.6–6.8 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_normal Ja_Nicken: durch 51, tiefer 147 (bis 10.0 cm), Zug 144 | Kleid_CHEST#5>Kleid_CLOAK#0: 15, Kleid_CHEST#5>Kleid_CLOAK#1: 7, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 0 tief 0.0 cm Spalt 3.7–6.4 cm von []
+PASS HALF_ORC_m_normal Kopf_Nein: durch 48, tiefer 150 (bis 10.0 cm), Zug 131 | Kleid_CHEST#5>Kleid_CLOAK#1: 7, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_CHEST#5>Kleid_CLOAK#0: 6 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.5–6.3 cm von []
+PASS HALF_ORC_m_normal Nicken: durch 60, tiefer 176 (bis 10.0 cm), Zug 190 | Kleid_CHEST#8>Kleid_CHEST#5: 10, Kleid_CHEST#5>Kleid_CHEST#8: 9, Kleid_CHEST#5>Kleid_CLOAK#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.4 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 44 tief 0.8 cm Spalt 0.0–0.0 cm von [Kleid_CHEST 40, Kleid_LEGS 4]
+PASS HALF_ORC_m_normal Rennen: durch 70, tiefer 128 (bis 10.0 cm), Zug 289 | Kleid_CHEST#5>Kleid_CLOAK#0: 21, Kleid_CHEST#5>Kleid_CLOAK#1: 19, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 310 tief 12.7 cm Spalt 0.0–0.8 cm von [Kleid_CHEST 283, Kleid_CLOAK 27]; Getragen/longsword innen 0 tief 0.0 cm Spalt 14.9–26.5 cm von []
+PASS HALF_ORC_m_normal Rennen_axt: durch 65, tiefer 156 (bis 10.0 cm), Zug 587 | Kleid_CHEST#5>Kleid_CLOAK#1: 24, Kleid_CHEST#8>Kleid_CHEST#5: 7, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 143 tief 9.4 cm Spalt 0.0–0.8 cm von [Kleid_CHEST 136, Kleid_CLOAK 7]; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.2–12.1 cm von []
+PASS HALF_ORC_m_normal Rennen_bogen: durch 76, tiefer 146 (bis 10.0 cm), Zug 482 | Kleid_CHEST#5>Kleid_CLOAK#0: 22, Kleid_CHEST#5>Kleid_CLOAK#1: 17, Kleid_CHEST#8>Kleid_CHEST#5: 7 | RueckenSchild/@Node3D@19/shield innen 57 tief 5.2 cm Spalt 0.0–0.8 cm von [Kleid_CHEST 50, Kleid_CLOAK 7]; Getragen/longsword innen 16 tief 0.9 cm Spalt 0.3–1.5 cm von [Regular_Male_OnlyHead_Ork 14, Kleid_CHEST 1, Kleid_CLOAK 1]
+PASS HALF_ORC_m_normal Rennen_einhand: durch 74, tiefer 131 (bis 10.0 cm), Zug 531 | Kleid_CHEST#5>Kleid_CLOAK#0: 32, Kleid_CHEST#8>Kleid_CHEST#5: 10, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 6 | RueckenSchild/@Node3D@19/shield innen 5 tief 1.2 cm Spalt 0.0–0.8 cm von [Kleid_CLOAK 5]; Getragen/longsword innen 4 tief 0.3 cm Spalt 0.0–23.0 cm von [Kleid_CLOAK 4]
+PASS HALF_ORC_m_normal Rennen_schild: durch 58, tiefer 133 (bis 10.0 cm), Zug 559 | Kleid_CHEST#5>Kleid_CLOAK#0: 12, Kleid_CHEST#8>Kleid_CHEST#5: 10, Kleid_CHEST#5>Kleid_CLOAK#1: 6 | RueckenSchild/@Node3D@19/shield innen 5 tief 1.2 cm Spalt 0.0–0.8 cm von [Kleid_CLOAK 5]; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.3–13.7 cm von []
+PASS HALF_ORC_m_normal Rueckwaerts: durch 55, tiefer 133 (bis 10.0 cm), Zug 51 | Kleid_CHEST#5>Kleid_CLOAK#0: 12, Kleid_CHEST#8>Kleid_LEGS#1: 9, Kleid_CHEST#5>Kleid_CLOAK#1: 7 | RueckenSchild/@Node3D@19/shield innen 6 tief 1.5 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 6]; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.2–26.3 cm von []
+PASS HALF_ORC_m_normal Rueckwaerts_L: durch 59, tiefer 171 (bis 10.0 cm), Zug 51 | Kleid_CHEST#5>Kleid_CLOAK#0: 9, Kleid_CHEST#8>Kleid_LEGS#1: 8, Kleid_CHEST#5>Kleid_CLOAK#1: 7 | RueckenSchild/@Node3D@19/shield innen 6 tief 1.4 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 6]; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.0–8.4 cm von []
+PASS HALF_ORC_m_normal Rueckwaerts_R: durch 61, tiefer 141 (bis 10.0 cm), Zug 55 | Kleid_CHEST#5>Kleid_CLOAK#0: 11, Kleid_CHEST#8>Kleid_LEGS#1: 9, Regular_Male_OnlyHead_Ork>Kleid_CHEST#5: 7 | RueckenSchild/@Node3D@19/shield innen 74 tief 2.6 cm Spalt 0.0–0.5 cm von [Kleid_CHEST 60, Kleid_CLOAK 14]; Getragen/longsword innen 3 tief 1.4 cm Spalt 1.9–10.1 cm von [Kleid_CLOAK 3]
+PASS HALF_ORC_m_normal Ruhe_Greifen: durch 49, tiefer 145 (bis 10.0 cm), Zug 133 | Kleid_CHEST#5>Kleid_CLOAK#0: 9, Kleid_CHEST#5>Kleid_CLOAK#1: 7, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.4 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 1 tief 1.3 cm Spalt 2.7–6.3 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_normal Ruhe_Tresen: durch 48, tiefer 120 (bis 10.0 cm), Zug 18 | Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_CHEST#5>Kleid_CLOAK#0: 6, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 5 | RueckenSchild/@Node3D@19/shield innen 3 tief 1.5 cm Spalt 0.1–0.2 cm von [Kleid_CLOAK 3]; Getragen/longsword innen 0 tief 0.0 cm Spalt -1.0–0.0 cm von []
+PASS HALF_ORC_m_normal Ruhe_Trinken: durch 47, tiefer 147 (bis 10.0 cm), Zug 151 | Kleid_CHEST#5>Kleid_CLOAK#0: 15, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 5 | RueckenSchild/@Node3D@19/shield innen 11 tief 1.7 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 11]; Getragen/longsword innen 122 tief 1.5 cm Spalt 0.0–6.2 cm von [Regular_Male_OnlyHead_Ork 114, Hauer 8]
+PASS HALF_ORC_m_normal Ruhe_Weinen: durch 73, tiefer 145 (bis 10.0 cm), Zug 265 | Kleid_CHEST#5>Kleid_CLOAK#0: 20, Kleid_CHEST#8>Kleid_LEGS#1: 10, Kleid_CHEST#5>Kleid_CLOAK#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–0.9 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 32 tief 1.1 cm Spalt 0.0–25.5 cm von [Regular_Male_OnlyHead_Ork 32]
+PASS HALF_ORC_m_normal Seitschritt_L: durch 63, tiefer 167 (bis 10.0 cm), Zug 189 | Kleid_CHEST#8>Kleid_LEGS#1: 13, Kleid_CHEST#5>Kleid_CLOAK#1: 8, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 11 tief 3.6 cm Spalt 0.1–0.4 cm von [Kleid_CLOAK 11]; Getragen/longsword innen 0 tief 0.0 cm Spalt 0.6–18.1 cm von []
+PASS HALF_ORC_m_normal Seitschritt_R: durch 62, tiefer 148 (bis 10.0 cm), Zug 169 | Kleid_CHEST#5>Kleid_CLOAK#0: 14, Kleid_CHEST#8>Kleid_LEGS#1: 14, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 0 tief 0.0 cm Spalt 0.9–1.1 cm von []; Getragen/longsword innen 7 tief 0.9 cm Spalt 0.2–2.1 cm von [Kleid_LEGS 6, Kleid_CLOAK 1]
+PASS HALF_ORC_m_normal Sitzen: durch 57, tiefer 171 (bis 10.0 cm), Zug 161 | Kleid_CHEST#5>Kleid_CHEST#8: 9, Kleid_CHEST#8>Kleid_CHEST#5: 9, Kleid_CHEST#5>Kleid_CLOAK#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 26 tief 0.9 cm Spalt 0.0–0.2 cm von [Kleid_CHEST 20, Kleid_LEGS 4, Kleid_CLOAK 2]
+PASS HALF_ORC_m_normal Sitzen_raus: durch 74, tiefer 177 (bis 10.0 cm), Zug 233 | Kleid_CHEST#1>Kleid_CHEST#5: 16, Kleid_CHEST#5>Kleid_CLOAK#0: 16, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.4 cm Spalt 0.1–0.4 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 23 tief 1.0 cm Spalt 0.0–0.2 cm von [Kleid_CHEST 20, Kleid_CLOAK 3]
+PASS HALF_ORC_m_normal Sitzen_rein: durch 60, tiefer 177 (bis 10.0 cm), Zug 184 | Kleid_CHEST#8>Kleid_CHEST#5: 10, Kleid_CHEST#5>Kleid_CHEST#8: 9, Kleid_CHEST#5>Kleid_CLOAK#1: 8 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.0–0.4 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 22 tief 1.0 cm Spalt 0.1–5.8 cm von [Kleid_CHEST 17, Kleid_LEGS 3, Kleid_CLOAK 2]
+PASS HALF_ORC_m_normal Stehen: durch 48, tiefer 147 (bis 10.0 cm), Zug 131 | Kleid_CHEST#5>Kleid_CLOAK#1: 7, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_CHEST#5>Kleid_CLOAK#0: 6 | RueckenSchild/@Node3D@19/shield innen 2 tief 1.3 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.5–6.3 cm von []
+PASS HALF_ORC_m_normal Stehen_2: durch 66, tiefer 150 (bis 10.0 cm), Zug 161 | Kleid_CHEST#5>Kleid_CLOAK#0: 14, Kleid_CHEST#5>Kleid_CLOAK#1: 9, Regular_Male_OnlyHead_Ork>Kleid_CHEST#5: 8 | RueckenSchild/@Node3D@19/shield innen 7 tief 1.8 cm Spalt 0.2–0.2 cm von [Kleid_CLOAK 7]; Getragen/longsword innen 1 tief 0.8 cm Spalt 0.0–13.9 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_normal Stehen_3: durch 71, tiefer 126 (bis 10.0 cm), Zug 351 | Kleid_CHEST#5>Kleid_CLOAK#0: 25, Kleid_CHEST#5>Kleid_CLOAK#1: 10, Kleid_CHEST#8>Kleid_LEGS#1: 7 | RueckenSchild/@Node3D@19/shield innen 0 tief 0.0 cm Spalt 2.5–2.8 cm von []; Getragen/longsword innen 4 tief 1.5 cm Spalt 0.7–2.5 cm von [Kleid_LEGS 4]
+PASS HALF_ORC_m_normal Tisch_Heben: durch 67, tiefer 147 (bis 10.0 cm), Zug 152 | Kleid_CHEST#5>Kleid_CLOAK#0: 17, Kleid_CHEST#8>Kleid_LEGS#1: 12, Kleid_CHEST#5>Kleid_CLOAK#1: 7 | RueckenSchild/@Node3D@19/shield innen 211 tief 6.8 cm Spalt 0.0–0.2 cm von [Kleid_CHEST 196, Kleid_CLOAK 15]; Getragen/longsword innen 3 tief 1.3 cm Spalt 0.1–6.2 cm von [Kleid_CLOAK 3]
+PASS HALF_ORC_m_normal Tresen_Zeigen: durch 56, tiefer 120 (bis 10.0 cm), Zug 20 | Kleid_CHEST#5>Kleid_CLOAK#1: 8, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 7, Kleid_CHEST#8>Kleid_LEGS#1: 6 | RueckenSchild/@Node3D@19/shield innen 3 tief 1.5 cm Spalt 0.1–0.2 cm von [Kleid_CLOAK 3]; Getragen/longsword innen 0 tief 0.0 cm Spalt -1.0–0.0 cm von []
+PASSFIGURSUMME HALF_ORC_m_normal {"bew":43,"durch_bew":"Hocken","durch_max":87,"durch_sum":2605,"ecken":26743,"hoehe":1.85,"paare":{"Kleid_CHEST > Kleid_CHEST":349,"Kleid_CHEST > Kleid_CLOAK":759,"Kleid_CHEST > Kleid_LEGS":237,"Kleid_CHEST > Male_Ranger_Feet_Boots":2,"Kleid_CLOAK > Kleid_CHEST":64,"Kleid_CLOAK > Kleid_CLOAK":49,"Kleid_CLOAK > Kleid_LEGS":21,"Kleid_CLOAK > Male_Ranger_Feet_Boots":11,"Kleid_LEGS > Kleid_CHEST":57,"Kleid_LEGS > Kleid_CLOAK":2,"Kleid_LEGS > Male_Ranger_Feet_Boots":495,"Leib_HAND > Kleid_CHEST":122,"Male_Ranger_Feet_Boots > Kleid_LEGS":22,"Male_Ranger_Feet_Boots > Male_Ranger_Feet_Boots":322,"Regular_Male_OnlyHead_Ork > Kleid_CHEST":61,"Regular_Male_OnlyHead_Ork > Kleid_CLOAK":32},"starr":{"Getragen/longsword":{"bew_innen":23,"innen_bew":"Ruhe_Trinken","innen_max":122,"spalt_bew":"Aufheben","spalt_max":28.5,"tief_max":1.5},"RueckenSchild/@Node3D@19/shield":{"bew_innen":41,"innen_bew":"Rennen","innen_max":310,"spalt_bew":"Stehen_3","spalt_max":2.8,"tief_max":12.7}},"tief_cm":10.0,"tief_sum":6377,"wo":{"Kleid_CHEST#1>Kleid_CHEST#5":16,"Kleid_CHEST#1>Kleid_CHEST#8":17,"Kleid_CHEST#5>Kleid_CLOAK#0":32,"Kleid_CHEST#5>Kleid_CLOAK#1":24,"Kleid_CHEST#8>Kleid_CHEST#5":15},"zug_bew":"Rennen_axt","zug_max":587}
+PASSFIGUR HALF_ORC_m_kraeftig: Höhe 1.850 m, 26743 Ecken, davon 5475 bedeckt, Lagen 613, starr RueckenSchild/@Node3D@22/shield, Getragen/longsword
+PASSNETZ HALF_ORC_m_kraeftig Hauer: breit 0.050, y 1.644–1.675, z 0.075–0.094
+PASSNETZ HALF_ORC_m_kraeftig Kleid_CHEST: breit 1.481, y 0.005–1.704, z -0.207–0.180
+PASSNETZ HALF_ORC_m_kraeftig Kleid_CLOAK: breit 0.826, y 0.452–1.686, z -0.271–0.084
+PASSNETZ HALF_ORC_m_kraeftig Kleid_LEGS: breit 0.491, y 0.218–0.988, z -0.188–0.112
+PASSNETZ HALF_ORC_m_kraeftig Leib_HAND: breit 2.002, y 1.399–1.526, z -0.116–0.045
+PASSNETZ HALF_ORC_m_kraeftig Male_Ranger_Feet_Boots: breit 0.495, y 0.002–0.579, z -0.213–0.170
+PASSNETZ HALF_ORC_m_kraeftig Regular_Male_OnlyHead_Ork: breit 0.256, y 1.576–1.850, z -0.159–0.117
+PASS HALF_ORC_m_kraeftig Arme_Verschraenkt: durch 32, tiefer 118 (bis 9.6 cm), Zug 170 | Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 7, Kleid_CHEST#7>Kleid_LEGS#1: 6 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.4 cm Spalt 0.1–0.1 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 74 tief 1.4 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 34, Kleid_CHEST 26, Regular_Male_OnlyHead_Ork 14]
+PASS HALF_ORC_m_kraeftig Aufheben: durch 101, tiefer 139 (bis 9.9 cm), Zug 551 | Kleid_CHEST#1>Kleid_CHEST#7: 17, Kleid_CHEST#7>Kleid_CHEST#4: 11, Kleid_CHEST#4>Kleid_CLOAK#0: 9 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.4 cm Spalt 0.0–0.5 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 0 tief 0.0 cm Spalt 3.4–28.3 cm von []
+PASS HALF_ORC_m_kraeftig Bodensitz: durch 61, tiefer 103 (bis 10.0 cm), Zug 524 | Kleid_CHEST#4>Kleid_CHEST#7: 7, Kleid_CHEST#7>Kleid_CHEST#4: 7, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 7 | RueckenSchild/@Node3D@22/shield innen 6 tief 1.7 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 6]; Getragen/longsword innen 0 tief 0.0 cm Spalt 5.0–6.0 cm von []
+PASS HALF_ORC_m_kraeftig Bodensitz_raus: durch 92, tiefer 129 (bis 10.0 cm), Zug 601 | Kleid_CHEST#1>Kleid_CHEST#4: 12, Kleid_CHEST#7>Kleid_CHEST#4: 11, Kleid_CHEST#4>Kleid_CHEST#7: 9 | RueckenSchild/@Node3D@22/shield innen 32 tief 3.7 cm Spalt 0.0–0.3 cm von [Kleid_CLOAK 32]; Getragen/longsword innen 4 tief 0.9 cm Spalt 0.5–6.2 cm von [Kleid_CLOAK 4]
+PASS HALF_ORC_m_kraeftig Bodensitz_rein: durch 61, tiefer 123 (bis 9.9 cm), Zug 556 | Kleid_CHEST#4>Kleid_CLOAK#0: 14, Kleid_CHEST#4>Kleid_CLOAK#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.3 cm Spalt 0.1–0.1 cm von [Kleid_CLOAK 8, Kleid_CHEST 1]; Getragen/longsword innen 1 tief 0.3 cm Spalt 4.9–21.7 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_kraeftig Drehen180_L: durch 75, tiefer 138 (bis 10.0 cm), Zug 128 | Kleid_CHEST#4>Kleid_CLOAK#0: 14, Kleid_CHEST#7>Kleid_LEGS#1: 12, Kleid_CHEST#4>Kleid_CLOAK#1: 11 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.3 cm Spalt 0.1–0.2 cm von [Kleid_CLOAK 8, Kleid_CHEST 1]; Getragen/longsword innen 2 tief 0.4 cm Spalt 0.1–3.8 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_kraeftig Drehen180_R: durch 66, tiefer 134 (bis 9.9 cm), Zug 168 | Kleid_CHEST#4>Kleid_CLOAK#0: 14, Kleid_CHEST#4>Kleid_CLOAK#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 18 tief 2.4 cm Spalt 0.1–0.3 cm von [Kleid_CLOAK 18]; Getragen/longsword innen 2 tief 1.0 cm Spalt 1.6–15.3 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_kraeftig Drehen_L: durch 77, tiefer 143 (bis 10.0 cm), Zug 157 | Kleid_CHEST#4>Kleid_CLOAK#0: 14, Kleid_CHEST#4>Kleid_CLOAK#1: 11, Regular_Male_OnlyHead_Ork>Kleid_CHEST#4: 10 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.3 cm Spalt 0.1–0.1 cm von [Kleid_CLOAK 8, Kleid_CHEST 1]; Getragen/longsword innen 4 tief 1.3 cm Spalt 0.5–5.3 cm von [Kleid_CLOAK 4]
+PASS HALF_ORC_m_kraeftig Drehen_R: durch 61, tiefer 141 (bis 9.9 cm), Zug 119 | Kleid_CHEST#4>Kleid_CLOAK#0: 14, Kleid_CHEST#4>Kleid_CLOAK#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 17 tief 4.1 cm Spalt 0.1–0.2 cm von [Kleid_CLOAK 17]; Getragen/longsword innen 1 tief 0.3 cm Spalt 1.3–4.9 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_kraeftig Gehen: durch 63, tiefer 158 (bis 9.9 cm), Zug 127 | Kleid_CHEST#4>Kleid_CLOAK#0: 17, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 7 | RueckenSchild/@Node3D@22/shield innen 26 tief 4.4 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 26]; Getragen/longsword innen 1 tief 1.6 cm Spalt 1.2–6.5 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_kraeftig Gehen_axt: durch 88, tiefer 160 (bis 10.0 cm), Zug 364 | Kleid_CHEST#7>Kleid_CHEST#4: 19, Kleid_CHEST#4>Kleid_CLOAK#1: 16, Kleid_CHEST#7>Kleid_LEGS#1: 11 | RueckenSchild/@Node3D@22/shield innen 26 tief 4.4 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 26]; Getragen/longsword innen 0 tief 0.0 cm Spalt 12.5–18.8 cm von []
+PASS HALF_ORC_m_kraeftig Gehen_bogen: durch 72, tiefer 128 (bis 10.0 cm), Zug 317 | Kleid_CHEST#4>Kleid_CLOAK#1: 19, Kleid_CHEST#4>Kleid_CLOAK#0: 15, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 26 tief 4.4 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 26]; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.2–16.2 cm von []
+PASS HALF_ORC_m_kraeftig Gehen_einhand: durch 79, tiefer 154 (bis 9.9 cm), Zug 324 | Kleid_CHEST#4>Kleid_CLOAK#1: 18, Kleid_CHEST#4>Kleid_CLOAK#0: 14, Kleid_CHEST#7>Kleid_LEGS#1: 11 | RueckenSchild/@Node3D@22/shield innen 26 tief 4.4 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 26]; Getragen/longsword innen 0 tief 0.0 cm Spalt 3.8–23.8 cm von []
+PASS HALF_ORC_m_kraeftig Gehen_schild: durch 65, tiefer 114 (bis 9.9 cm), Zug 371 | Kleid_CHEST#4>Kleid_CLOAK#0: 17, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 7 | RueckenSchild/@Node3D@22/shield innen 26 tief 4.4 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 26]; Getragen/longsword innen 0 tief 0.0 cm Spalt 0.8–2.1 cm von []
+PASS HALF_ORC_m_kraeftig Gesten: durch 74, tiefer 109 (bis 9.5 cm), Zug 157 | Kleid_CHEST#4>Kleid_CLOAK#0: 21, Kleid_CHEST#4>Kleid_CLOAK#1: 18, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 11 tief 2.5 cm Spalt 0.1–0.5 cm von [Kleid_CLOAK 11]; Getragen/longsword innen 0 tief 0.0 cm Spalt 15.1–18.3 cm von []
+PASS HALF_ORC_m_kraeftig Hocken: durch 92, tiefer 142 (bis 10.0 cm), Zug 491 | Kleid_CHEST#4>Kleid_CLOAK#0: 20, Kleid_CHEST#1>Kleid_CHEST#4: 15, Kleid_CHEST#7>Kleid_CHEST#4: 13 | RueckenSchild/@Node3D@22/shield innen 2 tief 1.4 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 2]; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.2–8.9 cm von []
+PASS HALF_ORC_m_kraeftig Hocken_raus: durch 94, tiefer 139 (bis 10.0 cm), Zug 450 | Kleid_CHEST#4>Kleid_CLOAK#0: 20, Kleid_CHEST#7>Kleid_CHEST#4: 12, Kleid_CHEST#1>Kleid_CHEST#4: 11 | RueckenSchild/@Node3D@22/shield innen 6 tief 2.2 cm Spalt 0.0–0.3 cm von [Kleid_CLOAK 6]; Getragen/longsword innen 0 tief 0.0 cm Spalt 3.6–10.2 cm von []
+PASS HALF_ORC_m_kraeftig Hocken_rein: durch 97, tiefer 139 (bis 9.9 cm), Zug 408 | Kleid_CHEST#4>Kleid_CLOAK#0: 18, Kleid_CHEST#7>Kleid_CHEST#4: 13, Kleid_CHEST#4>Kleid_CLOAK#1: 12 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.3 cm Spalt 0.0–0.3 cm von [Kleid_CLOAK 8, Kleid_CHEST 1]; Getragen/longsword innen 1 tief 0.3 cm Spalt 3.3–5.8 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_kraeftig Ja_Nicken: durch 61, tiefer 122 (bis 10.0 cm), Zug 168 | Kleid_CHEST#4>Kleid_CLOAK#0: 14, Kleid_CHEST#4>Kleid_CLOAK#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.4 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 0 tief 0.0 cm Spalt 4.3–5.1 cm von []
+PASS HALF_ORC_m_kraeftig Kopf_Nein: durch 64, tiefer 135 (bis 10.0 cm), Zug 132 | Kleid_CHEST#4>Kleid_CLOAK#0: 18, Kleid_CHEST#4>Kleid_CLOAK#1: 10, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.4 cm Spalt 0.1–0.1 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.1–5.0 cm von []
+PASS HALF_ORC_m_kraeftig Nicken: durch 76, tiefer 189 (bis 9.9 cm), Zug 219 | Kleid_CHEST#4>Kleid_CLOAK#1: 13, Kleid_CHEST#4>Kleid_CHEST#7: 11, Kleid_CHEST#7>Kleid_CHEST#4: 8 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.5 cm Spalt 0.0–0.3 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 35 tief 1.1 cm Spalt 0.0–0.1 cm von [Kleid_CHEST 35]
+PASS HALF_ORC_m_kraeftig Rennen: durch 75, tiefer 123 (bis 9.9 cm), Zug 329 | Kleid_CHEST#4>Kleid_CLOAK#0: 21, Kleid_CHEST#4>Kleid_CLOAK#1: 16, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 322 tief 12.9 cm Spalt 0.0–0.2 cm von [Kleid_CHEST 274, Kleid_CLOAK 48]; Getragen/longsword innen 0 tief 0.0 cm Spalt 15.1–24.9 cm von []
+PASS HALF_ORC_m_kraeftig Rennen_axt: durch 77, tiefer 153 (bis 10.0 cm), Zug 653 | Kleid_CHEST#4>Kleid_CLOAK#0: 20, Kleid_CHEST#4>Kleid_CLOAK#1: 13, Kleid_CHEST#7>Kleid_CHEST#4: 11 | RueckenSchild/@Node3D@22/shield innen 138 tief 10.3 cm Spalt 0.0–0.2 cm von [Kleid_CHEST 124, Kleid_CLOAK 14]; Getragen/longsword innen 1 tief 0.1 cm Spalt 0.7–11.9 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_kraeftig Rennen_bogen: durch 76, tiefer 137 (bis 10.0 cm), Zug 532 | Kleid_CHEST#4>Kleid_CLOAK#0: 20, Kleid_CHEST#4>Kleid_CLOAK#1: 15, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 66 tief 5.8 cm Spalt 0.2–0.3 cm von [Kleid_CHEST 52, Kleid_CLOAK 14]; Getragen/longsword innen 15 tief 0.7 cm Spalt 0.1–0.4 cm von [Regular_Male_OnlyHead_Ork 13, Kleid_CHEST 1, Kleid_CLOAK 1]
+PASS HALF_ORC_m_kraeftig Rennen_einhand: durch 76, tiefer 140 (bis 10.0 cm), Zug 599 | Kleid_CHEST#4>Kleid_CLOAK#0: 27, Kleid_CHEST#7>Kleid_CHEST#4: 10, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 13 tief 3.1 cm Spalt 0.2–0.3 cm von [Kleid_CLOAK 13]; Getragen/longsword innen 2 tief 1.0 cm Spalt 0.3–22.5 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_kraeftig Rennen_schild: durch 56, tiefer 117 (bis 10.0 cm), Zug 628 | Kleid_CHEST#4>Kleid_CLOAK#0: 8, Kleid_CHEST#7>Kleid_CHEST#4: 8, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 13 tief 3.1 cm Spalt 0.2–0.3 cm von [Kleid_CLOAK 13]; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.7–11.5 cm von []
+PASS HALF_ORC_m_kraeftig Rueckwaerts: durch 63, tiefer 131 (bis 9.9 cm), Zug 54 | Kleid_CHEST#4>Kleid_CLOAK#1: 14, Kleid_CHEST#4>Kleid_CLOAK#0: 13, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 18 tief 2.6 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 18]; Getragen/longsword innen 0 tief 0.0 cm Spalt 0.9–23.0 cm von []
+PASS HALF_ORC_m_kraeftig Rueckwaerts_L: durch 56, tiefer 179 (bis 9.9 cm), Zug 53 | Kleid_CHEST#4>Kleid_CLOAK#1: 14, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 7 | RueckenSchild/@Node3D@22/shield innen 17 tief 2.5 cm Spalt 0.0–0.1 cm von [Kleid_CLOAK 17]; Getragen/longsword innen 0 tief 0.0 cm Spalt 2.8–25.5 cm von []
+PASS HALF_ORC_m_kraeftig Rueckwaerts_R: durch 76, tiefer 120 (bis 9.9 cm), Zug 56 | Kleid_CHEST#4>Kleid_CLOAK#0: 13, Kleid_CHEST#4>Kleid_CLOAK#1: 13, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 103 tief 3.5 cm Spalt 0.0–0.6 cm von [Kleid_CHEST 68, Kleid_CLOAK 35]; Getragen/longsword innen 3 tief 0.6 cm Spalt 3.4–8.8 cm von [Kleid_CLOAK 3]
+PASS HALF_ORC_m_kraeftig Ruhe_Greifen: durch 64, tiefer 124 (bis 10.0 cm), Zug 136 | Kleid_CHEST#4>Kleid_CLOAK#0: 17, Kleid_CHEST#4>Kleid_CLOAK#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 10 tief 2.4 cm Spalt 0.1–0.1 cm von [Kleid_CLOAK 10]; Getragen/longsword innen 1 tief 0.3 cm Spalt 1.3–5.1 cm von [Kleid_CLOAK 1]
+PASS HALF_ORC_m_kraeftig Ruhe_Tresen: durch 52, tiefer 97 (bis 9.0 cm), Zug 33 | Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8, Kleid_CHEST#4>Kleid_CLOAK#1: 7, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 7 | RueckenSchild/@Node3D@22/shield innen 12 tief 2.6 cm Spalt 0.1–0.2 cm von [Kleid_CLOAK 12]; Getragen/longsword innen 0 tief 0.0 cm Spalt -1.0–0.0 cm von []
+PASS HALF_ORC_m_kraeftig Ruhe_Trinken: durch 65, tiefer 122 (bis 10.0 cm), Zug 167 | Kleid_CHEST#4>Kleid_CLOAK#0: 24, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 7 | RueckenSchild/@Node3D@22/shield innen 27 tief 3.9 cm Spalt 0.0–0.0 cm von [Kleid_CLOAK 27]; Getragen/longsword innen 126 tief 1.5 cm Spalt 0.0–5.0 cm von [Regular_Male_OnlyHead_Ork 118, Hauer 8]
+PASS HALF_ORC_m_kraeftig Ruhe_Weinen: durch 82, tiefer 133 (bis 9.9 cm), Zug 301 | Kleid_CHEST#4>Kleid_CLOAK#0: 23, Kleid_CHEST#4>Kleid_CLOAK#1: 10, Kleid_CHEST#7>Kleid_LEGS#1: 8 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.4 cm Spalt 0.1–0.2 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 33 tief 1.2 cm Spalt 0.0–21.6 cm von [Regular_Male_OnlyHead_Ork 33]
+PASS HALF_ORC_m_kraeftig Seitschritt_L: durch 67, tiefer 155 (bis 10.0 cm), Zug 197 | Kleid_CHEST#4>Kleid_CLOAK#1: 13, Kleid_CHEST#7>Kleid_LEGS#1: 12, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 18 tief 5.2 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 18]; Getragen/longsword innen 2 tief 0.8 cm Spalt 0.3–16.9 cm von [Kleid_LEGS 2]
+PASS HALF_ORC_m_kraeftig Seitschritt_R: durch 75, tiefer 137 (bis 9.9 cm), Zug 165 | Kleid_CHEST#4>Kleid_CLOAK#0: 15, Kleid_CHEST#7>Kleid_LEGS#1: 13, Kleid_CHEST#4>Kleid_CLOAK#1: 8 | RueckenSchild/@Node3D@22/shield innen 4 tief 0.4 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 4]; Getragen/longsword innen 18 tief 0.9 cm Spalt 0.2–2.4 cm von [Kleid_LEGS 12, Kleid_CHEST 6]
+PASS HALF_ORC_m_kraeftig Sitzen: durch 70, tiefer 186 (bis 10.0 cm), Zug 191 | Kleid_CHEST#4>Kleid_CLOAK#1: 11, Kleid_CHEST#4>Kleid_CHEST#7: 10, Kleid_CHEST#1>Kleid_CHEST#4: 9 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.4 cm Spalt 0.2–0.3 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 34 tief 1.1 cm Spalt 0.0–0.1 cm von [Kleid_CHEST 21, Kleid_LEGS 10, Kleid_CLOAK 3]
+PASS HALF_ORC_m_kraeftig Sitzen_raus: durch 75, tiefer 191 (bis 9.9 cm), Zug 302 | Kleid_CHEST#4>Kleid_CLOAK#0: 23, Kleid_CHEST#1>Kleid_CHEST#4: 12, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.5 cm Spalt 0.1–0.4 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 31 tief 1.6 cm Spalt 0.0–1.6 cm von [Kleid_CHEST 20, Kleid_LEGS 10, Kleid_CLOAK 1]
+PASS HALF_ORC_m_kraeftig Sitzen_rein: durch 76, tiefer 174 (bis 10.0 cm), Zug 213 | Kleid_CHEST#4>Kleid_CLOAK#1: 14, Kleid_CHEST#4>Kleid_CHEST#7: 11, Kleid_CHEST#1>Kleid_CHEST#4: 9 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.4 cm Spalt 0.1–0.5 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 17 tief 0.9 cm Spalt 0.0–4.7 cm von [Kleid_CHEST 10, Kleid_LEGS 6, Kleid_CLOAK 1]
+PASS HALF_ORC_m_kraeftig Stehen: durch 64, tiefer 134 (bis 10.0 cm), Zug 130 | Kleid_CHEST#4>Kleid_CLOAK#0: 18, Kleid_CHEST#4>Kleid_CLOAK#1: 10, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 9 tief 2.4 cm Spalt 0.1–0.1 cm von [Kleid_CLOAK 9]; Getragen/longsword innen 0 tief 0.0 cm Spalt 1.1–5.0 cm von []
+PASS HALF_ORC_m_kraeftig Stehen_2: durch 81, tiefer 141 (bis 10.0 cm), Zug 180 | Kleid_CHEST#4>Kleid_CLOAK#0: 19, Kleid_CHEST#4>Kleid_CLOAK#1: 15, Regular_Male_OnlyHead_Ork>Kleid_CHEST#4: 9 | RueckenSchild/@Node3D@22/shield innen 25 tief 3.1 cm Spalt 0.0–0.2 cm von [Kleid_CLOAK 25]; Getragen/longsword innen 2 tief 0.1 cm Spalt 2.1–11.8 cm von [Kleid_CLOAK 2]
+PASS HALF_ORC_m_kraeftig Stehen_3: durch 73, tiefer 115 (bis 10.0 cm), Zug 391 | Kleid_CHEST#4>Kleid_CLOAK#0: 23, Kleid_CHEST#7>Kleid_LEGS#1: 11, Kleid_CHEST#4>Kleid_CLOAK#1: 10 | RueckenSchild/@Node3D@22/shield innen 1 tief 0.0 cm Spalt 0.2–0.6 cm von [Kleid_CLOAK 1]; Getragen/longsword innen 4 tief 1.6 cm Spalt 1.3–3.5 cm von [Kleid_LEGS 4]
+PASS HALF_ORC_m_kraeftig Tisch_Heben: durch 63, tiefer 123 (bis 10.0 cm), Zug 166 | Kleid_CHEST#7>Kleid_LEGS#1: 12, Kleid_CHEST#4>Kleid_CLOAK#1: 11, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8 | RueckenSchild/@Node3D@22/shield innen 233 tief 7.8 cm Spalt 0.0–0.1 cm von [Kleid_CHEST 201, Kleid_CLOAK 32]; Getragen/longsword innen 3 tief 1.4 cm Spalt 0.3–4.9 cm von [Kleid_CLOAK 3]
+PASS HALF_ORC_m_kraeftig Tresen_Zeigen: durch 62, tiefer 99 (bis 9.3 cm), Zug 35 | Kleid_CHEST#4>Kleid_CLOAK#1: 13, Kleid_LEGS#0>Male_Ranger_Feet_Boots#1: 8, Kleid_LEGS#1>Male_Ranger_Feet_Boots#0: 7 | RueckenSchild/@Node3D@22/shield innen 12 tief 2.6 cm Spalt 0.1–0.3 cm von [Kleid_CLOAK 12]; Getragen/longsword innen 0 tief 0.0 cm Spalt -1.0–0.0 cm von []
+PASSFIGURSUMME HALF_ORC_m_kraeftig {"bew":43,"durch_bew":"Aufheben","durch_max":101,"durch_sum":3075,"ecken":26743,"hoehe":1.85,"paare":{"Kleid_CHEST > Kleid_CHEST":409,"Kleid_CHEST > Kleid_CLOAK":997,"Kleid_CHEST > Kleid_LEGS":234,"Kleid_CHEST > Male_Ranger_Feet_Boots":2,"Kleid_CLOAK > Kleid_CHEST":145,"Kleid_CLOAK > Kleid_CLOAK":56,"Kleid_CLOAK > Kleid_LEGS":14,"Kleid_CLOAK > Male_Ranger_Feet_Boots":16,"Kleid_LEGS > Kleid_CHEST":36,"Kleid_LEGS > Kleid_CLOAK":5,"Kleid_LEGS > Male_Ranger_Feet_Boots":630,"Leib_HAND > Kleid_CHEST":235,"Male_Ranger_Feet_Boots > Kleid_CLOAK":1,"Male_Ranger_Feet_Boots > Kleid_LEGS":78,"Male_Ranger_Feet_Boots > Male_Ranger_Feet_Boots":145,"Regular_Male_OnlyHead_Ork > Kleid_CHEST":58,"Regular_Male_OnlyHead_Ork > Kleid_CLOAK":14},"starr":{"Getragen/longsword":{"bew_innen":25,"innen_bew":"Ruhe_Trinken","innen_max":126,"spalt_bew":"Aufheben","spalt_max":28.3,"tief_max":1.6},"RueckenSchild/@Node3D@22/shield":{"bew_innen":43,"innen_bew":"Rennen","innen_max":322,"spalt_bew":"Stehen_3","spalt_max":0.6,"tief_max":12.9}},"tief_cm":10.0,"tief_sum":5888,"wo":{"Kleid_CHEST#1>Kleid_CHEST#4":15,"Kleid_CHEST#1>Kleid_CHEST#7":17,"Kleid_CHEST#4>Kleid_CLOAK#0":27,"Kleid_CHEST#4>Kleid_CLOAK#1":19,"Kleid_CHEST#7>Kleid_CHEST#4":19},"zug_bew":"Rennen_axt","zug_max":653}
+PASSSUMME {"HALF_ORC_m_kraeftig":{"bew":43,"durch_bew":"Aufheben","durch_max":101,"durch_sum":3075,"ecken":26743,"hoehe":1.85,"paare":{"Kleid_CHEST > Kleid_CHEST":409,"Kleid_CHEST > Kleid_CLOAK":997,"Kleid_CHEST > Kleid_LEGS":234,"Kleid_CHEST > Male_Ranger_Feet_Boots":2,"Kleid_CLOAK > Kleid_CHEST":145,"Kleid_CLOAK > Kleid_CLOAK":56,"Kleid_CLOAK > Kleid_LEGS":14,"Kleid_CLOAK > Male_Ranger_Feet_Boots":16,"Kleid_LEGS > Kleid_CHEST":36,"Kleid_LEGS > Kleid_CLOAK":5,"Kleid_LEGS > Male_Ranger_Feet_Boots":630,"Leib_HAND > Kleid_CHEST":235,"Male_Ranger_Feet_Boots > Kleid_CLOAK":1,"Male_Ranger_Feet_Boots > Kleid_LEGS":78,"Male_Ranger_Feet_Boots > Male_Ranger_Feet_Boots":145,"Regular_Male_OnlyHead_Ork > Kleid_CHEST":58,"Regular_Male_OnlyHead_Ork > Kleid_CLOAK":14},"starr":{"Getragen/longsword":{"bew_innen":25,"innen_bew":"Ruhe_Trinken","innen_max":126,"spalt_bew":"Aufheben","spalt_max":28.3,"tief_max":1.6},"RueckenSchild/@Node3D@22/shield":{"bew_innen":43,"innen_bew":"Rennen","innen_max":322,"spalt_bew":"Stehen_3","spalt_max":0.6,"tief_max":12.9}},"tief_cm":10.0,"tief_sum":5888,"wo":{"Kleid_CHEST#1>Kleid_CHEST#4":15,"Kleid_CHEST#1>Kleid_CHEST#7":17,"Kleid_CHEST#4>Kleid_CLOAK#0":27,"Kleid_CHEST#4>Kleid_CLOAK#1":19,"Kleid_CHEST#7>Kleid_CHEST#4":19},"zug_bew":"Rennen_axt","zug_max":653},"HALF_ORC_m_normal":{"bew":43,"durch_bew":"Hocken","durch_max":87,"durch_sum":2605,"ecken":26743,"hoehe":1.85,"paare":{"Kleid_CHEST > Kleid_CHEST":349,"Kleid_CHEST > Kleid_CLOAK":759,"Kleid_CHEST > Kleid_LEGS":237,"Kleid_CHEST > Male_Ranger_Feet_Boots":2,"Kleid_CLOAK > Kleid_CHEST":64,"Kleid_CLOAK > Kleid_CLOAK":49,"Kleid_CLOAK > Kleid_LEGS":21,"Kleid_CLOAK > Male_Ranger_Feet_Boots":11,"Kleid_LEGS > Kleid_CHEST":57,"Kleid_LEGS > Kleid_CLOAK":2,"Kleid_LEGS > Male_Ranger_Feet_Boots":495,"Leib_HAND > Kleid_CHEST":122,"Male_Ranger_Feet_Boots > Kleid_LEGS":22,"Male_Ranger_Feet_Boots > Male_Ranger_Feet_Boots":322,"Regular_Male_OnlyHead_Ork > Kleid_CHEST":61,"Regular_Male_OnlyHead_Ork > Kleid_CLOAK":32},"starr":{"Getragen/longsword":{"bew_innen":23,"innen_bew":"Ruhe_Trinken","innen_max":122,"spalt_bew":"Aufheben","spalt_max":28.5,"tief_max":1.5},"RueckenSchild/@Node3D@19/shield":{"bew_innen":41,"innen_bew":"Rennen","innen_max":310,"spalt_bew":"Stehen_3","spalt_max":2.8,"tief_max":12.7}},"tief_cm":10.0,"tief_sum":6377,"wo":{"Kleid_CHEST#1>Kleid_CHEST#5":16,"Kleid_CHEST#1>Kleid_CHEST#8":17,"Kleid_CHEST#5>Kleid_CLOAK#0":32,"Kleid_CHEST#5>Kleid_CLOAK#1":24,"Kleid_CHEST#8>Kleid_CHEST#5":15},"zug_bew":"Rennen_axt","zug_max":587},"HALF_ORC_m_schlank":{"bew":43,"durch_bew":"Sitzen_raus","durch_max":97,"durch_sum":2605,"ecken":26743,"hoehe":1.85,"paare":{"Kleid_CHEST > Kleid_CHEST":475,"Kleid_CHEST > Kleid_CLOAK":725,"Kleid_CHEST > Kleid_LEGS":205,"Kleid_CHEST > Male_Ranger_Feet_Boots":2,"Kleid_CLOAK > Kleid_CHEST":110,"Kleid_CLOAK > Kleid_CLOAK":55,"Kleid_CLOAK > Kleid_LEGS":20,"Kleid_CLOAK > Male_Ranger_Feet_Boots":15,"Kleid_LEGS > Kleid_CHEST":16,"Kleid_LEGS > Kleid_CLOAK":7,"Kleid_LEGS > Male_Ranger_Feet_Boots":376,"Leib_HAND > Kleid_CHEST":163,"Male_Ranger_Feet_Boots > Kleid_CLOAK":3,"Male_Ranger_Feet_Boots > Kleid_LEGS":7,"Male_Ranger_Feet_Boots > Male_Ranger_Feet_Boots":357,"Regular_Male_OnlyHead_Ork > Kleid_CHEST":48,"Regular_Male_OnlyHead_Ork > Kleid_CLOAK":21},"starr":{"Getragen/longsword":{"bew_innen":24,"innen_bew":"Ruhe_Trinken","innen_max":120,"spalt_bew":"Rennen_axt","spalt_max":30.0,"tief_max":1.6},"RueckenSchild/@Node3D@16/shield":{"bew_innen":26,"innen_bew":"Rennen","innen_max":314,"spalt_bew":"Stehen_3","spalt_max":3.0,"tief_max":13.2}},"tief_cm":10.0,"tief_sum":5736,"wo":{"Kleid_CHEST#1>Kleid_CHEST#7":24,"Kleid_CHEST#4>Kleid_CLOAK#0":39,"Kleid_CHEST#4>Kleid_CLOAK#1":24,"Kleid_CHEST#7>Kleid_LEGS#1":13,"Kleid_CHEST#8>Kleid_CHEST#7":26},"zug_bew":"Rennen_axt","zug_max":538}}
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 170 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 30 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 2 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 56 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 9 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 56 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
