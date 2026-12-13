@@ -61,6 +61,7 @@ FAELLE = [
     ('Formschlüssel-Wert um 0,5', 'ANDERS', dict(sv=mit(1, 0.6, SV))),
     ('Formschlüssel-Wert um 3e-6', 'NAH', dict(sv=mit(1, 0.100003, SV))),
     ('Formschlüssel-Index anders', 'ANDERS', dict(si=[2, 3])),
+    ('Lage NaN statt 1', 'ANDERS', dict(lage=mit(3, float('nan'), LAGE))),   # Prüfer 13.12.: NaN war „nah“
 ]
 
 falsch = 0

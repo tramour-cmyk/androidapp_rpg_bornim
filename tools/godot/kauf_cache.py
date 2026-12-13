@@ -817,6 +817,10 @@ def _py_bild():
 # Größe des Repos sinkt erst, wenn GitHub die Objekte ohne Zweig selbst wegräumt.
 BEHALTEN = int(os.environ.get('KAUF_CACHE_BEHALTEN', '3'))
 TEIL_STUNDEN = float(os.environ.get('KAUF_CACHE_TEIL_STUNDEN', '3'))
+# Cäsar 13.12. (Chef 13:04 „1 ja, 2 ja“): Zweige, die main nutzt, bleiben immer. godot.yml rechnet die Kennungen von main aus
+# dessen Stand und übergibt die Zweignamen (bau/<block>-<Kennung>, durch Leerzeichen getrennt); am 13.12. verdrängten neue Kennungen eines
+# Zweiglaufs die von main (Lauf 49076773789).
+SCHONEN = set(os.environ.get('KAUF_CACHE_SCHONEN', '').split())
 
 
 def aufraeumen(jetzt=None):
@@ -861,7 +865,7 @@ def _aufraeumen(alle, zeiten, jetzt, t):
     for block, refs in je_block.items():
         eigen = 'refs/heads/' + zweig(block)
         refs.sort(key=lambda r: zeiten.get(r, jetzt), reverse=True)
-        bleibt = set(refs[:BEHALTEN]) | ({eigen} & set(refs))
+        bleibt = set(refs[:BEHALTEN]) | ({eigen} & set(refs)) | set(r for r in refs if r[len('refs/heads/'):] in SCHONEN)
         weg += [r for r in refs if r not in bleibt]
         print('KAUF-CACHE aufräumen %-8s %d Zweige, %d bleiben' % (block, len(refs), len(bleibt)), flush=True)
     if fremd:

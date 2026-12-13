@@ -34,7 +34,7 @@ def zahlen(a, b, wo, tol=TOL):
         return 0.0
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         d = abs(a - b)
-        if d > tol:
+        if d > tol or (d != d and a == a):   # Prüfer 13.12.: NaN nie „nah“ (NaN gegen NaN gilt als gleich)
             raise Anders('%s: %r statt %r' % (wo, b, a))
         merke('Zahl', d)
         return d
@@ -133,7 +133,9 @@ def glb_vergleich(ga, gb):
         if x == y:
             continue
         tol = TOL if t == 'f' else (TOL_FARBE if a.get('normalized') else 0)
-        d = max(abs(p - q) for p, q in zip(x, y))
+        if any((p != p) != (q != q) for p, q in zip(x, y)):   # Prüfer 13.12.: NaN nur gegen NaN
+            raise Anders('Zugriff %d (%s %s, %d Werte): NaN' % (i, a['type'], t, a['count']))
+        d = max((abs(p - q) for p, q in zip(x, y) if p == p and q == q), default=0.0)
         if d > tol:
             raise Anders('Zugriff %d (%s %s, %d Werte): um %g' % (i, a['type'], t, a['count'], d))
         merke('Zahl' if t == 'f' else 'Farbe', d)

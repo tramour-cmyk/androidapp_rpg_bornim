@@ -222,6 +222,11 @@ pruefe '[ $ok = 1 ]' "1113: je Block höchstens 3, der eigene bleibt ($vorher Zw
 pruefe '[ $(git --git-dir=$T/kauf.git for-each-ref refs/heads/bau/teil | wc -l) = 0 ]' "1113: alte Zwischenzweige weg"
 lauf dreizehn
 pruefe '[ "$KAUF_ALLES" = treffer ]' "1113: danach trifft alles"
+# Cäsar 13.12. (Chef 13:04 „1 ja, 2 ja“): Zweige, die main nutzt (KAUF_CACHE_SCHONEN), bleiben, auch wenn sie nicht unter den neuesten sind
+alt=$(git --git-dir=$T/kauf.git for-each-ref --sort=committerdate --format='%(refname:short)' 'refs/heads/bau/figur-*' | head -1)
+eigen=bau/figur-$($KC kennung figur | cut -d' ' -f2)
+(cd $R && KAUF_CACHE_BEHALTEN=1 KAUF_CACHE_SCHONEN="$alt bau/figur-00000000000000000000" $KC aufraeumen > $T/auf3.log)
+pruefe '[ "$alt" != "$eigen" ] && git --git-dir=$T/kauf.git rev-parse -q --verify refs/heads/$alt > /dev/null && git --git-dir=$T/kauf.git rev-parse -q --verify refs/heads/$eigen > /dev/null && [ $(git --git-dir=$T/kauf.git for-each-ref "refs/heads/bau/figur-*" | wc -l) = 2 ]' "1113: Zweig von main bleibt ($alt), sonst nur der eigene"
 
 # 1126: ein gleichzeitiger Lauf räumt den Treffer zwischen pruefen und holen weg; holen nimmt ihn aus dem Gesicherten
 vorher=$(inhalt)
