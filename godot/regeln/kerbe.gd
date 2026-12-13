@@ -565,6 +565,93 @@ func rest_nach_tun(f) -> int:
 	return maxi(0, int(f.gl.kerben) - _i("tun"))
 
 
+## (6) Raum und Flucht Schritt 4 (Chef 09.12., 14:15; 13.12., 22:06/22:09): die gemeinsame Rechnung für Vorschau und Ausführung, ohne
+## Wirkung. Was der Plan [p] von [f] kostet: Lösen (Regel 3), Weg zum Geisterplatz „hin“ in Feldern (je Feld kerbe_weg_schritte
+## Schritte; erst die freien Felder, dann je Feld eine Kerbe, Regel 2, R1) oder Zurückweichen, Tun, Vertiefen, Rest in der Haltung;
+## Ziele vom Geisterplatz, Sackgasse von dort (R3), bei der Flucht die Chance der Probe und wer nachsetzt (Regel 13).
+## „reicht“ false: die Kerben reichen nicht (Bestätigen gesperrt)
+func rechnung(f, p: Dictionary) -> Dictionary:
+	var kerbe := int(f.gl.kerben)
+	var frei_ := int(f.gl.frei)
+	var tun := String(p.get("tun", WAFFE))
+	var h := String(p.get("haltung", AUTO))
+	if h == AUTO:
+		h = vorschlag_haltung(f)
+	var r := {"loesen": 0, "felder": 0, "frei": 0, "weg_kerben": 0, "pfad": PackedVector2Array(), "tun": 0, "vertiefen": 0,
+		"halt": 0, "haltung": h, "reicht": true, "ziele": [], "sackgasse": false, "nachsetzen": [], "kein_weg": false}
+	var nahe := gegner().filter(func(g: RefCounted) -> bool: return g.standing() and ab(g, f) == NAH)
+	var schnelle := nahe.filter(func(g: RefCounted) -> bool: return String(g.gl.get("tempo", "")) == "schnell")
+	if tun == FLIEHEN:     # Regel 13: alle Kerben, die Probe; ein schneller naher Gegner setzt nach (außer der Kampf ist aus)
+		r["flucht"] = true
+		r["chance"] = m.flucht_chance(f)
+		r["nachsetzen"] = schnelle.map(func(g: RefCounted) -> String: return g.id)
+		r["sackgasse"] = m._ebene_an() and m._ebene().sackgasse_von(f, Arena.punkt(m, f))
+		r["halt"] = 0
+		return r
+	var hin: Variant = p.get("hin")
+	var zurueck_ := int(p.get("zurueck", 0))
+	var bewegt: bool = (hin is Vector2 and (hin as Vector2).distance_to(Arena.punkt(m, f)) > Arena.GLEICH) or zurueck_ > 0
+	if (bewegt or bool(p.get("loesen", false))) and not nahe.is_empty():
+		if kerbe >= _i("loesen"):
+			kerbe -= _i("loesen")
+			r["loesen"] = _i("loesen")
+			if h != WEHR:
+				r["nachsetzen"] = schnelle.map(func(g: RefCounted) -> String: return g.id)
+		elif bewegt:
+			r["reicht"] = false
+	var je := int(Arena.w()["kerbe_weg_schritte"])
+	if hin is Vector2 and m._ebene_an():
+		var pfad: PackedVector2Array = m._ebene().pfad(f, hin)
+		r["pfad"] = pfad
+		if pfad.is_empty():
+			r["kein_weg"] = true
+			r["reicht"] = false
+		else:
+			var felder := ceili(float(m._ebene().pfad_schritte(pfad)) / float(je) - Arena.GLEICH)
+			r["felder"] = felder
+			r["frei"] = mini(frei_, felder)
+			r["weg_kerben"] = (felder - r["frei"]) * _i("schritt")
+			if int(r["weg_kerben"]) > kerbe:
+				r["reicht"] = false
+			kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
+			for g: RefCounted in gegner():
+				if g.standing() and (aktion_fern(f) == WAFFE or m._ebene().nah(f, g, hin)):
+					r["ziele"].append(g.id)
+			r["sackgasse"] = m._ebene().sackgasse_von(f, hin)
+	elif zurueck_ > 0:     # R1 über das Daumenmenü: Felder über die freien hinaus kosten je eine Kerbe
+		r["felder"] = zurueck_
+		r["frei"] = mini(frei_, zurueck_)
+		r["weg_kerben"] = maxi(0, zurueck_ - frei_)
+		kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
+	var ziel_id := String(p.get("ziel", ""))
+	var t_ziel = m.by_id(ziel_id) if ziel_id != "" else null
+	if tun != WARTEN and t_ziel != null and not hin is Vector2 and zurueck_ < 1 and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern") \
+			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann Kerben bis auf eine
+		var hr: Array = m._ebene().heran_felder(f, t_ziel, je, frei_ + maxi(0, kerbe - 1))
+		r["felder"] = int(hr[0])
+		r["frei"] = mini(frei_, int(hr[0]))
+		r["weg_kerben"] = (int(hr[0]) - int(r["frei"])) * _i("schritt")
+		kerbe -= int(r["weg_kerben"])
+		if not bool(hr[1]):     # nicht heran: der Rest geht in Wehr (held_zug)
+			r["haltung"] = WEHR
+			r["halt"] = kerbe
+			r["heran"] = false
+			return r
+	if tun != WARTEN and ziel_id != "":
+		var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
+		var erreicht: bool = not hin is Vector2 or ziel_id in r["ziele"]
+		if not erreicht or kerbe < kosten:
+			r["reicht"] = false
+		else:
+			r["tun"] = kosten
+			kerbe -= kosten
+			if tun == WAFFE or tun == "Z_FUNKEN":
+				r["vertiefen"] = mini(maxi(0, int(p.get("vertiefen", 0))), kerbe)
+				kerbe -= int(r["vertiefen"])
+	r["halt"] = kerbe
+	return r
+
+
 ## Mars.act im Kerbensystem: [plan] des Zugs von [f] (vorschlag), dann weiter bis zur nächsten Wahl der Gruppe
 func handeln(f, plan: Dictionary) -> void:
 	var angesagt: Array = m.flucht_offen.keys()     # 1589.2: Fluchten, die schon vor diesem Zug angesagt waren
@@ -1030,6 +1117,15 @@ func held_zug(f, p: Dictionary) -> void:
 			return
 		kerbe = int(r[0])
 		frei_ = int(r[1])
+	if p.get("hin") is Vector2 and m._ebene_an():     # (6) freies Gehen zum Geisterplatz (Draufsicht), Rechnung wie die Vorschau
+		var r := _gehen(f, p, kerbe, frei_, h)
+		if r.is_empty():
+			return
+		kerbe = int(r[0])
+		frei_ = int(r[1])
+		if tun != WARTEN and not String(p.get("ziel", "")) in rechnung_ziele:     # vom Platz aus nicht erreichbar: nur die Haltung
+			_setze_haltung(f, kerbe, h)
+			return
 	if tun == WARTEN:
 		_setze_haltung(f, kerbe, h)
 		# 2188.4 (Chef 07.12., Testbuild 306: „Haltung“ gewählt, keine Zeile): der ganze Zug in Wehr sagt es mit den drei Wortlauten
@@ -1123,6 +1219,67 @@ func _zurueckweichen(f, felder: int, kerbe: int, frei_: int, h: String) -> Array
 	if not f.standing() or m.outcome != "ONGOING":
 		return []
 	return [kerbe, frei_]
+
+
+## (6) Gehen zum Geisterplatz [p].hin: Lösen aus der Nähe wie _zurueckweichen (Regel 3), dann Feld für Feld den Weg der Rechnung,
+## erst die freien Felder, dann je Feld eine Kerbe; nie mehr, als die Rechnung zeigt. Gibt [Kerben, freie Felder]; leer, wenn der
+## Held fiel, der Kampf aus ist oder die Kerben nicht reichen (dann geschieht nichts, das Bedienfeld sperrt so einen Plan)
+var rechnung_ziele: Array = []
+func _gehen(f, p: Dictionary, kerbe: int, frei_: int, h: String) -> Array:
+	var r := rechnung(f, p)
+	rechnung_ziele = r["ziele"]
+	if not bool(r["reicht"]):     # das Bedienfeld bestätigt so einen Plan nicht; hier sicherheitshalber: nichts geschieht
+		rechnung_ziele = []
+		return [kerbe, frei_]
+	if int(r["loesen"]) > 0:
+		kerbe -= int(r["loesen"])
+		_marke(f, M_FREI, M_GESCHLAGEN, int(r["loesen"]))
+		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
+		_setzt_nach(f, h == WEHR or (h == AUTO and vorschlag_haltung(f) == WEHR), gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH))
+		if not f.standing() or m.outcome != "ONGOING":
+			return []
+	var je := int(Arena.w()["kerbe_weg_schritte"])
+	var pfad: PackedVector2Array = r["pfad"]
+	var gegangen := 0
+	for i in int(r["felder"]):
+		if frei_ <= 0 and kerbe < _i("schritt"):
+			break
+		var n: int = m._ebene().gehe(f, _pfad_ab(pfad, gegangen), je)
+		gegangen += n
+		if n > 0:
+			if frei_ > 0:
+				frei_ -= 1
+			else:
+				kerbe -= _i("schritt")
+				_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
+		if n < je:
+			break
+	f.gl.frei = frei_
+	m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
+	if not f.standing() or m.outcome != "ONGOING":
+		return []
+	return [kerbe, frei_]
+
+
+## der Rest des Wegs [pfad] nach [n] Schritten (je schritt_m auf dem Weg): erster Punkt ist die Stelle nach diesen Schritten
+static func _pfad_ab(pfad: PackedVector2Array, n: int) -> PackedVector2Array:
+	var weit := float(n) * float(Arena.w()["schritt_m"])
+	var aus := PackedVector2Array()
+	var a := pfad[0]
+	var i := 1
+	while i < pfad.size():
+		var l := a.distance_to(pfad[i])
+		if weit < l - Arena.GLEICH:
+			aus.append(a.lerp(pfad[i], weit / l))
+			break
+		weit -= l
+		a = pfad[i]
+		i += 1
+	if aus.is_empty():
+		aus.append(pfad[pfad.size() - 1])
+		return aus
+	aus.append_array(pfad.slice(i))
+	return aus
 
 
 ## 2152 Regel 2, 17: ein Stück des Wegs von [f] zu [t]; vor dem Stück, das ihn in die Reichweite eines Lauernden bringt, schlägt

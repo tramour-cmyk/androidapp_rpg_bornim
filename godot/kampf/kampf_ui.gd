@@ -1136,9 +1136,18 @@ func _build_orders() -> void:
 	match "main" if matt else pick:
 		"main":
 			var reach: Array = [] if matt else m.targets(f)
+			# (6) Bestätigen (Chef 09.12., 14:15 „Ja zu 1“; 13.12., 22:09): im Kerbensystem wird „Angriff“ zum Bestätigen-Knopf. Steht eine
+			# Vorschau, löst er sie aus (gesperrt, wenn die Kerben nicht reichen); ohne Vorschau stellt er die des vorgeschlagenen Ziels
+			# (bei mehreren die Zielliste), ohne Ziel ist er aus
+			var vs = kerbe.vs if m.kerbe and kerbe != null else null
+			var bestaetigen: bool = vs != null and not matt
 			var top := [
-				_button(t("Angriff", "Attack"), not reach.is_empty(), func():
-					if reach.size() == 1:
+				_button(t("Bestätigen", "Confirm") if bestaetigen else t("Angriff", "Attack"),
+						(vs.reicht() if vs.steht() else not reach.is_empty()) if bestaetigen else not reach.is_empty(), func():
+					if bestaetigen:
+						if vs.knopf(f, reach) == "liste":
+							_set_pick("target")
+					elif reach.size() == 1:
 						_angreifen(f, reach[0].id)
 					else:
 						_set_pick("target"), false, false, _kerb_tip("tip.angriff", Tips.ATTACK) if m.kerbe else Tips.ATTACK),     # Ida Kampftexte (Chef 09.12., 17:14): [1267.tip.angriff]
@@ -1152,7 +1161,15 @@ func _build_orders() -> void:
 				low = [_button(kerbe.text("name.reaktion"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true, _kerb_tip("tip.reaktion", []))]     # Chef 09.12., 11:49: „Ja zu Reaktion“
 			# 296.2: fliehen wie im klassischen Kampf, nie vor einem Boss
 			if not m.all.any(func(x): return x.side == "FOES" and x.boss()):
-				low.append(_button(t("Flucht", "Run"), not matt and m.can_flee(f), func(): k.order(["flee"]), false, true))
+				low.append(_button(t("Flucht", "Run"), not matt and m.can_flee(f), func():
+					if m.kerbe and kerbe != null:     # (6) die Flucht zeigt erst ihre Vorschau (Chance, Nachsetzen), ausgelöst wird mit Bestätigen
+						kerbe.vs.tipp(f, {"tun": Kerbbild.Kerbe.FLIEHEN}, "flucht")
+					else:
+						k.order(["flee"]), false, true))
+			if m.kerbe and kerbe != null and m._ebene_an():     # (6) Draufsicht auf und zu (Knopfzeile, DESIGN-GLUT Bedienung 5)
+				low.append(_button(t("Draufsicht", "Map"), not matt, func():
+					kerbe.vs.karte = not kerbe.vs.karte
+					refresh(), kerbe.vs.karte, true))
 			if f.hero != null and String(f.hero.get("cls", "")) == "FIGHTER":     # 870.4: der Held nach BRS hat keine Klasse
 				low.append(_button(t("Decken", "Cover"), not matt and not m.guardable(f).is_empty(), func(): k.order(["guard"]), false, true, Tips.COVER))
 			var merc = m.find("merc")
@@ -1314,11 +1331,12 @@ func _kerb_tip(key: String, sonst: Array) -> Array:
 	return sonst if out[0] == "" else out
 
 
-## 930.7: Angriff auf [id]; im Kerbensystem mit dem Plan des Daumenmenüs (kerbbild.gd), sonst wie bisher
+## 930.7: Angriff auf [id]; im Kerbensystem mit dem Plan des Daumenmenüs (kerbbild.gd), sonst wie bisher. (6) Im Kerbensystem stellt
+## das die Vorschau (Bestätigen-Knopf ohne Vorschau, Wahl aus der Zielliste); ausgelöst wird erst mit Bestätigen
 func _angreifen(f, id: String) -> void:
 	if kampfort.mars.kerbe and kerbe != null:
-		kerbe.offen = false
-		kampfort.order(["KERBE", kerbe.plan(f, id)])
+		pick = "main"
+		kerbe.vs.setzen(f, kerbe.plan(f, id), id)
 	else:
 		kampfort.order(["attack", id])
 
@@ -1781,6 +1799,8 @@ func _draw_overlay() -> void:
 	var age := int(uhr.call()) - roll_at
 	if dice_on and roll_shown != null and age < ROLL_MS + ROLL_FADE_MS and k.figures.has(roll_shown[0]):
 		_roll_tag(sr, k.figures[roll_shown[0]], roll_shown[1], roll_shown[2], 1.0 - clampf(float(age - ROLL_MS) / ROLL_FADE_MS, 0, 1))
+	if kerbe != null:
+		kerbe.oberste(sr)     # (6) Draufsicht, Geisterfigur, Kosten der Vorschau, ✗ (über Namen und Ansagen, unter dem Ring)
 	# the ring: a large ring closing on a small one round the one attacked (RingAround)
 	if ring_target != "" and k.figures.has(ring_target):
 		var fig = k.figures[ring_target]

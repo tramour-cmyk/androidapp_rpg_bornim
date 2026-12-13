@@ -184,6 +184,12 @@ func sackgasse(f: Figur) -> bool:
 	return weg_hinaus(f).is_empty()
 
 
+## (6) Draufsicht (Raum und Flucht Schritt 4): [f] stünde an [p] in der Sackgasse? Wie sackgasse, nur vom Geisterplatz aus
+func sackgasse_bei(f: Figur, p: Vector2) -> bool:
+	var r := breite(f)
+	return Weg.suche(p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f), waende(true), true).is_empty()
+
+
 ## der nächste Punkt zu [f].p, an dem [f] (mit seinem Blick) frei und im Rand steht: der eigene, sonst in Ringen von 0,1 m bis
 ## [weit] m (16 Richtungen, die erste freie, von der ein Weg zu einem Ausgang führt); Vector2.INF: keiner
 const PLATZ_RING_M := 0.1     # Rechengenauigkeit der Platzsuche (Ringabstand, Richtungen je Ring), keine Spielzahl
@@ -1971,6 +1977,131 @@ func _zurueck_in(x: RefCounted, schritte: int) -> int:
 	var n := zurueckweichen(f, schritte)
 	_zurueck()
 	return n
+
+
+## (6) Draufsicht, gemeinsame Rechnung ohne Wirkung (kerbe.gd rechnung): Weg von [x] nach [hin] als Punkte ab seinem Punkt (der
+## erste ist sein Punkt; leer: kein Weg). Liest die Figuren neu und lässt alles, wie es war
+func pfad(x: RefCounted, hin: Vector2) -> PackedVector2Array:
+	_faden_schutz.lock()
+	_sync()
+	var f := finde(x.id)
+	var aus := PackedVector2Array()
+	if f != null:
+		var w := weg_zum(f, hin)
+		if not w.is_empty() or f.p.distance_to(hin) <= GLEICH:
+			aus.append(f.p)
+			aus.append_array(w)
+	_faden_schutz.unlock()
+	return aus
+
+
+## Schritte (je schritt_m auf dem Weg, über Ecken hinweg) für die Punkte [pfad]: so zählt die Rechnung, so geht gehe()
+static func pfad_schritte(pfad: PackedVector2Array) -> int:
+	var lang := 0.0
+	for i in range(1, pfad.size()):
+		lang += pfad[i - 1].distance_to(pfad[i])
+	return ceili(lang / float(W()["schritt_m"]) - GLEICH)
+
+
+## (6) Vorschau des Heranrückens (Tipp auf einen Gegner ohne Geisterplatz), ohne Wirkung: Feld für Feld wie feld() (je [je]
+## Schritte, danach drehen sich die Gegner zu wie im Kampf), höchstens [hoechstens] Felder, bis [x] [ziel] erreicht. Zufall, Wege,
+## Blicke und Protokoll stehen danach wie vorher. Gibt [Felder, erreicht]
+func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> Array:
+	_faden_schutz.lock()
+	var st := rng.state
+	var w := wege.duplicate(true)
+	var pl := protokoll.size()
+	var bl := blicke.duplicate()
+	var bs := blick_sync.duplicate()
+	var fa := fall
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	var aus := [0, false]
+	if f != null and t != null and not bester(f).is_empty():
+		fall = "kampf"
+		var n := 0
+		while not _trifft_zu(f, t) and n < hoechstens:
+			heranruecken(f, t, je)
+			_zuwenden()
+			n += 1
+		aus = [n, _trifft_zu(f, t)]
+	rng.state = st
+	wege = w
+	protokoll.resize(pl)
+	blicke = bl
+	blick_sync = bs
+	fall = fa
+	_sync()
+	_faden_schutz.unlock()
+	return aus
+
+
+## wie _nah_in an den Punkten, wie sie stehen: zum Ziel gedreht, bester Nahangriff
+func _trifft_zu(f: Figur, t: Figur) -> bool:
+	var b := f.blick
+	f.blick = (t.p - f.p).angle()
+	var ja := trifft(f, bester(f), t)
+	f.blick = b
+	return ja
+
+
+## (6) R3 vom Geisterplatz: stünde [x] an [p] in der Sackgasse?
+func sackgasse_von(x: RefCounted, p: Vector2) -> bool:
+	_faden_schutz.lock()
+	_sync()
+	var f := finde(x.id)
+	var ja := f != null and sackgasse_bei(f, p)
+	_faden_schutz.unlock()
+	return ja
+
+
+## (6) freies Gehen: [x] geht höchstens [schritte] Schritte auf dem Weg [pfad] (aus pfad(), erster Punkt sein Punkt), je Schritt
+## schritt_m auf dem Weg, Blick in Gehrichtung (weg vom nächsten Feind rückwärts mit Blick zu ihm, R1), jeder Schritt geprüft (Formen,
+## Rand); gibt die gegangenen Schritte zurück
+func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int) -> int:
+	_faden_schutz.lock()
+	_sync()
+	var f := finde(x.id)
+	var n := 0
+	if f != null and pfad.size() >= 2:
+		fall = "kampf"
+		var s := float(W()["schritt_m"])
+		var lang := 0.0
+		for i in range(1, pfad.size()):
+			lang += pfad[i - 1].distance_to(pfad[i])
+		while n < schritte:
+			var weit := minf(float(n + 1) * s, lang)
+			var q := _auf_pfad(pfad, weit)
+			var b := (q - f.p).angle() if q.distance_to(f.p) > GLEICH else f.blick
+			# R1 (Chef 08.12., 10:20): ein Schritt weg vom nächsten Feind ist Zurückweichen, Blick zu ihm, nie den Rücken (F7)
+			var feind := _naechster_feind(f)
+			var art := "gehen"
+			if feind != null and (q - f.p).dot(feind.p - f.p) < 0.0:
+				b = (feind.p - q).angle()
+				art = "zurueck"
+			if not stellung_frei(f, q, b):
+				break
+			f.p = q
+			f.blick = b
+			_log(art, f)
+			n += 1
+			if weit >= lang - GLEICH:
+				break
+		_zurueck()
+	_faden_schutz.unlock()
+	return n
+
+
+static func _auf_pfad(pfad: PackedVector2Array, weit: float) -> Vector2:
+	var a := pfad[0]
+	for i in range(1, pfad.size()):
+		var l := a.distance_to(pfad[i])
+		if weit <= l + GLEICH:
+			return a.lerp(pfad[i], clampf(weit / maxf(l, GLEICH), 0.0, 1.0))
+		weit -= l
+		a = pfad[i]
+	return pfad[pfad.size() - 1]
 
 
 ## Flucht von [x] bis zum Rand

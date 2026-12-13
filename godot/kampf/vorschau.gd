@@ -1,0 +1,475 @@
+extends RefCounted
+## (6) Raum und Flucht Schritt 4 (PROJEKTPLAN 2.3 (6), Reihe (e) Schritt 4; Auftrag Fassung 10): Vorschau bei jedem Tipp, Bestätigen
+## und Draufsicht. Chef 09.12., 14:15: erst Kosten sehen, dann bestätigen, eigener Knopf; Chef 13.12., 22:06: „verschiedene
+## Möglichkeiten ausprobieren und sehen, was es kostet“; 22:09: „Ja zu deiner Nummer 2 zur Vorschau bei jedem Tipp.“
+## Jeder Tipp (Gegner, Platz, Flucht) stellt eine Vorschau: Kosten in Kerben, Rest, Chance, Weg der Geisterfigur. Ausgelöst wird nur
+## mit „Bestätigen“ oder einem zweiten Tipp aufs selbe Ziel; reichen die Kerben nicht, ist beides gesperrt. Die Rechnung ist
+## kerbe.gd rechnung (dieselbe wie bei der Ausführung). Die Draufsicht zeigt die Ebene von oben, gedreht wie das Bild (die Achse zum
+## Gegner zeigt dorthin, wohin sie im Bild zeigt). Nur mit Kerben an.
+
+const Kerbe = preload("res://regeln/kerbe.gd")
+const Ebene = preload("res://regeln/ebene.gd")
+
+const NACHT := Color(0.020, 0.028, 0.045, 0.97)     # kaltes Blauschwarz (Signatur), die Draufsicht deckt das Bild
+const FLAECHE := Color(0.060, 0.078, 0.105)        # die Kampffläche, etwas heller als die Nacht, ohne Quelle nicht hell
+const WAND := Color(0.20, 0.22, 0.26)
+const AUSGANG := Color(0.47, 0.52, 0.58, 0.8)
+const HINDERNIS := Color(0.19, 0.20, 0.22)
+const TUSCHE := Color(0, 0, 0, 0.9)
+const GOLD := Color("#D9BC82")          # kampf_ui BRIGHT: Held, Plan
+const GOLD_MATT := Color("#948A78")     # kampf_ui DIM
+const ROT := Color("#B0413A")           # Gegner rot (DESIGN-STIL Oberfläche)
+const GEIST_A := 0.45
+
+var ui
+var kb     # kerbbild.gd
+var plan := {}     # stehende Vorschau: Plan wie kerbe.gd held_zug; leer: keine
+var marke := ""    # Ziel des Tipps: Kennung des Gegners, „platz“ oder „flucht“ (zweiter Tipp aufs selbe Ziel löst aus)
+var r := {}        # kerbe.gd rechnung zu [plan]
+var karte := false
+var karte_rect := Rect2()
+var weg_rect := Rect2()     # Knopf ✗ „Vorschau weg“
+var _ex := Vector2.UP
+var _ey := Vector2.RIGHT
+var _mitte := Vector2.ZERO
+var _s := 1.0
+var _c := Vector2.ZERO
+var _reich := {}     # Zug -> [[Punkt, Felder], …]: Reichweite in der Draufsicht (Raster, nur Anzeige)
+const RASTER_M := 0.35     # Rasterweite der Reichweitenanzeige (Rechengenauigkeit, keine Spielzahl)
+
+
+func _init(kampf_ui, kerbbild) -> void:
+	ui = kampf_ui
+	kb = kerbbild
+
+
+func _m():
+	return ui.kampfort.mars
+
+
+func leeren() -> void:
+	plan = {}
+	marke = ""
+	r = {}
+
+
+func steht() -> bool:
+	return not plan.is_empty()
+
+
+func reicht() -> bool:
+	return steht() and bool(r.get("reicht", false))
+
+
+## stellt die Vorschau für [p] (Ziel [mk]); der Plan nimmt Vertiefen, Haltung und Zurück aus dem Daumenmenü (kerbbild.plan)
+func setzen(f, p: Dictionary, mk: String) -> void:
+	plan = p
+	marke = mk
+	neu_rechnen(f)
+	ui.refresh()
+
+
+## nach jeder Änderung am Daumen: die Vorschau übernimmt umgeschichtete Kerben (Auftrag: Daumenmenü)
+func neu_rechnen(f) -> void:
+	if plan.is_empty() or f == null:
+		return
+	var p: Dictionary = plan.duplicate()
+	if p.get("tun", "") != Kerbe.FLIEHEN:
+		var dm: Dictionary = kb.plan(f, String(p.get("ziel", "")), String(p.get("tun", Kerbe.WAFFE)))
+		for key in ["vertiefen", "haltung", "zurueck"]:
+			if dm.has(key):
+				p[key] = dm[key]
+		if p.has("hin"):
+			p.erase("zurueck")     # zum Geisterplatz geht der Weg, nicht das Zurückweichen
+	plan = p
+	r = _m().gk.rechnung(f, plan)
+
+
+## Auslösen: nur mit stehender Vorschau, deren Kerben reichen. true, wenn ausgelöst
+func bestaetigen(f) -> bool:
+	if not reicht() or f == null:
+		return false
+	var p := plan.duplicate()
+	leeren()
+	kb.offen = false
+	if p.get("tun", "") == Kerbe.FLIEHEN:
+		ui.kampfort.order(["flee"])
+	else:
+		ui.kampfort.order(["KERBE", p])
+	return true
+
+
+## der Knopf „Bestätigen“ (Auftrag F10): steht eine Vorschau, löst er sie aus (nur wenn die Kerben reichen); ohne Vorschau stellt er die
+## des einen Ziels aus [reach] und löst nicht aus; bei mehreren Zielen gibt er „liste“ zurück (die Zielliste öffnet kampf_ui), sonst ""
+func knopf(f, reach: Array) -> String:
+	if steht():
+		bestaetigen(f)
+	elif reach.size() == 1:
+		setzen(f, kb.plan(f, reach[0].id), reach[0].id)
+	elif reach.size() > 1:
+		return "liste"
+	return ""
+
+
+## ein Tipp auf das Ziel [mk] mit dem Plan [p]: steht schon dessen Vorschau, löst er aus (zweiter Tipp), sonst stellt er sie
+func tipp(f, p: Dictionary, mk: String) -> bool:
+	if steht() and marke == mk and (mk != "platz" or _gleicher_platz(p)):
+		if reicht():
+			bestaetigen(f)
+		return true
+	setzen(f, p, mk)
+	return true
+
+
+func _gleicher_platz(p: Dictionary) -> bool:
+	return plan.get("hin") is Vector2 and p.get("hin") is Vector2 and (plan["hin"] as Vector2).distance_to(p["hin"]) <= _tipp_m()
+
+
+## so weit (in m der Ebene) darf ein zweiter Tipp neben dem Geisterplatz liegen: das 24-dp-Fenster des Tipps (kerbbild.gd losgelassen)
+func _tipp_m() -> float:
+	if karte and _s > 0.0:
+		return 24.0 * ui.dp / _s
+	var k = ui.kampfort
+	if not k.has_method("screen_of"):     # ohne Bild (Kerntest): die Rechengenauigkeit des Rasters
+		return RASTER_M
+	var a: Vector2 = k.screen_of(k.ebene_welt(plan["hin"]))
+	var b: Vector2 = k.screen_of(k.ebene_welt(plan["hin"] + Vector2(1, 0)))
+	return 24.0 * ui.dp / maxf(a.distance_to(b), 1.0)
+
+
+# ---------------------------------------------------------------- Umrechnung Bild ↔ Ebene
+
+## liegt [p] (Bildpunkt) in der Kampffläche? Dann ihr Punkt in der Ebene, sonst Vector2.INF
+func ebene_von(p: Vector2) -> Vector2:
+	var m = _m()
+	var e = m._ebene() if m._ebene_an() else null
+	var q := Vector2.INF
+	if karte:
+		var d := p - _c
+		var det := _ex.x * _ey.y - _ex.y * _ey.x
+		if absf(det) < 0.0001 or _s <= 0.0:
+			return Vector2.INF
+		q = _mitte + Vector2((d.x * _ey.y - d.y * _ey.x) / det, (_ex.x * d.y - _ex.y * d.x) / det) / _s
+	else:
+		var k = ui.kampfort
+		var von: Vector3 = k.cam.project_ray_origin(p)
+		var dir: Vector3 = k.cam.project_ray_normal(p)
+		var boden: float = k.ebene_welt(Vector2.ZERO).y
+		if absf(dir.y) < 0.0001:
+			return Vector2.INF
+		var t := (boden - von.y) / dir.y
+		if t <= 0.0:
+			return Vector2.INF
+		q = k._arena(von + dir * t)
+	if e == null or e.rand.size() < 3 or not Geometry2D.is_point_in_polygon(q, e.rand):
+		return Vector2.INF
+	return q
+
+
+func bild_von(q: Vector2) -> Vector2:
+	if karte:
+		var d := (q - _mitte) * _s
+		return _c + _ex * d.x + _ey * d.y
+	var k = ui.kampfort
+	return k.screen_of(k.ebene_welt(q))
+
+
+## Achsen der Draufsicht wie im Bild: +x der Ebene zeigt dorthin, wohin es im Bild zeigt; Maß so, dass der Rand in [rect] passt
+func _achsen(rect: Rect2, rand: PackedVector2Array) -> void:
+	var k = ui.kampfort
+	var o: Vector2 = k.screen_of(k.ebene_welt(Vector2.ZERO))
+	_ex = (k.screen_of(k.ebene_welt(Vector2(1, 0))) - o).normalized()
+	if _ex.length() < 0.5:
+		_ex = Vector2.UP
+	var ey: Vector2 = k.screen_of(k.ebene_welt(Vector2(0, 1))) - o
+	_ey = _ex.orthogonal()
+	if _ey.dot(ey) < 0.0:
+		_ey = -_ey
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	var mlo := Vector2(INF, INF)
+	var mhi := Vector2(-INF, -INF)
+	for q in rand:
+		mlo = mlo.min(q)
+		mhi = mhi.max(q)
+	_mitte = (mlo + mhi) * 0.5
+	for q in rand:
+		var d := q - _mitte
+		var b := _ex * d.x + _ey * d.y
+		lo = lo.min(b)
+		hi = hi.max(b)
+	var groesse := hi - lo
+	_s = minf(rect.size.x / maxf(groesse.x, 0.01), rect.size.y / maxf(groesse.y, 0.01))
+	_c = rect.get_center() - (lo + hi) * 0.5 * _s
+
+
+# ---------------------------------------------------------------- Zeichnen
+
+## im Bild (normale Sicht): Geisterfigur am Boden, Weg, Kosten am Geist; in der Draufsicht dasselbe auf der Karte
+func zeichnen(sr: Rect2, f) -> void:
+	weg_rect = Rect2()
+	if f == null:
+		return
+	var m = _m()
+	var e = m._ebene() if m._ebene_an() else null
+	if karte and e != null and e.rand.size() >= 3:
+		_karte(sr, f, e)
+	if steht():
+		_geist(f)
+		_knopf_weg(sr)
+
+
+func _karte(sr: Rect2, f, e) -> void:
+	var o: CanvasItem = ui.overlay
+	var dp: float = ui.dp
+	o.draw_rect(sr, NACHT)
+	karte_rect = Rect2(Vector2(sr.position.x + 10 * dp, maxf(sr.position.y, ui.oben_frei()) + 6 * dp),
+		Vector2(sr.size.x - 20 * dp, sr.end.y - maxf(sr.position.y, ui.oben_frei()) - 16 * dp))
+	_achsen(karte_rect, e.rand)
+	var rand := PackedVector2Array()
+	for q in e.rand:
+		rand.append(bild_von(q))
+	o.draw_colored_polygon(rand, FLAECHE)
+	_reichweite(f, e)
+	for h: Dictionary in e.hindernisse:
+		var v := PackedVector2Array()
+		if h.has("vieleck"):
+			for q in h["vieleck"]:
+				v.append(bild_von(q))
+		else:
+			for i in 20:
+				v.append(bild_von(h["p"] + Vector2.from_angle(TAU * i / 20.0) * float(h["r"])))
+		o.draw_colored_polygon(v, HINDERNIS)
+		var z := v.duplicate()
+		z.append(v[0])
+		o.draw_polyline(z, TUSCHE, 2.6 * dp, true)     # Tuschelinie, Schattenseite kräftig
+		o.draw_polyline(z, WAND, 1.0 * dp, true)
+	for i in e.rand.size():
+		var a: Vector2 = rand[i]
+		var b: Vector2 = rand[(i + 1) % rand.size()]
+		if e.ist_ausgang(i) and e.ort != "":
+			_gestrichelt(a, b, AUSGANG, 1.4 * dp, 6 * dp)
+		elif e.ist_ausgang(i):
+			o.draw_line(a, b, Color(AUSGANG, 0.45), 1.0 * dp, true)
+		else:
+			o.draw_line(a, b, TUSCHE, 4.0 * dp, true)
+			o.draw_line(a, b, WAND, 1.6 * dp, true)
+	var ziele: Array = r.get("ziele", []) if steht() and plan.has("hin") else []
+	for x in m_all():
+		if not x.standing():
+			continue
+		var q: Vector2 = _punkt(x)
+		var fe = e.finde(x.id)
+		var rad: float = (float(fe.k["r"]) if fe != null else 0.35) * _s
+		var c := bild_von(q)
+		var farbe := ROT if x.side == "FOES" else (GOLD if x == f else GOLD_MATT)
+		o.draw_circle(c, rad, Color(0.03, 0.035, 0.045))
+		o.draw_arc(c, rad, 0, TAU, 32, TUSCHE, 4.0 * dp, true)
+		var dick := 2.6 if (x == f or x.id in ziele or marke == x.id) else 1.6
+		o.draw_arc(c, rad, 0, TAU, 32, farbe, dick * dp, true)
+		if fe != null:     # Blick: eine kurze Spitze am Rand des Kreises
+			var u := (bild_von(q + Vector2.from_angle(fe.blick)) - c).normalized()
+			o.draw_colored_polygon(PackedVector2Array([c + u * (rad + 7 * dp), c + u * rad + u.orthogonal() * 4 * dp, c + u * rad - u.orthogonal() * 4 * dp]), farbe)
+		var nm: String = x.name(ui.lang)
+		var fs: int = ui.sp(11)
+		var w: float = ui.font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		o.draw_string_outline(ui.font, c + Vector2(-w * 0.5, rad + fs + 2 * dp), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, int(4 * dp), TUSCHE)
+		o.draw_string(ui.font, c + Vector2(-w * 0.5, rad + fs + 2 * dp), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, farbe)
+
+
+func m_all() -> Array:
+	return _m().all
+
+
+func _punkt(x) -> Vector2:
+	var p: Variant = _m().arena_punkte.get(x.id, null)
+	return p if p != null else load("res://regeln/arena.gd").punkt(_m(), x)
+
+
+## Reichweite (Auftrag Handy: „Reichweite anzeigen“): Punkte des Rasters, die der Held mit seinen freien Feldern (hell) oder mit
+## Kerben (matt) erreicht; Abstand auf dem Raster um Hindernisse und Figuren, nur Anzeige (die Kosten am Geist rechnet kerbe.gd)
+func _reichweite(f, e) -> void:
+	var key := "%s:%d" % [f.id, int(_m().gk.runde)]
+	if not _reich.has(key):
+		_reich = {key: _reich_rechnen(f, e)}
+	var o: CanvasItem = ui.overlay
+	var dp: float = ui.dp
+	var frei := int(f.gl.get("frei", 0))
+	for z: Array in _reich[key]:
+		var c := bild_von(z[0])
+		if int(z[1]) <= frei:
+			o.draw_circle(c, 1.6 * dp, Color(GOLD, 0.42))
+		else:
+			o.draw_circle(c, 1.2 * dp, Color(GOLD_MATT, 0.28))
+
+
+func _reich_rechnen(f, e) -> Array:
+	var fe = e.finde(f.id)
+	if fe == null:
+		return []
+	var feld_m := float(load("res://regeln/arena.gd").w()["kerbe_weg_schritte"]) * float(Ebene.W()["schritt_m"])
+	var max_felder := int(f.gl.get("frei", 0)) + int(f.gl.kerben) / maxi(1, Kerbe._i("schritt"))
+	var grenze := feld_m * max_felder
+	var sperren: Array = e.sperren(fe)
+	var r0: float = e.breite(fe)
+	var start: Vector2 = fe.p
+	var dist := {Vector2i.ZERO: 0.0}
+	var offen := [Vector2i.ZERO]
+	var aus := []
+	var nachbarn := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+	while not offen.is_empty():
+		var best := 0
+		for i in offen.size():
+			if dist[offen[i]] < dist[offen[best]]:
+				best = i
+		var z: Vector2i = offen[best]
+		offen.remove_at(best)
+		var p := start + Vector2(z) * RASTER_M
+		for n: Vector2i in nachbarn:
+			var zn: Vector2i = z + n
+			var dn: float = dist[z] + Vector2(n).length() * RASTER_M
+			if dn > grenze or (dist.has(zn) and dist[zn] <= dn):
+				continue
+			var q := start + Vector2(zn) * RASTER_M
+			if not Geometry2D.is_point_in_polygon(q, e.rand) or not load("res://regeln/weg.gd").frei(p, q, r0, sperren, e.waende(false), true, true):
+				continue
+			dist[zn] = dn
+			offen.append(zn)
+	for z: Vector2i in dist:
+		if z != Vector2i.ZERO:
+			aus.append([start + Vector2(z) * RASTER_M, ceili(dist[z] / feld_m - 0.001)])
+	return aus
+
+
+func _gestrichelt(a: Vector2, b: Vector2, c: Color, w: float, stueck: float) -> void:
+	var l := a.distance_to(b)
+	var n := maxi(1, int(l / stueck))
+	for i in range(0, n, 2):
+		ui.overlay.draw_line(a.lerp(b, float(i) / n), a.lerp(b, minf(1.0, float(i + 1) / n)), c, w, true)
+
+
+## Geisterfigur, Weg und Kosten (Kerben wie am Fuß: geschlagen = Weg und Lösen, hell umrissen = Tun, mit Zeichen = Haltung)
+func _geist(f) -> void:
+	var o: CanvasItem = ui.overlay
+	var dp: float = ui.dp
+	var k = ui.kampfort
+	var anker := Vector2.INF
+	if plan.get("hin") is Vector2:
+		var pfad: PackedVector2Array = r.get("pfad", PackedVector2Array())
+		var pts := PackedVector2Array()
+		for q in pfad:
+			pts.append(bild_von(q))
+		for i in range(1, pts.size()):
+			o.draw_line(pts[i - 1], pts[i], TUSCHE, 4.0 * dp, true)
+			_gestrichelt(pts[i - 1], pts[i], Color(GOLD, 0.9), 2.0 * dp, 7 * dp)
+		var hin: Vector2 = plan["hin"]
+		var c := bild_von(hin)
+		var rad: float
+		if karte:
+			var fe = _m()._ebene().finde(f.id)
+			rad = (float(fe.k["r"]) if fe != null else 0.35) * _s
+			o.draw_circle(c, rad, Color(GOLD, 0.16))
+			o.draw_arc(c, rad, 0, TAU, 32, Color(GOLD, 0.85), 2.0 * dp, true)
+		else:
+			var fig = k.figures.get(f.id)
+			rad = 0.55
+			var w: Vector3 = k.ebene_welt(hin)
+			ui._ground_ring(Vector3(w.x, fig.position.y if fig != null else w.y, w.z), rad, Color(GOLD, 0.85), 2.4 * dp, Color(GOLD, 0.14))
+			if fig != null:     # die Geisterfigur: ein durchscheinender Umriss in Heldengröße am Geisterplatz, Tuschelinie
+				var h: float = ui._tall(fig)
+				var leib := PackedVector2Array()
+				for i in 24:     # Rumpf und Beine als schmale Ellipse, Kopf als Kreis
+					var a := TAU * i / 24.0
+					leib.append(c + Vector2(0, -h * 0.4) + Vector2(cos(a) * h * 0.13, sin(a) * h * 0.4))
+				var kopf := c + Vector2(0, -h * 0.9)
+				o.draw_colored_polygon(leib, Color(GOLD, 0.16))
+				o.draw_circle(kopf, h * 0.085, Color(GOLD, 0.16))
+				var z := leib.duplicate()
+				z.append(leib[0])
+				o.draw_polyline(z, Color(TUSCHE, 0.7), 3.0 * dp, true)
+				o.draw_polyline(z, Color(GOLD, GEIST_A + 0.2), 1.3 * dp, true)
+				o.draw_arc(kopf, h * 0.085, 0, TAU, 20, Color(TUSCHE, 0.7), 3.0 * dp, true)
+				o.draw_arc(kopf, h * 0.085, 0, TAU, 20, Color(GOLD, GEIST_A + 0.2), 1.3 * dp, true)
+			rad = 24 * dp
+		anker = c + Vector2(0, -(rad if karte else ui._tall(k.figures.get(f.id)) if k.figures.get(f.id) != null else 30 * dp) - 10 * dp)
+	elif marke != "" and marke != "flucht" and k.figures.has(marke):
+		var fig = k.figures[marke]
+		anker = (bild_von(_punkt(fig.fighter)) - Vector2(0, 26 * dp)) if karte else k.screen_of(fig.head()) - Vector2(0, 14 * dp)
+	else:
+		var fig = k.figures.get(f.id)
+		if fig != null:
+			anker = (bild_von(_punkt(f)) - Vector2(0, 26 * dp)) if karte else k.screen_of(fig.head()) - Vector2(0, 14 * dp)
+	if anker != Vector2.INF:
+		_kosten(f, anker)
+
+
+## das Kostenschild über dem Geist: je Kerbe des Zugs ein Platz wie am Kerbholz; reicht es nicht, ist das Schild matt mit
+## „reicht nicht“; Flucht: Chance in Prozent und das Zeichen des Nachsetzens; Sackgasse: „nur per Durchbruch“
+func _kosten(f, anker: Vector2) -> void:
+	var o: CanvasItem = ui.overlay
+	var dp: float = ui.dp
+	var marken := marken_plan(f)
+	var zeilen: Array = []
+	if bool(r.get("flucht", false)):
+		zeilen.append(["%d %%" % int(r.get("chance", 0)), GOLD])
+	if not reicht():
+		zeilen.append([kb.text("vorschau.reicht_nicht"), GOLD_MATT])
+	if bool(r.get("sackgasse", false)):
+		zeilen.append([kb.text("vorschau.durchbruch"), GOLD])
+	zeilen = zeilen.filter(func(z: Array) -> bool: return String(z[0]) != "")
+	var fs: int = ui.sp(12)
+	var breit := maxf(marken.size() * 16.0 * dp, 40 * dp)
+	for z: Array in zeilen:
+		breit = maxf(breit, ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	var hoch := 26.0 * dp + zeilen.size() * fs * 1.25
+	var box := Rect2(anker - Vector2(breit * 0.5 + 8 * dp, hoch), Vector2(breit + 16 * dp, hoch))
+	var vr: Rect2 = o.get_viewport_rect()
+	box.position.x = clampf(box.position.x, 4 * dp, vr.size.x - box.size.x - 4 * dp)
+	box.position.y = maxf(box.position.y, ui.oben_frei())
+	o.draw_rect(box, Color(0, 0, 0, 0.8))
+	o.draw_rect(box, Color(GOLD if reicht() else GOLD_MATT, 0.75), false, 1.2 * dp)
+	var x0 := box.get_center().x - (marken.size() - 1) * 8.0 * dp
+	for i in marken.size():
+		var e: Array = marken[i]
+		kb._kerbe_zeichnen(o, dp, [Vector2(x0 + i * 16 * dp, box.position.y + 9 * dp), e[0], e[1], false, -1.0, e[0] == Kerbe.M_TIEF, -1.0, -1.0])
+	var y := box.position.y + 26 * dp
+	for z: Array in zeilen:
+		var w: float = ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		y += fs * 1.25
+		o.draw_string(ui.font, Vector2(box.get_center().x - w * 0.5, y - fs * 0.3), String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, z[1])
+
+
+## die Kerben des Zugs nach der Rechnung: [[Art, Zeichen], …] (Lösen und Weg geschlagen, freie Felder hohl, Tun, Vertiefen, Haltung)
+func marken_plan(f) -> Array:
+	var aus := []
+	if r.is_empty():
+		return aus
+	var n := int(f.gl.kerben)
+	if bool(r.get("flucht", false)):
+		for i in n:
+			aus.append([Kerbe.M_GESCHLAGEN, ""])
+		return aus
+	for i in int(r.get("loesen", 0)) + int(r.get("weg_kerben", 0)):
+		aus.append([Kerbe.M_GESCHLAGEN, ""])
+	for i in int(r.get("tun", 0)):
+		aus.append([Kerbe.M_TUN, ""])
+	for i in int(r.get("vertiefen", 0)):
+		aus.append([Kerbe.M_TIEF, ""])
+	for i in int(r.get("halt", 0)):
+		aus.append([Kerbe.M_HALT, String(r.get("haltung", ""))])
+	while aus.size() > n:
+		aus.pop_back()
+	return aus
+
+
+## Knopf ✗ „Vorschau weg“: oben rechts in der Szene, mit Abstand zum Bestätigen-Knopf unten
+func _knopf_weg(sr: Rect2) -> void:
+	var o: CanvasItem = ui.overlay
+	var dp: float = ui.dp
+	var c := Vector2(sr.end.x - 30 * dp, maxf(sr.position.y, ui.oben_frei()) + 30 * dp)
+	o.draw_circle(c, 18 * dp, Color(0, 0, 0, 0.78))
+	o.draw_arc(c, 18 * dp, 0, TAU, 40, GOLD_MATT, 1.4 * dp, true)
+	var d := 6.5 * dp
+	o.draw_line(c + Vector2(-d, -d), c + Vector2(d, d), GOLD, 2.0 * dp, true)
+	o.draw_line(c + Vector2(-d, d), c + Vector2(d, -d), GOLD, 2.0 * dp, true)
+	weg_rect = Rect2(c - Vector2(24, 24) * dp, Vector2(48, 48) * dp)

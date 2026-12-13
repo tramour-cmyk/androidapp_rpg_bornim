@@ -1048,6 +1048,16 @@
       "de": "{ziel} ist hinter {vorn}, du kommst nicht heran.",
       "en": "{ziel} is behind {vorn}; you cannot get through.",
       "marke": "kl.nicht_heran"
+    },
+    "vorschau.reicht_nicht": {
+      "de": "reicht nicht",
+      "en": "not enough",
+      "_quelle": "(6) Auftrag Raum und Flucht 4, Fassung 10 (Sokrates 13.12.): Vorschau „reicht nicht“; Wortlaut zur Abnahme am Standbild"
+    },
+    "vorschau.durchbruch": {
+      "de": "nur per Durchbruch",
+      "en": "only by breaking through",
+      "_quelle": "(6) Auftrag Fassung 10, Sackgasse: Warnung „nur per Durchbruch“ (Chef 13.12., 22:05/22:08); Wortlaut zur Abnahme am Standbild"
     }
   }
 }
