@@ -55,6 +55,6 @@ jobs:
             if [ -d $RUNNER_TEMP/$d ] && [ $d = klassen ]; then
               for f in $RUNNER_TEMP/klassen/*.glb $RUNNER_TEMP/klassen/*.json; do bl/bin/python -I tools/blender348/mess/spur.py $f; done
             else bl/bin/python -I tools/blender348/mess/spur.py $RUNNER_TEMP/$d; fi
-          done 2> /dev/null | sed "s|$RUNNER_TEMP/||" | tee spur.txt | grep -c SPUR
+          done 2> /dev/null | sed "s|$RUNNER_TEMP/||" > spur.txt; cat spur.txt
           echo "SPURSUMME $(sha256sum spur.txt | cut -c1-12) $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
           grep -hE "^(KAUFKLEID|KLEIDUNG|ACHSEL|LAGEN|UNTER WEG|SCHRANK|TRACHT)" klassen.log | head -60 || true
