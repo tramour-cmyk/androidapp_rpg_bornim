@@ -103,7 +103,7 @@ func _run() -> void:
 		# 1,8 m hinter seinen Punkt): solange er fällt oder liegt, folgt die herangezogene Kamera des Films seinem Becken
 		var hm: Vector3 = held.global_position
 		if String(held.liegt_lage) != "":
-			var hsk := held.find_children("*", "Skeleton3D", true, false)
+			var hsk: Array = held.find_children("*", "Skeleton3D", true, false)
 			if not hsk.is_empty() and (hsk[0] as Skeleton3D).find_bone("pelvis") >= 0:
 				var bw: Vector3 = (hsk[0] as Skeleton3D).global_transform * (hsk[0] as Skeleton3D).get_bone_global_pose((hsk[0] as Skeleton3D).find_bone("pelvis")).origin
 				hm = Vector3(bw.x, hm.y, bw.z)
