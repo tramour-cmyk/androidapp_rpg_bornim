@@ -58,7 +58,7 @@ Die Vermutung „Nähte verschweißen“ ist widerlegt. Woher „tiefer“ kommt
 
 # Zweite Gegenprobe: Bindung überträgt die örtliche Umformung (Sokrates 13.12., 09:59)
 
-**Emil** [13.12., 10:10]
+**Emil** [13.12., 10:04]
 
 **Ergebnis: Auch diese Gegenprobe trägt nach der Regel des Auftrags nicht.** Ich halte an.
 
