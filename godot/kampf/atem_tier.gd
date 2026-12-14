@@ -97,28 +97,32 @@ static func knochen_fuer(sk: Skeleton3D) -> Array:
 ## Dietrich 14.12.: Gerüste, deren Rücken nicht am Namen zu erkennen ist (Frosch: Bone002 …), stehen in daten/atem_tiere.json; ein
 ## Eintrag passt, wenn die Zahl der Knochen stimmt und alle genannten Knochen da sind. {} ohne passenden Eintrag
 const DATEN := "res://daten/atem_tiere.json"
-static var _daten = null
+static var _daten: Dictionary = {}
+static var _gelesen := false
 
 static func aus_daten(sk: Skeleton3D) -> Dictionary:
-	if _daten == null:
-		_daten = {}
+	if not _gelesen:
+		_gelesen = true
 		var f := FileAccess.open(DATEN, FileAccess.READ)
-		if f:
-			var j = JSON.parse_string(f.get_as_text())
+		if f == null:
+			push_error("atem_tier: %s fehlt" % DATEN)
+		else:
+			var j: Variant = JSON.parse_string(f.get_as_text())
 			if j is Dictionary and j.get("tiere") is Dictionary:
 				_daten = j["tiere"]
 			else:
 				push_error("atem_tier: %s kaputt" % DATEN)
-	for t in _daten:
+	for t: String in _daten:
 		var e: Dictionary = _daten[t]
 		if int(e.get("knochen_zahl", -1)) != sk.get_bone_count():
 			continue
-		var namen := [String(e.get("halten", "")), String(e.get("von", ""))]
-		for r in e.get("rippen", []):
+		var namen: Array[String] = [String(e.get("halten", "")), String(e.get("von", ""))]
+		for r: Array in e.get("rippen", []):
 			namen.append(String(r[0]))
-		namen.append_array(e.get("still", []))
+		for n: String in e.get("still", []):
+			namen.append(n)
 		var alle := true
-		for n in namen:
+		for n: String in namen:
 			if sk.find_bone(n) < 0:
 				alle = false
 				break
