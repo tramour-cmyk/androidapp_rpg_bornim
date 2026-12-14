@@ -56,6 +56,9 @@ static func items() -> Array:
 		if String(id) in kt.get("trinken", []):
 			it["kind"] = "POTION"
 			it["cures"] = String(id) in kt.get("heilt_zustaende", [])
+		elif String(id) in kt.get("licht", []):     # Chef 14.12., 18:05: Leuchtfunke im Kampf trinken (mars.gd _drink, figur.gd _funke_kampf)
+			it["kind"] = "POTION"
+			it["licht"] = true
 		elif kt.get("werfen", {}).has(String(id)):
 			it["kind"] = "BOMB"
 			it["brs"] = String(kt.werfen[String(id)])

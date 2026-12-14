@@ -417,7 +417,7 @@ func aufnehmen(f: RefCounted) -> void:
 	_gl_gegner(f)
 	var held: Variant = _held()     # 986 (2) wie alt: auch der Neue sagt im Bericht an (einfacher Schlag, bis er mit der Runde plant)
 	f.gl.plan = {"gross": false, "art": "schlag", "zeigt_gross": false, "ziel": held.id if held != null else ""}
-	m.intents[f.id] = [_absicht(f.gl.plan), [f.gl.plan.ziel]]
+	m.intents[f.id] = [_absicht(f.gl.plan, false, String(f.monster.id)), [f.gl.plan.ziel]]
 	m._say_announce(f)
 
 
@@ -791,7 +791,7 @@ func planen() -> void:
 		p.ziel = z.id if z != null else (held.id if held != null else "")
 		g.gl.plan = p
 		g.gl.verlust_seit_ansage = 0     # Regel 19 Taumeln (1352a A): Verlust seit dieser Ansage
-		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
+		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft), String(g.monster.id)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
 
 
 ## Ziel eines Gegners (Chef 08.12., 22:50 „3A“) wie im alten Kampf (Mars.announce): die Arena wählt nach der Denkweise
@@ -847,7 +847,7 @@ func _grak_waehlt(g: RefCounted, p: Dictionary) -> bool:
 ## alten Kampf (Brechen ist Regel 19)
 ## [kraft]: der Schamane gab ihm Kraft, sein Schlag wird groß mit Ring, die Ansage zeigt ihn (R3, Chef 08.12., 16:24: „jeder Angriff
 ## sichtbar“)
-func _absicht(p: Dictionary, kraft := false) -> Dictionary:
+func _absicht(p: Dictionary, kraft := false, g_art := "") -> Dictionary:
 	var a: Dictionary
 	match "kraft_erhalten" if kraft else String(p.art):
 		"kraft_erhalten":
@@ -866,6 +866,10 @@ func _absicht(p: Dictionary, kraft := false) -> Dictionary:
 			a = m.I_PAW
 		_:
 			a = (m.I_POUNCE if bool(p.get("springt", false)) else m.I_HEAVY) if p.zeigt_gross else m.I_SLASH
+			if not p.zeigt_gross:     # einfacher Angriff je Art aus werte.json „absichten“ „grund_je_art“ (Wolf: Biss), sonst „Hieb“
+				var gn = m.get("I_" + String(BrsKampf.w().get("absichten", {}).get("grund_je_art", {}).get(String(g_art), "")).to_upper())
+				if gn != null:
+					a = gn
 	a = a.duplicate()
 	if bool(p.get("springt", false)) and p.zeigt_gross:     # der Sprung kommt mit Ring wie jeder große Schlag (Regel 16)
 		a.ring = true
@@ -1769,7 +1773,7 @@ func gegner_zug() -> void:
 						a = x
 				a.gl.kraft = true
 				var pa: Dictionary = a.gl.plan if not (a.gl.plan as Dictionary).is_empty() else {"gross": false, "art": "schlag", "zeigt_gross": false}
-				m.intents[a.id] = [_absicht(pa, true), m.intents.get(a.id, [null, [f.id]])[1]]     # R3: die Ansage zeigt den Ring
+				m.intents[a.id] = [_absicht(pa, true, String(a.monster.id)), m.intents.get(a.id, [null, [f.id]])[1]]     # R3: die Ansage zeigt den Ring
 				kerbe -= _i("gross_kosten")
 				m._say("", g.id, a.id, 0, null, false, false, "KERBE_KRAFT")
 			if kerbe >= 1 and m.dice.randf() < float(g.gl.chance):

@@ -5,6 +5,7 @@
 # ist das ein Sprung; ebenso, wenn der Boden selbst rückt (die Kamera passt neu, kampfort._fit_camera).
 # Gefunden (vorher): beim Aufbau ein Bild lang Grundstellung der Linse (_fit_camera gegen _rand_kamera, 29 px); bei jedem Zug des
 # Söldners war der Kasten ein Bild lang 1207 statt 849 px hoch, _rand_kamera nahm die Linse 4 % zurück (14 px) und kam langsam wieder.
+# Kampfkamera (Chef 14.12.): ihr gewolltes Heranfahren und Drehen zählt nicht, gemessen wird die Linse darunter (_ohne_kampfkamera).
 # Run: GEGNER=WOLVES,KOBOLDS godot --headless --path godot --fixed-fps 30 -s res://tests/kamera_992.gd   (Exit 0 = kein Sprung)
 extends SceneTree
 
@@ -18,6 +19,25 @@ var spruenge := 0
 
 func _initialize() -> void:
 	_run.call_deferred()
+
+
+## Kampfkamera (Chef 14.12., 13:50/16:20): ihr Heranfahren und Drehen ist gewollt wie Zoom und Ruck des Schlags; gemessen wird die
+## Linse darunter (Grundstellung, _rand_kamera, _fit_camera), also ohne Nahlinse und ungedreht
+func _ohne_kampfkamera(kf: Variant, q: Vector3) -> Vector2:
+	if not "_fokus_roh" in kf:
+		return kf.cam.unproject_position(q)
+	var t: Transform3D = kf.cam.transform
+	var gr: float = kf.cam.size
+	var of: Vector2 = kf.cam.frustum_offset
+	if not (kf._fokus_roh as Array).is_empty():
+		kf.cam.size = kf._fokus_roh[0]
+		kf.cam.frustum_offset = kf._fokus_roh[1]
+	kf.cam.transform = Transform3D(Basis(), Vector3(0, kf.eye, 0))
+	var s: Vector2 = kf.cam.unproject_position(q)
+	kf.cam.transform = t
+	kf.cam.size = gr
+	kf.cam.frustum_offset = of
+	return s
 
 
 func _run() -> void:
@@ -64,7 +84,7 @@ func _run() -> void:
 			var held_dran: bool = not kf.busy and kf.zuege > 0
 			if held_dran:
 				am_zug += 1
-			var sp: Vector2 = kf.cam.unproject_position(punkt)
+			var sp: Vector2 = _ohne_kampfkamera(kf, punkt)
 			if n > 15 and sp_vor != Vector2.INF and sp.distance_to(sp_vor) > SCHIRM_PX:
 				if kf.hit.is_empty():
 					hier += 1

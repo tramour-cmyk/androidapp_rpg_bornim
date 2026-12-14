@@ -561,18 +561,22 @@ var last_aufnahme := 0
 var last_zufall := RandomNumberGenerator.new()
 
 # ---------------------------------------------------------------- Leuchtfunke (84.5)
-# 677 (Chef 08.11., 15:54, t269.15: „Benutzen aus der Tasche tut nichts“): wie alt (WorldScreen.kt 1443–1458, MapLight SPARK): der
-# Funke schwebt ueber dem Kopf, treibt langsam im Kreis und wippt, kuehles Weiss mit Hof; im Raum sinkt er klein und matt auf
-# Schulterhoehe, draussen steigt er wieder (SparkRise); sein Licht kuehl, schwaecher und kuerzer als die Fackel (5,2 statt 6,2 Kacheln,
-# 1,05 statt 1,35), zaehlt nur im Dunkeln. Haengt nicht am Koerper: dreht sich nicht mit dem Helden
-const FUNKE_FARBE := Color(0.863, 0.91, 1.0)    # 0xDCE8FF wie alt
+# 677: der Funke über dem Kopf; gebaut und gerichtet in skripte/funke.gd (eine Quelle für Welt und Kampfort, Chef 14.12., 10:28),
+# Zahlen in daten/funke.json. Hier nur, was die Welt weiß: im Raum, in der Höhle, Licht des Orts (nacht_k)
 var funke_an := false
-var funke: Node3D
-var funke_licht: OmniLight3D
-var funke_grund := 2.2 * 1.05 / 1.35   # 1211: Stärke des Funkenlichts im Dunkeln (vor Glanz); Film A/B/C stellt sie um
-var funke_kern: MeshInstance3D
-var funke_hof: MeshInstance3D
-var funke_hoch := 1.0                             # 0 im Raum (Schulter), 1 draussen (ueber dem Kopf); gleitet
+var funke: Funke
+var funke_licht: OmniLight3D:
+	get: return funke.licht if funke else null
+var funke_kern: MeshInstance3D:
+	get: return funke.kern if funke else null
+var funke_hof: MeshInstance3D:
+	get: return funke.hof if funke else null
+var funke_r7: Node3D:
+	get: return funke.r7 if funke else null
+	set(v): if funke: funke.r7 = v
+var funke_grund: float:     # 1211: Stärke des Funkenlichts im Dunkeln (vor Glanz); Film A/B/C stellt sie um
+	get: return funke.grund if funke else float(Funke.daten().get("staerke", 0.0))
+	set(v): if funke: funke.grund = v
 
 func funke_neu(an: bool) -> void:
 	funke_an = an
@@ -580,124 +584,15 @@ func funke_neu(an: bool) -> void:
 	if funke: funke.visible = an
 
 func baue_funke() -> void:
-	funke = Node3D.new()
-	funke.name = "Funke"
-	funke.top_level = true
-	add_child(funke)
-	funke_kern = MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.035; sm.height = 0.07; sm.radial_segments = 12; sm.rings = 6
-	funke_kern.mesh = sm
-	var km := StandardMaterial3D.new()
-	km.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	km.albedo_color = Color(0.957, 0.973, 1.0)   # 0xF4F8FF
-	funke_kern.material_override = km
-	funke_kern.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	funke.add_child(funke_kern)
-	# Hof: weiche Scheibe zur Kamera, innen hell, aussen durchsichtig (wie radialGradient alt)
-	funke_hof = MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(0.42, 0.42)
-	funke_hof.mesh = qm
-	var hs := Shader.new()
-	hs.code = """shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled;
-uniform vec4 farbe : source_color = vec4(0.863, 0.91, 1.0, 1.0);
-uniform float staerke = 0.5;
-void vertex() { MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]); }
-void fragment() {
-	float r = length(UV - vec2(0.5)) * 2.0;
-	float a = clamp(1.0 - r, 0.0, 1.0);
-	ALBEDO = farbe.rgb * a * a * staerke;
-}"""
-	var hm := ShaderMaterial.new()
-	hm.shader = hs
-	funke_hof.material_override = hm
-	funke_hof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	funke.add_child(funke_hof)
-	_funke_r7()
-	funke_licht = OmniLight3D.new()
-	funke_licht.light_color = FUNKE_FARBE
-	# 1211 B (Vorentscheid Sokrates 18.11., 00:48, Film Höhle A/B/C): weicher Abfall, Reichweite 8 m, Stärke wie bisher (vorher 6,7 m, Abfall 2,0)
-	funke_licht.omni_range = 8.0
-	funke_licht.omni_attenuation = 1.0
-	funke.add_child(funke_licht)
-	funke_licht.set_meta("reich", 4.0 * 5.2 / 6.2)   # Tusche nach dem Licht wie die Fackel (348.13b)
-	funke_licht.set_meta("kraft", 1.05 / 1.35)
-	funke_licht.add_to_group("tuschelicht")
-
-# 1211 (Chef 17.11., 22:17: 👎 = „rocket_trail kühl weiter“, gedämpft und kleiner): Leuchtkörper aus R7 rocket_trail statt Kern und
-# Hof, kühl weiß (FUNKE_FARBE), ohne Rauch und ohne eigenes Licht; das Licht bleibt funke_licht (Tusche nach Licht). Nur mit dem Paket
-# (Bau, nie im Repo) und ab Grafikstufe Mittel wie die anderen Kits (698); sonst Kern und Hof wie bisher.
-const FUNKE_R7 := "res://addons/reeboo_vfx/effects/rocket_trail.tscn"
-var funke_r7: Node3D
-
-static func _funke_farbe(t: float, a: float) -> Color:
-	return Color(lerpf(1.0, FUNKE_FARBE.r, t), lerpf(1.0, FUNKE_FARBE.g, t), lerpf(1.0, FUNKE_FARBE.b, t), a)
-
-static func _funke_verlauf(farben: Array) -> GradientTexture1D:
-	var g := Gradient.new()
-	var off := PackedFloat32Array()
-	var col := PackedColorArray()
-	for i in farben.size():
-		off.append(float(i) / float(farben.size() - 1))
-		col.append(farben[i])
-	g.offsets = off
-	g.colors = col
-	var t := GradientTexture1D.new()
-	t.gradient = g
-	return t
-
-func _funke_r7() -> void:
-	if not Grafik.kits() or not ResourceLoader.exists(FUNKE_R7) or not ResourceLoader.exists("res://addons/reeboo_vfx/vfx_effect.gd"): return
-	var fx: Node3D = (load(FUNKE_R7) as PackedScene).instantiate()
-	fx.set("auto_free", false)
-	fx.scale = Vector3.ONE * 0.35
-	for n in ["Light", "Smoke"]:
-		var weg := fx.get_node_or_null(n)
-		if weg: fx.remove_child(weg); weg.free()
-	var teile := {   # Name: [Verlauf, Leuchtkraft, Anzahl (0 = wie im Paket)]
-		"Core": [[_funke_farbe(0.3, 0.8), _funke_farbe(1.0, 0.8)], 0.5, 0],
-		"Flare": [[_funke_farbe(0.5, 0.4), _funke_farbe(1.0, 0.0)], 0.5, 0],
-		"Flames": [[_funke_farbe(0.2, 0.7), _funke_farbe(1.0, 0.5), Color(0.55, 0.62, 0.8, 0.25), Color(0.3, 0.35, 0.5, 0.0)], 0.5, 16],
-		"Sparks": [[_funke_farbe(0.0, 0.9), _funke_farbe(1.0, 0.6), Color(0.5, 0.6, 0.9, 0.0)], 1.2, 4]}
-	for n in teile:
-		var p := fx.get_node_or_null(n) as GPUParticles3D
-		if p == null: continue
-		var pm := (p.process_material as ParticleProcessMaterial).duplicate() as ParticleProcessMaterial
-		pm.color_ramp = _funke_verlauf(teile[n][0])
-		if n == "Sparks": pm.initial_velocity_min = 0.3; pm.initial_velocity_max = 0.9
-		p.process_material = pm
-		var mat := (p.material_override as ShaderMaterial).duplicate() as ShaderMaterial
-		mat.set_shader_parameter("emission_energy", teile[n][1])
-		if n == "Flames": mat.set_shader_parameter("edge_color", Color(0.45, 0.55, 0.9, 1))
-		p.material_override = mat
-		if teile[n][2] > 0: p.amount = teile[n][2]
-	funke.add_child(fx)
-	funke_r7 = fx
-	funke_kern.visible = false
-	funke_hof.visible = false
+	funke = Funke.neu(self, self)
 
 func richte_funke(dt: float) -> void:
 	if funke == null or not funke.visible: return
-	funke_hoch = move_toward(funke_hoch, 0.0 if im_raum else 1.0, dt / 1.2)
-	var up := funke_hoch
-	var drift := 0.35 + 0.65 * up
-	var t := zeit
-	var seite := (0.10 * sin(t / 0.9) + 0.035 * sin(t / 0.37)) * drift + (1.0 - up) * 0.09
-	var tiefe := 0.10 * cos(t / 0.9) * drift
-	var h := lerpf(1.42, 2.15, up) + 0.04 * drift * sin(t / 0.62)
-	funke.global_position = global_position + Vector3(seite, h, tiefe)
-	var glanz := (0.85 + 0.15 * sin(t / 0.16)) * (0.55 + 0.45 * up)
-	funke_kern.scale = Vector3.ONE * (0.6 + 0.4 * up)
-	if funke_r7: funke_r7.scale = Vector3.ONE * 0.35 * (0.6 + 0.4 * up)   # im Raum kleiner wie der Kern
-	# 1211 (Chef 17.11., 23:56: „an den Grad der Dunkelheit orientieren und nicht an der Uhrzeit“): in der Höhle immer dunkel wie bei der
-	# Fackel (492, alt MapLight dark = 1.0 in CAVE), draussen und in Häusern nach dem Licht des Orts (nacht_k)
-	var dunkel := 1.0 if in_hoehle else nacht_k
-	(funke_hof.material_override as ShaderMaterial).set_shader_parameter("staerke", glanz * (0.25 + 0.35 * dunkel) * (0.4 + 0.6 * up) * 2.0)
-	funke_hof.scale = Vector3.ONE * (0.55 + 0.45 * up)
-	funke_licht.light_energy = funke_grund * dunkel * glanz
-	funke_licht.visible = dunkel > 0.02
+	funke.im_raum = im_raum
+	funke.zeit = zeit
+	# 1211: in der Höhle immer dunkel wie bei der Fackel (492), draußen und in Häusern nach dem Licht des Orts (nacht_k)
+	funke.dunkel = 1.0 if in_hoehle else nacht_k
+	funke.richte(dt)
 
 ## 2199 (Chef 02.12., 21:37: „grundsätzlich muss es so sein. Drehen mit Schritten. Wir haben eine Animation dafür.“): im Stehen
 ## (Ansprechen, Kachel vor ihm) wendet der Held mit der Drehbewegung wie die Leute (Leute.drehe_stehend, 1040.1, 1406, 2179): Kurve

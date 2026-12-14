@@ -103,7 +103,7 @@ func _lauf() -> void:
 			await _bilder_des_zugs(r)
 			continue
 		if r == haltung_runde:
-			await _knopf("REAKTION", "Reaktion")
+			await _knopf("ZUG BEENDEN", "Zug beenden")     # Chef 14.12., 18:26 (Kerbholz): „Reaktion“ heißt „Zug beenden“
 			await _warte(int(0.6 * FPS) if film else 2)
 			if kf.busy or not kf.ui.kerbe.vs.steht():     # (6): der erste Tipp zeigt nur die Vorschau
 				print("KERBE9307 FEHLER: Reaktion ohne Vorschau ausgelöst")
@@ -197,7 +197,7 @@ func _leiste_tasche_angriff(f, film: bool) -> void:
 		fehler += 1
 		return
 	await _warte(int(0.6 * FPS) if film else 2)
-	await _knopf("BESTÄTIGEN", "Bestätigen")     # (6): ohne Vorschau stellt der Knopf sie (bei mehreren Zielen die Liste)
+	await _knopf("ANGRIFF", "Angriff")     # Chef 14.12., 18:26 (Kerbholz): ohne Vorschau stellt „Angriff“ sie (bei mehreren Zielen die Liste); Bestätigen steht erst mit Plan
 	await _warte(int(0.6 * FPS) if film else 2)
 	if not kf.busy and kf.beats.is_empty() and not kf.ui.kerbe.vs.steht():     # mehrere Ziele: die Zeile mit dem Wolf
 		await _knopf("", "Wolf", func(b): return b.text.contains("WOLF"))
