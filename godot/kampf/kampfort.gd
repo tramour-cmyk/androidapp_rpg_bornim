@@ -764,6 +764,23 @@ func _kulisse_deckt(hoehe_spiel: float) -> bool:
 	return true
 
 
+## Siegmund 14.12. (Chef 19:46, A56 Build 326, Halle: ohne Bäume und Boden Grafik 27 → 10 ms): die Bilder aus dem glTF (Fels, Erde,
+## Balken je 512–1024 px, Rinde, Laub) kamen ohne Mipmaps an; ferner Boden und Wände lasen so je Bildpunkt quer durch das ganze Bild.
+## Einmal je Bild Mipmaps dazu (Meta am Bild, gilt für jeden weiteren Kampf); Kampf messen schaltet zum Vergleich zurück
+var mip_tausch: Array = []     # [ShaderMaterial, Bild ohne, Bild mit Mipmaps]
+static func mit_mipmaps(t: Texture2D) -> Texture2D:
+	if t.has_meta("mit_mip"): return t.get_meta("mit_mip")
+	var img := t.get_image()
+	if img == null or img.has_mipmaps() or img.is_compressed() or img.get_width() < 16:
+		return t
+	img = img.duplicate()
+	img.generate_mipmaps()
+	var neu := ImageTexture.create_from_image(img)
+	neu.resource_name = t.resource_name
+	t.set_meta("mit_mip", neu)
+	return neu
+
+
 func _toon_all(n: Node) -> void:
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
@@ -775,7 +792,10 @@ func _toon_all(n: Node) -> void:
 			# Richard 10.12.: die Schablone kostete am A56 fast die ganze Zeit der Bäume (daten/kampfort_licht.json „ferne_ohne_tusche“)
 			m.shader = _inkless_toon() if rn.ends_with("_fern") and licht_daten().get("ferne_ohne_tusche", true) else load("res://kampf/toon.gdshader")
 			if src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
-				m.set_shader_parameter("tex", (src as BaseMaterial3D).albedo_texture)
+				var alt: Texture2D = (src as BaseMaterial3D).albedo_texture
+				var neu := mit_mipmaps(alt)
+				m.set_shader_parameter("tex", neu)
+				if neu != alt: mip_tausch.append([m, alt, neu])
 			else:
 				m.set_shader_parameter("tex", _plain(Color.WHITE))
 			if rn.begins_with("laub"):
