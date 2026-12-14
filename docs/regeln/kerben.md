@@ -23,3 +23,7 @@ Chef 14.12., 07:38 (über Sokrates, Frage 9 vom 08:28; A: das Spiel gilt, die Re
 ## 5. Grak bleibt hart (Chef 14.12., 07:43)
 
 Chef 14.12., 07:43 (über Sokrates, Frage 10 vom 08:36; A: Grak im Spiel leichter, B: er bleibt hart, nur die Rechnung lernt Hilfe rufen und Kraft sammeln): „10b“. Grak behält Hilfe rufen und Kraft sammeln und bleibt so schwer wie im Spiel; `glut2` (`tools/sim444`) lernt beide Züge nach. Zahlen: `docs/regeln/offen.md` A 16, Bericht `/mnt/project-files/christian/grak-a16.md`.
+
+## 6. Autopilot: starke Ansage sperrt (Inventur Berta 08.12., Regel 59; Chef 08.12., 16:24 „alles nach Rat“)
+
+Wörtlich aus `docs/entwurf/kerben-regeln.md` Zeile 87: „Autopilot: starke Ansage sperrt; Gefährten heilen, Flächenzauber, Zauber nur wenn stärker als die Waffe, Mana-Rücklage“; Quelle dort: „R1 (Chef 08.12., 16:24); GLUT 7.6 „Held Auto spielt mit dem Vorschlag““, Urteil d (bewusst ersetzt). Der Code (`godot/regeln/mars.gd` 1215) formuliert es so: mit Kerben sperrt eine angesagte starke Absicht nicht, nur Boss und Leben. Einen eigenen Chef-Wortlaut gibt es nicht, nur „alles nach Rat“ (16:24, über Sokrates).

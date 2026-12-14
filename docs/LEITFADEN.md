@@ -39,7 +39,7 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 
 **Abnahme:** Abnahmemittel und Testfragen im Testbuild stehen an einer Stelle: `DESIGN-ABNAHME.md` „Abnahmemittel“ (Chef 07.12., 09.12., 09:37 und 19:29). Vor jeder Vorlage `DESIGN-ABNAHME.md` „Vor jeder Vorlage“.
 
-**Kanäle** (Chef 09.12., 17:11): Telegram nur für Bilder, Ton und Filme (`tools/meldung.sh --bild/--film/--datei`, lautlos). Text geht über das Projekt.
+**Kanäle** (Chef 09.12., 17:11): Telegram nur für Bilder, Ton und Filme (`tools/meldung.sh --bild/--film/--datei`, lautlos). Text geht über das Projekt. Ergänzt 14.12. (Entscheid Sokrates, Arbeitsregel, kein Chefwort): Ja/Nein-Fragen über Telegram sind erlaubt, so wie es die Projektanweisung seit 12.12. sagt; `regeln/offen.md` A 15.
 
 **Tests:** nie schwächen, damit sie grün werden; ein neuer Test nur mit Grund; einen Fehler erst rot zeigen, dann beheben; nach Fehlschlag nur die roten wiederholen. Was `main` sperrt, regelt `PROJEKTPLAN.md` 2.3 („Welche Tests main sperren“).
 
@@ -65,7 +65,7 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 | Flucht | keine Flucht in der Sackgasse (mit Warnung) und vor dem Boss, sonst wählbar (Chef 08.12., 10:20) *(„keine Flucht“ ersetzt durch Durchbruch, Chef 13.12., 22:08, `regeln/raum-flucht.md` R3)* | `regeln/raum-flucht.md` R3, `DESIGN-GEGNER.md` 8 |
 | Testgeräte | A56 und Poco; Tablet nur ab und zu; Emulator raus (Chef 09.12., 11:04) | `DESIGN-LEITBILD.md` 12, `profile/Technik.md` |
 | Prüfer, Werkzeug nach `main` | kein Prüfer; nach `main` nach `CLAUDE.md` 8 und Abschnitt 2 hier | `profile/Technik.md`, `profile/Werkzeug.md` |
-| Meldewege | Telegram nur Bild, Ton, Film (Chef 09.12., 17:11) | `profile/Klang.md`; alte Firma in `alt/` |
+| Meldewege | Telegram: Bild, Ton, Film (Chef 09.12., 17:11), dazu kurze Ja/Nein-Fragen (Entscheid Sokrates 14.12., Projektanweisung) | `profile/Klang.md`; alte Firma in `alt/` |
 | Sprungtest | der Kotlin-Sprungtest (`JumpTest`, `ARTMEM`) ist raus | `DESIGN-ABNAHME.md` |
 | Tom und Jerry | die Rollen gibt es nicht mehr (06.12.); wer baut, schlägt vor und prüft | `DESIGN-STIL.md` |
 | Sokrates' Rolle | Abschnitt 2 hier; die alten Rollendateien liegen in `alt/` | `alt/` |
