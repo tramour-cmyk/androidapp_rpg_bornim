@@ -23,3 +23,6 @@ Ein schmalerer Umhang (Stand 23.11., Vorgang 1570) wurde vom Chef am 30.11., 07:
 - Nur Schrankteil-Umhang (Wanderer), nicht der Umhang der Wachtracht.
 
 Geprüft an: vier Tafeln und Protokolle selbst gesehen. Messbilder im Spielbild nah bei Tag, keine Vorlage zu Signatur oder Düsternis. Nicht gegengeprüft.
+
+## Nachtrag 16:20 (Chef 16:17: auf den vier Tafeln sei nichts zu sehen, der Schild verdecke alles, die Zahlen sagten ihm nichts)
+Neues Bild `umhang-heute-gegen-schwertarm-frei.jpg` (Telegram 16:20): Mensch im Gehen, ohne Rückenschild, von vorn seitlich auf den Schwertarm, links heute, rechts Schnitt C, Stichstellen rot eingekreist (von Hand, nach eigenem Ansehen). Heute sticht der rote Ärmel am Oberarm durch den Umhang; bei C bleibt ein Splitter an der Achsel und eine rohe Kante. In Worten: In allen 43 gemessenen Bewegungen sticht bei C weniger durch, im Mittel je Bewegung 63 statt 86 Stellen (Mensch Mann; Zwergin 134 statt 155).
