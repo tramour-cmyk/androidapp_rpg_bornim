@@ -1923,6 +1923,7 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 	assert(potions.get(item, 0) > 0 and t.standing() and t.side == f.side)
 	potions[item] -= 1
 	var def: Dictionary = items[item]
+	trank_jetzt = item
 	# Chef 14.12., 18:05 („im Kampf … aus der Tasche den Trank nehme und einen Leuchtfunken aktiviere“): der Funke steigt auf wie in der
 	# Welt (menue.gd sparkDrunk); der Kampfort baut ihn beim Abspielen (kampfort.gd DRINK → figur.gd _funke_kampf), danach brennt er in der Welt
 	if bool(def.get("licht", false)):
@@ -1940,7 +1941,6 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 	var n := maxi(0, mini(t.max_hp - t.hp, _heilung(t, item, def)))     # 478, 870.4
 	t.hp += n
 	var nm: String = [def.de, def.en][lang]
-	trank_jetzt = item
 	if f == t:
 		_say(fmt(X.MSG72_DRINKS, lang, [f.name(lang), nm, n]), f.id, t.id, 0, null, false, false, "DRINK")
 	else:

@@ -2265,19 +2265,25 @@ func _play_say(e: Dictionary) -> void:
 		busy_ms = maxi(busy_ms, figures[actor].rise())     # 438a: der nächste Schritt wartet, bis er steht
 	elif e.cue == "CIRCLE" and actor != null:
 		figures[actor].howl()
-	elif e.cue == "DRINK" and target != null and figures.has(target) and e.get("item") != null:     # Samuel 14.12.: er trinkt sichtbar
-		busy_ms = maxi(busy_ms, figures[target].trinke(String(e.item)))
 	elif e.cue == "HELD_FLIEHT" and target != null and figures.has(target) and not figures[target].kann_rennen() and not (flucht_schritte.get(target, []) as Array).is_empty():
 		var fs: Array = flucht_schritte[target]     # (5a) der Held geht den Weg der Ebene hinaus, dann weiter aus dem Bild
 		var gang_ms: int = figures[target].ebene_spielen(fs, null)
 		var p_vor: Vector2 = fs[-2]["p"] if fs.size() > 1 else Vector2(Arena.punkt(mars, figures[target].fighter))
 		figures[target].flucht_hinaus_nach(gang_ms, ebene_welt(fs[-1]["p"]) - ebene_welt(p_vor))
 		busy_ms = maxi(busy_ms, gang_ms)
-	elif e.cue == "DRINK" and target != null and figures.has(target):     # Chef 14.12., 18:05: Leuchtfunke getrunken (mars.gd _drink)
-		var neu: bool = figures[target].funke == null
-		figures[target]._funke_kampf()
-		if neu and figures[target].funke != null:     # „Ein Funke steigt auf“ (sparkDrunk): von der Schulter über den Kopf (funke.gd hoch)
-			figures[target].funke.hoch = 0.0
+	elif e.cue == "DRINK" and target != null and figures.has(target):
+		# Samuel 14.12. (Chef 19:30): er trinkt sichtbar (figur.gd trinke); der nächste Schritt wartet, bis die Flasche weg ist
+		var trank := String(e.item) if e.get("item") != null else ""
+		var fig = figures[target]
+		busy_ms = maxi(busy_ms, fig.trinke(trank))
+		if bool(mars.items.get(trank, {}).get("licht", false)):     # Chef 14.12., 18:05: Leuchtfunke getrunken (mars.gd _drink)
+			var auf := func() -> void:     # nach dem Zug (trinken.json klang_heil_s), wie die Heilung
+				if not is_instance_valid(fig): return
+				var neu: bool = fig.funke == null
+				fig._funke_kampf()
+				if neu and fig.funke != null:     # „Ein Funke steigt auf“ (sparkDrunk): von der Schulter über den Kopf (funke.gd hoch)
+					fig.funke.hoch = 0.0
+			get_tree().create_timer(Feuerhaende.tz("klang_heil_s", 2.2) if fig.trinkhaende != null else 0.0).timeout.connect(auf)
 	elif (e.cue == "FOE_FLEES" or e.cue == "HELD_FLIEHT") and target != null and figures.has(target):     # 399.2a: die Jungwölfe laufen nach hinten davon
 		figures[target].flee_off(-facing(true))
 	var lands := int(lunge_ms * 0.42)

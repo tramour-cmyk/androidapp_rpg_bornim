@@ -153,6 +153,8 @@ func trinke(id: String) -> float:
 	feuerhaende.pose = "trinken_links"
 	ruhe = "Stehen"; ruhe_bis = zeit + dauer   # keine andere Ruhebewegung darunter
 	trinken_bis = zeit + dauer
+	var k := get_node_or_null("/root/Klang")   # Korken und Trank wie Kotlin (Chef 14.12., 20:06), wenn der Korken gezogen wird
+	if k: get_tree().create_timer(Feuerhaende.tz("klang_korken_s", 0.75)).timeout.connect(func() -> void: if trinken_bis > 0.0: k.effekt("potion"))
 	return dauer
 
 ## losgehen bricht das Trinken ab; danach ist die Pose aus

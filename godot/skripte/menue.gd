@@ -866,7 +866,8 @@ func benutze_mit_klang(id: String, art: String) -> void:
 	var vor := z.anzahl(id)
 	meldung(Menue.benutze(z, hw, id, wuerfel))
 	var k := get_node_or_null("/root/Klang")
-	if k and z.anzahl(id) < vor: k.effekt("heal" if art in ["FOOD", "BANDAGE"] else "potion")   # 842: Verband wie Essen
+	# Samuel 14.12.: Traenke klingen erst, wenn der Held in der Welt den Korken zieht (held.gd trinke)
+	if k and z.anzahl(id) < vor and not art in ["POTION", "TONIC"]: k.effekt("heal" if art in ["FOOD", "BANDAGE"] else "potion")   # 842: Verband wie Essen
 	letzter_klang = ("heal" if art in ["FOOD", "BANDAGE"] else "potion") if z.anzahl(id) < vor else ""
 	if z.anzahl(id) < vor and art in ["POTION", "TONIC"]: getrunken = id
 
