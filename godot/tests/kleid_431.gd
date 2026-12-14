@@ -26,6 +26,7 @@ func unter(mi: MeshInstance3D, p: String) -> float:
 	return -1.0
 
 func _init() -> void:
+	Beute.plaetze_aus_probe = []   # prüft den Umhang, der in den Daten bleibt (Umhang ruht, Chef 14.12., 20:24): alle Plätze an
 	var info := HeldFigur.lade_info()
 	var mit := 0
 	for k in info.get("trachten", {}): mit += int((info["trachten"][k] as Dictionary).has("teile"))
