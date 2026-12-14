@@ -927,7 +927,8 @@ func tippen(p: Vector2) -> bool:
 			pg["hin"] = vs.plan["hin"]
 			pg.erase("zurueck")
 			return vs.tipp(f, pg, g.id)
-		if ziele.has(g):
+		if ziele.has(g) or m._ebene_an():     # 322.6 (Chef 14.12., 20:10): auch ein Gegner hinter einem anderen: so weit heran wie möglich,
+			# der Rest in der Haltung, die Vorschau zeigt es (wie ein Tipp auf den Platz neben ihm)
 			return vs.tipp(f, plan(f, g.id), g.id)
 		# Kampf lesbar (Chef 09.12., 14:15): ein Tipp auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht
 		var vorn = _davor(f, g)

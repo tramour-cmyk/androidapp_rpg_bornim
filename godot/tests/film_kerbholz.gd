@@ -170,6 +170,12 @@ func _lauf() -> void:
 		await _warte(int(1.0 * FPS))
 		var lauer: Array = kf.mars.all.filter(func(g): return g.side == "FOES" and g.standing() and int(g.gl.lauert) > 0)
 		print("KERBHOLZ lauernd: %s, Waffe oben: %s" % [lauer.map(func(g): return g.id), lauer.map(func(g): return kf.figures[g.id].ausgeholt())])
+		for g in lauer:
+			var fg = kf.figures[g.id]
+			print("KERBHOLZ %s lauernd %s kann_ausholen %s Hieb %s weg %s hieb %d" % [g.id, fg.lauernd, fg.kann_ausholen(), fg.anim != null and fg.anim.has_animation("Hieb"), fg.weg.keys(), fg.hieb.size()])
+		if OS.get_environment("NUR_LAUER") != "":
+			quit(0)
+			return
 		if lauer.is_empty():
 			print("KERBHOLZ FEHLER: keiner lauert")
 			quit(1)
@@ -186,6 +192,37 @@ func _lauf() -> void:
 		await _tipp(kf.ui.karte_rect.get_center(), "Draufsicht aus")
 		await _warte(int(5.0 * FPS))
 		print("KERBHOLZ Spur: %s" % [kf.mars.gk.spur.filter(func(x): return String(x.art) == "lauern")])
+	elif OS.get_environment("SZENE") == "fern":     # 322.6 (Chef 14.12., 20:10): Wolf außer Reichweite und Platz neben ihm gleich, Rest
+		# in der gewählten Haltung, das Kerbholz zeigt ihn
+		var hp0: Vector2 = Arena.punkt(kf.mars, f)
+		var woelfe: Array = kf.mars.all.filter(func(g): return g.side == "FOES" and g.standing())
+		woelfe.sort_custom(func(a, b): return Arena.punkt(kf.mars, a).distance_to(hp0) > Arena.punkt(kf.mars, b).distance_to(hp0))
+		var w0 = woelfe[0]
+		await _tipp(kf.ui._foot(kf.figures[w0.id]) - Vector2(0, kf.ui._tall(kf.figures[w0.id]) * 0.5), "Wolf " + String(w0.id))
+		await _warte(int(1.8 * FPS))
+		print("KERBHOLZ Leiste nach Wolf: %s, Rechnung %s" % [_leiste(), kb.vs.r])
+		if OS.get_environment("NUR_WOLF") != "":     # der Wolf-Tipp ausgeführt: Vorschau gegen Zug
+			var ev: Vector2 = (kb.vs.r["pfad"] as PackedVector2Array)[-1] if (kb.vs.r.get("pfad", PackedVector2Array()) as PackedVector2Array).size() > 0 else hp0
+			var rv := int(kb.vs.r.get("halt", -1))
+			await _knopf("BESTÄTIGEN")
+			await _warte(int(5.0 * FPS))
+			print("KERBHOLZ Wolf: Vorschau Ende %s Rest %d, steht %s, Haltung %s bereit %d" % [ev, rv, Arena.punkt(kf.mars, f), f.gl.haltung, int(f.gl.bereit)])
+			quit(0)
+			return
+		await _knopf("ABBRECHEN")
+		await _warte(int(0.8 * FPS))
+		await _tipp(kf.ui.karte_rect.get_center(), "Draufsicht")
+		await _warte(int(1.0 * FPS))
+		var gp0: Vector2 = Arena.punkt(kf.mars, w0)
+		await _tipp(kb.vs.bild_von(gp0 + (hp0 - gp0).normalized() * 1.3), "Platz neben " + String(w0.id))
+		await _warte(int(1.8 * FPS))
+		print("KERBHOLZ Leiste nach Platz: %s, Rechnung %s" % [_leiste(), kb.vs.r])
+		var ende_v: Vector2 = (kb.vs.r["pfad"] as PackedVector2Array)[-1] if (kb.vs.r.get("pfad", PackedVector2Array()) as PackedVector2Array).size() > 0 else hp0
+		var rest_v := int(kb.vs.r.get("halt", -1))
+		await _knopf("BESTÄTIGEN")
+		await _tipp(kf.ui.karte_rect.get_center(), "Draufsicht aus")
+		await _warte(int(4.0 * FPS))
+		print("KERBHOLZ Platz: Vorschau Ende %s Rest %d, steht %s, Haltung %s bereit %d" % [ende_v, rest_v, Arena.punkt(kf.mars, f), f.gl.haltung, int(f.gl.bereit)])
 	elif OS.get_environment("SZENE") == "karte":
 		await _tipp(kf.ui.karte_rect.get_center(), "Draufsicht")
 		await _warte(int(1.0 * FPS))

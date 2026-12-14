@@ -3755,6 +3755,7 @@ var ausholer = null
 var schlag_kommt := false
 ## 322.5 (Chef 14.12., 20:14): er lauert (Regel 17) und hält die Waffe oben, bis er schlägt oder wieder am Zug ist (kampfort.gd)
 var lauernd := false
+var lauer_schlag := false     # 322.5: KERBE_LAUERN kam, sein Schlag folgt mit der nächsten Meldung
 
 func kann_ausholen() -> bool:
 	return anim != null and anim.has_animation("Hieb") and _zweibeiner() and weg.has("Gehen") and hieb.size() >= 3
