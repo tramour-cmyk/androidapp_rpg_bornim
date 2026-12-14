@@ -4,14 +4,19 @@ class_name Vorlader
 ## Hauptfaden, während das Spiel steht. Jetzt merkt sich jedes Betreten eines Orts, welche Modelle es gelesen hat (user://vorlader.cfg);
 ## steht das Hauptmenü, liest Vorlader die des gespeicherten Orts nebenher auf mehreren Kernen. Gebiet.lade_glb und
 ## ModellSpeicher.lade_neu nehmen das Gelesene, statt selbst zu lesen. Was Gebiet.lade_glb lädt (Höhle, Haare, Bewegungen, Waffen),
-## baut Vorlader nebenher auch gleich zur Szene (außerhalb des Baums, wie Godots Thread-safe APIs es erlauben); was ModellSpeicher lädt,
-## baut der Hauptfaden, weil BildTeiler vorher die Bilder tauscht.
+## baute Vorlader bis 14.12. nebenher auch gleich zur Szene (siehe unten: jetzt nur noch Bytes).
 ## Fehlt die Liste (erstes Betreten) oder ein Modell darin, wird wie bisher gelesen. VORLADER=0 schaltet ab (Vergleich).
+## 14.12. (Otto; Chef 14.12., 10:20, Build 322: nach „Weiter“ im Wald nur Garricks Bogen und Köcher, sein Körper fehlte; nach
+## „Stoppen erzwingen“ und „Weiter“ wieder, nach Verlassen und Wiederkommen da; ebenso Build 320, 11.12., Projektplan 2.16): der
+## Vorlader las das glTF mit seinem eigenen GLTFDocument, ModellSpeicher.lade_neu baute die Szene mit einem neuen Dokument. So baut
+## Godot 4.7.2 keine Netze (am Rechner nachgestellt: Garrick ohne Körper, Kleid, Augen, Gurt; Bart, Bogen, Köcher kamen über
+## Gebiet.lade_glb, das las und baute mit einem Dokument). Jetzt liest Vorlader nebenher nur Datei, Entschlüsseln und Entpacken (Bytes);
+## glTF lesen und bauen immer im Hauptfaden mit einem Dokument, wie beim zweiten Betreten. Chef 14.12., 10:41: „Ist egal, wenn der
+## langsamer läuft, weil dafür haben wir ja die Ladeblende.“ Prüfung: tests/vorlader_hauptfaden.gd.
 
 const MERKER := "user://vorlader.cfg"
 
-static var _gelesen := {}          # Pfad -> GLTFState, nebenher fertig gelesen
-static var _szenen := {}           # Pfad -> Node3D, nebenher fertig gebaut (Gebiet.lade_glb)
+static var _roh := {}              # Pfad -> PackedByteArray, nebenher gelesen und entschlüsselt
 static var _offen := {}            # Pfade der laufenden Aufgabe
 static var _aufgabe := -1
 static var _mutex := Mutex.new()
@@ -23,7 +28,7 @@ static func an() -> bool:
 	return OS.get_environment("VORLADER") != "0"
 
 
-## liest nebenher die Modelle, die das letzte Betreten von [karte] gelesen hat
+## liest nebenher die Dateien der Modelle, die das letzte Betreten von [karte] gelesen hat
 static func starte(karte: String) -> void:
 	_freigeben()
 	if not an() or karte == "": return
@@ -33,21 +38,16 @@ static func starte(karte: String) -> void:
 	if not liste is Dictionary: return
 	var pfade: Array = (liste as Dictionary).keys().filter(func(p): return FileAccess.file_exists(String(p)))
 	if pfade.is_empty(): return
-	BildTeiler.anmelden()   # im Hauptfaden; nebenher merkt er nur die Kennung der Bilder (bildteiler.gd)
 	for p in pfade: _offen[String(p)] = true
-	_aufgabe = WorkerThreadPool.add_group_task(func(i: int): _lies(String(pfade[i]), bool(liste[pfade[i]])), pfade.size(), -1, false, "Vorlader " + karte)
+	_aufgabe = WorkerThreadPool.add_group_task(func(i: int): _lies(String(pfade[i])), pfade.size(), -1, false, "Vorlader " + karte)
 
 
-static func _lies(p: String, bauen: bool) -> void:
+## nebenher: nur Bytes (Datei, Entschlüsseln, Entpacken), kein glTF, kein Bild, kein Knoten
+static func _lies(p: String) -> void:
 	var roh := Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p)
 	if roh.is_empty(): return
-	var doc := GLTFDocument.new()
-	var st := GLTFState.new()
-	if doc.append_from_buffer(roh, "", st) != OK: return
-	var sz: Node3D = doc.generate_scene(st) as Node3D if bauen else null   # wie Gebiet.lade_glb
 	_mutex.lock()
-	if sz: _szenen[p] = sz
-	else: _gelesen[p] = st
+	_roh[p] = roh
 	_mutex.unlock()
 
 
@@ -57,25 +57,14 @@ static func warte() -> void:
 	_aufgabe = -1
 
 
-## das nebenher gelesene glTF zu [p] (einmal), sonst null: dann liest der Aufrufer selbst
-static func nimm(p: String) -> GLTFState:
-	if not _offen.has(p): return null
+## die nebenher gelesenen, entschlüsselten Bytes zu [p] (einmal), sonst leer: dann liest der Aufrufer selbst
+static func roh(p: String) -> PackedByteArray:
+	if not _offen.has(p): return PackedByteArray()
 	warte()
 	_offen.erase(p)
-	var st: GLTFState = _gelesen.get(p)
-	_gelesen.erase(p)
-	return st
-
-
-## die nebenher gebaute Szene zu [p] (einmal, außerhalb des Baums), sonst null
-static func szene(p: String) -> Node3D:
-	if not _offen.has(p): return null
-	warte()
-	var sz: Node3D = _szenen.get(p)
-	if sz == null: return null   # nur gelesen: nimm()
-	_offen.erase(p)
-	_szenen.erase(p)
-	return sz
+	var b: PackedByteArray = _roh.get(p, PackedByteArray())
+	_roh.erase(p)
+	return b
 
 
 ## Aufzeichnung: welche Modelle das Betreten von [karte] braucht (spiel.gd betrete)
@@ -102,7 +91,5 @@ static func betreten_fertig() -> void:
 
 static func _freigeben() -> void:
 	warte()
-	for p in _szenen: (_szenen[p] as Node).free()
-	_szenen.clear()
-	_gelesen.clear()
+	_roh.clear()
 	_offen.clear()

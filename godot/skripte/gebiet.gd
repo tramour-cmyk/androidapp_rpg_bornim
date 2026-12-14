@@ -190,14 +190,12 @@ static func maske_bild(id: String) -> Image:
 
 static func lade_glb(p: String) -> Node3D:
 	Vorlader.notiere(p, true)   # Samuel: was ein Ort liest, liest und baut das nächste Mal das Hauptmenü nebenher (vorlader.gd)
-	var fertig := Vorlader.szene(p)
-	if fertig: return fertig
+	var roh := Vorlader.roh(p)   # 14.12.: nebenher nur Bytes; glTF und Szene immer hier im Hauptfaden (vorlader.gd)
+	if roh.is_empty(): roh = entschluessele(FileAccess.get_file_as_bytes(p), p)
 	var doc := GLTFDocument.new()
-	var state := Vorlader.nimm(p)
-	if state == null:
-		state = GLTFState.new()
-		var err := doc.append_from_buffer(entschluessele(FileAccess.get_file_as_bytes(p), p), "", state)
-		if err != OK: push_error("glTF %s: %d" % [p, err])
+	var state := GLTFState.new()
+	var err := doc.append_from_buffer(roh, "", state)
+	if err != OK: push_error("glTF %s: %d" % [p, err])
 	return doc.generate_scene(state) as Node3D
 
 # 348.12i: gekaufte Modelle liegen verschluesselt im APK (tools/blender348/verschluesseln.sh: „BKV1“, IV, AES-256-CBC mit PKCS7)
