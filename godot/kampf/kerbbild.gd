@@ -51,6 +51,7 @@ var nach := 0
 var zurueck := 0     # Raum und Flucht R1: Felder zurück vor dem Tun, erst die freien, dann je Feld eine Kerbe
 var haltung := ""
 var gewaehlt := false     # der Spieler hat am Daumen etwas geändert (sonst spielt der Vorschlag, 7.1)
+var gemerkt := {}         # Kennung -> Haltung, die der Spieler zuletzt gewählt hat; gilt in jedem weiteren Zug (Chef 14.12., 16:51: „Auswahl merken“)
 var fuer := ""
 var symbol_rects := {}    # Zeichen -> Rect2 des Daumenmenüs in diesem Bild
 var blitze: Array = []    # [Kennung, Platz, Beginn]: Antwort
@@ -112,6 +113,10 @@ func waehlender():
 		nach = 0
 		zurueck = 0
 		haltung = m.gk.vorschlag_haltung(f)
+		var wahl := String(gemerkt.get(f.id, ""))
+		if wahl != "" and (wahl != Kerbe.WACHSCHUSS or m.gk.aktion_fern(f) != ""):     # die Wahl bleibt, solange sie geht
+			haltung = wahl
+			gewaehlt = true
 		vs.leeren()     # (6) jede Figur plant in ihrem eigenen Zug (Chef 13.12., 22:06)
 	return f
 
@@ -899,6 +904,7 @@ func _symbol(f, art: String) -> void:
 		nach = nach + 1 if nach < rest else 0
 	elif art != haltung:
 		haltung = art
+		gemerkt[f.id] = art
 		if nach >= rest and nach > 0:
 			nach -= 1
 	elif nach > 0:
