@@ -686,6 +686,8 @@ def kaempfer(k, g, figur='', fuesse='', stiefel_bis=0.0, liste='trachten.json', 
         for k_, e_ in (('feld_teile', 'ACHSEL_TEILE'), ('naht_teile', 'ACHSEL_NAHT_TEILE')):
             if k_ in _ach:
                 if not isinstance(_ach[k_], str) or not _ach[k_]: raise SystemExit('leute.json %s kauf.achsel.%s: Teile mit Komma, nicht %r' % (figur, k_, _ach[k_]))
+                _erl = json.load(open(os.path.join(HIER, 'achsel.json')))['kleidteile']
+                if [t for t in _ach[k_].split(',') if t not in _erl]: raise SystemExit('leute.json %s kauf.achsel.%s: unbekannte Teile in %r (erlaubt %s)' % (figur, k_, _ach[k_], _erl))
                 env[e_] = _ach[k_]
         # 1090 (Vorentscheid Sokrates 13.11., 02:46, „1090 A“): unter der Robe keine Hose, wie beim Helden im Zaubergewand (376.1,
         # trachten.json „ohne“); gemessen an Lyra: die Hose lag bis 4 cm am Bein, die Robe 15 bis 30 cm aussen, im Stand stiess sie

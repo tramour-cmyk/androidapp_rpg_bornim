@@ -220,6 +220,11 @@ D = np.zeros_like(VB1)
 _fbvh = None
 # Zeppelin 13.12. (Projektanweisung: Zahlen in Datendateien): Werte der Achselnaht aus achsel.json neben diesem Skript
 ACH = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'achsel.json')))
+def _achsel_teile(liste):
+    # Namen aus naht_teile/feld_teile (achsel.json oder Umgebung): unbekannte brechen ab; was diese Person nicht traegt, faellt weg
+    falsch = [t for t in liste.split(',') if t not in ACH['kleidteile']]
+    if falsch: raise SystemExit('ACHSEL: unbekannte Teile %s (erlaubt %s, achsel.json kleidteile)' % (falsch, ACH['kleidteile']))
+    return [TEILNAMEN.index(t) for t in liste.split(',') if t in TEILNAMEN]
 if os.environ.get('ACHSEL_NAHT') == '1':
     _qarm = np.array([nm.startswith(('upperarm_', 'lowerarm_', 'hand_', 'thumb', 'index', 'middle', 'ring', 'pinky')) for nm in Q_KN])
     _qa_f = np.array([WQ[list(f_), :][:, _qarm].sum(1).mean() > ACH['arm_anteil'] for f_ in QF])
@@ -258,7 +263,7 @@ _alle_b = np.ones(len(VB1), bool)
 if _fbvh is None:
     VK2 = VK1 + _feld(_alle_b, np.ones(len(VK1), bool))
 else:
-    _hemd = np.isin(tl[ist_kleid], [TEILNAMEN.index(t) for t in os.environ.get('ACHSEL_TEILE', ACH['feld_teile']).split(',') if t in TEILNAMEN])
+    _hemd = np.isin(tl[ist_kleid], _achsel_teile(os.environ.get('ACHSEL_TEILE', ACH['feld_teile'])))
     _ka_ = np.clip(WK[:, _rarm].sum(1), 0.0, 1.0)
     VK2 = VK1 + _feld(_alle_b, ~_hemd) + _ka_[:, None] * _feld(_barm, _hemd) + (1.0 - _ka_)[:, None] * _feld(~_barm, _hemd)
     print('ACHSEL FELD Hemd getrennt', int(_hemd.sum()), 'Ecken, uebrige', int((~_hemd).sum()))
@@ -671,7 +676,7 @@ if _naht:
     _armj = np.array([nm.startswith(('upperarm_', 'lowerarm_', 'hand_') + _fing) for nm in Q_KN])
     _rumpfj = np.array([nm == 'pelvis' or nm.startswith(('spine', 'thigh')) for nm in Q_KN])
     _az = min(QP_MAT['upperarm_' + s].translation.z for s in 'lr' if 'upperarm_' + s in QP_MAT) - _tief
-    _nt = [TEILNAMEN.index(t) for t in os.environ.get('ACHSEL_NAHT_TEILE', ACH['naht_teile']).split(',') if t in TEILNAMEN]
+    _nt = _achsel_teile(os.environ.get('ACHSEL_NAHT_TEILE', ACH['naht_teile']))
     _aw = WKq[:, _armj].sum(1)
     _bm = bmesh.new(); _bm.from_mesh(kme); _bm.verts.ensure_lookup_table(); _bm.edges.ensure_lookup_table()
     # Armanteil ueber die Kanten glaetten (ACHSEL_NAHT_GLATT Runden): die Naht laeuft glatt statt als Treppe (Rowena: Fetzen an der Achsel)
