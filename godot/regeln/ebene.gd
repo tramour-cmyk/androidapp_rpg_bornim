@@ -474,7 +474,7 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 ## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Alle (seit Schritt 4 auch die Gegner) schauen in
 ## Ruhe zum nächsten stehenden Feind (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
 ## Angriff) bleibt davon frei, sonst kostete die Drehung zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
-func blicke_jetzt() -> Dictionary:
+func blicke_jetzt(uebernehmen := false) -> Dictionary:
 	var b := {}
 	_liste_schutz.lock()
 	for f: Figur in figuren:
@@ -494,6 +494,10 @@ func blicke_jetzt() -> Dictionary:
 						break
 					bt = bn
 				b[f.id] = bt
+			# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“): ein Gegner rechnet ab der Meldung mit dem Blick, den das Bild zeigt; vorher
+			# rechnete die Ebene Vorstoß und Plätze mit einem anderen Blick als dem gezeigten [uebernehmen]: nur die Meldung (mars.gd _say)
+			if f.seite != "PARTY" and uebernehmen:
+				f.blick = float(b[f.id])
 	_liste_schutz.unlock()
 	return b
 
@@ -1211,7 +1215,10 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var andere := []
 	for x: Figur in figuren:
 		if x != f and x != t and not x.fort and not (x.form.get("koerper", []) as Array).is_empty():
-			mit_form.append(x)
+			# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“ 0,10 m, „Wölfe durcheinander“): die eigene Seite sperrt den Vorstoß mit ihrem
+			# Umriss (frei_fuer), wie wolf_mess_438 und wege_15894 messen; die Form gilt nur für die andere Seite (438a, Söldner neben dem Helden)
+			if x.seite != f.seite:
+				mit_form.append(x)
 			andere += form_bei((x.form.get("koerper", []) as Array) + (x.form.get("glieder", []) as Array), x.p, _bild_blick(x))
 	# 438a, gemessen und zurückgenommen: ohne die Bedingung „eigener Punkt und Körpermitte vor dem Umriss des Ziels“ kämen Egel,
 	# Fledermaus, Ratte an den Körper (treffer_koerper_438a 390 → 340 offen), wege_15894 zählt das aber als „durch“ (56 statt 2)

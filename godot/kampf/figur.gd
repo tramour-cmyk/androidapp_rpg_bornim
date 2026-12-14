@@ -1263,9 +1263,9 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 			anim.speed_scale = 1.0     # Tempo der Drehbewegung (_drehe_vor) gilt nicht für die nächste
 		return
 	# 2199 (drehschritt_2199: die Ratte sprang nach dem Biss 7° in einem Bild zurück zur Körperachse): ein Tier mit Pfotenhalt dreht
-	# am Wegende einen Rest unter DREH_RUHE nicht, der Hals blickt (wie _face_sanft in Ruhe)
+	# am Wegende einen Rest unter DREH_RUHE nicht, der Hals blickt (wie _face_sanft in Ruhe); mit Blick der Ebene dreht _face_sanft (Konrad 14.12.)
 	if fighter.monster != null and halt != null and dir == Vector3.ZERO and not sofort \
-			and absf(angle_difference(rotation.y, atan2(d.x, d.z))) < deg_to_rad(DREH_RUHE):
+			and (ebene_ruhe or absf(angle_difference(rotation.y, atan2(d.x, d.z))) < deg_to_rad(DREH_RUHE)):
 		return
 	# 2199 (drehschritt_2199: nach dem Hieb sprang der Held ohne nächsten Feind 3–4° in einem Bild zur Achse des Kampforts): die Partei
 	# dreht in Ruhe nur in _partei_blick
@@ -2178,7 +2178,11 @@ func _face_sanft() -> void:
 		else:
 			dreh_gesperrt_bild = Engine.get_process_frames()
 		return
-	if absf(rad_to_deg(dw)) >= DREH_RUHE:
+	# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“, am Rechner gemessen: Lage wie die Ebene, Blick bis 8° daneben, das Heck des Wolfs
+	# im Nachbarn): ein Gegner mit Blick der Ebene dreht in Ruhe ganz dorthin, mit Tritten, ohne eigene Prüfung des Bilds; die Ebene
+	# hat die Drehung geprüft (blicke_jetzt). Chef 11.12., 08:26/08:28: „Die Ebene rechnet, das 3D-Bild zeigt nur“
+	var nach_ebene := fighter.monster != null and not is_nan(ebene_blick) and not flieht
+	if absf(rad_to_deg(dw)) >= (1.0 if nach_ebene else DREH_RUHE):
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
 		# der Rumpf dabei frei bleibt, auch gegen die Bahnen der Laufenden; sonst blickt nur der Hals (neck.want)
 		# 1453 (dreh_1072 Seed 9, am Rechner mit Kaufwolf: Wolf 1 stand am Gegner 8 cm im Nachbarn, die Drehung zum Ziel machte es 1 cm
@@ -2188,18 +2192,18 @@ func _face_sanft() -> void:
 		# Punkten gemessen fuhr das Heck schon nach einem Viertel 0,015–0,024 m in den Nachbarn): der Schwenk wird an vier Punkten
 		# geprüft, nicht nur an der Hälfte; die Grenzen bleiben (wolf_mess_438 am echten Körper: mit Luft 0 statt PLATZ_LUFT
 		# drehte wolf3 0,09 m in wolf1)
-		var jetzt_l := _rumpf_luft(position, r0) if _foot_ok else INF
+		var jetzt_l := _rumpf_luft(position, r0) if _foot_ok and not nach_ebene else INF
 		var grenze_d := minf(jetzt_l, PLATZ_LUFT)
 		if jetzt_l < 0.0:
 			grenze_d = maxf(jetzt_l - DREH_ENGER, -DREH_TIEF)
 		var eng := ""
-		if _foot_ok:
+		if _foot_ok and not nach_ebene:
 			for f in [0.25, 0.5, 0.75, 1.0]:
 				var l := _rumpf_luft(position, r0 + dw * f)
 				if l < grenze_d:
 					eng = "Luft %.2f: %.3f" % [f, l]
 					break
-		if eng == "":
+		if eng == "" and not nach_ebene:
 			for f in [0.25, 0.5, 0.75, 1.0]:     # 1589.4: auch nach den Kapseln (_dreh_frei)
 				if not _dreh_frei(r0, r0 + dw * f):
 					eng = "Kapsel %.2f" % f
