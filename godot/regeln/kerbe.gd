@@ -583,9 +583,16 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var schnelle := nahe.filter(func(g: RefCounted) -> bool: return String(g.gl.get("tempo", "")) == "schnell")
 	if tun == FLIEHEN:     # Regel 13: alle Kerben, die Probe; ein schneller naher Gegner setzt nach (außer der Kampf ist aus)
 		r["flucht"] = true
-		r["chance"] = m.flucht_chance(f)
-		r["nachsetzen"] = schnelle.map(func(g: RefCounted) -> String: return g.id)
-		r["sackgasse"] = m._ebene_an() and m._ebene().sackgasse_von(f, Arena.punkt(m, f))
+		# (5a): dieselbe Rechnung wie die Ausführung (mars.gd flucht_vorschau): Fluchtprobe oder Durchbruch, Sperrer, Freischläger
+		var fv: Dictionary = m.flucht_vorschau(f)
+		r["chance"] = int(fv["chance"])
+		r["sperrer"] = fv.get("sperrer", [])
+		r["freischlag"] = (fv.get("schlaeger", []) as Array).map(func(s0: Dictionary) -> String: return String(s0["id"]))
+		# Nachsetzen gilt, wenn die Flucht misslingt; wer dann schon als Sperrer frei geschlagen hat, setzt nicht noch nach
+		var schon: Array = r["sperrer"] if bool(fv.get("moeglich", true)) and bool(Arena.w().get("durchbruch", {}).get("freischlag_beim_scheitern", true)) else []
+		r["nachsetzen"] = schnelle.map(func(g: RefCounted) -> String: return g.id).filter(func(id: String) -> bool: return not id in schon)
+		r["sackgasse"] = m._ebene_an() and not bool(fv.get("frei", true)) and bool(fv.get("moeglich", true))     # ohne Platz: kein Durchbruch, nur 0 %
+		r["ziele"] = r["freischlag"].duplicate()     # in der Draufsicht hervorgehoben: wer frei schlägt (Sperrer zuerst)
 		r["halt"] = 0
 		return r
 	var hin: Variant = p.get("hin")
@@ -602,33 +609,73 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var je := int(Arena.w()["kerbe_weg_schritte"])
 	if hin is Vector2 and m._ebene_an():
 		var pfad: PackedVector2Array = m._ebene().pfad(f, hin)
+		if pfad.is_empty() and (hin as Vector2).distance_to(Arena.punkt(m, f)) > Arena.GLEICH:
+			# (5a) Befreien (Chef 14.12., 14:20): führt der Weg nur durch Feinde, bricht er durch, nach der Rechnung der Flucht
+			var bv: Dictionary = m.befreien_vorschau(f, hin)
+			if bool(bv["moeglich"]) and not bool(bv["frei"]):
+				pfad = bv["pfad"]
+				r["durchbruch"] = true
+				r["chance"] = int(bv["chance"])
+				r["sperrer"] = bv["sperrer"]
+				r["freischlag"] = (bv["schlaeger"] as Array).map(func(s0: Dictionary) -> String: return String(s0["id"]))
+				r["stoss"] = bv["stoss"]
+				# wer vorher sicher frei schlägt (die Sperrer, auch beim Scheitern), setzt nicht noch nach (Chef 14.12., 13:54 „Einmal
+				# zuschlagen“); wie bei der Flucht
+				r["vorab"] = r["sperrer"] if bool(Arena.w().get("durchbruch", {}).get("freischlag_beim_scheitern", true)) else []
+				r["nachsetzen"] = (r["nachsetzen"] as Array).filter(func(id: String) -> bool: return not id in r["vorab"])
 		r["pfad"] = pfad
 		if pfad.is_empty():
 			r["kein_weg"] = true
 			r["reicht"] = false
 		else:
 			var felder := ceili(float(m._ebene().pfad_schritte(pfad)) / float(je) - Arena.GLEICH)
+			# 322.6 (Chef 14.12., 15:44 „laufen, soweit ich kann“; 15:49 „ich klicke dahin, dass dann meine Figur auch dahin läuft“):
+			# reichen Kerben und freier Weg nicht bis zum Platz, geht er so weit sie reichen (wie beim Tipp auf einen Gegner); der
+			# Durchbruch geht ganz oder gar nicht
+			var leistbar := frei_ + kerbe / maxi(1, _i("schritt"))
+			if felder > leistbar and not bool(r.get("durchbruch", false)):
+				pfad = _pfad_bis(pfad, leistbar * je)
+				r["pfad"] = pfad
+				r["gekuerzt"] = true
+				felder = leistbar
+			if not bool(r.get("durchbruch", false)):
+				# Chef 14.12., 15:49 („der läuft ja nur 2/3“): die Vorschau geht den Weg wie der Zug (ebene.gd geh_probe); hält ihn
+				# unterwegs etwas an (eine Stellung, die nicht frei ist), zeigt sie, wo er wirklich steht, und zählt nur die Felder bis dahin
+				var gp: Array = m._ebene().geh_probe(f, pfad, felder, je)
+				if gp[0] != Vector2.INF and (gp[0] as Vector2).distance_to(pfad[pfad.size() - 1]) > Arena.GLEICH:
+					pfad = _pfad_bis(pfad, int(gp[2]))
+					r["pfad"] = pfad
+					r["gekuerzt"] = true
+					felder = int(gp[1])
 			r["felder"] = felder
 			r["frei"] = mini(frei_, felder)
 			r["weg_kerben"] = (felder - r["frei"]) * _i("schritt")
 			if int(r["weg_kerben"]) > kerbe:
 				r["reicht"] = false
 			kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
+			var ende: Vector2 = pfad[pfad.size() - 1] if pfad.size() > 0 else Arena.punkt(m, f)
 			var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"     # wie held_zug: ohne Heranrücken trifft, wer fern wirkt
 			for g: RefCounted in gegner():
-				if g.standing() and (fern or m._ebene().nah(f, g, hin)):
+				var st: Array = (r.get("stoss", {}) as Dictionary).get(g.id, [Vector2.INF])     # (5a) beiseitegedrückt: von dort
+				if g.standing() and (fern or m._ebene().nah(f, g, ende, st[0])):
 					r["ziele"].append(g.id)
-			r["sackgasse"] = m._ebene().sackgasse_von(f, hin)
+			r["sackgasse"] = m._ebene().sackgasse_von(f, ende)
 	elif zurueck_ > 0:     # R1 über das Daumenmenü: Felder über die freien hinaus kosten je eine Kerbe
 		r["felder"] = zurueck_
 		r["frei"] = mini(frei_, zurueck_)
 		r["weg_kerben"] = maxi(0, zurueck_ - frei_) * _i("schritt")
 		kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
 	var ziel_id := String(p.get("ziel", ""))
+	var alle_kerben := false
 	var t_ziel: Variant = m.by_id(ziel_id) if ziel_id != "" else null
 	if tun != WARTEN and tun != WURF and t_ziel != null and not tun in OHNE_ZIEL and not hin is Vector2 and zurueck_ < 1 and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern") \
 			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann je Feld ein Schritt bis auf eine Kerbe
 		var hr: Array = m._ebene().heran_felder(f, t_ziel, je, frei_ + ceili(float(maxi(0, kerbe - 1)) / float(maxi(1, _i("schritt")))))
+		# Chef 14.12., 15:44 („wenn ich … laufen will, soweit ich kann, dann will ich doch laufen, soweit ich kann und nicht, dass das
+		# Gerät dann aufhört zu laufen und mir irgendeine Kerbe reserviert“): kommt er nicht heran, läuft er mit allen Kerben
+		if not bool(hr[1]):
+			hr = m._ebene().heran_felder(f, t_ziel, je, frei_ + kerbe / maxi(1, _i("schritt")))
+			alle_kerben = bool(hr[1])     # heran nur mit allen Kerben: er läuft hin, ohne Tun (wie held_zug)
 		r["felder"] = int(hr[0])
 		r["pfad"] = hr[2]
 		r["frei"] = mini(frei_, int(hr[0]))
@@ -642,7 +689,9 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	if tun != WARTEN and ziel_id != "":
 		var kosten := _i("kraft_schoepfen") if tun == "H_KRAFT" else tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 		var erreicht: bool = not hin is Vector2 or ziel_id in r["ziele"]
-		if not erreicht or kerbe < kosten:
+		if (hin is Vector2 or alle_kerben) and (not erreicht or kerbe < kosten):     # 322.6/15:44: er geht hin, so weit er kann; ohne Tun, der Rest in die Haltung
+			r["ohne_tun"] = true
+		elif not erreicht or kerbe < kosten:
 			r["reicht"] = false
 		else:
 			r["tun"] = kosten
@@ -1077,8 +1126,8 @@ func held_zug(f, p: Dictionary) -> void:
 		f.gl.kerben = 0
 		_marke(f, "", M_GESCHLAGEN, 99)
 		m._flee(f)
-		if m.outcome == "ONGOING":
-			_setzt_nach(f, false)
+		if m.outcome == "ONGOING" and f.standing():     # (5a): wer in der Flucht schon frei geschlagen hat, setzt nicht noch nach
+			_setzt_nach(f, false, gegner().filter(func(x: RefCounted) -> bool: return ab(x, f) == NAH and not m.freigeschlagen.has(x.id)), true)
 		return
 	if bool(p.get("loesen", false)) and kerbe >= _i("loesen"):     # Regel 3 (1275, Homer 16.11., 00:17: „kostet 1“, auch mit der letzten Kerbe)
 		kerbe -= _i("loesen")
@@ -1153,22 +1202,37 @@ func held_zug(f, p: Dictionary) -> void:
 		_setze_haltung(f, kerbe, h)
 		return
 	var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"
+	var gegangen_zug := false
 	if not fern and not _held_nah(f, t):
+		var von_zug: Vector2 = Arena.punkt(m, f)
 		while not _held_nah(f, t) and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
 			frei_ -= 1
 			if not _held_stueck(f, t):
 				return
-		while not _held_nah(f, t) and kerbe > 1:
+		# Chef 14.12., 15:44 („laufen, soweit ich kann … nicht … irgendeine Kerbe reserviert“): eine Kerbe bleibt fürs Tun nur, wenn er
+		# damit herankommt (dieselbe Rechnung wie die Vorschau); sonst läuft er mit allen
+		var rest := 1
+		if m._ebene_an() and not bool(m._ebene().heran_felder(f, t, int(Arena.w()["kerbe_weg_schritte"]), frei_ + ceili(float(maxi(0, kerbe - 1)) / float(maxi(1, _i("schritt")))))[1]):
+			rest = 0
+		while not _held_nah(f, t) and kerbe > rest and kerbe >= _i("schritt"):
 			kerbe -= _i("schritt")
 			_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
 			if not _held_stueck(f, t):
 				return
 		f.gl.frei = frei_
+		# punkte_2147 (Konrad 14.12.): seit er mit allen Kerben läuft, folgte dem Weg oft keine Zeile mehr (kein Tun, Rest 0 ohne Haltung);
+		# das Bild ging die Stücke dann nie, Arena.punkt stand schon am Ziel. Dann meldet sich der Weg selbst wie in _gehen (nur dann:
+		# folgt eine Zeile, spielt sie den Weg, eine Zeile mehr stört dort die Wende, drehschritt_kurz_2199)
+		gegangen_zug = Arena.punkt(m, f).distance_to(von_zug) > Arena.GLEICH
 		if not _held_nah(f, t):     # nicht heran: der Rest geht in Wehr
+			if gegangen_zug and kerbe <= 0:
+				m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 			_setze_haltung(f, kerbe, WEHR)
 			return
 	var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 	if kerbe < kosten:     # zu wenig Kerben für dieses Tun: der Rest geht in die Haltung
+		if gegangen_zug and kerbe <= 0:
+			m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 		_setze_haltung(f, kerbe, h)
 		return
 	_marke(f, M_FREI, M_TUN, kosten)
@@ -1242,16 +1306,34 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 		kerbe -= int(r["loesen"])
 		_marke(f, M_FREI, M_GESCHLAGEN, int(r["loesen"]))
 		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
-		_setzt_nach(f, h == WEHR or (h == AUTO and vorschlag_haltung(f) == WEHR), gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH))
+		var frei_schlaeger: Array = r.get("vorab", [])     # (5a) einmal zuschlagen: wer als Sperrer frei schlägt, setzt nicht nach
+		_setzt_nach(f, h == WEHR or (h == AUTO and vorschlag_haltung(f) == WEHR), gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH and not g.id in frei_schlaeger), bool(r.get("durchbruch", false)))
 		if not f.standing() or m.outcome != "ONGOING":
 			return []
 	var je := int(Arena.w()["kerbe_weg_schritte"])
 	var pfad: PackedVector2Array = r["pfad"]
+	if bool(r.get("durchbruch", false)):     # (5a) Befreien: der Weg kostet wie Gehen, auch wenn der Durchbruch misslingt (er hat es versucht)
+		var felder := int(r["felder"])
+		var frei_weg := mini(frei_, felder)
+		frei_ -= frei_weg
+		kerbe -= (felder - frei_weg) * _i("schritt")
+		_marke(f, M_FREI, M_GESCHLAGEN, (felder - frei_weg) * _i("schritt"))
+		f.gl.frei = frei_
+		var da: bool = m.befreien(f, pfad[pfad.size() - 1])
+		m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
+		if not f.standing() or m.outcome != "ONGOING":
+			return []
+		if not da:     # misslungen: er steht, wo er stand; zugeschlagen wird nur, was von hier ohne Heranrücken geht
+			var fern0: bool = m.ZAUBER.has(String(p.get("tun", ""))) or _waffe(f).art == "fern"
+			rechnung_ziele = rechnung_ziele.filter(func(id: String) -> bool:
+				var g = m.by_id(id)
+				return g != null and g.standing() and (fern0 or m._ebene().nah(f, g)))
+		return [kerbe, frei_]
 	var gegangen := 0
 	for i in int(r["felder"]):
 		if frei_ <= 0 and kerbe < _i("schritt"):
 			break
-		var n: int = m._ebene().gehe(f, _pfad_ab(pfad, gegangen), je)
+		var n: int = m._ebene().gehe(f, _pfad_ab(pfad, gegangen), je, false)
 		gegangen += n
 		if n > 0:
 			if frei_ > 0:
@@ -1261,6 +1343,7 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 				_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
 		if n < je:
 			break
+	m._ebene().zuwenden_jetzt()     # erst am Ende des Wegs drehen sich die Gegner zu (die Vorschau rechnet den Weg mit ihnen, wie sie stehen)
 	f.gl.frei = frei_
 	m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 	if not f.standing() or m.outcome != "ONGOING":
@@ -1271,6 +1354,20 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 			var g = m.by_id(id)
 			return g != null and g.standing() and (fern or m._ebene().nah(f, g)))
 	return [kerbe, frei_]
+
+
+## (322.6) der Anfang des Wegs [pfad] bis [n] Schritte (je schritt_m auf dem Weg)
+static func _pfad_bis(pfad: PackedVector2Array, n: int) -> PackedVector2Array:
+	var weit := float(n) * float(Arena.w()["schritt_m"])
+	var aus := PackedVector2Array([pfad[0]])
+	for i in range(1, pfad.size()):
+		var l := pfad[i - 1].distance_to(pfad[i])
+		if weit <= l + Arena.GLEICH:
+			aus.append(pfad[i - 1].lerp(pfad[i], clampf(weit / maxf(l, Arena.GLEICH), 0.0, 1.0)))
+			return aus
+		weit -= l
+		aus.append(pfad[i])
+	return aus
 
 
 ## der Rest des Wegs [pfad] nach [n] Schritten (je schritt_m auf dem Weg): erster Punkt ist die Stelle nach diesen Schritten
@@ -1338,10 +1435,10 @@ func _grenze_ebene(von: Vector2, nach: Vector2, x: RefCounted, o: RefCounted) ->
 
 
 ## Regel 3, 13: ein schneller naher Gegner setzt nach (Schlag mit Ring), außer die Haltung ist Wehr
-func _setzt_nach(f, wehr: bool, von := []) -> void:
+func _setzt_nach(f, wehr: bool, von := [], von_fest := false) -> void:
 	if wehr:
 		return
-	for g: RefCounted in (von if not von.is_empty() else gegner().filter(func(x: RefCounted) -> bool: return ab(x, f) == NAH)):
+	for g: RefCounted in (von if not von.is_empty() or von_fest else gegner().filter(func(x: RefCounted) -> bool: return ab(x, f) == NAH)):
 		if g.standing() and g.gl.tempo == "schnell" and m.outcome == "ONGOING":
 			auf_held(g, f, 1.0, true)
 

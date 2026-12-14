@@ -265,6 +265,16 @@ static func _daempfe(name: String, fx: Node, e: Dictionary) -> void:
 					pm.emission_sphere_radius = float(T["kugel_m"])
 				if T.has("fall"):
 					pm.gravity = Vector3(0.0, -float(T["fall"]), 0.0))
+	# (5a, Sokrates 14.12., 15:45: Staub „weich, dunkel, kein flaches Scheibchen“): Werte der Teilchen-Schader (Deckung alpha_scale,
+	# Weichheit softness, Kante erosion_edge …) aus den Daten (fx.effekte „schader“), für jeden Teil des Effekts
+	var sch: Dictionary = e.get("schader", {})
+	if not sch.is_empty():
+		for p in fx.find_children("*", "GPUParticles3D", true, false):
+			var gp := p as GPUParticles3D
+			if gp.material_override is ShaderMaterial:
+				gp.material_override = _kopie(name + "|schader", gp.material_override, func(r: Resource) -> void:
+					for k: String in sch:
+						(r as ShaderMaterial).set_shader_parameter(k, sch[k]))
 	var glanz := float(e.get("glanz", 1.0))
 	var grau := float(e.get("grau", 0.0))
 	var hell := float(e.get("hell", 1.0))
