@@ -99,6 +99,8 @@ func _lauf() -> void:
 		await _knips("runde%d-plan" % r)
 		var plan: Dictionary = kf.ui.kerbe.plan(f, ziel.id)
 		await _tipp(_auf(kf.figures[ziel.id]), "Gegner")
+		await _warte(int(0.6 * FPS) if film else 2)
+		await _tipp(_auf(kf.figures[ziel.id]), "Gegner")     # (6) Chef 13.12., 22:09: der zweite Tipp aufs selbe Ziel löst aus
 		await _warte(2)
 		var t0 := n
 		while (kf.busy or kf.playing or not kf.beats.is_empty()) and n - t0 < int(12 * FPS):

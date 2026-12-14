@@ -97,6 +97,8 @@ func _lauf() -> void:
 				_pruef(not kf.ui.tip_offen, "ein Tipp schließt das Fenster")
 				_pruef(kf.ui.kampfort.flaggen.has(kf.ui.HINWEIS_KERBEN), "Flagge im Spielstand gesetzt")
 			await _tipp(_auf(kf.figures[ziel.id]))
+			await _warte(3)
+			await _tipp(_auf(kf.figures[ziel.id]))     # (6) Chef 13.12., 22:09: der zweite Tipp aufs selbe Ziel löst aus
 			continue
 		var nah: bool = kf.mars.gk.gegner().any(func(g): return g.standing() and kf.mars.gk.ab(g, f) == Kerbe.NAH)
 		_pruef(nah, "Zug 2: der Held steht nah")
@@ -123,7 +125,7 @@ func _lauf() -> void:
 				if (K.ziffer_rects[i] as Rect2).intersects(K.ziffer_rects[j]): ueber += 1
 		_pruef(ueber == 0 and K.ziffer_rects.size() >= 2, "Ziffern von %d Figuren überlappen sich nicht (%d Überlappungen)" % [K.ziffer_rects.size(), ueber])
 		var tzf: String = K.tip_an(K.ziffer_rects[0].get_center()) if not K.ziffer_rects.is_empty() else ""
-		_pruef(tzf == "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner antippst.", "langer Druck Ziffern (%d Felder): %s" % [K.ziffer_rects.size(), tzf])
+		_pruef(tzf == "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner angreifst.", "langer Druck Ziffern (%d Felder): %s" % [K.ziffer_rects.size(), tzf])
 		if tzf != "":
 			kf.ui.show_tip(tzf)
 			await _warte(3)

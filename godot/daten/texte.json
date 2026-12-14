@@ -989,8 +989,8 @@
       "marke": "1267.tip.kerben (geändert, Chef 08.12., 17:17)"
     },
     "tip.ziffern": {
-      "de": "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner antippst.",
-      "en": "This is the order in which everyone strikes if you tap a foe now.",
+      "de": "So schlagen alle der Reihe nach zu, wenn du jetzt einen Gegner angreifst.",
+      "en": "This is the order in which everyone strikes if you attack a foe now.",
       "marke": "1267.tip.ziffern"
     },
     "tip.vertiefen": {
@@ -1030,8 +1030,8 @@
       "marke": "974.tip.tasche ohne letzten Satz + 1267.tip.tasche"
     },
     "tip.angriff": {
-      "de": "Ein Schlag oder Schuss mit der Waffe. Nahkampf erreicht jeden Gegner, zu dem der Weg frei ist, und hat von hinten an einem Freund vorbei Ungunst, außer mit Stangenwaffen. Bogen und Armbrust haben Ungunst auf die vordere Reihe, wenn du vorn stehst und ein Freund neben dir; allein vorn schießt du frei. Ein Tipp auf den Gegner genügt: du greifst an, mit einer Nahkampfwaffe gehst du dazu heran; die übrigen Kerben warten in der Reaktion, die zur Lage passt. Triffst du den Ring perfekt, wirkt dein Angriff stärker.",
-      "en": "One blow or shot with your weapon. Melee reaches any foe with a clear way to it, and from the back past a friend it is at disfavor, except with polearms. Bows and crossbows are at disfavor against the front row when you stand in front with a friend beside you; alone in front you shoot freely. One tap on the foe is enough: you attack, closing in first with a melee weapon; your remaining notches wait in the reaction that suits the moment. Meet the ring perfectly and your attack is stronger.",
+      "de": "Ein Schlag oder Schuss mit der Waffe. Nahkampf erreicht jeden Gegner, zu dem der Weg frei ist, und hat von hinten an einem Freund vorbei Ungunst, außer mit Stangenwaffen. Bogen und Armbrust haben Ungunst auf die vordere Reihe, wenn du vorn stehst und ein Freund neben dir; allein vorn schießt du frei. Ein Tipp auf den Gegner zeigt, was der Angriff kostet; ein zweiter Tipp auf ihn oder „Bestätigen“ greift an, mit einer Nahkampfwaffe gehst du dazu heran; die übrigen Kerben warten in der Reaktion, die zur Lage passt. Triffst du den Ring perfekt, wirkt dein Angriff stärker.",
+      "en": "One blow or shot with your weapon. Melee reaches any foe with a clear way to it, and from the back past a friend it is at disfavor, except with polearms. Bows and crossbows are at disfavor against the front row when you stand in front with a friend beside you; alone in front you shoot freely. A tap on the foe shows what the attack costs; a second tap on it or “Confirm” attacks, closing in first with a melee weapon; your remaining notches wait in the reaction that suits the moment. Meet the ring perfectly and your attack is stronger.",
       "marke": "1267.tip.angriff (Satz 2 neu, Ida Kampftexte, Chef 09.12., 17:14: „ja zu 4“)"
     },
     "tip.wechsel": {
@@ -1048,6 +1048,16 @@
       "de": "{ziel} ist hinter {vorn}, du kommst nicht heran.",
       "en": "{ziel} is behind {vorn}; you cannot get through.",
       "marke": "kl.nicht_heran"
+    },
+    "vorschau.reicht_nicht": {
+      "de": "reicht nicht",
+      "en": "not enough",
+      "_quelle": "(6) Auftrag Raum und Flucht 4, Fassung 10 (Sokrates 13.12.): Vorschau „reicht nicht“; Wortlaut zur Abnahme am Standbild"
+    },
+    "vorschau.durchbruch": {
+      "de": "nur per Durchbruch",
+      "en": "only by breaking through",
+      "_quelle": "(6) Auftrag Fassung 10, Sackgasse: Warnung „nur per Durchbruch“ (Chef 13.12., 22:05/22:08); Wortlaut zur Abnahme am Standbild"
     }
   }
 }

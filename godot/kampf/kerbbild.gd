@@ -17,6 +17,7 @@ extends RefCounted
 const Kerbe = preload("res://regeln/kerbe.gd")
 const Arena = preload("res://regeln/arena.gd")
 const Figur = preload("res://kampf/figur.gd")
+const Vorschau = preload("res://kampf/vorschau.gd")
 
 const GOLD := Color("#B59A6A")                  # kampf_ui GOLD: Rand einer geschlagenen Kerbe
 const ZEICHEN := Color("#D9BC82")               # kampf_ui BRIGHT: geplant, offen, Goldkerbe
@@ -43,6 +44,7 @@ const PEGEL := {"kerbe": 0.7, "kerbe_tief": 0.75, "kerbe_antwort": 0.75, "kerbe_
 const HALTUNG_KLANG := {"GEGENSCHLAG": "haltung_klinge", "WACHSCHUSS": "haltung_sehne", "WEHR": "haltung_schild"}
 
 var ui
+var vs: Variant     # (6) Vorschau bei jedem Tipp, Bestätigen, Draufsicht (vorschau.gd)
 ## Plan des Zugs im Daumenmenü: offen, vertieft, Haltung; gilt für den Zug [fuer] (Kennung und Runde)
 var offen := false
 var nach := 0
@@ -78,6 +80,7 @@ func text(key: String) -> String:
 
 func _init(kampf_ui) -> void:
 	ui = kampf_ui
+	vs = Vorschau.new(kampf_ui, self)
 
 
 func _k():
@@ -109,6 +112,7 @@ func waehlender():
 		nach = 0
 		zurueck = 0
 		haltung = m.gk.vorschlag_haltung(f)
+		vs.leeren()     # (6) jede Figur plant in ihrem eigenen Zug (Chef 13.12., 22:06)
 	return f
 
 
@@ -132,14 +136,18 @@ func plan_haltung(_f) -> Dictionary:
 
 ## Raum und Flucht R1: Kerben, die das Zurückweichen nimmt (Felder über die freien hinaus), und was danach fürs Vertiefen und die
 ## Haltung bleibt
+## (6): aus der gemeinsamen Rechnung (kerbe.gd rechnung), nicht mehr hier nachgerechnet
 func zurueck_kerben(f: Variant) -> int:
-	return 0 if zurueck <= 0 else maxi(0, zurueck - int(f.gl.get("frei", 0))) + _loesen_kerben(f)
+	if zurueck <= 0:
+		return 0
+	var r: Dictionary = _m().gk.rechnung(f, {"tun": Kerbe.WARTEN, "zurueck": zurueck})
+	return int(r["loesen"]) + int(r["weg_kerben"])
 
 
-## Fund Kampf lesbar (08.12., 12:21): aus nah kostet das Lösen vor dem Zurückweichen eine Kerbe (kerbe.gd _zurueckweichen), auch im Bild
+## Fund Kampf lesbar (08.12., 12:21): aus nah kostet das Lösen vor dem Zurückweichen eine Kerbe (kerbe.gd _zurueckweichen), auch im Bild;
+## (6) aus der gemeinsamen Rechnung
 func _loesen_kerben(f: Variant) -> int:
-	var gk: Variant = _m().gk
-	return Kerbe._i("loesen") if gk.gegner().any(func(g: RefCounted) -> bool: return gk.ab(g, f) == Kerbe.NAH) else 0
+	return int(_m().gk.rechnung(f, {"tun": Kerbe.WARTEN, "loesen": true})["loesen"])
 
 
 func _rest(f: Variant) -> int:
@@ -152,6 +160,13 @@ func _plan_marken(f) -> Array:
 	for mk in f.gl.get("marken", []):     # 1266: schon geschlagen (Trank aus der Tasche) bleibt vorn stehen
 		if mk == Kerbe.M_GESCHLAGEN:
 			out.append(Kerbe.M_GESCHLAGEN)
+	if vs.steht():     # (6) die stehende Vorschau: Kerben nach der gemeinsamen Rechnung (kerbe.gd rechnung)
+		var vor := out.size()
+		for e: Array in vs.marken_plan(f):
+			out.append(e[0])
+		while out.size() - vor < int(f.gl.kerben):
+			out.append(Kerbe.M_FREI)
+		return out
 	var n := int(f.gl.kerben)
 	var zk := zurueck_kerben(f)
 	var rest: int = _rest(f)
@@ -613,6 +628,21 @@ func planzeilen() -> Array:
 	if f == null or f.gl.is_empty():
 		return []
 	var gk: Variant = _m().gk
+	if vs.steht() and bool(vs.r.get("flucht", false)):     # (6) Flucht: Chance und Nachsetzen stehen am Schild, Warnung wie beim Lösen
+		return [[text("warnung"), ZEICHEN]] if not (vs.r.get("nachsetzen", []) as Array).is_empty() and text("warnung") != "" else []
+	if vs.steht():     # (6) die stehende Vorschau: Zeilen aus der gemeinsamen Rechnung
+		var r: Dictionary = vs.r
+		var tat_v := "schuss" if gk.aktion_fern(f) == Kerbe.WAFFE else "schlag"
+		var teile_v := []
+		for e: Array in [["loesen", r["loesen"]], ["weg", r["weg_kerben"]], [tat_v, r["tun"]], ["vertiefen", r["vertiefen"]], [String(r["haltung"]), r["halt"]]]:
+			if int(e[1]) > 0 and text("name." + String(e[0])) != "":
+				teile_v.append("%s %d" % [text("name." + String(e[0])), int(e[1])])
+		var aus_v := []
+		if text("plan.trenner") != "" and not teile_v.is_empty():
+			aus_v.append([text("plan.trenner").join(teile_v), ZEICHEN])
+		if not (r.get("nachsetzen", []) as Array).is_empty() and text("warnung") != "":
+			aus_v.append([text("warnung"), ZEICHEN])
+		return aus_v
 	var n := int(f.gl.kerben)
 	var nahe: Array = gk.gegner().filter(func(g: Variant) -> bool: return g.standing() and gk.ab(g, f) == Kerbe.NAH)
 	var loesen := 1 if zurueck > 0 and not nahe.is_empty() and n >= Kerbe._i("loesen") else 0
@@ -694,6 +724,9 @@ func _vorschau(f) -> void:
 
 # ---------------------------------------------------------------- Tippen (kampf_ui._scene_input)
 
+const TIPP_DP := 24.0     # so weit darf der Finger beim Tipp wandern (und ein zweiter Tipp neben dem Geisterplatz liegen)
+
+
 func gedrueckt(p: Vector2) -> void:
 	druck_t0 = int(ui.uhr.call())     # Uhr des Kampforts: im Film die Bildzeit (ein langsam gerechnetes Bild ist kein langes Drücken)
 	druck_p = p
@@ -701,47 +734,84 @@ func gedrueckt(p: Vector2) -> void:
 
 ## Losgelassen an [p]: war es ein kurzer Tipp (kein langes Drücken, 536), wirkt er; true, wenn er etwas tat
 func losgelassen(p: Vector2) -> bool:
-	var kurz: bool = druck_t0 > 0 and int(ui.uhr.call()) - druck_t0 < int(ui.LANG_S * 1000.0) and p.distance_to(druck_p) < 24 * ui.dp
+	var kurz: bool = druck_t0 > 0 and int(ui.uhr.call()) - druck_t0 < int(ui.LANG_S * 1000.0) and p.distance_to(druck_p) < TIPP_DP * ui.dp
 	druck_t0 = 0
 	return kurz and tippen(p)
 
 
-## Ein Tipp an [p] während der Wahl: Zeichen am Daumen, der Held (Menü auf, zu), ein Gegner (Weg und Tun)
+## Ein Tipp an [p] während der Wahl: ✗, Zeichen am Daumen, der Held (Menü auf, zu), ein Gegner oder ein Platz. (6) Ein Tipp auf
+## einen Gegner oder Platz stellt die Vorschau, erst ein zweiter Tipp aufs selbe Ziel (oder „Bestätigen“) löst aus (Chef 13.12.,
+## 22:09); ein Tipp außerhalb der Kampffläche nimmt die Vorschau weg
 func tippen(p: Vector2) -> bool:
 	var f = waehlender()
 	if f == null:
 		return false
 	var k = _k()
 	var m = _m()
+	if vs.weg_rect.has_area() and vs.weg_rect.has_point(p):
+		vs.leeren()
+		ui.refresh()
+		return true
 	if offen:
 		for art in symbol_rects:
 			if (symbol_rects[art] as Rect2).has_point(p):
 				_symbol(f, String(art))
+				vs.neu_rechnen(f)
 				ui.refresh()
 				return true
-	var held = k.figures.get(f.id)
-	if held != null and _trifft(held, p):
+	if _trifft_figur(f, p):
 		offen = not offen
 		ui.refresh()
 		return true
 	var ziele: Array = m.targets(f)
-	for g in ziele:
-		var fig = k.figures.get(g.id)
-		if fig != null and fig.visible and not fig.down and _trifft(fig, p):
-			offen = false
-			k.order(["KERBE", plan(f, g.id)])
-			return true
-	# Kampf lesbar (Chef 09.12., 14:15): ein Tipp auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht
+	var vom_geist: Array = vs.r.get("ziele", []) if vs.steht() and vs.plan.get("hin") is Vector2 else []
 	for g in m.gk.gegner():
-		var fig = k.figures.get(g.id)
-		if ziele.has(g) or fig == null or not fig.visible or fig.down or not _trifft(fig, p):
+		if not g.standing() or not _trifft_figur(g, p):
 			continue
+		if g.id in vom_geist:     # vom Geisterplatz aus: hingehen und zuschlagen
+			var pg: Dictionary = plan(f, g.id)
+			pg["hin"] = vs.plan["hin"]
+			pg.erase("zurueck")
+			return vs.tipp(f, pg, g.id)
+		if ziele.has(g):
+			return vs.tipp(f, plan(f, g.id), g.id)
+		# Kampf lesbar (Chef 09.12., 14:15): ein Tipp auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht
 		var vorn = _davor(f, g)
 		if vorn != null:
 			ui.log_line(text("nicht_heran").replace("{ziel}", g.name(ui.lang)).replace("{vorn}", vorn.name(ui.lang)))
 			ui.refresh()
 		return true
-	return false
+	var q: Vector2 = vs.ebene_von(p) if m._ebene_an() else Vector2.INF
+	if q == Vector2.INF:     # außerhalb der Kampffläche: Vorschau weg, nichts bezahlt
+		if vs.steht():
+			vs.leeren()
+			ui.refresh()
+			return true
+		return false
+	var pp: Dictionary = plan(f, "", Kerbe.WARTEN)
+	pp.erase("zurueck")
+	pp["hin"] = q
+	return vs.tipp(f, pp, "platz")
+
+
+## trifft der Tipp [p] die Figur von [x] (im Bild ihr Umriss, in der Draufsicht ihr Kreis)?
+func _trifft_figur(x: Variant, p: Vector2) -> bool:
+	if vs.karte:
+		var e: Variant = _m()._ebene()
+		var fe: Variant = e.finde(x.id)
+		var rad: float = maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, 16.0 * ui.dp)
+		return vs.bild_von(vs._punkt(x)).distance_to(p) <= rad
+	var fig = _k().figures.get(x.id)
+	return fig != null and fig.visible and not fig.down and _trifft(fig, p)
+
+
+## (6) zuletzt, über allem: Draufsicht, Geisterfigur, Kosten, ✗; in der Draufsicht das Daumenmenü darüber
+func oberste(sr: Rect2) -> void:
+	var f = waehlender()
+	vs.zeichnen(sr, f)
+	if f != null and vs.karte:
+		symbol_rects.clear()
+		_menue(sr, f)
 
 
 ## Wer den Weg von [f] zu [t] versperrt (Anzeige zu Arena.frei, dieselbe Prüfung): der Nächste auf der Strecke, sonst null

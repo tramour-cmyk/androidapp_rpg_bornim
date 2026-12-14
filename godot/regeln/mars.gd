@@ -1756,15 +1756,26 @@ func can_flee(f: Fighter) -> bool:
 ## 870.5 (870a 5 A): Flucht als Probe in Prozent, Gewandtheit gegen den schnellsten stehenden Gegner (werte.json „proben“); vorher
 ## 296.2: the roll of the old fight (Battle flee): d20 + Dexterity (+2 for an elf) against 10 + the quickest standing
 ## foe's Dexterity save; cunning action always gets away. On success the fight ends as "FLED".
+## (6) Vorschau der Flucht (Raum und Flucht Schritt 4): die Chance der Probe von _flee in Prozent, ohne Würfel (100: kein Gegner)
+func flucht_chance(f: Fighter) -> int:
+	var schnell = null
+	for x in all:
+		if x.side == "FOES" and x.standing() and (schnell == null or _grundwert(x, "gewandtheit") > _grundwert(schnell, "gewandtheit")):
+			schnell = x
+	if schnell == null:     # kein Gegner steht mehr: sicher (Prozent, keine Spielzahl)
+		return 100
+	# 532 (alt Battle.kt 616): betrunken flieht er mit Ungunst
+	var bonus := -absf(BrsKampf.nachteil()) if f.status.has("DRUNK") else 0.0
+	return roundi(_probe_chance(f, "gewandtheit", schnell, "gewandtheit", bonus))
+
+
 func _flee(f: Fighter) -> void:
 	assert(can_flee(f))
 	var schnell = null
 	for x in all:
 		if x.side == "FOES" and x.standing() and (schnell == null or _grundwert(x, "gewandtheit") > _grundwert(schnell, "gewandtheit")):
 			schnell = x
-	# 532 (alt Battle.kt 616): betrunken flieht er mit Ungunst
-	var bonus := -absf(BrsKampf.nachteil()) if f.status.has("DRUNK") else 0.0
-	if schnell == null or _probe(f, "gewandtheit", schnell, "gewandtheit", bonus):
+	if schnell == null or dice.next_int(0, 100) < flucht_chance(f):     # (6): dieselbe Chance zeigt die Vorschau
 		_say(fmt(MSG296_FLED, lang, [f.name(lang)]), f.id)
 		outcome = "FLED"
 	else:

@@ -104,6 +104,11 @@ func _lauf() -> void:
 			continue
 		if r == haltung_runde:
 			await _knopf("REAKTION", "Reaktion")
+			await _warte(int(0.6 * FPS) if film else 2)
+			if kf.busy or not kf.ui.kerbe.vs.steht():     # (6): der erste Tipp zeigt nur die Vorschau
+				print("KERBE9307 FEHLER: Reaktion ohne Vorschau ausgelöst")
+				fehler += 1
+			await _knopf("BESTÄTIGEN", "Bestätigen")
 			await _bilder_des_zugs(r)
 			continue
 		if r == 1 or r == 4:
@@ -116,6 +121,14 @@ func _lauf() -> void:
 			await _warte(int(0.6 * FPS) if film else 0)
 			await _knips("runde%d-plan" % r)
 			print("KERBE9307 Runde %d Plan %s, Vorschau %s" % [r, str(kf.ui.kerbe.plan(f, ziel.id)), str(kf.mars.gk.vorschau(f, kf.ui.kerbe.plan(f, ziel.id)))])
+		await _tipp(_auf(kf.figures[ziel.id]), "Wolf")
+		# (6) Chef 13.12., 22:09: der erste Tipp zeigt die Vorschau, kein Zug; der zweite aufs selbe Ziel löst aus
+		await _warte(int(0.6 * FPS) if film else 2)
+		if kf.busy or kf.playing or not kf.ui.kerbe.vs.steht():
+			print("KERBE9307 FEHLER Runde %d: der erste Tipp auf den Wolf stellte keine Vorschau (busy %s)" % [r, kf.busy])
+			fehler += 1
+			break
+		await _knips("runde%d-vorschau" % r)
 		await _tipp(_auf(kf.figures[ziel.id]), "Wolf")
 		await _bilder_des_zugs(r)
 		if not kf.busy and kf.beats.is_empty() and kf.mars.outcome == "ONGOING":
@@ -167,6 +180,11 @@ func _leiste_tasche_angriff(f, film: bool) -> void:
 	await _knopf("", "Trank", func(b): return b.text.contains("×"))
 	await _warte(int(0.7 * FPS) if film else 2)
 	await _knopf(String(f.name(0)).to_upper(), "Held trinkt")
+	await _warte(int(0.6 * FPS) if film else 2)
+	if int(m.potions.get("potion", 0)) < 1 or not kf.ui.kerbe.vs.steht():     # (6): der erste Tipp zeigt nur die Vorschau
+		print("KERBE9307 FEHLER: Trank ohne Vorschau getrunken")
+		fehler += 1
+	await _knopf("BESTÄTIGEN", "Bestätigen")
 	var t0 := n
 	await _warte(2)
 	while (kf.busy or kf.playing or not kf.beats.is_empty()) and n - t0 < int(10 * FPS):
@@ -179,10 +197,12 @@ func _leiste_tasche_angriff(f, film: bool) -> void:
 		fehler += 1
 		return
 	await _warte(int(0.6 * FPS) if film else 2)
-	await _knopf("ANGRIFF", "Angriff")
+	await _knopf("BESTÄTIGEN", "Bestätigen")     # (6): ohne Vorschau stellt der Knopf sie (bei mehreren Zielen die Liste)
 	await _warte(int(0.6 * FPS) if film else 2)
-	if not kf.busy and kf.beats.is_empty():     # mehrere Ziele: die Zeile mit dem Wolf
+	if not kf.busy and kf.beats.is_empty() and not kf.ui.kerbe.vs.steht():     # mehrere Ziele: die Zeile mit dem Wolf
 		await _knopf("", "Wolf", func(b): return b.text.contains("WOLF"))
+		await _warte(int(0.6 * FPS) if film else 2)
+	await _knopf("BESTÄTIGEN", "Bestätigen")     # (6): jetzt steht die Vorschau, der Knopf löst aus
 
 
 ## Ein Knopf der Leiste, dessen Aufschrift mit [anfang] beginnt (oder [passt] zutrifft): Kreis wie ein Finger, dann gedrückt

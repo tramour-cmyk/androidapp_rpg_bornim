@@ -85,6 +85,7 @@ var tafel_ecken := 0
 var tafel_us := 0
 var spell_seed := 0
 var dice_rect := Rect2()
+var karte_rect := Rect2()     # (6) Schalter Draufsicht
 var tempo_rect := Rect2()      # 600: Tempo (im Spiel), links neben den Würfeln
 var win_rect := Rect2()        # 272 (Testmodus): Haken gewinnt, Kreuz verliert sofort
 var lose_rect := Rect2()
@@ -298,8 +299,14 @@ func _scene_input(ev) -> void:
 	var p: Vector2 = ev.position
 	if kerbe != null:
 		kerbe.gedrueckt(p)
+	if kerbe != null and (dice_rect.has_point(p) or karte_rect.has_point(p) or tempo_rect.has_point(p) or lose_rect.has_point(p) \
+			or win_rect.has_point(p) or mess_rects.any(func(x: Rect2) -> bool: return x.has_point(p))):
+		kerbe.druck_t0 = 0     # (6) ein Schalter ist kein Tipp in die Szene: das Loslassen stellt keine Vorschau und nimmt keine weg
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
+	elif karte_rect.has_point(p) and kerbe != null:     # (6) Draufsicht auf und zu
+		kerbe.vs.karte = not kerbe.vs.karte
+		refresh()
 	elif tempo_rect.has_point(p):
 		kampfort.tempo_wechseln()
 	elif lose_rect.has_point(p):
@@ -1136,9 +1143,18 @@ func _build_orders() -> void:
 	match "main" if matt else pick:
 		"main":
 			var reach: Array = [] if matt else m.targets(f)
+			# (6) Bestätigen (Chef 09.12., 14:15 „Ja zu 1“; 13.12., 22:09): im Kerbensystem wird „Angriff“ zum Bestätigen-Knopf. Steht eine
+			# Vorschau, löst er sie aus (gesperrt, wenn die Kerben nicht reichen); ohne Vorschau stellt er die des vorgeschlagenen Ziels
+			# (bei mehreren die Zielliste), ohne Ziel ist er aus
+			var vs: Variant = kerbe.vs if m.kerbe and kerbe != null else null
+			var bestaetigen: bool = vs != null and not matt
 			var top := [
-				_button(t("Angriff", "Attack"), not reach.is_empty(), func():
-					if reach.size() == 1:
+				_button(t("Bestätigen", "Confirm") if vs != null else t("Angriff", "Attack"),     # auch gesperrt (Gegnerzug) dieselbe Beschriftung
+						(vs.reicht() if vs.steht() else not reach.is_empty()) if bestaetigen else not reach.is_empty(), func():
+					if bestaetigen:
+						if vs.knopf(f, reach) == "liste":
+							_set_pick("target")
+					elif reach.size() == 1:
 						_angreifen(f, reach[0].id)
 					else:
 						_set_pick("target"), false, false, _kerb_tip("tip.angriff", Tips.ATTACK) if m.kerbe else Tips.ATTACK),     # Ida Kampftexte (Chef 09.12., 17:14): [1267.tip.angriff]
@@ -1149,12 +1165,16 @@ func _build_orders() -> void:
 			]
 			var low := [_button(t("Abwehr", "Defend"), not matt, func(): k.order(["wait"]), false, true, Tips.DEFEND)]
 			if m.kerbe:     # 930.7 (DESIGN-GLUT.md 7.5): „Abwehr wird Haltung“: alle Kerben in die gewählte Haltung, ohne Wahl Wehr
-				low = [_button(kerbe.text("name.reaktion"), not matt, func(): k.order(["KERBE", kerbe.plan_haltung(f)]), false, true, _kerb_tip("tip.reaktion", []))]     # Chef 09.12., 11:49: „Ja zu Reaktion“
+				low = [_button(kerbe.text("name.reaktion"), not matt, func(): _handlung(f, ["KERBE", kerbe.plan_haltung(f)], kerbe.text("name.reaktion")), false, true, _kerb_tip("tip.reaktion", []))]     # Chef 09.12., 11:49: „Ja zu Reaktion“
 			# 296.2: fliehen wie im klassischen Kampf, nie vor einem Boss
 			if not m.all.any(func(x): return x.side == "FOES" and x.boss()):
-				low.append(_button(t("Flucht", "Run"), not matt and m.can_flee(f), func(): k.order(["flee"]), false, true))
+				low.append(_button(t("Flucht", "Run"), not matt and m.can_flee(f), func():
+					if m.kerbe and kerbe != null:     # (6) die Flucht zeigt erst ihre Vorschau (Chance, Nachsetzen), ausgelöst wird mit Bestätigen
+						kerbe.vs.tipp(f, {"tun": Kerbbild.Kerbe.FLIEHEN}, "flucht")
+					else:
+						k.order(["flee"]), false, true))
 			if f.hero != null and String(f.hero.get("cls", "")) == "FIGHTER":     # 870.4: der Held nach BRS hat keine Klasse
-				low.append(_button(t("Decken", "Cover"), not matt and not m.guardable(f).is_empty(), func(): k.order(["guard"]), false, true, Tips.COVER))
+				low.append(_button(t("Decken", "Cover"), not matt and not m.guardable(f).is_empty(), func(): _handlung(f, ["guard"], t("Decken", "Cover")), false, true, Tips.COVER))
 			var merc = m.find("merc")
 			if merc != null:
 				low.append(_button(t("Söldner ", "Mercenary ") + (t("Auto", "auto") if merc.auto else t("selbst", "manual")), true, func():
@@ -1204,11 +1224,11 @@ func _build_orders() -> void:
 						continue
 				var label: String = _spot_name(s) + ((" ⇄ " + who.name(lang)) if who != null else t(" (frei)", " (free)"))
 				var spot: Vector2i = s
-				items.append(_button(label, m.can_swap(f), func(): k.order(["swap", spot, false])))
+				items.append(_button(label, m.can_swap(f), func(): _handlung(f, ["swap", spot, false], label)))
 				if spare != null:
-					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): k.order(["swap", spot, true])))
+					items.append(_button(label + " + " + spare[["de", "en"][lang]], m.can_swap(f), func(): _handlung(f, ["swap", spot, true], label + " + " + spare[["de", "en"][lang]])))
 			if spare != null:
-				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]], m.can_draw(f) if m.kerbe else true, func(): k.order(["draw"])))     # 1275: einmal je Zug
+				items.append(_button(t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]], m.can_draw(f) if m.kerbe else true, func(): _handlung(f, ["draw"], t("Waffe: ", "Weapon: ") + spare[["de", "en"][lang]])))     # 1275: einmal je Zug
 			items.append(back)
 			_choices(items)
 		"skills":
@@ -1226,9 +1246,9 @@ func _build_orders() -> void:
 				items.append(_button([sk.de, sk.en][lang] + extra, m.blocked(f, s) == null, func():
 					var reach: Array = m.aim_at(f, skill)
 					if Mars.ziel_von(skill) == "SELF":
-						k.order(["use", skill, f.id])
+						_handlung(f, ["use", skill, f.id], [sk.de, sk.en][lang])
 					elif reach.size() == 1:
-						k.order(["use", skill, reach[0].id])
+						_handlung(f, ["use", skill, reach[0].id], [sk.de, sk.en][lang])
 					else:
 						_set_pick("skill_at", skill)))
 			items.append(back)
@@ -1241,7 +1261,7 @@ func _build_orders() -> void:
 					row = t("Reihe vorn: ", "Front row: ") if tg.place.x == Mars.FRONT else t("Reihe hinten: ", "Back row: ")
 				var id: String = tg.id
 				var skill: String = pick_arg
-				items.append(_button(row + _target_label(tg), true, func(): k.order(["use", skill, id])))
+				items.append(_button(row + _target_label(tg), true, func(): _handlung(f, ["use", skill, id], [m.skills[skill].de, m.skills[skill].en][lang])))
 			items.append(back)
 			_choices(items)
 		"bag":
@@ -1288,7 +1308,7 @@ func _build_orders() -> void:
 					var id: String = tg.id
 					var item: String = pick_arg
 					# 532 (alt ALREADY_FULL): wem der Trank nichts bringt (volles Leben, beim Kräutertrank auch keine Zustände), der ist nicht wählbar
-					items.append(_button("%s  %d/%d" % [tg.name(lang), tg.hp, tg.max_hp], m.drink_helps(item, tg), func(): k.order(["drink", item, id])))
+					items.append(_button("%s  %d/%d" % [tg.name(lang), tg.hp, tg.max_hp], m.drink_helps(item, tg), func(): _handlung(f, ["drink", item, id], [m.items[item].de, m.items[item].en][lang])))
 			items.append(back)
 			_choices(items)
 		"throw_at":
@@ -1296,9 +1316,20 @@ func _build_orders() -> void:
 			for tg in m.throw_targets(pick_arg):
 				var id: String = tg.id
 				var item: String = pick_arg
-				items.append(_button(_target_label(tg), true, func(): k.order(["throw", item, id])))
+				items.append(_button(_target_label(tg), true, func(): _handlung(f, ["throw", item, id], [m.items[item].de, m.items[item].en][lang])))
 			items.append(back)
 			_choices(items)
+
+
+## (6) Auftrag F10 „Jeder Tipp, ob auf Gegner, Platz oder Handlung, zeigt eine Vorschau“: im Kerbensystem stellt eine Handlung der
+## Knopfzeile erst ihre Vorschau (Kosten in Kerben, Name), ausgelöst wird mit „Bestätigen“ oder einem zweiten Tipp; sonst wie bisher
+func _handlung(f: Variant, o: Array, name: String) -> void:
+	if kampfort.mars.kerbe and kerbe != null:
+		kerbe.vs.handlung(f, o, name)
+		if pick != "main":
+			_set_pick("main")
+	else:
+		kampfort.order(o)
 
 
 ## Kampf lesbar: Tipp [key] aus texte.json „kerben“ als [de, en] für _button, sonst [sonst]
@@ -1314,11 +1345,12 @@ func _kerb_tip(key: String, sonst: Array) -> Array:
 	return sonst if out[0] == "" else out
 
 
-## 930.7: Angriff auf [id]; im Kerbensystem mit dem Plan des Daumenmenüs (kerbbild.gd), sonst wie bisher
+## 930.7: Angriff auf [id]; im Kerbensystem mit dem Plan des Daumenmenüs (kerbbild.gd), sonst wie bisher. (6) Im Kerbensystem stellt
+## das die Vorschau (Bestätigen-Knopf ohne Vorschau, Wahl aus der Zielliste); ausgelöst wird erst mit Bestätigen
 func _angreifen(f, id: String) -> void:
 	if kampfort.mars.kerbe and kerbe != null:
-		kerbe.offen = false
-		kampfort.order(["KERBE", kerbe.plan(f, id)])
+		pick = "main"
+		kerbe.vs.setzen(f, kerbe.plan(f, id), id)
 	else:
 		kampfort.order(["attack", id])
 
@@ -1781,6 +1813,10 @@ func _draw_overlay() -> void:
 	var age := int(uhr.call()) - roll_at
 	if dice_on and roll_shown != null and age < ROLL_MS + ROLL_FADE_MS and k.figures.has(roll_shown[0]):
 		_roll_tag(sr, k.figures[roll_shown[0]], roll_shown[1], roll_shown[2], 1.0 - clampf(float(age - ROLL_MS) / ROLL_FADE_MS, 0, 1))
+	if kerbe != null:
+		kerbe.oberste(sr)     # (6) Draufsicht, Geisterfigur, Kosten der Vorschau, ✗ (über Namen und Ansagen, unter dem Ring)
+		if kerbe.vs.karte and not ended:
+			_draw_switches(sr)     # die Schalter bleiben über der Draufsicht bedienbar
 	# the ring: a large ring closing on a small one round the one attacked (RingAround)
 	if ring_target != "" and k.figures.has(ring_target):
 		var fig = k.figures[ring_target]
@@ -3346,6 +3382,21 @@ func _draw_switches(sr: Rect2) -> void:
 		for i in stufe + 1:
 			var x0 := mitte.x + (i - stufe * 0.5) * breit * 1.1 - breit * 0.5
 			overlay.draw_polyline(PackedVector2Array([Vector2(x0, mitte.y - hoch), Vector2(x0 + breit, mitte.y), Vector2(x0, mitte.y + hoch)]), tcol, 1.8 * dp, true)
+	# (6) Raum und Flucht Schritt 4: Schalter Draufsicht links daneben, solange der Spieler plant (eine Raute wie die Kampffläche von
+	# oben); in der Knopfzeile schob ein sechster Knopf den Kasten über den Rand (schirm_833), darum hier bei den Schaltern
+	karte_rect = Rect2()
+	if kerbe != null and kerbe.waehlender() != null and kampfort.mars._ebene_an():
+		karte_rect = Rect2(links - 48 * dp, y, 48 * dp, 48 * dp)
+		links -= 48 * dp
+		var an: bool = kerbe.vs.karte
+		var kb := Rect2(karte_rect.position + Vector2(4, 4) * dp, Vector2(s, s))
+		_chip(kb, Color.BLACK, GOLD if an else RIM, 1.0)
+		var kc := kb.get_center()
+		var kr := kb.size.x * 0.3
+		var raute := PackedVector2Array([kc + Vector2(0, -kr * 0.7), kc + Vector2(kr, 0), kc + Vector2(0, kr * 0.7), kc + Vector2(-kr, 0), kc + Vector2(0, -kr * 0.7)])
+		overlay.draw_polyline(raute, Color(GOLD, 0.9 if an else 0.55), 1.5 * dp, true)
+		overlay.draw_circle(kc + Vector2(-kr * 0.3, kr * 0.1), 2.0 * dp, Color(GOLD, 0.9 if an else 0.55))
+		overlay.draw_circle(kc + Vector2(kr * 0.4, -kr * 0.1), 2.0 * dp, Color(WARN, 0.9 if an else 0.55))
 	# 272 (Chef 20.10., nur im Testmodus, TestEndUi.kt): links neben den Würfeln Kreuz (verlieren) und Haken (gewinnen), solange
 	# der Kampf läuft und kein Ring offen ist; das angetippte leuchtet, bis es gilt
 	mess_rects = []

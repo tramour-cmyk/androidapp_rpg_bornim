@@ -68,8 +68,8 @@ func _lauf() -> void:
 	var ui = kf.ui
 	await _bereit(kf)
 	# 1) lang auf „Angriff“
-	var b := _knopf(ui, "Angriff")
-	_soll(b != null, "Knopf Angriff da")
+	var b := _knopf(ui, "Bestätigen" if kf.mars.kerbe else "Angriff")     # (6): im Kerbensystem heißt „Angriff“ „Bestätigen“
+	_soll(b != null, "Knopf Angriff (mit Kerben Bestätigen) da")
 	if b != null:
 		var c := b.get_global_rect().get_center()
 		var vorher: String = ui.pick
@@ -80,7 +80,7 @@ func _lauf() -> void:
 			await process_frame
 		# Ida Kampftexte (Chef 09.12., 17:14: „ja zu 4“): mit Kerben [1267.tip.angriff] aus texte.json „kerben“, sonst wie bisher
 		var soll_a: String = ui.kerbe.text("tip.angriff") if kf.mars.kerbe and ui.kerbe != null else Tips.ATTACK[0]
-		_soll(soll_a != "" and (not kf.mars.kerbe or soll_a.contains("zu dem der Weg frei ist")), "Angriffstext mit Kerben ist [1267.tip.angriff]")
+		_soll(soll_a != "" and (not kf.mars.kerbe or (soll_a.contains("zu dem der Weg frei ist") and soll_a.contains("„Bestätigen“"))), "Angriffstext mit Kerben ist [1267.tip.angriff] (mit Bestätigen, (6))")
 		_soll(ui.tip.visible and ui.tip.text == soll_a, "lang auf Angriff: Hinweis „%s…“" % ui.tip.text.left(40))
 		_soll(ui.pick == vorher and not kf.busy, "lang auf Angriff greift nicht an (Auswahl %s, busy %s)" % [ui.pick, kf.busy])
 	ui.tip_schliessen()
