@@ -455,7 +455,11 @@ func luecke_vorn(f: Figur, t: Figur) -> float:
 
 # --------------------------------------------------------------------------------------------------------------- Schritte
 
+var _aufnahme: Variant = null     # (5a) Fluchtplan: statt zu protokollieren nimmt _log die Schritte auf ({h, p, b, id})
 func _log(handlung: String, f: Figur, zusatz := "") -> void:
+	if _aufnahme != null:
+		(_aufnahme as Array).append({"h": handlung, "p": f.p, "b": f.blick, "id": f.id})
+		return
 	var t := "EBENE fall=%s handlung=%s figur=%s modell=%s seite=%s x=%.2f y=%.2f blick=%d r=%.2f laenge=%.2f achse=%s vorn=%.2f reich=%.2f form=%s von=%d bis=%d" % [
 		fall, handlung, f.id, f.modell.replace(" ", "_"), f.seite, f.p.x, f.p.y, roundi(rad_to_deg(f.blick)), float(f.k["r"]), float(f.k["laenge"]),
 		f.k["achse"], float(f.k["vorn"]), float(bester(f).get("reichweite", -1.0)), bester(f).get("form", "-"), int(bester(f).get("von", 0)),
@@ -467,7 +471,7 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 		wege[f.id].append({"h": handlung, "p": f.p, "b": f.blick})
 
 
-## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Held und Gefährten schauen in
+## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Alle (seit Schritt 4 auch die Gegner) schauen in
 ## Ruhe zum nächsten stehenden Feind (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
 ## Angriff) bleibt davon frei, sonst kostete die Drehung zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
 func blicke_jetzt() -> Dictionary:
@@ -475,10 +479,21 @@ func blicke_jetzt() -> Dictionary:
 	_liste_schutz.lock()
 	for f: Figur in figuren:
 		b[f.id] = f.blick
-		if f.seite == "PARTY":
-			var nf := _naechster_am_rand(f)
-			if nf != null:
-				b[f.id] = (nf.p - f.p).angle()
+		# Schritt 4 (Chef 14.12., 15:00 „die Ebene berechnet das“): auch Gegner schauen in Ruhe zum nächsten stehenden Feind
+		var nf := _naechster_am_rand(f)
+		if nf != null:
+			b[f.id] = (nf.p - f.p).angle()
+			# Schritt 4 (Sokrates 14.12., 15:58: „Drehprüfung in die Ebene“): ein Gegner dreht in Ruhe nur so weit, wie sein Körper
+			# frei bleibt (Figuren, Hindernisse, Rand); vorher prüfte das Bild (figur.gd _face_sanft) und hielt ihn ohne Ebene fest
+			if f.seite != "PARTY" and not stellung_frei(f, f.p, b[f.id]):
+				var bt := f.blick
+				for n in range(1, 9):
+					var bn := lerp_angle(f.blick, float(b[f.id]), n / 8.0)
+					var kn := kapsel_bei(f, f.p, bn)
+					if not (frei_fuer(f, kn) and im_rand(kn)):
+						break
+					bt = bn
+				b[f.id] = bt
 	_liste_schutz.unlock()
 	return b
 
@@ -2028,12 +2043,13 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 			for schr: Dictionary in (wege.get(f.id, []) as Array).slice(ab):
 				pfad.append(schr["p"])
 			_zuwenden()
-			n += 1
+			n += 1     # wie im Zug (kerbe.gd held_zug): jedes Feld kostet, auch eins ohne Schritt
 		aus = [n, _trifft_zu(f, t), pfad]
 	rng.state = st
 	wege = w
 	protokoll.resize(pl)
 	blicke = bl
+	_blicke_der_figuren(bl)
 	blick_sync = bs
 	fall = fa
 	_sync()
@@ -2042,6 +2058,14 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 
 
 ## wie _nah_in an den Punkten, wie sie stehen: zum Ziel gedreht, bester Nahangriff
+## nach einer Probe (heran_felder, geh_probe): die Figuren wieder mit ihren Blicken von vorher; _sync liest die Blicke aus den Figuren,
+## sonst bliebe die Drehung der Probe stehen (Prüfer 14.12.: die Vorschau drehte den Helden, der Zug sparte dann eine Drehung)
+func _blicke_der_figuren(bl: Dictionary) -> void:
+	for f: Figur in figuren:
+		if bl.has(f.id):
+			f.blick = float(bl[f.id])
+
+
 func _trifft_zu(f: Figur, t: Figur) -> bool:
 	var b := f.blick
 	f.blick = (t.p - f.p).angle()
@@ -2063,7 +2087,7 @@ func sackgasse_von(x: RefCounted, p: Vector2) -> bool:
 ## (6) freies Gehen: [x] geht höchstens [schritte] Schritte auf dem Weg [pfad] (aus pfad(), erster Punkt sein Punkt), je Schritt
 ## schritt_m auf dem Weg, Blick in Gehrichtung (weg vom nächsten Feind rückwärts mit Blick zu ihm, R1), jeder Schritt geprüft (Formen,
 ## Rand); gibt die gegangenen Schritte zurück
-func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int) -> int:
+func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int, zuwenden := true) -> int:
 	_faden_schutz.lock()
 	_sync()
 	var f := finde(x.id)
@@ -2092,9 +2116,66 @@ func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int) -> int:
 			n += 1
 			if weit >= lang - GLEICH:
 				break
-		_zurueck()
+		if zuwenden:
+			_zurueck()
+		else:     # Chef 14.12., 15:49 („ich klicke dahin, dass dann meine Figur auch dahin läuft“): unterwegs drehen sich die Gegner
+			# noch nicht zu; ihre langen Körper schoben sich sonst nach jedem Feld in den geplanten Weg und hielten ihn an
+			for g: Figur in figuren:
+				mars.arena_punkte[g.id] = g.p
+				blicke[g.id] = g.blick
 	_faden_schutz.unlock()
 	return n
+
+
+## (Chef 14.12., 15:49) Vorschau des freien Gehens ohne Wirkung: [x] geht den Weg [pfad] Feld für Feld wie kerbe.gd _gehen (je [je]
+## Schritte, höchstens [felder] Felder, ohne Zuwenden), danach steht alles wie vorher. Gibt [Endpunkt, Felder mit Schritt, Schritte]
+func geh_probe(x: RefCounted, pfad: PackedVector2Array, felder: int, je: int) -> Array:
+	_faden_schutz.lock()
+	var st := rng.state
+	var w := wege.duplicate(true)
+	var pl := protokoll.size()
+	var bl := blicke.duplicate()
+	var bs := blick_sync.duplicate()
+	var fa := fall
+	var ap: Dictionary = mars.arena_punkte.duplicate()
+	var gegangen := 0
+	var benutzt := 0
+	var ende := Vector2.INF
+	for i in felder:
+		var n := gehe(x, _kerbe_pfad_ab(pfad, gegangen), je, false)
+		gegangen += n
+		if n > 0:
+			benutzt += 1
+		if n < je:
+			break
+	var f := finde(x.id)
+	if f != null:
+		ende = f.p
+	rng.state = st
+	wege = w
+	protokoll.resize(pl)
+	blicke = bl
+	_blicke_der_figuren(bl)
+	blick_sync = bs
+	fall = fa
+	mars.arena_punkte = ap
+	_sync()
+	_faden_schutz.unlock()
+	return [ende, benutzt, gegangen]
+
+
+## der Rest des Wegs [pfad] nach [n] Schritten (wie kerbe.gd _pfad_ab)
+static func _kerbe_pfad_ab(pfad: PackedVector2Array, n: int) -> PackedVector2Array:
+	return load("res://regeln/kerbe.gd")._pfad_ab(pfad, n)
+
+
+## nach einem Gang ohne Zuwenden (gehe … false): jetzt drehen sich die Gegner zu
+func zuwenden_jetzt() -> void:
+	_faden_schutz.lock()
+	_sync()
+	fall = "kampf"
+	_zurueck()
+	_faden_schutz.unlock()
 
 
 static func _auf_pfad(pfad: PackedVector2Array, weit: float) -> Vector2:
@@ -2126,3 +2207,343 @@ func _fliehe_in(x: RefCounted) -> bool:
 	flucht(f)
 	_zurueck()
 	return not kein_ausweg.has(f.id)
+
+
+# --------------------------------------------------------------------------------------------------------------- (5a) Durchbruch
+
+## (5a) Durchbruch statt Sperre (Chef 13.12., 22:05/22:08; raum-flucht.md R3) und Freischlag beim Vorbeifliehen (Chef 13.12., 16:39,
+## beide Seiten). Eine Rechnung für Vorschau und Ausführung: die Ebene plant die Flucht von [x], ohne etwas zu verändern:
+## {frei: Weg hinaus ohne Durchbruch, moeglich: er kommt hinaus (frei oder per Durchbruch), sperrer: Kennungen der Feinde am Weg,
+## stoss: Kennung → Platz, auf den der Sperrer beiseitegestoßen wird, schritte: [{h, p, b}] des Fliehenden bis hinaus,
+## schlaeger: [{id, i}] wer mit Nahangriff in Reichweite kommt und ab welchem Schritt (Sperrer i 0), flaeche: Kennung → [Fläche des
+## Fliehenden von ihm aus, seine Fläche vom Fliehenden aus] (Größe der Probe)}. [verbrauch] false (Vorschau): der Würfel der Ebene
+## bleibt, wie er war; true (Ausführung): er läuft wie bei der Flucht vorher
+func flucht_plan(x: RefCounted, verbrauch := false) -> Dictionary:
+	_faden_schutz.lock()
+	_sync()
+	var f := finde(x.id)
+	var erg := {"frei": false, "moeglich": false, "sperrer": [], "stoss": {}, "schritte": [], "schlaeger": [], "flaeche": {}}
+	if f != null:
+		var zustand := rng.state
+		erg = _flucht_plan_in(f)
+		if not verbrauch:
+			rng.state = zustand
+	_faden_schutz.unlock()
+	return erg
+
+
+## (5a) Befreien: der Plan des Durchbruchs zum Platz [hin] statt hinaus (wie flucht_plan; zusätzlich „pfad“: der Weg nach dem
+## Beiseitedrücken mit dem Startpunkt). frei: es gibt einen Weg ohne Durchbruch
+func durchbruch_plan(x: RefCounted, hin: Vector2, verbrauch := false) -> Dictionary:
+	_faden_schutz.lock()
+	_sync()
+	var f := finde(x.id)
+	var erg := {"frei": false, "moeglich": false, "sperrer": [], "stoss": {}, "schritte": [], "schlaeger": [], "flaeche": {}, "pfad": PackedVector2Array()}
+	if f != null:
+		var zustand := rng.state
+		erg = _flucht_plan_in(f, hin)
+		if not verbrauch:
+			rng.state = zustand
+	_faden_schutz.unlock()
+	return erg
+
+
+## die Schritte auf dem Weg [punkte] (je schritt_m, der letzte am Ziel), Blick in Wegrichtung, als „gehen“
+func _schritte_auf(punkte: PackedVector2Array, b0: float) -> Array:
+	var aus := []
+	var lang := 0.0
+	for i in range(1, punkte.size()):
+		lang += punkte[i - 1].distance_to(punkte[i])
+	var s := float(W()["schritt_m"])
+	var vor := punkte[0]
+	var b := b0
+	var n := 1
+	while true:
+		var weit := minf(float(n) * s, lang)
+		var q := _auf_pfad(punkte, weit)
+		b = (q - vor).angle() if q.distance_to(vor) > GLEICH else b
+		aus.append({"h": "gehen", "p": q, "b": b})
+		vor = q
+		if weit >= lang - GLEICH:
+			break
+		n += 1
+	return aus
+
+
+func _flucht_plan_in(f: Figur, hin := Vector2.INF) -> Dictionary:
+	var zum := hin != Vector2.INF     # Befreien zu einem Platz statt Flucht hinaus
+	var erg := {"frei": false, "moeglich": false, "sperrer": [], "stoss": {}, "schritte": [], "schlaeger": [], "flaeche": {}, "pfad": PackedVector2Array()}
+	var stand := {}
+	for x: Figur in figuren:
+		stand[x.id] = [x.p, x.blick, x.fort]
+	var feinde := figuren.filter(func(x: Figur) -> bool: return x.seite != f.seite and not x.fort)
+	for x: Figur in feinde:     # Fläche von vorn, wie sie vor dem Durchbruch dastehen (vor jedem Beiseitedrücken)
+		erg["flaeche"][x.id] = [sichtflaeche_frei(x, f), sichtflaeche_frei(f, x)]
+	if zum and not frei_fuer(f, kapsel_bei(f, hin, f.blick)):     # Befreien nur zu einem freien Platz (steht dort einer, kein Durchbruch)
+		return erg
+	var sim := {"fort": not weg_zum(f, hin).is_empty()} if zum else _flucht_sim(f, stand)
+	if bool(sim["fort"]):
+		erg["frei"] = true
+		erg["moeglich"] = true
+		erg["schritte"] = sim.get("schritte", [])
+	else:
+		# Weg hinaus, bei dem Feinde nicht sperren (Hindernisse, Wände, Verbündete wie immer); schmal, sonst weit geplant
+		var pfad := PackedVector2Array()
+		var r := breite(f)
+		for weit: bool in ([false] if zum else [false, true]):
+			r = umkreis(f) if weit else breite(f)
+			if zum:
+				pfad = Weg.suche(f.p, PackedVector2Array([hin]), r, rand, sperren(f, feinde), waende(false))
+			else:
+				pfad = Weg.suche(f.p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f, feinde), waende(true), true)
+			if not pfad.is_empty():
+				break
+		if not pfad.is_empty():
+			var punkte := PackedVector2Array([f.p]) + pfad
+			for x: Figur in feinde:
+				var k := kapsel(x)
+				for i in range(1, punkte.size()):
+					if Arena.strecke_strecke(punkte[i - 1], punkte[i], k[0], k[1]) < float(k[2]) + r - GLEICH:
+						erg["sperrer"].append(x.id)
+						break
+			# Reihenfolge des Beiseitestoßens: die erste, in der jeder Sperrer einen Platz findet
+			var alle_weg := false
+			for reihe: Array in _reihen(erg["sperrer"]):
+				alle_weg = true
+				erg["stoss"] = {}
+				for id: String in reihe:
+					var x := finde(id)
+					var st: Array = _stoss_platz(x, punkte, r)
+					if st.is_empty():
+						alle_weg = false
+						break
+					x.p = st[0]
+					x.blick = st[1]
+					erg["stoss"][id] = st
+				if alle_weg:
+					break
+				for id: String in erg["sperrer"]:
+					finde(id).p = stand[id][0]
+					finde(id).blick = stand[id][1]
+			if alle_weg and not erg["sperrer"].is_empty() and zum:
+				var w2 := weg_zum(f, hin)
+				if not w2.is_empty():
+					erg["moeglich"] = true
+					erg["pfad"] = PackedVector2Array([f.p]) + w2
+					erg["schritte"] = _schritte_auf(erg["pfad"], f.blick)
+			elif alle_weg and not erg["sperrer"].is_empty():
+				var sim2 := _flucht_sim(f, {})
+				if bool(sim2["fort"]):
+					erg["moeglich"] = true
+					erg["schritte"] = sim2["schritte"]
+	if bool(erg["moeglich"]):
+		_schlaeger(f, erg)
+	for x: Figur in figuren:
+		if stand.has(x.id):
+			x.p = stand[x.id][0]
+			x.blick = stand[x.id][1]
+			x.fort = stand[x.id][2]
+	return erg
+
+
+## die Flucht von [f] zur Probe gehen (flucht wie im Kampf), die Schritte aufnehmen, dann [f] zurückstellen. {fort, schritte}
+func _flucht_sim(f: Figur, _stand: Dictionary) -> Dictionary:
+	var p0 := f.p
+	var b0 := f.blick
+	var alt_fall := fall
+	var alt_kein := kein_ausweg.has(f.id)
+	var alt_bei := bei_schritt
+	bei_schritt = Callable()
+	_aufnahme = []
+	var fort_ := flucht(f)
+	var schritte: Array = (_aufnahme as Array).filter(func(s: Dictionary) -> bool: return s["id"] == f.id and String(s["h"]) != "fort" and String(s["h"]) != "sackgasse")
+	_aufnahme = null
+	bei_schritt = alt_bei
+	fall = alt_fall
+	if alt_kein:
+		kein_ausweg[f.id] = true
+	else:
+		kein_ausweg.erase(f.id)
+	f.p = p0
+	f.blick = b0
+	f.fort = false
+	return {"fort": fort_, "schritte": schritte}
+
+
+## nächster freier Platz für den Sperrer [x] neben dem Weg [punkte] (Abstand zur Wegmitte mehr als [r] plus seine Dicke), höchstens
+## durchbruch.stoss_weit_m weit, im Rand, mit dem eigenen Blick oder gedreht (lange Figuren schwenken beiseite); [Punkt, Blick], leer: keiner
+const STOSS_DREH := [0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]     # Suchschritte der Drehung, Rechengenauigkeit
+func _stoss_platz(x: Figur, punkte: PackedVector2Array, r: float) -> Array:
+	var weit := float(W().get("durchbruch", {}).get("stoss_weit_m", 0.0))
+	for ring in range(0, int(weit / PLATZ_RING_M) + 1):
+		var best: Array = []
+		for i in (PLATZ_RICHTUNGEN if ring > 0 else 1):
+			var q := x.p + Vector2.from_angle(TAU * i / float(PLATZ_RICHTUNGEN)) * (ring * PLATZ_RING_M)
+			for dg: float in STOSS_DREH:
+				var b := x.blick + deg_to_rad(dg)
+				var k := kapsel_bei(x, q, b)
+				var frei := true
+				for j in range(1, punkte.size()):
+					if Arena.strecke_strecke(punkte[j - 1], punkte[j], k[0], k[1]) < float(k[2]) + r + GLEICH:
+						frei = false
+						break
+				if frei and frei_fuer(x, k) and im_rand(k):
+					best = [q, b]
+					break
+			if not best.is_empty():
+				return best
+	return []
+
+
+## alle Reihenfolgen von [ids] (höchstens STOSS_REIHEN_MAX Sperrer werden umgestellt, Rechengrenze)
+const STOSS_REIHEN_MAX := 4
+static func _reihen(ids: Array) -> Array:
+	if ids.size() <= 1 or ids.size() > STOSS_REIHEN_MAX:
+		return [ids]
+	var aus := []
+	for i in ids.size():
+		var rest := ids.duplicate()
+		rest.remove_at(i)
+		for t: Array in _reihen(rest):
+			aus.append([ids[i]] + t)
+	return aus
+
+
+## wer schlägt frei: jeder Feind mit Nahangriff, der [f] an einem Schritt der Flucht trifft (trifft, Blick zu ihm), einmal, ab dem ersten
+## solchen Schritt; Sperrer am Anfang (i 0). Prüft auch den Startplatz
+func _schlaeger(f: Figur, erg: Dictionary) -> void:
+	var schon := {}
+	for id: String in erg["sperrer"]:     # Sperrer schlagen frei, wenn sie einen Nahangriff haben (wie jeder Freischlag)
+		schon[id] = true
+		var s := finde(id)
+		if s != null and not bester(s).is_empty():
+			erg["schlaeger"].append({"id": id, "i": 0})
+	var orte: Array = [{"p": f.p, "b": f.blick}] + Array(erg["schritte"])
+	for i in orte.size():
+		f.p = orte[i]["p"]
+		f.blick = orte[i]["b"]
+		if i > 0 and hinaus(f.p, kapsel(f)):
+			break
+		for y: Figur in figuren:
+			if y.seite == f.seite or y.fort or schon.has(y.id) or bester(y).is_empty():
+				continue
+			var b := y.blick
+			y.blick = (f.p - y.p).angle() if f.p.distance_to(y.p) > GLEICH else y.blick
+			var ja := trifft(y, bester(y), f)
+			y.blick = b
+			if ja:
+				schon[y.id] = true
+				erg["schlaeger"].append({"id": y.id, "i": i})
+
+
+## Fläche von [t], wie [f] sie von vorn sieht, ohne Deckung (Größe im Durchbruch; sichtflaeche ohne Hindernisse)
+func sichtflaeche_frei(f: Figur, t: Figur) -> float:
+	var d := t.p - f.p
+	var quer := d.normalized().orthogonal() if d.length() > GLEICH else Vector2.UP
+	var k := kapsel(t)
+	var br := 2.0 * float(k[2]) + absf(((k[1] as Vector2) - (k[0] as Vector2)).dot(quer))
+	return br * (t.hoehe_ziel if t.hoehe_ziel > 0.0 else t.hoehe)
+
+
+## (5a) Ausführung des Plans [plan] von flucht_plan: stößt beim ersten Aufruf die Sperrer beiseite (Schritt „gestossen“), dann geht
+## [x] die Schritte von [von] bis [bis] (ausschließlich; -1: alle). [letzter]: das Stück ist das letzte, die Schritte heißen wie bei
+## der Flucht und am Ende ist er fort; sonst heißen sie „gehen“ (das Bild geht bis zum nächsten Freischlag). Gibt true, wenn fort
+func flucht_gehen(x: RefCounted, plan: Dictionary, von: int, bis: int, letzter: bool) -> bool:
+	_faden_schutz.lock()
+	_sync()
+	fall = "kampf"
+	var fort_ := false
+	var f := finde(x.id)
+	var schritte: Array = plan["schritte"]
+	if bis < 0 or bis > schritte.size():
+		bis = schritte.size()
+	if not plan.has("gestossen"):
+		plan["gestossen"] = []
+	if f != null:
+		for i in range(von, bis):
+			# (5a, Chef 14.12., 14:57 „der geht zur Seite … ich breche da nicht durch“): ein Sperrer wird erst beiseitegestoßen, wenn der
+			# Fliehende ihn erreicht (sein Körper am nächsten Schritt den des Sperrers berührt); „warte“: so viele Schritte läuft er bis dahin
+			var k: Array = kapsel_bei(f, schritte[i]["p"], schritte[i]["b"])
+			for id: String in plan["stoss"]:
+				if id in plan["gestossen"]:
+					continue
+				var s := finde(id)
+				if s == null:
+					continue
+				var ks: Array = kapsel(s)
+				if Arena.strecke_strecke(k[0], k[1], ks[0], ks[1]) < float(k[2]) + float(ks[2]) + GLEICH:
+					_durch_stoss(s, plan["stoss"][id], f.id, i - von)
+					plan["gestossen"].append(id)
+			f.p = schritte[i]["p"]
+			f.blick = schritte[i]["b"]
+			_log(String(schritte[i]["h"]) if letzter else "rennen", f)     # (5a) bis zum letzten Freischlag oder zum Platz: gerannt
+		if bis == schritte.size():
+			for id: String in plan["stoss"]:     # wen der Weg nicht berührt hat (Rechengrenze), am Ende
+				if not id in plan["gestossen"]:
+					_durch_stoss(finde(id), plan["stoss"][id], f.id, bis - von)
+					plan["gestossen"].append(id)
+			# (5a, Chef 14.12., 14:57 „warum dreht sich dann der Wolf … nicht wieder zum Held?“): die Gestoßenen drehen sich zu ihm,
+			# auch dem Fliehenden nach (zu seinem letzten Punkt)
+			for id: String in plan["gestossen"]:
+				var s := finde(id)
+				if s == null:
+					continue
+				var b := (f.p - s.p).angle() if f.p.distance_to(s.p) > GLEICH else s.blick
+				if absf(angle_difference(s.blick, b)) <= GLEICH:
+					continue
+				if stellung_frei(s, s.p, b):
+					s.blick = b
+					_log("drehen", s)
+					continue
+				# reicht der Platz zum Drehen nicht (lange Figur neben dem Weg), tritt er dabei so wenig wie nötig beiseite,
+				# höchstens durchbruch.zurueckdrehen_tritt_m; ohne freien Platz bleibt er, wie er steht
+				var q := _dreh_tritt(s, f.p)
+				if q.size() == 2:
+					s.p = q[0]
+					s.blick = q[1]
+					_log("seitschritt", s)
+					continue
+				# auch dafür kein Platz (Baum, Wand): so weit zu ihm, wie es frei bleibt
+				var bt := s.blick
+				for n in range(1, 9):
+					var bn := lerp_angle(s.blick, b, n / 8.0)
+					var kn := kapsel_bei(s, s.p, bn)
+					if not (frei_fuer(s, kn) and im_rand(kn)):
+						break
+					bt = bn
+				if absf(angle_difference(s.blick, bt)) > GLEICH:
+					s.blick = bt
+					_log("drehen", s)
+		if letzter and bool(plan["moeglich"]):
+			f.fort = true
+			_log("fort", f)
+			fort_ = true
+	_zurueck()
+	_faden_schutz.unlock()
+	return fort_
+
+
+## (5a) [s] wird auf [st] ([Punkt, Blick]) gestoßen; [von] läuft bis dahin [n] Schritte (für das Bild: erst dann der Stoß)
+func _durch_stoss(s: Figur, st: Array, von: String, n: int) -> void:
+	if s == null:
+		return
+	s.p = st[0]
+	s.blick = st[1]
+	_log("gestossen", s)
+	if fall == "kampf" and wege.has(s.id) and not (wege[s.id] as Array).is_empty():
+		(wege[s.id] as Array)[-1]["warte"] = [von, n]
+
+
+## (5a) nächster Platz höchstens durchbruch.zurueckdrehen_tritt_m neben [s], an dem er zu [ziel] blickt und den er frei erreicht;
+## [Punkt, Blick], leer: keiner
+func _dreh_tritt(s: Figur, ziel: Vector2) -> Array:
+	var weit := float(W().get("durchbruch", {}).get("zurueckdrehen_tritt_m", 0.0))
+	for ring in range(1, roundi(weit / PLATZ_RING_M) + 1):
+		for i in PLATZ_RICHTUNGEN:
+			var q := s.p + Vector2.from_angle(TAU * i / float(PLATZ_RICHTUNGEN)) * (ring * PLATZ_RING_M)
+			if q.distance_to(ziel) <= GLEICH:
+				continue
+			var b := (ziel - q).angle()
+			if stellung_frei(s, q, b):
+				return [q, b]
+	return []

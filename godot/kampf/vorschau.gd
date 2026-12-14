@@ -315,7 +315,7 @@ func _karte(sr: Rect2, f: Variant, e: Variant) -> void:
 		else:
 			o.draw_line(a, b, TUSCHE, 4.0 * dp, true)
 			o.draw_line(a, b, WAND, 1.6 * dp, true)
-	var ziele: Array = r.get("ziele", []) if steht() and plan.has("hin") else []
+	var ziele: Array = r.get("ziele", []) if steht() and (plan.has("hin") or bool(r.get("flucht", false))) else []     # (5a): bei der Flucht wer frei schlägt
 	for x: Variant in m_all():
 		if not x.standing():
 			continue
@@ -437,7 +437,8 @@ func _geist(f: Variant) -> void:
 		for i in range(1, pts.size()):
 			o.draw_line(pts[i - 1], pts[i], TUSCHE, 4.0 * dp, true)
 			_gestrichelt(pts[i - 1], pts[i], Color(GOLD, 0.9), 2.0 * dp, 7 * dp)
-		var hin: Vector2 = plan["hin"] if plan.get("hin") is Vector2 else pfad[pfad.size() - 1]
+		# 322.6: reicht der Weg nicht bis zum Platz, steht der Geist, wo er hinkommt (kerbe.gd rechnung „gekuerzt“)
+		var hin: Vector2 = plan["hin"] if plan.get("hin") is Vector2 and not bool(r.get("gekuerzt", false)) else pfad[pfad.size() - 1]
 		var c := bild_von(hin)
 		var rad: float
 		if karte:
@@ -495,11 +496,11 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var zeilen: Array = []
 	if String(plan.get("name", "")) != "":
 		zeilen.append([String(plan["name"]), GOLD])
-	if bool(r.get("flucht", false)):
+	if bool(r.get("flucht", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien
 		zeilen.append(["%d %%" % int(r.get("chance", 0)), GOLD])
 	if not reicht():
 		zeilen.append([kb.text("vorschau.reicht_nicht"), GOLD_MATT])
-	if bool(r.get("sackgasse", false)):
+	if bool(r.get("sackgasse", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien durch Feinde
 		zeilen.append([kb.text("vorschau.durchbruch"), GOLD])
 	zeilen = zeilen.filter(func(z: Array) -> bool: return String(z[0]) != "")
 	var fs: int = ui.sp(12)
