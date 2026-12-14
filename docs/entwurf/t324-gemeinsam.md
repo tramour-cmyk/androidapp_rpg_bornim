@@ -48,3 +48,23 @@ Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ zuers
 - 324.2: ort=forest:9:9 uhr=00:30 vorraete
 
 ## Ergebnis
+
+Chef 14.12., 20:02 („Build 324 · Ergebnis“, Wortlaut):
+- 322.1 ✓
+- 322.2 ✓
+- 322.3 ✓
+- 322.4 ✓
+- 322.5 ✗ blieb nie stehen... kamen immer ale auf mich zu
+- 322.6 ✗ siehe Chat
+- 322.7 ✗ konnte nicht getestet werden
+- 322.8 ✓
+- 322.9 ✓
+- 322.10 ✓
+- 322.11 ✓
+- 322.12 ✓
+- 322.13 ✓
+- 322.14 ✓
+- 322.15 ✓
+- 322.16 ✓
+- 324.1 ✓
+- 324.2 ✓
