@@ -29,7 +29,7 @@ Der Ausgang trifft Emils Zahl (6638) bis auf 7. Die Probe (`haut_gewichte.py`) t
 Der Arm trägt etwa die Hälfte des Mehrfehlers der Zwergin bei „durch“ (rund 1300 bis 1400 von brutto 2700). Die andere Hälfte: Kette durch Kette (+441), Paare mit der Kapuze (zusammen rund +430), Hose (+220). Am Menschen höher: Umhang durch Kapuze, Kette durch Umhang und die ganze Spalte „tiefer“. Kette gegen Umhang ist also kein Zwergenproblem.
 
 ## Bild
-`arm-mensch-zwergin.jpg` (Telegram 14.12., 13:35): Arm im Gehen, Spielbild nah, links Menschenfrau, rechts Zwergin. Selbst gesehen: Bei beiden sticht der helle Hemdärmel am Oberarm durch den roten Ärmel; an der Zwergin dazu Splitter des Kettenhemds am Ellbogen. Funde im Bild, nicht untersucht: Die Zwergin trägt einen Schnurrbart; das Schwert geht im Gehen durch den Oberschenkel.
+`arm-mensch-zwergin.jpg` (Telegram 14.12., 13:24): Arm im Gehen, Spielbild nah, links Menschenfrau, rechts Zwergin. Selbst gesehen: Bei beiden sticht der helle Hemdärmel am Oberarm durch den roten Ärmel; an der Zwergin dazu Splitter des Kettenhemds am Ellbogen. Funde im Bild, nicht untersucht: Die Zwergin trägt einen Schnurrbart; das Schwert geht im Gehen durch den Oberschenkel.
 
 ## Offene Wege (keiner ist „der eine“)
 - Ein Weg für Tracht und Schrankteil am Volk (Bertas Ursache 1): ungeprüft. Doras Bindung tat das und senkte die Summen deutlich (Zwerg Wache 16911 → 11533), scheiterte aber an der Statur und an der Zwergin als Wanderin.
