@@ -119,7 +119,7 @@ Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `f
 - **Heranrücken:** kürzester freier Weg zum Ziel, bis die eigene Reichweite das Ziel erreicht (GEGNER 5 „Natürlich und flüssig“).
 - **Platz finden:** der nächste Punkt am Ziel, an dem die eigene Form keine andere schneidet und die Reichweite reicht (GEGNER 4 „Rudel“, 11a Schritt 2).
 - **Angriff:** trifft nach Abschnitt 3, in Blickrichtung (11a; GEGNER 1).
-- **Absetzen:** kurz rückwärts oder schräg rückwärts, Blick zum Gegner, nie den Rücken; Untote und Krogg setzen sich nicht ab (GEGNER 5 „Rückweg“, „Ausnahmen“).
+- **Absetzen:** kurz rückwärts oder schräg rückwärts, Blick zum Gegner, nie den Rücken; Untote und Krogg setzen sich nicht ab (GEGNER 5 „Rückweg“, „Ausnahmen“). *(Die Gründe, aus denen ein Gegner zurückgeht, stehen in `DESIGN-KAMPF.md` F7; eine Regel, zwei Fundorte, keine Abweichung im Inhalt, geprüft 14.12.)*
 - **Flucht:** angesagt; im nächsten Zug geht der Fliehende auf kürzestem freiem Weg bis zum Rand, ohne Schrittgrenze, und ist damit fort *(ersetzt durch R4: bis zu einem Ausgang (Chef 08.12., 10:20: „R1–R5 so“; `docs/regeln/raum-flucht.md`))*; unterwegs treffen ihn Schüsse in Schussweite und Wachschuss je Schritt (GEGNER 6 „Ablauf“: „nach seinem nächsten Zug fort. Fort heißt: am Rand“). VORSCHLAG: keine Schrittgrenze auf dem Fluchtweg, damit beide Sätze aus GEGNER 6 zugleich gelten.
 
 ## 6. Schussbahn mit Höhe (entschieden, Chef 02.12., 12:19)
