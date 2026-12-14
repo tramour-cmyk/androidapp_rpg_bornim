@@ -52,6 +52,9 @@ static func knochen_fuer(sk: Skeleton3D) -> Array:
 		return []
 	if sk.find_bone(RIPPEN[0][0]) >= 0 and sk.find_bone(HALTEN) >= 0 and sk.find_bone(VON) >= 0:
 		return [RIPPEN, HALTEN, VON]
+	var d := aus_daten(sk)
+	if not d.is_empty():
+		return [d["rippen"], String(d["halten"]), String(d["von"])]
 	var kette := []
 	for b in sk.get_bone_count():
 		var n := sk.get_bone_name(b).to_lower()
@@ -89,6 +92,44 @@ static func knochen_fuer(sk: Skeleton3D) -> Array:
 	for i in weiten.size():
 		r.append([sk.get_bone_name(weiten[i]), 1.0 if i == weiten.size() - 1 or weiten.size() == 1 else 0.8])
 	return [r, sk.get_bone_name(halten), sk.get_bone_name(von)]
+
+
+## Dietrich 14.12.: Gerüste, deren Rücken nicht am Namen zu erkennen ist (Frosch: Bone002 …), stehen in daten/atem_tiere.json; ein
+## Eintrag passt, wenn die Zahl der Knochen stimmt und alle genannten Knochen da sind. {} ohne passenden Eintrag
+const DATEN := "res://daten/atem_tiere.json"
+static var _daten = null
+
+static func aus_daten(sk: Skeleton3D) -> Dictionary:
+	if _daten == null:
+		_daten = {}
+		var f := FileAccess.open(DATEN, FileAccess.READ)
+		if f:
+			var j = JSON.parse_string(f.get_as_text())
+			if j is Dictionary and j.get("tiere") is Dictionary:
+				_daten = j["tiere"]
+			else:
+				push_error("atem_tier: %s kaputt" % DATEN)
+	for t in _daten:
+		var e: Dictionary = _daten[t]
+		if int(e.get("knochen_zahl", -1)) != sk.get_bone_count():
+			continue
+		var namen := [String(e.get("halten", "")), String(e.get("von", ""))]
+		for r in e.get("rippen", []):
+			namen.append(String(r[0]))
+		namen.append_array(e.get("still", []))
+		var alle := true
+		for n in namen:
+			if sk.find_bone(n) < 0:
+				alle = false
+				break
+		if alle and not e.get("rippen", []).is_empty():
+			return e
+	return {}
+
+
+## Dietrich 14.12. (Test atem_dorftiere_1167): Kopf und Füße aus daten/atem_tiere.json, wo die Namen sie nicht verraten; sonst []
+static func still_fuer(sk: Skeleton3D) -> Array:
+	return Array(aus_daten(sk).get("still", [])) if sk else []
 
 
 func knochen_setzen(sk: Skeleton3D) -> void:

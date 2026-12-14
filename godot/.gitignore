@@ -29,6 +29,8 @@ daten/*
 !daten/relief.json
 # Wilhelm 11.12.: Proben Boden und Kleintiere der Gebietskarten (bodenleben.gd), Zahlen und gemalte Waldstreu (tools/godot/waldstreu.py)
 !daten/bodenleben.json
+# Dietrich 14.12.: Rückenknochen der Tiere, die atem_tier.gd nicht am Namen erkennt (Frosch), Zuordnung
+!daten/atem_tiere.json
 !daten/waldstreu.bild
 !daten/streu_rausch.bild
 !daten/karte-*.bild
