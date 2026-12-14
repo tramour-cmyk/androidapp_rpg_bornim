@@ -1979,7 +1979,7 @@ func _play_say(e: Dictionary) -> void:
 		busy_ms = maxi(busy_ms, figures[actor].rise())     # 438a: der nächste Schritt wartet, bis er steht
 	elif e.cue == "CIRCLE" and actor != null:
 		figures[actor].howl()
-	elif e.cue == "FOE_FLEES" and target != null and figures.has(target):     # 399.2a: die Jungwölfe laufen nach hinten davon
+	elif (e.cue == "FOE_FLEES" or e.cue == "HELD_FLIEHT") and target != null and figures.has(target):     # 399.2a: die Jungwölfe laufen nach hinten davon; (5a) der Held läuft den Weg der Ebene hinaus
 		figures[target].flee_off(-facing(true))
 	var lands := int(lunge_ms * 0.42)
 	# 348.7 (Rest aus 249, BattleFxLayer): Zauber und Pfeile fliegen sichtbar, auch daneben; der Treffer fällt, wenn sie ankommen

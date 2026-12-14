@@ -583,9 +583,16 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var schnelle := nahe.filter(func(g: RefCounted) -> bool: return String(g.gl.get("tempo", "")) == "schnell")
 	if tun == FLIEHEN:     # Regel 13: alle Kerben, die Probe; ein schneller naher Gegner setzt nach (außer der Kampf ist aus)
 		r["flucht"] = true
-		r["chance"] = m.flucht_chance(f)
-		r["nachsetzen"] = schnelle.map(func(g: RefCounted) -> String: return g.id)
-		r["sackgasse"] = m._ebene_an() and m._ebene().sackgasse_von(f, Arena.punkt(m, f))
+		# (5a): dieselbe Rechnung wie die Ausführung (mars.gd flucht_vorschau): Fluchtprobe oder Durchbruch, Sperrer, Freischläger
+		var fv: Dictionary = m.flucht_vorschau(f)
+		r["chance"] = int(fv["chance"])
+		r["sperrer"] = fv.get("sperrer", [])
+		r["freischlag"] = (fv.get("schlaeger", []) as Array).map(func(s0: Dictionary) -> String: return String(s0["id"]))
+		# Nachsetzen gilt, wenn die Flucht misslingt; wer dann schon als Sperrer frei geschlagen hat, setzt nicht noch nach
+		var schon: Array = r["sperrer"] if bool(Arena.w().get("durchbruch", {}).get("freischlag_beim_scheitern", true)) else []
+		r["nachsetzen"] = schnelle.map(func(g: RefCounted) -> String: return g.id).filter(func(id: String) -> bool: return not id in schon)
+		r["sackgasse"] = m._ebene_an() and not bool(fv.get("frei", true))
+		r["ziele"] = r["freischlag"].duplicate()     # in der Draufsicht hervorgehoben: wer frei schlägt (Sperrer zuerst)
 		r["halt"] = 0
 		return r
 	var hin: Variant = p.get("hin")
@@ -1073,8 +1080,8 @@ func held_zug(f, p: Dictionary) -> void:
 		f.gl.kerben = 0
 		_marke(f, "", M_GESCHLAGEN, 99)
 		m._flee(f)
-		if m.outcome == "ONGOING":
-			_setzt_nach(f, false)
+		if m.outcome == "ONGOING" and f.standing():     # (5a): wer in der Flucht schon frei geschlagen hat, setzt nicht noch nach
+			_setzt_nach(f, false, gegner().filter(func(x: RefCounted) -> bool: return ab(x, f) == NAH and not m.freigeschlagen.has(x.id)), true)
 		return
 	if bool(p.get("loesen", false)) and kerbe >= _i("loesen"):     # Regel 3 (1275, Homer 16.11., 00:17: „kostet 1“, auch mit der letzten Kerbe)
 		kerbe -= _i("loesen")
@@ -1334,10 +1341,10 @@ func _grenze_ebene(von: Vector2, nach: Vector2, x: RefCounted, o: RefCounted) ->
 
 
 ## Regel 3, 13: ein schneller naher Gegner setzt nach (Schlag mit Ring), außer die Haltung ist Wehr
-func _setzt_nach(f, wehr: bool, von := []) -> void:
+func _setzt_nach(f, wehr: bool, von := [], von_fest := false) -> void:
 	if wehr:
 		return
-	for g: RefCounted in (von if not von.is_empty() else gegner().filter(func(x: RefCounted) -> bool: return ab(x, f) == NAH)):
+	for g: RefCounted in (von if not von.is_empty() or von_fest else gegner().filter(func(x: RefCounted) -> bool: return ab(x, f) == NAH)):
 		if g.standing() and g.gl.tempo == "schnell" and m.outcome == "ONGOING":
 			auf_held(g, f, 1.0, true)
 

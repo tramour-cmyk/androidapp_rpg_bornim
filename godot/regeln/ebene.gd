@@ -455,7 +455,11 @@ func luecke_vorn(f: Figur, t: Figur) -> float:
 
 # --------------------------------------------------------------------------------------------------------------- Schritte
 
+var _aufnahme: Variant = null     # (5a) Fluchtplan: statt zu protokollieren nimmt _log die Schritte auf ({h, p, b, id})
 func _log(handlung: String, f: Figur, zusatz := "") -> void:
+	if _aufnahme != null:
+		(_aufnahme as Array).append({"h": handlung, "p": f.p, "b": f.blick, "id": f.id})
+		return
 	var t := "EBENE fall=%s handlung=%s figur=%s modell=%s seite=%s x=%.2f y=%.2f blick=%d r=%.2f laenge=%.2f achse=%s vorn=%.2f reich=%.2f form=%s von=%d bis=%d" % [
 		fall, handlung, f.id, f.modell.replace(" ", "_"), f.seite, f.p.x, f.p.y, roundi(rad_to_deg(f.blick)), float(f.k["r"]), float(f.k["laenge"]),
 		f.k["achse"], float(f.k["vorn"]), float(bester(f).get("reichweite", -1.0)), bester(f).get("form", "-"), int(bester(f).get("von", 0)),
@@ -2126,3 +2130,222 @@ func _fliehe_in(x: RefCounted) -> bool:
 	flucht(f)
 	_zurueck()
 	return not kein_ausweg.has(f.id)
+
+
+# --------------------------------------------------------------------------------------------------------------- (5a) Durchbruch
+
+## (5a) Durchbruch statt Sperre (Chef 13.12., 22:05/22:08; raum-flucht.md R3) und Freischlag beim Vorbeifliehen (Chef 13.12., 16:39,
+## beide Seiten). Eine Rechnung für Vorschau und Ausführung: die Ebene plant die Flucht von [x], ohne etwas zu verändern:
+## {frei: Weg hinaus ohne Durchbruch, moeglich: er kommt hinaus (frei oder per Durchbruch), sperrer: Kennungen der Feinde am Weg,
+## stoss: Kennung → Platz, auf den der Sperrer beiseitegestoßen wird, schritte: [{h, p, b}] des Fliehenden bis hinaus,
+## schlaeger: [{id, i}] wer mit Nahangriff in Reichweite kommt und ab welchem Schritt (Sperrer i 0), flaeche: Kennung → [Fläche des
+## Fliehenden von ihm aus, seine Fläche vom Fliehenden aus] (Größe der Probe)}. [verbrauch] false (Vorschau): der Würfel der Ebene
+## bleibt, wie er war; true (Ausführung): er läuft wie bei der Flucht vorher
+func flucht_plan(x: RefCounted, verbrauch := false) -> Dictionary:
+	_faden_schutz.lock()
+	_sync()
+	var f := finde(x.id)
+	var erg := {"frei": false, "moeglich": false, "sperrer": [], "stoss": {}, "schritte": [], "schlaeger": [], "flaeche": {}}
+	if f != null:
+		var zustand := rng.state
+		erg = _flucht_plan_in(f)
+		if not verbrauch:
+			rng.state = zustand
+	_faden_schutz.unlock()
+	return erg
+
+
+func _flucht_plan_in(f: Figur) -> Dictionary:
+	var erg := {"frei": false, "moeglich": false, "sperrer": [], "stoss": {}, "schritte": [], "schlaeger": [], "flaeche": {}}
+	var stand := {}
+	for x: Figur in figuren:
+		stand[x.id] = [x.p, x.blick, x.fort]
+	var feinde := figuren.filter(func(x: Figur) -> bool: return x.seite != f.seite and not x.fort)
+	var sim := _flucht_sim(f, stand)
+	if bool(sim["fort"]):
+		erg["frei"] = true
+		erg["moeglich"] = true
+		erg["schritte"] = sim["schritte"]
+	else:
+		# Weg hinaus, bei dem Feinde nicht sperren (Hindernisse, Wände, Verbündete wie immer); schmal, sonst weit geplant
+		var pfad := PackedVector2Array()
+		var r := breite(f)
+		for weit: bool in [false, true]:
+			r = umkreis(f) if weit else breite(f)
+			pfad = Weg.suche(f.p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f, feinde), waende(true), true)
+			if not pfad.is_empty():
+				break
+		if not pfad.is_empty():
+			var punkte := PackedVector2Array([f.p]) + pfad
+			for x: Figur in feinde:
+				var k := kapsel(x)
+				for i in range(1, punkte.size()):
+					if Arena.strecke_strecke(punkte[i - 1], punkte[i], k[0], k[1]) < float(k[2]) + r - GLEICH:
+						erg["sperrer"].append(x.id)
+						break
+			# Reihenfolge des Beiseitestoßens: die erste, in der jeder Sperrer einen Platz findet
+			var alle_weg := false
+			for reihe: Array in _reihen(erg["sperrer"]):
+				alle_weg = true
+				erg["stoss"] = {}
+				for id: String in reihe:
+					var x := finde(id)
+					var st: Array = _stoss_platz(x, punkte, r)
+					if st.is_empty():
+						alle_weg = false
+						break
+					x.p = st[0]
+					x.blick = st[1]
+					erg["stoss"][id] = st
+				if alle_weg:
+					break
+				for id: String in erg["sperrer"]:
+					finde(id).p = stand[id][0]
+					finde(id).blick = stand[id][1]
+			if alle_weg and not erg["sperrer"].is_empty():
+				var sim2 := _flucht_sim(f, {})
+				if bool(sim2["fort"]):
+					erg["moeglich"] = true
+					erg["schritte"] = sim2["schritte"]
+	if bool(erg["moeglich"]):
+		_schlaeger(f, erg)
+	for x: Figur in feinde:
+		var t := finde(x.id)
+		erg["flaeche"][x.id] = [sichtflaeche_frei(t, f), sichtflaeche_frei(f, t)]
+	for x: Figur in figuren:
+		if stand.has(x.id):
+			x.p = stand[x.id][0]
+			x.blick = stand[x.id][1]
+			x.fort = stand[x.id][2]
+	return erg
+
+
+## die Flucht von [f] zur Probe gehen (flucht wie im Kampf), die Schritte aufnehmen, dann [f] zurückstellen. {fort, schritte}
+func _flucht_sim(f: Figur, _stand: Dictionary) -> Dictionary:
+	var p0 := f.p
+	var b0 := f.blick
+	var alt_fall := fall
+	var alt_kein := kein_ausweg.has(f.id)
+	var alt_bei := bei_schritt
+	bei_schritt = Callable()
+	_aufnahme = []
+	var fort_ := flucht(f)
+	var schritte: Array = (_aufnahme as Array).filter(func(s: Dictionary) -> bool: return s["id"] == f.id and String(s["h"]) != "fort" and String(s["h"]) != "sackgasse")
+	_aufnahme = null
+	bei_schritt = alt_bei
+	fall = alt_fall
+	if alt_kein:
+		kein_ausweg[f.id] = true
+	else:
+		kein_ausweg.erase(f.id)
+	f.p = p0
+	f.blick = b0
+	f.fort = false
+	return {"fort": fort_, "schritte": schritte}
+
+
+## nächster freier Platz für den Sperrer [x] neben dem Weg [punkte] (Abstand zur Wegmitte mehr als [r] plus seine Dicke), höchstens
+## durchbruch.stoss_weit_m weit, im Rand, mit dem eigenen Blick oder gedreht (lange Figuren schwenken beiseite); [Punkt, Blick], leer: keiner
+const STOSS_DREH := [0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]     # Suchschritte der Drehung, Rechengenauigkeit
+func _stoss_platz(x: Figur, punkte: PackedVector2Array, r: float) -> Array:
+	var weit := float(W().get("durchbruch", {}).get("stoss_weit_m", 0.0))
+	for ring in range(0, int(weit / PLATZ_RING_M) + 1):
+		var best: Array = []
+		for i in (PLATZ_RICHTUNGEN if ring > 0 else 1):
+			var q := x.p + Vector2.from_angle(TAU * i / float(PLATZ_RICHTUNGEN)) * (ring * PLATZ_RING_M)
+			for dg: float in STOSS_DREH:
+				var b := x.blick + deg_to_rad(dg)
+				var k := kapsel_bei(x, q, b)
+				var frei := true
+				for j in range(1, punkte.size()):
+					if Arena.strecke_strecke(punkte[j - 1], punkte[j], k[0], k[1]) < float(k[2]) + r + GLEICH:
+						frei = false
+						break
+				if frei and frei_fuer(x, k) and im_rand(k):
+					best = [q, b]
+					break
+			if not best.is_empty():
+				return best
+	return []
+
+
+## alle Reihenfolgen von [ids] (höchstens STOSS_REIHEN_MAX Sperrer werden umgestellt, Rechengrenze)
+const STOSS_REIHEN_MAX := 4
+static func _reihen(ids: Array) -> Array:
+	if ids.size() <= 1 or ids.size() > STOSS_REIHEN_MAX:
+		return [ids]
+	var aus := []
+	for i in ids.size():
+		var rest := ids.duplicate()
+		rest.remove_at(i)
+		for t: Array in _reihen(rest):
+			aus.append([ids[i]] + t)
+	return aus
+
+
+## wer schlägt frei: jeder Feind mit Nahangriff, der [f] an einem Schritt der Flucht trifft (trifft, Blick zu ihm), einmal, ab dem ersten
+## solchen Schritt; Sperrer am Anfang (i 0). Prüft auch den Startplatz
+func _schlaeger(f: Figur, erg: Dictionary) -> void:
+	var schon := {}
+	for id: String in erg["sperrer"]:
+		erg["schlaeger"].append({"id": id, "i": 0})
+		schon[id] = true
+	var orte: Array = [{"p": f.p, "b": f.blick}] + Array(erg["schritte"])
+	for i in orte.size():
+		f.p = orte[i]["p"]
+		f.blick = orte[i]["b"]
+		if i > 0 and hinaus(f.p, kapsel(f)):
+			break
+		for y: Figur in figuren:
+			if y.seite == f.seite or y.fort or schon.has(y.id) or bester(y).is_empty():
+				continue
+			var b := y.blick
+			y.blick = (f.p - y.p).angle() if f.p.distance_to(y.p) > GLEICH else y.blick
+			var ja := trifft(y, bester(y), f)
+			y.blick = b
+			if ja:
+				schon[y.id] = true
+				erg["schlaeger"].append({"id": y.id, "i": i})
+
+
+## Fläche von [t], wie [f] sie von vorn sieht, ohne Deckung (Größe im Durchbruch; sichtflaeche ohne Hindernisse)
+func sichtflaeche_frei(f: Figur, t: Figur) -> float:
+	var d := t.p - f.p
+	var quer := d.normalized().orthogonal() if d.length() > GLEICH else Vector2.UP
+	var k := kapsel(t)
+	var br := 2.0 * float(k[2]) + absf(((k[1] as Vector2) - (k[0] as Vector2)).dot(quer))
+	return br * (t.hoehe_ziel if t.hoehe_ziel > 0.0 else t.hoehe)
+
+
+## (5a) Ausführung des Plans [plan] von flucht_plan: stößt beim ersten Aufruf die Sperrer beiseite (Schritt „gestossen“), dann geht
+## [x] die Schritte von [von] bis [bis] (ausschließlich; -1: alle). [letzter]: das Stück ist das letzte, die Schritte heißen wie bei
+## der Flucht und am Ende ist er fort; sonst heißen sie „gehen“ (das Bild geht bis zum nächsten Freischlag). Gibt true, wenn fort
+func flucht_gehen(x: RefCounted, plan: Dictionary, von: int, bis: int, letzter: bool) -> bool:
+	_faden_schutz.lock()
+	_sync()
+	fall = "kampf"
+	var fort_ := false
+	if von == 0:
+		for id: String in plan["stoss"]:
+			var s := finde(id)
+			if s != null:
+				var st: Array = plan["stoss"][id]
+				s.p = st[0]
+				s.blick = st[1]
+				_log("gestossen", s)
+	var f := finde(x.id)
+	var schritte: Array = plan["schritte"]
+	if bis < 0 or bis > schritte.size():
+		bis = schritte.size()
+	if f != null:
+		for i in range(von, bis):
+			f.p = schritte[i]["p"]
+			f.blick = schritte[i]["b"]
+			_log(String(schritte[i]["h"]) if letzter else "gehen", f)
+		if letzter and bool(plan["moeglich"]):
+			f.fort = true
+			_log("fort", f)
+			fort_ = true
+	_zurueck()
+	_faden_schutz.unlock()
+	return fort_

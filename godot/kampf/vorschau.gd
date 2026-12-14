@@ -291,7 +291,7 @@ func _karte(sr: Rect2, f: Variant, e: Variant) -> void:
 		else:
 			o.draw_line(a, b, TUSCHE, 4.0 * dp, true)
 			o.draw_line(a, b, WAND, 1.6 * dp, true)
-	var ziele: Array = r.get("ziele", []) if steht() and plan.has("hin") else []
+	var ziele: Array = r.get("ziele", []) if steht() and (plan.has("hin") or bool(r.get("flucht", false))) else []     # (5a): bei der Flucht wer frei schlägt
 	for x: Variant in m_all():
 		if not x.standing():
 			continue

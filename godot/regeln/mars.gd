@@ -1775,11 +1775,111 @@ func _flee(f: Fighter) -> void:
 	for x in all:
 		if x.side == "FOES" and x.standing() and (schnell == null or _grundwert(x, "gewandtheit") > _grundwert(schnell, "gewandtheit")):
 			schnell = x
+	if _ebene_an():     # (5a): mit Ebene flieht der Held den Weg hinaus (Regelseite Frage 3, Chef 08.12., 10:20), notfalls per Durchbruch
+		if _flucht_mit_weg(f):
+			_say(fmt(MSG296_FLED, lang, [f.name(lang)]), null, f.id, 0, null, false, false, "HELD_FLIEHT")
+			outcome = "FLED"
+		elif f.standing():
+			_say(fmt(MSG296_CANTFLEE, lang, []), f.id)
+		return
 	if schnell == null or dice.next_int(0, 100) < flucht_chance(f):     # (6): dieselbe Chance zeigt die Vorschau
 		_say(fmt(MSG296_FLED, lang, [f.name(lang)]), f.id)
 		outcome = "FLED"
 	else:
 		_say(fmt(MSG296_CANTFLEE, lang, []), f.id)
+
+
+## (5a) Durchbruch statt Sperre (Chef 13.12., 22:05/22:08; raum-flucht.md R3; eine Regel für alle, Chef 14.12., 07:24): Chance in
+## Prozent, dass [f] nach dem Plan [plan] (ebene.gd flucht_plan) durchbricht: Probe des Grundwerts (arena.durchbruch.grundwert) gegen
+## den des Sperrers, Stufe, Größe (je_verdopplung je Verdopplung der Fläche von vorn), gegen den schwersten Sperrer, je weiterem minus
+## je_weiterer_sperrer, begrenzt wie jede Probe. Freier Weg: die Fluchtprobe (Held) bzw. 100 (Gegner fliehen ohne Probe); kein
+## Durchkommen (kein Platz zum Beiseitestoßen, Wand): 0
+func durchbruch_chance(f: Fighter, plan: Dictionary) -> int:
+	if bool(plan.get("frei", false)):
+		return flucht_chance(f) if f.side == "PARTY" else 100
+	if not bool(plan.get("moeglich", false)):
+		return 0
+	var D: Dictionary = Arena.w().get("durchbruch", {})
+	var P := _proben()
+	var gw := String(D.get("grundwert", ""))
+	var schwer := INF
+	var n := 0
+	for id: String in plan["sperrer"]:
+		var s := by_id(id)
+		if s == null:
+			continue
+		n += 1
+		var fl: Array = plan["flaeche"].get(id, [1.0, 1.0])
+		var groesse := float(D.get("je_verdopplung", 0.0)) * log(maxf(float(fl[0]), 0.001) / maxf(float(fl[1]), 0.001)) / log(2.0)
+		schwer = minf(schwer, _probe_chance(f, gw, s, gw, groesse))
+	if n == 0:
+		return 0
+	var c := schwer - float(D.get("je_weiterer_sperrer", 0.0)) * float(n - 1)
+	return roundi(clampf(c, float(P.get("min", 5)), float(P.get("max", 95))))
+
+
+## (5a) Vorschau der Flucht: Plan und Chance, ohne zu würfeln und ohne den Würfel der Ebene zu verbrauchen
+func flucht_vorschau(f: Fighter) -> Dictionary:
+	if not _ebene_an():
+		return {"chance": flucht_chance(f), "frei": true, "moeglich": true, "sperrer": [], "schlaeger": []}
+	var plan: Dictionary = _ebene().flucht_plan(f, false)
+	plan["chance"] = durchbruch_chance(f, plan)
+	return plan
+
+
+## (5a) Flucht von [f] auf dem Weg der Ebene: freier Weg (Held: Fluchtprobe vorher, Regelseite Frage 3) oder Durchbruch (Probe
+## durchbruch_chance; die Sperrer schlagen vorher frei, auch beim Scheitern, wenn arena.durchbruch.freischlag_beim_scheitern), dann
+## unterwegs der Freischlag jedes Feinds, in dessen Reichweite er kommt (Chef 13.12., 16:39, beide Seiten), einmal je Flucht. Gibt true,
+## wenn er hinaus ist. freigeschlagen: wer in dieser Flucht schon frei geschlagen hat (Nachsetzen nach Regel 13 nicht doppelt)
+var freigeschlagen := {}
+func _flucht_mit_weg(f: Fighter) -> bool:
+	freigeschlagen = {}
+	var plan: Dictionary = _ebene().flucht_plan(f, true)
+	var D: Dictionary = Arena.w().get("durchbruch", {})
+	if not bool(plan["moeglich"]):
+		return false
+	if bool(plan["frei"]):
+		if f.side == "PARTY" and dice.next_int(0, 100) >= flucht_chance(f):
+			return false
+	else:
+		var gelingt: bool = dice.next_int(0, 100) < durchbruch_chance(f, plan)
+		if gelingt or bool(D.get("freischlag_beim_scheitern", true)):
+			for s0: Dictionary in plan["schlaeger"]:
+				if int(s0["i"]) == 0 and String(s0["id"]) in plan["sperrer"]:
+					_freischlag(by_id(String(s0["id"])), f)
+					if not f.standing() or outcome != "ONGOING":
+						return false
+		if not gelingt:
+			return false
+	var i0 := 0
+	var reihe: Array = (plan["schlaeger"] as Array).filter(func(s0: Dictionary) -> bool: return not freigeschlagen.has(String(s0["id"])))
+	reihe.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["i"]) < int(b["i"]))
+	for s0: Dictionary in reihe:
+		var s := by_id(String(s0["id"]))
+		if s == null or not s.standing():
+			continue
+		if int(s0["i"]) > i0 or (i0 == 0 and not (plan["stoss"] as Dictionary).is_empty()):
+			_ebene().flucht_gehen(f, plan, i0, int(s0["i"]), false)
+			plan["stoss"] = {}
+			i0 = int(s0["i"])
+		_freischlag(s, f)
+		if not f.standing() or outcome != "ONGOING":
+			return false
+	return _ebene().flucht_gehen(f, plan, i0, -1, true)
+
+
+## (5a) Freischlag von [s] auf [f]: ein Schlag ohne Kerben, nie kritisch (wie eine Antwort), Schaden mal freischlag_faktor; die Ausgänge
+## wie bei jedem Schlag (Abwehr, Ausweichen, Treffer …). Ohne Kerbensystem kein Freischlag
+func _freischlag(s: Fighter, f: Fighter) -> void:
+	if s == null or not s.standing() or not f.standing() or gk == null or freigeschlagen.has(s.id):
+		return
+	freigeschlagen[s.id] = true
+	var faktor := float(Arena.w().get("durchbruch", {}).get("freischlag_faktor", 1.0))
+	if s.side == "PARTY":
+		if gk.aktion_fern(s) == "":
+			gk.held_schlag(s, f, gk.WAFFE, 0.0, faktor, true)
+	else:
+		gk.auf_held(s, f, faktor)
 
 
 func _drink(f: Fighter, item: String, t: Fighter) -> void:
@@ -2695,10 +2795,13 @@ func _fort(foe: Fighter) -> void:
 	for x: Fighter in mit:
 		# 2188.2 (d): Flucht bis zum Rand. Schritt 3 (R3; Chef 08.12., 10:20 Frage 5): nur durch einen Ausgang; wer keinen Weg
 		# dorthin hat (Sackgasse), bleibt und behält die Ansage (er versucht es im nächsten Zug wieder)
-		if _ebene_an() and not _ebene().fliehe(x):
-			if x != foe:
+		# (5a): kein freier Weg: Durchbruch (Chef 14.12., 07:24 „Eine Regel für alle“); unterwegs Freischläge der Gruppe
+		if _ebene_an() and not _flucht_mit_weg(x):
+			if x != foe or not x.standing():
 				continue
 			return
+		if not x.standing():
+			continue
 		x.fled = true
 		x.von_selbst = true
 		intents.erase(x.id)
