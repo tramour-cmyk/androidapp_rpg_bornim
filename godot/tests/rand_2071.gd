@@ -75,9 +75,17 @@ func _kampf(foe: String) -> void:
 			mars.set_autopilot(true)
 			if not kf.busy:
 				kf.go_on()
+		# Chef 14.12., 20:11 (Karte „Tests folgen der Kamera“): während die Kampfkamera fährt, misst kein Test den Rand;
+		# steht sie nah, zählen nur Handelnder und Ziel (kf.fokus); steht sie weit, gilt alles wie bisher
+		if bool(kf.get("kamera_faehrt")):
+			continue
+		var nah: Array = kf.get("fokus") if kf.get("fokus") != null else []
 		var sr: Rect2 = kf.scene_rect()
-		for f in kf.figures.values():
+		for key in kf.figures:
+			var f = kf.figures[key]
 			if not f.visible or f.down or f.dead_at >= 0:
+				continue
+			if not nah.is_empty() and not nah.has(key):
 				continue
 			ids[String(f.fighter.id)] = true
 			var r := 0.0

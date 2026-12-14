@@ -1495,7 +1495,10 @@ func _fokus_kamera(dt: float) -> void:
 		_vg_z = 0.0
 		_vg_c = Vector2.ZERO
 	var stand := Vector4(fokus_z, fokus_c.x, fokus_c.y, dreh_jetzt)
-	kamera_faehrt = not stand.is_equal_approx(_stand_vor)     # kampf_ui _gleiten: Ansagen und Leisten folgen der Fahrt ohne Nachhinken
+	# fährt = bewegt sich seit dem letzten Bild oder ist noch nicht am Ziel (im ersten Bild nach einem neuen Ziel bewegt sie sich kaum)
+	var am_ziel: bool = absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and fokus_c.distance_to(ziel[1]) < per \
+		and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(0.2)
+	kamera_faehrt = not stand.is_equal_approx(_stand_vor) or not am_ziel     # kampf_ui _gleiten: Ansagen und Leisten folgen der Fahrt ohne Nachhinken
 	_stand_vor = stand
 	if absf(fokus_z - 1.0) < 0.0001 and fokus_c.is_equal_approx(sc):
 		return
