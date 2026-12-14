@@ -609,6 +609,17 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var je := int(Arena.w()["kerbe_weg_schritte"])
 	if hin is Vector2 and m._ebene_an():
 		var pfad: PackedVector2Array = m._ebene().pfad(f, hin)
+		if pfad.is_empty() and (hin as Vector2).distance_to(Arena.punkt(m, f)) > Arena.GLEICH:
+			# (5a) Befreien (Chef 14.12., 14:20): führt der Weg nur durch Feinde, bricht er durch, nach der Rechnung der Flucht
+			var bv: Dictionary = m.befreien_vorschau(f, hin)
+			if bool(bv["moeglich"]) and not bool(bv["frei"]):
+				pfad = bv["pfad"]
+				r["durchbruch"] = true
+				r["chance"] = int(bv["chance"])
+				r["sperrer"] = bv["sperrer"]
+				r["freischlag"] = (bv["schlaeger"] as Array).map(func(s0: Dictionary) -> String: return String(s0["id"]))
+				# wer frei schlägt, setzt nicht noch nach (Chef 14.12., 13:54 „Einmal zuschlagen“)
+				r["nachsetzen"] = (r["nachsetzen"] as Array).filter(func(id: String) -> bool: return not id in r["freischlag"])
 		r["pfad"] = pfad
 		if pfad.is_empty():
 			r["kein_weg"] = true
@@ -1245,11 +1256,29 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 		kerbe -= int(r["loesen"])
 		_marke(f, M_FREI, M_GESCHLAGEN, int(r["loesen"]))
 		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
-		_setzt_nach(f, h == WEHR or (h == AUTO and vorschlag_haltung(f) == WEHR), gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH))
+		var frei_schlaeger: Array = r.get("freischlag", []) if bool(r.get("durchbruch", false)) else []     # (5a) einmal zuschlagen
+		_setzt_nach(f, h == WEHR or (h == AUTO and vorschlag_haltung(f) == WEHR), gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH and not g.id in frei_schlaeger), bool(r.get("durchbruch", false)))
 		if not f.standing() or m.outcome != "ONGOING":
 			return []
 	var je := int(Arena.w()["kerbe_weg_schritte"])
 	var pfad: PackedVector2Array = r["pfad"]
+	if bool(r.get("durchbruch", false)):     # (5a) Befreien: der Weg kostet wie Gehen, auch wenn der Durchbruch misslingt (er hat es versucht)
+		var felder := int(r["felder"])
+		var frei_weg := mini(frei_, felder)
+		frei_ -= frei_weg
+		kerbe -= (felder - frei_weg) * _i("schritt")
+		_marke(f, M_FREI, M_GESCHLAGEN, (felder - frei_weg) * _i("schritt"))
+		f.gl.frei = frei_
+		var da: bool = m.befreien(f, pfad[pfad.size() - 1])
+		m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
+		if not f.standing() or m.outcome != "ONGOING":
+			return []
+		if not da:     # misslungen: er steht, wo er stand; zugeschlagen wird nur, was von hier ohne Heranrücken geht
+			var fern0: bool = m.ZAUBER.has(String(p.get("tun", ""))) or _waffe(f).art == "fern"
+			rechnung_ziele = rechnung_ziele.filter(func(id: String) -> bool:
+				var g = m.by_id(id)
+				return g != null and g.standing() and (fern0 or m._ebene().nah(f, g)))
+		return [kerbe, frei_]
 	var gegangen := 0
 	for i in int(r["felder"]):
 		if frei_ <= 0 and kerbe < _i("schritt"):

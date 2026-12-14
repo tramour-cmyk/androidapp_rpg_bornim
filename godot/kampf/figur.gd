@@ -4064,11 +4064,11 @@ func strike(other, e: Dictionary) -> int:
 ## heranruecken und ausweichen gehen (lang: rennen) mit Blick in Gehrichtung; „angriff“ spielt die Angriffsbewegung am Punkt mit dem
 ## Blick der Ebene; „absetzen“ geht rückwärts mit dem Blick der Ebene (nie den Rücken). Danach ist der letzte Punkt daheim. Gibt wie
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
-const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt", "gehen", "gestossen"]     # (5a) gestossen: beiseitegestoßener Sperrer
+const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt", "gehen", "gestossen", "rennen"]     # (5a) gestossen: beiseitegestoßener Sperrer
 ## so weit neben dem Punkt der Meldung steht nur, wer von Hand neu gestellt wurde (werte.json arena.meldung_fremd_m)
 static var EBENE_FREMD_M: float = float(Arena.w()["meldung_fremd_m"])
 static var EBENE_BLICK_IM_GEHEN := false     # Blick der Ebene je Schritt im Gehen: gab Querlauf (wege_15894 quer 9); die Ebene prüft dafür die Gehrichtung mit (ebene.gd schritt)
-const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "gehen", "gestossen", "absetzen", "zurueck", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
+const EBENE_SPIELT := ["heranruecken", "ausweichen", "seitschritt", "gehen", "gestossen", "rennen", "absetzen", "zurueck", "drehen", "schuss", "kein_schuss"]     # Schritte ohne Angriff, die das Bild spielt
 ## rückwärts mit dem Blick der Ebene: Absetzen (Gegner) und Zurückweichen (Raum und Flucht R1, Chef 08.12., 10:20)
 const EBENE_RUECK := ["absetzen", "zurueck"]
 ## 2188.4 Sichtung: geht ein anderer gerade im Hieb oder Anlauf so nah an dieser Figur vorbei, dass ihre Drehung ihn streifen könnte
@@ -4153,7 +4153,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 				i += 1
 			# 2188.4 Sichtung: im Gehen schaut das Bild in Gehrichtung (F2 kein Querlauf); die Ebene prüft jeden Schritt auch mit dieser
 			# Richtung (ebene.gd schritt), darum steht der Körper an keinem Zwischenpunkt in einem anderen (wolf_mess_438)
-			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb, yws if EBENE_BLICK_IM_GEHEN else [], h == "zurueck")
+			var r: Array = _ebene_weg(von, yaw, pts, rueck, yb, yws if EBENE_BLICK_IM_GEHEN else [], h == "zurueck", h == "rennen")
 			t += float(r[0])
 			yaw = float(r[1])
 			von = pts[pts.size() - 1]
@@ -4289,7 +4289,8 @@ func _ebene_wende(von: float, nach: float) -> float:
 ## [yb] der Ebene; gibt [Dauer, Blick am Ende] zurück
 ## [ual2]: Zurückweichen des Helden (Raum und Flucht, Schritt 2): rückwärts gerade oder schräg aus UAL2 (HeldFigur.gang_wahl, 1589.3),
 ## wenn die Figur die Bewegung hat; sonst wie bisher
-func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, yaws := [], ual2 := false) -> Array:
+## [renn]: Durchbruch und Befreien (Chef 14.12., 14:39 „nicht gemütlich rausgehen, sondern versuchen zu rennen“): vorwärts gerannt
+func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, yaws := [], ual2 := false, renn := false) -> Array:
 	var lang := 0.0
 	var a := von
 	for q: Vector3 in pts:
@@ -4342,6 +4343,10 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 		else:
 			nm = _gangart(lang)
 			v = _mps(nm)
+		if renn and kann_rennen():
+			nm = "Rennen" if weg.has("Rennen") else _gang_ss("Rennen")
+			v = _mps(nm)
+			k = 1.0
 		var nm_v := nm
 		var kv := k
 		tween.tween_callback(func() -> void:

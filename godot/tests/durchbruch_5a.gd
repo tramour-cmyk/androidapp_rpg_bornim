@@ -8,6 +8,9 @@
 #  3. Ausführung: über viele Würfe gelingt der Durchbruch genau, wenn der Wurf unter der Chance liegt; gelungen: Held hinaus, FLED,
 #     Sperrer beiseite; misslungen: Held bleibt; jeder Sperrer schlägt genau einmal frei (auch beim Scheitern), mit Wurf.
 #  4. Gegner eingekreist: Durchbruch nach derselben Regel, der Held schlägt frei.
+#  6. Befreien (Chef 14.12., 14:20): Tipp auf einen Platz hinter den Wölfen: die Vorschau zeigt Durchbruch und Chance wie der Plan;
+#     über 40 Würfe steht er genau dann am Platz, wenn der Wurf unter der Chance liegt, bleibt im Kampf, die Sperrer schlagen je
+#     einmal frei (nie dazu noch Nachsetzen), der Weg kostet Kerben wie Gehen.
 #  5. Kein Platz zum Beiseitestoßen: kein Durchbruch, Chance 0, schnelle Sperrer setzen laut Vorschau nach.
 # Gegenprobe: DURCHBRUCH_GEGENPROBE=1 verschiebt die Sollwerte (Chance +50, Sperrer schlagen nicht, Platz da) und zeigt so, dass
 # die Prüfungen ansprechen; sie bricht nicht den Code. Der Test muss dann rot sein.
@@ -46,6 +49,7 @@ func _initialize() -> void:
 	_ausfuehrung()
 	_gegner()
 	_kein_platz()
+	_befreien()
 	Ebene.orte().erase(ORT)
 	print("DURCHBRUCH %s: %d gut, %d falsch" % ["gut" if fehler == 0 else "FALSCH", gut, fehler])
 	quit(0 if fehler == 0 else 1)
@@ -282,3 +286,48 @@ func _kein_platz() -> void:
 	var schnell := (fv["sperrer"] as Array).filter(func(id: String) -> bool: return String(m.by_id(id).gl.get("tempo", "")) == "schnell")
 	var setzt := schnell.all(func(id: String) -> bool: return id in r["nachsetzen"])
 	ok("Kein Platz", not bool(fv["moeglich"]) and int(fv["chance"]) == 0 and setzt, "ohne Platz zum Beiseitestoßen: möglich %s, Chance %d, schnelle Sperrer %s setzen laut Vorschau nach %s" % [fv["moeglich"], int(fv["chance"]), schnell, setzt])
+
+
+## Befreien: der Held in der Ecke tippt auf einen Platz hinter den Wölfen (4 m schräg vor ihm); der Weg geht nur durch sie
+func _befreien() -> void:
+	var hin := ECKE_HELD + Vector2.from_angle(-PI / 4.0) * 4.0
+	var faelle := 40
+	var gleich := 0
+	var da_n := 0
+	var einmal_n := 0
+	var vorschau_gut := 0
+	var kosten_gut := 0
+	for i in faelle:
+		var h := _figur("hero", Vector2i(Mars.FRONT, 0))
+		var m := _kampf([h], ["wolf", "wolf", "wolf"], ecke(), 500 + i, ecke_blicke())
+		m.gk.zug_beginnen(h)
+		var plan := {"tun": Kerbe.WARTEN, "hin": hin}
+		var r: Dictionary = m.gk.rechnung(h, plan)
+		var bv: Dictionary = m.befreien_vorschau(h, hin)
+		if bool(r.get("durchbruch", false)) and not bool(r["kein_weg"]) and int(r["chance"]) == int(bv["chance"]) and int(r["chance"]) > 0 \
+				and r["sperrer"] == bv["sperrer"] and not (bv["sperrer"] as Array).is_empty():
+			vorschau_gut += 1
+		var k0 := int(h.gl.kerben)
+		# der erste Wurf des Kampfwürfels nach dem Lösen entscheidet; nachgerechnet mit demselben Würfel
+		m.dice = Wuerfel.new(900 + i)
+		var w := Wuerfel.new(900 + i)
+		var soll: bool = w.next_int(0, 100) < int(r["chance"]) + (50 if gegenprobe else 0)
+		m._take_log()
+		m.gk.held_zug(h, plan)
+		var log := m._take_log()
+		var da: bool = Arena.punkt(m, h).distance_to(hin) < EPS
+		if da == soll and m.outcome == "ONGOING" and h.standing():
+			gleich += 1
+		if da:
+			da_n += 1
+		var je := true
+		for id: String in bv["sperrer"]:
+			var n := log.filter(func(ev: Dictionary) -> bool: return ev.get("actor") == id and ev.get("target") == h.id and ev.get("roll") != null).size()
+			je = je and n == (0 if gegenprobe else 1)
+		if je:
+			einmal_n += 1
+		if k0 - int(h.gl.bereit) == int(r["weg_kerben"]) + int(r["loesen"]) and int(r["weg_kerben"]) + int(r["loesen"]) > 0:     # der Rest wartet in der Haltung
+			kosten_gut += 1
+	ok("Befreien Vorschau", vorschau_gut == faelle, "in %d von %d Fällen zeigt die Vorschau Durchbruch mit der Chance des Plans" % [vorschau_gut, faelle])
+	ok("Befreien wie gewürfelt", gleich == faelle and da_n > 0 and da_n < faelle, "%d von %d wie die Chance, %d Mal am Platz, immer noch im Kampf" % [gleich, faelle, da_n])
+	ok("Befreien je Sperrer einmal", einmal_n == faelle and kosten_gut == faelle, "jeder Sperrer schlug in %d von %d Fällen genau einmal; Kerben wie Gehen in %d Fällen" % [einmal_n, faelle, kosten_gut])

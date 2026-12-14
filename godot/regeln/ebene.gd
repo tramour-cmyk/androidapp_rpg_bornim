@@ -2155,26 +2155,68 @@ func flucht_plan(x: RefCounted, verbrauch := false) -> Dictionary:
 	return erg
 
 
-func _flucht_plan_in(f: Figur) -> Dictionary:
-	var erg := {"frei": false, "moeglich": false, "sperrer": [], "stoss": {}, "schritte": [], "schlaeger": [], "flaeche": {}}
+## (5a) Befreien: der Plan des Durchbruchs zum Platz [hin] statt hinaus (wie flucht_plan; zusätzlich „pfad“: der Weg nach dem
+## Beiseitedrücken mit dem Startpunkt). frei: es gibt einen Weg ohne Durchbruch
+func durchbruch_plan(x: RefCounted, hin: Vector2, verbrauch := false) -> Dictionary:
+	_faden_schutz.lock()
+	_sync()
+	var f := finde(x.id)
+	var erg := {"frei": false, "moeglich": false, "sperrer": [], "stoss": {}, "schritte": [], "schlaeger": [], "flaeche": {}, "pfad": PackedVector2Array()}
+	if f != null:
+		var zustand := rng.state
+		erg = _flucht_plan_in(f, hin)
+		if not verbrauch:
+			rng.state = zustand
+	_faden_schutz.unlock()
+	return erg
+
+
+## die Schritte auf dem Weg [punkte] (je schritt_m, der letzte am Ziel), Blick in Wegrichtung, als „gehen“
+func _schritte_auf(punkte: PackedVector2Array, b0: float) -> Array:
+	var aus := []
+	var lang := 0.0
+	for i in range(1, punkte.size()):
+		lang += punkte[i - 1].distance_to(punkte[i])
+	var s := float(W()["schritt_m"])
+	var vor := punkte[0]
+	var b := b0
+	var n := 1
+	while true:
+		var weit := minf(float(n) * s, lang)
+		var q := _auf_pfad(punkte, weit)
+		b = (q - vor).angle() if q.distance_to(vor) > GLEICH else b
+		aus.append({"h": "gehen", "p": q, "b": b})
+		vor = q
+		if weit >= lang - GLEICH:
+			break
+		n += 1
+	return aus
+
+
+func _flucht_plan_in(f: Figur, hin := Vector2.INF) -> Dictionary:
+	var zum := hin != Vector2.INF     # Befreien zu einem Platz statt Flucht hinaus
+	var erg := {"frei": false, "moeglich": false, "sperrer": [], "stoss": {}, "schritte": [], "schlaeger": [], "flaeche": {}, "pfad": PackedVector2Array()}
 	var stand := {}
 	for x: Figur in figuren:
 		stand[x.id] = [x.p, x.blick, x.fort]
 	var feinde := figuren.filter(func(x: Figur) -> bool: return x.seite != f.seite and not x.fort)
 	for x: Figur in feinde:     # Fläche von vorn, wie sie vor dem Durchbruch dastehen (vor jedem Beiseitedrücken)
 		erg["flaeche"][x.id] = [sichtflaeche_frei(x, f), sichtflaeche_frei(f, x)]
-	var sim := _flucht_sim(f, stand)
+	var sim := {"fort": not weg_zum(f, hin).is_empty()} if zum else _flucht_sim(f, stand)
 	if bool(sim["fort"]):
 		erg["frei"] = true
 		erg["moeglich"] = true
-		erg["schritte"] = sim["schritte"]
+		erg["schritte"] = sim.get("schritte", [])
 	else:
 		# Weg hinaus, bei dem Feinde nicht sperren (Hindernisse, Wände, Verbündete wie immer); schmal, sonst weit geplant
 		var pfad := PackedVector2Array()
 		var r := breite(f)
-		for weit: bool in [false, true]:
+		for weit: bool in ([false] if zum else [false, true]):
 			r = umkreis(f) if weit else breite(f)
-			pfad = Weg.suche(f.p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f, feinde), waende(true), true)
+			if zum:
+				pfad = Weg.suche(f.p, PackedVector2Array([hin]), r, rand, sperren(f, feinde), waende(false))
+			else:
+				pfad = Weg.suche(f.p, Weg.ausgang_ziele(r, rand, ausgang_strecken()), r, rand, sperren(f, feinde), waende(true), true)
 			if not pfad.is_empty():
 				break
 		if not pfad.is_empty():
@@ -2204,7 +2246,13 @@ func _flucht_plan_in(f: Figur) -> Dictionary:
 				for id: String in erg["sperrer"]:
 					finde(id).p = stand[id][0]
 					finde(id).blick = stand[id][1]
-			if alle_weg and not erg["sperrer"].is_empty():
+			if alle_weg and not erg["sperrer"].is_empty() and zum:
+				var w2 := weg_zum(f, hin)
+				if not w2.is_empty():
+					erg["moeglich"] = true
+					erg["pfad"] = PackedVector2Array([f.p]) + w2
+					erg["schritte"] = _schritte_auf(erg["pfad"], f.blick)
+			elif alle_weg and not erg["sperrer"].is_empty():
 				var sim2 := _flucht_sim(f, {})
 				if bool(sim2["fort"]):
 					erg["moeglich"] = true
@@ -2342,7 +2390,7 @@ func flucht_gehen(x: RefCounted, plan: Dictionary, von: int, bis: int, letzter: 
 		for i in range(von, bis):
 			f.p = schritte[i]["p"]
 			f.blick = schritte[i]["b"]
-			_log(String(schritte[i]["h"]) if letzter else "gehen", f)
+			_log(String(schritte[i]["h"]) if letzter else "rennen", f)     # (5a) bis zum letzten Freischlag oder zum Platz: gerannt
 		if letzter and bool(plan["moeglich"]):
 			f.fort = true
 			_log("fort", f)

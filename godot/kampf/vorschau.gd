@@ -457,7 +457,7 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var zeilen: Array = []
 	if String(plan.get("name", "")) != "":
 		zeilen.append([String(plan["name"]), GOLD])
-	if bool(r.get("flucht", false)):
+	if bool(r.get("flucht", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien
 		zeilen.append(["%d %%" % int(r.get("chance", 0)), GOLD])
 	if not reicht():
 		zeilen.append([kb.text("vorschau.reicht_nicht"), GOLD_MATT])

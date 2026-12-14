@@ -4,6 +4,8 @@
 # OHNE_LINIEN=1: ohne Linien. Aufruf im Ordner godot wie film_weg_raum.gd, Skript res://tests/film_durchbruch_5a.gd
 extends SceneTree
 
+const Kerbe = preload("res://regeln/kerbe.gd")
+const Arena = preload("res://regeln/arena.gd")
 const Probe = preload("res://kampf/probe.gd")
 const Signatur = preload("res://kampf/signatur.gd")
 const Ebene = preload("res://regeln/ebene.gd")
@@ -122,7 +124,10 @@ func _lauf() -> void:
 	for f: Variant in e.figuren:
 		print("FILMDB nach sync %s p %s blick %.2f kapsel %s" % [f.id, f.p, f.blick, Ebene.kapsel(f)])
 	print("FILMDB weg_hinaus ", e.weg_hinaus(e.finde(held.id)))
-	var plan: Dictionary = m.flucht_vorschau(held)
+	# BEFREIEN=x,y: statt zu fliehen tippt der Held diesen Platz (Befreien, Chef 14.12., 14:20)
+	var bf := OS.get_environment("BEFREIEN").split(",")
+	var hin := Vector2(float(bf[0]), float(bf[1])) if bf.size() == 2 else Vector2.INF
+	var plan: Dictionary = m.flucht_vorschau(held) if hin == Vector2.INF else m.befreien_vorschau(held, hin)
 	print("FILMDB Plan frei %s, möglich %s, Sperrer %s, Chance %d, Freischläger %s" % [plan["frei"], plan["moeglich"], plan["sperrer"], int(plan["chance"]), plan["schlaeger"]])
 	schild.text = "Durchbruch %d %%" % int(plan["chance"])
 	if linien:
@@ -143,10 +148,13 @@ func _lauf() -> void:
 				kf.go_on()
 			elif m.current() == held and not geflohen:
 				geflohen = true
-				print("FILMDB Held flieht")
-				kf.order(["flee"])
+				print("FILMDB Held flieht" if hin == Vector2.INF else "FILMDB Held befreit sich")
+				if hin == Vector2.INF:
+					kf.order(["flee"])
+				else:
+					kf.order(["KERBE", {"tun": Kerbe.WARTEN, "hin": hin}])
 			else:
 				kf.order(["wait"])
 	await _warte(float(OS.get_environment("NACHLAUF")) if OS.get_environment("NACHLAUF") != "" else 4.0)     # der Held läuft hinaus
-	print("FILMDB Ende %s, freigeschlagen %s" % [m.outcome, m.freigeschlagen.keys()])
+	print("FILMDB Ende %s, freigeschlagen %s, Held bei %s" % [m.outcome, m.freigeschlagen.keys(), Arena.punkt(m, held)])
 	quit(0)

@@ -1828,6 +1828,13 @@ func flucht_vorschau(f: Fighter) -> Dictionary:
 	return plan
 
 
+## (5a) Vorschau des Befreiens zum Platz [hin]: Plan und Chance, ohne zu würfeln
+func befreien_vorschau(f: Fighter, hin: Vector2) -> Dictionary:
+	var plan: Dictionary = _ebene().durchbruch_plan(f, hin, false)
+	plan["chance"] = durchbruch_chance(f, plan) if not bool(plan["frei"]) else 100
+	return plan
+
+
 ## (5a) Flucht von [f] auf dem Weg der Ebene: freier Weg (Held: Fluchtprobe vorher, Regelseite Frage 3) oder Durchbruch (Probe
 ## durchbruch_chance; die Sperrer schlagen vorher frei, auch beim Scheitern, wenn arena.durchbruch.freischlag_beim_scheitern), dann
 ## unterwegs der Freischlag jedes Feinds, in dessen Reichweite er kommt (Chef 13.12., 16:39, beide Seiten), einmal je Flucht. Gibt true,
@@ -1836,13 +1843,31 @@ var freigeschlagen := {}
 func _flucht_mit_weg(f: Fighter) -> bool:
 	freigeschlagen = {}
 	var plan: Dictionary = _ebene().flucht_plan(f, true)
-	var D: Dictionary = Arena.w().get("durchbruch", {})
 	if not bool(plan["moeglich"]):
 		return false
 	if bool(plan["frei"]):
 		if f.side == "PARTY" and dice.next_int(0, 100) >= flucht_chance(f):
 			return false
-	else:
+		return _durchbruch_gehen(f, plan, true)
+	return _durchbruch_gehen(f, plan, true, true)
+
+
+## (5a) Befreien (Chef 14.12., 14:20: „wenn ich umzingelt bin und in der 2D-Ansicht auf einen freien Platz drücke … dann versucht er da
+## hinzukommen, also bricht er durch“): Durchbruch zum Platz [hin] nach derselben Rechnung wie die Flucht; gelingt er, steht [f] dort und
+## bleibt im Kampf. Gibt true, wenn er dort steht
+func befreien(f: Fighter, hin: Vector2) -> bool:
+	freigeschlagen = {}
+	var plan: Dictionary = _ebene().durchbruch_plan(f, hin, true)
+	if not bool(plan["moeglich"]) or bool(plan["frei"]):
+		return false
+	return _durchbruch_gehen(f, plan, false, true)
+
+
+## (5a) die Probe des Durchbruchs ([probe]) mit den Freischlägen der Sperrer, dann der Weg mit den Freischlägen unterwegs;
+## [flucht]: am Ende hinaus (fort), sonst steht er am Ziel des Wegs
+func _durchbruch_gehen(f: Fighter, plan: Dictionary, flucht: bool, probe := false) -> bool:
+	var D: Dictionary = Arena.w().get("durchbruch", {})
+	if probe:
 		var gelingt: bool = dice.next_int(0, 100) < durchbruch_chance(f, plan)
 		if gelingt or bool(D.get("freischlag_beim_scheitern", true)):
 			for s0: Dictionary in plan["schlaeger"]:
@@ -1866,7 +1891,10 @@ func _flucht_mit_weg(f: Fighter) -> bool:
 		_freischlag(s, f)
 		if not f.standing() or outcome != "ONGOING":
 			return false
-	return _ebene().flucht_gehen(f, plan, i0, -1, true)
+	if flucht:
+		return _ebene().flucht_gehen(f, plan, i0, -1, true)
+	_ebene().flucht_gehen(f, plan, i0, -1, false)
+	return f.standing()
 
 
 ## (5a) Freischlag von [s] auf [f]: ein Schlag ohne Kerben, nie kritisch (wie eine Antwort), Schaden mal freischlag_faktor; die Ausgänge
