@@ -1,6 +1,6 @@
 # (5a) Durchbruch statt Sperre und Freischlag beim Vorbeifliehen (PROJEKTPLAN 2.3 (5a); docs/regeln/raum-flucht.md R3; Chef 13.12.,
 # 22:05/22:08 „Durchbruch statt Sperre“, 16:39 Freischlag „für beide Seiten“; 14.12., 07:24 „Eine Regel für alle“; Held flieht mit Weg:
-# Regelseite Frage 3, Chef 08.12., 10:20). Zahlen aus werte.json arena „durchbruch“ (Vorschlag, vom Chef noch nicht gebilligt).
+# Regelseite Frage 3, Chef 08.12., 10:20). Zahlen aus werte.json arena „durchbruch“ (Chef 14.12., 13:53–13:55 gebilligt).
 #  1. Ebene: eingekreist → kein freier Weg, Durchbruch möglich, Sperrer am Weg, Stoßplätze neben dem Weg, Schritte bis hinaus; der
 #     Plan verändert nichts (Punkte, Würfel der Ebene). Freier Weg: wer am Weg steht, schlägt frei, wer weit weg steht, nicht.
 #  2. Chance von Hand nachgerechnet (Probe + Größe je Verdopplung − je weiterem Sperrer, begrenzt) = mars.gd durchbruch_chance =
@@ -8,9 +8,9 @@
 #  3. Ausführung: über viele Würfe gelingt der Durchbruch genau, wenn der Wurf unter der Chance liegt; gelungen: Held hinaus, FLED,
 #     Sperrer beiseite; misslungen: Held bleibt; jeder Sperrer schlägt genau einmal frei (auch beim Scheitern), mit Wurf.
 #  4. Gegner eingekreist: Durchbruch nach derselben Regel, der Held schlägt frei.
-#  5. Kein Platz zum Beiseitestoßen: kein Durchbruch, Chance 0.
-# Gegenprobe: DURCHBRUCH_GEGENPROBE=1 rechnet die Soll-Chance um 50 höher und lässt die Sperrer nicht frei schlagen (Regel gebrochen):
-# der Test muss rot sein.
+#  5. Kein Platz zum Beiseitestoßen: kein Durchbruch, Chance 0, schnelle Sperrer setzen laut Vorschau nach.
+# Gegenprobe: DURCHBRUCH_GEGENPROBE=1 verschiebt die Sollwerte (Chance +50, Sperrer schlagen nicht, Platz da) und zeigt so, dass
+# die Prüfungen ansprechen; sie bricht nicht den Code. Der Test muss dann rot sein.
 # Run: godot --headless --path godot -s res://tests/durchbruch_5a.gd   (Exit 0 = alles gut)
 extends SceneTree
 
@@ -170,7 +170,7 @@ func _ebene_vorbei() -> void:
 
 
 ## Chance von Hand: proben basis + je_punkt × (Kraft − gegner_grundwert) + je_stufe × (Stufe − Stufe Wolf) + je_verdopplung ×
-## log2(Fläche Held / Fläche Wolf), schwerster Sperrer, − je_weiterer_sperrer × (n − 1), begrenzt
+## log2(Fläche Held / Fläche Wolf), schwerster Sperrer, − je_weiterer_sperrer × (n − 1), erst die Summe begrenzt
 func _chance_und_vorschau() -> void:
 	var h := _figur("hero", Vector2i(Mars.FRONT, 0))
 	var m := _kampf([h], ["wolf", "wolf", "wolf"], ecke(), 7, ecke_blicke())
@@ -184,10 +184,11 @@ func _chance_und_vorschau() -> void:
 	var n := 0
 	for id: String in fv["sperrer"]:
 		var g = m.by_id(id)
-		var fl: Array = fv["flaeche"][id]
+		# Fläche selbst gemessen, an den Plätzen vor dem Durchbruch (nicht aus dem Plan)
+		var fl := [e.sichtflaeche_frei(e.finde(id), e.finde(h.id)), e.sichtflaeche_frei(e.finde(h.id), e.finde(id))]
 		var c := float(P["basis"]) + float(P["je_punkt"]) * (6.0 - float(P["gegner_grundwert"])) + float(P["je_stufe"]) * float(2 - int(g.b.get("stufe", 1)))
 		c += float(D["je_verdopplung"]) * log(float(fl[0]) / float(fl[1])) / log(2.0)
-		schwer = minf(schwer, clampf(c, float(P["min"]), float(P["max"])))
+		schwer = minf(schwer, c)     # begrenzt wird erst die Summe
 		n += 1
 	var soll := roundi(clampf(schwer - float(D["je_weiterer_sperrer"]) * (n - 1), float(P["min"]), float(P["max"]))) + (50 if gegenprobe else 0)
 	m.gk.zug_beginnen(h)
@@ -259,11 +260,12 @@ func _gegner() -> void:
 			fort += 1
 		if i == 0:
 			print("  Gegner: frei %s, möglich %s, Sperrer %s, Chance %d, Zeilen %s" % [fv["frei"], fv["moeglich"], fv["sperrer"], int(fv["chance"]), log.map(func(ev: Dictionary) -> String: return "%s>%s %s" % [ev.get("actor"), ev.get("target"), ev.get("cue")])])
-		if not bool(fv["frei"]) and log.any(func(ev: Dictionary) -> bool: return ev.get("target") == g.id and ev.get("actor") in fv["sperrer"]):
+		var einmal := [h.id, s.id].all(func(id: String) -> bool: return log.filter(func(ev: Dictionary) -> bool: return ev.get("target") == g.id and ev.get("actor") == id and ev.get("roll") != null).size() <= 1)
+		if not bool(fv["frei"]) and einmal and log.any(func(ev: Dictionary) -> bool: return ev.get("target") == g.id and ev.get("actor") in fv["sperrer"]):
 			held_schlug += 1
 	Ebene.orte().erase(ORT + "_gang")
 	ok("Gegner bricht durch", fort > 0 and fort < faelle and held_schlug == (0 if gegenprobe else faelle),
-		"eingekreister Wolf: %d von %d Mal durchgebrochen, die Sperrer schlugen in %d Fällen frei" % [fort, faelle, held_schlug])
+		"eingekreister Wolf: %d von %d Mal durchgebrochen, die Sperrer schlugen in %d Fällen frei, jeder höchstens einmal" % [fort, faelle, held_schlug])
 
 
 ## stoss_weit_m 0 (in den Daten zur Probe): kein Platz zum Beiseitestoßen, kein Durchbruch, Chance 0
@@ -274,5 +276,9 @@ func _kein_platz() -> void:
 	var h := _figur("hero", Vector2i(Mars.FRONT, 0))
 	var m := _kampf([h], ["wolf", "wolf", "wolf"], ecke(), 7, ecke_blicke())
 	var fv: Dictionary = m.flucht_vorschau(h)
+	m.gk.zug_beginnen(h)
+	var r: Dictionary = m.gk.rechnung(h, {"tun": Kerbe.FLIEHEN})
 	D["stoss_weit_m"] = alt
-	ok("Kein Platz", not bool(fv["moeglich"]) and int(fv["chance"]) == 0, "ohne Platz zum Beiseitestoßen: möglich %s, Chance %d" % [fv["moeglich"], int(fv["chance"])])
+	var schnell := (fv["sperrer"] as Array).filter(func(id: String) -> bool: return String(m.by_id(id).gl.get("tempo", "")) == "schnell")
+	var setzt := schnell.all(func(id: String) -> bool: return id in r["nachsetzen"])
+	ok("Kein Platz", not bool(fv["moeglich"]) and int(fv["chance"]) == 0 and setzt, "ohne Platz zum Beiseitestoßen: möglich %s, Chance %d, schnelle Sperrer %s setzen laut Vorschau nach %s" % [fv["moeglich"], int(fv["chance"]), schnell, setzt])

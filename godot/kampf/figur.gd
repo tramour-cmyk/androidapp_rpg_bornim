@@ -1785,6 +1785,17 @@ func flee_off(away: Vector3) -> void:
 
 
 const FLUCHT_AUS_M := 9.0     # so weit hinter dem Ausgang läuft er weiter, dann ist er fort (wie bisher 9 m)
+
+
+## (5a) wer ohne Rennen den Fluchtweg der Ebene gegangen ist (ebene_spielen, [ms] lang): danach in der letzten Richtung [aus] weiter
+## aus dem Bild (wie flee_off), dann fort
+func flucht_hinaus_nach(ms: int, aus: Vector3) -> void:
+	announce(null)
+	flieht = true
+	var r := Vector3(aus.x, 0.0, aus.z).normalized() if Vector2(aus.x, aus.z).length() > FLUCHT_ECKE_M else Vector3(0.0, 0.0, -1.0)
+	get_tree().create_timer(maxf(ms, 0) / 1000.0).timeout.connect(func() -> void:
+		glide_to(position + r * FLUCHT_AUS_M)
+		get_tree().create_timer(3.0).timeout.connect(func() -> void: visible = false))
 const FLUCHT_ECKE_M := 0.05     # Rechengenauigkeit: kürzere Stücke zählen nicht
 func _flucht_laufen(pfad: Array) -> void:
 	var pts: Array[Vector3] = [position]

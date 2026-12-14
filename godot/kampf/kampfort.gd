@@ -1983,7 +1983,11 @@ func _play_say(e: Dictionary) -> void:
 	elif e.cue == "CIRCLE" and actor != null:
 		figures[actor].howl()
 	elif e.cue == "HELD_FLIEHT" and target != null and figures.has(target) and not figures[target].weg.has("Rennen") and not (flucht_schritte.get(target, []) as Array).is_empty():
-		busy_ms = maxi(busy_ms, figures[target].ebene_spielen(flucht_schritte[target], null))     # (5a) der Held geht den Weg der Ebene hinaus
+		var fs: Array = flucht_schritte[target]     # (5a) der Held geht den Weg der Ebene hinaus, dann weiter aus dem Bild
+		var gang_ms: int = figures[target].ebene_spielen(fs, null)
+		var p_vor: Vector2 = fs[-2]["p"] if fs.size() > 1 else Vector2(Arena.punkt(mars, figures[target].fighter))
+		figures[target].flucht_hinaus_nach(gang_ms, ebene_welt(fs[-1]["p"]) - ebene_welt(p_vor))
+		busy_ms = maxi(busy_ms, gang_ms)
 	elif (e.cue == "FOE_FLEES" or e.cue == "HELD_FLIEHT") and target != null and figures.has(target):     # 399.2a: die Jungwölfe laufen nach hinten davon
 		figures[target].flee_off(-facing(true))
 	var lands := int(lunge_ms * 0.42)

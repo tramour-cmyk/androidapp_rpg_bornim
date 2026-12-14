@@ -686,11 +686,12 @@ func _grundwert(f: Fighter, name: String) -> float:
 
 
 ## Chance in Prozent: [f] mit [wert] gegen [g] mit [gegen] (leer: gegner_grundwert), Stufe dazu
-func _probe_chance(f: Fighter, wert: String, g: Fighter, gegen: String, bonus := 0.0) -> float:
+## [begrenzt] false: ohne die Grenzen min/max (der Durchbruch begrenzt erst die Summe)
+func _probe_chance(f: Fighter, wert: String, g: Fighter, gegen: String, bonus := 0.0, begrenzt := true) -> float:
 	var P := _proben()
 	var c := float(P.get("basis", 50)) + float(P.get("je_punkt", 5)) * (_grundwert(f, wert) - _grundwert(g, gegen)) \
 			+ float(P.get("je_stufe", 5)) * float(int(f.b.get("stufe", 1)) - int(g.b.get("stufe", 1))) + bonus
-	return clampf(c, float(P.get("min", 5)), float(P.get("max", 95)))
+	return clampf(c, float(P.get("min", 5)), float(P.get("max", 95))) if begrenzt else c
 
 
 func _probe(f: Fighter, wert: String, g: Fighter, gegen: String, bonus := 0.0) -> bool:
@@ -1811,7 +1812,7 @@ func durchbruch_chance(f: Fighter, plan: Dictionary) -> int:
 		n += 1
 		var fl: Array = plan["flaeche"].get(id, [1.0, 1.0])
 		var groesse := float(D.get("je_verdopplung", 0.0)) * log(maxf(float(fl[0]), 0.001) / maxf(float(fl[1]), 0.001)) / log(2.0)
-		schwer = minf(schwer, _probe_chance(f, gw, s, gw, groesse))
+		schwer = minf(schwer, _probe_chance(f, gw, s, gw, groesse, false))
 	if n == 0:
 		return 0
 	var c := schwer - float(D.get("je_weiterer_sperrer", 0.0)) * float(n - 1)
@@ -1876,7 +1877,7 @@ func _freischlag(s: Fighter, f: Fighter) -> void:
 	freigeschlagen[s.id] = true
 	var faktor := float(Arena.w().get("durchbruch", {}).get("freischlag_faktor", 1.0))
 	if s.side == "PARTY":
-		if gk.aktion_fern(s) == "":
+		if String(gk._waffe(s).get("art", "")) != "fern":     # mit Nahwaffe (ein Zauber wie Funkenpfeil zählt nicht)
 			gk.held_schlag(s, f, gk.WAFFE, 0.0, faktor, true)
 	else:
 		gk.auf_held(s, f, faktor)

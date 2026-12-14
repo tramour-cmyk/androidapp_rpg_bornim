@@ -2161,6 +2161,8 @@ func _flucht_plan_in(f: Figur) -> Dictionary:
 	for x: Figur in figuren:
 		stand[x.id] = [x.p, x.blick, x.fort]
 	var feinde := figuren.filter(func(x: Figur) -> bool: return x.seite != f.seite and not x.fort)
+	for x: Figur in feinde:     # Fläche von vorn, wie sie vor dem Durchbruch dastehen (vor jedem Beiseitedrücken)
+		erg["flaeche"][x.id] = [sichtflaeche_frei(x, f), sichtflaeche_frei(f, x)]
 	var sim := _flucht_sim(f, stand)
 	if bool(sim["fort"]):
 		erg["frei"] = true
@@ -2209,9 +2211,6 @@ func _flucht_plan_in(f: Figur) -> Dictionary:
 					erg["schritte"] = sim2["schritte"]
 	if bool(erg["moeglich"]):
 		_schlaeger(f, erg)
-	for x: Figur in feinde:
-		var t := finde(x.id)
-		erg["flaeche"][x.id] = [sichtflaeche_frei(t, f), sichtflaeche_frei(f, t)]
 	for x: Figur in figuren:
 		if stand.has(x.id):
 			x.p = stand[x.id][0]
@@ -2287,9 +2286,11 @@ static func _reihen(ids: Array) -> Array:
 ## solchen Schritt; Sperrer am Anfang (i 0). Prüft auch den Startplatz
 func _schlaeger(f: Figur, erg: Dictionary) -> void:
 	var schon := {}
-	for id: String in erg["sperrer"]:
-		erg["schlaeger"].append({"id": id, "i": 0})
+	for id: String in erg["sperrer"]:     # Sperrer schlagen frei, wenn sie einen Nahangriff haben (wie jeder Freischlag)
 		schon[id] = true
+		var s := finde(id)
+		if s != null and not bester(s).is_empty():
+			erg["schlaeger"].append({"id": id, "i": 0})
 	var orte: Array = [{"p": f.p, "b": f.blick}] + Array(erg["schritte"])
 	for i in orte.size():
 		f.p = orte[i]["p"]
