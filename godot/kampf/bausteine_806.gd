@@ -77,6 +77,17 @@ func _beginne() -> void:
 		schritte.append(["3D in 75 % Auflösung", func() -> void: vp.scaling_3d_scale = aufl, func() -> void: vp.scaling_3d_scale = aufl * 0.75])
 	if kf.get("_kulisse") != null: wald.append(kf._kulisse)     # Prüfer 13.12.: die fernen Bäume als Bild gehören zu den Bäumen
 	if not wald.is_empty(): schritte.append(["ohne Bäume und Boden", sicht.bind(wald, true), sicht.bind(wald, false)])
+	# Siegmund 14.12.: Bilder von Höhle und Bäumen mit Mipmaps (kampfort.gd mit_mipmaps); hier zum Vergleich ohne wie bis Build 326
+	# nur in der Höhle (Chef 19:46: Halle), sonst dauerte die Messung im Wald über die Minute von tests/bausteine_806.gd
+	var hoehle: bool = kf.ort == "hoehle"
+	var mips: Array = kf.mip_tausch if hoehle else []
+	if not mips.is_empty():
+		var mip := func(an: bool) -> void:
+			for e: Array in mips:
+				if is_instance_valid(e[0]): (e[0] as ShaderMaterial).set_shader_parameter("tex", e[2] if an else e[1])
+		schritte.append(["Bilder ohne Mipmaps (wie 326)", mip.bind(true), mip.bind(false)])
+	var lampen: Array = wald.filter(func(c: Node) -> bool: return c is OmniLight3D) if hoehle else []
+	if not lampen.is_empty(): schritte.append(["ohne Lampen der Höhle", sicht.bind(lampen, true), sicht.bind(lampen, false)])
 	# 806 (278.19: ohne Schatten −27 ms, ohne Bäume und Boden −42 ms): beide Hebel aufgeteilt
 	var baeume: Array = wald.filter(func(c): return not (c is MeshInstance3D and (c as MeshInstance3D).mesh is PlaneMesh))
 	var boden: Array = wald.filter(func(c): return c is MeshInstance3D and (c as MeshInstance3D).mesh is PlaneMesh)
