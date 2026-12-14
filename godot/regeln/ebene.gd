@@ -2405,15 +2405,38 @@ func flucht_gehen(x: RefCounted, plan: Dictionary, von: int, bis: int, letzter: 
 				if not id in plan["gestossen"]:
 					_durch_stoss(finde(id), plan["stoss"][id], f.id, bis - von)
 					plan["gestossen"].append(id)
-			# (5a, Chef 14.12., 14:57 „warum dreht sich dann der Wolf … nicht wieder zum Held?“): die Gestoßenen drehen sich zu ihm
-			if not letzter:
+			# (5a, Chef 14.12., 14:57 „warum dreht sich dann der Wolf … nicht wieder zum Held?“): die Gestoßenen drehen sich zu ihm,
+			# auch dem Fliehenden nach (zu seinem letzten Punkt)
+			if true:
 				for id: String in plan["gestossen"]:
 					var s := finde(id)
 					if s == null:
 						continue
 					var b := (f.p - s.p).angle() if f.p.distance_to(s.p) > GLEICH else s.blick
-					if absf(angle_difference(s.blick, b)) > GLEICH and stellung_frei(s, s.p, b):
+					if absf(angle_difference(s.blick, b)) <= GLEICH:
+						continue
+					if stellung_frei(s, s.p, b):
 						s.blick = b
+						_log("drehen", s)
+						continue
+					# reicht der Platz zum Drehen nicht (lange Figur neben dem Weg), tritt er dabei so wenig wie nötig beiseite,
+					# höchstens durchbruch.zurueckdrehen_tritt_m; ohne freien Platz bleibt er, wie er steht
+					var q := _dreh_tritt(s, f.p)
+					if q.size() == 2:
+						s.p = q[0]
+						s.blick = q[1]
+						_log("seitschritt", s)
+						continue
+					# auch dafür kein Platz (Baum, Wand): so weit zu ihm, wie es frei bleibt
+					var bt := s.blick
+					for n in range(1, 9):
+						var bn := lerp_angle(s.blick, b, n / 8.0)
+						var kn := kapsel_bei(s, s.p, bn)
+						if not (frei_fuer(s, kn) and im_rand(kn)):
+							break
+						bt = bn
+					if absf(angle_difference(s.blick, bt)) > GLEICH:
+						s.blick = bt
 						_log("drehen", s)
 		if letzter and bool(plan["moeglich"]):
 			f.fort = true
@@ -2433,3 +2456,18 @@ func _durch_stoss(s: Figur, st: Array, von: String, n: int) -> void:
 	_log("gestossen", s)
 	if fall == "kampf" and wege.has(s.id) and not (wege[s.id] as Array).is_empty():
 		(wege[s.id] as Array)[-1]["warte"] = [von, n]
+
+
+## (5a) nächster Platz höchstens durchbruch.zurueckdrehen_tritt_m neben [s], an dem er zu [ziel] blickt und den er frei erreicht;
+## [Punkt, Blick], leer: keiner
+func _dreh_tritt(s: Figur, ziel: Vector2) -> Array:
+	var weit := float(W().get("durchbruch", {}).get("zurueckdrehen_tritt_m", 0.0))
+	for ring in range(1, int(weit / PLATZ_RING_M) + 1):
+		for i in PLATZ_RICHTUNGEN:
+			var q := s.p + Vector2.from_angle(TAU * i / float(PLATZ_RICHTUNGEN)) * (ring * PLATZ_RING_M)
+			if q.distance_to(ziel) <= GLEICH:
+				continue
+			var b := (ziel - q).angle()
+			if stellung_frei(s, q, b):
+				return [q, b]
+	return []

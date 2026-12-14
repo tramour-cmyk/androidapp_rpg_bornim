@@ -120,6 +120,12 @@ func _lauf() -> void:
 		var wp: Vector3 = kf.ebene_welt(q)
 		fig.snap_to(Vector3(wp.x, fig.position.y, wp.z))
 		fig.home = fig.position
+		# von Hand gestellt: auch der Rumpf zum Blick der Ebene (sonst stand er, wie ihn die Aufstellung gedreht hatte, Chef 14.12., 14:57)
+		if fig.tween != null and fig.tween.is_running():     # die Drehung der Aufstellung endet hier
+			fig.tween.kill()
+		fig.gang = ""
+		fig.rotation.y = kf.ebene_yaw(fe.blick)
+		fig.ebene_blick = fig.rotation.y
 	e._sync()
 	for f: Variant in e.figuren:
 		print("FILMDB nach sync %s p %s blick %.2f kapsel %s" % [f.id, f.p, f.blick, Ebene.kapsel(f)])

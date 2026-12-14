@@ -1432,6 +1432,10 @@ func _schnaufen(wie_sehr: float) -> void:
 
 ## 438: Ruhe nach Treffer oder Ausweichen nur, wenn es nicht unterwegs ist (sonst glitt es in Stehen weiter)
 func _idle_wenn_frei() -> void:
+	# (5a, Chef 14.12., 14:58 „an einer Schnur … auf Rollschuhen … die Beine bewegt er nicht“): das Ende des Zuckens nach einem
+	# Freischlag stellte den rennenden Fliehenden in die Grundhaltung, der Lauf ging ohne Beine weiter
+	if flieht and tween != null and tween.is_running():
+		return
 	if weg.is_empty() or not lunging():
 		_idle()
 
