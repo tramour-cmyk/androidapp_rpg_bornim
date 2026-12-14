@@ -2039,17 +2039,11 @@ func heran_felder(x: RefCounted, ziel: RefCounted, je: int, hoechstens: int) -> 
 		var pfad := PackedVector2Array([f.p])
 		while not _trifft_zu(f, t) and n < hoechstens:
 			var ab := (wege.get(f.id, []) as Array).size()
-			var vor := f.p
 			heranruecken(f, t, je)
 			for schr: Dictionary in (wege.get(f.id, []) as Array).slice(ab):
 				pfad.append(schr["p"])
 			_zuwenden()
-			# ein Feld zählt nur, wenn er geht: kommt er ohne Schritt heran (Drehen, der Gegner wendet sich zu), kostet das wie im Zug
-			# (kerbe.gd held_zug, _held_nah) keine Kerbe; geht er nicht und kommt nicht heran, kommt er nicht weiter
-			if f.p.distance_to(vor) > 0.001:
-				n += 1
-			elif not _trifft_zu(f, t):
-				break
+			n += 1     # wie im Zug (kerbe.gd held_zug): jedes Feld kostet, auch eins ohne Schritt
 		aus = [n, _trifft_zu(f, t), pfad]
 	rng.state = st
 	wege = w
