@@ -283,17 +283,23 @@ func _bestaetigen() -> void:
 		kb.vs.bestaetigen(h)     # Gegenprobe: der Knopf löst gleich aus
 	ok("Knopf ohne Vorschau", ort.befehle.size() - n0 == 0 and kb.vs.steht() and kb.vs.marke == "g0", "neue Befehle %d (Soll 0), Vorschau auf %s" % [ort.befehle.size() - n0, kb.vs.marke])
 	kb.vs.leeren()
-	# reicht nicht: zu weit (mehr Felder als freie plus Kerben); weder zweiter Tipp noch Knopf lösen aus
+	# 322.6 (Chef 14.12., 15:44 „laufen, soweit ich kann“; 15:49 „ich klicke dahin, dass dann meine Figur auch dahin läuft“; vorher
+	# Auftrag (6) Fassung 10: zu weit = gesperrt): zu weit geht er so weit er kann, die Vorschau kürzt den Weg und lässt bestätigen
 	var weit := {"tun": Kerbe.WARTEN, "hin": Vector2(6.0, 4.0)}
-	n0 = ort.befehle.size()
 	kb.vs.tipp(h, weit, "platz")
+	var gekuerzt: bool = kb.vs.reicht() and bool(kb.vs.r.get("gekuerzt", false))
+	kb.vs.leeren()
+	# reicht nicht: kein Weg (außerhalb des Rands); weder zweiter Tipp noch Knopf lösen aus
+	var aussen := {"tun": Kerbe.WARTEN, "hin": Vector2(30.0, 0.0)}
+	n0 = ort.befehle.size()
+	kb.vs.tipp(h, aussen, "platz")
 	var reicht: bool = kb.vs.reicht()
 	if gegenprobe:
 		kb.vs.r["reicht"] = true     # Gegenprobe: ohne Sperre
-	kb.vs.tipp(h, weit, "platz")
-	kb.vs.tipp(h, weit, "platz")
+	kb.vs.tipp(h, aussen, "platz")
+	kb.vs.tipp(h, aussen, "platz")
 	kb.vs.knopf(h, [])
-	ok("Reicht nicht gesperrt", not reicht and ort.befehle.size() - n0 == 0, "reicht %s (Soll nein), neue Befehle %d (Soll 0)" % [reicht, ort.befehle.size() - n0])
+	ok("Reicht nicht gesperrt", gekuerzt != gegenprobe and not reicht and ort.befehle.size() - n0 == 0, "zu weit: gekürzt und bestätigbar %s (Soll ja); ohne Weg: reicht %s (Soll nein), neue Befehle %d (Soll 0)" % [gekuerzt, reicht, ort.befehle.size() - n0])
 
 
 ## 3: Warnung „nur per Durchbruch“ genau dort, wo vom Geisterplatz kein Weg hinaus führt
