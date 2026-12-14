@@ -1321,6 +1321,115 @@ func _pivot_range(p: Vector2, z: float, k: float, lo: Vector2, hi: Vector2, only
 	return [mn, mx]
 
 
+## Kampfkamera nah und weit (Thread Martin; Chef 14.12., 13:50: „die Kamera einfach deutlich näher ranzoomen … will die Action
+## sehen. Und wenn ich dran bin, kann die Kamera ruhig weiter weggehen … Überblick … dafür hätte ich ja eigentlich meine 2D-Planung“):
+## jede Meldung mit Handelndem stellt den Blick auf Handelnden und Ziel (nah); ist der Spieler dran (_done), fährt sie weit. Die Nahlinse
+## liegt als letzter Faktor über Schlagzoom (_hit_camera) und Randrückzug (_rand_kamera): die rechnen weiter gegen die Grundstellung,
+## vor ihnen nimmt _fokus_zuruecknehmen die Nahlinse des letzten Bilds zurück. Zahlen: daten/kampfkamera.json; KAMPFKAMERA=aus schaltet ab.
+var fokus: Array = []     # Kennungen, auf die die Kamera heranfährt; leer = weit
+var fokus_z := 1.0     # jetziger Zoom der Nahlinse über der Grundstellung (1 = weit)
+var fokus_c := Vector2.INF     # Punkt der Nahebene, der jetzt in der Mitte der Szene steht
+var _fokus_roh: Array = []     # [Größe, Versatz] vor der Nahlinse, [Größe, Versatz] danach
+static var _kk: Variant = null
+
+
+static func kamera_daten() -> Dictionary:
+	if _kk == null:
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfkamera.json"))
+		_kk = j if j is Dictionary else {}
+	var d: Dictionary = (_kk as Dictionary).duplicate(true)
+	if OS.get_environment("KAMPFKAMERA") == "aus":
+		d["an"] = false
+	return d
+
+
+func _fokus_setzen(e: Dictionary) -> void:
+	var ids: Array = []
+	for id: Variant in [e.get("actor"), e.get("target")]:
+		if id != null and figures.has(id) and not ids.has(id):
+			ids.append(id)
+	if not ids.is_empty():
+		fokus = ids
+
+
+## die Linse des letzten Bilds ohne Nahlinse (nur wenn seitdem niemand sonst die Linse gesetzt hat, etwa _fit_camera)
+func _fokus_zuruecknehmen() -> void:
+	if _fokus_roh.is_empty() or cam == null:
+		return
+	if is_equal_approx(cam.size, float(_fokus_roh[2])) and cam.frustum_offset.is_equal_approx(_fokus_roh[3]):
+		cam.size = _fokus_roh[0]
+		cam.frustum_offset = _fokus_roh[1]
+	_fokus_roh = []
+
+
+## Ziel der Nahlinse: [Zoom, Mitte auf der Nahebene], aus den Körpern (Kapseln mit Dicke), Köpfen und Waffen der Figuren im Fokus
+func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	for id: Variant in fokus:
+		var fig = figures.get(id)
+		if fig == null or not fig.visible:
+			continue
+		var qs: Array = [_near_of(fig.position), _near_of(fig.head())]
+		for kp: Array in fig.kapseln():
+			for e: Vector3 in [kp[0], kp[1]]:
+				var ne := _near_of(e)
+				var rr: float = float(kp[2]) * cam.near / maxf(-(e - cam.position).z, 0.01)
+				qs.append(ne - Vector2(rr, rr))
+				qs.append(ne + Vector2(rr, rr))
+		for w: Vector3 in fig.waffen_punkte():
+			qs.append(_near_of(w))
+		for q: Vector2 in qs:
+			mn = mn.min(q)
+			mx = mx.max(q)
+	if mn.x == INF:
+		return [1.0, sc]
+	var vs := get_viewport().get_visible_rect().size
+	var per := base_size / vs.y
+	var sz := scene_rect().size * per
+	var box := (mx - mn).max(Vector2(0.0001, 0.0001))
+	var z := minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x)
+	z = clampf(z, 1.0, float(d.get("zoom_max", 2.0)))
+	var c := (mn + mx) / 2.0
+	c.y += box.y * float(d.get("mitte_hoch", 0.0))
+	return [z, c]
+
+
+func _fokus_kamera(dt: float) -> void:
+	if cam == null:
+		return
+	var d: Dictionary = kamera_daten()
+	var vs := get_viewport().get_visible_rect().size
+	var per := base_size / vs.y
+	var c0 := scene_rect().size / 2.0
+	var sc := Vector2(base_off.x + (c0.x - vs.x / 2.0) * per, base_off.y - (c0.y - vs.y / 2.0) * per)     # Mitte der Szene, Nahebene
+	if fokus_c == Vector2.INF:
+		fokus_c = sc
+	var ziel: Array = [1.0, sc]
+	var nah: Dictionary = d.get("nah", {})
+	if bool(d.get("an", true)) and not fokus.is_empty() and not verhuellt:
+		ziel = _fokus_ziel(nah, sc)
+	var hin := float(ziel[0]) > fokus_z
+	var tau: float = float(nah.get("hin_s", 0.35) if hin or not fokus.is_empty() else nah.get("zurueck_s", 0.6))
+	var a := 1.0 - exp(-dt / maxf(tau, 0.001))
+	fokus_z = lerpf(fokus_z, float(ziel[0]), a)
+	fokus_c = fokus_c.lerp(ziel[1], a)
+	if fokus.is_empty() and absf(fokus_z - 1.0) < 0.002:
+		fokus_z = 1.0
+		fokus_c = sc
+		return
+	# Nahlinse: Größe base/z, Versatz so, dass fokus_c in der Mitte der Szene steht, im Ausschnitt der Grundstellung (Kulisse gedeckt)
+	var s := base_size / fokus_z
+	var off := fokus_c - (sc - base_off) / fokus_z
+	var asp := vs.x / vs.y
+	var spiel := Vector2((base_size - s) * asp, base_size - s) / 2.0
+	off = off.clamp(base_off - spiel, base_off + spiel)
+	var roh := [cam.size, cam.frustum_offset]
+	cam.size = cam.size / fokus_z
+	cam.frustum_offset = off + (cam.frustum_offset - base_off) / fokus_z
+	_fokus_roh = [roh[0], roh[1], cam.size, cam.frustum_offset]
+
+
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).
 func _near_of(q: Vector3) -> Vector2:
 	var rel := q - cam.position
@@ -1782,8 +1891,10 @@ func _state_now() -> Dictionary:
 func _process(_dt: float) -> void:
 	_ink_licht()
 	clock_ms += _dt * 1000.0
+	_fokus_zuruecknehmen()
 	_hit_camera()
 	_rand_kamera()
+	_fokus_kamera(_dt)
 	_grass_spots()
 	if not _flackern.is_empty():
 		_flackern_jetzt()
@@ -1820,6 +1931,7 @@ func _blicke_setzen(e: Dictionary) -> void:
 var ebene_platz := {}     # 2188.4 Teil 2: Kennung → Platz der Regeln, wie ihn das Bild zuletzt sah (Platztausch)
 var wege_offen := {}     # 2188.4 Teil 2: Kennung → Schritte der Ebene, die das Bild noch spielt
 func _play_say(e: Dictionary) -> void:
+	_fokus_setzen(e)
 	var before: Dictionary = shown.hp
 	if OS.get_environment("DBGPL") != "" and absf(clock_ms / 1000.0 - float(OS.get_environment("DBGPL"))) < 4.0:
 		print("PL %.1f actor %s cue %s text %s places %s" % [clock_ms / 1000.0, e.actor, e.cue, String(e.text).left(50), e.places])
@@ -2559,6 +2671,7 @@ var zuege := 0     # 709: fertige Züge (kampf_ui.panel_passt)
 func _done() -> void:
 	shown.queue = mars.queue()
 	busy = false
+	fokus = []     # Kampfkamera: der Spieler ist dran, die Kamera fährt weit (Überblick)
 	if worker and worker.is_started():
 		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
 	zuege += 1

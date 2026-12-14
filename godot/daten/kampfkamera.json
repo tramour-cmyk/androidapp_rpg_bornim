@@ -1,0 +1,13 @@
+{
+  "_quelle": "Kampfkamera nah und weit (Thread Martin; Chef 14.12., 13:50). Gelesen von kampf/kampfort.gd kamera_daten().",
+  "an": true,
+  "nah": {
+    "_erklaerung": "Bei einer Handlung füllen Handelnder und Ziel (Körper, Kopf, Waffe) höchstens diesen Anteil der Szene; Zoom über der Grundstellung höchstens zoom_max; hin_s/zurueck_s Zeitkonstante in Sekunden; mitte_hoch schiebt die Mitte um diesen Anteil der Höhe nach oben.",
+    "rahmen_hoehe": 0.6,
+    "rahmen_breite": 0.75,
+    "zoom_max": 2.2,
+    "hin_s": 0.3,
+    "zurueck_s": 0.5,
+    "mitte_hoch": 0.0
+  }
+}
