@@ -1865,10 +1865,14 @@ func befreien(f: Fighter, hin: Vector2) -> bool:
 
 ## (5a) die Probe des Durchbruchs ([probe]) mit den Freischlägen der Sperrer, dann der Weg mit den Freischlägen unterwegs;
 ## [flucht]: am Ende hinaus (fort), sonst steht er am Ziel des Wegs
+var letzter_durchbruch := {}
 func _durchbruch_gehen(f: Fighter, plan: Dictionary, flucht: bool, probe := false) -> bool:
 	var D: Dictionary = Arena.w().get("durchbruch", {})
 	if probe:
-		var gelingt: bool = dice.next_int(0, 100) < durchbruch_chance(f, plan)
+		var wurf: int = dice.next_int(0, 100)
+		var ch := durchbruch_chance(f, plan)
+		letzter_durchbruch = {"wurf": wurf, "chance": ch}     # für Prüfung und Anzeige: der Wurf gegen die Chance
+		var gelingt: bool = wurf < ch
 		if gelingt or bool(D.get("freischlag_beim_scheitern", true)):
 			for s0: Dictionary in plan["schlaeger"]:
 				if int(s0["i"]) == 0 and String(s0["id"]) in plan["sperrer"]:

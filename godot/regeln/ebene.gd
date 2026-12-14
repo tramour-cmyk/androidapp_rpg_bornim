@@ -2202,6 +2202,8 @@ func _flucht_plan_in(f: Figur, hin := Vector2.INF) -> Dictionary:
 	var feinde := figuren.filter(func(x: Figur) -> bool: return x.seite != f.seite and not x.fort)
 	for x: Figur in feinde:     # Fläche von vorn, wie sie vor dem Durchbruch dastehen (vor jedem Beiseitedrücken)
 		erg["flaeche"][x.id] = [sichtflaeche_frei(x, f), sichtflaeche_frei(f, x)]
+	if zum and not frei_fuer(f, kapsel_bei(f, hin, f.blick)):     # Befreien nur zu einem freien Platz (steht dort einer, kein Durchbruch)
+		return erg
 	var sim := {"fort": not weg_zum(f, hin).is_empty()} if zum else _flucht_sim(f, stand)
 	if bool(sim["fort"]):
 		erg["frei"] = true

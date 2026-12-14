@@ -618,8 +618,11 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 				r["chance"] = int(bv["chance"])
 				r["sperrer"] = bv["sperrer"]
 				r["freischlag"] = (bv["schlaeger"] as Array).map(func(s0: Dictionary) -> String: return String(s0["id"]))
-				# wer frei schlägt, setzt nicht noch nach (Chef 14.12., 13:54 „Einmal zuschlagen“)
-				r["nachsetzen"] = (r["nachsetzen"] as Array).filter(func(id: String) -> bool: return not id in r["freischlag"])
+				r["stoss"] = bv["stoss"]
+				# wer vorher sicher frei schlägt (die Sperrer, auch beim Scheitern), setzt nicht noch nach (Chef 14.12., 13:54 „Einmal
+				# zuschlagen“); wie bei der Flucht
+				r["vorab"] = r["sperrer"] if bool(Arena.w().get("durchbruch", {}).get("freischlag_beim_scheitern", true)) else []
+				r["nachsetzen"] = (r["nachsetzen"] as Array).filter(func(id: String) -> bool: return not id in r["vorab"])
 		r["pfad"] = pfad
 		if pfad.is_empty():
 			r["kein_weg"] = true
@@ -634,7 +637,8 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 			kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
 			var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"     # wie held_zug: ohne Heranrücken trifft, wer fern wirkt
 			for g: RefCounted in gegner():
-				if g.standing() and (fern or m._ebene().nah(f, g, hin)):
+				var st: Array = (r.get("stoss", {}) as Dictionary).get(g.id, [Vector2.INF])     # (5a) beiseitegedrückt: von dort
+				if g.standing() and (fern or m._ebene().nah(f, g, hin, st[0])):
 					r["ziele"].append(g.id)
 			r["sackgasse"] = m._ebene().sackgasse_von(f, hin)
 	elif zurueck_ > 0:     # R1 über das Daumenmenü: Felder über die freien hinaus kosten je eine Kerbe
@@ -1256,7 +1260,7 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 		kerbe -= int(r["loesen"])
 		_marke(f, M_FREI, M_GESCHLAGEN, int(r["loesen"]))
 		m._say("", f.id, null, 0, null, false, false, "KERBE_LOESEN")
-		var frei_schlaeger: Array = r.get("freischlag", []) if bool(r.get("durchbruch", false)) else []     # (5a) einmal zuschlagen
+		var frei_schlaeger: Array = r.get("vorab", [])     # (5a) einmal zuschlagen: wer als Sperrer frei schlägt, setzt nicht nach
 		_setzt_nach(f, h == WEHR or (h == AUTO and vorschlag_haltung(f) == WEHR), gegner().filter(func(g: RefCounted) -> bool: return ab(g, f) == NAH and not g.id in frei_schlaeger), bool(r.get("durchbruch", false)))
 		if not f.standing() or m.outcome != "ONGOING":
 			return []

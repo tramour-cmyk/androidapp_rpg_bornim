@@ -50,6 +50,7 @@ func _initialize() -> void:
 	_gegner()
 	_kein_platz()
 	_befreien()
+	_befreien_angriff()
 	Ebene.orte().erase(ORT)
 	print("DURCHBRUCH %s: %d gut, %d falsch" % ["gut" if fehler == 0 else "FALSCH", gut, fehler])
 	quit(0 if fehler == 0 else 1)
@@ -315,16 +316,20 @@ func _befreien() -> void:
 		var plan := {"tun": Kerbe.WARTEN, "hin": hin}
 		var r: Dictionary = m.gk.rechnung(h, plan)
 		var bv: Dictionary = m.befreien_vorschau(h, hin)
+		# Nachsetzen wie bei der Flucht: schnelle Nahe ohne die Sperrer (die schlagen vorher frei)
+		var nach_soll: Array = m.gk.gegner().filter(func(g: RefCounted) -> bool: return g.standing() and m.gk.ab(g, h) == Kerbe.NAH and String(g.gl.get("tempo", "")) == "schnell" \
+				and not g.id in bv["sperrer"]).map(func(g: RefCounted) -> String: return g.id)
 		if bool(r.get("durchbruch", false)) and not bool(r["kein_weg"]) and int(r["chance"]) == int(bv["chance"]) and int(r["chance"]) > 0 \
-				and r["sperrer"] == bv["sperrer"] and not (bv["sperrer"] as Array).is_empty():
+				and r["sperrer"] == bv["sperrer"] and not (bv["sperrer"] as Array).is_empty() and r["nachsetzen"] == nach_soll:
 			vorschau_gut += 1
 		var k0 := int(h.gl.kerben)
-		# der erste Wurf des Kampfwürfels nach dem Lösen entscheidet; nachgerechnet mit demselben Würfel
+		# vor dem Durchbruch können schnelle Nahe nachsetzen (Würfel); entschieden hat der Wurf des Durchbruchs gegen die Chance der Vorschau
 		m.dice = Wuerfel.new(900 + i)
-		var w := Wuerfel.new(900 + i)
-		var soll: bool = w.next_int(0, 100) < int(r["chance"]) + (50 if gegenprobe else 0)
+		m.letzter_durchbruch = {}
 		m._take_log()
 		m.gk.held_zug(h, plan)
+		var ld: Dictionary = m.letzter_durchbruch
+		var soll: bool = not ld.is_empty() and int(ld["chance"]) == int(r["chance"]) and int(ld["wurf"]) < int(r["chance"]) + (50 if gegenprobe else 0)
 		var log := m._take_log()
 		var da: bool = Arena.punkt(m, h).distance_to(hin) < EPS
 		if da == soll and m.outcome == "ONGOING" and h.standing():
@@ -342,3 +347,37 @@ func _befreien() -> void:
 	ok("Befreien Vorschau", vorschau_gut == faelle, "in %d von %d Fällen zeigt die Vorschau Durchbruch mit der Chance des Plans" % [vorschau_gut, faelle])
 	ok("Befreien wie gewürfelt", gleich == faelle and da_n > 0 and da_n < faelle, "%d von %d wie die Chance, %d Mal am Platz, immer noch im Kampf" % [gleich, faelle, da_n])
 	ok("Befreien je Sperrer einmal", einmal_n == faelle and kosten_gut == faelle, "jeder Sperrer schlug in %d von %d Fällen genau einmal; Kerben wie Gehen in %d Fällen" % [einmal_n, faelle, kosten_gut])
+
+
+## Befreien mit Angriff: Platz hinter den Wölfen und Hieb auf einen Sperrer; was die Vorschau als erreichbar zeigt, wird nach dem
+## Durchbruch ohne Heranrücken geschlagen (die Vorschau rechnet vom beiseitegedrückten Platz aus)
+func _befreien_angriff() -> void:
+	var hin := ECKE_HELD + Vector2.from_angle(-PI / 4.0) * 4.0
+	var gleich := 0
+	var da_n := 0
+	var faelle := 20
+	for i in faelle:
+		var h := _figur("hero", Vector2i(Mars.FRONT, 0))
+		var m := _kampf([h], ["wolf", "wolf", "wolf"], ecke(), 700 + i, ecke_blicke())
+		m.gk.zug_beginnen(h)
+		h.gl.kerben = 6     # zur Probe genug Kerben für Lösen, Weg und Hieb
+		while (h.gl.marken as Array).size() < 6:
+			h.gl.marken.append(Kerbe.M_FREI)
+		var bv: Dictionary = m.befreien_vorschau(h, hin)
+		var r0: Dictionary = m.gk.rechnung(h, {"tun": Kerbe.WARTEN, "hin": hin})
+		var sp: Array = (r0["ziele"] as Array).filter(func(id: String) -> bool: return id in bv["sperrer"])
+		var ziel := String(sp[0]) if not sp.is_empty() else String((bv["sperrer"] as Array)[0])
+		var plan := {"tun": Kerbe.WAFFE, "hin": hin, "ziel": ziel}
+		var r: Dictionary = m.gk.rechnung(h, plan)
+		var zeigt: bool = ziel in r["ziele"]
+		m.dice = Wuerfel.new(950 + i)
+		m._take_log()
+		m.gk.held_zug(h, plan)
+		var log := m._take_log()
+		var da: bool = Arena.punkt(m, h).distance_to(hin) < EPS
+		var schlug := log.any(func(ev: Dictionary) -> bool: return ev.get("actor") == h.id and ev.get("target") == ziel and ev.get("roll") != null)
+		if da:
+			da_n += 1
+			if schlug == (zeigt != gegenprobe) and Arena.punkt(m, h).distance_to(hin) < EPS:
+				gleich += 1
+	ok("Befreien mit Angriff", da_n > 0 and gleich == da_n, "%d Mal am Platz; Hieb wie die Vorschau zeigt in %d Fällen, ohne Heranrücken" % [da_n, gleich])
