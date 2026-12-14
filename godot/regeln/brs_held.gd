@@ -470,6 +470,16 @@ func ablegen(platz: String):
 	return g
 
 ## Startausruestung der Herkunft (welt „start“) anlegen; zurueck, was keine Grundform ist
+## Umhang ruht (Chef 14.12., 20:24; Sokrates 20:43: die Ansicht muss der Wahrheit entsprechen): was an einem ausgeblendeten Platz
+## (daten/held.json „plaetze_aus“) angelegt ist, wird abgelegt und zurückgegeben; der Aufrufer legt es in den Rucksack
+func ablegen_ausgeblendet() -> Array:
+	var weg := []
+	for p in ausruestung.keys():
+		if not Beute.platz_an(String(p)):
+			if ausruestung[p] is Dictionary: weg.append(ausruestung[p])
+			ausruestung.erase(p)
+	return weg
+
 func ausstatten(neue_uid: Callable = Callable()) -> void:
 	for id in welt().get("start", {}).get(herkunft, []):
 		if daten().get("grundformen", {}).has(id):
