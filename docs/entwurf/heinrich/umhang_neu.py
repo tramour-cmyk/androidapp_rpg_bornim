@@ -13,8 +13,8 @@ import bpy  # noqa: laedt mathutils
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-OBEN, SAUM = 1.585, 0.42        # Kragen und Saum (Saum wie heute)
-WINKEL = 105.0                  # halbe Oeffnung nach vorn: der Umhang reicht hinten herum bis 105 Grad je Seite
+OBEN, SAUM = float(os.environ.get('OBEN', '1.585')), 0.42        # Kragen und Saum (Saum wie heute)
+WINKEL = float(os.environ.get('WINKEL', '105'))                  # halbe Oeffnung nach vorn: der Umhang reicht hinten herum bis 105 Grad je Seite
 LUFT, DICK = 0.022, 0.008       # Abstand der Aussenwand zur Huelle, Dicke des Tuchs
 NY, NT = 52, 45
 KAND = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'clavicle_l', 'clavicle_r', 'upperarm_l', 'upperarm_r', 'thigh_l', 'thigh_r']
@@ -134,6 +134,9 @@ def bau(d, alt, neu, art, bew):
     v0, n0 = F.haut(p0, N=F.N)
     # ---- Form im Stehen: je Hoehe die Huelle von Rumpf und Armen, nach unten nie enger, vorn offen
     ys = np.linspace(OBEN, SAUM, NY); th = np.radians(np.linspace(-WINKEL, WINKEL, NT)); R = np.zeros((NY, NT)); pu = v0[unt]
+    if os.environ.get('RUECKEN') == '1':   # Umhang nur ueber den Ruecken: die Arme zaehlen nicht zur Huelle
+        arm = [b for b, k in enumerate(F.kn) if k.split('_')[0] in ('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')]
+        pu = v0[unt & (F.W[:, arm].sum(1) < 0.3)]
     for a, y in enumerate(ys):
         q = pu[np.abs(pu[:, 1] - y) < 0.03][:, [0, 2]]
         if len(q) < 3: R[a] = R[a - 1]; continue
@@ -182,6 +185,9 @@ def bau(d, alt, neu, art, bew):
         for k in ('thigh_l', 'thigh_r'): ziel[F.kn.index(k)] = F.kn.index('pelvis')
         for b in list(ziel):
             if F.kn[ziel[b]].startswith('thigh'): ziel[b] = F.kn.index('pelvis')
+    if os.environ.get('RUECKEN') == '1':   # haengt nur an Rumpf und Wirbelsaeule
+        for b_ in range(nb):
+            if F.kn[b_].startswith('clavicle') or F.kn[ziel.get(b_, b_)].startswith('clavicle'): ziel[b_] = F.kn.index('spine_03')
     for b, z in ziel.items(): Wr[:, z] += Wr[:, b]; Wr[:, b] = 0
     g = Wr.reshape(NY, NT, nb)
     for _ in range(6):
