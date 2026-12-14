@@ -2,7 +2,7 @@
 # wie die Tiere im Kampf (Gebiet.tier_atem_an, kampf/atem_tier.gd). Je Tier zwei gleiche Modelle in „Stehen“, eines mit Atem:
 #  - Atem hängt am Skelett, Rücken gefunden
 #  - Rücken (letzter Rippenknochen) weicht vom Zwilling ohne Atem um 2–40 mm ab (sichtbar, nicht grotesk), Atemzug 2–3 s
-#  - Pfoten und Kopf bleiben (unter 1 mm gegen den Zwilling)
+#  - Pfoten und Kopf bleiben (unter 1 mm gegen den Zwilling); Dietrich 14.12.: je Tier mindestens ein solcher Knochen bekannt
 # Ohne Daten (Kauf fehlt) „aus“. Run: godot --headless --path godot --fixed-fps 30 -s res://tests/atem_dorftiere_1167.gd
 extends SceneTree
 
@@ -60,6 +60,10 @@ func _lauf() -> void:
 		for i in sk.get_bone_count():
 			var n := sk.get_bone_name(i).to_lower()
 			if n.contains("pfote") or n.contains("head") or n.contains("kopf"): still.append(i)
+		# Dietrich 14.12.: Kopf und Füße aus daten/atem_tiere.json (Frosch: Bone004 …), wo die Namen sie nicht verraten
+		for n in atem.still_fuer(sk):
+			if sk.find_bone(n) >= 0 and not sk.find_bone(n) in still: still.append(sk.find_bone(n))
+		pruefe(not still.is_empty(), "%s: Kopf und Füße bekannt (%d Knochen)" % [tier, still.size()])
 		var mx := [0.0, 0.0]     # Rücken, Pfoten/Kopf; gemessen gleich nach der Schicht (wie atem_ruecken_453)
 		var m := sk.global_basis.get_scale().y
 		var messe := func():

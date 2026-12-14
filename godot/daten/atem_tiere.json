@@ -1,0 +1,13 @@
+{
+  "_info": "Dietrich 14.12. (Auftrag Sokrates; Test atem_dorftiere_1167): Tiere, deren Rücken atem_tier.gd nicht am Namen erkennt (spine/chest/back/ruecken). Je Tier: knochen_zahl und alle genannten Knochen müssen im Gerüst sein. rippen [[Knochen, Anteil]] weiten sich, halten und alles darunter bleibt in der Pose vor dem Atem, von ist der Anfang der Rückenachse (von -> halten), still = Kopf und Füße für den Test (dürfen sich nicht bewegen).",
+  "tiere": {
+    "frosch": {
+      "_info": "Janpec common_frog_rig_exp.FBX (kauftier.py TIER=frosch), 39 Knochen, Wurzel Bone002 an der Brust; gemessen im gebauten Modell 14.12.: Bone005 trägt die Vorderbeine (Bone014), Bone006 die Mitte des Rückens, Bone007 die Hinterbeine (Bone009), Bone003/Bone004 den Kopf. Der Rücken läuft also von den Schultern nach hinten: Bone006 (Flanke, Bauch) weitet sich, Bone007 mit den Hinterbeinen hält.",
+      "knochen_zahl": 39,
+      "rippen": [["Bone006", 1.0]],
+      "halten": "Bone007",
+      "von": "Bone005",
+      "still": ["Bone004", "Bone017", "Bone017(mirrored)", "Bone013(mirrored)", "Bone013(mirrored)(mirrored)"]
+    }
+  }
+}

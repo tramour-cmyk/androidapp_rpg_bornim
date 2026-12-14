@@ -1,0 +1,14 @@
+{
+ "_liesmich": "Achselnaht der Leute (kauf_kleid.py, nur mit ACHSEL_NAHT=1; je Person an oder aus in leute.json kauf.achsel). Zacharias 11./12.12., Zeppelin 13.12. (Zahlen aus dem Code hierher, Werte unveraendert). naht_teile: Teile, deren Flaechen unter der Achsel aufgetrennt werden (gegen den Ballon am Oberarm, Chef 11.12., 12:49); feld_teile: Teile, deren Restfeld (Schritt 5) und Hinaus je Rumpf/Arm getrennt laufen (gegen das breite Hemd an der Flanke). Beides sind verschiedene Schritte, darum zwei Listen; Umgebung ACHSEL_TEILE ersetzt feld_teile, ACHSEL_NAHT_TEILE naht_teile. naht_tief m unter dem Schultergelenk (Rowena: 0,02 Loch, 0,06 Fetzen, 0,16 am glattesten), naht_glatt Runden Glaetten des Armanteils, glatt_mischung Anteil des eigenen Werts je Runde, arm_anteil ab welchem Armgewicht eine Ecke/Flaeche zum Arm zaehlt, rest_gewicht unter welcher Gewichtssumme eine Ecke die Nachbarn nimmt, feld_runden/feld_nachbarn_glatt/feld_nachbarn_uebertrag Glaetten und Uebertragen des Restfelds (wie vorher fest im Code). kleidteile: erlaubte Namen in naht_teile/feld_teile (Pruefer 14.12.: ein Tippfehler bricht den Bau ab, statt still nichts zu trennen); fehlt ein erlaubtes Teil einer Person, gilt es fuer sie nicht.",
+ "kleidteile": ["chain", "sleeves", "robe", "tabard", "cloak", "apron", "pants"],
+ "naht_teile": "chain,sleeves,tabard",
+ "feld_teile": "chain,sleeves,robe",
+ "naht_tief": 0.16,
+ "naht_glatt": 4,
+ "glatt_mischung": 0.5,
+ "arm_anteil": 0.5,
+ "rest_gewicht": 0.05,
+ "feld_runden": 3,
+ "feld_nachbarn_glatt": 12,
+ "feld_nachbarn_uebertrag": 8
+}
