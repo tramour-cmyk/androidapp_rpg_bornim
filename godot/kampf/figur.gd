@@ -3875,7 +3875,7 @@ func _schuss_fertig() -> void:
 ## (7) Teil B (Chef 06.12., 19:28: Schuss für Held und Söldner): Held und Gefährten auf dem Kaufkörper mit einem Bogen in der Hand
 ## schießen mit der gekauften Bewegung (schuss_held.gd, daten/schuss-bewegungen.bin). Setzt dafür [schuss] für diesen einen Angriff,
 ## strike() und der Pfeil (kampf_ui.gd) gehen dann denselben Weg wie beim Späher. Armbrust nicht (Auftrag, Klärung 7). Nur Bild.
-var schuss_held = null
+var schuss_held: Node = null
 func _schuss_waehlen(spell: bool, ranged: bool) -> void:
 	if fighter.monster != null:
 		return
@@ -3883,11 +3883,11 @@ func _schuss_waehlen(spell: bool, ranged: bool) -> void:
 		schuss = null
 	if spell or not ranged or not kauf or anim == null:
 		return
-	var w = _in_hand()
+	var w: Variant = _in_hand()
 	if w == null or not String(w.id).contains("bow") or String(w.id).contains("crossbow"):
 		return
 	if schuss_held == null:
-		var sh = preload("res://kampf/schuss_held.gd").new()
+		var sh: Node = preload("res://kampf/schuss_held.gd").new()
 		sh.name = "SchussHeld"
 		if not sh.einrichten(self, anim):
 			sh.free()
