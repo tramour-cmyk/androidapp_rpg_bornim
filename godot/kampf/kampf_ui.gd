@@ -3178,6 +3178,7 @@ func _status_row(row: Rect2, chips: Array, h: float, fs: int, gap: float) -> voi
 const NAMES_MS := 3000     # SkirmishScreen NAMES_MS
 const SOFT_MS := 400.0     # SkirmishScreen SOFT_MS
 var names_until := 0
+var ANSAGEN: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/ansagen.json"))     # 536: Stufen der Ansagen
 var named := {}     # 536: wer gerade seinen Namen trägt (die Ansage steigt darüber)
 var name_rects := {}     # 536 t270.10: wo die Namen dieses Bilds stehen; keine Ansage legt sich darauf
 
@@ -3269,7 +3270,7 @@ func _draw_intents(sr: Rect2) -> void:
 			var half: float = ot * (0.8 if Figur.vier(o.fighter) else 0.45)
 			bodies[id] = Rect2(of.x - half, of.y - ot - 12 * dp, half * 2.0, ot + 12 * dp)
 	var placed := []
-	var step := 26 * dp
+	var step: float = float(ANSAGEN.stufe_dp) * dp     # 536 daten/ansagen.json: Stufe nach oben, wenn über dem Kopf belegt
 	var oben := oben_frei()
 	for s in signs:
 		# Prüfstufe: 2 frei von fremden Körpern samt Strich, 1 nur der Schild frei von Körpern, 0 wie alt (SkirmishScreen layOut):
@@ -3305,9 +3306,9 @@ func _draw_intents(sr: Rect2) -> void:
 		# 536 t270.10 (Chef 08.11., 20:54, Foto Wolfsrudel: „Klappt wohl nicht so, oder????“, wiederholt nach t268.20): die Ansagen
 		# hingen seitlich mit langer Linie statt dicht über dem Kopf (Messung ansage_536: mit Namen jede zweite). Wie alt zuerst über
 		# dem eigenen Kopf (über dem Namen), auch wenn dahinter ein anderer steht; deckt sie eine andere Ansage, einen Namen oder eine
-		# Leiste, eine Zeile höher (höchstens drei); erst danach die Plätze neben dem Kopf und unter den Pfoten
+		# Leiste, eine Stufe höher (Höhe und Zahl daten/ansagen.json); erst danach die Plätze neben dem Kopf und unter den Pfoten
 		var wege: Array = [[0, 2, 0.0], [0, 0, 0.0]]
-		for i in range(1, 4):
+		for i in range(1, int(ANSAGEN.stufen) + 1):
 			wege.append([-1, 0, -step * i])
 		wege += [[1, 2, 0.0], [2, 2, 0.0], [3, 2, 0.0], [3, 1, 0.0]]
 		var y: float = s.y
