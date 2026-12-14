@@ -200,6 +200,7 @@ func setup(f, k) -> void:
 	_face(kampfort.facing(false) if fighter.monster == null and kampfort else Vector3.ZERO, true)
 	_idle()
 	_ground_shadow()
+	_funke_kampf()
 	if art() == "dire_wolf":     # 348.7 Runde 7: Grimmzahns Augen glühen (Prüfer Runde 6: „flache rote Scheibe“)
 		for m in mats:
 			m.set_shader_parameter("glut", 2.5)
@@ -856,6 +857,26 @@ func fackel_toon(f: Node) -> void:
 		var sm := mi.material_override as BaseMaterial3D
 		if sm != null and sm.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
 			mi.material_override = _toon(sm.albedo_color)
+
+
+## Chef 14.12., 10:28 („dass der Leuchtschrank auch im Kampf auf jeden Fall leuchtet. Das ist elementar.“): brennt der Leuchtfunke
+## in der Welt (Blatt „funke“, aufruf.gd starte), schwebt er im Kampfort über dem Helden wie dort (skripte/funke.gd, daten/funke.json);
+## Licht nach dem Grad der Dunkelheit wie in der Welt (lage „funke_dunkel“), ohne Welt nach funke.json kampf_dunkel; wie die Fackel
+## nicht nach draußen (Höhle)
+var funke: Funke = null
+func _funke_kampf() -> void:
+	if fighter.hero == null or not bool(fighter.hero.get("funke", false)) or funke != null:
+		return
+	funke = Funke.neu(self, self)
+	funke.selbst = true
+	var ort := String(kampfort.ort) if kampfort != null else ""
+	var zeit := String(kampfort.tageszeit) if kampfort != null else "tag"
+	# 1211 (Chef 17.11., 23:56: „an den Grad der Dunkelheit orientieren und nicht an der Uhrzeit“): so dunkel wie eben in der Welt;
+	# ohne Welt (Probe) nach der Tageszeit des Kampforts
+	funke.dunkel = float(fighter.hero["funke_dunkel"]) if fighter.hero.has("funke_dunkel") else Funke.kampf_dunkel(ort, zeit)
+	if kampfort != null:
+		funke.licht.light_cull_mask = 0xFFFFF & ~int(kampfort.LICHTEBENE_DRAUSSEN)
+	if is_inside_tree(): funke.richte(0.0)     # sonst setzt ihn das erste Bild (_process); setup läuft vor dem Einhängen
 
 
 func _schild() -> String:

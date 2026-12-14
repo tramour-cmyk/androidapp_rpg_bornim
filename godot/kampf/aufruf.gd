@@ -223,6 +223,9 @@ func starte(gegner_: String, held, soeldner = null, ort := "wald", tageszeit := 
 	var party := [_kaempfer("hero", held, held_tp, Vector2i(Mars.FRONT, 0), skills)]
 	gepaeck = []
 	party[0].hero["look"] = lage.get("aussehen", {})     # 403: Kopf, Haar, Haut wie im Dorf (Zustand.aussehen, HeldFigur)
+	# Chef 14.12., 10:28 („dass der Leuchtschrank auch im Kampf auf jeden Fall leuchtet“): Leuchtfunke aus der Welt (Zustand.funke)
+	party[0].hero["funke"] = bool(lage.get("funke", false))
+	if lage.has("funke_dunkel"): party[0].hero["funke_dunkel"] = float(lage["funke_dunkel"])   # wie dunkel es in der Welt war (held.gd nacht_k)
 	if held is BrsHeld: party[0].hero["kleid"] = held.ausruestung.duplicate(true)   # 431h: im Kampf traegt er, was in den Plaetzen steht
 	if not (held is Dictionary):
 		# 870.4: der Held nach BRS, wie er ist (Stufe, was er trägt), Geübtes aus zustand.fert (471)

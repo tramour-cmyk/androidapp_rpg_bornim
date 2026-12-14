@@ -1033,7 +1033,8 @@ func guardable(f: Fighter) -> Array:
 
 ## Was sich trinken lässt (Heiltränke, Kräutertrank; tabellen.json „kind“ POTION); 532: Wurfmittel wirft man (935).
 func drinkable() -> Array:
-	return potions.keys().filter(func(k): return potions[k] > 0 and String(items.get(k, {}).get("kind", "POTION")) == "POTION")
+	return potions.keys().filter(func(k): return potions[k] > 0 and String(items.get(k, {}).get("kind", "POTION")) == "POTION" \
+			and (not bool(items.get(k, {}).get("licht", false)) or all.any(func(t): return t.side == "PARTY" and t.standing() and drink_helps(k, t))))     # Leuchtfunke nur, solange keiner brennt
 
 
 ## 532, 935: die Tasche im Kampf, alles, was sich jetzt benutzen lässt (trinken, werfen)
@@ -1058,6 +1059,8 @@ func throw_targets(item: String) -> Array:
 ## 532 (alt Battle.blockedItem ALREADY_FULL): ob [item] [t] etwas bringt: Leben fehlt, oder der Kräutertrank hat Zustände zu
 ## heilen (der Rausch bleibt)
 func drink_helps(item: String, t: Fighter) -> bool:
+	if bool(items.get(item, {}).get("licht", false)):     # Leuchtfunke: nur der Held, nur ohne brennenden Funken (wie menue.gd sparkAlready)
+		return t.id == "hero" and t == current() and t.hero != null and not bool(t.hero.get("funke", false))     # nur selbst (sparkDrunk „Du trinkst“)
 	return t.hp < t.max_hp or (bool(items.get(item, {}).get("cures", false)) and t.status.keys().any(func(k): return k != "DRUNK"))
 
 
@@ -1918,6 +1921,13 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 	assert(potions.get(item, 0) > 0 and t.standing() and t.side == f.side)
 	potions[item] -= 1
 	var def: Dictionary = items[item]
+	# Chef 14.12., 18:05 („im Kampf … aus der Tasche den Trank nehme und einen Leuchtfunken aktiviere“): der Funke steigt auf wie in der
+	# Welt (menue.gd sparkDrunk); der Kampfort baut ihn beim Abspielen (kampfort.gd DRINK → figur.gd _funke_kampf), danach brennt er in der Welt
+	if bool(def.get("licht", false)):
+		if t.hero != null: t.hero["funke"] = true
+		Sprache.lade()
+		_say(String(Sprache.texte.get("benutzen", {}).get("sparkDrunk", {}).get(["de", "en"][lang], "")), f.id, t.id, 0, null, false, false, "DRINK")
+		return
 	# 532 (alt Battle.useItem: curable vor dem Heilen): der Kräutertrank nimmt alle Zustände, nur der Rausch bleibt bis zur Rast
 	var heilt: bool = bool(def.get("cures", false)) and t.status.keys().any(func(k): return k != "DRUNK")
 	if heilt:

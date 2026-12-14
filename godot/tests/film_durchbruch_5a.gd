@@ -59,6 +59,8 @@ func _daten_zeichnen(kf: Node3D, e: Ebene) -> void:
 
 
 func _lauf() -> void:
+	if OS.get_environment("KAMPFKAMERA") == "":     # der Film stellt den Zoom selbst (base_size); die Kampfkamera (Martin) sonst doppelt
+		OS.set_environment("KAMPFKAMERA", "aus")
 	root.size = Vector2i(540, 1170)
 	var deck := CanvasLayer.new()
 	deck.layer = 100
