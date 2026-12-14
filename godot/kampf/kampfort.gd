@@ -1982,6 +1982,8 @@ func _play_say(e: Dictionary) -> void:
 		busy_ms = maxi(busy_ms, figures[actor].rise())     # 438a: der nächste Schritt wartet, bis er steht
 	elif e.cue == "CIRCLE" and actor != null:
 		figures[actor].howl()
+	elif e.cue == "DRINK" and target != null and figures.has(target) and e.get("item") != null:     # Samuel 14.12.: er trinkt sichtbar
+		busy_ms = maxi(busy_ms, figures[target].trinke(String(e.item)))
 	elif e.cue == "HELD_FLIEHT" and target != null and figures.has(target) and not figures[target].kann_rennen() and not (flucht_schritte.get(target, []) as Array).is_empty():
 		var fs: Array = flucht_schritte[target]     # (5a) der Held geht den Weg der Ebene hinaus, dann weiter aus dem Bild
 		var gang_ms: int = figures[target].ebene_spielen(fs, null)

@@ -7428,6 +7428,32 @@ func rise() -> int:
 	return 0
 
 
+## Samuel 14.12. (Chef 19:30: „Unter Kotlin hatten wir eine Trinkbewegung von allen Tränken“): wer im Kampf einen Trank trinkt,
+## trinkt sichtbar wie alt (HeroFigure.kt drink, Art 0): die Waffe bleibt in der rechten Hand, die linke holt die Flasche vom
+## Gürtel, zieht den Korken, ein langer Zug mit dem Kopf im Nacken, weggesteckt (feuerhaende.gd trinken_links, daten/trinken.json).
+## Gibt zurück, wie lange es dauert (ms), damit der nächste Schritt wartet; 0 für Figuren ohne Arme des Kaufgerüsts.
+var trinkhaende: Feuerhaende = null
+
+func trinke(item: String) -> int:
+	if down or liegt_lage != "" or model == null: return 0
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null or sk.find_bone("hand_l") < 0 or sk.find_bone("pelvis") < 0: return 0
+	if trinkhaende == null or not is_instance_valid(trinkhaende):
+		trinkhaende = Feuerhaende.new()
+		trinkhaende.name = "Trinkhaende"
+		trinkhaende.koerper = self
+		trinkhaende.gefaess = "flasche"
+		sk.add_child(trinkhaende)
+	trinkhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(item, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
+	if trinkhaende.becher: trinkhaende.becher.queue_free(); trinkhaende.becher = null   # neue Farbe
+	trinkhaende.zug_t = 0.0
+	trinkhaende.pose = "trinken_links"
+	var dauer := Feuerhaende.tz("links_dauer_s", 3.1)
+	var h := trinkhaende
+	get_tree().create_timer(dauer).timeout.connect(func() -> void: if is_instance_valid(h): h.pose = "")
+	return int(dauer * 1000.0)
+
+
 func howl() -> void:
 	_play("Heulen", 0.1)
 	get_tree().create_timer(1.4).timeout.connect(_idle)

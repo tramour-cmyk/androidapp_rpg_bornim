@@ -31,6 +31,8 @@ daten/*
 !daten/bodenleben.json
 # Dietrich 14.12.: Rückenknochen der Tiere, die atem_tier.gd nicht am Namen erkennt (Frosch), Zuordnung
 !daten/atem_tiere.json
+# Samuel 14.12.: Trinkbewegung der Tränke (feuerhaende.gd, held.gd, figur.gd), Zahlen
+!daten/trinken.json
 !daten/waldstreu.bild
 !daten/streu_rausch.bild
 !daten/karte-*.bild

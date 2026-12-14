@@ -1914,6 +1914,8 @@ func _freischlag(s: Fighter, f: Fighter) -> void:
 		gk.auf_held(s, f, faktor)
 
 
+var trank_jetzt := ""     # Samuel 14.12.: der Trank der Meldung „DRINK“ (_say legt ihn als „item“ ins Ereignis)
+
 func _drink(f: Fighter, item: String, t: Fighter) -> void:
 	assert(potions.get(item, 0) > 0 and t.standing() and t.side == f.side)
 	potions[item] -= 1
@@ -1928,6 +1930,7 @@ func _drink(f: Fighter, item: String, t: Fighter) -> void:
 	var n := maxi(0, mini(t.max_hp - t.hp, _heilung(t, item, def)))     # 478, 870.4
 	t.hp += n
 	var nm: String = [def.de, def.en][lang]
+	trank_jetzt = item
 	if f == t:
 		_say(fmt(X.MSG72_DRINKS, lang, [f.name(lang), nm, n]), f.id, t.id, 0, null, false, false, "DRINK")
 	else:
@@ -2867,6 +2870,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"spell": casting, "cue": cue if cue != "" else null,
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
+	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
+		e["item"] = trank_jetzt
 	# 438a (Chef 11.12., 10:56: „oder er wehrt nicht ab und ich schlage sozusagen daneben“; Ableitung Sokrates 11.12., 11:27, ohne neue
 	# Zahl): ein Fehlwurf gegen einen Helden ist „daneben“, wenn er auch ohne dessen Abwehr verfehlt hätte (Wurf über der Chance ohne
 	# Abwehr = Chance + Abwehrwert × trefferchance_je_punkt; an den Grenzen trefferchance_min/max nur genähert), sonst abgewehrt mit
