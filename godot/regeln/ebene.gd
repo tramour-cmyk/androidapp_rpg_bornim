@@ -1759,22 +1759,10 @@ func _zuwenden() -> void:
 	if fall != "kampf":
 		return
 	for f: Figur in figuren:
-		if f.fort:
+		if f.seite != "FOES" or f.fort:
 			continue
 		var x: Variant = mars.find(f.id) if mars != null else null
 		if x != null and (x.fled or not x.standing() or mars.flucht_grund.has(f.id)):
-			continue
-		# Konrad 14.12. (wege_15894 „durch“: nach seinem Hieb drehte der Held im Bild erst in Ruhe zum nächsten Feind zurück, der Goblin
-		# biss schon in diese Wende, die Ebene rechnete seinen Hieb mit dem Helden zum nächsten Feind gedreht, das Bild zeigte ihn 50°
-		# daneben): auch die Gruppe dreht nach jeder Handlung in der Ebene zum nächsten Feind am Rand (_bild_blick), das Bild spielt es im Zug
-		if f.seite == "PARTY":
-			var nf := _naechster_am_rand(f)
-			if nf != null:
-				var bn := (nf.p - f.p).angle()
-				if absf(angle_difference(f.blick, bn)) > deg_to_rad(float(W()["drehen"]["partei_hals_grad"])) and drehen(f, bn, false, nf) >= 0:
-					_log("drehen", f, "zu=%s" % nf.id)
-			continue
-		if f.seite != "FOES":
 			continue
 		var t: Figur = null
 		var plan: Variant = mars.intents.get(f.id, null) if mars != null else null     # angesagt: zum Ziel der Ansage
