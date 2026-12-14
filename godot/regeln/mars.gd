@@ -1917,10 +1917,13 @@ func _freischlag(s: Fighter, f: Fighter) -> void:
 		gk.auf_held(s, f, faktor)
 
 
+var trank_jetzt := ""     # Samuel 14.12.: der Trank der Meldung „DRINK“ (_say legt ihn als „item“ ins Ereignis)
+
 func _drink(f: Fighter, item: String, t: Fighter) -> void:
 	assert(potions.get(item, 0) > 0 and t.standing() and t.side == f.side)
 	potions[item] -= 1
 	var def: Dictionary = items[item]
+	trank_jetzt = item
 	# Chef 14.12., 18:05 („im Kampf … aus der Tasche den Trank nehme und einen Leuchtfunken aktiviere“): der Funke steigt auf wie in der
 	# Welt (menue.gd sparkDrunk); der Kampfort baut ihn beim Abspielen (kampfort.gd DRINK → figur.gd _funke_kampf), danach brennt er in der Welt
 	if bool(def.get("licht", false)):
@@ -2877,6 +2880,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"spell": casting, "cue": cue if cue != "" else null,
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
+	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
+		e["item"] = trank_jetzt
 	# 438a (Chef 11.12., 10:56: „oder er wehrt nicht ab und ich schlage sozusagen daneben“; Ableitung Sokrates 11.12., 11:27, ohne neue
 	# Zahl): ein Fehlwurf gegen einen Helden ist „daneben“, wenn er auch ohne dessen Abwehr verfehlt hätte (Wurf über der Chance ohne
 	# Abwehr = Chance + Abwehrwert × trefferchance_je_punkt; an den Grenzen trefferchance_min/max nur genähert), sonst abgewehrt mit
