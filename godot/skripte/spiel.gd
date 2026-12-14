@@ -2162,6 +2162,11 @@ func _kampf_messe() -> void:
 		kampf_mess.add_theme_constant_override("outline_size", 8)
 		e.add_child(kampf_mess)
 	kampf_mess.get_parent().visible = an
+	if an and kampf and kampf.get("ui") != null:     # Chef 14.12., 16:51: höher, aber unter der Zugleiste und links vom Schließen-Knopf
+		var vsz := get_viewport().get_visible_rect().size
+		kampf_mess.position = Vector2(24, kampf.ui.oben_frei() + 6)
+		kampf_mess.custom_minimum_size.x = vsz.x * 0.72 - 24
+		kampf_mess.size.x = kampf_mess.custom_minimum_size.x
 	if an and Engine.get_process_frames() % 15 == 0: kampf_mess.text = bs.stand if bs != null else Messung.kampf_zeile()
 	# 1024 (Chef 12.11., 09:04: Ansage über der Bildrate-Zeile): der Kampfschirm hält die Zeile frei
 	if kampf and kampf.get("ui") != null: kampf.ui.frei_halten = [kampf_mess.get_global_rect()] if an and kampf_mess.text != "" else []
