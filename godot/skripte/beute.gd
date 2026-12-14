@@ -22,6 +22,15 @@ static func stufe_von(r: String) -> int: return SELTENHEIT.find(r)
 static func zusatzzahl(r: String) -> int: return int(r_()["zusatzzahl"].get(r, 0))
 static func ist_waffe(b: Dictionary) -> bool: return String(b["art"]) == "WEAPON"
 
+## Umhang ruht (Chef 14.12., 20:24 „Ja zu Umhangplatz ausblenden, Daten bleiben.“): Plätze aus daten/held.json „plaetze_aus“ sind im
+## Spiel ausgeblendet (kein Fach, keine Ware, keine Beute, nicht an der Figur, nicht anlegbar); Daten und Spielstände bleiben. Wieder
+## einschalten: die Liste dort leeren. Messwerkzeuge und Tests des Umhangs setzen plaetze_aus_probe = [].
+static var plaetze_aus_probe = null
+static func platz_an(p: String) -> bool:
+	var aus = plaetze_aus_probe if plaetze_aus_probe != null else d_().get("plaetze_aus", [])
+	return not (p in aus)
+static func stueck_an(g) -> bool: return g is Dictionary and platz_an(String(grundform(String(g["base"]))["slot"]))
+
 static func grundformen() -> Array:
 	var out: Array = []
 	for id in d_()["grundform_reihe"]: out.append(String(id))
@@ -162,6 +171,13 @@ static func erzeuge(w, uid: int, stufe: int, seltenheit: String, held = null, sl
 		if String(b["art"]) != "LIGHT" and int(b["ab_stufe"]) <= stufe and (slot == "" or String(b["slot"]) == slot):
 			pool.append([id, gewicht_fuer(held, id)])
 	var id: String = w.weighted(pool)
+	if not platz_an(String(grundform(id)["slot"])):   # ausgeblendeter Platz: das nächste erlaubte Stück der Reihe, ohne weiteren Wurf
+		var i0 := pool.find_custom(func(x): return String(x[0]) == id)
+		for k in range(1, pool.size()):
+			var nid := String(pool[(i0 + k) % pool.size()][0])
+			if platz_an(String(grundform(nid)["slot"])):
+				id = nid
+				break
 	var kap: int = held.kapitel if held is BrsHeld else 1
 	return wuerfle(uid, id, stufe, seltenheit, w, wuerfle_guete(w, besonders, kap), ohne_grundwert)
 
@@ -292,7 +308,7 @@ static func fuer_held(hw: BrsHeld, w, stufe: int, seltenheit: String, ohne_grund
 	var bester := ""
 	var bestwert := 0
 	for s in PLAETZE:
-		if pool.call(s).is_empty(): continue
+		if not platz_an(s) or pool.call(s).is_empty(): continue
 		var g = hw.ausruestung.get(s)
 		var n: int = -1 if g == null else stufe_von(String(g["rarity"])) * 1000 + int(g["ilvl"])
 		if bester == "" or n < bestwert:

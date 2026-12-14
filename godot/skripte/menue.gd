@@ -1775,7 +1775,8 @@ func ausruestung() -> void:
 		var spalte := VBoxContainer.new()
 		spalte.add_theme_constant_override("separation", int(4 * DP))
 		spalte.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		for platz in seite: spalte.add_child(fach(platz))
+		for platz in seite:
+			if Beute.platz_an(platz): spalte.add_child(fach(platz))
 		puppe.add_child(spalte)
 		if seite[0] == "HEAD":
 			# 520 (Chef 03.11., 23:19 „Warum ist der Held so klein?“, 23:21 „Größe jetzt“): wie PaperDoll alt (GearUi.kt 274)

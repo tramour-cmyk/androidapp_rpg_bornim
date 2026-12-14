@@ -276,8 +276,7 @@ func zeichnen(sr: Rect2, f: Variant) -> void:
 	if karte and e != null and e.rand.size() >= 3:
 		_karte(sr, f, e)
 	if steht():
-		_geist(f)
-		_knopf_weg(sr)
+		_geist(f)     # Chef 14.12., 18:17: Abbrechen und Bestätigen nur unten in der Leiste, das ✗ oben entfällt
 
 
 func _karte(sr: Rect2, f: Variant, e: Variant) -> void:

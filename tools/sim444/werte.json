@@ -633,6 +633,12 @@
       "skeleton": [["stab", 1]],
       "_1603": "1603 (Fund Perikles 17.11.): Grundangriffe je Art nach Homer 1057, Kroggs Prankenhieb [1069.ansage.prankenhieb] im Los 2 : 1 wie Wolf, Goblin, Grak; Kobold und Skelett stechen wirklich; _sonst seitdem leer",
       "_sonst": []
+    },
+    "grund_je_art": {
+      "_quelle": "Chef 14.12., 16:51 „Heap bei Wölfen ist ja eh falsch“: der einfache Angriff je Art im Kerbenkampf (kerbe.gd _absicht); Namen wie je_art (Homer 1057), Wolf beißt; ohne Eintrag bleibt „Hieb“",
+      "wolf": "bite", "dire_wolf": "bite", "giant_rat": "bite", "giant_bat": "bite", "ghoul": "bite", "zombie": "claw",
+      "bugbear": "morningstar", "boar": "tusks", "giant_centipede": "poison_claws", "stirge": "sucker", "ochre_jelly": "tongue",
+      "kobold": "stab", "skeleton": "stab"
     }
   },
   "rast_1046": {

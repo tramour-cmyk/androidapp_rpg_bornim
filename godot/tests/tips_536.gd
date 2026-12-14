@@ -68,8 +68,8 @@ func _lauf() -> void:
 	var ui = kf.ui
 	await _bereit(kf)
 	# 1) lang auf „Angriff“
-	var b := _knopf(ui, "Bestätigen" if kf.mars.kerbe else "Angriff")     # (6): im Kerbensystem heißt „Angriff“ „Bestätigen“
-	_soll(b != null, "Knopf Angriff (mit Kerben Bestätigen) da")
+	var b := _knopf(ui, "Angriff")     # Chef 14.12., 18:26 (Kerbholz): „Angriff“ ist auch mit Kerben wieder da
+	_soll(b != null, "Knopf Angriff da")
 	if b != null:
 		var c := b.get_global_rect().get_center()
 		var vorher: String = ui.pick

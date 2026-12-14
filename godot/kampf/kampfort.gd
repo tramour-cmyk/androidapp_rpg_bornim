@@ -1818,6 +1818,27 @@ func _blicke_setzen(e: Dictionary) -> void:
 			figures[id].ebene_blick = ebene_yaw(float(e.blicke[id]))
 
 
+## 322.5 (Chef 14.12., 20:14 „322.5, ja“ zum Rat: kein eigenes Warnschild, dafür lauert er sichtbar): wer lauert (KERBE_LAUERT), holt
+## aus und hält die Waffe oben; sein Schlag aus dem Lauern beginnt dort (figur.gd _hieb); mit seiner nächsten eigenen Meldung senkt er sie
+func _lauern_zeigen(e: Dictionary) -> void:
+	var actor = e.get("actor")
+	if actor == null or not figures.has(actor):
+		return
+	var fl = figures[actor]
+	if e.cue == "KERBE_LAUERT":
+		fl.lauernd = true
+		fl.ausholen(true)
+	elif e.cue == "KERBE_LAUERN":
+		fl.lauer_schlag = true     # die nächste Meldung ist sein Schlag: er beginnt oben (figur.gd _hieb nimmt die Lage ab)
+	elif fl.lauer_schlag:
+		fl.lauer_schlag = false
+		fl.lauernd = false
+	elif fl.lauernd:
+		fl.lauernd = false
+		if not fl.schlag_kommt:
+			fl.ausholen(false)
+
+
 var ebene_platz := {}     # 2188.4 Teil 2: Kennung → Platz der Regeln, wie ihn das Bild zuletzt sah (Platztausch)
 var wege_offen := {}     # 2188.4 Teil 2: Kennung → Schritte der Ebene, die das Bild noch spielt
 func _play_say(e: Dictionary) -> void:
@@ -1841,6 +1862,7 @@ func _play_say(e: Dictionary) -> void:
 		for id: Variant in e.get("intents", {}):
 			if figures.has(id) and String((e.intents[id][0] as Dictionary).get("id", "")) == "heavy":
 				figures[id].ausholen(true)
+		_lauern_zeigen(e)
 		var warte_ms := int(KERBE_MS.get(String(e.cue), 150))
 		for id: Variant in e.get("wege", {}):
 			var w: Array = wege_offen.get(id, []) + e.wege[id]
@@ -1955,8 +1977,11 @@ func _play_say(e: Dictionary) -> void:
 			if figures[id].ausgeholt():
 				if e.cue == "FOE_STRIKES" and e.actor == id:
 					figures[id].schlag_kommt = true
-				elif not figures[id].schlag_kommt:
+				elif not figures[id].schlag_kommt and not figures[id].lauernd:
 					figures[id].ausholen(false)
+	# 322.5 (Chef 14.12., 20:14 „322.5, ja“ zum Rat: kein eigenes Warnschild, dafür lauert er sichtbar): wer lauert, holt aus und hält
+	# die Waffe oben; sein Schlag aus dem Lauern beginnt dort (figur.gd _hieb), wieder am Zug senkt er sie
+	_lauern_zeigen(e)
 	# 439 (Chef 31.10., 23:31: „beim Helden einmal die Treffer-Animation, bevor der Angriff richtig da war“; tests/wolf_mess_438.gd):
 	# „wirft sich auf …“ (POUNCED) kommt als eigene Meldung nach dem Sprungbiss, wenn der Wolf schon wieder daheim steht; der Held fiel
 	# dann ohne Wolf. Jetzt fällt er beim Aufprall des Sprungs (mars.gd: ein Sprung, der trifft und ihn stehen lässt, wirft ihn um),

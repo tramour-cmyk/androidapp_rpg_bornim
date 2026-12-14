@@ -1,0 +1,143 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+PASSFIGUR HUMAN_m_normal: Höhe 1.865 m, 18382 Ecken, davon 5182 bedeckt, Lagen 37, starr RueckenSchild/@Node3D@16/shield, Getragen/shortsword
+PASSNETZ HUMAN_m_normal Male_Peasant_Arms: breit 1.799, y 1.367–1.533, z -0.140–0.029
+PASSNETZ HUMAN_m_normal Male_Peasant_Feet: breit 0.351, y -0.004–0.449, z -0.188–0.168
+PASSNETZ HUMAN_m_normal Male_Peasant_Legs: breit 0.418, y 0.403–1.054, z -0.137–0.077
+PASSNETZ HUMAN_m_normal RegularMale_001: breit 0.321, y 1.469–1.810, z -0.127–0.118
+PASSNETZ HUMAN_m_normal Teil_RANGER_HOOD: breit 0.303, y 1.525–1.865, z -0.193–0.141
+PASSNETZ HUMAN_m_normal Teil_KETTE_0: breit 1.369, y -0.002–1.670, z -0.146–0.123
+PASSNETZ HUMAN_m_normal Teil_KETTE_1: breit 0.785, y 0.895–1.629, z -0.146–0.050
+PASSNETZ HUMAN_m_normal Teil_UMHANG: breit 0.687, y 0.424–1.641, z -0.245–0.060
+PASS HUMAN_m_normal Arme_Verschraenkt: durch 29, tiefer 364 (bis 10.0 cm), Zug 149 | Teil_KETTE_0#4>Male_Peasant_Legs: 16, Male_Peasant_Arms.0#0>Teil_UMHANG#0: 2, Teil_KETTE_0#1>Teil_RANGER_HOOD: 2 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 3.3–3.5 cm von []; Getragen/shortsword innen 55 tief 1.3 cm Spalt 0.0–0.0 cm von [RegularMale_001 32, Teil_RANGER_HOOD 10, Teil_KETTE_0 10, Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Aufheben: durch 68, tiefer 392 (bis 10.0 cm), Zug 463 | Teil_KETTE_0#4>Male_Peasant_Legs: 23, Teil_KETTE_0#1>Teil_UMHANG#0: 12, Teil_KETTE_0#0>Teil_KETTE_0#1: 8 | RueckenSchild/@Node3D@16/shield innen 48 tief 1.4 cm Spalt 0.0–5.0 cm von [Male_Peasant_Arms 25, Teil_KETTE_0 23]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Bodensitz: durch 96, tiefer 343 (bis 9.9 cm), Zug 510 | Teil_KETTE_0#4>Male_Peasant_Legs: 33, Teil_KETTE_0#0>Teil_KETTE_0#4: 15, Teil_KETTE_0#0>Teil_KETTE_0#1: 10 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 7.1–7.4 cm von []; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Bodensitz_raus: durch 93, tiefer 373 (bis 10.0 cm), Zug 510 | Teil_KETTE_0#4>Male_Peasant_Legs: 33, Teil_KETTE_0#0>Teil_KETTE_0#4: 11, Teil_KETTE_0#0>Teil_KETTE_0#1: 10 | RueckenSchild/@Node3D@16/shield innen 3 tief 1.6 cm Spalt 0.3–7.4 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Bodensitz_rein: durch 89, tiefer 367 (bis 10.0 cm), Zug 519 | Teil_KETTE_0#4>Male_Peasant_Legs: 18, Teil_KETTE_0#0>Teil_KETTE_0#4: 14, Teil_KETTE_0#0>Teil_KETTE_0#1: 11 | RueckenSchild/@Node3D@16/shield innen 60 tief 1.5 cm Spalt 0.0–6.9 cm von [Male_Peasant_Arms 32, Teil_KETTE_0 28]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Drehen180_L: durch 58, tiefer 381 (bis 10.0 cm), Zug 176 | Teil_KETTE_0#4>Male_Peasant_Legs: 22, Teil_KETTE_0#1>Teil_UMHANG#0: 14, Teil_KETTE_0#1>Teil_RANGER_HOOD: 4 | RueckenSchild/@Node3D@16/shield innen 60 tief 1.5 cm Spalt 0.0–0.1 cm von [Male_Peasant_Arms 32, Teil_KETTE_0 28]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Drehen180_R: durch 48, tiefer 370 (bis 10.0 cm), Zug 154 | Teil_KETTE_0#1>Teil_UMHANG#0: 21, Teil_UMHANG#1>Teil_RANGER_HOOD: 5, Teil_KETTE_0#1>Teil_KETTE_1#3: 3 | RueckenSchild/@Node3D@16/shield innen 60 tief 1.5 cm Spalt 0.0–0.1 cm von [Male_Peasant_Arms 32, Teil_KETTE_0 28]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Drehen_L: durch 52, tiefer 385 (bis 10.0 cm), Zug 174 | Teil_KETTE_0#4>Male_Peasant_Legs: 15, Teil_KETTE_0#1>Teil_UMHANG#0: 14, RegularMale_001>Teil_KETTE_0#1: 4 | RueckenSchild/@Node3D@16/shield innen 91 tief 2.5 cm Spalt 0.0–0.0 cm von [Teil_KETTE_0 48, Male_Peasant_Arms 43]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Drehen_R: durch 38, tiefer 371 (bis 10.0 cm), Zug 130 | Teil_KETTE_0#1>Teil_UMHANG#0: 25, Teil_KETTE_1#5>Teil_UMHANG#0: 4, Teil_KETTE_0#1>Teil_KETTE_1#3: 3 | RueckenSchild/@Node3D@16/shield innen 60 tief 1.5 cm Spalt 0.0–0.0 cm von [Male_Peasant_Arms 32, Teil_KETTE_0 28]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Gehen: durch 49, tiefer 385 (bis 10.0 cm), Zug 117 | Teil_KETTE_0#4>Male_Peasant_Legs: 23, Teil_KETTE_0#1>Teil_UMHANG#0: 14, Teil_KETTE_0#1>Teil_RANGER_HOOD: 2 | RueckenSchild/@Node3D@16/shield innen 3 tief 1.5 cm Spalt 0.7–2.6 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Gehen_axt: durch 41, tiefer 380 (bis 10.0 cm), Zug 360 | Teil_KETTE_0#4>Male_Peasant_Legs: 16, Teil_KETTE_0#4>Teil_KETTE_0#1: 6, Teil_KETTE_0#1>Teil_UMHANG#0: 4 | RueckenSchild/@Node3D@16/shield innen 3 tief 0.6 cm Spalt 0.7–5.2 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Gehen_bogen: durch 60, tiefer 363 (bis 10.0 cm), Zug 255 | Teil_KETTE_0#4>Male_Peasant_Legs: 23, Teil_KETTE_0#1>Teil_UMHANG#0: 12, Teil_KETTE_0#4>Teil_KETTE_0#1: 6 | RueckenSchild/@Node3D@16/shield innen 3 tief 0.6 cm Spalt 0.7–7.3 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Gehen_einhand: durch 57, tiefer 370 (bis 10.0 cm), Zug 248 | Teil_KETTE_0#4>Male_Peasant_Legs: 23, Teil_KETTE_0#1>Teil_UMHANG#0: 14, Teil_KETTE_0#4>Teil_KETTE_0#1: 6 | RueckenSchild/@Node3D@16/shield innen 3 tief 0.6 cm Spalt 0.7–7.3 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Gehen_schild: durch 87, tiefer 388 (bis 10.0 cm), Zug 306 | Teil_KETTE_0#1>Teil_UMHANG#0: 31, Teil_KETTE_0#4>Male_Peasant_Legs: 23, Teil_KETTE_1#5>Teil_UMHANG#0: 6 | RueckenSchild/@Node3D@16/shield innen 3 tief 0.6 cm Spalt 0.7–7.2 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 7 tief 0.7 cm Spalt 0.1–0.1 cm von [Teil_RANGER_HOOD 4, Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Gesten: durch 56, tiefer 338 (bis 10.0 cm), Zug 135 | Teil_KETTE_0#1>Teil_UMHANG#0: 32, Teil_KETTE_0#4>Male_Peasant_Legs: 10, Teil_KETTE_1#5>Teil_UMHANG#0: 6 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 1.6–2.1 cm von []; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Hocken: durch 94, tiefer 377 (bis 10.0 cm), Zug 389 | Teil_KETTE_0#4>Male_Peasant_Legs: 25, Teil_KETTE_0#1>Teil_UMHANG#0: 19, Teil_KETTE_0#0>Teil_KETTE_0#1: 8 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 6.7–7.5 cm von []; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Hocken_raus: durch 82, tiefer 374 (bis 10.0 cm), Zug 380 | Teil_KETTE_0#4>Male_Peasant_Legs: 19, Teil_KETTE_0#1>Teil_UMHANG#0: 17, Teil_KETTE_0#0>Teil_KETTE_0#1: 10 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.8–7.9 cm von []; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Hocken_rein: durch 86, tiefer 379 (bis 10.0 cm), Zug 355 | Teil_KETTE_0#4>Male_Peasant_Legs: 36, Teil_KETTE_0#1>Teil_UMHANG#0: 33, Teil_KETTE_1#5>Teil_UMHANG#0: 4 | RueckenSchild/@Node3D@16/shield innen 60 tief 1.5 cm Spalt 0.0–8.0 cm von [Male_Peasant_Arms 32, Teil_KETTE_0 28]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Ja_Nicken: durch 37, tiefer 365 (bis 10.0 cm), Zug 143 | Teil_KETTE_0#4>Male_Peasant_Legs: 12, Male_Peasant_Arms.0#0>Teil_UMHANG#0: 7, Teil_KETTE_0#1>Teil_UMHANG#0: 3 | RueckenSchild/@Node3D@16/shield innen 46 tief 1.4 cm Spalt 0.0–0.7 cm von [Male_Peasant_Arms 25, Teil_KETTE_0 21]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Kopf_Nein: durch 53, tiefer 365 (bis 10.0 cm), Zug 126 | Teil_KETTE_0#1>Teil_UMHANG#0: 22, Teil_KETTE_0#4>Male_Peasant_Legs: 16, Teil_KETTE_1#5>Teil_UMHANG#0: 3 | RueckenSchild/@Node3D@16/shield innen 46 tief 1.4 cm Spalt 0.0–0.7 cm von [Male_Peasant_Arms 25, Teil_KETTE_0 21]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Nicken: durch 44, tiefer 436 (bis 10.0 cm), Zug 213 | Teil_KETTE_0#0>Teil_KETTE_0#1: 8, Male_Peasant_Legs>Teil_KETTE_0#1: 7, Teil_KETTE_0#4>Male_Peasant_Legs: 4 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 0.9–1.7 cm von []; Getragen/shortsword innen 26 tief 1.1 cm Spalt 0.1–0.1 cm von [Teil_KETTE_0 21, Male_Peasant_Arms 4, Male_Peasant_Legs 1]
+PASS HUMAN_m_normal Rennen: durch 63, tiefer 356 (bis 10.0 cm), Zug 303 | Teil_KETTE_0#1>Teil_UMHANG#0: 23, Teil_UMHANG#0>Male_Peasant_Legs: 10, Teil_KETTE_1#5>Teil_UMHANG#0: 8 | RueckenSchild/@Node3D@16/shield innen 1238 tief 13.1 cm Spalt 0.0–5.2 cm von [Teil_KETTE_0 882, Male_Peasant_Arms 344, Teil_KETTE_1 12]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Rennen_axt: durch 70, tiefer 418 (bis 10.0 cm), Zug 717 | Teil_KETTE_0#1>Teil_UMHANG#0: 32, Teil_KETTE_0#4>Teil_KETTE_0#1: 6, Teil_KETTE_1#5>Teil_UMHANG#0: 3 | RueckenSchild/@Node3D@16/shield innen 655 tief 9.8 cm Spalt 0.0–5.9 cm von [Teil_KETTE_0 439, Male_Peasant_Arms 216]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Rennen_bogen: durch 81, tiefer 385 (bis 10.0 cm), Zug 469 | Teil_KETTE_0#1>Teil_UMHANG#0: 23, Teil_UMHANG#0>Male_Peasant_Legs: 10, Teil_KETTE_0#4>Teil_KETTE_0#1: 6 | RueckenSchild/@Node3D@16/shield innen 438 tief 6.1 cm Spalt 0.0–5.9 cm von [Teil_KETTE_0 290, Male_Peasant_Arms 148]; Getragen/shortsword innen 14 tief 0.5 cm Spalt 0.0–0.1 cm von [Teil_KETTE_0 5, Male_Peasant_Arms 3, RegularMale_001 3, Teil_UMHANG 3]
+PASS HUMAN_m_normal Rennen_einhand: durch 66, tiefer 386 (bis 10.0 cm), Zug 567 | Teil_UMHANG#0>Male_Peasant_Legs: 10, Teil_KETTE_0#4>Teil_KETTE_0#1: 6, Teil_KETTE_0#1>Teil_UMHANG#0: 6 | RueckenSchild/@Node3D@16/shield innen 82 tief 4.5 cm Spalt 0.0–5.9 cm von [Teil_KETTE_0 44, Male_Peasant_Arms 38]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Rennen_schild: durch 81, tiefer 396 (bis 10.0 cm), Zug 603 | Teil_KETTE_0#1>Teil_UMHANG#0: 15, Teil_UMHANG#0>Male_Peasant_Legs: 10, Teil_KETTE_0#4>Teil_KETTE_0#1: 6 | RueckenSchild/@Node3D@16/shield innen 179 tief 5.2 cm Spalt 0.0–5.9 cm von [Teil_KETTE_0 104, Male_Peasant_Arms 75]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Rueckwaerts: durch 54, tiefer 366 (bis 10.0 cm), Zug 68 | Teil_KETTE_0#1>Teil_UMHANG#0: 21, Teil_KETTE_0#4>Male_Peasant_Legs: 14, Teil_KETTE_1#5>Teil_UMHANG#0: 6 | RueckenSchild/@Node3D@16/shield innen 2 tief 0.8 cm Spalt 1.3–2.6 cm von [Teil_UMHANG 2]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Rueckwaerts_L: durch 36, tiefer 415 (bis 10.0 cm), Zug 103 | Teil_KETTE_0#4>Male_Peasant_Legs: 14, Teil_KETTE_0#1>Teil_UMHANG#0: 13, Teil_KETTE_0#1>Teil_RANGER_HOOD: 2 | RueckenSchild/@Node3D@16/shield innen 2 tief 0.8 cm Spalt 1.3–2.6 cm von [Teil_UMHANG 2]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Rueckwaerts_R: durch 56, tiefer 362 (bis 10.0 cm), Zug 84 | Teil_KETTE_0#1>Teil_UMHANG#0: 21, Teil_KETTE_0#4>Male_Peasant_Legs: 14, Teil_KETTE_1#5>Teil_UMHANG#0: 6 | RueckenSchild/@Node3D@16/shield innen 138 tief 3.9 cm Spalt 0.0–2.3 cm von [Teil_KETTE_0 82, Male_Peasant_Arms 52, Teil_UMHANG 4]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Ruhe_Greifen: durch 45, tiefer 361 (bis 10.0 cm), Zug 134 | Teil_KETTE_0#1>Teil_UMHANG#0: 23, Teil_KETTE_0#4>Male_Peasant_Legs: 10, Teil_KETTE_1#5>Teil_UMHANG#0: 4 | RueckenSchild/@Node3D@16/shield innen 60 tief 1.5 cm Spalt 0.0–0.0 cm von [Male_Peasant_Arms 32, Teil_KETTE_0 28]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Ruhe_Tresen: durch 62, tiefer 336 (bis 10.0 cm), Zug 47 | Teil_KETTE_0#4>Male_Peasant_Legs: 35, Teil_KETTE_0#1>Teil_UMHANG#0: 12, RegularMale_001>Teil_UMHANG#0: 3 | RueckenSchild/@Node3D@16/shield innen 2 tief 0.9 cm Spalt 1.2–1.8 cm von [Teil_UMHANG 2]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Ruhe_Trinken: durch 51, tiefer 365 (bis 10.0 cm), Zug 130 | Teil_KETTE_0#1>Teil_UMHANG#0: 21, Teil_KETTE_0#4>Male_Peasant_Legs: 16, Teil_KETTE_1#5>Teil_UMHANG#0: 3 | RueckenSchild/@Node3D@16/shield innen 58 tief 1.8 cm Spalt 0.0–1.5 cm von [Male_Peasant_Arms 31, Teil_KETTE_0 27]; Getragen/shortsword innen 83 tief 0.8 cm Spalt 0.0–0.1 cm von [RegularMale_001 74, Teil_KETTE_0 4, Male_Peasant_Arms 3, Teil_RANGER_HOOD 2]
+PASS HUMAN_m_normal Ruhe_Weinen: durch 66, tiefer 362 (bis 10.0 cm), Zug 273 | Teil_KETTE_0#1>Teil_UMHANG#0: 33, Teil_KETTE_0#4>Male_Peasant_Legs: 16, Teil_KETTE_1#5>Teil_UMHANG#0: 6 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 1.0–7.3 cm von []; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Seitschritt_L: durch 55, tiefer 398 (bis 10.0 cm), Zug 211 | Teil_KETTE_0#4>Male_Peasant_Legs: 38, Teil_KETTE_0#1>Teil_UMHANG#0: 4, Male_Peasant_Feet#1>Teil_UMHANG#0: 3 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 1.0–5.6 cm von []; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Seitschritt_R: durch 81, tiefer 367 (bis 10.0 cm), Zug 169 | Teil_KETTE_0#4>Male_Peasant_Legs: 42, Teil_KETTE_0#1>Teil_UMHANG#0: 29, Teil_KETTE_0#1>Teil_RANGER_HOOD: 2 | RueckenSchild/@Node3D@16/shield innen 2 tief 0.2 cm Spalt 1.0–2.3 cm von [Teil_UMHANG 2]; Getragen/shortsword innen 6 tief 0.4 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3, Male_Peasant_Legs 3]
+PASS HUMAN_m_normal Sitzen: durch 41, tiefer 429 (bis 10.0 cm), Zug 210 | Teil_KETTE_0#0>Teil_KETTE_0#1: 8, Male_Peasant_Legs>Teil_KETTE_0#1: 7, Teil_KETTE_0#4>Male_Peasant_Legs: 4 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 1.5–1.9 cm von []; Getragen/shortsword innen 24 tief 1.2 cm Spalt 0.0–0.0 cm von [Teil_KETTE_0 20, Male_Peasant_Arms 3, Male_Peasant_Legs 1]
+PASS HUMAN_m_normal Sitzen_raus: durch 93, tiefer 432 (bis 10.0 cm), Zug 260 | Teil_KETTE_0#1>Teil_UMHANG#0: 27, Teil_KETTE_0#5>Teil_KETTE_0#4: 20, Teil_KETTE_0#0>Teil_KETTE_0#4: 13 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 1.1–7.5 cm von []; Getragen/shortsword innen 37 tief 1.3 cm Spalt 0.0–0.1 cm von [Teil_KETTE_0 32, Male_Peasant_Arms 3, Male_Peasant_Legs 2]
+PASS HUMAN_m_normal Sitzen_rein: durch 75, tiefer 442 (bis 10.0 cm), Zug 208 | Teil_KETTE_0#5>Teil_KETTE_0#4: 20, Teil_KETTE_0#0>Teil_KETTE_0#4: 13, Male_Peasant_Arms.0#0>Teil_KETTE_0#1: 6 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 1.0–3.5 cm von []; Getragen/shortsword innen 10 tief 0.6 cm Spalt 0.0–0.1 cm von [Teil_KETTE_0 6, Male_Peasant_Arms 4]
+PASS HUMAN_m_normal Stehen: durch 51, tiefer 365 (bis 10.0 cm), Zug 125 | Teil_KETTE_0#1>Teil_UMHANG#0: 22, Teil_KETTE_0#4>Male_Peasant_Legs: 16, Teil_KETTE_1#5>Teil_UMHANG#0: 3 | RueckenSchild/@Node3D@16/shield innen 46 tief 1.4 cm Spalt 0.0–0.7 cm von [Male_Peasant_Arms 25, Teil_KETTE_0 21]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Stehen_2: durch 69, tiefer 360 (bis 10.0 cm), Zug 169 | Teil_KETTE_0#1>Teil_UMHANG#0: 37, Teil_KETTE_0#4>Male_Peasant_Legs: 14, Teil_KETTE_1#5>Teil_UMHANG#0: 5 | RueckenSchild/@Node3D@16/shield innen 37 tief 2.5 cm Spalt 0.0–2.5 cm von [Male_Peasant_Arms 23, Teil_KETTE_0 14]; Getragen/shortsword innen 13 tief 1.1 cm Spalt 0.1–0.1 cm von [Teil_RANGER_HOOD 9, Male_Peasant_Arms 3, RegularMale_001 1]
+PASS HUMAN_m_normal Stehen_3: durch 59, tiefer 368 (bis 10.0 cm), Zug 391 | Teil_KETTE_0#4>Male_Peasant_Legs: 22, Teil_KETTE_0#1>Teil_UMHANG#0: 18, Teil_KETTE_1#5>Teil_UMHANG#0: 4 | RueckenSchild/@Node3D@16/shield innen 0 tief 0.0 cm Spalt 4.2–6.2 cm von []; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Tisch_Heben: durch 62, tiefer 365 (bis 10.0 cm), Zug 183 | Teil_KETTE_0#4>Male_Peasant_Legs: 19, Teil_KETTE_0#1>Teil_UMHANG#0: 18, Teil_KETTE_1#5>Teil_UMHANG#0: 6 | RueckenSchild/@Node3D@16/shield innen 657 tief 6.6 cm Spalt 0.0–0.1 cm von [Teil_KETTE_0 466, Male_Peasant_Arms 185, Teil_KETTE_1 3, Teil_UMHANG 3]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASS HUMAN_m_normal Tresen_Zeigen: durch 62, tiefer 336 (bis 10.0 cm), Zug 48 | Teil_KETTE_0#4>Male_Peasant_Legs: 35, Teil_KETTE_0#1>Teil_UMHANG#0: 12, RegularMale_001>Teil_UMHANG#0: 3 | RueckenSchild/@Node3D@16/shield innen 2 tief 0.5 cm Spalt 1.0–1.8 cm von [Teil_UMHANG 2]; Getragen/shortsword innen 3 tief 0.1 cm Spalt 0.1–0.1 cm von [Male_Peasant_Arms 3]
+PASSFIGURSUMME HUMAN_m_normal {"bew":43,"durch_bew":"Bodensitz","durch_max":96,"durch_sum":2696,"ecken":18382,"hoehe":1.865,"loch_ecken":0,"loch_maske_durch_sum":0,"loch_maske_ecken":0,"loch_maske_sum":0,"loch_sum":0,"paare":{"Male_Peasant_Arms > Teil_KETTE_0":28,"Male_Peasant_Arms > Teil_KETTE_1":9,"Male_Peasant_Arms > Teil_UMHANG":42,"Male_Peasant_Feet > Male_Peasant_Legs":4,"Male_Peasant_Feet > Teil_UMHANG":29,"Male_Peasant_Legs > Teil_KETTE_0":71,"Male_Peasant_Legs > Teil_UMHANG":11,"RegularMale_001 > Teil_KETTE_0":19,"RegularMale_001 > Teil_RANGER_HOOD":34,"RegularMale_001 > Teil_UMHANG":58,"Teil_KETTE_0 > Male_Peasant_Arms":41,"Teil_KETTE_0 > Male_Peasant_Legs":773,"Teil_KETTE_0 > Teil_KETTE_0":253,"Teil_KETTE_0 > Teil_KETTE_1":33,"Teil_KETTE_0 > Teil_RANGER_HOOD":103,"Teil_KETTE_0 > Teil_UMHANG":723,"Teil_KETTE_1 > Male_Peasant_Arms":9,"Teil_KETTE_1 > Teil_KETTE_1":4,"Teil_KETTE_1 > Teil_UMHANG":166,"Teil_RANGER_HOOD > Teil_KETTE_0":35,"Teil_RANGER_HOOD > Teil_KETTE_1":11,"Teil_RANGER_HOOD > Teil_UMHANG":64,"Teil_UMHANG > Male_Peasant_Arms":20,"Teil_UMHANG > Male_Peasant_Feet":16,"Teil_UMHANG > Male_Peasant_Legs":40,"Teil_UMHANG > Teil_KETTE_0":12,"Teil_UMHANG > Teil_RANGER_HOOD":53,"Teil_UMHANG > Teil_UMHANG":35},"starr":{"Getragen/shortsword":{"bew_innen":43,"innen_bew":"Ruhe_Trinken","innen_max":83,"spalt_bew":"Aufheben","spalt_max":0.1,"tief_max":1.3},"RueckenSchild/@Node3D@16/shield":{"bew_innen":31,"innen_bew":"Rennen","innen_max":1238,"spalt_bew":"Hocken_rein","spalt_max":8.0,"tief_max":13.1}},"tief_cm":10.0,"tief_sum":16236,"wo":{"Teil_KETTE_0#0>Teil_KETTE_0#1":11,"Teil_KETTE_0#0>Teil_KETTE_0#4":15,"Teil_KETTE_0#1>Teil_UMHANG#0":37,"Teil_KETTE_0#4>Male_Peasant_Legs":42,"Teil_KETTE_0#5>Teil_KETTE_0#4":20},"zug_bew":"Rennen_axt","zug_max":717}
+PASSSUMME {"HUMAN_m_normal":{"bew":43,"durch_bew":"Bodensitz","durch_max":96,"durch_sum":2696,"ecken":18382,"hoehe":1.865,"loch_ecken":0,"loch_maske_durch_sum":0,"loch_maske_ecken":0,"loch_maske_sum":0,"loch_sum":0,"paare":{"Male_Peasant_Arms > Teil_KETTE_0":28,"Male_Peasant_Arms > Teil_KETTE_1":9,"Male_Peasant_Arms > Teil_UMHANG":42,"Male_Peasant_Feet > Male_Peasant_Legs":4,"Male_Peasant_Feet > Teil_UMHANG":29,"Male_Peasant_Legs > Teil_KETTE_0":71,"Male_Peasant_Legs > Teil_UMHANG":11,"RegularMale_001 > Teil_KETTE_0":19,"RegularMale_001 > Teil_RANGER_HOOD":34,"RegularMale_001 > Teil_UMHANG":58,"Teil_KETTE_0 > Male_Peasant_Arms":41,"Teil_KETTE_0 > Male_Peasant_Legs":773,"Teil_KETTE_0 > Teil_KETTE_0":253,"Teil_KETTE_0 > Teil_KETTE_1":33,"Teil_KETTE_0 > Teil_RANGER_HOOD":103,"Teil_KETTE_0 > Teil_UMHANG":723,"Teil_KETTE_1 > Male_Peasant_Arms":9,"Teil_KETTE_1 > Teil_KETTE_1":4,"Teil_KETTE_1 > Teil_UMHANG":166,"Teil_RANGER_HOOD > Teil_KETTE_0":35,"Teil_RANGER_HOOD > Teil_KETTE_1":11,"Teil_RANGER_HOOD > Teil_UMHANG":64,"Teil_UMHANG > Male_Peasant_Arms":20,"Teil_UMHANG > Male_Peasant_Feet":16,"Teil_UMHANG > Male_Peasant_Legs":40,"Teil_UMHANG > Teil_KETTE_0":12,"Teil_UMHANG > Teil_RANGER_HOOD":53,"Teil_UMHANG > Teil_UMHANG":35},"starr":{"Getragen/shortsword":{"bew_innen":43,"innen_bew":"Ruhe_Trinken","innen_max":83,"spalt_bew":"Aufheben","spalt_max":0.1,"tief_max":1.3},"RueckenSchild/@Node3D@16/shield":{"bew_innen":31,"innen_bew":"Rennen","innen_max":1238,"spalt_bew":"Hocken_rein","spalt_max":8.0,"tief_max":13.1}},"tief_cm":10.0,"tief_sum":16236,"wo":{"Teil_KETTE_0#0>Teil_KETTE_0#1":11,"Teil_KETTE_0#0>Teil_KETTE_0#4":15,"Teil_KETTE_0#1>Teil_UMHANG#0":37,"Teil_KETTE_0#4>Male_Peasant_Legs":42,"Teil_KETTE_0#5>Teil_KETTE_0#4":20},"zug_bew":"Rennen_axt","zug_max":717}}
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 142 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 26 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 38 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 11 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 38 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.

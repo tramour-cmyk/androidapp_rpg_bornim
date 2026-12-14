@@ -50,6 +50,15 @@ Zweite Fundstelle derselben Chefworte (Plan 4.4.3, Eintrag zu den Ausgängen ein
 
 Chef 11.12., 10:57: „Deckung, dann treffe ich den Gegner auch nicht, weil dann schlage ich ja die Deckung“; 10:58: „das muss ja auf der Ebene berechnet werden, dass ich eine Deckung habe … und sehe, wie die Deckung geschlagen wird“
 
+**Entschieden, Chef 14.12., 22:13** (Antwort auf Frage 42 von Sokrates 21:27; Wortlaut: „42 A dein Rat, 42 B ja,  42 C  dein Rat., 42 D nein, schützt nicht.“):
+
+- A. Frage: „Schützt volle Deckung ganz, oder macht sie einen Treffer nur viel unwahrscheinlicher?“ Rat: „ganz, das ist ehrlicher und lesbar“. Es gilt: Volle Deckung schützt ganz.
+- B. Frage: „Darf man über niedrige Hindernisse wie einen kniehohen Busch hinweg zuschlagen? Heute sperrt jeder Busch.“ Es gilt: ja. Die Grenze aus dem Rat („was niedriger als die Hüfte ist, sperrt den Nahkampf nicht“) hat der Chef nicht eigens genannt.
+- C. Frage: „Wirkt Deckung auch gegen Zauber?“ Rat: „nur gegen Geschosszauber wie Feuerpfeile, nicht gegen Flächen- oder Geistzauber“. Es gilt der Rat.
+- D. Frage: „Schützt Deckung gegen Flieger wie Fledermäuse?“ Es gilt: nein, sie schützt nicht.
+
+Noch nicht gebaut (Plan 2.3 (7) Teil A). Offen in `offen.md` A 11: ab welcher Höhe Deckung „voll“ ist und was ein Flieger ist.
+
 ## 12. Kampfmeldungen nach F10 (Plan 4.4.3)
 
 **F10-Kampfmeldungen (Chef 16:43 „Ja zu 1.“, 16:57 „2 Ja, 3 Ja, 4 Ja“):** Fehlangriff nennt Ausweichen, Schild oder Waffe (STORY-SPIEL.md `[279.fehl.*]`, `[279.wolf.fehl.*]`; mars.fehl_art/fehl_text), „Der Sprung geht ins Leere“ bleibt nach Reihenwechsel, Monster weichen aus.
