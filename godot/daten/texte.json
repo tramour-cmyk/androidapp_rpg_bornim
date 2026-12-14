@@ -669,18 +669,18 @@
         "de": "Suche drei Wolfsfelle, dicht und ohne Löcher. Der Winter kommt früh dieses Jahr. Bezahlung bei Thessa im Kramladen.",
         "en": "Wanted: three wolf pelts, thick and whole. Winter comes early this year. Payment from Thessa at the general store."
       },
-      "lohn": {"de":"60 Gold, ein Pelzumhang","en":"60 gold, a fur cloak"},
+      "lohn": {"de":"60 Gold, etwas Warmes für die Hände","en":"60 gold, something warm for your hands"},
       "ding": "wolf_pelt",
       "anzahl": 3,
       "gold": 60,
-      "gaben": [{"ding":"cloak_thessa","anzahl":1}],
+      "gaben": [{"ding":"@gear:UNCOMMON:ARMS","anzahl":1}],
       "bringen": {
         "de": "Drei Wolfsfelle, wie am Brett verlangt. Dicht und ohne Löcher.",
         "en": "Three wolf pelts, as the board asked. Thick and whole."
       },
       "dank": {
-        "de": "Drei. Gut. Die Felle riechen noch nach Blut – das wäscht sich aus. Hier, dein Lohn. Und den Umhang hab ich aus dem letzten Winter. Der hält warm.",
-        "en": "Three. Good. They still smell of blood – that washes out. Here, your pay. And this cloak is from last winter. It keeps you warm."
+        "de": "Drei. Gut. Die Felle riechen noch nach Blut – das wäscht sich aus. Hier, dein Lohn. Und das hier hab ich aus dem letzten Winter. Das hält warm.",
+        "en": "Three. Good. They still smell of blood – that washes out. Here, your pay. And this is from last winter. It keeps you warm."
       }
     },
     {

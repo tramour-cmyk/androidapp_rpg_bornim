@@ -69,7 +69,7 @@ func _laden() -> void:
 		for s in [1, 3, 6]:
 			for siege in [0, 8, 17, 40]:
 				var h := _held(s, hk)
-				for g in Beute.ladenware(h, siege):
+				for g in Beute.ladenware(h, siege).filter(func(x): return Beute.stueck_an(x)):   # wie Laden.ware: ausgeblendete Plätze (Umhang ruht, Chef 14.12., 20:24) bietet der Laden nicht an
 					stuecke += 1
 					pruefe(h.kann_tragen(g), "Laden %s Stufe %d: %s Stufe %d nicht tragbar" % [hk, s, Beute.name(g), int(g["ilvl"])])
 					pruefe(not _hat_grundwert(g), "Laden Kapitel 1 %s Stufe %d: %s mit Grundwert %s" % [hk, s, Beute.name(g), g["rolls"]])

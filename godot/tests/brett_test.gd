@@ -36,8 +36,8 @@ func _lauf() -> void:
 	z.dazu("wolf_pelt", 4)
 	var c := Auftraege.abgabe(z, "thessa")
 	pruefe("Abgabe", c.map(func(x): return x["art"]), ["sagen", "sagen", "nehmen", "flagge", "gold", "geben"])
-	pruefe("Abgabe Werte", [c[2]["ding"], c[2]["anzahl"], c[3]["flagge"], c[4]["anzahl"], c[5]["ding"]], ["wolf_pelt", 3, "job_pelts_done", 60, "cloak_thessa"])
-	pruefe("Dank wortgleich", Sprache.t(c[1]["text"]), "Drei. Gut. Die Felle riechen noch nach Blut – das wäscht sich aus. Hier, dein Lohn. Und den Umhang hab ich aus dem letzten Winter. Der hält warm.")
+	pruefe("Abgabe Werte", [c[2]["ding"], c[2]["anzahl"], c[3]["flagge"], c[4]["anzahl"], c[5]["ding"]], ["wolf_pelt", 3, "job_pelts_done", 60, "@gear:UNCOMMON:ARMS"])   # Umhang ruht (Chef 14.12., 22:11): statt des Pelzumhangs ein Stück für die Arme
+	pruefe("Dank wortgleich", Sprache.t(c[1]["text"]), "Drei. Gut. Die Felle riechen noch nach Blut – das wäscht sich aus. Hier, dein Lohn. Und das hier hab ich aus dem letzten Winter. Das hält warm.")
 	pruefe("andere nicht", Auftraege.abgabe(z, "borin"), [])
 	# Menue Chronik zeigt den Auftrag mit Stand
 	var hw := BrsHeld.fuer_spiel("Mira", "Elf", "Zauberlehrling", z.neue_uid)
@@ -99,7 +99,7 @@ func _lauf() -> void:
 		if ui.spricht(): ui.naechste()
 		if not ui.spricht(): spiel.weiter()
 	pruefe("nach der Abgabe", [z.anzahl("wolf_pelt"), z.gold - gold, Auftraege.erledigt(z, Auftraege.von("pelts")), ids(Auftraege.am_brett(z)).has("pelts")], [3, 60, true, false])
-	pruefe("Pelzumhang in der Tasche (356.2)", z.beutel.any(func(x): return String(x.get("unique", "")) == "cloak_thessa"), true)
+	pruefe("Stück für die Arme in der Tasche, mindestens ungewöhnlich (356.2; Umhang ruht, Chef 14.12., 22:11)", z.beutel.any(func(x): return String(Beute.grundform(String(x["base"]))["slot"]) == "ARMS" and Beute.stufe_von(String(x["rarity"])) >= 1), true)
 	h.free(); spiel.free(); ui.free()
 	# 399.1 Ruf (Hail.kt): nur wer bekannt ist und Neues hat; Abgabe bereit zaehlt; gehoert nach dem Gespraech
 	var y := Zustand.new()

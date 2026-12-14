@@ -53,11 +53,12 @@ func _lauf() -> void:
 	# 1. neun Plaetze, leere sichtbar
 	var leiste: HBoxContainer = null
 	for c in l.inhalt.get_children():
-		if c is HBoxContainer and c.get_child_count() == LadenSchirm.ANGELEGT.size(): leiste = c
-	pruefe(leiste != null, "Leiste Angelegt mit neun Plaetzen fehlt")
+		if c is HBoxContainer and c.get_child_count() == LadenSchirm.ANGELEGT.filter(func(p): return Beute.platz_an(p)).size(): leiste = c   # Umhang ruht (Chef 14.12., 20:24): neun Plätze ohne die ausgeblendeten aus held.json
+	pruefe(leiste != null, "Leiste Angelegt mit allen sichtbaren Plaetzen fehlt")
 	if leiste:
 		var belegt := 0
-		for platz in LadenSchirm.ANGELEGT:
+		var sichtbar := LadenSchirm.ANGELEGT.filter(func(p): return Beute.platz_an(p))
+		for platz in sichtbar:
 			if hw.ding(platz) is Dictionary or (platz == "OFF_HAND" and l.zweihaendig(hw.ding("MAIN_HAND"))): belegt += 1
 		var leer := 0
 		for c in leiste.get_children():
@@ -67,7 +68,7 @@ func _lauf() -> void:
 				leer += 1
 				var st := (c as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
 				pruefe(st != null and st.border_color.a > 0.2 and st.get_border_width(SIDE_TOP) >= 1, "leerer Platz ohne sichtbaren Rand")
-		pruefe(leer == LadenSchirm.ANGELEGT.size() - belegt, "leere Plaetze %d, erwartet %d" % [leer, LadenSchirm.ANGELEGT.size() - belegt])
+		pruefe(leer == sichtbar.size() - belegt, "leere Plaetze %d, erwartet %d" % [leer, sichtbar.size() - belegt])
 		pruefe(leer > 0, "Probe ohne leeren Platz")
 		print("Plaetze: ", belegt, " belegt, ", leer, " leer")
 
