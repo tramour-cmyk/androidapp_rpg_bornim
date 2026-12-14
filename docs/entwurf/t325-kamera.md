@@ -3,7 +3,7 @@ Kampf · Martin, Ludwig, Richard, Bruno, Anton, Ärger · Welt · Ulrich, Dietri
 
 Gegengelesen: Testfragen im Testbuild (Chef 09.12., 19:29); nur ein Testbuild zur Zeit (Chef 10.12., 22:15); jeder Build eine neue Nummer (Chef 11.12., 07:41); offene Testfragen des vorigen Builds gehören dazu (Chef 14.12., 11:47/11:48); Kamera im Testbuild abnehmen (Chef 14.12., 16:21: „ganz am Schluss muss das halt auch in die APK rein, damit ich das mal wirklich testen kann“). Auftrag Sokrates 14.12., 17:32: alle ungeprüften Punkte aus t324 plus Kamera, Flucht, Befreien und Blut. Aus t324 schon beantwortet und darum nicht mehr hier: 322.6 (main 15:37), 322.9 (main 17:19), 324.1 und 324.2 (Chef „9 klar“).
 
-Testbuild aus `claude/project-thread-laijyr`: main 152800bb mit Ludwig (Flucht, Befreien) und Blut, dazu Friedrich (4f632f5b: gewählte Haltung bleibt, Bildrate unter der Zugleiste, Beißer sagen Biss an) und Kampfkamera Teil 1 und 2 (Martin), zusammengeführt nur für diesen Bau. Die Zeilen 322.x sind die offenen Prüfpunkte aus Build 322/324 mit ihren Nummern und Lagen; 325.x sind neu.
+Testbuild aus `claude/project-thread-laijyr`: main 152800bb mit Ludwig (Flucht, Befreien) und Blut, dazu Paula (4ccc7b66: Leuchtfunke im Kampf trinken) und Friedrich (4f632f5b: gewählte Haltung bleibt, Bildrate unter der Zugleiste, Beißer sagen Biss an) und Kampfkamera Teil 1 und 2 (Martin), zusammengeführt nur für diesen Bau. Die Zeilen 322.x sind die offenen Prüfpunkte aus Build 322/324 mit ihren Nummern und Lagen; 325.x sind neu.
 
 Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ zuerst „Bildrate“ anschalten, dann je Zeile → „Lage herstellen“. Die Draufsicht ist im Kampf die Raute links neben dem Würfel (golden = an). Bei 322.5 und 322.7 ist eine Antwort auf eine Regelfrage gefragt, nicht nur ✓ oder ✗.
 
@@ -30,6 +30,7 @@ Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ zuers
 | 325.5 | Kampf | 2.3 (5a) | Handy | Wie 325.4; wenn Wölfe den Helden einschließen, einen freien Platz hinter ihnen antippen (Draufsicht hilft), Kosten und Chance ansehen, bestätigen | Befreien: Vorschau zeigt Chance in Prozent und „Durchbruch“; der Held bricht durch, die Wölfe weichen sichtbar; misslingt es, schlagen sie zu | Keine Chance angezeigt; Held läuft durch die Wölfe ohne Stoß |
 | 325.6 | Kampf | 4.4.3 | Handy | Im Menü „Blut“ auf „Dezent“, dann Zeile 325.6 → „Lage herstellen“ (Grimmzahn mit zwei Wölfen, Lichtung); ein paar Bisse ansehen; dann „Deutlich“ und wieder | Blut bei Biss und Treffer passt zur Stufe: dezent wenig, deutlich viel; jeder Biss, der trifft, zeigt Blut | Gleiches Blut bei jeder Stufe; Biss trifft ohne Blut, der Held ruckt trotzdem |
 
+| 325.7 | Licht | 4.3 | Handy | Zeile 325.7 → „Lage herstellen“ (Wald, nachts, Vorräte); in einen Kampf gehen, dort in der Tasche den Leuchtfunken trinken; danach einen zweiten Kampf mit schon brennendem Funken | Im Kampf steigt der Funke von der Schulter über den Kopf auf und leuchtet; mit schon brennendem Funken leuchtet er im Kampf weiter, der Held ist zu erkennen | Kein Funke nach dem Trinken; Funke fehlt im zweiten Kampf |
 ## Lagen
 
 - 322.2: probe=WOLVES kerben kampfort=felsen
@@ -48,5 +49,6 @@ Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ zuers
 - 325.1: probe=WOLVES kerben kampfort=felsen
 - 325.4: probe=WOLVES kerben kampfort=felsen
 - 325.6: probe=GRIMM kerben kampfort=lichtung
+- 325.7: ort=forest:9:9 uhr=00:30 vorraete
 
 ## Ergebnis
