@@ -15,3 +15,7 @@ Wort des Chefs (im Chat, 08.12., 22:50): „1A 2A 3A 4A 5 Rat“: (1) Von hinten
 ## 3. Eingebung zum Wechsel (Plan 2.3)
 
 **Eingebung zum Wechsel mit Kerben** (Chef 08.12., 16:24: „nicht jetzt“): Die Kerben kennen kein Anspringen und keine Flanke, daher kommt keine Eingebung zum Wechsel (`eingebung_1296`, Test angepasst). Offen.
+
+## 4. Kerben gegen glut2: das Spiel gilt (Chef 14.12., 07:38)
+
+Chef 14.12., 07:38 (über Sokrates, Frage 9 vom 08:28; A: das Spiel gilt, die Rechnung wird angepasst; B: umgekehrt): „9a.“ Das Spiel mit Kerben gilt; die Rechnung (`glut2`, `tools/sim444`) wird dem Spiel angepasst. Messung und Zahlen: `docs/regeln/offen.md` A 18.
