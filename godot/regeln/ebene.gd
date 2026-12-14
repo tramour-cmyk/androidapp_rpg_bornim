@@ -2067,7 +2067,7 @@ func sackgasse_von(x: RefCounted, p: Vector2) -> bool:
 ## (6) freies Gehen: [x] geht höchstens [schritte] Schritte auf dem Weg [pfad] (aus pfad(), erster Punkt sein Punkt), je Schritt
 ## schritt_m auf dem Weg, Blick in Gehrichtung (weg vom nächsten Feind rückwärts mit Blick zu ihm, R1), jeder Schritt geprüft (Formen,
 ## Rand); gibt die gegangenen Schritte zurück
-func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int) -> int:
+func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int, zuwenden := true) -> int:
 	_faden_schutz.lock()
 	_sync()
 	var f := finde(x.id)
@@ -2096,9 +2096,65 @@ func gehe(x: RefCounted, pfad: PackedVector2Array, schritte: int) -> int:
 			n += 1
 			if weit >= lang - GLEICH:
 				break
-		_zurueck()
+		if zuwenden:
+			_zurueck()
+		else:     # Chef 14.12., 15:49 („ich klicke dahin, dass dann meine Figur auch dahin läuft“): unterwegs drehen sich die Gegner
+			# noch nicht zu; ihre langen Körper schoben sich sonst nach jedem Feld in den geplanten Weg und hielten ihn an
+			for g: Figur in figuren:
+				mars.arena_punkte[g.id] = g.p
+				blicke[g.id] = g.blick
 	_faden_schutz.unlock()
 	return n
+
+
+## (Chef 14.12., 15:49) Vorschau des freien Gehens ohne Wirkung: [x] geht den Weg [pfad] Feld für Feld wie kerbe.gd _gehen (je [je]
+## Schritte, höchstens [felder] Felder, ohne Zuwenden), danach steht alles wie vorher. Gibt [Endpunkt, Felder mit Schritt, Schritte]
+func geh_probe(x: RefCounted, pfad: PackedVector2Array, felder: int, je: int) -> Array:
+	_faden_schutz.lock()
+	var st := rng.state
+	var w := wege.duplicate(true)
+	var pl := protokoll.size()
+	var bl := blicke.duplicate()
+	var bs := blick_sync.duplicate()
+	var fa := fall
+	var ap: Dictionary = mars.arena_punkte.duplicate()
+	var gegangen := 0
+	var benutzt := 0
+	var ende := Vector2.INF
+	for i in felder:
+		var n := gehe(x, _kerbe_pfad_ab(pfad, gegangen), je, false)
+		gegangen += n
+		if n > 0:
+			benutzt += 1
+		if n < je:
+			break
+	var f := finde(x.id)
+	if f != null:
+		ende = f.p
+	rng.state = st
+	wege = w
+	protokoll.resize(pl)
+	blicke = bl
+	blick_sync = bs
+	fall = fa
+	mars.arena_punkte = ap
+	_sync()
+	_faden_schutz.unlock()
+	return [ende, benutzt, gegangen]
+
+
+## der Rest des Wegs [pfad] nach [n] Schritten (wie kerbe.gd _pfad_ab)
+static func _kerbe_pfad_ab(pfad: PackedVector2Array, n: int) -> PackedVector2Array:
+	return load("res://regeln/kerbe.gd")._pfad_ab(pfad, n)
+
+
+## nach einem Gang ohne Zuwenden (gehe … false): jetzt drehen sich die Gegner zu
+func zuwenden_jetzt() -> void:
+	_faden_schutz.lock()
+	_sync()
+	fall = "kampf"
+	_zurueck()
+	_faden_schutz.unlock()
 
 
 static func _auf_pfad(pfad: PackedVector2Array, weit: float) -> Vector2:

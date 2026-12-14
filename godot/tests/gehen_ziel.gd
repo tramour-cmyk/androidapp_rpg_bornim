@@ -44,6 +44,38 @@ func _initialize() -> void:
 			var d := Arena.punkt(m, h).distance_to(ziel)
 			if (d > 0.05) != gegen:
 				schlecht.append("Saat %d Platz %d: Vorschau %s, steht %s (%.2f m daneben), Felder %d, Kerben vorher %d, Rest %d" % [saat, i, ziel, Arena.punkt(m, h), d, int(r["felder"]), int(r["weg_kerben"]) + int(r["halt"]), int(h.gl.bereit)])
+	# 322.6 (Chef 15:44/15:49): Platz außer Reichweite, auch neben einem Gegner (mit Ziel): er geht so weit er kann, Vorschau = Endpunkt,
+	# alle Kerben im Weg
+	var weit_faelle := 0
+	for saat in range(1, 9):
+		for i in 6:
+			var m := _kampf(_held(), ["wolf", "wolf", "wolf"], saat)
+			var h = m.all[0]
+			var g = m.all[1 + i % 3]
+			m.gk.zug_beginnen(h)
+			var k0 := int(h.gl.kerben)
+			var mit_ziel := i >= 3
+			# Plätze am fernen Rand (Arena 14 × 10 m, Held links) und hinter einem Gegner, mehr als freier Weg und alle Kerben
+			var ecken := [Vector2(6.3, -4.2), Vector2(6.3, 4.2), Vector2(5.6, -0.4)]
+			var hin: Vector2 = Arena.punkt(m, g) + Vector2(0.9, 0.25 * (i % 3 - 1)) if mit_ziel else ecken[i % 3] + Vector2(0.0, 0.1 * (saat % 3))
+			var p := {"tun": Kerbe.WAFFE if mit_ziel else Kerbe.WARTEN, "hin": hin, "haltung": Kerbe.WEHR}
+			if mit_ziel:
+				p["ziel"] = g.id
+			var r: Dictionary = m.gk.rechnung(h, p)
+			if not bool(r.get("gekuerzt", false)) or bool(r.get("durchbruch", false)):
+				continue
+			var ziel: Vector2 = (r["pfad"] as PackedVector2Array)[-1]
+			var ok_r := bool(r["reicht"]) and int(r["halt"]) == 0
+			m.gk.held_zug(h, p)
+			if not h.standing() or m.outcome != "ONGOING":
+				continue
+			faelle += 1
+			weit_faelle += 1
+			var d := Arena.punkt(m, h).distance_to(ziel)
+			if (d > 0.05 or not ok_r or int(h.gl.bereit) != 0) != gegen:
+				schlecht.append("Weit Saat %d Platz %d (Ziel %s): Vorschau %s reicht %s Rest %d, steht %s (%.2f m daneben), Kerben %d, Rest %d" % [saat, i, mit_ziel, ziel, r["reicht"], int(r["halt"]), Arena.punkt(m, h), d, k0, int(h.gl.bereit)])
+	if weit_faelle < 10:
+		schlecht.append("zu wenige Fälle außer Reichweite: %d" % weit_faelle)
 	# Tipp auf einen Gegner (Heranrücken): die Vorschau zeichnet r.pfad; am Ende des Zugs steht er an dessen Ende
 	for saat in range(1, 9):
 		for gi in 3:

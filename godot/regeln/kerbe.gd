@@ -629,18 +629,37 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 			r["reicht"] = false
 		else:
 			var felder := ceili(float(m._ebene().pfad_schritte(pfad)) / float(je) - Arena.GLEICH)
+			# 322.6 (Chef 14.12., 15:44 „laufen, soweit ich kann“; 15:49 „ich klicke dahin, dass dann meine Figur auch dahin läuft“):
+			# reichen Kerben und freier Weg nicht bis zum Platz, geht er so weit sie reichen (wie beim Tipp auf einen Gegner); der
+			# Durchbruch geht ganz oder gar nicht
+			var leistbar := frei_ + kerbe / maxi(1, _i("schritt"))
+			if felder > leistbar and not bool(r.get("durchbruch", false)):
+				pfad = _pfad_bis(pfad, leistbar * je)
+				r["pfad"] = pfad
+				r["gekuerzt"] = true
+				felder = leistbar
+			if not bool(r.get("durchbruch", false)):
+				# Chef 14.12., 15:49 („der läuft ja nur 2/3“): die Vorschau geht den Weg wie der Zug (ebene.gd geh_probe); hält ihn
+				# unterwegs etwas an (eine Stellung, die nicht frei ist), zeigt sie, wo er wirklich steht, und zählt nur die Felder bis dahin
+				var gp: Array = m._ebene().geh_probe(f, pfad, felder, je)
+				if gp[0] != Vector2.INF and (gp[0] as Vector2).distance_to(pfad[pfad.size() - 1]) > Arena.GLEICH:
+					pfad = _pfad_bis(pfad, int(gp[2]))
+					r["pfad"] = pfad
+					r["gekuerzt"] = true
+					felder = int(gp[1])
 			r["felder"] = felder
 			r["frei"] = mini(frei_, felder)
 			r["weg_kerben"] = (felder - r["frei"]) * _i("schritt")
 			if int(r["weg_kerben"]) > kerbe:
 				r["reicht"] = false
 			kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
+			var ende: Vector2 = pfad[pfad.size() - 1] if pfad.size() > 0 else Arena.punkt(m, f)
 			var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"     # wie held_zug: ohne Heranrücken trifft, wer fern wirkt
 			for g: RefCounted in gegner():
 				var st: Array = (r.get("stoss", {}) as Dictionary).get(g.id, [Vector2.INF])     # (5a) beiseitegedrückt: von dort
-				if g.standing() and (fern or m._ebene().nah(f, g, hin, st[0])):
+				if g.standing() and (fern or m._ebene().nah(f, g, ende, st[0])):
 					r["ziele"].append(g.id)
-			r["sackgasse"] = m._ebene().sackgasse_von(f, hin)
+			r["sackgasse"] = m._ebene().sackgasse_von(f, ende)
 	elif zurueck_ > 0:     # R1 über das Daumenmenü: Felder über die freien hinaus kosten je eine Kerbe
 		r["felder"] = zurueck_
 		r["frei"] = mini(frei_, zurueck_)
@@ -668,7 +687,9 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	if tun != WARTEN and ziel_id != "":
 		var kosten := _i("kraft_schoepfen") if tun == "H_KRAFT" else tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 		var erreicht: bool = not hin is Vector2 or ziel_id in r["ziele"]
-		if not erreicht or kerbe < kosten:
+		if hin is Vector2 and (not erreicht or kerbe < kosten):     # 322.6: er geht hin, so weit er kann; ohne Tun, der Rest in die Haltung
+			r["ohne_tun"] = true
+		elif not erreicht or kerbe < kosten:
 			r["reicht"] = false
 		else:
 			r["tun"] = kosten
@@ -1296,7 +1317,7 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 	for i in int(r["felder"]):
 		if frei_ <= 0 and kerbe < _i("schritt"):
 			break
-		var n: int = m._ebene().gehe(f, _pfad_ab(pfad, gegangen), je)
+		var n: int = m._ebene().gehe(f, _pfad_ab(pfad, gegangen), je, false)
 		gegangen += n
 		if n > 0:
 			if frei_ > 0:
@@ -1306,6 +1327,7 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 				_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
 		if n < je:
 			break
+	m._ebene().zuwenden_jetzt()     # erst am Ende des Wegs drehen sich die Gegner zu (die Vorschau rechnet den Weg mit ihnen, wie sie stehen)
 	f.gl.frei = frei_
 	m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 	if not f.standing() or m.outcome != "ONGOING":
@@ -1316,6 +1338,20 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 			var g = m.by_id(id)
 			return g != null and g.standing() and (fern or m._ebene().nah(f, g)))
 	return [kerbe, frei_]
+
+
+## (322.6) der Anfang des Wegs [pfad] bis [n] Schritte (je schritt_m auf dem Weg)
+static func _pfad_bis(pfad: PackedVector2Array, n: int) -> PackedVector2Array:
+	var weit := float(n) * float(Arena.w()["schritt_m"])
+	var aus := PackedVector2Array([pfad[0]])
+	for i in range(1, pfad.size()):
+		var l := pfad[i - 1].distance_to(pfad[i])
+		if weit <= l + Arena.GLEICH:
+			aus.append(pfad[i - 1].lerp(pfad[i], clampf(weit / maxf(l, Arena.GLEICH), 0.0, 1.0)))
+			return aus
+		weit -= l
+		aus.append(pfad[i])
+	return aus
 
 
 ## der Rest des Wegs [pfad] nach [n] Schritten (je schritt_m auf dem Weg): erster Punkt ist die Stelle nach diesen Schritten

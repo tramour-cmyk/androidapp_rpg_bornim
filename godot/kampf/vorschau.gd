@@ -406,7 +406,8 @@ func _geist(f: Variant) -> void:
 		for i in range(1, pts.size()):
 			o.draw_line(pts[i - 1], pts[i], TUSCHE, 4.0 * dp, true)
 			_gestrichelt(pts[i - 1], pts[i], Color(GOLD, 0.9), 2.0 * dp, 7 * dp)
-		var hin: Vector2 = plan["hin"] if plan.get("hin") is Vector2 else pfad[pfad.size() - 1]
+		# 322.6: reicht der Weg nicht bis zum Platz, steht der Geist, wo er hinkommt (kerbe.gd rechnung „gekuerzt“)
+		var hin: Vector2 = plan["hin"] if plan.get("hin") is Vector2 and not bool(r.get("gekuerzt", false)) else pfad[pfad.size() - 1]
 		var c := bild_von(hin)
 		var rad: float
 		if karte:
