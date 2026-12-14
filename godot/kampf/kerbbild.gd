@@ -927,13 +927,16 @@ func tippen(p: Vector2) -> bool:
 			pg["hin"] = vs.plan["hin"]
 			pg.erase("zurueck")
 			return vs.tipp(f, pg, g.id)
-		if ziele.has(g) or m._ebene_an():     # 322.6 (Chef 14.12., 20:10): auch ein Gegner hinter einem anderen: so weit heran wie möglich,
-			# der Rest in der Haltung, die Vorschau zeigt es (wie ein Tipp auf den Platz neben ihm)
+		if ziele.has(g):
 			return vs.tipp(f, plan(f, g.id), g.id)
-		# Kampf lesbar (Chef 09.12., 14:15): ein Tipp auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht
-		var vorn = _davor(f, g)
-		if vorn != null:
-			ui.log_line(text("nicht_heran").replace("{ziel}", g.name(ui.lang)).replace("{vorn}", vorn.name(ui.lang)))
+		# Kampf lesbar (Chef 09.12., 14:15): ein Tipp auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht;
+		# 322.6 (Chef 14.12., 20:10): dazu die Vorschau wie beim Platz neben ihm (so weit heran wie möglich, Rest in der Haltung)
+		var vorn0 = _davor(f, g)
+		if vorn0 != null:
+			ui.log_line(text("nicht_heran").replace("{ziel}", g.name(ui.lang)).replace("{vorn}", vorn0.name(ui.lang)))
+		if m._ebene_an():
+			return vs.tipp(f, plan(f, g.id), g.id)
+		if vorn0 != null:
 			ui.refresh()
 		return true
 	var q: Vector2 = vs.ebene_von(p) if m._ebene_an() else Vector2.INF
