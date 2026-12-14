@@ -1,0 +1,7 @@
+{
+ "_": "(7) Teil B: Schuss für Held und Gefährten mit Bogen (schuss_held.gd). bewegungen: in dieser Reihenfolge die erste, die der Kaufheld hat (daten/schuss-bewegungen.bin aus Bow & Arrow, schuss_kampf.py). Zeiten in s der Bewegung bei Tempo 1: pfeil_auf_s ab hier liegt der Pfeil an der Zughand, los_s der Pfeil verlässt die Sehne (Pfeil und Klang folgen dem), ende_s danach wieder Ruhe. Vorläufig, bis an Einzelbildern gemessen.",
+ "blende_s": 0.15,
+ "bewegungen": [
+  {"name": "Schuss_ganz", "tempo": 1.0}
+ ]
+}
