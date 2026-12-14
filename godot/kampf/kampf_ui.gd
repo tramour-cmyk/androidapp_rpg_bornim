@@ -1146,7 +1146,7 @@ func _build_orders() -> void:
 			# (6) Bestätigen (Chef 09.12., 14:15 „Ja zu 1“; 13.12., 22:09): im Kerbensystem wird „Angriff“ zum Bestätigen-Knopf. Steht eine
 			# Vorschau, löst er sie aus (gesperrt, wenn die Kerben nicht reichen); ohne Vorschau stellt er die des vorgeschlagenen Ziels
 			# (bei mehreren die Zielliste), ohne Ziel ist er aus
-			var vs = kerbe.vs if m.kerbe and kerbe != null else null
+			var vs: Variant = kerbe.vs if m.kerbe and kerbe != null else null
 			var bestaetigen: bool = vs != null and not matt
 			var top := [
 				_button(t("Bestätigen", "Confirm") if vs != null else t("Angriff", "Attack"),     # auch gesperrt (Gegnerzug) dieselbe Beschriftung
@@ -1323,7 +1323,7 @@ func _build_orders() -> void:
 
 ## (6) Auftrag F10 „Jeder Tipp, ob auf Gegner, Platz oder Handlung, zeigt eine Vorschau“: im Kerbensystem stellt eine Handlung der
 ## Knopfzeile erst ihre Vorschau (Kosten in Kerben, Name), ausgelöst wird mit „Bestätigen“ oder einem zweiten Tipp; sonst wie bisher
-func _handlung(f, o: Array, name: String) -> void:
+func _handlung(f: Variant, o: Array, name: String) -> void:
 	if kampfort.mars.kerbe and kerbe != null:
 		kerbe.vs.handlung(f, o, name)
 		if pick != "main":

@@ -25,8 +25,8 @@ const UMRISS := [Vector2(0.03, 0.0), Vector2(0.05, 0.25), Vector2(0.06, 0.47), V
 	Vector2(-0.05, 0.9), Vector2(-0.045, 0.84), Vector2(-0.09, 0.82), Vector2(-0.12, 0.78), Vector2(-0.11, 0.62), Vector2(-0.09, 0.5),
 	Vector2(-0.06, 0.47), Vector2(-0.05, 0.25), Vector2(-0.03, 0.0), Vector2(-0.005, 0.0), Vector2(0.0, 0.42), Vector2(0.005, 0.0)]
 
-var ui
-var kb     # kerbbild.gd
+var ui: Variant
+var kb: Variant     # kerbbild.gd
 var plan := {}     # stehende Vorschau: Plan wie kerbe.gd held_zug; leer: keine
 var marke := ""    # Ziel des Tipps: Kennung des Gegners, „platz“ oder „flucht“ (zweiter Tipp aufs selbe Ziel löst aus)
 var r := {}        # kerbe.gd rechnung zu [plan]
@@ -42,12 +42,12 @@ var _reich := {}     # Zug -> [[Punkt, Felder], …]: Reichweite in der Draufsic
 const RASTER_M := 0.35     # Rasterweite der Reichweitenanzeige (Rechengenauigkeit, keine Spielzahl)
 
 
-func _init(kampf_ui, kerbbild) -> void:
+func _init(kampf_ui: Variant, kerbbild: Variant) -> void:
 	ui = kampf_ui
 	kb = kerbbild
 
 
-func _m():
+func _m() -> Variant:
 	return ui.kampfort.mars
 
 
@@ -66,7 +66,7 @@ func reicht() -> bool:
 
 
 ## stellt die Vorschau für [p] (Ziel [mk]); der Plan nimmt Vertiefen, Haltung und Zurück aus dem Daumenmenü (kerbbild.plan)
-func setzen(f, p: Dictionary, mk: String) -> void:
+func setzen(f: Variant, p: Dictionary, mk: String) -> void:
 	plan = p
 	marke = mk
 	neu_rechnen(f)
@@ -74,7 +74,7 @@ func setzen(f, p: Dictionary, mk: String) -> void:
 
 
 ## nach jeder Änderung am Daumen: die Vorschau übernimmt umgeschichtete Kerben (Auftrag: Daumenmenü)
-func neu_rechnen(f) -> void:
+func neu_rechnen(f: Variant) -> void:
 	if plan.is_empty() or f == null:
 		return
 	if plan.has("order"):
@@ -83,7 +83,7 @@ func neu_rechnen(f) -> void:
 	var p: Dictionary = plan.duplicate()
 	if p.get("tun", "") != Kerbe.FLIEHEN:
 		var dm: Dictionary = kb.plan(f, String(p.get("ziel", "")), String(p.get("tun", Kerbe.WAFFE)))
-		for key in ["vertiefen", "haltung", "zurueck"]:
+		for key: Variant in ["vertiefen", "haltung", "zurueck"]:
 			if dm.has(key):
 				p[key] = dm[key]
 		if p.has("hin"):
@@ -93,7 +93,7 @@ func neu_rechnen(f) -> void:
 
 
 ## Auslösen: nur mit stehender Vorschau, deren Kerben reichen. true, wenn ausgelöst
-func bestaetigen(f) -> bool:
+func bestaetigen(f: Variant) -> bool:
 	if not reicht() or f == null:
 		return false
 	var p := plan.duplicate()
@@ -112,7 +112,7 @@ func bestaetigen(f) -> bool:
 
 ## der Knopf „Bestätigen“ (Auftrag F10): steht eine Vorschau, löst er sie aus (nur wenn die Kerben reichen); ohne Vorschau stellt er die
 ## des einen Ziels aus [reach] und löst nicht aus; bei mehreren Zielen gibt er „liste“ zurück (die Zielliste öffnet kampf_ui), sonst ""
-func knopf(f, reach: Array) -> String:
+func knopf(f: Variant, reach: Array) -> String:
 	if steht():
 		bestaetigen(f)
 	elif reach.size() == 1:
@@ -123,7 +123,7 @@ func knopf(f, reach: Array) -> String:
 
 
 ## ein Tipp auf das Ziel [mk] mit dem Plan [p]: steht schon dessen Vorschau, löst er aus (zweiter Tipp), sonst stellt er sie
-func tipp(f, p: Dictionary, mk: String) -> bool:
+func tipp(f: Variant, p: Dictionary, mk: String) -> bool:
 	if steht() and marke == mk and mk != "flucht" and (mk != "platz" or _gleicher_platz(p)):     # Auftrag: der zweite Tipp löst nur bei Gegner oder Platz aus
 		if reicht():
 			bestaetigen(f)
@@ -134,7 +134,7 @@ func tipp(f, p: Dictionary, mk: String) -> bool:
 
 ## (6) eine Handlung der Knopfzeile (Reaktion, Decken, Können, Tasche, Wechsel; Auftrag: „ob auf Gegner, Platz oder Handlung“) als
 ## Vorschau mit ihrem Namen [name]; [o] ist der Befehl wie bisher. Ausgelöst wird nur mit „Bestätigen“
-func handlung(f, o: Array, name: String) -> void:
+func handlung(f: Variant, o: Array, name: String) -> void:
 	var mk := "h:" + var_to_str(o)     # Auftrag: der zweite Tipp löst nur bei Gegner oder Platz aus; eine Handlung löst „Bestätigen“ aus
 	plan = {"order": o, "name": name}
 	marke = mk
@@ -144,9 +144,9 @@ func handlung(f, o: Array, name: String) -> void:
 
 ## Rechnung zu einer Handlung: Trank, Tausch und Waffe gehen vorweg, der Zug geht weiter (kerbe.gd trank_vorweg, tausch_vorweg,
 ## waffe_vorweg); alles andere ist ein Plan wie bei der Ausführung (kerbe.gd plan_aus, rechnung)
-func _handlung_r(f, o: Array) -> Dictionary:
-	var m = _m()
-	var gk = m.gk
+func _handlung_r(f: Variant, o: Array) -> Dictionary:
+	var m: Variant = _m()
+	var gk: Variant = m.gk
 	match String(o[0]):
 		"drink":
 			return {"vorweg": gk._i("trank"), "reicht": gk.kann_trinken(f), "weiter": true}
@@ -166,7 +166,7 @@ func _gleicher_platz(p: Dictionary) -> bool:
 func _tipp_m() -> float:
 	if karte and _s > 0.0:
 		return kb.TIPP_DP * ui.dp / _s
-	var k = ui.kampfort
+	var k: Variant = ui.kampfort
 	if not k.has_method("screen_of"):     # ohne Bild (Kerntest): die Rechengenauigkeit des Rasters
 		return RASTER_M
 	var a: Vector2 = k.screen_of(k.ebene_welt(plan["hin"]))
@@ -178,8 +178,8 @@ func _tipp_m() -> float:
 
 ## liegt [p] (Bildpunkt) in der Kampffläche? Dann ihr Punkt in der Ebene, sonst Vector2.INF
 func ebene_von(p: Vector2) -> Vector2:
-	var m = _m()
-	var e = m._ebene() if m._ebene_an() else null
+	var m: Variant = _m()
+	var e: Variant = m._ebene() if m._ebene_an() else null
 	var q := Vector2.INF
 	if karte:
 		var d := p - _c
@@ -188,7 +188,7 @@ func ebene_von(p: Vector2) -> Vector2:
 			return Vector2.INF
 		q = _mitte + Vector2((d.x * _ey.y - d.y * _ey.x) / det, (_ex.x * d.y - _ex.y * d.x) / det) / _s
 	else:
-		var k = ui.kampfort
+		var k: Variant = ui.kampfort
 		var von: Vector3 = k.cam.project_ray_origin(p)
 		var dir: Vector3 = k.cam.project_ray_normal(p)
 		var boden: float = k.ebene_welt(Vector2.ZERO).y
@@ -207,13 +207,13 @@ func bild_von(q: Vector2) -> Vector2:
 	if karte:
 		var d := (q - _mitte) * _s
 		return _c + _ex * d.x + _ey * d.y
-	var k = ui.kampfort
+	var k: Variant = ui.kampfort
 	return k.screen_of(k.ebene_welt(q))
 
 
 ## Achsen der Draufsicht wie im Bild: +x der Ebene zeigt dorthin, wohin es im Bild zeigt; Maß so, dass der Rand in [rect] passt
 func _achsen(rect: Rect2, rand: PackedVector2Array) -> void:
-	var k = ui.kampfort
+	var k: Variant = ui.kampfort
 	var o: Vector2 = k.screen_of(k.ebene_welt(Vector2.ZERO))
 	_ex = (k.screen_of(k.ebene_welt(Vector2(1, 0))) - o).normalized()
 	if _ex.length() < 0.5:
@@ -243,12 +243,12 @@ func _achsen(rect: Rect2, rand: PackedVector2Array) -> void:
 # ---------------------------------------------------------------- Zeichnen
 
 ## im Bild (normale Sicht): Geisterfigur am Boden, Weg, Kosten am Geist; in der Draufsicht dasselbe auf der Karte
-func zeichnen(sr: Rect2, f) -> void:
+func zeichnen(sr: Rect2, f: Variant) -> void:
 	weg_rect = Rect2()
 	if f == null:
 		return
-	var m = _m()
-	var e = m._ebene() if m._ebene_an() else null
+	var m: Variant = _m()
+	var e: Variant = m._ebene() if m._ebene_an() else null
 	if karte and e != null and e.rand.size() >= 3:
 		_karte(sr, f, e)
 	if steht():
@@ -256,7 +256,7 @@ func zeichnen(sr: Rect2, f) -> void:
 		_knopf_weg(sr)
 
 
-func _karte(sr: Rect2, f, e) -> void:
+func _karte(sr: Rect2, f: Variant, e: Variant) -> void:
 	var o: CanvasItem = ui.overlay
 	var dp: float = ui.dp
 	o.draw_rect(sr, NACHT)
@@ -264,14 +264,14 @@ func _karte(sr: Rect2, f, e) -> void:
 		Vector2(sr.size.x - 20 * dp, sr.end.y - maxf(sr.position.y, ui.oben_frei()) - 16 * dp))
 	_achsen(karte_rect, e.rand)
 	var rand := PackedVector2Array()
-	for q in e.rand:
+	for q: Variant in e.rand:
 		rand.append(bild_von(q))
 	o.draw_colored_polygon(rand, FLAECHE)
 	_reichweite(f, e)
 	for h: Dictionary in e.hindernisse:
 		var v := PackedVector2Array()
 		if h.has("vieleck"):
-			for q in h["vieleck"]:
+			for q: Variant in h["vieleck"]:
 				v.append(bild_von(q))
 		else:
 			for i in 20:
@@ -281,7 +281,7 @@ func _karte(sr: Rect2, f, e) -> void:
 		z.append(v[0])
 		o.draw_polyline(z, TUSCHE, 2.6 * dp, true)     # Tuschelinie, Schattenseite kräftig
 		o.draw_polyline(z, WAND, 1.0 * dp, true)
-	for i in e.rand.size():
+	for i: Variant in e.rand.size():
 		var a: Vector2 = rand[i]
 		var b: Vector2 = rand[(i + 1) % rand.size()]
 		if e.ist_ausgang(i) and e.ort != "":
@@ -292,11 +292,11 @@ func _karte(sr: Rect2, f, e) -> void:
 			o.draw_line(a, b, TUSCHE, 4.0 * dp, true)
 			o.draw_line(a, b, WAND, 1.6 * dp, true)
 	var ziele: Array = r.get("ziele", []) if steht() and plan.has("hin") else []
-	for x in m_all():
+	for x: Variant in m_all():
 		if not x.standing():
 			continue
 		var q: Vector2 = _punkt(x)
-		var fe = e.finde(x.id)
+		var fe: Variant = e.finde(x.id)
 		var rad: float = (float(fe.k["r"]) if fe != null else 0.35) * _s
 		var c := bild_von(q)
 		var farbe := ROT if x.side == "FOES" else (GOLD if x == f else GOLD_MATT)
@@ -318,14 +318,14 @@ func m_all() -> Array:
 	return _m().all
 
 
-func _punkt(x) -> Vector2:
+func _punkt(x: Variant) -> Vector2:
 	var p: Variant = _m().arena_punkte.get(x.id, null)
 	return p if p != null else load("res://regeln/arena.gd").punkt(_m(), x)
 
 
 ## Reichweite (Auftrag Handy: „Reichweite anzeigen“): Punkte des Rasters, die der Held mit seinen freien Feldern (hell) oder mit
 ## Kerben (matt) erreicht; Abstand auf dem Raster um Hindernisse und Figuren, nur Anzeige (die Kosten am Geist rechnet kerbe.gd)
-func _reichweite(f, e) -> void:
+func _reichweite(f: Variant, e: Variant) -> void:
 	var key := "%s:%d" % [f.id, int(_m().gk.runde)]
 	if not _reich.has(key):
 		_reich = {key: _reich_rechnen(f, e)}
@@ -340,8 +340,8 @@ func _reichweite(f, e) -> void:
 			o.draw_circle(c, 1.2 * dp, Color(GOLD_MATT, 0.28))
 
 
-func _reich_rechnen(f, e) -> Array:
-	var fe = e.finde(f.id)
+func _reich_rechnen(f: Variant, e: Variant) -> Array:
+	var fe: Variant = e.finde(f.id)
 	if fe == null:
 		return []
 	var feld_m := float(load("res://regeln/arena.gd").w()["kerbe_weg_schritte"]) * float(Ebene.W()["schritt_m"])
@@ -386,12 +386,12 @@ func _gestrichelt(a: Vector2, b: Vector2, c: Color, w: float, stueck: float) -> 
 
 
 ## Geisterfigur, Weg und Kosten (Kerben wie am Fuß: geschlagen = Weg und Lösen, hell umrissen = Tun, mit Zeichen = Haltung)
-func _geist(f) -> void:
+func _geist(f: Variant) -> void:
 	var o: CanvasItem = ui.overlay
 	var dp: float = ui.dp
-	var k = ui.kampfort
+	var k: Variant = ui.kampfort
 	var anker := Vector2.INF
-	var ziel_fig = k.figures.get(marke) if marke != "" and k.figures.has(marke) else null
+	var ziel_fig: Variant = k.figures.get(marke) if marke != "" and k.figures.has(marke) else null
 	if ziel_fig != null:     # das Ziel des Tipps markiert: roter Ring am Boden (in der Draufsicht der dicke Ring am Kreis)
 		if not karte:
 			ui._ground_ring(ziel_fig.position, 0.75 if load("res://kampf/figur.gd").vier(ziel_fig.fighter) else 0.55, Color(ROT, 0.95), 3.0 * dp, Color(ROT, 0.12))
@@ -410,12 +410,12 @@ func _geist(f) -> void:
 		var c := bild_von(hin)
 		var rad: float
 		if karte:
-			var fe = _m()._ebene().finde(f.id)
+			var fe: Variant = _m()._ebene().finde(f.id)
 			rad = (float(fe.k["r"]) if fe != null else 0.35) * _s
 			o.draw_circle(c, rad, Color(GOLD, 0.16))
 			o.draw_arc(c, rad, 0, TAU, 32, Color(GOLD, 0.85), 2.0 * dp, true)
 		else:
-			var fig = k.figures.get(f.id)
+			var fig: Variant = k.figures.get(f.id)
 			rad = 0.55
 			var w: Vector3 = k.ebene_welt(hin)
 			ui._ground_ring(Vector3(w.x, fig.position.y if fig != null else w.y, w.z), rad, Color(GOLD, 0.85), 2.4 * dp, Color(GOLD, 0.14))
@@ -435,13 +435,13 @@ func _geist(f) -> void:
 			return
 		anker = c + Vector2(0, -(ui._tall(k.figures.get(f.id)) if k.figures.get(f.id) != null else 30 * dp) - 10 * dp)
 	elif marke != "" and marke != "flucht" and k.figures.has(marke):
-		var fig = k.figures[marke]
+		var fig: Variant = k.figures[marke]
 		if not karte:     # im Bild unter den Füßen des Ziels: über dem Kopf steht seine Ansage
 			_kosten(f, ui._foot(fig) + Vector2(0, 10 * dp), true)
 			return
 		anker = bild_von(_punkt(fig.fighter)) - Vector2(0, 26 * dp)
 	else:
-		var fig = k.figures.get(f.id)
+		var fig: Variant = k.figures.get(f.id)
 		if fig != null:
 			anker = (bild_von(_punkt(f)) - Vector2(0, 26 * dp)) if karte else k.screen_of(fig.head()) - Vector2(0, 14 * dp)
 	if anker != Vector2.INF:
@@ -450,7 +450,7 @@ func _geist(f) -> void:
 
 ## das Kostenschild über dem Geist: je Kerbe des Zugs ein Platz wie am Kerbholz; reicht es nicht, ist das Schild matt mit
 ## „reicht nicht“; Flucht: Chance in Prozent und das Zeichen des Nachsetzens; Sackgasse: „nur per Durchbruch“
-func _kosten(f, anker: Vector2, unten := false) -> void:
+func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var o: CanvasItem = ui.overlay
 	var dp: float = ui.dp
 	var marken := marken_plan(f)
@@ -487,7 +487,7 @@ func _kosten(f, anker: Vector2, unten := false) -> void:
 
 
 ## die Kerben des Zugs nach der Rechnung: [[Art, Zeichen], …] (Lösen und Weg geschlagen, freie Felder hohl, Tun, Vertiefen, Haltung)
-func marken_plan(f) -> Array:
+func marken_plan(f: Variant) -> Array:
 	var aus := []
 	if r.is_empty():
 		return aus

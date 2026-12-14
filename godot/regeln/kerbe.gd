@@ -570,7 +570,7 @@ func rest_nach_tun(f) -> int:
 ## Schritte; erst die freien Felder, dann je Feld eine Kerbe, Regel 2, R1) oder Zurückweichen, Tun, Vertiefen, Rest in der Haltung;
 ## Ziele vom Geisterplatz, Sackgasse von dort (R3), bei der Flucht die Chance der Probe und wer nachsetzt (Regel 13).
 ## „reicht“ false: die Kerben reichen nicht (Bestätigen gesperrt)
-func rechnung(f, p: Dictionary) -> Dictionary:
+func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var kerbe := int(f.gl.kerben)
 	var frei_ := int(f.gl.frei)
 	var tun := String(p.get("tun", WAFFE))
@@ -625,7 +625,7 @@ func rechnung(f, p: Dictionary) -> Dictionary:
 		r["weg_kerben"] = maxi(0, zurueck_ - frei_) * _i("schritt")
 		kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
 	var ziel_id := String(p.get("ziel", ""))
-	var t_ziel = m.by_id(ziel_id) if ziel_id != "" else null
+	var t_ziel: Variant = m.by_id(ziel_id) if ziel_id != "" else null
 	if tun != WARTEN and tun != WURF and t_ziel != null and not tun in OHNE_ZIEL and not hin is Vector2 and zurueck_ < 1 and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern") \
 			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann je Feld ein Schritt bis auf eine Kerbe
 		var hr: Array = m._ebene().heran_felder(f, t_ziel, je, frei_ + ceili(float(maxi(0, kerbe - 1)) / float(maxi(1, _i("schritt")))))
@@ -1228,7 +1228,7 @@ func _zurueckweichen(f, felder: int, kerbe: int, frei_: int, h: String) -> Array
 ## Held fiel, der Kampf aus ist oder die Kerben nicht reichen (dann geschieht nichts, das Bedienfeld sperrt so einen Plan)
 var rechnung_ziele: Array = []
 const OHNE_ZIEL := ["H_KRAFT", "Z_BANN", "Z_WUND", "Z_HAUT", "Z_BEISTAND"]     # Regel 11: ohne Heranrücken, ohne erreichbares Ziel
-func _gehen(f, p: Dictionary, kerbe: int, frei_: int, h: String) -> Array:
+func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Array:
 	var r := rechnung(f, p)
 	rechnung_ziele = r["ziele"]
 	if not bool(r["reicht"]):     # das Bedienfeld bestätigt so einen Plan nicht; hier sicherheitshalber: nichts geschieht

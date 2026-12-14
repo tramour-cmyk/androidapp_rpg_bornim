@@ -44,7 +44,7 @@ const PEGEL := {"kerbe": 0.7, "kerbe_tief": 0.75, "kerbe_antwort": 0.75, "kerbe_
 const HALTUNG_KLANG := {"GEGENSCHLAG": "haltung_klinge", "WACHSCHUSS": "haltung_sehne", "WEHR": "haltung_schild"}
 
 var ui
-var vs     # (6) Vorschau bei jedem Tipp, Bestätigen, Draufsicht (vorschau.gd)
+var vs: Variant     # (6) Vorschau bei jedem Tipp, Bestätigen, Draufsicht (vorschau.gd)
 ## Plan des Zugs im Daumenmenü: offen, vertieft, Haltung; gilt für den Zug [fuer] (Kennung und Runde)
 var offen := false
 var nach := 0
@@ -795,10 +795,10 @@ func tippen(p: Vector2) -> bool:
 
 
 ## trifft der Tipp [p] die Figur von [x] (im Bild ihr Umriss, in der Draufsicht ihr Kreis)?
-func _trifft_figur(x, p: Vector2) -> bool:
+func _trifft_figur(x: Variant, p: Vector2) -> bool:
 	if vs.karte:
-		var e = _m()._ebene()
-		var fe = e.finde(x.id)
+		var e: Variant = _m()._ebene()
+		var fe: Variant = e.finde(x.id)
 		var rad: float = maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, 16.0 * ui.dp)
 		return vs.bild_von(vs._punkt(x)).distance_to(p) <= rad
 	var fig = _k().figures.get(x.id)
