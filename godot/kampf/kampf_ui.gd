@@ -300,7 +300,7 @@ var _wisch_x := 0.0
 var _kneif_d := 0.0
 var _kneif_w := 0.0
 
-func _kamera_geste(ev) -> bool:
+func _kamera_geste(ev: InputEvent) -> bool:
 	if kampfort == null or not kampfort.has_method("kamera_drehen"):
 		return false
 	var d: Dictionary = kampfort.kamera_daten().get("dreh", {})
@@ -3422,7 +3422,6 @@ func _paint_signs() -> void:
 func _gleiten(key: String, ziel_px: Vector2) -> Vector2:
 	# Kampfkamera (Chef 14.12., 13:50): während sie fährt oder dreht, folgt der Ort ohne Gleiten (die Fahrt ist selbst weich; sonst
 	# hinkte die Ansage dem wachsenden Abstand zum Fuß nach und lag auf dem eigenen Namen, ansage_536)
-	var mass := 1.0
 	var ziel := ziel_px
 	var now: float = kampfort.clock_ms
 	var g = glatt.get(key)
@@ -3432,11 +3431,11 @@ func _gleiten(key: String, ziel_px: Vector2) -> Vector2:
 	var p: Vector2 = (g[0] as Vector2).lerp(ziel, 1.0 - exp(-(now - g[1]) / GLATT_MS))
 	# 438 (wolf_mess_438, Lauf 153: Ansage von Wolf 3 wechselte von oben links nach unten rechts, gut 200 dp; ein Viertel davon
 	# im ersten Bild sind 47 dp): ein weiter Weg wird mit höchstens GLATT_DP_MS je ms gefahren, nie gesprungen
-	var cap: float = GLATT_DP_MS * dp * maxf(now - g[1], 0.0) * mass
+	var cap: float = GLATT_DP_MS * dp * maxf(now - g[1], 0.0)
 	if p.distance_to(g[0]) > cap:
 		p = (g[0] as Vector2) + ((p - g[0]) as Vector2).normalized() * cap
 	glatt[key] = [p, now]
-	return p / mass
+	return p
 
 
 ## Der Hintergrund des Kastens folgt seiner Höhe; ändert sie sich, passt die Kamera neu. 709 (treffen_709, Grimmzahn: stand im Zug
