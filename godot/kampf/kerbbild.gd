@@ -759,15 +759,16 @@ func tippen(p: Vector2) -> bool:
 				vs.neu_rechnen(f)
 				ui.refresh()
 				return true
-	if _trifft_figur(f, p):
+	# 322.6 (Chef 14.12., 14:18: „wenn die … Gegner eng beieinander stehen zu dritt, da den richtigen zu erwischen“): unter allen
+	# Figuren, die der Finger trifft, zählt die, deren Mitte ihm am nächsten liegt (gemessen an ihrer Größe), nicht die erste der Liste
+	var g: Variant = _am_finger(m.gk.gegner().filter(func(x: Variant) -> bool: return x.standing()), p)
+	if _trifft_selbst(f, p) and (g == null or _naehe(f, p) <= _naehe(g, p)):
 		offen = not offen
 		ui.refresh()
 		return true
 	var ziele: Array = m.targets(f)
 	var vom_geist: Array = vs.r.get("ziele", []) if vs.steht() and vs.plan.get("hin") is Vector2 else []
-	for g in m.gk.gegner():
-		if not g.standing() or not _trifft_figur(g, p):
-			continue
+	if g != null:
 		if g.id in vom_geist:     # vom Geisterplatz aus: hingehen und zuschlagen
 			var pg: Dictionary = plan(f, g.id)
 			pg["hin"] = vs.plan["hin"]
@@ -794,15 +795,50 @@ func tippen(p: Vector2) -> bool:
 	return vs.tipp(f, pp, "platz")
 
 
-## trifft der Tipp [p] die Figur von [x] (im Bild ihr Umriss, in der Draufsicht ihr Kreis)?
+const FINGER_DP := 28.0     # 322.6: so weit um die Mitte einer Figur trifft der Finger sie auch neben ihrem Umriss (halbe Fingerkuppe)
+
+
+## 322.6: von [liste] die Figur, die der Tipp [p] trifft und deren Mitte ihm am nächsten ist (null: keine)
+func _am_finger(liste: Array, p: Vector2) -> Variant:
+	var best: Variant = null
+	var nah := INF
+	for x: Variant in liste:
+		if not _trifft_figur(x, p):
+			continue
+		var d := _naehe(x, p)
+		if d < nah:
+			nah = d
+			best = x
+	return best
+
+
+## Abstand des Tipps [p] zur Mitte von [x], geteilt durch ihre halbe Größe im Bild (1 = am Rand)
+func _naehe(x: Variant, p: Vector2) -> float:
+	var mr := _mitte_mass(x)
+	return mr[0].distance_to(p) / maxf(float(mr[1]), 1.0)
+
+
+## Mitte und halbe Größe der Figur [x] im Bild: in der Draufsicht ihr Kreis, sonst die Mitte des Körpers über den Füßen
+func _mitte_mass(x: Variant) -> Array:
+	if vs.karte:
+		var fe: Variant = _m()._ebene().finde(x.id)
+		return [vs.bild_von(vs._punkt(x)), maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, 16.0 * ui.dp)]
+	var fig: Variant = _k().figures.get(x.id)
+	if fig == null:
+		return [Vector2.INF, 1.0]
+	var h: float = ui._tall(fig)
+	return [ui._foot(fig) - Vector2(0.0, h * 0.5), h * 0.5]
+
+
+## trifft der Tipp [p] die Figur von [x] (im Bild ihr Umriss oder FINGER_DP um ihre Mitte, in der Draufsicht ihr Kreis, mindestens 16 dp)?
 func _trifft_figur(x: Variant, p: Vector2) -> bool:
 	if vs.karte:
 		var e: Variant = _m()._ebene()
 		var fe: Variant = e.finde(x.id)
-		var rad: float = maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, 16.0 * ui.dp)
+		var rad: float = maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, 16.0 * ui.dp)     # in der Draufsicht wie bisher: sonst schluckt der Kreis die Plätze daneben (Prüfer 14.12.)
 		return vs.bild_von(vs._punkt(x)).distance_to(p) <= rad
 	var fig = _k().figures.get(x.id)
-	return fig != null and fig.visible and not fig.down and _trifft(fig, p)
+	return fig != null and fig.visible and not fig.down and (_trifft(fig, p) or (_mitte_mass(x)[0] as Vector2).distance_to(p) <= FINGER_DP * ui.dp)
 
 
 ## (6) zuletzt, über allem: Draufsicht, Geisterfigur, Kosten, ✗; in der Draufsicht das Daumenmenü darüber
@@ -828,6 +864,19 @@ func _davor(f, t):
 			if best == null or c.distance_to(a) < Arena.punkt(m, best).distance_to(a):
 				best = x
 	return best
+
+
+## 322.6 (Chef 14.12., 14:18: „dieser Tipp ist halt in 3D echt schwierig auf dem Boden“): der eigene Held nimmt im Bild nur seinen
+## Körper (halb so breit wie hoch, oder FINGER_DP um die Mitte), sonst schluckt sein Umriss die Plätze gleich neben ihm
+func _trifft_selbst(f: Variant, p: Variant) -> bool:
+	if vs.karte:
+		return _trifft_figur(f, p)
+	var fig: Variant = _k().figures.get(f.id)
+	if fig == null or not fig.visible:
+		return false
+	var h: float = ui._tall(fig)
+	var ft: Vector2 = ui._foot(fig)
+	return Rect2(ft.x - h * 0.25, ft.y - h * 1.1, h * 0.5, h * 1.2).has_point(p) or (_mitte_mass(f)[0] as Vector2).distance_to(p) <= FINGER_DP * ui.dp
 
 
 func _trifft(fig, p: Vector2) -> bool:

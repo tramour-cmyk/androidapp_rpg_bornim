@@ -1198,7 +1198,9 @@ func held_zug(f, p: Dictionary) -> void:
 		_setze_haltung(f, kerbe, h)
 		return
 	var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"
+	var gegangen_zug := false
 	if not fern and not _held_nah(f, t):
+		var von_zug: Vector2 = Arena.punkt(m, f)
 		while not _held_nah(f, t) and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
 			frei_ -= 1
 			if not _held_stueck(f, t):
@@ -1214,11 +1216,19 @@ func held_zug(f, p: Dictionary) -> void:
 			if not _held_stueck(f, t):
 				return
 		f.gl.frei = frei_
+		# punkte_2147 (Konrad 14.12.): seit er mit allen Kerben läuft, folgte dem Weg oft keine Zeile mehr (kein Tun, Rest 0 ohne Haltung);
+		# das Bild ging die Stücke dann nie, Arena.punkt stand schon am Ziel. Dann meldet sich der Weg selbst wie in _gehen (nur dann:
+		# folgt eine Zeile, spielt sie den Weg, eine Zeile mehr stört dort die Wende, drehschritt_kurz_2199)
+		gegangen_zug = Arena.punkt(m, f).distance_to(von_zug) > Arena.GLEICH
 		if not _held_nah(f, t):     # nicht heran: der Rest geht in Wehr
+			if gegangen_zug and kerbe <= 0:
+				m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 			_setze_haltung(f, kerbe, WEHR)
 			return
 	var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 	if kerbe < kosten:     # zu wenig Kerben für dieses Tun: der Rest geht in die Haltung
+		if gegangen_zug and kerbe <= 0:
+			m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 		_setze_haltung(f, kerbe, h)
 		return
 	_marke(f, M_FREI, M_TUN, kosten)
