@@ -3,7 +3,8 @@
 # Prüft: (1) die Umkehrung des Bilds trifft den Platz (vorschau.gd ebene_von gegen bild_von, Punkte der Fläche im Bild); (2) ein echter
 # Tipp (ScreenTouch über root.push_input) auf einen freien Platz stellt dort die Vorschau „platz“; (3) der zweite Tipp: der Held steht
 # danach am Platz; (1b) ein Tipp 1,2 m neben den Helden (im alten Umriss, Breite = Höhe) gilt dem Platz, nicht dem Helden (Gegenprobe
-# tippt auf seinen Körper); (5) in der Draufsicht bleibt ein Platz 0,9 m neben Held und Gegner ein Platz; (4) Gegner eng beieinander (Chef 14.12., 14:18): ein Tipp auf die Mitte eines Gegners und neben sie (halbe Größe, weg vom Nachbarn) wählt genau ihn, im Bild und
+# tippt auf seinen Körper); (6) das Kostenschild der Draufsicht bleibt über dem Kasten und neben den Schaltern (TIPP3D_GROESSE=1080x1920
+# für 16:9; ohne Gegenprobe, vor der Begrenzung in vorschau.gd _kosten belegt rot); (5) in der Draufsicht bleibt ein Platz 0,9 m neben Held und Gegner ein Platz; (4) Gegner eng beieinander (Chef 14.12., 14:18): ein Tipp auf die Mitte eines Gegners und neben sie (halbe Größe, weg vom Nachbarn) wählt genau ihn, im Bild und
 # in der Draufsicht (drei Wölfe auf 0,5 m zusammengerückt). Gegenprobe TIPP3D_GEGENPROBE=1: (1) rechnet mit dem Kamerastrahl wie
 # vorher, (2) und (3) tippen mit Draufsicht-Abbildung, (4) nimmt den ersten getroffenen der Liste wie vorher; alle müssen rot sein. Zeilen „TIPP3D …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/tipp_platz_3d.gd  (SEED=7)
@@ -63,8 +64,9 @@ func _bis_wahl() -> Variant:
 
 
 func _lauf() -> void:
-	DisplayServer.window_set_size(Vector2i(1080, 2340))
-	root.size = Vector2i(1080, 2340)
+	var gr: PackedStringArray = (OS.get_environment("TIPP3D_GROESSE") if OS.get_environment("TIPP3D_GROESSE") != "" else "1080x2340").split("x")
+	DisplayServer.window_set_size(Vector2i(int(gr[0]), int(gr[1])))
+	root.size = Vector2i(int(gr[0]), int(gr[1]))
 	var p: Variant = Probe.new()
 	p.hero_cls = "FIGHTER"
 	p.merc_cls = "CLERIC"
@@ -247,5 +249,16 @@ func _lauf() -> void:
 		if trifft:
 			platz_falsch.append("%s: %s trifft die Figur" % [wer.id, c])
 	_pruef(platz_falsch.is_empty(), "Draufsicht: Plätze 0,9 m neben Held und Wolf bleiben Plätze, falsch %s" % [platz_falsch])
+	# (6) Draufsicht, Ziel ein Wolf: das Kostenschild liegt über dem Kasten und neben den Schaltern (Prüfer 14.12.: bei 16:9 abgeschnitten)
+	vs.leeren()
+	kf.ui.refresh()
+	await _warte(3)
+	if not woelfe.is_empty():
+		await _tipp(K._mitte_mass(woelfe[0])[0])
+		await _warte(3)
+	var kr: Rect2 = vs.kosten_rect
+	var boden: float = root.get_visible_rect().size.y - float(kf.ui.panel_height())
+	_pruef(vs.marke != "" and kr.has_area() and kr.end.y <= boden and not kr.intersects(kf.ui.karte_rect) and not kr.intersects(kf.ui.dice_rect),
+		"Kostenschild %s bei %s: %s, Szene endet bei %.0f, Schalter %s %s" % [vs.marke, root.size, kr, boden, kf.ui.karte_rect, kf.ui.dice_rect])
 	print("TIPP3D %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)

@@ -33,6 +33,7 @@ var r := {}        # kerbe.gd rechnung zu [plan]
 var karte := false
 var karte_rect := Rect2()
 var weg_rect := Rect2()     # Knopf ✗ „Vorschau weg“
+var kosten_rect := Rect2()     # das zuletzt gezeichnete Kostenschild (für Tests)
 var _ex := Vector2.UP
 var _ey := Vector2.RIGHT
 var _mitte := Vector2.ZERO
@@ -200,7 +201,7 @@ func ebene_von(p: Vector2) -> Vector2:
 func _boden_unter(p: Vector2, start: Vector2) -> Vector2:
 	var q := start
 	var d := 0.01     # m, Schrittweite der Ableitung (Rechengenauigkeit, keine Spielzahl)
-	for i in 12:
+	for i in 24:
 		var b := bild_von(q)
 		var fehl := b - p
 		if fehl.length() < 0.5:
@@ -210,7 +211,12 @@ func _boden_unter(p: Vector2, start: Vector2) -> Vector2:
 		var det := ja.x * jb.y - jb.x * ja.y
 		if absf(det) < 0.000001:
 			return Vector2.INF
-		q -= Vector2(jb.y * fehl.x - jb.x * fehl.y, ja.x * fehl.y - ja.y * fehl.x) / det
+		var schritt := Vector2(jb.y * fehl.x - jb.x * fehl.y, ja.x * fehl.y - ja.y * fehl.x) / det
+		for k in 8:     # gedämpft: ein Schritt, der den Fehler größer macht, wird halbiert (sonst springt Newton am Bildrand weg)
+			if bild_von(q - schritt).distance_to(p) < fehl.length():
+				break
+			schritt *= 0.5
+		q -= schritt
 	return q if bild_von(q).distance_to(p) < 0.5 else Vector2.INF
 
 
@@ -504,7 +510,11 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var box := Rect2(anker - Vector2(breit * 0.5 + 8 * dp, 0.0 if unten else hoch), Vector2(breit + 16 * dp, hoch))
 	var vr: Rect2 = o.get_viewport_rect()
 	box.position.x = clampf(box.position.x, 4 * dp, vr.size.x - box.size.x - 4 * dp)
-	box.position.y = maxf(box.position.y, ui.oben_frei())
+	var unten_frei: float = vr.size.y - float(ui.panel_height()) - 4 * dp     # 322.6 (Prüfer): nie unter den Kasten oder die Schalter
+	if ui.karte_rect.has_area() and box.end.x > ui.karte_rect.position.x - 4 * dp:
+		unten_frei = minf(unten_frei, ui.karte_rect.position.y - 4 * dp)
+	box.position.y = maxf(minf(box.position.y, unten_frei - box.size.y), ui.oben_frei())
+	kosten_rect = box
 	o.draw_rect(box, Color(0, 0, 0, 0.8))
 	o.draw_rect(box, Color(GOLD if reicht() else GOLD_MATT, 0.75), false, 1.2 * dp)
 	var x0 := box.get_center().x - (marken.size() - 1) * 8.0 * dp
