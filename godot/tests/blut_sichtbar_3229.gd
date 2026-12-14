@@ -5,7 +5,7 @@
 # zeigen; sonst ist das Blut am Handy nicht zu sehen.
 # Aufruf (Bild nötig, nicht --headless):
 #   xvfb-run -a -s "-screen 0 540x1170x24" godot --rendering-driver vulkan --rendering-method mobile --path godot --resolution 540x1170
-#   --fixed-fps 30 -s res://tests/blut_sichtbar_3229.gd [-- --seed=11 --bilder=900 --bisse=3 --tafel=<ordner>]
+#   --fixed-fps 30 -s res://tests/blut_sichtbar_3229.gd [-- --seed=11 --bilder=900 --bisse=3 --stufe=1 --tafel=<ordner>]
 # Ende 1, wenn ein Biss mit Blut zu wenig Rot zeigt oder bis zum Ende kein Biss mit Blut kam.
 extends SceneTree
 
@@ -46,6 +46,9 @@ func _run() -> void:
 			bilder = int(a.substr(9))
 		elif a.begins_with("--bisse="):
 			bisse_soll = int(a.substr(8))
+		elif a.begins_with("--stufe="):     # Blutstufe des Menüs (0 Aus, 1 Dezent, 2 Deutlich); ohne: wie gespeichert
+			Bedienung.lade()
+			Bedienung.blut = int(a.substr(8))
 		elif a.begins_with("--tafel="):
 			ordner = a.substr(8)
 	if DisplayServer.get_name() == "headless":
