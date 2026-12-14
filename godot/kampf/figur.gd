@@ -3753,6 +3753,8 @@ func announce(intent, at = null) -> void:
 ## er aus dem Tritt, senkt er sie. [schlag_kommt]: „Schwerer Hieb!“ (FOE_STRIKES) ist gefallen, die Ansage ist weg, der Hieb folgt
 var ausholer = null
 var schlag_kommt := false
+## 322.5 (Chef 14.12., 20:14): er lauert (Regel 17) und hält die Waffe oben, bis er schlägt oder wieder am Zug ist (kampfort.gd)
+var lauernd := false
 
 func kann_ausholen() -> bool:
 	return anim != null and anim.has_animation("Hieb") and _zweibeiner() and weg.has("Gehen") and hieb.size() >= 3

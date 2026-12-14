@@ -10,6 +10,7 @@ extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
+const Arena = preload("res://regeln/arena.gd")
 const FPS := 30.0
 
 var kf: Variant
@@ -158,7 +159,34 @@ func _lauf() -> void:
 	await _warte(int(0.6 * FPS))
 	var kb = kf.ui.kerbe
 	print("KERBHOLZ Leiste ohne Plan: %s" % _leiste())
-	if OS.get_environment("SZENE") == "karte":
+	if OS.get_environment("SZENE") == "lauern":     # 322.5 (Chef 14.12., 20:14): Zug beenden, die Kobolde lauern (Waffe oben); dann frei
+		# zu einem Platz neben dem nächsten Kobold: er schlägt, wenn der Held in seine Reichweite kommt
+		await _knopf("ZUG BEENDEN")
+		await _warte(int(0.8 * FPS))
+		await _knopf("BESTÄTIGEN")
+		await _warte(int(1.5 * FPS))
+		f = await _bis_wahl()
+		print("KERBHOLZ Runde 2 bei %.1f s: %s" % [n / FPS, kf.mars.all.filter(func(g): return g.side == "FOES").map(func(g): return [g.id, g.gl.lauert, g.gl.kerben_bereit, kf.mars.gk.ab(g)])])
+		await _warte(int(1.0 * FPS))
+		var lauer: Array = kf.mars.all.filter(func(g): return g.side == "FOES" and g.standing() and int(g.gl.lauert) > 0)
+		print("KERBHOLZ lauernd: %s, Waffe oben: %s" % [lauer.map(func(g): return g.id), lauer.map(func(g): return kf.figures[g.id].ausgeholt())])
+		if lauer.is_empty():
+			print("KERBHOLZ FEHLER: keiner lauert")
+			quit(1)
+			return
+		await _tipp(kf.ui.karte_rect.get_center(), "Draufsicht")
+		await _warte(int(1.0 * FPS))
+		var hp: Vector2 = Arena.punkt(kf.mars, f)
+		lauer.sort_custom(func(a, b): return Arena.punkt(kf.mars, a).distance_to(hp) < Arena.punkt(kf.mars, b).distance_to(hp))
+		var gp: Vector2 = Arena.punkt(kf.mars, lauer[0])
+		var hin := gp + (hp - gp).normalized() * float(OS.get_environment("ABSTAND") if OS.get_environment("ABSTAND") != "" else "1.3")
+		await _tipp(kb.vs.bild_von(hin), "Platz neben " + String(lauer[0].id))
+		await _warte(int(1.4 * FPS))
+		await _knopf("BESTÄTIGEN")
+		await _tipp(kf.ui.karte_rect.get_center(), "Draufsicht aus")
+		await _warte(int(5.0 * FPS))
+		print("KERBHOLZ Spur: %s" % [kf.mars.gk.spur.filter(func(x): return String(x.art) == "lauern")])
+	elif OS.get_environment("SZENE") == "karte":
 		await _tipp(kf.ui.karte_rect.get_center(), "Draufsicht")
 		await _warte(int(1.0 * FPS))
 		var hin := Vector2(0.1, -2.6)

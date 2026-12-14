@@ -1955,8 +1955,19 @@ func _play_say(e: Dictionary) -> void:
 			if figures[id].ausgeholt():
 				if e.cue == "FOE_STRIKES" and e.actor == id:
 					figures[id].schlag_kommt = true
-				elif not figures[id].schlag_kommt:
+				elif not figures[id].schlag_kommt and not figures[id].lauernd:
 					figures[id].ausholen(false)
+	# 322.5 (Chef 14.12., 20:14 „322.5, ja“ zum Rat: kein eigenes Warnschild, dafür lauert er sichtbar): wer lauert, holt aus und hält
+	# die Waffe oben; sein Schlag aus dem Lauern beginnt dort (figur.gd _hieb), wieder am Zug senkt er sie
+	if actor != null and figures.has(actor):
+		var fl = figures[actor]
+		if e.cue == "KERBE_LAUERT":
+			fl.lauernd = true
+			fl.ausholen(true)
+		elif fl.lauernd and e.cue != "KERBE_LAUERN":
+			fl.lauernd = false
+			if not fl.schlag_kommt:
+				fl.ausholen(false)
 	# 439 (Chef 31.10., 23:31: „beim Helden einmal die Treffer-Animation, bevor der Angriff richtig da war“; tests/wolf_mess_438.gd):
 	# „wirft sich auf …“ (POUNCED) kommt als eigene Meldung nach dem Sprungbiss, wenn der Wolf schon wieder daheim steht; der Held fiel
 	# dann ohne Wolf. Jetzt fällt er beim Aufprall des Sprungs (mars.gd: ein Sprung, der trifft und ihn stehen lässt, wirft ihn um),
