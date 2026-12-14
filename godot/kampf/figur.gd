@@ -4242,7 +4242,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			i += 1
 		elif h == "angriff":
 			var yb: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
-			t += _ebene_wende(yaw, yb)
+			t += _ebene_wende(yaw, yb, true)
 			yaw = yb
 			t_anlauf = t
 			var r: Array = _ebene_angriff(other, leap, von, daneben, schritte[i].get("vor", {}), yb)
@@ -4310,11 +4310,14 @@ func _zum_punkt() -> void:
 
 
 ## 2188.4 Teil 2: Wende von [von] nach [nach] (rotation.y) mit Schritten aus 2199, an tween angehängt; gibt die Dauer zurück
-func _ebene_wende(von: float, nach: float) -> float:
+func _ebene_wende(von: float, nach: float, zum_hieb := false) -> float:
 	var dw := angle_difference(von, nach)
 	# 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
 	# (drehschritt_2199: sonst glitt oder sprang der Rumpf vor dem Angriff ohne Schritte)
-	if fighter.monster == null and _wende_da() and absf(rad_to_deg(dw)) <= PARTEI_WENDE_MIN:
+	# Konrad 14.12. (wege_15894 „durch“: Held hieb 7° neben dem Blick der Ebene, seine Körpermitte kam in den Umriss der Ratte): vor
+	# dem Hieb dreht der Rumpf mit Schritten ab TURN_KLEIN zum Blick der Ebene, mit dem sie den Vorstoß rechnet
+	var grenze := float(TURN_KLEIN) if zum_hieb else PARTEI_WENDE_MIN
+	if fighter.monster == null and _wende_da() and absf(rad_to_deg(dw)) <= grenze:
 		return 0.0
 	# drehschritt_2199 (Lauf 47896340147: Wölfe in Hocke 1,2–2,4° in einem Bild ohne Tritte): ein Rest unter TURN_KLEIN bleibt
 	# stehen wie in _turn, der Hals blickt
@@ -4324,7 +4327,7 @@ func _ebene_wende(von: float, nach: float) -> float:
 	# Drehung lief dann einmal ganz herum (Ratte 372° in 6 Bildern). Gleicher Winkel, nahe [von]
 	tween.tween_callback(func() -> void: rotation.y = von + wrapf(rotation.y - von, -PI, PI))
 	if fighter.monster == null:
-		if _wende_da() and absf(rad_to_deg(dw)) > PARTEI_WENDE_MIN:
+		if _wende_da() and absf(rad_to_deg(dw)) > grenze:
 			var td := maxf(rad_to_deg(absf(dw)) / PARTEI_DREH_VOR_DPS, PARTEI_WENDE_MIN_S)
 			var dir := Vector3(sin(nach), 0.0, cos(nach))
 			tween.tween_callback(func() -> void: _drehe_vor(dir, td))
