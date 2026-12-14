@@ -85,7 +85,7 @@ func neu_figur(w: Dictionary) -> void:
 	if modell:
 		remove_child(modell)
 		modell.queue_free()
-	modell = null; anim = null; atem = null; fackel = null; flamme = null; last_beuge = null; feuerhaende = null; trinken_bis = -1.0
+	modell = null; anim = null; atem = null; fackel = null; flamme = null; last_beuge = null
 	mats.clear()
 	waffengang = ""; gang_w = 0.0; renn_w = 0.0
 	wahl = w
@@ -127,42 +127,6 @@ func baue_figur() -> void:
 	if anim: anim.play("Stehen")
 	atem = Gebiet.atem_an(modell, anim, 4532)   # 453.2: eigene Atemschicht (gebiet.gd atem_an)
 	baue_fackel()
-	feuerhaende = null
-	var hsk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D
-	if kauf and hsk:   # Samuel 14.12.: die Flasche in der Hand beim Trinken (trinke), wie Borins Becher (leute.gd)
-		feuerhaende = Feuerhaende.new()
-		feuerhaende.name = "Feuerhaende"
-		feuerhaende.koerper = self
-		feuerhaende.gefaess = "flasche"
-		hsk.add_child(feuerhaende)
-
-# Samuel 14.12. (Chef 19:30: „Unter Kotlin hatten wir eine Trinkbewegung von allen Tränken“): der Held trinkt den Trank sichtbar,
-# wie im Kampf mit der linken Hand (feuerhaende.gd trinken_links: Flasche vom Guertel, Korken, ein langer Zug), weil rechts die
-# Waffe liegt (die Kaufbewegung Drink fuehrte die Klinge an den Mund, Film 14.12.); er steht still in „Stehen“, wer losgeht, bricht
-# ab. Zahlen in daten/trinken.json
-var feuerhaende: Feuerhaende = null
-var trinken_bis := -1.0
-
-func trinke(id: String) -> float:
-	if anim == null or feuerhaende == null: return 0.0
-	var dauer := Feuerhaende.tz("links_dauer_s", 3.1)
-	halt(); richtung = Vector3.ZERO
-	feuerhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(id, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
-	if feuerhaende.becher: feuerhaende.becher.queue_free(); feuerhaende.becher = null   # neue Farbe
-	feuerhaende.zug_t = 0.0
-	feuerhaende.pose = "trinken_links"
-	ruhe = "Stehen"; ruhe_bis = zeit + dauer   # keine andere Ruhebewegung darunter
-	trinken_bis = zeit + dauer
-	var k := get_node_or_null("/root/Klang")   # Korken und Trank wie Kotlin (Chef 14.12., 20:06), wenn der Korken gezogen wird
-	if k: get_tree().create_timer(Feuerhaende.tz("klang_korken_s", 0.75)).timeout.connect(func() -> void: if trinken_bis > 0.0: k.effekt("potion"))
-	return dauer
-
-## losgehen bricht das Trinken ab; danach ist die Pose aus
-func _trinkt(moving: bool) -> void:
-	if trinken_bis < 0.0: return
-	if moving or zeit >= trinken_bis:
-		trinken_bis = -1.0
-		if feuerhaende: feuerhaende.pose = ""
 
 func setze(t: Vector2i, blick := "DOWN") -> void:
 	position = karte.kachel_pos(t)
@@ -475,7 +439,6 @@ func _process(dt: float) -> void:
 				break
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), minf(1.0, dt * 12.0))
 	if moving and kopf_dreher and kopf_dreher.ziel != Vector3.INF: _kopf_zu(NAN)     # 2199-Ü10: im Gehen wieder geradeaus
-	_trinkt(moving)
 	if anim and not _wende_bild(dt, moving):
 		# Runde 4 (5): gegen Schlagbaum oder Wand (Text offen) stand der Held in Gehhaltung: nur gehen, wenn er vorankommt
 		if moving and (position - vorher).length() < tempo * dt * 0.2: moving = false
