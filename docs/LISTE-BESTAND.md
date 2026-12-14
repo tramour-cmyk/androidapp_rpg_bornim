@@ -198,7 +198,7 @@ Alles Quaternius, CC0 (`License_Source.txt`/`License_Standard.txt` geprüft), Ge
 
 Fehlt im Paket: Hund, Katze, Pferd, Schaf, Vögel außer Huhn und Gans.
 
-**In Gebrauch** (509 Teichleben im Flüsterwald, Ulrich 13.12.; Abnahme des Chefs offen; `tools/blender348/kauftier.py` TIER=frosch, im Spiel `godot/skripte/teichleben.gd`, `daten/dorftiere/kauf_frosch-<haut>.bin`): Frosch `Models/common_frog_rig_exp.FBX` mit den drei Häuten `common_frog_col_unity`, `common_frog_col_v2_unity`, `common_frog_col_v3_unity` (gruen, braun, dunkel; entsättigt, dunkler); Bewegungen idle „Stehen“, walk „Gehen“ (Schwimmen), run „Rennen“ (Sprung), die „Tod“ (gebaut, nicht genutzt).
+**In Gebrauch** (509 Teichleben im Flüsterwald, Ulrich 13.12.; Abnahme des Chefs offen; `tools/blender348/kauftier.py` TIER=frosch, im Spiel `godot/skripte/teichleben.gd`, `daten/dorftiere/kauf_frosch-<haut>.bin`): Frosch `Models/common_frog_rig_exp.FBX` mit den drei Häuten `common_frog_col_unity`, `common_frog_col_v2_unity`, `common_frog_col_v3_unity` (gruen, braun, dunkel; entsättigt, dunkler); Bewegungen idle „Stehen“, walk „Gehen“ (Schwimmen), run „Rennen“ (Sprung), die „Tod“ (gebaut, nicht genutzt). Atem am Skelett über die Knochen Bone005/Bone006/Bone007 (`godot/daten/atem_tiere.json`, Dietrich 14.12., main 06439ffa).
 
 ## Dinge, Möbel, Waffen
 
