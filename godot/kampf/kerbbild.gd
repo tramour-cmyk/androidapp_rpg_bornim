@@ -762,7 +762,7 @@ func tippen(p: Vector2) -> bool:
 	# 322.6 (Chef 14.12., 14:18: „wenn die … Gegner eng beieinander stehen zu dritt, da den richtigen zu erwischen“): unter allen
 	# Figuren, die der Finger trifft, zählt die, deren Mitte ihm am nächsten liegt (gemessen an ihrer Größe), nicht die erste der Liste
 	var g: Variant = _am_finger(m.gk.gegner().filter(func(x: Variant) -> bool: return x.standing()), p)
-	if _trifft_figur(f, p) and (g == null or _naehe(f, p) <= _naehe(g, p)):
+	if _trifft_selbst(f, p) and (g == null or _naehe(f, p) <= _naehe(g, p)):
 		offen = not offen
 		ui.refresh()
 		return true
@@ -864,6 +864,19 @@ func _davor(f, t):
 			if best == null or c.distance_to(a) < Arena.punkt(m, best).distance_to(a):
 				best = x
 	return best
+
+
+## 322.6 (Chef 14.12., 14:18: „dieser Tipp ist halt in 3D echt schwierig auf dem Boden“): der eigene Held nimmt im Bild nur seinen
+## Körper (halb so breit wie hoch, oder FINGER_DP um die Mitte), sonst schluckt sein Umriss die Plätze gleich neben ihm
+func _trifft_selbst(f: Variant, p: Variant) -> bool:
+	if vs.karte:
+		return _trifft_figur(f, p)
+	var fig: Variant = _k().figures.get(f.id)
+	if fig == null or not fig.visible:
+		return false
+	var h: float = ui._tall(fig)
+	var ft: Vector2 = ui._foot(fig)
+	return Rect2(ft.x - h * 0.25, ft.y - h * 1.1, h * 0.5, h * 1.2).has_point(p) or (_mitte_mass(f)[0] as Vector2).distance_to(p) <= FINGER_DP * ui.dp
 
 
 func _trifft(fig, p: Vector2) -> bool:

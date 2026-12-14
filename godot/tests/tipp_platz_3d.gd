@@ -2,7 +2,8 @@
 # in der normalen Sicht stellt die Vorschau dorthin (Auftrag (6) Fassung 10, Z. 24 und 58), ein zweiter Tipp lässt den Helden gehen.
 # Prüft: (1) die Umkehrung des Bilds trifft den Platz (vorschau.gd ebene_von gegen bild_von, Punkte der Fläche im Bild); (2) ein echter
 # Tipp (ScreenTouch über root.push_input) auf einen freien Platz stellt dort die Vorschau „platz“; (3) der zweite Tipp: der Held steht
-# danach am Platz; (4) Gegner eng beieinander (Chef 14.12., 14:18): ein Tipp auf die Mitte eines Gegners wählt genau ihn, im Bild und
+# danach am Platz; (1b) ein Tipp 1,2 m neben den Helden (im alten Umriss, Breite = Höhe) gilt dem Platz, nicht dem Helden (Gegenprobe
+# tippt auf seinen Körper); (4) Gegner eng beieinander (Chef 14.12., 14:18): ein Tipp auf die Mitte eines Gegners wählt genau ihn, im Bild und
 # in der Draufsicht (drei Wölfe auf 0,5 m zusammengerückt). Gegenprobe TIPP3D_GEGENPROBE=1: (1) rechnet mit dem Kamerastrahl wie
 # vorher, (2) und (3) tippen mit Draufsicht-Abbildung, (4) nimmt den ersten getroffenen der Liste wie vorher; alle müssen rot sein. Zeilen „TIPP3D …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/tipp_platz_3d.gd  (SEED=7)
@@ -110,8 +111,33 @@ func _lauf() -> void:
 			if z == Vector2.INF or z.distance_to(q) > EPS:
 				schlecht.append("%s→%s" % [q, z])
 	_pruef(gezaehlt >= 5 and schlecht.is_empty(), "Umkehrung: %d Punkte im Bild, daneben %d %s" % [gezaehlt, schlecht.size(), str(schlecht.slice(0, 3))])
-	# (2) echter Tipp auf einen freien Platz in der normalen Sicht, nicht auf einer Figur
 	var held: Vector2 = m.arena_punkte.get(f.id)
+	# (1b) ein freier Platz gleich neben dem Helden, im alten Umriss (Breite = Höhe) und nicht in seinem Körper: der Tipp gilt dem Platz
+	var K0: Variant = kf.ui.kerbe
+	var neben := Vector2.INF
+	for i in 16:
+		var c: Vector2 = held + Vector2.from_angle(TAU * i / 16.0) * 1.2
+		var bc: Vector2 = vs.bild_von(c)
+		var frei: bool = Geometry2D.is_point_in_polygon(c, e.rand) and K0._trifft(kf.figures[f.id], bc) and not K0._trifft_selbst(f, bc)
+		for x: Variant in m.all:
+			if x != f and x.standing() and m.arena_punkte.get(x.id, Vector2.INF).distance_to(c) < 1.0:
+				frei = false
+		if frei:
+			neben = c
+			break
+	if neben != Vector2.INF:
+		var bn: Vector2 = K0._mitte_mass(f)[0] if gegenprobe else vs.bild_von(neben)     # Gegenprobe: Tipp auf den Körper
+		await _tipp(bn)
+		await _warte(3)
+		_pruef(vs.marke == "platz" and not K0.offen, "Tipp neben den Helden bei %s auf %s: Vorschau %s, Menü offen %s" % [bn, neben, vs.marke, K0.offen])
+		if K0.offen:
+			K0.offen = false
+		vs.leeren()
+		kf.ui.refresh()
+		await _warte(3)
+	else:
+		_pruef(false, "kein freier Platz 1,2 m neben dem Helden im alten Umriss")
+	# (2) echter Tipp auf einen freien Platz in der normalen Sicht, nicht auf einer Figur
 	var hin := Vector2.INF
 	for d: Vector2 in [Vector2(0.0, -1.6), Vector2(-1.6, 0.0), Vector2(1.6, 0.0), Vector2(0.0, 1.6), Vector2(-1.2, -1.2), Vector2(1.2, 1.2)]:
 		var c: Vector2 = held + d
