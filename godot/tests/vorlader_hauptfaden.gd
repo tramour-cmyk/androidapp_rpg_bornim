@@ -41,6 +41,8 @@ func _lauf() -> void:
 	var g := HeldFigur.person("garrick", [])
 	var ms := (Time.get_ticks_usec() - t) / 1000.0
 	var ist := netze(g) if g else {}
+	if not Vorlader._offen.is_empty():   # der Bau hat die vorgelesenen Bytes genommen (sonst prüft der Durchgang nichts)
+		fehler += 1; print("FEHLER Vorlader-Bytes nicht genommen: %s" % [Vorlader._offen.keys()])
 	if g: g.free()
 	print("VORLADER ohne Vorlader %d Netze %s" % [soll.size(), soll.keys()])
 	print("VORLADER mit Vorlader  %d Netze %s, gebaut in %.0f ms" % [ist.size(), ist.keys(), ms])

@@ -189,7 +189,7 @@ static func maske_bild(id: String) -> Image:
 	return img if img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)) == OK else null
 
 static func lade_glb(p: String) -> Node3D:
-	Vorlader.notiere(p, true)   # Samuel: was ein Ort liest, liest und baut das nächste Mal das Hauptmenü nebenher (vorlader.gd)
+	Vorlader.notiere(p, true)   # Samuel: was ein Ort liest, liest das nächste Mal das Hauptmenü nebenher (seit 14.12. nur die Bytes, vorlader.gd)
 	var roh := Vorlader.roh(p)   # 14.12.: nebenher nur Bytes; glTF und Szene immer hier im Hauptfaden (vorlader.gd)
 	if roh.is_empty(): roh = entschluessele(FileAccess.get_file_as_bytes(p), p)
 	var doc := GLTFDocument.new()
