@@ -1777,7 +1777,7 @@ func flee_off(away: Vector3) -> void:
 	# Raum und Flucht Schritt 3 (Chef 11.12., 08:26: die Ebene rechnet, das Bild zeigt nur): hat die Ebene den Fluchtweg gerechnet
 	# (kampfort.gd flucht_pfad: um Hindernisse, durch den Ausgang), läuft er ihn und in der letzten Richtung weiter aus dem Bild
 	var pfad: Array = kampfort.flucht_pfad.get(fighter.id, []) if kampfort != null else []
-	if not pfad.is_empty() and weg.has("Rennen") and not down:
+	if not pfad.is_empty() and kann_rennen() and not down:
 		_flucht_laufen(pfad)
 		return
 	glide_to(home + away * 9.0)
@@ -1785,6 +1785,12 @@ func flee_off(away: Vector3) -> void:
 
 
 const FLUCHT_AUS_M := 9.0     # so weit hinter dem Ausgang läuft er weiter, dann ist er fort (wie bisher 9 m)
+
+
+## (5a, Chef 14.12., 14:23: „für einen Durchbruch können wir schon laufen … Und fliehen ist ja auch laufen“): Tiere mit Wurzelweg
+## „Rennen“, der Held und die Gefährten mit ihrer Rennbewegung (mit Schild die aus Sword & Shield, _gang_ss)
+func kann_rennen() -> bool:
+	return weg.has("Rennen") or (fighter.monster == null and anim != null and anim.has_animation(_gang_ss("Rennen")))
 
 
 ## (5a) wer ohne Rennen den Fluchtweg der Ebene gegangen ist (ebene_spielen, [ms] lang): danach in der letzten Richtung [aus] weiter
@@ -1815,8 +1821,9 @@ func _flucht_laufen(pfad: Array) -> void:
 	tween = create_tween()
 	var d0 := pts[1] - pts[0]
 	_turn(tween, atan2(d0.x, d0.z), false)
-	tween.tween_callback(func() -> void: _play("Rennen", 0.15))
-	var dauer := lang[-1] / maxf(_mps("Rennen"), 0.05)
+	var rn := "Rennen" if weg.has("Rennen") else _gang_ss("Rennen")     # (5a) der Held rennt mit seiner Bewegung
+	tween.tween_callback(func() -> void: _play(rn, 0.15))
+	var dauer := lang[-1] / maxf(_mps(rn), 0.05)
 	tween.tween_method(func(s: float) -> void:
 		var i := 1
 		while i < pts.size() - 1 and lang[i] < s:
