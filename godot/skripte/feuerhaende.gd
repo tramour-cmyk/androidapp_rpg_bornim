@@ -130,7 +130,9 @@ func _process_modification_with_delta(delta: float) -> void:
 			var orte := {
 				"tasche": sk.get_bone_global_pose(_b["pelvis"]).origin + (links * tz("tasche_quer_m", 0.2) + vorn * tz("tasche_vor_m", 0.06) + oben * tz("tasche_hoch_m", 0.0)) * m,
 				"brust": sk.get_bone_global_pose(_b["spine_03"]).origin + (vorn * tz("brust_vor_m", 0.32) + links * tz("brust_quer_m", 0.05) - oben * tz("brust_tief_m", 0.08)) * m,
-				"mund": kopf + (vorn * tz("mund_vor_m", 0.12) + links * tz("mund_quer_m", 0.02) - oben * tz("mund_tief_m", 0.05)) * m}
+				# Chef 14.12., 20:26 (Nahaufnahme: „Arm völlig verdreht“, die Hand kam nur an den Hals): der Kopfknochen sitzt am Hals, der
+				# Mund darüber; Ziel ist das Handgelenk, die Flasche liegt in der Faust zur Mitte hin
+				"mund": kopf + (vorn * tz("mund_vor_m", 0.11) + links * tz("mund_quer_m", 0.07) + oben * tz("mund_hoch_m", 0.06)) * m}
 			var weg: Array = trinken_daten().get("links", [[0.0, "tasche"]])
 			var ziel: Vector3 = orte[String(weg[0][1])]
 			for i in range(1, weg.size()):
@@ -139,8 +141,14 @@ func _process_modification_with_delta(delta: float) -> void:
 				var u := smoothstep(0.0, 1.0, clampf((zug_t - t0) / maxf(t1 - t0, 0.01), 0.0, 1.0))
 				ziel = (orte[String(weg[i - 1][1])] as Vector3).lerp(orte[String(weg[i][1])], u)
 			var am_mund := clampf((tz("links_nah_m", 0.3) - (ziel - kopf).length() / m) / tz("links_nah_spanne_m", 0.12), 0.0, 1.0)
-			var pol := (links * tz("ellbogen_aussen", 1.0) - oben * tz("ellbogen_tief", 0.7) * (1.0 - am_mund) + oben * tz("ellbogen_hoch", 0.3) * am_mund).normalized()
+			# der Ellbogen vorn unten und etwas aussen (er stand waagerecht vor dem Hals)
+			var pol := (links * tz("ellbogen_aussen", 0.4) - oben * tz("ellbogen_tief", 0.8) + vorn * tz("ellbogen_vor", 0.4)).normalized()
 			_greife(sk, trink_seite, ziel, pol, e)
+			# die Faust um die Flasche: Finger zur Mitte und etwas hoch statt in der Drehung der Bewegung darunter
+			var mb: int = _b.get("middle_01_" + trink_seite, -1)
+			if mb >= 0:
+				var finger := (-links * tz("finger_mitte", 0.8) + oben * tz("finger_hoch", 0.2) + vorn * tz("finger_vor", 0.3)).normalized().lerp(-oben, 1.0 - am_mund).normalized()
+				_richte(sk, _b["hand_" + trink_seite], mb, finger, e)
 			_nah = move_toward(_nah, am_mund * e, delta / _zahl("trinken_kopf_s", 0.6))
 			var hg := sk.get_bone_global_pose(_b["Head"])
 			hg.basis = Basis(quer, deg_to_rad(tz("kopf_grad", 30.0)) * _nah) * hg.basis
