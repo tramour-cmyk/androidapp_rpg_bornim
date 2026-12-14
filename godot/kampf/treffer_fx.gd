@@ -130,6 +130,16 @@ static func zeige(name: String, eltern: Node3D, at: Vector3, hoehe := 1.8, blick
 		if x.length() > 0.01:
 			n.basis = Basis(x.normalized(), z.cross(x.normalized()), z)
 	n.scale = Vector3.ONE * float(e.get("groesse", 1.0)) * clampf(hoehe / 1.8, 0.5, 2.0)
+	# 322.9 (Chef 14.12., 17:07: „wir hatten ja verschiedene Blutstufen im Menü … das sollte dann schon noch irgendwo Berücksichtigung
+	# finden“): ein Effekt mit „blut“ richtet sich nach der Blutstufe (Menü System „Blut“): Größe und Zahl der Tropfen je Stufe aus
+	# fx.blut_stufe (Aus zeigen die Aufrufer gar nicht)
+	if bool(e.get("blut", false)):
+		var bs: Array = tabelle().get("blut_stufe", [])
+		var stufe: int = Bedienung.blut_stufe()
+		if stufe >= 0 and stufe < bs.size() and bs[stufe] is Dictionary:
+			n.scale *= float(bs[stufe].get("groesse", 1.0))
+			for p in fx.find_children("*", "GPUParticles3D", true, false):
+				(p as GPUParticles3D).amount = maxi(1, roundi((p as GPUParticles3D).amount * float(bs[stufe].get("anzahl", 1.0))))
 	n.position -= n.basis.y.normalized() * float(e.get("mitte_y", 0.0)) * n.scale.y     # 438a: der Effekt sitzt im Paket um so viel über seinem Ursprung (Funken der Parade 1,2); so steht seine Mitte an [at]
 	if fx.has_method("play"):
 		fx.call("play")
