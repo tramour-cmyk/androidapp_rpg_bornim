@@ -285,7 +285,18 @@ func _kein_platz() -> void:
 	D["stoss_weit_m"] = alt
 	var schnell := (fv["sperrer"] as Array).filter(func(id: String) -> bool: return String(m.by_id(id).gl.get("tempo", "")) == "schnell")
 	var setzt := schnell.all(func(id: String) -> bool: return id in r["nachsetzen"])
-	ok("Kein Platz", not bool(fv["moeglich"]) and int(fv["chance"]) == 0 and setzt, "ohne Platz zum Beiseitestoßen: möglich %s, Chance %d, schnelle Sperrer %s setzen laut Vorschau nach %s" % [fv["moeglich"], int(fv["chance"]), schnell, setzt])
+	var keiner := (fv["schlaeger"] as Array).is_empty() and not bool(r["sackgasse"])
+	ok("Kein Platz", not bool(fv["moeglich"]) and int(fv["chance"]) == 0 and setzt and not schnell.is_empty() and keiner,
+		"ohne Platz zum Beiseitestoßen: möglich %s, Chance %d, schnelle Sperrer %s setzen laut Vorschau nach %s, kein Freischlag und kein „nur per Durchbruch“ %s" % [fv["moeglich"], int(fv["chance"]), schnell, setzt, keiner])
+	# Befreien ohne Platz: kein Weg, das Schild bestätigt nicht
+	D["stoss_weit_m"] = alt if gegenprobe else 0.0
+	var h2 := _figur("hero", Vector2i(Mars.FRONT, 0))
+	var m2 := _kampf([h2], ["wolf", "wolf", "wolf"], ecke(), 7, ecke_blicke())
+	m2.gk.zug_beginnen(h2)
+	var r2: Dictionary = m2.gk.rechnung(h2, {"tun": Kerbe.WARTEN, "hin": ECKE_HELD + Vector2.from_angle(-PI / 4.0) * 4.0})
+	D["stoss_weit_m"] = alt
+	ok("Befreien ohne Platz", bool(r2["kein_weg"]) and not bool(r2["reicht"]) and not bool(r2.get("durchbruch", false)),
+		"Tipp hinter die Wölfe ohne Platz zum Beiseitestoßen: kein Weg %s, reicht %s" % [r2["kein_weg"], r2["reicht"]])
 
 
 ## Befreien: der Held in der Ecke tippt auf einen Platz hinter den Wölfen (4 m schräg vor ihm); der Weg geht nur durch sie

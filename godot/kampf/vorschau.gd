@@ -461,7 +461,7 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 		zeilen.append(["%d %%" % int(r.get("chance", 0)), GOLD])
 	if not reicht():
 		zeilen.append([kb.text("vorschau.reicht_nicht"), GOLD_MATT])
-	if bool(r.get("sackgasse", false)):
+	if bool(r.get("sackgasse", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien durch Feinde
 		zeilen.append([kb.text("vorschau.durchbruch"), GOLD])
 	zeilen = zeilen.filter(func(z: Array) -> bool: return String(z[0]) != "")
 	var fs: int = ui.sp(12)

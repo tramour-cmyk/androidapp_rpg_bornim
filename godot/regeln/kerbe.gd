@@ -591,7 +591,7 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		# Nachsetzen gilt, wenn die Flucht misslingt; wer dann schon als Sperrer frei geschlagen hat, setzt nicht noch nach
 		var schon: Array = r["sperrer"] if bool(fv.get("moeglich", true)) and bool(Arena.w().get("durchbruch", {}).get("freischlag_beim_scheitern", true)) else []
 		r["nachsetzen"] = schnelle.map(func(g: RefCounted) -> String: return g.id).filter(func(id: String) -> bool: return not id in schon)
-		r["sackgasse"] = m._ebene_an() and not bool(fv.get("frei", true))
+		r["sackgasse"] = m._ebene_an() and not bool(fv.get("frei", true)) and bool(fv.get("moeglich", true))     # ohne Platz: kein Durchbruch, nur 0 %
 		r["ziele"] = r["freischlag"].duplicate()     # in der Draufsicht hervorgehoben: wer frei schlägt (Sperrer zuerst)
 		r["halt"] = 0
 		return r

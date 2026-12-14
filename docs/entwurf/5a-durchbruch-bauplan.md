@@ -42,6 +42,8 @@ Wachschuss beim Zurückweichen (offen.md 2, eigener Punkt), Fähigkeiten im Durc
 ---
 # Fassung 2 (14.12., 12:40) nach zwei Prüfern (beide „baubar mit Änderungen“)
 
+Nachtrag nach dem Bau (14.12.): Gebaut wurde dazu „Befreien“ (Tipp auf einen Platz durch Feinde = Durchbruch, Chef 14.12., 14:20) und das Rennen bei Flucht, Durchbruch und Befreien (14:23/14:39); Gefährten fliehen weiter nicht, können sich aber befreien und rennen. Gültig ist `docs/regeln/raum-flucht.md` R3 „Durchbruch“.
+
 Geändert gegenüber Fassung 1:
 1. **Chance ohne „Kraft gegen Kraft“ der Gegner** (Gegner haben keine Grundwerte, zählen mit `gegner_grundwert` 5): Probe Kraft des Fliehenden gegen 5, Stufe wie immer, dazu **Größe wie beim Treffen**: Punkte je Verdopplung der Fläche von vorn (eigene gegen die des Sperrers, `ebene.gd` `sichtflaeche`, ohne Deckung), nicht Modellhöhe; **je weiterem Sperrer ein Abzug**. Daten: `durchbruch.je_verdopplung` 10, `je_weiterer_sperrer` 10.
 2. **Eine Rechnung** `durchbruch_plan` (gebaut als `ebene.gd` `flucht_plan`) in der Ebene (Weg, Sperrer, Stoßplätze, Freischläger je Wegschritt, frei/möglich), daraus `durchbruch_chance` in mars; `kerbe.rechnung` (Vorschau) und Ausführung nutzen beide. Findet sich für einen Sperrer kein Platz, zeigt schon die Vorschau 0 %.
