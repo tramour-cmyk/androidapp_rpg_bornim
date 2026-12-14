@@ -16,7 +16,7 @@ var LOS := 0.7
 var DAUER := 1.2
 ## ab hier (s) liegt der Pfeil an der Zughand
 var auf := 0.0
-var figur = null
+var figur: Node3D = null
 var bewegung := ""
 var tempo := 1.0
 var vor := 0.0
@@ -41,7 +41,7 @@ static func waehle(ap: AnimationPlayer) -> String:
 	return ""
 
 
-func einrichten(f, ap: AnimationPlayer) -> bool:
+func einrichten(f: Node3D, ap: AnimationPlayer) -> bool:
 	figur = f
 	bewegung = waehle(ap)
 	if bewegung == "":
@@ -88,7 +88,7 @@ func _process(delta: float) -> void:
 
 
 ## wie schuss.gd: Lage der Hand in der Welt; die Zughand erst, wenn der Pfeil an der Sehne liegt (vorher null: kein Pfeil zu sehen)
-func hand_welt(sk: Skeleton3D, sd: String):
+func hand_welt(sk: Skeleton3D, sd: String) -> Variant:
 	var rechts := sd == "arm_r"
 	if rechts and (t < auf or t < 0.0):
 		return null
