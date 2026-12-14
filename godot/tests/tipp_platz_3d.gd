@@ -3,7 +3,7 @@
 # Prüft: (1) die Umkehrung des Bilds trifft den Platz (vorschau.gd ebene_von gegen bild_von, Punkte der Fläche im Bild); (2) ein echter
 # Tipp (ScreenTouch über root.push_input) auf einen freien Platz stellt dort die Vorschau „platz“; (3) der zweite Tipp: der Held steht
 # danach am Platz; (1b) ein Tipp 1,2 m neben den Helden (im alten Umriss, Breite = Höhe) gilt dem Platz, nicht dem Helden (Gegenprobe
-# tippt auf seinen Körper); (4) Gegner eng beieinander (Chef 14.12., 14:18): ein Tipp auf die Mitte eines Gegners wählt genau ihn, im Bild und
+# tippt auf seinen Körper); (5) in der Draufsicht bleibt ein Platz 0,9 m neben Held und Gegner ein Platz; (4) Gegner eng beieinander (Chef 14.12., 14:18): ein Tipp auf die Mitte eines Gegners und neben sie (halbe Größe, weg vom Nachbarn) wählt genau ihn, im Bild und
 # in der Draufsicht (drei Wölfe auf 0,5 m zusammengerückt). Gegenprobe TIPP3D_GEGENPROBE=1: (1) rechnet mit dem Kamerastrahl wie
 # vorher, (2) und (3) tippen mit Draufsicht-Abbildung, (4) nimmt den ersten getroffenen der Liste wie vorher; alle müssen rot sein. Zeilen „TIPP3D …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/tipp_platz_3d.gd  (SEED=7)
@@ -193,6 +193,22 @@ func _lauf() -> void:
 				wahl = K._am_finger(woelfe, mitte)
 			if wahl != w:
 				falsch.append("%s→%s" % [w.id, wahl.id if wahl != null else "keiner"])
+			# dazu ein Tipp neben die Mitte (halbe Größe), weg vom nächsten Nachbarn: ein Finger trifft nie genau
+			var nb := Vector2.INF
+			for x: Variant in woelfe:
+				if x != w and (nb == Vector2.INF or K._mitte_mass(x)[0].distance_to(mitte) < nb.distance_to(mitte)):
+					nb = K._mitte_mass(x)[0]
+			var neben_p: Vector2 = mitte + (mitte - nb).normalized() * float(K._mitte_mass(w)[1]) * 0.5
+			var wahl2: Variant = null
+			if gegenprobe:
+				for x: Variant in woelfe:
+					if K._trifft_figur(x, neben_p):
+						wahl2 = x
+						break
+			else:
+				wahl2 = K._am_finger(woelfe, neben_p)
+			if wahl2 != w:
+				falsch.append("neben %s→%s" % [w.id, wahl2.id if wahl2 != null else "keiner"])
 		var getippt := []     # dazu echte Tipps nacheinander auf jede Mitte (jeder ein anderes Ziel, also nur Vorschau)
 		for w: Variant in woelfe:
 			await _tipp(K._mitte_mass(w)[0])
@@ -205,5 +221,31 @@ func _lauf() -> void:
 				if x != w and K._trifft_figur(x, K._mitte_mass(w)[0]):
 					eng += 1
 		_pruef(woelfe.size() >= 3 and eng > 0 and falsch.is_empty() and getippt.is_empty(), "%s: %d Gegner, %d Mal trifft ein Tipp auf die Mitte auch einen Nachbarn, falsch gewählt %s, echter Tipp falsch %s" % ["Draufsicht" if karte else "Bild", woelfe.size(), eng, falsch, getippt])
+	# (5) Draufsicht: ein freier Platz 0,9 m neben dem Helden und neben einem Gegner bleibt ein Platz (der Fangkreis schluckt ihn nicht).
+	# Gegenprobe: mit dem Fangkreis FINGER_DP wie im Bild (Stand vor der Prüfung 14.12.) wären beide Plätze Figuren.
+	vs.karte = true
+	kf.ui.refresh()
+	await _warte(3)
+	var platz_falsch := []
+	for wer: Variant in [f, woelfe[0] if not woelfe.is_empty() else f]:
+		var a: Vector2 = m.arena_punkte.get(wer.id)
+		var c := Vector2.INF
+		for i in 16:
+			var z: Vector2 = a + Vector2.from_angle(TAU * i / 16.0) * 0.9
+			var frei: bool = Geometry2D.is_point_in_polygon(z, e.rand)
+			for x: Variant in m.all:
+				if x != wer and x.standing() and m.arena_punkte.get(x.id, Vector2.INF).distance_to(z) < 0.8:
+					frei = false
+			if frei:
+				c = z
+				break
+		if c == Vector2.INF:
+			platz_falsch.append("%s: kein freier Platz" % wer.id)
+			continue
+		var bp: Vector2 = vs.bild_von(c)
+		var trifft: bool = vs.bild_von(vs._punkt(wer)).distance_to(bp) <= K.FINGER_DP * kf.ui.dp if gegenprobe else (K._trifft_selbst(f, bp) if wer == f else K._am_finger(woelfe, bp) != null)
+		if trifft:
+			platz_falsch.append("%s: %s trifft die Figur" % [wer.id, c])
+	_pruef(platz_falsch.is_empty(), "Draufsicht: Plätze 0,9 m neben Held und Wolf bleiben Plätze, falsch %s" % [platz_falsch])
 	print("TIPP3D %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)

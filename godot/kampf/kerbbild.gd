@@ -830,12 +830,12 @@ func _mitte_mass(x: Variant) -> Array:
 	return [ui._foot(fig) - Vector2(0.0, h * 0.5), h * 0.5]
 
 
-## trifft der Tipp [p] die Figur von [x] (im Bild ihr Umriss, in der Draufsicht ihr Kreis, dazu FINGER_DP um ihre Mitte)?
+## trifft der Tipp [p] die Figur von [x] (im Bild ihr Umriss oder FINGER_DP um ihre Mitte, in der Draufsicht ihr Kreis, mindestens 16 dp)?
 func _trifft_figur(x: Variant, p: Vector2) -> bool:
 	if vs.karte:
 		var e: Variant = _m()._ebene()
 		var fe: Variant = e.finde(x.id)
-		var rad: float = maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, FINGER_DP * ui.dp)
+		var rad: float = maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, 16.0 * ui.dp)     # in der Draufsicht wie bisher: sonst schluckt der Kreis die Plätze daneben (Prüfer 14.12.)
 		return vs.bild_von(vs._punkt(x)).distance_to(p) <= rad
 	var fig = _k().figures.get(x.id)
 	return fig != null and fig.visible and not fig.down and (_trifft(fig, p) or (_mitte_mass(x)[0] as Vector2).distance_to(p) <= FINGER_DP * ui.dp)

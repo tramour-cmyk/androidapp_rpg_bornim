@@ -412,7 +412,14 @@ func _geist(f: Variant) -> void:
 	var ziel_fig: Variant = k.figures.get(marke) if marke != "" and k.figures.has(marke) else null
 	if ziel_fig != null:     # das Ziel des Tipps markiert: roter Ring am Boden (in der Draufsicht der dicke Ring am Kreis)
 		if not karte:
-			ui._ground_ring(ziel_fig.position, 0.75 if load("res://kampf/figur.gd").vier(ziel_fig.fighter) else 0.55, Color(ROT, 0.95), 3.0 * dp, Color(ROT, 0.12))
+			var rr: float = 0.75 if load("res://kampf/figur.gd").vier(ziel_fig.fighter) else 0.55
+			ui._ground_ring(ziel_fig.position, rr, Color(ROT, 0.95), 3.0 * dp, Color(ROT, 0.12))
+			var um := PackedVector2Array()     # 322.6: derselbe Ring noch einmal über allem, damit Körper ihn nicht verdecken
+			for i in 33:
+				var w := TAU * i / 32.0
+				um.append(k.screen_of(ziel_fig.position + Vector3(cos(w) * rr, 0.0, sin(w) * rr)))
+			o.draw_polyline(um, Color(TUSCHE, 0.7), 4.0 * dp, true)
+			o.draw_polyline(um, Color(ROT, 0.95), 2.2 * dp, true)
 		else:
 			o.draw_arc(bild_von(_punkt(ziel_fig.fighter)), 22 * dp, 0, TAU, 40, Color(ROT, 0.9), 2.2 * dp, true)
 	var weg_pfad: PackedVector2Array = r.get("pfad", PackedVector2Array())
@@ -457,6 +464,12 @@ func _geist(f: Variant) -> void:
 		if not karte:     # im Bild unter dem roten Ring des Ziels (322.6: sonst verdeckt das Schild die Markierung); über dem Kopf steht seine Ansage
 			var vorn: Vector2 = k.screen_of(fig.position + Vector3(0.0, 0.0, 0.75 if load("res://kampf/figur.gd").vier(fig.fighter) else 0.55))
 			_kosten(f, Vector2(ui._foot(fig).x, maxf(ui._foot(fig).y, vorn.y)) + Vector2(0, 8 * dp), true)
+			return
+		var unter := -INF     # 322.6: in der Draufsicht unter der Fläche, damit das Schild keine Nachbarn und Namen verdeckt
+		for q: Vector2 in _m()._ebene().rand if _m()._ebene_an() else PackedVector2Array():
+			unter = maxf(unter, bild_von(q).y)
+		if unter > -INF:
+			_kosten(f, Vector2(bild_von(_punkt(fig.fighter)).x, unter + 8 * dp), true)
 			return
 		anker = bild_von(_punkt(fig.fighter)) - Vector2(0, 26 * dp)
 	else:
