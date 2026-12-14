@@ -342,6 +342,13 @@ static func kapsel(f: Figur) -> Array:
 	return kapsel_bei(f, f.p, f.blick)
 
 
+## Konrad 14.12. (wege_15894 BATS „durch“: Held im Bild 163° anders gedreht als sein Blick in den Regeln, sein Umriss mit dem Schild
+## vorn lag in der Ebene auf der anderen Seite; die Fledermaus stand mit der Körpermitte im gezeigten Umriss): die Kapsel von [x], wie
+## das Bild sie zeigt (Held und Gefährten zum nächsten Feind, _bild_blick); für den Platz am Ziel (platz_finden, angriffsplatz)
+func kapsel_gezeigt(x: Figur) -> Array:
+	return kapsel_bei(x, x.p, _bild_blick(x))
+
+
 func _hindernis_abstand(k: Array, h: Dictionary) -> float:
 	if h.has("vieleck"):
 		var v: PackedVector2Array = h["vieleck"]
@@ -530,10 +537,14 @@ func log_start() -> void:
 func drehen(f: Figur, b: float, flucht := false, ziel: Figur = null) -> int:
 	var D: Dictionary = W()["drehen"]
 	var d := absf(angle_difference(f.blick, b))
+	var lang := float(f.k["laenge"]) > GLEICH
 	if d < deg_to_rad(1.0):
+		# Konrad 14.12. (ebene_2188 Durchlauf Grimmzahn Seed 17: Wolf g1 drehte beim Biss unter 1° ungeprüft und stak 0,00x m in g2;
+		# 1,49 m lang schwenkt das Heck bei 1° um 0,03 m): auch die kleine Drehung nur, wenn die Form frei bleibt
+		if lang and not frei_fuer(f, kapsel_bei(f, f.p, b), [ziel] if ziel != null else []):
+			return -1
 		f.blick = b
 		return 0
-	var lang := float(f.k["laenge"]) > GLEICH
 	if lang:
 		var n := ceili(rad_to_deg(d) / float(D["pruef_grad"]))
 		for i in range(1, n + 1):
@@ -605,7 +616,7 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			for j in 16:
 				var m := 0.5 * (lo + hi)
 				var k := kapsel_bei(f, t.p + d * m, (-d).angle())
-				if Arena.kapsel_abstand(k, kapsel(t)) < 0.0:
+				if Arena.kapsel_abstand(k, kapsel_gezeigt(t)) < 0.0:
 					lo = m
 				else:
 					hi = m
@@ -631,7 +642,7 @@ func angriffsplatz(f: Figur, t: Figur, mit_absetzen := true) -> float:
 	var hi := 8.0
 	for j in 16:
 		var m := 0.5 * (lo + hi)
-		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel(t)) < 0.0:
+		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel_gezeigt(t)) < 0.0:
 			lo = m
 		else:
 			hi = m
