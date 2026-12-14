@@ -187,20 +187,38 @@ func ebene_von(p: Vector2) -> Vector2:
 		if absf(det) < 0.0001 or _s <= 0.0:
 			return Vector2.INF
 		q = _mitte + Vector2((d.x * _ey.y - d.y * _ey.x) / det, (_ex.x * d.y - _ex.y * d.x) / det) / _s
-	else:
-		var k: Variant = ui.kampfort
-		var von: Vector3 = k.cam.project_ray_origin(p)
-		var dir: Vector3 = k.cam.project_ray_normal(p)
-		var boden: float = k.ebene_welt(Vector2.ZERO).y
-		if absf(dir.y) < 0.0001:
-			return Vector2.INF
-		var t := (boden - von.y) / dir.y
-		if t <= 0.0:
-			return Vector2.INF
-		q = k._arena(von + dir * t)
+	else:     # 322.6 (Chef 14.12., 14:16): die Kampfkamera hat eine verschobene Projektion, ihr Strahl (project_ray_normal) trifft
+		# nicht den Boden unter dem Finger; darum umgekehrt über dieselbe Abbildung wie bild_von (Newton auf screen_of)
+		q = _boden_unter(p, Vector2.ZERO if e == null or e.rand.is_empty() else _mitte_von(e.rand))
 	if e == null or e.rand.size() < 3 or not Geometry2D.is_point_in_polygon(q, e.rand):
 		return Vector2.INF
 	return q
+
+
+## der Punkt der Ebene, der im Bild bei [p] liegt (normale Sicht): Newton-Schritte von [start] auf bild_von; INF, wenn er nicht
+## auf den Bildpunkt kommt (etwa über dem Horizont)
+func _boden_unter(p: Vector2, start: Vector2) -> Vector2:
+	var q := start
+	var d := 0.01     # m, Schrittweite der Ableitung (Rechengenauigkeit, keine Spielzahl)
+	for i in 12:
+		var b := bild_von(q)
+		var fehl := b - p
+		if fehl.length() < 0.5:
+			return q
+		var ja := (bild_von(q + Vector2(d, 0.0)) - b) / d
+		var jb := (bild_von(q + Vector2(0.0, d)) - b) / d
+		var det := ja.x * jb.y - jb.x * ja.y
+		if absf(det) < 0.000001:
+			return Vector2.INF
+		q -= Vector2(jb.y * fehl.x - jb.x * fehl.y, ja.x * fehl.y - ja.y * fehl.x) / det
+	return q if bild_von(q).distance_to(p) < 0.5 else Vector2.INF
+
+
+func _mitte_von(rand: PackedVector2Array) -> Vector2:
+	var s := Vector2.ZERO
+	for x: Vector2 in rand:
+		s += x
+	return s / float(rand.size())
 
 
 func bild_von(q: Vector2) -> Vector2:
