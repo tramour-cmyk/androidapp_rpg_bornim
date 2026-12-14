@@ -57,3 +57,10 @@ Paare: normal | kraeftig minus normal | schlank minus normal
 Spalten durch und tiefer: schlank, normal, kräftig. Paare: Summe normal, Zuwachs kräftig, Zuwachs schlank.
 
 Geprüft an: Protokolle selbst ausgewertet. Nicht gegengeprüft.
+
+## Nachtrag: dieselbe Messung mit ruhenden Armen (`--armruhe=1`, Protokolle `logs/armruhe`)
+| | Summe durch | davon Umhang beteiligt | Rest |
+|---|---|---|---|
+| alle Bewegungen wie im Spiel | 270773 | 167248 | 103525 |
+| Arme bleiben in Ruhe | 182726 | 85335 | 97391 |
+Mit ruhenden Armen fällt die Summe um 33 %, der Anteil mit Umhang um 49 %; der Rest bleibt fast gleich. Je Volk fällt der Umhang-Anteil um: Mensch 44 %, Elf 54 %, Zwerg 46 %, Hügelvolk 59 %, Orkstämmiger 36 %. Lesart: Rund die Hälfte des Umhangfehlers ist der schwingende Arm, die andere Hälfte bleibt auch ohne Armbewegung (Rumpf, Beine, Kapuze). Ein Lauf je Figur, nicht gegengeprüft.
