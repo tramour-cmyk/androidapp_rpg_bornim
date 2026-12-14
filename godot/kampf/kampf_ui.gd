@@ -1369,7 +1369,7 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 		_button(t("Wechsel", "Switch"), frei and (m.can_swap(f) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
 				_kerb_tip("tip.wechsel", Tips.PLACE)),
 	]
-	if not m.all.any(func(x): return x.side == "FOES" and x.boss()):     # 296.2: nie vor einem Boss; (6) erst die Vorschau
+	if not m.all.any(func(x: Variant) -> bool: return x.side == "FOES" and x.boss()):     # 296.2: nie vor einem Boss; (6) erst die Vorschau
 		mitte.append(_button(t("Flucht", "Run"), frei and m.can_flee(f), func() -> void:
 			kerbe.vs.tipp(f, {"tun": Kerbbild.Kerbe.FLIEHEN}, "flucht"), false, true))
 	if f.hero != null and String(f.hero.get("cls", "")) == "FIGHTER":
@@ -1383,19 +1383,19 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 		ok.size_flags_stretch_ratio = 2.0
 		unten = [ab, ok]
 	else:
-		var merc = m.find("merc")
+		var merc: Variant = m.find("merc")
 		if merc != null:
-			unten.append(_button(t("Söldner ", "Mercenary ") + (t("Auto", "auto") if merc.auto else t("selbst", "manual")), true, func():
+			unten.append(_button(t("Söldner ", "Mercenary ") + (t("Auto", "auto") if merc.auto else t("selbst", "manual")), true, func() -> void:
 				merc.auto = not merc.auto
 				if merc.auto and m.current() == merc:
 					kampfort.go_on()
 				refresh(), merc.auto, true, Tips.MERC))
-		unten.append(_button(t("Held ", "Hero ") + (t("Auto", "auto") if m.autopilot else t("selbst", "manual")), true, func():
+		unten.append(_button(t("Held ", "Hero ") + (t("Auto", "auto") if m.autopilot else t("selbst", "manual")), true, func() -> void:
 			if m.autopilot:
 				m.set_autopilot(false)
 			else:
-				var lead = m.lead()
-				var why = m.autopilot_blocked(kampfort.shown.hp.get(lead.id, lead.hp))
+				var lead: Variant = m.lead()
+				var why: Variant = m.autopilot_blocked(kampfort.shown.hp.get(lead.id, lead.hp))
 				if why != null:
 					show_tip(why[lang])
 				elif m.set_autopilot(true, kampfort.shown.hp.get(lead.id, lead.hp)) and m.pilot_next():
@@ -1427,7 +1427,7 @@ func _kerbfeld(e: Array, an: bool, go: Callable, fs: int) -> Button:
 	var belegt := not fest and art != "frei"
 	var grund := Color(0.19, 0.15, 0.09) if fest else (RAISED if belegt else Color.BLACK)
 	var rand := BRIGHT if belegt else (Color(GOLD, 0.7) if fest else RIM)
-	for zustand in ["normal", "hover", "pressed", "disabled", "focus"]:
+	for zustand: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var sb := _box(grund, rand, 0, 0, 1.6 if belegt else 1.0)
 		sb.content_margin_left = 30 * dp
 		sb.content_margin_right = 4 * dp
@@ -1437,7 +1437,7 @@ func _kerbfeld(e: Array, an: bool, go: Callable, fs: int) -> Button:
 		sb.corner_radius_bottom_right = int(4 * dp)
 		b.add_theme_stylebox_override(zustand, sb)
 	var farbe: Color = BRIGHT if belegt else (TEXT if fest else DIM)
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
 		b.add_theme_color_override(c, farbe)
 	var z := Control.new()
 	z.mouse_filter = Control.MOUSE_FILTER_IGNORE
