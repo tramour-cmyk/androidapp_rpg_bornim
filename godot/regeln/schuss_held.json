@@ -1,7 +1,13 @@
 {
- "_": "(7) Teil B: Schuss für Held und Gefährten mit Bogen (schuss_held.gd). bewegungen: in dieser Reihenfolge die erste, die der Kaufheld hat (daten/schuss-bewegungen.bin aus Bow & Arrow, schuss_kampf.py). Zeiten in s der Bewegung bei Tempo 1: pfeil_auf_s ab hier liegt der Pfeil an der Zughand, los_s der Pfeil verlässt die Sehne (Pfeil und Klang folgen dem), ende_s danach wieder Ruhe. Vorläufig, bis an Einzelbildern gemessen.",
+ "_": "(7) Teil B: Schuss für Held und Gefährten mit Bogen (schuss_held.gd). bewegungen: in dieser Reihenfolge die erste, die der Kaufheld hat (daten/schuss-bewegungen.bin aus Bow & Arrow, schuss_kampf.py). Zeiten in s der Bewegung bei Tempo 1, gemessen am Abstand Zughand–Bogenhand (tests/film_schuss_held.gd MESS=1, 14.12.): Hand am Köcher 0,43; Hände beisammen (Pfeil auf der Sehne) 0,90; ausgezogen 1,25 bis 1,37; die Hand löst ab 1,40. pfeil_auf_s: ab hier liegt der Pfeil an der Zughand; los_s: der Pfeil verlässt die Sehne (Pfeil und Klang folgen dem); ende_s: danach wieder Ruhe.",
  "blende_s": 0.15,
  "bewegungen": [
-  {"name": "Schuss_ganz", "tempo": 1.0}
+  {
+   "name": "Schuss_ganz",
+   "tempo": 1.0,
+   "pfeil_auf_s": 0.95,
+   "los_s": 1.4,
+   "ende_s": 2.5
+  }
  ]
 }
