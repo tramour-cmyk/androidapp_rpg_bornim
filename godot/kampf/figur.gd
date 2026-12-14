@@ -1794,7 +1794,9 @@ func flee_off(away: Vector3) -> void:
 	get_tree().create_timer(3.0).timeout.connect(func(): visible = false)
 
 
-static var STOSS_S: float = float((Arena.w().get("durchbruch", {}) as Dictionary).get("stoss_bild_s", 0.3))     # (5a) so lange taumelt ein gestoßener Sperrer beiseite (Bild, werte.json arena.durchbruch)
+## (5a, Chef 14.12., 16:49 „schaut … so aus, als ob der Wolf ein bisschen Platz macht“): Werte des Stoßes im Bild, werte.json arena.durchbruch
+static func _stoss_w(k: String) -> Variant:
+	return (Arena.w().get("durchbruch", {}) as Dictionary).get(k)
 const FLUCHT_AUS_M := 9.0     # so weit hinter dem Ausgang läuft er weiter, dann ist er fort (wie bisher 9 m)
 
 
@@ -4189,20 +4191,33 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			var qs: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
 			qs.y = position.y
 			var wt: Array = schritte[i].get("warte", [])
-			var vor_s := 0.0
-			if wt.size() == 2 and kampfort.figures.has(wt[0]):
-				var rf: Variant = kampfort.figures[wt[0]]
-				vor_s = float(wt[1]) * float(Arena.w()["schritt_m"]) / maxf(float(rf._renn()[1]) if rf.kann_rennen() else WALK_MPS, 0.3)
-			if vor_s > 0.0:
-				tween.tween_interval(vor_s)
-				t += vor_s
 			var yq: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
+			# (5a, Chef 14.12., 16:49 „als ob der Wolf ein bisschen Platz macht“): er wartet, bis der Durchbrechende ihn im Bild wirklich
+			# erreicht (vorher eine Schätzung aus Schritten und Renntempo ohne Freischläge und Wende: er wich zu früh aus); dann rammt der
+			# Held, und der Wolf knickt weg, kippt von der Stoßrichtung fort, ohne sich im Stand zu drehen, fängt sich und dreht erst dann
+			var rf: Variant = kampfort.figures.get(wt[0]) if wt.size() == 2 else null
+			if rf != null:
+				var tw := tween
+				tween.tween_callback(func() -> void:
+					tw.pause()
+					_stoss_warten(rf, tw))
+			var ruck_s := float(_stoss_w("stoss_ruck_s"))
+			var fang_s := float(_stoss_w("stoss_fangen_s"))
+			var dreh_s := float(_stoss_w("stoss_dreh_s"))
+			var weg := qs - von
+			var qr := von + weg * float(_stoss_w("stoss_ruck_anteil"))
+			# Kippen weg von der Stoßrichtung: Seite der Stoßrichtung im eigenen Raum (rechts +, links -)
+			var quer := Vector3(cos(yaw), 0.0, -sin(yaw)).dot(weg.normalized()) if weg.length() > 0.01 else 0.0
+			var kipp := deg_to_rad(float(_stoss_w("stoss_kipp_grad"))) * signf(quer)
 			tween.tween_callback(func() -> void:
 				gang = "gestossen"
-				_play("Treffer", 0.05))
-			tween.tween_property(self, "position", qs, STOSS_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			tween.parallel().tween_property(self, "rotation:y", yaw + angle_difference(yaw, yq), STOSS_S)
-			t += STOSS_S
+				_play("Treffer", 0.03))
+			tween.tween_property(self, "position", qr, ruck_s).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+			tween.parallel().tween_property(self, "rotation:z", kipp, ruck_s).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween.tween_property(self, "position", qs, fang_s).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween.parallel().tween_property(self, "rotation:z", 0.0, fang_s).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+			tween.tween_property(self, "rotation:y", yaw + angle_difference(yaw, yq), dreh_s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			t += ruck_s + fang_s + dreh_s
 			von = qs
 			yaw = yq
 			i += 1
@@ -5889,6 +5904,33 @@ func traegt() -> Array:
 
 
 ## Wie weit p (Welt) am Boden außerhalb des Umrisses liegt (< 0: darin); [bei]: so, als stünde die Figur dort (438)
+## (5a) der gestoßene Sperrer wartet mit angehaltenem Tween [tw], bis der Durchbrechende [rf] ihn im Bild erreicht (Körper an Körper,
+## werte.json arena.durchbruch stoss_kontakt_m, höchstens stoss_warte_max_s); dann rammt der und der Stoß läuft weiter
+func _stoss_warten(rf: Variant, tw: Tween) -> void:
+	var w := 0.0
+	var bis := float(_stoss_w("stoss_warte_max_s"))
+	var nah := float(_stoss_w("stoss_kontakt_m"))
+	while w < bis and is_instance_valid(rf) and clearance(rf.global_position) > rf.umriss_r() + nah:
+		await get_tree().process_frame
+		w += get_process_delta_time()
+	if is_instance_valid(rf):
+		rf.rammen()
+	if tw.is_valid():
+		tw.play()
+
+
+## (5a) der Durchbrechende rammt mit Schulter und Schild (werte.json arena.durchbruch ram_bewegung, ram_s), dann rennt er weiter
+func rammen() -> void:
+	var n := String(_stoss_w("ram_bewegung"))
+	if anim == null or not anim.has_animation(n):
+		return
+	var vor := String(anim.current_animation)
+	_play(n, 0.05)
+	get_tree().create_timer(float(_stoss_w("ram_s"))).timeout.connect(func() -> void:
+		if String(anim.current_animation) == n and vor != "" and vor != n:
+			_play(vor, 0.1))
+
+
 func clearance(p: Vector3, bei := Vector3.INF, gier := NAN, hoehe := INF) -> float:
 	var box := footprint(hoehe)
 	var tr := global_transform

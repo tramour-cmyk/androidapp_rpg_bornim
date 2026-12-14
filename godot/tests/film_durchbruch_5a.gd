@@ -164,6 +164,9 @@ func _lauf() -> void:
 	var geflohen := false
 	while Engine.get_process_frames() - t0 < 30 * 30 and ruhe < 30 * 4:
 		await process_frame
+		# (Chef 14.12., 16:51 „6 oder 7 Sekunden … sieht man einfach die Wölfe da stehen“): die Flucht endet, sobald der Held hinaus ist
+		if geflohen and hin == Vector2.INF and m.outcome == "FLED" and not hfig.visible:
+			break
 		ruhe = ruhe + 1 if m.outcome != "ONGOING" and not kf.playing and kf.beats.is_empty() else 0
 		if not kf.busy and not kf.playing and kf.beats.is_empty() and m.outcome == "ONGOING":
 			if m.pilot_next():
@@ -177,6 +180,6 @@ func _lauf() -> void:
 					kf.order(["KERBE", {"tun": Kerbe.WARTEN, "hin": hin}])
 			else:
 				kf.order(["wait"])
-	await _warte(float(OS.get_environment("NACHLAUF")) if OS.get_environment("NACHLAUF") != "" else 4.0)     # der Held läuft hinaus
+	await _warte(float(OS.get_environment("NACHLAUF")) if OS.get_environment("NACHLAUF") != "" else (4.0 if hin != Vector2.INF else 0.5))     # der Held läuft hinaus
 	print("FILMDB Ende %s, freigeschlagen %s, Held bei %s" % [m.outcome, m.freigeschlagen.keys(), Arena.punkt(m, held)])
 	quit(0)
