@@ -1224,7 +1224,7 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 		# 2179 (Chef 02.12., 07:18: „nicht wieder Lego-Figuren auf der Stelle drehen“): die Partei dreht in Ruhe mit Schritten
 		if fighter.monster == null and not sofort:
 			return     # Dreh in _partei_blick: mit Drehen_L/R, ohne Kaufmodell nach und nach (Prüfer Dirk 11:35)
-	elif dir == Vector3.ZERO and aim != null and is_instance_valid(aim) and kampfort and (kampfort.platz_eigen.has(fighter.id) \
+	elif not ebene_ruhe and dir == Vector3.ZERO and aim != null and is_instance_valid(aim) and kampfort and (kampfort.platz_eigen.has(fighter.id) \
 			or angesagt != null and aim.clearance(position) <= kampfort.KONTAKT_M * _scale()):
 		var zu := Vector3(aim.position.x - position.x, 0.0, aim.position.z - position.z)
 		if zu.length() > 0.01:
@@ -1794,7 +1794,7 @@ func flee_off(away: Vector3) -> void:
 	get_tree().create_timer(3.0).timeout.connect(func(): visible = false)
 
 
-const STOSS_S := 0.3     # (5a) so lange taumelt ein gestoßener Sperrer beiseite (Bild)
+static var STOSS_S: float = float((Arena.w().get("durchbruch", {}) as Dictionary).get("stoss_bild_s", 0.3))     # (5a) so lange taumelt ein gestoßener Sperrer beiseite (Bild, werte.json arena.durchbruch)
 const FLUCHT_AUS_M := 9.0     # so weit hinter dem Ausgang läuft er weiter, dann ist er fort (wie bisher 9 m)
 
 
@@ -6359,6 +6359,8 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		pass     # 438a: im Liegen nur Zittern und Blut
 	elif not weg.is_empty() and lunging():
 		pass     # 438: unterwegs nur das Zittern; vorher spielte es Treffer, dann Stehen und glitt so 1 m weiter
+	elif flieht and tween != null and tween.is_running():
+		pass     # (5a, Prüfer 14.12.): wer rennend flieht, zittert nur; das Zucken löste das Rennen ab, er glitt ohne Beine weiter
 	elif _ss() and not down:
 		var tn := "SS_GetHitHeavyFront" if schwer else "SS_GetHitLightFront"
 		# 438a Teil 2 (zwei Prüfer zu Film 27, Bild 1171; Sokrates 13.12., 01:37): im Zucken aus der genannten Abwehr drehte der Rumpf

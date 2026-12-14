@@ -253,6 +253,26 @@ func _r2() -> void:
 	ok("Regel 2", not _nah_e(m, h, g) and k0 >= 2 and int(h.gl.bereit) == 0 and int(r["halt"]) == 0 and not bool(r.get("heran", true)) \
 			and int(r["weg_kerben"]) == k0 and weg > float(k0) * FE - EPS,
 		"zu weit: alle %d Kerben gelaufen, %.2f m (Soll über %.2f), %d Stücke, Rest %d (Soll 0); Vorschau Weg %d Kerben, Rest %d (Soll %d, 0)" % [k0, weg, float(k0) * FE, stuecke.size(), int(h.gl.bereit), int(r["weg_kerben"]), int(r["halt"]), k0])
+	# Grenzband (Prüfer 14.12.): bei jedem Abstand ist der Tipp auf den Gegner bestätigbar, und Vorschau und Zug sind sich über
+	# Rest und Endpunkt einig (keine tote Zone, in der er nur mit allen Kerben herankommt)
+	var schlecht: Array = []
+	var x := 0.5
+	while x <= 6.0 + EPS:
+		m = _kampf(_held(), ["goblin"], {"nur_einrichten": true})
+		h = m.all[0]
+		g = m.all[1]
+		_setze_e(m, h, g, x)
+		_zug(m, h)
+		k0 = int(h.gl.kerben)
+		r = m.gk.rechnung(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.WEHR})
+		m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.WEHR})
+		var pf: Array = r.get("pfad", [])
+		var ende: Vector2 = pf[pf.size() - 1] if pf.size() > 0 else Vector2.INF
+		var ab := _p(m, h).distance_to(ende) if pf.size() > 0 else 0.0
+		if not bool(r["reicht"]) or int(h.gl.bereit) != int(r["halt"]) or ab > 0.1:
+			schlecht.append("%.2f: reicht %s Rest %d/%d (Vorschau/Zug), Ende %.2f m daneben" % [x, r["reicht"], int(r["halt"]), int(h.gl.bereit), ab])
+		x += 0.25
+	ok("Regel 2", schlecht.is_empty(), "Grenzband 0,5–6 Felder: Vorschau bestätigbar und gleich mit dem Zug; abweichend: %s" % [", ".join(schlecht) if not schlecht.is_empty() else "keine"])
 
 
 ## Regel 3: Lösen geht in der Arena aus der Reichweite; ein schneller naher Gegner setzt nach, außer in Wehr

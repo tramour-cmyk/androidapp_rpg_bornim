@@ -666,6 +666,7 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		r["weg_kerben"] = maxi(0, zurueck_ - frei_) * _i("schritt")
 		kerbe = maxi(0, kerbe - int(r["weg_kerben"]))
 	var ziel_id := String(p.get("ziel", ""))
+	var alle_kerben := false
 	var t_ziel: Variant = m.by_id(ziel_id) if ziel_id != "" else null
 	if tun != WARTEN and tun != WURF and t_ziel != null and not tun in OHNE_ZIEL and not hin is Vector2 and zurueck_ < 1 and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern") \
 			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann je Feld ein Schritt bis auf eine Kerbe
@@ -674,6 +675,7 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		# Gerät dann aufhört zu laufen und mir irgendeine Kerbe reserviert“): kommt er nicht heran, läuft er mit allen Kerben
 		if not bool(hr[1]):
 			hr = m._ebene().heran_felder(f, t_ziel, je, frei_ + kerbe / maxi(1, _i("schritt")))
+			alle_kerben = bool(hr[1])     # heran nur mit allen Kerben: er läuft hin, ohne Tun (wie held_zug)
 		r["felder"] = int(hr[0])
 		r["pfad"] = hr[2]
 		r["frei"] = mini(frei_, int(hr[0]))
@@ -687,7 +689,7 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	if tun != WARTEN and ziel_id != "":
 		var kosten := _i("kraft_schoepfen") if tun == "H_KRAFT" else tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 		var erreicht: bool = not hin is Vector2 or ziel_id in r["ziele"]
-		if hin is Vector2 and (not erreicht or kerbe < kosten):     # 322.6: er geht hin, so weit er kann; ohne Tun, der Rest in die Haltung
+		if (hin is Vector2 or alle_kerben) and (not erreicht or kerbe < kosten):     # 322.6/15:44: er geht hin, so weit er kann; ohne Tun, der Rest in die Haltung
 			r["ohne_tun"] = true
 		elif not erreicht or kerbe < kosten:
 			r["reicht"] = false
