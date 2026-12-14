@@ -1,0 +1,28 @@
+{
+  "_quelle": "Kampfkamera nah und weit (Thread Martin; Chef 14.12., 13:50). Gelesen von kampf/kampfort.gd kamera_daten().",
+  "an": true,
+  "nah": {
+    "_erklaerung": "Bei einer Handlung füllen Handelnder und Ziel (Körper, Kopf, Waffe) höchstens diesen Anteil der Szene; Zoom über der Grundstellung höchstens zoom_max; hin_s/zurueck_s Zeitkonstante in Sekunden; mitte_hoch schiebt die Mitte um diesen Anteil der Höhe nach oben. oben_dp: so viel Platz (dp am Schirm) bleibt über den Köpfen für Ansagen und Namen.",
+    "rahmen_hoehe": 0.6,
+    "rahmen_breite": 0.75,
+    "zoom_max": 2.2,
+    "hin_s": 0.35,
+    "zurueck_s": 0.45,
+    "mitte_hoch": 0.0,
+    "oben_dp": 80
+  },
+  "dreh": {
+    "_erklaerung": "Teil 2 (Chef 14.12., 16:20): Drehung um die Mitte der Arena. zeit_s Zeitkonstante; bei Handlungen sucht die Kamera im Bereich ±auto_max_grad um den Winkel des Spielers in Schritten von auto_schritt_grad einen Blick, in dem keine andere Figur (Kreis figur_radius_m) und kein Hindernis ab hindernis_hoehe_m die Sicht auf Handelnden und Ziel verdeckt; Wischen mit einem Finger dreht grad_je_dp Grad je dp.",
+    "zeit_s": 0.45,
+    "auto_max_grad": 45,
+    "auto_schritt_grad": 15,
+    "figur_radius_m": 0.45,
+    "hindernis_hoehe_m": 1.0,
+    "grad_je_dp": 0.4
+  },
+  "spieler": {
+    "_erklaerung": "Teil 2: Kneifen mit zwei Fingern im Zug des Spielers, Zoom über der Grundstellung (unter 1 = weiter weg).",
+    "zoom_min": 0.8,
+    "zoom_max": 2.0
+  }
+}

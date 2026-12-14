@@ -48,7 +48,7 @@ func _geh(r: Vector3, s: float) -> void:
 
 
 func _farbe(t: float, a: float) -> Color:
-	var f: Color = Held.FUNKE_FARBE
+	var f: Color = Funke._farbe(Funke.daten()["farbe"])
 	return Color(lerpf(1.0, f.r, t), lerpf(1.0, f.g, t), lerpf(1.0, f.b, t), a)
 
 
