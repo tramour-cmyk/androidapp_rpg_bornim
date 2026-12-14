@@ -11,7 +11,7 @@ extends SceneTree
 
 const Probe = preload("res://kampf/probe.gd")
 const ROT_MIN := 0.3
-const PUNKTE_MIN := 120     # bei 540x1170; Messung 14.12.: vorher 0–40 Punkte (kaum ein Tropfen), mit sichtbarem Blut mehrere Hundert
+const PUNKTE_MIN := 120     # bei 540x1170; Messung 14.12.: alte Werte 0, 8, 16 Punkte, neue 448–584 (Saat 11)
 const NACH := 18            # so viele Bilder nach dem Blut wird gezählt
 const KASTEN := 140         # halbe Seite des Kastens um den Helden (Bildpunkte)
 
