@@ -147,5 +147,6 @@ func _lauf() -> void:
 				kf.order(["flee"])
 			else:
 				kf.order(["wait"])
+	await _warte(float(OS.get_environment("NACHLAUF")) if OS.get_environment("NACHLAUF") != "" else 4.0)     # der Held läuft hinaus
 	print("FILMDB Ende %s, freigeschlagen %s" % [m.outcome, m.freigeschlagen.keys()])
 	quit(0)
