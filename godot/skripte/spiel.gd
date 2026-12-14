@@ -730,7 +730,7 @@ func tageszeit() -> String:   # Kampfort.tageszeit: tag, abend, nacht
 # Helden, danach bleibt er, wie er war (kein Lohn, keine TP, kein Tod)
 ## 532, 935: was der Held im Kampf trinken oder werfen kann (alt ItemKind POTION, BOMB; Battle.useItem), in dieser Folge in der
 ## Tasche des Kampforts
-const KAMPF_TASCHE := ["potion", "greater_potion", "superior_potion", "remedy", "alchemist_fire", "holy_water"]
+const KAMPF_TASCHE := ["potion", "greater_potion", "superior_potion", "remedy", "alchemist_fire", "holy_water", "spark_potion"]   # spark_potion: Chef 14.12., 18:05
 
 ## 1034: [spielprobe] Probekampf aus dem Reiter Test mit dem Spielhelden: alles zählt wie im Spiel (ohne [probe]), dazu der Söldner
 ## der Wahl, Gegnerzug, Ausweichen und „Nochmal“; nach „Nochmal“ ist der Lohn gutgeschrieben und es kommt "AGAIN" zurück
@@ -891,6 +891,9 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		for id in tasche:   # 532, 935: getrunken oder geworfen (fehlt ein Ding in der Tasche des Kampfs, ist nichts verbraucht)
 			var rest := int((erg["rest"] as Dictionary).get(id, tasche[id]))
 			if rest < int(tasche[id]): zustand.weg(id, int(tasche[id]) - rest)
+		# Chef 14.12., 18:05: im Kampf getrunkener Leuchtfunke brennt danach in der Welt weiter (mars.gd _drink setzt hero „funke“)
+		var funke_held = erg.get("held")
+		if funke_held != null and funke_held.hero != null and bool(funke_held.hero.get("funke", false)): zustand.funke = true
 	if probe.is_empty() and bool(erg.get("rauch", false)) and zustand.anzahl(Geschichte.SMOKE_BUNDLE) > 0: zustand.weg(Geschichte.SMOKE_BUNDLE, 1)   # 494: geworfen
 	var lohn: Dictionary = erg["lohn"]
 	var ende := [String(erg["ende"])]

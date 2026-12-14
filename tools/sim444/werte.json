@@ -663,9 +663,12 @@
     "_decke": "Spalte 'Alch. 24': wer mit Alchemie beginnt, hat sie bis zur Decke von Kapitel 1 geuebt (Sammeln ist nicht gerechnet)"
   },
   "kampftasche": {
-    "_quelle": "532, 935 (Jerry 11.11.; alt ItemKind POTION, BOMB, Battle.useItem): was der Held im Kampf aus der Tasche nimmt; trinken (Heilung: welt heilung), werfen (Ding -> Eintrag in kampftraenke), heilt_zustaende: nimmt alle Zustaende ausser dem Rausch",
+    "_quelle": "532, 935 (Jerry 11.11.; alt ItemKind POTION, BOMB, Battle.useItem): was der Held im Kampf aus der Tasche nimmt; trinken (Heilung: welt heilung), werfen (Ding -> Eintrag in kampftraenke), heilt_zustaende: nimmt alle Zustaende ausser dem Rausch; licht: setzt den Leuchtfunken (Chef 14.12., 18:05: „im Kampf … aus der Tasche den Trank nehme und einen Leuchtfunken aktiviere“), kostet wie jeder Trank eine Kerbe",
     "trinken": ["potion", "greater_potion", "superior_potion", "remedy"],
     "werfen": {"alchemist_fire": "Alchemistenfeuer", "holy_water": "Weihwasser"},
+    "licht": [
+      "spark_potion"
+    ],
     "heilt_zustaende": ["remedy"]
   },
   "welt": {

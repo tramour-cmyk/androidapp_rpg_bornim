@@ -1979,6 +1979,11 @@ func _play_say(e: Dictionary) -> void:
 		busy_ms = maxi(busy_ms, figures[actor].rise())     # 438a: der nächste Schritt wartet, bis er steht
 	elif e.cue == "CIRCLE" and actor != null:
 		figures[actor].howl()
+	elif e.cue == "DRINK" and target != null and figures.has(target):     # Chef 14.12., 18:05: Leuchtfunke getrunken (mars.gd _drink)
+		var neu: bool = figures[target].funke == null
+		figures[target]._funke_kampf()
+		if neu and figures[target].funke != null:     # „Ein Funke steigt auf“ (sparkDrunk): von der Schulter über den Kopf (funke.gd hoch)
+			figures[target].funke.hoch = 0.0
 	elif e.cue == "FOE_FLEES" and target != null and figures.has(target):     # 399.2a: die Jungwölfe laufen nach hinten davon
 		figures[target].flee_off(-facing(true))
 	var lands := int(lunge_ms * 0.42)
