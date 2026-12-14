@@ -56,7 +56,7 @@ func _strahl(p: Vector2) -> Vector2:
 
 func _bis_wahl() -> Variant:
 	var K: Variant = kf.ui.kerbe
-	while n < int(FPS) * 120 and (kf.verhuellt or kf.busy or kf.playing or not kf.beats.is_empty() or K.waehlender() == null or kf.ring_open):
+	while n < int(FPS) * 120 and (kf.verhuellt or kf.busy or kf.playing or not kf.beats.is_empty() or K.waehlender() == null or kf.ring_open or kf.get("fokus_z") != null and kf.fokus_z != 1.0):     # Kampfkamera: erst tippen, wenn sie weit steht
 		if kf.ring_open:
 			kf._answer_ring(preload("res://regeln/mars.gd").GOOD)
 		await _warte(1)

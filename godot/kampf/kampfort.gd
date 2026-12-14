@@ -1414,7 +1414,7 @@ func _fokus_kamera(dt: float) -> void:
 	var a := 1.0 - exp(-dt / maxf(tau, 0.001))
 	fokus_z = lerpf(fokus_z, float(ziel[0]), a)
 	fokus_c = fokus_c.lerp(ziel[1], a)
-	if fokus.is_empty() and absf(fokus_z - 1.0) < 0.002:
+	if fokus.is_empty() and absf(fokus_z - 1.0) < 0.01:
 		fokus_z = 1.0
 		fokus_c = sc
 		return
