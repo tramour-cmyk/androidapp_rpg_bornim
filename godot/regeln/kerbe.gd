@@ -1199,6 +1199,7 @@ func held_zug(f, p: Dictionary) -> void:
 		return
 	var fern: bool = m.ZAUBER.has(tun) or _waffe(f).art == "fern"
 	if not fern and not _held_nah(f, t):
+		var von_zug: Vector2 = Arena.punkt(m, f)
 		while not _held_nah(f, t) and frei_ > 0:     # Regel 2: freier Schritt, je Stück ein Feld in Metern
 			frei_ -= 1
 			if not _held_stueck(f, t):
@@ -1214,6 +1215,10 @@ func held_zug(f, p: Dictionary) -> void:
 			if not _held_stueck(f, t):
 				return
 		f.gl.frei = frei_
+		# punkte_2147 (Konrad 14.12.): seit er mit allen Kerben läuft, folgte dem Weg oft keine Zeile mehr (kein Tun, Rest 0 ohne Haltung);
+		# das Bild ging die Stücke dann nie, Arena.punkt stand schon am Ziel. Der Weg meldet sich selbst wie in _gehen
+		if Arena.punkt(m, f).distance_to(von_zug) > Arena.GLEICH:
+			m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 		if not _held_nah(f, t):     # nicht heran: der Rest geht in Wehr
 			_setze_haltung(f, kerbe, WEHR)
 			return
