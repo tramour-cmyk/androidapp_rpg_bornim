@@ -19,3 +19,7 @@ Wort des Chefs (im Chat, 08.12., 22:50): „1A 2A 3A 4A 5 Rat“: (1) Von hinten
 ## 4. Kerben gegen glut2: das Spiel gilt (Chef 14.12., 07:38)
 
 Chef 14.12., 07:38 (über Sokrates, Frage 9 vom 08:28; A: das Spiel gilt, die Rechnung wird angepasst; B: umgekehrt): „9a.“ Das Spiel mit Kerben gilt; die Rechnung (`glut2`, `tools/sim444`) wird dem Spiel angepasst. Messung und Zahlen: `docs/regeln/offen.md` A 18.
+
+## 5. Grak bleibt hart (Chef 14.12., 07:43)
+
+Chef 14.12., 07:43 (über Sokrates, Frage 10 vom 08:36; A: Grak im Spiel leichter, B: er bleibt hart, nur die Rechnung lernt Hilfe rufen und Kraft sammeln): „10b“. Grak behält Hilfe rufen und Kraft sammeln und bleibt so schwer wie im Spiel; `glut2` (`tools/sim444`) lernt beide Züge nach. Zahlen: `docs/regeln/offen.md` A 16, Bericht `/mnt/project-files/christian/grak-a16.md`.
