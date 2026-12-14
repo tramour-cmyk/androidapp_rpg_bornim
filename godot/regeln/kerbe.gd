@@ -681,8 +681,8 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		r["frei"] = mini(frei_, int(hr[0]))
 		r["weg_kerben"] = (int(hr[0]) - int(r["frei"])) * _i("schritt")
 		kerbe -= int(r["weg_kerben"])
-		if not bool(hr[1]):     # nicht heran: der Rest geht in Wehr (held_zug)
-			r["haltung"] = WEHR
+		if not bool(hr[1]):     # nicht heran: der Rest geht in die gewählte Haltung (held_zug; 322.6, Chef 14.12., 20:10: „nicht irgendwas
+			# für irgendwelche komischen Wehren … zurückgehalten“), das Kerbholz zeigt ihn
 			r["halt"] = kerbe
 			r["heran"] = false
 			return r
@@ -1224,10 +1224,10 @@ func held_zug(f, p: Dictionary) -> void:
 		# das Bild ging die Stücke dann nie, Arena.punkt stand schon am Ziel. Dann meldet sich der Weg selbst wie in _gehen (nur dann:
 		# folgt eine Zeile, spielt sie den Weg, eine Zeile mehr stört dort die Wende, drehschritt_kurz_2199)
 		gegangen_zug = Arena.punkt(m, f).distance_to(von_zug) > Arena.GLEICH
-		if not _held_nah(f, t):     # nicht heran: der Rest geht in Wehr
+		if not _held_nah(f, t):     # nicht heran: der Rest geht in die gewählte Haltung (322.6, Chef 14.12., 20:10), wie die Vorschau
 			if gegangen_zug and kerbe <= 0:
 				m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
-			_setze_haltung(f, kerbe, WEHR)
+			_setze_haltung(f, kerbe, h)
 			return
 	var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 	if kerbe < kosten:     # zu wenig Kerben für dieses Tun: der Rest geht in die Haltung
@@ -1330,10 +1330,22 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 				return g != null and g.standing() and (fern0 or m._ebene().nah(f, g)))
 		return [kerbe, frei_]
 	var gegangen := 0
+	# 322.5 (Chef 14.12., 20:10 „wenn ich einfach auf einen Gegner zulaufe, muss ich mich doch nicht wundern, wenn der zuschlägt“; 20:14
+	# „322.5, ja“): wer frei in die Reichweite eines Lauernden geht, läuft in seinen Schlag wie beim Heranrücken (Regel 17,
+	# _held_stueck), ohne eigene Warnung in der Vorschau; der Lauernde hält dafür sichtbar die Waffe oben (kampfort.gd)
+	var lauernde := gegner().filter(func(g: RefCounted) -> bool: return int(g.gl.lauert) > 0 and int(g.gl.kerben_bereit) > 0 and ab(g, f) > NAH)
 	for i in int(r["felder"]):
 		if frei_ <= 0 and kerbe < _i("schritt"):
 			break
-		var n: int = m._ebene().gehe(f, _pfad_ab(pfad, gegangen), je, false)
+		var n := 0
+		while n < je:     # Schritt für Schritt, damit der Lauernde an der Grenze seiner Reichweite schlägt
+			var s1: int = m._ebene().gehe(f, _pfad_ab(pfad, gegangen + n), 1, false)
+			if s1 < 1:
+				break
+			n += 1
+			if not _lauernde_schlagen(f, lauernde):
+				f.gl.frei = frei_
+				return []
 		gegangen += n
 		if n > 0:
 			if frei_ > 0:
@@ -1354,6 +1366,23 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 			var g = m.by_id(id)
 			return g != null and g.standing() and (fern or m._ebene().nah(f, g)))
 	return [kerbe, frei_]
+
+
+## 322.5: jeder Lauernde aus [lauernde], in dessen Reichweite [f] eben kam, schlägt einmal (Regel 17); das Bild geht vorher den Weg
+## bis hierher. false: der Held fiel oder der Kampf ist aus
+func _lauernde_schlagen(f: RefCounted, lauernde: Array) -> bool:
+	for g: RefCounted in lauernde.duplicate():
+		if not g.standing() or int(g.gl.kerben_bereit) < 1 or ab(g, f) != NAH:
+			continue
+		lauernde.erase(g)
+		m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
+		g.gl.kerben_bereit -= 1
+		_antwort("lauern", g, f, f, g)
+		m._say("", g.id, f.id, 0, null, true, false, "KERBE_LAUERN")
+		auf_held(g, f)
+		if not f.standing() or m.outcome != "ONGOING":
+			return false
+	return true
 
 
 ## (322.6) der Anfang des Wegs [pfad] bis [n] Schritte (je schritt_m auf dem Weg)

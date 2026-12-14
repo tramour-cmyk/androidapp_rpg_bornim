@@ -183,14 +183,15 @@ EN: *Lyra lays her hand on your brow. Warm light flows through you.* "The Dawnli
 `[356.felle.zettel]` Suche drei Wolfsfelle, dicht und ohne Löcher. Der Winter kommt früh dieses Jahr. Bezahlung bei Thessa im Kramladen.
 EN: Wanted: three wolf pelts, thick and whole. Winter comes early this year. Payment from Thessa at the general store.
 
-`[356.felle.lohn]` 60 Gold, ein Pelzumhang
-EN: 60 gold, a fur cloak
+`[356.felle.lohn]` 60 Gold, etwas Warmes für die Hände
+EN: 60 gold, something warm for your hands
+(Umhang ruht, Chef 14.12., 22:11: „Ja, passt 41 halt mal an, dass es passt. Aber schon auch irgendein Item, nicht nur Gold.“ Vorher: „60 Gold, ein Pelzumhang“, Gabe `cloak_thessa`; jetzt ein ungewöhnliches Stück für die Arme, wie Jorins Kopfschutz.)
 
 `[356.felle.bringen]` Drei Wolfsfelle, wie am Brett verlangt. Dicht und ohne Löcher.
 EN: Three wolf pelts, as the board asked. Thick and whole.
 
-`[356.felle.dank]` Drei. Gut. Die Felle riechen noch nach Blut – das wäscht sich aus. Hier, dein Lohn. Und den Umhang hab ich aus dem letzten Winter. Der hält warm.
-EN: Three. Good. They still smell of blood – that washes out. Here, your pay. And this cloak is from last winter. It keeps you warm.
+`[356.felle.dank]` Drei. Gut. Die Felle riechen noch nach Blut – das wäscht sich aus. Hier, dein Lohn. Und das hier hab ich aus dem letzten Winter. Das hält warm.
+EN: Three. Good. They still smell of blood – that washes out. Here, your pay. And this is from last winter. It keeps you warm.
 
 `[356.pelzumhang]` (Stück, ungewöhnlich, Umhang) Thessas Pelzumhang
 EN: Thessa's Fur Cloak

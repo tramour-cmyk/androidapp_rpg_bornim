@@ -2904,7 +2904,7 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 			e["wege"] = w
 		e["punkte"] = arena_punkte.duplicate()
 		if _ebene_an():     # 2.3: wohin jeder nach dieser Meldung schaut; das Bild der Gruppe dreht dorthin (kampfort.gd _blicke_setzen)
-			e["blicke"] = ebene.blicke_jetzt()
+			e["blicke"] = ebene.blicke_jetzt(true)
 	if kerbe and gk != null:     # 930.7: die Kerben der Gruppe, wie sie mit dieser Meldung stehen (kampf/kerbbild.gd)
 		e["gl"] = gk.bild()
 	_log.append(e)

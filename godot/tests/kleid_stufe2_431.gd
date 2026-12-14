@@ -35,6 +35,7 @@ func mh_deckt(base: String) -> Array:
 func stueck(base: String) -> Dictionary: return {"base": base}
 
 func _init() -> void:
+	Beute.plaetze_aus_probe = []   # prüft den Umhang, der in den Daten bleibt (Umhang ruht, Chef 14.12., 20:24): alle Plätze an
 	var info := HeldFigur.lade_info()
 	if not info.has("schrank") or not FileAccess.file_exists("res://daten/schrank_M_KETTE.bin"):
 		print("KLEID2 ohne Daten (held-klassen.json ohne schrank)")

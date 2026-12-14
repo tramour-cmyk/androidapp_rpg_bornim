@@ -162,6 +162,7 @@ func starte(w: Dictionary) -> void:
 	if not stand.is_empty():
 		zustand = Zustand.aus_daten(stand["zustand"])
 		werte = BrsHeld.aus_spiel_daten(stand["held"])   # 870.4
+		_ruhende_plaetze()
 		var neben_satz := nebenhand_ausraeumen()   # 1291
 		stufe_abgleichen()
 		var o: Dictionary = stand["ort"]
@@ -184,6 +185,7 @@ func starte(w: Dictionary) -> void:
 	if zustand.brs.is_empty(): zustand.brs = werte.als_daten()
 	werte.name = zustand.name
 	werte.ausstatten(zustand.neue_uid)
+	_ruhende_plaetze()
 	startvorrat(zustand)
 	stufe_abgleichen()
 	werte.voll()
@@ -1514,6 +1516,7 @@ func test_tat(was: String, mit: Array) -> void:
 			var von2 := karte.id
 			zustand = Zustand.aus_daten(stand["zustand"])
 			werte = BrsHeld.aus_spiel_daten(stand["held"])
+			_ruhende_plaetze()
 			stufe_abgleichen()
 			var o: Dictionary = stand["ort"]
 			betrete(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])), String(o["blick"]))
@@ -1865,6 +1868,7 @@ func held_werte() -> BrsHeld:
 		# 2125 (Fund Jana 30.11.: Held am Brunnen nackt): ohne starte() (Bildskripte, Filme) mit der Startausruestung wie ein neues Spiel;
 		# seit 431h zeigt ein leerer Platz den Leib
 		if zustand.brs.is_empty(): werte.ausstatten(zustand.neue_uid)
+		_ruhende_plaetze()
 		werte.voll()
 	if not zustand.fert.is_empty(): werte.geuebt = zustand.fert["werte"]   # 471: was er seither geuebt hat
 	return werte
@@ -2672,6 +2676,7 @@ func gehen_499() -> void:
 	zustand.minuten = 11 * 60
 	for k in ["Wachsoldat", "Klosterschüler"]:
 		werte = BrsHeld.fuer_spiel("Thora", "Mensch", k, zustand.neue_uid)
+		_ruhende_plaetze()
 		betrete("village", Vector2i(6, 8), "RIGHT")
 		for l in leute.get_children(): l.free()
 		held.leute = []
@@ -3514,6 +3519,7 @@ func robe_bilder() -> void:
 	ui.oben.visible = false
 	ui.leiste.visible = false
 	werte = BrsHeld.fuer_spiel(zustand.name, "Mensch", "Zauberlehrling")
+	_ruhende_plaetze()
 	var orte := [["wald_tag", "deep_forest", Vector2i(21, 14), 10 * 60, false], ["wald_nacht", "deep_forest", Vector2i(21, 14), 22 * 60 + 25, true],
 		["dorf_tag", "village", Vector2i(6, 8), 11 * 60, false], ["dorf_nah", "village", Vector2i(6, 8), 11 * 60, false]]
 	var nacht := false
@@ -3654,3 +3660,8 @@ func rast_probe() -> void:
 	ui.naechste()
 	# Laden: tests/laden_test.gd (Regeln) und tests/bedienung_test.gd (ladenschirm.gd, 416.3)
 	get_tree().quit()
+
+
+## Umhang ruht (Chef 14.12., 20:24): Angelegtes an ausgeblendeten Plätzen wandert in den Rucksack, seine Werte zählen nicht
+func _ruhende_plaetze() -> void:
+	for g in werte.ablegen_ausgeblendet(): zustand.beutel.append(g)

@@ -71,6 +71,11 @@ func _lauf() -> void:
 		var vorn = K._davor(f, g)
 		_pruef(not kf.busy and vorn != null and neu == "%s ist hinter %s, du kommst nicht heran." % [g.name(0), vorn.name(0)],
 			"Tipp auf %s: kein Zug, Meldung „%s“" % [g.id, neu])
+		# 322.6 (Chef 14.12., 20:10): dazu die Vorschau, so weit heran wie möglich (wie der Platz neben ihm)
+		_pruef(K.vs.steht() and K.vs.marke == g.id, "Tipp auf %s: Vorschau steht (Marke „%s“)" % [g.id, K.vs.marke])
+		K.vs.leeren()
+		kf.ui.refresh()
+		await _warte(2)
 		if OS.get_environment("BILD") != "" and DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(OS.get_environment("BILD"))
