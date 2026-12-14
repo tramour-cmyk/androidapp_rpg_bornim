@@ -1462,6 +1462,11 @@ func _idle() -> void:
 	# Schritte): die Wende endet selbst in der Grundhaltung (_partei_blick)
 	if wende != "" and anim and anim.current_animation == wende:
 		return
+	# Konrad 14.12. (drehschritt_kurz_2199, Fund Ludwig: Held „Rumpf 4,5° im Stehen“ im Anlauf): der späte Wecker des Zuckens
+	# (_idle_wenn_frei) brach die Drehung vor dem Hieb (_drehe_vor) nach 5 Bildern ab; der Rumpf drehte im Bild noch weiter, ohne
+	# Schritte, und blieb bis 48° vor dem Blick der Ebene stehen. Auch diese Drehung endet selbst (_partei_blick)
+	if not is_nan(blick_soll) and anim and String(anim.current_animation).begins_with("Drehen"):
+		return
 	if _ss():
 		_play("SS_IdleCombat", 0.2)
 		return
