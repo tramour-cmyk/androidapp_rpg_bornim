@@ -958,7 +958,7 @@ static func bewaffne(m: Node3D, sk: Skeleton3D, aus: Dictionary) -> void:
 		var mi := sk.find_bone("spine_02")
 		if mi < 0: mi = bi
 		var anker := im_raum(m, sk) * sk.get_bone_global_rest(mi)
-		var lagen := haltung_lagen(m, sk, "Stehen")
+		var lagen := haltung_lagen(m, sk, probe_schildpose)   # Berta-Probe (nur Messung, Vorgabe „Stehen“ wie bisher)
 		if not lagen.is_empty():
 			# Mitte 29 cm unter spine_03 wie oben; die Neigung nach dem ganzen Schild: die Gerade, die hinter allem zwischen Unter- und
 			# Oberkante liegt und in der Mitte am naechsten am Ruecken ist (am Rechner Kaempfer unten 3,6 cm, oben 1,9 cm; Kleriker oben
@@ -1732,6 +1732,10 @@ static func haltung_lagen(m: Node3D, sk: Skeleton3D, name: String) -> Array:
 
 # Ecken aller Netze mit Haut im Raum der Wurzel m (ohne deren eigene Lage): Ruhelage, oder mit [haltung] nach der Lage der Knochen
 # (wie die Haut sie zeichnet); [nur]: ein Netz. Mit Haltung nur die Mitte (Ruhe |x| < 0,2), sonst dauert es zu lange
+# Berta-Proben (12.12., Ursachenanalyse; nur passform_mess.gd setzt sie, Vorgabe = bisheriges Verhalten): Haltung, in der der
+# Rückenschild angelegt wird; Formschlüssel (Statur, unter_…) in haut_punkte mitrechnen
+static var probe_schildpose := "Stehen"
+static var probe_formen := false
 static func haut_punkte(m: Node3D, _sk: Skeleton3D, haltung: bool, nur: MeshInstance3D = null, lagen := [], breite := 0.2) -> PackedVector3Array:
 	var aus := PackedVector3Array()
 	for mi in ([nur] if nur else m.find_children("*", "MeshInstance3D", true, false)):
@@ -1744,6 +1748,15 @@ static func haut_punkte(m: Node3D, _sk: Skeleton3D, haltung: bool, nur: MeshInst
 		for s in x.mesh.get_surface_count():
 			var arr := x.mesh.surface_get_arrays(s)
 			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			if probe_formen and x.mesh is ArrayMesh:
+				var formen := (x.mesh as ArrayMesh).surface_get_blend_shape_arrays(s)
+				var basis_v := vs
+				vs = vs.duplicate()
+				for fi in formen.size():
+					var fw := x.get_blend_shape_value(fi)
+					if absf(fw) < 0.001: continue
+					var fv: PackedVector3Array = formen[fi][Mesh.ARRAY_VERTEX]
+					for i in vs.size(): vs[i] += (fv[i] - basis_v[i]) * fw
 			if not haltung or sk == null:
 				for v in vs: aus.append(t * v)
 				continue
