@@ -2274,7 +2274,7 @@ func _play_say(e: Dictionary) -> void:
 	elif e.cue == "DRINK" and target != null and figures.has(target):
 		# Samuel 14.12. (Chef 19:30): er trinkt sichtbar (figur.gd trinke); der nächste Schritt wartet, bis die Flasche weg ist
 		var trank := String(e.item) if e.get("item") != null else ""
-		var fig = figures[target]
+		var fig: Figur = figures[target]
 		busy_ms = maxi(busy_ms, fig.trinke(trank))
 		if bool(mars.items.get(trank, {}).get("licht", false)):     # Chef 14.12., 18:05: Leuchtfunke getrunken (mars.gd _drink)
 			var auf := func() -> void:     # nach dem Zug (trinken.json klang_heil_s), wie die Heilung
