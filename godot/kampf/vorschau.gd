@@ -454,8 +454,9 @@ func _geist(f: Variant) -> void:
 		anker = c + Vector2(0, -(ui._tall(k.figures.get(f.id)) if k.figures.get(f.id) != null else 30 * dp) - 10 * dp)
 	elif marke != "" and marke != "flucht" and k.figures.has(marke):
 		var fig: Variant = k.figures[marke]
-		if not karte:     # im Bild unter den Füßen des Ziels: über dem Kopf steht seine Ansage
-			_kosten(f, ui._foot(fig) + Vector2(0, 10 * dp), true)
+		if not karte:     # im Bild unter dem roten Ring des Ziels (322.6: sonst verdeckt das Schild die Markierung); über dem Kopf steht seine Ansage
+			var vorn: Vector2 = k.screen_of(fig.position + Vector3(0.0, 0.0, 0.75 if load("res://kampf/figur.gd").vier(fig.fighter) else 0.55))
+			_kosten(f, Vector2(ui._foot(fig).x, maxf(ui._foot(fig).y, vorn.y)) + Vector2(0, 8 * dp), true)
 			return
 		anker = bild_von(_punkt(fig.fighter)) - Vector2(0, 26 * dp)
 	else:
