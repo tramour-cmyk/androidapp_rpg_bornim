@@ -136,6 +136,22 @@ func _lauf() -> void:
 	var plan: Dictionary = m.flucht_vorschau(held) if hin == Vector2.INF else m.befreien_vorschau(held, hin)
 	print("FILMDB Plan frei %s, möglich %s, Sperrer %s, Chance %d, Freischläger %s" % [plan["frei"], plan["moeglich"], plan["sperrer"], int(plan["chance"]), plan["schlaeger"]])
 	schild.text = "Durchbruch %d %%" % int(plan["chance"])
+	# (Sokrates 14.12., 15:45 „Kamera zu weit … Wölfe und Beine sichtbar“): Spielkamera herangezogen wie film_sturz_438a, Mitte zwischen
+	# Held und Ziel (ZOOM=, Vorgabe 2); der Ring der Oberfläche bleibt aus (sie ist verborgen und zeichnet ihn nicht neu, er stand fest)
+	if kf.ui._ringe != null:
+		kf.ui._ringe.visible = false
+	var cam: Camera3D = kf.cam
+	var vs: Vector2 = root.get_visible_rect().size
+	var zoom := float(OS.get_environment("ZOOM")) if OS.get_environment("ZOOM") != "" else 2.0
+	var hfig: Variant = kf.figures[held.id]
+	var fuss := cam.unproject_position(hfig.global_position)
+	var ziel_w: Vector3 = kf.ebene_welt(hin) if hin != Vector2.INF else hfig.global_position
+	var c := (fuss + cam.unproject_position(Vector3(ziel_w.x, hfig.global_position.y, ziel_w.z))) * 0.5 - Vector2(0.0, vs.y * 0.04)
+	var per: float = kf.base_size / vs.y
+	cam.size = kf.base_size / zoom
+	cam.frustum_offset = Vector2(kf.base_off.x + (c.x - vs.x / 2.0) * per, kf.base_off.y - (c.y - vs.y / 2.0) * per)
+	kf.base_size = cam.size
+	kf.base_off = cam.frustum_offset
 	if linien:
 		_daten_zeichnen(kf, e)
 		var vor: Vector2 = hp

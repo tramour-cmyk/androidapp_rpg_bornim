@@ -651,6 +651,10 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	if tun != WARTEN and tun != WURF and t_ziel != null and not tun in OHNE_ZIEL and not hin is Vector2 and zurueck_ < 1 and not (m.ZAUBER.has(tun) or _waffe(f).art == "fern") \
 			and m._ebene_an() and not m._ebene().nah(f, t_ziel):     # Heranrücken wie held_zug (Regel 2): freie Felder, dann je Feld ein Schritt bis auf eine Kerbe
 		var hr: Array = m._ebene().heran_felder(f, t_ziel, je, frei_ + ceili(float(maxi(0, kerbe - 1)) / float(maxi(1, _i("schritt")))))
+		# Chef 14.12., 15:44 („wenn ich … laufen will, soweit ich kann, dann will ich doch laufen, soweit ich kann und nicht, dass das
+		# Gerät dann aufhört zu laufen und mir irgendeine Kerbe reserviert“): kommt er nicht heran, läuft er mit allen Kerben
+		if not bool(hr[1]):
+			hr = m._ebene().heran_felder(f, t_ziel, je, frei_ + kerbe / maxi(1, _i("schritt")))
 		r["felder"] = int(hr[0])
 		r["pfad"] = hr[2]
 		r["frei"] = mini(frei_, int(hr[0]))
@@ -1176,7 +1180,12 @@ func held_zug(f, p: Dictionary) -> void:
 			frei_ -= 1
 			if not _held_stueck(f, t):
 				return
-		while not _held_nah(f, t) and kerbe > 1:
+		# Chef 14.12., 15:44 („laufen, soweit ich kann … nicht … irgendeine Kerbe reserviert“): eine Kerbe bleibt fürs Tun nur, wenn er
+		# damit herankommt (dieselbe Rechnung wie die Vorschau); sonst läuft er mit allen
+		var rest := 1
+		if m._ebene_an() and not bool(m._ebene().heran_felder(f, t, int(Arena.w()["kerbe_weg_schritte"]), frei_ + ceili(float(maxi(0, kerbe - 1)) / float(maxi(1, _i("schritt")))))[1]):
+			rest = 0
+		while not _held_nah(f, t) and kerbe > rest and kerbe >= _i("schritt"):
 			kerbe -= _i("schritt")
 			_marke(f, M_FREI, M_GESCHLAGEN, _i("schritt"))
 			if not _held_stueck(f, t):

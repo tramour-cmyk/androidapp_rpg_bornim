@@ -27,3 +27,9 @@ Chef 14.12., 07:43 (über Sokrates, Frage 10 vom 08:36; A: Grak im Spiel leichte
 ## 6. Autopilot: starke Ansage sperrt (Inventur Berta 08.12., Regel 59; Chef 08.12., 16:24 „alles nach Rat“)
 
 Wörtlich aus `docs/entwurf/kerben-regeln.md` Zeile 87: „Autopilot: starke Ansage sperrt; Gefährten heilen, Flächenzauber, Zauber nur wenn stärker als die Waffe, Mana-Rücklage“; Quelle dort: „R1 (Chef 08.12., 16:24); GLUT 7.6 „Held Auto spielt mit dem Vorschlag““, Urteil d (bewusst ersetzt). Der Code (`godot/regeln/mars.gd` 1215) formuliert es so: mit Kerben sperrt eine angesagte starke Absicht nicht, nur Boss und Leben. Einen eigenen Chef-Wortlaut gibt es nicht, nur „alles nach Rat“ (16:24, über Sokrates).
+
+## 7. Laufen, so weit er kann (Chef 14.12., 15:44)
+
+Wortlaut (im Chat, über Sokrates): „So, zu den Kerben. Es kann ja nicht sein, wenn ich mich entscheiden will, dass ich laufen will, soweit ich kann, dann will ich doch laufen, soweit ich kann und nicht, dass das Gerät dann aufhört zu laufen und mir irgendeine Kerbe reserviert.“
+
+Gebaut (Ludwig, Zweig `claude/project-thread-g7lsdi`): Rückt der Held oder ein Gefährte zu einem Ziel heran und kommt mit allen Kerben außer einer nicht heran, läuft er mit allen Kerben so weit wie möglich; für Abwehr bleibt dann keine. Kommt er heran, bleibt wie bisher eine Kerbe fürs Tun. Vorschau und Zug rechnen dasselbe (`kerbe.gd` `rechnung` und `held_zug`, `ebene.gd` `heran_felder`). Gegner rücken unverändert heran (eine Kerbe bleibt fürs Tun, `kerbe.gd` `_heran`), dazu kein Wort des Chefs. Offen: Tipp auf einen Platz neben einem unerreichbaren Gegner (322.6) soll ebenso laufen statt „reicht nicht“ (Sokrates bestätigt es mit dem Chef).

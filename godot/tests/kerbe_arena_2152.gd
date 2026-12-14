@@ -237,6 +237,22 @@ func _r2() -> void:
 	weg = a.distance_to(_p(m, h))
 	ok("Regel 2", _nah_e(m, h, g) and stuecke.size() == 2 and weg > FE and weg <= 2.0 * FE + EPS and int(h.gl.bereit) == 1,
 		"zwei Felder: freier Schritt und eine Kerbe, %d Stücke (Soll 2), %.2f m (Soll über %.2f bis %.2f), Rest %d (Soll 1)" % [stuecke.size(), weg, FE, 2.0 * FE, int(h.gl.bereit)])
+	# Chef 14.12., 15:44 („laufen, soweit ich kann … nicht … irgendeine Kerbe reserviert“): ist das Ziel zu weit, läuft er mit allen
+	# Kerben; die Vorschau (rechnung) zeigt dasselbe: keine Kerbe für Abwehr
+	m = _kampf(_held(), ["goblin"], {"nur_einrichten": true})
+	h = m.all[0]
+	g = m.all[1]
+	_setze_e(m, h, g, 9.0)
+	a = _p(m, h)
+	_zug(m, h)
+	var k0 := int(h.gl.kerben)
+	var r: Dictionary = m.gk.rechnung(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.WEHR})
+	m.gk.held_zug(h, {"tun": Kerbe.WAFFE, "ziel": g.id, "haltung": Kerbe.WEHR})
+	weg = a.distance_to(_p(m, h))
+	stuecke = _spur(m, "weg").filter(func(e): return e.wer == h.id)
+	ok("Regel 2", not _nah_e(m, h, g) and k0 >= 2 and int(h.gl.bereit) == 0 and int(r["halt"]) == 0 and not bool(r.get("heran", true)) \
+			and int(r["weg_kerben"]) == k0 and weg > float(k0) * FE - EPS,
+		"zu weit: alle %d Kerben gelaufen, %.2f m (Soll über %.2f), %d Stücke, Rest %d (Soll 0); Vorschau Weg %d Kerben, Rest %d (Soll %d, 0)" % [k0, weg, float(k0) * FE, stuecke.size(), int(h.gl.bereit), int(r["weg_kerben"]), int(r["halt"]), k0])
 
 
 ## Regel 3: Lösen geht in der Arena aus der Reichweite; ein schneller naher Gegner setzt nach, außer in Wehr
