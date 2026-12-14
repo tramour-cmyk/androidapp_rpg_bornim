@@ -1211,6 +1211,12 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 	# nicht die Achse des Kampforts; die galt für die Reihen, an den Plätzen der Arena um das Ziel stand er damit bis 131° daneben.
 	# Jedes Wegende dreht über _face (_turn_home, Ende von _tier_heim, _back_home, …), in Ruhe hält es _process
 	var gg = gegner_ruhe() if dir == Vector3.ZERO else null
+	# Schritt 4 (Chef 14.12., 15:00 „Nein, das Bild, die Ebene berechnet das. Die Ebene hat doch auch eine Ausrichtung“): ein Gegner
+	# steht in Ruhe zum Blick der Ebene (ebene.gd blicke_jetzt), nicht halb seitlich und nicht zu einem Ziel, das das Bild wählt
+	var ebene_ruhe: bool = fighter.monster != null and dir == Vector3.ZERO and not is_nan(ebene_blick) and not flieht
+	if ebene_ruhe:
+		d = Vector3(sin(ebene_blick), 0.0, cos(ebene_blick))
+		gg = null
 	if gg != null:
 		var zg := Vector3(gg.position.x - position.x, 0.0, gg.position.z - position.z)
 		if zg.length() > 0.01:
@@ -1225,7 +1231,7 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 			d = zu.normalized()
 	# Wölfe in Ruhe halb seitlich wie im alten Bild: von vorn verkürzt las sich der Rumpf als Buckel ohne Hals (Prüfer Runde 10)
 	var look := 0.0
-	if dir == Vector3.ZERO and vier(fighter):
+	if dir == Vector3.ZERO and vier(fighter) and not ebene_ruhe:
 		var turn: float = float(OS.get_environment("WOLFDREH")) if OS.has_environment("WOLFDREH") else WOLF_TURN
 		# dreh_1072 (Lauf 47347345086: Wolf mit Ansage, aber ohne aim, stand 12° halb seitlich, mit Nachdrehen bis 31° neben dem
 		# Helden): ohne aim gilt der Gegner in Ruhe (gegner_ruhe) als Ziel
@@ -1784,13 +1790,30 @@ func flee_off(away: Vector3) -> void:
 	get_tree().create_timer(3.0).timeout.connect(func(): visible = false)
 
 
+const STOSS_S := 0.3     # (5a) so lange taumelt ein gestoßener Sperrer beiseite (Bild)
 const FLUCHT_AUS_M := 9.0     # so weit hinter dem Ausgang läuft er weiter, dann ist er fort (wie bisher 9 m)
 
 
 ## (5a, Chef 14.12., 14:23: „für einen Durchbruch können wir schon laufen … Und fliehen ist ja auch laufen“): Tiere mit Wurzelweg
 ## „Rennen“, der Held und die Gefährten mit ihrer Rennbewegung (mit Schild die aus Sword & Shield, _gang_ss)
 func kann_rennen() -> bool:
-	return weg.has("Rennen") or (fighter.monster == null and anim != null and anim.has_animation(_gang_ss("Rennen")))
+	return String(_renn()[0]) != ""
+
+
+## (5a) die Rennbewegung und ihr Tempo (m/s): Tiere ihr Wurzelweg „Rennen“; der Held wie in der Welt (held.gd: „Rennen_<gang>“ der
+## Waffe mit dessen Tempo, sonst „Rennen“), nie SS_RunForward (Chef 03.11., 06:59 „ein Gehopse nach vorne“; 14.12., 14:57
+## „hoppelt … wie auf einem Steckerlpferd“). ["", 0]: keine
+func _renn() -> Array:
+	if weg.has("Rennen"):
+		return ["Rennen", _mps("Rennen")]
+	if fighter.monster != null or anim == null or model == null:
+		return ["", 0.0]
+	var g := String(model.get_meta("gang", ""))
+	if g != "" and anim.has_animation("Rennen_" + g) and float(model.get_meta("gang_rennen_m_je_s", 0.0)) > 0.1:
+		return ["Rennen_" + g, float(model.get_meta("gang_rennen_m_je_s"))]
+	if anim.has_animation("Rennen") and float(model.get_meta("rennen_m_je_s", 0.0)) > 0.1:
+		return ["Rennen", float(model.get_meta("rennen_m_je_s"))]
+	return ["", 0.0]
 
 
 ## (5a) wer ohne Rennen den Fluchtweg der Ebene gegangen ist (ebene_spielen, [ms] lang): danach in der letzten Richtung [aus] weiter
@@ -1821,9 +1844,10 @@ func _flucht_laufen(pfad: Array) -> void:
 	tween = create_tween()
 	var d0 := pts[1] - pts[0]
 	_turn(tween, atan2(d0.x, d0.z), false)
-	var rn := "Rennen" if weg.has("Rennen") else _gang_ss("Rennen")     # (5a) der Held rennt mit seiner Bewegung
+	var rr := _renn()     # (5a) der Held rennt mit seiner Bewegung wie in der Welt
+	var rn := String(rr[0])
 	tween.tween_callback(func() -> void: _play(rn, 0.15))
-	var dauer := lang[-1] / maxf(_mps(rn), 0.05)
+	var dauer := lang[-1] / maxf(float(rr[1]), 0.05)
 	tween.tween_method(func(s: float) -> void:
 		var i := 1
 		while i < pts.size() - 1 and lang[i] < s:
@@ -4064,7 +4088,7 @@ func strike(other, e: Dictionary) -> int:
 ## heranruecken und ausweichen gehen (lang: rennen) mit Blick in Gehrichtung; „angriff“ spielt die Angriffsbewegung am Punkt mit dem
 ## Blick der Ebene; „absetzen“ geht rückwärts mit dem Blick der Ebene (nie den Rücken). Danach ist der letzte Punkt daheim. Gibt wie
 ## _hieb die Zeit bis zum Aufschlag / 0,42 zurück (0 ohne Angriff); busy_ms die ganze Dauer
-const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt", "gehen", "gestossen", "rennen"]     # (5a) gestossen: beiseitegestoßener Sperrer
+const EBENE_GEHEN := ["heranruecken", "ausweichen", "seitschritt", "gehen", "rennen"]     # (5a) gestossen: beiseitegestoßener Sperrer
 ## so weit neben dem Punkt der Meldung steht nur, wer von Hand neu gestellt wurde (werte.json arena.meldung_fremd_m)
 static var EBENE_FREMD_M: float = float(Arena.w()["meldung_fremd_m"])
 static var EBENE_BLICK_IM_GEHEN := false     # Blick der Ebene je Schritt im Gehen: gab Querlauf (wege_15894 quer 9); die Ebene prüft dafür die Gehrichtung mit (ebene.gd schritt)
@@ -4157,6 +4181,27 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			t += float(r[0])
 			yaw = float(r[1])
 			von = pts[pts.size() - 1]
+		elif h == "gestossen":     # (5a, Chef 14.12., 14:57): erst wenn der Durchbrechende ankommt, wird er gestoßen, taumelt beiseite
+			var qs: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
+			qs.y = position.y
+			var wt: Array = schritte[i].get("warte", [])
+			var vor_s := 0.0
+			if wt.size() == 2 and kampfort.figures.has(wt[0]):
+				var rf: Variant = kampfort.figures[wt[0]]
+				vor_s = float(wt[1]) * float(Arena.w()["schritt_m"]) / maxf(float(rf._renn()[1]) if rf.kann_rennen() else WALK_MPS, 0.3)
+			if vor_s > 0.0:
+				tween.tween_interval(vor_s)
+				t += vor_s
+			var yq: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
+			tween.tween_callback(func() -> void:
+				gang = "gestossen"
+				_play("Treffer", 0.05))
+			tween.tween_property(self, "position", qs, STOSS_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			tween.parallel().tween_property(self, "rotation:y", yaw + angle_difference(yaw, yq), STOSS_S)
+			t += STOSS_S
+			von = qs
+			yaw = yq
+			i += 1
 		elif h in ["drehen", "schuss", "kein_schuss"]:     # 2188.4 Sichtung (Chef 07.12., 4/6 a): stehend zum nächsten Feind oder Ziel, mit Schritten
 			var qd: Vector3 = kampfort.ebene_welt(schritte[i]["p"])
 			if Vector2(qd.x - von.x, qd.z - von.z).length() > EBENE_FREMD_M:     # die Drehung gehört an einen anderen Ort (neu gestellt): nicht spielen
@@ -4344,8 +4389,9 @@ func _ebene_weg(von: Vector3, yaw: float, pts: Array, rueck: bool, yb: float, ya
 			nm = _gangart(lang)
 			v = _mps(nm)
 		if renn and kann_rennen():
-			nm = "Rennen" if weg.has("Rennen") else _gang_ss("Rennen")
-			v = _mps(nm)
+			var rr := _renn()
+			nm = String(rr[0])
+			v = float(rr[1])
 			k = 1.0
 		var nm_v := nm
 		var kv := k

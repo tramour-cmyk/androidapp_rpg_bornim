@@ -1888,9 +1888,8 @@ func _durchbruch_gehen(f: Fighter, plan: Dictionary, flucht: bool, probe := fals
 		var s := by_id(String(s0["id"]))
 		if s == null or not s.standing():
 			continue
-		if int(s0["i"]) > i0 or (i0 == 0 and not (plan["stoss"] as Dictionary).is_empty()):
+		if int(s0["i"]) > i0:
 			_ebene().flucht_gehen(f, plan, i0, int(s0["i"]), false)
-			plan["stoss"] = {}
 			i0 = int(s0["i"])
 		_freischlag(s, f)
 		if not f.standing() or outcome != "ONGOING":

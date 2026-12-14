@@ -471,7 +471,7 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 		wege[f.id].append({"h": handlung, "p": f.p, "b": f.blick})
 
 
-## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Held und Gefährten schauen in
+## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Alle (seit Schritt 4 auch die Gegner) schauen in
 ## Ruhe zum nächsten stehenden Feind (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
 ## Angriff) bleibt davon frei, sonst kostete die Drehung zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
 func blicke_jetzt() -> Dictionary:
@@ -479,7 +479,7 @@ func blicke_jetzt() -> Dictionary:
 	_liste_schutz.lock()
 	for f: Figur in figuren:
 		b[f.id] = f.blick
-		if f.seite == "PARTY":
+		if true:     # Schritt 4 (Chef 14.12., 15:00 „die Ebene berechnet das“): auch Gegner schauen in Ruhe zum nächsten stehenden Feind
 			var nf := _naechster_am_rand(f)
 			if nf != null:
 				b[f.id] = (nf.p - f.p).angle()
@@ -2376,23 +2376,45 @@ func flucht_gehen(x: RefCounted, plan: Dictionary, von: int, bis: int, letzter: 
 	_sync()
 	fall = "kampf"
 	var fort_ := false
-	if von == 0:
-		for id: String in plan["stoss"]:
-			var s := finde(id)
-			if s != null:
-				var st: Array = plan["stoss"][id]
-				s.p = st[0]
-				s.blick = st[1]
-				_log("gestossen", s)
 	var f := finde(x.id)
 	var schritte: Array = plan["schritte"]
 	if bis < 0 or bis > schritte.size():
 		bis = schritte.size()
+	if not plan.has("gestossen"):
+		plan["gestossen"] = []
 	if f != null:
 		for i in range(von, bis):
+			# (5a, Chef 14.12., 14:57 „der geht zur Seite … ich breche da nicht durch“): ein Sperrer wird erst beiseitegestoßen, wenn der
+			# Fliehende ihn erreicht (sein Körper am nächsten Schritt den des Sperrers berührt); „warte“: so viele Schritte läuft er bis dahin
+			var k: Array = kapsel_bei(f, schritte[i]["p"], schritte[i]["b"])
+			for id: String in plan["stoss"]:
+				if id in plan["gestossen"]:
+					continue
+				var s := finde(id)
+				if s == null:
+					continue
+				var ks: Array = kapsel(s)
+				if Arena.strecke_strecke(k[0], k[1], ks[0], ks[1]) < float(k[2]) + float(ks[2]) + GLEICH:
+					_durch_stoss(s, plan["stoss"][id], f.id, i - von)
+					plan["gestossen"].append(id)
 			f.p = schritte[i]["p"]
 			f.blick = schritte[i]["b"]
 			_log(String(schritte[i]["h"]) if letzter else "rennen", f)     # (5a) bis zum letzten Freischlag oder zum Platz: gerannt
+		if bis == schritte.size():
+			for id: String in plan["stoss"]:     # wen der Weg nicht berührt hat (Rechengrenze), am Ende
+				if not id in plan["gestossen"]:
+					_durch_stoss(finde(id), plan["stoss"][id], f.id, bis - von)
+					plan["gestossen"].append(id)
+			# (5a, Chef 14.12., 14:57 „warum dreht sich dann der Wolf … nicht wieder zum Held?“): die Gestoßenen drehen sich zu ihm
+			if not letzter:
+				for id: String in plan["gestossen"]:
+					var s := finde(id)
+					if s == null:
+						continue
+					var b := (f.p - s.p).angle() if f.p.distance_to(s.p) > GLEICH else s.blick
+					if absf(angle_difference(s.blick, b)) > GLEICH and stellung_frei(s, s.p, b):
+						s.blick = b
+						_log("drehen", s)
 		if letzter and bool(plan["moeglich"]):
 			f.fort = true
 			_log("fort", f)
@@ -2400,3 +2422,14 @@ func flucht_gehen(x: RefCounted, plan: Dictionary, von: int, bis: int, letzter: 
 	_zurueck()
 	_faden_schutz.unlock()
 	return fort_
+
+
+## (5a) [s] wird auf [st] ([Punkt, Blick]) gestoßen; [von] läuft bis dahin [n] Schritte (für das Bild: erst dann der Stoß)
+func _durch_stoss(s: Figur, st: Array, von: String, n: int) -> void:
+	if s == null:
+		return
+	s.p = st[0]
+	s.blick = st[1]
+	_log("gestossen", s)
+	if fall == "kampf" and wege.has(s.id) and not (wege[s.id] as Array).is_empty():
+		(wege[s.id] as Array)[-1]["warte"] = [von, n]

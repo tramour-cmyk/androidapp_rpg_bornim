@@ -1814,7 +1814,7 @@ func _process(_dt: float) -> void:
 ## 2.3 (Chef 09.12., 17:56): wohin die Gruppe nach dieser Meldung schaut, steht in der Meldung (ebene.gd); das Bild dreht dorthin
 func _blicke_setzen(e: Dictionary) -> void:
 	for id: Variant in e.get("blicke", {}):
-		if figures.has(id) and figures[id].fighter.monster == null:
+		if figures.has(id):     # (5a, Chef 14.12., 15:00 „die Ebene berechnet das“): auch die Gegner (Schritt 4)
 			figures[id].ebene_blick = ebene_yaw(float(e.blicke[id]))
 
 
