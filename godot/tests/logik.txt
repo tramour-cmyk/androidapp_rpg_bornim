@@ -168,6 +168,7 @@ obergrenze_605
 finger_610
 fenster_519
 funke_677
+funke_kampf
 schein_2142
 gegenstand_524
 groesse_520

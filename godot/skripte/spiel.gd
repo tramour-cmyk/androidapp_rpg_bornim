@@ -730,7 +730,7 @@ func tageszeit() -> String:   # Kampfort.tageszeit: tag, abend, nacht
 # Helden, danach bleibt er, wie er war (kein Lohn, keine TP, kein Tod)
 ## 532, 935: was der Held im Kampf trinken oder werfen kann (alt ItemKind POTION, BOMB; Battle.useItem), in dieser Folge in der
 ## Tasche des Kampforts
-const KAMPF_TASCHE := ["potion", "greater_potion", "superior_potion", "remedy", "alchemist_fire", "holy_water"]
+const KAMPF_TASCHE := ["potion", "greater_potion", "superior_potion", "remedy", "alchemist_fire", "holy_water", "spark_potion"]   # spark_potion: Chef 14.12., 18:05
 
 ## 1034: [spielprobe] Probekampf aus dem Reiter Test mit dem Spielhelden: alles zählt wie im Spiel (ohne [probe]), dazu der Söldner
 ## der Wahl, Gegnerzug, Ausweichen und „Nochmal“; nach „Nochmal“ ist der Lohn gutgeschrieben und es kommt "AGAIN" zurück
@@ -808,6 +808,9 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	lage["verjagen"] = true   # 841: mit einem Goblin-Späher „Kämpfen“ oder „Verjag den Späher“ zu Beginn (Kampfort.tor), auch im Probekampf
 	if nr > 0: lage["nr"] = nr   # 494 (Prüfer 512b): im Kampf dasselbe Fell wie das Monster auf der Karte (Streuner.nr)
 	if probe.is_empty(): lage["aussehen"] = zustand.aussehen   # 403 (Jerry): der Held im Kampf wie im Dorf (HeldFigur)
+	if probe.is_empty() or spielprobe:     # Chef 14.12., 10:28: der Leuchtfunke leuchtet auch im Kampf (figur.gd _funke_kampf); 1034 Spielheld wie im Spiel
+		lage["funke"] = zustand.funke
+		lage["funke_dunkel"] = 1.0 if held.in_hoehle else held.nacht_k   # 1211 (Chef 17.11., 23:56): Grad der Dunkelheit wie in der Welt, nicht die Uhrzeit
 	if probe.is_empty(): lage["leiden"] = zustand.leiden.duplicate()   # 532 (Jerry): Zustände aus dem letzten Kampf (GameState.ailments)
 	if probe.is_empty(): lage["betrunken"] = zustand.betrunken()   # 532 Metrausch wie alt (Battle.drunk): betrunken aus der Schenke in den Kampf
 	if probe.is_empty(): lage["tasche"] = tasche   # 532: die ganze Tasche (aufruf.gd starte)
@@ -888,6 +891,9 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		for id in tasche:   # 532, 935: getrunken oder geworfen (fehlt ein Ding in der Tasche des Kampfs, ist nichts verbraucht)
 			var rest := int((erg["rest"] as Dictionary).get(id, tasche[id]))
 			if rest < int(tasche[id]): zustand.weg(id, int(tasche[id]) - rest)
+		# Chef 14.12., 18:05: im Kampf getrunkener Leuchtfunke brennt danach in der Welt weiter (mars.gd _drink setzt hero „funke“)
+		var funke_held = erg.get("held")
+		if funke_held != null and funke_held.hero != null and bool(funke_held.hero.get("funke", false)): zustand.funke = true
 	if probe.is_empty() and bool(erg.get("rauch", false)) and zustand.anzahl(Geschichte.SMOKE_BUNDLE) > 0: zustand.weg(Geschichte.SMOKE_BUNDLE, 1)   # 494: geworfen
 	var lohn: Dictionary = erg["lohn"]
 	var ende := [String(erg["ende"])]
