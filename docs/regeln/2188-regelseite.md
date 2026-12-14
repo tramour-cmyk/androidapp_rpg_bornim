@@ -137,7 +137,7 @@ Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `f
 
 - Deckung hinter Fels und Baum
 - Flanke und Rücken
-- freier Schlag beim Vorbeilaufen *(beim Vorbeifliehen jetzt Muss-Punkt (5a), für beide Seiten, offen; Chef 13.12., 16:39: „… das gilt für beide Seiten. Auch wenn der Held direkt vorbeiflieht an den Monstern, dann kriegen die auch noch einen Freischlag.“; `PROJEKTPLAN.md` 2.3)*
+- freier Schlag beim Vorbeilaufen *(beim Vorbeifliehen jetzt Muss-Punkt (5a), für beide Seiten, gebaut mit (5a), Regel in `raum-flucht.md` R3 „Durchbruch“; Chef 13.12., 16:39: „… das gilt für beide Seiten. Auch wenn der Held direkt vorbeiflieht an den Monstern, dann kriegen die auch noch einen Freischlag.“; `PROJEKTPLAN.md` 2.3)*
 - Bodenkosten
 - Sichtlinie
 - Flächenangriffe
