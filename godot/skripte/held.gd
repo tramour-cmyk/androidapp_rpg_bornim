@@ -137,32 +137,30 @@ func baue_figur() -> void:
 		hsk.add_child(feuerhaende)
 
 # Samuel 14.12. (Chef 19:30: „Unter Kotlin hatten wir eine Trinkbewegung von allen Tränken“): der Held trinkt den Trank sichtbar,
-# mit der Kaufbewegung Drink (Ruhe_Trinken, rechte Hand; die Fackel bleibt links) und der Flasche in der Hand (feuerhaende.gd);
-# wer losgeht, bricht ab. Zahlen in daten/trinken.json (welt_*)
+# wie im Kampf mit der linken Hand (feuerhaende.gd trinken_links: Flasche vom Guertel, Korken, ein langer Zug), weil rechts die
+# Waffe liegt (die Kaufbewegung Drink fuehrte die Klinge an den Mund, Film 14.12.); er steht still in „Stehen“, wer losgeht, bricht
+# ab. Zahlen in daten/trinken.json
 var feuerhaende: Feuerhaende = null
 var trinken_bis := -1.0
 
 func trinke(id: String) -> float:
-	if anim == null or feuerhaende == null or not anim.has_animation("Ruhe_Trinken"): return 0.0
-	var tp := Feuerhaende.tz("welt_tempo", 0.8)
-	var dauer := minf(anim.get_animation("Ruhe_Trinken").length, Feuerhaende.tz("welt_ende_s", 1.75)) / tp
+	if anim == null or feuerhaende == null: return 0.0
+	var dauer := Feuerhaende.tz("links_dauer_s", 3.1)
 	halt(); richtung = Vector3.ZERO
 	feuerhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(id, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
 	if feuerhaende.becher: feuerhaende.becher.queue_free(); feuerhaende.becher = null   # neue Farbe
-	feuerhaende.pose = "trinken"
-	anim.play("Ruhe_Trinken", Feuerhaende.tz("welt_blende_s", 0.25), tp)
+	feuerhaende.zug_t = 0.0
+	feuerhaende.pose = "trinken_links"
+	ruhe = "Stehen"; ruhe_bis = zeit + dauer   # keine andere Ruhebewegung darunter
 	trinken_bis = zeit + dauer
 	return dauer
 
-## true, solange er trinkt (die Ruhe darf nicht wechseln); losgehen bricht ab
-func _trinkt(moving: bool) -> bool:
-	if trinken_bis < 0.0: return false
+## losgehen bricht das Trinken ab; danach ist die Pose aus
+func _trinkt(moving: bool) -> void:
+	if trinken_bis < 0.0: return
 	if moving or zeit >= trinken_bis:
 		trinken_bis = -1.0
 		if feuerhaende: feuerhaende.pose = ""
-		ruhe = "Stehen"; ruhe_bis = -1.0
-		return false
-	return true
 
 func setze(t: Vector2i, blick := "DOWN") -> void:
 	position = karte.kachel_pos(t)
@@ -475,7 +473,8 @@ func _process(dt: float) -> void:
 				break
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), minf(1.0, dt * 12.0))
 	if moving and kopf_dreher and kopf_dreher.ziel != Vector3.INF: _kopf_zu(NAN)     # 2199-Ü10: im Gehen wieder geradeaus
-	if anim and not _trinkt(moving) and not _wende_bild(dt, moving):
+	_trinkt(moving)
+	if anim and not _wende_bild(dt, moving):
 		# Runde 4 (5): gegen Schlagbaum oder Wand (Text offen) stand der Held in Gehhaltung: nur gehen, wenn er vorankommt
 		if moving and (position - vorher).length() < tempo * dt * 0.2: moving = false
 		if not moving: tempo_jetzt = 0.0

@@ -73,6 +73,7 @@ func _kampf() -> void:
 	await warte(1.0)
 	if k.ui != null and k.ui.tip_offen: k.ui.tip_schliessen()
 	await warte(1.0)
+	k.mars.by_id("hero").hp = 10     # verwundet, damit der Trank heilt
 	print("FILMTRINKEN am Zug %s" % k.mars.current().id)
 	k.order(["drink", "potion", "hero"])
 	await warte(5.0)
