@@ -40,7 +40,7 @@ func _lauf() -> void:
 	cl.layer = 128
 	root.add_child(cl)
 	lb = Label.new()
-	lb.position = Vector2(12, 12)
+	lb.position = Vector2(float(_env("LX", "12")), float(_env("LY", "12")))
 	lb.add_theme_font_size_override("font_size", int(_env("SCHRIFT", "22")))
 	lb.add_theme_color_override("font_color", Color.WHITE)
 	lb.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -81,8 +81,14 @@ func _lauf() -> void:
 			if f.fighter.monster != null or f.anim == null:
 				continue
 			var a := String(f.anim.current_animation)
+			if _env("ALLE", "") != "" and zuletzt.get(k, "") != a:
+				print("BEWEGUNG %d %s %s" % [n, k, a])
 			if a in HIEBE and zuletzt.get(k, "") != a:
-				var t = f.aim if f.aim != null and is_instance_valid(f.aim) else null
+				var t = null     # Ziel: der nächste lebende Gegner (der Held steht beim Hieb vor ihm)
+				for k2 in kf.figures:
+					var g = kf.figures[k2]
+					if g.fighter.monster != null and g.visible and g.dead_at < 0 and (t == null or g.position.distance_to(f.position) < t.position.distance_to(f.position)):
+						t = g
 				var ruecken := -1.0
 				var wer := "?"
 				if t != null:
@@ -90,7 +96,8 @@ func _lauf() -> void:
 					for c in t.koerper_ruhe():
 						ruecken = maxf(ruecken, maxf((c[0] as Vector3).y, (c[1] as Vector3).y) + float(c[2]) - t.position.y)
 				var lp: Vector3 = f._landepunkt(a)
-				text = "%s: %s gegen %s\nKlinge tiefster Punkt %.2f m, Rücken des Ziels %.2f m" % [k, a, wer, lp.y, ruecken]
+				var name: String = {"hero": "Held", "merc": "Gefährte"}.get(String(k), String(k))
+				text = "%s, %s: Klinge kommt bis %.2f m hinunter,\nZiel ist %.2f m hoch: %s" % [name, a, lp.y, ruecken, "reicht hinunter" if lp.y <= ruecken else "geht drüber"]
 				print("SCHLAG %d %s %s ziel %s klinge_tiefst %.2f seit %.2f ruecken %.2f schild %s" % [n, k, a, wer, lp.y, lp.x, ruecken, f._ss()])
 			zuletzt[k] = a
 		lb.text = kopf + ("\n" + text if _env("TEXT", "1") == "1" else "")
