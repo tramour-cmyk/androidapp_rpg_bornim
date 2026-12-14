@@ -17,3 +17,7 @@ Chef 11.12., 06:30: „wenn wir noch einen Wegwerfknopf hätten … Multi-Auswah
 ## 4. Ladeblende (Plan 4.1)
 
 Ladeblende mit Ortsbild auch bei Rückkehr nach Android-Beenden, neuem Spiel nach dem Vorspann, Niederlage und Morgen an anderem Ort; Türen nicht
+
+## 5. Stapelpreis und Rückkauf im Laden (Entscheid Sokrates, kein Chefwort)
+
+Entscheid Sokrates 14.12., 08:41, Bedienung, kein Chefwort: Es bleibt, wie es ist: Einzelpreis in der Liste, Rückkauf ohne Fenster (Last nur oben). Quelle der Frage: Plan, Eintrag „Wegwerfen, Mehrfachauswahl, Last im Laden“ (Thread Viktor), Abnahme Chef 11.12., 07:08.
