@@ -435,7 +435,7 @@ func beide_haende_mit(w_) -> bool:
 ## jeder darf alles tragen (DESIGN-BRS.md 7), aber erst ab der Stufe des Stuecks (644a A, DESIGN-BRS.md 11 „Mindeststufe“); was
 ## darin nicht geht (Metall und Magie, Schleichen), sagt das Gegenstandsfenster. Nur Anlegen prueft das: Getragenes bleibt angelegt
 ## (alte Spielstaende, Testmenue), auch wenn es hoeher ist
-func kann_tragen(g: Dictionary) -> bool: return stufe >= int(g.get("ilvl", 1))
+func kann_tragen(g: Dictionary) -> bool: return stufe >= int(g.get("ilvl", 1)) and Beute.stueck_an(g)   # ausgeblendeter Platz (Umhang ruht): nicht tragbar
 
 ## an den eigenen Platz; zurueck kommt, was dafuer herunter musste (Hero.equip)
 func anlegen(g: Dictionary) -> Array:

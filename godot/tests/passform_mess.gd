@@ -30,6 +30,7 @@ func _lauf() -> void:
 		print("PASS ohne Kauf")
 		quit(0)
 		return
+	Beute.plaetze_aus_probe = []   # Messwerkzeug: alle Plätze, auch den ruhenden Umhang
 	var voelker := _arg("volk", "HUMAN,DWARF,HALFLING,HALF_ORC").split(",")
 	var staturen := _arg("statur", "schlank,normal,kraeftig").split(",")
 	var gs := _arg("g", "m").split(",")

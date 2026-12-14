@@ -17,6 +17,7 @@ func _lauf() -> void:
 	if not HauptmenueHelden.da():
 		print("PASSBILD ohne Kaufmodelle"); quit(0); return
 	var aus := _arg("aus", "/tmp")
+	Beute.plaetze_aus_probe = [] if _arg("umhang", "1") == "1" else null   # Belegbild mit dem ruhenden Umhang; --umhang=0 zeigt den Spielstand
 	DirAccess.make_dir_recursive_absolute(aus)
 	var volk := _arg("volk", "HUMAN")
 	var herkunft := _arg("herkunft", "Wanderer")

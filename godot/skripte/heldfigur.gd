@@ -611,7 +611,7 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 			if KOPFTEILE.has(tl): helm = String(tl)
 	var mh := []      # 2045: Kennungen der MakeHuman-Schrankteile (MH_SCHRANK)
 	for p in KLEID_PLAETZE:
-		var st = aus.get(p)
+		var st = aus.get(p) if Beute.platz_an(p) else null   # Umhang ruht (held.json plaetze_aus): der Held trägt ihn nicht
 		zeig[p] = st is Dictionary and teile.has(p)
 		if p == "HEAD" and helm != "":
 			zeig[p] = false
