@@ -142,6 +142,7 @@ func baue_figur() -> void:
 # ab. Zahlen in daten/trinken.json
 var feuerhaende: Feuerhaende = null
 var trinken_bis := -1.0
+var trage_weg: Tragen = null   # beim Trinken mit Fackel abgeschaltet (Waffe am Gürtel)
 
 func trinke(id: String) -> float:
 	if anim == null or feuerhaende == null: return 0.0
@@ -150,6 +151,17 @@ func trinke(id: String) -> float:
 	feuerhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(id, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
 	if feuerhaende.becher: feuerhaende.becher.queue_free(); feuerhaende.becher = null   # neue Farbe
 	feuerhaende.zug_t = 0.0
+	# Samuel 14.12. (Sokrates 20:21 „Ja, so bauen“): links brennt die Fackel, dann kommt die Waffe kurz an den Gürtel und er trinkt rechts
+	feuerhaende.trink_seite = "l"
+	feuerhaende.guertel = null
+	feuerhaende._guertel_von = Transform3D()
+	if fackel and traegt_fackel:
+		for t in Gebiet.finde(modell, "Skeleton3D").get_children():
+			if t is Tragen and t.seite == "r" and t.waffe != null:
+				feuerhaende.trink_seite = "r"
+				feuerhaende.guertel = t.waffe
+				t.active = false
+				trage_weg = t
 	feuerhaende.pose = "trinken_links"
 	ruhe = "Stehen"; ruhe_bis = zeit + dauer   # keine andere Ruhebewegung darunter
 	trinken_bis = zeit + dauer
@@ -162,7 +174,9 @@ func _trinkt(moving: bool) -> void:
 	if trinken_bis < 0.0: return
 	if moving or zeit >= trinken_bis:
 		trinken_bis = -1.0
-		if feuerhaende: feuerhaende.pose = ""
+		if feuerhaende: feuerhaende.pose = ""; feuerhaende.guertel = null
+		if trage_weg and is_instance_valid(trage_weg): trage_weg.active = true
+		trage_weg = null
 
 func setze(t: Vector2i, blick := "DOWN") -> void:
 	position = karte.kachel_pos(t)
