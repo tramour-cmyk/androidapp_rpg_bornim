@@ -1417,22 +1417,57 @@ func _fokus_kamera(dt: float) -> void:
 	var dreh_ziel := 0.0
 	if an:
 		dreh_ziel = dreh_spieler if fokus.is_empty() else dreh_auto
-	var ad := 1.0 - exp(-dt / maxf(float(dr.get("zeit_s", 0.5)), 0.001))
-	dreh_jetzt = rad_to_deg(lerp_angle(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel), ad))
+	# weich anfahren und abbremsen (gedämpfte Feder): kein Satz im ersten Bild (kamera_992)
+	var dz := dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel)))
+	# zwei Federn hintereinander: auch die Beschleunigung setzt weich ein (kamera_992 misst den Wechsel der Fahrt je Bild)
+	var td := float(dr.get("zeit_s", 0.5)) * 0.5
+	if is_nan(_g_dreh) or fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel):
+		_g_dreh = dreh_jetzt
+	var g := _feder(_g_dreh, dz, _vg_dreh, td, dt)
+	_g_dreh = g[0]
+	_vg_dreh = g[1]
+	var r := _feder(dreh_jetzt, _g_dreh, _v_dreh, td, dt)
+	dreh_jetzt = wrapf(r[0], -180.0, 180.0)
+	_v_dreh = r[1]
 	if absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(0.2):
 		dreh_jetzt = dreh_ziel
+		_v_dreh = 0.0
+		_g_dreh = dreh_ziel
+		_vg_dreh = 0.0
 	_drehen_anwenden()
 	var ziel: Array = [spieler_z if an else 1.0, sc]
 	if an and not fokus.is_empty() and not verhuellt:
 		ziel = _fokus_ziel(nah, sc)
-	var hin := float(ziel[0]) > fokus_z
-	var tau: float = float(nah.get("hin_s", 0.35) if hin or not fokus.is_empty() else nah.get("zurueck_s", 0.6))
-	var a := 1.0 - exp(-dt / maxf(tau, 0.001))
-	fokus_z = lerpf(fokus_z, float(ziel[0]), a)
-	fokus_c = fokus_c.lerp(ziel[1], a)
-	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.01 * float(ziel[0]):
+	var tau: float = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
+	tau *= 0.5     # zwei Federn hintereinander (wie beim Drehen)
+	if is_nan(_g_z):
+		_g_z = fokus_z
+		_g_c = fokus_c
+	var gz := _feder(_g_z, float(ziel[0]), _vg_z, tau, dt)
+	_g_z = gz[0]
+	_vg_z = gz[1]
+	var cz0: Vector2 = ziel[1]
+	var gx := _feder(_g_c.x, cz0.x, _vg_c.x, tau, dt)
+	var gy := _feder(_g_c.y, cz0.y, _vg_c.y, tau, dt)
+	_g_c = Vector2(gx[0], gy[0])
+	_vg_c = Vector2(gx[1], gy[1])
+	var rz := _feder(fokus_z, _g_z, _v_z, tau, dt)
+	fokus_z = rz[0]
+	_v_z = rz[1]
+	var cz: Vector2 = _g_c
+	var rx := _feder(fokus_c.x, cz.x, _v_c.x, tau, dt)
+	var ry := _feder(fokus_c.y, cz.y, _v_c.y, tau, dt)
+	fokus_c = Vector2(rx[0], ry[0])
+	_v_c = Vector2(rx[1], ry[1])
+	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and absf(_v_z) < 0.01:
 		fokus_z = float(ziel[0])
 		fokus_c = sc
+		_v_z = 0.0
+		_v_c = Vector2.ZERO
+		_g_z = fokus_z
+		_g_c = fokus_c
+		_vg_z = 0.0
+		_vg_c = Vector2.ZERO
 	if absf(fokus_z - 1.0) < 0.0001 and fokus_c.is_equal_approx(sc):
 		return
 	# Nahlinse: Größe base/z, Versatz so, dass fokus_c in der Mitte der Szene steht, im Ausschnitt der Grundstellung (Kulisse gedeckt)
@@ -1453,7 +1488,25 @@ var dreh_spieler := 0.0
 var dreh_auto := 0.0
 var dreh_jetzt := 0.0
 var spieler_z := 1.0
-var _dreh_gesetzt := 0.0
+var _v_dreh := 0.0
+var _g_dreh := NAN
+var _vg_dreh := 0.0
+var _g_z := NAN
+var _g_c := Vector2.ZERO
+var _vg_z := 0.0
+var _vg_c := Vector2.ZERO
+var _v_z := 0.0
+var _v_c := Vector2.ZERO
+
+
+## gedämpfte Feder ohne Überschwingen: [x] zum Ziel [z] mit Geschwindigkeit [v], Zeit [t] (s) für den Großteil des Wegs; gibt [x, v]
+static func _feder(x: float, z: float, v: float, t: float, dt: float) -> Array:
+	var om := 2.0 / maxf(t, 0.001)
+	var k := om * dt
+	var e := 1.0 / (1.0 + k + 0.48 * k * k + 0.235 * k * k * k)
+	var ch := x - z
+	var tmp := (v + om * ch) * dt
+	return [z + (ch + tmp) * e, (v - om * tmp) * e]
 var _kulisse_gedreht := false
 
 

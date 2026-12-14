@@ -6,8 +6,8 @@
     "rahmen_hoehe": 0.6,
     "rahmen_breite": 0.75,
     "zoom_max": 2.2,
-    "hin_s": 0.3,
-    "zurueck_s": 0.35,
+    "hin_s": 0.35,
+    "zurueck_s": 0.45,
     "mitte_hoch": 0.0
   },
   "dreh": {
