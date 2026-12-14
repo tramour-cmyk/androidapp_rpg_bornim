@@ -1395,6 +1395,12 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 	var box := (mx - mn).max(Vector2(0.0001, 0.0001))
 	var z := minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x)
 	z = clampf(z, 1.0, float(d.get("zoom_max", 2.0)))
+	# über den Köpfen Platz für Ansagen und Namen (ansage_536): oben_dp am Schirm, beim Zoom z in Maß der Nahebene
+	var oben: float = float(d.get("oben_dp", 0.0)) * (vs.x / 412.0) * per / z
+	if oben > 0.0:
+		mx.y += oben
+		box = (mx - mn).max(Vector2(0.0001, 0.0001))
+		z = clampf(minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x), 1.0, float(d.get("zoom_max", 2.0)))
 	var c := (mn + mx) / 2.0
 	c.y += box.y * float(d.get("mitte_hoch", 0.0))
 	return [z, c]
@@ -1468,6 +1474,9 @@ func _fokus_kamera(dt: float) -> void:
 		_g_c = fokus_c
 		_vg_z = 0.0
 		_vg_c = Vector2.ZERO
+	var stand := Vector4(fokus_z, fokus_c.x, fokus_c.y, dreh_jetzt)
+	kamera_faehrt = not stand.is_equal_approx(_stand_vor)     # kampf_ui _gleiten: Ansagen und Leisten folgen der Fahrt ohne Nachhinken
+	_stand_vor = stand
 	if absf(fokus_z - 1.0) < 0.0001 and fokus_c.is_equal_approx(sc):
 		return
 	# Nahlinse: Größe base/z, Versatz so, dass fokus_c in der Mitte der Szene steht, im Ausschnitt der Grundstellung (Kulisse gedeckt)
@@ -1488,6 +1497,8 @@ var dreh_spieler := 0.0
 var dreh_auto := 0.0
 var dreh_jetzt := 0.0
 var spieler_z := 1.0
+var kamera_faehrt := false
+var _stand_vor := Vector4.ZERO
 var _v_dreh := 0.0
 var _g_dreh := NAN
 var _vg_dreh := 0.0

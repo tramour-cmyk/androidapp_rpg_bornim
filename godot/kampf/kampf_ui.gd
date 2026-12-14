@@ -3212,6 +3212,10 @@ func _draw_intents(sr: Rect2) -> void:
 		if not k.figures.has(id) or not k.figures[id].visible or k.figures[id].down:
 			continue
 		var fig = k.figures[id]
+		# Kampfkamera nah (Chef 14.12., 13:50): während einer Handlung sagen nur Handelnder und Ziel an; die übrigen stehen oft halb aus
+		# dem Bild, ihre Ansagen hingen dann unter fremden Pfoten oder am oberen Rand auf dem Namen (ansage_536). In deinem Zug alle
+		if not k.fokus.is_empty() and not k.fokus.has(id):
+			continue
 		var plan: Array = k.shown.intents[id]
 		var intent: Dictionary = plan[0]
 		var mark := "!"
@@ -3415,20 +3419,24 @@ func _paint_signs() -> void:
 
 ## 438 (Prüfer Film r2: Leisten und Ansagen springen über und unter): der gezeigte Ort folgt [ziel] in etwa GLATT_MS;
 ## war [key] eine Weile nicht zu sehen, steht er gleich dort
-func _gleiten(key: String, ziel: Vector2) -> Vector2:
+func _gleiten(key: String, ziel_px: Vector2) -> Vector2:
+	# Kampfkamera (Chef 14.12., 13:50): während sie fährt oder dreht, folgt der Ort ohne Gleiten (die Fahrt ist selbst weich; sonst
+	# hinkte die Ansage dem wachsenden Abstand zum Fuß nach und lag auf dem eigenen Namen, ansage_536)
+	var mass := 1.0
+	var ziel := ziel_px
 	var now: float = kampfort.clock_ms
 	var g = glatt.get(key)
-	if g == null or now - g[1] > 250.0:
+	if g == null or now - g[1] > 250.0 or bool(kampfort.get("kamera_faehrt")):
 		glatt[key] = [ziel, now]
-		return ziel
+		return ziel_px
 	var p: Vector2 = (g[0] as Vector2).lerp(ziel, 1.0 - exp(-(now - g[1]) / GLATT_MS))
 	# 438 (wolf_mess_438, Lauf 153: Ansage von Wolf 3 wechselte von oben links nach unten rechts, gut 200 dp; ein Viertel davon
 	# im ersten Bild sind 47 dp): ein weiter Weg wird mit höchstens GLATT_DP_MS je ms gefahren, nie gesprungen
-	var cap: float = GLATT_DP_MS * dp * maxf(now - g[1], 0.0)
+	var cap: float = GLATT_DP_MS * dp * maxf(now - g[1], 0.0) * mass
 	if p.distance_to(g[0]) > cap:
 		p = (g[0] as Vector2) + ((p - g[0]) as Vector2).normalized() * cap
 	glatt[key] = [p, now]
-	return p
+	return p / mass
 
 
 ## Der Hintergrund des Kastens folgt seiner Höhe; ändert sie sich, passt die Kamera neu. 709 (treffen_709, Grimmzahn: stand im Zug
