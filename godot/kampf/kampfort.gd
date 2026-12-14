@@ -694,7 +694,7 @@ func _kulisse_backen() -> void:
 	k.far = cam.far
 	k.size = base_size * rand
 	k.frustum_offset = base_off
-	k.global_transform = cam.global_transform
+	k.global_transform = global_transform * Transform3D(Basis(), Vector3(0, eye, 0))     # Teil 2: immer für die ungedrehte Kamera
 	# Licht und Dunst ins Bild, Farbverlauf (Tonwerte, Sättigung, Kontrast) und Glühen erst im Hauptbild, sonst doppelt
 	if _welt_env != null:
 		var e := _welt_env.duplicate() as Environment
@@ -735,6 +735,8 @@ func _kulisse_backen() -> void:
 		cam.add_child(_kulisse)
 	(_kulisse.mesh as QuadMesh).size = groesse
 	_kulisse.position = Vector3(mitte.x, mitte.y, -tiefe)
+	_kulisse.visible = true
+	_kulisse_gedreht = false     # Teil 2: _drehen_anwenden schaltet im nächsten Bild wieder auf die echten Bäume, wenn gedreht
 	_kulisse_laeuft = false
 	kulisse_mal += 1
 	if not _kulisse_deckt(float(d.get("hoehe_spiel", 0.3))):     # Kasten oder Fenster änderten sich während des Rechnens
@@ -1309,7 +1311,7 @@ func _pivot_range(p: Vector2, z: float, k: float, lo: Vector2, hi: Vector2, only
 		for kp: Array in fig.kapseln():
 			for e: Vector3 in [kp[0], kp[1]]:
 				var ne := _near_of(e)
-				var rr: float = float(kp[2]) * cam.near / maxf(-(e - cam.position).z, 0.01)
+				var rr: float = float(kp[2]) * cam.near / maxf(_tiefe(e), 0.01)
 				qs.append(ne - Vector2(rr, rr))
 				qs.append(ne + Vector2(rr, rr))
 		for q in qs:
@@ -1326,6 +1328,7 @@ func _pivot_range(p: Vector2, z: float, k: float, lo: Vector2, hi: Vector2, only
 ## jede Meldung mit Handelndem stellt den Blick auf Handelnden und Ziel (nah); ist der Spieler dran (_done), fährt sie weit. Die Nahlinse
 ## liegt als letzter Faktor über Schlagzoom (_hit_camera) und Randrückzug (_rand_kamera): die rechnen weiter gegen die Grundstellung,
 ## vor ihnen nimmt _fokus_zuruecknehmen die Nahlinse des letzten Bilds zurück. Zahlen: daten/kampfkamera.json; KAMPFKAMERA=aus schaltet ab.
+const Kampfblick = preload("res://kampf/kampfblick.gd")
 var fokus: Array = []     # Kennungen, auf die die Kamera heranfährt; leer = weit
 var fokus_z := 1.0     # jetziger Zoom der Nahlinse über der Grundstellung (1 = weit)
 var fokus_c := Vector2.INF     # Punkt der Nahebene, der jetzt in der Mitte der Szene steht
@@ -1349,6 +1352,8 @@ func _fokus_setzen(e: Dictionary) -> void:
 		if id != null and figures.has(id) and not ids.has(id):
 			ids.append(id)
 	if not ids.is_empty():
+		if ids != fokus:
+			dreh_auto = _blick_waehlen(ids)
 		fokus = ids
 
 
@@ -1374,7 +1379,7 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 		for kp: Array in fig.kapseln():
 			for e: Vector3 in [kp[0], kp[1]]:
 				var ne := _near_of(e)
-				var rr: float = float(kp[2]) * cam.near / maxf(-(e - cam.position).z, 0.01)
+				var rr: float = float(kp[2]) * cam.near / maxf(_tiefe(e), 0.01)
 				qs.append(ne - Vector2(rr, rr))
 				qs.append(ne + Vector2(rr, rr))
 		for w: Vector3 in fig.waffen_punkte():
@@ -1405,34 +1410,131 @@ func _fokus_kamera(dt: float) -> void:
 	var sc := Vector2(base_off.x + (c0.x - vs.x / 2.0) * per, base_off.y - (c0.y - vs.y / 2.0) * per)     # Mitte der Szene, Nahebene
 	if fokus_c == Vector2.INF:
 		fokus_c = sc
-	var ziel: Array = [1.0, sc]
+	var an := bool(d.get("an", true))
 	var nah: Dictionary = d.get("nah", {})
-	if bool(d.get("an", true)) and not fokus.is_empty() and not verhuellt:
+	var dr: Dictionary = d.get("dreh", {})
+	# Drehung: im Zug des Spielers sein Winkel, bei einer Handlung der gerechnete Blick (Teil 2)
+	var dreh_ziel := 0.0
+	if an:
+		dreh_ziel = dreh_spieler if fokus.is_empty() else dreh_auto
+	var ad := 1.0 - exp(-dt / maxf(float(dr.get("zeit_s", 0.5)), 0.001))
+	dreh_jetzt = rad_to_deg(lerp_angle(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel), ad))
+	if absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(0.2):
+		dreh_jetzt = dreh_ziel
+	_drehen_anwenden()
+	var ziel: Array = [spieler_z if an else 1.0, sc]
+	if an and not fokus.is_empty() and not verhuellt:
 		ziel = _fokus_ziel(nah, sc)
 	var hin := float(ziel[0]) > fokus_z
 	var tau: float = float(nah.get("hin_s", 0.35) if hin or not fokus.is_empty() else nah.get("zurueck_s", 0.6))
 	var a := 1.0 - exp(-dt / maxf(tau, 0.001))
 	fokus_z = lerpf(fokus_z, float(ziel[0]), a)
 	fokus_c = fokus_c.lerp(ziel[1], a)
-	if fokus.is_empty() and absf(fokus_z - 1.0) < 0.01:
-		fokus_z = 1.0
+	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.01 * float(ziel[0]):
+		fokus_z = float(ziel[0])
 		fokus_c = sc
+	if absf(fokus_z - 1.0) < 0.0001 and fokus_c.is_equal_approx(sc):
 		return
 	# Nahlinse: Größe base/z, Versatz so, dass fokus_c in der Mitte der Szene steht, im Ausschnitt der Grundstellung (Kulisse gedeckt)
 	var s := base_size / fokus_z
 	var off := fokus_c - (sc - base_off) / fokus_z
 	var asp := vs.x / vs.y
 	var spiel := Vector2((base_size - s) * asp, base_size - s) / 2.0
-	off = off.clamp(base_off - spiel, base_off + spiel)
+	off = off.clamp(base_off - spiel.abs(), base_off + spiel.abs()) if fokus_z >= 1.0 else base_off + (off - base_off).clamp(-spiel.abs(), spiel.abs())
 	var roh := [cam.size, cam.frustum_offset]
 	cam.size = cam.size / fokus_z
 	cam.frustum_offset = off + (cam.frustum_offset - base_off) / fokus_z
 	_fokus_roh = [roh[0], roh[1], cam.size, cam.frustum_offset]
 
 
+## Teil 2: Drehwinkel (Grad) um die Hochachse durch die Mitte der Arena; [dreh_spieler] stellt der Spieler in seinem Zug (zwei
+## Finger drehen und kneifen wie auf der Geländekarte, ein Finger wischt), [dreh_auto] rechnet _blick_waehlen bei jeder Handlung
+var dreh_spieler := 0.0
+var dreh_auto := 0.0
+var dreh_jetzt := 0.0
+var spieler_z := 1.0
+var _dreh_gesetzt := 0.0
+var _kulisse_gedreht := false
+
+
+## die Kamera um die Mitte der Arena gedreht (die Grundstellung aus _fit_camera ist ungedreht: Auge über (0, 0), Blick längs −z)
+func _drehen_anwenden() -> void:
+	var t0 := Transform3D(Basis(), Vector3(0, eye, 0))
+	var m := _ground(0, 0)
+	m.y = 0.0
+	var b := Basis(Vector3.UP, deg_to_rad(dreh_jetzt))
+	cam.transform = Transform3D(b, m + b * (t0.origin - m))
+	# die ferne Kulisse ist ein Bild für die ungedrehte Kamera: gedreht zeigt die Kamera die echten fernen Bäume
+	var gedreht := absf(dreh_jetzt) > 0.01
+	if gedreht != _kulisse_gedreht and _kulisse != null and not _kulisse_laeuft:
+		_kulisse_gedreht = gedreht
+		_kulisse.visible = not gedreht
+		for f: MeshInstance3D in _fernen:
+			f.visible = gedreht
+		if gedreht:
+			cam.cull_mask |= KULISSE_EBENE
+		else:
+			cam.cull_mask &= ~KULISSE_EBENE
+
+
+## Kamera im Grundriss der Ebene beim Winkel [w] (Grad)
+func _kamera_auf_ebene(w: float) -> Vector2:
+	var m := _ground(0, 0)
+	m.y = 0.0
+	var b := Basis(Vector3.UP, deg_to_rad(w))
+	return _arena(m + b * (Vector3(0, 0, 0) - m))
+
+
+## Teil 2 (b): der Winkel, aus dem die Figuren [ids] frei zu sehen sind (kampfblick.gd auf der Ebene), nahe beim Winkel des Spielers
+func _blick_waehlen(ids: Array) -> float:
+	var d: Dictionary = kamera_daten().get("dreh", {})
+	if mars == null or not mars._ebene_an():
+		return dreh_spieler
+	var e: Variant = mars._ebene()
+	var ziele: Array = []
+	var andere: Array = []
+	for f: Variant in mars.fighters():
+		if not f.standing() or not mars.arena_punkte.has(f.id):
+			continue
+		var p: Vector2 = mars.arena_punkte[f.id]
+		if ids.has(f.id):
+			ziele.append(p)
+		else:
+			andere.append([p, float(d.get("figur_radius_m", 0.45))])
+	if ziele.is_empty():
+		return dreh_spieler
+	var kand: Array = []
+	var mx: float = float(d.get("auto_max_grad", 60.0))
+	var st: float = maxf(float(d.get("auto_schritt_grad", 15.0)), 1.0)
+	var w := -mx
+	while w <= mx + 0.001:
+		kand.append(dreh_spieler + w)
+		w += st
+	return Kampfblick.waehle(kand, _kamera_auf_ebene, ziele, andere, e.hindernisse, float(d.get("hindernis_hoehe_m", 1.0)), dreh_spieler)
+
+
+## Teil 2 (a): Bedienung im Zug des Spielers (kampf_ui.gd): drehen um [grad], kneifen mit [faktor] (> 1 = Finger auseinander = näher)
+func spieler_dran() -> bool:
+	return not busy and not playing and beats.is_empty() and not verhuellt and not ring_open
+
+
+func kamera_drehen(grad: float) -> void:
+	dreh_spieler = wrapf(dreh_spieler + grad, -180.0, 180.0)
+
+
+func kamera_kneifen(faktor: float) -> void:
+	var sp: Dictionary = kamera_daten().get("spieler", {})
+	spieler_z = clampf(spieler_z * faktor, float(sp.get("zoom_min", 0.8)), float(sp.get("zoom_max", 2.0)))
+
+
+## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
+func kamera_ruht() -> bool:
+	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, spieler_z if bool(kamera_daten().get("an", true)) else 1.0)
+
+
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).
 func _near_of(q: Vector3) -> Vector2:
-	var rel := q - cam.position
+	var rel := cam.transform.affine_inverse() * q     # Kampfkamera Teil 2: im Maß der Kamera, auch wenn sie gedreht ist
 	return Vector2(rel.x, rel.y) * cam.near / maxf(-rel.z, 0.01)
 
 
@@ -1444,7 +1546,7 @@ static func _soft(x: float) -> float:
 ## macht jede Kapsel so viel dicker (Planung: das Ziel bewegt sich noch, getroffen oder abwehrend)
 func verdeckt_von(q: Vector3, kapseln: Array, rand := 0.0) -> bool:
 	var sq: Vector2 = screen_of(q)
-	var dq: float = cam.position.z - q.z
+	var dq: float = _tiefe(q)
 	var px: float = get_viewport().get_visible_rect().size.x / 412.0
 	for c: Array in kapseln:
 		var a: Vector3 = c[0]
@@ -1455,7 +1557,7 @@ func verdeckt_von(q: Vector3, kapseln: Array, rand := 0.0) -> bool:
 		var t := clampf((k - sa).length() / maxf((sb - sa).length(), 0.001), 0.0, 1.0)
 		var e: Vector3 = a.lerp(b, t)
 		var rp: float = (float(c[2]) + rand) / maxf(m_per_dp(e), 0.0001) * px
-		if sq.distance_to(k) < rp and dq > cam.position.z - e.z + float(c[2]):
+		if sq.distance_to(k) < rp and dq > _tiefe(e) + float(c[2]):
 			return true
 	return false
 
@@ -1463,7 +1565,12 @@ func verdeckt_von(q: Vector3, kapseln: Array, rand := 0.0) -> bool:
 ## Meter je dp an der Stelle [q] ohne Zoom (für das Zittern des Getroffenen).
 func m_per_dp(q: Vector3) -> float:
 	var vs := get_viewport().get_visible_rect().size
-	return (vs.x / 412.0) * maxf(cam.position.z - q.z, 0.1) / f_px
+	return (vs.x / 412.0) * maxf(_tiefe(q), 0.1) / f_px
+
+
+## Tiefe von [q] (Welt) vor der Kamera, längs ihrer Blickrichtung (Kampfkamera Teil 2: auch gedreht)
+func _tiefe(q: Vector3) -> float:
+	return -(cam.transform.affine_inverse() * q).z
 
 
 ## Where (a, b) lies: a metres along the fight towards the foes, b across to the right (FightCamera.ground).

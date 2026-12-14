@@ -100,6 +100,7 @@ tritte_560
 blende_594
 tipp_heran
 tipp_platz_3d
+kampfkamera_geste
 eingebung_840
 ring_785
 bericht_1031

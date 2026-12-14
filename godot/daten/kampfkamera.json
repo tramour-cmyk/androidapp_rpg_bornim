@@ -9,5 +9,19 @@
     "hin_s": 0.3,
     "zurueck_s": 0.35,
     "mitte_hoch": 0.0
+  },
+  "dreh": {
+    "_erklaerung": "Teil 2 (Chef 14.12., 16:20): Drehung um die Mitte der Arena. zeit_s Zeitkonstante; bei Handlungen sucht die Kamera im Bereich ±auto_max_grad um den Winkel des Spielers in Schritten von auto_schritt_grad einen Blick, in dem keine andere Figur (Kreis figur_radius_m) und kein Hindernis ab hindernis_hoehe_m die Sicht auf Handelnden und Ziel verdeckt; Wischen mit einem Finger dreht grad_je_dp Grad je dp.",
+    "zeit_s": 0.45,
+    "auto_max_grad": 45,
+    "auto_schritt_grad": 15,
+    "figur_radius_m": 0.45,
+    "hindernis_hoehe_m": 1.0,
+    "grad_je_dp": 0.4
+  },
+  "spieler": {
+    "_erklaerung": "Teil 2: Kneifen mit zwei Fingern im Zug des Spielers, Zoom über der Grundstellung (unter 1 = weiter weg).",
+    "zoom_min": 0.8,
+    "zoom_max": 2.0
   }
 }

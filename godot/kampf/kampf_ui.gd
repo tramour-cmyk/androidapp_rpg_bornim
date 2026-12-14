@@ -289,7 +289,87 @@ func _pressed(ev) -> bool:
 	return (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventScreenTouch and ev.pressed)
 
 
+## Kampfkamera Teil 2 (Thread Martin, Chef 14.12., 16:20/16:21: „wenn der Held am Zug ist, dass der Spieler selber die Kamera frei
+## drehen kann, wie auf der Geländekarte … soll ja meine Berührung des Bildschirms nichts dafür sorgen, dass ich irgendwelche Wege
+## auswähle“): zwei Finger drehen und kneifen wie auf der Geländekarte (steuerung.gd), ein Finger wischt waagerecht zum Drehen; am Rechner
+## Mausrad und rechte Taste. Sobald ein zweiter Finger liegt oder der Finger weiter als ein Tipp wandert, ist es kein Tipp mehr: bis alle
+## Finger los sind, geht nichts an die Wahl (kein Weg, kein Ziel, kein Hinweis).
+var _finger := {}
+var _geste := false
+var _wisch_x := 0.0
+var _kneif_d := 0.0
+var _kneif_w := 0.0
+
+func _kamera_geste(ev) -> bool:
+	if kampfort == null or not kampfort.has_method("kamera_drehen"):
+		return false
+	var d: Dictionary = kampfort.kamera_daten().get("dreh", {})
+	if ev is InputEventMouseButton and ev.device != InputEvent.DEVICE_ID_EMULATION:
+		var mb := ev as InputEventMouseButton
+		if mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			if mb.pressed and kampfort.spieler_dran():
+				kampfort.kamera_kneifen(1.1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.1)
+			return true
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			return true
+	if ev is InputEventMouseMotion and (ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_RIGHT != 0:
+		if kampfort.spieler_dran():
+			kampfort.kamera_drehen(-(ev as InputEventMouseMotion).relative.x / dp * float(d.get("grad_je_dp", 0.4)))
+		return true
+	if ev is InputEventScreenTouch:
+		var t := ev as InputEventScreenTouch
+		if t.pressed:
+			_finger[t.index] = t.position
+			if _finger.size() >= 2:
+				_geste_an()
+				var ks := _finger.keys()
+				_kneif_d = (_finger[ks[0]] as Vector2).distance_to(_finger[ks[1]])
+				_kneif_w = ((_finger[ks[1]] as Vector2) - (_finger[ks[0]] as Vector2)).angle()
+			else:
+				_wisch_x = t.position.x
+		else:
+			_finger.erase(t.index)
+			if _geste:
+				if _finger.is_empty():
+					_geste = false
+				return true     # das Loslassen nach einer Geste ist kein Tipp
+		return _geste
+	if ev is InputEventScreenDrag:
+		var g := ev as InputEventScreenDrag
+		var vorher: Vector2 = _finger.get(g.index, g.position)
+		_finger[g.index] = g.position
+		if _finger.size() >= 2:
+			_geste_an()
+			var ks := _finger.keys()
+			var a: Vector2 = _finger[ks[0]]
+			var b: Vector2 = _finger[ks[1]]
+			var dd := a.distance_to(b)
+			var ww := (b - a).angle()
+			if kampfort.spieler_dran() and _kneif_d > 1.0:
+				kampfort.kamera_kneifen(dd / _kneif_d)
+				kampfort.kamera_drehen(rad_to_deg(angle_difference(_kneif_w, ww)))
+			_kneif_d = dd
+			_kneif_w = ww
+			return true
+		if not _geste and kerbe != null and absf(g.position.x - _wisch_x) > kerbe.TIPP_DP * dp:
+			_geste_an()     # ein Finger wandert waagerecht weiter als ein Tipp: Wischen
+		if _geste:
+			if kampfort.spieler_dran():
+				kampfort.kamera_drehen(-(g.position.x - vorher.x) / dp * float(d.get("grad_je_dp", 0.4)))
+			return true
+	return false
+
+
+func _geste_an() -> void:
+	_geste = true
+	druck_t0 = 0
+	if kerbe != null:
+		kerbe.druck_t0 = 0
+
+
 func _scene_input(ev) -> void:
+	if _kamera_geste(ev):
+		return
 	if (ev is InputEventScreenTouch or ev is InputEventMouseButton) and ev.device != InputEvent.DEVICE_ID_EMULATION and not ev.pressed:
 		druck_t0 = 0     # 536: losgelassen vor der halben Sekunde: kein Hinweis
 		if kerbe != null:

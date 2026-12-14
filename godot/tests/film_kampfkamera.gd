@@ -1,6 +1,7 @@
 # Kampfkamera nah und weit (Thread Martin, Chef 14.12., 13:50), Film zur Vorlage (kein Test): Probekampf Held gegen Wölfe am Kampfort
 # PLATZ (Standard felsen). Erst weit (Spielerzug), Tipp auf einen Wolf, zweiter Tipp: der Held greift an (Kamera nah), die Wölfe beißen
-# (nah), dann ist der Spieler wieder dran (weit). Druckt KK-Zeilen (Zoom der Nahlinse je halbe Sekunde) und SCHNITT-Zeilen.
+# (nah), dann ist der Spieler wieder dran (weit). Teil 2: vorher dreht der Spieler mit einem Finger und kneift mit zwei (DREHEN=0 ohne);
+# bei Handlungen dreht die Kamera selbst auf einen freien Blick. Druckt KK-Zeilen (Zoom der Nahlinse je halbe Sekunde) und SCHNITT-Zeilen.
 # Aufruf im Ordner godot wie film_draufsicht_6.gd (--resolution 540x1170 --fixed-fps 30 --write-movie x.avi -s res://tests/film_kampfkamera.gd)
 extends SceneTree
 
@@ -110,6 +111,58 @@ func _lauf() -> void:
 	await _warte(int(1.0 * FPS))
 	var kb = kf.ui.kerbe
 	var m = kf.mars
+	# Teil 2: im Zug des Spielers dreht ein Finger die Kamera (wischen), zwei Finger kneifen; Spur als Kreise
+	if OS.get_environment("DREHEN") != "0":
+		var st: Vector2 = kf.scene_rect().get_center()
+		var tw := InputEventScreenTouch.new()
+		tw.position = st
+		tw.pressed = true
+		root.push_input(tw, true)
+		var a := st
+		for k in 45:
+			var b: Vector2 = st + Vector2(-140.0 * sin(PI * k / 44.0), 0)
+			var dg := InputEventScreenDrag.new()
+			dg.position = b
+			dg.relative = b - a
+			root.push_input(dg, true)
+			a = b
+			if k % 3 == 0:
+				kreise.append([b, n])
+			await _warte(1)
+		var t2: InputEventScreenTouch = tw.duplicate()
+		t2.position = a
+		t2.pressed = false
+		root.push_input(t2, true)
+		print("KKFILM gewischt bis %.1f s, Winkel %.1f" % [n / FPS, kf.dreh_spieler])
+		await _warte(int(0.5 * FPS))
+		var f0 := st + Vector2(-110, 0)
+		var f1 := st + Vector2(110, 0)
+		for i in 2:
+			var t := InputEventScreenTouch.new()
+			t.index = i
+			t.position = [f0, f1][i]
+			t.pressed = true
+			root.push_input(t, true)
+		for k in 20:
+			var r := 110.0 - 3.0 * (k + 1)
+			for i in 2:
+				var dg := InputEventScreenDrag.new()
+				dg.index = i
+				dg.position = st + Vector2(r * (1 if i == 1 else -1), 0).rotated(deg_to_rad(-2.0 * (k + 1)))
+				root.push_input(dg, true)
+				if k % 4 == 0:
+					kreise.append([dg.position, n])
+			await _warte(1)
+		for i in 2:
+			var t := InputEventScreenTouch.new()
+			t.index = i
+			t.position = st
+			t.pressed = false
+			root.push_input(t, true)
+		print("KKFILM gekniffen bis %.1f s, Zoom %.2f, Winkel %.1f" % [n / FPS, kf.spieler_z, kf.dreh_spieler])
+		while not kf.kamera_ruht():
+			await _warte(1)
+		await _warte(int(0.6 * FPS))
 	for zug in int(OS.get_environment("ZUEGE") if OS.get_environment("ZUEGE") != "" else "2"):
 		var woelfe: Array = m.gk.gegner().filter(func(x) -> bool: return x.standing())
 		if woelfe.is_empty():
@@ -124,7 +177,7 @@ func _lauf() -> void:
 		for i in int(40 * FPS):
 			await _warte(1)
 			if i % 15 == 0:
-				print("KK %.1f s Zoom %.2f Fokus %s busy %s" % [n / FPS, kf.fokus_z, kf.fokus, kf.busy])
+				print("KK %.1f s Zoom %.2f Winkel %.1f Fokus %s busy %s" % [n / FPS, kf.fokus_z, kf.dreh_jetzt, kf.fokus, kf.busy])
 			if not kf.busy and not kf.playing and kf.beats.is_empty() and kb.waehlender() != null:
 				break
 		f = kb.waehlender()
@@ -132,7 +185,7 @@ func _lauf() -> void:
 		for i in int(2.0 * FPS):
 			await _warte(1)
 			if i % 15 == 0:
-				print("KK %.1f s Zoom %.2f Fokus %s busy %s" % [n / FPS, kf.fokus_z, kf.fokus, kf.busy])
+				print("KK %.1f s Zoom %.2f Winkel %.1f Fokus %s busy %s" % [n / FPS, kf.fokus_z, kf.dreh_jetzt, kf.fokus, kf.busy])
 		if f == null:
 			break
 	print("SCHNITT Ende %.1f" % (n / FPS))

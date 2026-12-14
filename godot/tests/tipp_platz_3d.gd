@@ -7,7 +7,7 @@
 # für 16:9; ohne Gegenprobe, vor der Begrenzung in vorschau.gd _kosten belegt rot); (5) in der Draufsicht bleibt ein Platz 0,9 m neben Held und Gegner ein Platz; (4) Gegner eng beieinander (Chef 14.12., 14:18): ein Tipp auf die Mitte eines Gegners und neben sie (halbe Größe, weg vom Nachbarn) wählt genau ihn, im Bild und
 # in der Draufsicht (drei Wölfe auf 0,5 m zusammengerückt). Gegenprobe TIPP3D_GEGENPROBE=1: (1) rechnet mit dem Kamerastrahl wie
 # vorher, (2) und (3) tippen mit Draufsicht-Abbildung, (4) nimmt den ersten getroffenen der Liste wie vorher; alle müssen rot sein. Zeilen „TIPP3D …“, Exit 1 bei Fehler.
-# Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/tipp_platz_3d.gd  (SEED=7)
+# Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/tipp_platz_3d.gd  (SEED=7; TIPP3D_DREH=<Grad> mit gedrehter Kampfkamera)
 extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const FPS := 30.0
@@ -56,7 +56,7 @@ func _strahl(p: Vector2) -> Vector2:
 
 func _bis_wahl() -> Variant:
 	var K: Variant = kf.ui.kerbe
-	while n < int(FPS) * 120 and (kf.verhuellt or kf.busy or kf.playing or not kf.beats.is_empty() or K.waehlender() == null or kf.ring_open or kf.get("fokus_z") != null and kf.fokus_z != 1.0):     # Kampfkamera: erst tippen, wenn sie weit steht
+	while n < int(FPS) * 120 and (kf.verhuellt or kf.busy or kf.playing or not kf.beats.is_empty() or K.waehlender() == null or kf.ring_open or not kf.kamera_ruht()):     # Kampfkamera: erst tippen, wenn sie steht (weit, im Winkel des Spielers)
 		if kf.ring_open:
 			kf._answer_ring(preload("res://regeln/mars.gd").GOOD)
 		await _warte(1)
@@ -79,6 +79,8 @@ func _lauf() -> void:
 	for i in 4:
 		await process_frame
 	kf = p.fight
+	if OS.get_environment("TIPP3D_DREH") != "":     # Kampfkamera Teil 2: dasselbe bei gedrehter Kamera (Winkel des Spielers in Grad)
+		kf.dreh_spieler = float(OS.get_environment("TIPP3D_DREH"))
 	kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / FPS)
 	var f: Variant = await _bis_wahl()
 	if f == null:
