@@ -1392,7 +1392,7 @@ func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
 	var mn := Vector2(INF, INF)
 	var mx := Vector2(-INF, -INF)
 	for id: Variant in fokus:
-		var fig = figures.get(id)
+		var fig: Figur = figures.get(id)
 		if fig == null or not fig.visible:
 			continue
 		var qs: Array = [_near_of(fig.position), _near_of(fig.head())]
