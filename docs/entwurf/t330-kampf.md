@@ -39,3 +39,7 @@ Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ je Ze
 - 330.12: probe=KOBOLDS kerben kampfort=lichtung
 - 330.13: probe=LEECHES kerben kampfort=teich
 - 330.14: probe=WOLVES kerben kampfort=lichtung zeit=tag
+
+## Ergebnis
+
+Chef 15.12., 21:14 (Wortlaut): „Außerdem gab es jetzt im Wald gegen Level 1 Gegner doch die Möglichkeit, Schnellkampf zu wählen. Also war jetzt doch da. 2-mal sogar.“ → 330.1 Wahl ✓, Rutsch bis zum Ende offen. (Vorher 20:12 ✗ über Lage 330.1: Lage setzte stufe statt pstufe, berichtigt.)
