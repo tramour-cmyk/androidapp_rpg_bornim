@@ -26,6 +26,8 @@ daten/*
 !daten/kampfkamera.json
 # Leuchtfunke Welt und Kampfort (Chef 14.12., 10:28), Zahlen
 !daten/funke.json
+# Nachtlicht im Dorf: Laternen, Fenster, Bodenschein (Chef 15.12., 21:50 „102“), Zahlen
+!daten/nachtlicht.json
 # W3/W4 Wetter und Spuren (Quelle 10.12.), Zahlen
 !daten/wetter.json
 # Relief der Kaufmodelle (Ludwig 10.12.), Zuordnung und Zahlen; die Bilder daten/relief/ sind Bau
