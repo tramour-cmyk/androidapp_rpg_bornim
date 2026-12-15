@@ -1,0 +1,9 @@
+# 83 · Kleidung, die auf unseren Helden passt · Aachen · 15.12., 16:40
+
+Chef 15.12., 16:32: „noch weitere Oberteile, Unterteile oder sonst was zum Anziehen finden … die am besten auch noch passen auf unsere Modelle“; 16:33: „suche auch mal nochmal … in unserem eigenen Kaufrepo“.
+
+- Kettenhemd und Robe für unseren gekauften Körper (Quaternius Regular) gibt es nicht: nicht im Kaufrepo (alle 55 Anhänge gelesen), nicht bei Quaternius, kein anderer Hersteller gefunden. Fremde Kettenhemden sind für andere Körper gemacht.
+- Ungenutzt im Kaufrepo, für genau unseren Körper gemacht (CC0, bezahlt): Adel-Tracht (Wams, Mieder, Ärmel, Hose, Stiefel, zwei Schulterstücke) und je Tracht zwei weitere Farbfassungen (alle 6 Trachten). Magier-Tracht ebenfalls da, am 28.10. abgelehnt.
+- Bild: Ausschnitte aus dem Herstellerbild (Preview.jpg im Paket), nicht unser Spiel: 1 Adel Mann, 2 Adel Frau, 3 Magier, 4 Gesamtbild.
+- Achtung: Quaternius hat das Paket am 11.12.2026 (v3.0) auf einen neuen Körper umgestellt; unsere Fassung vom 27.10. nicht aktualisieren.
+- Bericht mit Tabelle und Rat: /mnt/project-files/aachen/bericht.md
