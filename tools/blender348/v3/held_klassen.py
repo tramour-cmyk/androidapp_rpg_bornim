@@ -1203,7 +1203,8 @@ SCHRANK_TEILE = {   # Kennung -> (Kauftracht oder Tracht unseres Baus, Netzname 
     'ROBE': ('ROBE', (), 'CHEST'),
 }
 # Aachen 15.12.: Farbfassungen des Herstellers (2, 3) als eigene Teile <Kennung>_F<n>, Adel und Magier dunkel umgefaerbt; Zahlen in
-# schrank_farben.json. Godot waehlt die Fassung nach der Seltenheit des Stuecks (held.json seltenheiten „kleid“, heldfigur.gd kleide)
+# schrank_farben.json. Nur fuer Vielfalt je Gegenstand (Feld „teil“ der Gegenstandsliste), nicht fuer Seltenheit (455.2, 458.3:
+# Seltenheit ueber Material und Zeichen, ab episch Effekt; Sokrates 15.12., 17:58)
 SCHRANK_FARBEN = json.load(open(os.path.join(HIER, 'schrank_farben.json')))
 TEIL_FARBE = {k: 1 for k in SCHRANK_FARBEN['dunkel']}   # Kennung -> Farbfassung (umgefaerbt)
 for _k, _ns in SCHRANK_FARBEN['varianten'].items():
@@ -1216,7 +1217,7 @@ for _w in (os.environ.get('Q', ''), os.environ.get('KAUF', '')):
             if _f.startswith('T_') and _f.endswith('_BaseColor.png'): FARB_BILDER.setdefault(_f, os.path.join(_wo, _f))
 
 
-def umfaerben(px):
+def umfaerben(px, n=1):
     # px: H x W x 4 (0-1); Farbe nehmen, dunkler, leicht kalt; Gold bleibt (schrank_farben.json umfaerben)
     u = SCHRANK_FARBEN['umfaerben']
     c = px[..., :3]; mx = c.max(-1); mn = c.min(-1); d = mx - mn + 1e-6
@@ -1224,7 +1225,8 @@ def umfaerben(px):
     h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
     gold = (h > u['gold_ton'][0]) & (h < u['gold_ton'][1]) & (d / (mx + 1e-6) > u['gold_satt']) & (mx > u['gold_hell'])
     l = (0.2126 * r + 0.7152 * g + 0.0722 * b)[..., None]
-    neu = (l + (c - l) * u['farbe']) * u['hell'] * np.array(u['kalt'], dtype=np.float32)
+    hell = u.get('hell_je_fassung', {}).get(str(n), u['hell'])
+    neu = (l + (c - l) * u['farbe']) * hell * np.array(u['kalt'], dtype=np.float32)
     px[..., :3] = np.where(gold[..., None], c, np.clip(neu, 0, 1))
     return px
 
@@ -1243,7 +1245,7 @@ def farbfassung(o, tracht, n):
             fk = 1024 / max(im.size); im.scale(max(1, int(im.size[0] * fk)), max(1, int(im.size[1] * fk)))
         W, H = im.size
         px = np.empty(W * H * 4, dtype=np.float32); im.pixels.foreach_get(px)
-        zurueck_ins_bild(im, umfaerben(px.reshape(H, W, 4)))
+        zurueck_ins_bild(im, umfaerben(px.reshape(H, W, 4), n))
         tn.image = im
         print('FARBFASSUNG', o.name, datei)
 

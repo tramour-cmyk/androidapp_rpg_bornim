@@ -1,11 +1,88 @@
 {
- "_info": "Farbfassungen der Kauftrachten im Kleiderschrank des Helden (held_klassen.py SCHRANK_FARBEN; Chef 15.12., 17:16 „86 und 87 ja“, Thread Aachen). varianten: Kennung -> Farbfassungen des Herstellers (Textures/<Tracht>/T_<Tracht>_<n>_BaseColor.png; 1 = T_<Tracht>_BaseColor), je n>1 ein Teil <Kennung>_F<n>; dunkel: diese Kennungen in Fassung 1 dunkel umgefärbt. Umfärben: Farbe auf „farbe“, Helligkeit mal „hell“, Ton mal „kalt“; Gold (Farbton gold_ton, Sättigung ab gold_satt, Helligkeit ab gold_hell) bleibt (Signatur: nur Gold glänzt).",
- "umfaerben": {"farbe": 0.45, "hell": 0.55, "kalt": [1.0, 0.97, 1.05], "gold_ton": [36, 58], "gold_satt": 0.45, "gold_hell": 0.55},
- "varianten": {
-  "PEASANT_BODY": [2, 3], "PEASANT_ARMS": [2, 3], "PEASANT_LEGS": [2, 3],
-  "RANGER_HOOD": [2, 3], "RANGER_BODY": [2, 3], "RANGER_ARMS": [2, 3], "RANGER_LEGS": [2, 3],
-  "NOBLE_BODY": [2, 3], "NOBLE_ARMS": [2, 3], "NOBLE_LEGS": [2, 3], "NOBLE_LION": [2, 3],
-  "WIZARD_BODY": [2, 3], "WIZARD_ARMS": [2, 3], "WIZARD_LEGS": [2, 3]
+ "_info": "Farbfassungen der Kauftrachten im Kleiderschrank des Helden (held_klassen.py SCHRANK_FARBEN; Chef 15.12., 17:16 „86 und 87 ja“, Thread Aachen). varianten: Kennung -> Farbfassungen des Herstellers (Textures/<Tracht>/T_<Tracht>_<n>_BaseColor.png; 1 = T_<Tracht>_BaseColor), je n>1 ein Teil <Kennung>_F<n>; dunkel: diese Kennungen in Fassung 1 dunkel umgefärbt. Umfärben: Farbe auf „farbe“, Helligkeit mal „hell“, Ton mal „kalt“; Gold (Farbton gold_ton, Sättigung ab gold_satt, Helligkeit ab gold_hell) bleibt (Signatur: nur Gold glänzt). hell_je_fassung: Helligkeit je Farbfassung statt „hell“ (Fassung 2 ist beim Hersteller schon dunkel; Sokrates 15.12., 17:47 „Farbe 2 heller“).",
+ "umfaerben": {
+  "farbe": 0.45,
+  "hell": 0.55,
+  "kalt": [
+   1.0,
+   0.97,
+   1.05
+  ],
+  "gold_ton": [
+   36,
+   58
+  ],
+  "gold_satt": 0.45,
+  "gold_hell": 0.55,
+  "hell_je_fassung": {
+   "2": 0.85
+  }
  },
- "dunkel": ["NOBLE_BODY", "NOBLE_ARMS", "NOBLE_LEGS", "NOBLE_LION", "WIZARD_BODY", "WIZARD_ARMS", "WIZARD_LEGS"]
+ "varianten": {
+  "PEASANT_BODY": [
+   2,
+   3
+  ],
+  "PEASANT_ARMS": [
+   2,
+   3
+  ],
+  "PEASANT_LEGS": [
+   2,
+   3
+  ],
+  "RANGER_HOOD": [
+   2,
+   3
+  ],
+  "RANGER_BODY": [
+   2,
+   3
+  ],
+  "RANGER_ARMS": [
+   2,
+   3
+  ],
+  "RANGER_LEGS": [
+   2,
+   3
+  ],
+  "NOBLE_BODY": [
+   2,
+   3
+  ],
+  "NOBLE_ARMS": [
+   2,
+   3
+  ],
+  "NOBLE_LEGS": [
+   2,
+   3
+  ],
+  "NOBLE_LION": [
+   2,
+   3
+  ],
+  "WIZARD_BODY": [
+   2,
+   3
+  ],
+  "WIZARD_ARMS": [
+   2,
+   3
+  ],
+  "WIZARD_LEGS": [
+   2,
+   3
+  ]
+ },
+ "dunkel": [
+  "NOBLE_BODY",
+  "NOBLE_ARMS",
+  "NOBLE_LEGS",
+  "NOBLE_LION",
+  "WIZARD_BODY",
+  "WIZARD_ARMS",
+  "WIZARD_LEGS"
+ ]
 }

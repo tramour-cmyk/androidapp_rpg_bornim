@@ -330,7 +330,7 @@
    "preis": 10,
    "netz": "Hemd (Peasant Body)",
    "teil": [
-    "PEASANT_BODY"
+    "PEASANT_BODY_F2"
    ],
    "material": "Stoff",
    "zeichen": "Farbe",
@@ -359,7 +359,7 @@
    "preis": 10,
    "netz": "Hemd (Peasant Body)",
    "teil": [
-    "PEASANT_BODY"
+    "PEASANT_BODY_F3"
    ],
    "material": "Stoff",
    "zeichen": "Farbe",
@@ -388,7 +388,7 @@
    "preis": 45,
    "netz": "Wams (Ranger Body)",
    "teil": [
-    "RANGER_BODY"
+    "RANGER_BODY_F3"
    ],
    "material": "Leder",
    "zeichen": "Nieten",
@@ -909,7 +909,7 @@
    "preis": 20,
    "netz": "Hose mit Stiefel (Ranger Legs, Feet_Boots)",
    "teil": [
-    "RANGER_LEGS"
+    "RANGER_LEGS_F2"
    ],
    "material": "Kette",
    "zeichen": "Farbe",
