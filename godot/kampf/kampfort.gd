@@ -1716,6 +1716,13 @@ func _spot_pos(f, spot: Vector2i) -> Vector3:
 
 
 ## 2188.4 Teil 2: Punkt der Ebene in der Welt und Blick der Ebene (Winkel, 0 = zum Gegner) als Drehung rotation.y der Figur
+## (7) Teil A: Hub eines Fliegers über einem niedrigen Hindernis, in m (ebene.gd flughub; die Ebene rechnet, das Bild zeigt nur)
+func flughub(fig: Node3D) -> float:
+	if mars == null or not mars._ebene_an() or fig.get("fighter") == null or fig.fighter.monster == null:
+		return 0.0
+	return float(mars._ebene().flughub(String(fig.fighter.id), _arena(fig.global_position)))
+
+
 func ebene_welt(p: Vector2) -> Vector3:
 	return _ground(p.x, p.y)
 

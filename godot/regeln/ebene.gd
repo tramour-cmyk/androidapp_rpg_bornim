@@ -158,7 +158,7 @@ func umkreis(f: Figur) -> float:
 func sperren(f: Figur, ohne := [], mit_figuren := true) -> Array:
 	var aus := []
 	for h: Dictionary in hindernisse:
-		if bool(h.get("weg", true)):
+		if bool(h.get("weg", true)) and not _ueberfliegt(f, h):
 			aus.append(h)
 	if mit_figuren:
 		for x: Figur in figuren:
@@ -369,7 +369,7 @@ func frei_fuer(f: Figur, k: Array, ohne := []) -> bool:
 		if Arena.kapsel_abstand(k, kapsel(x)) < -GLEICH:
 			return false
 	for h: Dictionary in hindernisse:
-		if bool(h.get("weg", true)) and _hindernis_abstand(k, h) < -GLEICH:
+		if bool(h.get("weg", true)) and not _ueberfliegt(f, h) and _hindernis_abstand(k, h) < -GLEICH:
 			return false
 	return true
 
@@ -1854,6 +1854,27 @@ func sichtflaeche(f: Figur, t: Figur) -> float:
 		if _auf_linie(f.p, t.p, h):
 			verdeckt = maxf(verdeckt, float(h.get("hoehe", 0.0)))
 	return breite * maxf(hoch - verdeckt, 0.0)
+
+
+## (7) Teil A (Chef 15.12., 07:25, Frage 47: Flieger kommen „über alles bis Hüfthöhe hinweg“, Hohes hält sie auf): [f] fliegt und
+## [h] ist niedriger als die Hüfte (halbe Höhe eines Menschen, hoehe_volk): es sperrt ihm weder Weg noch Platz
+func _ueberfliegt(f: Figur, h: Dictionary) -> bool:
+	return fliegt(f) and float(h.get("hoehe", 2.0)) < 0.5 * float(W()["hoehe_volk"]["Mensch"])
+
+
+## für das Bild: um wie viel m der Flieger [id] am Punkt [p] der Ebene steigt, damit er über dem Hindernis fliegt wie sonst über dem
+## Boden: über dem Hindernis dessen Höhe, davor und dahinter auf der Breite seines Umkreises ansteigend
+func flughub(id: String, p: Vector2) -> float:
+	var f := finde(id)
+	if not fliegt(f):
+		return 0.0
+	var rampe := umkreis(f)
+	var hub := 0.0
+	for h: Dictionary in hindernisse:
+		if _ueberfliegt(f, h):
+			var d: float = Weg.abstand(p, p, h) if h.has("vieleck") else maxf(p.distance_to(h["p"]) - float(h["r"]), 0.0)
+			hub = maxf(hub, float(h.get("hoehe", 2.0)) * clampf(1.0 - d / maxf(rampe, GLEICH), 0.0, 1.0))
+	return hub
 
 
 ## (7) Teil A: bis zu welcher Höhe ein Hindernis den Angriff von [f] auf [t] nicht stört. Flieger kommen über alles bis Hüfthöhe

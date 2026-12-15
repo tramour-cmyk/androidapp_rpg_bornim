@@ -1552,6 +1552,7 @@ func _versatz_frei(grund: String, lang: float, t0: float) -> float:
 # daneben (Hals 52° bei Ziel 35°). In Ruhe darum jedes Bild neu.
 func _process(_dt: float) -> void:
 	_shake()
+	_flughub()
 	if not paws.is_empty():
 		_paw_shadow_update()
 	_schritt_sync(_dt)
@@ -1751,6 +1752,19 @@ func _ruhebewegung() -> void:
 			klang.effekt("idle_wolf", pegel, 1.0, int(RUHE_LAUT[wahl][0]))
 
 
+var hub_off := Vector3.ZERO     # (7) Teil A: so weit ist das Modell eines Fliegers über einem niedrigen Hindernis angehoben
+
+
+## (7) Teil A (Chef 15.12., 07:25): der Flieger steigt über dem niedrigen Hindernis, damit er nicht darin steckt (ebene.gd flughub)
+func _flughub() -> void:
+	if model == null or kampfort == null or not kampfort.has_method("flughub"):
+		return
+	var off: Vector3 = global_transform.basis.inverse() * Vector3(0.0, float(kampfort.flughub(self)), 0.0)
+	if not off.is_equal_approx(hub_off):
+		model.position += off - hub_off
+		hub_off = off
+
+
 ## 249 (wie im alten MARS): der Getroffene zittert seitlich am Schirm, 4 dp, in 450 ms abklingend.
 func _shake() -> void:
 	var sway := _taumel()
@@ -1765,7 +1779,7 @@ func _shake() -> void:
 	taumel_off = inv * Vector3(sway, 0, 0)
 	if h <= 0.0:
 		hurt_at = -1.0
-		model.position = model_rest + taumel_off + stoss_off
+		model.position = model_rest + taumel_off + stoss_off + hub_off
 		return
 	# B302-Ü31 (aufschlag_2024: Kopf bewegt +0,13 s nach dem Aufschlag): das Zittern beginnt beim Treffer (Stelle ab hurt_at) und
 	# schlägt zuerst vom Angreifer weg; vorher lief es nach der Uhr, und begann es zum Angreifer hin, nahm 2071 die erste Halbwelle weg
@@ -1781,7 +1795,7 @@ func _shake() -> void:
 				v = -v
 			if v.dot(d) > 0.0:
 				v -= d * v.dot(d)
-	model.position = model_rest + inv * (v + Vector3(sway, 0, 0)) + stoss_off
+	model.position = model_rest + inv * (v + Vector3(sway, 0, 0)) + stoss_off + hub_off
 
 
 ## 1036 (alt BattleScreen: „stunned: the body sways, dazed“, sin(t / 380 ms) · 3,5 dp): wer betäubt ist, schwankt seitlich, weich
@@ -6482,7 +6496,7 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		abwehr(after_ms, art)
 	await get_tree().create_timer(after_ms / 1000.0).timeout
 	if hurt_at < 0.0:
-		model_rest = model.position - taumel_off     # 1036: ohne das Schwanken des Betäubten
+		model_rest = model.position - taumel_off - hub_off     # 1036: ohne das Schwanken des Betäubten
 	# 249: wie im alten MARS nur Zittern und Blut; das orange Aufleuchten wirkte als greller Scherenschnitt (Prüfer 26.10.)
 	hurt_at = kampfort.clock_ms
 	zittern_von = von
