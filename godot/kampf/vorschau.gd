@@ -537,37 +537,19 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 			_deckung_zeichen(Vector2(x + w + fs * 0.95, y - fs * 0.3), fs * 0.55, z[1])
 
 
-var deckung_art := 0     # Auswahl für den Chef (15.12., 09:05 „gibt es ein anderes Symbol“): 0 Fels, 1 halber Schild, 2 Mauerstück
-
-
-## das Deckungszeichen, Fuß bei [c], halbe Breite [r]: Felsbrocken auf dem Boden, halber Schild oder Mauerstück (deckung_art)
+## das Deckungszeichen (Chef 15.12., 09:28 „ich wähle Nummer 3, die Mauer“): ein Mauerstück, drei Lagen Steine im Verband, Fuß bei
+## [c], halbe Breite [r]
 func _deckung_zeichen(c: Vector2, r: float, col: Color) -> void:
 	var o: CanvasItem = ui.overlay
-	if deckung_art == 1:     # halber Schild: die linke Hälfte des Wehr-Zeichens
-		var hs := PackedVector2Array([c + Vector2(-r * 1.0, -r * 1.5), c + Vector2(r * 0.3, -r * 1.5), c + Vector2(r * 0.3, 0), c + Vector2(-r * 0.9, -r * 0.75)])
-		var zs := hs.duplicate()
-		zs.append(hs[0])
-		o.draw_polyline(zs, TUSCHE, 3.0 * ui.dp, true)
-		o.draw_colored_polygon(hs, col)
-		return
-	if deckung_art == 2:     # Mauerstück: drei Lagen Steine im Verband
-		var m0 := c + Vector2(-r * 1.1, -r * 1.35)
-		var gr := Vector2(r * 2.2, r * 1.35)
-		o.draw_rect(Rect2(m0, gr).grow(1.2 * ui.dp), TUSCHE)
-		o.draw_rect(Rect2(m0, gr), col)
-		for i: int in [1, 2]:
-			o.draw_line(m0 + Vector2(0, gr.y * i / 3.0), m0 + Vector2(gr.x, gr.y * i / 3.0), TUSCHE, 1.2 * ui.dp)
-		for fuge: Array in [[0, 0.5], [1, 0.25], [1, 0.75], [2, 0.5]]:
-			var fx: float = m0.x + gr.x * float(fuge[1])
-			o.draw_line(Vector2(fx, m0.y + gr.y * int(fuge[0]) / 3.0), Vector2(fx, m0.y + gr.y * (int(fuge[0]) + 1) / 3.0), TUSCHE, 1.2 * ui.dp)
-		return
-	var fels := PackedVector2Array([c + Vector2(-r, 0), c + Vector2(-r * 0.8, -r * 0.75), c + Vector2(-r * 0.2, -r * 1.3),
-		c + Vector2(r * 0.55, -r * 1.05), c + Vector2(r, 0)])
-	var z := fels.duplicate()
-	z.append(fels[0])
-	o.draw_polyline(z, TUSCHE, 3.0 * ui.dp, true)
-	o.draw_colored_polygon(fels, col)
-	o.draw_line(c + Vector2(-r * 1.35, 0), c + Vector2(r * 1.35, 0), col, 1.4 * ui.dp, true)
+	var m0 := c + Vector2(-r * 1.1, -r * 1.35)
+	var gr := Vector2(r * 2.2, r * 1.35)
+	o.draw_rect(Rect2(m0, gr).grow(1.2 * ui.dp), TUSCHE)
+	o.draw_rect(Rect2(m0, gr), col)
+	for i: int in [1, 2]:
+		o.draw_line(m0 + Vector2(0, gr.y * i / 3.0), m0 + Vector2(gr.x, gr.y * i / 3.0), TUSCHE, 1.2 * ui.dp)
+	for fuge: Array in [[0, 0.5], [1, 0.25], [1, 0.75], [2, 0.5]]:
+		var fx: float = m0.x + gr.x * float(fuge[1])
+		o.draw_line(Vector2(fx, m0.y + gr.y * int(fuge[0]) / 3.0), Vector2(fx, m0.y + gr.y * (int(fuge[0]) + 1) / 3.0), TUSCHE, 1.2 * ui.dp)
 
 
 ## die Kerben des Zugs nach der Rechnung: [[Art, Zeichen], …] (Lösen und Weg geschlagen, freie Felder hohl, Tun, Vertiefen, Haltung)

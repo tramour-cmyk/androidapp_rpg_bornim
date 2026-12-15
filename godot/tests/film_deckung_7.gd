@@ -85,7 +85,6 @@ func _lauf() -> void:
 		kf.ui.tip_schliessen()
 		var gid := String(stellen.keys()[1])
 		var tun := OS.get_environment("TUN") if OS.get_environment("TUN") != "" else "waffe"
-		kb.vs.deckung_art = int(OS.get_environment("DECKZEICHEN"))
 		kb.vs.setzen(wer, kb.plan(wer, gid, tun), gid)
 		print("FILMDECKUNG Vorschau %s" % [kb.vs.r])
 		for i in 45:
