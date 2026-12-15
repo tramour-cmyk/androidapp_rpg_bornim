@@ -60,4 +60,4 @@ Chef 15.12., 21:44 („Build 330 · Ergebnis“, Wortlaut):
 - 330.13 ✓
 - 330.14 ✓
 
-Offen für 331: 330.1 mit der berichtigten Lage (pstufe=8): spielt Schnell den Kampf in einem Rutsch bis zum Siegschirm?
+Chef 15.12., 21:46 „101 ja“ (Frage 101 von Sokrates: Schnell spielt bis zum Siegschirm durch) = 330.1 ✓; aus 330 nichts offen.
