@@ -609,7 +609,16 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 	var je := int(Arena.w()["kerbe_weg_schritte"])
 	if hin is Vector2 and m._ebene_an():
 		var pfad: PackedVector2Array = m._ebene().pfad(f, hin)
-		if pfad.is_empty() and (hin as Vector2).distance_to(Arena.punkt(m, f)) > Arena.GLEICH:
+		var weit_weg: bool = (hin as Vector2).distance_to(Arena.punkt(m, f)) > Arena.GLEICH
+		var steckt := pfad.is_empty()
+		if not steckt and weit_weg:
+			# Build 329 (Chef 15.12., 10:09 „ich kann da nicht hinter die Wölfe klicken, dass ich da irgendwie einen Durchbruch kriegen
+			# kann“): der Weg der Wegsuche führte durch die Wölfe, an denen er steht; gegangen kam er keinen Schritt weit, und Befreien
+			# galt nur ohne jeden Weg. Kommt er den Weg ohne Kerbengrenze nicht ans Ziel, zählt er als versperrt
+			var alle := ceili(float(m._ebene().pfad_schritte(pfad)) / float(je) - Arena.GLEICH)
+			var gp0: Array = m._ebene().geh_probe(f, pfad, alle, je)
+			steckt = gp0[0] != Vector2.INF and (gp0[0] as Vector2).distance_to(pfad[pfad.size() - 1]) > Arena.GLEICH
+		if steckt and weit_weg:
 			# (5a) Befreien (Chef 14.12., 14:20): führt der Weg nur durch Feinde, bricht er durch, nach der Rechnung der Flucht
 			var bv: Dictionary = m.befreien_vorschau(f, hin)
 			if bool(bv["moeglich"]) and not bool(bv["frei"]):

@@ -51,6 +51,7 @@ func _initialize() -> void:
 	_kein_platz()
 	_befreien()
 	_befreien_angriff()
+	_befreien_offen()
 	Ebene.orte().erase(ORT)
 	print("DURCHBRUCH %s: %d gut, %d falsch" % ["gut" if fehler == 0 else "FALSCH", gut, fehler])
 	quit(0 if fehler == 0 else 1)
@@ -381,3 +382,28 @@ func _befreien_angriff() -> void:
 			if schlug == (zeigt != gegenprobe) and Arena.punkt(m, h).distance_to(hin) < EPS:
 				gleich += 1
 	ok("Befreien mit Angriff", da_n > 0 and gleich == da_n, "%d Mal am Platz; Hieb wie die Vorschau zeigt in %d Fällen, ohne Heranrücken" % [da_n, gleich])
+
+
+## Build 329 (Chef 15.12., 10:09 „ich kann da nicht hinter die Wölfe klicken, dass ich da irgendwie einen Durchbruch kriegen kann“):
+## nicht eingekreist, drei Wölfe auf einer Seite; die Wegsuche fand einen Umweg, auf dem er keinen Schritt weit kam, und es geschah nichts.
+## Hinter den Wölfen bietet die Vorschau jetzt den Durchbruch mit Chance; zur freien Seite geht er wie immer
+func _befreien_offen() -> void:
+	var held := Vector2(-2.0, 0.0)
+	var lage := {"hero": held}
+	var bl := {}
+	var w := {"g0": -PI / 4.0, "g1": 0.0, "g2": PI / 4.0}
+	for id: String in w:
+		lage[id] = held + Vector2.from_angle(w[id]) * 1.95
+		bl[id] = float(w[id]) + PI
+	var h := _figur("hero", Vector2i(Mars.FRONT, 0))
+	var m := _kampf([h], ["wolf", "wolf", "wolf"], lage, 7, bl)
+	m.gk.zug_beginnen(h)
+	var hinter := held + Vector2(4.5, 0.0)
+	var r: Dictionary = m.gk.rechnung(h, {"tun": Kerbe.WARTEN, "hin": hinter})
+	var frei_seite := held + Vector2(-2.5, 0.0)
+	var r2: Dictionary = m.gk.rechnung(h, {"tun": Kerbe.WARTEN, "hin": frei_seite})
+	var p2: PackedVector2Array = r2.get("pfad", PackedVector2Array())
+	ok("Befreien nicht eingekreist", bool(r.get("durchbruch", false)) and bool(r["reicht"]) and int(r.get("chance", 0)) > 0 and not (r.get("sperrer", []) as Array).is_empty() \
+			and not bool(r2.get("durchbruch", false)) and p2.size() > 0 and p2[p2.size() - 1].distance_to(frei_seite) < 0.01,
+		"hinter den Wölfen: Durchbruch %s, Chance %s, Sperrer %s, bestätigbar %s; zur freien Seite ohne Durchbruch bis ans Ziel %s" % [r.get("durchbruch", false),
+		r.get("chance", 0), r.get("sperrer", []), r["reicht"], p2.size() > 0 and p2[p2.size() - 1].distance_to(frei_seite) < 0.01])
