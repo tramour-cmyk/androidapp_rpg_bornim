@@ -625,12 +625,16 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 		# Robe (held-klassen.json „rock“: CHEST): unter dem eigenen Rock bleiben die eigenen Beine (sonst stechen fremde Hosen durch);
 		# ohne Rock zeigt auch das Startstueck (Hose) sein Teil, die Tracht hat keine Hose
 		var rock := String(tr.get("rock", ""))
+		# Aachen 15.12. (Chef 17:16 „86 und 87 ja“): Farbfassung des Teils nach der Seltenheit des Stuecks (held.json seltenheiten „kleid“,
+		# held_klassen.py SCHRANK_FARBEN); gibt es sie, zeigt auch ein eigenes Stueck das Schrankteil
+		var tl := teil_fassung(teil_von(b), String(st.get("rarity", "COMMON")), sch)
+		var fassung := tl != teil_von(b)
 		if p == "LEGS" and rock != "":
 			if bool(zeig.get(rock, false)): continue
-		elif b in eigen: continue
+		elif b in eigen and not fassung: continue
 		# 1569 (Chef 17.11., 16:12, t297.18: angelegter Umhang in der Welt nie zu sehen): ein fremdes Stueck ohne Schrankteil (Umhang,
 		# Mantel: „teil“ leer; oder Teil nicht gebaut) zeigt wie Stufe 1 das Teil der eigenen Tracht, statt den Platz leer zu lassen
-		var tl := teil_von(b).filter(func(t): return sch.has(t))
+		tl = tl.filter(func(t): return sch.has(t))
 		if tl.is_empty(): continue
 		zeig[p] = false
 		fremd += tl
@@ -679,6 +683,12 @@ static func kleide(m: Node3D, w: Dictionary, modell: String) -> Dictionary:
 				var bn := String(me.get_blend_shape_name(i))
 				if bn.begins_with("unter_"): x.set_blend_shape_value(i, 1.0 if fremd_platz.has(bn.substr(6)) else 0.0)
 	return {"kapuze": kap, "helm": helm} if helm != "" else {"kapuze": kap}
+
+# Aachen 15.12.: je Teil die Farbfassung der Seltenheit (Endung aus held.json seltenheiten „kleid“), wenn der Schrank sie hat
+static func teil_fassung(tl: Array, rarity: String, sch: Dictionary) -> Array:
+	var end := String((BrsHeld.daten().get("seltenheiten", {}) as Dictionary).get(rarity, {}).get("kleid", ""))
+	if end == "": return tl
+	return tl.map(func(t): return String(t) + end if sch.has(String(t) + end) else t)
 
 # 431h Stufe 2: Teile eines Stuecks (Grundform; Einzelstuecke ueber ihre Grundform); leer (Mantel, Umhang): kleide zeigt das Teil der
 # eigenen Tracht (1569)

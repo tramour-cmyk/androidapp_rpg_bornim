@@ -1188,12 +1188,66 @@ SCHRANK_TEILE = {   # Kennung -> (Kauftracht oder Tracht unseres Baus, Netzname 
     'KNIGHT_LEGS': ('{v}_Knight', ('_Legs', '_Feet'), 'LEGS'),
     'NOBLE_CROWN': ('{v}_Noble', ('_Head_Crown',), 'HEAD'),
     'NOBLE_GORGET': ('{v}_Noble', ('_Acc_Gorget',), 'CHEST'),
+    # Aachen 15.12. (Chef 17:16 „86 und 87 ja“): ungenutzte Kaufteile Adel und Magier (Magier als kurze Jacke, nicht als Robe)
+    'NOBLE_BODY': ('{v}_Noble', ('_Body',), 'CHEST'),   # Wams mit Guertel
+    'NOBLE_ARMS': ('{v}_Noble', ('_Arms',), 'ARMS'),    # Aermel mit Armschutz
+    'NOBLE_LEGS': ('{v}_Noble', ('_Legs', '_Feet'), 'LEGS'),
+    'NOBLE_LION': ('{v}_Noble', ('_Acc_Pauldron_Lion',), 'CHEST'),
+    'WIZARD_BODY': ('{v}_Wizard', ('_Body',), 'CHEST'),   # Jacke mit Guertel
+    'WIZARD_ARMS': ('{v}_Wizard', ('_Arms',), 'ARMS'),
+    'WIZARD_LEGS': ('{v}_Wizard', ('_Legs', '_Feet'), 'LEGS'),
     'KETTE': ('WACHE', (), 'CHEST'),
     # 1569 (Chef 17.11., 16:12, t297.18: angelegter Umhang in der Welt nie zu sehen): nur die Wachtracht hat einen Umhang (unsere
     # Kleidung, kauf_kleid.py); die Kauftrachten keinen. Ihr Umhang (Kleid_CLOAK: Umhang und Spange) haengt bei den anderen Trachten
     'UMHANG': ('WACHE', (), 'CLOAK'),
     'ROBE': ('ROBE', (), 'CHEST'),
 }
+# Aachen 15.12.: Farbfassungen des Herstellers (2, 3) als eigene Teile <Kennung>_F<n>, Adel und Magier dunkel umgefaerbt; Zahlen in
+# schrank_farben.json. Godot waehlt die Fassung nach der Seltenheit des Stuecks (held.json seltenheiten „kleid“, heldfigur.gd kleide)
+SCHRANK_FARBEN = json.load(open(os.path.join(HIER, 'schrank_farben.json')))
+TEIL_FARBE = {k: 1 for k in SCHRANK_FARBEN['dunkel']}   # Kennung -> Farbfassung (umgefaerbt)
+for _k, _ns in SCHRANK_FARBEN['varianten'].items():
+    for _n in _ns:
+        SCHRANK_TEILE['%s_F%d' % (_k, _n)] = SCHRANK_TEILE[_k]; TEIL_FARBE['%s_F%d' % (_k, _n)] = _n
+FARB_BILDER = {}
+for _w in (os.environ.get('Q', ''), os.environ.get('KAUF', '')):
+    for _wo, _, _fs in sorted(os.walk(_w)) if _w else []:
+        for _f in _fs:
+            if _f.startswith('T_') and _f.endswith('_BaseColor.png'): FARB_BILDER.setdefault(_f, os.path.join(_wo, _f))
+
+
+def umfaerben(px):
+    # px: H x W x 4 (0-1); Farbe nehmen, dunkler, leicht kalt; Gold bleibt (schrank_farben.json umfaerben)
+    u = SCHRANK_FARBEN['umfaerben']
+    c = px[..., :3]; mx = c.max(-1); mn = c.min(-1); d = mx - mn + 1e-6
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    gold = (h > u['gold_ton'][0]) & (h < u['gold_ton'][1]) & (d / (mx + 1e-6) > u['gold_satt']) & (mx > u['gold_hell'])
+    l = (0.2126 * r + 0.7152 * g + 0.0722 * b)[..., None]
+    neu = (l + (c - l) * u['farbe']) * u['hell'] * np.array(u['kalt'], dtype=np.float32)
+    px[..., :3] = np.where(gold[..., None], c, np.clip(neu, 0, 1))
+    return px
+
+
+def farbfassung(o, tracht, n):
+    # Bild der Tracht am Netz o durch Farbfassung n des Herstellers ersetzen und umfaerben (je Netz eine eigene Kopie)
+    datei = 'T_%s_BaseColor.png' % tracht if n == 1 else 'T_%s_%d_BaseColor.png' % (tracht, n)
+    if datei not in FARB_BILDER: print('FARBFASSUNG FEHLT', datei); return
+    for i, m in enumerate(o.data.materials):
+        tn0 = QT.basisbild(m)
+        if not tn0 or not tn0.image or ('T_%s' % tracht) not in tn0.image.name: continue
+        m2 = m.copy(); m2.name = '%s_F%d_%s' % (m.name, n, o.name); o.data.materials[i] = m2
+        tn = QT.basisbild(m2)
+        im = bpy.data.images.load(FARB_BILDER[datei]); im = im.copy(); im.name = '%s_F%d_%s' % (tracht, n, o.name)
+        if max(im.size) > 1024:
+            fk = 1024 / max(im.size); im.scale(max(1, int(im.size[0] * fk)), max(1, int(im.size[1] * fk)))
+        W, H = im.size
+        px = np.empty(W * H * 4, dtype=np.float32); im.pixels.foreach_get(px)
+        zurueck_ins_bild(im, umfaerben(px.reshape(H, W, 4)))
+        tn.image = im
+        print('FARBFASSUNG', o.name, datei)
+
+
 # Teile, die eine Tracht selbst traegt (dann zeigt sie ihr eigenes Teil, wie Stufe 1); dazu die Startstuecke ihrer Herkuenfte
 EIGEN_TEILE = {'WACHE': ['KETTE', 'UMHANG'], 'ROBE': ['ROBE'], 'KLOSTER': ['CLOTH_BODY', 'CLOTH_ARMS'],
                'WALD': ['RANGER_HOOD', 'RANGER_BODY', 'RANGER_ARMS', 'RANGER_LEGS'], 'BAUER': ['PEASANT_BODY', 'PEASANT_ARMS', 'PEASANT_LEGS']}
@@ -1303,6 +1357,7 @@ def schrank_datei(g):
             elif kenn.startswith('KNIGHT'): QT.toene(o, lambda n: n.startswith('MI_Knight'), QT.STAHL)
             if kenn == 'CLOTH_ARMS': entgruen(o)
             if kenn == 'CLOTH_BODY' and 'Body_Cloth' in o.name: sonne(o, arm)
+            if kenn in TEIL_FARBE: farbfassung(o, quelle.split('_', 1)[1], TEIL_FARBE[kenn])   # Aachen 15.12.
         namen = []
         for i, o in enumerate(ms):
             o.name = 'Teil_%s%s' % (kenn, '_%d' % i if len(ms) > 1 else ''); namen.append(o.name)

@@ -1194,12 +1194,12 @@
     "holy_symbol"
   ],
   "seltenheiten": {
-    "COMMON": {"name":{"de":"gewöhnlich","en":"common"},"affixe":0},
-    "UNCOMMON": {"name":{"de":"ungewöhnlich","en":"uncommon"},"affixe":1},
-    "RARE": {"name":{"de":"selten","en":"rare"},"affixe":2},
-    "VERY_RARE": {"name":{"de":"sehr selten","en":"very rare"},"affixe":3},
-    "EPIC": {"name":{"de":"episch","en":"epic"},"affixe":4},
-    "DIVINE": {"name":{"de":"göttlich","en":"divine"},"affixe":5}
+    "COMMON": {"name":{"de":"gewöhnlich","en":"common"},"affixe":0,"kleid":""},
+    "UNCOMMON": {"name":{"de":"ungewöhnlich","en":"uncommon"},"affixe":1,"kleid":"_F2"},
+    "RARE": {"name":{"de":"selten","en":"rare"},"affixe":2,"kleid":"_F3"},
+    "VERY_RARE": {"name":{"de":"sehr selten","en":"very rare"},"affixe":3,"kleid":"_F3"},
+    "EPIC": {"name":{"de":"episch","en":"epic"},"affixe":4,"kleid":"_F3"},
+    "DIVINE": {"name":{"de":"göttlich","en":"divine"},"affixe":5,"kleid":"_F3"}
   },
   "affixdaten": {
     "STR": {
