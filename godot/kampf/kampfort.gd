@@ -2442,6 +2442,11 @@ func _play_say(e: Dictionary) -> void:
 			figures[id].abwehr(lands, art, von, true, af != null and af.niedrig(), String(wd[1]) if wd.size() >= 2 else "", af.vorstoss_ab_ms if af != null else -1)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Abwehr, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
+		elif target == id and _missed(e) and across and e.cue != "EVADED" and _fehl_art(actor) == "Waffe" and figures[id].pariert(lands,
+				(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if figures.has(actor) else Vector3.INF):
+			# (10) Parade ohne Schild (Chef 11.12., 10:56; 14.12., 07:23): sagt die Regel „Waffe“, pariert er mit der Waffe (figur.gd pariert)
+			if OS.get_environment("SCHAU_FEHL") != "":
+				print("FEHLWURF %s -> %s: Parade, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across:
 			# 438 (Prüfer Film r2: Klinge durch Wolf 2 ohne Treffer): wer ausweicht, ist schon weg, wenn der Hieb ankommt
 			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands)
@@ -2864,6 +2869,12 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		get_tree().create_timer(wann).timeout.connect(func() -> void:
 			for n: String in namen:
 				TrefferFx.zeige(n, self, brust, hoehe, richt))
+	elif bool(e.get("ruestung", false)):     # (10) Rüstung fängt ab (Regel 22, Chef 15.12., 13:51): nur Funken an der Rüstung, kein Blut
+		var brust2: Vector3 = ui._aim_point(tf, richt) if fliegt(tf) else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6
+		var funken := TrefferFx.fuer_anlass("streifer")
+		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(funken, self, brust2, hoehe, richt))
+		if OS.get_environment("SCHAU_FEHL") != "":
+			print("RUESTUNG %s -> %s: ganz abgefangen" % [actor, target])
 	elif _missed(e) and _an_deckung(e):
 		if fx != "ARROW":     # (7) Teil A: der Pfeil steckt in der Deckung (kampf_ui.gd Pfeil); jeder andere Angriff schlägt dort Funken
 			var dp := _deckung_welt(e)
@@ -2873,6 +2884,12 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		var at: Vector3 = to_local(schild.global_position) if schild != null and schild.visible else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf)
 		at -= richt * 0.1     # vor dem Schild, auf der Seite des Angreifers
 		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, at, 1.8, -richt))
+	elif _missed(e) and e.cue != "EVADED" and _fehl_art(actor) == "Waffe" and not tf.parade_liste(Vector3.INF).is_empty():
+		# (10) Parade: Funken an der Waffe des Ziels (wie am Schild)
+		var wf := tf.model.find_child("Waffe", true, false) as Node3D if tf.model != null else null
+		var at2: Vector3 = to_local(wf.global_position) if wf != null and wf.visible else tf.position + Vector3.UP * hoehe * 0.6 - richt * ui._girth(tf)
+		at2 -= richt * 0.1
+		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, at2, 1.8, -richt))
 	elif _missed(e):
 		var ab: int = maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands
 		var halter := Node3D.new()

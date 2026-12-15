@@ -88,6 +88,8 @@
     "fertigkeit_im_schaden_je_punkt": 0.01,
     "ruestungsfertigkeit_im_abzug_je_punkt": 0.01,
     "abzug_deckel": 0.5,
+    "ruestung_faengt_ganz": true,
+    "_ruestung_faengt_ganz": "(10) Chef 15.12., 13:51 „67. Ich folge deinem Rat. Also A und der kritische Treffer schlägt zu.“; 13:52 „Rüstung fängt ab, wenn der Rüstungswert höher ist als der Schadenswert“: ist der Abzug höher als der Schaden, 0 Schaden (der Deckel gilt dann nicht), außer beim kritischen Treffer (docs/regeln/kampf-ebene-nachtraege.md 22)",
     "_abzug_deckel": "481.2 A (Chef 15.11., 12:44): Rüstung und Schild ziehen höchstens diesen Anteil eines Treffers ab, für Helden und Gegner",
     "glueckstreffer_anteil": 0.01,
     "kritisch_faktor": 1.5,

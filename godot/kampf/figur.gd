@@ -6405,6 +6405,63 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 	get_tree().create_timer(maxf(0.1, rest - 0.1)).timeout.connect(func() -> void: if String(anim.current_animation) == nm: _idle_wenn_frei())
 
 
+## (10) Parade ohne Schild (Chef 11.12., 10:56 „abwehren kann er mit Schild oder Waffen“; 14.12., 07:23 „Abwehrbegriffe ja“: Abwehr mit
+## der Waffe = Parade): die Bewegungen dazu, je nach Griff der Waffe aus den gekauften Sätzen (held_kampf.py P1_, P2_); leer, wenn
+## er keine hat (Schildträger: abwehr(); Bogen ist keine Parierwaffe, Chef 15.12., 13:49)
+func parade_liste(von: Vector3) -> Array:
+	if _ss() or anim == null:
+		return []
+	var main: String = _waffe_id()
+	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
+		return []
+	var zwei := Tragen.art_von(main) == "stab" or Tragen.gang_von(main, false) == "axt"
+	var liste: Array
+	if zwei:
+		liste = ["P2_ParryFront", "P2_Blocked"]
+		if von != Vector3.INF:
+			var ang := parade_winkel(global_transform.basis.z, von - global_position)
+			if ang > PARADE_SEITE:
+				liste = ["P2_ParryLeft", "P2_Blocked"]
+			elif ang < -PARADE_SEITE:
+				liste = ["P2_ParryRight", "P2_Blocked"]
+	else:
+		liste = ["P1_Blocked"]
+	return liste.filter(func(x): return anim.has_animation(x))
+
+
+## (10) die Parade spielen: die Waffe steht im Kontakt der Bewegung beim Aufschlag [lands_ms] (wie abwehr() mit dem Schild)
+func pariert(lands_ms: int, von := Vector3.INF) -> bool:
+	var liste := parade_liste(von)
+	if liste.is_empty():
+		return false
+	var nm: String = liste[(abwehr_nr + hash(String(fighter.id))) % liste.size()]
+	if nm == _abwehr_letzt and liste.size() > 1:
+		abwehr_nr += 1
+		nm = liste[(abwehr_nr + hash(String(fighter.id))) % liste.size()]
+	_abwehr_letzt = nm
+	abwehr_nr += 1
+	var k: float = float(kampf_info.get("kontakt", {}).get(nm, 0.25))
+	var vor_ms := lands_ms - int(k * 1000.0)
+	if OS.get_environment("MESS") != "" or OS.get_environment("SCHAU_FEHL") != "":
+		print("PARADE %s %s: Aufschlag in %d ms, Kontakt nach %d ms, Beginn in %d ms" % [fighter.id, nm, lands_ms, int(k * 1000.0), vor_ms])
+	_parade_spielen(nm, vor_ms, k)
+	return true
+
+
+func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
+	if vor_ms > 0:
+		await get_tree().create_timer(vor_ms / 1000.0).timeout
+	if down or liegt_lage != "" or (not weg.is_empty() and lunging()):
+		return
+	_face_sanft()
+	_play(nm, 0.1)
+	if vor_ms < 0:
+		anim.seek(minf(-vor_ms / 1000.0, k), true)
+	_schnaufen(0.6)
+	var rest: float = anim.get_animation(nm).length - maxf(0.0, -vor_ms / 1000.0)
+	get_tree().create_timer(maxf(0.1, rest - 0.1)).timeout.connect(func() -> void: if String(anim.current_animation) == nm: _idle_wenn_frei())
+
+
 func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.INF) -> void:
 	# 406: mit Schild erst die Abwehr (vor dem Aufschlag), die nicht hält: beim Aufschlag Treffer mit dem Schild oben. 709 (Chef
 	# 08.11., 21:36: die Angriffe sollen den Gegner treffen; t269.21, Chef 16:06: „Schild immer gehoben“): im Nahkampf nur noch gegen

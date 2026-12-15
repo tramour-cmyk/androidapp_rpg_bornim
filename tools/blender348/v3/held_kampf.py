@@ -234,6 +234,41 @@ if ss_datei('IdleCombat'):
 else:
     print('ohne Sword & Shield (KAUF): keine SS_-Bewegungen')
 
+# (10) Parade ohne Schild (Chef 11.12., 10:56 „abwehren kann er mit Schild oder Waffen“; 14.12., 07:23 Abwehr mit der Waffe = Parade):
+# wer keinen Schild fuehrt, pariert mit der Waffe. Aus den gekauften Protofactor-Saetzen „1 Handed Melee“ (Vorsilbe P1_: Blocked =
+# die Klinge faengt den Schlag, IdleBlock = Abwehr gehalten) und „2 Handed Melee“ (P2_: Parade vorn, links, rechts) wie SS_ oben:
+# zauber385.py, dann aufs Ziel; Kontakt = die schnellste Hand ist angekommen. Ohne Paket nichts.
+PARADE = [('P1_', '1hMelee', '1HANDED', ['Blocked', 'IdleBlock']),
+          ('P2_', '2HandMelee', '2HANDED', ['ParryFront', 'ParryLeft', 'ParryRight', 'Blocked', 'IdleBlock'])]
+for vs, endung, paket, namen in PARADE:
+    tmp = tempfile.mkdtemp()
+    for n in namen:
+        src = kaufquelle.finde(KAUF, 'Humanoid@%s%s.fbx' % (n, endung), paket)
+        if not src: print('FEHLT PARADE', vs + n); continue
+        out = os.path.join(tmp, n + '.glb')
+        env = dict(os.environ, QUELLE=src, ZIEL=pro, NAME=vs + n, OUT=out, BECKEN='bein')
+        r = subprocess.run([sys.executable, '-I', os.path.join(HIER, 'zauber385.py')], env=env, capture_output=True, text=True)
+        if r.returncode or not os.path.exists(out):
+            print('FEHLER PARADE', vs + n, r.stdout[-600:], r.stderr[-600:]); raise SystemExit('Parade: %s nicht uebertragen' % (vs + n))
+        vorher = set(bpy.data.objects); va = set(bpy.data.actions)
+        bpy.ops.import_scene.gltf(filepath=out)
+        q = next(o for o in bpy.data.objects if o.type == 'ARMATURE' and o not in vorher)
+        for o in [o for o in bpy.data.objects if o not in vorher and o != q]: bpy.data.objects.remove(o)
+        a = next(x for x in bpy.data.actions if x not in va)
+        F2 = ZB['pelvis'].head_local.z / q.data.bones['pelvis'].head_local.z
+        uebertrage(q, a, vs + n, F2, pruef=PRUEF_SS)
+        bpy.data.objects.remove(q); bpy.data.actions.remove(a)
+        akt(ziel, bpy.data.actions['Neu_' + vs + n]); a2 = ziel.animation_data.action
+        hp = {'l': [], 'r': []}
+        for fr in range(int(a2.frame_range[0]), int(a2.frame_range[1]) + 1):
+            bpy.context.scene.frame_set(fr)
+            for sd in hp: hp[sd].append(ZW @ ziel.pose.bones['hand_' + sd].head)
+        sp = {sd: [(hp[sd][i + 1] - hp[sd][i]).length * fps for i in range(len(hp[sd]) - 1)] for sd in hp}
+        sd = max(sp, key=lambda x: max(sp[x])); i0 = sp[sd].index(max(sp[sd])); i = i0
+        while i < len(sp[sd]) - 1 and sp[sd][i] > 0.3 * sp[sd][i0]: i += 1
+        kontakt[vs + n] = round((i + 1) / fps, 3)
+        print('PARADE KONTAKT %-16s %.2f s (Hand %s, Laenge %.2f s) <- %s' % (vs + n, kontakt[vs + n], sd, (len(hp[sd]) - 1) / fps, os.path.basename(src)))
+
 bpy.data.objects.remove(quelle)
 for a in [a for a in bpy.data.actions if not a.name.startswith(('Neu_', 'Pro_'))]: bpy.data.actions.remove(a)
 for a in bpy.data.actions:

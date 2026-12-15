@@ -1986,7 +1986,7 @@ func _throw(f: Fighter, item: String, t: Fighter) -> void:
 	var n := maxi(0, roundi(float(d.get("schaden", 0)) * wirkung * schw) - int(roundf(float(t.b.get("ruestung", 0)))))
 	casting = "BOMB_HOLY" if String(typ) == "licht" else "BOMB_FIRE"     # 935: fliegt als Flasche im Bogen (zauber.gd _flask), wie alt
 	_vor_treffer(t, typ)
-	_hurt(t, n, f.id, fmt(wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [f.name(lang), t.name(lang), n]), info)
+	_hurt(t, n, f.id, treffer_zeile(f, t, n), info)
 	casting = null
 	_gegenwirkung(f, t, typ)
 	if item == "alchemist_fire" and statuses and outcome == "ONGOING" and t.standing():
@@ -2360,7 +2360,7 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 	# tauschte beim Einkreisen in den Regeln nach vorn (863), im Bild biss er nie und blieb hinten stehen, der Held schlug ihn dort.
 	# Jetzt meldet auch ein Treffer mit 0 Schaden (wie beim Helden); nur nach Ausweichen oder Abwehr am Ring sagt das die Zeile davor
 	if dmg > 0 or re == NONE:
-		_hurt(t, dmg, foe.id, fmt(wolf(foe, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [foe.name(lang), t.name(lang), dmg]), info, true)
+		_hurt(t, dmg, foe.id, treffer_zeile(foe, t, dmg), info, true)
 	if outcome != "ONGOING" or not t.standing():
 		return
 	if statuses:
@@ -2947,6 +2947,10 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	if deckung_fehl(actor, target, roll):     # (7) Teil A: der Angriff ging an die Deckung, das Ziel wehrt nicht ab und weicht nicht aus
 		e["fehl"] = "Deckung"
 		e["deckung"] = {"p": deck_letzt["p"], "hoehe": deck_letzt["hoehe"], "name": deck_letzt["name"]}
+	if ist_angriff(roll) and bool(roll[4]) and BrsKampf.Brs.letzter_abgefangen:     # (10) Rüstung fängt ab: Funken, kein Blut (Regel 22)
+		e["ruestung"] = true
+		e["wound"] = false
+		BrsKampf.Brs.letzter_abgefangen = false
 	if ist_angriff(roll) and damage > 0 and wound:
 		if BrsKampf.Brs.letzter_streif:
 			e["streif"] = true
@@ -3023,6 +3027,16 @@ func fehl_text(f: Fighter, t: Fighter, roll: Variant) -> String:
 		return fmt(pick("MSG279_FEHL_DECKUNG"), lang, [f.name(lang), t.name(lang)])
 	var z: String = FEHL_ZEILE.get(fehl_art(t.id, roll), "AUS")
 	return fmt(wolf(f, "MSG279_WOLFFEHL_" + z, "MSG279_FEHL_" + z), lang, [f.name(lang), t.name(lang)])
+
+
+## (10) die Zeile zum Treffer von [f] auf [t] mit [n] Schaden: „Rüstung fängt ab“ (Regel 22, [279.ruestung]), Streifer ([279.streif],
+## Chef 15.12., 13:50 „68 ja.“) oder der gewöhnliche Treffer; liest, was Brs.endschaden zuletzt gerechnet hat
+func treffer_zeile(f: Fighter, t: Fighter, n: int) -> String:
+	if BrsKampf.Brs.letzter_abgefangen:
+		return fmt(pick("MSG279_RUESTUNG"), lang, [f.name(lang), t.name(lang)])
+	if BrsKampf.Brs.letzter_streif and n > 0:
+		return fmt(wolf(f, "MSG279_WOLFSTREIF", "MSG279_STREIF"), lang, [f.name(lang), t.name(lang), n])
+	return fmt(wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [f.name(lang), t.name(lang), n])
 
 
 func abwehr_name(id: String) -> String:
@@ -3104,7 +3118,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var n := roundi(float(e.schaden) * schw)
 	n = maxi(0, roundi(n * _schaden_faktor(f)) if schw > 0.0 else n)     # 870.6: Schwächung, Sättigung als Faktor
 	_vor_treffer(t, wd.get("typ"))
-	_hurt(t, n, f.id, fmt(wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [f.name(lang), t.name(lang), n]), info, true)
+	_hurt(t, n, f.id, treffer_zeile(f, t, n), info, true)
 	_gegenwirkung(f, t, wd.get("typ"))
 	if not statuses or outcome != "ONGOING" or not t.standing():
 		return
@@ -3147,7 +3161,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 	var schw := _schwaeche(f, t, z.get("typ"), info)     # 870.5 (870a 8 A)
 	var n := maxi(0, roundi(float(e.schaden) * schw * (_schaden_faktor(f) if schw > 0.0 else 1.0)))
 	_vor_treffer(t, z.get("typ"))
-	_hurt(t, n, f.id, fmt(wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [f.name(lang), t.name(lang), n]), info)
+	_hurt(t, n, f.id, treffer_zeile(f, t, n), info)
 	_gegenwirkung(f, t, z.get("typ"))
 
 

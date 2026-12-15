@@ -166,7 +166,7 @@ static func schlag(rng, fertigkeit: float, abwehr: float, grund: float, d: float
 	var zs: float = rng.randf()
 	e.glueck = zg < float(k["glueckstreffer_anteil"]) and Brs.stufenfaktor(d) < 1.0
 	e.kritisch = kritisch_prozent > 0.0 and zk * 100.0 < kritisch_prozent
-	e.schaden = Brs.endschaden(Brs.schaden_roh(grund, fertigkeit, d, zg, zk, zs, kritisch_prozent), abzug)
+	e.schaden = Brs.endschaden(Brs.schaden_roh(grund, fertigkeit, d, zg, zk, zs, kritisch_prozent), abzug, e.kritisch)
 	return e
 
 
