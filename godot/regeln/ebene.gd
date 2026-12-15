@@ -2304,6 +2304,40 @@ func durchbruch_plan(x: RefCounted, hin: Vector2, verbrauch := false) -> Diction
 	return erg
 
 
+## kann [f] den Weg [w] (Punkte nach seinem) Schritt für Schritt gehen, wie gehe() prüft (Stellung frei mit dem Blick, den gehe() setzt)?
+## Ändert nichts
+func _gangbar(f: Figur, w: PackedVector2Array) -> bool:
+	if w.is_empty():
+		return false
+	var p0 := f.p
+	var b0 := f.blick
+	var pfad := PackedVector2Array([f.p]) + w
+	var lang := 0.0
+	for i in range(1, pfad.size()):
+		lang += pfad[i - 1].distance_to(pfad[i])
+	var s := float(W()["schritt_m"])
+	var ja := true
+	var n := 0
+	while true:
+		var weit := minf(float(n + 1) * s, lang)
+		var q := _auf_pfad(pfad, weit)
+		var b := (q - f.p).angle() if q.distance_to(f.p) > GLEICH else f.blick
+		var feind := _naechster_feind(f)
+		if feind != null and (q - f.p).dot(feind.p - f.p) < 0.0:
+			b = (feind.p - q).angle()
+		if not stellung_frei(f, q, b):
+			ja = false
+			break
+		f.p = q
+		f.blick = b
+		n += 1
+		if weit >= lang - GLEICH:
+			break
+	f.p = p0
+	f.blick = b0
+	return ja
+
+
 ## die Schritte auf dem Weg [punkte] (je schritt_m, der letzte am Ziel), Blick in Wegrichtung, als „gehen“
 func _schritte_auf(punkte: PackedVector2Array, b0: float) -> Array:
 	var aus := []
@@ -2337,7 +2371,10 @@ func _flucht_plan_in(f: Figur, hin := Vector2.INF) -> Dictionary:
 		erg["flaeche"][x.id] = [sichtflaeche_frei(x, f), sichtflaeche_frei(f, x)]
 	if zum and not frei_fuer(f, kapsel_bei(f, hin, f.blick)):     # Befreien nur zu einem freien Platz (steht dort einer, kein Durchbruch)
 		return erg
-	var sim := {"fort": not weg_zum(f, hin).is_empty()} if zum else _flucht_sim(f, stand)
+	# Build 329 (Chef 15.12., 10:09 „ich kann da nicht hinter die Wölfe klicken“): die Wegsuche rechnet den Körper als Kreis um seinen
+	# Punkt, die Ebene als Kapsel, die bis 0,2 m vor dem Punkt steht (form_je_art „vorn“); am Gegner fand sie so einen Umweg, auf dem er
+	# keinen Schritt weit kam, und der Platz galt als frei. Frei ist der Weg darum nur, wenn er ihn Schritt für Schritt gehen kann
+	var sim := {"fort": _gangbar(f, weg_zum(f, hin))} if zum else _flucht_sim(f, stand)
 	if bool(sim["fort"]):
 		erg["frei"] = true
 		erg["moeglich"] = true
