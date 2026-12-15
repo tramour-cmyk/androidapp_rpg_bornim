@@ -37,7 +37,9 @@ func _lauf() -> void:
 		var wt = h.weapon()
 		var tw := BrsKampf.waffe_held(h.b, wt if wt != null else h.hero.main, false)
 		h.b.fert[tw] = float(OS.get_environment("STAB"))
+	var tw0 := BrsKampf.waffe_held(h.b, h.weapon() if h.weapon() != null else h.hero.main, false)
 	print("FILMPARADE %s Waffe %s Abwehr %s Parade %s" % [p.hero_cls, fg._waffe_id(), m.abwehr_name("hero"), fg.parade_liste(Vector3.ZERO)])
+	print("FILMPARADE Werte %s: Parade %s, Ausweichen %s, fert %s" % [tw0, BrsKampf.parade_wert(h.b, tw0), BrsKampf.ausweich_wert(h.b), h.b.fert])
 	if OS.get_environment("NUR") != "":
 		quit(0)
 		return
