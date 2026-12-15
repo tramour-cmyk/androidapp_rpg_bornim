@@ -36,6 +36,8 @@ daten/*
 !daten/atem_tiere.json
 # 536 Ansagen der Gegner: Stufe nach oben, wenn über dem Kopf belegt (Wolfgang 14.12.), Zahlen
 !daten/ansagen.json
+# Samuel 14.12.: Trinkbewegung der Tränke (feuerhaende.gd, held.gd, figur.gd), Zahlen
+!daten/trinken.json
 !daten/waldstreu.bild
 !daten/streu_rausch.bild
 !daten/karte-*.bild

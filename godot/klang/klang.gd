@@ -511,7 +511,10 @@ func kampf(e: Dictionary, mars, treffer_ms := -1) -> void:
 				if by != null and by.monster != null:
 					_bald(0, func(): stimme(art_von(by.monster), "angriff", _elite(by)))
 			"CIRCLE": _bald(0, func(): effekt("howl"))
-			"HEAL", "DRINK": _bald(0, func(): effekt("heal"))
+			"HEAL": _bald(0, func(): effekt("heal"))
+			"DRINK":     # Samuel 14.12. (Chef 20:06: Korken und Schlucken wie Kotlin): Korken ab vor der Brust, Heilung nach dem Zug (figur.gd trinke)
+				_bald(int(Feuerhaende.tz("klang_korken_s", 0.75) * 1000.0), func(): effekt("potion"))
+				_bald(int(Feuerhaende.tz("klang_heil_s", 2.2) * 1000.0), func(): effekt("heal"))
 			"GATHER": _bald(0, func(): effekt(_fx_klang("ENEMY_HEAL")))
 			"VENOM": _bald(0, func(): effekt("poison"))
 			"WEB": _bald(0, func(): effekt("throw"))
