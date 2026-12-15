@@ -663,6 +663,9 @@ def kaempfer(k, g, figur='', fuesse='', stiefel_bis=0.0, liste='trachten.json', 
     roh = os.path.join(ZIEL, 'roh'); os.makedirs(roh, exist_ok=True)
     env = dict(os.environ, KOERPER=G['koerper'], KOPF='', HAAR='', BART='', FARBE='keine', STOPPELN='0', HAUT='mittel', FORM='',
                KENNUNG='held_' + k, ZIEL=roh)
+    # Heinrich 15.12. (Chef 15.12., 15:44 „78, ja“: Kettenhemd der Heldin unter der Achsel mit dem Oberarm verwachsen): die Achselnaht der
+    # Leute (Zacharias) gilt auch fuer die Trachten und Schrankteile des Helden, ohne Ausnahmen je Figur (achsel.json)
+    env.setdefault('ACHSEL_NAHT', '1')
     ohne = []
     kauf_kopf = []
     for t in kopfteile:   # 475: Kaufteil je Geschlecht (Male_…_Head_Hood); fehlt es, bleibt unser Teil aus held3
