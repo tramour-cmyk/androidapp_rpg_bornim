@@ -275,6 +275,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	form(m, String(a["form"]))
 	statur(m, String(a.get("statur", "normal")))
 	toene(m, a, String(w.get("volk", "HUMAN")))
+	if String(w.get("modell", "")) == "": Verdeckt.wende_an(m, sk)   # Chef 15.12., 14:57: was unter einem anderen Teil liegt, wird nicht gezeichnet (nur der Held)
 	Messung.teil("Form, Töne")
 	var f := bewegungen(m, sk, String(w.get("rennen", RENNEN)), String(w.get("waffen_rennen", WAFFEN_RENNEN)))
 	m.set_meta("massstab", f)                 # Figur gegen die Bewegungsdatei (Becken)
