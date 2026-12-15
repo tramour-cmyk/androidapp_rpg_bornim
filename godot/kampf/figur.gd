@@ -4549,7 +4549,7 @@ var _vor_hin_s := 0.0     # 438a: so lange geht ein Tier seinen Vorstoß hin (Sc
 var _arme_aus_wehr := false     # 438a: knocked_down hält beide Arme schon in der Abwehr der Ebene
 var _wehr_name := ""     # 438a: die zuletzt von der Ebene genannte Abwehr dieser Figur
 var vorstoss_ab_ms := -1     # 438a: so lange nach dem Aufruf von strike beginnt der Vorstoß des letzten Angriffs (-1 ohne Angabe)
-var fehl_art := ""     # 438a: Ausgang des letzten Fehlschlags nach der Regel (Meldung „fehl“: daneben, Schild, Waffe, Ausweichen)
+var fehl_art := ""     # 438a: Ausgang des letzten Fehlschlags nach der Regel (Meldung „fehl“: Schild, Waffe, Ausweichen, Deckung)
 var biss_vorstoss_gegen: Variant = null     # das Ziel, solange diese Figur im Vorstoß ihres Bisses ist; sonst null
 var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie die Ebene sie nennt ([Treffer, daneben]); leer ohne Angabe
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
@@ -4622,16 +4622,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
 	var ww: Dictionary = vor_ebene.get("wehr", {})
 	ebene_wehr = ww.get(nm, ww.get("*", []))
-	# 438a „daneben“ (die Regel: der Wurf hätte auch ohne Abwehr verfehlt): das Ziel wehrt nicht ab, der Angriff endet nach der Ebene
-	# vor ihm („frei“); stünde die Spitze dabei im Körper (-1), weicht das Ziel aus
+	# beim Fehlschlag gilt der Ausgang der Regel (Meldung „fehl“); „daneben“ gibt es nicht (Chef 13.12., 12:20, DESIGN-KAMPF F10)
 	if daneben and fehl_art != "":
 		ebene_wehr = [String(ebene_wehr[0]) if ebene_wehr.size() >= 1 else "", String(ebene_wehr[1]) if ebene_wehr.size() >= 2 else "", fehl_art]
-		var fr: Dictionary = vor_ebene.get("frei", {})
-		if fehl_art == "daneben" and fr.has(nm):
-			if float(fr[nm]) < 0.0:
-				ebene_wehr[2] = "Ausweichen"
-			elif weiten.size() >= 2:
-				weiten = [weiten[0], float(fr[nm])]
 	if weiten.size() >= 2 and von != Vector3.INF:
 		var g := rotation.y if is_nan(gier) else gier
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
@@ -4639,36 +4632,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		var sv: Dictionary = vor_ebene.get("seit", {})
 		if not tief_wahl.is_empty():
 			sv = {nm: tief_wahl[2]}
-		if daneben and fehl_art == "daneben" and ebene_wehr.size() >= 3 and String(ebene_wehr[2]) == "daneben":
-			sv = vor_ebene.get("frei_seit", {})     # daneben: seitlich am Ziel vorbei
-		if (not daneben or fehl_art == "daneben") and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
+		if not daneben and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
 			var s3: Vector3 = kampfort.ebene_welt(sv[nm]) - kampfort.ebene_welt(Vector2.ZERO)
 			vor += Vector3(s3.x, 0.0, s3.z)
-	# 438a Teil 2 (zwei Prüfer zu Film 24 und 25: „daneben“ nicht lesbar, der Beißer nickt nur; Sokrates 13.12., 00:00: „Der Angreifer
-	# schnappt sichtbar seitlich ins Leere“): beißt ein Tier nach der Regel daneben, schwenkt sein Modell im Biss zur Seite, am Ziel
-	# vorbei (nach der Seite seines seitlichen Versatzes der Ebene, sonst weg vom nächsten Dritten); sein Punkt und Blick bleiben
-	var schnapp_grad := 0.0
-	var vorbei := false
-	if daneben and fehl_art == "daneben" and bite.has(nm) and ebene_wehr.size() >= 3 and String(ebene_wehr[2]) == "daneben" and von != Vector3.INF:
-		var g2 := rotation.y if is_nan(gier) else gier
-		var rechts := Vector3(cos(g2), 0.0, -sin(g2))
-		var seite := 0.0
-		var gerade := Vector3(sin(g2), 0.0, cos(g2)) * vor.dot(Vector3(sin(g2), 0.0, cos(g2)))
-		if (vor - gerade).length() > 0.02:
-			vorbei = true     # geht schon nach der Ebene seitlich am Ziel vorbei: kein Schwenk dazu
-		elif kampfort != null and "figures" in kampfort:
-			var nah := INF
-			for o in kampfort.figures.values():
-				if o == self or o == other or not o.visible:
-					continue
-				var d: Vector3 = o.position - other.position
-				if d.length() < nah:
-					nah = d.length()
-					seite = -signf(d.dot(rechts))
-		if seite == 0.0:
-			seite = 1.0
-		if not vorbei:
-			schnapp_grad = seite * float((sturz_regel.get("daneben", {}) as Dictionary).get("schnapp_grad", 0.0))
 	var nm_a := nm
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
 	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
@@ -4682,13 +4648,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Blick der Ebene, hin und zurück
 	var gy := rotation.y if is_nan(gier) else gier
 	if schritte:
-		# geht er nach der Ebene seitlich am Ziel vorbei („daneben“), schaut er wie bisher in Gehrichtung (wege_15894 „quer“: der
-		# Grabhund ging sonst 47° neben seinem Blick)
-		if vorbei:
-			var yv := atan2(vor.x, vor.z)
-			t_hin_s = float(_ebene_weg(von, yv, [von + vor], false, yv)[0])
-		else:
-			t_hin_s = float(_ebene_weg(von, gy, [von + vor], false, gy, [gy])[0])
+		t_hin_s = float(_ebene_weg(von, gy, [von + vor], false, gy, [gy])[0])
 		auf += t_hin_s
 	_vor_hin_s = t_hin_s
 	tween.tween_callback(func() -> void:
@@ -4699,12 +4659,10 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			ausholer.aus_sofort()
 			schlag_kommt = false
 		else:
-			_play(nm_a, 0.08)
-		if schnapp_grad != 0.0:
-			_schnappe_seitlich(schnapp_grad, maxf(auf - t_hin_s, 0.1)))
+			_play(nm_a, 0.08))
 	if schritte:
 		tween.tween_interval(bl)
-		bl += t_hin_s + float((_ebene_weg(von + vor, atan2(vor.x, vor.z), [von], true, atan2(vor.x, vor.z)) if vorbei else _ebene_weg(von + vor, gy, [von], true, gy))[0])
+		bl += t_hin_s + float(_ebene_weg(von + vor, gy, [von], true, gy)[0])
 	elif vor.length() > 0.02 and von != Vector3.INF:
 		var t_hin := clampf(auf, 0.1, bl)
 		var t_zur := maxf(bl - t_hin, VORSTOSS_ZURUECK_S)
@@ -4717,55 +4675,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	return [bl, auf]
 
 
-var _schnapp_tw: Tween
 var _biss_halt := false     # 438a Teil 2: nach einem Biss hält er die genannte Abwehr, bis der Beißer zurück ist
 var _biss_ruck := false     # 438a Teil 2: dieser Treffer ist ein Biss mit Ruck (hurt zuckt dann nicht aus der Abwehr)
 var _neig_tw: Tween
-
-## 438a Teil 2: das Modell schwenkt bis zum Aufschlag um [grad] um die Hochachse (links +) und danach zurück
-func _schnappe_seitlich(grad: float, bis_s: float) -> void:
-	if model == null:
-		return
-	var d: Dictionary = sturz_regel.get("daneben", {})
-	if _schnapp_tw and _schnapp_tw.is_running():
-		_schnapp_tw.custom_step(100.0)
-	var b0: Basis = model.basis
-	var dreh := func(a: float) -> void:
-		if is_instance_valid(model):
-			model.basis = Basis(Vector3.UP, a) * b0
-	_schnapp_tw = create_tween()
-	_schnapp_tw.tween_method(dreh, 0.0, deg_to_rad(grad), bis_s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_schnapp_tw.tween_interval(float(d.get("halt_s", 0.1)))
-	_schnapp_tw.tween_method(dreh, deg_to_rad(grad), 0.0, float(d.get("zurueck_s", 0.3))).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
-
-## 438a Teil 2 (Sokrates 13.12., 00:00: „der Held nimmt den Oberkörper kurz zurück“): beißt ein Tier daneben, neigt sich das Ziel
-## kurz vor dem Aufschlag vom Angreifer ([von], Welt) weg und richtet sich wieder auf; es bleibt auf seinem Punkt
-func nimmt_zurueck(lands_ms: int, von: Vector3) -> void:
-	var d: Dictionary = sturz_regel.get("daneben", {})
-	var grad := float(d.get("neigen_grad", 0.0))
-	if grad <= 0.0 or model == null or von == Vector3.INF:
-		return
-	var hin := float(d.get("neigen_hin_s", 0.15))
-	await get_tree().create_timer(maxf(lands_ms / 1000.0 - hin, 0.0)).timeout
-	if liegt_lage != "" or down or not is_instance_valid(model):
-		return
-	var weg: Vector3 = (global_position - von) * Vector3(1, 0, 1)
-	if weg.length() < 0.01:
-		return
-	var lokal: Vector3 = global_transform.basis.orthonormalized().inverse() * weg.normalized()
-	var achse := Vector3.UP.cross(lokal).normalized()
-	if _neig_tw and _neig_tw.is_running():
-		_neig_tw.custom_step(100.0)
-	var b0: Basis = model.basis
-	var neig := func(a: float) -> void:
-		if is_instance_valid(model):
-			model.basis = Basis(achse, a) * b0
-	_neig_tw = create_tween()
-	_neig_tw.tween_method(neig, 0.0, deg_to_rad(grad), hin).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_neig_tw.tween_interval(float(d.get("halt_s", 0.1)))
-	_neig_tw.tween_method(neig, deg_to_rad(grad), 0.0, float(d.get("zurueck_s", 0.3))).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
 
 ## 438a Teil 2 (sturz_kampf_438a --nah: in der Trefferbewegung kippte der Held 15 cm in die Schnauze des Wolfs): wird ein Held
 ## gebissen und fällt nicht, ruckt sein Modell beim Aufschlag ein Stück vom Beißer ([von], Welt) weg und kehrt zurück; sein Punkt bleibt
@@ -6490,6 +6402,63 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 	# 601.1 (Chef 16.11., 12:24, t291.8: „zucken tut der Held definitiv nicht“; zucken_6011: der Pfeil traf 0,27 s nach Beginn der
 	# Abwehr, SS_GetHitLightFront (1,03 s) brach nach 0,33 s ab, weil das Ende der Abwehr in Ruhe schaltete): nur in Ruhe, wenn
 	# noch die Abwehr läuft
+	get_tree().create_timer(maxf(0.1, rest - 0.1)).timeout.connect(func() -> void: if String(anim.current_animation) == nm: _idle_wenn_frei())
+
+
+## (10) Parade ohne Schild (Chef 11.12., 10:56 „abwehren kann er mit Schild oder Waffen“; 14.12., 07:23 „Abwehrbegriffe ja“: Abwehr mit
+## der Waffe = Parade): die Bewegungen dazu, je nach Griff der Waffe aus den gekauften Sätzen (held_kampf.py P1_, P2_); leer, wenn
+## er keine hat (Schildträger: abwehr(); Bogen ist keine Parierwaffe, Chef 15.12., 13:49)
+func parade_liste(von: Vector3) -> Array:
+	if _ss() or anim == null:
+		return []
+	var main: String = _waffe_id()
+	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
+		return []
+	var zwei := Tragen.art_von(main) == "stab" or Tragen.gang_von(main, false) == "axt"
+	var liste: Array
+	if zwei:
+		liste = ["P2_ParryFront", "P2_Blocked"]
+		if von != Vector3.INF:
+			var ang := parade_winkel(global_transform.basis.z, von - global_position)
+			if ang > PARADE_SEITE:
+				liste = ["P2_ParryLeft", "P2_Blocked"]
+			elif ang < -PARADE_SEITE:
+				liste = ["P2_ParryRight", "P2_Blocked"]
+	else:
+		liste = ["P1_Blocked", "P1_IdleBlock"]
+	return liste.filter(func(x): return anim.has_animation(x))
+
+
+## (10) die Parade spielen: die Waffe steht im Kontakt der Bewegung beim Aufschlag [lands_ms] (wie abwehr() mit dem Schild)
+func pariert(lands_ms: int, von := Vector3.INF) -> bool:
+	var liste := parade_liste(von)
+	if liste.is_empty():
+		return false
+	var nm: String = liste[(abwehr_nr + hash(String(fighter.id))) % liste.size()]
+	if nm == _abwehr_letzt and liste.size() > 1:
+		abwehr_nr += 1
+		nm = liste[(abwehr_nr + hash(String(fighter.id))) % liste.size()]
+	_abwehr_letzt = nm
+	abwehr_nr += 1
+	var k: float = float(kampf_info.get("kontakt", {}).get(nm, 0.25))
+	var vor_ms := lands_ms - int(k * 1000.0)
+	if OS.get_environment("MESS") != "" or OS.get_environment("SCHAU_FEHL") != "":
+		print("PARADE %s %s: Aufschlag in %d ms, Kontakt nach %d ms, Beginn in %d ms" % [fighter.id, nm, lands_ms, int(k * 1000.0), vor_ms])
+	_parade_spielen(nm, vor_ms, k)
+	return true
+
+
+func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
+	if vor_ms > 0:
+		await get_tree().create_timer(vor_ms / 1000.0).timeout
+	if down or liegt_lage != "" or (not weg.is_empty() and lunging()):
+		return
+	_face_sanft()
+	_play(nm, 0.1)
+	if vor_ms < 0:
+		anim.seek(minf(-vor_ms / 1000.0, k), true)
+	_schnaufen(0.6)
+	var rest: float = anim.get_animation(nm).length - maxf(0.0, -vor_ms / 1000.0)
 	get_tree().create_timer(maxf(0.1, rest - 0.1)).timeout.connect(func() -> void: if String(anim.current_animation) == nm: _idle_wenn_frei())
 
 

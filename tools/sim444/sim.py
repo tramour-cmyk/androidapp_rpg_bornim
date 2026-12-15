@@ -220,7 +220,10 @@ def schaden_roh(W, grund, fertigkeit, d, rng, kritisch_prozent=0.0):
     return s
 
 
-def endschaden(W, s, abzug):
+def endschaden(W, s, abzug, kritisch=False):
+    # (10) Chef 15.12., 13:51/13:52: ist der Abzug höher als der Schaden, fängt die Rüstung ganz ab, außer beim kritischen Treffer
+    if W["kampf"].get("ruestung_faengt_ganz", False) and not kritisch and s > 0 and abzug > s:
+        return 0
     # 481.2 A (Chef 15.11., 12:44): Rüstung und Schild ziehen höchstens „abzug_deckel“ eines Treffers ab (Helden und Gegner)
     abzug = min(abzug, W["kampf"].get("abzug_deckel", 1.0) * s)
     s = max(0.0, s - abzug)

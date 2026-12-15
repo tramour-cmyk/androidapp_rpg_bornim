@@ -74,7 +74,7 @@ Stand des Baus: Plan 2.3 (7). „Voll“ ist Deckung im Bau, wenn das Hindernis 
 
 ## 12. Kampfmeldungen nach F10 (Plan 4.4.3)
 
-**F10-Kampfmeldungen (Chef 16:43 „Ja zu 1.“, 16:57 „2 Ja, 3 Ja, 4 Ja“):** Fehlangriff nennt Ausweichen, Schild oder Waffe (STORY-SPIEL.md `[279.fehl.*]`, `[279.wolf.fehl.*]`; mars.fehl_art/fehl_text), „Der Sprung geht ins Leere“ bleibt nach Reihenwechsel, Monster weichen aus.
+**F10-Kampfmeldungen (Chef 16:43 „Ja zu 1.“, 16:57 „2 Ja, 3 Ja, 4 Ja“):** Fehlangriff nennt Ausweichen, Schild oder Waffe (STORY-SPIEL.md `[279.fehl.*]`, `[279.wolf.fehl.*]`; mars.fehl_art/fehl_text), „Der Sprung geht ins Leere“ bleibt nach Reihenwechsel, Monster weichen aus. *Geändert für bewaffnete Gegner durch Chef 15.12., 13:48 (Abschnitt 21).*
 
 ## 13. Treffer und Fehlangriff sichtbar (Plan 4.4.3, Chef 11.12., 08:26 bis 08:30)
 
@@ -109,3 +109,26 @@ Chef 16:17: „Das Spiel an sich bleibt aber nicht, weil wir irgendwann doch die
 ## 20. Kein Blut gegen die Rechnung (Plan 4.4.3, Film 32)
 
 Sokrates 13.12., 09:56 (nicht Chef), wörtlich: „kein Blut gegen die Rechnung“.
+
+## 21. Bewaffnete Gegner parieren (Plan 2.3 (10), Chef 15.12., 13:48)
+
+Frage 65 von Sokrates (15.12., 13:52 im Chat, Zeitstempel des Posts): „Sollen bewaffnete Gegner wie Goblins, Kobolde oder Grak künftig parieren, statt immer auszuweichen? Tiere wie Wölfe würden weiter ausweichen.“ Chef 15.12., 13:48 (Nachricht 12:48:58 UTC): „65, ja gerne, ist ja eine Variante. Entweder ausweichen, zur Seite oder nach hinten oder eben mit der Waffe parieren, klar.“
+
+Regel: Ein Fehlangriff gegen einen Gegner mit Waffe zeigt eine von mehreren Varianten: Ausweichen zur Seite, Ausweichen nach hinten oder Parade mit der Waffe. Tiere und Gegner ohne Waffe weichen weiter nur aus (Abschnitt 12). Kampfbericht wie beim Helden (`[279.fehl.aus]`, `[279.fehl.waffe]`). Offen: wie sich ein Fehlangriff auf die Varianten aufteilt (kein Chefwort, keine Zahl).
+
+**Bogen ist keine Parierwaffe** (Frage 66 von Sokrates: „Pariert ein Bogenschütze mit seinem Bogen? Mein Rat: Nein, er weicht aus.“; Chef 15.12., 13:49: „66 richtig, also nein, es ist keine Parierwaffe.“): Wer nur einen Bogen führt, Held, Gefährte oder Gegner, weicht bei einem Fehlangriff aus. Das Spiel hält das schon ein: `brs_kampf.gd` `held_abwehr` nimmt nur Waffen der Art „nah“ zur Parade, der Bogenheld bekommt nie „Waffe“ (geprüft 15.12. im Probekampf ROGUE/Kurzbogen: Abwehr „Ausweichen“); nur ein Messwerkzeug erzwang „Waffe“. Das Bild pariert mit Bogen nie (`figur.gd` `parade_liste`).
+
+## 22. Rüstung fängt ab (Plan 2.3 (10), Chef 15.12., 13:51)
+
+Frage 67 von Sokrates (15.12., 13:55, Rechnung `/mnt/project-files/konstantin/ruestung-streifer-vorschlag.md`): „A: Ist der Rüstungsabzug mindestens so groß wie der ganze Schaden, gibt es 0 Schaden, nur Funken und kein Blut. Dafür wird für diesen einen Fall die Hälfte-Grenze aufgehoben. … Mein Rat ist A, mit einer Ausnahme: Ein kritischer Treffer geht immer durch.“ Chef 15.12., 13:51: „67. Ich folge deinem Rat. Also A und der kritische Treffer schlägt zu.“ Klarstellung Chef 15.12., 13:52: „Ich habe die Regel festgelegt, Rüstung fängt ab, wenn der Rüstungswert höher ist als der Schadenswert. Nicht grundsätzlich, Rüstung fängt ab. Das stimmt ja nicht.“
+
+Regel: Ist der Abzug von Rüstung und Schild (`brs_kampf.gd` `held_abzug`, beim Gegner `ruestung`) höher als der Schaden vor Abzug (Wortlaut 13:52; Frage 67 sagte „mindestens so groß“; gleich kommt praktisch nicht vor, weil der Schaden mit der Streuung keine ganze Zahl ist), gibt es 0 Schaden: Ausgang „Rüstung fängt ab“, Funken, kein Blut, eigene Zeile. Für diesen Fall gilt der Deckel `abzug_deckel` (Chef 15.11., 12:44) nicht. Ausnahme: ein kritischer Treffer fängt die Rüstung nie ganz ab, für ihn gilt der Deckel wie bisher. Sonst bleibt alles: schluckt die Rüstung die volle Hälfte, ist es ein Streifer (Abschnitt 10, Zeile `[279.streif]`).
+
+
+## 23. Helden parieren anteilig (Plan 2.3 (10), Chef 15.12., 19:16)
+
+Frage 90 von Sokrates (15.12., 19:16): „A: Es bleibt so. Parieren kann nur, wer seine Waffe stark ausgebaut hat … B: Ein Fehlschlag des Gegners wird im Verhältnis der beiden Werte aufgeteilt. Wer etwa doppelt so gut ausweicht wie pariert, weicht in zwei von drei Fällen aus und pariert im dritten.“ Chef 15.12., 19:16: „90b.“
+
+Regel: Führt der Held eine Nahkampfwaffe und ist der Schild nicht seine beste Abwehr, wird ein Fehlschlag gegen ihn aufgeteilt: Parade mit dem Anteil Paradewert / (Paradewert + Ausweichwert), sonst Ausweichen (Paradewert = Waffenfertigkeit × `parieren_anteil_waffenfertigkeit`, Ausweichwert wie in `held_abwehr`). Kein neuer Wurf: der knappe Teil des Fehlbereichs (Wurf dicht über der Chance) wird pariert, der Rest ausgewichen (`mars.gd` `fehl_art`). Die Trefferchance bleibt unverändert. Bogen pariert nie (21). Mit Schild gilt weiter: Schild, außer der Wurf hätte auch ohne Abwehr verfehlt.
+
+Stab (Frage 93 von Sokrates, 15.12., 19:48: „C: Nur der Stab bekommt einen eigenen Paradewert von 5, weil er von seiner Form her pariert. Treffen, Schaden und die Trefferchance des Gegners bleiben gleich.“; Chef 15.12., 19:53: „93C“): Für die Aufteilung gilt beim Stab mindestens `kampf.paradewert_ding` (quarterstaff, staff: 5), auch ohne Fertigkeit „Stumpfe Waffen“ (`brs_kampf.gd` `parade_bild_wert`). In `held_abwehr` (Trefferchance) zählt er nicht.
