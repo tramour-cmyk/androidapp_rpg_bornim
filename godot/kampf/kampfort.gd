@@ -2889,7 +2889,7 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		var wf := tf.model.find_child("Waffe", true, false) as Node3D if tf.model != null else null
 		var at2: Vector3 = to_local(wf.global_position) if wf != null and wf.visible else tf.position + Vector3.UP * hoehe * 0.6 - richt * ui._girth(tf)
 		at2 -= richt * 0.1
-		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, at2, 1.8, -richt))
+		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade_waffe"), self, at2, 1.8, -richt))
 	elif _missed(e):
 		var ab: int = maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands
 		var halter := Node3D.new()
