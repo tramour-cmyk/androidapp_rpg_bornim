@@ -1,5 +1,15 @@
 # 83 · Kleidung, die auf unseren Helden passt · Aachen · 15.12., 16:40
 
+[Bild von 15.12., 20:17](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/15-2017-83-Aachen.jpg) (eingetragen von meldung.sh, Aachen)
+
+[Bild von 15.12., 19:19](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/15-1919-83-Aachen.jpg) (eingetragen von meldung.sh, Aachen)
+
+[Bild von 15.12., 19:19](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/15-1918-83-Aachen.jpg) (eingetragen von meldung.sh, Aachen)
+
+[Bild von 15.12., 17:45](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/15-1745-83-Aachen-2.jpg) (eingetragen von meldung.sh, Aachen)
+
+[Bild von 15.12., 17:45](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/15-1745-83-Aachen.jpg) (eingetragen von meldung.sh, Aachen)
+
 [Bild von 15.12., 17:18](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/15-1718-83-Aachen.jpg) (eingetragen von meldung.sh, Aachen)
 
 [Bild von 15.12., 16:55](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/15-1655-83-Aachen.jpg) (eingetragen von meldung.sh, Aachen)

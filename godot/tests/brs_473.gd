@@ -54,8 +54,9 @@ func _lauf() -> void:
 	pruefe("schaden_roh Glückstreffer", Brs.schaden_roh(7, 15, -12, 0.005, 1.0, 0.5), 8.05)
 	pruefe("schaden_roh kritisch", Brs.schaden_roh(10, 20, 2, 0.5, 0.01, 1.0, 5), 25.92)
 	pruefe("schaden_roh Streuung unten", Brs.schaden_roh(4, 10, 0, 0.9, 1.0, 0.0), 3.52)
-	# 481.2 A: Abzug höchstens die Hälfte des Treffers (2,5 − 1,25 = 1,25 → 1; vorher 0)
-	pruefe("endschaden", [Brs.endschaden(5.5, 1), Brs.endschaden(6.5, 1), Brs.endschaden(2.5, 3), Brs.endschaden(7.2, 1.3)], [4.0, 6.0, 1.0, 6.0])
+	# 481.2 A: Abzug höchstens die Hälfte des Treffers; Regel 22 (Chef 15.12., 13:51/13:52): Rüstung höher als Schaden fängt ganz ab
+	# (2,5 gegen 3 → 0), ein kritischer Treffer schlägt zu (2,5 − 1,25 = 1,25 → 1)
+	pruefe("endschaden", [Brs.endschaden(5.5, 1), Brs.endschaden(6.5, 1), Brs.endschaden(2.5, 3), Brs.endschaden(7.2, 1.3), Brs.endschaden(2.5, 3, true)], [4.0, 6.0, 0.0, 6.0, 1.0])
 	pruefe("Erfahrung Wolf", [Brs.erfahrung(1, "wolf"), Brs.erfahrung(2, "wolf"), Brs.erfahrung(11, "wolf")], [44.0, 40.0, 0.0])
 	pruefe("Erfahrung Wolf Stufe 5", Brs.erfahrung(5, "wolf"), 26.666666666666668)
 	pruefe("Erfahrung Grak", [Brs.erfahrung(6, "hobgoblin_captain"), Brs.erfahrung(4, "hobgoblin_captain"), Brs.erfahrung(1, "hobgoblin_captain")], [1080.0, 1296.0, 1620.0])
