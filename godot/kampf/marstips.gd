@@ -68,8 +68,13 @@ const INTENTS := {
 		"Claws: a plain attack with the claws, without a ring. Counter: Defend puts it at disfavor; usually your own attack is worth more."],
 	"growl": ["Knurren: der Wolf greift diese Runde nicht an. Hilft: Zeit für einen Schlag auf den Leitwolf.",
 		"Growl: the wolf does not attack this round. Counter: time for a blow at the pack leader."],
-	"lurk": ["Lauern: er hält die Waffe bereit und schlägt zu, wenn jemand in seine Reichweite kommt. Hilft: Abstand halten oder ihn selbst angreifen.",
+	# Chef 15.12., 10:36 (62): alle drei Fassungen, zufällig wechselnd; eine Liste von [de, en]-Paaren statt eines Paars (kampf_ui.gd scene_tip)
+	"lurk": [["Lauern: er hält die Waffe bereit und schlägt zu, wenn jemand in seine Reichweite kommt. Hilft: Abstand halten oder ihn selbst angreifen.",
 		"Lurk: he holds his weapon ready and strikes when someone comes within his reach. Counter: keep your distance or attack him yourself."],
+		["Lauern: er wartet mit erhobener Waffe. Wer herankommt, wird zuerst getroffen. Hilft: aus der Ferne angreifen.",
+		"Lurk: he waits with his weapon raised. Whoever comes close is struck first. Counter: attack from a distance."],
+		["Lauern: er lauert und schlägt den ersten, der ihm zu nahe kommt. Hilft: Schuss oder Zauber, dann kommt die ganze Gruppe.",
+		"Lurk: he lies in wait and strikes the first who comes too close. Counter: a shot or a spell, then the whole group comes."]],
 	"flee": ["Flucht: er sucht einen Ausweg und ist nach seinem nächsten Zug fort. Lässt du ihn ziehen, bleibt dir die Erfahrung, aber nur die halbe Beute. Hilft: Schuss und Zauber erreichen ihn überall, Nahkampf nur, wenn der Weg reicht.",
 		"Flee: he looks for a way out and is gone after his next turn. Let him go and you keep the experience, but only half the loot. Counter: shots and spells reach him anywhere, melee only if the way is short enough."],
 }
