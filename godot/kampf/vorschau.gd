@@ -508,7 +508,8 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var breit := maxf(marken.size() * 16.0 * dp, 40 * dp)
 	for z: Array in zeilen:
 		breit = maxf(breit, ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (fs * 1.5 if z.size() > 2 and z[2] else 0.0))
-	var hoch := 26.0 * dp + zeilen.size() * fs * 1.25
+	var luft := 14.0 * dp if r.has("treffer") and not zeilen.is_empty() else 0.0     # Chef 15.12., 09:05: die Chance klar unter den Kerben, nicht hinein
+	var hoch := 26.0 * dp + luft + zeilen.size() * fs * 1.25
 	var box := Rect2(anker - Vector2(breit * 0.5 + 8 * dp, 0.0 if unten else hoch), Vector2(breit + 16 * dp, hoch))
 	var vr: Rect2 = o.get_viewport_rect()
 	box.position.x = clampf(box.position.x, 4 * dp, vr.size.x - box.size.x - 4 * dp)
@@ -523,7 +524,9 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	for i in marken.size():
 		var e: Array = marken[i]
 		kb._kerbe_zeichnen(o, dp, [Vector2(x0 + i * 16 * dp, box.position.y + 9 * dp), e[0], e[1], false, -1.0, e[0] == Kerbe.M_TIEF, -1.0, -1.0])
-	var y := box.position.y + 26 * dp
+	var y := box.position.y + 26 * dp + luft
+	if luft > 0.0:
+		o.draw_line(Vector2(box.position.x + 6 * dp, y - 4 * dp), Vector2(box.end.x - 6 * dp, y - 4 * dp), Color(GOLD, 0.45), 1.0 * dp)
 	for z: Array in zeilen:
 		var w: float = ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var zeichen: bool = z.size() > 2 and z[2]
@@ -534,9 +537,30 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 			_deckung_zeichen(Vector2(x + w + fs * 0.95, y - fs * 0.3), fs * 0.55, z[1])
 
 
-## das Deckungszeichen: ein Felsbrocken auf dem Boden, Fuß bei [c], halbe Breite [r]
+var deckung_art := 0     # Auswahl für den Chef (15.12., 09:05 „gibt es ein anderes Symbol“): 0 Fels, 1 halber Schild, 2 Mauerstück
+
+
+## das Deckungszeichen, Fuß bei [c], halbe Breite [r]: Felsbrocken auf dem Boden, halber Schild oder Mauerstück (deckung_art)
 func _deckung_zeichen(c: Vector2, r: float, col: Color) -> void:
 	var o: CanvasItem = ui.overlay
+	if deckung_art == 1:     # halber Schild: die linke Hälfte des Wehr-Zeichens
+		var hs := PackedVector2Array([c + Vector2(-r * 1.0, -r * 1.5), c + Vector2(r * 0.3, -r * 1.5), c + Vector2(r * 0.3, 0), c + Vector2(-r * 0.9, -r * 0.75)])
+		var zs := hs.duplicate()
+		zs.append(hs[0])
+		o.draw_polyline(zs, TUSCHE, 3.0 * ui.dp, true)
+		o.draw_colored_polygon(hs, col)
+		return
+	if deckung_art == 2:     # Mauerstück: drei Lagen Steine im Verband
+		var m0 := c + Vector2(-r * 1.1, -r * 1.35)
+		var gr := Vector2(r * 2.2, r * 1.35)
+		o.draw_rect(Rect2(m0, gr).grow(1.2 * ui.dp), TUSCHE)
+		o.draw_rect(Rect2(m0, gr), col)
+		for i: int in [1, 2]:
+			o.draw_line(m0 + Vector2(0, gr.y * i / 3.0), m0 + Vector2(gr.x, gr.y * i / 3.0), TUSCHE, 1.2 * ui.dp)
+		for fuge: Array in [[0, 0.5], [1, 0.25], [1, 0.75], [2, 0.5]]:
+			var fx: float = m0.x + gr.x * float(fuge[1])
+			o.draw_line(Vector2(fx, m0.y + gr.y * int(fuge[0]) / 3.0), Vector2(fx, m0.y + gr.y * (int(fuge[0]) + 1) / 3.0), TUSCHE, 1.2 * ui.dp)
+		return
 	var fels := PackedVector2Array([c + Vector2(-r, 0), c + Vector2(-r * 0.8, -r * 0.75), c + Vector2(-r * 0.2, -r * 1.3),
 		c + Vector2(r * 0.55, -r * 1.05), c + Vector2(r, 0)])
 	var z := fels.duplicate()
