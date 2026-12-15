@@ -3706,8 +3706,8 @@ func _roll_tag(sr: Rect2, fig, r: Array, actor_id, alpha: float, fehl := "") -> 
 	if hit and r.size() > 8:     # 870.5: Schwäche oder Stärke ([870.14.kasten.schwach], [870.14.kasten.stark])
 		res += t(" · verwundbar", " · vulnerable") if float(r[8]) > 1.0 else t(" · widersteht", " · resists")
 	var txt: String = res + (" · %d %%" if lang == 0 else " · %d%%") % int(r[3]) + gunst
-	if not hit and String(r[0]) in ["BRS", "ATTACK"]:     # Chef 15.12., 07:22: „Deckung 0 %“ liest sich als „keine Deckung“; nach dem Fehlangriff nur der Ausgang
-		txt = res
+	if String(r[0]) in ["BRS", "ATTACK"]:     # Chef 15.12., 07:22: „Deckung 0 %“ liest sich als „keine Deckung“; nach dem Wurf nur der Ausgang, auch beim Treffer (Sokrates 07:41)
+		txt = res + (gunst if hit else "")
 	var w := minf(340 * dp, sr.size.x - 8 * dp)
 	var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 16 * dp
 	w = minf(w, tw)
