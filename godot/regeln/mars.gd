@@ -281,6 +281,8 @@ var I_PAW := _intent("paw", "Prankenhieb", "Paw swipe", "STRIKE", [2, 6, 0], tru
 var I_POUNCE := _intent("pounce", "Anspringen", "Pounce", "STRIKE", null, false, false, false, "POUNCE")
 ## 399.2b: ein Jungwolf knurrt nur, kein Angriff (Homer [210T.growl])
 var I_GROWL := _intent("growl", "Knurren", "Growl", "WAIT", null, false, false, false, "GROWL")
+## 15.12. (Chef 10:17 „Kobolde sollten nicht knurren“): der Kobold lauert mit der Waffe bereit (kerbe.gd „lauern“); Wirkung wie Knurren, nur der Name
+var I_LURK := _intent("lurk", "Lauern", "Lurk", "WAIT", null, false, false, false, "GROWL")
 var I_CIRCLE := _intent("circle", "Einkreisen", "Circle", "GATHER", null, false, false, false, "CIRCLE", true)
 var I_VENOM := _intent("venom", "Gift sammeln", "Gather venom", "STRIKE", [2, 6, 0], true, false, true)
 var I_WEB := _intent("web", "Netz werfen", "Throw web", "STRIKE", null, false, true, false, "WEB")     # 986 (4): EN wie [870.14.ansage.web]
@@ -1442,7 +1444,8 @@ func _cow() -> void:
 
 
 ## 259: plays a light fight through in one go. Returns {lost, stopped, events}.
-func quick() -> Dictionary:
+## [react]: der Ring, wenn Schnell anhält und der Held übernimmt (im Kerbenweg behält der Regelkern ihn, kerbe.gd react)
+func quick(react: Callable = Callable()) -> Dictionary:
 	assert(easy() and outcome == "ONGOING")
 	var party := all.filter(func(x): return x.side == "PARTY")
 	var before := {}
@@ -1452,15 +1455,28 @@ func quick() -> Dictionary:
 		was_auto[p.id] = p.auto
 	var events := []
 	quick_run = true
-	if not started:
+	var good := func(_t, _i): return GOOD
+	if kerbe and not started:     # Chef 15.12., 11:17 „57, ja, unbedingt“: auch mit Kerben, Beginn wie Mars.start (kerbe.gd beginnen)
+		gk = Kerbe.new(self)
+		gk.beginnen(react)     # die Gruppe spielt mit der Automatik, ihr Ring ist dabei „gut“ (kerbe.gd, R1)
+	elif not started:
 		_opening()
 	chosen = true
 	autopilot = autopilot_blocked() == null
 	for i in range(1, party.size()):
 		party[i].auto = true
-	var good := func(_t, _i): return GOOD
 	while outcome == "ONGOING" and autopilot:
-		_skip_to_choice(good)
+		if kerbe:     # der Regelkern hält an jeder Wahl der Gruppe (proceed): Automatik und Gefährten spielen den Vorschlag
+			if autopilot_blocked() != null:     # wie _skip_to_choice: unter einem Drittel Leben hält er an
+				autopilot = false
+				_say(X.MSG72_AUTOPILOTSTOPS[lang])
+			elif pilot_next():
+				events += act(_auto_order(current()), good)
+				continue
+			else:
+				break
+		else:
+			_skip_to_choice(good)
 		events += _log
 		_log = []
 	quick_run = false
@@ -2859,6 +2875,46 @@ func _fort(foe: Fighter) -> void:
 ## Größe beim Treffen (Chef 10.12., 07:38: „ob unsere natürliche Größe halt auch beeinflusst, wie leicht ich getroffen werden kann“,
 ## auch mit Hindernissen und Deckung; kein Extra-Ausgleich): Prozentpunkte auf die Trefferchance von [f] gegen [t] nach der Fläche,
 ## die [f] vom Ziel sieht (ebene.gd groesse_punkte). Ohne Ebene oder solange arena.groesse.wirkung 0 ist (Stärke entscheidet der Chef): 0
+## (7) Teil A (Chef 11.12., 10:57 „dann schlage ich ja die Deckung“; 14.12., 22:13, 42 A: volle Deckung schützt ganz): die Deckung
+## des Ziels zum Angriff, der gerade gewürfelt wird (ebene.gd deckung, dazu von und auf); {} ohne. _say und fehl_text lesen sie
+var deck_letzt := {}
+
+
+## die Trefferchance (0..1) von [f] gegen [t] hinter seiner Deckung: bei voller Deckung 0; merkt die Deckung für die Meldung
+func deckung_chance(f: Fighter, t: Fighter, chance: float) -> float:
+	deck_letzt = {}
+	if f == null or t == null or not _ebene_an():
+		return chance
+	var d: Dictionary = _ebene().deckung(f, t)
+	if d.is_empty():
+		return chance
+	d["von"] = f.id
+	d["auf"] = t.id
+	deck_letzt = d
+	return 0.0 if bool(d["voll"]) else chance
+
+
+## ein gewürfelter Schlag (BrsKampf.schlag) hinter voller Deckung trifft nicht
+func _deckung_schlag(f: Fighter, t: Fighter, e: Dictionary) -> Dictionary:
+	if deckung_chance(f, t, 1.0) == 0.0:
+		e["treffer"] = false
+		e["chance"] = 0
+		e["kritisch"] = false
+		e["glueck"] = false
+		e["schaden"] = 0.0
+	return e
+
+
+## Ausgang „Deckung im Weg“: der Fehlwurf [roll] von [von] auf [auf] ging an die Deckung, wenn sie voll war oder der Wurf ohne
+## ihren Abzug getroffen hätte (Ableitung wie fehl_art, ohne neue Zahl)
+func deckung_fehl(von: Variant, auf: Variant, roll: Variant) -> bool:
+	if deck_letzt.is_empty() or von == null or auf == null or String(deck_letzt["von"]) != String(von) or String(deck_letzt["auf"]) != String(auf):
+		return false
+	if not (roll is Array) or (roll as Array).size() <= 4 or String(roll[0]) != "BRS" or bool(roll[4]):
+		return false
+	return bool(deck_letzt["voll"]) or float(roll[1]) <= float(roll[3]) + float(deck_letzt["punkte"])
+
+
 func groesse_bonus(f: Fighter, t: Fighter) -> float:
 	if f == null or t == null or not _ebene_an() or float(Arena.w().get("groesse", {}).get("wirkung", 0.0)) == 0.0:
 		return 0.0
@@ -2890,6 +2946,9 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		var fa2 := fehl_art(String(target), roll, cue)
 		if fa2 != "":
 			e["fehl"] = fa2
+	if deckung_fehl(actor, target, roll):     # (7) Teil A: der Angriff ging an die Deckung, das Ziel wehrt nicht ab und weicht nicht aus
+		e["fehl"] = "Deckung"
+		e["deckung"] = {"p": deck_letzt["p"], "hoehe": deck_letzt["hoehe"], "name": deck_letzt["name"]}
 	if ist_angriff(roll) and damage > 0 and wound:
 		if BrsKampf.Brs.letzter_streif:
 			e["streif"] = true
@@ -2962,6 +3021,8 @@ func fehl_art(id: String, roll: Variant, cue := "") -> String:
 ## F10: die Zeile im Kampfbericht zu einem Fehlangriff von [f] auf [t]; sie nennt denselben Ausgang, den das Bild zeigt (fehl_art)
 const FEHL_ZEILE := {"Schild": "SCHILD", "Waffe": "WAFFE"}
 func fehl_text(f: Fighter, t: Fighter, roll: Variant) -> String:
+	if deckung_fehl(f.id, t.id, roll):
+		return fmt(pick("MSG279_FEHL_DECKUNG"), lang, [f.name(lang), t.name(lang)])
 	var z: String = FEHL_ZEILE.get(fehl_art(t.id, roll), "AUS")
 	return fmt(wolf(f, "MSG279_WOLFFEHL_" + z, "MSG279_FEHL_" + z), lang, [f.name(lang), t.name(lang)])
 
@@ -3026,6 +3087,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var e := BrsKampf.schlag(dice, float(f.b.fert.get(gruppe, 0)), float(t.b.abwehr), grund, float(int(f.b.stufe) - int(t.b.stufe)),
 			float(t.b.ruestung) * float(mod.get("ruestung", 1.0)), bonus + groesse_bonus(f, t), BrsKampf.krit_prozent(f.b.werte, gruppe, float(f.b.fert.get(gruppe, 0)))
 			+ float(f.b.get("zusatz", {}).get("krit", 0)))     # 870.6: kritisch der Zusatzeigenschaften
+	e = _deckung_schlag(f, t, e)
 	if held_immer_krit and f == lead() and e.treffer and not e.kritisch:     # Testmenü „Kritisch“
 		e.kritisch = true
 		e.schaden = float(BrsKampf.Brs.runde(float(e.schaden) * float(k["kritisch_faktor"])))
@@ -3077,6 +3139,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 		e = BrsKampf.schlag(dice, fert, float(t.b.abwehr), grund,
 				float(int(f.b.stufe) - int(t.b.stufe)), float(t.b.ruestung), _brs_bonus(mode, _treffer_mod(f, true)) + _beistand(f) + groesse_bonus(f, t),
 				BrsKampf.krit_prozent(f.b.werte, schule, fert))     # 952 D
+		e = _deckung_schlag(f, t, e)
 		if e.treffer or not (gegner_ohne_rettung and t.side == "FOES"):
 			break
 	var info := ["BRS", e.wurf, 0, e.chance, e.treffer, mode, false, bool(e.kritisch)]
@@ -3284,5 +3347,5 @@ func _brs_auf_held(foe: Fighter, t: Fighter, intent: Dictionary, mode: int) -> D
 		faktor += float(BrsKampf.w().get("absicht_zusatz", {}).get(String(intent.id), 0.0))
 	if bool(foe.b.get("ueberfall", false)) and not foe.has_hit:     # 870.5: der erste Treffer des Überfalls mit Wucht (444 „erster_treffer_faktor“)
 		faktor *= float(_ueberfall().get("erster_treffer_faktor", 1.0))
-	return BrsKampf.schlag(dice, float(foe.b.angriff), float(abw[1]), float(foe.b.schaden) * faktor,
-			float(int(foe.b.stufe) - int(t.b.stufe)), BrsKampf.held_abzug(t.b, in_hand) + t.schutz, _brs_bonus(mode, _treffer_mod(foe)) + groesse_bonus(foe, t))     # 870.5: Bannschild, Arkanhaut
+	return _deckung_schlag(foe, t, BrsKampf.schlag(dice, float(foe.b.angriff), float(abw[1]), float(foe.b.schaden) * faktor,
+			float(int(foe.b.stufe) - int(t.b.stufe)), BrsKampf.held_abzug(t.b, in_hand) + t.schutz, _brs_bonus(mode, _treffer_mod(foe)) + groesse_bonus(foe, t)))     # 870.5: Bannschild, Arkanhaut

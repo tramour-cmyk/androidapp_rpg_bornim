@@ -4,7 +4,7 @@
 #   Zug 2: Tipp auf den Helden, Tipp auf „zurück“: Planzeilen im Bericht mit der Warnung [1353.tip.loesen] (Wölfe setzen nach);
 #          langer Druck auf Gegenschlag und auf die Kerben am Fuß: Tipps [1267.tip.*]; Tipp auf Wehr: die Warnung geht weg (Regel 3)
 # Prüft: Warnung nur beim Lösen aus nah mit schnellem Gegner und nicht in Wehr; Namen am Daumen; Fenster im ersten Kampf (E2);
-# Zeile „Lösen 1 · …“ verteilt genau die Kerben; Tipps ohne offene Platzhalter (Texte abgenommen, Chef 08.12., 17:17).
+# Leiste verteilt genau die Kerben (keine Zeile „Lösen 1 · …“ mehr, Chef 15.12., 09:45); Tipps ohne offene Platzhalter (Texte abgenommen, Chef 08.12., 17:17).
 # Zeilen „LESBAR …“, Exit 1 bei Fehler.
 # Aufruf im Ordner godot: --headless --fixed-fps 30 -s res://tests/kampf_lesbar.gd  (SEED=7; BILDER=<Ordner> mit Bild)
 extends SceneTree
@@ -137,16 +137,13 @@ func _lauf() -> void:
 		await _tipp(_zeichen(Kerbbild.ZURUECK))
 		await _warte(3)
 		_pruef(_warnt(K), "Lösen aus nah gegen schnelle Wölfe, Gegenschlag: Warnung %s" % str(K.planzeilen()))
+		# Chef 15.12., 09:45 („1 Nur unten“): keine Zeile „Lösen 1 · …“ mehr; die Felder der Leiste verteilen genau die Kerben
 		var zeile: bool = K.planzeilen().any(func(z): return String(z[0]).contains(" · "))
-		_pruef(zeile == entwurf, "Zeile „Lösen 1 · …“ steht: %s" % zeile)
-		for z in K.planzeilen():     # die Zeile verteilt genau die Kerben des Zugs (Lösen, Weg, Schlag, Vertiefen, Haltung)
-			if String(z[0]).contains(" · ") or String(z[0]).begins_with(K.text("name.loesen") + " "):
-				var summe := 0
-				for teil in String(z[0]).split(" · "):
-					summe += int(teil.get_slice(" ", teil.get_slice_count(" ") - 1))
-				_pruef(summe == int(f.gl.kerben), "Zeile %s zählt %d von %d Kerben" % [z[0], summe, int(f.gl.kerben)])
-				var im_frei: bool = K.zurueck <= int(f.gl.get("frei", 0))     # R1: erst die freien Felder, dann je Feld eine Kerbe
-				_pruef(im_frei == not String(z[0]).contains(K.text("name.weg") + " "), "Weg in der Zeile nur über den freien Schritt hinaus (zurück %d, frei %d)" % [K.zurueck, int(f.gl.get("frei", 0))])
+		_pruef(not zeile, "keine Zeile „Lösen 1 · …“ neben der Leiste: %s" % str(K.planzeilen()))
+		var fe: Array = K.felder(f)
+		_pruef(fe.size() == int(f.gl.kerben), "Leiste zählt %d von %d Kerben %s" % [fe.size(), int(f.gl.kerben), str(fe)])
+		var im_frei: bool = K.zurueck <= int(f.gl.get("frei", 0))     # R1: erst die freien Felder, dann je Feld eine Kerbe
+		_pruef(im_frei == not fe.any(func(e): return e[0] == "weg"), "Weg in der Leiste nur über den freien Schritt hinaus (zurück %d, frei %d)" % [K.zurueck, int(f.gl.get("frei", 0))])
 		await _knips("2-zurueck-warnung")
 		var tz: String = kf.ui.scene_tip(_zeichen(Kerbbild.ZURUECK))
 		_pruef(tz.begins_with("Du löst dich aus dem Nahkampf") and not tz.contains("{"), "langer Druck zurück: [1353.tip.loesen] neu, Platzhalter gefüllt")
@@ -160,8 +157,13 @@ func _lauf() -> void:
 		await _warte(3)
 		await _knips("3-tipp-gegenschlag")
 		kf.ui.tip_schliessen()
-		var hr: Rect2 = K.holz_rects["hero"][0]
-		var tk: String = kf.ui.scene_tip(hr.get_center())
+		# Chef 15.12., 09:45 („1 Nur unten“): beim Planen keine Kerben am Fuß; ihre Erklärung hängt an den Kerbfeldern der Leiste
+		_pruef(not K.holz_rects.has("hero"), "beim Planen keine Kerben am Fuß des Helden")
+		var tk := ""
+		for x in kf.ui.orders.find_children("*", "Button", true, false):
+			if x.has_meta("kerbfeld") and not String(x.get_meta("kerbfeld")) in [Kerbe.GEGENSCHLAG, Kerbe.WACHSCHUSS, Kerbe.WEHR, Kerbbild.NACH]:
+				tk = str((x.get_meta("tip", ["", ""]) as Array)[kf.ui.lang])
+				break
 		_pruef(tk.begins_with("Deine Kerben für diesen Zug") and tk.contains("das Lösen aus dem Nahkampf und je 3 Schritte"), "langer Druck Kerben: [1267.tip.kerben] neu")
 		kf.ui.show_tip(tk)
 		await _warte(3)

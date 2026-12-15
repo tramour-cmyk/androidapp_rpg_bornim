@@ -403,7 +403,7 @@ func _gl_gegner(f: RefCounted) -> String:
 	var art := art_von(f)
 	var boss: bool = herr == null and bool(f.b.get("boss", false))
 	f.gl = {"art": art, "herr": herr, "boss": boss, "kerben": gegner_kerben(boss), "lauert": 0, "kerben_bereit": 0,
-		"lauerte": false, "offen": false, "kraft": false, "plan": {}, "taeuscht": false, "erster": true, "tempo": tempo_gegner(art),
+		"lauerte": false, "gereizt": false, "offen": false, "kraft": false, "plan": {}, "taeuscht": false, "erster": true, "tempo": tempo_gegner(art),
 		"chance": float(f.b.get("chance", 1.0)), "anfuehrer": herr == null,
 		"ueb": herr == null and bool(f.b.get("ueberfall", false)), "umr": herr == null and bool(f.b.get("umreissen", false)),
 		"stufe_lesen": lesestufe(held.b, art, boss) if held != null else 2}
@@ -705,6 +705,9 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		else:
 			r["tun"] = kosten
 			kerbe -= kosten
+			if (tun == WAFFE or tun == "Z_FUNKEN") and t_ziel != null:     # (7) Teil A: Trefferchance mit Deckung, vom Platz nach dem Weg
+				var weg: PackedVector2Array = r["pfad"]
+				r["treffer"] = treffer_vorschau(f, t_ziel, tun, weg[weg.size() - 1] if weg.size() > 0 else Vector2.INF)
 			if tun == WAFFE or tun == "Z_FUNKEN":
 				r["vertiefen"] = mini(maxi(0, int(p.get("vertiefen", 0))), kerbe)
 				kerbe -= int(r["vertiefen"])
@@ -762,7 +765,10 @@ func planen() -> void:
 		elif art == "Riesenspinne" and ab(g, z) > NAH:
 			p.art = "netz"
 			p.gross = true
-		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.lauerte:
+		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.gereizt and aktion_fern(z) == "":
+			# 322.5 (Chef 15.12., 10:19 „Dann sollen sie mal lauern, aber ich hoffe, die lauern nicht, wenn ich Fernkämpfer bin und sie
+			# einfach abschlachte, dass sie dann schon kommen“): jeden Zug, solange das Ziel zu ihm hin muss; nicht gegen Schützen und
+			# Zauberer, nicht mehr, sobald ein Schuss oder Zauber einen der Gruppe traf (gereizt, held_schlag)
 			p.art = "lauern"
 		elif art == "Riesenfledermaus":
 			p.art = "sturz"
@@ -863,8 +869,8 @@ func _absicht(p: Dictionary, kraft := false, g_art := "") -> Dictionary:
 			a = m.I_HEAVY
 		"netz":
 			a = m.I_WEB
-		"lauern":
-			a = m.I_GROWL
+		"lauern":     # Chef 15.12., 10:17: Kobolde knurren nicht; der Wolf knurrt (Jungwolf, mars.gd), der Kobold lauert
+			a = m.I_LURK
 		"heilen", "kraft", "sammeln":
 			a = m.I_GATHER
 		"rufen":
@@ -1377,6 +1383,17 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 	return [kerbe, frei_]
 
 
+## 322.5 (Chef 15.12., 10:21 „60 passt.“): Zeile zum Lauern von [g] (KERBE_LAUERT) oder zu seinem Schlag aus dem Lauern auf [ziel]
+## (KERBE_LAUERN, [schlag]); je drei Fassungen, zufällig; das Bild hebt bzw. führt die Waffe (kampfort._lauern_zeigen)
+func _lauer_sagen(g: RefCounted, ziel: RefCounted, schlag: bool) -> void:
+	var wo: Array = (X.KERBE_LAUER_WORT.get(String(g.gl.art), X.KERBE_LAUER_WORT["Kobold"]) as Array)[m.lang]
+	var t: String = m.fmt(m.pick("KERBE_LAUERN_SCHLAG" if schlag else "KERBE_LAUERT"), m.lang, [g.name(m.lang), ziel.name(m.lang), wo[0], wo[1], wo[2]])
+	if schlag:
+		m._say(t, g.id, ziel.id, 0, null, true, false, "KERBE_LAUERN")
+	else:
+		m._say(t, g.id, null, 0, null, false, false, "KERBE_LAUERT")
+
+
 ## 322.5: jeder Lauernde aus [lauernde], in dessen Reichweite [f] eben kam, schlägt einmal (Regel 17); das Bild geht vorher den Weg
 ## bis hierher. false: der Held fiel oder der Kampf ist aus
 func _lauernde_schlagen(f: RefCounted, lauernde: Array) -> bool:
@@ -1387,7 +1404,7 @@ func _lauernde_schlagen(f: RefCounted, lauernde: Array) -> bool:
 		m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 		g.gl.kerben_bereit -= 1
 		_antwort("lauern", g, f, f, g)
-		m._say("", g.id, f.id, 0, null, true, false, "KERBE_LAUERN")
+		_lauer_sagen(g, f, true)
 		auf_held(g, f)
 		if not f.standing() or m.outcome != "ONGOING":
 			return false
@@ -1446,7 +1463,7 @@ func _held_stueck(f: RefCounted, t: RefCounted) -> bool:
 		_teil(f, von.lerp(nach, e[0]))
 		g.gl.kerben_bereit -= 1
 		_antwort("lauern", g, f, f, g)
-		m._say("", g.id, f.id, 0, null, true, false, "KERBE_LAUERN")
+		_lauer_sagen(g, f, true)
 		auf_held(g, f)
 		if not f.standing() or m.outcome != "ONGOING":
 			return false
@@ -1481,46 +1498,77 @@ func _setzt_nach(f, wehr: bool, von := [], von_fest := false) -> void:
 			auf_held(g, f, 1.0, true)
 
 
+## Fertigkeit und Zuschläge auf die Trefferchance von [f] gegen [t] mit [tun], ohne Wirkung und ohne Größe und Deckung:
+## [Fertigkeit, Punkte]; dieselbe Rechnung für den Schlag (held_schlag) und die Vorschau (treffer_vorschau)
+func treff_bonus(f: RefCounted, t: RefCounted, tun: String, antwort := false) -> Array:
+	var W := BrsKampf.w()
+	var fert_name := ""
+	var bonus := 0.0
+	if tun == "Z_FUNKEN":
+		fert_name = String(W["zauber"]["Funkenpfeil"]["schule"])
+		bonus += m._beistand(f)
+	else:
+		var wd := _waffe(f)
+		fert_name = String(wd.gruppe)
+		bonus += f.naechster + m._beistand(f)     # 870.5 wie alt: Finte, Ruhige Hand, Beistand
+		if String(wd.get("art", "nah")) == "fern":
+			bonus += float(W["kampf"]["fernkampf_treffer_je_wahrnehmung"]) * float(f.b.werte.get("wahrnehmung", 0))
+	if f.gl.liegt:     # Umreißen: nächster Angriff mit Ungunst
+		bonus += float(W["merkmale"]["umreissen"]["naechster_angriff_treffer"])
+	if not antwort and t.gl.art == "Riesenfledermaus":
+		bonus += _f("ungunst")     # flattert
+	if not antwort and t.gl.offen:
+		bonus -= _f("ungunst")     # nach dem Prankenhieb offen
+	bonus += _zustand_treffer(f, tun == "Z_FUNKEN")
+	return [fert_name, bonus]
+
+
+## (7) Teil A (Chef 15.12., 07:23 „dann interessiert mich tendenziell die Trefferchance mehr“): die Trefferchance von [f] gegen
+## [t] vor dem Angriff, Größe und Deckung eingerechnet, als stünde er auf [von]: {"chance": Prozent, "deckung": senkt Deckung sie?}
+func treffer_vorschau(f: RefCounted, t: RefCounted, tun: String, von := Vector2.INF) -> Dictionary:
+	var tb := treff_bonus(f, t, tun)
+	var lage: Array = m._ebene().treffer_lage(f, t, von) if m._ebene_an() else [0.0, {}]
+	var d: Dictionary = lage[1]
+	var chance := Brs.trefferchance(float(f.b.fert.get(String(tb[0]), 0)), float(t.b.abwehr), float(tb[1]) + float(lage[0]))
+	if bool(d.get("voll", false)):
+		chance = 0.0
+	return {"chance": roundi(chance * 100.0), "deckung": not d.is_empty() and (bool(d["voll"]) or float(d["punkte"]) > 0.0)}
+
+
 ## Schlag des Helden mit [tun] (Waffe oder Funkenpfeil) wie glut2.py held_schlag: Treffer gegen die Abwehr, Schaden mal Schwäche
 ## und [faktor] (Vertiefen, Antwort), nach der Rüstung; Antworten nie kritisch und ohne Ungunst des Flatterns (Regel 7)
 func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := false) -> bool:
 	var W := BrsKampf.w()
+	if t.side == "FOES" and (tun == "Z_FUNKEN" or ab(f, t) > NAH):     # 322.5 (Chef 15.12., 10:19): Beschuss reizt die ganze Gruppe
+		for g: RefCounted in gegner():
+			if g.gl.art == t.gl.art:
+				g.gl.gereizt = true
 	var k: Dictionary = W["kampf"]
-	var fert_name := ""
+	var tb := treff_bonus(f, t, tun, antwort)     # vor den Wirkungen unten (Finte, Umreißen, offen)
+	var fert_name := String(tb[0])
+	bonus += float(tb[1])
 	var grund := 0.0
 	var typ = null
 	if tun == "Z_FUNKEN":
 		var zb: Dictionary = W["zauber"]["Funkenpfeil"]
 		f.sp -= int(zb["kosten"])
-		fert_name = String(zb["schule"])
 		grund = (float(zb["schaden"]) + float(f.b.werte.get(BrsKampf.zauber_grundwert(fert_name), 0))) * m._zauber_faktor(f)     # 870.6: Zauberschaden der Ausrüstung
 		typ = zb.get("typ")
-		bonus += m._beistand(f)
 		m.casting = m.ZAUBER_FX.get(tun)
 		m._say(m.fmt(X.MSG72_CASTS, m.lang, [f.name(m.lang), m.ZAUBER_NAME[tun][m.lang]]), f.id)
 	else:
 		var wd := _waffe(f)
-		fert_name = String(wd.gruppe)
 		var gw = wd.get("grundwert")
 		grund = float(wd["schaden"]) * (1.0 if wd.zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 		typ = wd.get("typ")
-		bonus += f.naechster + m._beistand(f)     # 870.5 wie alt: Finte, Ruhige Hand, Beistand
 		f.naechster = 0.0
 		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
-		if String(wd.get("art", "nah")) == "fern":
-			bonus += float(k["fernkampf_treffer_je_wahrnehmung"]) * float(f.b.werte.get("wahrnehmung", 0))
 	var fw := float(f.b.fert.get(fert_name, 0))
-	if f.gl.liegt:     # Umreißen: nächster Angriff mit Ungunst
-		bonus += float(W["merkmale"]["umreissen"]["naechster_angriff_treffer"])
-		f.gl.liegt = false
-	if not antwort and t.gl.art == "Riesenfledermaus":
-		bonus += _f("ungunst")     # flattert
-	if not antwort and t.gl.offen:
-		bonus -= _f("ungunst")     # nach dem Prankenhieb offen
-		t.gl.offen = false
-	bonus += _zustand_treffer(f, tun == "Z_FUNKEN")
+	f.gl.liegt = false     # Umreißen galt für diesen Angriff (treff_bonus)
+	if not antwort:
+		t.gl.offen = false     # nach dem Prankenhieb offen: galt für diesen Angriff
 	bonus += m.groesse_bonus(f, t)     # Größe beim Treffen (Chef 10.12., 07:38)
-	var chance := Brs.trefferchance(fw, float(t.b.abwehr), bonus)
+	var chance: float = m.deckung_chance(f, t, Brs.trefferchance(fw, float(t.b.abwehr), bonus))     # (7) Teil A: volle Deckung schützt ganz
 	var z: float = m.dice.randf()
 	if tun == "Z_FUNKEN" and m.gegner_ohne_rettung and t.side == "FOES":     # Testmenü „Rettung nie“ wie alt (Mars._brs_zauber)
 		z = 0.0
@@ -1615,7 +1663,7 @@ func auf_held(g, t, faktor := 1.0, gross := false, bonus := 0.0, wehr_hilft := t
 	var abw: Array = BrsKampf.held_abwehr(t.b, String(g.b.get("art", "nah")), tw, not t.drawn)
 	bonus += _zustand_treffer(g)
 	bonus += m.groesse_bonus(g, t)     # Größe beim Treffen (Chef 10.12., 07:38)
-	var chance := Brs.trefferchance(float(g.b.angriff), float(abw[1]), bonus)
+	var chance: float = m.deckung_chance(g, t, Brs.trefferchance(float(g.b.angriff), float(abw[1]), bonus))     # (7) Teil A
 	var z: float = m.dice.randf()
 	var info := ["BRS", int(floor(z * 100.0)) + 1, 0, roundi(chance * 100.0), z < chance, 0, false, false]
 	var Ms = m.get_script()
@@ -1829,6 +1877,8 @@ func gegner_zug() -> void:
 			if kerbe > 0:
 				g.gl.lauert = 1
 				g.gl.kerben_bereit = kerbe
+				if ab(g, f) > NAH:
+					_lauer_sagen(g, f, false)
 			continue
 		if art == "Riesenspinne" and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
 			zaehler.netz += 1
@@ -1850,7 +1900,7 @@ func gegner_zug() -> void:
 			g.gl.lauert = 1
 			g.gl.kerben_bereit = 1
 			g.gl.lauerte = true
-			m._say("", g.id, null, 0, null, false, false, "KERBE_LAUERT")
+			_lauer_sagen(g, f, false)
 			continue
 		g.gl.lauerte = false
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
@@ -1899,6 +1949,8 @@ func gegner_zug() -> void:
 		elif kerbe > 0 and art in w()["lauern_arten"]:     # Regel 17: übrige Kerben lauert
 			g.gl.lauert = 1
 			g.gl.kerben_bereit = kerbe
+			if ab(g, f) > NAH:     # 322.5: sichtbar und im Bericht, nur wenn er auf einen Herankommenden wartet
+				_lauer_sagen(g, f, false)
 	_weg_melden(davor)
 
 
