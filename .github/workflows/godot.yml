@@ -367,6 +367,11 @@ jobs:
           KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/sturz_kampf.py > sturz_kampf.log 2>&1 \
             && cp $RUNNER_TEMP/klassen/sturz-bewegungen.glb $D/sturz-bewegungen.bin && echo daten/sturz-bewegungen.bin >> $D/kauf.txt \
             && cp $RUNNER_TEMP/klassen/sturz-bewegungen.json $D/ && grep "^STURZ BEWEGUNGEN" sturz_kampf.log || { tail -5 sturz_kampf.log; echo "STURZ BEWEGUNGEN fehlen"; }
+          # (7) Teil B (Quintus 14.12.): Schuss für Held und Gefährten mit Bogen (Schuss_* aus Bow & Arrow), gekauft (kauf.txt);
+          # ohne die Datei holt der Held nur aus wie bisher (figur.gd SCHUSS_BEW)
+          KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/schuss_kampf.py > schuss_kampf.log 2>&1 \
+            && cp $RUNNER_TEMP/klassen/schuss-bewegungen.glb $D/schuss-bewegungen.bin && echo daten/schuss-bewegungen.bin >> $D/kauf.txt \
+            && grep "^SCHUSS BEWEGUNGEN" schuss_kampf.log || { tail -5 schuss_kampf.log; echo "SCHUSS BEWEGUNGEN fehlen"; }
           ls -l $D/held_*.bin $D/haare.bin $D/haare_w.bin $D/bewegungen.bin $D/kampf-bewegungen.bin
           # 867 (Vorentscheid Sokrates 13.11., 03:14, Vorlage 6 passt): die Haltungen der Menuehelden (zauber385.py aus den gekauften
           # Protofactor-Saetzen auf das Geruest der UAL, wie im Pruefschritt „Hauptmenübild (867)“) ins Spiel, gekauft (kauf.txt)

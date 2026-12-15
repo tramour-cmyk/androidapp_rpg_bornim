@@ -94,6 +94,8 @@ Release `stufe1` im Kaufrepo: `ANIMSET.SWORD.SHIELD.unitypackage` (698119529), `
 
 **In Gebrauch** (438a Hinfallen und Aufstehen, Theodor 11.12., `tools/blender348/v3/sturz_kampf.py`; Auftrag Chef 10.12., 22:18; auf Zweig `claude/project-thread-qed38c`, Abnahme offen): aus Sword & Shield DeathFront, DeathBack, DeathRight, DeathLeft und GetBackUpFront, GetBackUpBack, GetBackUpRight, GetBackUpLeft (im Kampf gespielt: Front, Back, Right), IdleCombat zum Angleichen.
 
+**In Gebrauch** ((7) Teil B, Schuss für Held und Gefährten mit Bogen, Quintus 14.12., `tools/blender348/v3/schuss_kampf.py`, `godot/kampf/schuss_held.gd`, `godot/regeln/schuss_held.json`; auf Zweig `claude/project-thread-uge1d2`, Abnahme offen): aus Bow & Arrow ShootArrowAllInOne (im Kampf gespielt als „Schuss_ganz“); mit übertragen, noch nicht gespielt: DrawArrow, DrawBow, ShootArrowStart, ShootArrowEnd. Schon vorher in Gebrauch aus Bow & Arrow: WalkBow, RunFastBow (`waffengang.py`).
+
 **In Gebrauch** ((5a) Durchbruch, Befreien und Flucht, Ludwig 14.12.; abgenommen am Film, Chef 14.12., 17:08 und 17:09; `werte.json` arena.durchbruch ram_bewegung, `figur.gd` rammen, kann_rennen): aus Sword & Shield SS_ShieldAttack1 (Schildstoß als Ramme beim Durchbruch) und SS_RunForward (Held rennt bei Flucht und Befreien).
 
 ### Was wir mit Bewegungen abdecken (Stand 27.10., 21:1x; Nachtrag 01.11.: Schwert, Schildabwehr, Bogen, Gehen mit Waffe, Aufstehen jetzt aus den fünf Paketen oben)
