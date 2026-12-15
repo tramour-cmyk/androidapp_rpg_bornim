@@ -123,16 +123,24 @@ func _process_modification_with_delta(delta: float) -> void:
 		"trinken_hand":
 			# Chef 14.12., 22:09 („liegt nicht am Mund an … Handhaltung … wenn der Kopf nach hinten geht, muss die Flasche mit dem Arm
 			# mitgehen“): die gekaufte Bewegung Drink (Ruhe_Trinken) fuehrt Hand und Kopf; die Flasche sitzt fest in der rechten Hand
-			# (trinken.json flasche_hand: Lage im Raum des Handknochens, geeicht in Drink bei 1,2 s: Hals an den Lippen, Boden hoch)
+			# (trinken.json griff_mitte/griff_mund im Raum des Handknochens)
 			if guertel != null and is_instance_valid(guertel): _an_guertel(sk, vorn, oben, quer, m)
 			if becher == null:
 				becher = _flasche()
 				koerper.add_child(becher)
-			var lok: Array = trinken_daten().get("flasche_hand", [])
-			if lok.size() == 12:
-				var l := Transform3D(Vector3(lok[0], lok[1], lok[2]), Vector3(lok[3], lok[4], lok[5]), Vector3(lok[6], lok[7], lok[8]), Vector3(lok[9], lok[10], lok[11]))
-				var g := sk.global_transform * sk.get_bone_global_pose(_b["hand_r"]) * l
-				g.basis = g.basis.orthonormalized() * Basis.from_scale(Vector3.ONE * maxf(becher_k, 0.01) * sk.global_basis.get_scale().x)
+			# Chef 15.12., 06:15 („Die Hand geht um die Flasche. Tut sie nicht.“): die Flasche liegt quer in der Faust (Mitte vor dem
+			# Handteller, Hals zur Daumenseite an die Lippen), die vier Finger schliessen sich um den Bauch (_faust)
+			var mi: Array = trinken_daten().get("griff_mitte", [])
+			var mu: Array = trinken_daten().get("griff_mund", [])
+			if mi.size() == 3 and mu.size() == 3:
+				var hp := sk.get_bone_global_pose(_b["hand_r"])
+				var c := hp * Vector3(mi[0], mi[1], mi[2])
+				var ax := (hp * Vector3(mu[0], mu[1], mu[2]) - c).normalized()
+				_faust(sk, c, ax, becher_k)
+				var y := sk.global_basis * ax
+				var x := y.cross(sk.global_basis * (hp.basis * Vector3.RIGHT)).normalized()
+				var g := Transform3D(Basis(x, y.normalized(), x.cross(y.normalized())), sk.global_transform * c)
+				g.basis = g.basis * Basis.from_scale(Vector3.ONE * maxf(becher_k, 0.01) * sk.global_basis.get_scale().x)
 				becher.global_transform = g
 			var korken := becher.find_child("Korken", true, false) as Node3D
 			if korken: korken.visible = not (zug_t > tz("korken_weg_s", 0.45) and zug_t < tz("korken_drauf_s", 2.2))
@@ -280,6 +288,36 @@ func _flasche() -> MeshInstance3D:
 	hals.add_child(korken)
 	f.top_level = true
 	return f
+
+## die vier Finger der rechten Hand um den Flaschenbauch (Mitte c, Achse ax, Raum des Skeletts): Glied fuer Glied auf den Kreis
+## um die Achse (Bauchhalbmesser an der Stelle plus Fingerdicke), in Richtung Handteller gekruemmt; Anteil a
+func _faust(sk: Skeleton3D, c: Vector3, ax: Vector3, a: float) -> void:
+	if a <= 0.001: return
+	var r0 := tz("bauch_r_m", 0.035); var h0 := tz("bauch_h_m", 0.1) * 0.5; var dick := tz("finger_dick_m", 0.009)
+	for f in ["index", "middle", "ring", "pinky"]:
+		for g in ["01", "02", "03"]:
+			var i := sk.find_bone("%s_%s_r" % [f, g])
+			if i < 0: break
+			var p := sk.get_bone_global_pose(i).origin
+			var k := sk.find_bone("%s_%s_r" % [f, "%02d" % (int(g) + 1)])
+			var jetzt: Vector3 = (sk.get_bone_global_pose(k).origin - p) if k >= 0 else sk.get_bone_global_pose(i).basis.y
+			var l := jetzt.length() if k >= 0 else tz("finger_spitze_m", 0.022)
+			var d := p - c
+			var auf := d.dot(ax)
+			var ra := d - ax * auf
+			if ra.length() < 1e-4: break
+			var rr := r0 * sqrt(maxf(0.0, 1.0 - pow(clampf(auf / h0, -1.0, 1.0), 2.0))) + dick
+			var mitte := c + ax * auf
+			var ziel := p + jetzt.normalized() * l
+			for w_grad in range(0, 181, 2):   # erster Punkt auf dem Kreis eine Glied-Laenge weiter, in Kruemmrichtung
+				var q := mitte + Basis(ax, deg_to_rad(float(w_grad))) * ra.normalized() * rr
+				if (q - p).length() >= l and (q - p).dot(jetzt) > 0.0:
+					ziel = q; break
+			var soll := (ziel - p).normalized()
+			var gp := sk.get_bone_global_pose(i)
+			var qd := Quaternion.IDENTITY.slerp(Quaternion(jetzt.normalized(), soll), a)
+			gp.basis = Basis(qd) * gp.basis
+			sk.set_bone_global_pose(i, gp)
 
 ## die Finger der Seite gestreckt (Ruhelage des Geruests), die Hand flach statt Faust (Sokrates 11:12 zum Spaehen)
 func _flach(sk: Skeleton3D, seite: String, a: float) -> void:
