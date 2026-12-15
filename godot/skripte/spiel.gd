@@ -58,7 +58,7 @@ func _ready() -> void:
 		if a.begins_with("--sprache="): Sprache.lang = a.substr(10)
 		elif a.begins_with("--") and a.contains("="): bildlauf = true
 	if bildlauf and Sprache.lang == "": Sprache.lang = "de"
-	if not bildlauf and DisplayServer.get_name() != "headless": Testmodus.takt_setzen(Testmodus.TAKT_SPIEL)   # 1270.6: fest 30
+	if not bildlauf and DisplayServer.get_name() != "headless": Testmodus.takt_setzen(Testmodus.takt_beim_start())   # 1270.6: fest 30; Siegmund 15.12.: außer der Chef hat im Testmenü gewählt
 	licht = Licht.new()
 	add_child(licht)
 	wetter = Wetter.new()
