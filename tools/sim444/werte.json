@@ -908,6 +908,8 @@
       "parade":      {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/parry_block.tscn", "glanz": 0.3, "grau": 0.75, "ton": [0.90, 0.74, 0.45], "lichter": false, "weg": ["Flash", "Ring", "Arc", "Shield"], "groesse": 0.25},
       "parade_waffe": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/parry_block.tscn", "glanz": 0.15, "grau": 0.75, "ton": [0.90, 0.74, 0.45], "lichter": false, "weg": ["Flash", "Ring", "Arc", "Shield"], "groesse": 0.12, "_": "(10) Parade mit der Waffe ohne Schild, kleiner als am Schild (Chef 15.12., 18:18 „gerne mit kleinerem Blitz“)"},
       "funken":      {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/parry_block.tscn", "glanz": 0.3, "grau": 0.75, "ton": [0.90, 0.74, 0.45], "lichter": false, "weg": ["Flash", "Ring", "Arc", "Shield", "Clang", "Glint"], "groesse": 0.12, "mitte_y": 1.2, "_funken": "438a Streifer (11.12.): nur Sparks und Metal der Parade; mit Clang und Glint leuchtete der Effekt golden über die Szene (Film 11, Bild 750)"},
+      "feuerball":   {"art": "geschoss", "pfad": "res://addons/reeboo_combat/effects/projectiles/projectile_fireball.tscn", "lichter": false, "groesse": 0.6, "kampf": {"staerke": 0.8}, "_": "Ignaz 15.12. (Vorauswahl 51): Glutkugel fliegt als Feuerball, Feuer darf glänzen"},
+      "feuerbolzen": {"art": "geschoss", "pfad": "res://addons/reeboo_combat/effects/projectiles/projectile_fire_bolt.tscn", "lichter": false, "groesse": 0.6, "kampf": {"staerke": 0.8}, "_": "Ignaz 15.12. (Vorauswahl 41): Funkenpfeil fliegt als Feuerbolzen"},
       "parade_funken": {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_parry_sparks.tscn", "lichter": false, "groesse": 0.5, "kampf": {"staerke": 0.8}, "_": "Ignaz 15.12. (Chef 14:10 Vorauswahl 22): Funkenschauer Klinge auf Klinge, Combat Mega R1; Abwechslung zur Parade (fx.alternativen)"},
       "klirren":     {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_armor_clang.tscn", "lichter": false, "groesse": 0.5, "mitte_y": 1.2, "kampf": {"staerke": 0.7}, "_": "Ignaz 15.12. (Vorauswahl 21): Rüstung klirrt, Abwechslung zum Streifer-Funken"},
       "krit_funken": {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_critical.tscn", "lichter": false, "groesse": 0.5, "kampf": {"farben": [[1.0, 0.86, 0.55], [0.85, 0.62, 0.30], [0.40, 0.20, 0.08]], "staerke": 0.8}, "_": "Ignaz 15.12. (Vorauswahl 31): Funkenfächer in Gold, Abwechslung zum Goldstern"},
@@ -932,7 +934,7 @@
       "kritisch": {"mit": ["krit_funken"], "anteil": 0.5}, "parade": {"mit": ["parade_funken"], "anteil": 0.5},
       "parade_waffe": {"mit": ["parade_funken"], "anteil": 0.5}, "funken": {"mit": ["klirren"], "anteil": 0.5},
       "Stumpfe Waffen/treffer": {"mit": ["wuchtschlag"], "anteil": 0.5}},
-    "zauber": {"MISSILES": "arkan", "BOMB_SMOKE": "rauch"},
+    "zauber": {"MISSILES": "arkan", "BOMB_SMOKE": "rauch", "FIREBALL": "feuerball", "FIRE_BOLT": "feuerbolzen"},
     "zustand": {"BURN": "brennend", "POISON": "vergiftet", "BLEED": "blutend", "STUN": "betaeubt", "SLOW": "verlangsamt"},
     "monster": {"wolf": {"sprung": "staubschlag"}, "dire_wolf": {"sprung": "staubschlag"}}
   }

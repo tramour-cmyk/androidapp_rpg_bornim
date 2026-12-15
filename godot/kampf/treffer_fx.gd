@@ -160,6 +160,26 @@ static func zeige(name: String, eltern: Node3D, at: Vector3, hoehe := 1.8, blick
 	return n
 
 
+## Ignaz 15.12. (Vorauswahl 51 Feuerball, 41 Feuerbolzen): ein Geschoss aus dem Combat Mega (R1, ein Knoten mit Mündung, Körper und
+## Einschlag), gedämpft nach der Tabelle (Farben, Stärke, Größe, ohne Punktlichter); der Aufrufer ruft launch(von, nach). null ohne Paket
+static func projektil(name: String) -> Node3D:
+	if name == "" or not aktiv():
+		return null
+	var sz: PackedScene = szene(name)
+	if sz == null:
+		return null
+	var e := eintrag(name)
+	var fx: Node = (sz as PackedScene).instantiate()
+	if not fx is Node3D or not "effect_scale" in fx:
+		fx.queue_free()
+		return null
+	fx.set("autostart", false)     # sonst fliegt es beim Eintritt in den Baum los (play)
+	_daempfe(name, fx, e)
+	fx.set("effect_scale", float(e.get("groesse", 1.0)))
+	gezeigt[name] = int(gezeigt.get(name, 0)) + 1
+	return fx as Node3D
+
+
 ## hängt die Spur [name] (R3) an [an_knoten]: als Klinge zwischen [base] und [tip] (lokal), sonst als Band hinter dem Knoten;
 ## sie zeichnet ab [ab_s] für [dauer_s] und läuft dann aus. Die Spur selbst liegt in [welt] (Kampfort) und folgt dem Knoten über
 ## ein RemoteTransform3D: ihr Netz liegt in Weltlage und darf nicht in den Umriss der Figur oder ihrer Waffe zählen (Kamera,
