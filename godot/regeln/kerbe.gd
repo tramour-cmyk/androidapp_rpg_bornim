@@ -696,6 +696,9 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		else:
 			r["tun"] = kosten
 			kerbe -= kosten
+			if (tun == WAFFE or tun == "Z_FUNKEN") and t_ziel != null:     # (7) Teil A: Trefferchance mit Deckung, vom Platz nach dem Weg
+				var weg: PackedVector2Array = r["pfad"]
+				r["treffer"] = treffer_vorschau(f, t_ziel, tun, weg[weg.size() - 1] if weg.size() > 0 else Vector2.INF)
 			if tun == WAFFE or tun == "Z_FUNKEN":
 				r["vertiefen"] = mini(maxi(0, int(p.get("vertiefen", 0))), kerbe)
 				kerbe -= int(r["vertiefen"])
@@ -1472,44 +1475,71 @@ func _setzt_nach(f, wehr: bool, von := [], von_fest := false) -> void:
 			auf_held(g, f, 1.0, true)
 
 
+## Fertigkeit und Zuschläge auf die Trefferchance von [f] gegen [t] mit [tun], ohne Wirkung und ohne Größe und Deckung:
+## [Fertigkeit, Punkte]; dieselbe Rechnung für den Schlag (held_schlag) und die Vorschau (treffer_vorschau)
+func treff_bonus(f: RefCounted, t: RefCounted, tun: String, antwort := false) -> Array:
+	var W := BrsKampf.w()
+	var fert_name := ""
+	var bonus := 0.0
+	if tun == "Z_FUNKEN":
+		fert_name = String(W["zauber"]["Funkenpfeil"]["schule"])
+		bonus += m._beistand(f)
+	else:
+		var wd := _waffe(f)
+		fert_name = String(wd.gruppe)
+		bonus += f.naechster + m._beistand(f)     # 870.5 wie alt: Finte, Ruhige Hand, Beistand
+		if String(wd.get("art", "nah")) == "fern":
+			bonus += float(W["kampf"]["fernkampf_treffer_je_wahrnehmung"]) * float(f.b.werte.get("wahrnehmung", 0))
+	if f.gl.liegt:     # Umreißen: nächster Angriff mit Ungunst
+		bonus += float(W["merkmale"]["umreissen"]["naechster_angriff_treffer"])
+	if not antwort and t.gl.art == "Riesenfledermaus":
+		bonus += _f("ungunst")     # flattert
+	if not antwort and t.gl.offen:
+		bonus -= _f("ungunst")     # nach dem Prankenhieb offen
+	bonus += _zustand_treffer(f, tun == "Z_FUNKEN")
+	return [fert_name, bonus]
+
+
+## (7) Teil A (Chef 15.12., 07:23 „dann interessiert mich tendenziell die Trefferchance mehr“): die Trefferchance von [f] gegen
+## [t] vor dem Angriff, Größe und Deckung eingerechnet, als stünde er auf [von]: {"chance": Prozent, "deckung": senkt Deckung sie?}
+func treffer_vorschau(f: RefCounted, t: RefCounted, tun: String, von := Vector2.INF) -> Dictionary:
+	var tb := treff_bonus(f, t, tun)
+	var lage: Array = m._ebene().treffer_lage(f, t, von) if m._ebene_an() else [0.0, {}]
+	var d: Dictionary = lage[1]
+	var chance := Brs.trefferchance(float(f.b.fert.get(String(tb[0]), 0)), float(t.b.abwehr), float(tb[1]) + float(lage[0]))
+	if bool(d.get("voll", false)):
+		chance = 0.0
+	return {"chance": roundi(chance * 100.0), "deckung": not d.is_empty() and (bool(d["voll"]) or float(d["punkte"]) > 0.0)}
+
+
 ## Schlag des Helden mit [tun] (Waffe oder Funkenpfeil) wie glut2.py held_schlag: Treffer gegen die Abwehr, Schaden mal Schwäche
 ## und [faktor] (Vertiefen, Antwort), nach der Rüstung; Antworten nie kritisch und ohne Ungunst des Flatterns (Regel 7)
 func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := false) -> bool:
 	var W := BrsKampf.w()
 	var k: Dictionary = W["kampf"]
-	var fert_name := ""
+	var tb := treff_bonus(f, t, tun, antwort)     # vor den Wirkungen unten (Finte, Umreißen, offen)
+	var fert_name := String(tb[0])
+	bonus += float(tb[1])
 	var grund := 0.0
 	var typ = null
 	if tun == "Z_FUNKEN":
 		var zb: Dictionary = W["zauber"]["Funkenpfeil"]
 		f.sp -= int(zb["kosten"])
-		fert_name = String(zb["schule"])
 		grund = (float(zb["schaden"]) + float(f.b.werte.get(BrsKampf.zauber_grundwert(fert_name), 0))) * m._zauber_faktor(f)     # 870.6: Zauberschaden der Ausrüstung
 		typ = zb.get("typ")
-		bonus += m._beistand(f)
 		m.casting = m.ZAUBER_FX.get(tun)
 		m._say(m.fmt(X.MSG72_CASTS, m.lang, [f.name(m.lang), m.ZAUBER_NAME[tun][m.lang]]), f.id)
 	else:
 		var wd := _waffe(f)
-		fert_name = String(wd.gruppe)
 		var gw = wd.get("grundwert")
 		grund = float(wd["schaden"]) * (1.0 if wd.zweite else float(f.b.get("waffe_faktor", 1.0))) + (float(f.b.werte.get(gw, 0)) if gw != null else 0.0)     # 870.6: Güte
 		typ = wd.get("typ")
-		bonus += f.naechster + m._beistand(f)     # 870.5 wie alt: Finte, Ruhige Hand, Beistand
 		f.naechster = 0.0
 		f.geschlagen = true     # Stich aus dem Hinterhalt nur als erster eigener Schlag
-		if String(wd.get("art", "nah")) == "fern":
-			bonus += float(k["fernkampf_treffer_je_wahrnehmung"]) * float(f.b.werte.get("wahrnehmung", 0))
 	var fw := float(f.b.fert.get(fert_name, 0))
-	if f.gl.liegt:     # Umreißen: nächster Angriff mit Ungunst
-		bonus += float(W["merkmale"]["umreissen"]["naechster_angriff_treffer"])
-		f.gl.liegt = false
-	if not antwort and t.gl.art == "Riesenfledermaus":
-		bonus += _f("ungunst")     # flattert
-	if not antwort and t.gl.offen:
-		bonus -= _f("ungunst")     # nach dem Prankenhieb offen
-		t.gl.offen = false
-	bonus += _zustand_treffer(f, tun == "Z_FUNKEN")
+	f.gl.liegt = false     # Umreißen galt für diesen Angriff (treff_bonus)
+	if not antwort:
+		t.gl.offen = false     # nach dem Prankenhieb offen: galt für diesen Angriff
 	bonus += m.groesse_bonus(f, t)     # Größe beim Treffen (Chef 10.12., 07:38)
 	var chance: float = m.deckung_chance(f, t, Brs.trefferchance(fw, float(t.b.abwehr), bonus))     # (7) Teil A: volle Deckung schützt ganz
 	var z: float = m.dice.randf()

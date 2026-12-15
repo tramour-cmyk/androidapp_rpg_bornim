@@ -39,7 +39,7 @@ func _lauf() -> void:
 	var m: Variant = kf.mars
 	for f: Variant in m.all:
 		if f.side == "PARTY":
-			f.auto = true
+			f.auto = OS.get_environment("VORSCHAU") == ""
 		f.max_hp = 999
 		f.hp = 999
 	for id: Variant in kf.figures:
@@ -69,6 +69,27 @@ func _lauf() -> void:
 			fig.tween.kill()
 		fig.gang = ""
 	print("FILMDECKUNG gestellt %s, Deckung %s" % [stellen, eb.deckung(m.find("hero"), m.find(stellen.keys()[1]))])
+	if OS.get_environment("VORSCHAU") != "":     # Standbild: die Vorschau auf den Gegner (Trefferchance mit Deckungszeichen)
+		var kb: Variant = kf.ui.kerbe
+		var wer: Variant = null
+		for i in 900:
+			await process_frame
+			wer = kb.waehlender() if kb != null else null
+			if wer != null:
+				break
+		if wer == null:
+			print("FILMDECKUNG FEHLER: der Held kommt nicht an die Wahl")
+			quit(1)
+			return
+		kf.ui.tip_schliessen()
+		var gid := String(stellen.keys()[1])
+		var tun := OS.get_environment("TUN") if OS.get_environment("TUN") != "" else "waffe"
+		kb.vs.setzen(wer, kb.plan(wer, gid, tun), gid)
+		print("FILMDECKUNG Vorschau %s" % [kb.vs.r])
+		for i in 45:
+			await process_frame
+		quit(0)
+		return
 	var sek := float(OS.get_environment("SEKUNDEN")) if OS.get_environment("SEKUNDEN") != "" else 30.0
 	var n := 0
 	while n < int(sek * 30.0):

@@ -497,6 +497,8 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 		zeilen.append([String(plan["name"]), GOLD])
 	if bool(r.get("flucht", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien
 		zeilen.append(["%d %%" % int(r.get("chance", 0)), GOLD])
+	elif r.has("treffer"):     # (7) Teil A (Chef 15.12., 07:23/07:24): Trefferchance mit Deckung; senkt Deckung sie, steht ihr Zeichen daneben
+		zeilen.append(["%d %%" % int(r["treffer"]["chance"]), GOLD, bool(r["treffer"]["deckung"])])
 	if not reicht():
 		zeilen.append([kb.text("vorschau.reicht_nicht"), GOLD_MATT])
 	if bool(r.get("sackgasse", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien durch Feinde
@@ -505,7 +507,7 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var fs: int = ui.sp(12)
 	var breit := maxf(marken.size() * 16.0 * dp, 40 * dp)
 	for z: Array in zeilen:
-		breit = maxf(breit, ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+		breit = maxf(breit, ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (fs * 1.5 if z.size() > 2 and z[2] else 0.0))
 	var hoch := 26.0 * dp + zeilen.size() * fs * 1.25
 	var box := Rect2(anker - Vector2(breit * 0.5 + 8 * dp, 0.0 if unten else hoch), Vector2(breit + 16 * dp, hoch))
 	var vr: Rect2 = o.get_viewport_rect()
@@ -524,8 +526,24 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var y := box.position.y + 26 * dp
 	for z: Array in zeilen:
 		var w: float = ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var zeichen: bool = z.size() > 2 and z[2]
+		var x := box.get_center().x - (w + (fs * 1.5 if zeichen else 0.0)) * 0.5
 		y += fs * 1.25
-		o.draw_string(ui.font, Vector2(box.get_center().x - w * 0.5, y - fs * 0.3), String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, z[1])
+		o.draw_string(ui.font, Vector2(x, y - fs * 0.3), String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, z[1])
+		if zeichen:
+			_deckung_zeichen(Vector2(x + w + fs * 0.95, y - fs * 0.3), fs * 0.55, z[1])
+
+
+## das Deckungszeichen: ein Felsbrocken auf dem Boden, Fuß bei [c], halbe Breite [r]
+func _deckung_zeichen(c: Vector2, r: float, col: Color) -> void:
+	var o: CanvasItem = ui.overlay
+	var fels := PackedVector2Array([c + Vector2(-r, 0), c + Vector2(-r * 0.8, -r * 0.75), c + Vector2(-r * 0.2, -r * 1.3),
+		c + Vector2(r * 0.55, -r * 1.05), c + Vector2(r, 0)])
+	var z := fels.duplicate()
+	z.append(fels[0])
+	o.draw_polyline(z, TUSCHE, 3.0 * ui.dp, true)
+	o.draw_colored_polygon(fels, col)
+	o.draw_line(c + Vector2(-r * 1.35, 0), c + Vector2(r * 1.35, 0), col, 1.4 * ui.dp, true)
 
 
 ## die Kerben des Zugs nach der Rechnung: [[Art, Zeichen], …] (Lösen und Weg geschlagen, freie Felder hohl, Tun, Vertiefen, Haltung)

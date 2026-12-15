@@ -1890,6 +1890,23 @@ func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	return {"voll": float(bestes["hoehe"]) >= hoch - GLEICH, "punkte": maxf(punkte, 0.0), "p": punkt, "hoehe": float(bestes["hoehe"]), "name": String(bestes.get("name", ""))}
 
 
+## (7) Vorschau: [Punkte der Größe, Deckung] von [x] gegen [ziel], als stünde [x] auf [px] (INF: wo er steht); ohne Wirkung
+func treffer_lage(x: RefCounted, ziel: RefCounted, px := Vector2.INF) -> Array:
+	_faden_schutz.lock()
+	var alt: Variant = mars.arena_punkte.get(x.id, null)
+	if px != Vector2.INF:
+		mars.arena_punkte[x.id] = px
+	var erg := [_groesse_in(x, ziel), _deckung_in(x, ziel)]
+	if px != Vector2.INF:
+		if alt == null:
+			mars.arena_punkte.erase(x.id)
+		else:
+			mars.arena_punkte[x.id] = alt
+		_sync()
+	_faden_schutz.unlock()
+	return erg
+
+
 ## Prozentpunkte auf die Trefferchance von [x] gegen [ziel]: arena.groesse.wirkung je Verdopplung (Halbierung: minus) der sichtbaren
 ## Fläche gegenüber dem Bezug (arena.groesse.bezug von vorn, ohne Deckung); ganz verdeckt wie die kleinste Fläche „flaeche_min“
 func groesse_punkte(x: RefCounted, ziel: RefCounted) -> float:
