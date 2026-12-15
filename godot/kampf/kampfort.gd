@@ -277,8 +277,9 @@ func _ready() -> void:
 		ui.refresh()
 		return
 	# 785.10 (259, alt SkirmishScreen.kt 1395–1404): im leichten Kampf (mars.easy: Held mindestens leicht_ab Stufen über dem
-	# stärksten Gegner, kein Boss) wartet der Kampf auf „Kämpfen“ oder „Schnell“ (kampf_ui.gd); nicht mit Kerben (930.6)
-	if mars.easy() and not mars.kerbe:
+	# stärksten Gegner, kein Boss) wartet der Kampf auf „Kämpfen“ oder „Schnell“ (kampf_ui.gd); auch mit Kerben (Chef 15.12., 11:17
+	# „57, ja, unbedingt“)
+	if mars.easy():
 		tor = "leicht"
 		ui.refresh()
 		return
@@ -300,11 +301,11 @@ func tor_wahl(verjagen: bool) -> void:
 const SCHNELL_HALT := ["Schnell hält an: {0} ist unter einem Drittel des Lebens. Du übernimmst.", "Quick stops: {0} is below a third of their life. You take over."]   # [259T.halt]
 var schnell_verlust := {}
 func schnell() -> void:
-	if mars.outcome != "ONGOING" or not mars.easy() or mars.kerbe or (busy and tor == ""):
+	if mars.outcome != "ONGOING" or not mars.easy() or (busy and tor == ""):
 		return
 	tor = ""
 	_run(func() -> void:
-		var r: Dictionary = mars.quick()
+		var r: Dictionary = mars.quick(_react)
 		schnell_verlust = r.get("lost", {})
 		var halt: String = String(SCHNELL_HALT[mars.lang]).replace("{0}", mars.all[0].name(mars.lang)) if r.get("stopped", false) else ""
 		mars._say(halt))
