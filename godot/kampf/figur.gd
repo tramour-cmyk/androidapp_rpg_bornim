@@ -6425,7 +6425,7 @@ func parade_liste(von: Vector3) -> Array:
 			elif ang < -PARADE_SEITE:
 				liste = ["P2_ParryRight", "P2_Blocked"]
 	else:
-		liste = ["P1_Blocked"]
+		liste = ["P1_Blocked", "P1_IdleBlock"]
 	return liste.filter(func(x): return anim.has_animation(x))
 
 

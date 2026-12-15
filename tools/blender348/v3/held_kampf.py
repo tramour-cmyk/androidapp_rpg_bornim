@@ -249,7 +249,8 @@ for vs, endung, paket, namen in PARADE:
         env = dict(os.environ, QUELLE=src, ZIEL=pro, NAME=vs + n, OUT=out, BECKEN='bein')
         r = subprocess.run([sys.executable, '-I', os.path.join(HIER, 'zauber385.py')], env=env, capture_output=True, text=True)
         if r.returncode or not os.path.exists(out):
-            print('FEHLER PARADE', vs + n, r.stdout[-600:], r.stderr[-600:]); raise SystemExit('Parade: %s nicht uebertragen' % (vs + n))
+            # Blocked1hMelee: der FBX-Import von Blender bricht ab (KeyError armature_setup, 15.12.); dann ohne diese Bewegung
+            print('FEHLER PARADE (ausgelassen)', vs + n, (r.stdout + r.stderr)[-300:].replace('\n', ' ')); continue
         vorher = set(bpy.data.objects); va = set(bpy.data.actions)
         bpy.ops.import_scene.gltf(filepath=out)
         q = next(o for o in bpy.data.objects if o.type == 'ARMATURE' and o not in vorher)
