@@ -58,4 +58,18 @@ const INTENTS := {
 		"Take aim: a shot harder than usual, without a ring. Counter: that figure Defends, ducks, and the arrow misses."],
 	"shadow": ["In den Schatten: er verschwindet; bis zu seinem nächsten Zug haben Angriffe auf ihn Ungunst. Hilft: jeder Treffer vorher, auch ein leichter, hält ihn im Licht.",
 		"Into the shadows: he vanishes; until his next turn, attacks on him are at disfavor. Counter: any hit beforehand, however light, keeps him in the light."],
+	# 15.12. (Chef 10:17 „alle fehlenden Ansagen der Gegner mit einbauen“; Sätze von Sokrates 11:06 dem Chef gezeigt): ohne diese Einträge
+	# blieb langes Drücken auf „Hieb“, „Biss“, „Klauen“, „Knurren“, „Lauern“ und „Flucht“ stumm; Flucht wörtlich [1601.ansage.flee]
+	"slash": ["Hieb: ein einfacher Schlag, ohne Ring. Hilft: Wehr gibt ihm Ungunst; meist lohnt der eigene Angriff mehr.",
+		"Slash: a plain blow, without a ring. Counter: Defend puts it at disfavor; usually your own attack is worth more."],
+	"bite": ["Biss: ein einfacher Biss, ohne Ring. Hilft: Wehr gibt ihm Ungunst; meist lohnt der eigene Angriff mehr.",
+		"Bite: a plain bite, without a ring. Counter: Defend puts it at disfavor; usually your own attack is worth more."],
+	"claw": ["Klauen: ein einfacher Angriff mit den Klauen, ohne Ring. Hilft: Wehr gibt ihm Ungunst; meist lohnt der eigene Angriff mehr.",
+		"Claws: a plain attack with the claws, without a ring. Counter: Defend puts it at disfavor; usually your own attack is worth more."],
+	"growl": ["Knurren: der Wolf greift diese Runde nicht an. Hilft: Zeit für einen Schlag auf den Leitwolf.",
+		"Growl: the wolf does not attack this round. Counter: time for a blow at the pack leader."],
+	"lurk": ["Lauern: er hält die Waffe bereit und schlägt zu, wenn jemand in seine Reichweite kommt. Hilft: Abstand halten oder ihn selbst angreifen.",
+		"Lurk: he holds his weapon ready and strikes when someone comes within his reach. Counter: keep your distance or attack him yourself."],
+	"flee": ["Flucht: er sucht einen Ausweg und ist nach seinem nächsten Zug fort. Lässt du ihn ziehen, bleibt dir die Erfahrung, aber nur die halbe Beute. Hilft: Schuss und Zauber erreichen ihn überall, Nahkampf nur, wenn der Weg reicht.",
+		"Flee: he looks for a way out and is gone after his next turn. Let him go and you keep the experience, but only half the loot. Counter: shots and spells reach him anywhere, melee only if the way is short enough."],
 }

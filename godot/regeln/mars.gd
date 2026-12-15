@@ -281,6 +281,8 @@ var I_PAW := _intent("paw", "Prankenhieb", "Paw swipe", "STRIKE", [2, 6, 0], tru
 var I_POUNCE := _intent("pounce", "Anspringen", "Pounce", "STRIKE", null, false, false, false, "POUNCE")
 ## 399.2b: ein Jungwolf knurrt nur, kein Angriff (Homer [210T.growl])
 var I_GROWL := _intent("growl", "Knurren", "Growl", "WAIT", null, false, false, false, "GROWL")
+## 15.12. (Chef 10:17 „Kobolde sollten nicht knurren“): der Kobold lauert mit der Waffe bereit (kerbe.gd „lauern“); Wirkung wie Knurren, nur der Name
+var I_LURK := _intent("lurk", "Lauern", "Lurk", "WAIT", null, false, false, false, "GROWL")
 var I_CIRCLE := _intent("circle", "Einkreisen", "Circle", "GATHER", null, false, false, false, "CIRCLE", true)
 var I_VENOM := _intent("venom", "Gift sammeln", "Gather venom", "STRIKE", [2, 6, 0], true, false, true)
 var I_WEB := _intent("web", "Netz werfen", "Throw web", "STRIKE", null, false, true, false, "WEB")     # 986 (4): EN wie [870.14.ansage.web]
