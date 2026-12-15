@@ -21,6 +21,10 @@ const RAND_HINTEN := {"round_shield": 0.02, "shield": 0.04}   # 4.4.1: Brett 1,7
 # (Schulter, Oberarm an der Oberkante; Lage aus 376.1), Kampf bis 5,8 cm (Kleriker, Ausweichen)
 const NETZ_M := 0.005        # Kampf: Messbilder über 5 mm werden gezählt
 const RUECKEN_M := 0.10      # neu 01.11.: Kämpfer 2,5 bis 7,4, Kleriker 2,7 bis 9,1 cm
+# Umhang ruht (Chef 14.12., 20:24): ohne Umhang liegt der Schild direkt am Kettenhemd, Wachsoldat im Rennen 11,8 cm (mit Umhang 8,2).
+# Chef 15.12., 06:36 (👍 auf Telegram, Nachricht 5767, zum Film rueckenschild-ohne-umhang.mp4): sitzt gut, Schild bleibt. Gilt nur, solange
+# der Umhangplatz ausgeblendet ist; mit Umhang bleibt RUECKEN_M
+const RUECKEN_OHNE_UMHANG_M := 0.12
 const KAMPF_M := 0.06        # neu 01.11.: Kämpfer nie, Kleriker bis 5,0 cm in 4 von 1600 Messbildern (alt 5,8 cm in 9)
 const TIEF_M := 0.02     # erlaubt: Schild höchstens 2 cm in einer Kapsel (Kapseln sind grob, Kleidung liegt darüber)
 const OHNE := [8, 10]    # MENSCH_KAPSELN: linker Ober- und Unterarm halten den Schild
@@ -537,7 +541,7 @@ func _run() -> void:
 				if t[0] > nt[0]:
 					nt = t
 					nbei = zt
-			_check(nt[0] <= RUECKEN_M, "%s Rücken %s: Körper höchstens %.3f m im Schild (Netz, bei %.2f s, Stelle %s cm)" % [k, b, nt[0], nbei, nt[1]])
+			_check(nt[0] <= (RUECKEN_M if Beute.platz_an("CLOAK") else RUECKEN_OHNE_UMHANG_M), "%s Rücken %s: Körper höchstens %.3f m im Schild (Netz, bei %.2f s, Stelle %s cm)" % [k, b, nt[0], nbei, nt[1]])
 		for b in ([] if OS.get_environment("KAPSELN") == "" else ["Stehen", "Gehen", "Rennen"]):
 			if not ap.has_animation(b):
 				continue

@@ -4536,6 +4536,7 @@ var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
+	var tief_wahl: Array = []     # Rudolf: [Weite, Aufschlag, Versatz] der tiefen Klinge (ebene.gd vorstoss „tief“)
 	if fighter.monster == null:
 		if _ss():
 			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
@@ -4547,12 +4548,22 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		# Das Bild würfelt nur unter diesen; reicht der eigene Hieb nicht (ohne Schild), ein Schwerthieb des Satzes, der reicht
 		var nd: Dictionary = vor_ebene.get("niedrig", {})
 		var reicht: Array = (nd.get("reicht", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
+		# Rudolf (Chef 15.12., 06:32: „die Berechnung, ob es Treffer gibt oder nicht, erfolgt in der Ebene. Und die Visualisierung ist
+		# ja nur die Umsetzung“): gegen jedes Ziel nennt die Ebene die Hiebe, die beim Treffer an seinen Körper kommen („reicht“), und
+		# die, die es mit ihrer tiefsten Klinge schaffen („tief“: Weite, Aufschlag, Versatz). Das Bild wählt beim Treffer nur darunter,
+		# wie Theo gegen niedrige Ziele; nennt die Ebene keinen, bleibt die Wahl wie bisher
+		if reicht.is_empty():
+			var td: Dictionary = {} if daneben else vor_ebene.get("tief", {})
+			reicht = ((vor_ebene.get("reicht", []) as Array) + td.keys()).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
 		if not reicht.is_empty() and not nm in reicht:
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
 			var aus: Array = eigene if not eigene.is_empty() else reicht
 			nm = String(aus[randi() % aus.size()])
 		if (nd.get("t", {}) as Dictionary).has(nm):
 			auf = float(nd["t"][nm])
+		elif not daneben and (vor_ebene.get("tief", {}) as Dictionary).has(nm) and not nm in (vor_ebene.get("reicht", []) as Array):
+			tief_wahl = vor_ebene["tief"][nm]
+			auf = float(tief_wahl[1])
 	elif _zweibeiner() and hieb.size() >= 3:
 		var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
 		nm = "Prankenhieb" if pr else "Hieb"
@@ -4585,6 +4596,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# den Schritt ([Treffer, daneben] in m in Blickrichtung); das Bild liest es nur
 	var vor := Vector3.ZERO
 	var weiten: Array = vor_ebene.get(nm, vor_ebene.get("*", []))
+	if not tief_wahl.is_empty() and weiten.size() >= 2:
+		weiten = [float(tief_wahl[0]), weiten[1]]
 	# 438a (Chef 11.12., 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“): nennt die Ebene zu diesem Angriff
 	# die Abwehr des Ziels ([beim Treffer, daneben], ebene.gd vorstoss „wehr“), merkt sie sich der Angreifer; kampfort.gd lässt das
 	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
@@ -4605,6 +4618,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
 		# 438a: seitlicher Versatz des Vorstoßes beim Treffer, wie die Ebene ihn rechnet (ebene.gd vorstoss „seit“)
 		var sv: Dictionary = vor_ebene.get("seit", {})
+		if not tief_wahl.is_empty():
+			sv = {nm: tief_wahl[2]}
 		if daneben and fehl_art == "daneben" and ebene_wehr.size() >= 3 and String(ebene_wehr[2]) == "daneben":
 			sv = vor_ebene.get("frei_seit", {})     # daneben: seitlich am Ziel vorbei
 		if (not daneben or fehl_art == "daneben") and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
@@ -7503,6 +7518,58 @@ func rise() -> int:
 		return 0
 	_play("Aufstehen" if anim and anim.has_animation("Aufstehen") else "Stehen", 0.2)
 	return 0
+
+
+## Samuel 14.12. (Chef 19:30: „Unter Kotlin hatten wir eine Trinkbewegung von allen Tränken“; 22:09: Flasche an den Mund, mit dem
+## Arm mit): wer im Kampf einen Trank trinkt, trinkt sichtbar mit der gekauften Bewegung Drink (Ruhe_Trinken, rechte Hand), die
+## Flasche fest in der Hand (feuerhaende.gd trinken_hand); die Waffe der rechten Hand hängt derweil an der linken Hüfte (feste Faust
+## aus), danach zurück. Gibt zurück, wie lange es dauert (ms), damit der nächste Schritt wartet; 0 ohne die Bewegung.
+var trinkhaende: Feuerhaende = null
+
+func trinke(item: String) -> int:
+	if down or liegt_lage != "" or model == null or anim == null or not anim.has_animation("Ruhe_Trinken"): return 0
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null or sk.find_bone("hand_r") < 0 or sk.find_bone("pelvis") < 0: return 0
+	if trinkhaende == null or not is_instance_valid(trinkhaende):
+		trinkhaende = Feuerhaende.new()
+		trinkhaende.name = "Trinkhaende"
+		trinkhaende.koerper = self
+		trinkhaende.gefaess = "flasche"
+		sk.add_child(trinkhaende)
+	trinkhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(item, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
+	if trinkhaende.becher: trinkhaende.becher.queue_free(); trinkhaende.becher = null   # neue Farbe
+	trinkhaende.zug_t = 0.0
+	trinkhaende.guertel = null
+	trinkhaende._guertel_von = Transform3D()
+	var ff := sk.get_node_or_null("FesteFaust") as SkeletonModifier3D
+	var waffe: Node3D = null
+	var lok := Transform3D()
+	var main := _waffe_id()
+	if main != "" and _waffenhand() != "L":
+		for at in sk.find_children("*", "BoneAttachment3D", true, false):
+			if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
+				waffe = at.get_child(0) as Node3D
+	if waffe:
+		if ff: ff.active = false
+		lok = waffe.transform
+		var g := waffe.global_transform
+		waffe.top_level = true
+		waffe.global_transform = g
+		trinkhaende.guertel = waffe
+	trinkhaende.pose = "trinken_hand"
+	var tp := Feuerhaende.tz("tempo", 1.0)
+	_play("Ruhe_Trinken", 0.2)
+	if anim.current_animation == "Ruhe_Trinken": anim.speed_scale = tp
+	var dauer := Feuerhaende.tz("dauer_s", 3.0) / tp
+	var h := trinkhaende
+	get_tree().create_timer(dauer).timeout.connect(func() -> void:
+		if is_instance_valid(h): h.pose = ""; h.guertel = null
+		if is_instance_valid(waffe):
+			waffe.top_level = false
+			waffe.transform = lok
+		if is_instance_valid(ff): ff.active = true
+		_idle())
+	return int(dauer * 1000.0)
 
 
 func howl() -> void:
