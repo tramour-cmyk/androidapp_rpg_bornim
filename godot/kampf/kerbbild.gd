@@ -51,7 +51,9 @@ var nach := 0
 var zurueck := 0     # Raum und Flucht R1: Felder zurück vor dem Tun, erst die freien, dann je Feld eine Kerbe
 var haltung := ""
 var gewaehlt := false     # der Spieler hat am Daumen etwas geändert (sonst spielt der Vorschlag, 7.1)
+var gemerkt := {}         # Kennung -> Haltung, die der Spieler zuletzt gewählt hat; gilt in jedem weiteren Zug (Chef 14.12., 16:51: „Auswahl merken“)
 var fuer := ""
+var _start := ["", false, null]     # Haltung, gewählt, gemerkte Wahl zu Beginn des Zugs (Abbrechen)
 var symbol_rects := {}    # Zeichen -> Rect2 des Daumenmenüs in diesem Bild
 var blitze: Array = []    # [Kennung, Platz, Beginn]: Antwort
 var verstreichen: Array = []   # [Kennung, Platz, Beginn, Zahl der Plätze]
@@ -112,6 +114,11 @@ func waehlender():
 		nach = 0
 		zurueck = 0
 		haltung = m.gk.vorschlag_haltung(f)
+		var wahl := String(gemerkt.get(f.id, ""))
+		if wahl != "" and (wahl != Kerbe.WACHSCHUSS or m.gk.aktion_fern(f) != ""):     # die Wahl bleibt, solange sie geht
+			haltung = wahl
+			gewaehlt = true
+		_start = [haltung, gewaehlt, gemerkt.get(f.id)]     # Abbrechen stellt diesen Stand wieder her
 		vs.leeren()     # (6) jede Figur plant in ihrem eigenen Zug (Chef 13.12., 22:06)
 	return f
 
@@ -540,8 +547,8 @@ func _glanz_pflegen(t: float) -> void:
 
 
 ## Ein Zeichen in der Größe [r] um [c]: Klinge, Pfeilspitze, Schild, Vertiefen (schwarz umrandet, damit es auf Gras und Stein steht)
-func _zeichen(art: String, c: Vector2, r: float, col: Color, rand: bool) -> void:
-	var o: CanvasItem = ui.overlay
+func _zeichen(art: String, c: Vector2, r: float, col: Color, rand: bool, flaeche: CanvasItem = null) -> void:
+	var o: CanvasItem = flaeche if flaeche != null else ui.overlay
 	var w := maxf(1.0, r * 0.22)
 	var pts: Array = []     # [Polylinie oder Fläche, ist Fläche]
 	match art:
@@ -574,25 +581,33 @@ func _zeichen(art: String, c: Vector2, r: float, col: Color, rand: bool) -> void
 				o.draw_polyline(line, TUSCHE, w + 2.0 * ui.dp, true)
 			o.draw_polyline(line, col, w, true)
 
-## 7.2: das Daumenmenü rechts über dem Schalter Würfel, offen drei Zeichen, je Kerbe eine kleine Kerbe darunter
+## 7.2: das Menü der Zeichen; Chef 14.12., 18:15 („ich habe mein B und kann aber auch C nutzen“): es öffnet am Helden, zur freien
+## Seite hin, im Bild wie in der Draufsicht, und jede Wahl füllt die Kerben unten in der Leiste (kampf_ui _kerbholz); Abbrechen und
+## Bestätigen gibt es nur dort (Chef 18:17). Je Zeichen darunter je Kerbe eine kleine Kerbe, darunter sein Name.
 func _menue(sr: Rect2, f) -> void:
-	var dp: float = ui.dp
-	var unten := minf(sr.size.y, ui.overlay.get_viewport_rect().size.y - ui.panel_height())
-	var x := sr.size.x - 4 * dp - 24 * dp
-	var y := unten - 4 * dp - 44 * dp - 34 * dp
-	var rest: int = _rest(f)
-	var arten: Array = [_m().gk.haltungen(f)[0], Kerbe.WEHR, NACH, ZURUECK]
 	if not offen:
 		return
+	var dp: float = ui.dp
+	var unten := minf(sr.end.y, ui.overlay.get_viewport_rect().size.y - ui.panel_height()) - 30 * dp
+	var mm: Array = _mitte_mass(f)
+	var c0: Vector2 = mm[0] if mm[0] != Vector2.INF else sr.get_center()
+	var seite := 1.0 if c0.x <= sr.get_center().x else -1.0     # zur Seite mit mehr Platz
+	var rest: int = _rest(f)
+	var arten: Array = [_m().gk.haltungen(f)[0], Kerbe.WEHR, NACH, ZURUECK]
+	var winkel := [-60.0, -15.0, 30.0, 75.0]     # Bogen um den Helden, von oben nach unten
+	var oben := maxf(sr.position.y, ui.oben_frei()) + 30 * dp
 	for j in arten.size():
 		var art: String = arten[j]
-		var c := Vector2(x, y - (arten.size() - 1 - j) * 58 * dp)
+		var a := deg_to_rad(float(winkel[j]))
+		var c := c0 + Vector2(cos(a) * seite, sin(a)) * MENUE_DP * dp
+		c.x = clampf(c.x, sr.position.x + 30 * dp, sr.end.x - 30 * dp)
+		c.y = clampf(c.y, oben, unten)
 		var zahl := (zurueck + (_loesen_kerben(f) if zurueck > 0 else 0)) if art == ZURUECK \
 				else (mini(nach, rest) if art == NACH else (rest - mini(nach, rest) if art == haltung else 0))
 		# Fund Kampf lesbar: am Zeichen „zurück“ sind freie Felder hohl, was eine Kerbe kostet (Lösen, Feld ohne Frei) gefüllt
 		var hohl := mini(zurueck, int(f.gl.get("frei", 0))) if art == ZURUECK else 0
 		var an := zahl > 0
-		ui.overlay.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.78))
+		ui.overlay.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.82))
 		ui.overlay.draw_arc(c, 24 * dp, 0, TAU, 48, ZEICHEN if an else RAND, (2.0 if an else 1.2) * dp, true)
 		_zeichen(art, c - Vector2(0, 3 * dp), 9.5 * dp, ZEICHEN if an else ZEICHEN_MATT, false)
 		for q in zahl:     # je Kerbe eine kleine goldene Kerbe unter dem Zeichen
@@ -607,17 +622,152 @@ func _menue(sr: Rect2, f) -> void:
 		_name_am_zeichen(art, c, an)
 
 
-## Kampf lesbar (Entwurf A ohne Zahl, Chef 08.12., 15:04): links neben jedem Zeichen sein Name aus der Quelle (1267 Namen)
+const MENUE_DP := 90.0     # Abstand der Zeichen von der Mitte des Helden (Bedienmaß wie FINGER_DP, keine Spielzahl)
+
+
+## Kampf lesbar (Entwurf A ohne Zahl, Chef 08.12., 15:04): unter jedem Zeichen sein Name aus der Quelle (1267 Namen)
 func _name_am_zeichen(art: String, c: Vector2, an: bool) -> void:
 	var wort := text("name." + ("vertiefen" if art == NACH else art))
 	if wort == "":
 		return
 	var dp: float = ui.dp
-	var fs: int = ui.sp(14)
+	var fs: int = ui.sp(12)
 	var w: float = ui.font.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var r := Rect2(c.x - 30 * dp - w - 12 * dp, c.y - fs * 0.75, w + 12 * dp, fs * 1.5)
-	ui.overlay.draw_rect(r, Color(0, 0, 0, 0.78))
-	ui.overlay.draw_string(ui.font, Vector2(r.position.x + 6 * dp, c.y + fs * 0.33), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZEICHEN if an else ZEICHEN_MATT)
+	var r := Rect2(c.x - w * 0.5 - 5 * dp, c.y + 25 * dp, w + 10 * dp, fs * 1.35)
+	ui.overlay.draw_rect(r, Color(0, 0, 0, 0.82))
+	ui.overlay.draw_string(ui.font, Vector2(r.position.x + 5 * dp, r.position.y + fs * 1.0), wort, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ZEICHEN if an else ZEICHEN_MATT)
+
+
+# ---------------------------------------------------------------- Kerbholz in der Leiste (Chef 14.12., 18:15–18:26)
+
+## Die Kerben des Zugs, wie sie die Leiste zeigt: [[Art, fest], …]. Fest ist, was die Rechnung setzt (Lösen, Weg, das Tun, eine
+## Handlung, Flucht); wählbar sind die übrigen (Vertiefen, Reaktion). Ohne Vorschau: was „Zug beenden“ täte (alle in der Reaktion).
+func felder(f: Variant) -> Array:
+	var aus := []
+	if f == null or f.gl.is_empty():
+		return aus
+	var gk: Variant = _m().gk
+	var r: Dictionary = vs.r if vs.steht() else gk.rechnung(f, plan(f, "", Kerbe.WARTEN))
+	var n := int(f.gl.kerben)
+	var handlung: bool = vs.steht() and vs.plan.has("order")
+	if bool(r.get("flucht", false)):
+		for i in n:
+			aus.append(["flucht", true])
+		return aus
+	if bool(r.get("weiter", false)):     # vorweg (Trank, Tausch, Waffe): der Rest bleibt frei, der Zug geht weiter
+		for i in n:
+			aus.append(["handlung", true] if i < int(r.get("vorweg", 0)) else ["frei", true])
+		return aus
+	for i in int(r.get("loesen", 0)):
+		aus.append(["loesen", true])
+	for i in int(r.get("weg_kerben", 0)):
+		aus.append(["weg", true])
+	var tat := "handlung" if handlung else ("schuss" if gk.aktion_fern(f) == Kerbe.WAFFE else "schlag")
+	if not handlung and String(vs.plan.get("tun", Kerbe.WAFFE)) != Kerbe.WAFFE:
+		tat = "handlung"
+	for i in int(r.get("tun", 0)):
+		aus.append([tat, true])
+	for i in int(r.get("vertiefen", 0)):
+		aus.append([NACH, handlung])
+	for i in int(r.get("halt", 0)):
+		aus.append([String(r.get("haltung", "")), handlung])
+	while aus.size() < n:
+		aus.append(["frei", handlung])
+	while aus.size() > n:
+		aus.pop_back()
+	return aus
+
+
+## Wort eines Feldes aus der Quelle (1267 Namen); eine Handlung trägt den Namen ihres Knopfs
+func feld_wort(e: Array) -> String:
+	match String(e[0]):
+		"handlung":
+			return String(vs.plan.get("name", "")) if vs.steht() else ""
+		"flucht":
+			return ui.t("Flucht", "Run")
+		"frei":
+			return ui.t("frei", "free")
+		NACH:
+			return text("name.vertiefen")
+	return text("name." + String(e[0]))
+
+
+## Tipp auf das Feld [i]: eine freie oder wartende Kerbe wechselt Gegenschlag (Wachschuss) → Wehr → Vertiefen (nur mit einem Tun);
+## eine Art der Reaktion je Zug (GLUT 3.7, Chef 14.12., 18:09 „Macht das Sinn?“): die Wahl gilt für alle wartenden Kerben, Vertiefen
+## füllt bis zu diesem Feld. Ohne Vorschau stellt der Tipp die Vorschau „Zug beenden“
+func feld_tipp(f: Variant, i: int) -> void:
+	var fl := felder(f)
+	if i < 0 or i >= fl.size() or bool(fl[i][1]):
+		return
+	var erste := i
+	while erste > 0 and not bool(fl[erste - 1][1]):
+		erste -= 1
+	var haupt: String = _m().gk.haltungen(f)[0]
+	var folge := [haupt, Kerbe.WEHR]
+	if vs.steht() and int(vs.r.get("tun", 0)) > 0:
+		folge.append(NACH)
+	var art := String(fl[i][0])
+	var nx: String = folge[(folge.find(art) + 1) % folge.size()] if art in folge else haupt
+	gewaehlt = true
+	if nx == NACH:
+		nach = i - erste + 1
+	else:
+		haltung = nx
+		gemerkt[f.id] = nx
+		nach = mini(nach, i - erste)
+	_plan_sicher(f)
+	vs.neu_rechnen(f)
+	ui.refresh()
+
+
+## der Knopf „Zurück“ der Leiste: wie das Zeichen am Helden, je Tipp ein Feld mehr
+func zurueck_tipp(f: Variant) -> void:
+	_symbol(f, ZURUECK)
+	_plan_sicher(f)
+	vs.neu_rechnen(f)
+	ui.refresh()
+
+
+## „Zug beenden“: die Vorschau „alle Kerben in die Reaktion“, ausgelöst wird mit Bestätigen
+func zug_beenden(f: Variant) -> void:
+	_plan_sicher(f)
+	ui.refresh()
+
+
+## „Abbrechen“: Vorschau weg, Wahl dieses Zugs zurück auf den Stand zu Zugbeginn
+func abbrechen(f: Variant) -> void:
+	vs.leeren()
+	offen = false
+	nach = 0
+	zurueck = 0
+	haltung = String(_start[0]) if String(_start[0]) != "" else _m().gk.vorschlag_haltung(f)
+	gewaehlt = bool(_start[1])
+	if _start[2] == null:
+		gemerkt.erase(f.id)
+	else:
+		gemerkt[f.id] = _start[2]
+	ui.refresh()
+
+
+## steht keine Vorschau, wird die Reaktion des Zugs eine (kein Tun, alle übrigen Kerben warten), damit Bestätigen sie auslöst
+func _plan_sicher(f: Variant) -> void:
+	if not vs.steht():
+		vs.setzen(f, {"tun": Kerbe.WARTEN, "ziel": ""}, "reaktion")
+
+
+## Zeichen eines Feldes auf [o] in [r] (links im Feld): Reaktion und Vertiefen mit ihrem Zeichen, sonst eine Kerbe (geschlagen, wenn fest)
+func feld_zeichnen(o: CanvasItem, e: Array, r: Rect2, an: bool) -> void:
+	var dp: float = ui.dp
+	var c := Vector2(r.position.x + 15 * dp, r.get_center().y)
+	var art := String(e[0])
+	var col := ZEICHEN if an else ZEICHEN_MATT
+	if art in [Kerbe.GEGENSCHLAG, Kerbe.WACHSCHUSS, Kerbe.WEHR, NACH]:
+		_zeichen(art, c, 8.0 * dp, col, false, o)
+		return
+	var kf := _form(c + Vector2(0, -2 * dp), false, 1.0, dp)
+	if art != "frei":
+		o.draw_colored_polygon(kf, SCHNITT)
+	_seiten(o, kf, col, 1.3 * dp, dp)
 
 
 ## Kampf lesbar (Entwurf B, Chef 08.12., 15:04): Zeilen im Kampfbericht, solange der Held plant: was der Plan kostet (je Teil Name
@@ -647,7 +797,7 @@ func planzeilen() -> Array:
 	var nahe: Array = gk.gegner().filter(func(g: Variant) -> bool: return g.standing() and gk.ab(g, f) == Kerbe.NAH)
 	var loesen := 1 if zurueck > 0 and not nahe.is_empty() and n >= Kerbe._i("loesen") else 0
 	var zk := maxi(0, zurueck_kerben(f) - loesen * Kerbe._i("loesen"))     # zurueck_kerben zählt das Lösen mit (Raum und Flucht 0e781c1)
-	var tun := mini(Kerbe._i("tun"), maxi(0, n - loesen - zk))
+	var tun := 0     # Chef 14.12., 18:26 (Kerbholz): ohne Vorschau gilt, was „Zug beenden“ täte, kein Tun; die Zeile sagt dasselbe wie die Leiste
 	var nl := mini(mini(nach, _rest(f)), maxi(0, n - loesen - zk - tun))
 	var h: String = haltung if gewaehlt else gk.vorschlag_haltung(f)
 	var teile := []
@@ -756,18 +906,22 @@ func tippen(p: Vector2) -> bool:
 		for art in symbol_rects:
 			if (symbol_rects[art] as Rect2).has_point(p):
 				_symbol(f, String(art))
+				if String(art) != NACH and String(art) != ZURUECK:     # Chef 14.12., 18:19: das Menü schließt nach der Wahl der Reaktion
+					offen = false
+				_plan_sicher(f)     # die Wahl steht unten in der Leiste, Bestätigen löst sie aus
 				vs.neu_rechnen(f)
 				ui.refresh()
 				return true
-	if _trifft_figur(f, p):
+	# 322.6 (Chef 14.12., 14:18: „wenn die … Gegner eng beieinander stehen zu dritt, da den richtigen zu erwischen“): unter allen
+	# Figuren, die der Finger trifft, zählt die, deren Mitte ihm am nächsten liegt (gemessen an ihrer Größe), nicht die erste der Liste
+	var g: Variant = _am_finger(m.gk.gegner().filter(func(x: Variant) -> bool: return x.standing()), p)
+	if _trifft_selbst(f, p) and (g == null or _naehe(f, p) <= _naehe(g, p)):
 		offen = not offen
 		ui.refresh()
 		return true
 	var ziele: Array = m.targets(f)
 	var vom_geist: Array = vs.r.get("ziele", []) if vs.steht() and vs.plan.get("hin") is Vector2 else []
-	for g in m.gk.gegner():
-		if not g.standing() or not _trifft_figur(g, p):
-			continue
+	if g != null:
 		if g.id in vom_geist:     # vom Geisterplatz aus: hingehen und zuschlagen
 			var pg: Dictionary = plan(f, g.id)
 			pg["hin"] = vs.plan["hin"]
@@ -775,10 +929,14 @@ func tippen(p: Vector2) -> bool:
 			return vs.tipp(f, pg, g.id)
 		if ziele.has(g):
 			return vs.tipp(f, plan(f, g.id), g.id)
-		# Kampf lesbar (Chef 09.12., 14:15): ein Tipp auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht
-		var vorn = _davor(f, g)
-		if vorn != null:
-			ui.log_line(text("nicht_heran").replace("{ziel}", g.name(ui.lang)).replace("{vorn}", vorn.name(ui.lang)))
+		# Kampf lesbar (Chef 09.12., 14:15): ein Tipp auf einen Gegner, an den der Held nicht herankommt, sagt, wer davor steht;
+		# 322.6 (Chef 14.12., 20:10): dazu die Vorschau wie beim Platz neben ihm (so weit heran wie möglich, Rest in der Haltung)
+		var vorn0 = _davor(f, g)
+		if vorn0 != null:
+			ui.log_line(text("nicht_heran").replace("{ziel}", g.name(ui.lang)).replace("{vorn}", vorn0.name(ui.lang)))
+		if m._ebene_an():
+			return vs.tipp(f, plan(f, g.id), g.id)
+		if vorn0 != null:
 			ui.refresh()
 		return true
 	var q: Vector2 = vs.ebene_von(p) if m._ebene_an() else Vector2.INF
@@ -794,15 +952,50 @@ func tippen(p: Vector2) -> bool:
 	return vs.tipp(f, pp, "platz")
 
 
-## trifft der Tipp [p] die Figur von [x] (im Bild ihr Umriss, in der Draufsicht ihr Kreis)?
+const FINGER_DP := 28.0     # 322.6: so weit um die Mitte einer Figur trifft der Finger sie auch neben ihrem Umriss (halbe Fingerkuppe)
+
+
+## 322.6: von [liste] die Figur, die der Tipp [p] trifft und deren Mitte ihm am nächsten ist (null: keine)
+func _am_finger(liste: Array, p: Vector2) -> Variant:
+	var best: Variant = null
+	var nah := INF
+	for x: Variant in liste:
+		if not _trifft_figur(x, p):
+			continue
+		var d := _naehe(x, p)
+		if d < nah:
+			nah = d
+			best = x
+	return best
+
+
+## Abstand des Tipps [p] zur Mitte von [x], geteilt durch ihre halbe Größe im Bild (1 = am Rand)
+func _naehe(x: Variant, p: Vector2) -> float:
+	var mr := _mitte_mass(x)
+	return mr[0].distance_to(p) / maxf(float(mr[1]), 1.0)
+
+
+## Mitte und halbe Größe der Figur [x] im Bild: in der Draufsicht ihr Kreis, sonst die Mitte des Körpers über den Füßen
+func _mitte_mass(x: Variant) -> Array:
+	if vs.karte:
+		var fe: Variant = _m()._ebene().finde(x.id)
+		return [vs.bild_von(vs._punkt(x)), maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, 16.0 * ui.dp)]
+	var fig: Variant = _k().figures.get(x.id)
+	if fig == null:
+		return [Vector2.INF, 1.0]
+	var h: float = ui._tall(fig)
+	return [ui._foot(fig) - Vector2(0.0, h * 0.5), h * 0.5]
+
+
+## trifft der Tipp [p] die Figur von [x] (im Bild ihr Umriss oder FINGER_DP um ihre Mitte, in der Draufsicht ihr Kreis, mindestens 16 dp)?
 func _trifft_figur(x: Variant, p: Vector2) -> bool:
 	if vs.karte:
 		var e: Variant = _m()._ebene()
 		var fe: Variant = e.finde(x.id)
-		var rad: float = maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, 16.0 * ui.dp)
+		var rad: float = maxf((float(fe.k["r"]) if fe != null else 0.35) * vs._s, 16.0 * ui.dp)     # in der Draufsicht wie bisher: sonst schluckt der Kreis die Plätze daneben (Prüfer 14.12.)
 		return vs.bild_von(vs._punkt(x)).distance_to(p) <= rad
 	var fig = _k().figures.get(x.id)
-	return fig != null and fig.visible and not fig.down and _trifft(fig, p)
+	return fig != null and fig.visible and not fig.down and (_trifft(fig, p) or (_mitte_mass(x)[0] as Vector2).distance_to(p) <= FINGER_DP * ui.dp)
 
 
 ## (6) zuletzt, über allem: Draufsicht, Geisterfigur, Kosten, ✗; in der Draufsicht das Daumenmenü darüber
@@ -830,6 +1023,19 @@ func _davor(f, t):
 	return best
 
 
+## 322.6 (Chef 14.12., 14:18: „dieser Tipp ist halt in 3D echt schwierig auf dem Boden“): der eigene Held nimmt im Bild nur seinen
+## Körper (halb so breit wie hoch, oder FINGER_DP um die Mitte), sonst schluckt sein Umriss die Plätze gleich neben ihm
+func _trifft_selbst(f: Variant, p: Variant) -> bool:
+	if vs.karte:
+		return _trifft_figur(f, p)
+	var fig: Variant = _k().figures.get(f.id)
+	if fig == null or not fig.visible:
+		return false
+	var h: float = ui._tall(fig)
+	var ft: Vector2 = ui._foot(fig)
+	return Rect2(ft.x - h * 0.25, ft.y - h * 1.1, h * 0.5, h * 1.2).has_point(p) or (_mitte_mass(f)[0] as Vector2).distance_to(p) <= FINGER_DP * ui.dp
+
+
 func _trifft(fig, p: Vector2) -> bool:
 	var h: float = ui._tall(fig)
 	var ft: Vector2 = ui._foot(fig)
@@ -850,6 +1056,7 @@ func _symbol(f, art: String) -> void:
 		nach = nach + 1 if nach < rest else 0
 	elif art != haltung:
 		haltung = art
+		gemerkt[f.id] = art
 		if nach >= rest and nach > 0:
 			nach -= 1
 	elif nach > 0:

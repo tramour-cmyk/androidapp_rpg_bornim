@@ -694,7 +694,7 @@ func _kulisse_backen() -> void:
 	k.far = cam.far
 	k.size = base_size * rand
 	k.frustum_offset = base_off
-	k.global_transform = cam.global_transform
+	k.global_transform = global_transform * Transform3D(Basis(), Vector3(0, eye, 0))     # Teil 2: immer für die ungedrehte Kamera
 	# Licht und Dunst ins Bild, Farbverlauf (Tonwerte, Sättigung, Kontrast) und Glühen erst im Hauptbild, sonst doppelt
 	if _welt_env != null:
 		var e := _welt_env.duplicate() as Environment
@@ -735,6 +735,8 @@ func _kulisse_backen() -> void:
 		cam.add_child(_kulisse)
 	(_kulisse.mesh as QuadMesh).size = groesse
 	_kulisse.position = Vector3(mitte.x, mitte.y, -tiefe)
+	_kulisse.visible = true
+	_kulisse_gedreht = false     # Teil 2: _drehen_anwenden schaltet im nächsten Bild wieder auf die echten Bäume, wenn gedreht
 	_kulisse_laeuft = false
 	kulisse_mal += 1
 	if not _kulisse_deckt(float(d.get("hoehe_spiel", 0.3))):     # Kasten oder Fenster änderten sich während des Rechnens
@@ -762,6 +764,23 @@ func _kulisse_deckt(hoehe_spiel: float) -> bool:
 	return true
 
 
+## Siegmund 14.12. (Chef 19:46, A56 Build 326, Halle: ohne Bäume und Boden Grafik 27 → 10 ms): die Bilder aus dem glTF (Fels, Erde,
+## Balken je 512–1024 px, Rinde, Laub) kamen ohne Mipmaps an; ferner Boden und Wände lasen so je Bildpunkt quer durch das ganze Bild.
+## Einmal je Bild Mipmaps dazu (Meta am Bild, gilt für jeden weiteren Kampf); Kampf messen schaltet zum Vergleich zurück
+var mip_tausch: Array = []     # [ShaderMaterial, Bild ohne, Bild mit Mipmaps]
+static func mit_mipmaps(t: Texture2D) -> Texture2D:
+	if t.has_meta("mit_mip"): return t.get_meta("mit_mip")
+	var img := t.get_image()
+	if img == null or img.has_mipmaps() or img.is_compressed() or img.get_width() < 16:
+		return t
+	img = img.duplicate()
+	img.generate_mipmaps()
+	var neu := ImageTexture.create_from_image(img)
+	neu.resource_name = t.resource_name
+	t.set_meta("mit_mip", neu)
+	return neu
+
+
 func _toon_all(n: Node) -> void:
 	if n is MeshInstance3D:
 		var mi := n as MeshInstance3D
@@ -773,7 +792,10 @@ func _toon_all(n: Node) -> void:
 			# Richard 10.12.: die Schablone kostete am A56 fast die ganze Zeit der Bäume (daten/kampfort_licht.json „ferne_ohne_tusche“)
 			m.shader = _inkless_toon() if rn.ends_with("_fern") and licht_daten().get("ferne_ohne_tusche", true) else load("res://kampf/toon.gdshader")
 			if src is BaseMaterial3D and (src as BaseMaterial3D).albedo_texture:
-				m.set_shader_parameter("tex", (src as BaseMaterial3D).albedo_texture)
+				var alt: Texture2D = (src as BaseMaterial3D).albedo_texture
+				var neu := mit_mipmaps(alt)
+				m.set_shader_parameter("tex", neu)
+				if neu != alt: mip_tausch.append([m, alt, neu])
 			else:
 				m.set_shader_parameter("tex", _plain(Color.WHITE))
 			if rn.begins_with("laub"):
@@ -1309,7 +1331,7 @@ func _pivot_range(p: Vector2, z: float, k: float, lo: Vector2, hi: Vector2, only
 		for kp: Array in fig.kapseln():
 			for e: Vector3 in [kp[0], kp[1]]:
 				var ne := _near_of(e)
-				var rr: float = float(kp[2]) * cam.near / maxf(-(e - cam.position).z, 0.01)
+				var rr: float = float(kp[2]) * cam.near / maxf(_tiefe(e), 0.01)
 				qs.append(ne - Vector2(rr, rr))
 				qs.append(ne + Vector2(rr, rr))
 		for q in qs:
@@ -1321,9 +1343,285 @@ func _pivot_range(p: Vector2, z: float, k: float, lo: Vector2, hi: Vector2, only
 	return [mn, mx]
 
 
+## Kampfkamera nah und weit (Thread Martin; Chef 14.12., 13:50: „die Kamera einfach deutlich näher ranzoomen … will die Action
+## sehen. Und wenn ich dran bin, kann die Kamera ruhig weiter weggehen … Überblick … dafür hätte ich ja eigentlich meine 2D-Planung“):
+## jede Meldung mit Handelndem stellt den Blick auf Handelnden und Ziel (nah); ist der Spieler dran (_done), fährt sie weit. Die Nahlinse
+## liegt als letzter Faktor über Schlagzoom (_hit_camera) und Randrückzug (_rand_kamera): die rechnen weiter gegen die Grundstellung,
+## vor ihnen nimmt _fokus_zuruecknehmen die Nahlinse des letzten Bilds zurück. Zahlen: daten/kampfkamera.json; KAMPFKAMERA=aus schaltet ab.
+const Kampfblick = preload("res://kampf/kampfblick.gd")
+var fokus: Array = []     # Kennungen, auf die die Kamera heranfährt; leer = weit
+var fokus_z := 1.0     # jetziger Zoom der Nahlinse über der Grundstellung (1 = weit)
+var fokus_c := Vector2.INF     # Punkt der Nahebene, der jetzt in der Mitte der Szene steht
+var _fokus_roh: Array = []     # [Größe, Versatz] vor der Nahlinse, [Größe, Versatz] danach
+static var _kk: Variant = null
+
+
+static func kamera_daten() -> Dictionary:
+	if _kk == null:
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://daten/kampfkamera.json"))
+		_kk = j if j is Dictionary else {}
+	var d: Dictionary = (_kk as Dictionary).duplicate(true)
+	if OS.get_environment("KAMPFKAMERA") == "aus":
+		d["an"] = false
+	return d
+
+
+func _fokus_setzen(e: Dictionary) -> void:
+	var ids: Array = []
+	for id: Variant in [e.get("actor"), e.get("target")]:
+		if id != null and figures.has(id) and not ids.has(id):
+			ids.append(id)
+	if not ids.is_empty():
+		if ids != fokus:
+			dreh_auto = _blick_waehlen(ids)
+		fokus = ids
+
+
+## die Linse des letzten Bilds ohne Nahlinse (nur wenn seitdem niemand sonst die Linse gesetzt hat, etwa _fit_camera)
+func _fokus_zuruecknehmen() -> void:
+	if _fokus_roh.is_empty() or cam == null:
+		return
+	if is_equal_approx(cam.size, float(_fokus_roh[2])) and cam.frustum_offset.is_equal_approx(_fokus_roh[3]):
+		cam.size = _fokus_roh[0]
+		cam.frustum_offset = _fokus_roh[1]
+	_fokus_roh = []
+
+
+## Ziel der Nahlinse: [Zoom, Mitte auf der Nahebene], aus den Körpern (Kapseln mit Dicke), Köpfen und Waffen der Figuren im Fokus
+func _fokus_ziel(d: Dictionary, sc: Vector2) -> Array:
+	var mn := Vector2(INF, INF)
+	var mx := Vector2(-INF, -INF)
+	for id: Variant in fokus:
+		var fig: Figur = figures.get(id)
+		if fig == null or not fig.visible:
+			continue
+		var qs: Array = [_near_of(fig.position), _near_of(fig.head())]
+		for kp: Array in fig.kapseln():
+			for e: Vector3 in [kp[0], kp[1]]:
+				var ne := _near_of(e)
+				var rr: float = float(kp[2]) * cam.near / maxf(_tiefe(e), 0.01)
+				qs.append(ne - Vector2(rr, rr))
+				qs.append(ne + Vector2(rr, rr))
+		for w: Vector3 in fig.waffen_punkte():
+			qs.append(_near_of(w))
+		for q: Vector2 in qs:
+			mn = mn.min(q)
+			mx = mx.max(q)
+	if mn.x == INF:
+		return [1.0, sc]
+	var vs := get_viewport().get_visible_rect().size
+	var per := base_size / vs.y
+	var sz := scene_rect().size * per
+	var box := (mx - mn).max(Vector2(0.0001, 0.0001))
+	var z := minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x)
+	z = clampf(z, 1.0, float(d.get("zoom_max", 2.0)))
+	# über den Köpfen Platz für Ansagen und Namen (ansage_536): oben_dp am Schirm, beim Zoom z in Maß der Nahebene
+	var oben: float = float(d.get("oben_dp", 0.0)) * (vs.x / 412.0) * per / z
+	if oben > 0.0:
+		mx.y += oben
+		box = (mx - mn).max(Vector2(0.0001, 0.0001))
+		z = clampf(minf(float(d.get("rahmen_hoehe", 0.6)) * sz.y / box.y, float(d.get("rahmen_breite", 0.8)) * sz.x / box.x), 1.0, float(d.get("zoom_max", 2.0)))
+	var c := (mn + mx) / 2.0
+	c.y += box.y * float(d.get("mitte_hoch", 0.0))
+	return [z, c]
+
+
+func _fokus_kamera(dt: float) -> void:
+	if cam == null:
+		return
+	var d: Dictionary = kamera_daten()
+	var vs := get_viewport().get_visible_rect().size
+	var per := base_size / vs.y
+	var c0 := scene_rect().size / 2.0
+	var sc := Vector2(base_off.x + (c0.x - vs.x / 2.0) * per, base_off.y - (c0.y - vs.y / 2.0) * per)     # Mitte der Szene, Nahebene
+	if fokus_c == Vector2.INF:
+		fokus_c = sc
+	var an := bool(d.get("an", true))
+	var nah: Dictionary = d.get("nah", {})
+	var dr: Dictionary = d.get("dreh", {})
+	# Drehung: im Zug des Spielers sein Winkel, bei einer Handlung der gerechnete Blick (Teil 2)
+	var dreh_ziel := 0.0
+	if an:
+		dreh_ziel = dreh_spieler if fokus.is_empty() else dreh_auto
+	# weich anfahren und abbremsen (gedämpfte Feder): kein Satz im ersten Bild (kamera_992)
+	var dz := dreh_jetzt + rad_to_deg(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel)))
+	# zwei Federn hintereinander: auch die Beschleunigung setzt weich ein (kamera_992 misst den Wechsel der Fahrt je Bild)
+	var td := float(dr.get("zeit_s", 0.5)) * 0.5
+	if is_nan(_g_dreh) or fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_ziel):
+		_g_dreh = dreh_jetzt
+	var g := _feder(_g_dreh, dz, _vg_dreh, td, dt)
+	_g_dreh = g[0]
+	_vg_dreh = g[1]
+	var r := _feder(dreh_jetzt, _g_dreh, _v_dreh, td, dt)
+	dreh_jetzt = wrapf(r[0], -180.0, 180.0)
+	_v_dreh = r[1]
+	if absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(0.2):
+		dreh_jetzt = dreh_ziel
+		_v_dreh = 0.0
+		_g_dreh = dreh_ziel
+		_vg_dreh = 0.0
+	_drehen_anwenden()
+	var ziel: Array = [spieler_z if an else 1.0, sc]
+	if an and not fokus.is_empty() and not verhuellt:
+		ziel = _fokus_ziel(nah, sc)
+	var tau: float = float(nah.get("hin_s", 0.35) if not fokus.is_empty() else nah.get("zurueck_s", 0.6))
+	tau *= 0.5     # zwei Federn hintereinander (wie beim Drehen)
+	if is_nan(_g_z):
+		_g_z = fokus_z
+		_g_c = fokus_c
+	var gz := _feder(_g_z, float(ziel[0]), _vg_z, tau, dt)
+	_g_z = gz[0]
+	_vg_z = gz[1]
+	var cz0: Vector2 = ziel[1]
+	var gx := _feder(_g_c.x, cz0.x, _vg_c.x, tau, dt)
+	var gy := _feder(_g_c.y, cz0.y, _vg_c.y, tau, dt)
+	_g_c = Vector2(gx[0], gy[0])
+	_vg_c = Vector2(gx[1], gy[1])
+	var rz := _feder(fokus_z, _g_z, _v_z, tau, dt)
+	fokus_z = rz[0]
+	_v_z = rz[1]
+	var cz: Vector2 = _g_c
+	var rx := _feder(fokus_c.x, cz.x, _v_c.x, tau, dt)
+	var ry := _feder(fokus_c.y, cz.y, _v_c.y, tau, dt)
+	fokus_c = Vector2(rx[0], ry[0])
+	_v_c = Vector2(rx[1], ry[1])
+	if fokus.is_empty() and absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and absf(_v_z) < 0.01:
+		fokus_z = float(ziel[0])
+		fokus_c = sc
+		_v_z = 0.0
+		_v_c = Vector2.ZERO
+		_g_z = fokus_z
+		_g_c = fokus_c
+		_vg_z = 0.0
+		_vg_c = Vector2.ZERO
+	var stand := Vector4(fokus_z, fokus_c.x, fokus_c.y, dreh_jetzt)
+	# fährt = bewegt sich seit dem letzten Bild oder ist noch nicht am Ziel (im ersten Bild nach einem neuen Ziel bewegt sie sich kaum)
+	var am_ziel: bool = absf(fokus_z - float(ziel[0])) < 0.002 * float(ziel[0]) and fokus_c.distance_to(ziel[1]) < per \
+		and absf(angle_difference(deg_to_rad(dreh_jetzt), deg_to_rad(dreh_ziel))) < deg_to_rad(0.2)
+	kamera_faehrt = not stand.is_equal_approx(_stand_vor) or not am_ziel     # kampf_ui _gleiten: Ansagen und Leisten folgen der Fahrt ohne Nachhinken
+	_stand_vor = stand
+	if absf(fokus_z - 1.0) < 0.0001 and fokus_c.is_equal_approx(sc):
+		return
+	# Nahlinse: Größe base/z, Versatz so, dass fokus_c in der Mitte der Szene steht, im Ausschnitt der Grundstellung (Kulisse gedeckt)
+	var s := base_size / fokus_z
+	var off := fokus_c - (sc - base_off) / fokus_z
+	var asp := vs.x / vs.y
+	var spiel := Vector2((base_size - s) * asp, base_size - s) / 2.0
+	off = off.clamp(base_off - spiel.abs(), base_off + spiel.abs()) if fokus_z >= 1.0 else base_off + (off - base_off).clamp(-spiel.abs(), spiel.abs())
+	var roh := [cam.size, cam.frustum_offset]
+	cam.size = cam.size / fokus_z
+	cam.frustum_offset = off + (cam.frustum_offset - base_off) / fokus_z
+	_fokus_roh = [roh[0], roh[1], cam.size, cam.frustum_offset]
+
+
+## Teil 2: Drehwinkel (Grad) um die Hochachse durch die Mitte der Arena; [dreh_spieler] stellt der Spieler in seinem Zug (zwei
+## Finger drehen und kneifen wie auf der Geländekarte, ein Finger wischt), [dreh_auto] rechnet _blick_waehlen bei jeder Handlung
+var dreh_spieler := 0.0
+var dreh_auto := 0.0
+var dreh_jetzt := 0.0
+var spieler_z := 1.0
+var kamera_faehrt := false
+var _stand_vor := Vector4.ZERO
+var _v_dreh := 0.0
+var _g_dreh := NAN
+var _vg_dreh := 0.0
+var _g_z := NAN
+var _g_c := Vector2.ZERO
+var _vg_z := 0.0
+var _vg_c := Vector2.ZERO
+var _v_z := 0.0
+var _v_c := Vector2.ZERO
+
+
+## gedämpfte Feder ohne Überschwingen: [x] zum Ziel [z] mit Geschwindigkeit [v], Zeit [t] (s) für den Großteil des Wegs; gibt [x, v]
+static func _feder(x: float, z: float, v: float, t: float, dt: float) -> Array:
+	var om := 2.0 / maxf(t, 0.001)
+	var k := om * dt
+	var e := 1.0 / (1.0 + k + 0.48 * k * k + 0.235 * k * k * k)
+	var ch := x - z
+	var tmp := (v + om * ch) * dt
+	return [z + (ch + tmp) * e, (v - om * tmp) * e]
+var _kulisse_gedreht := false
+
+
+## die Kamera um die Mitte der Arena gedreht (die Grundstellung aus _fit_camera ist ungedreht: Auge über (0, 0), Blick längs −z)
+func _drehen_anwenden() -> void:
+	var t0 := Transform3D(Basis(), Vector3(0, eye, 0))
+	var m := _ground(0, 0)
+	m.y = 0.0
+	var b := Basis(Vector3.UP, deg_to_rad(dreh_jetzt))
+	cam.transform = Transform3D(b, m + b * (t0.origin - m))
+	# die ferne Kulisse ist ein Bild für die ungedrehte Kamera: gedreht zeigt die Kamera die echten fernen Bäume
+	var gedreht := absf(dreh_jetzt) > 0.01
+	if gedreht != _kulisse_gedreht and _kulisse != null and not _kulisse_laeuft:
+		_kulisse_gedreht = gedreht
+		_kulisse.visible = not gedreht
+		for f: MeshInstance3D in _fernen:
+			f.visible = gedreht
+		if gedreht:
+			cam.cull_mask |= KULISSE_EBENE
+		else:
+			cam.cull_mask &= ~KULISSE_EBENE
+
+
+## Kamera im Grundriss der Ebene beim Winkel [w] (Grad)
+func _kamera_auf_ebene(w: float) -> Vector2:
+	var m := _ground(0, 0)
+	m.y = 0.0
+	var b := Basis(Vector3.UP, deg_to_rad(w))
+	return _arena(m + b * (Vector3(0, 0, 0) - m))
+
+
+## Teil 2 (b): der Winkel, aus dem die Figuren [ids] frei zu sehen sind (kampfblick.gd auf der Ebene), nahe beim Winkel des Spielers
+func _blick_waehlen(ids: Array) -> float:
+	var d: Dictionary = kamera_daten().get("dreh", {})
+	if mars == null or not mars._ebene_an():
+		return dreh_spieler
+	var e: Variant = mars._ebene()
+	var ziele: Array = []
+	var andere: Array = []
+	for f: Variant in mars.fighters():
+		if not f.standing() or not mars.arena_punkte.has(f.id):
+			continue
+		var p: Vector2 = mars.arena_punkte[f.id]
+		if ids.has(f.id):
+			ziele.append(p)
+		else:
+			andere.append([p, float(d.get("figur_radius_m", 0.45))])
+	if ziele.is_empty():
+		return dreh_spieler
+	var kand: Array = []
+	var mx: float = float(d.get("auto_max_grad", 60.0))
+	var st: float = maxf(float(d.get("auto_schritt_grad", 15.0)), 1.0)
+	var w := -mx
+	while w <= mx + 0.001:
+		kand.append(dreh_spieler + w)
+		w += st
+	return Kampfblick.waehle(kand, _kamera_auf_ebene, ziele, andere, e.hindernisse, float(d.get("hindernis_hoehe_m", 1.0)), dreh_spieler)
+
+
+## Teil 2 (a): Bedienung im Zug des Spielers (kampf_ui.gd): drehen um [grad], kneifen mit [faktor] (> 1 = Finger auseinander = näher)
+func spieler_dran() -> bool:
+	return not busy and not playing and beats.is_empty() and not verhuellt and not ring_open
+
+
+func kamera_drehen(grad: float) -> void:
+	dreh_spieler = wrapf(dreh_spieler + grad, -180.0, 180.0)
+
+
+func kamera_kneifen(faktor: float) -> void:
+	var sp: Dictionary = kamera_daten().get("spieler", {})
+	spieler_z = clampf(spieler_z * faktor, float(sp.get("zoom_min", 0.8)), float(sp.get("zoom_max", 2.0)))
+
+
+## steht die Kamera still (kein Heranfahren, kein Drehen)? Für Tests und Filme, die erst dann tippen
+func kamera_ruht() -> bool:
+	return fokus.is_empty() and is_equal_approx(dreh_jetzt, dreh_spieler) and is_equal_approx(fokus_z, spieler_z if bool(kamera_daten().get("an", true)) else 1.0)
+
+
 ## Wo [q] (Welt) auf der Nahebene der Kamera liegt, in deren Maß (wie frustum_offset).
 func _near_of(q: Vector3) -> Vector2:
-	var rel := q - cam.position
+	var rel := cam.transform.affine_inverse() * q     # Kampfkamera Teil 2: im Maß der Kamera, auch wenn sie gedreht ist
 	return Vector2(rel.x, rel.y) * cam.near / maxf(-rel.z, 0.01)
 
 
@@ -1335,7 +1633,7 @@ static func _soft(x: float) -> float:
 ## macht jede Kapsel so viel dicker (Planung: das Ziel bewegt sich noch, getroffen oder abwehrend)
 func verdeckt_von(q: Vector3, kapseln: Array, rand := 0.0) -> bool:
 	var sq: Vector2 = screen_of(q)
-	var dq: float = cam.position.z - q.z
+	var dq: float = _tiefe(q)
 	var px: float = get_viewport().get_visible_rect().size.x / 412.0
 	for c: Array in kapseln:
 		var a: Vector3 = c[0]
@@ -1346,7 +1644,7 @@ func verdeckt_von(q: Vector3, kapseln: Array, rand := 0.0) -> bool:
 		var t := clampf((k - sa).length() / maxf((sb - sa).length(), 0.001), 0.0, 1.0)
 		var e: Vector3 = a.lerp(b, t)
 		var rp: float = (float(c[2]) + rand) / maxf(m_per_dp(e), 0.0001) * px
-		if sq.distance_to(k) < rp and dq > cam.position.z - e.z + float(c[2]):
+		if sq.distance_to(k) < rp and dq > _tiefe(e) + float(c[2]):
 			return true
 	return false
 
@@ -1354,7 +1652,12 @@ func verdeckt_von(q: Vector3, kapseln: Array, rand := 0.0) -> bool:
 ## Meter je dp an der Stelle [q] ohne Zoom (für das Zittern des Getroffenen).
 func m_per_dp(q: Vector3) -> float:
 	var vs := get_viewport().get_visible_rect().size
-	return (vs.x / 412.0) * maxf(cam.position.z - q.z, 0.1) / f_px
+	return (vs.x / 412.0) * maxf(_tiefe(q), 0.1) / f_px
+
+
+## Tiefe von [q] (Welt) vor der Kamera, längs ihrer Blickrichtung (Kampfkamera Teil 2: auch gedreht)
+func _tiefe(q: Vector3) -> float:
+	return -(cam.transform.affine_inverse() * q).z
 
 
 ## Where (a, b) lies: a metres along the fight towards the foes, b across to the right (FightCamera.ground).
@@ -1401,6 +1704,7 @@ func _stand(foe: bool, back: bool, slot: int, alone: bool) -> Vector2:
 ## geht an die Stelle, die dieser Platz schon hat (beim Tausch die des anderen, nach vorn die des Gefallenen; stelle_platz,
 ## Seite|Platz → Stelle), sonst lagen zwei auf einer Stelle (umweg_399)
 var stelle_fest := {}
+var flucht_schritte := {}     # (5a) Kennung → Schritte der Ebene der Flucht als Gehen (für wen kein Rennen hat)
 var flucht_pfad := {}     # Kennung → Weltpunkte der Fluchtschritte der Ebene (Schritt 3), für figur.gd flee_off
 var stelle_platz := {}
 ## 2188.4 Teil 2 (Chef 05.12.: „Ebene rechnet, 3D spielt nur ab“): der Platz einer Figur ist ihr Punkt der Regeln (Arena.punkt: die
@@ -1782,8 +2086,10 @@ func _state_now() -> Dictionary:
 func _process(_dt: float) -> void:
 	_ink_licht()
 	clock_ms += _dt * 1000.0
+	_fokus_zuruecknehmen()
 	_hit_camera()
 	_rand_kamera()
+	_fokus_kamera(_dt)
 	_grass_spots()
 	if not _flackern.is_empty():
 		_flackern_jetzt()
@@ -1813,13 +2119,35 @@ func _process(_dt: float) -> void:
 ## 2.3 (Chef 09.12., 17:56): wohin die Gruppe nach dieser Meldung schaut, steht in der Meldung (ebene.gd); das Bild dreht dorthin
 func _blicke_setzen(e: Dictionary) -> void:
 	for id: Variant in e.get("blicke", {}):
-		if figures.has(id) and figures[id].fighter.monster == null:
+		if figures.has(id):     # (5a, Chef 14.12., 15:00 „die Ebene berechnet das“): auch die Gegner (Schritt 4)
 			figures[id].ebene_blick = ebene_yaw(float(e.blicke[id]))
+
+
+## 322.5 (Chef 14.12., 20:14 „322.5, ja“ zum Rat: kein eigenes Warnschild, dafür lauert er sichtbar): wer lauert (KERBE_LAUERT), holt
+## aus und hält die Waffe oben; sein Schlag aus dem Lauern beginnt dort (figur.gd _hieb); mit seiner nächsten eigenen Meldung senkt er sie
+func _lauern_zeigen(e: Dictionary) -> void:
+	var actor = e.get("actor")
+	if actor == null or not figures.has(actor):
+		return
+	var fl = figures[actor]
+	if e.cue == "KERBE_LAUERT":
+		fl.lauernd = true
+		fl.ausholen(true)
+	elif e.cue == "KERBE_LAUERN":
+		fl.lauer_schlag = true     # die nächste Meldung ist sein Schlag: er beginnt oben (figur.gd _hieb nimmt die Lage ab)
+	elif fl.lauer_schlag:
+		fl.lauer_schlag = false
+		fl.lauernd = false
+	elif fl.lauernd:
+		fl.lauernd = false
+		if not fl.schlag_kommt:
+			fl.ausholen(false)
 
 
 var ebene_platz := {}     # 2188.4 Teil 2: Kennung → Platz der Regeln, wie ihn das Bild zuletzt sah (Platztausch)
 var wege_offen := {}     # 2188.4 Teil 2: Kennung → Schritte der Ebene, die das Bild noch spielt
 func _play_say(e: Dictionary) -> void:
+	_fokus_setzen(e)
 	var before: Dictionary = shown.hp
 	if OS.get_environment("DBGPL") != "" and absf(clock_ms / 1000.0 - float(OS.get_environment("DBGPL"))) < 4.0:
 		print("PL %.1f actor %s cue %s text %s places %s" % [clock_ms / 1000.0, e.actor, e.cue, String(e.text).left(50), e.places])
@@ -1840,6 +2168,7 @@ func _play_say(e: Dictionary) -> void:
 		for id: Variant in e.get("intents", {}):
 			if figures.has(id) and String((e.intents[id][0] as Dictionary).get("id", "")) == "heavy":
 				figures[id].ausholen(true)
+		_lauern_zeigen(e)
 		var warte_ms := int(KERBE_MS.get(String(e.cue), 150))
 		for id: Variant in e.get("wege", {}):
 			var w: Array = wege_offen.get(id, []) + e.wege[id]
@@ -1917,6 +2246,8 @@ func _play_say(e: Dictionary) -> void:
 			# Raum und Flucht Schritt 3: wer flieht, läuft den Weg der Ebene (um Hindernisse, durch den Ausgang; figur.gd flee_off)
 			if figures.has(id) and not figures[id].down:
 				flucht_pfad[id] = w.filter(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "ausweichen"]).map(func(x: Dictionary) -> Vector3: return ebene_welt(x.p))
+				# (5a): wer kein Rennen hat (der Held), geht denselben Weg der Ebene Schritt für Schritt (figur.gd ebene_spielen)
+				flucht_schritte[id] = w.filter(func(x: Dictionary) -> bool: return String(x.h) in ["flucht", "ausweichen"]).map(func(x: Dictionary) -> Dictionary: return {"h": "gehen", "p": x.p, "b": x.b})
 			wege_offen.erase(id)     # wer fällt oder flieht, spielt seinen Weg nicht (flee_off)
 		elif not w.any(func(x: Dictionary) -> bool: return String(x.h) == "angriff"):
 			var nur_drehen := w.all(func(x: Dictionary) -> bool: return String(x.h) == "drehen")
@@ -1952,8 +2283,11 @@ func _play_say(e: Dictionary) -> void:
 			if figures[id].ausgeholt():
 				if e.cue == "FOE_STRIKES" and e.actor == id:
 					figures[id].schlag_kommt = true
-				elif not figures[id].schlag_kommt:
+				elif not figures[id].schlag_kommt and not figures[id].lauernd:
 					figures[id].ausholen(false)
+	# 322.5 (Chef 14.12., 20:14 „322.5, ja“ zum Rat: kein eigenes Warnschild, dafür lauert er sichtbar): wer lauert, holt aus und hält
+	# die Waffe oben; sein Schlag aus dem Lauern beginnt dort (figur.gd _hieb), wieder am Zug senkt er sie
+	_lauern_zeigen(e)
 	# 439 (Chef 31.10., 23:31: „beim Helden einmal die Treffer-Animation, bevor der Angriff richtig da war“; tests/wolf_mess_438.gd):
 	# „wirft sich auf …“ (POUNCED) kommt als eigene Meldung nach dem Sprungbiss, wenn der Wolf schon wieder daheim steht; der Held fiel
 	# dann ohne Wolf. Jetzt fällt er beim Aufprall des Sprungs (mars.gd: ein Sprung, der trifft und ihn stehen lässt, wirft ihn um),
@@ -1979,7 +2313,18 @@ func _play_say(e: Dictionary) -> void:
 		busy_ms = maxi(busy_ms, figures[actor].rise())     # 438a: der nächste Schritt wartet, bis er steht
 	elif e.cue == "CIRCLE" and actor != null:
 		figures[actor].howl()
-	elif e.cue == "FOE_FLEES" and target != null and figures.has(target):     # 399.2a: die Jungwölfe laufen nach hinten davon
+	elif e.cue == "HELD_FLIEHT" and target != null and figures.has(target) and not figures[target].kann_rennen() and not (flucht_schritte.get(target, []) as Array).is_empty():
+		var fs: Array = flucht_schritte[target]     # (5a) der Held geht den Weg der Ebene hinaus, dann weiter aus dem Bild
+		var gang_ms: int = figures[target].ebene_spielen(fs, null)
+		var p_vor: Vector2 = fs[-2]["p"] if fs.size() > 1 else Vector2(Arena.punkt(mars, figures[target].fighter))
+		figures[target].flucht_hinaus_nach(gang_ms, ebene_welt(fs[-1]["p"]) - ebene_welt(p_vor))
+		busy_ms = maxi(busy_ms, gang_ms)
+	elif e.cue == "DRINK" and target != null and figures.has(target):     # Chef 14.12., 18:05: Leuchtfunke getrunken (mars.gd _drink)
+		var neu: bool = figures[target].funke == null
+		figures[target]._funke_kampf()
+		if neu and figures[target].funke != null:     # „Ein Funke steigt auf“ (sparkDrunk): von der Schulter über den Kopf (funke.gd hoch)
+			figures[target].funke.hoch = 0.0
+	elif (e.cue == "FOE_FLEES" or e.cue == "HELD_FLIEHT") and target != null and figures.has(target):     # 399.2a: die Jungwölfe laufen nach hinten davon
 		figures[target].flee_off(-facing(true))
 	var lands := int(lunge_ms * 0.42)
 	# 348.7 (Rest aus 249, BattleFxLayer): Zauber und Pfeile fliegen sichtbar, auch daneben; der Treffer fällt, wenn sie ankommen
@@ -2559,6 +2904,7 @@ var zuege := 0     # 709: fertige Züge (kampf_ui.panel_passt)
 func _done() -> void:
 	shown.queue = mars.queue()
 	busy = false
+	fokus = []     # Kampfkamera: der Spieler ist dran, die Kamera fährt weit (Überblick)
 	if worker and worker.is_started():
 		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
 	zuege += 1

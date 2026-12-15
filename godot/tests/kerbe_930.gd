@@ -387,7 +387,9 @@ func _r10() -> void:
 	h2.hp = 100
 	var m2 := _kampf(h2, ["goblin"], {"nur_einrichten": true})
 	var g2 = m2.all[1]
-	m.gk.stelle(g2, Kerbe.NAH)
+	# Chef 14.12., 15:44 (wer nicht herankommt, läuft mit allen Kerben): hier stand m statt m2, der Goblin blieb fern; die Kerbe blieb nur,
+	# weil der Held damals vor der letzten stehen blieb. Gemeint ist der Nahe
+	m2.gk.stelle(g2, Kerbe.NAH)
 	m2.potions["potion"] = 2
 	m2.turn = 0
 	m2.order = [h2, g2]

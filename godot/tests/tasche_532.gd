@@ -113,7 +113,8 @@ func _lauf() -> void:
 			{"tasche": {"potion": 2, "remedy": 1, "stamina_potion": 1, "spark_potion": 1, "alchemist_fire": 1, "raw_meat": 3}})
 	pruefe("Kampf beginnt", ok, true)
 	if ok:
-		pruefe("Tasche im Kampf", a.kampf.mars.potions, {"potion": 2, "remedy": 1, "alchemist_fire": 1})
+		# Chef 14.12., 18:05: den Leuchtfunken auch im Kampf aus der Tasche trinken (werte.json kampftasche licht)
+		pruefe("Tasche im Kampf", a.kampf.mars.potions, {"potion": 2, "remedy": 1, "spark_potion": 1, "alchemist_fire": 1})
 		# die Liste der Tasche: zehn Dinge, der Kasten bleibt gleich hoch, keine Zeile ragt aus dem Schirm
 		var k = a.kampf
 		for i in 1800:     # bis der Held wählt (Blende und Eröffnung laufen)
@@ -147,7 +148,7 @@ func _lauf() -> void:
 				for i in 10:
 					await process_frame
 				root.get_texture().get_image().save_png(OS.get_environment("BILD"))
-			pruefe("Knöpfe der Tasche (5 Dinge, Zurück)", knoepfe, 6)
+			pruefe("Knöpfe der Tasche (6 Dinge mit Leuchtfunke, Zurück)", knoepfe, 7)
 			pruefe("keine Zeile aus dem Schirm", raus, 0)
 			pruefe("Kasten gleich hoch (%.0f gegen %.0f px)" % [ui.panel.size.y, h0], absf(ui.panel.size.y - h0) <= 2.0, true)
 			ui._set_pick("main")

@@ -120,6 +120,41 @@ func _lauf() -> void:
 	f = r[2]
 	pruefe(f != null and f.visible and not f.licht.visible, "Welt hell, im Kampf trotzdem Funkenlicht")
 	await _weg(r[0])
+	var sp := FileAccess.get_file_as_string("res://skripte/spiel.gd")
+	# Chef 14.12., 18:05: im Kampf aus der Tasche trinken (eine Kerbe wie jeder Trank), dann leuchtet er
+	a = Aufruf.new()
+	root.add_child(a)
+	if a.starte("WOLVES", BrsHeld.fuer_spiel("Alrik", "Mensch", "Wachsoldat"), tab.probe.CLERIC.merc.hero, "wald", "nacht", 2, -1, int(tab.probe.CLERIC.merc.hp), 7, Callable(),
+			{"eroeffnung": "HERO_FIRST", "tasche": {"spark_potion": 1}, "funke_dunkel": 1.0}):
+		for i in 3: await process_frame
+		var k = a.kampf
+		var t0 := Time.get_ticks_msec()
+		while (k.verhuellt or k.busy or k.playing) and Time.get_ticks_msec() - t0 < 20000: await process_frame
+		var m = k.mars
+		var held_f = m.find("hero")
+		pruefe("spark_potion" in m.bag(), "Leuchtfunke nicht in der Tasche des Kampfs: %s" % str(m.bag()))
+		pruefe(m.drink_helps("spark_potion", held_f), "Held kann den Leuchtfunken nicht trinken")
+		pruefe(not m.drink_helps("spark_potion", m.find("merc")), "Söldner kann den Leuchtfunken trinken")
+		pruefe(k.figures["hero"].funke == null, "Funke schon vor dem Trinken")
+		var kerben_vor := int(held_f.gl.kerben) if m.kerbe else -1
+		if m.current() == held_f:
+			k.order(["drink", "spark_potion", "hero"])
+			t0 = Time.get_ticks_msec()
+			while (k.busy or k.playing or not k.beats.is_empty()) and Time.get_ticks_msec() - t0 < 20000: await process_frame
+			for i in 3: await process_frame
+			pruefe(int(m.potions.get("spark_potion", 1)) == 0, "Fläschchen nicht verbraucht")
+			pruefe(bool(held_f.hero.get("funke", false)), "Held ohne Funke nach dem Trinken")
+			var fz = k.figures["hero"].funke
+			pruefe(fz != null and fz.visible and fz.licht.visible, "nach dem Trinken kein leuchtender Funke im Kampfort")
+			if m.kerbe: pruefe(int(held_f.gl.kerben) == kerben_vor - int(Brs.lade().get("kerbe", {}).get("trank", 1)), "Trank kostet nicht eine Kerbe (%d → %d)" % [kerben_vor, int(held_f.gl.kerben)])
+			pruefe(not m.drink_helps("spark_potion", held_f), "zweiter Funke trinkbar")
+			pruefe(fz != null and fz.hoch > 0.0 and fz.hoch < 1.0 or fz != null and fz.hoch == 1.0, "Funke steigt nicht")
+		else:
+			pruefe(false, "Held nicht am Zug (%s)" % m.current().id)
+	else:
+		pruefe(false, "Kampf mit Tasche nicht gestartet")
+	await _weg(a)
+	pruefe(sp.contains("\"spark_potion\"]") and sp.contains("zustand.funke = true"), "spiel.gd: Leuchtfunke nicht in der Kampftasche oder nicht zurück in die Welt")
 	# Zahlen wie vor 14.12. in held.gd (1211, 1211 B, 348.13b, 677)
 	pruefe(is_equal_approx(float(d["staerke"]), 2.2 * 1.05 / 1.35) and is_equal_approx(float(d["tusche_reich"]), 4.0 * 5.2 / 6.2)
 		and is_equal_approx(float(d["tusche_kraft"]), 1.05 / 1.35) and is_equal_approx(float(d["hoehe_draussen"]), 2.15)
@@ -127,7 +162,6 @@ func _lauf() -> void:
 	# Welt nach dem Kampf: der Weltfunke bleibt an (die Kämpfe oben ändern ihn nicht)
 	pruefe(hw.funke != null and hw.funke.visible and hw.funke_an, "Welt: Funke weg")
 	# spiel.gd gibt den Funken aus dem Zustand in den Kampf (Quelltext; der volle Kampfstart aus der Welt braucht das Spiel)
-	var sp := FileAccess.get_file_as_string("res://skripte/spiel.gd")
 	pruefe(sp.contains("lage[\"funke\"] = zustand.funke") and sp.contains("lage[\"funke_dunkel\"] = 1.0 if held.in_hoehle else held.nacht_k"),
 		"spiel.gd gibt den Funken oder die Dunkelheit nicht in den Kampf")
 	print("FUNKEKAMPF %d Fehler" % fehler)

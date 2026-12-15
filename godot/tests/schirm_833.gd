@@ -37,6 +37,8 @@ func _pruefe_a(ui, was: String) -> void:
 	if sb.border_color.a > 0.0:
 		print("FEHLER %s: Kasten mit Rahmen" % was); fehler += 1
 	for b in _knoepfe(ui):
+		if b.has_meta("kerbfeld"):     # Chef 14.12., 18:26 (Kerbholz): die Kerben in der Leiste sind gerahmte Felder wie im gebilligten Bild, keine Knöpfe der Zeile
+			continue
 		var n = b.get_theme_stylebox("disabled" if b.disabled else "normal")
 		if n is StyleBoxFlat and (n as StyleBoxFlat).border_color.a > 0.0:
 			print("FEHLER %s: Knopf %s mit Rahmen" % [was, b.text]); fehler += 1
@@ -129,7 +131,7 @@ func _lauf() -> void:
 	var ks := _knoepfe(ui)
 	var namen: Array = ks.map(func(b): return b.text)
 	# seit 751 A stehen beim Gegnerzug die Knöpfe dessen, der als Nächster aus der Gruppe zieht (Söldner mit „Decken“), matt da
-	for soll_da in ["BESTÄTIGEN" if k.mars.kerbe else "ANGRIFF", "KÖNNEN", "TASCHE", "WECHSEL", "REAKTION" if k.mars.kerbe else "ABWEHR"]:     # mit Kerben heißt der Knopf Reaktion (kampf_ui.gd; Chef 09.12., 11:49: „Ja zu Reaktion“); (6) Angriff heißt mit Kerben Bestätigen, auch matt
+	for soll_da in ["ANGRIFF", "KÖNNEN", "TASCHE", "WECHSEL", "ZUG BEENDEN" if k.mars.kerbe else "ABWEHR"]:     # Chef 14.12., 18:26 (Kerbholz): Angriff wieder da, „Reaktion“ heißt „Zug beenden“, Bestätigen nur mit Plan     # mit Kerben heißt der Knopf Reaktion (kampf_ui.gd; Chef 09.12., 11:49: „Ja zu Reaktion“); (6) Angriff heißt mit Kerben Bestätigen, auch matt
 		if not namen.has(soll_da):
 			print("FEHLER Knöpfe beim Gegnerzug %s, beim Helden %s" % [namen, namen_held]); fehler += 1
 			break

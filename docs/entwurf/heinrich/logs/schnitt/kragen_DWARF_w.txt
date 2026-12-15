@@ -1,0 +1,159 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: Screen-space AA is only available when using the Forward+ or Mobile renderer.
+     at: viewport_set_screen_space_aa (servers/rendering/renderer_viewport.cpp:1435)
+PASSFIGUR DWARF_w_kraeftig: Höhe 1.297 m, 21283 Ecken, davon 6109 bedeckt, Lagen 69, starr RueckenSchild/@Node3D@16/shield, Getragen/shortsword
+PASSNETZ DWARF_w_kraeftig Female_Peasant_Arms: breit 1.582, y 0.818–1.002, z -0.125–0.054
+PASSNETZ DWARF_w_kraeftig Female_Peasant_Feet: breit 0.567, y 0.000–0.258, z -0.278–0.187
+PASSNETZ DWARF_w_kraeftig Female_Peasant_Legs: breit 0.530, y 0.234–0.611, z -0.209–0.149
+PASSNETZ DWARF_w_kraeftig Female_Regular_001: breit 0.256, y 0.945–1.255, z -0.166–0.113
+PASSNETZ DWARF_w_kraeftig Teil_RANGER_HOOD: breit 0.393, y 0.962–1.297, z -0.265–0.133
+PASSNETZ DWARF_w_kraeftig Teil_KETTE_0: breit 1.124, y 0.011–1.063, z -0.219–0.209
+PASSNETZ DWARF_w_kraeftig Teil_KETTE_1: breit 0.793, y 0.420–1.054, z -0.219–0.086
+PASSNETZ DWARF_w_kraeftig Teil_UMHANG: breit 0.751, y 0.671–1.082, z -0.250–0.099
+PASS DWARF_w_kraeftig Arme_Verschraenkt: durch 139, tiefer 663 (bis 10.0 cm), Zug 217 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 44, Teil_KETTE_0#1>Female_Peasant_Arms#0: 20, Teil_KETTE_0#3>Female_Peasant_Arms#1: 11 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.5 cm Spalt 0.3–0.3 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 71 tief 1.2 cm Spalt 0.0–0.0 cm von [Female_Regular_001 35, Teil_KETTE_0 17, Female_Peasant_Arms 12, Teil_UMHANG 5]
+PASS DWARF_w_kraeftig Aufheben: durch 158, tiefer 604 (bis 10.0 cm), Zug 326 | Female_Peasant_Legs>Teil_KETTE_0#1: 19, Teil_KETTE_0#1>Teil_UMHANG#0: 17, Teil_KETTE_0#1>Female_Peasant_Legs: 12 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.9 cm Spalt 0.3–1.4 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 11 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 2, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Bodensitz: durch 165, tiefer 595 (bis 10.0 cm), Zug 277 | Female_Peasant_Legs>Teil_KETTE_0#1: 25, Teil_KETTE_0#1>Female_Peasant_Legs: 25, Teil_KETTE_0#1>Female_Peasant_Arms#0: 20 | RueckenSchild/@Node3D@16/shield innen 3 tief 4.0 cm Spalt 0.4–0.5 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Bodensitz_raus: durch 165, tiefer 596 (bis 10.0 cm), Zug 360 | Female_Peasant_Legs>Teil_KETTE_0#1: 27, Teil_KETTE_0#1>Female_Peasant_Legs: 27, Teil_KETTE_0#6>Female_Peasant_Legs: 15 | RueckenSchild/@Node3D@16/shield innen 7 tief 5.0 cm Spalt 0.1–1.2 cm von [Teil_UMHANG 7]; Getragen/shortsword innen 17 tief 0.8 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Female_Peasant_Feet 6, Female_Peasant_Legs 2, Teil_KETTE_0 1]
+PASS DWARF_w_kraeftig Bodensitz_rein: durch 173, tiefer 634 (bis 10.0 cm), Zug 443 | Teil_KETTE_0#1>Female_Peasant_Legs: 27, Female_Peasant_Legs>Teil_KETTE_0#1: 24, Teil_KETTE_0#0>Female_Peasant_Legs: 13 | RueckenSchild/@Node3D@16/shield innen 4 tief 4.1 cm Spalt 0.3–0.6 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 9 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Drehen180_L: durch 92, tiefer 566 (bis 10.0 cm), Zug 103 | Teil_KETTE_0#3>Teil_KETTE_0#1: 16, Teil_KETTE_0#1>Female_Peasant_Arms#0: 13, Teil_KETTE_0#1>Teil_UMHANG#0: 12 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.8 cm Spalt 0.3–0.9 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 16 tief 0.9 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 6, Female_Peasant_Legs 2]
+PASS DWARF_w_kraeftig Drehen180_R: durch 87, tiefer 534 (bis 10.0 cm), Zug 106 | Teil_KETTE_0#3>Teil_KETTE_0#1: 16, Teil_KETTE_0#1>Teil_UMHANG#0: 13, Teil_KETTE_0#1>Female_Peasant_Arms#0: 12 | RueckenSchild/@Node3D@16/shield innen 6 tief 3.5 cm Spalt 0.1–0.3 cm von [Female_Peasant_Feet 3, Teil_UMHANG 3]; Getragen/shortsword innen 21 tief 1.1 cm Spalt 0.0–0.0 cm von [Teil_KETTE_0 12, Female_Peasant_Arms 8, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Drehen_L: durch 85, tiefer 573 (bis 10.0 cm), Zug 109 | Teil_KETTE_0#3>Teil_KETTE_0#1: 13, Teil_KETTE_0#1>Teil_UMHANG#0: 12, Teil_KETTE_0#1>Female_Peasant_Arms#0: 11 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.5 cm Spalt 0.3–0.7 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 17 tief 0.7 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 6, Female_Peasant_Legs 3]
+PASS DWARF_w_kraeftig Drehen_R: durch 90, tiefer 532 (bis 10.0 cm), Zug 106 | Teil_KETTE_0#1>Female_Peasant_Arms#0: 12, Teil_KETTE_0#3>Teil_KETTE_0#1: 12, Teil_KETTE_0#1>Teil_UMHANG#0: 11 | RueckenSchild/@Node3D@16/shield innen 5 tief 4.9 cm Spalt 0.3–0.5 cm von [Teil_UMHANG 5]; Getragen/shortsword innen 10 tief 0.6 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 2]
+PASS DWARF_w_kraeftig Gehen: durch 149, tiefer 592 (bis 10.0 cm), Zug 123 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 55, Female_Peasant_Arms#2>Teil_KETTE_0#1: 28, Teil_KETTE_0#1>Teil_UMHANG#0: 14 | RueckenSchild/@Node3D@16/shield innen 39 tief 10.3 cm Spalt 0.0–0.4 cm von [Female_Peasant_Feet 31, Female_Peasant_Legs 5, Teil_UMHANG 3]; Getragen/shortsword innen 9 tief 1.2 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Gehen_axt: durch 121, tiefer 617 (bis 10.0 cm), Zug 363 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 19, Teil_KETTE_0#1>Female_Peasant_Arms#0: 13, Teil_KETTE_0#1>Teil_UMHANG#0: 11 | RueckenSchild/@Node3D@16/shield innen 39 tief 10.3 cm Spalt 0.2–0.6 cm von [Female_Peasant_Feet 31, Female_Peasant_Legs 5, Teil_UMHANG 3]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Gehen_bogen: durch 102, tiefer 503 (bis 10.0 cm), Zug 280 | Teil_KETTE_0#3>Teil_KETTE_0#1: 19, Female_Peasant_Arms#0>Teil_KETTE_0#1: 11, Teil_KETTE_0#1>Teil_UMHANG#0: 10 | RueckenSchild/@Node3D@16/shield innen 39 tief 10.3 cm Spalt 0.4–1.4 cm von [Female_Peasant_Feet 31, Female_Peasant_Legs 5, Teil_UMHANG 3]; Getragen/shortsword innen 15 tief 0.9 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 6, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Gehen_einhand: durch 97, tiefer 471 (bis 10.0 cm), Zug 276 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 17, Female_Peasant_Arms#1>Teil_KETTE_0#1: 11, Teil_KETTE_0#1>Teil_UMHANG#0: 10 | RueckenSchild/@Node3D@16/shield innen 39 tief 10.3 cm Spalt 0.4–1.5 cm von [Female_Peasant_Feet 31, Female_Peasant_Legs 5, Teil_UMHANG 3]; Getragen/shortsword innen 10 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Female_Peasant_Legs 2]
+PASS DWARF_w_kraeftig Gehen_schild: durch 93, tiefer 631 (bis 10.0 cm), Zug 363 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 10, Teil_KETTE_0#3>Female_Peasant_Arms#1: 10, Teil_KETTE_0#1>Teil_UMHANG#0: 10 | RueckenSchild/@Node3D@16/shield innen 39 tief 10.3 cm Spalt 0.4–1.3 cm von [Female_Peasant_Feet 31, Female_Peasant_Legs 5, Teil_UMHANG 3]; Getragen/shortsword innen 17 tief 0.5 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_UMHANG 7, Teil_RANGER_HOOD 2]
+PASS DWARF_w_kraeftig Gesten: durch 114, tiefer 603 (bis 10.0 cm), Zug 76 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 32, Teil_KETTE_0#1>Teil_UMHANG#0: 13, Teil_KETTE_0#1>Female_Peasant_Arms#0: 12 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.5 cm Spalt 0.3–0.3 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Hocken: durch 191, tiefer 619 (bis 10.0 cm), Zug 296 | Teil_KETTE_0#1>Female_Peasant_Legs: 32, Teil_KETTE_0#6>Female_Peasant_Legs: 22, Female_Peasant_Legs>Teil_KETTE_0#1: 22 | RueckenSchild/@Node3D@16/shield innen 3 tief 2.1 cm Spalt 0.3–1.0 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Hocken_raus: durch 184, tiefer 613 (bis 10.0 cm), Zug 294 | Teil_KETTE_0#1>Female_Peasant_Legs: 32, Teil_KETTE_0#6>Female_Peasant_Legs: 26, Female_Peasant_Legs>Teil_KETTE_0#1: 21 | RueckenSchild/@Node3D@16/shield innen 3 tief 4.0 cm Spalt 0.4–0.9 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Hocken_rein: durch 153, tiefer 591 (bis 10.0 cm), Zug 255 | Female_Peasant_Legs>Teil_KETTE_0#1: 20, Teil_KETTE_0#1>Teil_UMHANG#0: 20, Teil_KETTE_0#1>Female_Peasant_Legs: 19 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.9 cm Spalt 0.3–0.9 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 10 tief 0.5 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Female_Peasant_Legs 2]
+PASS DWARF_w_kraeftig Ja_Nicken: durch 84, tiefer 526 (bis 10.0 cm), Zug 196 | Teil_KETTE_0#1>Female_Peasant_Arms#0: 12, Teil_KETTE_0#3>Teil_KETTE_0#1: 12, Teil_KETTE_0#3>Female_Peasant_Arms#1: 10 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.5 cm Spalt 0.3–0.3 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 26 tief 0.8 cm Spalt 0.0–0.0 cm von [Teil_KETTE_0 16, Female_Peasant_Arms 8, Female_Peasant_Legs 2]
+PASS DWARF_w_kraeftig Kopf_Nein: durch 82, tiefer 543 (bis 10.0 cm), Zug 103 | Teil_KETTE_0#3>Teil_KETTE_0#1: 13, Teil_KETTE_0#1>Teil_UMHANG#0: 12, Teil_KETTE_0#3>Teil_UMHANG#0: 7 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.5 cm Spalt 0.3–0.3 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 15 tief 0.6 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 6, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Nicken: durch 219, tiefer 672 (bis 10.0 cm), Zug 244 | Teil_KETTE_0#1>Female_Peasant_Legs: 39, Female_Peasant_Arms#0>Teil_KETTE_0#1: 31, Female_Peasant_Legs>Teil_KETTE_0#1: 23 | RueckenSchild/@Node3D@16/shield innen 3 tief 3.5 cm Spalt 0.3–0.3 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 119 tief 0.9 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 93, Teil_KETTE_0 26]
+PASS DWARF_w_kraeftig Rennen: durch 176, tiefer 621 (bis 10.0 cm), Zug 175 | Teil_KETTE_0#1>Female_Peasant_Arms#0: 27, Teil_KETTE_0#1>Female_Peasant_Legs: 22, Teil_KETTE_0#1>Teil_UMHANG#0: 17 | RueckenSchild/@Node3D@16/shield innen 347 tief 7.6 cm Spalt 0.0–1.6 cm von [Female_Peasant_Arms 174, Teil_KETTE_0 166, Teil_UMHANG 7]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Rennen_axt: durch 170, tiefer 711 (bis 10.0 cm), Zug 516 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 44, Teil_KETTE_0#3>Female_Peasant_Arms#1: 12, Teil_KETTE_0#1>Female_Peasant_Legs: 11 | RueckenSchild/@Node3D@16/shield innen 96 tief 7.6 cm Spalt 0.0–2.9 cm von [Teil_KETTE_0 55, Female_Peasant_Feet 41]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Rennen_bogen: durch 160, tiefer 628 (bis 10.0 cm), Zug 376 | Teil_KETTE_0#1>Female_Peasant_Legs: 22, Teil_KETTE_0#3>Teil_KETTE_0#1: 16, Female_Peasant_Arms#14>Female_Peasant_Arms#1: 10 | RueckenSchild/@Node3D@16/shield innen 96 tief 7.6 cm Spalt 0.0–3.0 cm von [Teil_KETTE_0 55, Female_Peasant_Feet 41]; Getragen/shortsword innen 53 tief 1.1 cm Spalt 0.0–0.0 cm von [Teil_KETTE_0 30, Female_Peasant_Legs 14, Female_Peasant_Arms 8, Teil_KETTE_1 1]
+PASS DWARF_w_kraeftig Rennen_einhand: durch 150, tiefer 619 (bis 10.0 cm), Zug 432 | Teil_KETTE_0#1>Female_Peasant_Legs: 22, Teil_KETTE_0#1>Female_Peasant_Arms#0: 22, Female_Peasant_Arms#1>Teil_KETTE_0#1: 13 | RueckenSchild/@Node3D@16/shield innen 96 tief 7.6 cm Spalt 0.0–3.0 cm von [Teil_KETTE_0 55, Female_Peasant_Feet 41]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Rennen_schild: durch 166, tiefer 667 (bis 10.0 cm), Zug 451 | Teil_KETTE_0#1>Female_Peasant_Legs: 22, Female_Peasant_Arms#0>Teil_KETTE_0#1: 15, Teil_KETTE_0#1>Female_Peasant_Arms#0: 12 | RueckenSchild/@Node3D@16/shield innen 96 tief 7.6 cm Spalt 0.0–3.1 cm von [Teil_KETTE_0 55, Female_Peasant_Feet 41]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Rueckwaerts: durch 74, tiefer 550 (bis 10.0 cm), Zug 102 | Teil_KETTE_0#1>Teil_UMHANG#0: 13, Female_Peasant_Arms#0>Teil_KETTE_0#1: 10, Teil_KETTE_0#3>Teil_UMHANG#0: 10 | RueckenSchild/@Node3D@16/shield innen 25 tief 7.0 cm Spalt 0.0–0.3 cm von [Female_Peasant_Feet 22, Teil_UMHANG 3]; Getragen/shortsword innen 9 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Rueckwaerts_L: durch 160, tiefer 616 (bis 10.0 cm), Zug 145 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 63, Female_Peasant_Arms#2>Teil_KETTE_0#1: 29, Teil_KETTE_0#1>Teil_UMHANG#0: 13 | RueckenSchild/@Node3D@16/shield innen 18 tief 6.3 cm Spalt 0.1–0.3 cm von [Female_Peasant_Feet 15, Teil_UMHANG 3]; Getragen/shortsword innen 9 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Rueckwaerts_R: durch 94, tiefer 533 (bis 10.0 cm), Zug 103 | Teil_KETTE_0#1>Teil_UMHANG#0: 17, Teil_KETTE_0#3>Teil_KETTE_0#1: 13, Female_Peasant_Arms#0>Teil_KETTE_0#1: 10 | RueckenSchild/@Node3D@16/shield innen 24 tief 5.1 cm Spalt 0.1–0.2 cm von [Female_Peasant_Feet 17, Teil_UMHANG 7]; Getragen/shortsword innen 12 tief 0.8 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 4]
+PASS DWARF_w_kraeftig Ruhe_Greifen: durch 88, tiefer 534 (bis 10.0 cm), Zug 180 | Teil_KETTE_0#1>Teil_UMHANG#0: 13, Teil_KETTE_0#3>Teil_KETTE_0#1: 13, Teil_KETTE_0#1>Female_Peasant_Arms#0: 11 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.5 cm Spalt 0.3–0.3 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 13 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 4, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Ruhe_Tresen: durch 93, tiefer 530 (bis 10.0 cm), Zug 142 | Teil_KETTE_0#1>Teil_UMHANG#0: 19, Teil_KETTE_0#3>Female_Peasant_Arms#1: 11, Teil_KETTE_0#1>Female_Peasant_Arms#0: 9 | RueckenSchild/@Node3D@16/shield innen 5 tief 4.9 cm Spalt 0.4–0.5 cm von [Teil_UMHANG 5]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Ruhe_Trinken: durch 90, tiefer 559 (bis 10.0 cm), Zug 132 | Teil_KETTE_0#3>Female_Peasant_Arms#1: 23, Teil_KETTE_0#1>Teil_UMHANG#0: 11, Teil_UMHANG#0>Teil_KETTE_0#1: 9 | RueckenSchild/@Node3D@16/shield innen 11 tief 4.7 cm Spalt 0.2–0.3 cm von [Female_Peasant_Feet 8, Teil_UMHANG 3]; Getragen/shortsword innen 94 tief 1.2 cm Spalt 0.0–0.0 cm von [Female_Regular_001 82, Female_Peasant_Arms 8, Teil_RANGER_HOOD 2, Teil_UMHANG 2]
+PASS DWARF_w_kraeftig Ruhe_Weinen: durch 197, tiefer 782 (bis 10.0 cm), Zug 220 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 57, Teil_KETTE_0#3>Teil_KETTE_0#1: 25, Teil_KETTE_0#1>Female_Peasant_Arms#0: 15 | RueckenSchild/@Node3D@16/shield innen 5 tief 3.6 cm Spalt 0.3–0.9 cm von [Teil_UMHANG 5]; Getragen/shortsword innen 27 tief 1.3 cm Spalt 0.0–0.0 cm von [Female_Regular_001 17, Female_Peasant_Arms 8, Teil_RANGER_HOOD 2]
+PASS DWARF_w_kraeftig Seitschritt_L: durch 125, tiefer 598 (bis 10.0 cm), Zug 150 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 27, Teil_KETTE_0#1>Female_Peasant_Legs: 15, Teil_KETTE_0#1>Teil_UMHANG#0: 13 | RueckenSchild/@Node3D@16/shield innen 7 tief 6.4 cm Spalt 0.1–0.7 cm von [Female_Peasant_Feet 4, Teil_UMHANG 3]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Seitschritt_R: durch 111, tiefer 563 (bis 10.0 cm), Zug 122 | Teil_KETTE_0#3>Teil_KETTE_0#1: 17, Teil_KETTE_0#1>Female_Peasant_Legs: 15, Teil_KETTE_0#1>Female_Peasant_Arms#0: 14 | RueckenSchild/@Node3D@16/shield innen 3 tief 3.1 cm Spalt 0.4–0.5 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 13 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 5]
+PASS DWARF_w_kraeftig Sitzen: durch 215, tiefer 678 (bis 10.0 cm), Zug 244 | Teil_KETTE_0#1>Female_Peasant_Legs: 39, Female_Peasant_Arms#0>Teil_KETTE_0#1: 25, Female_Peasant_Legs>Teil_KETTE_0#1: 22 | RueckenSchild/@Node3D@16/shield innen 3 tief 3.5 cm Spalt 0.3–0.3 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 49 tief 0.9 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 30, Teil_KETTE_0 19]
+PASS DWARF_w_kraeftig Sitzen_raus: durch 210, tiefer 692 (bis 10.0 cm), Zug 247 | Teil_KETTE_0#1>Female_Peasant_Legs: 39, Female_Peasant_Arms#0>Teil_KETTE_0#1: 33, Female_Peasant_Legs>Teil_KETTE_0#1: 22 | RueckenSchild/@Node3D@16/shield innen 3 tief 3.9 cm Spalt 0.3–0.5 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 52 tief 0.8 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 34, Teil_KETTE_0 18]
+PASS DWARF_w_kraeftig Sitzen_rein: durch 269, tiefer 666 (bis 10.0 cm), Zug 224 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 66, Teil_KETTE_0#1>Female_Peasant_Legs: 42, Female_Peasant_Arms#2>Teil_KETTE_0#1: 24 | RueckenSchild/@Node3D@16/shield innen 4 tief 4.0 cm Spalt 0.3–0.4 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 58 tief 0.6 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 34, Teil_KETTE_0 24]
+PASS DWARF_w_kraeftig Stehen: durch 76, tiefer 542 (bis 10.0 cm), Zug 101 | Teil_KETTE_0#3>Teil_KETTE_0#1: 13, Teil_KETTE_0#1>Teil_UMHANG#0: 12, Teil_KETTE_0#1>Female_Peasant_Arms#0: 7 | RueckenSchild/@Node3D@16/shield innen 4 tief 3.5 cm Spalt 0.3–0.3 cm von [Teil_UMHANG 3, Female_Peasant_Feet 1]; Getragen/shortsword innen 15 tief 0.6 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8, Teil_KETTE_0 6, Female_Peasant_Legs 1]
+PASS DWARF_w_kraeftig Stehen_2: durch 131, tiefer 655 (bis 10.0 cm), Zug 133 | Female_Peasant_Arms#0>Teil_KETTE_0#1: 49, Female_Peasant_Arms#12>Female_Peasant_Arms#1: 19, Teil_KETTE_0#1>Teil_UMHANG#0: 12 | RueckenSchild/@Node3D@16/shield innen 9 tief 5.2 cm Spalt 0.1–0.6 cm von [Female_Peasant_Feet 6, Teil_UMHANG 3]; Getragen/shortsword innen 54 tief 1.2 cm Spalt 0.0–0.0 cm von [Female_Regular_001 34, Female_Peasant_Arms 8, Teil_RANGER_HOOD 6, Teil_UMHANG 6]
+PASS DWARF_w_kraeftig Stehen_3: durch 153, tiefer 526 (bis 10.0 cm), Zug 266 | Teil_KETTE_0#1>Female_Peasant_Legs: 25, Teil_KETTE_0#3>Teil_KETTE_0#1: 25, Teil_KETTE_0#1>Teil_UMHANG#0: 22 | RueckenSchild/@Node3D@16/shield innen 3 tief 4.0 cm Spalt 0.0–1.2 cm von [Teil_UMHANG 3]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASS DWARF_w_kraeftig Tisch_Heben: durch 85, tiefer 548 (bis 10.0 cm), Zug 135 | Teil_KETTE_0#1>Teil_UMHANG#0: 21, Teil_KETTE_0#1>Female_Peasant_Arms#0: 17, Female_Peasant_Arms#0>Teil_KETTE_0#1: 13 | RueckenSchild/@Node3D@16/shield innen 8 tief 5.3 cm Spalt 0.1–1.3 cm von [Teil_UMHANG 8]; Getragen/shortsword innen 28 tief 0.7 cm Spalt 0.0–0.0 cm von [Teil_KETTE_0 14, Female_Peasant_Arms 8, Female_Peasant_Legs 6]
+PASS DWARF_w_kraeftig Tresen_Zeigen: durch 93, tiefer 526 (bis 10.0 cm), Zug 142 | Teil_KETTE_0#1>Teil_UMHANG#0: 19, Teil_KETTE_0#3>Female_Peasant_Arms#1: 11, Teil_KETTE_0#1>Female_Peasant_Arms#0: 9 | RueckenSchild/@Node3D@16/shield innen 5 tief 4.9 cm Spalt 0.4–0.5 cm von [Teil_UMHANG 5]; Getragen/shortsword innen 8 tief 0.4 cm Spalt 0.0–0.0 cm von [Female_Peasant_Arms 8]
+PASSFIGURSUMME DWARF_w_kraeftig {"bew":43,"durch_bew":"Sitzen_rein","durch_max":269,"durch_sum":5829,"ecken":21283,"hoehe":1.297,"loch_ecken":0,"loch_maske_durch_sum":0,"loch_maske_ecken":0,"loch_maske_sum":0,"loch_sum":0,"paare":{"Female_Peasant_Arms > Female_Peasant_Arms":88,"Female_Peasant_Arms > Teil_KETTE_0":1114,"Female_Peasant_Arms > Teil_KETTE_1":4,"Female_Peasant_Arms > Teil_UMHANG":26,"Female_Peasant_Legs > Teil_KETTE_0":310,"Female_Regular_001 > Teil_KETTE_0":30,"Female_Regular_001 > Teil_RANGER_HOOD":210,"Female_Regular_001 > Teil_UMHANG":6,"Teil_KETTE_0 > Female_Peasant_Arms":807,"Teil_KETTE_0 > Female_Peasant_Legs":882,"Teil_KETTE_0 > Teil_KETTE_0":786,"Teil_KETTE_0 > Teil_KETTE_1":3,"Teil_KETTE_0 > Teil_RANGER_HOOD":94,"Teil_KETTE_0 > Teil_UMHANG":783,"Teil_KETTE_1 > Female_Peasant_Arms":9,"Teil_KETTE_1 > Teil_KETTE_0":11,"Teil_KETTE_1 > Teil_RANGER_HOOD":41,"Teil_KETTE_1 > Teil_UMHANG":25,"Teil_RANGER_HOOD > Teil_KETTE_0":155,"Teil_RANGER_HOOD > Teil_KETTE_1":34,"Teil_RANGER_HOOD > Teil_UMHANG":100,"Teil_UMHANG > Female_Peasant_Arms":3,"Teil_UMHANG > Teil_KETTE_0":135,"Teil_UMHANG > Teil_KETTE_1":3,"Teil_UMHANG > Teil_RANGER_HOOD":163,"Teil_UMHANG > Teil_UMHANG":7},"starr":{"Getragen/shortsword":{"bew_innen":43,"innen_bew":"Nicken","innen_max":119,"spalt_bew":"Tresen_Zeigen","spalt_max":0.0,"tief_max":1.3},"RueckenSchild/@Node3D@16/shield":{"bew_innen":43,"innen_bew":"Rennen","innen_max":347,"spalt_bew":"Rennen_schild","spalt_max":3.1,"tief_max":10.3}},"tief_cm":10.0,"tief_sum":25622,"wo":{"Female_Peasant_Arms#0>Teil_KETTE_0#1":66,"Female_Peasant_Arms#2>Teil_KETTE_0#1":29,"Female_Peasant_Legs>Teil_KETTE_0#1":27,"Teil_KETTE_0#1>Female_Peasant_Arms#0":27,"Teil_KETTE_0#1>Female_Peasant_Legs":42},"zug_bew":"Rennen_axt","zug_max":516}
+PASSSUMME {"DWARF_w_kraeftig":{"bew":43,"durch_bew":"Sitzen_rein","durch_max":269,"durch_sum":5829,"ecken":21283,"hoehe":1.297,"loch_ecken":0,"loch_maske_durch_sum":0,"loch_maske_ecken":0,"loch_maske_sum":0,"loch_sum":0,"paare":{"Female_Peasant_Arms > Female_Peasant_Arms":88,"Female_Peasant_Arms > Teil_KETTE_0":1114,"Female_Peasant_Arms > Teil_KETTE_1":4,"Female_Peasant_Arms > Teil_UMHANG":26,"Female_Peasant_Legs > Teil_KETTE_0":310,"Female_Regular_001 > Teil_KETTE_0":30,"Female_Regular_001 > Teil_RANGER_HOOD":210,"Female_Regular_001 > Teil_UMHANG":6,"Teil_KETTE_0 > Female_Peasant_Arms":807,"Teil_KETTE_0 > Female_Peasant_Legs":882,"Teil_KETTE_0 > Teil_KETTE_0":786,"Teil_KETTE_0 > Teil_KETTE_1":3,"Teil_KETTE_0 > Teil_RANGER_HOOD":94,"Teil_KETTE_0 > Teil_UMHANG":783,"Teil_KETTE_1 > Female_Peasant_Arms":9,"Teil_KETTE_1 > Teil_KETTE_0":11,"Teil_KETTE_1 > Teil_RANGER_HOOD":41,"Teil_KETTE_1 > Teil_UMHANG":25,"Teil_RANGER_HOOD > Teil_KETTE_0":155,"Teil_RANGER_HOOD > Teil_KETTE_1":34,"Teil_RANGER_HOOD > Teil_UMHANG":100,"Teil_UMHANG > Female_Peasant_Arms":3,"Teil_UMHANG > Teil_KETTE_0":135,"Teil_UMHANG > Teil_KETTE_1":3,"Teil_UMHANG > Teil_RANGER_HOOD":163,"Teil_UMHANG > Teil_UMHANG":7},"starr":{"Getragen/shortsword":{"bew_innen":43,"innen_bew":"Nicken","innen_max":119,"spalt_bew":"Tresen_Zeigen","spalt_max":0.0,"tief_max":1.3},"RueckenSchild/@Node3D@16/shield":{"bew_innen":43,"innen_bew":"Rennen","innen_max":347,"spalt_bew":"Rennen_schild","spalt_max":3.1,"tief_max":10.3}},"tief_cm":10.0,"tief_sum":25622,"wo":{"Female_Peasant_Arms#0>Teil_KETTE_0#1":66,"Female_Peasant_Arms#2>Teil_KETTE_0#1":29,"Female_Peasant_Legs>Teil_KETTE_0#1":27,"Teil_KETTE_0#1>Female_Peasant_Arms#0":27,"Teil_KETTE_0#1>Female_Peasant_Legs":42},"zug_bew":"Rennen_axt","zug_max":516}}
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 164 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 30 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 46 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 10 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 46 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.

@@ -61,7 +61,7 @@ Vom Chef schon gesagt: Aktionspunkte ja (14.11., 00:25); Richtung „Lesen, Plan
 10. **Kleines frei:** Waffe wechseln, Pfeilart wählen, einmal je Zug. **Trank** trinken oder geben kostet 1 (ist kein Tun: Trank, Schlag und eine Haltung gehen in einem Zug).
 11. **Kraft schöpfen** (einmal je Kampf) kostet 1. Einschüchtern und Hinterhalt zu Beginn kosten nichts.
 12. **Goldkerbe** ab Heldenstufe 4, einmal je Kampf: entsteht durch einen perfekten Ring oder wenn das Leben unter die Hälfte fällt; gibt im nächsten Zug eine vierte Kerbe.
-13. **Fliehen** kostet alle übrigen Kerben (Chef 01.12., 11:12, Punkt 10), Probe wie heute, nie vor einem Boss; ein schneller naher Gegner setzt nach.
+13. **Fliehen** kostet alle übrigen Kerben (Chef 01.12., 11:12, Punkt 10), Probe wie heute, nie vor einem Boss; ein schneller naher Gegner setzt nach *(außer er hat schon frei geschlagen; ohne freien Weg Durchbruch: `regeln/raum-flucht.md` R3, (5a) 14.12.)*.
 14. **Abwehr-Taste entfällt:** alles in Wehr ist die Abwehr. **Decken** wird eine Haltung des Wächters (ab Kapitel 2).
 
 ## 4. Regeln der Gegner

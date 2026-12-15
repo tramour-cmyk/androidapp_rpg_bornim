@@ -289,7 +289,87 @@ func _pressed(ev) -> bool:
 	return (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventScreenTouch and ev.pressed)
 
 
+## Kampfkamera Teil 2 (Thread Martin, Chef 14.12., 16:20/16:21: „wenn der Held am Zug ist, dass der Spieler selber die Kamera frei
+## drehen kann, wie auf der Geländekarte … soll ja meine Berührung des Bildschirms nichts dafür sorgen, dass ich irgendwelche Wege
+## auswähle“): zwei Finger drehen und kneifen wie auf der Geländekarte (steuerung.gd), ein Finger wischt waagerecht zum Drehen; am Rechner
+## Mausrad und rechte Taste. Sobald ein zweiter Finger liegt oder der Finger weiter als ein Tipp wandert, ist es kein Tipp mehr: bis alle
+## Finger los sind, geht nichts an die Wahl (kein Weg, kein Ziel, kein Hinweis).
+var _finger := {}
+var _geste := false
+var _wisch_x := 0.0
+var _kneif_d := 0.0
+var _kneif_w := 0.0
+
+func _kamera_geste(ev: InputEvent) -> bool:
+	if kampfort == null or not kampfort.has_method("kamera_drehen"):
+		return false
+	var d: Dictionary = kampfort.kamera_daten().get("dreh", {})
+	if ev is InputEventMouseButton and ev.device != InputEvent.DEVICE_ID_EMULATION:
+		var mb := ev as InputEventMouseButton
+		if mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			if mb.pressed and kampfort.spieler_dran():
+				kampfort.kamera_kneifen(1.1 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.1)
+			return true
+		if mb.button_index == MOUSE_BUTTON_RIGHT:
+			return true
+	if ev is InputEventMouseMotion and (ev as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_RIGHT != 0:
+		if kampfort.spieler_dran():
+			kampfort.kamera_drehen(-(ev as InputEventMouseMotion).relative.x / dp * float(d.get("grad_je_dp", 0.4)))
+		return true
+	if ev is InputEventScreenTouch:
+		var t := ev as InputEventScreenTouch
+		if t.pressed:
+			_finger[t.index] = t.position
+			if _finger.size() >= 2:
+				_geste_an()
+				var ks := _finger.keys()
+				_kneif_d = (_finger[ks[0]] as Vector2).distance_to(_finger[ks[1]])
+				_kneif_w = ((_finger[ks[1]] as Vector2) - (_finger[ks[0]] as Vector2)).angle()
+			else:
+				_wisch_x = t.position.x
+		else:
+			_finger.erase(t.index)
+			if _geste:
+				if _finger.is_empty():
+					_geste = false
+				return true     # das Loslassen nach einer Geste ist kein Tipp
+		return _geste
+	if ev is InputEventScreenDrag:
+		var g := ev as InputEventScreenDrag
+		var vorher: Vector2 = _finger.get(g.index, g.position)
+		_finger[g.index] = g.position
+		if _finger.size() >= 2:
+			_geste_an()
+			var ks := _finger.keys()
+			var a: Vector2 = _finger[ks[0]]
+			var b: Vector2 = _finger[ks[1]]
+			var dd := a.distance_to(b)
+			var ww := (b - a).angle()
+			if kampfort.spieler_dran() and _kneif_d > 1.0:
+				kampfort.kamera_kneifen(dd / _kneif_d)
+				kampfort.kamera_drehen(rad_to_deg(angle_difference(_kneif_w, ww)))
+			_kneif_d = dd
+			_kneif_w = ww
+			return true
+		if not _geste and kerbe != null and absf(g.position.x - _wisch_x) > kerbe.TIPP_DP * dp:
+			_geste_an()     # ein Finger wandert waagerecht weiter als ein Tipp: Wischen
+		if _geste:
+			if kampfort.spieler_dran():
+				kampfort.kamera_drehen(-(g.position.x - vorher.x) / dp * float(d.get("grad_je_dp", 0.4)))
+			return true
+	return false
+
+
+func _geste_an() -> void:
+	_geste = true
+	druck_t0 = 0
+	if kerbe != null:
+		kerbe.druck_t0 = 0
+
+
 func _scene_input(ev) -> void:
+	if _kamera_geste(ev):
+		return
 	if (ev is InputEventScreenTouch or ev is InputEventMouseButton) and ev.device != InputEvent.DEVICE_ID_EMULATION and not ev.pressed:
 		druck_t0 = 0     # 536: losgelassen vor der halben Sekunde: kein Hinweis
 		if kerbe != null:
@@ -1143,6 +1223,9 @@ func _build_orders() -> void:
 	match "main" if matt else pick:
 		"main":
 			var reach: Array = [] if matt else m.targets(f)
+			if m.kerbe and kerbe != null:     # Chef 14.12., 18:15–18:26: Kerbholz in der Leiste, Abbrechen und Bestätigen nur unten
+				_kerb_leiste(f, matt, reach)
+				return
 			# (6) Bestätigen (Chef 09.12., 14:15 „Ja zu 1“; 13.12., 22:09): im Kerbensystem wird „Angriff“ zum Bestätigen-Knopf. Steht eine
 			# Vorschau, löst er sie aus (gesperrt, wenn die Kerben nicht reichen); ohne Vorschau stellt er die des vorgeschlagenen Ziels
 			# (bei mehreren die Zielliste), ohne Ziel ist er aus
@@ -1323,6 +1406,128 @@ func _build_orders() -> void:
 
 ## (6) Auftrag F10 „Jeder Tipp, ob auf Gegner, Platz oder Handlung, zeigt eine Vorschau“: im Kerbensystem stellt eine Handlung der
 ## Knopfzeile erst ihre Vorschau (Kosten in Kerben, Name), ausgelöst wird mit „Bestätigen“ oder einem zweiten Tipp; sonst wie bisher
+## Chef 14.12., 18:15 („ich habe mein B und kann aber auch C nutzen“), 18:17 („Das Bestätigen und Abbrechen sozusagen nur unten …
+## da gehe ich voll mit“), 18:26 („bin ich dafür, dass wir das so umsetzen“): drei Zeilen. Oben die Kerben des Zugs als Felder
+## (Zeichen und Wort; fest, was die Rechnung setzt; ein Tipp auf eine wartende wechselt die Reaktion) und „Zurück“; darunter die
+## Handlungen, gesperrt, solange ein Plan steht; unten „Abbrechen“ und „Bestätigen“, ohne Plan die Schalter und „Zug beenden“.
+func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
+	var m: Variant = kampfort.mars
+	var vs: Variant = kerbe.vs
+	var plan: bool = not matt and vs.steht()
+	# 1 Kerbholz: eine Schrift für alle Felder, so groß, dass das längste Wort ins Feld passt (Zeichen links, 30 dp)
+	var fs := sp(13)
+	var holz := HBoxContainer.new()
+	holz.add_theme_constant_override("separation", int(6 * dp))
+	var felder: Array = [] if matt else kerbe.felder(f)
+	if matt:
+		for i in maxi(1, int(f.gl.get("kerben", 3)) if not f.gl.is_empty() else 3):
+			felder.append(["frei", true])
+	var je: float = (_kasten_innen() - 6 * dp * felder.size() - 64 * dp) / maxf(1.0, float(felder.size()))
+	for e: Array in felder:
+		while fs > int(9 * dp) and font.get_string_size(kerbe.feld_wort(e), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 38 * dp > je:
+			fs -= 1
+	for i in felder.size():
+		var e: Array = felder[i]
+		var ii := i
+		holz.add_child(_kerbfeld(e, not matt and not bool(e[1]), func() -> void: kerbe.feld_tipp(f, ii), fs))
+	var zb := _button(kerbe.text("name.zurueck"), not matt and not (plan and vs.plan.has("order")), func() -> void: kerbe.zurueck_tipp(f),
+			false, true, _kerb_tip("tip.zurueck", []))
+	zb.size_flags_stretch_ratio = 0.0
+	zb.custom_minimum_size = Vector2(64 * dp, 48 * dp)
+	zb.add_theme_font_size_override("font_size", fs)
+	holz.add_child(zb)
+	orders.add_child(holz)
+	# 2 Handlungen
+	var frei: bool = not matt and not plan
+	var mitte := [
+		_button(t("Angriff", "Attack"), frei and not reach.is_empty(), func() -> void:
+			if vs.knopf(f, reach) == "liste":
+				_set_pick("target"), false, true, _kerb_tip("tip.angriff", Tips.ATTACK)),
+		_button(t("Können", "Abilities"), frei and not m.moves(f).is_empty(), func() -> void: _set_pick("skills"), false, true, Tips.SKILLS),
+		_button(t("Tasche", "Bag"), frei and not m.bag().is_empty() and (m.gk == null or f.gl.is_empty() or m.gk.kann_trinken(f)),
+				func() -> void: _set_pick("bag"), false, true, _kerb_tip("tip.tasche", Tips.BAG)),
+		_button(t("Wechsel", "Switch"), frei and (m.can_swap(f) or m.can_draw(f)), func() -> void: _set_pick("place"), false, true,
+				_kerb_tip("tip.wechsel", Tips.PLACE)),
+	]
+	if not m.all.any(func(x: Variant) -> bool: return x.side == "FOES" and x.boss()):     # 296.2: nie vor einem Boss; (6) erst die Vorschau
+		mitte.append(_button(t("Flucht", "Run"), frei and m.can_flee(f), func() -> void:
+			kerbe.vs.tipp(f, {"tun": Kerbbild.Kerbe.FLIEHEN}, "flucht"), false, true))
+	if f.hero != null and String(f.hero.get("cls", "")) == "FIGHTER":
+		mitte.append(_button(t("Decken", "Cover"), frei and not m.guardable(f).is_empty(), func() -> void: _handlung(f, ["guard"], t("Decken", "Cover")),
+				false, true, Tips.COVER))
+	# 3 Abbrechen und Bestätigen, ohne Plan die Schalter und „Zug beenden“
+	var unten := []
+	if plan:
+		var ab := _button(t("Abbrechen", "Cancel"), true, func() -> void: kerbe.abbrechen(f), false, true)
+		var ok := _button(t("Bestätigen", "Confirm"), vs.reicht(), func() -> void: vs.bestaetigen(f), true, false, _kerb_tip("tip.angriff", Tips.ATTACK))
+		ok.size_flags_stretch_ratio = 2.0
+		unten = [ab, ok]
+	else:
+		var merc: Variant = m.find("merc")
+		if merc != null:
+			unten.append(_button(t("Söldner ", "Mercenary ") + (t("Auto", "auto") if merc.auto else t("selbst", "manual")), true, func() -> void:
+				merc.auto = not merc.auto
+				if merc.auto and m.current() == merc:
+					kampfort.go_on()
+				refresh(), merc.auto, true, Tips.MERC))
+		unten.append(_button(t("Held ", "Hero ") + (t("Auto", "auto") if m.autopilot else t("selbst", "manual")), true, func() -> void:
+			if m.autopilot:
+				m.set_autopilot(false)
+			else:
+				var lead: Variant = m.lead()
+				var why: Variant = m.autopilot_blocked(kampfort.shown.hp.get(lead.id, lead.hp))
+				if why != null:
+					show_tip(why[lang])
+				elif m.set_autopilot(true, kampfort.shown.hp.get(lead.id, lead.hp)) and m.pilot_next():
+					kampfort.go_on()
+			refresh(), m.autopilot, true, Tips.AUTOPILOT))
+		unten.append(_button(t("Zug beenden", "End turn"), not matt, func() -> void: kerbe.zug_beenden(f), false, true, _kerb_tip("tip.reaktion", [])))
+	var gr := mini(_row_size(mitte), _row_size(unten))
+	orders.add_child(_row(mitte, gr))
+	var ru := _row(unten, gr)
+	if plan:     # mehr Abstand zwischen Abbrechen und Bestätigen gegen Fehltipps
+		ru.add_theme_constant_override("separation", int(24 * dp))
+	orders.add_child(ru)
+
+
+## ein Feld des Kerbholzes [e] = [Art, fest]: Rahmen wie eine Kerbe am Holz, links das Zeichen, daneben das Wort; mindestens 48 dp hoch
+func _kerbfeld(e: Array, an: bool, go: Callable, fs: int) -> Button:
+	var art := String(e[0])
+	var wort: String = kerbe.feld_wort(e)
+	var tip: Array = _kerb_tip("tip." + ("vertiefen" if art == Kerbbild.NACH else art), []) if art in [Kerbbild.Kerbe.GEGENSCHLAG,
+			Kerbbild.Kerbe.WACHSCHUSS, Kerbbild.Kerbe.WEHR, Kerbbild.NACH] else _kerb_tip("tip.kerben", [])
+	var b := _button(wort, an, go, false, true, tip)
+	b.text = wort     # Wort wie in der Quelle, nicht versal: die Felder sind Kerben, keine Knöpfe der Zeile
+	b.clip_text = true
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 48 * dp)
+	b.add_theme_font_size_override("font_size", fs)
+	(b.get_theme_font("font") as FontVariation).spacing_glyph = 0
+	var fest := bool(e[1]) and art != "frei"
+	var belegt := not fest and art != "frei"
+	var grund := Color(0.19, 0.15, 0.09) if fest else (RAISED if belegt else Color.BLACK)
+	var rand := BRIGHT if belegt else (Color(GOLD, 0.7) if fest else RIM)
+	for zustand: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := _box(grund, rand, 0, 0, 1.6 if belegt else 1.0)
+		sb.content_margin_left = 30 * dp
+		sb.content_margin_right = 4 * dp
+		sb.corner_radius_top_left = int(4 * dp)
+		sb.corner_radius_top_right = int(4 * dp)
+		sb.corner_radius_bottom_left = int(4 * dp)
+		sb.corner_radius_bottom_right = int(4 * dp)
+		b.add_theme_stylebox_override(zustand, sb)
+	var farbe: Color = BRIGHT if belegt else (TEXT if fest else DIM)
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color"]:
+		b.add_theme_color_override(c, farbe)
+	var z := Control.new()
+	z.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	z.set_anchors_preset(Control.PRESET_FULL_RECT)
+	z.draw.connect(func() -> void: kerbe.feld_zeichnen(z, e, Rect2(Vector2.ZERO, z.size), belegt or fest))
+	b.add_child(z)
+	b.set_meta("kerbfeld", art)
+	return b
+
+
 func _handlung(f: Variant, o: Array, name: String) -> void:
 	if kampfort.mars.kerbe and kerbe != null:
 		kerbe.vs.handlung(f, o, name)
@@ -3007,6 +3212,10 @@ func _draw_intents(sr: Rect2) -> void:
 		if not k.figures.has(id) or not k.figures[id].visible or k.figures[id].down:
 			continue
 		var fig = k.figures[id]
+		# Kampfkamera nah (Chef 14.12., 13:50): während einer Handlung sagen nur Handelnder und Ziel an; die übrigen stehen oft halb aus
+		# dem Bild, ihre Ansagen hingen dann unter fremden Pfoten oder am oberen Rand auf dem Namen (ansage_536). In deinem Zug alle
+		if not k.fokus.is_empty() and not k.fokus.has(id):
+			continue
 		var plan: Array = k.shown.intents[id]
 		var intent: Dictionary = plan[0]
 		var mark := "!"
@@ -3210,12 +3419,15 @@ func _paint_signs() -> void:
 
 ## 438 (Prüfer Film r2: Leisten und Ansagen springen über und unter): der gezeigte Ort folgt [ziel] in etwa GLATT_MS;
 ## war [key] eine Weile nicht zu sehen, steht er gleich dort
-func _gleiten(key: String, ziel: Vector2) -> Vector2:
+func _gleiten(key: String, ziel_px: Vector2) -> Vector2:
+	# Kampfkamera (Chef 14.12., 13:50): während sie fährt oder dreht, folgt der Ort ohne Gleiten (die Fahrt ist selbst weich; sonst
+	# hinkte die Ansage dem wachsenden Abstand zum Fuß nach und lag auf dem eigenen Namen, ansage_536)
+	var ziel := ziel_px
 	var now: float = kampfort.clock_ms
 	var g = glatt.get(key)
-	if g == null or now - g[1] > 250.0:
+	if g == null or now - g[1] > 250.0 or bool(kampfort.get("kamera_faehrt")):
 		glatt[key] = [ziel, now]
-		return ziel
+		return ziel_px
 	var p: Vector2 = (g[0] as Vector2).lerp(ziel, 1.0 - exp(-(now - g[1]) / GLATT_MS))
 	# 438 (wolf_mess_438, Lauf 153: Ansage von Wolf 3 wechselte von oben links nach unten rechts, gut 200 dp; ein Viertel davon
 	# im ersten Bild sind 47 dp): ein weiter Weg wird mit höchstens GLATT_DP_MS je ms gefahren, nie gesprungen

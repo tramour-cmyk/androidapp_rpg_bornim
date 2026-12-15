@@ -33,6 +33,7 @@ var r := {}        # kerbe.gd rechnung zu [plan]
 var karte := false
 var karte_rect := Rect2()
 var weg_rect := Rect2()     # Knopf ✗ „Vorschau weg“
+var kosten_rect := Rect2()     # das zuletzt gezeichnete Kostenschild (für Tests)
 var _ex := Vector2.UP
 var _ey := Vector2.RIGHT
 var _mitte := Vector2.ZERO
@@ -187,20 +188,43 @@ func ebene_von(p: Vector2) -> Vector2:
 		if absf(det) < 0.0001 or _s <= 0.0:
 			return Vector2.INF
 		q = _mitte + Vector2((d.x * _ey.y - d.y * _ey.x) / det, (_ex.x * d.y - _ex.y * d.x) / det) / _s
-	else:
-		var k: Variant = ui.kampfort
-		var von: Vector3 = k.cam.project_ray_origin(p)
-		var dir: Vector3 = k.cam.project_ray_normal(p)
-		var boden: float = k.ebene_welt(Vector2.ZERO).y
-		if absf(dir.y) < 0.0001:
-			return Vector2.INF
-		var t := (boden - von.y) / dir.y
-		if t <= 0.0:
-			return Vector2.INF
-		q = k._arena(von + dir * t)
+	else:     # 322.6 (Chef 14.12., 14:16): die Kampfkamera hat eine verschobene Projektion, ihr Strahl (project_ray_normal) trifft
+		# nicht den Boden unter dem Finger; darum umgekehrt über dieselbe Abbildung wie bild_von (Newton auf screen_of)
+		q = _boden_unter(p, Vector2.ZERO if e == null or e.rand.is_empty() else _mitte_von(e.rand))
 	if e == null or e.rand.size() < 3 or not Geometry2D.is_point_in_polygon(q, e.rand):
 		return Vector2.INF
 	return q
+
+
+## der Punkt der Ebene, der im Bild bei [p] liegt (normale Sicht): Newton-Schritte von [start] auf bild_von; INF, wenn er nicht
+## auf den Bildpunkt kommt (etwa über dem Horizont)
+func _boden_unter(p: Vector2, start: Vector2) -> Vector2:
+	var q := start
+	var d := 0.01     # m, Schrittweite der Ableitung (Rechengenauigkeit, keine Spielzahl)
+	for i in 24:
+		var b := bild_von(q)
+		var fehl := b - p
+		if fehl.length() < 0.5:
+			return q
+		var ja := (bild_von(q + Vector2(d, 0.0)) - b) / d
+		var jb := (bild_von(q + Vector2(0.0, d)) - b) / d
+		var det := ja.x * jb.y - jb.x * ja.y
+		if absf(det) < 0.000001:
+			return Vector2.INF
+		var schritt := Vector2(jb.y * fehl.x - jb.x * fehl.y, ja.x * fehl.y - ja.y * fehl.x) / det
+		for k in 8:     # gedämpft: ein Schritt, der den Fehler größer macht, wird halbiert (sonst springt Newton am Bildrand weg)
+			if bild_von(q - schritt).distance_to(p) < fehl.length():
+				break
+			schritt *= 0.5
+		q -= schritt
+	return q if bild_von(q).distance_to(p) < 0.5 else Vector2.INF
+
+
+func _mitte_von(rand: PackedVector2Array) -> Vector2:
+	var s := Vector2.ZERO
+	for x: Vector2 in rand:
+		s += x
+	return s / float(rand.size())
 
 
 func bild_von(q: Vector2) -> Vector2:
@@ -252,8 +276,7 @@ func zeichnen(sr: Rect2, f: Variant) -> void:
 	if karte and e != null and e.rand.size() >= 3:
 		_karte(sr, f, e)
 	if steht():
-		_geist(f)
-		_knopf_weg(sr)
+		_geist(f)     # Chef 14.12., 18:17: Abbrechen und Bestätigen nur unten in der Leiste, das ✗ oben entfällt
 
 
 func _karte(sr: Rect2, f: Variant, e: Variant) -> void:
@@ -291,7 +314,7 @@ func _karte(sr: Rect2, f: Variant, e: Variant) -> void:
 		else:
 			o.draw_line(a, b, TUSCHE, 4.0 * dp, true)
 			o.draw_line(a, b, WAND, 1.6 * dp, true)
-	var ziele: Array = r.get("ziele", []) if steht() and plan.has("hin") else []
+	var ziele: Array = r.get("ziele", []) if steht() and (plan.has("hin") or bool(r.get("flucht", false))) else []     # (5a): bei der Flucht wer frei schlägt
 	for x: Variant in m_all():
 		if not x.standing():
 			continue
@@ -394,7 +417,14 @@ func _geist(f: Variant) -> void:
 	var ziel_fig: Variant = k.figures.get(marke) if marke != "" and k.figures.has(marke) else null
 	if ziel_fig != null:     # das Ziel des Tipps markiert: roter Ring am Boden (in der Draufsicht der dicke Ring am Kreis)
 		if not karte:
-			ui._ground_ring(ziel_fig.position, 0.75 if load("res://kampf/figur.gd").vier(ziel_fig.fighter) else 0.55, Color(ROT, 0.95), 3.0 * dp, Color(ROT, 0.12))
+			var rr: float = 0.75 if load("res://kampf/figur.gd").vier(ziel_fig.fighter) else 0.55
+			ui._ground_ring(ziel_fig.position, rr, Color(ROT, 0.95), 3.0 * dp, Color(ROT, 0.12))
+			var um := PackedVector2Array()     # 322.6: derselbe Ring noch einmal über allem, damit Körper ihn nicht verdecken
+			for i in 33:
+				var w := TAU * i / 32.0
+				um.append(k.screen_of(ziel_fig.position + Vector3(cos(w) * rr, 0.0, sin(w) * rr)))
+			o.draw_polyline(um, Color(TUSCHE, 0.7), 4.0 * dp, true)
+			o.draw_polyline(um, Color(ROT, 0.95), 2.2 * dp, true)
 		else:
 			o.draw_arc(bild_von(_punkt(ziel_fig.fighter)), 22 * dp, 0, TAU, 40, Color(ROT, 0.9), 2.2 * dp, true)
 	var weg_pfad: PackedVector2Array = r.get("pfad", PackedVector2Array())
@@ -406,7 +436,8 @@ func _geist(f: Variant) -> void:
 		for i in range(1, pts.size()):
 			o.draw_line(pts[i - 1], pts[i], TUSCHE, 4.0 * dp, true)
 			_gestrichelt(pts[i - 1], pts[i], Color(GOLD, 0.9), 2.0 * dp, 7 * dp)
-		var hin: Vector2 = plan["hin"] if plan.get("hin") is Vector2 else pfad[pfad.size() - 1]
+		# 322.6: reicht der Weg nicht bis zum Platz, steht der Geist, wo er hinkommt (kerbe.gd rechnung „gekuerzt“)
+		var hin: Vector2 = plan["hin"] if plan.get("hin") is Vector2 and not bool(r.get("gekuerzt", false)) else pfad[pfad.size() - 1]
 		var c := bild_von(hin)
 		var rad: float
 		if karte:
@@ -436,8 +467,15 @@ func _geist(f: Variant) -> void:
 		anker = c + Vector2(0, -(ui._tall(k.figures.get(f.id)) if k.figures.get(f.id) != null else 30 * dp) - 10 * dp)
 	elif marke != "" and marke != "flucht" and k.figures.has(marke):
 		var fig: Variant = k.figures[marke]
-		if not karte:     # im Bild unter den Füßen des Ziels: über dem Kopf steht seine Ansage
-			_kosten(f, ui._foot(fig) + Vector2(0, 10 * dp), true)
+		if not karte:     # im Bild unter dem roten Ring des Ziels (322.6: sonst verdeckt das Schild die Markierung); über dem Kopf steht seine Ansage
+			var vorn: Vector2 = k.screen_of(fig.position + Vector3(0.0, 0.0, 0.75 if load("res://kampf/figur.gd").vier(fig.fighter) else 0.55))
+			_kosten(f, Vector2(ui._foot(fig).x, maxf(ui._foot(fig).y, vorn.y)) + Vector2(0, 8 * dp), true)
+			return
+		var unter := -INF     # 322.6: in der Draufsicht unter der Fläche, damit das Schild keine Nachbarn und Namen verdeckt
+		for q: Vector2 in _m()._ebene().rand if _m()._ebene_an() else PackedVector2Array():
+			unter = maxf(unter, bild_von(q).y)
+		if unter > -INF:
+			_kosten(f, Vector2(bild_von(_punkt(fig.fighter)).x, unter + 8 * dp), true)
 			return
 		anker = bild_von(_punkt(fig.fighter)) - Vector2(0, 26 * dp)
 	else:
@@ -457,11 +495,11 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var zeilen: Array = []
 	if String(plan.get("name", "")) != "":
 		zeilen.append([String(plan["name"]), GOLD])
-	if bool(r.get("flucht", false)):
+	if bool(r.get("flucht", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien
 		zeilen.append(["%d %%" % int(r.get("chance", 0)), GOLD])
 	if not reicht():
 		zeilen.append([kb.text("vorschau.reicht_nicht"), GOLD_MATT])
-	if bool(r.get("sackgasse", false)):
+	if bool(r.get("sackgasse", false)) or bool(r.get("durchbruch", false)):     # (5a) auch beim Befreien durch Feinde
 		zeilen.append([kb.text("vorschau.durchbruch"), GOLD])
 	zeilen = zeilen.filter(func(z: Array) -> bool: return String(z[0]) != "")
 	var fs: int = ui.sp(12)
@@ -472,7 +510,11 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var box := Rect2(anker - Vector2(breit * 0.5 + 8 * dp, 0.0 if unten else hoch), Vector2(breit + 16 * dp, hoch))
 	var vr: Rect2 = o.get_viewport_rect()
 	box.position.x = clampf(box.position.x, 4 * dp, vr.size.x - box.size.x - 4 * dp)
-	box.position.y = maxf(box.position.y, ui.oben_frei())
+	var unten_frei: float = vr.size.y - float(ui.panel_height()) - 4 * dp     # 322.6 (Prüfer): nie unter den Kasten oder die Schalter
+	if ui.karte_rect.has_area() and box.end.x > ui.karte_rect.position.x - 4 * dp:
+		unten_frei = minf(unten_frei, ui.karte_rect.position.y - 4 * dp)
+	box.position.y = maxf(minf(box.position.y, unten_frei - box.size.y), ui.oben_frei())
+	kosten_rect = box
 	o.draw_rect(box, Color(0, 0, 0, 0.8))
 	o.draw_rect(box, Color(GOLD if reicht() else GOLD_MATT, 0.75), false, 1.2 * dp)
 	var x0 := box.get_center().x - (marken.size() - 1) * 8.0 * dp

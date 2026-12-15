@@ -224,6 +224,7 @@ func verkaufen() -> void:
 		r.add_theme_constant_override("separation", int(2 * DP))
 		var waffe = hw.ding("MAIN_HAND")
 		for platz in ANGELEGT:
+			if not Beute.platz_an(platz): continue
 			var zwei: bool = platz == "OFF_HAND" and waffe is Dictionary and zweihaendig(waffe)
 			var g = waffe if zwei else hw.ding(platz)
 			# 416.9 (Chef 31.10., 22:28: auch die leeren Plaetze): ein leerer Platz ist ein leerer Rahmen wie GearIcon(null), nicht nichts
