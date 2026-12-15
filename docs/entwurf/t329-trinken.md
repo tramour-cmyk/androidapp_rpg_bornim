@@ -37,3 +37,18 @@ Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ zuers
 - 329.1: ort=forest:9:9 uhr=00:30 vorraete
 
 ## Ergebnis
+
+Chef 15.12., 11:16 („Build 329 · Ergebnis“, Wortlaut):
+- 325.1 ✓
+- 325.2 ✓
+- 325.3 ✓
+- 325.4 ✓ Held ist einfach mach rückwärts geflohen, musste also nicht schubsen
+- 325.5 ✗ siehe Chat
+- 325.6 ✓ dezent vielleicht noch etwas weniger
+- 325.7 ✓ siehe Chat zu Funken
+- 326.1 ✓
+- 327.1 ✓ siehe Screenshot
+- 322.5 ✗ Die Kobolde lauern nicht, sondern greifen an
+- 322.6 ✓
+- 328.3 ✓
+- 329.1 ✓
