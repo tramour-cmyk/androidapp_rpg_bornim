@@ -131,10 +131,25 @@ const TAKT_SPIEL := 3
 static var aufl_50 := false
 const RENDERER_CFG := "user://renderer_415.cfg"   # project.godot application/config/project_settings_override
 
-## 1145: Takt reihum (frei, 60, 40, 30); Engine.max_fps gilt sofort, nicht gespeichert
+## 1145: Takt reihum (frei, 60, 40, 30); Engine.max_fps gilt sofort
 static func takt_setzen(i: int) -> void:
 	takt_i = posmod(i, TAKTE.size())
 	Engine.max_fps = int(TAKTE[takt_i])
+
+## Siegmund 15.12. (Chef 09:58: „ich stelle den Takt immer auf 60 … das Spiel stellt aber den Takt immer auf 30“; Sokrates 10:54):
+## die Wahl im Testmenü übersteht den Neustart (user://takt.cfg); ohne Wahl startet das Spiel fest mit 30 (TAKT_SPIEL)
+const TAKT_DATEI := "user://takt.cfg"
+static func takt_waehlen(i: int) -> void:
+	takt_setzen(i)
+	var c := ConfigFile.new()
+	c.set_value("takt", "wahl", takt_i)
+	c.save(TAKT_DATEI)
+
+static func takt_beim_start() -> int:
+	var c := ConfigFile.new()
+	if c.load(TAKT_DATEI) != OK: return TAKT_SPIEL
+	var w := int(c.get_value("takt", "wahl", TAKT_SPIEL))
+	return w if w >= 0 and w < TAKTE.size() else TAKT_SPIEL
 
 ## 1270.6: 3D halb an/aus, gilt sofort
 static func aufl_umschalten() -> void:
@@ -452,9 +467,9 @@ static func reiter(m: Menue) -> void:
 	var r_jetzt := RenderingServer.get_current_rendering_method()
 	var r_naechst := renderer_naechster()
 	m.zeichenreihe([zk.call(t.call("Takt", "Frame cap"), (t.call("frei", "free") if TAKTE[takt_i] == 0 else "%d" % TAKTE[takt_i]),
-		t.call("Das Spiel läuft mit 30 Bildern je Sekunde. Nur zum Messen: weiter reihum (frei, 60, 40, 30), bis zum Neustart.",
-			"The game runs at 30 frames per second. For measuring only: cycles (free, 60, 40, 30) until restart."),
-		func(): takt_setzen(takt_i + 1), "FPS", "", TAKTE[takt_i] != 0),
+		t.call("Das Spiel läuft mit 30 Bildern je Sekunde. Zum Messen: weiter reihum (frei, 60, 40, 30); die Wahl bleibt auch nach einem Neustart.",
+			"The game runs at 30 frames per second. For measuring: cycles (free, 60, 40, 30); the choice stays after a restart."),
+		func(): takt_waehlen(takt_i + 1), "FPS", "", TAKTE[takt_i] != 0),
 		zk.call(t.call("3D halb", "3D half"), an_aus.call(aufl_50), t.call("Nur zum Messen: die Welt in 50 % Auflösung statt der Grafikstufe, bis du es abschaltest oder neu startest. Steigt die Bildrate deutlich, kostet jeder Bildpunkt die Zeit.",
 			"For measuring only: the world at 50 % resolution instead of the graphics level, until you turn it off or restart. If the frame rate rises clearly, the cost per pixel is what eats the time."),
 		aufl_umschalten, "", "½", aufl_50),
