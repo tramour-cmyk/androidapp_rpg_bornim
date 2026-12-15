@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 102 Gegenstände, davon 71 vollständig; Waffen 21, Schilde 3, Rüstung 29, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 6, Wurfgeschosse 2, Nahrung 1, Rohstoffe 7, Werkzeug 2, Handlungsgegenstände 8.
+**Stand:** 110 Gegenstände, davon 79 vollständig; Waffen 21, Schilde 3, Rüstung 37, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 6, Wurfgeschosse 2, Nahrung 1, Rohstoffe 7, Werkzeug 2, Handlungsgegenstände 8.
 
 ## Nach Art
 
@@ -40,7 +40,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `round_shield` | Rundschild | nebenhand | 1 | 10 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `tower_shield` | Turmschild | nebenhand | 5 | 60 | – | Laden Thessa; Beute | netz, modell |
 
-### Rüstung (29)
+### Rüstung (37)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
@@ -56,6 +56,9 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `smith_shirt` | Schmiedehemd | oberkoerper | 1 | 10 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Fund Startausrüstung Schmiedelehrling (431h A, Werte wie Lederrüstung) | – |
 | `wayfarer_shirt` | Wanderhemd | oberkoerper | 1 | 10 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Fund Startausrüstung Wanderer (431h A, Werte wie Lederrüstung) | – |
 | `studded_leather` | Nietenleder | oberkoerper | 2 | 45 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
+| `noble_doublet` | Wams | oberkoerper | 2 | 15 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
+| `lion_doublet` | Wams mit Löwenschulter | oberkoerper | 3 | 30 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
+| `mage_jacket` | Magierjacke | oberkoerper | 2 | 12 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `chain_shirt` | Kettenhemd | oberkoerper | 1 | 50 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Laden Thessa; Beute | – |
 | `scale_mail` | Schuppenpanzer | oberkoerper | 2 | 50 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Laden Thessa; Beute | – |
 | `breastplate` | Brustplatte | oberkoerper | 4 | 400 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
@@ -64,10 +67,15 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `splint` | Schienenpanzer | oberkoerper | 4 | 200 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `plate` | Plattenpanzer | oberkoerper | 7 | 1500 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `wraps` | Armwickel | arme | 1 | 2 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
+| `cuffed_sleeves` | Stulpenärmel | arme | 2 | 10 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
+| `wide_sleeves` | Weite Ärmel | arme | 1 | 3 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `gloves` | Lederhandschuhe | arme | 1 | 5 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `bracers` | Armschienen | arme | 2 | 20 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `gauntlets` | Panzerhandschuhe | arme | 3 | 40 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `leggings` | Beinkleider | beine | 1 | 2 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
+| `riding_breeches` | Reithose | beine | 1 | 8 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
+| `scholars_trousers` | Gelehrtenhose | beine | 1 | 4 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
+| `pilgrims_trousers` | Pilgerhose | beine | 1 | 3 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `boots` | Lederstiefel | beine | 1 | 5 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
 | `chain_leggings` | Kettenbeinlinge | beine | 2 | 20 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren); Eigenbau, falls Kette dort nicht trägt (455.1) | Laden Thessa; Beute | – |
 | `greaves` | Beinschienen | beine | 3 | 40 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Laden Thessa; Beute | – |
@@ -177,13 +185,13 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 ### Laden
 
-- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Überragender Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Alchemistenfeuer, Weihwasser, Reparaturset
+- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Wams mit Löwenschulter, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Überragender Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Alchemistenfeuer, Weihwasser, Reparaturset
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser
 - **Osric:** Verband
 
 ### Beute
 
-- Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol
+- Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Wams mit Löwenschulter, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol
 - **Krogg:** Kroggs Pranken, Rostiger Schlüssel
 - **Grak:** Graks Kriegsaxt, Graks Schlüssel, Sonnenamulett, Versiegelter Brief
 - **Grimmzahn:** Grimmzahns Fang, Großer Heiltrank, Rohes Fleisch, Wolfsfell, Nimmersatt-Beutel

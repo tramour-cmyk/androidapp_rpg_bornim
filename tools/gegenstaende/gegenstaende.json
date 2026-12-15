@@ -414,6 +414,96 @@
    }
   },
   {
+   "id": "noble_doublet",
+   "name": {
+    "de": "Wams",
+    "en": "Doublet"
+   },
+   "art": "ruestung",
+   "platz": "oberkoerper",
+   "stufe": 2,
+   "preis": 15,
+   "netz": "Wams (Noble Body)",
+   "teil": ["NOBLE_BODY"],
+   "material": "Stoff",
+   "zeichen": "Farbe",
+   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Gefüttertes Tuch mit breitem Gürtel, wie es Hofleute und reiche Händler tragen.",
+    "en": "Padded cloth with a broad belt, as worn by courtiers and wealthy traders."
+   }
+  },
+  {
+   "id": "lion_doublet",
+   "name": {
+    "de": "Wams mit Löwenschulter",
+    "en": "Doublet with Lion Pauldron"
+   },
+   "art": "ruestung",
+   "platz": "oberkoerper",
+   "stufe": 3,
+   "preis": 30,
+   "netz": "Wams mit Schulterstück (Noble Body, Acc_Pauldron_Lion)",
+   "teil": ["NOBLE_BODY", "NOBLE_LION"],
+   "material": "Stoff und Leder",
+   "zeichen": "Farbe",
+   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Ein Schulterstück aus gehärtetem Leder, ein Löwenkopf darauf geprägt.",
+    "en": "A pauldron of hardened leather, embossed with a lion's head."
+   }
+  },
+  {
+   "id": "mage_jacket",
+   "name": {
+    "de": "Magierjacke",
+    "en": "Mage's Jacket"
+   },
+   "art": "ruestung",
+   "platz": "oberkoerper",
+   "stufe": 2,
+   "preis": 12,
+   "netz": "Jacke mit Gürtel (Wizard Body)",
+   "teil": ["WIZARD_BODY"],
+   "material": "Stoff",
+   "zeichen": "Farbe",
+   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Lange Jacke aus dunklem Tuch, am Gürtel Platz für Beutel und Schriftrollen.",
+    "en": "A long jacket of dark cloth, its belt made for pouches and scrolls."
+   }
+  },
+  {
    "id": "chain_shirt",
    "name": {
     "de": "Kettenhemd",
@@ -713,6 +803,66 @@
    }
   },
   {
+   "id": "cuffed_sleeves",
+   "name": {
+    "de": "Stulpenärmel",
+    "en": "Cuffed Sleeves"
+   },
+   "art": "ruestung",
+   "platz": "arme",
+   "stufe": 2,
+   "preis": 10,
+   "netz": "Ärmel mit Armschutz (Noble Arms)",
+   "teil": ["NOBLE_ARMS"],
+   "material": "Stoff mit Leder",
+   "zeichen": "Farbe",
+   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Feine Ärmel mit ledernen Stulpen, die den Unterarm schützen.",
+    "en": "Fine sleeves with leather cuffs that guard the forearm."
+   }
+  },
+  {
+   "id": "wide_sleeves",
+   "name": {
+    "de": "Weite Ärmel",
+    "en": "Wide Sleeves"
+   },
+   "art": "ruestung",
+   "platz": "arme",
+   "stufe": 1,
+   "preis": 3,
+   "netz": "Ärmel (Wizard Arms)",
+   "teil": ["WIZARD_ARMS"],
+   "material": "Stoff",
+   "zeichen": "Farbe",
+   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Weite Ärmel, die bei jeder Geste mitschwingen.",
+    "en": "Wide sleeves that sway with every gesture."
+   }
+  },
+  {
    "id": "gloves",
    "name": {
     "de": "Lederhandschuhe",
@@ -858,6 +1008,96 @@
     "preis": 2,
     "stufe": 1,
     "quelle": "Kotlin"
+   }
+  },
+  {
+   "id": "riding_breeches",
+   "name": {
+    "de": "Reithose",
+    "en": "Riding Breeches"
+   },
+   "art": "ruestung",
+   "platz": "beine",
+   "stufe": 1,
+   "preis": 8,
+   "netz": "Hose mit Stiefeln (Noble Legs, Feet)",
+   "teil": ["NOBLE_LEGS"],
+   "material": "Stoff und Leder",
+   "zeichen": "Farbe",
+   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Enge Hose und hohe Stiefel, gemacht für lange Tage im Sattel.",
+    "en": "Close breeches and tall boots, made for long days in the saddle."
+   }
+  },
+  {
+   "id": "scholars_trousers",
+   "name": {
+    "de": "Gelehrtenhose",
+    "en": "Scholar's Trousers"
+   },
+   "art": "ruestung",
+   "platz": "beine",
+   "stufe": 1,
+   "preis": 4,
+   "netz": "Hose mit Schuh (Wizard Legs, Feet)",
+   "teil": ["WIZARD_LEGS"],
+   "material": "Stoff",
+   "zeichen": "Farbe",
+   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Weite Hose aus dunklem Tuch, an den Knien vom Sitzen über Büchern blank gewetzt.",
+    "en": "Loose trousers of dark cloth, worn shiny at the knees from long hours over books."
+   }
+  },
+  {
+   "id": "pilgrims_trousers",
+   "name": {
+    "de": "Pilgerhose",
+    "en": "Pilgrim's Trousers"
+   },
+   "art": "ruestung",
+   "platz": "beine",
+   "stufe": 1,
+   "preis": 3,
+   "netz": "Hose mit Schuh (Wizard Legs, Feet), Fassung 2",
+   "teil": ["WIZARD_LEGS_F2"],
+   "material": "Stoff",
+   "zeichen": "Farbe",
+   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren)",
+   "bezug": [
+    {
+     "weg": "laden",
+     "wo": "Thessa"
+    },
+    {
+     "weg": "beute"
+    }
+   ],
+   "zustand": true,
+   "text": {
+    "de": "Weite Hose, vom Staub vieler Straßen hell geworden.",
+    "en": "Loose trousers, bleached pale by the dust of many roads."
    }
   },
   {
