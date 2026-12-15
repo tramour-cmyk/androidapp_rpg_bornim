@@ -2165,6 +2165,8 @@ const PFEIL_ANTEIL := 0.5
 const STECKT_S := 1.6
 ## 601, für den Test schuss_601: je Pfeil der Knoten
 var pfeile: Array = []
+## (7) Teil A: steht hier ein Punkt, endet der nächste Pfeil dort in der Deckung (kampfort.gd setzt ihn vor cast)
+var deckung_ziel := Vector3.INF
 ## gedämpft: grauweiß, halb durchsichtig, wenig Leuchten (Vorgabe hell weißblau, Energie 1,8); 623.2: Stil und Dämpfung aus
 ## werte.json fx (waffengruppe Bogen → pfeilspur)
 static func spur_r3():
@@ -2237,6 +2239,8 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float) -> void:
 	p.by = by
 	p.on = on
 	p.missed = missed
+	p.deckung = deckung_ziel
+	deckung_ziel = Vector3.INF
 	p.auf_s = auf_ms / 1000.0
 	p.los_s = los_ms / 1000.0
 	p.flug_s = maxf(Zauber.arrives("ARROW") / 1000.0, 0.05)
@@ -2260,6 +2264,7 @@ class Pfeil extends Node3D:
 	var by
 	var on
 	var missed := false
+	var deckung := Vector3.INF     # (7) Teil A: der Pfeil steckt in der Deckung
 	var lang := 0.5
 	var auf_s := 0.0
 	var los_s := 0.7
@@ -2336,7 +2341,11 @@ class Pfeil extends Node3D:
 		# daneben: fliegt am Ziel vorbei weiter, bis er im Boden steckt
 		ende = ziel
 		var weit := von.distance_to(ziel)
-		if missed:     # _miss_point liegt am Boden neben dem Ziel: in Brusthöhe dort vorbei, dahinter in den Boden
+		if deckung != Vector3.INF:     # (7) Teil A (Chef 11.12., 10:57): der Pfeil trifft die Deckung und bleibt dort stecken
+			ziel = deckung
+			ende = ziel
+			weit = von.distance_to(ziel)
+		elif missed:     # _miss_point liegt am Boden neben dem Ziel: in Brusthöhe dort vorbei, dahinter in den Boden
 			ziel.y = ui._aim_point(on, dir).y
 			var fl := (ziel - von) * Vector3(1, 0, 1)
 			ende = ziel + fl.normalized() * minf(1.5, weit * 0.5)
