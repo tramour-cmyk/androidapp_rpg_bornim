@@ -1731,7 +1731,7 @@ func ring_folge(e: Dictionary) -> void:
 
 func show_roll(e: Dictionary) -> void:
 	if e.roll != null and e.target != null:
-		roll_shown = [e.target, e.roll, e.actor]
+		roll_shown = [e.target, e.roll, e.actor, String(e.get("fehl", "")) if e.get("fehl") != null else ""]
 		roll_at = uhr.call()
 
 
@@ -2017,7 +2017,7 @@ func _draw_overlay() -> void:
 	# the roll over the one struck (RollTag)
 	var age := int(uhr.call()) - roll_at
 	if dice_on and roll_shown != null and age < ROLL_MS + ROLL_FADE_MS and k.figures.has(roll_shown[0]):
-		_roll_tag(sr, k.figures[roll_shown[0]], roll_shown[1], roll_shown[2], 1.0 - clampf(float(age - ROLL_MS) / ROLL_FADE_MS, 0, 1))
+		_roll_tag(sr, k.figures[roll_shown[0]], roll_shown[1], roll_shown[2], 1.0 - clampf(float(age - ROLL_MS) / ROLL_FADE_MS, 0, 1), String(roll_shown[3]) if roll_shown.size() > 3 else "")
 	if kerbe != null:
 		kerbe.oberste(sr)     # (6) Draufsicht, Geisterfigur, Kosten der Vorschau, ✗ (über Namen und Ansagen, unter dem Ring)
 		if kerbe.vs.karte and not ended:
@@ -3683,15 +3683,25 @@ func _seg_hits(a: Vector2, b: Vector2, box: Rect2) -> bool:
 	return false
 
 
+func _fehl_wort(r: Array, fehl: String) -> String:
+	if not String(r[0]) in ["BRS", "ATTACK"]:     # Rettungswürfe und anderes wie bisher
+		return t("daneben", "Miss")
+	var w: Array = FEHL_WORT.get(fehl, ["Ausweichen", "Dodge"])
+	return t(String(w[0]), String(w[1]))
+
+
 ## Würfelkasten (RollTag) über dem Getroffenen: „12 + 5 = 17 gegen RK 16 · Treffer“, Gold, wenn es der Gruppe hilft.
-func _roll_tag(sr: Rect2, fig, r: Array, actor_id, alpha: float) -> void:
+## Chef 13.12., 12:20 („Danebenbisse gibt es nicht“; Sokrates 15.12., 07:17): ein Fehlangriff heißt im Kasten nach seinem Ausgang
+## (Meldung „fehl“: Deckung, Schild, Waffe = Parade; sonst Ausweichen), nicht mehr „daneben“
+const FEHL_WORT := {"Deckung": ["Deckung", "Cover"], "Schild": ["Schild", "Shield"], "Waffe": ["Parade", "Parry"]}
+func _roll_tag(sr: Rect2, fig, r: Array, actor_id, alpha: float, fehl := "") -> void:
 	var fs := sp(13)
 	var hit: bool = r[4]
 	var by = kampfort.mars.find(actor_id) if actor_id != null else null
 	# gold, wenn es der Gruppe hilft: ihr Angriff trifft; gegen sie umgekehrt
 	var helps: bool = hit if by == null or by.side == "PARTY" else not hit
 	# 868 (870.14 Kasten): nur Ergebnis und Trefferchance, kein Wurf; Gunst oder Ungunst dahinter
-	var res := t("kritisch", "Critical") if (hit and r.size() > 7 and r[7]) else (t("Treffer", "Hit") if hit else t("daneben", "Miss"))
+	var res := t("kritisch", "Critical") if (hit and r.size() > 7 and r[7]) else (t("Treffer", "Hit") if hit else _fehl_wort(r, fehl))
 	var gunst := t(" mit Gunst", " with favor") if int(r[5]) > 0 else (t(" mit Ungunst", " at disfavor") if int(r[5]) < 0 else "")
 	if hit and r.size() > 8:     # 870.5: Schwäche oder Stärke ([870.14.kasten.schwach], [870.14.kasten.stark])
 		res += t(" · verwundbar", " · vulnerable") if float(r[8]) > 1.0 else t(" · widersteht", " · resists")
