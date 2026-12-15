@@ -14,6 +14,11 @@ const MSG72_WAITS = [["{0} geht in Abwehrhaltung.", "{0} takes a defensive stanc
 # 2188.4 (Chef 07.12.: „Die Texte schreibst du selbst, ich prüfe sie“): der ganze Zug in Haltung Gegenschlag bzw. Wachschuss (kerbe.gd)
 const KERBE_HALT_GEGENSCHLAG = [["{0} hält die Waffe bereit.", "{0} holds the weapon ready."], ["{0} lauert auf den Ersten, der herankommt.", "{0} waits for the first to come close."], ["{0} wartet mit gesenkter Waffe auf den Schritt des Feindes.", "{0} waits, weapon low, for the enemy's step."]]
 const KERBE_HALT_WACHSCHUSS = [["{0} legt an und wartet.", "{0} takes aim and waits."], ["{0} hält den Schuss für den, der vorrückt.", "{0} holds the shot for whoever advances."], ["{0} hat den Weg vor sich im Visier.", "{0} has the path ahead in sight."]]
+# 322.5 (Chef 15.12., 10:21 „60 passt.“, alle sechs Zeilen, bei Grak Axt/schlägt): Lauern und Schlag aus dem Lauern; {0} der Lauernde,
+# {1} das Ziel, {2} Waffe (wen), {3} Waffe (wer), {4} Verb des Schlags (KERBE_LAUER_WORT je Art)
+const KERBE_LAUERT = [["{0} lauert, {2} erhoben.", "{0} lies in wait, {2} raised."], ["{0} duckt sich ins Dunkel und wartet, {2} stoßbereit.", "{0} crouches into the dark and waits, {2} ready."], ["{0} rührt sich nicht mehr. Nur {3} zittert, bereit.", "{0} goes still. Only {3} trembles, ready."]]
+const KERBE_LAUERN_SCHLAG = [["{0} schlägt aus dem Lauern zu.", "{0} strikes from hiding."], ["Kaum ist {1} heran, fährt {0} aus dem Lauern hoch.", "The moment {1} comes close, {0} surges up from hiding."], ["{0} hat gewartet. Jetzt {4} er zu.", "{0} has waited. Now he {4}."]]
+const KERBE_LAUER_WORT = {"Kobold": [["den Speer", "der Speer", "stößt"], ["the spear", "the spear", "thrusts"]], "Grak": [["die Axt", "die Axt", "schlägt"], ["the axe", "the axe", "strikes"]]}
 const MSG72_SWAPS = [["{0} wechselt die Reihe.", "{0} switches rows."], ["{0} tauscht die Reihe.", "{0} trades rows."], ["{0} geht in die andere Reihe.", "{0} moves to the other row."]]
 const MSG72_DRAWS = ["{0} wechselt die Waffe: {1}.", "{0} switches weapons: {1}."]
 const MSG72_FALLS = [["{0} fällt.", "{0} falls."], ["{0} bricht zusammen.", "{0} collapses."], ["{0} rührt sich nicht mehr.", "{0} lies still."]]

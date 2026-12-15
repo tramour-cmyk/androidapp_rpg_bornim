@@ -1374,6 +1374,17 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 	return [kerbe, frei_]
 
 
+## 322.5 (Chef 15.12., 10:21 „60 passt.“): Zeile zum Lauern von [g] (KERBE_LAUERT) oder zu seinem Schlag aus dem Lauern auf [ziel]
+## (KERBE_LAUERN, [schlag]); je drei Fassungen, zufällig; das Bild hebt bzw. führt die Waffe (kampfort._lauern_zeigen)
+func _lauer_sagen(g: RefCounted, ziel: RefCounted, schlag: bool) -> void:
+	var wo: Array = (X.KERBE_LAUER_WORT.get(String(g.gl.art), X.KERBE_LAUER_WORT["Kobold"]) as Array)[m.lang]
+	var t: String = m.fmt(m.pick("KERBE_LAUERN_SCHLAG" if schlag else "KERBE_LAUERT"), m.lang, [g.name(m.lang), ziel.name(m.lang), wo[0], wo[1], wo[2]])
+	if schlag:
+		m._say(t, g.id, ziel.id, 0, null, true, false, "KERBE_LAUERN")
+	else:
+		m._say(t, g.id, null, 0, null, false, false, "KERBE_LAUERT")
+
+
 ## 322.5: jeder Lauernde aus [lauernde], in dessen Reichweite [f] eben kam, schlägt einmal (Regel 17); das Bild geht vorher den Weg
 ## bis hierher. false: der Held fiel oder der Kampf ist aus
 func _lauernde_schlagen(f: RefCounted, lauernde: Array) -> bool:
@@ -1384,7 +1395,7 @@ func _lauernde_schlagen(f: RefCounted, lauernde: Array) -> bool:
 		m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
 		g.gl.kerben_bereit -= 1
 		_antwort("lauern", g, f, f, g)
-		m._say("", g.id, f.id, 0, null, true, false, "KERBE_LAUERN")
+		_lauer_sagen(g, f, true)
 		auf_held(g, f)
 		if not f.standing() or m.outcome != "ONGOING":
 			return false
@@ -1443,7 +1454,7 @@ func _held_stueck(f: RefCounted, t: RefCounted) -> bool:
 		_teil(f, von.lerp(nach, e[0]))
 		g.gl.kerben_bereit -= 1
 		_antwort("lauern", g, f, f, g)
-		m._say("", g.id, f.id, 0, null, true, false, "KERBE_LAUERN")
+		_lauer_sagen(g, f, true)
 		auf_held(g, f)
 		if not f.standing() or m.outcome != "ONGOING":
 			return false
@@ -1857,6 +1868,8 @@ func gegner_zug() -> void:
 			if kerbe > 0:
 				g.gl.lauert = 1
 				g.gl.kerben_bereit = kerbe
+				if ab(g, f) > NAH:
+					_lauer_sagen(g, f, false)
 			continue
 		if art == "Riesenspinne" and p.art == "netz" and ab(g, f) > NAH:     # Netz: Ring, Treffer zieht heran und nimmt eine Kerbe
 			zaehler.netz += 1
@@ -1878,7 +1891,7 @@ func gegner_zug() -> void:
 			g.gl.lauert = 1
 			g.gl.kerben_bereit = 1
 			g.gl.lauerte = true
-			m._say("", g.id, null, 0, null, false, false, "KERBE_LAUERT")
+			_lauer_sagen(g, f, false)
 			continue
 		g.gl.lauerte = false
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
@@ -1927,6 +1940,8 @@ func gegner_zug() -> void:
 		elif kerbe > 0 and art in w()["lauern_arten"]:     # Regel 17: übrige Kerben lauert
 			g.gl.lauert = 1
 			g.gl.kerben_bereit = kerbe
+			if ab(g, f) > NAH:     # 322.5: sichtbar und im Bericht, nur wenn er auf einen Herankommenden wartet
+				_lauer_sagen(g, f, false)
 	_weg_melden(davor)
 
 
