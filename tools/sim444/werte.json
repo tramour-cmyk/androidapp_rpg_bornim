@@ -912,7 +912,7 @@
       "betaeubt":    {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/shocked.tscn"},
       "verlangsamt": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/chilled.tscn"}
     },
-    "blut_stufe": [{"_": "322.9 (Chef 14.12., 17:07): je Blutstufe im Menü (Aus, Dezent, Deutlich) Größe und Zahl der Tropfen der Effekte mit „blut“ (treffer_fx.gd zeige); Aus zeigt keins"}, {"groesse": 1.0, "anzahl": 1.0}, {"groesse": 1.35, "anzahl": 1.8}],
+    "blut_stufe": [{"_": "322.9 (Chef 14.12., 17:07): je Blutstufe im Menü (Aus, Dezent, Deutlich) Größe und Zahl der Tropfen der Effekte mit „blut“ (treffer_fx.gd zeige); Aus zeigt keins. Chef 15.12., 11:16 zu 325.6 „dezent vielleicht noch etwas weniger“: Dezent 0.6 groß, 0.4 so viele Tropfen (vorher 1.0/1.0), Chef 11:18 „der Unterschied zwischen deutlich und dezent ist halt nicht sehr deutlich“"}, {"groesse": 0.6, "anzahl": 0.4}, {"groesse": 1.35, "anzahl": 1.8}],
     "anlass": {"treffer": "blut", "biss": "biss_blut", "kritisch": "kritisch", "parade": "parade", "ausweichen": "luftzug", "streifer": "funken"},
     "waffengruppe": {
       "Faustkampf": {}, "Dolche": {"hieb": "klingenspur"}, "Einhänder": {"hieb": "klingenspur"}, "Zweihänder": {"hieb": "klingenspur"},
