@@ -1375,6 +1375,7 @@ func _fokus_setzen(e: Dictionary) -> void:
 	if not ids.is_empty():
 		if ids != fokus:
 			dreh_auto = _blick_waehlen(ids)
+			kamera_faehrt = true     # Charlotte 15.12. (rand_2071): ab dem Wechsel fährt sie, nicht erst ein Bild später (_fokus_kamera)
 		fokus = ids
 
 
@@ -2181,6 +2182,11 @@ func _play_say(e: Dictionary) -> void:
 		# ausholen_1000 mit Kerben (Chef 09.12., 07:4x): auch die Meldung ohne Zeile trägt die Ansage; wer „Schwerer Hieb“ angesagt
 		# hat, holt mit ihr aus wie mit jeder anderen Meldung (unten, 1000), sonst blieb die Axt bis zur nächsten Zeile unten
 		for id: Variant in e.get("intents", {}):
+			# Charlotte 15.12. (dreh_1072: Grak drehte mit dem Blick dieser Meldung zum neuen Ziel, die Ansage im Bild zeigte bis zur
+			# nächsten Zeile das alte): auch die Meldung ohne Zeile setzt die Ansage, wie sie die Blicke setzt (_blicke_setzen)
+			var aimed: Array = e.intents[id][1]
+			if figures.has(id):
+				figures[id].announce(e.intents[id][0], figures.get(aimed[0]) if aimed.size() > 0 else null)
 			if figures.has(id) and String((e.intents[id][0] as Dictionary).get("id", "")) == "heavy":
 				figures[id].ausholen(true)
 		_lauern_zeigen(e)
@@ -2959,6 +2965,8 @@ var zuege := 0     # 709: fertige Züge (kampf_ui.panel_passt)
 func _done() -> void:
 	shown.queue = mars.queue()
 	busy = false
+	if not fokus.is_empty():
+		kamera_faehrt = true     # Charlotte 15.12. (rand_2071: ein Bild stand die Linse noch nah, der Merker schon auf „steht“)
 	fokus = []     # Kampfkamera: der Spieler ist dran, die Kamera fährt weit (Überblick)
 	if worker and worker.is_started():
 		worker.wait_to_finish()     # 2147: „done“ kommt als Letztes aus dem Hintergrund, der Zug ist gerechnet
