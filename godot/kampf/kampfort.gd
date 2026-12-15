@@ -277,8 +277,9 @@ func _ready() -> void:
 		ui.refresh()
 		return
 	# 785.10 (259, alt SkirmishScreen.kt 1395–1404): im leichten Kampf (mars.easy: Held mindestens leicht_ab Stufen über dem
-	# stärksten Gegner, kein Boss) wartet der Kampf auf „Kämpfen“ oder „Schnell“ (kampf_ui.gd); nicht mit Kerben (930.6)
-	if mars.easy() and not mars.kerbe:
+	# stärksten Gegner, kein Boss) wartet der Kampf auf „Kämpfen“ oder „Schnell“ (kampf_ui.gd); auch mit Kerben (Chef 15.12., 11:17
+	# „57, ja, unbedingt“)
+	if mars.easy():
 		tor = "leicht"
 		ui.refresh()
 		return
@@ -300,11 +301,11 @@ func tor_wahl(verjagen: bool) -> void:
 const SCHNELL_HALT := ["Schnell hält an: {0} ist unter einem Drittel des Lebens. Du übernimmst.", "Quick stops: {0} is below a third of their life. You take over."]   # [259T.halt]
 var schnell_verlust := {}
 func schnell() -> void:
-	if mars.outcome != "ONGOING" or not mars.easy() or mars.kerbe or (busy and tor == ""):
+	if mars.outcome != "ONGOING" or not mars.easy() or (busy and tor == ""):
 		return
 	tor = ""
 	_run(func() -> void:
-		var r: Dictionary = mars.quick()
+		var r: Dictionary = mars.quick(_react)
 		schnell_verlust = r.get("lost", {})
 		var halt: String = String(SCHNELL_HALT[mars.lang]).replace("{0}", mars.all[0].name(mars.lang)) if r.get("stopped", false) else ""
 		mars._say(halt))
@@ -1716,6 +1717,20 @@ func _spot_pos(f, spot: Vector2i) -> Vector3:
 
 
 ## 2188.4 Teil 2: Punkt der Ebene in der Welt und Blick der Ebene (Winkel, 0 = zum Gegner) als Drehung rotation.y der Figur
+## (7) Teil A: Hub eines Fliegers über einem niedrigen Hindernis, in m (ebene.gd flughub; die Ebene rechnet, das Bild zeigt nur)
+func flughub(fig: Node3D) -> float:
+	if mars == null or not mars._ebene_an() or fig.get("fighter") == null or fig.fighter.monster == null:
+		return 0.0
+	return float(mars._ebene().flughub(String(fig.fighter.id), _arena(fig.global_position)))
+
+
+## (7) Teil A: ist die Figur ein Flieger (werte.json arena.flieger)?
+func fliegt(fig: Node3D) -> bool:
+	if mars == null or not mars._ebene_an() or fig.get("fighter") == null or fig.fighter.monster == null:
+		return false
+	return bool(mars._ebene().fliegt(mars._ebene().finde(String(fig.fighter.id))))
+
+
 func ebene_welt(p: Vector2) -> Vector3:
 	return _ground(p.x, p.y)
 
@@ -2347,6 +2362,7 @@ func _play_say(e: Dictionary) -> void:
 			los += float(figures[actor].vordreh_ms)
 		if fx == "ARROW" and figures[actor].schuss != null:     # 601: der Pfeil fliegt beim Lösen der Sehne (schuss.gd LOS)
 			los = float(lunge_ms)
+		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
 		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
 		lands = int(step + los + Zauber.arrives(fx))
 		if fx == "ARROW":     # Chef 10.12., 21:57: der Klang des Schusses kam vor dem Pfeil; er klingt, wenn der Pfeil die Sehne verlässt
@@ -2411,6 +2427,10 @@ func _play_say(e: Dictionary) -> void:
 				figures[id].ruckt_vom_biss(lands, figures[actor].global_position, figures[actor])
 			figures[id].hurt(lands, e.hp[id] <= 0, (was - e.hp[id]) * 4 >= mx, art,
 					(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF)     # 2071: das Zittern nie zum Angreifer
+		elif target == id and _missed(e) and _an_deckung(e):
+			# (7) Teil A (Chef 11.12., 10:57: „dann schlage ich ja die Deckung“): der Angriff endet an der Deckung, das Ziel bleibt stehen
+			if OS.get_environment("SCHAU_FEHL") != "":
+				print("FEHLWURF %s -> %s: Deckung %s, Bild %d + %d ms" % [actor, id, e["deckung"].get("name", ""), Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across and _fehl_art(actor) == "daneben":
 			# 438a (Chef 11.12., 10:56): daneben ohne Abwehr, das Ziel bleibt stehen, der Angriff endet vor ihm (ebene.gd vorstoss „frei“)
 			# Teil 2 (Sokrates 13.12., 00:00): schnappt ein Tier daneben, nimmt der Held den Oberkörper kurz zurück
@@ -2765,6 +2785,19 @@ func fire_light(id: String, after_ms: float, ms: float, big: bool) -> void:
 ## Daneben: ein Angriff, der nicht trifft, oder ein Rettungswurf, der alles abwehrt (roll[4] heißt beim Angriff „trifft“,
 ## beim Rettungswurf „gerettet“; bisher galt eine gerettete Heilige Flamme als Treffer ohne Ausweichen)
 ## 438a: Ausgang des Fehlschlags von [actor] nach Regel und Ebene (figur.gd ebene_wehr[2]): daneben, Schild, Waffe, Ausweichen; "" ohne Angabe
+## (7) Teil A: die Meldung nennt den Ausgang „Deckung im Weg“ (mars.gd _say „fehl“: Deckung, dazu „deckung“ mit Punkt und Höhe)
+func _an_deckung(e: Dictionary) -> bool:
+	return e.get("fehl") != null and String(e.get("fehl")) == "Deckung" and e.get("deckung") is Dictionary
+
+
+## der Punkt im Raum, an dem der Angriff die Deckung trifft (zwei Drittel ihrer Höhe); Vector3.INF ohne Deckung
+func _deckung_welt(e: Dictionary) -> Vector3:
+	if not _an_deckung(e):
+		return Vector3.INF
+	var d: Dictionary = e["deckung"]
+	return ebene_welt(d["p"]) + Vector3.UP * float(d.get("hoehe", 1.0)) * 0.66
+
+
 func _fehl_art(actor: Variant) -> String:
 	if actor == null or not figures.has(actor):
 		return ""
@@ -2822,6 +2855,8 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(staub, self, boden, af.head().y - af.position.y))
 	if e.damage > 0:
 		var brust: Vector3 = tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6
+		if fliegt(tf):     # (7) Teil A: der Flieger fliegt höher als die geschätzte Brust, über einem Hindernis noch mehr (kampf_ui _aim_point)
+			brust = ui._aim_point(tf, richt)
 		var namen := []
 		if e.wound and blood_level() > 0 and not _ist_biss(actor, target, lunge_ms, fx):     # 438a: beim Biss erst bei Kontakt (_fx_biss)
 			namen.append(TrefferFx.fuer_anlass("treffer"))
@@ -2836,6 +2871,10 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		get_tree().create_timer(wann).timeout.connect(func() -> void:
 			for n: String in namen:
 				TrefferFx.zeige(n, self, brust, hoehe, richt))
+	elif _missed(e) and _an_deckung(e):
+		if fx != "ARROW":     # (7) Teil A: der Pfeil steckt in der Deckung (kampf_ui.gd Pfeil); jeder andere Angriff schlägt dort Funken
+			var dp := _deckung_welt(e)
+			get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, dp, 1.8, -richt))
 	elif _missed(e) and _fehl_art(actor) == "daneben":
 		pass     # 438a: daneben ohne Abwehr, kein Effekt der Parade
 	elif _missed(e) and tf.blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":

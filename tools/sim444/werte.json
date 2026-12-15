@@ -357,6 +357,8 @@
     "rand_m": [14, 10],
     "_weg_ohne_kerben_schritte": "Regelseite 2188, Chef 02.12., 13:14, Abschnitt 4: Weg je Zug ohne Kerben = freier Weg + 3 Schritte",
     "weg_ohne_kerben_schritte": {"schnell": 9, "normal": 6, "langsam": 3},
+    "_flieger": "(7) Teil A, Chef 14.12., 22:13 (Frage 42 D: Schützt Deckung gegen Flieger wie Fledermäuse? „nein, schützt nicht“): gegen diese Arten gibt ein Hindernis keine Deckung (ebene.gd fliegt). Welche Arten sonst fliegen, ist offen (docs/regeln/offen.md A 11).",
+    "flieger": ["Riesenfledermaus"],
     "_schuss_ueber_m": "Regelseite 2188, Chef 02.12., 13:14, Abschnitt 6: ein Schuss geht über eine Figur, die mindestens so viel kleiner ist als der Schütze (m)",
     "schuss_ueber_m": 0.2,
     "_sicht_grad": "Regelseite 2188, Chef 02.12., 13:14, Abschnitt 2: Sichtfeld in Grad um die Blickrichtung, für alle gleich (Startwert); kopf_drehen_grad kommt dazu und kostet eine Handlung (Regel später)",

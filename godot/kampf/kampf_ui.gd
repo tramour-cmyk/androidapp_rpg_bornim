@@ -788,13 +788,13 @@ func refresh() -> void:
 
 
 var schnell_knopf: Button
-## 785.10: sichtbar im leichten Kampf (mars.easy, ohne Kerben), wenn die Gruppe wählt: begonnen, niemand spielt, kein Ring, offen
+## 785.10: sichtbar im leichten Kampf (mars.easy, auch mit Kerben: Chef 15.12., 11:17), wenn die Gruppe wählt: begonnen, niemand spielt, kein Ring, offen
 func _schnell_knopf_setzen() -> void:
 	if schnell_knopf == null:
 		return
 	var k: Variant = kampfort
 	var m: Variant = k.mars
-	var zeig: bool = m.easy() and not m.kerbe and m.started and k.tor == "" and not k.busy and not k.ring_open and m.outcome == "ONGOING"
+	var zeig: bool = m.easy() and m.started and k.tor == "" and not k.busy and not k.ring_open and m.outcome == "ONGOING"
 	schnell_knopf.visible = zeig
 	if zeig:
 		var sr: Rect2 = k.scene_rect()
@@ -1497,6 +1497,7 @@ func _kerbfeld(e: Array, an: bool, go: Callable, fs: int) -> Button:
 	var tip: Array = _kerb_tip("tip." + ("vertiefen" if art == Kerbbild.NACH else art), []) if art in [Kerbbild.Kerbe.GEGENSCHLAG,
 			Kerbbild.Kerbe.WACHSCHUSS, Kerbbild.Kerbe.WEHR, Kerbbild.NACH] else _kerb_tip("tip.kerben", [])
 	var b := _button(wort, an, go, false, true, tip)
+	b.set_meta("tip", tip)     # Chef 15.12., 09:45 („1 Nur unten“): die Erklärung der Kerben hängt jetzt hier, nicht mehr am Fuß
 	b.text = wort     # Wort wie in der Quelle, nicht versal: die Felder sind Kerben, keine Knöpfe der Zeile
 	b.clip_text = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1731,7 +1732,7 @@ func ring_folge(e: Dictionary) -> void:
 
 func show_roll(e: Dictionary) -> void:
 	if e.roll != null and e.target != null:
-		roll_shown = [e.target, e.roll, e.actor]
+		roll_shown = [e.target, e.roll, e.actor, String(e.get("fehl", "")) if e.get("fehl") != null else ""]
 		roll_at = uhr.call()
 
 
@@ -2017,7 +2018,7 @@ func _draw_overlay() -> void:
 	# the roll over the one struck (RollTag)
 	var age := int(uhr.call()) - roll_at
 	if dice_on and roll_shown != null and age < ROLL_MS + ROLL_FADE_MS and k.figures.has(roll_shown[0]):
-		_roll_tag(sr, k.figures[roll_shown[0]], roll_shown[1], roll_shown[2], 1.0 - clampf(float(age - ROLL_MS) / ROLL_FADE_MS, 0, 1))
+		_roll_tag(sr, k.figures[roll_shown[0]], roll_shown[1], roll_shown[2], 1.0 - clampf(float(age - ROLL_MS) / ROLL_FADE_MS, 0, 1), String(roll_shown[3]) if roll_shown.size() > 3 else "")
 	if kerbe != null:
 		kerbe.oberste(sr)     # (6) Draufsicht, Geisterfigur, Kosten der Vorschau, ✗ (über Namen und Ansagen, unter dem Ring)
 		if kerbe.vs.karte and not ended:
@@ -2165,6 +2166,8 @@ const PFEIL_ANTEIL := 0.5
 const STECKT_S := 1.6
 ## 601, für den Test schuss_601: je Pfeil der Knoten
 var pfeile: Array = []
+## (7) Teil A: steht hier ein Punkt, endet der nächste Pfeil dort in der Deckung (kampfort.gd setzt ihn vor cast)
+var deckung_ziel := Vector3.INF
 ## gedämpft: grauweiß, halb durchsichtig, wenig Leuchten (Vorgabe hell weißblau, Energie 1,8); 623.2: Stil und Dämpfung aus
 ## werte.json fx (waffengruppe Bogen → pfeilspur)
 static func spur_r3():
@@ -2237,6 +2240,8 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float) -> void:
 	p.by = by
 	p.on = on
 	p.missed = missed
+	p.deckung = deckung_ziel
+	deckung_ziel = Vector3.INF
 	p.auf_s = auf_ms / 1000.0
 	p.los_s = los_ms / 1000.0
 	p.flug_s = maxf(Zauber.arrives("ARROW") / 1000.0, 0.05)
@@ -2260,6 +2265,7 @@ class Pfeil extends Node3D:
 	var by
 	var on
 	var missed := false
+	var deckung := Vector3.INF     # (7) Teil A: der Pfeil steckt in der Deckung
 	var lang := 0.5
 	var auf_s := 0.0
 	var los_s := 0.7
@@ -2332,11 +2338,19 @@ class Pfeil extends Node3D:
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
 		von = bogen if bogen != null else by.position + Vector3.UP * lang
 		von -= dir * lang * koerper.scale.x * 0.85     # die Nocke an der Sehne, die Spitze knapp vor dem Bogen
-		ziel = ui._miss_point(by, on, true) if missed else ui._aim_point(on, dir)
+		# (7) Teil A (Chef 15.12., 09:46: „der Pfeil geht in den Boden und definitiv nicht in die Fledermaus“): beim Flieger der
+		# genaue Punkt am Rumpf (figur.gd treffpunkt_fern), nicht die geschätzte Brusthöhe über dem Boden
+		var ort: Variant = ui.get("kampfort")     # ohne Kampfort (Pfeil allein): wie bisher
+		var flieger: bool = ort != null and ort.has_method("fliegt") and ort.fliegt(on)
+		ziel = ui._miss_point(by, on, true) if missed else (ui._aim_point(on, dir, von) if flieger else ui._aim_point(on, dir))
 		# daneben: fliegt am Ziel vorbei weiter, bis er im Boden steckt
 		ende = ziel
 		var weit := von.distance_to(ziel)
-		if missed:     # _miss_point liegt am Boden neben dem Ziel: in Brusthöhe dort vorbei, dahinter in den Boden
+		if deckung != Vector3.INF:     # (7) Teil A (Chef 11.12., 10:57): der Pfeil trifft die Deckung und bleibt dort stecken
+			ziel = deckung
+			ende = ziel
+			weit = von.distance_to(ziel)
+		elif missed:     # _miss_point liegt am Boden neben dem Ziel: in Brusthöhe dort vorbei, dahinter in den Boden
 			ziel.y = ui._aim_point(on, dir).y
 			var fl := (ziel - von) * Vector3(1, 0, 1)
 			ende = ziel + fl.normalized() * minf(1.5, weit * 0.5)
@@ -2507,7 +2521,14 @@ func _aim_point(on, dir: Vector3, von := Vector3.INF) -> Vector3:
 		if p != Vector3.INF:
 			_aim_genau = true
 			return p
-	return on.position + Vector3.UP * (on.head().y - on.position.y) * 0.55 - dir * _girth(on)
+	# (7) Teil A (Chef 15.12., 09:46: „der Pfeil geht in den Boden und definitiv nicht in die Fledermaus“): beim Flieger der
+	# Rumpf, wo er wirklich fliegt (auch für Blut), von der Seite des Angreifers; die geschätzte Brusthöhe lag unter ihm
+	if von == Vector3.INF and kampfort.has_method("fliegt") and kampfort.fliegt(on) and on.has_method("treffpunkt_fern"):
+		var q: Vector3 = on.treffpunkt_fern(on.position - dir * 3.0 + Vector3.UP * (on.head().y - on.position.y))
+		if q != Vector3.INF:
+			return q
+	var hub: float = float(on.flughub_welt()) if on.has_method("flughub_welt") else 0.0
+	return on.position + Vector3.UP * ((on.head().y - on.position.y) * 0.55 + hub) - dir * _girth(on)
 
 
 ## 1222: der gekaufte Rauch aus R7 (Stylized VFX v2.0, smoke_poof; LISTE-EFFEKTE Krogg „R7“, 1036 im Film „Geblendet“), nur im Bau
@@ -3675,19 +3696,31 @@ func _seg_hits(a: Vector2, b: Vector2, box: Rect2) -> bool:
 	return false
 
 
+func _fehl_wort(r: Array, fehl: String) -> String:
+	if not String(r[0]) in ["BRS", "ATTACK"]:     # Rettungswürfe und anderes wie bisher
+		return t("daneben", "Miss")
+	var w: Array = FEHL_WORT.get(fehl, ["Ausweichen", "Dodge"])
+	return t(String(w[0]), String(w[1]))
+
+
 ## Würfelkasten (RollTag) über dem Getroffenen: „12 + 5 = 17 gegen RK 16 · Treffer“, Gold, wenn es der Gruppe hilft.
-func _roll_tag(sr: Rect2, fig, r: Array, actor_id, alpha: float) -> void:
+## Chef 13.12., 12:20 („Danebenbisse gibt es nicht“; Sokrates 15.12., 07:17): ein Fehlangriff heißt im Kasten nach seinem Ausgang
+## (Meldung „fehl“: Deckung, Schild, Waffe = Parade; sonst Ausweichen), nicht mehr „daneben“
+const FEHL_WORT := {"Deckung": ["Deckung", "Cover"], "Schild": ["Schild", "Shield"], "Waffe": ["Parade", "Parry"]}
+func _roll_tag(sr: Rect2, fig, r: Array, actor_id, alpha: float, fehl := "") -> void:
 	var fs := sp(13)
 	var hit: bool = r[4]
 	var by = kampfort.mars.find(actor_id) if actor_id != null else null
 	# gold, wenn es der Gruppe hilft: ihr Angriff trifft; gegen sie umgekehrt
 	var helps: bool = hit if by == null or by.side == "PARTY" else not hit
 	# 868 (870.14 Kasten): nur Ergebnis und Trefferchance, kein Wurf; Gunst oder Ungunst dahinter
-	var res := t("kritisch", "Critical") if (hit and r.size() > 7 and r[7]) else (t("Treffer", "Hit") if hit else t("daneben", "Miss"))
+	var res := t("kritisch", "Critical") if (hit and r.size() > 7 and r[7]) else (t("Treffer", "Hit") if hit else _fehl_wort(r, fehl))
 	var gunst := t(" mit Gunst", " with favor") if int(r[5]) > 0 else (t(" mit Ungunst", " at disfavor") if int(r[5]) < 0 else "")
 	if hit and r.size() > 8:     # 870.5: Schwäche oder Stärke ([870.14.kasten.schwach], [870.14.kasten.stark])
 		res += t(" · verwundbar", " · vulnerable") if float(r[8]) > 1.0 else t(" · widersteht", " · resists")
 	var txt: String = res + (" · %d %%" if lang == 0 else " · %d%%") % int(r[3]) + gunst
+	if String(r[0]) in ["BRS", "ATTACK"]:     # Chef 15.12., 07:22: „Deckung 0 %“ liest sich als „keine Deckung“; nach dem Wurf nur der Ausgang, auch beim Treffer (Sokrates 07:41)
+		txt = res + (gunst if hit else "")
 	var w := minf(340 * dp, sr.size.x - 8 * dp)
 	var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 16 * dp
 	w = minf(w, tw)
