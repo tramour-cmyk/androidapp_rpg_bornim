@@ -34,7 +34,9 @@ func _lauf() -> void:
 	var hw := BrsHeld.fuer_spiel("Test", String(HeldFigur.VOLK_MODELL.find_key(volk)), herkunft)
 	var ausr: Dictionary = hw.ausruestung.duplicate()
 	var platz := {"hood": "HEAD", "chain_mail": "CHEST", "cloak": "CLOAK", "shield": "OFF_HAND"}
-	for s in _arg("stuecke", "").split(",", false): ausr[String(platz.get(s, "MAIN_HAND"))] = {"base": s}
+	for s in _arg("stuecke", "").split(",", false):   # „CHEST:robe“ legt das Stück an den genannten Platz
+		if s.contains(":"): ausr[s.get_slice(":", 0)] = {"base": s.get_slice(":", 1)}
+		else: ausr[String(platz.get(s, "MAIN_HAND"))] = {"base": s}
 	var a := HeldFigur.vorgabe(herkunft, _arg("g", "m"), volk)   # Emil 13.12.: --g=w für die Frau
 	a["statur"] = _arg("statur", "normal")
 	spiel.held.neu_figur({"herkunft": herkunft, "volk": volk, "aussehen": a, "ausruestung": ausr})
