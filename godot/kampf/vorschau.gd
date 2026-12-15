@@ -491,7 +491,9 @@ func _geist(f: Variant) -> void:
 func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	var o: CanvasItem = ui.overlay
 	var dp: float = ui.dp
-	var marken := marken_plan(f)
+	# Chef 15.12., 09:45 („1 Nur unten“): die Kerben des Zugs stehen nur unten im Kerbholz; das Schild am Ziel zeigt nur noch, was
+	# dort zählt (Name, Chance mit Deckung, „reicht nicht“, Durchbruch)
+	var marken: Array = []
 	var zeilen: Array = []
 	if String(plan.get("name", "")) != "":
 		zeilen.append([String(plan["name"]), GOLD])
@@ -509,7 +511,12 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	for z: Array in zeilen:
 		breit = maxf(breit, ui.font.get_string_size(String(z[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (fs * 1.5 if z.size() > 2 and z[2] else 0.0))
 	var luft := 14.0 * dp if r.has("treffer") and not zeilen.is_empty() else 0.0     # Chef 15.12., 09:05: die Chance klar unter den Kerben, nicht hinein
-	var hoch := 26.0 * dp + luft + zeilen.size() * fs * 1.25
+	if zeilen.is_empty():
+		kosten_rect = Rect2()
+		return
+	var kopf := 4.0 * dp     # ohne Kerben-Reihe oben
+	luft = 0.0
+	var hoch := kopf + luft + zeilen.size() * fs * 1.25
 	var box := Rect2(anker - Vector2(breit * 0.5 + 8 * dp, 0.0 if unten else hoch), Vector2(breit + 16 * dp, hoch))
 	var vr: Rect2 = o.get_viewport_rect()
 	box.position.x = clampf(box.position.x, 4 * dp, vr.size.x - box.size.x - 4 * dp)
@@ -524,7 +531,7 @@ func _kosten(f: Variant, anker: Vector2, unten := false) -> void:
 	for i in marken.size():
 		var e: Array = marken[i]
 		kb._kerbe_zeichnen(o, dp, [Vector2(x0 + i * 16 * dp, box.position.y + 9 * dp), e[0], e[1], false, -1.0, e[0] == Kerbe.M_TIEF, -1.0, -1.0])
-	var y := box.position.y + 26 * dp + luft
+	var y := box.position.y + kopf + luft
 	if luft > 0.0:
 		o.draw_line(Vector2(box.position.x + 6 * dp, y - 4 * dp), Vector2(box.end.x - 6 * dp, y - 4 * dp), Color(GOLD, 0.45), 1.0 * dp)
 	for z: Array in zeilen:

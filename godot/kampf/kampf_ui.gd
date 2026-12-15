@@ -1497,6 +1497,7 @@ func _kerbfeld(e: Array, an: bool, go: Callable, fs: int) -> Button:
 	var tip: Array = _kerb_tip("tip." + ("vertiefen" if art == Kerbbild.NACH else art), []) if art in [Kerbbild.Kerbe.GEGENSCHLAG,
 			Kerbbild.Kerbe.WACHSCHUSS, Kerbbild.Kerbe.WEHR, Kerbbild.NACH] else _kerb_tip("tip.kerben", [])
 	var b := _button(wort, an, go, false, true, tip)
+	b.set_meta("tip", tip)     # Chef 15.12., 09:45 („1 Nur unten“): die Erklärung der Kerben hängt jetzt hier, nicht mehr am Fuß
 	b.text = wort     # Wort wie in der Quelle, nicht versal: die Felder sind Kerben, keine Knöpfe der Zeile
 	b.clip_text = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
