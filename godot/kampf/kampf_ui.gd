@@ -1759,6 +1759,8 @@ func scene_tip(p: Vector2) -> String:
 		if (sign_of[id] as Rect2).grow(6 * dp).has_point(p) and k.shown.intents.has(id):
 			var tx = Tips.INTENTS.get(String(k.shown.intents[id][0].id))
 			if tx != null:
+				if tx[0] is Array:     # mehrere Fassungen ([de, en]-Paare): eine zufällig (Chef 15.12., 10:36 „Varianz“)
+					tx = (tx as Array).pick_random()
 				return str(tx[lang])
 	for id in k.figures:
 		var fig = k.figures[id]

@@ -869,8 +869,8 @@ func _absicht(p: Dictionary, kraft := false, g_art := "") -> Dictionary:
 			a = m.I_HEAVY
 		"netz":
 			a = m.I_WEB
-		"lauern":
-			a = m.I_GROWL
+		"lauern":     # Chef 15.12., 10:17: Kobolde knurren nicht; der Wolf knurrt (Jungwolf, mars.gd), der Kobold lauert
+			a = m.I_LURK
 		"heilen", "kraft", "sammeln":
 			a = m.I_GATHER
 		"rufen":
