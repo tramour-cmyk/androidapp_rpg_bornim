@@ -908,6 +908,10 @@
       "parade":      {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/parry_block.tscn", "glanz": 0.3, "grau": 0.75, "ton": [0.90, 0.74, 0.45], "lichter": false, "weg": ["Flash", "Ring", "Arc", "Shield"], "groesse": 0.25},
       "parade_waffe": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/parry_block.tscn", "glanz": 0.15, "grau": 0.75, "ton": [0.90, 0.74, 0.45], "lichter": false, "weg": ["Flash", "Ring", "Arc", "Shield"], "groesse": 0.12, "_": "(10) Parade mit der Waffe ohne Schild, kleiner als am Schild (Chef 15.12., 18:18 „gerne mit kleinerem Blitz“)"},
       "funken":      {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/parry_block.tscn", "glanz": 0.3, "grau": 0.75, "ton": [0.90, 0.74, 0.45], "lichter": false, "weg": ["Flash", "Ring", "Arc", "Shield", "Clang", "Glint"], "groesse": 0.12, "mitte_y": 1.2, "_funken": "438a Streifer (11.12.): nur Sparks und Metal der Parade; mit Clang und Glint leuchtete der Effekt golden über die Szene (Film 11, Bild 750)"},
+      "parade_funken": {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_parry_sparks.tscn", "lichter": false, "groesse": 0.5, "kampf": {"staerke": 0.8}, "_": "Ignaz 15.12. (Chef 14:10 Vorauswahl 22): Funkenschauer Klinge auf Klinge, Combat Mega R1; Abwechslung zur Parade (fx.alternativen)"},
+      "klirren":     {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_armor_clang.tscn", "lichter": false, "groesse": 0.5, "mitte_y": 1.2, "kampf": {"staerke": 0.7}, "_": "Ignaz 15.12. (Vorauswahl 21): Rüstung klirrt, Abwechslung zum Streifer-Funken"},
+      "krit_funken": {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_critical.tscn", "lichter": false, "groesse": 0.5, "kampf": {"farben": [[1.0, 0.86, 0.55], [0.85, 0.62, 0.30], [0.40, 0.20, 0.08]], "staerke": 0.8}, "_": "Ignaz 15.12. (Vorauswahl 31): Funkenfächer in Gold, Abwechslung zum Goldstern"},
+      "wuchtschlag": {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_heavy_smash.tscn", "lichter": false, "groesse": 0.45, "kampf": {"staerke": 0.6}, "_": "Ignaz 15.12. (Vorauswahl 26): Keule, Hammer; Abwechslung zum Staubschlag"},
       "staubschlag": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/dust_impact.tscn", "glanz": 0.55, "grau": 0.5, "ton": [0.42, 0.37, 0.3], "hell": 1.0, "lichter": false, "weg": ["Flash", "Ring", "Wave", "Specks"], "groesse": 0.3, "schader": {"alpha_scale": 1.0, "softness": 0.85, "erosion_edge": 0.25, "puff_shading": 0.4}, "teile": {"Roll": {"anzahl": 22, "groesse": [0.5, 0.9]}, "Plume": {"groesse": [0.7, 1.1]}}},
       "arkan":       {"art": "geschoss", "pfad": "res://addons/reeboo_projectiles/elements/arcane/arcane_projectile.tscn"},
       "rauch":       {"art": "teilchen", "pfad": ["res://addons/reeboo_vfx/effects/smoke_poof.tscn", "res://addons/reeboo_vfx/pack3_effects/smoke_poof.tscn"]},
@@ -924,6 +928,10 @@
       "Stangenwaffen": {"hieb": "klingenspur"}, "Stumpfe Waffen": {"treffer": "staubschlag"},
       "Wurfwaffen": {}, "Bogen": {"geschoss": "pfeilspur"}, "Armbrust": {"geschoss": "pfeilspur"}
     },
+    "alternativen": {"_": "Ignaz 15.12. (Chef 14:01 „muss nicht immer laufen, wir können variieren“): je Effekt Namen, die ihn ersetzen können; anteil = Wahrscheinlichkeit, dass ein Ersatz gewählt wird (treffer_fx.gd zeige); ohne Eintrag bleibt es beim Effekt",
+      "kritisch": {"mit": ["krit_funken"], "anteil": 0.5}, "parade": {"mit": ["parade_funken"], "anteil": 0.5},
+      "parade_waffe": {"mit": ["parade_funken"], "anteil": 0.5}, "funken": {"mit": ["klirren"], "anteil": 0.5},
+      "Stumpfe Waffen/treffer": {"mit": ["wuchtschlag"], "anteil": 0.5}},
     "zauber": {"MISSILES": "arkan", "BOMB_SMOKE": "rauch"},
     "zustand": {"BURN": "brennend", "POISON": "vergiftet", "BLEED": "blutend", "STUN": "betaeubt", "SLOW": "verlangsamt"},
     "monster": {"wolf": {"sprung": "staubschlag"}, "dire_wolf": {"sprung": "staubschlag"}}
