@@ -25,12 +25,13 @@ var becher: MeshInstance3D
 var _b := {}
 var _fehlt := false   # Modell ohne Armknochen (Tiere): nie wieder suchen (Pruefer 11.12.)
 # Samuel 14.12. (Chef 19:30: „Unter Kotlin hatten wir eine Trinkbewegung von allen Tränken“): der Held trinkt jeden Trank sichtbar.
-# gefaess „flasche“ statt Becher (Trank aus der Tasche); Pose „trinken_links“ im Kampf: die Waffe bleibt in der rechten Hand, die
-# linke holt die Flasche vom Guertel, zieht den Korken, trinkt mit dem Kopf im Nacken, steckt sie weg (alt HeroFigure.kt drink,
-# Art 0 „ein langer Zug“). Zahlen in daten/trinken.json.
+# gefaess „flasche“ statt Becher (Trank aus der Tasche); Pose „trinken_hand“ zur Kaufbewegung Drink (Ruhe_Trinken): die Flasche
+# fest in der rechten Hand, die Waffe der rechten Hand derweil an der linken Hüfte (guertel). Zahlen in daten/trinken.json.
 var gefaess := "becher"
 var trank_farbe := Color()     # Glas der Flasche (trinken.json farben je Trank)
-var zug_t := 0.0               # trinken_links: Sekunden seit Beginn
+var zug_t := 0.0               # trinken_hand: Sekunden seit Beginn
+var guertel: Node3D = null     # die Waffe der rechten Hand: kommt beim Trinken an den Guertel und danach zurueck (held.gd trinke)
+var _guertel_von := Transform3D()
 
 static var _trinken := {}
 static func trinken_daten() -> Dictionary:
@@ -59,10 +60,10 @@ func _process_modification_with_delta(delta: float) -> void:
 	if stock: stock.visible = _zeige == "stochern" and gross > 0.02
 	# der Becher waechst beim Greifen aus der Hand, beim Wegstecken bleibt er gross, bis die Hand am Guertel ist (Sokrates 11:12)
 	var becher_k := gross if pose == "trinken" else (1.0 if w > _zahl("becher_weg_w", 0.15) else 0.0)
-	if _zeige == "trinken_links":   # die Flasche kommt am Guertel in die Hand und verschwindet dort wieder
+	if _zeige == "trinken_hand":   # die Flasche kommt am Guertel in die Hand und verschwindet dort wieder
 		zug_t += maxf(delta, 0.0)
 		becher_k = smoothstep(tz("links_greif_s", 0.3), tz("links_greif_s", 0.3) + 0.15, zug_t) * (1.0 - smoothstep(tz("links_weg_s", 2.8), tz("links_weg_s", 2.8) + 0.15, zug_t))
-	if becher: becher.visible = _zeige in ["trinken", "trinken_links"] and becher_k > 0.02
+	if becher: becher.visible = _zeige in ["trinken", "trinken_hand"] and becher_k > 0.02
 	if _b.is_empty():
 		for n in ["upperarm_r", "lowerarm_r", "hand_r", "upperarm_l", "lowerarm_l", "hand_l", "Head", "spine_02", "spine_03", "pelvis"]:
 			_b[n] = sk.find_bone(n)
@@ -119,30 +120,30 @@ func _process_modification_with_delta(delta: float) -> void:
 			hg.basis = Basis(quer, deg_to_rad(_zahl("trinken_kopf_grad", 18.0)) * nah) * hg.basis
 			sk.set_bone_global_pose(_b["Head"], hg)
 			_becher(sk, (kopf - hand).normalized(), nah, becher_k)
-		"trinken_links":
-			# Weg der linken Hand: Guertel, vor die Brust (Korken), zum Mund, halten, zurueck (trinken.json links: [s, Ort] …)
-			var kopf := sk.get_bone_global_pose(_b["Head"]).origin
-			var links := -quer
-			var orte := {
-				"tasche": sk.get_bone_global_pose(_b["pelvis"]).origin + (links * tz("tasche_quer_m", 0.2) + vorn * tz("tasche_vor_m", 0.06) + oben * tz("tasche_hoch_m", 0.0)) * m,
-				"brust": sk.get_bone_global_pose(_b["spine_03"]).origin + (vorn * tz("brust_vor_m", 0.32) + links * tz("brust_quer_m", 0.05) - oben * tz("brust_tief_m", 0.08)) * m,
-				"mund": kopf + (vorn * tz("mund_vor_m", 0.12) + links * tz("mund_quer_m", 0.02) - oben * tz("mund_tief_m", 0.05)) * m}
-			var weg: Array = trinken_daten().get("links", [[0.0, "tasche"]])
-			var ziel: Vector3 = orte[String(weg[0][1])]
-			for i in range(1, weg.size()):
-				var t0 := float(weg[i - 1][0]); var t1 := float(weg[i][0])
-				if zug_t <= t0: break
-				var u := smoothstep(0.0, 1.0, clampf((zug_t - t0) / maxf(t1 - t0, 0.01), 0.0, 1.0))
-				ziel = (orte[String(weg[i - 1][1])] as Vector3).lerp(orte[String(weg[i][1])], u)
-			var am_mund := clampf((tz("links_nah_m", 0.3) - (ziel - kopf).length() / m) / tz("links_nah_spanne_m", 0.12), 0.0, 1.0)
-			var pol := (links * tz("ellbogen_aussen", 1.0) - oben * tz("ellbogen_tief", 0.7) * (1.0 - am_mund) + oben * tz("ellbogen_hoch", 0.3) * am_mund).normalized()
-			_greife(sk, "l", ziel, pol, e)
-			_nah = move_toward(_nah, am_mund * e, delta / _zahl("trinken_kopf_s", 0.6))
-			var hg := sk.get_bone_global_pose(_b["Head"])
-			hg.basis = Basis(quer, deg_to_rad(tz("kopf_grad", 30.0)) * _nah) * hg.basis
-			sk.set_bone_global_pose(_b["Head"], hg)
-			var hand := sk.get_bone_global_pose(_b["hand_l"]).origin
-			_becher(sk, (kopf - hand).normalized(), _nah, becher_k, "l")
+		"trinken_hand":
+			# Chef 14.12., 22:09 („liegt nicht am Mund an … Handhaltung … wenn der Kopf nach hinten geht, muss die Flasche mit dem Arm
+			# mitgehen“): die gekaufte Bewegung Drink (Ruhe_Trinken) fuehrt Hand und Kopf; die Flasche sitzt fest in der rechten Hand
+			# (trinken.json griff_mitte/griff_mund im Raum des Handknochens)
+			if guertel != null and is_instance_valid(guertel): _an_guertel(sk, vorn, oben, quer, m)
+			if becher == null:
+				becher = _flasche()
+				koerper.add_child(becher)
+			# Chef 15.12., 06:15 („Die Hand geht um die Flasche. Tut sie nicht.“): die Flasche liegt quer in der Faust (Mitte vor dem
+			# Handteller, Hals zur Daumenseite an die Lippen), die vier Finger schliessen sich um den Bauch (_faust)
+			var mi: Array = trinken_daten().get("griff_mitte", [])
+			var mu: Array = trinken_daten().get("griff_mund", [])
+			if mi.size() == 3 and mu.size() == 3:
+				var hp := sk.get_bone_global_pose(_b["hand_r"])
+				var c := hp * Vector3(mi[0], mi[1], mi[2])
+				var ax := (hp * Vector3(mu[0], mu[1], mu[2]) - c).normalized()
+				_faust(sk, c, ax, becher_k)
+				var y := sk.global_basis * ax
+				var x := y.cross(sk.global_basis * (hp.basis * Vector3.RIGHT)).normalized()
+				var g := Transform3D(Basis(x, y.normalized(), x.cross(y.normalized())), sk.global_transform * c)
+				g.basis = g.basis * Basis.from_scale(Vector3.ONE * maxf(becher_k, 0.01) * sk.global_basis.get_scale().x)
+				becher.global_transform = g
+			var korken := becher.find_child("Korken", true, false) as Node3D
+			if korken: korken.visible = not (zug_t > tz("korken_weg_s", 0.45) and zug_t < tz("korken_drauf_s", 2.2))
 		"stochern":
 			var stoss := maxf(0.0, sin(t * TAU / _zahl("stoss_s", 1.1)))
 			var feuer_w: Vector3 = (feuer if feuer != Vector3.INF else koerper.global_position + Vector3(sin(r), 0.0, cos(r)) * _zahl("feuer_m", 1.1)) + Vector3.UP * 0.05
@@ -235,12 +236,24 @@ func _becher(sk: Skeleton3D, zum_mund: Vector3, nah: float, k: float, seite := "
 		hoch = tz("flasche_hoch_m", 0.0)
 		var korken := becher.find_child("Korken", true, false) as Node3D
 		if korken:   # alt cork: gezogen vor dem Trinken (vor der Brust), wieder drauf, wenn sie weggesteckt wird
-			var offen := nah > 0.02 if _zeige != "trinken_links" else (zug_t > tz("korken_weg_s", 0.8) and zug_t < tz("korken_drauf_s", 2.4))
-			korken.visible = not offen
+			korken.visible = not nah > 0.02
 	var x := y.cross(Vector3.FORWARD).normalized() if absf(y.z) < 0.95 else Vector3.RIGHT
 	var mb: int = _b.get("middle_01_" + seite, -1)
 	var vor: Vector3 = (sk.global_basis * (sk.get_bone_global_pose(mb).origin - sk.get_bone_global_pose(_b["hand_" + seite]).origin)) if mb >= 0 else Vector3.ZERO
 	becher.global_transform = Transform3D(Basis(x, y, x.cross(y)).scaled(Vector3.ONE * maxf(k, 0.01)), hand.origin + vor * 0.5 + Vector3.UP * hoch)
+
+## Samuel 14.12. (Fackel links, Waffe rechts: keine Hand frei): die Waffe von der Hand an die linke Hüfte, Klinge nach unten hinten,
+## am Ende wieder zurück in die Hand (trinken.json guertel_*)
+func _an_guertel(sk: Skeleton3D, vorn: Vector3, oben: Vector3, quer: Vector3, m: float) -> void:
+	if zug_t <= 0.0001 or _guertel_von == Transform3D(): _guertel_von = guertel.global_transform
+	var hin := smoothstep(0.0, tz("guertel_s", 0.35), zug_t) * (1.0 - smoothstep(tz("dauer_s", 3.0) / tz("tempo", 1.0) - tz("guertel_s", 0.35), tz("dauer_s", 3.0) / tz("tempo", 1.0), zug_t))
+	var y := (-oben * tz("guertel_ab", 0.9) - vorn * tz("guertel_hinten", 0.4)).normalized()
+	var z := vorn.cross(y).normalized()
+	var x := y.cross(z).normalized()
+	var o := sk.get_bone_global_pose(_b["pelvis"]).origin + (-quer * tz("guertel_quer_m", 0.17) + vorn * tz("guertel_vor_m", 0.04) + oben * tz("guertel_hoch_m", 0.05)) * m
+	var am := sk.global_transform * Transform3D(Basis(x, y, z), o)
+	am.basis = am.basis.orthonormalized().scaled(_guertel_von.basis.get_scale())
+	guertel.global_transform = _guertel_von.interpolate_with(am, hin)
 
 ## Samuel 14.12.: eine kleine Trankflasche (Bauch, Hals, Korken), mattes dunkles Glas in der Farbe des Tranks (Signatur: nur Gold,
 ## Feuer, Magie glaenzen)
@@ -275,6 +288,36 @@ func _flasche() -> MeshInstance3D:
 	hals.add_child(korken)
 	f.top_level = true
 	return f
+
+## die vier Finger der rechten Hand um den Flaschenbauch (Mitte c, Achse ax, Raum des Skeletts): Glied fuer Glied auf den Kreis
+## um die Achse (Bauchhalbmesser an der Stelle plus Fingerdicke), in Richtung Handteller gekruemmt; Anteil a
+func _faust(sk: Skeleton3D, c: Vector3, ax: Vector3, a: float) -> void:
+	if a <= 0.001: return
+	var r0 := tz("bauch_r_m", 0.035); var h0 := tz("bauch_h_m", 0.1) * 0.5; var dick := tz("finger_dick_m", 0.009)
+	for f in ["index", "middle", "ring", "pinky"]:
+		for g in ["01", "02", "03"]:
+			var i := sk.find_bone("%s_%s_r" % [f, g])
+			if i < 0: break
+			var p := sk.get_bone_global_pose(i).origin
+			var k := sk.find_bone("%s_%s_r" % [f, "%02d" % (int(g) + 1)])
+			var jetzt: Vector3 = (sk.get_bone_global_pose(k).origin - p) if k >= 0 else sk.get_bone_global_pose(i).basis.y
+			var l := jetzt.length() if k >= 0 else tz("finger_spitze_m", 0.022)
+			var d := p - c
+			var auf := d.dot(ax)
+			var ra := d - ax * auf
+			if ra.length() < 1e-4: break
+			var rr := r0 * sqrt(maxf(0.0, 1.0 - pow(clampf(auf / h0, -1.0, 1.0), 2.0))) + dick
+			var mitte := c + ax * auf
+			var ziel := p + jetzt.normalized() * l
+			for w_grad in range(0, 181, 2):   # erster Punkt auf dem Kreis eine Glied-Laenge weiter, in Kruemmrichtung
+				var q := mitte + Basis(ax, deg_to_rad(float(w_grad))) * ra.normalized() * rr
+				if (q - p).length() >= l and (q - p).dot(jetzt) > 0.0:
+					ziel = q; break
+			var soll := (ziel - p).normalized()
+			var gp := sk.get_bone_global_pose(i)
+			var qd := Quaternion.IDENTITY.slerp(Quaternion(jetzt.normalized(), soll), a)
+			gp.basis = Basis(qd) * gp.basis
+			sk.set_bone_global_pose(i, gp)
 
 ## die Finger der Seite gestreckt (Ruhelage des Geruests), die Hand flach statt Faust (Sokrates 11:12 zum Spaehen)
 func _flach(sk: Skeleton3D, seite: String, a: float) -> void:
