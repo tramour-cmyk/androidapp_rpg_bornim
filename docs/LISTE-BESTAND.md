@@ -36,6 +36,8 @@ Namen aus `UAL1.glb` (Pro); `_Loop` weggelassen; **fett** = auch in Standard.
 
 **In Gebrauch** (W9 Garrick am Feuer, Ulrich 11.12.; Build 320.6 ✓ Chef 11.12., 18:51, Ja zu main 21:46; `UAL1.glb` Pro, CC0; Namen `held_klassen.py` BEWEGUNGEN, Folgen `daten/ruhe.json`): Crouch_Enter (Hocken_rein), Crouch_Exit (Hocken_raus); dazu die schon gebauten Crouch_Idle (Hocken), GroundSit (Bodensitz), Turn90_L/R (Drehen_L/R beim Spähen), Drink (Ruhe_Trinken), Interact (Ruhe_Greifen). Stock, Glut und Becher sind Eigenbau (`feuerhaende.gd`).
 
+**In Gebrauch** (Trinken des Helden, Samuel 14./15.12.; Build 329.1 ✓ Chef 15.12., 11:16, auf `main` bis 4ff757f0; `UAL1.glb` Pro, CC0; Name `held_klassen.py` BEWEGUNGEN): Drink (Ruhe_Trinken) jetzt auch am Helden, in Welt (`held.gd` trinke) und Kampf (`figur.gd` trinke). Flasche und Korken sind Eigenbau (`feuerhaende.gd` _flasche, Zahlen `daten/trinken.json`).
+
 ### Menschen: Quaternius Universal Animation Library 2 (UAL2, gekauft 16.11., 09:41; geprüft 1386, Spike 16.11.)
 
 | Datei (Asset-Id) | Ort | Lizenz | Format |

@@ -357,6 +357,8 @@
     "rand_m": [14, 10],
     "_weg_ohne_kerben_schritte": "Regelseite 2188, Chef 02.12., 13:14, Abschnitt 4: Weg je Zug ohne Kerben = freier Weg + 3 Schritte",
     "weg_ohne_kerben_schritte": {"schnell": 9, "normal": 6, "langsam": 3},
+    "_flieger": "(7) Teil A, Chef 14.12., 22:13 (Frage 42 D: Schützt Deckung gegen Flieger wie Fledermäuse? „nein, schützt nicht“): gegen diese Arten gibt ein Hindernis keine Deckung (ebene.gd fliegt). Welche Arten sonst fliegen, ist offen (docs/regeln/offen.md A 11).",
+    "flieger": ["Riesenfledermaus"],
     "_schuss_ueber_m": "Regelseite 2188, Chef 02.12., 13:14, Abschnitt 6: ein Schuss geht über eine Figur, die mindestens so viel kleiner ist als der Schütze (m)",
     "schuss_ueber_m": 0.2,
     "_sicht_grad": "Regelseite 2188, Chef 02.12., 13:14, Abschnitt 2: Sichtfeld in Grad um die Blickrichtung, für alle gleich (Startwert); kopf_drehen_grad kommt dazu und kostet eine Handlung (Regel später)",
@@ -912,7 +914,7 @@
       "betaeubt":    {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/shocked.tscn"},
       "verlangsamt": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/chilled.tscn"}
     },
-    "blut_stufe": [{"_": "322.9 (Chef 14.12., 17:07): je Blutstufe im Menü (Aus, Dezent, Deutlich) Größe und Zahl der Tropfen der Effekte mit „blut“ (treffer_fx.gd zeige); Aus zeigt keins"}, {"groesse": 1.0, "anzahl": 1.0}, {"groesse": 1.35, "anzahl": 1.8}],
+    "blut_stufe": [{"_": "322.9 (Chef 14.12., 17:07): je Blutstufe im Menü (Aus, Dezent, Deutlich) Größe und Zahl der Tropfen der Effekte mit „blut“ (treffer_fx.gd zeige); Aus zeigt keins. Chef 15.12., 11:16 zu 325.6 „dezent vielleicht noch etwas weniger“: Dezent 0.6 groß, 0.4 so viele Tropfen (vorher 1.0/1.0), Chef 11:18 „der Unterschied zwischen deutlich und dezent ist halt nicht sehr deutlich“"}, {"groesse": 0.6, "anzahl": 0.4}, {"groesse": 1.35, "anzahl": 1.8}],
     "anlass": {"treffer": "blut", "biss": "biss_blut", "kritisch": "kritisch", "parade": "parade", "ausweichen": "luftzug", "streifer": "funken"},
     "waffengruppe": {
       "Faustkampf": {}, "Dolche": {"hieb": "klingenspur"}, "Einhänder": {"hieb": "klingenspur"}, "Zweihänder": {"hieb": "klingenspur"},
