@@ -200,6 +200,7 @@ func setup(f, k) -> void:
 	_face(kampfort.facing(false) if fighter.monster == null and kampfort else Vector3.ZERO, true)
 	_idle()
 	_ground_shadow()
+	_funke_kampf()
 	if art() == "dire_wolf":     # 348.7 Runde 7: Grimmzahns Augen glühen (Prüfer Runde 6: „flache rote Scheibe“)
 		for m in mats:
 			m.set_shader_parameter("glut", 2.5)
@@ -856,6 +857,26 @@ func fackel_toon(f: Node) -> void:
 		var sm := mi.material_override as BaseMaterial3D
 		if sm != null and sm.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
 			mi.material_override = _toon(sm.albedo_color)
+
+
+## Chef 14.12., 10:28 („dass der Leuchtschrank auch im Kampf auf jeden Fall leuchtet. Das ist elementar.“): brennt der Leuchtfunke
+## in der Welt (Blatt „funke“, aufruf.gd starte), schwebt er im Kampfort über dem Helden wie dort (skripte/funke.gd, daten/funke.json);
+## Licht nach dem Grad der Dunkelheit wie in der Welt (lage „funke_dunkel“), ohne Welt nach funke.json kampf_dunkel; wie die Fackel
+## nicht nach draußen (Höhle)
+var funke: Funke = null
+func _funke_kampf() -> void:
+	if fighter.hero == null or not bool(fighter.hero.get("funke", false)) or funke != null:
+		return
+	funke = Funke.neu(self, self)
+	funke.selbst = true
+	var ort := String(kampfort.ort) if kampfort != null else ""
+	var zeit := String(kampfort.tageszeit) if kampfort != null else "tag"
+	# 1211 (Chef 17.11., 23:56: „an den Grad der Dunkelheit orientieren und nicht an der Uhrzeit“): so dunkel wie eben in der Welt;
+	# ohne Welt (Probe) nach der Tageszeit des Kampforts
+	funke.dunkel = float(fighter.hero["funke_dunkel"]) if fighter.hero.has("funke_dunkel") else Funke.kampf_dunkel(ort, zeit)
+	if kampfort != null:
+		funke.licht.light_cull_mask = 0xFFFFF & ~int(kampfort.LICHTEBENE_DRAUSSEN)
+	if is_inside_tree(): funke.richte(0.0)     # sonst setzt ihn das erste Bild (_process); setup läuft vor dem Einhängen
 
 
 func _schild() -> String:
@@ -4491,6 +4512,17 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			if not hiebe.is_empty():
 				nm = hiebe[randi() % hiebe.size()]
 		auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))
+		# Theo (Chef 14.12., 20:04: gegen bodennahe Gegner „von oben nach unten drauf schlagen“, Held und Gefährten; 595): gegen ein
+		# niedriges Ziel nennt die Ebene die Hiebe, deren Klinge an seinen Körper kommt, und ihren Aufschlag (ebene.gd „niedrig“).
+		# Das Bild würfelt nur unter diesen; reicht der eigene Hieb nicht (ohne Schild), ein Schwerthieb des Satzes, der reicht
+		var nd: Dictionary = vor_ebene.get("niedrig", {})
+		var reicht: Array = (nd.get("reicht", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
+		if not reicht.is_empty() and not nm in reicht:
+			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
+			var aus: Array = eigene if not eigene.is_empty() else reicht
+			nm = String(aus[randi() % aus.size()])
+		if (nd.get("t", {}) as Dictionary).has(nm):
+			auf = float(nd["t"][nm])
 	elif _zweibeiner() and hieb.size() >= 3:
 		var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
 		nm = "Prankenhieb" if pr else "Hieb"
