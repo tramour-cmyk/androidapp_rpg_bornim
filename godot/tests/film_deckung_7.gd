@@ -69,6 +69,7 @@ func _lauf() -> void:
 			fig.tween.kill()
 		fig.gang = ""
 	print("FILMDECKUNG gestellt %s, Deckung %s" % [stellen, eb.deckung(m.find("hero"), m.find(stellen.keys()[1]))])
+	print("FILMDECKUNG Gegenrichtung (Gegner auf Held): Deckung %s, fliegt %s" % [eb.deckung(m.find(stellen.keys()[1]), m.find("hero")), eb.fliegt(eb.finde(stellen.keys()[1]))])
 	if OS.get_environment("VORSCHAU") != "":     # Standbild: die Vorschau auf den Gegner (Trefferchance mit Deckungszeichen)
 		var kb: Variant = kf.ui.kerbe
 		var wer: Variant = null

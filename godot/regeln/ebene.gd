@@ -1847,13 +1847,30 @@ func sichtflaeche(f: Figur, t: Figur) -> float:
 	var breite := 2.0 * float(k[2]) + absf(((k[1] as Vector2) - (k[0] as Vector2)).dot(quer))
 	var hoch := t.hoehe_ziel if t.hoehe_ziel > 0.0 else t.hoehe
 	var verdeckt := 0.0
-	if not fliegt(f):     # (7) Teil A, Chef 14.12., 22:13 (42 D): gegen Flieger schützt Deckung nicht
-		for h: Dictionary in hindernisse:
-			if not bool(h.get("deckung", false)):
-				continue
-			if _auf_linie(f.p, t.p, h):
-				verdeckt = maxf(verdeckt, float(h.get("hoehe", 0.0)))
+	var ueber := _ueber(f, t)
+	for h: Dictionary in hindernisse:
+		if not bool(h.get("deckung", false)) or float(h.get("hoehe", 0.0)) < ueber:
+			continue
+		if _auf_linie(f.p, t.p, h):
+			verdeckt = maxf(verdeckt, float(h.get("hoehe", 0.0)))
 	return breite * maxf(hoch - verdeckt, 0.0)
+
+
+## (7) Teil A: bis zu welcher Höhe ein Hindernis den Angriff von [f] auf [t] nicht stört. Flieger kommen über alles bis Hüfthöhe
+## hinweg, Hohes hält sie auf (Chef 15.12., 07:25, Frage 47; Hüfte = halbe Höhe eines Menschen, hoehe_volk). Wer im Nahkampf
+## heranreicht, schlägt über alles hinweg, was niedriger ist als seine Hüfte (Chef 14.12., 22:13, 42 B; Hüfte = halbe Höhe des
+## Angreifers, Sokrates 15.12., 07:10). Sonst 0: jedes Hindernis mit Deckung zählt
+func _ueber(f: Figur, t: Figur) -> float:
+	if fliegt(f):
+		return 0.5 * float(W()["hoehe_volk"]["Mensch"])
+	var a := bester(f)
+	if a.is_empty():
+		return 0.0
+	var b := f.blick
+	f.blick = (t.p - f.p).angle()
+	var heran := trifft(f, a, t)
+	f.blick = b
+	return 0.5 * (f.hoehe_ziel if f.hoehe_ziel > 0.0 else f.hoehe) if heran else 0.0
 
 
 func _auf_linie(a: Vector2, b: Vector2, h: Dictionary) -> bool:
@@ -1884,11 +1901,12 @@ func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
 	_sync()
 	var f := finde(x.id)
 	var t := finde(ziel.id)
-	if f == null or t == null or fliegt(f):
+	if f == null or t == null:
 		return {}
 	var bestes := {}
+	var ueber := _ueber(f, t)
 	for h: Dictionary in hindernisse:
-		if bool(h.get("deckung", false)) and _auf_linie(f.p, t.p, h) and float(h.get("hoehe", 0.0)) > float(bestes.get("hoehe", 0.0)):
+		if bool(h.get("deckung", false)) and float(h.get("hoehe", 0.0)) >= ueber and _auf_linie(f.p, t.p, h) and float(h.get("hoehe", 0.0)) > float(bestes.get("hoehe", 0.0)):
 			bestes = h
 	if bestes.is_empty():
 		return {}
