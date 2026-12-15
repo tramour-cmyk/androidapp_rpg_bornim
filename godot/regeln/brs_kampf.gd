@@ -124,17 +124,30 @@ static func gegner(m: Dictionary, art := {}) -> Dictionary:
 ## (nur mit Schild in der Hand) und halber Fertigkeit der Nahkampfwaffe (nur gegen Nahkampf). [drawn]: die zweite Waffe in der Hand.
 static func held_abwehr(b: Dictionary, art: String, waffe: String, schild_in_hand: bool) -> Array:
 	var k: Dictionary = w()["kampf"]
-	var wahl := [["Ausweichen", float(b.fert.get("Ausweichen", 0)) + float(k["ausweichen_je_gewandtheit"]) * float(b.werte.get("gewandtheit", 0))]]
+	var wahl := [["Ausweichen", ausweich_wert(b)]]
 	if b.schild and schild_in_hand:
 		wahl.append(["Schild", float(b.fert.get("Schild", 0))])
-	var wd: Dictionary = w()["waffen"].get(waffe, {})
-	if art == "nah" and String(wd.get("art", "nah")) == "nah":
-		wahl.append([waffe, float(b.fert.get(waffe, 0)) * float(k["parieren_anteil_waffenfertigkeit"])])
+	if art == "nah" and parade_wert(b, waffe) >= 0.0:
+		wahl.append([waffe, parade_wert(b, waffe)])
 	var best: Array = wahl[0]
 	for x in wahl:
 		if float(x[1]) > float(best[1]):
 			best = x
 	return best
+
+
+## Paradewert des Helden mit [waffe]: Waffenfertigkeit × Anteil; −1, wenn die Waffe keine Nahkampfwaffe ist (Bogen pariert nicht, Regel 21)
+static func parade_wert(b: Dictionary, waffe: String) -> float:
+	var wd: Dictionary = w()["waffen"].get(waffe, {})
+	if String(wd.get("art", "nah")) != "nah":
+		return -1.0
+	return float(b.fert.get(waffe, 0)) * float(w()["kampf"]["parieren_anteil_waffenfertigkeit"])
+
+
+## Ausweichwert des Helden: Fertigkeit Ausweichen + Gewandtheit × Faktor (wie in held_abwehr)
+static func ausweich_wert(b: Dictionary) -> float:
+	var k: Dictionary = w()["kampf"]
+	return float(b.fert.get("Ausweichen", 0)) + float(k["ausweichen_je_gewandtheit"]) * float(b.werte.get("gewandtheit", 0))
 
 
 ## Abzug des Helden: Rüstung × Güte × (1 + Rüstungsfertigkeit/100), dazu der Schild × Güte × (1 + Schild/100), wenn er ihn trägt, und

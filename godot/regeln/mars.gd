@@ -3015,6 +3015,13 @@ func fehl_art(id: String, roll: Variant, cue := "") -> String:
 	var ft2: Variant = find(id)
 	var wt2: Variant = ft2.weapon()
 	var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, wt2 != null and wt2 != ft2.main_weapon())
+	if an != "Schild":     # Regel 23 (Chef 15.12., 19:16 „90b.“): der Fehlschlag wird im Verhältnis Ausweichwert zu Paradewert aufgeteilt
+		var pw := BrsKampf.parade_wert(ft2.b, tw2)
+		if pw <= 0.0:
+			return "Ausweichen"
+		var aw := maxf(0.0, BrsKampf.ausweich_wert(ft2.b))
+		var u := (float(roll[1]) - float(roll[3]) - 1.0) / maxf(1.0, 100.0 - float(roll[3]))     # Lage im Fehlbereich, 0 = knapp verfehlt
+		return "Waffe" if u < pw / (pw + aw) else "Ausweichen"     # knapp verfehlt = pariert; kein neuer Wurf, die Trefferchance bleibt
 	var wert := float(BrsKampf.held_abwehr(ft2.b, "nah", tw2, not ft2.drawn)[1])
 	var ohne := float(roll[3]) + wert * float(BrsKampf.w()["kampf"]["trefferchance_je_punkt"])
 	return "Ausweichen" if float(roll[1]) > ohne else an
@@ -3046,6 +3053,8 @@ func abwehr_name(id: String) -> String:
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
 	var nm := String(BrsKampf.held_abwehr(t.b, "nah", tw, not t.drawn)[0])
+	if nm == "Ausweichen" and BrsKampf.parade_wert(t.b, tw) > 0.0:     # Regel 23: wer eine Nahkampfwaffe führt, pariert anteilig (fehl_art)
+		return "Waffe"
 	return nm if nm in ["Ausweichen", "Schild"] else "Waffe"
 
 

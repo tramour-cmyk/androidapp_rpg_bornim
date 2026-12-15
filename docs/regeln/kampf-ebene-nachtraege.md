@@ -124,3 +124,9 @@ Frage 67 von Sokrates (15.12., 13:55, Rechnung `/mnt/project-files/konstantin/ru
 
 Regel: Ist der Abzug von Rüstung und Schild (`brs_kampf.gd` `held_abzug`, beim Gegner `ruestung`) höher als der Schaden vor Abzug (Wortlaut 13:52; Frage 67 sagte „mindestens so groß“; gleich kommt praktisch nicht vor, weil der Schaden mit der Streuung keine ganze Zahl ist), gibt es 0 Schaden: Ausgang „Rüstung fängt ab“, Funken, kein Blut, eigene Zeile. Für diesen Fall gilt der Deckel `abzug_deckel` (Chef 15.11., 12:44) nicht. Ausnahme: ein kritischer Treffer fängt die Rüstung nie ganz ab, für ihn gilt der Deckel wie bisher. Sonst bleibt alles: schluckt die Rüstung die volle Hälfte, ist es ein Streifer (Abschnitt 10, Zeile `[279.streif]`).
 
+
+## 23. Helden parieren anteilig (Plan 2.3 (10), Chef 15.12., 19:16)
+
+Frage 90 von Sokrates (15.12., 19:16): „A: Es bleibt so. Parieren kann nur, wer seine Waffe stark ausgebaut hat … B: Ein Fehlschlag des Gegners wird im Verhältnis der beiden Werte aufgeteilt. Wer etwa doppelt so gut ausweicht wie pariert, weicht in zwei von drei Fällen aus und pariert im dritten.“ Chef 15.12., 19:16: „90b.“
+
+Regel: Führt der Held eine Nahkampfwaffe und ist der Schild nicht seine beste Abwehr, wird ein Fehlschlag gegen ihn aufgeteilt: Parade mit dem Anteil Paradewert / (Paradewert + Ausweichwert), sonst Ausweichen (Paradewert = Waffenfertigkeit × `parieren_anteil_waffenfertigkeit`, Ausweichwert wie in `held_abwehr`). Kein neuer Wurf: der knappe Teil des Fehlbereichs (Wurf dicht über der Chance) wird pariert, der Rest ausgewichen (`mars.gd` `fehl_art`). Die Trefferchance bleibt unverändert. Bogen pariert nie (21). Mit Schild gilt weiter: Schild, außer der Wurf hätte auch ohne Abwehr verfehlt.
