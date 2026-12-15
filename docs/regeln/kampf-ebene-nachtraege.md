@@ -62,6 +62,9 @@ Chef 11.12., 10:57: „Deckung, dann treffe ich den Gegner auch nicht, weil dann
 - 07:25, Antwort „Nummer 1 ja“ auf Frage 47 von Sokrates („Kommen Flieger wie die Fledermaus über alles bis Hüfthöhe hinweg, während hohe Felsen und Wände sie aufhalten?“; Anlass Chef 06:50: „Weil wie soll die Fledermaus mich denn angreifen, wenn ich hinter einem Stein stehe?“). Es gilt: Flieger kommen über alles bis Hüfthöhe hinweg, hohe Hindernisse halten sie auf.
 - 07:23: „dann interessiert mich tendenziell die Trefferchance mehr“; 07:24: „Ja, das mit dem Deckungszeichen macht Sinn.“ Es gilt: Vor dem Angriff zeigt das Ziel die Trefferchance mit Deckung eingerechnet; senkt Deckung sie, steht ein Deckungszeichen daneben. Nach dem Wurf steht nur der Ausgang, ohne Zahl (07:22: „Deckung 0% bedeutet ja, dass es keine Deckung gibt“).
 
+- 09:28: „Ja, ich wähle Nummer 3, die Mauer.“ Das Deckungszeichen ist ein Mauerstück.
+- 42 D („schützt nicht“ gegen Flieger) gilt damit für Hindernisse unter Hüfthöhe; höhere geben auch gegen Flieger Deckung und sperren ihnen den Weg (Sokrates 15.12., 09:28, aus Frage 47). „Über alles hinweg“ schließt das Hinüberfliegen ein.
+
 Stand des Baus: Plan 2.3 (7). „Voll“ ist Deckung im Bau, wenn das Hindernis mindestens so hoch ist wie das Ziel (keine neue Zahl); „Hüfte“ ist die halbe Höhe des Angreifers (Sokrates 15.12., 07:10, ohne eigenes Chefwort).
 
 ## 12. Kampfmeldungen nach F10 (Plan 4.4.3)
