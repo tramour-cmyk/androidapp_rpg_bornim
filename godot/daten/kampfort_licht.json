@@ -161,6 +161,7 @@
         "abfall": 0.5
       }
     },
+    "tag_hell": {"hintergrund": [0.075, 0.1, 0.073], "umgebung": [0.428, 0.492, 0.636], "umgebung_staerke": 0.61, "saettigung": 0.72, "kontrast": 1.096, "dunst": [0.058, 0.09, 0.105], "sonne": [0.892, 0.904, 0.928], "sonne_staerke": 1.02},
     "C_kegel": {
       "schacht_licht": {
         "farbe": [
