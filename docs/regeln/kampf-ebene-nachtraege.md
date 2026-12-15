@@ -112,3 +112,10 @@ Frage 65 von Sokrates (15.12., 13:52 im Chat, Zeitstempel des Posts): „Sollen 
 Regel: Ein Fehlangriff gegen einen Gegner mit Waffe zeigt eine von mehreren Varianten: Ausweichen zur Seite, Ausweichen nach hinten oder Parade mit der Waffe. Tiere und Gegner ohne Waffe weichen weiter nur aus (Abschnitt 12). Kampfbericht wie beim Helden (`[279.fehl.aus]`, `[279.fehl.waffe]`). Offen: wie sich ein Fehlangriff auf die Varianten aufteilt (kein Chefwort, keine Zahl).
 
 **Bogen ist keine Parierwaffe** (Frage 66 von Sokrates: „Pariert ein Bogenschütze mit seinem Bogen? Mein Rat: Nein, er weicht aus.“; Chef 15.12., 13:49: „66 richtig, also nein, es ist keine Parierwaffe.“): Wer nur einen Bogen führt, Held, Gefährte oder Gegner, weicht bei einem Fehlangriff aus. Heute gibt `mars.gd` `abwehr_name` dem Bogenhelden „Waffe“; das wird berichtigt ((10)).
+
+## 22. Rüstung fängt ab (Plan 2.3 (10), Chef 15.12., 13:51)
+
+Frage 67 von Sokrates (15.12., 13:55, Rechnung `/mnt/project-files/konstantin/ruestung-streifer-vorschlag.md`): „A: Ist der Rüstungsabzug mindestens so groß wie der ganze Schaden, gibt es 0 Schaden, nur Funken und kein Blut. Dafür wird für diesen einen Fall die Hälfte-Grenze aufgehoben. … Mein Rat ist A, mit einer Ausnahme: Ein kritischer Treffer geht immer durch.“ Chef 15.12., 13:51: „67. Ich folge deinem Rat. Also A und der kritische Treffer schlägt zu.“
+
+Regel: Ist der Abzug von Rüstung und Schild (`brs_kampf.gd` `held_abzug`, beim Gegner `ruestung`) mindestens so groß wie der Schaden vor Abzug, gibt es 0 Schaden: Ausgang „Rüstung fängt ab“, Funken, kein Blut, eigene Zeile. Für diesen Fall gilt der Deckel `abzug_deckel` (Chef 15.11., 12:44) nicht. Ausnahme: ein kritischer Treffer fängt die Rüstung nie ganz ab, für ihn gilt der Deckel wie bisher. Sonst bleibt alles: schluckt die Rüstung die volle Hälfte, ist es ein Streifer (Abschnitt 10, Zeile `[279.streif]`).
+
