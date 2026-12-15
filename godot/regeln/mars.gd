@@ -1442,7 +1442,8 @@ func _cow() -> void:
 
 
 ## 259: plays a light fight through in one go. Returns {lost, stopped, events}.
-func quick() -> Dictionary:
+## [react]: der Ring, wenn Schnell anhält und der Held übernimmt (im Kerbenweg behält der Regelkern ihn, kerbe.gd react)
+func quick(react: Callable = Callable()) -> Dictionary:
 	assert(easy() and outcome == "ONGOING")
 	var party := all.filter(func(x): return x.side == "PARTY")
 	var before := {}
@@ -1452,15 +1453,28 @@ func quick() -> Dictionary:
 		was_auto[p.id] = p.auto
 	var events := []
 	quick_run = true
-	if not started:
+	var good := func(_t, _i): return GOOD
+	if kerbe and not started:     # Chef 15.12., 11:17 „57, ja, unbedingt“: auch mit Kerben, Beginn wie Mars.start (kerbe.gd beginnen)
+		gk = Kerbe.new(self)
+		gk.beginnen(react)     # die Gruppe spielt mit der Automatik, ihr Ring ist dabei „gut“ (kerbe.gd, R1)
+	elif not started:
 		_opening()
 	chosen = true
 	autopilot = autopilot_blocked() == null
 	for i in range(1, party.size()):
 		party[i].auto = true
-	var good := func(_t, _i): return GOOD
 	while outcome == "ONGOING" and autopilot:
-		_skip_to_choice(good)
+		if kerbe:     # der Regelkern hält an jeder Wahl der Gruppe (proceed): Automatik und Gefährten spielen den Vorschlag
+			if autopilot_blocked() != null:     # wie _skip_to_choice: unter einem Drittel Leben hält er an
+				autopilot = false
+				_say(X.MSG72_AUTOPILOTSTOPS[lang])
+			elif pilot_next():
+				events += act(_auto_order(current()), good)
+				continue
+			else:
+				break
+		else:
+			_skip_to_choice(good)
 		events += _log
 		_log = []
 	quick_run = false
