@@ -1,4 +1,4 @@
-# 785.10 ohne Bild: „Schnell“ im leichten Kampf (259, alt SkirmishScreen.kt quick). Ratten gegen den Helden: ist der Kampf leicht
+# 785.10 ohne Bild: „Schnell“ im leichten Kampf (259, alt SkirmishScreen.kt quick), mit Kerben (Chef 15.12., 11:17). Ratten gegen den Helden: ist der Kampf leicht
 # (mars.easy), wartet er auf „Kämpfen“ oder „Schnell“ (Kampfort.tor „leicht“, zwei Knöpfe); „Schnell“ spielt ihn in einem Rutsch,
 # am Ende liegt jeder Gegner, der Siegschirm nennt den Verlust je Gefährte ab Kampfbeginn, ohne „−0“ ([259T.tafel], 1567). Ist er nicht leicht, wird der Abstand
 # gesetzt wie bei einem Helden weit über den Ratten (die Regel selbst prüft mars_regeln). Massgeblich: SCHNELL78510
@@ -54,11 +54,8 @@ func _lauf() -> void:
 		n += 1
 		await process_frame
 	print("leicht von selbst: %s, tor „%s“" % [kf.mars.easy(), kf.tor])
-	if kf.mars.kerbe:     # Kerben an (Chef 08.12.): „Schnell“ gibt es mit Kerben nicht (kampfort.gd, 930.6), der Kampf beginnt gleich
-		pruefe(kf.tor != "leicht", "mit Kerben kein Tor „leicht“ (930.6), tor „%s“" % kf.tor)
-		print("SCHNELL78510 %s" % ("gut" if fehler == 0 else "%d Fehler" % fehler))
-		quit(1 if fehler > 0 else 0)
-		return
+	# Chef 15.12., 11:17 „57, ja, unbedingt“: „Schnell“ auch mit Kerben (werte.json „kerbe“ „an“), zu Beginn und als „Schnell ›“
+	pruefe(kf.mars.kerbe, "Kerben an: der Lauf prüft „Schnell“ mit Kerben")
 	if not kf.mars.easy():     # Held weit über den Ratten, bevor der Kampf beginnt
 		while kf.busy and n < 1200:
 			n += 1

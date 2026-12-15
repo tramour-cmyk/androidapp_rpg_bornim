@@ -788,13 +788,13 @@ func refresh() -> void:
 
 
 var schnell_knopf: Button
-## 785.10: sichtbar im leichten Kampf (mars.easy, ohne Kerben), wenn die Gruppe wählt: begonnen, niemand spielt, kein Ring, offen
+## 785.10: sichtbar im leichten Kampf (mars.easy, auch mit Kerben: Chef 15.12., 11:17), wenn die Gruppe wählt: begonnen, niemand spielt, kein Ring, offen
 func _schnell_knopf_setzen() -> void:
 	if schnell_knopf == null:
 		return
 	var k: Variant = kampfort
 	var m: Variant = k.mars
-	var zeig: bool = m.easy() and not m.kerbe and m.started and k.tor == "" and not k.busy and not k.ring_open and m.outcome == "ONGOING"
+	var zeig: bool = m.easy() and m.started and k.tor == "" and not k.busy and not k.ring_open and m.outcome == "ONGOING"
 	schnell_knopf.visible = zeig
 	if zeig:
 		var sr: Rect2 = k.scene_rect()
