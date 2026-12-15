@@ -43,3 +43,21 @@ Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ je Ze
 ## Ergebnis
 
 Chef 15.12., 21:14 (Wortlaut): „Außerdem gab es jetzt im Wald gegen Level 1 Gegner doch die Möglichkeit, Schnellkampf zu wählen. Also war jetzt doch da. 2-mal sogar.“ → 330.1 Wahl ✓, Rutsch bis zum Ende offen. (Vorher 20:12 ✗ über Lage 330.1: Lage setzte stufe statt pstufe, berichtigt.)
+
+Chef 15.12., 21:44 („Build 330 · Ergebnis“, Wortlaut):
+- 330.1 ✗ siehe Cjat
+- 330.2 ✓
+- 330.3 ✓
+- 330.4 ✓
+- 330.5 ✓
+- 330.6 ✓
+- 330.7 ✓
+- 330.8 ✓
+- 330.9 ✓
+- 330.10 ✓
+- 330.11 ✓
+- 330.12 ✓
+- 330.13 ✓
+- 330.14 ✓
+
+Offen für 331: 330.1 mit der berichtigten Lage (pstufe=8): spielt Schnell den Kampf in einem Rutsch bis zum Siegschirm?
