@@ -2338,7 +2338,10 @@ class Pfeil extends Node3D:
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
 		von = bogen if bogen != null else by.position + Vector3.UP * lang
 		von -= dir * lang * koerper.scale.x * 0.85     # die Nocke an der Sehne, die Spitze knapp vor dem Bogen
-		ziel = ui._miss_point(by, on, true) if missed else ui._aim_point(on, dir)
+		# (7) Teil A (Chef 15.12., 09:46: „der Pfeil geht in den Boden und definitiv nicht in die Fledermaus“): beim Flieger der
+		# genaue Punkt am Rumpf (figur.gd treffpunkt_fern), nicht die geschätzte Brusthöhe über dem Boden
+		var genau: Vector3 = von if ui.kampfort.has_method("fliegt") and ui.kampfort.fliegt(on) else Vector3.INF
+		ziel = ui._miss_point(by, on, true) if missed else ui._aim_point(on, dir, genau)
 		# daneben: fliegt am Ziel vorbei weiter, bis er im Boden steckt
 		ende = ziel
 		var weit := von.distance_to(ziel)
@@ -2517,7 +2520,14 @@ func _aim_point(on, dir: Vector3, von := Vector3.INF) -> Vector3:
 		if p != Vector3.INF:
 			_aim_genau = true
 			return p
-	return on.position + Vector3.UP * (on.head().y - on.position.y) * 0.55 - dir * _girth(on)
+	# (7) Teil A (Chef 15.12., 09:46: „der Pfeil geht in den Boden und definitiv nicht in die Fledermaus“): beim Flieger der
+	# Rumpf, wo er wirklich fliegt (auch für Blut), von der Seite des Angreifers; die geschätzte Brusthöhe lag unter ihm
+	if von == Vector3.INF and kampfort.has_method("fliegt") and kampfort.fliegt(on) and on.has_method("treffpunkt_fern"):
+		var q: Vector3 = on.treffpunkt_fern(on.position - dir * 3.0 + Vector3.UP * (on.head().y - on.position.y))
+		if q != Vector3.INF:
+			return q
+	var hub: float = float(on.flughub_welt()) if on.has_method("flughub_welt") else 0.0
+	return on.position + Vector3.UP * ((on.head().y - on.position.y) * 0.55 + hub) - dir * _girth(on)
 
 
 ## 1222: der gekaufte Rauch aus R7 (Stylized VFX v2.0, smoke_poof; LISTE-EFFEKTE Krogg „R7“, 1036 im Film „Geblendet“), nur im Bau
