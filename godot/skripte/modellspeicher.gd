@@ -47,18 +47,17 @@ static func lade_neu(p: String, spuren_kuerzen := true) -> Node3D:
 	Messung.teil("Vorlauf")   # 2086
 	Vorlader.notiere(p)
 	var doc := GLTFDocument.new()
-	var st := Vorlader.nimm(p)   # Samuel: nebenher schon gelesen, während das Hauptmenü stand (vorlader.gd)
-	if st == null:
-		var roh := Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p)
-		Messung.teil("Lesen")
-		BildTeiler.anmelden()   # 2086 (c): gleiche Bilder (Haar, Auge, Stoff, Haut) einmal entpacken, geteilt
-		st = GLTFState.new()
-		BildTeiler.an = OS.get_environment("BILDTEILER") != "0"
-		var ok := doc.append_from_buffer(roh, "", st)
-		BildTeiler.an = false
-		if ok != OK:
-			push_error("glTF %s nicht lesbar" % p)
-			return null
+	var roh := Vorlader.roh(p)   # Samuel: nebenher schon gelesen, während das Hauptmenü stand; 14.12.: nur die Bytes (vorlader.gd)
+	if roh.is_empty(): roh = Gebiet.entschluessele(FileAccess.get_file_as_bytes(p), p)
+	Messung.teil("Lesen")
+	BildTeiler.anmelden()   # 2086 (c): gleiche Bilder (Haar, Auge, Stoff, Haut) einmal entpacken, geteilt
+	var st := GLTFState.new()
+	BildTeiler.an = OS.get_environment("BILDTEILER") != "0"
+	var ok := doc.append_from_buffer(roh, "", st)
+	BildTeiler.an = false
+	if ok != OK:
+		push_error("glTF %s nicht lesbar" % p)
+		return null
 	if OS.get_environment("BILDTEILER") != "0": BildTeiler.teile(st)
 	Messung.teil("glTF lesen")
 	gebaut += 1

@@ -295,9 +295,8 @@ func zeichnen(sr: Rect2) -> void:
 			continue
 		var mk: Array = gl[id].get("m", [])
 		var h := String(gl[id].get("h", ""))
-		if wer != null and wer.id == id:
-			mk = _plan_marken(wer)
-			h = haltung
+		if wer != null and wer.id == id:     # Chef 15.12., 09:45 („1 Nur unten“): wer plant, sieht seine Kerben nur unten im Kerbholz
+			continue
 		var folge := 0     # frische Schnitte dieses Bilds an dieser Figur, nacheinander
 		var punkte := PackedVector2Array()
 		for i in mk.size():
@@ -604,20 +603,11 @@ func _menue(sr: Rect2, f) -> void:
 		c.y = clampf(c.y, oben, unten)
 		var zahl := (zurueck + (_loesen_kerben(f) if zurueck > 0 else 0)) if art == ZURUECK \
 				else (mini(nach, rest) if art == NACH else (rest - mini(nach, rest) if art == haltung else 0))
-		# Fund Kampf lesbar: am Zeichen „zurück“ sind freie Felder hohl, was eine Kerbe kostet (Lösen, Feld ohne Frei) gefüllt
-		var hohl := mini(zurueck, int(f.gl.get("frei", 0))) if art == ZURUECK else 0
 		var an := zahl > 0
 		ui.overlay.draw_circle(c, 24 * dp, Color(0, 0, 0, 0.82))
 		ui.overlay.draw_arc(c, 24 * dp, 0, TAU, 48, ZEICHEN if an else RAND, (2.0 if an else 1.2) * dp, true)
 		_zeichen(art, c - Vector2(0, 3 * dp), 9.5 * dp, ZEICHEN if an else ZEICHEN_MATT, false)
-		for q in zahl:     # je Kerbe eine kleine goldene Kerbe unter dem Zeichen
-			var pc := c + Vector2((q - (zahl - 1) * 0.5) * 8 * dp, 15 * dp)
-			var kf := _form(pc, false, 0.6, dp)
-			if q >= zahl - hohl:
-				_seiten(ui.overlay, kf, ZEICHEN_MATT, 1.1 * dp, dp)
-				continue
-			ui.overlay.draw_colored_polygon(kf, SCHNITT)
-			_seiten(ui.overlay, kf, ZEICHEN, 1.1 * dp, dp)
+		# Chef 15.12., 09:45 („1 Nur unten“): keine kleinen Kerben mehr unter dem Zeichen; gewählt zeigt der helle Ring, die Kerben unten
 		symbol_rects[art] = Rect2(c - Vector2(26, 26) * dp, Vector2(52, 52) * dp)
 		_name_am_zeichen(art, c, an)
 
@@ -782,14 +772,7 @@ func planzeilen() -> Array:
 		return [[text("warnung"), ZEICHEN]] if not (vs.r.get("nachsetzen", []) as Array).is_empty() and text("warnung") != "" else []
 	if vs.steht():     # (6) die stehende Vorschau: Zeilen aus der gemeinsamen Rechnung
 		var r: Dictionary = vs.r
-		var tat_v := "schuss" if gk.aktion_fern(f) == Kerbe.WAFFE else "schlag"
-		var teile_v := []
-		for e: Array in [["loesen", r["loesen"]], ["weg", r["weg_kerben"]], [tat_v, r["tun"]], ["vertiefen", r["vertiefen"]], [String(r["haltung"]), r["halt"]]]:
-			if int(e[1]) > 0 and text("name." + String(e[0])) != "":
-				teile_v.append("%s %d" % [text("name." + String(e[0])), int(e[1])])
-		var aus_v := []
-		if text("plan.trenner") != "" and not teile_v.is_empty():
-			aus_v.append([text("plan.trenner").join(teile_v), ZEICHEN])
+		var aus_v := []     # Chef 15.12., 09:45 („1 Nur unten“): die Kerben stehen nur in der Leiste, keine Zeile „Lösen 1 · …“ mehr
 		if not (r.get("nachsetzen", []) as Array).is_empty() and text("warnung") != "":
 			aus_v.append([text("warnung"), ZEICHEN])
 		return aus_v
@@ -797,17 +780,8 @@ func planzeilen() -> Array:
 	var nahe: Array = gk.gegner().filter(func(g: Variant) -> bool: return g.standing() and gk.ab(g, f) == Kerbe.NAH)
 	var loesen := 1 if zurueck > 0 and not nahe.is_empty() and n >= Kerbe._i("loesen") else 0
 	var zk := maxi(0, zurueck_kerben(f) - loesen * Kerbe._i("loesen"))     # zurueck_kerben zählt das Lösen mit (Raum und Flucht 0e781c1)
-	var tun := 0     # Chef 14.12., 18:26 (Kerbholz): ohne Vorschau gilt, was „Zug beenden“ täte, kein Tun; die Zeile sagt dasselbe wie die Leiste
-	var nl := mini(mini(nach, _rest(f)), maxi(0, n - loesen - zk - tun))
 	var h: String = haltung if gewaehlt else gk.vorschlag_haltung(f)
-	var teile := []
-	var tat := "schuss" if gk.aktion_fern(f) == Kerbe.WAFFE else "schlag"     # der Tipp auf den Gegner spielt die Waffe: Bogen schießt
-	for e: Array in [["loesen", loesen * Kerbe._i("loesen")], ["weg", zk], [tat, tun], ["vertiefen", nl], [h, maxi(0, n - loesen - zk - tun - nl)]]:
-		if int(e[1]) > 0 and text("name." + String(e[0])) != "":
-			teile.append("%s %d" % [text("name." + String(e[0])), int(e[1])])
-	var out := []
-	if text("plan.trenner") != "" and not teile.is_empty():
-		out.append([text("plan.trenner").join(teile), ZEICHEN])
+	var out := []     # Chef 15.12., 09:45 („1 Nur unten“): keine Zeile „Lösen 1 · …“, die Leiste zeigt die Kerben
 	if zurueck > 0 and zk == 0 and text("zurueck_frei") != "":
 		out.append([text("zurueck_frei"), ZEICHEN_MATT])
 	if loesen > 0 and h != Kerbe.WEHR and nahe.any(func(g: Variant) -> bool: return String(g.gl.get("tempo", "")) == "schnell"):

@@ -57,7 +57,20 @@ Chef 11.12., 10:57: „Deckung, dann treffe ich den Gegner auch nicht, weil dann
 - C. Frage: „Wirkt Deckung auch gegen Zauber?“ Rat: „nur gegen Geschosszauber wie Feuerpfeile, nicht gegen Flächen- oder Geistzauber“. Es gilt der Rat.
 - D. Frage: „Schützt Deckung gegen Flieger wie Fledermäuse?“ Es gilt: nein, sie schützt nicht.
 
-Noch nicht gebaut (Plan 2.3 (7) Teil A). Offen in `offen.md` A 11: ab welcher Höhe Deckung „voll“ ist und was ein Flieger ist.
+**Entschieden, Chef 15.12.:**
+
+- 07:25, Antwort „Nummer 1 ja“ auf Frage 47 von Sokrates („Kommen Flieger wie die Fledermaus über alles bis Hüfthöhe hinweg, während hohe Felsen und Wände sie aufhalten?“; Anlass Chef 06:50: „Weil wie soll die Fledermaus mich denn angreifen, wenn ich hinter einem Stein stehe?“). Es gilt: Flieger kommen über alles bis Hüfthöhe hinweg, hohe Hindernisse halten sie auf.
+- 07:23: „dann interessiert mich tendenziell die Trefferchance mehr“; 07:24: „Ja, das mit dem Deckungszeichen macht Sinn.“ Es gilt: Vor dem Angriff zeigt das Ziel die Trefferchance mit Deckung eingerechnet; senkt Deckung sie, steht ein Deckungszeichen daneben. Nach dem Wurf steht nur der Ausgang, ohne Zahl (07:22: „Deckung 0% bedeutet ja, dass es keine Deckung gibt“).
+
+- 09:28: „Ja, ich wähle Nummer 3, die Mauer.“ Das Deckungszeichen ist ein Mauerstück.
+- 42 D („schützt nicht“ gegen Flieger) gilt damit für Hindernisse unter Hüfthöhe; höhere geben auch gegen Flieger Deckung und sperren ihnen den Weg (Sokrates 15.12., 09:28, aus Frage 47). „Über alles hinweg“ schließt das Hinüberfliegen ein.
+
+- 15:11, Antwort auf Frage 71 von Sokrates („Soll man in der hinteren Reihe hinter einem Vordermann extra geschützt sein?“ A: „Nein. Es zählt nur, wer oder was wirklich auf der Schusslinie steht, und das rechnet die Ebene schon.“): „71a. Ja, nicht extra geschützt, man ist halt geschützt, wenn man Deckung hat, aber das war's auch.“ Es gilt: keine Reihen-Deckung; es zählt nur, was auf der Linie steht. (Die alte Reihen-Deckung `mars.gd` `_row_mode` ruft der Kerbenkampf schon nicht mehr auf.)
+- Kleinste sichtbare Fläche (`werte.json` `groesse.flaeche_min` 0,05 m²): bleibt als reine Rechengrenze ohne Spielbedeutung (Sokrates 15.12., 15:05, kein Chefwort).
+- Schussweiten 18, 10, 6 und 4 m: siehe `2188-regelseite.md` Abschnitt 3.
+- 15:12, Antwort auf Frage 72 („Kommt das Verstecken hinter Hindernissen jetzt in (7) oder als eigener Schritt danach?“): „Nur dann 72a.“ Verstecken wird ein eigener Schritt (Plan 2.3 (7a)); die Regel dazu ist offen (`offen.md` A 11).
+
+Stand des Baus: Plan 2.3 (7). „Voll“ ist Deckung im Bau, wenn das Hindernis mindestens so hoch ist wie das Ziel (keine neue Zahl); „Hüfte“ ist die halbe Höhe des Angreifers (Sokrates 15.12., 07:10, ohne eigenes Chefwort).
 
 ## 12. Kampfmeldungen nach F10 (Plan 4.4.3)
 

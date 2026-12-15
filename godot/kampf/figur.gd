@@ -453,6 +453,8 @@ const KAMPF_SCHLEIFEN := ["Kampfstehen", "Pro_Sword_Idle", "SS_IdleCombat", "SS_
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 ## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
 const STURZ_BEW := "res://daten/sturz-bewegungen.bin"
+## (7) Teil B: Schussbewegungen des Kaufhelden mit Bogen (schuss_kampf.py aus Bow & Arrow), gespielt über schuss_held.gd
+const SCHUSS_BEW := "res://daten/schuss-bewegungen.bin"
 ## 438a (Chef 02.11., 14:49: beide „sind in der Lage, mit ihren Waffen beim Aufstehen sich durch das rechte Bein zu stechen“; die
 ## Korrektur zur Laufzeit von damals sprang bis 13 cm in einem Bild): je Sturzbewegung und Bild eine kleine Drehung für Oberarm,
 ## Unterarm und Hand beider Seiten, vorab gerechnet und geglättet (tests/sturz_rechnen_438a.gd), hier beim Laden in die Bewegung
@@ -511,7 +513,7 @@ func _kaufheld() -> Node3D:
 	if anim == null or sk == null:
 		return m
 	if kampf_bew.is_empty():
-		for datei: String in [KAMPF_BEW, STURZ_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py)
+		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss
 			if not FileAccess.file_exists(datei):
 				continue
 			var sc := Gebiet.lade_glb(datei)
@@ -1550,6 +1552,7 @@ func _versatz_frei(grund: String, lang: float, t0: float) -> float:
 # daneben (Hals 52° bei Ziel 35°). In Ruhe darum jedes Bild neu.
 func _process(_dt: float) -> void:
 	_shake()
+	_flughub()
 	if not paws.is_empty():
 		_paw_shadow_update()
 	_schritt_sync(_dt)
@@ -1749,6 +1752,24 @@ func _ruhebewegung() -> void:
 			klang.effekt("idle_wolf", pegel, 1.0, int(RUHE_LAUT[wahl][0]))
 
 
+var hub_off := Vector3.ZERO     # (7) Teil A: so weit ist das Modell eines Fliegers über einem niedrigen Hindernis angehoben
+
+
+## (7) Teil A (Chef 15.12., 07:25): der Flieger steigt über dem niedrigen Hindernis, damit er nicht darin steckt (ebene.gd flughub)
+func _flughub() -> void:
+	if model == null or kampfort == null or not kampfort.has_method("flughub"):
+		return
+	var off: Vector3 = global_transform.basis.inverse() * Vector3(0.0, float(kampfort.flughub(self)), 0.0)
+	if not off.is_equal_approx(hub_off):
+		model.position += off - hub_off
+		hub_off = off
+
+
+## so hoch in m ist das Modell gerade über einem niedrigen Hindernis angehoben (für Zielpunkte im Bild)
+func flughub_welt() -> float:
+	return (global_transform.basis * hub_off).y
+
+
 ## 249 (wie im alten MARS): der Getroffene zittert seitlich am Schirm, 4 dp, in 450 ms abklingend.
 func _shake() -> void:
 	var sway := _taumel()
@@ -1763,7 +1784,7 @@ func _shake() -> void:
 	taumel_off = inv * Vector3(sway, 0, 0)
 	if h <= 0.0:
 		hurt_at = -1.0
-		model.position = model_rest + taumel_off + stoss_off
+		model.position = model_rest + taumel_off + stoss_off + hub_off
 		return
 	# B302-Ü31 (aufschlag_2024: Kopf bewegt +0,13 s nach dem Aufschlag): das Zittern beginnt beim Treffer (Stelle ab hurt_at) und
 	# schlägt zuerst vom Angreifer weg; vorher lief es nach der Uhr, und begann es zum Angreifer hin, nahm 2071 die erste Halbwelle weg
@@ -1779,7 +1800,7 @@ func _shake() -> void:
 				v = -v
 			if v.dot(d) > 0.0:
 				v -= d * v.dot(d)
-	model.position = model_rest + inv * (v + Vector3(sway, 0, 0)) + stoss_off
+	model.position = model_rest + inv * (v + Vector3(sway, 0, 0)) + stoss_off + hub_off
 
 
 ## 1036 (alt BattleScreen: „stunned: the body sways, dazed“, sin(t / 380 ms) · 3,5 dp): wer betäubt ist, schwankt seitlich, weich
@@ -3864,8 +3885,35 @@ func hand_welt(knochen: String):
 
 
 func _schuss_fertig() -> void:
+	if schuss != null and schuss == schuss_held:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
+		schuss = null
 	_face()
 	_idle_wenn_frei()
+
+
+## (7) Teil B (Chef 06.12., 19:28: Schuss für Held und Söldner): Held und Gefährten auf dem Kaufkörper mit einem Bogen in der Hand
+## schießen mit der gekauften Bewegung (schuss_held.gd, daten/schuss-bewegungen.bin). Setzt dafür [schuss] für diesen einen Angriff,
+## strike() und der Pfeil (kampf_ui.gd) gehen dann denselben Weg wie beim Späher. Armbrust nicht (Auftrag, Klärung 7). Nur Bild.
+var schuss_held: Node = null
+func _schuss_waehlen(spell: bool, ranged: bool) -> void:
+	if fighter.monster != null:
+		return
+	if schuss != null and schuss == schuss_held:
+		schuss = null
+	if spell or not ranged or not kauf or anim == null:
+		return
+	var w: Variant = _in_hand()
+	if w == null or not String(w.id).contains("bow") or String(w.id).contains("crossbow"):
+		return
+	if schuss_held == null:
+		var sh: Node = preload("res://kampf/schuss_held.gd").new()
+		sh.name = "SchussHeld"
+		if not sh.einrichten(self, anim):
+			sh.free()
+			return
+		add_child(sh)
+		schuss_held = sh
+	schuss = schuss_held
 
 func spell_oder_fern(e: Dictionary) -> bool:
 	return e.spell != null or fighter.ranged()
@@ -3886,6 +3934,7 @@ func strike(other, e: Dictionary) -> int:
 	angriff_ziel = other     # 1589.4: wen er angreift (wege_15894: geradewegs heran)
 	var spell: bool = e.spell != null
 	var ranged: bool = fighter.ranged()
+	_schuss_waehlen(spell, ranged)
 	netz_los_ms = -1
 	wurf_los_ms = -1
 	# 494 (Zu 494, kein Chefentscheid): die Spinne zählt in MARS als Fernkämpfer (Netz aus der hinteren Reihe), sie beißt aber wie im
@@ -4506,6 +4555,7 @@ var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
+	var tief_wahl: Array = []     # Rudolf: [Weite, Aufschlag, Versatz] der tiefen Klinge (ebene.gd vorstoss „tief“)
 	if fighter.monster == null:
 		if _ss():
 			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
@@ -4517,12 +4567,22 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		# Das Bild würfelt nur unter diesen; reicht der eigene Hieb nicht (ohne Schild), ein Schwerthieb des Satzes, der reicht
 		var nd: Dictionary = vor_ebene.get("niedrig", {})
 		var reicht: Array = (nd.get("reicht", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
+		# Rudolf (Chef 15.12., 06:32: „die Berechnung, ob es Treffer gibt oder nicht, erfolgt in der Ebene. Und die Visualisierung ist
+		# ja nur die Umsetzung“): gegen jedes Ziel nennt die Ebene die Hiebe, die beim Treffer an seinen Körper kommen („reicht“), und
+		# die, die es mit ihrer tiefsten Klinge schaffen („tief“: Weite, Aufschlag, Versatz). Das Bild wählt beim Treffer nur darunter,
+		# wie Theo gegen niedrige Ziele; nennt die Ebene keinen, bleibt die Wahl wie bisher
+		if reicht.is_empty():
+			var td: Dictionary = {} if daneben else vor_ebene.get("tief", {})
+			reicht = ((vor_ebene.get("reicht", []) as Array) + td.keys()).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
 		if not reicht.is_empty() and not nm in reicht:
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
 			var aus: Array = eigene if not eigene.is_empty() else reicht
 			nm = String(aus[randi() % aus.size()])
 		if (nd.get("t", {}) as Dictionary).has(nm):
 			auf = float(nd["t"][nm])
+		elif not daneben and (vor_ebene.get("tief", {}) as Dictionary).has(nm) and not nm in (vor_ebene.get("reicht", []) as Array):
+			tief_wahl = vor_ebene["tief"][nm]
+			auf = float(tief_wahl[1])
 	elif _zweibeiner() and hieb.size() >= 3:
 		var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
 		nm = "Prankenhieb" if pr else "Hieb"
@@ -4555,6 +4615,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# den Schritt ([Treffer, daneben] in m in Blickrichtung); das Bild liest es nur
 	var vor := Vector3.ZERO
 	var weiten: Array = vor_ebene.get(nm, vor_ebene.get("*", []))
+	if not tief_wahl.is_empty() and weiten.size() >= 2:
+		weiten = [float(tief_wahl[0]), weiten[1]]
 	# 438a (Chef 11.12., 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“): nennt die Ebene zu diesem Angriff
 	# die Abwehr des Ziels ([beim Treffer, daneben], ebene.gd vorstoss „wehr“), merkt sie sich der Angreifer; kampfort.gd lässt das
 	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
@@ -4575,6 +4637,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
 		# 438a: seitlicher Versatz des Vorstoßes beim Treffer, wie die Ebene ihn rechnet (ebene.gd vorstoss „seit“)
 		var sv: Dictionary = vor_ebene.get("seit", {})
+		if not tief_wahl.is_empty():
+			sv = {nm: tief_wahl[2]}
 		if daneben and fehl_art == "daneben" and ebene_wehr.size() >= 3 and String(ebene_wehr[2]) == "daneben":
 			sv = vor_ebene.get("frei_seit", {})     # daneben: seitlich am Ziel vorbei
 		if (not daneben or fehl_art == "daneben") and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
@@ -6437,7 +6501,7 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 		abwehr(after_ms, art)
 	await get_tree().create_timer(after_ms / 1000.0).timeout
 	if hurt_at < 0.0:
-		model_rest = model.position - taumel_off     # 1036: ohne das Schwanken des Betäubten
+		model_rest = model.position - taumel_off - hub_off     # 1036: ohne das Schwanken des Betäubten
 	# 249: wie im alten MARS nur Zittern und Blut; das orange Aufleuchten wirkte als greller Scherenschnitt (Prüfer 26.10.)
 	hurt_at = kampfort.clock_ms
 	zittern_von = von
@@ -7473,6 +7537,58 @@ func rise() -> int:
 		return 0
 	_play("Aufstehen" if anim and anim.has_animation("Aufstehen") else "Stehen", 0.2)
 	return 0
+
+
+## Samuel 14.12. (Chef 19:30: „Unter Kotlin hatten wir eine Trinkbewegung von allen Tränken“; 22:09: Flasche an den Mund, mit dem
+## Arm mit): wer im Kampf einen Trank trinkt, trinkt sichtbar mit der gekauften Bewegung Drink (Ruhe_Trinken, rechte Hand), die
+## Flasche fest in der Hand (feuerhaende.gd trinken_hand); die Waffe der rechten Hand hängt derweil an der linken Hüfte (feste Faust
+## aus), danach zurück. Gibt zurück, wie lange es dauert (ms), damit der nächste Schritt wartet; 0 ohne die Bewegung.
+var trinkhaende: Feuerhaende = null
+
+func trinke(item: String) -> int:
+	if down or liegt_lage != "" or model == null or anim == null or not anim.has_animation("Ruhe_Trinken"): return 0
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null or sk.find_bone("hand_r") < 0 or sk.find_bone("pelvis") < 0: return 0
+	if trinkhaende == null or not is_instance_valid(trinkhaende):
+		trinkhaende = Feuerhaende.new()
+		trinkhaende.name = "Trinkhaende"
+		trinkhaende.koerper = self
+		trinkhaende.gefaess = "flasche"
+		sk.add_child(trinkhaende)
+	trinkhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(item, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
+	if trinkhaende.becher: trinkhaende.becher.queue_free(); trinkhaende.becher = null   # neue Farbe
+	trinkhaende.zug_t = 0.0
+	trinkhaende.guertel = null
+	trinkhaende._guertel_von = Transform3D()
+	var ff := sk.get_node_or_null("FesteFaust") as SkeletonModifier3D
+	var waffe: Node3D = null
+	var lok := Transform3D()
+	var main := _waffe_id()
+	if main != "" and _waffenhand() != "L":
+		for at in sk.find_children("*", "BoneAttachment3D", true, false):
+			if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
+				waffe = at.get_child(0) as Node3D
+	if waffe:
+		if ff: ff.active = false
+		lok = waffe.transform
+		var g := waffe.global_transform
+		waffe.top_level = true
+		waffe.global_transform = g
+		trinkhaende.guertel = waffe
+	trinkhaende.pose = "trinken_hand"
+	var tp := Feuerhaende.tz("tempo", 1.0)
+	_play("Ruhe_Trinken", 0.2)
+	if anim.current_animation == "Ruhe_Trinken": anim.speed_scale = tp
+	var dauer := Feuerhaende.tz("dauer_s", 3.0) / tp
+	var h := trinkhaende
+	get_tree().create_timer(dauer).timeout.connect(func() -> void:
+		if is_instance_valid(h): h.pose = ""; h.guertel = null
+		if is_instance_valid(waffe):
+			waffe.top_level = false
+			waffe.transform = lok
+		if is_instance_valid(ff): ff.active = true
+		_idle())
+	return int(dauer * 1000.0)
 
 
 func howl() -> void:

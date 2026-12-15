@@ -85,7 +85,7 @@ Zeilen in `mars.gd` (M) und `kerbe.gd` (K) nach Stand 0465508. GLUT = `DESIGN-GL
 | 57 | Held fällt: verloren; Gefährte: bewusstlos | M 2578–2584 | derselbe Code | 72 | kerbe_930 | a |
 | 58 | Autopilot: nie gegen Bosse, nie unter einem Drittel Leben; Kraft schöpfen in Not; kein Feuer gegen Wölfe | M 1205–1211, 1071, 1078 | M 1205, K 713–731 | 705a B; Chef 08.12., 17:1x | autopilot-Tests | a |
 | 59 | Autopilot: starke Ansage sperrt; Gefährten heilen, Flächenzauber, Zauber nur wenn stärker als die Waffe, Mana-Rücklage | M 1213, 1064–1101 | Vorschlag nach GLUT 7.1 (K 707) | R1 (Chef 08.12., 16:24); GLUT 7.6 „Held Auto spielt mit dem Vorschlag“ | kerbe_rechnung_930 | d |
-| 60 | „Schnell ›“: leichter Kampf in einem Zug, Schaden nach Stufenabstand | M 1433–1466, 834 | gesperrt (`kampfort.gd` 288 `or mars.kerbe`); `schnell_78510` 57 schreibt die Sperre fest (cba1b3d „Kerben an (Chef 08.12.)“), ein Wort des Chefs dazu liegt mir nicht vor | 259, 785.10 | schnell_78510 | c (Frage 6) |
+| 60 | „Schnell ›“: leichter Kampf in einem Zug, Schaden nach Stufenabstand | M 1433–1466, 834 | wieder an (Chef 15.12., 11:17 „57, ja, unbedingt“): zu Beginn „Kämpfen/Schnell“, im Kampf „Schnell ›“; `mars.quick` beginnt mit `kerbe.gd` `beginnen` und spielt den Vorschlag (`act`), Schaden über `_hurt` mit `quick_harm`; vorher seit cba1b3d gesperrt | 259, 785.10 | schnell_78510 | a |
 
 ## Gegner
 
@@ -168,7 +168,7 @@ Lauf am Rechner (Kerben an): `tools/t logik` 215 gut, 1 rot (`punkte_2147`, beka
 
 ## Stand der c-Regeln (08.12., 23:25)
 
-Wort des Chefs im Chat, 08.12., 22:50: „1A 2A 3A 4A 5 Rat“. Frage 6 ist unbeantwortet.
+Wort des Chefs im Chat, 08.12., 22:50: „1A 2A 3A 4A 5 Rat“. Frage 6 beantwortet 15.12., 11:17: „Ich wüsste keinen Grund, warum der Schnellkampf mit Kerben nicht gehen sollte … 57, ja, unbedingt.“ (Regel 60 jetzt a).
 
 | Frage | Wort | Regeln | Commit | Stand |
 |---|---|---|---|---|

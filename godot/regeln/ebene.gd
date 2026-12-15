@@ -158,7 +158,7 @@ func umkreis(f: Figur) -> float:
 func sperren(f: Figur, ohne := [], mit_figuren := true) -> Array:
 	var aus := []
 	for h: Dictionary in hindernisse:
-		if bool(h.get("weg", true)):
+		if bool(h.get("weg", true)) and not _ueberfliegt(f, h):
 			aus.append(h)
 	if mit_figuren:
 		for x: Figur in figuren:
@@ -369,7 +369,7 @@ func frei_fuer(f: Figur, k: Array, ohne := []) -> bool:
 		if Arena.kapsel_abstand(k, kapsel(x)) < -GLEICH:
 			return false
 	for h: Dictionary in hindernisse:
-		if bool(h.get("weg", true)) and _hindernis_abstand(k, h) < -GLEICH:
+		if bool(h.get("weg", true)) and not _ueberfliegt(f, h) and _hindernis_abstand(k, h) < -GLEICH:
 			return false
 	return true
 
@@ -925,7 +925,7 @@ func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 				out["blick"] = b0 + deg_to_rad(g)
 				break
 		wehr_nr[t.id] = nr0 + 1
-	for k: String in ["wehr", "frei", "niedrig"]:
+	for k: String in ["wehr", "frei", "niedrig", "reicht", "tief"]:
 		if v.has(k):
 			out[k] = v[k]
 	return out
@@ -1009,6 +1009,12 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	var nied: bool = oben_t <= float((V.get("hieb", {}) as Dictionary).get("niedrig_m", -INF))
 	var nied_reicht := []
 	var nied_t := {}
+	# Rudolf (Chef 15.12., 06:32: „die Berechnung, ob es Treffer gibt oder nicht, erfolgt in der Ebene. Und die Visualisierung ist ja
+	# nur die Umsetzung“): gegen jedes Ziel nennt die Ebene dem Bild, welche Bewegungen beim Treffer an seinen Körper kommen („reicht“),
+	# und für Hiebe, die das nur mit dem Bild ihrer tiefsten Klinge schaffen, Weite, Aufschlag und Versatz („tief“: [Weite, t, seit]).
+	# Reine Zusatzausgabe: Würfel, Weiten und alle anderen Angaben bleiben, wie sie sind; das Bild wählt nur unter diesen Hieben
+	var alle_reicht := []
+	var tief_alt := {}
 	for hn: String in angriffe:
 		var a: Dictionary = angriffe[hn]
 		if nied and a.has("tief") and not bool(a.get("biss", false)):
@@ -1068,6 +1074,16 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 			gewaehlt.append(name)
 			if not daneben and nied_t.has(hn) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
 				nied_reicht.append(hn)
+			if not daneben and hn != "*":
+				if float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
+					alle_reicht.append(hn)
+				elif not nied and not biss and (angriffe[hn] as Dictionary).has("tief"):
+					var at: Dictionary = {"biss": false, "spitze": angriffe[hn]["tief"]["spitze"], "leib": angriffe[hn]["tief"].get("leib", [])}
+					for sm: float in [0.0] + ([] if am_platz else (V.get("seit_m", []) as Array)):
+						var e6 := _stoss(f, fb, at, false, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, sm)
+						if float(e6[1]) <= -float(R["tief"]) + fein + GLEICH:
+							tief_alt[hn] = [snappedf(maxf(float(e6[0]), 0.0), 0.01), float(angriffe[hn]["tief"]["t"]), Vector2.from_angle(fb).orthogonal() * sm]
+							break
 		gewaehlt.append(art_ab)
 		out[hn] = paar
 		if am_platz and hn != "*" and float(_stoss(f, fb, a, biss, R, lagen[String(gewaehlt[0])][0], lagen[String(gewaehlt[0])][1], t, kt, tb, false, max_m, fein)[1]) > -float(R["tief"]) + fein + GLEICH:
@@ -1098,6 +1114,10 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		out["seit"] = seit
 	if not nied_t.is_empty() and not out.is_empty():
 		out["niedrig"] = {"reicht": nied_reicht, "t": nied_t}
+	if not out.is_empty():
+		out["reicht"] = alle_reicht
+		if not tief_alt.is_empty():
+			out["tief"] = tief_alt
 	if not frei_seit.is_empty():
 		out["frei_seit"] = frei_seit
 	return out
@@ -1827,12 +1847,123 @@ func sichtflaeche(f: Figur, t: Figur) -> float:
 	var breite := 2.0 * float(k[2]) + absf(((k[1] as Vector2) - (k[0] as Vector2)).dot(quer))
 	var hoch := t.hoehe_ziel if t.hoehe_ziel > 0.0 else t.hoehe
 	var verdeckt := 0.0
+	var ueber := _ueber(f, t)
 	for h: Dictionary in hindernisse:
-		if not bool(h.get("deckung", false)):
+		if not bool(h.get("deckung", false)) or float(h.get("hoehe", 0.0)) < ueber:
 			continue
-		if Weg.abstand(f.p, t.p, h) <= GLEICH if h.has("vieleck") else Arena.strecke_strecke(f.p, t.p, h["p"], h["p"]) <= float(h["r"]):
+		if _auf_linie(f.p, t.p, h):
 			verdeckt = maxf(verdeckt, float(h.get("hoehe", 0.0)))
 	return breite * maxf(hoch - verdeckt, 0.0)
+
+
+## (7) Teil A (Chef 15.12., 07:25, Frage 47: Flieger kommen „über alles bis Hüfthöhe hinweg“, Hohes hält sie auf): [f] fliegt und
+## [h] ist niedriger als die Hüfte (halbe Höhe eines Menschen, hoehe_volk): es sperrt ihm weder Weg noch Platz
+func _ueberfliegt(f: Figur, h: Dictionary) -> bool:
+	return fliegt(f) and float(h.get("hoehe", 2.0)) < 0.5 * float(W()["hoehe_volk"]["Mensch"])
+
+
+## für das Bild: um wie viel m der Flieger [id] am Punkt [p] der Ebene steigt, damit er über dem Hindernis fliegt wie sonst über dem
+## Boden: über dem Hindernis dessen Höhe, davor und dahinter auf der Breite seines Umkreises ansteigend
+func flughub(id: String, p: Vector2) -> float:
+	var f := finde(id)
+	if not fliegt(f):
+		return 0.0
+	var rampe := umkreis(f)
+	var hub := 0.0
+	for h: Dictionary in hindernisse:
+		if _ueberfliegt(f, h):
+			var d: float = Weg.abstand(p, p, h) if h.has("vieleck") else maxf(p.distance_to(h["p"]) - float(h["r"]), 0.0)
+			hub = maxf(hub, float(h.get("hoehe", 2.0)) * clampf(1.0 - d / maxf(rampe, GLEICH), 0.0, 1.0))
+	return hub
+
+
+## (7) Teil A: bis zu welcher Höhe ein Hindernis den Angriff von [f] auf [t] nicht stört. Flieger kommen über alles bis Hüfthöhe
+## hinweg, Hohes hält sie auf (Chef 15.12., 07:25, Frage 47; Hüfte = halbe Höhe eines Menschen, hoehe_volk). Wer im Nahkampf
+## heranreicht, schlägt über alles hinweg, was niedriger ist als seine Hüfte (Chef 14.12., 22:13, 42 B; Hüfte = halbe Höhe des
+## Angreifers, Sokrates 15.12., 07:10). Sonst 0: jedes Hindernis mit Deckung zählt
+func _ueber(f: Figur, t: Figur) -> float:
+	if fliegt(f):
+		return 0.5 * float(W()["hoehe_volk"]["Mensch"])
+	var a := bester(f)
+	if a.is_empty():
+		return 0.0
+	var b := f.blick
+	f.blick = (t.p - f.p).angle()
+	var heran := trifft(f, a, t)
+	f.blick = b
+	return 0.5 * (f.hoehe_ziel if f.hoehe_ziel > 0.0 else f.hoehe) if heran else 0.0
+
+
+func _auf_linie(a: Vector2, b: Vector2, h: Dictionary) -> bool:
+	return Weg.abstand(a, b, h) <= GLEICH if h.has("vieleck") else Arena.strecke_strecke(a, b, h["p"], h["p"]) <= float(h["r"])
+
+
+## (7) Teil A (Chef 14.12., 22:13, 42 D „nein, schützt nicht“; Frage: „Schützt Deckung gegen Flieger wie Fledermäuse?“): die Arten in
+## werte.json arena.flieger kommen von oben
+func fliegt(f: Figur) -> bool:
+	return f != null and f.modell in (W().get("flieger", []) as Array)
+
+
+## (7) Teil A (Chef 11.12., 10:57: „Deckung, dann treffe ich den Gegner auch nicht, weil dann schlage ich ja die Deckung“; 14.12.,
+## 07:28: „Hängt von der Höhe der Deckung ab, ob sie vollen Schutz bietet oder nicht“; 14.12., 22:13, 42 A: volle Deckung schützt
+## ganz): die Deckung von [ziel] gegen einen Angriff von [x]. {} ohne Deckung; sonst voll (das Hindernis ist mindestens so hoch wie
+## das Ziel: kein Treffer möglich), punkte (so viele Prozentpunkte nimmt die Deckung der Trefferchance, aus der Größe beim Treffen,
+## arena.groesse), p (wo die Linie vom Angreifer die Deckung erreicht, Ebene), hoehe (m), name
+func deckung(x: RefCounted, ziel: RefCounted) -> Dictionary:
+	_faden_schutz.lock()
+	var erg := _deckung_in(x, ziel)
+	_faden_schutz.unlock()
+	return erg
+
+
+func _deckung_in(x: RefCounted, ziel: RefCounted) -> Dictionary:
+	if x == null or ziel == null or hindernisse.is_empty():
+		return {}
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	if f == null or t == null:
+		return {}
+	var bestes := {}
+	var ueber := _ueber(f, t)
+	for h: Dictionary in hindernisse:
+		if bool(h.get("deckung", false)) and float(h.get("hoehe", 0.0)) >= ueber and _auf_linie(f.p, t.p, h) and float(h.get("hoehe", 0.0)) > float(bestes.get("hoehe", 0.0)):
+			bestes = h
+	if bestes.is_empty():
+		return {}
+	var hoch := t.hoehe_ziel if t.hoehe_ziel > 0.0 else t.hoehe
+	var frei := sichtflaeche_frei(f, t)
+	var sicht := sichtflaeche(f, t)
+	var G: Dictionary = W().get("groesse", {})
+	var punkte := 0.0
+	if float(G.get("wirkung", 0.0)) != 0.0 and frei > 0.0:
+		punkte = float(G["wirkung"]) * log(frei / maxf(sicht, float(G["flaeche_min"]))) / log(2.0)
+	# wo die Linie die Deckung erreicht: in kleinen Schritten vom Angreifer zum Ziel
+	var punkt := f.p.lerp(t.p, 0.5)
+	var n := maxi(int(ceil(f.p.distance_to(t.p) / 0.05)), 1)
+	for i: int in n + 1:
+		var q := f.p.lerp(t.p, float(i) / float(n))
+		if _auf_linie(q, q, bestes):
+			punkt = q
+			break
+	return {"voll": float(bestes["hoehe"]) >= hoch - GLEICH, "punkte": maxf(punkte, 0.0), "p": punkt, "hoehe": float(bestes["hoehe"]), "name": String(bestes.get("name", ""))}
+
+
+## (7) Vorschau: [Punkte der Größe, Deckung] von [x] gegen [ziel], als stünde [x] auf [px] (INF: wo er steht); ohne Wirkung
+func treffer_lage(x: RefCounted, ziel: RefCounted, px := Vector2.INF) -> Array:
+	_faden_schutz.lock()
+	var alt: Variant = mars.arena_punkte.get(x.id, null)
+	if px != Vector2.INF:
+		mars.arena_punkte[x.id] = px
+	var erg := [_groesse_in(x, ziel), _deckung_in(x, ziel)]
+	if px != Vector2.INF:
+		if alt == null:
+			mars.arena_punkte.erase(x.id)
+		else:
+			mars.arena_punkte[x.id] = alt
+		_sync()
+	_faden_schutz.unlock()
+	return erg
 
 
 ## Prozentpunkte auf die Trefferchance von [x] gegen [ziel]: arena.groesse.wirkung je Verdopplung (Halbierung: minus) der sichtbaren
@@ -2284,6 +2415,40 @@ func durchbruch_plan(x: RefCounted, hin: Vector2, verbrauch := false) -> Diction
 	return erg
 
 
+## kann [f] den Weg [w] (Punkte nach seinem) Schritt für Schritt gehen, wie gehe() prüft (Stellung frei mit dem Blick, den gehe() setzt)?
+## Ändert nichts
+func _gangbar(f: Figur, w: PackedVector2Array) -> bool:
+	if w.is_empty():
+		return false
+	var p0 := f.p
+	var b0 := f.blick
+	var pfad := PackedVector2Array([f.p]) + w
+	var lang := 0.0
+	for i in range(1, pfad.size()):
+		lang += pfad[i - 1].distance_to(pfad[i])
+	var s := float(W()["schritt_m"])
+	var ja := true
+	var n := 0
+	while true:
+		var weit := minf(float(n + 1) * s, lang)
+		var q := _auf_pfad(pfad, weit)
+		var b := (q - f.p).angle() if q.distance_to(f.p) > GLEICH else f.blick
+		var feind := _naechster_feind(f)
+		if feind != null and (q - f.p).dot(feind.p - f.p) < 0.0:
+			b = (feind.p - q).angle()
+		if not stellung_frei(f, q, b):
+			ja = false
+			break
+		f.p = q
+		f.blick = b
+		n += 1
+		if weit >= lang - GLEICH:
+			break
+	f.p = p0
+	f.blick = b0
+	return ja
+
+
 ## die Schritte auf dem Weg [punkte] (je schritt_m, der letzte am Ziel), Blick in Wegrichtung, als „gehen“
 func _schritte_auf(punkte: PackedVector2Array, b0: float) -> Array:
 	var aus := []
@@ -2317,7 +2482,10 @@ func _flucht_plan_in(f: Figur, hin := Vector2.INF) -> Dictionary:
 		erg["flaeche"][x.id] = [sichtflaeche_frei(x, f), sichtflaeche_frei(f, x)]
 	if zum and not frei_fuer(f, kapsel_bei(f, hin, f.blick)):     # Befreien nur zu einem freien Platz (steht dort einer, kein Durchbruch)
 		return erg
-	var sim := {"fort": not weg_zum(f, hin).is_empty()} if zum else _flucht_sim(f, stand)
+	# Build 329 (Chef 15.12., 10:09 „ich kann da nicht hinter die Wölfe klicken“): die Wegsuche rechnet den Körper als Kreis um seinen
+	# Punkt, die Ebene als Kapsel, die bis 0,2 m vor dem Punkt steht (form_je_art „vorn“); am Gegner fand sie so einen Umweg, auf dem er
+	# keinen Schritt weit kam, und der Platz galt als frei. Frei ist der Weg darum nur, wenn er ihn Schritt für Schritt gehen kann
+	var sim := {"fort": _gangbar(f, weg_zum(f, hin))} if zum else _flucht_sim(f, stand)
 	if bool(sim["fort"]):
 		erg["frei"] = true
 		erg["moeglich"] = true

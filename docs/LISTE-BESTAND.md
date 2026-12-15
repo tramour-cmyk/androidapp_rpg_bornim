@@ -36,6 +36,8 @@ Namen aus `UAL1.glb` (Pro); `_Loop` weggelassen; **fett** = auch in Standard.
 
 **In Gebrauch** (W9 Garrick am Feuer, Ulrich 11.12.; Build 320.6 ✓ Chef 11.12., 18:51, Ja zu main 21:46; `UAL1.glb` Pro, CC0; Namen `held_klassen.py` BEWEGUNGEN, Folgen `daten/ruhe.json`): Crouch_Enter (Hocken_rein), Crouch_Exit (Hocken_raus); dazu die schon gebauten Crouch_Idle (Hocken), GroundSit (Bodensitz), Turn90_L/R (Drehen_L/R beim Spähen), Drink (Ruhe_Trinken), Interact (Ruhe_Greifen). Stock, Glut und Becher sind Eigenbau (`feuerhaende.gd`).
 
+**In Gebrauch** (Trinken des Helden, Samuel 14./15.12.; Build 329.1 ✓ Chef 15.12., 11:16, auf `main` bis 4ff757f0; `UAL1.glb` Pro, CC0; Name `held_klassen.py` BEWEGUNGEN): Drink (Ruhe_Trinken) jetzt auch am Helden, in Welt (`held.gd` trinke) und Kampf (`figur.gd` trinke). Flasche und Korken sind Eigenbau (`feuerhaende.gd` _flasche, Zahlen `daten/trinken.json`).
+
 ### Menschen: Quaternius Universal Animation Library 2 (UAL2, gekauft 16.11., 09:41; geprüft 1386, Spike 16.11.)
 
 | Datei (Asset-Id) | Ort | Lizenz | Format |
@@ -93,6 +95,8 @@ Release `stufe1` im Kaufrepo: `ANIMSET.SWORD.SHIELD.unitypackage` (698119529), `
 | Injured | je 7 Arten (A–G): **in die Knie gehen**, verletzt knien, verletzt stehen, **verletzt gehen**, verletzt rennen, verletzt hinsetzen, verletzt sitzen, **vom Sitzen aufstehen** |
 
 **In Gebrauch** (438a Hinfallen und Aufstehen, Theodor 11.12., `tools/blender348/v3/sturz_kampf.py`; Auftrag Chef 10.12., 22:18; auf Zweig `claude/project-thread-qed38c`, Abnahme offen): aus Sword & Shield DeathFront, DeathBack, DeathRight, DeathLeft und GetBackUpFront, GetBackUpBack, GetBackUpRight, GetBackUpLeft (im Kampf gespielt: Front, Back, Right), IdleCombat zum Angleichen.
+
+**In Gebrauch** ((7) Teil B, Schuss für Held und Gefährten mit Bogen, Quintus 14.12., `tools/blender348/v3/schuss_kampf.py`, `godot/kampf/schuss_held.gd`, `godot/regeln/schuss_held.json`; auf `main` seit 15.12., Abnahme Chef 14.12., 22:16 „43, dass das mal eine schöne Animation passt.“): aus Bow & Arrow ShootArrowAllInOne (im Kampf gespielt als „Schuss_ganz“); mit übertragen, noch nicht gespielt: DrawArrow, DrawBow, ShootArrowStart, ShootArrowEnd. Schon vorher in Gebrauch aus Bow & Arrow: WalkBow, RunFastBow (`waffengang.py`).
 
 **In Gebrauch** ((5a) Durchbruch, Befreien und Flucht, Ludwig 14.12.; abgenommen am Film, Chef 14.12., 17:08 und 17:09; `werte.json` arena.durchbruch ram_bewegung, `figur.gd` rammen, kann_rennen): aus Sword & Shield SS_ShieldAttack1 (Schildstoß als Ramme beim Durchbruch) und SS_RunForward (Held rennt bei Flucht und Befreien).
 

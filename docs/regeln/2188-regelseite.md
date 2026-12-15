@@ -65,6 +65,8 @@ Reichweite und Form je Angriffsart (VORSCHLAG; Winkel und Trefferzeitpunkt ungem
 
 Schussweite (VORSCHLAG; heute alle `null`, `werte.json` `schussweite_je`): Ein Schuss geht bis zur Schussweite, gemessen ab dem eigenen Punkt.
 
+**Es gilt (Sokrates 15.12., 15:05, nach Chef 06.12. „Ja zu 1 bis 3“, DESIGN-GEGNER 11a; so in `werte.json` `schussweite_je`):** Bogen, Armbrust, Zauber und Schamane 18 m (über die ganze Fläche), Wurf und Flaschen 10 m, Netz der Spinne 6 m, Säure der Schnecke 4 m. Die Tabelle darunter mit 15 und 5 m ist der alte Vorschlag und abgelöst.
+
 | Fernangriff | Vorschlag (m) | Herleitung |
 |---|---|---|
 | Bogen, Kurzbogen (Held, Söldner, Späher) | **15** | reicht über den ganzen Kampfort (Diagonale 12,8 m); es begrenzen nur Rand und Schussbahn |

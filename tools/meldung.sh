@@ -357,7 +357,7 @@ except Exception: pass' 2>/dev/null)
 nrn=$(printf '%b' "${text#⚠ }" | sed -nE 's/^[[:space:]]*(⚠[[:space:]]*)?\[?([A-Za-z]?[0-9]+[a-z]?(\.[0-9]+[a-z]?)*)[]:( ].*/\2/p' | sort -u | paste -sd, -)
 # Chef 09.12., 22:02 (Sokrates): ohne Nummer („Ida: …“, „Telegram: …“) steht die erste Textzeile (höchstens 60 Zeichen) an Stelle der Nummer,
 # damit reaktionen.py „👍 auf 5482“ der Meldung zuordnet; Komma und Tab gehen heraus (Komma hieße „mehrdeutig“)
-[ -n "$nrn" ] || nrn=$(printf '%b' "${text#⚠ }" | head -n 1 | tr '\t,' '  ' | cut -c1-60 | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')
+[ -n "$nrn" ] || nrn=$(printf '%b' "${text#⚠ }" | head -n 1 | tr '\t,' '  ' | PYTHONIOENCODING=utf-8 python3 -c 'import sys; print(sys.stdin.read()[:60])' | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')
 if [ -n "$nrn" ]; then
   wie=text; [ $laut = 1 ] && wie=laut; [ -n "$art" ] && wie=$art
   repo="$(dirname "$(realpath "$0")")/.."

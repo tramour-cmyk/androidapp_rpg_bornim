@@ -58,7 +58,7 @@ func _ready() -> void:
 		if a.begins_with("--sprache="): Sprache.lang = a.substr(10)
 		elif a.begins_with("--") and a.contains("="): bildlauf = true
 	if bildlauf and Sprache.lang == "": Sprache.lang = "de"
-	if not bildlauf and DisplayServer.get_name() != "headless": Testmodus.takt_setzen(Testmodus.TAKT_SPIEL)   # 1270.6: fest 30
+	if not bildlauf and DisplayServer.get_name() != "headless": Testmodus.takt_setzen(Testmodus.takt_beim_start())   # 1270.6: fest 30; Siegmund 15.12.: außer der Chef hat im Testmenü gewählt
 	licht = Licht.new()
 	add_child(licht)
 	wetter = Wetter.new()
@@ -810,9 +810,12 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	lage["verjagen"] = true   # 841: mit einem Goblin-Späher „Kämpfen“ oder „Verjag den Späher“ zu Beginn (Kampfort.tor), auch im Probekampf
 	if nr > 0: lage["nr"] = nr   # 494 (Prüfer 512b): im Kampf dasselbe Fell wie das Monster auf der Karte (Streuner.nr)
 	if probe.is_empty(): lage["aussehen"] = zustand.aussehen   # 403 (Jerry): der Held im Kampf wie im Dorf (HeldFigur)
-	if probe.is_empty() or spielprobe:     # Chef 14.12., 10:28: der Leuchtfunke leuchtet auch im Kampf (figur.gd _funke_kampf); 1034 Spielheld wie im Spiel
-		lage["funke"] = zustand.funke
-		lage["funke_dunkel"] = 1.0 if held.in_hoehle else held.nacht_k   # 1211 (Chef 17.11., 23:56): Grad der Dunkelheit wie in der Welt, nicht die Uhrzeit
+	# Chef 14.12., 10:28: der Leuchtfunke leuchtet auch im Kampf (figur.gd _funke_kampf); Chef 15.12., 09:43 (Build 329, Lage
+	# „Kampfwölfe“): „wenn ich ihn vorher habe, sollte ich ihn im Kampf auch haben“, also auch im Probekampf mit Testheld
+	lage["funke"] = zustand.funke
+	# 1211 (Chef 17.11., 23:56): Grad der Dunkelheit wie in der Welt, nicht die Uhrzeit; wählt der Probekampf die Tageszeit selbst,
+	# gilt die des Kampforts (funke.json kampf_dunkel)
+	if probe.is_empty() or String(pa.get("zeit", "")) == "": lage["funke_dunkel"] = 1.0 if held.in_hoehle else held.nacht_k
 	if probe.is_empty(): lage["leiden"] = zustand.leiden.duplicate()   # 532 (Jerry): Zustände aus dem letzten Kampf (GameState.ailments)
 	if probe.is_empty(): lage["betrunken"] = zustand.betrunken()   # 532 Metrausch wie alt (Battle.drunk): betrunken aus der Schenke in den Kampf
 	if probe.is_empty(): lage["tasche"] = tasche   # 532: die ganze Tasche (aufruf.gd starte)
@@ -1473,6 +1476,7 @@ func oeffne_menue(reiter := "") -> void:
 		ui.richte_ein()      # 399.1 Bedienung aus dem Menue System
 		held_figur_neu(figur_vorher)
 		fackel_neu()
+		if m.getrunken != "" and held: held.trinke(m.getrunken)   # Samuel 14.12.: er trinkt sichtbar, sobald die Welt wieder laeuft
 		kamera.fern_neu()
 		ui.leiste.zeige(held_werte(), zustand, licht.nacht > 0.65)
 		# 1670a A (Chef 18.11., 15:37; Fund 1670: „die Anpassung der Grafik ist nicht erfolgt, ich musste das Spiel neu starten“): Gras,
