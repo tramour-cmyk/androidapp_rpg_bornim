@@ -17,7 +17,7 @@ func _initialize() -> void:
 
 func _lauf() -> void:
 	var p: Variant = Probe.new()
-	p.hero_cls = "ROGUE"
+	p.hero_cls = OS.get_environment("KLASSE") if OS.get_environment("KLASSE") != "" else "ROGUE"     # KLASSE=WIZARD: Geschosszauber, FIGHTER: Nahkampf
 	p.merc_cls = "ROGUE"
 	p.ohne_soeldner = true
 	p.foe = OS.get_environment("GEGNER") if OS.get_environment("GEGNER") != "" else "RATTE"
