@@ -162,7 +162,7 @@ func _lauf() -> void:
 	# Welt nach dem Kampf: der Weltfunke bleibt an (die Kämpfe oben ändern ihn nicht)
 	pruefe(hw.funke != null and hw.funke.visible and hw.funke_an, "Welt: Funke weg")
 	# spiel.gd gibt den Funken aus dem Zustand in den Kampf (Quelltext; der volle Kampfstart aus der Welt braucht das Spiel)
-	pruefe(sp.contains("lage[\"funke\"] = zustand.funke") and sp.contains("lage[\"funke_dunkel\"] = 1.0 if held.in_hoehle else held.nacht_k"),
+	pruefe(sp.contains("\n\tlage[\"funke\"] = zustand.funke") and sp.contains("lage[\"funke_dunkel\"] = 1.0 if held.in_hoehle else held.nacht_k"),   # auch Probekampf (Chef 15.12., 09:43)
 		"spiel.gd gibt den Funken oder die Dunkelheit nicht in den Kampf")
 	print("FUNKEKAMPF %d Fehler" % fehler)
 	quit(1 if fehler else 0)
