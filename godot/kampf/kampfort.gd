@@ -2431,13 +2431,6 @@ func _play_say(e: Dictionary) -> void:
 			# (7) Teil A (Chef 11.12., 10:57: „dann schlage ich ja die Deckung“): der Angriff endet an der Deckung, das Ziel bleibt stehen
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Deckung %s, Bild %d + %d ms" % [actor, id, e["deckung"].get("name", ""), Engine.get_frames_drawn(), lands])
-		elif target == id and _missed(e) and across and _fehl_art(actor) == "daneben":
-			# 438a (Chef 11.12., 10:56): daneben ohne Abwehr, das Ziel bleibt stehen, der Angriff endet vor ihm (ebene.gd vorstoss „frei“)
-			# Teil 2 (Sokrates 13.12., 00:00): schnappt ein Tier daneben, nimmt der Held den Oberkörper kurz zurück
-			if figures.has(actor) and figures[actor].anim != null and figures[actor].anim.has_animation("Biss") and figures[id].fighter.monster == null:
-				figures[id].nimmt_zurueck(lands, figures[actor].global_position)
-			if OS.get_environment("SCHAU_FEHL") != "":
-				print("FEHLWURF %s -> %s: daneben, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across and figures[id].blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":     # 949: perfekter Ring weicht aus; 438a: wer nach der Regel ausweicht, pariert nicht
 			# 406.2: gelungene Abwehr nach der Seite des Angreifers, gegen tiefe Gegner tief
 			var af = figures.get(actor)
@@ -2784,7 +2777,7 @@ func fire_light(id: String, after_ms: float, ms: float, big: bool) -> void:
 
 ## Daneben: ein Angriff, der nicht trifft, oder ein Rettungswurf, der alles abwehrt (roll[4] heißt beim Angriff „trifft“,
 ## beim Rettungswurf „gerettet“; bisher galt eine gerettete Heilige Flamme als Treffer ohne Ausweichen)
-## 438a: Ausgang des Fehlschlags von [actor] nach Regel und Ebene (figur.gd ebene_wehr[2]): daneben, Schild, Waffe, Ausweichen; "" ohne Angabe
+## 438a: Ausgang des Fehlschlags von [actor] nach Regel und Ebene (figur.gd ebene_wehr[2]): Schild, Waffe, Ausweichen; "" ohne Angabe
 ## (7) Teil A: die Meldung nennt den Ausgang „Deckung im Weg“ (mars.gd _say „fehl“: Deckung, dazu „deckung“ mit Punkt und Höhe)
 func _an_deckung(e: Dictionary) -> bool:
 	return e.get("fehl") != null and String(e.get("fehl")) == "Deckung" and e.get("deckung") is Dictionary
@@ -2875,8 +2868,6 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		if fx != "ARROW":     # (7) Teil A: der Pfeil steckt in der Deckung (kampf_ui.gd Pfeil); jeder andere Angriff schlägt dort Funken
 			var dp := _deckung_welt(e)
 			get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, dp, 1.8, -richt))
-	elif _missed(e) and _fehl_art(actor) == "daneben":
-		pass     # 438a: daneben ohne Abwehr, kein Effekt der Parade
 	elif _missed(e) and tf.blockt() and e.cue != "EVADED" and _fehl_art(actor) != "Ausweichen":
 		var schild := tf.model.find_child("Schild", true, false) as Node3D if tf.model != null else null
 		var at: Vector3 = to_local(schild.global_position) if schild != null and schild.visible else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf)

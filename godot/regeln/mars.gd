@@ -2938,10 +2938,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	}
 	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
 		e["item"] = trank_jetzt
-	# 438a (Chef 11.12., 10:56: „oder er wehrt nicht ab und ich schlage sozusagen daneben“; Ableitung Sokrates 11.12., 11:27, ohne neue
-	# Zahl): ein Fehlwurf gegen einen Helden ist „daneben“, wenn er auch ohne dessen Abwehr verfehlt hätte (Wurf über der Chance ohne
-	# Abwehr = Chance + Abwehrwert × trefferchance_je_punkt; an den Grenzen trefferchance_min/max nur genähert), sonst abgewehrt mit
-	# dem, was die Regel als besten Wert nimmt (abwehr_name). Der perfekte Ring („EVADED“) ist Ausweichen
+	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,
+	# wenn er auch ohne Abwehr verfehlt hätte, sonst Schild oder Waffe nach dem besten Wert der Regel (abwehr_name)
 	if ist_angriff(roll) and casting == null and target != null and abwehr_name(String(target)) != "":
 		var fa2 := fehl_art(String(target), roll, cue)
 		if fa2 != "":
