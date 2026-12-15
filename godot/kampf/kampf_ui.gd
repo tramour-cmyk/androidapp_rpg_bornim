@@ -2340,8 +2340,9 @@ class Pfeil extends Node3D:
 		von -= dir * lang * koerper.scale.x * 0.85     # die Nocke an der Sehne, die Spitze knapp vor dem Bogen
 		# (7) Teil A (Chef 15.12., 09:46: „der Pfeil geht in den Boden und definitiv nicht in die Fledermaus“): beim Flieger der
 		# genaue Punkt am Rumpf (figur.gd treffpunkt_fern), nicht die geschätzte Brusthöhe über dem Boden
-		var genau: Vector3 = von if ui.kampfort.has_method("fliegt") and ui.kampfort.fliegt(on) else Vector3.INF
-		ziel = ui._miss_point(by, on, true) if missed else ui._aim_point(on, dir, genau)
+		var ort: Variant = ui.get("kampfort")     # ohne Kampfort (Pfeil allein): wie bisher
+		var flieger: bool = ort != null and ort.has_method("fliegt") and ort.fliegt(on)
+		ziel = ui._miss_point(by, on, true) if missed else (ui._aim_point(on, dir, von) if flieger else ui._aim_point(on, dir))
 		# daneben: fliegt am Ziel vorbei weiter, bis er im Boden steckt
 		ende = ziel
 		var weit := von.distance_to(ziel)
