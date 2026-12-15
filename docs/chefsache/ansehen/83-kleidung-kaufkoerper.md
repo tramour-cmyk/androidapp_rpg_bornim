@@ -1,5 +1,7 @@
 # 83 · Kleidung, die auf unseren Helden passt · Aachen · 15.12., 16:40
 
+[Bild von 15.12., 16:55](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/15-1655-83-Aachen.jpg) (eingetragen von meldung.sh, Aachen)
+
 [Bild von 15.12., 16:39](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/15-1637-83-Aachen.jpg) (eingetragen von meldung.sh, Aachen)
 
 Chef 15.12., 16:32: „noch weitere Oberteile, Unterteile oder sonst was zum Anziehen finden … die am besten auch noch passen auf unsere Modelle“; 16:33: „suche auch mal nochmal … in unserem eigenen Kaufrepo“.
