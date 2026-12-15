@@ -97,9 +97,15 @@ static func schaden_roh(grund: float, fertigkeit: float, d: float, z_glueck: flo
 ## Abzug der Rüstung, nie unter 0, gerundet wie die Simulation.
 ## 438a: war der zuletzt gerechnete Treffer ein Streifer (nur für das Bild, mars.gd _say liest es gleich nach der Rechnung)
 static var letzter_streif := false
+## (10) Rüstung fängt ab (Chef 15.12., 13:51/13:52, Regel kampf-ebene-nachtraege 22): der zuletzt gerechnete Treffer blieb ganz in der Rüstung
+static var letzter_abgefangen := false
 
 
-static func endschaden(s: float, abzug: float) -> float:
+static func endschaden(s: float, abzug: float, kritisch := false) -> float:
+	letzter_abgefangen = bool(kampf().get("ruestung_faengt_ganz", false)) and not kritisch and s > 0.0 and abzug > s
+	if letzter_abgefangen:
+		letzter_streif = false
+		return 0.0
 	# 481.2 A (Chef 15.11., 12:44): Rüstung und Schild ziehen höchstens „abzug_deckel“ eines Treffers ab (Helden und Gegner)
 	var deckel := float(kampf().get("abzug_deckel", 1.0)) * s
 	# 438a Streifer (Chef 11.12., 10:57; Sokrates 11:27: nur im Bild): die Rüstung schluckt den vollen Deckel dieses Treffers
@@ -115,7 +121,7 @@ static func schaden(rng: RandomNumberGenerator, fertigkeit: float, abwehr: float
 	var zg := rng.randf()
 	var zk := rng.randf() if kritisch_prozent > 0.0 else 1.0
 	var zs := rng.randf()
-	return endschaden(schaden_roh(grund, fertigkeit, d, zg, zk, zs, kritisch_prozent), abzug)
+	return endschaden(schaden_roh(grund, fertigkeit, d, zg, zk, zs, kritisch_prozent), abzug, kritisch_prozent > 0.0 and zk * 100.0 < kritisch_prozent)
 
 ## Das Monster [id] schlägt den Helden der Stufe [held_stufe] mit [abwehr] und Rüstungsabzug [abzug]; Fertigkeit = Angriff.
 static func monsterschlag(rng: RandomNumberGenerator, id: String, held_stufe: int, abwehr: float, abzug: float) -> float:

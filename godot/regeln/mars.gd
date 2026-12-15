@@ -1986,7 +1986,7 @@ func _throw(f: Fighter, item: String, t: Fighter) -> void:
 	var n := maxi(0, roundi(float(d.get("schaden", 0)) * wirkung * schw) - int(roundf(float(t.b.get("ruestung", 0)))))
 	casting = "BOMB_HOLY" if String(typ) == "licht" else "BOMB_FIRE"     # 935: fliegt als Flasche im Bogen (zauber.gd _flask), wie alt
 	_vor_treffer(t, typ)
-	_hurt(t, n, f.id, fmt(wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [f.name(lang), t.name(lang), n]), info)
+	_hurt(t, n, f.id, treffer_zeile(f, t, n), info)
 	casting = null
 	_gegenwirkung(f, t, typ)
 	if item == "alchemist_fire" and statuses and outcome == "ONGOING" and t.standing():
@@ -2360,7 +2360,7 @@ func _strike(foe: Fighter, t: Fighter, intent: Dictionary, re: String, cover := 
 	# tauschte beim Einkreisen in den Regeln nach vorn (863), im Bild biss er nie und blieb hinten stehen, der Held schlug ihn dort.
 	# Jetzt meldet auch ein Treffer mit 0 Schaden (wie beim Helden); nur nach Ausweichen oder Abwehr am Ring sagt das die Zeile davor
 	if dmg > 0 or re == NONE:
-		_hurt(t, dmg, foe.id, fmt(wolf(foe, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [foe.name(lang), t.name(lang), dmg]), info, true)
+		_hurt(t, dmg, foe.id, treffer_zeile(foe, t, dmg), info, true)
 	if outcome != "ONGOING" or not t.standing():
 		return
 	if statuses:
@@ -2938,10 +2938,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	}
 	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
 		e["item"] = trank_jetzt
-	# 438a (Chef 11.12., 10:56: „oder er wehrt nicht ab und ich schlage sozusagen daneben“; Ableitung Sokrates 11.12., 11:27, ohne neue
-	# Zahl): ein Fehlwurf gegen einen Helden ist „daneben“, wenn er auch ohne dessen Abwehr verfehlt hätte (Wurf über der Chance ohne
-	# Abwehr = Chance + Abwehrwert × trefferchance_je_punkt; an den Grenzen trefferchance_min/max nur genähert), sonst abgewehrt mit
-	# dem, was die Regel als besten Wert nimmt (abwehr_name). Der perfekte Ring („EVADED“) ist Ausweichen
+	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,
+	# wenn er auch ohne Abwehr verfehlt hätte, sonst Schild oder Waffe nach dem besten Wert der Regel (abwehr_name)
 	if ist_angriff(roll) and casting == null and target != null and abwehr_name(String(target)) != "":
 		var fa2 := fehl_art(String(target), roll, cue)
 		if fa2 != "":
@@ -2949,6 +2947,10 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 	if deckung_fehl(actor, target, roll):     # (7) Teil A: der Angriff ging an die Deckung, das Ziel wehrt nicht ab und weicht nicht aus
 		e["fehl"] = "Deckung"
 		e["deckung"] = {"p": deck_letzt["p"], "hoehe": deck_letzt["hoehe"], "name": deck_letzt["name"]}
+	if ist_angriff(roll) and bool(roll[4]) and BrsKampf.Brs.letzter_abgefangen:     # (10) Rüstung fängt ab: Funken, kein Blut (Regel 22)
+		e["ruestung"] = true
+		e["wound"] = false
+		BrsKampf.Brs.letzter_abgefangen = false
 	if ist_angriff(roll) and damage > 0 and wound:
 		if BrsKampf.Brs.letzter_streif:
 			e["streif"] = true
@@ -3013,6 +3015,14 @@ func fehl_art(id: String, roll: Variant, cue := "") -> String:
 	var ft2: Variant = find(id)
 	var wt2: Variant = ft2.weapon()
 	var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, wt2 != null and wt2 != ft2.main_weapon())
+	if an != "Schild":     # Regel 23 (Chef 15.12., 19:16 „90b.“): der Fehlschlag wird im Verhältnis Ausweichwert zu Paradewert aufgeteilt
+		var ws2: Variant = wt2 if wt2 != null else ft2.hero.main
+		var pw := BrsKampf.parade_bild_wert(ft2.b, tw2, String(ws2.get("id", "")) if ws2 is Dictionary else "")
+		if pw <= 0.0:
+			return "Ausweichen"
+		var aw := maxf(0.0, BrsKampf.ausweich_wert(ft2.b))
+		var u := (float(roll[1]) - float(roll[3]) - 1.0) / maxf(1.0, 100.0 - float(roll[3]))     # Lage im Fehlbereich, 0 = knapp verfehlt
+		return "Waffe" if u < pw / (pw + aw) else "Ausweichen"     # knapp verfehlt = pariert; kein neuer Wurf, die Trefferchance bleibt
 	var wert := float(BrsKampf.held_abwehr(ft2.b, "nah", tw2, not ft2.drawn)[1])
 	var ohne := float(roll[3]) + wert * float(BrsKampf.w()["kampf"]["trefferchance_je_punkt"])
 	return "Ausweichen" if float(roll[1]) > ohne else an
@@ -3027,6 +3037,16 @@ func fehl_text(f: Fighter, t: Fighter, roll: Variant) -> String:
 	return fmt(wolf(f, "MSG279_WOLFFEHL_" + z, "MSG279_FEHL_" + z), lang, [f.name(lang), t.name(lang)])
 
 
+## (10) die Zeile zum Treffer von [f] auf [t] mit [n] Schaden: „Rüstung fängt ab“ (Regel 22, [279.ruestung]), Streifer ([279.streif],
+## Chef 15.12., 13:50 „68 ja.“) oder der gewöhnliche Treffer; liest, was Brs.endschaden zuletzt gerechnet hat
+func treffer_zeile(f: Fighter, t: Fighter, n: int) -> String:
+	if BrsKampf.Brs.letzter_abgefangen:
+		return fmt(pick("MSG279_RUESTUNG"), lang, [f.name(lang), t.name(lang)])
+	if BrsKampf.Brs.letzter_streif and n > 0:
+		return fmt(wolf(f, "MSG279_WOLFSTREIF", "MSG279_STREIF"), lang, [f.name(lang), t.name(lang), n])
+	return fmt(wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [f.name(lang), t.name(lang), n])
+
+
 func abwehr_name(id: String) -> String:
 	var t: Variant = find(id)
 	if t == null or t.hero == null or (t.b as Dictionary).is_empty():
@@ -3034,6 +3054,9 @@ func abwehr_name(id: String) -> String:
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
 	var nm := String(BrsKampf.held_abwehr(t.b, "nah", tw, not t.drawn)[0])
+	var ws: Variant = wt if wt != null else t.hero.main
+	if nm == "Ausweichen" and BrsKampf.parade_bild_wert(t.b, tw, String(ws.get("id", "")) if ws is Dictionary else "") > 0.0:     # Regel 23: wer eine Nahkampfwaffe führt, pariert anteilig (fehl_art)
+		return "Waffe"
 	return nm if nm in ["Ausweichen", "Schild"] else "Waffe"
 
 
@@ -3106,7 +3129,7 @@ func _brs_waffe(f: Fighter, t: Fighter, advantage: bool, cover: bool, with_weapo
 	var n := roundi(float(e.schaden) * schw)
 	n = maxi(0, roundi(n * _schaden_faktor(f)) if schw > 0.0 else n)     # 870.6: Schwächung, Sättigung als Faktor
 	_vor_treffer(t, wd.get("typ"))
-	_hurt(t, n, f.id, fmt(wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [f.name(lang), t.name(lang), n]), info, true)
+	_hurt(t, n, f.id, treffer_zeile(f, t, n), info, true)
 	_gegenwirkung(f, t, wd.get("typ"))
 	if not statuses or outcome != "ONGOING" or not t.standing():
 		return
@@ -3149,7 +3172,7 @@ func _brs_zauber(f: Fighter, t: Fighter, z: Dictionary) -> void:
 	var schw := _schwaeche(f, t, z.get("typ"), info)     # 870.5 (870a 8 A)
 	var n := maxi(0, roundi(float(e.schaden) * schw * (_schaden_faktor(f) if schw > 0.0 else 1.0)))
 	_vor_treffer(t, z.get("typ"))
-	_hurt(t, n, f.id, fmt(wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [f.name(lang), t.name(lang), n]), info)
+	_hurt(t, n, f.id, treffer_zeile(f, t, n), info)
 	_gegenwirkung(f, t, z.get("typ"))
 
 
