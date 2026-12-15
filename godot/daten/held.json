@@ -1428,12 +1428,6 @@
     ]
   },
   "plaetze_aus": ["CLOAK"],
-  "verdeckt": {
-    "_quelle": "Chef 12.12. (einfach auszublenden, was drunter liegt) und 15.12., 14:57 (70 A): eine Regel für alle Teile des Helden (skripte/verdeckt.gd). weit: so weit über einer Ecke (Meter, Ruhelage) muss die Innenseite eines anderen Teils liegen; rand: so nah am offenen Saum des deckenden Teils bleibt alles gezeichnet (sonst Loch in der Bewegung). an: false schaltet die Regel ab",
-    "an": false,
-    "weit": 0.08,
-    "rand": 0.05
-  },
   "plaetze": {
     "HEAD": {"de":"Kopf","en":"Head"},
     "CHEST": {"de":"Oberkörper","en":"Chest"},

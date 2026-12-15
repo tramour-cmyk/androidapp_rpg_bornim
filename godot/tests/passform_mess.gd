@@ -19,26 +19,6 @@ var ruhe_je := {}
 var nur_ruhe := false
 var arm_ruhe := false
 var loch_namen := []
-var regel := false
-
-# Ecken, die die Regel „Verdecktes wird nicht gezeichnet“ wegnimmt (meta „verdeckt“ je Netz), in der Zählung von _sammle
-func _weg(sk: Skeleton3D) -> Dictionary:
-	var weg := {}; var b0 := 0
-	for me_ in sk.find_children("*", "MeshInstance3D", true, false):
-		var me := me_ as MeshInstance3D
-		if me.skin == null or me.mesh == null or not me.is_visible_in_tree(): continue
-		var nm := String(me.name)
-		if AUSSER.any(func(x): return x in nm): continue
-		var meta: Array = me.get_meta("verdeckt", [])
-		for s in me.mesh.get_surface_count():
-			var a := me.mesh.surface_get_arrays(s)
-			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-			if vs.is_empty() or a[Mesh.ARRAY_BONES] == null or a[Mesh.ARRAY_WEIGHTS] == null or a[Mesh.ARRAY_NORMAL] == null: continue
-			if meta.size() > s:
-				for i in vs.size():
-					if meta[s][i] == 1: weg[b0 + i] = true
-			b0 += vs.size()
-	return weg
 
 func _arg(n: String, vor: String) -> String:
 	for a in OS.get_cmdline_user_args():
@@ -61,8 +41,6 @@ func _lauf() -> void:
 	bilder = int(_arg("bilder", "4"))
 	arm_ruhe = _arg("armruhe", "") == "1"
 	loch_namen = Array(_arg("loch", "").split(",", false))
-	Verdeckt.nur_merken = true   # Netze bleiben ganz; --regel=1 zählt ohne die Ecken, die skripte/verdeckt.gd nicht zeichnet, und ihre Löcher
-	regel = _arg("regel", "0") == "1"
 	HeldFigur.probe_schildpose = _arg("schildpose", "Stehen")   # Gegenprobe: Haltung, in der der Rückenschild angelegt wird
 	HeldFigur.probe_formen = _arg("schildformen", "") == "1"    # Gegenprobe: Formschlüssel (Statur) beim Anlegen mitrechnen
 	nur_ruhe = _arg("dehnung", "") != ""   # --dehnung=1: nur Ruhelage, Netzmaße und Dehnung jeder Figur gegen die erste
@@ -216,8 +194,6 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 		m.queue_free()
 		return
 	netz_lage = netz["lage"]
-	var weg := _weg(sk) if regel else {}
-	var regel_loch_sum := 0
 	var rest := []
 	for i in sk.get_bone_count(): rest.append(sk.get_bone_global_rest(i))
 	var lage0 := _haut(netz, rest)
@@ -264,7 +240,6 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 		var tief_n := 0; var tief_m := 0.0   # Prüfer 12.12.: Durchstiche tiefer als DURCH_WEIT (3 cm) bis TIEF_WEIT mitmessen
 		var st_zeile := {}
 		var loch := 0; var loch_m := 0; var loch_d := 0
-		var rloch := 0
 		for b in bilder:
 			var t := an.length * float(b) / float(bilder)
 			ap.play(bew, 0.0)
@@ -302,15 +277,9 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 							else:
 								ld += 1; stich_je[i] = int(stich_je.get(i, 0)) + 1
 				loch = maxi(loch, lf); loch_m = maxi(loch_m, lm); loch_d = maxi(loch_d, ld)
-			if regel:   # Löcher der Regel: nicht gezeichnete Ecken, über denen in diesem Bild nichts liegt
-				var rl := 0
-				for i in weg:
-					if _strahl(V, netz, gitter, V[i] + N[i] * 0.001, N[i], WEIT, netz["lage"][i], false)[0] < 0: rl += 1
-				rloch = maxi(rloch, rl)
 			var n := 0; var nt := 0; var tm := 0.0
 			var wo_b := {}
 			for i in deckt:
-				if weg.has(i): continue
 				var l: int = deckt[i]
 				var h := _strahl(V, netz, gitter, V[i] - N[i] * 0.001, -N[i], DURCH_WEIT, l, true)
 				if h[0] < 0:
@@ -407,9 +376,6 @@ func _mess(name: String, m: Node3D, bewegungen: Array) -> void:
 			su["starr"][k] = g
 		print("PASS %s %s: durch %d, tiefer %d (bis %.1f cm), Zug %d | %s | %s" % [name, bew, durch, tief_n, tief_m * 100.0, zug, ", ".join(oben.slice(0, 3).map(func(x): return "%s: %d" % [x, wo[x]])), "; ".join(st_txt)])
 		su["durch_sum"] += durch
-		if regel:
-			su["regel_weg"] = weg.size(); su["regel_loch_sum"] = int(su.get("regel_loch_sum", 0)) + rloch; su["regel_loch_max"] = maxi(int(su.get("regel_loch_max", 0)), rloch)
-			if rloch > 0: print("PASSREGELLOCH %s %s: %d" % [name, bew, rloch])
 		if not loch_lage.is_empty():
 			su["loch_sum"] += loch; su["loch_maske_sum"] += loch_m; su["loch_maske_durch_sum"] += loch_d
 			print("PASSLOCH %s %s: %d von %d Ecken frei; von %d in Ruhe gedeckten %d Loch, %d Durchstich" % [name, bew, loch, loch_ecken, loch_maske, loch_m, loch_d])

@@ -8,3 +8,5 @@ Chef 12.12.: „einfach auszublenden, was drunter liegt“; 15.12., 14:57 zu Fra
 - Löcher: Das Maß des Werkzeugs meldet je Bild bis 235 Ecken ohne Lage darüber, in jeder Bewegung etwa gleich viele, auch beim Nicken. Vermutung: Es zählt Ecken, über denen zuerst ein anderes Stück desselben Netzes liegt. In den angesehenen Einzelbildern (Gehen, Rennen, drei Figuren) kein Loch gefunden.
 - Im Bild: Der Unterschied ist in der Nahaufnahme gering. Die sichtbaren Stiche (Ärmel am Rand des Kettenhemds, Saum in der Hose) liegen am Saum, wo die Regel absichtlich alles stehen lässt.
 - Kerntest 228 gut, 0 rot, 1 bekannter Melder; typen.py 0 Fehler. schild_406 und durchstich_1631 mit der Regel nicht gelaufen. Nicht auf main.
+
+Stand 15.12., 16:40: Die Regel ist nicht übernommen (Rat Heinrich, Sokrates einverstanden) und vom Zweig genommen, damit nur die Achselnaht nach main geht. Der Code steht in Commit b6781369 (skripte/verdeckt.gd, Aufruf in heldfigur.gd baue, Block „verdeckt“ in held.json, --regel=1 in passform_mess.gd).
