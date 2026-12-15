@@ -26,7 +26,7 @@ Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ je Ze
 
 ## Lagen
 
-- 330.1: probe=RATS stufe=8 kerben kampfort=lichtung
+- 330.1: probe=RATS pstufe=8 kerben kampfort=lichtung
 - 330.2: probe=WOLVES kerben kampfort=felsen
 - 330.4: probe=WOLVES kerben kampfort=felsen
 - 330.5: probe=KOBOLDS kerben kampfort=lichtung waffe=shortbow
