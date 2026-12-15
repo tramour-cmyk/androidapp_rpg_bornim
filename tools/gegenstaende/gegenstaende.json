@@ -444,36 +444,6 @@
    }
   },
   {
-   "id": "lion_doublet",
-   "name": {
-    "de": "Wams mit Löwenschulter",
-    "en": "Doublet with Lion Pauldron"
-   },
-   "art": "ruestung",
-   "platz": "oberkoerper",
-   "stufe": 3,
-   "preis": 30,
-   "netz": "Wams mit Schulterstück (Noble Body, Acc_Pauldron_Lion)",
-   "teil": ["NOBLE_BODY", "NOBLE_LION"],
-   "material": "Stoff und Leder",
-   "zeichen": "Farbe",
-   "modell": "Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren)",
-   "bezug": [
-    {
-     "weg": "laden",
-     "wo": "Thessa"
-    },
-    {
-     "weg": "beute"
-    }
-   ],
-   "zustand": true,
-   "text": {
-    "de": "Ein Schulterstück aus gehärtetem Leder, ein Löwenkopf darauf geprägt.",
-    "en": "A pauldron of hardened leather, embossed with a lion's head."
-   }
-  },
-  {
    "id": "mage_jacket",
    "name": {
     "de": "Magierjacke",

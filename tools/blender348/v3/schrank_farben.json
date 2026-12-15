@@ -59,10 +59,6 @@
    2,
    3
   ],
-  "NOBLE_LION": [
-   2,
-   3
-  ],
   "WIZARD_BODY": [
    2,
    3
@@ -80,7 +76,6 @@
   "NOBLE_BODY",
   "NOBLE_ARMS",
   "NOBLE_LEGS",
-  "NOBLE_LION",
   "WIZARD_BODY",
   "WIZARD_ARMS",
   "WIZARD_LEGS"
