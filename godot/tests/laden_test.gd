@@ -62,7 +62,9 @@ func _init() -> void:
 	var a := Zustand.new()
 	var ware := Laden.ware(a, h)
 	pruefe("Ware gleich", JSON.stringify(Laden.ware(a, h)), JSON.stringify(ware))
-	pruefe("Ware 15 Stueck, eine Fackel", [ware.size(), ware.filter(func(g): return g["base"] == "torch").size()], [15, 1])
+	# Umhang ruht (Chef 14.12., 20:24): je sichtbarem Platz ein Grundstück, dazu Fackel und fünf magische (alle neun Plätze: 15)
+	var soll: int = Beute.PLAETZE.filter(func(pl): return Beute.platz_an(pl)).size() + 6
+	pruefe("Ware je sichtbarem Platz ein Stueck + 6, eine Fackel", [ware.size(), ware.filter(func(g): return g["base"] == "torch").size()], [soll, 1])
 	a.siege = 7
 	pruefe("sieben Siege: gleich", JSON.stringify(Laden.ware(a, h)), JSON.stringify(ware))
 	a.siege = 8
@@ -75,11 +77,11 @@ func _init() -> void:
 	pruefe("zu teuer", l.kaufe_ausruestung(a, h, g), "Du hast nicht genug Gold.")
 	a.gold = p + 3
 	pruefe("kaufen", l.kaufe_ausruestung(a, h, g), "%s gekauft." % Beute.name(g))
-	pruefe("nach Kauf", [a.gold, a.beutel.size(), int(a.beutel[0]["uid"]), Laden.ware(a, h).size()], [3, 1, 1, 14])
+	pruefe("nach Kauf", [a.gold, a.beutel.size(), int(a.beutel[0]["uid"]), Laden.ware(a, h).size()], [3, 1, 1, soll - 1])
 	var f: Dictionary = Laden.ware(a, h).filter(func(x): return x["base"] == "torch")[0]
 	a.gold = 100
 	l.kaufe_ausruestung(a, h, f)
-	pruefe("Fackel bleibt", [Laden.ware(a, h).size(), a.beutel.size(), int(a.beutel[1]["uid"])], [14, 2, 2])
+	pruefe("Fackel bleibt", [Laden.ware(a, h).size(), a.beutel.size(), int(a.beutel[1]["uid"])], [soll - 1, 2, 2])
 	# verkaufen zum Viertel (mindestens 1), Charisma wie bei Dingen; zurueckkaufen zum erzielten Preis
 	var vp := Laden.verkaufspreis_von(h, a.beutel[0])
 	pruefe("Verkaufspreis", vp, maxi(1, Beute.preis(a.beutel[0]) / 4))

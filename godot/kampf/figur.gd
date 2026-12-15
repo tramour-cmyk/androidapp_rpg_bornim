@@ -453,6 +453,8 @@ const KAMPF_SCHLEIFEN := ["Kampfstehen", "Pro_Sword_Idle", "SS_IdleCombat", "SS_
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 ## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
 const STURZ_BEW := "res://daten/sturz-bewegungen.bin"
+## (7) Teil B: Schussbewegungen des Kaufhelden mit Bogen (schuss_kampf.py aus Bow & Arrow), gespielt über schuss_held.gd
+const SCHUSS_BEW := "res://daten/schuss-bewegungen.bin"
 ## 438a (Chef 02.11., 14:49: beide „sind in der Lage, mit ihren Waffen beim Aufstehen sich durch das rechte Bein zu stechen“; die
 ## Korrektur zur Laufzeit von damals sprang bis 13 cm in einem Bild): je Sturzbewegung und Bild eine kleine Drehung für Oberarm,
 ## Unterarm und Hand beider Seiten, vorab gerechnet und geglättet (tests/sturz_rechnen_438a.gd), hier beim Laden in die Bewegung
@@ -511,7 +513,7 @@ func _kaufheld() -> Node3D:
 	if anim == null or sk == null:
 		return m
 	if kampf_bew.is_empty():
-		for datei: String in [KAMPF_BEW, STURZ_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py)
+		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss
 			if not FileAccess.file_exists(datei):
 				continue
 			var sc := Gebiet.lade_glb(datei)
@@ -3864,8 +3866,35 @@ func hand_welt(knochen: String):
 
 
 func _schuss_fertig() -> void:
+	if schuss != null and schuss == schuss_held:     # (7) Teil B: gilt nur für diesen Schuss (der Held kann die Waffe wechseln)
+		schuss = null
 	_face()
 	_idle_wenn_frei()
+
+
+## (7) Teil B (Chef 06.12., 19:28: Schuss für Held und Söldner): Held und Gefährten auf dem Kaufkörper mit einem Bogen in der Hand
+## schießen mit der gekauften Bewegung (schuss_held.gd, daten/schuss-bewegungen.bin). Setzt dafür [schuss] für diesen einen Angriff,
+## strike() und der Pfeil (kampf_ui.gd) gehen dann denselben Weg wie beim Späher. Armbrust nicht (Auftrag, Klärung 7). Nur Bild.
+var schuss_held: Node = null
+func _schuss_waehlen(spell: bool, ranged: bool) -> void:
+	if fighter.monster != null:
+		return
+	if schuss != null and schuss == schuss_held:
+		schuss = null
+	if spell or not ranged or not kauf or anim == null:
+		return
+	var w: Variant = _in_hand()
+	if w == null or not String(w.id).contains("bow") or String(w.id).contains("crossbow"):
+		return
+	if schuss_held == null:
+		var sh: Node = preload("res://kampf/schuss_held.gd").new()
+		sh.name = "SchussHeld"
+		if not sh.einrichten(self, anim):
+			sh.free()
+			return
+		add_child(sh)
+		schuss_held = sh
+	schuss = schuss_held
 
 func spell_oder_fern(e: Dictionary) -> bool:
 	return e.spell != null or fighter.ranged()
@@ -3886,6 +3915,7 @@ func strike(other, e: Dictionary) -> int:
 	angriff_ziel = other     # 1589.4: wen er angreift (wege_15894: geradewegs heran)
 	var spell: bool = e.spell != null
 	var ranged: bool = fighter.ranged()
+	_schuss_waehlen(spell, ranged)
 	netz_los_ms = -1
 	wurf_los_ms = -1
 	# 494 (Zu 494, kein Chefentscheid): die Spinne zählt in MARS als Fernkämpfer (Netz aus der hinteren Reihe), sie beißt aber wie im
@@ -7488,6 +7518,58 @@ func rise() -> int:
 		return 0
 	_play("Aufstehen" if anim and anim.has_animation("Aufstehen") else "Stehen", 0.2)
 	return 0
+
+
+## Samuel 14.12. (Chef 19:30: „Unter Kotlin hatten wir eine Trinkbewegung von allen Tränken“; 22:09: Flasche an den Mund, mit dem
+## Arm mit): wer im Kampf einen Trank trinkt, trinkt sichtbar mit der gekauften Bewegung Drink (Ruhe_Trinken, rechte Hand), die
+## Flasche fest in der Hand (feuerhaende.gd trinken_hand); die Waffe der rechten Hand hängt derweil an der linken Hüfte (feste Faust
+## aus), danach zurück. Gibt zurück, wie lange es dauert (ms), damit der nächste Schritt wartet; 0 ohne die Bewegung.
+var trinkhaende: Feuerhaende = null
+
+func trinke(item: String) -> int:
+	if down or liegt_lage != "" or model == null or anim == null or not anim.has_animation("Ruhe_Trinken"): return 0
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	if sk == null or sk.find_bone("hand_r") < 0 or sk.find_bone("pelvis") < 0: return 0
+	if trinkhaende == null or not is_instance_valid(trinkhaende):
+		trinkhaende = Feuerhaende.new()
+		trinkhaende.name = "Trinkhaende"
+		trinkhaende.koerper = self
+		trinkhaende.gefaess = "flasche"
+		sk.add_child(trinkhaende)
+	trinkhaende.trank_farbe = Color(String(Feuerhaende.trinken_daten().get("farben", {}).get(item, Feuerhaende.trinken_daten().get("glas_farbe", "8a1418"))))
+	if trinkhaende.becher: trinkhaende.becher.queue_free(); trinkhaende.becher = null   # neue Farbe
+	trinkhaende.zug_t = 0.0
+	trinkhaende.guertel = null
+	trinkhaende._guertel_von = Transform3D()
+	var ff := sk.get_node_or_null("FesteFaust") as SkeletonModifier3D
+	var waffe: Node3D = null
+	var lok := Transform3D()
+	var main := _waffe_id()
+	if main != "" and _waffenhand() != "L":
+		for at in sk.find_children("*", "BoneAttachment3D", true, false):
+			if at.has_meta("was") and String(at.get_meta("was")) == main and at.get_child_count() > 0:
+				waffe = at.get_child(0) as Node3D
+	if waffe:
+		if ff: ff.active = false
+		lok = waffe.transform
+		var g := waffe.global_transform
+		waffe.top_level = true
+		waffe.global_transform = g
+		trinkhaende.guertel = waffe
+	trinkhaende.pose = "trinken_hand"
+	var tp := Feuerhaende.tz("tempo", 1.0)
+	_play("Ruhe_Trinken", 0.2)
+	if anim.current_animation == "Ruhe_Trinken": anim.speed_scale = tp
+	var dauer := Feuerhaende.tz("dauer_s", 3.0) / tp
+	var h := trinkhaende
+	get_tree().create_timer(dauer).timeout.connect(func() -> void:
+		if is_instance_valid(h): h.pose = ""; h.guertel = null
+		if is_instance_valid(waffe):
+			waffe.top_level = false
+			waffe.transform = lok
+		if is_instance_valid(ff): ff.active = true
+		_idle())
+	return int(dauer * 1000.0)
 
 
 func howl() -> void:
