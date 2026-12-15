@@ -80,9 +80,9 @@ footer .r { margin-left: auto; display: flex; gap: 24px; }
 .copy img { height: 31px; } .copy small { font-family: Garamond, serif; font-size: 13px; color: var(--dim); letter-spacing: .5px; }
 @media (max-width: 700px) {
   .game { display: block; min-height: 0; padding: 0 0 48px; }
-  .buehne img { position: static; width: 100%; height: auto; aspect-ratio: 9 / 10; }
-  .game::before { background: linear-gradient(0deg, #0e1117 0%, #0e1117 calc(100% - 100vw * 10 / 9 + 40px), #0e111700 calc(100% - 100vw * 10 / 9 + 160px)); }
-  .game .wrap { margin-top: -110px; }
+  .buehne img { position: static; width: 100%; height: auto; aspect-ratio: 16 / 9; object-position: 72% 50%; }
+  .game::before { background: linear-gradient(0deg, #0e1117 0%, #0e1117 calc(100% - 100vw * 9 / 16 + 20px), #0e111700 calc(100% - 100vw * 9 / 16 + 90px)); }
+  .game .wrap { margin-top: -40px; }
   .lightbox .zurueck, .lightbox .vor { display: none; }
   .game h2 { font-size: 34px; }
     .raster { grid-template-columns: repeat(2, 1fr); gap: 12px; }
