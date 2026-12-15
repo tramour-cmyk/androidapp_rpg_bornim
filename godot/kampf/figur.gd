@@ -200,6 +200,7 @@ func setup(f, k) -> void:
 	_face(kampfort.facing(false) if fighter.monster == null and kampfort else Vector3.ZERO, true)
 	_idle()
 	_ground_shadow()
+	_funke_kampf()
 	if art() == "dire_wolf":     # 348.7 Runde 7: Grimmzahns Augen glühen (Prüfer Runde 6: „flache rote Scheibe“)
 		for m in mats:
 			m.set_shader_parameter("glut", 2.5)
@@ -860,6 +861,26 @@ func fackel_toon(f: Node) -> void:
 			mi.material_override = _toon(sm.albedo_color)
 
 
+## Chef 14.12., 10:28 („dass der Leuchtschrank auch im Kampf auf jeden Fall leuchtet. Das ist elementar.“): brennt der Leuchtfunke
+## in der Welt (Blatt „funke“, aufruf.gd starte), schwebt er im Kampfort über dem Helden wie dort (skripte/funke.gd, daten/funke.json);
+## Licht nach dem Grad der Dunkelheit wie in der Welt (lage „funke_dunkel“), ohne Welt nach funke.json kampf_dunkel; wie die Fackel
+## nicht nach draußen (Höhle)
+var funke: Funke = null
+func _funke_kampf() -> void:
+	if fighter.hero == null or not bool(fighter.hero.get("funke", false)) or funke != null:
+		return
+	funke = Funke.neu(self, self)
+	funke.selbst = true
+	var ort := String(kampfort.ort) if kampfort != null else ""
+	var zeit := String(kampfort.tageszeit) if kampfort != null else "tag"
+	# 1211 (Chef 17.11., 23:56: „an den Grad der Dunkelheit orientieren und nicht an der Uhrzeit“): so dunkel wie eben in der Welt;
+	# ohne Welt (Probe) nach der Tageszeit des Kampforts
+	funke.dunkel = float(fighter.hero["funke_dunkel"]) if fighter.hero.has("funke_dunkel") else Funke.kampf_dunkel(ort, zeit)
+	if kampfort != null:
+		funke.licht.light_cull_mask = 0xFFFFF & ~int(kampfort.LICHTEBENE_DRAUSSEN)
+	if is_inside_tree(): funke.richte(0.0)     # sonst setzt ihn das erste Bild (_process); setup läuft vor dem Einhängen
+
+
 func _schild() -> String:
 	var w = _in_hand()
 	if w != null and bool(w.get("two", false)):     # 999 (268): eine zweihändige Waffe braucht die Schildhand
@@ -1265,9 +1286,9 @@ func _face(dir := Vector3.ZERO, sofort := false) -> void:
 			anim.speed_scale = 1.0     # Tempo der Drehbewegung (_drehe_vor) gilt nicht für die nächste
 		return
 	# 2199 (drehschritt_2199: die Ratte sprang nach dem Biss 7° in einem Bild zurück zur Körperachse): ein Tier mit Pfotenhalt dreht
-	# am Wegende einen Rest unter DREH_RUHE nicht, der Hals blickt (wie _face_sanft in Ruhe)
+	# am Wegende einen Rest unter DREH_RUHE nicht, der Hals blickt (wie _face_sanft in Ruhe); mit Blick der Ebene dreht _face_sanft (Konrad 14.12.)
 	if fighter.monster != null and halt != null and dir == Vector3.ZERO and not sofort \
-			and absf(angle_difference(rotation.y, atan2(d.x, d.z))) < deg_to_rad(DREH_RUHE):
+			and (ebene_ruhe or absf(angle_difference(rotation.y, atan2(d.x, d.z))) < deg_to_rad(DREH_RUHE)):
 		return
 	# 2199 (drehschritt_2199: nach dem Hieb sprang der Held ohne nächsten Feind 3–4° in einem Bild zur Achse des Kampforts): die Partei
 	# dreht in Ruhe nur in _partei_blick
@@ -1463,6 +1484,11 @@ func _idle() -> void:
 	# 2179-Ü45 (blick_2179: „steht auf“ und _idle_wenn_frei brachen die Wende des stehenden Helden bei 0,33–0,83 s ab, er drehte ohne
 	# Schritte): die Wende endet selbst in der Grundhaltung (_partei_blick)
 	if wende != "" and anim and anim.current_animation == wende:
+		return
+	# Konrad 14.12. (drehschritt_kurz_2199, Fund Ludwig: Held „Rumpf 4,5° im Stehen“ im Anlauf): der späte Wecker des Zuckens
+	# (_idle_wenn_frei) brach die Drehung vor dem Hieb (_drehe_vor) nach 5 Bildern ab; der Rumpf drehte im Bild noch weiter, ohne
+	# Schritte, und blieb bis 48° vor dem Blick der Ebene stehen. Auch diese Drehung endet selbst (_partei_blick)
+	if not is_nan(blick_soll) and anim and String(anim.current_animation).begins_with("Drehen"):
 		return
 	if _ss():
 		_play("SS_IdleCombat", 0.2)
@@ -2180,7 +2206,11 @@ func _face_sanft() -> void:
 		else:
 			dreh_gesperrt_bild = Engine.get_process_frames()
 		return
-	if absf(rad_to_deg(dw)) >= DREH_RUHE:
+	# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“, am Rechner gemessen: Lage wie die Ebene, Blick bis 8° daneben, das Heck des Wolfs
+	# im Nachbarn): ein Gegner mit Blick der Ebene dreht in Ruhe ganz dorthin, mit Tritten, ohne eigene Prüfung des Bilds; die Ebene
+	# hat die Drehung geprüft (blicke_jetzt). Chef 11.12., 08:26/08:28: „Die Ebene rechnet, das 3D-Bild zeigt nur“
+	var nach_ebene := fighter.monster != null and not is_nan(ebene_blick) and not flieht
+	if absf(rad_to_deg(dw)) >= (1.0 if nach_ebene else DREH_RUHE):
 		# 438 (wolf_mess_438: Wolf 3 drehte in Ruhe 82° zu seinem Ziel und schwenkte den Rumpf in den Anlauf von Wolf 1): nur, wenn
 		# der Rumpf dabei frei bleibt, auch gegen die Bahnen der Laufenden; sonst blickt nur der Hals (neck.want)
 		# 1453 (dreh_1072 Seed 9, am Rechner mit Kaufwolf: Wolf 1 stand am Gegner 8 cm im Nachbarn, die Drehung zum Ziel machte es 1 cm
@@ -2190,18 +2220,18 @@ func _face_sanft() -> void:
 		# Punkten gemessen fuhr das Heck schon nach einem Viertel 0,015–0,024 m in den Nachbarn): der Schwenk wird an vier Punkten
 		# geprüft, nicht nur an der Hälfte; die Grenzen bleiben (wolf_mess_438 am echten Körper: mit Luft 0 statt PLATZ_LUFT
 		# drehte wolf3 0,09 m in wolf1)
-		var jetzt_l := _rumpf_luft(position, r0) if _foot_ok else INF
+		var jetzt_l := _rumpf_luft(position, r0) if _foot_ok and not nach_ebene else INF
 		var grenze_d := minf(jetzt_l, PLATZ_LUFT)
 		if jetzt_l < 0.0:
 			grenze_d = maxf(jetzt_l - DREH_ENGER, -DREH_TIEF)
 		var eng := ""
-		if _foot_ok:
+		if _foot_ok and not nach_ebene:
 			for f in [0.25, 0.5, 0.75, 1.0]:
 				var l := _rumpf_luft(position, r0 + dw * f)
 				if l < grenze_d:
 					eng = "Luft %.2f: %.3f" % [f, l]
 					break
-		if eng == "":
+		if eng == "" and not nach_ebene:
 			for f in [0.25, 0.5, 0.75, 1.0]:     # 1589.4: auch nach den Kapseln (_dreh_frei)
 				if not _dreh_frei(r0, r0 + dw * f):
 					eng = "Kapsel %.2f" % f
@@ -3755,6 +3785,9 @@ func announce(intent, at = null) -> void:
 ## er aus dem Tritt, senkt er sie. [schlag_kommt]: „Schwerer Hieb!“ (FOE_STRIKES) ist gefallen, die Ansage ist weg, der Hieb folgt
 var ausholer = null
 var schlag_kommt := false
+## 322.5 (Chef 14.12., 20:14): er lauert (Regel 17) und hält die Waffe oben, bis er schlägt oder wieder am Zug ist (kampfort.gd)
+var lauernd := false
+var lauer_schlag := false     # 322.5: KERBE_LAUERN kam, sein Schlag folgt mit der nächsten Meldung
 
 func kann_ausholen() -> bool:
 	return anim != null and anim.has_animation("Hieb") and _zweibeiner() and weg.has("Gehen") and hieb.size() >= 3
@@ -4263,7 +4296,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			i += 1
 		elif h == "angriff":
 			var yb: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
-			t += _ebene_wende(yaw, yb)
+			t += _ebene_wende(yaw, yb, true)
 			yaw = yb
 			t_anlauf = t
 			var r: Array = _ebene_angriff(other, leap, von, daneben, schritte[i].get("vor", {}), yb)
@@ -4331,11 +4364,14 @@ func _zum_punkt() -> void:
 
 
 ## 2188.4 Teil 2: Wende von [von] nach [nach] (rotation.y) mit Schritten aus 2199, an tween angehängt; gibt die Dauer zurück
-func _ebene_wende(von: float, nach: float) -> float:
+func _ebene_wende(von: float, nach: float, zum_hieb := false) -> float:
 	var dw := angle_difference(von, nach)
 	# 2199-Ü10 (Chef 03.12., 07:27: „man kann auch den Hals ein bisschen drehen“): unter PARTEI_WENDE_MIN bleibt der Rumpf stehen
 	# (drehschritt_2199: sonst glitt oder sprang der Rumpf vor dem Angriff ohne Schritte)
-	if fighter.monster == null and _wende_da() and absf(rad_to_deg(dw)) <= PARTEI_WENDE_MIN:
+	# Konrad 14.12. (wege_15894 „durch“: Held hieb 7° neben dem Blick der Ebene, seine Körpermitte kam in den Umriss der Ratte): vor
+	# dem Hieb dreht der Rumpf mit Schritten ab TURN_KLEIN zum Blick der Ebene, mit dem sie den Vorstoß rechnet
+	var grenze := float(TURN_KLEIN) if zum_hieb else PARTEI_WENDE_MIN
+	if fighter.monster == null and _wende_da() and absf(rad_to_deg(dw)) <= grenze:
 		return 0.0
 	# drehschritt_2199 (Lauf 47896340147: Wölfe in Hocke 1,2–2,4° in einem Bild ohne Tritte): ein Rest unter TURN_KLEIN bleibt
 	# stehen wie in _turn, der Hals blickt
@@ -4345,7 +4381,7 @@ func _ebene_wende(von: float, nach: float) -> float:
 	# Drehung lief dann einmal ganz herum (Ratte 372° in 6 Bildern). Gleicher Winkel, nahe [von]
 	tween.tween_callback(func() -> void: rotation.y = von + wrapf(rotation.y - von, -PI, PI))
 	if fighter.monster == null:
-		if _wende_da() and absf(rad_to_deg(dw)) > PARTEI_WENDE_MIN:
+		if _wende_da() and absf(rad_to_deg(dw)) > grenze:
 			var td := maxf(rad_to_deg(absf(dw)) / PARTEI_DREH_VOR_DPS, PARTEI_WENDE_MIN_S)
 			var dir := Vector3(sin(nach), 0.0, cos(nach))
 			tween.tween_callback(func() -> void: _drehe_vor(dir, td))
@@ -4506,6 +4542,17 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			if not hiebe.is_empty():
 				nm = hiebe[randi() % hiebe.size()]
 		auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))
+		# Theo (Chef 14.12., 20:04: gegen bodennahe Gegner „von oben nach unten drauf schlagen“, Held und Gefährten; 595): gegen ein
+		# niedriges Ziel nennt die Ebene die Hiebe, deren Klinge an seinen Körper kommt, und ihren Aufschlag (ebene.gd „niedrig“).
+		# Das Bild würfelt nur unter diesen; reicht der eigene Hieb nicht (ohne Schild), ein Schwerthieb des Satzes, der reicht
+		var nd: Dictionary = vor_ebene.get("niedrig", {})
+		var reicht: Array = (nd.get("reicht", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
+		if not reicht.is_empty() and not nm in reicht:
+			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
+			var aus: Array = eigene if not eigene.is_empty() else reicht
+			nm = String(aus[randi() % aus.size()])
+		if (nd.get("t", {}) as Dictionary).has(nm):
+			auf = float(nd["t"][nm])
 	elif _zweibeiner() and hieb.size() >= 3:
 		var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
 		nm = "Prankenhieb" if pr else "Hieb"

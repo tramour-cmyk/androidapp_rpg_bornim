@@ -417,7 +417,7 @@ func aufnehmen(f: RefCounted) -> void:
 	_gl_gegner(f)
 	var held: Variant = _held()     # 986 (2) wie alt: auch der Neue sagt im Bericht an (einfacher Schlag, bis er mit der Runde plant)
 	f.gl.plan = {"gross": false, "art": "schlag", "zeigt_gross": false, "ziel": held.id if held != null else ""}
-	m.intents[f.id] = [_absicht(f.gl.plan), [f.gl.plan.ziel]]
+	m.intents[f.id] = [_absicht(f.gl.plan, false, String(f.monster.id)), [f.gl.plan.ziel]]
 	m._say_announce(f)
 
 
@@ -681,8 +681,8 @@ func rechnung(f: Variant, p: Dictionary) -> Dictionary:
 		r["frei"] = mini(frei_, int(hr[0]))
 		r["weg_kerben"] = (int(hr[0]) - int(r["frei"])) * _i("schritt")
 		kerbe -= int(r["weg_kerben"])
-		if not bool(hr[1]):     # nicht heran: der Rest geht in Wehr (held_zug)
-			r["haltung"] = WEHR
+		if not bool(hr[1]):     # nicht heran: der Rest geht in die gewählte Haltung (held_zug; 322.6, Chef 14.12., 20:10: „nicht irgendwas
+			# für irgendwelche komischen Wehren … zurückgehalten“), das Kerbholz zeigt ihn
 			r["halt"] = kerbe
 			r["heran"] = false
 			return r
@@ -791,7 +791,7 @@ func planen() -> void:
 		p.ziel = z.id if z != null else (held.id if held != null else "")
 		g.gl.plan = p
 		g.gl.verlust_seit_ansage = 0     # Regel 19 Taumeln (1352a A): Verlust seit dieser Ansage
-		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
+		m.intents[g.id] = [_absicht(p, bool(g.gl.kraft), String(g.monster.id)), [p.ziel]]     # Bild der alten Ansage, bis Stufe 3 sie nach der Lesestufe zeichnet
 
 
 ## Ziel eines Gegners (Chef 08.12., 22:50 „3A“) wie im alten Kampf (Mars.announce): die Arena wählt nach der Denkweise
@@ -847,7 +847,7 @@ func _grak_waehlt(g: RefCounted, p: Dictionary) -> bool:
 ## alten Kampf (Brechen ist Regel 19)
 ## [kraft]: der Schamane gab ihm Kraft, sein Schlag wird groß mit Ring, die Ansage zeigt ihn (R3, Chef 08.12., 16:24: „jeder Angriff
 ## sichtbar“)
-func _absicht(p: Dictionary, kraft := false) -> Dictionary:
+func _absicht(p: Dictionary, kraft := false, g_art := "") -> Dictionary:
 	var a: Dictionary
 	match "kraft_erhalten" if kraft else String(p.art):
 		"kraft_erhalten":
@@ -866,6 +866,10 @@ func _absicht(p: Dictionary, kraft := false) -> Dictionary:
 			a = m.I_PAW
 		_:
 			a = (m.I_POUNCE if bool(p.get("springt", false)) else m.I_HEAVY) if p.zeigt_gross else m.I_SLASH
+			if not p.zeigt_gross:     # einfacher Angriff je Art aus werte.json „absichten“ „grund_je_art“ (Wolf: Biss), sonst „Hieb“
+				var gn = m.get("I_" + String(BrsKampf.w().get("absichten", {}).get("grund_je_art", {}).get(String(g_art), "")).to_upper())
+				if gn != null:
+					a = gn
 	a = a.duplicate()
 	if bool(p.get("springt", false)) and p.zeigt_gross:     # der Sprung kommt mit Ring wie jeder große Schlag (Regel 16)
 		a.ring = true
@@ -1220,10 +1224,10 @@ func held_zug(f, p: Dictionary) -> void:
 		# das Bild ging die Stücke dann nie, Arena.punkt stand schon am Ziel. Dann meldet sich der Weg selbst wie in _gehen (nur dann:
 		# folgt eine Zeile, spielt sie den Weg, eine Zeile mehr stört dort die Wende, drehschritt_kurz_2199)
 		gegangen_zug = Arena.punkt(m, f).distance_to(von_zug) > Arena.GLEICH
-		if not _held_nah(f, t):     # nicht heran: der Rest geht in Wehr
+		if not _held_nah(f, t):     # nicht heran: der Rest geht in die gewählte Haltung (322.6, Chef 14.12., 20:10), wie die Vorschau
 			if gegangen_zug and kerbe <= 0:
 				m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
-			_setze_haltung(f, kerbe, WEHR)
+			_setze_haltung(f, kerbe, h)
 			return
 	var kosten := tun_kosten(String(m.ZAUBER.get(tun, m.HANDLUNG.get(tun, ""))))
 	if kerbe < kosten:     # zu wenig Kerben für dieses Tun: der Rest geht in die Haltung
@@ -1326,10 +1330,22 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 				return g != null and g.standing() and (fern0 or m._ebene().nah(f, g)))
 		return [kerbe, frei_]
 	var gegangen := 0
+	# 322.5 (Chef 14.12., 20:10 „wenn ich einfach auf einen Gegner zulaufe, muss ich mich doch nicht wundern, wenn der zuschlägt“; 20:14
+	# „322.5, ja“): wer frei in die Reichweite eines Lauernden geht, läuft in seinen Schlag wie beim Heranrücken (Regel 17,
+	# _held_stueck), ohne eigene Warnung in der Vorschau; der Lauernde hält dafür sichtbar die Waffe oben (kampfort.gd)
+	var lauernde := gegner().filter(func(g: RefCounted) -> bool: return int(g.gl.lauert) > 0 and int(g.gl.kerben_bereit) > 0 and ab(g, f) > NAH)
 	for i in int(r["felder"]):
 		if frei_ <= 0 and kerbe < _i("schritt"):
 			break
-		var n: int = m._ebene().gehe(f, _pfad_ab(pfad, gegangen), je, false)
+		var n := 0
+		while n < je:     # Schritt für Schritt, damit der Lauernde an der Grenze seiner Reichweite schlägt
+			var s1: int = m._ebene().gehe(f, _pfad_ab(pfad, gegangen + n), 1, false)
+			if s1 < 1:
+				break
+			n += 1
+			if not _lauernde_schlagen(f, lauernde):
+				f.gl.frei = frei_
+				return []
 		gegangen += n
 		if n > 0:
 			if frei_ > 0:
@@ -1350,6 +1366,23 @@ func _gehen(f: Variant, p: Dictionary, kerbe: int, frei_: int, h: String) -> Arr
 			var g = m.by_id(id)
 			return g != null and g.standing() and (fern or m._ebene().nah(f, g)))
 	return [kerbe, frei_]
+
+
+## 322.5: jeder Lauernde aus [lauernde], in dessen Reichweite [f] eben kam, schlägt einmal (Regel 17); das Bild geht vorher den Weg
+## bis hierher. false: der Held fiel oder der Kampf ist aus
+func _lauernde_schlagen(f: RefCounted, lauernde: Array) -> bool:
+	for g: RefCounted in lauernde.duplicate():
+		if not g.standing() or int(g.gl.kerben_bereit) < 1 or ab(g, f) != NAH:
+			continue
+		lauernde.erase(g)
+		m._say("", f.id, null, 0, null, false, false, "KERBE_GEHEN")
+		g.gl.kerben_bereit -= 1
+		_antwort("lauern", g, f, f, g)
+		m._say("", g.id, f.id, 0, null, true, false, "KERBE_LAUERN")
+		auf_held(g, f)
+		if not f.standing() or m.outcome != "ONGOING":
+			return false
+	return true
 
 
 ## (322.6) der Anfang des Wegs [pfad] bis [n] Schritte (je schritt_m auf dem Weg)
@@ -1769,7 +1802,7 @@ func gegner_zug() -> void:
 						a = x
 				a.gl.kraft = true
 				var pa: Dictionary = a.gl.plan if not (a.gl.plan as Dictionary).is_empty() else {"gross": false, "art": "schlag", "zeigt_gross": false}
-				m.intents[a.id] = [_absicht(pa, true), m.intents.get(a.id, [null, [f.id]])[1]]     # R3: die Ansage zeigt den Ring
+				m.intents[a.id] = [_absicht(pa, true, String(a.monster.id)), m.intents.get(a.id, [null, [f.id]])[1]]     # R3: die Ansage zeigt den Ring
 				kerbe -= _i("gross_kosten")
 				m._say("", g.id, a.id, 0, null, false, false, "KERBE_KRAFT")
 			if kerbe >= 1 and m.dice.randf() < float(g.gl.chance):

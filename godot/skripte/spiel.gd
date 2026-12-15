@@ -162,6 +162,7 @@ func starte(w: Dictionary) -> void:
 	if not stand.is_empty():
 		zustand = Zustand.aus_daten(stand["zustand"])
 		werte = BrsHeld.aus_spiel_daten(stand["held"])   # 870.4
+		_ruhende_plaetze()
 		var neben_satz := nebenhand_ausraeumen()   # 1291
 		stufe_abgleichen()
 		var o: Dictionary = stand["ort"]
@@ -184,6 +185,7 @@ func starte(w: Dictionary) -> void:
 	if zustand.brs.is_empty(): zustand.brs = werte.als_daten()
 	werte.name = zustand.name
 	werte.ausstatten(zustand.neue_uid)
+	_ruhende_plaetze()
 	startvorrat(zustand)
 	stufe_abgleichen()
 	werte.voll()
@@ -730,7 +732,7 @@ func tageszeit() -> String:   # Kampfort.tageszeit: tag, abend, nacht
 # Helden, danach bleibt er, wie er war (kein Lohn, keine TP, kein Tod)
 ## 532, 935: was der Held im Kampf trinken oder werfen kann (alt ItemKind POTION, BOMB; Battle.useItem), in dieser Folge in der
 ## Tasche des Kampforts
-const KAMPF_TASCHE := ["potion", "greater_potion", "superior_potion", "remedy", "alchemist_fire", "holy_water"]
+const KAMPF_TASCHE := ["potion", "greater_potion", "superior_potion", "remedy", "alchemist_fire", "holy_water", "spark_potion"]   # spark_potion: Chef 14.12., 18:05
 
 ## 1034: [spielprobe] Probekampf aus dem Reiter Test mit dem Spielhelden: alles zählt wie im Spiel (ohne [probe]), dazu der Söldner
 ## der Wahl, Gegnerzug, Ausweichen und „Nochmal“; nach „Nochmal“ ist der Lohn gutgeschrieben und es kommt "AGAIN" zurück
@@ -808,6 +810,9 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 	lage["verjagen"] = true   # 841: mit einem Goblin-Späher „Kämpfen“ oder „Verjag den Späher“ zu Beginn (Kampfort.tor), auch im Probekampf
 	if nr > 0: lage["nr"] = nr   # 494 (Prüfer 512b): im Kampf dasselbe Fell wie das Monster auf der Karte (Streuner.nr)
 	if probe.is_empty(): lage["aussehen"] = zustand.aussehen   # 403 (Jerry): der Held im Kampf wie im Dorf (HeldFigur)
+	if probe.is_empty() or spielprobe:     # Chef 14.12., 10:28: der Leuchtfunke leuchtet auch im Kampf (figur.gd _funke_kampf); 1034 Spielheld wie im Spiel
+		lage["funke"] = zustand.funke
+		lage["funke_dunkel"] = 1.0 if held.in_hoehle else held.nacht_k   # 1211 (Chef 17.11., 23:56): Grad der Dunkelheit wie in der Welt, nicht die Uhrzeit
 	if probe.is_empty(): lage["leiden"] = zustand.leiden.duplicate()   # 532 (Jerry): Zustände aus dem letzten Kampf (GameState.ailments)
 	if probe.is_empty(): lage["betrunken"] = zustand.betrunken()   # 532 Metrausch wie alt (Battle.drunk): betrunken aus der Schenke in den Kampf
 	if probe.is_empty(): lage["tasche"] = tasche   # 532: die ganze Tasche (aufruf.gd starte)
@@ -888,6 +893,9 @@ func _kampf_lauf(zurueck: Vector2i, gegner := "RUDEL", probe: Array = [], eroeff
 		for id in tasche:   # 532, 935: getrunken oder geworfen (fehlt ein Ding in der Tasche des Kampfs, ist nichts verbraucht)
 			var rest := int((erg["rest"] as Dictionary).get(id, tasche[id]))
 			if rest < int(tasche[id]): zustand.weg(id, int(tasche[id]) - rest)
+		# Chef 14.12., 18:05: im Kampf getrunkener Leuchtfunke brennt danach in der Welt weiter (mars.gd _drink setzt hero „funke“)
+		var funke_held = erg.get("held")
+		if funke_held != null and funke_held.hero != null and bool(funke_held.hero.get("funke", false)): zustand.funke = true
 	if probe.is_empty() and bool(erg.get("rauch", false)) and zustand.anzahl(Geschichte.SMOKE_BUNDLE) > 0: zustand.weg(Geschichte.SMOKE_BUNDLE, 1)   # 494: geworfen
 	var lohn: Dictionary = erg["lohn"]
 	var ende := [String(erg["ende"])]
@@ -1508,6 +1516,7 @@ func test_tat(was: String, mit: Array) -> void:
 			var von2 := karte.id
 			zustand = Zustand.aus_daten(stand["zustand"])
 			werte = BrsHeld.aus_spiel_daten(stand["held"])
+			_ruhende_plaetze()
 			stufe_abgleichen()
 			var o: Dictionary = stand["ort"]
 			betrete(String(o["karte"]), Vector2i(int(o["x"]), int(o["y"])), String(o["blick"]))
@@ -1859,6 +1868,7 @@ func held_werte() -> BrsHeld:
 		# 2125 (Fund Jana 30.11.: Held am Brunnen nackt): ohne starte() (Bildskripte, Filme) mit der Startausruestung wie ein neues Spiel;
 		# seit 431h zeigt ein leerer Platz den Leib
 		if zustand.brs.is_empty(): werte.ausstatten(zustand.neue_uid)
+		_ruhende_plaetze()
 		werte.voll()
 	if not zustand.fert.is_empty(): werte.geuebt = zustand.fert["werte"]   # 471: was er seither geuebt hat
 	return werte
@@ -2158,6 +2168,11 @@ func _kampf_messe() -> void:
 		kampf_mess.add_theme_constant_override("outline_size", 8)
 		e.add_child(kampf_mess)
 	kampf_mess.get_parent().visible = an
+	if an and kampf and kampf.get("ui") != null:     # Chef 14.12., 16:51: höher, aber unter der Zugleiste und links vom Schließen-Knopf
+		var vsz := get_viewport().get_visible_rect().size
+		kampf_mess.position = Vector2(24, kampf.ui.oben_frei() + 6)
+		kampf_mess.custom_minimum_size.x = vsz.x * 0.72 - 24
+		kampf_mess.size.x = kampf_mess.custom_minimum_size.x
 	if an and Engine.get_process_frames() % 15 == 0: kampf_mess.text = bs.stand if bs != null else Messung.kampf_zeile()
 	# 1024 (Chef 12.11., 09:04: Ansage über der Bildrate-Zeile): der Kampfschirm hält die Zeile frei
 	if kampf and kampf.get("ui") != null: kampf.ui.frei_halten = [kampf_mess.get_global_rect()] if an and kampf_mess.text != "" else []
@@ -2661,6 +2676,7 @@ func gehen_499() -> void:
 	zustand.minuten = 11 * 60
 	for k in ["Wachsoldat", "Klosterschüler"]:
 		werte = BrsHeld.fuer_spiel("Thora", "Mensch", k, zustand.neue_uid)
+		_ruhende_plaetze()
 		betrete("village", Vector2i(6, 8), "RIGHT")
 		for l in leute.get_children(): l.free()
 		held.leute = []
@@ -3503,6 +3519,7 @@ func robe_bilder() -> void:
 	ui.oben.visible = false
 	ui.leiste.visible = false
 	werte = BrsHeld.fuer_spiel(zustand.name, "Mensch", "Zauberlehrling")
+	_ruhende_plaetze()
 	var orte := [["wald_tag", "deep_forest", Vector2i(21, 14), 10 * 60, false], ["wald_nacht", "deep_forest", Vector2i(21, 14), 22 * 60 + 25, true],
 		["dorf_tag", "village", Vector2i(6, 8), 11 * 60, false], ["dorf_nah", "village", Vector2i(6, 8), 11 * 60, false]]
 	var nacht := false
@@ -3643,3 +3660,8 @@ func rast_probe() -> void:
 	ui.naechste()
 	# Laden: tests/laden_test.gd (Regeln) und tests/bedienung_test.gd (ladenschirm.gd, 416.3)
 	get_tree().quit()
+
+
+## Umhang ruht (Chef 14.12., 20:24): Angelegtes an ausgeblendeten Plätzen wandert in den Rucksack, seine Werte zählen nicht
+func _ruhende_plaetze() -> void:
+	for g in werte.ablegen_ausgeblendet(): zustand.beutel.append(g)

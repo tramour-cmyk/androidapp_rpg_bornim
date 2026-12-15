@@ -1427,6 +1427,7 @@
       {"de":"der Stillen Jägerin","en":"of the Silent Huntress"}
     ]
   },
+  "plaetze_aus": ["CLOAK"],
   "plaetze": {
     "HEAD": {"de":"Kopf","en":"Head"},
     "CHEST": {"de":"Oberkörper","en":"Chest"},

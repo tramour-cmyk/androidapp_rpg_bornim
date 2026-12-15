@@ -69,7 +69,7 @@ func _lauf() -> void:
 				gedrueckt = true
 			if gedrueckt and not kf.busy and not kf.playing and kf.beats.is_empty():
 				halt = m.outcome == "ONGOING" and not m.autopilot and not m.find("merc").auto
-				var an = _schalter(ui, "BESTÄTIGEN" if m.kerbe else "ANGRIFF")     # (6): im Kerbensystem heißt „Angriff“ „Bestätigen“
+				var an = _schalter(ui, "ANGRIFF")     # Chef 14.12., 18:26 (Kerbholz in der Leiste): „Angriff“ ist auch mit Kerben wieder da, Bestätigen steht nur bei einem Plan
 				offen = an != null and not an.disabled
 				break
 		var bad: bool = ohne > 0 or not gedrueckt or not halt or not offen

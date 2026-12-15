@@ -117,7 +117,7 @@ func _verkauft(s: Dictionary) -> void:
 # Game.shopGear: Thessas Ware ohne das schon Gekaufte; die Fackel geht nie aus (180)
 static func ware(z: Zustand, hw: BrsHeld) -> Array:
 	var satz := z.siege / 8
-	return Beute.ladenware(hw, z.siege).filter(func(g): return String(g["base"]) == "torch" or not z.laden_verkauft.has("%d:%d" % [satz, int(g["uid"])]))
+	return Beute.ladenware(hw, z.siege).filter(func(g): return Beute.stueck_an(g)).filter(func(g): return String(g["base"]) == "torch" or not z.laden_verkauft.has("%d:%d" % [satz, int(g["uid"])]))
 
 static func kaufpreis_von(hw: BrsHeld, g: Dictionary) -> int: return buy_price(hw, Beute.preis(g))
 static func verkaufspreis_von(hw: BrsHeld, g: Dictionary) -> int: return sell_price(hw, maxi(1, Beute.preis(g) / 4))

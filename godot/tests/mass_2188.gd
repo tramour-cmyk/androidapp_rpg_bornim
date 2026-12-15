@@ -580,6 +580,26 @@ func _formj(art: String, o, halt: String) -> void:
 				print("BAHN   %.2f %s" % [bahn[i][0], str(lok.call(bahn[i][1], Transform3D.IDENTITY))])
 		form["angriffe"][hn] = {"t": snappedf(float(bahn[best][0]), 0.01), "biss": o.bite.has(hn) or hn.to_lower().contains("biss"), "spitze": lok.call(spitze_roh, Transform3D.IDENTITY),
 			"leib": lok.call((bahn[best][2] as Array).filter(func(c): return float(c[2]) >= KOERPER_AB * s or o.fighter.monster == null), Transform3D.IDENTITY)}
+		# Theo (Chef 14.12., 20:04: gegen bodennahe Gegner „müssen wir von oben nach unten drauf schlagen“; 595, Chef 11.11., 20:09):
+		# für Held und Gefährten dazu das Bild, in dem die Klinge am tiefsten ist („tief“: t, spitze, leib). Die Ebene rechnet gegen
+		# ein niedriges Ziel damit (ebene.gd _vorstoss_in), das Bild schlägt zu dieser Zeit auf
+		if o.fighter.monster == null:
+			var ti := -1
+			var unten := INF
+			for i in bahn.size():
+				for w in bahn[i][1]:
+					# nur ein Ende, das vor ihm liegt und mindestens die halbe Länge der Waffe von seiner Achse entfernt ist: der Stab
+					# steht in Ruhe mit dem unteren Ende am Fuß, das ist kein Schlag nach unten (Verhältnis, keine Spielzahl)
+					var e: Vector3 = w[0] if (w[0] as Vector3).y < (w[1] as Vector3).y else w[1]
+					if e.z <= 0.0 or Vector2(e.x, e.z).length() < 0.5 * (w[0] as Vector3).distance_to(w[1]):
+						continue
+					var y := e.y - float(w[2])
+					if y < unten:
+						unten = y
+						ti = i
+			if ti >= 0:
+				form["angriffe"][hn]["tief"] = {"t": snappedf(float(bahn[ti][0]), 0.01), "spitze": lok.call(bahn[ti][1], Transform3D.IDENTITY),
+					"leib": lok.call(bahn[ti][2], Transform3D.IDENTITY)}
 	# ohne messbaren Weg der Zähne (kein Gerüst mit Kopfkapseln, etwa die Spinne): die Reichweite des Bisses aus den Daten der Figur
 	# (bite: [Reichweite, Zeit, Winkel], wie figur.gd _vorstoss vor Vorstoß B) als Punkt auf halber eigener Höhe, „ohne_weg“
 	if o.fighter.monster != null:

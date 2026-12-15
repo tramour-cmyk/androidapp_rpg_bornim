@@ -5,7 +5,7 @@ extends SceneTree
 # nicht gerechnet); die Gruppe wehrt nur ab, die Wölfe greifen an. Je Bild: liegt ein Zustandsschild auf einer Ansage, einer Lebensleiste
 # oder einem anderen Zustandsschild, oder eine Lebensleiste auf der Ansage eines anderen?
 # Aufruf: im Ordner godot --headless -s res://tests/zustaende_563.gd (braucht daten/ und kampf/daten/ wie im Bau);
-# ZUSTAND563=A prüft den Vorschlag. Exit 0 = in Ruhe überlappt nichts (in Bewegung gezählt, nur Maß).
+# ZUSTAND563=A prüft den Vorschlag. Ruhe heißt auch: die Kampfkamera fährt nicht (Chef 14.12., 20:11, Karte „Tests folgen der Kamera“). Exit 0 = in Ruhe überlappt nichts (in Bewegung gezählt, nur Maß).
 
 const DAUER_MS := 90000
 var fehler := 0
@@ -106,7 +106,7 @@ func _lauf() -> void:
 		_zustaende(k)
 		ui.balken_of.clear()
 		await process_frame
-		ruhig = not k.busy and not k.playing
+		ruhig = not k.busy and not k.playing and not bool(k.get("kamera_faehrt"))     # Chef 14.12., 20:11: während die Kamera fährt, misst kein Test
 		if ruhig:
 			ruhe_bilder += 1
 		_messe(k)
@@ -133,7 +133,7 @@ func _lauf() -> void:
 				_zustaende(k)
 				ui.balken_of.clear()
 				await process_frame
-				ruhig = not k.busy and not k.playing
+				ruhig = not k.busy and not k.playing and not bool(k.get("kamera_faehrt"))     # Chef 14.12., 20:11: während die Kamera fährt, misst kein Test
 				if ruhig:
 					ruhe_bilder += 1
 				_messe(k)

@@ -342,6 +342,13 @@ static func kapsel(f: Figur) -> Array:
 	return kapsel_bei(f, f.p, f.blick)
 
 
+## Konrad 14.12. (wege_15894 BATS „durch“: Held im Bild 163° anders gedreht als sein Blick in den Regeln, sein Umriss mit dem Schild
+## vorn lag in der Ebene auf der anderen Seite; die Fledermaus stand mit der Körpermitte im gezeigten Umriss): die Kapsel von [x], wie
+## das Bild sie zeigt (Held und Gefährten zum nächsten Feind, _bild_blick); für den Platz am Ziel (platz_finden, angriffsplatz)
+func kapsel_gezeigt(x: Figur) -> Array:
+	return kapsel_bei(x, x.p, _bild_blick(x))
+
+
 func _hindernis_abstand(k: Array, h: Dictionary) -> float:
 	if h.has("vieleck"):
 		var v: PackedVector2Array = h["vieleck"]
@@ -474,7 +481,7 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 ## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Alle (seit Schritt 4 auch die Gegner) schauen in
 ## Ruhe zum nächsten stehenden Feind (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
 ## Angriff) bleibt davon frei, sonst kostete die Drehung zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
-func blicke_jetzt() -> Dictionary:
+func blicke_jetzt(uebernehmen := false) -> Dictionary:
 	var b := {}
 	_liste_schutz.lock()
 	for f: Figur in figuren:
@@ -494,6 +501,10 @@ func blicke_jetzt() -> Dictionary:
 						break
 					bt = bn
 				b[f.id] = bt
+			# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“): ein Gegner rechnet ab der Meldung mit dem Blick, den das Bild zeigt; vorher
+			# rechnete die Ebene Vorstoß und Plätze mit einem anderen Blick als dem gezeigten [uebernehmen]: nur die Meldung (mars.gd _say)
+			if f.seite != "PARTY" and uebernehmen:
+				f.blick = float(b[f.id])
 	_liste_schutz.unlock()
 	return b
 
@@ -526,10 +537,14 @@ func log_start() -> void:
 func drehen(f: Figur, b: float, flucht := false, ziel: Figur = null) -> int:
 	var D: Dictionary = W()["drehen"]
 	var d := absf(angle_difference(f.blick, b))
+	var lang := float(f.k["laenge"]) > GLEICH
 	if d < deg_to_rad(1.0):
+		# Konrad 14.12. (ebene_2188 Durchlauf Grimmzahn Seed 17: Wolf g1 drehte beim Biss unter 1° ungeprüft und stak 0,00x m in g2;
+		# 1,49 m lang schwenkt das Heck bei 1° um 0,03 m): auch die kleine Drehung nur, wenn die Form frei bleibt
+		if lang and not frei_fuer(f, kapsel_bei(f, f.p, b), [ziel] if ziel != null else []):
+			return -1
 		f.blick = b
 		return 0
-	var lang := float(f.k["laenge"]) > GLEICH
 	if lang:
 		var n := ceili(rad_to_deg(d) / float(D["pruef_grad"]))
 		for i in range(1, n + 1):
@@ -601,7 +616,7 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			for j in 16:
 				var m := 0.5 * (lo + hi)
 				var k := kapsel_bei(f, t.p + d * m, (-d).angle())
-				if Arena.kapsel_abstand(k, kapsel(t)) < 0.0:
+				if Arena.kapsel_abstand(k, kapsel_gezeigt(t)) < 0.0:
 					lo = m
 				else:
 					hi = m
@@ -627,7 +642,7 @@ func angriffsplatz(f: Figur, t: Figur, mit_absetzen := true) -> float:
 	var hi := 8.0
 	for j in 16:
 		var m := 0.5 * (lo + hi)
-		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel(t)) < 0.0:
+		if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel_gezeigt(t)) < 0.0:
 			lo = m
 		else:
 			hi = m
@@ -910,7 +925,7 @@ func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 				out["blick"] = b0 + deg_to_rad(g)
 				break
 		wehr_nr[t.id] = nr0 + 1
-	for k: String in ["wehr", "frei"]:
+	for k: String in ["wehr", "frei", "niedrig"]:
 		if v.has(k):
 			out[k] = v[k]
 	return out
@@ -983,8 +998,22 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	var frei := {}
 	var frei_seit := {}
 	var seit := {}
+	# Theo (Chef 14.12., 20:04: gegen sehr bodennahe Gegner „nutzt es nichts, wenn du oben drüber schlägst … da müssen wir von oben
+	# nach unten drauf schlagen“; schon 595, Chef 11.11., 20:09, seit 2188.4 Teil 2 nur noch im toten Bildweg figur.gd _held_schlag):
+	# ist das Ziel niedrig (Oberkante seines Körpers höchstens arena.vorstoss.hieb.niedrig_m), rechnet die Ebene jeden Hieb, der das
+	# Bild seiner tiefsten Klinge gemessen hat (form angriffe „tief“, nur Held und Gefährten), mit diesem Bild und nennt dem Bild
+	# unter „niedrig“, welche Hiebe so an den Körper kommen („reicht“) und wann sie aufschlagen („t“). Das Bild wählt nur daraus
+	var oben_t := -INF
+	for c: Array in leib_t:
+		oben_t = maxf(oben_t, maxf((c[0] as Vector3).z, (c[1] as Vector3).z) + float(c[2]))
+	var nied: bool = oben_t <= float((V.get("hieb", {}) as Dictionary).get("niedrig_m", -INF))
+	var nied_reicht := []
+	var nied_t := {}
 	for hn: String in angriffe:
 		var a: Dictionary = angriffe[hn]
+		if nied and a.has("tief") and not bool(a.get("biss", false)):
+			nied_t[hn] = float(a["tief"]["t"])
+			a = {"biss": false, "spitze": a["tief"]["spitze"], "leib": a["tief"].get("leib", [])}
 		var biss := bool(a.get("biss", false))
 		var R: Dictionary = V["biss" if biss else "hieb"]
 		var paar := []
@@ -1037,6 +1066,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 					erg = e5
 			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
 			gewaehlt.append(name)
+			if not daneben and nied_t.has(hn) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
+				nied_reicht.append(hn)
 		gewaehlt.append(art_ab)
 		out[hn] = paar
 		if am_platz and hn != "*" and float(_stoss(f, fb, a, biss, R, lagen[String(gewaehlt[0])][0], lagen[String(gewaehlt[0])][1], t, kt, tb, false, max_m, fein)[1]) > -float(R["tief"]) + fein + GLEICH:
@@ -1065,6 +1096,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		out["frei"] = frei
 	if not seit.is_empty():
 		out["seit"] = seit
+	if not nied_t.is_empty() and not out.is_empty():
+		out["niedrig"] = {"reicht": nied_reicht, "t": nied_t}
 	if not frei_seit.is_empty():
 		out["frei_seit"] = frei_seit
 	return out
@@ -1211,7 +1244,10 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	var andere := []
 	for x: Figur in figuren:
 		if x != f and x != t and not x.fort and not (x.form.get("koerper", []) as Array).is_empty():
-			mit_form.append(x)
+			# Konrad 14.12. (wolf_mess_438 „Wolf in Wolf“ 0,10 m, „Wölfe durcheinander“): die eigene Seite sperrt den Vorstoß mit ihrem
+			# Umriss (frei_fuer), wie wolf_mess_438 und wege_15894 messen; die Form gilt nur für die andere Seite (438a, Söldner neben dem Helden)
+			if x.seite != f.seite:
+				mit_form.append(x)
 			andere += form_bei((x.form.get("koerper", []) as Array) + (x.form.get("glieder", []) as Array), x.p, _bild_blick(x))
 	# 438a, gemessen und zurückgenommen: ohne die Bedingung „eigener Punkt und Körpermitte vor dem Umriss des Ziels“ kämen Egel,
 	# Fledermaus, Ratte an den Körper (treffer_koerper_438a 390 → 340 offen), wege_15894 zählt das aber als „durch“ (56 statt 2)

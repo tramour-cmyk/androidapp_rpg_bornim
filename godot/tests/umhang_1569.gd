@@ -25,6 +25,7 @@ func figur() -> Node3D:
 func sichtbar(m: Node3D, n: String) -> bool: return (m.get_node(n) as MeshInstance3D).visible
 
 func _init() -> void:
+	Beute.plaetze_aus_probe = []   # prüft den Umhang, der in den Daten bleibt (Umhang ruht, Chef 14.12., 20:24): alle Plätze an
 	var alt := HeldFigur.info
 	HeldFigur.info = {"trachten": {"T_M": {"geschlecht": "M", "eigen": ["leather"],
 			"teile": {"CLOAK": ["Umhang"], "CHEST": ["Brust"]}, "leib": {"Leib_BRUST": ["CHEST"]}}},
