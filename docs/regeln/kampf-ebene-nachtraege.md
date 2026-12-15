@@ -69,7 +69,7 @@ Stand des Baus: Plan 2.3 (7). „Voll“ ist Deckung im Bau, wenn das Hindernis 
 
 ## 12. Kampfmeldungen nach F10 (Plan 4.4.3)
 
-**F10-Kampfmeldungen (Chef 16:43 „Ja zu 1.“, 16:57 „2 Ja, 3 Ja, 4 Ja“):** Fehlangriff nennt Ausweichen, Schild oder Waffe (STORY-SPIEL.md `[279.fehl.*]`, `[279.wolf.fehl.*]`; mars.fehl_art/fehl_text), „Der Sprung geht ins Leere“ bleibt nach Reihenwechsel, Monster weichen aus.
+**F10-Kampfmeldungen (Chef 16:43 „Ja zu 1.“, 16:57 „2 Ja, 3 Ja, 4 Ja“):** Fehlangriff nennt Ausweichen, Schild oder Waffe (STORY-SPIEL.md `[279.fehl.*]`, `[279.wolf.fehl.*]`; mars.fehl_art/fehl_text), „Der Sprung geht ins Leere“ bleibt nach Reihenwechsel, Monster weichen aus. *Geändert für bewaffnete Gegner durch Chef 15.12., 13:48 (Abschnitt 21).*
 
 ## 13. Treffer und Fehlangriff sichtbar (Plan 4.4.3, Chef 11.12., 08:26 bis 08:30)
 
@@ -104,3 +104,9 @@ Chef 16:17: „Das Spiel an sich bleibt aber nicht, weil wir irgendwann doch die
 ## 20. Kein Blut gegen die Rechnung (Plan 4.4.3, Film 32)
 
 Sokrates 13.12., 09:56 (nicht Chef), wörtlich: „kein Blut gegen die Rechnung“.
+
+## 21. Bewaffnete Gegner parieren (Plan 2.3 (10), Chef 15.12., 13:48)
+
+Frage 65 von Sokrates (15.12., 13:52 im Chat, Zeitstempel des Posts): „Sollen bewaffnete Gegner wie Goblins, Kobolde oder Grak künftig parieren, statt immer auszuweichen? Tiere wie Wölfe würden weiter ausweichen.“ Chef 15.12., 13:48 (Nachricht 12:48:58 UTC): „65, ja gerne, ist ja eine Variante. Entweder ausweichen, zur Seite oder nach hinten oder eben mit der Waffe parieren, klar.“
+
+Regel: Ein Fehlangriff gegen einen Gegner mit Waffe zeigt eine von mehreren Varianten: Ausweichen zur Seite, Ausweichen nach hinten oder Parade mit der Waffe. Tiere und Gegner ohne Waffe weichen weiter nur aus (Abschnitt 12). Kampfbericht wie beim Helden (`[279.fehl.aus]`, `[279.fehl.waffe]`). Offen: wie sich ein Fehlangriff auf die Varianten aufteilt (kein Chefwort, keine Zahl); ob ein Gegner mit Bogen pariert (Frage 66).
