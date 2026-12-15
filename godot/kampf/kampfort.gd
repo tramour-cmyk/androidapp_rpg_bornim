@@ -2854,6 +2854,8 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(staub, self, boden, af.head().y - af.position.y))
 	if e.damage > 0:
 		var brust: Vector3 = tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf) * 0.6
+		if fliegt(tf):     # (7) Teil A: der Flieger fliegt höher als die geschätzte Brust, über einem Hindernis noch mehr (kampf_ui _aim_point)
+			brust = ui._aim_point(tf, richt)
 		var namen := []
 		if e.wound and blood_level() > 0 and not _ist_biss(actor, target, lunge_ms, fx):     # 438a: beim Biss erst bei Kontakt (_fx_biss)
 			namen.append(TrefferFx.fuer_anlass("treffer"))
