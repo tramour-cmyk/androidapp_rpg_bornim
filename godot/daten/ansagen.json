@@ -1,0 +1,5 @@
+{
+	"_": "Ansagen der Gegner im Kampf (kampf_ui.gd _draw_intents, 536 t270.10). Ist der Platz über dem eigenen Kopf belegt, steigt die Ansage um stufe_dp, höchstens stufen mal, dann erst neben den Kopf. Vorher 26 dp × 3: eine Stufe war kürzer als die Ansage hoch (rund 33 dp), über einer anderen Ansage half erst die zweite (52 dp). Halbe Stufe legt sie dicht darüber, Höchsthöhe bleibt 78 dp (Wolfgang 14.12., abstand_536).",
+	"stufe_dp": 13,
+	"stufen": 6
+}
