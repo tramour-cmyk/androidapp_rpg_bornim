@@ -403,7 +403,7 @@ func _gl_gegner(f: RefCounted) -> String:
 	var art := art_von(f)
 	var boss: bool = herr == null and bool(f.b.get("boss", false))
 	f.gl = {"art": art, "herr": herr, "boss": boss, "kerben": gegner_kerben(boss), "lauert": 0, "kerben_bereit": 0,
-		"lauerte": false, "offen": false, "kraft": false, "plan": {}, "taeuscht": false, "erster": true, "tempo": tempo_gegner(art),
+		"lauerte": false, "gereizt": false, "offen": false, "kraft": false, "plan": {}, "taeuscht": false, "erster": true, "tempo": tempo_gegner(art),
 		"chance": float(f.b.get("chance", 1.0)), "anfuehrer": herr == null,
 		"ueb": herr == null and bool(f.b.get("ueberfall", false)), "umr": herr == null and bool(f.b.get("umreissen", false)),
 		"stufe_lesen": lesestufe(held.b, art, boss) if held != null else 2}
@@ -756,7 +756,10 @@ func planen() -> void:
 		elif art == "Riesenspinne" and ab(g, z) > NAH:
 			p.art = "netz"
 			p.gross = true
-		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.lauerte:
+		elif art == "Kobold" and ab(g, z) > NAH and not g.gl.gereizt and aktion_fern(z) == "":
+			# 322.5 (Chef 15.12., 10:19 „Dann sollen sie mal lauern, aber ich hoffe, die lauern nicht, wenn ich Fernkämpfer bin und sie
+			# einfach abschlachte, dass sie dann schon kommen“): jeden Zug, solange das Ziel zu ihm hin muss; nicht gegen Schützen und
+			# Zauberer, nicht mehr, sobald ein Schuss oder Zauber einen der Gruppe traf (gereizt, held_schlag)
 			p.art = "lauern"
 		elif art == "Riesenfledermaus":
 			p.art = "sturz"
@@ -1516,6 +1519,10 @@ func treffer_vorschau(f: RefCounted, t: RefCounted, tun: String, von := Vector2.
 ## und [faktor] (Vertiefen, Antwort), nach der Rüstung; Antworten nie kritisch und ohne Ungunst des Flatterns (Regel 7)
 func held_schlag(f, t, tun: String, bonus := 0.0, faktor := 1.0, antwort := false) -> bool:
 	var W := BrsKampf.w()
+	if t.side == "FOES" and (tun == "Z_FUNKEN" or ab(f, t) > NAH):     # 322.5 (Chef 15.12., 10:19): Beschuss reizt die ganze Gruppe
+		for g: RefCounted in gegner():
+			if g.gl.art == t.gl.art:
+				g.gl.gereizt = true
 	var k: Dictionary = W["kampf"]
 	var tb := treff_bonus(f, t, tun, antwort)     # vor den Wirkungen unten (Finte, Umreißen, offen)
 	var fert_name := String(tb[0])
