@@ -98,7 +98,7 @@
     "_kritisch": "952 D (Chef 11.11., 20:03): kritisch in Prozent = zweiter Grundwert x Fertigkeit / 50, nie der Grundwert des Schadens; welcher Grundwert: 'kritisch' je Waffengruppe und Schule (null = nie kritisch)",
     "ausweichen_je_gewandtheit": 2,
     "fernkampf_treffer_je_wahrnehmung": 1,
-    "parieren_anteil_waffenfertigkeit": 0.5,
+    "parieren_anteil_waffenfertigkeit": 0.5, "paradewert_ding": {"quarterstaff": 5, "staff": 5}, "_paradewert_ding": "Regel 23 (Chef 15.12., 19:53 „93C“): der Stab pariert von seiner Form her mit mindestens diesem Wert; nur Abwehrbild (Parade oder Ausweichen), nicht Trefferchance",
     "streuung": 0.2,
     "_streuung": "A: Schaden x gleichverteilt 0,8 bis 1,2 ('kleine Streuung')",
     "held_schlaegt_zuerst": true,

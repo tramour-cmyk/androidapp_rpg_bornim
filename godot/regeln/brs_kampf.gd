@@ -144,6 +144,16 @@ static func parade_wert(b: Dictionary, waffe: String) -> float:
 	return float(b.fert.get(waffe, 0)) * float(w()["kampf"]["parieren_anteil_waffenfertigkeit"])
 
 
+## Paradewert für das Abwehrbild (Regel 23): wie parade_wert, ein Stab aber mindestens mit seinem eigenen Wert (werte.json kampf
+## „paradewert_ding“; Chef 15.12., 19:53 „93C“: der Stab pariert von seiner Form her). Nur für die Aufteilung Parade/Ausweichen,
+## nicht in held_abwehr: Treffen und die Trefferchance des Gegners bleiben gleich.
+static func parade_bild_wert(b: Dictionary, waffe: String, ding: String) -> float:
+	var pw := parade_wert(b, waffe)
+	if pw < 0.0:
+		return pw
+	return maxf(pw, float((w()["kampf"].get("paradewert_ding", {}) as Dictionary).get(ding, 0.0)))
+
+
 ## Ausweichwert des Helden: Fertigkeit Ausweichen + Gewandtheit × Faktor (wie in held_abwehr)
 static func ausweich_wert(b: Dictionary) -> float:
 	var k: Dictionary = w()["kampf"]

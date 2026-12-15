@@ -3016,7 +3016,8 @@ func fehl_art(id: String, roll: Variant, cue := "") -> String:
 	var wt2: Variant = ft2.weapon()
 	var tw2 := BrsKampf.waffe_held(ft2.b, wt2 if wt2 != null else ft2.hero.main, wt2 != null and wt2 != ft2.main_weapon())
 	if an != "Schild":     # Regel 23 (Chef 15.12., 19:16 „90b.“): der Fehlschlag wird im Verhältnis Ausweichwert zu Paradewert aufgeteilt
-		var pw := BrsKampf.parade_wert(ft2.b, tw2)
+		var ws2: Variant = wt2 if wt2 != null else ft2.hero.main
+		var pw := BrsKampf.parade_bild_wert(ft2.b, tw2, String(ws2.get("id", "")) if ws2 is Dictionary else "")
 		if pw <= 0.0:
 			return "Ausweichen"
 		var aw := maxf(0.0, BrsKampf.ausweich_wert(ft2.b))
@@ -3053,7 +3054,8 @@ func abwehr_name(id: String) -> String:
 	var wt = t.weapon()
 	var tw := BrsKampf.waffe_held(t.b, wt if wt != null else t.hero.main, wt != null and wt != t.main_weapon())
 	var nm := String(BrsKampf.held_abwehr(t.b, "nah", tw, not t.drawn)[0])
-	if nm == "Ausweichen" and BrsKampf.parade_wert(t.b, tw) > 0.0:     # Regel 23: wer eine Nahkampfwaffe führt, pariert anteilig (fehl_art)
+	var ws: Variant = wt if wt != null else t.hero.main
+	if nm == "Ausweichen" and BrsKampf.parade_bild_wert(t.b, tw, String(ws.get("id", "")) if ws is Dictionary else "") > 0.0:     # Regel 23: wer eine Nahkampfwaffe führt, pariert anteilig (fehl_art)
 		return "Waffe"
 	return nm if nm in ["Ausweichen", "Schild"] else "Waffe"
 
