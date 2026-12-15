@@ -1723,6 +1723,13 @@ func flughub(fig: Node3D) -> float:
 	return float(mars._ebene().flughub(String(fig.fighter.id), _arena(fig.global_position)))
 
 
+## (7) Teil A: ist die Figur ein Flieger (werte.json arena.flieger)?
+func fliegt(fig: Node3D) -> bool:
+	if mars == null or not mars._ebene_an() or fig.get("fighter") == null or fig.fighter.monster == null:
+		return false
+	return bool(mars._ebene().fliegt(mars._ebene().finde(String(fig.fighter.id))))
+
+
 func ebene_welt(p: Vector2) -> Vector3:
 	return _ground(p.x, p.y)
 

@@ -1765,6 +1765,11 @@ func _flughub() -> void:
 		hub_off = off
 
 
+## so hoch in m ist das Modell gerade über einem niedrigen Hindernis angehoben (für Zielpunkte im Bild)
+func flughub_welt() -> float:
+	return (global_transform.basis * hub_off).y
+
+
 ## 249 (wie im alten MARS): der Getroffene zittert seitlich am Schirm, 4 dp, in 450 ms abklingend.
 func _shake() -> void:
 	var sway := _taumel()
