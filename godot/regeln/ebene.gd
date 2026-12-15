@@ -925,7 +925,7 @@ func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 				out["blick"] = b0 + deg_to_rad(g)
 				break
 		wehr_nr[t.id] = nr0 + 1
-	for k: String in ["wehr", "frei", "niedrig"]:
+	for k: String in ["wehr", "frei", "niedrig", "reicht", "tief"]:
 		if v.has(k):
 			out[k] = v[k]
 	return out
@@ -1009,6 +1009,12 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	var nied: bool = oben_t <= float((V.get("hieb", {}) as Dictionary).get("niedrig_m", -INF))
 	var nied_reicht := []
 	var nied_t := {}
+	# Rudolf (Chef 15.12., 06:32: „die Berechnung, ob es Treffer gibt oder nicht, erfolgt in der Ebene. Und die Visualisierung ist ja
+	# nur die Umsetzung“): gegen jedes Ziel nennt die Ebene dem Bild, welche Bewegungen beim Treffer an seinen Körper kommen („reicht“),
+	# und für Hiebe, die das nur mit dem Bild ihrer tiefsten Klinge schaffen, Weite, Aufschlag und Versatz („tief“: [Weite, t, seit]).
+	# Reine Zusatzausgabe: Würfel, Weiten und alle anderen Angaben bleiben, wie sie sind; das Bild wählt nur unter diesen Hieben
+	var alle_reicht := []
+	var tief_alt := {}
 	for hn: String in angriffe:
 		var a: Dictionary = angriffe[hn]
 		if nied and a.has("tief") and not bool(a.get("biss", false)):
@@ -1068,6 +1074,16 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 			gewaehlt.append(name)
 			if not daneben and nied_t.has(hn) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
 				nied_reicht.append(hn)
+			if not daneben and hn != "*":
+				if float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
+					alle_reicht.append(hn)
+				elif not nied and not biss and (angriffe[hn] as Dictionary).has("tief"):
+					var at: Dictionary = {"biss": false, "spitze": angriffe[hn]["tief"]["spitze"], "leib": angriffe[hn]["tief"].get("leib", [])}
+					for sm: float in [0.0] + ([] if am_platz else (V.get("seit_m", []) as Array)):
+						var e6 := _stoss(f, fb, at, false, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, sm)
+						if float(e6[1]) <= -float(R["tief"]) + fein + GLEICH:
+							tief_alt[hn] = [snappedf(maxf(float(e6[0]), 0.0), 0.01), float(angriffe[hn]["tief"]["t"]), Vector2.from_angle(fb).orthogonal() * sm]
+							break
 		gewaehlt.append(art_ab)
 		out[hn] = paar
 		if am_platz and hn != "*" and float(_stoss(f, fb, a, biss, R, lagen[String(gewaehlt[0])][0], lagen[String(gewaehlt[0])][1], t, kt, tb, false, max_m, fein)[1]) > -float(R["tief"]) + fein + GLEICH:
@@ -1098,6 +1114,10 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		out["seit"] = seit
 	if not nied_t.is_empty() and not out.is_empty():
 		out["niedrig"] = {"reicht": nied_reicht, "t": nied_t}
+	if not out.is_empty():
+		out["reicht"] = alle_reicht
+		if not tief_alt.is_empty():
+			out["tief"] = tief_alt
 	if not frei_seit.is_empty():
 		out["frei_seit"] = frei_seit
 	return out

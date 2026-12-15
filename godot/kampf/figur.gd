@@ -4506,6 +4506,7 @@ var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
+	var tief_wahl: Array = []     # Rudolf: [Weite, Aufschlag, Versatz] der tiefen Klinge (ebene.gd vorstoss „tief“)
 	if fighter.monster == null:
 		if _ss():
 			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
@@ -4517,12 +4518,22 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		# Das Bild würfelt nur unter diesen; reicht der eigene Hieb nicht (ohne Schild), ein Schwerthieb des Satzes, der reicht
 		var nd: Dictionary = vor_ebene.get("niedrig", {})
 		var reicht: Array = (nd.get("reicht", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
+		# Rudolf (Chef 15.12., 06:32: „die Berechnung, ob es Treffer gibt oder nicht, erfolgt in der Ebene. Und die Visualisierung ist
+		# ja nur die Umsetzung“): gegen jedes Ziel nennt die Ebene die Hiebe, die beim Treffer an seinen Körper kommen („reicht“), und
+		# die, die es mit ihrer tiefsten Klinge schaffen („tief“: Weite, Aufschlag, Versatz). Das Bild wählt beim Treffer nur darunter,
+		# wie Theo gegen niedrige Ziele; nennt die Ebene keinen, bleibt die Wahl wie bisher
+		if reicht.is_empty():
+			var td: Dictionary = {} if daneben else vor_ebene.get("tief", {})
+			reicht = ((vor_ebene.get("reicht", []) as Array) + td.keys()).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
 		if not reicht.is_empty() and not nm in reicht:
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
 			var aus: Array = eigene if not eigene.is_empty() else reicht
 			nm = String(aus[randi() % aus.size()])
 		if (nd.get("t", {}) as Dictionary).has(nm):
 			auf = float(nd["t"][nm])
+		elif not daneben and (vor_ebene.get("tief", {}) as Dictionary).has(nm) and not nm in (vor_ebene.get("reicht", []) as Array):
+			tief_wahl = vor_ebene["tief"][nm]
+			auf = float(tief_wahl[1])
 	elif _zweibeiner() and hieb.size() >= 3:
 		var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
 		nm = "Prankenhieb" if pr else "Hieb"
@@ -4555,6 +4566,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# den Schritt ([Treffer, daneben] in m in Blickrichtung); das Bild liest es nur
 	var vor := Vector3.ZERO
 	var weiten: Array = vor_ebene.get(nm, vor_ebene.get("*", []))
+	if not tief_wahl.is_empty() and weiten.size() >= 2:
+		weiten = [float(tief_wahl[0]), weiten[1]]
 	# 438a (Chef 11.12., 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“): nennt die Ebene zu diesem Angriff
 	# die Abwehr des Ziels ([beim Treffer, daneben], ebene.gd vorstoss „wehr“), merkt sie sich der Angreifer; kampfort.gd lässt das
 	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
@@ -4575,6 +4588,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		vor = Vector3(sin(g), 0.0, cos(g)) * float(weiten[1 if daneben else 0])
 		# 438a: seitlicher Versatz des Vorstoßes beim Treffer, wie die Ebene ihn rechnet (ebene.gd vorstoss „seit“)
 		var sv: Dictionary = vor_ebene.get("seit", {})
+		if not tief_wahl.is_empty():
+			sv = {nm: tief_wahl[2]}
 		if daneben and fehl_art == "daneben" and ebene_wehr.size() >= 3 and String(ebene_wehr[2]) == "daneben":
 			sv = vor_ebene.get("frei_seit", {})     # daneben: seitlich am Ziel vorbei
 		if (not daneben or fehl_art == "daneben") and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
