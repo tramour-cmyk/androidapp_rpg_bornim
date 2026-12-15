@@ -87,7 +87,7 @@ func _lauf() -> void:
 		var lang := ap.get_animation(bew).length
 		for b in je:
 			ap.play(bew, 0.0)
-			ap.seek(fmod(float(b) / 15.0, lang), true)
+			ap.seek(fmod(float(b) / float(_arg("fps", "15")), lang), true)
 			for i in 2: await process_frame
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("%s/%04d.png" % [aus, nr])
