@@ -216,10 +216,9 @@ jobs:
           s=$(find "$KAUF/anhang/stufe1" -maxdepth 4 -type d -path '*Status_Effects_VFX_v1*/addons/reeboo_vfx' 2>/dev/null | head -1)
           if [ -n "$s" ]; then mkdir -p $d && cp -rn "$s/." $d/ && rm -f $d/README.md $d/LICENSE.txt
             echo "Zustände: $(ls $d/status_effects 2>/dev/null | grep -E '\.tscn$' | tr '\n' ' ')"; else echo "Zustände: Status Effects nicht da"; fi
-          if [ "${{ github.event.inputs.kampf }}" = "1036" ]; then
-            s=$(find "$KAUF/anhang/stufe1" -maxdepth 4 -type d -path '*Combat_VFX_Mega*/addons/reeboo_combat' 2>/dev/null | head -1)
-            [ -n "$s" ] && { cp -r "$s" godot/addons/ && rm -rf godot/addons/reeboo_combat/demo* && echo "R1: $(find godot/addons/reeboo_combat -name '*.tscn' | wc -l) Szenen"; } || echo "R1: nicht da"
-          fi
+          # Ignaz 15.12. (Chef 14:10 Vorauswahl): R1 immer, nicht nur für den Film 1036; Klirren, Funkenschauer, Krit-Funken, Wuchtschlag (werte.json fx)
+          s=$(find "$KAUF/anhang/stufe1" -maxdepth 4 -type d -path '*Combat_VFX_Mega*/addons/reeboo_combat' 2>/dev/null | head -1)
+          [ -n "$s" ] && { cp -r "$s" godot/addons/ && rm -rf godot/addons/reeboo_combat/demo* && echo "R1: $(find godot/addons/reeboo_combat -name '*.tscn' | wc -l) Szenen"; } || echo "R1: nicht da"
       # 993 (Jerry; Chef 11.11., 20:47: Arkanpfeil „sieht überhaupt nicht gut aus“): R2 Stylized Projectiles (gekauft 623) für den
       # Arkanpfeil (kampf_ui.gd ARKAN_R2, Element arcane), ganzes Paket ohne Vorführung, wie die Probe 623.5. Lizenz verbietet die
       # Weitergabe: nie ins Repo (godot/.gitignore), nur in den Bau. Fehlt es, malt zauber.gd wie bisher; arkan_993 prüft mit ARKAN_R2=1.

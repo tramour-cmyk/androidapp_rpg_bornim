@@ -2093,6 +2093,13 @@ func cast(kind: String, by: String, on: String, crit: bool, missed: bool, after_
 	if r2:
 		_arkan_flug(k.figures[by], k.figures[on], missed, after_ms)
 		return step_ms
+	# Ignaz 15.12. (Chef 14:01 „beim Feuerball musst du laufen“): Feuerzauber fliegen als Geschoss aus dem Combat Mega (R1), wenn
+	# werte.json fx.zauber einen Effekt der Art geschoss nennt und das Paket da ist; sonst malt zauber.gd wie bisher
+	var r1n: String = TrefferFx.fuer_zauber(kind) if kind != "MISSILES" else ""
+	if r1n != "" and by != on and k.figures.has(by) and k.figures.has(on) and String(TrefferFx.eintrag(r1n).get("art", "")) == "geschoss" and TrefferFx.szene(r1n) != null:
+		k.fire_light(on, after_ms + Zauber.arrives(kind), Zauber.duration(kind) - Zauber.arrives(kind), kind == "FIREBALL")
+		_geschoss_flug(r1n, kind, k.figures[by], k.figures[on], missed, after_ms)
+		return step_ms
 	# 348.7a Runde 5 (Prüfer r4: „drei Strahlen eine Bahn“): der wievielte Strahl dieses Wirkenden in Folge
 	var t: float = k.clock_ms + after_ms
 	var last: Array = _in_row.get(by + kind, [-INF, -1])
@@ -2132,6 +2139,32 @@ func _arkan_flug(by, on, missed: bool, after_ms: float) -> void:
 		get_tree().create_timer(after_ms / 1000.0).timeout.connect(func(): _arkan_los(by, on, missed))
 	else:
 		_arkan_los(by, on, missed)
+
+
+## Ignaz 15.12.: Flug eines R1-Geschosses [name] für Zauber [kind] von [by] nach [on]; Ankunft nach Zauber.arrives wie die gemalten
+func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: float) -> void:
+	var los := func() -> void:
+		var k = kampfort
+		if not is_instance_valid(k) or not is_instance_valid(by) or not is_instance_valid(on):
+			return
+		var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
+		dir = dir.normalized() if dir.length() > 0.01 else Vector3.ZERO
+		var hand = by.cast_point()
+		var von: Vector3 = hand if hand != null else by.position + Vector3.UP * (by.head().y - by.position.y) * START_UP + dir * (_girth(by) + 0.1)
+		var ziel: Vector3 = _miss_point(by, on, true) if missed else _aim_point(on, dir, von)
+		var p: Node3D = TrefferFx.projektil(name)
+		if p == null:
+			return
+		var s := maxf(Zauber.arrives(kind) / 1000.0, 0.05)
+		p.set("travel_speed", maxf(von.distance_to(ziel), 0.1) / s)
+		k.add_child(p)
+		p.call("launch", von, ziel)
+		var w: WeakRef = weakref(p)
+		get_tree().create_timer(s + 3.0).timeout.connect(func() -> void: if w.get_ref() != null: w.get_ref().queue_free())
+	if after_ms > 0.0:
+		get_tree().create_timer(after_ms / 1000.0).timeout.connect(los)
+	else:
+		los.call()
 
 
 func _arkan_los(by, on, missed: bool) -> void:

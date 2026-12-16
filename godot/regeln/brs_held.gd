@@ -528,7 +528,7 @@ func getragen() -> Dictionary:
 	if Abnutzung.defekt(s): s = null
 	var r_ := "keine" if Abnutzung.defekt(ding("CHEST")) else ruestung()
 	return {"waffe": String(w_["base"]) if w_ != null else "", "ruestung": r_, "schild": String(s["base"]) if s != null else "",
-		"guete": Beute.guete_von(w_), "ruestung_guete": Beute.guete_von(ding("CHEST")), "schild_guete": Beute.guete_von(s),
+		"guete": Beute.guete_von(w_), "seltenheit": String(w_.get("rarity", "COMMON")) if w_ != null else "COMMON", "ruestung_guete": Beute.guete_von(ding("CHEST")), "schild_guete": Beute.guete_von(s),
 		"zusatz": {"schutz": bonus("AC"), "krit": bonus("CRIT"), "zauber": zauber_prozent(), "abwehr": abwehr_prozent()}}
 
 ## Alles, was der Kampf vom Helden braucht, nach dem BRS (ersetzt aufruf.gd blatt() aus den Heldwerten). [stufe_]: Heldenstufe;
@@ -563,7 +563,7 @@ func kampfblatt(stufe_ := 1, aus := {}, geuebt_ := {}) -> Dictionary:
 	return {"volk": volk, "herkunft": herkunft, "stufe": stufe_, "werte": werte(), "fert": fert, "leben": max_leben(stufe_), "mana": max_mana(),
 		"ausdauer": aus.get("ausdauer", null),     # 467: Ausdauer nach BRS noch offen, bis dahin liefert sie der Spielstand
 		"waffe": {"id": String(aus.get("waffe", "")), "gruppe": gruppe, "grundschaden": int(wd.get("schaden", 0)),
-			"grundwert": wd.get("grundwert"), "art": String(wd.get("art", "nah")), "guete": int(aus.get("guete", 0)),
+			"grundwert": wd.get("grundwert"), "art": String(wd.get("art", "nah")), "guete": int(aus.get("guete", 0)), "seltenheit": String(aus.get("seltenheit", "COMMON")),
 			"guete_faktor": float(gf[int(aus.get("guete", 0))])},
 		"ruestung": {"art": r_art, "schutzwert": int(ru.get(r_art, {}).get("wert", 0)), "fertigkeit": ru.get(r_art, {}).get("fertigkeit"),
 			"guete_faktor": float(gf[int(aus.get("ruestung_guete", 0))])},
