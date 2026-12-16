@@ -1058,6 +1058,58 @@
       "de": "nur per Durchbruch",
       "en": "only by breaking through",
       "_quelle": "(6) Auftrag Fassung 10, Sackgasse: Warnung „nur per Durchbruch“ (Chef 13.12., 22:05/22:08); Wortlaut zur Abnahme am Standbild"
+    },
+    "bericht.durchbruch.versuch": {
+      "de": [
+        "{0} senkt die Schulter und versucht, an {1} vorbeizubrechen.",
+        "{0} wirft sich gegen {1} und sucht den Durchbruch.",
+        "{0} versucht einen Durchbruch an {1} vorbei."
+      ],
+      "en": [
+        "{0} lowers a shoulder and tries to break past {1}.",
+        "{0} throws their weight against {1} to break through.",
+        "{0} tries to break through past {1}."
+      ],
+      "_quelle": "Dortmund 15.12.: Durchbruch im Kampfbericht (Chef 15.12., 20:18; 21:46 „95 ja. 96 ja. 97 ja.“: drei Fassungen im Wechsel), Quelle STORY-BRS-KAMPF.md [5a.bericht.durchbruch]; {0} wer durchbricht, {1} der stärkste Sperrer"
+    },
+    "bericht.durchbruch.gelingt": {
+      "de": [
+        "{0} stößt {1} beiseite und ist durch.",
+        "{1} wankt zur Seite. {0} bricht durch.",
+        "Der Durchbruch gelingt: {0} drängt sich an {1} vorbei."
+      ],
+      "en": [
+        "{0} shoves {1} aside and is through.",
+        "{1} staggers aside. {0} breaks through.",
+        "The breakthrough succeeds: {0} forces their way past {1}."
+      ],
+      "_quelle": "Dortmund 15.12.: Durchbruch im Kampfbericht (Chef 15.12., 20:18; 21:46 „95 ja. 96 ja. 97 ja.“: drei Fassungen im Wechsel), Quelle STORY-BRS-KAMPF.md [5a.bericht.durchbruch]; {0} wer durchbricht, {1} der stärkste Sperrer"
+    },
+    "bericht.durchbruch.haelt": {
+      "de": [
+        "{1} steht wie eine Wand. {0} kommt nicht durch.",
+        "{0} prallt an {1} ab. Der Durchbruch misslingt.",
+        "{1} hält dagegen und drängt {0} zurück."
+      ],
+      "en": [
+        "{1} stands like a wall. {0} cannot get through.",
+        "{0} rebounds off {1}. The breakthrough fails.",
+        "{1} holds firm and forces {0} back."
+      ],
+      "_quelle": "Dortmund 15.12.: Durchbruch im Kampfbericht (Chef 15.12., 20:18; 21:46 „95 ja. 96 ja. 97 ja.“: drei Fassungen im Wechsel), Quelle STORY-BRS-KAMPF.md [5a.bericht.durchbruch]; {0} wer durchbricht, {1} der stärkste Sperrer"
+    },
+    "bericht.durchbruch.kein_raum": {
+      "de": [
+        "{0} sucht eine Lücke, doch hinter {1} ist kein Raum.",
+        "Kein Durchkommen: {1} hat keinen Platz zum Weichen.",
+        "{0} drängt gegen {1}, doch {1} kann nicht weichen."
+      ],
+      "en": [
+        "{0} looks for a gap, but there is no room behind {1}.",
+        "No way through: {1} has nowhere to give way.",
+        "{0} presses against {1}, but {1} cannot give way."
+      ],
+      "_quelle": "Dortmund 15.12.: Durchbruch im Kampfbericht (Chef 15.12., 20:18; 21:46 „95 ja. 96 ja. 97 ja.“: drei Fassungen im Wechsel), Quelle STORY-BRS-KAMPF.md [5a.bericht.durchbruch]; {0} wer durchbricht, {1} der stärkste Sperrer"
     }
   }
 }
