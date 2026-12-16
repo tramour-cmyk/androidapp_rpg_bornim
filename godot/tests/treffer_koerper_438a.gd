@@ -31,6 +31,7 @@ func _initialize() -> void:
 	var d_name := {}
 	var d_alle := {}
 	var ungemessen := []
+	var ohne_nah := []
 	for art: String in formen:
 		if art.begins_with("held:"):
 			continue
@@ -45,6 +46,8 @@ func _initialize() -> void:
 				var d := Vector2.from_angle(deg_to_rad(float(g)))
 				var w = e.neu("b", "FOES", art, d * 4.0, (-d).angle())
 				if Ebene.bester(w).is_empty():
+					if not art in ohne_nah:
+						ohne_nah.append(art)
 					continue
 				w.p = d * e.angriffsplatz(w, h, false)
 				var vor: Dictionary = e.vorstoss(w, h)
@@ -124,12 +127,15 @@ func _initialize() -> void:
 					if laut:
 						print("TK %s > %s %d° %s: vor %.2f, Spitze–Körper %.2f%s%s" % [art, ziel, g, hn, vor[hn][0], lk, ", Abwehr " + nm if nm != "" else "", "" if gut else " NICHT AM KÖRPER"])
 			# keine Messung ist kein Beleg: eine Paarung ohne einen gemessenen Treffer (keine Angriffsform, keine Nahangriffe) sperrt
+			if gem == 0 and art in ohne_nah:     # ohne Nahangriff in den Regeln (Goblin-Späher schießt nur) trifft er nie am Körper
+				print("TK-SUMME %s > %s: kein Nahangriff in den Regeln (werte.json arena.angriffe_je_art), nicht gemessen" % [art, ziel])
+				continue
 			if gem == 0:
 				ungemessen.append("%s > %s" % [art, ziel])
 				print("TK-SUMME %s > %s: NICHT GEMESSEN (keine Angriffsform mit Spitze in werte.json arena.form_je_art)" % [art, ziel])
 				continue
 			print("TK-SUMME %s > %s: %s" % [art, ziel, ("ohne Vorstoß, " if stur else "") + ("alle am Körper" if schlecht.is_empty() else "nicht am Körper: " + ", ".join(schlecht))])
-	print("TK438A %s: %d Treffer gemessen, %d enden nicht am Körper, davon %d von vorn (0°); %d Paarungen nicht gemessen%s" % [pfad, faelle, fehl, fehl0, ungemessen.size(), (": " + ", ".join(ungemessen)) if not ungemessen.is_empty() else ""])
+	print("TK438A %s: %d Treffer gemessen, %d enden nicht am Körper, davon %d von vorn (0°); %d Paarungen nicht gemessen%s; ohne Nahangriff: %s" % [pfad, faelle, fehl, fehl0, ungemessen.size(), (": " + ", ".join(ungemessen)) if not ungemessen.is_empty() else "", ", ".join(ohne_nah) if not ohne_nah.is_empty() else "keine"])
 	print("TK438A Fehlschläge: %d gemessen, %d falsch; mit genannter Abwehrbewegung %s von %s" % [d_faelle, d_fehl, str(d_name), str(d_alle)])
 	# Der Fehlschlag-Teil meldet nur (Chef 11.12., 12:06, Karte im Thread: „Fehlschlag-Teil meldet nur“; PROJEKTPLAN 2.3), bis die Ebene
 	# das Ausweichen rechnet; der Treffer-Teil sperrt (Chef 11.12., 11:08)
