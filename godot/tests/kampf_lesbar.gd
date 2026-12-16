@@ -44,7 +44,6 @@ func _lauf() -> void:
 	if DisplayServer.get_name() == "headless":
 		DisplayServer.window_set_size(Vector2i(1080, 2340))
 		root.size = Vector2i(1080, 2340)
-	var entwurf := true     # alle Texte abgenommen; texte.json „kerben“ hat keinen Entwurf mehr
 	var s := int(_env("SEED", "7"))
 	seed(s)
 	var p = Probe.new()
@@ -78,24 +77,22 @@ func _lauf() -> void:
 		await _warte(6)
 		var ziel = kf.mars.gk.vorschlag_ziel(f)
 		if zug == 1:
+			# Chef 16.12., 08:54/09:00: keine Erklärung im ersten Kampf mehr, dafür „?“ mit dem Kampfteil des Handbuchs
 			var erklaert: bool = kf.ui.tip_offen and K.text("erster_kampf") != "" and kf.ui.tip.text == K.text("erster_kampf")
-			_pruef(erklaert == entwurf, "Erklärung im ersten Kampf als Fenster %s" % erklaert)
-			if erklaert:
-				var u_erst: float = kf.ui.tip.position.y + kf.ui.tip.get_combined_minimum_size().y
-				kf.ui.show_tip("x")     # ein gewöhnliches Erklärfenster zum Vergleich: gleiche Unterkante (833 A, über Würfel und Raster)
-				var u_tipp: float = kf.ui.tip.position.y + kf.ui.tip.get_combined_minimum_size().y
-				kf.ui.show_tip(K.text("erster_kampf"), true)
-				_pruef(absf(u_erst - u_tipp) < 2.0 and u_tipp > kf.ui.kampfort.scene_rect().size.y * 0.7,
-					"Fenster unten wie jedes Erklärfenster (Unterkante %.0f, Tipp %.0f)" % [u_erst, u_tipp])
-				await _warte(int(8 * FPS))     # keine Uhr: nach 8 s noch offen
-				_pruef(kf.ui.tip_offen, "Fenster bleibt ohne Tipp")
-				await _knips("1-erster-zug")
-				var ev := InputEventMouseButton.new()
-				ev.button_index = MOUSE_BUTTON_LEFT
-				ev.pressed = true
-				kf.ui.tip.gui_input.emit(ev)
-				_pruef(not kf.ui.tip_offen, "ein Tipp schließt das Fenster")
-				_pruef(kf.ui.kampfort.flaggen.has(kf.ui.HINWEIS_KERBEN), "Flagge im Spielstand gesetzt")
+			_pruef(not erklaert, "keine Erklärung im ersten Kampf als Fenster")
+			_pruef(kf.ui.hilfe_rect.has_area(), "Knopf „?“ steht")
+			await _knips("0-arena-fragezeichen")
+			await _tipp(kf.ui.hilfe_rect.get_center())
+			await _warte(3)
+			var schirm: Node = kf.ui.get_node_or_null("Schirm")
+			var texte: Array = [] if schirm == null else schirm.find_children("*", "RichTextLabel", true, false).map(func(x): return (x as RichTextLabel).get_parsed_text())
+			var titel: Array = [] if schirm == null else schirm.find_children("*", "Label", true, false).map(func(x): return (x as Label).text)
+			_pruef(schirm != null and "Drei Kerben." in titel and not "Rasten." in titel and texte.size() >= 5,
+				"„?“ zeigt den Kampfteil des Handbuchs (%d Absätze: %s)" % [texte.size(), str(titel)])
+			await _knips("1-handbuch-kampf")
+			if schirm != null:
+				schirm.queue_free()
+			await _warte(2)
 			await _tipp(_auf(kf.figures[ziel.id]))
 			await _warte(3)
 			await _tipp(_auf(kf.figures[ziel.id]))     # (6) Chef 13.12., 22:09: der zweite Tipp aufs selbe Ziel löst aus

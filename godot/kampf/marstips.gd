@@ -16,8 +16,8 @@ const DEFEND := ["Bis zu deinem nächsten Zug haben Angriffe auf dich Ungunst, d
 const COVER := ["Nur aus der vorderen Reihe: einen Zug lang ziehst du jeden angekündigten Schlag auf Freunde auf dich, jeden mit Ring. Ring perfekt: Gegenschlag.",
 	"Front row only: for one turn you draw every announced blow aimed at friends, each with a ring. Perfect ring: a counterblow."]
 const MERC := ["Auto: der Söldner kämpft selbst. Selbst: du gibst ihm jeden Befehl.", "Auto: the mercenary fights on their own. Manual: you give every order."]
-const AUTOPILOT := ["Spielt deinen Helden: Waffe, Kleinzauber, Heilung für einen schwachen Freund. Fängt den Ring immer gut, nie perfekt. Hält an unter einem Drittel des Lebens und bei einer starken Absicht; nie gegen Bosse.",
-	"Plays your hero: weapon, minor spells, healing for a weak friend. Always meets the ring well, never perfectly. Stops below a third of life and on a strong intent; never against bosses."]
+const AUTOPILOT := ["Spielt deinen Helden: Waffe, Kleinzauber, Heilung für einen schwachen Freund. Trifft jeden Ring gut, nie perfekt. Hält an unter einem Drittel des Lebens; nie gegen Bosse.",
+	"Plays your hero: weapon, minor spells, healing for a weak friend. Meets every ring well, never perfectly. Stops below a third of life; never against bosses."]     # [1069.tip.automatik] (Goslar 16.12., Chef 08:37 „113 A“)
 
 ## 210: langes Drücken auf die Ansage eines Gegners (210T)
 const INTENTS := {

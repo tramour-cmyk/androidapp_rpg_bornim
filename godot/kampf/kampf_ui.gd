@@ -89,7 +89,7 @@ var karte_rect := Rect2()     # (6) Schalter Draufsicht
 var tempo_rect := Rect2()      # 600: Tempo (im Spiel), links neben den Würfeln
 var win_rect := Rect2()        # 272 (Testmodus): Haken gewinnt, Kreuz verliert sofort
 var lose_rect := Rect2()
-var mess_rects: Array = []     # Chef 10.12., 19:43 (Testmodus): Messschalter Relief und Schatten auch im Kampf, links neben dem Kreuz
+var hilfe_rect := Rect2()      # Goslar 16.12. (Chef 16.12., 08:54/09:00): „?“ öffnet den Kampfteil des Handbuchs
 
 
 func t(de: String, en: String) -> String:
@@ -380,7 +380,7 @@ func _scene_input(ev) -> void:
 	if kerbe != null:
 		kerbe.gedrueckt(p)
 	if kerbe != null and (dice_rect.has_point(p) or karte_rect.has_point(p) or tempo_rect.has_point(p) or lose_rect.has_point(p) \
-			or win_rect.has_point(p) or mess_rects.any(func(x: Rect2) -> bool: return x.has_point(p))):
+			or win_rect.has_point(p) or hilfe_rect.has_point(p)):
 		kerbe.druck_t0 = 0     # (6) ein Schalter ist kein Tipp in die Szene: das Loslassen stellt keine Vorschau und nimmt keine weg
 	if dice_rect.has_point(p):
 		dice_on = not dice_on
@@ -393,13 +393,8 @@ func _scene_input(ev) -> void:
 		kampfort.test_end(false)
 	elif win_rect.has_point(p):
 		kampfort.test_end(true)
-	elif mess_rects.size() == 2 and (mess_rects[0] as Rect2).has_point(p):
-		Relief.schalte(not Relief.an)
-		overlay.queue_redraw()
-	elif mess_rects.size() == 2 and (mess_rects[1] as Rect2).has_point(p):
-		Testmodus.ohne_schatten = not Testmodus.ohne_schatten
-		Testmodus.leistung_anwenden(get_tree())
-		overlay.queue_redraw()
+	elif hilfe_rect.has_point(p):
+		handbuch_zeigen()
 	elif not kampfort.ring_open and _status_tip(p) != "":
 		show_tip(_status_tip(p))     # 536: ein Tipp auf ein Zustandsschild erklärt es
 	else:
@@ -448,12 +443,8 @@ func _process(_dt: float) -> void:
 	# weg; läuft seine Zeit noch, kommt es danach wieder
 	tip.visible = tip_offen and not kampfort.ring_open and ring_target == ""
 	overlay.queue_redraw()
-	# Kampf lesbar (E2, Chef 08.12., 16:24 über Sokrates; unten wie jedes Erklärfenster, Chef 08.12., 17:2x): im ersten Kampf mit
-	# Kerben, sobald der Held wählt, einmal je Spielstand die Erklärung; sie bleibt, bis ein Tipp sie schließt
-	# Richard 11.12. (A56 Build 320: Messliste und Erklärung übereinander unlesbar): im Kampf mit „Kampf messen“ kommt die Erklärung erst im nächsten Kampf
-	if kerbe != null and not kampfort.flaggen.has(HINWEIS_KERBEN) and not kampfort.has_node("Bausteine806") and kerbe.waehlender() != null and kerbe.text("erster_kampf") != "":
-		kampfort.flaggen[HINWEIS_KERBEN] = true
-		show_tip(kerbe.text("erster_kampf"), true)
+	# Die Erklärung im ersten Kampf (Kampf lesbar E2, Chef 08.12.) entfällt: Chef 16.12., 08:54 „dieser eingeblendete Text … ist so
+	# klein und futzelig … können wir mal … weglassen“, 09:00 „die einmalige Anzeige auch nicht brauchen“; dafür „?“ (handbuch_zeigen)
 	if kerbe != null and log_area != null:     # Kampf lesbar: die Planzeilen folgen jedem Tipp am Daumen
 		var pz := str(kerbe.planzeilen())
 		if pz != _planzeilen_alt:
@@ -2012,7 +2003,7 @@ func _draw_overlay() -> void:
 		tempo_rect = Rect2()
 		win_rect = Rect2()
 		lose_rect = Rect2()
-		mess_rects = []
+		hilfe_rect = Rect2()
 	else:
 		_draw_turns(sr)
 		_draw_bewegungen()
@@ -3616,7 +3607,7 @@ func _draw_switches(sr: Rect2) -> void:
 		tempo_rect = Rect2()
 		win_rect = Rect2()
 		lose_rect = Rect2()
-		mess_rects = []
+		hilfe_rect = Rect2()
 		return
 	var s := 40 * dp
 	# 1024 (Chef 12.11., 09:04, Wolfskampf Build 278: Schalterreihe halb vom Kasten verdeckt; schalter_1024): seit 992 ist die Szene
@@ -3666,9 +3657,17 @@ func _draw_switches(sr: Rect2) -> void:
 		overlay.draw_polyline(raute, Color(GOLD, 0.9 if an else 0.55), 1.5 * dp, true)
 		overlay.draw_circle(kc + Vector2(-kr * 0.3, kr * 0.1), 2.0 * dp, Color(GOLD, 0.9 if an else 0.55))
 		overlay.draw_circle(kc + Vector2(kr * 0.4, -kr * 0.1), 2.0 * dp, Color(WARN, 0.9 if an else 0.55))
+	# Goslar 16.12. (Chef 16.12., 08:54 „Ein Button der erklärt, wie der Kampf läuft … aus dem Handbuch, ein Auszug“; 09:00 „ein
+	# Fragezeichen [ist] sehr selbsterklärend“): „?“ links neben der Draufsicht, solange der Kampf läuft
+	hilfe_rect = Rect2()
+	if laeuft():
+		hilfe_rect = Rect2(links - 48 * dp, y, 48 * dp, 48 * dp)
+		links -= 48 * dp
+		var hb := Rect2(hilfe_rect.position + Vector2(4, 4) * dp, Vector2(s, s))
+		_chip(hb, Color.BLACK, RIM, 1.0)
+		overlay.draw_string(font, Vector2(hb.position.x, hb.position.y + hb.size.y * 0.5 + font.get_ascent(sp(20)) * 0.4), "?", HORIZONTAL_ALIGNMENT_CENTER, hb.size.x, sp(20), Color(GOLD, 0.9))
 	# 272 (Chef 20.10., nur im Testmodus, TestEndUi.kt): links neben den Würfeln Kreuz (verlieren) und Haken (gewinnen), solange
 	# der Kampf läuft und kein Ring offen ist; das angetippte leuchtet, bis es gilt
-	mess_rects = []
 	win_rect = Rect2()
 	lose_rect = Rect2()
 	if not Testmodus.ist_an() or not laeuft() or kampfort.ring_open:
@@ -3690,17 +3689,14 @@ func _draw_switches(sr: Rect2) -> void:
 		else:
 			overlay.draw_line(q.position, q.end, col, 2 * dp, true)
 			overlay.draw_line(Vector2(q.end.x, q.position.y), Vector2(q.position.x, q.end.y), col, 2 * dp, true)
-	# Chef 10.12., 19:43 („Da komme ich halt nie vom Kampfbildschirm aus in die Einstellungen“): die zwei Messschalter, die im Kampf
-	# wirken, R = Relief, S = Schatten; goldener Rand = an. Tusche und Nebel der Welt gibt es im Kampfort nicht.
-	var mi := 0
-	for z: Array in [["R", Relief.an], ["S", not Testmodus.ohne_schatten]]:   # Buchstaben: ◑ und ◐ fehlen in der Kampfschrift
-		var mr := Rect2(links - (144 + 48 * mi) * dp, y, 48 * dp, 48 * dp)
-		mess_rects.append(mr)
-		var mb := Rect2(mr.position + Vector2(4, 4) * dp, Vector2(s, s))
-		_chip(mb, Color.BLACK, GOLD if z[1] else RIM, 1.0)
-		overlay.draw_string(font, Vector2(mb.position.x, mb.position.y + mb.size.y * 0.5 + font.get_ascent(sp(18)) * 0.4), String(z[0]), HORIZONTAL_ALIGNMENT_CENTER, mb.size.x, sp(18), Color(GOLD, 0.9 if z[1] else 0.5))
-		mi += 1
 
+
+## Goslar 16.12.: der Kampfteil des Handbuchs in normaler Schrift (Menue.absaetze), „‹ ZURÜCK“ schließt ihn
+func handbuch_zeigen() -> void:
+	if has_node("Schirm"):
+		return
+	var d := Spielstaende.schirm(self, Sprache.t(Sprache.texte.get("anleitung", {}).get("titel", "")), func(): pass)
+	Menue.absaetze(d["inhalt"], Menue.anleitung_teile(true))
 
 ## Where the stroke from a sign to its own head starts: from below when the sign is above, else from the near edge.
 func _stroke_from(r: Rect2, fx: float, head: float) -> Vector2:

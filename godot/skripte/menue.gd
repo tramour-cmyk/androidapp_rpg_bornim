@@ -2230,13 +2230,16 @@ var geraet_auf := false
 # 352 GuideScreen wie alt: schwarz, ein Kasten, oben der Titel, je Absatz die fette Eroeffnung als Ueberschrift in Gold (16 sp),
 # der Rest 15 sp, fette Woerter (Knoepfe) halbfett in Gold; unten „Zurück“. 870.13: Handbuch nach dem BRS (Homer 870.15,
 # STORY-BRS-ANLEITUNG.md, STORY-HANDBUCH-1.md), ohne Klassen; Zahlen als Platzhalter aus den Regelwerten (Chef 01.11., 423 2)
-static func anleitung_teile() -> Array:
+# Goslar 16.12. (Chef 16.12., 08:54/09:00: „?“ in der Arena zeigt den Kampfteil des Handbuchs): nur_kampf nimmt die Absätze mit „kampf“
+static func anleitung_teile(nur_kampf := false) -> Array:
 	var r := []
 	# Ida Kampftexte (Chef 09.12., 17:14): ein Absatz mit „kerbe“ gilt nur, wenn der Schalter des Kerbensystems so steht
 	# (werte.json „kerbe“ „an“, wie Kerbe.an()); mit Kerben [1267.handbuch.kampf] und [1267.handbuch.kerben] statt [870.15.kampf]
 	var kerbe_an := bool(BrsHeld.lade().get("kerbe", {}).get("an", false))
 	for p in Sprache.texte.get("anleitung", {}).get("teile", []):
 		if p is Dictionary and p.has("kerbe") and bool(p["kerbe"]) != kerbe_an:
+			continue
+		if nur_kampf and not (p is Dictionary and bool(p.get("kampf", false))):
 			continue
 		r.append(platzhalter(Sprache.t(p)))
 	return r
@@ -2268,9 +2271,13 @@ func anleitung() -> void:
 	# 630 (549a „Schirm“): ohne Kasten, Titel 22 sp mit Zierlinie, unten „‹ ZURÜCK“ (Spielstaende.schirm)
 	var d := Spielstaende.schirm(self, Sprache.t(Sprache.texte.get("anleitung", {}).get("titel", "")), func(): pass)
 	var v: VBoxContainer = d["inhalt"]
+	absaetze(v, anleitung_teile())   # 870.13: Handbuch nach dem BRS (Homer 870.15)
+
+# Die Absätze des Handbuchs in v; auch für den Kampfteil hinter „?“ in der Arena (kampf_ui.gd, Goslar 16.12.)
+static func absaetze(v: VBoxContainer, teile: Array) -> void:
 	var halbfett := Stil.variante(0.2, false, true)   # 584: der echte halbfette Schnitt wie alt (GuideScreen.kt 57, SemiBold) statt kuenstlich verdickt
 	var gerade := Stil.variante(0.2)
-	for t in anleitung_teile():   # 870.13: Handbuch nach dem BRS (Homer 870.15)
+	for t in teile:
 		var st := stuecke(t)
 		var absatz := VBoxContainer.new()
 		absatz.add_theme_constant_override("separation", 0)
