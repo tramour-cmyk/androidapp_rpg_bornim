@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 4.4.2 Bild je Figur (Chef 10.12., 15:00 „Ja zu 2“; 17:09: nach Relief, Kobold, Goblin einmal alle neu): nimmt alle Figuren des
+# 4.4.2 Bild je Figur (auch fürs Bestiarium: godot/daten/figurenbilder/<kennung>.bild, danach committen) (Chef 10.12., 15:00 „Ja zu 2“; 17:09: nach Relief, Kobold, Goblin einmal alle neu): nimmt alle Figuren des
 # Katalogs wie im Spiel auf (Handyrenderer Vulkan mobile) und legt <ziel>/<kennung>.jpg und <ziel>/blatt.jpg (alle mit Namen) ab.
 #   Monster: kampf/probe.tscn im Kampfort ihrer Kartengruppe (NUR, NAH), Leute und Dorftiere: godot/tests/figurenbilder_442.gd
 # Vorher am Rechner: Kaufmodelle (`cp tools/sim444/werte.json godot/daten/ && python3 tools/godot/bau_am_rechner.py --cache --laden`,
@@ -86,6 +86,9 @@ for r in ["monster", "leute", "dorftiere"]:
     for i in k[r]:
         try:
             quelle(r, i).convert("RGB").save(f"{ziel}/{i}.jpg", quality=88); reihe.append((r, i))
+            # Bestiarium (Chef 16.12., 09:03 „Ja, zu 118 … fest ins Spiel“): dieselben Bilder als daten/figurenbilder/<kennung>.bild
+            os.makedirs(repo + "/godot/daten/figurenbilder", exist_ok=True)
+            quelle(r, i).convert("RGB").save(f"{repo}/godot/daten/figurenbilder/{i}.bild", "JPEG", quality=88)
         except FileNotFoundError: fehlt.append(i)
 T, S = 240, 6
 o = Image.new("RGB", (S * T, (len(reihe) + S - 1) // S * (T + 26)), (14, 18, 24))
