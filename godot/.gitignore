@@ -10,6 +10,8 @@ daten/*
 # 4.5 Ladebilder je Ort (Chef 08.12.): selbst gerendert (tools/ladebild/ansichten.json), Quelle, nicht Bau
 !daten/ladebild.json
 !daten/ladebild/
+# 4.4.2 Bild je Figur fürs Bestiarium (Chef 16.12., 09:03 „Ja, zu 118 … fest ins Spiel“): neu mit tools/figurenbilder.sh
+!daten/figurenbilder/
 !daten/kartenblatt.json
 # 4.3 Fels der Blutzahnhoehle (R11 als Zusatz in toon.gdshader), Zahlen
 !daten/hoehle_fels.json

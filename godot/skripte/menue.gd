@@ -41,6 +41,10 @@ var leiste: HBoxContainer
 var inhalt: VBoxContainer
 var rolle: ScrollContainer
 var bisher := false               # Chronik: „Bisher geschehen“ statt Auftraege
+var bestiar := false              # 4.4.2 Chronik: Bestiarium (bestiarium.gd); Reiter, zugeklappte Gebiete, offene Figur
+var bestiar_reiter := "monster"
+var bestiar_zu := {}
+var bestiar_figur := ""
 var erledigt_auf := false
 var karte_direkt := false         # 528 (86.2, vm.mapDirect): vom Kartenzeichen geoeffnet; der Reiter Karte noch einmal schliesst
 var meldung_: Label                # 399.1: was Benutzen, Anlegen, Wegwerfen sagt (alt vm.toast), drei Sekunden
@@ -2426,10 +2430,16 @@ func chronik() -> void:
 	Chronik.gelesen(z)
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", int(6 * DP))
-	r.add_child(Spielstaende.wahl("Aufträge" if de else "Quests", func(): bisher = false; baue(), not bisher))   # 860: ohne Kasten
-	r.add_child(Spielstaende.wahl("Bisher geschehen" if de else "Story so far", func(): bisher = true; baue(), bisher))
+	r.add_child(Spielstaende.wahl("Aufträge" if de else "Quests", func(): bisher = false; bestiar = false; baue(), not bisher and not bestiar))   # 860: ohne Kasten
+	r.add_child(Spielstaende.wahl("Bisher geschehen" if de else "Story so far", func(): bisher = true; bestiar = false; baue(), bisher and not bestiar))
+	r.add_child(Spielstaende.wahl(Sprache.t(Bestiarium.NAME), func(): bestiar = true; bestiar_figur = ""; baue(), bestiar))   # 4.4.2 (Chef 16.12., 09:02)
+	for w in r.get_children():     # 4.4.2: drei Schalter, Breite nach der Länge des Worts (sonst „BISHER GESCHEHEN“ abgeschnitten)
+		w.size_flags_stretch_ratio = float((w.get_child(0) as Label).text.length())
 	inhalt.add_child(r)
 	luecke(10)
+	if bestiar:
+		Bestiarium.baue(self, inhalt)
+		return
 	if bisher:
 		var l := Chronik.bisher(z)
 		for i in l.size():
