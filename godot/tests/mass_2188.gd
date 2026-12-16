@@ -446,7 +446,11 @@ func _ziel(o, key: String, s: float) -> Array:
 				best = i
 		if best >= 0:
 			var ab: Vector3 = ks[best][1] - ks[best][0]
-			je[best].append([bd, 0.0 if ab.length_squared() < 1e-8 else clampf((q - ks[best][0]).dot(ab) / ab.length_squared(), 0.0, 1.0)])
+			var tq: float = 0.0 if ab.length_squared() < 1e-8 else (q - ks[best][0]).dot(ab) / ab.length_squared()
+			# Oldenburg 16.12. (Seitenbild Grabhund, Hundertfüßer): Punkte jenseits der Enden (Beine, Kopf am Kettenende)
+			# zählen nicht, sonst wird die Kugel am Ende einer Knochenkette zu dick
+			if tq >= 0.0 and tq <= 1.0:
+				je[best].append([bd, tq])
 	var out: Array = []
 	for i in ks.size():
 		if je[i].size() < ZIEL_NETZ_PUNKTE:
