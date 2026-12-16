@@ -52,6 +52,7 @@ func _lauf() -> void:
 		kf.mars.find("merc").auto = true
 		kf.mars.find("hero").auto = true
 		kf.ui.uhr = func() -> int: return int(Engine.get_process_frames() * 1000.0 / FPS)
+		_takt_an(kf)
 		while kf.verhuellt:
 			await process_frame
 		var je_art := {}
@@ -65,6 +66,7 @@ func _lauf() -> void:
 				continue
 			typen += 1
 			await _flanke(kf, g, je_art[a])
+		takt.aus = true
 		p.queue_free()
 		await process_frame
 	print("DREH2065: %d Fehler bei %d Stellungen am Gegner, %d Figurarten in %d Probekämpfen, %d nach „setzt ein“, %d nicht messbar (geht noch)" % [fehler, geprueft, typen, arten.size(), eingesetzt, geht_noch])
@@ -79,9 +81,11 @@ func _flanke(kf, g: String, fid) -> void:
 		kf.mars.find(k).hp = 99999
 	for w in [30.0, 60.0, 90.0, 120.0]:
 		for seite in [1.0, -1.0]:
+			await _takt_halten(kf)
 			var f = kf.figures.get(fid)
 			if f == null or f.down or f.dead_at >= 0 or kf.mars.outcome != "ONGOING" or h.down:
 				print("  %s %s: aus dem Kampf, Rest übersprungen" % [g, fid])
+				takt.halt = false
 				return
 			for id in kf.figures:     # nur Held und diese Figur, wie dreh_1072 FLANKE
 				kf.figures[id].visible = str(id) == "hero" or str(id) == str(fid)
@@ -127,6 +131,7 @@ func _flanke(kf, g: String, fid) -> void:
 			kf.platz_eigen[fid] = Mars.FRONT
 			f.aim = null
 			f.announce(f.angesagt, h)
+			takt.halt = false
 			var steif := OS.get_environment("GEGENPROBE") != ""     # Gegenprobe 2199-Ü22: eine Figur, die sich wirklich nicht dreht, bleibt rot
 			var y_steif: float = f.rotation.y
 			var n := 0
@@ -134,6 +139,7 @@ func _flanke(kf, g: String, fid) -> void:
 			var setzt := false
 			while n < int(FPS * WARTE_S):
 				await process_frame
+				_takt_warten(kf)
 				n += 1
 				if not is_same(kf.shown, letzte) and kf.shown is Dictionary:
 					letzte = kf.shown
@@ -151,6 +157,7 @@ func _flanke(kf, g: String, fid) -> void:
 			var bed := 0     # 900: das Ziel eines Hiebs dreht sich nicht; gemessen wird, wenn der Hieb des Helden vorbei ist (bedroht bis Hiebende, figur.gd halt_fuer_hieb), höchstens HIEB_WARTE_S (2199-Ü22)
 			while f.bedroht() and bed < int(FPS * HIEB_WARTE_S):
 				await process_frame
+				_takt_warten(kf)
 				bed += 1
 				if steif:
 					f.rotation.y = y_steif
@@ -183,6 +190,47 @@ func _flanke(kf, g: String, fid) -> void:
 				print("FEHLER 2065 Dreh: " + zeile)
 			else:
 				print("  " + zeile)
+
+
+## Gerda 16.12. (Schwankung main 13/17 bei gleicher Saat): die Regeln rechnen im eigenen Faden voraus (kampfort.gd _run), das Bild
+## spielt die Meldungen danach ab, am Rechner 2 bis 8 Meldungen hinterher. Von Hand gestellt mitten darin, brachten die schon
+## gerechneten Meldungen Blicke vom alten Platz (_blicke_setzen), und Regeln und Bild sahen den Helden an verschiedenen Stellen;
+## wie weit sie voraus waren, hing vom Rechner ab. Darum im Gleichschritt: nach jeder Meldung warten die Regeln, bis das Bild sie
+## gespielt hat; gestellt wird, wenn die Regeln stehen und das Bild alles gezeigt hat. Inhalt der Meldungen und Prüfwerte unverändert
+var takt := {"halt": false, "wartet": false, "aus": false}
+func _takt_an(kf) -> void:
+	takt.aus = false
+	takt.halt = false
+	kf.mars.listener = func(e):
+		kf._post({"say": kf._mit_waffen(e)})
+		takt.wartet = true
+		var bis := Time.get_ticks_msec() + 60000
+		while not takt.aus and Time.get_ticks_msec() < bis and (takt.halt or kf.playing or not kf.beats.is_empty()):
+			OS.delay_msec(2)
+		takt.wartet = false
+
+
+## rechnen die Regeln gerade (das Bild hat alles gezeigt), steht das Bild, bis die nächste Meldung da ist: sonst liefe das Bild so viele
+## Bilder weiter, wie der Rechner für die Meldung braucht (Vorstoß 0,4 bis 0,9 s), und die Drehung stünde je Lauf anders
+func _takt_warten(kf) -> void:
+	var bis := Time.get_ticks_msec() + 60000
+	while kf.busy and not takt.wartet and not kf.playing and kf.beats.is_empty() and kf.worker != null and kf.worker.is_alive() \
+			and Time.get_ticks_msec() < bis:
+		OS.delay_msec(1)
+
+
+## wartet, bis die Regeln nach einer Meldung stehen (oder nichts rechnen) und das Bild alles gezeigt hat; danach halten sie, bis takt.halt fällt
+func _takt_halten(kf) -> void:
+	takt.halt = true
+	var n := 0
+	while n < int(FPS * 60.0) and ((kf.busy and not takt.wartet) or kf.playing or not kf.beats.is_empty()):
+		await process_frame
+		_takt_warten(kf)
+		n += 1
+		if kf.ring_open:
+			kf._answer_ring(Mars.GOOD)
+	if n >= int(FPS * 60.0):
+		print("  Gleichschritt: Regeln nach 60 s nicht zum Stehen gekommen")
 
 
 ## 2.3 (Chef 10.12., 06:06 über Sokrates: „E-Mail … 2 ja“): nur Held und gemessene Figur sind im Bild; die übrigen Gegner

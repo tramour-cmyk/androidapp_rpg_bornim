@@ -1477,6 +1477,11 @@ for _art, _f in (("amulet", schmuck), ("talisman", schmuck), ("holy_symbol", sch
     STUECKE[_art] = (lambda r="COMMON", _a=_art, _f=_f: _f(_a, r))
 for _art in KLINGEN:
     STUECKE[_art] = (lambda r="COMMON", _a=_art: klinge(_a, r))
+# Aachen 15.12. (Chef 19:53/19:58, 92 und 94): neue Kleider aus dem Kaufpaket mit dem Bild des naechsten alten Stuecks, bis eigene da sind
+for _art, _f, _wie in (("noble_doublet", ruestung, "leather"), ("mage_jacket", ruestung, "robe"),
+                       ("cuffed_sleeves", handteil, "bracers"), ("wide_sleeves", handteil, "wraps"), ("riding_breeches", beinteil, "boots"),
+                       ("scholars_trousers", beinteil, "leggings"), ("pilgrims_trousers", beinteil, "leggings")):
+    STUECKE[_art] = (lambda r="COMMON", _f=_f, _w=_wie: _f(_w, r))
 
 
 def alle():

@@ -479,15 +479,17 @@ func _log(handlung: String, f: Figur, zusatz := "") -> void:
 
 
 ## 2.3 (Chef 09.12., 17:56): der Blick jeder Figur jetzt (mars.gd _say schreibt ihn in die Meldung). Alle (seit Schritt 4 auch die Gegner) schauen in
-## Ruhe zum nächsten stehenden Feind (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
+## Ruhe zum nächsten stehenden Feind, Gegner mit Ansage zu deren Ziel (zuwende_ziel) (2179; vorher wählte das Bild: figur.gd _partei_blick); ihr Blick in den Regeln (Figur.blick: Weg,
 ## Angriff) bleibt davon frei, sonst kostete die Drehung zurück zum Weg Schritte (testmenue_555, kerbe_arena_2152 Regel 17)
 func blicke_jetzt(uebernehmen := false) -> Dictionary:
 	var b := {}
 	_liste_schutz.lock()
 	for f: Figur in figuren:
 		b[f.id] = f.blick
-		# Schritt 4 (Chef 14.12., 15:00 „die Ebene berechnet das“): auch Gegner schauen in Ruhe zum nächsten stehenden Feind
-		var nf := _naechster_am_rand(f)
+		# Schritt 4 (Chef 14.12., 15:00 „die Ebene berechnet das“): auch Gegner (mit Ansage zu deren Ziel, zuwende_ziel)
+		var nf: Figur = zuwende_ziel(f) if f.seite != "PARTY" else null     # Charlotte 15.12. (dreh_1072/2065): Gegner zum Ziel der Ansage
+		if nf == null:
+			nf = _naechster_am_rand(f)
 		if nf != null:
 			b[f.id] = (nf.p - f.p).angle()
 			# Schritt 4 (Sokrates 14.12., 15:58: „Drehprüfung in die Ebene“): ein Gegner dreht in Ruhe nur so weit, wie sein Körper
@@ -633,7 +635,17 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 
 ## 2188.4 Teil 2 (Chef 05.12.: Bild nimmt Ebene-Maße): Abstand Mitte zu Mitte, an dem [f] [t] angreift (wie platz_finden aus seiner
 ## Richtung, halbe Reichweite hinein) plus Absetzen; ohne Nahangriff INF
+## Gerda 16.12. (Absturz in dreh_2065, signal 11 in _naechster_am_rand über kapsel_gezeigt): das Bild fragt das im eigenen Faden
+## (figur.gd angriffsplatz_m), während der Faden der Regeln die Figurenliste tauscht (_sync); darum wie die übrigen Aufrufe von außen
+## nur einer zur selben Zeit
 func angriffsplatz(f: Figur, t: Figur, mit_absetzen := true) -> float:
+	_faden_schutz.lock()
+	var m := _angriffsplatz_in(f, t, mit_absetzen)
+	_faden_schutz.unlock()
+	return m
+
+
+func _angriffsplatz_in(f: Figur, t: Figur, mit_absetzen: bool) -> float:
 	var a := bester(f)
 	if a.is_empty():
 		return INF
@@ -1802,12 +1814,7 @@ func _zuwenden() -> void:
 		var x: Variant = mars.find(f.id) if mars != null else null
 		if x != null and (x.fled or not x.standing() or mars.flucht_grund.has(f.id)):
 			continue
-		var t: Figur = null
-		var plan: Variant = mars.intents.get(f.id, null) if mars != null else null     # angesagt: zum Ziel der Ansage
-		if plan is Array and (plan[1] as Array).size() > 0:
-			t = finde(String(plan[1][0]))
-			if t != null and (t.fort or t.seite == f.seite):
-				t = null
+		var t: Figur = zuwende_ziel(f)     # angesagt: zum Ziel der Ansage (ohne Ansage das letzte, solange es steht)
 		if t == null:
 			for g: Figur in figuren:
 				if g.seite != f.seite and not g.fort and (t == null or g.p.distance_to(f.p) < t.p.distance_to(f.p)):
@@ -1822,11 +1829,33 @@ func _zuwenden() -> void:
 			_log("drehen", f, "zu=%s" % t.id)
 
 
+## Charlotte 15.12. (dreh_1072/dreh_2065, Sokrates 16:26 „die Ebene merkt sich das letzte Ziel wie das Bild“): wohin ein Gegner in Ruhe
+## schaut: zum Ziel seiner Ansage; ohne Ansage (vereitelt, „setzt ein“) zum letzten angesagten Ziel, solange es steht (wie das Bild,
+## kampfort.gd Regel 2065); sonst null (dann der nächste Feind). Eine Stelle für _zuwenden und blicke_jetzt
+var _letztes_ziel := {}     # Kennung -> Kennung des letzten angesagten Ziels
+func zuwende_ziel(f: Figur) -> Figur:
+	var plan: Variant = mars.intents.get(f.id, null) if mars != null else null
+	if plan is Array and (plan[1] as Array).size() > 0:
+		_letztes_ziel[f.id] = String(plan[1][0])
+	var id: Variant = _letztes_ziel.get(f.id)
+	if id == null:
+		return null
+	var t := finde(String(id))
+	var x: Variant = mars.find(String(id)) if mars != null and t != null else null
+	if t == null or t.fort or t.seite == f.seite or (x != null and not x.standing()):
+		_letztes_ziel.erase(f.id)
+		return null
+	return t
+
+
 ## 2179 (blick_2179): der nächste Feind von [f], gemessen von seinem Punkt zur Form des Feinds
 func _naechster_am_rand(f: Figur) -> Figur:
 	var t: Figur = null
 	var best := INF
-	for g: Figur in figuren:
+	_liste_schutz.lock()
+	var liste := figuren     # Gerda 16.12.: eigener Verweis wie finde, ein Tausch in _sync lässt diese Liste unberührt
+	_liste_schutz.unlock()
+	for g: Figur in liste:
 		var x: Variant = mars.find(g.id) if mars != null else null
 		if g.seite != f.seite and not g.fort and (x == null or x.standing()):
 			var d := Arena.kapsel_abstand([f.p, f.p, 0.0], kapsel(g))
