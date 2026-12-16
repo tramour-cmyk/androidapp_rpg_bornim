@@ -491,6 +491,8 @@ var casting = null
 # 1333 (aus 1215, 930 Regel 5): wie der laufende Schlag trifft, fuer das Sterben mit Physik (kampf/ragdoll.gd STOSS): „schwer“ bei
 # Wuchtschlag, Schaedelstoss, Durchschlag und Zweihaender oder stumpfer Waffe, „schild“ beim Schildstoss; steht in der Meldung („wucht“)
 var wucht := ""
+## Ignaz 16.12. (Chef 06:44 „Stich nur bei Hinterhalt“): der laufende Schlag ist der Stich aus dem Hinterhalt (Meldung e.hinterhalt)
+var hinterhalt_jetzt := false
 const HANDLUNG_WUCHT := {"H_WUCHT": "schwer", "H_SCHAEDEL": "schwer", "H_DURCH": "schwer", "H_SCHILDSTOSS": "schild"}
 const WAFFEN_SCHWER := ["Zweihänder", "Stumpfe Waffen"]
 
@@ -1705,7 +1707,9 @@ func _handlung_tun(f: Fighter, s: String, t: Variant, h: Dictionary) -> void:
 		"H_SCHILDWALL":
 			f.schildwall = true
 		"H_HINTERHALT":
+			hinterhalt_jetzt = true
 			_weapon_attack(f, t, false, true, null, {"schaden": float(h.get("schaden_faktor", 1.0))})
+			hinterhalt_jetzt = false
 		"H_WUCHT":
 			_weapon_attack(f, t, false, true, null, {"treffer": float(h.get("treffer", 0)), "schaden": float(h.get("schaden_faktor", 1.0))})
 		"H_ABSTAND":
@@ -1799,7 +1803,7 @@ func _flee(f: Fighter) -> void:
 		if _flucht_mit_weg(f):
 			_say(fmt(MSG296_FLED, lang, [f.name(lang)]), null, f.id, 0, null, false, false, "HELD_FLIEHT")
 			outcome = "FLED"
-		elif f.standing():
+		elif f.standing() and not durchbruch_gesagt:     # (5a, Chef 15.12., 21:46 „97 ja“): die Zeile des Durchbruchs nennt schon den Grund
 			_say(fmt(MSG296_CANTFLEE, lang, []), f.id)
 		return
 	if schnell == null or dice.next_int(0, 100) < flucht_chance(f):     # (6): dieselbe Chance zeigt die Vorschau
@@ -1821,21 +1825,59 @@ func durchbruch_chance(f: Fighter, plan: Dictionary) -> int:
 		return 0
 	var D: Dictionary = Arena.w().get("durchbruch", {})
 	var P := _proben()
+	var sp := _sperrer_probe(f, plan)
+	if int(sp[1]) == 0:
+		return 0
+	var c := float(sp[0]) - float(D.get("je_weiterer_sperrer", 0.0)) * float(int(sp[1]) - 1)
+	return roundi(clampf(c, float(P.get("min", 5)), float(P.get("max", 95))))
+
+
+## (5a) die Probe gegen den schwersten Sperrer des Plans: [Chance gegen ihn (ohne Grenzen), Zahl der Sperrer, der schwerste (Fighter
+## oder null)]; der Bericht nennt ihn (Dortmund, Chef 15.12., 21:46 „97 ja“: nur den stärksten Gegner nennen)
+func _sperrer_probe(f: Fighter, plan: Dictionary) -> Array:
+	var D: Dictionary = Arena.w().get("durchbruch", {})
 	var gw := String(D.get("grundwert", ""))
 	var schwer := INF
+	var wer: Fighter = null
 	var n := 0
-	for id: String in plan["sperrer"]:
+	for id: String in plan.get("sperrer", []):
 		var s := by_id(id)
 		if s == null:
 			continue
 		n += 1
 		var fl: Array = plan["flaeche"].get(id, [1.0, 1.0])
 		var groesse := float(D.get("je_verdopplung", 0.0)) * log(maxf(float(fl[0]), 0.001) / maxf(float(fl[1]), 0.001)) / log(2.0)
-		schwer = minf(schwer, _probe_chance(f, gw, s, gw, groesse, false))
-	if n == 0:
-		return 0
-	var c := schwer - float(D.get("je_weiterer_sperrer", 0.0)) * float(n - 1)
-	return roundi(clampf(c, float(P.get("min", 5)), float(P.get("max", 95))))
+		var c := _probe_chance(f, gw, s, gw, groesse, false)
+		if c < schwer:
+			schwer = c
+			wer = s
+	return [schwer, n, wer]
+
+
+## (5a) Zeile des Durchbruchs im Kampfbericht (Chef 15.12., 20:18 „das muss irgendwie besser kommentiert sein im Text“; 21:46 „96 ja“:
+## drei Fassungen im Wechsel): [art] versuch, gelingt, haelt (Sperrer hält stand), kein_raum (kein Platz zum Beiseitestoßen);
+## Texte daten/texte.json kerben „bericht.durchbruch.<art>“ (Quelle STORY-BRS-KAMPF.md). Gibt true, wenn eine Zeile kam
+func _durchbruch_sagen(art: String, f: Fighter, plan: Dictionary) -> bool:
+	var s: Fighter = _sperrer_probe(f, plan)[2]
+	if s == null:
+		return false
+	Sprache.lade()
+	var e: Variant = (Sprache.texte.get("kerben", {}) as Dictionary).get("bericht.durchbruch." + art)
+	if not e is Dictionary:
+		return false
+	var de: Array = e.get("de", [])
+	var en: Array = e.get("en", [])
+	if de.is_empty() or de.size() != en.size():
+		return false
+	var key := "DURCHBRUCH_" + art
+	var frei := []
+	for i in de.size():
+		if not last_wording.has(key) or i != last_wording[key]:
+			frei.append(i)
+	var i: int = words.pick(frei)
+	last_wording[key] = i
+	_say(fmt([de[i], en[i]], lang, [f.name(lang), s.name(lang)]), f.id)     # nur Text, keine Handlung im Bild
+	return true
 
 
 ## (5a) Vorschau der Flucht: Plan und Chance, ohne zu würfeln und ohne den Würfel der Ebene zu verbrauchen
@@ -1861,8 +1903,10 @@ func befreien_vorschau(f: Fighter, hin: Vector2) -> Dictionary:
 var freigeschlagen := {}
 func _flucht_mit_weg(f: Fighter) -> bool:
 	freigeschlagen = {}
+	durchbruch_gesagt = false
 	var plan: Dictionary = _ebene().flucht_plan(f, true)
 	if not bool(plan["moeglich"]):
+		durchbruch_gesagt = _durchbruch_sagen("kein_raum", f, plan)
 		return false
 	if bool(plan["frei"]):
 		if f.side == "PARTY" and dice.next_int(0, 100) >= flucht_chance(f):
@@ -1885,6 +1929,7 @@ func befreien(f: Fighter, hin: Vector2) -> bool:
 ## (5a) die Probe des Durchbruchs ([probe]) mit den Freischlägen der Sperrer, dann der Weg mit den Freischlägen unterwegs;
 ## [flucht]: am Ende hinaus (fort), sonst steht er am Ziel des Wegs
 var letzter_durchbruch := {}
+var durchbruch_gesagt := false     # (5a) das Ergebnis des Durchbruchs steht schon im Bericht (_flee sagt dann nicht noch „misslingt“)
 func _durchbruch_gehen(f: Fighter, plan: Dictionary, flucht: bool, probe := false) -> bool:
 	var D: Dictionary = Arena.w().get("durchbruch", {})
 	if probe:
@@ -1892,12 +1937,14 @@ func _durchbruch_gehen(f: Fighter, plan: Dictionary, flucht: bool, probe := fals
 		var ch := durchbruch_chance(f, plan)
 		letzter_durchbruch = {"wurf": wurf, "chance": ch}     # für Prüfung und Anzeige: der Wurf gegen die Chance
 		var gelingt: bool = wurf < ch
+		_durchbruch_sagen("versuch", f, plan)     # Bericht: Versuch, dann die Freischläge, dann das Ergebnis
 		if gelingt or bool(D.get("freischlag_beim_scheitern", true)):
 			for s0: Dictionary in plan["schlaeger"]:
 				if int(s0["i"]) == 0 and String(s0["id"]) in plan["sperrer"]:
 					_freischlag(by_id(String(s0["id"])), f)
 					if not f.standing() or outcome != "ONGOING":
 						return false
+		durchbruch_gesagt = _durchbruch_sagen("gelingt" if gelingt else "haelt", f, plan)
 		if not gelingt:
 			return false
 	var i0 := 0
@@ -2936,6 +2983,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"spell": casting, "cue": cue if cue != "" else null,
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
+	if hinterhalt_jetzt:
+		e["hinterhalt"] = true
 	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
 		e["item"] = trank_jetzt
 	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,

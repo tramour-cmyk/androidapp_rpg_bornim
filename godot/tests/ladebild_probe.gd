@@ -100,17 +100,15 @@ func regie(v: Dictionary, nacht: float) -> void:
 	var g = spiel.gebiet
 	for m in [g.boden, g.halme]:
 		if m: m.set_shader_parameter("insel_kraft", float(v.get("insel_kraft", 0.6)))
-	# warme Kegel unter den Laternen mit Schatten (Signatur 1): im Spiel nur ein kleiner Hof (gebiet.gd baue_lampen)
+	# warme Kegel unter den Laternen mit Schatten (Signatur 1): seit dem Nachtlicht (15.12., daten/nachtlicht.json) hat das Spiel
+	# selbst dieses Maß; die Regie stellt nur noch die Laternen des Spiels (vorher kam hier ein zweites Licht dazu)
 	for o in g.lampen:
-		var r := OmniLight3D.new()
-		r.light_color = o.light_color
-		r.light_energy = float(v.get("laterne_kraft", 3.0)) * nacht
-		r.omni_range = float(v.get("laterne_reich", 6.0))
-		r.omni_attenuation = float(v.get("laterne_abfall", 1.2))
-		r.shadow_enabled = true
-		r.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # Würfelschatten löschen das Licht hier ganz (Rechner, mobile)
-		g.add_child(r)
-		r.global_position = o.global_position
+		o.set_meta("kraft_nacht", float(v.get("laterne_kraft", 3.0)))
+		o.light_energy = float(v.get("laterne_kraft", 3.0)) * nacht
+		o.omni_range = float(v.get("laterne_reich", 6.0))
+		o.omni_attenuation = float(v.get("laterne_abfall", 1.2))
+		o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # Würfelschatten löschen das Licht hier ganz (Rechner, mobile)
+		o.shadow_enabled = true
 
 
 ## Nachthimmel mit Mond und Sternen wie im Intro (Gegenlicht kalt, Signatur 2); das Spiel blickt von oben und hat keinen Himmel

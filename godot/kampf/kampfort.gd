@@ -2832,6 +2832,9 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 	var gruppe := fx_waffengruppe(by)
 	if lunge_ms > 0 and fx == null and af.model != null:
 		var name := TrefferFx.fuer_monster(String(by.monster.id), "hieb") if by.monster != null else TrefferFx.fuer_waffe(gruppe, "hieb")
+		# Ignaz 16.12. (Chef 06:44 „Goldspur nur für epische und göttliche Waffen“): fx.spur_selten nennt die Spur je Seltenheit der Waffe
+		if by.monster == null and name != "":
+			name = String((TrefferFx.tabelle().get("spur_selten", {}) as Dictionary).get(String(by.b.get("seltenheit", "COMMON")), name))
 		var w := af.model.find_child("Waffe", true, false) as Node3D
 		if name != "" and w != null and w.visible:
 			var kl := TrefferFx.klinge(w)
@@ -2866,6 +2869,8 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 			namen.append(TrefferFx.fuer_anlass("treffer"))
 		if _crit(e):
 			namen.append(TrefferFx.fuer_anlass("kritisch"))
+		if bool(e.get("hinterhalt", false)):     # Ignaz 16.12.: Stich aus dem Hinterhalt (Schleicher), Chef 06:44
+			namen.append(TrefferFx.fuer_anlass("hinterhalt"))
 		if bool(e.get("streif", false)) and not _ist_biss(actor, target, lunge_ms, fx):     # 438a Streifer: die Rüstung schluckt die volle Hälfte, Funken zum Blut (beim Biss bei Kontakt, _fx_biss)
 			namen.append(TrefferFx.fuer_anlass("streifer"))
 			if OS.get_environment("SCHAU_FEHL") != "":

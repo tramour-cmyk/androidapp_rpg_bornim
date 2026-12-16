@@ -34,7 +34,8 @@ static func fuer_anlass(anlass: String) -> String:
 
 ## Name des Effekts der Waffengruppe [gruppe] für [anlass] (hieb, treffer, geschoss), "" ohne
 static func fuer_waffe(gruppe: String, anlass: String) -> String:
-	return String(((tabelle().get("waffengruppe", {}) as Dictionary).get(gruppe, {}) as Dictionary).get(anlass, ""))
+	var n := String(((tabelle().get("waffengruppe", {}) as Dictionary).get(gruppe, {}) as Dictionary).get(anlass, ""))
+	return _wahl(n, gruppe + "/" + anlass) if n != "" else n     # Ignaz 15.12.: Abwechslung je Waffengruppe (Stumpfe Waffen/treffer)
 
 
 static func fuer_monster(id: String, anlass: String) -> String:
@@ -63,6 +64,15 @@ static func pfad(name: String) -> String:
 ## Effekte im Spiel: Schalter an und Grafikstufe ab Mittel (698: Niedrig ohne Kits)
 static func aktiv() -> bool:
 	return an and OS.get_environment("FX_AUS") == "" and Grafik.kits()
+
+
+## Abwechslung (Ignaz 15.12., fx.alternativen): mit der Wahrscheinlichkeit „anteil“ ein Ersatz aus „mit“ statt [name]; sonst [name]
+static func _wahl(name: String, schluessel := "") -> String:
+	var a: Dictionary = (tabelle().get("alternativen", {}) as Dictionary).get(name if schluessel == "" else schluessel, {})
+	var mit: Array = a.get("mit", [])
+	if mit.is_empty() or randf() >= float(a.get("anteil", 0.5)):
+		return name
+	return String(mit[randi() % mit.size()])
 
 
 ## die Szene des Effekts [name] wie geliefert, null ohne Paket (einmal geladen)
@@ -112,6 +122,7 @@ static func stil(name: String) -> Variant:
 static func zeige(name: String, eltern: Node3D, at: Vector3, hoehe := 1.8, blick := Vector3.ZERO) -> Node3D:
 	if name == "" or eltern == null or not aktiv():
 		return null
+	name = _wahl(name)
 	var sz: PackedScene = szene(name)
 	if sz == null:
 		return null
@@ -147,6 +158,26 @@ static func zeige(name: String, eltern: Node3D, at: Vector3, hoehe := 1.8, blick
 	var w: WeakRef = weakref(fx)     # das Paket gibt seine Effekte selbst frei (auto_free); sonst nach 3 s
 	eltern.get_tree().create_timer(3.0).timeout.connect(func() -> void: if w.get_ref() != null: w.get_ref().queue_free())
 	return n
+
+
+## Ignaz 15.12. (Vorauswahl 51 Feuerball, 41 Feuerbolzen): ein Geschoss aus dem Combat Mega (R1, ein Knoten mit Mündung, Körper und
+## Einschlag), gedämpft nach der Tabelle (Farben, Stärke, Größe, ohne Punktlichter); der Aufrufer ruft launch(von, nach). null ohne Paket
+static func projektil(name: String) -> Node3D:
+	if name == "" or not aktiv():
+		return null
+	var sz: PackedScene = szene(name)
+	if sz == null:
+		return null
+	var e := eintrag(name)
+	var fx: Node = (sz as PackedScene).instantiate()
+	if not fx is Node3D or not "effect_scale" in fx:
+		fx.queue_free()
+		return null
+	fx.set("autostart", false)     # sonst fliegt es beim Eintritt in den Baum los (play)
+	_daempfe(name, fx, e)
+	fx.set("effect_scale", float(e.get("groesse", 1.0)))
+	gezeigt[name] = int(gezeigt.get(name, 0)) + 1
+	return fx as Node3D
 
 
 ## hängt die Spur [name] (R3) an [an_knoten]: als Klinge zwischen [base] und [tip] (lokal), sonst als Band hinter dem Knoten;
@@ -227,6 +258,15 @@ static func klinge(waffe: Node3D) -> Array:
 
 ## gedämpft nach der Tabelle: Lichter und Knoten weg, Farben Richtung ton, Leuchten herunter (je Ressource einmal, dann geteilt)
 static func _daempfe(name: String, fx: Node, e: Dictionary) -> void:
+	# Ignaz 15.12.: Effekte des Combat Mega (R1) haben eigene Farben und Stärke statt Teilchen-Material (fx.effekte „kampf“)
+	if "color_core" in fx and "intensity" in fx:
+		var k: Dictionary = e.get("kampf", {})
+		var fa: Array = k.get("farben", [])
+		if fa.size() == 3:
+			fx.color_core = Color(float(fa[0][0]), float(fa[0][1]), float(fa[0][2]))
+			fx.color_main = Color(float(fa[1][0]), float(fa[1][1]), float(fa[1][2]))
+			fx.color_edge = Color(float(fa[2][0]), float(fa[2][1]), float(fa[2][2]))
+		fx.intensity = float(k.get("staerke", 1.0))
 	var weg: Array = e.get("weg", [])
 	for n in fx.find_children("*", "", true, false):
 		if (n is Light3D and not bool(e.get("lichter", true))) or String(n.name) in weg:
