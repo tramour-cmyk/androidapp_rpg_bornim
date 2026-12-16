@@ -635,7 +635,17 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 
 ## 2188.4 Teil 2 (Chef 05.12.: Bild nimmt Ebene-Maße): Abstand Mitte zu Mitte, an dem [f] [t] angreift (wie platz_finden aus seiner
 ## Richtung, halbe Reichweite hinein) plus Absetzen; ohne Nahangriff INF
+## Gerda 16.12. (Absturz in dreh_2065, signal 11 in _naechster_am_rand über kapsel_gezeigt): das Bild fragt das im eigenen Faden
+## (figur.gd angriffsplatz_m), während der Faden der Regeln die Figurenliste tauscht (_sync); darum wie die übrigen Aufrufe von außen
+## nur einer zur selben Zeit
 func angriffsplatz(f: Figur, t: Figur, mit_absetzen := true) -> float:
+	_faden_schutz.lock()
+	var m := _angriffsplatz_in(f, t, mit_absetzen)
+	_faden_schutz.unlock()
+	return m
+
+
+func _angriffsplatz_in(f: Figur, t: Figur, mit_absetzen: bool) -> float:
 	var a := bester(f)
 	if a.is_empty():
 		return INF
@@ -1842,7 +1852,10 @@ func zuwende_ziel(f: Figur) -> Figur:
 func _naechster_am_rand(f: Figur) -> Figur:
 	var t: Figur = null
 	var best := INF
-	for g: Figur in figuren:
+	_liste_schutz.lock()
+	var liste := figuren     # Gerda 16.12.: eigener Verweis wie finde, ein Tausch in _sync lässt diese Liste unberührt
+	_liste_schutz.unlock()
+	for g: Figur in liste:
 		var x: Variant = mars.find(g.id) if mars != null else null
 		if g.seite != f.seite and not g.fort and (x == null or x.standing()):
 			var d := Arena.kapsel_abstand([f.p, f.p, 0.0], kapsel(g))
