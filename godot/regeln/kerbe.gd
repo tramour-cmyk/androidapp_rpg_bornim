@@ -1731,15 +1731,20 @@ func _wachschuss(f, g) -> void:
 		held_schlag(f, g, fa, 0.0, antwort_faktor(float(f.b.fert.get(_fert_von(f, fa), 0))), true)
 
 
-## Gegenschlag (Regel 7): kommt [g] nah heran oder schlägt er aus nah zu, schlägt der Held vorher
-func _gegenschlag(f, g) -> void:
-	if int(f.gl.bereit) > 0 and f.gl.haltung == GEGENSCHLAG and aktion_fern(f) == "":
+## Gegenschlag (Regel 7): kommt [g] nah heran oder schlägt er aus nah zu, schlägt der Held vorher. Paderborn (9), Folge von 169 B
+## (Chef 16.12., 16:37 „169b und 170.“; 16:57 kein Hinweis zur Platzwahl): nur, wenn der Held [g] von hier erreicht wie bei seinem
+## Angriff (_held_nah: mit der Ebene trifft und ein gemessener Hieb erreicht den Körper); sonst kein Wurf, keine Zeile, die Bereitschaft
+## bleibt bis zu seinem nächsten Zug. true: geschlagen
+func _gegenschlag(f, g) -> bool:
+	if int(f.gl.bereit) > 0 and f.gl.haltung == GEGENSCHLAG and aktion_fern(f) == "" and _held_nah(f, g):
 		f.gl.bereit -= 1
 		_marke(f, M_HALT, M_GESCHLAGEN, 1)
 		zaehler.gegenschlag += 1
 		_antwort("gegenschlag", f, g, f, g)
 		m._say("", f.id, g.id, 0, null, true, false, "KERBE_GEGENSCHLAG")
 		held_schlag(f, g, WAFFE, 0.0, antwort_faktor(float(f.b.fert.get(_fert_von(f, WAFFE), 0))), true)
+		return true
+	return false
 
 
 ## Fertigkeit, nach der eine Antwort voll wird (glut2.py: die der Waffe, auch für den Funkenpfeil)
@@ -1782,7 +1787,9 @@ func _gegner_stueck(g: RefCounted, f: RefCounted) -> bool:
 	if tn >= 0.0:
 		g.gl.gs_im_weg = true
 		_teil(g, von.lerp(nach, tn))
-		_gegenschlag(f, g)
+		# Paderborn: hält die Ebene den Gegner einen Schritt hinter der Grenze an und erreicht der Held ihn dort nicht, holt er den
+		# Gegenschlag vor dessen Schlag nach (gegner_zug), wenn er ihn dann erreicht; geteilt wird je Zug nur einmal
+		g.gl.gs_nachholen = not _gegenschlag(f, g)
 		if _abbruch(g):
 			return false
 	_teil(g, nach)
@@ -1835,6 +1842,7 @@ func gegner_zug() -> void:
 			return
 		var kerbe := int(g.gl.kerben)
 		g.gl.gs_im_weg = false
+		g.gl.gs_nachholen = false
 		g.gl.abgebrochen = false
 		g.gl.gross_vorher = bool((g.gl.get("plan", {}) as Dictionary).get("gross", false))
 		g.gl.lauert = 0
@@ -1912,7 +1920,7 @@ func gegner_zug() -> void:
 		kerbe = _heran(g, f, kerbe, fr)
 		if not g.standing() or ab(g, f) > NAH:
 			continue
-		if not bool(g.gl.gs_im_weg):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag
+		if not bool(g.gl.gs_im_weg) or bool(g.gl.get("gs_nachholen", false)):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag
 			_gegenschlag(f, g)     # die Antwort löst keine Antwort aus
 		if _abbruch(g):     # Regel 8 (Sokrates 01.12., 03:45): tot oder getaumelt, kein Schlag mehr, auch aus nah
 			continue
