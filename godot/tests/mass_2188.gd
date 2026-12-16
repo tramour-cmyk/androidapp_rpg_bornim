@@ -412,6 +412,51 @@ func _tief(o, sk, lok: Callable, inv: Transform3D) -> Dictionary:
 	return out
 
 
+## (9) Oldenburg 16.12. (Chef 16.12., 13:44 „der Rumpf von Grimmzahn … eine Tonne, wo dann die Beine dran hängen“; 13:46 „wenn ich ihn
+## mit dem Dolch treffe und es spritzt Blut, ist mir das ziemlich wurscht wo“): bei diesen Figuren ist das Ziel nicht der Knochen mit
+## festem Halbmesser (figur.gd ZIEL_DICKE), sondern das Netz: jeder Netzpunkt des Körpers (ohne Schwanz) zählt zum nächsten Knochen;
+## dessen Kapsel bekommt als Halbmesser ZIEL_NETZ_ANTEIL der Abstände und reicht längs nur so weit wie seine Punkte. Beine zählen mit
+const ZIEL_NETZ := ["Grimmzahn"]
+const ZIEL_NETZ_ANTEIL := 0.9
+const ZIEL_NETZ_PUNKTE := 3     # Knochen mit weniger Netzpunkten sind kein Ziel
+func _ziel(o, key: String, s: float) -> Array:
+	if not key in ZIEL_NETZ:
+		return o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s)
+	var inv: Transform3D = Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
+	var welt := inv.affine_inverse()
+	var ks: Array = []
+	for c in o.kapseln():
+		if c.size() > 3 and (String(c[3]).to_lower().contains("tail") or String(c[3]).to_lower().contains("schwanz")):
+			continue
+		ks.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3)])
+	var je: Array = []
+	for i in ks.size():
+		je.append([])
+	for q: Vector3 in _netz(o)["koerper"]:
+		var best := -1
+		var bd := INF
+		for i in ks.size():
+			var ab: Vector3 = ks[i][1] - ks[i][0]
+			var t := 0.0 if ab.length_squared() < 1e-8 else clampf((q - ks[i][0]).dot(ab) / ab.length_squared(), 0.0, 1.0)
+			var d := q.distance_to(ks[i][0] + ab * t)
+			if d < bd:
+				bd = d
+				best = i
+		if best >= 0:
+			var ab: Vector3 = ks[best][1] - ks[best][0]
+			je[best].append([bd, 0.0 if ab.length_squared() < 1e-8 else clampf((q - ks[best][0]).dot(ab) / ab.length_squared(), 0.0, 1.0)])
+	var out: Array = []
+	for i in ks.size():
+		if je[i].size() < ZIEL_NETZ_PUNKTE:
+			continue
+		var ds: Array = je[i].map(func(x): return x[0])
+		ds.sort()
+		var ts: Array = je[i].map(func(x): return x[1])
+		var ab: Vector3 = ks[i][1] - ks[i][0]
+		out.append([welt * (ks[i][0] + ab * ts.min()), welt * (ks[i][0] + ab * ts.max()), ds[int(ZIEL_NETZ_ANTEIL * ds.size()) - 1]])
+	return out
+
+
 func _formj(art: String, o, halt: String) -> void:
 	var key := Arena.modell(o.fighter)
 	if o.fighter.monster != null and art.contains(":"):
@@ -431,7 +476,7 @@ func _formj(art: String, o, halt: String) -> void:
 		return out
 	_halte(o, halt)
 	var s: float = absf(o.model.global_transform.basis.get_scale().x) if o.fighter.monster != null else 1.0
-	var form := {"haltung": halt, "koerper": lok.call(o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s), inv),
+	var form := {"haltung": halt, "koerper": lok.call(_ziel(o, key, s), inv),
 		"kampf": {"schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}, "angriffe": {}}
 	if o.fighter.monster == null and not _glieder(o).is_empty():
 		form["glieder"] = lok.call(_glieder(o), inv)
@@ -472,7 +517,7 @@ func _formj(art: String, o, halt: String) -> void:
 				if hr.n > 0:
 					print("WEHR-AUS %s %s: %s" % [key, nm, hr.teile])
 					continue
-			form["wehr"][nm] = {"t": float(kt[nm]), "koerper": lok.call(o.koerper().filter(func(c): return float(c[2]) >= KOERPER_AB * s), inv),
+			form["wehr"][nm] = {"t": float(kt[nm]), "koerper": lok.call(_ziel(o, key, s), inv),
 				"glieder": lok.call(_glieder(o), inv), "schild": lok.call(o.schild_kapseln(), inv), "waffe": lok.call(o.klingen_kapseln() + o.stab_kapseln(), inv)}
 			if tief_an:
 				form["wehr"][nm]["tief"] = _tief(o, sk, lok, inv)
