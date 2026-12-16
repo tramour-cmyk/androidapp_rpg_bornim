@@ -17,7 +17,7 @@ const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBO
 const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"]]
 const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
-	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]
+	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben"]
 const MAX_PUNKTE := 3000     # Netzpunkte je Fläche (Rechenzeit); Waffen und Schilde haben weniger, ganz gezählt
 var gesehen := {}
 var diag := OS.get_environment("DIAG") != ""
@@ -397,7 +397,8 @@ func _glieder(o) -> Array:
 const BISS_BAHN_BILDER := 8.0
 const GANG_BILDER := 4     # 438a Teil 2: so viele Bilder des Gangs zählen mit ihrer Schnauze zur Spitze des Bisses
 const BISS_BAHN_M := 0.25     # 438a Teil 2: so weit hinter der weitesten Stelle zählt die Schnauze eines Beißers noch zur Spitze
-const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"]     # Hauer: Mannheim 16.12. (Wildschwein hatte keine Angriffsform)
+const NUR_DOLCH := ["Dolch_oben"]     # (9) 170 (Chef 16.12., 16:37): nur Held und Gefährten mit Dolch
+const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben"]     # Hauer: Mannheim 16.12. (Wildschwein hatte keine Angriffsform)
 ## Waffe und Glieder von [o] in der jetzigen Haltung mit gesenkter Klinge; danach steht die Haltung wieder wie vorher
 func _tief(o, sk, lok: Callable, inv: Transform3D) -> Dictionary:
 	var vorher := []
@@ -530,6 +531,8 @@ func _formj(art: String, o, halt: String) -> void:
 	_halte(o, halt)
 	for hn in FORM_ANGRIFFE:
 		if o.anim == null or not o.anim.has_animation(hn):
+			continue
+		if hn in NUR_DOLCH and not key.ends_with(":dagger"):     # (9) 170: der Schlag von oben ist ein Dolchhieb (dolch_kampf.py)
 			continue
 		var bw := 0.0
 		if o.bite.has(hn):

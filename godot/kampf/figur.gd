@@ -455,6 +455,8 @@ const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 const STURZ_BEW := "res://daten/sturz-bewegungen.bin"
 ## (7) Teil B: Schussbewegungen des Kaufhelden mit Bogen (schuss_kampf.py aus Bow & Arrow), gespielt über schuss_held.gd
 const SCHUSS_BEW := "res://daten/schuss-bewegungen.bin"
+## (9) 170 (Chef 16.12., 16:37): Dolch_oben (UAL2 Sword_Heavy_D, dolch_kampf.py), Dolchhieb von oben gegen flache Ziele
+const DOLCH_BEW := "res://daten/dolch-bewegungen.bin"
 ## 438a (Chef 02.11., 14:49: beide „sind in der Lage, mit ihren Waffen beim Aufstehen sich durch das rechte Bein zu stechen“; die
 ## Korrektur zur Laufzeit von damals sprang bis 13 cm in einem Bild): je Sturzbewegung und Bild eine kleine Drehung für Oberarm,
 ## Unterarm und Hand beider Seiten, vorab gerechnet und geglättet (tests/sturz_rechnen_438a.gd), hier beim Laden in die Bewegung
@@ -513,7 +515,7 @@ func _kaufheld() -> Node3D:
 	if anim == null or sk == null:
 		return m
 	if kampf_bew.is_empty():
-		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss
+		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss
 			if not FileAccess.file_exists(datei):
 				continue
 			var sc := Gebiet.lade_glb(datei)

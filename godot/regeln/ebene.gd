@@ -1037,7 +1037,12 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	# Reine Zusatzausgabe: Würfel, Weiten und alle anderen Angaben bleiben, wie sie sind; das Bild wählt nur unter diesen Hieben
 	var alle_reicht := []
 	var tief_alt := {}
+	# (9) 170 (Chef 16.12., 16:37 „169b und 170.“): Hiebe nur gegen niedrige Ziele (arena.vorstoss.hieb.nur_niedrig, der Schlag von
+	# oben mit dem Dolch); reichen sie, nennt die Ebene unter „niedrig“ nur sie
+	var nur_nied: Array = (V.get("hieb", {}) as Dictionary).get("nur_niedrig", [])
 	for hn: String in angriffe:
+		if hn in nur_nied and not nied:
+			continue
 		var a: Dictionary = angriffe[hn]
 		if nied and a.has("tief") and not bool(a.get("biss", false)):
 			nied_t[hn] = float(a["tief"]["t"])
@@ -1135,7 +1140,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	if not seit.is_empty():
 		out["seit"] = seit
 	if not nied_t.is_empty() and not out.is_empty():
-		out["niedrig"] = {"reicht": nied_reicht, "t": nied_t}
+		var vorrang := nied_reicht.filter(func(x: Variant) -> bool: return x in nur_nied)
+		out["niedrig"] = {"reicht": vorrang if not vorrang.is_empty() else nied_reicht, "t": nied_t}
 	if not out.is_empty():
 		out["reicht"] = alle_reicht
 		if not tief_alt.is_empty():
