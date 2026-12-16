@@ -483,9 +483,16 @@ func _r2(kf, n: int, k: String, figs: Array) -> void:
 				still_spannen.append([still_ab, n - still_ab, str(kf.shown.get("text", "")), str(kf.shown.get("cue", ""))])
 			still_ab = -1
 	# Bildrand: Kapseln jeder sichtbaren Figur in der Szene (über dem Bedienfeld)
+	# Chef 14.12., 20:11 (Karte „Tests folgen der Kamera“, wie rand_2071): während die Kampfkamera fährt, misst kein Test den Rand und
+	# keinen Sprung der Ansagen; steht sie nah, zählen nur Handelnder und Ziel (kf.fokus). Charlotte 15.12.: mit KAMPFKAMERA=aus
+	# fielen „Bildrand“ und „Leiste springt“ weg (6 statt 4 Befunde), die Messung kannte die Nahlinse nicht
+	var faehrt := bool(kf.get("kamera_faehrt"))
+	var nah: Array = kf.get("fokus") if kf.get("fokus") != null else []
 	var sr: Rect2 = kf.scene_rect()
 	for f in figs:
 		if not f.visible or f.dead_at >= 0:
+			continue
+		if faehrt or (not nah.is_empty() and not nah.any(func(x) -> bool: return String(x) == String(f.fighter.id))):
 			continue
 		var raus := 0.0
 		for c in f.kapseln():
@@ -523,7 +530,7 @@ func _r2(kf, n: int, k: String, figs: Array) -> void:
 		if kf.figures.has(id):
 			jetzt["Balken " + String(id)] = ui.balken_of[id] - kf.screen_of(kf.figures[id].position)
 	for key in jetzt:
-		if ui_vor.has(key) and n > 30:     # die ersten Bilder stellen sich alle erst auf (unter der Blende)
+		if ui_vor.has(key) and n > 30 and not faehrt:     # die ersten Bilder stellen sich alle erst auf (unter der Blende)
 			var d: float = (jetzt[key] as Vector2).distance_to(ui_vor[key])
 			if d > 40.0 * ui.dp:
 				var e: Array = ui_sprung.get(k + " " + key, [0, n, 0.0])

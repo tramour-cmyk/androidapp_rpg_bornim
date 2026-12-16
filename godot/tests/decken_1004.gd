@@ -16,7 +16,13 @@ func _initialize() -> void:
 			texte[n] = v
 		elif v is Dictionary:
 			for k in v:
-				texte["%s.%s" % [n, k]] = v[k]
+				# Chef 15.12., 10:36 (62): ein Eintrag kann mehrere Fassungen haben, eine Liste von [de, en]-Paaren (INTENTS „lurk“);
+				# jede Fassung zählt als eigener Hinweis (vorher brach der Test hier ab: String() aus einer Liste)
+				if v[k] is Array and not (v[k] as Array).is_empty() and v[k][0] is Array:
+					for i in (v[k] as Array).size():
+						texte["%s.%s.%d" % [n, k, i]] = v[k][i]
+				else:
+					texte["%s.%s" % [n, k]] = v[k]
 	for n in texte:
 		var de := String(texte[n][0]) if texte[n].size() > 0 else ""
 		var en := String(texte[n][1]) if texte[n].size() > 1 else ""

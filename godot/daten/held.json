@@ -317,23 +317,6 @@
       "vielseitig": false,
       "reichweite": false
     },
-    "lion_doublet": {
-      "de": "Wams mit Löwenschulter",
-      "en": "Doublet with Lion Pauldron",
-      "geschlecht": "N",
-      "slot": "CHEST",
-      "art": "ARMOR",
-      "preis": 30,
-      "ab_stufe": 3,
-      "gewicht": "LIGHT",
-      "schadensart": "BLUDGEONING",
-      "finesse": false,
-      "fern": false,
-      "zweihaendig": false,
-      "fokus": 0,
-      "vielseitig": false,
-      "reichweite": false
-    },
     "mage_jacket": {
       "de": "Magierjacke",
       "en": "Mage's Jacket",
@@ -1280,7 +1263,6 @@
     "leather",
     "studded_leather",
     "noble_doublet",
-    "lion_doublet",
     "mage_jacket",
     "chain_shirt",
     "scale_mail",
