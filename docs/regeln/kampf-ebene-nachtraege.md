@@ -132,3 +132,9 @@ Frage 90 von Sokrates (15.12., 19:16): „A: Es bleibt so. Parieren kann nur, we
 Regel: Führt der Held eine Nahkampfwaffe und ist der Schild nicht seine beste Abwehr, wird ein Fehlschlag gegen ihn aufgeteilt: Parade mit dem Anteil Paradewert / (Paradewert + Ausweichwert), sonst Ausweichen (Paradewert = Waffenfertigkeit × `parieren_anteil_waffenfertigkeit`, Ausweichwert wie in `held_abwehr`). Kein neuer Wurf: der knappe Teil des Fehlbereichs (Wurf dicht über der Chance) wird pariert, der Rest ausgewichen (`mars.gd` `fehl_art`). Die Trefferchance bleibt unverändert. Bogen pariert nie (21). Mit Schild gilt weiter: Schild, außer der Wurf hätte auch ohne Abwehr verfehlt.
 
 Stab (Frage 93 von Sokrates, 15.12., 19:48: „C: Nur der Stab bekommt einen eigenen Paradewert von 5, weil er von seiner Form her pariert. Treffen, Schaden und die Trefferchance des Gegners bleiben gleich.“; Chef 15.12., 19:53: „93C“): Für die Aufteilung gilt beim Stab mindestens `kampf.paradewert_ding` (quarterstaff, staff: 5), auch ohne Fertigkeit „Stumpfe Waffen“ (`brs_kampf.gd` `parade_bild_wert`). In `held_abwehr` (Trefferchance) zählt er nicht.
+
+## 24. „Ins Leere“ bei behindertem Angreifer (Chef 16.12., 08:37)
+
+Frage 114 von Sokrates (16.12., 07:06): „Darf „geht ins Leere“ bleiben, wenn der Angreifer behindert ist, etwa Krogg mit Rauch in den Augen oder ein taumelnder Gegner? A: Ja, weil der Angreifer selbst behindert ist. B: Nein, nur Ausweichen oder Abwehr.“ Chef 16.12., 08:37: „114 A“.
+
+Regel: F10 (kein Fehlangriff ins Leere, Chef 13.12., 12:20) gilt, wenn das Ziel reagiert. Ist der Angreifer selbst behindert (Rauch in den Augen, taumelt), darf sein Schlag ins Leere gehen (`STORY-BRS-KAMPF.md` 35, 207; `tip.gegenschlag`).

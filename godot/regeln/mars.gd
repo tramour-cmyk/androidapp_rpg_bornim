@@ -54,18 +54,18 @@ const MSG870_KRAFT := ["{0} schöpft Kraft: +{1} Leben.", "{0} draws strength: +
 ## im Kampfbericht direkt nach der Ansage; Wolfssprung [830.sprung]. 986 (Homer, STORY-BRS-KAMPF.md „Eingebungen der Ansagen (986)“):
 ## heavy, call, shadow im Wortlaut [210T.*.eingebung] (STORY-SPIEL.md), die übrigen [986.*]; bite und claw ohne Eingebung.
 ## Knurren hat keine Ansage (_say_announce): seine Eingebung steht nach der ersten Zeile MSG399_GROWLS (_foe_turn)
-const EINGEBUNG := {"pounce": ["Er will springen. Stehe ich nicht mehr dort, wohin er springt, schnappt er ins Leere. Wechsel, und mir bleibt noch ein halber Zug.",
-	"It means to leap. If I no longer stand where it leaps, it snaps at nothing. Switch, and I still have half a turn."],
+const EINGEBUNG := {"pounce": ["Er will springen. Stehe ich nicht mehr dort, wohin er springt, schnappt er ins Leere. Wechsel, das kostet nur meinen freien Schritt.",
+	"It means to leap. If I no longer stand where it leaps, it snaps at nothing. Switch; it costs only my free step."],
 	"heavy": ["Er holt zu weit aus. Treffe ich ihn jetzt hart, kommt er aus dem Tritt.",     # [210T.heavy.eingebung]
 		"He winds up too far. If I hit him hard now, he loses his footing."],
 	"call": ["Er ruft Hilfe. Die halte ich nicht auf, aber ihn kann ich treffen, solange er brüllt.",     # [210T.call.eingebung]
 		"He calls for help. That I cannot stop, but I can hit him while he roars."],
 	"shadow": ["Er sucht das Dunkel. Ein Kratzer jetzt, und er bleibt sichtbar.",     # [210T.shadow.eingebung]
 		"He seeks the dark. A scratch now, and he stays in sight."],
-	"stab": ["Nur ein Stich. Meist lohnt mein eigener Schlag mehr als die Abwehr.",     # [986.stab]
-		"Just a stab. My own blow is usually worth more than a Defend."],
-	"slash": ["Nur ein Hieb. Meist lohnt mein eigener Schlag mehr als die Abwehr.",     # [986.hieb]
-		"Just a slash. My own blow is usually worth more than a Defend."],
+	"stab": ["Nur ein Stich. Meist lohnt mein eigener Schlag mehr als die Wehr.",     # [986.stab]
+		"Just a stab. My own blow is usually worth more than Guard."],
+	"slash": ["Nur ein Hieb. Meist lohnt mein eigener Schlag mehr als die Wehr.",     # [986.hieb]
+		"Just a slash. My own blow is usually worth more than Guard."],
 	"flank": ["Er will hintenrum. Ein Kratzer hält ihn auf, ein Wechsel der Reihe auch.",     # [986.flank]
 		"He means to go around. A scratch stops him, and so does switching rows."],
 	"circle": ["Der da ruft das Rudel zusammen. Den treffen, egal wie leicht.",     # [986.circle]
@@ -82,8 +82,8 @@ const EINGEBUNG := {"pounce": ["Er will springen. Stehe ich nicht mehr dort, woh
 		"He draws back his paw. If I meet the ring, I catch the blow."],
 	"venom": ["Gegen den Giftbiss hilft kein Ring. Treffe ich sie vorher hart, versiegt das Gift.",     # [986.venom]
 		"No ring helps against the venom bite. If I hit her hard first, the venom dries up."],
-	"aim": ["Er legt an. Geht der Anvisierte in Abwehr, duckt er sich, und der Pfeil geht vorbei.",     # [986.aim]
-		"He takes aim. If the one in his sights Defends, the arrow flies past."],
+	"aim": ["Er legt an. Geht der Anvisierte in Wehr, duckt er sich, und der Pfeil geht vorbei.",     # [986.aim]
+		"He takes aim. If the one in his sights goes on guard, the arrow flies past."],
 	"offen": ["Ich wollte ihm zuvorkommen und stand gegen seinen großen Schlag offen. Gegen große Schläge bin ich in Wehr besser dran.",     # [1367.offen], Kerbensystem (1366)
 		"I meant to strike first and was left open to his big blow. Against big blows, I am better off on Guard."]}
 ## [219T.erster] (STORY-SPIEL.md „Der Ring erklärt“), Flagge GESEHEN_RING; [219T.jetzt] über dem ersten Ring (kampf_ui, GESEHEN_RING_JETZT)
