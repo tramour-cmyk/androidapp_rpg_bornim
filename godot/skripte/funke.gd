@@ -16,7 +16,7 @@ var licht: OmniLight3D
 var r7: Node3D
 var koerper: Node3D           # wem der Funke folgt (Held in der Welt, seine Figur im Kampfort)
 var grund := 0.0              # Lichtstärke im vollen Dunkel (vor Glanz); Film 1211 stellt sie um
-var hoch := 1.0               # 0 im Raum (Schulter), 1 draußen (über dem Kopf); gleitet
+var hoch := 1.0               # 0 im Raum (kleiner, matter), 1 draußen; Höhe aus funke.json; gleitet
 var im_raum := false
 var dunkel := 0.0             # 0 hell … 1 ganz dunkel (Welt: Höhle 1, sonst nacht_k; Kampfort: kampf_dunkel je Tageszeit)
 var zeit := 0.0
