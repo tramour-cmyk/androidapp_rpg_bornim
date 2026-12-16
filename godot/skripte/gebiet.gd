@@ -48,6 +48,7 @@ func gras_neu() -> void:
 	if bereit: effekte_neu()
 var insel_liste := PackedVector4Array()
 var lampen: Array[OmniLight3D] = []
+var fenster_lichter: Array[SpotLight3D] = []   # Nachtlicht 15.12.
 var raumlicht: Raumlicht   # 399.5 Grundriss
 var falter: Array = []
 var teich: Teichleben                 # 509 Frösche und Libellen am Waldteich (teichleben.gd)
@@ -524,7 +525,9 @@ func nacht(k: float) -> void:
 	if effekte: effekte.nacht(k)
 	if raumlicht: raumlicht.nacht(k)
 	# 348.9: nachts wie alt geeicht (Laternen, Fenster, Lichtinseln am Boden kleiner; alt p90 46)
-	for o in lampen: o.light_energy = 1.4 * k   # 348.6: alt nur ein kleiner Hof um die Laterne (Helfer: neu 4-mal zu hell, zu weit)
+	# Nachtlicht (Chef 15.12., 21:50 „102“): Laternen und Fenster nach daten/nachtlicht.json (vorher 1,4, 3 m: Fenster ohne Licht)
+	for o in lampen: o.light_energy = float(o.get_meta("kraft_nacht")) * k
+	for s in fenster_lichter: s.light_energy = float(s.get_meta("kraft_nacht")) * k
 	for m in glut: m.set_shader_parameter("glow", 1.0 if info.get("hoehle", false) else 0.35 + 0.65 * k)   # 492: in der Hoehle ist immer Nacht
 	for m in himmel:   # 492: tags hell, nachts Mond (alt SKYLIGHT, CAVE_EXIT: When.SUN / When.MOON)
 		var hell := lerpf(1.0, 0.18, k)
@@ -782,15 +785,23 @@ func baue_lampen() -> void:
 		if art == "fenster":   # wie MapLight WINDOW: vor dem Haus auf den Boden, Reichweite 1,6 Kacheln, Staerke 0,7
 			inseln.append(Vector4(q.x, q.z + 0.5, 1.6 * Karte.TS, 0.7))
 			tuschelicht(Vector3(q.x, maxf(q.y, 1.2), q.z + 0.3), 1.6 * Karte.TS, 0.6)   # 348.13b
+			fensterlicht(q)
 			continue
 		inseln.append(Vector4(q.x, q.z, float(l.get("reich", 2.6)) * Karte.TS, float(l.get("kraft", 0.95))))   # LAMP (Bruecke 2,4/0,8; Kael 1,2/0,3)
 		if l.get("kerze", false): continue   # Kaels Laterne: nur ein kleiner, matter Fleck, kein Laternenlicht
+		var la: Dictionary = nachtlicht()["laterne"]
 		var o := OmniLight3D.new()
 		o.position = q
-		o.omni_range = 3.0
-		o.light_color = Color(1.0, 0.7, 0.38)
-		o.omni_attenuation = 0.8
+		o.omni_range = float(la["reich"])
+		o.light_color = farbe(la["farbe"])
+		o.omni_attenuation = float(la["abfall"])
 		o.light_cull_mask = 0xFFFFF & ~BODEN_SCHICHT
+		o.light_energy = 0.0
+		o.set_meta("kraft_nacht", float(la["kraft"]))
+		if bool(la["schatten"]):   # wie die Innenlichter: ab Mittel, Grafik.setze schaltet mit
+			o.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID   # Würfelschatten löschen das Licht im Renderer mobile ganz (ladebild_probe)
+			o.shadow_enabled = Grafik.innen_schatten()
+			o.add_to_group("grafik_schatten")
 		add_child(o)
 		lampen.append(o)
 		o.set_meta("reich", o.omni_range)   # 348.13b: Tusche nach der Laterne
@@ -799,9 +810,38 @@ func baue_lampen() -> void:
 	inseln = inseln.slice(0, 64)
 	for m in [boden, halme, wasser]:
 		if m:
+			m.set_shader_parameter("insel_kraft", float(nachtlicht()["insel_kraft"]))
 			m.set_shader_parameter("inseln", inseln)
 			m.set_shader_parameter("inseln_n", inseln.size())
 	insel_liste = inseln
+
+## Nachtlicht (Chef 15.12., 21:50 „102“): Zahlen aus daten/nachtlicht.json
+static var _nachtlicht := {}
+static func nachtlicht() -> Dictionary:
+	if _nachtlicht.is_empty(): _nachtlicht = JSON.parse_string(FileAccess.get_file_as_string("res://daten/nachtlicht.json"))
+	return _nachtlicht
+
+static func farbe(a: Array) -> Color: return Color(float(a[0]), float(a[1]), float(a[2]))
+
+## Fenster: Spotlicht aus dem Fenster schräg vor das Haus (Fenster schauen nach Süden, wie die Insel q.z + 0,5); Spot statt
+## Punktlicht, weil der Renderer mobile je Netz nur 8 Punktlichter rechnet (Laternen, Fackeln, Feuer), Spots zählen getrennt
+func fensterlicht(q: Vector3) -> void:
+	var f: Dictionary = nachtlicht()["fenster"]
+	var s := SpotLight3D.new()
+	var von := Vector3(q.x, maxf(q.y, float(f["hoehe"])), q.z + float(f["vor"]))
+	var n := deg_to_rad(float(f["neigung"]))
+	add_child(s)
+	s.look_at_from_position(von, von + Vector3(0, -sin(n), cos(n)), Vector3.UP)
+	s.spot_range = float(f["reich"])
+	s.spot_angle = float(f["winkel"])
+	s.spot_attenuation = float(f["abfall"])
+	s.spot_angle_attenuation = float(f["winkel_abfall"])
+	s.light_color = farbe(f["farbe"])
+	s.light_cull_mask = 0xFFFFF & ~BODEN_SCHICHT   # den Boden malt die Insel
+	s.shadow_enabled = false
+	s.light_energy = 0.0
+	s.set_meta("kraft_nacht", float(f["kraft"]))
+	fenster_lichter.append(s)
 
 # 348.13b: Ort eines Lichts ohne eigenes OmniLight3D (Fenster) fuer die Tusche (Kamera.tusche_lampen)
 func tuschelicht(p: Vector3, reich: float, kraft: float) -> void:
