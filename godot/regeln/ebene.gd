@@ -717,7 +717,9 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	var ziel := t.p if platz == Vector2.INF else platz
 	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
 	var bis_platz := not _stoesst(f) and platz != Vector2.INF
-	while rest > 0 and (not trifft(f, a, t) or (bis_platz and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]))):
+	# (9) 169 B: Held und Gefährten gehen weiter an ihren Platz, solange von hier kein Hieb den Körper erreicht (_reicht_hier)
+	while rest > 0 and (not trifft(f, a, t) or (bis_platz and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]))
+			or (platz != Vector2.INF and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]) and not _reicht_hier(f, t))):
 		# Schritt 3: steht ein Hindernis oder eine Wand auf der Geraden zum Platz, geht er den kürzesten freien Weg darum herum
 		# (Regelseite 5: „kürzester freier Weg“); auf dem Umweg darf ein Schritt vom Ziel wegführen
 		var zw := _umweg(f, ziel, t)
@@ -1090,6 +1092,15 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 						erg = e3
 						seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
 						break
+			# (9) 170 (Chef 16.12., 16:33: der Stich geht „rechts neben den 100-Füßer“; Film von vorn 16.12.: Spitze 0,12 m neben der
+			# Mitte): der Schlag von oben (nur_niedrig) landet um den Versatz seiner Spitze (form angriffe tief, eigenes x) neben der Linie
+			# zum Ziel; die Ebene versetzt den Vorstoß um genau diesen Versatz zurück, wenn die Spitze dann noch am Körper ist (Bild: „seit“)
+			if not daneben and not am_platz and hn in nur_nied and nied and not seit.has(hn):
+				var sm := -float((a["spitze"][0] as Array)[4])
+				var e7 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, sm)
+				if float(e7[1]) <= -float(R["tief"]) + fein + GLEICH:
+					erg = e7
+					seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
 			# 438a Teil 2: reicht auch das nicht und es ist ein Hieb, tritt der Angreifer im Schlag zurück (arena.vorstoss.hieb.rueck_m):
 			# die Weite wird negativ, das Bild fährt sie wie jede andere
 			var rueck := 0.0 if biss or daneben or am_platz else float(R.get("rueck_m", 0.0))
@@ -2154,7 +2165,7 @@ func _nah_in(x: RefCounted, ziel: RefCounted, px: Vector2, pz: Vector2) -> bool:
 		t.p = pz
 	var b := f.blick
 	f.blick = (t.p - f.p).angle()
-	var ja := trifft(f, bester(f), t)
+	var ja := trifft(f, bester(f), t) and _reicht_hier(f, t)
 	f.blick = b
 	return ja
 
@@ -2329,8 +2340,85 @@ func _blicke_der_figuren(bl: Dictionary) -> void:
 func _trifft_zu(f: Figur, t: Figur) -> bool:
 	var b := f.blick
 	f.blick = (t.p - f.p).angle()
-	var ja := trifft(f, bester(f), t)
+	var ja := trifft(f, bester(f), t) and _reicht_hier(f, t)
 	f.blick = b
+	return ja
+
+
+## (9) 169 B (Chef 16.12., 16:37 „169b und 170.“; Vorlage Sokrates 16:37: „Die Ebene weiß schon heute, ob von einem Platz aus ein Hieb
+## reicht. Reicht keiner, würfelt sie auch keinen Treffer, und der Held muss seitlich heran“): kommt von hier, zum Ziel gedreht, kein
+## gemessener Hieb von Held oder Gefährte an den Körper des Ziels (vorstoss „reicht“, „niedrig“, „tief“), ist das Ziel für ihn nicht
+## nah: kein Würfel, die Vorschau zeigt kein Tun, er rückt weiter an seinen Platz. Ohne gemessene Hiebe (Faust, „*“) oder ohne
+## gemessenen Körper des Ziels wie bisher. Die Abwehrfolge (wehr_nr) bleibt unberührt
+static var _reicht_merk := {}     # über Kämpfe hinweg: der Schlüssel nennt nur Formen, Richtung und Abstand
+## Kennung der Form einer Figur für _reicht_merk: der Inhalt wird nur gehasht, wenn die Figur eine andere Form bekam
+var _form_kennung := {}
+func _form_merk(x: Figur) -> int:
+	var m: Array = _form_kennung.get(x.id, [])
+	if m.is_empty() or not is_same(m[0], x.form):
+		m = [x.form, x.form.hash()]
+		_form_kennung[x.id] = m
+	return int(m[1])
+
+
+func _reicht_hier(f: Figur, t: Figur) -> bool:
+	if f.seite != "PARTY" or (t.form.get("koerper", []) as Array).is_empty():
+		return true
+	var angriffe: Dictionary = f.form.get("angriffe", {})
+	if angriffe.keys().filter(func(x: Variant) -> bool: return String(x) != "*").is_empty():
+		return true
+	var V: Dictionary = W().get("vorstoss", {})
+	if V.is_empty():
+		return true
+	# Rechenzeit (Kerntest 16.12.: der volle Vorstoß je nah-Frage ließ brs_kampf_478, ring_597, ebene_2188 die Zeit reißen): gerader
+	# Vorstoß jeder gemessenen Bewegung (und ihres tiefsten Bilds) gegen den Körper in Kampfhaltung, ohne Abwehrbewegungen; gemerkt
+	# je Form des Angreifers, Form des Ziels, Richtung zum Ziel (auf dessen Blick bezogen), Abstand (arena.vorstoss.reicht_grad, reicht_m);
+	# geschlagen wird mit Blick zum Ziel wie in schlag()
+	var tb := _bild_blick(t)
+	var rel := wrapf(rad_to_deg((f.p - t.p).angle() - tb), 0.0, 360.0)
+	var grad := maxf(float(V.get("reicht_grad", 10.0)), 1.0)
+	var ab_m := maxf(float(V.get("reicht_m", 0.1)), 0.01)
+	var key := [_form_merk(f), _form_merk(t), roundi(rel / grad), roundi(f.p.distance_to(t.p) / ab_m)]
+	if _reicht_merk.has(key):
+		return bool(_reicht_merk[key])
+	var fb := (t.p - f.p).angle()     # geschlagen wird mit Blick zum Ziel (schlag: b)
+	var kt := kapsel_bei(t, t.p, tb)
+	var tief := klinge_tief(f, t)
+	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (gesenkt(t.form.get("kampf", {}), tief).get("glieder", t.form.get("glieder", [])) as Array), t.p, tb)
+	var halt: Dictionary = gesenkt(t.form.get("kampf", {}), tief)
+	var max_m := float(V["max_m"])
+	var pm := _angriffsplatz_in(f, t, false)
+	if pm != INF:
+		max_m += maxf(0.0, f.p.distance_to(t.p) - pm)
+	var oben_t := -INF
+	for c: Array in leib_t:
+		oben_t = maxf(oben_t, maxf((c[0] as Vector3).z, (c[1] as Vector3).z) + float(c[2]))
+	var nied: bool = oben_t <= float((V.get("hieb", {}) as Dictionary).get("niedrig_m", -INF))
+	var nur_nied: Array = (V.get("hieb", {}) as Dictionary).get("nur_niedrig", [])
+	var R: Dictionary = V["hieb"]
+	var war_eilt := eilt
+	eilt = false
+	var ja := false
+	for hn: String in angriffe:
+		if ja or hn == "*" or (hn in nur_nied and not nied) or bool((angriffe[hn] as Dictionary).get("biss", false)):
+			continue
+		var bilder := [angriffe[hn]]
+		if (angriffe[hn] as Dictionary).has("tief"):
+			bilder.append({"biss": false, "spitze": angriffe[hn]["tief"]["spitze"], "leib": angriffe[hn]["tief"].get("leib", [])})
+		for a: Dictionary in bilder:
+			# wie _vorstoss_in: gerade, seitlich versetzt (seit_m), der Schlag von oben auf die Mitte, im Schlag zurück (rueck_m)
+			var sms := [0.0] + (V.get("seit_m", []) as Array)
+			if hn in nur_nied:
+				sms.append(-float((a["spitze"][0] as Array)[4]))
+			for sm: float in sms:
+				if not ja and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, sm)[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
+					ja = true
+			if not ja and float(R.get("rueck_m", 0.0)) > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, float(R["rueck_m"]))[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
+				ja = true
+	eilt = war_eilt
+	if _reicht_merk.size() > 4000:
+		_reicht_merk.clear()
+	_reicht_merk[key] = ja
 	return ja
 
 

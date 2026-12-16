@@ -138,3 +138,13 @@ Stab (Frage 93 von Sokrates, 15.12., 19:48: „C: Nur der Stab bekommt einen eig
 Frage 114 von Sokrates (16.12., 07:06): „Darf „geht ins Leere“ bleiben, wenn der Angreifer behindert ist, etwa Krogg mit Rauch in den Augen oder ein taumelnder Gegner? A: Ja, weil der Angreifer selbst behindert ist. B: Nein, nur Ausweichen oder Abwehr.“ Chef 16.12., 08:37: „114 A“.
 
 Regel: F10 (kein Fehlangriff ins Leere, Chef 13.12., 12:20) gilt, wenn das Ziel reagiert. Ist der Angreifer selbst behindert (Rauch in den Augen, taumelt), darf sein Schlag ins Leere gehen (`STORY-BRS-KAMPF.md` 35, 207; `tip.gegenschlag`).
+
+## 25. Kein Wurf, wenn kein Hieb den Körper erreicht; Dolch von oben (Plan 2.3 (9), Chef 16.12., 16:37)
+
+Frage 169 von Sokrates (16.12.), Teil B: Die Ebene würfelt keinen Treffer, wenn von diesem Platz kein Hieb den Körper erreicht; der Held muss sich anders aufstellen, die Umriss-Sperre bleibt. Frage 170: ein Dolchstoß von oben für flache Ziele. Chef 16.12., 16:37: „169b und 170.“ Dazu Chef 16:33 (Film Dolch gegen Hundertfüßer): „der Dolchstoß ja anscheinend rechts neben den 100-Füßer“ und 16:36: „Und das Blut spritzt, nicht zu vergessen.“ Chef 16:57: „Es gibt keinen Hinweis für die Platzwahl. Aber du kannst von hier aus nicht angreifen, dürfte doch eigentlich dann auch klar sein, wenn ich nicht angreifen kann. … Also auf jeden Fall keine aktive nach dem Motto, stell dich doch dahin. Das wird es nicht geben.“
+
+Regel 169 B: Held und Gefährten greifen nur an, wenn von ihrem Platz mindestens eine gemessene Bewegung ihrer Waffe den gemessenen Körper des Ziels erreicht (gerade, seitlich versetzt oder im Schlag zurück, wie der Vorstoß). Sonst gilt das Ziel als nicht erreichbar: kein Würfel, die Vorschau bietet keinen Angriff, kein Hinweis, wo er stehen müsste (`ebene.gd` `_reicht_hier`, gerufen von `_nah_in`, `_trifft_zu`, `heranruecken`). Beispiel: Grimmzahn von vorn mit dem Dolch (Schnauze unten 1,85 m, Dolchspitze höchstens 1,76 m). Heranrücken geht weiter an den Platz, nie vom Ziel weg (Chef 06.12., „A“).
+
+Regel 170: Der Dolch hat den Stoß „Dolch_oben“ (UAL2 Sword_Heavy_D, CC0) nur gegen flache Ziele (`arena.vorstoss.hieb.nur_niedrig`, Ziel höchstens `niedrig_m` hoch); dort geht er vor. Die Klinge landet auf der Linie zur Körpermitte (die Ebene versetzt den Vorstoß um den Seitenversatz der Spitze), Aufschlagzeit gemessen in `form_je_art` (`tief.t`), Blut beim Aufschlag wie bei jedem Treffer.
+
+Offen (gemeldet 16.12.): Steht der Held zu nah an einem flachen Ziel (Stab gegen Hundertfüßer von vorn, 1,27 m statt Platz 1,62 m), erreicht ihn kein Hieb, und Heranrücken darf nicht zurück. Im Autokampf bleibt er dann stehen (Probekampf Kleriker gegen Hundertfüßer: Siegquote 1,00 → 0,79).
