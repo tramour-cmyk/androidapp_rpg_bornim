@@ -1656,6 +1656,8 @@ func _feld_in(x: RefCounted, ziel: RefCounted, schritte: int) -> Vector2:
 	_drehungen_melden()
 	for g: Figur in figuren:
 		blicke[g.id] = g.blick
+		if g != f and mars != null:
+			mars.arena_punkte[g.id] = g.p     # Gerda 16.12. (109): ein Gegner, der zum Drehen abgesetzt hat (_absetzen_zum_drehen)
 	_feld["ziel"] = f.p
 	_feld["blick_ziel"] = f.blick
 	return f.p
@@ -1825,8 +1827,52 @@ func _zuwenden() -> void:
 		if absf(angle_difference(f.blick, b)) < deg_to_rad(1.0):
 			continue
 		var dz := drehen(f, b, false, t)
+		if dz < 0 and _zu_nah_zum_drehen(f, t, b):
+			dz = _absetzen_zum_drehen(f, t)
+			b = f.blick
 		if dz >= 0:
 			_log("drehen", f, "zu=%s" % t.id)
+
+
+## Gerda 16.12. (Chef 16.12., 06:44 zu 109 „ja, da folge ich deinem Rat“: ein Wolf dicht am Helden tritt ein Stück zurück, statt sich
+## schräg zu drehen; dreh_2065: Kopf wäre 0,4–0,5 m im Helden, er blieb 38° schräg): die Drehung zum Ziel [t] stößt an, und am Ende
+## stünde [f] im Ziel selbst
+func _zu_nah_zum_drehen(f: Figur, t: Figur, b: float) -> bool:
+	return Arena.kapsel_abstand(kapsel_bei(f, f.p, b), kapsel(t)) < -GLEICH
+
+
+## dann setzt [f] in Schritten (höchstens absetzen_schritte, wie beim Absetzen) vom Ziel weg ab, bis es zum Ziel gewandt frei steht;
+## unterwegs darf es das Ziel streifen (A2, wie drehen), sonst nichts. Gibt 0 zurück (Blick zum Ziel) oder -1 (bleibt, wie es war)
+func _absetzen_zum_drehen(f: Figur, t: Figur) -> int:
+	var s := float(W()["schritt_m"])
+	var p0 := f.p
+	var b0 := f.blick
+	var wege_vorher: int = (wege.get(f.id, []) as Array).size()
+	var prot_vorher := protokoll.size()
+	for i in int(W()["absetzen_schritte"]):
+		var weg := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.RIGHT
+		var q := f.p + weg * s
+		var b := (t.p - q).angle()
+		var frei := true
+		for k in range(1, 5):
+			var kk := kapsel_bei(f, f.p.lerp(q, k / 4.0), lerp_angle(f.blick, b, k / 4.0))
+			if not frei_fuer(f, kk, [t] if k < 4 else []) or not im_rand(kk):
+				frei = false
+				break
+		if not frei:
+			break
+		f.p = q
+		f.blick = b
+		_log("absetzen", f, "zu=%s drehen=ja" % t.id)
+		if not _zu_nah_zum_drehen(f, t, b):
+			return 0     # den Punkt in den Regeln schreibt, wer _zuwenden ruft (_zurueck, _feld_in); die Vorschau (heran_felder) nicht
+	# kein freier Platz: zurück auf den alten Stand, die Schritte gelten nicht
+	f.p = p0
+	f.blick = b0
+	if wege.has(f.id):
+		wege[f.id] = (wege[f.id] as Array).slice(0, wege_vorher)
+	protokoll = protokoll.slice(0, prot_vorher)
+	return -1
 
 
 ## Charlotte 15.12. (dreh_1072/dreh_2065, Sokrates 16:26 „die Ebene merkt sich das letzte Ziel wie das Bild“): wohin ein Gegner in Ruhe
