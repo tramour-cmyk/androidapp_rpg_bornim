@@ -158,7 +158,7 @@ func _lauf() -> void:
 	# Zahlen wie vor 14.12. in held.gd (1211, 1211 B, 348.13b, 677)
 	pruefe(is_equal_approx(float(d["staerke"]), 2.2 * 1.05 / 1.35) and is_equal_approx(float(d["tusche_reich"]), 4.0 * 5.2 / 6.2)
 		and is_equal_approx(float(d["tusche_kraft"]), 1.05 / 1.35) and is_equal_approx(float(d["hoehe_draussen"]), 2.15)
-		and is_equal_approx(float(d["hoehe_raum"]), 1.42), "funke.json weicht von den Werten der Welt ab")
+		and is_equal_approx(float(d["hoehe_raum"]), 2.15), "funke.json weicht von den Werten der Welt ab")
 	# Welt nach dem Kampf: der Weltfunke bleibt an (die Kämpfe oben ändern ihn nicht)
 	pruefe(hw.funke != null and hw.funke.visible and hw.funke_an, "Welt: Funke weg")
 	# spiel.gd gibt den Funken aus dem Zustand in den Kampf (Quelltext; der volle Kampfstart aus der Welt braucht das Spiel)

@@ -223,6 +223,8 @@ func _still(path: String) -> void:
 		if OS.get_environment("AUGE") == "":
 			nah.position = ziel + weg * float(OS.get_environment("NAHM") if OS.get_environment("NAHM") != "" else "1.4")
 			nah.look_at(ziel)
+			if OS.get_environment("NAHFREI") != "":     # 4.4.2 (Chef 16.12., 08:39 „Kriecher … von Gras und Pflanzen verdeckt“): Gras und Blumen
+				_gras_weg(fg.global_position, weg, float(OS.get_environment("NAHFREI")))     # um die Figur und zur Kamera hin nur fuers Bild ausblenden
 		nah.make_current()
 		fight.ink_ziel = kopf     # 457.2: Tusche wie im Spiel in dieser Nähe (breite Linie, Strichstärke nach Bildbreite)
 		if fight.ui != null:     # ui ist CanvasLayer, kein CanvasItem: die Anzeige blieb in der Nahaufnahme stehen
@@ -1486,3 +1488,23 @@ func _netzkasten(o) -> AABB:
 		box = b if first else box.merge(b)
 		first = false
 	return box
+
+
+## 4.4.2 Figurenbild (Chef 16.12., 08:39): blendet Gras- und Blumenhalme (MultiMesh) im Umkreis r um die Figur und im Streifen
+## zur Kamera hin aus (Skalierung 0); nur fuer Standbilder, das Spiel ruft es nie
+func _gras_weg(mitte: Vector3, weg: Vector3, r: float) -> void:
+	var zur_kamera := Vector3(weg.x, 0, weg.z).normalized()
+	var stapel: Array[Node] = [fight]
+	while not stapel.is_empty():
+		var n: Node = stapel.pop_back()
+		stapel.append_array(n.get_children())
+		if not (n is MultiMeshInstance3D) or n.multimesh == null:
+			continue
+		var mm: MultiMesh = n.multimesh
+		for i in mm.instance_count:
+			var t: Transform3D = mm.get_instance_transform(i)
+			var d: Vector3 = (n.global_transform * t.origin) - mitte
+			d.y = 0
+			var vor := d.dot(zur_kamera)
+			if d.length() < r or (vor > 0 and vor < 2.0 * r and (d - zur_kamera * vor).length() < r):
+				mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), t.origin))

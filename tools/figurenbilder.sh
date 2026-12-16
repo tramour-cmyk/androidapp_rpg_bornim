@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 4.4.2 Bild je Figur (Chef 10.12., 15:00 „Ja zu 2“; 17:09: nach Relief, Kobold, Goblin einmal alle neu): nimmt alle Figuren des
+# 4.4.2 Bild je Figur (auch fürs Bestiarium: godot/daten/figurenbilder/<kennung>.bild, danach committen) (Chef 10.12., 15:00 „Ja zu 2“; 17:09: nach Relief, Kobold, Goblin einmal alle neu): nimmt alle Figuren des
 # Katalogs wie im Spiel auf (Handyrenderer Vulkan mobile) und legt <ziel>/<kennung>.jpg und <ziel>/blatt.jpg (alle mit Namen) ab.
 #   Monster: kampf/probe.tscn im Kampfort ihrer Kartengruppe (NUR, NAH), Leute und Dorftiere: godot/tests/figurenbilder_442.gd
 # Vorher am Rechner: Kaufmodelle (`cp tools/sim444/werte.json godot/daten/ && python3 tools/godot/bau_am_rechner.py --cache --laden`,
@@ -28,26 +28,27 @@ python3 "$REPO/tools/figuren.py" --katalog "$REPO/godot/daten/figuren.json"
 
 # Monster: Kennung, Kartengruppe, Figur im Kampf, Abstand der Nahkamera (m; nach werte.json arena hoehe_je_art, kleine von Hand),
 # aufrechte auf Augenhoehe (Chef 11.12., 09:26, 👍 09:39 auf die Probe): Drehung der Kamera in Grad, „-“ = schraeg von oben
+# Kriecher mit NAHFREI (Gras um die Figur ausgeblendet, Chef 16.12., 08:39 „zum Teil von Gras und Pflanzen verdeckt“);
 # danach wahlweise weitere Schalter für probe.gd, mit „;“ getrennt (AUGEPOS Ort x,z in m, AUGENEIG Grad von oben)
 while read -r art g id m a x; do
   env ${x//;/ } AUGE=$([ "$a" = - ] || echo 1) AUGEDREH=$([ "$a" = - ] && echo 0 || echo $a) GEGNER=$g OHNEUI=1 OHNEHELD=1 NUR=$id NAH=$id NAHM=$m timeout 300 "${G[@]}" res://kampf/probe.tscn --resolution 540x1170 -- --bild=$ROH/$art.png > $ROH/$art.log 2>&1 \
     || echo "FIGURENBILDER $art fehlt (siehe $ROH/$art.log)"
   [ "$a" = - ] || echo $art >> $ROH/auge.txt
 done <<'L'
-giant_rat RATTE rat 9 -
+giant_rat RATTE rat 9 - NAHFREI=1.0
 kobold KOBOLDS gob1 5.7 0
-stirge LEECHES leech 7.5 -
+stirge LEECHES leech 7.5 - NAHFREI=1.0
 boar BOARS boar 7.4 -
-giant_centipede CENTIPEDES centipede 4.5 -
+giant_centipede CENTIPEDES centipede 4.5 - NAHFREI=1.0
 goblin GOBLINS gob1 8.5 35
 goblin_archer SCOUTS gob2 9.3 10 AUGEPOS=0.3,-18.3;AUGENEIG=12
 skeleton SKELETT skel1 13.3 0
 zombie WIEDERGAENGER zombie1 12.1 0
 giant_bat FLEDERMAUS bat 7.4 -
 goblin_shaman SHAMANS gob3 10.5 35
-giant_spider SPINNE spider 7 -
+giant_spider SPINNE spider 7 - NAHFREI=1.0
 ghoul GRABHUND hound1 10.5 -
-ochre_jelly SLUGS slug 9 -
+ochre_jelly SLUGS slug 9 - NAHFREI=1.0
 bugbear KROGG krogg 18.5 0
 dire_wolf GRIMM grimm 19 -
 hobgoblin_captain GRAK grak 15.3 0
@@ -85,6 +86,9 @@ for r in ["monster", "leute", "dorftiere"]:
     for i in k[r]:
         try:
             quelle(r, i).convert("RGB").save(f"{ziel}/{i}.jpg", quality=88); reihe.append((r, i))
+            # Bestiarium (Chef 16.12., 09:03 „Ja, zu 118 … fest ins Spiel“): dieselben Bilder als daten/figurenbilder/<kennung>.bild
+            os.makedirs(repo + "/godot/daten/figurenbilder", exist_ok=True)
+            quelle(r, i).convert("RGB").save(f"{repo}/godot/daten/figurenbilder/{i}.bild", "JPEG", quality=88)
         except FileNotFoundError: fehlt.append(i)
 T, S = 240, 6
 o = Image.new("RGB", (S * T, (len(reihe) + S - 1) // S * (T + 26)), (14, 18, 24))

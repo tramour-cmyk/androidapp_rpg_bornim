@@ -1,5 +1,5 @@
 {
-  "_": "Leuchtfunke (spark_potion, 84.5, 677, 1211) für Welt (held.gd) und Kampfort (kampf/figur.gd), eine Quelle (skripte/funke.gd). farbe/kern: kühles Weiß wie alt (0xDCE8FF, 0xF4F8FF). staerke: Licht im vollen Dunkel vor Glanz, bisher 2,2 × 1,05 / 1,35 (1211). reichweite m und abfall wie 1211 B (Sokrates 18.11., 00:48). tusche_reich/tusche_kraft: Tusche nach dem Licht wie die Fackel (348.13b), 4,0 × 5,2 / 6,2 und 1,05 / 1,35. hoehe_draussen/hoehe_raum: m über den Füßen (draußen über dem Kopf, im Raum Schulter). kampf_dunkel: Grad der Dunkelheit im Kampfort je Tageszeit, wie die Fackel im Kampf (figur.gd _fackel_kauf: Nacht und Höhle voll, Abend halb, Tag aus); hoehle gilt für jeden Ort hoehle*. Chef 14.12., 10:28: „dass der Leuchtschrank auch im Kampf auf jeden Fall leuchtet. Das ist elementar.“",
+  "_": "Leuchtfunke (spark_potion, 84.5, 677, 1211) für Welt (held.gd) und Kampfort (kampf/figur.gd), eine Quelle (skripte/funke.gd). farbe/kern: kühles Weiß wie alt (0xDCE8FF, 0xF4F8FF). staerke: Licht im vollen Dunkel vor Glanz, bisher 2,2 × 1,05 / 1,35 (1211). reichweite m und abfall wie 1211 B (Sokrates 18.11., 00:48). tusche_reich/tusche_kraft: Tusche nach dem Licht wie die Fackel (348.13b), 4,0 × 5,2 / 6,2 und 1,05 / 1,35. hoehe_draussen/hoehe_raum: m über den Füßen, beide über dem Kopf (Chef 15.12., 21:25 „Ja, zum Leuchtfunken in Räumen“; vorher im Raum Schulter 1,42 nach 255). kampf_dunkel: Grad der Dunkelheit im Kampfort je Tageszeit, wie die Fackel im Kampf (figur.gd _fackel_kauf: Nacht und Höhle voll, Abend halb, Tag aus); hoehle gilt für jeden Ort hoehle*. Chef 14.12., 10:28: „dass der Leuchtschrank auch im Kampf auf jeden Fall leuchtet. Das ist elementar.“",
   "farbe": [0.863, 0.91, 1.0],
   "kern": [0.957, 0.973, 1.0],
   "staerke": 1.7111111,
@@ -8,6 +8,6 @@
   "tusche_reich": 3.3548387,
   "tusche_kraft": 0.7777778,
   "hoehe_draussen": 2.15,
-  "hoehe_raum": 1.42,
+  "hoehe_raum": 2.15,
   "kampf_dunkel": {"tag": 0.0, "abend": 0.5, "nacht": 1.0, "hoehle": 1.0}
 }
