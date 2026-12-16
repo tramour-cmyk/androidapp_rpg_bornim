@@ -1052,7 +1052,7 @@ if ZWEIHAND:
 # ---------------------------------------------------------------- (9) Prüfen mit Zahlen und Ausgabe
 info = {'hoehe': round(scheitel(), 3), 'ohr_spitze': round(OHR_SPITZE * s_, 3), 'quellen': sorted(set(QUELLEN)),
         'lizenz': 'Quaternius, CC0 1.0 (License_Standard.txt je Paket)', 'texturen': {}}
-# fürs Spiel (godot-kampf.yml, abgeschaltet 16.12. legt es in hobgoblin_captain-info.json): Wurzelweg je Bewegung, Bilder je Sekunde, Aufschlag des Hiebs
+# fürs Spiel (godot-kampf.yml legt es in hobgoblin_captain-info.json): Wurzelweg je Bewegung, Bilder je Sekunde, Aufschlag des Hiebs
 info['spiel'] = {'weg': WEG, 'fps': FPS}
 if ZWEIHAND:
     info['spiel']['hieb'] = HIEB

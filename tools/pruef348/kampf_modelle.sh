@@ -1,5 +1,5 @@
 # 348.13a am Rechner (nach rechner.sh vom Zweig claude/tom-376-1-figuren): Modelle fuer GEGNER=GOBLINS, dann Probe tusche_probe.sh
-# Modelle wie godot-kampf.yml, abgeschaltet 16.12., nur Held, Goblins, Wald, Waffen
+# Modelle wie godot-kampf.yml, nur Held, Goblins, Wald, Waffen
 set -e
 cd /home/user/k34813; B=~/bl/bin/python; export OUT=/home/user/kout; mkdir -p $OUT
 $B -I tools/blender348/v3/tex.py > $OUT/tex.log 2>&1
