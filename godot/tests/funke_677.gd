@@ -1,6 +1,6 @@
 extends SceneTree
 # 677 (Chef 08.11., 15:54, t269.15: „Benutzen aus der Tasche tut nichts“): der Leuchtfunke wie alt (WorldScreen.kt 1443–1458):
-# Benutzen aus der Tasche setzt den Funken, er schwebt ueber dem Kopf (draussen etwa 2,15 m, im Raum auf Schulterhoehe), treibt und
+# Benutzen aus der Tasche setzt den Funken, er schwebt ueber dem Kopf (draussen und im Raum etwa 2,15 m; Chef 15.12., 21:25 „Ja, zum Leuchtfunken in Räumen“, vorher im Raum Schulter), treibt und
 # wippt, dreht sich nicht mit dem Helden; sein Licht nur im Dunkeln, kuehl und schwaecher als die Fackel; „Löschen“ und Rast nehmen ihn.
 # Ohne Bildbefehl. Aufruf: im Ordner godot mit -s res://tests/funke_677.gd -> „FUNKE677 n Fehler“
 
@@ -56,11 +56,11 @@ func _lauf() -> void:
 	h.fackel_neu(false, false, false)
 	h._process(1.0 / 30.0)
 	pruefe(not h.funke_licht.visible, "draussen am Tag Licht an (nach der Höhle)")
-	# im Raum sinkt er auf die Schulter
+	# im Raum über dem Kopf wie draußen (Chef 15.12., 21:25; vorher Schulter nach 255)
 	h.fackel_neu(false, true)
 	for i in 60: h._process(1.0 / 30.0)
 	var hr := h.funke.global_position.y - h.global_position.y
-	pruefe(hr > 1.3 and hr < 1.6, "im Raum nicht auf Schulterhöhe: %.2f m" % hr)
+	pruefe(hr > 1.95 and hr < 2.35, "im Raum nicht über dem Kopf: %.2f m" % hr)
 	# Löschen und Rast nehmen ihn
 	z.funke = false
 	h.funke_neu(z.funke)
