@@ -361,8 +361,8 @@ EN: Stab: a plain blow, without a ring. Helps: Defend gives it disadvantage; usu
 `[210T.stab.eingebung]` (ersetzt durch `[986.stab]`, `STORY-BRS-KAMPF.md`) Nur ein Stich. Dafür lohnt kein Ausweichen.
 EN: Just a stab. Not worth dodging.
 
-`[210T.hieb]` (348.12, Chef 27.10., 09:49 „Ansage über Homer“: Goblin mit Krummsäbel oder Beil sagt „Hieb“ an statt „Stich“; beim Umzug für alle: Waffen nach Schadensart Hieb, Stich, Schlag, Tiere mit eigenem Namen wie Biss, Klauen, Hauer) Hieb: ein einfacher Schlag, ohne Ring. Hilft: Abwehr gibt ihm Nachteil; meist lohnt der eigene Angriff mehr.
-EN: Slash: a plain blow, without a ring. Helps: Defend gives it disadvantage; usually your own attack is worth more.
+`[210T.hieb]` (348.12, Chef 27.10., 09:49 „Ansage über Homer“: Goblin mit Krummsäbel oder Beil sagt „Hieb“ an statt „Stich“; beim Umzug für alle: Waffen nach Schadensart Hieb, Stich, Schlag, Tiere mit eigenem Namen wie Biss, Klauen, Hauer) Hieb: ein einfacher Schlag, ohne Ring. Hilft: Wehr gibt ihm Ungunst; meist lohnt der eigene Angriff mehr. *(geändert Goslar 16.12. nach dem Spiel, `marstips.gd` „slash“, Wehr nach `STORY-BRS-KAMPF.md` „Abwehr wird Wehr“; alt: „Abwehr gibt ihm Nachteil“ / „Helps: Defend gives it disadvantage“)*
+EN: Slash: a plain blow, without a ring. Counter: Guard puts it at disfavor; usually your own attack is worth more.
 `[210T.hieb.eingebung]` (ersetzt durch `[986.hieb]`, `STORY-BRS-KAMPF.md`) Nur ein Hieb. Dafür lohnt kein Ausweichen.
 EN: Just a slash. Not worth dodging.
 
@@ -378,7 +378,7 @@ EN: Pounce: if the wolf hits, it deals damage and knocks the figure off balance:
 `[210T.pounce.eingebung]` (ersetzt durch `[830.sprung]`, 830 A) Er duckt sich zum Sprung. Wer nicht mehr dort steht, wird nicht getroffen.
 EN: It crouches to leap. Whoever no longer stands there is not struck.
 `[830.sprung]` (geändert 16.12., Chef 16.12., 08:47/08:48 👍 Nr. 5829/5830 (Goslar, Bilder 1/2 alt-neu): „ein halber Zug“ wird „freier Schritt“ nach `STORY-BRS-KAMPF.md` „Offen für Jerry“ (3); fest, Chef 10.11., 11:00: „830 A“; 705 B; ersetzt `[210T.pounce.eingebung]`: Eingebung im Kampfbericht direkt nach der ersten Ansage „Anspringen“, einmal je Spielstand; nennt den Knopf „Wechsel“, 225; Bau 840) Er will springen. Stehe ich nicht mehr dort, wohin er springt, schnappt er ins Leere. Wechsel, das kostet nur meinen freien Schritt.
-EN: It means to leap. If I no longer stand where it leaps, it snaps at nothing. Switch, and I still have half a turn.
+EN: It means to leap. If I no longer stand where it leaps, it snaps at nothing. Switch; it costs only my free step.
 
 `[210T.circle]` (ersetzt durch `[986.circle.tip]`, `STORY-BRS-KAMPF.md`) Einkreisen: alle Wölfe beißen zugleich dieselbe Figur. Hilft: jeder Treffer auf den Wolf, der es ansagt, auch ein leichter, zerstreut das Rudel.
 EN: Circle: every wolf bites the same figure at once. Helps: any hit on the wolf that calls it, however light, scatters the pack.
