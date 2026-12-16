@@ -305,6 +305,10 @@ func _vorstoss() -> void:
 	var h4 := e4.neu("held", "PARTY", HELD, Vector2(0.0, 0.0))
 	var eg := e4.neu("egel", "FOES", "Riesenegel", Vector2(2.0, 0.0))
 	eg.blick = PI
+	# Oldenburg 16.12. (Chef 15:19 zu 160): seit alle Tiere am Netz gemessen sind, hat auch der Egel einen Körper; der Fall
+	# „Ziel ohne Körper“ (Umriss auf halber Höhe) wird darum mit geleertem Körper geprüft
+	eg.form = eg.form.duplicate()
+	eg.form["koerper"] = []
 	var v4: Dictionary = e4.vorstoss(h4, eg)
 	ok("Vorstoß Ziel ohne Körper", (eg.form.get("koerper", []) as Array).is_empty() and v4.has("Hieb") and float(v4["Hieb"][0]) > 0.0 and float(v4["Hieb"][1]) <= float(v4["Hieb"][0]),
 		"der Egel hat keinen gemessenen Körper, der Held stößt zum Umriss auf halber Höhe %s vor" % str(v4.get("Hieb", [])))

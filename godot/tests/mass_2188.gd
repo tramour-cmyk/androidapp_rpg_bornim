@@ -416,7 +416,9 @@ func _tief(o, sk, lok: Callable, inv: Transform3D) -> Dictionary:
 ## mit dem Dolch treffe und es spritzt Blut, ist mir das ziemlich wurscht wo“): bei diesen Figuren ist das Ziel nicht der Knochen mit
 ## festem Halbmesser (figur.gd ZIEL_DICKE), sondern das Netz: jeder Netzpunkt des Körpers (ohne Schwanz) zählt zum nächsten Knochen;
 ## dessen Kapsel bekommt als Halbmesser ZIEL_NETZ_ANTEIL der Abstände und reicht längs nur so weit wie seine Punkte. Beine zählen mit
-const ZIEL_NETZ := ["Grimmzahn"]
+## Chef 16.12., 15:19 zu 160 („also ist die Antwort ja“): alle Tiere
+const ZIEL_NETZ := ["Grabhund", "Grimmzahn", "Riesen-Hundertfüßer", "Riesenegel", "Riesenfledermaus", "Riesenratte", "Riesenspinne",
+	"Säureschnecke", "Wildschwein", "Wolf"]
 const ZIEL_NETZ_ANTEIL := 0.9
 const ZIEL_NETZ_PUNKTE := 3     # Knochen mit weniger Netzpunkten sind kein Ziel
 func _ziel(o, key: String, s: float) -> Array:
