@@ -908,6 +908,8 @@
       "parade":      {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/parry_block.tscn", "glanz": 0.3, "grau": 0.75, "ton": [0.90, 0.74, 0.45], "lichter": false, "weg": ["Flash", "Ring", "Arc", "Shield"], "groesse": 0.25},
       "parade_waffe": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/parry_block.tscn", "glanz": 0.15, "grau": 0.75, "ton": [0.90, 0.74, 0.45], "lichter": false, "weg": ["Flash", "Ring", "Arc", "Shield"], "groesse": 0.12, "_": "(10) Parade mit der Waffe ohne Schild, kleiner als am Schild (Chef 15.12., 18:18 „gerne mit kleinerem Blitz“)"},
       "funken":      {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/parry_block.tscn", "glanz": 0.3, "grau": 0.75, "ton": [0.90, 0.74, 0.45], "lichter": false, "weg": ["Flash", "Ring", "Arc", "Shield", "Clang", "Glint"], "groesse": 0.12, "mitte_y": 1.2, "_funken": "438a Streifer (11.12.): nur Sparks und Metal der Parade; mit Clang und Glint leuchtete der Effekt golden über die Szene (Film 11, Bild 750)"},
+      "goldspur":    {"art": "spur", "pfad": "res://addons/reeboo_trails/presets/holy_edge.tres", "farbe": [0.85, 0.66, 0.30, 0.8], "energie": 0.9, "breite": 1.0, "shader": {"body_alpha": 0.7, "edge_width": 0.06}, "_": "Ignaz 16.12. (Vorauswahl 7, Chef 06:44): Spur epischer und göttlicher Waffen, Gold darf glänzen; Farbe gedämpft wie die Stahlspur"},
+      "stich":       {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_stab.tscn", "lichter": false, "groesse": 0.5, "kampf": {"staerke": 0.8}, "_": "Ignaz 16.12. (Vorauswahl 25, Chef 06:44): nur beim Stich aus dem Hinterhalt"},
       "feuerball":   {"art": "geschoss", "pfad": "res://addons/reeboo_combat/effects/projectiles/projectile_fireball.tscn", "lichter": false, "groesse": 0.6, "kampf": {"staerke": 0.8}, "_": "Ignaz 15.12. (Vorauswahl 51): Glutkugel fliegt als Feuerball, Feuer darf glänzen"},
       "feuerbolzen": {"art": "geschoss", "pfad": "res://addons/reeboo_combat/effects/projectiles/projectile_fire_bolt.tscn", "lichter": false, "groesse": 0.6, "kampf": {"staerke": 0.8}, "_": "Ignaz 15.12. (Vorauswahl 41): Funkenpfeil fliegt als Feuerbolzen"},
       "parade_funken": {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_parry_sparks.tscn", "lichter": false, "groesse": 0.5, "kampf": {"staerke": 0.8}, "_": "Ignaz 15.12. (Chef 14:10 Vorauswahl 22): Funkenschauer Klinge auf Klinge, Combat Mega R1; Abwechslung zur Parade (fx.alternativen)"},
@@ -924,12 +926,13 @@
       "verlangsamt": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/chilled.tscn"}
     },
     "blut_stufe": [{"_": "322.9 (Chef 14.12., 17:07): je Blutstufe im Menü (Aus, Dezent, Deutlich) Größe und Zahl der Tropfen der Effekte mit „blut“ (treffer_fx.gd zeige); Aus zeigt keins. Chef 15.12., 11:16 zu 325.6 „dezent vielleicht noch etwas weniger“: Dezent 0.6 groß, 0.4 so viele Tropfen (vorher 1.0/1.0), Chef 11:18 „der Unterschied zwischen deutlich und dezent ist halt nicht sehr deutlich“"}, {"groesse": 0.6, "anzahl": 0.4}, {"groesse": 1.35, "anzahl": 1.8}],
-    "anlass": {"treffer": "blut", "biss": "biss_blut", "kritisch": "kritisch", "parade": "parade", "parade_waffe": "parade_waffe", "ausweichen": "luftzug", "streifer": "funken"},
+    "anlass": {"hinterhalt": "stich", "treffer": "blut", "biss": "biss_blut", "kritisch": "kritisch", "parade": "parade", "parade_waffe": "parade_waffe", "ausweichen": "luftzug", "streifer": "funken"},
     "waffengruppe": {
       "Faustkampf": {}, "Dolche": {"hieb": "klingenspur"}, "Einhänder": {"hieb": "klingenspur"}, "Zweihänder": {"hieb": "klingenspur"},
       "Stangenwaffen": {"hieb": "klingenspur"}, "Stumpfe Waffen": {"treffer": "staubschlag"},
       "Wurfwaffen": {}, "Bogen": {"geschoss": "pfeilspur"}, "Armbrust": {"geschoss": "pfeilspur"}
     },
+    "spur_selten": {"_": "Ignaz 16.12.: Spur der Waffe nach Seltenheit (kampfort.gd _fx_szene2); sonst die der Waffengruppe", "EPIC": "goldspur", "DIVINE": "goldspur"},
     "alternativen": {"_": "Ignaz 15.12. (Chef 14:01 „muss nicht immer laufen, wir können variieren“): je Effekt Namen, die ihn ersetzen können; anteil = Wahrscheinlichkeit, dass ein Ersatz gewählt wird (treffer_fx.gd zeige); ohne Eintrag bleibt es beim Effekt",
       "kritisch": {"mit": ["krit_funken"], "anteil": 0.5}, "parade": {"mit": ["parade_funken"], "anteil": 0.5},
       "parade_waffe": {"mit": ["parade_funken"], "anteil": 0.5}, "funken": {"mit": ["klirren"], "anteil": 0.5},
