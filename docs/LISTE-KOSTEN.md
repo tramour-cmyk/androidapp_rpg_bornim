@@ -1,8 +1,8 @@
 # Kosten je Bereich, Tag und Woche (651)
 
-Erzeugt 16.12., 07:33 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
+Erzeugt 16.12., 08:43 mit `python3 tools/kostenbericht.py` (nicht von Hand ändern; neu erzeugen). **Schätzung**, keine Rechnung: API-Preis je Sitzung (`KOSTEN-GEBUCHT.tsv`) zu gleichen Teilen auf ihre Commits verteilt; Bereich aus dem Vorgang (feste Liste `tools/bereiche.py`), Tag aus dem Commit. Weg und Grenzen im Kopf des Werkzeugs.
 
-**Gebucht:** 23.895 $ in 2713 Sitzungen · **über Commits zugeordnet:** 23.422 $ (98 %), davon 2.276 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 19 Ford-Sitzungen ohne Commit mit Sitzungszeile, 187 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 103 Sitzungen, 472 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.
+**Gebucht:** 23.906 $ in 2714 Sitzungen · **über Commits zugeordnet:** 23.434 $ (98 %), davon 2.280 $ an Commits ohne Vorgangsnummer (Bereich nach Rolle) · davon 19 Ford-Sitzungen ohne Commit mit Sitzungszeile, 187 $, nach Startdatum auf „Betrieb“ (685) · **ohne Commit:** 103 Sitzungen, 472 $ (keinem Bereich zuzuordnen) · **Spalte „Kosten“ der Liste:** 21.942 $ in 1382 von 2702 Zeilen. Laufende Sitzungen zählen erst, wenn Ford sie beim Neustart bucht: der laufende Tag und die laufende Woche sind zu niedrig.
 
 ## Je Bereich und Teilbereich
 
@@ -21,8 +21,8 @@ Erzeugt 16.12., 07:33 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 | G Stil (Aussehen, Licht, Farbe, Design) | 404 $ | 2 % | 375 $ |
 | G Balance (Werte, Geld, Handel, Spielgefühl) | 265 $ | 1 % | 236 $ |
 | G Regeln (Regelwerk BRS) | 1,67 $ | 0 % | 0,00 $ |
-| **Q Qualität** | **368 $** | **2 %** | 219 $ |
-| Q QS (Builds, Prüflisten, Rückläufer, Tests) | 260 $ | 1 % | 114 $ |
+| **Q Qualität** | **379 $** | **2 %** | 219 $ |
+| Q QS (Builds, Prüflisten, Rückläufer, Tests) | 272 $ | 1 % | 114 $ |
 | Q QM (Prüfläufe, Kennzahlen, Diogenes) | 107 $ | 0 % | 105 $ |
 | **B Betrieb** | **5.927 $** | **25 %** | 8.266 $ |
 | B Steuerung (Ford, Starts, Guthaben, Kosten) | 1.436 $ | 6 % | 2.675 $ |
@@ -37,7 +37,7 @@ Erzeugt 16.12., 07:33 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 
 | Woche | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| 14.12.–20.12. | 358 $ | 0,00 $ | 33,00 $ | 12,48 $ | 6,06 $ | **409 $** | 358 $ (87 %) | 33,00 $ (8 %) | 18,54 $ (5 %) |
+| 14.12.–20.12. | 358 $ | 0,00 $ | 44,68 $ | 12,48 $ | 6,06 $ | **421 $** | 358 $ (85 %) | 44,68 $ (11 %) | 18,54 $ (4 %) |
 | 07.12.–13.12. | 1.836 $ | 13,99 $ | 74,09 $ | 65,38 $ | 12,10 $ | **2.020 $** | 1.850 $ (92 %) | 74,09 $ (4 %) | 77,48 $ (4 %) |
 | 30.11.–06.12. | 1.614 $ | 22,65 $ | 8,06 $ | 435 $ | 13,60 $ | **2.105 $** | 1.637 $ (78 %) | 8,06 $ (0 %) | 448 $ (21 %) |
 | 23.11.–29.11. | 1.101 $ | 18,30 $ | 13,93 $ | 704 $ | 14,00 $ | **1.908 $** | 1.120 $ (59 %) | 13,93 $ (1 %) | 718 $ (38 %) |
@@ -54,7 +54,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 
 | Woche | Prüfen | Nacharbeit | zusammen | Anteil Nacharbeit | Anteil an der Woche |
 |---|---|---|---|---|---|
-| 14.12.–20.12. | 33,00 $ | 8,81 $ | **41,81 $** | 21 % | 10 % |
+| 14.12.–20.12. | 44,68 $ | 8,81 $ | **53,49 $** | 16 % | 13 % |
 | 07.12.–13.12. | 57,35 $ | 54,19 $ | **112 $** | 49 % | 6 % |
 | 30.11.–06.12. | 7,55 $ | 671 $ | **678 $** | 99 % | 32 % |
 | 23.11.–29.11. | 13,63 $ | 710 $ | **724 $** | 98 % | 38 % |
@@ -69,7 +69,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 
 | Tag | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| Mi 16.12. | 10,59 $ | 0,00 $ | 0,00 $ | 0,00 $ | 0,00 $ | **10,59 $** | 10,59 $ (100 %) | 0,00 $ (0 %) | 0,00 $ (0 %) |
+| Mi 16.12. | 10,59 $ | 0,00 $ | 11,68 $ | 0,00 $ | 0,00 $ | **22,27 $** | 10,59 $ (48 %) | 11,68 $ (52 %) | 0,00 $ (0 %) |
 | Di 15.12. | 192 $ | 0,00 $ | 10,72 $ | 5,82 $ | 6,06 $ | **214 $** | 192 $ (89 %) | 10,72 $ (5 %) | 11,88 $ (6 %) |
 | Mo 14.12. | 155 $ | 0,00 $ | 22,28 $ | 6,66 $ | 0,00 $ | **184 $** | 155 $ (84 %) | 22,28 $ (12 %) | 6,66 $ (4 %) |
 | So 13.12. | 292 $ | 0,00 $ | 10,48 $ | 0,00 $ | 0,00 $ | **303 $** | 292 $ (97 %) | 10,48 $ (3 %) | 0,00 $ (0 %) |
@@ -129,7 +129,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 | Mo 19.10. | 123 $ | 41,61 $ | 6,19 $ | 52,27 $ | 6,79 $ | **233 $** | 165 $ (71 %) | 6,19 $ (3 %) | 59,06 $ (25 %) |
 | So 18.10. | 0,00 $ | 1,14 $ | 0,57 $ | 1,71 $ | 0,57 $ | **4,00 $** | 1,14 $ (29 %) | 0,57 $ (14 %) | 2,29 $ (57 %) |
 
-## Vorgänge ohne Betrag in der Liste, geschätzt (1067 Vorgänge, 3.997 $)
+## Vorgänge ohne Betrag in der Liste, geschätzt (1067 Vorgänge, 4.005 $)
 
 | Vorgang | Bereich | geschätzt | Titel |
 |---|---|---|---|
@@ -163,7 +163,7 @@ Weitere 1042 unter 25 Plätzen; ganz ohne Commit und ohne Betrag: 253 Zeilen.
 
 ## Abgleich Liste gegen Schätzung (größte Abweichungen)
 
-Liste 21.942 $, gebucht 23.895 $: die Liste bucht eine Sitzung auf die Vorgänge ihres Titels (mehrere zu gleichen Teilen), die Schätzung nach Commits; Beträge aus der Zeit vor `KOSTEN-GEBUCHT.tsv` oder doppelt gebuchte erscheinen nur in der Liste.
+Liste 21.942 $, gebucht 23.906 $: die Liste bucht eine Sitzung auf die Vorgänge ihres Titels (mehrere zu gleichen Teilen), die Schätzung nach Commits; Beträge aus der Zeit vor `KOSTEN-GEBUCHT.tsv` oder doppelt gebuchte erscheinen nur in der Liste.
 
 | Vorgang | Liste | geschätzt | Liste minus Schätzung |
 |---|---|---|---|
