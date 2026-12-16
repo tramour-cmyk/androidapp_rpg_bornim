@@ -64,6 +64,8 @@ Gerüst: dieselben 65 Knochen wie UAL1, **Ruhelage gleich UAL1** (Drehung 0,0°,
 
 **In Gebrauch** (4.3 Leute am Markt, Chef am Film abgenommen 08.12.; `UAL2.glb`, CC0, `License.txt` geprüft 07.12.; Namen `held_klassen.py` UAL2_ALLTAG, Tätigkeiten `karten.json` „taetigkeiten“): Idle_FoldArms (Arme_Verschraenkt: Bram neben dem Stand, Gwenna am Brunnen), Yes (Ja_Nicken: Liska), Idle_No (Kopf_Nein: Gwenna).
 
+**In Gebrauch** ((9) 170 Dolch von oben, Oldenburg 16.12.; Chef 16.12., 19:33 👍 zum Film, auf `main`; `UAL2.glb`, CC0; gebaut von `tools/blender348/v3/dolch_kampf.py` zu `daten/dolch-bewegungen.bin`): Sword_Heavy_D als „Dolch_oben“, Stich des Dolchs gegen flache Ziele (`werte.json` arena.vorstoss.hieb.nur_niedrig).
+
 ### Menschen: Protofactor Animset Wizard (385, gekauft 27.10., 21:10)
 
 | Datei (Asset-Id) | Ort | Lizenz | Format |
