@@ -154,7 +154,7 @@ func _lauf() -> void:
 	pruefe(kampf.size() == 1 and String(kampf[0]["monster"]) == "hobgoblin_captain" and Streuner.GRUPPE.get("hobgoblin_captain", "") == "GRAK", "vor der Halle: Grak spricht und kaempft (GRAK)")
 	var grak = person(spiel, "grak")
 	if Streuner.da("hobgoblin_captain"): pruefe(grak != null and grak.kachel == Vector2i(10, 2), "Grak (10, 2) mit Modell")
-	else: print("Hinweis: ohne Modell hobgoblin_captain kein Grak auf der Karte (Jerry, godot-kampf.yml)")
+	else: print("Hinweis: ohne Modell hobgoblin_captain kein Grak auf der Karte (Jerry, godot-kampf.yml, abgeschaltet 16.12.)")
 	# Lyra
 	var lyra = person(spiel, "lyra_cave")
 	pruefe(lyra != null and lyra.kachel == Vector2i(8, 1) and lyra.modell != null, "Lyra (8, 1) als Figur lyra")

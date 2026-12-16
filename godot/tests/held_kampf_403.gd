@@ -96,7 +96,7 @@ func _run() -> void:
 			if not kf.busy and not kf.playing and kf.beats.is_empty() and kf.mars.outcome == "ONGOING":
 				if kf.mars.pilot_next() or kf.mars.set_autopilot(true):
 					kf.go_on()
-				else:     # wie kampfort_lauf.gd: ohne Autopilot schlägt der Held das erste Ziel, das er erreicht
+				else:     # wie früher kampfort_lauf.gd: ohne Autopilot schlägt der Held das erste Ziel, das er erreicht
 					var c = kf.mars.current()
 					var ts: Array = kf.mars.targets(c)
 					kf.order(["attack", ts[0].id] if not ts.is_empty() else ["wait"])

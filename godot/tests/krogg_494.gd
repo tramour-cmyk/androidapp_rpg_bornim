@@ -55,7 +55,7 @@ func _kampf(k: String) -> void:
 		# 900 (Lauf 336 am Rechner, Tom: 55 statt 10–45 SRD): Leben nach BRS aus werte.json (Krogg 55)
 		fehler += 1
 		print("FEHLER Trefferpunkte %d (werte.json %d)" % [feinde[0].max_hp, int(preload("res://regeln/brs.gd").monster("bugbear").get("leben", -1))])
-	# Autopilot nie gegen Bosse (72p.1): der Held schlägt den ersten, den er erreicht, wie tests/kampfort_lauf.gd
+	# Autopilot nie gegen Bosse (72p.1): der Held schlägt den ersten, den er erreicht, wie früher tests/kampfort_lauf.gd
 	kf.mars.find("merc").auto = true
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 90000:
