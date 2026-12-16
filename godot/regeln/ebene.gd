@@ -997,6 +997,16 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		var wl: Dictionary = gesenkt(wehr[nm], tief)
 		lagen[nm] = [form_bei((wl.get("koerper", []) as Array) + (wl.get("glieder", []) as Array), t.p, tb), wl]
 	var max_m := 0.0 if am_platz else float(V["max_m"])
+	# Oldenburg (Chef 16.12., 12:54 „148 ja“, Leipzigs Fehleranalyse: der Held hält beim Heranrücken am Rand der Reichweite, sobald
+	# trifft wahr ist, bis 0,75 m vor seinem Platz; von dort reichte der Vorstoß mit max_m nicht): Held und Gefährten treten im Schlag
+	# bis an ihren Platz heran (wie platz_finden, ohne Absetzen) und stoßen von dort wie dort vor; „heran“ nennt dem Bild das Stück,
+	# das es mit Schritten geht. Der Punkt in den Regeln bleibt, Kerben und Würfel bleiben
+	var heran := 0.0
+	if not am_platz and f.seite == "PARTY" and not bester(f).is_empty():
+		var pm := _angriffsplatz_in(f, t, false)
+		if pm != INF:
+			heran = maxf(0.0, f.p.distance_to(t.p) - pm)
+			max_m += heran
 	var fein := float(V["suche_m"])
 	var angriffe: Dictionary = (f.form.get("angriffe", {}) as Dictionary).duplicate()
 	# für jede Bewegung ohne Messung („*“): die Spitze der Regeln (Vorderkante + Reichweite) auf Höhe des Ziels
@@ -1132,6 +1142,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 			out["tief"] = tief_alt
 	if not frei_seit.is_empty():
 		out["frei_seit"] = frei_seit
+	if heran > GLEICH and not out.is_empty():
+		out["heran"] = snappedf(heran, 0.01)
 	return out
 
 

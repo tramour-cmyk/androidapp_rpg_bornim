@@ -4650,6 +4650,16 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	if schritte:
 		t_hin_s = float(_ebene_weg(von, gy, [von + vor], false, gy, [gy])[0])
 		auf += t_hin_s
+	# Oldenburg (Chef 16.12., 12:54 „148 ja“): steht der Held am Rand der Reichweite, nennt die Ebene, wie weit er im Schlag an seinen
+	# Platz herantritt („heran“, ebene.gd _vorstoss_in); dieses Stück geht er mit Schritten hin, den Rest stößt er im Schlag vor, danach
+	# geht er dasselbe Stück zurück auf den Punkt der Ebene
+	var basis := von
+	var heran_m := float(vor_ebene.get("heran", 0.0))
+	if not schritte and fighter.monster == null and heran_m > Arena.GLEICH and vor.length() > 0.02 and von != Vector3.INF \
+			and Vector3(sin(gy), 0.0, cos(gy)).dot(vor) > Arena.GLEICH:
+		basis = von + Vector3(sin(gy), 0.0, cos(gy)) * minf(heran_m, Vector3(sin(gy), 0.0, cos(gy)).dot(vor))
+		t_hin_s = float(_ebene_weg(von, gy, [basis], false, gy, [gy])[0])
+		auf += t_hin_s
 	_vor_hin_s = t_hin_s
 	tween.tween_callback(func() -> void:
 		gang = "hieb"
@@ -4664,11 +4674,13 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		tween.tween_interval(bl)
 		bl += t_hin_s + float(_ebene_weg(von + vor, gy, [von], true, gy)[0])
 	elif vor.length() > 0.02 and von != Vector3.INF:
-		var t_hin := clampf(auf, 0.1, bl)
+		var t_hin := clampf(auf - t_hin_s, 0.1, bl)
 		var t_zur := maxf(bl - t_hin, VORSTOSS_ZURUECK_S)
 		tween.tween_property(self, "position", von + vor, t_hin).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tween.tween_property(self, "position", von, t_zur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_property(self, "position", basis, t_zur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		bl = t_hin + t_zur
+		if basis != von:
+			bl += t_hin_s + float(_ebene_weg(basis, gy, [von], true, gy)[0])
 	else:
 		tween.tween_interval(bl)
 	tween.tween_callback(func() -> void: biss_vorstoss_gegen = null)
