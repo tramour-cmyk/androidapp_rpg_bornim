@@ -99,6 +99,8 @@ Wer dort ist: fünf bis sechs Kultisten in grauen Kutten, zwei Worgs am Pferch, 
 
 **5b Tag und Nacht im Lager.** Nachts schlafen die Kultisten, und nur zwei Wachen stehen; dafür ist das Moor auf dem Weg dorthin gefährlicher (41k). **Gegenargument:** Tom und Jerry müssten zwei Belegungen des Lagers bauen und prüfen, und 5a ist schon ein zweiter Weg. **Empfehlung: noch nicht.** Das Lager bleibt Tag und Nacht gleich, nur das Moor ändert sich.
 
+**Wiedervorlage (Chef 16.12., 09:13, über Sokrates):** „Oder auch natürlich kann ich eine Situation lösen, ohne zu kämpfen. Das hat man für Kapitel 2 auch vorgesehen. Dass du dich dann einfach in dunklen Ecken versteckst, nicht gesehen wirst und dann halt irgendwelche Sachen löst. Da kannst du auch nochmal gucken, ob wir das nicht vorgesehen haben. Sozusagen der alternative Lösungsweg. Nicht kämpfen, sondern halt clever agieren.“ Schleichen und Verstecken im Dunkeln als Weg ohne Kampf; nach Bau von Schleichen (Plan 2.8) bei der K2-Planung wieder aufnehmen, auch im Zusammenhang mit 5b (Nacht im Lager).
+
 **5c Der zweite Hinweis (2b).** Beim Aufseher liegt die Gegenliste zu Vesks Liste: die Namen der Erwählten mit dem Vermerk „nach Aschfurt“. Wer die Rabenschanze ausgelassen hat, erfährt hier, wohin die Grauen die Leute bringen; wer dort war, erkennt die Namen wieder. **Empfehlung: ja.**
 
 **5d Tobin weist den Weg.** Erst wenn Tobin erzählt hat, zeigt sich der versunkene Damm nach Aschfurt (Pfähle im Nebel, vorher nur Moor). So kommt das Wissen vor der Karte (62c), und Aschfurt erreicht man nur vom Lager aus. **Gegenargument:** Ein Spieler, der Tobin nicht anspricht, steckt fest. Darum spricht Tobin den Helden von selbst an, sobald der Pferch offen ist. **Empfehlung: ja.**
