@@ -1,5 +1,7 @@
 # 442 · Figurenkatalog: Bild je Figur (34) · Friedrich · 10.12., 17:00
 
+[Bild von 16.12., 09:11](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/16-0911-442-Hannover.png) (eingetragen von meldung.sh, Hannover)
+
 [Bild von 16.12., 09:07](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/16-0907-442-Hannover.jpg) (eingetragen von meldung.sh, Hannover)
 
 [Bild von 16.12., 08:51](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/16-0851-442-Hannover.jpg) (eingetragen von meldung.sh, Hannover)
