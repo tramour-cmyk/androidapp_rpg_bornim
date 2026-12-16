@@ -30,7 +30,7 @@ Zehn Wendepunkte der Hauptgeschichte, dazu zwei Nebenwege, die nur erscheinen, w
 
 **Nebenwege**
 
-- **Grimmzahn** (Leitwolf besiegt) Tief im Flüsterwald warnte die Kräuterfrau Morwen vor Grimmzahn, einem Leitwolf, groß wie ein Pony. {name} stellte ihn im Norden des Tiefen Waldes. Seitdem ist es dort ruhiger.
+- **Grimmzahn** (Leitwolf besiegt) Tief im Flüsterwald warnte die Kräuterfrau Morwen vor Grimmzahn, einem Leitwolf, fast zweieinhalb Meter hoch. {name} stellte ihn im Norden des Tiefen Waldes. Seitdem ist es dort ruhiger.
 - **Das offene Auge** (Fund am Steinkreis) Jorin hatte nachts ein Feuer am Steinkreis gesehen, den selbst Goblins meiden. {name} fand nur kalte Asche, Stiefelspuren nach Norden und einen grauen Fetzen Tuch mit einem eingestickten offenen Auge. Jorin wollte es dem Ältesten bringen.
 
 ## Hörensagen über Orte
