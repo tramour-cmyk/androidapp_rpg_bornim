@@ -1195,7 +1195,6 @@ SCHRANK_TEILE = {   # Kennung -> (Kauftracht oder Tracht unseres Baus, Netzname 
     'NOBLE_BODY': ('{v}_Noble', ('_Body',), 'CHEST'),   # Wams mit Guertel
     'NOBLE_ARMS': ('{v}_Noble', ('_Arms',), 'ARMS'),    # Aermel mit Armschutz
     'NOBLE_LEGS': ('{v}_Noble', ('_Legs', '_Feet'), 'LEGS'),
-    'NOBLE_LION': ('{v}_Noble', ('_Acc_Pauldron_Lion',), 'CHEST'),
     'WIZARD_BODY': ('{v}_Wizard', ('_Body',), 'CHEST'),   # Jacke mit Guertel
     'WIZARD_ARMS': ('{v}_Wizard', ('_Arms',), 'ARMS'),
     'WIZARD_LEGS': ('{v}_Wizard', ('_Legs', '_Feet'), 'LEGS'),
