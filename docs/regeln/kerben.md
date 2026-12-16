@@ -24,7 +24,7 @@ Chef 14.12., 07:38 (über Sokrates, Frage 9 vom 08:28; A: das Spiel gilt, die Re
 
 Chef 14.12., 07:43 (über Sokrates, Frage 10 vom 08:36; A: Grak im Spiel leichter, B: er bleibt hart, nur die Rechnung lernt Hilfe rufen und Kraft sammeln): „10b“. Grak behält Hilfe rufen und Kraft sammeln und bleibt so schwer wie im Spiel; `glut2` (`tools/sim444`) lernt beide Züge nach. Zahlen: `docs/regeln/offen.md` A 16, Bericht `/mnt/project-files/christian/grak-a16.md`.
 
-## 6. Autopilot: starke Ansage sperrt nicht mehr (Inventur Berta 08.12., Regel 59; Chef 08.12., 16:24 „alles nach Rat“; ersetzt Chef 16.12., 08:37 „113 A“)
+## 6. Autopilot: starke Ansage sperrt (Inventur Berta 08.12., Regel 59; Chef 08.12., 16:24 „alles nach Rat“) *(ersetzt durch Chef 16.12., 08:37 „113 A“: sperrt mit Kerben nicht mehr)*
 
 **Entschieden, Chef 16.12., 08:37** (Frage 113 von Sokrates, 07:06: „Im Auto-Kampf hält das Spiel bei einer starken Ansage des Gegners nicht mehr an, die Regelseite sagt aber, es hält an. A: Das Spiel gilt, die Seite wird angepasst. B: Die Seite gilt, das Spiel wird geändert.“): „113 A“. Es gilt das Spiel: mit Kerben hält Held Auto bei einer starken Ansage nicht an, nur bei wenig Leben und vor Bossen (`mars.gd` 1221–1222). Der alte Satz darunter ist damit ersetzt.
 
