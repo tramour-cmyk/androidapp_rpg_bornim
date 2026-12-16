@@ -879,6 +879,11 @@ func _absicht(p: Dictionary, kraft := false, g_art := "") -> Dictionary:
 			a = m.I_BITE
 		"prankenhieb":     # wie alt (Mars._pick_intent): das Bild spielt daran Kroggs Pranke (figur.gd 3737, aufschlag_2024)
 			a = m.I_PAW
+		"anlegen", "schuss":     # Jena 16.12. (Chef 10:45 „130 ja“): der Schütze sagt „Anlegen“ oder „Schuss“ an, nicht „Schwerer Hieb“ oder „Hieb“
+			a = (m.I_AIM if p.zeigt_gross else m.I_SHOT).duplicate()
+			if p.zeigt_gross:     # der große Schuss kommt mit Ring (Regel 16), wie das Anspringen unten
+				a.ring = true
+				a.strong = true
 		_:
 			a = (m.I_POUNCE if bool(p.get("springt", false)) else m.I_HEAVY) if p.zeigt_gross else m.I_SLASH
 			if not p.zeigt_gross:     # einfacher Angriff je Art aus werte.json „absichten“ „grund_je_art“ (Wolf: Biss), sonst „Hieb“

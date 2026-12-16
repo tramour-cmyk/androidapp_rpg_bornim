@@ -54,8 +54,11 @@ const INTENTS := {
 		"Gather venom: the next bite deals far more damage, without a ring. Counter: a fifth of her life first and the venom dries up; otherwise Guard."],
 	"web": ["Netz werfen: trifft es, verliert die Figur ihren nächsten Zug. Hilft: den Ring perfekt treffen; Wehr gibt ihr Ungunst.",
 		"Throw web: if it hits, the figure loses its next turn. Counter: meet the ring perfectly; Guard puts her at disfavor."],
-	"aim": ["Anlegen: ein Schuss, härter als sonst, ohne Ring. Hilft: die Figur geht in Wehr, dann duckt sie sich und der Pfeil geht vorbei.",
-		"Take aim: a shot harder than usual, without a ring. Counter: that figure goes on guard, ducks, and the arrow misses."],
+	# Jena 16.12. (Chef 10:45 „130 ja“): [jena.ansage.aim] ersetzt [870.14.ansage.aim] (Ducken gab es nur im alten Kampf); „shot“ neu [jena.ansage.shot]
+	"aim": ["Anlegen: ein Schuss, härter als sonst, mit Ring. Hilft: Deckung zwischen ihm und der Figur senkt seine Aussicht; ist die Deckung so hoch wie die Figur, erreicht er sie nicht. Sonst Wehr oder den Ring treffen.",
+		"Take aim: a shot harder than usual, with a ring. Counter: cover between him and the figure lowers his chance; if the cover is as tall as the figure, he cannot reach it. Otherwise Guard or meet the ring."],
+	"shot": ["Schuss: ein einfacher Schuss, ohne Ring. Hilft: Deckung senkt seine Aussicht, volle Deckung hält den Pfeil ganz ab; sonst gibt Wehr ihm Ungunst.",
+		"Shot: a plain shot, without a ring. Counter: cover lowers his chance, and full cover stops the arrow entirely; otherwise Guard puts it at disfavor."],
 	"shadow": ["In den Schatten: er verschwindet; bis zu seinem nächsten Zug haben Angriffe auf ihn Ungunst. Hilft: jeder Treffer vorher, auch ein leichter, hält ihn im Licht.",
 		"Into the shadows: he vanishes; until his next turn, attacks on him are at disfavor. Counter: any hit beforehand, however light, keeps him in the light."],
 	# 15.12. (Chef 10:17 „alle fehlenden Ansagen der Gegner mit einbauen“; Sätze von Sokrates 11:06 dem Chef gezeigt): ohne diese Einträge

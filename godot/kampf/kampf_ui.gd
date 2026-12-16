@@ -1442,14 +1442,14 @@ func _kerb_leiste(f: Variant, matt: bool, reach: Array) -> void:
 	]
 	if not m.all.any(func(x: Variant) -> bool: return x.side == "FOES" and x.boss()):     # 296.2: nie vor einem Boss; (6) erst die Vorschau
 		mitte.append(_button(t("Flucht", "Run"), frei and m.can_flee(f), func() -> void:
-			kerbe.vs.tipp(f, {"tun": Kerbbild.Kerbe.FLIEHEN}, "flucht"), false, true))
+			kerbe.vs.tipp(f, {"tun": Kerbbild.Kerbe.FLIEHEN}, "flucht"), false, true, _kerb_tip("tip.flucht", [])))     # Jena 16.12. (Chef 10:45 „130 ja“)
 	if f.hero != null and String(f.hero.get("cls", "")) == "FIGHTER":
 		mitte.append(_button(t("Decken", "Cover"), frei and not m.guardable(f).is_empty(), func() -> void: _handlung(f, ["guard"], t("Decken", "Cover")),
 				false, true, Tips.COVER))
 	# 3 Abbrechen und Bestätigen, ohne Plan die Schalter und „Zug beenden“
 	var unten := []
 	if plan:
-		var ab := _button(t("Abbrechen", "Cancel"), true, func() -> void: kerbe.abbrechen(f), false, true)
+		var ab := _button(t("Abbrechen", "Cancel"), true, func() -> void: kerbe.abbrechen(f), false, true, _kerb_tip("tip.abbrechen", []))     # Jena 16.12.
 		var ok := _button(t("Bestätigen", "Confirm"), vs.reicht(), func() -> void: vs.bestaetigen(f), true, false, _kerb_tip("tip.angriff", Tips.ATTACK))
 		ok.size_flags_stretch_ratio = 2.0
 		unten = [ab, ok]

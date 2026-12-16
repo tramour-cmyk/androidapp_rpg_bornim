@@ -1061,6 +1061,16 @@
       "en": "You break away from close combat and step back. Breaking away costs one notch. It gives you no new free step: if you have not taken yours yet, you step back with it; every {arena.kerbe_weg_schritte} steps beyond cost one more notch. A fast foe follows and strikes, with a ring, unless you are on Guard.",
       "marke": "1353.tip.loesen (geändert, Chef 08.12., 17:17); am Zeichen „zurück“"
     },
+    "tip.flucht": {
+      "de": "Du läufst zum nächsten Ausgang; das kostet alle übrigen Kerben, auch wenn es misslingt. Tippst du auf Flucht, siehst du deine Aussicht; erst „Bestätigen“ läuft los. Steht ein Gegner im Weg, brichst du durch, und wer dich sperrt, schlägt frei zu.",
+      "en": "You run for the nearest way out; it costs all your remaining notches, even if it fails. Tap Run to see your chance; only “Confirm” sets off. If a foe stands in the way, you break through, and whoever blocks you gets a free blow.",
+      "marke": "jena.tip.flucht (neu 16.12., Chef 16.12., 10:45 „130 ja“)"
+    },
+    "tip.abbrechen": {
+      "de": "Du verwirfst deinen Plan; nichts geschieht, und du planst neu. Was du in diesem Zug schon getan hast, etwa einen Trank, bleibt.",
+      "en": "You discard your plan; nothing happens, and you plan again. What you have already done this turn, such as a potion, stays done.",
+      "marke": "jena.tip.abbrechen (neu 16.12., Chef 16.12., 10:45 „130 ja“)"
+    },
     "nicht_heran": {
       "de": "{ziel} ist hinter {vorn}, du kommst nicht heran.",
       "en": "{ziel} is behind {vorn}; you cannot get through.",

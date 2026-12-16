@@ -82,8 +82,8 @@ const EINGEBUNG := {"pounce": ["Er will springen. Stehe ich nicht mehr dort, woh
 		"He draws back his paw. If I meet the ring, I catch the blow."],
 	"venom": ["Gegen den Giftbiss hilft kein Ring. Treffe ich sie vorher hart, versiegt das Gift.",     # [986.venom]
 		"No ring helps against the venom bite. If I hit her hard first, the venom dries up."],
-	"aim": ["Er legt an. Geht der Anvisierte in Wehr, duckt er sich, und der Pfeil geht vorbei.",     # [986.aim]
-		"He takes aim. If the one in his sights goes on guard, the arrow flies past."],
+	"aim": ["Er legt an. Steht der Anvisierte ganz hinter Deckung, kommt der Pfeil nicht durch. Sonst helfen Wehr oder der Ring.",     # [jena.aim] (ersetzt [986.aim], Chef 16.12., 10:45 „130 ja“)
+		"He takes aim. If the one in his sights stands fully behind cover, the arrow cannot get through. Otherwise Guard or the ring will help."],
 	"offen": ["Ich wollte ihm zuvorkommen und stand gegen seinen großen Schlag offen. Gegen große Schläge bin ich in Wehr besser dran.",     # [1367.offen], Kerbensystem (1366)
 		"I meant to strike first and was left open to his big blow. Against big blows, I am better off on Guard."]}
 ## [219T.erster] (STORY-SPIEL.md „Der Ring erklärt“), Flagge GESEHEN_RING; [219T.jetzt] über dem ersten Ring (kampf_ui, GESEHEN_RING_JETZT)
@@ -287,6 +287,8 @@ var I_CIRCLE := _intent("circle", "Einkreisen", "Circle", "GATHER", null, false,
 var I_VENOM := _intent("venom", "Gift sammeln", "Gather venom", "STRIKE", [2, 6, 0], true, false, true)
 var I_WEB := _intent("web", "Netz werfen", "Throw web", "STRIKE", null, false, true, false, "WEB")     # 986 (4): EN wie [870.14.ansage.web]
 var I_AIM := _intent("aim", "Anlegen", "Take aim", "STRIKE", [1, 6, 0], false, false, false, "AIM")
+## Jena 16.12. (Chef 10:45 „130 ja“): der einfache Schuss des Schützen im Kerbenkampf (kerbe.gd _absicht), vorher „Hieb“; [jena.ansage.shot]
+var I_SHOT := _intent("shot", "Schuss", "Shot", "STRIKE", null, false, false)
 var I_SHADOW := _intent("shadow", "In den Schatten", "Into the shadows", "GATHER", null, false, false, false, "SHADOW", true)
 var I_BREAKTHROUGH := _intent("breakthrough", "Durchbrechen", "Break through", "STRIKE", [1, 6, 0], false, true, true, "BREAKTHROUGH")
 var I_FLANK := _intent("flank", "Flanke", "Flank", "STRIKE", null, false, false, false, "FLANK", true)
