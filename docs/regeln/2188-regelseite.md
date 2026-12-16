@@ -30,7 +30,7 @@ Stand 02.12., 13:20. **Gebilligt** (Chef 13:14, „passt so, 👍“; Reichweite
 
 **Treffer am Körper, Fehlangriff an Schild oder Waffe** (Chef 11.12., 08:26: „Aber da muss ein sichtbarer Treffer sein bzw. ein sichtbarer Fehlangriff (da in diesem Fall mit Schild abgewehrt)“; 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“; 08:30: fundamentaler Grundsatz): Sagen die Würfel Treffer, endet der Angriff in der Ebene mit der Spitze (Zähne, Klinge) am Körper des Ziels, am Schild vorbei in Rumpf, Bein oder Arm. Sagen sie Fehlangriff, endet er an Schild oder Waffe des Ziels oder das Ziel weicht aus. Die Ebene rechnet beides (`ebene.gd` `vorstoss`) und nennt dem Bild die Abwehrhaltung des Ziels dazu: beim Treffer eine, an der die Spitze vorbeikommt (der Schild zu hoch für den Wolf, zu tief für Grimmzahn), beim Fehlangriff eine, deren Schild die Spitze fängt. Das Bild spielt sie nur ab und rechnet nichts. *Nachtrag 13.12.: Chef 12.12., 22:50 „Ja zu 1“ auf die Frage, ob im Biss die Körpermitte in den Umriss darf, der Körper selbst bleibt draußen; ändert die Regel vom 25.11. nur für den Biss (Fundstelle `tools/sim444/werte.json` `arena.vorstoss.biss._im_umriss`).* Ersetzt 709c („Schildunterkante“) und die Vertretung vom 25.11. („Seitschritt am Schild vorbei“). Messwerkzeug: `godot/tests/treffer_koerper_438a.gd`.
 
-**Ausgänge eines Angriffs** (Chef 11.12., 10:56: „entweder ich treffe meinen Gegner, dann verwunde ich ihn oder töte ihn, oder ich treffe ihn nicht, weil er ausweicht, abwehrt, und abwehren kann er mit Schild oder Waffen, oder er wehrt nicht ab und ich schlage sozusagen daneben oder beiße daneben“; 10:57 Rüstung und Deckung dazu; 10:58: „das muss ja auf der Ebene berechnet werden, dass ich eine Deckung habe“). Jeder Ausgang ist ein eigener Fall der Ebene und im Bild zu sehen. *Ersetzt für „daneben“ durch Chef 13.12., 12:20: „Danebenbisse gibt es nicht. Ein Danebenbiss würde heißen, dass er abgewehrt wird oder der Held ausweicht“ (`PROJEKTPLAN.md` 4.4.3; F10 in `DESIGN-KAMPF.md`).* Bestand am 11.12., 11:08 (gelesen in mars.gd, kerbe.gd, brs_kampf.gd, brs.gd, ebene.gd, kampfort.gd, figur.gd):
+**Ausgänge eines Angriffs** (Chef 11.12., 10:56: „entweder ich treffe meinen Gegner, dann verwunde ich ihn oder töte ihn, oder ich treffe ihn nicht, weil er ausweicht, abwehrt, und abwehren kann er mit Schild oder Waffen, oder er wehrt nicht ab und ich schlage sozusagen daneben oder beiße daneben“; 10:57 Rüstung und Deckung dazu; 10:58: „das muss ja auf der Ebene berechnet werden, dass ich eine Deckung habe“). Jeder Ausgang ist ein eigener Fall der Ebene und im Bild zu sehen. *Ersetzt für „daneben“ durch Chef 13.12., 12:20: „Danebenbisse gibt es nicht. Ein Danebenbiss würde heißen, dass er abgewehrt wird oder der Held ausweicht“ (`PROJEKTPLAN.md` 4.4.3; F10 in `DESIGN-KAMPF.md`).* Bestand am 11.12., 11:08 (gelesen in mars.gd, kerbe.gd, brs_kampf.gd, brs.gd, ebene.gd, kampfort.gd, figur.gd). *Tafel ist Stand 11.12. und in den Spalten „heute“ ersetzt (Goslar 16.12.): Streifer und Parade sind eigene Ausgänge (Chef 14.12., 07:23), bewaffnete Gegner parieren (Chef 15.12., 13:48), Rüstung fängt ab, wenn ihr Abzug höher ist als der Schaden, außer beim kritischen Treffer (Chef 15.12., 13:51/13:52; der Deckel 0,5 gilt sonst weiter, nur „0 Schaden nur durch Runden“ ist überholt), Helden parieren anteilig (Chef 15.12., 19:16), Deckung ist Ausgang (Chef 14.12., 22:13; 15.12.); Wortlaut und Regel in `docs/regeln/kampf-ebene-nachtraege.md` 10, 11, 21–23.*
 
 | Ausgang | Regel heute | Ebene heute | Bild heute |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Schussweite (VORSCHLAG; heute alle `null`, `werte.json` `schussweite_je`): Ein S
 | Zauber (Funkenpfeil, Arkanpfeil, Schamane) | **15** | wie Bogen |
 | Wurf, Netz der Spinne, Säure der Schnecke | **5** | angelehnt an die bisherige Regel nah + 2 Felder (`werte.json` `kerbe` `schuss_felder` 2 × Feld 2,23 m ≈ 4,5 m, dort ab der Nahgrenze gezählt); jetzt ab dem eigenen Punkt, gerundet |
 
-Fernwaffe, während ein Gegner nah steht: Ungunst −25 (GEGNER 1a; `werte.json` `fern_nah_ungunst`).
+Fernwaffe, während ein Gegner nah steht: Ungunst −25 (GEGNER 1a; `werte.json` `fern_nah_ungunst`). *Befund Goslar 16.12. (kein Entscheid): im Spiel wirkt sie nicht; `Arena.ungunst` (`arena.gd`) ruft außerhalb der Tests niemand auf, `kerbe.gd` `held_schlag` rechnet sie nicht.*
 
 Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `figur.gd` 64–88):
 
@@ -101,7 +101,7 @@ Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `f
 
 ## 4. Zug
 
-- **Reihenfolge** (`mars.gd` 522–543, 700–706): Initiative = 5 × Gewandtheit + 5 × Stufe + Zufall 0 bis 100, außer Atem −25 (`werte.json` `proben` 109–118). Höhere zuerst; bei Gleichstand Helden vor Gegnern, dann die Aufstellung. Überfall: Gegner zuerst; Held zuerst: Helden zuerst, Gegner überrascht. Krogg (Überfall) schlägt vor dem Helden. Nachgerufene bekommen eigene Initiative (`mars.gd` 2471).
+- **Reihenfolge** (`mars.gd` 522–543, 700–706): Initiative = 5 × Gewandtheit + 5 × Stufe + Zufall 0 bis 100, außer Atem −25 (`werte.json` `proben` 109–118). Höhere zuerst; bei Gleichstand Helden vor Gegnern, dann die Aufstellung. Überfall: Gegner zuerst; Held zuerst: Helden zuerst, Gegner überrascht. Krogg (Überfall) schlägt vor dem Helden. Nachgerufene bekommen eigene Initiative (`mars.gd` 2471). *Mit Kerben (im Spiel an) gilt das nicht: erst zieht die ganze Gruppe, dann die Gegner; Gegner zuerst nur bei Überfall oder Hinterhalt (`kerbe.gd` `start`/`_neue_runde`; Handbuch `[1267.handbuch.kampf]`). Befund Goslar 16.12.*
 - Zu Beginn des Zugs: Gefallene werden übersprungen, Gift und Brand ticken, wer liegt, steht auf (`mars.gd` 1467–1490).
 - **Streng nacheinander:** In der Ebene bewegt sich nur die Figur am Zug. Nur Antworten unterbrechen sie (Wachschuss, Gegenschlag; GLUT Regel 7, 8).
 - **Weg je Zug in Schritten** (GEGNER 1, Abstände 6). **Widerspruch:** `DESIGN-GLUT.md` Regel 2 sagt frei schnell 2, normal 1, langsam 0 Schritte, jeder weitere 1 Kerbe. `werte.json` `weg_je_zug_schritte` sagt 6, 3, 0, je Kerbe 3 Schritte (Schritt 0,69 m gemessen, altes Feld 2,23 m, K = 3; `abstand_2170.md`). Regel 2 hat beim Umbenennen „Feld“ zu „Schritt“ die Zahl behalten. *Erledigt: `DESIGN-GLUT.md` Regel 2 sagt heute 6/3/0, je Kerbe 3 Schritte (dort: Chef 02.12., 13:14).*
@@ -137,7 +137,7 @@ Jede Art aus Kapitel 1 (GEGNER 9; Waffe aus `LISTE-BESTIARIUM.md` 26–68 und `f
 
 ## 8. Später (eigene Vorgänge nach Schritt 4; 11a „Später“)
 
-- Deckung hinter Fels und Baum
+- Deckung hinter Fels und Baum *(gebaut mit Plan 2.3 (7), Chef 14.12., 22:13 und 15.12.; Regel `docs/regeln/kampf-ebene-nachtraege.md` 11)*
 - Flanke und Rücken
 - freier Schlag beim Vorbeilaufen *(beim Vorbeifliehen jetzt Muss-Punkt (5a), für beide Seiten, gebaut mit (5a), Regel in `raum-flucht.md` R3 „Durchbruch“; Chef 13.12., 16:39: „… das gilt für beide Seiten. Auch wenn der Held direkt vorbeiflieht an den Monstern, dann kriegen die auch noch einen Freischlag.“; `PROJEKTPLAN.md` 2.3)*
 - Bodenkosten
