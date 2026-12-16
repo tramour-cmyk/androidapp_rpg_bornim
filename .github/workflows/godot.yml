@@ -6,7 +6,7 @@ on:
   push:
     # 894 (Chef 10.11., 19:31: Build 275 eine Stunde verloren): auch jeder Testbuild claude/build-<n> baut von selbst
     # 1765 (Build-Kette 4): auf main nach jedem Merge mit Spielcode nur der Kerntest (Job kerntest-main), keine APK
-    branches: ["claude/tom-348-**", "claude/jerry-348-**", "claude/build-**", "main"]   # 461.1: Grundstand nur von Hand (wie godot-kampf.yml)
+    branches: ["claude/tom-348-**", "claude/jerry-348-**", "claude/build-**", "main"]   # 461.1: Grundstand nur von Hand (wie godot-kampf.yml, abgeschaltet 16.12.)
     paths: ["godot/**", "tools/blender348/**", "tools/gegenstaende/**", "tools/sim444/**", "tools/karten/**", "tools/figuren/**", "tools/figuren.py", ".github/workflows/godot.yml"]   # 4.4.2: Figurenkatalog
   workflow_dispatch:
     inputs:
@@ -479,7 +479,7 @@ jobs:
         if: env.KAUF_KAMPF != 'treffer'
         run: |
           python3 tools/godot/kauf_cache.py merke vor_kampf   # 854: Block kampf
-          # 399.1 (Chef 28.10., 12:34): Kampf im selben Spiel wie das Dorf; Modelle wie godot-kampf.yml (Jerry), Gras aus „Modelle bauen“
+          # 399.1 (Chef 28.10., 12:34): Kampf im selben Spiel wie das Dorf; Modelle wie godot-kampf.yml, abgeschaltet 16.12. (Jerry), Gras aus „Modelle bauen“
           # (tex.py); den Helden legt „Held in den Kampfort“ danach dazu (1114)
           export OUT=$RUNNER_TEMP/out
           bau() { n=$1; shift; l=$RUNNER_TEMP/k-$n-$(echo "$@" | tr -c "a-z_\n" -).log; env "$@" bl/bin/python -I tools/blender348/$n > $l 2>&1 || { tail -40 $l; exit 1; }; }
@@ -536,7 +536,7 @@ jobs:
             for w in shield round_shield; do cp $RUNNER_TEMP/ks/$w.glb $D/$w.bin; echo kampf/daten/$w.bin >> $D/kauf.txt
               cp $RUNNER_TEMP/ks/$w.glb godot/daten/waffen/$w.bin; echo daten/waffen/$w.bin >> godot/daten/kauf.txt; done
           fi
-          # 494 (von Tom, 492: Graks Halle in der Höhle startet den Kampf aus der Szene): Grak wie godot-kampf.yml (348.12, 399.2):
+          # 494 (von Tom, 492: Graks Halle in der Höhle startet den Kampf aus der Szene): Grak wie godot-kampf.yml, abgeschaltet 16.12. (348.12, 399.2):
           # Quaternius-Teile aus ~/cc0, Großaxt aus waffen.py ($OUT), Tod aus der gekauften UAL Pro (Death02), dann verschlüsselt;
           # ohne Kauf Death01 (CC0)
           PRO=$(find ${KAUF:-/kein} -path '*Unreal-Godot/UAL1.glb' 2>/dev/null | head -1)
@@ -846,7 +846,7 @@ jobs:
           nebenher schild_406 'timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/schild_406.gd 2>&1 | grep -E "^(ok|FEHLER|  |SCHILD|Schild|Kampf )|SCRIPT ERROR"'
           # 1136 (1128 A, für 904): Simulation 444 im Spielkampf, N=200 je Gegner, ohne Skriptfehler (am Rechner 92 s, 0 Fehler)
           nebenher sim444_870 'python3 ../tools/sim444/sim.py --ohne-wirtschaft --json $RUNNER_TEMP/sim870.json > /dev/null && SIM=$RUNNER_TEMP/sim870.json N=200 timeout 1500 ~/godot/godot --headless --path . -s res://tests/sim444_870.gd > sim870.log 2>&1; r=$?; tail -8 sim870.log; grep -E "SCRIPT ERROR" sim870.log | head -5; [ $r -eq 0 ] && [ "$(grep -c "SCRIPT ERROR" sim870.log)" -eq 0 ]'
-          # 1136 (1128 A, für 1054): Regeln des Kampfs, bisher nur in godot-kampf.yml; am Rechner „MARS Regeln: 0 abweichend“, 0 Skriptfehler
+          # 1136 (1128 A, für 1054): Regeln des Kampfs, bisher nur in godot-kampf.yml, abgeschaltet 16.12.; am Rechner „MARS Regeln: 0 abweichend“, 0 Skriptfehler
           set -o pipefail; timeout 120 ~/godot/godot --headless --path . -s res://tests/mars_regeln.gd 2>&1 | tee regeln.log | grep -E "^abweich|MARS Regeln|SCRIPT ERROR"; [ "$(grep -c "SCRIPT ERROR" regeln.log || :)" -eq 0 ]
           # 406a G1 (Jerry): Kampfkamera des Schlussfilms ohne Bild, angeschnittene Figuren je Kampf; meldet nur
           set -o pipefail; MESS=1 TEIL=kampf timeout 900 ~/godot/godot --headless --path . --fixed-fps 30 -s res://tests/film_406.gd 2>&1 | grep -E "^Film 406|^FEHLER|AUSSERHALB|SCRIPT ERROR"   # Tests sichten: nur Helden mit Schild, sperrend

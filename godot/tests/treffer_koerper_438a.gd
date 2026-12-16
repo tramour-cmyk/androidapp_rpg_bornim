@@ -2,7 +2,8 @@
 # für alle Beißer- und Angreiferarten aus dem Katalog“): Messwerkzeug, nur Ebene. Je Angreiferart (werte.json arena.form_je_art),
 # je Ziel (Held mit Schwert und Schild, Dolch, Bogen, Stab) und je Winkel um das Ziel (0° = wohin es schaut): endet der Vorstoß der
 # Ebene (ebene.gd vorstoss) beim Treffer mit der Spitze am Körper des Ziels (Rumpf, Kopf, Schenkel, Glieder; in der Abwehrhaltung,
-# die die Ebene nennt)? Zeile TK je Fall, TK-SUMME je Angreifer und Ziel, Exit 1, wenn ein Treffer nicht am Körper endet.
+# die die Ebene nennt)? Zeile TK je Fall, TK-SUMME je Angreifer und Ziel, Exit 1, wenn ein Treffer nicht am Körper endet oder eine
+# Paarung keinen gemessenen Treffer hat (NICHT GEMESSEN, Mannheim 16.12.).
 # Fehlschläge (im Körper, in Schild oder Waffe, nicht an dem, womit die Regel abwehrt; Zeile TK-DANEBEN) meldet er nur.
 # Run: godot --headless --path godot -s res://tests/treffer_koerper_438a.gd [-- --ebene=<Pfad zu einer anderen ebene.gd> --laut]
 extends SceneTree
@@ -29,12 +30,14 @@ func _initialize() -> void:
 	var d_fehl := 0
 	var d_name := {}
 	var d_alle := {}
+	var ungemessen := []
 	for art: String in formen:
 		if art.begins_with("held:"):
 			continue
 		for ziel: String in ZIELE:
 			var schlecht := []
 			var stur := false
+			var gem := 0     # Mannheim 16.12. (Leipzig: Wildschwein ohne Angriffsform hieß „alle am Körper“): gemessene Treffer dieser Paarung
 			for g: int in WINKEL:
 				var e = Ebene.new(1)
 				var h = e.neu("held", "PARTY", ziel, Vector2.ZERO, 0.0)
@@ -112,6 +115,7 @@ func _initialize() -> void:
 					var sp: Array = Ebene.form_bei(sp_form, w.p + Vector2.from_angle(w.blick) * float(vor[hn][0]) + (vor.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO), float(vor.get("blick", w.blick)))     # „blick“: der Sture zielt (ebene.gd wehr_am_platz)
 					var lk: float = Ebene.form_luecke(sp, leib)
 					faelle += 1
+					gem += 1
 					var gut: bool = lk <= -float(R["tief"]) + fein
 					if not gut:
 						fehl += 1
@@ -119,9 +123,14 @@ func _initialize() -> void:
 						schlecht.append("%d° %s %.2f m" % [g, hn, lk])
 					if laut:
 						print("TK %s > %s %d° %s: vor %.2f, Spitze–Körper %.2f%s%s" % [art, ziel, g, hn, vor[hn][0], lk, ", Abwehr " + nm if nm != "" else "", "" if gut else " NICHT AM KÖRPER"])
+			# keine Messung ist kein Beleg: eine Paarung ohne einen gemessenen Treffer (keine Angriffsform, keine Nahangriffe) sperrt
+			if gem == 0:
+				ungemessen.append("%s > %s" % [art, ziel])
+				print("TK-SUMME %s > %s: NICHT GEMESSEN (keine Angriffsform mit Spitze in werte.json arena.form_je_art)" % [art, ziel])
+				continue
 			print("TK-SUMME %s > %s: %s" % [art, ziel, ("ohne Vorstoß, " if stur else "") + ("alle am Körper" if schlecht.is_empty() else "nicht am Körper: " + ", ".join(schlecht))])
-	print("TK438A %s: %d Treffer gemessen, %d enden nicht am Körper, davon %d von vorn (0°)" % [pfad, faelle, fehl, fehl0])
+	print("TK438A %s: %d Treffer gemessen, %d enden nicht am Körper, davon %d von vorn (0°); %d Paarungen nicht gemessen%s" % [pfad, faelle, fehl, fehl0, ungemessen.size(), (": " + ", ".join(ungemessen)) if not ungemessen.is_empty() else ""])
 	print("TK438A Fehlschläge: %d gemessen, %d falsch; mit genannter Abwehrbewegung %s von %s" % [d_faelle, d_fehl, str(d_name), str(d_alle)])
 	# Der Fehlschlag-Teil meldet nur (Chef 11.12., 12:06, Karte im Thread: „Fehlschlag-Teil meldet nur“; PROJEKTPLAN 2.3), bis die Ebene
 	# das Ausweichen rechnet; der Treffer-Teil sperrt (Chef 11.12., 11:08)
-	quit(1 if fehl > 0 else 0)
+	quit(1 if fehl > 0 or not ungemessen.is_empty() else 0)
