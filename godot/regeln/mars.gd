@@ -491,6 +491,8 @@ var casting = null
 # 1333 (aus 1215, 930 Regel 5): wie der laufende Schlag trifft, fuer das Sterben mit Physik (kampf/ragdoll.gd STOSS): „schwer“ bei
 # Wuchtschlag, Schaedelstoss, Durchschlag und Zweihaender oder stumpfer Waffe, „schild“ beim Schildstoss; steht in der Meldung („wucht“)
 var wucht := ""
+## Ignaz 16.12. (Chef 06:44 „Stich nur bei Hinterhalt“): der laufende Schlag ist der Stich aus dem Hinterhalt (Meldung e.hinterhalt)
+var hinterhalt_jetzt := false
 const HANDLUNG_WUCHT := {"H_WUCHT": "schwer", "H_SCHAEDEL": "schwer", "H_DURCH": "schwer", "H_SCHILDSTOSS": "schild"}
 const WAFFEN_SCHWER := ["Zweihänder", "Stumpfe Waffen"]
 
@@ -1705,7 +1707,9 @@ func _handlung_tun(f: Fighter, s: String, t: Variant, h: Dictionary) -> void:
 		"H_SCHILDWALL":
 			f.schildwall = true
 		"H_HINTERHALT":
+			hinterhalt_jetzt = true
 			_weapon_attack(f, t, false, true, null, {"schaden": float(h.get("schaden_faktor", 1.0))})
+			hinterhalt_jetzt = false
 		"H_WUCHT":
 			_weapon_attack(f, t, false, true, null, {"treffer": float(h.get("treffer", 0)), "schaden": float(h.get("schaden_faktor", 1.0))})
 		"H_ABSTAND":
@@ -2979,6 +2983,8 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		"spell": casting, "cue": cue if cue != "" else null,
 		"status": _statuses(), "hidden": _hidden(), "wucht": wucht if wucht != "" else null,
 	}
+	if hinterhalt_jetzt:
+		e["hinterhalt"] = true
 	if cue == "DRINK" and trank_jetzt != "":     # Samuel 14.12.: welcher Trank (das Bild zeigt die Flasche in seiner Farbe)
 		e["item"] = trank_jetzt
 	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,

@@ -1,0 +1,30 @@
+{
+  "_": "Nachtlicht im Dorf (Chef 15.12., 21:50 „102 definitiv“ = Ja zu Nachtlicht beheben). laterne: echtes Licht der Laternen; Ladebild-Maß (Stärke 4, 7 m, Abfall 1,2) färbte am Rechner von oben das Gras im ganzen Bild gelb, darum kürzer und steiler (Hof um die Laterne), Schatten am Rechner ohne sichtbaren Unterschied, darum aus; kraft mal Nacht; schatten ab Grafikstufe Mittel wie die Innenlichter (Grafik.innen_schatten). fenster: Spotlicht aus dem Fenster schräg nach unten vor das Haus (Spot statt Punktlicht: der Renderer mobile rechnet je Netz 8 Punkt- und 8 Spotlichter getrennt, so bleiben die 8 Punktlichter Laternen und Fackeln); vor: m vor die Wand, hoehe: m (mindestens), neigung: Grad unter die Waagrechte, winkel: halber Kegel in Grad. insel_kraft: Schein auf Boden, Gras, Wasser (boden.gdshader), wie die Ladebilder 1,6 (vorher 0,6).",
+  "laterne": {
+    "kraft": 5.0,
+    "reich": 4.5,
+    "abfall": 2.0,
+    "farbe": [
+      1.0,
+      0.7,
+      0.38
+    ],
+    "schatten": false
+  },
+  "fenster": {
+    "kraft": 3.0,
+    "reich": 3.5,
+    "abfall": 1.0,
+    "farbe": [
+      1.0,
+      0.68,
+      0.36
+    ],
+    "vor": 0.35,
+    "hoehe": 1.2,
+    "neigung": 50.0,
+    "winkel": 55.0,
+    "winkel_abfall": 0.7
+  },
+  "insel_kraft": 1.6
+}
