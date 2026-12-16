@@ -28,26 +28,27 @@ python3 "$REPO/tools/figuren.py" --katalog "$REPO/godot/daten/figuren.json"
 
 # Monster: Kennung, Kartengruppe, Figur im Kampf, Abstand der Nahkamera (m; nach werte.json arena hoehe_je_art, kleine von Hand),
 # aufrechte auf Augenhoehe (Chef 11.12., 09:26, 👍 09:39 auf die Probe): Drehung der Kamera in Grad, „-“ = schraeg von oben
+# Kriecher mit NAHFREI (Gras um die Figur ausgeblendet, Chef 16.12., 08:39 „zum Teil von Gras und Pflanzen verdeckt“);
 # danach wahlweise weitere Schalter für probe.gd, mit „;“ getrennt (AUGEPOS Ort x,z in m, AUGENEIG Grad von oben)
 while read -r art g id m a x; do
   env ${x//;/ } AUGE=$([ "$a" = - ] || echo 1) AUGEDREH=$([ "$a" = - ] && echo 0 || echo $a) GEGNER=$g OHNEUI=1 OHNEHELD=1 NUR=$id NAH=$id NAHM=$m timeout 300 "${G[@]}" res://kampf/probe.tscn --resolution 540x1170 -- --bild=$ROH/$art.png > $ROH/$art.log 2>&1 \
     || echo "FIGURENBILDER $art fehlt (siehe $ROH/$art.log)"
   [ "$a" = - ] || echo $art >> $ROH/auge.txt
 done <<'L'
-giant_rat RATTE rat 9 -
+giant_rat RATTE rat 9 - NAHFREI=1.0
 kobold KOBOLDS gob1 5.7 0
-stirge LEECHES leech 7.5 -
+stirge LEECHES leech 7.5 - NAHFREI=1.0
 boar BOARS boar 7.4 -
-giant_centipede CENTIPEDES centipede 4.5 -
+giant_centipede CENTIPEDES centipede 4.5 - NAHFREI=1.0
 goblin GOBLINS gob1 8.5 35
 goblin_archer SCOUTS gob2 9.3 10 AUGEPOS=0.3,-18.3;AUGENEIG=12
 skeleton SKELETT skel1 13.3 0
 zombie WIEDERGAENGER zombie1 12.1 0
 giant_bat FLEDERMAUS bat 7.4 -
 goblin_shaman SHAMANS gob3 10.5 35
-giant_spider SPINNE spider 7 -
+giant_spider SPINNE spider 7 - NAHFREI=1.0
 ghoul GRABHUND hound1 10.5 -
-ochre_jelly SLUGS slug 9 -
+ochre_jelly SLUGS slug 9 - NAHFREI=1.0
 bugbear KROGG krogg 18.5 0
 dire_wolf GRIMM grimm 19 -
 hobgoblin_captain GRAK grak 15.3 0
