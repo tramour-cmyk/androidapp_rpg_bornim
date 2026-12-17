@@ -46,7 +46,12 @@ def lade(pfad):
     if isinstance(wi, dict) and "kennung" in wi and "preise" not in wi:
         # 161 Schritt 1: Preise aus dem Gegenstandskatalog, je Kennung und je Simulationsname (wirtschaft.kennung)
         with open(KATALOG, encoding="utf-8") as f:
-            preis = {g["id"]: g["preis"] for g in json.load(f)["gegenstaende"] if g.get("preis") is not None}
+            kat = json.load(f)["gegenstaende"]
+        preis = {g["id"]: g["preis"] for g in kat if g.get("preis") is not None}
+        name = {g["id"]: g["name"]["de"] for g in kat}
+        for v in ohne_info(wi.get("ausruestung", {})).values():
+            if isinstance(v, dict) and "kennung" in v:    # Startausruestung: Name und Ladenpreis aus dem Katalog
+                v["ding"], v["preis"] = name[v["kennung"]], preis[v["kennung"]]
         wi["preise"] = dict(preis)
         wi["preise"].update({n: preis[k] for n, k in ohne_info(wi["kennung"]).items()})
     return w

@@ -544,14 +544,14 @@
     },
 
     "ausruestung": {
-      "_quelle": "Startausruestung je Waffen- und Ruestungsart: Gegenstand, Ladenpreis alt (Katalog 458), Material und Reparaturrang nach N 11 (A)",
-      "Einhänder":        {"ding": "Langschwert", "preis": 15, "material": "Metall", "rang": "Geselle"},
-      "Bogen":            {"ding": "Kurzbogen", "preis": 25, "material": "Holz", "rang": "Geselle"},
-      "Dolche":           {"ding": "Dolch", "preis": 2, "material": "Metall", "rang": "Anfänger"},
-      "Stumpfe Waffen":   {"ding": "Streitkolben", "preis": 5, "material": "Metall", "rang": "Anfänger"},
-      "Mittlere Rüstung": {"ding": "Kettenhemd", "preis": 50, "material": "Metall", "rang": "Geselle"},
-      "Leichte Rüstung":  {"ding": "Lederrüstung", "preis": 10, "material": "Leder", "rang": "Anfänger"},
-      "Schild":           {"ding": "Schild", "preis": 10, "material": "Metall", "rang": "Geselle"},
+      "_quelle": "Startausruestung je Waffen- und Ruestungsart: Gegenstand als Kennung (Name und Ladenpreis aus dem Gegenstandskatalog, 161 Schritt 1), Material und Reparaturrang nach N 11 (A)",
+      "Einhänder":        {"kennung": "longsword", "material": "Metall", "rang": "Geselle"},
+      "Bogen":            {"kennung": "shortbow", "material": "Holz", "rang": "Geselle"},
+      "Dolche":           {"kennung": "dagger", "material": "Metall", "rang": "Anfänger"},
+      "Stumpfe Waffen":   {"kennung": "mace", "material": "Metall", "rang": "Anfänger"},
+      "Mittlere Rüstung": {"kennung": "chain_shirt", "material": "Metall", "rang": "Geselle"},
+      "Leichte Rüstung":  {"kennung": "leather", "material": "Leder", "rang": "Anfänger"},
+      "Schild":           {"kennung": "shield", "material": "Metall", "rang": "Geselle"},
       "material_fertigkeit": {"Metall": "Schmieden", "Leder": "Schneidern", "Stoff": "Schneidern", "Holz": "Schmieden"},
       "_holz": "A: Boegen repariert der Schmied (Geselle), N 11 nennt Boegen beim Gesellen ohne Werkstoff"
     },
