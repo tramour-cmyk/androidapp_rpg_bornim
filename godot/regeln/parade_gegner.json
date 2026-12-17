@@ -1,13 +1,73 @@
 {
  "_quelle": "Ulm (10) 2b (Chef 15.12., 13:48 Frage 65; 17.12., 10:21 „für die Parade brauche ich natürlich die Waffen … eine Alternative zum Ausweichen“): welche Bewegung ein bewaffneter Gegner zur Parade spielt, je Art (figur.gd _gob_art) und Kit, „*“ für alle Kits. „Abwehr“ ist die im Modell gebaute (UAL Sword_Block bzw. ShieldBlock des Skeleton Knight), P1_/P2_ die Paraden des Helden aus kampf-bewegungen.bin (held_kampf.py, Protofactor 1/2 Handed Melee), auf das UAL-Gerüst der Gegner übertragen wie beim Helden. Fundort je Gegner: /mnt/project-files/ulm/stufe1.md",
  "bewegungen": {
-  "goblin": {"leder": ["Abwehr"], "helm": ["Abwehr"], "kappe": ["P1_IdleBlock"]},
-  "kobold": {"kappe": ["Abwehr"], "schild": ["Abwehr"], "fell": ["P1_IdleBlock"]},
-  "hobgoblin_captain": {"*": ["P2_ParryFront", "P2_Blocked"]},
-  "bugbear": {"*": ["P1_IdleBlock"]},
-  "skeleton": {"schild": ["Abwehr"], "schwert": ["Abwehr"], "speer": ["Abwehr"]},
-  "goblin_shaman": {"*": ["P2_ParryFront", "P2_Blocked"]}
+  "goblin": {
+   "leder": [
+    "SS_BlockMedium1",
+    "SS_BlockLight",
+    "SS_BlockMedium2"
+   ],
+   "helm": [
+    "Abwehr"
+   ],
+   "kappe": [
+    "P1_IdleBlock"
+   ]
+  },
+  "kobold": {
+   "kappe": [
+    "Abwehr"
+   ],
+   "schild": [
+    "SS_BlockMedium1",
+    "SS_BlockLight",
+    "SS_BlockMedium2"
+   ],
+   "fell": [
+    "P1_IdleBlock"
+   ]
+  },
+  "hobgoblin_captain": {
+   "*": [
+    "P2_ParryFront",
+    "P2_Blocked"
+   ]
+  },
+  "bugbear": {
+   "*": [
+    "P1_IdleBlock"
+   ]
+  },
+  "skeleton": {
+   "schild": [
+    "Abwehr"
+   ],
+   "schwert": [
+    "Abwehr"
+   ],
+   "speer": [
+    "Abwehr"
+   ]
+  },
+  "goblin_shaman": {
+   "*": [
+    "P2_ParryFront",
+    "P2_Blocked"
+   ]
+  }
  },
  "_kontakt": "s ab Beginn, in denen die Waffe den Schlag fängt; ohne Eintrag kampf-bewegungen.json bzw. 0,25 s",
- "kontakt": {}
+ "kontakt": {},
+ "_schild": "Chef 17.12., 11:38 („ein Goblin mit Schwert und Schild mit Schwert abwehrt, was total sinnlos ist, wenn er ein Schild hat“): diese Kits tragen einen Schild und blocken mit ihm (Bewegungen des Helden mit Schild SS_ aus „Sword & Shield“, beim Skelett ShieldBlock); die übrigen parieren mit der Waffe",
+ "schild": {
+  "goblin": [
+   "leder"
+  ],
+  "kobold": [
+   "schild"
+  ],
+  "skeleton": [
+   "schild"
+  ]
+ }
 }

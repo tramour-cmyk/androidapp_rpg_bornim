@@ -6555,7 +6555,9 @@ func _paraden_laden() -> void:
 	if anim == null:
 		return
 	var sk := _find(model, "Skeleton3D") as Skeleton3D
-	var namen := _parade_gegner_namen().filter(func(x: Variant) -> bool: return String(x).begins_with("P") and not anim.has_animation(String(x)))
+	var namen := _parade_gegner_namen().filter(func(x: Variant) -> bool: return (String(x).begins_with("P") or String(x).begins_with("SS_")) and not anim.has_animation(String(x)))
+	var schild_kits: Dictionary = _parade_gegner_regel().get("schild", {})
+	fighter.gegner_schild = _gob_kit() in (schild_kits.get(_gob_art(), []) as Array)     # Chef 17.12., 11:38: mit Schild blockt er mit dem Schild
 	if sk == null or namen.is_empty() or sk.find_bone("pelvis") < 0 or not FileAccess.file_exists(KAMPF_BEW):
 		return
 	if parade_bew.is_empty():
@@ -6563,10 +6565,9 @@ func _paraden_laden() -> void:
 		var ap0 := _find(sc, "AnimationPlayer") as AnimationPlayer
 		if ap0:
 			for n in ap0.get_animation_list():
-				if String(n).begins_with("P1_") or String(n).begins_with("P2_"):
+				if String(n).begins_with("P1_") or String(n).begins_with("P2_") or String(n).begins_with("SS_Block"):
 					parade_bew[String(n)] = ap0.get_animation(n).duplicate(true)
 		sc.free()
-	var f := sk.get_bone_rest(sk.find_bone("pelvis")).origin.length() / HeldFigur.bew_becken
 	var pfad := str(HeldFigur._pfad(model, sk))
 	var lib := anim.get_animation_library("")
 	for nm: String in namen:
@@ -6577,10 +6578,10 @@ func _paraden_laden() -> void:
 			var bn := String(an.track_get_path(t)).get_slice(":", 1)
 			an.track_set_path(t, NodePath("%s:%s" % [pfad, bn]))
 			var ty := an.track_get_type(t)
-			if ty == Animation.TYPE_SCALE_3D or (ty == Animation.TYPE_POSITION_3D and bn not in ["pelvis", "root"]) or sk.find_bone(bn) < 0:
+			# nur Drehungen, ohne Wurzel und Becken: die liegen beim Gegner anders als beim Helden (Film 17.12.: mit ihnen kippte der
+			# Goblin bei SS_BlockMedium1 vornüber zu Boden, ohne sie steht er und hält den Schild vor)
+			if ty != Animation.TYPE_ROTATION_3D or sk.find_bone(bn) < 0 or bn in ["root", "pelvis"]:
 				an.remove_track(t)
-			elif ty == Animation.TYPE_POSITION_3D:
-				for i in an.track_get_key_count(t): an.track_set_key_value(t, i, an.track_get_key_value(t, i) * f)
 		an.loop_mode = Animation.LOOP_NONE
 		lib.add_animation(nm, an)
 

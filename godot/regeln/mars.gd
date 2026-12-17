@@ -332,6 +332,7 @@ class Fighter:
 	var naechster := 0.0
 	var abstand := false
 	var schildwall := false
+	var gegner_schild := false     # (10) 2b (Chef 17.12., 11:38): der Gegner trägt einen Schild und blockt damit (figur.gd setzt es nach dem Kit)
 	var gegriffen_von := ""
 	var geschlagen := false
 	## 870.5 Gegenwirkungen: rasend (Wildschwein nach Feuer), steht nicht wieder auf (Zombie nach Feuer oder Licht), hat sich geteilt
@@ -3065,7 +3066,9 @@ func fehl_art(id: String, roll: Variant, cue := "") -> String:
 		return "Ausweichen"
 	if gegner_pariert(id):     # (10) 2b: bewaffnete Gegner parieren den knappen Teil des Fehlbereichs (Anteil aus werte.json)
 		var ug := (float(roll[1]) - float(roll[3]) - 1.0) / maxf(1.0, 100.0 - float(roll[3]))
-		return "Waffe" if ug < float(BrsKampf.w()["kampf"].get("parade_anteil_gegner", 0.0)) else "Ausweichen"
+		if ug >= float(BrsKampf.w()["kampf"].get("parade_anteil_gegner", 0.0)):
+			return "Ausweichen"
+		return "Schild" if find(id).gegner_schild else "Waffe"     # Chef 17.12., 11:38: wer einen Schild hat, wehrt mit dem Schild ab
 	if an == "":
 		return "Ausweichen"
 	var ft2: Variant = find(id)
