@@ -243,6 +243,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `name` | ja | {de, en} |
 | `art` | ja | eine aus ARTEN |
 | `gruppe` | nein | nur Waffen: Waffengruppe des BRS (werte.json „waffen“), liest BrsHeld.WAFFE_GRUPPE (161 Schritt 1) |
+| `kampftasche` | nein | im Kampf aus der Tasche (161 Schritt 1, früher werte.json kampftasche und spiel.gd KAMPF_TASCHE): {folge, art trinken/werfen/licht, heilt_zustaende, regel = Eintrag in werte.json kampftraenke} |
 | `platz` | nein | eine aus PLAETZE oder null (nicht anlegbar) |
 | `stufe` | nein | Heldenstufe ab der erhaeltlich (BRS); null = offen |
 | `preis` | nein | Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen |

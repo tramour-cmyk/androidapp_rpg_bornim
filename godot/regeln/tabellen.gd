@@ -51,17 +51,19 @@ static func items() -> Array:
 	for id in d:
 		var n = d[id].get("name", {})
 		var it := {"id": String(id), "de": String(n.get("de", id)) if n is Dictionary else String(id), "en": String(n.get("en", id)) if n is Dictionary else String(id)}
-		# 532, 935: was man im Kampf trinkt oder wirft (werte.json „kampftasche“): kind POTION, BOMB; cures; brs = Eintrag in „kampftraenke“
-		var kt: Dictionary = Brs.lade().get("kampftasche", {})
-		if String(id) in kt.get("trinken", []):
-			it["kind"] = "POTION"
-			it["cures"] = String(id) in kt.get("heilt_zustaende", [])
-		elif String(id) in kt.get("licht", []):     # Chef 14.12., 18:05: Leuchtfunke im Kampf trinken (mars.gd _drink, figur.gd _funke_kampf)
-			it["kind"] = "POTION"
-			it["licht"] = true
-		elif kt.get("werfen", {}).has(String(id)):
-			it["kind"] = "BOMB"
-			it["brs"] = String(kt.werfen[String(id)])
+		# 532, 935: was man im Kampf trinkt oder wirft (161 Schritt 1: Gegenstandskatalog „kampftasche“): kind POTION, BOMB; cures;
+		# brs = Eintrag in werte.json „kampftraenke“ (Regel, mars.gd)
+		var kt := Katalog.kampftasche(String(id))
+		match String(kt.get("art", "")):
+			"trinken":
+				it["kind"] = "POTION"
+				it["cures"] = bool(kt.get("heilt_zustaende", false))
+			"licht":     # Chef 14.12., 18:05: Leuchtfunke im Kampf trinken (mars.gd _drink, figur.gd _funke_kampf)
+				it["kind"] = "POTION"
+				it["licht"] = true
+			"werfen":
+				it["kind"] = "BOMB"
+				it["brs"] = String(kt.get("regel", ""))
 		out.append(it)
 	return out
 

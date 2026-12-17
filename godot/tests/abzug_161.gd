@@ -10,7 +10,7 @@ func _initialize() -> void:
 		if a.begins_with("--aus="):
 			aus = a.substr(6)
 	var a := {"tabellen": Tabellen.lade(), "monster": {}, "begleiter": {},
-		"laeden": _laeden(), "waffe_gruppe": _waffe_gruppe()}
+		"laeden": _laeden(), "waffe_gruppe": _waffe_gruppe(), "kampf_tasche": _alt_oder_neu("res://skripte/spiel.gd", "KAMPF_TASCHE")}
 	var rudel: Dictionary = Brs.lade().get("merkmale", {}).get("rudel", {})
 	for k in Brs.lade().get("kennungen", {}):
 		if String(k).begins_with("_"):
@@ -41,3 +41,9 @@ func _waffe_gruppe() -> Dictionary:
 	var s = load("res://regeln/brs_held.gd")
 	var c: Dictionary = s.get_script_constant_map()
 	return c.WAFFE_GRUPPE if c.has("WAFFE_GRUPPE") else s.WAFFE_GRUPPE
+
+## Wert [name] aus [pfad]: alte Stände const, neue static var
+func _alt_oder_neu(pfad: String, name: String):
+	var s = load(pfad)
+	var c: Dictionary = s.get_script_constant_map()
+	return c[name] if c.has(name) else s.get(name)

@@ -23,6 +23,7 @@ AUFBAU = {
     "name": (True, "{de, en}"),
     "art": (True, "eine aus ARTEN"),
     "gruppe": (False, "nur Waffen: Waffengruppe des BRS (werte.json „waffen“), liest BrsHeld.WAFFE_GRUPPE (161 Schritt 1)"),
+    "kampftasche": (False, "im Kampf aus der Tasche (161 Schritt 1, früher werte.json kampftasche und spiel.gd KAMPF_TASCHE): {folge, art trinken/werfen/licht, heilt_zustaende, regel = Eintrag in werte.json kampftraenke}"),
     "platz": (False, "eine aus PLAETZE oder null (nicht anlegbar)"),
     "stufe": (False, "Heldenstufe ab der erhaeltlich (BRS); null = offen"),
     "preis": (False, "Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen"),

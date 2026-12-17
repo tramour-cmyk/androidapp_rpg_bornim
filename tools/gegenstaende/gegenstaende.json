@@ -2811,6 +2811,7 @@
     "en": "Potion of Healing"
    },
    "art": "trank",
+   "kampftasche": {"folge": 1, "art": "trinken"},
    "platz": null,
    "stufe": 1,
    "preis": 25,
@@ -2902,6 +2903,7 @@
     "en": "Potion of Greater Healing"
    },
    "art": "trank",
+   "kampftasche": {"folge": 2, "art": "trinken"},
    "platz": null,
    "stufe": 1,
    "preis": 75,
@@ -2966,6 +2968,7 @@
     "en": "Potion of Superior Healing"
    },
    "art": "trank",
+   "kampftasche": {"folge": 3, "art": "trinken"},
    "platz": null,
    "stufe": 1,
    "preis": 200,
@@ -2997,6 +3000,7 @@
     "en": "Herbal Remedy"
    },
    "art": "trank",
+   "kampftasche": {"folge": 4, "art": "trinken", "heilt_zustaende": true},
    "platz": null,
    "stufe": 1,
    "preis": 20,
@@ -3105,6 +3109,7 @@
     "en": "Lightspark"
    },
    "art": "trank",
+   "kampftasche": {"folge": 7, "art": "licht"},
    "platz": null,
    "stufe": 1,
    "preis": 25,
@@ -3136,6 +3141,7 @@
     "en": "Alchemist's Fire"
    },
    "art": "wurf",
+   "kampftasche": {"folge": 5, "art": "werfen", "regel": "Alchemistenfeuer"},
    "platz": null,
    "stufe": 1,
    "preis": 30,
@@ -3187,6 +3193,7 @@
     "en": "Holy Water"
    },
    "art": "wurf",
+   "kampftasche": {"folge": 6, "art": "werfen", "regel": "Weihwasser"},
    "platz": null,
    "stufe": 1,
    "preis": 25,

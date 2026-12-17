@@ -36,3 +36,12 @@ static func laden(wo: String) -> Array:
 		if g.get("platz") == null and (g.get("bezug", []) as Array).any(func(b): return b.get("weg") == "laden" and b.get("wo") == wo):
 			out.append(id)
 	return out
+
+## 161 Schritt 1: was der Held im Kampf trinken oder werfen kann (Katalog „kampftasche“), Kennungen in der Folge der Tasche
+static func kampftasche_folge() -> Array:
+	var ids: Array = lade().keys().filter(func(id): return alle[id].get("kampftasche") is Dictionary)
+	ids.sort_custom(func(a, b): return int(alle[a].kampftasche.get("folge", 0)) < int(alle[b].kampftasche.get("folge", 0)))
+	return ids
+static func kampftasche(id: String) -> Dictionary:
+	var k = eintrag(id).get("kampftasche")
+	return k if k is Dictionary else {}

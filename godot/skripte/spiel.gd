@@ -732,7 +732,7 @@ func tageszeit() -> String:   # Kampfort.tageszeit: tag, abend, nacht
 # Helden, danach bleibt er, wie er war (kein Lohn, keine TP, kein Tod)
 ## 532, 935: was der Held im Kampf trinken oder werfen kann (alt ItemKind POTION, BOMB; Battle.useItem), in dieser Folge in der
 ## Tasche des Kampforts
-const KAMPF_TASCHE := ["potion", "greater_potion", "superior_potion", "remedy", "alchemist_fire", "holy_water", "spark_potion"]   # spark_potion: Chef 14.12., 18:05
+static var KAMPF_TASCHE: Array = Katalog.kampftasche_folge()   # 161 Schritt 1: Gegenstandskatalog „kampftasche“ (spark_potion: Chef 14.12., 18:05)
 
 ## 1034: [spielprobe] Probekampf aus dem Reiter Test mit dem Spielhelden: alles zählt wie im Spiel (ohne [probe]), dazu der Söldner
 ## der Wahl, Gegnerzug, Ausweichen und „Nochmal“; nach „Nochmal“ ist der Lohn gutgeschrieben und es kommt "AGAIN" zurück
