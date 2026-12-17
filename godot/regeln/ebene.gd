@@ -717,6 +717,11 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	elif k < 0 and rest > 0 and f.seite == "FOES" and f.setzt_ab and _zurueck_zum_platz(f, t, zum):     # Untote und Krogg nie zurück (wege_15894 stur)
 		n += 1
 		rest -= 1
+	# Offenbach 17.12. (198 A, Entscheid Sokrates 23:41): steht ein Sturer (setzt_ab false) so nah, dass sein Schlag hinter dem Körper
+	# durchgeht (_reicht_hier), tritt er einen Schritt zurück an seinen Platz und schlägt dann (wie 193 B)
+	if rest > 0 and f.seite == "FOES" and not _stoesst(f) and trifft(f, a, t) and not _reicht_hier(f, t) and _stur_zurueck(f, t, zum):
+		n += 1
+		rest -= 1
 	var platz := platz_finden(f, t, a)
 	var ziel := t.p if platz == Vector2.INF else platz
 	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
@@ -863,6 +868,28 @@ func _zurueck_zum_platz(f: Figur, t: Figur, zum: Callable) -> bool:
 	f.p = q
 	if drehen(f, zum.call(q), false, t) >= 0 and trifft(f, bester(f), t):
 		_log("absetzen", f, "ziel=%s a4=ja" % t.id)
+		return true
+	f.p = p0
+	f.blick = b0
+	return false
+
+
+## 198 A: der Sture [f] tritt höchstens einen Schritt (schritt_m) geradewegs vom Ziel [t] zurück an seinen Angriffsplatz, wenn der
+## frei ist und sein Schlag von dort den Körper erreicht; sonst bleibt er stehen. Gibt true zurück, wenn es ging
+func _stur_zurueck(f: Figur, t: Figur, zum: Callable) -> bool:
+	var ap := _angriffsplatz_in(f, t, false)
+	var d := f.p.distance_to(t.p)
+	if ap == INF or d >= ap - GLEICH or d < GLEICH:
+		return false
+	var q := t.p + (f.p - t.p).normalized() * ap
+	if q.distance_to(f.p) > float(W()["schritt_m"]) + GLEICH or not stellung_frei(f, q, f.blick):
+		return false
+	var p0 := f.p
+	var b0 := f.blick
+	f.p = q
+	f.blick = zum.call(q)
+	if _reicht_hier(f, t):
+		_log("zurueck", f, "ziel=%s stur=ja" % t.id)
 		return true
 	f.p = p0
 	f.blick = b0
