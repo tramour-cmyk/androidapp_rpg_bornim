@@ -4012,6 +4012,7 @@ func strike(other, e: Dictionary) -> int:
 	_schuss_waehlen(spell, ranged)
 	netz_los_ms = -1
 	wurf_los_ms = -1
+	zauber_los_ms = -1
 	# 494 (Zu 494, kein Chefentscheid): die Spinne zählt in MARS als Fernkämpfer (Netz aus der hinteren Reihe), sie beißt aber wie im
 	# alten Spiel (SkirmishScreen: Pfeil nur bei attackFx ARROW, die Spinne hat BITE); nur „Netz werfen“ wirft, mit Netz statt Pfeil.
 	# Vorher spielte sie bei jedem Angriff „Ausholen“ (hat sie nicht: stand still) und ein Pfeil flog
@@ -4399,6 +4400,8 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			vorstoss_ab_ms = int((t + _vor_hin_s * float(sturz_regel.get("wehr_steht_anteil", 0.0))) * 1000.0)
 			if auf < 0.0:
 				auf = t + float(r[1])
+				if fern_zauber() != "":
+					zauber_los_ms = int(auf * 1000.0)     # Offenbach (10) C: kampfort.gd lässt den Zauber dann fliegen
 			t += float(r[0])
 			angriff_von = von
 			i += 1
@@ -4667,6 +4670,13 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		elif not daneben and (vor_ebene.get("tief", {}) as Dictionary).has(nm) and not nm in (vor_ebene.get("reicht", []) as Array):
 			tief_wahl = vor_ebene["tief"][nm]
 			auf = float(tief_wahl[1])
+	elif fern_zauber() != "":
+		# Offenbach (10) C: der Fernzauberer zaubert (regeln/zauber_gegner.json), der Reihe nach, ohne Vorstoß
+		var zg := zauber_gegner()
+		var zb: Array = (zg.get("bewegungen", []) as Array).filter(func(x: Variant) -> bool: return anim.has_animation(String(x)))
+		nm = String(zb[zauber_nr % zb.size()])
+		zauber_nr += 1
+		auf = float((zg.get("los_s", {}) as Dictionary).get(nm, -1.0)) / maxf(float(tempo.get(nm, 1.0)), 0.1)
 	elif _zweibeiner() and hieb.size() >= 3:
 		var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
 		nm = "Prankenhieb" if pr else "Hieb"
@@ -4698,7 +4708,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Vorstoß B (Chef 10.12., 06:09): wie weit, rechnet die Ebene aus der Körperform (ebene.gd vorstoss) und schreibt es je Bewegung in
 	# den Schritt ([Treffer, daneben] in m in Blickrichtung); das Bild liest es nur
 	var vor := Vector3.ZERO
-	var weiten: Array = vor_ebene.get(nm, vor_ebene.get("*", []))
+	var weiten: Array = [] if nm.begins_with("Zauber") else vor_ebene.get(nm, vor_ebene.get("*", []))
 	if not tief_wahl.is_empty() and weiten.size() >= 2:
 		weiten = [float(tief_wahl[0]), weiten[1]]
 	# 438a (Chef 11.12., 08:28: „Das ist aus Arena, Ebenenberechnung, Rechnung nicht aus Bildern“): nennt die Ebene zu diesem Angriff
@@ -6544,6 +6554,34 @@ static func _parade_gegner_regel() -> Dictionary:
 		if j is Dictionary:
 			parade_gegner_regel = j
 	return parade_gegner_regel
+
+
+## Offenbach 17.12. ((10) C, Sokrates 17.12., 21:06): wer in den Regeln aus der Ferne zaubert (Schamane), zaubert im Bild
+## (regeln/zauber_gegner.json): Zauberbewegung statt Hieb, ohne Vorstoß; der Zauber fliegt beim los_s der Bewegung
+const ZAUBER_GEGNER := "res://regeln/zauber_gegner.json"
+static var zauber_gegner_regel: Dictionary = {}
+var zauber_nr := 0
+var zauber_los_ms := -1     # wann der Zauber dieses Angriffs von der Stabspitze geht (ab strike), sonst -1
+
+func zauber_gegner() -> Dictionary:
+	if fighter == null or fighter.monster == null:
+		return {}
+	if zauber_gegner_regel.is_empty() and FileAccess.file_exists(ZAUBER_GEGNER):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(ZAUBER_GEGNER))
+		if j is Dictionary:
+			zauber_gegner_regel = j
+	var z: Variant = zauber_gegner_regel.get(_gob_art(), {})
+	return z if z is Dictionary else {}
+
+
+## das Bild des Fernzaubers dieses Gegners (kampfort.gd _fx_of), "" ohne
+func fern_zauber() -> String:
+	var z := zauber_gegner()
+	if z.is_empty() or anim == null:
+		return ""
+	if (z.get("bewegungen", []) as Array).filter(func(x: Variant) -> bool: return anim.has_animation(String(x))).is_empty():
+		return ""
+	return String(z.get("zauber", ""))
 
 
 func _parade_gegner_namen() -> Array:

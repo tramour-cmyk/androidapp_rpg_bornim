@@ -138,6 +138,47 @@ func _lauf() -> void:
 	zeile.add_theme_color_override("font_outline_color", Color.BLACK)
 	zeile.add_theme_constant_override("outline_size", 12)
 	schicht.add_child(zeile)
+	# ZWEI=1 (Chef 17.12., 20:47: jeder Schlag genau von der Seite auf Hüfthöhe und genau von oben): oben die Seite, unten die
+	# Draufsicht, beide ohne Fluchtpunkt (orthogonal), Angreifer links, Ziel rechts
+	var zwei := OS.get_environment("ZWEI") != ""
+	var kams: Array = []
+	if zwei:
+		for i in 2:
+			var vp := SubViewport.new()
+			vp.size = Vector2i(1080, 760 if i == 0 else 1300)
+			vp.world_3d = root.get_world_3d()
+			vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+			var kc := Camera3D.new()
+			kc.projection = Camera3D.PROJECTION_ORTHOGONAL
+			kc.keep_aspect = Camera3D.KEEP_WIDTH
+			kc.far = 200.0
+			vp.add_child(kc)
+			kf.add_child(vp)
+			var tr := TextureRect.new()
+			tr.texture = vp.get_texture()
+			tr.position = Vector2(0, 0 if i == 0 else 768)
+			tr.size = Vector2(vp.size)
+			schicht.add_child(tr)
+			var ue := Label.new()
+			ue.text = "%d  %s" % [i + 1, "Seite, Hüfthöhe" if i == 0 else "von oben"]
+			ue.position = Vector2(30, (0 if i == 0 else 768) + 20)
+			ue.add_theme_font_size_override("font_size", 44)
+			ue.add_theme_color_override("font_color", Color(0.95, 0.88, 0.7))
+			ue.add_theme_color_override("font_outline_color", Color.BLACK)
+			ue.add_theme_constant_override("outline_size", 12)
+			schicht.add_child(ue)
+			kams.append(kc)
+		var trenn := ColorRect.new()
+		trenn.color = Color.BLACK
+		trenn.position = Vector2(0, 760)
+		trenn.size = Vector2(1080, 8)
+		schicht.add_child(trenn)
+		zeile.position = Vector2(30, 2090)
+		zeile.size = Vector2(1020, 240)
+		zeile.add_theme_font_size_override("font_size", 36)
+		schicht.move_child(zeile, schicht.get_child_count() - 1)
+	var bild_paar := [""]
+	var bild_zeiger := [0]
 	var spiegel := []     # jede Meldung in der Reihenfolge, in der kampfort.gd sie als Schlag (beat) anstellt
 	var gezeigt := [0]
 	var seite := [0.0]
@@ -159,8 +200,9 @@ func _lauf() -> void:
 			var a := str(e.get("actor", ""))
 			var t := str(e.get("target", ""))
 			if (a == "hero" or t == "hero") and e.has("roll") and e.get("roll") is Array and t != "" and a != "":
-				paar[0] = a
-				paar[1] = t
+				if not zwei:
+					paar[0] = a
+					paar[1] = t
 				var aus := "Treffer"
 				if e.has("fehl"):
 					aus = str(e.get("fehl"))
@@ -171,7 +213,8 @@ func _lauf() -> void:
 				elif not bool(e.get("roll")[4]):
 					aus = "?"
 				print("FILM10 %.2f %s -> %s: %s | %s" % [n / 30.0, a, t, aus, str(e.get("text", ""))])
-				zeile.text = "Kampfbericht: " + str(e.get("text", ""))
+				if not zwei:
+					zeile.text = "Kampfbericht: " + str(e.get("text", ""))
 				if mess[0] != "":
 					print(mess[0])
 				mess[0] = ""
@@ -205,7 +248,61 @@ func _lauf() -> void:
 					r[i * 2] = ls[i]
 					r[i * 2 + 1] = n / 30.0
 			mess[0] = "MESS10 %s | Waffe %d Strecken | Körper %.2f m bei %.2f s | Waffe %.2f m bei %.2f s | Schild %.2f m bei %.2f s" % [mw[0], wa.size(), r[0], r[1], r[2], r[3], r[4], r[5]]
-		if kf.figures.has(paar[0]) and kf.figures.has(paar[1]):     # seitlich auf die Linie Angreifer–Ziel, Hüfthöhe
+		if zwei:     # das Paar aus dem Bild (die Meldungen liegen bis über 1 s vor dem Bild): wer gerade angreift, und sein Ziel
+			for id: Variant in kf.figures:
+				var g: Variant = kf.figures[id]
+				var ca: String = g.anim.current_animation if g.anim else ""
+				if g.angriff_ziel != null and is_instance_valid(g.angriff_ziel) and RegEx.create_from_string("^(Hieb|Prankenhieb|SS_SwordAttack|Stab_|Angriff|Zauber|Biss|Sprungbiss)").search(ca) != null:
+					var zid := ""
+					for j: Variant in kf.figures:
+						if kf.figures[j] == g.angriff_ziel:
+							zid = String(j)
+					if zid != "" and (String(id) == "hero" or zid == "hero") and bild_paar[0] != String(id) + ">" + zid:
+						bild_paar[0] = String(id) + ">" + zid
+						paar[0] = String(id)
+						paar[1] = zid
+						seite[0] = 0.0
+						for k in range(bild_zeiger[0], spiegel.size()):
+							var ek: Dictionary = spiegel[k]
+							if str(ek.get("actor", "")) == String(id) and str(ek.get("target", "")) == zid and ek.get("roll") is Array:
+								zeile.text = "Kampfbericht: " + str(ek.get("text", ""))
+								print("BILD %.2f %s -> %s | %s" % [n / 30.0, id, zid, str(ek.get("text", ""))])
+								bild_zeiger[0] = k + 1
+								break
+				elif ca == "" or RegEx.create_from_string("^(Stehen|Idle|SS_Idle)").search(ca) != null:
+					if bild_paar[0].begins_with(String(id) + ">"):
+						bild_paar[0] = ""
+		if zwei and kf.figures.has(paar[0]) and kf.figures.has(paar[1]):
+			var za: Vector3 = kf.figures[paar[0]].global_position
+			var zt: Vector3 = kf.figures[paar[1]].global_position
+			var zl2 := zt - za
+			zl2.y = 0.0
+			if zl2.length() > 0.01:
+				var rx := zl2.normalized()
+				var zm := (za + zt) * 0.5
+				var breit := zl2.length() + float(OS.get_environment("RAND") if OS.get_environment("RAND") != "" else "2.4")
+				var huefte := float(OS.get_environment("HUEFTE") if OS.get_environment("HUEFTE") != "" else "0.9")
+				# Seite: Blick quer zur Linie, Angreifer links (rechts im Bild = rx), Bildmitte auf Hüfthöhe etwas über dem Boden
+				# die Seite, auf der weniger dritte Figuren zwischen Kamera und Linie stehen
+				var vorn := rx.cross(Vector3.UP)
+				var zahl := [0, 0]
+				for id: Variant in kf.figures:
+					if id == paar[0] or id == paar[1] or kf.figures[id].down:
+						continue
+					var d3: Vector3 = kf.figures[id].global_position - zm
+					if absf(d3.dot(rx)) < breit * 0.5:
+						zahl[0 if d3.dot(vorn) > 0.0 else 1] += 1
+				var sx := rx if zahl[0] <= zahl[1] else -rx
+				var k0: Camera3D = kams[0]
+				k0.size = breit
+				k0.global_transform = Transform3D(Basis(sx, Vector3.UP, sx.cross(Vector3.UP)), zm + sx.cross(Vector3.UP) * 6.0 + Vector3.UP * huefte)
+				k0.near = 4.5     # Gras und Dinge vor der Linie schneidet die Kamera weg (die Linie liegt 6 m vor ihr)
+				var k1: Camera3D = kams[1]
+				k1.size = breit
+				k1.global_transform = Transform3D(Basis(rx, Vector3.UP.cross(rx), Vector3.UP), zm + Vector3.UP * 12.0)
+				k1.near = 9.0     # Baumkronen über 3 m weg
+			kf.ui.visible = false
+		elif kf.figures.has(paar[0]) and kf.figures.has(paar[1]):     # seitlich auf die Linie Angreifer–Ziel, Hüfthöhe
 			var hg: Vector3 = kf.figures[paar[0]].global_position
 			var tg: Vector3 = kf.figures[paar[1]].global_position
 			var dl := tg - hg

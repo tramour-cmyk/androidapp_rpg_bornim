@@ -1,0 +1,8 @@
+{
+ "_quelle": "Offenbach 17.12. (Fehleranalyse (10) C, Sokrates 17.12., 21:06: „Schamane zeigt Fernangriff statt Stabschlag … reine Darstellung“): wer in den Regeln aus der Ferne zaubert (kerbe.gd Goblin-Schamane, _auf_fern), spielt im Bild eine Zauberbewegung seines Modells statt des Hiebs, ohne Vorstoß, und der Zauber fliegt von der Stabspitze (figur.gd cast_point). Je Art (figur.gd _gob_art): „zauber“ ist das Bild aus kampf_ui.gd cast (Quelle docs/STORY-SPIEL.md [535.schamane.feuer] „Feuerstoß … im Schädel glimmt Feuer“, alt Feuerpfeil als Angriff), „bewegungen“ werden der Reihe nach gespielt, „los_s“ ist je Bewegung die Zeit, zu der die Stabspitze vorn ist (Messung am Modell goblin_shaman-robe.bin: Spitze erreicht z 1,2 m bei Zauber 0,29–0,33 s, Zauber2 0,42 s)",
+ "goblin_shaman": {
+  "zauber": "FIRE_BOLT",
+  "bewegungen": ["Zauber", "Zauber2"],
+  "los_s": {"Zauber": 0.33, "Zauber2": 0.42}
+ }
+}
