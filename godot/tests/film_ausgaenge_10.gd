@@ -295,7 +295,7 @@ func _lauf() -> void:
 				var sx := rx if zahl[0] <= zahl[1] else -rx
 				var k0: Camera3D = kams[0]
 				k0.size = breit
-				k0.global_transform = Transform3D(Basis(sx, Vector3.UP, sx.cross(Vector3.UP)), zm + sx.cross(Vector3.UP) * 6.0 + Vector3.UP * huefte)
+				k0.global_transform = Transform3D(Basis(sx, Vector3.UP, sx.cross(Vector3.UP)), zm + sx.cross(Vector3.UP) * 6.0 + Vector3.UP * maxf(huefte, breit * 760.0 / 1080.0 * 0.5 - float(OS.get_environment("UNTER") if OS.get_environment("UNTER") != "" else "0.05")))     # Blick waagrecht (orthogonal), der Boden am unteren Rand (Sokrates 17.12., 21:40: kein Schwarz unter der Erde)
 				k0.near = 4.5     # Gras und Dinge vor der Linie schneidet die Kamera weg (die Linie liegt 6 m vor ihr)
 				var k1: Camera3D = kams[1]
 				k1.size = breit
