@@ -1,5 +1,5 @@
 extends SceneTree
-# 4.4.2 Figurenkatalog: daten/figuren.json (tools/figuren.py --katalog) hat jede Monsterart aus werte.json „kennungen“ und jede
+# 4.4.2 Figurenkatalog: daten/figuren.json (tools/figuren.py --katalog) hat jede Monsterart aus „kennungen“ (Figurenkatalog, 161) und jede
 # Person aus kartenblatt.json „leute“ mit Namen in beiden Sprachen und einem Gebiet; jede Monsterart hat ihren freigegebenen
 # Hintergrund ([428]); nach_gebiet (Bestiarium, Chef 10.12., 12:38: auffindbar, erkennbare Sortierung) zeigt jede Figur genau
 # einmal, Gebiete in der Reihenfolge der Karten, darin alphabetisch.

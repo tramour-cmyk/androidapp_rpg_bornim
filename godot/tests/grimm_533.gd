@@ -34,7 +34,7 @@ func _lauf() -> void:
 	# 533 (Chef 04.11., 20:30, Blende mit „gelben Augen“): Art dire_wolf, Körper und Rudelregeln des Wolfs
 	_soll(g.id == Figur.GRIMM and g.monster.id == Mars.DIRE_WOLF and Mars.koerper_of(g.monster) == Mars.WOLF and Mars.wolfig(g.monster) and Figur.vier(g),
 		"Grimmzahn vorn, Art dire_wolf, Körper des Wolfs (id %s, Art %s, Körper %s)" % [g.id, g.monster.id, Mars.koerper_of(g.monster)])
-	# 870.6: Werte nach BRS (werte.json „monster“ Grimmzahn, „merkmale“ „rudel“ „Leibwache“), keine RK, kein Würfel, keine EP der alten Fassung
+	# 870.6: Werte nach BRS („monster“ Grimmzahn im Figurenkatalog (161), werte.json „merkmale“ „rudel“ „Leibwache“), keine RK, kein Würfel, keine EP der alten Fassung
 	_soll(g.max_hp == int(Brs.monster("dire_wolf").leben), "Leben nach BRS %d (soll %d)" % [g.max_hp, int(Brs.monster("dire_wolf").leben)])
 	_soll(g.boss(), "Boss %s" % g.boss())
 	for w in foes.slice(1):

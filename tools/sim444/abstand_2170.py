@@ -69,7 +69,7 @@ def lies():
 
 
 def name(ken, key):
-    """Messschlüssel -> Name: Kennung -> Art (werte.json kennungen), Kit bleibt angehängt (Skelett:speer)."""
+    """Messschlüssel -> Name: Kennung -> Art (kennungen, Figurenkatalog 161), Kit bleibt angehängt (Skelett:speer)."""
     base, _, kit = key.partition(":")
     return ken[base] + (":" + kit if kit else "") if base in ken else key
 

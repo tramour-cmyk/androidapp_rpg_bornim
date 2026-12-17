@@ -1,5 +1,5 @@
 extends SceneTree
-# 1753: Streicherspur vor dem nahenden Jäger (klang/spur.gd). Über alle Kennungen in werte.json „kennungen“: nur wer nach
+# 1753: Streicherspur vor dem nahenden Jäger (klang/spur.gd). Über alle Kennungen in „kennungen“ (Figurenkatalog, 161): nur wer nach
 # Streuner.temper() Jäger ist, gibt Nähe und Bemerken; über alle Karten in karten.json: Wald und Höhle tragen die Spur, Dorf und
 # Häuser nie. Dazu Nähe 0 ab 8 Feldern bis 1 an der Bemerkgrenze, Abdrehen (Spur fällt in 2 s, gewählt 4 s), Bemerken (Musik und
 # Spur 0 in 0,4 s), nie zweimal dieselbe Spur, und im Klang: Spur über den Bus „Musik“, Ortsmusik leiser und dumpfer.

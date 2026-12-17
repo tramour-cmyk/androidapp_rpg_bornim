@@ -917,7 +917,7 @@ static func monster_namen() -> Dictionary:
 	if not tab is Dictionary: return {}
 	var namen := {}
 	for mo in tab["monsters"]: namen[String(mo["id"])] = String(mo["de"] if Sprache.aktiv() == "de" else mo["en"])
-	# 1385: Riesenegel, Säureschnecke, Wiedergänger, Grabhund stehen jetzt in werte.json „kennungen“ (früher aufruf.gd NAMEN_494)
+	# 1385: Riesenegel, Säureschnecke, Wiedergänger, Grabhund stehen jetzt in „kennungen“ (seit 161 im Figurenkatalog) (früher aufruf.gd NAMEN_494)
 	var r := {}
 	for a in Streuner.GRUPPE:
 		if namen.has(a) and Streuner.da(String(a)): r[a] = namen[a]

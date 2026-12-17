@@ -35,7 +35,7 @@ def main(png, commit):
     d.text((24, 18), f"2170 Abstände je Art von oben · Commit {commit}", font=f0, fill=(230, 200, 120))
     d.text((24, 62), f"grau Kapsel · gold nah · rot mittel (frei + Kerben außer einer, je Kerbe {k} Schritte) · Schritt {s:.2f} m", font=f2, fill=(200, 200, 200))
     # Kerben je Art nach DESIGN-GLUT.md Regel 15 (Z. 67: „Gewöhnliche Gegner 2 Kerben, Bosse 3“), Held 3 (werte.json kerbe held/gegner/boss);
-    # Boss = werte.json monster rolle „boss“. Große Schläge (Regel 9) ändern den Weg nicht.
+    # Boss = monster rolle (Figurenkatalog 161) „boss“. Große Schläge (Regel 9) ändern den Weg nicht.
     gl = W["kerbe"]
     held_w = {"longsword": "Langschwert", "quarterstaff": "Stab", "dagger": "Dolch"}
     zellen = []
