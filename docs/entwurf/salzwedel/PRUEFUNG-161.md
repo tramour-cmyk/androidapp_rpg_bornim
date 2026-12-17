@@ -8,7 +8,7 @@ Zwei unabhängige Prüfer am Code, Stand ae40144: P1 Lücken, P2 Ablauf. Kernfun
 4. Schritt 1 ändert die Simulation: 9 Tierteile fehlen im Katalog, Giftdrüse 20 gegen 30. → Erst Teile anlegen, Preise klären, Abweichung dem Chef vorlegen.
 5. 16 Tabellen in werte.json stehen unter „Wolf“ statt „wolf“ (u. a. kerbe.tempo_gegner, 12× arena, merkmale.rudel). → Zuordnung Name→Kennung bleibt bis zuletzt; kerbe-Tabellen in den Plan.
 6. Schritt 4 greift in figur.gd/kampfort.gd (Kampfarbeit läuft, 5 Kampf-Commits 16.12.). → Teilen: 4a ohne Kampfdateien jetzt, 4b mit Schritt 5 nach „Kampf fertig“.
-7. „Größe einmal entscheiden“ (Grimmzahn 1,75 gegen 2,45) ändert das Bild. → Eigene Chef-Entscheidung mit Bild, nicht im Umbau.
+7. „Größe einmal entscheiden“ (Grimmzahn 1,75 gegen 2,45) ändert das Bild. → Erledigt (Salzwedel 08:25): kein Widerspruch. 1,75 ist der Maßstab gegen den Wolf (figur.gd:64 = kaufwolf.py:28), 2,45 m die Höhe daraus. Chef 16.12., 15:14: Grimmzahn bleibt so. Nur die Doppelung Code/Bau wandert in den Katalog.
 8. Testmaßstab zu grob: grüne Tests beweisen keine Wertegleichheit. → Vor jedem Schritt Abzug als JSON (Tabellen.lade, Brs.monster, Läden) und vergleichen.
 
 ## Lücken (P1)

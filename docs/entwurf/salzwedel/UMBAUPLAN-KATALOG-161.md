@@ -32,7 +32,7 @@ Heute erzeugt `tools/figuren.py --katalog` die Datei im Bau aus den alten Stelle
 | `beute.gd` kampfbeute() monsterregeln.einzelstueck | Einzelstücke | aus Katalog `beute.einzelstueck` |
 | `lohn.gd:97` m.loot | Beute fällt | bleibt, Quelle ist tabellen.gd |
 | `aufruf.gd:131–150` JUNGWOLF, LEIBWACHE (Code-Ersatz) | Begleiter | nur Katalog, Ersatz löschen |
-| `streuner.gd:17–23`, `figur.gd:47, 64`, `kampfort.gd:54` | Jäger/Lauerer, Vierbeiner, Größe (ART_GROESSE dire_wolf 1,75 gegen 2,45) | Felder je Figur; Code-Tabellen löschen; Größe einmal entscheiden |
+| `streuner.gd:17–23`, `figur.gd:47, 64`, `kampfort.gd:54` | Jäger/Lauerer, Vierbeiner, Maßstab im Modell (ART_GROESSE dire_wolf 1,75 = Faktor gegen den Wolf, gleich `kaufwolf.py:28` GROESSE; ergibt 2,45 m in arena.hoehe_je_art, kein Widerspruch) | Feld `massstab` je Figur, Bau und Spiel lesen es; Code-Tabellen löschen; Größe bleibt wie heute (Chef 16.12., 15:14 „den lassen wir so, wie er ist. Das ist jetzt unser Grimmzahn.“) |
 | `figur.gd:31–91` Kits/Felle, godot.yml:475–486, `<art>-info.json` | Varianten | Katalog `varianten`; Bau liest dort |
 | `kampfklang.json` stimme/monster_fx/ruhelaut + `figur.gd:1469` RUHE_LAUT, `klang.gd:1062` TIERLAUT | Klang | Verweise im Katalog; Code-Listen löschen |
 | `mars.gd:2900` WISSEN_GEGEN, `mars.gd:2974–3004` Sonderwirkungen | Vorsicht, Sonder | Text als Textmarke im Katalog; Wirkung bleibt Regel |
@@ -43,7 +43,7 @@ Heute erzeugt `tools/figuren.py --katalog` die Datei im Bau aus den alten Stelle
 
 Simulation (`tools/sim444/sim.py`) und Tests lesen dieselben Kataloge, sonst läuft die Rechnung wieder auseinander.
 
-## Reihenfolge (Fassung 2 nach Prüfung 17.12., 08:21; Funde in PRUEFUNG-161.md)
+## Reihenfolge (Fassung 2 nach Prüfung 17.12., 08:21; Funde in PRUEFUNG-161.md; Fassung 3 17.12., 08:25: Grimmzahn)
 Maßstab je Schritt: Abzug der Werte als JSON vorher/nachher (Tabellen.lade, Brs.monster, Brs.begleiter je Kennung, Läden, Katalog ohne abgeleitete Felder) muss gleich sein, dazu Kerntest und spielstand_test. Kennungen bleiben unverändert (Spielstand). Zeilenangaben oben sind teils veraltet; beim Bau nach Konstantennamen suchen.
 
 0. **Figurenkatalog einfrieren.** Quelle wird `tools/figuren/figuren.json` (heute schon Handquelle), aus der erzeugten Datei nur gepflegte Felder übernehmen; abgeleitete (masse, klangdateien, sonder_im_code, erfahrung_basis, beute_dinge …) prüft nur das Werkzeug. Bau kopiert nur noch (godot.yml:122 wie :125). `figuren.py` und `figurenpruefung.py` werden ein Prüfer. Tests figurenkatalog_442, katalog_test mitziehen.
@@ -52,7 +52,7 @@ Maßstab je Schritt: Abzug der Werte als JSON vorher/nachher (Tabellen.lade, Brs
 3. **Leute und Dorftiere.**
 4a. **Monster ohne Kampfdateien**: brs.gd, tabellen, aufruf, Klang, mars; Simulationswerkzeuge (sim, glut, glut2, handgemenge, abstand_2170 …) mit.
 — nach „Kampf fertig“ —
-4b. **Monster in Kampfdateien**: figur.gd (Kits, VIERBEINER, ART_GROESSE, RUHE_LAUT), kampfort.gd ART_SIZE, streuner.gd, Kit-Bau. Grimmzahn-Größe vorher als eigene Chef-Entscheidung mit Bild.
+4b. **Monster in Kampfdateien**: figur.gd (Kits, VIERBEINER, ART_GROESSE, RUHE_LAUT), kampfort.gd ART_SIZE, streuner.gd, Kit-Bau. Grimmzahn bleibt so groß wie heute (Chef 16.12., 15:14).
 5. **Gemessenes und Tabellen je Art**: arena (hoehe, kapsel, form, angriffe, gang, fern, reichweite, schussweite), kerbe.tempo_gegner/lesen, absichten.je_art, fx.monster → nach Kennung, Gemessenes in eigene Datei mit Herkunft.
 6. **Held und Söldner.**
 7. **Aufräumen**: Zuordnung Name→Kennung (kennungen.art) erst entfernen, wenn grep keinen Zugriff über den deutschen Namen mehr zeigt.
