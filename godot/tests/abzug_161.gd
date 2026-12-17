@@ -25,6 +25,7 @@ func _initialize() -> void:
 	a["einzel_beute"] = _einzel_beute()
 	for n in ["DORFTIERE", "TIERPAUSE", "FLIEHEN"]: a["leute_" + n] = _alt_oder_neu("res://skripte/leute.gd", n)
 	a["je_kennung"] = _je_kennung()
+	a["monster_roh"] = _monster_roh()
 	var text := JSON.stringify(a, "\t", true)
 	if aus != "":
 		var f := FileAccess.open(aus, FileAccess.WRITE)
@@ -95,4 +96,20 @@ func _einzel_beute() -> Dictionary:
 		if String(k).begins_with("_"):
 			continue
 		out[k] = (load("res://skripte/beute.gd") as GDScript).call("einzel_beute", String(k)) if neu else BrsHeld.lade().get("monsterregeln", {}).get(k, {}).get("einzelstueck", [])
+	return out
+
+## 161 Schritt 4a (Prüfer 2, Funde 2, 4, 5): die drei Monsterblöcke ganz, wie Brs.lade() sie liefert (jedes Feld, auch jaeger, kopf,
+## ruhe, sitz, Notizen), dazu Namen je Kennung und der Erfahrungstopf je Gebiet (brs.gd topf_voll liest monster.gebiet)
+func _monster_roh() -> Dictionary:
+	var w := Brs.lade()
+	var out := {"monster": w.get("monster", {}), "kennungen": w.get("kennungen", {}), "monsterregeln": w.get("monsterregeln", {}),
+		"monster_folge": (w.get("monster", {}) as Dictionary).keys(), "kennungen_folge": (w.get("kennungen", {}) as Dictionary).keys(),
+		"name": {}, "topf_voll": {}}
+	for k in w.get("kennungen", {}):
+		out.name[k] = [Brs.name(String(k)), Brs.name(String(k), 1)]
+	for m in w.get("monster", {}):
+		var e = w.monster[m]
+		if e is Dictionary:
+			for g in e.get("gebiet", []):
+				out.topf_voll[g] = Brs.topf_voll(String(g))
 	return out
