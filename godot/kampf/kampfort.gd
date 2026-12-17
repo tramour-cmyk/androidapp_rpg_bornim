@@ -2368,6 +2368,8 @@ func _play_say(e: Dictionary) -> void:
 			los += float(figures[actor].vordreh_ms)
 		if fx == "ARROW" and figures[actor].schuss != null:     # 601: der Pfeil fliegt beim Lösen der Sehne (schuss.gd LOS)
 			los = float(lunge_ms)
+		elif figures[actor].zauber_los_ms >= 0:     # Offenbach (10) C: der Zauber des Schamanen geht, wenn die Stabspitze vorn ist
+			los = float(figures[actor].zauber_los_ms)
 		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
 		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
 		lands = int(step + los + Zauber.arrives(fx))
@@ -2949,6 +2951,10 @@ func _fx_of(e: Dictionary, by, tg, across: bool):
 	# Wurf), schoss der Späher (Figur.strike) ohne Pfeil; jetzt fliegt er daneben wie alt (BattleFx, DUCKED als Fehlschuss)
 	if across and (e.roll != null or e.cue == "DUCKED") and by.ranged():
 		return "ARROW"
+	# Offenbach (10) C (Sokrates 17.12., 21:06): der Schamane greift in den Regeln aus der Ferne an (kerbe.gd); im Bild fliegt sein
+	# Zauber (regeln/zauber_gegner.json)
+	if across and e.roll != null and figures.has(String(by.id)) and figures[String(by.id)].fern_zauber() != "":
+		return figures[String(by.id)].fern_zauber()
 	return null
 
 
