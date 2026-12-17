@@ -224,19 +224,22 @@ static func beute_stufe(gegner: Array, heldenstufe: int) -> int:
 	return mini(s, maxi(heldenstufe, 1) + int(r_().get("beute_stufe_ueber_held", 1)))
 
 ## was ein gewonnener Kampf gegen [gegner] (Kennungen der besiegten Gegner) bringt: Loot.drops in der Beutestufe, als Bosskampf, wenn ein
-## Boss dabei ist (633: Battle.finishWin boss), dazu je Gegnerart ihr Einzelstueck (werte.json „monsterregeln“ „einzelstueck“:
+## Boss dabei ist (633: Battle.finishWin boss), dazu je Gegnerart ihr Einzelstueck (Figurenkatalog „beute“ „einzelstueck“, 161 Schritt 2:
 ## [[Kennung, Chance]], wie alt Monsters.kt loot; Stufe aus dem Gegenstandskatalog)
 static func kampfbeute(hw: BrsHeld, w, gegner: Array, neue_uid: Callable) -> Array:
 	var boss := gegner.any(func(id): return bool(Brs.monster(String(id)).get("boss", false)))
 	var out := beute(hw, w, beute_stufe(gegner, hw.stufe), boss, false, neue_uid)
-	var mr: Dictionary = BrsHeld.lade().get("monsterregeln", {})
 	var arten := {}
 	for id in gegner: arten[String(id)] = true
 	for id in arten:
-		for e in mr.get(id, {}).get("einzelstueck", []):
+		for e in einzel_beute(String(id)):
 			if einzelstueck(String(e[0])).has("grundform") and w.chance(float(e[1])):
 				out.append(einzel(String(e[0]), neue_uid.call(), Katalog.stufe(String(e[0]))))
 	return out
+
+## 161 Schritt 2: Einzelstuecke, die eine Gegnerart fallen laesst ([[Kennung, Chance]], Figurenkatalog „beute“)
+static func einzel_beute(id: String) -> Array:
+	return (FigurenKatalog.figur("monster", id).get("beute", {}) as Dictionary).get("einzelstueck", [])
 
 ## 644a A: Stufe einer Gabe (Belohnung, Fund aus der Geschichte): die des Gebiets oder des Helden, was hoeher ist (Uniques.make,
 ## Loot.generate), hoechstens Heldenstufe + „beute_stufe_ueber_held“ wie die Beute (DESIGN-BRS.md 11 „Funde“: Gaben ebenso)

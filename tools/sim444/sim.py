@@ -16,7 +16,7 @@ Zwei Teile:
      Fertigkeitswerte beim Erreichen jeder Stufe.
   2. Kampfmatrix: je Herkunft, Heldenstufe 1-6 (mit den mittleren Fertigkeiten aus Teil 1) und
      Art/Boss je N Kaempfe; misst Siegquote, Zuege bis Sieg, Leben am Ende.
-  5. Wirtschaft (447.3, Stufe 3): Fortschritt wie 1 mit Gold, Beute, Zerlegen (Jagd), Abnutzung,
+  5. Wirtschaft (447.3, Stufe 3): Fortschritt wie 1 mit Gold, Beute (wie Spiel, 161), Abnutzung,
      Reparatur (Handwerker oder selbst), Traenken (kaufen, brauen, trinken) und Tiere beruhigen;
      Zahlen im Block "wirtschaft". Nur dieser Teil: --nur-wirtschaft.
   6. Traenke im Bosskampf (481.1): je Herkunft und Boss Siegquote ohne Traenke, mit Heiltraenken,
@@ -36,6 +36,7 @@ import sys
 GRUNDWERTE = ["kraft", "gewandtheit", "zaehigkeit", "verstand", "wille", "wahrnehmung"]
 
 
+FIGUREN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "figuren", "figuren.json")
 KATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gegenstaende", "gegenstaende.json")
 
 
@@ -54,6 +55,11 @@ def lade(pfad):
                 v["ding"], v["preis"] = name[v["kennung"]], preis[v["kennung"]]
         wi["preise"] = dict(preis)
         wi["preise"].update({n: preis[k] for n, k in ohne_info(wi["kennung"]).items()})
+        w["_trank_name"] = {k: n for n, k in ohne_info(wi["kennung"]).items()}
+        # 161 Schritt 2: Beute je Art (Name der Simulation) aus dem Figurenkatalog „beute“ je Kennung (werte.json kennungen art)
+        with open(FIGUREN, encoding="utf-8") as f:
+            bt = json.load(f)["beute"]
+        w["_beute"] = {v["art"]: bt[k] for k, v in ohne_info(w["kennungen"]).items() if k in bt}
     return w
 
 
@@ -863,33 +869,29 @@ class Wirt:
         self.z["getrunken"] += 1
         return trank_heilung(self.W, name)
 
-    # --- Beute, Zerlegen
-    def beute(self, name, mon, rng):
+    # --- Beute (161 Schritt 2, Chef 17.12., 08:59 „Simulationen wie Spiel“): wie lohn.gd aus dem Figurenkatalog „beute“ je Kennung;
+    # Zerlegen ist im Spiel noch nicht gebaut, die Tierteile fallen über dinge. essen: rohes Fleisch zum Braten behalten (Rast), sonst
+    # verkaufen wie jedes Ding; Rückgabe: behaltenes Fleisch
+    def beute(self, name, mon, rng, essen=False):
         wi = self.W["wirtschaft"]
-        b = wi["beute"].get(name)
+        b = self.W["_beute"].get(name)
+        fleisch = 0
         if b:
-            g = rng.randint(b["gold"][0], b["gold"][1])
-            self.gold += g
-            self.z["gold_beute"] += g
+            if b["gold"][1] > 0:
+                g = rng.randint(b["gold"][0], b["gold"][1])
+                self.gold += g
+                self.z["gold_beute"] += g
             for ding, chance in b["dinge"]:
                 if rng.random() < chance:
-                    if ding in self.traenke:
-                        self.traenke[ding] += 1
+                    trank = self.W["_trank_name"].get(ding)
+                    if trank in self.traenke:
+                        self.traenke[trank] += 1
                         self.z["gefunden"] += 1
+                    elif ding == "raw_meat" and essen:
+                        fleisch += 1
                     else:
-                        self.ware += wi["preise"][ding] * wi["verkauf_anteil"]
-        teile = wi["zerlegen"]["teile"].get(name)
-        if teile:
-            q = ausbeute(self.W, self.held.f("Jagd"))
-            wert = 0.0
-            for i, t in enumerate(teile):
-                if i == 0 or rng.random() < q:
-                    wert += wi["preise"][t] * wi["verkauf_anteil"] * q
-            self.ware += wert
-            self.z["gold_zerlegen"] += wert
-            self.held.uebe("Jagd", mon["stufe"])
-            return True
-        return False
+                        self.ware += wi["preise"].get(ding, 0) * wi["verkauf_anteil"]
+        return fleisch
 
     # --- Dorf
     def dorf(self):
@@ -976,8 +978,7 @@ def fortschritt_wirtschaft(W, herkunft, rng, beruhigen=False):
         if r["sieg"]:
             held.gib_ep(ep_fuer(W, held, mon), "kampf")
             held.nach_sieg(r["benutzt"], mon["stufe"])
-            if wirt.beute(name, mon, rng):
-                zerlegt += 1
+            wirt.beute(name, mon, rng)     # 161 Schritt 2: kein Zerlegen (im Spiel nicht gebaut), zerlegt bleibt 0
         else:
             niederlagen += 1
         alt = held.stufe
@@ -1108,10 +1109,7 @@ def fortschritt_rast(W, herkunft, rng, regel, je_tag):
             st["mana"] = min(held.mana_max(), st["mana"] + math.ceil(held.werte["wille"] * W["held"].get("mana_nach_sieg_je_wille", 0.0)))
             held.gib_ep(ep_fuer(W, held, mon), "kampf")
             held.nach_sieg(r["benutzt"], mon["stufe"])
-            if wirt.beute(name, mon, rng) and regel != "alt" and ra["fleisch_essen"]:
-                teile = wi["zerlegen"]["teile"].get(name, [])
-                if teile and teile[0] == "raw_meat":
-                    fleisch += 1
+            fleisch += wirt.beute(name, mon, rng, essen=regel != "alt" and bool(ra["fleisch_essen"]))
         else:
             niederlagen += 1
             if r.get("remis"):
@@ -1420,11 +1418,10 @@ def bericht_wirtschaft(W, we, laeufe):
     a("")
     a("**Annahmen** (alle in `werte.json`, Block `wirtschaft`, Quelle je Zeile):")
     a("")
-    a(f"- **Gold und Beute** wie in der alten Fassung (Gold als Würfelspanne, Tränke, Alchemistenfeuer, Weihwasser mit Chance); Tierteile nur noch über Zerlegen. "
+    a(f"- **Gold und Beute** wie im Spiel (161 Schritt 2, Chef 17.12., 08:59 „Simulationen wie Spiel“): je Gegner aus dem Figurenkatalog "
+      f"(`tools/figuren/figuren.json` „beute“): Gold als Würfelspanne, Dinge mit Chance (Tränke in den Beutel, Tierteile und Rest zum Verkauf). "
+      f"Zerlegen ist im Spiel noch nicht gebaut (Spalte zerlegt 0). "
       f"Start {wi['startgold']} Gold und {wi['start_heiltraenke']} Heiltränke; Händler zahlt {round(100 * wi['verkauf_anteil'])} % des Ladenpreises.")
-    z = wi["zerlegen"]
-    a(f"- **Zerlegen** nach jedem Sieg über Tier, Kriechtier, Skelett, Schleim (Teile nach Bestiarium): erstes Teil immer, weitere mit Chance = Ausbeute, "
-      f"Erlös × Ausbeute; Ausbeute = {zahl(z['ausbeute_min'])} + {zahl(1 - z['ausbeute_min'])} × Jagd/{z['jagd_voll']}; übt Jagd (Start 0 bei allen Herkünften).")
     pr = W["proben"]
     a(f"- **Tiere beruhigen** (Probe ohne Grundwert, 1084): Chance = {zahl(pr['tiere_beruhigen_basis'])} % + {zahl(pr['tiere_beruhigen_je_punkt'])} je Punkt "
       f"+ {pr['je_stufe']} je Heldenstufe über dem Tier, {pr['min']} bis {pr['max']} %; Anfänger bis Tierstufe 2, Geselle bis 4; gelungen: Erfahrung wie Sieg, keine Beute, kein Zerlegen, keine Abnutzung; "

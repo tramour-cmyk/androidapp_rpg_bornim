@@ -573,5 +573,355 @@
     "en": "Spear"
    }
   }
+ },
+ "beute": {
+  "_quelle": "161 Schritt 2 (Salzwedel 17.12.; Chef 17.12., 08:59 „Simulationen wie Spiel. Wie Spiel.“): Beute je Kennung, einzige Quelle für Spiel (tabellen.gd, beute.gd) und Simulation (sim.py). gold [min, max] (früher werte.json wirtschaft.beute je Art, Bosse monsterregeln gold); dinge [[Kennung, Chance]] (früher monsterregeln beute, Tränke wie wirtschaft.beute dinge); einzelstueck [[Kennung, Chance]] (früher monsterregeln einzelstueck); zerlegen: Teile nach Bestiarium „Zerlegen (Vorschlag)“ (früher wirtschaft.zerlegen.teile), im Spiel noch nicht gebaut: bis dahin fallen die Tierteile über dinge (Umbauplan 161, 177)",
+  "giant_rat": {
+   "gold": [
+    1,
+    4
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.08
+    ],
+    [
+     "raw_meat",
+     0.3
+    ]
+   ],
+   "zerlegen": [
+    "raw_meat",
+    "small_pelt"
+   ]
+  },
+  "kobold": {
+   "gold": [
+    2,
+    8
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.12
+    ],
+    [
+     "alchemist_fire",
+     0.04
+    ]
+   ]
+  },
+  "stirge": {
+   "gold": [
+    1,
+    3
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.06
+    ]
+   ]
+  },
+  "wolf": {
+   "gold": [
+    1,
+    6
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.12
+    ],
+    [
+     "raw_meat",
+     0.6
+    ],
+    [
+     "wolf_pelt",
+     0.45
+    ]
+   ],
+   "zerlegen": [
+    "raw_meat",
+    "wolf_pelt",
+    "teeth"
+   ]
+  },
+  "boar": {
+   "gold": [
+    1,
+    3
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.08
+    ],
+    [
+     "raw_meat",
+     0.8
+    ],
+    [
+     "boar_tusk",
+     0.5
+    ]
+   ],
+   "zerlegen": [
+    "raw_meat",
+    "hide",
+    "boar_tusk"
+   ]
+  },
+  "giant_centipede": {
+   "gold": [
+    1,
+    3
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.1
+    ]
+   ],
+   "zerlegen": [
+    "venom_gland",
+    "chitin_plates"
+   ]
+  },
+  "goblin": {
+   "gold": [
+    2,
+    12
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.15
+    ],
+    [
+     "alchemist_fire",
+     0.06
+    ]
+   ]
+  },
+  "goblin_archer": {
+   "gold": [
+    2,
+    16
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.15
+    ],
+    [
+     "alchemist_fire",
+     0.05
+    ]
+   ]
+  },
+  "skeleton": {
+   "gold": [
+    1,
+    8
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.08
+    ],
+    [
+     "holy_water",
+     0.04
+    ]
+   ],
+   "zerlegen": [
+    "bone"
+   ]
+  },
+  "zombie": {
+   "gold": [
+    1,
+    6
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.1
+    ],
+    [
+     "holy_water",
+     0.06
+    ]
+   ]
+  },
+  "giant_bat": {
+   "gold": [
+    1,
+    4
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.1
+    ],
+    [
+     "bat_wing",
+     0.6
+    ]
+   ],
+   "zerlegen": [
+    "bat_wing"
+   ]
+  },
+  "goblin_shaman": {
+   "gold": [
+    3,
+    18
+   ],
+   "dinge": [
+    [
+     "potion",
+     0.25
+    ],
+    [
+     "greater_potion",
+     0.06
+    ]
+   ]
+  },
+  "giant_spider": {
+   "gold": [
+    2,
+    20
+   ],
+   "dinge": [
+    [
+     "greater_potion",
+     0.15
+    ],
+    [
+     "spider_gland",
+     0.6
+    ],
+    [
+     "spider_silk",
+     0.5
+    ]
+   ],
+   "einzelstueck": [
+    [
+     "cloak_protection",
+     0.03
+    ]
+   ],
+   "zerlegen": [
+    "spider_gland",
+    "spider_silk"
+   ]
+  },
+  "ghoul": {
+   "gold": [
+    2,
+    16
+   ],
+   "dinge": [
+    [
+     "greater_potion",
+     0.15
+    ],
+    [
+     "holy_water",
+     0.06
+    ]
+   ]
+  },
+  "ochre_jelly": {
+   "gold": [
+    3,
+    30
+   ],
+   "dinge": [
+    [
+     "greater_potion",
+     0.2
+    ]
+   ],
+   "zerlegen": [
+    "acid"
+   ]
+  },
+  "bugbear": {
+   "gold": [
+    4,
+    40
+   ],
+   "dinge": [
+    [
+     "rusty_key",
+     1.0
+    ]
+   ],
+   "einzelstueck": [
+    [
+     "gauntlets_ogre",
+     1.0
+    ]
+   ]
+  },
+  "dire_wolf": {
+   "gold": [
+    4,
+    40
+   ],
+   "dinge": [
+    [
+     "greater_potion",
+     0.5
+    ],
+    [
+     "wolf_pelt",
+     1.0
+    ],
+    [
+     "raw_meat",
+     1.0
+    ]
+   ],
+   "einzelstueck": [
+    [
+     "amulet_grimfang",
+     1.0
+    ]
+   ]
+  },
+  "hobgoblin_captain": {
+   "gold": [
+    8,
+    80
+   ],
+   "dinge": [
+    [
+     "sun_amulet",
+     1.0
+    ],
+    [
+     "prophet_letter",
+     1.0
+    ],
+    [
+     "grak_key",
+     1.0
+    ]
+   ],
+   "einzelstueck": [
+    [
+     "greataxe_grak",
+     1.0
+    ]
+   ]
+  }
  }
 }

@@ -22,6 +22,7 @@ func _initialize() -> void:
 				a.begleiter[String(r) + ":" + String(k)] = Brs.begleiter(String(r), String(k))
 	a["einzelstuecke"] = _einzelstuecke()
 	a["rezepte"] = Laden.rezepte()
+	a["einzel_beute"] = _einzel_beute()
 	a["je_kennung"] = _je_kennung()
 	var text := JSON.stringify(a, "\t", true)
 	if aus != "":
@@ -83,4 +84,14 @@ func _je_kennung() -> Dictionary:
 	var out := {}
 	for id in Katalog.lade():
 		out[id] = {"last": Tragkraft.last_von(String(id)), "preis": Katalog.preis(String(id)), "verkaeuflich": Katalog.verkaeuflich(String(id))}
+	return out
+
+## 161 Schritt 2: Einzelstücke je Gegnerart; alte Stände lesen werte.json „monsterregeln“, neue Beute.einzel_beute()
+func _einzel_beute() -> Dictionary:
+	var neu := (load("res://skripte/beute.gd") as GDScript).get_script_method_list().any(func(m): return m.name == "einzel_beute")
+	var out := {}
+	for k in Brs.lade().get("kennungen", {}):
+		if String(k).begins_with("_"):
+			continue
+		out[k] = (load("res://skripte/beute.gd") as GDScript).call("einzel_beute", String(k)) if neu else BrsHeld.lade().get("monsterregeln", {}).get(k, {}).get("einzelstueck", [])
 	return out

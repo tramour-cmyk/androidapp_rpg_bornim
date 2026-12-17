@@ -29,19 +29,19 @@ static func monsters() -> Array:
 	var W := Brs.lade()
 	var out: Array = []
 	var mr: Dictionary = W.get("monsterregeln", {})
-	var wb: Dictionary = W.get("wirtschaft", {}).get("beute", {})
 	for id in BrsHeld.ohne_info(W.get("kennungen", {})):
 		var k := Brs.kennung(String(id))
 		var b := Brs.monster(String(id))
 		var r: Dictionary = mr.get(id, {})
-		var g: Array = wb.get(String(k.get("art", "")), {}).get("gold", r.get("gold", [0, 0]))
+		var bt: Dictionary = FigurenKatalog.figur("monster", String(id)).get("beute", {})     # 161 Schritt 2: Beute aus dem Figurenkatalog
+		var g: Array = bt.get("gold", [0, 0])
 		# 935: untot nach „kennungen“ „gruppe“ (Untoter): Weihwasser („kampftraenke“ nur_untote) fand ohne das Feld nie ein Ziel
 		out.append({"id": String(id), "de": String(k.get("de", id)), "en": String(k.get("en", id)), "hp": [0, 0, int(b.get("leben", 1))],
 			"undead": String(k.get("gruppe", "")) == "Untoter",
 			"boss": bool(b.get("boss", false)), "special": String(r.get("sonder", "NONE")), "type": String(TYP.get(String(r.get("typ", "stich")), "PIERCING")),
 			"gift": float(r.get("gift", 1.0)), "immune": (r.get("immun", []) as Array).duplicate(),
 			"gold": [1, maxi(1, int(g[1]) - int(g[0]) + 1), int(g[0]) - 1] if int(g[1]) > 0 else [0, 0, 0],
-			"loot": (r.get("beute", []) as Array).map(func(e): return {"item": String(e[0]), "chance": float(e[1])})})
+			"loot": (bt.get("dinge", []) as Array).map(func(e): return {"item": String(e[0]), "chance": float(e[1])})})
 	return out
 
 static func items() -> Array:

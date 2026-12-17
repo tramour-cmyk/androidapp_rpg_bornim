@@ -463,39 +463,10 @@
       "Heiltrank": "potion", "Großer Heiltrank": "greater_potion", "Verband": "bandage", "Alchemistenfeuer": "alchemist_fire", "Weihwasser": "holy_water"
     },
 
-    "beute": {
-      "_quelle": "alt Monsters.kt: Gold als Wuerfel (min, max), Beute mit Chance; Tierteile (Fleisch, Fell, Hauer, Druese, Fluegel) nur noch ueber Zerlegen",
-      "Riesenratte":         {"gold": [1, 4],  "dinge": [["Heiltrank", 0.08]]},
-      "Kobold":              {"gold": [2, 8],  "dinge": [["Heiltrank", 0.12], ["Alchemistenfeuer", 0.04]]},
-      "Riesenegel":         {"gold": [1, 3],  "dinge": [["Heiltrank", 0.06]]},
-      "Wolf":                {"gold": [1, 6],  "dinge": [["Heiltrank", 0.12]]},
-      "Wildschwein":         {"gold": [1, 3],  "dinge": [["Heiltrank", 0.08]]},
-      "Riesen-Hundertfüßer": {"gold": [1, 3],  "dinge": [["Heiltrank", 0.10]]},
-      "Goblin":              {"gold": [2, 12], "dinge": [["Heiltrank", 0.15], ["Alchemistenfeuer", 0.06]]},
-      "Goblin-Späher":       {"gold": [2, 16], "dinge": [["Heiltrank", 0.15], ["Alchemistenfeuer", 0.05]]},
-      "Skelett":             {"gold": [1, 8],  "dinge": [["Heiltrank", 0.08], ["Weihwasser", 0.04]]},
-      "Wiedergänger":              {"gold": [1, 6],  "dinge": [["Heiltrank", 0.10], ["Weihwasser", 0.06]]},
-      "Riesenfledermaus":    {"gold": [1, 4],  "dinge": [["Heiltrank", 0.10]]},
-      "Goblin-Schamane":     {"gold": [3, 18], "dinge": [["Heiltrank", 0.25], ["Großer Heiltrank", 0.06]]},
-      "Riesenspinne":        {"gold": [2, 20], "dinge": [["Großer Heiltrank", 0.15]]},
-      "Grabhund":                {"gold": [2, 16], "dinge": [["Großer Heiltrank", 0.15], ["Weihwasser", 0.06]]},
-      "Säureschnecke":        {"gold": [3, 30], "dinge": [["Großer Heiltrank", 0.20]]}
-    },
-
     "zerlegen": {
       "_quelle": "N 10, Teile nach Bestiarium 'Zerlegen (Vorschlag)'; Formel A: das erste Teil immer ('nie nichts'), jedes weitere mit Chance = Ausbeute; Erloes x Ausbeute (Guete); Ausbeute = min + (1 - min) x Jagd / jagd_voll; Teile als Kennung des Gegenstandskatalogs (161)",
       "ausbeute_min": 0.4,
-      "jagd_voll": 49,
-      "teile": {
-        "Riesenratte": ["raw_meat", "small_pelt"],
-        "Wolf": ["raw_meat", "wolf_pelt", "teeth"],
-        "Wildschwein": ["raw_meat", "hide", "boar_tusk"],
-        "Riesen-Hundertfüßer": ["venom_gland", "chitin_plates"],
-        "Riesenspinne": ["spider_gland", "spider_silk"],
-        "Riesenfledermaus": ["bat_wing"],
-        "Skelett": ["bone"],
-        "Säureschnecke": ["acid"]
-      }
+      "jagd_voll": 49
     },
 
     "tiere_beruhigen": {
@@ -825,24 +796,24 @@
   },
   "monsterregeln": {
     "_quelle": "870.6 (LISTE-UMZUG-BRS.md 3: tabellen.json geloescht): was das Spiel je Kennung ausser den Werten (monster) braucht: Sonderregel im Kampf (MARS), Schadensart des Angriffs (Schnitt blutet, Wucht betaeubt bei kritisch), Gift im Verhaeltnis zum ueblichen (alt 1W4 gegen 1W6), immun gegen Zustaende, Gold nur, wo 'wirtschaft' 'beute' keins nennt (Bosse; Wurf gleichverteilt min bis max), Beute als Kennung der Dinge mit Chance (alt Monsters.kt; Spinnseide 870.6, A). Tierteile bleiben Beute, bis es Zerlegen im Spiel gibt; 'einzelstueck' [[Kennung, Chance]]: Einzelstueck dieser Gegnerart als Beute (633, alt Monsters.kt loot; beute.gd kampfbeute)",
-    "wolf":             {"sonder": "KNOCKDOWN", "typ": "stich", "beute": [["potion", 0.12], ["raw_meat", 0.6], ["wolf_pelt", 0.45]]},
-    "hobgoblin_captain": {"sonder": "MARTIAL_ADVANTAGE", "typ": "schnitt", "gold": [8, 80], "beute": [["sun_amulet", 1.0], ["prophet_letter", 1.0], ["grak_key", 1.0]], "einzelstueck": [["greataxe_grak", 1.0]]},
-    "goblin":           {"sonder": "NONE", "typ": "schnitt", "beute": [["potion", 0.15], ["alchemist_fire", 0.06]]},
-    "goblin_archer":    {"sonder": "NONE", "typ": "stich", "beute": [["potion", 0.15], ["alchemist_fire", 0.05]]},
-    "giant_spider":     {"sonder": "POISON", "typ": "stich", "gift": 1.0, "beute": [["greater_potion", 0.15], ["spider_gland", 0.6], ["spider_silk", 0.5]], "einzelstueck": [["cloak_protection", 0.03]]},
-    "dire_wolf":        {"sonder": "KNOCKDOWN", "typ": "stich", "gold": [4, 40], "beute": [["greater_potion", 0.5], ["wolf_pelt", 1.0], ["raw_meat", 1.0]], "einzelstueck": [["amulet_grimfang", 1.0]]},
-    "giant_rat":        {"sonder": "NONE", "typ": "stich", "beute": [["potion", 0.08], ["raw_meat", 0.3]]},
-    "giant_bat":        {"sonder": "EVASIVE", "typ": "stich", "beute": [["potion", 0.1], ["bat_wing", 0.6]]},
-    "kobold":           {"sonder": "PACK_TACTICS", "typ": "stich", "beute": [["potion", 0.12], ["alchemist_fire", 0.04]]},
-    "goblin_shaman":    {"sonder": "SHAMAN", "typ": "wucht", "beute": [["potion", 0.25], ["greater_potion", 0.06]]},
-    "boar":             {"sonder": "CHARGE", "typ": "schnitt", "beute": [["potion", 0.08], ["raw_meat", 0.8], ["boar_tusk", 0.5]]},
-    "giant_centipede":  {"sonder": "POISON", "typ": "stich", "gift": 0.71, "beute": [["potion", 0.1]]},
-    "bugbear":          {"sonder": "SURPRISE_ATTACK", "typ": "stich", "gold": [4, 40], "beute": [["rusty_key", 1.0]], "einzelstueck": [["gauntlets_ogre", 1.0]]},
-    "stirge":           {"sonder": "BLOOD_DRAIN", "typ": "stich", "beute": [["potion", 0.06]]},
-    "ochre_jelly":      {"sonder": "ACID", "typ": "wucht", "immun": ["BLEED", "STUN", "BLIND"], "beute": [["greater_potion", 0.2]]},
-    "skeleton":         {"sonder": "NONE", "typ": "stich", "immun": ["POISON", "BLEED"], "beute": [["potion", 0.08], ["holy_water", 0.04]]},
-    "zombie":           {"sonder": "UNDEAD_FORTITUDE", "typ": "wucht", "immun": ["POISON", "BLEED"], "beute": [["potion", 0.1], ["holy_water", 0.06]]},
-    "ghoul":            {"sonder": "PARALYZE", "typ": "schnitt", "immun": ["POISON"], "beute": [["greater_potion", 0.15], ["holy_water", 0.06]]}
+    "wolf":             {"sonder": "KNOCKDOWN", "typ": "stich"},
+    "hobgoblin_captain": {"sonder": "MARTIAL_ADVANTAGE", "typ": "schnitt"},
+    "goblin":           {"sonder": "NONE", "typ": "schnitt"},
+    "goblin_archer":    {"sonder": "NONE", "typ": "stich"},
+    "giant_spider":     {"sonder": "POISON", "typ": "stich", "gift": 1.0},
+    "dire_wolf":        {"sonder": "KNOCKDOWN", "typ": "stich"},
+    "giant_rat":        {"sonder": "NONE", "typ": "stich"},
+    "giant_bat":        {"sonder": "EVASIVE", "typ": "stich"},
+    "kobold":           {"sonder": "PACK_TACTICS", "typ": "stich"},
+    "goblin_shaman":    {"sonder": "SHAMAN", "typ": "wucht"},
+    "boar":             {"sonder": "CHARGE", "typ": "schnitt"},
+    "giant_centipede":  {"sonder": "POISON", "typ": "stich", "gift": 0.71},
+    "bugbear":          {"sonder": "SURPRISE_ATTACK", "typ": "stich"},
+    "stirge":           {"sonder": "BLOOD_DRAIN", "typ": "stich"},
+    "ochre_jelly":      {"sonder": "ACID", "typ": "wucht", "immun": ["BLEED", "STUN", "BLIND"]},
+    "skeleton":         {"sonder": "NONE", "typ": "stich", "immun": ["POISON", "BLEED"]},
+    "zombie":           {"sonder": "UNDEAD_FORTITUDE", "typ": "wucht", "immun": ["POISON", "BLEED"]},
+    "ghoul":            {"sonder": "PARALYZE", "typ": "schnitt", "immun": ["POISON"]}
   },
   "absicht_zusatz": {"heavy": 0.82, "paw": 0.3, "_paw": "1603 C (Sokrates 24.11., 00:07): Zusatz 0,3, Maß Ringannahme halb gut, Grenze 10 Punkte (tools/sim444/rechnung_1603_ergebnis.md)", "breakthrough": 0.41, "venom": 0.93, "aim": 0.64, "_quelle": "870.6: Zusatzschaden einer Absicht als Anteil am Schaden des Gegners (alt Wuerfel der Absicht durch Schaden des Monsters: Grak 2W6 bzw. 1W6 zu 1W10+3, Spinne 2W6 zu 1W8+3, Spaeher 1W6 zu 1W6+2)"},
   "kennungen": {

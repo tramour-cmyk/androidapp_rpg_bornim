@@ -9,7 +9,7 @@
     python3 tools/figuren.py --katalog-luecken  # was dem Katalog fehlt (Hintergrund, Modell, Stimme)
 
 Keine eigene Datendatei (649b: „keine neue Datei, die still veraltet“): das Werkzeug liest nur, was das Spiel schon liest.
-Art und Name: werte.json „kennungen“ (Quelle seit 870.3/1385); Werte: „monster“; Regeln und Beute: „monsterregeln“;
+Art und Name: werte.json „kennungen“ (Quelle seit 870.3/1385); Werte: „monster“; Regeln: „monsterregeln“; Beute: tools/figuren/figuren.json „beute“ (161);
 Handlungen: „absichten“ „je_art“; Begleiter: „merkmale“ „rudel“; Klänge: kampfklang.json und die Dateien in
 daten/klang/sfx (je Anlass die Zahl der Fassungen); Auftritt: karten.json „begegnungen“ (Karte, Tag/Nacht, Anteil);
 Kampfgruppe: aufruf.gd gegner() (Aufstellung je Kartengruppe); Aussehen: Felle aus der Tabelle, Kits aus figur.gd;
@@ -250,7 +250,7 @@ def seite(figuren, modelle=False, quelle=None):
         w, r = f["werte"], f["regeln"]
         werte = "%s, %s, %s, %s/%s, %s" % tuple(zahl(w.get(x, "–")) for x in ("stufe", "leben", "ruestung", "angriff", "abwehr", "schaden")) if w else "–"
         schw = ", ".join("%s ×%s" % (s, zahl(v)) for s, v in (w.get("schwaeche") or {}).items())
-        beute = ", ".join("%s %d %%" % (b, round(100 * c)) for b, c in r.get("beute", []))
+        beute = ", ".join("%s %d %%" % (b, round(100 * c)) for b, c in lade(QUELLE).get("beute", {}).get(f["kennung"], {}).get("dinge", []))
         sonder = ", ".join(x for x in (r.get("sonder", ""), r.get("typ", "")) if x)
         hand = ", ".join(f["handlungen"]) + (" (%s)" % f["handlungen_von"] if f["handlungen_von"] == "allgemein" else " (wie %s)" % f["handlungen_von"] if f["handlungen_von"] else "")
         z.append("| `%s` | %s / %s | %s | %s | %s | %s | %s | %s | %s |" % (
@@ -520,7 +520,7 @@ def katalog(figuren=None):
     leute = lade(LEUTE)
     # Prüfer G 11.12.: fehlt eine Quelle, laut abbrechen statt still leer
     for ok, was in ((w.get("wirtschaft", {}).get("tiere_beruhigen", {}).get("arten"), "werte.json wirtschaft.tiere_beruhigen.arten"),
-                    (w.get("wirtschaft", {}).get("zerlegen", {}).get("teile"), "werte.json wirtschaft.zerlegen.teile"),
+                    (q.get("beute"), "tools/figuren/figuren.json beute (161 Schritt 2)"),
                     (w.get("merkmale", {}).get("exemplar", {}).get("gruppen"), "werte.json merkmale.exemplar"),
                     (lade(KLANG).get("stimme") and lade(KLANG).get("monster_fx"), "kampfklang.json stimme, monster_fx"),
                     (lade(KARTEN).get("tagesablauf") and lade(KARTEN).get("taetigkeiten"), "karten.json tagesablauf, taetigkeiten"),
@@ -575,7 +575,7 @@ def katalog(figuren=None):
         hand = hand if kerbe_an else f["handlungen"]
         if kerbe_an and name_art in springen:
             hand.append("anspringen")
-        gold = mr.get("gold") or w.get("wirtschaft", {}).get("beute", {}).get(name_art, {}).get("gold", [])
+        bt = q.get("beute", {}).get(k, {})     # 161 Schritt 2: Beute je Kennung aus der Handquelle
         e = {"name": {"de": f["de"], "en": f["en"]}, "gruppe": f["gruppe"], "gebiet": geb[0] if geb else "", "gebiete": geb,
              "einmalig": k in EINMALIG, "stufe": w_.get("stufe", 0), "leben": w_.get("leben", 0), "schutz": w_.get("ruestung", 0),
              "angriff": w_.get("angriff", 0), "abwehr": w_.get("abwehr", 0), "schaden": w_.get("schaden", 0), "kampfart": w_.get("art", ""),
@@ -583,7 +583,7 @@ def katalog(figuren=None):
              "immun": [s for s, v in sw.items() if v == 0], "immun_zustand": mr.get("immun", []), "sonder": mr.get("sonder", ""),
              "sonder_im_code": bool(mr.get("sonder")) and mr.get("sonder") != "NONE" and mr.get("sonder") in spielcode,
              "schadensart": mr.get("typ", ""), "vorsicht": wissen.get(k) or q.get("vorsicht", {}).get(k, {}),
-             "beute": mr.get("beute", []), "einzelstueck": mr.get("einzelstueck", []), "gold": gold,
+             "beute": {x: bt.get(x, [] if x != "gold" else [0, 0]) for x in ("gold", "dinge", "einzelstueck", "zerlegen")},
              "handlungen": hand, "handlungen_aus": "kerbe.gd planen()" if kerbe_an else "werte.json absichten",
              "kartengruppe": f["kartengruppe"], "begleiter": begleiter.get(k, {}),
              "modell": {"koerper": koerper, "datei": "kampf/daten/%s-<fell>.bin" % koerper, "aussehen": felle_je_koerper(koerper, k, fig)},
@@ -597,9 +597,7 @@ def katalog(figuren=None):
              # wie brs.gd erfahrung(): je_gegner_faktor × Stufe², Boss × boss_faktor, vor dem Stufenunterschied
              "verhalten": {x: w["monster"].get(name_art, {})[x] for x in VERHALTEN if x in w["monster"].get(name_art, {})},
              "masse": arena_masse(w.get("arena", {}), name_art),
-             "beute_dinge": w.get("wirtschaft", {}).get("beute", {}).get(name_art, {}).get("dinge", []),
              "beruhigbar": name_art in w.get("wirtschaft", {}).get("tiere_beruhigen", {}).get("arten", []),
-             "zerlegen": w.get("wirtschaft", {}).get("zerlegen", {}).get("teile", {}).get(name_art, []),
              "erfahrung_basis": w["erfahrung"]["je_gegner_faktor"] * w_.get("stufe", 0) ** 2 * (w["erfahrung"]["boss_faktor"] if w_.get("boss") else 1),
              "stimme_tempo": lade(KLANG).get("stimme", {}).get(k, {}).get("tempo", 1.0),
              # Merkmale je Exemplar (werte.json merkmale.exemplar, 1411b A); Effekte (werte.json fx.monster, kampfklang.json monster_fx)
