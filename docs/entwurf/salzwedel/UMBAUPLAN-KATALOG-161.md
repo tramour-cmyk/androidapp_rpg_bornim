@@ -43,18 +43,21 @@ Heute erzeugt `tools/figuren.py --katalog` die Datei im Bau aus den alten Stelle
 
 Simulation (`tools/sim444/sim.py`) und Tests lesen dieselben Kataloge, sonst läuft die Rechnung wieder auseinander.
 
-## Reihenfolge
-Jeder Schritt allein, vorher und nachher gleiche Testergebnisse (Kerntest, Ebene gleicher Seed), keine Spieländerung außer den genannten Entscheidungen.
+## Reihenfolge (Fassung 2 nach Prüfung 17.12., 08:21; Funde in PRUEFUNG-161.md)
+Maßstab je Schritt: Abzug der Werte als JSON vorher/nachher (Tabellen.lade, Brs.monster, Brs.begleiter je Kennung, Läden, Katalog ohne abgeleitete Felder) muss gleich sein, dazu Kerntest und spielstand_test. Kennungen bleiben unverändert (Spielstand). Zeilenangaben oben sind teils veraltet; beim Bau nach Konstantennamen suchen.
 
-1. **Gegenstände** (Tabelle A). Berührt keine Kampfdatei außer werte.json-Zeilen außerhalb `arena`. Kann sofort, stört den Kampf nicht.
-2. **Beute** (Widerspruch unten auflösen, Kennungen). Klein, danach liest jede Beute nur Kennungen.
-3. **Leute und Dorftiere**. Mit dem Passform-Bau (heldfigur.gd, kauf_cache.py) abstimmen.
-4. **Monster, Regelteil** (brs.gd, tabellen, aufruf, streuner, Klang, Kits; Simulation mit).
-5. **Gemessenes** (arena-Maße, form_je_art, halt.json). Kern von ebene.gd/figur.gd, darum nach „Kampf fertig“ oder in einer Kampfpause.
-6. **Held und Söldner**.
-7. **Aufräumen**: `figuren.py` wird Prüfer und Sperre gegen neue Dopplung; Spiegel in werte.json kennungen entfällt.
+0. **Figurenkatalog einfrieren.** Quelle wird `tools/figuren/figuren.json` (heute schon Handquelle), aus der erzeugten Datei nur gepflegte Felder übernehmen; abgeleitete (masse, klangdateien, sonder_im_code, erfahrung_basis, beute_dinge …) prüft nur das Werkzeug. Bau kopiert nur noch (godot.yml:122 wie :125). `figuren.py` und `figurenpruefung.py` werden ein Prüfer. Tests figurenkatalog_442, katalog_test mitziehen.
+1. **Gegenstände** (Tabelle A, dazu kampftraenke, wirtschaft.ausruestung, welt.heilung, einzelstuecke, rezepte, held.json grundformen mit allen Feldern und grundform_reihe). Vorher fehlende Tierteile anlegen; Preisabweichungen (Giftdrüse 20/30) dem Chef vorlegen. Alle Werkzeuge in tools/sim444 mit grundformen/Preisen mitziehen.
+2. **Beute** (Feld `beute` im Figurenkatalog, Widerspruch unten).
+3. **Leute und Dorftiere.**
+4a. **Monster ohne Kampfdateien**: brs.gd, tabellen, aufruf, Klang, mars; Simulationswerkzeuge (sim, glut, glut2, handgemenge, abstand_2170 …) mit.
+— nach „Kampf fertig“ —
+4b. **Monster in Kampfdateien**: figur.gd (Kits, VIERBEINER, ART_GROESSE, RUHE_LAUT), kampfort.gd ART_SIZE, streuner.gd, Kit-Bau. Grimmzahn-Größe vorher als eigene Chef-Entscheidung mit Bild.
+5. **Gemessenes und Tabellen je Art**: arena (hoehe, kapsel, form, angriffe, gang, fern, reichweite, schussweite), kerbe.tempo_gegner/lesen, absichten.je_art, fx.monster → nach Kennung, Gemessenes in eigene Datei mit Herkunft.
+6. **Held und Söldner.**
+7. **Aufräumen**: Zuordnung Name→Kennung (kennungen.art) erst entfernen, wenn grep keinen Zugriff über den deutschen Namen mehr zeigt.
 
-Größe (Vermutung, nicht gemessen): 1–2 je ein mittlerer Thread, 3–4 je ein großer, 5 groß und riskant. Rund 90 Tests und Werkzeuge lesen werte.json; jeder Schritt zieht seine Tests mit.
+Größe (Vermutung, nicht gemessen): 0–2 je ein mittlerer Thread, 3, 4a, 4b je ein großer, 5 groß und riskant.
 
 ## Widerspruch Beute: Spiel gegen Simulation
 - **Spiel**: Gold aus `werte.json` wirtschaft.beute nach Art (`tabellen.gd:37`), Dinge aus monsterregeln.beute nach Kennung (`tabellen.gd:44`): Wolf Heiltrank 0,12, Fleisch 0,6, Wolfsfell 0,45; dazu Funde nach Stufe und Einzelstücke (`beute.gd`). Alle 18 Beute-Kennungen gibt es in `gegenstaende.json` (geprüft).
@@ -65,4 +68,4 @@ Größe (Vermutung, nicht gemessen): 1–2 je ein mittlerer Thread, 3–4 je ein
 
 ## Lücken der Grundlage
 - Ökonom-Zeilen stammen vom 13.12.; Zeilennummern oben am 17.12. stichprobenhaft nachgesehen (katalog.gd, brs_held.gd, geschichte.gd, spiel.gd, tabellen.gd, beute.gd, lohn.gd, sim.py), nicht alle.
-- Nicht gegengeprüft (kein Prüfer beauftragt).
+- Gegengeprüft 17.12. von zwei unabhängigen Prüfern (Lücken, Ablauf), Funde in PRUEFUNG-161.md eingearbeitet; die Fassung 2 selbst ist nicht noch einmal geprüft.
