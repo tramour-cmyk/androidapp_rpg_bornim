@@ -100,6 +100,8 @@ Release `stufe1` im Kaufrepo: `ANIMSET.SWORD.SHIELD.unitypackage` (698119529), `
 
 **In Gebrauch** ((10) Parade ohne Schild, Konstantin 15.12.; Chef 15.12., 18:18 „Ja, zu 89 gerne mit kleinerem Blitz“, 19:46 „der Film passt“; auf `main` bace2dedb5; `tools/blender348/v3/held_kampf.py` Block PARADE): aus 1 Handed Melee IdleBlock (P1_IdleBlock; Blocked bricht beim Einlesen ab und wird übersprungen), aus 2 Handed Melee ParryFront, ParryLeft, ParryRight, Blocked, IdleBlock (P2_…), im Kampf `figur.gd` `parade_liste`/`pariert`.
 
+**In Gebrauch** ((9) 175 C Stabschläge, Paderborn 17.12.; Chef 17.12., 08:15 „beides genau als Abwechslung“, Film 👍 08:57; `tools/blender348/v3/stab_kampf.py` zu `daten/stab-bewegungen.bin`, gekauft (kauf.txt)): aus 2 Handed Melee AttackAForward2HandMelee als „Stab_vor“ und JumpAttack2HandMelee als „Stab_sprung“, Griff `godot/regeln/stab.json`.
+
 **In Gebrauch** ((7) Teil B, Schuss für Held und Gefährten mit Bogen, Quintus 14.12., `tools/blender348/v3/schuss_kampf.py`, `godot/kampf/schuss_held.gd`, `godot/regeln/schuss_held.json`; auf `main` seit 15.12., Abnahme Chef 14.12., 22:16 „43, dass das mal eine schöne Animation passt.“): aus Bow & Arrow ShootArrowAllInOne (im Kampf gespielt als „Schuss_ganz“); mit übertragen, noch nicht gespielt: DrawArrow, DrawBow, ShootArrowStart, ShootArrowEnd. Schon vorher in Gebrauch aus Bow & Arrow: WalkBow, RunFastBow (`waffengang.py`).
 
 **In Gebrauch** ((5a) Durchbruch, Befreien und Flucht, Ludwig 14.12.; abgenommen am Film, Chef 14.12., 17:08 und 17:09; `werte.json` arena.durchbruch ram_bewegung, `figur.gd` rammen, kann_rennen): aus Sword & Shield SS_ShieldAttack1 (Schildstoß als Ramme beim Durchbruch) und SS_RunForward (Held rennt bei Flucht und Befreien).
