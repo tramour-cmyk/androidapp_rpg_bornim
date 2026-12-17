@@ -42,7 +42,6 @@ TIERE = WURZEL / "godot/tiere"
 QUELLE = WURZEL / "tools/figuren/figuren.json"
 BLATT = WURZEL / "godot/daten/kartenblatt.json"
 LEUTE = WURZEL / "tools/blender348/v3/leute.json"
-LEUTE_GD = WURZEL / "godot/skripte/leute.gd"
 
 ANFANG = "<!-- figuren.py: Anfang (erzeugt, nicht von Hand ändern; python3 tools/figuren.py) -->"
 ENDE = "<!-- figuren.py: Ende -->"
@@ -682,21 +681,14 @@ def QUELLE_DATEN():
 
 
 def dorftiere(zu, reihe):
-    """Dorftiere (Chef 10.12., 12:59: „NPCs sind auch die Tiere“): aus leute.gd DORFTIERE (Tier, Karte) und TIERPAUSE (Pause,
-    Anteil Fressen); Hühner stehen an den Heuballen (leute.gd dorftiere()), ihre Karte steht nicht in den Daten. Rind ist in
+    """Dorftiere (Chef 10.12., 12:59: „NPCs sind auch die Tiere“): aus der Handquelle „dorftiere“ (161 Schritt 3: Plätze, Pause,
+    Anteil Fressen, Flucht); Hühner stehen an den Heuballen (leute.gd dorftiere()), ihre Karte steht nicht in den Daten. Rind ist in
     TIERPAUSE, aber nicht gestellt (Chef 28.10., 16:12: „die Kuh muss da unten weg“). Modell: daten/dorftiere/kauf_<tier>-<fell>.bin."""
-    text = LEUTE_GD.read_text(encoding="utf-8")
-    m = re.search(r"^const DORFTIERE := (\{.*\})$", text, re.M)
-    pruefe(m, "leute.gd DORFTIERE")
-    gestellt = {}
-    for karte, liste in (json.loads(m.group(1)) if m else {}).items():
-        for tier, _x, _y in liste:
-            gestellt.setdefault(tier, [])
-            if karte not in gestellt[tier]:
-                gestellt[tier].append(karte)
-    m = re.search(r"^const TIERPAUSE := (\{.*\})$", text, re.M)
-    pruefe(m, "leute.gd TIERPAUSE")
-    pause = json.loads(m.group(1)) if m else {}
+    # 161 Schritt 3: Plätze, Pause, Fressen, Flucht aus der Handquelle „dorftiere“ (früher leute.gd DORFTIERE, TIERPAUSE, FLIEHEN)
+    dt = {t: v for t, v in QUELLE_DATEN().get("dorftiere", {}).items() if not t.startswith("_")}
+    pruefe(dt and all("pause" in v and "fressen" in v and "stellen" in v for v in dt.values()), "tools/figuren/figuren.json dorftiere pause, fressen, stellen")
+    gestellt = {t: list(v["stellen"]) for t, v in dt.items() if v.get("stellen")}
+    pause = {t: [v["pause"][0], v["pause"][1], v["fressen"]] for t, v in dt.items()}
     aus = {}
     for tier, (von, bis, fressen) in pause.items():
         if tier != "huhn" and tier not in gestellt:
@@ -707,7 +699,8 @@ def dorftiere(zu, reihe):
         geb = sorted({zu.get(o, o) for o in orte}, key=reihe.index)
         aus[tier] = {"name": QUELLE_DATEN().get("dorftiere", {}).get(tier, {}).get("name", {}), "gebiet": geb[0] if geb else "", "gebiete": geb, "orte": orte, "modell": "dorftiere/kauf_%s" % tier,
                      "aussehen": kauftier_felle().get(tier, []),
-                     "pause": [von, bis], "fressen": fressen, "kampf": False, "klangdateien": tierlaute().get(tier, {})}
+                     "pause": [von, bis], "fressen": fressen, "kampf": False, "klangdateien": tierlaute().get(tier, {}),
+                     "flieht": bool(dt[tier].get("flieht", False)), "stellen": dt[tier].get("stellen", {})}
     return aus
 
 

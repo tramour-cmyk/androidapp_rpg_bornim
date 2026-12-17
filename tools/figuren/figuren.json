@@ -250,23 +250,71 @@
   }
  },
  "dorftiere": {
-  "_quelle": "je Tier: name {de, en}; nur freigegebene Texte",
+  "_quelle": "je Tier: name {de, en}; nur freigegebene Texte. 161 Schritt 3 (Salzwedel 17.12., früher leute.gd DORFTIERE, TIERPAUSE, FLIEHEN): pause [von, bis] s zwischen zwei Schritten und fressen (Anteil Fressen statt Stehen; Hühner picken oft, das Rind grast lange); flieht: rennt vor dem Helden weg (591, Chef 05.11., Build 266: „Hühner und Kaninchen sollten grundsätzlich weglaufen“); stellen {Karte: [[x, y]]}: feste Plätze (Chef 28.10., 16:12: Rind vorerst ganz weg, südlich des Flusses eine Ziege statt drei, abseits von Brücke und Weg; Kaninchen am Westrand und am Nordufer); Hühner stehen an jedem Heuballen (leute.gd dorftiere())",
   "huhn": {
    "name": {
     "de": "Huhn",
     "en": "Chicken"
-   }
+   },
+   "pause": [
+    1.0,
+    3.5
+   ],
+   "fressen": 0.6,
+   "flieht": true,
+   "stellen": {}
+  },
+  "rind": {
+   "pause": [
+    5.0,
+    12.0
+   ],
+   "fressen": 0.7,
+   "flieht": false,
+   "stellen": {}
   },
   "ziege": {
    "name": {
     "de": "Ziege",
     "en": "Goat"
+   },
+   "pause": [
+    3.0,
+    8.0
+   ],
+   "fressen": 0.6,
+   "flieht": false,
+   "stellen": {
+    "village": [
+     [
+      30,
+      27
+     ]
+    ]
    }
   },
   "kaninchen": {
    "name": {
     "de": "Kaninchen",
     "en": "Rabbit"
+   },
+   "pause": [
+    2.0,
+    6.0
+   ],
+   "fressen": 0.5,
+   "flieht": true,
+   "stellen": {
+    "village": [
+     [
+      2,
+      23
+     ],
+     [
+      27,
+      24
+     ]
+    ]
    }
   }
  },

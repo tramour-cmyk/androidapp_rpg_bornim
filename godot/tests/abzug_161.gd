@@ -23,6 +23,7 @@ func _initialize() -> void:
 	a["einzelstuecke"] = _einzelstuecke()
 	a["rezepte"] = Laden.rezepte()
 	a["einzel_beute"] = _einzel_beute()
+	for n in ["DORFTIERE", "TIERPAUSE", "FLIEHEN"]: a["leute_" + n] = _alt_oder_neu("res://skripte/leute.gd", n)
 	a["je_kennung"] = _je_kennung()
 	var text := JSON.stringify(a, "\t", true)
 	if aus != "":

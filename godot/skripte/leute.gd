@@ -149,16 +149,32 @@ static func tiere(k: Karte, h: Node3D) -> Array:
 # Chef 28.10., 16:12 („südlich des Flusses Hühner, Ziegen und Kühe und der Bauer … Das ist zu viel … die Kuh muss da unten weg …
 # auch die Ziegen zum Teil … unter Umständen auch die Durchgang da blockiert“): Rind vorerst ganz weg, suedlich des Flusses eine Ziege
 # statt drei, abseits von Bruecke und Weg
-const DORFTIERE := {"village": [["ziege", 30, 27], ["kaninchen", 2, 23], ["kaninchen", 27, 24]]}
+# 161 Schritt 3: Plätze, Pause und Flucht der Dorftiere stehen im Figurenkatalog (tools/figuren/figuren.json „dorftiere“)
+static var DORFTIERE: Dictionary = _dorftiere_plaetze()
 const HUHN_PLATZ := [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1), Vector2i(1, 0), Vector2i(0, 1)]
 const TIERBODEN := ".f,"
 # Pause zwischen zwei Schritten (s) und Anteil Fressen statt Stehen: Huehner picken oft, das Rind grast lange
-const TIERPAUSE := {"huhn": [1.0, 3.5, 0.6], "rind": [5.0, 12.0, 0.7], "ziege": [3.0, 8.0, 0.6], "kaninchen": [2.0, 6.0, 0.5]}
+static var TIERPAUSE: Dictionary = _dorftiere_feld(func(v): return [float(v["pause"][0]), float(v["pause"][1]), float(v["fressen"])])
 # 591 (Chef 05.11., Build 266: „Hühner und Kaninchen sollten grundsätzlich weglaufen (wie Hühner in der Kotlin-Fassung)“): MapHen
 # FLEE/WARY: kommt der Held näher als SHY (46 px = 1,44 Kacheln), rennt das Tier geradewegs von ihm weg, seitlich ausweichend, wo der
 # Weg zu ist, bis SAFE (90 px = 2,8 Kacheln); dann steht es 2,5 s wachsam, danach wieder wie sonst und streift heim; höchstens
 # LEASH (120 px = 3,75 Kacheln) von daheim
-const FLIEHEN := ["huhn", "kaninchen"]
+static var FLIEHEN: Array = FigurenKatalog.figuren("dorftiere").keys().filter(func(t): return bool(FigurenKatalog.figur("dorftiere", t).get("flieht", false)))
+
+## 161 Schritt 3: {Karte: [[Tier, x, y], …]} in der Folge des Katalogs (früher Konstante DORFTIERE)
+static func _dorftiere_plaetze() -> Dictionary:
+	var out := {}
+	for t in FigurenKatalog.figuren("dorftiere"):
+		var st: Dictionary = FigurenKatalog.figur("dorftiere", t).get("stellen", {})
+		for karte in st:
+			if not out.has(karte): out[karte] = []
+			for p in st[karte]: out[karte].append([String(t), int(p[0]), int(p[1])])
+	return out
+
+static func _dorftiere_feld(f: Callable) -> Dictionary:
+	var out := {}
+	for t in FigurenKatalog.figuren("dorftiere"): out[t] = f.call(FigurenKatalog.figur("dorftiere", t))
+	return out
 const FLUCHT_NAH := 1.45               # Kacheln (MapHen.SHY)
 const FLUCHT_SICHER := 2.8             # Kacheln (MapHen.SAFE)
 const FLUCHT_LEINE := 4                # Kacheln um heim (MapHen.LEASH)
