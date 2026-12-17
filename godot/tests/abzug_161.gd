@@ -10,7 +10,7 @@ func _initialize() -> void:
 		if a.begins_with("--aus="):
 			aus = a.substr(6)
 	var a := {"tabellen": Tabellen.lade(), "monster": {}, "begleiter": {},
-		"laeden": _laeden(), "waffe_gruppe": _waffe_gruppe(), "kampf_tasche": _alt_oder_neu("res://skripte/spiel.gd", "KAMPF_TASCHE")}
+		"laeden": _laeden(), "waffe_gruppe": _waffe_gruppe(), "kampf_tasche": _alt_oder_neu("res://skripte/spiel.gd", "KAMPF_TASCHE"), "dinge": _dinge()}
 	var rudel: Dictionary = Brs.lade().get("merkmale", {}).get("rudel", {})
 	for k in Brs.lade().get("kennungen", {}):
 		if String(k).begins_with("_"):
@@ -47,3 +47,14 @@ func _alt_oder_neu(pfad: String, name: String):
 	var s = load(pfad)
 	var c: Dictionary = s.get_script_constant_map()
 	return c[name] if c.has(name) else s.get(name)
+
+## Dinge, wie das Spiel sie zeigt (Sprache.texte „dinge“), mit Folge
+func _dinge() -> Dictionary:
+	Sprache.lade()
+	var d: Dictionary = Sprache.texte.get("dinge", {})
+	var out := {"folge": d.keys()}
+	for id in d:
+		var e: Dictionary = d[id].duplicate()
+		e.erase("preis")     # Preis liest das Spiel nur aus dem Katalog (laden.gd preis); in texte.json war er ein totes Doppel
+		out[id] = e
+	return out

@@ -71,31 +71,19 @@ static func ding(id: String, anzahl: int = 1) -> String:
 	return ("%d× " % anzahl if anzahl > 1 else "") + (t(d[id]["name"]) if d.has(id) else id)
 
 # 870.6 (Homer 870.15, STORY-BRS-OBERFLAECHE.md „Gegenstände“): Namen und Texte der Dinge ohne Würfel; die Kurzangabe nennt die Zahl
-# aus den Regelwerten (werte.json „welt“ „heilung“) bzw. die Schadensart, nie einen Würfel
-const DINGE := {
-	"potion": {"name": {"de": "Heiltrank", "en": "Healing Potion"}},
-	"greater_potion": {"name": {"de": "Großer Heiltrank", "en": "Great Healing Potion"},
-		"info": {"de": "Stärker als der einfache Heiltrank. Wirkt sofort, auch im Kampf.", "en": "Stronger than the plain healing potion. Works at once, also in battle."}},
-	"superior_potion": {"name": {"de": "Kostbarer Heiltrank", "en": "Precious Healing Potion"}},
-	"alchemist_fire": {"name": {"de": "Brandflasche", "en": "Firebottle"}, "info": {"de": "Wurfmittel. Feuer, setzt den Gegner in Brand.", "en": "Thrown. Fire; sets the foe ablaze."},
-		"kurz": {"de": "Feuer", "en": "Fire"}},
-	"holy_water": {"info": {"de": "Wurfmittel. Licht; wirkt nur gegen Untote, dort aber hart.", "en": "Thrown. Light; harms only the undead, but hard."},
-		"kurz": {"de": "Licht", "en": "Light"}},
-	# 870.6 (Sokrates 01:59, LISTE-BESTIARIUM.md: Beute der Riesenspinne, Gegenwirkung Feuer): Preis werte.json „wirtschaft“ „preise“;
-	# der Satz zum Ding fehlt noch (Vorgang an Homer), bis dahin leer
-	"spider_silk": {"name": {"de": "Spinnseide", "en": "Spider Silk"}, "info": {"de": "", "en": ""}, "preis": 20, "art": "INGREDIENT", "seltenheit": "COMMON"},
-	# 2.9 (Chef 07.12.: Ja zum Entwurf STORY-AUSRUESTUNG.md [2.9.beutel.name], [2.9.beutel.text]): Beute von Grimmzahn; Selten (Chef 07.12. ueber Sokrates 11:28)
-	"bottomless_bag": {"name": {"de": "Nimmersatt-Beutel", "en": "Bottomless Bag"}, "info": {"de": "Ein Beutel aus dunklem Leder, der nie voll wird. Wer ihn genäht hat, hat es keinem verraten.", "en": "A bag of dark leather that never fills. Whoever stitched it told no one how."}, "preis": 0, "art": "KEY", "seltenheit": "RARE"},
-	# 3.5 (Chef 07.12.: Ja zum Entwurf [3.5.set.name], [3.5.set.text]): Reparaturset bei Thessa, Preis im Gegenstandskatalog
-	"repair_kit": {"name": {"de": "Reparaturset", "en": "Repair Kit"}, "info": {"de": "Draht, Nieten, ein Fetzen Leder und ein kleiner Hammer. Hält, bis du bei einem richtigen Handwerker bist.", "en": "Wire, rivets, a scrap of leather and a small hammer. It holds until you reach a proper craftsman."}, "art": "REPAIR", "seltenheit": "COMMON"},
-	"roast_meat": {"info": {"de": "Stärkt für den nächsten Kampf: du triffst leichter und schlägst härter.", "en": "Fortifies you for the next battle: you land blows more easily and hit harder."}},
-}
-
+# aus den Regelwerten (werte.json „welt“ „heilung“) bzw. die Schadensart, nie einen Würfel. 161 Schritt 1: Name, Text (info), Art,
+# Seltenheit, Kurzangabe stehen im Gegenstandskatalog (Feld „ding“, Folge wie früher texte.json „dinge“ und Konstante DINGE)
 static func dinge_brs(d: Dictionary) -> void:
-	for id in DINGE:
-		if not d.has(id) and DINGE[id].has("art"): d[id] = {}
-		if d.has(id):
-			for k in DINGE[id]: d[id][k] = DINGE[id][k]
+	var k: Dictionary = Katalog.lade()
+	var ids: Array = k.keys().filter(func(id): return k[id].get("ding") is Dictionary)
+	ids.sort_custom(func(a, b): return int(k[a].ding.get("folge", 0)) < int(k[b].ding.get("folge", 0)))
+	for id in ids:
+		var g: Dictionary = k[id]
+		var e := {"name": g.get("name", {}), "info": g.get("text") if g.get("text") is Dictionary else {"de": "", "en": ""},
+			"preis": Katalog.preis(id), "art": String(g.ding.get("art", "")), "seltenheit": String(g.ding.get("seltenheit", "COMMON"))}
+		for x in ["kurz", "heilt_leiden"]:
+			if g.ding.has(x): e[x] = g.ding[x]
+		d[id] = e
 	var heil = BrsHeld.welt().get("heilung", {})
 	for id in d:
 		if heil.has(id) and d[id].has("kurz"): d[id]["kurz"] = {"de": "heilt %d" % int(heil[id]), "en": "heals %d" % int(heil[id])}
@@ -105,6 +93,7 @@ static func lade() -> void:
 		var j = JSON.parse_string(FileAccess.get_file_as_string("res://daten/texte.json"))
 		if j is Dictionary:
 			texte = j   # 870.13: Wörter nach dem BRS stehen in texte.json selbst (Homer 870.15, STORY-BRS-OBERFLAECHE.md)
-			dinge_brs(texte.get("dinge", {}))
+			texte["dinge"] = {}
+			dinge_brs(texte["dinge"])
 			ui = texte.get("ui", {})
 	if texte.is_empty(): push_warning("390: daten/texte.json fehlt (eingecheckt seit 870.9)")

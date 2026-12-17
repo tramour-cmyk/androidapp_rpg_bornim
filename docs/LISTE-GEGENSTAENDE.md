@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 109 Gegenstände, davon 78 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 6, Wurfgeschosse 2, Nahrung 1, Rohstoffe 7, Werkzeug 2, Handlungsgegenstände 8.
+**Stand:** 109 Gegenstände, davon 79 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 6, Wurfgeschosse 2, Nahrung 1, Rohstoffe 7, Werkzeug 2, Handlungsgegenstände 8.
 
 ## Nach Art
 
@@ -130,7 +130,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 |---|---|---|---|---|---|---|---|
 | `potion` | Heiltrank | – | 1 | 25 | – | Laden Thessa; Laden Morwen; Herstellen Morwen (2× Heilkräuter, 5 Gold); Beute Riesenratte; Beute Wolf; Beute Wildschwein; Beute Riesen-Hundertfüßer; Beute Riesenfledermaus; Beute Riesenegel; Beute Goblin; Beute Goblin-Späher; Beute Goblin-Schamane; Beute Kobold; Beute Skelett; Beute Wiedergänger | – |
 | `greater_potion` | Großer Heiltrank | – | 1 | 75 | – | Laden Thessa; Laden Morwen; Herstellen Morwen (3× Heilkräuter, 1× Fledermausflügel, 15 Gold); Beute Riesenspinne; Beute Goblin-Schamane; Beute Grabhund; Beute Säureschnecke; Beute Grimmzahn | – |
-| `superior_potion` | Überragender Heiltrank | – | 1 | 200 | – | Laden Thessa | – |
+| `superior_potion` | Kostbarer Heiltrank | – | 1 | 200 | – | Laden Thessa | – |
 | `remedy` | Kräutertrank | – | 1 | 20 | – | Laden Thessa; Laden Morwen; Herstellen Morwen (2× Heilkräuter, 2 Gold) | – |
 | `stamina_potion` | Ausdauertrank | – | 1 | 25 | – | Laden Thessa; Laden Morwen | – |
 | `spark_potion` | Leuchtfunke | – | 1 | 25 | – | Laden Thessa | – |
@@ -139,7 +139,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
-| `alchemist_fire` | Alchemistenfeuer | – | 1 | 30 | – | Laden Thessa; Herstellen Morwen (1× Giftdrüse, 5 Gold); Beute Goblin; Beute Goblin-Späher; Beute Kobold | – |
+| `alchemist_fire` | Brandflasche | – | 1 | 30 | – | Laden Thessa; Herstellen Morwen (1× Giftdrüse, 5 Gold); Beute Goblin; Beute Goblin-Späher; Beute Kobold | – |
 | `holy_water` | Weihwasser | – | 1 | 25 | – | Laden Thessa; Laden Morwen; Beute Skelett; Beute Wiedergänger; Beute Grabhund | – |
 
 ### Nahrung (1)
@@ -157,7 +157,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `wolf_pelt` | Wolfsfell | – | 1 | 24 | – | Beute Wolf; Beute Grimmzahn | – |
 | `boar_tusk` | Keilerhauer | – | 1 | 20 | – | Beute Wildschwein | – |
 | `spider_gland` | Giftdrüse | – | 1 | 30 | – | Beute Riesenspinne | – |
-| `spider_silk` | Spinnseide | – | 1 | 20 | – | Beute Riesenspinne (870.6; Feuer verbrennt sie, LISTE-BESTIARIUM.md) | text |
+| `spider_silk` | Spinnseide | – | 1 | 20 | – | Beute Riesenspinne (870.6; Feuer verbrennt sie, LISTE-BESTIARIUM.md) | – |
 | `bat_wing` | Fledermausflügel | – | 1 | 16 | – | Beute Riesenfledermaus | – |
 
 ### Werkzeug (2)
@@ -184,7 +184,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 ### Laden
 
-- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Überragender Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Alchemistenfeuer, Weihwasser, Reparaturset
+- **Thessa:** Kapuze, Stirnreif, Lederkappe, Helm, Topfhelm, Robe, Lederrüstung, Nietenleder, Wams, Magierjacke, Kettenhemd, Schuppenpanzer, Brustplatte, Halbplatte, Kettenpanzer, Schienenpanzer, Plattenpanzer, Armwickel, Stulpenärmel, Weite Ärmel, Lederhandschuhe, Armschienen, Panzerhandschuhe, Beinkleider, Reithose, Gelehrtenhose, Pilgerhose, Lederstiefel, Kettenbeinlinge, Beinschienen, Umhang, Mantel, Dolch, Kurzschwert, Krummsäbel, Handbeil, Streitkolben, Speer, Kampfstab, Rapier, Langschwert, Streitaxt, Morgenstern, Kriegshammer, Zauberstab, Zweihänder, Großaxt, Zweihandhammer, Hellebarde, Magierstab, Kurzbogen, Langbogen, Armbrust, Amulett, Talisman, Ring, Siegelring, Schild, Rundschild, Turmschild, Fackel, Zauberkugel, Foliant, Heiligensymbol, Heiltrank, Großer Heiltrank, Kostbarer Heiltrank, Kräutertrank, Verband, Ausdauertrank, Leuchtfunke, Brandflasche, Weihwasser, Reparaturset
 - **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Ausdauertrank, Weihwasser
 - **Osric:** Verband
 
@@ -201,10 +201,10 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 - **Riesen-Hundertfüßer:** Heiltrank
 - **Riesenfledermaus:** Heiltrank, Fledermausflügel
 - **Riesenegel:** Heiltrank
-- **Goblin:** Heiltrank, Alchemistenfeuer
-- **Goblin-Späher:** Heiltrank, Alchemistenfeuer
+- **Goblin:** Heiltrank, Brandflasche
+- **Goblin-Späher:** Heiltrank, Brandflasche
 - **Goblin-Schamane:** Heiltrank, Großer Heiltrank
-- **Kobold:** Heiltrank, Alchemistenfeuer
+- **Kobold:** Heiltrank, Brandflasche
 - **Skelett:** Heiltrank, Weihwasser
 - **Wiedergänger:** Heiltrank, Weihwasser
 - **Grabhund:** Großer Heiltrank, Weihwasser
@@ -213,7 +213,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 ### Herstellen
 
-- **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Alchemistenfeuer
+- **Morwen:** Heiltrank, Großer Heiltrank, Kräutertrank, Brandflasche
 - **Lagerfeuer:** Gebratenes Fleisch
 
 ### Sammeln
@@ -244,6 +244,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `art` | ja | eine aus ARTEN |
 | `gruppe` | nein | nur Waffen: Waffengruppe des BRS (werte.json „waffen“), liest BrsHeld.WAFFE_GRUPPE (161 Schritt 1) |
 | `kampftasche` | nein | im Kampf aus der Tasche (161 Schritt 1, früher werte.json kampftasche und spiel.gd KAMPF_TASCHE): {folge, art trinken/werfen/licht, heilt_zustaende, regel = Eintrag in werte.json kampftraenke} |
+| `ding` | nein | Ding im Beutel (161 Schritt 1, früher texte.json dinge und sprache.gd DINGE): {folge, art POTION/BOMB/KEY/…, seltenheit, kurz, heilt_leiden}; Name und Text aus name/text |
 | `platz` | nein | eine aus PLAETZE oder null (nicht anlegbar) |
 | `stufe` | nein | Heldenstufe ab der erhaeltlich (BRS); null = offen |
 | `preis` | nein | Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen |

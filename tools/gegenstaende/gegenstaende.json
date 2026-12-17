@@ -2808,10 +2808,22 @@
    "id": "potion",
    "name": {
     "de": "Heiltrank",
-    "en": "Potion of Healing"
+    "en": "Healing Potion"
    },
    "art": "trank",
-   "kampftasche": {"folge": 1, "art": "trinken"},
+   "ding": {
+    "folge": 1,
+    "art": "POTION",
+    "seltenheit": "COMMON",
+    "kurz": {
+     "de": "heilt 14",
+     "en": "heals 14"
+    }
+   },
+   "kampftasche": {
+    "folge": 1,
+    "art": "trinken"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 25,
@@ -2887,8 +2899,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Ein roter Heiltrank; er wirkt sofort, auch im Kampf.",
-    "en": "A red healing potion; it works at once, even in battle."
+    "de": "Ein klassischer roter Heiltrank. Wirkt sofort, auch im Kampf.",
+    "en": "A classic red healing potion. Works at once, also in battle."
    },
    "alt": {
     "preis": 25,
@@ -2900,10 +2912,22 @@
    "id": "greater_potion",
    "name": {
     "de": "Großer Heiltrank",
-    "en": "Potion of Greater Healing"
+    "en": "Great Healing Potion"
    },
    "art": "trank",
-   "kampftasche": {"folge": 2, "art": "trinken"},
+   "ding": {
+    "folge": 2,
+    "art": "POTION",
+    "seltenheit": "UNCOMMON",
+    "kurz": {
+     "de": "heilt 28",
+     "en": "heals 28"
+    }
+   },
+   "kampftasche": {
+    "folge": 2,
+    "art": "trinken"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 75,
@@ -2952,8 +2976,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Stärker als der einfache Heiltrank; er wirkt sofort, auch im Kampf.",
-    "en": "Stronger than the plain healing potion; it works at once, even in battle."
+    "de": "Stärker als der einfache Heiltrank. Wirkt sofort, auch im Kampf.",
+    "en": "Stronger than the plain healing potion. Works at once, also in battle."
    },
    "alt": {
     "preis": 75,
@@ -2964,11 +2988,23 @@
   {
    "id": "superior_potion",
    "name": {
-    "de": "Überragender Heiltrank",
-    "en": "Potion of Superior Healing"
+    "de": "Kostbarer Heiltrank",
+    "en": "Precious Healing Potion"
    },
    "art": "trank",
-   "kampftasche": {"folge": 3, "art": "trinken"},
+   "ding": {
+    "folge": 3,
+    "art": "POTION",
+    "seltenheit": "RARE",
+    "kurz": {
+     "de": "heilt 56",
+     "en": "heals 56"
+    }
+   },
+   "kampftasche": {
+    "folge": 3,
+    "art": "trinken"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 200,
@@ -2984,8 +3020,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Ein seltenes Elixier für schwere Wunden; es wirkt sofort, auch im Kampf.",
-    "en": "A rare elixir for grave wounds; it works at once, even in battle."
+    "de": "Ein seltenes Elixier für schwere Wunden. Wirkt sofort, auch im Kampf.",
+    "en": "A rare elixir for grave wounds. Works at once, also in battle."
    },
    "alt": {
     "preis": 200,
@@ -3000,7 +3036,21 @@
     "en": "Herbal Remedy"
    },
    "art": "trank",
-   "kampftasche": {"folge": 4, "art": "trinken", "heilt_zustaende": true},
+   "ding": {
+    "folge": 4,
+    "art": "POTION",
+    "seltenheit": "COMMON",
+    "kurz": {
+     "de": "heilt 5",
+     "en": "heals 5"
+    },
+    "heilt_leiden": true
+   },
+   "kampftasche": {
+    "folge": 4,
+    "art": "trinken",
+    "heilt_zustaende": true
+   },
    "platz": null,
    "stufe": 1,
    "preis": 20,
@@ -3028,8 +3078,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Löst Gift, Brand, Blutung, Betäubung und Flüche; auch unverletzt trinkbar.",
-    "en": "Cures poison, burning, bleeding, stun and curses; can be drunk even when unhurt."
+    "de": "Heilt alle Zustände: Vergiftung, Brand, Blutung, Betäubung, Flüche. Auch mit vollem Leben trinkbar.",
+    "en": "Cures every condition: poison, burning, bleeding, stun, curses. Can be drunk even at full life."
    },
    "alt": {
     "preis": 20,
@@ -3044,6 +3094,11 @@
     "en": "Bandage"
    },
    "art": "werkzeug",
+   "ding": {
+    "folge": 23,
+    "art": "BANDAGE",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 8,
@@ -3074,6 +3129,11 @@
     "en": "Stamina Draught"
    },
    "art": "trank",
+   "ding": {
+    "folge": 5,
+    "art": "TONIC",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 25,
@@ -3093,8 +3153,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Bis zur nächsten Rast reicht der Atem beim Rennen doppelt so lange; nicht im Kampf.",
-    "en": "Until the next rest, your breath for running lasts twice as long; not in battle."
+    "de": "Bis zur nächsten Rast reicht der Atem beim Rennen doppelt so lange. Nicht im Kampf.",
+    "en": "Until the next rest, your breath for running lasts twice as long. Not in battle."
    },
    "alt": {
     "preis": 25,
@@ -3109,7 +3169,15 @@
     "en": "Lightspark"
    },
    "art": "trank",
-   "kampftasche": {"folge": 7, "art": "licht"},
+   "ding": {
+    "folge": 6,
+    "art": "TONIC",
+    "seltenheit": "COMMON"
+   },
+   "kampftasche": {
+    "folge": 7,
+    "art": "licht"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 25,
@@ -3125,8 +3193,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Von Morwen gebraut, nicht im Kampf zu trinken: Ein Funke steigt auf und leuchtet über dir bis zur nächsten Rast; du siehst im Dunkeln weiter, aber Monster bemerken dich früher.",
-    "en": "Brewed by Morwen, not to be drunk in battle: a spark rises to glow above you until your next rest; in the dark you see further, but monsters notice you sooner."
+    "de": "Ein Fläschchen, von Morwen gebraut. Getrunken steigt ein Funke auf und leuchtet über dir bis zur nächsten Rast. Im Dunkeln siehst du weiter, aber Monster bemerken dich früher.",
+    "en": "A flask brewed by Morwen. Drink it, and a spark rises to glow above you until your next rest. In the dark you see further, but monsters notice you sooner."
    },
    "alt": {
     "preis": 25,
@@ -3137,11 +3205,24 @@
   {
    "id": "alchemist_fire",
    "name": {
-    "de": "Alchemistenfeuer",
-    "en": "Alchemist's Fire"
+    "de": "Brandflasche",
+    "en": "Firebottle"
    },
    "art": "wurf",
-   "kampftasche": {"folge": 5, "art": "werfen", "regel": "Alchemistenfeuer"},
+   "ding": {
+    "folge": 7,
+    "art": "BOMB",
+    "seltenheit": "COMMON",
+    "kurz": {
+     "de": "Feuer",
+     "en": "Fire"
+    }
+   },
+   "kampftasche": {
+    "folge": 5,
+    "art": "werfen",
+    "regel": "Alchemistenfeuer"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 30,
@@ -3177,8 +3258,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Ein Wurfgeschoss, das immer trifft und den Gegner in Brand setzt.",
-    "en": "Thrown, it always hits and sets the foe on fire."
+    "de": "Wurfmittel. Feuer, setzt den Gegner in Brand.",
+    "en": "Thrown. Fire; sets the foe ablaze."
    },
    "alt": {
     "preis": 30,
@@ -3193,7 +3274,20 @@
     "en": "Holy Water"
    },
    "art": "wurf",
-   "kampftasche": {"folge": 6, "art": "werfen", "regel": "Weihwasser"},
+   "ding": {
+    "folge": 8,
+    "art": "BOMB",
+    "seltenheit": "COMMON",
+    "kurz": {
+     "de": "Licht",
+     "en": "Light"
+    }
+   },
+   "kampftasche": {
+    "folge": 6,
+    "art": "werfen",
+    "regel": "Weihwasser"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 25,
@@ -3225,8 +3319,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Ein Wurfgeschoss, das immer trifft, aber nur Untoten schadet.",
-    "en": "Thrown, it always hits, but harms only the undead."
+    "de": "Wurfmittel. Licht; wirkt nur gegen Untote, dort aber hart.",
+    "en": "Thrown. Light; harms only the undead, but hard."
    },
    "alt": {
     "preis": 25,
@@ -3241,6 +3335,11 @@
     "en": "Raw Meat"
    },
    "art": "rohstoff",
+   "ding": {
+    "folge": 9,
+    "art": "INGREDIENT",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 6,
@@ -3268,8 +3367,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Am Lagerfeuer lässt es sich braten, oder man verkauft es.",
-    "en": "It can be roasted at a campfire, or sold."
+    "de": "Am Lagerfeuer lässt es sich braten. Oder man verkauft es.",
+    "en": "Can be roasted at a campfire. Or sold."
    },
    "alt": {
     "preis": 6,
@@ -3284,6 +3383,15 @@
     "en": "Roast Meat"
    },
    "art": "nahrung",
+   "ding": {
+    "folge": 10,
+    "art": "FOOD",
+    "seltenheit": "COMMON",
+    "kurz": {
+     "de": "heilt 14",
+     "en": "heals 14"
+    }
+   },
    "platz": null,
    "stufe": 1,
    "preis": 16,
@@ -3302,8 +3410,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Stärkt dich für den nächsten Kampf.",
-    "en": "Fortifies you for the next fight."
+    "de": "Stärkt für den nächsten Kampf: du triffst leichter und schlägst härter.",
+    "en": "Fortifies you for the next battle: you land blows more easily and hit harder."
    },
    "alt": {
     "preis": 16,
@@ -3318,6 +3426,11 @@
     "en": "Healing Herbs"
    },
    "art": "rohstoff",
+   "ding": {
+    "folge": 11,
+    "art": "INGREDIENT",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 8,
@@ -3332,8 +3445,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Sie wachsen auf Blumenwiesen in der Wildnis; Morwen braut daraus Tränke.",
-    "en": "They grow in wild flower meadows; Morwen brews potions from them."
+    "de": "Wachsen auf Blumenwiesen in der Wildnis. Morwen braut daraus Tränke.",
+    "en": "Grow in wild flower meadows. Morwen brews potions from them."
    },
    "alt": {
     "preis": 8,
@@ -3348,6 +3461,11 @@
     "en": "Wolf Pelt"
    },
    "art": "rohstoff",
+   "ding": {
+    "folge": 12,
+    "art": "INGREDIENT",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 24,
@@ -3367,8 +3485,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Ein dichtes graues Fell; Händler zahlen gut dafür.",
-    "en": "A thick gray pelt; traders pay well for it."
+    "de": "Ein dichtes graues Fell. Händler zahlen gut dafür.",
+    "en": "A thick gray pelt. Traders pay well for it."
    },
    "alt": {
     "preis": 24,
@@ -3383,6 +3501,11 @@
     "en": "Boar Tusk"
    },
    "art": "rohstoff",
+   "ding": {
+    "folge": 13,
+    "art": "INGREDIENT",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 20,
@@ -3398,8 +3521,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Ein gebogener Hauer; Händler zahlen gut dafür.",
-    "en": "A curved tusk; traders pay well for it."
+    "de": "Ein gebogener Hauer. Händler zahlen gut dafür.",
+    "en": "A curved tusk. Traders pay well for it."
    },
    "alt": {
     "preis": 20,
@@ -3414,6 +3537,11 @@
     "en": "Venom Gland"
    },
    "art": "rohstoff",
+   "ding": {
+    "folge": 14,
+    "art": "INGREDIENT",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 30,
@@ -3429,8 +3557,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Aus einer Riesenspinne; Morwen kann daraus Alchemistenfeuer mischen.",
-    "en": "From a giant spider; Morwen can mix alchemist's fire from it."
+    "de": "Aus einer Riesenspinne. Morwen mischt daraus Brandflaschen.",
+    "en": "From a giant spider. Morwen mixes firebottles from it."
    },
    "alt": {
     "preis": 30,
@@ -3445,6 +3573,11 @@
     "en": "Spider Silk"
    },
    "art": "rohstoff",
+   "ding": {
+    "folge": 24,
+    "art": "INGREDIENT",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 20,
@@ -3459,7 +3592,10 @@
     }
    ],
    "zustand": false,
-   "text": null
+   "text": {
+    "de": "",
+    "en": ""
+   }
   },
   {
    "id": "bat_wing",
@@ -3468,6 +3604,11 @@
     "en": "Bat Wing"
    },
    "art": "rohstoff",
+   "ding": {
+    "folge": 15,
+    "art": "INGREDIENT",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 16,
@@ -3483,8 +3624,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Ledrig und zäh, eine Zutat für starke Heiltränke.",
-    "en": "Leathery and tough, an ingredient for strong healing potions."
+    "de": "Ledrig und zäh. Eine Zutat für starke Heiltränke.",
+    "en": "Leathery and tough. An ingredient for strong healing potions."
    },
    "alt": {
     "preis": 16,
@@ -3499,6 +3640,11 @@
     "en": "Gwenna's Ring"
    },
    "art": "handlung",
+   "ding": {
+    "folge": 16,
+    "art": "KEY",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 0,
@@ -3513,8 +3659,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Ein schmaler Ring aus angelaufenem Silber; Gwenna wartet am Fluss darauf.",
-    "en": "A slim ring of tarnished silver; Gwenna is waiting for it by the river."
+    "de": "Ein schmaler Ring aus angelaufenem Silber. Gwenna wartet am Fluss darauf.",
+    "en": "A slim ring of tarnished silver. Gwenna is waiting for it by the river."
    },
    "alt": {
     "preis": 0,
@@ -3529,6 +3675,11 @@
     "en": "Gray Rag"
    },
    "art": "handlung",
+   "ding": {
+    "folge": 17,
+    "art": "KEY",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 0,
@@ -3543,8 +3694,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Grobes graues Tuch, ein offenes Auge hineingestickt; Jorin will es sehen.",
-    "en": "Coarse gray cloth, an open eye stitched into it; Jorin wants to see it."
+    "de": "Grobes graues Tuch, ein offenes Auge hineingestickt. Jorin will es sehen.",
+    "en": "Coarse gray cloth, an open eye stitched into it. Jorin wants to see it."
    },
    "alt": {
     "preis": 0,
@@ -3559,6 +3710,7 @@
    "en": "Bottomless Bag"
   },
   "art": "handlung",
+  "ding": {"folge": 25, "art": "KEY", "seltenheit": "RARE"},
   "platz": null,
   "stufe": 1,
   "preis": 0,
@@ -3585,6 +3737,7 @@
    "en": "Repair Kit"
   },
   "art": "werkzeug",
+  "ding": {"folge": 26, "art": "REPAIR", "seltenheit": "COMMON"},
   "platz": null,
   "stufe": 1,
   "preis": 10,
@@ -3611,6 +3764,11 @@
     "en": "Smoke Bundle"
    },
    "art": "handlung",
+   "ding": {
+    "folge": 18,
+    "art": "KEY",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 0,
@@ -3641,6 +3799,11 @@
     "en": "Rusty Key"
    },
    "art": "handlung",
+   "ding": {
+    "folge": 19,
+    "art": "KEY",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 0,
@@ -3672,6 +3835,11 @@
     "en": "Grak's Key"
    },
    "art": "handlung",
+   "ding": {
+    "folge": 20,
+    "art": "KEY",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 0,
@@ -3703,6 +3871,11 @@
     "en": "Sun Amulet"
    },
    "art": "handlung",
+   "ding": {
+    "folge": 21,
+    "art": "KEY",
+    "seltenheit": "DIVINE"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 0,
@@ -3718,8 +3891,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Das heilige Amulett aus dem Tempel von Bornim; es ist warm.",
-    "en": "The holy amulet of the Bornim temple; it feels warm."
+    "de": "Das heilige Amulett aus dem Tempel von Bornim. Es ist warm.",
+    "en": "The holy amulet of the Bornim temple. It feels warm."
    },
    "alt": {
     "preis": 0,
@@ -3734,6 +3907,11 @@
     "en": "Sealed Letter"
    },
    "art": "handlung",
+   "ding": {
+    "folge": 22,
+    "art": "KEY",
+    "seltenheit": "COMMON"
+   },
    "platz": null,
    "stufe": 1,
    "preis": 0,
@@ -3749,8 +3927,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "Ein Brief, gesiegelt mit einem grauen Auge.",
-    "en": "A letter, sealed with a gray eye."
+    "de": "Gezeichnet mit einem grauen Auge.",
+    "en": "Marked with a gray eye."
    },
    "alt": {
     "preis": 0,

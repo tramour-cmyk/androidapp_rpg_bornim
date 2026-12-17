@@ -1,0 +1,135 @@
+{
+ "potion": {
+  "name": {
+   "de": "Heiltrank",
+   "en": "Potion of Healing"
+  },
+  "text": {
+   "de": "Ein roter Heiltrank; er wirkt sofort, auch im Kampf.",
+   "en": "A red healing potion; it works at once, even in battle."
+  }
+ },
+ "greater_potion": {
+  "name": {
+   "de": "Großer Heiltrank",
+   "en": "Potion of Greater Healing"
+  },
+  "text": {
+   "de": "Stärker als der einfache Heiltrank; er wirkt sofort, auch im Kampf.",
+   "en": "Stronger than the plain healing potion; it works at once, even in battle."
+  }
+ },
+ "superior_potion": {
+  "name": {
+   "de": "Überragender Heiltrank",
+   "en": "Potion of Superior Healing"
+  },
+  "text": {
+   "de": "Ein seltenes Elixier für schwere Wunden; es wirkt sofort, auch im Kampf.",
+   "en": "A rare elixir for grave wounds; it works at once, even in battle."
+  }
+ },
+ "remedy": {
+  "text": {
+   "de": "Löst Gift, Brand, Blutung, Betäubung und Flüche; auch unverletzt trinkbar.",
+   "en": "Cures poison, burning, bleeding, stun and curses; can be drunk even when unhurt."
+  }
+ },
+ "stamina_potion": {
+  "text": {
+   "de": "Bis zur nächsten Rast reicht der Atem beim Rennen doppelt so lange; nicht im Kampf.",
+   "en": "Until the next rest, your breath for running lasts twice as long; not in battle."
+  }
+ },
+ "spark_potion": {
+  "text": {
+   "de": "Von Morwen gebraut, nicht im Kampf zu trinken: Ein Funke steigt auf und leuchtet über dir bis zur nächsten Rast; du siehst im Dunkeln weiter, aber Monster bemerken dich früher.",
+   "en": "Brewed by Morwen, not to be drunk in battle: a spark rises to glow above you until your next rest; in the dark you see further, but monsters notice you sooner."
+  }
+ },
+ "alchemist_fire": {
+  "name": {
+   "de": "Alchemistenfeuer",
+   "en": "Alchemist's Fire"
+  },
+  "text": {
+   "de": "Ein Wurfgeschoss, das immer trifft und den Gegner in Brand setzt.",
+   "en": "Thrown, it always hits and sets the foe on fire."
+  }
+ },
+ "holy_water": {
+  "text": {
+   "de": "Ein Wurfgeschoss, das immer trifft, aber nur Untoten schadet.",
+   "en": "Thrown, it always hits, but harms only the undead."
+  }
+ },
+ "raw_meat": {
+  "text": {
+   "de": "Am Lagerfeuer lässt es sich braten, oder man verkauft es.",
+   "en": "It can be roasted at a campfire, or sold."
+  }
+ },
+ "roast_meat": {
+  "text": {
+   "de": "Stärkt dich für den nächsten Kampf.",
+   "en": "Fortifies you for the next fight."
+  }
+ },
+ "herbs": {
+  "text": {
+   "de": "Sie wachsen auf Blumenwiesen in der Wildnis; Morwen braut daraus Tränke.",
+   "en": "They grow in wild flower meadows; Morwen brews potions from them."
+  }
+ },
+ "wolf_pelt": {
+  "text": {
+   "de": "Ein dichtes graues Fell; Händler zahlen gut dafür.",
+   "en": "A thick gray pelt; traders pay well for it."
+  }
+ },
+ "boar_tusk": {
+  "text": {
+   "de": "Ein gebogener Hauer; Händler zahlen gut dafür.",
+   "en": "A curved tusk; traders pay well for it."
+  }
+ },
+ "spider_gland": {
+  "text": {
+   "de": "Aus einer Riesenspinne; Morwen kann daraus Alchemistenfeuer mischen.",
+   "en": "From a giant spider; Morwen can mix alchemist's fire from it."
+  }
+ },
+ "spider_silk": {
+  "text": null
+ },
+ "bat_wing": {
+  "text": {
+   "de": "Ledrig und zäh, eine Zutat für starke Heiltränke.",
+   "en": "Leathery and tough, an ingredient for strong healing potions."
+  }
+ },
+ "gwenna_ring": {
+  "text": {
+   "de": "Ein schmaler Ring aus angelaufenem Silber; Gwenna wartet am Fluss darauf.",
+   "en": "A slim ring of tarnished silver; Gwenna is waiting for it by the river."
+  }
+ },
+ "grey_rag": {
+  "text": {
+   "de": "Grobes graues Tuch, ein offenes Auge hineingestickt; Jorin will es sehen.",
+   "en": "Coarse gray cloth, an open eye stitched into it; Jorin wants to see it."
+  }
+ },
+ "sun_amulet": {
+  "text": {
+   "de": "Das heilige Amulett aus dem Tempel von Bornim; es ist warm.",
+   "en": "The holy amulet of the Bornim temple; it feels warm."
+  }
+ },
+ "prophet_letter": {
+  "text": {
+   "de": "Ein Brief, gesiegelt mit einem grauen Auge.",
+   "en": "A letter, sealed with a gray eye."
+  }
+ }
+}
