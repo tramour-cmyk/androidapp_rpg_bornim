@@ -51,7 +51,7 @@ func _process_modification() -> void:
 	if not Tragen.faust_feste(sk, seite, welche): return
 	if nur_finger: return
 	var kb := sk.get_bone_global_pose(knochen)
-	var T := Tragen.bogen_waffe(sk, seite) if welche == "bogen" else (Tragen.schild_waffe(sk, seite) if welche == "schild" else Tragen.faust_waffe(sk, seite, welche))
+	var T := Tragen.bogen_waffe(sk, seite, true) if welche == "bogen" else (Tragen.schild_waffe(sk, seite) if welche == "schild" else Tragen.faust_waffe(sk, seite, welche))
 	if welche == "stab":
 		var a := T.basis.y.normalized()
 		T.origin += a * a.dot(griff_alt - T.origin)
