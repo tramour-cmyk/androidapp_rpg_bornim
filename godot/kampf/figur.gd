@@ -4398,8 +4398,11 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			i += 1
 		elif h == "angriff":
 			var yb: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
-			t += _ebene_wende(yaw, yb, true)
-			yaw = yb
+			# Offenbach 17.12. (198, Darstellung, Sokrates 23:38): der Zweibeiner schlägt seinen Hieb um den gemessenen Winkel gedreht
+			# (<art>-info.json hieb/pranke [2], wie _hieb); die Form der Ebene legt die Spitze so geradeaus vor ihn (mass_2188)
+			var yh := yb + _hieb_dreh()
+			t += _ebene_wende(yaw, yh, true)
+			yaw = yh
 			t_anlauf = t
 			var r: Array = _ebene_angriff(other, leap, von, daneben, schritte[i].get("vor", {}), yb)
 			# 438a: ab dann rückt der Angreifer in seinen Vorstoß; bis er ihn zum Anteil wehr_steht_anteil (sturz.json) gegangen ist,
@@ -4637,6 +4640,15 @@ var vorstoss_ab_ms := -1     # 438a: so lange nach dem Aufruf von strike beginnt
 var fehl_art := ""     # 438a: Ausgang des letzten Fehlschlags nach der Regel (Meldung „fehl“: Schild, Waffe, Ausweichen, Deckung)
 var biss_vorstoss_gegen: Variant = null     # das Ziel, solange diese Figur im Vorstoß ihres Bisses ist; sonst null
 var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie die Ebene sie nennt ([Treffer, daneben]); leer ohne Angabe
+## Offenbach 17.12. (198): um so viel (rad, + links) dreht der Zweibeiner sich zu seinem Hieb oder Prankenhieb ([2] in hieb/pranke,
+## gemessen); sonst 0. Dieselbe Wahl wie _ebene_angriff
+func _hieb_dreh() -> float:
+	if fighter.monster == null or fern_zauber() != "" or not _zweibeiner() or hieb.size() < 3:
+		return 0.0
+	var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
+	return deg_to_rad(float((pranke if pr else hieb)[2]))
+
+
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0

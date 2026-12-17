@@ -673,7 +673,9 @@ func _hinein(f: Figur, t: Figur, a: Dictionary, d: Vector2, kontakt: float) -> f
 	var angriffe: Dictionary = f.form.get("angriffe", {})
 	if _stoesst(f) or V.is_empty() or angriffe.is_empty():
 		return voll
-	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (t.form.get("glieder", []) as Array), t.p, _bild_blick(t))
+	# Offenbach 17.12. (198): derselbe Körper wie beim Schlag und bei „reicht“ (_vorstoss_in, _reicht_hier): Glieder in Kampfhaltung;
+	# mit den Gliedern im Stehen fehlten dem Skelett am Platz 0,07 m, und es griff nie an
+	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (gesenkt(t.form.get("kampf", {}), klinge_tief(f, t)).get("glieder", t.form.get("glieder", [])) as Array), t.p, _bild_blick(t))
 	if leib_t.is_empty():
 		return voll
 	var fein := float(V["suche_m"])
@@ -2454,7 +2456,10 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 	var tief := klinge_tief(f, t)
 	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (gesenkt(t.form.get("kampf", {}), tief).get("glieder", t.form.get("glieder", [])) as Array), t.p, tb)
 	var halt: Dictionary = gesenkt(t.form.get("kampf", {}), tief)
-	var max_m := float(V["max_m"])
+	# Offenbach 17.12. (Chef 22:09 „198, ja.“; Messung 23:35: Skelett und Krogg meldeten „reicht“ mit Vorstoß, schlagen aber vom
+	# Platz): wer nicht vorstößt (_stoesst), wird wie sein Schlag gerechnet (wehr_am_platz): vom Platz, ohne Versatz und Rückschritt
+	var stoesst := _stoesst(f)
+	var max_m := float(V["max_m"]) if stoesst else 0.0
 	var pm := _angriffsplatz_in(f, t, false) if f.seite == "PARTY" else INF     # im Schlag heran treten nur Held und Gefährten (_vorstoss_in)
 	if pm != INF:
 		max_m += maxf(0.0, f.p.distance_to(t.p) - pm)
@@ -2475,13 +2480,13 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 			bilder.append({"biss": false, "spitze": angriffe[hn]["tief"]["spitze"], "leib": angriffe[hn]["tief"].get("leib", [])})
 		for a: Dictionary in bilder:
 			# wie _vorstoss_in: gerade, seitlich versetzt (seit_m), der Schlag von oben auf die Mitte, im Schlag zurück (rueck_m)
-			var sms := [0.0] + (V.get("seit_m", []) as Array)
+			var sms := [0.0] + ((V.get("seit_m", []) as Array) if stoesst else [])
 			if hn in nur_nied:
 				sms.append(-float((a["spitze"][0] as Array)[4]))
 			for sm: float in sms:
 				if not ja and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, sm)[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
 					ja = true
-			if not ja and float(R.get("rueck_m", 0.0)) > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, float(R["rueck_m"]))[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
+			if not ja and stoesst and float(R.get("rueck_m", 0.0)) > 0.0 and float(_stoss(f, fb, a, false, R, leib_t, halt, t, kt, tb, false, max_m, float(V["suche_m"]), false, 0.0, -1.0, float(R["rueck_m"]))[1]) <= -float(R["tief"]) + float(V["suche_m"]) + GLEICH:
 				ja = true
 	eilt = war_eilt
 	if _reicht_merk.size() > 4000:
