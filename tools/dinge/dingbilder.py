@@ -901,6 +901,44 @@ def beinteil(art, r="COMMON"):
     return male(teile + steine(r), striche, saat=104)
 
 
+def hose(art, r="COMMON"):
+    """Magdeburg 17.12. (Chef 18:32 „das sind die gleichen Bilder“): eigene Bilder der drei Kaufhosen, wie sie am Helden aussehen
+    (Spielbild Aachen 15.12.): Reithose eng mit hohen Stiefeln; Gelehrtenhose weit, dunkle Wickel; Pilgerhose weit, helle Leinenwickel."""
+    teile, striche = [], []
+    for ox, z in ((0.37, 0), (0.63, 6)):
+        if art == "riding_breeches":
+            bein = vieleck([(ox - 0.10, 0.10), (ox + 0.10, 0.10), (ox + 0.07, 0.52), (ox - 0.06, 0.52)])
+            teile.append(Teil(bein, aufblasen(bein, 0.09) * 0.8 + z, stoff(0x3a2422, 0.18, 121, 14), matt=0.34))
+            schaft = vieleck([(ox - 0.085, 0.46), (ox + 0.085, 0.46), (ox + 0.075, 0.82), (ox - 0.075, 0.82)])
+            fuss = vieleck([(ox - 0.075, 0.78), (ox + 0.075, 0.78), (ox + 0.15, 0.88), (ox - 0.075, 0.90)])
+            m = schaft | fuss
+            stiefel = stoff(0x2e1f14, 0.20, 122, 14)
+            teile.append(Teil(m, aufblasen(m, 0.06) + z + 8, stiefel, matt=0.30))
+            stulpe = m & (UY < 0.53)
+            teile.append(Teil(stulpe, aufblasen(stulpe, 0.03) + z + 12, stiefel * 0.80, matt=0.30, linie=0.8))
+            for j in range(3):
+                y = 0.60 + j * 0.06
+                sn = ellipse(ox + 0.06, y, 0.018, 0.012)
+                teile.append(Teil(sn, aufblasen(sn, 0.012) + z + 16, farbe(0x8a8682), matt=0.46, linie=0.6))
+        else:
+            weit = vieleck([(ox - 0.11, 0.10), (ox + 0.11, 0.10), (ox + 0.13, 0.50), (ox + 0.08, 0.62), (ox - 0.09, 0.62), (ox - 0.12, 0.50)])
+            ton = 0x2e241c if art == "scholars_trousers" else 0x3c2f24
+            teile.append(Teil(weit, aufblasen(weit, 0.11) * 0.8 + z, stoff(ton, 0.18, 123, 14), matt=0.34))
+            striche.append(strich([(ox - 0.02, 0.14), (ox - 0.04, 0.58)], 0.6, 0.6))
+            wickel = vieleck([(ox - 0.07, 0.60), (ox + 0.07, 0.60), (ox + 0.06, 0.86), (ox - 0.06, 0.86)])
+            fuss = vieleck([(ox - 0.06, 0.84), (ox + 0.06, 0.84), (ox + 0.13, 0.91), (ox - 0.06, 0.92)])
+            w = wickel | fuss
+            hell = 0x3a3028 if art == "scholars_trousers" else 0xb8ab90
+            binde = farbe(hell)[None, None, :] * (0.82 + 0.18 * (np.sin((UX * 0.5 + UY) * 110) > 0))[..., None]
+            teile.append(Teil(w, aufblasen(w, 0.05) + z + 8, binde, matt=0.38))
+            for j in range(4):
+                y = 0.63 + j * 0.06
+                striche.append(strich([(ox - 0.065, y + 0.025), (ox + 0.065, y - 0.01)], 0.6, 0.6))
+    guertel = (UY > 0.08) & (UY < 0.15) & (np.abs(UX - 0.5) < 0.24)
+    teile.append(Teil(guertel, aufblasen(guertel, 0.02) + 10, farbe(0x3a2618), matt=0.32))
+    return male(teile + steine(r), striche, saat=124)
+
+
 # ------------------------------------------------------------------ Schmuck, Umhänge, Bücher (1073)
 
 def _gold(saat, k=1.0):
@@ -1479,9 +1517,10 @@ for _art in KLINGEN:
     STUECKE[_art] = (lambda r="COMMON", _a=_art: klinge(_a, r))
 # Aachen 15.12. (Chef 19:53/19:58, 92 und 94): neue Kleider aus dem Kaufpaket mit dem Bild des naechsten alten Stuecks, bis eigene da sind
 for _art, _f, _wie in (("noble_doublet", ruestung, "leather"), ("mage_jacket", ruestung, "robe"),
-                       ("cuffed_sleeves", handteil, "bracers"), ("wide_sleeves", handteil, "wraps"), ("riding_breeches", beinteil, "boots"),
-                       ("scholars_trousers", beinteil, "leggings"), ("pilgrims_trousers", beinteil, "leggings")):
+                       ("cuffed_sleeves", handteil, "bracers"), ("wide_sleeves", handteil, "wraps")):
     STUECKE[_art] = (lambda r="COMMON", _f=_f, _w=_wie: _f(_w, r))
+for _art in ("riding_breeches", "scholars_trousers", "pilgrims_trousers"):   # Magdeburg 17.12.: eigene Bilder (Chef 18:32)
+    STUECKE[_art] = (lambda r="COMMON", _a=_art: hose(_a, r))
 
 
 def alle():
