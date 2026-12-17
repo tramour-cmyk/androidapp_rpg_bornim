@@ -8,5 +8,7 @@
  "senken_s": 0.35,
  "heben_s": 0.12,
  "heben_sturz_s": 0.4,
- "heben_sturz_je_lage": {"rueck": 0.2}
+ "heben_sturz_je_lage": {"rueck": 0.2},
+ "_halbmesser_m": "Neuss 196 (Chef 17.12., 20:44 „196 ja“; Fehleranalyse /mnt/project-files/neuss/fehleranalyse.md): Halbmesser der Klinge um ihre Achse in m (figur.gd klingen_kapseln), am Netz gemessen: größter Abstand zur Achse zwischen 25 und 95 % der Länge Griff–Spitze, also über der Parierstange. Vorher die halbe mittlere Kastenseite samt Parierstange (Langschwert 0,10 m): das Bild zählte Treffer 5–10 cm neben dem Netz. Nur gerade Klingen; Handaxt (Kopf 0,116 m neben der Achse) und Krummsäbel (0,085 m) behalten den Kasten (offen).",
+ "halbmesser_m": {"dagger": 0.028, "longsword": 0.026, "shortsword": 0.028}
 }

@@ -285,8 +285,16 @@ func _vorstoss() -> void:
 	var v3: Dictionary = e3.vorstoss(h3, g3)
 	var hieb_ok := not v3.is_empty()
 	var text3 := ""
+	# Neuss 196 (Chef 17.12., 20:44 „196 ja“): auch das Langschwert hat den Schlag von oben; den nennt die Ebene nach Regel 170 nur
+	# gegen niedrige Ziele (arena.vorstoss.hieb.nur_niedrig), der Goblin ist keins: gegen ihn darf er nicht dabei sein
+	var nur_nied: Array = (V.get("hieb", {}) as Dictionary).get("nur_niedrig", [])
 	for hn: String in h3.form["angriffe"]:
 		var pr: Array = v3.get(hn, [])
+		if hn in nur_nied:
+			if not pr.is_empty():
+				hieb_ok = false
+				text3 += "%s gegen ein hohes Ziel; " % hn
+			continue
 		if pr.size() < 2:
 			hieb_ok = false
 			text3 += "%s fehlt; " % hn
