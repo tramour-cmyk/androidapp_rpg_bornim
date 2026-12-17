@@ -89,7 +89,25 @@ def pruefe(gg):
                     fehler.append(f"{wo}: Zutat {z} nicht im Katalog")
         if g.get("grundform") and g["grundform"] not in {x.get("id") for x in gg}:
             fehler.append(f"{wo}: Grundform {g['grundform']} nicht im Katalog")
+    # 161 Schritt 1: Reihenfolgen eindeutig (sonst unbestimmte Folge im Spiel)
+    for feld in ("ding", "form", "kampftasche"):
+        folgen = [g[feld].get("folge") for g in gg if isinstance(g.get(feld), dict)]
+        if None in folgen or len(set(folgen)) != len(folgen):
+            fehler.append(f"Feld {feld}: folge fehlt oder doppelt")
+    # 161 Schritt 1: Mess- und Regeldateien nennen nur Kennungen des Katalogs
+    for datei, kennungen in _fremde_kennungen():
+        for k in kennungen:
+            if k not in ids:
+                fehler.append(f"{datei}: Kennung {k} nicht im Katalog")
     return fehler
+
+
+def _fremde_kennungen():
+    regeln = WURZEL / "godot" / "regeln"
+    halt = json.loads((regeln / "halt.json").read_text(encoding="utf-8"))
+    klinge = json.loads((regeln / "klinge.json").read_text(encoding="utf-8"))
+    return [("godot/regeln/halt.json", [k for k in halt if not k.startswith("_")]),
+            ("godot/regeln/klinge.json", list(klinge.get("waffen", [])) + list(klinge.get("schilde", [])))]
 
 
 def zelle(v):
