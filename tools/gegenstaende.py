@@ -41,6 +41,7 @@ AUFBAU = {
     "zustand": (False, "true = nutzt sich ab (Abnutzung, Reparatur); null = offen"),
     "text": (False, "{de, en}, ein Satz (Homer)"),
     "grundform": (False, "bei Einzelstuecken: id der Grundform"),
+    "einzel": (False, "bei Einzelstuecken: Werte nach dem BRS {seltenheit, guete, zusatz} (161 Schritt 1, frueher werte.json gegenstaende.einzelstuecke)"),
     "alt": (False, "Werte der alten Fassung (SRD), gelten nicht; Hilfe beim Uebertragen, faellt mit Stufe 6"),
 }
 ARTEN = {

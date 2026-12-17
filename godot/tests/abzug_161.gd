@@ -20,6 +20,8 @@ func _initialize() -> void:
 		for r in rudel:
 			if not String(r).begins_with("_"):
 				a.begleiter[String(r) + ":" + String(k)] = Brs.begleiter(String(r), String(k))
+	a["einzelstuecke"] = _einzelstuecke()
+	a["je_kennung"] = _je_kennung()
 	var text := JSON.stringify(a, "\t", true)
 	if aus != "":
 		var f := FileAccess.open(aus, FileAccess.WRITE)
@@ -58,4 +60,26 @@ func _dinge() -> Dictionary:
 		var e: Dictionary = d[id].duplicate()
 		e.erase("preis")     # Preis liest das Spiel nur aus dem Katalog (laden.gd preis); in texte.json war er ein totes Doppel
 		out[id] = e
+	return out
+
+## 161 Schritt 1 (Einzelstücke): Regel, erzeugtes Stück, Name und Erhalten-Zeile je Einzelstück des Katalogs
+func _einzelstuecke() -> Dictionary:
+	var out := {}
+	for id in Katalog.lade():
+		if String(Katalog.eintrag(String(id)).get("art", "")) != "einzelstueck":
+			continue
+		var r := Beute.einzelstueck(String(id))
+		var e := {"regel": r, "ding": Sprache.ding(String(id))}
+		if r.has("grundform"):
+			var st := Beute.einzel(String(id), 1, 3)
+			e["stueck"] = st
+			e["name"] = [Beute.name(st, "de"), Beute.name(st, "en")]
+		out[id] = e
+	return out
+
+## 161 (Prüfer A, Fund 3): was das Spiel je Kennung direkt aus dem Katalog liest (Last, Preis, verkäuflich)
+func _je_kennung() -> Dictionary:
+	var out := {}
+	for id in Katalog.lade():
+		out[id] = {"last": Tragkraft.last_von(String(id)), "preis": Katalog.preis(String(id)), "verkaeuflich": Katalog.verkaeuflich(String(id))}
 	return out

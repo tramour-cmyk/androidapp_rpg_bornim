@@ -34,7 +34,10 @@ AFFIX = {"kraft": "STR", "gewandtheit": "DEX", "zaehigkeit": "CON", "verstand": 
 PLAETZE = ["HEAD", "CHEST", "ARMS", "LEGS", "CLOAK", "AMULET", "RING", "MAIN_HAND", "OFF_HAND"]
 # 161 Schritt 1: Waffengruppe je Grundform aus dem Gegenstandskatalog (Feld „gruppe“), wie BrsHeld.WAFFE_GRUPPE
 with open(os.path.join(HIER, "..", "gegenstaende", "gegenstaende.json"), encoding="utf-8") as _f:
-    WAFFE_GRUPPE = {"": "Faustkampf", **{g["id"]: g["gruppe"] for g in json.load(_f)["gegenstaende"] if g.get("gruppe")}}
+    _KAT = json.load(_f)["gegenstaende"]
+WAFFE_GRUPPE = {"": "Faustkampf", **{g["id"]: g["gruppe"] for g in _KAT if g.get("gruppe")}}
+# 161 Schritt 1: Einzelstuecke aus dem Katalog (Felder grundform, einzel), wie Beute.einzelstueck
+EINZEL = {g["id"]: {**g["einzel"], "grundform": g["grundform"]} for g in _KAT if g.get("einzel") and g.get("grundform")}
 TRUHE = {"Einhänder": "longsword_oakford", "Dolche": "rapier_whisper", "Stumpfe Waffen": "mace_of_dawn", "Bogen": "longbow_blackyew",
          "Armbrust": "crossbow_nightwatch", "Zweihänder": "greatsword_nameless", "Stangenwaffen": "spear_wolf",
          "Heilmagie": "mace_of_dawn", "Evokation": "staff_of_embers"}
@@ -198,7 +201,7 @@ def funde(W, B, d, rng):
     out.append((fid, B.zusatz(rng, fid, 1), 3))          # Gabe @gear:UNCOMMON:HEAD
     for e in BOSS_EINZEL + [TRUHE.get(held.waffe)]:
         if e:
-            es = G["einzelstuecke"][e]
+            es = EINZEL[e]
             out.append((es["grundform"], [z[0] for z in es["zusatz"]], 1))
     return out
 

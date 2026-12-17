@@ -249,8 +249,15 @@ static func erzeuge_mit_uid(w, neue_uid: Callable, stufe: int, r: String, held =
 	g["uid"] = neue_uid.call()
 	return g
 
-# 870.6: Einzelstuecke nach dem BRS (werte.json „gegenstaende“ „einzelstuecke“): Grundform, Seltenheit, Guete, feste Zusatzeigenschaften
-static func einzelstueck(id: String) -> Dictionary: return r_().get("einzelstuecke", {}).get(id, {})
+# 870.6: Einzelstuecke nach dem BRS: Grundform, Seltenheit, Guete, feste Zusatzeigenschaften; 161 Schritt 1: aus dem Gegenstandskatalog
+# (Felder grundform und einzel, frueher werte.json „gegenstaende“ „einzelstuecke“); {} fuer alles andere
+static func einzelstueck(id: String) -> Dictionary:
+	var k := Katalog.eintrag(id)
+	if not (k.get("einzel") is Dictionary) or k.get("grundform") == null:
+		return {}
+	var e: Dictionary = (k["einzel"] as Dictionary).duplicate(true)
+	e["grundform"] = k["grundform"]
+	return e
 static func einzel(id: String, uid: int, stufe: int) -> Dictionary:
 	var e := einzelstueck(id)
 	var rolls: Array = []
@@ -341,10 +348,7 @@ static func name(g: Dictionary, sprache: String = "") -> String:
 	var de := sprache == "de"
 	if g.get("unique") != null and String(g["unique"]) != "" and String(g["unique"]) != "false":
 		var k := Katalog.eintrag(String(g["unique"]))
-		if k.has("name"): return String(k["name"][sprache])
-		Sprache.lade()
-		var e: Dictionary = Sprache.texte.get("einzelstuecke", {}).get(String(g["unique"]), {})
-		return String(e["name"][sprache]) if e.has("name") else String(g["unique"])
+		return String(k["name"][sprache]) if k.has("name") else String(g["unique"])
 	var b := grundform(String(g["base"]))
 	var grund := String(b["de"] if de else b["en"])
 	var endung := String(d_()["endungen"][String(b["geschlecht"])])

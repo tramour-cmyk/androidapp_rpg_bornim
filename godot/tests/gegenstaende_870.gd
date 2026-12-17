@@ -157,7 +157,8 @@ func _laden_preis() -> void:
 
 func _einzelstuecke() -> void:
 	var zusatz: Dictionary = BrsHeld.lade()["gegenstaende"]["zusatz"]
-	var es: Dictionary = BrsHeld.lade()["gegenstaende"]["einzelstuecke"]
+	var es: Array = Katalog.lade().keys().filter(func(i): return Beute.einzelstueck(String(i)).has("grundform"))     # 161: aus dem Katalog
+	pruefe(es.size() == 15, "15 Einzelstücke im Katalog: %d" % es.size())
 	for id in es:
 		var g := Beute.einzel(String(id), 1, 4)
 		var k := Katalog.eintrag(String(id))

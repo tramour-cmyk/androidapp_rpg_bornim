@@ -1333,7 +1333,7 @@ func _knopf_gewaehlt(nr := 0) -> void:
 
 # 542 Uniques.make: das Einzelstueck, Stufe aus dem Gegenstandskatalog (644a A, DESIGN-BRS.md 11 „Funde“; vorher maxOf(areaLevel,
 # hero.level)); zurueck „Name (Seltenheit)“. 870.6: Grundform,
-# Seltenheit, Guete und Zusatzeigenschaften nach dem BRS aus den Regelwerten (werte.json „gegenstaende“ „einzelstuecke“), Name aus dem
+# Seltenheit, Guete und Zusatzeigenschaften nach dem BRS aus dem Gegenstandskatalog (Feld einzel, 161; frueher werte.json „einzelstuecke“), Name aus dem
 # Gegenstandskatalog (Beute.name)
 static func einzelstueck(id: String) -> bool: return Beute.einzelstueck(id).has("grundform")
 

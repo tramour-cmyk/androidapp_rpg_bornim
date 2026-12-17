@@ -2463,7 +2463,8 @@
     "stufe": null,
     "quelle": "Kotlin"
    },
-   "grundform": "ring"
+   "grundform": "ring",
+   "einzel": {"seltenheit": "RARE", "guete": 0, "zusatz": [["AC", 1], ["HP", 5]]}
   },
   {
    "id": "gauntlets_ogre",
@@ -2498,7 +2499,8 @@
     "stufe": null,
     "quelle": "Kotlin"
    },
-   "grundform": "gloves"
+   "grundform": "gloves",
+   "einzel": {"seltenheit": "RARE", "guete": 0, "zusatz": [["STR", 1], ["CRIT", 3]]}
   },
   {
    "id": "greataxe_grak",
@@ -2530,7 +2532,8 @@
     "stufe": null,
     "quelle": "Kotlin"
    },
-   "grundform": "greataxe"
+   "grundform": "greataxe",
+   "einzel": {"seltenheit": "RARE", "guete": 2, "zusatz": [["STR", 1], ["CRIT", 3]]}
   },
   {
    "id": "longsword_oakford",
@@ -2561,7 +2564,8 @@
     "stufe": null,
     "quelle": "Kotlin"
    },
-   "grundform": "longsword"
+   "grundform": "longsword",
+   "einzel": {"seltenheit": "RARE", "guete": 2, "zusatz": [["STR", 1], ["HP", 5]]}
   },
   {
    "id": "staff_of_embers",
@@ -2592,7 +2596,8 @@
     "stufe": null,
     "quelle": "Kotlin"
    },
-   "grundform": "staff"
+   "grundform": "staff",
+   "einzel": {"seltenheit": "RARE", "guete": 2, "zusatz": [["CHA", 1], ["SPELL", 10]]}
   },
   {
    "id": "rapier_whisper",
@@ -2623,7 +2628,8 @@
     "stufe": null,
     "quelle": "Kotlin"
    },
-   "grundform": "dagger"
+   "grundform": "dagger",
+   "einzel": {"seltenheit": "RARE", "guete": 2, "zusatz": [["DEX", 1], ["CRIT", 3]]}
   },
   {
    "id": "mace_of_dawn",
@@ -2654,7 +2660,8 @@
     "stufe": null,
     "quelle": "Kotlin"
    },
-   "grundform": "mace"
+   "grundform": "mace",
+   "einzel": {"seltenheit": "RARE", "guete": 2, "zusatz": [["STR", 1], ["SPELL", 10]]}
   },
   {
    "id": "greatsword_nameless",
@@ -2681,7 +2688,8 @@
     "de": "Ein Zweihänder mit schartiger Schneide. In die Klinge ist ein Name geritzt, den keiner mehr lesen kann.",
     "en": "A greatsword with a notched edge. Scratched into the blade is a name no one can read anymore."
    },
-   "grundform": "greatsword"
+   "grundform": "greatsword",
+   "einzel": {"seltenheit": "RARE", "guete": 2, "zusatz": [["STR", 1], ["CRIT", 3]]}
   },
   {
    "id": "spear_wolf",
@@ -2708,7 +2716,8 @@
     "de": "Ein Spieß mit eiserner Querstange. Am Schaft Kerben, eine für jeden Wolf.",
     "en": "A spear with an iron crossbar. Notches on the shaft, one for every wolf."
    },
-   "grundform": "spear"
+   "grundform": "spear",
+   "einzel": {"seltenheit": "RARE", "guete": 2, "zusatz": [["STR", 1], ["HP", 5]]}
   },
   {
    "id": "longbow_blackyew",
@@ -2735,7 +2744,8 @@
     "de": "Ein Langbogen aus dunkler Eibe, die Griffwicklung von vielen Händen glatt.",
     "en": "A longbow of dark yew, its grip worn smooth by many hands."
    },
-   "grundform": "longbow"
+   "grundform": "longbow",
+   "einzel": {"seltenheit": "RARE", "guete": 2, "zusatz": [["DEX", 1], ["CRIT", 3]]}
   },
   {
    "id": "crossbow_nightwatch",
@@ -2762,7 +2772,8 @@
     "de": "Eine schwere Armbrust mit dem verblassten Zeichen der Dorfwache. Der Spannhebel quietscht.",
     "en": "A heavy crossbow with the faded mark of the village watch. The lever squeaks."
    },
-   "grundform": "light_crossbow"
+   "grundform": "light_crossbow",
+   "einzel": {"seltenheit": "RARE", "guete": 2, "zusatz": [["WIS", 1], ["CRIT", 3]]}
   },
   {
    "id": "amulet_grimfang",
@@ -2794,7 +2805,8 @@
     "stufe": null,
     "quelle": "Kotlin"
    },
-   "grundform": "amulet"
+   "grundform": "amulet",
+   "einzel": {"seltenheit": "RARE", "guete": 0, "zusatz": [["DEX", 1], ["CRIT", 3], ["HP", 5]]}
   },
   {
    "id": "cloak_protection",
@@ -2827,7 +2839,8 @@
     "stufe": null,
     "quelle": "Kotlin"
    },
-   "grundform": "cloak"
+   "grundform": "cloak",
+   "einzel": {"seltenheit": "RARE", "guete": 0, "zusatz": [["AC", 1], ["TENACITY", 5]]}
   },
   {
    "id": "cloak_thessa",
@@ -2852,7 +2865,8 @@
    ],
    "zustand": true,
    "text": null,
-   "grundform": "cloak"
+   "grundform": "cloak",
+   "einzel": {"seltenheit": "UNCOMMON", "guete": 0, "zusatz": [["TENACITY", 5]]}
   },
   {
    "id": "dagger_borin",
@@ -2876,7 +2890,8 @@
    ],
    "zustand": true,
    "text": null,
-   "grundform": "dagger"
+   "grundform": "dagger",
+   "einzel": {"seltenheit": "UNCOMMON", "guete": 0, "zusatz": [["CRIT", 3]]}
   },
   {
    "id": "potion",
