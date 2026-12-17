@@ -1,0 +1,29 @@
+extends SceneTree
+# 161 Schritt 0 (Umbauplan docs/entwurf/salzwedel/UMBAUPLAN-KATALOG-161.md): Abzug der Werte, die das Spiel je Figur und je Gegenstand
+# liest, als JSON mit sortierten Schlüsseln. Vor und nach jedem Umbauschritt gleich (Vergleich tools/abzug_161.py). Werkzeug am
+# Rechner, nicht im Bau (Chef 14.12., 17:19). Begleiter für jede Kennung (auch leere Paare), damit nichts unbemerkt wegfällt.
+# Aufruf: im Ordner godot mit -s res://tests/abzug_161.gd -- --aus=<datei>
+
+func _initialize() -> void:
+	var aus := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--aus="):
+			aus = a.substr(6)
+	var a := {"tabellen": Tabellen.lade(), "monster": {}, "begleiter": {},
+		"laeden": {"SHOP_STOCK": Geschichte.SHOP_STOCK, "OSRIC_STOCK": Geschichte.OSRIC_STOCK, "HERBALIST_STOCK": Geschichte.HERBALIST_STOCK}}
+	var rudel: Dictionary = Brs.lade().get("merkmale", {}).get("rudel", {})
+	for k in Brs.lade().get("kennungen", {}):
+		if String(k).begins_with("_"):
+			continue
+		a.monster[k] = Brs.monster(String(k))
+		for r in rudel:
+			if not String(r).begins_with("_"):
+				a.begleiter[String(r) + ":" + String(k)] = Brs.begleiter(String(r), String(k))
+	var text := JSON.stringify(a, "\t", true)
+	if aus != "":
+		var f := FileAccess.open(aus, FileAccess.WRITE)
+		f.store_string(text)
+		f.close()
+	print("ABZUG161 monster %d begleiter %d tabellen.monsters %d tabellen.items %d md5 %s" % [a.monster.size(), a.begleiter.size(),
+		a.tabellen.monsters.size(), a.tabellen.items.size(), text.md5_text()])
+	quit()
