@@ -376,6 +376,11 @@ jobs:
           KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/dolch_kampf.py > dolch_kampf.log 2>&1 \
             && cp $RUNNER_TEMP/klassen/dolch-bewegungen.glb $D/dolch-bewegungen.bin \
             && grep "^DOLCH BEWEGUNGEN" dolch_kampf.log || { tail -5 dolch_kampf.log; echo "DOLCH BEWEGUNGEN fehlen"; }
+          # 175 C (Paderborn 17.12., Chef 08:15 „beides genau als Abwechslung“): Stabschläge aus Protofactor 2 Handed Melee
+          # (AttackAForward, JumpAttack) auf den Helden, gekauft (kauf.txt); ohne die Datei bleibt der Stab bei den Kampf-Hieben
+          KAUF=${KAUF:-/kein} ZIEL=$RUNNER_TEMP/klassen bl/bin/python -I tools/blender348/v3/stab_kampf.py > stab_kampf.log 2>&1 \
+            && cp $RUNNER_TEMP/klassen/stab-bewegungen.glb $D/stab-bewegungen.bin && echo daten/stab-bewegungen.bin >> $D/kauf.txt \
+            && grep "^STAB BEWEGUNGEN" stab_kampf.log || { tail -5 stab_kampf.log; echo "STAB BEWEGUNGEN fehlen"; }
           ls -l $D/held_*.bin $D/haare.bin $D/haare_w.bin $D/bewegungen.bin $D/kampf-bewegungen.bin
           # 867 (Vorentscheid Sokrates 13.11., 03:14, Vorlage 6 passt): die Haltungen der Menuehelden (zauber385.py aus den gekauften
           # Protofactor-Saetzen auf das Geruest der UAL, wie im Pruefschritt „Hauptmenübild (867)“) ins Spiel, gekauft (kauf.txt)

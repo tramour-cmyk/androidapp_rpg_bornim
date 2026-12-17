@@ -457,6 +457,13 @@ const STURZ_BEW := "res://daten/sturz-bewegungen.bin"
 const SCHUSS_BEW := "res://daten/schuss-bewegungen.bin"
 ## (9) 170 (Chef 16.12., 16:37): Dolch_oben (UAL2 Sword_Heavy_D, dolch_kampf.py), Dolchhieb von oben gegen flache Ziele
 const DOLCH_BEW := "res://daten/dolch-bewegungen.bin"
+## Paderborn 175 C (Chef 17.12., 08:15 „Also 175, beides genau als Abwechslung“): Stab_vor und Stab_sprung (stab_kampf.py, Satz
+## „2 Handed Melee“), der Stab beidhändig nach vorn, die lange Seite schlägt auf; Griff, Aufschlag und Wechsel in regeln/stab.json
+const STAB_BEW := "res://daten/stab-bewegungen.bin"
+const STAB_REGEL := "res://regeln/stab.json"
+static var stab_regel: Dictionary = {}
+var stab_waffe: Node3D = null     # der Stab in der rechten Hand des Helden (Kaufkörper), wenn regeln/stab.json da ist
+var stab_nr := 0                  # 175 C: Stab_vor und Stab_sprung im Wechsel
 ## 438a (Chef 02.11., 14:49: beide „sind in der Lage, mit ihren Waffen beim Aufstehen sich durch das rechte Bein zu stechen“; die
 ## Korrektur zur Laufzeit von damals sprang bis 13 cm in einem Bild): je Sturzbewegung und Bild eine kleine Drehung für Oberarm,
 ## Unterarm und Hand beider Seiten, vorab gerechnet und geglättet (tests/sturz_rechnen_438a.gd), hier beim Laden in die Bewegung
@@ -515,7 +522,7 @@ func _kaufheld() -> Node3D:
 	if anim == null or sk == null:
 		return m
 	if kampf_bew.is_empty():
-		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss
+		for datei: String in [KAMPF_BEW, STURZ_BEW, SCHUSS_BEW, DOLCH_BEW, STAB_BEW]:     # 438a: Sturz und Aufstehen als eigene Datei (sturz_kampf.py); (7): Schuss
 			if not FileAccess.file_exists(datei):
 				continue
 			var sc := Gebiet.lade_glb(datei)
@@ -530,6 +537,11 @@ func _kaufheld() -> Node3D:
 		var j = JSON.parse_string(FileAccess.get_file_as_string(KAMPF_INFO))
 		if j is Dictionary:
 			kampf_info = j
+			# 175 C: Aufschlag der Stabschläge wie der übrigen (kontakt)
+			var ko: Dictionary = kampf_info.get("kontakt", {})
+			for sk_n: String in (_stab_regel().get("kontakt", {}) as Dictionary):
+				ko[sk_n] = float(stab_regel["kontakt"][sk_n])
+			kampf_info["kontakt"] = ko
 	if sturz_frei.is_empty() and FileAccess.file_exists(STURZ_FREI):
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(STURZ_FREI))
 		if j is Dictionary:
@@ -1125,6 +1137,25 @@ func _hold(sk: Skeleton3D, side: String, what: String, grip := GRIP_CM * CM, pal
 	# 999: der Bogen des Helden links ist seine Waffe (cast_point: der Pfeil geht vom Bogen aus); beim Späher bleibt es, wie es war
 	w.name = "Waffe" if side == "R" or (fighter.monster == null and what.contains("bow")) else "Schild"
 	w.set_meta("stab", what in STAFFS or what in ["staff-schamane", "wand"])     # 348.7b: Zauber ab der Stabspitze (cast_point); 1587 Zauberstab
+	# 175 C (Chef 17.12., 08:15; Griff am Ende, Sokrates 08:16 „Punkt 1, der Griff am Ende … passen so“): in Stab_vor und Stab_sprung hält
+	# der Held den Stab wie der Satz sein Schwert (regeln/stab.json, Handrahmen wie der Schild oben), die Mitte mitte_m vor der Hand;
+	# sonst wie bisher. Gewechselt wird mit der Bewegung (_stab_griff: in _process, beim Messen in _hieb_bahn und stab_kapseln)
+	if what in STAFFS and side == "R" and fighter.monster == null and not _stab_regel().is_empty() and sk.find_bone("middle_01_r") >= 0:
+		var hr2 := sk.get_bone_global_rest(bi).affine_inverse()
+		var h2: Vector3 = hr2 * sk.get_bone_global_rest(bi).origin
+		var mf2: Vector3 = hr2 * sk.get_bone_global_rest(sk.find_bone("middle_01_r")).origin
+		var zf2: Vector3 = hr2 * sk.get_bone_global_rest(sk.find_bone("index_01_r")).origin
+		var kf2: Vector3 = hr2 * sk.get_bone_global_rest(sk.find_bone("pinky_01_r")).origin
+		var hx2 := (mf2 - h2).normalized()
+		var hz2 := hx2.cross(zf2 - kf2).normalized()
+		var rb2 := Basis(hx2, hz2.cross(hx2), hz2)
+		var g3 := func(k: String) -> Vector3: return Vector3(stab_regel[k][0], stab_regel[k][1], stab_regel[k][2])
+		var ax2: Vector3 = (rb2 * g3.call("klinge")).normalized()
+		var qx: Vector3 = rb2 * Vector3(0, 0, 1)
+		qx = (qx - ax2 * qx.dot(ax2)).normalized()
+		var o2: Vector3 = h2 + rb2 * (g3.call("griff") * (mf2 - h2).length()) + ax2 * float(stab_regel["mitte_m"])
+		w.set_meta("griff_zwei", Transform3D(Basis(qx * size, ax2 * size, qx.cross(ax2) * size), o2))
+		stab_waffe = w
 	if what in ["staff", "wand"]:     # 1587: Kristall und Kugel glimmen (waffen.py, Eckfarbe mit Alpha 0)
 		for m: Material in mats.slice(mats.size() - _count_meshes(w)):
 			(m as ShaderMaterial).set_shader_parameter("glut", 1.6)
@@ -1468,6 +1499,44 @@ func _idle_wenn_frei() -> void:
 ## 406 (Chef 01.11., 13:0x, Archiv 406: neu mit Sword & Shield; 13:1x: „Sein Schild hängt drunter … reißt dann das Schild hoch“):
 ## der Kaufheld mit Schild (Klinge oder Stab) kämpft mit dem gekauften Satz „Sword & Shield“ (held_kampf.py, Vorsilbe SS_): steht in
 ## Kampfhaltung mit erhobenem Schild, wehrt mit dem Schild ab, geht und rennt mit Schild. OHNE_SS=1: wie vorher (Vergleich)
+static func _stab_regel() -> Dictionary:
+	if stab_regel.is_empty() and FileAccess.file_exists(STAB_REGEL):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(STAB_REGEL))
+		if j is Dictionary:
+			stab_regel = j
+	return stab_regel
+
+
+## 175 C: der Stab wechselt mit der Bewegung zwischen dem Griff am Ende (Stabschläge) und dem bisherigen. In den Stabschlägen ruht die
+## feste Faust (feste_faust.gd, sie dreht sonst die Hand längs des stehenden Stabs), danach steht der Stab wieder, wo er vorher war
+var _stab_zwei := false
+var _stab_vorher := Transform3D()
+func _stab_griff(nm: String) -> void:
+	if stab_waffe == null or not is_instance_valid(stab_waffe):
+		return
+	var zwei := nm.begins_with("Stab_")
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	var ff := sk.get_node_or_null("FesteFaust") as SkeletonModifier3D if sk else null
+	if zwei and not _stab_zwei:
+		_stab_vorher = stab_waffe.transform
+		if ff:
+			ff.active = false
+	elif not zwei and _stab_zwei:
+		stab_waffe.transform = _stab_vorher
+		if ff:
+			ff.active = true
+	if zwei:
+		stab_waffe.transform = stab_waffe.get_meta("griff_zwei")
+	_stab_zwei = zwei
+
+
+## 175 C: führt der Held einen Stab und sind die Stabschläge geladen?
+func stab_schlaege() -> Array:
+	if stab_waffe == null or anim == null:
+		return []
+	return (_stab_regel().get("wechsel", []) as Array).filter(func(x: Variant) -> bool: return anim.has_animation(String(x)))
+
+
 func _ss() -> bool:
 	return kauf and anim != null and anim.has_animation("SS_IdleCombat") and _schild() != "" and OS.get_environment("OHNE_SS") == ""
 
@@ -1553,6 +1622,8 @@ func _versatz_frei(grund: String, lang: float, t0: float) -> float:
 # Prüfer Runde 25: Blick und Rumpf wurden nur bei der Ansage gerichtet; rückte das Ziel danach auf seinen Platz, sah der Wolf
 # daneben (Hals 52° bei Ziel 35°). In Ruhe darum jedes Bild neu.
 func _process(_dt: float) -> void:
+	if stab_waffe != null:     # 175 C: Griff der Stabschläge mit der Bewegung
+		_stab_griff(anim.current_animation)
 	_shake()
 	_flughub()
 	if not paws.is_empty():
@@ -4580,6 +4651,15 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
 			var aus: Array = eigene if not eigene.is_empty() else reicht
 			nm = String(aus[randi() % aus.size()])
+		# 175 C (Chef 17.12., 08:15 „beides genau als Abwechslung“): mit dem Stab nur die Stabschläge, der Reihe nach; nennt die Ebene
+		# welche als reichend, nur unter diesen
+		var st: Array = stab_schlaege()
+		if not st.is_empty():
+			var st_r: Array = st.filter(func(x: Variant) -> bool: return x in reicht)
+			var pool: Array = st_r if not st_r.is_empty() else st
+			nm = String(pool[stab_nr % pool.size()])
+			stab_nr += 1
+			auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))
 		if (nd.get("t", {}) as Dictionary).has(nm):
 			auf = float(nd["t"][nm])
 		elif not daneben and (vor_ebene.get("tief", {}) as Dictionary).has(nm) and not nm in (vor_ebene.get("reicht", []) as Array):
@@ -5555,6 +5635,7 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 		return out
 	var klinge: Array = []     # [Knochen, Kasten zum Knochen, AABB]
 	var schild: Array = []
+	_stab_griff(hn)     # 175 C: der Stab im Griff dieser Bewegung (am Ende für die Stabschläge)
 	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
 		var was := String(at.get_meta("was", ""))
 		if was == "":
@@ -5615,6 +5696,7 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 	if vor != "":
 		anim.play(vor, 0.0, vor_v)
 		anim.seek(vor_t, true)
+	_stab_griff(vor)
 	return out
 
 
@@ -5705,6 +5787,8 @@ func stab_kapseln() -> Array:
 	var out: Array = []
 	if sk == null:
 		return out
+	if stab_waffe != null and anim != null:     # 175 C: der Griff der Bewegung, die gerade steht (Messung ohne Bild dazwischen)
+		_stab_griff(anim.current_animation)
 	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
 		var was := String(at.get_meta("was", ""))
 		if not (was in STAFFS or was.begins_with("staff")):
