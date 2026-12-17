@@ -882,7 +882,8 @@ func _stur_zurueck(f: Figur, t: Figur, zum: Callable) -> bool:
 	if ap == INF or d >= ap - GLEICH or d < GLEICH:
 		return false
 	var q := t.p + (f.p - t.p).normalized() * ap
-	if q.distance_to(f.p) > float(W()["schritt_m"]) + GLEICH or not stellung_frei(f, q, f.blick):
+	# frei mit dem Blick zum Ziel, den er dort hat (er tritt zum Ziel gewandt zurück; kein eigener Drehschritt im Protokoll)
+	if q.distance_to(f.p) > float(W()["schritt_m"]) + GLEICH or not stellung_frei(f, q, zum.call(q)):
 		return false
 	var p0 := f.p
 	var b0 := f.blick
@@ -2294,7 +2295,9 @@ func _zug_in(x: RefCounted, ziel: RefCounted) -> bool:
 		heranruecken(f, t, Arena.weg_schritte(f.tempo, Arena.kerben(mars, x), Arena.gebunden(x)))
 		# 2188.4 (wie der Durchlauf in tests/ebene_2188.gd): in Reichweite zum Ziel drehen und angreifen, ein Gegner setzt danach ab
 		# (Absetzen 2 Schritte, Chef 05.12., 13:59); das Bild spielt Angriff und Absetzen aus diesen Schritten
-		if not bester(f).is_empty() and trifft(f, bester(f), t):
+		# Offenbach 17.12. (Chef 22:09 „198, ja.“; Prüfer 23:55: skel2 würfelte am Platz mit 0,10 m Lücke): ein Gegner würfelt nur, wenn
+		# sein Schlag von hier den Körper erreicht (_reicht_hier); sonst bleibt er, wo heranruecken ihn hinbrachte
+		if not bester(f).is_empty() and trifft(f, bester(f), t) and (f.seite != "FOES" or _reicht_hier(f, t)):
 			ok = angriff(f, t)
 			if f.seite == "FOES":
 				absetzen(f, t)
