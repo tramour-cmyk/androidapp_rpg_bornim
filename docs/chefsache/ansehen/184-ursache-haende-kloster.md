@@ -1,5 +1,7 @@
 # 184 · Ursache der kaputten Hände des Klosterschülers · Vechta · 17.12., 13:45
 
+[Bild von 17.12., 13:41](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/17-1340-184-Vechta-3.jpg) (eingetragen von meldung.sh, Vechta)
+
 [Bild von 17.12., 13:40](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/17-1340-184-Vechta-2.jpg) (eingetragen von meldung.sh, Vechta)
 
 [Bild von 17.12., 13:40](https://github.com/tramour-cmyk/androidapp_rpg_bornim/blob/bilder/2026-12/17-1340-184-Vechta.jpg) (eingetragen von meldung.sh, Vechta)
