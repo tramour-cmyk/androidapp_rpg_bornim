@@ -458,12 +458,9 @@
     "dorf_alle_kaempfe": 8,
     "_dorf": "A: der Held geht alle 8 Kaempfe ins Dorf, frueher, sobald ein Stueck 'Beschaedigt' ist (Warnung, N 11); dort verkaufen, reparieren, Traenke kaufen",
 
-    "preise": {
-      "_quelle": "Ladenpreise alt (Katalog 458 'alt'); Teile ohne alten Preis A; Verband 1037 A",
-      "Heiltrank": 25, "Großer Heiltrank": 75, "Verband": 8, "Alchemistenfeuer": 30, "Weihwasser": 25,
-      "Fleisch": 6, "Wolfsfell": 24, "Hauer": 20, "Spinnendrüse": 30, "Fledermausflügel": 16,
-      "Fell klein": 8, "Zähne": 10, "Schwarte": 12, "Giftdrüse": 20, "Panzerplatten": 10,
-      "Spinnseide": 20, "Knochen": 4, "Säure": 20
+    "kennung": {
+      "_quelle": "161 Schritt 1 (Salzwedel 17.12.): Preise stehen im Gegenstandskatalog (tools/gegenstaende/gegenstaende.json, Feld preis); diese Namen der Simulation (beute, kampftraenke) zeigen auf die Kennung; faellt in 161 Schritt 2/7 weg",
+      "Heiltrank": "potion", "Großer Heiltrank": "greater_potion", "Verband": "bandage", "Alchemistenfeuer": "alchemist_fire", "Weihwasser": "holy_water"
     },
 
     "beute": {
@@ -486,18 +483,18 @@
     },
 
     "zerlegen": {
-      "_quelle": "N 10, Teile nach Bestiarium 'Zerlegen (Vorschlag)'; Formel A: das erste Teil immer ('nie nichts'), jedes weitere mit Chance = Ausbeute; Erloes x Ausbeute (Guete); Ausbeute = min + (1 - min) x Jagd / jagd_voll",
+      "_quelle": "N 10, Teile nach Bestiarium 'Zerlegen (Vorschlag)'; Formel A: das erste Teil immer ('nie nichts'), jedes weitere mit Chance = Ausbeute; Erloes x Ausbeute (Guete); Ausbeute = min + (1 - min) x Jagd / jagd_voll; Teile als Kennung des Gegenstandskatalogs (161)",
       "ausbeute_min": 0.4,
       "jagd_voll": 49,
       "teile": {
-        "Riesenratte": ["Fleisch", "Fell klein"],
-        "Wolf": ["Fleisch", "Wolfsfell", "Zähne"],
-        "Wildschwein": ["Fleisch", "Schwarte", "Hauer"],
-        "Riesen-Hundertfüßer": ["Giftdrüse", "Panzerplatten"],
-        "Riesenspinne": ["Spinnendrüse", "Spinnseide"],
-        "Riesenfledermaus": ["Fledermausflügel"],
-        "Skelett": ["Knochen"],
-        "Säureschnecke": ["Säure"]
+        "Riesenratte": ["raw_meat", "small_pelt"],
+        "Wolf": ["raw_meat", "wolf_pelt", "teeth"],
+        "Wildschwein": ["raw_meat", "hide", "boar_tusk"],
+        "Riesen-Hundertfüßer": ["venom_gland", "chitin_plates"],
+        "Riesenspinne": ["spider_gland", "spider_silk"],
+        "Riesenfledermaus": ["bat_wing"],
+        "Skelett": ["bone"],
+        "Säureschnecke": ["acid"]
       }
     },
 

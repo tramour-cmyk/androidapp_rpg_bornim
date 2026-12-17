@@ -36,9 +36,20 @@ import sys
 GRUNDWERTE = ["kraft", "gewandtheit", "zaehigkeit", "verstand", "wille", "wahrnehmung"]
 
 
+KATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gegenstaende", "gegenstaende.json")
+
+
 def lade(pfad):
     with open(pfad, encoding="utf-8") as f:
-        return json.load(f)
+        w = json.load(f)
+    wi = w.get("wirtschaft")
+    if isinstance(wi, dict) and "kennung" in wi and "preise" not in wi:
+        # 161 Schritt 1: Preise aus dem Gegenstandskatalog, je Kennung und je Simulationsname (wirtschaft.kennung)
+        with open(KATALOG, encoding="utf-8") as f:
+            preis = {g["id"]: g["preis"] for g in json.load(f)["gegenstaende"] if g.get("preis") is not None}
+        wi["preise"] = dict(preis)
+        wi["preise"].update({n: preis[k] for n, k in ohne_info(wi["kennung"]).items()})
+    return w
 
 
 def ohne_info(d):
@@ -1094,7 +1105,7 @@ def fortschritt_rast(W, herkunft, rng, regel, je_tag):
             held.nach_sieg(r["benutzt"], mon["stufe"])
             if wirt.beute(name, mon, rng) and regel != "alt" and ra["fleisch_essen"]:
                 teile = wi["zerlegen"]["teile"].get(name, [])
-                if teile and teile[0] == "Fleisch":
+                if teile and teile[0] == "raw_meat":
                     fleisch += 1
         else:
             niederlagen += 1
