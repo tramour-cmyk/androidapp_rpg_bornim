@@ -2448,7 +2448,7 @@ func _play_say(e: Dictionary) -> void:
 			figures[id].abwehr(lands, art, von, true, af != null and af.niedrig(), String(wd[1]) if wd.size() >= 2 else "", af.vorstoss_ab_ms if af != null else -1)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Abwehr, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
-		elif target == id and _missed(e) and across and e.cue != "EVADED" and _fehl_art(actor) == "Waffe" and figures[id].pariert(lands,
+		elif target == id and _missed(e) and across and e.cue != "EVADED" and _pariert_art(actor, id) and figures[id].pariert(lands,
 				(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if figures.has(actor) else Vector3.INF):
 			# (10) Parade ohne Schild (Chef 11.12., 10:56; 14.12., 07:23): sagt die Regel „Waffe“, pariert er mit der Waffe (figur.gd pariert)
 			if OS.get_environment("SCHAU_FEHL") != "":
@@ -2802,6 +2802,12 @@ func _deckung_welt(e: Dictionary) -> Vector3:
 	return ebene_welt(d["p"]) + Vector3.UP * float(d.get("hoehe", 1.0)) * 0.66
 
 
+## (10) 2b: das Ziel pariert mit der Waffe oder, als Gegner mit Schild (Chef 17.12., 11:38), blockt mit dem Schild (figur.gd pariert)
+func _pariert_art(actor: Variant, ziel: Variant) -> bool:
+	var fa := _fehl_art(actor)
+	return fa == "Waffe" or (fa == "Schild" and figures.has(ziel) and figures[ziel].fighter.monster != null)
+
+
 func _fehl_art(actor: Variant) -> String:
 	if actor == null or not figures.has(actor):
 		return ""
@@ -2895,12 +2901,13 @@ func _fx_szene2(e: Dictionary, actor: Variant, target: Variant, by: Variant, tg:
 		var at: Vector3 = to_local(schild.global_position) if schild != null and schild.visible else tf.position + Vector3.UP * hoehe * 0.55 - richt * ui._girth(tf)
 		at -= richt * 0.1     # vor dem Schild, auf der Seite des Angreifers
 		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade"), self, at, 1.8, -richt))
-	elif _missed(e) and e.cue != "EVADED" and _fehl_art(actor) == "Waffe" and not tf.parade_liste(Vector3.INF).is_empty():
+	elif _missed(e) and e.cue != "EVADED" and _pariert_art(actor, target) and not tf.parade_liste(Vector3.INF).is_empty():
 		# (10) Parade: Funken an der Waffe des Ziels (wie am Schild)
-		var wf := tf.model.find_child("Waffe", true, false) as Node3D if tf.model != null else null
+		var wf := tf.model.find_child("Schild" if _fehl_art(actor) == "Schild" else "Waffe", true, false) as Node3D if tf.model != null else null
 		var at2: Vector3 = to_local(wf.global_position) if wf != null and wf.visible else tf.position + Vector3.UP * hoehe * 0.6 - richt * ui._girth(tf)
 		at2 -= richt * 0.1
-		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass("parade_waffe"), self, at2, 1.8, -richt))
+		var anlass := "parade" if _fehl_art(actor) == "Schild" else "parade_waffe"     # (10) 2b: Gegner mit Schild wie der Held mit Schild
+		get_tree().create_timer(wann).timeout.connect(func() -> void: TrefferFx.zeige(TrefferFx.fuer_anlass(anlass), self, at2, 1.8, -richt))
 	elif _missed(e):
 		var ab: int = maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands
 		var halter := Node3D.new()
