@@ -3636,8 +3636,8 @@
   {
    "id": "spider_gland",
    "name": {
-    "de": "Giftdrüse",
-    "en": "Venom Gland"
+    "de": "Spinnendrüse",
+    "en": "Spider Gland"
    },
    "art": "rohstoff",
    "ding": {
@@ -3696,8 +3696,8 @@
    ],
    "zustand": false,
    "text": {
-    "de": "",
-    "en": ""
+    "de": "Klebrige Fäden aus einer Riesenspinne, fest wie Draht.",
+    "en": "Sticky threads from a giant spider, strong as wire."
    }
   },
   {
@@ -4044,7 +4044,7 @@
   {
    "id": "small_pelt",
    "name": {
-    "de": "Fell klein",
+    "de": "Fell, klein",
     "en": "Small Pelt"
    },
    "art": "rohstoff",
@@ -4062,13 +4062,16 @@
     }
    ],
    "zustand": false,
-   "text": null
+   "text": {
+    "de": "Ein räudiges Rattenfell. Händler geben ein paar Münzen dafür.",
+    "en": "A mangy rat pelt. Traders give a few coins for it."
+   }
   },
   {
    "id": "teeth",
    "name": {
-    "de": "Zähne",
-    "en": "Teeth"
+    "de": "Wolfszähne",
+    "en": "Wolf Teeth"
    },
    "art": "rohstoff",
    "platz": null,
@@ -4085,7 +4088,10 @@
     }
    ],
    "zustand": false,
-   "text": null
+   "text": {
+    "de": "Lange gelbe Reißzähne. Händler nehmen sie gern.",
+    "en": "Long yellow fangs. Traders take them gladly."
+   }
   },
   {
    "id": "bone",
@@ -4108,7 +4114,10 @@
     }
    ],
    "zustand": false,
-   "text": null
+   "text": {
+    "de": "Alte, brüchige Knochen eines Skeletts. Kaum etwas wert.",
+    "en": "Old, brittle bones of a skeleton. Worth very little."
+   }
   },
   {
    "id": "hide",
@@ -4131,7 +4140,10 @@
     }
    ],
    "zustand": false,
-   "text": null
+   "text": {
+    "de": "Die dicke Haut eines Wildschweins. Händler zahlen ordentlich.",
+    "en": "The thick hide of a boar. Traders pay a fair price."
+   }
   },
   {
    "id": "chitin_plates",
@@ -4154,7 +4166,10 @@
     }
    ],
    "zustand": false,
-   "text": null
+   "text": {
+    "de": "Harte Platten vom Rücken eines Hundertfüßers.",
+    "en": "Hard plates from a centipede's back."
+   }
   },
   {
    "id": "acid",
@@ -4177,7 +4192,10 @@
     }
    ],
    "zustand": false,
-   "text": null
+   "text": {
+    "de": "Ätzender Schleim einer Säureschnecke, in einer Phiole gefangen. Fass ihn nicht an.",
+    "en": "Caustic slime of an acid slug, caught in a vial. Do not touch it."
+   }
   },
   {
    "id": "venom_gland",
@@ -4200,7 +4218,52 @@
     }
    ],
    "zustand": false,
-   "text": null
+   "text": {
+    "de": "Aus einem Riesen-Hundertfüßer. Das Gift darin ist noch frisch.",
+    "en": "From a giant centipede. The venom inside is still fresh."
+   }
+  },
+  {
+   "id": "stoneskin_potion",
+   "name": {
+    "de": "Steinhaut",
+    "en": "Stoneskin"
+   },
+   "art": "trank",
+   "platz": null,
+   "stufe": 1,
+   "preis": 40,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [],
+   "zustand": false,
+   "text": {
+    "de": "Für zwei Runden wird deine Haut hart wie Stein. Treffer schaden dir weniger. Nur im Kampf.",
+    "en": "For two rounds your skin turns hard as stone. Hits hurt you less. Battle only."
+   }
+  },
+  {
+   "id": "berserker_potion",
+   "name": {
+    "de": "Berserkertrank",
+    "en": "Berserker Draught"
+   },
+   "art": "trank",
+   "platz": null,
+   "stufe": 1,
+   "preis": 40,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [],
+   "zustand": false,
+   "text": {
+    "de": "Drei Runden lang schlägst du mit der Waffe härter zu. Hilft nicht beim Zaubern. Nur im Kampf.",
+    "en": "For three rounds your weapon strikes harder. No help with spells. Battle only."
+   }
   }
  ]
 }

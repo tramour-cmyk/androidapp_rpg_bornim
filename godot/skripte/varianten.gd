@@ -718,20 +718,20 @@ const V := {
 		"v": [
 			[
 				[
-					"Die hellgrünen Kräuter auf den Blumenwiesen: lauf einfach drüber, am nächsten Tag wachsen sie nach. Bring sie mir, dazu Fledermausflügel und Giftdrüsen, dann braue ich dir Tränke für ein paar Münzen.",
-					"The light green herbs in the flower meadows: just walk over them, they grow back the next day. Bring them to me, with bat wings and venom glands, and I'll brew you potions for a few coins."
+					"Die hellgrünen Kräuter auf den Blumenwiesen: lauf einfach drüber, am nächsten Tag wachsen sie nach. Bring sie mir, dazu Fledermausflügel und Spinnendrüsen, dann braue ich dir Tränke für ein paar Münzen.",
+					"The light green herbs in the flower meadows: just walk over them, they grow back the next day. Bring them to me, with bat wings and spider glands, and I'll brew you potions for a few coins."
 				]
 			],
 			[
 				[
-					"Hast du Kräuter dabei? Die hellgrünen von den Blumenwiesen; du läufst drüber, und morgen sind sie wieder da. Fledermausflügel und Giftdrüsen nehme ich auch. Für ein paar Münzen braue ich dir Tränke daraus.",
-					"Got any herbs on you? The light green ones from the flower meadows; you walk over them, and tomorrow they're back. I'll take bat wings and venom glands too. For a few coins I'll brew you potions from them."
+					"Hast du Kräuter dabei? Die hellgrünen von den Blumenwiesen; du läufst drüber, und morgen sind sie wieder da. Fledermausflügel und Spinnendrüsen nehme ich auch. Für ein paar Münzen braue ich dir Tränke daraus.",
+					"Got any herbs on you? The light green ones from the flower meadows; you walk over them, and tomorrow they're back. I'll take bat wings and spider glands too. For a few coins I'll brew you potions from them."
 				]
 			],
 			[
 				[
-					"Pflück, was hellgrün auf den Blumenwiesen wächst; du musst nur drüberlaufen, es wächst über Nacht nach. Aus Kräutern, Fledermausflügeln und Giftdrüsen braue ich dir Tränke, für ein paar Münzen.",
-					"Pick whatever grows light green in the flower meadows; you only have to walk over it, it grows back overnight. From herbs, bat wings and venom glands I'll brew you potions, for a few coins."
+					"Pflück, was hellgrün auf den Blumenwiesen wächst; du musst nur drüberlaufen, es wächst über Nacht nach. Aus Kräutern, Fledermausflügeln und Spinnendrüsen braue ich dir Tränke, für ein paar Münzen.",
+					"Pick whatever grows light green in the flower meadows; you only have to walk over it, it grows back overnight. From herbs, bat wings and spider glands I'll brew you potions, for a few coins."
 				]
 			]
 		]

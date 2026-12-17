@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 116 Gegenstände, davon 79 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 6, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
+**Stand:** 118 Gegenstände, davon 88 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
 
 ## Nach Art
 
@@ -124,7 +124,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `cloak_thessa` | Thessas Pelzumhang (cloak) | umhang | 1 | 0 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Handlung Thessa, Auftrag Felle für den Winter (356.2) | text |
 | `dagger_borin` | Borins Hauerdolch (dagger) | haupthand | 1 | 0 | unser Netz (waffen.py, Jerry) | Handlung Borin, Auftrag Hauer für den Schmied (356.2) | text |
 
-### Tränke (6)
+### Tränke (8)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
@@ -134,12 +134,14 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `remedy` | Kräutertrank | – | 1 | 20 | – | Laden Thessa; Laden Morwen; Herstellen Morwen (2× Heilkräuter, 2 Gold) | – |
 | `stamina_potion` | Ausdauertrank | – | 1 | 25 | – | Laden Thessa; Laden Morwen | – |
 | `spark_potion` | Leuchtfunke | – | 1 | 25 | – | Laden Thessa | – |
+| `stoneskin_potion` | Steinhaut | – | 1 | 40 | – | – | – |
+| `berserker_potion` | Berserkertrank | – | 1 | 40 | – | – | – |
 
 ### Wurfgeschosse (2)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
-| `alchemist_fire` | Brandflasche | – | 1 | 30 | – | Laden Thessa; Herstellen Morwen (1× Giftdrüse, 5 Gold); Beute Goblin; Beute Goblin-Späher; Beute Kobold | – |
+| `alchemist_fire` | Brandflasche | – | 1 | 30 | – | Laden Thessa; Herstellen Morwen (1× Spinnendrüse, 5 Gold); Beute Goblin; Beute Goblin-Späher; Beute Kobold | – |
 | `holy_water` | Weihwasser | – | 1 | 25 | – | Laden Thessa; Laden Morwen; Beute Skelett; Beute Wiedergänger; Beute Grabhund | – |
 
 ### Nahrung (1)
@@ -156,16 +158,16 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `herbs` | Heilkräuter | – | 1 | 8 | – | Sammeln | – |
 | `wolf_pelt` | Wolfsfell | – | 1 | 24 | – | Beute Wolf; Beute Grimmzahn | – |
 | `boar_tusk` | Keilerhauer | – | 1 | 20 | – | Beute Wildschwein | – |
-| `spider_gland` | Giftdrüse | – | 1 | 30 | – | Beute Riesenspinne | – |
+| `spider_gland` | Spinnendrüse | – | 1 | 30 | – | Beute Riesenspinne | – |
 | `spider_silk` | Spinnseide | – | 1 | 20 | – | Beute Riesenspinne (870.6; Feuer verbrennt sie, LISTE-BESTIARIUM.md) | – |
 | `bat_wing` | Fledermausflügel | – | 1 | 16 | – | Beute Riesenfledermaus | – |
-| `small_pelt` | Fell klein | – | 1 | 8 | – | Zerlegen Riesenratte | text |
-| `teeth` | Zähne | – | 1 | 10 | – | Zerlegen Wolf | text |
-| `bone` | Knochen | – | 1 | 4 | – | Zerlegen Skelett | text |
-| `hide` | Schwarte | – | 1 | 12 | – | Zerlegen Wildschwein | text |
-| `chitin_plates` | Panzerplatten | – | 1 | 10 | – | Zerlegen Riesen-Hundertfüßer | text |
-| `acid` | Säure | – | 1 | 20 | – | Zerlegen Säureschnecke | text |
-| `venom_gland` | Giftdrüse | – | 1 | 20 | – | Zerlegen Riesen-Hundertfüßer | text |
+| `small_pelt` | Fell, klein | – | 1 | 8 | – | Zerlegen Riesenratte | – |
+| `teeth` | Wolfszähne | – | 1 | 10 | – | Zerlegen Wolf | – |
+| `bone` | Knochen | – | 1 | 4 | – | Zerlegen Skelett | – |
+| `hide` | Schwarte | – | 1 | 12 | – | Zerlegen Wildschwein | – |
+| `chitin_plates` | Panzerplatten | – | 1 | 10 | – | Zerlegen Riesen-Hundertfüßer | – |
+| `acid` | Säure | – | 1 | 20 | – | Zerlegen Säureschnecke | – |
+| `venom_gland` | Giftdrüse | – | 1 | 20 | – | Zerlegen Riesen-Hundertfüßer | – |
 
 ### Werkzeug (2)
 
@@ -201,7 +203,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 - **Krogg:** Kroggs Pranken, Rostiger Schlüssel
 - **Grak:** Graks Kriegsaxt, Graks Schlüssel, Sonnenamulett, Versiegelter Brief
 - **Grimmzahn:** Grimmzahns Fang, Großer Heiltrank, Rohes Fleisch, Wolfsfell, Nimmersatt-Beutel
-- **Riesenspinne:** Wehrmantel, Großer Heiltrank, Giftdrüse
+- **Riesenspinne:** Wehrmantel, Großer Heiltrank, Spinnendrüse
 - **Riesenratte:** Heiltrank, Rohes Fleisch
 - **Wolf:** Heiltrank, Rohes Fleisch, Wolfsfell
 - **Wildschwein:** Heiltrank, Rohes Fleisch, Keilerhauer
@@ -244,8 +246,8 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 
 ### Zerlegen
 
-- **Riesenratte:** Fell klein
-- **Wolf:** Zähne
+- **Riesenratte:** Fell, klein
+- **Wolf:** Wolfszähne
 - **Skelett:** Knochen
 - **Wildschwein:** Schwarte
 - **Riesen-Hundertfüßer:** Panzerplatten, Giftdrüse

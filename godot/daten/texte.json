@@ -398,8 +398,8 @@
       "geber_name": {"de":"Morwen","en":"Morwen"},
       "titel": {"de":"Gift gegen Gift","en":"Venom for venom"},
       "aushang": {
-        "de": "Drei Giftdrüsen von Riesenspinnen, ganz, nicht zerquetscht. Ich zahle in Gold und Tränken. Wer mich sucht, findet mich tief im Wald am Feuer. – Morwen",
-        "en": "Three venom glands from giant spiders, whole, not crushed. I pay in gold and potions. Whoever looks for me finds me deep in the woods by the fire. – Morwen"
+        "de": "Drei Spinnendrüsen von Riesenspinnen, ganz, nicht zerquetscht. Ich zahle in Gold und Tränken. Wer mich sucht, findet mich tief im Wald am Feuer. – Morwen",
+        "en": "Three spider glands from giant spiders, whole, not crushed. I pay in gold and potions. Whoever looks for me finds me deep in the woods by the fire. – Morwen"
       },
       "lohn": {"de":"50 Gold, zwei Kräutertränke","en":"50 gold, two herbal remedies"},
       "ding": "spider_gland",
@@ -407,8 +407,8 @@
       "gold": 50,
       "gaben": [{"ding":"remedy","anzahl":2}],
       "bringen": {
-        "de": "Deine Giftdrüsen, Morwen. Drei Stück, ganz.",
-        "en": "Your venom glands, Morwen. Three, whole."
+        "de": "Deine Spinnendrüsen, Morwen. Drei Stück, ganz.",
+        "en": "Your spider glands, Morwen. Three, whole."
       },
       "dank": {
         "de": "Drei, und keine geplatzt. Du hast ruhige Hände. Hier – und trink nicht alles auf einmal.",
