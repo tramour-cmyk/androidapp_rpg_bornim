@@ -10,6 +10,74 @@ const Probe = preload("res://kampf/probe.gd")
 const Signatur = preload("res://kampf/signatur.gd")
 
 
+const Figur = preload("res://kampf/figur.gd")
+
+
+## MESS=1 (Offenbach 17.12., Fehleranalyse): alles, was an einem Knochen hängt und kein Schild/Bogen ist, als Strecke [a, b, r] im Raum
+## (auch Stab und „waffe-im-modell“, die klingen_kapseln auslässt); schild=true: nur Schilde
+static func waffen(fg: Node, schild := false) -> Array:
+	var out: Array = []
+	var sk: Variant = fg._find(fg.model, "Skeleton3D") if fg.model else null
+	if sk == null:
+		return out
+	for at: Variant in fg.find_children("*", "BoneAttachment3D", true, false):
+		var was := String(at.get_meta("was", ""))
+		if was.contains("bow"):
+			continue
+		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
+			var nm := String(mm.name)     # Skelett: Schwert, Speer, Schild hängen ohne Marke an der Hand (kaufskelett.py)
+			if was == "" and not (nm.begins_with("SM_Sword") or nm.begins_with("SPEER") or nm.begins_with("SM_Shield")):
+				continue
+			if (was.contains("shield") or nm.begins_with("SM_Shield")) != schild:
+				continue
+			if not mm.is_visible_in_tree():
+				continue
+			var k: Variant = Figur._strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY, schild)
+			if schild:
+				out.append_array(k)
+			else:
+				out.append(k)
+	# Skelett: Schwert, Speer, Schild sind gehäutete Teile des Modells (kaufskelett.py), starr an einem Knochen: der Knochen mit dem
+	# größten Gewicht, Lage über seine Bindung
+	for mm: Variant in fg.model.find_children("*", "MeshInstance3D", true, false):
+		var nm := String(mm.name)
+		if not (nm.begins_with("SM_Sword") or nm.begins_with("SPEER") or nm.begins_with("SM_Shield")) or nm.begins_with("SM_Shield") != schild:
+			continue
+		if mm.skin == null or not mm.is_visible_in_tree():
+			continue
+		var ar: Array = mm.mesh.surface_get_arrays(0)
+		var bo: PackedInt32Array = ar[Mesh.ARRAY_BONES]
+		var we: PackedFloat32Array = ar[Mesh.ARRAY_WEIGHTS]
+		var zahl := {}
+		for i in bo.size():
+			if we[i] > 0.5:
+				zahl[bo[i]] = int(zahl.get(bo[i], 0)) + 1
+		var bind := -1
+		for b: Variant in zahl:
+			if bind < 0 or zahl[b] > zahl[bind]:
+				bind = b
+		if bind < 0:
+			continue
+		var bi: int = mm.skin.get_bind_bone(bind)
+		if bi < 0:
+			bi = sk.find_bone(mm.skin.get_bind_name(bind))
+		var k2: Variant = Figur._strecke(sk, [bi, mm.skin.get_bind_pose(bind), mm.get_aabb()], Transform3D.IDENTITY, schild)
+		if schild:
+			out.append_array(k2)
+		else:
+			out.append(k2)
+	return out
+
+
+static func luecke(a: Array, b: Array) -> float:
+	var l := INF
+	for w in a:
+		for c in b:
+			var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
+			l = minf(l, pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2]))
+	return l
+
+
 func _initialize() -> void:
 	_lauf.call_deferred()
 
@@ -73,6 +141,8 @@ func _lauf() -> void:
 	var spiegel := []     # jede Meldung in der Reihenfolge, in der kampfort.gd sie als Schlag (beat) anstellt
 	var gezeigt := [0]
 	var seite := [0.0]
+	var mess := [""]
+	var mw: Array = ["", []]
 	var paar_alt := [""]
 	m.listener = func(e: Dictionary) -> void:
 		spiegel.append(e)     # die Regel läuft in einem eigenen Faden und rechnet voraus: Kamera und Zeile erst, wenn das Bild den Schlag spielt
@@ -102,6 +172,39 @@ func _lauf() -> void:
 					aus = "?"
 				print("FILM10 %.2f %s -> %s: %s | %s" % [n / 30.0, a, t, aus, str(e.get("text", ""))])
 				zeile.text = "Kampfbericht: " + str(e.get("text", ""))
+				if mess[0] != "":
+					print(mess[0])
+				mess[0] = ""
+				mw[0] = "%.2f %s -> %s: %s" % [n / 30.0, a, t, aus]
+				mw[1] = [INF, 0.0, INF, 0.0, INF, 0.0]
+		if OS.get_environment("ALLE") != "" and kf.figures.has("hero"):     # je Bild: was jede Figur spielt und wie nah ihre Waffe dem Helden kommt
+			var hf: Variant = kf.figures["hero"]
+			var zl := "ALLE %.2f hero %s" % [n / 30.0, hf.anim.current_animation if hf.anim else ""]
+			for id: Variant in kf.figures:
+				if id == "hero":
+					continue
+				var g: Variant = kf.figures[id]
+				var ap: Dictionary = m.arena_punkte
+				var ed := (ap.get(String(id), Vector2.INF) as Vector2).distance_to(ap.get("hero", Vector2.ZERO)) if ap.has(String(id)) else INF
+				zl += " | %s %s %.2f m (Ebene %.2f): seine Waffe->Held %.2f Schild %.2f; Heldwaffe->ihn %.2f seine Waffe %.2f" % [id, g.anim.current_animation if g.anim else "", Vector2(g.global_position.x - hf.global_position.x, g.global_position.z - hf.global_position.z).length(), ed, luecke(waffen(g), hf.koerper()), luecke(waffen(g), waffen(hf, true)), luecke(waffen(hf), g.koerper()), luecke(waffen(hf), waffen(g))]
+			print(zl)
+		if OS.get_environment("MESS") != "" and mw[0] != "" and kf.figures.has(paar[0]) and kf.figures.has(paar[1]):
+			var fa: Variant = kf.figures[paar[0]]
+			var ft: Variant = kf.figures[paar[1]]
+			var wa := waffen(fa)
+			var r: Array = mw[1]
+			var ls := [luecke(wa, ft.koerper()), luecke(wa, waffen(ft)), luecke(wa, waffen(ft, true))]
+			if n / 30.0 - float(mw[0].split(" ")[0]) > float(OS.get_environment("FENSTER") if OS.get_environment("FENSTER") != "" else "2.5"):
+				ls = [INF, INF, INF]     # nur der Schlag selbst: ab Beginn des Schlags im Bild höchstens FENSTER s
+			else:
+				var dd := Vector2(fa.global_position.x - ft.global_position.x, fa.global_position.z - ft.global_position.z).length()
+				var kk: Array = fa.klingen_kapseln() + fa.stab_kapseln()
+				print("SERIE %.2f %s | %.2f %.2f %.2f | Abstand %.2f | eigene Kapsel %.2f | %s" % [n / 30.0, paar[0] + ">" + paar[1], ls[0], ls[1], ls[2], dd, luecke(kk, ft.koerper()) if not kk.is_empty() else INF, fa.anim.current_animation if fa.anim else ""])
+			for i in 3:
+				if ls[i] < r[i * 2]:
+					r[i * 2] = ls[i]
+					r[i * 2 + 1] = n / 30.0
+			mess[0] = "MESS10 %s | Waffe %d Strecken | Körper %.2f m bei %.2f s | Waffe %.2f m bei %.2f s | Schild %.2f m bei %.2f s" % [mw[0], wa.size(), r[0], r[1], r[2], r[3], r[4], r[5]]
 		if kf.figures.has(paar[0]) and kf.figures.has(paar[1]):     # seitlich auf die Linie Angreifer–Ziel, Hüfthöhe
 			var hg: Vector3 = kf.figures[paar[0]].global_position
 			var tg: Vector3 = kf.figures[paar[1]].global_position
@@ -133,5 +236,7 @@ func _lauf() -> void:
 		if kf.busy or kf.playing or not kf.beats.is_empty():
 			continue
 		kf.go_on()
+	if mess[0] != "":
+		print(mess[0])
 	print("FILM10 fertig nach %.1f s" % (n / 30.0))
 	quit(0)
