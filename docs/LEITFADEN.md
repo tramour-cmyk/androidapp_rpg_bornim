@@ -21,7 +21,7 @@ Die eine Stelle für Entscheidungsrechte und Arbeitsweise, für Sokrates und jed
 | **Chef allein** | Geld (kaufen tut nur der Chef, `profile/Fremde Inhalte.md`), Spielgefühl (auch Kampftempo, 19:22), Klang anhören und wählen, echte Richtungsfragen, große Schritte nach `main` |
 | **Chef und Sokrates gemeinsam** | Story und roter Faden; den Storyplan entwickeln beide zusammen |
 | **Sokrates** | Aussehen nach den Leitlinien (Leitbild, Stil, Abnahme), Kleinkram nach `main` bei grünem Test (dazu Doku mit `[skip ci]`), Lizenzfragen ohne Neukauf, Threads starten, Modelle, Reihenfolge. Jede eigene Entscheidung kommt in `/mnt/project-files/sokrates/entscheidungen.md` |
-| **Threads** | den eigenen Zweig bauen, testen, belegen; Kleinigkeiten im Auftrag selbst; Projektplan-Nachträge als reine Doku direkt auf `main` mit `[skip ci]`; das Kaufrepo selbst mit `add_repo` anhängen (`CLAUDE.md` 7) |
+| **Threads** | den eigenen Zweig bauen, testen, belegen; Kleinigkeiten im Auftrag selbst; Projektplan-Nachträge als reine Doku direkt auf `main` mit `[skip ci]`; das Kaufrepo selbst mit `add_repo` anhängen (`CLAUDE.md` 7); **ins Kaufrepo legt kein Thread etwas ohne Wort des Chefs**, auch keine Probe und keinen Anhang (Chef 17.12., 14:23 „189 ja.“; Anlass: Anhang Outfits V3 vom 15.12. änderte still den Bau, Thread Vechta) |
 
 - Sokrates fragt den Chef nur bei dem, was dem Chef allein gehört, und dann gebündelt (morgens 8 Uhr und abends). Threads für Arbeit, die der Chef schon entschieden hat oder die klar im Ziel liegt, startet Sokrates ohne Frage (Chef 09.12., 18:59 und 19:11).
 - Zustimmung mit Fingerspitzengefühl lesen: „Ja“ zu einem Namen mit genau einer offenen Frage gilt; ein bloßes „Ja“ bei mehreren offenen Fragen wird nachgefragt (Chef 09.12., 17:54).

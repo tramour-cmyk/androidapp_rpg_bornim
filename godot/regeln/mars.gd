@@ -332,6 +332,7 @@ class Fighter:
 	var naechster := 0.0
 	var abstand := false
 	var schildwall := false
+	var gegner_schild := false     # (10) 2b (Chef 17.12., 11:38): der Gegner trägt einen Schild und blockt damit (figur.gd setzt es nach dem Kit)
 	var gegriffen_von := ""
 	var geschlagen := false
 	## 870.5 Gegenwirkungen: rasend (Wildschwein nach Feuer), steht nicht wieder auf (Zombie nach Feuer oder Licht), hat sich geteilt
@@ -2991,7 +2992,7 @@ func _say(text: String, actor = null, target = null, damage := 0, roll = null, a
 		e["item"] = trank_jetzt
 	# 438a, F10 (Chef 13.12., 12:20: kein „daneben“): ein Fehlwurf gegen einen Helden nennt seinen Ausgang (fehl_art): Ausweichen,
 	# wenn er auch ohne Abwehr verfehlt hätte, sonst Schild oder Waffe nach dem besten Wert der Regel (abwehr_name)
-	if ist_angriff(roll) and casting == null and target != null and abwehr_name(String(target)) != "":
+	if ist_angriff(roll) and casting == null and target != null and (abwehr_name(String(target)) != "" or gegner_pariert(String(target))):     # (10) 2b: auch bewaffnete Gegner
 		var fa2 := fehl_art(String(target), roll, cue)
 		if fa2 != "":
 			e["fehl"] = fa2
@@ -3061,7 +3062,14 @@ func fehl_art(id: String, roll: Variant, cue := "") -> String:
 	if not (roll is Array) or (roll as Array).size() <= 4 or String(roll[0]) != "BRS" or bool(roll[4]):
 		return ""
 	var an := abwehr_name(id)
-	if an == "" or cue == "EVADED":
+	if cue == "EVADED":
+		return "Ausweichen"
+	if gegner_pariert(id):     # (10) 2b: bewaffnete Gegner parieren den knappen Teil des Fehlbereichs (Anteil aus werte.json)
+		var ug := (float(roll[1]) - float(roll[3]) - 1.0) / maxf(1.0, 100.0 - float(roll[3]))
+		if ug >= float(BrsKampf.w()["kampf"].get("parade_anteil_gegner", 0.0)):
+			return "Ausweichen"
+		return "Schild" if find(id).gegner_schild else "Waffe"     # Chef 17.12., 11:38: wer einen Schild hat, wehrt mit dem Schild ab
+	if an == "":
 		return "Ausweichen"
 	var ft2: Variant = find(id)
 	var wt2: Variant = ft2.weapon()
@@ -3096,6 +3104,16 @@ func treffer_zeile(f: Fighter, t: Fighter, n: int) -> String:
 	if BrsKampf.Brs.letzter_streif and n > 0:
 		return fmt(wolf(f, "MSG279_WOLFSTREIF", "MSG279_STREIF"), lang, [f.name(lang), t.name(lang), n])
 	return fmt(wolf(f, "MSG279_WOLFHITS", "MSG72_HITS"), lang, [f.name(lang), t.name(lang), n])
+
+
+## (10) 2b (Chef 15.12., 13:48; 17.12., 10:21 „für die Parade brauche ich natürlich die Waffen“): ob der Gegner [id] mit einer
+## Nahkampfwaffe pariert (werte.json kampf „parade_gegner“, nach der Art, nicht dem Körper: Schamane und Späher tragen den Goblinkörper)
+func gegner_pariert(id: String) -> bool:
+	var t: Variant = find(id)
+	if t == null or t.monster == null:
+		return false
+	var arten: Array = BrsKampf.w()["kampf"].get("parade_gegner", [])
+	return art_of(t.monster) in arten
 
 
 func abwehr_name(id: String) -> String:
