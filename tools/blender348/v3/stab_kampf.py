@@ -43,6 +43,27 @@ for name, out in dateien.items():
         x.name = name; x.use_fake_user = True
     if arm is None: arm = q
     else: bpy.data.objects.remove(q)
+# Schnitt (stab.json „schnitt“): Bilder heraus, in denen das Stabende im Boden steckt; die späteren rücken nach vorn
+REGEL = json.load(open(os.path.join(HIER, '..', '..', '..', 'godot', 'regeln', 'stab.json')))
+for name, (von, bis) in REGEL.get('schnitt', {}).items():
+    a = bpy.data.actions.get(name)
+    if a is None: raise SystemExit('Schnitt: Bewegung fehlt ' + name)
+    f0 = a.frame_range[0]; n = bis - von + 1
+    kurven = [fc for fc in getattr(a, 'fcurves', [])]
+    if not kurven:     # Blender 5: Kurven in Ebenen und Streifen
+        for ly in a.layers:
+            for st in ly.strips:
+                for cb in st.channelbags: kurven += list(cb.fcurves)
+    f0 = min(fc.keyframe_points[0].co.x for fc in kurven if len(fc.keyframe_points)) - 1     # Schlüssel x ist Bild x im Spiel (gemessen 17.12.)
+    for fc in kurven:
+        weg = [i for i, k in enumerate(fc.keyframe_points) if f0 + von - 0.01 <= k.co.x <= f0 + bis + 0.01]
+        for i in reversed(weg): fc.keyframe_points.remove(fc.keyframe_points[i])
+        for k in fc.keyframe_points:
+            if k.co.x > f0 + bis:
+                k.co.x -= n; k.handle_left.x -= n; k.handle_right.x -= n
+        fc.update()
+    a.frame_range = (a.frame_range[0], a.frame_range[1] - n)
+    print('STAB Schnitt', name, von, bis, 'Kurven', len(kurven), 'erster Schlüssel', f0, 'Ende', a.frame_range[1])
 if arm.animation_data: arm.animation_data.action = None
 for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
 bpy.ops.object.select_all(action='DESELECT'); arm.select_set(True)

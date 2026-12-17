@@ -8,3 +8,7 @@ Film /mnt/project-files/paderborn/stabschlag-film.mp4 (9,8 s, 0,6-fach langsam):
 
 Gerechnet: Die Ebene kennt beide Schläge (Form held:WIZARD:quarterstaff neu gemessen); gegen den Hundertfüßer kein Loch mehr in allen gemessenen Lagen; Probekampf gewonnen.
 Offen: Beim Sprung geht das Stabende 0,22 m in den Boden. Zweig claude/project-thread-2rj593, nicht auf main.
+
+## 17.12., Nachtrag: Sprungschlag gekürzt (Sokrates 09:42 nach Tagesplan des Chefs)
+
+Film /mnt/project-files/paderborn/stabsprung-gekuerzt.mp4 (5 s, halbe Geschwindigkeit): nur Stab_sprung. Fünf Bilder (45–49) sind herausgeschnitten, in denen das Stabende im Boden steckte. Jetzt geht es höchstens 0,06 m in den Boden (vorher 0,22 m). Nachgemessen über alle 528 Lagen: Der Hundertfüßer tritt in kein neues Loch; neu sind nur drei kleine Lücken direkt an seinem Umriss (0,9–1,05 m), dort steht er nie. Zweig claude/project-thread-2rj593, nicht auf main.

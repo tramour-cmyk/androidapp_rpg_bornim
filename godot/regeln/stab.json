@@ -4,8 +4,10 @@
  "klinge": [0.179, 0.9822, 0.0565],
  "_mitte_m": "Mitte unseres Stabs (1,70 m, in der Mitte gemessen, halt.json) so weit vor dem Griff: der Stab reicht dann 0,30 m hinter und 1,40 m vor die Hand wie das Schwert des Satzes (0,29 und 1,39 m)",
  "mitte_m": 0.55,
- "_kontakt": "s ab Beginn, in dem das vordere Ende des Schwerts am tiefsten ist (Stab_vor 0,11 m über, Stab_sprung 0,11 m unter dem Boden)",
- "kontakt": {"Stab_vor": 0.9, "Stab_sprung": 1.5},
+ "_kontakt": "s ab Beginn, in dem das vordere Ende des Schwerts am tiefsten ist (Stab_vor 0,11 m über dem Boden; Stab_sprung nach dem Schnitt Bild 44)",
+ "kontakt": {"Stab_vor": 0.9, "Stab_sprung": 1.47},
+ "_schnitt": "Bilder (30 je s, ab Beginn der Bewegung), die stab_kampf.py herausschneidet, damit das Stabende nicht tief in den Boden geht: Stab_sprung Bild 45 bis 49 (Messung 17.12. mit _hieb_bahn, Unterkante des Stabs: vorher bis 0,22 m unter dem Boden, jetzt Bild 44 0,06 m darunter, Bild 43 und das nächste 0,07 und 0,08 m darüber). Schnitt ab Bild 44 ließ Löcher gegen den Hundertfüßer von der Seite, in die er tritt (zz_zu_nah); Sokrates 17.12., 09:42 nach Tagesplan des Chefs",
+ "schnitt": {"Stab_sprung": [45, 49]},
  "_wechsel": "Chef 08:15 „beides genau als Abwechslung“: wer einen Stab führt, schlägt nur diese, der Reihe nach, soweit die Ebene sie als reichend nennt",
  "wechsel": ["Stab_vor", "Stab_sprung"]
 }
