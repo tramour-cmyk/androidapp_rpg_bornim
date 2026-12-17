@@ -1,3 +1,6 @@
 # 173 · Stab gegen Hundertfüßer: Sword_Heavy_D, so wie es heute aussähe · Paderborn · 16.12., 22:53
 
 Film (Zeitlupe 0,35): Kleriker mit Stab, Hundertfüßer auf 1,27 m, erst von vorn, dann von der Seite. Der Schlag Sword_Heavy_D (UAL2) ist nur für den Film eingesetzt, nicht eingebaut. Zu sehen: Der Stab trifft den Kopf, die Spitze steckt aber 0,23 m im Boden (Messung beim Aufschlag, 0,61 s). Messungen aller Stab-Bewegungen: /mnt/project-files/paderborn/bericht.md. Zweig claude/project-thread-2rj593.
+
+## 17.12.: Echter Stabschlag gesucht (Chef 08:03 „Den Stock führt man nach vorne und schlägt damit mit der langen Seite auf den Boden“)
+Film Heavy_D verworfen. Bild /mnt/project-files/paderborn/stabschlag-kandidaten.png: vier Schläge aus dem gekauften Zweihand-Paket (Protofactor, ANIMSET.2.HANDED.MELEE.WEAPON), am Originalmodell im Aufschlagbild, Schwert als 1,68-m-Stab gezeichnet, roter Kasten = Höhe des Hundertfüßers (0,35 m). Alle vier führen den Stab beidhändig nach vorn, der lange Schaft liegt flach (12–25°) auf dem Ziel 1,4–2,3 m vor dem Becken. Die 14 Zauber (Wizard-Paket) setzen den Stab nur senkrecht neben den Füßen auf, kein Schlag. Nichts eingebaut; Übertragung auf den Helden braucht Blender (anderes Skelett).
