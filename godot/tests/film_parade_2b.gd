@@ -49,13 +49,21 @@ func _lauf() -> void:
 		f.hp = 999
 	if OS.get_environment("TREFFER") != "":
 		var h: Variant = m.find("hero")
-		h.b.fert[OS.get_environment("WAFFE") if OS.get_environment("WAFFE") != "" else "Einhänder"] = float(OS.get_environment("TREFFER"))
+		for k: String in h.b.fert:
+			if k not in ["Ausweichen", "Schild"]:
+				h.b.fert[k] = float(OS.get_environment("TREFFER"))
+		print("FILM2B fert ", h.b.fert)
 	var sek := float(OS.get_environment("SEKUNDEN")) if OS.get_environment("SEKUNDEN") != "" else 30.0
 	var n := 0
 	var alt: Callable = m.listener
 	var uhr := [0]
+	var ziel := [""]
+	var cam := [Camera3D.new()]
+	cam[0].fov = 45.0
+	kf.add_child(cam[0])
 	m.listener = func(e: Dictionary) -> void:
 		if str(e.get("actor", "")) == "hero" and e.has("roll") and e.get("roll") is Array:
+			ziel[0] = str(e.get("target", ""))     # die Regel läuft in einem eigenen Faden: Kamera erst im Hauptfaden
 			print("FILM2B %.1f s hero -> %s: %s %s" % [uhr[0] / 30.0, e.get("target", ""), e.get("fehl", "Treffer" if e.get("roll")[4] else "?"), e.get("damage", "")])
 		if alt.is_valid():
 			alt.call(e)
@@ -63,6 +71,17 @@ func _lauf() -> void:
 		await process_frame
 		n += 1
 		uhr[0] = n
+		if OS.get_environment("SEITE") != "" and kf.figures.has(ziel[0]):     # seitlich auf die Linie Held–Ziel, Hüfthöhe
+			var hg: Vector3 = kf.figures["hero"].global_position
+			var tg: Vector3 = kf.figures[ziel[0]].global_position
+			var dl := tg - hg
+			dl.y = 0.0
+			var quer := Vector3(-dl.z, 0.0, dl.x).normalized() * float(OS.get_environment("SEITE"))
+			var mitte := tg - dl.normalized() * 0.7     # der Schlag kommt am Ziel an: Mitte zwischen Ziel und dem Platz, an den der Held tritt
+			cam[0].global_position = mitte + quer * float(OS.get_environment("ABST") if OS.get_environment("ABST") != "" else "3.5") + Vector3.UP * float(OS.get_environment("KH") if OS.get_environment("KH") != "" else "1.0")
+			cam[0].look_at(mitte + Vector3.UP * float(OS.get_environment("BH") if OS.get_environment("BH") != "" else "0.9"))
+			cam[0].make_current()
+			kf.ui.visible = false     # die Oberfläche deckt sonst die untere Hälfte, in der die Figuren stehen
 		if m.outcome != "ONGOING":
 			break
 		if kf.busy or kf.playing or not kf.beats.is_empty():
