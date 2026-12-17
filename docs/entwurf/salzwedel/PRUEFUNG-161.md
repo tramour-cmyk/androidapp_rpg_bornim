@@ -37,3 +37,21 @@ Verworfen: P1 „Umzug tools/→godot/daten fehlt“: kein Umzug nötig, tools/ 
 24. Fehlende Leser: figurenbilder.sh:27, katalog_kampf_2188.gd, draufsicht_2188.py, gegenstaende.py:62 (Spalten), Tests reparatur_35/knopf_bild_842/pim_verband_842 (SHOP_STOCK), absichten.grund_je_art, Brs.begleiter. → Je Schritt genannt.
 25. Tabellen oben widersprachen Fassung 2 (grundformen löschen, einfrieren), Zeilen WISSEN_GEGEN/RUHE_LAUT/TIERLAUT falsch. → Berichtigt.
 26. Vermutung: Bau-Cache auf Katalog = lange Neubauten bei jedem Text. → leute.json bleibt Bauquelle.
+
+## Dritte Prüfung (Fassung 4 mit Stab, 17.12., 10:4x): P5 offene Frage, P6 Ablauf; in Fassung 5 eingearbeitet
+27. Mess-/Regeldateien je Waffe (stab.json neu, halt.json, klinge.json, schuss_held.json) ohne Ort. → bleiben eigene Dateien, Schlüssel = Gegenstand-Kennung, Abgleich in Schritt 1.
+28. arena-Schlüssel sind Paare Figur:Waffe (Stab änderte form_je_art „held:WIZARD:quarterstaff“). → Schlüssel `<figur>:<klasse>:<gegenstand>`, Held/Söldner in 6.
+29. figur.gd STAFFS doppelt zu Tragart. → 4b.
+30. kerbe.gd, brs_kampf.gd fehlten in der Kampfdatei-Liste. → ergänzt.
+31. HERO_R/doppelte Maße ohne Schritt. → 5.
+32. Nach Chefworten veraltete Sätze (Drüse klären, 2b nach Chefwort, „Chef entscheidet“). → berichtigt; 7 statt 9.
+33. Zeilen RUHE_LAUT 1692, Herumtreiber 5301. → Konstantennamen gelten.
+34. Feldliste gepflegt/abgeleitet fehlte. → in Schritt 0 festgeschrieben (Plan).
+35. Handquelle ist schon heute tools/figuren/figuren.json; Schritt 0 ändert keine Daten. → so beschrieben.
+36. `figuren.py --pruefen` belegt (LISTE-FIGUREN.md). → Prüfer-Zusammenlegung als eigene Option, erst Schritt 7.
+37. Commit-Haken würde mit katalog() Kampf-Commits blockieren. → Haken ruft nur den Prüfteil (Schritt 7); in Schritt 0 unverändert.
+38. figurenbilder.sh braucht keine Änderung. → gestrichen.
+39. Testliste Schritt 0 falsch (katalog_test gehört zu 1; katalog_kampf_2188 fehlte). → berichtigt.
+40. Abzug machbar (Godot 4.7.2 headless, gleiche Prüfsumme in zwei Läufen); Begleiter nur echte Paare, Läden als {Person: Waren}, figuren.json sortiert. → so gebaut.
+41. WAFFE_GRUPPE ist const (nicht befüllbar), mars.gd liest kampftraenke aus werte.json. → static var; Wirkung bleibt Regel.
+42. 2a/2b widersprach 177; „Kampf fertig“ ohne Kriterium; Sperrklinke veraltet. → ein Schritt 2; Kampf fertig = Chefwort; --stand in Schritt 0.

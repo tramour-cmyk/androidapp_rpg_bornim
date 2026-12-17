@@ -17,10 +17,10 @@ Heute liest `Katalog` nur Preis, Stufe, Last, Zustand (Leser in brs_held, tragkr
 | `held.json` grundformen (Flags, preis/ab_stufe) | Regelflags | alle Felder samt `grundform_reihe` in den Katalog (siehe Schritt 1); `BrsHeld.daten().grundformen` bleibt bis 4b als Hülle, aus dem Katalog befüllt (aufruf.gd:177 liest sie) |
 | `brs_held.gd:498` WAFFE_GRUPPE (Code) | Waffengruppe | Feld `gruppe` je Waffe; WAFFE_GRUPPE bleibt bis 4b als Hülle aus dem Katalog (kampfort.gd:2923 liest sie) |
 | `geschichte.gd:61–63` SHOP_STOCK, OSRIC_STOCK, HERBALIST_STOCK | Ladenbestand | aus Katalog `bezug` (gleicher Inhalt, Ökonom geprüft); vorher figuren.py:467 und Tests reparatur_35, knopf_bild_842, pim_verband_842 auf `bezug` umstellen, dann Konstanten löschen |
-| `spiel.gd:735` KAMPF_TASCHE + `werte.json` kampftasche | Kampftasche | Feld `kampftasche` je Ding; Regelteil (Wirkung für alle) bleibt in werte.json |
+| `spiel.gd:735` KAMPF_TASCHE + `werte.json` kampftasche | Kampftasche | Feld `kampftasche` je Ding (Name, Preis, Stufe im Katalog); Wirkung der Kampftränke bleibt Regel in werte.json (mars.gd liest sie dort) |
 | `werte.json` tragkraft.last_art | Last | Feld `last` je Ding (Regel Tragkraft bleibt) |
 | `tragen.gd:14,16`, `ladenschirm.gd:565` | Tragart, Wirkungstext | Felder je Ding |
-| `werte.json` wirtschaft.preise, zerlegen.teile (deutsche Namen) | Preise Simulation, Tierteile | Kennungen statt Namen; `sim444/sim.py` liest Preise aus dem Katalog; „Spinnendrüse“/„Giftdrüse“ dabei klären |
+| `werte.json` wirtschaft.preise, zerlegen.teile (deutsche Namen) | Preise Simulation, Tierteile | Kennungen statt Namen; `sim444/sim.py` liest Preise aus dem Katalog; `spider_gland` heißt „Spinnendrüse“ (176 entschieden), 7 neue Kennungen (venom_gland, small_pelt, teeth, bone, hide, chitin_plates, acid) |
 
 ### B. Figuren (`figuren.json`, Leser `FigurenKatalog`)
 Heute erzeugt `tools/figuren.py --katalog` die Datei im Bau aus den alten Stellen; das Spiel liest nur Name, Gruppe, Hintergrund, Gebiet (Bestiarium). Umstellung schrittweise (Schritt 0): Handquelle `tools/figuren/figuren.json`; der Bau erzeugt die Spieldatei weiter aus Handquelle plus noch nicht umgezogenen alten Quellen; je Schritt wechseln Felder von „erzeugt“ zu „gepflegt“; reines Kopieren erst in Schritt 7.
@@ -43,33 +43,50 @@ Heute erzeugt `tools/figuren.py --katalog` die Datei im Bau aus den alten Stelle
 
 Simulation (`tools/sim444/sim.py`) und Tests lesen dieselben Kataloge, sonst läuft die Rechnung wieder auseinander.
 
-## Reihenfolge (Fassung 4, 17.12.; Funde in PRUEFUNG-161.md)
+## Reihenfolge (Fassung 5, 17.12., 10:5x; Funde in PRUEFUNG-161.md 1–42)
 Für jeden Schritt gilt:
-- Vorher/nachher-Abzug der Werte als JSON (Tabellen.lade, Brs.monster, Brs.begleiter je Kennung, Läden, Felder, die das Bestiarium liest) muss gleich sein; dazu Kerntest und spielstand_test.
-- Prüfer und Erzeuger (`figuren.py`, `figurenpruefung.py`, `gegenstaende.py`, commit-pruefung.py) und betroffene Tests im selben Commit mitziehen, sonst wird Bau oder Commit-Haken rot.
+- Abzug vorher/nachher gleich (`tools/abzug_161.py`, Schritt 0), dazu `figurenkatalog_442`, `katalog_kampf_2188`, `spielstand_test` grün. Der Abzug ist Werkzeug am Rechner, kein neuer Test im Bau (Chef 14.12., 17:19).
+- Erzeuger und Prüfer (`figuren.py`, `figurenpruefung.py`, `gegenstaende.py`, `commit-pruefung.py`) und betroffene Tests im selben Commit mitziehen.
 - Kennungen bleiben unverändert (Spielstand speichert sie).
-- Kampfdateien = `godot/kampf/*` (figur.gd, kampfort.gd, aufruf.gd …), `godot/regeln/ebene.gd`, `arena.gd`, `mars.gd`, werte.json arena/kerbe: vor „Kampf fertig“ nicht anfassen, außer Lesepfad bleibt gleich.
+- Kampfdateien = `godot/kampf/*`, `godot/regeln/ebene.gd`, `arena.gd`, `mars.gd`, `kerbe.gd`, `brs_kampf.gd`, `stab.json`, `klinge.json`, `halt.json`, werte.json `arena`/`kerbe`: vor „Kampf fertig“ nur lesen, Lesepfade bleiben gleich. „Kampf fertig“ stellt der Chef fest. Neue Kampffelder (z. B. Gegnerparaden) kommen erst danach dran.
+- Mess- und Regeldateien je Waffe (`stab.json`, `halt.json`, `klinge.json`, `schuss_held.json`) bleiben eigene Dateien; ihr Schlüssel ist die Gegenstand-Kennung, der Prüfer gleicht sie in Schritt 1 gegen den Katalog ab.
 
-0. **Grundlage.** Abzugswerkzeug bauen (Godot headless) und Vorher-Abzug ziehen. Handquelle `tools/figuren/figuren.json` wird die Figurenquelle; der Bau erzeugt die Spieldatei weiter daraus plus alten Quellen (kein Einfrieren auf einmal, sonst fehlen dem Bestiarium schwaeche/staerke/gebiete/rolle). `tools/figurenbilder.sh:27` mitziehen. `figuren.py` und `figurenpruefung.py` zu einem Prüfer zusammenlegen.
-1. **Gegenstände** (Tabelle A, dazu kampftraenke, wirtschaft.ausruestung, welt.heilung, einzelstuecke, rezepte; held.json grundformen mit allen Feldern und `grundform_reihe`). Vorher fehlende Tierteile anlegen, Preise klären (Chef), `gegenstaende.py` neue Spalten erlauben. WAFFE_GRUPPE und `daten().grundformen` bleiben bis 4b als Hülle aus dem Katalog; `mars.gd` liest kampftraenke weiter auf demselben Weg. Werkzeuge mit grundformen/Preisen mitziehen (tools/sim444/*, `tools/draufsicht_2188.py`).
-2a. **Beute im Spiel**: Feld `beute` im Figurenkatalog (Kennungen), Spiel liest dort, Simulation bleibt alt. Abzug gleich.
-2b. **Beute in der Simulation**: erst nach Chefwort zum Beute-Widerspruch; gewollte Wertänderung, neuer Ausgleich.
+0. **Grundlage, ändert keine Daten.** `figurenpruefung.py --stand` (7 behobene Befunde austragen). Abzugswerkzeug `tools/abzug_161.py` + `godot/tests/abzug_161.gd`: baut einen Commit in einem eigenen Arbeitsbaum wie der Bau (werte.json, `figuren.py --katalog`, gegenstaende.json), zieht per Godot headless Tabellen.lade, Brs.monster je Kennung, Brs.begleiter nur echte Paare, Läden, dazu `figuren.json` sortiert, vergleicht zwei Commits. Feldliste unten festgeschrieben. `figurenbilder.sh` bleibt unverändert.
+1. **Gegenstände** (Tabelle A, dazu wirtschaft.ausruestung, welt.heilung, einzelstuecke, rezepte; held.json grundformen mit allen Feldern und `grundform_reihe`). 7 neue Tierteil-Kennungen, `spider_gland` umbenennen. `WAFFE_GRUPPE` wird `static var` aus dem Katalog (kampfort.gd liest weiter dort), `daten().grundformen` bleibt als Hülle bis 4b. Läden: Abzug und `figuren.py` vorher auf `bezug` umstellen, dann `*_STOCK` löschen. `gegenstaende.py` neue Spalten erlauben. Werkzeuge mit grundformen/Preisen mitziehen (tools/sim444/*, `tools/draufsicht_2188.py`).
+2. **Beute** in Spiel und Simulation zugleich (177 „wie Spiel“): Feld `beute` im Figurenkatalog (Kennungen), Spiel und `sim.py` lesen dort. Abzug des Spiels gleich; Simulationszahlen ändern sich gewollt.
 3. **Leute und Dorftiere.** `leute.json` bleibt Bauquelle der Modelle (Bau-Cache `kauf_cache.py:68`), der Katalog verweist nur darauf.
-4a. **Monster ohne Kampfdateien**: brs.gd (monster, kennung, begleiter mit merkmale.rudel), tabellen.gd, Klang; Simulationswerkzeuge (sim, glut, glut2, handgemenge, abstand_2170 …) mit.
-— nach „Kampf fertig“ —
-4b. **Monster in Kampfdateien**: figur.gd (Kits, VIERBEINER, ART_GROESSE als Feld `massstab`, RUHE_LAUT), kampfort.gd ART_SIZE, aufruf.gd JUNGWOLF/LEIBWACHE, mars.gd WISSEN_GEGEN und Sonderwirkungen, streuner.gd, Kit-Bau; Hüllen WAFFE_GRUPPE und grundformen auflösen. Grimmzahn bleibt so groß wie heute (Chef 16.12., 15:14).
-5. **Gemessenes und Tabellen je Art**: arena (hoehe, kapsel, form, angriffe, gang, fern, reichweite, schussweite), kerbe.tempo_gegner/lesen, absichten.je_art und grund_je_art, fx.monster → nach Kennung; Test katalog_kampf_2188 mit.
-6. **Held und Söldner.**
-7. **Aufräumen**: Bau kopiert die Figurenquelle nur noch; Zuordnung Name→Kennung (kennungen.art) erst entfernen, wenn grep keinen Zugriff über den deutschen Namen mehr zeigt.
+4a. **Monster ohne Kampfdateien**: brs.gd (monster, kennung, begleiter mit merkmale.rudel; Lesepfad für kerbe.gd gleich), tabellen.gd, Klang; Simulationswerkzeuge (sim, glut, glut2, handgemenge, abstand_2170 …) mit.
+— nach „Kampf fertig“ (Chefwort) —
+4b. **Monster in Kampfdateien**: figur.gd (Kits, VIERBEINER, ART_GROESSE als Feld `massstab`, RUHE_LAUT, STAFFS als Tragart „stab“), kampfort.gd ART_SIZE, aufruf.gd JUNGWOLF/LEIBWACHE, mars.gd WISSEN_GEGEN und Sonderwirkungen, streuner.gd, Kit-Bau; Hüllen WAFFE_GRUPPE und grundformen auflösen. Grimmzahn bleibt (Chef 16.12., 15:14).
+5. **Gemessenes und Tabellen je Art**: arena (hoehe, kapsel, form, angriffe, gang, fern, reichweite, schussweite), kerbe.tempo_gegner/lesen, absichten.je_art und grund_je_art, fx.monster → nach Kennung; doppelte Maße HERO_R/HERO_REACH und arena.gd = kampfort.gd auf werte.json arena. Schlüssel für Paare `<figur>:<klasse>:<gegenstand>`; Test katalog_kampf_2188 und mass_2188 mit.
+6. **Held und Söldner** (auch die Paare `held:*`, `soeldner:*` aus arena).
+7. **Aufräumen**: Bau kopiert die Figurenquelle nur noch; `figurenpruefung.py` in `figuren.py` als eigene Option (nicht `--pruefen`, das prüft LISTE-FIGUREN.md), Commit-Haken ruft nur den Prüfteil, nie `katalog()`; Zuordnung Name→Kennung (kennungen.art) erst entfernen, wenn grep keinen Zugriff über den deutschen Namen mehr zeigt.
 
-Größe (Vermutung, nicht gemessen): 0–2 je ein mittlerer Thread, 3, 4a, 4b je ein großer, 5 groß und riskant.
+### Feldliste Figurenkatalog (Schritt 0; heute alle Felder erzeugt außer den markierten)
+| Feld (Reiter monster) | Quelle heute | wird gepflegt in Schritt |
+|---|---|---|
+| hintergrund, vorsicht (wo nicht WISSEN_GEGEN), gruppen, anzeige, erste_begegnung | `tools/figuren/figuren.json` (schon gepflegt) | – |
+| name, gruppe, sortname, einmalig | werte.json kennungen | 4a |
+| stufe, leben, schutz, angriff, abwehr, schaden, kampfart, schwaeche/staerke/immun, verhalten, merkmale | werte.json monster/merkmale | 4a |
+| sonder, schadensart, immun_zustand | werte.json monsterregeln | 4a |
+| beute, einzelstueck, gold | monsterregeln, wirtschaft.beute | 2 |
+| beute_dinge, zerlegen, beruhigbar | wirtschaft | 2 (zerlegen mit Kennungen) |
+| stimme, stimme_tempo, klaenge, trefferklang | kampfklang.json | 4a |
+| kartengruppe, bewegungen_karte | kennungen / streuner.gd | 4b |
+| modell, begleiter, vorsicht aus WISSEN_GEGEN | figur.gd, aufruf.gd, mars.gd | 4b |
+| masse, fx | werte.json arena, fx.monster | 5 |
+| **abgeleitet, bleiben erzeugt:** gebiet, gebiete (Karten), handlungen, handlungen_aus (kerbe.gd), sonder_im_code, klangdateien (Dateien), erfahrung_basis (Formel) | – | nie |
+
+Leute: hintergrund/besonderheiten gepflegt; name, rolle, orte, auftritt, tagesablauf, taetigkeiten (karten, kartenblatt), koerper, kleidung, modell (leute.json), laden (Schritt 1), stimme → Schritt 3; gebiet(e), klangdateien bleiben erzeugt. Dorftiere: alles Schritt 3 außer gebiet(e), klangdateien.
+
+Größe (Vermutung, nicht gemessen): 0 klein, 1–2 je ein mittlerer Thread, 3, 4a, 4b je ein großer, 5 groß und riskant.
 
 ## Widerspruch Beute: Spiel gegen Simulation
 - **Spiel**: Gold aus `werte.json` wirtschaft.beute nach Art (`tabellen.gd:37`), Dinge aus monsterregeln.beute nach Kennung (`tabellen.gd:44`): Wolf Heiltrank 0,12, Fleisch 0,6, Wolfsfell 0,45; dazu Funde nach Stufe und Einzelstücke (`beute.gd`). Alle 18 Beute-Kennungen gibt es in `gegenstaende.json` (geprüft).
 - **Simulation**: liest nur wirtschaft.beute (`sim.py:850`): Gold und Tränke, „Tierteile nur noch über Zerlegen“; Tierteile über wirtschaft.zerlegen mit deutschen Namen und Formel „nie nichts, Ausbeute nach Jagd“ (`sim.py:865`).
 - **Regel**: `docs/regeln/fortschritt-und-handwerk.md` 23 „Jagd zerlegt nach dem Sieg (ohne Jagd weniger, nie nichts)“. Zerlegen ist im Spiel nicht gebaut (grep, nur Text).
 - **Folge**: Die Simulation rechnet Gold und Verkaufserlös anders, als das Spiel verteilt; Wirtschaftsausgleich stimmt nicht.
-- **Rat (Sokrates/Chef entscheidet)**: ein Feld `beute` je Figur im Figurenkatalog: `gold [min,max]`, `dinge [[kennung, chance]]`, `einzelstueck`, `zerlegen [kennung …]`. Bis Zerlegen gebaut ist, gilt der Spielstand (Tierteile fallen); die Simulation liest denselben Eintrag. Wenn Zerlegen kommt (Plan 3.4), wandern die Tierteile aus `dinge` nach `zerlegen`, an einer Stelle. Für: Spiel bleibt gleich, Rechnung stimmt sofort. Wider: Wirtschaftszahlen der Simulation ändern sich, Ausgleich (Preise, Gold) muss neu gerechnet werden.
+- **Entschieden (177, Chef 17.12., 08:59 „wie Spiel“)**: ein Feld `beute` je Figur im Figurenkatalog: `gold [min,max]`, `dinge [[kennung, chance]]`, `einzelstueck`, `zerlegen [kennung …]`. Bis Zerlegen gebaut ist, gilt der Spielstand (Tierteile fallen); die Simulation liest denselben Eintrag. Wenn Zerlegen kommt (Plan 3.4), wandern die Tierteile aus `dinge` nach `zerlegen`, an einer Stelle. Für: Spiel bleibt gleich, Rechnung stimmt sofort. Wider: Wirtschaftszahlen der Simulation ändern sich, Ausgleich (Preise, Gold) muss neu gerechnet werden.
 
 ## Chefworte
 - 176 entfällt (Chef 17.12., 08:39 „Gibt gar keinen Streit, sind unterschiedliche Sachen. Sehe ich das richtig?“, bestätigt 09:00): Spinnendrüse `spider_gland` 30 (im Katalog falsch „Giftdrüse“ benannt, Name in Schritt 1 berichtigen); Giftdrüse des Hundertfüßers 20, neu als Kennung (`venom_gland`, Bild da). Ebenso neu: `small_pelt`, `teeth`, `bone`, `hide`, `chitin_plates`, `acid` (Bilder da, Preise aus wirtschaft.preise).
@@ -79,4 +96,4 @@ Größe (Vermutung, nicht gemessen): 0–2 je ein mittlerer Thread, 3, 4a, 4b je
 
 ## Lücken der Grundlage
 - Ökonom-Zeilen stammen vom 13.12.; Zeilennummern oben am 17.12. stichprobenhaft nachgesehen (katalog.gd, brs_held.gd, geschichte.gd, spiel.gd, tabellen.gd, beute.gd, lohn.gd, sim.py), nicht alle.
-- Fassung 2 von zwei Prüfern (Lücken, Ablauf) geprüft, Fassung 3 von zwei weiteren (offene Frage, Ablauf); deren Funde sind in Fassung 4 eingearbeitet, Fassung 4 selbst ist nicht noch einmal geprüft.
+- Geprüft: Fassung 2, 3 und 4 je von zwei unabhängigen Prüfern (Funde 1–42 in PRUEFUNG-161.md). Fassung 5 enthält die Funde zu Fassung 4 und ist selbst nicht noch einmal geprüft. Umbau freigegeben (Chef 17.12., 09:51 „Da warten wir jetzt, bis der Stabkampf noch fertig ist … Und dann ja.“); Stab auf main 53a72383.
