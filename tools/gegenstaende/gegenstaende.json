@@ -4021,6 +4021,167 @@
     "stufe": null,
     "quelle": "Kotlin"
    }
+  },
+  {
+   "id": "small_pelt",
+   "name": {
+    "de": "Fell klein",
+    "en": "Small Pelt"
+   },
+   "art": "rohstoff",
+   "platz": null,
+   "stufe": 1,
+   "preis": 8,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "zerlegen",
+     "wo": "Riesenratte"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "teeth",
+   "name": {
+    "de": "Zähne",
+    "en": "Teeth"
+   },
+   "art": "rohstoff",
+   "platz": null,
+   "stufe": 1,
+   "preis": 10,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "zerlegen",
+     "wo": "Wolf"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "bone",
+   "name": {
+    "de": "Knochen",
+    "en": "Bones"
+   },
+   "art": "rohstoff",
+   "platz": null,
+   "stufe": 1,
+   "preis": 4,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "zerlegen",
+     "wo": "Skelett"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "hide",
+   "name": {
+    "de": "Schwarte",
+    "en": "Boar Hide"
+   },
+   "art": "rohstoff",
+   "platz": null,
+   "stufe": 1,
+   "preis": 12,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "zerlegen",
+     "wo": "Wildschwein"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "chitin_plates",
+   "name": {
+    "de": "Panzerplatten",
+    "en": "Carapace Plates"
+   },
+   "art": "rohstoff",
+   "platz": null,
+   "stufe": 1,
+   "preis": 10,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "zerlegen",
+     "wo": "Riesen-Hundertfüßer"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "acid",
+   "name": {
+    "de": "Säure",
+    "en": "Acid"
+   },
+   "art": "rohstoff",
+   "platz": null,
+   "stufe": 1,
+   "preis": 20,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "zerlegen",
+     "wo": "Säureschnecke"
+    }
+   ],
+   "zustand": false,
+   "text": null
+  },
+  {
+   "id": "venom_gland",
+   "name": {
+    "de": "Giftdrüse",
+    "en": "Venom Gland"
+   },
+   "art": "rohstoff",
+   "platz": null,
+   "stufe": 1,
+   "preis": 20,
+   "netz": null,
+   "material": null,
+   "zeichen": null,
+   "modell": null,
+   "bezug": [
+    {
+     "weg": "zerlegen",
+     "wo": "Riesen-Hundertfüßer"
+    }
+   ],
+   "zustand": false,
+   "text": null
   }
  ]
 }

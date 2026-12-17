@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 109 Gegenstände, davon 79 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 6, Wurfgeschosse 2, Nahrung 1, Rohstoffe 7, Werkzeug 2, Handlungsgegenstände 8.
+**Stand:** 116 Gegenstände, davon 79 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 6, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
 
 ## Nach Art
 
@@ -148,7 +148,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 |---|---|---|---|---|---|---|---|
 | `roast_meat` | Gebratenes Fleisch | – | 1 | 16 | – | Herstellen Lagerfeuer (1× Rohes Fleisch) | – |
 
-### Rohstoffe (7)
+### Rohstoffe (14)
 
 | Kennung | Name | Platz | Stufe | Preis | Modell | Bezug | offen |
 |---|---|---|---|---|---|---|---|
@@ -159,6 +159,13 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `spider_gland` | Giftdrüse | – | 1 | 30 | – | Beute Riesenspinne | – |
 | `spider_silk` | Spinnseide | – | 1 | 20 | – | Beute Riesenspinne (870.6; Feuer verbrennt sie, LISTE-BESTIARIUM.md) | – |
 | `bat_wing` | Fledermausflügel | – | 1 | 16 | – | Beute Riesenfledermaus | – |
+| `small_pelt` | Fell klein | – | 1 | 8 | – | Zerlegen Riesenratte | text |
+| `teeth` | Zähne | – | 1 | 10 | – | Zerlegen Wolf | text |
+| `bone` | Knochen | – | 1 | 4 | – | Zerlegen Skelett | text |
+| `hide` | Schwarte | – | 1 | 12 | – | Zerlegen Wildschwein | text |
+| `chitin_plates` | Panzerplatten | – | 1 | 10 | – | Zerlegen Riesen-Hundertfüßer | text |
+| `acid` | Säure | – | 1 | 20 | – | Zerlegen Säureschnecke | text |
+| `venom_gland` | Giftdrüse | – | 1 | 20 | – | Zerlegen Riesen-Hundertfüßer | text |
 
 ### Werkzeug (2)
 
@@ -235,6 +242,15 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 - **Thessa, Auftrag Felle für den Winter (356.2):** Thessas Pelzumhang
 - **Borin, Auftrag Hauer für den Schmied (356.2):** Borins Hauerdolch
 
+### Zerlegen
+
+- **Riesenratte:** Fell klein
+- **Wolf:** Zähne
+- **Skelett:** Knochen
+- **Wildschwein:** Schwarte
+- **Riesen-Hundertfüßer:** Panzerplatten, Giftdrüse
+- **Säureschnecke:** Säure
+
 ## Spalten der Datendatei
 
 | Spalte | Pflicht | Bedeutung |
@@ -263,4 +279,4 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `grundform` | nein | bei Einzelstuecken: id der Grundform |
 | `alt` | nein | Werte der alten Fassung (SRD), gelten nicht; Hilfe beim Uebertragen, faellt mit Stufe 6 |
 
-Arten: waffe, schild, ruestung, schmuck, fokus, licht, einzelstueck, trank, wurf, nahrung, rohstoff, werkzeug, handlung. Plätze: arme, beide_haende, beine, finger, hals, haupthand, kopf, nebenhand, oberkoerper, umhang. Bezugswege: laden, beute, herstellen, sammeln, fund, handlung.
+Arten: waffe, schild, ruestung, schmuck, fokus, licht, einzelstueck, trank, wurf, nahrung, rohstoff, werkzeug, handlung. Plätze: arme, beide_haende, beine, finger, hals, haupthand, kopf, nebenhand, oberkoerper, umhang. Bezugswege: laden, beute, herstellen, sammeln, fund, handlung, zerlegen.

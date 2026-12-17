@@ -51,7 +51,7 @@ ARTEN = {
 PLAETZE = {"kopf", "oberkoerper", "arme", "beine", "umhang", "hals", "finger", "haupthand", "nebenhand", "beide_haende"}
 WEGE = {
     "laden": "Laden", "beute": "Beute", "herstellen": "Herstellen", "sammeln": "Sammeln",
-    "fund": "Fund", "handlung": "Handlung",
+    "fund": "Fund", "handlung": "Handlung", "zerlegen": "Zerlegen",
 }
 
 
