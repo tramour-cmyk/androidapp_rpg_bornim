@@ -95,6 +95,15 @@ def pruefe(gg):
         folgen = [g[feld].get("folge") for g in gg if isinstance(g.get(feld), dict)]
         if None in folgen or len(set(folgen)) != len(folgen):
             fehler.append(f"Feld {feld}: folge fehlt oder doppelt")
+    # 161 Schritt 1: Rezepte je Hersteller in eindeutiger Folge (Katalog.rezepte)
+    rz = {}
+    for g in gg:
+        for bz in g.get("bezug") or []:
+            if bz.get("weg") == "herstellen" and bz.get("rezept") and bz.get("folge") is not None:
+                rz.setdefault(bz.get("wo"), []).append(bz["folge"])
+    for wo, fo in rz.items():
+        if len(set(fo)) != len(fo):
+            fehler.append(f"Rezepte {wo}: folge doppelt")
     # 161 Schritt 1: Inhalt der neuen Felder gegen die Regeln (werte.json waffen, kampftraenke)
     w = json.loads((WURZEL / "tools" / "sim444" / "werte.json").read_text(encoding="utf-8"))
     for g in gg:

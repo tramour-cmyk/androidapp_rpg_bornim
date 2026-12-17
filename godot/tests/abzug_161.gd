@@ -21,6 +21,7 @@ func _initialize() -> void:
 			if not String(r).begins_with("_"):
 				a.begleiter[String(r) + ":" + String(k)] = Brs.begleiter(String(r), String(k))
 	a["einzelstuecke"] = _einzelstuecke()
+	a["rezepte"] = Laden.rezepte()
 	a["je_kennung"] = _je_kennung()
 	var text := JSON.stringify(a, "\t", true)
 	if aus != "":

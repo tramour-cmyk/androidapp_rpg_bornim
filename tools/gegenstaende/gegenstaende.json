@@ -2933,6 +2933,7 @@
     {
      "weg": "herstellen",
      "wo": "Morwen",
+     "folge": 1,
      "rezept": {
       "herbs": 2
      },
@@ -3038,6 +3039,7 @@
     {
      "weg": "herstellen",
      "wo": "Morwen",
+     "folge": 3,
      "rezept": {
       "herbs": 3,
       "bat_wing": 1
@@ -3163,6 +3165,7 @@
     {
      "weg": "herstellen",
      "wo": "Morwen",
+     "folge": 2,
      "rezept": {
       "herbs": 2
      },
@@ -3335,6 +3338,7 @@
     {
      "weg": "herstellen",
      "wo": "Morwen",
+     "folge": 4,
      "rezept": {
       "spider_gland": 1
      },

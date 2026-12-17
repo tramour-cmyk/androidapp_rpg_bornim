@@ -322,12 +322,6 @@
       }
     }
   ],
-  "rezepte": [
-    {"ergebnis":"potion","gold":5,"zutaten":{"herbs":2}},
-    {"ergebnis":"remedy","gold":2,"zutaten":{"herbs":2}},
-    {"ergebnis":"greater_potion","gold":15,"zutaten":{"herbs":3,"bat_wing":1}},
-    {"ergebnis":"alchemist_fire","gold":5,"zutaten":{"spider_gland":1}}
-  ],
   "auftraege": [
     {
       "id": "pelts",

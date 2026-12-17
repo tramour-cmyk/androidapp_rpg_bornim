@@ -37,6 +37,18 @@ static func laden(wo: String) -> Array:
 			out.append(id)
 	return out
 
+## 161 Schritt 1: Rezepte eines Herstellers (Bezug „herstellen“ mit wo), in der Folge des Bezugs, wie früher texte.json „rezepte“:
+## [{ergebnis, gold, zutaten}]
+static func rezepte(wo: String) -> Array:
+	var out: Array = []
+	for id in lade():
+		for b in (alle[id].get("bezug", []) as Array):
+			if b.get("weg") == "herstellen" and b.get("wo") == wo and b.get("rezept") is Dictionary:
+				out.append({"ergebnis": id, "gold": b.get("gold", 0), "zutaten": b["rezept"], "_folge": int(b.get("folge", 0))})
+	out.sort_custom(func(a, b): return int(a["_folge"]) < int(b["_folge"]))
+	for r in out: r.erase("_folge")
+	return out
+
 ## 161 Schritt 1: was der Held im Kampf trinken oder werfen kann (Katalog „kampftasche“), Kennungen in der Folge der Tasche
 static func kampftasche_folge() -> Array:
 	var ids: Array = lade().keys().filter(func(id): return alle[id].get("kampftasche") is Dictionary)

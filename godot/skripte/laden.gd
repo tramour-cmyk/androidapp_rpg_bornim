@@ -5,7 +5,7 @@ extends RefCounted
 # kaufen voller Preis, verkaufen der halbe.
 # Die letzten fuenf Verkaeufe eines Besuchs lassen sich zum erzielten Preis zurueckkaufen (59.4), nicht gespeichert.
 # Ausruestung (Game.shopGear/buyGear/sellGear/sellAllCommon): Thessas Ware aus skripte/beute.gd, gewuerfelt wie im alten Spiel.
-# Daten aus dem Katalog (Dinge, Laden, 161), texte.json (rezepte) und held.json; Preise nur aus dem Gegenstandskatalog (458.2, katalog.gd),
+# Daten aus dem Katalog (Dinge, Laden, Rezepte, 161) und held.json; Preise nur aus dem Gegenstandskatalog (458.2, katalog.gd),
 # Einzelstuecke unverkaeuflich (458.2a). Gegenprobe: tests/laden_test.gd, tests/beute_golden.gd, tests/katalog_test.gd.
 
 # 870.4 (LISTE-UMZUG-BRS.md Schritt 4): was frueher Charisma, Intelligenz, Weisheit, Konstitution taten (regeln/talente.gd, Perks.kt),
@@ -185,9 +185,8 @@ func verkaufe_gewoehnliches(z: Zustand, hw: BrsHeld) -> int:
 	if not weg_.is_empty(): z.uebe("Handeln")   # 471: ein Handel
 	return weg_.size()
 
-static func rezepte() -> Array:
-	Sprache.lade()
-	return Sprache.texte.get("rezepte", [])
+static func rezepte() -> Array:     # 161 Schritt 1: aus dem Gegenstandskatalog (Bezug herstellen bei Morwen), früher texte.json „rezepte“
+	return Katalog.rezepte("Morwen")
 
 static func bezahlbar(z: Zustand, r: Dictionary) -> bool:
 	if z.gold < int(r["gold"]): return false
