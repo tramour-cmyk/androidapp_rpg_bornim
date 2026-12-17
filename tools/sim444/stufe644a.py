@@ -257,7 +257,8 @@ def q(xs, p):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--werte", default=os.path.join(HIER, "werte.json"))
-    ap.add_argument("--formen", default=os.path.join(HIER, "..", "..", "godot", "daten", "held.json"))
+    ap.add_argument("--formen", default=os.path.join(HIER, "..", "gegenstaende", "gegenstaende.json"),
+                    help="Gegenstandskatalog (161 Schritt 1: Grundformen im Feld form)")
     ap.add_argument("--laeufe", type=int, default=200)
     ap.add_argument("--saat", type=int, default=644)
     ap.add_argument("--kaempfe", type=int, default=400, help="Kämpfe je Zelle in Teil 5")
@@ -268,7 +269,10 @@ def main():
     ap.add_argument("--nur-644a1", action="store_true", help="nur Teil 7: Grundwert nach Schwellen (644a.1 B)")
     a = ap.parse_args()
     W = sim.lade(a.werte)
-    formen = sim.lade(a.formen)["grundformen"]
+    # 161 Schritt 1: Grundformen wie BrsHeld._grundformen aus dem Katalog (Feld form, Preis, Stufe)
+    formen = {g["id"]: {**{k: v for k, v in g["form"].items() if k not in ("folge", "beute")}, "de": g["name"]["de"],
+                        "en": g["name"]["en"], "preis": g.get("preis") or 0, "ab_stufe": g.get("stufe") or 1}
+              for g in sorted((g for g in sim.lade(a.formen)["gegenstaende"] if g.get("form")), key=lambda g: g["form"]["folge"])}
     rng = random.Random(a.saat)
     z = []
     z.append("# Rechnung 644a.1: Gegenstandsstufe, Deckel, Wachsen durch Üben\n")

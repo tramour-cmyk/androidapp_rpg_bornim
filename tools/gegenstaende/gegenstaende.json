@@ -8,6 +8,7 @@
     "en": "Hood"
    },
    "art": "ruestung",
+   "form": {"folge": 1, "geschlecht": "F", "slot": "HEAD", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "kopf",
    "stufe": 1,
    "preis": 2,
@@ -45,6 +46,7 @@
     "en": "Circlet"
    },
    "art": "ruestung",
+   "form": {"folge": 2, "geschlecht": "M", "slot": "HEAD", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "kopf",
    "stufe": 2,
    "preis": 15,
@@ -82,6 +84,7 @@
     "en": "Leather Cap"
    },
    "art": "ruestung",
+   "form": {"folge": 3, "geschlecht": "F", "slot": "HEAD", "art": "ARMOR", "gewicht": "LIGHT", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "kopf",
    "stufe": 1,
    "preis": 5,
@@ -119,6 +122,7 @@
     "en": "Helmet"
    },
    "art": "ruestung",
+   "form": {"folge": 4, "geschlecht": "M", "slot": "HEAD", "art": "ARMOR", "gewicht": "MEDIUM", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "kopf",
    "stufe": 2,
    "preis": 15,
@@ -156,6 +160,7 @@
     "en": "Great Helm"
    },
    "art": "ruestung",
+   "form": {"folge": 5, "geschlecht": "M", "slot": "HEAD", "art": "ARMOR", "gewicht": "HEAVY", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "kopf",
    "stufe": 4,
    "preis": 40,
@@ -193,6 +198,7 @@
     "en": "Robe"
    },
    "art": "ruestung",
+   "form": {"folge": 6, "geschlecht": "F", "slot": "CHEST", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 1,
    "preis": 5,
@@ -230,6 +236,7 @@
     "en": "Leather Armor"
    },
    "art": "ruestung",
+   "form": {"folge": 7, "geschlecht": "F", "slot": "CHEST", "art": "ARMOR", "gewicht": "LIGHT", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 1,
    "preis": 10,
@@ -267,6 +274,7 @@
     "en": "Novice's Habit"
    },
    "art": "ruestung",
+   "form": {"folge": 8, "geschlecht": "F", "slot": "CHEST", "art": "ARMOR", "gewicht": "LIGHT", "ruestung": 11, "schaden": null, "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": null, "reichweite": false, "beute": false},
    "platz": "oberkoerper",
    "stufe": 1,
    "preis": 10,
@@ -296,6 +304,7 @@
     "en": "Forager's Shirt"
    },
    "art": "ruestung",
+   "form": {"folge": 9, "geschlecht": "N", "slot": "CHEST", "art": "ARMOR", "gewicht": "LIGHT", "ruestung": 11, "schaden": null, "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": null, "reichweite": false, "beute": false},
    "platz": "oberkoerper",
    "stufe": 1,
    "preis": 10,
@@ -325,6 +334,7 @@
     "en": "Smith's Shirt"
    },
    "art": "ruestung",
+   "form": {"folge": 10, "geschlecht": "N", "slot": "CHEST", "art": "ARMOR", "gewicht": "LIGHT", "ruestung": 11, "schaden": null, "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": null, "reichweite": false, "beute": false},
    "platz": "oberkoerper",
    "stufe": 1,
    "preis": 10,
@@ -354,6 +364,7 @@
     "en": "Wayfarer's Shirt"
    },
    "art": "ruestung",
+   "form": {"folge": 11, "geschlecht": "N", "slot": "CHEST", "art": "ARMOR", "gewicht": "LIGHT", "ruestung": 11, "schaden": null, "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": null, "reichweite": false, "beute": false},
    "platz": "oberkoerper",
    "stufe": 1,
    "preis": 10,
@@ -383,6 +394,7 @@
     "en": "Studded Leather"
    },
    "art": "ruestung",
+   "form": {"folge": 12, "geschlecht": "N", "slot": "CHEST", "art": "ARMOR", "gewicht": "LIGHT", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 2,
    "preis": 45,
@@ -420,6 +432,7 @@
     "en": "Doublet"
    },
    "art": "ruestung",
+   "form": {"folge": 13, "geschlecht": "N", "slot": "CHEST", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 2,
    "preis": 15,
@@ -450,6 +463,7 @@
     "en": "Mage's Jacket"
    },
    "art": "ruestung",
+   "form": {"folge": 14, "geschlecht": "F", "slot": "CHEST", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 2,
    "preis": 12,
@@ -480,6 +494,7 @@
     "en": "Chain Shirt"
    },
    "art": "ruestung",
+   "form": {"folge": 15, "geschlecht": "N", "slot": "CHEST", "art": "ARMOR", "gewicht": "MEDIUM", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 1,
    "preis": 50,
@@ -517,6 +532,7 @@
     "en": "Scale Mail"
    },
    "art": "ruestung",
+   "form": {"folge": 16, "geschlecht": "M", "slot": "CHEST", "art": "ARMOR", "gewicht": "MEDIUM", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 2,
    "preis": 50,
@@ -554,6 +570,7 @@
     "en": "Breastplate"
    },
    "art": "ruestung",
+   "form": {"folge": 17, "geschlecht": "F", "slot": "CHEST", "art": "ARMOR", "gewicht": "MEDIUM", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 4,
    "preis": 400,
@@ -591,6 +608,7 @@
     "en": "Half Plate"
    },
    "art": "ruestung",
+   "form": {"folge": 18, "geschlecht": "F", "slot": "CHEST", "art": "ARMOR", "gewicht": "MEDIUM", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 6,
    "preis": 750,
@@ -629,6 +647,7 @@
     "en": "Chain Mail"
    },
    "art": "ruestung",
+   "form": {"folge": 19, "geschlecht": "M", "slot": "CHEST", "art": "ARMOR", "gewicht": "HEAVY", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 2,
    "preis": 75,
@@ -666,6 +685,7 @@
     "en": "Splint Armor"
    },
    "art": "ruestung",
+   "form": {"folge": 20, "geschlecht": "M", "slot": "CHEST", "art": "ARMOR", "gewicht": "HEAVY", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 4,
    "preis": 200,
@@ -703,6 +723,7 @@
     "en": "Plate Armor"
    },
    "art": "ruestung",
+   "form": {"folge": 21, "geschlecht": "M", "slot": "CHEST", "art": "ARMOR", "gewicht": "HEAVY", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "oberkoerper",
    "stufe": 7,
    "preis": 1500,
@@ -742,6 +763,7 @@
     "en": "Arm Wraps"
    },
    "art": "ruestung",
+   "form": {"folge": 22, "geschlecht": "P", "slot": "ARMS", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "arme",
    "stufe": 1,
    "preis": 2,
@@ -779,6 +801,7 @@
     "en": "Cuffed Sleeves"
    },
    "art": "ruestung",
+   "form": {"folge": 23, "geschlecht": "P", "slot": "ARMS", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "arme",
    "stufe": 2,
    "preis": 10,
@@ -809,6 +832,7 @@
     "en": "Wide Sleeves"
    },
    "art": "ruestung",
+   "form": {"folge": 24, "geschlecht": "P", "slot": "ARMS", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "arme",
    "stufe": 1,
    "preis": 3,
@@ -839,6 +863,7 @@
     "en": "Leather Gloves"
    },
    "art": "ruestung",
+   "form": {"folge": 25, "geschlecht": "P", "slot": "ARMS", "art": "ARMOR", "gewicht": "LIGHT", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "arme",
    "stufe": 1,
    "preis": 5,
@@ -876,6 +901,7 @@
     "en": "Bracers"
    },
    "art": "ruestung",
+   "form": {"folge": 26, "geschlecht": "P", "slot": "ARMS", "art": "ARMOR", "gewicht": "MEDIUM", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "arme",
    "stufe": 2,
    "preis": 20,
@@ -913,6 +939,7 @@
     "en": "Gauntlets"
    },
    "art": "ruestung",
+   "form": {"folge": 27, "geschlecht": "P", "slot": "ARMS", "art": "ARMOR", "gewicht": "HEAVY", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "arme",
    "stufe": 3,
    "preis": 40,
@@ -950,6 +977,7 @@
     "en": "Leggings"
    },
    "art": "ruestung",
+   "form": {"folge": 28, "geschlecht": "P", "slot": "LEGS", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "beine",
    "stufe": 1,
    "preis": 2,
@@ -987,6 +1015,7 @@
     "en": "Riding Breeches"
    },
    "art": "ruestung",
+   "form": {"folge": 29, "geschlecht": "F", "slot": "LEGS", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "beine",
    "stufe": 1,
    "preis": 8,
@@ -1017,6 +1046,7 @@
     "en": "Scholar's Trousers"
    },
    "art": "ruestung",
+   "form": {"folge": 30, "geschlecht": "F", "slot": "LEGS", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "beine",
    "stufe": 1,
    "preis": 4,
@@ -1047,6 +1077,7 @@
     "en": "Pilgrim's Trousers"
    },
    "art": "ruestung",
+   "form": {"folge": 31, "geschlecht": "F", "slot": "LEGS", "art": "ARMOR", "gewicht": "CLOTH", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "beine",
    "stufe": 1,
    "preis": 3,
@@ -1077,6 +1108,7 @@
     "en": "Leather Boots"
    },
    "art": "ruestung",
+   "form": {"folge": 32, "geschlecht": "P", "slot": "LEGS", "art": "ARMOR", "gewicht": "LIGHT", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "beine",
    "stufe": 1,
    "preis": 5,
@@ -1114,6 +1146,7 @@
     "en": "Chain Leggings"
    },
    "art": "ruestung",
+   "form": {"folge": 33, "geschlecht": "P", "slot": "LEGS", "art": "ARMOR", "gewicht": "MEDIUM", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "beine",
    "stufe": 2,
    "preis": 20,
@@ -1151,6 +1184,7 @@
     "en": "Greaves"
    },
    "art": "ruestung",
+   "form": {"folge": 34, "geschlecht": "P", "slot": "LEGS", "art": "ARMOR", "gewicht": "HEAVY", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "beine",
    "stufe": 3,
    "preis": 40,
@@ -1188,6 +1222,7 @@
     "en": "Cloak"
    },
    "art": "ruestung",
+   "form": {"folge": 35, "geschlecht": "M", "slot": "CLOAK", "art": "ARMOR", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "umhang",
    "stufe": 1,
    "preis": 5,
@@ -1223,6 +1258,7 @@
     "en": "Mantle"
    },
    "art": "ruestung",
+   "form": {"folge": 36, "geschlecht": "M", "slot": "CLOAK", "art": "ARMOR", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "umhang",
    "stufe": 3,
    "preis": 30,
@@ -1258,6 +1294,7 @@
     "en": "Dagger"
    },
    "art": "waffe",
+   "form": {"folge": 41, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": true, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Dolche",
    "platz": "haupthand",
    "stufe": 1,
@@ -1293,6 +1330,7 @@
     "en": "Shortsword"
    },
    "art": "waffe",
+   "form": {"folge": 42, "geschlecht": "N", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": true, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
@@ -1328,6 +1366,7 @@
     "en": "Scimitar"
    },
    "art": "waffe",
+   "form": {"folge": 43, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": true, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
@@ -1363,6 +1402,7 @@
     "en": "Handaxe"
    },
    "art": "waffe",
+   "form": {"folge": 44, "geschlecht": "N", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
@@ -1398,6 +1438,7 @@
     "en": "Mace"
    },
    "art": "waffe",
+   "form": {"folge": 45, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 1,
@@ -1433,6 +1474,7 @@
     "en": "Spear"
    },
    "art": "waffe",
+   "form": {"folge": 46, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": true, "reichweite": true},
    "gruppe": "Stangenwaffen",
    "platz": "haupthand",
    "stufe": 1,
@@ -1468,6 +1510,7 @@
     "en": "Quarterstaff"
    },
    "art": "waffe",
+   "form": {"folge": 47, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": true, "reichweite": false},
    "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 1,
@@ -1503,6 +1546,7 @@
     "en": "Rapier"
    },
    "art": "waffe",
+   "form": {"folge": 48, "geschlecht": "N", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": true, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 2,
@@ -1538,6 +1582,7 @@
     "en": "Longsword"
    },
    "art": "waffe",
+   "form": {"folge": 49, "geschlecht": "N", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": true, "reichweite": false},
    "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
@@ -1573,6 +1618,7 @@
     "en": "Battleaxe"
    },
    "art": "waffe",
+   "form": {"folge": 50, "geschlecht": "F", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": true, "reichweite": false},
    "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
@@ -1608,6 +1654,7 @@
     "en": "Morningstar"
    },
    "art": "waffe",
+   "form": {"folge": 51, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 3,
@@ -1643,6 +1690,7 @@
     "en": "Warhammer"
    },
    "art": "waffe",
+   "form": {"folge": 52, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": true, "reichweite": false},
    "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 2,
@@ -1678,6 +1726,7 @@
     "en": "Wand"
    },
    "art": "waffe",
+   "form": {"folge": 53, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "FORCE", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 1, "vielseitig": false, "reichweite": false},
    "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 2,
@@ -1713,6 +1762,7 @@
     "en": "Greatsword"
    },
    "art": "waffe",
+   "form": {"folge": 54, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Zweihänder",
    "platz": "beide_haende",
    "stufe": 3,
@@ -1748,6 +1798,7 @@
     "en": "Greataxe"
    },
    "art": "waffe",
+   "form": {"folge": 55, "geschlecht": "F", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Zweihänder",
    "platz": "beide_haende",
    "stufe": 3,
@@ -1783,6 +1834,7 @@
     "en": "Maul"
    },
    "art": "waffe",
+   "form": {"folge": 56, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Zweihänder",
    "platz": "beide_haende",
    "stufe": 4,
@@ -1818,6 +1870,7 @@
     "en": "Halberd"
    },
    "art": "waffe",
+   "form": {"folge": 57, "geschlecht": "F", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": true},
    "gruppe": "Stangenwaffen",
    "platz": "beide_haende",
    "stufe": 2,
@@ -1853,6 +1906,7 @@
     "en": "Arcane Staff"
    },
    "art": "waffe",
+   "form": {"folge": 58, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 2, "vielseitig": false, "reichweite": false},
    "gruppe": "Stumpfe Waffen",
    "platz": "beide_haende",
    "stufe": 2,
@@ -1888,6 +1942,7 @@
     "en": "Shortbow"
    },
    "art": "waffe",
+   "form": {"folge": 59, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": false, "fern": true, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Bogen",
    "platz": "beide_haende",
    "stufe": 1,
@@ -1923,6 +1978,7 @@
     "en": "Longbow"
    },
    "art": "waffe",
+   "form": {"folge": 60, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": false, "fern": true, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Bogen",
    "platz": "beide_haende",
    "stufe": 3,
@@ -1958,6 +2014,7 @@
     "en": "Light Crossbow"
    },
    "art": "waffe",
+   "form": {"folge": 61, "geschlecht": "F", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": false, "fern": true, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Armbrust",
    "platz": "beide_haende",
    "stufe": 2,
@@ -1993,6 +2050,7 @@
     "en": "Amulet"
    },
    "art": "schmuck",
+   "form": {"folge": 37, "geschlecht": "N", "slot": "AMULET", "art": "JEWELRY", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "hals",
    "stufe": 1,
    "preis": 25,
@@ -2027,6 +2085,7 @@
     "en": "Talisman"
    },
    "art": "schmuck",
+   "form": {"folge": 38, "geschlecht": "M", "slot": "AMULET", "art": "JEWELRY", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "hals",
    "stufe": 3,
    "preis": 60,
@@ -2061,6 +2120,7 @@
     "en": "Ring"
    },
    "art": "schmuck",
+   "form": {"folge": 39, "geschlecht": "M", "slot": "RING", "art": "JEWELRY", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "finger",
    "stufe": 1,
    "preis": 25,
@@ -2095,6 +2155,7 @@
     "en": "Signet Ring"
    },
    "art": "schmuck",
+   "form": {"folge": 40, "geschlecht": "M", "slot": "RING", "art": "JEWELRY", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "finger",
    "stufe": 3,
    "preis": 60,
@@ -2129,6 +2190,7 @@
     "en": "Shield"
    },
    "art": "schild",
+   "form": {"folge": 62, "geschlecht": "M", "slot": "OFF_HAND", "art": "SHIELD", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "nebenhand",
    "stufe": 1,
    "preis": 10,
@@ -2163,6 +2225,7 @@
     "en": "Round Shield"
    },
    "art": "schild",
+   "form": {"folge": 63, "geschlecht": "M", "slot": "OFF_HAND", "art": "SHIELD", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "nebenhand",
    "stufe": 1,
    "preis": 10,
@@ -2197,6 +2260,7 @@
     "en": "Tower Shield"
    },
    "art": "schild",
+   "form": {"folge": 64, "geschlecht": "M", "slot": "OFF_HAND", "art": "SHIELD", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "nebenhand",
    "stufe": 5,
    "preis": 60,
@@ -2231,6 +2295,7 @@
     "en": "Torch"
    },
    "art": "licht",
+   "form": {"folge": 65, "geschlecht": "F", "slot": "OFF_HAND", "art": "LIGHT", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": false, "reichweite": false},
    "platz": "nebenhand",
    "stufe": 1,
    "preis": 2,
@@ -2265,6 +2330,7 @@
     "en": "Orb"
    },
    "art": "fokus",
+   "form": {"folge": 66, "geschlecht": "F", "slot": "OFF_HAND", "art": "FOCUS", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 1, "vielseitig": false, "reichweite": false},
    "platz": "nebenhand",
    "stufe": 1,
    "preis": 20,
@@ -2299,6 +2365,7 @@
     "en": "Tome"
    },
    "art": "fokus",
+   "form": {"folge": 67, "geschlecht": "M", "slot": "OFF_HAND", "art": "FOCUS", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 1, "vielseitig": false, "reichweite": false},
    "platz": "nebenhand",
    "stufe": 2,
    "preis": 25,
@@ -2333,6 +2400,7 @@
     "en": "Holy Symbol"
    },
    "art": "fokus",
+   "form": {"folge": 68, "geschlecht": "N", "slot": "OFF_HAND", "art": "FOCUS", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 1, "vielseitig": false, "reichweite": false},
    "platz": "nebenhand",
    "stufe": 1,
    "preis": 5,

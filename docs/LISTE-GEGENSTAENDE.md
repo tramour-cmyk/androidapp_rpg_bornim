@@ -245,6 +245,7 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `gruppe` | nein | nur Waffen: Waffengruppe des BRS (werte.json „waffen“), liest BrsHeld.WAFFE_GRUPPE (161 Schritt 1) |
 | `kampftasche` | nein | im Kampf aus der Tasche (161 Schritt 1, früher werte.json kampftasche und spiel.gd KAMPF_TASCHE): {folge, art trinken/werfen/licht, heilt_zustaende, regel = Eintrag in werte.json kampftraenke} |
 | `ding` | nein | Ding im Beutel (161 Schritt 1, früher texte.json dinge und sprache.gd DINGE): {folge, art POTION/BOMB/KEY/…, seltenheit, kurz, heilt_leiden}; Name und Text aus name/text |
+| `form` | nein | Ausrüstung als Grundform des BRS (161 Schritt 1, früher held.json grundformen und grundform_reihe): {folge, geschlecht, slot, art, gewicht, schadensart, finesse, fern, zweihaendig, fokus, vielseitig, reichweite, schaden, ruestung; beute: false = nicht in zufälliger Beute}; Name aus name, Preis/Stufe aus preis/stufe |
 | `platz` | nein | eine aus PLAETZE oder null (nicht anlegbar) |
 | `stufe` | nein | Heldenstufe ab der erhaeltlich (BRS); null = offen |
 | `preis` | nein | Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen |

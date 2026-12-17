@@ -71,7 +71,9 @@ def herkunft(w, kl, wa):
 
 
 def waffe_de(wa):
-    return json.loads(HELD.read_text(encoding="utf-8"))["grundformen"].get(wa, {}).get("de", wa)
+    # 161 Schritt 1: Name der Grundform aus dem Gegenstandskatalog
+    gg = json.loads((WURZEL / "tools/gegenstaende/gegenstaende.json").read_text(encoding="utf-8"))["gegenstaende"]
+    return next((g["name"]["de"] for g in gg if g["id"] == wa and g.get("form")), wa)
 
 
 def fern_de(fe):

@@ -51,12 +51,31 @@ static func daten() -> Dictionary:
 		var j = JSON.parse_string(FileAccess.get_file_as_string(DINGE))
 		if j is Dictionary:
 			D = j
-			for id in D.get("grundformen", {}):
-				if not Katalog.hat(String(id)): push_error("458.2: Grundform %s fehlt im Katalog" % id); continue
-				D["grundformen"][id]["preis"] = Katalog.preis(String(id))
-				D["grundformen"][id]["ab_stufe"] = Katalog.stufe(String(id))
+			_grundformen(D)
 			brs_woerter(D)
 	return D
+
+## 161 Schritt 1: Grundformen und ihre Beutefolge stehen im Gegenstandskatalog (Feld „form“, Name, Preis, Stufe); hier wie früher
+## held.json „grundformen“ (Folge) und „grundform_reihe“ (ohne beute: false) zusammengesetzt, Lesepfad daten() bleibt
+static func _grundformen(d: Dictionary) -> void:
+	var k: Dictionary = Katalog.lade()
+	var ids: Array = k.keys().filter(func(id): return k[id].get("form") is Dictionary)
+	ids.sort_custom(func(a, b): return int(k[a].form.get("folge", 0)) < int(k[b].form.get("folge", 0)))
+	var gf := {}
+	var reihe: Array = []
+	for id in ids:
+		var e: Dictionary = (k[id].form as Dictionary).duplicate()
+		var beute := bool(e.get("beute", true))
+		e.erase("folge")
+		e.erase("beute")
+		e["de"] = String(k[id].name.de)
+		e["en"] = String(k[id].name.en)
+		e["preis"] = Katalog.preis(String(id))
+		e["ab_stufe"] = Katalog.stufe(String(id))
+		gf[id] = e
+		if beute: reihe.append(id)
+	d["grundformen"] = gf
+	d["grundform_reihe"] = reihe
 
 # 683 (Regelwerk Abschnitt 12, [423.werte]): die Zusatzeigenschaften der Gegenstaende heissen nach dem BRS (Staerke -> Kraft …,
 # Schutzwert, Leben, Mana nach DESIGN-BRS.md 12)
