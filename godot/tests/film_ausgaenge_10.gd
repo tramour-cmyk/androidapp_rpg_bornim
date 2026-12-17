@@ -220,6 +220,40 @@ func _lauf() -> void:
 				mess[0] = ""
 				mw[0] = "%.2f %s -> %s: %s" % [n / 30.0, a, t, aus]
 				mw[1] = [INF, 0.0, INF, 0.0, INF, 0.0]
+		if OS.get_environment("SPITZE") != "":     # Geschoss: wo der Körper des Bolzens steht, gegen die Stabspitze des Werfers
+			for pj: Variant in kf.get_children():
+				var bd := pj.get_node_or_null("Body") as Node3D if pj is Node3D else null
+				if bd == null or not pj.has_method("launch"):
+					continue
+				var nx := ""
+				for mm: Variant in bd.find_children("*", "MeshInstance3D", true, false):
+					if mm.is_visible_in_tree():
+						var bb: AABB = mm.global_transform * mm.get_aabb()
+						nx += " %s[%s..%s]" % [mm.name, bb.position, bb.end]
+				var sp := ""
+				for id: Variant in kf.figures:
+					var g: Variant = kf.figures[id]
+					if g.anim and String(g.anim.current_animation).begins_with("Zauber"):
+						sp += " %s %s %.2f cp %s" % [id, g.anim.current_animation, g.anim.current_animation_position, g.cast_point()]
+				print("BOLZEN %.2f body %s muzzle %s |%s |%s" % [n / 30.0, bd.global_position, (pj.get_node_or_null("Muzzle") as Node3D).global_position if pj.get_node_or_null("Muzzle") else null, sp, nx])
+		if OS.get_environment("SPITZE") != "":     # Schamane: cast_point gegen die Enden des Stabnetzes, je Bild im Zauber
+			for id: Variant in kf.figures:
+				var g: Variant = kf.figures[id]
+				if g.anim == null or not String(g.anim.current_animation).begins_with("Zauber"):
+					continue
+				var st := g.model.find_child("Waffe", true, false) as Node3D
+				var cp: Variant = g.cast_point()
+				var ends := []
+				for mm: Variant in ([st] if st is MeshInstance3D else []) + (st.find_children("*", "MeshInstance3D", true, false) if st else []):
+					var bb: AABB = mm.get_aabb()
+					var ax := 0 if bb.size.x >= maxf(bb.size.y, bb.size.z) else (1 if bb.size.y >= bb.size.z else 2)
+					var c := bb.get_center()
+					var e0 := c
+					var e1 := c
+					e0[ax] = bb.position[ax]
+					e1[ax] = bb.position[ax] + bb.size[ax]
+					ends.append([mm.name, ax, mm.global_transform * e0, mm.global_transform * e1])
+				print("SPITZE %.2f %s %s %.2f cp %s meta %s | %s" % [n / 30.0, id, g.anim.current_animation, g.anim.current_animation_position, cp, st.get_meta("stab", "-") if st else "-", ends])
 		if OS.get_environment("ALLE") != "" and kf.figures.has("hero"):     # je Bild: was jede Figur spielt und wie nah ihre Waffe dem Helden kommt
 			var hf: Variant = kf.figures["hero"]
 			var zl := "ALLE %.2f hero %s" % [n / 30.0, hf.anim.current_animation if hf.anim else ""]
@@ -281,6 +315,9 @@ func _lauf() -> void:
 				var rx := zl2.normalized()
 				var zm := (za + zt) * 0.5
 				var breit := zl2.length() + float(OS.get_environment("RAND") if OS.get_environment("RAND") != "" else "2.4")
+				if OS.get_environment("NAH") != "":     # nah am Angreifer: Bildmitte NAH m vor ihm zum Ziel, BREIT m breit
+					zm = za + rx * float(OS.get_environment("NAH"))
+					breit = float(OS.get_environment("BREIT") if OS.get_environment("BREIT") != "" else "2.4")
 				var huefte := float(OS.get_environment("HUEFTE") if OS.get_environment("HUEFTE") != "" else "0.9")
 				# Seite: Blick quer zur Linie, Angreifer links (rechts im Bild = rx), Bildmitte auf Hüfthöhe etwas über dem Boden
 				# die Seite, auf der weniger dritte Figuren zwischen Kamera und Linie stehen

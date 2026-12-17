@@ -2150,6 +2150,22 @@ func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: 
 		p.set("travel_speed", maxf(von.distance_to(ziel), 0.1) / s)
 		k.add_child(p)
 		p.call("launch", von, ziel)
+		# Offenbach 17.12. (Chef 22:10 „Abschusspunkt ist die Spitze des Stabes“): der Schweif des Geschosses ragt beim Start über
+		# einen halben Meter hinter den Abschusspunkt (in den Stab, hinter den Werfer); der Körper bleibt verborgen, bis sein Schweif
+		# den Abschusspunkt verlassen hat, bis dahin zeigt nur das Mündungsfeuer an der Spitze
+		var body := p.get_node_or_null("Body") as Node3D
+		if body != null:
+			var hinten := 0.0
+			var inv := body.global_transform.affine_inverse()
+			for mm: Node in body.find_children("*", "MeshInstance3D", true, false):
+				var bb: AABB = (mm as MeshInstance3D).get_aabb()
+				for i in 8:
+					hinten = maxf(hinten, (inv * ((mm as MeshInstance3D).global_transform * bb.get_endpoint(i))).z)
+			var tempo: float = float(p.get("travel_speed"))
+			if hinten > 0.0 and tempo > 0.0:
+				body.visible = false
+				var bw: WeakRef = weakref(body)
+				get_tree().create_timer(hinten / tempo).timeout.connect(func() -> void: if bw.get_ref() != null: bw.get_ref().visible = true)
 		var w: WeakRef = weakref(p)
 		get_tree().create_timer(s + 3.0).timeout.connect(func() -> void: if w.get_ref() != null: w.get_ref().queue_free())
 	if after_ms > 0.0:
