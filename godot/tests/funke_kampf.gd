@@ -154,7 +154,8 @@ func _lauf() -> void:
 	else:
 		pruefe(false, "Kampf mit Tasche nicht gestartet")
 	await _weg(a)
-	pruefe(sp.contains("\"spark_potion\"]") and sp.contains("zustand.funke = true"), "spiel.gd: Leuchtfunke nicht in der Kampftasche oder nicht zurück in die Welt")
+	# 161 Schritt 1: die Kampftasche steht im Gegenstandskatalog (Feld kampftasche), spiel.gd liest Katalog.kampftasche_folge()
+	pruefe(Katalog.kampftasche_folge().has("spark_potion") and sp.contains("Katalog.kampftasche_folge()") and sp.contains("zustand.funke = true"), "spiel.gd: Leuchtfunke nicht in der Kampftasche oder nicht zurück in die Welt")
 	# Zahlen wie vor 14.12. in held.gd (1211, 1211 B, 348.13b, 677)
 	pruefe(is_equal_approx(float(d["staerke"]), 2.2 * 1.05 / 1.35) and is_equal_approx(float(d["tusche_reich"]), 4.0 * 5.2 / 6.2)
 		and is_equal_approx(float(d["tusche_kraft"]), 1.05 / 1.35) and is_equal_approx(float(d["hoehe_draussen"]), 2.15)
