@@ -26,3 +26,14 @@ Verworfen: P1 „Umzug tools/→godot/daten fehlt“: kein Umzug nötig, tools/ 
 
 ## Neue Reihenfolge
 0 Figurenkatalog einfrieren (Quelle tools/figuren/figuren.json, nur Gepflegtes, Bau kopiert, ein Prüfer, Abzugsvergleich) · 1 Gegenstände (fehlende Teile anlegen, Preise klären) · 2 Beute · 3 Leute/Dorftiere · 4a Monster ohne Kampfdateien · nach „Kampf fertig“: 4b (figur.gd, kampfort, Kits, streuner) und 5 Gemessenes samt arena/kerbe nach Kennung · 6 Held/Söldner · 7 Zuordnung Name→Kennung entfernen, wenn grep keinen Zugriff mehr zeigt.
+
+## Zweite Prüfung (Fassung 3, 17.12., 08:3x): P3 offene Frage, P4 Ablauf; in Fassung 4 eingearbeitet
+18. Bestiarium liest aus figuren.json auch schwaeche, staerke, gebiete, rolle (bestiarium.gd:57); Einfrieren auf einmal ließe es leer. → Schritt 0: Bau erzeugt weiter, Felder wechseln je Schritt.
+19. Prüfwerkzeuge brechen in Schritt 1–4a (figuren.py:310–315 SystemExit; figurenpruefung.py im Bau und Commit-Haken). → Regel je Schritt: Prüfer im selben Commit mitziehen.
+20. Schritt 1 berührt Kampfdateien: kampfort.gd:2923 WAFFE_GRUPPE, aufruf.gd:177 grundformen, mars.gd kampftraenke. → Hüllen bis 4b.
+21. aufruf.gd, mars.gd sind laufende Kampfdateien (Commits 16.12.). → nach 4b.
+22. Schritt 2: Simulation ändert Werte zwangsläufig. → 2a Spiel (Abzug gleich), 2b Simulation nach Chefwort.
+23. Abzugswerkzeug fehlt. → Erster Teil von Schritt 0.
+24. Fehlende Leser: figurenbilder.sh:27, katalog_kampf_2188.gd, draufsicht_2188.py, gegenstaende.py:62 (Spalten), Tests reparatur_35/knopf_bild_842/pim_verband_842 (SHOP_STOCK), absichten.grund_je_art, Brs.begleiter. → Je Schritt genannt.
+25. Tabellen oben widersprachen Fassung 2 (grundformen löschen, einfrieren), Zeilen WISSEN_GEGEN/RUHE_LAUT/TIERLAUT falsch. → Berichtigt.
+26. Vermutung: Bau-Cache auf Katalog = lange Neubauten bei jedem Text. → leute.json bleibt Bauquelle.
