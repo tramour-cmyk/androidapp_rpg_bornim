@@ -17,7 +17,7 @@ const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBO
 const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"]]
 const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
-	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben"]
+	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung"]
 const MAX_PUNKTE := 3000     # Netzpunkte je Fläche (Rechenzeit); Waffen und Schilde haben weniger, ganz gezählt
 var gesehen := {}
 var diag := OS.get_environment("DIAG") != ""
@@ -398,7 +398,8 @@ const BISS_BAHN_BILDER := 8.0
 const GANG_BILDER := 4     # 438a Teil 2: so viele Bilder des Gangs zählen mit ihrer Schnauze zur Spitze des Bisses
 const BISS_BAHN_M := 0.25     # 438a Teil 2: so weit hinter der weitesten Stelle zählt die Schnauze eines Beißers noch zur Spitze
 const NUR_DOLCH := ["Dolch_oben"]     # (9) 170 (Chef 16.12., 16:37): nur Held und Gefährten mit Dolch
-const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben"]     # Hauer: Mannheim 16.12. (Wildschwein hatte keine Angriffsform)
+const NUR_STAB := ["Stab_vor", "Stab_sprung"]     # Paderborn 175 C (Chef 17.12., 08:15 „beides genau als Abwechslung“): wer einen Stab führt, nur diese
+const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung"]     # Hauer: Mannheim 16.12. (Wildschwein hatte keine Angriffsform)
 ## Waffe und Glieder von [o] in der jetzigen Haltung mit gesenkter Klinge; danach steht die Haltung wieder wie vorher
 func _tief(o, sk, lok: Callable, inv: Transform3D) -> Dictionary:
 	var vorher := []
@@ -533,6 +534,10 @@ func _formj(art: String, o, halt: String) -> void:
 		if o.anim == null or not o.anim.has_animation(hn):
 			continue
 		if hn in NUR_DOLCH and not key.ends_with(":dagger"):     # (9) 170: der Schlag von oben ist ein Dolchhieb (dolch_kampf.py)
+			continue
+		# 175 C: Stabschläge nur mit dem Stab, und wer sie hat (figur.gd stab_schlaege), schlägt nur sie
+		var st: Array = o.stab_schlaege()
+		if (hn in NUR_STAB and not st.has(hn)) or (not st.is_empty() and not hn in NUR_STAB):
 			continue
 		var bw := 0.0
 		if o.bite.has(hn):

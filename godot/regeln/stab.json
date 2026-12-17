@@ -1,0 +1,11 @@
+{
+ "_quelle": "Paderborn 175 C (Chef 17.12., 08:03 „Den Stock führt man nach vorne und schlägt damit mit der langen Seite auf den Boden“; 08:15 „Also 175, beides genau als Abwechslung“): Stabschläge Stab_vor (AttackAForward) und Stab_sprung (JumpAttack) aus dem Satz „2 Handed Melee“ (stab_kampf.py). Gemessen 17.12. an Protof-Actor@2HandedMeleeWeaponAnimset.fbx (/mnt/project-files/paderborn/mess/zz_protof_griff.gd): Schwert des Satzes an der rechten Hand, im Handrahmen wie held_kampf.py (x Handgelenk zum Mittelfingerknöchel, z quer vom Klein- zum Zeigefinger), Längen in Handlängen; Streuung über 21 Bilder 0,0000",
+ "griff": [0.8064, -0.3588, -0.3583],
+ "klinge": [0.179, 0.9822, 0.0565],
+ "_mitte_m": "Mitte unseres Stabs (1,70 m, in der Mitte gemessen, halt.json) so weit vor dem Griff: der Stab reicht dann 0,30 m hinter und 1,40 m vor die Hand wie das Schwert des Satzes (0,29 und 1,39 m)",
+ "mitte_m": 0.55,
+ "_kontakt": "s ab Beginn, in dem das vordere Ende des Schwerts am tiefsten ist (Stab_vor 0,11 m über, Stab_sprung 0,11 m unter dem Boden)",
+ "kontakt": {"Stab_vor": 0.9, "Stab_sprung": 1.5},
+ "_wechsel": "Chef 08:15 „beides genau als Abwechslung“: wer einen Stab führt, schlägt nur diese, der Reihe nach, soweit die Ebene sie als reichend nennt",
+ "wechsel": ["Stab_vor", "Stab_sprung"]
+}
