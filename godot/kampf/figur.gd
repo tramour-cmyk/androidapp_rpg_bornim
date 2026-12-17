@@ -180,6 +180,8 @@ func setup(f, k) -> void:
 		_arm()
 	elif Mars.koerper_of(fighter.monster) in ZWEI:
 		_arm_goblin()
+	if fighter.monster != null and Mars.koerper_of(fighter.monster) in ZWEI:
+		_paraden_laden()     # (10) 2b: Paraden der bewaffneten Gegner (regeln/parade_gegner.json)
 	if fighter.monster != null:
 		var sk: Skeleton3D = _find(model, "Skeleton3D")
 		if sk:
@@ -6509,6 +6511,8 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 func parade_liste(von: Vector3) -> Array:
 	if _ss() or anim == null:
 		return []
+	if fighter.monster != null:     # (10) 2b
+		return _parade_gegner_namen().filter(func(x: Variant) -> bool: return anim.has_animation(String(x)))
 	var main: String = _waffe_id()
 	if main == "" or Tragen.art_von(main) == "bogen" or main in Tragen.GANG_BOGEN:
 		return []
@@ -6527,6 +6531,60 @@ func parade_liste(von: Vector3) -> Array:
 	return liste.filter(func(x): return anim.has_animation(x))
 
 
+## (10) 2b (Chef 15.12., 13:48; 17.12., 10:21 „für die Parade brauche ich natürlich die Waffen“; 10:29 Schamane mit Stab): die
+## Paraden der bewaffneten Gegner je Art und Kit aus regeln/parade_gegner.json; P1_/P2_ kommen aus kampf-bewegungen.bin (Paraden
+## des Helden, held_kampf.py) und werden auf das UAL-Gerüst des Gegners übertragen wie beim Kaufhelden (_kaufheld)
+const PARADE_GEGNER := "res://regeln/parade_gegner.json"
+static var parade_gegner_regel: Dictionary = {}
+static var parade_bew: Dictionary = {}     # Name -> Animation (P1_/P2_ aus kampf-bewegungen.bin), einmal geladen
+
+static func _parade_gegner_regel() -> Dictionary:
+	if parade_gegner_regel.is_empty() and FileAccess.file_exists(PARADE_GEGNER):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(PARADE_GEGNER))
+		if j is Dictionary:
+			parade_gegner_regel = j
+	return parade_gegner_regel
+
+
+func _parade_gegner_namen() -> Array:
+	var je: Dictionary = (_parade_gegner_regel().get("bewegungen", {}) as Dictionary).get(_gob_art(), {})
+	return je.get(_gob_kit(), je.get("*", []))
+
+
+func _paraden_laden() -> void:
+	if anim == null:
+		return
+	var sk := _find(model, "Skeleton3D") as Skeleton3D
+	var namen := _parade_gegner_namen().filter(func(x: Variant) -> bool: return String(x).begins_with("P") and not anim.has_animation(String(x)))
+	if sk == null or namen.is_empty() or sk.find_bone("pelvis") < 0 or not FileAccess.file_exists(KAMPF_BEW):
+		return
+	if parade_bew.is_empty():
+		var sc := Gebiet.lade_glb(KAMPF_BEW)
+		var ap0 := _find(sc, "AnimationPlayer") as AnimationPlayer
+		if ap0:
+			for n in ap0.get_animation_list():
+				if String(n).begins_with("P1_") or String(n).begins_with("P2_"):
+					parade_bew[String(n)] = ap0.get_animation(n).duplicate(true)
+		sc.free()
+	var f := sk.get_bone_rest(sk.find_bone("pelvis")).origin.length() / HeldFigur.bew_becken
+	var pfad := str(HeldFigur._pfad(model, sk))
+	var lib := anim.get_animation_library("")
+	for nm: String in namen:
+		if not parade_bew.has(nm):
+			continue
+		var an := (parade_bew[nm] as Animation).duplicate(true) as Animation
+		for t in range(an.get_track_count() - 1, -1, -1):
+			var bn := String(an.track_get_path(t)).get_slice(":", 1)
+			an.track_set_path(t, NodePath("%s:%s" % [pfad, bn]))
+			var ty := an.track_get_type(t)
+			if ty == Animation.TYPE_SCALE_3D or (ty == Animation.TYPE_POSITION_3D and bn not in ["pelvis", "root"]) or sk.find_bone(bn) < 0:
+				an.remove_track(t)
+			elif ty == Animation.TYPE_POSITION_3D:
+				for i in an.track_get_key_count(t): an.track_set_key_value(t, i, an.track_get_key_value(t, i) * f)
+		an.loop_mode = Animation.LOOP_NONE
+		lib.add_animation(nm, an)
+
+
 ## (10) die Parade spielen: die Waffe steht im Kontakt der Bewegung beim Aufschlag [lands_ms] (wie abwehr() mit dem Schild)
 func pariert(lands_ms: int, von := Vector3.INF) -> bool:
 	var liste := parade_liste(von)
@@ -6538,7 +6596,7 @@ func pariert(lands_ms: int, von := Vector3.INF) -> bool:
 		nm = liste[(abwehr_nr + hash(String(fighter.id))) % liste.size()]
 	_abwehr_letzt = nm
 	abwehr_nr += 1
-	var k: float = float(kampf_info.get("kontakt", {}).get(nm, 0.25))
+	var k: float = float((_parade_gegner_regel().get("kontakt", {}) as Dictionary).get(nm, kampf_info.get("kontakt", {}).get(nm, 0.25)))
 	var vor_ms := lands_ms - int(k * 1000.0)
 	if OS.get_environment("MESS") != "" or OS.get_environment("SCHAU_FEHL") != "":
 		print("PARADE %s %s: Aufschlag in %d ms, Kontakt nach %d ms, Beginn in %d ms" % [fighter.id, nm, lands_ms, int(k * 1000.0), vor_ms])
@@ -6650,7 +6708,7 @@ func dodge(after_ms: int, nm := "") -> void:
 	if _ebene_bild() and not down:
 		var na := nm if nm != "" else ("Ausweichen" if anim and anim.has_animation("Ausweichen") else "")
 		# 2.13 Kobold (Chef 10.12., 22:19): wer eine Abwehr hat (Kobold, Goblin), wehrt jeden zweiten Angriff ab, statt auszuweichen
-		if nm == "" and fighter.monster != null and anim and anim.has_animation("Abwehr"):
+		if nm == "" and fighter.monster != null and anim and anim.has_animation("Abwehr") and _parade_gegner_namen().is_empty():     # (10) 2b: wer pariert, dem sagt die Regel, wann
 			if ausweich_nr % 2 == 0:
 				na = "Abwehr"
 		if na != "" and anim and anim.has_animation(na):
