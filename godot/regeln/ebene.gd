@@ -717,7 +717,8 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	var ziel := t.p if platz == Vector2.INF else platz
 	# 438a: wer nicht vorstößt, geht bis an seinen Platz (dort erreicht seine Spitze den Körper, _hinein), nicht nur in Reichweite
 	var bis_platz := not _stoesst(f) and platz != Vector2.INF
-	# (9) 169 B: Held und Gefährten gehen weiter an ihren Platz, solange von hier kein Hieb den Körper erreicht (_reicht_hier)
+	# (9) 169 B: Held, Gefährten und (Chef 17.12., 22:09 „198, ja.“) Gegner gehen weiter an ihren Platz, solange von hier kein Hieb
+	# den Körper erreicht (_reicht_hier)
 	while rest > 0 and (not trifft(f, a, t) or (bis_platz and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]))
 			or (platz != Vector2.INF and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]) and not _reicht_hier(f, t))):
 		# Schritt 3: steht ein Hindernis oder eine Wand auf der Geraden zum Platz, geht er den kürzesten freien Weg darum herum
@@ -2361,11 +2362,13 @@ func _form_merk(x: Figur) -> int:
 	return int(m[1])
 
 
+## Offenbach 17.12. (Chef 17.12., 22:09 „198, ja.“): 169 B gilt auch für Gegner mit gemessenen Waffenschlägen (Skelett, Kobold,
+## Krogg, Goblin …); wer nur beißt (alle gemessenen Angriffe „biss“), wie bisher
 func _reicht_hier(f: Figur, t: Figur) -> bool:
-	if f.seite != "PARTY" or (t.form.get("koerper", []) as Array).is_empty():
+	if (t.form.get("koerper", []) as Array).is_empty():
 		return true
 	var angriffe: Dictionary = f.form.get("angriffe", {})
-	if angriffe.keys().filter(func(x: Variant) -> bool: return String(x) != "*").is_empty():
+	if angriffe.keys().filter(func(x: Variant) -> bool: return String(x) != "*" and not bool((angriffe[x] as Dictionary).get("biss", false))).is_empty():
 		return true
 	var V: Dictionary = W().get("vorstoss", {})
 	if V.is_empty():
@@ -2387,7 +2390,7 @@ func _reicht_hier(f: Figur, t: Figur) -> bool:
 	var leib_t := form_bei((t.form.get("koerper", []) as Array) + (gesenkt(t.form.get("kampf", {}), tief).get("glieder", t.form.get("glieder", [])) as Array), t.p, tb)
 	var halt: Dictionary = gesenkt(t.form.get("kampf", {}), tief)
 	var max_m := float(V["max_m"])
-	var pm := _angriffsplatz_in(f, t, false)
+	var pm := _angriffsplatz_in(f, t, false) if f.seite == "PARTY" else INF     # im Schlag heran treten nur Held und Gefährten (_vorstoss_in)
 	if pm != INF:
 		max_m += maxf(0.0, f.p.distance_to(t.p) - pm)
 	var oben_t := -INF
