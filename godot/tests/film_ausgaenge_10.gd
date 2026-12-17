@@ -220,6 +220,58 @@ func _lauf() -> void:
 				mess[0] = ""
 				mw[0] = "%.2f %s -> %s: %s" % [n / 30.0, a, t, aus]
 				mw[1] = [INF, 0.0, INF, 0.0, INF, 0.0]
+		if OS.get_environment("EBMESS") != "" and kf.figures.has("hero"):     # Ebene gegen Bild: Spitze und Körper (Offenbach 17.12., Sokrates 23:06)
+			var eb: Variant = m._ebene()
+			var hf2: Variant = kf.figures["hero"]
+			for id: Variant in kf.figures:
+				var g: Variant = kf.figures[id]
+				if id == "hero" or g.anim == null or not String(g.anim.current_animation).begins_with("Hieb"):
+					continue
+				var ef: Variant = eb.finde(String(id))
+				var et: Variant = eb.finde("hero")
+				if ef == null or et == null:
+					continue
+				var ang: Dictionary = (ef.form.get("angriffe", {}) as Dictionary).get(String(g.anim.current_animation), {})
+				if ang.is_empty():
+					continue
+				var welt := func(cs: Array) -> Array:
+					var o := []
+					for c: Array in cs:
+						var p0: Vector3 = c[0]
+						var p1: Vector3 = c[1]
+						var w0: Vector3 = kf.to_global(kf.ebene_welt(Vector2(p0.x, p0.y))) + Vector3.UP * p0.z
+						var w1: Vector3 = kf.to_global(kf.ebene_welt(Vector2(p1.x, p1.y))) + Vector3.UP * p1.z
+						o.append([w0, w1, float(c[2])])
+					return o
+				var fb: float = (et.p - ef.p).angle()
+				var spE: Array = welt.call(eb.form_bei(ang["spitze"], ef.p, fb))
+				var kampf: Dictionary = et.form.get("kampf", {})
+				var leibE: Array = welt.call(eb.form_bei((et.form.get("koerper", []) as Array) + (kampf.get("glieder", et.form.get("glieder", [])) as Array), et.p, eb._bild_blick(et)))
+				var wB := waffen(g)
+				var kB: Array = hf2.koerper()
+				var vorE := -INF
+				var vorB := -INF
+				var fw: Vector3 = (hf2.global_position - g.global_position) * Vector3(1, 0, 1)
+				fw = fw.normalized()
+				for c: Array in spE:
+					vorE = maxf(vorE, maxf((c[0] - g.global_position).dot(fw), (c[1] - g.global_position).dot(fw)))
+				var spB := Vector3.ZERO
+				var qw: Vector3 = fw.cross(Vector3.UP)
+				for c: Array in wB:
+					for q: Vector3 in [c[0], c[1]]:
+						var d3: Vector3 = q - g.global_position
+						if d3.dot(fw) > vorB:
+							vorB = d3.dot(fw)
+							spB = Vector3(d3.dot(fw), d3.dot(qw), d3.y)
+				var vornE := INF
+				var vornB := INF
+				for c: Array in leibE:
+					vornE = minf(vornE, minf((c[0] - g.global_position).dot(fw), (c[1] - g.global_position).dot(fw)) - float(c[2]))
+				for c: Array in kB:
+					vornB = minf(vornB, minf((c[0] - g.global_position).dot(fw), (c[1] - g.global_position).dot(fw)) - float(c[2]))
+				print("EBMESS %.2f %s %s %.2f | Punkt Ebene-Bild %.2f / Held %.2f | Ebene Spitze->Ebene Körper %.2f | Bild Waffe->Bild Körper %.2f | Ebene Spitze->Bild Körper %.2f | Bild Waffe->Ebene Körper %.2f | Spitze vor Angreifer: Ebene(Bahn) %.2f Bild(jetzt) %.2f | Körper des Helden vorn: Ebene %.2f Bild %.2f | Bildspitze vor/seit/hoch %s" % [n / 30.0, id, g.anim.current_animation, g.anim.current_animation_position,
+						(kf.to_global(kf.ebene_welt(ef.p)) * Vector3(1, 0, 1)).distance_to(g.global_position * Vector3(1, 0, 1)), (kf.to_global(kf.ebene_welt(et.p)) * Vector3(1, 0, 1)).distance_to(hf2.global_position * Vector3(1, 0, 1)),
+						eb.form_luecke(spE, leibE), luecke(wB, kB), luecke(spE, kB), luecke(wB, leibE), vorE, vorB, vornE, vornB, spB])
 		if OS.get_environment("SPITZE") != "":     # Geschoss: wo der Körper des Bolzens steht, gegen die Stabspitze des Werfers
 			for pj: Variant in kf.get_children():
 				var bd := pj.get_node_or_null("Body") as Node3D if pj is Node3D else null
