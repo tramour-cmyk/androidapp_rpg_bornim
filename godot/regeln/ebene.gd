@@ -704,6 +704,8 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		return 0
 	var zum := func(q: Vector2) -> float: return (t.p - q).angle()
 	var rest := weg
+	var zurueck_klemme := 0
+	var plaetze := PackedVector2Array()
 	var k := drehen(f, zum.call(f.p), false, t)
 	rest -= maxi(k, 0)
 	var n := 0
@@ -723,6 +725,20 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 		# Schritt 3: steht ein Hindernis oder eine Wand auf der Geraden zum Platz, geht er den kürzesten freien Weg darum herum
 		# (Regelseite 5: „kürzester freier Weg“); auf dem Umweg darf ein Schritt vom Ziel wegführen
 		var zw := _umweg(f, ziel, t)
+		# Osnabrück A (Chef 17.12., 18:30 „193. A und B“; Build 331 Felsen: Wolf 3 lief geradeaus, wich an Wolf 1 aus und steckte mit
+		# der Schnauze zwischen Wolf 1 und 2): ein Gegner plant den Weg von Anfang an für den Umkreis seiner Form um Figuren und
+		# Hindernisse, sonst für seine Breite; findet sich keiner, geht er wie bisher
+		if hat_raum() and f.seite == "FOES" and not Weg.frei(f.p, ziel, umkreis(f), sperren(f, [t]), waende(false), true, true):
+			if plaetze.is_empty():
+				plaetze = _plaetze(f, t, a, ziel)
+			var rund := Weg.suche(f.p, plaetze, umkreis(f), rand, sperren(f, [t]), waende(false))
+			if rund.is_empty():
+				rund = weg_zum(f, ziel, [t])
+			elif rund[rund.size() - 1] != ziel:
+				ziel = rund[rund.size() - 1]     # der nächste Platz am Ziel, zu dem seine ganze Form einen Weg hat
+				platz = ziel
+			if not rund.is_empty():
+				zw = rund[0]
 		var h := schritt(f, zw, "heranruecken", zum, false, t if zw == ziel else null)
 		if h == "" and hat_raum():
 			# am Kampfort steckt er sonst fest (lange Form quer am Hindernis, kein Platz zum Drehen): Weg für den Umkreis der Form
@@ -734,6 +750,11 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 			h = schritt(f, zw2, "heranruecken", func(_q: Vector2) -> float: return gb, false, zu2)
 			if h == "":
 				h = schritt(f, zw2, "heranruecken", func(_q: Vector2) -> float: return f.blick, false, zu2)
+		# Osnabrück B (Chef 17.12., 18:30 „193. A und B“): steckt ein Gegner fest (kein Schritt zum Ziel, kein Umweg), tritt er
+		# zurück (höchstens arena.klemme_zurueck_schritte je Heranrücken; Ausnahme von „nie weg vom Ziel“, Chef 06.12. „A“) und setzt neu an
+		if h == "" and f.seite == "FOES" and hat_raum() and zurueck_klemme < int(W()["klemme_zurueck_schritte"]) and _klemme_zurueck(f, t, ziel):
+			h = "zurueck"
+			zurueck_klemme += 1
 		if h == "":
 			_log("wartet", f)
 			break
@@ -743,6 +764,50 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 			_log("unterbrochen", f)
 			break
 	return n
+
+
+## Osnabrück A: alle Plätze am Ziel [t] (wie platz_finden je SUCHE_GRAD rundum), an denen [f] mit [a] trifft und frei steht; [ziel]
+## (der Platz aus platz_finden) zuerst
+func _plaetze(f: Figur, t: Figur, a: Dictionary, ziel: Vector2) -> PackedVector2Array:
+	var aus := PackedVector2Array([ziel])
+	var alt_p := f.p
+	var alt_b := f.blick
+	for i in int(360.0 / SUCHE_GRAD):
+		var d := Vector2.RIGHT.rotated(deg_to_rad(SUCHE_GRAD * i))
+		var lo := 0.0
+		var hi := 8.0
+		for j in 16:
+			var m := 0.5 * (lo + hi)
+			if Arena.kapsel_abstand(kapsel_bei(f, t.p + d * m, (-d).angle()), kapsel_gezeigt(t)) < 0.0:
+				lo = m
+			else:
+				hi = m
+		var p := t.p + d * (hi + _hinein(f, t, a, d, hi))
+		f.p = p
+		f.blick = (-d).angle()
+		if trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f)):
+			aus.append(p)
+	f.p = alt_p
+	f.blick = alt_b
+	return aus
+
+
+## Osnabrück B: ein Schritt (schritt_m) von [f] weg von [t], Blick bleibt (rückwärts); gewählt wird die erste freie Richtung um
+## „gerade zurück“ (AUSWEICH_GRAD), zuerst eine, von der ein Weg für den Umkreis der Form zum [ziel] führt; gibt true zurück, wenn es ging
+func _klemme_zurueck(f: Figur, t: Figur, ziel: Vector2) -> bool:
+	var s := float(W()["schritt_m"])
+	var weg := (f.p - t.p).normalized() if f.p.distance_to(t.p) > GLEICH else Vector2.from_angle(f.blick + PI)
+	for mit_weg: bool in [true, false]:
+		for g: float in AUSWEICH_GRAD:
+			var q := f.p + weg.rotated(deg_to_rad(g)) * s
+			if not stellung_frei(f, q, f.blick):
+				continue
+			if mit_weg and Weg.suche(q, PackedVector2Array([ziel]), umkreis(f), rand, sperren(f, [t]), waende(false)).is_empty():
+				continue
+			f.p = q
+			_log("zurueck", f, "klemme=ja")
+			return true
+	return false
 
 
 ## der nächste Punkt auf dem Weg von [f] nach [ziel] (am Ziel steht [t]): [ziel] selbst, wenn kein Hindernis und keine Wand auf der

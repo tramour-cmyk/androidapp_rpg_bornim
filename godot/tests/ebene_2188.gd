@@ -87,8 +87,13 @@ func _heranruecken() -> Array:
 	var n := e.heranruecken(w, h, 9)
 	ok("Heranrücken", e.trifft(w, Ebene.bester(w), h) and n <= 9 and leer == "" and _sauber(e) == "",
 		"Wolf um den Fels (Hindernis im Weg) an den Helden, %d Schritte ≤ 9, trifft, nie überlappt (Kleriker daneben)" % n)
-	var wege := e.protokoll.filter(func(z: String) -> bool: return "figur=wolf" in z and "handlung=ausweichen" in z).size()
-	ok("Heranrücken", wege > 0, "Hindernis im Weg umgangen: %d Schritte Ausweichen" % wege)
+	# Osnabrück (Regel 193 A, Chef 17.12., 18:30): ein Gegner plant den Weg um den Fels und weicht nicht erst unterwegs aus; umgangen
+	# heißt: sein Weg entfernt sich von der Geraden Start–Held mindestens um den Halbmesser des Felses (er geht nicht hindurch)
+	var weit := 0.0
+	for z: String in e.protokoll.filter(func(z: String) -> bool: return "figur=wolf " in z and ("handlung=heranruecken" in z or "handlung=ausweichen" in z)):
+		var q := Vector2(float(z.get_slice(" x=", 1).get_slice(" ", 0)), float(z.get_slice(" y=", 1).get_slice(" ", 0)))
+		weit = maxf(weit, q.distance_to(Geometry2D.get_closest_point_to_segment(q, Vector2(2.6, 0.6), h.p)))
+	ok("Heranrücken", weit >= 0.5, "Hindernis im Weg umgangen: Weg bis %.2f m neben der Geraden (Fels 0,50 m)" % weit)
 	return e.protokoll
 
 
