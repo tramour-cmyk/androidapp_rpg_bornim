@@ -22,6 +22,7 @@ AUFBAU = {
     "id": (True, "feste Kennung, klein mit Unterstrich, nie aendern (Spielstaende)"),
     "name": (True, "{de, en}"),
     "art": (True, "eine aus ARTEN"),
+    "gruppe": (False, "nur Waffen: Waffengruppe des BRS (werte.json „waffen“), liest BrsHeld.WAFFE_GRUPPE (161 Schritt 1)"),
     "platz": (False, "eine aus PLAETZE oder null (nicht anlegbar)"),
     "stufe": (False, "Heldenstufe ab der erhaeltlich (BRS); null = offen"),
     "preis": (False, "Grundpreis in Gold (BRS, vor Ruf); 0 = unverkaeuflich; null = offen"),

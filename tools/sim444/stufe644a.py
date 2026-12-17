@@ -32,12 +32,9 @@ import sim  # noqa: E402
 GW = sim.GRUNDWERTE
 AFFIX = {"kraft": "STR", "gewandtheit": "DEX", "zaehigkeit": "CON", "verstand": "INT", "wahrnehmung": "WIS", "wille": "CHA"}
 PLAETZE = ["HEAD", "CHEST", "ARMS", "LEGS", "CLOAK", "AMULET", "RING", "MAIN_HAND", "OFF_HAND"]
-WAFFE_GRUPPE = {"": "Faustkampf", "dagger": "Dolche", "shortsword": "Einhänder", "scimitar": "Einhänder", "handaxe": "Einhänder",
-                "longsword": "Einhänder", "battleaxe": "Einhänder", "rapier": "Einhänder", "mace": "Stumpfe Waffen",
-                "quarterstaff": "Stumpfe Waffen", "warhammer": "Stumpfe Waffen", "morningstar": "Stumpfe Waffen",
-                "wand": "Stumpfe Waffen", "staff": "Stumpfe Waffen", "spear": "Stangenwaffen", "halberd": "Stangenwaffen",
-                "greatsword": "Zweihänder", "greataxe": "Zweihänder", "maul": "Zweihänder", "shortbow": "Bogen",
-                "longbow": "Bogen", "light_crossbow": "Armbrust"}
+# 161 Schritt 1: Waffengruppe je Grundform aus dem Gegenstandskatalog (Feld „gruppe“), wie BrsHeld.WAFFE_GRUPPE
+with open(os.path.join(HIER, "..", "gegenstaende", "gegenstaende.json"), encoding="utf-8") as _f:
+    WAFFE_GRUPPE = {"": "Faustkampf", **{g["id"]: g["gruppe"] for g in json.load(_f)["gegenstaende"] if g.get("gruppe")}}
 TRUHE = {"Einhänder": "longsword_oakford", "Dolche": "rapier_whisper", "Stumpfe Waffen": "mace_of_dawn", "Bogen": "longbow_blackyew",
          "Armbrust": "crossbow_nightwatch", "Zweihänder": "greatsword_nameless", "Stangenwaffen": "spear_wolf",
          "Heilmagie": "mace_of_dawn", "Evokation": "staff_of_embers"}

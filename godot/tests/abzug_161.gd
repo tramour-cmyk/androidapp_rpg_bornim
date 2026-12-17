@@ -10,7 +10,7 @@ func _initialize() -> void:
 		if a.begins_with("--aus="):
 			aus = a.substr(6)
 	var a := {"tabellen": Tabellen.lade(), "monster": {}, "begleiter": {},
-		"laeden": _laeden()}
+		"laeden": _laeden(), "waffe_gruppe": _waffe_gruppe()}
 	var rudel: Dictionary = Brs.lade().get("merkmale", {}).get("rudel", {})
 	for k in Brs.lade().get("kennungen", {}):
 		if String(k).begins_with("_"):
@@ -35,3 +35,9 @@ func _laeden() -> Dictionary:
 		return {"Thessa": c.SHOP_STOCK, "Osric": c.OSRIC_STOCK, "Morwen": c.HERBALIST_STOCK}
 	var k = load("res://skripte/katalog.gd")
 	return {"Thessa": k.call("laden", "Thessa"), "Osric": k.call("laden", "Osric"), "Morwen": k.call("laden", "Morwen")}
+
+## Waffengruppe je Grundform; alte Stände const, ab 161 Schritt 1 static var aus dem Katalog
+func _waffe_gruppe() -> Dictionary:
+	var s = load("res://regeln/brs_held.gd")
+	var c: Dictionary = s.get_script_constant_map()
+	return c.WAFFE_GRUPPE if c.has("WAFFE_GRUPPE") else s.WAFFE_GRUPPE

@@ -494,12 +494,17 @@ static func fuer_spiel(name_: String, v := "Mensch", hk := WANDERER, neue_uid: C
 	return b
 
 # ---------------------------------------------------------------- Kampfblatt (870.2, LISTE-UMZUG-BRS.md Schritt 2)
-## Grundform der Gegenstaende -> Waffengruppe des BRS (werte.json „waffen“); unbewaffnet Faustkampf
-const WAFFE_GRUPPE := {"": "Faustkampf", "dagger": "Dolche", "shortsword": "Einhänder", "scimitar": "Einhänder", "handaxe": "Einhänder",
-	"longsword": "Einhänder", "battleaxe": "Einhänder", "rapier": "Einhänder", "mace": "Stumpfe Waffen", "quarterstaff": "Stumpfe Waffen",
-	"warhammer": "Stumpfe Waffen", "morningstar": "Stumpfe Waffen", "wand": "Stumpfe Waffen", "staff": "Stumpfe Waffen",
-	"spear": "Stangenwaffen", "halberd": "Stangenwaffen", "greatsword": "Zweihänder", "greataxe": "Zweihänder", "maul": "Zweihänder",
-	"shortbow": "Bogen", "longbow": "Bogen", "light_crossbow": "Armbrust"}
+## Grundform der Gegenstaende -> Waffengruppe des BRS (werte.json „waffen“); unbewaffnet Faustkampf. 161 Schritt 1: die Gruppe je Waffe
+## steht im Gegenstandskatalog (Feld „gruppe“), hier nur gesammelt; Lesepfad BrsHeld.WAFFE_GRUPPE bleibt (kampfort.gd, brs_kampf.gd)
+static var WAFFE_GRUPPE: Dictionary = _waffe_gruppen()
+
+static func _waffe_gruppen() -> Dictionary:
+	var out := {"": "Faustkampf"}
+	var k: Dictionary = Katalog.lade()
+	for id in k:
+		if k[id].get("gruppe") != null:
+			out[id] = String(k[id]["gruppe"])
+	return out
 
 ## 870.3 (870a 3 A): Kampfhandlungen und Zauber, die [fert] freischaltet (werte.json „handlungen“: Fertigkeit ab „ab“, „alle“
 ## für jeden; „zauber“: Schule ab „ab“), ohne die schon in [schon]

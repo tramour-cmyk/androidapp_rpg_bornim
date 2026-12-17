@@ -1258,6 +1258,7 @@
     "en": "Dagger"
    },
    "art": "waffe",
+   "gruppe": "Dolche",
    "platz": "haupthand",
    "stufe": 1,
    "preis": 2,
@@ -1292,6 +1293,7 @@
     "en": "Shortsword"
    },
    "art": "waffe",
+   "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
    "preis": 10,
@@ -1326,6 +1328,7 @@
     "en": "Scimitar"
    },
    "art": "waffe",
+   "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
    "preis": 25,
@@ -1360,6 +1363,7 @@
     "en": "Handaxe"
    },
    "art": "waffe",
+   "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
    "preis": 5,
@@ -1394,6 +1398,7 @@
     "en": "Mace"
    },
    "art": "waffe",
+   "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 1,
    "preis": 5,
@@ -1428,6 +1433,7 @@
     "en": "Spear"
    },
    "art": "waffe",
+   "gruppe": "Stangenwaffen",
    "platz": "haupthand",
    "stufe": 1,
    "preis": 1,
@@ -1462,6 +1468,7 @@
     "en": "Quarterstaff"
    },
    "art": "waffe",
+   "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 1,
    "preis": 1,
@@ -1496,6 +1503,7 @@
     "en": "Rapier"
    },
    "art": "waffe",
+   "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 2,
    "preis": 25,
@@ -1530,6 +1538,7 @@
     "en": "Longsword"
    },
    "art": "waffe",
+   "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
    "preis": 15,
@@ -1564,6 +1573,7 @@
     "en": "Battleaxe"
    },
    "art": "waffe",
+   "gruppe": "Einhänder",
    "platz": "haupthand",
    "stufe": 1,
    "preis": 10,
@@ -1598,6 +1608,7 @@
     "en": "Morningstar"
    },
    "art": "waffe",
+   "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 3,
    "preis": 15,
@@ -1632,6 +1643,7 @@
     "en": "Warhammer"
    },
    "art": "waffe",
+   "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 2,
    "preis": 15,
@@ -1666,6 +1678,7 @@
     "en": "Wand"
    },
    "art": "waffe",
+   "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
    "stufe": 2,
    "preis": 30,
@@ -1700,6 +1713,7 @@
     "en": "Greatsword"
    },
    "art": "waffe",
+   "gruppe": "Zweihänder",
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 50,
@@ -1734,6 +1748,7 @@
     "en": "Greataxe"
    },
    "art": "waffe",
+   "gruppe": "Zweihänder",
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 30,
@@ -1768,6 +1783,7 @@
     "en": "Maul"
    },
    "art": "waffe",
+   "gruppe": "Zweihänder",
    "platz": "beide_haende",
    "stufe": 4,
    "preis": 10,
@@ -1802,6 +1818,7 @@
     "en": "Halberd"
    },
    "art": "waffe",
+   "gruppe": "Stangenwaffen",
    "platz": "beide_haende",
    "stufe": 2,
    "preis": 20,
@@ -1836,6 +1853,7 @@
     "en": "Arcane Staff"
    },
    "art": "waffe",
+   "gruppe": "Stumpfe Waffen",
    "platz": "beide_haende",
    "stufe": 2,
    "preis": 40,
@@ -1870,6 +1888,7 @@
     "en": "Shortbow"
    },
    "art": "waffe",
+   "gruppe": "Bogen",
    "platz": "beide_haende",
    "stufe": 1,
    "preis": 25,
@@ -1904,6 +1923,7 @@
     "en": "Longbow"
    },
    "art": "waffe",
+   "gruppe": "Bogen",
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 50,
@@ -1938,6 +1958,7 @@
     "en": "Light Crossbow"
    },
    "art": "waffe",
+   "gruppe": "Armbrust",
    "platz": "beide_haende",
    "stufe": 2,
    "preis": 25,
