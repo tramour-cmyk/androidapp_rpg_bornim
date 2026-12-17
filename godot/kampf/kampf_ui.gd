@@ -113,7 +113,7 @@ static func ecke_dp(_vp: Viewport) -> float:
 	if d == null:
 		return ecke
 	var px := 0
-	for pos in [3, 2]:     # RoundedCorner.POSITION_BOTTOM_LEFT, POSITION_BOTTOM_RIGHT
+	for pos: int in [3, 2]:     # RoundedCorner.POSITION_BOTTOM_LEFT, POSITION_BOTTOM_RIGHT
 		var rc = d.getRoundedCorner(pos)
 		if rc != null:
 			px = maxi(px, int(rc.getRadius()))
@@ -241,7 +241,7 @@ func _ready() -> void:
 	schnell_knopf.text = t("Schnell ›", "Quick ›")
 	schnell_knopf.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	schnell_knopf.custom_minimum_size = Vector2(0, 40 * dp)
-	for art in ["normal", "hover", "pressed", "disabled"]:
+	for art: String in ["normal", "hover", "pressed", "disabled"]:
 		schnell_knopf.add_theme_stylebox_override(art, _box(Color.BLACK, RIM, 10, 6, 1.0))
 	schnell_knopf.add_theme_color_override("font_color", GOLD)
 	schnell_knopf.visible = false
@@ -270,7 +270,7 @@ func _ready() -> void:
 	full_log.visible = false
 	full_log.mouse_filter = Control.MOUSE_FILTER_STOP
 	full_log.gui_input.connect(_full_log_input)
-	Zurueck.melde(full_log, func(): _show_full_log(false))     # 833 A, 549a: Android-Zurück schließt den Bericht (nur offen)
+	Zurueck.melde(full_log, func() -> void: _show_full_log(false))     # 833 A, 549a: Android-Zurück schließt den Bericht (nur offen)
 	root.add_child(full_log)
 	_stil_833()
 	# 836 (Homer 830) „Nahkampf erreicht nur die vordere Reihe.“ entfällt (Chef 09.12., 14:15): die Arena hat keine Reihen mehr; ein Tipp
@@ -642,7 +642,7 @@ const BERICHT_RAND_DP := 24.0
 func _bericht_833() -> void:
 	var rand := MarginContainer.new()
 	rand.mouse_filter = Control.MOUSE_FILTER_PASS
-	for s in ["left", "right"]:
+	for s: String in ["left", "right"]:
 		rand.add_theme_constant_override("margin_" + s, int(BERICHT_RAND_DP * dp))
 	rand.add_theme_constant_override("margin_top", int(12 * dp))
 	rand.add_theme_constant_override("margin_bottom", int(12 * dp))
@@ -676,7 +676,7 @@ func _bericht_833() -> void:
 	r.text = bericht_bbcode()
 	sc.add_child(r)
 	v.add_child(Spielstaende.linie())
-	v.add_child(Spielstaende.knopfzeile(Spielstaende.knopf("neben", t("Zurück", "Back"), func(): _show_full_log(false), true), null))
+	v.add_child(Spielstaende.knopfzeile(Spielstaende.knopf("neben", t("Zurück", "Back"), func() -> void: _show_full_log(false), true), null))
 	# newest at the bottom, as in the small log
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -3695,7 +3695,7 @@ func _draw_switches(sr: Rect2) -> void:
 func handbuch_zeigen() -> void:
 	if has_node("Schirm"):
 		return
-	var d := Spielstaende.schirm(self, Sprache.t(Sprache.texte.get("anleitung", {}).get("titel", "")), func(): pass)
+	var d := Spielstaende.schirm(self, Sprache.t(Sprache.texte.get("anleitung", {}).get("titel", "")), func() -> void: pass)
 	Menue.absaetze(d["inhalt"], Menue.anleitung_teile(true))
 
 ## Where the stroke from a sign to its own head starts: from below when the sign is above, else from the near edge.
