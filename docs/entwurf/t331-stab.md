@@ -53,3 +53,25 @@ Ein Weg: über den letzten Build installieren; am A56 im Reiter „Test“ je Ze
 - `stiel_2024`: Axt des Grak in P2_ParryFront bis 0,36 m neben der Faust (Grenze 0,04 m), neu seit 17.12.; Ursache nicht belegt (Vermutung eines Prüfers: nicht die Gegnerparade, da Krogg und Grak nicht in `parade_gegner.json` stehen).
 
 ## Ergebnis
+
+Chef 17.12., 18:03 („Build 331 · Ergebnis“, Wortlaut):
+- 331.1 ✓
+- 331.2 ✓
+- 331.3 ✓
+- 331.4 ✓ glaube schon, weniger Anlass zum Parieren
+- 331.5 ✓
+- 331.6 ✓
+- 331.7 ✓ denke passt
+- 331.8 ✓
+- 331.9 ✓
+- 331.10 ✓
+- 331.11 ✓
+- 331.12 ✓ Durchbruch
+- 331.13 ✓
+- 331.14 ✓
+- 331.15 ✗ siehe Chat...
+- 331.16 ✓
+- 331.17 ✗ wo soll ich die herbekommen???
+- 331.18 ✗ nicht um Angebot
+
+Dazu: „Ja, aber bei diesen Klamotten, da kannst du auch ein Bild zeigen. Sorry, das muss ich ja nicht in der App testen. Also wenn das vom Zufall abhängt, ob das im Laden verfügbar ist, wie soll ich das testen?“ → 331.17/331.18 als Bild `/mnt/project-files/magdeburg/kleider-331-17-18.jpg` nachgereicht (Telegram 17.12., 18:1x). 331.15 ✗ „siehe Chat“ = Bogen verkehrt in der Hand, Sehne zeigt vom Körper weg (Chef 17.12., 17:58); bearbeitet Thread Passau.
