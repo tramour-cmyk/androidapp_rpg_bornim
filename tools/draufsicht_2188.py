@@ -17,6 +17,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import monsterwerte     # 161 Schritt 4a: kennungen aus dem Figurenkatalog
+
 from PIL import Image, ImageDraw, ImageFont
 
 WURZEL = Path(__file__).resolve().parent.parent
@@ -210,7 +213,7 @@ def tafel(keys, w, titel, ziel, commit):
 def main(argv):
     ziel = Path(argv[0]) if argv else WURZEL / "docs/chefsache/bilder/2026-12"
     ziel.mkdir(parents=True, exist_ok=True)
-    w = json.loads(WERTE.read_text(encoding="utf-8"))
+    w = monsterwerte.fuelle(json.loads(WERTE.read_text(encoding="utf-8")))
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=WURZEL, capture_output=True, text=True).stdout.strip()
     kap = w["arena"]["kapsel_je_art"]
     held = sorted(k for k in kap if k.startswith(("held:", "soeldner:")))

@@ -27,7 +27,7 @@ func _jaeger(dist := 5, jagt := false) -> Array:
 
 func _alles() -> void:
 	# alle Kennungen
-	var w: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://daten/werte.json"))["kennungen"]
+	var w: Dictionary = Brs.lade()["kennungen"]     # 161 Schritt 4a: kennungen aus dem Figurenkatalog
 	var kennungen := w.keys().filter(func(x): return not String(x).begins_with("_"))
 	var jaeger := 0
 	var falsch := []

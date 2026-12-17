@@ -33,6 +33,9 @@ import random
 import statistics
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import monsterwerte     # 161 Schritt 4a: monster, kennungen, monsterregeln aus dem Figurenkatalog
+
 GRUNDWERTE = ["kraft", "gewandtheit", "zaehigkeit", "verstand", "wille", "wahrnehmung"]
 
 
@@ -43,6 +46,8 @@ KATALOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gegens
 def lade(pfad):
     with open(pfad, encoding="utf-8") as f:
         w = json.load(f)
+    if "kerbe" in w:     # werte.json (nicht handgemenge.json): 161 Schritt 4a, Monsterblöcke aus dem Figurenkatalog
+        monsterwerte.fuelle(w)
     wi = w.get("wirtschaft")
     if isinstance(wi, dict) and "kennung" in wi and "preise" not in wi:
         # 161 Schritt 1: Preise aus dem Gegenstandskatalog, je Kennung und je Simulationsname (wirtschaft.kennung)

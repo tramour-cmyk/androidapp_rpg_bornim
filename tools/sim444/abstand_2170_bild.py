@@ -6,7 +6,9 @@ import json, math, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-W = json.load(open(os.path.join(HIER, "werte.json"), encoding="utf-8"))
+sys.path.insert(0, os.path.join(HIER, ".."))
+import monsterwerte     # 161 Schritt 4a: monster aus dem Figurenkatalog
+W = monsterwerte.fuelle(json.load(open(os.path.join(HIER, "werte.json"), encoding="utf-8")))
 A = W["arena"]
 TG = W["kerbe"]["tempo_gegner"]
 F = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"

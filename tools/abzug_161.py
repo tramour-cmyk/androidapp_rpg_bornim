@@ -50,6 +50,8 @@ def abzug(commit: str, ziel: Path, arbeit: Path) -> dict:
             sys.exit("abzug_161: kein Abzug für %s\n%s" % (commit, log[-2000:]))
         a = {"spiel": json.loads(aus.read_text()), "figuren": json.loads((baum / "godot/daten/figuren.json").read_text())}
         a["figuren"].pop("_quelle", None)     # Erzeugungshinweis, kein Wert
+        # 161 Schritt 4a: Kopie der Monsterblöcke für brs.gd lade(); verglichen wird, was das Spiel daraus liest (spiel/monster_roh)
+        a["figuren"].pop("monsterwerte", None)
         ziel.write_text(json.dumps(a, ensure_ascii=False, sort_keys=True, indent=1))
         return a
     finally:

@@ -24,15 +24,16 @@ func _initialize() -> void:
 	var reihe: Array = karten.karten.keys().filter(func(k): return k in gebiete)
 	if gebiete != reihe:
 		_falsch("Gebiete %s nicht in der Reihenfolge der Karten %s" % [gebiete, reihe])
-	for k in werte.kennungen:
+	var kennungen: Dictionary = Brs.lade().get("kennungen", {})     # 161 Schritt 4a: kennungen aus dem Figurenkatalog
+	for k in kennungen:
 		if k.begins_with("_"):
 			continue
 		var f := FigurenKatalog.figur("monster", k)
 		if f.is_empty():
 			_falsch("Monster %s fehlt" % k)
 			continue
-		if FigurenKatalog.name("monster", k, 0) != String(werte.kennungen[k].de) or FigurenKatalog.name("monster", k, 1) != String(werte.kennungen[k].en):
-			_falsch("Monster %s: Name nicht wie werte.json" % k)
+		if FigurenKatalog.name("monster", k, 0) != String(kennungen[k].de) or FigurenKatalog.name("monster", k, 1) != String(kennungen[k].en):
+			_falsch("Monster %s: Name nicht wie kennungen" % k)
 		if not String(f.get("gebiet", "")) in gebiete:
 			_falsch("Monster %s ohne Gebiet" % k)
 		if FigurenKatalog.hintergrund("monster", k, 0) == "" or FigurenKatalog.hintergrund("monster", k, 1) == "":

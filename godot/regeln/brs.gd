@@ -8,7 +8,7 @@ extends RefCounted
 
 const DATEI := "res://daten/werte.json"
 
-# Kennung im Spiel -> Art im Bestiarium, Name, Gruppe: werte.json „kennungen“ (870.3, 649a Schritt 1); Nachfolger nach 348.12c
+# Kennung im Spiel -> Art im Bestiarium, Name, Gruppe: „kennungen“ (870.3, 649a Schritt 1; seit 161 Schritt 4a im Figurenkatalog); Nachfolger nach 348.12c
 # erben die Werte dort.
 static func kennung(id: String) -> Dictionary:
 	var k = lade().get("kennungen", {}).get(id, {})
@@ -25,6 +25,14 @@ static func lade() -> Dictionary:
 		var j = JSON.parse_string(FileAccess.get_file_as_string(DATEI)) if FileAccess.file_exists(DATEI) else null
 		if j is Dictionary:
 			W = j
+			# 161 Schritt 4a: monster (je Art), kennungen, monsterregeln stehen nur im Figurenkatalog (tools/figuren/figuren.json,
+			# im Bau daten/figuren.json „monsterwerte“); hier in der alten Form eingetragen, damit alle Leser gleich bleiben
+			var mw = FigurenKatalog.daten().get("monsterwerte", {})
+			for n in ["monster", "kennungen", "monsterregeln"]:
+				if not W.has(n) and mw is Dictionary and mw.has(n):
+					W[n] = mw[n]
+				elif not W.has(n):
+					push_error("161: %s fehlt (daten/figuren.json „monsterwerte“, tools/figuren.py --katalog)" % n)
 		else:
 			push_error("473: %s fehlt oder ist kaputt" % DATEI)
 	return W

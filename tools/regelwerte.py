@@ -15,6 +15,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import monsterwerte     # 161 Schritt 4a: Monsterwerte aus dem Figurenkatalog
+
 WURZEL = Path(__file__).resolve().parent.parent
 DATEI = WURZEL / "tools/sim444/werte.json"
 REGELN = WURZEL / "docs/DESIGN-BRS.md"
@@ -253,7 +256,7 @@ def stand():
 
 
 def seite():
-    werte = json.loads(DATEI.read_text(encoding="utf-8"))
+    werte = monsterwerte.fuelle(json.loads(DATEI.read_text(encoding="utf-8")))
     abschn = abschnitte()
     regelzeilen = [z for z in REGELN.read_text(encoding="utf-8").splitlines() if z.startswith("|")]
     code = lade_code()

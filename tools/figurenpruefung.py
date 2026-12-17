@@ -6,7 +6,7 @@
     python3 tools/figurenpruefung.py --stand     # heutige Befunde als bekannt ablegen (Sperrklinke neu setzen)
     python3 tools/figurenpruefung.py --namen     # nur die Namenswidersprüche (1473; alter Name --homer geht weiter, 1739)
 
-Quelle ist werte.json „kennungen“ (Kennung -> Art, Name, Gruppe; seit 1385 dazu die Felder, die bisher nur im Code
+Quelle ist tools/figuren/figuren.json „kennungen“ (161 Schritt 4a, früher werte.json; Kennung -> Art, Name, Gruppe; seit 1385 dazu die Felder, die bisher nur im Code
 stehen). Geprüft wird: Art in „monster“, „monsterregeln“, Klänge (kampfklang.json), Absichten, Namen im Code
 (aufruf.gd), die Felder der Tabelle gegen die Listen im Code (figur.gd, kampfort.gd, streuner.gd, aufruf.gd) und jede
 andere Liste im Spielcode, die Kennungen enthält, auf unbekannte Kennungen.
@@ -19,6 +19,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import monsterwerte     # 161 Schritt 4a: Monsterwerte aus dem Figurenkatalog
 
 WURZEL = Path(__file__).resolve().parent.parent
 WERTE = WURZEL / "tools/sim444/werte.json"
@@ -174,7 +177,7 @@ def listen(datei, konst):
 # --- Prüfung -------------------------------------------------------------------------------------------------------
 
 def befunde():
-    W = json.loads(WERTE.read_text(encoding="utf-8"))
+    W = monsterwerte.fuelle(json.loads(WERTE.read_text(encoding="utf-8")))
     ken = {k: v for k, v in W["kennungen"].items() if not k.startswith("_")}
     K = set(ken)
     arten = {k for k in W["monster"] if not k.startswith("_")}

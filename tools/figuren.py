@@ -9,7 +9,8 @@
     python3 tools/figuren.py --katalog-luecken  # was dem Katalog fehlt (Hintergrund, Modell, Stimme)
 
 Keine eigene Datendatei (649b: „keine neue Datei, die still veraltet“): das Werkzeug liest nur, was das Spiel schon liest.
-Art und Name: werte.json „kennungen“ (Quelle seit 870.3/1385); Werte: „monster“; Regeln: „monsterregeln“; Beute: tools/figuren/figuren.json „beute“ (161);
+Art und Name, Werte, Regeln: tools/figuren/figuren.json „kennungen“, „werte“ (je Kennung), „monsterregeln“ (161 Schritt 4a, früher werte.json;
+tools/monsterwerte.py baut die alte Form); Beute: tools/figuren/figuren.json „beute“ (161);
 Handlungen: „absichten“ „je_art“; Begleiter: „merkmale“ „rudel“; Klänge: kampfklang.json und die Dateien in
 daten/klang/sfx (je Anlass die Zahl der Fassungen); Auftritt: karten.json „begegnungen“ (Karte, Tag/Nacht, Anteil);
 Kampfgruppe: aufruf.gd gegner() (Aufstellung je Kartengruppe); Aussehen: Felle aus der Tabelle, Kits aus figur.gd;
@@ -29,6 +30,9 @@ import re
 import struct
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import monsterwerte     # 161 Schritt 4a: Monsterwerte aus dem Figurenkatalog
 
 WURZEL = Path(__file__).resolve().parent.parent
 WERTE = WURZEL / "tools/sim444/werte.json"
@@ -123,7 +127,7 @@ def zahl(x):
 
 
 def sammeln(modelle=None):
-    w = lade(WERTE)
+    w = monsterwerte.fuelle(lade(WERTE))
     kl = lade(KLANG)
     karten = lade(KARTEN)["karten"]
     fig = FIGUR.read_text(encoding="utf-8")
@@ -512,7 +516,7 @@ def tierlaute():
 def katalog(figuren=None):
     """Figurenkatalog fürs Spiel: Gebiete in Reihenfolge der Karten, Reiter monster und leute (je Kennung)."""
     figuren = figuren if figuren is not None else sammeln()
-    w = lade(WERTE)
+    w = monsterwerte.fuelle(lade(WERTE))
     q = lade(QUELLE)
     karten = lade(KARTEN)["karten"]
     blatt = lade(BLATT)
@@ -673,7 +677,9 @@ def katalog(figuren=None):
     return {"_quelle": "erzeugt von tools/figuren.py --katalog (4.4.2); nicht von Hand ändern, Quellen im Kopf des Werkzeugs",
             "gebiete": gebiete, "sicht_grad": w["arena"]["sicht_grad"],
             "beruhigen_rang_bis_tierstufe": w["wirtschaft"]["tiere_beruhigen"]["rang_bis_tierstufe"], "gruppen": q.get("gruppen", {}), "anzeige": {x: v for x, v in q.get("anzeige", {}).items() if not x.startswith("_")},
-            "reiter": {"monster": monster, "leute": personen, "dorftiere": dorftiere(zu, reihe)}}
+            "reiter": {"monster": monster, "leute": personen, "dorftiere": dorftiere(zu, reihe)},
+            # 161 Schritt 4a: monster (je Art), kennungen, monsterregeln aus der Handquelle in der Form von werte.json; brs.gd lade() trägt sie ein
+            "monsterwerte": monsterwerte.bloecke(q)}
 
 
 def QUELLE_DATEN():
@@ -758,7 +764,7 @@ def main(argv):
             print("%s: %s" % (k, t))
         print("%d Lücken bei %d Arten" % (len(lk), len(figuren)))
         return 0
-    text = seite(figuren, bool(modelle), lade(WERTE))
+    text = seite(figuren, bool(modelle), monsterwerte.fuelle(lade(WERTE)))
     if "--pruefen" in argv:
         datei = Path(argv[argv.index("--pruefen") + 1])
         alt = datei.read_text(encoding="utf-8")

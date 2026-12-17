@@ -109,7 +109,7 @@ func _lauf() -> void:
 		for liste in [e.get("tabelle", []), e.get("nacht", [])]:
 			for zeile in liste:
 				pruefe(float(zeile[1]) > 0, "%s: Gewicht %s für %s" % [id, zeile[1], zeile[0]])
-				if werte: pruefe(werte["kennungen"].has(zeile[0]), "%s: Begegnung %s ohne Kennung in werte.json" % [id, zeile[0]])
+				if werte: pruefe(Brs.lade()["kennungen"].has(zeile[0]), "%s: Begegnung %s ohne Kennung (Figurenkatalog)" % [id, zeile[0]])
 		# MapExport: Bewuchs auf Bäumen, Ring außerhalb der Karte (die Rechnung prüft tools/karten/karten.py pruefen)
 		for b in k.daten["bewuchs"]:
 			pruefe(kachel(k, Vector2i(int(b[0]), int(b[1]))) == "TREE" and String(b[2]) in ["busch", "jung", "jung2"], "%s: Bewuchs %s" % [id, b])
