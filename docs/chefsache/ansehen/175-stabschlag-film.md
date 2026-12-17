@@ -1,5 +1,7 @@
 # 175 · Stabschlag im Wechsel: Stab_vor und Stab_sprung · Paderborn · 17.12., 08:58
 
+[Film von 17.12., 10:06](https://cdn.jsdelivr.net/gh/tramour-cmyk/androidapp_rpg_bornim@film/20261217-100630-175/2026-12/17-1006-175-Paderborn.mp4) (eingetragen von meldung.sh, Paderborn)
+
 Chef 17.12., 08:15: „Also 175, beides genau als Abwechslung … genau berechnet …, dass er trifft … dann … ein Video mit beiden Schlägen.“
 
 Film /mnt/project-files/paderborn/stabschlag-film.mp4 (9,8 s, 0,6-fach langsam): Kleriker mit Stab gegen Hundertfüßer.
