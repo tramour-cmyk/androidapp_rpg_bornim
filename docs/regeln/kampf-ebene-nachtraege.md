@@ -164,3 +164,9 @@ Regel 193 B: Findet ein Gegner beim Heranrücken keinen freien Schritt zum Ziel 
 Frage 198 von Sokrates (17.12., 21:06, nach der Fehleranalyse `/mnt/project-files/offenbach/fehleranalyse-10.md` Ursache A: Skelett, Kobold und Krogg würfelten aus 1,5 bis 2,6 m, ihre Waffe blieb 0,1 bis 0,3 m vor dem Helden): „Ja dazu, dass 169 B auch für Gegner gilt? Ein Gegner, dessen Schlag nicht reicht, tritt dann erst heran, bevor er würfelt.“ Chef 17.12., 22:09: „198, ja.“
 
 Regel 198: Regel 169 B gilt auch für Gegner mit gemessenen Waffenschlägen. Ein Gegner würfelt nur, wenn von seinem Platz mindestens eine gemessene Bewegung seiner Waffe den gemessenen Körper des Ziels erreicht; sonst tritt er weiter an seinen Platz heran (`ebene.gd` `_reicht_hier`, `heranruecken`). Gegner treten dabei nicht im Schlag heran wie Held und Gefährten (Regel 148), es zählt ihr gerader Vorstoß. Wer nur beißt (alle gemessenen Angriffe sind Biss), bleibt wie bisher. Fernangriffe (Schamane, Späher) sind nicht betroffen.
+
+Nachtrag (Messung 17.12., 23:35, `/mnt/project-files/offenbach/fehleranalyse-10-ebene-bild.md`; Entscheide Sokrates 17.12., 23:38 und 23:41):
+- Wer nicht vorstößt (Sture: Untote, Krogg, `setzt_ab` false), wird gerechnet, wie er schlägt: vom Platz aus, ohne Vorstoß, seitlichen Versatz und Rückschritt im Schlag.
+- 198 A (Entscheid Sokrates 23:41, wie 193 B): Steht ein Sturer so nah, dass sein Schlag hinter dem Körper durchgeht, tritt er einen Schritt zurück an seinen Platz und schlägt dann (`_stur_zurueck`). „Untote setzen sich nicht ab“ (DESIGN-GEGNER) betrifft das Absetzen, nicht diesen Schritt.
+- Darstellung (Entscheid Sokrates 23:38): Zweibeinige Gegner schlagen Hieb und Prankenhieb im Bild um den gemessenen Winkel gedreht (`<art>-info.json` hieb/pranke [2]); so liegt die Spitze dort, wo die Ebene sie rechnet (`figur.gd` `_hieb_dreh`).
+Abnahme des Chefs dazu steht aus (Film).
