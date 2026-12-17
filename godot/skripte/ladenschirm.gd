@@ -563,16 +563,14 @@ func stueck(g: Dictionary, kauf: bool) -> void:
 # Würfeltext („heilt 2W4+2“); Texte ohne Würfel, die Wirkung steht in der Meldung (STORY-BRS-OBERFLAECHE „Gegenstände“)
 # 785.24 (Homer 1318, STORY-BRS-OBERFLAECHE.md [1318.kurz]): Kurzzeile wie alt, aber ohne Würfel; {0} aus den Regelwerten (werte.json
 # „welt“ „heilung“), beim Verband aus Heilkunde (Menue.verband_heilung), beim Braten mit dem Bonus aus Kochen (Laden.essen_bonus)
-const KURZ := {
-	"repair_kit": ["Flickt ein Stück, höchstens bis „Benutzt“.", "Mends one item, up to \"Worn\" at most."],   # 3.5 [3.5.set.wirkung]
-	"bottomless_bag": ["Tragkraft +{0}", "Carrying capacity +{0}"],   # 2.9 [2.9.beutel.wirkung], Zahl aus werte.json „tragkraft“
-	"potion": ["heilt {0} Leben", "heals {0} Life"], "greater_potion": ["heilt {0} Leben", "heals {0} Life"],
-	"superior_potion": ["heilt {0} Leben", "heals {0} Life"], "roast_meat": ["heilt {0} Leben", "heals {0} Life"],
-	"remedy": ["heilt Zustände und {0} Leben", "cures conditions, heals {0} Life"],
-	"bandage": ["stillt Blutung, heilt {0} Leben", "stops bleeding, heals {0} Life"],
-	"stamina_potion": ["doppelter Atem bis zur Rast", "double stamina until the next rest"],
-	"spark_potion": ["leuchtet bis zur Rast", "glows until the next rest"],
-	"alchemist_fire": ["Feuer", "Fire"], "holy_water": ["Licht, nur gegen Untote", "Light, undead only"]}
+## 161 Schritt 1: die Kurzzeilen stehen im Gegenstandskatalog (Feld „wirkung“), hier gesammelt als [de, en] je Kennung
+static var KURZ: Dictionary = _kurz_aus_katalog()
+static func _kurz_aus_katalog() -> Dictionary:
+	var out := {}
+	var k: Dictionary = Katalog.lade()
+	for id in k:
+		if k[id].get("wirkung") is Dictionary: out[id] = [String(k[id].wirkung.de), String(k[id].wirkung.en)]
+	return out
 static func kurz(id: String, hw: BrsHeld = null) -> Array:
 	if not KURZ.has(id): return []
 	var n := int(BrsHeld.welt().get("heilung", {}).get(id, 0))

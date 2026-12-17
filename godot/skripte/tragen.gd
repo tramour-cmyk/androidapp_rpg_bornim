@@ -11,7 +11,14 @@ extends SkeletonModifier3D
 # aussen) an ein Ziel vor der Brust, das mit der Brust geht; vom Armschwung der Bewegung bleibt SCHWUNG je Tragart. Die Waffe
 # haengt nicht am Knochen, sondern wird danach an die Faust gestellt (Griff = Ursprung, Schaft +Y, waffen.py).
 
-const ARTEN := {"quarterstaff": "stab", "staff": "stab", "greataxe": "schulter", "spear": "schulter", "shortbow": "bogen", "longbow": "bogen"}
+## 161 Schritt 1: Tragart je Waffe im Gegenstandskatalog (Feld „tragart“), hier gesammelt
+static var ARTEN: Dictionary = _arten_aus_katalog()
+static func _arten_aus_katalog() -> Dictionary:
+	var out := {}
+	var k: Dictionary = Katalog.lade()
+	for id in k:
+		if k[id].get("tragart") != null: out[id] = String(k[id].tragart)
+	return out
 # je Tragart: Seite; Faust gegen das Schultergelenk in Metern (aussen, vorn, oben; Brustrahmen); Anteil des Armschwungs (vorn-hinten)
 const LAGE := {
 	"stab": {"seite": "r", "faust": Vector3(0.10, 0.24, -0.34), "schwung": 0.25},

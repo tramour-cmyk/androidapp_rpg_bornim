@@ -10,7 +10,8 @@ func _initialize() -> void:
 		if a.begins_with("--aus="):
 			aus = a.substr(6)
 	var a := {"tabellen": Tabellen.lade(), "monster": {}, "begleiter": {},
-		"laeden": _laeden(), "waffe_gruppe": _waffe_gruppe(), "kampf_tasche": _alt_oder_neu("res://skripte/spiel.gd", "KAMPF_TASCHE"), "dinge": _dinge(), "grundformen": BrsHeld.daten()["grundformen"], "grundform_folge": BrsHeld.daten()["grundformen"].keys(), "grundform_reihe": BrsHeld.daten()["grundform_reihe"]}
+		"laeden": _laeden(), "waffe_gruppe": _waffe_gruppe(), "kampf_tasche": _alt_oder_neu("res://skripte/spiel.gd", "KAMPF_TASCHE"), "dinge": _dinge(), "grundformen": BrsHeld.daten()["grundformen"], "grundform_folge": BrsHeld.daten()["grundformen"].keys(), "grundform_reihe": BrsHeld.daten()["grundform_reihe"],
+		"laden_kurz": _alt_oder_neu("res://skripte/ladenschirm.gd", "KURZ"), "tragart": _alt_oder_neu("res://skripte/tragen.gd", "ARTEN")}
 	var rudel: Dictionary = Brs.lade().get("merkmale", {}).get("rudel", {})
 	for k in Brs.lade().get("kennungen", {}):
 		if String(k).begins_with("_"):

@@ -1474,6 +1474,7 @@
     "en": "Spear"
    },
    "art": "waffe",
+   "tragart": "schulter",
    "form": {"folge": 46, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": true, "reichweite": true},
    "gruppe": "Stangenwaffen",
    "platz": "haupthand",
@@ -1510,6 +1511,7 @@
     "en": "Quarterstaff"
    },
    "art": "waffe",
+   "tragart": "stab",
    "form": {"folge": 47, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": false, "fokus": 0, "vielseitig": true, "reichweite": false},
    "gruppe": "Stumpfe Waffen",
    "platz": "haupthand",
@@ -1798,6 +1800,7 @@
     "en": "Greataxe"
    },
    "art": "waffe",
+   "tragart": "schulter",
    "form": {"folge": 55, "geschlecht": "F", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "SLASHING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Zweihänder",
    "platz": "beide_haende",
@@ -1906,6 +1909,7 @@
     "en": "Arcane Staff"
    },
    "art": "waffe",
+   "tragart": "stab",
    "form": {"folge": 58, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "BLUDGEONING", "finesse": false, "fern": false, "zweihaendig": true, "fokus": 2, "vielseitig": false, "reichweite": false},
    "gruppe": "Stumpfe Waffen",
    "platz": "beide_haende",
@@ -1942,6 +1946,7 @@
     "en": "Shortbow"
    },
    "art": "waffe",
+   "tragart": "bogen",
    "form": {"folge": 59, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": false, "fern": true, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Bogen",
    "platz": "beide_haende",
@@ -1978,6 +1983,7 @@
     "en": "Longbow"
    },
    "art": "waffe",
+   "tragart": "bogen",
    "form": {"folge": 60, "geschlecht": "M", "slot": "MAIN_HAND", "art": "WEAPON", "gewicht": "NONE", "schadensart": "PIERCING", "finesse": false, "fern": true, "zweihaendig": true, "fokus": 0, "vielseitig": false, "reichweite": false},
    "gruppe": "Bogen",
    "platz": "beide_haende",
@@ -2879,6 +2885,7 @@
     "en": "Healing Potion"
    },
    "art": "trank",
+   "wirkung": {"de": "heilt {0} Leben", "en": "heals {0} Life"},
    "ding": {
     "folge": 1,
     "art": "POTION",
@@ -2983,6 +2990,7 @@
     "en": "Great Healing Potion"
    },
    "art": "trank",
+   "wirkung": {"de": "heilt {0} Leben", "en": "heals {0} Life"},
    "ding": {
     "folge": 2,
     "art": "POTION",
@@ -3060,6 +3068,7 @@
     "en": "Precious Healing Potion"
    },
    "art": "trank",
+   "wirkung": {"de": "heilt {0} Leben", "en": "heals {0} Life"},
    "ding": {
     "folge": 3,
     "art": "POTION",
@@ -3104,6 +3113,7 @@
     "en": "Herbal Remedy"
    },
    "art": "trank",
+   "wirkung": {"de": "heilt Zustände und {0} Leben", "en": "cures conditions, heals {0} Life"},
    "ding": {
     "folge": 4,
     "art": "POTION",
@@ -3162,6 +3172,7 @@
     "en": "Bandage"
    },
    "art": "werkzeug",
+   "wirkung": {"de": "stillt Blutung, heilt {0} Leben", "en": "stops bleeding, heals {0} Life"},
    "ding": {
     "folge": 23,
     "art": "BANDAGE",
@@ -3197,6 +3208,7 @@
     "en": "Stamina Draught"
    },
    "art": "trank",
+   "wirkung": {"de": "doppelter Atem bis zur Rast", "en": "double stamina until the next rest"},
    "ding": {
     "folge": 5,
     "art": "TONIC",
@@ -3237,6 +3249,7 @@
     "en": "Lightspark"
    },
    "art": "trank",
+   "wirkung": {"de": "leuchtet bis zur Rast", "en": "glows until the next rest"},
    "ding": {
     "folge": 6,
     "art": "TONIC",
@@ -3277,6 +3290,7 @@
     "en": "Firebottle"
    },
    "art": "wurf",
+   "wirkung": {"de": "Feuer", "en": "Fire"},
    "ding": {
     "folge": 7,
     "art": "BOMB",
@@ -3342,6 +3356,7 @@
     "en": "Holy Water"
    },
    "art": "wurf",
+   "wirkung": {"de": "Licht, nur gegen Untote", "en": "Light, undead only"},
    "ding": {
     "folge": 8,
     "art": "BOMB",
@@ -3451,6 +3466,7 @@
     "en": "Roast Meat"
    },
    "art": "nahrung",
+   "wirkung": {"de": "heilt {0} Leben", "en": "heals {0} Life"},
    "ding": {
     "folge": 10,
     "art": "FOOD",
@@ -3778,6 +3794,7 @@
    "en": "Bottomless Bag"
   },
   "art": "handlung",
+  "wirkung": {"de": "Tragkraft +{0}", "en": "Carrying capacity +{0}"},
   "ding": {"folge": 25, "art": "KEY", "seltenheit": "RARE"},
   "platz": null,
   "stufe": 1,
@@ -3805,6 +3822,7 @@
    "en": "Repair Kit"
   },
   "art": "werkzeug",
+  "wirkung": {"de": "Flickt ein Stück, höchstens bis „Benutzt“.", "en": "Mends one item, up to \"Worn\" at most."},
   "ding": {"folge": 26, "art": "REPAIR", "seltenheit": "COMMON"},
   "platz": null,
   "stufe": 1,
