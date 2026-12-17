@@ -52,7 +52,7 @@ const REICHT := {"de": "Reicht für %d×", "en": "Enough for %d×"}
 static func gewoehnliche_text(n: int) -> String:
 	return Sprache.t(GEWOEHNLICHER_WEG) if n == 1 else Sprache.t(GEWOEHNLICHE_WEG) % n
 
-var waren: Array = []                  # Kennungen der Dinge im Angebot (Story.shopStock, HERBALIST_STOCK)
+var waren: Array = []                  # Kennungen der Dinge im Angebot (Katalog.laden, 161)
 var brauen := false                    # Morwen braut (Mode.Shop.brewing)
 var nur_vorraete := false              # 842: nur Vorraete kaufen, keine Ausruestung, kein Verkauf (Osric, Verband)
 var rueckkauf: Array = []              # {ding, anzahl, preis}, neueste zuerst (Game.buyback)

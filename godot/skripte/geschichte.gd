@@ -58,9 +58,7 @@ const krogg := {"de": "Krogg", "en": "Krogg"}
 const grak := {"de": "Grak", "en": "Grak"}
 const morwen := {"de": "Kräuterfrau Morwen", "en": "Morwen the Herbalist"}
 const HERBALIST_HERBS := {"de": "Auf den bunten Blumenwiesen im Wald wachsen Heilkräuter – achte auf die hellgrünen Pflanzen und lauf einfach darüber. Was du pflückst, wächst am nächsten Tag nach. Bring sie mir, dann braue ich dir Tränke für ein paar Münzen. Fledermausflügel und Giftdrüsen nehme ich auch.", "en": "Healing herbs grow in the colorful flower meadows of the forest – look for the light green plants and just walk over them. What you pick grows back the next day. Bring them to me and I'll brew you potions for a few coins. I'll take bat wings and venom glands too."}
-const SHOP_STOCK := ["potion", "greater_potion", "superior_potion", "remedy", "bandage", "stamina_potion", "spark_potion", "alchemist_fire", "holy_water", "repair_kit"]   # 842 Verband; 3.5 Reparaturset (Chef 06.12.)
-const OSRIC_STOCK := ["bandage"]   # 842 (807 A): Verbände bei Osric und Thessa
-const HERBALIST_STOCK := ["potion", "greater_potion", "remedy", "stamina_potion", "holy_water"]
+## 161 Schritt 1: Ladenvorräte (früher Konstanten *_STOCK) stehen im Gegenstandskatalog „bezug“ (Katalog.laden)
 const CHAPTER_END_TEXT := {"de": "Bornim feiert bis tief in die Nacht. Das Sonnenamulett ist zurück in Bornim, und Schwester Lyra ist in Sicherheit.\n\nDoch der Brief mit dem grauen Siegel lässt dich nicht los. Wer ist der Graue Prophet? Und was ist der Tag der Asche?\n\nENDE VON KAPITEL 1\n\nDu kannst weiterspielen, Monster jagen und deinen Helden verbessern.", "en": "Bornim celebrates late into the night. The Sun Amulet is back in Bornim, and Sister Lyra is safe.\n\nBut the letter with the gray seal won't leave your mind. Who is the Gray Prophet? And what is the Day of Ashes?\n\nEND OF CHAPTER 1\n\nYou can keep playing, hunt monsters and improve your hero."}
 
 static func gespraech(id: String, s: Zustand) -> Array:
@@ -120,7 +118,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": "borin"}])   # 3.5: Borin repariert am Tisch
 		"thessa":
 			k.variante(s, "504.thessa.gruss", thessa, [["Willkommen in Thessas Kramladen! Was darf's sein?", "Welcome to Thessa's General Store! What can I get you?"]])
-			k.shop(SHOP_STOCK)
+			k.shop(Katalog.laden("Thessa"))
 			k.variante(s, "504.thessa.abschied", thessa, [["Komm bald wieder!", "Come again soon!"]])
 		"aldric":
 			elder_talk(k, s)
@@ -134,7 +132,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			# 842/1088 (Homer 13.11.): Osric bietet die Verbände an, vor und nach Lyras Rettung, unmittelbar vor „Kaufen ›“
 			k.variante(s, "504.osric.verband", osric, [["Mein Licht reicht nicht bis in den Wald. Aber für den Weg habe ich Verbände.", "My light doesn't reach into the forest. But for the road, I have bandages."]])
 			var laden := Skript.new()   # 842: Verbände kaufen, nur auf den Knopf (Heilen bleibt ein Tippen)
-			laden.shop_nur(OSRIC_STOCK)
+			laden.shop_nur(Katalog.laden("Osric"))
 			Sprache.lade()
 			k.knopf(Sprache.texte.get("ui", {}).get("buy", {"de": "Kaufen", "en": "Buy"}), laden.befehle)
 			if not s.has(LYRA_RESCUED):
@@ -169,17 +167,17 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.flag(HERBALIST_MET)
 				smoke_against_krogg(k, s)
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(HERBALIST_STOCK, true)
+				k.shop(Katalog.laden("Morwen"), true)
 			elif wants_smoke(s):
 				smoke_against_krogg(k, s)
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(HERBALIST_STOCK, true)
+				k.shop(Katalog.laden("Morwen"), true)
 			else:
 				if smoke_due(s): smoke_again(k, s)   # 1160, 427.2a: vor ihrem üblichen Gruß
 				if s.has(GRIMFANG_DEFEATED): k.variante(s, "504.morwen.wieder.danach", morwen, [["Ohne Grimmzahn ist der Wald ruhiger geworden. Brauchst du Tränke?", "The woods are quieter without Grimfang. Need potions?"]])
 				else: k.variante(s, "504.morwen.wieder", morwen, [["Brauchst du Tränke? Für Grimmzahn wirst du sie brauchen.", "Need potions? You'll need them for Grimfang."]])
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(HERBALIST_STOCK, true)
+				k.shop(Katalog.laden("Morwen"), true)
 		"grimfang":
 			k.variante(s, "504.grimmzahn", {}, [["Ein gewaltiger Wolf mit narbigem Fell tritt aus dem Schatten. Seine Augen glühen rot.", "A huge wolf with a scarred coat steps out of the shadows. Its eyes glow red."]])
 			k.fight("dire_wolf", GRIMFANG_DEFEATED)

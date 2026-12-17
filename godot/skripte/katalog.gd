@@ -27,3 +27,12 @@ static func stufe(id: String) -> int:
 	var s = eintrag(id).get("stufe")
 	return 1 if s == null else int(s)
 static func verkaeuflich(id: String) -> bool: return preis(id) > 0
+## 161 Schritt 1: Vorräte im Laden der Person [wo] (Katalog „bezug“ weg laden, wo; ohne Platz, also nicht anlegbar), in Katalogreihenfolge.
+## Ausrüstung bei Thessa kommt wie bisher über Laden.ware (wechselnd), nicht über diese Liste.
+static func laden(wo: String) -> Array:
+	var out: Array = []
+	for id in lade():
+		var g: Dictionary = alle[id]
+		if g.get("platz") == null and (g.get("bezug", []) as Array).any(func(b): return b.get("weg") == "laden" and b.get("wo") == wo):
+			out.append(id)
+	return out

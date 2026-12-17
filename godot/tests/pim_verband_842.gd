@@ -157,7 +157,7 @@ func _lauf() -> void:
 	var o := Geschichte.gespraech("osric", Zustand.new())
 	var ok := knopf_in(o)
 	pruefe(not ok.is_empty() and String(ok["knopf"]["de"]) == "Kaufen" and String(ok["dann"][0]["art"]) == "laden" and Array(ok["dann"][0]["waren"]) == ["bandage"] and bool(ok["dann"][0]["nur_vorraete"]), "Osric: Knopf „Kaufen“ öffnet nur Verbände")
-	pruefe(Geschichte.SHOP_STOCK.has("bandage"), "Thessa führt Verbände")
+	pruefe(Katalog.laden("Thessa").has("bandage"), "Thessa führt Verbände")
 	pruefe(Katalog.preis("bandage") == 8, "Preis aus dem Katalog 8 (%d)" % Katalog.preis("bandage"))
 	pruefe(Laden.name("bandage") == "Verband", "Name Verband")
 

@@ -10,7 +10,7 @@ func _initialize() -> void:
 		if a.begins_with("--aus="):
 			aus = a.substr(6)
 	var a := {"tabellen": Tabellen.lade(), "monster": {}, "begleiter": {},
-		"laeden": {"SHOP_STOCK": Geschichte.SHOP_STOCK, "OSRIC_STOCK": Geschichte.OSRIC_STOCK, "HERBALIST_STOCK": Geschichte.HERBALIST_STOCK}}
+		"laeden": _laeden()}
 	var rudel: Dictionary = Brs.lade().get("merkmale", {}).get("rudel", {})
 	for k in Brs.lade().get("kennungen", {}):
 		if String(k).begins_with("_"):
@@ -27,3 +27,11 @@ func _initialize() -> void:
 	print("ABZUG161 monster %d begleiter %d tabellen.monsters %d tabellen.items %d md5 %s" % [a.monster.size(), a.begleiter.size(),
 		a.tabellen.monsters.size(), a.tabellen.items.size(), text.md5_text()])
 	quit()
+
+## Ladenvorräte je Person; alte Stände (vor 161 Schritt 1) haben die Konstanten *_STOCK in geschichte.gd, neue Katalog.laden()
+func _laeden() -> Dictionary:
+	var c: Dictionary = load("res://skripte/geschichte.gd").get_script_constant_map()
+	if c.has("SHOP_STOCK"):
+		return {"Thessa": c.SHOP_STOCK, "Osric": c.OSRIC_STOCK, "Morwen": c.HERBALIST_STOCK}
+	var k = load("res://skripte/katalog.gd")
+	return {"Thessa": k.call("laden", "Thessa"), "Osric": k.call("laden", "Osric"), "Morwen": k.call("laden", "Morwen")}

@@ -461,19 +461,22 @@ def arena_masse(arena, art):
 
 def laeden():
     """Wer was verkauft oder anbietet: geschichte.gd gespraech(), Zweig "<person>": (mit den dort gerufenen static func dieser Datei):
-    shop(X) / shop_nur(X) mit Konstanten *_STOCK; dazu Dienste: shop(X, true) brauen, shop_nur nur Vorräte, tavern() Schenke,
+    shop(X) / shop_nur(X) mit Katalog.laden("Person") (161); dazu Dienste: shop(X, true) brauen, shop_nur nur Vorräte, tavern() Schenke,
     rest() Rast und Heilen, Knopf „reparatur“."""
     text = GESCHICHTE.read_text(encoding="utf-8")
-    listen = {n: json.loads(v) for n, v in re.findall(r"^const ([A-Z_]+_STOCK) := (\[.*?\])", text, re.M | re.S)}
-    pruefe(len(listen) == len(re.findall(r"^const [A-Z_]+_STOCK :=", text, re.M)), "geschichte.gd *_STOCK lesbar")
+    # 161 Schritt 1: Vorräte je Person aus dem Gegenstandskatalog „bezug“ (wie skripte/katalog.gd laden(): weg laden, ohne Platz)
+    gg = json.loads((WURZEL / "tools/gegenstaende/gegenstaende.json").read_text(encoding="utf-8"))["gegenstaende"]
+    listen = {wo: [g["id"] for g in gg if g.get("platz") is None and any(b.get("weg") == "laden" and b.get("wo") == wo
+                                                                         for b in g.get("bezug") or [])]
+              for wo in {b.get("wo") for g in gg for b in g.get("bezug") or [] if b.get("weg") == "laden"}}
     funcs = dict(re.findall(r"^static func ([a-z_]+)\(.*?$(.*?)(?=^static func |^func |\Z)", text, re.M | re.S))
     pruefe("gespraech" in funcs, "geschichte.gd gespraech()")
     aus = {}
     for person, block in re.findall(r'^\t\t"([a-z_]+)":\n(.*?)(?=^\t\t"[a-z_]+":|\Z)', funcs.get("gespraech", ""), re.M | re.S):
         block += "".join(funcs[f] for f in set(re.findall(r"\b([a-z_]+)\(k\b", block)) if f in funcs and f != "gespraech")
         e = {"waren": [], "dienste": []}
-        for art, liste, zusatz in re.findall(r"(shop(?:_nur)?)\(([A-Z_]+_STOCK)(, true)?", block):
-            pruefe(liste in listen, "geschichte.gd " + liste)
+        for art, liste, zusatz in re.findall(r'(shop(?:_nur)?)\(Katalog\.laden\("([A-Za-z]+)"\)(, true)?', block):
+            pruefe(liste in listen, "Katalog-Laden " + liste)
             e["waren"] += [d for d in listen.get(liste, []) if d not in e["waren"]]
             # ladenschirm.gd: ohne brauen und nur_vorraete zeigt der Laden auch wechselnde Ausrüstung (Laden.ware)
             for d, ja in (("brauen", zusatz), ("nur_vorraete", art == "shop_nur"), ("ausruestung", art == "shop" and not zusatz)):

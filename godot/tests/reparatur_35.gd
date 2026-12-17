@@ -94,7 +94,7 @@ func _init() -> void:
 	# Reparaturset: +25, hoechstens bis 50; nur Stuecke unter 50
 	var id := String(w["set_id"])
 	pruefe("Set im Katalog, 10 Gold", Katalog.preis(id), 10)
-	pruefe("Set bei Thessa", Geschichte.SHOP_STOCK.has(id), true)
+	pruefe("Set bei Thessa", Katalog.laden("Thessa").has(id), true)
 	pruefe("Set Name", Sprache.ding(id), "Reparaturset")
 	pruefe("Set Wirkung", LadenSchirm.kurz(id), ["Flickt ein Stück, höchstens bis „Benutzt“."])
 	pruefe("Set Bild", FileAccess.file_exists("res://daten/ding-%s.bild" % id), true)

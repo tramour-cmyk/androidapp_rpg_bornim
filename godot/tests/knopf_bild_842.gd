@@ -48,7 +48,7 @@ func _lauf() -> void:
 	m.frage_ding("bandage")
 	await _bild("3_tasche")
 	m.queue_free()
-	var ls := LadenSchirm.new(hw, z, Laden.new(Geschichte.SHOP_STOCK, false))
+	var ls := LadenSchirm.new(hw, z, Laden.new(Katalog.laden("Thessa"), false))
 	ebene.add_child(ls)
 	await _bild("4_thessa")
 	quit(0)
