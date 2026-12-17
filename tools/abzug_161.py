@@ -66,7 +66,13 @@ def unterschiede(a, b, pfad="") -> list:
             else:
                 out += unterschiede(a[k], b[k], "%s/%s" % (pfad, k))
         return out
-    return [] if a == b else ["%s: %s -> %s" % (pfad, json.dumps(a, ensure_ascii=False)[:120], json.dumps(b, ensure_ascii=False)[:120])]
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        out = []
+        for i, (x, y) in enumerate(zip(a, b)):
+            out += unterschiede(x, y, "%s[%d]" % (pfad, i))
+        return out
+    # Typ zählt mit (Prüfer 17.12.: in Python ist 1 == 1.0 == True)
+    return [] if a == b and type(a) is type(b) else ["%s: %s -> %s" % (pfad, json.dumps(a, ensure_ascii=False)[:120], json.dumps(b, ensure_ascii=False)[:120])]
 
 
 def main() -> None:
