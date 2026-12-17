@@ -139,5 +139,8 @@
  ],
  "griff_halbmesser": 0.016,
  "handlaenge": 0.14711,
- "griff_quer": 0.0197
+ "griff_quer": 0.0197,
+ "sehne_viertel_kampf": 0,
+ "sehne_viertel_unterwegs": -1,
+ "_sehne": "Drehung des Bogens um den Griff in Vierteln (tragen.gd bogen_waffe): -1 Sehne neben dem Handrücken (unterwegs, 05.12.), 0 wie die Faust aus Blender (Kampf, Chef 17.12., 18:31 Frage 194)"
 }
