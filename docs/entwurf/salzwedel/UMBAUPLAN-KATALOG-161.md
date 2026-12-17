@@ -71,6 +71,12 @@ Größe (Vermutung, nicht gemessen): 0–2 je ein mittlerer Thread, 3, 4a, 4b je
 - **Folge**: Die Simulation rechnet Gold und Verkaufserlös anders, als das Spiel verteilt; Wirtschaftsausgleich stimmt nicht.
 - **Rat (Sokrates/Chef entscheidet)**: ein Feld `beute` je Figur im Figurenkatalog: `gold [min,max]`, `dinge [[kennung, chance]]`, `einzelstueck`, `zerlegen [kennung …]`. Bis Zerlegen gebaut ist, gilt der Spielstand (Tierteile fallen); die Simulation liest denselben Eintrag. Wenn Zerlegen kommt (Plan 3.4), wandern die Tierteile aus `dinge` nach `zerlegen`, an einer Stelle. Für: Spiel bleibt gleich, Rechnung stimmt sofort. Wider: Wirtschaftszahlen der Simulation ändern sich, Ausgleich (Preise, Gold) muss neu gerechnet werden.
 
+## Chefworte
+- 176 entfällt (Chef 17.12., 08:39 „Gibt gar keinen Streit, sind unterschiedliche Sachen. Sehe ich das richtig?“, bestätigt 09:00): Spinnendrüse `spider_gland` 30 (im Katalog falsch „Giftdrüse“ benannt, Name in Schritt 1 berichtigen); Giftdrüse des Hundertfüßers 20, neu als Kennung (`venom_gland`, Bild da). Ebenso neu: `small_pelt`, `teeth`, `bone`, `hide`, `chitin_plates`, `acid` (Bilder da, Preise aus wirtschaft.preise).
+- 177 (Chef 17.12., 08:59 „Simulationen wie Spiel. Wie Spiel.“): Die Simulation rechnet die Beute wie das Spiel (Fleisch, Felle aus `beute.dinge`), bis Zerlegen gebaut ist. Schritt 2b damit entschieden.
+- Grimmzahn bleibt (Chef 16.12., 15:14).
+- Umbau beginnt erst nach Freigabe des Chefs.
+
 ## Lücken der Grundlage
 - Ökonom-Zeilen stammen vom 13.12.; Zeilennummern oben am 17.12. stichprobenhaft nachgesehen (katalog.gd, brs_held.gd, geschichte.gd, spiel.gd, tabellen.gd, beute.gd, lohn.gd, sim.py), nicht alle.
 - Fassung 2 von zwei Prüfern (Lücken, Ablauf) geprüft, Fassung 3 von zwei weiteren (offene Frage, Ablauf); deren Funde sind in Fassung 4 eingearbeitet, Fassung 4 selbst ist nicht noch einmal geprüft.
