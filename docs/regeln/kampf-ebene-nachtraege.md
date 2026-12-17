@@ -151,7 +151,15 @@ Offen (gemeldet 16.12.): Steht der Held zu nah an einem flachen Ziel (Stab gegen
 
 Regel 175 C (Chef 17.12., 08:03 „Den Stock führt man nach vorne und schlägt damit mit der langen Seite auf den Boden“, 08:15 „Also 175, beides genau als Abwechslung. Und da ist aber ganz entscheidend, dass genau berechnet wird, dass er trifft“, 08:15 „Ziel muss ja nicht vorne getroffen werden … mittig oder hinten … Hauptsache, ich treffe“; Film 👍 08:57): Der Held mit Stab schlägt nur „Stab_vor“ (Protofactor 2 Handed Melee AttackAForward) und „Stab_sprung“ (JumpAttack), im Wechsel; reicht nur einer, nimmt er den. Er greift den Stab mit beiden Händen am Ende (`godot/regeln/stab.json`). Die Ebene misst beide Schläge mit der echten Stablänge (Form `held:WIZARD:quarterstaff`); getroffen wird, wo die lange Seite den Körper erreicht, vorn, mittig oder hinten. Dazu Rest 2: Der Gegenschlag kommt nur, wenn ein Hieb des Helden den Körper erreicht (`kerbe.gd`). Offen: Beim Sprung steckt das Stabende 0,22 m im Boden.
 
-## 26. Auch Gegner würfeln nur, wenn ihr Schlag den Körper erreicht (Plan 2.3 (10), Chef 17.12., 22:09)
+## 26. Gegner planen den Weg um ihr Rudel; wer festsitzt, tritt zurück (Plan 2.3, Chef 17.12., 18:30)
+
+Fund Chef 17.12., 17:50 (Testbuild 331, Wald/Felsen): „Wolf 3 hat es jetzt 2 Runden lang nicht geschafft, mich anzugreifen. Er tippelte auf der Stelle und dann war ein anderer dran.“ Ursache (Thread Osnabrück, `/mnt/project-files/osnabrueck/bericht.md`): Der Wolf lief geradeaus, wich an Wolf 1 seitlich aus und steckte mit der Schnauze zwischen Wolf 1 und 2; nach vorn war alles versperrt, zurück verbot die Regel „Heranrücken nie weg vom Ziel“ (Chef 06.12., „A“). Frage 193 von Sokrates (A: gleich einen Weg um das Rudel planen; B: wer festsitzt, darf einen Schritt zurück und neu ansetzen; C: Platztausch). Chef 17.12., 18:30: „193. A und B. Logo, was sonst?“
+
+Regel 193 A: Steht einem Gegner beim Heranrücken am Kampfort auf der Geraden zu seinem Platz eine Figur oder ein Hindernis für seine ganze Form im Weg, plant er den Weg gleich um Figuren und Hindernisse, für den Umkreis seiner ganzen Form, zum nächsten Platz am Ziel, den er so erreicht (alle freien Plätze rundum, von denen er trifft; `ebene.gd` `_plaetze`). Gibt es keinen, plant er für seine Breite zu seinem Platz; nur wenn auch das nicht geht, geht er wie bisher geradeaus mit Ausweichen (`ebene.gd` `heranruecken`).
+
+Regel 193 B: Findet ein Gegner beim Heranrücken keinen freien Schritt zum Ziel und keinen Umweg, tritt er zurück (Blick bleibt beim Ziel; höchstens `arena.klemme_zurueck_schritte` = 1 je Heranrücken, `tools/sim444/werte.json`) und setzt dann neu an. Das ist die einzige Ausnahme von „Heranrücken nie weg vom Ziel“ (Chef 06.12., „A“); sie gilt nur, wenn er sonst feststeckt (`ebene.gd` `_klemme_zurueck`). Held und Gefährten bleiben unverändert.
+
+## 27. Auch Gegner würfeln nur, wenn ihr Schlag den Körper erreicht (Plan 2.3 (10), Chef 17.12., 22:09)
 
 Frage 198 von Sokrates (17.12., 21:06, nach der Fehleranalyse `/mnt/project-files/offenbach/fehleranalyse-10.md` Ursache A: Skelett, Kobold und Krogg würfelten aus 1,5 bis 2,6 m, ihre Waffe blieb 0,1 bis 0,3 m vor dem Helden): „Ja dazu, dass 169 B auch für Gegner gilt? Ein Gegner, dessen Schlag nicht reicht, tritt dann erst heran, bevor er würfelt.“ Chef 17.12., 22:09: „198, ja.“
 

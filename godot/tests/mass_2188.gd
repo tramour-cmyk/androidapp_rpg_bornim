@@ -533,7 +533,10 @@ func _formj(art: String, o, halt: String) -> void:
 	for hn in FORM_ANGRIFFE:
 		if o.anim == null or not o.anim.has_animation(hn):
 			continue
-		if hn in NUR_DOLCH and not key.ends_with(":dagger"):     # (9) 170: der Schlag von oben ist ein Dolchhieb (dolch_kampf.py)
+		# (9) 170: der Schlag von oben ist ein Dolchhieb (dolch_kampf.py); Neuss 196: auch das Langschwert (werte.json
+		# arena.vorstoss.hieb.nur_niedrig_waffen)
+		var von_oben: Array = ((load("res://regeln/ebene.gd").W().get("vorstoss", {}) as Dictionary).get("hieb", {}) as Dictionary).get("nur_niedrig_waffen", ["dagger"])
+		if hn in NUR_DOLCH and not von_oben.any(func(w: Variant) -> bool: return key.ends_with(":" + String(w))):
 			continue
 		# 175 C: Stabschläge nur mit dem Stab, und wer sie hat (figur.gd stab_schlaege), schlägt nur sie
 		var st: Array = o.stab_schlaege()

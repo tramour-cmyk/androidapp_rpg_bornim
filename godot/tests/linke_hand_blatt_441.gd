@@ -197,7 +197,7 @@ func _lauf() -> void:
 				var ks := tief.keys(); ks.sort_custom(func(a, b): return tief[a] < tief[b])
 				var sp := PackedStringArray()
 				for t in ks.slice(0, 4): sp.append("%s %.1f" % [t, tief[t] * 100.0])
-				print("MESS %s %s sehne %d: tiefster Punkt %.1f cm; %s" % [wer, bew, Tragen.bogen_sehne, mn * 100.0, ", ".join(sp)])
+				print("MESS %s %s sehne %s: tiefster Punkt %.1f cm; %s" % [wer, bew, "Daten" if is_nan(Tragen.bogen_sehne) else str(Tragen.bogen_sehne), mn * 100.0, ", ".join(sp)])
 				if not spkt.is_empty(): print("SCHWERT %s %s: kleinster Abstand zum Schild %.1f cm" % [wer, bew, smn * 100.0])
 			fsk.skeleton_updated.disconnect(merk)
 			p.fight.queue_free(); p.queue_free(); weg.clear(); await process_frame

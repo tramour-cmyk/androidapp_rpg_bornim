@@ -1445,6 +1445,13 @@ func _atem_an() -> void:
 
 const KLINGE_REGEL := "res://regeln/klinge.json"
 static var klinge_regel: Dictionary = {}
+## Neuss 196: regeln/klinge.json auch ohne Kampfhaltung (Messungen, klingen_kapseln vor dem Aufbau)
+static func _klinge_regel_laden() -> Dictionary:
+	if klinge_regel.is_empty() and FileAccess.file_exists(KLINGE_REGEL):
+		var kj: Variant = JSON.parse_string(FileAccess.get_file_as_string(KLINGE_REGEL))
+		if kj is Dictionary:
+			klinge_regel = kj
+	return klinge_regel
 var klinge_tief: Variant = null
 var wehr_gegen: Variant = null     # der Angreifer, gegen den die laufende Abwehr gilt (kampfort.gd)
 
@@ -5821,9 +5828,15 @@ func klingen_kapseln() -> Array:
 		if kh.is_empty():
 			continue
 		# Griff bis Spitze, Halbmesser die halbe Breite des Kastens (mit Parierstange), so wie wolf_mess_438 die Klinge misst
+		# Neuss 196 (Chef 17.12., 20:44 „196 ja“): gerade Klingen mit dem am Netz gemessenen Halbmesser (regeln/klinge.json halbmesser_m);
+		# mit der Parierstange war das Langschwert 0,20 m dick, das Bild zählte Treffer, die man nicht sieht
 		var k: Array = _strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, kh], Transform3D.IDENTITY)
 		var ka = kh.get("kasten")
-		if ka is AABB:
+		var hm: Dictionary = _klinge_regel_laden().get("halbmesser_m", {})
+		var was := String(at.get_meta("was", ""))
+		if hm.has(was):
+			k[2] = float(hm[was]) * absf((at.get_child(0) as Node3D).global_transform.basis.get_scale().x)
+		elif ka is AABB:
 			var mass := [ka.size.x, ka.size.y, ka.size.z]
 			mass.sort()
 			k[2] = mass[1] * 0.5 * absf((at.get_child(0) as Node3D).global_transform.basis.get_scale().x)

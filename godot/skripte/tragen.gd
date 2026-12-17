@@ -572,11 +572,15 @@ static func faust_feste(sk: Skeleton3D, s: String, welche := "einhand") -> bool:
 # 4.4.1 Bogen: in der Faust aus Blender zeigt der Rücken zu den Fingern, die Sehne liegt dann 9 cm zum Handgelenk hin und lief durch
 # Handgelenk und Unterarm. Darum um die Achse des Griffs (Mitte bei Modell +X griff_quer) gedreht, bis die Sehne neben dem Handrücken liegt,
 # quer zum Unterarm (neben der Handfläche lag der untere Wurfarm im Kampf bis 5 cm im Oberschenkel, tests/linke_hand_blatt_441.gd MESSEN)
-static var bogen_sehne := -1.0   # 1: Sehne neben der Handfläche, -1: neben dem Handrücken
-static func bogen_waffe(sk: Skeleton3D, s: String) -> Transform3D:
+# Chef 17.12., 18:31 (194 „So hält ein Mensch ja auch einen Bogen“): im Kampf ohne Drehung, der Rücken zeigt beim Anlegen zum Ziel,
+# die Sehne zum Schützen; unterwegs bleibt sie. Viertel je Lage in faust_bogen.json (sehne_viertel_kampf, sehne_viertel_unterwegs)
+static var bogen_sehne := NAN   # nur Tests: fest gesetzt gilt in jeder Lage (1: Sehne neben der Handfläche, -1: neben dem Handrücken)
+static func bogen_waffe(sk: Skeleton3D, s: String, kampf := false) -> Transform3D:
 	var T := faust_waffe(sk, s, "bogen")
-	var c := Vector3(float(faust_daten("bogen").get("griff_quer", 0.0)), 0, 0)
-	var r := Basis(Vector3.UP, (PI / 2.0 if s == "l" else -PI / 2.0) * bogen_sehne)   # links ist Modell -Z der Handrücken (gespiegelter Rahmen)
+	var d := faust_daten("bogen")
+	var c := Vector3(float(d.get("griff_quer", 0.0)), 0, 0)
+	var v: float = bogen_sehne if not is_nan(bogen_sehne) else float(d.get("sehne_viertel_kampf" if kampf else "sehne_viertel_unterwegs", -1.0))
+	var r := Basis(Vector3.UP, (PI / 2.0 if s == "l" else -PI / 2.0) * v)   # links ist Modell -Z der Handrücken (gespiegelter Rahmen)
 	return T * Transform3D(r, c - r * c)
 
 # 4.4.1 Schild (Chef 05.12., 22:5x „Ja“): die Faust umschließt die Griffstange (kaufschild.py griffstange), das Brett am Handrücken.
