@@ -59,11 +59,11 @@ static func daten() -> Dictionary:
 ## held.json „grundformen“ (Folge) und „grundform_reihe“ (ohne beute: false) zusammengesetzt, Lesepfad daten() bleibt
 static func _grundformen(d: Dictionary) -> void:
 	var k: Dictionary = Katalog.lade()
-	var ids: Array = k.keys().filter(func(id): return k[id].get("form") is Dictionary)
-	ids.sort_custom(func(a, b): return int(k[a].form.get("folge", 0)) < int(k[b].form.get("folge", 0)))
+	var ids: Array = k.keys().filter(func(id: Variant) -> bool: return k[id].get("form") is Dictionary)
+	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(k[a].form.get("folge", 0)) < int(k[b].form.get("folge", 0)))
 	var gf := {}
 	var reihe: Array = []
-	for id in ids:
+	for id: Variant in ids:
 		var e: Dictionary = (k[id].form as Dictionary).duplicate()
 		var beute := bool(e.get("beute", true))
 		e.erase("folge")
@@ -520,7 +520,7 @@ static var WAFFE_GRUPPE: Dictionary = _waffe_gruppen()
 static func _waffe_gruppen() -> Dictionary:
 	var out := {"": "Faustkampf"}
 	var k: Dictionary = Katalog.lade()
-	for id in k:
+	for id: Variant in k:
 		if k[id].get("gruppe") != null:
 			out[id] = String(k[id]["gruppe"])
 	return out

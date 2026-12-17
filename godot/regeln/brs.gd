@@ -27,8 +27,8 @@ static func lade() -> Dictionary:
 			W = j
 			# 161 Schritt 4a: monster (je Art), kennungen, monsterregeln stehen nur im Figurenkatalog (tools/figuren/figuren.json,
 			# im Bau daten/figuren.json „monsterwerte“); hier in der alten Form eingetragen, damit alle Leser gleich bleiben
-			var mw = FigurenKatalog.daten().get("monsterwerte", {})
-			for n in ["monster", "kennungen", "monsterregeln"]:
+			var mw: Variant = FigurenKatalog.daten().get("monsterwerte", {})
+			for n: String in ["monster", "kennungen", "monsterregeln"]:
 				if not W.has(n) and mw is Dictionary and mw.has(n):
 					W[n] = mw[n]
 				elif not W.has(n):
