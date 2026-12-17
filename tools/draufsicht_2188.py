@@ -46,7 +46,6 @@ def rw(a, k, x):
     return a.get("reichweite_je_figur", {}).get(k, {}).get(x, a["angriffsarten"][x]["reichweite"])
 
 
-HELD = WURZEL / "godot/daten/held.json"
 BRS_KAMPF = WURZEL / "godot/regeln/brs_kampf.gd"
 # Prüfer 17:50 (2188.1-Ü5): deutsche Namen aus dem Spiel. Fernangriff ohne eigenen Namen im Spiel: Regelseite 2188, 3
 FERN_NAME = {"goblin_archer": "Kurzbogen", "giant_spider_netz": "Netz", "goblin_shaman": "Zauber", "ochre_jelly_saeure": "Säure",

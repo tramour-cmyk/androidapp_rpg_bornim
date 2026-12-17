@@ -5,7 +5,7 @@ extends RefCounted
 # kaufen voller Preis, verkaufen der halbe.
 # Die letzten fuenf Verkaeufe eines Besuchs lassen sich zum erzielten Preis zurueckkaufen (59.4), nicht gespeichert.
 # Ausruestung (Game.shopGear/buyGear/sellGear/sellAllCommon): Thessas Ware aus skripte/beute.gd, gewuerfelt wie im alten Spiel.
-# Daten aus texte.json (TextExport: dinge, rezepte, laden) und held.json; Preise nur aus dem Gegenstandskatalog (458.2, katalog.gd),
+# Daten aus dem Katalog (Dinge, Laden, 161), texte.json (rezepte) und held.json; Preise nur aus dem Gegenstandskatalog (458.2, katalog.gd),
 # Einzelstuecke unverkaeuflich (458.2a). Gegenprobe: tests/laden_test.gd, tests/beute_golden.gd, tests/katalog_test.gd.
 
 # 870.4 (LISTE-UMZUG-BRS.md Schritt 4): was frueher Charisma, Intelligenz, Weisheit, Konstitution taten (regeln/talente.gd, Perks.kt),

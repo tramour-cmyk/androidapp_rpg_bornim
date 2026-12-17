@@ -6,7 +6,7 @@ extends RefCounted
 # 870.6 (LISTE-UMZUG-BRS.md Schritt 6, DESIGN-BRS.md 11, 870a 6 A): nach dem BRS. Kein „plus“ mehr, dafuer die Guete (Normal, Gut,
 # Meisterhaft) als eigene Achse; Zusatzeigenschaften nur aus der Liste des Regelwerks (Grundwert, Schutzwert, Leben, Mana, kritisch,
 # Zauberschaden, Abwehrprobe, ab episch Fertigkeit); kein Filter nach Klasse, die Beute folgt den Fertigkeiten des Helden; Anzeige
-# ohne Wuerfel. Alle Zahlen nur in den Regelwerten (werte.json „gegenstaende“), die Grundformen aus held.json und dem Katalog.
+# ohne Wuerfel. Alle Zahlen nur in den Regelwerten (werte.json „gegenstaende“), die Grundformen aus dem Katalog (Feld form, 161).
 
 const PLAETZE := ["HEAD", "CHEST", "ARMS", "LEGS", "CLOAK", "AMULET", "RING", "MAIN_HAND", "OFF_HAND"]   # GearSlot.entries
 const SELTENHEIT := ["COMMON", "UNCOMMON", "RARE", "VERY_RARE", "EPIC", "DIVINE"]

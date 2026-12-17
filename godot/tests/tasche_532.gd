@@ -113,7 +113,7 @@ func _lauf() -> void:
 			{"tasche": {"potion": 2, "remedy": 1, "stamina_potion": 1, "spark_potion": 1, "alchemist_fire": 1, "raw_meat": 3}})
 	pruefe("Kampf beginnt", ok, true)
 	if ok:
-		# Chef 14.12., 18:05: den Leuchtfunken auch im Kampf aus der Tasche trinken (werte.json kampftasche licht)
+		# Chef 14.12., 18:05: den Leuchtfunken auch im Kampf aus der Tasche trinken (Katalog spark_potion kampftasche licht)
 		pruefe("Tasche im Kampf", a.kampf.mars.potions, {"potion": 2, "remedy": 1, "spark_potion": 1, "alchemist_fire": 1})
 		# die Liste der Tasche: zehn Dinge, der Kasten bleibt gleich hoch, keine Zeile ragt aus dem Schirm
 		var k = a.kampf

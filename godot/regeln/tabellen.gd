@@ -7,7 +7,7 @@ extends RefCounted
 #   (Sonderregel, Schadensart des Angriffs, Gift, immun, Gold, Beute); keine Würfel des SRD mehr: „hp“ ist das Leben nach BRS als
 #   fester Ausdruck [0, 0, Leben], „gold“ der gleichverteilte Wurf von min bis max.
 # - items: die Dinge mit Namen aus daten/texte.json (Sprache, mit Homers Namen 870.15); Heilung steht in werte.json „welt“ „heilung“;
-#   was im Kampf geht, sagt werte.json „kampftasche“ (532, 935: kind, cures, brs).
+#   was im Kampf geht, sagt der Gegenstandskatalog, Feld kampftasche (161; 532, 935: kind, cures, brs).
 # - skills: leer; die Kampfhandlungen und Zauber nach BRS legt MARS selbst an (mars.gd _brs_handlungen).
 # - probe: Probehelden je alter Klasse (Probekampf des Testmenüs, kampf/probe.gd, Tests) als Held nach BRS der passenden Herkunft
 #   (BrsKampf.KLASSE_HERKUNFT), Heldenstufe 3, mit Ausrüstung der Herkunft.

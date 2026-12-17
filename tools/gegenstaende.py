@@ -94,6 +94,14 @@ def pruefe(gg):
         folgen = [g[feld].get("folge") for g in gg if isinstance(g.get(feld), dict)]
         if None in folgen or len(set(folgen)) != len(folgen):
             fehler.append(f"Feld {feld}: folge fehlt oder doppelt")
+    # 161 Schritt 1: Inhalt der neuen Felder gegen die Regeln (werte.json waffen, kampftraenke)
+    w = json.loads((WURZEL / "tools" / "sim444" / "werte.json").read_text(encoding="utf-8"))
+    for g in gg:
+        if g.get("gruppe") is not None and g["gruppe"] not in w.get("waffen", {}):
+            fehler.append(f"{g.get('id')}: Gruppe {g['gruppe']} nicht in werte.json waffen")
+        r = (g.get("kampftasche") or {}).get("regel")
+        if r is not None and r not in w.get("kampftraenke", {}):
+            fehler.append(f"{g.get('id')}: Kampftaschenregel {r} nicht in werte.json kampftraenke")
     # 161 Schritt 1: Mess- und Regeldateien nennen nur Kennungen des Katalogs
     for datei, kennungen in _fremde_kennungen():
         for k in kennungen:

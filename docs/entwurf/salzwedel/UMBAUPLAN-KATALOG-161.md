@@ -18,7 +18,7 @@ Heute liest `Katalog` nur Preis, Stufe, Last, Zustand (Leser in brs_held, tragkr
 | `brs_held.gd:498` WAFFE_GRUPPE (Code) | Waffengruppe | Feld `gruppe` je Waffe; WAFFE_GRUPPE bleibt bis 4b als Hülle aus dem Katalog (kampfort.gd:2923 liest sie) |
 | `geschichte.gd:61–63` SHOP_STOCK, OSRIC_STOCK, HERBALIST_STOCK | Ladenbestand | aus Katalog `bezug` (gleicher Inhalt, Ökonom geprüft); vorher figuren.py:467 und Tests reparatur_35, knopf_bild_842, pim_verband_842 auf `bezug` umstellen, dann Konstanten löschen |
 | `spiel.gd:735` KAMPF_TASCHE + `werte.json` kampftasche | Kampftasche | Feld `kampftasche` je Ding (Name, Preis, Stufe im Katalog); Wirkung der Kampftränke bleibt Regel in werte.json (mars.gd liest sie dort) |
-| `werte.json` tragkraft.last_art | Last | Feld `last` je Ding (Regel Tragkraft bleibt) |
+| `werte.json` tragkraft.last_art | Last | bleibt Regel (je Art/Stoff); Ausnahme je Stück ist die Katalog-Spalte `last` (Stand Bau 17.12.) |
 | `tragen.gd:14,16`, `ladenschirm.gd:565` | Tragart, Wirkungstext | Felder je Ding |
 | `werte.json` wirtschaft.preise, zerlegen.teile (deutsche Namen) | Preise Simulation, Tierteile | Kennungen statt Namen; `sim444/sim.py` liest Preise aus dem Katalog; `spider_gland` heißt „Spinnendrüse“ (176 entschieden), 7 neue Kennungen (venom_gland, small_pelt, teeth, bone, hide, chitin_plates, acid) |
 
@@ -91,6 +91,7 @@ Größe (Vermutung, nicht gemessen): 0 klein, 1–2 je ein mittlerer Thread, 3, 
 ## Stand Bau (17.12., 11:40, Zweig claude/project-thread-yl4ev4)
 - Schritt 0 fertig (2b65a41561): `python3 tools/abzug_161.py <vorher> <nachher|.>`.
 - Schritt 1 zum großen Teil fertig, jeweils Abzug 0 Unterschiede: 1a Läden (9c5b392527), 1b Waffengruppe (24fc241db7), 1c Kampftasche (7bc5e22160), 1d Dinge mit Name/Text/Art (a48c1ab83a; 20 abgelöste Katalogtexte in `abgeloeste-katalogtexte-161.json`), 1e Grundformen (2eac197e6b), 1f Wirkungszeile und Tragart (6ea8214387). Kerntest 228 gut, 1 rot (funke_kampf las die alte Konstante im Quelltext, nachgezogen, grün).
+- 1g 7 Tierteile (d091c490ad; Texte null, englische Namen Arbeitsnamen des Koordinators, offen für Story), 1h Simulation liest Preise aus dem Katalog, Zerlegen mit Kennungen (40d69de68b; Simulation byte-gleich), Abzug typstreng (75a52852f2), 1i Prüfer gleicht halt.json/klinge.json und Folgen ab (4efb7415a7). Prüfung Schritt 0+1 durch zwei unabhängige Prüfer 17.12.: nichts liest die alten Listen, Abzug ohne verdeckende Lücke.
 - Last bleibt Regel (werte.json tragkraft je Art/Stoff); Ausnahme je Stück ist schon Katalog-Spalte `last`.
 - **Offen in Schritt 1, braucht Spieltexte (Story):** englische Namen und Texte der 7 neuen Tierteile (Fell klein, Zähne, Knochen, Schwarte, Panzerplatten, Säure, Giftdrüse des Hundertfüßers) und der Name „Spinnendrüse“ für `spider_gland` (de/en; heute sichtbar „Giftdrüse“/„Venom Gland“). Erst danach: wirtschaft.preise und zerlegen auf Kennungen, Simulation liest Preise aus dem Katalog. Ebenso noch offen: einzelstuecke, rezepte, wirtschaft.ausruestung, welt.heilung, Steinhaut/Berserkertrank.
 

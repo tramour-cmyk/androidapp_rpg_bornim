@@ -1,7 +1,7 @@
 class_name Katalog
 extends RefCounted
 # 458.2: der Gegenstandskatalog (tools/gegenstaende/gegenstaende.json, im Bau nach daten/gegenstaende.json kopiert) ist die
-# einzige Quelle fuer Stufe und Preis aller Gegenstaende: Grundformen der Ausruestung (heldwerte.gd legt sie ueber held.json),
+# einzige Quelle fuer Stufe und Preis aller Gegenstaende: Grundformen der Ausruestung (Feld form, 161),
 # Dinge im Laden (laden.gd) und Einzelstuecke. Preis 0 heisst unverkaeuflich (458.2a). Gegenprobe: tests/katalog_test.gd.
 
 const DATEI := "res://daten/gegenstaende.json"

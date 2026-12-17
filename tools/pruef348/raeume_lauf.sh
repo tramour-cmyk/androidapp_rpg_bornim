@@ -20,7 +20,7 @@ cp $O/dorf.glb $D/dorf.bin; cp $O/dorf-info.json $D/
 for g in inn shop elder temple; do cp $O/$g.glb $D/$g.bin; cp $O/$g-info.json $D/; done
 for t in gras erde pflaster halme korn weiss; do cp $O/tex/$t.png $D/$t.bild; done
 cp $O/boden-maske.png $D/boden-maske.bild
-cp godot/daten/texte.json godot/daten/held.json $D/   # 882.1: seit 870.9 eingecheckt, kein Gradle
+cp godot/daten/texte.json godot/daten/held.json tools/gegenstaende/gegenstaende.json $D/   # 161: Katalog mit;  882.1: seit 870.9 eingecheckt, kein Gradle
 (cd $G && ~/godot/godot --headless --import --path . > $A/import.log 2>&1 || true)
 rm -rf $A/bild && mkdir -p $A/bild
 (cd $G && VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json timeout 1500 xvfb-run -a -s "-screen 0 1080x2340x24" ~/godot/godot --path . \

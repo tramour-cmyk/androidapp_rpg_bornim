@@ -6,7 +6,7 @@ extends RefCounted
 # zwei, der Mensch waehlt eine mehr (Wandelbar); jede Startfertigkeit beginnt beim Startwert (10).
 # 870.4 (LISTE-UMZUG-BRS.md Schritt 4): BrsHeld ist die einzige Quelle fuer die Werte des Helden im Spiel; heldwerte.gd (SRD, Hero.kt)
 # entfaellt. Dazu gehoeren Name, Heldenstufe (Spiegel von Zustand.brs_stufe, Brs.neuer_stand), Leben und Mana jetzt, was er traegt
-# (Ausruestung als Woerterbuch wie Gear: {uid, base, rarity, ilvl, plus, rolls, unique}, Grundformen aus daten/held.json) und was er
+# (Ausruestung als Woerterbuch wie Gear: {uid, base, rarity, ilvl, plus, rolls, unique}, Grundformen aus dem Katalog, Feld form) und was er
 # seither geuebt hat (Zustand.fert). Jeder darf alles tragen (DESIGN-BRS.md 7); Leben, Mana, Schutzwert, Schaden nach Abschnitt 2,
 # 4 und 7. Von den Zusatzeigenschaften der Gegenstaende wirken die auf Grundwerte (gedeckelt im Kapitel wie bisher); den Rest
 # ordnet 870.6 (Jerry).
@@ -44,7 +44,7 @@ static func lade() -> Dictionary:
 		else: push_error("470: %s fehlt oder ist kaputt" % DATEI)
 	return W
 
-## Grundformen, Seltenheiten, Plaetze und Zusatzeigenschaften der Gegenstaende, Haut- und Haarfarben der Voelker (daten/held.json,
+## Grundformen (aus dem Katalog, Feld form, 161), Seltenheiten, Plaetze und Zusatzeigenschaften der Gegenstaende, Haut- und Haarfarben der Voelker (daten/held.json,
 ## HeroExport.kt); Stufe und Preis der Grundformen nur aus dem Gegenstandskatalog (458.2)
 static func daten() -> Dictionary:
 	if D.is_empty() and FileAccess.file_exists(DINGE):
