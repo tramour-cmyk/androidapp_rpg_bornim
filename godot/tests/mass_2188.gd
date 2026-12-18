@@ -569,13 +569,15 @@ func _formj(art: String, o, halt: String) -> void:
 			var pt := Vector3(0.0, float(hp[3]) * s, float(hp[0]) * s)
 			# mit benannter Waffe (Grak, Kobold, Goblin) bleibt die gemessene Klinge, der Punkt des Aufschlags kommt dazu; ohne
 			# (Skelett, Wiedergänger, Krogg: _hieb_bahn nahm den Kopf) zählt nur der Punkt, im Bild des Aufschlags
+			# Offenbach 18.12. (Chef 07:57: Krogg „trifft beim Rückschlag und nicht beim Hinschlag“): auch die Klinge im Bild des Aufschlags,
+			# nicht im Bild der weitesten Spitze (Kroggs Morgenstern ist dort im Rückschwung)
+			for i in bahn.size():
+				if absf(float(bahn[i][0]) - float(hp[1])) < absf(float(bahn[best][0]) - float(hp[1])):
+					best = i
 			if o.traegt().any(func(g): return g[2] != "" and not String(g[2]).to_lower().contains("shield")):
-				spitze_roh = spitze_roh + [[pt, pt, 0.0]]
+				spitze_roh = (bahn[best][1] as Array) + [[pt, pt, 0.0]]
 			else:
 				spitze_roh = [[pt, pt, 0.0]]
-				for i in bahn.size():
-					if absf(float(bahn[i][0]) - float(hp[1])) < absf(float(bahn[best][0]) - float(hp[1])):
-						best = i
 		# 438a (Sokrates 11.12., 10:39 „Die Maße aus dem Bild gelten, also das, was der Spieler sieht“; aufschlag_438a.gd: die
 		# Kopfkapsel des Grabhunds endet 1,04 m vor ihm, seine Schnauze im Netz 1,29 m): beim Biss eines Tiers zählt auch der
 		# vorderste Punkt des Netzes in der Mitte (seitlich höchstens MAUL_SEIT), wenn er vor den Kapseln liegt

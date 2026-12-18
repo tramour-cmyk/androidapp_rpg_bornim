@@ -1049,14 +1049,23 @@ for nm, (z, n) in BEWEGT.items():
     MESS[nm] = (t_ges, wo_ges, tief)
     print('BEWEGUNG %s %d Bilder: Morgenstern %d Paare in Netzen %s, tiefster Punkt %.3f m, Unterarm gehoben in %d Bildern' % (
         nm, n + 1, t_ges, wo_ges, tief, gehoben))
-# Aufschlag des Hiebs: Bild, in dem der Kopf des Morgensterns am weitesten vor Krogg ist (Raum des Modells: vorn = −Y)
+INF_H = float('inf')
+# Aufschlag des Hiebs: der Hinschlag, das erste Bild, in dem der Kopf des Morgensterns ein örtliches Höchstmaß seiner Weite vor Krogg
+# erreicht, das mindestens 90 % der größten Weite ist (Raum des Modells: vorn = −Y). Offenbach 18.12. (Chef 07:57: „Der trifft beim
+# Rückschlag und nicht beim Hinschlag“): das Bild der größten Weite lag im Rückschwung (0,625 s), der Hinschlag kommt bei 0,33 s
 hieb, nh = BEWEGT['Hieb']
 ARM.animation_data.action = hieb
-best = None
+spur_h = []
 for f in range(0, nh + 1):
     sc.frame_set(f); bpy.context.view_layer.update()
-    kp = WAFFE.matrix_world @ Vector((0, 0, 0.92 - 0.12))
-    if best is None or -kp.y > best[1]: best = (f, -kp.y, kp)
+    spur_h.append((f, WAFFE.matrix_world @ Vector((0, 0, 0.92 - 0.12))))
+weit_h = max(-e[1].y for e in spur_h)
+best = None
+for i, (f, kp) in enumerate(spur_h):
+    nach = -spur_h[i + 1][1].y if i + 1 < len(spur_h) else -INF_H
+    if -kp.y >= 0.9 * weit_h and -kp.y >= nach:
+        best = (f, -kp.y, kp)
+        break
 f_auf, vor, kp = best
 HIEB = [round(math.hypot(kp.x, kp.y), 3), round(f_auf / FPS, 3), round(-math.degrees(math.atan2(kp.x, -kp.y)), 1), round(kp.z, 2)]
 print('HIEB Aufschlag Bild %d (%.2f s von %.2f s): Kopf %.2f m vor dem Ursprung, %.0f Grad, %.2f m hoch' % (
