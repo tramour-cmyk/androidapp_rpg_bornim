@@ -261,6 +261,17 @@ func stelle(g: RefCounted, stufe: int, f: RefCounted = null) -> void:
 	if d.length() < Arena.GLEICH:
 		d = Vector2(1.0 if g.side == "FOES" else -1.0, 0.0)
 	var r := vv(f, g) + nah_m(f, g) + float(stufe) * feld_m()
+	# Offenbach 18.12. (Regel 198, Chef 17.12., 22:09; 18.12., 08:43): nah ist, wen der Schlag der Ebene erreicht; ein Sturer schlägt vom
+	# Platz, darum steht er „nah“ an seinem Angriffsplatz, wenn der näher liegt (der Wiedergänger stand 0,12 m dahinter und war fern)
+	if stufe == NAH and m._ebene_an():
+		var E = m._ebene()
+		E._sync()
+		var ef = E.finde(g.id)
+		var tf = E.finde(f.id)
+		if ef != null and tf != null:
+			var ap: float = E.angriffsplatz(ef, tf, false)
+			if ap < r:
+				r = ap
 	var andere: Array = m.all.filter(func(x: RefCounted) -> bool: return x != g and x != f and x.standing() and m.arena_punkte.has(x.id))
 	var grad := 0.0
 	while grad <= 180.0:
