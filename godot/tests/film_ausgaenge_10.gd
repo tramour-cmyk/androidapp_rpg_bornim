@@ -121,6 +121,8 @@ func _lauf() -> void:
 		for k: String in h.b.fert:
 			if k not in ["Ausweichen", "Schild"]:
 				h.b.fert[k] = float(OS.get_environment("TREFFER"))
+	if OS.get_environment("SCHILD") != "":     # Quakenbrück 18.12.: gestellt, damit Fernangriffe öfter am Schild enden (größerer Abwehrbereich)
+		m.find("hero").b.fert["Schild"] = float(OS.get_environment("SCHILD"))
 	var sek := float(OS.get_environment("SEKUNDEN")) if OS.get_environment("SEKUNDEN") != "" else 60.0
 	var n := 0
 	var alt: Callable = m.listener
