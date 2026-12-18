@@ -204,7 +204,7 @@ func _lauf() -> void:
 		# Spiel selbst gerade zeigt (kampf_ui.gd log_line), zu ihrer Zeit
 		if kf.ui != null and not (kf.ui.lines as Array).is_empty() and zeile_spiel[0] != String(kf.ui.lines.back()):
 			zeile_spiel[0] = String(kf.ui.lines.back())
-			if zwei:
+			if zwei and OS.get_environment("KITS") == "":
 				zeile.text = "Kampfbericht: " + zeile_spiel[0]
 			print("ZEILE F%d %.2f %s" % [Engine.get_process_frames(), n / 30.0, zeile_spiel[0]])
 		var gespielt: int = spiegel.size() - kf.beats.size()     # so viele Schläge hat das Bild schon vom Stapel genommen
@@ -357,8 +357,15 @@ func _lauf() -> void:
 					for j: Variant in kf.figures:
 						if kf.figures[j] == g.angriff_ziel:
 							zid = String(j)
+					# Schleswig 18.12. (Chef 12:33: Goblin-Klinge vor dem Schlag als Film): KITS=kappe,helm folgt nur Schlägen dieser Goblins gegen den Helden
+					var kits_nur := OS.get_environment("KITS")
+					if kits_nur != "" and not (zid == "hero" and g.has_method("_gob_kit") and String(g._gob_kit()) in kits_nur.split(",")):
+						zid = ""
 					if zid != "" and (String(id) == "hero" or zid == "hero") and bild_paar[0] != String(id) + ">" + zid:
 						bild_paar[0] = String(id) + ">" + zid
+						if kits_nur != "":
+							zeile.text = "Goblin mit %s greift den Helden an" % {"kappe": "Kappe", "helm": "Helm"}.get(String(g._gob_kit()), String(g._gob_kit()))
+							print("KIT %.2f %s %s %s" % [n / 30.0, id, g._gob_kit(), ca])
 						paar[0] = String(id)
 						paar[1] = zid
 						seite[0] = 0.0
