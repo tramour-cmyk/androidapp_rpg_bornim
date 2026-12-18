@@ -475,6 +475,88 @@ def aktionen(d, rig):
     return akt
 
 
+# Quakenbrück 18.12. ((10) Rest 2b, Fund Ulm F2: Skelett mit Schwert oder Speer, also ohne Schild, blockte mit ShieldBlock; Chef
+# 17.12., 10:21 „für die Parade brauche ich natürlich die Waffen“): der Kauf „Skeleton Knight“ hat keine Waffenparade (68 Dateien,
+# Ulm stufe1.md). Darum aus Protofactors „1 Handed Melee“ (wie P1_IdleBlock der Helden, Krogg, Goblin mit Kappe) unter dem Namen
+# „Parade“: gleiches Biped-Gerüst („humanoid_ X“ = „SkeletonKnight_ X“), jeder Knochen behält seine Lage im Raum (wie
+# v3/held_kampf.py uebertrage), das Becken seinen Ort im Verhältnis der Beckenhöhen. Nur für Kits ohne Schild (parade_gegner.json)
+PARADE_QUELLE = ('Parade', 'Humanoid@IdleBlock1hMelee.fbx', '1HANDED')
+H_SRC = 'humanoid_ '
+
+
+def parade(rig):
+    nm, datei, paket = PARADE_QUELLE
+    f = kaufquelle.finde(KAUF, datei, paket)
+    if not f:
+        print('FEHLT PARADE', datei); return None
+    neu = importiere(f)
+    q = next((o for o in neu if o.type == 'ARMATURE'), None)
+    a = aktion_von(neu)
+    if q is None or a is None:
+        entferne(neu); print('FEHLT PARADE Aktion', datei); return None
+    QB, ZB = q.data.bones, rig.data.bones
+    paar = [(K + b.name[len(H_SRC):], b.name) for b in QB if b.name.startswith(H_SRC) and (K + b.name[len(H_SRC):]) in ZB]
+    reihe = [b.name for b in ZB if b.name in dict(paar)]     # Eltern vor Kindern
+    von = dict(paar)
+    becken = K + 'Pelvis'
+    # Beckenhöhe im Raum (die Gerüste liegen y-oben, Blender z-oben; head_local.z ist dort quer)
+    F = ((rig.matrix_world @ ZB[becken].head_local).z / max((q.matrix_world @ QB[von[becken]].head_local).z, 1e-6)) if becken in von else 1.0
+    QW, ZW = q.matrix_world.to_3x3(), rig.matrix_world.to_3x3()
+    ziel = bpy.data.actions.new(nm); ziel.use_fake_user = True
+    rig.animation_data_create()
+    alt = rig.animation_data.action
+    rig.animation_data.action = ziel
+    f0, f1 = int(round(a.frame_range[0])), int(round(a.frame_range[1]))
+    weit = 0.0
+    for fr in range(f0, f1 + 1):
+        bpy.context.scene.frame_set(fr)
+        R = {z: (QW @ q.pose.bones[von[z]].matrix.to_3x3()).normalized() for z in reihe}
+        for z in reihe:
+            pb = rig.pose.bones[z]; b = ZB[z]
+            Rt = ZW.inverted() @ R[z]
+            if b.parent and b.parent.name in R:
+                Lr = b.parent.matrix_local.to_3x3().inverted() @ b.matrix_local.to_3x3()
+                Q = Lr.inverted() @ (ZW.inverted() @ R[b.parent.name]).inverted() @ Rt
+            else:
+                Q = b.matrix_local.to_3x3().inverted() @ Rt
+            pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = Q.to_quaternion(); pb.scale = (1, 1, 1)
+            pb.location = (0, 0, 0)
+        bpy.context.view_layer.update()
+        if becken in von:
+            t = q.matrix_world @ q.pose.bones[von[becken]].matrix.translation
+            pb = rig.pose.bones[becken]; m = pb.matrix.copy()
+            m.translation = rig.matrix_world.inverted() @ (t * F)
+            pb.matrix = m
+            bpy.context.view_layer.update()
+        for z in reihe:
+            pb = rig.pose.bones[z]
+            pb.keyframe_insert('rotation_quaternion', frame=fr)
+            if z == becken:
+                pb.keyframe_insert('location', frame=fr)
+        if becken in von:     # Prüfung: Hände und Kopf gegen das Becken, Quelle mal F gegen Ziel, auf die Beckenhöhe bezogen
+            qb, zb = q.matrix_world @ q.pose.bones[von[becken]].head, rig.matrix_world @ rig.pose.bones[becken].head
+            hz = max((rig.matrix_world @ ZB[becken].head_local).z, 1e-6)
+            for zn in (K + 'R Hand', K + 'L Hand', K + 'Head'):
+                if zn in von:
+                    weit = max(weit, (((q.matrix_world @ q.pose.bones[von[zn]].head) - qb) * F - ((rig.matrix_world @ rig.pose.bones[zn].head) - zb)).length / hz)
+    # Kontakt (s ab Beginn) wie held_kampf.py: die schnellste Hand ist angekommen (nach der höchsten Geschwindigkeit erstmals unter 30 %)
+    hp = []
+    for fr in range(f0, f1 + 1):
+        bpy.context.scene.frame_set(fr)
+        hp.append(rig.matrix_world @ rig.pose.bones[K + 'R Hand'].head)
+    sp = [(hp[i + 1] - hp[i]).length * FPS for i in range(len(hp) - 1)]
+    kontakt = None
+    if sp and max(sp) > 0:
+        i0 = sp.index(max(sp)); i = i0
+        while i < len(sp) - 1 and sp[i] > 0.3 * sp[i0]: i += 1
+        kontakt = round((i + 1) / FPS, 3)
+    print('PARADE %s aus %s: %d Knochen, %d Bilder, Hände und Kopf höchstens %.3f Beckenhöhen daneben, Kontakt %s s' % (
+        nm, datei, len(reihe), f1 - f0 + 1, weit, kontakt))
+    rig.animation_data.action = alt
+    entferne(neu)
+    return ziel, kontakt
+
+
 def wurzelweg(d, s):
     """Wurzelweg je Bewegung: Ort des Knochens „root“ aus der _RM-Datei minus dem der Datei ohne Weg, in unseren Metern."""
     wege = {}
@@ -560,6 +642,11 @@ def baue(kit_name):
     # Bewegungen
     rig.animation_data_create()
     akt = aktionen(d, rig)
+    if 'SM_Shield' not in netze:     # Quakenbrück (10): ohne Schild pariert er mit der Waffe
+        pa = parade(rig)
+        if pa is not None:
+            akt['Parade'] = pa[0]
+            INFO['parade_kontakt_s'] = pa[1]
     if 'Stehen' not in akt or 'Gehen' not in akt or 'Hieb' not in akt:
         sys.exit('Stehen, Gehen oder Hieb fehlt im Kauf')
     waffe = netze.get('SPEER') or netze.get('SM_Sword')

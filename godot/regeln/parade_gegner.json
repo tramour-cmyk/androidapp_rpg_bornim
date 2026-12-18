@@ -43,10 +43,10 @@
     "Abwehr"
    ],
    "schwert": [
-    "Abwehr"
+    "Parade"
    ],
    "speer": [
-    "Abwehr"
+    "Parade"
    ]
   },
   "goblin_shaman": {
@@ -56,8 +56,11 @@
    ]
   }
  },
+ "_parade": "Quakenbrück 18.12. (Fund Ulm F2: Skelett ohne Schild blockte mit ShieldBlock): „Parade“ des Skeletts mit Schwert oder Speer = Protofactor IdleBlock1hMelee, im Bau übertragen (kaufskelett.py parade); Kontakt 0,933 s gemessen im Bau 18.12. (schnellste Hand angekommen, wie held_kampf.py)",
  "_kontakt": "s ab Beginn, in denen die Waffe den Schlag fängt; ohne Eintrag kampf-bewegungen.json bzw. 0,25 s",
- "kontakt": {},
+ "kontakt": {
+  "Parade": 0.933
+ },
  "_schild": "Chef 17.12., 11:38 („ein Goblin mit Schwert und Schild mit Schwert abwehrt, was total sinnlos ist, wenn er ein Schild hat“): diese Kits tragen einen Schild und blocken mit ihm (Bewegungen des Helden mit Schild SS_ aus „Sword & Shield“, beim Skelett ShieldBlock); die übrigen parieren mit der Waffe",
  "schild": {
   "goblin": [

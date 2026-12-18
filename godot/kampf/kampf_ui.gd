@@ -2067,6 +2067,8 @@ func cast(kind: String, by: String, on: String, crit: bool, missed: bool, after_
 	spell_seed += 1
 	var k = kampfort
 	var step_ms := 0.0
+	var aw: Node3D = abwehr_ziel if missed else null     # Quakenbrück (10): wehrt das Ziel mit Schild oder Waffe ab, endet er dort
+	abwehr_ziel = null
 	# 993: der Arkanpfeil aus R2 fliegt gerade wie Funkenpfeil und Pfeil, darum mit Seitenschritt (348.7b (1)); die Ausnahme (5) galt
 	# den gefächerten Geschossen
 	var r2: bool = kind == "MISSILES" and by != on and arkan_r2() != null and k.figures.has(by) and k.figures.has(on)
@@ -2076,20 +2078,20 @@ func cast(kind: String, by: String, on: String, crit: bool, missed: bool, after_
 	if schuetze != null:
 		step_ms = _step_aside(kind, k.figures[by], k.figures[on], 0.0, after_ms + Zauber.arrives(kind))
 		schuetze.verschieben(step_ms / 1000.0)
-		_pfeil_flug(k.figures[by], k.figures[on], missed, after_ms + step_ms, step_ms)
+		_pfeil_flug(k.figures[by], k.figures[on], missed, after_ms + step_ms, step_ms, aw)
 		return step_ms
 	if (kind in STEP_KINDS or r2) and by != on and k.figures.has(by) and k.figures.has(on):
 		step_ms = _step_aside(kind, k.figures[by], k.figures[on], after_ms, Zauber.arrives(kind))
 	after_ms += step_ms
 	if r2:
-		_arkan_flug(k.figures[by], k.figures[on], missed, after_ms)
+		_arkan_flug(k.figures[by], k.figures[on], missed, after_ms, aw)
 		return step_ms
 	# Ignaz 15.12. (Chef 14:01 „beim Feuerball musst du laufen“): Feuerzauber fliegen als Geschoss aus dem Combat Mega (R1), wenn
 	# werte.json fx.zauber einen Effekt der Art geschoss nennt und das Paket da ist; sonst malt zauber.gd wie bisher
 	var r1n: String = TrefferFx.fuer_zauber(kind) if kind != "MISSILES" else ""
 	if r1n != "" and by != on and k.figures.has(by) and k.figures.has(on) and String(TrefferFx.eintrag(r1n).get("art", "")) == "geschoss" and TrefferFx.szene(r1n) != null:
 		k.fire_light(on, after_ms + Zauber.arrives(kind), Zauber.duration(kind) - Zauber.arrives(kind), kind == "FIREBALL")
-		_geschoss_flug(r1n, kind, k.figures[by], k.figures[on], missed, after_ms)
+		_geschoss_flug(r1n, kind, k.figures[by], k.figures[on], missed, after_ms, aw)
 		return step_ms
 	# 348.7a Runde 5 (Prüfer r4: „drei Strahlen eine Bahn“): der wievielte Strahl dieses Wirkenden in Folge
 	var t: float = k.clock_ms + after_ms
@@ -2097,7 +2099,7 @@ func cast(kind: String, by: String, on: String, crit: bool, missed: bool, after_
 	var nr: int = last[1] + 1 if t - float(last[0]) < 3000.0 else 0
 	_in_row[by + kind] = [t, nr]
 	spells.append({"kind": kind, "by": by, "on": on, "crit": crit, "missed": missed, "seed": spell_seed * 7919,
-		"t0": k.clock_ms + after_ms, "nr": nr})
+		"t0": k.clock_ms + after_ms, "nr": nr, "abwehr": aw})
 	# Feuer wirft Licht auf Gegner und Boden (Helfer Lauf 126: „Feuer ohne Licht“; DESIGN-STIL Signatur: Licht aus Quellen)
 	if kind in ["FIRE_BOLT", "RAYS", "FIREBALL", "BURNING_HANDS", "BOMB_FIRE"]:
 		k.fire_light(on, after_ms + Zauber.arrives(kind), Zauber.duration(kind) - Zauber.arrives(kind), kind == "FIREBALL")
@@ -2125,15 +2127,25 @@ static func arkan_r2() -> PackedScene:
 	return _arkan_szene if _arkan_szene is PackedScene else null
 
 
-func _arkan_flug(by, on, missed: bool, after_ms: float) -> void:
+func _arkan_flug(by, on, missed: bool, after_ms: float, aw: Node3D = null) -> void:
 	if after_ms > 0.0:
-		get_tree().create_timer(after_ms / 1000.0).timeout.connect(func(): _arkan_los(by, on, missed))
+		get_tree().create_timer(after_ms / 1000.0).timeout.connect(func(): _arkan_los(by, on, missed, aw))
 	else:
-		_arkan_los(by, on, missed)
+		_arkan_los(by, on, missed, aw)
+
+
+## Quakenbrück (10) (Fund Offenbach 17.12.): wehrt das Ziel einen Fernangriff mit Schild oder Waffe ab (kampfort.gd _fern_abwehr),
+## endet das Geschoss an deren Vorderseite (zum Schützen hin), nicht am Boden daneben; Lage im Kampfort wie die Figuren
+const ABWEHR_VOR_M := 0.06
+var abwehr_ziel: Node3D = null
+func _abwehr_punkt(aw: Node3D, von: Vector3) -> Vector3:
+	var p: Vector3 = kampfort.to_local(aw.global_position)
+	var d := (von - p) * Vector3(1, 0, 1)
+	return p + (d.normalized() * ABWEHR_VOR_M if d.length() > 0.01 else Vector3.ZERO)
 
 
 ## Ignaz 15.12.: Flug eines R1-Geschosses [name] für Zauber [kind] von [by] nach [on]; Ankunft nach Zauber.arrives wie die gemalten
-func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: float) -> void:
+func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: float, aw: Node3D = null) -> void:
 	var los := func() -> void:
 		var k = kampfort
 		if not is_instance_valid(k) or not is_instance_valid(by) or not is_instance_valid(on):
@@ -2143,6 +2155,8 @@ func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: 
 		var hand = by.cast_point()
 		var von: Vector3 = hand if hand != null else by.position + Vector3.UP * (by.head().y - by.position.y) * START_UP + dir * (_girth(by) + 0.1)
 		var ziel: Vector3 = _miss_point(by, on, true) if missed else _aim_point(on, dir, von)
+		if is_instance_valid(aw):
+			ziel = _abwehr_punkt(aw, von)
 		var p: Node3D = TrefferFx.projektil(name)
 		if p == null:
 			return
@@ -2174,7 +2188,7 @@ func _geschoss_flug(name: String, kind: String, by, on, missed: bool, after_ms: 
 		los.call()
 
 
-func _arkan_los(by, on, missed: bool) -> void:
+func _arkan_los(by, on, missed: bool, aw: Node3D = null) -> void:
 	var k = kampfort
 	if not is_instance_valid(k) or not is_instance_valid(by) or not is_instance_valid(on):
 		return
@@ -2183,6 +2197,8 @@ func _arkan_los(by, on, missed: bool) -> void:
 	var hand = by.cast_point()
 	var von: Vector3 = hand if hand != null else by.position + Vector3.UP * (by.head().y - by.position.y) * START_UP + dir * (_girth(by) + 0.1)
 	var ziel: Vector3 = _miss_point(by, on, true) if missed else _aim_point(on, dir, von)
+	if is_instance_valid(aw):
+		ziel = _abwehr_punkt(aw, von)
 	var s := maxf(Zauber.arrives("MISSILES") / 1000.0, 0.05)
 	var p := arkan_r2().instantiate()
 	for kv in [["fly_on_ready", false], ["collision_mask", 0], ["impact_on_expire", true],
@@ -2271,7 +2287,7 @@ static func pfeil_koerper(lang: float) -> Node3D:
 
 
 ## Pfeil von [by] auf [on]: legt ihn nach [auf_ms] (Seitenschritt) auf die Sehne, fliegt nach [los_ms] (ab jetzt) los
-func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float) -> void:
+func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float, aw: Node3D = null) -> void:
 	var k = kampfort
 	var h: float = maxf(by.head().y - by.position.y, 0.3)
 	var p := Pfeil.new()
@@ -2284,6 +2300,7 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float) -> void:
 	p.missed = missed
 	p.deckung = deckung_ziel
 	deckung_ziel = Vector3.INF
+	p.abwehr = aw
 	p.auf_s = auf_ms / 1000.0
 	p.los_s = los_ms / 1000.0
 	p.flug_s = maxf(Zauber.arrives("ARROW") / 1000.0, 0.05)
@@ -2308,6 +2325,7 @@ class Pfeil extends Node3D:
 	var on
 	var missed := false
 	var deckung := Vector3.INF     # (7) Teil A: der Pfeil steckt in der Deckung
+	var abwehr: Node3D = null     # Quakenbrück (10): Schild oder Waffe, die ihn abwehrt; er folgt ihr im Flug und steckt im Schild
 	var lang := 0.5
 	var auf_s := 0.0
 	var los_s := 0.7
@@ -2337,6 +2355,8 @@ class Pfeil extends Node3D:
 					_auf_sehne()
 			"flug":
 				var x := clampf((t - los_s) / flug_s, 0.0, 1.0)
+				if is_instance_valid(abwehr):     # der Schild hebt sich noch, während der Pfeil fliegt
+					ende = _ende_an(ui._abwehr_punkt(abwehr, von))
 				var p := _bahn(x)
 				var q := _bahn(minf(x + 0.02, 1.0)) if x < 0.98 else p + (p - _bahn(x - 0.02))
 				_stelle(p, q - p)
@@ -2392,6 +2412,10 @@ class Pfeil extends Node3D:
 			ziel = deckung
 			ende = ziel
 			weit = von.distance_to(ziel)
+		elif is_instance_valid(abwehr):
+			ziel = ui._abwehr_punkt(abwehr, von)
+			ende = ziel
+			weit = von.distance_to(ziel)
 		elif missed:     # _miss_point liegt am Boden neben dem Ziel: in Brusthöhe dort vorbei, dahinter in den Boden
 			ziel.y = ui._aim_point(on, dir).y
 			var fl := (ziel - von) * Vector3(1, 0, 1)
@@ -2399,7 +2423,7 @@ class Pfeil extends Node3D:
 			ende.y = on.position.y
 		lang *= koerper.scale.x     # Länge aus dem Auszug (_auf_sehne)
 		koerper.scale = Vector3.ONE * koerper.scale.x
-		ende -= (ende - von).normalized() * lang * 0.8     # Weg der Nocke: die Spitze steckt ein Fünftel tief
+		ende = _ende_an(ende)     # Weg der Nocke: die Spitze steckt ein Fünftel tief
 		flug_s *= von.distance_to(ende) / maxf(weit, 0.1)
 		hub = weit * 0.04
 		phase = "flug"
@@ -2409,11 +2433,23 @@ class Pfeil extends Node3D:
 			spur.clear()
 			spur.emitting = true
 
+	func _ende_an(z: Vector3) -> Vector3:
+		return z - (z - von).normalized() * lang * 0.8
+
 	func _landet() -> void:
 		phase = "steckt"
 		steckt = STECKT_S
 		if spur != null:
 			spur.emitting = false
+		if is_instance_valid(abwehr):     # Quakenbrück (10): steckt im Schild und geht mit ihm; an der Klinge prallt er ab und vergeht
+			if abwehr.name == "Schild":
+				var g0 := global_transform
+				get_parent().remove_child(self)
+				abwehr.add_child(self)
+				global_transform = g0
+			else:
+				steckt = 0.4
+			return
 		if not missed and is_instance_valid(on):
 			var g := global_transform
 			get_parent().remove_child(self)
@@ -2671,6 +2707,9 @@ func _draw_spells() -> void:
 			sp["from"] = hand if hand != null else by.position + Vector3.UP * h_by * (START_UP if flying else 0.55) + dir * (_girth(by) + 0.1 if flying else 0.0)
 		var a3: Vector3 = sp["from"]
 		var b3: Vector3 = _aim_point(on, dir, a3 if flying else Vector3.INF)
+		var am_abwehr: bool = sp.missed and is_instance_valid(sp.get("abwehr"))     # Quakenbrück (10): schlägt am Schild ein
+		if am_abwehr:
+			b3 = _abwehr_punkt(sp["abwehr"], a3)
 		Zauber.ziel_genau = _aim_genau and not sp.missed
 		if sp.kind == "BOMB_SMOKE":     # 1222: das Bündel landet vor den Füßen (zauber.gd), der gekaufte Rauch steht davor
 			if not sp.has("r7") and p >= Zauber.SMOKE_FLUG_MS / Zauber.SMOKE_MS:
@@ -2685,7 +2724,9 @@ func _draw_spells() -> void:
 		# Prüfer Runde 4d: der Fehlschuss lag auf dem Wolf vor dem Ziel („Treffer am falschen Wolf“); der freieste Fleck, im Raum
 		# gewählt (348.7a Prüfer 1b: am Schirm lag die Heilige Flamme im Busch hinten)
 		Zauber.miss_at = Vector2.INF
-		if sp.missed and (flying or sp.kind == "SACRED_FLAME"):     # die Heilige Flamme fällt neben dem Ziel (leckte am Nachbarn)
+		if am_abwehr:
+			Zauber.d_hit = _depth(b3)
+		elif sp.missed and (flying or sp.kind == "SACRED_FLAME"):     # die Heilige Flamme fällt neben dem Ziel (leckte am Nachbarn)
 			if not sp.has("miss"):
 				sp["miss"] = _miss_point(by, on, flying)
 			Zauber.miss_at = k.screen_of(sp["miss"])
@@ -2693,7 +2734,7 @@ func _draw_spells() -> void:
 		var from: Vector2 = k.screen_of(a3)
 		Zauber.d_from = _depth(a3)
 		Zauber.bahn.clear()
-		zauber.draw(sp.kind, int(sp.seed), p, from, k.screen_of(b3), u, to.y, sp.missed)
+		zauber.draw(sp.kind, int(sp.seed), p, from, k.screen_of(b3), u, to.y, sp.missed and not am_abwehr)
 		if Zauber.pruef and flying:
 			_bahn_pruef(sp, by, on, p)
 	spells = still

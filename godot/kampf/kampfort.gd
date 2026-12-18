@@ -2371,6 +2371,7 @@ func _play_say(e: Dictionary) -> void:
 		elif figures[actor].zauber_los_ms >= 0:     # Offenbach (10) C: der Zauber des Schamanen geht, wenn die Stabspitze vorn ist
 			los = float(figures[actor].zauber_los_ms)
 		ui.deckung_ziel = _deckung_welt(e)     # (7) Teil A: der Pfeil endet in der Deckung
+		ui.abwehr_ziel = _fern_abwehr(e, actor, target) if across else null     # Quakenbrück (10): am Schild oder an der Waffe, die abwehrt
 		var step: float = ui.cast(fx, actor, target, _crit(e), _missed(e) or e.cue == "DUCKED", los)
 		lands = int(step + los + Zauber.arrives(fx))
 		if fx == "ARROW":     # Chef 10.12., 21:57: der Klang des Schusses kam vor dem Pfeil; er klingt, wenn der Pfeil die Sehne verlässt
@@ -2814,7 +2815,26 @@ func _fehl_art(actor: Variant) -> String:
 	if actor == null or not figures.has(actor):
 		return ""
 	var w: Array = figures[actor].ebene_wehr
-	return String(w[2]) if w.size() >= 3 else ""
+	# Quakenbrück (10): Fernangriffe gehen nicht durch _ebene_angriff (ebene_wehr leer); dann gilt die Meldung der Regel („fehl“)
+	return String(w[2]) if w.size() >= 3 else String(figures[actor].fehl_art)
+
+
+## Quakenbrück (10) (Fund Offenbach 17.12.: Feuerbolzen und Pfeil schlugen neben dem Helden in den Boden, während er mit dem Schild
+## abwehrte): der Knoten, an dem ein Fernangriff endet, den das Ziel nach der Regel mit Schild oder Waffe abwehrt; dieselben
+## Bedingungen wie die Abwehr im Bild (_play_say und _fx_szene2: Schild, dann Parade); null, wenn es ausweicht oder getroffen wird
+func _fern_abwehr(e: Dictionary, actor: Variant, target: Variant) -> Node3D:
+	if target == null or not figures.has(target) or not _missed(e) or e.cue == "EVADED" or e.cue == "DUCKED" or _an_deckung(e):
+		return null
+	var tf: Figur = figures[target]
+	if tf.model == null:
+		return null
+	var nm := ""
+	if tf.blockt() and _fehl_art(actor) != "Ausweichen":
+		nm = "Schild"
+	elif _pariert_art(actor, target) and not tf.parade_liste(Vector3.INF).is_empty():
+		nm = "Schild" if _fehl_art(actor) == "Schild" else "Waffe"
+	var n := tf.model.find_child(nm, true, false) as Node3D if nm != "" else null
+	return n if n != null and n.is_visible_in_tree() else null
 
 
 func _missed(e: Dictionary) -> bool:
