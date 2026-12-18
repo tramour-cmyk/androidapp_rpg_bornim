@@ -1034,15 +1034,28 @@ for z_, (a_, n_) in (BEWEGT.items() if WR else ([('Hieb', BEWEGT['Hieb'])] if KI
         z_, int((np.abs(roh).sum(1) > 0).sum()), n_ + 1, float(np.abs(roh).max()), fest, rest))
 
 bpy.data.actions.remove(griff_a)
-# Aufschlag des Hiebs fürs Spiel: Spitze der Waffe am weitesten vorn (wie Grak: Abstand m, Zeit s, Drehung Grad, Höhe m)
+# Aufschlag des Hiebs fürs Spiel (wie Grak: Abstand m, Zeit s, Drehung Grad, Höhe m): der Hinschlag, das erste Bild, in dem die
+# Spitze der Waffe ein örtliches Höchstmaß ihrer Weite vor dem Goblin erreicht, das mindestens 90 % der größten Weite ist (Regel
+# wie krogg_gestalt.py, Offenbach 18.12.; Chef 18.12., 07:57 „Der trifft beim Rückschlag und nicht beim Hinschlag“). Rendsburg
+# 18.12.: vorher galt das Bild der größten Weite überhaupt; es kann im Rückschwung liegen
 ARM.animation_data.action = BEWEGT['Hieb'][0]
-best = (0.0, 0, Vector())
+spur_h = []
 for f in range(BEWEGT['Hieb'][1] + 1):
     sc.frame_set(f); bpy.context.view_layer.update()
     WX = WR or (WL if KITS['l'] == 'staff-schamane' else None)
+    bf = (-float('inf'), f, Vector())
     for w_ in ([WX.matrix_world @ v.co for v in WX.data.vertices] if WX else     # ohne Waffe: Faust und Fuß (Haken, Tritt)
                [(ARM.matrix_world @ PB[n_].matrix).translation for n_ in ('hand_r', 'ball_r', 'foot_r') if n_ in PB]):
-        if -w_.y > best[0]: best = (-w_.y, f, w_.copy())
+        if -w_.y > bf[0]: bf = (-w_.y, f, w_.copy())
+    spur_h.append(bf)
+weit_h = max(e[0] for e in spur_h)
+best = None
+for i, e in enumerate(spur_h):
+    if e[0] >= 0.9 * weit_h and e[0] >= (spur_h[i + 1][0] if i + 1 < len(spur_h) else -float('inf')):
+        best = e
+        break
+print('HIEB Spur (Bild: Weite m) %s; größte %.2f m bei %.2f s' % (' '.join('%d:%.2f' % (e[1], e[0]) for e in spur_h),
+      weit_h, max(spur_h, key=lambda e: e[0])[1] / FPS))
 HIEB = [round(math.hypot(best[2].x, best[2].y), 3), round(best[1] / FPS, 3), round(-math.degrees(math.atan2(best[2].x, -best[2].y)), 1),
         round(best[2].z, 2)]
 print('HIEB Spitze %.2f m vor dem Ursprung nach %.2f s, %.2f m hoch' % (HIEB[0], HIEB[1], HIEB[3]))

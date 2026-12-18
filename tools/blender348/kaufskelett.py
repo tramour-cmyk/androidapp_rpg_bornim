@@ -477,18 +477,24 @@ def aktionen(d, rig):
 
 # Quakenbrück 18.12. ((10) Rest 2b, Fund Ulm F2: Skelett mit Schwert oder Speer, also ohne Schild, blockte mit ShieldBlock; Chef
 # 17.12., 10:21 „für die Parade brauche ich natürlich die Waffen“): der Kauf „Skeleton Knight“ hat keine Waffenparade (68 Dateien,
-# Ulm stufe1.md). Darum aus Protofactors „1 Handed Melee“ (wie P1_IdleBlock der Helden, Krogg, Goblin mit Kappe) unter dem Namen
-# „Parade“: gleiches Biped-Gerüst („humanoid_ X“ = „SkeletonKnight_ X“), jeder Knochen behält seine Lage im Raum (wie
-# v3/held_kampf.py uebertrage), das Becken seinen Ort im Verhältnis der Beckenhöhen. Nur für Kits ohne Schild (parade_gegner.json)
-PARADE_QUELLE = ('Parade', 'Humanoid@IdleBlock1hMelee.fbx', '1HANDED')
+# Ulm stufe1.md). Darum aus Protofactors „1 Handed Melee“ unter dem Namen „Parade“: gleiches Biped-Gerüst („humanoid_ X“ =
+# „SkeletonKnight_ X“), jeder Knochen behält seine Lage im Raum (wie v3/held_kampf.py uebertrage), das Becken seinen Ort im
+# Verhältnis der Beckenhöhen. Nur für Kits ohne Schild (parade_gegner.json).
+# Rendsburg 18.12. (Auftrag Sokrates: „Skelett-Parade fast starr: eine sichtbare Abwehrbewegung mit der Klinge, Klinge trifft
+# Klinge“): statt der gehaltenen Abwehr IdleBlock1hMelee (Hand 61 Bilder lang auf 3 cm still) jetzt Blocked1hMelee: die Klinge
+# fängt den Schlag vorn und federt 0,2 m zurück (der Import geht mit biped_flicken, kaufratte.py). Davor hebt das Skelett die
+# Klinge aus seinem Stehen in die Abwehr (skelett_heben_s in parade_gegner.json); Kontakt = Ende des Hebens, dann der Rückstoß
+PARADE_QUELLE = ('Parade', 'Humanoid@Blocked1hMelee.fbx', '1HANDED')
 H_SRC = 'humanoid_ '
+PARADE_REGEL = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'godot', 'regeln', 'parade_gegner.json')
 
 
-def parade(rig):
+def parade(rig, stehen):
     nm, datei, paket = PARADE_QUELLE
     f = kaufquelle.finde(KAUF, datei, paket)
     if not f:
         print('FEHLT PARADE', datei); return None
+    heben = int(round(float(json.load(open(PARADE_REGEL, encoding='utf-8'))['skelett_heben_s']) * FPS))
     neu = importiere(f)
     q = next((o for o in neu if o.type == 'ARMATURE'), None)
     a = aktion_von(neu)
@@ -499,12 +505,17 @@ def parade(rig):
     reihe = [b.name for b in ZB if b.name in dict(paar)]     # Eltern vor Kindern
     von = dict(paar)
     becken = K + 'Pelvis'
+    # Haltung im Stehen (erstes Bild), von dort hebt er die Klinge
+    rig.animation_data_create()
+    alt = rig.animation_data.action
+    rig.animation_data.action = stehen
+    bpy.context.scene.frame_set(int(round(stehen.frame_range[0])))
+    bpy.context.view_layer.update()
+    ruhe = {z: rig.pose.bones[z].matrix_basis.copy() for z in reihe}
     # Beckenhöhe im Raum (die Gerüste liegen y-oben, Blender z-oben; head_local.z ist dort quer)
     F = ((rig.matrix_world @ ZB[becken].head_local).z / max((q.matrix_world @ QB[von[becken]].head_local).z, 1e-6)) if becken in von else 1.0
     QW, ZW = q.matrix_world.to_3x3(), rig.matrix_world.to_3x3()
     ziel = bpy.data.actions.new(nm); ziel.use_fake_user = True
-    rig.animation_data_create()
-    alt = rig.animation_data.action
     rig.animation_data.action = ziel
     f0, f1 = int(round(a.frame_range[0])), int(round(a.frame_range[1]))
     weit = 0.0
@@ -530,28 +541,39 @@ def parade(rig):
             bpy.context.view_layer.update()
         for z in reihe:
             pb = rig.pose.bones[z]
-            pb.keyframe_insert('rotation_quaternion', frame=fr)
+            pb.keyframe_insert('rotation_quaternion', frame=fr + heben)
             if z == becken:
-                pb.keyframe_insert('location', frame=fr)
+                pb.keyframe_insert('location', frame=fr + heben)
         if becken in von:     # Prüfung: Hände und Kopf gegen das Becken, Quelle mal F gegen Ziel, auf die Beckenhöhe bezogen
             qb, zb = q.matrix_world @ q.pose.bones[von[becken]].head, rig.matrix_world @ rig.pose.bones[becken].head
             hz = max((rig.matrix_world @ ZB[becken].head_local).z, 1e-6)
             for zn in (K + 'R Hand', K + 'L Hand', K + 'Head'):
                 if zn in von:
                     weit = max(weit, (((q.matrix_world @ q.pose.bones[von[zn]].head) - qb) * F - ((rig.matrix_world @ rig.pose.bones[zn].head) - zb)).length / hz)
-    # Kontakt (s ab Beginn) wie held_kampf.py: die schnellste Hand ist angekommen (nach der höchsten Geschwindigkeit erstmals unter 30 %)
+    # Heben: vom Stehen in die Abwehr (erstes Bild von Blocked), sanft an- und auslaufend
+    bpy.context.scene.frame_set(f0 + heben); bpy.context.view_layer.update()
+    abw = {z: rig.pose.bones[z].matrix_basis.copy() for z in reihe}
+    for i in range(heben):
+        x = i / heben; w = x * x * (3 - 2 * x)
+        for z in reihe:
+            pb = rig.pose.bones[z]
+            r0, r1 = ruhe[z].to_quaternion(), abw[z].to_quaternion()
+            if r0.dot(r1) < 0: r0.negate()
+            pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = r0.slerp(r1, w)
+            pb.keyframe_insert('rotation_quaternion', frame=f0 + i)
+            if z == becken:
+                pb.location = ruhe[z].to_translation().lerp(abw[z].to_translation(), w)
+                pb.keyframe_insert('location', frame=f0 + i)
+    # Kontakt (s ab Beginn): die Klinge steht in der Abwehr, wenn das Heben endet; danach der Rückstoß aus dem Kauf
+    kontakt = round(heben / FPS, 3)
     hp = []
-    for fr in range(f0, f1 + 1):
+    for fr in range(f0, f1 + heben + 1):
         bpy.context.scene.frame_set(fr)
         hp.append(rig.matrix_world @ rig.pose.bones[K + 'R Hand'].head)
-    sp = [(hp[i + 1] - hp[i]).length * FPS for i in range(len(hp) - 1)]
-    kontakt = None
-    if sp and max(sp) > 0:
-        i0 = sp.index(max(sp)); i = i0
-        while i < len(sp) - 1 and sp[i] > 0.3 * sp[i0]: i += 1
-        kontakt = round((i + 1) / FPS, 3)
-    print('PARADE %s aus %s: %d Knochen, %d Bilder, Hände und Kopf höchstens %.3f Beckenhöhen daneben, Kontakt %s s' % (
-        nm, datei, len(reihe), f1 - f0 + 1, weit, kontakt))
+    vorn = [h - hp[0] for h in hp]
+    print('PARADE %s aus %s: %d Knochen, %d Bilder (davon %d Heben), Hände und Kopf höchstens %.3f Beckenhöhen daneben, Kontakt %s s; '
+          'rechte Hand gegen Stehen: %s' % (nm, datei, len(reihe), len(hp), heben, weit, kontakt,
+                                            ' '.join('%d:%.2f' % (i, v.length) for i, v in enumerate(vorn) if i % 3 == 0)))
     rig.animation_data.action = alt
     entferne(neu)
     return ziel, kontakt
@@ -642,8 +664,8 @@ def baue(kit_name):
     # Bewegungen
     rig.animation_data_create()
     akt = aktionen(d, rig)
-    if 'SM_Shield' not in netze:     # Quakenbrück (10): ohne Schild pariert er mit der Waffe
-        pa = parade(rig)
+    if 'SM_Shield' not in netze and 'Stehen' in akt:     # Quakenbrück (10): ohne Schild pariert er mit der Waffe
+        pa = parade(rig, akt['Stehen'])
         if pa is not None:
             akt['Parade'] = pa[0]
             INFO['parade_kontakt_s'] = pa[1]

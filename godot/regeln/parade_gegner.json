@@ -56,10 +56,10 @@
    ]
   }
  },
- "_parade": "Quakenbrück 18.12. (Fund Ulm F2: Skelett ohne Schild blockte mit ShieldBlock): „Parade“ des Skeletts mit Schwert oder Speer = Protofactor IdleBlock1hMelee, im Bau übertragen (kaufskelett.py parade); Kontakt 0,933 s gemessen im Bau 18.12. (schnellste Hand angekommen, wie held_kampf.py)",
+ "_parade": "Quakenbrück 18.12. (Fund Ulm F2: Skelett ohne Schild blockte mit ShieldBlock): „Parade“ des Skeletts mit Schwert oder Speer aus Protofactor 1 Handed Melee, im Bau übertragen (kaufskelett.py parade). Rendsburg 18.12.: Blocked1hMelee mit vorangestelltem Heben (skelett_heben_s) statt der fast starren IdleBlock1hMelee; Kontakt 0,3 s = Ende des Hebens (Bau 18.12.: rechte Hand 0,65 m aus dem Stehen gehoben, dann 0,11 m Rückstoß)",
  "_kontakt": "s ab Beginn, in denen die Waffe den Schlag fängt; ohne Eintrag kampf-bewegungen.json bzw. 0,25 s",
  "kontakt": {
-  "Parade": 0.933
+  "Parade": 0.3
  },
  "_schild": "Chef 17.12., 11:38 („ein Goblin mit Schwert und Schild mit Schwert abwehrt, was total sinnlos ist, wenn er ein Schild hat“): diese Kits tragen einen Schild und blocken mit ihm (Bewegungen des Helden mit Schild SS_ aus „Sword & Shield“, beim Skelett ShieldBlock); die übrigen parieren mit der Waffe",
  "schild": {
@@ -72,5 +72,7 @@
   "skeleton": [
    "schild"
   ]
- }
+ },
+ "_skelett_heben_s": "Rendsburg 18.12. (Auftrag: Skelett-Parade sichtbar, Klinge trifft Klinge): so lange hebt das Skelett die Klinge aus dem Stehen in die Abwehr, dann fängt sie den Schlag und federt zurück (Blocked1hMelee, kaufskelett.py parade); Kontakt = Ende des Hebens",
+ "skelett_heben_s": 0.3
 }
