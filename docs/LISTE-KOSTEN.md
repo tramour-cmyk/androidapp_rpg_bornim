@@ -8,10 +8,10 @@ Erzeugt 18.12., 14:36 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 
 | Bereich | geschätzt | Anteil | laut Liste |
 |---|---|---|---|
-| **E Entwicklung** | **15.899 $** | **67 %** | 12.456 $ |
+| **E Entwicklung** | **15.901 $** | **67 %** | 12.456 $ |
 | E Welt (Orte, Dorf, Wald, Höhle, Innenräume, Karten) | 1.236 $ | 5 % | 669 $ |
 | E Figuren (Leute, Held, Monster, Tiere, Bewegungen) | 3.451 $ | 14 % | 2.519 $ |
-| E Kampf (MARS, Kampfort, Einbau der Regeln) | 6.257 $ | 26 % | 5.012 $ |
+| E Kampf (MARS, Kampfort, Einbau der Regeln) | 6.259 $ | 26 % | 5.012 $ |
 | E Klang (Musik, Geräusche) | 140 $ | 1 % | 84,13 $ |
 | E Oberfläche (Menüs, Fenster, Bedienung, Schrift) | 878 $ | 4 % | 535 $ |
 | E Technik (Godot, Umzug, Build, Speichern, Werkzeuge der Teams) | 3.739 $ | 16 % | 3.557 $ |
@@ -21,8 +21,8 @@ Erzeugt 18.12., 14:36 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 | G Stil (Aussehen, Licht, Farbe, Design) | 404 $ | 2 % | 375 $ |
 | G Balance (Werte, Geld, Handel, Spielgefühl) | 265 $ | 1 % | 236 $ |
 | G Regeln (Regelwerk BRS) | 42,97 $ | 0 % | 0,00 $ |
-| **Q Qualität** | **396 $** | **2 %** | 219 $ |
-| Q QS (Builds, Prüflisten, Rückläufer, Tests) | 289 $ | 1 % | 114 $ |
+| **Q Qualität** | **394 $** | **2 %** | 219 $ |
+| Q QS (Builds, Prüflisten, Rückläufer, Tests) | 286 $ | 1 % | 114 $ |
 | Q QM (Prüfläufe, Kennzahlen, Diogenes) | 107 $ | 0 % | 105 $ |
 | **B Betrieb** | **5.935 $** | **25 %** | 8.266 $ |
 | B Steuerung (Ford, Starts, Guthaben, Kosten) | 1.436 $ | 6 % | 2.675 $ |
@@ -37,7 +37,7 @@ Erzeugt 18.12., 14:36 mit `python3 tools/kostenbericht.py` (nicht von Hand ände
 
 | Woche | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| 14.12.–20.12. | 683 $ | 41,30 $ | 60,14 $ | 20,20 $ | 6,06 $ | **810 $** | 724 $ (89 %) | 60,14 $ (7 %) | 26,26 $ (3 %) |
+| 14.12.–20.12. | 685 $ | 41,30 $ | 57,76 $ | 20,20 $ | 6,06 $ | **810 $** | 726 $ (90 %) | 57,76 $ (7 %) | 26,26 $ (3 %) |
 | 07.12.–13.12. | 1.836 $ | 13,99 $ | 74,09 $ | 65,38 $ | 12,10 $ | **2.020 $** | 1.850 $ (92 %) | 74,09 $ (4 %) | 77,48 $ (4 %) |
 | 30.11.–06.12. | 1.614 $ | 22,65 $ | 8,06 $ | 435 $ | 13,60 $ | **2.105 $** | 1.637 $ (78 %) | 8,06 $ (0 %) | 448 $ (21 %) |
 | 23.11.–29.11. | 1.101 $ | 18,30 $ | 13,93 $ | 704 $ | 14,00 $ | **1.908 $** | 1.120 $ (59 %) | 13,93 $ (1 %) | 718 $ (38 %) |
@@ -54,7 +54,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 
 | Woche | Prüfen | Nacharbeit | zusammen | Anteil Nacharbeit | Anteil an der Woche |
 |---|---|---|---|---|---|
-| 14.12.–20.12. | 58,93 $ | 10,02 $ | **68,95 $** | 15 % | 9 % |
+| 14.12.–20.12. | 56,55 $ | 10,02 $ | **66,57 $** | 15 % | 8 % |
 | 07.12.–13.12. | 57,35 $ | 54,19 $ | **112 $** | 49 % | 6 % |
 | 30.11.–06.12. | 7,55 $ | 671 $ | **678 $** | 99 % | 32 % |
 | 23.11.–29.11. | 13,63 $ | 710 $ | **724 $** | 98 % | 38 % |
@@ -69,7 +69,7 @@ Prüfen = Kosten im Bereich Q ohne Nacharbeit; Nacharbeit = Commits nach einem �
 
 | Tag | E Entwicklung | G Gestaltung | Q Qualität | B Betrieb | M Markt | zusammen | Spiel (E, G) | Qualität (Q) | Verwaltung (B, M) |
 |---|---|---|---|---|---|---|---|---|---|
-| Fr 18.12. | 35,93 $ | 0,00 $ | 2,38 $ | 0,00 $ | 0,00 $ | **38,31 $** | 35,93 $ (94 %) | 2,38 $ (6 %) | 0,00 $ (0 %) |
+| Fr 18.12. | 38,31 $ | 0,00 $ | 0,00 $ | 0,00 $ | 0,00 $ | **38,31 $** | 38,31 $ (100 %) | 0,00 $ (0 %) | 0,00 $ (0 %) |
 | Do 17.12. | 189 $ | 0,00 $ | 9,70 $ | 0,00 $ | 0,00 $ | **199 $** | 189 $ (95 %) | 9,70 $ (5 %) | 0,00 $ (0 %) |
 | Mi 16.12. | 106 $ | 41,30 $ | 15,06 $ | 7,72 $ | 0,00 $ | **170 $** | 147 $ (87 %) | 15,06 $ (9 %) | 7,72 $ (5 %) |
 | Di 15.12. | 196 $ | 0,00 $ | 10,72 $ | 5,82 $ | 6,06 $ | **219 $** | 196 $ (90 %) | 10,72 $ (5 %) | 11,88 $ (5 %) |
