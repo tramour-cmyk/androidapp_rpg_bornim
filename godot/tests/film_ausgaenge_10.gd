@@ -112,6 +112,10 @@ func _lauf() -> void:
 			f.auto = true
 		f.max_hp = 999
 		f.hp = 999
+		# Offenbach 18.12. (Chef 07:36: der erste Treffer Kroggs ohne Zucken): auch der gezeigte Stand, sonst ist der erste Schaden
+		# gegen die alten Leben (37) kein Schaden, und das Bild spielt kein Treffen (kampfort.gd _play_say: e.hp < vorher)
+		if kf.shown is Dictionary and (kf.shown as Dictionary).has("hp"):
+			kf.shown.hp[f.id] = 999
 	if OS.get_environment("TREFFER") != "":
 		var h: Variant = m.find("hero")
 		for k: String in h.b.fert:
@@ -185,6 +189,7 @@ func _lauf() -> void:
 	var mess := [""]
 	var mw: Array = ["", []]
 	var paar_alt := [""]
+	var zeile_spiel := [""]
 	m.listener = func(e: Dictionary) -> void:
 		spiegel.append(e)     # die Regel läuft in einem eigenen Faden und rechnet voraus: Kamera und Zeile erst, wenn das Bild den Schlag spielt
 		if alt.is_valid():
@@ -193,6 +198,13 @@ func _lauf() -> void:
 		await process_frame
 		n += 1
 		uhr[0] = n
+		# Offenbach 18.12. (Chef 07:36: die Zeile kam beim Ausholen, nicht mit dem Treffer): im Film zwei Ansichten steht die Zeile, die das
+		# Spiel selbst gerade zeigt (kampf_ui.gd log_line), zu ihrer Zeit
+		if kf.ui != null and not (kf.ui.lines as Array).is_empty() and zeile_spiel[0] != String(kf.ui.lines.back()):
+			zeile_spiel[0] = String(kf.ui.lines.back())
+			if zwei:
+				zeile.text = "Kampfbericht: " + zeile_spiel[0]
+			print("ZEILE F%d %.2f %s" % [Engine.get_process_frames(), n / 30.0, zeile_spiel[0]])
 		var gespielt: int = spiegel.size() - kf.beats.size()     # so viele Schläge hat das Bild schon vom Stapel genommen
 		while gezeigt[0] < gespielt and gezeigt[0] < spiegel.size():
 			var e: Dictionary = spiegel[gezeigt[0]]
@@ -269,7 +281,7 @@ func _lauf() -> void:
 					vornE = minf(vornE, minf((c[0] - g.global_position).dot(fw), (c[1] - g.global_position).dot(fw)) - float(c[2]))
 				for c: Array in kB:
 					vornB = minf(vornB, minf((c[0] - g.global_position).dot(fw), (c[1] - g.global_position).dot(fw)) - float(c[2]))
-				print("EBMESS %.2f %s %s %.2f | Punkt Ebene-Bild %.2f / Held %.2f | Ebene Spitze->Ebene Körper %.2f | Bild Waffe->Bild Körper %.2f | Ebene Spitze->Bild Körper %.2f | Bild Waffe->Ebene Körper %.2f | Spitze vor Angreifer: Ebene(Bahn) %.2f Bild(jetzt) %.2f | Körper des Helden vorn: Ebene %.2f Bild %.2f | Bildspitze vor/seit/hoch %s" % [n / 30.0, id, g.anim.current_animation, g.anim.current_animation_position,
+				print("EBMESS F%d %.2f %s %s %.2f | Punkt Ebene-Bild %.2f / Held %.2f | Ebene Spitze->Ebene Körper %.2f | Bild Waffe->Bild Körper %.2f | Ebene Spitze->Bild Körper %.2f | Bild Waffe->Ebene Körper %.2f | Spitze vor Angreifer: Ebene(Bahn) %.2f Bild(jetzt) %.2f | Körper des Helden vorn: Ebene %.2f Bild %.2f | Bildspitze vor/seit/hoch %s" % [Engine.get_process_frames(), n / 30.0, id, g.anim.current_animation, g.anim.current_animation_position,
 						(kf.to_global(kf.ebene_welt(ef.p)) * Vector3(1, 0, 1)).distance_to(g.global_position * Vector3(1, 0, 1)), (kf.to_global(kf.ebene_welt(et.p)) * Vector3(1, 0, 1)).distance_to(hf2.global_position * Vector3(1, 0, 1)),
 						eb.form_luecke(spE, leibE), luecke(wB, kB), luecke(spE, kB), luecke(wB, leibE), vorE, vorB, vornE, vornB, spB])
 		if OS.get_environment("SPITZE") != "":     # Geschoss: wo der Körper des Bolzens steht, gegen die Stabspitze des Werfers
@@ -351,7 +363,8 @@ func _lauf() -> void:
 						for k in range(bild_zeiger[0], spiegel.size()):
 							var ek: Dictionary = spiegel[k]
 							if str(ek.get("actor", "")) == String(id) and str(ek.get("target", "")) == zid and ek.get("roll") is Array:
-								zeile.text = "Kampfbericht: " + str(ek.get("text", ""))
+								if not zwei:
+									zeile.text = "Kampfbericht: " + str(ek.get("text", ""))
 								print("BILD %.2f %s -> %s | %s" % [n / 30.0, id, zid, str(ek.get("text", ""))])
 								bild_zeiger[0] = k + 1
 								break
