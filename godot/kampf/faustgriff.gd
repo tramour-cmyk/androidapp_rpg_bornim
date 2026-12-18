@@ -66,7 +66,11 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null or anim == null:
 		return
-	var cur := String(anim.current_animation)
+	# Rheine 18.12. (stiel_2024 rot seit 2b, „grak P2_ParryFront: höchstens 0.360 m (bei 0.87 s)“): nach dem letzten Bild einer
+	# Bewegung ist current_animation leer, die Schicht ließ los. Bewegungen des Baus tragen die Waffe dann selbst in der Faust, die
+	# Paraden aus kampf-bewegungen.bin (figur.gd _paraden_laden) haben keine Spur für den Waffenknochen: die Axt stand, wo Stehen sie
+	# ließ. Jetzt zählt die zuletzt gespielte Bewegung (assigned_animation bleibt nach dem Ende); losgelassen wird nur im Tod.
+	var cur := String(anim.assigned_animation)
 	if cur == "" or cur.begins_with("Tod"):
 		return
 	var soll: Transform3D = sk.get_bone_global_pose(_hand) * _halt
