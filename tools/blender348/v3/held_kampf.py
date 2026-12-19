@@ -63,9 +63,10 @@ bericht = {}
 ERSTES = {}     # Gelenke im ersten Bild, zum Nachmessen der geschriebenen Datei
 
 
-def uebertrage(q, a, name, F, pruef=PRUEF, ruhe=False):
+def uebertrage(q, a, name, F, pruef=PRUEF, ruhe=False, vor=0):
     """Bewegung a des Geruests q Bild fuer Bild auf das Ziel: jeder Knochen behaelt seine Lage im Raum, das Becken seinen Ort im
-    Verhaeltnis F der Beckenhoehen; schreibt die neue Bewegung „Neu_<name>“ und gibt die groesste Abweichung der Gelenke zurueck"""
+    Verhaeltnis F der Beckenhoehen; schreibt die neue Bewegung „Neu_<name>“, um vor Bilder spaeter (Platz fuer heben()), und gibt die
+    groesste Abweichung der Gelenke zurueck"""
     QWq = q.matrix_world.to_3x3()
     akt(q, a)
     if ruhe:     # Quelle ohne Bewegung: Ruhelage
@@ -98,8 +99,8 @@ def uebertrage(q, a, name, F, pruef=PRUEF, ruhe=False):
             bpy.context.view_layer.update()
         for n in reihe:
             pb = ziel.pose.bones[n]
-            pb.keyframe_insert('rotation_quaternion', frame=fr)
-            if n in ('root', 'pelvis'): pb.keyframe_insert('location', frame=fr)
+            pb.keyframe_insert('rotation_quaternion', frame=fr + vor)
+            if n in ('root', 'pelvis'): pb.keyframe_insert('location', frame=fr + vor)
         # Pruefung: Gelenke im Raum, auf die Beckenhoehe bezogen, gegen die Quelle (gleiche Groesse)
         for n in pruef:
             qs = QWq @ q.pose.bones[n].head * F; zs = ZW @ ziel.pose.bones[n].head
@@ -240,16 +241,43 @@ else:
 # zauber385.py, dann aufs Ziel; Kontakt = die schnellste Hand ist angekommen. Ohne Paket nichts.
 PARADE = [('P1_', '1hMelee', '1HANDED', ['Blocked', 'IdleBlock']),
           ('P2_', '2HandMelee', '2HANDED', ['ParryFront', 'ParryLeft', 'ParryRight', 'Blocked', 'IdleBlock'])]
+# Blocked1hMelee beginnt im Augenblick des Schlags (erstes Bild = IdleBlock, dann sofort Rueckstoss): davor hebt der Held die Klinge
+# aus Kampfstehen in die Abwehr (wie kaufskelett.py parade), Kontakt = Ende des Hebens (Chef 19.12.: „Ja, so bauen“)
+PARADE_REGEL = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HIER))), 'godot', 'regeln', 'parade_gegner.json')
+HEBEN = {'P1_Blocked': int(round(json.load(open(PARADE_REGEL, encoding='utf-8'))['held_heben_s'] * fps))}
+
+
+def heben(name, n):
+    """n Bilder vor „Neu_<name>“ (mit vor=n geschrieben): von Kampfstehen weich in ihr erstes Bild"""
+    def lage(a, fr):
+        akt(ziel, a); bpy.context.scene.frame_set(fr); bpy.context.view_layer.update()
+        return {pb.name: (pb.rotation_quaternion.copy(), pb.location.copy()) for pb in ziel.pose.bones}
+    st = bpy.data.actions['Neu_Kampfstehen']; a = bpy.data.actions['Neu_' + name]
+    von = lage(st, int(round(st.frame_range[0])))
+    f1 = int(round(a.frame_range[0])); nach = lage(a, f1)
+    for i in range(n):
+        x = i / n; w = x * x * (3 - 2 * x)
+        for pb in ziel.pose.bones:
+            q0, q1 = von[pb.name][0].copy(), nach[pb.name][0]
+            if q0.dot(q1) < 0: q0.negate()
+            pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = q0.slerp(q1, w)
+            pb.keyframe_insert('rotation_quaternion', frame=f1 - n + i)
+            if pb.name in ('root', 'pelvis'):
+                pb.location = von[pb.name][1].lerp(nach[pb.name][1], w); pb.keyframe_insert('location', frame=f1 - n + i)
+    bpy.context.scene.frame_set(f1 - n); bpy.context.view_layer.update()
+    ERSTES[name] = {k: (ZW @ ziel.pose.bones[k].head).copy() for k in PRUEF}
+    bericht[name]['bilder'] += n
+
+
 for vs, endung, paket, namen in PARADE:
     tmp = tempfile.mkdtemp()
     for n in namen:
         src = kaufquelle.finde(KAUF, 'Humanoid@%s%s.fbx' % (n, endung), paket)
         if not src: print('FEHLT PARADE', vs + n); continue
         out = os.path.join(tmp, n + '.glb')
-        env = dict(os.environ, QUELLE=src, ZIEL=pro, NAME=vs + n, OUT=out, BECKEN='bein')
+        env = dict(os.environ, QUELLE=src, ZIEL=pro, NAME=vs + n, OUT=out, BECKEN='bein', BIPED_FLICKEN='1' if vs + n in HEBEN else '')
         r = subprocess.run([sys.executable, '-I', os.path.join(HIER, 'zauber385.py')], env=env, capture_output=True, text=True)
         if r.returncode or not os.path.exists(out):
-            # Blocked1hMelee: der FBX-Import von Blender bricht ab (KeyError armature_setup, 15.12.); dann ohne diese Bewegung
             print('FEHLER PARADE (ausgelassen)', vs + n, (r.stdout + r.stderr)[-300:].replace('\n', ' ')); continue
         vorher = set(bpy.data.objects); va = set(bpy.data.actions)
         bpy.ops.import_scene.gltf(filepath=out)
@@ -257,8 +285,10 @@ for vs, endung, paket, namen in PARADE:
         for o in [o for o in bpy.data.objects if o not in vorher and o != q]: bpy.data.objects.remove(o)
         a = next(x for x in bpy.data.actions if x not in va)
         F2 = ZB['pelvis'].head_local.z / q.data.bones['pelvis'].head_local.z
-        uebertrage(q, a, vs + n, F2, pruef=PRUEF_SS)
+        vor = HEBEN.get(vs + n, 0)
+        uebertrage(q, a, vs + n, F2, pruef=PRUEF_SS, vor=vor)
         bpy.data.objects.remove(q); bpy.data.actions.remove(a)
+        if vor: heben(vs + n, vor)
         akt(ziel, bpy.data.actions['Neu_' + vs + n]); a2 = ziel.animation_data.action
         hp = {'l': [], 'r': []}
         for fr in range(int(a2.frame_range[0]), int(a2.frame_range[1]) + 1):
@@ -267,7 +297,7 @@ for vs, endung, paket, namen in PARADE:
         sp = {sd: [(hp[sd][i + 1] - hp[sd][i]).length * fps for i in range(len(hp[sd]) - 1)] for sd in hp}
         sd = max(sp, key=lambda x: max(sp[x])); i0 = sp[sd].index(max(sp[sd])); i = i0
         while i < len(sp[sd]) - 1 and sp[sd][i] > 0.3 * sp[sd][i0]: i += 1
-        kontakt[vs + n] = round((i + 1) / fps, 3)
+        kontakt[vs + n] = round(((vor or i) + 1) / fps, 3)     # Bild 0 liegt bei 1/fps (a2 beginnt mit Bild 1)
         print('PARADE KONTAKT %-16s %.2f s (Hand %s, Laenge %.2f s) <- %s' % (vs + n, kontakt[vs + n], sd, (len(hp[sd]) - 1) / fps, os.path.basename(src)))
 
 bpy.data.objects.remove(quelle)

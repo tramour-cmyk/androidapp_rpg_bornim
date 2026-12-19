@@ -18,6 +18,28 @@ for s, b in (('l', 'L'), ('r', 'R')):
             KARTE['%s_0%d_%s' % (f, i + 1, s)] = '%s Finger%d%s' % (b, n, x)
 KARTE = {k: 'humanoid_ ' + v for k, v in KARTE.items()}
 
+
+
+def biped_flicken():
+    """(10) Helden-Parade (Chef 19.12.: „Ja, so bauen“): Humanoid@Blocked1hMelee.fbx bricht in Blenders FBX-Import mit KeyError ab. Wie
+    kaufratte.py biped_flicken (Kopie: kaufratte.py legt beim Laden den Ordner OUT an, hier ist OUT die .glb)."""
+    from io_scene_fbx import import_fbx as I
+    H = I.FbxImportHelperNode
+    alt = H.find_fake_bones
+
+    def neu(self, in_armature=False):
+        alt(self, in_armature)
+        if self.parent is None:
+            def lauf(n):
+                if n.is_armature:
+                    n.find_armature_bones(n)
+                for c in n.children:
+                    lauf(c)
+            lauf(self)
+    H.find_fake_bones = neu
+
+
+if os.environ.get('BIPED_FLICKEN', '') == '1': biped_flicken()   # nur auf Anforderung, die uebrigen Bewegungen bleiben, wie sie sind
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=ZIEL)
 T = next(o for o in bpy.data.objects if o.type == 'ARMATURE')

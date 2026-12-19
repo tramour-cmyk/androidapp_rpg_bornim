@@ -6562,7 +6562,7 @@ func parade_liste(von: Vector3) -> Array:
 			elif ang < -PARADE_SEITE:
 				liste = ["P2_ParryRight", "P2_Blocked"]
 	else:
-		liste = ["P1_Blocked", "P1_IdleBlock"]
+		liste = ["P1_Blocked"] if anim.has_animation("P1_Blocked") else ["P1_IdleBlock"]     # Chef 19.12.: die starre Haltung nur als Ersatz
 	return liste.filter(func(x): return anim.has_animation(x))
 
 

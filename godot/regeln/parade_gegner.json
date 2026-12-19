@@ -74,5 +74,7 @@
   ]
  },
  "_skelett_heben_s": "Rendsburg 18.12. (Auftrag: Skelett-Parade sichtbar, Klinge trifft Klinge): so lange hebt das Skelett die Klinge aus dem Stehen in die Abwehr, dann fängt sie den Schlag und federt zurück (Blocked1hMelee, kaufskelett.py parade); Kontakt = Ende des Hebens",
- "skelett_heben_s": 0.3
+ "skelett_heben_s": 0.3,
+ "_held_heben_s": "Chef 19.12., „Ja, so bauen“ (0,3 s wie beim Skelett): so lange hebt der Held mit Einhandwaffe ohne Schild die Klinge aus Kampfstehen in die Abwehr, dann fängt sie den Schlag und federt zurück (P1_Blocked, held_kampf.py heben); Kontakt = Ende des Hebens, steht in kampf-bewegungen.json",
+ "held_heben_s": 0.3
 }
