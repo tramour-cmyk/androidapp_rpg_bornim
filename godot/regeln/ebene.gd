@@ -1738,7 +1738,7 @@ func _sync() -> void:
 		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
-		if x.monster == null and Arena.modell(x) == "":
+		if x.monster == null:
 			f.form = _form_fuer(x)
 		f.tempo = Arena.tempo(mars, x)
 		if x.monster == null:
@@ -2234,6 +2234,8 @@ func _modell_key(x: Variant) -> String:
 ## Bezugsmodells, aber weder Schild noch Klinge
 func _form_fuer(x: Variant) -> Dictionary:
 	var form := Arena.form_von(_modell_key(x))
+	if x.monster == null:
+		form = Arena.form_hand(_modell_key(x), form, bool(x.b.get("schild", false)))     # Chef 20.12.: ohne Schild die Einhand-Hiebe P1_
 	if x.monster == null and Arena.modell(x) == "" and not form.is_empty():
 		form = form.duplicate()
 		form.erase("kampf")

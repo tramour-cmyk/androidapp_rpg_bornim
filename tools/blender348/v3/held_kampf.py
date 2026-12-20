@@ -240,8 +240,9 @@ else:
 # die Klinge faengt den Schlag, IdleBlock = Abwehr gehalten) und „2 Handed Melee“ (P2_: Parade vorn, links, rechts) wie SS_ oben:
 # zauber385.py, dann aufs Ziel; Kontakt = die schnellste Hand ist angekommen. Ohne Paket nichts.
 # P1_IdleCombat (Chef 20.12.: Kampfstehen ohne Schild): Grundhaltung mit einer Klinge ohne Schild; in Kampfstehen haelt der linke Arm
-# einen Schild vor den Bauch (kampf.py WACHE). Steht vorn, weil heben() darin beginnt
-PARADE = [('P1_', '1hMelee', '1HANDED', ['IdleCombat', 'Blocked', 'IdleBlock']),
+# einen Schild vor den Bauch (kampf.py WACHE). Steht vorn, weil heben() darin beginnt. P1_AttackA bis C (Chef 20.12.: „Ja, fang an“):
+# die drei gekauften Hiebe mit einer Klinge ohne Schild, statt des handgebauten „Hieb“ aus kampf.py
+PARADE = [('P1_', '1hMelee', '1HANDED', ['IdleCombat', 'Blocked', 'IdleBlock', 'AttackA', 'AttackB', 'AttackC']),
           ('P2_', '2HandMelee', '2HANDED', ['ParryFront', 'ParryLeft', 'ParryRight', 'Blocked', 'IdleBlock'])]
 # Blocked1hMelee beginnt im Augenblick des Schlags (erstes Bild = IdleBlock, dann sofort Rueckstoss): davor hebt der Held die Klinge
 # aus P1_IdleCombat in die Abwehr (wie kaufskelett.py parade), Kontakt = Ende des Hebens (Chef 19.12.: „Ja, so bauen“)
@@ -354,7 +355,7 @@ for vs, endung, paket, namen in PARADE:
         src = kaufquelle.finde(KAUF, 'Humanoid@%s%s.fbx' % (n, endung), paket)
         if not src: print('FEHLT PARADE', vs + n); continue
         out = os.path.join(tmp, n + '.glb')
-        env = dict(os.environ, QUELLE=src, ZIEL=pro, NAME=vs + n, OUT=out, BECKEN='bein', BIPED_FLICKEN='1' if vs + n in HEBEN or n == 'IdleCombat' else '')
+        env = dict(os.environ, QUELLE=src, ZIEL=pro, NAME=vs + n, OUT=out, BECKEN='bein', BIPED_FLICKEN='1' if vs + n in HEBEN or n == 'IdleCombat' or n.startswith('Attack') else '')
         r = subprocess.run([sys.executable, '-I', os.path.join(HIER, 'zauber385.py')], env=env, capture_output=True, text=True)
         if r.returncode or not os.path.exists(out):
             print('FEHLER PARADE (ausgelassen)', vs + n, (r.stdout + r.stderr)[-300:].replace('\n', ' ')); continue

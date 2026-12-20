@@ -1554,6 +1554,8 @@ func _ss() -> bool:
 	return kauf and anim != null and anim.has_animation("SS_IdleCombat") and _schild() != "" and OS.get_environment("OHNE_SS") == ""
 
 
+const EINHAND_HIEBE := ["P1_AttackA", "P1_AttackB", "P1_AttackC"]     # ANIMSET 1 HANDED MELEE WEAPON (held_kampf.py)
+
 ## Kampfstehen ohne Schild (Chef 20.12.): eine Klinge, die andere Hand leer; in Kampfstehen hielte der linke Arm einen unsichtbaren Schild
 func _einhand_ohne_schild() -> bool:
 	if not kauf or fighter.monster != null or anim == null or not anim.has_animation("P1_IdleCombat") or _schild() != "":
@@ -4679,6 +4681,10 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			var hiebe: Array = ["SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3"].filter(func(x: Variant) -> bool: return anim.has_animation(x))
 			if not hiebe.is_empty():
 				nm = hiebe[randi() % hiebe.size()]
+		elif _einhand_ohne_schild():     # Chef 20.12. („Ja, fang an“): die drei gekauften Einhand-Hiebe statt des selbst gebauten „Hieb“
+			var h1: Array = EINHAND_HIEBE.filter(func(x: Variant) -> bool: return anim.has_animation(x))
+			if not h1.is_empty():
+				nm = h1[randi() % h1.size()]
 		auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))
 		# Theo (Chef 14.12., 20:04: gegen bodennahe Gegner „von oben nach unten drauf schlagen“, Held und Gefährten; 595): gegen ein
 		# niedriges Ziel nennt die Ebene die Hiebe, deren Klinge an seinen Körper kommt, und ihren Aufschlag (ebene.gd „niedrig“).
@@ -4696,6 +4702,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
 			var aus: Array = eigene if not eigene.is_empty() else reicht
 			nm = String(aus[randi() % aus.size()])
+		if nm in EINHAND_HIEBE:     # Aufschlag im Bild, mit dem die Ebene rechnet (werte.json form_je_art „t“)
+			auf = float(((Arena.form_von(Arena.modell(fighter)).get("angriffe", {}) as Dictionary).get(nm, {}) as Dictionary).get("t", auf))
 		# 175 C (Chef 17.12., 08:15 „beides genau als Abwechslung“): mit dem Stab nur die Stabschläge, der Reihe nach; nennt die Ebene
 		# welche als reichend, nur unter diesen
 		var st: Array = stab_schlaege()

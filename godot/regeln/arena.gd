@@ -125,6 +125,25 @@ static func form_von(key: String) -> Dictionary:
 	return {} if ks.is_empty() else je[ks[0]]
 
 
+## Chef 20.12. („Ja, fang an“): die Form [form] (Modell [key]) für einen Helden oder Gefährten mit oder ohne Schild. Ohne Schild führt er
+## die gekauften Einhand-Hiebe P1_ statt des selbst gebauten „Hieb“ und der Schwerthiebe des Schildsatzes SS_, mit Schild nie P1_.
+## Formen ohne P1_ (Stab, Bogen) bleiben, wie sie sind. Gemerkt je Modell: ebene.gd _form_merk erkennt die Form am selben Objekt
+static var _form_hand := {}
+static func form_hand(key: String, form: Dictionary, schild: bool) -> Dictionary:
+	var an: Dictionary = form.get("angriffe", {})
+	if not an.keys().any(func(n: String) -> bool: return n.begins_with("P1_")):
+		return form
+	var k := "%s|%s" % [key, schild]
+	if not _form_hand.has(k):
+		var neu := form.duplicate()
+		neu["angriffe"] = {}
+		for n: String in an:
+			if (not n.begins_with("P1_")) if schild else (n != "Hieb" and not n.begins_with("SS_")):
+				neu["angriffe"][n] = an[n]
+		_form_hand[k] = neu
+	return _form_hand[k]
+
+
 ## 2188.2 (b), Regelseite 3 (Chef 02.12., 12:55): die Nahangriffe des Modells [key] als Regelzahlen, je Angriff {name, reichweite
 ## (m ab der Vorderkante), form (linie, bogen), von, bis (Grad), treffer (anfang, ende)} aus angriffe_je_art und angriffsarten;
 ## reichweite_je_figur geht vor; ein Kit ohne eigene Form wie kit_wie. Eine Art ohne Kit (im Kampf unbekannt): ihre Tabellenzeile

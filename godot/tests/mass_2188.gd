@@ -17,7 +17,7 @@ const KAEMPFE := ["WOLVES", "RATS", "GRIMM", "SPIDER", "SCOUT", "GOBLINS", "KOBO
 const PAARE := [["FIGHTER", "CLERIC"], ["WIZARD", "ROGUE"], ["ROGUE", "WIZARD"], ["CLERIC", "FIGHTER"], ["ROGUE", "WIZARD", "dagger"]]
 const KITS := {"SKELETONS": 3, "WIEDERGAENGER3": 3}
 const ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Stich", "Schlag", "Ansturm", "Klaue", "Stachel",
-	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung"]
+	"Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackC"]
 const MAX_PUNKTE := 3000     # Netzpunkte je Fläche (Rechenzeit); Waffen und Schilde haben weniger, ganz gezählt
 var gesehen := {}
 var diag := OS.get_environment("DIAG") != ""
@@ -399,7 +399,7 @@ const GANG_BILDER := 4     # 438a Teil 2: so viele Bilder des Gangs zählen mit 
 const BISS_BAHN_M := 0.25     # 438a Teil 2: so weit hinter der weitesten Stelle zählt die Schnauze eines Beißers noch zur Spitze
 const NUR_DOLCH := ["Dolch_oben"]     # (9) 170 (Chef 16.12., 16:37): nur Held und Gefährten mit Dolch
 const NUR_STAB := ["Stab_vor", "Stab_sprung"]     # Paderborn 175 C (Chef 17.12., 08:15 „beides genau als Abwechslung“): wer einen Stab führt, nur diese
-const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung"]     # Hauer: Mannheim 16.12. (Wildschwein hatte keine Angriffsform)
+const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackC"]     # Hauer: Mannheim 16.12. (Wildschwein hatte keine Angriffsform)
 ## Waffe und Glieder von [o] in der jetzigen Haltung mit gesenkter Klinge; danach steht die Haltung wieder wie vorher
 func _tief(o, sk, lok: Callable, inv: Transform3D) -> Dictionary:
 	var vorher := []
@@ -542,6 +542,14 @@ func _formj(art: String, o, halt: String) -> void:
 		var st: Array = o.stab_schlaege()
 		if (hn in NUR_STAB and not st.has(hn)) or (not st.is_empty() and not hn in NUR_STAB):
 			continue
+		# Chef 20.12.: die gekauften Einhand-Hiebe nur mit einer Einhandwaffe, gemessen ohne Schild (sie gehören dem Schildlosen)
+		var p1 := String(hn).begins_with("P1_")
+		if p1 and (not o.stab_schlaege().is_empty() or not String(o.parade_liste(Vector3.INF)[0] if not o.parade_liste(Vector3.INF).is_empty() else ("P1_" if o._ss() else "")).begins_with("P1_")):
+			continue
+		var schilde: Array = o.find_children("*", "BoneAttachment3D", true, false).filter(func(x: Variant) -> bool: return p1 and String(x.get_meta("was", "")).contains("shield"))
+		var was: Array = schilde.map(func(x: Variant) -> String: return String(x.get_meta("was")))
+		for x: Variant in schilde:
+			x.set_meta("was", "")
 		var bw := 0.0
 		if o.bite.has(hn):
 			bw = deg_to_rad(float(o.bite[hn][2]))
@@ -549,6 +557,8 @@ func _formj(art: String, o, halt: String) -> void:
 			bw = deg_to_rad(float(o.hieb[2]))
 		o.hieb_bahn.erase(hn)
 		var bahn: Array = o._hieb_bahn(hn, bw)
+		for i in schilde.size():
+			schilde[i].set_meta("was", was[i])
 		var best := -1
 		var weit := -INF
 		for i in bahn.size():
@@ -559,6 +569,13 @@ func _formj(art: String, o, halt: String) -> void:
 					best = i
 		if best < 0:
 			continue
+		# Aufschlag wie bei Krogg (18.12.): das erste Höchstmaß ab 90 % der Weite; P1_AttackC hebt die Klinge danach vorn wieder an
+		if p1:
+			var zs: Array = bahn.map(func(b: Array) -> float: return (b[1] as Array).map(func(w: Array) -> float: return maxf((w[0] as Vector3).z, (w[1] as Vector3).z) + float(w[2])).max())
+			for i in range(1, zs.size() - 1):
+				if zs[i] >= 0.9 * weit and zs[i] >= zs[i - 1] and zs[i] > zs[i + 1]:
+					best = i
+					break
 		var spitze_roh: Array = bahn[best][1]
 		# 438a (Chef 11.12., 08:30; treffer_koerper_438a: Graks Hieb endete 0,6–0,9 m neben dem Ziel, im Bild der weitesten Spitze
 		# schwingt die Axt noch seitlich aus; Skelett und Wiedergänger tragen keine benannte Waffe, _hieb_bahn nahm den Kopf): der Hieb
@@ -651,6 +668,9 @@ func _formj(art: String, o, halt: String) -> void:
 			var ti := -1
 			var unten := INF
 			for i in bahn.size():
+				# P1_: nur im Schlag selbst (Spitze ab 90 % der Weite), nicht im Rückschwung neben dem Körper (AttackA 0,57 s)
+				if p1 and (bahn[i][1] as Array).all(func(w: Array) -> bool: return maxf((w[0] as Vector3).z, (w[1] as Vector3).z) + float(w[2]) < 0.9 * weit):
+					continue
 				for w in bahn[i][1]:
 					# nur ein Ende, das vor ihm liegt und mindestens die halbe Länge der Waffe von seiner Achse entfernt ist: der Stab
 					# steht in Ruhe mit dem unteren Ende am Fuß, das ist kein Schlag nach unten (Verhältnis, keine Spielzahl)
