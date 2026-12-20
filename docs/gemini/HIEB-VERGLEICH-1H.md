@@ -30,16 +30,17 @@
 1. **Tiefe kommt immer aus Körper + Arm, nie aus dem Handgelenk.** Ein kleiner Gegner (0,90 m) braucht eine tiefere Schulter/Faust (`AttackC1hMelee`: Schulter `1,09 m`, Faust `0,61 m`), keinen abgeknickten Schlag aus Brusthöhe (`z = 1,00 m`).
 2. **Erst Kauf-Bestand prüfen, bevor man Posen von Hand baut.** Wir hatten drei fertige 1H-Schläge bereits bezahlt im Archiv – genutzt wurde davon nur die Parade.
 3. **Warngrenzen (`KNICK_MAX`) dürfen nicht nur loggen**, wenn ein IK-Zwang (`kegel=8`) die Hand in unmögliche Winkel dreht.
-4. **Alter Umhang bleibt unangetastet** (Chef 20.12., 14:34): keine Energie mehr hineinstecken – wird später durch den neuen Cape-Baukasten ersetzt.
+4. **3-Varianten-Pflicht (`docs/DESIGN-STIL.md:67`):** *„Jede Bewegung in mindestens drei Varianten: Angriff, Treffer, Ausweichen und Sieg oder Niederlage … Das gilt für Gegner wie für den Helden.“* – Deshalb nicht nur A + C, sondern **alle drei (`AttackA`, `AttackB`, `AttackC`)** mitnehmen!
+5. **Alter Umhang bleibt unangetastet** (Chef 20.12., 14:34): keine Energie mehr hineinstecken – wird später durch den neuen Cape-Baukasten ersetzt.
 
 ---
 
 ## 4. Kleinster sauberer Arbeitsauftrag für Claude (KISS)
 **Kein Umbau an `kampf.py`, keine neue Physik, kein Umhang!**
-1. Über den bestehenden `held_kampf.py`-Importweg (`biped_flicken()`, schon für `P1_Blocked` erprobt) **`AttackA1hMelee.fbx`** und **`AttackC1hMelee.fbx`** (optional `AttackB`) als `P1_AttackA` / `P1_AttackC` importieren (ohne Root-Motion, Kontaktbild messen).
+1. Über den bestehenden `held_kampf.py`-Importweg (`biped_flicken()`, schon für `P1_Blocked` erprobt) **alle drei** **`AttackA1hMelee.fbx`**, **`AttackB1hMelee.fbx`** und **`AttackC1hMelee.fbx`** als `P1_AttackA`, `P1_AttackB`, `P1_AttackC` importieren (ohne Root-Motion, Kontaktbild messen) – erfüllt sofort die **3-Varianten-Regel** aus `docs/DESIGN-STIL.md:67`.
 2. In **`godot/kampf/figur.gd:4931-4938`** ohne Schild (`not _ss()`) statt `"Hieb"` die neuen `P1_Attack*` wählen:
-   - Normales/großes Ziel → `P1_AttackA` (oder A/B).
-   - Kleines Ziel → `P1_AttackC` (reicht bis `0,61 m` Fausthöhe runter).
+   - Normales/großes Ziel → `P1_AttackA` / `P1_AttackB` / `P1_AttackC` (Zufall wie bei `SS_SwordAttack1/2/3`).
+   - Kleines Ziel → nur die Variante(n), die tief genug reichen (`P1_AttackC` reicht bis `0,61 m` Fausthöhe runter; greift damit automatisch über die vorhandene `reicht`-Logik in `figur.gd:4952-4963`).
 3. **1 kurzer Vergleichsfilm** (1H gegen Goblin + 1H gegen normales Ziel) – erst danach abhaken.
 
 *(Anschauliche Side-by-Side-Bilder liegen unter `C:\Bornim\probe_hieb\vergleich_grosses_ziel.png` und `vergleich_kleines_ziel.png`.)*
