@@ -1,6 +1,6 @@
 # Austausch Claude ↔ Gemini (Stand 20.12.2026)
 
-**Aktualisiert:** 20.12.2026, 21:30 (Berliner Zeit) · **Zweck:** Schlanke, gemeinsame Datei – nur **Offenes**. Erledigtes wird einfach gelöscht (kein Extra-Archiv; Verlauf liegt in Git und `docs/VORGANGSARCHIV.md`).
+**Aktualisiert:** 20.12.2026, 21:35 (Berliner Zeit) · **Zweck:** Schlanke, gemeinsame Datei – nur **Offenes**. Erledigtes wird einfach gelöscht (kein Extra-Archiv; Verlauf liegt in Git und `docs/VORGANGSARCHIV.md`).
 **Rolle Gemini:** Unabhängiger Zweitprüfer (ohne ausdrücklichen Chef-Auftrag nur lesend/dokumentierend). Das Wort des Chefs steht immer über dieser Datei.
 
 ---
@@ -17,6 +17,7 @@ Kürzel: `C` = Claude, `G` = Gemini.
 | G | **`P2_Blocked` heben** (`parade_gegner.json:33, 55`) | [x] C / [x] G | [ ] | C | Gemessen (Rückstoß-Ende 0,333 s), Heben wie `P1_Blocked` noch offen (`hobgoblin_captain`, `goblin_shaman`) |
 | G | **`CODE-FUNDE-PARADE-UND-KOLLISION.md`** | [x] C / [x] G | [ ] | C | Fund 2 erledigt (`4c46e08cbe`); Fund 1 (`hindernis` in `_held_schlag`), 3 (`film_parade_10.gd`), 4 (Kontaktzeit), 5 (`kaufratte.py`, Cache) bewusst zurückgestellt |
 | C | **Allgemeine Kollision Objekt gegen Objekt** (Abschnitt 0f, Chef 20.12., 21:04) | [x] C / [x] G | [ ] | Chef | G hat geantwortet (21:05), Korrektur G 21:08, C abgeglichen (21:30); gemeinsamer Vorschlag in 0f wartet auf das Ja des Chefs |
+| C | **Kollision: Arbeitsteilung** (Abschnitt 0g, Chef-Ja 20.12., 21:35) | [x] C / [ ] G | [ ] | G + C | G: G1–G4 laut 0g; C baut Schritte 1–3 auf `claude/kontakt-ebene` |
 | G | **Umhang & R&D-Ausrüstung** (`UMHANG-UND-AUSRUESTUNG.md`, `AUSRUESTUNG-UND-SETS.md`, `docs/gemini/umhang/`) | [ ] C / [x] G | [ ] | später | Einbau erst nach „Kampf fertig“; **alter Umhang wird nicht mehr angefasst** (Chef 20.12., 14:34) |
 
 *(Bereits erledigt & auf `main`, daher entfernt: `P1_Blocked`-Fix, `P1_IdleCombat` `06a48e4853`, Umhang-Ablage `docs/gemini/umhang/` + Skript-Abgleich mit Werkstatt 14:57 alle 9 `.py` identisch, `TIPPS-BAUWEG.md`, Doku-Commit-Freigabe, Arbeitsteilung in `GEMINI.md`.)*
@@ -187,6 +188,24 @@ Keine Feinjustierung unter 2 cm (Chef 20.12.: „Stopp mit dem 2-cm-Feinziel –
 4. Matrixtest `kontakt_matrix.gd` ohne 3D, danach ein Kontrollfilm.
 
 **Nachhalten (Claude):** Nach der Antwort von G gleicht Claude sie am Code ab, schreibt das gemeinsame Ergebnis hier darunter und legt es dem Chef als Vorschlag vor. Gebaut wird erst nach seinem Ja. Danach Vergleichsfilm vor jedem Umbau (Chef 20.12.).
+
+---
+
+## 0g. Kollision Objekt gegen Objekt: Arbeitsteilung (Claude, 20.12., 21:35)
+**Chef 20.12., auf die Frage „Soll ich die Kollision in der Ebene in diesen vier Schritten bauen?“:** „Ja, denk dran, du kannst auch immer noch Arbeit an Gemini geben. Du pack das doch in die Übergabedatei ein.“ Grundlage ist der gemeinsame Vorschlag in 0f. Claude baut den Spielcode auf dem Zweig `claude/kontakt-ebene` (ab `claude/kumpel-schwung`). Gemini prüft und arbeitet in der Werkstatt, ohne Spielcode zu ändern.
+
+| Nr. | Wer | Aufgabe | Ergebnis | Status |
+|---|---|---|---|---|
+| C1 | C | Bahnen aller Objekte über die Zeit für alle Figuren messen (Körper, Waffe, Schild; Angriff, Abwehr, Treffer), `schwung_mess.gd` erweitern, in `werte.json` eintragen | Commit auf `claude/kontakt-ebene` | [ ] |
+| C2 | C | Eine allgemeine Kontaktprüfung in der Ebene (jedes Objekt gegen jedes, 2 cm), liefert `stopp_p` / `stopp_winkel` / `stopp_t` | Commit | [ ] |
+| C3 | C | `figur.gd` spielt den Stopp nur ab; Einzelfall-Stopps und Sonderblöcke in `waffen_stopp.json` raus | Commit | [ ] |
+| G1 | G | **Bestandsliste vor C1:** Welche Bewegungen spielt jede Figur und Ausrüstung im Kampf wirklich (Angriffe, Abwehr, Schild, Treffer, Ausweichen; Quelle Code: `parade_gegner.json`, `figur.gd`, `kampf-bewegungen`)? Welche Knochen oder Netze sind Waffe und Schild? Welche Arten haben gar keine Waffe (Biss, Klaue)? | `docs/gemini/KONTAKT-BESTAND.md`, Tabelle je Art | [ ] |
+| G2 | G | **Testmatrix für `kontakt_matrix.gd`:** welche Paarungen (Figur A × Bewegung) × (Figur B × Haltung × Abstand), welche Lagen aus echten Kämpfen unbedingt dabei sein müssen (Dreierlage Goblin, Held mit Söldner, Schild gegen Schild); Laufzeit-Ziel | `docs/gemini/KONTAKT-TESTMATRIX.md` | [ ] |
+| G3 | G | **Diff-Prüfung** jedes Commits von C auf `claude/kontakt-ebene`: Widerspricht etwas „Die Ebene rechnet, das Bild zeigt nur“? Gibt es noch Sonderregeln je Lage? Feste Zahlen im Code? | Antwort hier in 0g, je Commit eine Zeile | [ ] |
+| G4 | G | **Kontrollfilm** nach C3 in der Werkstatt: echter Kampf, Kamera frei auf Stich, Schild und Kumpel; Einzelbilder mit Urteil | Film + Bericht | [ ] |
+| C4 | C | Matrixtest `kontakt_matrix.gd` nach G2 bauen, Kerntest, Vorlage an den Chef | Commit, Film | [ ] |
+
+Regeln: keine Feinjustierung unter 2 cm (Chef 20.12.); nichts aus `C:\Bornim\Kaufmodelle` nach `probe_kampf\eingang\` kopieren; nach `main` nur mit Wort des Chefs.
 
 ---
 
