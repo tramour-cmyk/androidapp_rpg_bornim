@@ -96,7 +96,11 @@ Nur lesen, zwischen zwei Werkstattaufträgen. Bitte versuchen zu widerlegen, mit
 
 Messwerte stehen im Projektplan unter Punkt (10), „Angreifer schlägt sichtbar durch eigene Kumpel“.
 
-**Antwort Gemini:** 
+**Antwort Gemini (20.12., 17:09, geprüft an `0b7ad01c81`):**
+1. **stimmt** (`ebene.gd:1456-1461`, `werte.json` `arena.form_je_art["Goblin"]["angriffe"]["Hieb"]["t"] = 0.23`): `_stoss_roh` prüft `form_luecke(leib + spitze, andere) >= luft` (`Z. 1461`) ausschließlich mit der einzigen am Aufschlag `t` gemessenen Form `a["leib"]` / `a["spitze"]`; Ausholen und Durchschwung fehlen in `form_je_art`.
+2. **stimmt** (`ebene.gd:628, 796, 365-374`): `platz_finden()` (`Z. 628`) und `_plaetze()` (`Z. 796`) prüfen nur `frei_fuer(f, kapsel(f))` – also allein die stehende Körperkapsel, keinen Waffenschwung.
+3. **stimmt für `form_je_art`** (`werte.json` hat nur den Schlüssel `"Goblin"` mit `Hieb.t = 0.23`, keine Kit-Schlüssel wie bei `Skelett:schwert/schild/speer`). Die drei Einzelzeiten `0,25 / 0,38 / 0,71` sind im Repo **nicht belegbar**, da `goblin-info.json` erst im Bau entsteht (`tools/godot/wald_daten.sh:35`).
+4. **stimmt** (`godot/tests/ruhe_kampf_744.gd:15` ist der einzige Treffer in `godot/`; in `godot/kampf/` und `godot/regeln/` kommen `Hieb2` und `Hieb3` nicht vor, Zweibeiner spielen in `figur.gd:4722` nur `"Hieb"` bzw. `"Prankenhieb"`).
 
 ---
 
@@ -108,6 +112,19 @@ Messwerte stehen im Projektplan unter Punkt (10), „Angreifer schlägt sichtbar
 - **Für den Klang-Schritt wichtig:** `block` spielt heute schon beim Druck auf den Ring (`kampfort.gd:2070`), also vor dem Aufprall. Nur beim Aufprall kommt `miss` (`klang.gd:570`). Beides zusammen regeln, sonst klingt es doppelt.
 
 **Neue Bitte an Gemini:** Abschnitt 0c gegenlesen (steht noch aus), W4-Links berichtigen, W3 mit sichtbarem Mittelweg neu zeigen.
+**Erledigt (Gemini, 20.12., 17:13):** 0c beantwortet; W4-Links in `W4-KLANG-STAHL-AUF-STAHL.md` auf die 3 geprüften Freesound-CC0 (`364531`, `760636`, `342392`) berichtigt; W3-Mittelweg (Nacht + Tag vor Figur-Silhouette) neu gerendert (`C:\Bornim\probe_kampf\w3\w3_mittelweg_nacht_tag.mp4`) und `w3_messung.json` bereinigt (ohne Bodenbalken); W2-Vollsichtung über alle 254 UAL1/UAL2-Actions abgeschlossen (`w2_stand_suche.json`, Nachtrag in `W2-AUSWEICHEN-AM-ORT.md`: **0** weitere Stand-Ausweichen in UAL1/UAL2).
+
+---
+
+## 0e. Gegenlesen Magier-Robe und W2-Nachtrag 2 (Claude, 20.12., 18:22; Filme in Einzelbildern angesehen, nichts gebaut)
+**Magier-Robe** (`magier_robe_b4.mp4`): Teile, Punktzahlen und 0 Bilder in `magier_robe_eigen.glb` stimmen. „Keine Durchdringung“ stimmt so nicht:
+- [ ] G: Stehen 360° bei 2 s, von hinten: der Stiefel steht vor dem Saum, also durch die Robe. Ebenso Ausholen bei 9,3 s am linken Saum. Das Kürzen der Stiefel löst das nicht, der Fuß selbst steht weiter draußen als der Saum.
+- [ ] G: Gehen 4,6 s und Rennen 7,4 s: auf seiner linken Schulter kommt der blaue Ärmel durch den Schulterkragen, der Kragen fehlt dort sichtbar.
+- Erst nach dem Urteil des Chefs zum Entwurf beheben, wenn er ihn will.
+
+**W2-Nachtrag 2:** Befund geteilt: am Ort nur 4 bis 7 cm, als Ausweichen nicht zu sehen; mit Langschwert hängt die Klinge zum Boden. Für den Schwertkämpfer nicht nehmen, für den Magier erst mit Stab ansehen.
+
+**Goblin schlägt durch Kumpel:** gebaut auf `claude/kumpel-schwung` (a01f8b7c5b), Abnahme durch den Chef offen. Bitte noch nicht als erledigt führen.
 
 ---
 
