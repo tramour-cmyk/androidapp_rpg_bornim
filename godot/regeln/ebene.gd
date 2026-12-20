@@ -1115,6 +1115,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		var sp := float(f.k["vorn"]) + float(bester(f)["reichweite"])
 		angriffe["*"] = {"biss": String(bester(f)["name"]) == "Biss", "spitze": [[sp, 0.0, hoch, sp, 0.0, hoch, 0.0]], "leib": []}
 	var wahl := {}
+	var stopp := {}
 	var frei := {}
 	var frei_seit := {}
 	var seit := {}
@@ -1205,9 +1206,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				if float(e5[1]) <= -float(R["tief"]) + fein + GLEICH:
 					erg = e5
 			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
-			# Chef 20.12. (Film Treffer / abgewehrt): auf den Stich antwortet der Schild mit der festgelegten Abwehr
-			var fest: Array = (angriffe[hn] as Dictionary).get("wehr", [])
-			gewaehlt.append(String(fest[1 if daneben else 0]) if not fest.is_empty() and lagen.has(fest[0]) else name)
+			gewaehlt.append(name)
 			if not daneben and nied_t.has(hn) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
 				nied_reicht.append(hn)
 			if not daneben and hn != "*":
@@ -1237,6 +1236,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 			var ds := float(R["daneben_klein"]) if biss and f.hoehe < float(R["klein_m"]) else float(R["daneben"])
 			frei[hn] = snappedf(maxf(float(_stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, true, max_m, fein, false, 0.0, ds)[0]), 0.0), 0.01)
 		wahl[hn] = gewaehlt
+		if f.form.has("schwung") and (f.form["schwung"] as Dictionary).has(hn):
+			stopp[hn] = _kontakt_stopp(f, t, fb, hn, paar, gewaehlt, lagen, leib_t, seit, heran, art_ab)
 	if not out.is_empty() and not out.has("*"):     # ohne Nahangriff in den Regeln (die Spinne schießt dort): die kürzeste gemessene Weite
 		var kurz := [INF, INF]
 		for hn: String in out:
@@ -1259,6 +1260,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 		out["frei_seit"] = frei_seit
 	if f.form.has("schwung") and not out.is_empty():
 		out["schwung"] = _schwung_wahl(f, t, fb, out, heran)
+	if not stopp.is_empty() and not out.is_empty():
+		out["stopp"] = stopp
 	if heran > GLEICH and not out.is_empty():
 		out["heran"] = snappedf(heran, 0.01)
 	return out
@@ -1495,9 +1498,21 @@ static func _leib_bei(x: Figur, p: Vector2, b: float) -> Array:
 ## [vor] geht bis zum Aufschlag hin und danach bis [rest] zurück, mit denselben Kurven wie das Bild (figur.gd _ebene_angriff). Gerechnet
 ## im Raum von [f] (x vor, y seit, z hoch). Ist eine Lücke unter [genug] gefunden, hört sie auf
 static func schwung_luecke(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array, genug := -INF) -> float:
+	return float(_bahn_lauf(f, p, b, hn, vor, rest, wen, genug)[0])
+
+
+## Kontakt Objekt gegen Objekt (Chef 20.12.: „Objekt gegen Objekt. Die kollidieren. Und wenn sie kollidieren, dann stoppen die“): der
+## erste Augenblick im Hieb [hn] (Zeit der Bewegung, s), in dem die Waffe von [f] tiefer als [tief] in eines der Objekte [wen] käme;
+## -1 ohne Kontakt oder ohne gemessenen Schwung. Rechnung wie schwung_luecke
+static func kontakt_t(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array, tief: float) -> float:
+	return float(_bahn_lauf(f, p, b, hn, vor, rest, wen, -tief)[1])
+
+
+## [kleinste Lücke, Zeit des ersten Bilds mit einer Lücke unter [genug] oder -1]
+static func _bahn_lauf(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array, genug: float) -> Array:
 	var sw: Dictionary = (f.form.get("schwung", {}) as Dictionary).get(hn, {})
 	if sw.is_empty() or wen.is_empty():
-		return INF
+		return [INF, -1.0]
 	var u := Vector2.from_angle(b)
 	var s := Vector2(u.y, -u.x)     # wie form_bei
 	var v := Vector3(vor.dot(u), vor.dot(s), 0.0)
@@ -1518,7 +1533,7 @@ static func schwung_luecke(f: Figur, p: Vector2, b: float, hn: String, vor: Vect
 		else:
 			ziele.append([a3, b3, float(c[2]), mitte, halb])
 	if ziele.is_empty():
-		return m
+		return [m, -1.0]
 	var auf := maxf(float(f.form["angriffe"][hn]["t"]), GLEICH)
 	var ende := maxf(float(sw["s"]) - auf, GLEICH)
 	for bild: Array in sw["bahn"]:
@@ -1531,13 +1546,37 @@ static func schwung_luecke(f: Figur, p: Vector2, b: float, hn: String, vor: Vect
 				if wm.distance_to(c[3]) - float(w[4]) - float(c[4]) < m:
 					m = minf(m, _strecken_raum(w[0] + q, w[1] + q, c[0], c[1]) - float(w[2]) - float(c[2]))
 					if m < genug:
-						return m
-	return m
+						return [m, t]
+	return [m, -1.0]
 
 
 ## ab dieser Lücke zählt eine Figur nicht mehr als im Weg des Schwungs (arena.vorstoss.schwung.luft_m)
 static func _schwung_fern() -> float:
 	return float((W().get("vorstoss", {}).get("schwung", {}) as Dictionary).get("luft_m", 0.0))
+
+
+## Kontakt Objekt gegen Objekt für den Hieb [hn] von [f] auf [t]: [beim Treffer, daneben] die Zeit in der Bewegung, an der die Waffe
+## stehen bleibt (kontakt_t; -1: kein Kontakt). Objekte: Körper, Glieder, Waffe und Schild des Ziels in der Abwehr, die die Ebene ihm
+## dazu nennt ([gewaehlt]), und Körper und Glieder aller anderen. Weicht das Ziel aus, steht es nicht im Weg (-1)
+func _kontakt_stopp(f: Figur, t: Figur, fb: float, hn: String, paar: Array, gewaehlt: Array, lagen: Dictionary, leib_t: Array,
+		seit: Dictionary, heran: float, art_ab: String) -> Array:
+	var tief := float((W()["vorstoss"].get("kontakt", {}) as Dictionary).get("tief_m", 0.0))
+	var andere := []
+	for x: Figur in figuren:
+		if x != f and x != t and not x.fort:
+			andere += _leib_bei(x, x.p, _bild_blick(x))
+	var u := Vector2.from_angle(fb)
+	var aus := []
+	for i: int in 2:
+		if i == 1 and art_ab == "Ausweichen":
+			aus.append(-1.0)
+			continue
+		var nm := String(gewaehlt[i]) if gewaehlt.size() > i else ""
+		var ziel: Array = lagen[nm][0] if lagen.has(nm) else leib_t
+		var vor: Vector2 = u * float(paar[i]) + ((seit.get(hn, Vector2.ZERO) as Vector2) if i == 0 else Vector2.ZERO)
+		var zt := kontakt_t(f, f.p, fb, hn, vor, u * minf(heran, maxf(vor.dot(u), 0.0)), ziel + andere, tief)
+		aus.append(snappedf(zt, 0.001) if zt >= 0.0 else -1.0)
+	return aus
 
 
 ## die Hiebe, unter denen das Bild wählt: von denen, die das Ziel erreichen, die ohne Berührung eines anderen; gibt es keinen, der, der am

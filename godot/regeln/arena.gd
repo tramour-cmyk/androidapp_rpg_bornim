@@ -151,9 +151,6 @@ static func form_schwung(key: String, form: Dictionary) -> Dictionary:
 			if (je[n] as Dictionary).has("spitze"):
 				an[n] = (je[n] as Dictionary).duplicate()
 				(an[n] as Dictionary).erase("bahn")
-				var wehr: Dictionary = (w()["vorstoss"]["schwung"].get("wehr", {}) as Dictionary).get(n, {})
-				if wehr.has(key):
-					an[n]["wehr"] = wehr[key]
 			if an.has(n):
 				neu["schwung"][n] = _schwung_raum(je[n])
 		neu["angriffe"] = an

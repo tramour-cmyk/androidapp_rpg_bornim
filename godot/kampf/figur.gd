@@ -4784,6 +4784,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
 	var ww: Dictionary = vor_ebene.get("wehr", {})
 	ebene_wehr = ww.get(nm, ww.get("*", []))
+	ebene_stopp = (vor_ebene.get("stopp", {}) as Dictionary).get(nm, [])
 	schlag_name = nm
 	# beim Fehlschlag gilt der Ausgang der Regel (Meldung „fehl“); „daneben“ gibt es nicht (Chef 13.12., 12:20, DESIGN-KAMPF F10)
 	if daneben and fehl_art != "":
@@ -6763,6 +6764,7 @@ func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
 const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
+var ebene_stopp: Array = []     # Kontakt Objekt gegen Objekt: [beim Treffer, daneben] Zeit im Hieb, an der die Waffe stehen bleibt (ebene.gd)
 
 static func _waffen_stopp_regel() -> Dictionary:
 	if waffen_stopp_regel.is_empty() and FileAccess.file_exists(WAFFEN_STOPP):
@@ -6775,6 +6777,12 @@ static func _waffen_stopp_regel() -> Dictionary:
 ## dieser Angriff kommt in [lands_ms] bei [ziel] an und endet als [anlass] („parade“, „schild“, „treffer“)
 func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 	_stopp = {}
+	# Kontakt Objekt gegen Objekt (Chef 20.12.): beim Treffer und beim Schild gilt der Stopp der Ebene ([beim Treffer, daneben])
+	var k: Dictionary = _waffen_stopp_regel().get("kontakt", {})
+	var i := 0 if anlass == "treffer" else (1 if anlass == "schild" else -1)
+	if i >= 0 and not k.is_empty() and anim != null and ebene_stopp.size() > i and float(ebene_stopp[i]) >= 0.0:
+		_stopp = {"regel": k, "ziel": ziel, "phase": "ebene", "t": float(ebene_stopp[i]), "uhr": -lands_ms / 1000.0, "rest": 0.0}
+		return
 	var r: Dictionary = _waffen_stopp_regel().get(anlass, {})
 	if r.is_empty() or anim == null or not _stopp_art() in r["zurueck_s"]:
 		return
@@ -6792,12 +6800,26 @@ func _stopp_bild(dt: float) -> void:
 	if down or not is_instance_valid(z) or not lunging():
 		_stopp = {}
 		return
-	if r["an"] == "schild" and (_stopp["phase"] != "suche" or _stopp["uhr"] >= float(r["ab_s"])) and String(anim.assigned_animation) == schlag_name:
-		_vor_dem_schild(r, z)
+	if _stopp["phase"] == "ebene":
+		# Kontakt Objekt gegen Objekt: die Ebene nennt den Augenblick, an dem die Waffe stehen bleibt (ebene.gd kontakt_t)
+		# die Meldung kommt vor dem Hieb: bis er anfängt, wartet der Stopp (höchstens bis_s nach dem Aufschlag)
+		if String(anim.assigned_animation) != schlag_name:
+			if bool(_stopp.get("lief", false)) or float(_stopp["uhr"]) > float(r["bis_s"]):
+				_stopp = {}
+		elif anim.current_animation_position + dt * anim.get_playing_speed() < float(_stopp["t"]):     # hält im Bild davor, nicht eins zu spät
+			_stopp["lief"] = true
+		else:
+			anim.play(schlag_name, -1.0, 0.0)
+			anim.seek(float(_stopp["t"]), true, true)
+			_stopp["phase"] = "halt"
+			_stopp["rest"] = float(r["halt_s"])
+			if OS.get_environment("MESS") != "":
+				print("STOPP %s %s Kontakt bei %.3f s, %.3f s zum Aufschlag" % [fighter.id, schlag_name, float(_stopp["t"]), _stopp["uhr"]])
+		return
 	if _stopp["phase"] == "suche":
 		if _stopp["uhr"] > float(r["bis_s"]):
 			_stopp = {}
-		elif r["an"] != "schild" and _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name \
+		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name \
 				and (not r.has("gegen") or String(z.anim.current_animation) in r["gegen"]):
 			_stopp_suche(dt, r, z)
 		return
@@ -6810,7 +6832,7 @@ func _stopp_bild(dt: float) -> void:
 	if _stopp["phase"] == "halt":
 		anim.play(schlag_name, -1.0, -float(tempo.get(schlag_name, 1.0)) * float(r["tempo"]))
 		_stopp["phase"] = "zurueck"
-		_stopp["rest"] = float(r["zurueck_s"][_stopp_art()])
+		_stopp["rest"] = float(r["zurueck_s"]) if r["zurueck_s"] is float else float(r["zurueck_s"][_stopp_art()])
 	else:
 		_stopp = {}
 		_idle()
@@ -6857,55 +6879,6 @@ func _stopp_suche(dt: float, r: Dictionary, z: Variant) -> void:
 			return
 		vorher = waffe
 	anim.seek(t0, true, true)
-
-
-## Chef 20.12. („dass ja das Schwert anscheinend durch das Schild stechen kann“): steckt die Waffe in der Schildscheibe oder (an der
-## Scheibe vorbei) im Körper des Ziels, geht der Schlag so weit zurück, bis sie davor steht, und bleibt dort
-func _vor_dem_schild(r: Dictionary, z: Variant) -> void:
-	var t: float = anim.current_animation_position
-	var t0 := t
-	while _steckt(z, r) and t > 0.0 and t0 - t < float(r["hoechstens_s"]):
-		t = maxf(0.0, t - float(r["schritt_s"]))
-		anim.seek(t, true, true)
-	if t == t0:
-		return
-	if _steckt(z, r):     # der Schild kam von der Seite, nicht die Waffe von vorn: der Schlag läuft weiter wie bisher
-		anim.seek(t0, true, true)
-		return
-	if _stopp["phase"] == "suche":
-		anim.play(schlag_name, -1.0, 0.0)
-		anim.seek(t, true, true)
-		_stopp["phase"] = "halt"
-		_stopp["rest"] = float(r["halt_s"])
-		if OS.get_environment("MESS") != "":
-			print("STOPP %s %s am Schild bei %.3f s, %.3f s zum Aufschlag" % [fighter.id, schlag_name, t, _stopp["uhr"]])
-
-
-## steckt eine Waffe dieser Figur in der Schildscheibe oder tiefer als beruehrt_m im Körper von [z]?
-func _steckt(z: Variant, r: Dictionary) -> bool:
-	if _im_schild(z):
-		return true
-	for w: Array in _waffe_kapseln():
-		for c: Array in z.koerper():
-			var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
-			if pq[0].distance_to(pq[1]) - float(w[2]) - float(c[2]) < -float(r["beruehrt_m"]):
-				return true
-	return false
-
-
-## schneidet eine Waffe dieser Figur die Schildscheibe von [z]? Scheibe aus den Durchmessern der schild_kapseln
-func _im_schild(z: Variant) -> bool:
-	var sk: Array = z.schild_kapseln()
-	if sk.size() < 2:
-		return false
-	var mitte: Vector3 = 0.5 * (sk[0][0] + sk[0][1])
-	var normale: Vector3 = (sk[0][1] - sk[0][0]).cross(sk[1][1] - sk[1][0]).normalized()
-	var halb := 0.5 * (sk[0][0] as Vector3).distance_to(sk[0][1])
-	for w: Array in _waffe_kapseln():
-		var p: Variant = Plane(normale, mitte).intersects_segment(w[0], w[1])
-		if p != null and (p as Vector3).distance_to(mitte) <= halb:
-			return true
-	return false
 
 
 ## Waffe in der Hand als Strecken [a, b, r]: beim Helden klingen_kapseln und stab_kapseln; die kennen die Waffen der Gegner nicht
