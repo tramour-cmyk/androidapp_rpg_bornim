@@ -134,6 +134,7 @@ func _process_modification_with_delta(delta: float) -> void:
 		phase = fposmod(phase + dt / PENDEL_S, 1.0)
 	if gewicht < 0.002:
 		gewicht = 0.0 if ziel == 0.0 else gewicht
+		_rasch = false
 		return
 	var t := stelle()
 	# 1000: Axt im Raum der rechten Faust, wie die Grundbewegung sie gerade hält (vor der Schicht)

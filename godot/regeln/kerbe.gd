@@ -1766,7 +1766,7 @@ func _fert_von(f, _tun: String) -> String:
 ## Regel 2: [g] rückt heran, freie Felder zuerst, dann Kerben (eine bleibt fürs Tun), je Stück ein Feld in Metern. 2152 Antwort im
 ## Weg: in jedem Stück in Schussweite der Wachschuss (an der Grenze der Schussweite oder am Anfang des Stücks), an der Grenze der
 ## Reichweite der Gegenschlag (g.gl.gs_im_weg); tötet die Antwort oder lässt sie taumeln (Regel 8, 19), bricht der Angriff ab
-func _heran(g, f, kerbe: int, frei_: int) -> int:
+func _heran(g, f, kerbe: int, frei_: int, braucht := 1) -> int:
 	if g.gegriffen_von != "":     # 870.5 Griff: kommt nicht vom Fleck
 		return kerbe
 	while ab(g, f) > NAH and (frei_ > 0 or kerbe > 1):
@@ -1777,9 +1777,10 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 		if not _gegner_stueck(g, f):
 			return kerbe
 	# (10) Chef 20.12., 17:11: steht er nah, aber so eng, dass ein Schwung durch einen Kumpel ginge, rückt er an einen Platz, an dem alle
-	# frei schwingen: mit den freien Feldern, die er sonst verfallen ließe, sonst mit höchstens einer Kerbe (eine bleibt fürs Tun)
+	# frei schwingen: mit den freien Feldern, die er sonst verfallen ließe, sonst mit höchstens einer Kerbe; was sein Schlag
+	# kostet ([braucht]), bleibt ihm
 	var eine := true
-	while (frei_ > 0 or eine and kerbe > _i("schritt")) and m._ebene_an() and ab(g, f) == NAH and m._ebene().eng(g, f):
+	while (frei_ > 0 or eine and kerbe - _i("schritt") >= braucht) and m._ebene_an() and ab(g, f) == NAH and m._ebene().eng(g, f):
 		if frei_ > 0:
 			frei_ -= 1
 		else:
@@ -1940,11 +1941,12 @@ func gegner_zug() -> void:
 		g.gl.lauerte = false
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
 		var stand := Arena.punkt(m, g)
-		kerbe = _heran(g, f, kerbe, fr)
+		kerbe = _heran(g, f, kerbe, fr, _i("gross_kosten") if bool(p.gross) else _i("tun"))
 		if not g.standing() or ab(g, f) > NAH:
 			continue
-		# (10) Chef 20.12., 17:11: unterwegs zu seinem freien Platz schlägt er nicht durch den Kumpel; höchstens einen Zug lang
-		g.gl.unterwegs = not bool(g.gl.get("unterwegs", false)) and m._ebene_an() and not Arena.punkt(m, g).is_equal_approx(stand) and m._ebene().eng(g, f)
+		# (10) Chef 20.12., 17:11: unterwegs zu seinem freien Platz schlägt er nicht durch den Kumpel; höchstens einen Zug lang, und
+		# ein angesagter großer Schlag fällt nie aus (Regel 16)
+		g.gl.unterwegs = not bool(p.gross) and not bool(g.gl.get("unterwegs", false)) and m._ebene_an() and not Arena.punkt(m, g).is_equal_approx(stand) and m._ebene().eng(g, f)
 		if g.gl.unterwegs:
 			continue
 		if not bool(g.gl.gs_im_weg) or bool(g.gl.get("gs_nachholen", false)):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag

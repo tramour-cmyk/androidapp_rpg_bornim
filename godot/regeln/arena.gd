@@ -136,12 +136,14 @@ static func kit_key(f: Mars.Fighter) -> String:
 ## die Form [form] des Modells [key] mit dem gemessenen Schwung seiner Hiebe (arena.schwung_je_art, tests/schwung_mess.gd): „schwung“ je Hieb
 ## {s, bahn}. Hat die Ausrüstung eine eigene Schlagform, gelten ihre Hiebe statt der einen Form der Art. Gemerkt: dasselbe Objekt je Form
 static var _form_schwung := {}
+static var _form_schutz := Mutex.new()     # das Bild (figur.gd) und die Regeln fragen aus zwei Fäden
 static func form_schwung(key: String, form: Dictionary) -> Dictionary:
 	var je: Dictionary = w().get("schwung_je_art", {}).get(key, {})
 	if je.is_empty() or form.is_empty():
 		return form
 	var an: Dictionary = (form.get("angriffe", {}) as Dictionary).duplicate()
 	var k := "%s|%s" % [key, ",".join(an.keys())]
+	_form_schutz.lock()
 	if not _form_schwung.has(k):
 		var neu := form.duplicate()
 		neu["schwung"] = {}
@@ -150,11 +152,29 @@ static func form_schwung(key: String, form: Dictionary) -> Dictionary:
 				an[n] = (je[n] as Dictionary).duplicate()
 				(an[n] as Dictionary).erase("bahn")
 			if an.has(n):
-				neu["schwung"][n] = {"s": float(je[n]["s"]), "bahn": je[n]["bahn"]}
+				neu["schwung"][n] = _schwung_raum(je[n])
 		neu["angriffe"] = an
 		neu["arme"] = w().get("arme_je_art", {}).get(key, [])
 		_form_schwung[k] = neu
-	return _form_schwung[k]
+	var erg: Dictionary = _form_schwung[k]
+	_form_schutz.unlock()
+	return erg
+
+
+## die Bahn eines Hiebs fertig für die Rechnung: je Bild [s, Kapseln [Ende, Ende, r, Mitte, Halbmesser der Hüllkugel]] (x vor, y seit, z
+## hoch) und „weit“, der größte Abstand der Waffe von seinem Punkt
+static func _schwung_raum(h: Dictionary) -> Dictionary:
+	var bahn := []
+	var weit := 0.0
+	for bild: Array in h["bahn"]:
+		var ks := []
+		for c: Array in bild.slice(1):
+			var a := Vector3(c[0], c[1], c[2])
+			var b := Vector3(c[3], c[4], c[5])
+			ks.append([a, b, float(c[6]), 0.5 * (a + b), 0.5 * a.distance_to(b) + float(c[6])])
+			weit = maxf(weit, maxf(Vector2(a.x, a.y).length(), Vector2(b.x, b.y).length()) + float(c[6]))
+		bahn.append([float(bild[0]), ks])
+	return {"s": float(h["s"]), "bahn": bahn, "weit": weit}
 
 
 ## die Schlagform einer Figur, wie die Ebene mit ihr rechnet

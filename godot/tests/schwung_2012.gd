@@ -68,6 +68,18 @@ func _daten() -> void:
 		if A["kit_je_nr"].get(p[0], []) != p[1]:
 			print("SCHWUNG2012 FALSCH Ausrüstung %s: Daten %s, Bild %s" % [p[0], A["kit_je_nr"].get(p[0]), p[1]])
 			fehler += 1
+		for nr in range(1, 8):     # je Nummer dieselbe Ausrüstung in Regeln und Bild
+			var mo: Dictionary = {}
+			for m: Dictionary in Tabellen.lade()["monsters"]:
+				if Arena.modell(Mars.monster_fighter("x", Vector2i.ZERO, m, 1)) == p[0] and not m["id"] in ["goblin_archer", "goblin_shaman"]:
+					mo = m
+					break
+			var fg: Variant = Figur.new()
+			fg.fighter = Mars.monster_fighter("x%d" % nr, Vector2i.ZERO, mo, nr)
+			if Arena.kit_key(fg.fighter) != "%s:%s" % [p[0], fg._gob_kit()]:
+				print("SCHWUNG2012 FALSCH Ausrüstung Nr. %d: Regeln %s, Bild %s" % [nr, Arena.kit_key(fg.fighter), fg._gob_kit()])
+				fehler += 1
+			fg.free()
 		for k: String in p[1]:
 			var key := "%s:%s" % [p[0], k]
 			var je: Dictionary = A["schwung_je_art"].get(key, {})
@@ -137,8 +149,9 @@ func _meldung(e: Dictionary) -> void:
 			if k == f or k.seite != "FOES" or k.fort:
 				continue
 			var l := INF
-			for weit: float in vor[hn].slice(0, 2):
-				l = minf(l, _luecke(bahnen[hn], float(f.form["angriffe"][hn]["t"]), s["p"], float(s["b"]), weit, k))
+			var u := Vector2.from_angle(float(s["b"]))
+			for weg: Vector2 in [u * float(vor[hn][0]) + (vor.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO), u * float(vor[hn][1])]:
+				l = minf(l, _luecke(bahnen[hn], float(f.form["angriffe"][hn]["t"]), s["p"], float(s["b"]), weg, k))
 			var n := "%s %s" % [Arena.kit_key(x), hn]
 			geprueft[n] = int(geprueft.get(n, 0)) + 1
 			if alt_schwung.is_empty():
@@ -147,8 +160,8 @@ func _meldung(e: Dictionary) -> void:
 				treffer[n] = int(treffer.get(n, 0)) + 1
 
 
-## kleinste Lücke der Waffe zum Körper (mit Armen) von [k]; [weit] m Vorstoß wie im Bild: hin bis zum Aufschlag [auf], danach zurück
-func _luecke(h: Dictionary, auf: float, p: Vector2, b: float, weit: float, k: Variant) -> float:
+## kleinste Lücke der Waffe zum Körper (mit Armen) von [k]; [weit] der Vorstoß wie im Bild: hin bis zum Aufschlag [auf], danach zurück
+func _luecke(h: Dictionary, auf: float, p: Vector2, b: float, weit: Vector2, k: Variant) -> float:
 	var arme: Array = Arena.w()["arme_je_art"].get(Arena.kit_key(mars.find(k.id)), [])
 	var leib := _raum((k.form["koerper"] as Array) + arme, k.p, mars.ebene._bild_blick(k))
 	var l := INF
@@ -161,7 +174,7 @@ func _luecke(h: Dictionary, auf: float, p: Vector2, b: float, weit: float, k: Va
 			var waffe := []
 			for w in range(1, bahn[i].size()):
 				waffe.append(range(7).map(func(n: int) -> float: return lerpf(float(bahn[i][w][n]), float(bahn[i + 1][w][n]), a)))
-			for w: Array in _raum(waffe, p + Vector2.from_angle(b) * weg, b):
+			for w: Array in _raum(waffe, p + weg, b):
 				for c: Array in leib:
 					var q := Geometry3D.get_closest_points_between_segments(w[0], w[1], c[0], c[1])
 					l = minf(l, q[0].distance_to(q[1]) - w[2] - c[2])

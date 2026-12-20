@@ -1496,25 +1496,52 @@ static func _leib_bei(x: Figur, p: Vector2, b: float) -> Array:
 
 
 ## kleinste Lücke der Waffe von [f] (an [p], Blick [b]) im ganzen Hieb [hn] zu den Kapseln [wen]; INF ohne gemessenen Schwung. Der Vorstoß
-## [vor] geht bis zum Aufschlag hin und danach bis [rest] zurück, mit denselben Kurven wie das Bild (figur.gd _ebene_angriff)
-static func schwung_luecke(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array) -> float:
+## [vor] geht bis zum Aufschlag hin und danach bis [rest] zurück, mit denselben Kurven wie das Bild (figur.gd _ebene_angriff). Gerechnet
+## im Raum von [f] (x vor, y seit, z hoch). Ist eine Lücke unter [genug] gefunden, hört sie auf
+static func schwung_luecke(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array, genug := -INF) -> float:
 	var sw: Dictionary = (f.form.get("schwung", {}) as Dictionary).get(hn, {})
 	if sw.is_empty() or wen.is_empty():
 		return INF
+	var u := Vector2.from_angle(b)
+	var s := Vector2(u.y, -u.x)     # wie form_bei
+	var v := Vector3(vor.dot(u), vor.dot(s), 0.0)
+	var r := Vector3(rest.dot(u), rest.dot(s), 0.0)
+	var weit := float(sw["weit"]) + maxf(v.length(), r.length())
+	var m := INF
+	var ziele := []
+	for c: Array in wen:
+		var d0 := Vector2(c[0].x, c[0].y) - p
+		var d1 := Vector2(c[1].x, c[1].y) - p
+		var a3 := Vector3(d0.dot(u), d0.dot(s), c[0].z)
+		var b3 := Vector3(d1.dot(u), d1.dot(s), c[1].z)
+		var mitte := 0.5 * (a3 + b3)
+		var halb := 0.5 * a3.distance_to(b3) + float(c[2])
+		var fern := Vector2(mitte.x, mitte.y).length() - halb - weit
+		if fern >= 0.0 and fern >= _schwung_fern():     # so weit reicht keine Stelle der Bahn
+			m = minf(m, fern)
+		else:
+			ziele.append([a3, b3, float(c[2]), mitte, halb])
+	if ziele.is_empty():
+		return m
 	var auf := maxf(float(f.form["angriffe"][hn]["t"]), GLEICH)
 	var ende := maxf(float(sw["s"]) - auf, GLEICH)
-	var m := INF
-	for c: Array in wen:
-		var mitte: Vector3 = 0.5 * ((c[0] as Vector3) + (c[1] as Vector3))
-		var halb := 0.5 * (c[0] as Vector3).distance_to(c[1]) + float(c[2])
-		for bild: Array in sw["bahn"]:
-			var t := float(bild[0])
-			var q := p + (vor * sin(0.5 * PI * t / auf) if t < auf else rest + (vor - rest) * (0.5 + 0.5 * cos(PI * minf((t - auf) / ende, 1.0))))
-			for w: Array in form_bei(bild.slice(1), q, b):
+	for bild: Array in sw["bahn"]:
+		var t: float = bild[0]
+		var q := v * sin(0.5 * PI * t / auf) if t < auf else r + (v - r) * (0.5 + 0.5 * cos(PI * minf((t - auf) / ende, 1.0)))
+		for w: Array in bild[1]:
+			var wm: Vector3 = w[3] + q
+			for c: Array in ziele:
 				# wie form_luecke: was schon mit der Hüllkugel weiter weg ist, wird nicht gerechnet
-				if mitte.distance_to(0.5 * ((w[0] as Vector3) + (w[1] as Vector3))) - halb - 0.5 * (w[0] as Vector3).distance_to(w[1]) - float(w[2]) < m:
-					m = minf(m, _strecken_raum(w[0], w[1], c[0], c[1]) - float(w[2]) - float(c[2]))
+				if wm.distance_to(c[3]) - float(w[4]) - float(c[4]) < m:
+					m = minf(m, _strecken_raum(w[0] + q, w[1] + q, c[0], c[1]) - float(w[2]) - float(c[2]))
+					if m < genug:
+						return m
 	return m
+
+
+## ab dieser Lücke zählt eine Figur nicht mehr als im Weg des Schwungs (arena.vorstoss.schwung.luft_m)
+static func _schwung_fern() -> float:
+	return float((W().get("vorstoss", {}).get("schwung", {}) as Dictionary).get("luft_m", 0.0))
 
 
 ## die Hiebe, unter denen das Bild wählt: von denen, die das Ziel erreichen, die ohne Berührung eines anderen; gibt es keinen, der, der am
@@ -1586,9 +1613,15 @@ func eng(x: RefCounted, ziel: RefCounted) -> bool:
 
 
 func _schwingt_frei(f: Figur, p: Vector2, t: Figur, wen: Array) -> bool:
+	var V: Dictionary = W().get("vorstoss", {})
+	# wen auch der weiteste Schwung samt Vorstoß nicht erreicht, der steht nicht im Weg (Rechenzeit)
+	var weit := float(V.get("max_m", 0.0)) + _schwung_regel("luft_m")
+	for h: Dictionary in f.form["schwung"].values():
+		weit = maxf(weit, float(h["weit"]) + float(V.get("max_m", 0.0)) + _schwung_regel("luft_m"))
+	wen = wen.filter(func(c: Array) -> bool:
+		return Arena.strecke_strecke(p, p, Vector2(c[0].x, c[0].y), Vector2(c[1].x, c[1].y)) - float(c[2]) < weit)
 	if wen.is_empty():
 		return true
-	var V: Dictionary = W().get("vorstoss", {})
 	var b := (t.p - p).angle()
 	var u := Vector2.from_angle(b)
 	var ziel := _leib_bei(t, t.p, _bild_blick(t))
@@ -1610,7 +1643,7 @@ func _schwingt_frei(f: Figur, p: Vector2, t: Figur, wen: Array) -> bool:
 			w += maxf(l - soll, fein)
 	var gilt: Dictionary = sonst if reicht.is_empty() else reicht
 	for hn: String in gilt:
-		if schwung_luecke(f, p, b, hn, u * float(gilt[hn]), Vector2.ZERO, wen) >= _schwung_regel("luft_m"):
+		if schwung_luecke(f, p, b, hn, u * float(gilt[hn]), Vector2.ZERO, wen, _schwung_regel("luft_m")) >= _schwung_regel("luft_m"):
 			return true
 	return false
 
