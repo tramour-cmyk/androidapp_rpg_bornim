@@ -1651,7 +1651,7 @@ func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float) 
 			best_l = l
 			best = hn
 	# Chef 20.12. „Ja, so bauen – aber mit festem Rahmen“: der enge Stich nur, wenn ein Kumpel den anderen Hieben im Weg steht
-	var weite: Array = frei.filter(func(x: String) -> bool: return not x in (W()["vorstoss"]["schwung"]["nur_eng"] as Array))
+	var weite: Array = frei.filter(func(x: String) -> bool: return not x in (W()["vorstoss"]["schwung"].get("nur_eng", []) as Array))
 	return weite if not weite.is_empty() else (frei if not frei.is_empty() else ([best] if best != "" else []))
 
 
