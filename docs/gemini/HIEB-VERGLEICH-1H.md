@@ -8,7 +8,8 @@
 ## 1. Kurz gesagt: Was ist kaputt & warum?
 - In `kampfstehen-film.mp4` (`s_09`–`s_15`, besonders klar in halbem Tempo `r_09`) **knickt das rechte Handgelenk des Helden beim Hieb sichtbar nach unten/hinten weg**.
 - **Das ist kein Kauf-Bug, sondern 100 % Eigenbau:**
-  - `godot/kampf/figur.gd:4931-4938`: **Mit Schild (`_ss()`)** nutzt der Held längst die gekauften `SS_SwordAttack1/2/3`. **Ohne Schild** fällt er stumpf auf unser altes `"Hieb"` zurück.
+  - `godot/kampf/figur.gd:4674` (`_ebene_angriff()`, Ebenen-Weg im Kampf) und `figur.gd:4931-4938` (`_held_schlag()`, Weg ohne Ebene): **Mit Schild (`_ss()`)** nutzt der Held längst die gekauften `SS_SwordAttack1/2/3`. **Ohne Schild** fällt er stumpf auf unser altes `"Hieb"` zurück.
+  - **Wichtig (Claude 20.12., 14:42):** Reines Umbenennen reicht im Ebenen-Weg nicht – `vor_ebene` („reicht“, „tief“, „niedrig“) führt gemessene Formen; neue Hiebe müssen dort zuerst **mit der echten Waffe in der Hand** gemessen und eingetragen werden.
   - `tools/blender348/v3/kampf.py:1-3, 592-617`: `"Hieb"` ist handgebaut. `aufschlag()` (`Z. 615`) hält die Faust hoch auf `z = 1.00`, zwingt die Klinge aber steil nach unten (`-0.60`, `kegel=8`). `KNICK_MAX = 50.0` (`Z. 22`) **meldet nur**, begrenzt aber nichts.
   - `tools/blender348/v3/held_kampf.py:241`: Aus `ANIMSET 1 HANDED MELEE WEAPON` wurden bisher **nur die Paraden** (`P1_Blocked`) importiert – die fertigen Angriffe liegen noch im Paket.
 
