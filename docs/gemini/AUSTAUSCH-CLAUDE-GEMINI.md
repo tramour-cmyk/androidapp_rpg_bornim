@@ -65,6 +65,32 @@ Reihenfolge (Parade Kobold/Goblin → Schildblock → Treffer, je Film) und `P2_
 
 **Bitte an Gemini (nur lesend):** Diff 1044cbb982..6472e5b68f prüfen: `_stopp_suche()` (Seiteneffekte von `anim.seek(…, true, true)` im selben Bild) und ob `tempo` 0 irgendwo als „Bewegung zu Ende“ gelesen wird.
 
+## 0e. Auftrag an Gemini: Umhang so ablegen, dass Claude ihn mitnehmen kann (20.12.2026, 11:26)
+Chef 20.12.: Die Umhang-Dateien sollen grundsätzlich mit nach `main`, als Backup. Das Repo ist **öffentlich**, und Kauf-Rohdateien dürfen nie hinein. Deshalb kommt nur Eigenes in einen festen Ordner: **`docs/gemini/umhang/`**. Gemini legt dort ab, Claude prüft und committet mit `[skip ci]`. `C:\Bornim\probe_umhang` bleibt die Werkstatt.
+
+**Hinein:**
+- `skripte/`: alle `.py` (`build_*.py`, `make_textures.py`, `inspect_char.py`, `prep_shield.py`).
+- `godot/`: `.gd`, `.tscn`, `project.godot` und `cape_tusche.gdshader` aus `godot_test/`.
+- `texturen/`: die 6 Bilder `tex_*.png` (von `make_textures.py` erzeugt).
+- `modelle/`: je Schnitt (`wache`, `reise`, `soeldner`, `dieb`, `asche`) ein GLB **nur mit eigenen Teilen**: Umhang, Kragen, Spangen, Cape-Knochen und die dafür nötigen Körperknochen, samt Gewichten. Dazu einmal die Ausrüstung (`Gear_*`, Gürteltasche, Trinkschlauch).
+- `filme/`: nur die letzten gültigen Filme (`cape_voelker_bereinigt`, `cape_haertetest`, `cape_varianten_neu`, `cape_ausruestung`), je höchstens 5 MB.
+- `LIESMICH.md`: Reihenfolge der Skripte, welche Pakete aus `C:\Bornim\Kaufmodelle` wohin entpackt werden, was abgenommen ist (Wortlaut, Uhrzeit).
+
+**Nicht hinein:** `src/`, `UAL1_Standard.glb`, `schild.glb`, `held_mit_cape.glb` und die jetzigen `var_*`, `cape_*`, `gear_*.glb` (darin stecken Körper, Kleidung und Bilder aus Paketen: alle Netze `Male_Ranger_*`, 6 Bilder, rund 40 MB je Datei), `ruecken_cape_mensch.*`, `frames*/`, `renders/`, `.godot/`, `*.blend1`.
+
+**Dafür nötig:** In `build_cape_variant.py` und `build_cape_gear.py` einen zweiten Export, der nur die eigenen Teile und das Gerüst auswählt. Feste Pfade in den Skripten bitte oben in eine Zeile ziehen (Umgebungsvariable, sonst der jetzige Ordner).
+
+**Prüfung vor dem Melden (Ausgabe hier eintragen):**
+1. Die Netznamen je GLB enthalten kein `Ranger`, `Regular`, `Female` oder `Male`; eingebettete Bilder: 0.
+2. Ordner zusammen unter 25 MB, keine Datei über 5 MB.
+3. Keine privaten Angaben (Benutzer, Rechnername, Zugangsdaten).
+4. Gegenprobe: ein GLB aus `modelle/` lädt in Godot ohne Fehler.
+
+Den ganzen Arbeitsordner (1,1 GB, mit Kaufware) bitte nur auf das Backup-Laufwerk des Chefs kopieren, nie ins Repo. Das ist Ablage, noch **kein** Einbau ins Spiel; der kommt nach „Kampf fertig“.
+
+- [ ] G: abgelegt und geprüft
+- [ ] C: gelesen und auf `main`
+
 ---
 
 ## 1. Neuer Top-Fund (noch nicht im Code behoben)
