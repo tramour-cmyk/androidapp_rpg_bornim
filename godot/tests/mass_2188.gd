@@ -397,6 +397,8 @@ func _glieder(o) -> Array:
 const BISS_BAHN_BILDER := 8.0
 const GANG_BILDER := 4     # 438a Teil 2: so viele Bilder des Gangs zählen mit ihrer Schnauze zur Spitze des Bisses
 const BISS_BAHN_M := 0.25     # 438a Teil 2: so weit hinter der weitesten Stelle zählt die Schnauze eines Beißers noch zur Spitze
+const STICHE := ["P1_AttackB"]     # Chef 20.12.: nur die letzten STICH_M der Klinge treffen
+const STICH_M := 0.15
 const NUR_DOLCH := ["Dolch_oben"]     # (9) 170 (Chef 16.12., 16:37): nur Held und Gefährten mit Dolch
 const NUR_STAB := ["Stab_vor", "Stab_sprung"]     # Paderborn 175 C (Chef 17.12., 08:15 „beides genau als Abwechslung“): wer einen Stab führt, nur diese
 const FORM_ANGRIFFE := ["Biss", "Sprungbiss", "Bisskette", "Hauer", "Hieb", "Prankenhieb", "SS_SwordAttack1", "SS_SwordAttack2", "SS_SwordAttack3", "Dolch_oben", "Stab_vor", "Stab_sprung", "P1_AttackA", "P1_AttackB", "P1_AttackC"]     # Hauer: Mannheim 16.12. (Wildschwein hatte keine Angriffsform)
@@ -557,8 +559,6 @@ func _formj(art: String, o, halt: String) -> void:
 			bw = deg_to_rad(float(o.hieb[2]))
 		o.hieb_bahn.erase(hn)
 		var bahn: Array = o._hieb_bahn(hn, bw)
-		for i in schilde.size():
-			schilde[i].set_meta("was", was[i])
 		var best := -1
 		var weit := -INF
 		for i in bahn.size():
@@ -576,6 +576,21 @@ func _formj(art: String, o, halt: String) -> void:
 				if zs[i] >= 0.9 * weit and zs[i] >= zs[i - 1] and zs[i] > zs[i + 1]:
 					best = i
 					break
+			# die Klinge landet geradeaus vor ihm, wenn er sich um den Winkel der Spitze beim Aufschlag dreht (wie bite, hieb [2] der
+			# Gegner; P1_AttackC endet 0,61 m neben der Mitte): die Form gilt gedreht, das Bild dreht mit (figur.gd _ebene_angriff „winkel“)
+			var sp: Array = bahn[best][1][0]
+			var vorn_p: Vector3 = sp[0] if (sp[0] as Vector3).z > (sp[1] as Vector3).z else sp[1]
+			bw = -atan2(vorn_p.x, vorn_p.z)
+			o.hieb_bahn.erase(hn)
+			bahn = o._hieb_bahn(hn, bw)
+			o.hieb_bahn.erase(hn)
+			if hn in STICHE:     # ein Stich trifft nur mit der Spitze; mit der ganzen Klinge glitt er über den Kopf des Goblins
+				for b: Array in bahn:
+					for w: Array in b[1]:
+						var e := 0 if (w[0] as Vector3).z > (w[1] as Vector3).z else 1
+						w[1 - e] = (w[e] as Vector3).move_toward(w[1 - e], STICH_M)
+		for i in schilde.size():
+			schilde[i].set_meta("was", was[i])
 		var spitze_roh: Array = bahn[best][1]
 		# 438a (Chef 11.12., 08:30; treffer_koerper_438a: Graks Hieb endete 0,6–0,9 m neben dem Ziel, im Bild der weitesten Spitze
 		# schwingt die Axt noch seitlich aus; Skelett und Wiedergänger tragen keine benannte Waffe, _hieb_bahn nahm den Kopf): der Hieb
@@ -661,6 +676,8 @@ func _formj(art: String, o, halt: String) -> void:
 				print("BAHN   %.2f %s" % [bahn[i][0], str(lok.call(bahn[i][1], Transform3D.IDENTITY))])
 		form["angriffe"][hn] = {"t": snappedf(float(bahn[best][0]), 0.01), "biss": o.bite.has(hn) or hn.to_lower().contains("biss"), "spitze": lok.call(spitze_roh, Transform3D.IDENTITY),
 			"leib": lok.call((bahn[best][2] as Array).filter(func(c): return float(c[2]) >= KOERPER_AB * s or o.fighter.monster == null), Transform3D.IDENTITY)}
+		if p1:
+			form["angriffe"][hn]["winkel"] = snappedf(rad_to_deg(bw), 0.1)
 		# Theo (Chef 14.12., 20:04: gegen bodennahe Gegner „müssen wir von oben nach unten drauf schlagen“; 595, Chef 11.11., 20:09):
 		# für Held und Gefährten dazu das Bild, in dem die Klinge am tiefsten ist („tief“: t, spitze, leib). Die Ebene rechnet gegen
 		# ein niedriges Ziel damit (ebene.gd _vorstoss_in), das Bild schlägt zu dieser Zeit auf

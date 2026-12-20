@@ -4675,6 +4675,7 @@ func _hieb_dreh() -> float:
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
 	var nm := "Hieb"
 	var auf := -1.0
+	var winkel := 0.0     # Einhand-Hiebe: so weit dreht er sich in den Schlag, damit die Klinge geradeaus landet (form_je_art „winkel“)
 	var tief_wahl: Array = []     # Rudolf: [Weite, Aufschlag, Versatz] der tiefen Klinge (ebene.gd vorstoss „tief“)
 	if fighter.monster == null:
 		if _ss():
@@ -4703,7 +4704,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			var aus: Array = eigene if not eigene.is_empty() else reicht
 			nm = String(aus[randi() % aus.size()])
 		if nm in EINHAND_HIEBE:     # Aufschlag im Bild, mit dem die Ebene rechnet (werte.json form_je_art „t“)
-			auf = float(((Arena.form_von(Arena.modell(fighter)).get("angriffe", {}) as Dictionary).get(nm, {}) as Dictionary).get("t", auf))
+			var fa: Dictionary = (Arena.form_von(Arena.modell(fighter)).get("angriffe", {}) as Dictionary).get(nm, {})
+			auf = float(fa.get("t", auf))
+			winkel = deg_to_rad(float(fa.get("winkel", 0.0)))
 		# 175 C (Chef 17.12., 08:15 „beides genau als Abwechslung“): mit dem Stab nur die Stabschläge, der Reihe nach; nennt die Ebene
 		# welche als reichend, nur unter diesen
 		var st: Array = stab_schlaege()
@@ -4820,10 +4823,18 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		var t_hin := clampf(auf - t_hin_s, 0.1, bl)
 		var t_zur := maxf(bl - t_hin, VORSTOSS_ZURUECK_S)
 		tween.tween_property(self, "position", von + vor, t_hin).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if winkel != 0.0:
+			tween.parallel().tween_property(self, "rotation:y", winkel, t_hin).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		tween.tween_property(self, "position", basis, t_zur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if winkel != 0.0:
+			tween.parallel().tween_property(self, "rotation:y", -winkel, t_zur).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		bl = t_hin + t_zur
 		if basis != von:
 			bl += t_hin_s + float(_ebene_weg(basis, gy, [von], true, gy)[0])
+	elif winkel != 0.0:
+		var t_auf := clampf(auf, 0.1, maxf(bl - 0.1, 0.1))
+		tween.tween_property(self, "rotation:y", winkel, t_auf).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tween.tween_property(self, "rotation:y", -winkel, maxf(bl - t_auf, 0.1)).as_relative().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	else:
 		tween.tween_interval(bl)
 	tween.tween_callback(func() -> void: biss_vorstoss_gegen = null)
