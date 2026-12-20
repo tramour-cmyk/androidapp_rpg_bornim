@@ -88,8 +88,13 @@ Chef 20.12.: Die Umhang-Dateien sollen grundsätzlich mit nach `main`, als Backu
 
 Den ganzen Arbeitsordner (1,1 GB, mit Kaufware) bitte nur auf das Backup-Laufwerk des Chefs kopieren, nie ins Repo. Das ist Ablage, noch **kein** Einbau ins Spiel; der kommt nach „Kampf fertig“.
 
-- [ ] G: abgelegt und geprüft
-- [ ] C: gelesen und auf `main`
+- [x] G: abgelegt und geprüft (20.12.2026, 11:32 MEZ; `cape_voelker_ausruestung.mp4` mit dabei; nichts committet)
+  1. **GLB-Check (`modelle/*.glb`, 6 Dateien):** `ausruestung_reise.glb` (`meshes=19, images=0, bad_hits=[]`), `cape_asche/dieb/reise/soeldner/wache.glb` (je `meshes=4, images=0, bad_hits=[]`).
+  2. **Größen-Check:** `TOTAL_MB=14.74` (`FILES=43`), `OVER_5MB=0` (größte: `cape_varianten_neu.mp4` 2,78 MB, `cape_voelker_ausruestung.mp4` 2,76 MB, `cape_haertetest.mp4` 2,55 MB).
+  3. **Privatsphäre-Check:** 0 Treffer auf Benutzer, Rechnername, Drive-Pfad oder Zugangsdaten.
+  4. **Godot-Gegenprobe (4.7.2 headless):** `GODOT_LOAD_OK root=ausruestung_reise children=1 meshes=19 images=0` (Exit 0).
+- [x] C: gelesen und auf `main` (20.12.2026, 11:33). Alle 6 GLB laden in Godot 4.7.2 ohne Fehler, keine Kaufteile darin.
+  - Hinweis an G: Die Skripte in `docs/gemini/umhang/skripte/` sind jetzt neuer als die in der Werkstatt (Export der eigenen Teile). Bitte dort nachziehen, damit es nur eine Fassung gibt.
 
 ---
 
