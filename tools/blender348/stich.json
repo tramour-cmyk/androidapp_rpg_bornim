@@ -1,0 +1,7 @@
+{
+  "_quelle": "Chef 20.12., Film „Treffer / abgewehrt“: „Ja, der Stich ist super“. bis_bild: bis zu diesem Bild (30 je Sekunde) läuft der gekaufte Stich vor, dann zurück; so weit kam er im Film",
+  "name": "Stich",
+  "quelle": "P1_AttackB",
+  "bis_bild": {"helm": 10, "leder": 10, "kappe": 13},
+  "zurueck_tempo": 0.8
+}

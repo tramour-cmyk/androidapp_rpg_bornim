@@ -609,7 +609,6 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 	var n := int(180.0 / SUCHE_GRAD)
 	var alt_p := f.p
 	var alt_b := f.blick
-	var eng := Vector2.INF     # (10) der nächste Platz, an dem nur ein Schwung durch einen Kumpel ginge
 	for i in n + 1:
 		for sg: float in ([1.0] if i == 0 or i == n else [1.0, -1.0]):
 			var d := d0.rotated(deg_to_rad(SUCHE_GRAD * i * sg))
@@ -629,11 +628,9 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
 			f.p = alt_p
 			f.blick = alt_b
-			if ok and _schwung_platz(f, t, p):
+			if ok:
 				return p
-			if ok and eng == Vector2.INF:
-				eng = p
-	return eng
+	return Vector2.INF
 
 
 ## 2188.4 Teil 2 (Chef 05.12.: Bild nimmt Ebene-Maße): Abstand Mitte zu Mitte, an dem [f] [t] angreift (wie platz_finden aus seiner
@@ -732,9 +729,7 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	# (9) 169 B: Held, Gefährten und (Chef 17.12., 22:09 „198, ja.“) Gegner gehen weiter an ihren Platz, solange von hier kein Hieb
 	# den Körper erreicht (_reicht_hier)
 	while rest > 0 and (not trifft(f, a, t) or (bis_platz and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]))
-			or (platz != Vector2.INF and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]) and not _reicht_hier(f, t))
-			# (10) steht er zu eng zum Schwingen, zählt auch ein kleiner Schritt an den freien Platz
-			or (platz != Vector2.INF and f.p.distance_to(platz) > float(W()["vorstoss"]["suche_m"]) and not _schwung_platz(f, t, f.p))):
+			or (platz != Vector2.INF and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]) and not _reicht_hier(f, t))):
 		# Schritt 3: steht ein Hindernis oder eine Wand auf der Geraden zum Platz, geht er den kürzesten freien Weg darum herum
 		# (Regelseite 5: „kürzester freier Weg“); auf dem Umweg darf ein Schritt vom Ziel wegführen
 		var zw := _umweg(f, ziel, t)
@@ -802,8 +797,7 @@ func _plaetze(f: Figur, t: Figur, a: Dictionary, ziel: Vector2) -> PackedVector2
 			aus.append(p)
 	f.p = alt_p
 	f.blick = alt_b
-	var frei := PackedVector2Array(Array(aus).filter(func(p: Vector2) -> bool: return _schwung_platz(f, t, p)))
-	return aus if frei.is_empty() else frei
+	return aus
 
 
 ## Osnabrück B: ein Schritt (schritt_m) von [f] weg von [t], Blick bleibt (rückwärts); gewählt wird die erste freie Richtung um
@@ -1211,7 +1205,9 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				if float(e5[1]) <= -float(R["tief"]) + fein + GLEICH:
 					erg = e5
 			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
-			gewaehlt.append(name)
+			# Chef 20.12. (Film Treffer / abgewehrt): auf den Stich antwortet der Schild mit der festgelegten Abwehr
+			var fest: Array = (angriffe[hn] as Dictionary).get("wehr", [])
+			gewaehlt.append(String(fest[1 if daneben else 0]) if not fest.is_empty() and lagen.has(fest[0]) else name)
 			if not daneben and nied_t.has(hn) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
 				nied_reicht.append(hn)
 			if not daneben and hn != "*":
@@ -1573,79 +1569,9 @@ func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float) 
 		if l > best_l or best == "":
 			best_l = l
 			best = hn
-	return frei if not frei.is_empty() else ([best] if best != "" else [])
-
-
-## hat der Gegner [f] an [p] vor [t] Platz zum Schwingen: geht einer seiner Hiebe, die reichen, an allen seiner Seite vorbei, und kommt
-## jeder von ihnen, der schon an seinem Ziel steht, noch an [f] vorbei? Nur Gegner; der Held geht, wohin der Spieler ihn schickt
-func _schwung_platz(f: Figur, t: Figur, p: Vector2) -> bool:
-	if f.seite != "FOES" or not f.form.has("schwung"):
-		return true
-	var ich := _leib_bei(f, p, (t.p - p).angle())
-	var andere := []
-	for x: Figur in figuren:
-		if x == f or x.fort or x.seite != f.seite:
-			continue
-		andere += _leib_bei(x, x.p, _bild_blick(x))
-	if not _schwingt_frei(f, p, t, andere):
-		return false
-	for x: Figur in figuren:
-		if x == f or x.fort or x.seite != f.seite or not x.form.has("schwung"):
-			continue
-		var z := _naechster_feind(x)
-		if z != null and trifft(x, bester(x), z) and not _schwingt_frei(x, x.p, z, ich):
-			return false
-	return true
-
-
-## steht der Gegner [x] vor [ziel] so eng, dass ein Schwung durch einen Kumpel ginge, und gibt es einen freien Platz? (kerbe.gd _heran)
-func eng(x: RefCounted, ziel: RefCounted) -> bool:
-	_faden_schutz.lock()
-	_sync()
-	var f := finde(x.id)
-	var t := finde(ziel.id)
-	var ja := false
-	if f != null and t != null and not bester(f).is_empty() and not _schwung_platz(f, t, f.p):
-		var p := platz_finden(f, t, bester(f))
-		ja = p != Vector2.INF and _schwung_platz(f, t, p)
-	_faden_schutz.unlock()
-	return ja
-
-
-func _schwingt_frei(f: Figur, p: Vector2, t: Figur, wen: Array) -> bool:
-	var V: Dictionary = W().get("vorstoss", {})
-	# wen auch der weiteste Schwung samt Vorstoß nicht erreicht, der steht nicht im Weg (Rechenzeit)
-	var weit := float(V.get("max_m", 0.0)) + _schwung_regel("luft_m")
-	for h: Dictionary in f.form["schwung"].values():
-		weit = maxf(weit, float(h["weit"]) + float(V.get("max_m", 0.0)) + _schwung_regel("luft_m"))
-	wen = wen.filter(func(c: Array) -> bool:
-		return Arena.strecke_strecke(p, p, Vector2(c[0].x, c[0].y), Vector2(c[1].x, c[1].y)) - float(c[2]) < weit)
-	if wen.is_empty():
-		return true
-	var b := (t.p - p).angle()
-	var u := Vector2.from_angle(b)
-	var ziel := _leib_bei(t, t.p, _bild_blick(t))
-	var soll := -float(V["hieb"]["tief"])
-	var fein := float(V["suche_m"])
-	var reicht := {}     # Hieb -> Vorstoß, mit dem die Spitze am Körper ist (wie _stoss_roh, ohne Abwehr)
-	var sonst := {}      # kommt so keiner an den Körper (hoher Hieb), der Vorstoß, mit dem er ihm am nächsten ist
-	for hn: String in f.form["schwung"]:
-		var w := 0.0
-		var nah_l := INF
-		while w <= float(V["max_m"]):
-			var l := form_luecke(form_bei(f.form["angriffe"][hn]["spitze"], p + u * w, b), ziel)
-			if l < nah_l:
-				nah_l = l
-				sonst[hn] = w
-			if l <= soll + fein:
-				reicht[hn] = w
-				break
-			w += maxf(l - soll, fein)
-	var gilt: Dictionary = sonst if reicht.is_empty() else reicht
-	for hn: String in gilt:
-		if schwung_luecke(f, p, b, hn, u * float(gilt[hn]), Vector2.ZERO, wen, _schwung_regel("luft_m")) >= _schwung_regel("luft_m"):
-			return true
-	return false
+	# Chef 20.12. „Ja, so bauen – aber mit festem Rahmen“: der enge Stich nur, wenn ein Kumpel den anderen Hieben im Weg steht
+	var weite: Array = frei.filter(func(x: String) -> bool: return not x in (W()["vorstoss"]["schwung"]["nur_eng"] as Array))
+	return weite if not weite.is_empty() else (frei if not frei.is_empty() else ([best] if best != "" else []))
 
 
 ## 438a: Abwehrart je Figur fest vorgegeben (Tests ohne Regelblatt)

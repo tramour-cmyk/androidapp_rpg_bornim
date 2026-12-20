@@ -57,7 +57,7 @@ BLOECKE = {
     'leute': dict(schritt='Leute bauen', skripte=['v3/held3.py', 'v3/rig.py', 'waffen.py'], braucht=[], kauf=True, karten=False,
                   marken=('vor_leute', 'leute'), leute_ids=True),
     'kampf': dict(schritt='Kampfort bauen', skripte=None, braucht=[], kauf=True, karten=False, marken=('vor_kampf', 'kampf'),
-                  dazu=['v3/tex.py']),
+                  dazu=['v3/tex.py', 'v3/held_kampf.py']),     # (10): stich_einsetzen.py liest kampf-bewegungen.bin aus held_kampf.py
 }
 # 1114 (Diogenes D191.4: in 34 Läufen baute kampf nie allein neu, immer mit figur): kampf braucht figur nicht mehr. Vom Block figur
 # nahm der Schritt nur held.glb (jetzt eigener Schritt danach) und rig.log (Zeile RUHE, jetzt aus godot/daten/kauf.txt); die

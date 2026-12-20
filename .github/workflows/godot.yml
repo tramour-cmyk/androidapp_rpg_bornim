@@ -585,6 +585,12 @@ jobs:
               for k in "$@"; do
                 ART=$a KIT=$k OUT=$RUNNER_TEMP/goblin CC0=$HOME/cc0 KAUF=$KAUF WAFFEN=$RUNNER_TEMP/out timeout 900 bl/bin/python -I tools/blender348/goblin_gestalt.py > $a-$k.log 2>&1 || { tail -40 $a-$k.log; exit 1; }
                 grep -E "^(BODEN Tod|HIEB|FERTIG)" $a-$k.log | cut -c1-200 || true
+                # (10) Chef 20.12.: der enge Stich aus dem gekauften Einhandsatz (held_kampf.py, Block klassen); fehlt er, schlägt der Goblin wie bisher
+                if [ $a = goblin ]; then
+                  if [ -f $D/../../daten/kampf-bewegungen.bin ] && timeout 900 bl/bin/python -I tools/blender348/stich_einsetzen.py -- $RUNNER_TEMP/goblin/$a-$k.glb $RUNNER_TEMP/goblin/stich-$k.glb $D/../../daten/kampf-bewegungen.bin $k > stich-$k.log 2>&1 && [ -f $RUNNER_TEMP/goblin/stich-$k.glb ]; then
+                    mv $RUNNER_TEMP/goblin/stich-$k.glb $RUNNER_TEMP/goblin/$a-$k.glb
+                  else echo "FEHLER Stich: $k ohne engen Stich"; tail -20 stich-$k.log 2>/dev/null; python3 tools/godot/kauf_cache.py halb kampf "Stich $k"; fi
+                fi
                 cp $RUNNER_TEMP/goblin/$a-$k.glb $D/$a-$k.bin; echo kampf/daten/$a-$k.bin >> $D/kauf.txt
               done
               python3 -c "import json,sys; json.dump({k: json.load(open('%s/%s-%s-info.json' % (sys.argv[1], sys.argv[2], k))) for k in sys.argv[4:]}, open(sys.argv[3], 'w'))" $RUNNER_TEMP/goblin $a $D/$a-info.json "$@"
