@@ -169,6 +169,10 @@ func _alles() -> void:
 	_pruef("Raumfassungen", k.liste.get("raum", {}).get("tavern", []).has("creak_1") and k.liste.get("raum", {}).get("cave", []).has("hit_slash_1")
 		and not k.liste.get("raum", {}).get("cave", []).has("drip_1"))
 	# Schwarzblende (Hush, VeilGate): still darin, danach in 400 ms wieder ganz
+	# create_timer zählt das laufende Bild mit: nach dem Laden davor liefen die 0,6 s am Rechner in unter 0,4 s ab (Pegel 0,86), darum
+	# beginnt die Messung erst in einem frischen Bild
+	await process_frame
+	await process_frame
 	k.verhuelle(true)
 	var zu: float = k.schleier_pegel()
 	k.verhuelle(false)
