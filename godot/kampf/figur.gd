@@ -4001,6 +4001,7 @@ func spell_oder_fern(e: Dictionary) -> bool:
 	return e.spell != null or fighter.ranged()
 
 func strike(other, e: Dictionary) -> int:
+	schlag_name = ""
 	ebene_wehr = []     # 438a: gilt nur für den Angriff, zu dem die Ebene sie nennt
 	fehl_art = String(e.get("fehl", "")) if e.get("fehl") != null else ""
 	vorstoss_ab_ms = -1
@@ -4639,6 +4640,7 @@ var _wehr_name := ""     # 438a: die zuletzt von der Ebene genannte Abwehr diese
 var vorstoss_ab_ms := -1     # 438a: so lange nach dem Aufruf von strike beginnt der Vorstoß des letzten Angriffs (-1 ohne Angabe)
 var fehl_art := ""     # 438a: Ausgang des letzten Fehlschlags nach der Regel (Meldung „fehl“: Schild, Waffe, Ausweichen, Deckung)
 var biss_vorstoss_gegen: Variant = null     # das Ziel, solange diese Figur im Vorstoß ihres Bisses ist; sonst null
+var schlag_name := ""     # (10): Bewegung des letzten Nahangriffs, leer bei Fernangriff und Zauber (schlag_hoehe)
 var ebene_wehr: Array = []     # 438a: Abwehr des Ziels zum letzten Angriff, wie die Ebene sie nennt ([Treffer, daneben]); leer ohne Angabe
 ## Offenbach 17.12. (198): um so viel (rad, + links) dreht der Zweibeiner sich zu seinem Hieb oder Prankenhieb ([2] in hieb/pranke,
 ## gemessen); sonst 0. Dieselbe Wahl wie _ebene_angriff
@@ -4735,6 +4737,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
 	var ww: Dictionary = vor_ebene.get("wehr", {})
 	ebene_wehr = ww.get(nm, ww.get("*", []))
+	schlag_name = nm
 	# beim Fehlschlag gilt der Ausgang der Regel (Meldung „fehl“); „daneben“ gibt es nicht (Chef 13.12., 12:20, DESIGN-KAMPF F10)
 	if daneben and fehl_art != "":
 		ebene_wehr = [String(ebene_wehr[0]) if ebene_wehr.size() >= 1 else "", String(ebene_wehr[1]) if ebene_wehr.size() >= 2 else "", fehl_art]
@@ -6649,9 +6652,23 @@ func _paraden_laden() -> void:
 		lib.add_animation(nm, an)
 
 
+## (10) höchster Punkt der Waffe beim Aufschlag des letzten Nahangriffs über dem Boden (m), aus der gemessenen Schlagform
+## (werte.json form_je_art); INF ohne Messung, beim Helden und bei Fernangriffen
+func schlag_hoehe() -> float:
+	if fighter.monster == null or schlag_name == "":
+		return INF
+	var h := -INF
+	for c: Array in ((Arena.form_von(Arena.modell(fighter)).get("angriffe", {}) as Dictionary).get(schlag_name, {}) as Dictionary).get("spitze", []):
+		h = maxf(h, maxf(float(c[2]), float(c[5])))
+	return h if h > -INF else INF
+
+
 ## (10) die Parade spielen: die Waffe steht im Kontakt der Bewegung beim Aufschlag [lands_ms] (wie abwehr() mit dem Schild)
-func pariert(lands_ms: int, von := Vector3.INF) -> bool:
+## [hoehe]: so hoch kommt der Schlag an (schlag_hoehe); gegen einen tiefen geht der Held mit der Klinge hinunter (Chef 20.12.)
+func pariert(lands_ms: int, von := Vector3.INF, hoehe := INF) -> bool:
 	var liste := parade_liste(von)
+	if liste == ["P1_Blocked"] and anim.has_animation("P1_BlockedTief") and hoehe < float((_parade_gegner_regel().get("held_tief", {}) as Dictionary).get("unter_m", 0.0)):
+		liste = ["P1_BlockedTief"]
 	if liste.is_empty():
 		return false
 	var nm: String = liste[(abwehr_nr + hash(String(fighter.id))) % liste.size()]

@@ -9,7 +9,7 @@
 # Ergebnis auf dem Geruest der UAL wie bewegungen.glb (Godot uebertraegt beide gleich auf den Helden, figur.gd).
 # Pruefung ohne Bild: je Bewegung die groesste Abweichung von Hand, Fuss und Kopf gegen held.glb (auf die Koerpergroesse bezogen).
 # Aufruf: SRC=<held.glb aus rig.py> ZIEL=<ordner> KAUF=<kaufpakete> bl/bin/python -I held_kampf.py   -> <ZIEL>/kampf-bewegungen.glb
-import bpy, os, sys, json, glob, subprocess, tempfile
+import bpy, os, sys, json, glob, math, subprocess, tempfile
 from mathutils import Matrix, Quaternion, Vector
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -269,6 +269,83 @@ def heben(name, n):
     bericht[name]['bilder'] += n
 
 
+# Tiefe Fassung von P1_Blocked (Chef 20.12.: „Ja, so bauen“): gegen tiefe Schlaege (Kobold: 0,5 bis 0,6 m hoch) blieb die Klinge auf
+# Brusthoehe, der Schlag ging darunter durch; im gekauften Satz gibt es keine tiefe Parade mit der Waffe. Aus dem Bild des Kontakts:
+# Becken tiefer, Fuesse bleiben stehen, Rumpf vor, Klinge schraeg nach unten vor Huefte und Oberschenkel (Masse in
+# parade_gegner.json held_tief); der Rueckstoss ist der von P1_Blocked
+TIEF = json.load(open(PARADE_REGEL, encoding='utf-8'))['held_tief']
+
+
+def welt(v):     # Regeldatei wie im Spiel (x links, y hoch, z vorn) -> Blender
+    return Vector((v[0], -v[2], v[1]))
+
+
+def drehe(n, R):
+    """Knochen n um seinen Kopf mit R im Raum drehen"""
+    pb = ziel.pose.bones[n]; k = pb.head.copy(); Z3 = ZW.normalized()
+    M = Matrix.Translation(k) @ (Z3.inverted() @ R.to_matrix() @ Z3).to_4x4() @ Matrix.Translation(-k) @ pb.matrix
+    pb.matrix = M; bpy.context.view_layer.update()
+
+
+def glied(oben, unten, ende, punkt, knick):
+    """zwei Knochen so drehen, dass das Ende auf punkt liegt; knick: Richtung, in die Ellbogen oder Knie zeigt"""
+    h = lambda n: ZW @ ziel.pose.bones[n].head
+    a, b, c = h(oben), h(unten), h(ende); l1, l2 = (b - a).length, (c - b).length
+    d = punkt - a; w = min(d.length, (l1 + l2) * 0.995); r = d.normalized()
+    x = (l1 * l1 - l2 * l2 + w * w) / (2 * w); q = (knick - r * knick.dot(r)).normalized()
+    b2 = a + r * x + q * max(0.0, l1 * l1 - x * x) ** 0.5
+    drehe(oben, (b - a).rotation_difference(b2 - a))
+    b, c = h(unten), h(ende); drehe(unten, (c - b).rotation_difference(a + r * w - b))
+
+
+def tief(quell, name, n):
+    """„Neu_<name>“ aus „Neu_<quell>“ (n Bilder Heben): Kampfstehen, tiefe Haltung bis zum Kontakt, der Rueckstoss von quell, Kampfstehen"""
+    a = bpy.data.actions['Neu_' + quell]; akt(ziel, a); f1, f2 = (int(round(x)) for x in a.frame_range); fk = f1 + n
+    def nimm(): return {pb.name: (pb.rotation_quaternion.copy(), pb.location.copy()) for pb in ziel.pose.bones}
+    bahn = {}
+    for fr in range(f1, f2 + 1): bpy.context.scene.frame_set(fr); bpy.context.view_layer.update(); bahn[fr] = nimm()
+    bpy.context.scene.frame_set(fk); bpy.context.view_layer.update()
+    h = lambda k: ZW @ ziel.pose.bones[k].head
+    fuss = {sd: (h('foot_' + sd).copy(), (ZW @ ziel.pose.bones['foot_' + sd].matrix.to_3x3()).copy()) for sd in 'lr'}
+    knie = {sd: h('calf_' + sd) - (h('thigh_' + sd) + h('foot_' + sd)) / 2 for sd in 'lr'}
+    # Klinge im Raum der Hand: aus ihrer Richtung im Bild des Kontakts (im Spiel gemessen)
+    klinge = (ZW @ ziel.pose.bones['hand_r'].matrix.to_3x3()).to_quaternion().inverted() @ welt(TIEF['klinge_hoch']).normalized()
+    pb = ziel.pose.bones['pelvis']; ziel.animation_data.action = None
+    m = pb.matrix.copy(); m.translation += ZW.inverted() @ welt(TIEF['becken_m']); pb.matrix = m; bpy.context.view_layer.update()
+    vor = Quaternion(Vector((1, 0, 0)), math.radians(TIEF['rumpf_vor_grad'] / 2))
+    for k in ('spine_01', 'spine_02'): drehe(k, vor)
+    drehe('neck_01', Quaternion(Vector((1, 0, 0)), math.radians(-TIEF['rumpf_vor_grad'] * TIEF['kopf_zurueck'])))
+    for sd in 'lr':
+        glied('thigh_' + sd, 'calf_' + sd, 'foot_' + sd, fuss[sd][0], knie[sd])
+        jetzt = (ZW @ ziel.pose.bones['foot_' + sd].matrix.to_3x3()).to_quaternion()
+        drehe('foot_' + sd, fuss[sd][1].to_quaternion() @ jetzt.inverted())
+    glied('upperarm_r', 'lowerarm_r', 'hand_r', welt(TIEF['hand_m']), welt(TIEF['ellbogen']))
+    hq = (ZW @ ziel.pose.bones['hand_r'].matrix.to_3x3()).to_quaternion()
+    drehe('hand_r', (hq @ klinge).rotation_difference(welt(TIEF['klinge']).normalized()))
+    T = nimm(); K = bahn[fk]; von = bahn[f1]
+    neu = bpy.data.actions.new('Neu_' + name); neu.use_fake_user = True; akt(ziel, neu)
+    nh, nz = int(round(TIEF['heben_s'] * fps)), int(round(TIEF['zurueck_s'] * fps))
+    for fr in range(f1, f2 + 1):
+        x = min(1.0, (fr - f1) / nh); w = x * x * (3 - 2 * x)
+        for pb in ziel.pose.bones:
+            if fr <= fk:
+                q0, q1 = von[pb.name][0].copy(), T[pb.name][0]
+                if q0.dot(q1) < 0: q0.negate()
+                q, o = q0.slerp(q1, w), von[pb.name][1].lerp(T[pb.name][1], w)
+            else:
+                q = T[pb.name][0] @ (K[pb.name][0].inverted() @ bahn[fr][pb.name][0]); o = T[pb.name][1] + bahn[fr][pb.name][1] - K[pb.name][1]
+                y = max(0.0, 1 - (f2 - fr) / nz); q0 = von[pb.name][0].copy()     # am Ende weich zurueck ins Kampfstehen
+                if q0.dot(q) < 0: q0.negate()
+                q, o = q.slerp(q0, y * y * (3 - 2 * y)), o.lerp(von[pb.name][1], y * y * (3 - 2 * y))
+            pb.rotation_quaternion = q; pb.keyframe_insert('rotation_quaternion', frame=fr)
+            if pb.name in ('root', 'pelvis'): pb.location = o; pb.keyframe_insert('location', frame=fr)
+    bpy.context.scene.frame_set(f1); bpy.context.view_layer.update()
+    ERSTES[name] = {k: (ZW @ ziel.pose.bones[k].head).copy() for k in PRUEF}
+    bericht[name] = dict(bericht[quell]); kontakt[name] = kontakt[quell]
+    bpy.context.scene.frame_set(fk); bpy.context.view_layer.update()
+    print('PARADE TIEF %s: Becken %.2f m, Hand %s, Fuesse %.3f m verschoben' % (name, h('pelvis').z, [round(v, 2) for v in h('hand_r')], max((h('foot_' + sd) - fuss[sd][0]).length for sd in 'lr')))
+
+
 for vs, endung, paket, namen in PARADE:
     tmp = tempfile.mkdtemp()
     for n in namen:
@@ -299,6 +376,8 @@ for vs, endung, paket, namen in PARADE:
         while i < len(sp[sd]) - 1 and sp[sd][i] > 0.3 * sp[sd][i0]: i += 1
         kontakt[vs + n] = round(((vor or i) + 1) / fps, 3)     # Bild 0 liegt bei 1/fps (a2 beginnt mit Bild 1)
         print('PARADE KONTAKT %-16s %.2f s (Hand %s, Laenge %.2f s) <- %s' % (vs + n, kontakt[vs + n], sd, (len(hp[sd]) - 1) / fps, os.path.basename(src)))
+
+if 'P1_Blocked' in kontakt: tief('P1_Blocked', 'P1_BlockedTief', HEBEN['P1_Blocked'])
 
 bpy.data.objects.remove(quelle)
 for a in [a for a in bpy.data.actions if not a.name.startswith(('Neu_', 'Pro_'))]: bpy.data.actions.remove(a)

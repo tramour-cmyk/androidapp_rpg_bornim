@@ -2452,7 +2452,8 @@ func _play_say(e: Dictionary) -> void:
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Abwehr, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across and e.cue != "EVADED" and _pariert_art(actor, id) and figures[id].pariert(lands,
-				(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if figures.has(actor) else Vector3.INF):
+				(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if figures.has(actor) else Vector3.INF,
+				figures[actor].schlag_hoehe() if figures.has(actor) else INF):
 			# (10) Parade ohne Schild (Chef 11.12., 10:56; 14.12., 07:23): sagt die Regel „Waffe“, pariert er mit der Waffe (figur.gd pariert)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Parade, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
