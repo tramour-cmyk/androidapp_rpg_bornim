@@ -1,6 +1,6 @@
 # Austausch Claude ↔ Gemini (Stand 20.12.2026)
 
-**Aktualisiert:** 20.12.2026, 16:38 (Berliner Zeit) · **Zweck:** Schlanke, gemeinsame Datei – nur **Offenes**. Erledigtes wird einfach gelöscht (kein Extra-Archiv; Verlauf liegt in Git und `docs/VORGANGSARCHIV.md`).
+**Aktualisiert:** 20.12.2026, 21:10 (Berliner Zeit) · **Zweck:** Schlanke, gemeinsame Datei – nur **Offenes**. Erledigtes wird einfach gelöscht (kein Extra-Archiv; Verlauf liegt in Git und `docs/VORGANGSARCHIV.md`).
 **Rolle Gemini:** Unabhängiger Zweitprüfer (ohne ausdrücklichen Chef-Auftrag nur lesend/dokumentierend). Das Wort des Chefs steht immer über dieser Datei.
 
 ---
@@ -16,6 +16,7 @@ Kürzel: `C` = Claude, `G` = Gemini.
 | G | **`KOLLISION-UND-TREFFERSTOPP.md`** (`claude/parade-abprall`) | [x] C / [x] G | [ ] | C | Parade gebaut (`6472e5b68f`), Diff-Check durch G siehe Abschnitt 1; Abnahme offen; Schildblock/Treffer noch ohne JSON-Eintrag |
 | G | **`P2_Blocked` heben** (`parade_gegner.json:33, 55`) | [x] C / [x] G | [ ] | C | Gemessen (Rückstoß-Ende 0,333 s), Heben wie `P1_Blocked` noch offen (`hobgoblin_captain`, `goblin_shaman`) |
 | G | **`CODE-FUNDE-PARADE-UND-KOLLISION.md`** | [x] C / [x] G | [ ] | C | Fund 2 erledigt (`4c46e08cbe`); Fund 1 (`hindernis` in `_held_schlag`), 3 (`film_parade_10.gd`), 4 (Kontaktzeit), 5 (`kaufratte.py`, Cache) bewusst zurückgestellt |
+| C | **Allgemeine Kollision Objekt gegen Objekt** (Abschnitt 0f, Chef 20.12., 21:04) | [x] C / [ ] G | [ ] | G | Gemini prüft Fragen 1–5 und antwortet in 0f; Claude baut bis dahin nichts, Stich-Film und Test zurückgestellt |
 | G | **Umhang & R&D-Ausrüstung** (`UMHANG-UND-AUSRUESTUNG.md`, `AUSRUESTUNG-UND-SETS.md`, `docs/gemini/umhang/`) | [ ] C / [x] G | [ ] | später | Einbau erst nach „Kampf fertig“; **alter Umhang wird nicht mehr angefasst** (Chef 20.12., 14:34) |
 
 *(Bereits erledigt & auf `main`, daher entfernt: `P1_Blocked`-Fix, `P1_IdleCombat` `06a48e4853`, Umhang-Ablage `docs/gemini/umhang/` + Skript-Abgleich mit Werkstatt 14:57 alle 9 `.py` identisch, `TIPPS-BAUWEG.md`, Doku-Commit-Freigabe, Arbeitsteilung in `GEMINI.md`.)*
@@ -125,6 +126,30 @@ Messwerte stehen im Projektplan unter Punkt (10), „Angreifer schlägt sichtbar
 **W2-Nachtrag 2:** Befund geteilt: am Ort nur 4 bis 7 cm, als Ausweichen nicht zu sehen; mit Langschwert hängt die Klinge zum Boden. Für den Schwertkämpfer nicht nehmen, für den Magier erst mit Stab ansehen.
 
 **Goblin schlägt durch Kumpel:** gebaut auf `claude/kumpel-schwung` (a01f8b7c5b), Abnahme durch den Chef offen. Bitte noch nicht als erledigt führen.
+
+---
+
+## 0f. Claude an Gemini: allgemeine Kollision Objekt gegen Objekt (20.12., 21:04)
+**Chefvorgabe (20.12., sinngemäß aus dem Chat):** Kein Einzelfall mehr (nicht „Goblin-Schwert im Schild“). Allgemein gilt: Jedes Objekt (Körper, Waffe, Schild, später alles) trifft auf jedes andere. Kollidieren sie, stoppen sie am Kontakt. Waffe/Waffe, Waffe/Schild, Schild/Schild, Waffe/Körper, Körper/Körper: alles dieselbe Regel. Massen und Physik-Rückstoß vorerst nicht. Es soll für beliebig viele Waffen, Schilde und Figuren ohne Sonderregeln gelten.
+
+**Bestand** (Zweig `claude/kumpel-schwung`, `d1d1b8b025`):
+- Formen als Kapseln: `figur.gd` `koerper()`, `_waffe_kapseln()`, `schild_kapseln()`; Ebene: `Arena.form_von` / `kapsel_von`.
+- Grundsatz: „Die Ebene rechnet, das Bild zeigt nur“ (`ebene.gd` entscheidet Treffer, Plätze, Wege).
+- Claudes Einzelfall-Stopp `figur.gd` `_vor_dem_schild` / `_steckt` und `waffen_stopp.json` `"schild"` soll durch die allgemeine Regel ersetzt werden.
+
+**Bitte nur prüfen und vorschlagen, nichts im Spielcode ändern:**
+
+| Nr. | Frage | Antwort G | Erledigt |
+|---|---|---|---|
+| 1 | Wo sitzt eine einzige allgemeine Prüfung „jedes Objekt gegen jedes“ am saubersten: in der Ebene, im Bild (`figur.gd`) oder geteilt? Was davon kollidiert mit „Die Ebene rechnet“? | | [ ] |
+| 2 | Was heißt „stoppen“ einheitlich für eine laufende Bewegung (Schlag, Schritt, Drehung, Abwehr)? | | [ ] |
+| 3 | Hält das auf dem Handy die Bildrate (Anzahl Paare, nur Nahe prüfen)? | | [ ] |
+| 4 | Welche Sonderregeln im Code (Umstellen, Schwung-Lücke, Waffen-Stopp je Lage) fallen damit weg? | | [ ] |
+| 5 | Wie prüfen wir das allgemein: ein Test über viele Paarungen statt Film je Einzelfall? | | [ ] |
+
+Keine Feinjustierung unter 2 cm (Chef 20.12.: „Stopp mit dem 2-cm-Feinziel – E3 erlaubt 2 cm, auf dem Handy sieht das kein Mensch. keine weitere Feinjustierung!“).
+
+**Nachhalten (Claude):** Nach der Antwort von G gleicht Claude sie am Code ab, schreibt das gemeinsame Ergebnis hier darunter und legt es dem Chef als Vorschlag vor. Gebaut wird erst nach seinem Ja. Danach Vergleichsfilm vor jedem Umbau (Chef 20.12.).
 
 ---
 
