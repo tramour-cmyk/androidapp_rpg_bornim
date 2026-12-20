@@ -1,0 +1,48 @@
+# Zentrale Übergabe für neue Gemini-Conversations
+
+**Stand:** 20.12.2026, 11:11 (Berliner Zeit) · **Arbeitsbereich:** `c:\Bornim\androidapp_rpg_bornim`
+
+Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**, damit der aktuelle Stand ohne alten Chat-Verlauf sofort da ist. Verbindliche Regeln stehen in `GEMINI.md` und `CLAUDE.md`.
+
+---
+
+## 1. Rolle & Ablage
+- **Rolle (`GEMINI.md`):** Unabhängiger Zweit-Prüfer für *Chroniken von Bornim* – **nur prüfen, nichts ohne ausdrücklichen Auftrag ändern, keine Commits/Pushes**. Strenge Belegpflicht (Dateipfad + Zeile oder Befehlsausgabe).
+- **Sprache & Stil:** Deutsch, Berliner Zeit (`TZ=Europe/Berlin`), generisches Maskulinum, kurz und sachlich (KISS).
+- **Standard-Ablageort (`GEMINI.md:11`):** Alle Berichte, Audits und Übergabedateien liegen unter **`docs/gemini/`** (`GEMINI.md` selbst bleibt im Repo-Root).
+
+## 2. Vorhandene Dateien in `docs/gemini/`
+- `AUDIT-GEMINI.md` – Widersprüche (`PROJEKTPLAN.md` vs. `CLAUDE.md`), Tabu-Check, `project.godot`-Diff, Zahlen im Code.
+- `Regelprüfung.md` – Komprimierte Regel- und Spielersicht-Prüfung des Kampf- und Kerbensystems (für Flo).
+- `AUSTAUSCH-CLAUDE-GEMINI.md` – Schlanke, gemeinsame Austausch-Datei zwischen Claude und Gemini (Checkliste + Rückmeldungen, ehem. `UEBERGABE-CLAUDE.md`).
+- `UMHANG-UND-AUSRUESTUNG.md` – Rücken-Cape-Prototyp (`C:\Bornim\probe_umhang`): Völker-Vergleich (Zwerg/Frau/Ork), **5 Schnitt-Varianten** (`wache`, `reise`, `soeldner`, `dieb`, `asche`) × **6 matte Wolltexturen**, Bornim-Tusche-Shader, finaler Härtetest (`cape_haertetest.mp4`). `cape_varianten_neu.mp4` durch Chef abgenommen (20.12., 11:05). **Neu:** Set-Details (Brustfibel, schräge Lederriemen, Brustband, Gürteltasche rechts, Trinkschlauch links mit Korken) als `build_cape_gear.py` → `var_reise_gear.glb` + 360°-Showcase **`cape_ausruestung.mp4`** (192 Frames, 8 s, kollisionsfrei).
+- `AUDIT-PARADE-MAIN.md` – Unabhängige Prüfung von `9a3f9d96eb..1044cbb982` (Helden-Parade auf `main`): sauber und tragfähig, keine Blocker, 3 kleine Hinweise inkl. Fix.
+- `AUSRUESTUNG-UND-SETS.md` – 4 konkrete Bornim-Sets auf Basis von `LISTE-GEGENSTAENDE.md` & `LISTE-FIGUREN.md` + schlankes JSON-Schema (`sets`, `set`, `cape_schnitt`, `cape_textur`).
+- `PARADE-PRUEFUNG.md` – Plan-Prüfung zu `P1_Blocked` (inkl. „Offene Entscheidungen für den Chef“).
+- `PARADE-ERGEBNIS.md` – Prüfung von Commit `4c46e08cbe` (`claude/helden-parade-p1`): Urteil **nur mit Nachbesserung gegen kleine Gegner abnehmen** (Chef-Befund: Goblin/Kobold sticht unten drunter durch; `af.niedrig()` greift dort laut `figur.gd:6462-6463` nicht, weil Zweibeiner). Claude baut daher tiefe Fassung aus `P1_Blocked` nach Größenmaß.
+- `KOLLISION-UND-TREFFERSTOPP.md` – 3-Stufen-Konzept für Hitstop & Rückwärts-Abprall auf Angreifer-Seite (verträglich mit 2D-Regeln, Kurz-Signatur & `_held_schlag()`-Tween).
+- `CODE-FUNDE-PARADE-UND-KOLLISION.md` – 5 konkrete Code-Funde inkl. Fixes (`_hieb_plan_merk()` ohne `hindernis`, `godot.yml:360`, `film_parade_10.gd`, `figur.gd:6663`, `kaufratte.py:34-35` Cache-Warnung). **Neue Arbeitsregel:** Code-Funde künftig immer **mit konkretem Fix-Vorschlag**.
+- `TIPPS-BAUWEG.md` – 3-Stufen-Bauweg (kleinster Beweis → nackter Testraum → volles Kino) + Blender-`Ende 0`- & Cache-Hinweis.
+- `UEBERGABE-GEMINI.md` – Diese zentrale Status- und Kontextdatei.
+
+## 3. Wichtige Erkenntnisse zum Spielstand
+- **Projektplan (`docs/PROJEKTPLAN.md`, 361 Zeilen):** Schwerpunkt **2.3** („Kampf auf der Ebene fertig“): (5), (5a), (6), (7) abgehakt; offen sind **(8) Kamera 1402**, **(9) Treffer am Körper**, **(10) Alle Ausgänge sichtbar**, Build-331-/Volllauf-Punkte (4 Klosterschüler-Tests, `stiel_2024`, `331.18`). Danach „Bild rechnet nichts mehr selbst“, dann `2.3a`, `2.3b` (`7b`/`7c`), `2.3c`, `(7d)`.
+- **Muss-Punkt (10) – `P1_Blocked`:** Fehlt laut `PROJEKTPLAN.md:71`, weil `tools/blender348/v3/held_kampf.py:250-253` beim FBX-Import (`Humanoid@Blocked1hMelee.fbx` via `zauber385.py`) mit `KeyError armature_setup` abbricht. Lösung existiert bereits in `tools/blender348/kaufskelett.py:485-487` via `biped_flicken()` (`tools/blender348/kaufratte.py:144`).
+
+## 4. Lokale Umgebung (Windows 11)
+- **Installierte Werkzeuge:**
+  - Godot 4.7.2: `C:\Bornim\Werkzeuge\Godot\Godot_v4.7.2-stable_win64_console.exe`
+  - Blender 5.2.3: `C:\Bornim\Werkzeuge\blender-5.2.3-windows-x64`
+  - FFmpeg: lokal vorhanden (`ffmpeg.exe`)
+  - Editor für `.md`: Notepad++ Installer geladen (lokal im Downloads-Ordner).
+- **WSL:** **Installiert** (`Ubuntu`; Basis-Pakete in Ubuntu ggf. noch installieren).
+- **Kaufmodelle:** Roh-Archive (`.zip`/`.rar`, **kein** fertiger Modell-Cache aus `bornim-kaufmodelle`) liegen jetzt lokal kopiert unter `C:\Bornim\Kaufmodelle` (46 Dateien, direkt lesbar; Backup extern auf lokalem Drive). In WSL erreichbar unter `/mnt/c/Bornim/Kaufmodelle`. Nie ins Spielrepo legen!
+- **Warum lokale Godot-Tests ohne Vorbereitung scheitern:** `res://daten/gegenstaende.json` und `res://daten/werte.json` fehlen im Arbeitsbaum und werden erst von `tools/godot/bau_am_rechner.py "Karten und Texte" "Klang"` erzeugt (`tools/godot/logik.py:49-51`). Zudem sind `logik.py` (`Z. 15, 75–80`) und `bau_am_rechner.py` (`Z. 46, 65–76`) für Linux geschrieben; `godot/daten/*.json` steht nicht in `.gitignore`.
+- **Git-Status-Hinweis:** `GEMINI.md` und `docs/gemini/` stehen aktuell nicht in `.gitignore` (tauchen also als `untracked` in `git status` auf).
+- **Telegram-Brücke (`C:\Bornim\Werkzeuge\telegram_tool.py`):** Eingerichtet & bidirektional getestet (`send_text`, `send_video` bis 50 MB, `poll`, `wait_reply`). Credentials liegen sicher in Windows-Benutzervariablen (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`; nie ins Repo/Chat). **Wichtig bei Koexistenz mit Claude:** Senden geht problemlos gemeinsam mit Präfix `[Gemini]`/`[Sokrates]`; bei `getUpdates`/Antworten kollidiert ein gemeinsamer Bot (Offset-Klau). Für saubere Zwei-Wege-Antworten entweder einen eigenen kleinen Gemini-Bot anlegen oder Antworten nur bei eindeutigem Präfix abfragen.
+
+## 5. Modellwahl im Antigravity-Alltag (Google AI Pro)
+- Alltag / Orga / Kleinkram: **Gemini Helium Medium** (schnell, sparsam).
+- Standard für Code- & Regelprüfungen: **Gemini Neon Medium**.
+- Große Suchen / verzwickte Bugs: **Orchestrator** oder gezielt **Gemini Carbon Medium**.
+- Kontingent prüfen über **`View Usage >`** im Modell-Menü; bei langen Chats `/compact` oder neuen Chat starten.
