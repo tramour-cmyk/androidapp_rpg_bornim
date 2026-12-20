@@ -1206,6 +1206,10 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				if float(e5[1]) <= -float(R["tief"]) + fein + GLEICH:
 					erg = e5
 			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
+			# Kontakt Objekt gegen Objekt (Chef 20.12.): fängt der Schild nach der Regel und passt keine Abwehr genau, nennt die Ebene
+			# trotzdem eine (die erste der Reihe); sonst wählte das Bild selbst, und Ebene und Bild rechneten mit verschiedenen Schilden
+			if name == "" and daneben and art_ab == "Schild" and not namen.is_empty() and (t.form.get("wehr_bahn", {}) as Dictionary).has(namen[ab % namen.size()]):
+				name = namen[ab % namen.size()]
 			gewaehlt.append(name)
 			if not daneben and nied_t.has(hn) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
 				nied_reicht.append(hn)
@@ -1504,14 +1508,17 @@ static func schwung_luecke(f: Figur, p: Vector2, b: float, hn: String, vor: Vect
 ## Kontakt Objekt gegen Objekt (Chef 20.12.: „Objekt gegen Objekt. Die kollidieren. Und wenn sie kollidieren, dann stoppen die“): der
 ## erste Augenblick im Hieb [hn] (Zeit der Bewegung, s), in dem die Waffe von [f] tiefer als [tief] in eines der Objekte [wen] käme;
 ## -1 ohne Kontakt oder ohne gemessenen Schwung. Rechnung wie schwung_luecke
-static func kontakt_t(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array, tief: float) -> float:
-	return float(_bahn_lauf(f, p, b, hn, vor, rest, wen, -tief)[1])
+## [zeit_wen]: Objekte, die sich dabei bewegen, je Augenblick [t, Kapseln] (die Abwehr des Ziels); [versatz]: ihre Zeit minus die des Hiebs
+static func kontakt_t(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array, tief: float, zeit_wen := [],
+		versatz := 0.0) -> float:
+	return float(_bahn_lauf(f, p, b, hn, vor, rest, wen, -tief, zeit_wen, versatz)[1])
 
 
 ## [kleinste Lücke, Zeit des ersten Bilds mit einer Lücke unter [genug] oder -1]
-static func _bahn_lauf(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array, genug: float) -> Array:
+static func _bahn_lauf(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array, genug: float, zeit_wen := [],
+		versatz := 0.0) -> Array:
 	var sw: Dictionary = (f.form.get("schwung", {}) as Dictionary).get(hn, {})
-	if sw.is_empty() or wen.is_empty():
+	if sw.is_empty() or (wen.is_empty() and zeit_wen.is_empty()):
 		return [INF, -1.0]
 	var u := Vector2.from_angle(b)
 	var s := Vector2(u.y, -u.x)     # wie form_bei
@@ -1532,16 +1539,27 @@ static func _bahn_lauf(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2,
 			m = minf(m, fern)
 		else:
 			ziele.append([a3, b3, float(c[2]), mitte, halb])
-	if ziele.is_empty():
+	var zeit_ziele := []     # [t, Kapseln wie ziele] der bewegten Objekte
+	for zb: Array in zeit_wen:
+		var zk := []
+		for c: Array in zb[1]:
+			var d0 := Vector2(c[0].x, c[0].y) - p
+			var d1 := Vector2(c[1].x, c[1].y) - p
+			var a3 := Vector3(d0.dot(u), d0.dot(s), c[0].z)
+			var b3 := Vector3(d1.dot(u), d1.dot(s), c[1].z)
+			zk.append([a3, b3, float(c[2]), 0.5 * (a3 + b3), 0.5 * a3.distance_to(b3) + float(c[2])])
+		zeit_ziele.append([float(zb[0]), zk])
+	if ziele.is_empty() and zeit_ziele.is_empty():
 		return [m, -1.0]
 	var auf := maxf(float(f.form["angriffe"][hn]["t"]), GLEICH)
 	var ende := maxf(float(sw["s"]) - auf, GLEICH)
 	for bild: Array in sw["bahn"]:
 		var t: float = bild[0]
 		var q := v * sin(0.5 * PI * t / auf) if t < auf else r + (v - r) * (0.5 + 0.5 * cos(PI * minf((t - auf) / ende, 1.0)))
+		var jetzt: Array = ziele + _zeit_bild(zeit_ziele, t + versatz)
 		for w: Array in bild[1]:
 			var wm: Vector3 = w[3] + q
-			for c: Array in ziele:
+			for c: Array in jetzt:
 				# wie form_luecke: was schon mit der Hüllkugel weiter weg ist, wird nicht gerechnet
 				if wm.distance_to(c[3]) - float(w[4]) - float(c[4]) < m:
 					m = minf(m, _strecken_raum(w[0] + q, w[1] + q, c[0], c[1]) - float(w[2]) - float(c[2]))
@@ -1550,13 +1568,25 @@ static func _bahn_lauf(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2,
 	return [m, -1.0]
 
 
+## die Kapseln des Augenblicks aus [zeit_ziele] ([t, Kapseln] aufsteigend), der [t] am nächsten liegt; leer außerhalb der Messung
+static func _zeit_bild(zeit_ziele: Array, t: float) -> Array:
+	if zeit_ziele.is_empty() or t < float(zeit_ziele[0][0]) - GLEICH or t > float(zeit_ziele[-1][0]) + GLEICH:
+		return []
+	var best: Array = zeit_ziele[0]
+	for zb: Array in zeit_ziele:
+		if absf(float(zb[0]) - t) < absf(float(best[0]) - t):
+			best = zb
+	return best[1]
+
+
 ## ab dieser Lücke zählt eine Figur nicht mehr als im Weg des Schwungs (arena.vorstoss.schwung.luft_m)
 static func _schwung_fern() -> float:
 	return float((W().get("vorstoss", {}).get("schwung", {}) as Dictionary).get("luft_m", 0.0))
 
 
 ## Kontakt Objekt gegen Objekt für den Hieb [hn] von [f] auf [t]: [beim Treffer, daneben] die Zeit in der Bewegung, an der die Waffe
-## stehen bleibt (kontakt_t; -1: kein Kontakt). Objekte: Körper, Glieder, Waffe und Schild des Ziels in der Abwehr, die die Ebene ihm
+## stehen bleibt (kontakt_t; -1: kein Kontakt), danach [beim Treffer, daneben] die Zeit in der Abwehr des Ziels in diesem Augenblick
+## (-1, wenn die Ebene sie nicht über die Zeit kennt). Objekte: Körper, Glieder, Waffe und Schild des Ziels in der Abwehr, die die Ebene ihm
 ## dazu nennt ([gewaehlt]), und Körper und Glieder aller anderen. Weicht das Ziel aus, steht es nicht im Weg (-1)
 func _kontakt_stopp(f: Figur, t: Figur, fb: float, hn: String, paar: Array, gewaehlt: Array, lagen: Dictionary, leib_t: Array,
 		seit: Dictionary, heran: float, art_ab: String) -> Array:
@@ -1566,16 +1596,28 @@ func _kontakt_stopp(f: Figur, t: Figur, fb: float, hn: String, paar: Array, gewa
 		if x != f and x != t and not x.fort:
 			andere += _leib_bei(x, x.p, _bild_blick(x))
 	var u := Vector2.from_angle(fb)
-	var aus := []
+	var aus := [-1.0, -1.0, -1.0, -1.0]
 	for i: int in 2:
 		if i == 1 and art_ab == "Ausweichen":
-			aus.append(-1.0)
 			continue
 		var nm := String(gewaehlt[i]) if gewaehlt.size() > i else ""
 		var ziel: Array = lagen[nm][0] if lagen.has(nm) else leib_t
+		# kennt die Ebene die Abwehr über die Zeit (arena.wehr_bahn_je_art), stehen Schild und Waffe in jedem Augenblick dort, wo das Bild
+		# sie zeigt, samt Armen: ihr Kontakt fällt auf den Aufschlag des Hiebs (kampfort.gd abwehr); dann zählt vom Ziel ruhend nur sein Rumpf
+		var zeit_wen := []
+		var versatz := 0.0
+		var wb: Dictionary = (t.form.get("wehr_bahn", {}) as Dictionary).get(nm, {})
+		if not wb.is_empty():
+			var wl: Dictionary = gesenkt(t.form["wehr"][nm], klinge_tief(f, t))
+			ziel = form_bei(wl.get("koerper", []), t.p, _bild_blick(t))
+			versatz = float(wb["kt"]) - float(f.form["angriffe"][hn]["t"])
+			for zb: Array in wb["bahn"]:
+				zeit_wen.append([zb[0], form_bei(zb.slice(1), t.p, _bild_blick(t))])
 		var vor: Vector2 = u * float(paar[i]) + ((seit.get(hn, Vector2.ZERO) as Vector2) if i == 0 else Vector2.ZERO)
-		var zt := kontakt_t(f, f.p, fb, hn, vor, u * minf(heran, maxf(vor.dot(u), 0.0)), ziel + andere, tief)
-		aus.append(snappedf(zt, 0.001) if zt >= 0.0 else -1.0)
+		var zt := kontakt_t(f, f.p, fb, hn, vor, u * minf(heran, maxf(vor.dot(u), 0.0)), ziel + andere, tief, zeit_wen, versatz)
+		if zt >= 0.0:
+			aus[i] = snappedf(zt, 0.001)
+			aus[i + 2] = snappedf(zt + versatz, 0.001) if not zeit_wen.is_empty() else -1.0
 	return aus
 
 

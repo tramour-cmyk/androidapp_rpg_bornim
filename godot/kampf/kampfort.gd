@@ -2466,6 +2466,8 @@ func _play_say(e: Dictionary) -> void:
 		elif target == id and _missed(e) and across:
 			# 438 (Prüfer Film r2: Klinge durch Wolf 2 ohne Treffer): wer ausweicht, ist schon weg, wenn der Hieb ankommt
 			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands)
+			if figures.has(actor) and art == "nah":     # Kontakt Objekt gegen Objekt (Chef 20.12.): wer stehen bleibt, an dem hält die Waffe
+				figures[actor].waffe_stoppt("ausweichen", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Ausweichen, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx)

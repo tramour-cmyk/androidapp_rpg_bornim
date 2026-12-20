@@ -4,6 +4,8 @@
 # Waffe, dazu s (Länge der Bewegung); bei Gegnern mit Kit auch die Schlagform (t, winkel, spitze, leib) von Hieb, Hieb2 und Hieb3
 # Zeile ARME <Modell[:Kit]> <JSON>: Arme und Hände des Gegners im Stehen (form_je_art „koerper“ kennt sie nicht), je Seite Oberarm,
 # Unterarm und Hand samt Fingern als Kapsel, die alle gemessenen Augenblicke umschließt
+# Zeile WEHR <Modell> <JSON> (Chef 20.12., Kontakt Objekt gegen Objekt): je Abwehrbewegung des Helden (form_je_art „wehr“) Schild, Waffe und Arme
+# über die Zeit, von WEHR_VOR_S vor bis WEHR_NACH_S nach dem Kontakt, alle WEHR_BILD_S: {kt, bahn [[t, Kapseln …] …]}
 # Eintragen: tools/sim444/schwung_eintragen.py. Aufruf: godot --headless --path godot --fixed-fps 30 -s res://tests/schwung_mess.gd (mit Kaufmodellen)
 extends SceneTree
 
@@ -20,6 +22,9 @@ const BODEN_M := -0.03       # wie hieb_844: die Waffe bleibt über dem Boden
 const ARME := ["upperarm", "lowerarm", "hand"]
 const ARME_BILDER := 8       # Augenblicke im Stehen
 const KOERPER_M := 0.0       # wie hieb_844: und geht nicht durch den eigenen Körper
+const WEHR_VOR_S := 0.5      # Abwehr über die Zeit: so weit vor dem Kontakt (länger als der längste Weg vom Ausholen zum Aufschlag)
+const WEHR_NACH_S := 0.3     # und danach (Halt und Rücklauf des Stopps)
+const WEHR_BILD_S := 1.0 / 30.0
 var gesehen := {}
 
 
@@ -126,8 +131,34 @@ func _figur(o: Variant) -> void:
 		print("HIEB %s %s t %.2f winkel %.1f bilder %d laenge %.2f" % [key, hn, auf, grad, bahn.size(), l])
 	if gegner and not aus.is_empty():
 		_arme(o, key, sk)
+	if not gegner:
+		_wehr(o, key, sk, form)
 	if not aus.is_empty():
 		print("SCHWUNG %s %s" % [key, JSON.stringify(aus)])
+
+
+func _wehr(o: Variant, key: String, sk: Skeleton3D, form: Dictionary) -> void:
+	var aus := {}
+	var inv := Transform3D(Basis(Vector3.UP, o.rotation.y), o.global_position).affine_inverse()
+	for nm: String in (form.get("wehr", {}) as Dictionary):
+		if not o.anim.has_animation(nm):
+			continue
+		var kt := float(form["wehr"][nm]["t"])
+		var l: float = o.anim.get_animation(nm).length
+		o.anim.play(nm, 0.0)
+		var bahn := []
+		var t := maxf(0.0, kt - WEHR_VOR_S)
+		while t <= minf(l, kt + WEHR_NACH_S):
+			o.anim.seek(t, true)
+			sk.force_update_all_bone_transforms()
+			var arme: Array = o.koerper().filter(func(c: Array) -> bool:
+				var n := String(c[3]).to_lower() if c.size() > 3 else ""
+				return n.contains("arm") or n.contains("hand"))
+			bahn.append([snappedf(t, 0.001)] + _lok(o.schild_kapseln() + o.klingen_kapseln() + o.stab_kapseln() + arme, inv))
+			t += WEHR_BILD_S
+		aus[nm] = {"kt": kt, "bahn": bahn}
+	if not aus.is_empty():
+		print("WEHR %s %s" % [key, JSON.stringify(aus)])
 
 
 func _arme(o: Variant, key: String, sk: Skeleton3D) -> void:

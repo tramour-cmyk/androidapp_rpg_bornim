@@ -155,6 +155,7 @@ static func form_schwung(key: String, form: Dictionary) -> Dictionary:
 				neu["schwung"][n] = _schwung_raum(je[n])
 		neu["angriffe"] = an
 		neu["arme"] = w().get("arme_je_art", {}).get(key, [])
+		neu["wehr_bahn"] = w().get("wehr_bahn_je_art", {}).get(key, {})     # Abwehr über die Zeit (Kontakt Objekt gegen Objekt)
 		_form_schwung[k] = neu
 	var erg: Dictionary = _form_schwung[k]
 	_form_schutz.unlock()

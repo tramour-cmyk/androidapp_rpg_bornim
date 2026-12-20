@@ -6776,17 +6776,27 @@ static func _waffen_stopp_regel() -> Dictionary:
 
 ## dieser Angriff kommt in [lands_ms] bei [ziel] an und endet als [anlass] („parade“, „schild“, „treffer“)
 func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
-	_stopp = {}
-	# Kontakt Objekt gegen Objekt (Chef 20.12.): beim Treffer und beim Schild gilt der Stopp der Ebene ([beim Treffer, daneben])
+	_stopp_ende()
+	# Kontakt Objekt gegen Objekt (Chef 20.12.): beim Treffer, beim Schild und beim Ausweichen gilt der Stopp der Ebene ([beim Treffer, daneben])
 	var k: Dictionary = _waffen_stopp_regel().get("kontakt", {})
-	var i := 0 if anlass == "treffer" else (1 if anlass == "schild" else -1)
+	var i := 0 if anlass == "treffer" else (1 if anlass in ["schild", "ausweichen"] else -1)
 	if i >= 0 and not k.is_empty() and anim != null and ebene_stopp.size() > i and float(ebene_stopp[i]) >= 0.0:
-		_stopp = {"regel": k, "ziel": ziel, "phase": "ebene", "t": float(ebene_stopp[i]), "uhr": -lands_ms / 1000.0, "rest": 0.0}
+		_stopp = {"regel": k, "ziel": ziel, "phase": "ebene", "t": float(ebene_stopp[i]), "uhr": -lands_ms / 1000.0, "rest": 0.0,
+				"wehr": String(ebene_wehr[i]) if ebene_wehr.size() > i else "", "wt": float(ebene_stopp[i + 2]) if ebene_stopp.size() > i + 2 else -1.0}
 		return
 	var r: Dictionary = _waffen_stopp_regel().get(anlass, {})
 	if r.is_empty() or anim == null or not _stopp_art() in r["zurueck_s"]:
 		return
 	_stopp = {"regel": r, "ziel": ziel, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position, "nah": INF, "nah_t": 0.0}
+
+
+## Ende des Stopps; ein mit angehaltenes Ziel läuft weiter
+func _stopp_ende() -> void:
+	if bool(_stopp.get("ziel_halt", false)):
+		var z: Variant = _stopp["ziel"]
+		if is_instance_valid(z) and z.anim != null and not z.anim.is_playing():
+			z.anim.play()
+	_stopp = {}
 
 
 func _stopp_art() -> String:
@@ -6798,14 +6808,14 @@ func _stopp_bild(dt: float) -> void:
 	var z: Variant = _stopp["ziel"]
 	_stopp["uhr"] += dt
 	if down or not is_instance_valid(z) or not lunging():
-		_stopp = {}
+		_stopp_ende()
 		return
 	if _stopp["phase"] == "ebene":
 		# Kontakt Objekt gegen Objekt: die Ebene nennt den Augenblick, an dem die Waffe stehen bleibt (ebene.gd kontakt_t)
 		# die Meldung kommt vor dem Hieb: bis er anfängt, wartet der Stopp (höchstens bis_s nach dem Aufschlag)
 		if String(anim.assigned_animation) != schlag_name:
 			if bool(_stopp.get("lief", false)) or float(_stopp["uhr"]) > float(r["bis_s"]):
-				_stopp = {}
+				_stopp_ende()
 		elif anim.current_animation_position + dt * anim.get_playing_speed() < float(_stopp["t"]):     # hält im Bild davor, nicht eins zu spät
 			_stopp["lief"] = true
 		else:
@@ -6813,28 +6823,37 @@ func _stopp_bild(dt: float) -> void:
 			anim.seek(float(_stopp["t"]), true, true)
 			_stopp["phase"] = "halt"
 			_stopp["rest"] = float(r["halt_s"])
+			# Hitstop: spielt das Ziel die Abwehr, die die Ebene ihm nennt, hält es mit an, genau in dem Augenblick, mit dem die Ebene
+			# gerechnet hat (sonst lief sie im Bild bis zu zwei Bilder später, der Schild stand bis 0,2 m daneben)
+			var z2: Variant = _stopp["ziel"]
+			if float(_stopp["wt"]) >= 0.0 and z2.anim != null and String(z2.anim.current_animation) == String(_stopp["wehr"]):
+				z2.anim.seek(float(_stopp["wt"]), true, true)
+				z2.anim.pause()
+				_stopp["ziel_halt"] = true
 			if OS.get_environment("MESS") != "":
-				print("STOPP %s %s Kontakt bei %.3f s, %.3f s zum Aufschlag" % [fighter.id, schlag_name, float(_stopp["t"]), _stopp["uhr"]])
+				print("STOPP %s %s Kontakt bei %.3f s, %.3f s zum Aufschlag, Abwehr %s %s" % [fighter.id, schlag_name, float(_stopp["t"]), _stopp["uhr"], _stopp["wehr"], _stopp.has("ziel_halt")])
 		return
 	if _stopp["phase"] == "suche":
 		if _stopp["uhr"] > float(r["bis_s"]):
-			_stopp = {}
+			_stopp_ende()
 		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name \
 				and (not r.has("gegen") or String(z.anim.current_animation) in r["gegen"]):
 			_stopp_suche(dt, r, z)
 		return
 	if String(anim.assigned_animation) != schlag_name:
-		_stopp = {}     # der Angriff ist zu Ende oder etwas anderes löst ihn ab
+		_stopp_ende()     # der Angriff ist zu Ende oder etwas anderes löst ihn ab
 		return
 	_stopp["rest"] -= dt
 	if _stopp["rest"] > 0.0:
 		return
 	if _stopp["phase"] == "halt":
+		if bool(_stopp.get("ziel_halt", false)) and is_instance_valid(z) and z.anim != null and not z.anim.is_playing():
+			z.anim.play()     # das Ziel läuft weiter, wo es angehalten hat
 		anim.play(schlag_name, -1.0, -float(tempo.get(schlag_name, 1.0)) * float(r["tempo"]))
 		_stopp["phase"] = "zurueck"
 		_stopp["rest"] = float(r["zurueck_s"]) if r["zurueck_s"] is float else float(r["zurueck_s"][_stopp_art()])
 	else:
-		_stopp = {}
+		_stopp_ende()
 		_idle()
 
 
