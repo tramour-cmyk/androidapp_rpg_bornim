@@ -2434,6 +2434,8 @@ func _play_say(e: Dictionary) -> void:
 			# Teil 2: beißt ein Tier einen Helden, ruckt der vom Beißer weg (sturz.json biss_ruck)
 			if target == id and across and figures.has(actor) and figures[id].fighter.monster == null and _ist_biss(actor, target, lunge_ms, fx):
 				figures[id].ruckt_vom_biss(lands, figures[actor].global_position, figures[actor])
+			if target == id and art == "nah":
+				figures[actor].waffe_stoppt("treffer", figures[id], lands)
 			figures[id].hurt(lands, e.hp[id] <= 0, (was - e.hp[id]) * 4 >= mx, art,
 					(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if art != "" else Vector3.INF)     # 2071: das Zittern nie zum Angreifer
 		elif target == id and _missed(e) and _an_deckung(e):
@@ -2449,12 +2451,16 @@ func _play_say(e: Dictionary) -> void:
 			var wd: Array = af.ebene_wehr if af != null else []     # 438a: die Abwehr, deren Schild den Angriff nach der Ebene fängt
 			figures[id].wehr_gegen = af
 			figures[id].abwehr(lands, art, von, true, af != null and af.niedrig(), String(wd[1]) if wd.size() >= 2 else "", af.vorstoss_ab_ms if af != null else -1)
+			if af != null and art == "nah":
+				af.waffe_stoppt("schild", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Abwehr, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across and e.cue != "EVADED" and _pariert_art(actor, id) and figures[id].pariert(lands,
 				(to_global(figures[actor].angriff_von) if figures[actor].angriff_von != Vector3.INF else figures[actor].global_position) if figures.has(actor) else Vector3.INF,
 				figures[actor].schlag_hoehe() if figures.has(actor) else INF):
 			# (10) Parade ohne Schild (Chef 11.12., 10:56; 14.12., 07:23): sagt die Regel „Waffe“, pariert er mit der Waffe (figur.gd pariert)
+			if figures.has(actor):
+				figures[actor].waffe_stoppt("parade", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Parade, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
 		elif target == id and _missed(e) and across:

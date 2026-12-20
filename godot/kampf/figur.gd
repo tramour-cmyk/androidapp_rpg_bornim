@@ -1635,6 +1635,8 @@ func _process(_dt: float) -> void:
 		_stab_griff(anim.current_animation)
 	_shake()
 	_flughub()
+	if not _stopp.is_empty():
+		_stopp_bild(_dt)
 	if not paws.is_empty():
 		_paw_shadow_update()
 	_schritt_sync(_dt)
@@ -6697,6 +6699,124 @@ func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
 	_schnaufen(0.6)
 	var rest: float = anim.get_animation(nm).length - maxf(0.0, -vor_ms / 1000.0)
 	get_tree().create_timer(maxf(0.1, rest - 0.1)).timeout.connect(func() -> void: if String(anim.current_animation) == nm: _idle_wenn_frei())
+
+
+## (10) Waffen-Stopp (Chef 20.12. „Ja, so bauen … als allgemeine Funktion“): trifft die Waffe dieses Angreifers auf Klinge, Schild oder
+## Körper des Ziels, hält sie dort an, steht kurz und läuft zurück; vorher schwang sie weiter durch das Ziel. Ob und wie, sagt allein
+## der Eintrag [anlass] in regeln/waffen_stopp.json. Nur Bild: Vorstoß, Dauer und Aufschlag des Angriffs (tween, busy_ms) laufen weiter
+const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
+static var waffen_stopp_regel: Dictionary = {}
+var _stopp := {}
+
+static func _waffen_stopp_regel() -> Dictionary:
+	if waffen_stopp_regel.is_empty() and FileAccess.file_exists(WAFFEN_STOPP):
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(WAFFEN_STOPP))
+		if j is Dictionary:
+			waffen_stopp_regel = j
+	return waffen_stopp_regel
+
+
+## dieser Angriff kommt in [lands_ms] bei [ziel] an und endet als [anlass] („parade“, „schild“, „treffer“)
+func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
+	_stopp = {}
+	var r: Dictionary = _waffen_stopp_regel().get(anlass, {})
+	if r.is_empty() or anim == null or not _stopp_art() in r["zurueck_s"]:
+		return
+	_stopp = {"regel": r, "ziel": ziel, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position, "nah": INF, "nah_t": 0.0}
+
+
+func _stopp_art() -> String:
+	return "held" if fighter.monster == null else _gob_art()
+
+
+func _stopp_bild(dt: float) -> void:
+	var r: Dictionary = _stopp["regel"]
+	var z: Variant = _stopp["ziel"]
+	_stopp["uhr"] += dt
+	if down or not is_instance_valid(z) or not lunging():
+		_stopp = {}
+		return
+	if _stopp["phase"] == "suche":
+		if _stopp["uhr"] > float(r["bis_s"]):
+			_stopp = {}
+		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name \
+				and (not r.has("gegen") or String(z.anim.current_animation) in r["gegen"]):
+			_stopp_suche(dt, r, z)
+		return
+	if String(anim.assigned_animation) != schlag_name:
+		_stopp = {}     # der Angriff ist zu Ende oder etwas anderes löst ihn ab
+		return
+	_stopp["rest"] -= dt
+	if _stopp["rest"] > 0.0:
+		return
+	if _stopp["phase"] == "halt":
+		anim.play(schlag_name, -1.0, -float(tempo.get(schlag_name, 1.0)) * float(r["tempo"]))
+		_stopp["phase"] = "zurueck"
+		_stopp["rest"] = float(r["zurueck_s"][_stopp_art()])
+	else:
+		_stopp = {}
+		_idle()
+
+
+## berührt die Waffe das Ziel bis zum nächsten Bild oder kommt sie ihm knapp nahe und entfernt sich wieder, bleibt sie genau dort stehen.
+## Der Schlag wird dazu in Schritten voraus gestellt und gemessen (die Spitze legt bei 30 Bildern/s bis 1,8 m je Bild zurück, sie wäre
+## sonst vorbei); Ziel und Vorstoß gehen weiter wie zuletzt
+func _stopp_suche(dt: float, r: Dictionary, z: Variant) -> void:
+	var wogegen: Array = z.klingen_kapseln() if r["an"] == "klinge" else (z.schild_kapseln() if r["an"] == "schild" else z.koerper())
+	var alt: Array = _stopp["alt"] if (_stopp["alt"] as Array).size() == wogegen.size() else wogegen
+	var gang_v: Vector3 = position - (_stopp["ort"] as Vector3)
+	_stopp["alt"] = wogegen
+	_stopp["ort"] = position
+	var t0: float = anim.current_animation_position
+	var lang: float = dt * float(tempo.get(schlag_name, 1.0))
+	var n := int(r["schritte"])
+	var vorher: Array = []
+	for i in n + 1:
+		anim.seek(t0 + lang * i / n, true, true)
+		var waffe := _waffe_kapseln()
+		for j in (n if i > 0 else 0):     # zwischen zwei gemessenen Stellungen geradlinig
+			var g := float(j + 1) / n
+			var f := (i - 1 + g) / n
+			var nah := INF
+			for w in waffe.size():
+				for k in wogegen.size():
+					var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(
+							(vorher[w][0] as Vector3).lerp(waffe[w][0], g) + gang_v * f, (vorher[w][1] as Vector3).lerp(waffe[w][1], g) + gang_v * f,
+							wogegen[k][0] + (wogegen[k][0] - alt[k][0]) * f, wogegen[k][1] + (wogegen[k][1] - alt[k][1]) * f)
+					nah = minf(nah, pq[0].distance_to(pq[1]) - float(waffe[w][2]) - float(wogegen[k][2]))
+			var t := t0 + lang * f
+			var vorbei: bool = nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
+			if nah > float(r["beruehrt_m"]) and not vorbei:
+				_stopp["nah"] = nah
+				_stopp["nah_t"] = t
+				continue
+			anim.play(schlag_name, -1.0, 0.0)
+			anim.seek(float(_stopp["nah_t"]) if vorbei else t, true, true)
+			_stopp["phase"] = "halt"
+			_stopp["rest"] = float(r["halt_s"])
+			if OS.get_environment("MESS") != "":
+				print("STOPP %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"]) if vorbei else nah])
+			return
+		vorher = waffe
+	anim.seek(t0, true, true)
+
+
+## Waffe in der Hand als Strecken [a, b, r]: beim Helden klingen_kapseln und stab_kapseln; die kennen die Waffen der Gegner nicht
+func _waffe_kapseln() -> Array:
+	if fighter.monster == null:
+		return klingen_kapseln() + stab_kapseln()
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	var out: Array = []
+	if sk == null:
+		return out
+	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
+		var was := String(at.get_meta("was", ""))
+		if was == "" or was.contains("shield") or was.contains("bow"):
+			continue
+		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
+			if mm.visible:
+				out.append(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY))
+	return out
 
 
 func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.INF) -> void:
