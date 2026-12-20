@@ -77,6 +77,8 @@
  "skelett_heben_s": 0.3,
  "_held_heben_s": "Chef 19.12., „Ja, so bauen“ (0,3 s wie beim Skelett): so lange hebt der Held mit Einhandwaffe ohne Schild die Klinge aus Kampfstehen in die Abwehr, dann fängt sie den Schlag und federt zurück (P1_Blocked, held_kampf.py heben); Kontakt = Ende des Hebens, steht in kampf-bewegungen.json",
  "held_heben_s": 0.3,
+ "_held_stand_blende_s": "Chef 20.12. (Kampfstehen ohne Schild, P1_IdleCombat): so lange geht der Held mindestens aus dieser Haltung in Hieb, Treffer und Ausweichen über; kürzer springt die Klinge (gemessen bis 59 m/s an der Spitze)",
+ "held_stand_blende_s": 0.15,
  "_held_tief": "Chef 20.12., „Ja, so bauen“: tiefe Fassung P1_BlockedTief (held_kampf.py tief). Trifft die Waffe des Gegners unter unter_m (m über dem Boden, höchster Punkt der gemessenen Schlagform, werte.json form_je_art: Kobold 0,59, Goblin 1,02, Grak 1,95; die Goblins schwingen von unten hinauf, 1,02 ist erst das Ende, durch den Helden geht der Säbel auf Knie- und Hüfthöhe, darum 1,1 statt 0,9), pariert der Held tief; die hohe Klinge reicht nur bis 1,1 m herab. Maße im Raum des Helden (x links, y hoch, z vorn): hand_m Ort der Schwerthand, klinge Richtung vom Griff zur Spitze, klinge_hoch dieselbe Richtung im Kontakt von P1_Blocked (im Spiel gemessen), becken_m Verschiebung des Beckens, heben_s bis die tiefe Haltung steht (dann hält sie bis zum Kontakt), zurueck_s am Ende weich ins Kampfstehen",
  "held_tief": {"unter_m": 1.1, "heben_s": 0.2, "zurueck_s": 0.4, "becken_m": [0.0, -0.12, 0.0], "rumpf_vor_grad": 16, "kopf_zurueck": 0.6, "hand_m": [-0.28, 0.86, 0.46], "ellbogen": [-1.0, 0.1, -0.6], "klinge": [0.25, -0.72, 0.5], "klinge_hoch": [0.70, 0.52, 0.12]}
 }

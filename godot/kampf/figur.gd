@@ -1387,6 +1387,10 @@ func _play(name: String, blend := 0.15) -> void:
 				# neuen Bewegung
 				if _yaw_bild == Engine.get_process_frames():
 					rotation.y = _yaw_vor
+		# Chef 20.12. (Kampfstehen ohne Schild): Hieb, Treffer und Ausweichen beginnen in der Haltung mit Schild; aus der erhobenen Klinge
+		# sprang sie mit der kurzen Blende (0,03–0,08 s). Die Paraden P1_ beginnen schon in der neuen Haltung
+		if anim.current_animation == "P1_IdleCombat" and not name.begins_with("P1_"):
+			blend = maxf(blend, float(_parade_gegner_regel().get("held_stand_blende_s", 0.0)))
 		anim.play(name, blend, float(tempo.get(name, 1.0)))
 
 
@@ -2108,9 +2112,11 @@ func _drehe_vor(dir: Vector3, t: float) -> void:
 		return
 	var k: PackedFloat32Array = _wende_kurve[n]
 	_ruhe_merken()
-	anim.play(n, Leute.WENDE_BLEND)
+	var takt := clampf(anim.get_animation(n).length * blick_dps / absf(rad_to_deg(k[k.size() - 1])), 0.7, 2.0)
+	# Chef 20.12. (Kampfstehen ohne Schild): das Tempo der Drehung kürzt auch die Blende; aus der erhobenen Klinge bleibt sie gleich lang
+	anim.play(n, Leute.WENDE_BLEND * (maxf(takt, 1.0) if anim.current_animation == "P1_IdleCombat" else 1.0))
 	anim.seek(0.0, true)
-	anim.speed_scale = clampf(anim.get_animation(n).length * blick_dps / absf(rad_to_deg(k[k.size() - 1])), 0.7, 2.0)
+	anim.speed_scale = takt
 	for g in PARTEI_GRUND:     # 2199: endet die Wende vor dem nächsten Tun, steht er in der Grundhaltung, nicht ohne Bewegung
 		if anim.has_animation(g):
 			anim.queue(g)
