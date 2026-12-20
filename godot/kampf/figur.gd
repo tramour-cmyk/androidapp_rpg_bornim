@@ -450,7 +450,7 @@ static func eigene_haut(fi) -> bool:
 ## Kandidaten „Pro_…“ aus der UAL Pro), übertragen wie HeldFigur.bewegungen. Fehlen die Dateien (Bau ohne Kaufmodelle) oder
 ## steht ALTHELD=1, bleibt der bisherige Held (held.bin).
 const KAMPF_BEW := "res://daten/kampf-bewegungen.bin"
-const KAMPF_SCHLEIFEN := ["Kampfstehen", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards"]
+const KAMPF_SCHLEIFEN := ["Kampfstehen", "P1_IdleCombat", "Pro_Sword_Idle", "SS_IdleCombat", "SS_WalkForward", "SS_RunForward", "SS_WalkBackwards"]
 ## 406: was held_kampf.py zu den Bewegungen misst (Tempo von Gehen und Rennen, Griff von Schild und Schwert, Aufschlag)
 const KAMPF_INFO := "res://daten/kampf-bewegungen.json"
 ## 438a: Sturz_<lage> und Auf_<lage> des Kaufhelden (sturz_kampf.py), Waffe und Schild schon beim Bau vom Körper freigerechnet
@@ -1395,7 +1395,7 @@ func _play(name: String, blend := 0.15) -> void:
 ## Ruhebewegung der UAL (Idle_Loop, aus ihr Kampfstehen in kampf.py) atmet selbst zweimal in 2,5 s (Schulter 2,1 cm, Kopf 4°; gemessen
 ## 01.11.), beide Helden im Gleichtakt: in den Ruhebewegungen des Kampfs bleibt darum ihr erstes Bild stehen (_ohne_atem), das auch
 ## Anfang und Ende jeder Kampfbewegung ist, und nur die Schicht atmet.
-const ATEM_RUHE := ["Kampfstehen", "Stehen", "SS_IdleCombat"]
+const ATEM_RUHE := ["Kampfstehen", "P1_IdleCombat", "Stehen", "SS_IdleCombat"]
 var atem = null
 
 func _atem_an() -> void:
@@ -1550,6 +1550,14 @@ func _ss() -> bool:
 	return kauf and anim != null and anim.has_animation("SS_IdleCombat") and _schild() != "" and OS.get_environment("OHNE_SS") == ""
 
 
+## Kampfstehen ohne Schild (Chef 20.12.): eine Klinge, die andere Hand leer; in Kampfstehen hielte der linke Arm einen unsichtbaren Schild
+func _einhand_ohne_schild() -> bool:
+	if not kauf or fighter.monster != null or anim == null or not anim.has_animation("P1_IdleCombat") or _schild() != "":
+		return false
+	var l := parade_liste(Vector3.INF)     # dieselbe Wahl nach der Waffe wie bei der Parade: P1_ = eine Hand
+	return not l.is_empty() and String(l[0]).begins_with("P1_")
+
+
 ## 406: Gehen, Rennen, rückwärts gehen mit Schild, wenn der Satz da ist
 func _gang_ss(nm: String) -> String:
 	var g: String = {"Gehen": "SS_WalkForward", "Rennen": "SS_RunForward", "Zurück": "SS_WalkBackwards"}.get(nm, nm)
@@ -1572,6 +1580,9 @@ func _idle() -> void:
 		return
 	if _ss():
 		_play("SS_IdleCombat", 0.2)
+		return
+	if _einhand_ohne_schild():
+		_play("P1_IdleCombat", 0.2)
 		return
 	if kauf and anim and anim.has_animation("Kampfstehen") and not _stab():
 		# 403: die Klinge liegt im Faustloch wie in kampf.py; in Stehen (UAL) zeigte sie waagerecht nach vorn auf Hüfthöhe
@@ -2067,7 +2078,7 @@ func _schritt_sync(dt: float) -> void:
 var wende := ""
 var wende_start := 0.0
 var _wende_kurve = null     # Leute.kauf_wende(anim), einmal je Figur
-const PARTEI_GRUND := ["SS_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle"]
+const PARTEI_GRUND := ["SS_IdleCombat", "P1_IdleCombat", "Kampfstehen", "Stehen", "Pro_Sword_Idle"]
 ## 2179: Grad je Sekunde, mit denen Held und Gefährten zu einer neuen Richtung drehen (Losgehen, Ausholen): bei 30 Bildern/s 12° je Bild
 const PARTEI_DREH_DPS := 360.0
 ## 2179: so schnell dreht die Partei vor dem Losgehen mit der Drehbewegung (Spitze der weichen Wende, drehen_15894: 135°/s)

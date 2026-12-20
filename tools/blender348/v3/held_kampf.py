@@ -239,20 +239,22 @@ else:
 # wer keinen Schild fuehrt, pariert mit der Waffe. Aus den gekauften Protofactor-Saetzen „1 Handed Melee“ (Vorsilbe P1_: Blocked =
 # die Klinge faengt den Schlag, IdleBlock = Abwehr gehalten) und „2 Handed Melee“ (P2_: Parade vorn, links, rechts) wie SS_ oben:
 # zauber385.py, dann aufs Ziel; Kontakt = die schnellste Hand ist angekommen. Ohne Paket nichts.
-PARADE = [('P1_', '1hMelee', '1HANDED', ['Blocked', 'IdleBlock']),
+# P1_IdleCombat (Chef 20.12.: Kampfstehen ohne Schild): Grundhaltung mit einer Klinge ohne Schild; in Kampfstehen haelt der linke Arm
+# einen Schild vor den Bauch (kampf.py WACHE). Steht vorn, weil heben() darin beginnt
+PARADE = [('P1_', '1hMelee', '1HANDED', ['IdleCombat', 'Blocked', 'IdleBlock']),
           ('P2_', '2HandMelee', '2HANDED', ['ParryFront', 'ParryLeft', 'ParryRight', 'Blocked', 'IdleBlock'])]
 # Blocked1hMelee beginnt im Augenblick des Schlags (erstes Bild = IdleBlock, dann sofort Rueckstoss): davor hebt der Held die Klinge
-# aus Kampfstehen in die Abwehr (wie kaufskelett.py parade), Kontakt = Ende des Hebens (Chef 19.12.: „Ja, so bauen“)
+# aus P1_IdleCombat in die Abwehr (wie kaufskelett.py parade), Kontakt = Ende des Hebens (Chef 19.12.: „Ja, so bauen“)
 PARADE_REGEL = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HIER))), 'godot', 'regeln', 'parade_gegner.json')
 HEBEN = {'P1_Blocked': int(round(json.load(open(PARADE_REGEL, encoding='utf-8'))['held_heben_s'] * fps))}
 
 
 def heben(name, n):
-    """n Bilder vor „Neu_<name>“ (mit vor=n geschrieben): von Kampfstehen weich in ihr erstes Bild"""
+    """n Bilder vor „Neu_<name>“ (mit vor=n geschrieben): von P1_IdleCombat weich in ihr erstes Bild"""
     def lage(a, fr):
         akt(ziel, a); bpy.context.scene.frame_set(fr); bpy.context.view_layer.update()
         return {pb.name: (pb.rotation_quaternion.copy(), pb.location.copy()) for pb in ziel.pose.bones}
-    st = bpy.data.actions['Neu_Kampfstehen']; a = bpy.data.actions['Neu_' + name]
+    st = bpy.data.actions['Neu_P1_IdleCombat']; a = bpy.data.actions['Neu_' + name]
     von = lage(st, int(round(st.frame_range[0])))
     f1 = int(round(a.frame_range[0])); nach = lage(a, f1)
     for i in range(n):
@@ -352,7 +354,7 @@ for vs, endung, paket, namen in PARADE:
         src = kaufquelle.finde(KAUF, 'Humanoid@%s%s.fbx' % (n, endung), paket)
         if not src: print('FEHLT PARADE', vs + n); continue
         out = os.path.join(tmp, n + '.glb')
-        env = dict(os.environ, QUELLE=src, ZIEL=pro, NAME=vs + n, OUT=out, BECKEN='bein', BIPED_FLICKEN='1' if vs + n in HEBEN else '')
+        env = dict(os.environ, QUELLE=src, ZIEL=pro, NAME=vs + n, OUT=out, BECKEN='bein', BIPED_FLICKEN='1' if vs + n in HEBEN or n == 'IdleCombat' else '')
         r = subprocess.run([sys.executable, '-I', os.path.join(HIER, 'zauber385.py')], env=env, capture_output=True, text=True)
         if r.returncode or not os.path.exists(out):
             print('FEHLER PARADE (ausgelassen)', vs + n, (r.stdout + r.stderr)[-300:].replace('\n', ' ')); continue
