@@ -609,6 +609,7 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 	var n := int(180.0 / SUCHE_GRAD)
 	var alt_p := f.p
 	var alt_b := f.blick
+	var eng := Vector2.INF     # (10) der nächste Platz, an dem nur ein Schwung durch einen Kumpel ginge
 	for i in n + 1:
 		for sg: float in ([1.0] if i == 0 or i == n else [1.0, -1.0]):
 			var d := d0.rotated(deg_to_rad(SUCHE_GRAD * i * sg))
@@ -628,9 +629,11 @@ func platz_finden(f: Figur, t: Figur, a: Dictionary) -> Vector2:
 			var ok := trifft(f, a, t) and frei_fuer(f, kapsel(f)) and im_rand(kapsel(f))
 			f.p = alt_p
 			f.blick = alt_b
-			if ok:
+			if ok and _schwung_platz(f, t, p):
 				return p
-	return Vector2.INF
+			if ok and eng == Vector2.INF:
+				eng = p
+	return eng
 
 
 ## 2188.4 Teil 2 (Chef 05.12.: Bild nimmt Ebene-Maße): Abstand Mitte zu Mitte, an dem [f] [t] angreift (wie platz_finden aus seiner
@@ -729,7 +732,9 @@ func heranruecken(f: Figur, t: Figur, weg: int) -> int:
 	# (9) 169 B: Held, Gefährten und (Chef 17.12., 22:09 „198, ja.“) Gegner gehen weiter an ihren Platz, solange von hier kein Hieb
 	# den Körper erreicht (_reicht_hier)
 	while rest > 0 and (not trifft(f, a, t) or (bis_platz and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]))
-			or (platz != Vector2.INF and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]) and not _reicht_hier(f, t))):
+			or (platz != Vector2.INF and f.p.distance_to(platz) > 0.5 * float(W()["schritt_m"]) and not _reicht_hier(f, t))
+			# (10) steht er zu eng zum Schwingen, zählt auch ein kleiner Schritt an den freien Platz
+			or (platz != Vector2.INF and f.p.distance_to(platz) > float(W()["vorstoss"]["suche_m"]) and not _schwung_platz(f, t, f.p))):
 		# Schritt 3: steht ein Hindernis oder eine Wand auf der Geraden zum Platz, geht er den kürzesten freien Weg darum herum
 		# (Regelseite 5: „kürzester freier Weg“); auf dem Umweg darf ein Schritt vom Ziel wegführen
 		var zw := _umweg(f, ziel, t)
@@ -797,7 +802,8 @@ func _plaetze(f: Figur, t: Figur, a: Dictionary, ziel: Vector2) -> PackedVector2
 			aus.append(p)
 	f.p = alt_p
 	f.blick = alt_b
-	return aus
+	var frei := PackedVector2Array(Array(aus).filter(func(p: Vector2) -> bool: return _schwung_platz(f, t, p)))
+	return aus if frei.is_empty() else frei
 
 
 ## Osnabrück B: ein Schritt (schritt_m) von [f] weg von [t], Blick bleibt (rückwärts); gewählt wird die erste freie Richtung um
@@ -1035,7 +1041,7 @@ func wehr_am_platz(f: Figur, t: Figur, blick := NAN) -> Dictionary:
 				out["blick"] = b0 + deg_to_rad(g)
 				break
 		wehr_nr[t.id] = nr0 + 1
-	for k: String in ["wehr", "frei", "niedrig", "reicht", "tief"]:
+	for k: String in ["wehr", "frei", "niedrig", "reicht", "tief", "schwung"]:
 		if v.has(k):
 			out[k] = v[k]
 	return out
@@ -1255,6 +1261,8 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 			out["tief"] = tief_alt
 	if not frei_seit.is_empty():
 		out["frei_seit"] = frei_seit
+	if f.form.has("schwung") and not out.is_empty():
+		out["schwung"] = _schwung_wahl(f, t, fb, out, heran)
 	if heran > GLEICH and not out.is_empty():
 		out["heran"] = snappedf(heran, 0.01)
 	return out
@@ -1474,6 +1482,137 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	w = maxf(w, 0.0)
 	var sp := form_bei(a["spitze"], ab + u * w, fb)
 	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild), form_luecke(sp, waffe)]
+
+
+## (10) Schwung (Chef 20.12., 17:11: Hiebe, die keinen Kumpel treffen). Bis dahin prüfte die Ebene andere Figuren nur im Bild des Aufschlags;
+## Ausholen und Durchschwung gingen bis 20 cm durch den Nachbarn. Jetzt kennt sie die ganze Bahn der Waffe (Arena.form_schwung)
+func _schwung_regel(k: String) -> float:
+	return float((W().get("vorstoss", {}).get("schwung", {}) as Dictionary).get(k, 0.0))
+
+
+## Körper von [x] mit Armen (Kapseln in der Ebene), an [p] mit Blick [b]; leer ohne Messung
+static func _leib_bei(x: Figur, p: Vector2, b: float) -> Array:
+	return form_bei((x.form.get("koerper", []) as Array) + (x.form.get("glieder", []) as Array) + (x.form.get("arme", []) as Array), p, b)
+
+
+## kleinste Lücke der Waffe von [f] (an [p], Blick [b]) im ganzen Hieb [hn] zu den Kapseln [wen]; INF ohne gemessenen Schwung. Der Vorstoß
+## [vor] geht bis zum Aufschlag hin und danach bis [rest] zurück, mit denselben Kurven wie das Bild (figur.gd _ebene_angriff)
+static func schwung_luecke(f: Figur, p: Vector2, b: float, hn: String, vor: Vector2, rest: Vector2, wen: Array) -> float:
+	var sw: Dictionary = (f.form.get("schwung", {}) as Dictionary).get(hn, {})
+	if sw.is_empty() or wen.is_empty():
+		return INF
+	var auf := maxf(float(f.form["angriffe"][hn]["t"]), GLEICH)
+	var ende := maxf(float(sw["s"]) - auf, GLEICH)
+	var m := INF
+	for c: Array in wen:
+		var mitte: Vector3 = 0.5 * ((c[0] as Vector3) + (c[1] as Vector3))
+		var halb := 0.5 * (c[0] as Vector3).distance_to(c[1]) + float(c[2])
+		for bild: Array in sw["bahn"]:
+			var t := float(bild[0])
+			var q := p + (vor * sin(0.5 * PI * t / auf) if t < auf else rest + (vor - rest) * (0.5 + 0.5 * cos(PI * minf((t - auf) / ende, 1.0))))
+			for w: Array in form_bei(bild.slice(1), q, b):
+				# wie form_luecke: was schon mit der Hüllkugel weiter weg ist, wird nicht gerechnet
+				if mitte.distance_to(0.5 * ((w[0] as Vector3) + (w[1] as Vector3))) - halb - 0.5 * (w[0] as Vector3).distance_to(w[1]) - float(w[2]) < m:
+					m = minf(m, _strecken_raum(w[0], w[1], c[0], c[1]) - float(w[2]) - float(c[2]))
+	return m
+
+
+## die Hiebe, unter denen das Bild wählt: von denen, die das Ziel erreichen, die ohne Berührung eines anderen; gibt es keinen, der, der am
+## wenigsten in ihn geht. [vs]: Ergebnis von _vorstoss_in, [heran]: so weit tritt er vorher heran
+func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float) -> Array:
+	var tief: Dictionary = vs.get("tief", {})
+	var namen: Array = (vs["niedrig"] as Dictionary)["reicht"] if vs.has("niedrig") else (vs["reicht"] as Array) + tief.keys()
+	if namen.is_empty():
+		namen = (f.form["angriffe"] as Dictionary).keys()
+	var andere := []
+	for x: Figur in figuren:
+		if x != f and x != t and not x.fort:
+			andere += _leib_bei(x, x.p, _bild_blick(x))
+	var u := Vector2.from_angle(fb)
+	var frei := []
+	var best := ""
+	var best_l := -INF
+	for hn: String in namen:
+		if not vs.has(hn):
+			continue
+		var treffer: Vector2 = u * float(vs[hn][0]) + (vs.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO)
+		if tief.has(hn) and not hn in (vs["reicht"] as Array):
+			treffer = u * float(tief[hn][0]) + tief[hn][2]
+		var l := INF
+		for vor: Vector2 in [treffer, u * float(vs[hn][1])]:
+			l = minf(l, schwung_luecke(f, f.p, fb, hn, vor, u * minf(heran, maxf(vor.dot(u), 0.0)), andere))
+		if l >= _schwung_regel("luft_m"):
+			frei.append(hn)
+		if l > best_l or best == "":
+			best_l = l
+			best = hn
+	return frei if not frei.is_empty() else ([best] if best != "" else [])
+
+
+## hat der Gegner [f] an [p] vor [t] Platz zum Schwingen: geht einer seiner Hiebe, die reichen, an allen seiner Seite vorbei, und kommt
+## jeder von ihnen, der schon an seinem Ziel steht, noch an [f] vorbei? Nur Gegner; der Held geht, wohin der Spieler ihn schickt
+func _schwung_platz(f: Figur, t: Figur, p: Vector2) -> bool:
+	if f.seite != "FOES" or not f.form.has("schwung"):
+		return true
+	var ich := _leib_bei(f, p, (t.p - p).angle())
+	var andere := []
+	for x: Figur in figuren:
+		if x == f or x.fort or x.seite != f.seite:
+			continue
+		andere += _leib_bei(x, x.p, _bild_blick(x))
+	if not _schwingt_frei(f, p, t, andere):
+		return false
+	for x: Figur in figuren:
+		if x == f or x.fort or x.seite != f.seite or not x.form.has("schwung"):
+			continue
+		var z := _naechster_feind(x)
+		if z != null and trifft(x, bester(x), z) and not _schwingt_frei(x, x.p, z, ich):
+			return false
+	return true
+
+
+## steht der Gegner [x] vor [ziel] so eng, dass ein Schwung durch einen Kumpel ginge, und gibt es einen freien Platz? (kerbe.gd _heran)
+func eng(x: RefCounted, ziel: RefCounted) -> bool:
+	_faden_schutz.lock()
+	_sync()
+	var f := finde(x.id)
+	var t := finde(ziel.id)
+	var ja := false
+	if f != null and t != null and not bester(f).is_empty() and not _schwung_platz(f, t, f.p):
+		var p := platz_finden(f, t, bester(f))
+		ja = p != Vector2.INF and _schwung_platz(f, t, p)
+	_faden_schutz.unlock()
+	return ja
+
+
+func _schwingt_frei(f: Figur, p: Vector2, t: Figur, wen: Array) -> bool:
+	if wen.is_empty():
+		return true
+	var V: Dictionary = W().get("vorstoss", {})
+	var b := (t.p - p).angle()
+	var u := Vector2.from_angle(b)
+	var ziel := _leib_bei(t, t.p, _bild_blick(t))
+	var soll := -float(V["hieb"]["tief"])
+	var fein := float(V["suche_m"])
+	var reicht := {}     # Hieb -> Vorstoß, mit dem die Spitze am Körper ist (wie _stoss_roh, ohne Abwehr)
+	var sonst := {}      # kommt so keiner an den Körper (hoher Hieb), der Vorstoß, mit dem er ihm am nächsten ist
+	for hn: String in f.form["schwung"]:
+		var w := 0.0
+		var nah_l := INF
+		while w <= float(V["max_m"]):
+			var l := form_luecke(form_bei(f.form["angriffe"][hn]["spitze"], p + u * w, b), ziel)
+			if l < nah_l:
+				nah_l = l
+				sonst[hn] = w
+			if l <= soll + fein:
+				reicht[hn] = w
+				break
+			w += maxf(l - soll, fein)
+	var gilt: Dictionary = sonst if reicht.is_empty() else reicht
+	for hn: String in gilt:
+		if schwung_luecke(f, p, b, hn, u * float(gilt[hn]), Vector2.ZERO, wen) >= _schwung_regel("luft_m"):
+			return true
+	return false
 
 
 ## 438a: Abwehrart je Figur fest vorgegeben (Tests ohne Regelblatt)
@@ -1738,8 +1877,7 @@ func _sync() -> void:
 		var f := neu(x.id, x.side, key, Arena.punkt(mars, x), float(blicke.get(x.id, Arena.start_blick(mars, x))), bau)
 		if x.monster == null and key.ends_with(":longsword") and x.main_weapon() == null:
 			f.angriffe = [W()["angriffsarten"]["Faust"].merged({"name": "Faust"})]
-		if x.monster == null:
-			f.form = _form_fuer(x)
+		f.form = _form_fuer(x) if x.monster == null else Arena.form_figur(x)
 		f.tempo = Arena.tempo(mars, x)
 		if x.monster == null:
 			f.hoehe_ziel = float(W()["hoehe_volk"].get(mars._volk(x), f.hoehe))
@@ -2240,7 +2378,8 @@ func _form_fuer(x: Variant) -> Dictionary:
 		form = form.duplicate()
 		form.erase("kampf")
 		form.erase("abwehr")
-	return form
+		return form
+	return Arena.form_schwung(_modell_key(x), form)
 
 
 ## 2188.4 (C): erreicht [x] [ziel] von seinem Punkt aus, zu ihm gedreht, mit seinem besten Nahangriff (Kerbensystem „nah“)?

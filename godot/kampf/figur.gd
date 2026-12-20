@@ -4422,6 +4422,7 @@ func ebene_spielen(schritte: Array, other: Variant, leap := false, daneben := fa
 			var yb: float = kampfort.ebene_yaw(float(schritte[i]["b"]))
 			# Offenbach 17.12. (198, Darstellung, Sokrates 23:38): der Zweibeiner schlägt seinen Hieb um den gemessenen Winkel gedreht
 			# (<art>-info.json hieb/pranke [2], wie _hieb); die Form der Ebene legt die Spitze so geradeaus vor ihn (mass_2188)
+			_gegner_hieb_waehlen(schritte[i].get("vor", {}) if fighter.monster != null else {})
 			var yh := yb + _hieb_dreh()
 			t += _ebene_wende(yaw, yh, true)
 			yaw = yh
@@ -4669,7 +4670,17 @@ func _hieb_dreh() -> float:
 	if fighter.monster == null or fern_zauber() != "" or not _zweibeiner() or hieb.size() < 3:
 		return 0.0
 	var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
+	if not pr and gegner_hieb != "Hieb":
+		return deg_to_rad(float(Arena.form_figur(fighter)["angriffe"][gegner_hieb]["winkel"]))
 	return deg_to_rad(float((pranke if pr else hieb)[2]))
+
+
+## (10) Chef 20.12., 17:11: der Hieb dieses Angriffs. Die Ebene nennt die, deren ganzer Schwung an allen anderen vorbeigeht (ebene.gd
+## vorstoss „schwung“), das Bild wählt darunter; hält er die Waffe schon zum Hieb oben (ausholen), bleibt es dabei, wenn der frei ist
+var gegner_hieb := "Hieb"
+func _gegner_hieb_waehlen(vor_ebene: Dictionary) -> void:
+	var da: Array = (vor_ebene.get("schwung", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
+	gegner_hieb = "Hieb" if da.is_empty() or (ausgeholt() and "Hieb" in da) else String(da[randi() % da.size()])
 
 
 func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := false, vor_ebene := {}, gier := NAN) -> Array:
@@ -4699,12 +4710,16 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		if reicht.is_empty():
 			var td: Dictionary = {} if daneben else vor_ebene.get("tief", {})
 			reicht = ((vor_ebene.get("reicht", []) as Array) + td.keys()).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
+		# (10) Chef 20.12., 17:11: von denen nur die, deren Schwung an allen anderen vorbeigeht (ebene.gd „schwung“)
+		var frei: Array = (vor_ebene.get("schwung", []) as Array).filter(func(x: Variant) -> bool: return anim != null and anim.has_animation(String(x)))
+		if not frei.is_empty():
+			reicht = frei
 		if not reicht.is_empty() and not nm in reicht:
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
 			var aus: Array = eigene if not eigene.is_empty() else reicht
 			nm = String(aus[randi() % aus.size()])
 		if nm in EINHAND_HIEBE:     # Aufschlag im Bild, mit dem die Ebene rechnet (werte.json form_je_art „t“)
-			var fa: Dictionary = (Arena.form_von(Arena.modell(fighter)).get("angriffe", {}) as Dictionary).get(nm, {})
+			var fa: Dictionary = (Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(nm, {})
 			auf = float(fa.get("t", auf))
 			winkel = deg_to_rad(float(fa.get("winkel", 0.0)))
 		# 175 C (Chef 17.12., 08:15 „beides genau als Abwechslung“): mit dem Stab nur die Stabschläge, der Reihe nach; nennt die Ebene
@@ -4730,8 +4745,10 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		auf = float((zg.get("los_s", {}) as Dictionary).get(nm, -1.0)) / maxf(float(tempo.get(nm, 1.0)), 0.1)
 	elif _zweibeiner() and hieb.size() >= 3:
 		var pr: bool = angesagt != null and String(angesagt.get("id", "")) == "paw" and pranke.size() >= 3 and anim.has_animation("Prankenhieb")
-		nm = "Prankenhieb" if pr else "Hieb"
+		nm = "Prankenhieb" if pr else gegner_hieb
 		var h: Array = pranke if pr else hieb
+		if nm != "Prankenhieb" and nm != "Hieb":
+			h = [0.0, float(Arena.form_figur(fighter)["angriffe"][nm]["t"])]
 		auf = float(h[1]) / maxf(float(tempo.get(nm, 1.0)), 0.1) + HIEB_VERZUG
 	else:
 		nm = "Sprungbiss" if leap and anim and anim.has_animation("Sprungbiss") else "Biss"
@@ -4815,6 +4832,9 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			ausholer.aus_sofort()
 			schlag_kommt = false
 		else:
+			if ausgeholt() and nm_a in ["Hieb2", "Hieb3"]:     # (10) er hielt die Waffe zum Hieb oben, schlägt aber enger zu
+				ausholer.weicht()
+				schlag_kommt = false
 			_play(nm_a, 0.08))
 	if schritte:
 		tween.tween_interval(bl)
@@ -6696,7 +6716,7 @@ func schlag_hoehe() -> float:
 	if fighter.monster == null or schlag_name == "":
 		return INF
 	var h := -INF
-	for c: Array in ((Arena.form_von(Arena.modell(fighter)).get("angriffe", {}) as Dictionary).get(schlag_name, {}) as Dictionary).get("spitze", []):
+	for c: Array in ((Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(schlag_name, {}) as Dictionary).get("spitze", []):
 		h = maxf(h, maxf(float(c[2]), float(c[5])))
 	return h if h > -INF else INF
 

@@ -109,6 +109,14 @@ func aus_sofort() -> void:
 	gewicht = 0.0
 
 
+## (10) im engeren Hieb (Hieb2, Hieb3): die Schicht gibt der Bewegung rasch nach (STOER_S), statt mit einem Ruck auszugehen
+var _rasch := false
+func weicht() -> void:
+	an = false
+	fest = false
+	_rasch = true
+
+
 func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null or hieb == null:
@@ -118,7 +126,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	var ziel: float = (1.0 if cur in UNTER else float(STOER.get(cur, 0.0))) if an else 0.0
 	if an and cur == "":
 		ziel = gewicht     # zwischen zwei Bewegungen (Treffer zu Ende, Stehen noch nicht): bleiben, wie es ist
-	var tau := HOCH_S if ziel > gewicht else (SENK_S if not an else STOER_S)
+	if an:
+		_rasch = false
+	var tau := HOCH_S if ziel > gewicht else (SENK_S if not an and not _rasch else STOER_S)
 	gewicht = lerpf(gewicht, ziel, 1.0 - exp(-dt / tau))
 	if an and not fest:
 		phase = fposmod(phase + dt / PENDEL_S, 1.0)

@@ -125,6 +125,43 @@ static func form_von(key: String) -> Dictionary:
 	return {} if ks.is_empty() else je[ks[0]]
 
 
+## (10) Chef 20.12., 17:11 (Hiebe, die keinen Kumpel treffen): das Modell eines Gegners mit seiner Ausrüstung („Goblin:helm“), wie das Bild
+## sie je Nummer verteilt (arena.kit_je_nr, figur.gd _gob_kit; tests/schwung_2012.gd hält beide gleich); ohne Eintrag nur das Modell
+static func kit_key(f: Mars.Fighter) -> String:
+	var key := modell(f)
+	var kits: Array = w().get("kit_je_nr", {}).get(key, [])
+	return key if f.monster == null or kits.is_empty() else "%s:%s" % [key, kits[(maxi(f.nr, 1) - 1) % kits.size()]]
+
+
+## die Form [form] des Modells [key] mit dem gemessenen Schwung seiner Hiebe (arena.schwung_je_art, tests/schwung_mess.gd): „schwung“ je Hieb
+## {s, bahn}. Hat die Ausrüstung eine eigene Schlagform, gelten ihre Hiebe statt der einen Form der Art. Gemerkt: dasselbe Objekt je Form
+static var _form_schwung := {}
+static func form_schwung(key: String, form: Dictionary) -> Dictionary:
+	var je: Dictionary = w().get("schwung_je_art", {}).get(key, {})
+	if je.is_empty() or form.is_empty():
+		return form
+	var an: Dictionary = (form.get("angriffe", {}) as Dictionary).duplicate()
+	var k := "%s|%s" % [key, ",".join(an.keys())]
+	if not _form_schwung.has(k):
+		var neu := form.duplicate()
+		neu["schwung"] = {}
+		for n: String in je:
+			if (je[n] as Dictionary).has("spitze"):
+				an[n] = (je[n] as Dictionary).duplicate()
+				(an[n] as Dictionary).erase("bahn")
+			if an.has(n):
+				neu["schwung"][n] = {"s": float(je[n]["s"]), "bahn": je[n]["bahn"]}
+		neu["angriffe"] = an
+		neu["arme"] = w().get("arme_je_art", {}).get(key, [])
+		_form_schwung[k] = neu
+	return _form_schwung[k]
+
+
+## die Schlagform einer Figur, wie die Ebene mit ihr rechnet
+static func form_figur(f: Mars.Fighter) -> Dictionary:
+	return form_schwung(kit_key(f), form_von(modell(f)))
+
+
 ## Chef 20.12. („Ja, fang an“): die Form [form] (Modell [key]) für einen Helden oder Gefährten mit oder ohne Schild. Ohne Schild führt er
 ## die gekauften Einhand-Hiebe P1_ statt des selbst gebauten „Hieb“ und der Schwerthiebe des Schildsatzes SS_, mit Schild nie P1_.
 ## Formen ohne P1_ (Stab, Bogen) bleiben, wie sie sind. Gemerkt je Modell: ebene.gd _form_merk erkennt die Form am selben Objekt

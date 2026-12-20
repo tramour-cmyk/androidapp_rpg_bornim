@@ -1776,6 +1776,17 @@ func _heran(g, f, kerbe: int, frei_: int) -> int:
 			kerbe -= _i("schritt")
 		if not _gegner_stueck(g, f):
 			return kerbe
+	# (10) Chef 20.12., 17:11: steht er nah, aber so eng, dass ein Schwung durch einen Kumpel ginge, rückt er an einen Platz, an dem alle
+	# frei schwingen: mit den freien Feldern, die er sonst verfallen ließe, sonst mit höchstens einer Kerbe (eine bleibt fürs Tun)
+	var eine := true
+	while (frei_ > 0 or eine and kerbe > _i("schritt")) and m._ebene_an() and ab(g, f) == NAH and m._ebene().eng(g, f):
+		if frei_ > 0:
+			frei_ -= 1
+		else:
+			kerbe -= _i("schritt")
+			eine = false
+		if not _gegner_stueck(g, f):
+			return kerbe
 	return kerbe
 
 
@@ -1928,8 +1939,13 @@ func gegner_zug() -> void:
 			continue
 		g.gl.lauerte = false
 		var fr := 99 if (hetzt and g.gl.herr == leit) else frei(String(g.gl.tempo))
+		var stand := Arena.punkt(m, g)
 		kerbe = _heran(g, f, kerbe, fr)
 		if not g.standing() or ab(g, f) > NAH:
+			continue
+		# (10) Chef 20.12., 17:11: unterwegs zu seinem freien Platz schlägt er nicht durch den Kumpel; höchstens einen Zug lang
+		g.gl.unterwegs = not bool(g.gl.get("unterwegs", false)) and m._ebene_an() and not Arena.punkt(m, g).is_equal_approx(stand) and m._ebene().eng(g, f)
+		if g.gl.unterwegs:
 			continue
 		if not bool(g.gl.gs_im_weg) or bool(g.gl.get("gs_nachholen", false)):     # 2152: wer schon nah stand, bekommt den Gegenschlag vor dem Schlag
 			_gegenschlag(f, g)     # die Antwort löst keine Antwort aus
