@@ -4802,6 +4802,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		if (not daneben or nm in (vor_ebene.get("seit_immer", []) as Array)) and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
 			var s3: Vector3 = kampfort.ebene_welt(sv[nm]) - kampfort.ebene_welt(Vector2.ZERO)
 			vor += Vector3(s3.x, 0.0, s3.z)
+	_stoss_ziel = von + vor if von != Vector3.INF and vor.length() > 0.02 else Vector3.INF
 	var nm_a := nm
 	# Tiere gehen den Vorstoß mit Schritten hin und zurück (wolf_mess_438: der Rumpf gleitet nicht im Biss)
 	var schritte := fighter.monster != null and not _zweibeiner() and vor.length() > 0.02 and von != Vector3.INF
@@ -5891,6 +5892,10 @@ func schild_kapseln() -> Array:
 ## [lands_ms] ankommt. Nur der linke Oberarm dreht, um die Schulter, höchstens max_grad; Zahlen in regeln/waffen_stopp.json
 ## „schild_fuehren“. Nur Bild
 var _fuehr := {}
+## die laufende Abwehr und die Stelle (s), an der sie anhält und steht; leer, wenn sie durchläuft (_schild_voraus)
+var _abwehr_halt := []
+## Ende des Vorstoßes im laufenden Schlag (Welt); Vector3.INF ohne Vorstoß. Der Schild des Ziels misst damit voraus (_fuehr_bild)
+var _stoss_ziel := Vector3.INF
 func schild_fuehren(von: Variant, lands_ms: int) -> void:
 	var r: Dictionary = _waffen_stopp_regel().get("schild_fuehren", {})
 	if r.is_empty() or schild_faust == null or not schild_faust.active:
@@ -5904,10 +5909,63 @@ func _waffe_voraus(s: float) -> Array:
 		return []
 	if String(_stopp.get("phase", "suche")) != "suche":
 		return _waffe_kapseln()
-	var t0: float = anim.current_animation_position
-	anim.seek(minf(t0 + maxf(s, 0.0) * float(tempo.get(schlag_name, 1.0)), anim.get_animation(schlag_name).length), true, true)
+	var alt := _pose_rein(schlag_name, anim.current_animation_position + maxf(s, 0.0) * float(tempo.get(schlag_name, 1.0)))
 	var out := _waffe_kapseln()
-	anim.seek(t0, true, true)
+	_pose_zurueck(alt)
+	return out
+
+
+## Chef 21.12., 18:50 („Ja, beheben“; gemessen: bei schnellen Hieben blenden Schlag und Abwehr beim Vorausmessen noch aus der vorigen
+## Haltung über, anim.seek liefert die gemischte Haltung: Schild voraus z -6,74, im Bild -7,22 bei gleicher Stelle der Bewegung): stellt
+## das Skelett in die reine Haltung der Bewegung [name] bei [t] und gibt die Haltung von vorher zurück (für _pose_zurueck). Nur zum
+## Messen im selben Bild; die laufende Überblendung bleibt unberührt
+func _pose_rein(name: String, t: float) -> Array:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	var a: Animation = anim.get_animation(name) if anim != null and anim.has_animation(name) else null
+	if sk == null or a == null:
+		return []
+	var alt := [sk]
+	for b in sk.get_bone_count():
+		alt.append([sk.get_bone_pose_position(b), sk.get_bone_pose_rotation(b), sk.get_bone_pose_scale(b)])
+	t = clampf(t, 0.0, a.length)
+	for tr in a.get_track_count():
+		var b := sk.find_bone(a.track_get_path(tr).get_concatenated_subnames())
+		if b < 0:
+			continue
+		match a.track_get_type(tr):
+			Animation.TYPE_POSITION_3D:
+				sk.set_bone_pose_position(b, a.position_track_interpolate(tr, t))
+			Animation.TYPE_ROTATION_3D:
+				sk.set_bone_pose_rotation(b, a.rotation_track_interpolate(tr, t))
+			Animation.TYPE_SCALE_3D:
+				sk.set_bone_pose_scale(b, a.scale_track_interpolate(tr, t))
+	return alt
+
+
+func _pose_zurueck(alt: Array) -> void:
+	if alt.is_empty():
+		return
+	var sk: Skeleton3D = alt[0]
+	for b in sk.get_bone_count():
+		sk.set_bone_pose_position(b, alt[b + 1][0])
+		sk.set_bone_pose_rotation(b, alt[b + 1][1])
+		sk.set_bone_pose_scale(b, alt[b + 1][2])
+
+
+## der eigene Schild ohne Führen in [s] Sekunden, wenn die laufende Bewegung weitergeht
+func _schild_voraus(s: float) -> Array:
+	var rad := float(schild_faust.fuehr_rad)
+	schild_faust.fuehr_rad = 0.0
+	var alt := []
+	if anim != null and anim.is_playing() and s > 0.0:
+		var nm := String(anim.assigned_animation)
+		var t: float = anim.current_animation_position + s * anim.get_playing_speed()
+		if _abwehr_halt.size() == 2 and String(_abwehr_halt[0]) == nm:     # die Abwehr hält am Kontakt an und steht
+			t = minf(t, float(_abwehr_halt[1]))
+		alt = _pose_rein(nm, t)
+	var out := schild_kapseln()
+	_pose_zurueck(alt)
+	schild_faust.fuehr_rad = rad
 	return out
 
 
@@ -5937,22 +5995,64 @@ func _fuehr_bild(dt: float) -> void:
 		if uhr < -float(r["vor_s"]) - float(r["ein_s"]):
 			return
 		var n := int(r["schritte"])
+		var leib := _koerper_ohne_arme()
+		var vorher := INF     # kleinste Lücke zu Schild und Körper im Schritt davor
+		# Waffe, Schild und Lücke dort, wo die Waffe im Bild anhält (waffe_stoppt: berührt Schild oder Körper, oder knapp vorbei). Was
+		# die Bewegung danach zeigt, kommt nie (gemessen 21.12.: die Vorhersage zielte auf die Stelle hinter dem Helden, der Schild
+		# ging von der Waffe weg). voraus_knapp_m: so nah gilt im Raster der Schritte als angehalten
+		var halt_w := []
+		var halt_s := []
 		var nah := INF
 		for i in n + 1:
 			var s := -uhr * i / n
-			var voraus: Array = _stopp_zwischen([], von._waffe_voraus(s), 1.0, gang * s)
+			# kennt der Angreifer das Ende seines Vorstoßes, gilt der Weg dorthin (Gemini 21.12., 18:48: die Geschwindigkeit von jetzt
+			# hochgerechnet schießt bis 1 m über das Ziel, der Vorstoß bremst als Sinus ab)
+			var weg: Vector3 = gang * s
+			if von._stoss_ziel != Vector3.INF:
+				weg = (von._stoss_ziel - von.position) * sin(0.5 * PI * i / n)
+			var voraus: Array = _stopp_zwischen([], von._waffe_voraus(s), 1.0, weg)
 			if voraus.is_empty():
 				return     # er schlägt noch nicht
-			var l := _stopp_luecke(voraus, schild, schild.size())
-			if l < nah:
-				nah = l
-				var mitte0: Vector3 = 0.5 * (schild[0][0] + schild[0][1])
-				var eng := INF
-				for c: Array in voraus:
-					var q := Geometry3D.get_closest_point_to_segment(mitte0, c[0], c[1])
-					if q.distance_to(mitte0) < eng:
-						eng = q.distance_to(mitte0)
-						_fuehr["ziel"] = q
+			var dann := _schild_voraus(s)     # auch der eigene Schild, wo er dann steht
+			if dann.is_empty():
+				dann = schild
+			var l := _stopp_luecke(voraus, dann, dann.size())
+			var beide := minf(l, _stopp_luecke(voraus, leib, 0))
+			if i > 0 and beide > vorher and vorher <= float(r["voraus_knapp_m"]):
+				break
+			vorher = beide
+			halt_w = voraus
+			halt_s = dann
+			nah = l
+			if beide <= 0.0:
+				break
+		# Der Arm dreht höchstens max_grad. Die Schildmitte auf den nächsten Punkt der Waffe zu richten, bringt den Schild nicht immer
+		# am nächsten (gemessen 21.12.: Stich neben den Schild 30 statt 6 cm). Darum unter Punkten längs der Waffe (punkte) und
+		# Drehungen rund um den Arm (richtungen, ganz und halb so weit) die, mit der der gedrehte Schild ihr am nächsten kommt
+		var s0: Vector3 = sk.global_transform * sk.get_bone_global_pose(ob).origin
+		var m0: Vector3 = 0.5 * (halt_s[0][0] + halt_s[0][1])
+		var arm := (m0 - s0).normalized()
+		var quer := arm.cross(Vector3.UP if absf(arm.dot(Vector3.UP)) < 0.9 else Vector3.RIGHT).normalized()
+		var ziele := []
+		for c: Array in halt_w:
+			for k in int(r["punkte"]) + 1:
+				ziele.append((c[0] as Vector3).lerp(c[1], float(k) / int(r["punkte"])))
+		for k in int(r["richtungen"]):
+			for teil: float in [1.0, 0.5]:
+				ziele.append(s0 + (m0 - s0).rotated(quer.rotated(arm, TAU * k / int(r["richtungen"])), teil * deg_to_rad(float(r["max_grad"]))))
+		var best := INF
+		_fuehr["ziel"] = m0
+		for q: Vector3 in ziele:
+			var ax := (m0 - s0).cross(q - s0)
+			if ax.length() < 0.000001:
+				continue
+			ax = ax.normalized()
+			var wi := minf((m0 - s0).angle_to(q - s0), deg_to_rad(float(r["max_grad"])))
+			var gedreht := halt_s.map(func(x: Array) -> Array: return [s0 + ((x[0] as Vector3) - s0).rotated(ax, wi), s0 + ((x[1] as Vector3) - s0).rotated(ax, wi), x[2]])
+			var g := _stopp_luecke(halt_w, gedreht, gedreht.size())
+			if g < best:
+				best = g
+				_fuehr["ziel"] = q
 		_fuehr["ab"] = uhr
 		_fuehr["noetig"] = nah > float(r["nah_genug_m"])     # trifft die Waffe den Schild ohnehin, bleibt der Arm, wie er ist
 		if OS.get_environment("MESS") != "":
@@ -6685,6 +6785,7 @@ func abwehr(lands_ms: int, art: String, von := Vector3.INF, gelungen := false, t
 	if not partei_wende:
 		_face_sanft()
 	_play(nm, 0.12)
+	_abwehr_halt = [nm, k] if halte_ms > 0 else []
 	if vor_ms < 0:     # zu spät angesagt: so weit vorgespult, dass der Schild beim Aufschlag steht
 		anim.seek(minf(-vor_ms / 1000.0, k), true)
 	_schnaufen(0.6)
