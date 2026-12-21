@@ -2466,10 +2466,10 @@ func _play_say(e: Dictionary) -> void:
 		elif target == id and _missed(e) and across:
 			# 438 (Prüfer Film r2: Klinge durch Wolf 2 ohne Treffer): wer ausweicht, ist schon weg, wenn der Hieb ankommt
 			figures[id].dodge(maxi(0, lands - AUSWEICH_VOR_MS) if lunge_ms > 0 and fx == null else lands)
-			if figures.has(actor) and art == "nah":     # Kontakt Objekt gegen Objekt (Chef 20.12.): wer stehen bleibt, an dem hält die Waffe
-				figures[actor].waffe_stoppt("ausweichen", figures[id], lands)
 			if OS.get_environment("SCHAU_FEHL") != "":
 				print("FEHLWURF %s -> %s: Ausweichen, Bild %d + %d ms" % [actor, id, Engine.get_frames_drawn(), lands])
+		elif target == id and across and art == "nah" and bool(e.get("ruestung", false)):     # die Rüstung fängt alles ab: getroffen ohne Schaden, die Waffe hält am Körper
+			figures[actor].waffe_stoppt("ruestung", figures[id], lands)
 	_fx_szene2(e, actor, target, by, tg, across, lands, lunge_ms, fx)
 	# 249 (wie im alten MARS, SkirmishScreen.kt): beim Aufschlag rückt ein kritischer oder tödlicher Schlag die Szene heran
 	# und ruckt sie in Schlagrichtung; ein Hieb, Biss oder Schuss, der trifft, lässt Blut spritzen, weg vom Schlagenden

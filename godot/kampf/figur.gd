@@ -4784,7 +4784,6 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 	# Ziel genau sie spielen. Ohne Angabe leer, dann wählt das Ziel wie bisher
 	var ww: Dictionary = vor_ebene.get("wehr", {})
 	ebene_wehr = ww.get(nm, ww.get("*", []))
-	ebene_stopp = (vor_ebene.get("stopp", {}) as Dictionary).get(nm, [])
 	schlag_name = nm
 	# beim Fehlschlag gilt der Ausgang der Regel (Meldung „fehl“); „daneben“ gibt es nicht (Chef 13.12., 12:20, DESIGN-KAMPF F10)
 	if daneben and fehl_art != "":
@@ -6758,13 +6757,12 @@ func _parade_spielen(nm: String, vor_ms: int, k: float) -> void:
 	get_tree().create_timer(maxf(0.1, rest - 0.1)).timeout.connect(func() -> void: if String(anim.current_animation) == nm: _idle_wenn_frei())
 
 
-## (10) Waffen-Stopp (Chef 20.12. „Ja, so bauen … als allgemeine Funktion“): trifft die Waffe dieses Angreifers auf Klinge, Schild oder
-## Körper des Ziels, hält sie dort an, steht kurz und läuft zurück; vorher schwang sie weiter durch das Ziel. Ob und wie, sagt allein
-## der Eintrag [anlass] in regeln/waffen_stopp.json. Nur Bild: Vorstoß, Dauer und Aufschlag des Angriffs (tween, busy_ms) laufen weiter
+## (10) Waffen-Stopp: die Ebene entscheidet den Ausgang (Treffer, Schild, Parade), das Bild hält die Waffe dort an, wo sie das Objekt
+## sichtbar berührt, steht kurz und läuft zurück. Ein Weg für alle Waffen und Ziele, Zahlen in regeln/waffen_stopp.json „kontakt“.
+## Nur Bild: Vorstoß, Dauer und Aufschlag des Angriffs (tween, busy_ms) laufen weiter
 const WAFFEN_STOPP := "res://regeln/waffen_stopp.json"
 static var waffen_stopp_regel: Dictionary = {}
 var _stopp := {}
-var ebene_stopp: Array = []     # Kontakt Objekt gegen Objekt: [beim Treffer, daneben] Zeit im Hieb, an der die Waffe stehen bleibt (ebene.gd)
 
 static func _waffen_stopp_regel() -> Dictionary:
 	if waffen_stopp_regel.is_empty() and FileAccess.file_exists(WAFFEN_STOPP):
@@ -6774,30 +6772,66 @@ static func _waffen_stopp_regel() -> Dictionary:
 	return waffen_stopp_regel
 
 
-## dieser Angriff kommt in [lands_ms] bei [ziel] an und endet als [anlass] („parade“, „schild“, „treffer“)
+## dieser Angriff kommt in [lands_ms] bei [ziel] an und endet als [anlass] („treffer“, „schild“, „parade“)
 func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 	_stopp_ende()
-	# Kontakt Objekt gegen Objekt (Chef 20.12.): beim Treffer, beim Schild und beim Ausweichen gilt der Stopp der Ebene ([beim Treffer, daneben])
-	var k: Dictionary = _waffen_stopp_regel().get("kontakt", {})
-	var i := 0 if anlass == "treffer" else (1 if anlass in ["schild", "ausweichen"] else -1)
-	if i >= 0 and not k.is_empty() and anim != null and ebene_stopp.size() > i and float(ebene_stopp[i]) >= 0.0:
-		_stopp = {"regel": k, "ziel": ziel, "phase": "ebene", "t": float(ebene_stopp[i]), "uhr": -lands_ms / 1000.0, "rest": 0.0,
-				"wehr": String(ebene_wehr[i]) if ebene_wehr.size() > i else "", "wt": float(ebene_stopp[i + 2]) if ebene_stopp.size() > i + 2 else -1.0}
+	var r: Dictionary = _waffen_stopp_regel().get("kontakt", {})
+	if r.is_empty() or anim == null:
 		return
-	var r: Dictionary = _waffen_stopp_regel().get(anlass, {})
-	if r.is_empty() or anim == null or not _stopp_art() in r["zurueck_s"]:
-		return
-	_stopp = {"regel": r, "ziel": ziel, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position, "nah": INF, "nah_t": 0.0}
+	_stopp = {"regel": r, "ziel": ziel, "anlass": anlass, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position,
+			"nah": INF, "nah_t": 0.0, "ziel_halt": ""}
 
 
-## ein mit angehaltenes Ziel läuft weiter, wo es angehalten hat, nur wenn es noch steht und noch die Abwehr spielt (G3 Gemini 20.12.)
-func _ziel_weiter() -> void:
-	if not bool(_stopp.get("ziel_halt", false)):
-		return
-	_stopp["ziel_halt"] = false
+## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe
+func _stopp_objekte() -> Array:
 	var z: Variant = _stopp["ziel"]
-	if is_instance_valid(z) and not z.down and z.anim != null and not z.anim.is_playing() \
-			and String(z.anim.assigned_animation) == String(_stopp.get("wehr", "")):
+	var vorn: Array = z.schild_kapseln() if _stopp["anlass"] == "schild" else []
+	var n := vorn.size()
+	if _stopp["anlass"] == "parade":
+		vorn = z._waffe_kapseln()
+	return [vorn + z.koerper(), n]
+
+
+## kleinster Abstand (m) der Waffe zu [wogegen]; geht sie durch die Scheibe des Schilds (die ersten zwei Kapseln sind ihr Kreuz), -INF
+static func _stopp_luecke(waffe: Array, wogegen: Array, schild_n: int) -> float:
+	var nah := INF
+	for w: Array in waffe:
+		if schild_n >= 2:
+			var mitte: Vector3 = 0.5 * (wogegen[0][0] + wogegen[0][1])
+			var quer: Vector3 = (wogegen[0][1] - wogegen[0][0]).cross(wogegen[1][1] - wogegen[1][0])
+			var q: Variant = Plane(quer.normalized(), mitte).intersects_segment(w[0], w[1]) if quer.length() > 0.0001 else null
+			if q != null and (q as Vector3).distance_to(mitte) <= 0.5 * (wogegen[0][0] as Vector3).distance_to(wogegen[0][1]):
+				return -INF
+		for k: Array in wogegen:
+			var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(w[0], w[1], k[0], k[1])
+			nah = minf(nah, pq[0].distance_to(pq[1]) - float(w[2]) - float(k[2]))
+	return nah
+
+
+## Kapseln [a] auf dem Weg nach [b] beim Anteil [g], um [v] verschoben
+static func _stopp_zwischen(a: Array, b: Array, g: float, v := Vector3.ZERO) -> Array:
+	var out := []
+	for i in b.size():
+		out.append([(a[i][0] as Vector3).lerp(b[i][0], g) + v, (a[i][1] as Vector3).lerp(b[i][1], g) + v, b[i][2]])
+	return out
+
+
+## das Ziel steht mit, solange die Waffe an ihm hält (sonst bewegt es sich in sie hinein: Grak 21.12., 4 auf 9 cm)
+func _ziel_halt() -> void:
+	var z: Variant = _stopp["ziel"]
+	if not z.down and z.anim != null and z.anim.is_playing():
+		_stopp["ziel_halt"] = String(z.anim.current_animation)
+		z.anim.pause()
+
+
+## ein mit angehaltenes Ziel läuft weiter, wo es angehalten hat, nur wenn es noch steht und noch dieselbe Bewegung hat
+func _ziel_weiter() -> void:
+	var nm := String(_stopp.get("ziel_halt", ""))
+	if nm == "":
+		return
+	_stopp["ziel_halt"] = ""
+	var z: Variant = _stopp["ziel"]
+	if is_instance_valid(z) and not z.down and z.anim != null and not z.anim.is_playing() and String(z.anim.assigned_animation) == nm:
 		z.anim.play()
 
 
@@ -6807,104 +6841,100 @@ func _stopp_ende() -> void:
 	_stopp = {}
 
 
-func _stopp_art() -> String:
-	return "held" if fighter.monster == null else _gob_art()
-
-
 func _stopp_bild(dt: float) -> void:
 	var r: Dictionary = _stopp["regel"]
-	var z: Variant = _stopp["ziel"]
 	_stopp["uhr"] += dt
-	if down or not is_instance_valid(z) or not lunging():
+	if down or not is_instance_valid(_stopp["ziel"]) or not lunging():
 		_stopp_ende()
-		return
-	if _stopp["phase"] == "ebene":
-		# Kontakt Objekt gegen Objekt: die Ebene nennt den Augenblick, an dem die Waffe stehen bleibt (ebene.gd kontakt_t)
-		# die Meldung kommt vor dem Hieb: bis er anfängt, wartet der Stopp (höchstens bis_s nach dem Aufschlag)
-		if String(anim.assigned_animation) != schlag_name:
-			if bool(_stopp.get("lief", false)) or float(_stopp["uhr"]) > float(r["bis_s"]):
-				_stopp_ende()
-		elif anim.current_animation_position + dt * anim.get_playing_speed() < float(_stopp["t"]):     # hält im Bild davor, nicht eins zu spät
-			_stopp["lief"] = true
-		else:
-			anim.play(schlag_name, -1.0, 0.0)
-			anim.seek(float(_stopp["t"]), true, true)
-			_stopp["phase"] = "halt"
-			_stopp["rest"] = float(r["halt_s"])
-			# Hitstop: spielt das Ziel die Abwehr, die die Ebene ihm nennt, hält es mit an, genau in dem Augenblick, mit dem die Ebene
-			# gerechnet hat (sonst lief sie im Bild bis zu zwei Bilder später, der Schild stand bis 0,2 m daneben)
-			var z2: Variant = _stopp["ziel"]
-			if float(_stopp["wt"]) >= 0.0 and z2.anim != null and String(z2.anim.current_animation) == String(_stopp["wehr"]):
-				z2.anim.seek(float(_stopp["wt"]), true, true)
-				z2.anim.pause()
-				_stopp["ziel_halt"] = true
-			if OS.get_environment("MESS") != "":
-				print("STOPP %s %s Kontakt bei %.3f s, %.3f s zum Aufschlag, Abwehr %s %s" % [fighter.id, schlag_name, float(_stopp["t"]), _stopp["uhr"], _stopp["wehr"], _stopp.has("ziel_halt")])
 		return
 	if _stopp["phase"] == "suche":
 		if _stopp["uhr"] > float(r["bis_s"]):
 			_stopp_ende()
-		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name \
-				and (not r.has("gegen") or String(z.anim.current_animation) in r["gegen"]):
-			_stopp_suche(dt, r, z)
+		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name:
+			_stopp_suche(dt, r)
 		return
 	if String(anim.assigned_animation) != schlag_name:
 		_stopp_ende()     # der Angriff ist zu Ende oder etwas anderes löst ihn ab
 		return
 	_stopp["rest"] -= dt
+	# gehalten wird mindestens bis zum Aufschlag: erst dann zuckt das Ziel
+	if _stopp["phase"] == "halt" and (_stopp["rest"] > 0.0 or _stopp["uhr"] < 0.0):
+		_ziel_halt()
+		_stopp_frei(r)
+		return
 	if _stopp["rest"] > 0.0:
 		return
 	if _stopp["phase"] == "halt":
 		_ziel_weiter()
 		anim.play(schlag_name, -1.0, -float(tempo.get(schlag_name, 1.0)) * float(r["tempo"]))
 		_stopp["phase"] = "zurueck"
-		_stopp["rest"] = float(r["zurueck_s"]) if r["zurueck_s"] is float or r["zurueck_s"] is int else float(r["zurueck_s"][_stopp_art()])
+		_stopp["rest"] = float(r["zurueck_s"])
 	else:
 		_stopp_ende()
 		_idle()
 
 
-## berührt die Waffe das Ziel bis zum nächsten Bild oder kommt sie ihm knapp nahe und entfernt sich wieder, bleibt sie genau dort stehen.
-## Der Schlag wird dazu in Schritten voraus gestellt und gemessen (die Spitze legt bei 30 Bildern/s bis 1,8 m je Bild zurück, sie wäre
-## sonst vorbei); Ziel und Vorstoß gehen weiter wie zuletzt
-func _stopp_suche(dt: float, r: Dictionary, z: Variant) -> void:
-	var wogegen: Array = z.klingen_kapseln() if r["an"] == "klinge" else z.koerper()
+## berührt die Waffe das Objekt bis zum nächsten Bild oder kommt sie ihm knapp nahe und entfernt sich wieder, bleibt sie genau davor
+## stehen. Der Schlag wird dazu in Schritten voraus gestellt und gemessen (Graks Axt legt bis 1 m je Bild zurück, sie wäre sonst
+## vorbei); Ziel und Vorstoß gehen weiter wie zuletzt
+func _stopp_suche(dt: float, r: Dictionary) -> void:
+	var ob := _stopp_objekte()
+	var wogegen: Array = ob[0]
 	var alt: Array = _stopp["alt"] if (_stopp["alt"] as Array).size() == wogegen.size() else wogegen
 	var gang_v: Vector3 = position - (_stopp["ort"] as Vector3)
 	_stopp["alt"] = wogegen
 	_stopp["ort"] = position
 	var t0: float = anim.current_animation_position
+	var ende: float = anim.get_animation(schlag_name).length
 	var lang: float = dt * float(tempo.get(schlag_name, 1.0))
 	var n := int(r["schritte"])
 	var vorher: Array = []
+	var frei_t := t0
 	for i in n + 1:
-		anim.seek(t0 + lang * i / n, true, true)
+		anim.seek(minf(t0 + lang * i / n, ende), true, true)
 		var waffe := _waffe_kapseln()
 		for j in (n if i > 0 else 0):     # zwischen zwei gemessenen Stellungen geradlinig
 			var g := float(j + 1) / n
 			var f := (i - 1 + g) / n
-			var nah := INF
-			for w in waffe.size():
-				for k in wogegen.size():
-					var pq: PackedVector3Array = Geometry3D.get_closest_points_between_segments(
-							(vorher[w][0] as Vector3).lerp(waffe[w][0], g) + gang_v * f, (vorher[w][1] as Vector3).lerp(waffe[w][1], g) + gang_v * f,
-							wogegen[k][0] + (wogegen[k][0] - alt[k][0]) * f, wogegen[k][1] + (wogegen[k][1] - alt[k][1]) * f)
-					nah = minf(nah, pq[0].distance_to(pq[1]) - float(waffe[w][2]) - float(wogegen[k][2]))
-			var t := t0 + lang * f
+			var nah := _stopp_luecke(_stopp_zwischen(vorher, waffe, g, gang_v * f), _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f), ob[1])
+			var t := minf(t0 + lang * f, ende)
 			var vorbei: bool = nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
 			if nah > float(r["beruehrt_m"]) and not vorbei:
 				_stopp["nah"] = nah
 				_stopp["nah_t"] = t
+				frei_t = t
 				continue
 			anim.play(schlag_name, -1.0, 0.0)
-			anim.seek(float(_stopp["nah_t"]) if vorbei else t, true, true)
+			anim.seek(float(_stopp["nah_t"]) if vorbei else frei_t, true, true)
 			_stopp["phase"] = "halt"
 			_stopp["rest"] = float(r["halt_s"])
+			_ziel_halt()
 			if OS.get_environment("MESS") != "":
-				print("STOPP %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"]) if vorbei else nah])
+				print("STOPP %s %s %s bei %.3f s, %.3f s zum Aufschlag, Abstand %.3f" % [fighter.id, schlag_name, _stopp["anlass"], anim.current_animation_position, _stopp["uhr"], float(_stopp["nah"])])
 			return
 		vorher = waffe
 	anim.seek(t0, true, true)
+
+
+## wo [jetzt] im nächsten Bild steht, wenn es weitergeht wie seit [alt]
+static func _stopp_weiter(alt: Array, jetzt: Array) -> Array:
+	var out := []
+	for i in jetzt.size():
+		out.append([2.0 * jetzt[i][0] - alt[i][0], 2.0 * jetzt[i][1] - alt[i][1], jetzt[i][2]])
+	return out
+
+
+## im Halt: schiebt der Vorstoß oder das Ziel die Waffe hinein, geht der Schlag so weit zurück, bis sie wieder davor steht
+func _stopp_frei(r: Dictionary) -> void:
+	var ob := _stopp_objekte()
+	var t0: float = anim.current_animation_position
+	var t := t0
+	while _stopp_luecke(_waffe_kapseln(), ob[0], ob[1]) < float(r["beruehrt_m"]):
+		t -= float(r["frei_schritt_s"])
+		if t < 0.0 or t0 - t > float(r["frei_s"]):
+			anim.seek(t0, true, true)
+			return
+		anim.seek(t, true, true)
 
 
 ## Waffe in der Hand als Strecken [a, b, r]: beim Helden klingen_kapseln und stab_kapseln; die kennen die Waffen der Gegner nicht
