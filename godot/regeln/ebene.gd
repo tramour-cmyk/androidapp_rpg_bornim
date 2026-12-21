@@ -1205,6 +1205,9 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				if float(e5[1]) <= -float(R["tief"]) + fein + GLEICH:
 					erg = e5
 			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
+			# fängt der Schild nach der Regel und passt keine Abwehr genau, nennt die Ebene trotzdem eine (die erste der Reihe)
+			if name == "" and daneben and art_ab == "Schild" and not namen.is_empty():
+				name = namen[ab % namen.size()]
 			gewaehlt.append(name)
 			if not daneben and nied_t.has(hn) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
 				nied_reicht.append(hn)

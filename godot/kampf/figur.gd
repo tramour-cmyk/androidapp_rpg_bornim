@@ -4718,6 +4718,7 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 			var eigene: Array = reicht.filter(func(x: Variant) -> bool: return String(x).begins_with("SS_") == _ss())
 			var aus: Array = eigene if not eigene.is_empty() else reicht
 			nm = String(aus[randi() % aus.size()])
+			auf = float(kampf_info.get("kontakt", {}).get(nm, HELD_AUFSCHLAG))     # der Aufschlag des getauschten Hiebs, nicht des gewürfelten
 		if nm in EINHAND_HIEBE:     # Aufschlag im Bild, mit dem die Ebene rechnet (werte.json form_je_art „t“)
 			var fa: Dictionary = (Arena.form_figur(fighter).get("angriffe", {}) as Dictionary).get(nm, {})
 			auf = float(fa.get("t", auf))
@@ -6772,7 +6773,8 @@ static func _waffen_stopp_regel() -> Dictionary:
 	return waffen_stopp_regel
 
 
-## dieser Angriff kommt in [lands_ms] bei [ziel] an und endet als [anlass] („treffer“, „schild“, „parade“)
+## dieser Angriff kommt in [lands_ms] bei [ziel] an und endet als [anlass] („treffer“, „ruestung“, „schild“, „parade“, „ausweichen“);
+## beim Ausweichen hält die Waffe nur, wenn sie ihn wirklich berührt, nicht wenn sie knapp vorbeigeht
 func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 	_stopp_ende()
 	var r: Dictionary = _waffen_stopp_regel().get("kontakt", {})
@@ -6782,14 +6784,26 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 			"nah": INF, "nah_t": 0.0, "ziel_halt": ""}
 
 
-## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe
+## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe.
+## Beim Schild ohne die Arme: der Schildarm liegt an ihm, die Waffe hielte sonst am Arm statt am Schild
 func _stopp_objekte() -> Array:
 	var z: Variant = _stopp["ziel"]
 	var vorn: Array = z.schild_kapseln() if _stopp["anlass"] == "schild" else []
 	var n := vorn.size()
 	if _stopp["anlass"] == "parade":
 		vorn = z._waffe_kapseln()
-	return [vorn + z.koerper(), n]
+	return [vorn + (z._koerper_ohne_arme() if n > 0 else z.koerper()), n]
+
+
+## koerper() ohne Arme und Hände
+func _koerper_ohne_arme() -> Array:
+	var ks: Array = koerper()
+	var out := []
+	for i in ks.size():
+		var nm := String(ks[i][3]) if ks[i].size() > 3 else (String(MENSCH_KAPSELN[i][0]) if ks.size() == MENSCH_KAPSELN.size() else "")
+		if not (nm.to_lower().contains("arm") or nm.to_lower().contains("hand")):
+			out.append(ks[i])
+	return out
 
 
 ## kleinster Abstand (m) der Waffe zu [wogegen]; geht sie durch die Scheibe des Schilds (die ersten zwei Kapseln sind ihr Kreuz), -INF
@@ -6810,6 +6824,8 @@ static func _stopp_luecke(waffe: Array, wogegen: Array, schild_n: int) -> float:
 
 ## Kapseln [a] auf dem Weg nach [b] beim Anteil [g], um [v] verschoben
 static func _stopp_zwischen(a: Array, b: Array, g: float, v := Vector3.ZERO) -> Array:
+	if a.size() != b.size():     # eine Waffe kam dazu oder fiel weg: ohne Zwischenstellung
+		a = b
 	var out := []
 	for i in b.size():
 		out.append([(a[i][0] as Vector3).lerp(b[i][0], g) + v, (a[i][1] as Vector3).lerp(b[i][1], g) + v, b[i][2]])
@@ -6898,7 +6914,7 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			var f := (i - 1 + g) / n
 			var nah := _stopp_luecke(_stopp_zwischen(vorher, waffe, g, gang_v * f), _stopp_zwischen(wogegen, _stopp_weiter(alt, wogegen), f), ob[1])
 			var t := minf(t0 + lang * f, ende)
-			var vorbei: bool = nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
+			var vorbei: bool = _stopp["anlass"] != "ausweichen" and nah > float(_stopp["nah"]) and float(_stopp["nah"]) <= float(r["knapp_m"])
 			if nah > float(r["beruehrt_m"]) and not vorbei:
 				_stopp["nah"] = nah
 				_stopp["nah_t"] = t
