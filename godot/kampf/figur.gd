@@ -7235,6 +7235,10 @@ func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.
 				if String(anim.current_animation).begins_with("Drehen"):
 					return
 				_schild_halten(false)
+				# schlägt er schon wieder zu, bleibt der Hieb: ohne Weg der Ebene (weg leer) stellte das Ende des Zuckens ihn ein Bild
+				# nach Beginn des Hiebs in die Grundhaltung, der Treffer zählte, das Schwert blieb 0,9 m vor dem Ziel (gemessen 22.12., 00:47)
+				if lunging() and String(anim.current_animation) == schlag_name:
+					return
 				_idle_wenn_frei())
 	else:
 		# wolf_mess_438 (Lauf 47347345086: im Zucken schwang der Kleriker den Stab 6 cm in den Wolf, der ihn gebissen hatte): wer eine
