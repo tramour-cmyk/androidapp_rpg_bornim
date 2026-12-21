@@ -14,7 +14,7 @@
 
 ### Offen
 - **Held und Söldner als Angreifer nicht im sperrenden Test:** `treffer_koerper_438a.gd:36-37` überspringt ausdrücklich `if art.begins_with("held:"): continue` (obwohl Chef 16.12., 11:44 „137, ja“ entschied, dass Held/Söldner als Angreifer zu (9) gehören, `PROJEKTPLAN.md:70`). Heldenwaffen außer Langschwert, Dolch, Kurzbogen, Stab haben noch keine Form (`PROJEKTPLAN.md:70`).
-- **Fehlschlag-Teil meldet nur:** `treffer_koerper_438a.gd:139-141` bricht bei Fehlschlag-Fehlern (`d_fehl`, zuletzt 177/1224) nicht ab (`quit` prüft nur `fehl` und `ungemessen`).
+- **Fehlschlag-Teil meldet nur (Chefwort 11.12., 12:06):** `treffer_koerper_438a.gd:139-141` bricht bei Fehlschlag-Fehlern (`d_fehl`, zuletzt 177/1224) bewusst nicht ab (`quit` prüft nur `fehl` und `ungemessen`), bis die Ebene das Ausweichen rechnet.
 - **Restlücken laut Plan (`PROJEKTPLAN.md:70`):** 2 alte Lagen, in die der Gegner tritt (`Langschwert/Hundertfüßer 30°`, `Dolch/Grimmzahn 0°`); Handaxt/Krummsäbel behalten Kastendicke; `Dolch_oben` mit Langschwert rechnerisch 0,16 m unter Boden; Bild = Ebene (`wolf_mess_438`) steht noch in `tools/godot/meldend.txt:13`.
 - **Kein neues Chef-Abnahmewort nach Neuss-Film-Rüge (17.12., 20:24):** Der Gesamt-Haken (9) wurde nach der Rüge nicht neu abgenommen (`PROJEKTPLAN.md:70`).
 
@@ -26,16 +26,16 @@
 
 ### Bestand
 - **Plan (`docs/PROJEKTPLAN.md:65`):** Aus (7) herausgenommen (Sokrates 15.12., 15:13), **kein Chefwort**, kein Auftrag, kein Thread.
-- **Gebaut (`godot/kampf/schuss_held.gd:1-98`, `godot/regeln/schuss_held.json:4-12`):** Held und Söldner spielen ausschließlich die gekaufte Bogen-Animation `Schuss_ganz` (aus *Bow & Arrow*). `godot/kampf/figur.gd:3988` schließt Armbrüste explizit aus (`if … String(w.id).contains("crossbow"): return`); die Armbrust fällt dadurch auf die alte Aushol-Bewegung zurück.
-- **3D-Modell & Daten:** `godot/kampf/figur.gd:693-698` kommentiert ausdrücklich `(die Armbrust hat noch keins)` – kein `.bin`-Waffenmodell für die zwei Katalog-Armbrüste (`light_crossbow`, `crossbow_nightwatch`, `tools/gegenstaende/gegenstaende.json:2017, 2751`). *(Kleiner Code-Fund: `figur.gd:704` prüft `contains("bow")`, wodurch eine Armbrust künftig fälschlich in die linke Hand statt rechts/beidhändig käme.)* Regeln in `tools/sim444/werte.json:195, 237, 331, 810`: Schaden `8` fest (`grundwert: null`), `Durchschlag` ab 25, Schussweite `18 m`, Geschoss `pfeilspur`.
-- **Fehlendes Chefwort:** (a) Ob (7b) für Kapitel 1 ein Muss bleibt oder erst nach Kapitel 1 kommt; (b) ob ein eigenes 3D-Armbrustmodell + eigene Schuss-/Nachlade-Animation nötig sind; (c) Regelentscheid zu Frage 155 (`PROJEKTPLAN.md:66`, Nachladen +1 Kerbe, fester Schaden, kleiner Treffervorteil).
+- **Gebaut (`godot/kampf/schuss_held.gd:1-98`, `godot/regeln/schuss_held.json:4-12`):** Held und Söldner spielen ausschließlich die gekaufte Bogen-Animation `Schuss_ganz` (aus *Bow & Arrow*). `godot/kampf/figur.gd:4001-4009` (`origin/main`) schließt Armbrüste explizit aus (`if … String(w.id).contains("crossbow"): return`, Z. `4009`); die Armbrust fällt dadurch auf die alte Aushol-Bewegung zurück.
+- **3D-Modell & Daten (berichtigt 21.12., 17:55):** **Ein fertiges Eigenbau-3D-Modell der Armbrust ist vorhanden** (`C:\Bornim\probe_umhang\paeckchen\waffen4\waffen_armbrust.glb` v2 mit 512×512 UV-Atlas + `docs/gemini/waffen/modelle/waffen_armbrust.glb` v1, Marker `Grip_L`/`Grip_R`/`Tip`, siehe `docs/gemini/BESTAND-EIGENBAU.md`), ist aber **noch nicht ins Spiel eingebaut** (`godot/kampf/figur.gd:693-698` auf `origin/main` erwartet `res://kampf/daten/light_crossbow.bin`). *(Code-Fund auf `origin/main`: `figur.gd:702-704` `_waffenhand()` prüft `contains("bow")`, wodurch `light_crossbow` fälschlich in die linke Hand statt rechts/beidhändig käme.)* Katalog (`tools/gegenstaende/gegenstaende.json:2017, 2751`): `light_crossbow`, `crossbow_nightwatch`. Regeln (`tools/sim444/werte.json:195, 237, 331, 810`): Schaden `8` fest (`grundwert: null`), `Durchschlag` ab 25, Schussweite `18 m`, Geschoss `pfeilspur`.
+- **Was wirklich fehlt:** (1) Einbau des vorhandenen Modells (`waffen_armbrust.glb` → `light_crossbow.bin`) + Fix `_waffenhand()` (`figur.gd:702-704`); (2) eigene Armbrust-Schussbewegung (Anlegen/Abdrücken statt Bogen-`Schuss_ganz`) + Aufhebung des Ausschlusses in `figur.gd:4009` (optional Bolzen statt Pfeil); (3) Regelentscheid zu Frage 155 (`PROJEKTPLAN.md:66`, Nachladen +1 Kerbe, fester Schaden, kleiner Treffervorteil).
 
 ### Entscheidungsvorlage an den Chef (Ja / Nein)
-1. Soll die Armbrust für Held und Söldner noch **vor** „Kapitel 1 fertig“ (als Muss-Punkt 7b) gebaut werden, statt sie auf Kapitel 2 zu verschieben? **(Ja / Nein)**
-2. Falls Ja: Soll die Armbrust dafür ein eigenes 3D-Modell (Eigenbau oder Kaufpaket) und eine eigene Schuss-Animation (Anlegen + Bolzen statt Bogen-Ausholen) bekommen? **(Ja / Nein)**
+1. Soll die Armbrust für Held und Söldner noch **vor** „Kapitel 1 fertig“ (als Muss-Punkt 7b) eingebaut werden, statt sie auf Kapitel 2 zu verschieben? **(Ja / Nein)**
+2. Falls Ja: Soll zum vorhandenen Eigenbau-Modell `waffen_armbrust.glb` auch eine eigene Armbrust-Schuss-Animation (Anlegen/Schuss statt Bogen-Ausholen) gebaut werden? **(Ja / Nein)**
 3. Soll die Armbrust regeltechnisch wie in Frage 155 umgesetzt werden (höherer fester Schaden, +5 Treffervorteil, Nachladen +1 Kerbe bis hoher Fertigkeit)? **(Ja / Nein)**
 
-**Rat (1 Satz):** Für Kapitel 1 nur dann umsetzen, wenn Frage 155 ohnehin mit (7c) gerechnet wird – sonst (7b) sauber auf nach Kapitel 1 schieben, da derzeit weder 3D-Modell noch Kauf-Animation für die Armbrust im Spiel sind.
+**Rat (1 Satz):** Da das 3D-Modell `waffen_armbrust.glb` bereits fertig vorliegt, aber noch eigene Schuss-Animation und Regelentscheid (Frage 155) fehlen, (7b) nur dann vor Kapitel 1 einbauen, wenn Frage 155 direkt mit (7c) mitgezogen wird – sonst sauber nach Kapitel 1.
 
 ---
 
