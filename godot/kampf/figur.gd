@@ -7073,6 +7073,13 @@ func _stopp_bild(dt: float) -> void:
 			_stopp_ende()
 		elif _stopp["uhr"] >= float(r["ab_s"]) and String(anim.current_animation) == schlag_name:
 			_stopp_suche(dt, r)
+		else:
+			# bis die Suche beginnt, den Ort je Bild mitführen und das Ziel ohne Bewegung ansetzen: die Suche rechnet Vorstoß und Ziel
+			# aus dem Unterschied zum Bild davor weiter. Mit dem Ort vom Beginn des Schlags stand die Waffe im ersten Bild der Suche
+			# 39 cm zu weit vorn und hielt in der Luft an (gemessen 21.12., 22:10: SS_SwordAttack2 gegen Grak, 27 von 31 Treffern
+			# 24 cm vor dem Körper)
+			_stopp["ort"] = position
+			_stopp["alt"] = []
 		return
 	if String(anim.assigned_animation) != schlag_name:
 		_stopp_ende()     # der Angriff ist zu Ende oder etwas anderes löst ihn ab
