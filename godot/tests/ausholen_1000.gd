@@ -13,6 +13,7 @@ extends SceneTree
 const Probe = preload("res://kampf/probe.gd")
 const Mars = preload("res://regeln/mars.gd")
 const Aus = preload("res://kampf/ausholen.gd")
+const Arena = preload("res://regeln/arena.gd")
 const FPS := 30.0
 const RUNDEN := 3
 ## so weit (m, am Griff und 1 m weiter an Stiel und Schneide) darf die Axt in der gehaltenen Lage von ihrer Lage in der Faust abweichen
@@ -242,7 +243,7 @@ func _lauf() -> void:
 	# Ziel, es gibt keinen Weg mehr; die Haltung prüfen die Zeilen oben in jedem Bild); nur Auskunft
 	print("Auskunft auf dem Weg zum Ziel ausgeholt: %d Bilder" % unterwegs)
 	var tief: float = hieb_von.reduce(func(a, b): return minf(a, b), INF) if not hieb_von.is_empty() else -1.0
-	_gut(not hieb_von.is_empty() and tief >= Aus.OBEN_VON - 0.05, "Hieb beginnt oben: erste Stelle in „Hieb“ %s" % [hieb_von])
+	_gut(not hieb_von.is_empty() and tief >= float(Arena.ausholen_von("Grak")[0]) - 0.05, "Hieb beginnt oben: erste Stelle in „Hieb“ %s" % [hieb_von])
 	print("aus dem Tritt (Ansage ohne Hieb weg): %d" % vereitelt)
 	_gut(oben_nach_vereitelt == 0, "aus dem Tritt: Axt nach 0,6 s unten (%d Bilder noch oben)" % oben_nach_vereitelt)
 	_gut(nach_hieb == 0, "nach dem Schlag ohne neue Ansage keine Haltung (%d Bilder)" % nach_hieb)

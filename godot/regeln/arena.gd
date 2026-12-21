@@ -133,6 +133,13 @@ static func kit_key(f: Mars.Fighter) -> String:
 	return key if f.monster == null or kits.is_empty() else "%s:%s" % [key, kits[(maxi(f.nr, 1) - 1) % kits.size()]]
 
 
+## 1000, Chef 21.12. (Fund 1): die Stelle in „Hieb“, an der das Modell [key] („Goblin:helm“) die Waffe oben hält, [von, bis] in s
+## (ausholen.gd): wie gebaut (arena.ausholen_gebaut), sonst gemessen (arena.ausholen_je_art, tests/ausholen_mess.gd), ohne Messung
+## arena.ausholen_ohne_messung
+static func ausholen_von(key: String) -> Array:
+	return w().get("ausholen_gebaut", {}).get(key, w().get("ausholen_je_art", {}).get(key, w().get("ausholen_ohne_messung", [])))
+
+
 ## die Form [form] des Modells [key] mit dem gemessenen Schwung seiner Hiebe (arena.schwung_je_art, tests/schwung_mess.gd): „schwung“ je Hieb
 ## {s, bahn}. Hat die Ausrüstung eine eigene Schlagform, gelten ihre Hiebe statt der einen Form der Art. Gemerkt: dasselbe Objekt je Form
 static var _form_schwung := {}

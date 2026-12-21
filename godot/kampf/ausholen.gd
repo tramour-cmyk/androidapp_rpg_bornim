@@ -3,13 +3,15 @@
 # auch während der Züge der anderen, beim Ring und auf dem Weg zum Ziel; kommt er aus dem Tritt (Ansage weg ohne Hieb), senkt er sie.
 # Eine Schicht über der Grundbewegung (wie atem.gd): Rumpf, Hals, Kopf und Arme nehmen die Lage aus seiner eigenen Bewegung „Hieb“
 # im obersten Punkt (GRAK_HIEB in grak_gestalt.py: 0,30–0,38 s ruht die Axt oben); Becken und Beine bleiben bei Stehen oder Gehen.
-# Damit nichts starr steht (C2), wiegt sich die Lage langsam zwischen OBEN_VON und OBEN_BIS (Spannung vor dem Schlag). Beim Hieb
+# Damit nichts starr steht (C2), wiegt sich die Lage langsam zwischen oben_von und oben_bis (Spannung vor dem Schlag). Beim Hieb
 # beginnt „Hieb“ an genau der Stelle, die die Schicht gerade zeigt (figur.gd _hieb), und die Schicht geht im selben Bild aus.
 extends SkeletonModifier3D
 
-## Stelle in „Hieb“ (s), zwischen denen die gehaltene Lage pendelt: Axt oben hinter dem Kopf
-const OBEN_VON := 0.30
-const OBEN_BIS := 0.38
+## Stelle in „Hieb“ (s), zwischen denen die gehaltene Lage pendelt: Axt oben hinter dem Kopf. Je Modell aus den Daten (arena.gd
+## ausholen_von; Chef 21.12., Fund 1: die Zeiten Graks standen hier fest, der Goblin im Leder schlägt aber schon bei 0,25 s auf, sein
+## Hieb aus der gehaltenen Lage begann hinter dem Aufschlag und ging 1,0 bis 1,6 m am Helden vorbei)
+var oben_von := 0.0
+var oben_bis := 0.0
 ## ein Hin und Her in Sekunden
 const PENDEL_S := 1.9
 ## hinein (Ausholen aus Stehen) und hinaus (Senken nach dem Aus-dem-Tritt-Kommen), Zeitkonstante in s
@@ -40,8 +42,13 @@ var _kette_hand := []      # je Knochen von der Wurzel bis hand_r: [Knochen, Dre
 var _kette_axt := []
 
 
-## [h] die Bewegung „Hieb“ der Figur, [sk] ihr Skelett: Rumpf ab spine_01 aufwärts samt Armen, ohne Becken und Beine
-func einrichten(h: Animation, ap: AnimationPlayer, sk: Skeleton3D) -> bool:
+## [h] die Bewegung „Hieb“ der Figur, [sk] ihr Skelett: Rumpf ab spine_01 aufwärts samt Armen, ohne Becken und Beine;
+## [oben] die Stelle in „Hieb“, an der die Waffe oben ist, [von, bis] in s
+func einrichten(h: Animation, ap: AnimationPlayer, sk: Skeleton3D, oben: Array) -> bool:
+	if oben.size() < 2:
+		return false
+	oben_von = float(oben[0])
+	oben_bis = float(oben[1])
 	hieb = h
 	anim = ap
 	_spuren.clear()
@@ -99,7 +106,7 @@ func _in_hieb(sk: Skeleton3D, kette: Array, t: float) -> Transform3D:
 
 ## Stelle in „Hieb“, die die Schicht gerade zeigt (s)
 func stelle() -> float:
-	return OBEN_VON + (OBEN_BIS - OBEN_VON) * (0.5 - 0.5 * cos(TAU * phase))
+	return oben_von + (oben_bis - oben_von) * (0.5 - 0.5 * cos(TAU * phase))
 
 
 ## im Hieb: die Bewegung übernimmt an derselben Stelle, die Schicht ist sofort aus

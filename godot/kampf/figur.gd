@@ -3932,7 +3932,7 @@ func ausholen(an: bool) -> void:
 			return
 		var a = preload("res://kampf/ausholen.gd").new()
 		a.name = "Ausholen"
-		if not a.einrichten(anim.get_animation("Hieb"), anim, sk):
+		if not a.einrichten(anim.get_animation("Hieb"), anim, sk, Arena.ausholen_von(Arena.kit_key(fighter))):
 			a.free()
 			return
 		sk.add_child(a)
