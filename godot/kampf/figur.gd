@@ -6790,12 +6790,20 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 	_stopp = {"regel": r, "ziel": ziel, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position, "nah": INF, "nah_t": 0.0}
 
 
-## Ende des Stopps; ein mit angehaltenes Ziel läuft weiter
+## ein mit angehaltenes Ziel läuft weiter, wo es angehalten hat, nur wenn es noch steht und noch die Abwehr spielt (G3 Gemini 20.12.)
+func _ziel_weiter() -> void:
+	if not bool(_stopp.get("ziel_halt", false)):
+		return
+	_stopp["ziel_halt"] = false
+	var z: Variant = _stopp["ziel"]
+	if is_instance_valid(z) and not z.down and z.anim != null and not z.anim.is_playing() \
+			and String(z.anim.assigned_animation) == String(_stopp.get("wehr", "")):
+		z.anim.play()
+
+
+## Ende des Stopps
 func _stopp_ende() -> void:
-	if bool(_stopp.get("ziel_halt", false)):
-		var z: Variant = _stopp["ziel"]
-		if is_instance_valid(z) and z.anim != null and not z.anim.is_playing():
-			z.anim.play()
+	_ziel_weiter()
 	_stopp = {}
 
 
@@ -6847,11 +6855,10 @@ func _stopp_bild(dt: float) -> void:
 	if _stopp["rest"] > 0.0:
 		return
 	if _stopp["phase"] == "halt":
-		if bool(_stopp.get("ziel_halt", false)) and is_instance_valid(z) and z.anim != null and not z.anim.is_playing():
-			z.anim.play()     # das Ziel läuft weiter, wo es angehalten hat
+		_ziel_weiter()
 		anim.play(schlag_name, -1.0, -float(tempo.get(schlag_name, 1.0)) * float(r["tempo"]))
 		_stopp["phase"] = "zurueck"
-		_stopp["rest"] = float(r["zurueck_s"]) if r["zurueck_s"] is float else float(r["zurueck_s"][_stopp_art()])
+		_stopp["rest"] = float(r["zurueck_s"]) if r["zurueck_s"] is float or r["zurueck_s"] is int else float(r["zurueck_s"][_stopp_art()])
 	else:
 		_stopp_ende()
 		_idle()

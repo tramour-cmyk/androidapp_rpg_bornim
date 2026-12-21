@@ -1598,15 +1598,17 @@ func _kontakt_stopp(f: Figur, t: Figur, fb: float, hn: String, paar: Array, gewa
 	var u := Vector2.from_angle(fb)
 	var aus := [-1.0, -1.0, -1.0, -1.0]
 	for i: int in 2:
-		if i == 1 and art_ab == "Ausweichen":
-			continue
 		var nm := String(gewaehlt[i]) if gewaehlt.size() > i else ""
 		var ziel: Array = lagen[nm][0] if lagen.has(nm) else leib_t
+		# weicht das Ziel aus, ist es daneben aus dem Weg: dann zählen nur die anderen (G3 Gemini 20.12., 21:47)
+		if i == 1 and art_ab == "Ausweichen":
+			ziel = []
+			nm = ""
 		# kennt die Ebene die Abwehr über die Zeit (arena.wehr_bahn_je_art), stehen Schild und Waffe in jedem Augenblick dort, wo das Bild
 		# sie zeigt, samt Armen: ihr Kontakt fällt auf den Aufschlag des Hiebs (kampfort.gd abwehr); dann zählt vom Ziel ruhend nur sein Rumpf
 		var zeit_wen := []
 		var versatz := 0.0
-		var wb: Dictionary = (t.form.get("wehr_bahn", {}) as Dictionary).get(nm, {})
+		var wb: Dictionary = (t.form.get("wehr_bahn", {}) as Dictionary).get(nm, {}) if nm != "" else {}
 		if not wb.is_empty():
 			var wl: Dictionary = gesenkt(t.form["wehr"][nm], klinge_tief(f, t))
 			ziel = form_bei(wl.get("koerper", []), t.p, _bild_blick(t))

@@ -25,6 +25,8 @@ const KOERPER_M := 0.0       # wie hieb_844: und geht nicht durch den eigenen K�
 const WEHR_VOR_S := 0.5      # Abwehr über die Zeit: so weit vor dem Kontakt (länger als der längste Weg vom Ausholen zum Aufschlag)
 const WEHR_NACH_S := 0.3     # und danach (Halt und Rücklauf des Stopps)
 const WEHR_BILD_S := 1.0 / 30.0
+const TREFFER := ["SS_GetHitLightFront", "SS_GetHitHeavyFront"]     # Treffer des Helden mit Schild (figur.gd hurt): Rumpf, Kopf und Beine zucken,
+const TREFFER_S := 0.5       # die Arme bleiben in der Abwehr; gemessen vom Aufschlag an so lange (Halt und Rücklauf des Stopps)
 var gesehen := {}
 
 
@@ -157,6 +159,22 @@ func _wehr(o: Variant, key: String, sk: Skeleton3D, form: Dictionary) -> void:
 			bahn.append([snappedf(t, 0.001)] + _lok(o.schild_kapseln() + o.klingen_kapseln() + o.stab_kapseln() + arme, inv))
 			t += WEHR_BILD_S
 		aus[nm] = {"kt": kt, "bahn": bahn}
+	# Kontakt Objekt gegen Objekt (Chef 21.12. „Trefferbahn messen“): der Körper ohne Arme im Treffer, ab dem Aufschlag
+	for nm: String in TREFFER:
+		if aus.is_empty() or not o.anim.has_animation(nm):
+			continue
+		o.anim.play(nm, 0.0)
+		var bahn := []
+		var t := 0.0
+		while t <= minf(o.anim.get_animation(nm).length, TREFFER_S):
+			o.anim.seek(t, true)
+			sk.force_update_all_bone_transforms()
+			var leib: Array = o.koerper().filter(func(c: Array) -> bool:
+				var n := String(c[3]).to_lower() if c.size() > 3 else ""
+				return not (n.contains("arm") or n.contains("hand")))
+			bahn.append([snappedf(t, 0.001)] + _lok(leib, inv))
+			t += WEHR_BILD_S
+		aus[nm] = {"treffer": true, "bahn": bahn}
 	if not aus.is_empty():
 		print("WEHR %s %s" % [key, JSON.stringify(aus)])
 
