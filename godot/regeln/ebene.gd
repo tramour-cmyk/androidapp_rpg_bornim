@@ -1205,9 +1205,15 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				if float(e5[1]) <= -float(R["tief"]) + fein + GLEICH:
 					erg = e5
 			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
-			# fängt der Schild nach der Regel und passt keine Abwehr genau, nennt die Ebene trotzdem eine (die erste der Reihe)
-			if name == "" and daneben and art_ab == "Schild" and not namen.is_empty():
-				name = namen[ab % namen.size()]
+			# Chef 21.12. („Schild zur Waffe führen“: die Axt hielt an der Schulterkante, der Schild stand vor der Brust): fängt der Schild
+			# nach der Regel, gilt die Abwehr, bei der die Waffe im Bild dem Schild am nächsten kommt (gemessen je Hieb, _schild_wahl).
+			# Ohne Messung wie bisher: passt keine Abwehr genau, nennt die Ebene trotzdem eine (die erste der Reihe)
+			if daneben and art_ab == "Schild" and not namen.is_empty():
+				var gemessen := wehr_probe if wehr.has(wehr_probe) else _schild_wahl(f, t, hn, namen)
+				if gemessen != "":
+					name = gemessen
+				elif name == "":
+					name = namen[ab % namen.size()]
 			gewaehlt.append(name)
 			if not daneben and nied_t.has(hn) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
 				nied_reicht.append(hn)
@@ -1332,6 +1338,7 @@ static func wehr_tief(halt: Dictionary, hoch: float) -> bool:
 
 ## 438a: reihum durch die Abwehrbewegungen je Ziel (vorstoss)
 var wehr_nr := {}
+var wehr_probe := ""     # Messschalter (tests/schild_naehe_mess.gd): fängt der Schild, gilt diese Abwehr
 var diag_an := false     # 438a Messwerkzeug: _stoss schreibt je zurückgenommener Weite nach diag, was ihn aufhielt
 var diag := []
 
@@ -1577,6 +1584,21 @@ func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float) 
 
 ## 438a: Abwehrart je Figur fest vorgegeben (Tests ohne Regelblatt)
 var abwehr_fest := {}
+
+
+## die Abwehr aus [namen] (in ihrer Reihe), bei der die Waffe von [f] im Hieb [hn] dem Schild von [t] im Bild am nächsten kommt
+## (werte.json arena.schild_naehe_je_art, gemessen mit tests/schild_naehe_mess.gd); was höchstens arena.vorstoss.schild_naehe_gleich_m
+## hinter der besten liegt, gilt als gleich gut, davon die erste der Reihe (so wechselt die Bewegung weiter); "" ohne Messung
+func _schild_wahl(f: Figur, t: Figur, hn: String, namen: Array) -> String:
+	var je: Dictionary = (f.form.get("schild_naehe", {}) as Dictionary).get(t.modell, {}).get(hn, {})
+	var best := INF
+	for nm: String in namen:
+		if je.has(nm):
+			best = minf(best, float(je[nm]))
+	for nm: String in namen:
+		if je.has(nm) and float(je[nm]) <= best + float(Arena.w()["vorstoss"].get("schild_naehe_gleich_m", 0.0)):
+			return nm
+	return ""
 
 
 ## 438a: womit [t] nach der Regel abwehrt: „Schild“, „Waffe“, „Ausweichen“; "" ohne Regelblatt (Gegner, Ebene allein im Test)

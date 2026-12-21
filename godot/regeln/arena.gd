@@ -155,6 +155,8 @@ static func form_schwung(key: String, form: Dictionary) -> Dictionary:
 				neu["schwung"][n] = _schwung_raum(je[n])
 		neu["angriffe"] = an
 		neu["arme"] = w().get("arme_je_art", {}).get(key, [])
+		# Chef 21.12. (Schild zur Waffe): wie nah die Waffe im Bild je Hieb und Abwehr dem Schild des Ziels kommt (tests/schild_naehe_mess.gd)
+		neu["schild_naehe"] = w().get("schild_naehe_je_art", {}).get(key, {})
 		_form_schwung[k] = neu
 	var erg: Dictionary = _form_schwung[k]
 	_form_schutz.unlock()
