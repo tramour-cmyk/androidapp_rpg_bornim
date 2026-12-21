@@ -29,5 +29,25 @@
 ## Empfehlung
 - **Top 3 am Ort:** `P2_DodgeBackwards` (klar am saubersten für den Punkt der Ebene), `Pro_Dodge_Left`, `Pro_Dodge_Right` (beide deutlich enger als der alte Eigenbau `0,54 m / 0,70 m`, erfordern aber beim Blenden zurück in `P1_IdleCombat` den 11,5-cm-Ausgleich und seitliche Luft gegen Nachbarn).
 
+## Nachtrag Vollsichtung Stand-Ausweichen (20.12., 17:10, `w2_stand_suche.json`)
+- **Messweg:** Alle **254** Actions in `UAL1.glb` (120) und `UAL2.glb` (134) automatisiert geprüft auf: kein Loop, Dauer 0,25–2,0 s, Beginn und Ende im Stand (`pelvis.z >= 0,75 m` gegen `P1_IdleCombat` `0,873 m`), Kopf-Auslenkung `>= 0,12 m`, Becken-Endversatz `<= 0,12 m`.
+- **Ergebnis:** **0 brauchbare Stand-Ausweichen** in `UAL1` / `UAL2` (die 16 Treffer sind ausschließlich Akrobatik/Angriffe wie `BackFlip`, `Kick`, `DoubleJump`, `SafetyVault`, `Sword_Dash`, `OverhandThrow`; `Pro_Dodge_Left/Right` beginnen tatsächlich schon tief in der Hocke).
+- **Fazit für 3 Varianten am Ort:** Im aktuell ausgepackten Bestand (`eingang\`) gibt es außer `P2_DodgeBackwards` (Stand → Stand, 0,00 m Rückkehr, aber 1,33 s & 2H-Haltung) keine weiteren gekauften Stand-Ausweichen. Pragmatische Optionen für Claude: (1) `P2_DodgeBackwards` (beschleunigt auf ~0,55–0,65 s), (2) bestehender kurzer Eigenbau `"Ausweichen"` (0,47 s, Stand → Stand, 0,00 m Rückkehr) links + rechts gespiegelt (mit gedämpfter seitlicher Amplitude ~0,25 m statt 0,54 m), oder (3) prüfen, ob in den übrigen Kaufpaketen (`ANIMSET SWORD SHIELD` / `1HANDED` außerhalb `eingang\`) noch ein Stand-Sidestep liegt.
+
+## Nachtrag 2: Zauberer-Ausweichen (`bewegungen_magier`, 20.12., 18:16)
+- **Messweg:** `C:\Bornim\probe_kampf\w2\w2_wizard_dodge.py` → `w2_wizard_dodge_messung.json` & `w2_wizard_dodge.glb` (Blender 5.2.3, 30 fps, `biped_flicken()`/`zauber385`-Transfer auf `UAL1`). Film: `C:\Bornim\probe_kampf\w2\w2_wizard_dodge.mp4` (5,80 s, `tusche_licht.gdshader`, echte Schwert-Griffmatrix aus `kampf-bewegungen.json`, Telegram `5903`).
+- **Messtabelle (`pelvis.z` Referenz `P1_IdleCombat` = `0,873 m`):**
+
+| Bewegung | Länge | `pelvis.z` Start / Min / Ende (m) | Stand→Stand? | Becken Seite / Hinten (m) | Kopf Seite / Vorn (m) | Endversatz XY (m) | Rückkehr? |
+|---|---:|---:|---|---:|---:|---:|---|
+| **`Wiz_DodgeLeft`** *(in-place)* | 1,33 s (41 B.) | 0,922 / 0,772 / 0,922 | **ja** | 0,070 / 0,086 | 0,106 / 0,194 | **0,000** | **ja** |
+| **`Wiz_DodgeRight`** *(in-place)* | 1,33 s (41 B.) | 0,922 / 0,756 / 0,922 | **ja** | 0,043 / 0,099 | 0,081 / 0,153 | **0,000** | **ja** |
+| `Wiz_DodgeLeft_RM` | 1,33 s (41 B.) | 0,922 / 0,772 / 0,922 | ja | **1,498** / 0,105 | 1,453 / 0,114 | **1,367** | **nein** |
+| `Wiz_DodgeRight_RM` | 1,33 s (41 B.) | 0,922 / 0,756 / 0,922 | ja | **1,417** / 0,007 | 1,414 / 0,233 | **1,421** | **nein** |
+
+- **Visuelle Sichtung (`peaks_wiz/`):**
+  - `Wiz_DodgeLeft` und `Wiz_DodgeRight` starten und enden sauber im **aufrechten Stand** (`0,922 m`) mit exakter Rückkehr (`0,000 m`), ducken sich aber am Ort nur leicht (15–17 cm tief, 4–7 cm seitlich), weil sie die gestrippten In-Place-Fassungen eines 1,4–1,5 m Seitensprungs (`_RM`) sind – Füße treten daher am Ort.
+  - **Waffen-Hinweis:** Rechte Hand hängt tief (Zauberer-Satz); mit Langschwert zeigt die Klingenspitze fast bis zum Boden (`peaks_wiz/Wiz_DodgeLeft.png`). Für Magier (Stab / freie Hand) unkritisch; für Schwertkämpfer nur mit Arm-Anhebung oder als Basis für einen kurzen Godot-Seitenschritt (`0,25–0,35 m` Tween oder `pelvis.x`-Skalierung `0,22` aus `_RM`, beschleunigt auf ~0,55–0,65 s).
+
 ## Was nicht geprüft ist
 - Nachbar-Kollision auf der Ebene (`ebene.gd`) bei enger Zweier-Aufstellung (besonders Klingenausladung bei `Pro_Dodge_Left`) sowie `Pro_Dodge_Left/Right` mit Schild.

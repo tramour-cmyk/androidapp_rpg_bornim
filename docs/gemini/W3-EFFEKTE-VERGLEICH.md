@@ -1,6 +1,6 @@
 # W3: Effekte roh gegen gedämpft (Messung & Vergleich)
 
-**Stand:** 20.12.2026, 16:56 (Berliner Zeit) · **Film:** `C:\Bornim\probe_kampf\w3\w3_effekte_vergleich.mp4` (11,80 s, 30 fps, 960×540, dunkle Testszene, links heute / rechts gedämpft, 100-cm-Balken) · **Status:** Bereit zur Sichtung (nicht abgenommen).
+**Stand:** 20.12.2026, 17:13 (Berliner Zeit) · **Filme:** `C:\Bornim\probe_kampf\w3\w3_effekte_vergleich.mp4` (11,80 s, Telegram `5900`) + **Mittelweg Nacht & Tag:** `C:\Bornim\probe_kampf\w3\w3_mittelweg_nacht_tag.mp4` (9,60 s) · **Status:** Aktualisiert nach 0d (nicht abgenommen).
 
 ## Messweg
 - **Szene & Skript:** `C:\Bornim\probe_kampf\godot_proj\w3_film.gd` (Godot 4.7.2, Vulkan Forward+, Kamera `z = 4,2 m`, `FOV = 38°` → `0,536 cm/px`).
@@ -37,10 +37,10 @@
 "klingenspur": {"art": "spur", "pfad": "res://addons/reeboo_trails/presets/steel_slash.tres", "farbe": [0.75, 0.74, 0.70, 0.45], "energie": 0.35, "breite": 0.85, "shader": {"body_alpha": 0.35, "edge_width": 0.05}},
 "parade_waffe_funken": {"art": "teilchen", "pfad": "res://addons/reeboo_combat/effects/impacts/hit_parry_sparks.tscn", "lichter": false, "groesse": 0.22, "kampf": {"staerke": 0.55}},
 "brennend":    {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/effects/burning.tscn", "lichter": false, "glanz": 0.65, "grau": 0.2, "ton": [0.85, 0.35, 0.12], "hell": 0.85},
-"vergiftet":   {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/poisoned.tscn", "lichter": false, "glanz": 0.30, "grau": 0.55, "ton": [0.28, 0.42, 0.18], "hell": 0.75},
-"blutend":     {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/bleeding.tscn", "lichter": false, "glanz": 0.25, "grau": 0.35, "ton": [0.45, 0.04, 0.04], "hell": 0.75},
+"vergiftet":   {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/poisoned.tscn", "lichter": false, "glanz": 0.55, "grau": 0.35, "ton": [0.35, 0.58, 0.20], "hell": 0.90},
+"blutend":     {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/bleeding.tscn", "lichter": false, "glanz": 0.55, "grau": 0.25, "ton": [0.65, 0.06, 0.06], "hell": 0.95},
 "betaeubt":    {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/shocked.tscn", "lichter": false, "glanz": 0.35, "grau": 0.55, "ton": [0.78, 0.70, 0.45], "hell": 0.75},
-"verlangsamt": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/chilled.tscn", "lichter": false, "glanz": 0.30, "grau": 0.55, "ton": [0.45, 0.55, 0.65], "hell": 0.75}
+"verlangsamt": {"art": "teilchen", "pfad": "res://addons/reeboo_vfx/status_effects/chilled.tscn", "lichter": false, "glanz": 0.55, "grau": 0.30, "ton": [0.55, 0.72, 0.88], "hell": 0.95}
 ```
 *(Hinweis: Damit die 5 Zustands-Dämpfungen im Spiel greifen, muss `godot/kampf/kampf_ui.gd:2786` `_paket_an()` nach `instantiate()` `TrefferFx._daempfe()` bzw. einen öffentlichen Wrapper aufrufen.)*
 

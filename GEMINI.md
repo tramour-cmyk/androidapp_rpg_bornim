@@ -13,3 +13,13 @@ Für alle Spiel-, Git- und Qualitätsregeln gilt verbindlich die Datei `CLAUDE.m
 - **Sprache & Stil:** Deutsch, Berliner Zeit (`TZ=Europe/Berlin`), generisches Maskulinum, kurz und sachlich (KISS).
 - **Ablage:** Alle Berichte, Audits und Übergabedateien standardmäßig unter `docs/gemini/` ablegen.
 - **Übergabe:** Bei Aufgaben zum Projektstand oder Prüfungen zu Beginn `docs/gemini/UEBERGABE-GEMINI.md` lesen; nach größeren Themen kurz aktualisieren.
+
+## Selbstprüfung vor jeder Vorlage (Chef 21.12., 09:08 – verbindlich)
+- **Side-by-Side-Pflicht gegen Quaternius-Referenz:** Kein Eigenbau wird allein beurteilt. Vor jeder Vorlage wird das Modell direkt neben dem echten Referenz-Modell (`held_WACHE_M.glb`, in echter Kampfpose – nie T-Pose) im selben Licht + `tusche_licht.gdshader` geprüft.
+- **Aktive Fehlersuche (5-Punkte-Checkliste):** Vor jedem Senden werden die eigenen Einzelbilder im strengen Prüfer-Modus aktiv auf Mängel geprüft:
+  1. *Geometrie & Anatomie:* hohl wo hohl (z. B. Stiefelschaft), kein Clipping, echte Silhouetten, keine Grundkörper-Klötze.
+  2. *Oberfläche & Textur:* echte UV-Struktur (Leder, Nähte, Holzmaserung, Hammerschlag, dunkle Fugen/Patina), nie flach oder pastellig.
+  3. *Sitz & Haltepunkte:* in echter geschlossener Spiel-Faust (`godot/daten/faust_einhand.json` + `tragen.gd`, nie pauschal `-90°` oder T-Pose) bzw. am echten Körper geprüft. **Feste Griff-Konvention für alle Handteile:** Ursprung `(0,0,0)` = Griffmitte (`Grip_R`/`Grip_L`), Schaft/Klinge entlang `+Y` im GLB (`+Z` in Blender, `Tip`), Schneide/Vorn `+X`, Einhand-Griff-Halbmesser exakt **`r = 1,15 cm`** (`0,0115 m` aus `faust_einhand.json:140`).
+  4. *Signatur & Tusche:* `tusche_licht.gdshader` auf abgesetztem Grund klar sichtbar (Lichtseite dünn, Schattenseite kräftig), alles matt außer Gold/Feuer/Magie.
+  5. *Bildausschnitt & Vergleich:* nichts abgeschnitten, Vorher/Nachher komplett.
+- **Null-Durchwinken:** Jeder selbst gefundene Mangel wird **vor** dem Senden behoben und neu geprüft – kein halbfertiger „Zwischenstand“ an den Chef.
