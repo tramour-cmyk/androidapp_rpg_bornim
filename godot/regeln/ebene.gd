@@ -1118,6 +1118,9 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	var frei := {}
 	var frei_seit := {}
 	var seit := {}
+	# Chef 21.12., 17:58 („Ja, Stich ändern“; schwung_2012: der enge Stich streifte in der Dreierlage den Arm eines Kumpels, 3 cm tief):
+	# je engem Hieb die Rechnung, ob er seitlich versetzt noch an den Körper kommt; _schwung_wahl fragt sie nur, wenn kein Hieb frei ist
+	var eng := {}
 	# Theo (Chef 14.12., 20:04: gegen sehr bodennahe Gegner „nutzt es nichts, wenn du oben drüber schlägst … da müssen wir von oben
 	# nach unten drauf schlagen“; schon 595, Chef 11.11., 20:09, seit 2188.4 Teil 2 nur noch im toten Bildweg figur.gd _held_schlag):
 	# ist das Ziel niedrig (Oberkante seines Körpers höchstens arena.vorstoss.hieb.niedrig_m), rechnet die Ebene jeden Hieb, der das
@@ -1204,6 +1207,11 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				var e5 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, 0.0, -1.0, rueck)
 				if float(e5[1]) <= -float(R["tief"]) + fein + GLEICH:
 					erg = e5
+			if not daneben and not am_platz and not biss and lagen.has(name) and float(erg[1]) <= -float(R["tief"]) + fein + GLEICH:
+				var lage: Array = lagen[name]
+				eng[hn] = func(sm: float) -> float:
+					var e8 := _stoss(f, fb, a, biss, R, lage[0], lage[1], t, kt, tb, false, max_m, fein, false, sm)
+					return snappedf(maxf(float(e8[0]), 0.0), 0.01) if float(e8[1]) <= -float(R["tief"]) + fein + GLEICH else -1.0
 			paar.append(snappedf(maxf(float(erg[0]), -rueck), 0.01))
 			# Chef 21.12. („Schild zur Waffe führen“: die Axt hielt an der Schulterkante, der Schild stand vor der Brust): fängt der Schild
 			# nach der Regel, gilt die Abwehr, bei der die Waffe im Bild dem Schild am nächsten kommt (gemessen je Hieb, _schild_wahl).
@@ -1265,7 +1273,7 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 	if not frei_seit.is_empty():
 		out["frei_seit"] = frei_seit
 	if f.form.has("schwung") and not out.is_empty():
-		out["schwung"] = _schwung_wahl(f, t, fb, out, heran)
+		out["schwung"] = _schwung_wahl(f, t, fb, out, heran, eng)
 	if heran > GLEICH and not out.is_empty():
 		out["heran"] = snappedf(heran, 0.01)
 	return out
@@ -1550,7 +1558,7 @@ static func _schwung_fern() -> float:
 
 ## die Hiebe, unter denen das Bild wählt: von denen, die das Ziel erreichen, die ohne Berührung eines anderen; gibt es keinen, der, der am
 ## wenigsten in ihn geht. [vs]: Ergebnis von _vorstoss_in, [heran]: so weit tritt er vorher heran
-func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float) -> Array:
+func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float, eng := {}) -> Array:
 	var tief: Dictionary = vs.get("tief", {})
 	var namen: Array = (vs["niedrig"] as Dictionary)["reicht"] if vs.has("niedrig") else (vs["reicht"] as Array) + tief.keys()
 	if namen.is_empty():
@@ -1578,7 +1586,35 @@ func _schwung_wahl(f: Figur, t: Figur, fb: float, vs: Dictionary, heran: float) 
 			best_l = l
 			best = hn
 	# Chef 20.12. „Ja, so bauen – aber mit festem Rahmen“: der enge Stich nur, wenn ein Kumpel den anderen Hieben im Weg steht
-	var weite: Array = frei.filter(func(x: String) -> bool: return not x in (W()["vorstoss"]["schwung"].get("nur_eng", []) as Array))
+	var nur_eng: Array = W()["vorstoss"]["schwung"].get("nur_eng", [])
+	# Chef 21.12., 17:58 („Ja, Stich ändern“): ist kein Hieb frei, geht der enge Hieb seitlich versetzt (eng_seit_m, der Reihe nach),
+	# wenn er noch an den Körper kommt: der erste Versatz, mit dem er frei ist, sonst der mit der größten Lücke, wenn sie größer ist
+	# als ohne Versatz. Das Bild geht den Versatz bei Treffer und Fehlschlag mit („seit“, „seit_immer“)
+	if frei.is_empty():
+		for hn: String in nur_eng:
+			if not hn in namen or not vs.has(hn) or not eng.has(hn):
+				continue
+			var gut := [best_l, 0.0, Vector2.ZERO]     # Lücke, Weite, Versatz
+			for sm: float in (W()["vorstoss"]["schwung"].get("eng_seit_m", []) as Array):
+				var w: float = (eng[hn] as Callable).call(sm)
+				if w < 0.0:
+					continue
+				var ab := u.orthogonal() * sm
+				var l := INF
+				for vor: Vector2 in [u * w + ab, u * float(vs[hn][1]) + ab]:
+					l = minf(l, schwung_luecke(f, f.p, fb, hn, vor, u * minf(heran, maxf(vor.dot(u), 0.0)), andere))
+				if l > float(gut[0]):
+					gut = [l, w, ab]
+				if l >= _schwung_regel("luft_m"):
+					break
+			if gut[2] != Vector2.ZERO:
+				vs[hn] = [gut[1], vs[hn][1]]
+				if not vs.has("seit"):
+					vs["seit"] = {}
+				vs["seit"][hn] = gut[2]
+				vs["seit_immer"] = [hn]
+				return [hn]
+	var weite: Array = frei.filter(func(x: String) -> bool: return not x in nur_eng)
 	return weite if not weite.is_empty() else (frei if not frei.is_empty() else ([best] if best != "" else []))
 
 

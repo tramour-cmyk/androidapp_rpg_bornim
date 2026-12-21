@@ -4798,7 +4798,8 @@ func _ebene_angriff(other: Variant, leap: bool, von := Vector3.INF, daneben := f
 		var sv: Dictionary = vor_ebene.get("seit", {})
 		if not tief_wahl.is_empty():
 			sv = {nm: tief_wahl[2]}
-		if not daneben and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
+		# Chef 21.12., 17:58: der enge Stich neben dem Kumpel geht den Versatz auch beim Fehlschlag („seit_immer“)
+		if (not daneben or nm in (vor_ebene.get("seit_immer", []) as Array)) and sv.has(nm) and kampfort != null and kampfort.has_method("ebene_welt"):
 			var s3: Vector3 = kampfort.ebene_welt(sv[nm]) - kampfort.ebene_welt(Vector2.ZERO)
 			vor += Vector3(s3.x, 0.0, s3.z)
 	var nm_a := nm

@@ -150,7 +150,9 @@ func _meldung(e: Dictionary) -> void:
 				continue
 			var l := INF
 			var u := Vector2.from_angle(float(s["b"]))
-			for weg: Vector2 in [u * float(vor[hn][0]) + (vor.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO), u * float(vor[hn][1])]:
+			# beim engen Stich neben dem Kumpel geht das Bild den Versatz auch im Fehlschlag (ebene.gd „seit_immer“, figur.gd)
+			var sf: Vector2 = (vor.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO) if hn in (vor.get("seit_immer", []) as Array) else Vector2.ZERO
+			for weg: Vector2 in [u * float(vor[hn][0]) + (vor.get("seit", {}) as Dictionary).get(hn, Vector2.ZERO), u * float(vor[hn][1]) + sf]:
 				l = minf(l, _luecke(bahnen[hn], float(f.form["angriffe"][hn]["t"]), s["p"], float(s["b"]), weg, k))
 			var n := "%s %s" % [Arena.kit_key(x), hn]
 			geprueft[n] = int(geprueft.get(n, 0)) + 1
