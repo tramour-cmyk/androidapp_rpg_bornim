@@ -1652,6 +1652,8 @@ func _process(_dt: float) -> void:
 		_stab_griff(anim.current_animation)
 	_shake()
 	_flughub()
+	if not _fuehr.is_empty():
+		_fuehr_bild(_dt)
 	if not _stopp.is_empty():
 		_stopp_bild(_dt)
 	if not paws.is_empty():
@@ -5416,6 +5418,8 @@ class SchildFaust extends SkeletonModifier3D:
 	var oberarm := -2
 	var tief_grad := TIEF_GRAD
 	var fest := false     # 4.4.1: Schild in der festen Faust (figur.gd _schild_fest), dann weder Knick noch Finger
+	var fuehr_achse := Vector3.ZERO     # (10) Schild zur Waffe (figur.gd _fuehr_bild): Achse im Raum des Skeletts
+	var fuehr_rad := 0.0     # und Winkel, um den der linke Oberarm den Schild zur Waffe dreht
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null:
@@ -5432,6 +5436,9 @@ class SchildFaust extends SkeletonModifier3D:
 				var pg := sk.get_bone_global_pose(sk.get_bone_parent(oberarm))
 				var ax := (pg.basis.inverse() * Vector3.BACK).normalized()
 				sk.set_bone_pose_rotation(oberarm, Quaternion(ax, deg_to_rad(tief_grad * w * w * (3.0 - 2.0 * w))) * sk.get_bone_pose_rotation(oberarm))
+		if oberarm >= 0 and fuehr_rad != 0.0:
+			var pf := sk.get_bone_global_pose(sk.get_bone_parent(oberarm))
+			sk.set_bone_pose_rotation(oberarm, Quaternion((pf.basis.inverse() * fuehr_achse).normalized(), fuehr_rad) * sk.get_bone_pose_rotation(oberarm))
 		if hand >= 0 and knick != Quaternion.IDENTITY:
 			sk.set_bone_pose_rotation(hand, sk.get_bone_pose_rotation(hand) * knick)
 		if glieder.is_empty():
@@ -5869,7 +5876,101 @@ func schild_kapseln() -> Array:
 			continue
 		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			out.append_array(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY, true))
+	# (10) Schild zur Waffe: die Pose des Skeletts kennt die Drehung des Oberarms nicht (SchildFaust dreht nach der Pose), hier dieselbe
+	if schild_faust != null and schild_faust.fuehr_rad != 0.0 and schild_faust.oberarm >= 0:
+		var s: Vector3 = sk.global_transform * sk.get_bone_global_pose(schild_faust.oberarm).origin
+		var ax: Vector3 = (sk.global_transform.basis * schild_faust.fuehr_achse).normalized()
+		for c: Array in out:
+			c[0] = s + ((c[0] as Vector3) - s).rotated(ax, schild_faust.fuehr_rad)
+			c[1] = s + ((c[1] as Vector3) - s).rotated(ax, schild_faust.fuehr_rad)
 	return out
+
+
+## (10) Schild zur Waffe, Stufe 2 (Chef 21.12., 15:10): wer mit dem Schild abwehrt, führt ihn der Waffe von [von] entgegen, die in
+## [lands_ms] ankommt. Nur der linke Oberarm dreht, um die Schulter, höchstens max_grad; Zahlen in regeln/waffen_stopp.json
+## „schild_fuehren“. Nur Bild
+var _fuehr := {}
+func schild_fuehren(von: Variant, lands_ms: int) -> void:
+	var r: Dictionary = _waffen_stopp_regel().get("schild_fuehren", {})
+	if r.is_empty() or schild_faust == null or not schild_faust.active:
+		return
+	_fuehr = {"regel": r, "von": von, "uhr": -lands_ms / 1000.0, "rad": 0.0}
+
+
+## die Waffe, wie sie in [s] Sekunden steht, wenn der Schlag weiterläuft; hält sie schon, wie sie steht; vor dem Schlag nichts
+func _waffe_voraus(s: float) -> Array:
+	if anim == null or String(anim.assigned_animation) != schlag_name:
+		return []
+	if String(_stopp.get("phase", "suche")) != "suche":
+		return _waffe_kapseln()
+	var t0: float = anim.current_animation_position
+	anim.seek(minf(t0 + maxf(s, 0.0) * float(tempo.get(schlag_name, 1.0)), anim.get_animation(schlag_name).length), true, true)
+	var out := _waffe_kapseln()
+	anim.seek(t0, true, true)
+	return out
+
+
+func _fuehr_bild(dt: float) -> void:
+	var r: Dictionary = _fuehr["regel"]
+	_fuehr["uhr"] += dt
+	var uhr: float = _fuehr["uhr"]
+	var von: Variant = _fuehr["von"]
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if down or sk == null or not is_instance_valid(von) or uhr > float(r["halt_s"]) + float(r["aus_s"]):
+		schild_faust.fuehr_rad = 0.0
+		_fuehr = {}
+		return
+	var ob := sk.find_bone("upperarm_l")
+	var rad := float(schild_faust.fuehr_rad)
+	schild_faust.fuehr_rad = 0.0     # Lage des Schilds ohne Führen
+	var schild := schild_kapseln()
+	schild_faust.fuehr_rad = rad
+	if ob < 0 or schild.is_empty():
+		return
+	# Der Schild geht vor dem Schlag an die Stelle, an der die Waffe ihm am nächsten kommt, und steht dort, wenn sie kommt. Dazu
+	# wird der Schlag einmal bis zum Aufschlag voraus gemessen, mit dem Vorstoß wie zuletzt. Der Waffe Bild für Bild zu folgen,
+	# hielt sie zu früh an (waffe_stoppt rechnet das Ziel ein Bild voraus: Graks Axt 8 cm vor dem Schild, 46 auf 26 von 48)
+	if not _fuehr.has("ziel"):
+		var gang: Vector3 = (von.position - (_fuehr.get("ort", von.position) as Vector3)) / maxf(dt, 0.001)
+		_fuehr["ort"] = von.position
+		if uhr < -float(r["vor_s"]) - float(r["ein_s"]):
+			return
+		var n := int(r["schritte"])
+		var nah := INF
+		for i in n + 1:
+			var s := -uhr * i / n
+			var voraus: Array = _stopp_zwischen([], von._waffe_voraus(s), 1.0, gang * s)
+			if voraus.is_empty():
+				return     # er schlägt noch nicht
+			var l := _stopp_luecke(voraus, schild, schild.size())
+			if l < nah:
+				nah = l
+				var mitte0: Vector3 = 0.5 * (schild[0][0] + schild[0][1])
+				var eng := INF
+				for c: Array in voraus:
+					var q := Geometry3D.get_closest_point_to_segment(mitte0, c[0], c[1])
+					if q.distance_to(mitte0) < eng:
+						eng = q.distance_to(mitte0)
+						_fuehr["ziel"] = q
+		_fuehr["ab"] = uhr
+		_fuehr["noetig"] = nah > float(r["nah_genug_m"])     # trifft die Waffe den Schild ohnehin, bleibt der Arm, wie er ist
+		if OS.get_environment("MESS") != "":
+			print("FUEHR %s gegen %s: voraus %.3f m bei %.3f s vor dem Aufschlag" % [fighter.id, von.fighter.id, nah, -uhr])
+	if not _fuehr["noetig"]:
+		return
+	var w := smoothstep(float(_fuehr["ab"]), float(_fuehr["ab"]) + float(r["ein_s"]), uhr)
+	if uhr > float(r["halt_s"]):     # der Arm geht weich in die Bewegung zurück
+		w = 1.0 - smoothstep(float(r["halt_s"]), float(r["halt_s"]) + float(r["aus_s"]), uhr)
+	else:
+		var mitte: Vector3 = 0.5 * (schild[0][0] + schild[0][1])
+		var p: Vector3 = _fuehr["ziel"]
+		var s: Vector3 = sk.global_transform * sk.get_bone_global_pose(ob).origin
+		var achse := (mitte - s).cross(p - s)
+		if achse.length() < 0.000001:
+			return
+		schild_faust.fuehr_achse = (sk.global_transform.basis.inverse() * achse).normalized()
+		_fuehr["rad"] = minf((mitte - s).angle_to(p - s), deg_to_rad(float(r["max_grad"])))
+	schild_faust.fuehr_rad = float(_fuehr["rad"]) * w
 
 
 ## wolf_mess_438: der Stab in der Hand als Strecke [a, b, r] längs seines Netzkastens (klingen_kapseln lässt ihn aus), damit der Biss
@@ -6782,6 +6883,8 @@ func waffe_stoppt(anlass: String, ziel: Variant, lands_ms: int) -> void:
 		return
 	_stopp = {"regel": r, "ziel": ziel, "anlass": anlass, "phase": "suche", "uhr": -lands_ms / 1000.0, "rest": 0.0, "alt": [], "ort": position,
 			"nah": INF, "nah_t": 0.0, "ziel_halt": ""}
+	if anlass == "schild":
+		ziel.schild_fuehren(self, lands_ms)
 
 
 ## woran die Waffe hält, als [Kapseln, Zahl der Schildkapseln vorn]: der Körper, davor beim Schild der Schild, bei der Parade die Waffe.
