@@ -19,7 +19,8 @@
 #   Bild zählt wie mess6.gd ab dem Kampfbeginn (Filmbild = Bild + 12); Stelle = Sekunde in der Bewegung; Abstände in m (negativ =
 #   darin); Anteil = wo längs der Klinge (0 Beginn, 1 Spitze); Schneide = Kosinus Schneide zu Schlagrichtung (nan = nicht messbar);
 #   Drehung = Grad, um die sich die Waffe vom Beginn des Hiebs bis zum Kontaktbild um ihren eigenen Schaft gedreht hat
-#   TW9_SPUR=<Figur> gibt dazu jedes Bild ihrer Hiebe aus: TW9_SPUR|Figur|Hieb|Bild|Stelle|Phase|Klinge|Griff|Faust|Schneide|Drehung
+#   TW9_SPUR=<Figur> gibt dazu jedes Bild ihrer Hiebe aus: TW9_SPUR|Figur|Hieb|Bild|Stelle|Phase|Klinge|Griff|Faust|Schneide|Drehung|
+#   Lücke nach den Kapseln des Spiels|deren Körperkapsel|Ziel des Halts
 # Schluss: TW9_ENDE|Nahangriffe|gewertet|mit Verstoß|unbekannte Waffen. Exit 0 = kein Verstoß, 1 = Verstoß, 2 = nicht messbar.
 # Aufruf (ein Kampf): GEGNER=GRAK SAAT=2 KLASSE=FIGHTER SOELDNER= godot --headless --path godot --fixed-fps 60 -s res://tests/treffer_waffe_9.gd
 # Alle Kämpfe mit Auswertung: python tools/sim444/treffer_waffe_9.py <Projektordner godot>
@@ -119,7 +120,10 @@ func _lauf() -> void:
 				r["anlass"] = String(f._stopp["anlass"])
 			var b := _bild(f, z, w, r, n)
 			if OS.get_environment("TW9_SPUR") == id:
-				print("TW9_SPUR|%s|%s|%d|%.3f|%s|%.3f|%.3f|%.3f|%.2f|%.0f" % [id, an, n, b["t"], String(f._stopp.get("phase", "-")), b["klinge"], b["griff"], b["faust"], b["dot"], b["dreh"]])
+				var sp := _luecke(f._waffe_kapseln(), z.koerper())     # zum Vergleich: Waffe und Körper, wie das Spiel sie für den Halt nimmt
+				var sz: Array = z.koerper()[sp[2]] if sp[2] >= 0 else []
+				print("TW9_SPUR|%s|%s|%d|%.3f|%s|%.3f|%.3f|%.3f|%.2f|%.0f|%.3f|%s|%s" % [id, an, n, b["t"], String(f._stopp.get("phase", "-")), b["klinge"], b["griff"], b["faust"], b["dot"], b["dreh"],
+					float(sp[0]), String(sz[3]) if sz.size() > 3 else str(sp[2]), String(f._stopp["ziel"].fighter.id) if f._stopp.has("ziel") and is_instance_valid(f._stopp["ziel"]) else "-"])
 			if b["alle"] < r["tief"]:
 				r["tief"] = b["alle"]
 				r["tief_n"] = n
