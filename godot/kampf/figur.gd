@@ -1542,6 +1542,7 @@ func _stab_griff(nm: String) -> void:
 	if zwei:
 		stab_waffe.transform = stab_waffe.get_meta("griff_zwei")
 	_stab_zwei = zwei
+	_pose_ver += 1
 
 
 ## 175 C: führt der Held einen Stab und sind die Stabschläge geladen?
@@ -5482,6 +5483,7 @@ func _guard(on: bool) -> void:
 			if nm.begins_with("chestTop-sh") or nm.begins_with("sh") or nm.begins_with("up") or nm.begins_with("el") or nm.begins_with("fo"):
 				arm_hold.poses[bi] = sk.get_bone_pose(bi)
 	arm_hold.active = on
+	_pose_ver += 1
 
 
 ## 1363 (Lauf 512, wolf_mess_438 Bild 1281 am Söldner, nachgestellt am Rechner mit Kaufwolf): im Zucken beim Treffer
@@ -5516,6 +5518,7 @@ func _schild_halten(an: bool, ruhe := false, arme: Array = SCHILD_ARM) -> void:
 						p.origin = idle.position_track_interpolate(i, 0.0)
 			schild_halt.poses[bi] = p
 	schild_halt.active = an and not schild_halt.poses.is_empty()
+	_pose_ver += 1
 
 
 ## Halbe Breite am Boden, wie der Bodenschatten (Wolf 1,1 m lang, halb seitlich gesehen; Mensch 0,3 m)
@@ -5608,6 +5611,19 @@ const TIER_DICKE := [["tongue", 0.015], ["jaw", 0.04], ["ear", 0.02], ["tail", 0
 	["spine", 0.16], ["root", 0.16], ["neck", 0.11], ["kopf", 0.1], ["hals", 0.11], ["head", 0.08],
 	["thumb", 0.012], ["index", 0.012], ["middle", 0.012], ["ring", 0.012], ["pinky", 0.012], ["finger", 0.012], ["ball", 0.035], ["leaf", 0.012]]
 var _in_schichten := 0
+var _pose_ver: int = 0
+var _pose_rein_aktiv: int = 0
+var _pose_rein_tag: Array = []
+var _schichten_pose_key: Array = []
+var _schichten_pose_val: Array = []
+var _schichten_res_key: Array = []
+var _schichten_res: Dictionary = {}
+var _rein_pose_key: Array = []
+var _rein_pose_val: Array = []
+var _rein_res_key: Array = []
+var _rein_res: Dictionary = {}
+var _schichten_rufe_neu: int = 0
+var _schichten_rufe_cache: int = 0
 
 func _schichten_sichern(sk: Skeleton3D) -> Array:
 	var b_alt := []
@@ -5627,7 +5643,15 @@ func _schichten_anwenden(sk: Skeleton3D) -> void:
 			if c.has_method("_process_modification_with_delta"):
 				c._process_modification_with_delta(0.0)
 			elif c.has_method("_process_modification"):
-				c._process_modification()
+				if c is Leute.KopfDreher:
+					var kd: Leute.KopfDreher = c as Leute.KopfDreher
+					var w_alt: float = kd.winkel
+					var v_alt: Vector3 = kd.vor
+					kd._process_modification()
+					kd.winkel = w_alt
+					kd.vor = v_alt
+				else:
+					c._process_modification()
 
 func _schichten_zurueck(sk: Skeleton3D, alt: Array) -> void:
 	sk.clear_bones_global_pose_override()
@@ -5640,14 +5664,85 @@ func _schichten_zurueck(sk: Skeleton3D, alt: Array) -> void:
 		if is_instance_valid(p[0]):
 			(p[0] as Node3D).transform = p[1]
 
-func _mit_schichten(fn: Callable) -> Variant:
+static func _kapsel_kopie(a: Array) -> Array:
+	var out: Array = []
+	for c: Variant in a:
+		out.append((c as Array).duplicate() if c is Array else c)
+	return out
+
+func _schichten_schluessel(sk: Skeleton3D) -> Array:
+	var anim_nm: String = String(anim.assigned_animation) if anim != null else ""
+	var cur_nm: String = String(anim.current_animation) if anim != null else ""
+	var anim_pos: float = anim.current_animation_position if anim != null and not is_nan(anim.current_animation_position) else 0.0
+	var anim_spd: float = anim.get_playing_speed() if anim != null and not is_nan(anim.get_playing_speed()) else 0.0
+	var f_rad: float = float(schild_faust.fuehr_rad) if schild_faust != null else 0.0
+	var f_ax: Vector3 = schild_faust.fuehr_achse if schild_faust != null else Vector3.ZERO
+	var f_act: bool = schild_faust.active if schild_faust != null else false
+	var kt: Variant = klinge_tief
+	var k_ziel: float = float(kt.ziel) if kt != null else 0.0
+	var k_sturz: bool = bool(kt.im_sturz) if kt != null else false
+	var k_lage: String = String(kt.sturz_lage) if kt != null else ""
+	var ao: Variant = ausholer
+	var a_an: bool = bool(ao.an) if ao != null else false
+	var a_gew: float = float(ao.gewicht) if ao != null else 0.0
+	var a_ph: float = float(ao.phase) if ao != null else 0.0
+	var nk: Variant = neck
+	var n_fest: bool = bool(nk.fest) if nk != null else false
+	var n_want: float = float(nk.want) if nk != null and not is_nan(float(nk.want)) else 0.0
+	var n_tief: float = float(nk.tief_grad) if nk != null else 0.0
+	var kd_ziel: Vector3 = (_kopf_dreher as Leute.KopfDreher).ziel if _kopf_dreher is Leute.KopfDreher else Vector3.INF
+	return [Engine.get_process_frames(), Engine.get_physics_frames(), sk.get_instance_id(), _pose_ver, _stab_zwei,
+		anim_nm, cur_nm, anim_pos, anim_spd, f_rad, f_ax, f_act, k_ziel, k_sturz, k_lage, a_an, a_gew, a_ph,
+		n_fest, n_want, n_tief, kd_ziel, sk.global_transform]
+
+func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null or _in_schichten > 0:
 		return fn.call()
+	var key: Array = _schichten_schluessel(sk)
+	if _pose_rein_aktiv > 0:
+		var rkey: Array = [_pose_rein_tag, key]
+		if tag != "" and _rein_res_key == rkey and _rein_res.has(tag):
+			_schichten_rufe_cache += 1
+			return _kapsel_kopie(_rein_res[tag] as Array)
+		_in_schichten += 1
+		var alt_r: Array = _schichten_sichern(sk)
+		if _rein_pose_key == rkey and not _rein_pose_val.is_empty():
+			_schichten_rufe_cache += 1
+			_schichten_zurueck(sk, _rein_pose_val)
+		else:
+			_schichten_rufe_neu += 1
+			_schichten_anwenden(sk)
+			_rein_pose_key = rkey
+			_rein_pose_val = _schichten_sichern(sk)
+			_rein_res_key = rkey
+			_rein_res.clear()
+		var res_r: Variant = fn.call()
+		if tag != "" and res_r is Array:
+			_rein_res_key = rkey
+			_rein_res[tag] = _kapsel_kopie(res_r as Array)
+		_schichten_zurueck(sk, alt_r)
+		_in_schichten -= 1
+		return res_r
+	if tag != "" and _schichten_res_key == key and _schichten_res.has(tag):
+		_schichten_rufe_cache += 1
+		return _kapsel_kopie(_schichten_res[tag] as Array)
 	_in_schichten += 1
 	var alt := _schichten_sichern(sk)
-	_schichten_anwenden(sk)
+	if _schichten_pose_key == key and not _schichten_pose_val.is_empty():
+		_schichten_rufe_cache += 1
+		_schichten_zurueck(sk, _schichten_pose_val)
+	else:
+		_schichten_rufe_neu += 1
+		_schichten_anwenden(sk)
+		_schichten_pose_key = key
+		_schichten_pose_val = _schichten_sichern(sk)
+		_schichten_res_key = key
+		_schichten_res.clear()
 	var res: Variant = fn.call()
+	if tag != "" and res is Array:
+		_schichten_res_key = key
+		_schichten_res[tag] = _kapsel_kopie(res as Array)
 	_schichten_zurueck(sk, alt)
 	_in_schichten -= 1
 	return res
@@ -5694,7 +5789,7 @@ func kapseln() -> Array:
 					break
 			out.append([g * sk.get_bone_global_pose(p).origin, g * sk.get_bone_global_pose(i).origin, r * s, nm])
 		return out
-	)
+	, "kapseln")
 
 
 ## 709 (Chef 08.11., 21:36: „dass die Angriffe so sind, dass sie den Gegner treffen“): der Körper als Ziel eines Hiebs. Wie kapseln(),
@@ -5961,7 +6056,7 @@ func schild_kapseln() -> Array:
 			for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 				out.append_array(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY, true))
 		return out
-	)
+	, "schild")
 
 
 ## (10) Schild zur Waffe, Stufe 2 (Chef 21.12., 15:10): wer mit dem Schild abwehrt, führt ihn der Waffe von [von] entgegen, die in
@@ -6015,6 +6110,8 @@ func _pose_rein(name: String, t: float) -> Array:
 				sk.set_bone_pose_rotation(b, a.rotation_track_interpolate(tr, t))
 			Animation.TYPE_SCALE_3D:
 				sk.set_bone_pose_scale(b, a.scale_track_interpolate(tr, t))
+	_pose_rein_aktiv += 1
+	_pose_rein_tag = [name, t]
 	return alt
 
 
@@ -6026,6 +6123,7 @@ func _pose_zurueck(alt: Array) -> void:
 		sk.set_bone_pose_position(b, alt[b + 1][0])
 		sk.set_bone_pose_rotation(b, alt[b + 1][1])
 		sk.set_bone_pose_scale(b, alt[b + 1][2])
+	_pose_rein_aktiv = maxi(_pose_rein_aktiv - 1, 0)
 
 
 ## der eigene Schild ohne Führen in [s] Sekunden, wenn die laufende Bewegung weitergeht
@@ -6168,7 +6266,7 @@ func stab_kapseln() -> Array:
 			for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 				out.append(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY))
 		return out
-	)
+	, "stab")
 
 
 ## 2071: Klingen in der Hand (Anhänger außer Schild, Bogen, Stab) als Strecken [a, b, r] im Raum, wie schild_kapseln
@@ -6197,7 +6295,7 @@ func klingen_kapseln() -> Array:
 				k[2] = mass[1] * 0.5 * absf((at.get_child(0) as Node3D).global_transform.basis.get_scale().x)
 			out.append(k)
 		return out
-	)
+	, "klingen")
 
 
 ## 709: Kasten [g] = [Knochen, Kasten zum Knochen, AABB] als Strecke [a, b, r] längs seiner längsten Achse im Raum [inv]; [flach]:
@@ -7211,10 +7309,20 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 	var frei_t := t0
 	var s_alt := _schichten_sichern(sk) if sk else []
 	_in_schichten += 1
+	var key0: Array = _schichten_schluessel(sk) if sk else []
 	for i in n + 1:
-		anim.seek(minf(t0 + lang * i / n, ende), true, true)
-		if sk:
-			_schichten_anwenden(sk)
+		var t_s: float = minf(t0 + lang * i / n, ende)
+		if i == 0 and sk and _schichten_pose_key == key0 and not _schichten_pose_val.is_empty():
+			_schichten_rufe_cache += 1
+			_schichten_zurueck(sk, _schichten_pose_val)
+		else:
+			anim.seek(t_s, true, true)
+			if sk:
+				_schichten_rufe_neu += 1
+				_schichten_anwenden(sk)
+				if i == 0:
+					_schichten_pose_key = key0
+					_schichten_pose_val = _schichten_sichern(sk)
 		var waffe := _waffe_kapseln(true)
 		for j in (n if i > 0 else 0):     # zwischen zwei gemessenen Stellungen geradlinig
 			var g := float(j + 1) / n
@@ -7274,6 +7382,7 @@ func _stopp_frei(r: Dictionary) -> void:
 			break
 		anim.seek(t, true, true)
 		if sk:
+			_schichten_rufe_neu += 1
 			_schichten_anwenden(sk)
 		if _stopp_luecke(_waffe_kapseln(true), ob[0], ob[1]) >= float(r["beruehrt_m"]):
 			angepasst = true
@@ -7425,7 +7534,7 @@ func _waffe_kapseln(nur_klinge := false) -> Array:
 					for k: Array in ks:
 						k[0] = (k[0] as Vector3).lerp(k[1] as Vector3, ab)
 			return ks + stab_kapseln()
-		)
+		, "waffe_h_%d" % int(nur_klinge))
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null:
 		return []
@@ -7444,7 +7553,7 @@ func _waffe_kapseln(nur_klinge := false) -> Array:
 					for s_k: Array in _mesh_strecken(mm, ab):
 						out.append([tr * (s_k[0] as Vector3), tr * (s_k[1] as Vector3), float(s_k[2]) * sc])
 		return out
-	)
+	, "waffe_m_%d" % int(nur_klinge))
 
 
 ## Entdreht beim Laden zweihändige Angriffsbewegungen mit Waffenknochen (Faustgriff), deren Unterarm-Roll-Singularität die Schneide
@@ -8699,6 +8808,7 @@ func trinke(item: String) -> int:
 		waffe.top_level = true
 		waffe.global_transform = g
 		trinkhaende.guertel = waffe
+		_pose_ver += 1
 	trinkhaende.pose = "trinken_hand"
 	var tp := Feuerhaende.tz("tempo", 1.0)
 	_play("Ruhe_Trinken", 0.2)
@@ -8711,6 +8821,7 @@ func trinke(item: String) -> int:
 			waffe.top_level = false
 			waffe.transform = lok
 		if is_instance_valid(ff): ff.active = true
+		_pose_ver += 1
 		_idle())
 	return int(dauer * 1000.0)
 
