@@ -53,7 +53,12 @@ const LAUF := [["A", 1, 8, "npc_handy"], ["A", 2, 8, "npc_handy"], ["A", 3, 8, "
 	["B", 0, 6, "npc_handy"], ["B", 0, 13, "npc_handy"], ["B", 0, 6, "npc_1024"], ["B", 0, 13, "npc_1024"]]
 # Nachmessung 22.12.: Geminis neu gebaute NPCs (npc_stufe2) gegen die alte Fassung im selben Lauf
 const LAUF_NEU := [["B", 0, 13, "npc_handy"], ["B", 0, 6, "npc_stufe2"], ["B", 0, 13, "npc_stufe2"]]
-const KURZ := {"npc_handy": "512", "npc_1024": "1024", "npc_stufe2": "stufe2"}
+# Lauf 4, 22.12. abends: npc_handy ohne Relief (Anschluss an Lauf 3), dann mit Relief wie im Spiel (relief.gd) npc_handy,
+# npc_stufe4_v2 und zuletzt npc_hybrid (Bilder bis 4096²: geht der Speicher aus, sind die anderen schon gemessen)
+const LAUF_4 := [["B", 0, 13, "npc_handy"], ["B", 0, 13, "npc_handy", true], ["B", 0, 13, "npc_stufe4_v2", true], ["B", 0, 13, "npc_hybrid", true]]
+const KURZ := {"npc_handy": "512", "npc_1024": "1024", "npc_stufe2": "stufe2", "npc_stufe4_v2": "stufe4v2", "npc_hybrid": "hybrid"}
+const TITEL := {"npc_handy": "Bilder 512²", "npc_1024": "Bilder 1024²", "npc_stufe2": "neu gebaut (Stufe 2)", "npc_stufe4_v2": "Stufe 4 v2", "npc_hybrid": "npc_hybrid"}
+const OHNE_ZUSATZ := ["npc_stufe2", "npc_stufe4_v2"]   # Dateien heißen <name>.glb statt <name>_hybrid.glb
 
 var szene := "B"
 var stufe := 2
@@ -79,6 +84,8 @@ var farben := {}                       # npc_stufe2: npc_farben.json, Name -> St
 var bilder_einzig := {}                # Kennung jedes Bildes, das ein Figurenstoff trägt (Beleg für den Bildteiler)
 var lauf: Array = LAUF
 var getoent := 0                       # Stoffe mit gesetzter toenung
+var relief := false                    # Relief der Kaufmodelle wie gebiet.gd:485 (Relief.setze)
+var mit_relief := 0                    # Stoffe, an denen ein Reliefbild hängt
 
 var _sek_bilder := 0
 var _sek_summe := 0.0
@@ -116,12 +123,15 @@ func _ready() -> void:
 		elif a.begins_with("--stufe="): stufe = int(a.substr(8))
 		elif a.begins_with("--anzahl="): anzahl = int(a.substr(9))
 		elif a.begins_with("--bilder="): bilder = a.substr(9)
+		elif a == "--relief": relief = true
 		elif a.begins_with("--sekunden="): mess_sek = int(a.substr(11))
 		elif a.begins_with("--standbild="): standbild = a.substr(12)
 	# Start von außen (messen.sh): die Start-Aktivität reicht keine Parameter durch, darum eine Datei in user://
 	if FileAccess.file_exists("user://lauf.txt"):
 		selbst = true
-		if FileAccess.get_file_as_string("user://lauf.txt").strip_edges() == "neu": lauf = LAUF_NEU
+		var welcher := FileAccess.get_file_as_string("user://lauf.txt").strip_edges()
+		if welcher == "neu": lauf = LAUF_NEU
+		elif welcher == "4": lauf = LAUF_4
 		DirAccess.remove_absolute("user://lauf.txt")
 	_knoepfe()
 	_letzt = Time.get_ticks_usec()
@@ -305,6 +315,9 @@ func _male(n: Node, aus: Array, ton := {}) -> void:    # gebiet.gd male ohne Geb
 			var bild: Texture2D = _mip(tex) if tex else weiss
 			bilder_einzig[bild.get_instance_id()] = true
 			m.set_shader_parameter("tex", bild)
+			if relief and tex:                # gebiet.gd:485; Zuordnung nach dem Namen des Farbbilds (relief.gd, daten/relief.json)
+				Relief.setze(m, tex)
+				if m.get_shader_parameter("relief") != null: mit_relief += 1
 			# npc_stufe2: Farbe je Stoff als toenung wie heldfigur.gd:859, 873-874 (toen_hell 0: toon.gdshader „ALBEDO *= toenung“)
 			var t: Dictionary = ton.get(String(src.resource_name) if src else "", {})
 			if t.has("toenung"):
@@ -397,6 +410,7 @@ func baue() -> void:
 	var t0 := Time.get_ticks_msec()
 	netze = 0
 	getoent = 0
+	mit_relief = 0
 	bilder_einzig.clear()
 	if bilder == "npc_stufe2" and farben.is_empty():
 		farben = JSON.parse_string(FileAccess.get_file_as_string("res://bau/daten/npc_stufe2/npc_farben.json"))["npcs"]
@@ -410,7 +424,7 @@ func baue() -> void:
 	var reihen := ceili(float(n) / spalten)
 	var halter := []
 	for i in n:
-		var m := _lade("res://bau/daten/%s/%s%s.bin" % [ordner, NPCS[i], "" if ordner == "npc_stufe2" else "_hybrid"])
+		var m := _lade("res://bau/daten/%s/%s%s.bin" % [ordner, NPCS[i], "" if ordner in OHNE_ZUSATZ else "_hybrid"])
 		if m == null: continue
 		figuren.add_child(m)
 		@warning_ignore("integer_division")
@@ -436,11 +450,11 @@ func baue() -> void:
 		for h in halter:
 			_halte(h[0], h[1], "l" if h[2] == 2 else "r", "res://bau/daten/stufe%d/%s.bin" % [stufe, WAFFEN[stufe][h[2]]], h[2] == 2)
 	lade_ms = Time.get_ticks_msec() - t0
-	print("MESS GEBAUT %s Laden %d ms, Netze %d, verschiedene Bilder %d, Stoffe mit toenung %d" % [name_jetzt(), lade_ms, netze, bilder_einzig.size(), getoent])
+	print("MESS GEBAUT %s Laden %d ms, Netze %d, verschiedene Bilder %d, Stoffe mit toenung %d, Stoffe mit Relief %d" % [name_jetzt(), lade_ms, netze, bilder_einzig.size(), getoent, mit_relief])
 
 
 func name_jetzt() -> String:
-	return ("A_stufe%d" % stufe) if szene == "A" else "B_%d_%s" % [anzahl, KURZ[bilder]]
+	return ("A_stufe%d" % stufe) if szene == "A" else "B_%d_%s%s" % [anzahl, KURZ[bilder], "_relief" if relief else ""]
 
 
 # ---------------------------------------------------------------- Anzeige, Knöpfe
@@ -491,6 +505,9 @@ func _knoepfe() -> void:
 		_knopf("512²", _wahl.bind("bilder", "npc_handy"), bilder == "npc_handy")
 		_knopf("1024²", _wahl.bind("bilder", "npc_1024"), bilder == "npc_1024")
 		_knopf("neu", _wahl.bind("bilder", "npc_stufe2"), bilder == "npc_stufe2")
+		_knopf("4 v2", _wahl.bind("bilder", "npc_stufe4_v2"), bilder == "npc_stufe4_v2")
+		_knopf("hybrid", _wahl.bind("bilder", "npc_hybrid"), bilder == "npc_hybrid")
+		_knopf("Relief", _wahl.bind("relief", not relief), relief)
 	_knopf("Nah" if not nah else "Fern", _nah_fern)
 	_knopf("Messen", _messen_knopf)
 	_knopf("Selbstlauf", _selbstlauf)
@@ -522,7 +539,7 @@ const KOPF := "sek;fps;ms_mittel;ms_schlechtestes;grafik_cpu_ms;grafik_gpu_ms;ze
 func messe() -> void:
 	mess_datei = FileAccess.open("user://messung_%s.csv" % name_jetzt(), FileAccess.WRITE)
 	if mess_datei:
-		mess_datei.store_line("# %s; Laden %d ms; Netze %d; verschiedene Bilder %d; Stoffe mit toenung %d; %s; Bildbreite %.1f m; %s" % [name_jetzt(), lade_ms, netze, bilder_einzig.size(), getoent,
+		mess_datei.store_line("# %s; Laden %d ms; Netze %d; verschiedene Bilder %d; Stoffe mit toenung %d; Stoffe mit Relief %d; %s; Bildbreite %.1f m; %s" % [name_jetzt(), lade_ms, netze, bilder_einzig.size(), getoent, mit_relief,
 			RenderingServer.get_current_rendering_method(), kamera.size, str(DisplayServer.window_get_size())])
 		mess_datei.store_line(KOPF)
 	print("MESS START %s" % name_jetzt())
@@ -541,6 +558,7 @@ func _selbstlauf() -> void:
 		if szene == "A": stufe = lauf[i][1]
 		anzahl = lauf[i][2]
 		bilder = lauf[i][3]
+		relief = lauf[i].size() > 4 and lauf[i][4]
 		nah = szene == "A"
 		_knoepfe()
 		await baue()
@@ -612,9 +630,9 @@ func _process(_dt: float) -> void:
 			if mess_datei: mess_datei.close()
 			mess_datei = null
 			_fertig_gemessen.emit()
-	var kopf := ("Waffen, Stufe %d, 8 Figuren" % stufe) if szene == "A" else "Dorf, %d NPCs, %s" % [anzahl, {"npc_handy": "Bilder 512²", "npc_1024": "Bilder 1024²", "npc_stufe2": "neu gebaut (Stufe 2)"}[bilder]]
+	var kopf := ("Waffen, Stufe %d, 8 Figuren" % stufe) if szene == "A" else "Dorf, %d NPCs, %s%s" % [anzahl, TITEL[bilder], ", Relief" if relief else ""]
 	anzeige.text = "%s, %s%s\nFPS %.1f   ms je Bild %.1f (schlechtestes %.1f)\nGrafikzeit CPU %.1f ms, GPU %.1f ms\nZeichenaufrufe %d (Bild %d, Schatten %d)\nDreiecke %s (Bild %s, Schatten %s)\nGrafikspeicher %.0f MB, davon Bilder %.0f MB\nNetze %d, Laden %.1f s   %s" % [
-		kopf, "nah" if nah else "fern", ("   Lauf %d von %d" % [lauf_i + 1, LAUF.size()]) if lauf_i >= 0 else "",
+		kopf, "nah" if nah else "fern", ("   Lauf %d von %d" % [lauf_i + 1, lauf.size()]) if lauf_i >= 0 else "",
 		z.fps, z.mittel, z.max, z.cpu, z.gpu, z.aufrufe, z.aufrufe_bild, z.aufrufe_schatten,
 		_tsd(z.dreiecke), _tsd(z.dreiecke_bild), _tsd(z.dreiecke_schatten), z.grafik, z.bilder, netze, lade_ms / 1000.0, stand]
 

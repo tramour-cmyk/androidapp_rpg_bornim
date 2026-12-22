@@ -7,6 +7,9 @@ set -euo pipefail
 HIER="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HIER/../.." && pwd)"
 QUELLE="${QUELLE:-/c/Bornim/probe_umhang/benchmark}"
+HYBRID="${HYBRID:-/c/Bornim/probe_umhang/npc_hybrid}"        # Fassung mit Bildern bis 4096² (Lauf 4), nur gelesen
+STUFE4="${STUFE4:-/c/Bornim/probe_umhang/npc_stufe4_v2}"     # Geminis Fassung Stufe 4 v2 (Lauf 4), nur gelesen
+NPCS="aldric borin bram garrick gwenna jorin liska lyra morwen osric pim rowena thessa"
 STUFE2="${STUFE2:-/c/Bornim/probe_umhang/npc_stufe2}"   # Geminis neu gebaute Dorf-NPCs (22.12.), nur gelesen
 GODOT="${GODOT:-/c/Bornim/Werkzeuge/Godot/Godot_v4.7.2-stable_win64_console.exe}"
 BLENDER="${BLENDER:-/c/Bornim/Werkzeuge/blender-5.2.3-windows-x64/blender.exe}"
@@ -26,6 +29,18 @@ fuellen() {
 	mkdir -p "$BAU/daten/npc_stufe2"
 	for f in "$STUFE2"/*.glb; do cp "$f" "$BAU/daten/npc_stufe2/$(basename "${f%.glb}").bin"; done
 	cp "$STUFE2/npc_farben.json" "$BAU/daten/npc_stufe2/"
+	mkdir -p "$BAU/daten/npc_stufe4_v2" "$BAU/daten/npc_hybrid"
+	for n in $NPCS; do
+		cp "$STUFE4/$n.glb" "$BAU/daten/npc_stufe4_v2/$n.bin"
+		cp "$HYBRID/${n}_hybrid.glb" "$BAU/daten/npc_hybrid/${n}_hybrid.bin"
+	done
+	# Relief wie im Spiel: relief.gd und daten/relief.json unveraendert aus godot/; die Reliefbilder legt im Spiel der Bau aus dem
+	# Kaufpaket ab (tools/godot/relief_bilder.py), hier kommen sie aus Geminis Pruefprojekt (ausserhalb des Repos). relief.gd liest
+	# fest res://daten/, darum liegt dieser Teil in daten/ statt bau/ (beides nicht versioniert)
+	rm -rf "$HIER/daten"; mkdir -p "$HIER/daten/relief"
+	cp "$REPO/godot/skripte/relief.gd" "$BAU/skripte/"
+	cp "$REPO/godot/daten/relief.json" "$HIER/daten/"
+	cp "$STUFE4/godot_proj/daten/relief"/*.bild "$HIER/daten/relief/"
 	# Stufe 1: die heutigen Spielwaffen aus waffen.py (dort gibt es keinen Zweihaender, keine Streitaxt, keinen Turmschild:
 	# Langschwert, Handaxt und Schild stehen dafuer)
 	local tmp; tmp="$(mktemp -d)"
