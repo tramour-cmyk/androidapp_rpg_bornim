@@ -46,7 +46,7 @@ void fragment() {
 # --- eigene Festlegungen der Mess-App
 const MESS_SEK := 120                  # Auftrag: zwei Minuten je Einstellung
 const RUHE_SEK := 5                    # nach dem Laden, bevor gezählt wird
-const NAH_SEK := 8                     # Selbstlauf: so lange nah für das Standbild
+const NAH_SEK := 12                    # Selbstlauf: so lange nah für das Standbild
 const NPCS := ["aldric", "borin", "bram", "garrick", "gwenna", "jorin", "liska", "lyra", "morwen", "osric", "pim", "rowena", "thessa"]
 const WAFFEN := {1: ["longsword", "handaxe", "shield"], 2: ["greatsword", "battleaxe", "tower_shield"], 3: ["greatsword", "battleaxe", "tower_shield"]}
 const LAUF := [["A", 1, 8, "npc_handy"], ["A", 2, 8, "npc_handy"], ["A", 3, 8, "npc_handy"],
@@ -341,8 +341,8 @@ func _bewege(m: Node3D, sk: Skeleton3D, i: int) -> void:
 	ap.seek(fmod(i * 0.37, ap.current_animation_length), true)
 
 
-## Waffe in die Hand (eigene Haltung der Mess-App: Klinge 45° nach vorn oben, Schild mit der Vorderseite nach vorn)
-func _halte(m: Node3D, sk: Skeleton3D, seite: String, p: String, schild: bool) -> void:
+## Waffe in die Hand (eigene Haltung der Mess-App: Klinge aufrecht, Schild mit der Vorderseite nach vorn)
+func _halte(m: Node3D, sk: Skeleton3D, seite: String, p: String, _schild: bool) -> void:
 	var bi := sk.find_bone("hand_" + seite)
 	var w := _lade(p)
 	if bi < 0 or w == null: return
@@ -356,8 +356,8 @@ func _halte(m: Node3D, sk: Skeleton3D, seite: String, p: String, schild: bool) -
 	var mf := sk.find_bone("middle_01_" + seite)
 	if mf >= 0: griff = g.origin.lerp(sk.get_bone_global_pose(mf).origin, 0.8)
 	var figur := (m.global_transform.affine_inverse() * sk.global_transform).basis.orthonormalized()   # Skelett im Raum der Figur
-	var soll := Basis.IDENTITY if schild else Basis(Vector3.RIGHT, deg_to_rad(45.0)) * Basis(Vector3.UP, deg_to_rad(90.0))
-	w.transform = Transform3D(g.basis.orthonormalized().inverse() * figur.inverse() * soll, g.affine_inverse() * griff)
+	# aufrecht, Fläche zur Kamera (45° nach vorn zeigte bei 30° Blick von oben genau zur Kamera: Klinge verkürzt)
+	w.transform = Transform3D(g.basis.orthonormalized().inverse() * figur.inverse(), g.affine_inverse() * griff)
 
 
 func leere() -> void:
@@ -404,8 +404,9 @@ func baue() -> void:
 		_bewege(m, sk, 0 if szene == "A" else i)   # Waffen: alle im ersten Ruhe-Clip, damit die Waffe frei bleibt
 		if szene == "A": halter.append([m, sk, i % 3])
 	if not halter.is_empty():
-		await get_tree().process_frame            # die Haltung des Clips steht erst nach einem Bild im Skelett
-		await get_tree().process_frame
+		# die Haltung des Clips muss im Skelett stehen, bevor die Waffe ausgerichtet wird (am A56 reichten zwei Bilder nicht:
+		# Klingen zeigten zur Kamera)
+		await get_tree().create_timer(0.5).timeout
 		for h in halter:
 			_halte(h[0], h[1], "l" if h[2] == 2 else "r", "res://bau/daten/stufe%d/%s.bin" % [stufe, WAFFEN[stufe][h[2]]], h[2] == 2)
 	lade_ms = Time.get_ticks_msec() - t0

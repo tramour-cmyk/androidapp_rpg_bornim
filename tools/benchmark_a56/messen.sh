@@ -16,7 +16,12 @@ lauf() {
 	adb logcat -c
 	adb shell am force-stop $PAKET
 	echo "start;$(date '+%H:%M:%S');$(temp)" > "$ZIEL/daten/temperatur.csv"
-	adb shell am start -n $PAKET/com.godot.game.GodotApp --esa command_line_params "--selbstlauf"
+	# GodotApp ist nicht von aussen startbar, die Start-Aktivitaet reicht den Parameter --selbstlauf nicht durch (am A56 gesehen):
+	# normal starten und den Knopf „Selbstlauf“ antippen (Lage bei 1080x2340, zweite Knopfzeile)
+	adb shell am start -n $PAKET/com.godot.game.GodotAppLauncher
+	until adb logcat -d -s godot:I | grep -q "MESS GEBAUT"; do sleep 1; done
+	sleep 2
+	adb shell input tap 262 2225
 	local gesehen=""
 	while true; do
 		sleep 2
@@ -29,7 +34,7 @@ lauf() {
 			case "$z" in
 				"MESS START "*) n="${z#MESS START }"; echo "$n;anfang;$(date '+%H:%M:%S');$(temp)" >> "$ZIEL/daten/temperatur.csv"; (sleep 20; bild "$n") & ;;
 				"MESS ENDE "*) n="${z#MESS ENDE }"; echo "$n;ende;$(date '+%H:%M:%S');$(temp)" >> "$ZIEL/daten/temperatur.csv" ;;
-				"MESS BILD2 "*) n="${z#MESS BILD2 }"; sleep 3; bild "${n}_zweite_bildbreite" ;;
+				"MESS BILD2 "*) n="${z#MESS BILD2 }"; sleep 1; bild "${n}_zweite_bildbreite" ;;
 				"MESS SELBSTLAUF FERTIG"*) wait; holen; return 0 ;;
 			esac
 		done <<< "$log"
