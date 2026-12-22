@@ -5,6 +5,9 @@ extends SceneTree
 # lang, ohne deutsche Buchstaben (ä ö ü ß). Gleiche Fassungen (Eigennamen wie „Bornim“, „Goblin“) sind erlaubt. Felder mit „_“
 # vorn sind Anmerkungen und zählen nicht. Ohne diesen Test fiele ein neuer Text ohne „en“ still auf Deutsch zurück (sprache.gd).
 # Offene Stellen im Code (keine Textdatei) stehen in OFFEN mit Grund; der Test nennt sie und meldet, wenn eine erledigt ist.
+# Nacht 22.12. (Fragen 2 bis 5, Chef „folgt der Empfehlung“): die alten englischen Namen aus docs/STORY-BRS-OBERFLAECHE.md:62-69
+# („heute“-Spalte) und „fire flask“ stehen nirgends mehr in daten/, skripte/, regeln/; „Überragender“ (Güte heißt „Kostbarer“) auch
+# nicht; der Heldenschirm (menue.gd) zeigt auf Englisch das englische Volksmerkmal (docs/STORY-BRS-ERSCHAFFUNG.md [954.1.volk.…]).
 # Ohne Bild. Exit = Fehler; letzte Zeile „ENGLISCH49 …“. Aufruf: im Ordner godot  godot --headless --path . -s res://tests/englisch_49.gd
 
 const ORDNER := "res://daten"
@@ -14,6 +17,10 @@ const OFFEN := [
 	["res://skripte/menue.gd", "Prozessorkerne: ", "Geräteangaben im Systemmenü nur deutsch; offene Frage 14 an den Chef (Bericht Chemnitz 22.12.)"],
 	["res://skripte/messung.gd", "Bilder je Sekunde: ", "Messwerte unter den Geräteangaben nur deutsch; offene Frage 14 an den Chef"],
 ]
+
+const ALT_NAMEN := ["Potion of Healing", "Potion of Greater Healing", "Potion of Superior Healing", "Alchemist's Fire",
+	"Gauntlets of Ogre Power", "Cloak of Protection", "fire flask", "Überragender"]
+const ALT_ORDNER := ["res://daten", "res://skripte", "res://regeln"]
 
 var fehler := 0
 var paare := 0
@@ -28,6 +35,10 @@ func pruefe(was: String, gut: bool) -> void:
 
 
 func _initialize() -> void:
+	_lauf.call_deferred()
+
+
+func _lauf() -> void:
 	# Selbstprobe: die Prüfung erkennt fehlendes, leeres und deutsches Englisch, kurze Listen und Felder ohne „_en“
 	var schlecht := [{"de": "Haus"}, {"de": "Haus", "en": ""}, {"de": "Söldner", "en": "Söldner"}, {"de": ["a", "b"], "en": ["a"]},
 		{"name_de": "Haus"}]
@@ -60,6 +71,29 @@ func _initialize() -> void:
 		if da:
 			print("offen  %s „%s“: %s" % [o[0], o[1], o[2]])
 		pruefe("offene Stelle %s noch da (sonst aus OFFEN streichen)" % o[0], da)
+	# alte Namen (Fragen 2 bis 4)
+	for o in ALT_ORDNER:
+		for f in _dateien(o, [".json", ".gd"]):
+			var text := FileAccess.get_file_as_string(f)
+			for n in ALT_NAMEN:
+				if text.containsn(n): pruefe("%s ohne alten Namen „%s“" % [f, n], false)
+	# Volksmerkmal im Heldenschirm englisch (Frage 5)
+	var alt_lang := Sprache.lang
+	Sprache.lade()
+	Sprache.lang = "en"   # nur im Speicher, keine Einstellung schreiben
+	for volk in ErschaffungBrs.VOLK:
+		var z := Zustand.new()
+		var hw := BrsHeld.fuer_spiel("Mira", volk, "Wachsoldat", z.neue_uid)
+		var de_name := hw.merkmal()
+		var en_name := String(ErschaffungBrs.ERKLAER["volk"][volk]["en"]).get_slice(":", 0)
+		var m := Menue.new(hw, z)
+		root.add_child(m)
+		await process_frame
+		var t := " | ".join(PackedStringArray(m.find_children("*", "Label", true, false).map(func(l): return l.text)))
+		pruefe("Heldenschirm %s englisch: „%s“ statt „%s“" % [volk, en_name, de_name], de_name != "" and t.contains(en_name) and not t.contains(de_name))
+		m.queue_free()
+		await process_frame
+	Sprache.lang = alt_lang
 	print("ENGLISCH49 %d Dateien, %d Paare, %d Felder, %d Fehler" % [dateien, paare, felder, fehler])
 	quit(fehler)
 
@@ -74,6 +108,19 @@ func _json_dateien(pfad: String) -> Array:
 			aus.append(pfad.path_join(f))
 	for u in d.get_directories():
 		aus.append_array(_json_dateien(pfad.path_join(u)))
+	return aus
+
+
+func _dateien(pfad: String, endungen: Array) -> Array:
+	var aus := []
+	var d := DirAccess.open(pfad)
+	if d == null:
+		return aus
+	for f in d.get_files():
+		if endungen.any(func(e): return f.ends_with(e)):
+			aus.append(pfad.path_join(f))
+	for u in d.get_directories():
+		aus.append_array(_dateien(pfad.path_join(u), endungen))
 	return aus
 
 
