@@ -20,3 +20,9 @@ signing.properties
 
 # 2151: Blender-Umgebung (Verweis auf ~/bl, bau_am_rechner.py), nie committen
 /bl
+
+.serena/
+
+.env
+
+*.bak*

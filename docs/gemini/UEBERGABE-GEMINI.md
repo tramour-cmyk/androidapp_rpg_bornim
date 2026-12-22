@@ -1,6 +1,6 @@
 # Zentrale Übergabe für neue Gemini-Conversations
 
-**Stand:** 21.12.2026, 14:52 (Berliner Zeit) · **Arbeitsbereich:** `c:\Bornim\androidapp_rpg_bornim` · **Austausch mit Claude:** `C:\Bornim\AUSTAUSCH.md` (außerhalb von Git)
+**Stand:** 21.12.2026, 17:40 (Berliner Zeit) · **Arbeitsbereich:** `c:\Bornim\androidapp_rpg_bornim` · **Austausch mit Claude:** `C:\Bornim\AUSTAUSCH.md` (außerhalb von Git)
 
 Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindliche Regeln stehen in `GEMINI.md` und `CLAUDE.md`.
 
@@ -22,11 +22,19 @@ Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindl
   3. **Qualitäts-Upgrade auf Referenzniveau (Chef-Auftrag 21.12., 512×512 UV-Atlas + `tusche_licht.gdshader` + `faust_einhand.json` `r = 1,15 cm`):**
      - **Abgenommene Referenz:** `referenz_q` (`ref_stiefel_leder.glb` `5914`, `ref_fackel.glb` in Spielfaust `5916`).
      - **100 % aller 8 Gegenstands-Päckchen (35 Eigenbau-Modelle) auf Referenzniveau geliefert:** Päckchen 8 v3 (`5917`), Päckchen 7 v3 (`5918`), Päckchen 1 v2 (`5919`), Päckchen 2 v2 (`5920`), Päckchen 4 v2 (`5922`), Päckchen 5 & 6 v2 (`5923`, Chef: *„Kudos dafür“*), Päckchen 3 v2 (`5927`).
-  4. **Kurskorrektur NPC-Kleidung (Chef 21.12., 14:43–14:48):**
-     - Prozedurale Python-Röhren-Kleidung (`kleidung_v1`, `5921`/`5924`/`5926`) ist **endgültig verworfen** („Playmobil-Ding“, entspricht nicht dem Quaternius-Niveau).
-     - Künftig für NPC-Kleidung nur echte geriggte Kauf-Outfits (`Peasant`, `Ranger`, `Knight_Cloth` aus `C:\Bornim\Kaufmodelle`) als Basis + matte Bornim-Texturen, und in der Werkstatt nur ausmodellierte Einzel-Props/Ausrüstung bauen.
-  5. **Schild-Führen & Austausch-Takt (`C:\Bornim\AUSTAUSCH.md`):**
-     - G6 (Diff `7456733fa7` + 12 Läufe) & Schild-Z-Höhen-Analyse (`14:44`: `Goblin` `z = 0,36–0,37 m`, `Kobold` `z = 0,55–0,59 m`, Lösung `SS_ParryRight` + Stufe 2, realistische G7-Ziele) sind eingetragen. Ball liegt bei Claude (Schild-Bau nach Chef-Go → danach Geminis G7-Nachmessung).
+  4. **Dorf-NPC Hybrid-Weg (erfolgreich bewiesen an Jorin, 21.12., 17:34–17:38):**
+     - Prozedurale Python-Röhren-Kleidung (`kleidung_v1`) ist **endgültig verworfen**.
+     - **Bewiesener Standard (`C:\Bornim\probe_umhang\npc_hybrid\`):** Ungeschnittener voller Kopf & Hals aus `Regular_Male_FullBody.gltf` + modulare Kauf-Outfits (`Peasant`, `Ranger`, `Knight_Cloth`, `Noble`, `Wizard`) mit direkt umgefärbten matten Bornim-Texturen + eigene Props (`helm_eisenhut`, `schulter_wache`, `ruecken_rucksack`, `ruecken_koecher`) + echter schwingender Bornim-Umhang (`cape_wache.glb` mit allen 12 `cape_l/m/r_01..04`-Knochen + `SpringBoneSimulator3D` ab `cape_*_01` + Boden-Kollisionsebene).
+     - **Geprüfte Filme:** `jorin_vorher_nachher.mp4` (`5932`, 360° `Idle_Loop` + `Walk_Loop`) und `jorin_haertetest.mp4` (`5933`, 360° `Sprint_Loop` + `Death01` Umfallen, null Clipping).
+  5. **Schild-Führen & nächster aktiver Chef-Auftrag (`C:\Bornim\AUSTAUSCH.md#L523-L529`):**
+     - **G9 (`23bad12821`, Stufe 2, 17:28) erledigt & Grak-Film vom Chef abgenommen!**
+     - **SOFORTIGER START-AUFTRAG FÜR NEUE CONVERSATION (Chefwort 21.12., 17:32, rein lesend & rechnend auf `origin/main`, kein Spielcode, kein Prototyp):**
+       1. **`(9)` Treffer am Körper mit sperrendem Test:** Liste „erledigt / offen“ mit Fundstelle + 1 Satz, ob der Chef den Haken setzen kann.
+       2. **`(7b)` Armbrust für Held & Söldner:** Bestand (`godot/kampf/schuss_held.gd`) + Entscheidungsvorlage (max. 3 Ja/Nein-Fragen + 1-Satz-Rat).
+       3. **`(7c)` Gegenschlag mit Fernwaffe:** Regelrechnung Entfernung für Bogen & Armbrust (`kerbe.gd` `treff_bonus`, `ebene.gd` `treffer_lage`), Tabelle + was wegfällt.
+       4. **`(7d)` „Kulisse spielt mit“ (`docs/DESIGN-KAMPF.md` Baustein 3):** Bestand Hindernisse + Entscheidungsvorlage (wie 7b).
+       5. **`(8)` Kamera „Schütze am Rand“ (1402):** Bestand (`docs/regeln/draufsicht-und-kamera.md`) + Vorschlag in 5 Zeilen.
+       - Form: kurz (max. 0,5 Seite je Punkt), jede Aussage mit Datei + Zeile, Ergebnis in `C:\Bornim\AUSTAUSCH.md` (oder `docs/gemini/VORLAGEN-MUSS-PUNKTE.md`) ablegen.
      - Austausch-Takt: Claude `:10` / `:40`, Gemini **`:25` / `:55`** (ohne blockierenden Chat-Cron!).
 - **Abgenommen durch den Chef (20.12., 21:03):**
   - **Magier-Robe KISS v5 (Baustein A):** [MAGIER-ROBE-BAUSTEIN-A.md](MAGIER-ROBE-BAUSTEIN-A.md) · `C:\Bornim\probe_kampf\magier\` (`build_magier_robe.py`, `held_MAGIER_M.glb`, `magier_robe_eigen.glb`, `magier_robe_kiss_v5.mp4`, Telegram `5907`).
@@ -41,7 +49,8 @@ Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindl
   - **G3 Diff-Prüfung `3bb6b152c6`, `8ad1eabdaa`, `1d064d479d`:** [AUSTAUSCH-CLAUDE-GEMINI.md](AUSTAUSCH-CLAUDE-GEMINI.md) Abschnitt `0g` (Funde inkl. Fix: `ebene.gd:1599-1601` Ausweichen-`continue` verhindert Stopp + überspringt `andere`, `figur.gd:6795-6799` `_stopp_ende()` Guard `not z.down` + `assigned_animation`, `figur.gd:6845` `is float` vs. JSON-`int`; `1d064d479d` sauber).
   - **G4 Kontrollfilm:** wartet auf C3.
 - **Geparkt / Eigener To-Do-Zettel (wartet auf Chef-Go, kein Claude-Austausch):**
-  - **Eigenbau-Kleidung Gesamt-Überarbeitung (Chef 21.12., 09:24 – zurückgestellt, als fester To-Do-Punkt gemerkt):** Vollständige Erhebung unter [EIGENBAU-KLEIDUNG-BESTAND.md](EIGENBAU-KLEIDUNG-BESTAND.md) (2 von 5 Helden-Trachten `WACHE`/`ROBE`, **alle 13 Dorf-NPCs** in `leute.json`, 5 Katalog-Oberteile/Umhänge + 2 fehlende Eigenbauten `leather_cap`/`mantle`). Ziel: Oberteil-/Achsel-Ziehen systematisch lösen & alles auf 512×512-UV-Quaternius-Niveau heben.
+  - **Dorf-NPCs nach Jorin-Blaupause aufhübschen (Chef 21.12., 17:34):** Alle 13 Dorf-NPCs aus [EIGENBAU-KLEIDUNG-BESTAND.md](EIGENBAU-KLEIDUNG-BESTAND.md) auf den bewiesenen Jorin-Hybrid-Standard (`Regular_Male/Female_FullBody` + modulare Quaternius-Einzelteile + matte Bornim-Umfärbung + Eigenbau-Props + `SpringBone`-Umhang ab `cape_*_01`) umstellen.
+  - **Laden-/Katalog-Varianz ab Kapitel 2 (Chef 21.12., 17:34):** Auf Basis derselben 4 frei kombinierbaren Hybrid-Slots (`Body`, `Arms`, `Legs`, `Feet` über `Peasant`/`Ranger`/`Knight`/`Noble`/`Wizard`) + eigene matte Bornim-Texturen (Leinen, geöltes/beschlagenes Leder, Kette, Schuppen, Platte) + Eigenbau-Aufsätze (Schultern, Helme, Umhänge, Gürtel) eine klare Rüstungs-Steigerungsleiter für den Laden/Gegenstandskatalog bauen.
   - **Frau/Völker-Anpassung** der abgenommenen Roben-Basis (z. B. Schwester Lyra / Heldin / Zwerg / Ork).
   - **Eventuelle Spielregel:** Magier tragen nur lange Roben + Stab.
 - **Wichtige aktive Dateien in `docs/gemini/`:** `AUSTAUSCH-CLAUDE-GEMINI.md`, `ZAUBERER-KONZEPT.md`, `MAGIER-ROBE-BAUSTEIN-A.md`, `W1`–`W4` (`W1-TREFFER-OHNE-SCHILD.md`, `W2-AUSWEICHEN-AM-ORT.md`, `W3-EFFEKTE-VERGLEICH.md`, `W4-KLANG-STAHL-AUF-STAHL.md`), `RD-PAECKCHEN-UEBERSICHT.md`, `waffen/` (16 Eigenbau-GLBs mit Markern).
