@@ -2649,6 +2649,9 @@ func _weg() -> Dictionary:
 				float(b0[2]) + float(bj.Bisskette[2]) - float(bj.Biss[2])]
 		if j[fell].get("hieb") is Array:
 			hieb = j[fell].hieb
+			var hk: Array = (_waffen_stopp_regel().get("hieb_korrektur", {}) as Dictionary).get(_gob_art(), [])
+			if not hk.is_empty() and hieb.size() >= 3:
+				hieb = [float(hk[0]), float(hk[1]), float(hk[2]), hieb[3]] if hieb.size() > 3 else [float(hk[0]), float(hk[1]), float(hk[2])]
 		if j[fell].get("pranke") is Array:
 			pranke = j[fell].pranke
 		if j[fell].get("tempo") is Dictionary:
@@ -5601,8 +5604,54 @@ func _footprint() -> AABB:
 const MENSCH_KAPSELN := [["pelvis", "spine_03", 0.17], ["spine_03", "neck_01", 0.14], ["neck_01", "Head", 0.08], ["Head", "Head", 0.11],
 	["thigh_l", "calf_l", 0.08], ["thigh_r", "calf_r", 0.08], ["calf_l", "foot_l", 0.06], ["calf_r", "foot_r", 0.06],
 	["upperarm_l", "lowerarm_l", 0.06], ["upperarm_r", "lowerarm_r", 0.06], ["lowerarm_l", "hand_l", 0.05], ["lowerarm_r", "hand_r", 0.05]]
-const TIER_DICKE := [["Tongue", 0.015], ["Jaw", 0.04], ["Ear", 0.02], ["Tail", 0.04], ["pfote", 0.04], ["Knee", 0.04], ["Ankle", 0.035], ["Leg", 0.05],
-	["Spine", 0.16], ["ROOT", 0.16], ["Neck", 0.11], ["kopf", 0.1], ["hals", 0.11], ["Head", 0.08]]
+const TIER_DICKE := [["tongue", 0.015], ["jaw", 0.04], ["ear", 0.02], ["tail", 0.04], ["pfote", 0.04], ["knee", 0.04], ["ankle", 0.035], ["leg", 0.05],
+	["spine", 0.16], ["root", 0.16], ["neck", 0.11], ["kopf", 0.1], ["hals", 0.11], ["head", 0.08],
+	["thumb", 0.012], ["index", 0.012], ["middle", 0.012], ["ring", 0.012], ["pinky", 0.012], ["finger", 0.012], ["ball", 0.035], ["leaf", 0.012]]
+var _in_schichten := 0
+
+func _schichten_sichern(sk: Skeleton3D) -> Array:
+	var b_alt := []
+	for b in sk.get_bone_count():
+		b_alt.append([sk.get_bone_pose_position(b), sk.get_bone_pose_rotation(b), sk.get_bone_pose_scale(b)])
+	var w_alt := []
+	for at in sk.find_children("*", "BoneAttachment3D", true, false):
+		if at.get_child_count() > 0 and at.get_child(0) is Node3D:
+			var w := at.get_child(0) as Node3D
+			w_alt.append([w, w.transform])
+	return [b_alt, w_alt]
+
+func _schichten_anwenden(sk: Skeleton3D) -> void:
+	sk.clear_bones_global_pose_override()
+	for c in sk.get_children():
+		if c is SkeletonModifier3D and c.active and c.influence > 0.0:
+			if c.has_method("_process_modification_with_delta"):
+				c._process_modification_with_delta(0.0)
+			elif c.has_method("_process_modification"):
+				c._process_modification()
+
+func _schichten_zurueck(sk: Skeleton3D, alt: Array) -> void:
+	sk.clear_bones_global_pose_override()
+	var b_alt: Array = alt[0]
+	for b in b_alt.size():
+		sk.set_bone_pose_position(b, b_alt[b][0])
+		sk.set_bone_pose_rotation(b, b_alt[b][1])
+		sk.set_bone_pose_scale(b, b_alt[b][2])
+	for p: Array in alt[1]:
+		if is_instance_valid(p[0]):
+			(p[0] as Node3D).transform = p[1]
+
+func _mit_schichten(fn: Callable) -> Variant:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	if sk == null or _in_schichten > 0:
+		return fn.call()
+	_in_schichten += 1
+	var alt := _schichten_sichern(sk)
+	_schichten_anwenden(sk)
+	var res: Variant = fn.call()
+	_schichten_zurueck(sk, alt)
+	_in_schichten -= 1
+	return res
+
 func kapseln() -> Array:
 	if _ruhe_messen:     # 2184: Grundhaltung vom Beginn der Wende
 		var out_r: Array = []
@@ -5615,42 +5664,46 @@ func kapseln() -> Array:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	if sk == null:
 		return []
-	var out: Array = []
-	var g := sk.global_transform
-	if fighter.monster == null:
-		for c in MENSCH_KAPSELN:
-			var i0 := sk.find_bone(c[0])
-			var i1 := sk.find_bone(c[1])
-			if i0 < 0 or i1 < 0:
+	return _mit_schichten(func() -> Array:
+		var out: Array = []
+		var g := sk.global_transform
+		if fighter.monster == null:
+			for c in MENSCH_KAPSELN:
+				var i0 := sk.find_bone(c[0])
+				var i1 := sk.find_bone(c[1])
+				if i0 < 0 or i1 < 0:
+					continue
+				var a: Vector3 = g * sk.get_bone_global_pose(i0).origin
+				var b: Vector3 = g * sk.get_bone_global_pose(i1).origin
+				if c[0] == "Head":
+					a += g.basis.y.normalized() * 0.1
+					b = a
+				out.append([a, b, float(c[2])])
+			return out
+		var s := absf(model.global_transform.basis.get_scale().x)     # das Gerüst selbst kann in cm stehen (Skelett 0,01)
+		for i in sk.get_bone_count():
+			var p := sk.get_bone_parent(i)
+			if p < 0:
 				continue
-			var a: Vector3 = g * sk.get_bone_global_pose(i0).origin
-			var b: Vector3 = g * sk.get_bone_global_pose(i1).origin
-			if c[0] == "Head":
-				a += g.basis.y.normalized() * 0.1
-				b = a
-			out.append([a, b, float(c[2])])
+			var nm := sk.get_bone_name(i)
+			var nl := nm.to_lower()
+			var r := 0.05
+			for d in TIER_DICKE:
+				if nl.contains(d[0]):
+					r = d[1]
+					break
+			out.append([g * sk.get_bone_global_pose(p).origin, g * sk.get_bone_global_pose(i).origin, r * s, nm])
 		return out
-	var s := absf(model.global_transform.basis.get_scale().x)     # das Gerüst selbst kann in cm stehen (Skelett 0,01)
-	for i in sk.get_bone_count():
-		var p := sk.get_bone_parent(i)
-		if p < 0:
-			continue
-		var nm := sk.get_bone_name(i)
-		var r := 0.05
-		for d in TIER_DICKE:
-			if nm.contains(d[0]):
-				r = d[1]
-				break
-		out.append([g * sk.get_bone_global_pose(p).origin, g * sk.get_bone_global_pose(i).origin, r * s, nm])
-	return out
+	)
 
 
 ## 709 (Chef 08.11., 21:36: „dass die Angriffe so sind, dass sie den Gegner treffen“): der Körper als Ziel eines Hiebs. Wie kapseln(),
 ## aber bei Gegnern mit fremdem Gerüst (Goblin, Kobold, Krogg, Grak: kapseln() gibt unbekannten Knochen 5 cm) Rumpf, Hals, Kopf und
-## Oberschenkel dicker nach dem Namen des Knochens; Finger, Zunge, Ohren (unter 3 cm) zählen nicht
+## Oberschenkel dicker nach dem Namen des Knochens; Zunge, Ohren (unter 3 cm) zählen nicht, Finger behalten echte Fingerdicke
 const ZIEL_DICKE := [["spine", 0.15], ["chest", 0.14], ["belly", 0.14], ["waist", 0.13], ["pelvis", 0.15], ["body", 0.15], ["torso", 0.15],
 	["abdomen", 0.15], ["thorax", 0.12], ["neck", 0.08], ["head", 0.1], ["thigh", 0.08], ["upperarm", 0.06], ["upl", 0.05], ["upr", 0.05]]
-const KOERPER_AUS := ["thumb", "index", "middle", "ring", "pinky", "finger", "leaf", "axt", "waffe"]
+const KOERPER_AUS := ["axt", "waffe"]
+const FINGER_TEILE := ["thumb", "index", "middle", "ring", "pinky", "finger"]
 func koerper() -> Array:
 	var ks: Array = kapseln()
 	if fighter.monster == null:
@@ -5659,6 +5712,7 @@ func koerper() -> Array:
 	var out: Array = []
 	for c in ks:
 		var r: float = c[2]
+		var finger := false
 		if c.size() > 3:
 			var nm := String(c[3]).to_lower()
 			var aus := false
@@ -5668,12 +5722,16 @@ func koerper() -> Array:
 					break
 			if aus:
 				continue
-			if r <= 0.05 * s + 0.001:
+			for w: String in FINGER_TEILE:
+				if nm.contains(w):
+					finger = true
+					break
+			if r <= 0.05 * s + 0.001 and not finger:
 				for d in ZIEL_DICKE:
 					if nm.contains(String(d[0])):
 						r = float(d[1]) * s
 						break
-		if r >= 0.03 * s:
+		if r >= 0.03 * s or finger:
 			out.append([c[0], c[1], r, c[3]] if c.size() > 3 else [c[0], c[1], r])     # 709: der Name für _hieb_bahn
 	return out
 
@@ -5760,7 +5818,11 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 			klinge.append([at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, hm])
 			continue
 		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
-			(schild if was.contains("shield") else klinge).append([at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()])
+			var rel: Transform3D = at.global_transform.affine_inverse() * mm.global_transform
+			if was.contains("shield"):
+				schild.append([at.bone_idx, rel, mm.get_aabb()])
+			else:
+				klinge.append([at.bone_idx, rel, _mesh_strecken(mm, _klinge_ab(_waffen_schluessel(was)))])
 	var tier: bool = fighter.monster != null and klinge.is_empty()
 	if klinge.is_empty() and not tier:
 		return out
@@ -5770,6 +5832,7 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 	var inv := Transform3D(Basis(Vector3.UP, rotation.y - versatz), global_position).affine_inverse()
 	var l: float = anim.get_animation(hn).length
 	anim.play(hn, 0.0)
+	_in_schichten += 1
 	var t := 0.0
 	while t <= l + 0.001:
 		anim.seek(t, true)
@@ -5791,7 +5854,14 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 					kp.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), c[2]])
 		else:
 			for g in klinge:
-				kl.append(_strecke(sk, g, inv))
+				if g[2] is Array:
+					var m_tr: Transform3D = sk.global_transform * sk.get_bone_global_pose(g[0]) * g[1]
+					var tr: Transform3D = inv * m_tr
+					var sc := absf(m_tr.basis.get_scale().x)
+					for s_k: Array in g[2]:
+						kl.append([tr * (s_k[0] as Vector3), tr * (s_k[1] as Vector3), float(s_k[2]) * sc])
+				else:
+					kl.append(_strecke(sk, g, inv))
 			if fighter.monster == null:
 				for i in [0, 1, 3, 4, 5]:
 					if i < ks.size():
@@ -5799,12 +5869,13 @@ func _hieb_bahn(hn: String, versatz := 0.0) -> Array:
 			else:     # 709: Gegner mit Waffe (Grak, Krogg …): fremdes Gerüst, der Körper wie koerper() ohne die Arme
 				for c in koerper():
 					var nm := String(c[3]).to_lower() if c.size() > 3 else ""
-					if not (nm.contains("arm") or nm.contains("hand") or nm.contains("fo") and nm.contains("-wr")):
+					if not _arm_oder_finger(nm):
 						kp.append([inv * (c[0] as Vector3), inv * (c[1] as Vector3), c[2]])
 			for g in schild:
 				kp.append_array(_strecke(sk, g, inv, true))
 		out.append([t, kl, kp])
 		t += 1.0 / 30.0
+	_in_schichten -= 1
 	if vor != "":
 		anim.play(vor, 0.0, vor_v)
 		anim.seek(vor_t, true)
@@ -5880,22 +5951,17 @@ func _schnauze_bis(ziel: Array, dn: Vector3, bis: float) -> float:
 ## 709: der Schild in der Hand als Kreuz aus zwei Kapseln [[a, b, r] …] (Welt), leer ohne Schild
 func schild_kapseln() -> Array:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
-	var out: Array = []
 	if sk == null:
+		return []
+	return _mit_schichten(func() -> Array:
+		var out: Array = []
+		for at: Variant in find_children("*", "BoneAttachment3D", true, false):
+			if not String(at.get_meta("was", "")).contains("shield"):
+				continue
+			for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
+				out.append_array(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY, true))
 		return out
-	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
-		if not String(at.get_meta("was", "")).contains("shield"):
-			continue
-		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
-			out.append_array(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY, true))
-	# (10) Schild zur Waffe: die Pose des Skeletts kennt die Drehung des Oberarms nicht (SchildFaust dreht nach der Pose), hier dieselbe
-	if schild_faust != null and schild_faust.fuehr_rad != 0.0 and schild_faust.oberarm >= 0:
-		var s: Vector3 = sk.global_transform * sk.get_bone_global_pose(schild_faust.oberarm).origin
-		var ax: Vector3 = (sk.global_transform.basis * schild_faust.fuehr_achse).normalized()
-		for c: Array in out:
-			c[0] = s + ((c[0] as Vector3) - s).rotated(ax, schild_faust.fuehr_rad)
-			c[1] = s + ((c[1] as Vector3) - s).rotated(ax, schild_faust.fuehr_rad)
-	return out
+	)
 
 
 ## (10) Schild zur Waffe, Stufe 2 (Chef 21.12., 15:10): wer mit dem Schild abwehrt, führt ihn der Waffe von [von] entgegen, die in
@@ -6089,45 +6155,49 @@ func _fuehr_bild(dt: float) -> void:
 const STAB_LUFT := 0.05
 func stab_kapseln() -> Array:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
-	var out: Array = []
 	if sk == null:
-		return out
+		return []
 	if stab_waffe != null and anim != null:     # 175 C: der Griff der Bewegung, die gerade steht (Messung ohne Bild dazwischen)
 		_stab_griff(anim.current_animation)
-	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
-		var was := String(at.get_meta("was", ""))
-		if not (was in STAFFS or was.begins_with("staff")):
-			continue
-		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
-			out.append(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY))
-	return out
+	return _mit_schichten(func() -> Array:
+		var out: Array = []
+		for at: Variant in find_children("*", "BoneAttachment3D", true, false):
+			var was := String(at.get_meta("was", ""))
+			if not (was in STAFFS or was.begins_with("staff")):
+				continue
+			for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
+				out.append(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY))
+		return out
+	)
 
 
 ## 2071: Klingen in der Hand (Anhänger außer Schild, Bogen, Stab) als Strecken [a, b, r] im Raum, wie schild_kapseln
 func klingen_kapseln() -> Array:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
-	var out: Array = []
 	if sk == null:
+		return []
+	return _mit_schichten(func() -> Array:
+		var out: Array = []
+		for at: Variant in find_children("*", "BoneAttachment3D", true, false):
+			var kh := klinge_halt(at)
+			if kh.is_empty():
+				continue
+			# Griff bis Spitze, Halbmesser die halbe Breite des Kastens (mit Parierstange), so wie wolf_mess_438 die Klinge misst
+			# Neuss 196 (Chef 17.12., 20:44 „196 ja“): gerade Klingen mit dem am Netz gemessenen Halbmesser (regeln/klinge.json halbmesser_m);
+			# mit der Parierstange war das Langschwert 0,20 m dick, das Bild zählte Treffer, die man nicht sieht
+			var k: Array = _strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, kh], Transform3D.IDENTITY)
+			var ka = kh.get("kasten")
+			var hm: Dictionary = _klinge_regel_laden().get("halbmesser_m", {})
+			var was := String(at.get_meta("was", ""))
+			if hm.has(was):
+				k[2] = float(hm[was]) * absf((at.get_child(0) as Node3D).global_transform.basis.get_scale().x)
+			elif ka is AABB:
+				var mass := [ka.size.x, ka.size.y, ka.size.z]
+				mass.sort()
+				k[2] = mass[1] * 0.5 * absf((at.get_child(0) as Node3D).global_transform.basis.get_scale().x)
+			out.append(k)
 		return out
-	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
-		var kh := klinge_halt(at)
-		if kh.is_empty():
-			continue
-		# Griff bis Spitze, Halbmesser die halbe Breite des Kastens (mit Parierstange), so wie wolf_mess_438 die Klinge misst
-		# Neuss 196 (Chef 17.12., 20:44 „196 ja“): gerade Klingen mit dem am Netz gemessenen Halbmesser (regeln/klinge.json halbmesser_m);
-		# mit der Parierstange war das Langschwert 0,20 m dick, das Bild zählte Treffer, die man nicht sieht
-		var k: Array = _strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * (at.get_child(0) as Node3D).global_transform, kh], Transform3D.IDENTITY)
-		var ka = kh.get("kasten")
-		var hm: Dictionary = _klinge_regel_laden().get("halbmesser_m", {})
-		var was := String(at.get_meta("was", ""))
-		if hm.has(was):
-			k[2] = float(hm[was]) * absf((at.get_child(0) as Node3D).global_transform.basis.get_scale().x)
-		elif ka is AABB:
-			var mass := [ka.size.x, ka.size.y, ka.size.z]
-			mass.sort()
-			k[2] = mass[1] * 0.5 * absf((at.get_child(0) as Node3D).global_transform.basis.get_scale().x)
-		out.append(k)
-	return out
+	)
 
 
 ## 709: Kasten [g] = [Knochen, Kasten zum Knochen, AABB] als Strecke [a, b, r] längs seiner längsten Achse im Raum [inv]; [flach]:
@@ -7010,13 +7080,23 @@ func _stopp_objekte() -> Array:
 	return [vorn + (z._koerper_ohne_arme() if n > 0 else z.koerper()), n]
 
 
+static func _arm_oder_finger(nm: String) -> bool:
+	var nl := nm.to_lower()
+	if nl.contains("arm") or nl.contains("hand") or (nl.contains("fo") and nl.contains("-wr")):
+		return true
+	for w: String in FINGER_TEILE:
+		if nl.contains(w):
+			return true
+	return false
+
+
 ## koerper() ohne Arme und Hände
 func _koerper_ohne_arme() -> Array:
 	var ks: Array = koerper()
 	var out := []
 	for i in ks.size():
 		var nm := String(ks[i][3]) if ks[i].size() > 3 else (String(MENSCH_KAPSELN[i][0]) if ks.size() == MENSCH_KAPSELN.size() else "")
-		if not (nm.to_lower().contains("arm") or nm.to_lower().contains("hand")):
+		if not _arm_oder_finger(nm):
 			out.append(ks[i])
 	return out
 
@@ -7116,6 +7196,7 @@ func _stopp_bild(dt: float) -> void:
 ## stehen. Der Schlag wird dazu in Schritten voraus gestellt und gemessen (Graks Axt legt bis 1 m je Bild zurück, sie wäre sonst
 ## vorbei); Ziel und Vorstoß gehen weiter wie zuletzt
 func _stopp_suche(dt: float, r: Dictionary) -> void:
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	var ob := _stopp_objekte()
 	var wogegen: Array = ob[0]
 	var alt: Array = _stopp["alt"] if (_stopp["alt"] as Array).size() == wogegen.size() else wogegen
@@ -7128,8 +7209,12 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 	var n := int(r["schritte"])
 	var vorher: Array = []
 	var frei_t := t0
+	var s_alt := _schichten_sichern(sk) if sk else []
+	_in_schichten += 1
 	for i in n + 1:
 		anim.seek(minf(t0 + lang * i / n, ende), true, true)
+		if sk:
+			_schichten_anwenden(sk)
 		var waffe := _waffe_kapseln(true)
 		for j in (n if i > 0 else 0):     # zwischen zwei gemessenen Stellungen geradlinig
 			var g := float(j + 1) / n
@@ -7144,6 +7229,12 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 				continue
 			anim.play(schlag_name, -1.0, 0.0)
 			anim.seek(float(_stopp["nah_t"]) if vorbei else frei_t, true, true)
+			if sk:
+				sk.clear_bones_global_pose_override()
+				for p: Array in s_alt[1]:
+					if is_instance_valid(p[0]):
+						(p[0] as Node3D).transform = p[1]
+			_in_schichten -= 1
 			_stopp["phase"] = "halt"
 			_stopp["rest"] = float(r["halt_s"])
 			_ziel_halt()
@@ -7152,6 +7243,9 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 			return
 		vorher = waffe
 	anim.seek(t0, true, true)
+	if sk:
+		_schichten_zurueck(sk, s_alt)
+	_in_schichten -= 1
 
 
 ## wo [jetzt] im nächsten Bild steht, wenn es weitergeht wie seit [alt]
@@ -7167,12 +7261,32 @@ func _stopp_frei(r: Dictionary) -> void:
 	var ob := _stopp_objekte()
 	var t0: float = anim.current_animation_position
 	var t := t0
-	while _stopp_luecke(_waffe_kapseln(true), ob[0], ob[1]) < float(r["beruehrt_m"]):
+	if _stopp_luecke(_waffe_kapseln(true), ob[0], ob[1]) >= float(r["beruehrt_m"]):
+		return
+	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
+	var s_alt := _schichten_sichern(sk) if sk else []
+	_in_schichten += 1
+	var angepasst := false
+	while true:
 		t -= float(r["frei_schritt_s"])
 		if t < 0.0 or t0 - t > float(r["frei_s"]):
 			anim.seek(t0, true, true)
-			return
+			break
 		anim.seek(t, true, true)
+		if sk:
+			_schichten_anwenden(sk)
+		if _stopp_luecke(_waffe_kapseln(true), ob[0], ob[1]) >= float(r["beruehrt_m"]):
+			angepasst = true
+			break
+	if sk:
+		sk.clear_bones_global_pose_override()
+		if not angepasst:
+			_schichten_zurueck(sk, s_alt)
+		else:
+			for p: Array in s_alt[1]:
+				if is_instance_valid(p[0]):
+					(p[0] as Node3D).transform = p[1]
+	_in_schichten -= 1
 
 
 ## Anteil ab Griffmitte bis Spitze, ab dem die wirksame Klinge/Schneide für den Halt zählt (regeln/waffen_stopp.json „klinge_ab“)
@@ -7181,42 +7295,156 @@ static func _klinge_ab(was: String) -> float:
 	return float(ka.get(was, ka.get("*", 0.0)))
 
 
+func _waffen_schluessel(was: String) -> String:
+	if was == "waffe-im-modell" and fighter.monster != null:
+		return "%s:%s" % [_gob_art(), _gob_kit()]
+	return was
+
+
 ## Waffe in der Hand als Strecken [a, b, r]: beim Helden klingen_kapseln und stab_kapseln; die kennen die Waffen der Gegner nicht.
 ## [nur_klinge]: für den Waffenhalt nur die wirksame Klinge/Schneide ab „klinge_ab“, ohne Griff und Parierstange
+static var _mesh_kapsel_cache := {}
+static func _mesh_strecken(mm: MeshInstance3D, ab: float) -> Array:
+	var m := mm.mesh
+	if m == null:
+		return []
+	var key := "%s|%.3f" % [str(m.get_rid()), ab]
+	if _mesh_kapsel_cache.has(key):
+		return _mesh_kapsel_cache[key]
+	var cfg: Dictionary = _waffen_stopp_regel().get("kapsel_bau", {})
+	var box := mm.get_aabb()
+	var ax := box.get_longest_axis_index()
+	var kurz := box.get_shortest_axis_index()
+	var breit := 3 - ax - kurz
+	var y_min := box.position[ax]
+	var y_max := box.end[ax]
+	if ab > 0.0:
+		if absf(y_max) >= absf(y_min):
+			y_min = maxf(y_min, y_max * ab)
+		else:
+			y_max = minf(y_max, y_min * ab)
+	var span := maxf(y_max - y_min, 0.001)
+	var pts: Array[Vector3] = []
+	for si in m.get_surface_count():
+		var arr := m.surface_get_arrays(si)
+		if arr.is_empty():
+			continue
+		for v: Vector3 in (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+			if v[ax] >= y_min - 0.001 and v[ax] <= y_max + 0.001:
+				pts.append(v)
+	if pts.is_empty():
+		var p0 := box.get_center(); var p1 := p0
+		p0[ax] = y_min; p1[ax] = y_max
+		_mesh_kapsel_cache[key] = [[p0, p1, 0.0]]
+		return _mesh_kapsel_cache[key]
+	var x0 := INF; var x1 := -INF; var z0 := INF; var z1 := -INF
+	for v in pts:
+		x0 = minf(x0, v[breit]); x1 = maxf(x1, v[breit])
+		z0 = minf(z0, v[kurz]); z1 = maxf(z1, v[kurz])
+	var nb := maxi(int(cfg.get("teile", 10)), 1)
+	var bins := []
+	for i in nb:
+		bins.append([INF, -INF, INF, -INF, 0])
+	for v in pts:
+		var idx := clampi(int((v[ax] - y_min) / span * nb), 0, nb - 1)
+		var b: Array = bins[idx]
+		b[0] = minf(b[0], v[breit]); b[1] = maxf(b[1], v[breit])
+		b[2] = minf(b[2], v[kurz]); b[3] = maxf(b[3], v[kurz])
+		b[4] += 1
+	var mk := func(bx0: float, by0: float, bz0: float, bx1: float, by1: float, bz1: float, br: float) -> Array:
+		var a := Vector3.ZERO; var b := Vector3.ZERO
+		a[breit] = bx0; a[ax] = by0; a[kurz] = bz0
+		b[breit] = bx1; b[ax] = by1; b[kurz] = bz1
+		return [a, b, br]
+	var out: Array = []
+	var max_w := x1 - x0
+	var blatt_ab := float(cfg.get("blatt_ab_m", 0.06))
+	if max_w <= float(cfg.get("breit_ab_m", 0.12)):
+		# Schmale Klinge (Säbel, Speer, Dolch): Strecken entlang der Mitte
+		var segs := maxi(int(cfg.get("schmal_teile", 3)), 1)
+		var r_lo := float(cfg.get("schmal_min_r_m", 0.008))
+		var r_hi := float(cfg.get("schmal_max_r_m", 0.035))
+		var prev := Vector3.ZERO
+		var has_prev := false
+		for s_i in segs + 1:
+			var yf := y_min + span * float(s_i) / segs
+			var bi := clampi(int((yf - y_min) / span * nb), 0, nb - 1)
+			var b: Array = bins[bi]
+			if b[4] == 0:
+				continue
+			var cur := Vector3.ZERO
+			cur[breit] = 0.5 * (b[0] + b[1])
+			cur[ax] = yf
+			cur[kurz] = 0.5 * (b[2] + b[3])
+			var r := clampf(0.5 * (b[1] - b[0]), r_lo, r_hi)
+			if has_prev:
+				out.append([prev, cur, r])
+			prev = cur
+			has_prev = true
+	else:
+		# Breite Waffe / Axt: Schaft + Schneidenkontur + Querblatt + ggf. Dorn
+		var zm := 0.5 * (z0 + z1)
+		var schaft_r := float(cfg.get("schaft_r_m", 0.02))
+		out.append(mk.call(0.0, y_min, zm, 0.0, y_max, zm, schaft_r))
+		var kopf_pts := []
+		var peak_x := -INF; var peak_y := y_min
+		var dorn_x := INF; var dorn_y := y_min
+		var sr_lo := float(cfg.get("schneide_min_r_m", 0.005))
+		var sr_hi := float(cfg.get("schneide_max_r_m", 0.015))
+		for i in nb:
+			var b: Array = bins[i]
+			if b[4] == 0:
+				continue
+			var yc := y_min + span * (float(i) + 0.5) / nb
+			if b[1] > blatt_ab:
+				kopf_pts.append([b[1], yc, clampf(0.25 * (b[3] - b[2]), sr_lo, sr_hi)])
+				if b[1] > peak_x:
+					peak_x = b[1]; peak_y = yc
+			if b[0] < -blatt_ab and b[0] < dorn_x:
+				dorn_x = b[0]; dorn_y = yc
+		for i in range(kopf_pts.size() - 1):
+			var p0: Array = kopf_pts[i]; var p1: Array = kopf_pts[i + 1]
+			out.append(mk.call(p0[0], p0[1], zm, p1[0], p1[1], zm, maxf(p0[2], p1[2])))
+		if peak_x > blatt_ab:
+			out.append(mk.call(schaft_r, peak_y, zm, peak_x, peak_y, zm, float(cfg.get("quer_r_m", 0.01))))
+		if dorn_x < -blatt_ab:
+			out.append(mk.call(-schaft_r, dorn_y, zm, dorn_x, dorn_y, zm, float(cfg.get("dorn_r_m", 0.008))))
+	if out.is_empty():
+		out.append(mk.call(0.0, y_min, 0.0, 0.0, y_max, 0.0, float(cfg.get("stiel_r_m", 0.015))))
+	_mesh_kapsel_cache[key] = out
+	return out
+
+
 func _waffe_kapseln(nur_klinge := false) -> Array:
 	if fighter.monster == null:
-		var ks := klingen_kapseln()
-		if nur_klinge:
-			var ab := _klinge_ab(_waffe_id())
-			if ab > 0.0:
-				for k: Array in ks:
-					k[0] = (k[0] as Vector3).lerp(k[1] as Vector3, ab)
-		return ks + stab_kapseln()
+		return _mit_schichten(func() -> Array:
+			var ks := klingen_kapseln()
+			if nur_klinge:
+				var ab := _klinge_ab(_waffe_id())
+				if ab > 0.0:
+					for k: Array in ks:
+						k[0] = (k[0] as Vector3).lerp(k[1] as Vector3, ab)
+			return ks + stab_kapseln()
+		)
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
-	var out: Array = []
 	if sk == null:
+		return []
+	return _mit_schichten(func() -> Array:
+		var out: Array = []
+		for at: Variant in find_children("*", "BoneAttachment3D", true, false):
+			var was := String(at.get_meta("was", ""))
+			if was == "" or was.contains("shield") or was.contains("bow"):
+				continue
+			for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
+				if mm.visible:
+					var rel: Transform3D = at.global_transform.affine_inverse() * mm.global_transform
+					var tr: Transform3D = sk.global_transform * sk.get_bone_global_pose(at.bone_idx) * rel
+					var sc := absf(tr.basis.get_scale().x)
+					var ab := _klinge_ab(_waffen_schluessel(was)) if nur_klinge else 0.0
+					for s_k: Array in _mesh_strecken(mm, ab):
+						out.append([tr * (s_k[0] as Vector3), tr * (s_k[1] as Vector3), float(s_k[2]) * sc])
 		return out
-	for at: Variant in find_children("*", "BoneAttachment3D", true, false):
-		var was := String(at.get_meta("was", ""))
-		if was == "" or was.contains("shield") or was.contains("bow"):
-			continue
-		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
-			if mm.visible:
-				var box: AABB = mm.get_aabb()
-				var k: Array = _strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, box], Transform3D.IDENTITY)
-				if nur_klinge:
-					var ab := _klinge_ab(was)
-					if ab > 0.0:
-						var ax := box.get_longest_axis_index()
-						var span := maxf(box.size[ax], 0.001)
-						if absf(box.end[ax]) >= absf(box.position[ax]):
-							var f := clampf((maxf(box.position[ax], box.end[ax] * ab) - box.position[ax]) / span, 0.0, 0.95)
-							k[0] = (k[0] as Vector3).lerp(k[1] as Vector3, f)
-						else:
-							var f := clampf((box.end[ax] - minf(box.end[ax], box.position[ax] * ab)) / span, 0.0, 0.95)
-							k[1] = (k[1] as Vector3).lerp(k[0] as Vector3, f)
-				out.append(k)
-	return out
+	)
 
 
 ## Entdreht beim Laden zweihändige Angriffsbewegungen mit Waffenknochen (Faustgriff), deren Unterarm-Roll-Singularität die Schneide
