@@ -1,0 +1,84 @@
+{
+ "_": "(9) Treffertest im echten Kampf (Tübingen 22.12.; Auftrag Sokrates nach Chef 22.12., 11:00 „Go, starte du die drei Sitzungen“; Anlass Chef 22.12., 10:20 zu zwei Filmen: „der trifft ihn ja nicht mit der Scheide, sondern mit dem Griff“ und „außer dass die Axt sich völlig verdreht“). Grenzwerte und Waffenmaße für tests/treffer_waffe_9.gd und tools/sim444/treffer_waffe_9.py. Mit Gemini abgestimmt (C:/Bornim/AUSTAUSCH.md Abschnitt 5, Antworten 6, 7, 9). Nicht scharf: steht weder in tests/logik.txt noch in godot.yml.",
+
+ "_gewertet": "Anlässe (figur.gd waffe_stoppt), die als gezählter Treffer geprüft werden. Alle anderen Nahangriffe (schild, parade, ausweichen, ruestung) werden nur mitgeschrieben.",
+ "gewertet": ["treffer"],
+
+ "_luft": "Prüfung 1, in der Luft: am Kontaktbild (erstes Bild, in dem das Spiel die Waffe hält; ohne Halt das Bild des kleinsten Abstands) ist die ganze Waffe weiter vom Körper weg als dieser Wert. Der Wert wird zur Laufzeit aus dem Spiel gelesen, nicht hier gedoppelt: regeln/waffen_stopp.json kontakt.knapp_m (so nah gilt dem Spiel als knapp berührt, heute 0,07 m).",
+ "luft_aus": ["res://regeln/waffen_stopp.json", "kontakt", "knapp_m"],
+
+ "_tief": "Prüfung 4, zu tief: kleinster Abstand der Waffe zum Körper über alle Bilder des Hiebs unter minus diesem Wert. OFFEN, Vorschlag Tübingen: Das Spiel führt keinen Wert dafür (waffen_stopp.json beruehrt_m ist 0,0 = die Waffe soll gar nicht hinein). 0,02 m ist das Maß der Kontrollmessung G4 (probe_kampf/g4/claude_skripte/mess6.gd „dk < -0.02“, g4_mess.gd „>2cm“), an der der Chef am 21.12., 15:10 „Durchschlagen in den Körper gelöst“ abnahm.",
+ "tief_m": 0.02,
+
+ "_schneide": "Prüfung 2b, Schneide: Kosinus zwischen Schneidenrichtung und Schlagrichtung am Kontaktbild. Vorschlag Gemini (AUSTAUSCH.md Abschnitt 5, Antwort 7), OFFEN: über sauber = sauber, unter flach = flaches Blatt (Verstoß), dazwischen schräg (nur gemeldet). Gilt als Verstoß nur bei Waffen mit schneide_pruefen (Äxte); bei den anderen wird der Wert mitgeschrieben.",
+ "schneide_sauber": 0.70,
+ "schneide_flach": 0.35,
+
+ "_dreh": "Prüfung 2c, Verdrehung: um so viele Grad dreht sich die Waffe vom Beginn des Hiebs bis zum Kontaktbild um ihren eigenen Schaft (Summe je Bild). Im Film des Chefs (lauern_vergleich_grak.mp4) schlägt Graks Schneide in den letzten Bildern vor dem Aufschlag von unter dem Stiel nach über dem Stiel um. OFFEN, Vorschlag Tübingen: mehr als 90 Grad gilt als verdreht (Geminis Arbeitsstand vom 22.12., 11:18 führt in waffen_stopp.json „entdreh_ab_grad“ 90). Verstoß nur bei Waffen mit schneide_pruefen, sonst mitgeschrieben.",
+ "dreh_grad": 90.0,
+
+ "_richtung": "Schlagrichtung = Weg des Klingenpunkts, der dem Körper am Kontaktbild am nächsten ist, über die letzten Bilder davor: so viele Bilder zurück, bis der Weg mindestens richtung_min_m lang ist, höchstens richtung_bilder. Messmaße, keine Grenzwerte.",
+ "richtung_min_m": 0.02,
+ "richtung_bilder": 4,
+
+ "_lauf": "Je Kampf höchstens so viele Nahangriffe und Bilder (wie mess6.gd: 60 Hiebe, 150 s bei 60 Bildern je Sekunde); alle Kämpfer bekommen leben Leben, damit der Kampf nicht vorher endet.",
+ "hiebe": 60,
+ "bilder": 9000,
+ "leben": 999,
+
+ "_koerperteile": "Prüfung 3: Körperteil nach dem Namen der Kapsel des Ziels (figur.gd kapseln: eine Kapsel heißt nach dem Knochen an ihrem Ende, „hand_r“ ist also der Unterarm bis zum Handgelenk, die Fingerknochen sind die Hand, „neck_01“ ist die obere Brust bis zum Halsansatz, „clavicle“ liegt im Rumpf, „Head“ ist Hals und Kopf). Der erste passende Eintrag gilt.",
+ "koerperteile": [
+  ["Hand", ["thumb", "index", "middle", "ring", "pinky", "finger"]],
+  ["Arm", ["upperarm", "lowerarm", "hand"]],
+  ["Kopf", ["head", "jaw", "kopf"]],
+  ["Bein", ["thigh", "calf", "foot", "ball", "leg", "knee", "ankle"]],
+  ["Rumpf", ["spine", "pelvis", "root", "chest", "belly", "waist", "body", "torso", "neck", "hals", "clavicle"]]
+ ],
+ "_kein_koerper": "Knochen, an denen eine Waffe hängt, sind kein Körper (figur.gd koerper() zählt am Stand 97d625ea82 Graks Knochen „axt“ mit).",
+ "kein_koerper": ["axt", "waffe"],
+ "_hand_knochen": "Hand und Finger: beim Angreifer die Faust am Griff (zählt zum Griff), beim Ziel zusätzlich zum koerper() des Spiels gemessen, falls das Spiel sie aus koerper() nimmt.",
+ "hand_knochen": ["hand", "thumb", "index", "middle", "ring", "pinky"],
+
+ "_waffen": "Maße im Raum des Waffenmodells in m (Ursprung = Griff in der Faust, Schaft +Y; wie regeln/halt.json). Strecken [von, bis, Halbmesser]. griff: Knauf, Heft, Parierstange, Stiel; klinge: was treffen soll (Klinge, Axtkopf, Speerblatt). schneide: Richtung der Schneide; zweischneidig: beide Richtungen gelten; stich: Stichwaffe, statt der Schneide zählt die Achse. Gemessen am 22.12. mit tests/treffer_waffe_9_mass.gd an den gebauten Modellen (Zeilen MASS, Höhe y, Breite x). Kapseln sind am Ende rund, eine Strecke reicht also um ihren Halbmesser über ihr Ende hinaus.",
+ "_held": "Waffen der Helden mit Maßen in regeln/halt.json: Spitze, Schneide (vorn) und Unterkante (unten) werden von dort gelesen, der Halbmesser der Klinge aus regeln/klinge.json halbmesser_m. Hier steht nur, was dort fehlt. klinge_von_m: Oberkante der Parierstange. griff_r_m: Halbmesser von Knauf und Heft. quer_m: halbe Breite der Parierstange, quer_y_m ihre Höhe, quer_r_m ihr Halbmesser.",
+ "held": {
+  "longsword": {"klinge_von_m": 0.063, "griff_r_m": 0.02, "quer_m": 0.1, "quer_y_m": 0.055, "quer_r_m": 0.01, "zweischneidig": true,
+   "herkunft": "Kaufmodell longsword.bin, MASS longsword: Knauf -0,125 bis -0,090 (x ±0,020), Heft bis 0,050 (±0,014), Parierstange 0,048 bis 0,063 (±0,100), Klinge 0,063 bis 0,753 (±0,028 bis ±0,018)"}
+ },
+ "_gegner": "Waffen der Gegner hängen im Modell (Netz „Waffe“), Schlüssel <Art>:<Kit> (figur.gd _gob_art, _gob_kit).",
+ "gegner": {
+  "hobgoblin_captain:hauptmann": {"name": "Graks Axt", "schneide": [1, 0, 0], "schneide_pruefen": true,
+   "griff": [[[0, -0.51, 0], [0, 0.63, 0], 0.021]],
+   "klinge": [[[0.154, 0.63, 0], [0.214, 0.69, 0], 0.005], [[0.214, 0.69, 0], [0.229, 0.78, 0], 0.005], [[0.229, 0.78, 0], [0.219, 0.87, 0], 0.005], [[0.219, 0.87, 0], [0.174, 0.96, 0], 0.005],
+    [[0.024, 0.78, 0], [0.229, 0.78, 0], 0.01], [[-0.024, 0.78, 0], [-0.14, 0.78, 0], 0.005], [[0, 0.63, 0], [0, 1.0, 0], 0.024]],
+   "herkunft": "MASS hobgoblin_captain:hauptmann: Stiel -0,510 bis 0,630 (x ±0,021); Kopf 0,630 bis 0,960; Schneide bei x 0,154 (y 0,630), 0,214 (0,690), 0,229 (0,780), 0,219 (0,870), 0,174 (0,960); Dorn hinten bis x -0,140 (0,780); Stiel im Kopf ±0,024 bis zur Spitze 1,000. klinge: vier Strecken Schneide, Blattmitte, Dorn, Stiel im Kopf"},
+  "goblin:kappe": {"name": "Handaxt des Goblins", "schneide": [1, 0, 0], "schneide_pruefen": true,
+   "griff": [[[0, -0.09, 0], [0, 0.25, 0], 0.015]],
+   "klinge": [[[0.15, 0.25, 0], [0.196, 0.32, 0], 0.005], [[0.196, 0.32, 0], [0.153, 0.387, 0], 0.005], [[0.019, 0.32, 0], [0.196, 0.32, 0], 0.012], [[0, 0.25, 0], [0, 0.37, 0], 0.019]],
+   "herkunft": "MASS goblin:kappe: Stiel -0,090 bis 0,370 (x ±0,015, im Kopf ±0,019); Kopf 0,250 bis 0,387; Schneide bei x 0,150 (y 0,250), 0,196 (0,320), 0,153 (0,387); Rücken x -0,044"},
+  "goblin:leder": {"name": "Krummsäbel des Goblins", "schneide": [1, 0, 0],
+   "griff": [[[0, -0.076, 0], [0, 0.062, 0], 0.014], [[-0.05, 0.056, 0], [0.05, 0.056, 0], 0.012]],
+   "klinge": [[[0, 0.062, 0], [-0.043, 0.522, 0], 0.035], [[-0.043, 0.522, 0], [-0.07, 0.652, 0], 0.01]],
+   "herkunft": "MASS goblin:leder: Knauf und Heft -0,076 bis 0,050 (x ±0,014), Parierstange 0,050 bis 0,062 (±0,050), Klinge 0,062 bis 0,652, gekrümmt nach -x (Mitte x 0,000 bei y 0,108, -0,043 bei 0,522, Spitze -0,070), halbe Breite 0,032 bis 0,042; die gewölbte Seite (+x) ist die Schneide wie regeln/halt.json scimitar vorn"},
+  "goblin:helm": {"wie": "goblin:leder"},
+  "kobold:kappe": {"name": "Speer des Kobolds", "schneide": [0, 1, 0], "stich": true,
+   "griff": [[[0, -0.4, 0], [0, 0.62, 0], 0.014]],
+   "klinge": [[[0, 0.62, 0], [0, 0.73, 0], 0.03], [[0, 0.73, 0], [0, 0.8, 0], 0.005]],
+   "herkunft": "MASS kobold:kappe: Schaft -0,400 bis 0,620 (x ±0,014), Blatt 0,620 bis 0,800, größte halbe Breite 0,045 bei 0,730"},
+  "kobold:schild": {"wie": "kobold:kappe"},
+  "kobold:fell": {"name": "Dolch des Kobolds", "schneide": [1, 0, 0], "zweischneidig": true,
+   "griff": [[[0, -0.07, 0], [0, 0.057, 0], 0.016], [[-0.065, 0.048, 0], [0.065, 0.048, 0], 0.01]],
+   "klinge": [[[0, 0.057, 0], [0, 0.2, 0], 0.025], [[0, 0.2, 0], [0, 0.277, 0], 0.005]],
+   "herkunft": "MASS kobold:fell: Knauf und Heft -0,070 bis 0,040 (x ±0,016), Parierstange 0,039 bis 0,057 (±0,065), Klinge 0,057 bis 0,277 (±0,034 bis ±0,022)"}
+ },
+
+ "_laeufe": "Kämpfe des vollen Laufs (tools/sim444/treffer_waffe_9.py): [Klasse des Helden, Klasse des Söldners oder leer = ohne Söldner, Gegner, Saat]. Held Kämpfer mit Schwert und Schild; Söldner Kämpfer (der Schurke als Söldner schießt mit dem Bogen). mindest: so viele gewertete Treffer braucht jede Rolle im ganzen Lauf, sonst gilt der Lauf als nicht bestanden (ein Test ohne Treffer sagt nichts).",
+ "laeufe": [
+  ["FIGHTER", "", "GRAK", 1], ["FIGHTER", "", "GRAK", 2], ["FIGHTER", "", "GRAK", 3], ["FIGHTER", "", "GRAK", 4],
+  ["FIGHTER", "FIGHTER", "GRAK", 1], ["FIGHTER", "FIGHTER", "GRAK", 2],
+  ["FIGHTER", "FIGHTER", "GOBLINS", 1], ["FIGHTER", "FIGHTER", "GOBLINS", 2], ["FIGHTER", "FIGHTER", "GOBLINS", 3], ["FIGHTER", "FIGHTER", "GOBLINS", 4],
+  ["FIGHTER", "FIGHTER", "KOBOLDS", 1], ["FIGHTER", "FIGHTER", "KOBOLDS", 2], ["FIGHTER", "FIGHTER", "KOBOLDS", 3], ["FIGHTER", "FIGHTER", "KOBOLDS", 4],
+  ["ROGUE", "", "GRAK", 2], ["ROGUE", "", "GRAK", 3]
+ ],
+ "mindest": {"held": 20, "soeldner": 20, "gegner": 20}
+}
