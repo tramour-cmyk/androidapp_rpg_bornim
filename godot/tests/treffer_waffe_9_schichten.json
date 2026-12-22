@@ -1,0 +1,8 @@
+{
+ "_zweck": "Werte für tests/treffer_waffe_9_schichten.gd (Prüfung von figur.gd _mit_schichten, Stand 4f7c57381a). Kein Test der Liste, nicht scharf.",
+ "_bilder": "so viele Bilder läuft ein Kampf höchstens",
+ "bilder": 40000,
+ "_stufen_m": "Abstände, ab denen eine Abweichung gezählt wird (klein: Rechengenauigkeit; gross: im Bild sichtbar, wie tief_m des Treffertests)",
+ "klein_m": 0.001,
+ "gross_m": 0.02
+}
