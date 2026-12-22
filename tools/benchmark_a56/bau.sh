@@ -7,6 +7,7 @@ set -euo pipefail
 HIER="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HIER/../.." && pwd)"
 QUELLE="${QUELLE:-/c/Bornim/probe_umhang/benchmark}"
+STUFE2="${STUFE2:-/c/Bornim/probe_umhang/npc_stufe2}"   # Geminis neu gebaute Dorf-NPCs (22.12.), nur gelesen
 GODOT="${GODOT:-/c/Bornim/Werkzeuge/Godot/Godot_v4.7.2-stable_win64_console.exe}"
 BLENDER="${BLENDER:-/c/Bornim/Werkzeuge/blender-5.2.3-windows-x64/blender.exe}"
 ZIEL="${ZIEL:-/c/Bornim/ergebnisse/benchmark-a56}"
@@ -22,6 +23,9 @@ fuellen() {
 	for o in stufe2 stufe3 npc_handy npc_1024 anim; do
 		for f in "$QUELLE/$o"/*.glb; do cp "$f" "$BAU/daten/$o/$(basename "${f%.glb}").bin"; done
 	done
+	mkdir -p "$BAU/daten/npc_stufe2"
+	for f in "$STUFE2"/*.glb; do cp "$f" "$BAU/daten/npc_stufe2/$(basename "${f%.glb}").bin"; done
+	cp "$STUFE2/npc_farben.json" "$BAU/daten/npc_stufe2/"
 	# Stufe 1: die heutigen Spielwaffen aus waffen.py (dort gibt es keinen Zweihaender, keine Streitaxt, keinen Turmschild:
 	# Langschwert, Handaxt und Schild stehen dafuer)
 	local tmp; tmp="$(mktemp -d)"
