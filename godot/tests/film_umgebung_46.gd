@@ -8,6 +8,7 @@ extends SceneTree
 # Ausgabe: Zeilen „ABSCHNITT name von bis“ (Sekunden im Film) zum Schneiden.
 
 const FPS := 30.0
+const NAH_FILM := 6.0   # Bildbreite in Metern (Spiel: Kamera.FERN 9, Fingerzoom bis Kamera.NAH 3,4)
 var TEIL := OS.get_environment("TEIL") if OS.get_environment("TEIL") != "" else "beide"     # schenke, hoehle oder beide
 var schild: Label
 var spiel
@@ -50,8 +51,11 @@ func _ui_weg() -> void:
 		if k: k.visible = false
 
 
-func _stelle(t: Vector2i, blick: String) -> void:
+func _stelle(t: Vector2i, blick: String, gieren := Kamera.NORD) -> void:
+	# zweiter Filmlauf: näher (NAH_FILM) und je Ort gedreht (45-Grad-Stufe wie im Spiel), Lagen vorher ohne Bild gemessen
 	spiel.held.setze(t, blick)
+	spiel.kamera.gieren_ziel = gieren
+	spiel.kamera.zoom = NAH_FILM
 	spiel.kamera.springe()
 
 
@@ -97,7 +101,7 @@ func _schenke() -> void:
 	spiel.betrete("inn", Vector2i(7, 3), "RIGHT")
 	await create_timer(2.5).timeout
 	_ui_weg()
-	_stelle(Vector2i(7, 3), "RIGHT")
+	_stelle(Vector2i(7, 3), "RIGHT", 0.0)   # Blick nach Norden: Borin rechts neben dem Helden (bei 45 Grad stand er vor ihm)
 	var borin = _person("borin")
 	var trinke := func():
 		get_tree_timer(1.0).timeout.connect(func():
@@ -119,11 +123,14 @@ func _hoehle() -> void:
 	if spiel.herde:
 		spiel.herde.aus = true
 		spiel.herde.process_mode = Node.PROCESS_MODE_DISABLED
+	# der Held trägt die Fackel in der Nebenhand (wie im Spiel in der Höhle, spiel.gd fackel_neu): sonst liegt das Becken im Dunkeln;
+	# sie klingt nicht (klang.gd kennt nur die Fackeln der Karte), vorher und nachher gleich
+	spiel.held.fackel_neu(true, false, true)
 	await create_timer(2.5).timeout
 	_ui_weg()
 	for an in [false, true]:
 		var wort := "NACHHER" if an else "VORHER"
-		_stelle(Vector2i(7, 2), "UP")
+		_stelle(Vector2i(7, 3), "LEFT")   # Fackel (6,1) rechts über dem Helden, ganz im Bild
 		klang.umgebung = tafel if an else {}
 		await create_timer(0.6).timeout
 		await _abschnitt("hoehle_fackel_" + wort.to_lower(), "Höhle %s: an den Fackeln%s" % [wort, ", sie knistern" if an else ", stumm"], an, 3.0)
