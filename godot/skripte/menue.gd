@@ -257,7 +257,7 @@ func held() -> void:
 		zeile("Blau: Bonus durch Ausrüstung (im Wert enthalten)" if de else "Blue: bonus from gear (included in the score)", 12, BLAU).name = "Ausruestung_Satz"
 	luecke(10)
 	fertigkeiten_kurz()
-	if hw.merkmal() != "": zeile(hw.merkmal(), 14, Stil.GOLD)
+	if hw.merkmal() != "": zeile(hw.merkmal() if de else String(ErschaffungBrs.ERKLAER["volk"].get(hw.volk, {}).get("en", hw.merkmal())).get_slice(":", 0), 14, Stil.GOLD)   # Fulda 22.12.: englisch aus [954.1.volk.…]
 
 # 764 (Chef 09.11., 14:49: „wenn ich ins Menü gehe auf mein Held, sollte das da auch angezeigt werden und vor allem auch gegebenenfalls
 # mit Erklärung“): die Zustände, die gerade in der Leiste stehen, mit dem Schild wie dort und dem Satz, was sie bewirken
