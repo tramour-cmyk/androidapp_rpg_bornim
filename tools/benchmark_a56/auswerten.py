@@ -2,9 +2,10 @@
 Aufruf: python -I auswerten.py <ordner mit den csv>  ->  Markdown auf der Ausgabe"""
 import csv, os, sys
 
-NAMEN = ["A_stufe1", "A_stufe2", "A_stufe3", "B_6_512", "B_13_512", "B_6_1024", "B_13_1024"]
+NAMEN = ["A_stufe1", "A_stufe2", "A_stufe3", "B_6_512", "B_13_512", "B_6_1024", "B_13_1024", "B_6_stufe2", "B_13_stufe2"]
 TITEL = {"A_stufe1": "Waffen Stufe 1", "A_stufe2": "Waffen Stufe 2", "A_stufe3": "Waffen Stufe 3", "B_6_512": "Dorf 6 NPCs, 512²",
-         "B_13_512": "Dorf 13 NPCs, 512²", "B_6_1024": "Dorf 6 NPCs, 1024²", "B_13_1024": "Dorf 13 NPCs, 1024²"}
+         "B_13_512": "Dorf 13 NPCs, 512²", "B_6_1024": "Dorf 6 NPCs, 1024²", "B_13_1024": "Dorf 13 NPCs, 1024²",
+         "B_6_stufe2": "Dorf 6 NPCs, neu gebaut", "B_13_stufe2": "Dorf 13 NPCs, neu gebaut"}
 RAND = 10   # Sekunden für „Anfang“ und „Ende“
 
 
