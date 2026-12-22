@@ -120,7 +120,8 @@ ENDUNGEN = (".gd", ".tscn", ".tres", ".json", ".csv", ".txt", ".cfg")
 BINAER = (".glb", ".bin", ".png", ".jpg", ".bild", ".ttf", ".svg")
 # Ziel (Muster auf den Dateinamen) -> (Erzeuger, Eingaben); Erzeuger nach Aufruf im Arbeitsablauf (bl/bin/python -I tools/blender348/…)
 ERZEUGER = [
-    (r"pruefliste\.json$", ["tools/pruefliste.py"], ["docs/chefsache/ansehen/t*.md", "docs/entwurf/t*.md"]),   # godot.yml:111, Reiter „Test“
+    # Fulda 22.12. (Fund F1 Chemnitz): nur t<Zahl>-….md wie pruefliste.py, nicht tests-sichtung.md
+    (r"pruefliste\.json$", ["tools/pruefliste.py"], ["docs/chefsache/ansehen/t[0-9]*.md", "docs/entwurf/t[0-9]*.md"]),   # godot.yml:111, Reiter „Test“
     (r"(-info|held-klassen|leute-kauf|kampf-bewegungen)\.json$", ["tools/blender348/**/*.py"], ["tools/blender348/**/*.json"]),
 ]
 
@@ -236,6 +237,9 @@ def srd_namen(root):
 
 def alte_namen(root, srd):
     """Treffer {Name: {Datei}} im Godot-Spiel (ohne tests/) und in den Quellen der Kopien nach godot/ (870)."""
+    # Fulda 22.12. (Fund F3 Chemnitz): Namen aus mehreren Wörtern auch mit kleinem Anfang wie im Satz („eine lange Rast“);
+    # einzelne Wörter nicht, klein sind sie Kennungen („zombie“) oder Alltagswörter („vielseitig“)
+    srd = list(dict.fromkeys(srd + [n[0].lower() + n[1:] for n in srd if " " in n]))
     muster = re.compile(r"(?<!\w)(%s)(?!\w)" % "|".join(map(re.escape, srd)))
     dateien = []
     for d, _, fs in os.walk(os.path.join(root, "godot")):

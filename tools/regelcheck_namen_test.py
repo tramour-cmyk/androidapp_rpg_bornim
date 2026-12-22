@@ -92,8 +92,21 @@ with tempfile.TemporaryDirectory() as t:
     pruefe(rc == 1 and "Schritt neu.yml:2: mv -> godot/daten/ [unbekannt" in aus and "1 Schritte unbekannt" in aus,
            "Fall 3: nicht eingeordneter Schreibschritt „unbekannt“, Exit 1 (%d)" % rc)
 
+# Fall 4 (Fulda 22.12., Funde F1 und F3 Chemnitz): nur t<Zahl>-….md ist Eingabe der Prüfliste; Namen aus mehreren Wörtern zählen
+# auch mit kleinem Anfang („eine lange Rast“), einzelne Wörter klein nicht (Kennung „zombie“)
+with tempfile.TemporaryDirectory() as t:
+    schreibe(t, "docs/DESIGN-BRS.md", BRS.replace("| Stirge,", "| Lange Rast | Langes Ausruhen |\n| Stirge,"))
+    schreibe(t, ".github/workflows/bau.yml", "      - run: |\n          python3 tools/pruefliste.py godot/daten/pruefliste.json\n")
+    schreibe(t, "tools/pruefliste.py", "# Prüfliste\n")
+    schreibe(t, "docs/entwurf/tests-sichtung.md", "| Test | Ghul |\n")
+    schreibe(t, "godot/skripte/a.gd", 'var s := "eine lange Rast heilt"\nvar k := "zombie"\n')
+    rc, aus = lauf(t)
+    pruefe("tests-sichtung" not in aus, "Fall 4: docs/entwurf/tests-sichtung.md ist keine Eingabe der Prüfliste")
+    pruefe(rc == 1 and "ALT lange Rast:" in aus, "Fall 4: „lange Rast“ klein im Satz gemeldet (%d)" % rc)
+    pruefe("ALT zombie" not in aus, "Fall 4: Kennung „zombie“ klein zählt nicht")
+
 # Fall 2
-SHA = "2c8ee7a4dc3b2c101c97bbc64b4ecdb2d1d8b309"
+SHA ="2c8ee7a4dc3b2c101c97bbc64b4ecdb2d1d8b309"
 da = lambda: subprocess.run(["git", "-C", ROOT, "cat-file", "-e", SHA + "^{commit}"], capture_output=True).returncode == 0
 if not da():   # 870-Ü3: flacher Checkout (werkzeuge.yml): den einen Commit flach nachholen
     subprocess.run(["git", "-C", ROOT, "fetch", "-q", "--no-tags", "--depth=1", "origin", SHA], capture_output=True)

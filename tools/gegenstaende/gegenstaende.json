@@ -1733,10 +1733,10 @@
    "platz": "haupthand",
    "stufe": 2,
    "preis": 30,
-   "netz": null,
+   "netz": "waffen.py wand",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "unser Netz (waffen.py, Jerry)",
    "bezug": [
     {
      "weg": "laden",
@@ -1915,10 +1915,10 @@
    "platz": "beide_haende",
    "stufe": 2,
    "preis": 40,
-   "netz": null,
+   "netz": "waffen.py staff",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "unser Netz (waffen.py, Jerry)",
    "bezug": [
     {
      "weg": "laden",
@@ -1989,10 +1989,10 @@
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 50,
-   "netz": null,
+   "netz": "waffen.py longbow",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "unser Netz (waffen.py, Jerry)",
    "bezug": [
     {
      "weg": "laden",
@@ -2577,10 +2577,10 @@
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 0,
-   "netz": null,
+   "netz": "waffen.py staff",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "unser Netz (waffen.py, Jerry)",
    "bezug": [
     {
      "weg": "fund"
@@ -2729,10 +2729,10 @@
    "platz": "beide_haende",
    "stufe": 3,
    "preis": 0,
-   "netz": null,
+   "netz": "waffen.py longbow",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "unser Netz (waffen.py, Jerry)",
    "bezug": [
     {
      "weg": "fund",

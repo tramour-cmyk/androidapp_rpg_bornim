@@ -361,9 +361,12 @@ def srd_woerter():
     for z in ab.splitlines():
         s = [x.strip() for x in z.split("|")]
         if len(s) < 4 or s[1] in ("Alt", "---", ""): continue
+        if "Entwurf" in s[1]: continue   # Fulda 22.12. (Fund F6 Chemnitz): wie regelcheck.py, eigene Entwürfe (Glut: Funke) sind kein SRD
         for n in re.split(r"[,/]", re.sub(r"\s*\(.*?\)", "", s[1])):
             n = re.sub(r"^Klassen\s+", "", n.strip())
             if n and n not in ("Schild", "Vorteil", "Nachteil"): w.append(n)
+    # Fulda 22.12. (Fund F3 Chemnitz): Namen aus mehreren Wörtern auch mit kleinem Anfang wie im Satz („eine lange Rast“), wie regelcheck.py
+    w += [n[0].lower() + n[1:] for n in w if " " in n and n[0].lower() + n[1:] not in w]
     return w + SRD_DAZU
 
 
