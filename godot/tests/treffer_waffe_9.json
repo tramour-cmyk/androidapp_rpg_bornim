@@ -7,7 +7,7 @@
  "_luft": "Prüfung 1, in der Luft: am Kontaktbild (erstes Bild, in dem das Spiel die Waffe hält; ohne Halt das Bild des kleinsten Abstands) ist die ganze Waffe weiter vom Körper weg als dieser Wert. Der Wert wird zur Laufzeit aus dem Spiel gelesen, nicht hier gedoppelt: regeln/waffen_stopp.json kontakt.knapp_m (so nah gilt dem Spiel als knapp berührt, heute 0,07 m).",
  "luft_aus": ["res://regeln/waffen_stopp.json", "kontakt", "knapp_m"],
 
- "_tief": "Prüfung 4, zu tief: kleinster Abstand der Waffe zum Körper über alle Bilder des Hiebs unter minus diesem Wert. OFFEN, Vorschlag Tübingen: Das Spiel führt keinen Wert dafür (waffen_stopp.json beruehrt_m ist 0,0 = die Waffe soll gar nicht hinein). 0,02 m ist das Maß der Kontrollmessung G4 (probe_kampf/g4/claude_skripte/mess6.gd „dk < -0.02“, g4_mess.gd „>2cm“), an der der Chef am 21.12., 15:10 „Durchschlagen in den Körper gelöst“ abnahm.",
+ "_tief": "Prüfung 4, zu tief: kleinster Abstand der Waffe zum Körper über alle Bilder des Hiebs unter minus diesem Wert. Gewertet wird die wahre Form der Waffe (Maße unten, was im Bild zu sehen ist; Sokrates 22.12., 12:50); die Messung mit den Kapseln des Spiels steht in eigener Spalte daneben. OFFEN, Vorschlag Tübingen: Das Spiel führt keinen Wert dafür (waffen_stopp.json beruehrt_m ist 0,0 = die Waffe soll gar nicht hinein). 0,02 m ist das Maß der Kontrollmessung G4 (probe_kampf/g4/claude_skripte/mess6.gd „dk < -0.02“, g4_mess.gd „>2cm“), an der der Chef am 21.12., 15:10 „Durchschlagen in den Körper gelöst“ abnahm.",
  "tief_m": 0.02,
 
  "_schneide": "Prüfung 2b, Schneide: Kosinus zwischen Schneidenrichtung und Schlagrichtung am Kontaktbild. Vorschlag Gemini (AUSTAUSCH.md Abschnitt 5, Antwort 7), OFFEN: über sauber = sauber, unter flach = flaches Blatt (Verstoß), dazwischen schräg (nur gemeldet). Gilt als Verstoß nur bei Waffen mit schneide_pruefen (Äxte); bei den anderen wird der Wert mitgeschrieben.",
@@ -17,7 +17,7 @@
  "_dreh": "Prüfung 2c, Verdrehung: um so viele Grad dreht sich die Waffe vom Beginn des Hiebs bis zum Kontaktbild um ihren eigenen Schaft (Summe je Bild). Im Film des Chefs (lauern_vergleich_grak.mp4) schlägt Graks Schneide in den letzten Bildern vor dem Aufschlag von unter dem Stiel nach über dem Stiel um. OFFEN, Vorschlag Tübingen: mehr als 90 Grad gilt als verdreht (Geminis Arbeitsstand vom 22.12., 11:18 führt in waffen_stopp.json „entdreh_ab_grad“ 90). Verstoß nur bei Waffen mit schneide_pruefen, sonst mitgeschrieben.",
  "dreh_grad": 90.0,
 
- "_richtung": "Schlagrichtung = Weg des Klingenpunkts, der dem Körper am Kontaktbild am nächsten ist, über die letzten Bilder davor: so viele Bilder zurück, bis der Weg mindestens richtung_min_m lang ist, höchstens richtung_bilder. Messmaße, keine Grenzwerte.",
+ "_richtung": "Schlagrichtung = Weg des Klingenpunkts, der dem Körper am Kontaktbild am nächsten ist, über die letzten Bilder davor: so viele Bilder zurück, bis der Weg mindestens richtung_min_m lang ist, höchstens richtung_bilder. Messmaße, keine Grenzwerte. Daneben „Schneide im Schwung“: derselbe Kosinus im letzten Bild bis zum Kontaktbild, in dem sich der Klingenpunkt in einem Bild mindestens richtung_min_m bewegt hat; nur mitgeschrieben, als Gegenprobe, dass „flach“ keine Restbewegung einer schon stehenden Waffe misst (am Stand 1531729b1b gemessen: beide Werte gleich, Graks Axt bewegt sich am Kontaktbild schnell und mit der Blattfläche voran).",
  "richtung_min_m": 0.02,
  "richtung_bilder": 4,
 
@@ -36,7 +36,7 @@
  ],
  "_kein_koerper": "Knochen, an denen eine Waffe hängt, sind kein Körper (figur.gd koerper() zählt am Stand 97d625ea82 Graks Knochen „axt“ mit).",
  "kein_koerper": ["axt", "waffe"],
- "_hand_knochen": "Hand und Finger: beim Angreifer die Faust am Griff (zählt zum Griff), beim Ziel zusätzlich zum koerper() des Spiels gemessen, falls das Spiel sie aus koerper() nimmt.",
+ "_hand_knochen": "Hand und Finger des Angreifers: die Faust am Griff (zählt zum Griff). Beim Ziel misst der Test alle Kapseln aus kapseln() außer kein_koerper, auch die, die das Spiel aus koerper() nimmt (1531729b1b: Finger, „leaf“); Zeile TW9_KAPSELN.",
  "hand_knochen": ["hand", "thumb", "index", "middle", "ring", "pinky"],
 
  "_waffen": "Maße im Raum des Waffenmodells in m (Ursprung = Griff in der Faust, Schaft +Y; wie regeln/halt.json). Strecken [von, bis, Halbmesser]. griff: Knauf, Heft, Parierstange, Stiel; klinge: was treffen soll (Klinge, Axtkopf, Speerblatt). schneide: Richtung der Schneide; zweischneidig: beide Richtungen gelten; stich: Stichwaffe, statt der Schneide zählt die Achse. Gemessen am 22.12. mit tests/treffer_waffe_9_mass.gd an den gebauten Modellen (Zeilen MASS, Höhe y, Breite x). Kapseln sind am Ende rund, eine Strecke reicht also um ihren Halbmesser über ihr Ende hinaus.",

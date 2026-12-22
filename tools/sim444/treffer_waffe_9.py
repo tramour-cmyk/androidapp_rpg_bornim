@@ -18,8 +18,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 SPALTEN = ["rolle", "figur", "waffe", "hieb", "anlass", "bild", "stelle", "halt", "abstand", "klinge", "griff", "faust", "teil", "anteil",
-           "koerperteil", "kapsel", "schneide", "drehung", "tief", "tief_bild", "tief_phase", "lage", "ziel", "verstoesse"]
-ZAHLEN = ["bild", "stelle", "abstand", "klinge", "griff", "faust", "anteil", "schneide", "drehung", "tief", "tief_bild"]
+           "koerperteil", "kapsel", "schneide", "drehung", "tief", "tief_bild", "tief_phase", "lage", "ziel", "tief_teil", "tief_spiel", "versatz", "schwung", "verstoesse"]
+ZAHLEN = ["bild", "stelle", "abstand", "klinge", "griff", "faust", "anteil", "schneide", "drehung", "tief", "tief_bild", "tief_spiel", "versatz", "schwung"]
 PRUEFUNGEN = ["luft", "griff", "flach", "dreh", "tief"]
 
 
@@ -54,6 +54,11 @@ def lauf(arg):
         elif t[0] == "TW9_UNBEKANNT":
             fremd.append(t[1])
     return name, rc, zeilen, ende, werte, fremd
+
+
+def median(x):
+    x = sorted(x)
+    return x[len(x) // 2] if x else float("nan")
 
 
 def fall(e):
@@ -103,7 +108,11 @@ def main():
                   sum(e["halt"] == "1" for e in t), sum(e["lage"] == "1" for e in t),
                   min([e["schneide"] for e in t if e["schneide"] == e["schneide"]] or [float("nan")]),
                   max([e["schneide"] for e in t if e["schneide"] == e["schneide"]] or [float("nan")]),
-                  min(e["drehung"] for e in t), max(e["drehung"] for e in t)))
+                  min(e["drehung"] for e in t), max(e["drehung"] for e in t))
+              + ", Schneide im Schwung %.2f bis %.2f (unter %.2f: %d)" % (
+                  min([e["schwung"] for e in t if e["schwung"] == e["schwung"]] or [float("nan")]),
+                  max([e["schwung"] for e in t if e["schwung"] == e["schwung"]] or [float("nan")]),
+                  d["schneide_flach"], sum(e["schwung"] < d["schneide_flach"] for e in t)))
     print()
     print("Getroffener Körperteil (Prüfung 3, kein Verstoß)")
     for rolle in ["held", "soeldner", "gegner"]:
@@ -121,6 +130,26 @@ def main():
             z[(e["koerperteil"], e["tief_phase"])] = z.get((e["koerperteil"], e["tief_phase"]), 0) + 1
         print("  %-9s " % rolle + ", ".join("%s/%s %d" % (k[0], k[1], n) for k, n in sorted(z.items(), key=lambda kv: -kv[1])))
     print()
+    print("Tiefe: wahre Form der Waffe (gewertet) gegen die Kapseln, die das Spiel rechnet; Grenze %.3f m" % d["tief_m"])
+    for rolle in ["held", "soeldner", "gegner"]:
+        t = [e for e in treffer if e["rolle"] == rolle]
+        if not t:
+            continue
+        teile = {}
+        for e in t:
+            if e["tief"] < -d["tief_m"]:
+                teile[e["tief_teil"]] = teile.get(e["tief_teil"], 0) + 1
+        print("  %-9s wahre Form zu tief %d (Median %.3f m, tiefste %.3f m; davon %s), Kapseln des Spiels zu tief %d (Median %.3f m, tiefste %.3f m)" % (
+            rolle, sum(e["tief"] < -d["tief_m"] for e in t), median([e["tief"] for e in t]), min(e["tief"] for e in t),
+            ", ".join("%s %d" % kv for kv in sorted(teile.items(), key=lambda kv: -kv[1])) or "-",
+            sum(e["tief_spiel"] < -d["tief_m"] for e in t), median([e["tief_spiel"] for e in t]), min(e["tief_spiel"] for e in t)))
+    print()
+    print("Versatz am Kontaktbild: Ende der Waffe, wie das Spiel sie rechnet, neben der Spitze im Bild")
+    for rolle in ["held", "soeldner", "gegner"]:
+        t = [e["versatz"] for e in treffer if e["rolle"] == rolle and e["versatz"] == e["versatz"]]
+        if t:
+            print("  %-9s Median %.3f m, größter %.3f m, über 2 cm %d von %d" % (rolle, median(t), max(t), sum(x > 0.02 for x in t), len(t)))
+    print()
     print("Griff vor Klinge: um wie viel der Griff oder die Faust näher ist als die Klinge")
     for rolle in ["held", "soeldner", "gegner"]:
         t = [e["klinge"] - min(e["griff"], e["faust"]) for e in treffer if e["rolle"] == rolle and "griff" in e["verstoesse"].split(",")]
@@ -133,7 +162,7 @@ def main():
     zeigt = {"luft": lambda e: "Abstand %.3f m" % e["abstand"],
              "griff": lambda e: "Klinge %.3f m, Griff %.3f m, Faust %.3f m" % (e["klinge"], e["griff"], e["faust"]),
              "flach": lambda e: "Schneide %.2f" % e["schneide"], "dreh": lambda e: "Drehung %.0f Grad, Schneide %.2f" % (e["drehung"], e["schneide"]),
-             "tief": lambda e: "%.3f m in Bild %d (%s)" % (e["tief"], e["tief_bild"], e["tief_phase"])}
+             "tief": lambda e: "%.3f m (%s) in Bild %d (%s), nach den Kapseln des Spiels %.3f m" % (e["tief"], e["tief_teil"], e["tief_bild"], e["tief_phase"], e["tief_spiel"])}
     for p in PRUEFUNGEN:
         t = sorted([e for e in treffer if p in e["verstoesse"].split(",")], key=rang[p])
         print("  %s: %d Verstöße" % (p, len(t)))

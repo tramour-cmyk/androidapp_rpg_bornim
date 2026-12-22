@@ -10,17 +10,23 @@
 #   2b flach:   bei Äxten zeigt die Schneide nicht in Schlagrichtung (auch beim Hieb aus der gehaltenen Lage: Spalte lage)
 #   2c dreh:    bei Äxten dreht sich die Waffe im Hieb um ihren eigenen Schaft (die Schneide schlägt um)
 #   3           der Körperteil des Ziels wird mitgeschrieben (kein Verstoß)
-#   4 tief:     die Waffe geht in irgendeinem Bild des Hiebs zu tief in den Körper
+#   4 tief:     die Waffe geht in irgendeinem Bild des Hiebs zu tief in den Körper. Gewertet wird die wahre Form der Waffe (was im
+#               Bild zu sehen ist; Sokrates 22.12., 12:50); daneben steht dieselbe Messung mit den Kapseln, die das Spiel rechnet
+# Körper des Ziels: alle Kapseln des Spiels (figur.gd kapseln()) außer Waffenknochen, mit den Dicken aus koerper(). So bleibt die
+# Messgrundlage gleich, auch wenn das Spiel Knochen aus koerper() nimmt (1531729b1b: Finger, „leaf“). Zeile TW9_KAPSELN je Ziel.
 # Kontaktbild = erstes Bild, in dem das Spiel die Waffe hält (_stopp phase „halt“); hält es nie, das Bild des kleinsten Abstands.
 # Grenzwerte und Waffenmaße: tests/treffer_waffe_9.json. Nur Messung, kein Spielcode.
 #
 # Zeile TW9|Rolle|Figur|Waffe|Hieb|Anlass|Bild|Stelle s|Halt|Abstand|Klinge|Griff|Faust|Teil|Anteil|Körperteil|Kapsel|Schneide|Drehung|
-#       tiefste Lücke|deren Bild|deren Phase|Lage|Ziel|Verstöße
+#       tiefste Lücke|deren Bild|deren Phase|Lage|Ziel|Teil an der tiefsten Stelle|tiefste Lücke nach den Kapseln des Spiels|Versatz|Schneide im Schwung|Verstöße
 #   Bild zählt wie mess6.gd ab dem Kampfbeginn (Filmbild = Bild + 12); Stelle = Sekunde in der Bewegung; Abstände in m (negativ =
 #   darin); Anteil = wo längs der Klinge (0 Beginn, 1 Spitze); Schneide = Kosinus Schneide zu Schlagrichtung (nan = nicht messbar);
-#   Drehung = Grad, um die sich die Waffe vom Beginn des Hiebs bis zum Kontaktbild um ihren eigenen Schaft gedreht hat
+#   Drehung = Grad, um die sich die Waffe vom Beginn des Hiebs bis zum Kontaktbild um ihren eigenen Schaft gedreht hat;
+#   Schneide im Schwung = derselbe Kosinus im letzten Bild bis zum Kontaktbild, in dem sich die Klinge noch mindestens richtung_min_m
+#   je Bild bewegt hat (Gegenprobe: weicht er von „Schneide“ ab, stand die Waffe am Kontaktbild schon fast);
+#   Versatz = so weit liegt am Kontaktbild das Ende der Waffe, wie das Spiel sie rechnet (_waffe_kapseln), neben der Spitze im Bild
 #   TW9_SPUR=<Figur> gibt dazu jedes Bild ihrer Hiebe aus: TW9_SPUR|Figur|Hieb|Bild|Stelle|Phase|Klinge|Griff|Faust|Schneide|Drehung|
-#   Lücke nach den Kapseln des Spiels|deren Körperkapsel|Ziel des Halts
+#   Lücke nach den Kapseln des Spiels|deren Körperkapsel|Ziel des Halts|Schlagrichtung im Raum der Waffe (x Schneide, y Schaft, z Blattfläche)
 # Schluss: TW9_ENDE|Nahangriffe|gewertet|mit Verstoß|unbekannte Waffen. Exit 0 = kein Verstoß, 1 = Verstoß, 2 = nicht messbar.
 # Aufruf (ein Kampf): GEGNER=GRAK SAAT=2 KLASSE=FIGHTER SOELDNER= godot --headless --path godot --fixed-fps 60 -s res://tests/treffer_waffe_9.gd
 # Alle Kämpfe mit Auswertung: python tools/sim444/treffer_waffe_9.py <Projektordner godot>
@@ -34,6 +40,7 @@ const KLINGE := "res://regeln/klinge.json"
 var d := {}
 var luft_m := 0.0
 var unbekannt := {}
+var gezeigt := {}
 
 
 func _initialize() -> void:
@@ -114,7 +121,7 @@ func _lauf() -> void:
 			if not rec.has(id):
 				rec[id] = {"rolle": "gegner" if f.fighter.monster != null else ("held" if id == "hero" else "soeldner"), "id": id, "waffe": w["name"],
 					"an": an, "anlass": "-", "lage": bool(lage_vor.get(id, false)) or haelt, "ziel": String(z.fighter.id), "spur": [], "kontakt": {}, "nah": {},
-					"tief": INF, "tief_n": 0, "tief_phase": "-", "dreh": 0.0, "basis": null, "pruefen": bool(w["def"].get("schneide_pruefen", false))}
+					"tief": INF, "tief_n": 0, "tief_phase": "-", "tief_teil": "-", "tief_spiel": INF, "schwung": NAN, "dreh": 0.0, "basis": null, "pruefen": bool(w["def"].get("schneide_pruefen", false))}
 			var r: Dictionary = rec[id]
 			if f._stopp.has("anlass"):
 				r["anlass"] = String(f._stopp["anlass"])
@@ -122,12 +129,15 @@ func _lauf() -> void:
 			if OS.get_environment("TW9_SPUR") == id:
 				var sp := _luecke(f._waffe_kapseln(), z.koerper())     # zum Vergleich: Waffe und Körper, wie das Spiel sie für den Halt nimmt
 				var sz: Array = z.koerper()[sp[2]] if sp[2] >= 0 else []
-				print("TW9_SPUR|%s|%s|%d|%.3f|%s|%.3f|%.3f|%.3f|%.2f|%.0f|%.3f|%s|%s" % [id, an, n, b["t"], String(f._stopp.get("phase", "-")), b["klinge"], b["griff"], b["faust"], b["dot"], b["dreh"],
-					float(sp[0]), String(sz[3]) if sz.size() > 3 else str(sp[2]), String(f._stopp["ziel"].fighter.id) if f._stopp.has("ziel") and is_instance_valid(f._stopp["ziel"]) else "-"])
+				print("TW9_SPUR|%s|%s|%d|%.3f|%s|%.3f|%.3f|%.3f|%.2f|%.0f|%.3f|%s|%s|%s" % [id, an, n, b["t"], String(f._stopp.get("phase", "-")), b["klinge"], b["griff"], b["faust"], b["dot"], b["dreh"],
+					float(sp[0]), String(sz[3]) if sz.size() > 3 else str(sp[2]), String(f._stopp["ziel"].fighter.id) if f._stopp.has("ziel") and is_instance_valid(f._stopp["ziel"]) else "-",
+						"%.2f %.2f %.2f" % [b["weg"].x, b["weg"].y, b["weg"].z]])
 			if b["alle"] < r["tief"]:
 				r["tief"] = b["alle"]
 				r["tief_n"] = n
 				r["tief_phase"] = String(f._stopp.get("phase", "-"))
+				r["tief_teil"] = String(b["teil"])
+			r["tief_spiel"] = minf(float(r["tief_spiel"]), float(b["spiel"]))
 			if (r["nah"] as Dictionary).is_empty() or b["alle"] < r["nah"]["alle"]:
 				r["nah"] = b
 			if (r["kontakt"] as Dictionary).is_empty() and String(f._stopp.get("phase", "")) == "halt":
@@ -209,10 +219,11 @@ func _welt(liste: Array, tr: Transform3D) -> Array:
 	return out
 
 
-## Körper des Ziels als [a, b, r, Name]: koerper() des Spiels ohne Waffenknochen, dazu Hand und Finger aus kapseln(), falls sie fehlen
+## Körper des Ziels als [a, b, r, Name]: koerper() des Spiels ohne Waffenknochen, dazu jede Kapsel aus kapseln(), die dort fehlt
 func _koerper(z: Variant) -> Array:
 	var out := []
 	var da := {}
+	var dazu := []
 	var ks: Array = z.koerper()
 	for i in ks.size():
 		var c: Array = ks[i]
@@ -223,8 +234,14 @@ func _koerper(z: Variant) -> Array:
 		out.append([c[0], c[1], float(c[2]), nm])
 	if z.fighter.monster != null:
 		for c: Array in z.kapseln():
-			if c.size() > 3 and not da.has(String(c[3])) and _hat(String(c[3]), d["hand_knochen"]):
+			if c.size() > 3 and not da.has(String(c[3])) and not _hat(String(c[3]), d["kein_koerper"]):
 				out.append([c[0], c[1], float(c[2]), String(c[3])])
+				dazu.append(String(c[3]))
+	var id := String(z.fighter.id)
+	if not gezeigt.has(id):
+		gezeigt[id] = true
+		print("TW9_KAPSELN|%s|%s|koerper() %d|gemessen %d|dazu aus kapseln(): %s" % [id, "%s:%s" % [z._gob_art(), z._gob_kit()] if z.fighter.monster != null else "mensch",
+			ks.size(), out.size(), ",".join(dazu) if not dazu.is_empty() else "-"])
 	return out
 
 
@@ -269,7 +286,17 @@ func _bild(f: Variant, z: Variant, w: Dictionary, r: Dictionary, n: int) -> Dict
 	var lg := _luecke(_welt(def["griff"], tr), ziel)
 	var lf := _luecke(_faust(f, w["seite"]), ziel)
 	var b := {"n": n, "t": float(f.anim.current_animation_position), "halt": false, "klinge": float(lk[0]), "griff": float(lg[0]), "faust": float(lf[0]),
-		"alle": minf(float(lk[0]), minf(float(lg[0]), float(lf[0]))), "kapsel": String(ziel[lk[2]][3]) if lk[2] >= 0 else "-", "anteil": 0.0, "dot": NAN, "dreh": 0.0}
+		"alle": minf(float(lk[0]), minf(float(lg[0]), float(lf[0]))), "spiel": INF, "versatz": NAN, "weg": Vector3.ZERO, "kapsel": String(ziel[lk[2]][3]) if lk[2] >= 0 else "-", "anteil": 0.0, "dot": NAN, "dreh": 0.0}
+	# dieselbe Messung mit der Waffe, wie das Spiel sie rechnet; Versatz ihres Endes zur Spitze im Bild
+	var sw: Array = f._waffe_kapseln()
+	if not sw.is_empty():
+		b["spiel"] = float(_luecke(sw, ziel)[0])
+		var kz: Array = def["klinge"][(def["klinge"] as Array).size() - 1]
+		var spitze: Vector3 = tr * (kz[1] if kz[1] is Vector3 else _v(kz[1]))
+		var vs := INF
+		for c: Array in sw:
+			vs = minf(vs, minf((c[0] as Vector3).distance_to(spitze), (c[1] as Vector3).distance_to(spitze)))
+		b["versatz"] = vs
 	b["teil"] = "klinge" if b["klinge"] <= minf(b["griff"], b["faust"]) else ("griff" if b["griff"] <= b["faust"] else "faust")
 	var nahe: Array = [lk, lg, lf][["klinge", "griff", "faust"].find(b["teil"])]
 	b["kapsel_nah"] = String(ziel[nahe[2]][3]) if nahe[2] >= 0 else "-"
@@ -289,7 +316,15 @@ func _bild(f: Variant, z: Variant, w: Dictionary, r: Dictionary, n: int) -> Dict
 			var sch: Vector3 = (tr.basis * (def["schneide"] if def["schneide"] is Vector3 else _v(def["schneide"]))).normalized()
 			var c := sch.dot(weg.normalized())
 			b["dot"] = absf(c) if bool(def.get("zweischneidig", false)) else c
+			b["weg"] = tr.basis.orthonormalized().inverse() * weg.normalized()
 			break
+	if not spur.is_empty():
+		var weg1: Vector3 = (lk[3] as Vector3) - (spur[spur.size() - 1] as Transform3D) * lok
+		if weg1.length() >= float(d["richtung_min_m"]):
+			var sch1: Vector3 = (tr.basis * (def["schneide"] if def["schneide"] is Vector3 else _v(def["schneide"]))).normalized()
+			var c1 := sch1.dot(weg1.normalized())
+			r["schwung"] = absf(c1) if bool(def.get("zweischneidig", false)) else c1
+	b["schwung"] = float(r["schwung"])
 	# Verdrehung um den Schaft: Anteil der Drehung der Waffe seit dem vorigen Bild um ihre eigene Achse (+Y), aufsummiert seit Beginn
 	var jetzt := tr.basis.orthonormalized()
 	if r["basis"] != null:
@@ -328,7 +363,7 @@ func _werten(r: Dictionary) -> Array:
 			v.append("dreh")
 		if r["tief"] < -float(d["tief_m"]):
 			v.append("tief")
-	print("TW9|%s|%s|%s|%s|%s|%d|%.3f|%d|%.3f|%.3f|%.3f|%.3f|%s|%.2f|%s|%s|%.2f|%.0f|%.3f|%d|%s|%d|%s|%s" % [r["rolle"], r["id"], r["waffe"], r["an"], r["anlass"],
+	print("TW9|%s|%s|%s|%s|%s|%d|%.3f|%d|%.3f|%.3f|%.3f|%.3f|%s|%.2f|%s|%s|%.2f|%.0f|%.3f|%d|%s|%d|%s|%s|%.3f|%.3f|%.2f|%s" % [r["rolle"], r["id"], r["waffe"], r["an"], r["anlass"],
 		k["n"], k["t"], 1 if k["halt"] else 0, k["alle"], k["klinge"], k["griff"], k["faust"], k["teil"], k["anteil"], _teil(k["kapsel_nah"]), k["kapsel_nah"],
-		k["dot"], k["dreh"], r["tief"], r["tief_n"], r["tief_phase"], 1 if r["lage"] else 0, r["ziel"], ",".join(v) if not v.is_empty() else "-"])
+		k["dot"], k["dreh"], r["tief"], r["tief_n"], r["tief_phase"], 1 if r["lage"] else 0, r["ziel"], r["tief_teil"], r["tief_spiel"], k["versatz"], k["schwung"], ",".join(v) if not v.is_empty() else "-"])
 	return [zaehlt, not v.is_empty()]
