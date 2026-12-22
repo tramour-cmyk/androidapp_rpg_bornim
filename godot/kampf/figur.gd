@@ -631,6 +631,7 @@ func _load_model() -> Node3D:
 					fg.name = "Faustgriff"
 					if fg.einrichten(anim, sk):
 						sk.add_child(fg)
+						_klinge_entdrehen(sk, anim, fg)
 					else:
 						fg.free()
 			return n
@@ -5649,6 +5650,7 @@ func kapseln() -> Array:
 ## Oberschenkel dicker nach dem Namen des Knochens; Finger, Zunge, Ohren (unter 3 cm) zählen nicht
 const ZIEL_DICKE := [["spine", 0.15], ["chest", 0.14], ["belly", 0.14], ["waist", 0.13], ["pelvis", 0.15], ["body", 0.15], ["torso", 0.15],
 	["abdomen", 0.15], ["thorax", 0.12], ["neck", 0.08], ["head", 0.1], ["thigh", 0.08], ["upperarm", 0.06], ["upl", 0.05], ["upr", 0.05]]
+const KOERPER_AUS := ["thumb", "index", "middle", "ring", "pinky", "finger", "leaf", "axt", "waffe"]
 func koerper() -> Array:
 	var ks: Array = kapseln()
 	if fighter.monster == null:
@@ -5657,12 +5659,20 @@ func koerper() -> Array:
 	var out: Array = []
 	for c in ks:
 		var r: float = c[2]
-		if c.size() > 3 and r <= 0.05 * s + 0.001:
+		if c.size() > 3:
 			var nm := String(c[3]).to_lower()
-			for d in ZIEL_DICKE:
-				if nm.contains(String(d[0])):
-					r = float(d[1]) * s
+			var aus := false
+			for w: String in KOERPER_AUS:
+				if nm.contains(w):
+					aus = true
 					break
+			if aus:
+				continue
+			if r <= 0.05 * s + 0.001:
+				for d in ZIEL_DICKE:
+					if nm.contains(String(d[0])):
+						r = float(d[1]) * s
+						break
 		if r >= 0.03 * s:
 			out.append([c[0], c[1], r, c[3]] if c.size() > 3 else [c[0], c[1], r])     # 709: der Name für _hieb_bahn
 	return out
@@ -5908,9 +5918,9 @@ func _waffe_voraus(s: float) -> Array:
 	if anim == null or String(anim.assigned_animation) != schlag_name:
 		return []
 	if String(_stopp.get("phase", "suche")) != "suche":
-		return _waffe_kapseln()
+		return _waffe_kapseln(true)
 	var alt := _pose_rein(schlag_name, anim.current_animation_position + maxf(s, 0.0) * float(tempo.get(schlag_name, 1.0)))
-	var out := _waffe_kapseln()
+	var out := _waffe_kapseln(true)
 	_pose_zurueck(alt)
 	return out
 
@@ -6996,7 +7006,7 @@ func _stopp_objekte() -> Array:
 	var vorn: Array = z.schild_kapseln() if _stopp["anlass"] == "schild" else []
 	var n := vorn.size()
 	if _stopp["anlass"] == "parade":
-		vorn = z._waffe_kapseln()
+		vorn = z._waffe_kapseln(true)
 	return [vorn + (z._koerper_ohne_arme() if n > 0 else z.koerper()), n]
 
 
@@ -7120,7 +7130,7 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 	var frei_t := t0
 	for i in n + 1:
 		anim.seek(minf(t0 + lang * i / n, ende), true, true)
-		var waffe := _waffe_kapseln()
+		var waffe := _waffe_kapseln(true)
 		for j in (n if i > 0 else 0):     # zwischen zwei gemessenen Stellungen geradlinig
 			var g := float(j + 1) / n
 			var f := (i - 1 + g) / n
@@ -7157,7 +7167,7 @@ func _stopp_frei(r: Dictionary) -> void:
 	var ob := _stopp_objekte()
 	var t0: float = anim.current_animation_position
 	var t := t0
-	while _stopp_luecke(_waffe_kapseln(), ob[0], ob[1]) < float(r["beruehrt_m"]):
+	while _stopp_luecke(_waffe_kapseln(true), ob[0], ob[1]) < float(r["beruehrt_m"]):
 		t -= float(r["frei_schritt_s"])
 		if t < 0.0 or t0 - t > float(r["frei_s"]):
 			anim.seek(t0, true, true)
@@ -7165,10 +7175,23 @@ func _stopp_frei(r: Dictionary) -> void:
 		anim.seek(t, true, true)
 
 
-## Waffe in der Hand als Strecken [a, b, r]: beim Helden klingen_kapseln und stab_kapseln; die kennen die Waffen der Gegner nicht
-func _waffe_kapseln() -> Array:
+## Anteil ab Griffmitte bis Spitze, ab dem die wirksame Klinge/Schneide für den Halt zählt (regeln/waffen_stopp.json „klinge_ab“)
+static func _klinge_ab(was: String) -> float:
+	var ka: Dictionary = _waffen_stopp_regel().get("klinge_ab", {})
+	return float(ka.get(was, ka.get("*", 0.0)))
+
+
+## Waffe in der Hand als Strecken [a, b, r]: beim Helden klingen_kapseln und stab_kapseln; die kennen die Waffen der Gegner nicht.
+## [nur_klinge]: für den Waffenhalt nur die wirksame Klinge/Schneide ab „klinge_ab“, ohne Griff und Parierstange
+func _waffe_kapseln(nur_klinge := false) -> Array:
 	if fighter.monster == null:
-		return klingen_kapseln() + stab_kapseln()
+		var ks := klingen_kapseln()
+		if nur_klinge:
+			var ab := _klinge_ab(_waffe_id())
+			if ab > 0.0:
+				for k: Array in ks:
+					k[0] = (k[0] as Vector3).lerp(k[1] as Vector3, ab)
+		return ks + stab_kapseln()
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
 	var out: Array = []
 	if sk == null:
@@ -7179,8 +7202,187 @@ func _waffe_kapseln() -> Array:
 			continue
 		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
 			if mm.visible:
-				out.append(_strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, mm.get_aabb()], Transform3D.IDENTITY))
+				var box: AABB = mm.get_aabb()
+				var k: Array = _strecke(sk, [at.bone_idx, at.global_transform.affine_inverse() * mm.global_transform, box], Transform3D.IDENTITY)
+				if nur_klinge:
+					var ab := _klinge_ab(was)
+					if ab > 0.0:
+						var ax := box.get_longest_axis_index()
+						var span := maxf(box.size[ax], 0.001)
+						if absf(box.end[ax]) >= absf(box.position[ax]):
+							var f := clampf((maxf(box.position[ax], box.end[ax] * ab) - box.position[ax]) / span, 0.0, 0.95)
+							k[0] = (k[0] as Vector3).lerp(k[1] as Vector3, f)
+						else:
+							var f := clampf((box.end[ax] - minf(box.end[ax], box.position[ax] * ab)) / span, 0.0, 0.95)
+							k[1] = (k[1] as Vector3).lerp(k[0] as Vector3, f)
+				out.append(k)
 	return out
+
+
+## Entdreht beim Laden zweihändige Angriffsbewegungen mit Waffenknochen (Faustgriff), deren Unterarm-Roll-Singularität die Schneide
+## um > entdreh_ab_grad (regeln/waffen_stopp.json) gegen den Paralleltransport flach oder überkopf dreht. Schaftachse und Griff bleiben
+static func _klinge_entdrehen(sk: Skeleton3D, ap: AnimationPlayer, fg: Node) -> void:
+	var grenze_grad := float(_waffen_stopp_regel().get("entdreh_ab_grad", 0.0))
+	if grenze_grad <= 0.0 or sk == null or ap == null or fg == null:
+		return
+	var b_la := sk.find_bone("lowerarm_r")
+	var b_ha := sk.find_bone("hand_r")
+	var b_ua := sk.get_bone_parent(b_la) if b_la >= 0 else -1
+	var b_w: int = fg._waffe
+	if b_la < 0 or b_ha < 0 or b_ua < 0 or b_w < 0:
+		return
+	var w_nm := sk.get_bone_name(b_w)
+	var loc_tr := Transform3D.IDENTITY
+	var box := AABB()
+	var gefunden := false
+	for at: Variant in sk.find_children("*", "BoneAttachment3D", true, false):
+		if at.bone_name != w_nm:
+			continue
+		for mm: Variant in at.find_children("*", "MeshInstance3D", true, false):
+			if not mm.visible:
+				continue
+			var tr := Transform3D.IDENTITY
+			var cur: Node = mm
+			while cur != null and cur != at:
+				if cur is Node3D:
+					tr = (cur as Node3D).transform * tr
+				cur = cur.get_parent()
+			loc_tr = tr
+			box = mm.get_aabb()
+			gefunden = true
+			break
+		if gefunden:
+			break
+	if not gefunden:
+		return
+	var halt: Transform3D = fg._halt
+	var shaft_ax := box.get_longest_axis_index()
+	var thin_ax := box.get_shortest_axis_index()
+	var edge_ax := 3 - shaft_ax - thin_ax
+	var pa_w := sk.get_bone_parent(b_w)
+	var k_ua: Array = fg._kette(sk, b_ua)
+	var k_la: Array = fg._kette(sk, b_la)
+	var k_ha: Array = fg._kette(sk, b_ha)
+	var k_pa_w: Array = fg._kette(sk, pa_w) if pa_w >= 0 else []
+	for nm_raw in ap.get_animation_list():
+		var nm := String(nm_raw)
+		if nm == "RESET" or nm.begins_with("Tod") or nm in ["Stehen", "Gehen", "Hocke", "Rennen", "Zurück"]:
+			continue
+		var an := ap.get_animation(nm)
+		if an == null or an.has_meta("_entdreht"):
+			continue
+		var tr_la := -1
+		var tr_ha := -1
+		var tr_wr := -1
+		var tr_wp := -1
+		var sp_map := {}
+		for tr in an.get_track_count():
+			var p := an.track_get_path(tr)
+			if p.get_subname_count() < 1:
+				continue
+			var bn := String(p.get_subname(0))
+			var ty := an.track_get_type(tr)
+			sp_map["%s|%d" % [bn, ty]] = tr
+			var b := sk.find_bone(bn)
+			if b == b_la and ty == Animation.TYPE_ROTATION_3D:
+				tr_la = tr
+			elif b == b_ha and ty == Animation.TYPE_ROTATION_3D:
+				tr_ha = tr
+			elif b == b_w and ty == Animation.TYPE_ROTATION_3D:
+				tr_wr = tr
+			elif b == b_w and ty == Animation.TYPE_POSITION_3D:
+				tr_wp = tr
+		if tr_la < 0 or tr_ha < 0:
+			continue
+		var nkeys := an.track_get_key_count(tr_la)
+		if nkeys < 3:
+			continue
+		var shafts: Array[Vector3] = []
+		var edges: Array[Vector3] = []
+		var pt_edges: Array[Vector3] = []
+		var cum_arc: Array[float] = []
+		var raw_deltas: Array[float] = []
+		var times: Array[float] = []
+		for k in nkeys:
+			var t := an.track_get_key_time(tr_la, k)
+			times.append(t)
+			var g_ha: Transform3D = fg._lage(sk, an, sp_map, k_ha, t)
+			var gm: Transform3D = g_ha * halt * loc_tr
+			var s := gm.basis[shaft_ax].normalized()
+			var e := gm.basis[edge_ax].normalized()
+			shafts.append(s)
+			edges.append(e)
+			if k == 0:
+				pt_edges.append(e)
+				cum_arc.append(0.0)
+			else:
+				var ps := shafts[k - 1]
+				cum_arc.append(cum_arc[k - 1] + acos(clampf(ps.dot(s), -1.0, 1.0)))
+				var pe := (Quaternion(ps, s) * pt_edges[k - 1]).normalized()
+				pe = (pe - s * pe.dot(s)).normalized()
+				pt_edges.append(pe)
+			raw_deltas.append(atan2(e.cross(pt_edges[k]).dot(s), e.dot(pt_edges[k])))
+		var end_err := raw_deltas[nkeys - 1]
+		var total_arc := maxf(cum_arc[nkeys - 1], 1e-5)
+		var deltas: Array[float] = []
+		var max_abs := 0.0
+		for k in nkeys:
+			var te := (Basis(shafts[k], -end_err * (cum_arc[k] / total_arc)) * pt_edges[k]).normalized()
+			var d := atan2(edges[k].cross(te).dot(shafts[k]), edges[k].dot(te))
+			deltas.append(d)
+			max_abs = maxf(max_abs, absf(d))
+		if rad_to_deg(max_abs) < grenze_grad:
+			an.set_meta("_entdreht", true)
+			continue
+		var prev_la := Quaternion.IDENTITY
+		var prev_ha := Quaternion.IDENTITY
+		var prev_wr := Quaternion.IDENTITY
+		var neue_la: Array[Quaternion] = []
+		var neue_ha: Array[Quaternion] = []
+		var neue_wp: Array[Vector3] = []
+		var neue_wr: Array[Quaternion] = []
+		for k in nkeys:
+			var t := times[k]
+			var rot_s := Basis(shafts[k], deltas[k])
+			var g_ua: Transform3D = fg._lage(sk, an, sp_map, k_ua, t)
+			var g_la: Transform3D = fg._lage(sk, an, sp_map, k_la, t)
+			var g_ha: Transform3D = fg._lage(sk, an, sp_map, k_ha, t)
+			var q_la_old := an.rotation_track_interpolate(tr_la, t)
+			var d_in_la := (g_la.basis.orthonormalized().inverse() * rot_s * g_la.basis.orthonormalized()).get_rotation_quaternion()
+			var tw_la := Quaternion(0.0, d_in_la.y, 0.0, d_in_la.w)
+			tw_la = tw_la.normalized() if tw_la.length_squared() > 1e-8 else Quaternion.IDENTITY
+			var q_la_new := (q_la_old * tw_la).normalized()
+			var g_la_new_basis := g_ua.basis.orthonormalized() * Basis(q_la_new)
+			var g_ha_new := Transform3D(rot_s * g_ha.basis, g_ha.origin)
+			var q_ha_new := (g_la_new_basis.inverse() * g_ha_new.basis.orthonormalized()).get_rotation_quaternion().normalized()
+			if k > 0:
+				if prev_la.dot(q_la_new) < 0.0:
+					q_la_new = -q_la_new
+				if prev_ha.dot(q_ha_new) < 0.0:
+					q_ha_new = -q_ha_new
+			prev_la = q_la_new
+			prev_ha = q_ha_new
+			neue_la.append(q_la_new)
+			neue_ha.append(q_ha_new)
+			if tr_wr >= 0 or tr_wp >= 0:
+				var soll: Transform3D = g_ha_new * halt
+				var g_pa: Transform3D = fg._lage(sk, an, sp_map, k_pa_w, t) if pa_w >= 0 else Transform3D.IDENTITY
+				var lokal: Transform3D = g_pa.affine_inverse() * soll
+				neue_wp.append(lokal.origin)
+				var q_wr := lokal.basis.orthonormalized().get_rotation_quaternion().normalized()
+				if k > 0 and prev_wr.dot(q_wr) < 0.0:
+					q_wr = -q_wr
+				prev_wr = q_wr
+				neue_wr.append(q_wr)
+		for k in nkeys:
+			an.track_set_key_value(tr_la, k, neue_la[k])
+			if k < an.track_get_key_count(tr_ha):
+				an.track_set_key_value(tr_ha, k, neue_ha[k])
+			if tr_wp >= 0 and k < an.track_get_key_count(tr_wp):
+				an.track_set_key_value(tr_wp, k, neue_wp[k])
+			if tr_wr >= 0 and k < an.track_get_key_count(tr_wr):
+				an.track_set_key_value(tr_wr, k, neue_wr[k])
+		an.set_meta("_entdreht", true)
 
 
 func hurt(after_ms: int, dies: bool, schwer := false, art := "", von := Vector3.INF) -> void:
