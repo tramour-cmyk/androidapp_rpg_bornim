@@ -37,7 +37,7 @@ Arbeitstitel **Das Graumoor**, Stufe 6 bis 8. Der Held folgt den Verschleppten n
 - **Mit Jorrit:** Türen öffnen sich, Hörensagen beginnt, Händler verkauft alles, Fährmann setzt über, alle fünf bis sechs Aufträge hängen aus.
 - **Beide Reihenfolgen:** Stürmt der Held die Rabenschanze ohne Jorrit, steht der Wagen im Burghof; trifft er Jorrit danach am Graben, holt der ihn selbst.
 
-**Entschieden 13.10., 19:25 (Station 2, Rabenschanze):** **4a** Ein Mauerbruch an der Rückseite führt am Oger vorbei in die Burg; der zweite Weg ohne Schwert. **4b** Das Silber der Banditen stammt aus Aschfurt; es verbindet die Station mit der Vorgeschichte. **4c** Beim Hauptmann liegt eine Liste mit dem Vermerk „Ring fehlt“; zweiter Hinweis auf den Kult, damit jede Reihenfolge trägt. **4d** Der Anführer heißt Hauptmann Vesk.
+**Entschieden 13.10., 19:25 (Station 2, Rabenschanze):** **4a** Ein Mauerbruch an der Rückseite führt am Oger vorbei in die Burg; der zweite Weg ohne Schwert. **4b** Das Silber der Banditen stammt aus Aschfurt; es verbindet die Station mit der Vorgeschichte. **4c** Beim Hauptmann liegt eine Liste mit dem Vermerk „Ehering fehlt“; zweiter Hinweis auf den Kult, damit jede Reihenfolge trägt. **4d** Der Anführer heißt Hauptmann Vesk.
 
 **Warum so:** Die Südstraße löst ein, was 67 in Kapitel 1 verspricht. Moor und Ruinenstadt sind ein Ort: Das Moor trägt die große Karte, die Ruine übernimmt die Rolle der Höhle. Gwennas Mann gibt dem Kapitel ein menschliches Gesicht (Anmerkung 2). Fast alle Monster der Liste haben einen Platz; den Gnoll spare ich für Kapitel 3. Schilfrode hält das Lagerfeuer-Prinzip und gibt Dorfgefühl, ohne Bornim zu kopieren.
 
@@ -81,7 +81,7 @@ Spieldauer geschätzt, nicht gemessen: Kapitel 1 etwa 1,5–2 Stunden, Kapitel 2
 - Lehmhang bei Schilfrode
 - Hügelgrab im Bruchwald
 
-**Nebenaufgaben (41j, 41m, 41p):** fünf bis sechs. Die Aufträge hängen am Aushang in Schilfrode. Der Aushang nennt den Ort in Worten, nicht als Kartenmarke. Welche Aufgaben es sind und ihre Texte: offen.
+**Nebenaufgaben (41j, 41m, 41p):** fünf bis sechs. Die Aufträge hängen am Aushang in Schilfrode. Der Aushang nennt den Ort in Worten, nicht als Kartenmarke. Welche Aufgaben es sind und ihre Texte: sechs Aushänge freigegeben (Chef 19.10., 11:57 „Ja, alle sechs“, `STORY-K2-ENTWURF.md` Prüfpunkt 6.3).
 
 **Tag und Nacht (41k):** Das Moor ist bei Nacht gefährlicher. Die Fähre fährt nur bei Tag.
 
@@ -93,7 +93,7 @@ Spieldauer geschätzt, nicht gemessen: Kapitel 1 etwa 1,5–2 Stunden, Kapitel 2
 
 Lage: eine Insel im mittleren Graumoor, erreichbar über die Stege (Fähre bei Tag, also mit Jorrits Fürsprache) oder durch den Bruchwald. Palisade aus Schwemmholz, drei Zelte, ein Pferch aus Weidenruten für die Gefangenen, ein Feuer mit grauem Rauch. Vom Lager führt ein versunkener Damm nach Aschfurt.
 
-Wer dort ist: fünf bis sechs Kultisten in grauen Kutten, zwei Worgs am Pferch, dazu ihr Aufseher (Name offen, Vorschlag **Brand**), ein kleiner Boss. Im Pferch sitzen die Übrigen, die nicht erwählt wurden, weil sie zu alt, zu krank oder zu widerspenstig sind. Unter ihnen ist Tobin, dazu drei oder vier Leute aus Schilfrode und von der Südstraße.
+Wer dort ist: fünf bis sechs Kultisten in grauen Kutten, zwei Worgs am Pferch, dazu ihr Aufseher **Rask** (Name freigegeben 14.10., `STORY-K2-ENTWURF.md` Z. 12), ein kleiner Boss. Im Pferch sitzen die Übrigen, die nicht erwählt wurden, weil sie zu alt, zu krank oder zu widerspenstig sind. Unter ihnen ist Tobin, dazu drei oder vier Leute aus Schilfrode und von der Südstraße.
 
 **5a Zwei Wege ins Lager (72.5).** (1) Kampf am Tor gegen Kultisten, Worgs und den Aufseher. (2) Am Steg hält ein junger Kultist Wache: Merles und Ansels Sohn (Name offen), der für Silber zu den Grauen ging. Hat der Held mit Merle gesprochen, kann er ihm ihre Worte ausrichten. Dann lässt der Sohn das Seitentor offen, und der Held erreicht den Pferch ohne Kampf am Tor; den Aufseher muss er trotzdem stellen. Ohne Merles Worte schlägt der Sohn Alarm. Wissen statt Würfel, es braucht also kein neues Charisma-System. **Gegenargument:** eine weitere Dialogverzweigung kostet Text und Prüfaufwand. **Empfehlung: ja.** Es ist der billigste zweite Weg und gibt Schilfrode ein Gesicht im Moor.
 
