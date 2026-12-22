@@ -555,10 +555,18 @@ func tasche() -> void:
 		for k in LadenSchirm.kurz(String(id), hw): spalte.add_child(Stil.txt(String(k), 13))   # 1663: Wirkung wie im Laden
 		spalte.add_child(Stil.txt(Menue.last_je(String(id)), 13, Stil.DIM))   # Viktor (Chef 11.12., 06:39): Gewicht je Gegenstand
 		if info != "": spalte.add_child(Stil.txt(info, 13, Stil.DIM))
-		var pf := Spielstaende.pfeil(Stil.GOLD, false)   # Leitfaden „Antippbar“: rechts das goldene „›“ (Nacht 22.12., Chef)
-		pf.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		# Leitfaden „Antippbar“: rechts das goldene „›“ (Nacht 22.12., Chef), mittig zur Anzahl „×3“ wie bei „AUSWÄHLEN ›“
+		var anzahl: Control = p.get_child(p.get_child_count() - 1)
+		var rechts := HBoxContainer.new()
+		rechts.add_theme_constant_override("separation", p.get_theme_constant("separation"))
+		rechts.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		rechts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.remove_child(anzahl)
+		rechts.add_child(anzahl)
+		var pf := Spielstaende.pfeil(Stil.GOLD, false)
 		pf.name = "Pfeil"
-		p.add_child(pf)
+		rechts.add_child(pf)
+		p.add_child(rechts)
 		inhalt.add_child(p)
 		var sl := "" if Menue.questding(String(id)) else "d:" + String(id)
 		mit_wahl(p, sl, "quest")
