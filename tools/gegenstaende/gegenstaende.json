@@ -2545,10 +2545,10 @@
    "platz": "haupthand",
    "stufe": 3,
    "preis": 0,
-   "netz": null,
+   "netz": "waffen.py longsword",
    "material": null,
    "zeichen": null,
-   "modell": null,
+   "modell": "unser Netz (waffen.py, Jerry)",
    "bezug": [
     {
      "weg": "fund"
