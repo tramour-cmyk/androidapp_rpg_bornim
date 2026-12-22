@@ -318,6 +318,11 @@ func _menue_reiter() -> void:
 			var rand := sb is StyleBoxFlat and (sb as StyleBoxFlat).border_width_left + (sb as StyleBoxFlat).border_width_top > 0
 			pruefe("Menue %s: Knopf ohne Rahmen" % r, not rand, "„%s“ (%s)" % [c.text if c is Button else _text_in(c), c.get_class()])
 		if r != "karte": _lage("Menue " + r, m)
+		# Leitfaden „Aufbau“ 4: eine schlichte Linie über den Knöpfen, nicht doppelt unter der letzten Listenzeile (solange nichts rollt)
+		if m.rolle.get_v_scroll_bar().max_value > m.rolle.get_v_scroll_bar().page + 1: continue
+		var linien: Array = m.find_children("*", "ColorRect", true, false).filter(func(l): return l.is_visible_in_tree() and l.color == Stil.RIM).map(func(l): return l.get_global_rect().position.y)
+		linien.sort()
+		for i in range(1, linien.size()): pruefe("Menue %s: Linie nicht doppelt" % r, linien[i] - linien[i - 1] > 24 * DP, "%.0f / %.0f" % [linien[i - 1], linien[i]])
 	m.queue_free()
 	await process_frame
 	Testmodus.an = vorher[0]; Testmodus.geladen = vorher[1]

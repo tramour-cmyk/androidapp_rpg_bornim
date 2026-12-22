@@ -110,6 +110,19 @@ func _ready() -> void:
 
 var _gebaut := ""   # der Reiter, den baue() zuletzt zeigte
 
+# Nacht 22.12. (Leitfaden „Aufbau“ 4: „eine, nicht doppelt unter der letzten Listenzeile“): seit „‹ ZURÜCK“ dem Inhalt folgt, stand eine
+# Linie am Ende der Liste direkt über der Linie vor dem Fuss; die am Ende der Liste (hinter Luecken) bleibt darum verborgen
+func linie_am_ende_weg() -> void:
+	var c: Node = inhalt
+	while c != null and c.get_child_count() > 0:
+		var letzte: Node = null
+		for k in c.get_children():
+			if k is Control and (k as Control).visible and not (k.get_class() == "Control" and k.get_child_count() == 0): letzte = k
+		if letzte is ColorRect and (letzte as ColorRect).color == Stil.RIM:
+			(letzte as ColorRect).visible = false
+			return
+		c = letzte if letzte is VBoxContainer else null
+
 func baue() -> void:
 	# 425 (Pruefer 01.11.: Bildrate und Standort oben abgeschnitten): ein anderer Reiter beginnt oben wie alt (je Tab ein eigener
 	# Rollzustand); nur derselbe Reiter behaelt nach Antippen seine Stelle
@@ -138,6 +151,7 @@ func baue() -> void:
 		"karte": inhalt.add_child(Kartenreiter.new(z, ort, rolle.size.y, func(): reiter = "chronik"; baue()))
 		"test": Testmodus.reiter(self)
 		_: system()
+	linie_am_ende_weg()
 	fuss_neu()
 	# die Karte schiebt und zoomt selbst, der Kasten rollt dann nicht
 	rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if reiter == "karte" else ScrollContainer.SCROLL_MODE_SHOW_NEVER
