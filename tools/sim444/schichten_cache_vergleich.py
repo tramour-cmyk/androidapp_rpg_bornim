@@ -48,6 +48,7 @@ def lauf(arg):
         SOELDNER=soeldner,
         GEGNER=gegner,
         SAAT=str(saat),
+        BILDER="40000",
     )
     try:
         r = subprocess.run(
