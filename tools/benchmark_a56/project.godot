@@ -1,0 +1,25 @@
+; Mess-App fuer das Samsung A56 (Chef 22.12., 12:06 und 13:04): vom Spiel getrennt, eigene Kennung de.bornim.benchmark.
+; Darstellung wie godot/project.godot (Abschnitte display und rendering dort abgelesen), sonst nichts vom Spiel.
+config_version=5
+
+[application]
+config/name="Bornim Messung"
+run/main_scene="res://haupt.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+
+[display]
+window/size/viewport_width=1080
+window/size/viewport_height=2340
+window/handheld/orientation=1
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[input_devices]
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+anti_aliasing/quality/screen_space_aa=1

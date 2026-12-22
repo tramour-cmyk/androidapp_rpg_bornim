@@ -1,0 +1,6 @@
+bau/
+.godot/
+*.apk
+*.apk.idsig
+*.uid
+*.import
