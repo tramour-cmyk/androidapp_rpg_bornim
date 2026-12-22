@@ -355,7 +355,7 @@
         "de": "Mein Mann trug meinen Ring, als die Goblins ihn in ihre Höhle schleppten. Er kam nicht zurück. Bringt mir wenigstens den Ring. – Gwenna, am Fluss",
         "en": "My husband wore my ring when the goblins dragged him into their cave. He did not come back. At least bring me the ring. – Gwenna, by the river"
       },
-      "lohn": {"de":"40 Gold, ein Heiltrank","en":"40 gold, a Potion of Healing"},
+      "lohn": {"de":"40 Gold, ein Heiltrank","en":"40 gold, a Healing Potion"},
       "ding": "gwenna_ring",
       "anzahl": 1,
       "gold": 40,
