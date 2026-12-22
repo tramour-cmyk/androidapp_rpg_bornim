@@ -877,7 +877,7 @@
           "umkehren": false
         }
       ],
-      "leute": [{"id":"thessa","x":4,"y":2,"aussehen":"merchant","blick":"DOWN","streifen":0}],
+      "leute": [{"id":"thessa","x":5,"y":2,"aussehen":"merchant","blick":"DOWN","streifen":0}],
       "kisten": [],
       "schilder": [],
       "haeuser": [],
