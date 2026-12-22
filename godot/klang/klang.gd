@@ -84,6 +84,13 @@ var _fluss := {}                                 # Karte -> fließendes Wasser (
 var _leben_ms := 0.0                             # 517: nächstes kleines Leben (WildSound.life)
 var _fern_ms := 0.0                              # 517: nächster ferner Laut (WildSound.far)
 var _fern: AudioStreamPlayer                     # 517: von einer Seite, über den Bus „Fern“ mit Panner
+# 4.6 (598): Umweltklang aus daten/klang/umgebung.json: Klang zur Ruhebewegung der Leute, Fackeln, Tropfen ins Becken
+var umgebung := {}
+var _leute := {}                                 # sichtbare Person (Knoten) -> letzte Ruhebewegung
+var _leute_suche := 0.0
+var _fackel_bei := Vector2i(-99999, -99999)
+var _fackel_weit = null
+var _becken_ms := 0.0
 var _ort_k := 1.0                                # 1750: Faktor der Lage (Karte 1, Kampf 0,5) für die Dorftiere
 # 1753: Streicherspur vor dem nahenden Jäger (spur.gd); die Spieler der Musik laufen über den Bus „Ortsmusik“ (unter „Musik“,
 # leiser und mit Tiefpass), die Spur über „Musik“ (folgt Regler und „Musik aus“)
@@ -104,6 +111,10 @@ func _ready() -> void:
 		var tz = JSON.parse_string(FileAccess.get_file_as_string(ORDNER + "musik_tageszeit.json"))
 		if tz is Dictionary:
 			tageszeit = tz
+	if FileAccess.file_exists(ORDNER + "umgebung.json"):   # 4.6, 598
+		var u = JSON.parse_string(FileAccess.get_file_as_string(ORDNER + "umgebung.json"))
+		if u is Dictionary:
+			umgebung = u
 	if FileAccess.file_exists(ORDNER + "kampfklang.json"):
 		var t = JSON.parse_string(FileAccess.get_file_as_string(ORDNER + "kampfklang.json"))
 		if t is Dictionary:
@@ -843,6 +854,11 @@ func _ort_betreten() -> void:
 	_letztes = ""
 	_feuer_bei = Vector2i(-99999, -99999)
 	_fluss_bei = Vector2i(-99999, -99999)
+	_fackel_bei = Vector2i(-99999, -99999)
+	_leute.clear()
+	_leute_suche = 0.0
+	var bk: Array = umgebung.get("becken", {}).get("pause_ms", [0.0, 0.0])
+	_becken_ms = _zufall.randf_range(0.0, float(bk[0]))
 	wild = wild_art(String(_karte.daten.get("art", "")), String(_karte.id))
 	_leben_ms = LEBEN_MS[0] + _zufall.randf_range(0.0, LEBEN_MS[1])
 	_fern_ms = FERN_ERST_MS[0] + _zufall.randf_range(0.0, FERN_ERST_MS[1])
@@ -904,6 +920,9 @@ func _ortsklang(dt_ms: float) -> void:
 		_feuer_bei = t
 		_feuer_weit = feuer_weit(_karte, t)
 	var feuer := _schleife("feuer", "crackle", ziel(_feuer_weit, FEUER_WEIT, FEUER_NAH, FEUER_MAX) * k, FEUER_MAX, dt_ms, FADE_MS)
+	_fackeln(t, ruhig, k, dt_ms)     # 4.6
+	_becken(dt_ms, k)
+	_leute_klang(dt_ms, k)
 	# fließendes Wasser rauscht, am lautesten am Ufer und auf der Brücke (RiverSound)
 	if ortsart == "OUTSIDE":
 		if ruhig and t != _fluss_bei:
@@ -1184,10 +1203,11 @@ func _schleife(schluessel: String, klang: String, soll: float, hoechst: float, d
 
 
 ## Ambience.nearestFire: Abstand in Kacheln zum nächsten Lagerfeuer oder Herd auf offenem Weg, um Wände herum, nie hindurch;
-## schräg nur, wo keine Seite Wand ist; drinnen zählt der Weg kürzer; null, wenn keins in Reichweite
-static func feuer_weit(k, von: Vector2i):
+## schräg nur, wo keine Seite Wand ist; drinnen zählt der Weg kürzer; null, wenn keins in Reichweite. 4.6: [an_wand] für Feuer in
+## einer Wandkachel (Fackel): gemessen bis zur offenen Kachel davor, dann ein Schritt dazu
+static func feuer_weit(k, von: Vector2i, ziele: Array = ["CAMPFIRE", "HEARTH"], weit := FEUER_WEIT, an_wand := false):
 	var tragen := DRINNEN_TRAGEN if String(k.daten.get("art", "")) == "INTERIOR" else 1.0
-	var fern := FEUER_WEIT * tragen
+	var fern := weit * tragen
 	var r := int(fern) + 1
 	var offen := func(q: Vector2i) -> bool:
 		return q.x >= 0 and q.y >= 0 and q.x < k.breite and q.y < k.hoehe and not _kachel(k, q) in WAENDE
@@ -1203,8 +1223,10 @@ static func feuer_weit(k, von: Vector2i):
 		var d: float = dist[c]
 		if d >= fern:
 			continue
-		if _kachel(k, c) in ["CAMPFIRE", "HEARTH"]:
+		if _kachel(k, c) in ziele:
 			return d / tragen
+		if an_wand and _neben(k, c, ziele):
+			return (d + 1.0) / tragen
 		# das Feuer steht dem Gehen im Weg, nicht dem Klang
 		for dy in [-1, 0, 1]:
 			for dx in [-1, 0, 1]:
@@ -1225,6 +1247,90 @@ static func feuer_weit(k, von: Vector2i):
 
 static func _kachel(k, t: Vector2i) -> String:
 	return String(k.kacheln.get(k.zeichen(t), {}).get("name", ""))
+
+
+## 4.6: liegt eine der acht Kacheln um [c] in [ziele]?
+static func _neben(k, c: Vector2i, ziele: Array) -> bool:
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var n := c + Vector2i(dx, dy)
+			if (dx != 0 or dy != 0) and n.x >= 0 and n.y >= 0 and n.x < k.breite and n.y < k.hoehe and _kachel(k, n) in ziele:
+				return true
+	return false
+
+
+# ---------------------------------------------------------------- 4.6 Umweltklang je Ort (598; daten/klang/umgebung.json)
+
+## Fackeln knistern wie das Feuer, lauter zur Fackel hin, um Wände herum; nur an den Orten der Tafel
+func _fackeln(t: Vector2i, ruhig: bool, k: float, dt_ms: float) -> void:
+	var f: Dictionary = umgebung.get("fackel", {})
+	if f.is_empty() or not ortsart in f.get("orte", []):
+		return
+	if ruhig and t != _fackel_bei:
+		_fackel_bei = t
+		_fackel_weit = feuer_weit(_karte, t, f["kacheln"], float(f["weit"]), true)
+	var h := float(f["hoechst"])
+	_schleife("fackel", String(f["klang"]), ziel(_fackel_weit, float(f["weit"]), float(f["nah"]), h) * k, h, dt_ms, FADE_MS)
+
+
+## Tropfen fallen ins stehende Wasser, aus seiner Richtung: von der Wasserkachel, die dem Helden am nächsten ist
+func _becken(dt_ms: float, k: float) -> void:
+	var b: Dictionary = umgebung.get("becken", {})
+	if b.is_empty() or not ortsart in b.get("orte", []):
+		return
+	_becken_ms -= dt_ms
+	if _becken_ms > 0.0:
+		return
+	var pz: Array = b["pause_ms"]
+	_becken_ms = float(pz[0]) + _zufall.randf_range(0.0, float(pz[1]))
+	if k <= 0.0:
+		return
+	var w = becken_naechst(_karte, _karte.pos_kachel(_held.position), String(b["kachel"]))
+	if w != null:
+		laut_bei(String(b["klang"]), float(b["pegel_nah"]), _karte.kachel_pos(w))
+
+
+## Die Kachel der Art [kachel], die [von] am nächsten liegt, null ohne eine
+static func becken_naechst(k, von: Vector2i, kachel: String):
+	var best = null
+	var bd := INF
+	for y in k.hoehe:
+		for x in k.breite:
+			var q := Vector2i(x, y)
+			if _kachel(k, q) == kachel and Vector2(q - von).length() < bd:
+				bd = Vector2(q - von).length()
+				best = q
+	return best
+
+
+## Klang zur Bewegung (Chef 06.11.): beginnt eine sichtbare Person eine Ruhebewegung der Tafel, klingt ihr Laut bei ihr, nach Abstand
+## zum Helden; Leute werden alle suche_ms neu gesucht
+func _leute_klang(dt_ms: float, k: float) -> void:
+	var tafel: Dictionary = umgebung.get("bewegung", {}).get(ortsart, {})
+	if tafel.is_empty() or _held == null or _held.get_parent() == null:
+		return
+	_leute_suche -= dt_ms
+	if _leute_suche <= 0.0 or _leute.keys().any(func(n): return not is_instance_valid(n)):
+		_leute_suche = float(umgebung.get("suche_ms", 0.0))
+		var neu := {}
+		for n in _held.get_parent().find_children("*", "Node3D", true, false):
+			var d = n.get("daten")
+			if d is Dictionary and d.has("aussehen") and n.get("pause") != null:
+				neu[n] = _leute.get(n, String(n.get("pause")))
+		_leute = neu
+	for n in _leute:
+		var jetzt := String(n.get("pause"))
+		if jetzt == String(_leute[n]):
+			continue
+		_leute[n] = jetzt
+		if k > 0.0 and n.is_visible_in_tree():
+			for l in leute_laute(tafel, jetzt):
+				laut_bei(String(l[0]), float(l[1]), n.global_position, float(l[2]), float(l[3]))
+
+
+## Die Laute zur Bewegung [bew] aus der Tafel eines Orts: [[Klang, Pegel nah, Tempo, nach s], …]
+static func leute_laute(tafel: Dictionary, bew: String) -> Array:
+	return tafel.get(bew, [])
 
 
 ## RiverSound.running: Wasser, das mit dem Wasser am Kartenrand zusammenhängt (ein Teich liegt still und hat seine Frösche)
