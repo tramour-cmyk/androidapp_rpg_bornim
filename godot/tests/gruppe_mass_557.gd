@@ -291,7 +291,40 @@ func _runde(v2: bool) -> void:
 	l.queue_free()
 	await process_frame
 	if v2: await _rast()
+	if v2: await _menue_reiter()
 	Spielstaende.entwurf = ""; Menue.entwurf = ""; KapitelSchirm.entwurf = ""; LadenSchirm.entwurf_b = ""
+
+# Nacht 22.12. (Chef: „Rahmen an ‚Landkarte‘ und den Test-Knöpfen weg … ‚Zurück‘ direkt unter den Inhalt“; Leitfaden „Grund und
+# Rahmen“, „Lage“): die Reiter des Menüs (mit Testmodus) haben keinen Knopf mit Rahmen (alter Stil.knopf: Button mit StyleBoxFlat
+# und Rand; tippbare Fläche mit Rand). Erlaubt bleiben die Reiterleiste (630) und Behälter, die man nicht antippt (Ausrüstungsplatz).
+# Ausser auf der Karte (füllt den Platz) steht „‹ ZURÜCK“ am Inhalt, solange nichts rollt (_lage)
+func _menue_reiter() -> void:
+	var z := Zustand.new()
+	var hw := BrsHeld.fuer_spiel("Mira", "Elf", "Zauberlehrling", z.neue_uid)
+	z.taschen = {"wolf_pelt": 2}
+	var vorher := [Testmodus.an, Testmodus.geladen]
+	Testmodus.an = true; Testmodus.geladen = true
+	var m := Menue.new(hw, z)
+	root.add_child(m)
+	await process_frame
+	for r in ["held", "tasche", "ausruestung", "karte", "chronik", "system", "test"]:
+		m.reiter = r; m.baue()
+		for i in 6: await process_frame
+		for c in m.inhalt.find_children("*", "Control", true, false) + m.fuss_box.find_children("*", "Control", true, false):
+			if not c.is_visible_in_tree() or c is Zeichenknopf: continue
+			var sb: StyleBox = null
+			if c is Button: sb = c.get_theme_stylebox("normal")
+			elif c is PanelContainer and c.mouse_filter == Control.MOUSE_FILTER_STOP: sb = c.get_theme_stylebox("panel")
+			var rand := sb is StyleBoxFlat and (sb as StyleBoxFlat).border_width_left + (sb as StyleBoxFlat).border_width_top > 0
+			pruefe("Menue %s: Knopf ohne Rahmen" % r, not rand, "„%s“ (%s)" % [c.text if c is Button else _text_in(c), c.get_class()])
+		if r != "karte": _lage("Menue " + r, m)
+	m.queue_free()
+	await process_frame
+	Testmodus.an = vorher[0]; Testmodus.geladen = vorher[1]
+
+func _text_in(c: Node) -> String:
+	var l := c.find_children("*", "Label", true, false)
+	return String(l[0].text).left(30) if not l.is_empty() else ""
 
 # 549 in 557, Runde 4: Rast mit „‹ ZURÜCK“ (Chef 17:40) links, an der Theke ein eigenes Zeichen statt der Flamme (Pruefer 17:12)
 func _rast() -> void:

@@ -22,12 +22,18 @@ func knopf(m: Menue, wort: String) -> Zeichenknopf:
 		if String(k.wort) == wort: return k
 	return null
 
+const KH := preload("res://tests/knopf_hilfe.gd")
+
+# Nacht 22.12.: Knoepfe des Testmenues ohne Rahmen (Spielstaende.knopf, gewaehlt Spielstaende.wahl) statt Button
+func textknoepfe(m: Menue) -> Array:
+	return KH.alle(m.inhalt).filter(func(c): return not c.is_queued_for_deletion() and (c.has_meta("knopf") or c.has_meta("gewaehlt") or (c is Button and not c is Zeichenknopf)))
+
 func texte(m: Menue) -> Array:
-	return m.inhalt.find_children("*", "Button", true, false).filter(func(b): return not b is Zeichenknopf).map(func(b): return String(b.text))
+	return textknoepfe(m).map(func(b): return KH.text(b))
 
 func druecke(m: Menue, text: String) -> bool:
-	for b in m.inhalt.find_children("*", "Button", true, false):
-		if not b is Zeichenknopf and String(b.text).to_upper().begins_with(text.to_upper()): b.pressed.emit(); return true
+	for b in textknoepfe(m):
+		if KH.text(b).to_upper().replace("ß", "SS").begins_with(text.to_upper().replace("ß", "SS")): KH.tippe(b); return true
 	return false
 
 func _lauf() -> void:

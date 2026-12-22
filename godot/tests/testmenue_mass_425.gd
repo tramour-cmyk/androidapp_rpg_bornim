@@ -6,6 +6,7 @@ extends SceneTree
 
 func _initialize() -> void: _lauf.call_deferred()
 
+const KH := preload("res://tests/knopf_hilfe.gd")
 var fehler := 0
 
 func pruefe(was: String, gut: bool, wie := "") -> void:
@@ -37,12 +38,13 @@ func _lauf() -> void:
 			pruefe("ragt heraus", rk.position.y >= r.position.y - 0.5 and rk.end.y <= r.end.y + 0.5, "%s %s in %s" % [k.get_class(), _text(k), _text(c)])
 		vor = c
 	# Knopftext passt in den Knopf
-	for b in m.inhalt.find_children("*", "Button", true, false):
-		if b is Zeichenknopf or String(b.text) == "": continue
-		var f: Font = b.get_theme_font("font")
-		var w := f.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_CENTER, b.size.x - 12 * Menue.DP, b.get_theme_font_size("font_size"),
-			-1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND if b.autowrap_mode != TextServer.AUTOWRAP_OFF else TextServer.BREAK_MANDATORY)
-		pruefe("Knopftext", w.x <= b.size.x - 12 * Menue.DP + 1 and w.y <= b.size.y, "„%s“ %.0f×%.0f in %.0f×%.0f" % [b.text, w.x, w.y, b.size.x, b.size.y])
+	# Nacht 22.12.: auch die Knoepfe ohne Rahmen (Spielstaende.knopf, Spielstaende.wahl) des Testmenues
+	var kn: Array = KH.alle(m.inhalt).filter(func(b): return not b.is_queued_for_deletion() and (b.has_meta("knopf") or b.has_meta("gewaehlt") or (b is Button and not b is Zeichenknopf)))
+	pruefe("Knoepfe da", kn.size() >= 2, str(kn.size()))
+	for b in kn:
+		if KH.text(b) == "": continue
+		var passt := KH.passt(b)
+		pruefe("Knopftext", passt == "", passt)
 	# Stufe nur einmal als Wert, Seltenheit klein weiter
 	var texte: Array = m.inhalt.find_children("*", "Label", true, false).map(func(l): return String(l.text))
 	pruefe("Sehr selten", texte.has("Sehr selten") and not texte.has("Sehr Selten"), str(texte.filter(func(t): return t.to_lower().begins_with("sehr"))))
