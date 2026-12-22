@@ -5615,15 +5615,25 @@ var _pose_ver: int = 0
 var _pose_rein_aktiv: int = 0
 var _pose_rein_tag: Array = []
 var _schichten_pose_key: Array = []
+var _schichten_pose_roh: Array = []
 var _schichten_pose_val: Array = []
 var _schichten_res_key: Array = []
+var _schichten_res_roh: Array = []
 var _schichten_res: Dictionary = {}
 var _rein_pose_key: Array = []
+var _rein_pose_roh: Array = []
 var _rein_pose_val: Array = []
 var _rein_res_key: Array = []
+var _rein_res_roh: Array = []
 var _rein_res: Dictionary = {}
 var _schichten_rufe_neu: int = 0
 var _schichten_rufe_cache: int = 0
+static var cache_pruefen: bool = false
+static var cache_pruef_treffer: int = 0
+static var cache_pruef_neu: int = 0
+static var cache_pruef_ueber_1mm: int = 0
+static var cache_pruef_ueber_2cm: int = 0
+static var cache_pruef_max_m: float = 0.0
 
 func _schichten_sichern(sk: Skeleton3D) -> Array:
 	var b_alt := []
@@ -5638,6 +5648,25 @@ func _schichten_sichern(sk: Skeleton3D) -> Array:
 
 func _schichten_anwenden(sk: Skeleton3D) -> void:
 	sk.clear_bones_global_pose_override()
+	# Local bone_pose -> global_pose synchronisieren (BFS nach Eltern-Kind-Reihenfolge),
+	# damit direkt nach seek()/play()/Spawn niemals veraltete global_pose-Reste gelesen werden.
+	var n_b: int = sk.get_bone_count()
+	var g_buf: Array[Transform3D] = []
+	g_buf.resize(n_b)
+	var queue: Array = Array(sk.get_parentless_bones())
+	var qi: int = 0
+	while qi < queue.size():
+		var b_i: int = int(queue[qi])
+		qi += 1
+		var xf := Transform3D(Basis(sk.get_bone_pose_rotation(b_i)).scaled(sk.get_bone_pose_scale(b_i)), sk.get_bone_pose_position(b_i))
+		var pa: int = sk.get_bone_parent(b_i)
+		if pa >= 0:
+			xf = g_buf[pa] * xf
+		g_buf[b_i] = xf
+		if not sk.get_bone_global_pose(b_i).is_equal_approx(xf):
+			sk.set_bone_global_pose(b_i, xf)
+		for ch: int in sk.get_bone_children(b_i):
+			queue.append(ch)
 	for c in sk.get_children():
 		if c is SkeletonModifier3D and c.active and c.influence > 0.0:
 			if c.has_method("_process_modification_with_delta"):
@@ -5657,12 +5686,67 @@ func _schichten_zurueck(sk: Skeleton3D, alt: Array) -> void:
 	sk.clear_bones_global_pose_override()
 	var b_alt: Array = alt[0]
 	for b in b_alt.size():
-		sk.set_bone_pose_position(b, b_alt[b][0])
-		sk.set_bone_pose_rotation(b, b_alt[b][1])
-		sk.set_bone_pose_scale(b, b_alt[b][2])
+		var e: Array = b_alt[b]
+		if sk.get_bone_pose_position(b) != (e[0] as Vector3):
+			sk.set_bone_pose_position(b, e[0])
+		if sk.get_bone_pose_rotation(b) != (e[1] as Quaternion):
+			sk.set_bone_pose_rotation(b, e[1])
+		if sk.get_bone_pose_scale(b) != (e[2] as Vector3):
+			sk.set_bone_pose_scale(b, e[2])
 	for p: Array in alt[1]:
-		if is_instance_valid(p[0]):
+		if is_instance_valid(p[0]) and (p[0] as Node3D).transform != (p[1] as Transform3D):
 			(p[0] as Node3D).transform = p[1]
+
+static func _roh_gleich(sk: Skeleton3D, roh: Array) -> bool:
+	if roh.is_empty():
+		return false
+	var b_alt: Array = roh[0]
+	var n: int = sk.get_bone_count()
+	if b_alt.size() != n:
+		return false
+	for b in n:
+		var e: Array = b_alt[b]
+		if sk.get_bone_pose_position(b) != (e[0] as Vector3) or sk.get_bone_pose_rotation(b) != (e[1] as Quaternion) or sk.get_bone_pose_scale(b) != (e[2] as Vector3):
+			return false
+	for p: Array in roh[1]:
+		if not is_instance_valid(p[0]) or (p[0] as Node3D).transform != (p[1] as Transform3D):
+			return false
+	return true
+
+func _schichten_frisch(sk: Skeleton3D, fn: Callable) -> Variant:
+	_in_schichten += 1
+	var alt: Array = _schichten_sichern(sk)
+	_schichten_anwenden(sk)
+	var r: Variant = fn.call()
+	_schichten_zurueck(sk, alt)
+	_in_schichten -= 1
+	return r
+
+static func _kapsel_abstand(a: Variant, b: Variant) -> float:
+	if not (a is Array) or not (b is Array):
+		return 0.0
+	if (a as Array).size() != (b as Array).size():
+		return 99.0
+	var m: float = 0.0
+	for i in (a as Array).size():
+		var x: Variant = a[i]
+		var y: Variant = b[i]
+		if x is Array and y is Array:
+			m = maxf(m, _kapsel_abstand(x, y))
+		elif x is Vector3 and y is Vector3:
+			m = maxf(m, (x as Vector3).distance_to(y as Vector3))
+		elif (x is float or x is int) and (y is float or y is int):
+			m = maxf(m, absf(float(x) - float(y)))
+	return m
+
+func _cache_pruefen_merke(art: String, tag: String, d: float) -> void:
+	cache_pruef_treffer += 1
+	cache_pruef_max_m = maxf(cache_pruef_max_m, d)
+	if d > 0.001:
+		cache_pruef_ueber_1mm += 1
+		print("CACHE_DIFF|%s|%s|%s|%.5f|Bild %d" % [art, tag, fighter.id if fighter else name, d, Engine.get_process_frames()])
+	if d > 0.02:
+		cache_pruef_ueber_2cm += 1
 
 static func _kapsel_kopie(a: Array) -> Array:
 	var out: Array = []
@@ -5670,30 +5754,34 @@ static func _kapsel_kopie(a: Array) -> Array:
 		out.append((c as Array).duplicate() if c is Array else c)
 	return out
 
+## WICHTIG (Schichten-Cache): Jeder neue SkeletonModifier3D und jeder neue Zustand, der die Ausgabepose einer
+## Schicht verändert, MUSS hier in _schichten_schluessel() aufgenommen werden; die rohe Knochenpose selbst wird
+## über _roh_gleich() exakt gegengeprüft (kein Bildzähler nötig, da gültige Posen über Bildgrenzen bleiben).
 func _schichten_schluessel(sk: Skeleton3D) -> Array:
 	var anim_nm: String = String(anim.assigned_animation) if anim != null else ""
 	var cur_nm: String = String(anim.current_animation) if anim != null else ""
-	var anim_pos: float = anim.current_animation_position if anim != null and not is_nan(anim.current_animation_position) else 0.0
-	var anim_spd: float = anim.get_playing_speed() if anim != null and not is_nan(anim.get_playing_speed()) else 0.0
 	var f_rad: float = float(schild_faust.fuehr_rad) if schild_faust != null else 0.0
 	var f_ax: Vector3 = schild_faust.fuehr_achse if schild_faust != null else Vector3.ZERO
 	var f_act: bool = schild_faust.active if schild_faust != null else false
 	var kt: Variant = klinge_tief
-	var k_ziel: float = float(kt.ziel) if kt != null else 0.0
-	var k_sturz: bool = bool(kt.im_sturz) if kt != null else false
-	var k_lage: String = String(kt.sturz_lage) if kt != null else ""
+	var k_st: Array = [bool(kt.active), float(kt.ziel), float(kt.gewicht), bool(kt.im_sturz), String(kt.sturz_lage)] if kt != null else []
 	var ao: Variant = ausholer
-	var a_an: bool = bool(ao.an) if ao != null else false
-	var a_gew: float = float(ao.gewicht) if ao != null else 0.0
-	var a_ph: float = float(ao.phase) if ao != null else 0.0
+	var a_st: Array = [bool(ao.active), bool(ao.an), float(ao.gewicht), float(ao.phase), bool(ao.fest)] if ao != null else []
 	var nk: Variant = neck
-	var n_fest: bool = bool(nk.fest) if nk != null else false
-	var n_want: float = float(nk.want) if nk != null and not is_nan(float(nk.want)) else 0.0
-	var n_tief: float = float(nk.tief_grad) if nk != null else 0.0
-	var kd_ziel: Vector3 = (_kopf_dreher as Leute.KopfDreher).ziel if _kopf_dreher is Leute.KopfDreher else Vector3.INF
-	return [Engine.get_process_frames(), Engine.get_physics_frames(), sk.get_instance_id(), _pose_ver, _stab_zwei,
-		anim_nm, cur_nm, anim_pos, anim_spd, f_rad, f_ax, f_act, k_ziel, k_sturz, k_lage, a_an, a_gew, a_ph,
-		n_fest, n_want, n_tief, kd_ziel, sk.global_transform]
+	var n_st: Array = [bool(nk.active), bool(nk.fest), float(nk.want) if not is_nan(float(nk.want)) else 0.0, float(nk.now), float(nk.fest_g), float(nk.tief_grad), float(nk.tief_jetzt)] if nk != null else []
+	var kd: Variant = _kopf_dreher
+	var kd_st: Array = [bool(kd.active), kd.ziel, float(kd.winkel), kd.vor] if kd is Leute.KopfDreher else []
+	var at_m: Variant = atem
+	var at_st: Array = [bool(at_m.active), float(at_m.phase), float(at_m.tief_glatt), float(at_m.sicht), float(at_m.anstrengung), float(at_m.halten)] if at_m != null else []
+	var h_m: Variant = halt
+	var h_st: Array = [bool(h_m.active), bool(h_m.wirkt), bool(h_m.drehen), h_m._t.duplicate(), float(h_m._aus)] if h_m != null else []
+	var tr_m: Variant = tritt
+	var tr_st: Array = [bool(tr_m.active), tr_m._an.duplicate(), tr_m._los.duplicate()] if tr_m != null else []
+	var sch_m: Variant = schuss
+	var sch_st: Array = [bool(sch_m.active), float(sch_m.t), bool(sch_m._wartet), sch_m.ziel] if sch_m != null else []
+	var m_xf: Transform3D = model.global_transform if model != null else Transform3D.IDENTITY
+	return [sk.get_instance_id(), _pose_ver, _stab_zwei, anim_nm, cur_nm, f_rad, f_ax, f_act,
+		k_st, a_st, n_st, kd_st, at_st, h_st, tr_st, sch_st, sk.global_transform, m_xf]
 
 func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
 	var sk := _find(model, "Skeleton3D") as Skeleton3D if model else null
@@ -5702,49 +5790,71 @@ func _mit_schichten(fn: Callable, tag: String = "") -> Variant:
 	var key: Array = _schichten_schluessel(sk)
 	if _pose_rein_aktiv > 0:
 		var rkey: Array = [_pose_rein_tag, key]
-		if tag != "" and _rein_res_key == rkey and _rein_res.has(tag):
+		if tag != "" and _rein_res_key == rkey and _rein_res.has(tag) and _roh_gleich(sk, _rein_res_roh):
 			_schichten_rufe_cache += 1
+			if cache_pruefen:
+				_cache_pruefen_merke("rein_erg", tag, _kapsel_abstand(_rein_res[tag], _schichten_frisch(sk, fn)))
 			return _kapsel_kopie(_rein_res[tag] as Array)
 		_in_schichten += 1
 		var alt_r: Array = _schichten_sichern(sk)
-		if _rein_pose_key == rkey and not _rein_pose_val.is_empty():
+		var hit_rp: bool = false
+		if _rein_pose_key == rkey and not _rein_pose_val.is_empty() and _roh_gleich(sk, _rein_pose_roh):
 			_schichten_rufe_cache += 1
 			_schichten_zurueck(sk, _rein_pose_val)
+			hit_rp = true
 		else:
+			if cache_pruefen:
+				cache_pruef_neu += 1
 			_schichten_rufe_neu += 1
 			_schichten_anwenden(sk)
 			_rein_pose_key = rkey
+			_rein_pose_roh = alt_r
 			_rein_pose_val = _schichten_sichern(sk)
 			_rein_res_key = rkey
+			_rein_res_roh = alt_r
 			_rein_res.clear()
 		var res_r: Variant = fn.call()
 		if tag != "" and res_r is Array:
 			_rein_res_key = rkey
+			_rein_res_roh = alt_r
 			_rein_res[tag] = _kapsel_kopie(res_r as Array)
 		_schichten_zurueck(sk, alt_r)
 		_in_schichten -= 1
+		if hit_rp and cache_pruefen:
+			_cache_pruefen_merke("rein_pose", tag, _kapsel_abstand(res_r, _schichten_frisch(sk, fn)))
 		return res_r
-	if tag != "" and _schichten_res_key == key and _schichten_res.has(tag):
+	if tag != "" and _schichten_res_key == key and _schichten_res.has(tag) and _roh_gleich(sk, _schichten_res_roh):
 		_schichten_rufe_cache += 1
+		if cache_pruefen:
+			_cache_pruefen_merke("erg", tag, _kapsel_abstand(_schichten_res[tag], _schichten_frisch(sk, fn)))
 		return _kapsel_kopie(_schichten_res[tag] as Array)
 	_in_schichten += 1
 	var alt := _schichten_sichern(sk)
-	if _schichten_pose_key == key and not _schichten_pose_val.is_empty():
+	var hit_p: bool = false
+	if _schichten_pose_key == key and not _schichten_pose_val.is_empty() and _roh_gleich(sk, _schichten_pose_roh):
 		_schichten_rufe_cache += 1
 		_schichten_zurueck(sk, _schichten_pose_val)
+		hit_p = true
 	else:
+		if cache_pruefen:
+			cache_pruef_neu += 1
 		_schichten_rufe_neu += 1
 		_schichten_anwenden(sk)
 		_schichten_pose_key = key
+		_schichten_pose_roh = alt
 		_schichten_pose_val = _schichten_sichern(sk)
 		_schichten_res_key = key
+		_schichten_res_roh = alt
 		_schichten_res.clear()
 	var res: Variant = fn.call()
 	if tag != "" and res is Array:
 		_schichten_res_key = key
+		_schichten_res_roh = alt
 		_schichten_res[tag] = _kapsel_kopie(res as Array)
 	_schichten_zurueck(sk, alt)
 	_in_schichten -= 1
+	if hit_p and cache_pruefen:
+		_cache_pruefen_merke("pose", tag, _kapsel_abstand(res, _schichten_frisch(sk, fn)))
 	return res
 
 func kapseln() -> Array:
@@ -7305,24 +7415,16 @@ func _stopp_suche(dt: float, r: Dictionary) -> void:
 	var ende: float = anim.get_animation(schlag_name).length
 	var lang: float = dt * float(tempo.get(schlag_name, 1.0))
 	var n := int(r["schritte"])
-	var vorher: Array = []
+	var vorher: Array = _waffe_kapseln(true)
 	var frei_t := t0
 	var s_alt := _schichten_sichern(sk) if sk else []
 	_in_schichten += 1
-	var key0: Array = _schichten_schluessel(sk) if sk else []
-	for i in n + 1:
+	for i in range(1, n + 1):
 		var t_s: float = minf(t0 + lang * i / n, ende)
-		if i == 0 and sk and _schichten_pose_key == key0 and not _schichten_pose_val.is_empty():
-			_schichten_rufe_cache += 1
-			_schichten_zurueck(sk, _schichten_pose_val)
-		else:
-			anim.seek(t_s, true, true)
-			if sk:
-				_schichten_rufe_neu += 1
-				_schichten_anwenden(sk)
-				if i == 0:
-					_schichten_pose_key = key0
-					_schichten_pose_val = _schichten_sichern(sk)
+		anim.seek(t_s, true, true)
+		if sk:
+			_schichten_rufe_neu += 1
+			_schichten_anwenden(sk)
 		var waffe := _waffe_kapseln(true)
 		for j in (n if i > 0 else 0):     # zwischen zwei gemessenen Stellungen geradlinig
 			var g := float(j + 1) / n
