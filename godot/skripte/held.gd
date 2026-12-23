@@ -186,10 +186,29 @@ func sammle(bewegung: String, ueberblendung: float) -> float:
 	if anim == null or not anim.has_animation(bewegung): return 0.0
 	halt(); richtung = Vector3.ZERO
 	anim.play(bewegung, ueberblendung)
+	anim.speed_scale = 1.0   # nach dem Gehen zum Kraut stand noch dessen Takt (0,12): die Bewegung kroch und brach vor der Hand ab
 	sammeln_bis = zeit + anim.get_animation(bewegung).length
 	return anim.get_animation(bewegung).length
 
 func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation(n)
+
+## Mainz 23.12. (Bello 21:50: die Hand soll am Kraut sein): Greifmitte der rechten Hand (Ansatz von Zeige-, Mittel- und kleinem Finger)
+## im Moment s der Bewegung n, im Raum des Helden (aus den Spuren, ohne Haltung des Volkes); INF ohne Skelett oder Bewegung
+const GREIF := ["index_01_r", "middle_01_r", "pinky_01_r"]
+func hand_bei(n: String, s: float) -> Vector3:
+	var sk := Gebiet.finde(modell, "Skeleton3D") as Skeleton3D if modell else null
+	if sk == null or not hat_bewegung(n): return Vector3.INF
+	var an := anim.get_animation(n)
+	var sp := HeldFigur._spuren(an)
+	var raum := HeldFigur.im_raum(self, sk)
+	var summe := Vector3.ZERO
+	var zahl := 0
+	for bn in GREIF:
+		var b := sk.find_bone(bn)
+		if b < 0: continue
+		summe += HeldFigur.knochen_lage(an, sp, sk, raum, b, minf(s, an.length)).origin
+		zahl += 1
+	return summe / zahl if zahl > 0 else Vector3.INF
 
 ## true, solange er sammelt (die Bewegung bleibt); losgehen bricht ab
 func sammelt() -> bool: return sammeln_bis >= 0.0

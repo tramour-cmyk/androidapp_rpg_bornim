@@ -1158,18 +1158,47 @@ static func sammel_wahl(liste: Array, hat: Callable, zug: int) -> Dictionary:
 	return {} if da.is_empty() else da[posmod(zug, da.size())]
 
 var sammel_zug := 0
+var sammel_hin := false   # geht zum Kraut (sammel_stand)
 
 func sammle(t: Vector2i) -> void:
-	if held.sammelt(): return   # schon dabei: genau einmal
+	if held.sammelt() or sammel_hin: return   # schon dabei: genau einmal
 	var liste: Array = sammel_daten().get("arten", {}).get("kraut", {}).get("bewegungen", [])
 	var b := sammel_wahl(liste, held.hat_bewegung, sammel_zug)
 	sammel_zug += 1
+	if not await sammel_stand(t, String(b.get("name", "")), float(b.get("hand_s", 0.0))): return   # unterwegs abgebrochen
 	var dauer := held.sammle(String(b.get("name", "")), float(sammel_daten().get("ueberblendung_s", 0.0)))
 	if dauer > 0.0:
 		await get_tree().create_timer(minf(float(b.get("hand_s", 0.0)), dauer)).timeout
 		if not is_instance_valid(held) or not held.sammelt(): return   # losgegangen: nichts gesammelt
 	pfluecke(t)
 	_steht_auf(held.kachel)   # der Knopf zeigt, was jetzt geht
+
+# Mainz 23.12. (Bello 21:50: die Hand soll am Kraut sein, nicht eine Handbreit daneben): das Kraut steht irgendwo auf seiner Kachel
+# (gebiet.gd kraut_lage), die Hand greift je Volk und Bewegung woanders hin (held.gd hand_bei). Der Held geht dorthin, von wo seine
+# Hand im Moment hand_s am Kraut ist, und dreht sich zum Kraut; ab stand_ab_m (sammeln.json) Abstand, wenn die Stelle frei ist.
+# false, wenn er unterwegs anders gelenkt wurde (dann nichts gesammelt)
+func sammel_stand(t: Vector2i, n: String, s: float) -> bool:
+	var o := held.hand_bei(n, s)
+	if o == Vector3.INF: return true   # ohne Kaufmodell: wie bisher
+	var ziel: Vector3 = held.get_parent().to_local(gebiet.to_global(gebiet.kraut_lage(t))) if gebiet else karte.kachel_pos(t)
+	var zu := Vector3(ziel.x - held.position.x, 0.0, ziel.z - held.position.z)
+	var yaw := atan2(zu.x, zu.z) if zu.length() > 0.0 else held.rotation.y
+	var stand: Vector3 = ziel - Vector3(o.x, 0.0, o.z).rotated(Vector3.UP, yaw)
+	stand.y = held.position.y
+	var ab := float(sammel_daten().get("stand_ab_m", 0.0))
+	if Vector2(stand.x - held.position.x, stand.z - held.position.z).length() > ab and held.frei(stand):
+		sammel_hin = true
+		held.weg.clear()
+		held.weg.append(stand)
+		while is_instance_valid(held) and held.weg.size() > 0: await get_tree().process_frame
+		sammel_hin = false
+		if not is_instance_valid(held) or Vector2(stand.x - held.position.x, stand.z - held.position.z).length() > ab: return false
+	held.drehe_zu(yaw)
+	while is_instance_valid(held) and held.wende != "": await get_tree().process_frame
+	if not is_instance_valid(held): return false
+	if absf(angle_difference(held.rotation.y, yaw)) > 0.0:   # kleine Wende ohne Schritte: der Körper mit, in der Überblendung
+		create_tween().tween_property(held, "rotation:y", held.rotation.y + angle_difference(held.rotation.y, yaw), float(sammel_daten().get("ueberblendung_s", 0.0)))
+	return true
 
 func abblenden(ziel: float) -> void:
 	klang("verhuelle", [ziel > 0.5])   # 399.3 (Jerry): in der Schwarzblende schweigen die Effekte, Musik erst danach (Hush.kt)

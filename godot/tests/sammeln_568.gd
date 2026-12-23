@@ -28,9 +28,9 @@ func kraut_mit_feld(spiel, ohne: Array) -> Vector2i:
 	return Vector2i(-1, -1)
 
 func warte_auf_kraeuter(spiel, vor: int) -> void:
-	for i in 600:   # mit Modellen läuft erst die Bewegung bis „Hand am Ding“
+	for i in 200:   # mit Modellen geht er erst zum Kraut (sammel_stand), dann läuft die Bewegung bis „Hand am Ding“; höchstens 10 s
 		if spiel.zustand.anzahl("herbs") != vor: return
-		await process_frame
+		await create_timer(0.05).timeout
 
 func _lauf() -> void:
 	var spiel = load("res://spiel.tscn").instantiate()
@@ -69,6 +69,9 @@ func _lauf() -> void:
 	var k2 := kraut_mit_feld(spiel, [k])
 	pruefe("zweites Kraut mit freiem Feld davor", k2.x >= 0, true)
 	if k2.x >= 0:
+		for i in 100:   # mit Modellen läuft die Bewegung von 3. noch (bis 2,4 s); solange zählt kein neues Antippen
+			if not spiel.held.sammelt(): break
+			await create_timer(0.05).timeout
 		var feld := k2 + Vector2i(0, 1)
 		spiel.held.setze(feld, "UP")
 		spiel.held.rotation.y = PI
@@ -149,12 +152,18 @@ func ersatz(h, liste: Array) -> void:
 
 # vor das Kraut stellen, Blick zum Kraut, antippen; gibt „Hand am Ding“ der gewählten Bewegung
 func tippe_bei(spiel, t: Vector2i, liste: Array) -> float:
+	for i in 100:   # eine laufende Sammelbewegung (mit Modellen bis 2,4 s) nimmt kein neues Antippen an
+		if not spiel.held.sammelt(): break
+		await create_timer(0.05).timeout
 	spiel.held.setze(t + Vector2i(0, 1), "UP")
 	spiel.held.rotation.y = PI
 	for i in 3: await process_frame
 	var b: Dictionary = spiel.sammel_wahl(liste, spiel.held.hat_bewegung, spiel.sammel_zug)
 	spiel._aktion()
 	await process_frame
+	for i in 100:   # mit Modellen geht er erst zum Kraut (Mainz 23.12., sammel_stand); „Hand am Ding“ zählt ab Beginn der Bewegung
+		if spiel.held.sammelt(): break
+		await create_timer(0.05).timeout
 	print("getippt bei %s: %s, Hand am Ding %.3f s, Bewegung %s" % [t, b.get("name", ""), float(b.get("hand_s", 0.0)), spiel.held.anim.current_animation])
 	return float(b.get("hand_s", 0.0))
 
