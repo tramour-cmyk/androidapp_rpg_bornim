@@ -4,6 +4,7 @@ extends SceneTree
 # „Fertigkeiten“ die acht Gruppen (Bergbau nicht, 461c), seine drei mit Rang, die übrigen matt; alles im Kasten. Ein Held ohne BRS
 # (alter Spielstand) hat weder Reiter noch Abschnitt; die Ränge nach dem Handbuch [423.rang]. Braucht godot/daten wie im Bau.
 # Aufruf: im Ordner godot, --headless -s res://tests/fertigkeiten_762.gd
+const KH := preload("res://tests/knopf_hilfe.gd")
 
 func _initialize() -> void: _lauf.call_deferred()
 
@@ -38,7 +39,8 @@ func _lauf() -> void:
 		pruefe("Kopf", t.has("FERTIGKEITEN") == brs, "brs=%s: %s" % [brs, t.has("FERTIGKEITEN")])
 		pruefe("Reiter", m.leiste.get_children().any(func(k): return (k as Control).tooltip_text == "Fertigkeiten") == brs, "brs=%s" % brs)
 		if brs:
-			pruefe("Sprung", t.has("FERTIGKEITEN ›"), str(t))
+			var sp := KH.finde(m.inhalt, "FERTIGKEITEN")   # Nacharbeit 23.12.: ein gezeichneter Winkel, kein „›“ im Text dazu
+			pruefe("Sprung", sp != null and sp.has_meta("knopf") and not KH.text(sp).contains("›") and not t.has("FERTIGKEITEN ›"), str(t))
 			for f in z.brs["fertigkeiten"]:
 				var i := t.find(String(f))
 				pruefe("Zeile " + String(f), i >= 0 and i + 1 < t.size() and t[i + 1] == "Anfänger  10", str(t.slice(maxi(i, 0), i + 2)))
