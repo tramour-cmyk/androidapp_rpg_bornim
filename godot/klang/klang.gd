@@ -255,6 +255,7 @@ func _stuecke_alle(sz: String) -> Array:
 	var l: Array = liste.get("music", []).filter(func(n): return String(n).begins_with(v))
 	if sz == "BOSS":
 		l.erase("boss_ancient_legend")
+		l.erase("boss_fantasy_choir1")     # 4.6 Chef 23.12. zur Tonprobe: „das zweite passt nicht so ganz“ (bleibt im Bestand)
 	return l
 
 
@@ -921,7 +922,7 @@ func _ortsklang(dt_ms: float) -> void:
 		_feuer_weit = feuer_weit(_karte, t)
 	var feuer := _schleife("feuer", "crackle", ziel(_feuer_weit, FEUER_WEIT, FEUER_NAH, FEUER_MAX) * k, FEUER_MAX, dt_ms, FADE_MS)
 	_fackeln(t, ruhig, k, dt_ms)     # 4.6
-	_becken(dt_ms, k)
+	_becken(t, ruhig, dt_ms, k)
 	_leute_klang(dt_ms, k)
 	# fließendes Wasser rauscht, am lautesten am Ufer und auf der Brücke (RiverSound)
 	if ortsart == "OUTSIDE":
@@ -1273,8 +1274,9 @@ func _fackeln(t: Vector2i, ruhig: bool, k: float, dt_ms: float) -> void:
 	_schleife("fackel", String(f["klang"]), ziel(_fackel_weit, float(f["weit"]), float(f["nah"]), h) * k, h, dt_ms, FADE_MS)
 
 
-## Tropfen fallen ins stehende Wasser, aus seiner Richtung: von der Wasserkachel, die dem Helden am nächsten ist
-func _becken(dt_ms: float, k: float) -> void:
+## Tropfen fallen ins stehende Wasser, aus seiner Richtung: von der Wasserkachel, die dem Helden am nächsten ist;
+## im Kampf wie Feuer und Fackeln (1750) von der Heldkachel [t] bei Kampfbeginn
+func _becken(t: Vector2i, ruhig: bool, dt_ms: float, k: float) -> void:
 	var b: Dictionary = umgebung.get("becken", {})
 	if b.is_empty() or not ortsart in b.get("orte", []):
 		return
@@ -1285,9 +1287,13 @@ func _becken(dt_ms: float, k: float) -> void:
 	_becken_ms = float(pz[0]) + _zufall.randf_range(0.0, float(pz[1]))
 	if k <= 0.0:
 		return
-	var w = becken_naechst(_karte, _karte.pos_kachel(_held.position), String(b["kachel"]))
-	if w != null:
+	var w = becken_naechst(_karte, t, String(b["kachel"]))
+	if w == null:
+		return
+	if ruhig:
 		laut_bei(String(b["klang"]), float(b["pegel_nah"]), _karte.kachel_pos(w))
+	else:
+		effekt(String(b["klang"]), tier_pegel(Vector2(w - t).length(), float(b["pegel_nah"])) * k)
 
 
 ## Die Kachel der Art [kachel], die [von] am nächsten liegt, null ohne eine

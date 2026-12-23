@@ -27,6 +27,11 @@ func _alles() -> void:
 	for sz in ["TITLE", "VILLAGE", "FOREST", "CAVE", "BATTLE", "BOSS", "VICTORY"]:
 		_pruef("Stücke " + sz, not k._stuecke(sz).is_empty(), str(k._stuecke(sz).size()))
 	_pruef("BOSS ohne Tempelstück", not "boss_ancient_legend" in k._stuecke("BOSS"))
+	# 4.6 (Chef 23.12., Tonprobe: „das zweite passt nicht so ganz“): BOSS nur noch die zwei übrigen Stücke, choir1 bleibt im Bestand
+	var boss: Array = k._stuecke("BOSS").duplicate()
+	boss.sort()
+	_pruef("4.6 BOSS nur Nightmares und Choir2", boss == ["boss_fall_of_nightmares", "boss_fantasy_choir2"], str(boss))
+	_pruef("4.6 Choir1 im Bestand", "boss_fantasy_choir1" in k.liste.get("music", []))
 	_tageszeit_46(k)
 	await _umgebung_46(k)
 	var m = k._strom("music/" + String(k._stuecke("VILLAGE")[0])) if not k._stuecke("VILLAGE").is_empty() else null
@@ -478,6 +483,10 @@ class _Probekarte:
 
 	func pos_kachel(p: Vector3) -> Vector2i:
 		return Vector2i(clampi(floori(p.x / 1.16), 0, breite - 1), clampi(floori(p.z / 1.16), 0, hoehe - 1))
+
+	# wie skripte/karte.gd (4.6 Becken: laut_bei an der Wasserkachel)
+	func kachel_pos(t: Vector2i) -> Vector3:
+		return Vector3((t.x + 0.5) * 1.16, 0.0, (t.y + 0.5) * 1.16)
 
 
 
