@@ -240,6 +240,7 @@ static func tritte(an: Animation, sk: Skeleton3D, raum: Transform3D) -> Vector2:
 const RUECK := 0.04   # Laeufe 41427986678, 41449210697: mit Unterlagen weg (kauf_kleid UNTER_WEG) Wache Mann 11404 -> 5831, Frau 14284 -> 4788 Flecken
 const NACH := 0.0
 static func baue(w: Dictionary, mats: Array) -> Node3D:
+	var fertig := bool(w.get("fertig", false))
 	var k := String(w.get("herkunft", ""))   # leer (Leute des Dorfs mit „modell“): ohne Beispielkopf
 	var a := aussehen_voll(w.get("aussehen", {}), k, String(w.get("volk", "HUMAN")))
 	var t := tracht({"herkunft": k, "aussehen": a, "modell": w.get("modell", ""), "kapuze": w.get("kapuze", false)})
@@ -250,7 +251,7 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 	bilder_vom_menschen(m, String(t["modell"]))   # 431: Volksmodelle ohne eigene Bilder
 	m.name = "Held_" + herkunft(w)
 	m.set_meta("tracht", t["modell"])
-	kapuze(m, t["kapuze"])
+	if not fertig: kapuze(m, t["kapuze"])
 	var kl := kleide(m, w, String(t["modell"]))   # 431h: was in den Plaetzen steht; Kapuze nur mit Stueck auf dem Kopf
 	if kl.has("kapuze"): t["kapuze"] = kl["kapuze"]
 	if kl.has("helm") and String(a.get("helm", "")) == "": a["helm"] = kl["helm"]   # 2029 Teil 2: Gegenstand mit starrem Helm (helmet)
@@ -270,12 +271,13 @@ static func baue(w: Dictionary, mats: Array) -> Node3D:
 		(x as ShaderMaterial).set_shader_parameter("nach", NACH)
 		(x as ShaderMaterial).set_shader_parameter("innen_hell", 1.0)   # 2131: Innenseite der Kleidung in Stofffarbe (toon.gdshader)
 	Messung.teil("Haltung, Stoffe")
-	haare(m, sk, String(t["modell"]), a, mats)
-	Messung.teil("Haare")
-	form(m, String(a["form"]))
-	statur(m, String(a.get("statur", "normal")))
-	toene(m, a, String(w.get("volk", "HUMAN")))
-	Messung.teil("Form, Töne")
+	if not fertig:
+		haare(m, sk, String(t["modell"]), a, mats)
+		Messung.teil("Haare")
+		form(m, String(a["form"]))
+		statur(m, String(a.get("statur", "normal")))
+		toene(m, a, String(w.get("volk", "HUMAN")))
+		Messung.teil("Form, Töne")
 	var f := bewegungen(m, sk, String(w.get("rennen", RENNEN)), String(w.get("waffen_rennen", WAFFEN_RENNEN)))
 	m.set_meta("massstab", f)                 # Figur gegen die Bewegungsdatei (Becken)
 	m.set_meta("gehen_m_je_s", TAKT_GEHEN)   # 416.4: umgetaktet (bewegungen)
@@ -2230,6 +2232,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	if mo == "": return null
 	var p := person_daten(id)
 	var ka: Dictionary = p["kauf"]
+	var fertig := bool((leute_kauf.get("trachten", {}).get(mo, {}) as Dictionary).get("fertig", false))
 	lade_info()
 	if not info.has("trachten"): info["trachten"] = {}
 	info["trachten"][mo] = leute_kauf["trachten"][mo]   # haare(): Lage des Kopfs dieses Modells
@@ -2239,13 +2242,14 @@ static func person(id: String, mats: Array) -> Node3D:
 		"geschlecht": g, "statur": String(ka.get("statur", "normal")), "haut_rgb": String(p.get("haut", "D4A27C")),
 		"haar_rgb": String(p.get("haar", "5E3C26"))}
 	if kopf in ["helm", "tuch", "kapuze"]: a["frisur"] = ""   # unter Helm, Kopftuch, Kapuze kein Haar (wie Archiv 376.1)
-	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN",
+	var w := {"herkunft": "", "modell": mo, "kapuze": kopf == "kapuze", "aussehen": a, "volk": "HUMAN", "fertig": fertig,
 		"ausruestung": {"MAIN_HAND": String(p["traegt"])} if String(p.get("traegt", "")) != "" else {}}
 	Messung.teil("Vorlauf")
 	var m := baue(w, mats)
 	if m == null: return null
-	gesicht(m, ka.get("gesicht", {}))
-	Messung.teil("Gesicht")
+	if not fertig:
+		gesicht(m, ka.get("gesicht", {}))
+		Messung.teil("Gesicht")
 	m.name = "Person_" + id
 	m.scale = Vector3.ONE * float(ka.get("groesse", p.get("groesse", 1.0)))
 	var sk := Gebiet.finde(m, "Skeleton3D") as Skeleton3D
@@ -2255,7 +2259,7 @@ static func person(id: String, mats: Array) -> Node3D:
 	h.name = "Haltung"
 	h.gebeugt = float(p.get("gebeugt", 0.0))
 	h.kopf = Vector3(float(kh[0]), float(kh[1]), float(kh[2]))
-	h.kopf_gross = float(ka.get("kopf", 1.0))
+	h.kopf_gross = 1.0 if fertig else float(ka.get("kopf", 1.0))
 	h.dame = id in DAMEN   # 1044
 	h.grund = not h.dame   # 1044 Grundstand
 	h.arme = p.get("arme", {}) if p.get("arme", {}) is Dictionary else {}
