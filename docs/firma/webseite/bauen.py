@@ -20,14 +20,16 @@ STORE_TEXT = {"de": ("Bald bei Google Play", "Bei Google Play"), "en": ("Coming 
 SEITEN = [
     ("index.html", "de", "BornWire TCS", "start.de.html", "en/index.html"),
     ("en/index.html", "en", "BornWire TCS", "start.en.html", "index.html"),
-    ("impressum.html", "de", "Impressum · BornWire TCS", "impressum.html", "en/index.html"),
+    ("impressum.html", "de", "Impressum · BornWire TCS", "impressum.html", "en/legal.html"),
+    ("en/legal.html", "en", "Legal notice · BornWire TCS", "impressum.en.html", "impressum.html"),
     ("datenschutz.html", "de", "Datenschutz · BornWire TCS", "datenschutz.de.html", "en/privacy.html"),
     ("en/privacy.html", "en", "Privacy policy · BornWire TCS", "datenschutz.en.html", "datenschutz.html"),
 ]
 # „Tester gesucht“ (366) hängt an der Startseite; online erst, wenn der Chef es freigibt (Chefsache 142.2), sonst nur mit --entwurf
 TESTER_ONLINE = False
 TESTER = {"start.de.html": "tester.de.html", "start.en.html": "tester.en.html"}
-FUSS = {"de": ("Impressum", "Datenschutz", "datenschutz.html"), "en": ("Legal notice", "Privacy policy", "en/privacy.html")}
+FUSS = {"de": ("Impressum", "impressum.html", "Datenschutz", "datenschutz.html"),
+        "en": ("Legal notice", "en/legal.html", "Privacy policy", "en/privacy.html")}
 
 RAHMEN = """<!doctype html>
 <html lang="{lang}">
@@ -48,7 +50,7 @@ RAHMEN = """<!doctype html>
 {inhalt}
 <footer><div class="wrap">
   <div class="copy"><img src="{w}bilder/quer-dunkel.svg" alt="BornWire TCS"><small>© 2026</small></div>
-  <div class="r"><a href="{w}impressum.html">{impressum}</a><a href="{w}{dsdatei}">{datenschutz}</a></div>
+  <div class="r"><a href="{w}{imdatei}">{impressum}</a><a href="{w}{dsdatei}">{datenschutz}</a></div>
 </div></footer>
 </body>
 </html>
@@ -97,14 +99,14 @@ def main():
             inhalt = inhalt.replace(alt, neu)
         if "{{" in inhalt:
             sys.exit(f"{quelle}: unbekannter Platzhalter")
-        impressum, datenschutz, dsdatei = FUSS[lang]
+        impressum, imdatei, datenschutz, dsdatei = FUSS[lang]
         if lang == "de":
             umschalter = f'DE <a href="{w}{anders}">| EN</a>'
         else:
             umschalter = f'<a href="{w}{anders}">DE |</a> EN'
         seite = RAHMEN.format(lang=lang, titel=titel, w=w, anderslang="en" if lang == "de" else "de",
                               anders=anders.replace("index.html", ""), start="en/index.html" if lang == "en" else "index.html",
-                              umschalter=umschalter, inhalt=inhalt.rstrip(), impressum=impressum,
+                              umschalter=umschalter, inhalt=inhalt.rstrip(), impressum=impressum, imdatei=imdatei,
                               datenschutz=datenschutz, dsdatei=dsdatei)
         (ziel / datei).parent.mkdir(parents=True, exist_ok=True)
         (ziel / datei).write_text(seite, encoding="utf-8")
