@@ -85,9 +85,18 @@ func _init() -> void:
 	pruefe("Kette wie neu", Abnutzung.punkte(z.beutel[0]), 100.0)
 	pruefe("Episches bleibt", Abnutzung.punkte(z.beutel[1]), 10.0)
 	pruefe("nur Magisches beschaedigt", texte(Geschichte.reparatur_befehle(hw, z)), [Sprache.t(Geschichte.BORIN_REP["magisch"])])
-	# Ruf-Nachlass als Zahl (Ruf 3.3 nicht gebaut: Fremd)
-	pruefe("Rufstufen", w["ruf_rabatt"], {"Fremd": 0.0, "Bekannt": 0.1, "Geschätzt": 0.2, "Vertraut": 0.3})
-	pruefe("bis Ruf gebaut: Fremd", Reparatur.rufstufe("borin"), "Fremd")
+	# Ruf-Nachlass (3.3, Chef 23.12.: B; ein Auftrag hebt um eine Stufe): Borin nach seinem Auftrag „Bekannt“, 10 % weniger
+	pruefe("Rufstufen", Ansehen.w()["rabatt"], {"Fremd": 0.0, "Bekannt": 0.1, "Geschätzt": 0.2, "Vertraut": 0.3})
+	var rz := Zustand.new()
+	schwert["haltbar"] = 40.0
+	var roh := Reparatur.preis_stueck(schwert)
+	pruefe("Borin Fremd: voller Preis", Reparatur.preis(schwert, "borin", rz), ceili(roh - 0.0001))
+	rz.setze("job_pelts_done")
+	pruefe("Thessas Auftrag zaehlt bei Borin nicht", Reparatur.preis(schwert, "borin", rz), ceili(roh - 0.0001))
+	rz.setze("job_tusks_done")
+	pruefe("Borin Bekannt: 10 % weniger", Reparatur.preis(schwert, "borin", rz), ceili(roh * (1.0 - 0.1) - 0.0001))
+	pruefe("Angebot mit Ruf", int(Reparatur.angebot(hw, rz)["preis"]), Reparatur.preis(schwert, "borin", rz))
+	schwert.erase("haltbar")
 	# Borin bietet es im Gespraech an
 	var g: Array = Geschichte.gespraech("borin", z)
 	pruefe("Borin: Knopf", g.any(func(c: Dictionary) -> bool: return String(c["art"]) == "knopf" and Sprache.t(c["knopf"]) == "Kannst du mein Zeug flicken?" and String(c["dann"][0]["art"]) == "reparatur"), true)

@@ -517,12 +517,20 @@
       "_je_kampf": "3.5 (Chef 06.12.: Ja zu Vorschlag 21:56 mit 4 Punkten): am Kampfende verliert jedes angelegte Stueck, das laut Katalog (Spalte zustand) abnutzt, je_kampf x Stufenfaktor (Gegnerstufe = staerkster Gegner) x guete; Warnung beim Wechsel nach Beschaedigt und unter warnung_unter; im Spiel gilt je_kampf, die Werte je Treffer rechnet nur sim.py"
     },
 
+    "ruf": {
+      "_quelle": "3.3 Ruf je Person (DESIGN-BRS.md 9; Regel fortschritt-und-handwerk.md 3); godot/regeln/ansehen.gd",
+      "stufen": ["Fremd", "Bekannt", "Geschätzt", "Vertraut"],
+      "_stufen": "Chef 23.12. (ueber Sokrates): „B, wie in den Daten“",
+      "je_auftrag": 1,
+      "_je_auftrag": "Chef 23.12. (ueber Sokrates, „Nummer 4. Ja.“): jeder abgegebene Auftrag hebt die Stufe bei seinem Geber um eins",
+      "rabatt": {"Fremd": 0.0, "Bekannt": 0.1, "Geschätzt": 0.2, "Vertraut": 0.3},
+      "_rabatt": "3.5 (Chef 06.12.): Nachlass beim Handwerker je Rufstufe; 3.3 (Chef 23.12., „Nummer 4. Ja.“): derselbe beim Kaufen bei Thessa und Morwen, Verkaufen bleibt"
+    },
+
     "reparatur": {
       "_quelle": "N 11: beim Handwerker gegen Gold (Ruf nicht gerechnet), selbst mit Material und Rang; Zahlen A",
       "handwerker_anteil": 0.3,
       "_handwerker": "von 0 auf 100 kostet 30 % des Ladenpreises (beute.gd preis), anteilig (Chef 06.12.: Borin 30 %, vorher 0,5)",
-      "ruf_rabatt": {"Fremd": 0.0, "Bekannt": 0.1, "Geschätzt": 0.2, "Vertraut": 0.3},
-      "_ruf_rabatt": "3.5 (Chef 06.12.): Nachlass beim Handwerker je Rufstufe; bis Ruf (3.3) gebaut ist, gilt Fremd",
       "nicht_magisch": ["EPIC", "DIVINE"],
       "_nicht_magisch": "3.5 (Chef 06.12.): Borin repariert nichts Magisches (episch, goettlich)",
       "set_plus": 25,

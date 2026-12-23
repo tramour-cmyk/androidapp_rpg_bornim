@@ -118,7 +118,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			k.knopf(BORIN_REP["antwort"], [{"art": "reparatur", "wer": "borin"}])   # 3.5: Borin repariert am Tisch
 		"thessa":
 			k.variante(s, "504.thessa.gruss", thessa, [["Willkommen in Thessas Kramladen! Was darf's sein?", "Welcome to Thessa's General Store! What can I get you?"]])
-			k.shop(Katalog.laden("Thessa"))
+			k.shop(Katalog.laden("Thessa"), false, "thessa")
 			k.variante(s, "504.thessa.abschied", thessa, [["Komm bald wieder!", "Come again soon!"]])
 		"aldric":
 			elder_talk(k, s)
@@ -167,17 +167,17 @@ static func gespraech(id: String, s: Zustand) -> Array:
 				k.flag(HERBALIST_MET)
 				smoke_against_krogg(k, s)
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(Katalog.laden("Morwen"), true)
+				k.shop(Katalog.laden("Morwen"), true, "morwen")
 			elif wants_smoke(s):
 				smoke_against_krogg(k, s)
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(Katalog.laden("Morwen"), true)
+				k.shop(Katalog.laden("Morwen"), true, "morwen")
 			else:
 				if smoke_due(s): smoke_again(k, s)   # 1160, 427.2a: vor ihrem üblichen Gruß
 				if s.has(GRIMFANG_DEFEATED): k.variante(s, "504.morwen.wieder.danach", morwen, [["Ohne Grimmzahn ist der Wald ruhiger geworden. Brauchst du Tränke?", "The woods are quieter without Grimfang. Need potions?"]])
 				else: k.variante(s, "504.morwen.wieder", morwen, [["Brauchst du Tränke? Für Grimmzahn wirst du sie brauchen.", "Need potions? You'll need them for Grimfang."]])
 				k.variante(s, "504.morwen.kraeuter", morwen, [[HERBALIST_HERBS["de"], HERBALIST_HERBS["en"]]])
-				k.shop(Katalog.laden("Morwen"), true)
+				k.shop(Katalog.laden("Morwen"), true, "morwen")
 		"grimfang":
 			k.variante(s, "504.grimmzahn", {}, [["Ein gewaltiger Wolf mit narbigem Fell tritt aus dem Schatten. Seine Augen glühen rot.", "A huge wolf with a scarred coat steps out of the shadows. Its eyes glow red."]])
 			k.fight("dire_wolf", GRIMFANG_DEFEATED)
