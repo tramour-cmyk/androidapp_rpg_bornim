@@ -6,9 +6,13 @@
 
 ## 1. Hörensagen in Bornim (`….2`, nach Kapitel 1 geändert)
 
-`[62i.person.jorrit]` (Quelle Thessa; nach `[41.thessa.ladung]`) — Neu
+`[62i.person.jorrit]` (Quelle Thessa; nach `[41.thessa.ladung]`, nur nach `[41.jorrit.allein]`) — Neu
 DE: Thessa sagt, Jorrit habe drei Tage am Graben vor einer Burg gesessen und auf einen Fremden gewartet, und das sei das Mutigste, was er je getan habe.
 EN: Thessa says Jorrit sat in a ditch outside a castle for three days waiting for a stranger, and that it's the bravest thing he's ever done.
+
+`[62i.person.jorrit.mit]` (Quelle Thessa; nach `[41.thessa.ladung]`, nur nach `[41.jorrit.mit]`) — Neu
+DE: Thessa sagt, Jorrit sei mit in die Burg gegangen und habe hinter einem Stein gelegen, und jetzt erzähle er es, als hätte er mitgekämpft.
+EN: Thessa says Jorrit went into the castle too and lay behind a rock, and now he tells it as if he'd fought alongside.
 
 `[62i.ort.suedstrasse]` (Quelle Rowena; nach Kapitel 1, solange die Rabenschanze nicht genommen ist) — Neu
 DE: Rowena sagt, wer jetzt noch über die Südstraße kommt, trinke den ersten Krug im Stehen, weil er sich nicht hinsetzen mag.
@@ -43,8 +47,8 @@ DE: Wendel sagt, in Schilfrode baue man die Häuser auf Pfähle, nicht wegen des
 EN: Wendel says in Reedham they build the houses on stilts not because of the water, but because that way you hear everyone coming. ⟨F5⟩
 
 `[62i.ort.bruchwald]` (Quelle Merle) — Neu
-DE: Merle sagt, der Bruchwald sei einmal ein lebender Wald gewesen, bevor das Wasser kam; das Wasser kam in einer einzigen Nacht.
-EN: Merle says the Brokenwood was once a living forest, before the water came; the water came in a single night. ⟨F5⟩
+DE: Merle sagt, im Bruchwald stünden die Bäume noch aufrecht, obwohl sie längst tot seien, und keiner aus Schilfrode fälle dort Holz.
+EN: Merle says the trees in the Brokenwood still stand upright though they died long ago, and no one from Reedham cuts wood there. ⟨F5⟩
 
 `[62i.person.ansel]` (Quelle Jorrit) — Neu
 DE: Jorrit sagt, Ansel habe seit dem Frühjahr kein Wort über seinen Sohn verloren, und wer ihn danach fragt, fahre nicht mehr mit.
@@ -58,7 +62,7 @@ EN: Merle says Wendel writes down who owes him what, but he's never once called 
 DE: Ansel sagt, Merle habe die Matten heute neu geflochten, obwohl die alten noch gut waren.
 EN: Ansel says Merle wove new mats today, though the old ones were still good.
 
-**Prüfpunkt H42:** Der Bruchwald, der in einer Nacht unter Wasser kam, deutet an, dass das Moor mit der Brandnacht entstand (A1). Ob das so ist, entscheidet der Chef; der Satz bleibt Hörensagen und erklärt nichts. Ohne Wort des Chefs fällt er weg. ⟨F13⟩
+**Prüfpunkt H42:** Der Satz zum Bruchwald beschreibt nur, was man dort sieht. Eine frühere Fassung („das Wasser kam in einer einzigen Nacht“) hätte einen neuen Faden zu A1 geöffnet; sie ist gestrichen.
 
 ## 3. Drei Wortlaute für Wiederholtes
 
@@ -67,7 +71,7 @@ DE: Aschfurt liegt irgendwo im Moor hinter Schilfrode. Mein Großvater ist nie z
 EN: Ashford lies somewhere in the moor beyond Reedham. My grandfather never went back. ⟨F5⟩
 DE: (neu) Er hat die Laterne nie wieder angezündet. Ich schon. Jeden Abend.
 EN: (new) He never lit the lantern again. I do. Every evening.
-DE: (neu) Hundert Jahre. Und doch riecht er mir manchmal nach Rauch, wenn ich aufwache.
+DE: (neu) Hundert Jahre. Und doch rieche ich manchmal Rauch, wenn ich aufwache.
 EN: (new) A hundred years. And still sometimes, when I wake, I smell smoke.
 
 `[41.garrick.faellt]` (Kampfmeldung, wenn Garrick fällt) — erster Wortlaut Bestand, zwei neu

@@ -92,17 +92,17 @@ EN: The catacombs. Down here it is dry. Down here nothing ever burned.
 
 `[41.asch.inschrift]` (Inschrift am Eingang) — Bestand
 DE: Hier ruhen die Diener des Morgenlichts. Ihr Licht hütet die Stadt.
-EN: Here rest the servants of the Morning Light. Their light watches over the town.
+EN: Here rest the servants of the Dawnlight. Their light watches over the town.
 
 `[41.kata.nische]` (Grabnischen in den Gängen, beim Ansehen; drei Wortlaute im Wechsel) — Neu
 DE: In den Nischen liegen Priester in weißen Kutten, die Hände gefaltet. Die Kutten sind sauber.
 EN: In the niches lie priests in white habits, hands folded. The habits are clean.
 DE: Auf jeder Brust eine Sonne aus Messing. Keine einzige ist verrußt.
 EN: On every chest a brass sun. Not one of them is sooty.
-DE: Eine Nische ist leer. Auf dem Stein liegt nur ein Abdruck, wo einer lag.
-EN: One niche is empty. On the stone there's only the outline where someone lay.
+DE: Die Gesichter sind ruhig. Wer hier liegt, ist nicht im Feuer gestorben.
+EN: The faces are calm. Whoever lies here did not die in the fire.
 
-**Prüfpunkt H29:** Saubere Kutten unter einer verbrannten Stadt: die zweite stumme Spur zu A1, ganz ohne Wort. Die leere Nische bleibt ein Faden ohne Antwort (Vorschlag für Kapitel 3, nicht entschieden).
+**Prüfpunkt H29:** Saubere Kutten unter einer verbrannten Stadt: die zweite stumme Spur zu A1, ganz ohne Wort. Der dritte Wortlaut sagt nur, was der Held sieht; er öffnet keinen neuen Faden.
 
 `[41.kata.schatten]` (Erzähltext beim ersten Kampf gegen Schatten) — Neu
 DE: Dein Licht wirft einen Schatten zu viel an die Wand. Er bewegt sich, bevor du es tust.
@@ -136,10 +136,6 @@ EN: You've come just in time. One more witness for the Day of Ashes.
 DE: Hundert Jahre hat dieser Stein gehalten. Hundert Jahre hat Bornim geschlafen, während wir gewartet haben.
 EN: For a hundred years this stone has held. For a hundred years Bornim has slept while we waited.
 
-`[41.priester.vesk]` (direkt danach, nur wenn Vesk abgezogen ist) — Neu
-DE: Vesk hat uns gute Ware gebracht. Schade, dass er feige ist. Feige Leute leben lange und nützen nichts.
-EN: Vesk brought us good goods. A pity he's a coward. Cowards live long and are of no use.
-
 `[41.unhold]` (Erzähltext, wenn der Gruft-Unhold sich erhebt) — Bestand
 DE: Einer der Erwählten steht auf. Um seine Schultern hängen die Reste eines Ölhaut-Umhangs.
 EN: One of the chosen rises. The remains of an oilskin cloak hang from his shoulders.
@@ -161,8 +157,8 @@ DE: Ein Buch in grauem Leder, voller Zeichen, die du nicht lesen kannst. Dazu ei
 EN: A book bound in gray leather, full of signs you can't read. And an impression of the seal in wax. Lyra will know what it is.
 
 `[41.garrick.gruft]` (Garrick, nach dem Kampf, einmal) — Neu
-DE: Joss war einer von uns. Von nebenan, mein ich. … Wir nehmen die anderen mit. Alle, die noch gehen können.
-EN: Joss was one of us. From next door, I mean… We take the others with us. Everyone who can still walk.
+DE: Der mit dem Ölhautumhang war einer aus Schilfrode. Von nebenan, mein ich. … Wir nehmen die anderen mit. Alle, die noch gehen können.
+EN: The one in the oilskin cloak was from Reedham. From next door, I mean… We take the others with us. Everyone who can still walk. ⟨F5⟩
 
 `[41.erwaehlte]` (einer der geretteten Erwählten, danach gehen sie über den Damm heim) — Bestand
 DE: Wir finden den Weg. Geh du nur, wenn du hier fertig bist. Und Joss … sag seiner Frau, dass er nicht allein war.
@@ -176,11 +172,11 @@ EN: The bolt is freshly greased. It slides easily, as if it had been moved often
 DE: Zurück nach Schilfrode? – Ja / Noch nicht
 EN: Back to Reedham? – Yes / Not yet ⟨F5⟩
 
-`[41.chronik.aschfurt]` (Chronik, Hauptquest, nach dem Kampf) — Neu
+`[41.chronik.aschfurt]` (Chronik, Hauptquest, nach `[41.erwaehlte]`) — Neu
 DE: **Der Siegelstein** – Unter der Kapelle von Aschfurt wollte ein Aschenpriester einen alten Siegelstein mit den Seelen der Erwählten brechen. {name} hielt ihn auf. Joss aus Schilfrode war schon verloren. Der Stein hat einen Riss, aber er hält. Beim Priester lagen ein Buch in grauem Leder und ein Wachsabdruck des Siegels.
 EN: **The Seal Stone** – Beneath the chapel of Ashford, an Ash Priest tried to break an ancient seal stone with the souls of the chosen. {name} stopped him. Joss of Reedham was already lost. The stone is cracked, but it holds. On the priest lay a book bound in gray leather and a wax impression of the seal. ⟨F5⟩
 
-**Prüfpunkt H31:** Die Chronik sagt „ein alter Siegelstein“, nicht „die andere Hälfte“: Das deutet erst Lyra (⟨F6⟩). Der Priester redet nicht mehr als im Bestand (5.2); neu ist nur seine Zeile zu Vesk, damit die Wahl in Teil 1 bis nach Aschfurt nachklingt.
+**Prüfpunkt H31:** Die Chronik sagt „ein alter Siegelstein“, nicht „die andere Hälfte“: Das deutet erst Lyra (⟨F6⟩). Der Priester redet nicht mehr als im Bestand (5.2); neu ist an ihm nichts. Der gefettete Riegel und der saubere Altar (Teil 6) sind kein neuer Faden: Der Priester ging hier ein und aus.
 
 ## 5. Zurück in Schilfrode: Joss' Frau (Bestand)
 

@@ -6,7 +6,7 @@
 |---|---|---|---|
 | ⟨F7⟩ | Wann wurde Joss geholt (B5)? | in der Nacht des Festes in Bornim (Ende Kapitel 1); `[41.hs.joss]` „vor einem Monat“ wird dann „seit dem Fest drüben in Bornim“ | nur `[41.lager.liste.datum]`, `[41.tobin.joss]` und `[41.hs.joss]` ändern |
 | ⟨F8⟩ | Was wird aus Fenn, wenn der Held bei Nacht ungesehen vorbeigeht? | Fenn bleibt bei den Grauen; dritter Merker `fenn_geblieben` | `[41.fenn.nacht…]` und `[41.merle.fenn.geblieben]` entfallen, Nacht gilt dann wie Alarm oder wie Merles Worte |
-| ⟨F9⟩ | Steht Rask nach der Flucht in Aschfurt wieder neben dem Priester (133)? | nein, er flieht ganz (Kapitel 3: führt die Jäger) | in Teil 4 eine Zeile für Rask in der Gruft nachtragen |
+| ⟨F9⟩ | Steht Rask nach der Flucht in Aschfurt wieder neben dem Priester (133)? | nein, er flieht ganz, quer durchs Moor und nicht zum Damm (Kapitel 3: führt die Jäger) | in Teil 4 eine Zeile für Rask in der Gruft nachtragen; `[41.rask.flucht.2]` lässt ihn dann zum Damm laufen |
 
 ---
 
@@ -135,7 +135,11 @@ EN: The bolt moves stiffly. Inside, someone raises his head and says nothing. On
 DE: Draußen geht eine Fackel ihre Runde, ruhig wie zuvor. Der Junge, der sie trägt, hat nichts gesehen.
 EN: Outside, a torch walks its round, as calm as before. The boy carrying it saw nothing.
 
-**Merker:** `fenn_geblieben` ⟨F8⟩; Rask lebt weiter (`rask_lebt`, B1).
+`[41.fenn.nacht.mit]` (Erzähltext statt dessen, wenn der Held mit Merles Worten bei Fenn war) — Neu
+DE: Am Steg geht Fenns Fackel aus. Als der letzte Gefangene im Nebel ist, kommt er hinterher, ohne sich umzusehen.
+EN: At the walkway, Fenn's torch goes out. When the last prisoner is in the fog, he follows without looking back.
+
+**Merker:** `fenn_verschont` (mit Merles Worten) oder `fenn_geblieben` ⟨F8⟩; Rask lebt weiter (`rask_lebt`, B1).
 
 **Prüfpunkt H22 (zu Widerspruch 8, 5a gegen B1):** Bei Tag gilt 5a unverändert: Wer Fenns Seitentor nimmt, muss Rask trotzdem stellen (`[41.fenn.4]`). Bei Nacht muss er es nicht; Rask schläft, und `[41.fenn.nacht.4]` sagt nichts vom Aufseher. So bleiben beide Entscheide wahr.
 
@@ -245,13 +249,17 @@ EN: The prisoners tear planks from the palisade and lay them across the moor. By
 DE: Die Gefangenen nehmen keine Bohlen, dafür ist keine Zeit. Sie gehen hintereinander in den Nebel, jeder die Hand auf der Schulter des Vorderen. Am Morgen sind sie in Schilfrode. Den Steg legen sie später, bei Tag, mit Leuten aus dem Dorf.
 EN: The prisoners take no planks; there's no time. They walk into the fog one behind the other, each with a hand on the shoulder of the one ahead. By morning they're in Reedham. They lay the walkway later, by day, with people from the village. ⟨F5⟩
 
+`[41.lager.morgen]` (Erzähltext, wenn der Held das Lager nach der Nacht wieder betritt) — Neu
+DE: Das Lager ist leer. Die Zelte stehen offen, die Feuer sind kalt. Rask und die Grauen sind fort, und mit ihnen ihre Fackeln.
+EN: The camp is empty. The tents stand open, the fires are cold. Rask and the Grays are gone, and their torches with them.
+
 `[41.chronik.damm]` (Chronik, Hauptquest) — Bestand
 DE: **Der Damm nach Aschfurt** – Im Kultlager saßen nur die Übrigen. Die Erwählten brachten die Grauen über einen versunkenen Damm nach Aschfurt. Tobin, Gwennas Mann, lebt.
 EN: **The Causeway to Ashford** – Only the leftovers were held in the cult camp. The Grays took the chosen over a sunken causeway to Ashford. Tobin, Gwenna's husband, is alive. ⟨F5⟩
 
 `[41.chronik.joss]` (Chronik, Hauptquest, nach `[41.lager.liste.datum]`) ⟨F7⟩ — Neu
-DE: **Die Nacht des Festes** – Auf der Liste im Kultlager steht neben Joss aus Schilfrode die Nacht des Festes in Bornim. Ihn haben die Grauen selbst geholt.
-EN: **The Night of the Feast** – On the list in the cult camp, the night of Bornim's feast is written beside Joss of Reedham. The Grays took him themselves. ⟨F5⟩
+DE: **Die Nacht des Festes** – Auf der Liste im Kultlager steht neben Joss aus Schilfrode die Nacht des Festes in Bornim. Ihn haben die Leute in den grauen Kutten selbst geholt.
+EN: **The Night of the Feast** – On the list in the cult camp, the night of Bornim's feast is written beside Joss of Reedham. The people in gray habits took him themselves. ⟨F5⟩
 
 ### Nach der Befreiung in Schilfrode (Bestand und neu)
 

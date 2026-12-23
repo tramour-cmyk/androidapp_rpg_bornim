@@ -38,7 +38,7 @@ EN: There you are. You look like you slept in a chimney. Sit down; the first mug
 DE: Lyra wartet im Tempel auf dich. Sie hat nicht geschlafen, seit Jorrit erzählt hat, wohin du gegangen bist.
 EN: Lyra is waiting for you in the temple. She hasn't slept since Jorrit told us where you'd gone.
 
-`[41.aldric.heim.ohne.jorrit]` (statt `[41.aldric.heim]`, wenn Jorrit nie heimgekommen ist; nur möglich, wenn der Held die Rabenschanze ausgelassen und Jorrit nie getroffen hat) — Neu
+`[41.aldric.heim.ohne.jorrit]` (statt `[41.aldric.heim]`, wenn Jorrit nie heimgekommen ist; wenn der Held die Rabenschanze nicht genommen hat) — Neu
 DE: Lyra wartet im Tempel auf dich. Sie hat jeden Abend nach Süden gesehen.
 EN: Lyra is waiting for you in the temple. Every evening she has looked to the south.
 
@@ -93,8 +93,8 @@ EN: **Two Halves** – Lyra read the Ash Priest's book. The Day of Ashes is the 
 ## 3. Danach (das Spiel ist wieder frei)
 
 `[41.lyra.danach]` (Lyra im Tempel, am Tag nach der Zwischensequenz; einmal) — Neu
-DE: Ich habe heute Nacht nicht von Asche geträumt. Zum ersten Mal seit Wochen. … Ich weiß nicht, warum mich das mehr ängstigt.
-EN: Last night I didn't dream of ash. For the first time in weeks… I don't know why that frightens me more.
+DE: Ich habe heute Nacht wieder von Asche geträumt. Die Stimme hat nichts gesagt. Sie hat nur zugehört.
+EN: Last night I dreamed of ash again. The voice said nothing. It only listened.
 
 `[41.lyra.danach.wieder]` (jedes weitere Ansprechen; drei Wortlaute im Wechsel) — Neu
 DE: Das Buch liegt bei mir. Ich lese es nur bei Tag.
@@ -104,15 +104,19 @@ EN: The amulet is calm. I wish I were too.
 DE: Geh nicht zu weit nach Süden ohne Grund, {name}. Das Moor vergisst nichts.
 EN: Don't go too far south without reason, {name}. The moor forgets nothing.
 
-**Prüfpunkt H33 (A3, intern):** Der Traum bleibt aus, als der Priester stirbt („ein Auge schließt sich“). Lyra spürt nur die Stille. Wer gerufen wird, sagt kein Text; Kapitel 3 und 4 lösen es auf (A6 B). Das widerspricht keinem Faden: Lyra „hört die Stimme im Traum“ (Kapitel 1), jetzt schweigt sie.
+**Prüfpunkt H33 (A3, intern):** Lyra träumt weiter von Asche und hört die Stimme, wie es der rote Faden verlangt (`STORY-ROTER-FADEN.md:40`); neu ist nur, dass die Stimme schweigt und zuhört. Wer gerufen wird, sagt kein Text; Kapitel 3 und 4 lösen es auf (A6 B).
 
 `[41.garrick.ende]` (Garrick am Südtor, nach dem Kapitelende; sein Weg mit dem Helden endet hier) — Neu
 DE: Tobin ist heim. Mehr wollte ich nicht. Ich geh zurück an mein Feuer. Wenn du wieder nach Süden musst, weißt du, wo ich sitze.
 EN: Tobin's home. That's all I wanted. I'm going back to my fire. If you have to go south again, you know where I'll be.
 
-`[41.garrick.ende.schilfrode]` (statt dessen, wenn Tobin in Schilfrode geblieben ist) — Neu
+`[41.garrick.ende.schilfrode]` (statt dessen, wenn Tobin in Schilfrode geblieben ist und Gwenna es weiß, nach `[41.gwenna.ohne]`) — Neu
 DE: Tobin lebt. Gwenna holt ihn schon. Mehr wollte ich nicht. Ich geh zurück an mein Feuer.
 EN: Tobin's alive. Gwenna's already fetching him. That's all I wanted. I'm going back to my fire.
+
+`[41.garrick.ende.schilfrode.ohne]` (statt dessen, wenn Tobin in Schilfrode ist und der Held Gwenna noch nichts gesagt hat) — Neu
+DE: Tobin lebt. Sag's Gwenna, bevor sie es von Fremden hört. Ich geh zurück an mein Feuer.
+EN: Tobin's alive. Tell Gwenna before she hears it from strangers. I'm going back to my fire.
 
 `[41.garrick.ende.hinweis]` (Meldung) — Neu
 DE: Jäger Garrick kehrt an sein Lagerfeuer im Flüsterwald zurück.
@@ -120,7 +124,7 @@ EN: Hunter Garrick returns to his campfire in the Whisperwood.
 
 **Prüfpunkt H34:** Garrick ist in Kapitel 2 fest dabei (168), Söldner gibt es erst ab Kapitel 3. Ob er nach dem Kapitelende weiter mitgeht, sagt der Plan nicht. Vorschlag: Er geht zurück, weil sein Grund (einer aus Bornim) erfüllt ist; seine eigene Sache (B7) bleibt für später. Braucht das Wort des Chefs.
 
-`[41.thessa.ende]` (Thessa, nach Aschfurt) — Neu
+`[41.thessa.ende]` (Thessa, nach Aschfurt; nur nach `[41.thessa.ladung]`) — Neu
 DE: Die Leute kaufen wieder Lampenöl. Viel Lampenöl. Keiner sagt, warum.
 EN: People are buying lamp oil again. A lot of lamp oil. No one says why.
 

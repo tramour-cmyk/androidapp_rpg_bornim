@@ -52,7 +52,7 @@ EN: Jorrit is overdue. Salt, lamp oil, nails, all of it on his wagon. If you go 
 
 `[41.thessa.ladung]` (Thessa, sobald Jorrit seine Ladung gebracht hat; Regale sichtbar voll, 3c) — Neu
 DE: Jorrit war hier, mit allem, was ich bestellt hatte. Er sagt, das verdank ich dir. Ich sag dazu nichts, ich zähl lieber nach.
-EN: Jorrit was here with everything I'd ordered. He says I owe that to you. I won't say anything to that; I'd rather count it twice. (EN?)
+EN: Jorrit was here with everything I'd ordered. He says I owe that to you. I won't say anything to that; I'd rather count it.
 
 **Prüfpunkt H1:** Thessa nennt Jorrit und die roten Speichen vor der Straße. So steht der Hinweis an zwei Stellen (Thessa, später Merle), und der Spieler erkennt den Wagen wieder, ohne Pfeil. Thessa bleibt geschäftstüchtig (`LISTE-FIGUREN.md:20`): Sie sorgt sich um die Ware, nicht um den Mann.
 
@@ -181,8 +181,8 @@ DE: Die Fässer haben sie nicht mal aufgemacht. Den Wagen haben sie mitgenommen,
 EN: They didn't even open the barrels. They took the wagon with everything on it, and the merchant who was driving behind me. They don't take goods. They take people.
 
 `[41.garrick.allein]` (Garrick, direkt nach `[41.jorrit.3]`, einmal) — Neu
-DE: Einer allein mit Klinge ist denen zu teuer. Die nehmen, wer sich nicht wehrt. Darum bist du heil hier hochgekommen.
-EN: A lone man with a blade costs them too much. They take whoever doesn't fight back. That's why you made it up here in one piece.
+DE: Einer allein mit Klinge ist denen zu teuer. Die nehmen, wer sich nicht wehrt. Darum bist du damals heil nach Bornim gekommen. Jetzt sind wir ihnen im Weg, das ist was anderes.
+EN: A lone man with a blade costs them too much. They take whoever doesn't fight back. That's why you made it to Bornim in one piece back then. Now we're in their way, and that's another matter.
 
 **Prüfpunkt H6 (zu Befund 6, Goslar):** Der Held kam im Intro allein über diese Straße. Garricks Satz erklärt das, ohne Intro oder Kapitel 1 zu ändern, und sagt zugleich, wen die Banditen wollen.
 
@@ -251,13 +251,19 @@ EN: Iron rings in the wall, the chains short. Whoever sat here couldn't lie down
 DE: In den Putz geritzt: Striche, immer fünf zusammen. Daneben, ungelenk, ein Fisch.
 EN: Scratched into the plaster: tally marks, always five together. Beside them, clumsily drawn, a fish.
 
-`[41.keller.eisen]` (zerlegtes Fallgatter im Keller, beim Ansehen; nur nach `[41.borin.schmiede.3]`; B3b Schritt 2) — Neu
+`[41.keller.eisen]` (zerlegtes Fallgatter im Keller, beim Ansehen; B3b Schritt 2; zweiter Wortlaut nur nach `[41.borin.schmiede.eisen.frage]`) — Neu
+DE: Das alte Fallgatter liegt hier unten, in Stücke geschlagen. Schwarzes Eisen, schwer und alt.
+EN: The old portcullis lies down here, hacked to pieces. Black iron, heavy and old.
 DE: Das alte Fallgatter liegt hier unten, in Stücke geschlagen. Schwarzes Eisen, schwer und alt. Borin wird es wollen.
 EN: The old portcullis lies down here, hacked to pieces. Black iron, heavy and old. Borin will want it.
 
-**Prüfpunkt H8:** Der Fisch ist Tobins Zeichen (Fischer, Vesks Liste), aber kein Text sagt es: Wer Gwenna kennt, ahnt es; wer die Liste danach liest, versteht es. Das Eisen liegt hier, damit Schritt 2 der Schmiede an der Rabenschanze hängt (B3b). Ob man es vor dem Stein aufnehmen darf, entscheidet der Bau; der Text verlangt nur `[41.borin.schmiede.3]`.
+**Prüfpunkt H8:** Der Fisch ist Tobins Zeichen (Fischer, Vesks Liste), aber kein Text sagt es: Wer Gwenna kennt, ahnt es; wer die Liste danach liest, versteht es. Das Eisen liegt hier, damit Schritt 2 der Schmiede an der Rabenschanze hängt (B3b). Ob man es vor dem Stein aufnehmen darf, entscheidet der Bau; nur der zweite Wortlaut setzt Borins Frage nach dem Eisen voraus.
 
 ### Hauptmann Vesk (Bestand bis zur Wahl)
+
+`[41.vesk.tisch]` (Münzen auf Vesks Tisch, beim Ansehen; vor oder nach dem ersten Wort) — Neu
+DE: Altes Silber, schwarz angelaufen. Auf jeder Münze dasselbe Wort, kaum noch zu lesen: ASCHFURT.
+EN: Old silver, tarnished black. Every coin bears the same word, barely legible: ASHFORD. ⟨F5⟩
 
 `[41.vesk.1]` (Burghof, zählt Münzen am Tisch; steht auf, schiebt die Münzen zusammen) — Bestand
 DE: Du bist nicht von hier. Und du siehst nicht aus wie einer, der Zoll zahlt.
@@ -274,11 +280,11 @@ Probe nach dem BRS: Überreden ohne Grundwert, 5 % + 1 % je Punkt + 5 % je Stufe
 Held: (Überreden) – Wortlaut je nach Vorwissen, siehe unten / EN: (Persuade)
 Held: Genug geredet. / EN: Enough talk.
 
-`[41.vesk.ueberreden.kael]` (Text der Antwort „Überreden“, wenn der Held mit Kael gesprochen hat) — Neu
+`[41.vesk.ueberreden.kael]` (Text der Antwort „Überreden“, wenn der Held mit Kael gesprochen und `[41.vesk.tisch]` gesehen hat) — Neu
 DE: Dein Silber kommt aus einer Stadt, die in einer Nacht verbrannt ist. Wer mit solchem Geld zahlt, schreibt dich als Nächsten auf.
 EN: Your silver comes from a town that burned in a single night. Whoever pays with money like that will write your name down next.
 
-`[41.vesk.ueberreden]` (Text der Antwort „Überreden“, ohne Kael) — Neu
+`[41.vesk.ueberreden]` (Text der Antwort „Überreden“, sonst) — Neu
 DE: Du verkaufst Leute an Leute, die du nicht kennst. Irgendwann fehlt denen einer auf der Liste.
 EN: You sell people to people you don't know. Sooner or later they'll be one short on their list.
 
@@ -346,9 +352,11 @@ EN: Tobin. Gwenna's husband. So he survived the cave.
 DE: **Ins Moor, an die Grauen** – Hauptmann Vesk verkaufte Verschleppte an Leute, die er „die Grauen“ nannte. Bezahlt wurde mit altem Silber aus Aschfurt. Auf seiner Liste steht Tobin, Gwennas Mann.
 EN: **Into the Moor, to the Grays** – Captain Vesk sold captives to people he called “the Grays”. He was paid in old silver from Ashford. Tobin, Gwenna's husband, is on his list.
 
-`[41.chronik.schanze.abzug]` (Chronik, Hauptquest; statt der vorigen nach dem Abzug) — Neu
+`[41.chronik.schanze.abzug]` (Chronik, Hauptquest; statt der vorigen nach dem Abzug; der letzte Satz nur, wenn der Held Gwennas Ring zurückgebracht hat) — Neu
 DE: **Ins Moor, an die Grauen** – Hauptmann Vesk verkaufte Verschleppte an Leute, die er „die Grauen“ nannte, und wurde mit altem Silber aus Aschfurt bezahlt. Er zog mit seinen Leuten ab und ließ seine Liste zurück. Auf ihr steht Tobin, Gwennas Mann.
 EN: **Into the Moor, to the Grays** – Captain Vesk sold captives to people he called “the Grays” and was paid in old silver from Ashford. He left with his men and abandoned his list. Tobin, Gwenna's husband, is on it.
+
+**Befund B-T16:** `[41.chronik.schanze]` (Bestand) nennt Tobin als Gwennas Mann auch dann, wenn der Held Gwenna nie getroffen hat. Vorschlag: den letzten Satz wie in der Fassung nach dem Abzug nur mit dem Ring zeigen. Der Wortlaut bleibt unverändert.
 
 ### Jorrits Wagen (Bestand, zwei neue Zeilen)
 

@@ -51,11 +51,11 @@ EN: With the wax you'll still hear them, only quieter. If it sounds like home, d
 DE: Die Männer schneiden wieder Reet. Keiner redet drüber. Aber sie singen nicht mehr bei der Arbeit.
 EN: The men are cutting reeds again. No one talks about it. But they don't sing at work anymore.
 
-`[41.n5.offen]` (Wendel, solange N5 offen ist; nur wenn Vesk tot ist, sonst `[41.n5.offen.abzug]` in Teil 2) — Bestand
+`[41.n5.offen]` (Wendel, solange N5 offen ist; nur wenn Vesk tot ist; sonst, auch ohne genommene Rabenschanze, `[41.n5.offen.abzug]` in Teil 2) — Bestand
 DE: Vesks Leute, die mit dem Leben davongekommen sind. Ohne Hauptmann sind sie nur noch Diebe. Aber Diebe mit Messern.
 EN: Vesk's men, the ones who got away with their lives. Without their captain they're just thieves. But thieves with knives.
 
-`[41.n5.fertig]` (Wendel, bei der Abgabe; nur wenn Vesk tot ist, sonst `[41.n5.fertig.abzug]`) — Bestand
+`[41.n5.fertig]` (Wendel, bei der Abgabe; nur wenn Vesk tot ist; sonst, auch ohne genommene Rabenschanze, `[41.n5.fertig.abzug]`) — Bestand
 DE: Beide Kisten, und nicht mal aufgebrochen. Die waren dümmer als ihr Hauptmann. Such dir eine Sache aus, wie versprochen.
 EN: Both crates, and not even forced. They were dumber than their captain. Pick one thing, as promised.
 
@@ -163,13 +163,21 @@ EN: A clapper. From a bell that was rung… Yes. That'll do.
 DE: In Borins Schmiede brennt die Esse. Der Zwerg steht davor und sagt lange nichts.
 EN: The forge in Borin's smithy is burning. The dwarf stands before it and says nothing for a long while.
 
-`[41.borin.schmiede.wieder.2]` (Borin, zwischen den Schritten, je Schritt; drei Wortlaute im Wechsel) — Neu
+`[41.borin.schmiede.eisen.wieder]` (Borin, nach der Frage nach dem Eisen, bis es da ist; drei Wortlaute im Wechsel) — Neu
 DE: Schwarzes Eisen. Nicht verrostetes. Siehst du den Unterschied? Nein. Bring einfach.
 EN: Black iron. Not rusted. Do you see the difference? No. Just bring it.
 DE: Ein Schmied ohne Esse ist ein Zwerg mit Hammer. Und davon gibt's genug.
 EN: A smith without a forge is a dwarf with a hammer. And there are plenty of those.
+DE: Altes Eisen liegt da, wo früher einer was abhalten wollte. Denk mal drüber nach.
+EN: Old iron lies where someone once wanted to keep something out. Think about it.
+
+`[41.borin.schmiede.letztes.wieder]` (Borin, nach der Frage nach dem Letzten, bis es da ist; drei Wortlaute im Wechsel) — Neu
 DE: Was übrig bleibt, wenn alles brennt. Das such.
 EN: What's left when everything burns. Look for that.
+DE: Holz verbrennt. Was bleibt, ist hart. Bring mir was Hartes.
+EN: Wood burns. What's left is hard. Bring me something hard.
+DE: Wo das liegt, weiß ich nicht. Ich weiß nur, wie es sich anfühlt.
+EN: I don't know where it lies. I only know how it feels.
 
 `[504.tuer.schmiede.2]` (Tür der Schmiede bei 30/13, zweiter Zustand, nach dem Stein; Erzähler, ohne Stimme wie in Kapitel 1) — Neu
 DE: Borins Schmiede. Die Esse ist neu gemauert, das Dach noch offen.
@@ -228,7 +236,7 @@ EN: Not one step, they say? Then you're one of us now. A Warden holds so the oth
 
 ### Heiler (Osric)
 
-`[41.weihe.heiler.auftrag]` — Neu
+`[41.weihe.heiler.auftrag]` (Osric, erst nachdem das Kultlager befreit ist) — Neu
 DE: Aus dem Moor kommen Leute zurück, die lange gefangen waren. Sie brauchen keine Helden, sie brauchen Hände. Geh nach Schilfrode und versorg sie. Alle.
 EN: People are coming back from the moor who were held captive a long time. They don't need heroes; they need hands. Go to Reedham and tend them. All of them. ⟨F5⟩
 
@@ -244,7 +252,7 @@ EN: You didn't ask which of them deserved it. That is the whole path. Welcome, I
 
 `[41.weihe.paladin.auftrag]` (Osric gibt dem Helden eine Kerze) — Neu
 DE: Unsere Bücher sagen, das Morgenlicht hatte einmal eine Kapelle im Süden, in einer Stadt, die es nicht mehr gibt. Wenn du sie findest, zünde dort diese Kerze an. Das Licht soll zurückkehren, wo es war.
-EN: Our books say the Morning Light once had a chapel in the south, in a town that no longer exists. If you find it, light this candle there. The light should return to where it was.
+EN: Our books say the Dawnlight once had a chapel in the south, in a town that no longer exists. If you find it, light this candle there. The light should return to where it was.
 
 `[41.weihe.paladin.ort]` (am Altar der Kapelle von Aschfurt, beim Entzünden) — Neu
 DE: Der Altar ist sauber, als hätte ihn gestern jemand gewischt. Die Kerze brennt. Die Flamme neigt sich, obwohl kein Luftzug geht.
@@ -272,7 +280,7 @@ EN: Good. Now you know where it sleeps. Whether it dies is up to you. There's ro
 
 ### Scharfschütze (Garrick; unterwegs)
 
-`[41.weihe.schuetze.auftrag]` (Garrick, beim ersten Betreten des Graumoors bei Nacht, wenn die Grenze steht) — Neu
+`[41.weihe.schuetze.auftrag]` (Garrick, beim nächsten Betreten des Graumoors bei Nacht nach `[41.garrick.nacht]`, wenn die Grenze steht) — Neu
 DE: Siehst du die Lichter? Eins davon. Ein Schuss, vom Steg aus, bevor es dich ruft. Nicht zwei. Wer zweimal schießt, hat beim ersten Mal nicht hingesehen.
 EN: See the lights? One of them. One shot, from the walkway, before it calls you. Not two. Whoever shoots twice didn't look the first time.
 

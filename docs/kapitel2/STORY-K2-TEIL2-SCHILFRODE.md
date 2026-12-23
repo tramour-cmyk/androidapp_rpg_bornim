@@ -11,7 +11,7 @@ Jede Stelle, die von einer offenen Frage abhängt, trägt die Marke **⟨F2⟩ �
 | Marke | Frage | Empfehlung (so geschrieben) | Bei anderer Entscheidung |
 |---|---|---|---|
 | ⟨F2⟩ | Garricks Satz „ins Moor“ | ändern in „Lager im Süden“ | betrifft Teil 2 nicht |
-| ⟨F3⟩ | N5 nach Vesks Abzug | zweite Fassung mit anderen Dieben | die zwei Zeilen ⟨F3⟩ fallen weg |
+| ⟨F3⟩ | N5 nach Vesks Abzug | zweite Fassung mit anderen Dieben (weicht ab von `STORY-WAHLEN.md:29`: dort sind es Vesks Leute) | die zwei Zeilen ⟨F3⟩ fallen weg, es gilt `STORY-WAHLEN.md:29` |
 | ⟨F4⟩ | Versuche bei Vesk | ein Versuch | betrifft Teil 2 nicht; Ansel folgt der BRS-Regel (siehe H14) |
 | ⟨F5⟩ | Englische Ortsnamen | Tabelle unten | nur die Tabelle und die Wörter im EN-Text ändern (Suchen und Ersetzen) |
 | ⟨F6⟩ | Siegel erst am Ende | ja | betrifft Teil 2 nicht; kein Wort zum Siegel in Schilfrode |
@@ -202,8 +202,8 @@ EN: There's more on the notice board since you came. People dare to ask for help
 ### Joss' Frau, vor Aschfurt (neu)
 
 `[41.joss.frau.vorher]` (Frau am Reethaufen vor dem letzten Haus, schält Binsen; mit Jorrit, solange Aschfurt nicht beendet ist; einmal) — Neu
-DE: Die Lichter, sagen alle. Joss hat das Moor gekannt wie seine Hand. Der folgt keinem Licht.
-EN: The lights, everyone says. Joss knew the moor like the back of his hand. He wouldn't follow any light.
+DE: Die Lichter, hab ich gesagt. Was soll ich sonst sagen? Joss hat das Moor gekannt wie seine Hand.
+EN: The lights, I said. What else should I say? Joss knew the moor like the back of his hand.
 
 `[41.joss.frau.vorher.wieder]` (jedes weitere Ansprechen davor) — Neu
 DE: Das Reet wird nicht weniger.
@@ -247,13 +247,13 @@ EN: **Voices in the Barrow** – At night, voices come from the old barrow in th
 
 ### N5 nach Vesks Abzug (neu) ⟨F3⟩
 
-Der Aushang selbst nennt keine Diebe und bleibt gleich. Nur Wendels zwei Zeilen setzen Vesks Tod voraus (`[41.n5.offen]`, `[41.n5.fertig]`); nach dem Abzug gelten diese:
+Der Aushang selbst nennt keine Diebe und bleibt gleich. Nur Wendels zwei Zeilen setzen Vesks Tod voraus (`[41.n5.offen]`, `[41.n5.fertig]`); nach dem Abzug, und ebenso wenn der Held die Rabenschanze nie genommen hat, gelten diese:
 
-`[41.n5.offen.abzug]` (Wendel, solange N5 offen ist, nur wenn Vesk abgezogen ist) — Neu ⟨F3⟩
+`[41.n5.offen.abzug]` (Wendel, solange N5 offen ist, nur wenn Vesk nicht tot ist: abgezogen oder nie gestellt) — Neu ⟨F3⟩
 DE: Keine von hier. Seit die Straße leer ist, kommt Gesindel ans Ufer, das nichts mehr zu rauben findet. Die haben Messer, keine Hauptleute.
 EN: None from around here. Since the road went empty, riffraff comes to the shore with nothing left to rob. They've got knives, not captains.
 
-`[41.n5.fertig.abzug]` (Wendel, bei der Abgabe, nur wenn Vesk abgezogen ist) — Neu ⟨F3⟩
+`[41.n5.fertig.abzug]` (Wendel, bei der Abgabe, nur wenn Vesk nicht tot ist: abgezogen oder nie gestellt) — Neu ⟨F3⟩
 DE: Beide Kisten, und nicht mal aufgebrochen. Gesindel eben. Such dir eine Sache aus, wie versprochen.
 EN: Both crates, and not even forced. Riffraff, that's all. Pick one thing, as promised.
 
