@@ -199,4 +199,4 @@ EN: You don't have to say it. I guessed as much when the others came back withou
 DE: Das Reet schneidet sich nicht von allein. Das hat er immer gesagt.
 EN: The reeds don't cut themselves. He always said that.
 
-**Befund B-T12:** `[41.joss.frau.allein]` „Er hatte immer Angst vor dem Dunkeln“ steht neben meiner neuen Zeile `[41.joss.frau.vorher]` „Joss hat das Moor gekannt wie seine Hand. Der folgt keinem Licht.“ Das passt zusammen: Wer Angst vor dem Dunkeln hat, folgt nachts keinem Licht ins Moor. Kein Widerspruch, nur geprüft.
+**Befund B-T12:** `[41.joss.frau.allein]` „Er hatte immer Angst vor dem Dunkeln“ steht neben meiner neuen Zeile `[41.joss.frau.vorher]` „Die Lichter, hab ich gesagt. Was soll ich sonst sagen? Joss hat das Moor gekannt wie seine Hand.“ Das passt zusammen: Sie hat die Lichter nur gesagt, weil ihr niemand etwas anderes sagte; wer Angst vor dem Dunkeln hat, folgt nachts keinem Licht ins Moor. Kein Widerspruch, nur geprüft.
