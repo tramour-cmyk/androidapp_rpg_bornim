@@ -222,7 +222,7 @@ EN: You are an Initiate of the {weg} path. („Eingeweihter = Initiate“ nach `
 
 ### Wächter (Jorin)
 
-`[41.weihe.waechter.auftrag]` — Neu
+`[41.weihe.waechter.auftrag]` (Jorin am Schlagbaum, beim ersten Gespräch, nachdem der Held Schilfrode erreicht hat und an der Grenze von Geselle steht) — Neu
 DE: Du warst draußen. Gut. An der alten Zollburg im Süden gibt es ein Tor. Stell dich hinein, wenn einer kommt, und weich nicht. Keinen Schritt. Dann reden wir.
 EN: You've been out there. Good. At the old toll castle in the south there's a gate. Stand in it when someone comes, and don't give ground. Not one step. Then we'll talk.
 
@@ -290,7 +290,7 @@ EN: One. That's all it takes. Whoever sees first shoots first. Welcome, Initiate
 
 ### Schatzjäger (Thessa)
 
-`[41.weihe.schatz.auftrag]` — Neu
+`[41.weihe.schatz.auftrag]` (Thessa im Kramladen, beim ersten Gespräch, nachdem der Held Schilfrode erreicht hat und an der Grenze von Geselle steht) — Neu
 DE: Jorrit sagt, die Zöllner an der Südstraße haben ihr Geld in einer Truhe unter dem Hof gehabt, mit einem Schloss, das keiner aufkriegt. Kriegst du es auf, prüf ich dich nicht mehr. Dann bist du einer von uns.
 EN: Jorrit says the toll men on the South Road kept their money in a chest under the yard, with a lock no one can open. If you open it, I won't test you anymore. Then you're one of us.
 
@@ -306,7 +306,7 @@ EN: All three? Without an axe?… Then pick something out. Between colleagues.
 
 ### Magier (Morwen)
 
-`[41.weihe.magier.auftrag]` — Neu
+`[41.weihe.magier.auftrag]` (Morwen, auf dem Pfad des Magiers, beim ersten Gespräch, nachdem der Held Schilfrode erreicht hat und an der Grenze von Geselle steht) — Neu
 DE: Draußen warst du jetzt. Dann bring mir etwas mit, das es nicht geben dürfte. Man erzählt von einem Ort im Moor, wo Asche fällt und nichts brennt. Bring mir eine Handvoll.
 EN: Now you've been out there. Then bring me back something that shouldn't exist. They tell of a place in the moor where ash falls and nothing burns. Bring me a handful.
 
@@ -320,7 +320,7 @@ EN: Still warm… A hundred years, and still warm. You're an Initiate now, {name
 
 ### Kriegsmagier (Morwen)
 
-`[41.weihe.kriegsmagier.auftrag]` — Neu
+`[41.weihe.kriegsmagier.auftrag]` (Morwen, auf dem Pfad des Kriegsmagiers, beim ersten Gespräch, nachdem der Held Schilfrode erreicht hat und an der Grenze von Geselle steht) — Neu
 DE: Was in alten Gräbern flüstert, flieht kein Schwert. Feuer schon. Im Bruchwald ist ein Hügelgrab. Bring es zum Schweigen, mit Feuer, nicht mit Eisen.
 EN: What whispers in old graves flees no sword. Fire, though. There's a barrow in the Brokenwood. Silence it, with fire, not with iron. ⟨F5⟩
 

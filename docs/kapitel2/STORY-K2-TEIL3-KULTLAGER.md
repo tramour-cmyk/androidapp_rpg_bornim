@@ -172,7 +172,7 @@ EN: No one dies for me. They die for the Day. And so will you.
 DE: Wir werden sehen, wer übrig bleibt.
 EN: We'll see who's left over.
 
-`[41.rask.tod]` — Bestand
+`[41.rask.tod]` (Rask, wenn er im Kampf fällt) — Bestand
 DE: Die Nacht kommt wieder … und dann brennt mehr als eine Stadt.
 EN: The night comes again… and then more than one town will burn.
 
