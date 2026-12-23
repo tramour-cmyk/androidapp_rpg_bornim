@@ -84,6 +84,9 @@ def main():
     shutil.copy(HIER / "stil.css", ziel / "stil.css")
     shutil.copy(HIER / "galerie.js", ziel / "galerie.js")
     shutil.copy(HIER / "htaccess", ziel / ".htaccess")
+    # Bestätigungsdatei der Google Search Console (142.4): muss dauerhaft oben auf dem Server liegen
+    for datei in HIER.glob("google*.html"):
+        shutil.copy(datei, ziel / datei.name)
     for datei, lang, titel, quelle, anders in SEITEN:
         w = "../" * datei.count("/")
         inhalt = (HIER / "inhalt" / quelle).read_text(encoding="utf-8")
