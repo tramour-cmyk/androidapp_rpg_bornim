@@ -5,37 +5,51 @@ Kapitel ohne feste Zahl (Chef 20.11.: „weil ich mich daran nicht binden will�
 
 ## Der Faden je Kapitel
 
-Jedes Kapitel deckt ein Stück auf und lässt eine neue Frage offen. Kapitel 1 und 2 stehen, ab Kapitel 3 ist der Plot offen.
+Jedes Kapitel deckt ein Stück auf und lässt eine neue Frage offen. Kapitel 1 und 2 stehen, ab Kapitel 3 ist der Plot offen. Der große Bogen ist seit 22.12. entschieden (Bogen D, unten); die Kapitel ab 3 sind noch nicht geplant.
 
 | Kapitel | Stufe | Ort | Der Held erfährt | Offen bleibt |
 | --- | --- | --- | --- | --- |
 | 1 Der Blutzahn-Stamm | 1–6 | Bornim, Flüsterwald, Blutzahnhöhle | Ein Grauer Prophet zahlt Gold für Seelen und wollte Amulett und Priesterin; der Tag der Asche naht. | Wer ist der Prophet? Was ist der Tag der Asche? |
 | 2 Das Graumoor | 6–8 | Südstraße, Rabenschanze, Schilfrode, Graumoor, Aschfurt | Ein Kult, „die Grauen“, will das Siegel brechen; Bornims Amulett ist die andere Hälfte; der Tag der Asche ist die Nacht, in der Aschfurt brannte. | „Ein Auge schließt sich, ein anderes öffnet sich.“ Wer trägt den Titel? |
-| 3 | 8–10 | offen | offen; Auflösung des weitergegebenen Titels in Kapitel 3 oder 4 | offen |
-| 4 | 10–12 | offen | offen | offen |
-| 5 | 12–14 | offen | offen | offen |
-| 6 | 14–16 | offen | offen | offen |
-| 7 | 16–20 | offen | offen; Ende des Fadens | – |
+| 3 | 8–10 | offen | offen; zeigt, wie der Titel weitergeht (A6 B) | offen |
+| 4 | 10–12 | offen | offen; zeigt, an wen der Titel geht (A6 B) | offen |
+| weitere | offen | offen | offen; Ende des Fadens mit drei Ausgängen (A4) | – |
 
-Stufen nach `alt/DESIGN-BALANCE.md` (Stufe am Kapitelende; überholt durch das BRS, keine feste Höchststufe, 650.2).
+Stufen nach `alt/DESIGN-BALANCE.md` (Stufe am Kapitelende; überholt durch das BRS, keine feste Höchststufe, 650.2). Feste sieben Kapitel gelten nicht mehr: Der Bogen hat drei Akte (A5); wie viele Kapitel es werden und welches zu welchem Akt gehört, ist offen.
+
+## Der große Bogen (intern, entschieden 22.12.)
+
+Chef 22.12., 15:15: „Ja, Block A wie empfohlen“ (auf: „Gilt Block A wie empfohlen, also A1 D, A2 bis A5 und A7 ja, A6 B, A8 B, A9 vertagt?“; Protokoll `C:\Bornim\ergebnisse\entscheidungen-kapitel2.md`, Block A). Nichts davon wird in Kapitel 1 erklärt; Kapitel 1 bleibt ohne Textänderung, in Kapitel 2 ändern sich einzelne Zeilen (Berichtigung im Protokoll, Abschnitt „Gegenlesung“).
+
+- **A1 Bogen D:** Die Priester des Morgenlichts haben Aschfurt vor hundert Jahren selbst verbrannt, um die Finsternis zu binden. Das Ritual hat zugleich die Brandnacht festgehalten; das Finale ganz am Schluss spielt in dieser Nacht. Bauregel: Jedes Kapitel beendet eine Zelle der Grauen mit eigenem Gesicht. Die kleinen Fäden aus Goslars Entwurf (Grimmzahn, Bote vom Steinkreis, Großkatze) sind Vorschlag, nicht entschieden.
+- **A2:** Das Morgenlicht darf schuldig sein: Bornims Schutz ist mit dem Brand von Aschfurt bezahlt.
+- **A3:** Lyra wird als nächster Träger des Titels gerufen.
+- **A4:** Das Ende kostet etwas: drei Ausgänge, keiner ohne Verlust, je ein Schlussbild von Bornim. Ein mögliches Opfer braucht vorher die Prüfung auf Freigabe 16.
+- **A5:** drei Akte statt fest sieben Kapitel.
+- **A6 B:** Die Auflösung des Titels ist geteilt: Kapitel 3 zeigt, wie er weitergeht, Kapitel 4, an wen.
+- **A7:** Bornim verliert in der Mitte der Geschichte seinen Schutz, sichtbar bis zum Schluss (dunklere Nächte).
+- **A8 B:** Borins Feuer bleibt ein Rätsel bis zum Zwergenkapitel.
+- **A9 vertagt** bis zur Planung von Kapitel 3: Risse der Brandnacht als Orte.
 
 ## Offene Fäden
 
-So endet Kapitel 2; daran knüpft Kapitel 3 an.
+So endet Kapitel 2; daran knüpft Kapitel 3 an. Was der Spieler weiß, steht vorn; was seit 22.12. intern feststeht, steht dahinter.
 
-- **Der Titel:** Der Prophet ist ein Mensch, kein Gott; der Titel wird weitergegeben. Der Prophet von vor hundert Jahren kann nicht der heutige sein (Kael).
-- **Das Siegel:** Der Siegelstein unter Aschfurt hat einen Riss, hält aber. Die andere Hälfte liegt im Tempel von Bornim.
-- **Lyra:** hört die Stimme des Propheten im Traum, träumt von grauer Asche. Warum sie?
-- **Grimmzahn:** rot glühende Augen, nur ein Wolf oder schon das Werk des Propheten?
+- **Der Titel:** Der Prophet ist ein Mensch, kein Gott; der Titel wird weitergegeben. Der Prophet von vor hundert Jahren kann nicht der heutige sein (Kael). *Intern:* Kapitel 3 zeigt, wie der Titel weitergeht, Kapitel 4, an wen (A6 B).
+- **Das Siegel:** Der Siegelstein unter Aschfurt hat einen Riss, hält aber. Die andere Hälfte liegt im Tempel von Bornim. *Intern:* Die Priester des Morgenlichts haben Aschfurt verbrannt, um die Finsternis zu binden (A1); der Stein reißt an, weil Joss Blut aus Aschfurt hatte (B2c).
+- **Lyra:** hört die Stimme des Propheten im Traum, träumt von grauer Asche. Warum sie? *Intern:* Sie wird als nächster Träger des Titels gerufen (A3).
+- **Grimmzahn:** rot glühende Augen, nur ein Wolf oder schon das Werk des Propheten? *Offen* (Goslars Vorschlag nicht entschieden).
+- **Weiter offen** (Gegenlesung 22.12.): der heutige Träger des Titels, was unter dem Siegel liegt, wer im Traum ruft, Borins Feuer (bis zum Zwergenkapitel, A8 B).
 
-## Feste Punkte für Kapitel 3 bis 7
+## Feste Punkte für Kapitel 3 und später
 
-- Söldner zum Anheuern erst ab Kapitel 3; in Kapitel 2 geht Garrick fest mit (168).
+- Söldner zum Anheuern erst ab Kapitel 3; in Kapitel 2 geht Garrick fest mit (168). Hat der Held Vesk überredet, sind Vesks Leute die ersten Söldner (B2b).
 - Tempel zum Umlernen ab Kapitel 3 (49.12).
 - Der Gnoll ist für Kapitel 3 aufgespart.
-- Spätere Kapitel länger als Kapitel 1; Kapitel 7 steiler (vier Stufen).
+- Spätere Kapitel länger als Kapitel 1; Kapitel 7 steiler (vier Stufen). *Stammt aus der Zeit fester sieben Kapitel; nach A5 offen.*
+- Folgen aus Kapitel 2 für Kapitel 3 (B2a, B2b, B2c; Chef 22.12., 15:18): Fenn (verschont oder gefallen), Tobin (heim oder in Schilfrode), Vesk (überredet oder besiegt), Rask (geflohen führt er die Jäger) und Joss' Blut, das die Jagd anlegt. Je Wahl ein Merker im Spielstand.
 
-Plot ab Kapitel 3 legen Chef und Homer fest; diese Übersicht wächst mit.
+Plot ab Kapitel 3 legen Chef und Berater fest (Leitbild Grundsatz 7; Homer gibt es nicht mehr, Chef 22.12., 15:21: „den gibt's schon lange nicht mehr“); diese Übersicht wächst mit.
 
 
 # Kapitel 1: Der Blutzahn-Stamm
@@ -96,13 +110,13 @@ In der versunkenen Stadt will der Aschenpriester den Siegelstein mit ihren Seele
 Die Rabenschanze ist Wahl, keine Pflicht; jeder Hinweis steht an zwei Stellen, damit jede Reihenfolge trägt. Aschfurt erreicht man nur vom Kultlager aus.
 
 1. **Südstraße:** umgestürzte Wagen, Fuhrmann Jorrit will Wagen und Ladung zurück. Er kämpft nicht und wartet vor der Rabenschanze.
-2. **Rabenschanze:** verfallene Zollburg; ein Oger hält das Tor, ein Mauerbruch führt vorbei. Boss Hauptmann Vesk mit Silber aus Aschfurt und einer Liste: „Ehering fehlt“.
-3. **Schilfrode:** Fährdorf am Moorrand, Rastort. Ohne Jorrits Fürsprache verschlossen, mit ihr offen; der Weg ins Moor bleibt immer frei.
-4. **Das Graumoor:** Nebel, Stege, Irrlichter; frei ein Eulenbär im Bruchwald. Im Kultlager zwei Wege hinein: Kampf am Tor oder Merles Worte an ihren Sohn Fenn, der dort Wache steht. Tobin, Gwennas Mann, lebt und zeigt den versunkenen Damm.
-5. **Aschfurt:** versunkene Stadt, Katakomben (frei: Gelatinewürfel), Kapelle des Morgenlichts. Kapitelboss: der Aschenpriester mit einem Gruft-Unhold, der einst ein Mann aus Schilfrode war.
+2. **Rabenschanze:** verfallene Zollburg; ein Oger hält das Tor, ein Mauerbruch führt vorbei; zweite Ebene ist der Keller unter dem Hof (C3). Boss Hauptmann Vesk mit Silber aus Aschfurt und einer Liste: „Ehering fehlt“. Vesk überreden ist eine Wahl mit Probe nach dem BRS (B2b).
+3. **Schilfrode:** Fährdorf am Moorrand, Rastort, ohne Innenräume (C10). Ohne Jorrits Fürsprache verschlossen, mit ihr offen; der Weg ins Moor bleibt immer frei. Ohne Jorrit kann der Held Ansel überreden (B8). Ein Landweg führt westlich am Dorf vorbei durch Schilf und Furt in den Bruchwald (C5). Ist Jorrits Wagen zurück, fährt er den Helden gegen Gold zwischen Schilfrode und Bornim (C9).
+4. **Das Graumoor:** graues Hochmoor mit schwarzem Wasser, fahlem Schilf und geraden alten Stegen (C1); Nebel, Irrlichter, die nachts einen falschen Weg in Morast und Hinterhalt zeigen (C4); Waten nur an gezeichneten Stellen (C6); frei ein Eulenbär im Bruchwald. Im Kultlager drei Wege hinein: Kampf am Tor, Merles Worte an ihren Sohn Fenn, der dort Wache steht, oder bei Nacht ungesehen, gebaut erst nach dem Schleichen (B1). Rask einschüchtern ist eine Wahl mit Probe nach dem BRS (B2b). Auf der Liste im Lager steht ein Datum: Joss wurde am Tag des Festes geholt (B5; Text legt der Chef mit dem Berater fest). Tobin, Gwennas Mann, lebt und zeigt den versunkenen Damm.
+5. **Aschfurt:** versunkene Stadt, in der immer Asche fällt (C7), Katakomben (frei: Gelatinewürfel), Kapelle des Morgenlichts, von innen verriegelt, Zugang von unten durch die Katakomben (C11). Die Katakomben sind die Höhle der Hauptaufgabe: fester Kern, Gänge aus dem Spielstand (D3). Kapitelboss: der Aschenpriester mit einem Gruft-Unhold, der einst ein Mann aus Schilfrode war.
 6. **Heimkehr:** Bei Lyra in Bornim, Zwischensequenz zum Kapitelende.
 
-**Freiwillig:** drei Zufallshöhlen (Steinbruch, Lehmhang, Hügelgrab), fünf bis sechs Aufträge am Aushang in Schilfrode, Tobin heimbringen oder in Schilfrode lassen.
+**Freiwillig:** drei Höhlen (Steinbruch, Lehmhang, Hügelgrab; je 7 bis 12 Kammern, Größe fest je Höhle, Grundriss je Spielstand aus mehreren geprüften; E4, D1, D10), fünf bis sechs Aufträge am Aushang in Schilfrode, Tobin heimbringen oder in Schilfrode lassen. Den Steinbruch braucht auch die Schmiede (B3b).
 
 ## Der Faden in Kapitel 2
 
@@ -110,13 +124,14 @@ Die Rabenschanze ist Wahl, keine Pflicht; jeder Hinweis steht an zwei Stellen, d
 - **Der Tag der Asche:** die Nacht, in der Aschfurt brannte. Sie kehrt wieder, wenn beide Hälften fallen.
 - **Die Grauen:** ein Kult; der Prophet ist für ihn ein Mensch, kein Gott. Kael: Der Prophet von damals kann nicht der heutige sein.
 - **Kaels Laterne:** In Aschfurt steht ein Haus mit ihrem Familienzeichen, neben der Tür ein leerer Haken.
-- **Borins Schmiede (Chef 09.12., 22:22):** Borin ist der einzige Schmied, Dorran entfällt. In Kapitel 1 steht seine Schmiede ausgebrannt (30/13, Tür verkohlt), darum repariert er im Gasthaus. Warum sie brannte, bleibt offen. In Kapitel 2 baut er sie mit dem Helden wieder auf.
+- **Borins Schmiede (Chef 09.12., 22:22):** Borin ist der einzige Schmied, Dorran entfällt. In Kapitel 1 steht seine Schmiede ausgebrannt (30/13, Tür verkohlt), darum repariert er im Gasthaus. Warum sie brannte, bleibt offen bis zum Zwergenkapitel (A8 B). In Kapitel 2 baut er sie mit dem Helden in drei Schritten wieder auf: Stein aus dem Steinbruch, Eisen aus der Rabenschanze, etwas aus Aschfurt; das Haus zeigt drei Zustände (B3b).
+- **Weihe der Pfade (B3a):** an Orten des Kapitels, je Pfad ein Ziel an einem bestehenden Ort; welcher Pfad wo, ist offen. Es sind acht Pfade, nicht sechs (Gegenlesung 22.12.; `STORY-LEHRMEISTER-K1.md:54`, `:76`).
 - **Letzter Satz des Priesters:** „Ein Auge schließt sich, ein anderes öffnet sich.“
 
 ## Am Ende weiß der Held
 
 Es gibt einen Kult, er will das Siegel brechen, und Bornims Amulett ist die andere Hälfte.
 
-**Er weiß nicht:** wer der Prophet ist und dass der Titel weitergegeben wird. Aufgelöst in Kapitel 3 oder 4.
+**Er weiß nicht:** wer der Prophet ist und dass der Titel weitergegeben wird. Aufgelöst geteilt: Kapitel 3 zeigt, wie der Titel weitergeht, Kapitel 4, an wen (A6 B).
 
-**Noch offen:** Dialoge, Aushänge, Nebenaufgaben; Aussehen von Rask, dem Aufseher im Kultlager; Tag und Nacht im Lager (5b, noch nicht).
+**Noch offen:** Dialoge, Aushänge, Nebenaufgaben; Aussehen von Rask, dem Aufseher im Kultlager. Tag und Nacht im Lager (5b): jetzt ja, als Weg ohne Kampf, gebaut nach dem Schleichen (B1, Chef 22.12., 15:18).

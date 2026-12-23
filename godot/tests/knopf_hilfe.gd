@@ -50,3 +50,24 @@ static func tippe(c: Control) -> void:
 		e.position = c.size / 2.0
 		e.global_position = c.get_global_rect().get_center()
 		c.gui_input.emit(e)
+
+# Nacht 22.12. (Testmenue ohne Rahmen): passt die Aufschrift in den Knopf? Button wie bisher (Rand 12 dp), sonst der Label „Text“
+# ganz im Knopf und sein Text in seiner Breite ohne Abschneiden (Woerter nur an Wortgrenzen); leer, wenn es passt
+static func passt(c: Control) -> String:
+	var l: Label = c.find_child("Text", true, false) as Label
+	if l == null and not c is Button:
+		var ls := c.find_children("*", "Label", true, false)
+		if not ls.is_empty(): l = ls[0]
+	if c is Button:
+		var b := c as Button
+		var f: Font = b.get_theme_font("font")
+		var w := f.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_CENTER, b.size.x - 12 * AktionsKnopf.DP, b.get_theme_font_size("font_size"),
+			-1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND if b.autowrap_mode != TextServer.AUTOWRAP_OFF else TextServer.BREAK_MANDATORY)
+		return "" if w.x <= b.size.x - 12 * AktionsKnopf.DP + 1 and w.y <= b.size.y else "„%s“ %.0f×%.0f in %.0f×%.0f" % [b.text, w.x, w.y, b.size.x, b.size.y]
+	if l == null: return "„%s“ ohne Text" % text(c)
+	var r := c.get_global_rect().grow(1)
+	if not r.encloses(l.get_global_rect()): return "„%s“ %s ragt aus %s" % [l.text, l.get_global_rect(), c.get_global_rect()]
+	var fl: Font = l.get_theme_font("font")
+	var wl := fl.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, l.size.x, l.get_theme_font_size("font_size"), -1,
+		TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND if l.autowrap_mode != TextServer.AUTOWRAP_OFF else TextServer.BREAK_MANDATORY)
+	return "" if wl.x <= l.size.x + 1 and wl.y <= l.size.y + 1 else "„%s“ %.0f×%.0f in %.0f×%.0f" % [l.text, wl.x, wl.y, l.size.x, l.size.y]
