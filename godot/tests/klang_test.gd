@@ -27,7 +27,13 @@ func _alles() -> void:
 	for sz in ["TITLE", "VILLAGE", "FOREST", "CAVE", "BATTLE", "BOSS", "VICTORY"]:
 		_pruef("Stücke " + sz, not k._stuecke(sz).is_empty(), str(k._stuecke(sz).size()))
 	_pruef("BOSS ohne Tempelstück", not "boss_ancient_legend" in k._stuecke("BOSS"))
+	# 4.6 (Chef 23.12., Tonprobe: „das zweite passt nicht so ganz“): BOSS nur noch die zwei übrigen Stücke, choir1 bleibt im Bestand
+	var boss: Array = k._stuecke("BOSS").duplicate()
+	boss.sort()
+	_pruef("4.6 BOSS nur Nightmares und Choir2", boss == ["boss_fall_of_nightmares", "boss_fantasy_choir2"], str(boss))
+	_pruef("4.6 Choir1 im Bestand", "boss_fantasy_choir1" in k.liste.get("music", []))
 	_tageszeit_46(k)
+	await _umgebung_46(k)
 	var m = k._strom("music/" + String(k._stuecke("VILLAGE")[0])) if not k._stuecke("VILLAGE").is_empty() else null
 	_pruef("Stück lädt", m is AudioStream)
 	var e = k._strom("sfx/click_1")
@@ -209,6 +215,67 @@ func _alles() -> void:
 
 ## 4.6 (Chef 09.12.): Dorf und Wald spielen je Tageszeit nur ihre Stücke (musik_tageszeit.json); jedes Dorf- und Waldstück steht
 ## dort; Market Day nur, solange Bram am Stand steht (8–13 Uhr laut karten.json); Höhle ohne Tageszeit
+## 4.6 (598, Auftrag Erfurt 22.12.): Umweltklang aus daten/klang/umgebung.json: Borin trinkt und stellt den Becher ab (nur in der
+## Schenke, nur sichtbar, nur beim Beginn der Bewegung), Fackeln knistern um die Wand herum, Tropfen kommen vom nächsten Wasser
+func _umgebung_46(k) -> void:
+	var u: Dictionary = k.umgebung
+	_pruef("4.6 umgebung.json geladen", not u.is_empty() and u.has("bewegung") and u.has("fackel") and u.has("becken"))
+	var namen := []
+	for ort in u.get("bewegung", {}):
+		for bew in u.bewegung[ort]:
+			for l in u.bewegung[ort][bew]: namen.append(String(l[0]))
+	namen += [String(u.get("fackel", {}).get("klang", "")), String(u.get("becken", {}).get("klang", ""))]
+	_pruef("4.6 jeder Umweltklang hat Aufnahmen", namen.all(func(n): return k.liste.get("sfx", []).has(n + "_1")), str(namen))
+	var tafel: Dictionary = u.get("bewegung", {}).get("TAVERN", {})
+	_pruef("4.6 Becher zum Trinken in der Schenke", KlangS.leute_laute(tafel, "Ruhe_Trinken").map(func(l): return l[0]) == ["cup"]
+		and KlangS.leute_laute(tafel, "Gesten").is_empty() and u.get("bewegung", {}).get("OUTSIDE", {}).is_empty())
+	var kf := {"kacheln": {".": {"name": "CAVE_FLOOR"}, "#": {"name": "CAVE_WALL"}, "t": {"name": "TORCH"}, "~": {"name": "WATER"}}, "daten": {"art": "CAVE"},
+		"breite": 7, "hoehe": 3, "zeilen": ["t.#...~", "..#....", "......."]}
+	var hk := _Probekarte.new(kf)
+	# Fackel oben links in der Wand: unten um die Wand herum (schräg nie an der Wand vorbei) 5 Schritte bis (1,1) vor der Fackel, dann einer dazu
+	var fw = KlangS.feuer_weit(hk, Vector2i(3, 0), ["TORCH"], 6.0, true)
+	_pruef("4.6 Fackel um die Wand", fw != null and is_equal_approx(float(fw), 6.0), str(fw))
+	_pruef("4.6 Fackel zu weit", KlangS.feuer_weit(hk, Vector2i(6, 2), ["TORCH"], 4.0, true) == null)
+	_pruef("4.6 Fackel nur als Wand", KlangS.feuer_weit(hk, Vector2i(3, 0), ["TORCH"]) == null)
+	_pruef("4.6 Feuer wie vorher", KlangS.feuer_weit(hk, Vector2i(3, 0)) == null)
+	_pruef("4.6 Tropfen vom nächsten Wasser", KlangS.becken_naechst(hk, Vector2i(5, 2), "WATER") == Vector2i(6, 0)
+		and KlangS.becken_naechst(hk, Vector2i(0, 0), "LAVA") == null)
+	# Klang zur Bewegung im Lauf: eine Person beginnt zu trinken, der Becher klingt nach der Zeit der Tafel, ein zweites Mal nicht
+	var welt := Node3D.new()
+	root.add_child(welt)
+	var held := Node3D.new()
+	welt.add_child(held)
+	var borin := _Probeperson.new()
+	welt.add_child(borin)
+	borin.position = Vector3(1.0, 0.0, 0.0)
+	var held_alt = k._held
+	var ort_alt: String = k.ortsart
+	k._held = held
+	k.ortsart = "TAVERN"
+	k._leute.clear()
+	k._leute_suche = 0.0
+	k._leute_klang(100.0, 1.0)
+	borin.pause = "Ruhe_Trinken"
+	var vorher: int = k.protokoll.filter(func(e): return String(e.was).begins_with("cup")).size()
+	k._leute_klang(100.0, 1.0)
+	k._leute_klang(100.0, 1.0)
+	var nach := float(tafel["Ruhe_Trinken"][0][3])
+	await create_timer(nach + 0.3).timeout
+	var becher: int = k.protokoll.filter(func(e): return String(e.was).begins_with("cup")).size() - vorher
+	borin.pause = "Stehen"
+	k._leute_klang(100.0, 1.0)
+	borin.visible = false
+	borin.pause = "Ruhe_Trinken"
+	k._leute_klang(100.0, 1.0)
+	await create_timer(nach + 0.3).timeout
+	var unsichtbar: int = k.protokoll.filter(func(e): return String(e.was).begins_with("cup")).size() - vorher - becher
+	_pruef("4.6 Becher einmal je Trinken, nur sichtbar", becher == 1 and unsichtbar == 0, "%d %d" % [becher, unsichtbar])
+	k._held = held_alt
+	k.ortsart = ort_alt
+	k._leute.clear()
+	welt.queue_free()
+
+
 func _tageszeit_46(k) -> void:
 	var tafel: Dictionary = k.tageszeit
 	_pruef("4.6 Tafel geladen", tafel.has("VILLAGE") and tafel.has("FOREST"))
@@ -417,6 +484,16 @@ class _Probekarte:
 	func pos_kachel(p: Vector3) -> Vector2i:
 		return Vector2i(clampi(floori(p.x / 1.16), 0, breite - 1), clampi(floori(p.z / 1.16), 0, hoehe - 1))
 
+	# wie skripte/karte.gd (4.6 Becken: laut_bei an der Wasserkachel)
+	func kachel_pos(t: Vector2i) -> Vector3:
+		return Vector3((t.x + 0.5) * 1.16, 0.0, (t.y + 0.5) * 1.16)
+
+
+
+## 4.6: eine Person wie skripte/leute.gd (daten.aussehen, pause) für _leute_klang
+class _Probeperson extends Node3D:
+	var daten := {"aussehen": "dwarf"}
+	var pause := "Stehen"
 
 
 ## Ein Dorftier wie skripte/leute.gd (daten.tier, pause, kachel, ziel, nah_am_held) für _tierlaute
