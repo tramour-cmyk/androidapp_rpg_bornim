@@ -63,6 +63,10 @@ var tief_glatt := 1.0     # weich nachgeführte Tiefe
 ## 453.1 Feld 2 nur im Kampfort (eigen_kampf); unterwegs (held.gd ruft anstrengen je Bild beim Gehen und Rennen) wie
 ## bisher. Prüfschalter ATEM_FELD2=1: auch im Kampfort wie Feld 2 (02.11., 11:07)
 var kampf := false
+## ohne Kampfort (kampf == false): so lange bleibt die Anstrengung oben und so klingt sie ab. Die Tiere (atem_tier.gd) laufen auch
+## im Kampf ohne `kampf` und behalten ihre alten Werte (0 und ABKLINGEN_S), damit sich im Kampf nichts ändert
+var halten_ohne_kampf_s := HALTEN_UNTERWEGS_S
+var abklingen_ohne_kampf_s := ABKLINGEN_UNTERWEGS_S
 var _idx := []
 
 
@@ -114,7 +118,7 @@ func anstrengen(wie_sehr := 1.0) -> void:
 	var w := clampf(wie_sehr, 0.0, 1.0)
 	if not kampf:
 		anstrengung = maxf(anstrengung, w)
-		halten = maxf(halten, HALTEN_UNTERWEGS_S * w)
+		halten = maxf(halten, halten_ohne_kampf_s * w)
 		return
 	anstrengung = clampf(anstrengung + w * (1.0 - anstrengung), 0.0, 1.0)
 	halten = HALTEN_S
@@ -133,7 +137,7 @@ func schritt(dt: float) -> void:
 	if halten > 0.0:
 		ab = maxf(0.0, dt - halten)
 		halten = maxf(0.0, halten - dt)
-	anstrengung *= exp(-ab / (ABKLINGEN_S if kampf else ABKLINGEN_UNTERWEGS_S))
+	anstrengung *= exp(-ab / (ABKLINGEN_S if kampf else abklingen_ohne_kampf_s))
 	var ziel := 1.0 + (TIEFER_KAMPF if kampf else TIEFER_UNTERWEGS) * anstrengung
 	tief_glatt = ziel if not kampf else lerpf(tief_glatt, ziel, 1.0 - exp(-dt / TIEF_S))
 

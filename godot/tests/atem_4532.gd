@@ -6,6 +6,7 @@
 #  - nach Anstrengung (Rennen) in den ersten 3 s mindestens 1,35-mal so viele Atemzuege, Schulter in den ersten 6 s mindestens 1,8-mal
 #    so hoch wie in Ruhe, nach 8 s noch ein Viertel angestrengt, nach 20 s fast Ruhe (Chef 03.11., 23:37)
 #  - ohne UAL-Geruest (Dorftier) kein Atem
+#  - Tiere (atem_tier.gd, auch im Kampf) unveraendert: kein Halten nach Anstrengung, nach 2,5 s auf 1/e abgeklungen
 # Run: godot --headless --path godot --fixed-fps 30 -s res://tests/atem_4532.gd   (Ende 0 = alles richtig)
 extends SceneTree
 
@@ -112,6 +113,12 @@ func _lauf() -> void:
 	pruefe(hub_r >= 1.8 * hub, "nach Rennen Schulter %.2f cm, mindestens 1,8-mal Ruhe (%.2f)" % [hub_r, hub])
 	pruefe(float(stark[8]) >= 0.25, "nach 8 s noch ein Viertel angestrengt (%.2f)" % float(stark[8]))
 	pruefe(atem_a.anstrengung < 0.05, "nach 20 s fast Ruhe (Anstrengung %.3f)" % atem_a.anstrengung)
+	var wolf = load("res://kampf/atem_tier.gd").new()
+	wolf.anstrengen(1.0)
+	pruefe(is_zero_approx(wolf.halten), "Tier: kein Halten nach Anstrengung (%.2f s)" % wolf.halten)
+	wolf.schritt(wolf.ABKLINGEN_S)
+	pruefe(absf(wolf.anstrengung - exp(-1.0)) < 0.01, "Tier: nach %.1f s auf 1/e abgeklungen (%.3f)" % [wolf.ABKLINGEN_S, wolf.anstrengung])
+	wolf.free()
 	print("ATEM ANSTRENGUNG je s ", stark.map(func(x): return snappedf(x, 0.01)))
 	print("ATEM 4532 " + ("gut" if fehler == 0 else "%d Fehler" % fehler))
 	quit(1 if fehler > 0 else 0)
