@@ -69,7 +69,7 @@ func _lauf() -> void:
 				zahl += 1
 			if not schlaegt:
 				continue
-			# bei Gegnern die Waffe, mit der das Spiel anhält: Mess.waffen zählt die Nebenhand mit (der Schild des Goblins mit Helm galt als
+			# bei Gegnern die Waffe, mit der das Spiel anhält: Mess.waffen zählt die Nebenhand mit (die zweite Klinge des Goblins mit Helm galt als
 			# Waffe, sein Stich stand mit 3 statt 31 cm in der Tabelle; Chef 21.12., 19:50 „Ja, neu messen“)
 			var waffe: Array = f._waffe_kapseln() if f.fighter.monster != null else Mess.waffen(f)
 			var schild: Array = z.schild_kapseln()

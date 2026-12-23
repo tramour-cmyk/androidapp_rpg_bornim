@@ -2156,7 +2156,9 @@ func _lauern_zeigen(e: Dictionary) -> void:
 		fl.lauernd = false
 	elif fl.lauernd:
 		fl.lauernd = false
-		if not fl.schlag_kommt:
+		# schlägt er mit dieser Meldung schon aus der gehaltenen Lage (figur.gd _hieb hat sie fest genommen), bleibt die Waffe oben:
+		# sonst begann der Hieb unten, der Aufschlag war aber von oben gerechnet, und die Axt kam nie an (gemessen 22.12., 00:20)
+		if not fl.schlag_kommt and not (fl.ausholer != null and fl.ausholer.fest):
 			fl.ausholen(false)
 
 

@@ -1183,14 +1183,26 @@ func _vorstoss_in(f: Figur, t: Figur, blick: float, am_platz: bool) -> Dictionar
 				erg = _stoss(f, fb, a, biss, R, leib_t, halt, t, kt, tb, daneben, max_m, fein)
 			# 438a: zielt der Angriff genau auf die Körpermitte, geht die Spitze bei schmalen Zielen seitlich vorbei (Egel zwischen den
 			# Unterschenkeln, Kobold von schräg: 4 bis 9 cm neben dem Körper). Dann versetzt die Ebene den Vorstoß seitlich
-			# (arena.vorstoss.seit_m, der Reihe nach), bis die Spitze am Körper ist; das Bild geht den Versatz mit („seit“)
-			if not daneben and not am_platz and float(erg[1]) > -float(R["tief"]) + fein + GLEICH:
+			# (arena.vorstoss.seit_m, der Reihe nach), bis die Spitze am Körper ist; das Bild geht den Versatz mit („seit“).
+			# Steht der Angreifer schon in Reichweite und bräuchte geradeaus trotzdem Vorstoß (Klinge streift seitlich vorbei, Faust käme
+			# ans Ziel), wählt die Ebene den kürzeren Gesamtweg mit seitlichem Versatz statt unnötig tief in den Gegner vorzustoßen.
+			var in_rw := not bester(f).is_empty() and trifft(f, bester(f), t)
+			if not daneben and not am_platz and (float(erg[1]) > -float(R["tief"]) + fein + GLEICH or (not biss and in_rw and float(erg[0]) > GLEICH)):
+				var traf := float(erg[1]) <= -float(R["tief"]) + fein + GLEICH
+				var best_weg := float(erg[0]) if traf else INF
 				for sm: float in (V.get("seit_m", []) as Array):
+					if traf and absf(sm) >= best_weg - GLEICH:
+						continue
 					var e3 := _stoss(f, fb, a, biss, R, lagen[name][0], lagen[name][1], t, kt, tb, false, max_m, fein, false, sm)
 					if float(e3[1]) <= -float(R["tief"]) + fein + GLEICH:
-						erg = e3
-						seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
-						break
+						var weg_s := Vector2(maxf(float(e3[0]), 0.0), sm).length()
+						if not traf or weg_s < best_weg - GLEICH:
+							erg = e3
+							seit[hn] = Vector2.from_angle(fb).orthogonal() * sm
+							best_weg = weg_s
+							traf = true
+							if not (not biss and best_weg > GLEICH):
+								break
 			# (9) 170 (Chef 16.12., 16:33: der Stich geht „rechts neben den 100-Füßer“; Film von vorn 16.12.: Spitze 0,12 m neben der
 			# Mitte): der Schlag von oben (nur_niedrig) landet um den Versatz seiner Spitze (form angriffe tief, eigenes x) neben der Linie
 			# zum Ziel; die Ebene versetzt den Vorstoß um genau diesen Versatz zurück, wenn die Spitze dann noch am Körper ist (Bild: „seit“)
@@ -1397,6 +1409,21 @@ func _stoss(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, leib_
 	return erg
 
 
+static var _klinge_ab_tab := {}
+static var _griff_r := 0.0
+## Anteil ab Griffmitte bis Spitze (regeln/waffen_stopp.json „klinge_ab“), ab dem die Klinge trifft; der Griff bleibt vor dem Körper
+static func _klinge_ab(key: String) -> float:
+	if _klinge_ab_tab.is_empty() and FileAccess.file_exists("res://regeln/waffen_stopp.json"):
+		var roh: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://regeln/waffen_stopp.json"))
+		if roh is Dictionary and (roh as Dictionary).get("klinge_ab") is Dictionary:
+			_klinge_ab_tab = roh["klinge_ab"]
+			_griff_r = float(roh.get("griff_r_m", 0.0))
+	if _klinge_ab_tab.is_empty():
+		return 0.0
+	var teil := key.get_slice(":", key.get_slice_count(":") - 1) if key.contains(":") else key
+	return float(_klinge_ab_tab.get(teil, _klinge_ab_tab.get(key, _klinge_ab_tab.get("*", 0.0))))
+
+
 const STOSS_MERK_MAX := 4000     # Einträge; darüber beginnt die Merkliste neu (Speicher, keine Spielzahl)
 var _stoss_merk := {}
 var _stoss_schloss := Mutex.new()
@@ -1430,6 +1457,24 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	# Fledermaus, Ratte an den Körper (treffer_koerper_438a 390 → 340 offen), wege_15894 zählt das aber als „durch“ (56 statt 2)
 	# 438a Teil 2, Chef 12.12., 22:50 „Ja zu 1“ (Schalter arena.vorstoss.biss.im_umriss, an): im Biss dürfen eigener Punkt und Körpermitte
 	# in den Umriss des Ziels; der Leib bleibt wie immer „luft“ vor dem Körper
+	var sp_roh: Array = a["spitze"]
+	var leib_roh: Array = a.get("leib", [])
+	var ab_k := 0.0 if biss else _klinge_ab(f.modell)
+	if ab_k > 0.0:
+		var kl: Array = []
+		var gr: Array = []
+		for c: Array in sp_roh:
+			var p0 := Vector3(float(c[0]), float(c[1]), float(c[2]))
+			var p1 := Vector3(float(c[3]), float(c[4]), float(c[5]))
+			if p0.distance_to(p1) > GLEICH and float(c[6]) <= GLEICH:
+				var pm := p0.lerp(p1, ab_k)
+				kl.append([pm.x, pm.y, pm.z, p1.x, p1.y, p1.z, c[6]])
+				gr.append([p0.x, p0.y, p0.z, pm.x, pm.y, pm.z, _griff_r])
+			else:
+				kl.append(c)
+		if not gr.is_empty():
+			sp_roh = kl
+			leib_roh = leib_roh + gr
 	var im_umriss := biss and bool(R.get("im_umriss", false))
 	var w := 0.0
 	var best := 0.0
@@ -1439,7 +1484,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	# erste Durchgang überspringt darum die Schritte, an denen sie soll noch nicht erreichen kann, und findet denselben ersten
 	# Schritt mit Lücke <= soll; erreicht er soll nie, rechnet der Durchgang darunter wie bisher jeden Schritt (kleinste Lücke)
 	while not diag_an and w <= max_m + GLEICH:
-		var l0 := form_luecke(form_bei(a["spitze"], ab + u * w, fb), leib_t)
+		var l0 := form_luecke(form_bei(sp_roh, ab + u * w, fb), leib_t)
 		if l0 <= soll:
 			da = true
 			break
@@ -1449,7 +1494,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 	if not da:
 		w = 0.0
 	while not da and w <= max_m + GLEICH:
-		var l := form_luecke(form_bei(a["spitze"], ab + u * w, fb), leib_t)
+		var l := form_luecke(form_bei(sp_roh, ab + u * w, fb), leib_t)
 		if l < best_l:
 			best_l = l
 			best = w
@@ -1463,9 +1508,9 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 		var wr := -fein
 		while wr >= -rueck - GLEICH:
 			var qr := ab + u * wr
-			var spr := form_bei(a["spitze"], qr, fb)
+			var spr := form_bei(sp_roh, qr, fb)
 			if form_luecke(spr, leib_t) <= soll:
-				if frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(form_bei(a.get("leib", []), qr, fb) + spr, andere) >= luft and form_luecke(spr, hind) >= luft:
+				if frei_fuer(f, kapsel_bei(f, qr, fb), mit_form) and form_luecke(form_bei(leib_roh, qr, fb) + spr, andere) >= luft and form_luecke(spr, hind) >= luft:
 					return [wr, form_luecke(spr, leib_t), form_luecke(spr, schild), form_luecke(spr, waffe)]
 				break
 			wr -= fein
@@ -1473,8 +1518,8 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 		w = best
 	while w > GLEICH:
 		var q := ab + u * w
-		var leib := form_bei(a.get("leib", []), q, fb)
-		var spitze := form_bei(a["spitze"], q, fb)
+		var leib := form_bei(leib_roh, q, fb)
+		var spitze := form_bei(sp_roh, q, fb)
 		var k := kapsel_bei(f, q, fb)
 		var eng := minf(form_luecke(leib, leib_t + hind), form_luecke(spitze, hind))
 		if eng >= luft and (luft_spitze < 0.0 or form_luecke(spitze, schild + waffe) >= luft_spitze) and frei_fuer(f, k, mit_form) \
@@ -1492,7 +1537,7 @@ func _stoss_roh(f: Figur, fb: float, a: Dictionary, biss: bool, R: Dictionary, l
 				break
 			w -= fein
 	w = maxf(w, 0.0)
-	var sp := form_bei(a["spitze"], ab + u * w, fb)
+	var sp := form_bei(sp_roh, ab + u * w, fb)
 	return [w, form_luecke(sp, leib_t), form_luecke(sp, schild), form_luecke(sp, waffe)]
 
 
