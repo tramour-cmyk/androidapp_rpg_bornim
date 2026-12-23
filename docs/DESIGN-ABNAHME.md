@@ -49,7 +49,7 @@ Festgelegt mit dem Nutzer 11.10., 16:50 (Maßstab: Dorf und Räume). Gilt für D
 6. **Lebendig:** Wind, Rauch, Tiere, Gebrauchsspuren, Wetter, je nach Ort; Effekte selbst vorgeschlagen (44d, `DESIGN-STIL.md`).
 7. **Figuren:** alle Leute als Puppen, alle Gegner als neue Kartenmodelle.
 8. **Klang:** Umgebung aus echten Aufnahmen, Schritte passend zum Untergrund; Hintergrundklänge selbst vorgeschlagen (44d, `DESIGN-STIL.md`).
-9. **Geprüft:** Kollision 0 (nirgends hindurchlaufen), Sprungtest 0, Tippen trifft das gezeichnete Ding; Standbilder bei Tag und Nacht.
+9. **Geprüft:** Kollision 0 (nirgends hindurchlaufen), Sprünge am Film geprüft (siehe „Sprünge“ unten; Chef 23.12.), Tippen trifft das gezeichnete Ding; Standbilder bei Tag und Nacht.
 
 ## Selbst prüfen, bevor etwas gezeigt wird
 

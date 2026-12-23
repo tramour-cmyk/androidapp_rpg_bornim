@@ -51,9 +51,18 @@ func _lauf() -> void:
 	await process_frame
 
 	# 1. neun Plaetze, leere sichtbar
+	# Kassel (Chef 01.11., 11:30: „die Angelegt-Leiste … fixieren“, 22.12.: ja): die Leiste steht fest über der Rolle, nicht in inhalt
 	var leiste: HBoxContainer = null
+	var plaetze := LadenSchirm.ANGELEGT.filter(func(p): return Beute.platz_an(p)).size()   # Umhang ruht (Chef 14.12., 20:24): neun Plätze ohne die ausgeblendeten aus held.json
+	var fest = l.get("angelegt_")
+	pruefe(fest is VBoxContainer and not l.rolle.is_ancestor_of(fest), "Leiste Angelegt nicht fest außerhalb der Rolle")
+	if fest is VBoxContainer:
+		for c in fest.get_children():
+			if c is HBoxContainer and c.get_child_count() == plaetze: leiste = c
+		pruefe(texte(fest).contains("ANGELEGT"), "Kopfzeile Angelegt fehlt über der Rolle")
 	for c in l.inhalt.get_children():
-		if c is HBoxContainer and c.get_child_count() == LadenSchirm.ANGELEGT.filter(func(p): return Beute.platz_an(p)).size(): leiste = c   # Umhang ruht (Chef 14.12., 20:24): neun Plätze ohne die ausgeblendeten aus held.json
+		pruefe(not (c is HBoxContainer and c.get_child_count() == plaetze and c.get_child(0) is PanelContainer), "Leiste Angelegt rollt noch in inhalt mit")
+	pruefe(not texte(l.inhalt).contains("ANGELEGT"), "Kopfzeile Angelegt rollt noch in inhalt mit")
 	pruefe(leiste != null, "Leiste Angelegt mit allen sichtbaren Plaetzen fehlt")
 	if leiste:
 		var belegt := 0
@@ -104,6 +113,7 @@ func _lauf() -> void:
 	# 4. Menge mit Bild
 	l.seite = "kaufen"; l.baue()
 	await process_frame
+	pruefe(fest == null or (fest as Node).get_child_count() == 0, "Kaufen: Leiste Angelegt bleibt stehen")   # Kassel: nur beim Verkaufen
 	l.menge("potion", true, 2)
 	await process_frame
 	var m := offener_kasten(l)
