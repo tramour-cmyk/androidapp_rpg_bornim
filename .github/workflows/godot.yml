@@ -350,8 +350,49 @@ jobs:
           for f in $RUNNER_TEMP/klassen/schrank_*.glb; do [ -f "$f" ] || continue; n=$(basename $f .glb); cp $f $D/$n.bin; echo daten/$n.bin >> $D/kauf.txt; done
           # 475 (Chef 03.11., 07:45/07:47): die Leute des Dorfs auf dem Kaufkoerper in ihrer Kleidung (held_klassen.py LEUTE_KAUF), Gesicht
           # je Person waehlt Godot (heldfigur.gd person, leute.json kauf); scheitert eine Person, bleibt ihre alte Figur
-          LEUTE_KAUF=alle OUT=$RUNNER_TEMP/out ZIEL=$RUNNER_TEMP/leutekauf Q=~/cc0 timeout 2400 bl/bin/python -I tools/blender348/v3/held_klassen.py > leutekauf.log 2>&1 || { echo "LEUTE KAUF abgebrochen"; tail -40 leutekauf.log; python3 tools/godot/kauf_cache.py halb klassen "475 LEUTE KAUF abgebrochen"; }   # 1112: dann nicht ablegen
-          grep -E "^LEUTE|^KOPFTEIL|^KOPFSITZ|^KOPFFREI|^WANGE|^FEHLT|^KAUFKLEID OK|^OHNE" leutekauf.log | cut -c1-300 || true
+          # NPC_STUFE4=1 (Chef 23.12., 13:32): normierte Stufe-4-v2-NPCs aus $KAUF/anhang/stufe1/npc_stufe4_v2/ mit SHA256-Pruefung, sonst Rueckfall
+          if [ "${NPC_STUFE4:-1}" = "1" ] && [ -d "$KAUF/anhang/stufe1/npc_stufe4_v2" ]; then
+            npc_dir="$KAUF/anhang/stufe1/npc_stufe4_v2"
+            [ -f "$npc_dir/aldric.glb" ] || npc_dir="$npc_dir/npc_stufe4_v2"
+            mkdir -p $RUNNER_TEMP/leutekauf && rm -f $RUNNER_TEMP/leutekauf/held_L_*.glb $RUNNER_TEMP/leutekauf/leute-kauf.json
+            python3 - "$npc_dir" "$RUNNER_TEMP/leutekauf" << 'PY'
+          import hashlib, json, os, shutil, sys
+          src, dst = sys.argv[1:3]
+          soll = {
+              "aldric": "cb39e16f47c10da7dcb7e15427714156648bbcf8c9caf5a2ae1ce37725e50c68",
+              "borin": "e19c854f0f83037461382ed529839f2160ae1dd243af6ca15bf1af3adc4075e3",
+              "bram": "c07a02a36fd08535df8f621dd91a8f927b2485b5bc28ff404be4890a2a15131a",
+              "garrick": "eadc713ca60b60e00f15b8f43d6b9a036df91867480adfa707b50cb28116d1a5",
+              "gwenna": "cd79366ad320e47e850bc53d65255bdca81f7c803a6799f057513153d3494fc3",
+              "jorin": "cc84789de3c20087e5f6013d2bd2cbee993613a53b9675fb817f76735a34020a",
+              "liska": "ddd3c0a83556930f578d1383d84c545ebf64e51861e0a44883455a9bb4dd9e75",
+              "lyra": "f0a560893cb1099fa2dade2a450a537f521e7b6482215fa2aeaa2b1c9e2c1b24",
+              "morwen": "44968e7568f4dfcd27a65ae6396fbd774a2902ab64f52647dd69925ee0a75e4f",
+              "osric": "7c562b431be181e8c05d1901e7f91b2cca35bc7d26c65010ea57057c2e37b13b",
+              "pim": "4e4a89c5906d0f7fe9597210fdc14e627394ba22d2a9659f5cb496720f533649",
+              "rowena": "c6a2166076990c324ca0caf83f6c472e5372ed72d34dfeeaa78338577cdac727",
+              "thessa": "a0e9664947929428c30559d9d48d5e939e447010d9f32da66610b4917b63939f",
+          }
+          leute = json.load(open("tools/blender348/v3/leute.json", encoding="utf-8"))
+          tr = {}
+          for nid, exp in sorted(soll.items()):
+              p = os.path.join(src, f"{nid}.glb")
+              if not os.path.isfile(p):
+                  sys.exit(f"NPC_STUFE4 FEHLT: {p}")
+              got = hashlib.sha256(open(p, "rb").read()).hexdigest()
+              if got != exp:
+                  sys.exit(f"NPC_STUFE4 SHA256 MISMATCH {nid}: {got} != {exp}")
+              g = "W" if leute[nid].get("sex") == "w" else "M"
+              mo = f"L_{nid}_{g}"
+              shutil.copy2(p, os.path.join(dst, f"held_{mo}.glb"))
+              tr[mo] = {"kleid": f"leute:{nid}", "geschlecht": g, "fertig": True}
+          json.dump({"trachten": tr}, open(os.path.join(dst, "leute-kauf.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+          print("NPC_STUFE4 OK:", len(tr), "NPCs geladen (SHA256 geprueft)")
+          PY
+          else
+            LEUTE_KAUF=alle OUT=$RUNNER_TEMP/out ZIEL=$RUNNER_TEMP/leutekauf Q=~/cc0 timeout 2400 bl/bin/python -I tools/blender348/v3/held_klassen.py > leutekauf.log 2>&1 || { echo "LEUTE KAUF abgebrochen"; tail -40 leutekauf.log; python3 tools/godot/kauf_cache.py halb klassen "475 LEUTE KAUF abgebrochen"; }   # 1112: dann nicht ablegen
+            grep -E "^LEUTE|^KOPFTEIL|^KOPFSITZ|^KOPFFREI|^WANGE|^FEHLT|^KAUFKLEID OK|^OHNE" leutekauf.log | cut -c1-300 || true
+          fi
           if [ -f $RUNNER_TEMP/leutekauf/leute-kauf.json ]; then
             for f in $RUNNER_TEMP/leutekauf/held_L_*.glb; do [ -f "$f" ] || continue; n=$(basename $f .glb); cp $f $D/$n.bin; echo daten/$n.bin >> $D/kauf.txt; done
             cp $RUNNER_TEMP/leutekauf/leute-kauf.json $D/
