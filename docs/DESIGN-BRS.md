@@ -32,7 +32,7 @@ Wie das zusammenhängt: Kräutersammeln ist eine **Fertigkeit** (Sammeln). Sie g
 
 | Was | Wofür | Stufen | Wovon es abhängt | Abschnitt |
 | --- | --- | --- | --- | --- |
-| Ruf je NPC | Preise, Auskünfte, Lehrstunden, Quests | Fremder, Bekannter, Vertrauter, Freund (Vorschlag) | Quests und Taten für diesen NPC; sinkt bei wenigen Anlässen | 9 |
+| Ruf je NPC | Preise, Auskünfte, Lehrstunden, Quests | Fremd, Bekannt, Geschätzt, Vertraut (Chef 23.12. über Sokrates: „B, wie in den Daten“) | Quests und Taten für diesen NPC; sinkt bei wenigen Anlässen | 9 |
 | Monsterstufe und Gebietsband | wie stark Gegner sind | Monster eine Stufe; ein Gebiet etwa Kapitelgrenze − 5 bis + 2 | fest | 7 |
 | Schlossstufe | wie schwer eine Truhe aufgeht | eine Stufe je Truhe, passend zum Gebiet | fest; Knacken mit dem Ring, Dietriche in Güteklassen | 8 |
 
