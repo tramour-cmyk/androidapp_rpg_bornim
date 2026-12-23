@@ -40,6 +40,7 @@ var kopf: Label
 var leiste: HBoxContainer
 var inhalt: VBoxContainer
 var rolle: ScrollContainer
+var rest: Control   # unter dem Fuss die Luecke, die folge_inhalt frei laesst (nicht bei der Karte)
 var bisher := false               # Chronik: „Bisher geschehen“ statt Auftraege
 var bestiar := false              # 4.4.2 Chronik: Bestiarium (bestiarium.gd); Reiter, zugeklappte Gebiete, offene Figur
 var bestiar_reiter := "monster"
@@ -101,9 +102,26 @@ func _ready() -> void:
 	fuss_box.name = "Fuss"
 	fuss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spalte.add_child(fuss_box)
+	# Nacht 22.12. (Chef: „‚Zurück‘ direkt unter den Inhalt“; Leitfaden „Lage“, 557a B): der Fuss folgt dem Inhalt, fest unten nur,
+	# wenn der Reiter rollt
+	Spielstaende.folge_inhalt(spalte, rolle, inhalt)
+	rest = spalte.get_node("Rest")
 	baue()
 
 var _gebaut := ""   # der Reiter, den baue() zuletzt zeigte
+
+# Nacht 22.12. (Leitfaden „Aufbau“ 4: „eine, nicht doppelt unter der letzten Listenzeile“): seit „‹ ZURÜCK“ dem Inhalt folgt, stand eine
+# Linie am Ende der Liste direkt über der Linie vor dem Fuss; die am Ende der Liste (hinter Luecken) bleibt darum verborgen
+func linie_am_ende_weg() -> void:
+	var c: Node = inhalt
+	while c != null and c.get_child_count() > 0:
+		var letzte: Node = null
+		for k in c.get_children():
+			if k is Control and (k as Control).visible and not (k.get_class() == "Control" and k.get_child_count() == 0): letzte = k
+		if letzte is ColorRect and (letzte as ColorRect).color == Stil.RIM:
+			(letzte as ColorRect).visible = false
+			return
+		c = letzte if letzte is VBoxContainer else null
 
 func baue() -> void:
 	# 425 (Pruefer 01.11.: Bildrate und Standort oben abgeschnitten): ein anderer Reiter beginnt oben wie alt (je Tab ein eigener
@@ -121,6 +139,9 @@ func baue() -> void:
 	for c in inhalt.get_children():
 		inhalt.remove_child(c)
 		c.queue_free()
+	# die Karte nimmt wie bisher den ganzen Platz bis zum Fuss (sie schiebt und zoomt selbst); jeder andere Reiter: Fuss am Inhalt
+	rolle.size_flags_vertical = Control.SIZE_EXPAND_FILL if reiter == "karte" else Control.SIZE_FILL
+	rest.visible = reiter != "karte"
 	match reiter:
 		"held": held()
 		"fertigkeiten": fertigkeiten_reiter()
@@ -130,6 +151,7 @@ func baue() -> void:
 		"karte": inhalt.add_child(Kartenreiter.new(z, ort, rolle.size.y, func(): reiter = "chronik"; baue()))
 		"test": Testmodus.reiter(self)
 		_: system()
+	linie_am_ende_weg()
 	fuss_neu()
 	# die Karte schiebt und zoomt selbst, der Kasten rollt dann nicht
 	rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if reiter == "karte" else ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -228,7 +250,7 @@ func held() -> void:
 	if hw.waffe() != null: zeile(Beute.name(hw.waffe()), 14, Stil.DIM)
 	luecke(10)
 	zustaende_kurz()
-	zeile("Tippe auf einen Grundwert, um zu sehen, was er bringt." if de else "Tap an attribute to see what it does.", 12, Stil.DIM)
+	zeile("Tippe auf einen Grundwert, um zu sehen, was er bringt." if de else "Tap an attribute to see what it does.", Stil.KLEIN_SP, Stil.DIM)
 	for g in BrsHeld.grundwerte():
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 0)
@@ -364,7 +386,7 @@ func fertigkeiten_kurz() -> void:
 	zeile(wort("fertigkeiten").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))   # MenuHead
 	var namen := _nach_wert(f)
 	for n in namen.slice(0, 3): fertigkeit_zeile(String(n), int(f[n]))
-	inhalt.add_child(Spielstaende.knopf("neben", wort("fertigkeiten").to_upper() + " ›", func(): tippe_reiter("fertigkeiten")))   # 549a: Wort statt Kasten
+	inhalt.add_child(Spielstaende.knopf("neben", wort("fertigkeiten"), func(): tippe_reiter("fertigkeiten")))   # 549a: Wort statt Kasten
 	luecke(10)
 
 ## Reiter „Fertigkeiten“: je Gruppe (Reihenfolge der Datei) erst die geuebten nach Wert, dann die uebrigen matt
@@ -516,11 +538,11 @@ func tasche() -> void:
 		fn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		fr.add_child(fn)
 		var be: Dictionary = Sprache.texte.get("benutzen", {})
-		var kn := Stil.knopf(Sprache.t(be.get("sparkOut", {"de": "Löschen", "en": "Put out"})), func():
+		# Leitfaden „Knöpfe“ (Nacharbeit 23.12.): ohne Rahmen; Löschen zerstört, also Gefahr mit „×“, rechtsbündig in der Zeile
+		var kn := Spielstaende.knopf("gefahr", Sprache.t(be.get("sparkOut", {"de": "Löschen", "en": "Put out"})), func():
 			z.funke = false
 			meldung(Sprache.t(be.get("sparkGone", {"de": "Der Funke verglimmt. Weg ist weg.", "en": "The spark fades. Gone is gone."})))
 			baue())
-		kn.custom_minimum_size = Vector2(110, 36) * DP
 		kn.size_flags_horizontal = Control.SIZE_SHRINK_END
 		fr.add_child(kn)
 		inhalt.add_child(fr)
@@ -533,6 +555,18 @@ func tasche() -> void:
 		for k in LadenSchirm.kurz(String(id), hw): spalte.add_child(Stil.txt(String(k), 13))   # 1663: Wirkung wie im Laden
 		spalte.add_child(Stil.txt(Menue.last_je(String(id)), 13, Stil.DIM))   # Viktor (Chef 11.12., 06:39): Gewicht je Gegenstand
 		if info != "": spalte.add_child(Stil.txt(info, 13, Stil.DIM))
+		# Leitfaden „Antippbar“: rechts das goldene „›“ (Nacht 22.12., Chef), mittig zur Anzahl „×3“ wie bei „AUSWÄHLEN ›“
+		var anzahl: Control = p.get_child(p.get_child_count() - 1)
+		var rechts := HBoxContainer.new()
+		rechts.add_theme_constant_override("separation", p.get_theme_constant("separation"))
+		rechts.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		rechts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.remove_child(anzahl)
+		rechts.add_child(anzahl)
+		var pf := Spielstaende.pfeil(Stil.GOLD, false)
+		pf.name = "Pfeil"
+		rechts.add_child(pf)
+		p.add_child(rechts)
 		inhalt.add_child(p)
 		var sl := "" if Menue.questding(String(id)) else "d:" + String(id)
 		mit_wahl(p, sl, "quest")
@@ -590,7 +624,7 @@ func ausruestungszeile(g: Dictionary) -> HBoxContainer:
 	if unten == "": unten = Testmodus.gross_anfang(Sprache.t(BrsHeld.daten()["seltenheiten"][String(g["rarity"])].get("name", g["rarity"])))   # Ring, Amulett ohne Kennwert: alt leer
 	if zweihaendig(g) and not unten.containsn("zweih") and not Beute.name(g).containsn("zweih"): unten += " · " + ("zweihändig" if de else "two-handed")
 	if not ok: unten += " · " + ("nicht tragbar" if de else "can't wear")
-	s.add_child(Stil.txt(unten, 12, Stil.DIM if ok else AKZENT))
+	s.add_child(Stil.txt(unten, Stil.KLEIN_SP, Stil.DIM if ok else AKZENT))
 	r.add_child(s)
 	var angelegt := false
 	for pl in PLATZ_REIHE:
@@ -1793,6 +1827,7 @@ func ausruestung() -> void:
 			puppe.add_child(t)
 	inhalt.add_child(puppe)
 	luecke(10)
+	inhalt.add_child(Spielstaende.linie())   # Leitfaden „Grund und Rahmen“: Zwischenüberschrift durch schlichte Linie getrennt (Nacht 22.12., Chef)
 	zeile(("Kampfwerte" if de else "Combat stats").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))
 	# 870.4 ([870.14.kw.…]): Leben, Mana, Ausdauer, Schutzwert, Schaden als Zahl, Kritisch in Prozent; Magiefund bleibt (13 offen)
 	var i := 0 if de else 1
@@ -2218,14 +2253,9 @@ func _exit_tree() -> void:
 # DeviceBox: „Gerät zeigen …“ klappt die Geraeteangaben mit den Messwerten auf, „Kopieren“ legt sie in die Ablage
 func geraet_box() -> void:
 	var de := Sprache.aktiv() == "de"
-	var reihe_ := HBoxContainer.new()
-	reihe_.add_theme_constant_override("separation", int(6 * DP))
-	reihe_.add_child(Stil.knopf(("Gerät schließen" if de else "Hide device info") if geraet_auf else ("Gerät zeigen …" if de else "Show device…"), func(): geraet_auf = not geraet_auf; baue()))
-	if geraet_auf:
-		var b := Stil.knopf("Kopieren" if de else "Copy", func(): DisplayServer.clipboard_set(geraeteangaben()); meldung("Geräteangaben kopiert." if de else "Device details copied."))
-		b.size_flags_stretch_ratio = 0.5
-		reihe_.add_child(b)
-	inhalt.add_child(reihe_)
+	# Nacht 22.12. (Chef: „Rahmen an … den Test-Knöpfen weg“): wie die übrigen Knöpfe des Testmenüs, ohne Rahmen
+	inhalt.add_child(Testmodus.test_knopf(("Gerät schließen" if de else "Hide device info") if geraet_auf else ("Gerät zeigen …" if de else "Show device…"), func(): geraet_auf = not geraet_auf; baue()))
+	if geraet_auf: inhalt.add_child(Testmodus.test_knopf("Kopieren" if de else "Copy", func(): DisplayServer.clipboard_set(geraeteangaben()); meldung("Geräteangaben kopiert." if de else "Device details copied.")))
 	if geraet_auf: zeile(geraeteangaben(), 14, Stil.TEXT)   # 624: lesbar (vorher 11 sp)
 
 var geraet_auf := false

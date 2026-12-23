@@ -4,6 +4,7 @@ extends SceneTree
 # jede Zeile mit Bild, Name, Zeile darunter (Art, Platz, Kennwert), „zweihändig“, „nicht tragbar“ und der Grund im Wechselschirm,
 # ▲/▼ nur an Tragbarem; Reihenfolge Seltenheit, dann Platz wie alt; der Funke mit „Löschen“, danach aus.
 # Aufruf: im Ordner godot mit -s res://tests/tasche_521.gd -> „TASCHE521 n Fehler“
+const KH := preload("res://tests/knopf_hilfe.gd")
 
 func _initialize() -> void: _lauf.call_deferred()
 
@@ -54,12 +55,11 @@ func _lauf() -> void:
 	var namen := r.map(func(h): return texte(h)[0])
 	pruefe(namen[0] == Beute.name(kappe), "ungewöhnliche Kappe (Kopf) zuerst: %s" % [namen])
 	# Funke
-	var loesch: Button = null
-	for b in m.find_children("*", "Button", true, false):
-		if String(b.text) == "LÖSCHEN" or String(b.text) == "PUT OUT": loesch = b
-	pruefe(loesch != null, "Funke mit Knopf Löschen")
+	var loesch := KH.finde(m, "LÖSCHEN")   # Nacharbeit 23.12.: Knopf ohne Rahmen, als Gefahr
+	if loesch == null: loesch = KH.finde(m, "PUT OUT")
+	pruefe(loesch != null and loesch.get_meta("knopf", "") == "gefahr", "Funke mit Knopf Löschen (Gefahr)")
 	if loesch:
-		loesch.pressed.emit()
+		KH.tippe(loesch)
 		await process_frame
 		pruefe(not z.funke, "nach Löschen ist der Funke aus")
 	# Wechselschirm: Haupthand zeigt beide Waffen als Zeilen; Kopf: 870.4 die Kappe darf jeder tragen
