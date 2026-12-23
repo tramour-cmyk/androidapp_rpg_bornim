@@ -42,6 +42,8 @@ daten/*
 !daten/ansagen.json
 # Samuel 14.12.: Trinkbewegung der Tränke (feuerhaende.gd, held.gd, figur.gd), Zahlen
 !daten/trinken.json
+# Mainz 23.12.: Sammeln über den Aktionsknopf, Bewegung je Art und „Hand am Ding“ (held.gd sammle, spiel.gd sammle), Zahlen
+!daten/sammeln.json
 !daten/waldstreu.bild
 !daten/streu_rausch.bild
 !daten/karte-*.bild

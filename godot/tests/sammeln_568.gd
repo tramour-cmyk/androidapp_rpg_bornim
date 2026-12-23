@@ -1,0 +1,85 @@
+extends SceneTree
+# Mainz 23.12. (Plan 3.4, 568 A; Chef 10.12.: „nicht einfach durch Rüberrennen Sachen eingesammelt … ein aktiver Akt“; 23.12.:
+# „ein Icon pushen, nämlich dann das Sammeln-Icon“, Zeichen B der Korb): Heilkraut im Flüsterwald. Drüberlaufen sammelt nichts;
+# auf dem Kraut und davor zeigt der Aktionsknopf GATHER; Antippen sammelt genau einmal (+1 bis 3), danach ist das Kraut weg und
+# der Knopf zeigt nicht mehr Sammeln. Ohne Kaufmodelle (keine Bewegung) wird sofort gutgeschrieben, mit Modellen nach „Hand am Ding“.
+# Aufruf: im Ordner godot mit -s res://tests/sammeln_568.gd; maßgeblich ist die Zeile SAMMELN568.
+
+var fehler := 0
+
+func pruefe(was: String, ist, soll) -> void:
+	var ok: bool = ist == soll
+	print(("gut   " if ok else "FEHLER ") + was + ("" if ok else ": %s statt %s" % [ist, soll]))
+	if not ok: fehler += 1
+
+func _initialize() -> void:
+	_lauf.call_deferred()
+
+# eine Kachel mit Kraut, frei, mit freiem Feld darunter ohne Kraut, fern von Garrick
+func kraut_mit_feld(spiel, ohne: Array) -> Vector2i:
+	var k: Karte = spiel.karte
+	for y in k.hoehe:
+		for x in k.breite:
+			var t := Vector2i(x, y)
+			if t in ohne or not spiel.kraut_da(t) or not k.begehbar(t): continue
+			var u := t + Vector2i(0, 1)
+			if not k.begehbar(u) or spiel.kraut_da(u) or not k.ausgang(u).is_empty() or t.distance_to(Vector2i(10, 9)) < 4: continue
+			return t
+	return Vector2i(-1, -1)
+
+func warte_auf_kraeuter(spiel, vor: int) -> void:
+	for i in 600:   # mit Modellen läuft erst die Bewegung bis „Hand am Ding“
+		if spiel.zustand.anzahl("herbs") != vor: return
+		await process_frame
+
+func _lauf() -> void:
+	var spiel = load("res://spiel.tscn").instantiate()
+	root.add_child(spiel)
+	for i in 5: await process_frame
+	spiel.betrete("forest", Vector2i(1, 1), "DOWN")
+	for i in 3: await process_frame
+	if spiel.herde != null:   # wie auftraege_542: kein Tier neben dem Helden
+		spiel.herde.aus = true
+		for s in spiel.herde.liste: s.queue_free()
+		spiel.herde.liste.clear()
+	var z: Zustand = spiel.zustand
+	var k := kraut_mit_feld(spiel, [])
+	pruefe("Kraut mit freiem Feld davor", k.x >= 0, true)
+	if k.x < 0:
+		_ende(); return
+	# 1. Drüberlaufen sammelt nichts
+	var vor := z.anzahl("herbs")
+	spiel.held.setze(k, "UP")
+	for i in 3: await process_frame
+	pruefe("über das Kraut gelaufen: nichts gesammelt", [z.anzahl("herbs"), spiel.kraut_da(k)], [vor, true])
+	# 2. der Knopf zeigt Sammeln
+	pruefe("auf dem Kraut: Knopf Sammeln", [spiel.angebot(k)[0], spiel.ui.angebot], ["GATHER", "GATHER"])
+	# 3. Antippen sammelt genau einmal
+	spiel._aktion()
+	await warte_auf_kraeuter(spiel, vor)
+	for i in 3: await process_frame
+	var n: int = z.anzahl("herbs") - vor
+	pruefe("Antippen sammelt +1 bis 3, Kraut weg", [n >= 1 and n <= 3, spiel.kraut_da(k), spiel.gebiet.kraeuter.has(k)], [true, false, false])
+	pruefe("danach kein Sammeln mehr", [spiel.angebot(k)[0] == "GATHER", spiel.ui.angebot == "GATHER"], [false, false])
+	var nach := z.anzahl("herbs")
+	spiel._aktion()
+	for i in 30: await process_frame
+	pruefe("zweites Antippen: nichts mehr", z.anzahl("herbs"), nach)
+	# 4. vor dem Kraut stehen, Blick zum Kraut: Knopf Sammeln, Antippen sammelt
+	var k2 := kraut_mit_feld(spiel, [k])
+	pruefe("zweites Kraut mit freiem Feld davor", k2.x >= 0, true)
+	if k2.x >= 0:
+		var feld := k2 + Vector2i(0, 1)
+		spiel.held.setze(feld, "UP")
+		spiel.held.rotation.y = PI
+		for i in 3: await process_frame
+		pruefe("vor dem Kraut: Knopf Sammeln", spiel.angebot(feld)[0], "GATHER")
+		vor = z.anzahl("herbs")
+		spiel._aktion()
+		await warte_auf_kraeuter(spiel, vor)
+		pruefe("vor dem Kraut: Antippen sammelt", [z.anzahl("herbs") > vor, spiel.kraut_da(k2)], [true, false])
+	_ende()
+
+func _ende() -> void:
+	print("SAMMELN568 %d Fehler" % fehler)
+	quit(1 if fehler else 0)

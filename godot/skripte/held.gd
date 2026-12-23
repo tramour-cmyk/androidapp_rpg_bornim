@@ -85,7 +85,7 @@ func neu_figur(w: Dictionary) -> void:
 	if modell:
 		remove_child(modell)
 		modell.queue_free()
-	modell = null; anim = null; atem = null; fackel = null; flamme = null; last_beuge = null; feuerhaende = null; trinken_bis = -1.0
+	modell = null; anim = null; atem = null; fackel = null; flamme = null; last_beuge = null; feuerhaende = null; trinken_bis = -1.0; sammeln_bis = -1.0
 	mats.clear()
 	waffengang = ""; gang_w = 0.0; renn_w = 0.0
 	wahl = w
@@ -174,6 +174,28 @@ func _trinkt(moving: bool) -> bool:
 		if feuerhaende: feuerhaende.pose = ""; feuerhaende.guertel = null
 		if trage_weg and is_instance_valid(trage_weg): trage_weg.active = true
 		trage_weg = null
+		ruhe = "Stehen"; ruhe_bis = -1.0
+		return false
+	return true
+
+# Mainz 23.12. (Chef: Sammeln „ist ein aktiver Ack … Nicht einfach doch rüberrödeln“): der Held sammelt mit einer Bewegung
+# (daten/sammeln.json je Art, spiel.gd sammle); gibt die Dauer, 0 ohne die Bewegung. Wer losgeht, bricht ab (wie trinke)
+var sammeln_bis := -1.0
+
+func sammle(bewegung: String, ueberblendung: float) -> float:
+	if anim == null or not anim.has_animation(bewegung): return 0.0
+	halt(); richtung = Vector3.ZERO
+	anim.play(bewegung, ueberblendung)
+	sammeln_bis = zeit + anim.get_animation(bewegung).length
+	return anim.get_animation(bewegung).length
+
+## true, solange er sammelt (die Bewegung bleibt); losgehen bricht ab
+func sammelt() -> bool: return sammeln_bis >= 0.0
+
+func _sammelt(moving: bool) -> bool:
+	if sammeln_bis < 0.0: return false
+	if moving or zeit >= sammeln_bis:
+		sammeln_bis = -1.0
 		ruhe = "Stehen"; ruhe_bis = -1.0
 		return false
 	return true
@@ -489,7 +511,7 @@ func _process(dt: float) -> void:
 				break
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), minf(1.0, dt * 12.0))
 	if moving and kopf_dreher and kopf_dreher.ziel != Vector3.INF: _kopf_zu(NAN)     # 2199-Ü10: im Gehen wieder geradeaus
-	if anim and not _trinkt(moving) and not _wende_bild(dt, moving):
+	if anim and not _trinkt(moving) and not _sammelt(moving) and not _wende_bild(dt, moving):
 		# Runde 4 (5): gegen Schlagbaum oder Wand (Text offen) stand der Held in Gehhaltung: nur gehen, wenn er vorankommt
 		if moving and (position - vorher).length() < tempo * dt * 0.2: moving = false
 		if not moving: tempo_jetzt = 0.0

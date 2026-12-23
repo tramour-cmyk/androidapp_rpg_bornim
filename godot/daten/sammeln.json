@@ -1,0 +1,7 @@
+{
+	"_": "Mainz 23.12. (Plan 3.4, 568 A; Chef 23.12.: Sammeln als aktiver Akt über den Aktionsknopf, Zeichen B der Korb, GATHER): je Art des Sammelbaren die Bewegung des Helden (held.gd sammle) und wann die Hand am Ding ist (hand_s, Messung Gemini 23.12., C:/Bornim/probe_umhang/sammeln_bewegung/messung.json); erst dann wird gutgeschrieben (spiel.gd sammle). Losgehen bricht ab, dann nichts. ueberblendung_s: in die Bewegung. kraut: vorläufig Aufheben (UAL1 PickUp_Kneeling, Hand am Ding 0,90 bis 0,93 s), bis Farm_Harvest im Bau ist und der Chef entschieden hat (Sokrates 23.12.); der Wechsel ist diese Zeile.",
+	"ueberblendung_s": 0.2,
+	"arten": {
+		"kraut": {"bewegung": "Aufheben", "hand_s": 0.9, "vorlaeufig": true}
+	}
+}
