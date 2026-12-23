@@ -93,7 +93,75 @@ func _lauf() -> void:
 		pruefe("Held ohne jede Bewegung der Liste: trotzdem gesammelt", z.anzahl("herbs") > nach, true)
 	else:
 		print("Bewegungen des Helden: Pfluecken %s, Aufheben %s" % [spiel.held.hat_bewegung("Pfluecken"), spiel.held.hat_bewegung("Aufheben")])
+	# 6. Sokrates 23.12.: gutgeschrieben erst bei „Hand am Ding“, Losgehen vorher bricht ab. Ohne Kaufmodelle bekommt der Held hier
+	# (nur im Test) leere Ersatzbewegungen mit den Namen aus sammeln.json; mit Kaufmodellen gelten die echten
+	var h = spiel.held
+	if h.anim == null: ersatz(h, liste)
+	var kr: Array = []
+	for i in 3:
+		kr.append(kraut_mit_feld(spiel, [k, k2] + kr))
+	pruefe("drei Kräuter für den Abbruch", kr.all(func(t): return t.x >= 0), true)
+	if kr.all(func(t): return t.x >= 0):
+		# (1) stehen bleiben: nicht vor, aber bei „Hand am Ding“
+		vor = z.anzahl("herbs")
+		var hand := await tippe_bei(spiel, kr[0], liste)
+		await create_timer(hand * 0.5).timeout
+		pruefe("(1) vor „Hand am Ding“ noch nichts", [z.anzahl("herbs"), spiel.kraut_da(kr[0]), h.sammelt()], [vor, true, true])
+		await create_timer(hand * 0.5 + 0.15).timeout
+		pruefe("(1) bei „Hand am Ding“ in der Tasche", [z.anzahl("herbs") > vor, spiel.kraut_da(kr[0])], [true, false])
+		await create_timer(ERSATZ_S).timeout
+		# (2) losgehen vor „Hand am Ding“: nichts, Kraut bleibt, danach erneut sammelbar
+		vor = z.anzahl("herbs")
+		hand = await tippe_bei(spiel, kr[1], liste)
+		await create_timer(hand * 0.4).timeout
+		await losgehen(h)
+		await create_timer(hand + 0.2).timeout
+		pruefe("(2) losgegangen: nichts in der Tasche, Kraut liegt", [z.anzahl("herbs"), spiel.kraut_da(kr[1]), h.sammelt()], [vor, true, false])
+		hand = await tippe_bei(spiel, kr[1], liste)
+		await create_timer(hand + 0.15).timeout
+		pruefe("(2) danach erneut gesammelt", [z.anzahl("herbs") > vor, spiel.kraut_da(kr[1])], [true, false])
+		await create_timer(ERSATZ_S).timeout
+		# (3) losgehen nach „Hand am Ding“: bleibt gutgeschrieben
+		vor = z.anzahl("herbs")
+		hand = await tippe_bei(spiel, kr[2], liste)
+		await create_timer(hand + 0.15).timeout
+		var drin: int = z.anzahl("herbs")
+		await losgehen(h)
+		await create_timer(0.5).timeout
+		pruefe("(3) nach „Hand am Ding“ losgegangen: bleibt gutgeschrieben", [drin > vor, z.anzahl("herbs"), spiel.kraut_da(kr[2])], [true, drin, false])
 	_ende()
+
+const ERSATZ_S := 2.0   # Länge der Ersatzbewegungen (länger als jede „Hand am Ding“ in sammeln.json)
+
+# nur im Test: ein AnimationPlayer mit leeren Bewegungen (Stehen, Gehen, Rennen und die Sammelbewegungen), wie held.gd sie abfragt
+func ersatz(h, liste: Array) -> void:
+	var ap := AnimationPlayer.new()
+	var lib := AnimationLibrary.new()
+	for n in ["Stehen", "Gehen", "Rennen"] + liste.map(func(b): return String(b["name"])):
+		var a := Animation.new()
+		a.length = ERSATZ_S
+		lib.add_animation(n, a)
+	ap.add_animation_library("", lib)
+	h.add_child(ap)
+	h.anim = ap
+	ap.play("Stehen")
+	print("Ersatzbewegungen: %s" % [lib.get_animation_list()])
+
+# vor das Kraut stellen, Blick zum Kraut, antippen; gibt „Hand am Ding“ der gewählten Bewegung
+func tippe_bei(spiel, t: Vector2i, liste: Array) -> float:
+	spiel.held.setze(t + Vector2i(0, 1), "UP")
+	spiel.held.rotation.y = PI
+	for i in 3: await process_frame
+	var b: Dictionary = spiel.sammel_wahl(liste, spiel.held.hat_bewegung, spiel.sammel_zug)
+	spiel._aktion()
+	await process_frame
+	print("getippt bei %s: %s, Hand am Ding %.3f s, Bewegung %s" % [t, b.get("name", ""), float(b.get("hand_s", 0.0)), spiel.held.anim.current_animation])
+	return float(b.get("hand_s", 0.0))
+
+func losgehen(h) -> void:
+	h.richtung = Vector3(0, 0, 1)   # vom Kraut weg
+	for i in 6: await process_frame
+	h.richtung = Vector3.ZERO
 
 func _ende() -> void:
 	print("SAMMELN568 %d Fehler" % fehler)
