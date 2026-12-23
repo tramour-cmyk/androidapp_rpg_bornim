@@ -25,8 +25,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	var sk := get_skeleton()
 	if sk == null:
 		return
-	now = move_toward(now, clampf(want, -MAX_DEG, MAX_DEG), 120.0 * maxf(delta, 1.0 / 60.0))
-	fest_g = move_toward(fest_g, 1.0 if fest else 0.0, fest_je_s * maxf(delta, 1.0 / 60.0))
+	if delta > 0.0:
+		now = move_toward(now, clampf(want, -MAX_DEG, MAX_DEG), 120.0 * delta)
+		fest_g = move_toward(fest_g, 1.0 if fest else 0.0, fest_je_s * delta)
 	# Hochachse der Welt im Raum des Skeletts (das Modell kann gedreht und skaliert sein)
 	var up: Vector3 = (sk.global_basis.inverse() * Vector3.UP).normalized()
 	var dreh := now
@@ -43,7 +44,8 @@ func _process_modification_with_delta(delta: float) -> void:
 				dreh -= rad_to_deg(v.signed_angle_to(dv.normalized(), up)) * fest_g
 	dreh = clampf(dreh, -MAX_DEG, MAX_DEG)
 	turned = dreh
-	tief_jetzt = move_toward(tief_jetzt, tief_grad * fest_g, TIEF_GRAD_JE_S * maxf(delta, 1.0 / 60.0))
+	if delta > 0.0:
+		tief_jetzt = move_toward(tief_jetzt, tief_grad * fest_g, TIEF_GRAD_JE_S * delta)
 	var tief := tief_jetzt
 	if absf(dreh) < 0.1 and absf(tief) < 0.1:
 		return
