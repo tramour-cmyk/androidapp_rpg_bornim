@@ -163,7 +163,7 @@ EN: A clapper. From a bell that was rung… Yes. That'll do.
 DE: In Borins Schmiede brennt die Esse. Der Zwerg steht davor und sagt lange nichts.
 EN: The forge in Borin's smithy is burning. The dwarf stands before it and says nothing for a long while.
 
-`[41.borin.schmiede.wieder]` (Borin, zwischen den Schritten, je Schritt; drei Wortlaute im Wechsel) — Neu
+`[41.borin.schmiede.wieder.2]` (Borin, zwischen den Schritten, je Schritt; drei Wortlaute im Wechsel) — Neu
 DE: Schwarzes Eisen. Nicht verrostetes. Siehst du den Unterschied? Nein. Bring einfach.
 EN: Black iron. Not rusted. Do you see the difference? No. Just bring it.
 DE: Ein Schmied ohne Esse ist ein Zwerg mit Hammer. Und davon gibt's genug.
@@ -273,8 +273,8 @@ EN: Good. Now you know where it sleeps. Whether it dies is up to you. There's ro
 ### Scharfschütze (Garrick; unterwegs)
 
 `[41.weihe.schuetze.auftrag]` (Garrick, beim ersten Betreten des Graumoors bei Nacht, wenn die Grenze steht) — Neu
-DE: Siehst du die Lichter? Eins davon. Ein Schuss, vom Steg aus, bevor es dich ruft. Danach schießt du nie wieder auf etwas, das du nicht kennst.
-EN: See the lights? One of them. One shot, from the walkway, before it calls you. After that you never again shoot at something you don't know.
+DE: Siehst du die Lichter? Eins davon. Ein Schuss, vom Steg aus, bevor es dich ruft. Nicht zwei. Wer zweimal schießt, hat beim ersten Mal nicht hingesehen.
+EN: See the lights? One of them. One shot, from the walkway, before it calls you. Not two. Whoever shoots twice didn't look the first time.
 
 `[41.weihe.schuetze.fertig]` (Garrick, nach dem Treffer) — Neu
 DE: Eins. Mehr braucht's nicht. Wer zuerst sieht, schießt zuerst. Willkommen, Eingeweihter.

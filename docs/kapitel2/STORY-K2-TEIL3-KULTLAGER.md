@@ -119,7 +119,7 @@ EN: Two torches walk the palisade, slowly, each on its own round. Snoring comes 
 
 `[41.fenn.nacht]` (Held spricht die Wache am Steg an, das ist Fenn; nur mit Merles Worten wählbar, sonst wie `[41.fenn.alarm]`) — Neu
 DE: Wer … Leise! Bist du verrückt? Wenn Rask aufwacht, hängen wir beide.
-EN: Who … Quiet! Are you mad? If Rask wakes up, we both hang.
+EN: Who… Quiet! Are you mad? If Rask wakes up, we both hang.
 
 Danach Held: Merle lässt dir etwas ausrichten. → `[41.fenn.worte]`, `[41.fenn.2]`, `[41.fenn.3]`, dann:
 

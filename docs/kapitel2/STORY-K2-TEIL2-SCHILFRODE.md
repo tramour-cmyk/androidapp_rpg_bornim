@@ -145,7 +145,7 @@ EN: Jorrit's friend. I'll ferry you across, by day. I don't go out at night; the
 DE: Der Kahn liegt angekettet. Ansel fährt nur bei Tag.
 EN: The boat lies chained. Ansel only goes out by day.
 
-`[41.ansel.ueber]` (beim Übersetzen mit Jorrits Fürsprache; drei Wortlaute im Wechsel) — Neu
+`[41.ansel.ueber]` (beim Übersetzen mit Jorrits Fürsprache; drei Wortlaute im Wechsel; der dritte nur, solange das Kultlager nicht befreit ist) — Neu
 DE: Bleib auf den Bohlen da drüben. Was vom Steg fällt, holt keiner wieder.
 EN: Stay on the planks over there. Whatever falls off the walkway, no one fetches back.
 DE: Hände aus dem Wasser. Frag nicht, warum.
