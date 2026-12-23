@@ -707,7 +707,7 @@ static func probekampf(m: Menue, t: Callable, zk: Callable, reihe: Callable, fs:
 			zk.call(t.call("Andere Hand", "Other hand"), neben_name, t.call("Andere Hand: wie die Herkunft, leer, Schild, Rundschild, Dolch. Bei zweihändiger Waffe bleibt sie leer.",
 				"Other hand: by origin, empty, shield, round shield, dagger. Stays empty with a two-handed weapon."), func(): probe_neben = String(weiter(["*"] + NEBENHAND, probe_neben)), "SHIELD"),
 			zk.call(t.call("Tasche", "Bag"), String(taschen[probe_tasche]), t.call("Was der Testheld im Kampf trinken oder werfen kann: 2 Heiltränke, nichts, oder Tränke und Brandflaschen.",
-				"What the test hero can drink or throw: 2 healing potions, nothing, or potions and fire flasks."), func(): probe_tasche = String(weiter(taschen.keys(), probe_tasche)), "SUPPLY"),
+				"What the test hero can drink or throw: 2 healing potions, nothing, or potions and firebottles."), func(): probe_tasche = String(weiter(taschen.keys(), probe_tasche)), "SUPPLY"),
 			zk.call(t.call("Tageszeit", "Time of day"), String(zeiten[probe_zeit]), t.call("Licht im Kampfort: nach der Spieluhr, Tag, Abend oder Nacht.", "Light at the battle place: by the game clock, day, evening or night."),
 				func(): probe_zeit = String(weiter(PROBE_ZEITEN, probe_zeit)), "CLOCK")])
 		if probe_waffen_auf:

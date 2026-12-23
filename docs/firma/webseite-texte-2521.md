@@ -16,7 +16,7 @@ Homer, 24.10., 22:05. Gestaltung gebilligt 24.10., 22:03 (Vorgangsarchiv); Vorla
 | Fuß | © 2026 · Impressum · Datenschutz | © 2026 · Legal notice · Privacy policy |
 | Bildbeschreibung (alt) | Szene aus Chroniken von Bornim | Scene from Chronicles of Bornim |
 
-- „Impressum“ heißt auf der englischen Seite „Legal notice“, verlinkt aber auf dieselbe Pflichtseite (deutsches Recht).
+- „Impressum“ heißt auf der englischen Seite „Legal notice“ und führt auf die englische Fassung `en/legal.html`; die deutsche ist maßgeblich (Fund des Chefs 23.12.).
 - Ändert sich der Spieltext im Spiel, hier mitziehen.
 
 ## Abschnitt „Tester gesucht“ (366)

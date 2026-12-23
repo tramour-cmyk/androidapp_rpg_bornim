@@ -454,7 +454,9 @@ func schritt(dt: float) -> void:
 			for tx in breite:
 				var nt := nebel(tx, ty)
 				_nb[ty * breite + tx] = nt
-				kw[ty * breite + tx] = 1.0 if nt == 0 else gesehen_wert
+				# Chef 22.12. (über Sokrates, Nachtauftrag 2): im Dorf nie Gesehenes nur abdunkeln wie gesehen, nicht schwarz; Wald und
+				# Höhle bleiben schwarz (Deutung nach Variante B, Halle)
+				kw[ty * breite + tx] = gesehen_wert if nt != 0 or dorf else 1.0
 		_nb_an = true   # bis dinge_zeigen: sichtbar und erkundet bleiben, nebel() liest das Feld
 		var sw := breite * SUB
 		# nur um den Helden aendert sich etwas (Sicht bis reich, die weiche Kante eine Kachel weiter); beim Betreten alles
