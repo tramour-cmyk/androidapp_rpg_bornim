@@ -96,7 +96,7 @@ In der versunkenen Stadt will der Aschenpriester den Siegelstein mit ihren Seele
 Die Rabenschanze ist Wahl, keine Pflicht; jeder Hinweis steht an zwei Stellen, damit jede Reihenfolge trägt. Aschfurt erreicht man nur vom Kultlager aus.
 
 1. **Südstraße:** umgestürzte Wagen, Fuhrmann Jorrit will Wagen und Ladung zurück. Er kämpft nicht und wartet vor der Rabenschanze.
-2. **Rabenschanze:** verfallene Zollburg; ein Oger hält das Tor, ein Mauerbruch führt vorbei. Boss Hauptmann Vesk mit Silber aus Aschfurt und einer Liste: „Ring fehlt“.
+2. **Rabenschanze:** verfallene Zollburg; ein Oger hält das Tor, ein Mauerbruch führt vorbei. Boss Hauptmann Vesk mit Silber aus Aschfurt und einer Liste: „Ehering fehlt“.
 3. **Schilfrode:** Fährdorf am Moorrand, Rastort. Ohne Jorrits Fürsprache verschlossen, mit ihr offen; der Weg ins Moor bleibt immer frei.
 4. **Das Graumoor:** Nebel, Stege, Irrlichter; frei ein Eulenbär im Bruchwald. Im Kultlager zwei Wege hinein: Kampf am Tor oder Merles Worte an ihren Sohn Fenn, der dort Wache steht. Tobin, Gwennas Mann, lebt und zeigt den versunkenen Damm.
 5. **Aschfurt:** versunkene Stadt, Katakomben (frei: Gelatinewürfel), Kapelle des Morgenlichts. Kapitelboss: der Aschenpriester mit einem Gruft-Unhold, der einst ein Mann aus Schilfrode war.

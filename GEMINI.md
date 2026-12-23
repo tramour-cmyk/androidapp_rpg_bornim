@@ -23,3 +23,10 @@ Für alle Spiel-, Git- und Qualitätsregeln gilt verbindlich die Datei `CLAUDE.m
   4. *Signatur & Tusche:* `tusche_licht.gdshader` auf abgesetztem Grund klar sichtbar (Lichtseite dünn, Schattenseite kräftig), alles matt außer Gold/Feuer/Magie.
   5. *Bildausschnitt & Vergleich:* nichts abgeschnitten, Vorher/Nachher komplett.
 - **Null-Durchwinken:** Jeder selbst gefundene Mangel wird **vor** dem Senden behoben und neu geprüft – kein halbfertiger „Zwischenstand“ an den Chef.
+
+## Parallelbetrieb mehrerer Gemini-Sitzungen
+- **Ordner-Trennung:** Jede Sitzung arbeitet exklusiv in ihrem eigenen Ordner (z. B. `C:\Bornim\parade_bau` vs. `C:\Bornim\probe_umhang\<thema>\`) und fasst Worktrees oder Ordner anderer laufender Sitzungen nie an.
+- **Keine geteilten Starter-JSONs:** Bei Parallelbetrieb niemals `C:\Bornim\Werkzeuge\blender_job.json`, `godot_job.json` oder `ffmpeg_job.json` überschreiben – stattdessen `blender.exe` / `Godot` / `ffmpeg.exe` direkt oder über eine sitzungseigene Job-Datei aufrufen. `outbox.json` für Telegram nie gleichzeitig schreiben, `getUpdates` nie parallel pollen.
+- **`AUSTAUSCH.md`-Signatur:** Jede Sitzung signiert ihren Absatz eindeutig mit Thema (z. B. `Gemini-Werkstatt`) und editiert niemals Abschnitte anderer laufender Sitzungen.
+- **CPU-Last:** Keine zwei schweren `kern.py`- oder Batch-Läufe gleichzeitig starten.
+- **Conversations starten/listen/archivieren (Ein-Befehl-Regel):** Niemals eigene `curl`- oder Einmal-Python-Skripte gegen `ConversationService` ausführen! Immer `C:\Bornim\Werkzeuge\gemini_conv_cmd.json` schreiben (`{"action":"list"|"run"|"archive", ...}`) und danach **ohne jedes Argument** exakt `python C:\Bornim\Werkzeuge\gemini_start_conv.py` aufrufen (damit einmaliges „Immer erlauben“ für alle Sitzungen dauerhaft greift).

@@ -3,10 +3,11 @@
 **Stand:** 20.12.2026, 15:28 (Berliner Zeit) · **Ablage:** `docs/gemini/waffen/` (analog zu `docs/gemini/umhang/`)
 **Lizenz / Herkunft:** 100 % Eigenbau (Blender 5.2.3), `export_materials="NONE"`, **0 eingebettete Bilder**, **keine Kaufware**. Gesamtgröße: **~476 KB** (16 GLBs + 4 Skripte).
 
-## Plug-and-Play-Marker (Empty-Nodes in jedem GLB)
-- **`Grip_R`:** Hauptgriff (rechte Hand)
+## Plug-and-Play-Marker & Achsen-Konvention (Empty-Nodes in jedem GLB)
+- **`Grip_R`:** Hauptgriff (rechte Hand), Ursprung `(0,0,0)` (Einhand-Griff-Halbmesser `r = 1,15 cm` passend zu `godot/daten/faust_einhand.json`)
 - **`Grip_L`:** Zweithand (bei Zweihand-, Stangen- und Fernwaffen) bzw. Schildgriff (`waffen_turmschild.glb`)
 - **`Tip`:** Spitze / Schlagfläche / Flammen- bzw. Fokuszentrum
+- **Feste Achsen im GLB (`export_yup=True`):** Schaft/Klinge entlang **`+Y`** von `Grip_R` bis `Tip` (in Blender `+Z`), Schneide/Vorn **`+X`**.
 
 ## Übersicht (16 GLBs)
 - **Aus `skripte/build_waffen.py` (Päckchen 2):** `waffen_streitkolben.glb` (`mace`), `waffen_stab.glb` (`staff`), `waffen_laterne.glb` (Handlaterne)

@@ -1,6 +1,6 @@
 # Zentrale Übergabe für neue Gemini-Conversations
 
-**Stand:** 21.12.2026, 14:52 (Berliner Zeit) · **Arbeitsbereich:** `c:\Bornim\androidapp_rpg_bornim` · **Austausch mit Claude:** `C:\Bornim\AUSTAUSCH.md` (außerhalb von Git)
+**Stand:** 22.12.2026, 21:00 (Berliner Zeit) · **Arbeitsbereich:** `c:\Bornim\androidapp_rpg_bornim` · **Kampf-Worktree (Abschnitt 3):** `C:\Bornim\parade_bau` (`claude/kontakt-ebene` @ `1b151ddc80`) · **Austausch mit Claude:** `C:\Bornim\AUSTAUSCH.md` (außerhalb von Git) · **Festes Start-/Status-/Archiv-Skript für Werkstätten:** `C:\Bornim\Werkzeuge\gemini_start_conv.py` (`--list` / `--run` / `--archive`)
 
 Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindliche Regeln stehen in `GEMINI.md` und `CLAUDE.md`.
 
@@ -15,40 +15,42 @@ Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindl
 
 ---
 
-## 2. Aktueller Stand & Offenes
-- **Aktueller Stand (aus `C:\Bornim\AUSTAUSCH.md` `0g` & `0h`, Stand 21.12., 08:46):**
-  1. **G3 (`7239a87e72`):** **Erledigt** und in `C:\Bornim\AUSTAUSCH.md` eingetragen (sauber, keine Blocker; 1 kleiner Defensiv-Hinweis für `ebene.gd:1612`).
-  2. **G4 (Ausgangsstand `7239a87e72`):** **Erledigt!** Alle 6 Messläufe (`GOBLINS`, `KOBOLDS`, `GRAK`, mit/ohne Stopp), Grak-Treffer-Timing (+46,5 ms nach Ebenen-Aufschlag), geprüfter Kontrollfilm (`g4_kontrollfilm_7239a87e72.mp4`, Telegram `5910`) in `C:\Bornim\AUSTAUSCH.md` übergeben → **Claude baut jetzt Schritt (2): Live-3D-Kontakt-Schnitt (`0h`)**.
-  3. **Qualitäts-Upgrade auf Referenzniveau (Chef-Auftrag 21.12., 512×512 UV-Atlas + `tusche_licht.gdshader` + `faust_einhand.json` `r = 1,15 cm`):**
-     - **Abgenommene Referenz:** `referenz_q` (`ref_stiefel_leder.glb` `5914`, `ref_fackel.glb` in Spielfaust `5916`).
-     - **100 % aller 8 Gegenstands-Päckchen (35 Eigenbau-Modelle) auf Referenzniveau geliefert:** Päckchen 8 v3 (`5917`), Päckchen 7 v3 (`5918`), Päckchen 1 v2 (`5919`), Päckchen 2 v2 (`5920`), Päckchen 4 v2 (`5922`), Päckchen 5 & 6 v2 (`5923`, Chef: *„Kudos dafür“*), Päckchen 3 v2 (`5927`).
-  4. **Kurskorrektur NPC-Kleidung (Chef 21.12., 14:43–14:48):**
-     - Prozedurale Python-Röhren-Kleidung (`kleidung_v1`, `5921`/`5924`/`5926`) ist **endgültig verworfen** („Playmobil-Ding“, entspricht nicht dem Quaternius-Niveau).
-     - Künftig für NPC-Kleidung nur echte geriggte Kauf-Outfits (`Peasant`, `Ranger`, `Knight_Cloth` aus `C:\Bornim\Kaufmodelle`) als Basis + matte Bornim-Texturen, und in der Werkstatt nur ausmodellierte Einzel-Props/Ausrüstung bauen.
-  5. **Schild-Führen & Austausch-Takt (`C:\Bornim\AUSTAUSCH.md`):**
-     - G6 (Diff `7456733fa7` + 12 Läufe) & Schild-Z-Höhen-Analyse (`14:44`: `Goblin` `z = 0,36–0,37 m`, `Kobold` `z = 0,55–0,59 m`, Lösung `SS_ParryRight` + Stufe 2, realistische G7-Ziele) sind eingetragen. Ball liegt bei Claude (Schild-Bau nach Chef-Go → danach Geminis G7-Nachmessung).
-     - Austausch-Takt: Claude `:10` / `:40`, Gemini **`:25` / `:55`** (ohne blockierenden Chat-Cron!).
-- **Abgenommen durch den Chef (20.12., 21:03):**
-  - **Magier-Robe KISS v5 (Baustein A):** [MAGIER-ROBE-BAUSTEIN-A.md](MAGIER-ROBE-BAUSTEIN-A.md) · `C:\Bornim\probe_kampf\magier\` (`build_magier_robe.py`, `held_MAGIER_M.glb`, `magier_robe_eigen.glb`, `magier_robe_kiss_v5.mp4`, Telegram `5907`).
-- **Zur Sichtung beim Chef (morgen früh, noch nicht abgenommen):**
-  1. **Magier Baustein B (Stab + 3×3 Zauber-Kategorien):** [MAGIER-BAUSTEIN-B.md](MAGIER-BAUSTEIN-B.md) · `C:\Bornim\probe_kampf\magier\magier_baustein_b.mp4` (14,0 s, Telegram `5908`, `wizard_casts_messung.json`).
-  2. **Tempel-Robe Bruder Osric (KISS-Baukasten `ROBE_PRESET=tempel_osric`):** [MAGIER-BAUSTEIN-B.md](MAGIER-BAUSTEIN-B.md) · `C:\Bornim\probe_kampf\magier\tempel_robe_b4.mp4` (10,5 s, Telegram `5909`, `tempel_robe_eigen.glb`).
-  3. **W2-Ergänzung (`DodgeLeftWizard` / `DodgeRightWizard`):** [W2-AUSWEICHEN-AM-ORT.md](W2-AUSWEICHEN-AM-ORT.md) (Nachtrag 2) · `C:\Bornim\probe_kampf\w2\w2_wizard_dodge.mp4` (5,80 s, Telegram `5903`).
-  4. **Allgemeine Kollision (Antwort an Claude, 0e – korrigiert auf reine Ebene):** [AUSTAUSCH-CLAUDE-GEMINI.md](AUSTAUSCH-CLAUDE-GEMINI.md) Abschnitt `0e` (geprüft an `d1d1b8b025`).
-- **Für Claude bereitgestellt (Arbeitsteilung `0g` aus `762e0b95a0`, 20.12., 21:18):**
-  - **G1 Bestandsliste:** [KONTAKT-BESTAND.md](KONTAKT-BESTAND.md) (26 Arten/Kits + 3 C1-Lücken).
-  - **G2 Testmatrix:** [KONTAKT-TESTMATRIX.md](KONTAKT-TESTMATRIX.md) (~190 Paarungen M1–M6 für `kontakt_matrix.gd`).
-  - **G3 Diff-Prüfung `3bb6b152c6`, `8ad1eabdaa`, `1d064d479d`:** [AUSTAUSCH-CLAUDE-GEMINI.md](AUSTAUSCH-CLAUDE-GEMINI.md) Abschnitt `0g` (Funde inkl. Fix: `ebene.gd:1599-1601` Ausweichen-`continue` verhindert Stopp + überspringt `andere`, `figur.gd:6795-6799` `_stopp_ende()` Guard `not z.down` + `assigned_animation`, `figur.gd:6845` `is float` vs. JSON-`int`; `1d064d479d` sauber).
-  - **G4 Kontrollfilm:** wartet auf C3.
-- **Geparkt / Eigener To-Do-Zettel (wartet auf Chef-Go, kein Claude-Austausch):**
-  - **Eigenbau-Kleidung Gesamt-Überarbeitung (Chef 21.12., 09:24 – zurückgestellt, als fester To-Do-Punkt gemerkt):** Vollständige Erhebung unter [EIGENBAU-KLEIDUNG-BESTAND.md](EIGENBAU-KLEIDUNG-BESTAND.md) (2 von 5 Helden-Trachten `WACHE`/`ROBE`, **alle 13 Dorf-NPCs** in `leute.json`, 5 Katalog-Oberteile/Umhänge + 2 fehlende Eigenbauten `leather_cap`/`mantle`). Ziel: Oberteil-/Achsel-Ziehen systematisch lösen & alles auf 512×512-UV-Quaternius-Niveau heben.
-  - **Frau/Völker-Anpassung** der abgenommenen Roben-Basis (z. B. Schwester Lyra / Heldin / Zwerg / Ork).
-  - **Eventuelle Spielregel:** Magier tragen nur lange Roben + Stab.
-- **Wichtige aktive Dateien in `docs/gemini/`:** `AUSTAUSCH-CLAUDE-GEMINI.md`, `ZAUBERER-KONZEPT.md`, `MAGIER-ROBE-BAUSTEIN-A.md`, `W1`–`W4` (`W1-TREFFER-OHNE-SCHILD.md`, `W2-AUSWEICHEN-AM-ORT.md`, `W3-EFFEKTE-VERGLEICH.md`, `W4-KLANG-STAHL-AUF-STAHL.md`), `RD-PAECKCHEN-UEBERSICHT.md`, `waffen/` (16 Eigenbau-GLBs mit Markern).
+## 2. Aktueller Stand & Offenes (22.12.2026, 21:00)
+
+### A. Kampf-Auftrag: Abschnitt 3 (Gemini-Kampf in `C:\Bornim\parade_bau`)
+- **Stand:** Zweig `claude/kontakt-ebene` @ `1b151ddc80` (gepusht, `KERN 230/230`, Treffertest-9 von 352 auf **30–33 von 468 Verstößen**, Versatz **0,000 m**, Grak Hieb **134/134 sauber**, `KopfDreher`-Drift **0**). Beide Vergleichsfilme (`lufttreffer_vergleich_grak_v2.mp4` & `lauern_vergleich_grak_v2.mp4`) vom Chef um 18:45 **abgenommen**.
+- **Noch offen vor `main` (in Arbeit bei Gemini-Kampf 3 `01731a5f`):** Schichten-Cache lieferte in 46/138.328 Fällen beim Animationswechsel 1 Bild lang veraltete Posen (`AUSTAUSCH.md:118-131`) → Cache-Schlüssel auf echte Knochenpose umstellen + Vergleichstest „Cache vs. frisch“ + Antworten auf Klärung B (Zweige 3, 5, 7, 10) & Frage 8 (`kampfort.gd`).
+
+### B. A56-Budget, Qualität-zuerst-Regel & abgenommene Werkstatt-Pakete (22.12., 14:00–19:54)
+- **Festes A56-Budget (Chef-Go, im Projektplan):** Waffen/Handteile = **Stufe 2** (1 Netz, `512×512`, ca. 500–1.350 Tris, Spiel-Achsen); Dorf-NPCs = **`512²`** (Held/Nahansicht **`1024²`**); **ASTC 4×4** („Bilder gepackt in den Grafikspeicher“) ist fester Auftrag bei Claude nach Kampfstand (Vorabprobe `C:\Bornim\probe_umhang\astc_probe\` bestanden: **41 MB → 10,25 MB**, 0 sichtbarer Verlust; `T_Eye_*`/`<=256²` & Relief bleiben roh).
+- **Verbindliche Qualitätsregel (Chef 17:33, `AUSTAUSCH.md:528-540`):** **Qualität, Dreck & Struktur vor Ersparnis!** Netze zusammenlegen ja, Bilder vereinfachen/glätten **verboten**; jede Optimierung nur mit Tag- & Nachtvergleich neben der Vorgängerfassung (volle Köpfe, nichts abgeschnitten!).
+- **Abgenommene Pakete (alle in `AUSTAUSCH.md` mit Chef-Wortlaut):**
+  - **Armbrust 7b v2:** `C:\Bornim\probe_umhang\armbrust_anim\` (`light_crossbow.glb` + `armbrust_anims.glb`, Chef 14:11 abgenommen).
+  - **Magier-Robe v7:** `C:\Bornim\probe_umhang\magier_robe_v7\` (`magier_robe_eigen_v7.glb`, 2 Netze, `512²` Woll-/Schmutztextur, 0 Durchdringungen, Chef 19:41/19:44 abgenommen).
+  - **Wurfmesser B1 & Elstern B2 v2:** `C:\Bornim\probe_umhang\wurfmesser\` (4 GLBs, 1 Netz, `512²`, Chef 14:21 abgenommen).
+  - **Alle 15 Rang-A-Waffen/Schild/Foki (Stufe 2):** `C:\Bornim\probe_umhang\waffen_stufe2\` (15/15 OK, 1 Netz, `512²`, 712–1.312 Tris, von Claude per MD5 bestätigt, Chef 14:21 abgenommen).
+  - **NPC-Augen- & Brauen-Fix + Borins Bart v4 + Jorins Schulterstück v2:** abgenommen (`npc_augen_fix\`, `npc_stufe3\`).
+- **Gerade aktiv (`Werkstatt 11`, `384a32c3`):** `C:\Bornim\probe_umhang\npc_stufe4_v2\` — baut alle 13 Dorf-NPCs nach Claudes GO von 20:30 (`AUSTAUSCH.md:110-115`): Kleidung bleibt eigen (100 % abgenommenes Aussehen, Originalnamen & UVs für `relief.gd`), Haar/Standard-Haut nur mit Tag-/Nacht-Bildbeweis über `COLOR_0` teilen (Borin/Morwen/Gwenna gebacken, `COLOR.a == 1.0`), pauschale Ausschnitt-Löschung aus `npc_stufe4` entfernt + Borin/Bram am Kragen sauber, alle 13 gegen `npc_hybrid` + 3-Figuren-Bewegungsfilm.
+- **Technik- & Grafik-Analyse (22.12., 20:20, unabhängig gegengeprüft):** `docs/gemini/GRAFIK-PIPELINE-HEBEL-A56.md` + Vormerkung für **nach Kampf auf `main`** an Claude in `AUSTAUSCH.md:121-125` (Chef-Go 20:45): (1) ASTC 4×4 (`bildlager.gd`) + echte VRAM-Doppelhaltung abräumen (`gebiet.gd:503`, `bildteiler.gd`, `kampfort.gd:771-782`), (2) einmaliges Dorf-Pass-Profiling am **Galaxy A56** (USB/ADB) + manuelle APK-Gegenprobe am **Poco X8**, (3) 3 Hygienepunkte (`Shader.new()` → statische `.gdshader` für `shader_baker`, `tusche.gdshader:104`, Release-Preset ohne `x86_64`).
+- **Neuer Chef-Auftrag bei Gemini (Werkzeug, 22.12., 20:50, `AUSTAUSCH.md:129-151`):** Bau der Helden (`klassen`-Block aus `kauf_cache.py`) am Rechner lauffähig machen (WSL/Python-Werkzeuge), Ausgabe außerhalb des Repos (`C:\Bornim\bau_lokal\klassen-<Commit>\`).
+
+### C. Abgeschlossene Werkstatt-Pakete (früherer Bestand, außerhalb Git)
+- **Muss-Punkte (9), (7b)–(7d), (8):** Vorlagen in `docs/gemini/VORLAGEN-MUSS-PUNKTE.md` (auf `main`), Chef-Entscheidungen offen.
+- **Alle 13 Dorf-NPCs** (`C:\Bornim\probe_umhang\npc_hybrid\`):
+  - 5 Herren v3 (`build_dorf_5_v3.py`, abgenommen; Jorin-Schulterklappe bündig in `dorf_osric_pim_v3.mp4`), Osric & Pim (`build_osric_pim.py`, saubere Ärmel ohne Stulpen-Fetzen), 6 Dorfdamen v6 (`build_dorf_6_damen.py`, exaktes Bone-Space-Retarget behebt 5,7-cm-Versatz `All_Female.blend` ↔ `Female_Peasant.gltf`, keine Schulter-Löcher, Morwen-Kapuze zu, `Walk_Formal_Loop` → `dorf_6_damen_v6.mp4`).
+- **Alltags-/Ruhe-Animationen v8** (`C:\Bornim\probe_umhang\ruhe_anims\bornim_alltag_anims_v8.glb`, `bornim_anims_v8_pruefung.mp4`): `Geste_Herwinken` gestrichen; Atmung beruhigt (~30 %); `Aktion_Trinken_Ruhig` (Borin) anatomisch neu mit Krug-Henkel in der Faust & Öffnung mittig/gerade am Mund; `Geste_Winken` (Pim) & `Stand_Haende_Ruecken` (Osric) abgenommen; alle Stand-Clips `0,00 mm` Foot-Lock.
+- **8 Helden-Charaktererstellungs-Presets v4** (`C:\Bornim\probe_umhang\held_presets\held_individualisierung_v4.mp4`): 4 Männer + 4 Frauen, individuelle Gesichter, alle 8 Handgelenke dank Bone-Space-Retarget lückenlos geschlossen.
+- **35 Eigenbau-Gegenstände (Päckchen 1–8)** auf Quaternius-Referenzniveau (`5914`–`5927`).
+
+### D. Geparkt / Zur Sichtung beim Chef (älterer Bestand)
+- **Magier-Robe KISS v5 (Baustein A):** abgenommen (`5907`); **Baustein B** (`5908`), **Osric Tempel-Robe** (`5909`), **W2 Wizard-Dodge** (`5903`) beim Chef; 2 offene Roben-Durchdringungen (Abschnitt 6 in `AUSTAUSCH.md`) erst nach Urteil.
+- **Dungeons / Neubauten (`fehlend.csv` ab Rang B1) & Laden-/Katalog-Varianz ab Kapitel 2:** Geparkt bis Chef-Entscheid zu `C:\Bornim\ergebnisse\dungeons\entwurf.md` bzw. nach „Kampf fertig“.
+- **Kapitel 2 – Monster-Fundus & neue Dungeon-Skelette (`Gemini-Pruefer`, 22.12., 20:35):** Vollständige Inventur von `C:\Bornim\Kaufmodelle\` + 5 geprüfte Schnellansicht-Tafeln unter `C:\Bornim\probe_umhang\k2_monster_schau\` (`tafel1`–`tafel5`, nichts im Spielrepo geändert) und Übergabe an Claude in `C:\Bornim\AUSTAUSCH.md` Abschnitt 7 (zum Nachhalten im Projektplan). Top-Kandidaten aus Bestand: Braunbär, Sumpfkrokodil, Riesenskorpion, Sumpf-Viper, Steinbock, Belebte Rüstung, Moor-Egel Form 01 sowie neue Skelett-Varianten aus `SKELETON KNIGHT` (mit sauberem Rigging/Halteposen); Eigenbau-Konzept **Gelatinewürfel** vom Chef (20:38) als tauglich bewertet, **Mimik, Nekromant & Armbrustschütze auf Tafel 5 durchgefallen** (Qualitätsmängel: Comic-Optik bzw. unsauberer Kleidungs-/Waffensitz). Chef-Vorentscheid (20:13–20:16): Leopard-Hybrid bleibt eigene Story-Rolle; Krabbe als fangbares Ufer-Kleintier (wie Frosch in `teichleben.gd`) für Schilfrode/Graumoor mit Drops **Krabbenfleisch, Krabbenpanzer, Schere** vorgemerkt; Feuersalamander/Fische/Krake gestrichen.
 
 ---
 
 ## 3. Lokale Umgebung & Einzeiler-Starter (Windows 11)
+- **Testgeräte (Android):** **Samsung Galaxy A56** (festes USB/ADB-Messgerät) und **Poco X8** (festes zweites Testhandy für manuelle APK-Gegenproben, kein USB-Debugging).
 - **Werkzeuge:** Godot 4.7.2 (`C:\Bornim\Werkzeuge\Godot\Godot_v4.7.2-stable_win64_console.exe`), Blender 5.2.3 (`C:\Bornim\Werkzeuge\blender-5.2.3-windows-x64`), FFmpeg (`ffmpeg.exe`), WSL (`Ubuntu`).
 - **Kaufmodelle:** Roh-Archive liegen lokal unter `C:\Bornim\Kaufmodelle` (nie ins Spielrepo legen!).
 - **Feste Einzeiler-Starter (`C:\Bornim\Werkzeuge\`):**
