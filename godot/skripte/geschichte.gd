@@ -149,7 +149,7 @@ static func gespraech(id: String, s: Zustand) -> Array:
 			if not s.has(HUNTER_MET):
 				k.say(garrick, "Ein Abenteurer? Setz dich ans Feuer. Ich bin Garrick, Jäger aus Bornim.", "An adventurer? Sit by the fire. I'm Garrick, a hunter from Bornim.")
 				k.say(garrick, "Im hohen Gras lauern Riesenratten, Wölfe und Goblin-Späher. Auf dem Weg bist du sicherer.", "Giant rats, wolves and goblin scouts lurk in the tall grass. You're safer on the path.")
-				k.say(garrick, "An einem Lagerfeuer kannst du rasten; eine lange Rast heilt dich ganz. Und hier, nimm das.", "You can rest at a campfire; a long rest heals you fully. And here, take these.")
+				k.say(garrick, "An einem Lagerfeuer kannst du rasten; ein Langes Ausruhen heilt dich ganz. Und hier, nimm das.", "You can rest at a campfire; a Long Rest heals you fully. And here, take these.")
 				k.give("potion", 2)
 				k.flag(HUNTER_MET)
 				# D23.2 (Homer 17.10.): the Krogg part follows at once, so a single talk is enough
