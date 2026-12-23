@@ -1,0 +1,43 @@
+RUF IM DORF, KAPITEL 1: TEXTE ZUR ABNAHME
+Quelle: docs/STORY-RUF-K1.md (Entwurf Homer, 01.11.), Abschnitt „Ruf (3.3)“. Wortlaut unverändert, nur Deutsch; Englisch steht in der Quelle.
+Stand: Diese Texte warten auf die Abnahme des Chefs. Gebaut ist nur Ruf-Wert, Stufe und Preis; kein Text davon ist im Spiel.
+Entschieden (23.12.): Stufen Fremd, Bekannt, Geschätzt, Vertraut; jeder Auftrag hebt um eine Stufe; Nachlass auch bei Thessa und Morwen.
+
+WANN (aus der Quelle): Ab der zweiten Stufe ersetzt der Gruß die erste Zeile der üblichen Begrüßung; die Auskunft kommt einmal, solange ihre Bedingung gilt; der Preissatz beim Öffnen des Ladens oder der Reparatur.
+
+ANZEIGE
+
+Anzeige, Stufen: Fremd · Bekannt · Geschätzt · Vertraut (in der Quelle noch „Vorschlag“; am 23.12. entschieden)
+Anzeige, Liste: Bekannte Personen
+Anzeige, Meldung: Ruf bei {person} ↑
+Anzeige, Vorteil: Günstigere Preise
+Anzeige, Vorteil: Erzählt dir mehr
+
+GESPRÄCHE
+
+Thessa, Gruß: Ah, {name}! Meine liebste Kundschaft.
+Thessa, Preis: Für dich mach ich's billiger. Sag's nicht weiter.
+Thessa, Auskunft (einmal): (Gwennas Ring angenommen, nicht abgegeben) Gwennas Mann trug ihren Ring, als die Goblins ihn holten. Was sie rauben, landet in ihren Truhen; eine steht im Südwesten ihrer Höhle, heißt es. Wenn er auftaucht: Gwenna zahlt mehr als ich.
+Borin, Gruß: Hrmpf. Da bist du ja. Der Stuhl ist frei.
+Borin, Preis: Für dich flick ich's für weniger. Erzähl's nicht in der ganzen Schänke.
+Borin, Auskunft (einmal): (ein Stück Ausrüstung Beschädigt) Lass dein Zeug nicht so weit kommen, dass es gar nicht mehr taugt. Was defekt ist, wirkt nicht. Bring's mir vorher.
+Gwenna, Gruß: Du bist es. Bleib einen Moment, wenn du willst.
+Gwenna, Auskunft (einmal): (Feuer am Steinkreis offen) Nachts am Fluss sehe ich manchmal Licht zwischen den Bäumen, dort, wo die alten Steine stehen. Goblins machen da kein Feuer.
+Morwen, Gruß: Du schon wieder. Gut. Das Feuer kennt dich.
+Morwen, Preis: Für dich weniger. Frag nicht, warum.
+Morwen, Auskunft (einmal): (Grimmzahn lebt) Grimmzahn geht nie allein. Zwei aus seinem Rudel halten ihm den Rücken.
+Jorin, Gruß: {name}. Du kommst und gehst, wie du willst; das hast du dir verdient.
+Jorin, Auskunft (einmal): (Grak lebt) Grak ruft seine Leute, wenn es eng wird. Fäll ihn, bevor sie kommen.
+
+WEITERE WORTLAUTE (je Zeile zwei, nach Zufall)
+
+Thessa, Gruß: 2. Da ist ja {name}. Für dich hab ich immer etwas zurückgelegt. · 3. Komm rein, komm rein. Liska muss nicht wissen, dass du hier bist.
+Thessa, Preis: 2. Dir mach ich einen Freundschaftspreis. Nur dir. · 3. Für dich ein bisschen weniger. Erzähl's bloß nicht am Brunnen.
+Borin, Gruß: 2. Wieder da? Setz dich, wenn du willst. · 3. Na. Ein bekanntes Gesicht. Was hast du kaputt gemacht?
+Borin, Preis: 2. Hrmpf. Für dich weniger. Weil du dein Zeug nicht ganz verkommen lässt. · 3. Gib her. Für dich mach ich's billiger; du bringst mir wenigstens was zu tun.
+Gwenna, Gruß: 2. Ach, {name}. Schön, dass du vorbeischaust. · 3. Du kommst gerade recht. Hier ist es so still geworden.
+Morwen, Gruß: 2. Ich hab dich schon im Unterholz gehört. Setz dich. · 3. Ah. Du. Das Wasser kocht gerade.
+Morwen, Preis: 2. Für dich ein paar Münzen weniger. Der Wald mag dich. · 3. Wer mir Kräuter bringt, zahlt bei mir nicht wie ein Fremder.
+Jorin, Gruß: 2. {name}. Alles ruhig am Schlagbaum, seit du hier bist. · 3. Ah, du. Geh nur durch.
+
+Offen laut Quelle: Für die Liste „Bekannte Personen“ sind Platz und Aufbau nicht festgelegt.
