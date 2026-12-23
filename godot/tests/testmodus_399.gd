@@ -11,10 +11,19 @@ var fehler := 0
 func pruefe(was: String, ist, soll) -> void:
 	if ist != soll: fehler += 1; print("FEHLER %s: %s statt %s" % [was, ist, soll])
 
-func knopf(n: Node, anfang: String) -> Button:
-	for b in n.find_children("*", "Button", true, false):
-		if not b.is_visible_in_tree(): continue
-		if String(b.text).begins_with(anfang.to_upper()): return b
+const KH := preload("res://tests/knopf_hilfe.gd")
+
+# Nacht 22.12.: die Knoepfe des Testmenues sind Spielstaende.knopf (ohne Rahmen) und Spielstaende.wahl (gewaehlter Gegner), keine
+# Button mehr; Zeichenknoepfe bleiben Button
+static func knoepfe(n: Node) -> Array:
+	return KH.alle(n).filter(func(c): return c is Button or c.has_meta("knopf") or c.has_meta("gewaehlt"))
+
+static func gross(t: String) -> String: return t.to_upper().replace("ß", "SS")
+
+func knopf(n: Node, anfang: String) -> Control:
+	for b in knoepfe(n):
+		if not b.is_visible_in_tree() or b.is_queued_for_deletion(): continue
+		if gross(KH.text(b)).begins_with(gross(anfang)): return b
 		# 425: Eintraege als Zeichen (zeichenknopf.gd): Name oder Buchstabe
 		if b is Zeichenknopf and (String(b.buchstabe) == anfang or String(b.wort).to_upper().begins_with(anfang.to_upper())): return b
 	print("FEHLER kein Knopf ", anfang)
@@ -24,9 +33,9 @@ func knopf(n: Node, anfang: String) -> Button:
 ## Gegnerliste des Probekampfs: nur ihre Knöpfe (Text des Gegners), nicht die gleichnamige Station im Reiter „Test“ (Station „Grak“,
 ## testmodus.gd STATIONEN, nur mit gebauter Höhlenkarte da; Chef 08.12., 15:04 über Sokrates)
 func druecke_gegner(n: Node, name: String) -> void:
-	for b in n.find_children("*", "Button", true, false):
-		if b.is_visible_in_tree() and not b is Zeichenknopf and String(b.text) == name.to_upper():
-			b.pressed.emit()
+	for b in knoepfe(n):
+		if b.is_visible_in_tree() and not b.is_queued_for_deletion() and not b is Zeichenknopf and gross(KH.text(b)) == gross(name):
+			KH.tippe(b)
 			await process_frame
 			return
 	print("FEHLER kein Gegnerknopf ", name)
@@ -34,7 +43,7 @@ func druecke_gegner(n: Node, name: String) -> void:
 
 func druecke(n: Node, anfang: String) -> void:
 	var b := knopf(n, anfang)
-	if b: b.pressed.emit()
+	if b: KH.tippe(b)
 	await process_frame
 
 func _lauf() -> void:
@@ -113,7 +122,7 @@ func _lauf() -> void:
 	await druecke(m, "Probekampf starten")
 	pruefe("Probe Spielheld", taten[-1][1] if taten.size() == 5 else [], ["GRAK", "Wachsoldat", 3, true, "spiel"])
 	await druecke(m, "Gegner")   # klappt die Liste zu
-	pruefe("Gegnerliste zu", m.find_children("*", "Button", true, false).any(func(b): return b.is_visible_in_tree() and String(b.text) == "WOLFSRUDEL"), false)
+	pruefe("Gegnerliste zu", knoepfe(m).any(func(b): return b.is_visible_in_tree() and not b.is_queued_for_deletion() and gross(KH.text(b)) == "WOLFSRUDEL"), false)
 	Testmodus.probe_held = "test"; Testmodus.gegner_auf = true; Testmodus.probe_gegner = "GRAK"
 	pruefe("947: Söldner zu Beginn keiner", [Testmodus.probe_soeldner, Testmodus.probe_soeldner_fuer(hw)], ["", null])
 	Testmodus.probe_soeldner = "*"

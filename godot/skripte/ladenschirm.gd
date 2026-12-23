@@ -12,6 +12,7 @@ var seite := "kaufen"              # kaufen, verkaufen, brauen
 var gold_: Label
 var notiz: Label
 var last_: Label
+var angelegt_: VBoxContainer   # Kassel (Chef 01.11., 11:30, bestaetigt 22.12.): Leiste „Angelegt“ fest ueber der Rolle, nur Entwurf B
 
 func _init(h: BrsHeld, zu_: Zustand, l: Laden) -> void:
 	super(h, zu_)
@@ -99,6 +100,10 @@ func baue() -> void:
 	for c in inhalt.get_children():
 		inhalt.remove_child(c)
 		c.queue_free()
+	if angelegt_ != null:
+		for c in angelegt_.get_children():
+			angelegt_.remove_child(c)
+			c.queue_free()
 	match seite:
 		"brauen": brauen_b() if entwurf_b == "B" else brauen()
 		"verkaufen": verkaufen()
@@ -218,6 +223,10 @@ func verkaufen() -> void:
 	if fuss_box != null: auswahl_kopf("Tippe an, was du verkaufen willst." if de else "Tap what you want to sell.")   # Viktor (Chef 11.12., 06:30)
 	# 59.2: die neun angelegten Stuecke als Leiste, um auf einen Blick zu sehen, was besser ist
 	if not laden.brauen:
+		# Kassel (Chef 01.11., 11:30: „Können wir die Angelegt-Leiste nicht fixieren?“, 22.12.: ja): Kopfzeile, Reihe und Luecke
+		# unveraendert, nur in angelegt_ ueber der Rolle statt in inhalt; ohne angelegt_ (alter Pfad _ready) wie bisher
+		var rollend := inhalt
+		if angelegt_ != null: inhalt = angelegt_
 		kopfzeile("Angelegt" if de else "Equipped")
 		var r := HBoxContainer.new()
 		r.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -237,6 +246,7 @@ func verkaufen() -> void:
 			r.add_child(b)
 		inhalt.add_child(r)
 		luecke(8)
+		inhalt = rollend
 	# 59.4: zurueckkaufen, was bei diesem Besuch verkauft wurde, zum Erloes (nicht in der Auswahl, dort zaehlt nur, was weg soll)
 	if not laden.rueckkauf.is_empty() and not auswahl:
 		kopfzeile(Sprache.t(Laden.ZURUECK))
@@ -633,6 +643,10 @@ func _ready_b() -> void:
 	meldung_ = Stil.txt("", 15, Stil.BRIGHT)
 	meldung_.visible = false
 	spalte.add_child(meldung_)
+	angelegt_ = VBoxContainer.new()   # Kassel: fest zwischen Reitern und Rolle; verkaufen() fuellt sie, baue() leert sie
+	angelegt_.name = "Angelegt"
+	angelegt_.add_theme_constant_override("separation", 0)   # wie inhalt
+	spalte.add_child(angelegt_)
 	rolle = ScrollContainer.new()
 	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rolle.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER

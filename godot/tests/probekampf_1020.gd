@@ -6,6 +6,7 @@ extends SceneTree
 
 func _initialize() -> void: _lauf.call_deferred()
 
+const KH := preload("res://tests/knopf_hilfe.gd")
 var fehler := 0
 
 func pruefe(was: String, gut: bool, wie := "") -> void:
@@ -217,8 +218,9 @@ func _lauf() -> void:
 	var worte: Array = m.inhalt.find_children("*", "Zeichenknopf", true, false).map(func(k): return String(k.wort))
 	for w in ["Held", "Herkunft", "Volk", "Waffe", "Andere Hand", "Söldner", "Tasche", "Leben", "Tageszeit", "Eröffnung", "Kampfort"]:   # 1034: „Held“
 		pruefe("Schalter %s" % w, worte.has(w), str(worte))
-	var knoepfe: Array = m.inhalt.find_children("*", "Button", true, false).filter(func(b): return not (b is Zeichenknopf))
-	var texte: Array = knoepfe.map(func(b): return String(b.text).to_upper())
+	# Nacht 22.12.: Knoepfe des Testmenues ohne Rahmen (Spielstaende.knopf, gewaehlt Spielstaende.wahl)
+	var knoepfe: Array = KH.alle(m.inhalt).filter(func(b): return not b.is_queued_for_deletion() and (b.has_meta("knopf") or b.has_meta("gewaehlt") or (b is Button and not b is Zeichenknopf)))
+	var texte: Array = knoepfe.map(func(b): return KH.text(b).to_upper())
 	pruefe("Bogen und Zweihänder in der Liste", texte.any(func(x): return x.begins_with("LANGBOGEN")) and texte.any(func(x): return x.begins_with("ZWEIHÄNDER")), str(texte))
 	var vor: Control = null
 	for c in m.inhalt.get_children():
@@ -226,17 +228,15 @@ func _lauf() -> void:
 		if vor != null and c.get_global_rect().position.y < vor.get_global_rect().end.y - 0.5: pruefe("Überlappung", false, String(c.get_class()))
 		vor = c
 	for b in knoepfe:
-		if String(b.text) == "": continue
-		var f: Font = b.get_theme_font("font")
-		var w := f.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_CENTER, b.size.x - 12 * Menue.DP, b.get_theme_font_size("font_size"),
-			-1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND if b.autowrap_mode != TextServer.AUTOWRAP_OFF else TextServer.BREAK_MANDATORY)
-		if not (w.x <= b.size.x - 12 * Menue.DP + 1 and w.y <= b.size.y): pruefe("Knopftext", false, "„%s“" % b.text)
+		if KH.text(b) == "": continue
+		var passt := KH.passt(b)
+		if passt != "": pruefe("Knopftext", false, passt)
 	var gesendet := []
 	m.test.connect(func(was, mit): gesendet.append([was, mit]))
-	var los = knoepfe.filter(func(b): return String(b.text).to_upper() == "PROBEKAMPF STARTEN")
+	var los = knoepfe.filter(func(b): return KH.text(b).to_upper() == "PROBEKAMPF STARTEN")
 	pruefe("Knopf Probekampf starten", los.size() == 1)
 	if los.size() == 1:
-		los[0].pressed.emit()
+		KH.tippe(los[0])
 		for i in 2: await process_frame
 		pruefe("startet mit der Wahl", gesendet.size() == 1 and gesendet[0][0] == "probe" and (gesendet[0][1] as Array).size() == 5 and bool(gesendet[0][1][3]) and String(gesendet[0][1][4]) == "test", str(gesendet))
 	var k = load("res://kampf/kampfort.gd").new()
