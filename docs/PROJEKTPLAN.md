@@ -2,6 +2,21 @@
 
 Oben die Meilensteine des ganzen Projekts mit offenen Vorgängen, darunter der nächste Meilenstein im Einzelnen (Abnahmeliste Kapitel 1), dann das Wochenziel. Zahlen montags mit dem Wochenziel neu (Perikles, `python3 tools/projektplan.py`; 1233, Chef 13.11., 21:34: „Der Projektplan ist der Projektplan … da müssten ganz theoretisch auch Kapitel 2 bis 7 schon drinstehen“).
 
+## Überblick 23.12., 16:01 (Sokrates; Chef 23.12.: „Aktualisier doch den bitte mal und dann zeigen wir nochmal eine Übersicht.“)
+
+Zählung der obersten Punkte der Abnahmeliste unten (Haken = vom Chef abgenommen); Einzelheiten stehen dort und im Abschnitt „Aktueller Stand“.
+
+| Stufe | Inhalt | abgehakt | Stand 23.12. |
+|---|---|---|---|
+| 1 | Kern spielbar | 3 von 4 | offen 1.2 (Fertigkeiten steigen durch Tun) |
+| 2 | Kapitel 1 durchspielbar | 5 von 20 | Kampfstand seit heute auf `main` (`79b5c5344d`), wartet auf den Handy-Test des Chefs (Build 332, Prüfliste `C:\Bornim\ergebnisse\testbuild-332\t332-kampf.md`). Offen im Kampf: Armbrust einbauen (7b), Gegenschlag mit Fernwaffe (7c), Kulisse (7d), Schütze am Rand (8), Treffertest scharf (9). Offen daneben: 2.1, 2.2 (Zufallsspieler), 2.3a bis 2.3c, 2.4 bis 2.8, 2.10 bis 2.12, 2.17 |
+| 3 | Alle Systeme angelegt | 0 von 8 | 3.8 Katalog 94 von 118 vollständig; 3.3 Ruf nicht begonnen; 3.1 und 3.6 brauchen eine Entscheidung |
+| 4 | Kapitel 1 fertig | 0 von 11 | heute auf `main`: Menüs nach Leitfaden (4.5), Thessa und Dorfnebel (4.3), Namen und Englisch (4.8, 4.9), Laden-Leiste. Noch nicht auf `main`: Höhlenklang und Bossmusik (4.6, wartet auf Linux-Lauf), Zwischenbilder (4.5, Brücke abgenommen, vier Tempelbilder bei Gemini), Erklärtexte einheitlich (4.5, Gotha baut), Atmen nach dem Rennen, neue NPCs (Upload und Einbau bei Gemini) |
+| 5 | marktreif | 0 von 1 | nicht begonnen |
+| Kapitel 2 | Blöcke A bis D (Geschichte, Handlung, Orte, Höhlen) | entschieden 22.12. | nichts gebaut |
+
+Vom Chef heute entschieden und oben im Abschnitt eingetragen: Entscheidungsmatrix (16 Zeilen), Erklärtexte einheitlich, NPC-Upload und ein Bauserver-Lauf, Magierin v8b, alte Zweige (`docs/ZWEIGE-GEPRUEFT.md`).
+
 ## Aktueller Stand (22.12., 10:33; Sokrates; Chef 22.12., 10:28: „ein Ort, wo eine aktuelle Projektdatei liegt“)
 
 - **Gültige Projektdatei:** diese Datei, `C:\Bornim\androidapp_rpg_bornim\docs\PROJEKTPLAN.md`, Zweig `main`, gleich mit online.
