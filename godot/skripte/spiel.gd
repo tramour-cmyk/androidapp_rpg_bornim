@@ -1143,7 +1143,7 @@ func pfluecke(t: Vector2i) -> void:
 	kraeuter_neu()
 
 # Mainz 23.12. (Plan 3.4, 568 A; Chef 23.12.: „ist ein aktiver Ack … das Sammeln-Icon“): Sammeln mit dem Knopf. Der Held spielt
-# die Bewegung der Art (daten/sammeln.json), gutgeschrieben wird, wenn die Hand am Ding ist; geht er vorher los, bleibt das Kraut.
+# eine Bewegung der Art (daten/sammeln.json, abwechselnd), gutgeschrieben wird, wenn die Hand am Ding ist; geht er vorher los, bleibt das Kraut.
 # Ohne die Bewegung (ohne Kaufmodelle) sofort
 static var _sammeln := {}
 static func sammel_daten() -> Dictionary:
@@ -1152,12 +1152,21 @@ static func sammel_daten() -> Dictionary:
 		if j is Dictionary: _sammeln = j
 	return _sammeln
 
+# Chef 23.12. („nicht immer die gleiche Bewegung“): aus der Liste der Art die naechste nach dem Zug, die der Held hat; {} ohne
+static func sammel_wahl(liste: Array, hat: Callable, zug: int) -> Dictionary:
+	var da := liste.filter(func(b): return hat.call(String(b.get("name", ""))))
+	return {} if da.is_empty() else da[posmod(zug, da.size())]
+
+var sammel_zug := 0
+
 func sammle(t: Vector2i) -> void:
 	if held.sammelt(): return   # schon dabei: genau einmal
-	var art: Dictionary = sammel_daten().get("arten", {}).get("kraut", {})
-	var dauer := held.sammle(String(art.get("bewegung", "")), float(sammel_daten().get("ueberblendung_s", 0.0)))
+	var liste: Array = sammel_daten().get("arten", {}).get("kraut", {}).get("bewegungen", [])
+	var b := sammel_wahl(liste, held.hat_bewegung, sammel_zug)
+	sammel_zug += 1
+	var dauer := held.sammle(String(b.get("name", "")), float(sammel_daten().get("ueberblendung_s", 0.0)))
 	if dauer > 0.0:
-		await get_tree().create_timer(minf(float(art.get("hand_s", 0.0)), dauer)).timeout
+		await get_tree().create_timer(minf(float(b.get("hand_s", 0.0)), dauer)).timeout
 		if not is_instance_valid(held) or not held.sammelt(): return   # losgegangen: nichts gesammelt
 	pfluecke(t)
 	_steht_auf(held.kachel)   # der Knopf zeigt, was jetzt geht

@@ -78,6 +78,21 @@ func _lauf() -> void:
 		spiel._aktion()
 		await warte_auf_kraeuter(spiel, vor)
 		pruefe("vor dem Kraut: Antippen sammelt", [z.anzahl("herbs") > vor, spiel.kraut_da(k2)], [true, false])
+	# 5. Chef 23.12. („nicht immer die gleiche Bewegung“): die Bewegungen der Liste abwechselnd; eine, die im Bau fehlt, wird
+	# übersprungen; fehlt jede, wird trotzdem gesammelt (oben: ohne Kaufmodelle hat der Held keine)
+	var liste: Array = spiel.sammel_daten()["arten"]["kraut"]["bewegungen"]
+	pruefe("Liste Kraut: Pfluecken und Aufheben", liste.map(func(b): return b["name"]), ["Pfluecken", "Aufheben"])
+	var beide := func(n: String) -> bool: return true
+	var ohne_pf := func(n: String) -> bool: return n != "Pfluecken"
+	var keine := func(n: String) -> bool: return false
+	var w := func(hat: Callable) -> Array: return range(4).map(func(i): return String(spiel.sammel_wahl(liste, hat, i).get("name", "")))
+	pruefe("beide da: abwechselnd", w.call(beide), ["Pfluecken", "Aufheben", "Pfluecken", "Aufheben"])
+	pruefe("Pfluecken fehlt im Bau: immer Aufheben", w.call(ohne_pf), ["Aufheben", "Aufheben", "Aufheben", "Aufheben"])
+	pruefe("keine da: keine Bewegung", w.call(keine), ["", "", "", ""])
+	if not spiel.held.hat_bewegung("Aufheben") and not spiel.held.hat_bewegung("Pfluecken"):
+		pruefe("Held ohne jede Bewegung der Liste: trotzdem gesammelt", z.anzahl("herbs") > nach, true)
+	else:
+		print("Bewegungen des Helden: Pfluecken %s, Aufheben %s" % [spiel.held.hat_bewegung("Pfluecken"), spiel.held.hat_bewegung("Aufheben")])
 	_ende()
 
 func _ende() -> void:

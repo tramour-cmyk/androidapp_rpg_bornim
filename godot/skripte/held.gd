@@ -189,6 +189,8 @@ func sammle(bewegung: String, ueberblendung: float) -> float:
 	sammeln_bis = zeit + anim.get_animation(bewegung).length
 	return anim.get_animation(bewegung).length
 
+func hat_bewegung(n: String) -> bool: return anim != null and anim.has_animation(n)
+
 ## true, solange er sammelt (die Bewegung bleibt); losgehen bricht ab
 func sammelt() -> bool: return sammeln_bis >= 0.0
 
