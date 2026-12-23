@@ -104,7 +104,7 @@ func _lauf() -> void:
 			heil[id] += h3.hp - 1
 	print("Heilung über 20 Kämpfe: ", heil)
 	pruefe("Großer Heiltrank heilt mehr", heil.greater_potion > heil.potion, true)
-	pruefe("Überragender heilt mehr", heil.superior_potion > heil.greater_potion, true)
+	pruefe("Kostbarer heilt mehr", heil.superior_potion > heil.greater_potion, true)
 
 	# aufruf.gd: nur, was man im Kampf trinkt
 	var held_d = tab.probe.FIGHTER.hero.hero

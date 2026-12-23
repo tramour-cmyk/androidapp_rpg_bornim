@@ -2,7 +2,7 @@
 
 Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (458). Ändern nur in der Datendatei, dann das Werkzeug laufen lassen und beides committen. Werte „alt“ stammen aus der alten Fassung (SRD) und gelten nicht für das Bornimer Rollenspielsystem; „–“ heißt noch offen. Wer füllt: Jerry Stufe, Preis, Zustand, Beute (458.2); Tom Netz, Modell, Läden (458.3); Homer Namen und Texte (458.4).
 
-**Stand:** 118 Gegenstände, davon 88 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
+**Stand:** 118 Gegenstände, davon 94 vollständig; Waffen 21, Schilde 3, Rüstung 36, Schmuck 4, Zauberfokus 3, Licht 1, Einzelstücke 15, Tränke 8, Wurfgeschosse 2, Nahrung 1, Rohstoffe 14, Werkzeug 2, Handlungsgegenstände 8.
 
 ## Nach Art
 
@@ -22,14 +22,14 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `battleaxe` | Streitaxt | haupthand | 1 | 10 | – | Laden Thessa; Beute | netz, modell |
 | `morningstar` | Morgenstern | haupthand | 3 | 15 | – | Laden Thessa; Beute | netz, modell |
 | `warhammer` | Kriegshammer | haupthand | 2 | 15 | – | Laden Thessa; Beute | netz, modell |
-| `wand` | Zauberstab | haupthand | 2 | 30 | – | Laden Thessa; Beute | netz, modell |
+| `wand` | Zauberstab | haupthand | 2 | 30 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `greatsword` | Zweihänder | beide_haende | 3 | 50 | – | Laden Thessa; Beute | netz, modell |
 | `greataxe` | Großaxt | beide_haende | 3 | 30 | – | Laden Thessa; Beute | netz, modell |
 | `maul` | Zweihandhammer | beide_haende | 4 | 10 | – | Laden Thessa; Beute | netz, modell |
 | `halberd` | Hellebarde | beide_haende | 2 | 20 | – | Laden Thessa; Beute | netz, modell |
-| `staff` | Magierstab | beide_haende | 2 | 40 | – | Laden Thessa; Beute | netz, modell |
+| `staff` | Magierstab | beide_haende | 2 | 40 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `shortbow` | Kurzbogen | beide_haende | 1 | 25 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
-| `longbow` | Langbogen | beide_haende | 3 | 50 | – | Laden Thessa; Beute | netz, modell |
+| `longbow` | Langbogen | beide_haende | 3 | 50 | unser Netz (waffen.py, Jerry) | Laden Thessa; Beute | – |
 | `light_crossbow` | Armbrust | beide_haende | 2 | 25 | – | Laden Thessa; Beute | netz, modell |
 
 ### Schilde (3)
@@ -111,13 +111,13 @@ Aus `tools/gegenstaende/gegenstaende.json` mit `python3 tools/gegenstaende.py` (
 | `ring_protection` | Ring des Ältesten (ring) | finger | 6 | 0 | keins: nur Bild im Inventar (455) | Handlung | – |
 | `gauntlets_ogre` | Kroggs Pranken (gloves) | arme | 4 | 0 | Quaternius Modular Character Outfits – Fantasy (gekauft, CC0; LISTE-BESTAND.md Figuren) | Beute Krogg | – |
 | `greataxe_grak` | Graks Kriegsaxt (greataxe) | beide_haende | 6 | 0 | unser Netz (waffen.py, Jerry) | Beute Grak | – |
-| `longsword_oakford` | Klinge von Bornim (longsword) | haupthand | 3 | 0 | – | Fund | netz, modell |
-| `staff_of_embers` | Glutstab (staff) | beide_haende | 3 | 0 | – | Fund | netz, modell |
+| `longsword_oakford` | Klinge von Bornim (longsword) | haupthand | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund | – |
+| `staff_of_embers` | Glutstab (staff) | beide_haende | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund | – |
 | `rapier_whisper` | Flüsterklinge (dagger) | haupthand | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund | – |
 | `mace_of_dawn` | Morgenröte (mace) | haupthand | 3 | 0 | – | Fund | netz, modell |
 | `greatsword_nameless` | Die Namenlose (greatsword) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
 | `spear_wolf` | Wolfsspieß (spear) | haupthand | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
-| `longbow_blackyew` | Schwarzeibe (longbow) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
+| `longbow_blackyew` | Schwarzeibe (longbow) | beide_haende | 3 | 0 | unser Netz (waffen.py, Jerry) | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | – |
 | `crossbow_nightwatch` | Nachtwache (light_crossbow) | beide_haende | 3 | 0 | – | Fund Truhe in der Blutzahnhöhle (cave_3, 870.14) | netz, modell |
 | `amulet_grimfang` | Grimmzahns Fang (amulet) | hals | 5 | 0 | keins: nur Bild im Inventar (455) | Beute Grimmzahn | – |
 | `cloak_protection` | Wehrmantel (cloak) | umhang | 4 | 0 | unser Netz auf dem Kaufkörper (held3.py, kauf_kleid.py; 376.1) | Beute Riesenspinne | – |

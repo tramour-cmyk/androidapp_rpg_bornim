@@ -11,7 +11,7 @@
 - **Zielgesteuert prüfen:** Erfolgskriterium/Test vorab festlegen und erst melden, wenn der Beleg grün ist.
 
 ## Arbeitsregeln (für alle Threads)
-1. **Auftrag & Format:** Auftrag steht in der ersten Nachricht (auch Systemmeldung). Jede Nachricht beginnt mit `**Name** [TT.MM., HH:MM]` (Berliner Zeit, `TZ=Europe/Berlin date '+%d.%m., %H:%M'`), generisches Maskulinum, kurz und einfach (KISS).
+1. **Auftrag & Format:** Auftrag steht in der ersten Nachricht (auch Systemmeldung). Jede Nachricht beginnt mit `**Name** [TT.MM., HH:MM]` (Berliner Zeit; unter Linux `TZ=Europe/Berlin date '+%d.%m., %H:%M'`, am Windows-Rechner `date '+%d.%m., %H:%M'` ohne `TZ=`, weil die Git-Shell mit `TZ=` eine Stunde nachgeht), generisches Maskulinum, kurz und einfach (KISS).
 2. **Belegpflicht:** Nichts raten, sondern belegen (Datei, Lauf/Befehl mit Ausgabe, Bild/Film mit Einzelbild-Urteil). Unklarer Auftrag oder fehlender Beleg: anhalten, Frage zurückmelden.
 3. **Pflichtlektüre vor Start:** Maß ist `docs/PROJEKTPLAN.md`. Design-, Story-, Bild- und Ton-Threads lesen vor dem ersten Schritt `docs/DESIGN-LEITBILD.md`, `docs/profile/Signatur und Leben.md`, `docs/DESIGN-STIL.md` („Auf einen Blick“, „Signatur“) sowie Auftrags-Profile (bei Orten zusätzlich `docs/DESIGN-ABNAHME.md` „Ort fertig“; bei Story `docs/STORY-ROTER-FADEN.md`). Reine Code-, Bau- und Test-Threads lesen stattdessen `docs/KURZ-SIGNATUR.md`. Bei Widerspruch gilt das Leitbild.
 4. **Funde & Texte:** Fund außerhalb des Auftrags: zurückmelden und im Projektplan eintragen, nicht beheben. Fremde Dateien nur mit kommerzieller Lizenz; Spieltexte nur aus der Quelle, nie erfunden oder umgeschrieben.

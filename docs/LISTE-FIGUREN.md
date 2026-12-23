@@ -69,21 +69,21 @@ Erzeugt von `tools/figuren.py` aus den Quellen, die das Spiel liest (Kopf des We
 | Kennung | Name | Gruppe | Stufe, Leben, Schutz, Angriff/Abwehr, Schaden | Art, Schwäche | Handlungen | Sonderregel, Beute | Auftritt | Kampfgruppe |
 |---|---|---|---|---|---|---|---|---|
 | `giant_rat` | Riesenratte / Giant Rat | Tier | 1, 20, 1, 10/5, 3 | nah, feuer ×1,5 | bite | NONE, stich; potion 8 %, raw_meat 30 % | forest Tag 22 %, cave Tag 6 % | RATTE: 1 × giant_rat |
-| `kobold` | Kobold / Kobold | Kobold | 1, 24, 1, 10/5, 3 | nah | stab (allgemein) | PACK_TACTICS, stich; potion 12 %, alchemist_fire 4 % | forest Tag 10 %, forest Nacht 10 %, deep_forest Tag 14 %, deep_forest Nacht 10 % | KOBOLDS: 3 × kobold |
-| `stirge` | Riesenegel / Giant Leech | Tier | 1, 18, 2, 15/9, 3 | nah, feuer ×1,5 | stab (allgemein) | BLOOD_DRAIN, stich; potion 6 % | forest Tag 6 %, forest Nacht 10 %, deep_forest Tag 8 %, deep_forest Nacht 8 % | LEECHES: 1 × stirge |
+| `kobold` | Kobold / Kobold | Kobold | 1, 24, 1, 10/5, 3 | nah | stab | PACK_TACTICS, stich; potion 12 %, alchemist_fire 4 % | forest Tag 10 %, forest Nacht 10 %, deep_forest Tag 14 %, deep_forest Nacht 10 % | KOBOLDS: 3 × kobold |
+| `stirge` | Riesenegel / Giant Leech | Tier | 1, 18, 2, 15/9, 3 | nah, feuer ×1,5 | sucker | BLOOD_DRAIN, stich; potion 6 % | forest Tag 6 %, forest Nacht 10 %, deep_forest Tag 8 %, deep_forest Nacht 8 % | LEECHES: 1 × stirge |
 | `wolf` | Wolf / Wolf | Tier | 2, 25, 1, 15/12, 6 | nah, feuer ×1,5 | pounce, circle | KNOCKDOWN, stich; potion 12 %, raw_meat 60 %, wolf_pelt 45 % | forest Tag 20 %, forest Nacht 24 %, deep_forest Tag 22 %, deep_forest Nacht 22 % | RUDEL: Leitwolf mit 1–2 Jungwolf |
-| `boar` | Wildschwein / Boar | Tier | 2, 29, 0, 10/8, 3 | nah, stich ×1,5, schnitt ×0,5 | stab (allgemein) | CHARGE, schnitt; potion 8 %, raw_meat 80 %, boar_tusk 50 % | forest Tag 10 %, deep_forest Tag 14 % | BOARS: 1 × boar |
-| `giant_centipede` | Riesen-Hundertfüßer / Giant Centipede | Tier | 2, 22, 1, 15/12, 3 | nah, wucht ×1,5, stich ×0,5 | stab (allgemein) | POISON, stich; potion 10 % | forest Tag 7 %, deep_forest Tag 8 % | CENTIPEDES: 1 × giant_centipede |
+| `boar` | Wildschwein / Boar | Tier | 2, 29, 0, 10/8, 3 | nah, stich ×1,5, schnitt ×0,5 | tusks | CHARGE, schnitt; potion 8 %, raw_meat 80 %, boar_tusk 50 % | forest Tag 10 %, deep_forest Tag 14 % | BOARS: 1 × boar |
+| `giant_centipede` | Riesen-Hundertfüßer / Giant Centipede | Tier | 2, 22, 1, 15/12, 3 | nah, wucht ×1,5, stich ×0,5 | poison_claws | POISON, stich; potion 10 % | forest Tag 7 %, deep_forest Tag 8 % | CENTIPEDES: 1 × giant_centipede |
 | `goblin` | Goblin / Goblin | Goblin | 2, 18, 2, 15/16, 5 | nah | slash, flank | NONE, schnitt; potion 15 %, alchemist_fire 6 % | forest Tag 17 %, forest Nacht 10 %, deep_forest Tag 12 %, cave Tag 23 % | GOBLINS: 3 × goblin |
 | `goblin_archer` | Goblin-Späher / Goblin Scout | Goblin | 2, 22, 1, 15/12, 5 | fern | aim, shadow | NONE, stich; potion 15 %, alchemist_fire 5 % | forest Tag 8 %, deep_forest Tag 8 %, cave Tag 12 % | SCOUTS: 3 × goblin_archer |
-| `skeleton` | Skelett / Skeleton | Untoter | 2, 36, 1, 15/12, 5 | nah, wucht ×1,5, stich ×0,5, gift ×0 | stab (allgemein) | NONE, stich; potion 8 %, holy_water 4 % | forest Nacht 18 %, deep_forest Nacht 16 %, cave Tag 14 % | SKELETT: 1 × skeleton |
+| `skeleton` | Skelett / Skeleton | Untoter | 2, 36, 1, 15/12, 5 | nah, wucht ×1,5, stich ×0,5, gift ×0 | stab | NONE, stich; potion 8 %, holy_water 4 % | forest Nacht 18 %, deep_forest Nacht 16 %, cave Tag 14 % | SKELETT: 1 × skeleton |
 | `zombie` | Wiedergänger / Revenant | Untoter | 2, 44, 0, 10/2, 3 | nah, feuer ×1,5, gift ×0 | claw | UNDEAD_FORTITUDE, wucht; potion 10 %, holy_water 6 % | forest Nacht 14 %, deep_forest Nacht 12 %, cave Tag 9 % | WIEDERGAENGER: 1 × zombie |
 | `giant_bat` | Riesenfledermaus / Giant Bat | Tier | 3, 46, 1, 20/17, 5 | nah, stich ×1,5 | bite | EVASIVE, stich; potion 10 %, bat_wing 60 % | forest Nacht 14 %, deep_forest Nacht 16 %, cave Tag 12 % | FLEDERMAUS: 1 × giant_bat |
 | `goblin_shaman` | Goblin-Schamane / Goblin Shaman | Goblin | 3, 29, 1, 15/15, 4 | zauber, stich ×1,5, feuer ×0,5 | slash, flank (wie goblin) | SHAMAN, wucht; potion 25 %, greater_potion 6 % | deep_forest Tag 6 %, cave Tag 8 % | SHAMANS: 3 × goblin_shaman |
 | `giant_spider` | Riesenspinne / Giant Spider | Tier | 4, 43, 2, 25/24, 7 | nah, feuer ×1,5, gift ×0,5 | venom, web | POISON, stich; greater_potion 15 %, spider_gland 60 %, spider_silk 50 % | deep_forest Tag 8 %, deep_forest Nacht 10 %, cave Tag 5 % | SPINNE: 1 × giant_spider |
 | `ghoul` | Grabhund / Grave Hound | Untoter | 4, 37, 1, 25/20, 6 | nah, licht ×1,5, gift ×0 | bite | PARALYZE, schnitt; greater_potion 15 %, holy_water 6 % | deep_forest Nacht 6 %, cave Tag 6 % | GRABHUND: 1 × ghoul |
-| `ochre_jelly` | Säureschnecke / Acid Slug | Tier | 5, 44, 0, 30/17, 5 | nah, feuer ×1,5, saeure ×0 | stab (allgemein) | ACID, wucht; greater_potion 20 % | cave Tag 3 % | SLUGS: 1 × ochre_jelly |
-| `bugbear` | Krogg der Grobian / Krogg the Brute | Bärenschrat | 4, 55, 2, 20/28, 7 | nah | stab (allgemein) | SURPRISE_ATTACK, stich; rusty_key 100 % | – | KROGG: 1 × bugbear |
+| `ochre_jelly` | Säureschnecke / Acid Slug | Tier | 5, 44, 0, 30/17, 5 | nah, feuer ×1,5, saeure ×0 | tongue | ACID, wucht; greater_potion 20 % | cave Tag 3 % | SLUGS: 1 × ochre_jelly |
+| `bugbear` | Krogg der Grobian / Krogg the Brute | Bärenschrat | 4, 55, 2, 20/28, 7 | nah | morningstar, paw | SURPRISE_ATTACK, stich; rusty_key 100 % | – | KROGG: 1 × bugbear |
 | `dire_wolf` | Grimmzahn, der Leitwolf / Grimfang, the Pack Leader | Tier | 5, 55, 2, 22/29, 7 | nah | pounce, circle (wie wolf) | KNOCKDOWN, stich; greater_potion 50 %, wolf_pelt 100 %, raw_meat 100 % | – | GRIMM: mit Leibwache: 2 × Wolf |
 | `hobgoblin_captain` | Hauptmann Grak / Captain Grak | Goblin-Hauptmann | 6, 60, 2, 25/38, 7 | nah | heavy, breakthrough, call, gather | MARTIAL_ADVANTAGE, schnitt; sun_amulet 100 %, prophet_letter 100 %, grak_key 100 % | – | GRAK: 1 × hobgoblin_captain |
 
@@ -106,26 +106,62 @@ Erzeugt von `tools/figuren.py` aus den Quellen, die das Spiel liest (Kopf des We
 | `giant_spider` | giant_spider | 3 | 3 | 3 | 3 | bite | Kaufhäute (erst im Kampfbau) | Lefzen | – |
 | `ghoul` | ghoul | 3 | 3 | 3 | 3 | hit_slash | Kaufhäute (erst im Kampfbau) | Lefzen, Umsehen | – |
 | `ochre_jelly` | ochre_jelly | 3 | 3 | 3 | 3 | hit_smash | Kaufhäute (erst im Kampfbau) | Umsehen | – |
-| `bugbear` | bugbear | 3 | 3 | 3 | 0 | hit_smash | krogg | – | – |
+| `bugbear` | bugbear | 3 | 3 | 3 | 3 | hit_smash | krogg | – | – |
 | `dire_wolf` | wolf | 3 | 3 | 3 | 3 | bite | Kaufhäute (erst im Kampfbau) | Lefzen, UmsehenL, UmsehenR, Scharren, Hecheln, Knurren, HockeUmsehenL, HockeUmsehenR, HockeHecheln, HockeKnurren | Stehen, Gehen, Hocke, Sprung, Biss, Treffer, Ausweichen, Tod, Heulen, Lefzen, Scharren, ScharrenR |
-| `hobgoblin_captain` | hobgoblin_captain | 3 | 3 | 3 | 0 | hit_slash | hauptmann | – | – |
+| `hobgoblin_captain` | hobgoblin_captain | 3 | 3 | 3 | 3 | hit_slash | hauptmann | – | – |
 
-### Lücken (14)
+### Kampf (2188.1, Regelseite 2188)
+
+Aus `werte.json` „arena“ (Chef 02.12., 12:30, 13:14). Schlüssel wie `kapsel_je_art`; Reichweite ab der eigenen Vorderkante; Schussweite ab dem eigenen Punkt.
+
+| Figur | Form von oben | Höhe | Sichtfeld | Nahangriffe (Form, Reichweite) | Fernangriff (Schussweite) |
+|---|---|---|---|---|---|
+| `held:CLERIC:quarterstaff` | Kapsel r 0,31 m, Länge 0,12 m, quer, vorn 0,4 m | nach Volk (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen × 0,93) | 120°, Kopf drehen +90° | Stab (Bogen −60° bis +60°, Treffer am Anfang, 0,77 m ab Vorderkante) | – |
+| `held:FIGHTER:longsword` | Kapsel r 0,45 m, Länge 0,16 m, laengs, vorn 0,68 m | nach Volk (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen × 0,93) | 120°, Kopf drehen +90° | Schwerthieb (Bogen −60° bis +60°, Treffer am Anfang, 0,6 m ab Vorderkante); Stich (Linie, 0,8 m ab Vorderkante) | – |
+| `held:ROGUE:dagger` | Kapsel r 0,31 m, Länge 0,1 m, quer, vorn 0,37 m | nach Volk (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen × 0,93) | 120°, Kopf drehen +90° | Dolch (Linie, 0,5 m ab Vorderkante) | – |
+| `held:ROGUE:shortbow` | Kapsel r 0,31 m, Länge 0,1 m, quer, vorn 0,37 m | nach Volk (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen × 0,93) | 120°, Kopf drehen +90° | – | shortbow 18 m |
+| `held:WIZARD:quarterstaff` | Kapsel r 0,35 m, Länge 0,01 m, quer, vorn 0,49 m | nach Volk (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen × 0,93) | 120°, Kopf drehen +90° | Stab (Bogen −60° bis +60°, Treffer am Anfang, 0,69 m ab Vorderkante) | – |
+| `soeldner:CLERIC:quarterstaff` | Kapsel r 0,31 m, Länge 0,12 m, quer, vorn 0,4 m | nach Volk (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen × 0,93) | 120°, Kopf drehen +90° | Stab (Bogen −60° bis +60°, Treffer am Anfang, 0,77 m ab Vorderkante) | – |
+| `soeldner:FIGHTER:longsword` | Kapsel r 0,45 m, Länge 0,16 m, laengs, vorn 0,68 m | nach Volk (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen × 0,93) | 120°, Kopf drehen +90° | Schwerthieb (Bogen −60° bis +60°, Treffer am Anfang, 0,6 m ab Vorderkante); Stich (Linie, 0,8 m ab Vorderkante) | – |
+| `soeldner:ROGUE:shortbow` | Kapsel r 0,31 m, Länge 0,1 m, quer, vorn 0,37 m | nach Volk (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen × 0,93) | 120°, Kopf drehen +90° | – | shortbow 18 m |
+| `soeldner:WIZARD:quarterstaff` | Kapsel r 0,35 m, Länge 0,01 m, quer, vorn 0,49 m | nach Volk (Mensch 1,75, Elf 1,72, Zwerg 1,35, Hügelvolk 1,05, Orkblütiger 1,85; Frauen × 0,93) | 120°, Kopf drehen +90° | Stab (Bogen −60° bis +60°, Treffer am Anfang, 0,69 m ab Vorderkante) | – |
+| `Goblin` | Kapsel r 0,41 m, Länge 0,03 m, quer, vorn 0,49 m | 1,45 m | 120°, Kopf drehen +90° | Schwerthieb (Bogen −60° bis +60°, Treffer am Anfang, 0,4 m ab Vorderkante) | – |
+| `Goblin-Schamane` | Kapsel r 0,32 m, Länge 0,14 m, laengs, vorn 0,54 m | 1,35 m | 120°, Kopf drehen +90° | Stab (Bogen −60° bis +60°, Treffer am Anfang, 0,89 m ab Vorderkante) | goblin_shaman 18 m |
+| `Goblin-Späher` | Kapsel r 0,3 m, Länge 0,13 m, quer, vorn 0,36 m | 1,4 m | 120°, Kopf drehen +90° | – | goblin_archer 18 m |
+| `Grabhund` | Kapsel r 0,34 m, Länge 0,94 m, laengs, vorn 1,17 m | 1,35 m | 120°, Kopf drehen +90° | Biss (Linie, 0,1 m ab Vorderkante) | – |
+| `Grak` | Kapsel r 0,48 m, Länge 0,04 m, quer, vorn 0,46 m | 2,4 m | 120°, Kopf drehen +90° | große Waffe (Bogen −90° bis +90°, Treffer am Ende, 1,67 m ab Vorderkante) | – |
+| `Grimmzahn` | Kapsel r 0,67 m, Länge 2,61 m, laengs, vorn 2,45 m | 2,45 m | 120°, Kopf drehen +90° | Biss (Linie, 0,31 m ab Vorderkante) | – |
+| `Kobold` | Kapsel r 0,29 m, Länge 0,12 m, laengs, vorn 0,37 m | 1 m | 120°, Kopf drehen +90° | Speer (Linie, 0,8 m ab Vorderkante) | – |
+| `Kobold:fell` | Kapsel r 0,29 m, Länge 0,12 m, laengs, vorn 0,37 m | 1 m | 120°, Kopf drehen +90° | Dolch (Linie, 0,6 m ab Vorderkante) | – |
+| `Krogg` | Kapsel r 0,6 m, Länge 0,99 m, quer, vorn 0,56 m | 2,75 m | 120°, Kopf drehen +90° | große Waffe (Bogen −90° bis +90°, Treffer am Ende, 1,91 m ab Vorderkante) | – |
+| `Riesen-Hundertfüßer` | Kapsel r 0,37 m, Länge 0,83 m, laengs, vorn 0,78 m | 0,35 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | – |
+| `Riesenegel` | Kapsel r 0,3 m, Länge 0,43 m, laengs, vorn 0,53 m | 0,3 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | – |
+| `Riesenfledermaus` | Kapsel r 0,26 m, Länge 1,17 m, quer, vorn 0,35 m | 0,95 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | – |
+| `Riesenratte` | Kapsel r 0,37 m, Länge 0,69 m, laengs, vorn 1,03 m | 0,55 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | – |
+| `Riesenspinne` | Kapsel r 0,81 m, Länge 0,09 m, quer, vorn 0,9 m | 0,45 m | 120°, Kopf drehen +90° | Biss (Linie, 0 m ab Vorderkante) | giant_spider_netz 6 m |
+| `Skelett:schild` | Kapsel r 0,22 m, Länge 0,25 m, quer, vorn 0,35 m | 2,3 m | 120°, Kopf drehen +90° | Schwerthieb (Bogen −60° bis +60°, Treffer am Anfang, 1,26 m ab Vorderkante) | – |
+| `Skelett:schwert` | Kapsel r 0,21 m, Länge 0,27 m, quer, vorn 0,21 m | 2,35 m | 120°, Kopf drehen +90° | Schwerthieb (Bogen −60° bis +60°, Treffer am Anfang, 1,31 m ab Vorderkante) | – |
+| `Skelett:speer` | Kapsel r 0,2 m, Länge 0,47 m, quer, vorn 0,2 m | 2,4 m | 120°, Kopf drehen +90° | Speer (Linie, 1,45 m ab Vorderkante) | – |
+| `Säureschnecke` | Kapsel r 0,32 m, Länge 2,34 m, laengs, vorn 1,78 m | 0,7 m | 120°, Kopf drehen +90° | Biss (Linie, 0,07 m ab Vorderkante) | ochre_jelly_saeure 4 m |
+| `Wiedergänger:hemd` | Kapsel r 0,66 m, Länge 0,02 m, laengs, vorn 0,6 m | 2,1 m | 120°, Kopf drehen +90° | Klaue (Bogen −45° bis +45°, Treffer am Anfang, 1,12 m ab Vorderkante) | – |
+| `Wiedergänger:kette` | Kapsel r 0,64 m, Länge 0,03 m, laengs, vorn 0,6 m | 2,05 m | 120°, Kopf drehen +90° | Klaue (Bogen −45° bis +45°, Treffer am Anfang, 1,08 m ab Vorderkante) | – |
+| `Wiedergänger:lumpen` | Kapsel r 0,67 m, Länge 0,01 m, laengs, vorn 0,62 m | 2,15 m | 120°, Kopf drehen +90° | Klaue (Bogen −45° bis +45°, Treffer am Anfang, 1,16 m ab Vorderkante) | – |
+| `Wildschwein` | Kapsel r 0,33 m, Länge 0,98 m, laengs, vorn 0,86 m | 0,95 m | 120°, Kopf drehen +90° | Hauer (Bogen −30° bis +30°, Treffer am Anfang, 0 m ab Vorderkante) | – |
+| `Wolf` | Kapsel r 0,38 m, Länge 1,49 m, laengs, vorn 1,4 m | 1,55 m | 120°, Kopf drehen +90° | Biss (Linie, 0,18 m ab Vorderkante) | – |
+
+### Lücken (11)
 
 - `giant_rat`: nur eine Handlung (bite; Chef 08.11. „mehr als eine Handlung je Monsterart“)
 - `kobold`: nur eine Handlung (stab; Chef 08.11. „mehr als eine Handlung je Monsterart“)
-- `stirge`: nur eine Handlung (stab; Chef 08.11. „mehr als eine Handlung je Monsterart“)
-- `boar`: nur eine Handlung (stab; Chef 08.11. „mehr als eine Handlung je Monsterart“)
-- `giant_centipede`: nur eine Handlung (stab; Chef 08.11. „mehr als eine Handlung je Monsterart“)
+- `stirge`: nur eine Handlung (sucker; Chef 08.11. „mehr als eine Handlung je Monsterart“)
+- `boar`: nur eine Handlung (tusks; Chef 08.11. „mehr als eine Handlung je Monsterart“)
+- `giant_centipede`: nur eine Handlung (poison_claws; Chef 08.11. „mehr als eine Handlung je Monsterart“)
 - `giant_centipede`: ohne Ruhebewegung auf der Karte („ruhe“)
 - `skeleton`: nur eine Handlung (stab; Chef 08.11. „mehr als eine Handlung je Monsterart“)
 - `zombie`: nur eine Handlung (claw; Chef 08.11. „mehr als eine Handlung je Monsterart“)
 - `giant_bat`: nur eine Handlung (bite; Chef 08.11. „mehr als eine Handlung je Monsterart“)
 - `ghoul`: nur eine Handlung (bite; Chef 08.11. „mehr als eine Handlung je Monsterart“)
-- `ochre_jelly`: nur eine Handlung (stab; Chef 08.11. „mehr als eine Handlung je Monsterart“)
-- `bugbear`: nur eine Handlung (stab; Chef 08.11. „mehr als eine Handlung je Monsterart“)
-- `bugbear`: Klang Stimme: 0 Fassungen (idle_bugbear)
-- `hobgoblin_captain`: Klang Stimme: 0 Fassungen (idle_hobgoblin_captain)
+- `ochre_jelly`: nur eine Handlung (tongue; Chef 08.11. „mehr als eine Handlung je Monsterart“)
 
 <!-- figuren.py: Ende -->
 

@@ -415,22 +415,16 @@ static func reiter(m: Menue) -> void:
 	var z := m.z
 	var zk := func(name_: String, wert, satz: String, tut: Callable, zeichen := "", buchstabe := "", an_ := true) -> Zeichenknopf:
 		return Zeichenknopf.new(name_, wert, satz, func(): m._tue(tut), m.erklaere_zeichen, an_, zeichen, buchstabe)
+	# Nacht 22.12. (Chef: „Rahmen an … den Test-Knöpfen weg“): jeder Eintrag eine antippbare Zeile ohne Rahmen (test_knopf)
 	var reihe := func(knoepfe: Array) -> void:
-		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", int(6 * Menue.DP))
-		for k in knoepfe:
-			var b := Stil.knopf(String(k[0]), k[1], k.size() > 2 and bool(k[2]))   # 1034: [2] gewählt (Gegner des Probekampfs)
-			b.clip_text = false   # 425 (Pruefer 01.11.: „Wolf mit Jungwölfen“ am Rand abgeschnitten): lange Namen brechen um
-			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			r.add_child(b)
-		m.inhalt.add_child(r)
+		for k in knoepfe: m.inhalt.add_child(test_knopf(String(k[0]), k[1], k.size() > 2 and bool(k[2])))   # 1034: [2] gewählt
 		m.luecke(6)
 	m.zeile(t.call("Testmodus", "Test mode").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))   # 584: Kopf wie alt (TestTab.kt 50, MenuHead)
 	m.luecke(8)
 	# 1480 (Chef 16.11., 17:53: t293.7 mit „Schnell“ getestet, falsches ✗): oben in Rot, wenn ein Schalter an ist, der das Ergebnis
 	# eines Prüfpunkts verfälscht
 	var faelscht := verfaelscht(de)
-	if faelscht != "": m.zeile(faelscht, 12, Stil.WARN)
+	if faelscht != "": m.zeile(faelscht, Stil.KLEIN_SP, Stil.WARN)
 	absturz(m, t)
 	# 1020.1 A: Lage merken und zurück, Einmaliges zurücksetzen, Herkunft für den Schnellstart im Hauptmenü
 	m.gruppe(t.call("Schnelltest", "Quick test"))
@@ -713,7 +707,7 @@ static func probekampf(m: Menue, t: Callable, zk: Callable, reihe: Callable, fs:
 			zk.call(t.call("Andere Hand", "Other hand"), neben_name, t.call("Andere Hand: wie die Herkunft, leer, Schild, Rundschild, Dolch. Bei zweihändiger Waffe bleibt sie leer.",
 				"Other hand: by origin, empty, shield, round shield, dagger. Stays empty with a two-handed weapon."), func(): probe_neben = String(weiter(["*"] + NEBENHAND, probe_neben)), "SHIELD"),
 			zk.call(t.call("Tasche", "Bag"), String(taschen[probe_tasche]), t.call("Was der Testheld im Kampf trinken oder werfen kann: 2 Heiltränke, nichts, oder Tränke und Brandflaschen.",
-				"What the test hero can drink or throw: 2 healing potions, nothing, or potions and fire flasks."), func(): probe_tasche = String(weiter(taschen.keys(), probe_tasche)), "SUPPLY"),
+				"What the test hero can drink or throw: 2 healing potions, nothing, or potions and firebottles."), func(): probe_tasche = String(weiter(taschen.keys(), probe_tasche)), "SUPPLY"),
 			zk.call(t.call("Tageszeit", "Time of day"), String(zeiten[probe_zeit]), t.call("Licht im Kampfort: nach der Spieluhr, Tag, Abend oder Nacht.", "Light at the battle place: by the game clock, day, evening or night."),
 				func(): probe_zeit = String(weiter(PROBE_ZEITEN, probe_zeit)), "CLOCK")])
 		if probe_waffen_auf:
@@ -936,14 +930,8 @@ static func absturz(m: Menue, t: Callable) -> void:
 	text += t.call("Voriger Lauf (%s), Fehler:\n", "Previous run (%s), errors:\n") % (b.get("datei", "–")) + "\n".join(PackedStringArray(b.get("fehler", [])))
 	text += t.call("\n\nVoriger Lauf, Ende:\n", "\n\nPrevious run, end:\n") + String(b.get("ende", "–"))
 	text += t.call("\n\nSeit Start, Fehler:\n", "\n\nSince start, errors:\n") + "\n".join(PackedStringArray(jetzt))
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", int(6 * Menue.DP))
-	r.add_child(Stil.knopf(t.call("Absturzbericht schließen", "Hide crash report") if bericht_auf else t.call("Absturzbericht zeigen …", "Show crash report…"), func(): bericht_auf = not bericht_auf; m.baue()))
-	if bericht_auf:
-		var k := Stil.knopf(t.call("Kopieren", "Copy"), func(): DisplayServer.clipboard_set(text); m.meldung(t.call("Absturzbericht kopiert.", "Crash report copied.")))
-		k.size_flags_stretch_ratio = 0.5
-		r.add_child(k)
-	m.inhalt.add_child(r)
+	m.inhalt.add_child(test_knopf(t.call("Absturzbericht schließen", "Hide crash report") if bericht_auf else t.call("Absturzbericht zeigen …", "Show crash report…"), func(): bericht_auf = not bericht_auf; m.baue()))
+	if bericht_auf: m.inhalt.add_child(test_knopf(t.call("Kopieren", "Copy"), func(): DisplayServer.clipboard_set(text); m.meldung(t.call("Absturzbericht kopiert.", "Crash report copied."))))
 	m.luecke(6)
 	if bericht_auf: m.zeile(text.left(3000) + ("\n…" if text.length() > 3000 else ""), 10, Stil.TEXT)
 
@@ -970,3 +958,13 @@ static func lage_auftraege(l: Dictionary, z: Zustand) -> void:
 		z.flaggen.erase("job_%s_seen" % w)
 		if not j.is_empty() and z.anzahl(String(j["ding"])) > 0: z.weg(String(j["ding"]), z.anzahl(String(j["ding"])))
 	for w in String(l.get("unerkundet", "")).split(",", false): z.erkundet.erase(w)
+
+# Nacht 22.12. (Chef: „Rahmen an … den Test-Knöpfen weg“; Leitfaden „Antippbar“): ein Eintrag des Testmenüs als antippbare Zeile
+# über die ganze Breite ohne Rahmen, links der Text, rechts das goldene „›“ (Spielstaende.zeile_mit_pfeil, wie die Prüfliste darunter);
+# gewählt (Gegner des Probekampfs) hell auf RAISED. Nicht Spielstaende.knopf: in halber Breite mit 15 sp in Versalien brachen Namen
+# wie „Zweihandhammer“ mitten im Wort um (probekampf_1020, Knopftext)
+static func test_knopf(text: String, tat: Callable, gewaehlt := false) -> PanelContainer:
+	var k := Spielstaende.zeile_mit_pfeil(text, tat, Stil.BRIGHT if gewaehlt else Stil.TEXT)
+	k.set_meta("gewaehlt", gewaehlt)
+	if gewaehlt: k.add_theme_stylebox_override("panel", Stil.kasten(Stil.RAISED, Color(0, 0, 0, 0), 0.0))
+	return k
