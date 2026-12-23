@@ -92,30 +92,32 @@ def main():
 
     with ThreadPoolExecutor(a.neben) as ex:
         for name, rc, daten, diffs, text in ex.map(lauf, [(a.projekt, a.godot, k) for k in wahl]):
-            if rc != 0 or not daten:
+            hat_fehler = rc != 0 or not daten
+            if hat_fehler:
                 fehler += 1
                 print("FEHLER", name, "rc=", rc, daten, flush=True)
                 for df in diffs[:5]:
                     print(" ", df, flush=True)
                 if not daten:
                     print("\n".join(text.splitlines()[-10:]), flush=True)
-                continue
-            tr = int(daten["treffer"])
-            nu = int(daten["neu"])
-            k1 = int(daten["ueber_1mm"])
-            g2 = int(daten["ueber_2cm"])
-            mx = float(daten["max_m"])
+                    continue
+            tr = int(daten.get("treffer", 0))
+            nu = int(daten.get("neu", 0))
+            k1 = int(daten.get("ueber_1mm", 0))
+            g2 = int(daten.get("ueber_2cm", 0))
+            mx = float(daten.get("max_m", 0.0))
             tot_treffer += tr
             tot_neu += nu
             tot_1mm += k1
             tot_2cm += g2
             max_m = max(max_m, mx)
-            if k1 > 0 or g2 > 0 or tr == 0:
+            if not hat_fehler and (k1 > 0 or g2 > 0 or tr == 0):
                 fehler += 1
-            print("%-28s treffer=%6d neu=%6d >1mm=%d >2cm=%d max=%.7f m (%s, %s Bilder)" % (
-                name, tr, nu, k1, g2, mx, daten["ausgang"], daten["bilder"]), flush=True)
-            for df in diffs[:5]:
-                print(" ", df, flush=True)
+            if not hat_fehler:
+                print("%-28s treffer=%6d neu=%6d >1mm=%d >2cm=%d max=%.7f m (%s, %s Bilder)" % (
+                    name, tr, nu, k1, g2, mx, daten.get("ausgang", "?"), daten.get("bilder", "?")), flush=True)
+                for df in diffs[:5]:
+                    print(" ", df, flush=True)
 
     print("SUMME (%d Kämpfe): treffer=%d neu=%d >1mm=%d >2cm=%d max=%.7f m fehler=%d" % (
         len(wahl), tot_treffer, tot_neu, tot_1mm, tot_2cm, max_m, fehler))

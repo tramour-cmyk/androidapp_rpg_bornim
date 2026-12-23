@@ -5742,10 +5742,14 @@ static func _kapsel_abstand(a: Variant, b: Variant) -> float:
 func _cache_pruefen_merke(art: String, tag: String, d: float) -> void:
 	cache_pruef_treffer += 1
 	cache_pruef_max_m = maxf(cache_pruef_max_m, d)
-	if d > 0.001:
+	var cfg: Dictionary = _waffen_stopp_regel().get("cache_pruefen", {})
+	if cfg.is_empty():
+		push_error("waffen_stopp.json: cache_pruefen fehlt")
+		return
+	if d > float(cfg["warn_m"]):
 		cache_pruef_ueber_1mm += 1
 		print("CACHE_DIFF|%s|%s|%s|%.5f|Bild %d" % [art, tag, fighter.id if fighter else name, d, Engine.get_process_frames()])
-	if d > 0.02:
+	if d > float(cfg["fehler_m"]):
 		cache_pruef_ueber_2cm += 1
 
 static func _kapsel_kopie(a: Array) -> Array:
