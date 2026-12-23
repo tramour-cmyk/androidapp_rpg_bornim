@@ -350,7 +350,7 @@ jobs:
           for f in $RUNNER_TEMP/klassen/schrank_*.glb; do [ -f "$f" ] || continue; n=$(basename $f .glb); cp $f $D/$n.bin; echo daten/$n.bin >> $D/kauf.txt; done
           # 475 (Chef 03.11., 07:45/07:47): die Leute des Dorfs auf dem Kaufkoerper in ihrer Kleidung (held_klassen.py LEUTE_KAUF), Gesicht
           # je Person waehlt Godot (heldfigur.gd person, leute.json kauf); scheitert eine Person, bleibt ihre alte Figur
-          # NPC_STUFE4=1 (Chef 23.12., 13:32): normierte Stufe-4-v2-NPCs aus $KAUF/anhang/stufe1/npc_stufe4_v2/ mit SHA256-Pruefung, sonst Rueckfall
+          # NPC_STUFE4=1 (Chef 23.12., „Ja, beides frei“ an Sokrates): normierte Stufe-4-v2-NPCs aus $KAUF/anhang/stufe1/npc_stufe4_v2/ mit SHA256-Pruefung, sonst Rueckfall
           if [ "${NPC_STUFE4:-1}" = "1" ] && [ -d "$KAUF/anhang/stufe1/npc_stufe4_v2" ]; then
             npc_dir="$KAUF/anhang/stufe1/npc_stufe4_v2"
             [ -f "$npc_dir/aldric.glb" ] || npc_dir="$npc_dir/npc_stufe4_v2"
