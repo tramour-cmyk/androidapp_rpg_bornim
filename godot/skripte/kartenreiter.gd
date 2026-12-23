@@ -29,7 +29,7 @@ var gezeigt := ""
 var uebersicht := false
 var schalter := {"QUESTS": true, "PEOPLE": true, "SERVICES": true}
 var flaeche: Control
-var tipp_kasten: PanelContainer
+var tipp_kasten: Control
 # 528 (ChronicleTab „Auf der Karte“, MapLook.focusWho): wer gezeigt werden soll; die Karte oeffnet auf seinem Zeichen mit dem Namen
 static var fokus_wer := ""
 var fokus := {}
@@ -207,17 +207,13 @@ func baue() -> void:
 func tipp(text: String, chronik := false) -> void:
 	if tipp_kasten: tipp_kasten.queue_free(); tipp_kasten = null
 	if text == "": return
-	var spalte := VBoxContainer.new()
-	spalte.add_theme_constant_override("separation", int(6 * DP))
-	spalte.add_child(Stil.txt(text, 15, Stil.BRIGHT))
+	var b: Control = null
 	if chronik:
-		var b := Spielstaende.knopf("neben", wort("chronik"), zur_chronik)   # Leitfaden „Knöpfe“ (Nacharbeit 23.12.): ohne Rahmen, „›“ rechts
+		b = Spielstaende.knopf("neben", wort("chronik"), zur_chronik)   # Leitfaden „Knöpfe“ (Nacharbeit 23.12.): ohne Rahmen, „›“ rechts
 		b.size_flags_horizontal = Control.SIZE_SHRINK_END
-		spalte.add_child(b)
-	tipp_kasten = Stil.rahmen(spalte)
-	tipp_kasten.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	tipp_kasten.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	tipp_kasten.offset_left = 8 * DP; tipp_kasten.offset_right = -8 * DP; tipp_kasten.offset_bottom = -8 * DP
+	# Erklärtext wie Muster 326 (Chef 23.12.: „Alle Pop-up-Erklärtexte machen wir wie A. Einheitlich.“); unten über der Karte
+	tipp_kasten = Menue.erklaer_kasten(text, "", func(): tipp(""), b)
+	tipp_kasten.offset_bottom = -8 * DP
 	flaeche.get_parent().add_child(tipp_kasten)
 
 # ---------------------------------------------------------------- was die Karte weiss (MapMarks.of, MapPeople)

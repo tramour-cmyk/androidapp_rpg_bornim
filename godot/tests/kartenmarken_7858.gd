@@ -6,6 +6,10 @@ extends SceneTree
 
 var fehler := 0
 
+# Erklärtext wie Muster 326 (Chef 23.12.: „Alle Pop-up-Erklärtexte machen wir wie A. Einheitlich.“): erhabener Grund mit Goldrand
+static func wie_326(sb) -> bool:
+	return sb is StyleBoxFlat and sb.bg_color == Stil.RAISED and sb.border_color == Stil.GOLD and sb.border_width_top > 0
+
 func pruefe(ok: bool, was: String) -> void:
 	print(("gut   " if ok else "FEHLER ") + was)
 	if not ok: fehler += 1
@@ -79,5 +83,9 @@ func _lauf() -> void:
 	await process_frame
 	r2.flaeche.tippe(r2.flaeche.an(11, 9))
 	pruefe(r2.tipp_kasten != null, "Antippen des Lagerfeuers nennt es")
+	if r2.tipp_kasten:   # Gotha 23.12.: der Kasten wie Muster 326, unten
+		var k326: Array = r2.tipp_kasten.find_children("*", "PanelContainer", true, false).filter(func(p): return wie_326(p.get_theme_stylebox("panel")))
+		pruefe(not k326.is_empty(), "Kasten der Karte wie Muster 326")
+		pruefe(r2.tipp_kasten.anchor_top == 1.0 and r2.tipp_kasten.anchor_bottom == 1.0, "Kasten der Karte unten")
 	print("KARTENMARKEN7858 %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)

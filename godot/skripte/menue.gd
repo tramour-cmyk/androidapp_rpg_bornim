@@ -512,12 +512,9 @@ static func erklaerung(h: BrsHeld, g: String) -> Array:
 		out.append(String(t[i]) % zahl[t[2]] if t.size() > 2 else String(t[i]))
 	return out
 
+# Erklärtext (Chef 23.12.: „Alle Pop-up-Erklärtexte machen wir wie A. Einheitlich.“): der Kasten unten wie beim Gedrückthalten
 func erklaere(g: String) -> void:
-	var z_ := []
-	var e := erklaerung(hw, g)
-	for i in e.size():
-		z_.append(Stil.txt(e[i], 15 if i == 0 else 14))
-	dialog(ErschaffungBrs.tx(ErschaffungBrs.GRUNDWERT[g]), Stil.GOLD, z_, [["OK", func(): pass]])
+	erklaere_zeichen(ErschaffungBrs.tx(ErschaffungBrs.GRUNDWERT[g]), "\n".join(erklaerung(hw, g)))
 
 # ---------------------------------------------------------------- Tasche (BagTab)
 func tasche() -> void:
@@ -738,7 +735,7 @@ static func dialog_fuss(knoepfe: Array, zu: Callable, breite: float) -> Control:
 	var zurueck := [Sprache.t(ABBRECHEN), Sprache.u("close"), Sprache.u("back")]
 	var ks := knoepfe.duplicate()
 	var neben: Array = []
-	if ks.size() == 1 and String(ks[0][0]) == "OK": neben = [Sprache.u("close"), ks.pop_back()[1]]
+	if ks.size() == 1 and String(ks[0][0]) == "OK": neben = [Sprache.u("back"), ks.pop_back()[1]]   # Fenster ohne Wahl: „‹ ZURÜCK“ (Leitfaden 618, Gotha 23.12.)
 	elif not ks.is_empty() and String(ks[-1][0]) in zurueck: neben = ks.pop_back()
 	var halb := (breite - 8 * DP) / 2.0
 	var mach := func(k: Array, art: String, links: bool) -> Control:
@@ -2184,8 +2181,9 @@ func erklaere_zeichen(name_: String, satz: String) -> void:
 	erklaer_fenster = f
 	Zurueck.melde(f, schliesse_erklaerung)   # alt back: erst das Fenster, dann das Menue
 
-# 954: dasselbe Fenster auch in der Erschaffung (ErschaffungBrs.erklaere); [zu] schliesst es beim Antippen
-static func erklaer_kasten(name_: String, satz: String, zu: Callable) -> Control:
+# 954: dasselbe Fenster auch in der Erschaffung (ErschaffungBrs.erklaere); [zu] schliesst es beim Antippen; [dazu] steht unter dem
+# Satz (Karte: „In der Chronik ›“)
+static func erklaer_kasten(name_: String, satz: String, zu: Callable, dazu: Control = null) -> Control:
 	var f := VBoxContainer.new()
 	f.add_theme_constant_override("separation", 0)
 	f.anchor_left = 0; f.anchor_right = 1; f.anchor_top = 1; f.anchor_bottom = 1
@@ -2215,9 +2213,7 @@ static func erklaer_kasten(name_: String, satz: String, zu: Callable) -> Control
 	aussen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	f.add_child(aussen)
 	var innen := PanelContainer.new()
-	var si := Stil.kasten(Stil.RAISED, Stil.GOLD, 1.0)
-	si.content_margin_left = 12 * DP; si.content_margin_right = 12 * DP; si.content_margin_top = 9 * DP; si.content_margin_bottom = 9 * DP
-	innen.add_theme_stylebox_override("panel", si)
+	innen.add_theme_stylebox_override("panel", erklaer_grund())
 	innen.mouse_filter = Control.MOUSE_FILTER_STOP
 	innen.gui_input.connect(func(e: InputEvent):
 		if Spielstaende.tipp(e) and not e.pressed: zu.call())   # 605: nur die Maus, sonst zweimal
@@ -2235,7 +2231,14 @@ static func erklaer_kasten(name_: String, satz: String, zu: Callable) -> Control
 		s.add_theme_constant_override("line_spacing", int(round(2 * Stil.SP)))   # lineHeight 19 sp
 		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(s)
+	if dazu: v.add_child(dazu)
 	return f
+
+# Grund des Erklärkastens (Muster 326): erhaben mit Goldrand; auch der Erklärtext im Kampf (kampf_ui.gd tip)
+static func erklaer_grund() -> StyleBoxFlat:
+	var si := Stil.kasten(Stil.RAISED, Stil.GOLD, 1.0)
+	si.content_margin_left = 12 * DP; si.content_margin_right = 12 * DP; si.content_margin_top = 9 * DP; si.content_margin_bottom = 9 * DP
+	return si
 
 func schliesse_erklaerung() -> void:
 	if is_instance_valid(erklaer_fenster): erklaer_fenster.queue_free()
