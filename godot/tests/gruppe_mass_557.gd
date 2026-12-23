@@ -10,6 +10,7 @@ extends SceneTree
 
 var fehler := 0
 const DP := AktionsKnopf.DP
+const KH := preload("res://tests/knopf_hilfe.gd")
 
 func pruefe(was: String, gut: bool, wie := "") -> void:
 	if not gut: fehler += 1; print("FEHLER %s %s" % [was, wie])
@@ -302,6 +303,7 @@ func _menue_reiter() -> void:
 	var z := Zustand.new()
 	var hw := BrsHeld.fuer_spiel("Mira", "Elf", "Zauberlehrling", z.neue_uid)
 	z.taschen = {"wolf_pelt": 2}
+	z.funke = true   # Nacharbeit 23.12.: „Löschen“ des Funkens in der Tasche
 	var vorher := [Testmodus.an, Testmodus.geladen]
 	Testmodus.an = true; Testmodus.geladen = true
 	var m := Menue.new(hw, z)
@@ -309,9 +311,17 @@ func _menue_reiter() -> void:
 	await process_frame
 	for r in ["held", "tasche", "ausruestung", "karte", "chronik", "system", "test"]:
 		m.reiter = r; m.baue()
+		var kasten: Control = null
+		if r == "karte":   # Nacharbeit 23.12.: Tippkasten mit „In der Chronik“; der Kasten selbst ist nicht Teil des Auftrags
+			var kr: Kartenreiter = m.inhalt.find_children("*", "Kartenreiter", true, false)[0]
+			kr.tipp("Brunnen", true)
+			kasten = kr.tipp_kasten
 		for i in 6: await process_frame
+		if kasten:
+			var ch := KH.finde(kasten.get_child(0), Kartenreiter.wort("chronik"))   # im Kasten, nicht der Kasten selbst
+			pruefe("Menue karte: „In der Chronik“ als Knopf", ch != null and ch.has_meta("knopf"), str(KH.texte(kasten)))
 		for c in m.inhalt.find_children("*", "Control", true, false) + m.fuss_box.find_children("*", "Control", true, false):
-			if not c.is_visible_in_tree() or c is Zeichenknopf: continue
+			if not c.is_visible_in_tree() or c is Zeichenknopf or c == kasten: continue
 			var sb: StyleBox = null
 			if c is Button: sb = c.get_theme_stylebox("normal")
 			elif c is PanelContainer and c.mouse_filter == Control.MOUSE_FILTER_STOP: sb = c.get_theme_stylebox("panel")

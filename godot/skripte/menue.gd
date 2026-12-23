@@ -386,7 +386,7 @@ func fertigkeiten_kurz() -> void:
 	zeile(wort("fertigkeiten").to_upper(), 14, Stil.GOLD).add_theme_font_override("font", Stil.variante(3.0))   # MenuHead
 	var namen := _nach_wert(f)
 	for n in namen.slice(0, 3): fertigkeit_zeile(String(n), int(f[n]))
-	inhalt.add_child(Spielstaende.knopf("neben", wort("fertigkeiten").to_upper() + " ›", func(): tippe_reiter("fertigkeiten")))   # 549a: Wort statt Kasten
+	inhalt.add_child(Spielstaende.knopf("neben", wort("fertigkeiten"), func(): tippe_reiter("fertigkeiten")))   # 549a: Wort statt Kasten
 	luecke(10)
 
 ## Reiter „Fertigkeiten“: je Gruppe (Reihenfolge der Datei) erst die geuebten nach Wert, dann die uebrigen matt
@@ -538,11 +538,11 @@ func tasche() -> void:
 		fn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		fr.add_child(fn)
 		var be: Dictionary = Sprache.texte.get("benutzen", {})
-		var kn := Stil.knopf(Sprache.t(be.get("sparkOut", {"de": "Löschen", "en": "Put out"})), func():
+		# Leitfaden „Knöpfe“ (Nacharbeit 23.12.): ohne Rahmen; Löschen zerstört, also Gefahr mit „×“, rechtsbündig in der Zeile
+		var kn := Spielstaende.knopf("gefahr", Sprache.t(be.get("sparkOut", {"de": "Löschen", "en": "Put out"})), func():
 			z.funke = false
 			meldung(Sprache.t(be.get("sparkGone", {"de": "Der Funke verglimmt. Weg ist weg.", "en": "The spark fades. Gone is gone."})))
 			baue())
-		kn.custom_minimum_size = Vector2(110, 36) * DP
 		kn.size_flags_horizontal = Control.SIZE_SHRINK_END
 		fr.add_child(kn)
 		inhalt.add_child(fr)

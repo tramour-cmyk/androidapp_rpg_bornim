@@ -211,10 +211,8 @@ func tipp(text: String, chronik := false) -> void:
 	spalte.add_theme_constant_override("separation", int(6 * DP))
 	spalte.add_child(Stil.txt(text, 15, Stil.BRIGHT))
 	if chronik:
-		var b := Stil.knopf(wort("chronik"), zur_chronik)
-		b.custom_minimum_size = Vector2(0, 32 * DP)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		b.clip_text = false   # 503
+		var b := Spielstaende.knopf("neben", wort("chronik"), zur_chronik)   # Leitfaden „Knöpfe“ (Nacharbeit 23.12.): ohne Rahmen, „›“ rechts
+		b.size_flags_horizontal = Control.SIZE_SHRINK_END
 		spalte.add_child(b)
 	tipp_kasten = Stil.rahmen(spalte)
 	tipp_kasten.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
