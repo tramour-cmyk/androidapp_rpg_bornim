@@ -1,6 +1,6 @@
 # Zentrale Übergabe für neue Gemini-Conversations
 
-**Stand:** 22.12.2026, 13:45 (Berliner Zeit) · **Arbeitsbereich:** `c:\Bornim\androidapp_rpg_bornim` · **Kampf-Worktree (Abschnitt 3):** `C:\Bornim\parade_bau` (`claude/kontakt-ebene` @ `1531729b1b`) · **Austausch mit Claude:** `C:\Bornim\AUSTAUSCH.md` (außerhalb von Git)
+**Stand:** 22.12.2026, 21:00 (Berliner Zeit) · **Arbeitsbereich:** `c:\Bornim\androidapp_rpg_bornim` · **Kampf-Worktree (Abschnitt 3):** `C:\Bornim\parade_bau` (`claude/kontakt-ebene` @ `1b151ddc80`) · **Austausch mit Claude:** `C:\Bornim\AUSTAUSCH.md` (außerhalb von Git) · **Festes Start-/Status-/Archiv-Skript für Werkstätten:** `C:\Bornim\Werkzeuge\gemini_start_conv.py` (`--list` / `--run` / `--archive`)
 
 Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindliche Regeln stehen in `GEMINI.md` und `CLAUDE.md`.
 
@@ -15,21 +15,26 @@ Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindl
 
 ---
 
-## 2. Aktueller Stand & Offenes (22.12.2026, 13:45)
+## 2. Aktueller Stand & Offenes (22.12.2026, 21:00)
 
-### A. Laufender Kampf-Auftrag: Abschnitt 3 (Gemini-Kampf in `C:\Bornim\parade_bau`)
-- **Wo & Stand:** Worktree `C:\Bornim\parade_bau`, Zweig `claude/kontakt-ebene`, Commit **`1531729b1b`** (gepusht auf `origin/claude/kontakt-ebene`, **nicht** `main`, `KERN 230/230`, Filme Telegram `5953`/`5954`). Geändert: `godot/kampf/figur.gd`, `godot/regeln/ebene.gd`, `godot/regeln/waffen_stopp.json`.
-- **Rückmeldung Sokrates (Ende Abschnitt 3 in `AUSTAUSCH.md`):** Unabhängiger Treffertest senkt Verstöße (`352 → ~270/467`), meldet aber Regressionen (Axt-Blattfläche, Luft/Tiefe, Finger). **Kernbitte Claude:** Zuerst die 9 cm Abweichung zwischen Rechnung und Bild lösen; neuer Film erst nach grünem Treffertest.
-- **`P1_Blocked` erledigt:** Bereits auf `main` (`4c46e08cbe`, Chef 19.12.); offen ist nur `P2_Blocked` (`AUSTAUSCH.md:22`).
+### A. Kampf-Auftrag: Abschnitt 3 (Gemini-Kampf in `C:\Bornim\parade_bau`)
+- **Stand:** Zweig `claude/kontakt-ebene` @ `1b151ddc80` (gepusht, `KERN 230/230`, Treffertest-9 von 352 auf **30–33 von 468 Verstößen**, Versatz **0,000 m**, Grak Hieb **134/134 sauber**, `KopfDreher`-Drift **0**). Beide Vergleichsfilme (`lufttreffer_vergleich_grak_v2.mp4` & `lauern_vergleich_grak_v2.mp4`) vom Chef um 18:45 **abgenommen**.
+- **Noch offen vor `main` (in Arbeit bei Gemini-Kampf 3 `01731a5f`):** Schichten-Cache lieferte in 46/138.328 Fällen beim Animationswechsel 1 Bild lang veraltete Posen (`AUSTAUSCH.md:118-131`) → Cache-Schlüssel auf echte Knochenpose umstellen + Vergleichstest „Cache vs. frisch“ + Antworten auf Klärung B (Zweige 3, 5, 7, 10) & Frage 8 (`kampfort.gd`).
 
-### B. A56-Qualitätsbudget, Benchmark-Paket & Armbrust 7b (Gemini-Werkstatt, 22.12.)
-- **Dreiteilung & Parallelbetrieb (`GEMINI.md`, `AUSTAUSCH.md` Abschnitt 5):** **Gemini-Kampf** (`parade_bau`) · **Gemini-Werkstatt** (`probe_umhang\`) · **Claude** (Repo/Tests/CI/Einbau). Bei Parallelbetrieb keine geteilten `*_job.json` nutzen und **keine** Subagenten (`invoke_subagent`) unter einem aktiven Chat starten (blockiert UI mit `Waiting on subagent`), sondern eigenständige Conversations nutzen.
-- **A56-Benchmark-Paket (`C:\Bornim\probe_umhang\benchmark\`, `LIESMICH.md`):** Komplett an Claude (Sitzung „Berlin“) übergeben: `stufe2\` (1 Netz, `512²`, `greatsword` 969 Tris / `battleaxe` 946 Tris / `tower_shield` 1.312 Tris auf `+Z` gedreht) vs. `stufe3\` (v2-Rohstand), `npc_handy\` (51,6 MB, `512²`), `npc_1024\` (124,6 MB, `1024²`, 114/129 eindeutige MD5s), `anim\bornim_alltag_anims_v5.glb`. **Sperre:** Ordner `benchmark\` bis Abschluss der A56-Messung (`C:\Bornim\ergebnisse\benchmark-a56\bericht.md`) **nicht** überschreiben!
-- **Figuren-Texturgröße (`1024×1024`):** Close-up-Vergleich `vergleich_tex_512_1024_4096.png` zeigt `512²` im Close-up zu verwaschen → **`1024²`** als Zielgröße bestätigt (von Claude dank `godot/skripte/bildteiler.gd` akzeptiert; im Spiel-Bauweg geteilte Basis-PNGs + Materialfarbe statt eingebrannter Tints nutzen).
-- **Armbrust 7b (`C:\Bornim\probe_umhang\armbrust_anim\`):** `light_crossbow.glb` spielfertig (**712 Tris, 1 Netz**, `512²`, 211 KB, `Grip_R = (0,0,0)`, Schaft `+Y`, `r = 1,15 cm`, matt). *Offen:* `armbrust_anims.glb` nach eigener Sichtprüfung (`armbrust_kontaktbogen.png`) noch nachbessern (Arme angewinkelt an Schulter, linke Hand vor Sehne).
-- **Nächster Werkstatt-Schritt (nach A56-Budget-Entscheid):** Übrige Waffen/Fokusse aus Rang A (`C:\Bornim\ergebnisse\gegenstaende\fehlend.csv`) exakt auf das gemessene Budget exportieren (1 Netz, Spiel-Achsen).
+### B. A56-Budget, Qualität-zuerst-Regel & abgenommene Werkstatt-Pakete (22.12., 14:00–19:54)
+- **Festes A56-Budget (Chef-Go, im Projektplan):** Waffen/Handteile = **Stufe 2** (1 Netz, `512×512`, ca. 500–1.350 Tris, Spiel-Achsen); Dorf-NPCs = **`512²`** (Held/Nahansicht **`1024²`**); **ASTC 4×4** („Bilder gepackt in den Grafikspeicher“) ist fester Auftrag bei Claude nach Kampfstand (Vorabprobe `C:\Bornim\probe_umhang\astc_probe\` bestanden: **41 MB → 10,25 MB**, 0 sichtbarer Verlust; `T_Eye_*`/`<=256²` & Relief bleiben roh).
+- **Verbindliche Qualitätsregel (Chef 17:33, `AUSTAUSCH.md:528-540`):** **Qualität, Dreck & Struktur vor Ersparnis!** Netze zusammenlegen ja, Bilder vereinfachen/glätten **verboten**; jede Optimierung nur mit Tag- & Nachtvergleich neben der Vorgängerfassung (volle Köpfe, nichts abgeschnitten!).
+- **Abgenommene Pakete (alle in `AUSTAUSCH.md` mit Chef-Wortlaut):**
+  - **Armbrust 7b v2:** `C:\Bornim\probe_umhang\armbrust_anim\` (`light_crossbow.glb` + `armbrust_anims.glb`, Chef 14:11 abgenommen).
+  - **Magier-Robe v7:** `C:\Bornim\probe_umhang\magier_robe_v7\` (`magier_robe_eigen_v7.glb`, 2 Netze, `512²` Woll-/Schmutztextur, 0 Durchdringungen, Chef 19:41/19:44 abgenommen).
+  - **Wurfmesser B1 & Elstern B2 v2:** `C:\Bornim\probe_umhang\wurfmesser\` (4 GLBs, 1 Netz, `512²`, Chef 14:21 abgenommen).
+  - **Alle 15 Rang-A-Waffen/Schild/Foki (Stufe 2):** `C:\Bornim\probe_umhang\waffen_stufe2\` (15/15 OK, 1 Netz, `512²`, 712–1.312 Tris, von Claude per MD5 bestätigt, Chef 14:21 abgenommen).
+  - **NPC-Augen- & Brauen-Fix + Borins Bart v4 + Jorins Schulterstück v2:** abgenommen (`npc_augen_fix\`, `npc_stufe3\`).
+- **Gerade aktiv (`Werkstatt 11`, `384a32c3`):** `C:\Bornim\probe_umhang\npc_stufe4_v2\` — baut alle 13 Dorf-NPCs nach Claudes GO von 20:30 (`AUSTAUSCH.md:110-115`): Kleidung bleibt eigen (100 % abgenommenes Aussehen, Originalnamen & UVs für `relief.gd`), Haar/Standard-Haut nur mit Tag-/Nacht-Bildbeweis über `COLOR_0` teilen (Borin/Morwen/Gwenna gebacken, `COLOR.a == 1.0`), pauschale Ausschnitt-Löschung aus `npc_stufe4` entfernt + Borin/Bram am Kragen sauber, alle 13 gegen `npc_hybrid` + 3-Figuren-Bewegungsfilm.
+- **Technik- & Grafik-Analyse (22.12., 20:20, unabhängig gegengeprüft):** `docs/gemini/GRAFIK-PIPELINE-HEBEL-A56.md` + Vormerkung für **nach Kampf auf `main`** an Claude in `AUSTAUSCH.md:121-125` (Chef-Go 20:45): (1) ASTC 4×4 (`bildlager.gd`) + echte VRAM-Doppelhaltung abräumen (`gebiet.gd:503`, `bildteiler.gd`, `kampfort.gd:771-782`), (2) einmaliges Dorf-Pass-Profiling am **Galaxy A56** (USB/ADB) + manuelle APK-Gegenprobe am **Poco X8**, (3) 3 Hygienepunkte (`Shader.new()` → statische `.gdshader` für `shader_baker`, `tusche.gdshader:104`, Release-Preset ohne `x86_64`).
+- **Neuer Chef-Auftrag bei Gemini (Werkzeug, 22.12., 20:50, `AUSTAUSCH.md:129-151`):** Bau der Helden (`klassen`-Block aus `kauf_cache.py`) am Rechner lauffähig machen (WSL/Python-Werkzeuge), Ausgabe außerhalb des Repos (`C:\Bornim\bau_lokal\klassen-<Commit>\`).
 
-### C. Abgeschlossene Werkstatt-Pakete (22.12., außerhalb Git — NPC-/Animations-Experiment beendet)
+### C. Abgeschlossene Werkstatt-Pakete (früherer Bestand, außerhalb Git)
 - **Muss-Punkte (9), (7b)–(7d), (8):** Vorlagen in `docs/gemini/VORLAGEN-MUSS-PUNKTE.md` (auf `main`), Chef-Entscheidungen offen.
 - **Alle 13 Dorf-NPCs** (`C:\Bornim\probe_umhang\npc_hybrid\`):
   - 5 Herren v3 (`build_dorf_5_v3.py`, abgenommen; Jorin-Schulterklappe bündig in `dorf_osric_pim_v3.mp4`), Osric & Pim (`build_osric_pim.py`, saubere Ärmel ohne Stulpen-Fetzen), 6 Dorfdamen v6 (`build_dorf_6_damen.py`, exaktes Bone-Space-Retarget behebt 5,7-cm-Versatz `All_Female.blend` ↔ `Female_Peasant.gltf`, keine Schulter-Löcher, Morwen-Kapuze zu, `Walk_Formal_Loop` → `dorf_6_damen_v6.mp4`).
@@ -40,10 +45,12 @@ Beim Start einer neuen Conversation bitte **zuerst diese Datei lesen**. Verbindl
 ### D. Geparkt / Zur Sichtung beim Chef (älterer Bestand)
 - **Magier-Robe KISS v5 (Baustein A):** abgenommen (`5907`); **Baustein B** (`5908`), **Osric Tempel-Robe** (`5909`), **W2 Wizard-Dodge** (`5903`) beim Chef; 2 offene Roben-Durchdringungen (Abschnitt 6 in `AUSTAUSCH.md`) erst nach Urteil.
 - **Dungeons / Neubauten (`fehlend.csv` ab Rang B1) & Laden-/Katalog-Varianz ab Kapitel 2:** Geparkt bis Chef-Entscheid zu `C:\Bornim\ergebnisse\dungeons\entwurf.md` bzw. nach „Kampf fertig“.
+- **Kapitel 2 – Monster-Fundus & neue Dungeon-Skelette (`Gemini-Pruefer`, 22.12., 20:35):** Vollständige Inventur von `C:\Bornim\Kaufmodelle\` + 5 geprüfte Schnellansicht-Tafeln unter `C:\Bornim\probe_umhang\k2_monster_schau\` (`tafel1`–`tafel5`, nichts im Spielrepo geändert) und Übergabe an Claude in `C:\Bornim\AUSTAUSCH.md` Abschnitt 7 (zum Nachhalten im Projektplan). Top-Kandidaten aus Bestand: Braunbär, Sumpfkrokodil, Riesenskorpion, Sumpf-Viper, Steinbock, Belebte Rüstung, Moor-Egel Form 01 sowie neue Skelett-Varianten aus `SKELETON KNIGHT` (mit sauberem Rigging/Halteposen); Eigenbau-Konzept **Gelatinewürfel** vom Chef (20:38) als tauglich bewertet, **Mimik, Nekromant & Armbrustschütze auf Tafel 5 durchgefallen** (Qualitätsmängel: Comic-Optik bzw. unsauberer Kleidungs-/Waffensitz). Chef-Vorentscheid (20:13–20:16): Leopard-Hybrid bleibt eigene Story-Rolle; Krabbe als fangbares Ufer-Kleintier (wie Frosch in `teichleben.gd`) für Schilfrode/Graumoor mit Drops **Krabbenfleisch, Krabbenpanzer, Schere** vorgemerkt; Feuersalamander/Fische/Krake gestrichen.
 
 ---
 
 ## 3. Lokale Umgebung & Einzeiler-Starter (Windows 11)
+- **Testgeräte (Android):** **Samsung Galaxy A56** (festes USB/ADB-Messgerät) und **Poco X8** (festes zweites Testhandy für manuelle APK-Gegenproben, kein USB-Debugging).
 - **Werkzeuge:** Godot 4.7.2 (`C:\Bornim\Werkzeuge\Godot\Godot_v4.7.2-stable_win64_console.exe`), Blender 5.2.3 (`C:\Bornim\Werkzeuge\blender-5.2.3-windows-x64`), FFmpeg (`ffmpeg.exe`), WSL (`Ubuntu`).
 - **Kaufmodelle:** Roh-Archive liegen lokal unter `C:\Bornim\Kaufmodelle` (nie ins Spielrepo legen!).
 - **Feste Einzeiler-Starter (`C:\Bornim\Werkzeuge\`):**
