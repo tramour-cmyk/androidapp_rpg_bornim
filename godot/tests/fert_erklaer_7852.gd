@@ -76,6 +76,8 @@ func _lauf() -> void:
 		pruefe(not innen.is_empty(), "Grundwert Kraft: Kasten nicht wie Muster 326")
 		pruefe(ek.get_global_rect().end.y > root.get_visible_rect().size.y * 0.5, "Grundwert Kraft: Kasten nicht unten")
 		pruefe(texte(ek).contains(String(Menue.erklaerung(hw, "kraft")[1])), "Grundwert Kraft: Satz fehlt")
+		# Chef 23.12. (Mangel 1): „‹ ZURÜCK“ am kurzen Heldenreiter bleibt frei lesbar, der Kasten (mit Schatten) liegt nicht darauf
+		pruefe(not ek.get_global_rect().intersects(m.fuss_box.get_global_rect()), "Grundwert Kraft: Kasten liegt auf „‹ ZURÜCK“ %s / %s" % [ek.get_global_rect(), m.fuss_box.get_global_rect()])
 	m.schliesse_erklaerung()
 	Bedienung.fert_gruppen = gemerkt
 	Bedienung.speichere()

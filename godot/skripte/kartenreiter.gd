@@ -214,6 +214,7 @@ func tipp(text: String, chronik := false) -> void:
 	# Erklärtext wie Muster 326 (Chef 23.12.: „Alle Pop-up-Erklärtexte machen wir wie A. Einheitlich.“); unten über der Karte
 	tipp_kasten = Menue.erklaer_kasten(text, "", func(): tipp(""), b)
 	tipp_kasten.offset_bottom = -8 * DP
+	tipp_kasten.get_node("Schatten").visible = false   # Chef 23.12. (Mangel 2, über Sokrates): die Karte bleibt ganz sichtbar
 	flaeche.get_parent().add_child(tipp_kasten)
 
 # ---------------------------------------------------------------- was die Karte weiss (MapMarks.of, MapPeople)

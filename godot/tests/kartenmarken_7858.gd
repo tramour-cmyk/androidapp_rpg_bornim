@@ -86,6 +86,8 @@ func _lauf() -> void:
 	if r2.tipp_kasten:   # Gotha 23.12.: der Kasten wie Muster 326, unten
 		var k326: Array = r2.tipp_kasten.find_children("*", "PanelContainer", true, false).filter(func(p): return wie_326(p.get_theme_stylebox("panel")))
 		pruefe(not k326.is_empty(), "Kasten der Karte wie Muster 326")
+		var sch: Node = r2.tipp_kasten.find_child("Schatten", true, false)   # Chef 23.12. (Mangel 2): die Karte bleibt ganz sichtbar
+		pruefe(sch != null and not (sch as Control).visible, "Kasten der Karte ohne Schatten über der Karte")
 		pruefe(r2.tipp_kasten.anchor_top == 1.0 and r2.tipp_kasten.anchor_bottom == 1.0, "Kasten der Karte unten")
 	print("KARTENMARKEN7858 %d Fehler" % fehler)
 	quit(1 if fehler > 0 else 0)

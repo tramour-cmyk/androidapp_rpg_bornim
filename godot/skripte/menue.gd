@@ -2180,6 +2180,19 @@ func erklaere_zeichen(name_: String, satz: String) -> void:
 	add_child(f)
 	erklaer_fenster = f
 	Zurueck.melde(f, schliesse_erklaerung)   # alt back: erst das Fenster, dann das Menue
+	_erklaer_frei(f)
+
+# Chef 23.12. (Mangel 1, über Sokrates): steht „‹ ZURÜCK“ am kurzen Inhalt (Heldenreiter) dort, wo der Kasten liegt, rückt der Kasten
+# darunter, damit das Wort frei lesbar bleibt; passt er dort nicht ganz auf den Schirm, rückt er darüber. Im Menü „System“ (Muster 326) überdeckt der
+# Kasten „Zurück“ nicht und bleibt, wo er ist
+func _erklaer_frei(f: Control) -> void:
+	await get_tree().process_frame   # erst gelegt, dann gemessen
+	if not is_instance_valid(f) or fuss_box == null or not fuss_box.is_visible_in_tree(): return
+	var z := fuss_box.get_global_rect()
+	var r := f.get_global_rect()
+	if not r.intersects(z): return
+	if z.end.y + r.size.y <= get_viewport_rect().size.y: f.offset_bottom += z.end.y - r.position.y   # darunter
+	else: f.offset_bottom -= r.end.y - z.position.y   # passt er dort nicht, darüber
 
 # 954: dasselbe Fenster auch in der Erschaffung (ErschaffungBrs.erklaere); [zu] schliesst es beim Antippen; [dazu] steht unter dem
 # Satz (Karte: „In der Chronik ›“)
@@ -2191,6 +2204,7 @@ static func erklaer_kasten(name_: String, satz: String, zu: Callable, dazu: Cont
 	f.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var schatten := TextureRect.new()
+	schatten.name = "Schatten"
 	var gt := GradientTexture2D.new()
 	var gr := Gradient.new()
 	gr.set_offset(0, 0.0); gr.set_color(0, Color(0, 0, 0, 0))
