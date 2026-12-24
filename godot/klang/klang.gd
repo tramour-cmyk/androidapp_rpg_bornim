@@ -1105,8 +1105,18 @@ const TIERLAUT := {
 	# 28 (Chef 24.12., 12:23: Katzenlaute abgenommen): Schnurren als Schleife im Schlaf und beim Sitzen nahe am Helden,
 	# Maunzen beim Aufwachen, seltenes Miauen im Wachen; Pegel hier in den Daten
 	"katze": {"schlaf": ["cat_purr", 0.28], "aufwachen": ["cat_wake", 0.32], "ruf": ["cat_meow", 0.35, 35000.0, 75000.0]},
+	# Hund (Auftrag 23, 24.12.): Bellen als seltener Ruf und bei Annäherung, Hecheln (180 Hz-HP) leise beim Stehen und nach Gehen,
+	# Winseln selten, Knurren nur nachts oder wenn der Held im Hörbereich rennt (kein Schnüffeln)
+	"hund": {
+		"stehen": ["dog_pant", 0.13, 5000.0, 11000.0],
+		"nach_gehen": ["dog_pant", 0.11, 0.25],
+		"ruf": ["dog_bark", 0.28, 45000.0, 90000.0],
+		"winseln": ["dog_whine", 0.18, 60000.0, 120000.0],
+		"knurren": ["dog_growl", 0.30, 12000.0, 26000.0, 8000.0],
+		"held": [["dog_bark", 0.45]]
+	},
 }
-var _tiere := {}                         # Tier (Knoten) -> {pause, nah, fressen_ms, ruf_ms}
+var _tiere := {}                         # Tier (Knoten) -> {pause, nah, fressen_ms, ruf_ms, ...}
 var _tiere_suche := 0.0
 
 
@@ -1137,13 +1147,22 @@ func _tierlaute(dt_ms: float, k := -1.0) -> void:
 			var d = n.get("daten")
 			if d is Dictionary and TIERLAUT.has(String(d.get("tier", ""))):
 				neu[n] = _tiere.get(n, {"pause": String(n.get("pause")), "nah": true, "fressen_ms": 0.0,
-					"ruf_ms": _zufall.randf_range(3000.0, 30000.0), "schleife": "tier_%d" % n.get_instance_id()})
+					"ruf_ms": _zufall.randf_range(3000.0, 30000.0),
+					"stehen_ms": _zufall.randf_range(2000.0, 7000.0),
+					"winseln_ms": _zufall.randf_range(25000.0, 90000.0),
+					"knurren_ms": _zufall.randf_range(2000.0, 8000.0),
+					"renn_knurr_ms": 0.0,
+					"unterwegs": n.get("ziel") is Vector2i and n.ziel.x >= 0,
+					"held_rennt": false, "schleife": "tier_%d" % n.get_instance_id()})
 		for alt_n in _tiere:
 			if not neu.has(alt_n):
 				var sk_alt: String = String(_tiere[alt_n].get("schleife", ""))
 				if sk_alt != "" and _schleifen.has(sk_alt):
 					_schleife(sk_alt, "", 0.0, 1.0, dt_ms, FADE_MS)
 		_tiere = neu
+	var anim_h = _held.get("anim") if _held != null and is_instance_valid(_held) else null
+	var rennt: bool = anim_h is AnimationPlayer and (anim_h as AnimationPlayer).current_animation.begins_with("Rennen")
+	var nachts_jetzt := _nachts()
 	for n in _tiere:
 		var st: Dictionary = _tiere[n]
 		var sk_key: String = String(st.get("schleife", ""))
@@ -1167,6 +1186,7 @@ func _tierlaute(dt_ms: float, k := -1.0) -> void:
 				if nach > 0.0: get_tree().create_timer(nach).timeout.connect(effekt.bind(l[0], tier_pegel(d, l[1]) * faktor, float(l[2])))
 				else: effekt(l[0], tier_pegel(d, l[1]) * faktor, float(l[2]) if l.size() > 2 else 1.0)
 		st.nah = nah
+		var unterwegs_jetzt: bool = n.get("ziel") is Vector2i and n.ziel.x >= 0
 		var pause := String(n.pause)
 		if pause != st.pause:
 			st.pause = pause
@@ -1177,17 +1197,35 @@ func _tierlaute(dt_ms: float, k := -1.0) -> void:
 			elif pause == "Aufstehen" and art.has("aufwachen"):
 				var aw: Array = art.aufwachen
 				effekt(aw[0], tier_pegel(d, float(aw[1])) * faktor)
+			elif pause == "Stehen" and art.has("stehen"):
+				st.stehen_ms = _zufall.randf_range(art.stehen[2], art.stehen[3])
 		if art.has("schlaf"):
 			var sl: Array = art.schlaf
 			var schnurrt: bool = pause == "Schlafen" or (pause == "Sitzen" and nah)
 			var soll := tier_pegel(d, float(sl[1])) * faktor if schnurrt else 0.0
 			_schleife(sk_key, String(sl[0]), soll, float(sl[1]), dt_ms, FADE_MS)
-		if art.has("fressen") and pause == "Fressen" and n.get("ziel") is Vector2i and n.ziel.x < 0:
+		if art.has("nach_gehen") and st.unterwegs and not unterwegs_jetzt:
+			var ng: Array = art.nach_gehen
+			var ng_nach: float = float(ng[2]) if ng.size() > 2 else 0.0
+			if ng_nach > 0.0:
+				get_tree().create_timer(ng_nach).timeout.connect(effekt.bind(ng[0], tier_pegel(d, ng[1]) * faktor))
+			else:
+				effekt(ng[0], tier_pegel(d, ng[1]) * faktor)
+			if art.has("stehen"):
+				st.stehen_ms = _zufall.randf_range(art.stehen[2], art.stehen[3])
+		st.unterwegs = unterwegs_jetzt
+		if art.has("fressen") and pause == "Fressen" and not unterwegs_jetzt:
 			st.fressen_ms -= dt_ms
 			if st.fressen_ms <= 0.0:
 				var f: Array = art.fressen
 				effekt(f[0], tier_pegel(d, f[1]) * faktor)
 				st.fressen_ms = _zufall.randf_range(f[2], f[3])
+		if art.has("stehen") and pause == "Stehen" and not unterwegs_jetzt:
+			st.stehen_ms -= dt_ms
+			if st.stehen_ms <= 0.0:
+				var s_eintrag: Array = art.stehen
+				effekt(s_eintrag[0], tier_pegel(d, s_eintrag[1]) * faktor)
+				st.stehen_ms = _zufall.randf_range(s_eintrag[2], s_eintrag[3])
 		if art.has("ruf"):
 			st.ruf_ms -= dt_ms
 			if st.ruf_ms <= 0.0:
@@ -1195,6 +1233,23 @@ func _tierlaute(dt_ms: float, k := -1.0) -> void:
 				if not pause in ["Schlafen", "Hinlegen", "Aufstehen"] and (pause != "Fressen" or r[0] != art.get("anfang", [""])[0]):
 					effekt(r[0], tier_pegel(d, r[1]) * faktor)
 				st.ruf_ms = _zufall.randf_range(r[2], r[3])
+		if art.has("winseln"):
+			st.winseln_ms -= dt_ms
+			if st.winseln_ms <= 0.0:
+				var w_eintrag: Array = art.winseln
+				effekt(w_eintrag[0], tier_pegel(d, w_eintrag[1]) * faktor)
+				st.winseln_ms = _zufall.randf_range(w_eintrag[2], w_eintrag[3])
+		if art.has("knurren"):
+			var kn: Array = art.knurren
+			st.renn_knurr_ms = maxf(0.0, float(st.renn_knurr_ms) - dt_ms)
+			st.knurren_ms = maxf(0.0, float(st.knurren_ms) - dt_ms)
+			var rennt_los: bool = rennt and not st.held_rennt and st.renn_knurr_ms <= 0.0
+			if d < TIER_WEIT and (rennt_los or (nachts_jetzt and st.knurren_ms <= 0.0)):
+				effekt(kn[0], tier_pegel(d, kn[1]) * faktor)
+				st.knurren_ms = _zufall.randf_range(kn[2], kn[3])
+				if rennt_los and kn.size() > 4:
+					st.renn_knurr_ms = float(kn[4])
+		st.held_rennt = rennt
 
 
 ## Eine Schleife [klang] zum Pegel [soll] führen; sie beginnt mit einer zufälligen Aufnahme und bleibt bei ihr, bis sie
