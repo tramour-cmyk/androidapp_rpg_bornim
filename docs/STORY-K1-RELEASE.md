@@ -230,11 +230,11 @@ Für die Fertigkeiten ohne Wirkung in Kapitel 1 laut Plan 1.2: Bergbau, Angeln, 
 Später auf deiner Reise
 EN: Later on your journey
 
-`[k1r.erschaffung.spaeter.satz]` (statt `[954.1.spaeter]` „In diesem Kapitel wirkt das noch nicht.“ hinter dem Satz zur Fertigkeit, wenn sie gesperrt ist)
+`[k1r.erschaffung.spaeter.satz]` (nicht gewählt: Sperren entfällt, Leitplanke des Release-Plans „tote Fertigkeiten in der Erschaffung gekennzeichnet“, Bello 24.12.; statt `[954.1.spaeter]`, wenn sie gesperrt wäre)
 Das brauchst du erst jenseits von Bornim. Hier kannst du es noch nicht wählen.
 EN: You'll need this only beyond Bornim. You can't choose it here yet.
 
-`[k1r.erschaffung.spaeter.satz.offen]` (dasselbe, wenn sie nur markiert und wählbar bleibt)
+`[k1r.erschaffung.spaeter.satz.offen]` (gilt: statt `[954.1.spaeter]` „In diesem Kapitel wirkt das noch nicht.“ hinter dem Satz zur Fertigkeit; sie bleibt markiert und wählbar)
 Das brauchst du erst jenseits von Bornim. Hier wirkt es noch nicht.
 EN: You'll need this only beyond Bornim. It has no effect here yet.
 
