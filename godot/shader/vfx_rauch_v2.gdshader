@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, fog_disabled;
 
 uniform vec3 soot_color : source_color = vec3(0.12, 0.11, 0.11);
 uniform vec3 lit_color : source_color = vec3(0.58, 0.21, 0.05);
+uniform float dichte;   // regeln/vfx_zauber.json rays.rauch.dichte
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
@@ -45,7 +46,7 @@ void fragment() {
 	float rw = r + (n - 0.5) * 0.48;
 	float puff = exp(-rw * rw * 2.1) * (1.0 - smoothstep(0.50, 1.0, rw));
 	float wisp = smoothstep(0.18, 0.82, n * 0.72 + (1.0 - r) * 0.32);
-	float alpha = clamp(puff * wisp * COLOR.a * 0.50, 0.0, 1.0);
+	float alpha = clamp(puff * wisp * COLOR.a * dichte, 0.0, 1.0);
 	if (alpha < 0.005) discard;
 
 	// Dunkle Rauchwolke oben, gedaempfter warmer Feuerschein an der dem Strahl zugewandten Unterseite

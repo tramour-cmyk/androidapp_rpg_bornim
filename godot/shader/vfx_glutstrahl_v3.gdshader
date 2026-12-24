@@ -1,9 +1,21 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, blend_add, fog_disabled;
+render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, fog_disabled;
 
 uniform float progress = 0.5;       // 0..1 ueber Zauberdauer
 uniform float arrive_share = 0.22;  // Front erreicht Ziel bei 0.22
 uniform float seed_offset = 0.0;
+// Alle folgenden Werte kommen aus regeln/vfx_zauber.json (rays.zeitverlauf und rays.shader), gesetzt in kampf/vfx_zauber.gd
+uniform float tail_start;
+uniform float tail_len;
+uniform float fade_start;
+uniform vec3 farbe_kern;
+uniform vec3 farbe_mantel;
+uniform vec3 farbe_saum;
+uniform float kern_breite;
+uniform float kern_deckung;
+uniform float saum_ab;
+uniform float staerke;
+uniform float deckung;
 
 varying float v_u;
 varying float v_v;
@@ -51,7 +63,7 @@ void vertex() {
 
 void fragment() {
 	float front = clamp(progress / max(arrive_share, 0.01), 0.0, 1.0);
-	float tail = clamp((progress - 0.54) / 0.46, 0.0, 1.0);
+	float tail = clamp((progress - tail_start) / max(tail_len, 0.0001), 0.0, 1.0);
 
 	// Schneller gerichteter Glut-Fluss + kraeftigere geschwungene FBM-Feuerzungen
 	float flow = TIME * 8.2 + v_layer * 2.3 + seed_offset;
@@ -71,28 +83,21 @@ void fragment() {
 	float base_soft = smoothstep(0.0, 0.008, v_u);
 	float tip_soft = 1.0 - smoothstep(0.92, 1.0, v_u) * 0.15;
 
-	float fade_out = 1.0 - smoothstep(0.72, 1.0, progress);
+	float fade_out = 1.0 - smoothstep(fade_start, 1.0, progress);
 	float shape = lateral * base_soft * tip_soft * head_mask * tail_mask * fade_out;
 	float wisps = smoothstep(0.28, 0.82, n * 0.58 + n_fine * 0.42 + (1.0 - edge_dist) * 0.20);
 	float density = shape * wisps;
 
-	// Satte Bornim-Glut ohne weisses Ausbrennen am Ansatz: sichtbare FBM-Streifen & Glutkern
-	float ansatz_boost = smoothstep(0.38, 0.04, v_u) * 0.08;
-	float heat = clamp(
-		(1.0 - v_u * 0.42) * (1.0 - edge_dist * 0.78) * (1.0 - v_layer * 0.56) + ansatz_boost + (n - 0.48) * 0.62,
-		0.0,
-		1.0
-	);
-	vec3 c_hot = vec3(1.0, 0.84, 0.36) * 1.04;
-	vec3 c_mid = vec3(1.0, 0.39, 0.06) * 1.02;
-	vec3 c_tip = vec3(0.75, 0.11, 0.02) * 0.88;
-
-	vec3 col = mix(c_tip, c_mid, smoothstep(0.14, 0.50, heat));
-	col = mix(col, c_hot, smoothstep(0.60, 0.92, heat));
+	// Glut statt Milch: heller Kern nur in der Mitte des Bands, kraeftiger Mantel, roter Saum an der ausgefransten Kante
+	float kern = (1.0 - smoothstep(kern_breite * 0.35, kern_breite, edge_dist)) * shape;
+	float saum = smoothstep(saum_ab, 1.0, edge_dist / max(tongue_reach, 0.0001));
+	vec3 col = mix(farbe_mantel, farbe_saum, clamp(saum + (0.5 - n) * 0.5, 0.0, 1.0));
+	col = mix(col, farbe_kern, kern * (0.7 + 0.3 * n_fine));
 
 	float layer_alpha = mix(0.41, 0.23, v_layer);
-	float alpha = clamp(density * layer_alpha * 1.28, 0.0, 1.0);
+	float alpha = clamp(density * layer_alpha * 1.28 * staerke + kern * kern_deckung, 0.0, 1.0);
 
+	// deckung 0 = rein aufhellend (wie frueher blend_add), 1 = deckend: so bleibt die Glutfarbe auch vor hellem Grund satt
 	ALBEDO = col * alpha;
-	ALPHA = alpha;
+	ALPHA = alpha * deckung;
 }

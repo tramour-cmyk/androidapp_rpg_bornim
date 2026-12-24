@@ -1,7 +1,8 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, blend_add, fog_disabled;
+render_mode unshaded, cull_disabled, depth_draw_never, blend_premul_alpha, fog_disabled;
 
 uniform float brightness = 1.80;
+uniform float deckung;   // regeln/vfx_zauber.json rays.funken.deckung: 0 = rein aufhellend, 1 = deckend (bei Tag sichtbar)
 
 void vertex() {
 	float sx = length(MODEL_MATRIX[0].xyz);
@@ -23,5 +24,5 @@ void fragment() {
 	vec3 col = mix(COLOR.rgb, vec3(1.0, 0.94, 0.72), hot * 0.82);
 	float a = soft * COLOR.a;
 	ALBEDO = col * brightness * a;
-	ALPHA = a;
+	ALPHA = a * deckung;
 }

@@ -234,6 +234,18 @@ func _build_rays(rng: RandomNumberGenerator, reg: Dictionary) -> void:
 	_mat_main.shader = SH_RAYS
 	_mat_main.set_shader_parameter("arrive_share", arrive_share)
 	_mat_main.set_shader_parameter("seed_offset", rng.randf() * float(alg["seed_scale"]))
+	# Zeitwerte und Glutfarben des Strahl-Shaders aus der Wertedatei (keine Zahl doppelt im Shader)
+	var zv_sh: Dictionary = cfg["zeitverlauf"] as Dictionary
+	for zk: String in ["tail_start", "tail_len", "fade_start"]:
+		_mat_main.set_shader_parameter(zk, float(zv_sh[zk]))
+	var sh_cfg: Dictionary = cfg["shader"] as Dictionary
+	for sk: String in sh_cfg:
+		var sv: Variant = sh_cfg[sk]
+		if sv is Array:
+			var sc: Color = _color3(sv as Array)
+			_mat_main.set_shader_parameter(sk, Vector3(sc.r, sc.g, sc.b))
+		else:
+			_mat_main.set_shader_parameter(sk, float(sv))
 
 	_mesh_main = MeshInstance3D.new()
 	_mesh_main.mesh = st.commit()
@@ -311,6 +323,7 @@ func _build_rays(rng: RandomNumberGenerator, reg: Dictionary) -> void:
 	_mat_spark = ShaderMaterial.new()
 	_mat_spark.shader = SH_SPARK_V2
 	_mat_spark.set_shader_parameter("brightness", float(fk["brightness"]))
+	_mat_spark.set_shader_parameter("deckung", float(fk["deckung"]))
 	_mm_sparks = MultiMeshInstance3D.new()
 	_mm_sparks.multimesh = mm
 	_mm_sparks.material_override = _mat_spark
@@ -348,6 +361,7 @@ func _build_rays(rng: RandomNumberGenerator, reg: Dictionary) -> void:
 	mm_s.instance_count = smoke_count
 	_mat_smoke = ShaderMaterial.new()
 	_mat_smoke.shader = SH_SMOKE_V2
+	_mat_smoke.set_shader_parameter("dichte", float(rk["dichte"]))
 	_mm_smoke = MultiMeshInstance3D.new()
 	_mm_smoke.multimesh = mm_s
 	_mm_smoke.material_override = _mat_smoke
