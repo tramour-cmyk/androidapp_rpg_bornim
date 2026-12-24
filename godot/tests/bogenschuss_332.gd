@@ -4,7 +4,13 @@
 #   nicht an der Regel: die Zughand war über KOPF_ANTEIL der Kopfhöhe und ist von ihrem höchsten Punkt SINKT_M gesunken.
 # 2 Sehne: vom Auflegen (pfeil_sehne_s + sehne_zieht_s) bis zum Lösen liegt die Sehne an der Zughand (der Bogen zeigt das Netz ohne
 #   gerade Sehne), danach wieder das ganze Netz.
+#   Die gezeichnete Sehne reicht dabei von den Spitzen des Bogens bis an die Zughand (sehne_naehe_m).
 # 3 Start: im ersten Bild des Flugs liegt die Nocke höchstens GRENZE_M von ihrer Lage im letzten Bild auf der Sehne.
+# 4 Am Bogen (Chef: er fliegt los, „nämlich am Bogen“): im Bild des Lösens liegt der Griff des Bogens zwischen Nocke und Spitze,
+#   höchstens am_bogen_quer_m neben der Pfeillinie, und die Spitze ragt höchstens ueber_bogen_m über ihn hinaus.
+# Mit BOGEN_WER=spaeher Prüfung 4 für den Goblin-Späher (schuss.gd), Kämpfer gegen Späher: sein Flug startet weiter an der
+# gerechneten Stelle am Bogen (kampf_ui.gd _los), nicht an der Lage auf der Sehne.
+# Grenzen 2 und 4: tests/bogenschuss_332.json.
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/bogenschuss_332.gd   (Exit 0 = gut)
 extends SceneTree
 
@@ -15,8 +21,13 @@ const KOPF_ANTEIL := 0.9
 const SINKT_M := 0.05
 const SCHUESSE := 2
 const BILDER := 1500
+const REGEL := "res://tests/bogenschuss_332.json"
 
 var fehler := 0
+var regel := {}
+var am_bogen := {}     # Lage im letzten Bild auf der Sehne: quer, laengs, ueber (m)
+var weit_quer := 0.0
+var weit_ueber := 0.0
 
 
 func _initialize() -> void:
@@ -28,11 +39,35 @@ func _falsch(text: String) -> void:
 	print("FEHLER %s" % text)
 
 
+## Prüfung 4 im ersten Bild des Flugs von [pf]: Lage des Bogengriffs von [fg] zum Start des Flugs (Nocke pf.von, Richtung zum
+## Ende der Bahn): quer zur Pfeillinie, längs ab der Nocke, Überstand der Spitze (m)
+func _pruefe_am_bogen(pf: Variant, fg: Variant) -> void:
+	var r: Vector3 = (pf.ende - pf.von).normalized()
+	var v: Vector3 = fg.cast_point() - pf.von
+	var laengs: float = v.dot(r)
+	am_bogen = {"quer": (v - r * laengs).length(), "laengs": laengs, "ueber": pf.lang - laengs}     # im Flug ist pf.lang die ganze Länge (kampf_ui.gd _los)
+	weit_quer = maxf(weit_quer, float(am_bogen["quer"]))
+	weit_ueber = maxf(weit_ueber, float(am_bogen["ueber"]))
+	if float(am_bogen["laengs"]) <= 0.0 or float(am_bogen["ueber"]) < 0.0:
+		_falsch("beim Lösen liegt der Bogen nicht zwischen Nocke und Spitze (Griff %.0f cm vor der Nocke, Spitze %.0f cm über dem Griff)" % [float(am_bogen["laengs"]) * 100.0, float(am_bogen["ueber"]) * 100.0])
+	if float(am_bogen["quer"]) > float(regel["am_bogen_quer_m"]):
+		_falsch("beim Lösen liegt der Pfeil %.1f cm neben dem Griff des Bogens (höchstens %.0f cm)" % [float(am_bogen["quer"]) * 100.0, float(regel["am_bogen_quer_m"]) * 100.0])
+	if float(am_bogen["ueber"]) > float(regel["ueber_bogen_m"]):
+		_falsch("beim Lösen ragt die Spitze %.0f cm über den Bogen (höchstens %.0f cm)" % [float(am_bogen["ueber"]) * 100.0, float(regel["ueber_bogen_m"]) * 100.0])
+
+
 func _lauf() -> void:
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGEL)) if FileAccess.file_exists(REGEL) else null
+	if not (j is Dictionary):
+		print("BOGENSCHUSS332 FEHLER: %s fehlt" % REGEL)
+		quit(1)
+		return
+	regel = j
+	var spaeher := OS.get_environment("BOGEN_WER") == "spaeher"
 	var p: Variant = Probe.new()
-	p.hero_cls = "ROGUE"
+	p.hero_cls = "FIGHTER" if spaeher else "ROGUE"
 	p.ohne_soeldner = true
-	p.foe = "WOLVES"
+	p.foe = "SCOUT" if spaeher else "WOLVES"
 	root.add_child(p)
 	await process_frame
 	p._start(7)
@@ -44,7 +79,16 @@ func _lauf() -> void:
 		quit(1)
 		return
 	var fg: Variant = kf.figures["hero"]
-	if fg.anim == null or SchussHeld.waehle(fg.anim) == "":
+	if spaeher:
+		fg = null
+		for f: Variant in kf.figures.values():
+			if fg == null and f.fighter.side == "FOES" and f.schuss != null:
+				fg = f
+		if fg == null:
+			print("BOGENSCHUSS332 FEHLER: kein Späher mit Schuss im Kampf")
+			quit(1)
+			return
+	elif fg.anim == null or SchussHeld.waehle(fg.anim) == "":
 		print("übersprungen BOGENSCHUSS332: der Held hat keine gekaufte Schussbewegung (daten/schuss-bewegungen.bin fehlt)")
 		quit(0)
 		return
@@ -55,12 +99,21 @@ func _lauf() -> void:
 			f.auto = true
 		f.max_hp = 999
 		f.hp = 999
+	if spaeher:
+		await _spaeher(kf, fg)
+		return
 	var sk := fg._find(fg.model, "Skeleton3D") as Skeleton3D
 	var bogen: MeshInstance3D = null
-	for k: Node in fg.model.find_child("Waffe", true, false).find_children("*", "MeshInstance3D", true, false):
+	var wk: Node = fg.model.find_child("Waffe", true, false)
+	for k: Node in (wk.find_children("*", "MeshInstance3D", true, false) if wk != null else []):
 		if bogen == null:
 			bogen = k
+	if sk == null or bogen == null or bogen.mesh == null:
+		print("BOGENSCHUSS332 FEHLER: der Held hat die Schussbewegung, aber kein Netz am Knoten „Waffe“ (Waffennetz fehlt)")
+		quit(1)
+		return
 	var ganz: Mesh = bogen.mesh
+	var enden: Dictionary = kf.ui.bogen_ohne_sehne(ganz)
 	var n := 0
 	var fertig := 0
 	var lief := false
@@ -102,6 +155,11 @@ func _lauf() -> void:
 					gesehen["sehne"] += 1
 					if bogen.mesh == ganz or not is_instance_valid(pf.sehne_bild):
 						_falsch("Sehne nicht an der Zughand bei %.2f s" % sh.t)
+					else:
+						var huelle: AABB = (pf.sehne_bild.mesh as ImmediateMesh).get_aabb().grow(float(regel["sehne_naehe_m"]))
+						for pt: Vector3 in [bogen.to_local(hand), enden["oben"], enden["unten"]]:
+							if not huelle.has_point(pt):
+								_falsch("die gezeichnete Sehne reicht bei %.2f s nicht an Hand und Bogenspitzen" % sh.t)
 				elif sh.t < sh.sehne and bogen.mesh != ganz:
 					_falsch("Sehne schon gezogen bei %.2f s, vor dem Auflegen (%.2f s)" % [sh.t, sh.sehne])
 				if pf.phase == "sehne" and pf.visible:
@@ -115,6 +173,7 @@ func _lauf() -> void:
 					weit_start = maxf(weit_start, sprung)
 					if sprung > GRENZE_M:
 						_falsch("Start des Flugs %.1f cm von der Lage auf der Sehne (höchstens %.0f cm)" % [sprung * 100.0, GRENZE_M * 100.0])
+				_pruefe_am_bogen(pf, fg)
 				if bogen.mesh != ganz:
 					_falsch("Sehne nach dem Lösen nicht wieder am Bogen")
 				nocke_sehne = Vector3.INF
@@ -134,5 +193,43 @@ func _lauf() -> void:
 			_falsch("nichts gemessen: %s" % k)
 	print("BOGENSCHUSS332 Kopfhöhe %.2f m" % kopf)
 	print("BOGENSCHUSS332 %d Schüsse, Bilder mit Pfeil in der Hand %d (Nocke höchstens %.1f cm von der Hand), mit gezogener Sehne %d, Starts %d (höchstens %.1f cm von der Lage auf der Sehne)" % [fertig, gesehen["hand"], weit_hand * 100.0, gesehen["sehne"], gesehen["start"], weit_start * 100.0])
+	print("BOGENSCHUSS332 beim Lösen: Pfeil höchstens %.1f cm neben dem Griff, Spitze höchstens %.0f cm über dem Bogen" % [weit_quer * 100.0, weit_ueber * 100.0])
+	print("BOGENSCHUSS332 %s" % ("gut" if fehler == 0 else "FEHLER %d" % fehler))
+	quit(1 if fehler else 0)
+
+
+## BOGEN_WER=spaeher: Flugstart (3) und Lage am Bogen (4) für den Schützen mit schuss.gd
+func _spaeher(kf: Variant, fg: Variant) -> void:
+	var n := 0
+	var starts := 0
+	var nocke_sehne := Vector3.INF
+	var war_phase := ""
+	while n < BILDER and starts < SCHUESSE:
+		await process_frame
+		n += 1
+		var pf: Variant = null
+		for x: Variant in kf.ui.pfeile:
+			if is_instance_valid(x) and x.by == fg and x.phase in ["warten", "sehne", "flug"]:
+				pf = x
+		if pf != null:
+			if pf.phase == "sehne" and pf.visible:
+				nocke_sehne = pf.global_position
+			elif pf.phase == "flug" and war_phase != "flug":
+				starts += 1
+				if nocke_sehne == Vector3.INF:
+					_falsch("der Pfeil des Spähers lag vor dem Flug nie auf der Sehne")
+				_pruefe_am_bogen(pf, fg)
+				nocke_sehne = Vector3.INF
+			war_phase = pf.phase
+		else:
+			war_phase = ""
+		if kf.mars.outcome != "ONGOING":
+			break
+		if kf.busy or kf.playing or not kf.beats.is_empty():
+			continue
+		kf.go_on()
+	if starts == 0:
+		_falsch("nichts gemessen: kein Schuss des Spähers")
+	print("BOGENSCHUSS332 Späher: %d Schüsse, beim Lösen Pfeil höchstens %.1f cm neben dem Griff, Spitze höchstens %.0f cm über dem Bogen" % [starts, weit_quer * 100.0, weit_ueber * 100.0])
 	print("BOGENSCHUSS332 %s" % ("gut" if fehler == 0 else "FEHLER %d" % fehler))
 	quit(1 if fehler else 0)

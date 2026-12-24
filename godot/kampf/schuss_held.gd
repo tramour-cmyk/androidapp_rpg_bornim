@@ -98,6 +98,23 @@ func pfeil_in_hand() -> bool:
 	return t >= auf and t < sehne
 
 
+## Länge des Pfeils (m) nach dem Körper des Schützen: Arm (Schulter bis Hand) und Schulterbreite mal pfeil_je_spanne, so ragt er im
+## vollen Auszug eine Handbreit über den Bogen (gemessen 24.12.: Auszug Mensch 0,82 m, Zwerg 0,81, Hügelvolk 0,48, Elf 0,70,
+## Orkblütiger 0,90). 0, wenn das Gerüst die Knochen nicht hat oder die Regel fehlt
+func pfeil_lang() -> float:
+	var sk := figur.find_child("Skeleton3D", true, false) as Skeleton3D if figur != null else null
+	var je: float = float(lade().get("pfeil_je_spanne", 0.0))
+	if sk == null or je <= 0.0:
+		return 0.0
+	var b := [sk.find_bone("upperarm_r"), sk.find_bone("upperarm_l"), sk.find_bone("lowerarm_l"), sk.find_bone("hand_l")]
+	if b.min() < 0:
+		return 0.0
+	var spanne := 0.0
+	for i in range(1, b.size()):
+		spanne += sk.get_bone_global_rest(b[i]).origin.distance_to(sk.get_bone_global_rest(b[i - 1]).origin)
+	return spanne * je * absf(sk.global_transform.basis.get_scale().x)
+
+
 ## wie weit die Sehne zur Zughand gezogen ist: 0 gerade am Bogen, 1 an der Hand (vom Auflegen bis zum Lösen)
 func sehne_zug() -> float:
 	if t < sehne or t >= LOS:

@@ -12,6 +12,7 @@ const Zauber = preload("res://kampf/zauber.gd")
 const Tafel = preload("res://kampf/tafel.gd")
 const Zustandsbild = preload("res://kampf/zustandsbild.gd")     # 1036: Zustände an der Figur
 const Tips = preload("res://kampf/marstips.gd")
+const SchussHeld = preload("res://kampf/schuss_held.gd")     # t332.9: Zahlen zur Sehne (regeln/schuss_held.json)
 const Kerbbild = preload("res://kampf/kerbbild.gd")     # 930.7: Bedienung und Kerbmarken des Kerbensystems     # 536: Texte für langes Drücken (MarsTips.kt)
 const HINWEIS_REIHE := "kampf_hinweis_reihe"     # 836: Flagge im Spielstand, der Reihenhinweis ist gezeigt
 const HINWEIS_KERBEN := "kampf_hinweis_kerben"     # Kampf lesbar: die Erklärung der Kerben ist gezeigt
@@ -2295,6 +2296,11 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float, aw: Node3D 
 	var h: float = maxf(by.head().y - by.position.y, 0.3)
 	var p := Pfeil.new()
 	p.lang = h * PFEIL_ANTEIL
+	# wer den ganzen Pfeil trägt (schuss_held.gd): so lang wie sein Auszug, nicht wie die feste Kopfhöhe (Hügelvolk: Auszug 0,48 m,
+	# der Pfeil von 0,95 m ragte 47 cm über den Bogen)
+	var sh: Variant = by.get("schuss")
+	if sh != null and sh.has_method("pfeil_lang") and sh.pfeil_lang() > 0.0:
+		p.lang = sh.pfeil_lang()
 	p.koerper = pfeil_koerper(p.lang)
 	p.add_child(p.koerper)
 	p.ui = self
@@ -2324,17 +2330,17 @@ func _pfeil_flug(by, on, missed: bool, los_ms: float, auf_ms: float, aw: Node3D 
 
 ## Chef 24.12. (t332.9: „… Zielen, spannen, schießen“; die Sehne blieb beim Spannen gerade am Bogen): der Bogen (waffen.py, ein
 ## Netz mit Farben je Ecke) ohne seine gerade Sehne, dazu ihre Enden, Dicke und Farbe (im Raum des Netzes). Die Sehne ist die
-## Farbgruppe mit den wenigsten Ecken, die fast über die ganze Länge des Bogens reicht; sonst leer (der Bogen bleibt, wie er ist)
-const SEHNE_ANTEIL := 0.8
-static var _sehnen := {}
+## Farbgruppe mit den wenigsten Ecken, die fast über die ganze Länge des Bogens reicht (regeln/schuss_held.json sehne_anteil);
+## sonst leer (der Bogen bleibt, wie er ist). Das Ergebnis hängt am Netz (Meta), es lebt und geht mit ihm
+const SEHNE_META := "ohne_sehne"
 
 static func bogen_ohne_sehne(m: Mesh) -> Dictionary:
 	if m == null or m.get_surface_count() != 1:
 		return {}
-	if _sehnen.has(m):
-		return _sehnen[m]
+	if m.has_meta(SEHNE_META):
+		return m.get_meta(SEHNE_META)
 	var erg := {}
-	_sehnen[m] = erg
+	m.set_meta(SEHNE_META, erg)
 	var a := m.surface_get_arrays(0)
 	if a[Mesh.ARRAY_COLOR] == null or a[Mesh.ARRAY_INDEX] == null:
 		return erg
@@ -2361,7 +2367,7 @@ static func bogen_ohne_sehne(m: Mesh) -> Dictionary:
 	var sb := AABB(v[sehne[0]], Vector3.ZERO)
 	for i: int in sehne:
 		sb = sb.expand(v[i])
-	if sb.size[achse] < bb.size[achse] * SEHNE_ANTEIL or sb.get_longest_axis_index() != achse:
+	if sb.size[achse] < bb.size[achse] * float(SchussHeld.lade().get("sehne_anteil", 1.0)) or sb.get_longest_axis_index() != achse:
 		return erg
 	var mitte: float = sb.get_center()[achse]
 	var oben := Vector3.ZERO
@@ -2420,6 +2426,8 @@ class Pfeil extends Node3D:
 	var bogen_netz: MeshInstance3D = null     # der Bogen, solange seine Sehne zur Zughand gezogen ist (bogen_ohne_sehne)
 	var bogen_alt: Mesh = null
 	var sehne_bild: MeshInstance3D = null
+	var sehne_gesucht := false
+	const MIT_SEHNE := "mit_sehne"     # am Netzknoten des Bogens: sein Netz mit Sehne, solange ein Pfeil sie zieht
 
 	func _process(delta: float) -> void:
 		t += delta
@@ -2491,12 +2499,20 @@ class Pfeil extends Node3D:
 		if zug <= 0.0:
 			return
 		if bogen_netz == null:
+			if sehne_gesucht:     # ohne erkannte Sehne nicht in jedem Bild neu über das Modell suchen
+				return
+			sehne_gesucht = true
 			var w: Node = by.model.find_child("Waffe", true, false) if by.model != null else null
 			var netze: Array = w.find_children("*", "MeshInstance3D", true, false) if w != null else []
-			if netze.is_empty() or ui.bogen_ohne_sehne((netze[0] as MeshInstance3D).mesh).is_empty():
+			if netze.is_empty():
+				return
+			# zieht schon ein anderer Pfeil dieses Schützen die Sehne, ist das Netz mit Sehne an ihm gemerkt
+			var mit: Mesh = netze[0].get_meta(MIT_SEHNE) if netze[0].has_meta(MIT_SEHNE) else (netze[0] as MeshInstance3D).mesh
+			if ui.bogen_ohne_sehne(mit).is_empty():
 				return
 			bogen_netz = netze[0]
-			bogen_alt = bogen_netz.mesh
+			bogen_alt = mit
+			bogen_netz.set_meta(MIT_SEHNE, mit)
 			bogen_netz.mesh = ui.bogen_ohne_sehne(bogen_alt)["netz"]
 			sehne_bild = MeshInstance3D.new()
 			sehne_bild.mesh = ImmediateMesh.new()
@@ -2529,6 +2545,7 @@ class Pfeil extends Node3D:
 	func _sehne_los() -> void:
 		if is_instance_valid(bogen_netz) and bogen_alt != null:
 			bogen_netz.mesh = bogen_alt
+			bogen_netz.remove_meta(MIT_SEHNE)
 		if is_instance_valid(sehne_bild):
 			sehne_bild.queue_free()
 		bogen_netz = null
@@ -2542,7 +2559,10 @@ class Pfeil extends Node3D:
 		var bogen = by.cast_point()
 		var dir: Vector3 = (on.position - by.position) * Vector3(1, 0, 1)
 		dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
-		if phase == "sehne" and visible:     # Chef 24.12. (t332.9: er fliegt „am Bogen“ los): genau dort, wo er auf der Sehne liegt
+		# Chef 24.12. (t332.9: er fliegt „am Bogen“ los): wer den ganzen Pfeil auflegt (schuss_held.gd), genau dort, wo er auf der
+		# Sehne liegt. Der Späher (schuss.gd) bleibt bei der gerechneten Stelle am Bogen: sein Pfeil liegt auf der Sehne 26 bis
+		# 48 cm neben dem Bogen (gemessen 24.12.)
+		if phase == "sehne" and visible and by.schuss != null and by.schuss.has_method("pfeil_in_hand"):
 			von = global_position
 		else:
 			von = bogen if bogen != null else by.position + Vector3.UP * lang
