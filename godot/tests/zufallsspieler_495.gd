@@ -6,12 +6,18 @@ extends SceneTree
 # den erlaubten Befehlen (kampfort.order). Ziel je Stand der Geschichte wie Geschichte.ziel(); zwischendurch Umwege (Zufallsweg,
 # zufaellige Person). Haengt er (kein neues Ziel in HAENGT Spielminuten), meldet er Stand, Ort, offene Fenster und die letzten
 # Eingaben. Aufruf im Ordner godot: -s res://tests/zufallsspieler_495.gd [-- --saat=N --klasse=<Herkunft>]
-# -> „ZUFALLSSPIELER fertig|haengt …“, Exit 0 nur bei „chapter1_done“
+# [--station=<Name aus Testmodus.STATIONEN> --stufe=N]
+# -> „ZUFALLSSPIELER fertig|haengt|Tod …“, Exit 0 nur bei „chapter1_done“
 
 const G = preload("res://skripte/geschichte.gd")
 const TEMPO := 8.0              # Engine.time_scale: Gehen, Uhr, Kampf laufen schneller, gleiche Regeln
 const HAENGT := 8 * 60          # Spielminuten ohne neues Ziel der Geschichte
 const HOECHSTENS := 2 * 24 * 60 # Spielminuten insgesamt
+# Leipzig 23.12.: eine Niederlage stellt die Uhr um Stunden vor (spiel.gd kampf_im_wald, Rast.vergeht), eine Rast ebenso; nach zwei
+# Niederlagen gegen Krogg galt das als „haengt“, obwohl der Held gerade erwachte. Ein Sprung ueber SPRUNG Spielminuten in einem Bild
+# ist kein Spielen und zaehlt nicht fuers Haengen; nach TODE Niederlagen ohne neues Ziel endet der Lauf als „Tod“
+const SPRUNG := 30
+const TODE := 3
 
 var spiel
 var zufall := RandomNumberGenerator.new()
@@ -25,6 +31,9 @@ var letzte_kachel := Vector2i(-99, -99)
 var steht_seit := 0.0
 var karten: Dictionary
 var ziel_text := ""
+var tode := 0                   # Niederlagen seit dem letzten neuen Ziel
+var stationen := 0              # neue Ziele der Geschichte (Station im Bericht)
+var stufe_alt := 0              # eine hoehere Heldenstufe gilt auch als Fortschritt (Streifen vor Krogg)
 
 func notiere(s: String) -> void:
 	log_.append("%d:%s" % [int(minuten), s])
@@ -37,10 +46,15 @@ func _lauf() -> void:
 	var saat := 495
 	var klasse := ""
 	var sekunden := 540             # echte Sekunden, dann Bericht (der Ablauf bricht sonst ohne Bericht ab)
+	# Leipzig 23.12.: Start ab einer Station oder mit hoeherer Stufe wie im Testmenue (spiel.lage_herstellen), damit der Teil nach
+	# einer Stelle, an der der Zufall stirbt, auch geprueft wird; der Bericht nennt die Lage
+	var lage := {}
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--saat="): saat = int(a.substr(7))
 		if a.begins_with("--klasse="): klasse = a.substr(9)
 		if a.begins_with("--sekunden="): sekunden = int(a.substr(11))
+		if a.begins_with("--station="): lage["station"] = a.substr(10)
+		if a.begins_with("--stufe="): lage["stufe"] = a.substr(8)   # als Text wie die Lage im Testmenue
 	zufall.seed = saat
 	seed(saat)
 	# 870.4: BRS ohne Klasse; die Saat waehlt die Herkunft (werte.json „herkuenfte“, dazu Wanderer)
@@ -55,8 +69,11 @@ func _lauf() -> void:
 	# neues Spiel wie aus der Erschaffung, ohne Intro (Schnellstart 1020.1 A; das ueberspringt ein Spieler auch)
 	await spiel.starte({"platz": 4, "name": "Zufall", "schnell": true, "brs": BrsHeld.neu("Mensch", klasse).als_daten()})
 	for i in 3: await process_frame
+	if not lage.is_empty():
+		await spiel.lage_herstellen(lage)
+		for i in 3: await process_frame
 	Engine.time_scale = TEMPO
-	print("ZUFALLSSPIELER Saat %d, %s" % [saat, klasse])
+	print("ZUFALLSSPIELER Saat %d, %s%s" % [saat, klasse, (", Lage " + str(lage)) if not lage.is_empty() else ""])
 	var ende := ""
 	var t_alt: int = spiel.zustand.minuten
 	while ende == "":
@@ -66,7 +83,7 @@ func _lauf() -> void:
 		if dm < 0: dm += 24 * 60
 		t_alt = z.minuten
 		minuten += dm
-		seit_merker += dm
+		if dm <= SPRUNG: seit_merker += dm
 		if z.flaggen.size() > merker_zahl: notiere("merker:" + ",".join(PackedStringArray(z.flaggen.keys().slice(merker_zahl))))
 		merker_zahl = z.flaggen.size()
 		var zt := Sprache.t(G.ziel(z))
@@ -74,7 +91,19 @@ func _lauf() -> void:
 			print("ZUFALLSSPIELER %d min: %s" % [int(minuten), zt])
 			ziel_text = zt
 			seit_merker = 0.0
-		if z.has(G.CHAPTER1_DONE): ende = "fertig"
+			tode = 0
+			stationen += 1
+		if z.stufe() > stufe_alt:
+			if stufe_alt > 0: print("ZUFALLSSPIELER %d min: Stufe %d" % [int(minuten), z.stufe()]); seit_merker = 0.0
+			stufe_alt = z.stufe()
+		# Leipzig 23.12.: nach dem Merker noch Kapitelschirm, Tempelszene und Morgen (spiel.gd kapitelende, temple_morning) bis zur
+		# freien Welt; erst dann „fertig“
+		if z.has(G.CHAPTER1_DONE) and offen() == "nichts" and not paused: ende = "fertig"
+		elif z.has(G.CHAPTER1_DONE) and seit_merker > HAENGT: ende = "haengt (Kapitelende)"
+		elif z.has(G.CHAPTER1_DONE) and Time.get_ticks_msec() > sekunden * 1000: ende = "abgebrochen (Zeit, Kapitelende)"
+		elif z.has(G.CHAPTER1_DONE): await schritt()
+		elif tode >= TODE: ende = "Tod"
+		elif seit_merker > HAENGT and String(plan()[1]) == "streifen": ende = "zu schwach (Streifen ohne Stufe %d)" % G.KROGG_WARN_BELOW
 		elif seit_merker > HAENGT: ende = "haengt"
 		elif minuten > HOECHSTENS: ende = "zu lang"
 		elif Time.get_ticks_msec() > sekunden * 1000: ende = "abgebrochen (Zeit)"
@@ -82,6 +111,7 @@ func _lauf() -> void:
 	Engine.time_scale = 1.0
 	var z: Zustand = spiel.zustand
 	var hw: BrsHeld = spiel.held_werte()
+	print("ZUFALLSSPIELER ZEILE Saat %d | %s %s | Station %d | %s | %d Spielminuten | %d s" % [saat, klasse, str(lage) if not lage.is_empty() else "", stationen, ende, int(minuten), Time.get_ticks_msec() / 1000])
 	print("ZUFALLSSPIELER %s nach %d Spielminuten (Tag %d): Ziel „%s“; Ort %s %s; Stufe %d, Leben %d/%d, Gold %d; Kaempfe %s" % [ende, int(minuten), z.tag,
 		Sprache.t(G.ziel(z)), spiel.karte.id if spiel.karte else "-", spiel.held.kachel if spiel.held else "-", hw.stufe, hw.leben, hw.max_leben(), z.gold, kaempfe])
 	print("ZUFALLSSPIELER offen: %s" % offen())
@@ -93,6 +123,11 @@ func _lauf() -> void:
 		var kf = kampfort()
 		print("ZUFALLSSPIELER Kampf: spiel.kampf %s, Kampfort %s, busy %s, Ausgang %s, Aufrufe %d" % [spiel.kampf != null and is_instance_valid(spiel.kampf),
 			kf != null, kf.busy if kf else "-", kf.mars.outcome if kf and kf.mars else "-", spiel.find_children("*", "", false, false).filter(func(n): return n.has_signal("ende")).size()])
+		# Leipzig 23.12.: wer am Zug ist und warum der Held nicht waehlt (kaempfe_zug wartet nur bei current PARTY, stehend, nicht gesteuert)
+		if kf and kf.mars:
+			var c = kf.mars.current()
+			print("ZUFALLSSPIELER Zug: %s Seite %s steht %s gesteuert %s, Zug %d von %d" % [c.id if c else "-", c.side if c else "-",
+				c.standing() if c else "-", kf.mars.pilot_next(), kf.mars.turn, kf.mars.order.size()])
 	quit(0 if ende == "fertig" else 1)
 
 # was gerade offen ist (Text, Laden, Rast, Brett, Kampf, Pause)
@@ -151,8 +186,18 @@ func kaempfe_zug(kf) -> void:
 	if kf.busy: return
 	if m.outcome != "ONGOING":
 		kaempfe[m.outcome if kaempfe.has(m.outcome) else "andere"] += 1
+		# eine Niederlage beendet einen Versuch: das Haengen zaehlt neu (der Weg zurueck, ein neues Rauchbuendel), TODE begrenzt
+		if m.outcome == "LOST": tode += 1; seit_merker = 0.0
 		notiere("kampf-ende:" + String(m.outcome))
 		kf.finish()
+		return
+	# Leipzig 23.12.: leichter Kampf oder Goblin-Spaeher: zu Beginn steht nur „Kaempfen“ und „Schnell“ oder „Verjagen“ (kampf_ui.gd,
+	# kampfort.gd tor); ein Befehl davor traf mars.act ohne Kerbe (SCRIPT ERROR plan_aus in base Nil) und der Kampf stand
+	if String(kf.get("tor")) != "":
+		var w := zufall.randf() < 0.5
+		notiere("kampf-beginn:%s:%s" % [kf.tor, w])
+		if kf.tor == "leicht" and w: kf.schnell()
+		else: kf.tor_wahl(w and kf.tor == "einschuechtern")
 		return
 	var f = m.current()
 	if f == null or f.side != "PARTY" or not f.standing() or m.pilot_next(): return
@@ -200,7 +245,14 @@ func plan() -> Array:
 	if not z.has(G.QUEST_STARTED): return ["elder", "person", "aldric"]
 	if not z.has(G.BARRIER_OPEN): return ["village", "person", "jorin"]
 	if not z.has("cave_seen"): return ["cave", "da", null]
-	if not z.has(G.KROGG_DEFEATED): return ["cave", "person", "krogg"]
+	# Leipzig 23.12.: wie ein Spieler, der auf die Geschichte hoert: Garrick am Lagerfeuer erzaehlt von Krogg (krogg_tip), Morwen gibt
+	# den Rauch gegen seinen ersten Hieb (smoke_against_krogg, nach einer Niederlage mit Rauch ein neues Buendel: smoke_due)
+	if not z.has(G.KROGG_DEFEATED):
+		if not z.has(G.HUNTER_MET): return ["forest", "person", "garrick"]
+		if G.wants_smoke(z) or G.smoke_due(z): return ["deep_forest", "person", "morwen"]
+		# Garricks Warnung unter KROGG_WARN_BELOW („Sammel erst ein paar Narben“, krogg_tip): im Wald streifen, bis die Stufe reicht
+		if z.stufe() < G.KROGG_WARN_BELOW: return ["forest", "streifen", null]
+		return ["cave", "person", "krogg"]
 	if not z.has(G.GATE_OPEN): return ["cave", "stoss", "L"]
 	if not z.has(G.GRAK_DEFEATED): return ["cave", "kachel", Vector2i(10, 4)]
 	if not z.has(G.LYRA_RESCUED): return ["cave", "person", "lyra_cave"]
@@ -214,9 +266,12 @@ func ziel_zug() -> void:
 		return
 	match String(p[1]):
 		"da": return
+		"streifen": umweg()
 		"person":
-			for l in spiel.leute_liste():
-				if String(l.daten.get("id", "")) == String(p[2]):
+			# Leipzig 23.12.: seit 505 (Nebel) ist eine Person ausser Sicht unsichtbar (spiel.gd Nebel nachziehen), leute_liste fand
+			# Jorin und Krogg nicht („fehlt“ bis zum Haengen); der Spieler geht dorthin, wohin der Zieltext zeigt
+			for l in spiel.leute.get_children():
+				if l is Leute and l.da and not l.drinnen and not l.is_queued_for_deletion() and String(l.daten.get("id", "")) == String(p[2]):
 					tippe_person(l)
 					return
 			notiere("fehlt:" + String(p[2]))

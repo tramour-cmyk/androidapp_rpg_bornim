@@ -8,6 +8,10 @@ const LIMIT_MS := 60000
 var fehler := 0
 
 
+# Erklärtext wie Muster 326 (Chef 23.12.: „Alle Pop-up-Erklärtexte machen wir wie A. Einheitlich.“): erhabener Grund mit Goldrand
+static func wie_326(sb) -> bool:
+	return sb is StyleBoxFlat and sb.bg_color == Stil.RAISED and sb.border_color == Stil.GOLD and sb.border_width_top > 0
+
 func pruefe(ok: bool, was: String) -> void:
 	print(("gut    " if ok else "FEHLER ") + was)
 	if not ok:
@@ -43,6 +47,9 @@ func _lauf() -> void:
 	Engine.time_scale = 1.0
 	var ui = k.ui
 	ui.show_tip("Probe: ein Erklärfenster.")
+	pruefe(wie_326(ui.tip.get_theme_stylebox("normal")), "der Kasten wie Muster 326 (Chef 23.12.)")
+	var szene: Rect2 = ui.kampfort.scene_rect()
+	pruefe(ui.tip.position.y + ui.tip.size.y > szene.size.y * 0.5, "der Kasten unten in der Szene: %s in %s" % [ui.tip.get_rect(), szene])
 	await process_frame
 	pruefe(ui.tip.visible, "das Erklärfenster steht")
 	pruefe(ui.tip.mouse_filter == Control.MOUSE_FILTER_STOP, "es nimmt Tipps an")

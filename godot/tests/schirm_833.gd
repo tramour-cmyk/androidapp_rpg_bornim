@@ -105,8 +105,8 @@ func _lauf() -> void:
 		print("FEHLER Android-Zurück schließt den Bericht nicht"); fehler += 1
 	ui.show_tip("Probe 833")
 	var tb: StyleBoxFlat = ui.tip.get_theme_stylebox("normal")
-	if tb.border_color.a > 0.0:
-		print("FEHLER Erklärfenster mit Goldrand"); fehler += 1
+	if tb.border_color != Stil.GOLD or tb.bg_color != Stil.RAISED:   # Chef 23.12.: Erklärtexte wie Muster 326 (ersetzt „ohne Goldrand“)
+		print("FEHLER Erklärfenster nicht wie Muster 326"); fehler += 1
 	if _durchsichtig(tb):
 		print("FEHLER Erklärfenster: Rand durchsichtig (1102)"); fehler += 1
 	ui.tip.visible = false

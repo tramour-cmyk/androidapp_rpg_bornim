@@ -107,6 +107,6 @@ func _lauf() -> void:
 		pruefe(k != null and k.tipp_kasten != null, "Karte ohne Namen des Auftraggebers unten")
 		if k and k.tipp_kasten:
 			var t := PackedStringArray(k.tipp_kasten.find_children("*", "Label", true, false).map(func(x): return x.text))
-			pruefe(" ".join(t).contains(Sprache.t(j["geber_name"])), "Name fehlt im Kasten: %s" % [t])
+			pruefe(" ".join(t).to_upper().contains(Sprache.t(j["geber_name"]).to_upper()), "Name fehlt im Kasten: %s" % [t])   # Kopf in Versalien wie Muster 326 (23.12.)
 	print("HELDKARTE528 %d Fehler" % fehler)
 	quit(1 if fehler else 0)
