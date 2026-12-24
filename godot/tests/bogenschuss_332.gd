@@ -14,6 +14,7 @@
 # Mit BOGEN_WER=spaeher für den Goblin-Späher (schuss.gd), Kämpfer gegen Späher: 3 (Start an der Lage auf der Sehne), 4 (am Bogen)
 # und 6: auf der Sehne liegt die Nocke an der Zughand der Schussschicht und der Pfeil höchstens spaeher_sehne_quer_m neben dem
 # Bogen (Chef-Mangel wie beim Helden; gemessen 25.12.: der Pfeil lag 26 bis 48 cm neben dem Bogen und sprang beim Lösen an ihn).
+# 7 Der Flug endet am Ende seiner Bahn (höchstens 2 cm daneben), auch wenn er am Bogen in anderer Richtung losfliegt.
 # Grenzen 2, 4, 5 und 6: tests/bogenschuss_332.json.
 # Aufruf: im Ordner godot mit --headless --fixed-fps 30 -s res://tests/bogenschuss_332.gd   (Exit 0 = gut)
 extends SceneTree
@@ -33,6 +34,8 @@ var am_bogen := {}     # Lage im letzten Bild auf der Sehne: quer, laengs, ueber
 var weit_quer := 0.0
 var weit_ueber := 0.0
 var weit_sehne := 0.0
+var weit_ziel := 0.0
+var im_ziel := 0
 var hand_los := INF     # Höhe der Zughand im ersten Bild des Flugs
 var weit_steigt := 0.0
 
@@ -128,6 +131,7 @@ func _lauf() -> void:
 	var fertig := 0
 	var lief := false
 	var nocke_sehne := Vector3.INF     # Lage der Nocke im letzten Bild auf der Sehne
+	var flieger: Variant = null
 	var war_phase := ""
 	var gesehen := {"hand": 0, "sehne": 0, "start": 0}
 	var weit_hand := 0.0
@@ -143,6 +147,15 @@ func _lauf() -> void:
 		for x: Variant in kf.ui.pfeile:
 			if is_instance_valid(x) and x.by == fg and x.phase in ["warten", "sehne", "flug"]:
 				pf = x
+		if pf != null and pf.phase == "flug":
+			flieger = pf
+		elif flieger != null and is_instance_valid(flieger) and flieger.phase == "steckt":     # 7 der Flug endet am Ende der Bahn
+			var daneben: float = flieger.global_position.distance_to(flieger.ende)
+			im_ziel += 1
+			weit_ziel = maxf(weit_ziel, daneben)
+			if daneben > GRENZE_M:
+				_falsch("der Pfeil landet %.1f cm neben dem Ende seiner Bahn (höchstens %.0f cm)" % [daneben * 100.0, GRENZE_M * 100.0])
+			flieger = null
 		if an and pf != null:
 			var hand: Vector3 = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("hand_r")).origin
 			var bild: float = 1.0 / 30.0
@@ -216,7 +229,9 @@ func _lauf() -> void:
 			_falsch("nichts gemessen: %s" % k)
 	print("BOGENSCHUSS332 Kopfhöhe %.2f m" % kopf)
 	print("BOGENSCHUSS332 %d Schüsse, Bilder mit Pfeil in der Hand %d (Nocke höchstens %.1f cm von der Hand), mit gezogener Sehne %d, Starts %d (höchstens %.1f cm von der Lage auf der Sehne)" % [fertig, gesehen["hand"], weit_hand * 100.0, gesehen["sehne"], gesehen["start"], weit_start * 100.0])
-	print("BOGENSCHUSS332 auf der Sehne: Pfeil höchstens %.1f cm neben dem Griff" % (weit_sehne * 100.0))
+	if im_ziel == 0:
+		_falsch("nichts gemessen: kein Pfeil ist gelandet")
+	print("BOGENSCHUSS332 auf der Sehne: Pfeil höchstens %.1f cm neben dem Griff; %d Pfeile gelandet, höchstens %.1f cm neben dem Ende der Bahn" % [weit_sehne * 100.0, im_ziel, weit_ziel * 100.0])
 	print("BOGENSCHUSS332 beim Lösen: Pfeil höchstens %.1f cm neben dem Griff, Spitze höchstens %.0f cm über dem Bogen; Zughand steigt im Flug höchstens %.0f cm" % [weit_quer * 100.0, weit_ueber * 100.0, weit_steigt * 100.0])
 	print("BOGENSCHUSS332 %s" % ("gut" if fehler == 0 else "FEHLER %d" % fehler))
 	quit(1 if fehler else 0)

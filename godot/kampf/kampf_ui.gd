@@ -2466,7 +2466,7 @@ class Pfeil extends Node3D:
 	## knickte er im Bild des Lösens 9 bis 14 Grad zum Ziel)
 	func _ort(x: float) -> Vector3:
 		var p := _bahn(x)
-		var w := smoothstep(0.0, 1.0, x * flug_s / ab_s) if ab_s > 0.0 else 1.0
+		var w := smoothstep(0.0, 1.0, x * flug_s / minf(ab_s, flug_s)) if ab_s > 0.0 and flug_s > 0.0 else 1.0     # ein kurzer Flug endet trotzdem im Ziel
 		return p if w >= 1.0 else (von + ab * von.distance_to(p)).lerp(p, w)
 
 	func _bahn(x: float) -> Vector3:
