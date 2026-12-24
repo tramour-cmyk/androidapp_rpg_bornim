@@ -11,7 +11,6 @@ wo sie im Spiel gelesen wird (Suche im Spielcode ohne Tests, dazu die Simulation
 """
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -165,7 +164,8 @@ def lade_code():
 
 
 def orte(code, block, schluessel=None, breit=False):
-    """Dateien, die den Block lesen; mit Schluessel: Zeilen darin, die ihn nennen."""
+    """Dateien, die den Block lesen; mit Schluessel: die Dateien darunter, die ihn nennen (ohne Zeilennummer: die Seite
+    soll nur veralten, wenn sich aendert, welche Datei einen Wert liest, nicht bei jeder verschobenen Zeile)."""
     dateien = code["bloecke"].get(block, [])
     if schluessel is None:
         return dateien
@@ -174,11 +174,11 @@ def orte(code, block, schluessel=None, breit=False):
     erlaubt = set(dateien)
     stellen = [s for s in code["woerter"].get(schluessel, []) if s[0] in erlaubt]
     stellen.sort(key=lambda s: (code["dateien"].index(s[0]), s[1]))
-    return [f"{d}:{n}" for d, n in stellen]
+    return list(dict.fromkeys(d for d, _ in stellen))
 
 
 def ortstext(liste):
-    """Spielcode: hoechstens zwei Stellen (ohne „godot/“), dazu „+n“; liest die Simulation mit, steht „Sim.“ dahinter."""
+    """Spielcode: hoechstens zwei Dateien (ohne „godot/“), dazu „+n“; liest die Simulation mit, steht „Sim.“ dahinter."""
     spiel = [o.removeprefix("godot/") for o in liste if not o.startswith("tools/")]
     sim = any(o.startswith("tools/") for o in liste)
     teile = [f"`{o}`" for o in spiel[:2]] + ([f"+{len(spiel) - 2}"] if len(spiel) > 2 else [])
@@ -250,11 +250,6 @@ def schreibe_obj(aus, code, block, obj, pfad, ebene):
         schreibe_obj(aus, code, block, v, f"{pfad}.{k}", ebene + 1)
 
 
-def stand():
-    r = subprocess.run(["git", "log", "-1", "--format=%h", "--", "tools/sim444/werte.json"], cwd=WURZEL, capture_output=True, text=True)
-    return r.stdout.strip() or "?"
-
-
 def seite():
     werte = monsterwerte.fuelle(json.loads(DATEI.read_text(encoding="utf-8")))
     abschn = abschnitte()
@@ -268,12 +263,12 @@ def seite():
         "je Block die Regel als Satz (`DESIGN-BRS.md`), Formel und Erläuterung, die heutige Zahl und wo sie im Spiel gelesen wird. "
         "Aus `tools/sim444/werte.json` mit `python3 tools/regelwerte.py`.",
         "",
-        f"**Stand:** `werte.json` aus Commit `{stand()}` auf `main`; {len(bloecke)} Blöcke.",
+        f"**Stand:** {len(bloecke)} Blöcke; die Seite gehört zu `werte.json` und zum Spielcode desselben Commits (der Bau prüft den Gleichstand mit `--pruefen`).",
         "",
         "- **Ändern:** nur in `werte.json` auf einem Arbeitszweig (das Spiel liest die Datei, also testet der Chef); "
-        "nach dem Mischen auf `main` das Werkzeug laufen lassen und die Seite committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).",
+        "im selben Commit das Werkzeug laufen lassen und die Seite mit committen. Wer Einfluss nehmen will, nennt Block und Wert (z. B. `ueben.bedarf_teiler`).",
         "- **Herkunft** je Block: " + str(werte.get("_info", "")).split("Quelle je Block in '_quelle': ")[-1],
-        "- **wirkt in:** Fundstellen des Schlüssels in Dateien, die den Block lesen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); "
+        "- **wirkt in:** Dateien, die den Block lesen und den Schlüssel nennen (Spielcode ohne Tests, dazu die Simulation `tools/sim444`); "
         "Pfade unter `godot/`, „Sim.“ = die Simulation `tools/sim444` liest den Wert auch; „–“ heißt: im Code nicht unter diesem Namen gefunden (oft nur Simulation, über eine Hilfsfunktion gelesen oder noch nicht gebaut).",
         "",
         "**Blöcke:** " + ", ".join(f"[{k}](#{k})" for k, _ in bloecke),
@@ -306,7 +301,7 @@ def main():
             sys.exit(1)
         print("regelwerte.py: Seite aktuell")
         return
-    LISTE.write_text(neu, encoding="utf-8")
+    LISTE.write_text(neu, encoding="utf-8", newline="\n")     # auch unter Windows LF, wie im Repo
     print(f"regelwerte.py: {LISTE.relative_to(WURZEL)} geschrieben ({len(neu.encode())} Byte)")
 
 
