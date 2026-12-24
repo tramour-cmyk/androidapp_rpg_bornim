@@ -359,19 +359,19 @@ jobs:
           import hashlib, json, os, shutil, sys
           src, dst = sys.argv[1:3]
           soll = {
-              "aldric": "cb39e16f47c10da7dcb7e15427714156648bbcf8c9caf5a2ae1ce37725e50c68",
-              "borin": "e19c854f0f83037461382ed529839f2160ae1dd243af6ca15bf1af3adc4075e3",
-              "bram": "c07a02a36fd08535df8f621dd91a8f927b2485b5bc28ff404be4890a2a15131a",
-              "garrick": "eadc713ca60b60e00f15b8f43d6b9a036df91867480adfa707b50cb28116d1a5",
-              "gwenna": "cd79366ad320e47e850bc53d65255bdca81f7c803a6799f057513153d3494fc3",
-              "jorin": "cc84789de3c20087e5f6013d2bd2cbee993613a53b9675fb817f76735a34020a",
-              "liska": "ddd3c0a83556930f578d1383d84c545ebf64e51861e0a44883455a9bb4dd9e75",
-              "lyra": "f0a560893cb1099fa2dade2a450a537f521e7b6482215fa2aeaa2b1c9e2c1b24",
-              "morwen": "44968e7568f4dfcd27a65ae6396fbd774a2902ab64f52647dd69925ee0a75e4f",
+              "aldric": "c154fc1e83ae5ee0b1cca3e8247dea61321341f77f337916874d509dba0d2333",
+              "borin": "4b870ca464e62e0aab9dfe5d2740db2f5a3cdc7f18e567973a08de8bbc04ce74",
+              "bram": "541bfe8128a20fab0afecd9439b9b005b52d3c2a496f1c70a624f6e9424978fb",
+              "garrick": "1ee55f898323732d5c8d7da64a5b2181e003377df699710ae9d1d624b1f1d7ff",
+              "gwenna": "a1375ca56fa2d6fbaacb31bc5c57b0a44f515c815a25db5b110efcf11cc72e6d",
+              "jorin": "51b3f6ac2d05ca2e96b60c0b4b37d73f679b6db919f626fda0e91fee8d5787cb",
+              "liska": "004afb6b54beafc2b39a61930a4569c342f80e1f307871bc48309c7e80940f29",
+              "lyra": "f0cfb63e119f6d2d88abbd76b7c914975f5663ce30c583d5eb23ee063f8c0a09",
+              "morwen": "1912e488ee54f32653f19bd3d283eda096634dc2b9ba9ad0e6c8f3e0c078827f",
               "osric": "7c562b431be181e8c05d1901e7f91b2cca35bc7d26c65010ea57057c2e37b13b",
-              "pim": "4e4a89c5906d0f7fe9597210fdc14e627394ba22d2a9659f5cb496720f533649",
+              "pim": "f209a2a2ca120a5f2a26334900b4ac04597a46510a982e440e69545ed3521ebc",
               "rowena": "c6a2166076990c324ca0caf83f6c472e5372ed72d34dfeeaa78338577cdac727",
-              "thessa": "a0e9664947929428c30559d9d48d5e939e447010d9f32da66610b4917b63939f",
+              "thessa": "7367f65e5002eba422871d24ee10de94eebc94a2698da22348d163a25e252c34",
           }
           leute = json.load(open("tools/blender348/v3/leute.json", encoding="utf-8"))
           tr = {}
